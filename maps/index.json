@@ -1,0 +1,81 @@
+{
+  "build": "20261211",
+  "generated": "2026-12-11",
+  "source": "Protomaps, mapa base diario a partir de OpenStreetMap",
+  "url": "https://docs.protomaps.com/basemaps/downloads",
+  "license": "ODbL · © colaboradores de OpenStreetMap",
+  "countries": {
+    "DZ": {
+      "name": "Argelia",
+      "file": "DZ.pmtiles",
+      "bytes": 54617588,
+      "maxzoom": 11,
+      "bbox": [
+        -8.8,
+        18.9,
+        12.1,
+        37.2
+      ]
+    },
+    "EG": {
+      "name": "Egipto",
+      "file": "EG.pmtiles",
+      "bytes": 85983302,
+      "maxzoom": 13,
+      "bbox": [
+        24.6,
+        21.7,
+        37.0,
+        31.8
+      ]
+    },
+    "LY": {
+      "name": "Libia",
+      "file": "LY.pmtiles",
+      "bytes": 50701182,
+      "maxzoom": 13,
+      "bbox": [
+        9.3,
+        19.4,
+        25.2,
+        33.3
+      ]
+    },
+    "MA": {
+      "name": "Marruecos y Sáhara Occidental",
+      "file": "MA.pmtiles",
+      "bytes": 63376269,
+      "maxzoom": 12,
+      "bbox": [
+        -17.2,
+        20.7,
+        -0.9,
+        36.0
+      ]
+    },
+    "MR": {
+      "name": "Mauritania",
+      "file": "MR.pmtiles",
+      "bytes": 46421094,
+      "maxzoom": 13,
+      "bbox": [
+        -17.2,
+        14.6,
+        -4.8,
+        27.4
+      ]
+    },
+    "TN": {
+      "name": "Túnez",
+      "file": "TN.pmtiles",
+      "bytes": 40366934,
+      "maxzoom": 13,
+      "bbox": [
+        7.5,
+        30.2,
+        11.7,
+        37.6
+      ]
+    }
+  }
+}
