@@ -13,7 +13,7 @@ import {on, commit, render} from '../events.js';
 import {logNet} from '../netlog.js';
 import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer} from '../basemap.js';
 import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from '../offline.js';
-import {$, esc, eur, fmt, sum, today, uid, toast, sleep, download} from '../util.js';
+import {$, esc, eur, fmt, sum, today, uid, toast, sleep, download, shortName} from '../util.js';
 
 const BASES = {
   'Callejero (OpenStreetMap)': ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', '© colaboradores de OpenStreetMap', 19],
@@ -52,12 +52,12 @@ export function view() {
   <h2>Mapa propio sin conexión</h2>
   <div class="card">
     <p class="small">Mapa detallado de OpenStreetMap por país, publicado con la app: con conexión se ve sin descargar; descárgalo antes de salir para tenerlo sin cobertura. Es la capa «${OWN_BASE}».</p>
-    <ul class="stops" id="ownmaps"><li class="muted">Cargando mapas…</li></ul>
+    <ul class="stops dl" id="ownmaps"><li class="muted">Cargando mapas…</li></ul>
   </div>
   <h2>Mapas sin conexión por zonas</h2>
   <div class="card">
     <p class="small">Guarda en el móvil las carreteras principales y poblaciones de cada zona (Natural Earth, dominio público). Se ven en la capa «Carreteras y poblaciones» sobre el mapa de fronteras, sin cobertura.</p>
-    <ul class="stops" id="zones"><li class="muted">Cargando zonas…</li></ul>
+    <ul class="stops dl" id="zones"><li class="muted">Cargando zonas…</li></ul>
     <div class="row"><button data-act="zonesRoute">Guardar las zonas de mi ruta</button></div>
     <p class="small muted">Para navegar con detalle de calles y pistas sin conexión usa OsmAnd: descarga allí los mapas de cada país (Menú → Descargar mapas) e importa el GPX de tu ruta. OpenStreetMap no permite descargar sus teselas para usarlas sin conexión desde otras apps.</p>
   </div>
@@ -186,9 +186,12 @@ async function fillMaps() {
   // mapas guardados que ya no se publican (p. ej. un país que ahora va en zonas): se liberan
   for (const c of await savedMaps()) if (!idx.countries[c]) await removeMap({file: c + '.pmtiles'});
   const mine = await savedMaps(), R = compute(scn());
-  box.innerHTML = String(html`${Object.entries(idx.countries).map(([c, m]) => { const on = mine.includes(c);
-    return html`<li><span><b>${m.name}</b> <span class="small muted">${fmt(m.bytes / 1e6)} MB · zoom hasta ${m.maxzoom}${R.visited.includes(m.country || c) ? ' · en tu ruta' : ''}</span><span class="small" id="mp_${c}"></span></span>
-      <button class="sm ${on ? '' : 'pri'}" data-act="${on ? 'mapDel' : 'mapGet'}" data-c="${c}">${on ? '✓ En el móvil · quitar' : 'Descargar'}</button></li>`; })}
+  const inRoute = ([c, m]) => R.visited.includes(m.country || c);
+  const list = Object.entries(idx.countries).sort((a, b) => inRoute(b) - inRoute(a)); // primero los de tu ruta
+  box.innerHTML = String(html`${list.map(([c, m]) => { const on = mine.includes(c), where = m.name.match(/\((.*)\)/)?.[1];
+    return html`<li><span><b>${shortName(m.name)}</b>${inRoute([c, m]) ? html` <span class="st">en tu ruta</span>` : ''}<br>
+      <span class="small muted">${fmt(m.bytes / 1e6)} MB · zoom ${m.maxzoom}${where ? ` · ${where}` : ''}</span><span class="small" id="mp_${c}"></span></span>
+      <button class="sm ${on ? '' : 'pri'}" data-act="${on ? 'mapDel' : 'mapGet'}" data-c="${c}">${on ? '✓ Quitar' : 'Descargar'}</button></li>`; })}
     <li class="small muted">Copia del ${idx.build.replace(/(\d{4})(\d\d)(\d\d)/, '$3-$2-$1')} · ${idx.source} · ${idx.license}</li>`);
 }
 

@@ -172,3 +172,6 @@ details.more>summary::after{content:attr(data-more);color:var(--acc);font-weight
 details.more[open]>summary{font-size:0}
 details.more[open]>summary::after{content:'menos';font-size:12px}
 details.more>p{margin-top:0}
+.stops.dl{padding:0;list-style:none;margin:6px 0}
+.stops.dl li>span{min-width:0;flex:1}
+.stops.dl li>button{flex:none}
