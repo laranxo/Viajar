@@ -59,3 +59,6 @@ export const thin = (g, max = 150) => {
   const step = Math.max(1, Math.floor(g.length / max));
   return g.filter((_, i) => i % step === 0 || i === g.length - 1).map(p => [+p[0].toFixed(4), +p[1].toFixed(4)]);
 };
+
+/** Nombre corto de un escenario para cabeceras y títulos: sin el paréntesis ni lo que va tras «:» (el completo queda en el título). */
+export const shortName = n => (n || 'Sin nombre').replace(/\s*\(.*\)\s*$/, '').split(/:| hasta | desde | por /)[0].trim() || n;

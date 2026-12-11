@@ -4,7 +4,7 @@ import {S, DB, scn, newScenario} from '../model.js';
 import {compute, sensitivity} from '../calc.js';
 import {bars} from '../components.js';
 import {on, commit} from '../events.js';
-import {eur, fmt, uid, toast} from '../util.js';
+import {eur, fmt, uid, toast, shortName} from '../util.js';
 
 const ROWS = [
   ['Coste total', R => R.total], ['Por persona', R => R.total / R.occ], ['Por día', R => R.total / R.totalDays],
@@ -13,8 +13,6 @@ const ROWS = [
   ['Administrativos', R => R.cost.visados + R.cost.aduanas + R.cost.seguros], ['Ferris y peajes', R => R.cost.ferris + R.cost.peajes],
   ['Vida', R => R.cost.vida], ['Mantenimiento', R => R.cost.mantenimiento]
 ];
-/** Nombre corto para la cabecera: sin el paréntesis ni lo que va tras «:» (el completo queda en el título). */
-export const shortName = n => (n || 'Sin nombre').replace(/\s*\(.*\)\s*$/, '').split(/:| hasta | desde | por /)[0].trim() || n;
 const pct = (a, b) => b ? fmt((a - b) / b * 100, 1) + ' %' : '—';
 
 export function view() {

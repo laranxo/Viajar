@@ -163,3 +163,30 @@ test('gastos: cambio propio, del día con conexión y guardado sin ella', async 
   assert.deepEqual(await rateFor({date: '2026-12-01', country: 'MA', cur: 'MAD'}, true, day), {rate: 11.2, rateKind: 'del día'});
   assert.equal((await rateFor({date: '2026-12-01', country: 'MA', cur: 'MAD'}, false, day)).rateKind, 'pendiente');
 });
+
+import {defaultMaint, taskStatus, tripDue, applyPlan, interval} from '../js/maint.js';
+
+test('mantenimiento: estado por km y aceite a la mitad con azufre', () => {
+  const m = defaultMaint('H'); m.odo = 105000;
+  const oil = m.tasks.find(t => t.id === 'aceite');
+  oil.lastKm = 100000;
+  assert.equal(interval(oil, m), 10000);
+  assert.equal(taskStatus(oil, m).left, 5000);
+  assert.equal(taskStatus(oil, m).st, 'ok');
+  m.sulphur = true;
+  assert.equal(taskStatus(oil, m).left, 0);
+  assert.equal(taskStatus(oil, m).st, 'vencido');
+  assert.equal(taskStatus(m.tasks.find(t => t.id === 'gasoil'), m).st, 'sindato');
+});
+
+test('mantenimiento: el plan R alarga los intervalos y el aviso cae en su tramo', () => {
+  const m = defaultMaint('H'); applyPlan(m, 'R5');
+  assert.equal(m.tasks.find(t => t.id === 'aceite').every, 40000);
+  applyPlan(m, 'H'); m.odo = 50000;
+  m.tasks.find(t => t.id === 'aceite').lastKm = 41000; // vence a los 1000 km
+  const L = [{l: {terrain: 'autopista'}, km: 600, A: {name: 'A'}, B: {name: 'B'}}, {l: {terrain: 'autopista'}, km: 600, A: {name: 'B'}, B: {name: 'C'}}];
+  const due = tripDue(m, L, '2027-01-10', new Date('2027-02-10'));
+  assert.equal(due.length, 1);
+  assert.equal(due[0].atKm, 1000);
+  assert.equal(due[0].where, 'B → C');
+});

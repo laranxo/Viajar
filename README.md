@@ -64,11 +64,16 @@ Tipos de fuente: A oficial · B organismo internacional · C empresa u operador 
 - **Seguros:** la Carta Verde vale en Marruecos y Túnez si el código no está tachado (márcalo en Presupuesto); en el resto se suma el seguro fronterizo por periodos de 30 o 28 días.
 - **Coste de vida:** comida por persona y día y camping por noche de cada país, con su fuente; si falta, se usan tus valores por defecto y se avisa.
 - **Garantías** (Carnet de Passage) se muestran aparte, no como gasto.
+- **Mantenimiento por km** (pestaña Mantenimiento, por vehículo): plan del manual Iveco Eurocargo 4x4 «Programa de mantenimiento» (intervalos pág. 3; plan H de uso gravoso recomendado para autobús de ocio con uso ligero todo terreno, pág. 4; tareas MI, M2 y M3 págs. 5-6) con los recambios de `Repuestos_overland_Xeito.xlsx`. Con el cuentakilómetros y el último cambio de cada tarea calcula cuánto falta, avisa si algo vence antes de salir y en qué km y tramo del viaje vence el resto. Con gasóleo de más de 0,5 % de azufre el aceite se cambia a la mitad de km (manual pág. 3). Todo editable y con tareas propias.
+- **De dónde sale cada dato:** el cálculo registra cada dato de la base que usa; Presupuesto y Combustible lo listan con valor, estado, tipo de fuente, enlace y fecha, junto con los ferris, el cambio del día y el origen de los kilómetros.
 
 ## Limitaciones
 - OSRM no conoce límites de altura ni peso: los km son de coche.
 - **Ferris:** el precio «desde» de autocaravana se escala por la longitud del vehículo activo (estimación). En el presupuesto desfavorable, si hay tarifa de mercancías por metro lineal (GNV Italia–Túnez), se usa como tope por si lo clasifican como camión. Una cotización real apuntada en Ruta manda sobre todo lo demás.
 - Visados y aduanas: contrastar siempre con consulado o embajada antes de viajar.
+
+## Diseño
+Pensada para el móvil: aprovechar al máximo la pantalla sin perder comodidad (toques de 40 px o más). Cabecera en una línea, ayuda solo en el botón ?, campos que llenan la fila, nombres cortos en cabeceras de tablas.
 
 ## Código y mantenimiento
 

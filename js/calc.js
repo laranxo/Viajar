@@ -4,6 +4,7 @@ import {S, DB, CATS, RECURRENT, EUROPE, datum, val, place, startTrace, endTrace,
 import {legKm, findFerry, findToll, borderStatus, fuelPoints, pointsAlongLeg, isScarceZone} from './geo.js';
 import {fmt, sum} from './util.js';
 import {climateForStays, climateWarnings} from './climate.js';
+import {maintWarnings} from './maint.js';
 
 /** No se proponen repostajes menores que esto si se llega con margen a la siguiente parada. */
 export const MIN_REFUEL_L = 40;
@@ -149,6 +150,7 @@ export function compute(sc, hk = 'pro') {
   /* Clima y temporadas según las fechas */
   const climate = climateForStays(cal, legs.filter(r => r.l.terrain !== 'ferry').flatMap(r => [r.A, r.B]));
   warn.push(...climateWarnings(climate, cname));
+  warn.push(...maintWarnings(V.maint, legs, st.start, cal.at(-1)?.to));
 
   /* Administrativos, seguros y vida */
   visited.forEach(c => countryCosts(c, {days, cal, occ, H, st, add, warn, flags}));

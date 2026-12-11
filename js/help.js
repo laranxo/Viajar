@@ -69,6 +69,11 @@ export const HELP = {
     tips: ['Largo y alto cuentan para el precio de los ferris; alto, ancho y peso, para las rutas de camión.'],
     tour: 'inicio'
   },
+  mantenimiento: {
+    what: 'Avisos de mantenimiento por kilómetros del vehículo activo, con el plan del manual Iveco y los recambios de cada tarea. Te dice qué toca antes de salir y en qué km del viaje.',
+    steps: ['Apunta los kilómetros del cuentakilómetros de hoy.', 'En cada tarea pon a qué km (y fecha) se hizo por última vez.', 'Al hacer una tarea, pulsa «Hecho hoy».', 'Mira «Toca durante el viaje»: en qué km y tramo vence cada tarea y qué recambios llevar.'],
+    tips: ['Plan H = uso gravoso o todo terreno; R = carretera (manual, pág. 3-4).', 'MI, M2 y M3 son los servicios del manual Iveco: MI el básico (aceite y filtros), M2 añade prefiltro y controles, M3 cambia fluidos de transmisión, frenos y refrigeración.', 'Con gasóleo de más de 0,5 % de azufre el manual manda cambiar el aceite a la mitad de km.', 'Todo es editable: intervalos, recambios y tareas propias.']
+  },
   datos: {
     what: 'Estado de la base de datos, actualización con conexión, copias de seguridad, datos pendientes e histórico de cambios.',
     steps: ['Pulsa «Actualizar ahora» con conexión para traer divisas, km reales, gasolineras y la última base de datos.', 'Descarga una copia de seguridad antes de viajar y de vez en cuando («con fotos» incluye las de los tickets).', 'Si cambias de móvil, usa «Restaurar copia».'],

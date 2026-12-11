@@ -90,3 +90,46 @@ table.cmp thead th{white-space:normal;line-height:1.2;min-width:4.5em;max-width:
 table.cmp td.n{white-space:nowrap}
 table.cmp tbody td:first-child,table.cmp thead th:first-child{position:sticky;left:0;background:var(--bg);font-size:12px;max-width:6.5em;white-space:normal}
 table.cmp button.sm{display:block;width:100%;margin:2px 0;padding:4px 6px}
+/* Mantenimiento: lista compacta de tareas */
+.row.tight{gap:6px}
+details.task{border-bottom:1px solid var(--line);padding:2px 0}
+details.task>summary{display:flex;align-items:center;gap:8px;padding:7px 2px;cursor:pointer;list-style:none}
+details.task>summary::-webkit-details-marker{display:none}
+details.task .tn{flex:1;font-size:14px;line-height:1.25}
+details.task .tl{font-size:13px;white-space:nowrap;color:var(--mut)}
+details.task.bad .tl{color:var(--bad);font-weight:600}details.task.warn .tl{color:var(--warn);font-weight:600}
+details.task[open]{padding-bottom:8px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--mut)}
+.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}.dot.ok{background:var(--ok)}
+ul.dense{padding-left:18px;margin:4px 0}ul.dense li{margin:3px 0}
+/* Móvil: aprovechar la pantalla (márgenes, títulos y tarjetas más compactos sin bajar de 40 px los toques) */
+@media(max-width:600px){
+  main{padding:8px 10px}
+  h1{font-size:22px;margin:2px 0 8px}
+  h2{font-size:17px;margin:16px 0 6px}
+  h3{font-size:15px;margin:10px 0 4px}
+  .card{padding:10px;margin:8px 0;border-radius:10px}
+  .kpis{gap:6px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+  .kpi{padding:6px 8px;border-radius:10px}.kpi b{font-size:19px}.kpi span{font-size:12px}
+  label{font-size:13px;margin:4px 0 1px}
+  input,select,textarea{padding:6px 7px}
+  button,.btn{min-height:40px;padding:6px 12px}
+  .bar{padding:6px 10px;gap:8px}
+  nav a{padding:6px 10px;font-size:14px}
+  nav{padding:0 6px 6px}
+  .warn{padding:6px 8px;margin:4px 0}
+  p{margin:6px 0}
+}
+.mgrid{display:grid;grid-template-columns:7.5em 1fr;gap:4px 8px;align-items:end}
+.mgrid>div:nth-child(2){grid-column:1/-1;grid-row:2}
+.mgrid input,.mgrid select{width:100%}
+.svc{font-size:11px;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:0 4px;flex:none}
+/* Móvil: cabecera en una sola línea (la conexión pasa a ser un punto verde o rojo) y campos que llenan la fila */
+@media(max-width:600px){
+  .tit{flex-direction:row;align-items:center;gap:6px}
+  .brand{font-size:17px}
+  #net{font-size:0;width:10px;height:10px;padding:0;background:var(--ok)}
+  #net.off{background:var(--bad)}
+  .card.row>div,.row>div:has(>input),.row>div:has(>select){flex:1 1 9em}
+  .card.row>div>input,.card.row>div>select,.row>div:has(>input)>input,.row>div:has(>select)>select{width:100%}
+}

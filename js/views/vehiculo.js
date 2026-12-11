@@ -4,6 +4,7 @@ import {S, TERRAINS, defaultVehicle} from '../model.js';
 import {field, options} from '../components.js';
 import {on, commit} from '../events.js';
 import {fmt, sum, uid, toast} from '../util.js';
+import {emptyMaint} from '../maint.js';
 
 const GROUPS = [
   [['name', 'Nombre', 'text'], ['make', 'Marca y modelo', 'text'], ['year', 'Año'], ['engine', 'Motor', 'text'], ['power', 'Potencia (CV)'], ['fuel', 'Combustible', 'text']],
@@ -35,7 +36,7 @@ on('change', 'vehSel', el => { S.vehicleId = el.value; return commit(); });
 on('click', 'vehDup', () => addVehicle({...structuredClone(S.vehicle), name: (S.vehicle.name || 'Vehículo') + ' (copia)'}));
 on('click', 'vehNew', () => {
   const d = defaultVehicle();
-  return addVehicle({...d, name: 'Vehículo ' + (S.vehicles.length + 1), make: '', year: null, engine: '', power: null, tyres: '', length: null, width: null, height: null, cons: 10, tanks: [60], reserve: 10, speed: 80});
+  return addVehicle({...d, name: 'Vehículo ' + (S.vehicles.length + 1), make: '', year: null, engine: '', power: null, tyres: '', length: null, width: null, height: null, cons: 10, tanks: [60], reserve: 10, speed: 80, maint: emptyMaint()});
 });
 on('click', 'vehDel', () => {
   if (S.vehicles.length < 2 || !confirm(`¿Borrar el vehículo «${S.vehicle.name}»?`)) return;

@@ -2,6 +2,7 @@
 // DB y S se exportan como enlaces vivos: los demás módulos siempre ven el valor actual.
 import * as store from './store.js';
 import {today, uid} from './util.js';
+import {defaultMaint} from './maint.js';
 
 export const TERRAINS = {autopista: 'Autopista', convencional: 'Carretera convencional', montana: 'Carretera de montaña', pista: 'Pista de tierra', arena: 'Arena', barro: 'Barro', ferry: 'Ferri'};
 export const CATS = {combustible: 'Combustible', peajes: 'Peajes', ferris: 'Ferris', visados: 'Visados', aduanas: 'Aduanas y escoltas', seguros: 'Seguros', vida: 'Gastos de vida', mantenimiento: 'Mantenimiento', generales: 'Generales', imprevistos: 'Imprevistos'};
@@ -15,7 +16,8 @@ export const defaultVehicle = () => ({
   cons: 22, tanks: [300, 100, 100], reserve: 50, speed: 60, occupants: 2, tyres: '365/80R20 / 13R20',
   // multiplicadores del consumo de referencia: supuestos iniciales para ajustar con consumos reales
   factors: {autopista: 1.0, convencional: 1.0, montana: 1.15, pista: 1.25, arena: 1.6, barro: 1.5},
-  load: 1.0
+  load: 1.0,
+  maint: defaultMaint()
 });
 export const defaultSettings = () => ({
   nationality: 'ES', start: today(), fxMode: 'oficial', initialFuel: 500, budget: null,
