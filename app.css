@@ -89,7 +89,7 @@ table.cmp th,table.cmp td{padding:5px 6px}
 table.cmp thead th{white-space:normal;line-height:1.2;min-width:4.5em;max-width:7em;vertical-align:bottom}
 table.cmp td.n{white-space:nowrap}
 table.cmp tbody td:first-child,table.cmp thead th:first-child{position:sticky;left:0;background:var(--bg);font-size:12px;max-width:6.5em;white-space:normal}
-table.cmp button.sm{display:block;width:100%;margin:2px 0;padding:4px 6px}
+table.cmp button.sm{padding:4px 7px;min-height:34px}
 /* Mantenimiento: lista compacta de tareas */
 .row.tight{gap:6px}
 details.task{border-bottom:1px solid var(--line);padding:2px 0}
@@ -133,3 +133,6 @@ ul.dense{padding-left:18px;margin:4px 0}ul.dense li{margin:3px 0}
   .card.row>div,.row>div:has(>input),.row>div:has(>select){flex:1 1 9em}
   .card.row>div>input,.card.row>div>select,.row>div:has(>input)>input,.row>div:has(>select)>select{width:100%}
 }
+/* Botones que comparten línea: se reparten el ancho en vez de saltar de línea */
+.btns{display:flex;gap:6px}.btns>button{flex:1 1 auto;white-space:nowrap}
+table.cmp .btns{justify-content:flex-end}table.cmp .btns>button{flex:0 0 auto}
