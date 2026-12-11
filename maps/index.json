@@ -7,6 +7,7 @@
   "countries": {
     "DZ": {
       "name": "Argelia",
+      "country": "DZ",
       "file": "DZ.pmtiles",
       "bytes": 54617588,
       "maxzoom": 11,
@@ -19,6 +20,7 @@
     },
     "EG": {
       "name": "Egipto",
+      "country": "EG",
       "file": "EG.pmtiles",
       "bytes": 85983302,
       "maxzoom": 13,
@@ -29,8 +31,22 @@
         31.8
       ]
     },
+    "EH": {
+      "name": "Sáhara Occidental (El Aaiún, Dajla, Guerguerat)",
+      "country": "MA",
+      "file": "EH.pmtiles",
+      "bytes": 19011374,
+      "maxzoom": 14,
+      "bbox": [
+        -17.2,
+        20.7,
+        -8.6,
+        27.7
+      ]
+    },
     "LY": {
       "name": "Libia",
+      "country": "LY",
       "file": "LY.pmtiles",
       "bytes": 50701182,
       "maxzoom": 13,
@@ -41,20 +57,35 @@
         33.3
       ]
     },
-    "MA": {
-      "name": "Marruecos y Sáhara Occidental",
-      "file": "MA.pmtiles",
-      "bytes": 63376269,
-      "maxzoom": 12,
+    "MA-N": {
+      "name": "Marruecos norte (Rif, Atlas medio, Fez, Rabat, Marrakech)",
+      "country": "MA",
+      "file": "MA-N.pmtiles",
+      "bytes": 87343880,
+      "maxzoom": 13,
       "bbox": [
-        -17.2,
-        20.7,
+        -10.0,
+        30.9,
         -0.9,
         36.0
       ]
     },
+    "MA-S": {
+      "name": "Marruecos sur (Agadir, Anti-Atlas, Uarzazat, Merzouga, Tan-Tan)",
+      "country": "MA",
+      "file": "MA-S.pmtiles",
+      "bytes": 54939153,
+      "maxzoom": 14,
+      "bbox": [
+        -13.2,
+        27.6,
+        -1.0,
+        31.0
+      ]
+    },
     "MR": {
       "name": "Mauritania",
+      "country": "MR",
       "file": "MR.pmtiles",
       "bytes": 46421094,
       "maxzoom": 13,
@@ -67,6 +98,7 @@
     },
     "TN": {
       "name": "Túnez",
+      "country": "TN",
       "file": "TN.pmtiles",
       "bytes": 40366934,
       "maxzoom": 13,
