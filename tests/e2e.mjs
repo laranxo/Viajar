@@ -161,8 +161,8 @@ try {
     await go('mapa'); await page.waitForTimeout(2500);
     const tiles = () => page.$$eval('.leaflet-tile-container canvas', c => c.length);
     assert.ok(await tiles() > 0, 'pinta teselas del mapa propio');
-    await page.click('[data-act=mapGet][data-c=MA]');
-    await page.waitForSelector('[data-act=mapDel][data-c=MA]', {timeout: 60000});
+    await page.click('[data-act=mapGet][data-c=MA-N]');
+    await page.waitForSelector('[data-act=mapDel][data-c=MA-N]', {timeout: 60000});
     await page.context().setOffline(true);
     await page.evaluate(() => { location.hash = '#panel'; }); await page.waitForTimeout(300);
     await page.evaluate(() => { location.hash = '#mapa'; }); await page.waitForTimeout(800);
