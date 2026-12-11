@@ -54,7 +54,7 @@ export const HELP = {
   gastos: {
     what: 'Apunta lo que gastas de verdad durante el viaje y compáralo con lo previsto.',
     steps: ['Rellena fecha, país, categoría, importe y moneda, y pulsa «Apuntar».', 'Si repostas, pon los litros: sirven para ver tu consumo real.', 'Mira la previsión final al ritmo real y la desviación.'],
-    tips: ['El importe se pasa a euros con el cambio del día guardado; puedes poner tu propio cambio.', 'Puedes copiar los gastos en CSV (texto separado por comas) para una hoja de cálculo.'],
+    tips: ['📷 Foto del ticket: abre la cámara; la foto se reduce y se guarda en el móvil. Toca 📷 en la lista para verla.', 'Con conexión se usa el cambio oficial del día del gasto; sin conexión, el guardado, y se corrige solo la próxima vez que haya conexión. Si pones tu cambio, manda el tuyo.', 'Puedes copiar los gastos en CSV (texto separado por comas) para una hoja de cálculo.'],
     tour: 'gastos'
   },
   paises: {
@@ -71,7 +71,7 @@ export const HELP = {
   },
   datos: {
     what: 'Estado de la base de datos, actualización con conexión, copias de seguridad, datos pendientes e histórico de cambios.',
-    steps: ['Pulsa «Actualizar ahora» con conexión para traer divisas, km reales, gasolineras y la última base de datos.', 'Descarga una copia de seguridad antes de viajar y de vez en cuando.', 'Si cambias de móvil, usa «Restaurar copia».'],
+    steps: ['Pulsa «Actualizar ahora» con conexión para traer divisas, km reales, gasolineras y la última base de datos.', 'Descarga una copia de seguridad antes de viajar y de vez en cuando («con fotos» incluye las de los tickets).', 'Si cambias de móvil, usa «Restaurar copia».'],
     tips: ['Desactualizados = datos más viejos de lo recomendable (7 días para divisas, 30 para gasóleo, 180 para el resto).'],
     tour: 'datos'
   },

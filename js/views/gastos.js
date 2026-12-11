@@ -1,6 +1,8 @@
 // Gastos reales: apuntes, comparación con lo previsto, previsión al ritmo real, CSV.
 import {html} from '../html.js';
-import {S, CATS, scn, cname, fxRate} from '../model.js';
+import {S, CATS, scn, cname, fxRate, val} from '../model.js';
+import {dayRates} from '../online.js';
+import {compress, putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
 import {kpi, countryOptions, options} from '../components.js';
 import {on, commit} from '../events.js';
@@ -37,6 +39,7 @@ export function view() {
     <div><label for="e_rate">Cambio (por 1 €, vacío = actual)</label><input type="number" step="0.0001" id="e_rate"></div>
     <div><label for="e_l">Litros (si es gasóleo)</label><input type="number" step="0.1" id="e_l"></div>
     <div style="flex:1 1 200px"><label for="e_n">Observaciones</label><input id="e_n" style="width:100%"></div>
+    <div><label class="btn" for="e_photo">📷 Foto del ticket</label><input type="file" id="e_photo" accept="image/*" capture="environment" data-ch="photoPick" hidden> <span id="e_ph" class="small muted">${pending ? '✓ foto lista' : ''}</span></div>
     <button class="pri">Apuntar</button>
   </div></form>
   <h2>Real frente a previsto</h2>
@@ -45,23 +48,58 @@ export function view() {
   </tbody></table></div>
   <h2>Apuntes</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>País</th><th>Categoría</th><th class="n">Importe</th><th class="n">€</th><th>Notas</th><th></th></tr></thead><tbody>
-  ${ex.map(e => html`<tr><td>${e.date}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${CATS[e.cat] || e.cat}</td><td class="n">${fmt(e.amount, 2)} ${e.cur}</td><td class="n">${eur(e.eur, 2)}</td><td>${e.notes || ''}${e.liters ? ` · ${fmt(e.liters, 1)} l` : ''}</td><td><button class="sm" data-act="expDel" data-id="${e.id}" aria-label="Borrar gasto">✕</button></td></tr>`)}
+  ${ex.map(e => html`<tr><td>${e.date}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${CATS[e.cat] || e.cat}</td><td class="n">${fmt(e.amount, 2)} ${e.cur}</td><td class="n">${eur(e.eur, 2)}</td><td>${e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}" aria-label="Ver foto del ticket">📷</button> ` : ''}${e.notes || ''}${e.cur !== 'EUR' ? html`<span class="small muted"> · cambio ${fmt(e.rate, 4)} ${RATE_TXT[e.rateKind] || ''}</span>` : ''}${e.liters ? ` · ${fmt(e.liters, 1)} l` : ''}</td><td><button class="sm" data-act="expDel" data-id="${e.id}" aria-label="Borrar gasto">✕</button></td></tr>`)}
   </tbody></table></div>
   <div class="row"><button data-act="csvCopy">Copiar en CSV</button><label class="btn" for="csvin">Importar CSV</label><input type="file" id="csvin" data-ch="csvImport" accept=".csv,text/csv" hidden></div>
   <p class="small muted">CSV: fecha;país(código);ciudad;categoría;importe;moneda;cambio;observaciones</p>`;
 }
 
-function addExpense({date, country, city, cat, amount, cur, rate, liters, notes}) {
-  rate = rate || fxRate(cur, country);
-  S.expenses.push({id: uid(), date, country, city, cat: CATS[cat] ? cat : 'imprevistos', amount, cur, rate, eur: rate ? amount / rate : null, liters: liters || null, notes});
+/** Origen del cambio de cada gasto. */
+const RATE_TXT = {propio: '(tuyo)', 'del día': '(del día)', paralelo: '(paralelo)', pendiente: '(guardado; se pone el del día al tener conexión)'};
+/** Foto elegida para el próximo gasto. */
+let pending = null;
+
+/**
+ * Cambio para un gasto: el tuyo si lo pones; el paralelo si usas ese modo y el país lo tiene;
+ * si hay conexión, el del día de la fecha del gasto; si no, el guardado (y se corrige luego).
+ */
+const dayCache = {};
+const cachedDayRates = date => (dayCache[date] ??= dayRates(date));
+
+export async function rateFor({date, country, cur, rate}, online = navigator.onLine, fetchDay = cachedDayRates) {
+  if (cur === 'EUR') return {rate: 1, rateKind: 'propio'};
+  if (rate) return {rate, rateKind: 'propio'};
+  if (S.settings.fxMode === 'paralelo' && country && val(country + '.economia.fx_paralelo')) return {rate: fxRate(cur, country), rateKind: 'paralelo'};
+  if (online) {
+    const day = await Promise.race([fetchDay(date), new Promise(r => setTimeout(() => r(null), 6000))]);
+    if (day?.[cur]) return {rate: day[cur], rateKind: 'del día'};
+  }
+  return {rate: fxRate(cur, country), rateKind: 'pendiente'};
 }
-on('submit', 'expense', () => {
-  addExpense({date: $('#e_date').value, country: $('#e_c').value, city: $('#e_city').value, cat: $('#e_cat').value, amount: +$('#e_amt').value,
-    cur: $('#e_cur').value, rate: +$('#e_rate').value || null, liters: +$('#e_l').value || null, notes: $('#e_n').value});
+
+async function addExpense({date, country, city, cat, amount, cur, rate, liters, notes}, photo = null) {
+  const r = await rateFor({date, country, cur, rate});
+  const e = {id: uid(), date, country, city, cat: CATS[cat] ? cat : 'imprevistos', amount, cur, rate: r.rate, rateKind: r.rateKind,
+    eur: r.rate ? amount / r.rate : null, liters: liters || null, notes, photo: !!photo};
+  if (photo) await putPhoto(e.id, photo);
+  S.expenses.push(e);
+}
+on('submit', 'expense', async () => {
+  await addExpense({date: $('#e_date').value, country: $('#e_c').value, city: $('#e_city').value, cat: $('#e_cat').value, amount: +$('#e_amt').value,
+    cur: $('#e_cur').value, rate: +$('#e_rate').value || null, liters: +$('#e_l').value || null, notes: $('#e_n').value}, pending);
+  pending = null;
   toast('Gasto apuntado.');
   return commit();
 });
-on('click', 'expDel', el => { S.expenses = S.expenses.filter(x => x.id !== el.dataset.id); return commit(); });
+on('change', 'photoPick', async el => {
+  const f = el.files[0]; if (!f) return;
+  try { pending = await compress(f); $('#e_ph').textContent = '✓ foto lista'; } catch { toast('No se pudo leer la foto.'); }
+});
+on('click', 'photoSee', async el => {
+  const p = await getPhoto(el.dataset.id), e = S.expenses.find(x => x.id === el.dataset.id);
+  if (p) showPhoto(p, `${e?.date || ''} · ${fmt(e?.amount, 2)} ${e?.cur || ''}`); else toast('Foto no encontrada en este móvil.');
+});
+on('click', 'expDel', async el => { S.expenses = S.expenses.filter(x => x.id !== el.dataset.id); await delPhoto(el.dataset.id); return commit(); });
 on('click', 'csvCopy', async () => {
   const csv = S.expenses.map(e => [e.date, e.country, e.city, e.cat, e.amount, e.cur, e.rate, (e.notes || '').replace(/;/g, ',')].join(';')).join('\n');
   try { await navigator.clipboard.writeText(csv); toast('CSV copiado.'); } catch { toast('No se pudo copiar.'); }
@@ -69,11 +107,13 @@ on('click', 'csvCopy', async () => {
 on('change', 'csvImport', async el => {
   const f = el.files[0]; if (!f) return;
   let n = 0;
+  const rows = [];
   (await f.text()).split(/\r?\n/).forEach(line => {
     const [date, country, city, cat, amount, cur, rate, notes] = line.split(';');
     if (!cur || isNaN(+amount)) return;
-    addExpense({date, country, city, cat, amount: +amount, cur, rate: +rate || null, notes: notes || ''}); n++;
+    rows.push({date, country, city, cat, amount: +amount, cur, rate: +rate || null, notes: notes || ''});
   });
+  for (const r of rows) { await addExpense(r); n++; }
   toast(`${n} gastos importados.`);
   return commit();
 });

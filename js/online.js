@@ -98,6 +98,37 @@ export async function updateOsmFuel(sc) {
   return 0;
 }
 
+/** Tipos de cambio de un día concreto (EUR → moneda), de currency-api (jsDelivr o Cloudflare). null si no hay. */
+export async function dayRates(date) {
+  const urls = [`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${date}/v1/currencies/eur.json`, `https://${date}.currency-api.pages.dev/v1/currencies/eur.json`];
+  for (const u of urls) {
+    try {
+      const r = await fetch(u);
+      if (!r.ok) continue;
+      const j = await r.json();
+      return Object.fromEntries(Object.entries(j.eur).map(([k, v]) => [k.toUpperCase(), v]));
+    } catch { /* siguiente */ }
+  }
+  return null;
+}
+
+/**
+ * Pone el cambio del día de su fecha a los gastos que no lo tienen (apuntados sin conexión, sin cambio propio).
+ * No toca los de modo paralelo (Argelia, Libia) ni los que llevan cambio puesto a mano.
+ */
+export async function fixExpenseRates(expenses = S.expenses) {
+  const todo = expenses.filter(e => e.rateKind === 'pendiente' && e.cur !== 'EUR');
+  const byDate = {};
+  let n = 0;
+  for (const e of todo) {
+    byDate[e.date] ??= await dayRates(e.date);
+    const r = byDate[e.date]?.[e.cur];
+    if (!r) continue;
+    e.rate = r; e.eur = e.amount / r; e.rateKind = 'del día'; n++;
+  }
+  return n;
+}
+
 export async function updateAll(manual, done) {
   if (!navigator.onLine) { if (manual) toast('Sin conexión: se usan los datos guardados.'); return; }
   toast('Actualizando datos…');
@@ -106,9 +137,10 @@ export async function updateAll(manual, done) {
   const sc = scn();
   const nl = sc ? await updateLegs(sc, (i, t) => toast(`Kilómetros por carretera: ${i} de ${t}`)) : 0;
   const nfp = sc ? await updateOsmFuel(sc) : 0;
+  const nex = await fixExpenseRates();
   S.live.lastUpdate = new Date().toISOString();
   await save();
-  toast(`Actualizado: ${nf} divisas, ${nl} tramos con km reales${nfp ? `, ${nfp} gasolineras de OpenStreetMap` : ''}.`);
+  toast(`Actualizado: ${nf} divisas, ${nl} tramos con km reales${nfp ? `, ${nfp} gasolineras de OpenStreetMap` : ''}${nex ? `, ${nex} gastos con el cambio de su día` : ''}.`);
   done?.();
 }
 

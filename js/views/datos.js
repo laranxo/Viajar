@@ -6,8 +6,9 @@ import {kpi, badge} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {fmt, today, toast, download} from '../util.js';
 import {isInstalled, canInstall, promptInstall} from '../install.js';
+import {photosOf, putPhoto} from '../photos.js';
 
-export const VERSION = '2.7.0';
+export const VERSION = '2.8.0';
 /** Días tras los que un dato se considera desactualizado, por categoría. */
 const MAX_AGE = {economia: 7, combustible: 30};
 const DEFAULT_MAX_AGE = 180;
@@ -26,7 +27,7 @@ export function view() {
   <div class="kpis">${['confirmado', 'estimado', 'contradictorio', 'pendiente', 'usuario'].map(s => kpi(count[s] || 0, badge(s)))}${kpi(old.length, 'desactualizados')}</div>
   <div class="card">
     <p>Base de datos <b>${DB.meta.version}</b> (${DB.meta.region}). Última actualización con conexión: <b>${S.live.lastUpdate ? new Date(S.live.lastUpdate).toLocaleString('es-ES') : 'nunca'}</b>.</p>
-    <div class="row"><button class="pri" data-act="updateNow">Actualizar ahora</button><button data-act="backupCopy">Copiar copia de seguridad</button><button data-act="backupDownload">Descargar copia</button>
+    <div class="row"><button class="pri" data-act="updateNow">Actualizar ahora</button><button data-act="backupCopy">Copiar copia de seguridad</button><button data-act="backupDownload">Descargar copia</button><button data-act="backupPhotos">Descargar copia con fotos</button>
       <label class="btn" for="imp">Restaurar copia</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden></div>
     <p class="small muted">Con conexión se actualizan solos la base de datos (si hay versión nueva), los tipos de cambio y los km reales de la ruta activa. Gasóleo, visados, aduanas y ferris se revisan en el proyecto y llegan con la nueva versión de la base.</p>
   </div>
@@ -50,12 +51,19 @@ on('click', 'backupCopy', async () => {
   try { await navigator.clipboard.writeText(JSON.stringify(S)); toast('Copia de seguridad copiada al portapapeles.'); } catch { toast('No se pudo copiar; usa «Descargar copia».'); }
 });
 on('click', 'backupDownload', () => download(`xeito-overland-${today()}.json`, JSON.stringify(S, null, 1), 'application/json'));
+on('click', 'backupPhotos', async () => {
+  const photos = await photosOf(S.expenses);
+  download(`xeito-overland-fotos-${today()}.json`, JSON.stringify({...S, photos}), 'application/json');
+});
 on('change', 'backupRestore', async el => {
   const f = el.files[0]; if (!f) return;
   try {
     const o = JSON.parse(await f.text());
     if (!Array.isArray(o.scenarios)) throw new Error('sin escenarios');
-    setState(o); applyUserEdits(); toast('Copia restaurada.');
+    const photos = o.photos || {};
+    delete o.photos;
+    for (const [id, p] of Object.entries(photos)) await putPhoto(id, p);
+    setState(o); applyUserEdits(); toast(`Copia restaurada${Object.keys(photos).length ? ` con ${Object.keys(photos).length} fotos` : ''}.`);
     return commit();
   } catch { toast('El archivo no es una copia válida.'); }
 });

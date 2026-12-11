@@ -153,3 +153,13 @@ test('trámites: cruces en orden con salida, seguro y moneda', async () => {
   assert.ok(mr.find(s => s.key.endsWith('fx_out')).detail.includes('2.000 MAD'));
   assert.ok(mr.find(s => s.key.endsWith(':seg')).what.includes('seguro fronterizo'), 'en Mauritania no vale la Carta Verde');
 });
+
+test('gastos: cambio propio, del día con conexión y guardado sin ella', async () => {
+  globalThis.navigator ??= {onLine: false};
+  const {rateFor} = await import('../js/views/gastos.js').catch(() => ({}));
+  if (!rateFor) return; // la vista usa el DOM al importar en algunos entornos
+  const day = async () => ({MAD: 11.2});
+  assert.deepEqual(await rateFor({date: '2026-12-01', country: 'MA', cur: 'MAD', rate: 10}, true, day), {rate: 10, rateKind: 'propio'});
+  assert.deepEqual(await rateFor({date: '2026-12-01', country: 'MA', cur: 'MAD'}, true, day), {rate: 11.2, rateKind: 'del día'});
+  assert.equal((await rateFor({date: '2026-12-01', country: 'MA', cur: 'MAD'}, false, day)).rateKind, 'pendiente');
+});

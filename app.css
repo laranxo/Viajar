@@ -78,3 +78,4 @@ dl dd{margin:0 0 6px 0}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .help-btn{min-height:34px}
 ul.checks{list-style:none;padding:0;margin:6px 0}ul.checks li{padding:8px 0;border-bottom:1px solid var(--line)}ul.checks input{width:22px;height:22px;vertical-align:middle;margin-right:6px}
+.photo-view{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:3000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px}.photo-view img{max-width:100%;max-height:85vh;object-fit:contain}.photo-view p{color:#fff;font-size:14px}

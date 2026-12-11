@@ -23,3 +23,10 @@ export async function set(key, value) {
   } catch { /* sigue con localStorage */ }
   try { localStorage.setItem('xo.' + key, JSON.stringify(value)); } catch { /* sin almacenamiento */ }
 }
+export async function del(key) {
+  try {
+    const d = await open();
+    if (d) { await new Promise(r => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').delete(key); t.oncomplete = r; t.onerror = r; }); return; }
+  } catch { /* sigue con localStorage */ }
+  try { localStorage.removeItem('xo.' + key); } catch { /* sin almacenamiento */ }
+}
