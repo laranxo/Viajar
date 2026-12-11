@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
-import {simulateFuel, compute, MIN_REFUEL_L, ferryPrice} from '../js/calc.js';
+import {simulateFuel, compute, MIN_REFUEL_L, ferryPrice, insuranceCost} from '../js/calc.js';
 
 const db = JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url)));
 setState(null);
@@ -102,4 +102,14 @@ test('ferri: escala por longitud y usa la tarifa de carga solo en desfavorable',
   assert.equal(ferryPrice(f, xeito, 'des').eur, 800);
   assert.equal(ferryPrice(f, small, 'des').eur, 140);
   assert.equal(ferryPrice({price_camper_from_eur: null}, xeito).eur, null);
+});
+
+test('seguro: por periodos y gratis si la Carta Verde cubre el país', () => {
+  const st = {greenCard: []};
+  const one = insuranceCost('MA', 20, st).eur, two = insuranceCost('MA', 45, st).eur;
+  assert.ok(one > 0);
+  assert.ok(Math.abs(two - 2 * one) < 1e-9, '45 días = 2 periodos de 30');
+  assert.equal(insuranceCost('MA', 45, {greenCard: ['MA']}).eur, 0);
+  assert.ok(insuranceCost('MR', 10, {greenCard: ['MR']}).eur > 0, 'en Mauritania la Carta Verde no vale');
+  assert.equal(insuranceCost('LY', 10, st).eur, null);
 });

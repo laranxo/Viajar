@@ -13,6 +13,7 @@ let selected = null;
 
 const showValue = (d, x) => {
   if (d.value == null) return html`<span class="muted">Pendiente de verificar</span>`;
+  if (typeof d.value === 'boolean') return d.value ? 'Sí' : 'No';
   if (typeof d.value !== 'number') return d.value;
   return `${fmt(d.value, d.value % 1 ? 2 : 0)} ${x.currency || ''} ${x.unit || ''}`;
 };

@@ -25,7 +25,13 @@ export const uid = () => Math.random().toString(36).slice(2, 9);
 export const sum = arr => arr.reduce((a, b) => a + (+b || 0), 0);
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 /** Convierte texto con coma decimal en número; si no es número, devuelve el texto. */
-export const parseValue = v => { const n = +String(v).replace(',', '.'); return v !== '' && !isNaN(n) ? n : v; };
+export const parseValue = v => {
+  const t = String(v).trim().toLowerCase();
+  if (['sí', 'si', 'true'].includes(t)) return true;
+  if (['no', 'false'].includes(t)) return false;
+  const n = +String(v).replace(',', '.');
+  return v !== '' && !isNaN(n) ? n : v;
+};
 
 let toastTimer;
 export function toast(msg) {

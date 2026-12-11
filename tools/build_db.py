@@ -27,6 +27,13 @@ SRC = {
  "mhf_dfds": ("MotorhomeFun – DFDS deal Algeciras Tangier Med (12/13-12-2025)", "https://www.motorhomefun.co.uk/forum/threads/dfds-deal-algeciras-tangier-med.331345/", "E"),
  "gnv_cargo": ("GNV – Price List Cargo Tunisia (vigente desde 08-10-2026)", "https://www.gnv.it/en/cargo/listini/tunisia", "C"),
  "col_gnv": ("CamperOnLine – GNV dimensioni e altezza camper (2013)", "https://www.camperonline.it/forum/viaggiare/viaggi-in-italia/gnv-dimensioni-e-altezza-camper/180320", "E"),
+ "cm_budget": ("Campings.ma – Budget réel d'un mois de camping au Maroc en 2026", "https://www.campings.ma/budget-reel-mois-camping-maroc-2026/", "E"),
+ "cm_assur": ("Campings.ma – Assurer son véhicule étranger au Maroc (23-05-2026)", "https://www.campings.ma/assurance-vehicule-etranger-maroc/", "E"),
+ "race_cv": ("RACE – Carta verde del coche (act. 19-11-2026)", "https://www.race.es/carta-verde-coche", "D"),
+ "lo_mr": ("Landy Overland – Morocco to Mauritania border (10-03-2023)", "https://www.landyoverland.com/post/everything-you-need-to-know-about-the-morroco-to-mauritania-border", "E"),
+ "vpm_mr": ("visapourmauritanie.fr – Entrée en Mauritanie avec véhicule (19-10-2026)", "https://visapourmauritanie.fr/entree-vehicule-raid-camping-car-mauritanie/", "E"),
+ "byt_mr": ("BudgetYourTrip – Mauritania (act. 14-11-2026)", "https://www.budgetyourtrip.com/mauritania", "F"),
+ "byt_eg": ("BudgetYourTrip – Egypt (act. 15-06-2023)", "https://www.budgetyourtrip.com/egypt", "F"),
  "dfds_cc": ("DFDS – Caravaning a Marruecos (Algeciras–Tánger Med)", "https://www.dfds.com/es-es/ferris-de-pasajeros/rutas-de-ferry/ferry-espana-marruecos/algeciras-tanger-med/camper-caravana", "C"),
  "byt_ma": ("BudgetYourTrip – Morocco (act. 01-12-2026)", "https://www.budgetyourtrip.com/morocco", "F"),
  "byt_tn": ("BudgetYourTrip – Tunisia", "https://www.budgetyourtrip.com/tunisia", "F"),
@@ -146,15 +153,24 @@ d("EG","aduanas","matricula","Matrícula y licencia egipcias temporales","Se «a
 d("EG","aduanas","coste","Tasa aduanera aproximada",400,"","USD","so_eg","estimado","baja","Cifra citada por viajeros; no oficial.")
 
 # ---------- Seguros ----------
-d("MA","seguros","rc","Seguro de responsabilidad civil","Carta Verde con «MA» no tachado, o seguro fronterizo","", "", None,"pendiente","",
-  "Pendiente: confirmar con tu aseguradora si la Carta Verde del Xeito cubre MA.")
-d("MR","seguros","rc","Seguro en frontera","Se compra pasada la frontera (3, 10, 20 o 30 días)","", "", "so_mr","confirmado","media",
-  "Precio para camión/autocaravana pendiente (moto: 15 € 20 días). La «Carte Brune» (75 €) NO cubre Mauritania.")
-P("MR","seguros","coste","Coste del seguro fronterizo (vehículo grande, 30 días)","","EUR")
-d("DZ","seguros","coste","Seguro fronterizo 4×4 (4 semanas)",3000,"","DZD","so_dz","estimado","media","Precio para 4×4; para camión puede variar.")
-d("TN","seguros","rc","Seguro","Carta Verde válida en Túnez, o seguro local","", "", "so_tn","estimado","media","")
+# carta_verde: si la Carta Verde española puede cubrir el país (código no tachado). coste: seguro fronterizo si no cubre.
+# La unidad «/N días» indica el periodo que cubre un pago: la app multiplica por los periodos necesarios.
+d("MA","seguros","carta_verde","¿Vale la Carta Verde?",True,"","","race_cv","confirmado","alta",
+  "Marruecos está en el sistema Carta Verde si «MA» no está tachado. Algunas aseguradoras excluyen autocaravanas o lo limitan a 30-60 días (Campings.ma).")
+d("MA","seguros","coste","Seguro fronterizo (vehículo extranjero, 1 mes)",90,"/30 días","EUR","cm_budget","estimado","media",
+  "Comprado en Tánger Med, 2026. Campings.ma (otra página, 23-05-2026) da 150-350 MAD/mes para turismos y 80-200 € la fórmula completa de 30 días con corredor para camper.")
+d("MR","seguros","carta_verde","¿Vale la Carta Verde?",False,"","","race_cv","estimado","alta","Mauritania no está en el sistema Carta Verde. La «Carte Brune» tampoco la cubre.")
+d("MR","seguros","rc","Seguro en frontera","Se compra pasada la frontera (3, 10, 20 o 30 días)","", "", "so_mr","confirmado","media","")
+d("MR","seguros","coste","Seguro fronterizo (autocaravana grande < 3,5 t, 30 días)",2146,"/30 días","MRU","lo_mr","estimado","baja",
+  "Tarifas 2023: 3 días 964, 10 días 1259, 20 días 1850, 30 días 2146 MRU. Un viajero de 2026 cita ~40 € por 30 días (visapourmauritanie.fr). El Xeito pasa de 3,5 t: puede ser más caro.")
+d("DZ","seguros","carta_verde","¿Vale la Carta Verde?",False,"","","race_cv","estimado","alta","Argelia no figura en el sistema Carta Verde: seguro en frontera.")
+d("DZ","seguros","coste","Seguro fronterizo 4×4 (4 semanas)",3000,"/28 días","DZD","so_dz","estimado","media","Precio para 4×4; para camión puede variar.")
+d("TN","seguros","carta_verde","¿Vale la Carta Verde?",True,"","","race_cv","confirmado","alta","Túnez está en el sistema Carta Verde si «TN» no está tachado.")
+P("TN","seguros","coste","Seguro fronterizo si la Carta Verde no cubre TN","/30 días","TND","Precio pendiente.")
+d("LY","seguros","carta_verde","¿Vale la Carta Verde?",False,"","","race_cv","estimado","alta","")
 P("LY","seguros","coste","Seguro","","")
-d("EG","seguros","rc","Seguro","Se compra en frontera; no aceptan la tarjeta amarilla COMESA","", "", "oa_eg","estimado","baja","Precio pendiente.")
+d("EG","seguros","carta_verde","¿Vale la Carta Verde?",False,"","","race_cv","estimado","alta","Tampoco vale la tarjeta amarilla COMESA.")
+d("EG","seguros","rc","Seguro","Se compra en frontera","", "", "oa_eg","estimado","baja","Precio pendiente: la única cifra encontrada (30 EGP/mes) es de 2001.")
 
 # ---------- Carreteras ----------
 d("MA","carreteras","peaje_clase","Clase de peaje del Xeito en autopistas (ADM)","Clase 2 (2 ejes, altura > 1,30 m)","", "", "tg_ma","estimado","media","Clase 3 es 3 o más ejes y > 1,30 m.")
@@ -164,9 +180,17 @@ d("LY","carreteras","seguridad","Seguridad","Riesgo alto según Francia y Reino 
 d("EG","carreteras","zonas","Desierto occidental","Gilf Kebir: permisos de meses y escolta armada; libre el Desierto Blanco","", "", "so_eg","estimado","media","")
 
 # ---------- Coste de vida ----------
-d("MA","vida","comida_pp_dia","Comida por persona y día (presupuesto bajo)",124,"/persona/día","MAD","byt_ma","estimado","baja","Media de gasto declarado por viajeros (no camper).")
-d("MA","vida","camping_noche","Camping por noche (2 personas + autocaravana)",100,"/noche","MAD","cc_mar","estimado","baja","Ej. Le Relais de Marrakech: 100 MAD ene-jun y sep-dic, 200 MAD jul-ago. Fecha del precio desconocida.")
-for c in ["MR","DZ","TN","LY","EG"]:
+d("MA","vida","comida_pp_dia","Comida y bebida por persona y día (cocinando en la camper)",6.7,"/persona/día","EUR","cm_budget","estimado","media",
+  "300-500 € al mes para 2 personas (punto medio 400 €), 2026. Antes: BudgetYourTrip 124 MAD (viajeros sin camper).")
+d("MA","vida","camping_noche","Camping por noche (2 personas + autocaravana, con luz)",12,"/noche","EUR","cm_budget","estimado","media",
+  "9-15 € por noche más 2-3 € de electricidad, 2026. Ej. Le Relais de Marrakech: 100 MAD ene-jun y sep-dic, 200 MAD jul-ago.")
+d("MR","vida","comida_pp_dia","Comida por persona y día (gama media)",373,"/persona/día","MRU","byt_mr","estimado","baja",
+  "BudgetYourTrip da 3.728 MRO (ouguiya antigua; 10 MRO = 1 MRU). Presupuesto bajo: 147 MRU. Datos de viajeros sin camper.")
+P("MR","vida","camping_noche","Camping o pernocta por noche","/noche","MRU","Sin fuente fiable todavía.")
+d("EG","vida","comida_pp_dia","Comida por persona y día (presupuesto bajo)",243,"/persona/día","EGP","byt_eg","estimado","baja",
+  "Dato de junio de 2023; la libra egipcia se ha devaluado mucho desde entonces: tómalo como mínimo.")
+P("EG","vida","camping_noche","Camping o pernocta por noche","/noche","EGP","Sin fuente fiable todavía.")
+for c in ["DZ","TN","LY"]:
     P(c,"vida","comida_pp_dia","Comida por persona y día","/persona/día",countries[c]["cur"],"Sin fuente fiable todavía; la app usa tu valor por defecto.")
     P(c,"vida","camping_noche","Camping o pernocta por noche","/noche",countries[c]["cur"],"Sin fuente fiable todavía.")
 d("TN","vida","hotel_pp","Alojamiento por persona y noche (hotel/hostal)",80,"/noche","TND","byt_tn","estimado","baja","Referencia, no camper.")
@@ -317,7 +341,7 @@ notes = [
  "Marruecos–Argelia: frontera cerrada desde 1994; para ir de Marruecos a Argelia hay que pasar por Mauritania (Tinduf) o por mar.",
 ]
 
-db = {"meta":{"version":"2026-12-11.3","generated":HOY,"region":"Norte de África","notes":notes},
+db = {"meta":{"version":"2026-12-11.4","generated":HOY,"region":"Norte de África","notes":notes},
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes}
 json.dump(db, open(OUT,"w"), ensure_ascii=False, indent=1)

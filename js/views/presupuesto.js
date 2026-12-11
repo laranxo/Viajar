@@ -30,6 +30,7 @@ export function view() {
   <div class="card row">
     ${PARAMS.map(([k, l]) => field(k, l, st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}
     ${field('fxMode', 'Tipo de cambio', st.fxMode, 'select', [['oficial', 'Oficial'], ['paralelo', 'Paralelo (Argelia, Libia)']], 'data-s="fxMode" data-ch="setting"')}
+    ${['MA', 'TN'].map(c => field('gc' + c, `Mi Carta Verde cubre ${cname(c)} («${c}» no tachado)`, (st.greenCard || []).includes(c) ? '1' : '0', 'select', [['1', 'Sí'], ['0', 'No / no sé']], `data-c="${c}" data-ch="greenCard"`))}
     ${field('dzEscort', 'Escolta de agencia en Argelia', st.dzEscort ? '1' : '0', 'select', [['1', 'Incluir'], ['0', 'No incluir']], 'data-ch="escort"')}
   </div>
   <h2>Por país (probable)</h2>
@@ -43,4 +44,10 @@ export function view() {
 }
 
 on('change', 'hyp', el => { S.settings.hyp[el.dataset.h][el.dataset.k] = +el.value; return commit(); });
+on('change', 'greenCard', el => {
+  const c = el.dataset.c, set = new Set(S.settings.greenCard || []);
+  if (el.value === '1') set.add(c); else set.delete(c);
+  S.settings.greenCard = [...set];
+  return commit();
+});
 on('change', 'escort', el => { S.settings.dzEscort = el.value === '1'; return commit(); });

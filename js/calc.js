@@ -200,14 +200,37 @@ function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   if (c === 'DZ' && st.dzEscort) add(c, 'aduanas', (val('DZ.aduanas.escolta_dia') || 0) * days[c]);
   if (c === 'LY') warn.push(['bad', 'Libia: solo con agencia, invitación y escoltas obligatorias. Coste de agencia pendiente.']);
   if (c === 'EG') warn.push(['warn', 'Egipto: probablemente exige Carnet de Passage (garantía, no gasto) y no hay acceso por tierra para extranjeros.']);
-  const ins = datum(`${c}.seguros.coste`);
-  if (ins && ins.status !== 'pendiente') add(c, 'seguros', toEur(ins.value, ins.currency, c)); else flags.add('seguro');
-  const food = val(`${c}.vida.comida_pp_dia`), camp = val(`${c}.vida.camping_noche`);
+  const ins = insuranceCost(c, days[c], st);
+  if (ins.eur != null) add(c, 'seguros', ins.eur); else flags.add('seguro');
+  if (ins.cv && ins.how !== 'carta verde') warn.push(['warn', `${cname(c)}: la Carta Verde puede valer allí. Si tu póliza cubre «${c}» sin tachar, márcalo en Presupuesto y se quita el seguro fronterizo (${ins.eur != null ? fmt(ins.eur) + ' €' : 'precio pendiente'}).`]);
+  const food = localEur(`${c}.vida.comida_pp_dia`, c), camp = localEur(`${c}.vida.camping_noche`, c);
   if (food == null) flags.add('vida');
-  const foodE = food != null ? toEur(food, cur, c) : st.defFood;
-  const campE = camp != null ? toEur(camp, cur, c) : st.defCamp;
+  const foodE = food ?? st.defFood;
+  const campE = camp ?? st.defCamp;
   add(c, 'vida', (foodE * occ + campE + st.defOther * occ) * days[c] * H.life);
   add(c, 'generales', (+st.healthDay || 0) * occ * days[c]);
+}
+
+/** Valor de un dato en €, usando la moneda del propio dato (o la del país si no la indica). */
+function localEur(id, c) {
+  const d = datum(id);
+  if (!d || d.status === 'pendiente' || d.value == null) return null;
+  return toEur(+d.value, d.currency || ccur(c), c);
+}
+
+/**
+ * Seguro del vehículo en un país, en €.
+ * Si la Carta Verde vale allí y el usuario indica que su póliza cubre el país, cuesta 0.
+ * Si no, se paga el seguro fronterizo por periodos (unidad «/N días»).
+ */
+export function insuranceCost(c, days, st = S.settings) {
+  const cv = val(`${c}.seguros.carta_verde`) === true, covered = cv && (st.greenCard || []).includes(c);
+  if (covered) return {eur: 0, how: 'carta verde', cv};
+  const d = datum(`${c}.seguros.coste`);
+  if (!d || d.status === 'pendiente' || d.value == null) return {eur: null, how: 'pendiente', cv};
+  const period = +(/(\d+)\s*días/.exec(d.unit || '')?.[1]) || 0;
+  const n = period ? Math.max(1, Math.ceil((days || 1) / period)) : 1;
+  return {eur: toEur(+d.value, d.currency || ccur(c), c) * n, how: n > 1 ? `${n} periodos de ${period} días` : 'seguro fronterizo', cv, periods: n};
 }
 
 /** Cuánto sube el total al subir un 10 % cada variable (escenario y vehículo actuales). */
