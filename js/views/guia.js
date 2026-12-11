@@ -16,7 +16,7 @@ const CHAPTERS = [
     <p>Durante el viaje, <b>En ruta</b> es la pantalla del día: pulsa «Llegué ▶» en cada parada y te dice si llegas a la próxima gasolinera segura, la próxima frontera y el mantenimiento que toca.</p>`, links: [['enruta', 'Ir a En ruta']]},
   {t: '2. Configurar el vehículo', body: html`
     <p>En <b>Vehículo</b> pon medidas, consumo de referencia (l/100 km en carretera convencional), depósitos separados por + y reserva mínima. Puedes guardar varios vehículos y elegir el activo: todos los cálculos usan ese.</p>
-    <p>Los <b>factores de terreno</b> multiplican el consumo según el tipo de vía. Los iniciales son supuestos: ajústalos cuando tengas consumos reales (pestaña Gastos, apuntando los litros).</p>`, links: [['vehiculo', 'Ir a Vehículo']], tour: 'inicio'},
+    <p>Los <b>factores de terreno</b> multiplican el consumo según el tipo de vía. Los iniciales son supuestos: ajústalos con tus consumos reales: en Gastos apunta cada repostaje con litros, km del cuentakilómetros y si llenaste; en Combustible, «Consumo real» te da tu l/100 km por terreno y «Usar el real» corrige el factor.</p>`, links: [['vehiculo', 'Ir a Vehículo']], tour: 'inicio'},
   {t: '3. Elegir o crear la ruta', body: html`
     <p>Hay tres maneras:</p>
     <ol><li><b>Ruta base:</b> en Ruta, «Cargar ruta base» (Marruecos, Mauritania, Túnez o la transahariana).</li>

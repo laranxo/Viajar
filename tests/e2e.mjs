@@ -1,0 +1,95 @@
+// Pruebas de pantalla en un navegador real (Playwright + Chromium) a tamaño de móvil.
+// Ejecutar: npm run e2e   (necesita el paquete «playwright» instalado y un Chromium)
+// Comprueba que todas las pantallas se pintan sin errores y los flujos principales: menú, En ruta,
+// consumo real desde Gastos, alta de un país y que cada paso de los tutoriales encuentra su elemento.
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {extname, join, normalize} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+
+const {chromium} = createRequire(import.meta.url)('playwright');
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml'};
+
+// servidor estático mínimo (sin dependencias)
+const server = createServer(async (req, res) => {
+  const file = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '') || 'index.html';
+  try {
+    const body = await readFile(join(ROOT, file));
+    res.writeHead(200, {'Content-Type': TYPES[extname(file)] || 'application/octet-stream'}); res.end(body);
+  } catch { res.writeHead(404); res.end(); }
+}).listen(0);
+const URL0 = `http://localhost:${server.address().port}/`;
+
+const browser = await chromium.launch();
+const page = await browser.newPage({viewport: {width: 400, height: 850}});
+// sin red exterior: las pruebas no dependen de servicios de terceros
+await page.route(u => !u.href.startsWith(URL0), r => r.abort());
+const errors = [];
+page.on('pageerror', e => errors.push(e.message));
+const go = async hash => { await page.goto(URL0 + '#' + hash); await page.waitForTimeout(500); };
+const ok = (name, fn) => fn().then(() => console.log('✓', name), e => { console.log('✗', name, '\n ', e.message); process.exitCode = 1; });
+
+try {
+  await go('panel');
+  const tabs = await page.evaluate(async () => (await import('./js/nav.js')).SECTIONS.flatMap(s => s.tabs));
+
+  await ok('todas las pantallas se pintan sin errores', async () => {
+    for (const t of tabs) { await go(t); assert.ok((await page.textContent('main')).length > 50, t); }
+    assert.deepEqual(errors, []);
+  });
+
+  await ok('menú: 4 secciones y las pantallas de cada una', async () => {
+    assert.equal(await page.locator('#secs a').count(), 4);
+    await page.click('#secs a:nth-child(3)'); await page.waitForTimeout(300);
+    assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Vehículo', 'Combustible', 'Mantenimiento']);
+  });
+
+  await ok('En ruta: avanzar de parada y aviso de gasóleo', async () => {
+    await go('enruta');
+    await page.click('[data-act=tripMove][data-d="1"]'); await page.waitForTimeout(300);
+    assert.equal(await page.inputValue('#tr_i'), '1');
+    assert.match(await page.textContent('main'), /Próxima gasolinera segura|No hay más gasolineras/);
+  });
+
+  await ok('consumo real desde los repostajes de Gastos', async () => {
+    await go('gastos');
+    for (const [odo, l, t] of [[100000, 80, ''], [100500, 110, 'pista']]) {
+      await page.selectOption('#e_cat', 'combustible'); await page.fill('#e_amt', '100'); await page.fill('#e_l', String(l));
+      await page.fill('#e_odo', String(odo)); await page.selectOption('#e_ter', t); await page.click('#exf button.pri'); await page.waitForTimeout(400);
+    }
+    await go('combustible');
+    assert.match((await page.textContent('main')).replace(/\s+/g, ' '), /22,0 l\/100/);
+    await go('mantenimiento');
+    assert.equal(await page.inputValue('#m_odo'), '100500');
+  });
+
+  await ok('añadir un país desde Países', async () => {
+    await go('paises');
+    await page.click('[data-act=cAddOpen]');
+    await page.fill('#ca_code', 'sn'); await page.fill('#ca_name', 'Senegal'); await page.fill('#ca_cur', 'xof');
+    await page.fill('[data-f="XX.combustible.gasoleo"]', '755');
+    await page.click('#cadd button.pri'); await page.waitForTimeout(400);
+    assert.match(await page.textContent('main'), /755 XOF/);
+  });
+
+  await ok('cada paso de los tutoriales encuentra su elemento', async () => {
+    const missing = await page.evaluate(async () => {
+      const {TUTORIALS} = await import('./js/tour.js'), out = [];
+      for (const [k, t] of Object.entries(TUTORIALS)) for (const s of t.steps) {
+        if (!s.sel) continue;
+        location.hash = '#' + s.tab; await new Promise(r => setTimeout(r, 300));
+        if (!document.querySelector(s.sel)) out.push(`${k}: ${s.sel}`);
+      }
+      return out;
+    });
+    assert.deepEqual(missing, []);
+  });
+
+  await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
+} finally {
+  await browser.close();
+  server.close();
+}

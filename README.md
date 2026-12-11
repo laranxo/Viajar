@@ -65,6 +65,8 @@ Tipos de fuente: A oficial · B organismo internacional · C empresa u operador 
 - **Coste de vida:** comida por persona y día y camping por noche de cada país, con su fuente; si falta, se usan tus valores por defecto y se avisa.
 - **Garantías** (Carnet de Passage) se muestran aparte, no como gasto.
 - **Mantenimiento por km** (pestaña Mantenimiento, por vehículo): plan del manual Iveco Eurocargo 4x4 «Programa de mantenimiento» (intervalos pág. 3; plan H de uso gravoso recomendado para autobús de ocio con uso ligero todo terreno, pág. 4; tareas MI, M2 y M3 págs. 5-6) con los recambios de `Repuestos_overland_Xeito.xlsx`. Con el cuentakilómetros y el último cambio de cada tarea calcula cuánto falta, avisa si algo vence antes de salir y en qué km y tramo del viaje vence el resto. Con gasóleo de más de 0,5 % de azufre el aceite se cambia a la mitad de km (manual pág. 3). Todo editable y con tareas propias.
+- **Consumo real:** cada repostaje en Gastos con litros, km del cuentakilómetros y «lleno» da el consumo de lleno a lleno (`js/consumo.js`), en total y por terreno si lo indicas; en Combustible, «Usar el real» ajusta el factor de ese terreno. Los km del repostaje actualizan el cuentakilómetros de Mantenimiento.
+- **Países nuevos:** en Países, «＋ País» crea una ficha estándar (moneda, gasóleo, visado, días, importación del vehículo, seguro, Carta Verde, comida y camping) con una fuente común (`js/newcountry.js`). Usa los mismos ids que el cálculo, así que cuenta al momento y sin conexión; lo vacío queda pendiente. Su moneda entra sola en la actualización de divisas. Para que quede en la base común con fuentes revisadas, se añade después en `tools/build_db.py`.
 - **De dónde sale cada dato:** el cálculo registra cada dato de la base que usa; Presupuesto y Combustible lo listan con valor, estado, tipo de fuente, enlace y fecha, junto con los ferris, el cambio del día y el origen de los kilómetros.
 
 ## Limitaciones
@@ -96,7 +98,8 @@ Sin dependencias ni paso de compilación: módulos ES nativos que el navegador c
 Reglas: los cálculos van en `calc.js` (sin DOM) con su prueba; nunca insertar texto sin pasar por `html`; cada dato nuevo de la base con fuente, fecha y estado.
 
 ```
-npm test         # pruebas de combustible, presupuesto y vehículos (node --test)
+npm test         # pruebas del cálculo: combustible, presupuesto, vehículos, mantenimiento, en ruta, consumo, países (node --test)
+npm run e2e      # pruebas de pantalla en Chromium a tamaño de móvil, sin red exterior (necesita playwright)
 npm run check    # sintaxis de todos los módulos
 npm run serve    # servidor local en http://localhost:8765
 ```

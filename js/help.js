@@ -53,14 +53,14 @@ export const HELP = {
   },
   gastos: {
     what: 'Apunta lo que gastas de verdad durante el viaje y compáralo con lo previsto.',
-    steps: ['Rellena fecha, país, categoría, importe y moneda, y pulsa «Apuntar».', 'Si repostas, pon los litros: sirven para ver tu consumo real.', 'Mira la previsión final al ritmo real y la desviación.'],
+    steps: ['Rellena fecha, país, categoría, importe y moneda, y pulsa «Apuntar».', 'Si repostas, pon los litros, los km del cuentakilómetros y si llenaste: con dos llenos seguidos sale tu consumo real (en Combustible) y los km pasan a Mantenimiento.', 'Mira la previsión final al ritmo real y la desviación.'],
     tips: ['📷 Foto del ticket: abre la cámara; la foto se reduce y se guarda en el móvil. Toca 📷 en la lista para verla.', 'Con conexión se usa el cambio oficial del día del gasto; sin conexión, el guardado, y se corrige solo la próxima vez que haya conexión. Si pones tu cambio, manda el tuyo.', 'Puedes copiar los gastos en CSV (texto separado por comas) para una hoja de cálculo.'],
     tour: 'gastos'
   },
   paises: {
     what: 'Ficha de cada país: moneda, gasóleo, visados, aduanas, seguros, carreteras, coste de vida, fronteras, ferris y lugares. Cada dato lleva fuente, fecha y estado.',
     steps: ['Elige el país.', 'Si un dato está mal o tienes uno mejor, despliega «Corregir con dato propio» y guárdalo: queda marcado como «usuario» y el original se conserva.', 'Edita ferris, fronteras y lugares o añade nuevos.'],
-    tips: ['Estados: confirmado, estimado, contradictorio (fuentes que no cuadran), pendiente (sin fuente) y usuario (tuyo).', 'Tipos de fuente: A oficial, B organismo internacional, C empresa, D asociación, E viajeros, F estadística.'],
+    tips: ['Estados: confirmado, estimado, contradictorio (fuentes que no cuadran), pendiente (sin fuente) y usuario (tuyo).', 'Tipos de fuente: A oficial, B organismo internacional, C empresa, D asociación, E viajeros, F estadística.', '«＋ País» añade un país que no está: rellena lo que sepas (gasóleo, visado, seguro, comida, camping…) con su fuente y el cálculo lo usa al momento; lo vacío queda pendiente.'],
     tour: 'paises'
   },
   vehiculo: {

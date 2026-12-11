@@ -1,15 +1,16 @@
 // Ficha de país: todos los datos con su fuente, y edición de datos, ferris, fronteras y lugares.
 import {html} from '../html.js';
 import {S, DB, datum, cname, ccur, place, allPlaces, isEurope, baseValue} from '../model.js';
-import {badge, link, field, readFields, placeOptions} from '../components.js';
+import {badge, link, field, readFields, placeOptions, options} from '../components.js';
 import {on, commit, commitData, render} from '../events.js';
 import {fmt, today, uid, toast, parseValue} from '../util.js';
 import {ferryPrice} from '../calc.js';
+import {STD_FIELDS, fieldId, countryData} from '../newcountry.js';
 
 const CATEGORIES = {economia: 'Economía y moneda', combustible: 'Combustible', visados: 'Visados', aduanas: 'Aduanas y vehículo', seguros: 'Seguros', carreteras: 'Carreteras y seguridad', vida: 'Coste de vida', mantenimiento: 'Mantenimiento'};
 const BORDER_STATES = ['abierta', 'restringida', 'cerrada', 'desconocida'].map(x => [x, x]);
 const NEIGHBOURS = ['SD', 'NE', 'ML', 'SN', 'TD'];
-let selected = null;
+let selected = null, adding = false;
 
 const showValue = (d, x) => {
   if (d.value == null) return html`<span class="muted">Pendiente de verificar</span>`;
@@ -45,7 +46,9 @@ export function view() {
   const live = S.live.fx[ccur(c)];
   const ports = p => p.type === 'puerto';
   return html`<h1>Ficha de país</h1>
-  <div class="row">${list.map(x => html`<button class="sm ${x === c ? 'pri' : ''}" data-act="country" data-c="${x}">${cname(x)}</button>`)}</div>
+  <div class="row">${list.map(x => html`<button class="sm ${x === c ? 'pri' : ''}" data-act="country" data-c="${x}">${cname(x)}</button>`)}<button class="sm" data-act="cAddOpen">＋ País</button></div>
+  ${adding ? addForm(nat) : ''}
+  ${DB.countries[c]?.custom ? html`<div class="warn info">País añadido por ti. Los datos vacíos cuentan como pendientes (se usan tus valores por defecto). <button class="sm" data-act="cDel" data-c="${c}">Quitar país</button></div>` : ''}
   ${live ? html`<p class="small">Cambio actualizado: 1 € = ${fmt(live.rate, 3)} ${ccur(c)} (${live.src}, ${live.date})</p>` : ''}
   ${Object.entries(CATEGORIES).map(([cat, title]) => { const L = items.filter(x => x.category === cat);
     return L.length ? html`<h2>${cat === 'visados' ? `${title} (pasaporte ${nat})` : title}</h2>${L.map(dataCard)}` : ''; })}
@@ -140,3 +143,48 @@ function ferryForVehicle(f) {
   return html`<p class="small">Para ${V.name} (${fmt(V.length, 1)} × ${fmt(V.height, 1)} m): <b>${fmt(p.eur)} €</b> probable (${how[p.how]})${d.how === 'carga' ? html` · <b>${fmt(d.eur)} €</b> si lo cobran como camión` : ''}${p.high ? ' · más de 2,9 m de alto: confirmar tarifa de vehículo alto' : ''}.</p>`;
 }
 
+
+/** Formulario de alta de un país: identidad, datos estándar que usa el cálculo y una fuente común. */
+function addForm(nat) {
+  return html`<form class="card" id="cadd" data-sub="cAdd">
+  <h3>Añadir país</h3>
+  <div class="row">
+    <div><label for="ca_code">Código (2 letras ISO)</label><input id="ca_code" maxlength="2" required style="width:5em;text-transform:uppercase" placeholder="SN"></div>
+    <div><label for="ca_name">Nombre</label><input id="ca_name" required placeholder="Senegal"></div>
+    <div><label for="ca_cur">Moneda (código)</label><input id="ca_cur" maxlength="3" required style="width:5em;text-transform:uppercase" placeholder="XOF"></div>
+  </div>
+  <p class="small muted">Rellena lo que sepas; lo vacío queda pendiente. Visado para pasaporte ${nat}.</p>
+  <div class="row">${STD_FIELDS.map(f => html`<div><label>${f.label}</label><input data-f="${fieldId(f, 'XX', nat)}" ${f.key === 'carta_verde' ? '' : 'inputmode="decimal"'}></div>`)}</div>
+  <h3>Fuente</h3>
+  <div class="row">
+    <div><label for="ca_sn">Nombre de la fuente</label><input id="ca_sn" placeholder="p. ej. Embajada, iOverlander, foro"></div>
+    <div><label for="ca_su">Enlace</label><input id="ca_su" type="url" placeholder="https://…"></div>
+    <div><label for="ca_st">Tipo</label><select id="ca_st">${options([['U', 'U · dato tuyo'], ['A', 'A · oficial'], ['B', 'B · organismo internacional'], ['C', 'C · empresa'], ['D', 'D · asociación'], ['E', 'E · viajeros'], ['F', 'F · estadística']])}</select></div>
+  </div>
+  <div class="btns"><button class="pri">Guardar país</button><button type="button" data-act="cAddClose">Cancelar</button></div>
+  </form>`;
+}
+
+on('click', 'cAddOpen', () => { adding = true; render(); });
+on('click', 'cAddClose', () => { adding = false; render(); });
+on('submit', 'cAdd', () => {
+  const $v = id => document.getElementById(id).value.trim();
+  const c = $v('ca_code').toUpperCase(), cur = $v('ca_cur').toUpperCase(), nat = S.settings.nationality;
+  if (!/^[A-Z]{2}$/.test(c)) return toast('El código son 2 letras (ISO), p. ej. SN.');
+  if (DB.countries[c]) return toast(`${cname(c)} ya existe: corrige sus datos en su ficha.`);
+  const values = {};
+  document.querySelectorAll('#cadd [data-f]').forEach(i => { values[i.dataset.f.replace(/^XX\./, c + '.')] = i.value; });
+  S.customCountries[c] = {name: $v('ca_name'), cur, region: 'usuario'};
+  S.customData.push(...countryData(c, cur, nat, values, {name: $v('ca_sn'), url: $v('ca_su'), type: $v('ca_st'), date: today()}));
+  adding = false; selected = c;
+  toast(`${$v('ca_name')} añadido`);
+  return commitData();
+});
+on('click', 'cDel', el => {
+  const c = el.dataset.c;
+  if (!confirm(`¿Quitar ${cname(c)} y sus datos?`)) return;
+  delete S.customCountries[c];
+  S.customData = S.customData.filter(x => x.country !== c);
+  selected = null;
+  return commitData();
+});

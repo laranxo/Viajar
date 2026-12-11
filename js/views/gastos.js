@@ -1,6 +1,6 @@
 // Gastos reales: apuntes, comparación con lo previsto, previsión al ritmo real, CSV.
 import {html} from '../html.js';
-import {S, CATS, scn, cname, fxRate, val} from '../model.js';
+import {S, CATS, TERRAINS, currencies, scn, cname, fxRate, val} from '../model.js';
 import {dayRates} from '../online.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
@@ -8,7 +8,6 @@ import {kpi, countryOptions, options} from '../components.js';
 import {on, commit} from '../events.js';
 import {$, eur, fmt, sum, today, uid, toast} from '../util.js';
 
-const CURRENCIES = ['EUR', 'MAD', 'MRU', 'DZD', 'TND', 'LYD', 'EGP', 'USD'];
 
 /** Gasto real por día, días transcurridos y previsión del total al ritmo real. */
 export function spending(expenses, plannedDays) {
@@ -35,9 +34,12 @@ export function view() {
     <div><label for="e_city">Ciudad</label><input id="e_city"></div>
     <div><label for="e_cat">Categoría</label><select id="e_cat">${options(Object.entries(CATS))}</select></div>
     <div><label for="e_amt">Importe</label><input type="number" step="0.01" id="e_amt" required></div>
-    <div><label for="e_cur">Moneda</label><select id="e_cur">${options(CURRENCIES.map(c => [c, c]))}</select></div>
+    <div><label for="e_cur">Moneda</label><select id="e_cur">${options(currencies().map(c => [c, c]))}</select></div>
     <div><label for="e_rate">Cambio (por 1 €, vacío = actual)</label><input type="number" step="0.0001" id="e_rate"></div>
     <div><label for="e_l">Litros (si es gasóleo)</label><input type="number" step="0.1" id="e_l"></div>
+    <div><label for="e_odo">Km del cuentakilómetros</label><input type="number" inputmode="numeric" id="e_odo"></div>
+    <div><label for="e_full">¿Depósito lleno?</label><select id="e_full">${options([['1', 'Sí, lleno'], ['0', 'No']])}</select></div>
+    <div><label for="e_ter">Terreno desde el último lleno</label><select id="e_ter">${options([['', 'Mezcla / no sé'], ...Object.entries(TERRAINS).filter(([k]) => k !== 'ferry')])}</select></div>
     <div style="flex:1 1 200px"><label for="e_n">Observaciones</label><input id="e_n" style="width:100%"></div>
     <div><label class="btn" for="e_photo">📷 Foto del ticket</label><input type="file" id="e_photo" accept="image/*" capture="environment" data-ch="photoPick" hidden> <span id="e_ph" class="small muted">${pending ? '✓ foto lista' : ''}</span></div>
     <button class="pri">Apuntar</button>
@@ -48,7 +50,7 @@ export function view() {
   </tbody></table></div>
   <h2>Apuntes</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>País</th><th>Categoría</th><th class="n">Importe</th><th class="n">€</th><th>Notas</th></tr></thead><tbody>
-  ${ex.map(e => html`<tr><td><span class="tt">${e.date}</span><button class="sm" data-act="expDel" data-id="${e.id}" aria-label="Borrar gasto">✕</button></td><td>${cname(e.country)} ${e.city || ''}</td><td>${CATS[e.cat] || e.cat}</td><td class="n">${fmt(e.amount, 2)} ${e.cur}</td><td class="n">${eur(e.eur, 2)}</td><td class="wide">${e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}" aria-label="Ver foto del ticket">📷</button> ` : ''}${e.notes || ''}${e.cur !== 'EUR' ? html`<span class="small muted"> · cambio ${fmt(e.rate, 4)} ${RATE_TXT[e.rateKind] || ''}</span>` : ''}${e.liters ? ` · ${fmt(e.liters, 1)} l` : ''}</td></tr>`)}
+  ${ex.map(e => html`<tr><td><span class="tt">${e.date}</span><button class="sm" data-act="expDel" data-id="${e.id}" aria-label="Borrar gasto">✕</button></td><td>${cname(e.country)} ${e.city || ''}</td><td>${CATS[e.cat] || e.cat}</td><td class="n">${fmt(e.amount, 2)} ${e.cur}</td><td class="n">${eur(e.eur, 2)}</td><td class="wide">${e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}" aria-label="Ver foto del ticket">📷</button> ` : ''}${e.notes || ''}${e.cur !== 'EUR' ? html`<span class="small muted"> · cambio ${fmt(e.rate, 4)} ${RATE_TXT[e.rateKind] || ''}</span>` : ''}${e.liters ? ` · ${fmt(e.liters, 1)} l` : ''}${e.odo ? ` · ${fmt(e.odo)} km${e.full === false ? ' (no lleno)' : ''}` : ''}</td></tr>`)}
   </tbody></table></div>
   <div class="row"><button data-act="csvCopy">Copiar en CSV</button><label class="btn" for="csvin">Importar CSV</label><input type="file" id="csvin" data-ch="csvImport" accept=".csv,text/csv" hidden></div>
   <p class="small muted">CSV: fecha;país(código);ciudad;categoría;importe;moneda;cambio;observaciones</p>`;
@@ -77,16 +79,21 @@ export async function rateFor({date, country, cur, rate}, online = navigator.onL
   return {rate: fxRate(cur, country), rateKind: 'pendiente'};
 }
 
-async function addExpense({date, country, city, cat, amount, cur, rate, liters, notes}, photo = null) {
+async function addExpense({date, country, city, cat, amount, cur, rate, liters, odo, full, terrain, notes}, photo = null) {
   const r = await rateFor({date, country, cur, rate});
   const e = {id: uid(), date, country, city, cat: CATS[cat] ? cat : 'imprevistos', amount, cur, rate: r.rate, rateKind: r.rateKind,
     eur: r.rate ? amount / r.rate : null, liters: liters || null, notes, photo: !!photo};
+  if (liters && odo) Object.assign(e, {odo, full: full !== false, terrain: terrain || null});
+  // el cuentakilómetros del repostaje alimenta el mantenimiento si es más reciente
+  const m = S.vehicle.maint;
+  if (odo && m && !(m.odo >= odo)) { m.odo = odo; m.odoDate = date; }
   if (photo) await putPhoto(e.id, photo);
   S.expenses.push(e);
 }
 on('submit', 'expense', async () => {
   await addExpense({date: $('#e_date').value, country: $('#e_c').value, city: $('#e_city').value, cat: $('#e_cat').value, amount: +$('#e_amt').value,
-    cur: $('#e_cur').value, rate: +$('#e_rate').value || null, liters: +$('#e_l').value || null, notes: $('#e_n').value}, pending);
+    cur: $('#e_cur').value, rate: +$('#e_rate').value || null, liters: +$('#e_l').value || null,
+    odo: +$('#e_odo').value || null, full: $('#e_full').value === '1', terrain: $('#e_ter').value, notes: $('#e_n').value}, pending);
   pending = null;
   toast('Gasto apuntado.');
   return commit();

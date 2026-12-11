@@ -1,10 +1,11 @@
 // Combustible: repostajes simulados, ahorro frente a llenar sin mirar precios y autonomía por tramo.
 import {html} from '../html.js';
 import {S, TERRAINS, scn, cname} from '../model.js';
+import {realConsumption} from '../consumo.js';
 import {compute, MIN_REFUEL_L} from '../calc.js';
 import {kpi, badge, link, sourcesTable} from '../components.js';
 import {on, commit} from '../events.js';
-import {eur, fmt, sum} from '../util.js';
+import {eur, fmt, sum, toast} from '../util.js';
 
 export function view() {
   const R = compute(scn()), V = S.vehicle, f = R.fuelCompare;
@@ -41,7 +42,21 @@ export function view() {
   <div class="scroll"><table class="stack"><thead><tr><th>Tramo</th><th>Tipo</th><th class="n">km</th><th class="n">Litros</th><th class="n">Al llegar</th></tr></thead><tbody>
   ${R.legs.filter(r => r.l.terrain !== 'ferry').map(r => html`<tr><td>${r.A.name} → ${r.B.name}</td><td>${TERRAINS[r.l.terrain]}</td><td class="n">${fmt(r.km)}</td><td class="n">${fmt(r.liters)}</td><td class="n ${r.fuelEnd < V.reserve ? 'bad' : ''}">${fmt(r.fuelEnd)} l</td></tr>`)}
   </tbody></table></div>
+  ${realBlock(V)}
   ${sourcesTable(R, ['combustible', 'economia'])}`;
+}
+
+/** Consumo real medido con los repostajes de Gastos frente al que usa el cálculo. */
+function realBlock(V) {
+  const C = realConsumption(S.expenses), load = +V.load || 1;
+  const model = t => V.cons * (V.factors[t] || 1) * load;
+  return html`<h2>Consumo real</h2>
+  ${!C.overall ? html`<p class="small muted">Aún no hay datos: en Gastos apunta cada repostaje con litros, km del cuentakilómetros y si llenaste. Con dos llenos seguidos sale tu consumo real; si indicas el terreno, también por terreno.</p>` : html`
+  <div class="kpis">${kpi(fmt(C.overall.l100, 1) + ' l/100', `real en ${fmt(C.overall.km)} km`)}${kpi(fmt(V.cons, 1) + ' l/100', 'referencia del vehículo')}</div>
+  ${Object.keys(C.byTerrain).length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Terreno</th><th class="n">Real</th><th class="n">Cálculo</th><th class="n">km</th><th></th></tr></thead><tbody>
+  ${Object.entries(C.byTerrain).map(([t, x]) => html`<tr><td>${TERRAINS[t]}</td><td class="n">${fmt(x.l100, 1)}</td><td class="n">${fmt(model(t), 1)}</td><td class="n">${fmt(x.km)}</td><td><button class="sm" data-act="consApply" data-t="${t}" data-v="${x.l100}">Usar el real</button></td></tr>`)}
+  </tbody></table></div>` : ''}
+  <p class="small muted">Método de lleno a lleno: litros repostados entre dos llenos ÷ km recorridos. «Usar el real» ajusta el factor de ese terreno (o el consumo de referencia si es carretera convencional) en el vehículo activo.</p>`}`;
 }
 
 /** Gasolineras conocidas en la ruta y tramos largos sin gasóleo seguro. */
@@ -66,3 +81,11 @@ function fuelAlong(R, V) {
 
 /** Ajustes numéricos genéricos (data-s = clave en S.settings). Lo usan varias pantallas. */
 on('change', 'setting', el => { S.settings[el.dataset.s] = el.type === 'number' ? (el.value === '' ? null : +el.value) : el.value; return commit(); });
+
+on('click', 'consApply', el => {
+  const V = S.vehicle, t = el.dataset.t, real = +el.dataset.v, load = +V.load || 1;
+  if (t === 'convencional') V.cons = Math.round(real / load * 10) / 10;
+  else V.factors[t] = Math.round(real / (V.cons * load) * 100) / 100;
+  toast(`Ajustado: ${TERRAINS[t]}`);
+  return commit();
+});

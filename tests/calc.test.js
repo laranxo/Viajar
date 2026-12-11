@@ -204,3 +204,34 @@ test('en ruta: km hechos, gasolinera siguiente y aviso si no llegas', () => {
   assert.ok(Math.abs(T.km + T.left - R.kmTotal) < 1e-6);
   if (T.need > 0) assert.equal(T.fuelState, 'no'); // con solo la reserva no se llega a ningún sitio
 });
+
+import {realConsumption} from '../js/consumo.js';
+
+test('consumo real de lleno a lleno, con repostaje parcial y por terreno', () => {
+  const f = (odo, liters, full = true, terrain = null) => ({cat: 'combustible', date: 'd' + odo, odo, liters, full, terrain});
+  const C = realConsumption([f(10000, 80), f(10300, 40, false, 'pista'), f(10500, 70, true, 'pista'), f(11000, 100, true, 'autopista'), {cat: 'vida', eur: 5}]);
+  assert.equal(C.segments.length, 2);
+  assert.equal(C.segments[0].km, 500);
+  assert.equal(C.segments[0].liters, 110); // parcial + lleno
+  assert.equal(C.segments[0].terrain, 'pista');
+  assert.equal(Math.round(C.byTerrain.pista.l100), 22);
+  assert.equal(Math.round(C.byTerrain.autopista.l100), 20);
+  assert.equal(Math.round(C.overall.l100), 21);
+});
+
+import {countryData} from '../js/newcountry.js';
+import {applyUserEdits, val} from '../js/model.js';
+
+test('país añadido desde la app: el cálculo lee sus datos y deja pendiente lo vacío', () => {
+  S.customCountries.SN = {name: 'Senegal', cur: 'XOF', region: 'usuario'};
+  S.customData.push(...countryData('SN', 'XOF', 'ES', {
+    'SN.combustible.gasoleo': '755', 'SN.seguros.coste': '50', 'SN.seguros.carta_verde': 'no', 'SN.visados.coste.ES': ''
+  }, {name: 'prueba', url: '', type: 'E', date: '2026-12-11'}));
+  applyUserEdits();
+  assert.equal(DB.countries.SN.name, 'Senegal');
+  assert.equal(val('SN.combustible.gasoleo'), 755);
+  assert.equal(val('SN.seguros.carta_verde'), false);
+  assert.equal(val('SN.visados.coste.ES'), null);
+  assert.equal(insuranceCost('SN', 40, S.settings).periods, 2);
+  delete S.customCountries.SN; S.customData = []; applyUserEdits();
+});

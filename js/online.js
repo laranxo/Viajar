@@ -1,9 +1,8 @@
 // Todo lo que necesita conexión: divisas, km reales, búsqueda de lugares y cálculo de rutas.
-import {S, place, loadDB, save, scn} from './model.js';
+import {S, place, loadDB, save, scn, currencies} from './model.js';
 import {legKey, nearestCountry, isScarceZone} from './geo.js';
 import {today, toast, sleep, thin} from './util.js';
 
-const CURRENCIES = ['MAD', 'TND', 'DZD', 'EGP', 'MRU', 'LYD', 'USD'];
 const FX_SOURCES = [
   {name: 'ExchangeRate-API (open.er-api.com)', url: 'https://open.er-api.com/v6/latest/EUR', pick: j => j.rates},
   {name: 'fawazahmed0 currency-api (jsDelivr)', url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json',
@@ -23,7 +22,7 @@ export async function updateFx() {
     try {
       const r = await fetch(src.url, {cache: 'no-store'}); if (!r.ok) continue;
       const rates = src.pick(await r.json()); let n = 0;
-      CURRENCIES.forEach(c => {
+      currencies().filter(c => c !== 'EUR').forEach(c => {
         if (!rates[c]) return;
         const old = S.live.fx[c];
         if (old && Math.abs(old.rate - rates[c]) / old.rate > 1e-4) S.live.fxHistory.push({cur: c, date: today(), from: old.rate, to: rates[c]});

@@ -27,7 +27,7 @@ export const defaultSettings = () => ({
 });
 const emptyState = () => ({
   v: 1, vehicles: [], vehicleId: null, settings: defaultSettings(), scenarios: [], active: null, expenses: [],
-  overrides: {}, edit: {ferries: {}, borders: {}, places: {}}, customData: [], customFerries: [], customBorders: [], customPlaces: [],
+  overrides: {}, edit: {ferries: {}, borders: {}, places: {}}, customData: [], customCountries: {}, customFerries: [], customBorders: [], customPlaces: [],
   layers: [], plan: null, checks: {}, trip: {}, live: {fx: {}, fxHistory: [], osrm: {}, lastUpdate: null}, dbHistory: []
 });
 
@@ -87,6 +87,7 @@ export function applyUserEdits() {
   db.ferries.forEach(f => { if (E.ferries[f.id]) Object.assign(f, E.ferries[f.id], {status: 'usuario'}); });
   db.borders.forEach(b => { if (E.borders[b.id]) Object.assign(b, E.borders[b.id], {source_name: (b.source_name || '') + ' · editado por ti'}); });
   db.places.forEach(p => { if (E.places[p.id]) Object.assign(p, E.places[p.id]); });
+  for (const [c, x] of Object.entries(S.customCountries || {})) if (!db.countries[c]) db.countries[c] = {...x, custom: true};
   db.data = db.data.concat(S.customData);
   DB = db;
   index = Object.fromEntries(db.data.map(x => [x.id, x]));
@@ -111,6 +112,8 @@ export const val = id => { const d = datum(id); return d && d.status !== 'pendie
 export const allPlaces = () => DB.places.concat(S.customPlaces);
 export const place = id => allPlaces().find(p => p.id === id);
 export const cname = c => DB?.countries[c]?.name || EXTRA_COUNTRIES[c] || c;
+/** Monedas de todos los países (incluidos los añadidos por ti), más USD. */
+export const currencies = () => [...new Set(['EUR', ...Object.values(DB?.countries || {}).map(x => x.cur).filter(Boolean), 'USD'])];
 export const ccur = c => DB?.countries[c]?.cur || 'EUR';
 export const isEurope = c => DB.countries[c]?.region === 'europa';
 export const scn = () => S.scenarios.find(x => x.id === S.active) || S.scenarios[0];
