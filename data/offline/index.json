@@ -1,0 +1,86 @@
+[
+ {
+  "zone": "MA",
+  "name": "Marruecos y Sáhara Occidental",
+  "bbox": [
+   -17.1,
+   20.81,
+   -1.07,
+   35.93
+  ],
+  "file": "data/offline/MA.json",
+  "bytes": 40793,
+  "roads": 172,
+  "towns": 28
+ },
+ {
+  "zone": "MR",
+  "name": "Mauritania",
+  "bbox": [
+   -17.06,
+   14.75,
+   -4.82,
+   27.29
+  ],
+  "file": "data/offline/MR.json",
+  "bytes": 19568,
+  "roads": 50,
+  "towns": 21
+ },
+ {
+  "zone": "DZ",
+  "name": "Argelia",
+  "bbox": [
+   -8.68,
+   18.99,
+   11.97,
+   37.09
+  ],
+  "file": "data/offline/DZ.json",
+  "bytes": 68179,
+  "roads": 357,
+  "towns": 49
+ },
+ {
+  "zone": "TN",
+  "name": "Túnez",
+  "bbox": [
+   7.5,
+   30.23,
+   11.54,
+   37.34
+  ],
+  "file": "data/offline/TN.json",
+  "bytes": 14581,
+  "roads": 111,
+  "towns": 23
+ },
+ {
+  "zone": "LY",
+  "name": "Libia",
+  "bbox": [
+   9.31,
+   19.5,
+   25.15,
+   33.18
+  ],
+  "file": "data/offline/LY.json",
+  "bytes": 43958,
+  "roads": 256,
+  "towns": 34
+ },
+ {
+  "zone": "EG",
+  "name": "Egipto",
+  "bbox": [
+   24.7,
+   21.99,
+   36.87,
+   31.65
+  ],
+  "file": "data/offline/EG.json",
+  "bytes": 54203,
+  "roads": 461,
+  "towns": 40
+ }
+]

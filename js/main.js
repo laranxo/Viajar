@@ -30,6 +30,7 @@ function draw() {
   if (current && current !== v) current.leave?.();
   current = v;
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + name));
+  document.querySelector('#tabs a.on')?.scrollIntoView({inline: 'nearest', block: 'nearest'});
   $('#scnSel').innerHTML = S.scenarios.map(s => `<option value="${s.id}" ${s.id === S.active ? 'selected' : ''}></option>`).join('');
   [...$('#scnSel').options].forEach((o, i) => { o.textContent = S.scenarios[i].name; });
   $('#net').textContent = navigator.onLine ? 'con conexión' : 'sin conexión';

@@ -45,6 +45,12 @@ Tipos de fuente: A oficial · B organismo internacional · C empresa u operador 
 - **Rutas:** OSRM (coche, sin clave) u OpenRouteService perfil camión (`driving-hgv`) con altura, anchura, largo y peso del vehículo, con clave gratuita de openrouteservice.org. La ruta planificada se guarda como escenario y entra en todos los cálculos.
 - **OsmAnd:** sus mapas `.obf` son un formato propio que solo lee OsmAnd, así que la integración es por GPX: la app exporta la ruta con repostajes, fronteras y ferris para navegarla en OsmAnd sin conexión, e importa los GPX/KML que exportes de OsmAnd (favoritos, pistas). Los enlaces `geo:` abren un punto en OsmAnd.
 
+## Mapas sin conexión por zonas
+- En Mapa → «Mapas sin conexión por zonas» se guardan en el móvil las carreteras principales y poblaciones de cada país (Natural Earth 1:10m, dominio público; 14-67 KB por zona), con un botón para guardar todas las de la ruta. Se ven en la capa «Carreteras y poblaciones» sobre el mapa de fronteras.
+- No se descargan teselas de OpenStreetMap: su política prohíbe bajarlas para uso sin conexión. Las que ya has mirado sí quedan en caché; sin conexión se pinta el mapa de fronteras debajo para que no quede en gris.
+- Para navegar con detalle de calles y pistas sin conexión: OsmAnd con sus mapas por país + el GPX de la ruta.
+- Regenerar los paquetes: `python3 tools/build_offline.py ne_10m_roads.geojson ne_10m_populated_places_simple.geojson data/map.json data/offline`.
+
 ## Cálculos
 - **Vehículos:** se pueden guardar varios y elegir el activo en la pestaña Vehículo; todos los cálculos usan el activo.
 - **Consumo:** km × consumo de referencia × factor de terreno × factor de carga. Los factores de terreno iniciales son supuestos para ajustar con repostajes reales.

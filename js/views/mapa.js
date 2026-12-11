@@ -8,7 +8,8 @@ import {routePair, searchPlaces, reverseGeocode} from '../online.js';
 import {toGpx, parseGeo} from '../gpx.js';
 import {getWorld, loadWorld} from '../mapsvg.js';
 import {options} from '../components.js';
-import {on, commit} from '../events.js';
+import {on, commit, render} from '../events.js';
+import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from '../offline.js';
 import {$, esc, eur, fmt, sum, today, uid, toast, sleep, download} from '../util.js';
 
 const BASES = {
@@ -17,8 +18,8 @@ const BASES = {
   'Satélite (Esri World Imagery)': ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', 'Imágenes © Esri, Maxar, Earthstar Geographics', 19]
 };
 const OFFLINE_BASE = 'Sin conexión (solo fronteras)';
-const LAYERS = ['Ruta del escenario', 'Ruta planificada', 'Lugares (ciudades, puertos, fronteras)', 'Ferris', 'Estado de fronteras', 'Precio del gasóleo por país', 'Repostajes simulados', 'Capas importadas (GPX/KML)', 'Gasolineras conocidas (Sáhara, Mauritania)'];
-const DEFAULT_LAYERS = [0, 1, 2, 4, 6, 7, 8].map(i => LAYERS[i]);
+const LAYERS = ['Ruta del escenario', 'Ruta planificada', 'Lugares (ciudades, puertos, fronteras)', 'Ferris', 'Estado de fronteras', 'Precio del gasóleo por país', 'Repostajes simulados', 'Capas importadas (GPX/KML)', 'Gasolineras conocidas (Sáhara, Mauritania)', 'Carreteras y poblaciones (zonas guardadas)'];
+const DEFAULT_LAYERS = [0, 1, 2, 4, 6, 7, 8, 9].map(i => LAYERS[i]);
 const COLORS = {route: '#c4621d', plan: '#7b2cbf', ferry: '#2b6cb0', open: '#2e7d4f', closed: '#b3261e', refuel: '#e8a23a', user: '#0f766e', city: '#2b2a26'};
 
 let map = null, results = [];
@@ -45,6 +46,13 @@ export function view() {
     <button class="pri" data-act="planCalc">Calcular ruta</button><button data-act="planSave">Guardar como escenario</button><button data-act="planClear">Vaciar</button>
   </div>
   ${legs.length ? html`<p><b>${fmt(sum(legs.map(l => l.km)))} km · ${fmt(sum(legs.map(l => l.hours)), 1)} h de conducción</b> <span class="small muted">(${legs[0].engine}; horas de coche, el Xeito irá más lento)</span></p>` : ''}
+  <h2>Mapas sin conexión por zonas</h2>
+  <div class="card">
+    <p class="small">Guarda en el móvil las carreteras principales y poblaciones de cada zona (Natural Earth, dominio público). Se ven en la capa «Carreteras y poblaciones» sobre el mapa de fronteras, sin cobertura. Las teselas del callejero que ya hayas mirado también quedan guardadas.</p>
+    <ul class="stops" id="zones"><li class="muted">Cargando zonas…</li></ul>
+    <div class="row"><button data-act="zonesRoute">Guardar las zonas de mi ruta</button></div>
+    <p class="small muted">Para navegar con detalle de calles y pistas sin conexión usa OsmAnd: descarga allí los mapas de cada país (Menú → Descargar mapas) e importa el GPX de tu ruta. OpenStreetMap no permite descargar sus teselas para usarlas sin conexión desde otras apps.</p>
+  </div>
   <h2>OsmAnd y archivos GPX</h2>
   <div class="card">
     <div class="row"><button data-act="gpxScenario">Exportar escenario activo a GPX</button><button data-act="gpxPlan">Exportar ruta planificada a GPX</button>
@@ -66,7 +74,8 @@ const polygons = (iso, fn) => getWorld().filter(c => c.iso === iso || !iso).forE
 function buildLayers(L) {
   const R = compute(scn()), P = plan();
   const g = Object.fromEntries(LAYERS.map(n => [n, L.layerGroup()]));
-  const [route, planned, places, ferries, borders, fuel, refuels, user, stations] = LAYERS.map(n => g[n]);
+  const [route, planned, places, ferries, borders, fuel, refuels, user, stations, offline] = LAYERS.map(n => g[n]);
+  drawSavedZones(L, offline);
   fuelPoints().forEach(p => stations.addLayer(dot(L, p.lat, p.lon, p.diesel === 'sí' ? COLORS.refuel : '#8a8577', 5)
     .bindPopup(html`<b>⛽ ${p.name}</b><br>Gasóleo: ${p.diesel}${p.approx ? ' · posición aproximada' : ''}<br>${p.notes}<br><span class="small">${p.source_name} (${p.consulted})</span>`.toString())));
   R.legs.forEach(r => {
@@ -102,6 +111,7 @@ export async function after() {
   const el = $('#lmap'), L = window.L;
   if (!el) return;
   if (!L) { el.innerHTML = '<p class="muted" style="padding:12px">Mapa no disponible.</p>'; return; }
+  fillZones();
   await loadWorld();
   map?.remove();
   map = L.map(el, {preferCanvas: true});
@@ -109,6 +119,11 @@ export async function after() {
   bases[OFFLINE_BASE] = L.layerGroup();
   polygons(null, ll => bases[OFFLINE_BASE].addLayer(L.polygon(ll, {weight: .7, color: '#9a8f7a', fillColor: '#ece3cf', fillOpacity: 1})));
   const chosen = bases[S.settings.mapBase] ? S.settings.mapBase : navigator.onLine ? Object.keys(BASES)[0] : OFFLINE_BASE;
+  if (!navigator.onLine && chosen !== OFFLINE_BASE) {
+    // sin conexión con un mapa de teselas: fronteras debajo, para que las teselas no guardadas no queden en gris
+    map.createPane('bg').style.zIndex = 150;
+    polygons(null, ll => L.polygon(ll, {pane: 'bg', weight: .7, color: '#9a8f7a', fillColor: '#ece3cf', fillOpacity: 1, interactive: false}).addTo(map));
+  }
   bases[chosen].addTo(map);
   const layers = buildLayers(L), visible = S.settings.mapLayers || DEFAULT_LAYERS;
   Object.entries(layers).forEach(([n, l]) => { if (visible.includes(n)) l.addTo(map); });
@@ -123,6 +138,27 @@ export async function after() {
     L.popup().setLatLng(e.latlng).setContent(`<b>${lat}, ${lon}</b><br><button class="sm" data-act="stopAdd" data-lat="${lat}" data-lon="${lon}" data-n="" data-c="">Añadir a la ruta planificada</button><br><a href="geo:${lat},${lon}?q=${lat},${lon}">Abrir en OsmAnd</a>`).openOn(map);
   });
 }
+/** Pinta las carreteras y poblaciones de las zonas guardadas. */
+async function drawSavedZones(L, group) {
+  const index = await zoneIndex();
+  for (const z of index.filter(z => savedZones().includes(z.zone))) {
+    const pack = await loadZone(z.file);
+    if (!pack) continue;
+    pack.roads.forEach(([cls, pts]) => group.addLayer(L.polyline(pts.map(([x, y]) => [y, x]), {color: cls === 1 ? '#b5651d' : cls === 2 ? '#8a6d3b' : '#a99f8a', weight: cls === 1 ? 2.5 : 1.5, dashArray: cls === 3 ? '3 4' : null, interactive: false})));
+    pack.towns.forEach(([n, x, y, pop]) => group.addLayer(L.circleMarker([y, x], {radius: pop > 500000 ? 5 : 3, color: '#2b2a26', weight: 1, fillOpacity: .9}).bindTooltip(n, {permanent: pop > 200000, direction: 'right', className: 'town'})));
+  }
+}
+
+/** Sección de zonas sin conexión (se rellena tras dibujar). */
+async function fillZones() {
+  const box = $('#zones');
+  if (!box) return;
+  const index = await zoneIndex(), R = compute(scn()), mine = routeZones(index, R.visited).map(z => z.zone);
+  box.innerHTML = String(html`${index.map(z => { const on = savedZones().includes(z.zone);
+    return html`<li><span><b>${z.name}</b> <span class="small muted">${fmt(z.bytes / 1024)} KB · ${z.roads} carreteras · ${z.towns} poblaciones${mine.includes(z.zone) ? ' · en tu ruta' : ''}</span></span>
+      <button class="sm ${on ? '' : 'pri'}" data-act="${on ? 'zoneDel' : 'zoneSave'}" data-z="${z.zone}">${on ? '✓ Guardada · quitar' : 'Guardar'}</button></li>`; })}`);
+}
+
 export function leave() { map?.remove(); map = null; }
 
 /* ---------- Acciones ---------- */
@@ -209,3 +245,12 @@ on('change', 'gpxImport', async el => {
   return commit();
 });
 on('click', 'layerDel', el => { S.layers.splice(+el.dataset.i, 1); return commit(); });
+
+const zoneByCode = async c => (await zoneIndex()).find(z => z.zone === c);
+on('click', 'zoneSave', async el => { const z = await zoneByCode(el.dataset.z); try { await saveZone(z); toast(`${z.name} guardada para usar sin conexión.`); } catch { toast('Sin conexión: no se pudo guardar.'); } render(); });
+on('click', 'zoneDel', async el => { await removeZone(await zoneByCode(el.dataset.z)); render(); });
+on('click', 'zonesRoute', async () => {
+  const zs = routeZones(await zoneIndex(), compute(scn()).visited).filter(z => !savedZones().includes(z.zone));
+  try { for (const z of zs) await saveZone(z); toast(zs.length ? `Guardadas: ${zs.map(z => z.name).join(', ')}.` : 'Las zonas de tu ruta ya estaban guardadas.'); } catch { toast('Sin conexión: no se pudo guardar.'); }
+  render();
+});
