@@ -10,7 +10,7 @@ export const EUROPE = ['ES', 'FR', 'IT'];
 const EXTRA_COUNTRIES = {SD: 'Sudán', NE: 'Níger', ML: 'Malí', SN: 'Senegal', TD: 'Chad'};
 
 export const defaultVehicle = () => ({
-  name: 'Iveco Xeito', make: 'Iveco Eurocargo 95E21W 4x4', year: 1999, engine: 'Diésel mecánico 5,88 l (8060.45)', power: 207,
+  id: 'v1', name: 'Iveco Xeito', make: 'Iveco Eurocargo 95E21W 4x4', year: 1999, engine: 'Diésel mecánico 5,88 l (8060.45)', power: 207,
   length: 7.5, width: 2.5, height: 3.5, weight: null, mma: null, axles: 2, fuel: 'gasóleo',
   cons: 22, tanks: [300, 100, 100], reserve: 50, speed: 60, occupants: 2, tyres: '365/80R20 / 13R20',
   // multiplicadores del consumo de referencia: supuestos iniciales para ajustar con consumos reales
@@ -24,7 +24,7 @@ export const defaultSettings = () => ({
   hyp: {opt: {fuel: 0.95, life: 0.9, km: 1.0, extra: 0}, pro: {fuel: 1, life: 1, km: 1, extra: 0}, des: {fuel: 1.15, life: 1.15, km: 1.1, extra: 1500}}
 });
 const emptyState = () => ({
-  v: 1, vehicle: defaultVehicle(), settings: defaultSettings(), scenarios: [], active: null, expenses: [],
+  v: 1, vehicles: [], vehicleId: null, settings: defaultSettings(), scenarios: [], active: null, expenses: [],
   overrides: {}, edit: {ferries: {}, borders: {}, places: {}}, customData: [], customFerries: [], customBorders: [], customPlaces: [],
   layers: [], plan: null, live: {fx: {}, fxHistory: [], osrm: {}, lastUpdate: null}, dbHistory: []
 });
@@ -44,7 +44,13 @@ function normalize(s) {
   const st = Object.assign(emptyState(), s || {});
   st.settings = Object.assign(defaultSettings(), st.settings);
   st.settings.hyp = Object.assign(defaultSettings().hyp, st.settings.hyp);
-  st.vehicle = Object.assign(defaultVehicle(), st.vehicle);
+  // varios vehículos (antes había uno solo en st.vehicle)
+  const list = st.vehicles?.length ? st.vehicles : [st.vehicle || defaultVehicle()];
+  st.vehicles = list.map((v, i) => Object.assign(defaultVehicle(), {id: 'v' + (i + 1)}, v, {factors: Object.assign(defaultVehicle().factors, v.factors)}));
+  if (!st.vehicles.some(v => v.id === st.vehicleId)) st.vehicleId = st.vehicles[0].id;
+  delete st.vehicle;
+  // S.vehicle = vehículo activo; no enumerable para que no se guarde duplicado
+  Object.defineProperty(st, 'vehicle', {get() { return this.vehicles.find(v => v.id === this.vehicleId) || this.vehicles[0]; }, enumerable: false, configurable: true});
   st.edit = Object.assign({ferries: {}, borders: {}, places: {}}, st.edit);
   st.live = Object.assign({fx: {}, fxHistory: [], osrm: {}, lastUpdate: null}, st.live);
   return st;

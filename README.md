@@ -6,9 +6,9 @@ Primera zona: Norte de África (Marruecos, Mauritania, Argelia, Túnez, Libia, E
 
 ## Instalar en Android
 
-1. Abre en Chrome la dirección de GitHub Pages del repositorio.
-2. Menú ⋮ → «Instalar aplicación» (o «Añadir a pantalla de inicio»).
-3. Ábrela una vez con conexión para que guarde todo. A partir de ahí funciona sin cobertura.
+1. Abre https://laranxo.github.io/Viajar/ en Chrome y espera unos segundos.
+2. Toca el botón naranja **«Instalar app»** de la cabecera (o menú ⋮ → «Instalar aplicación» / «Instalar y crear acceso directo» → **Instalar**).
+3. Aparece como «Overland» en el cajón de aplicaciones. Ábrela una vez con conexión para que guarde todo; a partir de ahí funciona sin cobertura.
 
 ## Arquitectura
 
@@ -41,6 +41,7 @@ Tipos de fuente: A oficial · B organismo internacional · C empresa u operador 
 - **OsmAnd:** sus mapas `.obf` son un formato propio que solo lee OsmAnd, así que la integración es por GPX: la app exporta la ruta con repostajes, fronteras y ferris para navegarla en OsmAnd sin conexión, e importa los GPX/KML que exportes de OsmAnd (favoritos, pistas). Los enlaces `geo:` abren un punto en OsmAnd.
 
 ## Cálculos
+- **Vehículos:** se pueden guardar varios y elegir el activo en la pestaña Vehículo; todos los cálculos usan el activo.
 - **Consumo:** km × consumo de referencia × factor de terreno × factor de carga. Los factores de terreno iniciales son supuestos para ajustar con repostajes reales.
 - **Repostajes:** en cada parada, si hay otra más barata al alcance, se compra solo lo justo para llegar (más la reserva); si no, se llena hasta lo que queda de viaje. Avisa si un tramo supera la autonomía.
 - **Km por país:** un tramo que cruza frontera se reparte a medias.
@@ -51,6 +52,30 @@ Tipos de fuente: A oficial · B organismo internacional · C empresa u operador 
 - OSRM no conoce límites de altura ni peso: los km son de coche.
 - Precios de ferri «desde» son de autocaravana estándar; el Xeito (7,5 × 3,5 m) puede pagar tarifa de vehículo alto: pedir cotización.
 - Visados y aduanas: contrastar siempre con consulado o embajada antes de viajar.
+
+## Código y mantenimiento
+
+Sin dependencias ni paso de compilación: módulos ES nativos que el navegador carga tal cual.
+
+| Archivo | Qué hace |
+|---|---|
+| `js/main.js` | Arranque, pestañas (`#hash`) y despacho de eventos |
+| `js/model.js` | Estado del usuario `S` (vehículos, escenarios, ajustes, gastos, ediciones) y base efectiva `DB` = `db.json` + ediciones |
+| `js/calc.js` | Motor de cálculo: consumo, repostajes (`simulateFuel`), presupuesto (`compute`). No toca la página |
+| `js/geo.js`, `js/online.js`, `js/gpx.js` | Distancias y ferris; servicios en línea (divisas, OSRM, ORS, Nominatim); GPX/KML |
+| `js/html.js`, `js/components.js` | Plantillas `html\`...\`` que escapan todo por defecto; piezas de interfaz reutilizables |
+| `js/events.js` | Registro de acciones: `on('click', 'nombre', fn)` atiende a `data-act="nombre"`; `data-ch` para cambios y `data-sub` para formularios |
+| `js/install.js` | Service worker y botón «Instalar app» |
+| `js/views/*.js` | Una pestaña por archivo: exporta `view()` y opcionalmente `after()` / `leave()` |
+| `sw.js` | Caché sin conexión. **Añadir aquí cada archivo nuevo** y subir el número de versión de la caché |
+
+Reglas: los cálculos van en `calc.js` (sin DOM) con su prueba; nunca insertar texto sin pasar por `html`; cada dato nuevo de la base con fuente, fecha y estado.
+
+```
+npm test         # pruebas de combustible, presupuesto y vehículos (node --test)
+npm run check    # sintaxis de todos los módulos
+npm run serve    # servidor local en http://localhost:8765
+```
 
 ## Regenerar la base de datos
 ```

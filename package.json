@@ -1,0 +1,12 @@
+{
+  "name": "xeito-overland",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Planificador overland offline (PWA) para el Xeito",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "for f in js/*.js js/views/*.js; do node --check $f || exit 1; done",
+    "serve": "python3 -m http.server 8765"
+  }
+}

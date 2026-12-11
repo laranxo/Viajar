@@ -1,0 +1,95 @@
+// Pruebas del motor de cálculo (combustible y presupuesto). Ejecutar: npm test  (o node --test tests/)
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
+import {simulateFuel, compute, MIN_REFUEL_L} from '../js/calc.js';
+
+const db = JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url)));
+setState(null);
+setBaseDB(db);
+
+const A = {name: 'x', country: 'MA'};
+const legs = l => l.map(liters => ({liters, A}));
+const st = eur => ({eur, local: eur, cur: 'EUR', flag: 'confirmado'});
+const totalBought = r => r.refuels.reduce((a, x) => a + x.liters, 0);
+
+test('nunca baja de la reserva si hay dónde repostar', () => {
+  const L = legs([200, 200, 200, 200]), stops = [st(1), st(1), st(1), st(1)];
+  for (const mode of ['opt', 'llenar']) {
+    const r = simulateFuel(L, stops, 500, 50, 100, mode);
+    r.track.forEach(f => assert.ok(f >= 50 - 1e-9, `${mode}: ${f} l por debajo de la reserva`));
+  }
+});
+
+test('conserva el combustible: inicial + comprado − consumido = final', () => {
+  const L = legs([120, 300, 80, 260]), stops = [st(1.2), st(0.4), null, st(1.5)];
+  const r = simulateFuel(L, stops, 500, 50, 150, 'opt');
+  assert.equal(Math.round(150 + totalBought(r) - 760), Math.round(r.fuelEnd));
+});
+
+test('compra lo justo antes de una parada más barata', () => {
+  const L = legs([100, 100, 100]), stops = [st(2), st(0.5), st(2)];
+  const r = simulateFuel(L, stops, 500, 50, 60, 'opt');
+  assert.equal(r.refuels[0].liters, 90); // 100 l hasta la barata + 50 de reserva − 60 que había
+  assert.equal(r.refuels[1].eurL, 0.5);
+});
+
+test('no propone repostajes menores que el mínimo si se llega con margen', () => {
+  const L = legs([100, 100]), stops = [st(1), st(1)];
+  const r = simulateFuel(L, stops, 500, 50, 400, 'opt');
+  assert.equal(r.refuels.length, 0);
+  r.refuels.forEach(x => assert.ok(x.liters >= MIN_REFUEL_L));
+});
+
+test('no reposta donde no hay gasolinera (paradas null)', () => {
+  const L = legs([100, 300, 100]), stops = [st(1), null, st(1)];
+  const r = simulateFuel(L, stops, 500, 50, 50, 'opt');
+  assert.ok(r.refuels.every(x => x.place === A));
+  assert.ok(r.track[1] >= 50);
+});
+
+test('la estrategia optimizada no cuesta más que llenar siempre', () => {
+  const L = legs([250, 300, 200, 350, 150]), stops = [st(1.4), st(0.3), st(1.1), st(0.2), st(1.6)];
+  const opt = simulateFuel(L, stops, 500, 50, 100, 'opt'), fill = simulateFuel(L, stops, 500, 50, 100, 'llenar');
+  const value = r => r.cost - r.fuelEnd * 1.6;
+  assert.ok(value(opt) <= value(fill) + 1e-9);
+});
+
+test('todas las rutas base: presupuesto coherente y sin NaN', () => {
+  for (const route of DB.routes) {
+    const sc = newScenario(route);
+    const [o, p, d] = ['opt', 'pro', 'des'].map(h => compute(sc, h));
+    for (const r of [o, p, d]) {
+      assert.ok(Number.isFinite(r.total) && r.total > 0, route.name);
+      assert.ok(Number.isFinite(r.kmTotal) && r.kmTotal > 0, route.name);
+    }
+    assert.ok(o.total <= p.total + 1e-6 && p.total <= d.total + 1e-6, `${route.name}: optimista ≤ probable ≤ desfavorable`);
+    assert.ok(p.fuelCompare.savingPct >= -1e-9, `${route.name}: el ahorro no puede ser negativo`);
+  }
+});
+
+test('el consumo del vehículo cambia el coste de combustible', () => {
+  const sc = newScenario(DB.routes.at(-1));
+  const base = compute(sc).litersTotal;
+  S.vehicle.cons *= 2;
+  const doble = compute(sc).litersTotal;
+  S.vehicle.cons /= 2;
+  assert.ok(Math.abs(doble / base - 2) < 0.01);
+});
+
+test('varios vehículos: migra el antiguo y calcula con el activo', () => {
+  setState({vehicle: {name: 'Antiguo', cons: 30}});
+  assert.equal(S.vehicles.length, 1);
+  assert.equal(S.vehicle.name, 'Antiguo');
+  assert.ok(!('vehicle' in JSON.parse(JSON.stringify(S))), 'no se guarda duplicado');
+  S.vehicles.push({...structuredClone(S.vehicles[0]), id: 'v2', name: 'Ligero', cons: 10});
+  const sc = newScenario(DB.routes[0]);
+  const heavy = compute(sc).litersTotal;
+  S.vehicleId = 'v2';
+  const light = compute(sc).litersTotal;
+  assert.ok(Math.abs(heavy / light - 3) < 0.01);
+  setState(JSON.parse(JSON.stringify(S)));
+  assert.equal(S.vehicle.name, 'Ligero', 'el activo sobrevive a guardar y restaurar');
+  setState(null);
+});
