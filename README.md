@@ -73,7 +73,7 @@ Tipos de fuente: A oficial · B organismo internacional · C empresa u operador 
 - Visados y aduanas: contrastar siempre con consulado o embajada antes de viajar.
 
 ## Diseño
-Pensada para el móvil: aprovechar al máximo la pantalla sin perder comodidad (toques de 40 px o más). Cabecera en una línea, ayuda solo en el botón ?, campos que llenan la fila, nombres cortos en cabeceras de tablas.
+Pensada para el móvil: aprovechar al máximo la pantalla sin perder comodidad (toques de 40 px o más). Cabecera en una línea, ayuda solo en el botón ?, campos que llenan la fila, nombres cortos en cabeceras de tablas. En el móvil todas las tablas `.stack` se muestran como fichas en 4 columnas (etiqueta, valor, etiqueta, valor); la primera celda hace de título y las celdas `.wide` ocupan la fila entera.
 
 ## Código y mantenimiento
 
