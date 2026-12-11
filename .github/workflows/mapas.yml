@@ -29,21 +29,22 @@ jobs:
           echo "No hay copias recientes del mapa base"; exit 1
       - name: Recortar por país
         run: |
-          mkdir -p maps
+          mkdir -p maps && rm -f maps/*.pmtiles
           cfg=tools/mapas.json
           maxz=$(jq .maxzoom $cfg); minz=$(jq .minzoom $cfg); lim=$(( $(jq .maxMB $cfg) * 1000000 ))
           echo '{}' > /tmp/out.json
           for c in $(jq -r '.countries | keys[]' $cfg); do
-            bbox=$(jq -r ".countries.$c.bbox | join(\",\")" $cfg)
-            for z in $(seq $maxz -1 $minz); do
+            bbox=$(jq -r --arg c "$c" '.countries[$c].bbox | join(",")' $cfg)
+            top=$(jq -r --arg c "$c" --argjson d "$maxz" '.countries[$c].maxzoom // $d' $cfg)
+            for z in $(seq $top -1 $minz); do
               ./pmtiles extract "https://build.protomaps.com/$BUILD.pmtiles" "maps/$c.pmtiles" --bbox="$bbox" --maxzoom=$z
               size=$(stat -c %s "maps/$c.pmtiles")
               echo "$c zoom $z: $size bytes"
               [ "$size" -le "$lim" ] && break
             done
             [ "$size" -le "$lim" ] || { echo "$c no cabe ni con zoom $minz"; exit 1; }
-            jq --arg c "$c" --argjson z "$z" --argjson b "$size" --argjson bb "[$bbox]" --arg n "$(jq -r ".countries.$c.name" $cfg)" \
-              '.[$c] = {name: $n, file: ($c + ".pmtiles"), bytes: $b, maxzoom: $z, bbox: $bb}' /tmp/out.json > /tmp/o2.json && mv /tmp/o2.json /tmp/out.json
+            jq --arg c "$c" --argjson z "$z" --argjson b "$size" --argjson bb "[$bbox]" --arg n "$(jq -r --arg c "$c" '.countries[$c].name' $cfg)" --arg cc "$(jq -r --arg c "$c" '.countries[$c].country // $c' $cfg)" \
+              '.[$c] = {name: $n, country: $cc, file: ($c + ".pmtiles"), bytes: $b, maxzoom: $z, bbox: $bb}' /tmp/out.json > /tmp/o2.json && mv /tmp/o2.json /tmp/out.json
           done
           jq -n --arg build "$BUILD" --arg at "$(date -u +%Y-%m-%d)" --slurpfile c /tmp/out.json \
             '{build: $build, generated: $at, source: "Protomaps, mapa base diario a partir de OpenStreetMap", url: "https://docs.protomaps.com/basemaps/downloads", license: "ODbL · © colaboradores de OpenStreetMap", countries: $c[0]}' > maps/index.json

@@ -183,9 +183,11 @@ async function fillMaps() {
   if (!box) return;
   const idx = await mapIndex();
   if (!idx) { box.innerHTML = String(html`<li class="muted">Aún no hay mapas publicados${navigator.onLine ? '' : ' o no hay conexión para consultarlos'}.</li>`); return; }
+  // mapas guardados que ya no se publican (p. ej. un país que ahora va en zonas): se liberan
+  for (const c of await savedMaps()) if (!idx.countries[c]) await removeMap({file: c + '.pmtiles'});
   const mine = await savedMaps(), R = compute(scn());
   box.innerHTML = String(html`${Object.entries(idx.countries).map(([c, m]) => { const on = mine.includes(c);
-    return html`<li><span><b>${m.name}</b> <span class="small muted">${fmt(m.bytes / 1e6)} MB · zoom hasta ${m.maxzoom}${R.visited.includes(c) ? ' · en tu ruta' : ''}</span><span class="small" id="mp_${c}"></span></span>
+    return html`<li><span><b>${m.name}</b> <span class="small muted">${fmt(m.bytes / 1e6)} MB · zoom hasta ${m.maxzoom}${R.visited.includes(m.country || c) ? ' · en tu ruta' : ''}</span><span class="small" id="mp_${c}"></span></span>
       <button class="sm ${on ? '' : 'pri'}" data-act="${on ? 'mapDel' : 'mapGet'}" data-c="${c}">${on ? '✓ En el móvil · quitar' : 'Descargar'}</button></li>`; })}
     <li class="small muted">Copia del ${idx.build.replace(/(\d{4})(\d\d)(\d\d)/, '$3-$2-$1')} · ${idx.source} · ${idx.license}</li>`);
 }
