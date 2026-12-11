@@ -84,3 +84,9 @@ ul.checks{list-style:none;padding:0;margin:6px 0}ul.checks li{padding:8px 0;bord
 .help-box h2{margin-top:4px}.help-box ol,.help-box ul{padding-left:20px}
 .leaflet-tooltip.town{background:transparent;border:0;box-shadow:none;font-weight:600;color:#2b2a26;padding:0 4px}
 #tabs{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:28px}
+/* Comparación de escenarios: columnas estrechas que caben en el móvil, etiqueta fija a la izquierda */
+table.cmp th,table.cmp td{padding:5px 6px}
+table.cmp thead th{white-space:normal;line-height:1.2;min-width:4.5em;max-width:7em;vertical-align:bottom}
+table.cmp td.n{white-space:nowrap}
+table.cmp tbody td:first-child,table.cmp thead th:first-child{position:sticky;left:0;background:var(--bg);font-size:12px;max-width:6.5em;white-space:normal}
+table.cmp button.sm{display:block;width:100%;margin:2px 0;padding:4px 6px}

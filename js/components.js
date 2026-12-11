@@ -1,6 +1,6 @@
 // Piezas de interfaz reutilizables.
 import {html, raw} from './html.js';
-import {CATS, DB, allPlaces, cname} from './model.js';
+import {CATS, DB, S, allPlaces, cname} from './model.js';
 import {eur, uid} from './util.js';
 
 export const badge = s => html`<span class="st st-${s}">${s}</span>`;
@@ -43,4 +43,26 @@ export function readFields(el) {
   const o = {};
   el.querySelectorAll('[data-k]').forEach(i => { o[i.dataset.k] = i.type === 'number' ? (i.value === '' ? null : +i.value) : i.value; });
   return o;
+}
+
+const KM_SRC = {osrm: 'OSRM (rutas reales de OpenStreetMap)', ors: 'OpenRouteService', usuario: 'dato tuyo', estimado: 'estimado: línea recta × 1,25', ferri: 'ferri'};
+/**
+ * «¿De dónde sale cada dato?»: todas las cifras que ha usado el cálculo, con su fuente, fecha y estado.
+ * only: filtra los datos por categoría (p. ej. ['combustible']); sin él, todos.
+ */
+export function sourcesTable(R, only) {
+  const used = R.used.filter(d => !only || only.includes(d.category));
+  const ferries = only ? [] : R.legs.filter(r => r.ferry);
+  const curs = [...new Set(R.visited.map(c => DB.countries[c]?.cur).filter(c => c && c !== 'EUR' && S.live.fx[c]))];
+  const kmSrc = {};
+  R.legs.forEach(r => { if (r.kmSrc !== 'ferri') kmSrc[r.kmSrc] = (kmSrc[r.kmSrc] || 0) + 1; });
+  const src = x => html`${x.source_type ? html`<b>${x.source_type}</b> · ` : ''}${link(x.url, x.source_name || '—')}${x.consulted ? html` · ${x.consulted}` : ''}${x.reliability ? html` · fiabilidad ${x.reliability}` : ''}`;
+  return html`<details class="card"><summary>¿De dónde sale cada dato? (${used.length + ferries.length + curs.length})</summary>
+  <p class="small muted">Tipo de fuente: A oficial · B organismo internacional · C empresa u operador · D asociación profesional · E experiencia verificable de viajeros · F estimación estadística · U dato tuyo. «usuario» = corregido por ti en Países. «pendiente» = sin dato: se usa tu valor por defecto de Presupuesto.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Dato</th><th class="n">Valor</th><th>Estado</th><th>Fuente</th></tr></thead><tbody>
+  ${used.map(d => html`<tr><td>${d.country ? cname(d.country) + ' · ' : ''}${d.label || d.id}</td><td class="n">${d.value === true ? 'Sí' : d.value === false ? 'No' : d.value ?? '—'} ${d.unit || ''}</td><td>${badge(d.status)}</td><td class="small">${src(d)}</td></tr>`)}
+  ${ferries.map(r => html`<tr><td>Ferri ${r.A.name} → ${r.B.name}</td><td class="n">${eur(r.ferryEur)}</td><td>${badge(r.ferryHow === 'usuario' ? 'usuario' : 'estimado')}</td><td class="small">${r.ferry ? src(r.ferry) : 'sin ferri registrado'}</td></tr>`)}
+  ${curs.map(c => html`<tr><td>Cambio EUR → ${c}</td><td class="n">${S.live.fx[c].rate}</td><td>${badge('confirmado')}</td><td class="small">${link(S.live.fx[c].url, S.live.fx[c].src)} · ${S.live.fx[c].date} (automático al abrir con conexión)</td></tr>`)}
+  ${only ? '' : html`<tr><td>Kilómetros de los tramos</td><td class="n">${R.legs.length}</td><td>${badge(kmSrc.estimado ? 'estimado' : 'confirmado')}</td><td class="small">${Object.entries(kmSrc).map(([k, n]) => `${n} × ${KM_SRC[k] || k}`).join(' · ')}</td></tr>`}
+  </tbody></table></div></details>`;
 }

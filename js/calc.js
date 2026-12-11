@@ -1,6 +1,6 @@
 // Motor de cálculo: consumo, repostajes, presupuesto por categorías y países, calendario y avisos.
 // No toca el DOM: se puede probar con node --test.
-import {S, DB, CATS, RECURRENT, EUROPE, datum, val, place, cname, ccur, toEur, isEurope} from './model.js';
+import {S, DB, CATS, RECURRENT, EUROPE, datum, val, place, startTrace, endTrace, cname, ccur, toEur, isEurope} from './model.js';
 import {legKm, findFerry, findToll, borderStatus, fuelPoints, pointsAlongLeg, isScarceZone} from './geo.js';
 import {fmt, sum} from './util.js';
 import {climateForStays, climateWarnings} from './climate.js';
@@ -75,7 +75,7 @@ export function fuelGaps(legs, stops) {
   const mark = (p, sure, kind) => {
     // el mismo sitio visto desde dos tramos (p. ej. ciudad fuera de la carretera principal)
     if (along.slice(-3).some(x => x.name === p.name && km - x.km < 40)) return;
-    const m = {name: p.name, km, liters: lit, sure, kind, scarce: isScarceZone(p)};
+    const m = {name: p.name, km, liters: lit, sure, kind, scarce: isScarceZone(p), src: p.source_name ? p : null};
     along.push(m);
     if (!sure) return;
     if (last && (!max || lit - last.liters > max.liters)) max = {from: last.name, to: m.name, km: km - last.km, liters: lit - last.liters, scarce: last.scarce || m.scarce};
@@ -97,6 +97,7 @@ export function fuelGaps(legs, stops) {
 
 /** Cálculo completo de un escenario con las hipótesis 'opt', 'pro' o 'des'. */
 export function compute(sc, hk = 'pro') {
+  startTrace();
   const H = S.settings.hyp[hk] || {fuel: 1, life: 1, km: 1, extra: 0};
   const V = S.vehicle, st = S.settings, occ = +V.occupants || 1;
   const warn = [], flags = new Set();
@@ -158,10 +159,11 @@ export function compute(sc, hk = 'pro') {
   cost.imprevistos += (+st.contingency || 0) + (+H.extra || 0);
 
   const total = sum(Object.values(cost));
+  const used = endTrace().map(datum).filter(Boolean);
   const recurrent = sum(RECURRENT.map(k => cost[k]));
   return {legs, refuels: sim.refuels, cost, byCountry, kmC, litC, kmTotal, litersTotal: sum(legs.map(r => r.liters)),
     total, recurrent, punctual: total - recurrent, days, totalDays, visited, seq, cal, warn, flags,
-    fuel0, fuelEnd: sim.fuelEnd, cap, occ, fuelCompare, fuelGap, climate};
+    fuel0, fuelEnd: sim.fuelEnd, cap, occ, fuelCompare, fuelGap, climate, used};
 }
 
 /** Longitud (m) que se supone para un precio «desde» de autocaravana cuando la fuente no la da. */

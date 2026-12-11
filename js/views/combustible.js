@@ -2,7 +2,7 @@
 import {html} from '../html.js';
 import {S, TERRAINS, scn, cname} from '../model.js';
 import {compute, MIN_REFUEL_L} from '../calc.js';
-import {kpi, badge} from '../components.js';
+import {kpi, badge, link, sourcesTable} from '../components.js';
 import {on, commit} from '../events.js';
 import {eur, fmt, sum} from '../util.js';
 
@@ -40,7 +40,8 @@ export function view() {
   <h2>Autonomía por tramo</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>Tramo</th><th>Tipo</th><th class="n">km</th><th class="n">Litros</th><th class="n">Depósito al llegar</th></tr></thead><tbody>
   ${R.legs.filter(r => r.l.terrain !== 'ferry').map(r => html`<tr><td>${r.A.name} → ${r.B.name}</td><td>${TERRAINS[r.l.terrain]}</td><td class="n">${fmt(r.km)}</td><td class="n">${fmt(r.liters)}</td><td class="n ${r.fuelEnd < V.reserve ? 'bad' : ''}">${fmt(r.fuelEnd)} l</td></tr>`)}
-  </tbody></table></div>`;
+  </tbody></table></div>
+  ${sourcesTable(R, ['combustible', 'economia'])}`;
 }
 
 /** Gasolineras conocidas en la ruta y tramos largos sin gasóleo seguro. */
@@ -59,8 +60,8 @@ function fuelAlong(R, V) {
   <p class="small muted">No se da por hecho que haya gasóleo en todas partes: solo cuentan los lugares de la ruta con gasolinera y las estaciones conocidas a menos de 15 km del trazado (40 km si aún no hay trazado real). Las dudosas se listan pero no cuentan.</p>
   ${long.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Tramo largo sin gasolinera segura</th><th class="n">km</th><th class="n">Litros</th></tr></thead><tbody>
     ${long.map(g => html`<tr><td>${g.from} → ${g.to}</td><td class="n">${fmt(g.km)}</td><td class="n ${g.l > usable ? 'bad' : ''}">${fmt(g.l)}</td></tr>`)}</tbody></table></div>` : ''}
-  ${extra.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Estación conocida en ruta</th><th class="n">km desde la salida</th><th>Estado</th></tr></thead><tbody>
-    ${extra.map(x => html`<tr><td>${x.name}</td><td class="n">${fmt(x.km)}</td><td>${KIND[x.kind] || x.kind}</td></tr>`)}</tbody></table></div>` : html`<p class="muted">Esta ruta no pasa por estaciones registradas fuera de los lugares de la ruta.</p>`}`;
+  ${extra.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Estación conocida en ruta</th><th class="n">km desde la salida</th><th>Estado</th><th>Fuente</th></tr></thead><tbody>
+    ${extra.map(x => html`<tr><td>${x.name}</td><td class="n">${fmt(x.km)}</td><td>${KIND[x.kind] || x.kind}</td><td class="small">${x.src ? html`${x.src.source_type ? x.src.source_type + ' · ' : ''}${link(x.src.url, x.src.source_name)}${x.src.consulted ? ' · ' + x.src.consulted : ''}` : '—'}</td></tr>`)}</tbody></table></div>` : html`<p class="muted">Esta ruta no pasa por estaciones registradas fuera de los lugares de la ruta.</p>`}`;
 }
 
 /** Ajustes numéricos genéricos (data-s = clave en S.settings). Lo usan varias pantallas. */

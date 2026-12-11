@@ -13,6 +13,8 @@ const ROWS = [
   ['Administrativos', R => R.cost.visados + R.cost.aduanas + R.cost.seguros], ['Ferris y peajes', R => R.cost.ferris + R.cost.peajes],
   ['Vida', R => R.cost.vida], ['Mantenimiento', R => R.cost.mantenimiento]
 ];
+/** Nombre corto para la cabecera: sin el paréntesis ni lo que va tras «:» (el completo queda en el título). */
+export const shortName = n => (n || 'Sin nombre').replace(/\s*\(.*\)\s*$/, '').split(/:| hasta | desde | por /)[0].trim() || n;
 const pct = (a, b) => b ? fmt((a - b) / b * 100, 1) + ' %' : '—';
 
 export function view() {
@@ -20,9 +22,10 @@ export function view() {
   const base = list.find(x => x.s.id === S.active) || list[0];
   return html`<h1>Escenarios</h1>
   <div class="row"><button class="pri" data-act="scnDup">Duplicar el activo</button><button data-act="scnNew">Nuevo desde ruta base</button></div>
-  <div class="scroll"><table><thead><tr><th></th>${list.map(x => html`<th class="n">${x.s.name}${x === base ? ' ★' : ''}</th>`)}</tr></thead><tbody>
+  <p class="small muted">★ = escenario activo. Debajo de cada cifra, la diferencia con él.</p>
+  <div class="scroll"><table class="cmp"><thead><tr><th></th>${list.map(x => html`<th class="n" title="${x.s.name}">${shortName(x.s.name)}${x === base ? ' ★' : ''}</th>`)}</tr></thead><tbody>
   ${ROWS.map(([label, fn, show = v => eur(v)]) => html`<tr><td>${label}</td>${list.map(x => html`<td class="n">${show(fn(x.R))}${x !== base ? html`<br><span class="small muted">${pct(fn(x.R), fn(base.R))}</span>` : ''}</td>`)}</tr>`)}
-  <tr><td></td>${list.map(x => html`<td class="n"><button class="sm" data-act="scnUse" data-id="${x.s.id}">Activar</button> <button class="sm" data-act="scnDel" data-id="${x.s.id}">Borrar</button></td>`)}</tr>
+  <tr><td></td>${list.map(x => html`<td class="n"><button class="sm" data-act="scnUse" data-id="${x.s.id}">Activar</button><button class="sm" data-act="scnDel" data-id="${x.s.id}">Borrar</button></td>`)}</tr>
   </tbody></table></div>
   <h2>Qué variables pesan más (escenario activo)</h2>
   <p class="small muted">Cuánto sube el total si cada variable sube un 10 %.</p>

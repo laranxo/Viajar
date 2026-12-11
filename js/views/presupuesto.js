@@ -2,7 +2,7 @@
 import {html} from '../html.js';
 import {S, CATS, RECURRENT, scn, cname} from '../model.js';
 import {compute} from '../calc.js';
-import {kpi, warnings, field} from '../components.js';
+import {kpi, warnings, field, sourcesTable} from '../components.js';
 import {on, commit} from '../events.js';
 import {eur, sum} from '../util.js';
 
@@ -40,7 +40,8 @@ export function view() {
   </tbody></table></div>
   <h2>Garantías (no son gasto)</h2>
   <p>${R.visited.includes('EG') ? 'Egipto: Carnet de Passage, garantía que puede llegar al 200 % del valor del vehículo (Overlanding Association, 2019; verificar).' : 'Ninguna en esta ruta según los datos actuales.'}</p>
-  <h2>Avisos</h2>${warnings(R)}`;
+  <h2>Avisos</h2>${warnings(R)}
+  ${sourcesTable(R)}`;
 }
 
 on('change', 'hyp', el => { S.settings.hyp[el.dataset.h][el.dataset.k] = +el.value; return commit(); });

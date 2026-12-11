@@ -93,7 +93,13 @@ export const baseValue = id => (baseDB?.data.find(x => x.id === id) || {}).value
 
 /* ---------- Consultas ---------- */
 /** Dato efectivo: la corrección del usuario si existe, si no el de la base. */
+/** Registro de los datos consultados durante un cálculo, para enseñar de dónde sale cada cifra. */
+let trace = null;
+export const startTrace = () => { trace = new Set(); };
+export const endTrace = () => { const t = [...(trace || [])]; trace = null; return t; };
+
 export function datum(id) {
+  trace?.add(id);
   const base = index[id], ov = S.overrides[id];
   if (!ov) return base || null;
   return {...(base || {id}), value: ov.value, status: 'usuario', notes: (ov.note || '') + (base ? ` (base: ${base.value})` : ''), consulted: ov.date};
