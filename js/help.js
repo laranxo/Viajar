@@ -23,8 +23,8 @@ export const HELP = {
   },
   combustible: {
     what: 'Cuánto gasóleo gastarás, dónde conviene repostar y cuánto ahorras frente a llenar sin mirar precios. Incluye dónde hay gasóleo en el Sáhara y Mauritania.',
-    steps: ['Indica con cuánto gasóleo sales.', 'Mira la tabla «Repostajes simulados»: es dónde y cuánto repostar.', 'Revisa «Dónde hay gasóleo»: el tramo más largo sin gasolinera segura debe caber en tu capacidad útil.', 'Mira «Autonomía por tramo»: en rojo, llegas por debajo de la reserva.'],
-    tips: ['Capacidad útil = suma de depósitos − reserva.', 'El consumo depende del tipo de vía: ajusta los factores en Vehículo con tus consumos reales.'],
+    steps: ['Indica con cuánto gasóleo sales.', 'Mira la tabla «Repostajes simulados»: es dónde y cuánto repostar.', 'Revisa «Dónde hay gasóleo»: el tramo más largo sin gasolinera segura debe caber en tu capacidad útil.', 'Mira «Autonomía por tramo»: en rojo, llegas por debajo de la reserva.', '«Agua y víveres»: lo que necesitáis para el tramo más largo sin dónde reponer, frente a lo que llevas (ponlo en Vehículo).'],
+    tips: ['Capacidad útil = suma de depósitos − reserva.', 'El consumo depende del tipo de vía: ajusta los factores en Vehículo con tus consumos reales.', 'Agua: si no pones tu cifra se usan 7,5 l por persona y día, el mínimo del Manual Esfera (organismo humanitario); en calor de desierto bebe más.'],
     tour: 'combustible'
   },
   presupuesto: {
@@ -54,19 +54,19 @@ export const HELP = {
   gastos: {
     what: 'Apunta gastos e ingresos del diario activo y compáralos con lo previsto.',
     steps: ['Elige la partida (las de ingresos van al final de la lista), importe, moneda, país y forma de pago, y pulsa «Apuntar».', 'Marca 📍 si quieres guardar dónde fue; «Partidas propias» añade las tuyas.', 'Si repostas, pon los litros, los km del cuentakilómetros y si llenaste: con dos llenos seguidos sale tu consumo real (en Combustible) y los km pasan a Mantenimiento.', 'Mira la previsión final al ritmo real y la desviación.'],
-    tips: ['📷 Foto del ticket: abre la cámara; la foto se reduce y se guarda en el móvil. Toca 📷 en la lista para verla.', 'Con conexión se usa el cambio oficial del día del gasto; sin conexión, el guardado, y se corrige solo la próxima vez que haya conexión. Si pones tu cambio, manda el tuyo.', 'Puedes copiar los gastos en CSV (texto separado por comas) para una hoja de cálculo.'],
+    tips: ['📷 Foto del ticket: abre la cámara; la foto se reduce y se guarda en el móvil. Toca 📷 en la lista para verla.', 'Con conexión se usa el cambio oficial del día del gasto; sin conexión, el guardado, y se corrige solo la próxima vez que haya conexión. Si pones tu cambio, manda el tuyo.', 'Puedes copiar los gastos en CSV (texto separado por comas) para una hoja de cálculo.', '«Importar Excel o CSV» trae gastos antiguos (tus Excel, TripCoin u otra app): reconoce las columnas por su título, te deja corregirlas y enseña una muestra antes de importar. Las partidas que no existan se crean como propias.'],
     tour: 'gastos'
   },
   paises: {
     what: 'Ficha de cada país: moneda, gasóleo, visados, aduanas, seguros, carreteras, coste de vida, fronteras, ferris y lugares. Cada dato lleva fuente, fecha y estado.',
-    steps: ['Elige el país.', 'Si un dato está mal o tienes uno mejor, despliega «Corregir con dato propio» y guárdalo: queda marcado como «usuario» y el original se conserva.', 'Edita ferris, fronteras y lugares o añade nuevos.'],
+    steps: ['Elige el país.', 'Si un dato está mal o tienes uno mejor, despliega «Corregir con dato propio» y guárdalo: queda marcado como «usuario» y el original se conserva.', 'Edita ferris, fronteras y lugares o añade nuevos.', '«Seguridad» resume la recomendación de viaje del Ministerio de Asuntos Exteriores (MAEC) por zonas, con la fecha de la ficha y el enlace. Si el MAEC la actualiza, el Panel te avisa hasta que pulses «Vista».'],
     tips: ['Estados: confirmado, estimado, contradictorio (fuentes que no cuadran), pendiente (sin fuente) y usuario (tuyo).', 'Tipos de fuente: A oficial, B organismo internacional, C empresa, D asociación, E viajeros, F estadística.', '«＋ País» añade un país que no está: rellena lo que sepas (gasóleo, visado, seguro, comida, camping…) con su fuente y el cálculo lo usa al momento; lo vacío queda pendiente.'],
     tour: 'paises'
   },
   vehiculo: {
     what: 'Datos de tus vehículos: medidas, consumo, depósitos, reserva y factores de consumo por terreno. Todos los cálculos usan el vehículo activo.',
     steps: ['Elige el vehículo activo o crea uno nuevo (o duplica el actual).', 'Pon el consumo de referencia en carretera convencional.', 'Escribe los depósitos separados por + (por ejemplo 300 + 100 + 100) y la reserva.', 'Ajusta los factores de terreno con tus consumos reales.'],
-    tips: ['Largo y alto cuentan para el precio de los ferris; alto, ancho y peso, para las rutas de camión.'],
+    tips: ['Largo y alto cuentan para el precio de los ferris; alto, ancho y peso, para las rutas de camión.', 'Depósito de agua, agua por persona y día y días de víveres se usan en Combustible › Agua y víveres.'],
     tour: 'inicio'
   },
   enruta: {
@@ -78,8 +78,13 @@ export const HELP = {
   diario: {
     what: 'Diario de cada viaje: los km de cada día, dónde dormís, cuánto gastáis e ingresáis, con gráficos que configuras tú y exportación a Excel.',
     steps: ['Elige el diario o crea uno con «＋ Diario» (uno por viaje).', 'Cada día, en «Hoy», pon los km del cuentakilómetros, dónde dormís (📍 toma la ubicación del móvil) y una nota.', 'Los gastos e ingresos se apuntan en Gastos y van al diario activo.', 'En Gráficos elige qué ver (gastos, ingresos o balance), cómo agrupar (partida, país, día, semana, mes, forma de pago) y la medida (total, € por día o %). «＋ Gráfico» añade otro.', '«Excel» descarga días, apuntes y resumen por país para analizarlos.'],
-    tips: ['Km del día = cuentakilómetros de hoy − el del último día apuntado.', 'Gasto por km y gasóleo por km salen de los km del diario.', 'El cuentakilómetros del día también pone al día Mantenimiento.', 'En el Mapa, la capa «Viaje real» dibuja vuestras pernoctas.'],
+    tips: ['Km del día = cuentakilómetros de hoy − el del último día apuntado.', 'Gasto por km y gasóleo por km salen de los km del diario.', 'El cuentakilómetros del día también pone al día Mantenimiento.', 'En el Mapa, la capa «Viaje real» dibuja vuestras pernoctas.', '«Compartir con otro móvil» manda el diario (sin fotos) por WhatsApp, correo, etc.; en el otro móvil, «Juntar diario recibido» añade solo lo que falta, sin duplicar ni borrar.'],
     tour: 'diario'
+  },
+  papeles: {
+    what: 'Documentos del viaje con su caducidad: pasaportes, permisos, ITV, seguro, Carta Verde, vacunas... Avisa si alguno caduca antes de volver o con poco margen.',
+    steps: ['Pon la fecha de caducidad de cada documento y de quién es.', 'Añade una foto: queda guardada en el móvil por si lo pierdes.', '«＋ Documento» añade los que falten.'],
+    tips: ['Muchos países piden pasaporte con 6 meses de validez al entrar: el margen se cuenta desde el final del viaje.', 'Las fotos de documentos entran en la copia de seguridad «con fotos».']
   },
   mantenimiento: {
     what: 'Avisos de mantenimiento por kilómetros del vehículo activo, con el plan del manual Iveco y los recambios de cada tarea. Te dice qué toca antes de salir y en qué km del viaje.',
@@ -88,7 +93,7 @@ export const HELP = {
   },
   datos: {
     what: 'Estado de la base de datos, actualización con conexión, copias de seguridad, datos pendientes e histórico de cambios.',
-    steps: ['Pulsa «Actualizar ahora» con conexión para traer divisas, km reales, gasolineras y la última base de datos.', 'Descarga una copia de seguridad antes de viajar y de vez en cuando («con fotos» incluye las de los tickets).', 'Si cambias de móvil, usa «Restaurar copia».'],
+    steps: ['Pulsa «Actualizar ahora» con conexión para traer divisas, km reales, gasolineras y la última base de datos.', 'Descarga una copia de seguridad antes de viajar y de vez en cuando («con fotos» incluye las de los tickets).', 'Si cambias de móvil, usa «Restaurar copia».', '«Conexiones» dice qué servicio respondió y cuándo, o el error; «Probar conexiones ahora» los prueba todos.'],
     tips: ['Desactualizados = datos más viejos de lo recomendable (7 días para divisas, 30 para gasóleo, 180 para el resto).'],
     tour: 'datos'
   },

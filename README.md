@@ -68,6 +68,14 @@ Tipos de fuente: A oficial · B organismo internacional · C empresa u operador 
 - **Diario de viaje** (`js/journal.js` sin DOM + `js/views/diario.js`): varios diarios (uno por viaje), cada uno con sus días (cuentakilómetros, país, pernocta con tipo y ubicación del GPS, nota) y sus apuntes de gastos e ingresos (forma de pago, partidas propias, ubicación opcional). Resumen: gasto medio por día, balance, km/día, €/km, gasóleo €/km y l/100 por país, noches por tipo. Gráficos configurables (gastos, ingresos o balance; por partida, país, día, semana, mes o forma de pago; total, € por día o %). Exporta a Excel (`js/xlsx.js`, .xlsx sin librerías: hojas Días, Apuntes y Por país) y GPX de pernoctas; capa «Viaje real» en el mapa. Los apuntes antiguos pasan solos al diario «Mi viaje».
 - **Consumo real:** cada repostaje en Gastos con litros, km del cuentakilómetros y «lleno» da el consumo de lleno a lleno (`js/consumo.js`), en total y por terreno si lo indicas; en Combustible, «Usar el real» ajusta el factor de ese terreno. Los km del repostaje actualizan el cuentakilómetros de Mantenimiento.
 - **Países nuevos:** en Países, «＋ País» crea una ficha estándar (moneda, gasóleo, visado, días, importación del vehículo, seguro, Carta Verde, comida y camping) con una fuente común (`js/newcountry.js`). Usa los mismos ids que el cálculo, así que cuenta al momento y sin conexión; lo vacío queda pendiente. Su moneda entra sola en la actualización de divisas. Para que quede en la base común con fuentes revisadas, se añade después en `tools/build_db.py`.
+- **Agua y víveres** (`js/supplies.js`): para el tramo más largo sin gasolinera segura, días sin reponer (km ÷ km/día medio del escenario, + 1 de margen) y agua = ocupantes × litros/persona/día × días. Si no pones tu cifra se usan 7,5 l, el mínimo del Manual Esfera 2018. Avisa solo si pones en Vehículo tu depósito de agua o tus días de víveres.
+- **Seguridad por país** (`js/safety.js`, sección `safety` de `db.json`): resumen de las recomendaciones de viaje del Ministerio de Asuntos Exteriores (MAEC) con la peor zona, la fecha de la ficha y el enlace. Avisa en el Panel de los países del viaje con riesgo alto o extremo, y de cada ficha que cambie hasta que la marques como vista. Editable en Países.
+- **Papeles** (`js/docs.js`): caducidad de documentos personales y del vehículo frente a la fecha de vuelta (con margen en meses, p. ej. pasaporte con 6 meses), con foto guardada en el móvil.
+- **Conexiones** (`js/netlog.js`): cada servicio en línea anota su último acierto y su último fallo con el motivo; Datos › Conexiones lo enseña y «Probar conexiones ahora» lo comprueba.
+- **Compartir el diario** entre móviles: paquete JSON sin fotos (`packJournal`) por la hoja de compartir del móvil; al recibirlo, `mergeJournal` une por id y añade solo lo que falta, sin duplicar ni borrar.
+- **Importar Excel o CSV** (`js/importer.js`, sin librerías: lee el ZIP del .xlsx con `DecompressionStream`): reconoce las columnas por su título (español, inglés o francés), deja corregirlas y enseña una muestra antes de importar. Fechas ISO, dd/mm/aaaa o número de Excel; importes con coma o punto; si hay negativos, lo positivo es ingreso; las partidas desconocidas se crean como propias.
+- **Textos plegados:** tras cada pintado, `foldNotes` deja en una línea las explicaciones largas (`p.small.muted`) con «más»; las líneas de fuente (`.src`) nunca se pliegan.
+- **Revisión mensual:** una tarea programada revisa el día 1 de cada mes gasóleo, visados, ferris, fichas del MAEC y pendientes, con fuente, y publica una base nueva si algo cambió.
 - **De dónde sale cada dato:** el cálculo registra cada dato de la base que usa; Presupuesto y Combustible lo listan con valor, estado, tipo de fuente, enlace y fecha, junto con los ferris, el cambio del día y el origen de los kilómetros.
 
 ## Limitaciones
@@ -99,7 +107,7 @@ Sin dependencias ni paso de compilación: módulos ES nativos que el navegador c
 Reglas: los cálculos van en `calc.js` (sin DOM) con su prueba; nunca insertar texto sin pasar por `html`; cada dato nuevo de la base con fuente, fecha y estado.
 
 ```
-npm test         # pruebas del cálculo: combustible, presupuesto, vehículos, mantenimiento, en ruta, consumo, países (node --test)
+npm test         # pruebas sin pantalla: cálculo, mantenimiento, en ruta, consumo, países, diario, Excel, papeles, conexiones, agua, seguridad, importar (node --test)
 npm run e2e      # pruebas de pantalla en Chromium a tamaño de móvil, sin red exterior (necesita playwright)
 npm run check    # sintaxis de todos los módulos
 npm run serve    # servidor local en http://localhost:8765

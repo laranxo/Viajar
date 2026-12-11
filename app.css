@@ -166,3 +166,9 @@ p,.wide{overflow-wrap:anywhere}
 /* Pestañas de la sección: siempre en una sola línea, repartiendo el ancho (el texto se ajusta en pantallas estrechas) */
 #tabs{flex-wrap:nowrap;gap:2px;padding:0 4px 6px}
 #tabs a{flex:1 1 auto;min-width:0;text-align:center;padding:6px 4px;font-size:clamp(11.5px,3.7vw,15px);overflow:hidden;text-overflow:ellipsis}
+details.more>summary{cursor:pointer;list-style:none;font-size:12px;color:var(--mut);margin:4px 0}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:attr(data-more);color:var(--acc);font-weight:600}
+details.more[open]>summary{font-size:0}
+details.more[open]>summary::after{content:'menos';font-size:12px}
+details.more>p{margin-top:0}

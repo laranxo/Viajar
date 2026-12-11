@@ -6,6 +6,7 @@ import {on, commit, commitData, render} from '../events.js';
 import {fmt, today, uid, toast, parseValue} from '../util.js';
 import {ferryPrice} from '../calc.js';
 import {STD_FIELDS, fieldId, countryData} from '../newcountry.js';
+import {LEVELS} from '../safety.js';
 
 const CATEGORIES = {economia: 'Economía y moneda', combustible: 'Combustible', visados: 'Visados', aduanas: 'Aduanas y vehículo', seguros: 'Seguros', carreteras: 'Carreteras y seguridad', vida: 'Coste de vida', mantenimiento: 'Mantenimiento'};
 const BORDER_STATES = ['abierta', 'restringida', 'cerrada', 'desconocida'].map(x => [x, x]);
@@ -28,12 +29,28 @@ function dataCard(x) {
     <div class="row spread"><b>${x.label}</b>${badge(d.status)}</div>
     <div class="big">${showValue(d, x)}</div>
     ${d.notes ? html`<p class="small">${d.notes}</p>` : ''}
-    <p class="small muted">${source(x)}</p>
+    <p class="small muted src">${source(x)}</p>
     <details><summary class="small">Corregir con dato propio</summary><div class="row" data-id="${x.id}">
       ${field('value', 'Nuevo valor', ov?.value, 'text')}${field('note', 'De dónde sale', ov?.note, 'text')}
       <button class="sm" data-act="ovSave">Guardar</button>${ov ? html`<button class="sm" data-act="ovReset">Volver al dato base</button>` : ''}
     </div></details>
   </div>`;
+}
+
+/** Seguridad según el MAEC: peor nivel, resumen por zonas, fecha de la ficha y aviso si ha cambiado. */
+function safetyCard(c) {
+  const x = DB.safety?.[c], seen = S.safetySeen[c];
+  const edit = html`<details><summary class="small">Corregir</summary><div class="row" data-c="${c}">
+    ${field('worst', 'Peor zona', x?.worst, 'select', Object.entries(LEVELS))}${field('updated', 'Fecha de la ficha', x?.updated, 'date')}
+    <div class="wide-field">${field('summary', 'Resumen', x?.summary, 'text')}</div>
+    <button class="sm" data-act="safetySave">Guardar</button>${S.edit.safety[c] ? html`<button class="sm" data-act="safetyReset">Volver al original</button>` : ''}</div></details>`;
+  if (!x) return html`<h2>Seguridad</h2><div class="card"><span class="muted">Pendiente: sin ficha del MAEC en la base.</span>${edit}</div>`;
+  return html`<h2>Seguridad</h2><div class="card">
+    <div class="row spread"><b>Peor zona: ${LEVELS[x.worst] || x.worst}</b>${badge(x.status)}</div>
+    ${seen && seen !== x.updated ? html`<div class="warn">Ficha actualizada el ${x.updated}; tú viste la del ${seen}. <button class="sm" data-act="safetySeen" data-c="${c}">Vista</button></div>` : ''}
+    <p class="small">${x.summary}</p>
+    <p class="small muted src">Fuente ${x.source_type}: ${link(x.url, x.source_name)} · ficha del ${x.updated} · consultado ${x.consulted}</p>
+    ${edit}</div>`;
 }
 
 export function view() {
@@ -50,6 +67,7 @@ export function view() {
   ${adding ? addForm(nat) : ''}
   ${DB.countries[c]?.custom ? html`<div class="warn info">País añadido por ti. Los datos vacíos cuentan como pendientes (se usan tus valores por defecto). <button class="sm" data-act="cDel" data-c="${c}">Quitar país</button></div>` : ''}
   ${live ? html`<p class="small">Cambio actualizado: 1 € = ${fmt(live.rate, 3)} ${ccur(c)} (${live.src}, ${live.date})</p>` : ''}
+  ${safetyCard(c)}
   ${Object.entries(CATEGORIES).map(([cat, title]) => { const L = items.filter(x => x.category === cat);
     return L.length ? html`<h2>${cat === 'visados' ? `${title} (pasaporte ${nat})` : title}</h2>${L.map(dataCard)}` : ''; })}
 
@@ -65,7 +83,7 @@ export function view() {
   ${ferries.length ? ferries.map(f => html`<div class="card"><b>${place(f.from)?.name} ⇄ ${place(f.to)?.name}</b> ${badge(f.status)}
     <p class="small">${f.operators} · ${f.hours ? fmt(f.hours, 1) + ' h' : 'duración pendiente'} · ${f.frequency} · autocaravana ${f.price_camper_from_eur ? `desde ${f.price_camper_from_eur} €` : 'precio pendiente'}</p>
     ${ferryForVehicle(f)}
-    <p class="small">${f.notes}</p><p class="small muted">Fuente ${f.source_type}: ${link(f.url, f.source_name)}${f.freight ? html` · Tope de carga: ${link(f.freight.url, 'tarifa de mercancías GNV desde ' + f.freight.valid_from)}` : ''}</p>
+    <p class="small">${f.notes}</p><p class="small muted src">Fuente ${f.source_type}: ${link(f.url, f.source_name)}${f.freight ? html` · Tope de carga: ${link(f.freight.url, 'tarifa de mercancías GNV desde ' + f.freight.valid_from)}` : ''}</p>
     <details><summary class="small">Editar ferri</summary><div class="row" data-ferry="${f.id}">
       ${field('operators', 'Navieras', f.operators, 'text')}${field('price_camper_from_eur', 'Precio un sentido (€)', f.price_camper_from_eur)}${field('ref_len', 'Para vehículo de (m de largo)', f.ref_len)}${field('hours', 'Duración (h)', f.hours)}
       ${field('frequency', 'Frecuencia', f.frequency, 'text')}${field('season', 'Temporada', f.season, 'text')}${field('notes', 'Notas', f.notes, 'text')}
@@ -188,3 +206,12 @@ on('click', 'cDel', el => {
   selected = null;
   return commitData();
 });
+
+on('click', 'safetySeen', el => { S.safetySeen[el.dataset.c] = DB.safety[el.dataset.c].updated; return commit(); });
+on('click', 'safetySave', el => {
+  const box = el.closest('[data-c]'), v = readFields(box);
+  S.edit.safety[box.dataset.c] = {...v, status: 'usuario'};
+  S.safetySeen[box.dataset.c] = v.updated;
+  return commitData();
+});
+on('click', 'safetyReset', el => { delete S.edit.safety[el.closest('[data-c]').dataset.c]; return commitData(); });

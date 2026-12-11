@@ -9,7 +9,8 @@ import {emptyMaint} from '../maint.js';
 const GROUPS = [
   [['name', 'Nombre', 'text'], ['make', 'Marca y modelo', 'text'], ['year', 'Año'], ['engine', 'Motor', 'text'], ['power', 'Potencia (CV)'], ['fuel', 'Combustible', 'text']],
   [['length', 'Largo (m)'], ['width', 'Ancho (m)'], ['height', 'Alto (m)'], ['weight', 'Peso en orden de marcha (kg)'], ['mma', 'MMA (kg)'], ['axles', 'Ejes'], ['tyres', 'Neumáticos', 'text']],
-  [['cons', 'Consumo de referencia (l/100 km)'], ['reserve', 'Reserva mínima (l)'], ['speed', 'Velocidad media (km/h)'], ['occupants', 'Ocupantes'], ['load', 'Factor por carga']]
+  [['cons', 'Consumo de referencia (l/100 km)'], ['reserve', 'Reserva mínima (l)'], ['speed', 'Velocidad media (km/h)'], ['occupants', 'Ocupantes'], ['load', 'Factor por carga']],
+  [['water', 'Depósito de agua (l)'], ['waterPP', 'Agua por persona y día (l)'], ['foodDays', 'Víveres para (días)']]
 ];
 
 export function view() {

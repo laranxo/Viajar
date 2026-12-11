@@ -2,6 +2,7 @@
 import {html} from '../html.js';
 import {S, TERRAINS, scn, cname} from '../model.js';
 import {realConsumption} from '../consumo.js';
+import {WATER_SRC} from '../supplies.js';
 import {compute, MIN_REFUEL_L} from '../calc.js';
 import {kpi, badge, link, sourcesTable} from '../components.js';
 import {on, commit} from '../events.js';
@@ -42,8 +43,21 @@ export function view() {
   <div class="scroll"><table class="stack"><thead><tr><th>Tramo</th><th>Tipo</th><th class="n">km</th><th class="n">Litros</th><th class="n">Al llegar</th></tr></thead><tbody>
   ${R.legs.filter(r => r.l.terrain !== 'ferry').map(r => html`<tr><td>${r.A.name} → ${r.B.name}</td><td>${TERRAINS[r.l.terrain]}</td><td class="n">${fmt(r.km)}</td><td class="n">${fmt(r.liters)}</td><td class="n ${r.fuelEnd < V.reserve ? 'bad' : ''}">${fmt(r.fuelEnd)} l</td></tr>`)}
   </tbody></table></div>
+  ${suppliesBlock(R.supplies)}
   ${realBlock(V)}
   ${sourcesTable(R, ['combustible', 'economia'])}`;
+}
+
+/** Agua y víveres para el tramo más largo sin dónde reponer. */
+function suppliesBlock(N) {
+  if (!N) return '';
+  const st = ok => ok == null ? html`<span class="muted">sin tu dato</span>` : ok ? '✅' : html`<b class="bad">falta</b>`;
+  return html`<h2>Agua y víveres</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Qué</th><th class="n">Necesitas</th><th class="n">Llevas</th><th>Estado</th></tr></thead><tbody>
+  <tr><td>Agua</td><td class="n">${fmt(N.water)} l</td><td class="n">${N.have != null ? fmt(N.have) + ' l' : '—'}</td><td>${st(N.waterOk)}</td></tr>
+  <tr><td>Víveres</td><td class="n">${N.days} días</td><td class="n">${N.food != null ? N.food + ' días' : '—'}</td><td>${st(N.foodOk)}</td></tr>
+  </tbody></table></div>
+  <p class="small muted">Tramo ${N.from} → ${N.to} (${fmt(N.km)} km, el más largo sin gasolinera segura, que suele ser también sin agua ni tiendas). A ${fmt(N.kmDay)} km/día de media del escenario son ${N.days - 1} días + 1 de margen. Agua: ${N.occ} personas × ${fmt(N.pp, 1)} l × ${N.days} días. ${+S.vehicle.waterPP ? 'Litros por persona y día: los tuyos.' : html`Litros por persona y día: mínimo de <a href="${WATER_SRC.url}" target="_blank" rel="noopener">${WATER_SRC.name}</a> (tipo ${WATER_SRC.type}); en calor de desierto bebe más y pon tu cifra.`}</p>`;
 }
 
 /** Consumo real medido con los repostajes de Gastos frente al que usa el cálculo. */

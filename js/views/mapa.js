@@ -10,6 +10,7 @@ import {toGpx, parseGeo} from '../gpx.js';
 import {getWorld, loadWorld} from '../mapsvg.js';
 import {options} from '../components.js';
 import {on, commit, render} from '../events.js';
+import {logNet} from '../netlog.js';
 import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from '../offline.js';
 import {$, esc, eur, fmt, sum, today, uid, toast, sleep, download} from '../util.js';
 
@@ -126,6 +127,12 @@ export async function after() {
   map?.remove();
   map = L.map(el, {preferCanvas: true});
   const bases = Object.fromEntries(Object.entries(BASES).map(([n, [url, attribution, maxZoom]]) => [n, L.tileLayer(url, {attribution, maxZoom, subdomains: 'abc'})]));
+  // comprobador de conexiones: una anotación por visita al mapa (la primera tesela que carga o falla)
+  let logged = false;
+  Object.values(bases).forEach(b => b.on?.('tileload tileerror', ev => {
+    if (logged || !navigator.onLine) return; logged = true;
+    logNet(S.live, 'tiles', ev.type === 'tileload', 'no cargan las teselas'); save();
+  }));
   bases[OFFLINE_BASE] = L.layerGroup();
   polygons(null, ll => bases[OFFLINE_BASE].addLayer(L.polygon(ll, {weight: .7, color: '#9a8f7a', fillColor: '#ece3cf', fillOpacity: 1})));
   const chosen = bases[S.settings.mapBase] ? S.settings.mapBase : navigator.onLine ? Object.keys(BASES)[0] : OFFLINE_BASE;

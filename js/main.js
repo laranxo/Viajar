@@ -4,6 +4,7 @@ import {updateAll} from './online.js';
 import {setRenderer, handler, render, commit} from './events.js';
 import {$, toast, shortName} from './util.js';
 import {drawNav} from './nav.js';
+import {foldNotes} from './components.js';
 import {initInstall, promptInstall, onInstallChange, canInstall} from './install.js';
 import * as panel from './views/panel.js';
 import * as mapa from './views/mapa.js';
@@ -18,6 +19,7 @@ import * as vehiculo from './views/vehiculo.js';
 import * as mantenimiento from './views/mantenimiento.js';
 import * as enruta from './views/enruta.js';
 import * as diario from './views/diario.js';
+import * as papeles from './views/papeles.js';
 import * as datos from './views/datos.js';
 import * as guia from './views/guia.js';
 import * as fronteras from './views/fronteras.js';
@@ -25,7 +27,7 @@ import {openHelp} from './help.js';
 import {refreshTour, tourActive, startTour} from './tour.js';
 import {html} from './html.js';
 
-const VIEWS = {enruta, diario, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia};
+const VIEWS = {enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia};
 let current = null;
 
 function draw() {
@@ -39,6 +41,7 @@ function draw() {
   $('#net').textContent = navigator.onLine ? 'con conexión' : 'sin conexión';
   $('#net').classList.toggle('off', !navigator.onLine);
   $('#main').innerHTML = String(welcome(name)) + String(v.view());
+  foldNotes($('#main'));
   v.after?.();
   refreshTour();
 }

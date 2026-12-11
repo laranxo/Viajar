@@ -3,6 +3,7 @@
 import * as store from './store.js';
 import {today, uid} from './util.js';
 import {defaultMaint} from './maint.js';
+import {logNet} from './netlog.js';
 
 export const TERRAINS = {autopista: 'Autopista', convencional: 'Carretera convencional', montana: 'Carretera de montaña', pista: 'Pista de tierra', arena: 'Arena', barro: 'Barro', ferry: 'Ferri'};
 export const CATS = {combustible: 'Combustible', peajes: 'Peajes', ferris: 'Ferris', visados: 'Visados', aduanas: 'Aduanas y escoltas', seguros: 'Seguros', vida: 'Gastos de vida', mantenimiento: 'Mantenimiento', generales: 'Generales', imprevistos: 'Imprevistos'};
@@ -27,8 +28,8 @@ export const defaultSettings = () => ({
 });
 const emptyState = () => ({
   v: 1, vehicles: [], vehicleId: null, settings: defaultSettings(), scenarios: [], active: null, expenses: [],
-  overrides: {}, edit: {ferries: {}, borders: {}, places: {}}, customData: [], customCountries: {}, customFerries: [], customBorders: [], customPlaces: [],
-  layers: [], plan: null, checks: {}, trip: {}, journals: [], journalId: null, days: [], live: {fx: {}, fxHistory: [], osrm: {}, lastUpdate: null}, dbHistory: []
+  overrides: {}, edit: {ferries: {}, borders: {}, places: {}, safety: {}}, safetySeen: {}, customData: [], customCountries: {}, customFerries: [], customBorders: [], customPlaces: [],
+  layers: [], plan: null, checks: {}, trip: {}, journals: [], journalId: null, days: [], docs: null, live: {fx: {}, fxHistory: [], osrm: {}, lastUpdate: null}, dbHistory: []
 });
 
 /** Base de datos efectiva (base + ediciones del usuario). */
@@ -53,7 +54,7 @@ function normalize(s) {
   delete st.vehicle;
   // S.vehicle = vehículo activo; no enumerable para que no se guarde duplicado
   Object.defineProperty(st, 'vehicle', {get() { return this.vehicles.find(v => v.id === this.vehicleId) || this.vehicles[0]; }, enumerable: false, configurable: true});
-  st.edit = Object.assign({ferries: {}, borders: {}, places: {}}, st.edit);
+  st.edit = Object.assign({ferries: {}, borders: {}, places: {}, safety: {}}, st.edit);
   st.live = Object.assign({fx: {}, fxHistory: [], osrm: {}, lastUpdate: null}, st.live);
   // diario de viaje: siempre hay al menos un diario y cada apunte tiene diario y tipo (gasto o ingreso)
   if (!st.journals.length) st.journals.push({id: 'j1', name: 'Mi viaje', scenario: null, created: today()});
@@ -67,11 +68,17 @@ export const save = () => store.set('state', S);
 /* ---------- Base de datos ---------- */
 export async function loadDB(network) {
   let fresh = null;
-  try { const r = await fetch('data/db.json', {cache: network ? 'no-cache' : 'default'}); if (r.ok) fresh = await r.json(); } catch { /* sin conexión */ }
+  try {
+    const r = await fetch('data/db.json', {cache: network ? 'no-cache' : 'default'}); if (r.ok) fresh = await r.json();
+    const cached = r.headers.get('x-sw-cache');
+    if (network) logNet(S.live, 'db', r.ok && !cached, cached ? 'sin red: copia guardada' : r.ok ? '' : 'HTTP ' + r.status);
+  } catch (e) { if (network) logNet(S.live, 'db', false, e.message); }
   const cached = await store.get('db');
   if (fresh && cached && fresh.meta.version !== cached.meta.version) recordDbChanges(cached, fresh);
   if (fresh) await store.set('db', fresh);
   setBaseDB(fresh || cached);
+  // La primera ficha de seguridad que llega cuenta como vista; desde ahí se avisa de cada cambio.
+  for (const [c, x] of Object.entries((fresh || cached)?.safety || {})) S.safetySeen[c] ||= x.updated;
 }
 /** No sobrescribir en silencio: guarda en el histórico los valores que cambian entre versiones. */
 function recordDbChanges(oldDb, newDb) {
@@ -91,6 +98,8 @@ export function applyUserEdits() {
   db.ferries.forEach(f => { if (E.ferries[f.id]) Object.assign(f, E.ferries[f.id], {status: 'usuario'}); });
   db.borders.forEach(b => { if (E.borders[b.id]) Object.assign(b, E.borders[b.id], {source_name: (b.source_name || '') + ' · editado por ti'}); });
   db.places.forEach(p => { if (E.places[p.id]) Object.assign(p, E.places[p.id]); });
+  db.safety ||= {};
+  for (const [c, x] of Object.entries(E.safety || {})) db.safety[c] = {...db.safety[c], ...x, source_name: (db.safety[c]?.source_name || 'Dato propio') + ' · editado por ti'};
   for (const [c, x] of Object.entries(S.customCountries || {})) if (!db.countries[c]) db.countries[c] = {...x, custom: true};
   db.data = db.data.concat(S.customData);
   DB = db;

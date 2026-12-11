@@ -104,6 +104,55 @@ try {
     assert.match(await page.textContent('main'), /755 XOF/);
   });
 
+  await ok('seguridad MAEC en Países con fecha y enlace', async () => {
+    await go('paises');
+    await page.click('[data-act=country][data-c=MA]'); await page.waitForTimeout(300);
+    const t = await page.textContent('main');
+    assert.match(t, /Seguridad/); assert.match(t, /MAEC/); assert.match(t, /ficha del \d{4}-\d{2}-\d{2}/);
+  });
+
+  await ok('papeles: poner caducidad y aviso en el Panel', async () => {
+    await go('papeles');
+    await page.locator('details summary').first().click();
+    const first = page.locator('[data-k=expires]').first();
+    await first.fill('2020-01-01'); await first.dispatchEvent('change'); await page.waitForTimeout(300);
+    await go('panel');
+    assert.match(await page.textContent('main'), /caducado/);
+  });
+
+  await ok('conexiones: tabla y botón de probar', async () => {
+    await go('datos');
+    assert.equal(await page.locator('[data-act=probe]').count(), 1);
+    assert.match(await page.textContent('main'), /Conexiones/);
+  });
+
+  await ok('importar CSV de otra app con vista previa', async () => {
+    await go('gastos');
+    const before = await page.evaluate(async () => (await import('./js/model.js')).S.expenses.length);
+    await page.setInputFiles('#csvin', {name: 'tripcoin.csv', mimeType: 'text/csv', buffer: Buffer.from('Date,Category,Amount,Currency,Note\n2025-03-01,Food,-12.5,MAD,pan\n2025-03-02,Fuel,-80,MAD,gasoil\n')});
+    await page.waitForTimeout(400);
+    assert.match(await page.textContent('main'), /2 apuntes listos/);
+    await page.click('[data-act=impGo]'); await page.waitForTimeout(800);
+    const after = await page.evaluate(async () => (await import('./js/model.js')).S.expenses.length);
+    assert.equal(after, before + 2);
+  });
+
+  await ok('compartir diario: el archivo se puede juntar sin duplicar', async () => {
+    await go('diario');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=jShare]')]);
+    const text = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
+    const before = await page.evaluate(async () => (await import('./js/model.js')).S.expenses.length);
+    await page.setInputFiles('#j_in', {name: 'diario.json', mimeType: 'application/json', buffer: Buffer.from(text)});
+    await page.waitForTimeout(400);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.expenses.length), before);
+  });
+
+  await ok('textos largos plegados y sin desbordar a lo ancho', async () => {
+    await go('combustible');
+    assert.ok(await page.locator('details.more').count() > 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  });
+
   await ok('cada paso de los tutoriales encuentra su elemento', async () => {
     const missing = await page.evaluate(async () => {
       const {TUTORIALS} = await import('./js/tour.js'), out = [];

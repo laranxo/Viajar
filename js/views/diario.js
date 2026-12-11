@@ -4,7 +4,7 @@ import {S, journal, cname} from '../model.js';
 import {kpi, options, countryOptions, chart} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, eur, fmt, today, uid, toast, download, here} from '../util.js';
-import {GROUPS, METRICS, KINDS, SLEEP, INCOME_CATS, PAY, expenseCats, catName, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf} from '../journal.js';
+import {GROUPS, METRICS, KINDS, SLEEP, INCOME_CATS, PAY, expenseCats, catName, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal} from '../journal.js';
 import {xlsx} from '../xlsx.js';
 import {toGpx} from '../gpx.js';
 
@@ -60,7 +60,10 @@ export function view() {
   </tbody></table></div>` : html`<p class="small muted">Cada día, guarda los km del cuentakilómetros y dónde dormís: salen los km por día y por país, y el gasto por km.</p>`}
 
   <h2>Exportar</h2>
-  <div class="btns"><button class="sm" data-act="jXlsx">Excel (días, apuntes, países)</button><button class="sm" data-act="jGpx">GPX de pernoctas</button></div>`;
+  <div class="btns"><button class="sm" data-act="jXlsx">Excel (días, apuntes, países)</button><button class="sm" data-act="jGpx">GPX de pernoctas</button></div>
+  <h2>Compartir con otro móvil</h2>
+  <div class="btns"><button class="sm" data-act="jShare">Enviar este diario</button><label class="btn sm" for="j_in">Recibir un diario</label><input type="file" id="j_in" data-ch="jMerge" accept=".json,application/json" hidden></div>
+  <p class="small muted">Envía el archivo por WhatsApp, correo o Drive; en el otro móvil, «Recibir un diario». Se juntan los apuntes y días sin duplicar ni borrar nada, así que podéis apuntar los dos y pasároslo cuando queráis. Las fotos de los tickets no viajan.</p>`;
 }
 
 function chartCard(c, E, D) {
@@ -146,3 +149,20 @@ on('click', 'jGpx', () => {
   download(fileName(J, 'gpx'), gpx, 'application/gpx+xml');
 });
 
+
+/* ---------- Compartir entre móviles ---------- */
+on('click', 'jShare', async () => {
+  const J = journal(), name = fileName(J, 'json'), text = JSON.stringify(packJournal(J.id));
+  const file = new File([text], name, {type: 'application/json'});
+  // en Android abre el menú de compartir (WhatsApp, correo…); si no se puede, se descarga
+  if (navigator.canShare?.({files: [file]})) { try { await navigator.share({files: [file], title: J.name}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  download(name, text, 'application/json');
+});
+on('change', 'jMerge', async el => {
+  const f = el.files[0]; if (!f) return;
+  try {
+    const r = mergeJournal(JSON.parse(await f.text()));
+    toast(`«${r.journal}»: ${r.entries} apuntes y ${r.days} días nuevos.`);
+    return commit();
+  } catch (e) { toast(e.message || 'Archivo no válido.'); }
+});

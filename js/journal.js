@@ -95,3 +95,26 @@ export const defaultCharts = () => [
   {id: uid(), by: 'day', kind: 'gasto', metric: 'total', cat: ''},
   {id: uid(), by: 'country', kind: 'gasto', metric: 'perDay', cat: ''}
 ];
+
+/** Paquete de un diario para pasarlo a otro móvil (sin fotos). */
+export function packJournal(id) {
+  const j = S.journals.find(x => x.id === id);
+  const E = entriesOf(id), used = new Set(E.map(e => e.cat));
+  const cats = Object.fromEntries(Object.entries(S.settings.customCats || {}).filter(([k]) => used.has(k)));
+  return {type: 'xeito-diario', v: 1, journal: j, days: daysOf(id), entries: E.map(e => ({...e, photo: false})), cats};
+}
+
+/**
+ * Junta un diario recibido con el de este móvil. Lo une por el id del diario (si no existe, lo crea)
+ * y añade solo los días y apuntes que no tiene (cada uno lleva un id único): nunca duplica ni borra.
+ */
+export function mergeJournal(pkg) {
+  if (pkg?.type !== 'xeito-diario' || !pkg.journal?.id) throw new Error('No es un diario de Xeito Overland.');
+  if (!S.journals.some(j => j.id === pkg.journal.id)) S.journals.push({...pkg.journal});
+  const haveE = new Set(S.expenses.map(e => e.id)), haveD = new Set(S.days.map(d => d.id));
+  const E = (pkg.entries || []).filter(e => !haveE.has(e.id)), D = (pkg.days || []).filter(d => !haveD.has(d.id));
+  S.expenses.push(...E.map(e => ({...e, journal: pkg.journal.id})));
+  S.days.push(...D.map(d => ({...d, journal: pkg.journal.id})));
+  S.settings.customCats = {...(pkg.cats || {}), ...(S.settings.customCats || {})};
+  return {entries: E.length, days: D.length, journal: pkg.journal.name};
+}

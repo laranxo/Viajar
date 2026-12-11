@@ -81,3 +81,20 @@ export function chart(rows, time, unit) {
     return html`<rect x="${(i * W + W * 0.1).toFixed(2)}" y="${(48 - h).toFixed(2)}" width="${(W * 0.8).toFixed(2)}" height="${h.toFixed(2)}" class="${r.v < 0 ? 'neg' : ''}"><title>${r.label}: ${val(r.v)}</title></rect>`;
   })}</svg><div class="cols-x small muted"><span>${rows[0].label}</span><span>máx. ${val(rows.reduce((a, b) => Math.abs(b.v) > Math.abs(a.v) ? b : a).v)}</span><span>${rows.at(-1).label}</span></div>`;
 }
+
+/**
+ * Pliega las explicaciones largas (p.small.muted de más de `min` letras) tras cada pintado:
+ * se ve la primera frase y el resto queda en «más». Las fuentes (.src) no se pliegan: cada cifra enseña de dónde sale.
+ */
+export function foldNotes(root, min = 140) {
+  for (const p of root.querySelectorAll('p.small.muted')) {
+    if (p.closest('details') || p.classList.contains('src') || p.textContent.length <= min) continue;
+    const d = document.createElement('details'), s = document.createElement('summary');
+    d.className = 'more';
+    const first = p.textContent.match(/^[^]{20,}?[.:;](?=\s)/)?.[0] || p.textContent.slice(0, 90) + '…';
+    s.textContent = first + ' ';
+    s.dataset.more = 'más';
+    p.replaceWith(d);
+    d.append(s, p);
+  }
+}

@@ -2,6 +2,9 @@
 import {S, place, loadDB, save, scn, currencies} from './model.js';
 import {legKey, nearestCountry, isScarceZone} from './geo.js';
 import {today, toast, sleep, thin} from './util.js';
+import {tracked, logNet} from './netlog.js';
+
+const net = (key, url, opts) => tracked(S.live, key, url, opts);
 
 const FX_SOURCES = [
   {name: 'ExchangeRate-API (open.er-api.com)', url: 'https://open.er-api.com/v6/latest/EUR', pick: j => j.rates},
@@ -20,7 +23,7 @@ const POLITE_DELAY = 1100; // los servicios públicos piden como máximo una pet
 export async function updateFx() {
   for (const src of FX_SOURCES) {
     try {
-      const r = await fetch(src.url, {cache: 'no-store'}); if (!r.ok) continue;
+      const r = await net('fx', src.url, {cache: 'no-store'}); if (!r.ok) continue;
       const rates = src.pick(await r.json()); let n = 0;
       currencies().filter(c => c !== 'EUR').forEach(c => {
         if (!rates[c]) return;
@@ -41,12 +44,12 @@ export async function routePair(a, b, engine = 'osrm') {
   if (engine === 'ors' && S.settings.orsKey) {
     const body = {coordinates: [[a.lon, a.lat], [b.lon, b.lat]], options: {vehicle_type: 'hgv', profile_params: {restrictions: {
       height: +V.height || 3.5, width: +V.width || 2.5, length: +V.length || 7.5, weight: (+V.mma || 12000) / 1000}}}};
-    const r = await fetch(ORS, {method: 'POST', headers: {'Authorization': S.settings.orsKey, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    const r = await net('km', ORS, {method: 'POST', headers: {'Authorization': S.settings.orsKey, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
     if (!r.ok) throw new Error('OpenRouteService ' + r.status);
     const f = (await r.json()).features[0];
     return {km: Math.round(f.properties.summary.distance / 1000), hours: +(f.properties.summary.duration / 3600).toFixed(1), geom: thin(f.geometry.coordinates), engine: 'ORS camión'};
   }
-  const r = await fetch(`${OSRM}${a.lon},${a.lat};${b.lon},${b.lat}?overview=simplified&geometries=geojson`);
+  const r = await net('km', `${OSRM}${a.lon},${a.lat};${b.lon},${b.lat}?overview=simplified&geometries=geojson`);
   if (!r.ok) throw new Error('OSRM ' + r.status);
   const route = (await r.json()).routes?.[0];
   if (!route) throw new Error('Sin ruta por carretera');
@@ -87,7 +90,7 @@ export async function updateOsmFuel(sc) {
   const q = `[out:json][timeout:90];nwr["amenity"="fuel"](${key});out center tags;`;
   for (const url of OVERPASS) {
     try {
-      const r = await fetch(url, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}});
+      const r = await net('fuel', url, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}});
       if (!r.ok) continue;
       const points = parseOsmFuel(await r.json());
       S.live.osmFuel = {key, date: today(), points};
@@ -102,7 +105,7 @@ export async function dayRates(date) {
   const urls = [`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${date}/v1/currencies/eur.json`, `https://${date}.currency-api.pages.dev/v1/currencies/eur.json`];
   for (const u of urls) {
     try {
-      const r = await fetch(u);
+      const r = await net('fxday', u);
       if (!r.ok) continue;
       const j = await r.json();
       return Object.fromEntries(Object.entries(j.eur).map(([k, v]) => [k.toUpperCase(), v]));
@@ -144,12 +147,34 @@ export async function updateAll(manual, done) {
 }
 
 export async function searchPlaces(q) {
-  const r = await fetch(`${NOMINATIM}search?format=jsonv2&addressdetails=1&limit=8&accept-language=es&q=${encodeURIComponent(q)}`);
+  const r = await net('search', `${NOMINATIM}search?format=jsonv2&addressdetails=1&limit=8&accept-language=es&q=${encodeURIComponent(q)}`);
   if (!r.ok) throw new Error('Nominatim ' + r.status);
   return (await r.json()).map(x => ({name: x.display_name, short: x.name || x.display_name.split(',')[0], lat: +x.lat, lon: +x.lon, country: (x.address?.country_code || '').toUpperCase()}));
 }
 export async function reverseGeocode(lat, lon) {
-  const r = await fetch(`${NOMINATIM}reverse?format=jsonv2&zoom=10&accept-language=es&lat=${lat}&lon=${lon}`);
+  const r = await net('search', `${NOMINATIM}reverse?format=jsonv2&zoom=10&accept-language=es&lat=${lat}&lon=${lon}`);
   const j = await r.json(); const a = j.address || {};
   return {cc: (a.country_code || '').toUpperCase(), name: j.name || a.town || a.city || a.village || a.county || ''};
+}
+
+/**
+ * Prueba ligera de cada servicio en línea (una petición pequeña a cada uno) para el comprobador de conexiones.
+ * Devuelve cuántos respondieron bien. Respeta los límites de uso: una sola petición por servicio.
+ */
+export async function probeAll() {
+  const tries = {
+    db: () => fetch('data/db.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'db', r.ok && !r.headers.get('x-sw-cache'), r.headers.get('x-sw-cache') ? 'sin red: copia guardada' : r.ok ? '' : 'HTTP ' + r.status); return r; }),
+    fx: () => net('fx', FX_SOURCES[0].url, {cache: 'no-store'}),
+    fxday: () => net('fxday', `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json`),
+    km: () => net('km', `${OSRM}-5.60,35.89;-5.50,35.78?overview=false`),
+    fuel: () => net('fuel', OVERPASS[0].replace('interpreter', 'status')),
+    search: () => net('search', `${NOMINATIM}search?format=jsonv2&limit=1&q=Rabat`),
+    tiles: () => fetch('https://tile.openstreetmap.org/5/15/12.png', {mode: 'no-cors', cache: 'no-store'}).then(r => { logNet(S.live, 'tiles', true); return r; })
+  };
+  let ok = 0;
+  for (const [k, f] of Object.entries(tries)) {
+    try { const r = await f(); if (r.ok || r.type === 'opaque') ok++; } catch (e) { if (k === 'tiles' || k === 'db') logNet(S.live, k, false, e.message); }
+  }
+  await save();
+  return ok;
 }

@@ -1,6 +1,8 @@
 // Gastos reales: apuntes, comparación con lo previsto, previsión al ritmo real, CSV.
 import {html} from '../html.js';
-import {S, TERRAINS, currencies, journal, scn, cname, fxRate, val} from '../model.js';
+import {S, DB, TERRAINS, currencies, journal, scn, cname, fxRate, val} from '../model.js';
+import {readTable, prepare, toEntries, FIELD_NAMES, OWN_COLUMNS} from '../importer.js';
+import {colName} from '../xlsx.js';
 import {INCOME_CATS, PAY, expenseCats, catName, entriesOf, daysOf} from '../journal.js';
 import {dayRates} from '../online.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
@@ -68,8 +70,25 @@ export function view() {
   ${all.map(e => html`<tr class="${e.kind === 'ingreso' ? 'inc' : ''}"><td><span class="tt">${e.date}</span><button class="sm" data-act="expDel" data-id="${e.id}" aria-label="Borrar apunte">✕</button></td><td>${e.kind === 'ingreso' ? '＋ ' : ''}${catName(e, st)}</td><td class="n">${eur(e.eur, 2)}</td><td class="n">${fmt(e.amount, 2)} ${e.cur}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${PAY[e.pay] || ''}</td>
     <td class="wide">${e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}" aria-label="Ver foto del ticket">📷</button> ` : ''}${e.lat != null ? html`<a href="geo:${e.lat},${e.lon}?q=${e.lat},${e.lon}">📍</a> ` : ''}${e.notes || ''}${e.cur !== 'EUR' ? html`<span class="small muted"> · cambio ${fmt(e.rate, 4)} ${RATE_TXT[e.rateKind] || ''}</span>` : ''}${e.liters ? ` · ${fmt(e.liters, 1)} l` : ''}${e.odo ? ` · ${fmt(e.odo)} km${e.full === false ? ' (no lleno)' : ''}` : ''}</td></tr>`)}
   </tbody></table></div>
-  <div class="btns"><button class="sm" data-act="csvCopy">Copiar en CSV</button><label class="btn" for="csvin">Importar CSV</label><input type="file" id="csvin" data-ch="csvImport" accept=".csv,text/csv" hidden></div>
-  <p class="small muted">CSV: fecha; país (código); ciudad; partida; importe; moneda; cambio; observaciones; tipo; pago. Para analizar en Excel, mejor «Exportar» en Diario.</p>`;
+  <div class="btns"><button class="sm" data-act="csvCopy">Copiar en CSV</button><label class="btn" for="csvin">Importar Excel o CSV</label><input type="file" id="csvin" data-ch="impFile" accept=".csv,.xlsx,text/csv" hidden></div>
+  ${imp ? importCard(st) : html`<p class="small muted">Importar vale para tus Excel antiguos o lo exportado de TripCoin u otra app: se reconocen las columnas por su título (fecha, importe, moneda, partida, país, nota, pago...) y antes de importar puedes corregirlas. Para analizar en Excel, mejor «Exportar» en Diario.</p>`}`;
+}
+
+/** Archivo leído y pendiente de confirmar: {name, header, rows, map}. */
+let imp = null;
+const impCtx = st => ({countries: DB.countries, cats: expenseCats(st), income: INCOME_CATS, defCur: 'EUR'});
+
+/** Vista previa de la importación con el reparto de columnas editable. */
+function importCard(st) {
+  const {entries, newCats, skipped} = toEntries(imp.rows, imp.map, impCtx(st));
+  const cols = [['', '—'], ...imp.header.map((h, i) => [String(i), `${colName(i)} · ${h}`])];
+  return html`<div class="card"><h3>Importar «${imp.name}» al diario «${journal().name}»</h3>
+    <div class="mgrid">${Object.entries(FIELD_NAMES).map(([k, n]) => html`<div><label for="imp_${k}">${n}</label><select id="imp_${k}" data-ch="impMap" data-k="${k}">${options(cols, imp.map[k] != null ? String(imp.map[k]) : '')}</select></div>`)}</div>
+    <p class="small">${entries.length} apuntes listos${skipped ? `, ${skipped} filas sin fecha o importe se saltan` : ''}${newCats.length ? `; partidas nuevas que se crearán: ${newCats.join(', ')}` : ''}.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Partida</th><th class="n">Importe</th><th>País</th><th>Nota</th></tr></thead><tbody>
+    ${entries.slice(0, 5).map(e => html`<tr><td>${e.date}</td><td>${e.kind === 'ingreso' ? '＋ ' : ''}${e.catName || '—'}</td><td class="n">${fmt(e.amount, 2)} ${e.cur}</td><td>${e.country ? cname(e.country) : '—'}</td><td class="wide">${e.notes}</td></tr>`)}
+    </tbody></table></div>
+    <div class="btns"><button class="pri" data-act="impGo" ${entries.length ? '' : 'disabled'}>Importar ${entries.length}</button><button data-act="impCancel">Cancelar</button></div></div>`;
 }
 
 /** Origen del cambio de cada gasto. */
@@ -129,20 +148,31 @@ on('click', 'photoSee', async el => {
 });
 on('click', 'expDel', async el => { S.expenses = S.expenses.filter(x => x.id !== el.dataset.id); await delPhoto(el.dataset.id); return commit(); });
 on('click', 'csvCopy', async () => {
-  const csv = entriesOf(journal().id).map(e => [e.date, e.country, e.city, e.cat, e.amount, e.cur, e.rate, (e.notes || '').replace(/;/g, ','), e.kind, e.pay || ''].join(';')).join('\n');
+  const csv = [OWN_COLUMNS.join(';'), ...entriesOf(journal().id).map(e => [e.date, e.country, e.city, e.cat, e.amount, e.cur, e.rate, (e.notes || '').replace(/;/g, ','), e.kind, e.pay || ''].join(';'))].join('\n');
   try { await navigator.clipboard.writeText(csv); toast('CSV copiado.'); } catch { toast('No se pudo copiar.'); }
 });
-on('change', 'csvImport', async el => {
+on('change', 'impFile', async el => {
   const f = el.files[0]; if (!f) return;
-  let n = 0;
-  const rows = [];
-  (await f.text()).split(/\r?\n/).forEach(line => {
-    const [date, country, city, cat, amount, cur, rate, notes, kind, pay] = line.split(';');
-    if (!cur || isNaN(+amount)) return;
-    rows.push({date, country, city, cat, amount: +amount, cur, rate: +rate || null, notes: notes || '', kind, pay});
-  });
-  for (const r of rows) { await addExpense(r); n++; }
-  toast(`${n} gastos importados.`);
+  try {
+    const table = await readTable(f.name, await f.arrayBuffer());
+    if (!table.length) throw new Error('El archivo está vacío.');
+    imp = {name: f.name, ...prepare(table)};
+  } catch (e) { toast('No se pudo leer: ' + e.message); }
+  el.value = '';
+  return commit();
+});
+on('change', 'impMap', el => { if (el.value === '') delete imp.map[el.dataset.k]; else imp.map[el.dataset.k] = +el.value; return commit(); });
+on('click', 'impCancel', () => { imp = null; return commit(); });
+on('click', 'impGo', async () => {
+  const {entries, newCats} = toEntries(imp.rows, imp.map, impCtx(S.settings));
+  S.settings.customCats ??= {};
+  const keys = Object.fromEntries(newCats.map(n => { const k = 'u_' + uid(); S.settings.customCats[k] = n; return [n, k]; }));
+  for (const e of entries) {
+    const cat = keys[e.cat] || e.cat;
+    await addExpense({...e, cat, notes: e.kind === 'ingreso' && !INCOME_CATS[cat] && e.catName ? `${e.catName}. ${e.notes}` : e.notes});
+  }
+  toast(`${entries.length} apuntes importados en «${journal().name}».`);
+  imp = null;
   return commit();
 });
 

@@ -18,7 +18,7 @@ export const putPhoto = (id, dataUrl) => store.set(key(id), dataUrl);
 export const getPhoto = id => store.get(key(id));
 export const delPhoto = id => store.del(key(id));
 
-/** Todas las fotos de una lista de gastos, para la copia de seguridad: {id: dataUrl}. */
+/** Todas las fotos de una lista de apuntes o documentos ({id, photo}), para la copia de seguridad: {id: dataUrl}. */
 export async function photosOf(expenses) {
   const out = {};
   for (const e of expenses.filter(x => x.photo)) { const p = await getPhoto(e.id); if (p) out[e.id] = p; }

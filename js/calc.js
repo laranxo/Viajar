@@ -5,6 +5,9 @@ import {legKm, findFerry, findToll, borderStatus, fuelPoints, pointsAlongLeg, is
 import {fmt, sum} from './util.js';
 import {climateForStays, climateWarnings} from './climate.js';
 import {maintWarnings} from './maint.js';
+import {docWarnings} from './docs.js';
+import {safetyWarnings} from './safety.js';
+import {supplyNeeds, supplyWarnings} from './supplies.js';
 
 /** No se proponen repostajes menores que esto si se llega con margen a la siguiente parada. */
 export const MIN_REFUEL_L = 40;
@@ -151,6 +154,8 @@ export function compute(sc, hk = 'pro') {
   const climate = climateForStays(cal, legs.filter(r => r.l.terrain !== 'ferry').flatMap(r => [r.A, r.B]));
   warn.push(...climateWarnings(climate, cname));
   warn.push(...maintWarnings(V.maint, legs, st.start, cal.at(-1)?.to));
+  warn.push(...docWarnings(S.docs, cal.at(-1)?.to));
+  warn.push(...safetyWarnings(DB.safety, visited, S.safetySeen, cname));
 
   /* Administrativos, seguros y vida */
   visited.forEach(c => countryCosts(c, {days, cal, occ, H, st, add, warn, flags}));
@@ -160,12 +165,14 @@ export function compute(sc, hk = 'pro') {
   cost.generales += foreign * (+st.bankPct || 0) / 100;
   cost.imprevistos += (+st.contingency || 0) + (+H.extra || 0);
 
+  const supplies = supplyNeeds({fuelGap, kmTotal, totalDays}, V);
+  warn.push(...supplyWarnings(supplies));
   const total = sum(Object.values(cost));
   const used = endTrace().map(datum).filter(Boolean);
   const recurrent = sum(RECURRENT.map(k => cost[k]));
   return {legs, refuels: sim.refuels, cost, byCountry, kmC, litC, kmTotal, litersTotal: sum(legs.map(r => r.liters)),
     total, recurrent, punctual: total - recurrent, days, totalDays, visited, seq, cal, warn, flags,
-    fuel0, fuelEnd: sim.fuelEnd, cap, occ, fuelCompare, fuelGap, climate, used};
+    fuel0, fuelEnd: sim.fuelEnd, cap, occ, fuelCompare, fuelGap, supplies, climate, used};
 }
 
 /** Longitud (m) que se supone para un precio «desde» de autocaravana cuando la fuente no la da. */

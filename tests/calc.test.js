@@ -238,6 +238,12 @@ test('país añadido desde la app: el cálculo lee sus datos y deja pendiente lo
 
 import {chartData, summary, daysWithKm} from '../js/journal.js';
 import {xlsx, crc32, colName} from '../js/xlsx.js';
+import {logNet} from '../js/netlog.js';
+import {docStatus, docWarnings} from '../js/docs.js';
+import {packJournal, mergeJournal} from '../js/journal.js';
+import {supplyNeeds, supplyWarnings, WATER_PP_DAY} from '../js/supplies.js';
+import {safetyWarnings, LEVELS} from '../js/safety.js';
+import {parseCsv, prepare, toEntries, parseDate, parseAmount, readXlsx} from '../js/importer.js';
 
 test('diario: km por día, resumen por país y gráficos configurables', () => {
   const days = [{date: '2027-01-02', odo: 1300, country: 'MA', place: {kind: 'libre'}}, {date: '2027-01-01', odo: 1000, country: 'MA', place: {kind: 'camping'}}, {date: '2027-01-03', odo: 1500, country: 'MR', place: {kind: 'camping'}}];
@@ -268,4 +274,81 @@ test('excel: zip válido con CRC correcto y columnas A..ZZ', () => {
   const z = xlsx([{name: 'Días', rows: [['a', 'b'], [1, 'x & <y>']]}]);
   assert.equal(new DataView(z.buffer).getUint32(0, true), 0x04034b50);
   assert.equal(new DataView(z.buffer).getUint32(z.length - 22, true), 0x06054b50);
+});
+
+test('conexiones: guarda el último acierto y el último fallo de cada servicio', () => {
+  const live = {};
+  logNet(live, 'fx', true);
+  logNet(live, 'fx', false, 'HTTP 503');
+  assert.equal(live.net.fx.ok, false); assert.ok(live.net.fx.okAt); assert.equal(live.net.fx.err, 'HTTP 503');
+  logNet(live, 'fx', true);
+  assert.equal(live.net.fx.ok, true); assert.equal(live.net.fx.err, 'HTTP 503', 'el último error se conserva para consultarlo');
+});
+
+test('papeles: caducado, caduca antes de volver (con margen) y sin fecha', () => {
+  const now = new Date('2027-01-01T12:00:00'), end = new Date('2027-03-01T12:00:00');
+  assert.equal(docStatus({expires: '2026-12-01'}, end, now).st, 'vencido');
+  assert.equal(docStatus({expires: '2027-02-01'}, end, now).st, 'viaje');
+  assert.equal(docStatus({expires: '2027-06-01', margin: 6}, end, now).st, 'viaje', 'pasaporte sin 6 meses de margen');
+  assert.equal(docStatus({expires: '2028-06-01', margin: 6}, end, now).st, 'ok');
+  assert.equal(docStatus({}, end, now).st, 'sinfecha');
+  assert.equal(docWarnings([{name: 'Pasaporte', expires: '2027-02-01'}, {name: 'ITV', expires: '2029-01-01'}], end, now).length, 1);
+});
+
+test('compartir diario: juntar dos veces no duplica y no borra lo propio', () => {
+  const j = {id: 'jx', name: 'Viaje compartido'};
+  const pkg = {type: 'xeito-diario', v: 1, journal: j, days: [{id: 'd1', date: '2027-01-01'}], entries: [{id: 'e1', eur: 10}, {id: 'e2', eur: 5}], cats: {u_a: 'Regalos'}};
+  const before = S.expenses.length;
+  assert.deepEqual(mergeJournal(pkg), {entries: 2, days: 1, journal: 'Viaje compartido'});
+  assert.deepEqual(mergeJournal(pkg), {entries: 0, days: 0, journal: 'Viaje compartido'});
+  assert.equal(S.expenses.length, before + 2);
+  const back = packJournal('jx');
+  assert.equal(back.entries.length, 2); assert.equal(back.days.length, 1);
+  assert.throws(() => mergeJournal({type: 'otra-cosa'}));
+});
+
+test('agua y víveres: días del tramo largo + 1 de margen, y aviso solo si pones lo que llevas', () => {
+  const R = {fuelGap: {max: {from: 'Dajla', to: 'Nuadibú', km: 600}}, kmTotal: 3000, totalDays: 10};
+  const N = supplyNeeds(R, {occupants: 2});
+  assert.equal(N.days, 3); assert.equal(N.water, 2 * WATER_PP_DAY * 3); assert.equal(N.waterOk, null);
+  assert.deepEqual(supplyWarnings(N), []);
+  const M = supplyNeeds(R, {occupants: 2, water: 30, waterPP: 6, foodDays: 5});
+  assert.equal(M.water, 36); assert.equal(M.waterOk, false); assert.equal(M.foodOk, true);
+  assert.equal(supplyWarnings(M).length, 1);
+  assert.equal(supplyNeeds({fuelGap: {}, kmTotal: 100, totalDays: 1}, {}), null);
+});
+
+test('seguridad MAEC: avisa del riesgo alto o extremo y de fichas cambiadas', () => {
+  const sf = {LY: {worst: 'extremo', updated: '2026-11-16'}, MA: {worst: 'medio', updated: '2026-12-03'}, MR: {worst: 'alto', updated: '2025-11-19'}};
+  assert.deepEqual(safetyWarnings(sf, ['MA']), []);
+  assert.equal(safetyWarnings(sf, ['LY'])[0][0], 'bad');
+  assert.equal(safetyWarnings(sf, ['MR'])[0][0], 'warn');
+  assert.equal(safetyWarnings(sf, ['MA'], {MA: '2026-01-01'}).length, 1, 'ficha nueva desde la que viste');
+  assert.ok(db.safety.MA.url.startsWith('https://www.exteriores.gob.es/'), 'cada ficha lleva su enlace');
+  for (const x of Object.values(db.safety)) assert.ok(x.updated && x.consulted && x.summary && LEVELS[x.worst]);
+});
+
+test('importar: CSV de otra app, columnas adivinadas, fechas, importes y pago', () => {
+  const t = parseCsv('﻿Date,Category,Amount,Currency,Note,Payment method,Country\n2025-03-01,Food,"-1.234,50",MAD,"pan, leche",Cash,Marruecos\n13/03/2025,Salary,300,EUR,,Card,\n,,,,\n');
+  const P = prepare(t);
+  assert.deepEqual(P.map, {date: 0, amount: 2, cur: 3, cat: 1, country: 6, notes: 4, pay: 5});
+  const ctx = {countries: db.countries, cats: {combustible: 'Combustible'}, income: {trabajo: 'Trabajo'}, defCur: 'EUR'};
+  const {entries, newCats} = toEntries(P.rows, P.map, ctx);
+  assert.equal(entries.length, 2);
+  assert.deepEqual(entries[0], {date: '2025-03-01', amount: 1234.5, cur: 'MAD', rate: null, cat: 'Food', catName: 'Food', kind: 'gasto', country: 'MA', city: '', notes: 'pan, leche', pay: 'efectivo'});
+  assert.equal(entries[1].kind, 'ingreso', 'con negativos en el archivo, lo positivo es ingreso');
+  assert.equal(entries[1].date, '2025-03-13');
+  assert.deepEqual(newCats, ['Food']);
+  assert.equal(parseDate(45415), '2024-05-03', 'número de serie de Excel');
+  assert.equal(parseDate('3/25/2025'), '2025-03-25', 'mes/día cuando no cabe duda');
+  assert.equal(parseAmount('1,234.56'), 1234.56);
+  const own = prepare(parseCsv('2025-01-02;MA;Fez;combustible;50;MAD;10.9;nota;gasto;efectivo'));
+  assert.equal(own.rows.length, 1, 'CSV antiguo de la app sin cabecera');
+  assert.equal(toEntries(own.rows, own.map, ctx).entries[0].cat, 'combustible');
+});
+
+test('importar: lee un .xlsx (el que escribe la propia app) con textos y números', async () => {
+  const zip = xlsx([{name: 'Gastos', rows: [['Fecha', 'Importe', 'País'], ['2025-02-01', 12.5, 'Túnez & co']]}]);
+  const rows = await readXlsx(zip);
+  assert.deepEqual(rows, [['Fecha', 'Importe', 'País'], ['2025-02-01', 12.5, 'Túnez & co']]);
 });

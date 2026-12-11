@@ -1,14 +1,15 @@
 // Datos y fiabilidad: estado de la base, actualización, copias de seguridad, pendientes, histórico.
 import {html} from '../html.js';
 import {S, DB, datum, cname, setState, applyUserEdits} from '../model.js';
-import {updateAll} from '../online.js';
+import {updateAll, probeAll} from '../online.js';
+import {SERVICES} from '../netlog.js';
 import {kpi, badge} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {fmt, today, toast, download} from '../util.js';
 import {isInstalled, canInstall, promptInstall} from '../install.js';
 import {photosOf, putPhoto} from '../photos.js';
 
-export const VERSION = '2.13.2';
+export const VERSION = '2.14.0';
 /** Días tras los que un dato se considera desactualizado, por categoría. */
 const MAX_AGE = {economia: 7, combustible: 30};
 const DEFAULT_MAX_AGE = 180;
@@ -31,6 +32,9 @@ export function view() {
       <label class="btn" for="imp">Restaurar copia</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden></div>
     <p class="small muted">Con conexión se actualizan solos la base de datos (si hay versión nueva), los tipos de cambio y los km reales de la ruta activa. Gasóleo, visados, aduanas y ferris se revisan en el proyecto y llegan con la nueva versión de la base.</p>
   </div>
+  <h2>Conexiones</h2>
+  ${netTable()}
+  <div class="btns"><button class="sm" data-act="probe">Probar conexiones ahora</button></div>
   <h2>Instalar en el móvil</h2>
   <div class="card">${isInstalled() ? html`<p>✅ Estás usando la app instalada.</p>`
     : canInstall() ? html`<p>Chrome permite instalarla. Quedará en el cajón de aplicaciones como cualquier otra.</p><button class="pri" data-act="install">Instalar app</button>`
@@ -52,7 +56,7 @@ on('click', 'backupCopy', async () => {
 });
 on('click', 'backupDownload', () => download(`xeito-overland-${today()}.json`, JSON.stringify(S, null, 1), 'application/json'));
 on('click', 'backupPhotos', async () => {
-  const photos = await photosOf(S.expenses);
+  const photos = await photosOf([...S.expenses, ...(S.docs || []).map(d => ({...d, id: 'doc_' + d.id}))]);
   download(`xeito-overland-fotos-${today()}.json`, JSON.stringify({...S, photos}), 'application/json');
 });
 on('change', 'backupRestore', async el => {
@@ -69,3 +73,20 @@ on('change', 'backupRestore', async el => {
 });
 
 on('click', 'install', async () => { if (await promptInstall() === 'accepted') toast('Instalando… aparecerá en el cajón de aplicaciones'); });
+
+/** Último acierto y último fallo de cada servicio en línea, para saber qué funciona en este móvil. */
+function netTable() {
+  const N = S.live.net || {}, when = t => t ? new Date(t).toLocaleString('es-ES', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '—';
+  return html`<div class="scroll"><table class="stack"><thead><tr><th>Servicio</th><th>Estado</th><th>Último bien</th><th>Último fallo</th><th>Motivo</th></tr></thead><tbody>
+  ${Object.entries(SERVICES).map(([k, name]) => { const o = N[k];
+    return html`<tr><td>${name}</td><td>${!o ? '⚪ sin probar' : o.ok ? '🟢 funciona' : '🔴 falla'}</td><td>${when(o?.okAt)}</td><td>${when(o?.failAt)}</td><td class="wide small">${o && !o.ok ? o.err : ''}</td></tr>`; })}
+  </tbody></table></div>`;
+}
+
+on('click', 'probe', async el => {
+  if (!navigator.onLine) return toast('Sin conexión: conéctate y vuelve a probar.');
+  el.textContent = 'Probando…'; el.disabled = true;
+  const n = await probeAll();
+  toast(`${n} de ${Object.keys(SERVICES).length} servicios responden.`);
+  render();
+});
