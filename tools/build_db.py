@@ -214,6 +214,9 @@ places = [
  ("NUW","Nuweiba","EG",29.03,34.67,"puerto",""),
 ]
 places = [{"id":p[0],"name":p[1],"country":p[2],"lat":p[3],"lon":p[4],"type":p[5],"region":p[6]} for p in places]
+# Pasos fronterizos sin gasolinera conocida: no cuentan como punto de repostaje (Guerguerat sí tiene, según Sahara Overland Morocco)
+for x in places:
+    if x["type"] == "frontera" and x["id"] != "GUE": x["fuel"] = False
 
 # ---------- Fronteras ----------
 def b(a, bb, name, status, src, notes, rel="media"):
@@ -302,7 +305,7 @@ notes = [
  "Marruecos–Argelia: frontera cerrada desde 1994; para ir de Marruecos a Argelia hay que pasar por Mauritania (Tinduf) o por mar.",
 ]
 
-db = {"meta":{"version":"2026-12-11.1","generated":HOY,"region":"Norte de África","notes":notes},
+db = {"meta":{"version":"2026-12-11.2","generated":HOY,"region":"Norte de África","notes":notes},
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes}
 json.dump(db, open(OUT,"w"), ensure_ascii=False, indent=1)

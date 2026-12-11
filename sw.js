@@ -1,5 +1,5 @@
 // Service worker: la app funciona sin conexión. Base de datos: red primero (para actualizar), caché si no hay red.
-const C = 'xeito-overland-v2';
+const C = 'xeito-overland-v3';
 const CORE = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'data/db.json', 'data/map.json', 'vendor/leaflet.js', 'vendor/leaflet.css'];
 const TILES = 'xeito-tiles-v1', TILE_HOSTS = /tile\.openstreetmap\.org|tile\.opentopomap\.org|server\.arcgisonline\.com/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });

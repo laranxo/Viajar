@@ -1,6 +1,6 @@
 {
  "meta": {
-  "version": "2026-12-11.1",
+  "version": "2026-12-11.2",
   "generated": "2026-12-11",
   "region": "Norte de África",
   "notes": [
@@ -2429,7 +2429,8 @@
    "lat": 26.1,
    "lon": -8.67,
    "type": "frontera",
-   "region": ""
+   "region": "",
+   "fuel": false
   },
   {
    "id": "TIN",
@@ -2501,7 +2502,8 @@
    "lat": 33.73,
    "lon": 7.5,
    "type": "frontera",
-   "region": ""
+   "region": "",
+   "fuel": false
   },
   {
    "id": "ORN",
@@ -2555,7 +2557,8 @@
    "lat": 36.9,
    "lon": 8.44,
    "type": "frontera",
-   "region": ""
+   "region": "",
+   "fuel": false
   },
   {
    "id": "NEF",
@@ -2663,7 +2666,8 @@
    "lat": 33.15,
    "lon": 11.56,
    "type": "frontera",
-   "region": ""
+   "region": "",
+   "fuel": false
   },
   {
    "id": "TIP",

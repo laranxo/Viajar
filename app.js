@@ -7,7 +7,7 @@ const VERSION = '1.0.0';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
-const fmt = (n, d = 0) => n == null || isNaN(n) ? '—' : Number(n).toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d});
+const fmt = (n, d = 0) => n == null || isNaN(n) ? '—' : (Math.abs(n) < 0.5 * 10 ** -d ? 0 : Number(n)).toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d});
 const eur = (n, d = 0) => n == null || isNaN(n) ? '—' : fmt(n, d) + ' €';
 const today = () => { const t = new Date(); return t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2,'0') + '-' + String(t.getDate()).padStart(2,'0'); };
 const uid = () => Math.random().toString(36).slice(2, 9);
@@ -150,6 +150,33 @@ function dieselEur(pl, mult) {
   return {eur: e * mult, local, cur: ccur(c), flag};
 }
 
+function simulateFuel(legs, stops, cap, res, fuel, mode) {
+  const out = []; let cost = 0;
+  for (let i = 0; i < legs.length; i++) {
+    const s = stops[i]; const need = legs[i].liters;
+    if (s) {
+      let remain = 0; for (let j = i; j < legs.length; j++) remain += legs[j].liters;
+      let buy = 0;
+      if (mode === 'opt') {
+        // si hay otra parada más barata al alcance, comprar solo lo justo para llegar; si no, llenar sin pasar de lo que queda de viaje
+        let acc = 0, target = null;
+        for (let j = i; j < legs.length; j++) { acc += legs[j].liters; if (acc > cap - res) break; const nx = stops[j+1]; if (nx && nx.eur < s.eur) { target = acc; break; } }
+        buy = target != null ? Math.max(0, target + res - fuel) : Math.max(0, Math.min(cap, remain + res) - fuel);
+        // no hacer repostajes pequeños si se llega con margen a la siguiente parada y no es más cara
+        let k = i + 1; while (k < legs.length && !stops[k]) k++;
+        let toNext = 0; for (let j = i; j < k; j++) toNext += legs[j].liters;
+        const nx = stops[k];
+        if (target == null && fuel - toNext >= res && nx && nx.eur <= s.eur * 1.001 && k < legs.length) buy = 0;
+        if (buy < 40 && fuel - toNext >= res) buy = 0;
+      } else if (fuel - need < res) buy = cap - fuel; // llenar del todo al quedarse sin margen
+      buy = Math.min(buy, cap - fuel);
+      if (buy > 0.5) { const c = legs[i].A.country; out.push({place: legs[i].A, country: c, liters: buy, eurL: s.eur, local: s.local, cur: s.cur, flag: s.flag, eur: buy * s.eur, fuelBefore: fuel}); cost += buy * s.eur; fuel += buy; }
+      legs[i].fuelStart = fuel;
+    }
+    fuel -= need; if (mode === 'opt') legs[i].fuelEnd = fuel; if (fuel < 0) fuel = 0;
+  }
+  return {refuels: out, cost, fuelEnd: fuel};
+}
 function compute(sc, hk) {
   hk = hk || 'pro';
   const H = S.settings.hyp[hk] || {fuel:1, life:1, km:1, extra:0};
@@ -191,31 +218,18 @@ function compute(sc, hk) {
   /* Simulación de repostajes: en cada parada, si hay una más barata al alcance, comprar lo justo para llegar; si no, llenar (sin pasar de lo que queda de viaje) */
   const cap = V.tanks.reduce((a, b) => a + (+b || 0), 0), res = +V.reserve || 0;
   let fuel = Math.min(+st.initialFuel || 0, cap); const fuel0 = fuel;
-  const stops = legs.map(r => r.l.terrain === 'ferry' ? null : Object.assign({r}, dieselEur(r.A, H.fuel)));
+  const stops = legs.map(r => r.l.terrain === 'ferry' || r.A.fuel === false ? null : Object.assign({r}, dieselEur(r.A, H.fuel)));
   const refuels = []; let autonomyOk = true;
-  for (let i = 0; i < legs.length; i++) {
-    const s = stops[i]; if (!s) continue;
-    const need = legs[i].liters;
-    if (need > cap - res) { autonomyOk = false; warn.push(['bad', 'Tramo ' + legs[i].A.name + '–' + legs[i].B.name + ': necesita ' + fmt(need) + ' l y la capacidad útil es ' + fmt(cap - res) + ' l. Lleva bidones o parte el tramo.']); }
-    // buscar la próxima parada más barata dentro del alcance
-    let acc = 0, target = null, remain = 0;
-    for (let j = i; j < legs.length; j++) remain += legs[j].liters;
-    for (let j = i; j < legs.length; j++) {
-      acc += legs[j].liters; if (acc > cap - res) break;
-      const nx = stops[j+1]; if (nx && nx.eur < s.eur) { target = acc; break; }
-    }
-    let buy = target != null ? Math.max(0, target + res - fuel) : Math.max(0, Math.min(cap, remain + res) - fuel);
-    buy = Math.min(buy, cap - fuel);
-    if (buy > 0.5) {
-      const c = legs[i].A.country;
-      refuels.push({place: legs[i].A, country: c, liters: buy, eurL: s.eur, local: s.local, cur: s.cur, flag: s.flag, eur: buy * s.eur, fuelBefore: fuel});
-      addC(c, 'combustible', buy * s.eur); fuel += buy;
-      if (s.flag === 'supuesto') flags.add('fuel');
-    }
-    legs[i].fuelStart = fuel; fuel -= need; legs[i].fuelEnd = fuel;
-    if (fuel < 0) fuel = 0;
-  }
-
+  legs.forEach(r => { if (r.liters > cap - res) { autonomyOk = false; warn.push(['bad', 'Tramo ' + r.A.name + '–' + r.B.name + ': necesita ' + fmt(r.liters) + ' l y la capacidad útil es ' + fmt(cap - res) + ' l. Lleva bidones o parte el tramo.']); } });
+  const sim = simulateFuel(legs, stops, cap, res, fuel0, 'opt');
+  sim.refuels.forEach(x => { refuels.push(x); addC(x.country, 'combustible', x.eur); if (x.flag === 'supuesto') flags.add('fuel'); });
+  fuel = sim.fuelEnd;
+  // Comparación: llenar del todo cada vez que el siguiente tramo dejaría el depósito por debajo de la reserva
+  const simB = simulateFuel(JSON.parse(JSON.stringify(legs.map(r => ({liters: r.liters, A: r.A})))), stops, cap, res, fuel0, 'llenar');
+  const lastPrice = (stops.filter(Boolean).slice(-1)[0] || {eur: st.defFuelEur}).eur;
+  const fuelCompare = {opt: sim.cost, base: simB.cost, endOpt: sim.fuelEnd, endBase: simB.fuelEnd, lastPrice,
+    // se valora el gasóleo que sobra al final al último precio, para comparar en igualdad
+    saving: (simB.cost - simB.fuelEnd * lastPrice) - (sim.cost - sim.fuelEnd * lastPrice), stopsOpt: sim.refuels.length, stopsBase: simB.refuels.length};
   /* Países, días y calendario */
   const seq = []; legs.forEach(r => { [r.A.country, r.B.country].forEach(c => { if (seq[seq.length-1] !== c) seq.push(c); }); });
   const visited = [...new Set(seq)].filter(c => DB.countries[c] && DB.countries[c].region !== 'europa');
@@ -257,7 +271,7 @@ function compute(sc, hk) {
   const recurrent = RECURRENT.reduce((a, k) => a + cost[k], 0);
   const litersTotal = legs.reduce((a, r) => a + r.liters, 0);
   return {legs, refuels, cost, byCountry, kmC, litC, kmTotal, litersTotal, total, recurrent, punctual: total - recurrent,
-    days, totalDays, visited, seq, cal, warn, flags, fuel0, fuelEnd: fuel, cap, autonomyOk, occ};
+    days, totalDays, visited, seq, cal, warn, flags, fuel0, fuelEnd: fuel, cap, autonomyOk, occ, fuelCompare};
 }
 
 /* ---------- Actualización con conexión ---------- */
@@ -389,7 +403,8 @@ views.combustible = () => {
   return '<h1>Combustible</h1>' +
   '<div class="kpis"><div class="kpi"><b>' + fmt(R.litersTotal) + ' l</b><span>consumidos</span></div><div class="kpi"><b>' + fmt(R.refuels.reduce((a, x) => a + x.liters, 0)) + ' l</b><span>repostados</span></div><div class="kpi"><b>' + eur(R.cost.combustible) + '</b><span>coste repostajes</span></div><div class="kpi"><b>' + fmt(R.cap) + ' l</b><span>capacidad (' + V.tanks.join(' + ') + '), reserva ' + V.reserve + ' l</span></div><div class="kpi"><b>' + fmt(R.fuel0) + ' → ' + fmt(R.fuelEnd) + ' l</b><span>al salir → al llegar</span></div></div>' +
   '<div class="card row"><div><label for="if">Gasóleo al salir (l)</label><input type="number" id="if" value="' + esc(S.settings.initialFuel) + '"></div><div><label for="dfe">Precio por defecto si falta dato (€/l)</label><input type="number" step="0.01" id="dfe" value="' + esc(S.settings.defFuelEur) + '"></div></div>' +
-  '<h2>Repostajes simulados</h2><p class="small muted">Regla: en cada parada, si hay otra más barata al alcance, se compra solo lo justo para llegar a ella (más la reserva); si no, se llena hasta lo que queda de viaje.</p>' +
+  (() => { const f = R.fuelCompare; const pct = f.base ? f.saving / (f.base - f.endBase * f.lastPrice) * 100 : 0; return '<h2>Ahorro por repostar con cabeza</h2><div class="kpis"><div class="kpi"><b>' + eur(f.saving) + '</b><span>ahorro (' + fmt(pct, 1) + ' %)</span></div><div class="kpi"><b>' + eur(f.opt) + '</b><span>optimizado · ' + f.stopsOpt + ' repostajes · sobran ' + fmt(f.endOpt) + ' l</span></div><div class="kpi"><b>' + eur(f.base) + '</b><span>llenar al llegar a la reserva · ' + f.stopsBase + ' repostajes · sobran ' + fmt(f.endBase) + ' l</span></div></div><p class="small muted">Comparación: llenar los ' + fmt(R.cap) + ' l cada vez que el siguiente tramo te dejaría por debajo de la reserva, sin mirar precios. Para comparar en igualdad, el gasóleo que sobra al final se valora al último precio (' + fmt(f.lastPrice, 3) + ' €/l). Salida con ' + fmt(R.fuel0) + ' l en ambos casos.</p>'; })() +
+  '<h2>Repostajes simulados</h2><p class="small muted">Regla: en cada parada, si hay otra más barata al alcance, se compra solo lo justo para llegar a ella (más la reserva); si no, se llena hasta lo que queda de viaje. No se reposta menos de 40 l si se llega con margen, ni en pasos fronterizos sin gasolinera conocida.</p>' +
   '<div class="scroll"><table class="stack"><thead><tr><th>Dónde</th><th class="n">Litros</th><th class="n">Precio local</th><th class="n">€/l</th><th class="n">Coste</th><th>Dato</th></tr></thead><tbody>' +
   R.refuels.map(x => '<tr><td>' + esc(x.place.name) + ' (' + esc(cname(x.country)) + ')</td><td class="n">' + fmt(x.liters) + '</td><td class="n">' + (x.local != null ? fmt(x.local, 2) + ' ' + esc(x.cur) : '—') + '</td><td class="n">' + fmt(x.eurL, 3) + '</td><td class="n">' + eur(x.eur) + '</td><td>' + stBadge(x.flag) + '</td></tr>').join('') + '</tbody></table></div>' +
   '<h2>Por país</h2><div class="scroll"><table><thead><tr><th>País</th><th class="n">km</th><th class="n">Litros</th><th class="n">Coste</th></tr></thead><tbody>' + byC + '</tbody></table></div>' +
