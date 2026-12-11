@@ -15,8 +15,12 @@ import * as gastos from './views/gastos.js';
 import * as paises from './views/paises.js';
 import * as vehiculo from './views/vehiculo.js';
 import * as datos from './views/datos.js';
+import * as guia from './views/guia.js';
+import {helpBlock} from './help.js';
+import {refreshTour, tourActive} from './tour.js';
+import {html} from './html.js';
 
-const VIEWS = {panel, mapa, ruta, combustible, presupuesto, calendario, escenarios, gastos, paises, vehiculo, datos};
+const VIEWS = {panel, mapa, ruta, combustible, presupuesto, calendario, escenarios, gastos, paises, vehiculo, datos, guia};
 let current = null;
 
 function draw() {
@@ -28,8 +32,17 @@ function draw() {
   $('#scnSel').innerHTML = S.scenarios.map(s => `<option value="${s.id}" ${s.id === S.active ? 'selected' : ''}></option>`).join('');
   [...$('#scnSel').options].forEach((o, i) => { o.textContent = S.scenarios[i].name; });
   $('#net').textContent = navigator.onLine ? 'con conexión' : 'sin conexión';
-  $('#main').innerHTML = String(v.view());
+  $('#main').innerHTML = String(welcome(name)) + String(helpBlock(name)) + String(v.view());
   v.after?.();
+  refreshTour();
+}
+
+/** Tarjeta de bienvenida la primera vez: ofrece el tutorial de primeros pasos. */
+function welcome(name) {
+  if (S.settings.welcomed || name !== 'panel' || tourActive()) return '';
+  return html`<div class="card welcome"><h3>👋 Bienvenido a Xeito Overland</h3>
+    <p>Planifica rutas overland con combustible, presupuesto, calendario y datos de cada país, sin conexión. ¿Te enseño cómo en 2 minutos?</p>
+    <div class="row"><button class="pri" data-act="welcomeTour">▶ Empezar tutorial</button><a class="btn" href="#guia">Leer la guía</a><button data-act="welcomeClose">Ahora no</button></div></div>`;
 }
 
 /** Delegación: data-act (clic), data-ch (cambio) y data-sub (formulario) → manejadores registrados con on(). */

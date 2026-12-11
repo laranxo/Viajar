@@ -62,3 +62,18 @@ label.btn{margin:0;display:inline-flex;align-items:center;color:var(--ink)}
 .hdr-r{display:flex;gap:6px;align-items:center;min-width:0}
 .hdr-r select{min-width:0}
 #instBtn{flex:none;padding:6px 10px}
+details.help{background:var(--card,#fff);border:1px dashed #c9c1b1;border-radius:10px;padding:6px 12px;margin:0 0 10px}
+details.help summary{font-weight:600;font-size:.95em}
+details.help ol,details.help ul{padding-left:20px;margin:6px 0}
+.help-btn{flex:none;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:700;text-decoration:none}
+.welcome{border:2px solid #c4621d}
+#tour{position:fixed;left:8px;right:8px;max-width:460px;margin:0 auto;z-index:2000;background:#2b2a26;color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:top .2s}
+#tour.center{top:30%!important}
+#tour p{margin:6px 0 10px}
+#tour .tour-h{display:flex;justify-content:space-between;align-items:center;font-size:.85em;opacity:.85}
+#tour button{color:#2b2a26}
+#tour button.pri{color:#fff}
+.tour-hl{outline:3px solid #e8a23a!important;outline-offset:3px;border-radius:6px;position:relative;z-index:1500}
+dl dd{margin:0 0 6px 0}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.help-btn{min-height:34px}

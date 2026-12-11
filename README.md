@@ -10,6 +10,12 @@ Primera zona: Norte de África (Marruecos, Mauritania, Argelia, Túnez, Libia, E
 2. Toca el botón naranja **«Instalar app»** de la cabecera (o menú ⋮ → «Instalar aplicación» / «Instalar y crear acceso directo» → **Instalar**).
 3. Aparece como «Overland» en el cajón de aplicaciones. Ábrela una vez con conexión para que guarde todo; a partir de ahí funciona sin cobertura.
 
+## Ayuda dentro de la app
+- Cada pantalla tiene arriba «❓ Ayuda de esta pantalla» (qué es, pasos y trucos).
+- Pestaña **Guía** (o el botón «?» de la cabecera): guía completa de la instalación a la vuelta, glosario de siglas y 8 tutoriales guiados que resaltan cada control.
+- La primera vez, el Panel ofrece el tutorial de primeros pasos.
+- La app se actualiza sola al abrirla con conexión; la versión aparece al final de Datos.
+
 ## Arquitectura
 
 | Pieza | Qué es | Por qué |
@@ -69,6 +75,7 @@ Sin dependencias ni paso de compilación: módulos ES nativos que el navegador c
 | `js/html.js`, `js/components.js` | Plantillas `html\`...\`` que escapan todo por defecto; piezas de interfaz reutilizables |
 | `js/events.js` | Registro de acciones: `on('click', 'nombre', fn)` atiende a `data-act="nombre"`; `data-ch` para cambios y `data-sub` para formularios |
 | `js/install.js` | Service worker y botón «Instalar app» |
+| `js/help.js`, `js/tour.js`, `js/views/guia.js` | Ayuda por pantalla, tutoriales guiados (pasos con pestaña + selector) y guía completa |
 | `js/views/*.js` | Una pestaña por archivo: exporta `view()` y opcionalmente `after()` / `leave()` |
 | `sw.js` | Caché sin conexión. **Añadir aquí cada archivo nuevo** y subir el número de versión de la caché |
 

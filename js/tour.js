@@ -1,0 +1,125 @@
+// Tutoriales guiados: van de pestaña en pestaña resaltando cada control con una explicación.
+// Si un control no está en pantalla (p. ej. aún no hay paradas en el mapa), el paso se muestra centrado.
+
+/** Cada paso: tab (pestaña), sel (selector CSS del control, opcional), text. */
+export const TUTORIALS = {
+  inicio: {title: 'Primeros pasos', steps: [
+    {tab: 'panel', text: 'Bienvenido a Xeito Overland. En 2 minutos verás cómo preparar un viaje: vehículo, ruta, combustible y presupuesto. Puedes salir cuando quieras con ✕.'},
+    {tab: 'panel', sel: '#scnSel', text: 'Este es el escenario activo: una versión del viaje. Vienen 4 rutas base del Norte de África; todo lo que ves se calcula para el escenario elegido aquí.'},
+    {tab: 'vehiculo', sel: '#vehSel', text: 'Primero, el vehículo. Puedes tener varios y elegir el activo. «Duplicar» copia el actual para cambiar solo lo que difiera.'},
+    {tab: 'vehiculo', sel: 'input[data-k=cons]', text: 'Consumo de referencia en carretera convencional, en litros cada 100 km. La app lo multiplica por el factor de cada tipo de vía.'},
+    {tab: 'vehiculo', sel: 'input[data-ch=tanks]', text: 'Depósitos separados por +. La capacidad útil es la suma menos la reserva: es lo que decide si llegas a la siguiente gasolinera.'},
+    {tab: 'ruta', sel: '#preset', text: 'En Ruta cargas una ruta base o editas los tramos uno a uno: desde, hasta, tipo de vía, km y peajes o ferris.'},
+    {tab: 'combustible', sel: '.kpis', text: 'Combustible: litros, repostajes recomendados y el ahorro frente a llenar sin mirar precios.'},
+    {tab: 'presupuesto', sel: '.kpis', text: 'Presupuesto completo en tres hipótesis. Los avisos de abajo dicen qué datos faltan o qué riesgos hay.'},
+    {tab: 'panel', sel: '.kpis', text: 'Y en el Panel tienes el resumen. Siguiente paso recomendado: la Guía completa (botón «?» arriba) y el tutorial del mapa.'}
+  ]},
+  mapa: {title: 'Planificar una ruta en el mapa', steps: [
+    {tab: 'mapa', sel: '#lmap', text: 'El mapa necesita conexión para el callejero y el buscador. Arriba a la derecha del mapa eliges capas: ruta, ferris, fronteras, gasolineras…'},
+    {tab: 'mapa', sel: 'form.srch', text: 'Busca un lugar como en un navegador (por ejemplo «Tan-Tan») y pulsa Buscar.'},
+    {tab: 'mapa', sel: '#qres', text: 'En los resultados, «Añadir a la ruta» lo mete como parada. También puedes tocar el mapa para añadir un punto.'},
+    {tab: 'mapa', sel: '[data-act=planCalc]', text: '«Calcular ruta» traza la ruta por carretera. Con tu clave gratuita de OpenRouteService usa el perfil camión, que tiene en cuenta altura, anchura y peso.'},
+    {tab: 'mapa', sel: '[data-act=planSave]', text: '«Guardar como escenario» convierte la ruta en un escenario: entra en combustible, presupuesto y calendario.'},
+    {tab: 'mapa', sel: '[data-act=gpxScenario]', text: 'Exporta a GPX para navegarla en OsmAnd sin conexión, con repostajes, fronteras y ferris marcados.'}
+  ]},
+  ruta: {title: 'Editar los tramos', steps: [
+    {tab: 'ruta', sel: 'input[data-ch=scnName]', text: 'Nombre del escenario activo.'},
+    {tab: 'ruta', sel: 'select[data-ch=leg]', text: 'Cada fila es un tramo. Cambia salida, llegada y tipo de vía (autopista, montaña, pista, arena…).'},
+    {tab: 'ruta', sel: 'input[data-f=km]', text: 'Los km en gris son estimados. Si escribes los tuyos, mandan sobre la estimación.'},
+    {tab: 'ruta', sel: '[data-act=legsReal]', text: 'Con conexión, calcula los km reales por carretera de todos los tramos.'},
+    {tab: 'ruta', sel: 'input[data-ch=days]', text: 'Días en cada país: cuentan para comida, camping, seguros por periodos y límites de visado.'}
+  ]},
+  combustible: {title: 'Combustible y ahorro', steps: [
+    {tab: 'combustible', sel: '#if', text: 'Con cuánto gasóleo sales. Cambia el primer repostaje y el ahorro.'},
+    {tab: 'combustible', sel: 'h2', text: 'El ahorro compara repostar con cabeza (comprar lo justo antes de un país más barato) con llenar cada vez que te acercas a la reserva.'},
+    {tab: 'combustible', sel: 'table', text: 'Repostajes simulados: dónde, cuántos litros, precio local y coste. Es tu plan de repostaje.'},
+    {tab: 'combustible', text: 'Más abajo, «Dónde hay gasóleo» avisa del tramo más largo sin gasolinera segura en el Sáhara y Mauritania. Si no cabe en tu capacidad útil, lleva bidones.'}
+  ]},
+  presupuesto: {title: 'Presupuesto, seguros y Carta Verde', steps: [
+    {tab: 'presupuesto', sel: '.kpis', text: 'Total probable, por persona, por día y por km.'},
+    {tab: 'presupuesto', sel: 'table', text: 'Cada categoría en las tres hipótesis. Los ferris, visados y aduanas son puntuales; combustible, vida y peajes, recurrentes.'},
+    {tab: 'presupuesto', sel: 'select[data-ch=greenCard]', text: 'Si tu Carta Verde cubre Marruecos o Túnez (código sin tachar), márcalo y se quita el seguro fronterizo.'},
+    {tab: 'presupuesto', sel: 'input[data-ch=hyp]', text: 'Hipótesis: multiplicadores de combustible, vida y km, y un colchón fijo en euros. Así ves el rango real del viaje.'}
+  ]},
+  gastos: {title: 'Apuntar gastos durante el viaje', steps: [
+    {tab: 'gastos', sel: '#e_amt', text: 'Importe en la moneda local. La app lo pasa a euros con el cambio guardado.'},
+    {tab: 'gastos', sel: '#e_l', text: 'Si es gasóleo, pon los litros: así sale tu consumo real.'},
+    {tab: 'gastos', sel: '#exf button.pri', text: '«Apuntar» y listo. Arriba verás lo gastado, el gasto por día y la previsión final al ritmo real.'}
+  ]},
+  paises: {title: 'Revisar y corregir datos de un país', steps: [
+    {tab: 'paises', sel: 'select', text: 'Elige el país.'},
+    {tab: 'paises', sel: '.st', text: 'Cada dato lleva estado (confirmado, estimado, contradictorio, pendiente o usuario), fuente y fecha.'},
+    {tab: 'paises', sel: 'details summary', text: 'Si tienes un dato mejor, «Corregir con dato propio». El original se conserva y puedes volver a él.'}
+  ]},
+  datos: {title: 'Actualizar y hacer copias', steps: [
+    {tab: 'datos', sel: '[data-act=updateNow]', text: 'Con conexión trae divisas, km reales, gasolineras de OpenStreetMap y la última base de datos.'},
+    {tab: 'datos', sel: '[data-act=backupDownload]', text: 'Descarga una copia de seguridad (archivo JSON) antes de viajar. Con «Restaurar copia» la recuperas en otro móvil.'}
+  ]}
+};
+
+let state = null;
+
+/** Empieza un tutorial por su nombre. */
+export function startTour(name) {
+  if (!TUTORIALS[name]) return;
+  state = {name, i: 0};
+  show();
+}
+
+export const tourActive = () => !!state;
+
+/** Se llama después de cada dibujado de pestaña para recolocar la burbuja. */
+export function refreshTour() { if (state) requestAnimationFrame(place); }
+
+function end() {
+  state = null;
+  document.getElementById('tour')?.remove();
+  document.querySelector('.tour-hl')?.classList.remove('tour-hl');
+}
+
+function show() {
+  const t = TUTORIALS[state.name], st = t.steps[state.i];
+  if (location.hash !== '#' + st.tab) location.hash = st.tab; // el cambio de pestaña vuelve a dibujar y llama a refreshTour
+  let box = document.getElementById('tour');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'tour';
+    box.setAttribute('role', 'dialog');
+    box.addEventListener('click', e => {
+      const a = e.target.closest('[data-tour]')?.dataset.tour;
+      if (a === 'x') end();
+      else if (a === 'prev' && state.i > 0) { state.i--; show(); }
+      else if (a === 'next') { if (state.i < TUTORIALS[state.name].steps.length - 1) { state.i++; show(); } else end(); }
+    });
+    document.body.appendChild(box);
+  }
+  const last = state.i === t.steps.length - 1;
+  box.innerHTML = '';
+  const head = document.createElement('div'); head.className = 'tour-h';
+  head.textContent = `${t.title} · ${state.i + 1}/${t.steps.length}`;
+  const x = document.createElement('button'); x.className = 'sm'; x.dataset.tour = 'x'; x.textContent = '✕'; x.setAttribute('aria-label', 'Cerrar tutorial');
+  head.appendChild(x);
+  const p = document.createElement('p'); p.textContent = st.text;
+  const nav = document.createElement('div'); nav.className = 'row';
+  if (state.i > 0) { const b = document.createElement('button'); b.className = 'sm'; b.dataset.tour = 'prev'; b.textContent = '← Anterior'; nav.appendChild(b); }
+  const n = document.createElement('button'); n.className = 'sm pri'; n.dataset.tour = 'next'; n.textContent = last ? 'Terminar' : 'Siguiente →'; nav.appendChild(n);
+  box.append(head, p, nav);
+  refreshTour();
+}
+
+function place() {
+  if (!state) return;
+  const st = TUTORIALS[state.name].steps[state.i], box = document.getElementById('tour');
+  document.querySelector('.tour-hl')?.classList.remove('tour-hl');
+  const el = st.sel ? [...document.querySelectorAll(st.sel)].find(e => e.offsetParent !== null) : null;
+  box.classList.toggle('center', !el);
+  if (!el) { box.style.top = ''; return; }
+  el.classList.add('tour-hl');
+  el.scrollIntoView({block: 'center'});
+  // burbuja abajo si el control está en la mitad superior, arriba si está en la inferior
+  setTimeout(() => {
+    const r = el.getBoundingClientRect(), h = box.offsetHeight, below = r.top < innerHeight / 2;
+    const want = below ? r.bottom + 10 : r.top - h - 10;
+    box.style.top = Math.max(8, Math.min(innerHeight - h - 8, want)) + 'px'; // siempre dentro de la pantalla
+  }, 120);
+}

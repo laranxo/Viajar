@@ -1,0 +1,78 @@
+// Guía completa: del primer arranque al viaje y la vuelta, con tutoriales guiados y glosario.
+import {html} from '../html.js';
+import {S, save} from '../model.js';
+import {TUTORIALS, startTour} from '../tour.js';
+import {on, commit} from '../events.js';
+
+const go = (tab, text) => html`<a class="btn sm" href="#${tab}">${text} →</a>`;
+const tut = name => html`<button class="sm pri" data-act="tour" data-t="${name}">▶ Tutorial: ${TUTORIALS[name].title}</button>`;
+
+const CHAPTERS = [
+  {t: '1. Instalar la app en el móvil', body: html`
+    <p>Abre <b>https://laranxo.github.io/Viajar/</b> en Chrome, espera unos segundos y toca el botón naranja <b>«Instalar app»</b> de la cabecera. Si no sale: menú ⋮ → «Instalar aplicación» o «Instalar y crear acceso directo» → <b>Instalar</b>. Aparece como «Overland» en el cajón de aplicaciones.</p>
+    <p>Ábrela una vez con conexión: guarda todo y desde entonces funciona sin cobertura (salvo el mapa callejero, el buscador y el cálculo de rutas).</p>`, links: [['datos', 'Estado de la instalación']]},
+  {t: '2. Configurar el vehículo', body: html`
+    <p>En <b>Vehículo</b> pon medidas, consumo de referencia (l/100 km en carretera convencional), depósitos separados por + y reserva mínima. Puedes guardar varios vehículos y elegir el activo: todos los cálculos usan ese.</p>
+    <p>Los <b>factores de terreno</b> multiplican el consumo según el tipo de vía. Los iniciales son supuestos: ajústalos cuando tengas consumos reales (pestaña Gastos, apuntando los litros).</p>`, links: [['vehiculo', 'Ir a Vehículo']], tour: 'inicio'},
+  {t: '3. Elegir o crear la ruta', body: html`
+    <p>Hay tres maneras:</p>
+    <ol><li><b>Ruta base:</b> en Ruta, «Cargar ruta base» (Marruecos, Mauritania, Túnez o la transahariana).</li>
+    <li><b>Tramo a tramo:</b> en Ruta, añade tramos y elige salida, llegada y tipo de vía. Puedes crear lugares nuevos con coordenadas.</li>
+    <li><b>En el mapa, como un navegador:</b> busca lugares, añádelos como paradas, calcula la ruta y guárdala como escenario.</li></ol>
+    <p>Con conexión, «Calcular km reales» cambia las estimaciones por km de carretera. Pon los <b>días por país</b> al final de Ruta.</p>`, links: [['ruta', 'Ir a Ruta'], ['mapa', 'Ir a Mapa']], tour: 'mapa'},
+  {t: '4. Combustible: autonomía, repostajes y ahorro', body: html`
+    <p>En <b>Combustible</b> indica con cuánto sales. La app simula dónde y cuánto repostar según los precios de cada país y te dice cuánto ahorras frente a llenar sin mirar precios.</p>
+    <p><b>Sáhara y Mauritania:</b> no se da por hecho que haya gasóleo. El apartado «Dónde hay gasóleo» muestra las estaciones conocidas y el tramo más largo sin gasolinera segura; si no cabe en tu capacidad útil (depósitos − reserva), lleva bidones o planifica otra parada.</p>`, links: [['combustible', 'Ir a Combustible']], tour: 'combustible'},
+  {t: '5. Presupuesto, seguros y ferris', body: html`
+    <p><b>Presupuesto</b> suma combustible, peajes, ferris, visados, aduanas y escoltas, seguros, vida (comida y camping), mantenimiento y gastos generales, en tres hipótesis: optimista, probable y desfavorable.</p>
+    <ul><li><b>Carta Verde</b> (certificado internacional del seguro): vale en Marruecos y Túnez si «MA» y «TN» no están tachados; márcalo en Presupuesto. En Mauritania, Argelia, Libia y Egipto hay que comprar seguro en la frontera.</li>
+    <li><b>Ferris:</b> el precio se estima a partir del «desde» de autocaravana escalado por la longitud de tu vehículo. Pide cotización y apúntala en Ruta: manda sobre la estimación.</li>
+    <li>Donde falte un dato del país se usan tus valores por defecto y la app lo avisa.</li></ul>`, links: [['presupuesto', 'Ir a Presupuesto']], tour: 'presupuesto'},
+  {t: '6. Calendario, visados y comparar escenarios', body: html`
+    <p><b>Calendario</b> da las fechas de cada país desde la fecha de salida y avisa si pasas de los días del visado o de importación temporal del vehículo.</p>
+    <p>En <b>Escenarios</b> duplica el activo para probar cambios (otra ruta, otro vehículo, más días) y compáralos lado a lado.</p>`, links: [['calendario', 'Ir a Calendario'], ['escenarios', 'Ir a Escenarios']]},
+  {t: '7. Revisar y corregir los datos de cada país', body: html`
+    <p>En <b>Países</b> cada dato lleva fuente, enlace, fecha, tipo de fuente y estado. Si tienes un dato mejor (un precio que has pagado, una frontera que ha cambiado), corrígelo: queda como «usuario» y el original se guarda.</p>`, links: [['paises', 'Ir a Países']], tour: 'paises'},
+  {t: '8. Antes de salir', body: html`
+    <ol><li>Con conexión, en Datos, pulsa <b>«Actualizar ahora»</b>: divisas, km reales, gasolineras de OpenStreetMap y la última base de datos.</li>
+    <li>Abre el Mapa por las zonas del viaje para que las teselas queden guardadas.</li>
+    <li>Exporta la ruta a <b>GPX</b> (formato estándar de rutas) e impórtala en OsmAnd para navegar sin conexión.</li>
+    <li>Descarga una <b>copia de seguridad</b>.</li>
+    <li>Revisa los avisos del Panel y la lista de datos pendientes en Datos.</li></ol>`, links: [['datos', 'Ir a Datos'], ['mapa', 'Ir a Mapa']], tour: 'datos'},
+  {t: '9. Durante el viaje', body: html`
+    <p>Apunta cada gasto en <b>Gastos</b> en moneda local (con los litros si es gasóleo). Verás el gasto real por día, la previsión final y la desviación. Cuando tengas cobertura, la app actualiza sola cambios y datos.</p>`, links: [['gastos', 'Ir a Gastos']], tour: 'gastos'},
+  {t: '10. A la vuelta', body: html`
+    <p>Copia los gastos en CSV (texto separado por comas) para una hoja de cálculo, ajusta los factores de consumo con los reales y guarda una copia de seguridad final. Los datos que corregiste te servirán para el próximo viaje.</p>`, links: [['gastos', 'Ir a Gastos']]}
+];
+
+const GLOSSARY = [
+  ['PWA', 'Aplicación web progresiva: una web que se instala como app y funciona sin conexión.'],
+  ['GPX / KML', 'Formatos estándar de rutas y puntos (OsmAnd, Google Earth, GPS).'],
+  ['OSRM / ORS', 'Servicios gratuitos de cálculo de rutas sobre OpenStreetMap; ORS (OpenRouteService) tiene perfil camión.'],
+  ['OSM', 'OpenStreetMap, el mapa libre hecho por usuarios.'],
+  ['Carta Verde', 'Certificado internacional del seguro del vehículo.'],
+  ['TVIP', 'Permiso de importación temporal del vehículo (Marruecos, Mauritania).'],
+  ['CPD', 'Carnet de Passage en Douane: garantía aduanera del vehículo (Egipto). Se devuelve.'],
+  ['MMA', 'Masa máxima autorizada del vehículo.'],
+  ['Capacidad útil', 'Suma de depósitos menos la reserva mínima.'],
+  ['Estados del dato', 'confirmado, estimado, contradictorio (fuentes que no cuadran), pendiente (sin fuente) y usuario (tuyo).'],
+  ['Tipos de fuente', 'A oficial · B organismo internacional · C empresa u operador · D asociación · E viajeros · F estadística · U tú.']
+];
+
+export function view() {
+  return html`<h1>Guía de uso</h1>
+  <p>De la instalación a la vuelta del viaje. Cada pantalla tiene además su <b>❓ Ayuda</b> arriba, y hay tutoriales guiados que te llevan control a control.</p>
+  <div class="card"><h3>Tutoriales</h3><div class="row">${Object.keys(TUTORIALS).map(tut)}</div></div>
+  ${CHAPTERS.map(c => html`<details class="card"${c === CHAPTERS[0] && !S.settings.guideSeen ? ' open' : ''}><summary>${c.t}</summary>${c.body}
+    <div class="row">${c.links.map(([t, x]) => go(t, x))}${c.tour ? tut(c.tour) : ''}</div></details>`)}
+  <h2>Glosario</h2>
+  <dl class="small">${GLOSSARY.map(([k, v]) => html`<dt><b>${k}</b></dt><dd>${v}</dd>`)}</dl>`;
+}
+
+export function after() {
+  if (!S.settings.guideSeen) { S.settings.guideSeen = true; save(); }
+}
+
+on('click', 'tour', el => startTour(el.dataset.t));
+on('click', 'welcomeTour', () => { S.settings.welcomed = true; save(); startTour('inicio'); });
+on('click', 'welcomeClose', () => { S.settings.welcomed = true; return commit(); });

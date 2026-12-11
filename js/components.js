@@ -9,7 +9,7 @@ export const link = (url, text) => /^https:\/\//.test(url || '') ? html`<a href=
 
 const FLAG_TEXT = {
   km: 'Kilómetros estimados en línea recta × 1,25 (se recalculan con OSRM al actualizar con conexión).',
-  ferry: 'Precio de ferri «desde» para autocaravana estándar o pendiente: pide cotización para el Xeito.',
+  ferry: 'Precio de ferri estimado a partir del «desde» de autocaravana, o pendiente: pide cotización para tu vehículo y apúntala en Ruta.',
   fuel: 'En algún país falta el precio del gasóleo: se usa tu precio por defecto.',
   visa: 'Falta el coste de algún visado.',
   seguro: 'Falta el coste del seguro fronterizo en algún país.',

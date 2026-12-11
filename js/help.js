@@ -1,0 +1,85 @@
+// Ayuda de cada pantalla: qué es, cómo se usa y trucos. Se muestra plegada arriba de cada pestaña.
+import {html} from './html.js';
+
+/** Por pestaña: título, para qué sirve, pasos y consejos; tour = tutorial relacionado (ver tour.js). */
+export const HELP = {
+  panel: {
+    what: 'Resumen del escenario activo: presupuesto probable, km, días, coste por persona, por día y por km, el mapa esquemático y los avisos.',
+    steps: ['Elige el escenario arriba a la derecha (selector de ruta).', 'Mira los avisos en rojo y naranja: son lo que puede romper el viaje (fronteras cerradas, tramos sin gasóleo, datos pendientes).', 'Toca el nombre del vehículo para cambiar de vehículo o sus datos.'],
+    tips: ['La horquilla «optimista – desfavorable» sale de las hipótesis de la pestaña Presupuesto.'],
+    tour: 'inicio'
+  },
+  mapa: {
+    what: 'Mapa con capas a elegir y planificador de rutas «como un navegador». Necesita conexión para el callejero, el buscador y el cálculo de rutas; el mapa de fronteras funciona sin conexión.',
+    steps: ['Busca un lugar (ciudad, puerto, camping) y pulsa «Añadir a la ruta» para meterlo como parada, o toca el mapa.', 'Ordena las paradas con ↑ y quítalas con ✕.', 'Pulsa «Calcular ruta». Con clave de OpenRouteService usa el perfil camión (altura, anchura, peso).', 'Pulsa «Guardar como escenario» para que entre en combustible, presupuesto y calendario.', '«Exportar escenario activo a GPX» para navegarlo en OsmAnd sin conexión.'],
+    tips: ['El icono de capas (arriba a la derecha del mapa) enciende y apaga ruta, ferris, fronteras, precio del gasóleo, repostajes y gasolineras.', 'Las teselas que ya has visto se guardan para verlas sin cobertura.', 'GPX = formato estándar de rutas y puntos que leen OsmAnd, Google Earth y los GPS.'],
+    tour: 'mapa'
+  },
+  ruta: {
+    what: 'Los tramos del escenario activo, uno por fila: desde, hasta, tipo de vía, km y peaje o ferri.',
+    steps: ['Cambia el nombre del escenario o carga una ruta base.', 'Edita cada tramo: lugar de salida, llegada y tipo de vía (el tipo cambia el consumo).', 'Si sabes los km o el precio real del ferri, escríbelos: mandan sobre las estimaciones.', 'Pulsa «Calcular km reales» con conexión para tener los km por carretera.', 'Pon los días que pasarás en cada país (abajo).'],
+    tips: ['Un número gris dentro de la casilla es la estimación; si escribes tu dato, se usa el tuyo.', 'Puedes añadir lugares nuevos con coordenadas al final de la pantalla.'],
+    tour: 'ruta'
+  },
+  combustible: {
+    what: 'Cuánto gasóleo gastarás, dónde conviene repostar y cuánto ahorras frente a llenar sin mirar precios. Incluye dónde hay gasóleo en el Sáhara y Mauritania.',
+    steps: ['Indica con cuánto gasóleo sales.', 'Mira la tabla «Repostajes simulados»: es dónde y cuánto repostar.', 'Revisa «Dónde hay gasóleo»: el tramo más largo sin gasolinera segura debe caber en tu capacidad útil.', 'Mira «Autonomía por tramo»: en rojo, llegas por debajo de la reserva.'],
+    tips: ['Capacidad útil = suma de depósitos − reserva.', 'El consumo depende del tipo de vía: ajusta los factores en Vehículo con tus consumos reales.'],
+    tour: 'combustible'
+  },
+  presupuesto: {
+    what: 'Presupuesto completo por categorías en tres hipótesis (optimista, probable, desfavorable), por país, y los parámetros que lo mueven.',
+    steps: ['Revisa las categorías: combustible, peajes, ferris, visados, aduanas, seguros, vida, mantenimiento.', 'Ajusta las hipótesis optimista y desfavorable (multiplicadores de combustible, vida y km, y un colchón fijo).', 'Indica si tu Carta Verde cubre Marruecos y Túnez: si sí, se quita el seguro fronterizo.', 'Pon tus valores por defecto de comida y camping: se usan donde falte el dato del país.'],
+    tips: ['Carta Verde = certificado internacional del seguro del coche; mira que «MA» y «TN» no estén tachados.', 'Las garantías (Carnet de Passage) no son gasto: se devuelven.'],
+    tour: 'presupuesto'
+  },
+  calendario: {
+    what: 'Fechas de entrada y salida de cada país según la fecha de salida y los días por país, con los límites de visado e importación del vehículo.',
+    steps: ['Pon la fecha de salida.', 'Ajusta los días por país en la pestaña Ruta.', 'Comprueba que no pasas de los días máximos (en rojo).'],
+    tips: ['Si un país aparece dos veces (ida y vuelta), sus días se reparten a partes iguales.'],
+    tour: null
+  },
+  escenarios: {
+    what: 'Varias versiones del viaje para comparar coste, km, días y riesgos lado a lado.',
+    steps: ['«Duplicar el activo» para probar un cambio sin tocar el original.', '«Nuevo desde ruta base» para empezar de una ruta preparada.', 'Pulsa «Activar» para usar uno; ★ marca el activo.'],
+    tips: ['El porcentaje compara cada escenario con el activo.'],
+    tour: null
+  },
+  gastos: {
+    what: 'Apunta lo que gastas de verdad durante el viaje y compáralo con lo previsto.',
+    steps: ['Rellena fecha, país, categoría, importe y moneda, y pulsa «Apuntar».', 'Si repostas, pon los litros: sirven para ver tu consumo real.', 'Mira la previsión final al ritmo real y la desviación.'],
+    tips: ['El importe se pasa a euros con el cambio del día guardado; puedes poner tu propio cambio.', 'Puedes copiar los gastos en CSV (texto separado por comas) para una hoja de cálculo.'],
+    tour: 'gastos'
+  },
+  paises: {
+    what: 'Ficha de cada país: moneda, gasóleo, visados, aduanas, seguros, carreteras, coste de vida, fronteras, ferris y lugares. Cada dato lleva fuente, fecha y estado.',
+    steps: ['Elige el país.', 'Si un dato está mal o tienes uno mejor, despliega «Corregir con dato propio» y guárdalo: queda marcado como «usuario» y el original se conserva.', 'Edita ferris, fronteras y lugares o añade nuevos.'],
+    tips: ['Estados: confirmado, estimado, contradictorio (fuentes que no cuadran), pendiente (sin fuente) y usuario (tuyo).', 'Tipos de fuente: A oficial, B organismo internacional, C empresa, D asociación, E viajeros, F estadística.'],
+    tour: 'paises'
+  },
+  vehiculo: {
+    what: 'Datos de tus vehículos: medidas, consumo, depósitos, reserva y factores de consumo por terreno. Todos los cálculos usan el vehículo activo.',
+    steps: ['Elige el vehículo activo o crea uno nuevo (o duplica el actual).', 'Pon el consumo de referencia en carretera convencional.', 'Escribe los depósitos separados por + (por ejemplo 300 + 100 + 100) y la reserva.', 'Ajusta los factores de terreno con tus consumos reales.'],
+    tips: ['Largo y alto cuentan para el precio de los ferris; alto, ancho y peso, para las rutas de camión.'],
+    tour: 'inicio'
+  },
+  datos: {
+    what: 'Estado de la base de datos, actualización con conexión, copias de seguridad, datos pendientes e histórico de cambios.',
+    steps: ['Pulsa «Actualizar ahora» con conexión para traer divisas, km reales, gasolineras y la última base de datos.', 'Descarga una copia de seguridad antes de viajar y de vez en cuando.', 'Si cambias de móvil, usa «Restaurar copia».'],
+    tips: ['Desactualizados = datos más viejos de lo recomendable (7 días para divisas, 30 para gasóleo, 180 para el resto).'],
+    tour: 'datos'
+  },
+  guia: null
+};
+
+/** Bloque de ayuda plegado que se pone arriba de cada pestaña. */
+export function helpBlock(tab) {
+  const h = HELP[tab];
+  if (!h) return '';
+  return html`<details class="help"><summary>❓ Ayuda de esta pantalla</summary>
+    <p>${h.what}</p>
+    <ol>${h.steps.map(s => html`<li>${s}</li>`)}</ol>
+    ${h.tips.length ? html`<p class="small"><b>Trucos:</b></p><ul class="small">${h.tips.map(s => html`<li>${s}</li>`)}</ul>` : ''}
+    <div class="row">${h.tour ? html`<button class="sm pri" data-act="tour" data-t="${h.tour}">▶ Ver tutorial</button>` : ''}<a class="btn sm" href="#guia">Guía completa</a></div>
+  </details>`;
+}
