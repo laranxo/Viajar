@@ -1,0 +1,14 @@
+{
+  "_": "Mapa propio sin conexión: recortes por país del mapa base de Protomaps (datos OpenStreetMap, licencia ODbL). Lo usa .github/workflows/mapas.yml. bbox = oeste,sur,este,norte. Cambia este archivo para regenerar los mapas.",
+  "maxzoom": 13,
+  "minzoom": 8,
+  "maxMB": 95,
+  "countries": {
+    "MA": {"name": "Marruecos y Sáhara Occidental", "bbox": [-17.2, 20.7, -0.9, 36.0]},
+    "MR": {"name": "Mauritania", "bbox": [-17.2, 14.6, -4.8, 27.4]},
+    "DZ": {"name": "Argelia", "bbox": [-8.8, 18.9, 12.1, 37.2]},
+    "TN": {"name": "Túnez", "bbox": [7.5, 30.2, 11.7, 37.6]},
+    "LY": {"name": "Libia", "bbox": [9.3, 19.4, 25.2, 33.3]},
+    "EG": {"name": "Egipto", "bbox": [24.6, 21.7, 37.0, 31.8]}
+  }
+}

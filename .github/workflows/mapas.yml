@@ -1,0 +1,57 @@
+# Genera el mapa propio sin conexión: un .pmtiles por país recortado del mapa base diario de Protomaps
+# (datos de OpenStreetMap, licencia ODbL, se cita en la app). Gratis: corre en GitHub Actions y se publica con Pages.
+# Se lanza a mano (Actions › Mapas › Run workflow) o al cambiar tools/mapas.json.
+name: Mapas
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/mapas.json']
+permissions:
+  contents: write
+concurrency: mapas
+jobs:
+  mapas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Herramienta pmtiles
+        run: |
+          url=$(curl -s https://api.github.com/repos/protomaps/go-pmtiles/releases/latest | jq -r '.assets[].browser_download_url | select(test("Linux_x86_64.tar.gz$"))')
+          curl -sL "$url" | tar xz pmtiles && ./pmtiles version
+      - name: Última copia del mapa base
+        run: |
+          for d in $(seq 0 10); do
+            D=$(date -u -d "-$d day" +%Y%m%d)
+            if curl -sfI "https://build.protomaps.com/$D.pmtiles" >/dev/null; then echo "BUILD=$D" >> "$GITHUB_ENV"; echo "Copia $D"; exit 0; fi
+          done
+          echo "No hay copias recientes del mapa base"; exit 1
+      - name: Recortar por país
+        run: |
+          mkdir -p maps
+          cfg=tools/mapas.json
+          maxz=$(jq .maxzoom $cfg); minz=$(jq .minzoom $cfg); lim=$(( $(jq .maxMB $cfg) * 1000000 ))
+          echo '{}' > /tmp/out.json
+          for c in $(jq -r '.countries | keys[]' $cfg); do
+            bbox=$(jq -r ".countries.$c.bbox | join(\",\")" $cfg)
+            for z in $(seq $maxz -1 $minz); do
+              ./pmtiles extract "https://build.protomaps.com/$BUILD.pmtiles" "maps/$c.pmtiles" --bbox="$bbox" --maxzoom=$z
+              size=$(stat -c %s "maps/$c.pmtiles")
+              echo "$c zoom $z: $size bytes"
+              [ "$size" -le "$lim" ] && break
+            done
+            [ "$size" -le "$lim" ] || { echo "$c no cabe ni con zoom $minz"; exit 1; }
+            jq --arg c "$c" --argjson z "$z" --argjson b "$size" --argjson bb "[$bbox]" --arg n "$(jq -r ".countries.$c.name" $cfg)" \
+              '.[$c] = {name: $n, file: ($c + ".pmtiles"), bytes: $b, maxzoom: $z, bbox: $bb}' /tmp/out.json > /tmp/o2.json && mv /tmp/o2.json /tmp/out.json
+          done
+          jq -n --arg build "$BUILD" --arg at "$(date -u +%Y-%m-%d)" --slurpfile c /tmp/out.json \
+            '{build: $build, generated: $at, source: "Protomaps, mapa base diario a partir de OpenStreetMap", url: "https://docs.protomaps.com/basemaps/downloads", license: "ODbL · © colaboradores de OpenStreetMap", countries: $c[0]}' > maps/index.json
+          cat maps/index.json
+      - name: Publicar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add maps
+          git commit -m "Mapas sin conexión: copia $BUILD" || exit 0
+          git push
