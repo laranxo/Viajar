@@ -1,6 +1,6 @@
 // Mapas sin conexión por zonas: paquetes vectoriales propios (carreteras y poblaciones de Natural Earth,
 // dominio público) que se guardan en el móvil al pedirlo. No se descargan teselas de OpenStreetMap
-// porque su política prohíbe bajarlas para uso sin conexión; las que ya has visto sí quedan guardadas.
+// porque su política prohíbe bajarlas para uso sin conexión ni se guardan las vistas.
 import {S, save} from './model.js';
 
 export const OFFLINE_CACHE = 'xeito-offline-v1';

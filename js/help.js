@@ -12,7 +12,7 @@ export const HELP = {
   mapa: {
     what: 'Mapa con capas a elegir y planificador de rutas «como un navegador». Necesita conexión para el callejero, el buscador y el cálculo de rutas; el mapa de fronteras funciona sin conexión.',
     steps: ['Busca un lugar (ciudad, puerto, camping) y pulsa «Añadir a la ruta» para meterlo como parada, o toca el mapa.', 'Ordena las paradas con ↑ y quítalas con ✕.', 'Pulsa «Calcular ruta». Con clave de OpenRouteService usa el perfil camión (altura, anchura, peso).', 'Pulsa «Guardar como escenario» para que entre en combustible, presupuesto y calendario.', '«Exportar escenario activo a GPX» para navegarlo en OsmAnd sin conexión.'],
-    tips: ['El icono de capas (arriba a la derecha del mapa) enciende y apaga ruta, ferris, fronteras, precio del gasóleo, repostajes y gasolineras.', 'Sin conexión: en «Mapas sin conexión por zonas» guarda las carreteras y poblaciones de cada país de tu ruta; se ven sobre el mapa de fronteras. Las teselas del callejero que ya has visto también quedan guardadas.', 'GPX = formato estándar de rutas y puntos que leen OsmAnd, Google Earth y los GPS.'],
+    tips: ['El icono de capas (arriba a la derecha del mapa) enciende y apaga ruta, ferris, fronteras, precio del gasóleo, repostajes y gasolineras.', 'Sin conexión: en «Mapas sin conexión por zonas» guarda las carreteras y poblaciones de cada país de tu ruta; se ven sobre el mapa de fronteras. El callejero, el relieve y el satélite necesitan conexión (sus normas no permiten guardarlos); para navegar sin cobertura, OsmAnd.', 'GPX = formato estándar de rutas y puntos que leen OsmAnd, Google Earth y los GPS.'],
     tour: 'mapa'
   },
   ruta: {

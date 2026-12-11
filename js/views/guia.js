@@ -41,7 +41,7 @@ const CHAPTERS = [
     <p><b>Seguridad:</b> cada país resume la recomendación de viaje del Ministerio de Asuntos Exteriores (MAEC) por zonas, con la fecha de la ficha y el enlace. La base se revisa cada mes; si el MAEC cambia una ficha, el Panel avisa hasta que la marques como vista.</p>`, links: [['paises', 'Ir a Países']], tour: 'paises'},
   {t: '8. Antes de salir', body: html`
     <ol><li>Con conexión, en Datos, pulsa <b>«Actualizar ahora»</b>: divisas, km reales, gasolineras de OpenStreetMap y la última base de datos.</li>
-    <li>Abre el Mapa por las zonas del viaje para que las teselas queden guardadas.</li>
+    <li>En Mapa › «Mapas sin conexión», guarda las zonas del viaje, y descarga en OsmAnd los mapas de cada país.</li>
     <li>Exporta la ruta a <b>GPX</b> (formato estándar de rutas) e impórtala en OsmAnd para navegar sin conexión.</li>
     <li>Descarga una <b>copia de seguridad</b>.</li>
     <li>Revisa los avisos del Panel y la lista de datos pendientes en Datos.</li>

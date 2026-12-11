@@ -39,7 +39,7 @@ Gasóleo, visados, aduanas, seguros y ferris no tienen API gratuita: se investig
 Tipos de fuente: A oficial · B organismo internacional · C empresa u operador · D asociación profesional · E experiencia verificable de viajeros · F estimación estadística · U dato tuyo.
 
 ## Mapa, buscador y OsmAnd (necesitan conexión)
-- **Capas base a elegir:** callejero OpenStreetMap, relieve OpenTopoMap, satélite Esri y un mapa de fronteras que funciona sin conexión. Las teselas ya vistas quedan guardadas (hasta ~4.000) para verlas sin cobertura; no se descargan zonas enteras porque la política de uso de OSM lo prohíbe.
+- **Capas base a elegir:** callejero OpenStreetMap, relieve OpenTopoMap, satélite Esri y un mapa de fronteras que funciona sin conexión. Las capas base de terceros no se guardan (sus normas prohíben el uso sin conexión); sin conexión se ve el mapa de fronteras y las zonas guardadas.
 - **Capas de datos a elegir:** ruta del escenario, ruta planificada, lugares, ferris, estado de fronteras, precio del gasóleo por país, repostajes simulados y capas GPX/KML importadas.
 - **Buscar como en un navegador:** Nominatim (buscador de OpenStreetMap); sin conexión busca en los lugares guardados. Tocar el mapa también añade paradas.
 - **Rutas:** OSRM (coche, sin clave) u OpenRouteService perfil camión (`driving-hgv`) con altura, anchura, largo y peso del vehículo, con clave gratuita de openrouteservice.org. La ruta planificada se guarda como escenario y entra en todos los cálculos.
@@ -47,7 +47,7 @@ Tipos de fuente: A oficial · B organismo internacional · C empresa u operador 
 
 ## Mapas sin conexión por zonas
 - En Mapa → «Mapas sin conexión por zonas» se guardan en el móvil las carreteras principales y poblaciones de cada país (Natural Earth 1:10m, dominio público; 14-67 KB por zona), con un botón para guardar todas las de la ruta. Se ven en la capa «Carreteras y poblaciones» sobre el mapa de fronteras.
-- No se descargan teselas de OpenStreetMap: su política prohíbe bajarlas para uso sin conexión. Las que ya has mirado sí quedan en caché; sin conexión se pinta el mapa de fronteras debajo para que no quede en gris.
+- No se descargan ni se guardan teselas de OpenStreetMap, OpenTopoMap ni Esri: la [política de OSM](https://operations.osmfoundation.org/policies/tiles/) prohíbe el uso sin conexión. Sin conexión se pinta el mapa de fronteras y las zonas guardadas (Natural Earth); para navegar, OsmAnd con GPX.
 - Para navegar con detalle de calles y pistas sin conexión: OsmAnd con sus mapas por país + el GPX de la ruta.
 - Regenerar los paquetes: `python3 tools/build_offline.py ne_10m_roads.geojson ne_10m_populated_places_simple.geojson data/map.json data/offline`.
 

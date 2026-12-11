@@ -50,7 +50,7 @@ export function view() {
   ${legs.length ? html`<p><b>${fmt(sum(legs.map(l => l.km)))} km · ${fmt(sum(legs.map(l => l.hours)), 1)} h de conducción</b> <span class="small muted">(${legs[0].engine}; horas de coche, el Xeito irá más lento)</span></p>` : ''}
   <h2>Mapas sin conexión por zonas</h2>
   <div class="card">
-    <p class="small">Guarda en el móvil las carreteras principales y poblaciones de cada zona (Natural Earth, dominio público). Se ven en la capa «Carreteras y poblaciones» sobre el mapa de fronteras, sin cobertura. Las teselas del callejero que ya hayas mirado también quedan guardadas.</p>
+    <p class="small">Guarda en el móvil las carreteras principales y poblaciones de cada zona (Natural Earth, dominio público). Se ven en la capa «Carreteras y poblaciones» sobre el mapa de fronteras, sin cobertura.</p>
     <ul class="stops" id="zones"><li class="muted">Cargando zonas…</li></ul>
     <div class="row"><button data-act="zonesRoute">Guardar las zonas de mi ruta</button></div>
     <p class="small muted">Para navegar con detalle de calles y pistas sin conexión usa OsmAnd: descarga allí los mapas de cada país (Menú → Descargar mapas) e importa el GPX de tu ruta. OpenStreetMap no permite descargar sus teselas para usarlas sin conexión desde otras apps.</p>
