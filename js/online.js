@@ -1,6 +1,6 @@
 // Todo lo que necesita conexión: divisas, km reales, búsqueda de lugares y cálculo de rutas.
 import {S, place, loadDB, save, scn} from './model.js';
-import {legKey} from './geo.js';
+import {legKey, nearestCountry, isScarceZone} from './geo.js';
 import {today, toast, sleep, thin} from './util.js';
 
 const CURRENCIES = ['MAD', 'TND', 'DZD', 'EGP', 'MRU', 'LYD', 'USD'];
@@ -9,6 +9,9 @@ const FX_SOURCES = [
   {name: 'fawazahmed0 currency-api (jsDelivr)', url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json',
     pick: j => Object.fromEntries(Object.entries(j.eur).map(([k, v]) => [k.toUpperCase(), v]))}
 ];
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+/** Zonas de suministro escaso donde se buscan gasolineras en OpenStreetMap. */
+const OSM_FUEL_MAX_DAYS = 30;
 const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
 const ORS = 'https://api.openrouteservice.org/v2/directions/driving-hgv/geojson';
 const NOMINATIM = 'https://nominatim.openstreetmap.org/';
@@ -64,6 +67,37 @@ export async function updateLegs(sc, onProgress) {
 }
 
 /** Actualización completa al abrir la app con conexión. */
+/** Convierte la respuesta de Overpass en gasolineras de la app. */
+export function parseOsmFuel(json, date = today()) {
+  return (json.elements || []).map(e => {
+    const t = e.tags || {}, lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon, dz = t['fuel:diesel'];
+    return {id: `OSM_${e.type}_${e.id}`, name: t.name || t.brand || t.operator || 'Gasolinera (OSM)', country: nearestCountry(lat, lon), lat, lon,
+      diesel: dz === 'yes' ? 'sí' : dz === 'no' ? 'no' : '?', approx: false, source: 'osm', source_name: 'OpenStreetMap',
+      url: `https://www.openstreetmap.org/${e.type}/${e.id}`, consulted: date, source_type: 'E', status: 'estimado',
+      notes: dz ? '' : 'OpenStreetMap no indica si vende gasóleo: no cuenta como segura.'};
+  }).filter(p => p.lat != null && p.diesel !== 'no');
+}
+
+/** Gasolineras de OpenStreetMap en las zonas de suministro escaso de la ruta (una vez al mes o si cambia la zona). */
+export async function updateOsmFuel(sc) {
+  const pts = sc.legs.flatMap(l => [place(l.a), place(l.b)]).filter(isScarceZone);
+  if (!pts.length) return 0;
+  const pad = 0.3, bbox = [Math.min(...pts.map(p => p.lat)) - pad, Math.min(...pts.map(p => p.lon)) - pad, Math.max(...pts.map(p => p.lat)) + pad, Math.max(...pts.map(p => p.lon)) + pad].map(x => +x.toFixed(2));
+  const key = bbox.join(','), old = S.live.osmFuel;
+  if (old?.key === key && (Date.now() - new Date(old.date)) / 864e5 < OSM_FUEL_MAX_DAYS) return 0;
+  const q = `[out:json][timeout:90];nwr["amenity"="fuel"](${key});out center tags;`;
+  for (const url of OVERPASS) {
+    try {
+      const r = await fetch(url, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}});
+      if (!r.ok) continue;
+      const points = parseOsmFuel(await r.json());
+      S.live.osmFuel = {key, date: today(), points};
+      return points.length;
+    } catch { /* prueba el siguiente servidor */ }
+  }
+  return 0;
+}
+
 export async function updateAll(manual, done) {
   if (!navigator.onLine) { if (manual) toast('Sin conexión: se usan los datos guardados.'); return; }
   toast('Actualizando datos…');
@@ -71,9 +105,10 @@ export async function updateAll(manual, done) {
   const nf = await updateFx();
   const sc = scn();
   const nl = sc ? await updateLegs(sc, (i, t) => toast(`Kilómetros por carretera: ${i} de ${t}`)) : 0;
+  const nfp = sc ? await updateOsmFuel(sc) : 0;
   S.live.lastUpdate = new Date().toISOString();
   await save();
-  toast(`Actualizado: ${nf} divisas, ${nl} tramos con km reales.`);
+  toast(`Actualizado: ${nf} divisas, ${nl} tramos con km reales${nfp ? `, ${nfp} gasolineras de OpenStreetMap` : ''}.`);
   done?.();
 }
 

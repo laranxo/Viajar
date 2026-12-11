@@ -1,7 +1,7 @@
 // Motor de cálculo: consumo, repostajes, presupuesto por categorías y países, calendario y avisos.
 // No toca el DOM: se puede probar con node --test.
 import {S, DB, CATS, RECURRENT, EUROPE, datum, val, place, cname, ccur, toEur, isEurope} from './model.js';
-import {legKm, findFerry, findToll, borderStatus} from './geo.js';
+import {legKm, findFerry, findToll, borderStatus, fuelPoints, pointsAlongLeg, isScarceZone} from './geo.js';
 import {fmt, sum} from './util.js';
 
 /** No se proponen repostajes menores que esto si se llega con margen a la siguiente parada. */
@@ -63,6 +63,37 @@ export function simulateFuel(legs, stops, cap, reserve, fuel, mode = 'opt') {
   return {refuels, cost, fuelEnd: fuel, track};
 }
 
+/**
+ * Dónde se puede repostar a lo largo de la ruta y el tramo más largo sin gasóleo seguro.
+ * Cuentan como seguros el inicio de cada tramo con gasolinera (lugar sin «fuel: false» ni «escaso»)
+ * y las gasolineras conocidas a menos de 15 km del trazado con gasóleo «sí». Las dudosas se listan pero no cuentan.
+ */
+export function fuelGaps(legs, stops) {
+  const points = fuelPoints(), along = [];
+  let km = 0, lit = 0, last = null, max = null;
+  const mark = (p, sure, kind) => {
+    // el mismo sitio visto desde dos tramos (p. ej. ciudad fuera de la carretera principal)
+    if (along.slice(-3).some(x => x.name === p.name && km - x.km < 40)) return;
+    const m = {name: p.name, km, liters: lit, sure, kind, scarce: isScarceZone(p)};
+    along.push(m);
+    if (!sure) return;
+    if (last && (!max || lit - last.liters > max.liters)) max = {from: last.name, to: m.name, km: km - last.km, liters: lit - last.liters, scarce: last.scarce || m.scarce};
+    last = m;
+  };
+  legs.forEach((r, i) => {
+    if (r.l.terrain === 'ferry') { mark(r.A, true, 'puerto'); last = null; mark(r.B, true, 'puerto'); return; }
+    if (i === 0 || stops[i]) mark(r.A, i === 0 || (!!stops[i] && r.A.fuel !== 'escaso'), r.A.fuel === 'escaso' ? 'escaso' : 'lugar');
+    const rate = r.km ? r.liters / r.km : 0, km0 = km, l0 = lit;
+    pointsAlongLeg(r.l, points).forEach(({p, along: a}) => {
+      km = km0 + a; lit = l0 + a * rate;
+      mark(p, p.diesel === 'sí', p.diesel === 'sí' ? 'gasolinera' : p.diesel === 'bidones' ? 'bidones' : 'sin confirmar');
+    });
+    km = km0 + r.km; lit = l0 + r.liters;
+  });
+  if (legs.length) mark(legs.at(-1).B, true, 'llegada');
+  return {along, max};
+}
+
 /** Cálculo completo de un escenario con las hipótesis 'opt', 'pro' o 'des'. */
 export function compute(sc, hk = 'pro') {
   const H = S.settings.hyp[hk] || {fuel: 1, life: 1, km: 1, extra: 0};
@@ -92,8 +123,14 @@ export function compute(sc, hk = 'pro') {
 
   /* Combustible */
   const cap = sum(V.tanks), reserve = +V.reserve || 0, fuel0 = Math.min(+st.initialFuel || 0, cap);
-  legs.forEach(r => { if (r.liters > cap - reserve) warn.push(['bad', `Tramo ${r.A.name}–${r.B.name}: necesita ${fmt(r.liters)} l y la capacidad útil es ${fmt(cap - reserve)} l. Lleva bidones o parte el tramo.`]); });
   const stops = legs.map(r => r.l.terrain === 'ferry' || r.A.fuel === false ? null : dieselEur(r.A, H.fuel));
+  const fuelGap = fuelGaps(legs, stops);
+  const usable = cap - reserve;
+  if (fuelGap.max) {
+    const g = fuelGap.max, txt = `${g.from} → ${g.to}: ${fmt(g.km)} km sin gasolinera segura conocida (${fmt(g.liters)} l; capacidad útil ${fmt(usable)} l).`;
+    if (g.liters > usable) warn.push(['bad', `${txt} No llegas: lleva bidones o busca dónde repostar en medio.`]);
+    else if (g.liters > 0.8 * usable) warn.push(['warn', `${txt} Margen justo: sal con el depósito lleno.`]);
+  }
   const sim = simulateFuel(legs, stops, cap, reserve, fuel0, 'opt');
   legs.forEach((r, i) => { r.fuelEnd = sim.track[i]; });
   sim.refuels.forEach(x => { add(x.country, 'combustible', x.eur); if (x.flag === 'supuesto') flags.add('fuel'); });
@@ -119,7 +156,7 @@ export function compute(sc, hk = 'pro') {
   const recurrent = sum(RECURRENT.map(k => cost[k]));
   return {legs, refuels: sim.refuels, cost, byCountry, kmC, litC, kmTotal, litersTotal: sum(legs.map(r => r.liters)),
     total, recurrent, punctual: total - recurrent, days, totalDays, visited, seq, cal, warn, flags,
-    fuel0, fuelEnd: sim.fuelEnd, cap, occ, fuelCompare};
+    fuel0, fuelEnd: sim.fuelEnd, cap, occ, fuelCompare, fuelGap};
 }
 
 /** Longitud (m) que se supone para un precio «desde» de autocaravana cuando la fuente no la da. */

@@ -34,6 +34,8 @@ SRC = {
  "vpm_mr": ("visapourmauritanie.fr – Entrée en Mauritanie avec véhicule (19-10-2026)", "https://visapourmauritanie.fr/entree-vehicule-raid-camping-car-mauritanie/", "E"),
  "byt_mr": ("BudgetYourTrip – Mauritania (act. 14-11-2026)", "https://www.budgetyourtrip.com/mauritania", "F"),
  "byt_eg": ("BudgetYourTrip – Egypt (act. 15-06-2023)", "https://www.budgetyourtrip.com/egypt", "F"),
+ "hubb_fuel": ("Horizons Unlimited – Fuel stations Atlantic Highway and Mauritania (6-16 mar 2020)", "https://www.horizonsunlimited.com/hubb/north-africa/fuel-stations-atlantic-highway-mauritania-100683", "E"),
+ "so_tin": ("Sahara Overland – Trans Sahara: Tindouf Route (act. 02-09-2026)", "https://sahara-overland.com/routes/trans-sahara-tindouf-route/", "E"),
  "dfds_cc": ("DFDS – Caravaning a Marruecos (Algeciras–Tánger Med)", "https://www.dfds.com/es-es/ferris-de-pasajeros/rutas-de-ferry/ferry-espana-marruecos/algeciras-tanger-med/camper-caravana", "C"),
  "byt_ma": ("BudgetYourTrip – Morocco (act. 01-12-2026)", "https://www.budgetyourtrip.com/morocco", "F"),
  "byt_tn": ("BudgetYourTrip – Tunisia", "https://www.budgetyourtrip.com/tunisia", "F"),
@@ -220,6 +222,7 @@ places = [
  ("NDB","Nuadibú","MR",20.94,-17.04,"ciudad",""),("CHA","Chami","MR",20.03,-15.92,"ciudad",""),
  ("NKC","Nuakchot","MR",18.08,-15.98,"ciudad",""),("ATR","Atar","MR",20.52,-13.05,"ciudad",""),
  ("ZOU","Zouerat","MR",22.73,-12.47,"ciudad",""),
+ ("BMG","Bir Moghrein","MR",25.23,-11.58,"ciudad",""),("BJD","Bojador (Boujdour)","MA",26.13,-14.48,"ciudad","sahara"),
  ("H75","Frontera Mauritania–Argelia (Hassi 75, aprox.)","DZ",26.10,-8.67,"frontera",""),
  ("TIN","Tinduf","DZ",27.67,-8.15,"ciudad",""),("BCH","Béchar","DZ",31.62,-2.22,"ciudad",""),
  ("TIM","Timimoun","DZ",29.26,0.23,"ciudad",""),("ELG","El Meniaa (El Golea)","DZ",30.58,2.88,"ciudad",""),
@@ -314,9 +317,9 @@ routes = [
   "days":{"MA":30}},
  {"id":"R_MA_MR","name":"Marruecos y Mauritania hasta Nuakchot","legs":[
    ["ALG","TNM","ferry"],["TNM","RBA","autopista"],["RBA","CAS","autopista"],["CAS","RAK","autopista"],["RAK","AGA","autopista"],
-   ["AGA","TTA","convencional"],["TTA","EUN","convencional"],["EUN","VIL","convencional"],["VIL","GUE","convencional"],
+   ["AGA","TTA","convencional"],["TTA","EUN","convencional"],["EUN","BJD","convencional"],["BJD","VIL","convencional"],["VIL","GUE","convencional"],
    ["GUE","NDB","pista"],["NDB","NKC","convencional"],["NKC","ATR","convencional"],["ATR","NDB","convencional"],
-   ["NDB","GUE","pista"],["GUE","VIL","convencional"],["VIL","EUN","convencional"],["EUN","TTA","convencional"],
+   ["NDB","GUE","pista"],["GUE","VIL","convencional"],["VIL","BJD","convencional"],["BJD","EUN","convencional"],["EUN","TTA","convencional"],
    ["TTA","AGA","convencional"],["AGA","RAK","autopista"],["RAK","CAS","autopista"],["CAS","RBA","autopista"],["RBA","TNM","autopista"],["TNM","ALG","ferry"]],
   "days":{"MA":30,"MR":20}},
  {"id":"R_TN","name":"Túnez desde Génova (sur y oasis)","legs":[
@@ -326,8 +329,8 @@ routes = [
   "days":{"TN":30}},
  {"id":"R_TRANS","name":"Transahariana: Marruecos–Mauritania–Argelia–Túnez","legs":[
    ["ALG","TNM","ferry"],["TNM","RBA","autopista"],["RBA","CAS","autopista"],["CAS","RAK","autopista"],["RAK","AGA","autopista"],
-   ["AGA","TTA","convencional"],["TTA","EUN","convencional"],["EUN","VIL","convencional"],["VIL","GUE","convencional"],
-   ["GUE","NDB","pista"],["NDB","ATR","convencional"],["ATR","ZOU","convencional"],["ZOU","H75","pista"],["H75","TIN","pista"],
+   ["AGA","TTA","convencional"],["TTA","EUN","convencional"],["EUN","BJD","convencional"],["BJD","VIL","convencional"],["VIL","GUE","convencional"],
+   ["GUE","NDB","pista"],["NDB","ATR","convencional"],["ATR","ZOU","convencional"],["ZOU","BMG","pista"],["BMG","H75","pista"],["H75","TIN","pista"],
    ["TIN","BCH","convencional"],["BCH","TIM","convencional"],["TIM","ELG","convencional"],["ELG","GHA","convencional"],
    ["GHA","TGT","convencional"],["TGT","EOU","convencional"],["EOU","TLB","convencional"],["TLB","TOZ","convencional"],
    ["TOZ","GAF","convencional"],["GAF","KAS","convencional"],["KAS","TUN","convencional"],["TUN","GOA","ferry"]],
@@ -341,7 +344,24 @@ notes = [
  "Marruecos–Argelia: frontera cerrada desde 1994; para ir de Marruecos a Argelia hay que pasar por Mauritania (Tinduf) o por mar.",
 ]
 
-db = {"meta":{"version":"2026-12-11.4","generated":HOY,"region":"Norte de África","notes":notes},
+# ---------- Gasolineras conocidas en zonas de suministro escaso ----------
+# diesel: «sí» (estación), «bidones» (venta de bidón, cara), «?» (sin confirmar). approx: coordenadas aproximadas.
+def fp(id_, name, c, lat, lon, diesel, src, notes, approx=False, status="estimado"):
+    s_ = sources[src]
+    return {"id":id_,"name":name,"country":c,"lat":lat,"lon":lon,"diesel":diesel,"approx":approx,
+            "source":src,"source_name":s_["name"],"url":s_["url"],"consulted":HOY,"source_type":s_["type"],"status":status,"notes":notes}
+fuel_points = [
+ fp("FP_DAKJ","Cruce de Dajla (dos estaciones)","MA",23.75,-15.78,"sí","hubb_fuel","Dos estaciones juntas en el cruce de la N1 hacia Dajla.",approx=True),
+ fp("FP_TCHIKA","Tchika (a 90 km del cruce de Dajla)","MA",23.0,-16.1,"?","hubb_fuel","Surtidores encendidos pero sin nadie en 2020.",approx=True),
+ fp("FP_BIRG","Bir Gandouz","MA",21.63,-16.47,"sí","hubb_fuel","Hasta aquí hay 162 km sin gasolinera desde la estación al sur de Imlili (2020).",approx=True),
+ fp("FP_CHAMI_S","13 km al sur de Chami","MR",19.93,-15.95,"sí","hubb_fuel","Además de las dos estaciones del pueblo de Chami.",approx=True),
+ fp("FP_TIOU","Tiouilit (a ~100 km de Nuakchot)","MR",18.93,-16.08,"sí","hubb_fuel","",approx=True),
+ fp("FP_AKJ","Akjoujt (mitad Nuakchot–Atar)","MR",19.75,-14.39,"sí","hubb_fuel","Estaciones a mitad de camino que venden solo gasóleo.",approx=False),
+ fp("FP_ABT","ABT South Camp (KM 300 desde Tinduf)","MR",25.6,-10.4,"?","so_tin","Campamento con combustible y tienda. Hacen falta 300 km de autonomía desde Tinduf.",approx=True),
+ fp("FP_BIRM","Bir Moghrein","MR",25.23,-11.58,"sí","so_tin","Estación nueva, ~1-1,6 €/l.",approx=False),
+]
+
+db = {"meta":{"version":"2026-12-11.5","generated":HOY,"region":"Norte de África","notes":notes},"fuel_points":fuel_points,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes}
 json.dump(db, open(OUT,"w"), ensure_ascii=False, indent=1)

@@ -34,3 +34,53 @@ export function nearestCountry(lat, lon) {
   allPlaces().forEach(p => { const x = haversine({lat, lon}, p); if (x < d) { d = x; best = p; } });
   return best ? best.country : 'ES';
 }
+
+/** Gasolineras conocidas fuera de los lugares de la ruta: base de datos + las bajadas de OpenStreetMap. */
+export const fuelPoints = () => (DB.fuel_points || []).concat(S.live.osmFuel?.points || []);
+
+/** Línea de un tramo como [{lat, lon}] en el sentido a→b: trazado guardado o recta. */
+export function legLine(l) {
+  const A = place(l.a), B = place(l.b);
+  if (!A || !B) return [];
+  const own = S.live.osrm[legKey(l)], rev = !own && S.live.osrm[`${l.b}>${l.a}`];
+  const g = (own || rev)?.geom;
+  if (!g?.length) return [A, B];
+  const line = g.map(([lon, lat]) => ({lat, lon}));
+  return rev ? line.reverse() : line;
+}
+
+/** Distancia (km) de p al segmento a-b y fracción del segmento donde cae, con proyección plana local. */
+function segDist(p, a, b) {
+  const k = Math.cos(p.lat * Math.PI / 180) * 111.32, m = 110.57;
+  const ax = (a.lon - p.lon) * k, ay = (a.lat - p.lat) * m, bx = (b.lon - p.lon) * k, by = (b.lat - p.lat) * m;
+  const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+  const t = len2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
+  return {d: Math.hypot(ax + t * dx, ay + t * dy), t};
+}
+
+/**
+ * Puntos que quedan a menos de maxKm del tramo, con los km desde el inicio del tramo
+ * (escalados a los km de carretera del tramo).
+ */
+export function pointsAlongLeg(l, pts, maxKm) {
+  const line = legLine(l);
+  // con el trazado real basta un pasillo estrecho; con la recta entre lugares hace falta más margen
+  maxKm ??= line.length > 2 ? 15 : 40;
+  if (line.length < 2) return [];
+  const cum = [0];
+  for (let i = 1; i < line.length; i++) cum.push(cum[i - 1] + haversine(line[i - 1], line[i]));
+  const total = cum.at(-1) || 1, scale = legKm(l).km / total;
+  const out = [];
+  pts.forEach(p => {
+    let best = null;
+    for (let i = 1; i < line.length; i++) {
+      const {d, t} = segDist(p, line[i - 1], line[i]);
+      if (!best || d < best.d) best = {d, along: cum[i - 1] + t * (cum[i] - cum[i - 1])};
+    }
+    if (best && best.d <= maxKm) out.push({p, off: best.d, along: best.along * scale});
+  });
+  return out.sort((a, b) => a.along - b.along);
+}
+
+/** Zonas de suministro escaso: Mauritania, Sáhara, sur de Argelia, Libia y desierto occidental de Egipto. */
+export const isScarceZone = p => !!p && (p.country === 'MR' || p.region === 'sahara' || (p.country === 'DZ' && p.lat < 30) || p.country === 'LY' || (p.country === 'EG' && p.lon < 30));

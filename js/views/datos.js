@@ -7,7 +7,7 @@ import {on, commit, render} from '../events.js';
 import {fmt, today, toast, download} from '../util.js';
 import {isInstalled, canInstall, promptInstall} from '../install.js';
 
-export const VERSION = '2.3.0';
+export const VERSION = '2.4.0';
 /** Días tras los que un dato se considera desactualizado, por categoría. */
 const MAX_AGE = {economia: 7, combustible: 30};
 const DEFAULT_MAX_AGE = 180;

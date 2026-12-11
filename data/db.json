@@ -1,6 +1,6 @@
 {
  "meta": {
-  "version": "2026-12-11.4",
+  "version": "2026-12-11.5",
   "generated": "2026-12-11",
   "region": "Norte de África",
   "notes": [
@@ -9,6 +9,136 @@
    "Marruecos–Argelia: frontera cerrada desde 1994; para ir de Marruecos a Argelia hay que pasar por Mauritania (Tinduf) o por mar."
   ]
  },
+ "fuel_points": [
+  {
+   "id": "FP_DAKJ",
+   "name": "Cruce de Dajla (dos estaciones)",
+   "country": "MA",
+   "lat": 23.75,
+   "lon": -15.78,
+   "diesel": "sí",
+   "approx": true,
+   "source": "hubb_fuel",
+   "source_name": "Horizons Unlimited – Fuel stations Atlantic Highway and Mauritania (6-16 mar 2020)",
+   "url": "https://www.horizonsunlimited.com/hubb/north-africa/fuel-stations-atlantic-highway-mauritania-100683",
+   "consulted": "2026-12-11",
+   "source_type": "E",
+   "status": "estimado",
+   "notes": "Dos estaciones juntas en el cruce de la N1 hacia Dajla."
+  },
+  {
+   "id": "FP_TCHIKA",
+   "name": "Tchika (a 90 km del cruce de Dajla)",
+   "country": "MA",
+   "lat": 23.0,
+   "lon": -16.1,
+   "diesel": "?",
+   "approx": true,
+   "source": "hubb_fuel",
+   "source_name": "Horizons Unlimited – Fuel stations Atlantic Highway and Mauritania (6-16 mar 2020)",
+   "url": "https://www.horizonsunlimited.com/hubb/north-africa/fuel-stations-atlantic-highway-mauritania-100683",
+   "consulted": "2026-12-11",
+   "source_type": "E",
+   "status": "estimado",
+   "notes": "Surtidores encendidos pero sin nadie en 2020."
+  },
+  {
+   "id": "FP_BIRG",
+   "name": "Bir Gandouz",
+   "country": "MA",
+   "lat": 21.63,
+   "lon": -16.47,
+   "diesel": "sí",
+   "approx": true,
+   "source": "hubb_fuel",
+   "source_name": "Horizons Unlimited – Fuel stations Atlantic Highway and Mauritania (6-16 mar 2020)",
+   "url": "https://www.horizonsunlimited.com/hubb/north-africa/fuel-stations-atlantic-highway-mauritania-100683",
+   "consulted": "2026-12-11",
+   "source_type": "E",
+   "status": "estimado",
+   "notes": "Hasta aquí hay 162 km sin gasolinera desde la estación al sur de Imlili (2020)."
+  },
+  {
+   "id": "FP_CHAMI_S",
+   "name": "13 km al sur de Chami",
+   "country": "MR",
+   "lat": 19.93,
+   "lon": -15.95,
+   "diesel": "sí",
+   "approx": true,
+   "source": "hubb_fuel",
+   "source_name": "Horizons Unlimited – Fuel stations Atlantic Highway and Mauritania (6-16 mar 2020)",
+   "url": "https://www.horizonsunlimited.com/hubb/north-africa/fuel-stations-atlantic-highway-mauritania-100683",
+   "consulted": "2026-12-11",
+   "source_type": "E",
+   "status": "estimado",
+   "notes": "Además de las dos estaciones del pueblo de Chami."
+  },
+  {
+   "id": "FP_TIOU",
+   "name": "Tiouilit (a ~100 km de Nuakchot)",
+   "country": "MR",
+   "lat": 18.93,
+   "lon": -16.08,
+   "diesel": "sí",
+   "approx": true,
+   "source": "hubb_fuel",
+   "source_name": "Horizons Unlimited – Fuel stations Atlantic Highway and Mauritania (6-16 mar 2020)",
+   "url": "https://www.horizonsunlimited.com/hubb/north-africa/fuel-stations-atlantic-highway-mauritania-100683",
+   "consulted": "2026-12-11",
+   "source_type": "E",
+   "status": "estimado",
+   "notes": ""
+  },
+  {
+   "id": "FP_AKJ",
+   "name": "Akjoujt (mitad Nuakchot–Atar)",
+   "country": "MR",
+   "lat": 19.75,
+   "lon": -14.39,
+   "diesel": "sí",
+   "approx": false,
+   "source": "hubb_fuel",
+   "source_name": "Horizons Unlimited – Fuel stations Atlantic Highway and Mauritania (6-16 mar 2020)",
+   "url": "https://www.horizonsunlimited.com/hubb/north-africa/fuel-stations-atlantic-highway-mauritania-100683",
+   "consulted": "2026-12-11",
+   "source_type": "E",
+   "status": "estimado",
+   "notes": "Estaciones a mitad de camino que venden solo gasóleo."
+  },
+  {
+   "id": "FP_ABT",
+   "name": "ABT South Camp (KM 300 desde Tinduf)",
+   "country": "MR",
+   "lat": 25.6,
+   "lon": -10.4,
+   "diesel": "?",
+   "approx": true,
+   "source": "so_tin",
+   "source_name": "Sahara Overland – Trans Sahara: Tindouf Route (act. 02-09-2026)",
+   "url": "https://sahara-overland.com/routes/trans-sahara-tindouf-route/",
+   "consulted": "2026-12-11",
+   "source_type": "E",
+   "status": "estimado",
+   "notes": "Campamento con combustible y tienda. Hacen falta 300 km de autonomía desde Tinduf."
+  },
+  {
+   "id": "FP_BIRM",
+   "name": "Bir Moghrein",
+   "country": "MR",
+   "lat": 25.23,
+   "lon": -11.58,
+   "diesel": "sí",
+   "approx": false,
+   "source": "so_tin",
+   "source_name": "Sahara Overland – Trans Sahara: Tindouf Route (act. 02-09-2026)",
+   "url": "https://sahara-overland.com/routes/trans-sahara-tindouf-route/",
+   "consulted": "2026-12-11",
+   "source_type": "E",
+   "status": "estimado",
+   "notes": "Estación nueva, ~1-1,6 €/l."
+  }
+ ],
  "sources": {
   "so_ma": {
    "name": "Sahara Overland (Chris Scott) – Morocco, act. oct-2026",
@@ -182,6 +312,18 @@
    "name": "BudgetYourTrip – Egypt (act. 15-06-2023)",
    "url": "https://www.budgetyourtrip.com/egypt",
    "type": "F",
+   "consulted": "2026-12-11"
+  },
+  "hubb_fuel": {
+   "name": "Horizons Unlimited – Fuel stations Atlantic Highway and Mauritania (6-16 mar 2020)",
+   "url": "https://www.horizonsunlimited.com/hubb/north-africa/fuel-stations-atlantic-highway-mauritania-100683",
+   "type": "E",
+   "consulted": "2026-12-11"
+  },
+  "so_tin": {
+   "name": "Sahara Overland – Trans Sahara: Tindouf Route (act. 02-09-2026)",
+   "url": "https://sahara-overland.com/routes/trans-sahara-tindouf-route/",
+   "type": "E",
    "consulted": "2026-12-11"
   },
   "dfds_cc": {
@@ -2615,6 +2757,24 @@
    "region": ""
   },
   {
+   "id": "BMG",
+   "name": "Bir Moghrein",
+   "country": "MR",
+   "lat": 25.23,
+   "lon": -11.58,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "BJD",
+   "name": "Bojador (Boujdour)",
+   "country": "MA",
+   "lat": 26.13,
+   "lon": -14.48,
+   "type": "ciudad",
+   "region": "sahara"
+  },
+  {
    "id": "H75",
    "name": "Frontera Mauritania–Argelia (Hassi 75, aprox.)",
    "country": "DZ",
@@ -3520,6 +3680,11 @@
     ],
     [
      "EUN",
+     "BJD",
+     "convencional"
+    ],
+    [
+     "BJD",
      "VIL",
      "convencional"
     ],
@@ -3560,6 +3725,11 @@
     ],
     [
      "VIL",
+     "BJD",
+     "convencional"
+    ],
+    [
+     "BJD",
      "EUN",
      "convencional"
     ],
@@ -3709,6 +3879,11 @@
     ],
     [
      "EUN",
+     "BJD",
+     "convencional"
+    ],
+    [
+     "BJD",
      "VIL",
      "convencional"
     ],
@@ -3734,6 +3909,11 @@
     ],
     [
      "ZOU",
+     "BMG",
+     "pista"
+    ],
+    [
+     "BMG",
      "H75",
      "pista"
     ],

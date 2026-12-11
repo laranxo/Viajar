@@ -3,7 +3,7 @@
 import {html} from '../html.js';
 import {S, DB, scn, cname, allPlaces, save, newScenario} from '../model.js';
 import {compute, dieselEur} from '../calc.js';
-import {legKey, cachedRoute, findFerry, nearestCountry} from '../geo.js';
+import {legKey, cachedRoute, findFerry, nearestCountry, fuelPoints} from '../geo.js';
 import {routePair, searchPlaces, reverseGeocode} from '../online.js';
 import {toGpx, parseGeo} from '../gpx.js';
 import {getWorld, loadWorld} from '../mapsvg.js';
@@ -17,8 +17,8 @@ const BASES = {
   'Satélite (Esri World Imagery)': ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', 'Imágenes © Esri, Maxar, Earthstar Geographics', 19]
 };
 const OFFLINE_BASE = 'Sin conexión (solo fronteras)';
-const LAYERS = ['Ruta del escenario', 'Ruta planificada', 'Lugares (ciudades, puertos, fronteras)', 'Ferris', 'Estado de fronteras', 'Precio del gasóleo por país', 'Repostajes simulados', 'Capas importadas (GPX/KML)'];
-const DEFAULT_LAYERS = [0, 1, 2, 4, 6, 7].map(i => LAYERS[i]);
+const LAYERS = ['Ruta del escenario', 'Ruta planificada', 'Lugares (ciudades, puertos, fronteras)', 'Ferris', 'Estado de fronteras', 'Precio del gasóleo por país', 'Repostajes simulados', 'Capas importadas (GPX/KML)', 'Gasolineras conocidas (Sáhara, Mauritania)'];
+const DEFAULT_LAYERS = [0, 1, 2, 4, 6, 7, 8].map(i => LAYERS[i]);
 const COLORS = {route: '#c4621d', plan: '#7b2cbf', ferry: '#2b6cb0', open: '#2e7d4f', closed: '#b3261e', refuel: '#e8a23a', user: '#0f766e', city: '#2b2a26'};
 
 let map = null, results = [];
@@ -66,7 +66,9 @@ const polygons = (iso, fn) => getWorld().filter(c => c.iso === iso || !iso).forE
 function buildLayers(L) {
   const R = compute(scn()), P = plan();
   const g = Object.fromEntries(LAYERS.map(n => [n, L.layerGroup()]));
-  const [route, planned, places, ferries, borders, fuel, refuels, user] = LAYERS.map(n => g[n]);
+  const [route, planned, places, ferries, borders, fuel, refuels, user, stations] = LAYERS.map(n => g[n]);
+  fuelPoints().forEach(p => stations.addLayer(dot(L, p.lat, p.lon, p.diesel === 'sí' ? COLORS.refuel : '#8a8577', 5)
+    .bindPopup(html`<b>⛽ ${p.name}</b><br>Gasóleo: ${p.diesel}${p.approx ? ' · posición aproximada' : ''}<br>${p.notes}<br><span class="small">${p.source_name} (${p.consulted})</span>`.toString())));
   R.legs.forEach(r => {
     const o = cachedRoute(r.l), ferry = r.l.terrain === 'ferry';
     route.addLayer(L.polyline(o?.geom ? toLatLng(o.geom) : [[r.A.lat, r.A.lon], [r.B.lat, r.B.lon]], {color: ferry ? COLORS.ferry : COLORS.route, weight: 4, dashArray: ferry || !o ? '6 6' : null})

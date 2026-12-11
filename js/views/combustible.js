@@ -32,6 +32,7 @@ export function view() {
   <div class="scroll"><table class="stack"><thead><tr><th>Dónde</th><th class="n">Litros</th><th class="n">Precio local</th><th class="n">€/l</th><th class="n">Coste</th><th>Dato</th></tr></thead><tbody>
   ${R.refuels.map(x => html`<tr><td>${x.place.name} (${cname(x.country)})</td><td class="n">${fmt(x.liters)}</td><td class="n">${x.local != null ? `${fmt(x.local, 2)} ${x.cur}` : '—'}</td><td class="n">${fmt(x.eurL, 3)}</td><td class="n">${eur(x.eur)}</td><td>${badge(x.flag)}</td></tr>`)}
   </tbody></table></div>
+  ${fuelAlong(R, V)}
   <h2>Por país</h2>
   <div class="scroll"><table><thead><tr><th>País</th><th class="n">km</th><th class="n">Litros</th><th class="n">Coste</th></tr></thead><tbody>
   ${Object.keys(R.kmC).map(c => html`<tr><td>${cname(c)}</td><td class="n">${fmt(R.kmC[c])}</td><td class="n">${fmt(R.litC[c])}</td><td class="n">${eur(R.byCountry[c]?.combustible || 0)}</td></tr>`)}
@@ -40,6 +41,26 @@ export function view() {
   <div class="scroll"><table class="stack"><thead><tr><th>Tramo</th><th>Tipo</th><th class="n">km</th><th class="n">Litros</th><th class="n">Depósito al llegar</th></tr></thead><tbody>
   ${R.legs.filter(r => r.l.terrain !== 'ferry').map(r => html`<tr><td>${r.A.name} → ${r.B.name}</td><td>${TERRAINS[r.l.terrain]}</td><td class="n">${fmt(r.km)}</td><td class="n">${fmt(r.liters)}</td><td class="n ${r.fuelEnd < V.reserve ? 'bad' : ''}">${fmt(r.fuelEnd)} l</td></tr>`)}
   </tbody></table></div>`;
+}
+
+/** Gasolineras conocidas en la ruta y tramos largos sin gasóleo seguro. */
+function fuelAlong(R, V) {
+  const {along, max} = R.fuelGap, usable = R.cap - V.reserve;
+  const sure = along.filter(x => x.sure), long = [];
+  for (let i = 1; i < sure.length; i++) {
+    const km = sure[i].km - sure[i - 1].km, l = sure[i].liters - sure[i - 1].liters;
+    if (km >= 250 && (sure[i].scarce || sure[i - 1].scarce)) long.push({from: sure[i - 1].name, to: sure[i].name, km, l});
+  }
+  const extra = along.filter(x => !['lugar', 'puerto', 'llegada'].includes(x.kind));
+  if (!extra.length && !long.length && !along.some(x => x.scarce)) return '';
+  const KIND = {gasolinera: 'gasolinera', 'sin confirmar': 'sin confirmar', bidones: 'venta en bidones', escaso: 'suministro escaso'};
+  return html`<h2>Dónde hay gasóleo (Sáhara y Mauritania)</h2>
+  ${max ? html`<div class="kpis">${kpi(fmt(max.km) + ' km', `tramo más largo sin gasolinera segura: ${max.from} → ${max.to}`)}${kpi(fmt(max.liters) + ' l', `necesarios; tienes ${fmt(usable)} l útiles`)}</div>` : ''}
+  <p class="small muted">No se da por hecho que haya gasóleo en todas partes: solo cuentan los lugares de la ruta con gasolinera y las estaciones conocidas a menos de 15 km del trazado (40 km si aún no hay trazado real). Las dudosas se listan pero no cuentan.</p>
+  ${long.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Tramo largo sin gasolinera segura</th><th class="n">km</th><th class="n">Litros</th></tr></thead><tbody>
+    ${long.map(g => html`<tr><td>${g.from} → ${g.to}</td><td class="n">${fmt(g.km)}</td><td class="n ${g.l > usable ? 'bad' : ''}">${fmt(g.l)}</td></tr>`)}</tbody></table></div>` : ''}
+  ${extra.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Estación conocida en ruta</th><th class="n">km desde la salida</th><th>Estado</th></tr></thead><tbody>
+    ${extra.map(x => html`<tr><td>${x.name}</td><td class="n">${fmt(x.km)}</td><td>${KIND[x.kind] || x.kind}</td></tr>`)}</tbody></table></div>` : html`<p class="muted">Esta ruta no pasa por estaciones registradas fuera de los lugares de la ruta.</p>`}`;
 }
 
 /** Ajustes numéricos genéricos (data-s = clave en S.settings). Lo usan varias pantallas. */

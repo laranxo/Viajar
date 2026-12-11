@@ -113,3 +113,20 @@ test('seguro: por periodos y gratis si la Carta Verde cubre el país', () => {
   assert.ok(insuranceCost('MR', 10, {greenCard: ['MR']}).eur > 0, 'en Mauritania la Carta Verde no vale');
   assert.equal(insuranceCost('LY', 10, st).eur, null);
 });
+
+test('gasolineras de OSM: gasóleo sí/no/desconocido', async () => {
+  const {parseOsmFuel} = await import('../js/online.js');
+  const pts = parseOsmFuel({elements: [
+    {type: 'node', id: 1, lat: 20, lon: -16, tags: {name: 'A', 'fuel:diesel': 'yes'}},
+    {type: 'way', id: 2, center: {lat: 21, lon: -16}, tags: {}},
+    {type: 'node', id: 3, lat: 22, lon: -16, tags: {'fuel:diesel': 'no'}}
+  ]}, '2026-12-11');
+  assert.deepEqual(pts.map(p => [p.name, p.diesel]), [['A', 'sí'], ['Gasolinera (OSM)', '?']]);
+});
+
+test('ruta transahariana: detecta las gasolineras del Sáhara y el mayor tramo seco', () => {
+  const R = compute(newScenario(DB.routes.find(r => r.id === 'R_TRANS')));
+  const names = R.fuelGap.along.map(x => x.name);
+  assert.ok(names.includes('Bir Gandouz') && names.includes('Bir Moghrein'));
+  assert.ok(R.fuelGap.max.km > 0 && R.fuelGap.max.liters > 0);
+});
