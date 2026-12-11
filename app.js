@@ -544,6 +544,152 @@ views.datos = () => {
   '<p class="small muted">Xeito Overland ' + VERSION + '. Visados y aduanas: contrastar siempre con consulado o embajada antes de viajar.</p>';
 };
 
+/* ---------- Mapa con capas, buscador y planificador (necesita conexión para teselas, búsqueda y rutas) ---------- */
+const BASES = {
+  osm: ['Callejero (OpenStreetMap)', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', '© colaboradores de OpenStreetMap', 19],
+  topo: ['Relieve (OpenTopoMap)', 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', '© OpenStreetMap, SRTM · estilo © OpenTopoMap (CC-BY-SA)', 17],
+  sat: ['Satélite (Esri World Imagery)', 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', 'Imágenes © Esri, Maxar, Earthstar Geographics', 19]
+};
+let LM = null;
+const plan = () => (S.plan = S.plan || {stops: [], legs: [], engine: 'osrm'});
+const nearestCountry = (lat, lon) => { let best = null, d = 1e9; allPlaces().forEach(p => { const x = hav({lat, lon}, p); if (x < d) { d = x; best = p; } }); return best ? best.country : 'ES'; };
+async function nominatim(q) {
+  const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&accept-language=es&q=' + encodeURIComponent(q));
+  if (!r.ok) throw 0; return (await r.json()).map(x => ({name: x.display_name, short: x.name || x.display_name.split(',')[0], lat: +x.lat, lon: +x.lon, country: (x.address && x.address.country_code || '').toUpperCase()}));
+}
+async function reverseCountry(lat, lon) {
+  try { const r = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=es&lat=' + lat + '&lon=' + lon); const j = await r.json(); return {cc: (j.address && j.address.country_code || '').toUpperCase(), name: j.name || (j.address && (j.address.town || j.address.city || j.address.village || j.address.county)) || ''}; } catch (e) { return {cc: nearestCountry(lat, lon), name: ''}; }
+}
+async function routePair(a, b) {
+  const V = S.vehicle, P = plan();
+  if (P.engine === 'ors' && S.settings.orsKey) {
+    const body = {coordinates: [[a.lon, a.lat], [b.lon, b.lat]], options: {vehicle_type: 'hgv', profile_params: {restrictions: {height: +V.height || 3.5, width: +V.width || 2.5, length: +V.length || 7.5, weight: (+V.mma || 12000) / 1000}}}};
+    const r = await fetch('https://api.openrouteservice.org/v2/directions/driving-hgv/geojson', {method: 'POST', headers: {'Authorization': S.settings.orsKey, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    if (!r.ok) throw new Error('OpenRouteService ' + r.status); const j = await r.json(); const f = j.features[0];
+    return {km: Math.round(f.properties.summary.distance / 1000), hours: +(f.properties.summary.duration / 3600).toFixed(1), geom: f.geometry.coordinates, engine: 'ORS camión'};
+  }
+  const r = await fetch('https://router.project-osrm.org/route/v1/driving/' + a.lon + ',' + a.lat + ';' + b.lon + ',' + b.lat + '?overview=simplified&geometries=geojson');
+  if (!r.ok) throw new Error('OSRM ' + r.status); const j = await r.json(); if (!j.routes || !j.routes[0]) throw new Error('Sin ruta por carretera');
+  return {km: Math.round(j.routes[0].distance / 1000), hours: +(j.routes[0].duration / 3600).toFixed(1), geom: j.routes[0].geometry.coordinates, engine: 'OSRM coche'};
+}
+const thin = g => { const step = Math.max(1, Math.floor(g.length / 150)); return g.filter((_, i) => i % step === 0 || i === g.length - 1).map(p => [+p[0].toFixed(4), +p[1].toFixed(4)]); };
+
+views.mapa = () => {
+  const P = plan(); const st = S.settings;
+  const tot = P.legs.reduce((a, l) => a + (l ? l.km : 0), 0), hrs = P.legs.reduce((a, l) => a + (l ? l.hours : 0), 0);
+  return '<h1>Mapa y planificador</h1>' +
+  '<div class="card"><div class="srch"><input id="q" placeholder="Buscar lugar, ciudad, puerto, frontera…" aria-label="Buscar lugar"><button id="qgo" class="pri">Buscar</button></div><ul class="res" id="qres"></ul>' +
+  '<p class="small muted">También puedes tocar el mapa para añadir un punto. La búsqueda usa Nominatim (OpenStreetMap) con conexión; sin conexión busca en los lugares guardados.</p></div>' +
+  '<div id="lmap"></div>' +
+  '<p class="small"><span class="lg" style="background:#c4621d"></span>ruta del escenario <span class="lg" style="background:#7b2cbf"></span>ruta planificada <span class="lg" style="background:#2b6cb0"></span>ferris <span class="lg" style="background:#2e7d4f"></span>frontera abierta <span class="lg" style="background:#b3261e"></span>cerrada</p>' +
+  '<h2>Paradas de la ruta planificada</h2>' + (P.stops.length ? '<ol class="stops">' + P.stops.map((s, i) => '<li><span>' + esc(s.name) + ' <span class="small muted">(' + esc(cname(s.country)) + ')' + (P.legs[i] ? ' → ' + fmt(P.legs[i].km) + ' km, ' + fmt(P.legs[i].hours, 1) + ' h' : '') + '</span></span><span><button class="sm" data-act="sup" data-i="' + i + '">↑</button> <button class="sm" data-act="sdel" data-i="' + i + '">✕</button></span></li>').join('') + '</ol>' : '<p class="muted">Busca o toca el mapa para añadir la salida, paradas y destino.</p>') +
+  '<div class="card row"><div><label for="eng">Motor de rutas</label><select id="eng"><option value="osrm"' + (P.engine !== 'ors' ? ' selected' : '') + '>OSRM (coche, sin clave)</option><option value="ors"' + (P.engine === 'ors' ? ' selected' : '') + '>OpenRouteService camión (altura, peso…)</option></select></div>' +
+  '<div><label for="orsk">Clave gratuita de OpenRouteService</label><input id="orsk" value="' + esc(st.orsKey || '') + '" placeholder="pega aquí tu clave"></div>' +
+  '<button id="calc" class="pri">Calcular ruta</button><button id="toScn">Guardar como escenario</button><button id="clrPlan">Vaciar</button></div>' +
+  (tot ? '<p><b>' + fmt(tot) + ' km · ' + fmt(hrs, 1) + ' h de conducción</b> <span class="small muted">(' + esc(P.legs[0] && P.legs[0].engine || '') + '; las horas son de coche, el Xeito irá más lento)</span></p>' : '') +
+  '<h2>OsmAnd y archivos GPX</h2><div class="card"><div class="row"><button id="gpxScn">Exportar escenario activo a GPX</button><button id="gpxPlan">Exportar ruta planificada a GPX</button><label class="btn" for="gpxIn" style="margin:0;display:inline-flex;align-items:center">Importar GPX o KML</label><input type="file" id="gpxIn" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden></div>' +
+  '<p class="small muted">El GPX lleva la ruta y los puntos clave (repostajes, fronteras, ferris). Ábrelo con OsmAnd (Mis lugares → Pistas → Importar, o «Abrir con» desde Descargas) y navega con sus mapas sin conexión. Desde OsmAnd puedes exportar tus favoritos o pistas en GPX e importarlos aquí como capa.</p>' +
+  ((S.layers || []).length ? '<p class="small">Capas importadas: ' + S.layers.map((l, i) => esc(l.name) + ' (' + l.pts.length + ' puntos, ' + l.lines.length + ' líneas) <button class="sm" data-act="ldel" data-i="' + i + '">✕</button>').join(' · ') + '</p>' : '') + '</div>';
+};
+function initLeaflet() {
+  const el = $('#lmap'); if (!el || !window.L) { if (el) el.innerHTML = '<p class="muted" style="padding:12px">Mapa no disponible.</p>'; return; }
+  if (LM) { try { LM.remove(); } catch (e) {} }
+  LM = L.map(el, {zoomControl: true, preferCanvas: true});
+  const base = {}; Object.entries(BASES).forEach(([k, b]) => base[b[0]] = L.tileLayer(b[1], {attribution: b[2], maxZoom: b[3], subdomains: 'abc'}));
+  const off = L.layerGroup(); (MAP || []).forEach(c => c.p.forEach(poly => { const ll = []; for (let i = 0; i < poly.length; i += 2) ll.push([poly[i+1], poly[i]]); off.addLayer(L.polygon(ll, {weight: .7, color: '#9a8f7a', fillColor: '#ece3cf', fillOpacity: 1})); }));
+  base['Sin conexión (solo fronteras)'] = off;
+  const pick = S.settings.mapBase && base[S.settings.mapBase] ? S.settings.mapBase : (navigator.onLine ? BASES.osm[0] : 'Sin conexión (solo fronteras)');
+  base[pick].addTo(LM);
+  LM.on('baselayerchange', e => { S.settings.mapBase = e.name; save(); });
+  const R = compute(scn());
+  // Capas de datos a elegir
+  const lyRoute = L.layerGroup(), lyPlan = L.layerGroup(), lyPlaces = L.layerGroup(), lyFerry = L.layerGroup(), lyBorders = L.layerGroup(), lyFuel = L.layerGroup(), lyRefuel = L.layerGroup(), lyUser = L.layerGroup();
+  const pop = p => '<b>' + esc(p.name) + '</b><br>' + esc(cname(p.country)) + ' · ' + esc(p.type) + '<br><a href="geo:' + p.lat + ',' + p.lon + '?q=' + p.lat + ',' + p.lon + '">Abrir en OsmAnd / app de mapas</a><br><button class="sm" data-act="addStop" data-lat="' + p.lat + '" data-lon="' + p.lon + '" data-n="' + esc(p.name) + '" data-c="' + esc(p.country) + '">Añadir a la ruta planificada</button>';
+  R.legs.forEach(r => { const o = S.live.osrm[legKey(r.l)] || S.live.osrm[[r.l.b, r.l.a].join('>')]; const ll = o && o.geom ? o.geom.map(p => [p[1], p[0]]) : [[r.A.lat, r.A.lon], [r.B.lat, r.B.lon]]; lyRoute.addLayer(L.polyline(ll, {color: r.l.terrain === 'ferry' ? '#2b6cb0' : '#c4621d', weight: 4, dashArray: r.l.terrain === 'ferry' || !o ? '6 6' : null}).bindTooltip(r.A.name + ' → ' + r.B.name + ' · ' + fmt(r.km) + ' km')); });
+  const P = plan(); P.legs.forEach(l => { if (l && l.geom) lyPlan.addLayer(L.polyline(l.geom.map(p => [p[1], p[0]]), {color: '#7b2cbf', weight: 5})); });
+  P.stops.forEach((s, i) => lyPlan.addLayer(L.circleMarker([s.lat, s.lon], {radius: 8, color: '#fff', weight: 2, fillColor: '#7b2cbf', fillOpacity: 1}).bindTooltip((i + 1) + '. ' + s.name)));
+  allPlaces().forEach(p => { const fr = p.type === 'frontera'; lyPlaces.addLayer(L.circleMarker([p.lat, p.lon], {radius: fr ? 6 : 5, color: '#fff', weight: 1.5, fillColor: p.type === 'puerto' ? '#2b6cb0' : fr ? '#2e7d4f' : '#2b2a26', fillOpacity: .95}).bindPopup(pop(p))); });
+  DB.ferries.forEach(f => { const a = place(f.from), b = place(f.to); if (a && b) lyFerry.addLayer(L.polyline([[a.lat, a.lon], [b.lat, b.lon]], {color: '#2b6cb0', weight: 2, dashArray: '4 6'}).bindPopup('<b>' + esc(a.name + ' ⇄ ' + b.name) + '</b><br>' + esc(f.operators) + '<br>' + (f.hours ? fmt(f.hours, 1) + ' h · ' : '') + esc(f.frequency) + '<br>Autocaravana: ' + (f.price_camper_from_eur ? 'desde ' + f.price_camper_from_eur + ' €' : 'pendiente'))); });
+  DB.borders.forEach(b => { const ps = allPlaces().filter(p => p.type === 'frontera' && (p.country === b.a || p.country === b.b)); const ctr = (MAP || []).find(c => c.iso === b.a); if (!ps.length && !ctr) return; const p = ps[0] || null; if (!p) return; lyBorders.addLayer(L.circleMarker([p.lat, p.lon], {radius: 9, color: b.status === 'abierta' ? '#2e7d4f' : '#b3261e', weight: 3, fillOpacity: 0}).bindPopup('<b>' + esc(b.name) + '</b>: ' + esc(b.status) + '<br>' + esc(b.notes))); });
+  // gasóleo por país (€/l, color)
+  const prices = {}; Object.keys(DB.countries).forEach(c => { const pl = allPlaces().find(p => p.country === c && p.region !== 'sahara'); if (pl) { const d = dieselEur(pl, 1); if (d.flag !== 'supuesto') prices[c] = d.eur; } });
+  const mx = Math.max(...Object.values(prices), 0.01);
+  (MAP || []).filter(c => prices[c.iso] != null).forEach(c => c.p.forEach(poly => { const ll = []; for (let i = 0; i < poly.length; i += 2) ll.push([poly[i+1], poly[i]]); const t = prices[c.iso] / mx; lyFuel.addLayer(L.polygon(ll, {weight: 0, fillColor: 'hsl(' + (120 - 120 * t) + ',65%,45%)', fillOpacity: .4}).bindTooltip(cname(c.iso) + ': gasóleo ' + fmt(prices[c.iso], 3) + ' €/l', {sticky: true})); }));
+  R.refuels.forEach(x => lyRefuel.addLayer(L.circleMarker([x.place.lat, x.place.lon], {radius: 7, color: '#fff', weight: 2, fillColor: '#e8a23a', fillOpacity: 1}).bindTooltip('Repostar ' + fmt(x.liters) + ' l en ' + x.place.name + ' (' + eur(x.eur) + ')')));
+  (S.layers || []).forEach(ly => { ly.lines.forEach(l => lyUser.addLayer(L.polyline(l.map(p => [p[1], p[0]]), {color: '#0f766e', weight: 3}).bindTooltip(ly.name))); ly.pts.forEach(p => lyUser.addLayer(L.circleMarker([p.lat, p.lon], {radius: 5, color: '#fff', weight: 1, fillColor: '#0f766e', fillOpacity: 1}).bindPopup(pop({name: p.name || ly.name, lat: p.lat, lon: p.lon, country: nearestCountry(p.lat, p.lon), type: 'importado'})))); });
+  const over = {'Ruta del escenario': lyRoute, 'Ruta planificada': lyPlan, 'Lugares (ciudades, puertos, fronteras)': lyPlaces, 'Ferris': lyFerry, 'Estado de fronteras': lyBorders, 'Precio del gasóleo por país': lyFuel, 'Repostajes simulados': lyRefuel, 'Capas importadas (GPX/KML)': lyUser};
+  const on = S.settings.mapLayers || ['Ruta del escenario', 'Ruta planificada', 'Lugares (ciudades, puertos, fronteras)', 'Estado de fronteras', 'Repostajes simulados', 'Capas importadas (GPX/KML)'];
+  Object.entries(over).forEach(([k, l]) => { if (on.includes(k)) l.addTo(LM); });
+  L.control.layers(base, over, {collapsed: true}).addTo(LM);
+  LM.on('overlayadd overlayremove', () => { S.settings.mapLayers = Object.keys(over).filter(k => LM.hasLayer(over[k])); save(); });
+  L.control.scale({imperial: false}).addTo(LM);
+  const b = L.featureGroup(lyRoute.getLayers().concat(lyPlan.getLayers())).getBounds(); if (b.isValid()) LM.fitBounds(b, {padding: [20, 20]}); else LM.setView([30, 2], 4);
+  LM.on('click', async e => { const lat = +e.latlng.lat.toFixed(5), lon = +e.latlng.lng.toFixed(5); L.popup().setLatLng(e.latlng).setContent('<b>' + lat + ', ' + lon + '</b><br><button class="sm" data-act="addStop" data-lat="' + lat + '" data-lon="' + lon + '" data-n="" data-c="">Añadir a la ruta planificada</button><br><a href="geo:' + lat + ',' + lon + '?q=' + lat + ',' + lon + '">Abrir en OsmAnd</a>').openOn(LM); });
+  el.addEventListener('click', ev => { const bt = ev.target.closest('button[data-act=addStop]'); if (bt) { ev.stopPropagation(); addStop(+bt.dataset.lat, +bt.dataset.lon, bt.dataset.n, bt.dataset.c); } });
+}
+async function doSearch() {
+  const q = ($('#q') || {}).value; if (!q || !q.trim()) return; const ul = $('#qres'); ul.innerHTML = '<li class="muted">Buscando…</li>';
+  let res = [];
+  if (navigator.onLine) { try { res = await nominatim(q); } catch (e) { toast('Búsqueda en línea no disponible; busco en lugares guardados.'); } }
+  if (!res.length) { const k = q.toLowerCase(); res = allPlaces().filter(p => p.name.toLowerCase().includes(k)).map(p => ({name: p.name + ', ' + cname(p.country), short: p.name, lat: p.lat, lon: p.lon, country: p.country})); }
+  doSearch.res = res;
+  ul.innerHTML = res.length ? res.map((r, i) => '<li><span>' + esc(r.name) + '</span><span><button class="sm" data-act="qsee" data-i="' + i + '">Ver</button> <button class="sm pri" data-act="qadd" data-i="' + i + '">Añadir a la ruta</button></span></li>').join('') : '<li class="muted">Sin resultados.</li>';
+}
+async function addStop(lat, lon, name, cc) {
+  if (!name || !cc || !DB.countries[cc]) { const r = navigator.onLine ? await reverseCountry(lat, lon) : {cc: nearestCountry(lat, lon), name: ''}; name = name || r.name || (lat + ', ' + lon); cc = DB.countries[r.cc] ? r.cc : (DB.countries[cc] ? cc : nearestCountry(lat, lon)); }
+  const P = plan(); P.stops.push({name: name.split(',')[0], lat, lon, country: cc}); P.legs = []; await save(); toast('Añadido: ' + name.split(',')[0]); render();
+}
+async function calcPlan() {
+  const P = plan(); if (P.stops.length < 2) return toast('Añade al menos salida y destino.');
+  if (!navigator.onLine) return toast('Calcular la ruta necesita conexión.');
+  if (P.engine === 'ors' && !S.settings.orsKey) return toast('Para la ruta de camión pega tu clave de OpenRouteService.');
+  P.legs = [];
+  for (let i = 0; i < P.stops.length - 1; i++) {
+    toast('Calculando tramo ' + (i + 1) + ' de ' + (P.stops.length - 1));
+    try { const r = await routePair(P.stops[i], P.stops[i + 1]); r.geom = thin(r.geom); P.legs.push(r); }
+    catch (e) { P.legs.push(null); toast('Tramo ' + (i + 1) + ': ' + (e.message || 'error') + '. Puede ser un ferri o no haber carretera.'); }
+    await new Promise(r => setTimeout(r, 1100));
+  }
+  await save(); render();
+}
+async function planToScenario() {
+  const P = plan(); if (P.stops.length < 2) return toast('Faltan paradas.');
+  S.customPlaces = S.customPlaces || [];
+  const ids = P.stops.map(s => { let p = allPlaces().find(x => Math.abs(x.lat - s.lat) < 0.01 && Math.abs(x.lon - s.lon) < 0.01); if (!p) { p = {id: 'U_' + uid(), name: s.name, country: s.country, lat: s.lat, lon: s.lon, type: 'usuario', region: ''}; S.customPlaces.push(p); } return p.id; });
+  const legs = []; const days = {};
+  for (let i = 0; i < ids.length - 1; i++) {
+    const l = {a: ids[i], b: ids[i + 1], terrain: findFerry(ids[i], ids[i + 1]) || !P.legs[i] ? (findFerry(ids[i], ids[i + 1]) ? 'ferry' : 'convencional') : 'convencional', km: null, toll: null, ferryEur: null};
+    if (P.legs[i]) S.live.osrm[legKey(l)] = {km: P.legs[i].km, hours: P.legs[i].hours, date: today(), geom: P.legs[i].geom, engine: P.legs[i].engine};
+    legs.push(l); [P.stops[i].country, P.stops[i + 1].country].forEach(c => { if (DB.countries[c] && DB.countries[c].region !== 'europa') days[c] = days[c] || 7; });
+  }
+  const sc = {id: uid(), name: P.stops[0].name + ' → ' + P.stops[P.stops.length - 1].name, legs, days, notes: ''};
+  S.scenarios.push(sc); S.active = sc.id; await save(); toast('Escenario creado. Revisa tipos de tramo y días en Ruta.'); location.hash = '#ruta';
+}
+function gpx(name, lines, pts) {
+  const x = s => esc(s);
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Xeito Overland" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>' + x(name) + '</name></metadata>\n' +
+    pts.map(p => '<wpt lat="' + p.lat + '" lon="' + p.lon + '"><name>' + x(p.name) + '</name>' + (p.desc ? '<desc>' + x(p.desc) + '</desc>' : '') + '</wpt>').join('\n') + '\n' +
+    '<trk><name>' + x(name) + '</name>' + lines.map(l => '<trkseg>' + l.map(p => '<trkpt lat="' + p[1] + '" lon="' + p[0] + '"/>').join('') + '</trkseg>').join('') + '</trk>\n</gpx>';
+}
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+function exportScenarioGpx() {
+  const sc = scn(), R = compute(sc); const lines = [], pts = [], seen = new Set();
+  R.legs.forEach(r => { if (r.l.terrain === 'ferry') return; const o = S.live.osrm[legKey(r.l)] || S.live.osrm[[r.l.b, r.l.a].join('>')]; lines.push(o && o.geom ? o.geom : [[r.A.lon, r.A.lat], [r.B.lon, r.B.lat]]); [r.A, r.B].forEach(p => { if (!seen.has(p.id)) { seen.add(p.id); pts.push({lat: p.lat, lon: p.lon, name: p.name, desc: p.type}); } }); });
+  R.refuels.forEach(x => pts.push({lat: x.place.lat, lon: x.place.lon, name: 'Repostar ' + Math.round(x.liters) + ' l', desc: x.place.name}));
+  R.legs.filter(r => r.l.terrain === 'ferry').forEach(r => pts.push({lat: r.A.lat, lon: r.A.lon, name: 'Ferri a ' + r.B.name, desc: r.ferry ? r.ferry.operators : ''}));
+  download(sc.name.replace(/[^\w\- ]+/g, '').slice(0, 60) + '.gpx', gpx(sc.name, lines, pts), 'application/gpx+xml');
+}
+function exportPlanGpx() { const P = plan(); if (!P.stops.length) return toast('No hay ruta planificada.'); download('ruta-planificada.gpx', gpx('Ruta planificada', P.legs.filter(Boolean).map(l => l.geom), P.stops.map((s, i) => ({lat: s.lat, lon: s.lon, name: (i + 1) + '. ' + s.name}))), 'application/gpx+xml'); }
+function importGeo(name, text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml'); const pts = [], lines = [];
+  const num = v => +v;
+  doc.querySelectorAll('wpt').forEach(w => pts.push({lat: num(w.getAttribute('lat')), lon: num(w.getAttribute('lon')), name: (w.querySelector('name') || {}).textContent || ''}));
+  doc.querySelectorAll('trkseg, rte').forEach(s => { const l = [...s.querySelectorAll('trkpt, rtept')].map(p => [num(p.getAttribute('lon')), num(p.getAttribute('lat'))]); if (l.length > 1) lines.push(thin(l)); });
+  doc.querySelectorAll('Placemark').forEach(pm => { const nm = (pm.querySelector('name') || {}).textContent || ''; pm.querySelectorAll('Point coordinates').forEach(c => { const [lo, la] = c.textContent.trim().split(',').map(Number); pts.push({lat: la, lon: lo, name: nm}); }); pm.querySelectorAll('LineString coordinates').forEach(c => { const l = c.textContent.trim().split(/\s+/).map(t => t.split(',').map(Number)).map(q => [q[0], q[1]]); if (l.length > 1) lines.push(thin(l)); }); });
+  if (!pts.length && !lines.length) return toast('No he encontrado puntos ni líneas en el archivo.');
+  (S.layers = S.layers || []).push({name, pts: pts.filter(p => !isNaN(p.lat)).slice(0, 3000), lines}); save(); toast('Importado: ' + pts.length + ' puntos y ' + lines.length + ' líneas.'); render();
+}
+
 /* ---------- Render y eventos ---------- */
 let view = 'panel';
 function render() {
@@ -552,6 +698,7 @@ function render() {
   $('#scnSel').innerHTML = S.scenarios.map(s => '<option value="' + esc(s.id) + '"' + (s.id === S.active ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('');
   $('#net').textContent = navigator.onLine ? 'con conexión' : 'sin conexión';
   $('#main').innerHTML = views[view]();
+  if (view === 'mapa') loadMap().then(initLeaflet); else if (LM) { try { LM.remove(); } catch (e) {} LM = null; }
   const svg = $('#map'); if (svg) loadMap().then(() => { const R = compute(scn()); drawMap(svg, R); if (!render.ro) { render.ro = new ResizeObserver(() => { const s = $('#map'); if (s) drawMap(s, compute(scn())); }); } render.ro.disconnect(); render.ro.observe(svg); });
 }
 // etiquetas de columnas para tablas apiladas en móvil
@@ -581,6 +728,9 @@ function bind() {
     if (t.classList.contains('veh')) { const k = t.dataset.v; S.vehicle[k] = t.type === 'number' ? (t.value === '' ? null : +t.value) : t.value; return commit(); }
     if (t.id === 'v_tanks') { S.vehicle.tanks = t.value.split('+').map(x => +x.trim()).filter(x => x > 0); return commit(); }
     if (t.classList.contains('terr')) { S.vehicle.factors[t.dataset.t] = +t.value; return commit(); }
+    if (t.id === 'eng') { plan().engine = t.value; plan().legs = []; return commit(); }
+    if (t.id === 'orsk') { S.settings.orsKey = t.value.trim(); return save(); }
+    if (t.id === 'gpxIn') { const f = t.files[0]; if (f) f.text().then(x => importGeo(f.name, x)); return; }
     if (t.id === 'imp') { const f = t.files[0]; if (!f) return; f.text().then(async s => { try { const o = JSON.parse(s); if (!o.scenarios) throw 0; S = o; await commitDB(); toast('Copia restaurada.'); } catch (e) { toast('El archivo no es una copia válida.'); } }); }
     if (t.id === 'csvin') { const f = t.files[0]; if (!f) return; f.text().then(s => { let n = 0; s.split(/\r?\n/).forEach(line => { const p = line.split(';'); if (p.length < 6 || isNaN(+p[4])) return; const rate = p[6] ? +p[6] : fxRate(p[5], p[1]); S.expenses.push({id: uid(), date: p[0], country: p[1], city: p[2], cat: CATS[p[3]] ? p[3] : 'imprevistos', amount: +p[4], cur: p[5], rate, eur: rate ? +p[4] / rate : null, notes: p[7] || ''}); n++; }); commit(); toast(n + ' gastos importados.'); }); }
   });
@@ -609,10 +759,22 @@ function bind() {
     if (act === 'delData') { S.customData = S.customData.filter(x => x.id !== b.dataset.id); return commitDB(); }
     if (act === 'delx') { S.expenses = S.expenses.filter(x => x.id !== b.dataset.id); return commit(); }
     if (b.id === 'upd') return updateAll(true);
+    if (b.id === 'qgo') return doSearch();
+    if (act === 'qadd') { const r = doSearch.res[+b.dataset.i]; return addStop(r.lat, r.lon, r.short, r.country); }
+    if (act === 'qsee') { const r = doSearch.res[+b.dataset.i]; if (LM) LM.setView([r.lat, r.lon], 12); return; }
+    if (act === 'sdel') { const P = plan(); P.stops.splice(+b.dataset.i, 1); P.legs = []; return commit(); }
+    if (act === 'sup') { const P = plan(), i = +b.dataset.i; if (i > 0) { [P.stops[i-1], P.stops[i]] = [P.stops[i], P.stops[i-1]]; P.legs = []; } return commit(); }
+    if (b.id === 'calc') return calcPlan();
+    if (b.id === 'toScn') return planToScenario();
+    if (b.id === 'clrPlan') { S.plan = null; return commit(); }
+    if (b.id === 'gpxScn') return exportScenarioGpx();
+    if (b.id === 'gpxPlan') return exportPlanGpx();
+    if (act === 'ldel') { S.layers.splice(+b.dataset.i, 1); return commit(); }
     if (b.id === 'exp') { try { await navigator.clipboard.writeText(JSON.stringify(S)); toast('Copia de seguridad copiada al portapapeles.'); } catch (x) { toast('No se pudo copiar; usa «Descargar copia».'); } return; }
     if (b.id === 'dl') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], {type: 'application/json'})); a.download = 'xeito-overland-' + today() + '.json'; a.click(); return; }
     if (b.id === 'csv') { const s = S.expenses.map(e => [e.date, e.country, e.city, e.cat, e.amount, e.cur, e.rate, (e.notes || '').replace(/;/g, ',')].join(';')).join('\n'); try { await navigator.clipboard.writeText(s); toast('CSV copiado.'); } catch (x) { toast('No se pudo copiar.'); } }
   });
+  M.addEventListener('keydown', e => { if (e.target.id === 'q' && e.key === 'Enter') { e.preventDefault(); doSearch(); } });
   M.addEventListener('submit', e => {
     if (e.target.id !== 'exf') return; e.preventDefault();
     const amt = +$('#e_amt').value, cur = $('#e_cur').value, c = $('#e_c').value; const rate = $('#e_rate').value ? +$('#e_rate').value : fxRate(cur, c);

@@ -33,6 +33,13 @@ Gasóleo, visados, aduanas, seguros y ferris no tienen API gratuita: se investig
 
 Tipos de fuente: A oficial · B organismo internacional · C empresa u operador · D asociación profesional · E experiencia verificable de viajeros · F estimación estadística · U dato tuyo.
 
+## Mapa, buscador y OsmAnd (necesitan conexión)
+- **Capas base a elegir:** callejero OpenStreetMap, relieve OpenTopoMap, satélite Esri y un mapa de fronteras que funciona sin conexión. Las teselas ya vistas quedan guardadas (hasta ~4.000) para verlas sin cobertura; no se descargan zonas enteras porque la política de uso de OSM lo prohíbe.
+- **Capas de datos a elegir:** ruta del escenario, ruta planificada, lugares, ferris, estado de fronteras, precio del gasóleo por país, repostajes simulados y capas GPX/KML importadas.
+- **Buscar como en un navegador:** Nominatim (buscador de OpenStreetMap); sin conexión busca en los lugares guardados. Tocar el mapa también añade paradas.
+- **Rutas:** OSRM (coche, sin clave) u OpenRouteService perfil camión (`driving-hgv`) con altura, anchura, largo y peso del vehículo, con clave gratuita de openrouteservice.org. La ruta planificada se guarda como escenario y entra en todos los cálculos.
+- **OsmAnd:** sus mapas `.obf` son un formato propio que solo lee OsmAnd, así que la integración es por GPX: la app exporta la ruta con repostajes, fronteras y ferris para navegarla en OsmAnd sin conexión, e importa los GPX/KML que exportes de OsmAnd (favoritos, pistas). Los enlaces `geo:` abren un punto en OsmAnd.
+
 ## Cálculos
 - **Consumo:** km × consumo de referencia × factor de terreno × factor de carga. Los factores de terreno iniciales son supuestos para ajustar con repostajes reales.
 - **Repostajes:** en cada parada, si hay otra más barata al alcance, se compra solo lo justo para llegar (más la reserva); si no, se llena hasta lo que queda de viaje. Avisa si un tramo supera la autonomía.
