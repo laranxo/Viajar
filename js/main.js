@@ -17,8 +17,8 @@ import * as vehiculo from './views/vehiculo.js';
 import * as datos from './views/datos.js';
 import * as guia from './views/guia.js';
 import * as fronteras from './views/fronteras.js';
-import {helpBlock} from './help.js';
-import {refreshTour, tourActive} from './tour.js';
+import {openHelp} from './help.js';
+import {refreshTour, tourActive, startTour} from './tour.js';
 import {html} from './html.js';
 
 const VIEWS = {panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, datos, guia};
@@ -33,7 +33,7 @@ function draw() {
   $('#scnSel').innerHTML = S.scenarios.map(s => `<option value="${s.id}" ${s.id === S.active ? 'selected' : ''}></option>`).join('');
   [...$('#scnSel').options].forEach((o, i) => { o.textContent = S.scenarios[i].name; });
   $('#net').textContent = navigator.onLine ? 'con conexión' : 'sin conexión';
-  $('#main').innerHTML = String(welcome(name)) + String(helpBlock(name)) + String(v.view());
+  $('#main').innerHTML = String(welcome(name)) + String(v.view());
   v.after?.();
   refreshTour();
 }
@@ -83,6 +83,7 @@ async function start() {
   window.addEventListener('online', () => updateAll(false, render));
   window.addEventListener('offline', render);
   labelStackedTables();
+  $('#helpBtn').addEventListener('click', () => openHelp(location.hash.slice(1) || 'panel', startTour));
   const inst = $('#instBtn');
   const showInst = () => { inst.hidden = !canInstall(); };
   onInstallChange(() => { showInst(); render(); });

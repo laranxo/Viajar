@@ -12,7 +12,7 @@ export const TUTORIALS = {
     {tab: 'ruta', sel: '#preset', text: 'En Ruta cargas una ruta base o editas los tramos uno a uno: desde, hasta, tipo de vía, km y peajes o ferris.'},
     {tab: 'combustible', sel: '.kpis', text: 'Combustible: litros, repostajes recomendados y el ahorro frente a llenar sin mirar precios.'},
     {tab: 'presupuesto', sel: '.kpis', text: 'Presupuesto completo en tres hipótesis. Los avisos de abajo dicen qué datos faltan o qué riesgos hay.'},
-    {tab: 'panel', sel: '.kpis', text: 'Y en el Panel tienes el resumen. Siguiente paso recomendado: la Guía completa (botón «?» arriba) y el tutorial del mapa.'}
+    {tab: 'panel', sel: '.kpis', text: 'Y en el Panel tienes el resumen. El botón «?» de arriba te da la ayuda de cada pantalla y la guía completa con más tutoriales.'}
   ]},
   mapa: {title: 'Planificar una ruta en el mapa', steps: [
     {tab: 'mapa', sel: '#lmap', text: 'El mapa necesita conexión para el callejero y el buscador. Arriba a la derecha del mapa eliges capas: ruta, ferris, fronteras, gasolineras…'},

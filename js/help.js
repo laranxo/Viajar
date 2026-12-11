@@ -78,14 +78,28 @@ export const HELP = {
   guia: null
 };
 
-/** Bloque de ayuda plegado que se pone arriba de cada pestaña. */
-export function helpBlock(tab) {
+/** Contenido de la ayuda de una pestaña (se muestra en el panel del botón «?»). */
+export function helpContent(tab) {
   const h = HELP[tab];
-  if (!h) return '';
-  return html`<details class="help"><summary>❓ Ayuda de esta pantalla</summary>
-    <p>${h.what}</p>
+  return html`<h2>❓ Ayuda${h ? '' : ''}</h2>
+    ${h ? html`<p>${h.what}</p>
     <ol>${h.steps.map(s => html`<li>${s}</li>`)}</ol>
-    ${h.tips.length ? html`<p class="small"><b>Trucos:</b></p><ul class="small">${h.tips.map(s => html`<li>${s}</li>`)}</ul>` : ''}
-    <div class="row">${h.tour ? html`<button class="sm pri" data-act="tour" data-t="${h.tour}">▶ Ver tutorial</button>` : ''}<a class="btn sm" href="#guia">Guía completa</a></div>
-  </details>`;
+    ${h.tips.length ? html`<p class="small"><b>Trucos:</b></p><ul class="small">${h.tips.map(s => html`<li>${s}</li>`)}</ul>` : ''}` : html`<p>Guía de uso, tutoriales y glosario.</p>`}
+    <div class="row">${h?.tour ? html`<button class="sm pri" data-help="tour" data-t="${h.tour}">▶ Ver tutorial</button>` : ''}
+      <a class="btn sm" href="#guia" data-help="close">📖 Guía completa y tutoriales</a><button class="sm" data-help="close">Cerrar</button></div>`;
+}
+
+/** Abre el panel de ayuda de la pestaña actual. onTour(nombre) arranca un tutorial. */
+export function openHelp(tab, onTour) {
+  document.getElementById('helpPanel')?.remove();
+  const o = document.createElement('div');
+  o.id = 'helpPanel';
+  o.setAttribute('role', 'dialog');
+  o.innerHTML = `<div class="help-box">${helpContent(tab)}</div>`;
+  o.addEventListener('click', e => {
+    const b = e.target.closest('[data-help]');
+    if (e.target === o || b) o.remove();
+    if (b?.dataset.help === 'tour') onTour(b.dataset.t);
+  });
+  document.body.appendChild(o);
 }

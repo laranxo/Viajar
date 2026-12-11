@@ -11,8 +11,7 @@ Primera zona: Norte de África (Marruecos, Mauritania, Argelia, Túnez, Libia, E
 3. Aparece como «Overland» en el cajón de aplicaciones. Ábrela una vez con conexión para que guarde todo; a partir de ahí funciona sin cobertura.
 
 ## Ayuda dentro de la app
-- Cada pantalla tiene arriba «❓ Ayuda de esta pantalla» (qué es, pasos y trucos).
-- Pestaña **Guía** (o el botón «?» de la cabecera): guía completa de la instalación a la vuelta, glosario de siglas y 8 tutoriales guiados que resaltan cada control.
+- Toda la ayuda está en el botón **?** de la cabecera: ayuda de la pantalla actual (qué es, pasos y trucos), su tutorial y la **guía completa** (de la instalación a la vuelta, glosario y 8 tutoriales guiados que resaltan cada control).
 - La primera vez, el Panel ofrece el tutorial de primeros pasos.
 - La app se actualiza sola al abrirla con conexión; la versión aparece al final de Datos.
 

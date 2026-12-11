@@ -62,7 +62,7 @@ const GLOSSARY = [
 
 export function view() {
   return html`<h1>Guía de uso</h1>
-  <p>De la instalación a la vuelta del viaje. Cada pantalla tiene además su <b>❓ Ayuda</b> arriba, y hay tutoriales guiados que te llevan control a control.</p>
+  <p>De la instalación a la vuelta del viaje. El botón <b>?</b> de arriba muestra la ayuda de la pantalla en la que estés, y aquí tienes tutoriales guiados que te llevan control a control.</p>
   <div class="card"><h3>Tutoriales</h3><div class="row">${Object.keys(TUTORIALS).map(tut)}</div></div>
   ${CHAPTERS.map(c => html`<details class="card"${c === CHAPTERS[0] && !S.settings.guideSeen ? ' open' : ''}><summary>${c.t}</summary>${c.body}
     <div class="row">${c.links.map(([t, x]) => go(t, x))}${c.tour ? tut(c.tour) : ''}</div></details>`)}
