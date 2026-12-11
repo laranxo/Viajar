@@ -50,7 +50,7 @@ Tipos de fuente: A oficial · B organismo internacional · C empresa u operador 
 
 ## Limitaciones
 - OSRM no conoce límites de altura ni peso: los km son de coche.
-- Precios de ferri «desde» son de autocaravana estándar; el Xeito (7,5 × 3,5 m) puede pagar tarifa de vehículo alto: pedir cotización.
+- **Ferris:** el precio «desde» de autocaravana se escala por la longitud del vehículo activo (estimación). En el presupuesto desfavorable, si hay tarifa de mercancías por metro lineal (GNV Italia–Túnez), se usa como tope por si lo clasifican como camión. Una cotización real apuntada en Ruta manda sobre todo lo demás.
 - Visados y aduanas: contrastar siempre con consulado o embajada antes de viajar.
 
 ## Código y mantenimiento

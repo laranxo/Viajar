@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
-import {simulateFuel, compute, MIN_REFUEL_L} from '../js/calc.js';
+import {simulateFuel, compute, MIN_REFUEL_L, ferryPrice} from '../js/calc.js';
 
 const db = JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url)));
 setState(null);
@@ -92,4 +92,14 @@ test('varios vehículos: migra el antiguo y calcula con el activo', () => {
   setState(JSON.parse(JSON.stringify(S)));
   assert.equal(S.vehicle.name, 'Ligero', 'el activo sobrevive a guardar y restaurar');
   setState(null);
+});
+
+test('ferri: escala por longitud y usa la tarifa de carga solo en desfavorable', () => {
+  const f = {price_camper_from_eur: 140, ref_len: 7, freight: {per_lm: 100, fixed: 50}};
+  const small = {length: 6, height: 2.8}, xeito = {length: 7.5, height: 3.5};
+  assert.equal(ferryPrice(f, small).eur, 140);
+  assert.equal(ferryPrice(f, xeito).eur, 150);
+  assert.equal(ferryPrice(f, xeito, 'des').eur, 800);
+  assert.equal(ferryPrice(f, small, 'des').eur, 140);
+  assert.equal(ferryPrice({price_camper_from_eur: null}, xeito).eur, null);
 });

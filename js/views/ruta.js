@@ -21,7 +21,7 @@ export function view() {
       <td><select data-f="terrain" data-ch="leg" aria-label="Tipo">${options(Object.entries(TERRAINS), l.terrain)}</select></td>
       <td class="n">${ferry ? '—' : html`<input type="number" data-f="km" data-ch="leg" placeholder="${k.km}" value="${l.km ?? ''}" style="width:80px" aria-label="km"><br><span class="small muted">${k.src === 'osrm' ? 'real ' + k.date : k.src}</span>`}</td>
       <td class="n">${ferry
-        ? html`<input type="number" data-f="ferryEur" data-ch="leg" placeholder="${r.ferry?.price_camper_from_eur ?? '?'}" value="${l.ferryEur ?? ''}" style="width:80px" aria-label="Ferri €">`
+        ? html`<input type="number" data-f="ferryEur" data-ch="leg" placeholder="${r.ferryEur ? Math.round(r.ferryEur) : '?'}" value="${l.ferryEur ?? ''}" style="width:80px" aria-label="Ferri €">`
         : html`<input type="number" data-f="toll" data-ch="leg" placeholder="${r.toll ? Math.round(r.toll) : 0}" value="${l.toll ?? ''}" style="width:80px" aria-label="Peaje €">`}</td>
       <td><button class="sm" data-act="legUp" aria-label="Subir tramo">↑</button> <button class="sm" data-act="legDel" aria-label="Borrar tramo">✕</button></td>
     </tr>`;

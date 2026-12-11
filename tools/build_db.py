@@ -23,6 +23,10 @@ SRC = {
  "tg_ma": ("TollGuru – Morocco toll wiki (04-12-2026)", "https://tollguru.com/toll-wiki/morocco-toll", "C"),
  "fh_it": ("Ferryhopper – Italy–North Africa ferry routes 2026", "https://www.ferryhopper.com/en/blog/ferry-news/italy-north-africa-ferries-schedules-2025", "C"),
  "fh_es": ("Ferryhopper – Ferries España–Marruecos 2026", "https://www.ferryhopper.com/es/blog/ferry-news/spain-morocco-ferry-routes-2026", "C"),
+ "vf_ma": ("VoyageForum – Ferry crossing from France or Spain to Morocco (testimonios; autocaravana 7 m, dic-2024)", "https://voyageforum.com/en/forum/ferry-crossing-from-france-or-spain-to-morocco-d10570263/", "E"),
+ "mhf_dfds": ("MotorhomeFun – DFDS deal Algeciras Tangier Med (12/13-12-2025)", "https://www.motorhomefun.co.uk/forum/threads/dfds-deal-algeciras-tangier-med.331345/", "E"),
+ "gnv_cargo": ("GNV – Price List Cargo Tunisia (vigente desde 08-10-2026)", "https://www.gnv.it/en/cargo/listini/tunisia", "C"),
+ "col_gnv": ("CamperOnLine – GNV dimensioni e altezza camper (2013)", "https://www.camperonline.it/forum/viaggiare/viaggi-in-italia/gnv-dimensioni-e-altezza-camper/180320", "E"),
  "dfds_cc": ("DFDS – Caravaning a Marruecos (Algeciras–Tánger Med)", "https://www.dfds.com/es-es/ferris-de-pasajeros/rutas-de-ferry/ferry-espana-marruecos/algeciras-tanger-med/camper-caravana", "C"),
  "byt_ma": ("BudgetYourTrip – Morocco (act. 01-12-2026)", "https://www.budgetyourtrip.com/morocco", "F"),
  "byt_tn": ("BudgetYourTrip – Tunisia", "https://www.budgetyourtrip.com/tunisia", "F"),
@@ -237,25 +241,33 @@ borders = [
 ]
 
 # ---------- Ferris ----------
-def f(id_, a, bb, ops, hours, freq, camper, src, notes, season="todo el año", status="estimado", rel="media"):
+def f(id_, a, bb, ops, hours, freq, camper, src, notes, season="todo el año", status="estimado", rel="media",
+      basis="«desde», autocaravana estándar, un sentido", ref_len=None, freight=None):
     s = sources[src]
     return {"id":id_,"from":a,"to":bb,"operators":ops,"hours":hours,"frequency":freq,"season":season,
-            "price_camper_from_eur":camper,"price_basis":"«desde», autocaravana estándar" if camper else "",
+            "price_camper_from_eur":camper,"price_basis":basis if camper else "",
+            # longitud (m) a la que corresponde el precio «desde»; para vehículos más largos o de más de 2,9 m de alto
+            # la app lo escala por longitud (estimación) y usa la tarifa de carga como tope desfavorable si existe
+            "ref_len":ref_len if camper else None, "freight":freight,
             "source":src,"source_name":s["name"],"url":s["url"],"consulted":HOY,"source_type":s["type"],
             "reliability":rel,"status":status if camper else "pendiente","notes":notes}
 XEITO_NOTE = "El Xeito (7,5 m × 3,5 m alto) puede ir con tarifa de vehículo alto o camión: pedir cotización. "
 ferries = [
- f("F_ALG_TNM","ALG","TNM","DFDS/FRS, Baleària, Trasmediterránea, Armas, AML",1.75,"30-40 diarios",None,"fh_es",
-   XEITO_NOTE+"DFDS: 30 % de descuento para autocaravana + 2 pasajeros en ida y vuelta, compra y viaje del 09-11-2026 al 31-05-2027 (dfds.com)."),
+ f("F_ALG_TNM","ALG","TNM","DFDS/FRS, Baleària, Trasmediterránea, Armas, AML",1.75,"30-40 diarios",110,"vf_ma",
+   XEITO_NOTE+"110 € = mitad de 220 € pagados por una ida y vuelta abierta con autocaravana de 7 m (dic-2024, agencia en Palmones, VoyageForum). "
+   "En invierno 2025-26 varios viajeros pagaron 130 € ida y vuelta abierta con DFDS, autocaravana + 2 adultos, sin medidas (MotorhomeFun). "
+   "DFDS: 30 % de descuento para autocaravana + 2 pasajeros en ida y vuelta, del 09-11-2026 al 31-05-2027 (dfds.com). "
+   "Las agencias de Palmones/Algeciras venden billetes abiertos más baratos que la web.",
+   basis="autocaravana de 7 m + 2 personas, un sentido (mitad de ida y vuelta abierta)", rel="media", ref_len=7),
  f("F_TAR_TNG","TAR","TNG","Baleària, AML",1.0,"5-15 diarios",None,"fh_es",XEITO_NOTE+"Comprobar altura máxima admitida en Tarifa."),
  f("F_ALM_NDR","ALM","NDR","Armas, Trasmediterránea, Baleària",9,"1-2 diarios",None,"fh_es",XEITO_NOTE),
  f("F_MOT_TNM","MOT","TNM","Baleària",8,"diario",None,"fh_es",XEITO_NOTE),
  f("F_BCN_TNM","BCN","TNM","GNV",32,"2 semanales",None,"fh_es",XEITO_NOTE),
  f("F_GOA_TNM","GOA","TNM","GNV",50,"hasta 5 semanales",340,"fh_it",XEITO_NOTE),
- f("F_GOA_TUN","GOA","TUN","GNV, CTN",25,"hasta 6 semanales en temporada alta",300,"fh_it",XEITO_NOTE+"Con CTN los trámites se hacen a bordo."),
- f("F_CIV_TUN","CIV","TUN","GNV, Grimaldi",22,"2 semanales",130,"fh_it",XEITO_NOTE),
+ f("F_GOA_TUN","GOA","TUN","GNV, CTN",25,"hasta 6 semanales en temporada alta",300,"fh_it",XEITO_NOTE+"Con CTN los trámites se hacen a bordo. GNV distinguía en 2013 camper de 5-7 m de menos o más de 2,90 m de alto (CamperOnLine).",freight={"per_lm":191.75,"fixed":125,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 132 €/m lineal + BAF 59,75 €/m; fijo: pasaje del conductor 100 € + THC Génova 25 €. Tarifa de mercancías, no de turismo: solo como tope si clasifican el Xeito como camión."}),
+ f("F_CIV_TUN","CIV","TUN","GNV, Grimaldi",22,"2 semanales",130,"fh_it",XEITO_NOTE,freight={"per_lm":143,"fixed":50,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 99 €/m lineal + BAF 44 €/m; fijo: pasaje del conductor 50 €. Tarifa de mercancías: tope si clasifican el Xeito como camión."}),
  f("F_SAL_TUN","SAL","TUN","Grimaldi",24,"hasta 2 semanales",110,"fh_it",XEITO_NOTE),
- f("F_PMO_TUN","PMO","TUN","GNV",11,"2 semanales",70,"fh_it",XEITO_NOTE),
+ f("F_PMO_TUN","PMO","TUN","GNV",11,"2 semanales",70,"fh_it",XEITO_NOTE,freight={"per_lm":97,"fixed":30,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 68 €/m lineal + BAF 29 €/m; fijo: pasaje del conductor 30 €. Tarifa de mercancías: tope si clasifican el Xeito como camión."}),
  f("F_MRS_TUN","MRS","TUN","CTN, Corsica Linea",None,"pendiente",None,"so_tn",XEITO_NOTE+"Ruta citada por Sahara Overland; horarios y precios pendientes."),
  f("F_ALC_ORN","ALC","ORN","Algérie Ferries / Baleària (pendiente)",None,"pendiente",None,"so_dz",XEITO_NOTE+"Sahara Overland cita ferris de España a Orán y Ghazaouet; operador y precio pendientes."),
 ]
@@ -305,7 +317,7 @@ notes = [
  "Marruecos–Argelia: frontera cerrada desde 1994; para ir de Marruecos a Argelia hay que pasar por Mauritania (Tinduf) o por mar.",
 ]
 
-db = {"meta":{"version":"2026-12-11.2","generated":HOY,"region":"Norte de África","notes":notes},
+db = {"meta":{"version":"2026-12-11.3","generated":HOY,"region":"Norte de África","notes":notes},
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes}
 json.dump(db, open(OUT,"w"), ensure_ascii=False, indent=1)

@@ -79,7 +79,7 @@ export function compute(sc, hk = 'pro') {
     const k = legKm(l), km = k.km * H.km;
     if (k.src === 'estimado') flags.add('km');
     const r = {i, l, A, B, km, kmSrc: k.src, liters: 0};
-    if (l.terrain === 'ferry') return ferryLeg(r, add, warn, flags);
+    if (l.terrain === 'ferry') return ferryLeg(r, add, warn, flags, hk);
     r.liters = km * V.cons / 100 * (V.factors[l.terrain] || 1) * (V.load || 1);
     // un tramo que cruza frontera se reparte a medias entre los dos países
     const parts = A.country === B.country ? [[A.country, 1]] : [[A.country, .5], [B.country, .5]];
@@ -122,14 +122,39 @@ export function compute(sc, hk = 'pro') {
     fuel0, fuelEnd: sim.fuelEnd, cap, occ, fuelCompare};
 }
 
-function ferryLeg(r, add, warn, flags) {
+/** Longitud (m) que se supone para un precio «desde» de autocaravana cuando la fuente no la da. */
+export const FERRY_REF_LEN = 7;
+/** Altura (m) a partir de la cual las navieras suelen cobrar como vehículo alto. */
+export const FERRY_HIGH_M = 2.9;
+
+/**
+ * Precio de un ferri para un vehículo, en €, un sentido.
+ * Base: precio «desde» de autocaravana. Si el vehículo es más largo que la referencia, se escala por longitud
+ * (estimación). En hipótesis desfavorable, si existe tarifa de carga por metro lineal y el vehículo es grande,
+ * se usa esa tarifa (caso de que lo clasifiquen como camión).
+ */
+export function ferryPrice(f, V, hk = 'pro') {
+  if (!f || f.price_camper_from_eur == null) return {eur: null, how: 'pendiente'};
+  const len = +V.length || 0, high = (+V.height || 0) > FERRY_HIGH_M, ref = f.ref_len || FERRY_REF_LEN;
+  const big = len > ref || high;
+  let eur = f.price_camper_from_eur, how = 'desde';
+  if (len > ref) { eur *= len / ref; how = 'escalado'; }
+  if (hk === 'des' && big && f.freight) { eur = len * f.freight.per_lm + f.freight.fixed; how = 'carga'; }
+  return {eur, how, big, high, ref, refAssumed: !f.ref_len};
+}
+
+function ferryLeg(r, add, warn, flags, hk) {
   const {l, A, B} = r, f = findFerry(l.a, l.b), userPrice = l.ferryEur != null && l.ferryEur !== '';
   r.ferry = f;
-  let e = userPrice ? +l.ferryEur : f?.price_camper_from_eur;
+  const P = ferryPrice(f, S.vehicle, hk);
+  let e = userPrice ? +l.ferryEur : P.eur;
   if (!userPrice) flags.add('ferry');
   if (!f) warn.push(['bad', `No hay ferri registrado entre ${A.name} y ${B.name}. Introduce el precio a mano.`]);
-  if (e == null) { warn.push(['warn', `Ferri ${A.name}–${B.name}: precio pendiente. Introdúcelo en la pestaña Ruta (cotización para 7,5 m × 3,5 m).`]); e = 0; }
+  const size = `${fmt(S.vehicle.length, 1)} m × ${fmt(S.vehicle.height, 1)} m`;
+  if (e == null) { warn.push(['warn', `Ferri ${A.name}–${B.name}: precio pendiente. Introdúcelo en la pestaña Ruta (cotización para ${size}).`]); e = 0; }
+  else if (!userPrice && P.big && hk === 'pro') warn.push(['warn', `Ferri ${A.name}–${B.name}: ${fmt(e)} € estimado para ${size}${P.how === 'escalado' ? ` (precio de autocaravana de ${P.ref} m${P.refAssumed ? ', longitud supuesta' : ''} escalado por longitud)` : ''}${P.high ? '; más de 2,9 m de alto puede pagar tarifa de vehículo alto' : ''}. Pide cotización y apúntala en Ruta.`]);
   r.ferryEur = e;
+  r.ferryHow = userPrice ? 'usuario' : P.how;
   add(EUROPE.includes(B.country) ? A.country : B.country, 'ferris', e);
   return r;
 }
