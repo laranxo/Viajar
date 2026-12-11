@@ -47,6 +47,16 @@ try {
     assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Vehículo', 'Combustible', 'Mantenimiento']);
   });
 
+  await ok('pestañas de cada sección en una sola línea y sin recortar (móvil de 320 px)', async () => {
+    await page.setViewportSize({width: 320, height: 640});
+    for (let i = 1; i <= 5; i++) {
+      await page.click(`#secs a:nth-child(${i})`); await page.waitForTimeout(250);
+      const r = await page.$$eval('#tabs a', a => ({lines: new Set(a.map(x => Math.round(x.getBoundingClientRect().top))).size, cut: a.some(x => x.scrollWidth > x.clientWidth + 1)}));
+      assert.deepEqual(r, {lines: 1, cut: false}, `sección ${i}`);
+    }
+    await page.setViewportSize({width: 400, height: 850});
+  });
+
   await ok('En ruta: avanzar de parada y aviso de gasóleo', async () => {
     await go('enruta');
     await page.click('[data-act=tripMove][data-d="1"]'); await page.waitForTimeout(300);

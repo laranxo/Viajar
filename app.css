@@ -163,3 +163,6 @@ svg.cols rect{fill:var(--acc)}svg.cols rect.neg{fill:var(--bad)}
 @media(max-width:600px){.bars .b{grid-template-columns:7.5em 1fr 5.5em;font-size:13px}}
 .wide-field{flex:1 1 100%!important}.wide-field input{width:100%}
 p,.wide{overflow-wrap:anywhere}
+/* Pestañas de la sección: siempre en una sola línea, repartiendo el ancho (el texto se ajusta en pantallas estrechas) */
+#tabs{flex-wrap:nowrap;gap:2px;padding:0 4px 6px}
+#tabs a{flex:1 1 auto;min-width:0;text-align:center;padding:6px 4px;font-size:clamp(11.5px,3.7vw,15px);overflow:hidden;text-overflow:ellipsis}
