@@ -1,1 +1,32 @@
-{"name":"Xeito Overland","short_name":"Overland","description":"Planificador overland offline: rutas, combustible, presupuesto y gastos.","start_url":"./#panel","scope":"./","display":"standalone","background_color":"#2b2a26","theme_color":"#2b2a26","lang":"es","icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+ "name": "Xeito Overland",
+ "short_name": "Overland",
+ "description": "Planificador overland offline: rutas, combustible, presupuesto y gastos.",
+ "start_url": "./#panel",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#2b2a26",
+ "theme_color": "#2b2a26",
+ "lang": "es",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "id": "./"
+}

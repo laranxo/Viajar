@@ -1,0 +1,201 @@
+// Motor de cálculo: consumo, repostajes, presupuesto por categorías y países, calendario y avisos.
+// No toca el DOM: se puede probar con node --test.
+import {S, DB, CATS, RECURRENT, EUROPE, datum, val, place, cname, ccur, toEur, isEurope} from './model.js';
+import {legKm, findFerry, findToll, borderStatus} from './geo.js';
+import {fmt, sum} from './util.js';
+
+/** No se proponen repostajes menores que esto si se llega con margen a la siguiente parada. */
+export const MIN_REFUEL_L = 40;
+
+/** Precio del gasóleo en un lugar, en €/l, con el estado del dato. */
+export function dieselEur(pl, mult = 1) {
+  const c = pl.country, d = datum(c + '.combustible.gasoleo');
+  let local = d && d.status !== 'pendiente' ? d.value : null, flag = d ? d.status : 'pendiente';
+  if (local != null && pl.region === 'sahara') {
+    const f = val('MA.combustible.factor_sahara');
+    if (f) { local *= f; flag = 'estimado'; }
+  }
+  let e = local != null ? toEur(local, ccur(c), c) : null;
+  if (e == null) { e = S.settings.defFuelEur; flag = 'supuesto'; local = null; }
+  return {eur: e * mult, local, cur: ccur(c), flag};
+}
+
+/**
+ * Simula los repostajes a lo largo de los tramos.
+ * legs[i] = {liters, A}; stops[i] = precio en el inicio del tramo i, o null si allí no se puede repostar.
+ * mode 'opt': si hay una parada más barata al alcance, compra lo justo para llegar; si no, llena sin pasar de lo que queda de viaje.
+ * mode 'llenar': llena del todo cuando el siguiente tramo dejaría el depósito por debajo de la reserva.
+ */
+export function simulateFuel(legs, stops, cap, reserve, fuel, mode = 'opt') {
+  const refuels = [], track = [];
+  let cost = 0;
+  const usable = cap - reserve;
+  for (let i = 0; i < legs.length; i++) {
+    const s = stops[i], need = legs[i].liters;
+    if (s) {
+      let buy;
+      if (mode === 'opt') {
+        const remain = sum(legs.slice(i).map(l => l.liters));
+        let acc = 0, target = null;
+        for (let j = i; j < legs.length; j++) {
+          acc += legs[j].liters; if (acc > usable) break;
+          if (stops[j + 1] && stops[j + 1].eur < s.eur) { target = acc; break; }
+        }
+        buy = target != null ? target + reserve - fuel : Math.min(cap, remain + reserve) - fuel;
+        // evitar paradas inútiles: si se llega con margen a la próxima parada y no es más cara, o si sería un repostaje pequeño
+        let k = i + 1; while (k < legs.length && !stops[k]) k++;
+        const toNext = sum(legs.slice(i, k).map(l => l.liters));
+        const margin = fuel - toNext >= reserve;
+        if (target == null && margin && k < legs.length && stops[k].eur <= s.eur * 1.001) buy = 0;
+        if (buy < MIN_REFUEL_L && margin) buy = 0;
+      } else {
+        buy = fuel - need < reserve ? cap - fuel : 0;
+      }
+      buy = Math.max(0, Math.min(buy, cap - fuel));
+      if (buy > 0.5) {
+        refuels.push({place: legs[i].A, country: legs[i].A.country, liters: buy, eurL: s.eur, local: s.local, cur: s.cur, flag: s.flag, eur: buy * s.eur});
+        cost += buy * s.eur; fuel += buy;
+      }
+    }
+    fuel = Math.max(0, fuel - need);
+    track.push(fuel);
+  }
+  return {refuels, cost, fuelEnd: fuel, track};
+}
+
+/** Cálculo completo de un escenario con las hipótesis 'opt', 'pro' o 'des'. */
+export function compute(sc, hk = 'pro') {
+  const H = S.settings.hyp[hk] || {fuel: 1, life: 1, km: 1, extra: 0};
+  const V = S.vehicle, st = S.settings, occ = +V.occupants || 1;
+  const warn = [], flags = new Set();
+  const cost = Object.fromEntries(Object.keys(CATS).map(k => [k, 0]));
+  const byCountry = {}, kmC = {}, litC = {};
+  const add = (c, cat, v) => { if (!v) return; byCountry[c] ??= {}; byCountry[c][cat] = (byCountry[c][cat] || 0) + v; cost[cat] += v; };
+
+  /* Tramos */
+  const legs = sc.legs.map((l, i) => {
+    const A = place(l.a), B = place(l.b);
+    if (!A || !B) { warn.push(['bad', `Tramo ${i + 1}: lugar desconocido.`]); return null; }
+    const k = legKm(l), km = k.km * H.km;
+    if (k.src === 'estimado') flags.add('km');
+    const r = {i, l, A, B, km, kmSrc: k.src, liters: 0};
+    if (l.terrain === 'ferry') return ferryLeg(r, add, warn, flags);
+    r.liters = km * V.cons / 100 * (V.factors[l.terrain] || 1) * (V.load || 1);
+    // un tramo que cruza frontera se reparte a medias entre los dos países
+    const parts = A.country === B.country ? [[A.country, 1]] : [[A.country, .5], [B.country, .5]];
+    parts.forEach(([c, p]) => { kmC[c] = (kmC[c] || 0) + km * p; litC[c] = (litC[c] || 0) + r.liters * p; });
+    borderWarnings(A.country, B.country, warn);
+    const t = l.toll != null && l.toll !== '' ? {cost: +l.toll, cur: 'EUR'} : findToll(l.a, l.b);
+    if (t) { r.toll = toEur(t.cost, t.cur, A.country); add(A.country, 'peajes', r.toll); }
+    return r;
+  }).filter(Boolean);
+
+  /* Combustible */
+  const cap = sum(V.tanks), reserve = +V.reserve || 0, fuel0 = Math.min(+st.initialFuel || 0, cap);
+  legs.forEach(r => { if (r.liters > cap - reserve) warn.push(['bad', `Tramo ${r.A.name}–${r.B.name}: necesita ${fmt(r.liters)} l y la capacidad útil es ${fmt(cap - reserve)} l. Lleva bidones o parte el tramo.`]); });
+  const stops = legs.map(r => r.l.terrain === 'ferry' || r.A.fuel === false ? null : dieselEur(r.A, H.fuel));
+  const sim = simulateFuel(legs, stops, cap, reserve, fuel0, 'opt');
+  legs.forEach((r, i) => { r.fuelEnd = sim.track[i]; });
+  sim.refuels.forEach(x => { add(x.country, 'combustible', x.eur); if (x.flag === 'supuesto') flags.add('fuel'); });
+  const fuelCompare = compareFuel(sim, simulateFuel(legs, stops, cap, reserve, fuel0, 'llenar'), stops);
+
+  /* Países, días y calendario */
+  const seq = [];
+  legs.forEach(r => [r.A.country, r.B.country].forEach(c => { if (seq.at(-1) !== c) seq.push(c); }));
+  const visited = [...new Set(seq)].filter(c => DB.countries[c] && !isEurope(c));
+  const days = Object.fromEntries(visited.map(c => [c, +(sc.days[c] || 0)]));
+  const totalDays = sum(Object.values(days)) || 1;
+  const cal = calendar(seq, days, st.start);
+
+  /* Administrativos, seguros y vida */
+  visited.forEach(c => countryCosts(c, {days, cal, occ, H, st, add, warn, flags}));
+  const kmTotal = sum(legs.map(r => r.km));
+  cost.mantenimiento += kmTotal * (+st.maintKm || 0);
+  const foreign = sum(Object.keys(byCountry).filter(c => !EUROPE.includes(c)).map(c => sum(Object.values(byCountry[c]))));
+  cost.generales += foreign * (+st.bankPct || 0) / 100;
+  cost.imprevistos += (+st.contingency || 0) + (+H.extra || 0);
+
+  const total = sum(Object.values(cost));
+  const recurrent = sum(RECURRENT.map(k => cost[k]));
+  return {legs, refuels: sim.refuels, cost, byCountry, kmC, litC, kmTotal, litersTotal: sum(legs.map(r => r.liters)),
+    total, recurrent, punctual: total - recurrent, days, totalDays, visited, seq, cal, warn, flags,
+    fuel0, fuelEnd: sim.fuelEnd, cap, occ, fuelCompare};
+}
+
+function ferryLeg(r, add, warn, flags) {
+  const {l, A, B} = r, f = findFerry(l.a, l.b), userPrice = l.ferryEur != null && l.ferryEur !== '';
+  r.ferry = f;
+  let e = userPrice ? +l.ferryEur : f?.price_camper_from_eur;
+  if (!userPrice) flags.add('ferry');
+  if (!f) warn.push(['bad', `No hay ferri registrado entre ${A.name} y ${B.name}. Introduce el precio a mano.`]);
+  if (e == null) { warn.push(['warn', `Ferri ${A.name}–${B.name}: precio pendiente. Introdúcelo en la pestaña Ruta (cotización para 7,5 m × 3,5 m).`]); e = 0; }
+  r.ferryEur = e;
+  add(EUROPE.includes(B.country) ? A.country : B.country, 'ferris', e);
+  return r;
+}
+
+function borderWarnings(a, b, warn) {
+  if (a === b) return;
+  const bs = borderStatus(a, b);
+  if (bs.status === 'cerrada') warn.push(['bad', `Frontera ${cname(a)}–${cname(b)} CERRADA: ${bs.list.map(x => x.notes).join(' ')}`]);
+  if (bs.status === 'desconocida') warn.push(['warn', `Frontera ${cname(a)}–${cname(b)}: sin datos. Verificar antes de planificar.`]);
+}
+
+/** Ahorro de la estrategia optimizada; el gasóleo sobrante se valora al último precio para comparar en igualdad. */
+function compareFuel(opt, base, stops) {
+  const lastPrice = (stops.filter(Boolean).at(-1) || {eur: S.settings.defFuelEur}).eur;
+  const net = s => s.cost - s.fuelEnd * lastPrice;
+  return {opt: opt.cost, base: base.cost, endOpt: opt.fuelEnd, endBase: base.fuelEnd, lastPrice,
+    saving: net(base) - net(opt), savingPct: net(base) ? (net(base) - net(opt)) / net(base) * 100 : 0,
+    stopsOpt: opt.refuels.length, stopsBase: base.refuels.length};
+}
+
+/** Entradas y salidas por país; si un país aparece varias veces (ida y vuelta) sus días se reparten a partes iguales. */
+function calendar(seq, days, start) {
+  const times = {}; seq.forEach(c => { times[c] = (times[c] || 0) + 1; });
+  let d = new Date(start + 'T12:00:00');
+  return seq.filter(c => c in days).map(c => {
+    const n = Math.round(days[c] / times[c]), from = new Date(d);
+    d = new Date(d.getTime() + n * 864e5);
+    return {c, n, from, to: new Date(d)};
+  });
+}
+
+function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
+  const nat = st.nationality, cur = ccur(c);
+  const visa = datum(`${c}.visados.coste.${nat}`);
+  if (!visa || visa.status === 'pendiente') { warn.push(['warn', `${cname(c)}: coste de visado para pasaporte ${nat} pendiente.`]); flags.add('visa'); }
+  else add(c, 'visados', toEur(visa.value, visa.currency || 'EUR', c) * occ);
+  const vmax = val(`${c}.visados.dias_max.${nat}`);
+  if (vmax && cal.some(x => x.c === c && x.n > vmax)) warn.push(['bad', `${cname(c)}: estancia prevista supera los ${vmax} días del visado.`]);
+  const imp = datum(`${c}.aduanas.coste`);
+  if (imp && imp.status !== 'pendiente' && imp.value) add(c, 'aduanas', toEur(imp.value, imp.currency || 'EUR', c));
+  const imax = val(`${c}.aduanas.dias_max`);
+  if (imax && days[c] > imax) warn.push(['bad', `${cname(c)}: ${days[c]} días supera el máximo de importación temporal del vehículo (${imax}).`]);
+  if (c === 'DZ' && st.dzEscort) add(c, 'aduanas', (val('DZ.aduanas.escolta_dia') || 0) * days[c]);
+  if (c === 'LY') warn.push(['bad', 'Libia: solo con agencia, invitación y escoltas obligatorias. Coste de agencia pendiente.']);
+  if (c === 'EG') warn.push(['warn', 'Egipto: probablemente exige Carnet de Passage (garantía, no gasto) y no hay acceso por tierra para extranjeros.']);
+  const ins = datum(`${c}.seguros.coste`);
+  if (ins && ins.status !== 'pendiente') add(c, 'seguros', toEur(ins.value, ins.currency, c)); else flags.add('seguro');
+  const food = val(`${c}.vida.comida_pp_dia`), camp = val(`${c}.vida.camping_noche`);
+  if (food == null) flags.add('vida');
+  const foodE = food != null ? toEur(food, cur, c) : st.defFood;
+  const campE = camp != null ? toEur(camp, cur, c) : st.defCamp;
+  add(c, 'vida', (foodE * occ + campE + st.defOther * occ) * days[c] * H.life);
+  add(c, 'generales', (+st.healthDay || 0) * occ * days[c]);
+}
+
+/** Cuánto sube el total al subir un 10 % cada variable (escenario y vehículo actuales). */
+export function sensitivity(sc) {
+  const t0 = compute(sc).total, out = [];
+  const V = S.vehicle, H = S.settings.hyp.pro;
+  const probe = (lab, apply) => { const undo = apply(); out.push({lab, d: compute(sc).total - t0}); undo(); };
+  const scale = (obj, k) => () => { const v = obj[k]; obj[k] = v * 1.1; return () => { obj[k] = v; }; };
+  probe('Consumo', scale(V, 'cons'));
+  probe('Precio gasóleo', scale(H, 'fuel'));
+  probe('Kilómetros', scale(H, 'km'));
+  probe('Gastos de vida', scale(H, 'life'));
+  probe('Ocupantes', scale(V, 'occupants'));
+  probe('Días de viaje', () => { const d = {...sc.days}; Object.keys(sc.days).forEach(c => { sc.days[c] *= 1.1; }); return () => { sc.days = d; }; });
+  return out.sort((a, b) => b.d - a.d);
+}

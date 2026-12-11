@@ -1,6 +1,7 @@
 // Service worker: la app funciona sin conexión. Base de datos: red primero (para actualizar), caché si no hay red.
-const C = 'xeito-overland-v5';
-const CORE = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'data/db.json', 'data/map.json', 'vendor/leaflet.js', 'vendor/leaflet.css'];
+const C = 'xeito-overland-v7';
+const CORE = ['./', 'index.html', 'app.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'data/db.json', 'data/map.json', 'vendor/leaflet.js', 'vendor/leaflet.css',
+  'js/main.js', 'js/install.js', 'js/util.js', 'js/html.js', 'js/store.js', 'js/model.js', 'js/geo.js', 'js/calc.js', 'js/online.js', 'js/gpx.js', 'js/events.js', 'js/components.js', 'js/mapsvg.js', 'js/views/panel.js', 'js/views/mapa.js', 'js/views/ruta.js', 'js/views/combustible.js', 'js/views/presupuesto.js', 'js/views/calendario.js', 'js/views/escenarios.js', 'js/views/gastos.js', 'js/views/paises.js', 'js/views/vehiculo.js', 'js/views/datos.js'];
 const TILES = 'xeito-tiles-v1', TILE_HOSTS = /tile\.openstreetmap\.org|tile\.opentopomap\.org|server\.arcgisonline\.com/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== TILES).map(x => caches.delete(x)))).then(() => self.clients.claim())); });

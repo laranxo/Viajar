@@ -1,0 +1,47 @@
+// Mapa esquemático en SVG que funciona sin conexión (fronteras de Natural Earth).
+import {S} from './model.js';
+import {cachedRoute} from './geo.js';
+import {esc} from './util.js';
+
+let world = null;
+export async function loadWorld() {
+  if (world) return world;
+  try { world = await (await fetch('data/map.json')).json(); } catch { world = []; }
+  return world;
+}
+export const getWorld = () => world || [];
+
+/** Dibuja la ruta del cálculo R en el <svg>, encuadrada en sus puntos (proyección Mercator). */
+export function drawRoute(svg, R) {
+  const W = svg.clientWidth || 600, H = svg.clientHeight || 400;
+  const pts = R.legs.flatMap(r => [r.A, r.B]);
+  let [x0, y0, x1, y1] = pts.length
+    ? [Math.min(...pts.map(p => p.lon)), Math.min(...pts.map(p => p.lat)), Math.max(...pts.map(p => p.lon)), Math.max(...pts.map(p => p.lat))]
+    : [-18, 15, 36, 45];
+  const px = Math.max(1.5, (x1 - x0) * .12), py = Math.max(1.5, (y1 - y0) * .12);
+  x0 -= px; x1 += px; y0 -= py; y1 += py;
+  const merc = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI;
+  const top = merc(y1), s = Math.min(W / (x1 - x0), H / (top - merc(y0)));
+  const ox = (W - (x1 - x0) * s) / 2, oy = (H - (top - merc(y0)) * s) / 2;
+  const P = (lon, lat) => [(ox + (lon - x0) * s).toFixed(1), (oy + (top - merc(lat)) * s).toFixed(1)];
+  const path = coords => coords.map(([lon, lat], i) => (i ? 'L' : 'M') + P(lon, lat).join(',')).join('');
+  const visited = new Set(R.visited);
+  const out = [];
+  getWorld().forEach(c => c.p.forEach(poly => {
+    const coords = []; for (let i = 0; i < poly.length; i += 2) coords.push([poly[i], poly[i + 1]]);
+    out.push(`<path d="${path(coords)}Z" fill="var(${visited.has(c.iso) ? '--vis' : '--land'})" stroke="var(--line)" stroke-width="0.7"><title>${esc(c.n)}</title></path>`);
+  }));
+  R.legs.forEach(r => {
+    const o = cachedRoute(r.l), ferry = r.l.terrain === 'ferry';
+    const d = o?.geom ? path(o.geom) : path([[r.A.lon, r.A.lat], [r.B.lon, r.B.lat]]);
+    out.push(`<path d="${d}" fill="none" stroke="${ferry ? '#2b6cb0' : '#c4621d'}" stroke-width="${ferry ? 2 : 3}" ${ferry || !o ? 'stroke-dasharray="6 4"' : ''} stroke-linecap="round"/>`);
+  });
+  const seen = new Set();
+  pts.forEach(p => {
+    if (seen.has(p.id)) return; seen.add(p.id);
+    const [x, y] = P(p.lon, p.lat);
+    out.push(`<circle cx="${x}" cy="${y}" r="4" fill="#2b2a26" stroke="#fff" stroke-width="1.5"/><text x="${+x + 6}" y="${+y - 5}" font-size="11" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="3">${esc(p.name)}</text>`);
+  });
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = out.join('');
+}

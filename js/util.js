@@ -1,0 +1,55 @@
+// Utilidades generales sin dependencias del resto de la app.
+
+export const $ = sel => document.querySelector(sel);
+
+/** Escapa texto para insertarlo en HTML. */
+export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+
+/** Solo deja pasar enlaces https. */
+export const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
+
+/** Número con formato español; evita «-0». */
+export const fmt = (n, d = 0) => {
+  if (n == null || isNaN(n)) return '—';
+  const x = Math.abs(n) < 0.5 * 10 ** -d ? 0 : Number(n);
+  return x.toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d});
+};
+export const eur = (n, d = 0) => n == null || isNaN(n) ? '—' : fmt(n, d) + ' €';
+
+/** Fecha local de hoy en formato AAAA-MM-DD. */
+export const today = () => {
+  const t = new Date();
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+};
+export const uid = () => Math.random().toString(36).slice(2, 9);
+export const sum = arr => arr.reduce((a, b) => a + (+b || 0), 0);
+export const sleep = ms => new Promise(r => setTimeout(r, ms));
+/** Convierte texto con coma decimal en número; si no es número, devuelve el texto. */
+export const parseValue = v => { const n = +String(v).replace(',', '.'); return v !== '' && !isNaN(n) ? n : v; };
+
+let toastTimer;
+export function toast(msg) {
+  const t = $('#toast'); if (!t) return;
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3500);
+}
+
+export function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+
+/** Distancia en línea recta (km) entre dos puntos {lat, lon}. */
+export function haversine(a, b) {
+  const R = 6371, t = Math.PI / 180;
+  const dLa = (b.lat - a.lat) * t, dLo = (b.lon - a.lon) * t;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * t) * Math.cos(b.lat * t) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+/** Reduce una línea [[lon,lat],...] a unos `max` puntos. */
+export const thin = (g, max = 150) => {
+  const step = Math.max(1, Math.floor(g.length / max));
+  return g.filter((_, i) => i % step === 0 || i === g.length - 1).map(p => [+p[0].toFixed(4), +p[1].toFixed(4)]);
+};

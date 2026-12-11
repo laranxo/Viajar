@@ -1,0 +1,81 @@
+// Arranque, navegación por pestañas (#hash) y despacho de eventos.
+import {S, DB, loadState, loadDB, save, newScenario} from './model.js';
+import {updateAll} from './online.js';
+import {setRenderer, handler, render, commit} from './events.js';
+import {$, toast} from './util.js';
+import {initInstall, promptInstall, onInstallChange, canInstall} from './install.js';
+import * as panel from './views/panel.js';
+import * as mapa from './views/mapa.js';
+import * as ruta from './views/ruta.js';
+import * as combustible from './views/combustible.js';
+import * as presupuesto from './views/presupuesto.js';
+import * as calendario from './views/calendario.js';
+import * as escenarios from './views/escenarios.js';
+import * as gastos from './views/gastos.js';
+import * as paises from './views/paises.js';
+import * as vehiculo from './views/vehiculo.js';
+import * as datos from './views/datos.js';
+
+const VIEWS = {panel, mapa, ruta, combustible, presupuesto, calendario, escenarios, gastos, paises, vehiculo, datos};
+let current = null;
+
+function draw() {
+  const name = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'panel';
+  const v = VIEWS[name];
+  if (current && current !== v) current.leave?.();
+  current = v;
+  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + name));
+  $('#scnSel').innerHTML = S.scenarios.map(s => `<option value="${s.id}" ${s.id === S.active ? 'selected' : ''}></option>`).join('');
+  [...$('#scnSel').options].forEach((o, i) => { o.textContent = S.scenarios[i].name; });
+  $('#net').textContent = navigator.onLine ? 'con conexión' : 'sin conexión';
+  $('#main').innerHTML = String(v.view());
+  v.after?.();
+}
+
+/** Delegación: data-act (clic), data-ch (cambio) y data-sub (formulario) → manejadores registrados con on(). */
+function dispatch(type, attr) {
+  return e => {
+    const el = e.target.closest(`[${attr}]`);
+    if (!el) return;
+    const fn = handler(type, el.getAttribute(attr));
+    if (!fn) return;
+    if (type === 'submit') e.preventDefault();
+    Promise.resolve(fn(el, e)).catch(err => console.error(err));
+  };
+}
+
+/** Etiquetas de columna para las tablas que se apilan en el móvil. */
+function labelStackedTables() {
+  new MutationObserver(() => {
+    for (const c of document.querySelectorAll('.stack td:not([data-l])')) {
+      let i = 0, q = c; while ((q = q.previousElementSibling)) i += q.colSpan;
+      c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || '';
+    }
+  }).observe(document.documentElement, {childList: true, subtree: true});
+}
+
+async function start() {
+  await loadState();
+  await loadDB(false);
+  if (!DB) { $('#main').textContent = 'No se pudo cargar la base de datos. Abre la app una vez con conexión.'; return; }
+  if (!S.scenarios.length) { DB.routes.forEach(r => S.scenarios.push(newScenario(r))); S.active = S.scenarios[0].id; await save(); }
+  setRenderer(draw);
+  const main = $('#main');
+  main.addEventListener('click', dispatch('click', 'data-act'));
+  main.addEventListener('change', dispatch('change', 'data-ch'));
+  main.addEventListener('submit', dispatch('submit', 'data-sub'));
+  $('#scnSel').addEventListener('change', e => { S.active = e.target.value; commit(); });
+  window.addEventListener('hashchange', render);
+  window.addEventListener('online', () => updateAll(false, render));
+  window.addEventListener('offline', render);
+  labelStackedTables();
+  const inst = $('#instBtn');
+  const showInst = () => { inst.hidden = !canInstall(); };
+  onInstallChange(() => { showInst(); render(); });
+  showInst();
+  inst.addEventListener('click', async () => { if (await promptInstall() === 'accepted') toast('Instalando… aparecerá en el cajón de aplicaciones'); });
+  render();
+  if (navigator.onLine) updateAll(false, render);
+}
+initInstall();
+start();

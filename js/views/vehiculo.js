@@ -1,0 +1,26 @@
+// Vehículo: todos los datos editables y factores de consumo por terreno.
+import {html} from '../html.js';
+import {S, TERRAINS} from '../model.js';
+import {field} from '../components.js';
+import {on, commit} from '../events.js';
+import {fmt, sum} from '../util.js';
+
+const GROUPS = [
+  [['name', 'Nombre', 'text'], ['make', 'Marca y modelo', 'text'], ['year', 'Año'], ['engine', 'Motor', 'text'], ['power', 'Potencia (CV)'], ['fuel', 'Combustible', 'text']],
+  [['length', 'Largo (m)'], ['width', 'Ancho (m)'], ['height', 'Alto (m)'], ['weight', 'Peso en orden de marcha (kg)'], ['mma', 'MMA (kg)'], ['axles', 'Ejes'], ['tyres', 'Neumáticos', 'text']],
+  [['cons', 'Consumo de referencia (l/100 km)'], ['reserve', 'Reserva mínima (l)'], ['speed', 'Velocidad media (km/h)'], ['occupants', 'Ocupantes'], ['load', 'Factor por carga']]
+];
+
+export function view() {
+  const V = S.vehicle;
+  return html`<h1>Vehículo</h1>
+  ${GROUPS.map(g => html`<div class="card row">${g.map(([k, l, t = 'number']) => field(k, l, V[k], t, [], 'data-ch="vehicle"'))}${g === GROUPS[2] ? field('tanks', 'Depósitos (l, separados por +)', V.tanks.join(' + '), 'text', [], 'data-ch="tanks"') : ''}</div>`)}
+  <h2>Factor de consumo por terreno</h2>
+  <p class="small muted">Multiplica el consumo de referencia. Los valores iniciales son supuestos, no datos medidos: ajústalos con tus repostajes reales.</p>
+  <div class="card row">${Object.keys(V.factors).map(k => field(k, TERRAINS[k], V.factors[k], 'number', [], 'data-ch="factor"'))}</div>
+  <p class="small">Autonomía teórica con todos los depósitos: <b>${fmt((sum(V.tanks) - V.reserve) / V.cons * 100)} km</b> en carretera convencional.</p>`;
+}
+
+on('change', 'vehicle', el => { S.vehicle[el.dataset.k] = el.type === 'number' ? (el.value === '' ? null : +el.value) : el.value; return commit(); });
+on('change', 'tanks', el => { S.vehicle.tanks = el.value.split('+').map(x => +x.trim()).filter(x => x > 0); return commit(); });
+on('change', 'factor', el => { S.vehicle.factors[el.dataset.k] = +el.value; return commit(); });

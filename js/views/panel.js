@@ -1,0 +1,36 @@
+// Panel: resumen del escenario activo, mapa esquemático y avisos.
+import {html} from '../html.js';
+import {S, scn, cname} from '../model.js';
+import {compute} from '../calc.js';
+import {kpi, costBars, warnings} from '../components.js';
+import {drawRoute, loadWorld} from '../mapsvg.js';
+import {eur, fmt, sum, $} from '../util.js';
+
+export function view() {
+  const sc = scn(); if (!sc) return html`<p>No hay escenarios.</p>`;
+  const R = compute(sc), lo = compute(sc, 'opt').total, hi = compute(sc, 'des').total;
+  const spent = sum(S.expenses.map(e => e.eur)), budget = +S.settings.budget || 0;
+  return html`<h1>${sc.name}</h1>
+  <div class="kpis">
+    ${kpi(eur(R.total), 'Presupuesto probable')}
+    ${kpi(fmt(R.kmTotal) + ' km', R.visited.map(cname).join(', '))}
+    ${kpi(fmt(R.totalDays) + ' días', eur(R.total / R.totalDays) + ' por día')}
+    ${kpi(eur(R.total / R.occ), `por persona (${R.occ})`)}
+    ${kpi(eur(R.kmTotal ? R.total / R.kmTotal : 0, 2), 'por km')}
+    ${kpi(`${eur(lo)} – ${eur(hi)}`, 'optimista – desfavorable')}
+    ${budget ? kpi(eur(budget - spent), `saldo (presupuesto ${eur(budget)}, gastado ${eur(spent)})`) : ''}
+  </div>
+  <svg id="map" role="img" aria-label="Mapa de la ruta"></svg>
+  <p class="small muted">Línea continua: kilómetros reales por carretera. Discontinua: tramo estimado o ferri.</p>
+  <h2>Dónde se va el dinero</h2>${costBars(R.cost)}
+  <h2>Avisos y datos pendientes</h2>${R.warn.length || R.flags.size ? warnings(R) : html`<p class="muted">Sin avisos.</p>`}`;
+}
+
+let observer;
+export async function after() {
+  await loadWorld();
+  const svg = $('#map'); if (!svg) return;
+  const draw = () => { const s = $('#map'); if (s) drawRoute(s, compute(scn())); };
+  draw();
+  observer?.disconnect(); observer = new ResizeObserver(draw); observer.observe(svg);
+}

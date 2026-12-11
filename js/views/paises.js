@@ -1,0 +1,130 @@
+// Ficha de país: todos los datos con su fuente, y edición de datos, ferris, fronteras y lugares.
+import {html} from '../html.js';
+import {S, DB, datum, cname, ccur, place, allPlaces, isEurope, baseValue} from '../model.js';
+import {badge, link, field, readFields, placeOptions} from '../components.js';
+import {on, commit, commitData, render} from '../events.js';
+import {fmt, today, uid, toast, parseValue} from '../util.js';
+
+const CATEGORIES = {economia: 'Economía y moneda', combustible: 'Combustible', visados: 'Visados', aduanas: 'Aduanas y vehículo', seguros: 'Seguros', carreteras: 'Carreteras y seguridad', vida: 'Coste de vida', mantenimiento: 'Mantenimiento'};
+const BORDER_STATES = ['abierta', 'restringida', 'cerrada', 'desconocida'].map(x => [x, x]);
+const NEIGHBOURS = ['SD', 'NE', 'ML', 'SN', 'TD'];
+let selected = null;
+
+const showValue = (d, x) => {
+  if (d.value == null) return html`<span class="muted">Pendiente de verificar</span>`;
+  if (typeof d.value !== 'number') return d.value;
+  return `${fmt(d.value, d.value % 1 ? 2 : 0)} ${x.currency || ''} ${x.unit || ''}`;
+};
+const source = x => x.source
+  ? html`Fuente ${x.source_type}: ${link(x.url, x.source_name)} · consultado ${x.consulted} · fiabilidad ${x.reliability || '—'}`
+  : 'Sin fuente todavía';
+
+function dataCard(x) {
+  const d = datum(x.id), ov = S.overrides[x.id];
+  return html`<div class="card">
+    <div class="row spread"><b>${x.label}</b>${badge(d.status)}</div>
+    <div class="big">${showValue(d, x)}</div>
+    ${d.notes ? html`<p class="small">${d.notes}</p>` : ''}
+    <p class="small muted">${source(x)}</p>
+    <details><summary class="small">Corregir con dato propio</summary><div class="row" data-id="${x.id}">
+      ${field('value', 'Nuevo valor', ov?.value, 'text')}${field('note', 'De dónde sale', ov?.note, 'text')}
+      <button class="sm" data-act="ovSave">Guardar</button>${ov ? html`<button class="sm" data-act="ovReset">Volver al dato base</button>` : ''}
+    </div></details>
+  </div>`;
+}
+
+export function view() {
+  const list = Object.keys(DB.countries).filter(c => !isEurope(c));
+  const c = selected && list.includes(selected) ? selected : list[0];
+  const nat = S.settings.nationality;
+  const items = DB.data.filter(x => x.country === c && (!x.nationality || x.nationality === nat));
+  const borders = DB.borders.filter(b => b.a === c || b.b === c);
+  const ferries = DB.ferries.filter(f => [place(f.from), place(f.to)].some(p => p?.country === c));
+  const live = S.live.fx[ccur(c)];
+  const ports = p => p.type === 'puerto';
+  return html`<h1>Ficha de país</h1>
+  <div class="row">${list.map(x => html`<button class="sm ${x === c ? 'pri' : ''}" data-act="country" data-c="${x}">${cname(x)}</button>`)}</div>
+  ${live ? html`<p class="small">Cambio actualizado: 1 € = ${fmt(live.rate, 3)} ${ccur(c)} (${live.src}, ${live.date})</p>` : ''}
+  ${Object.entries(CATEGORIES).map(([cat, title]) => { const L = items.filter(x => x.category === cat);
+    return L.length ? html`<h2>${cat === 'visados' ? `${title} (pasaporte ${nat})` : title}</h2>${L.map(dataCard)}` : ''; })}
+
+  <h2>Fronteras</h2>
+  ${borders.length ? borders.map(b => html`<div class="warn ${b.status === 'cerrada' ? 'bad' : 'info'}"><b>${b.name}</b>: ${b.status}. ${b.notes} <span class="small muted">(${link(b.url, b.source_name)})</span>
+    <details><summary class="small">Editar</summary><div class="row" data-border="${b.id}">${field('status', 'Estado', b.status, 'select', BORDER_STATES)}${field('notes', 'Notas', b.notes, 'text')}
+    <button class="sm" data-act="borderSave">Guardar</button>${S.edit.borders[b.id] ? html`<button class="sm" data-act="borderReset">Volver al original</button>` : ''}</div></details></div>`) : html`<p class="muted">Sin datos.</p>`}
+  <details class="card"><summary>Añadir paso fronterizo</summary><div class="row" id="nb">
+    ${field('b', 'País vecino', '', 'select', Object.keys(DB.countries).concat(NEIGHBOURS).map(x => [x, cname(x)]))}${field('name', 'Nombre del paso', '', 'text')}
+    ${field('status', 'Estado', 'abierta', 'select', BORDER_STATES)}${field('notes', 'Notas y fuente', '', 'text')}<button class="sm pri" data-act="borderAdd" data-c="${c}">Añadir</button></div></details>
+
+  <h2>Ferris</h2>
+  ${ferries.length ? ferries.map(f => html`<div class="card"><b>${place(f.from)?.name} ⇄ ${place(f.to)?.name}</b> ${badge(f.status)}
+    <p class="small">${f.operators} · ${f.hours ? fmt(f.hours, 1) + ' h' : 'duración pendiente'} · ${f.frequency} · autocaravana ${f.price_camper_from_eur ? `desde ${f.price_camper_from_eur} €` : 'precio pendiente'}</p>
+    <p class="small">${f.notes}</p><p class="small muted">Fuente ${f.source_type}: ${link(f.url, f.source_name)}</p>
+    <details><summary class="small">Editar ferri</summary><div class="row" data-ferry="${f.id}">
+      ${field('operators', 'Navieras', f.operators, 'text')}${field('price_camper_from_eur', 'Precio para el Xeito (€)', f.price_camper_from_eur)}${field('hours', 'Duración (h)', f.hours)}
+      ${field('frequency', 'Frecuencia', f.frequency, 'text')}${field('season', 'Temporada', f.season, 'text')}${field('notes', 'Notas', f.notes, 'text')}
+      <button class="sm" data-act="ferrySave">Guardar</button>${S.edit.ferries[f.id] ? html`<button class="sm" data-act="ferryReset">Volver al original</button>` : ''}</div></details></div>`) : html`<p class="muted">Sin ferris registrados.</p>`}
+  <details class="card"><summary>Añadir ferri</summary><div class="row" id="nf">
+    <div><label for="nf_from">Puerto de salida</label><select id="nf_from" data-k="from">${placeOptions(null, ports)}</select></div>
+    <div><label for="nf_to">Puerto de llegada</label><select id="nf_to" data-k="to">${placeOptions(null, ports)}</select></div>
+    ${field('operators', 'Navieras', '', 'text')}${field('price_camper_from_eur', 'Precio (€)', '')}${field('hours', 'Duración (h)', '')}${field('notes', 'Notas y fuente', '', 'text')}
+    <button class="sm pri" data-act="ferryAdd">Añadir</button></div></details>
+
+  <h2>Lugares</h2>
+  <details class="card"><summary>Editar lugares de ${cname(c)}</summary>
+    ${allPlaces().filter(p => p.country === c).map(p => html`<div class="row" data-place="${p.id}">${field('name', 'Nombre', p.name, 'text')}${field('lat', 'Latitud', p.lat)}${field('lon', 'Longitud', p.lon)}
+      ${field('type', 'Tipo', p.type, 'select', [['ciudad', 'ciudad'], ['puerto', 'puerto'], ['frontera', 'frontera'], ['usuario', 'otro']])}
+      ${field('fuel', 'Gasóleo', p.fuel === false ? 'no' : p.fuel === 'escaso' ? 'escaso' : 'si', 'select', [['si', 'hay'], ['escaso', 'escaso'], ['no', 'no hay']])}
+      <button class="sm" data-act="placeSave">Guardar</button></div>`)}
+  </details>
+
+  <h2>Añadir dato nuevo</h2>
+  <div class="card row" id="nd">
+    ${field('category', 'Categoría', 'vida', 'select', Object.entries(CATEGORIES))}${field('label', 'Qué es', '', 'text')}${field('value', 'Valor', '', 'text')}
+    ${field('unit', 'Unidad', '', 'text')}${field('currency', 'Moneda', ccur(c), 'text')}${field('notes', 'Fuente o de dónde sale', '', 'text')}
+    <button class="sm pri" data-act="dataAdd" data-c="${c}">Añadir</button>
+  </div>
+  ${S.customData.some(x => x.country === c) ? html`<p class="small">Tus datos añadidos: ${S.customData.filter(x => x.country === c).map(x => html`${x.label} <button class="sm" data-act="dataDel" data-id="${x.id}" aria-label="Borrar dato">✕</button> `)}</p>` : ''}`;
+}
+
+const row = (el, attr) => el.closest(`[${attr}]`);
+on('click', 'country', el => { selected = el.dataset.c; render(); });
+on('click', 'ovSave', el => {
+  const r = row(el, 'data-id'), id = r.dataset.id, {value, note} = readFields(r);
+  if (value === '') return toast('Escribe el nuevo valor.');
+  S.overrides[id] = {value: parseValue(value), note, date: today()};
+  S.dbHistory.push({id, date: today(), from: baseValue(id), to: S.overrides[id].value});
+  return commit();
+});
+on('click', 'ovReset', el => { delete S.overrides[row(el, 'data-id').dataset.id]; return commit(); });
+on('click', 'ferrySave', el => { const r = row(el, 'data-ferry'); S.edit.ferries[r.dataset.ferry] = readFields(r); return commitData(); });
+on('click', 'ferryReset', el => { delete S.edit.ferries[row(el, 'data-ferry').dataset.ferry]; return commitData(); });
+on('click', 'ferryAdd', () => {
+  const o = readFields(document.getElementById('nf'));
+  if (o.from === o.to) return toast('Elige dos puertos distintos.');
+  S.customFerries.push({id: 'UF_' + uid(), frequency: '', season: '', source: 'usuario', source_name: 'Dato tuyo', url: '', consulted: today(), source_type: 'U', reliability: '', status: 'usuario', ...o});
+  return commitData();
+});
+on('click', 'borderSave', el => { const r = row(el, 'data-border'); S.edit.borders[r.dataset.border] = readFields(r); return commitData(); });
+on('click', 'borderReset', el => { delete S.edit.borders[row(el, 'data-border').dataset.border]; return commitData(); });
+on('click', 'borderAdd', el => {
+  const o = readFields(document.getElementById('nb'));
+  if (!o.name) return toast('Pon nombre al paso.');
+  S.customBorders.push({id: 'UB_' + uid(), a: el.dataset.c, source: 'usuario', source_name: 'Dato tuyo', url: '', consulted: today(), source_type: 'U', reliability: '', ...o});
+  return commitData();
+});
+on('click', 'placeSave', el => {
+  const r = row(el, 'data-place'), o = readFields(r);
+  o.fuel = o.fuel === 'no' ? false : o.fuel === 'escaso' ? 'escaso' : true;
+  const custom = S.customPlaces.find(p => p.id === r.dataset.place);
+  if (custom) Object.assign(custom, o); else S.edit.places[r.dataset.place] = o;
+  return commitData();
+});
+on('click', 'dataAdd', el => {
+  const o = readFields(document.getElementById('nd')), c = el.dataset.c;
+  if (!o.label || o.value === '') return toast('Faltan «qué es» y el valor.');
+  S.customData.push({id: `${c}.${o.category}.u_${uid()}`, country: c, category: o.category, key: 'u', label: o.label, value: parseValue(o.value), unit: o.unit, currency: o.currency,
+    nationality: '', source: 'usuario', source_name: 'Dato tuyo', url: '', consulted: today(), valid_until: '', source_type: 'U', reliability: '', status: 'usuario', notes: o.notes, history: []});
+  return commitData();
+});
+on('click', 'dataDel', el => { S.customData = S.customData.filter(x => x.id !== el.dataset.id); return commitData(); });

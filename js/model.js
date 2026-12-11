@@ -1,0 +1,124 @@
+// Modelo: base de datos (data/db.json), estado del usuario y consultas sobre ambos.
+// DB y S se exportan como enlaces vivos: los demás módulos siempre ven el valor actual.
+import * as store from './store.js';
+import {today, uid} from './util.js';
+
+export const TERRAINS = {autopista: 'Autopista', convencional: 'Carretera convencional', montana: 'Carretera de montaña', pista: 'Pista de tierra', arena: 'Arena', barro: 'Barro', ferry: 'Ferri'};
+export const CATS = {combustible: 'Combustible', peajes: 'Peajes', ferris: 'Ferris', visados: 'Visados', aduanas: 'Aduanas y escoltas', seguros: 'Seguros', vida: 'Gastos de vida', mantenimiento: 'Mantenimiento', generales: 'Generales', imprevistos: 'Imprevistos'};
+export const RECURRENT = ['combustible', 'peajes', 'vida', 'mantenimiento', 'generales'];
+export const EUROPE = ['ES', 'FR', 'IT'];
+const EXTRA_COUNTRIES = {SD: 'Sudán', NE: 'Níger', ML: 'Malí', SN: 'Senegal', TD: 'Chad'};
+
+export const defaultVehicle = () => ({
+  name: 'Iveco Xeito', make: 'Iveco Eurocargo 95E21W 4x4', year: 1999, engine: 'Diésel mecánico 5,88 l (8060.45)', power: 207,
+  length: 7.5, width: 2.5, height: 3.5, weight: null, mma: null, axles: 2, fuel: 'gasóleo',
+  cons: 22, tanks: [300, 100, 100], reserve: 50, speed: 60, occupants: 2, tyres: '365/80R20 / 13R20',
+  // multiplicadores del consumo de referencia: supuestos iniciales para ajustar con consumos reales
+  factors: {autopista: 1.0, convencional: 1.0, montana: 1.15, pista: 1.25, arena: 1.6, barro: 1.5},
+  load: 1.0
+});
+export const defaultSettings = () => ({
+  nationality: 'ES', start: today(), fxMode: 'oficial', initialFuel: 500, budget: null,
+  defFood: 12, defCamp: 10, defOther: 5, defFuelEur: 1.4, maintKm: 0, healthDay: 0, bankPct: 0, contingency: 0,
+  dzEscort: true, orsKey: '', mapBase: null, mapLayers: null,
+  hyp: {opt: {fuel: 0.95, life: 0.9, km: 1.0, extra: 0}, pro: {fuel: 1, life: 1, km: 1, extra: 0}, des: {fuel: 1.15, life: 1.15, km: 1.1, extra: 1500}}
+});
+const emptyState = () => ({
+  v: 1, vehicle: defaultVehicle(), settings: defaultSettings(), scenarios: [], active: null, expenses: [],
+  overrides: {}, edit: {ferries: {}, borders: {}, places: {}}, customData: [], customFerries: [], customBorders: [], customPlaces: [],
+  layers: [], plan: null, live: {fx: {}, fxHistory: [], osrm: {}, lastUpdate: null}, dbHistory: []
+});
+
+/** Base de datos efectiva (base + ediciones del usuario). */
+export let DB = null;
+/** Estado del usuario (se guarda en el móvil). */
+export let S = null;
+let baseDB = null;
+let index = {};
+
+/** Para pruebas y restauración de copias. */
+export function setState(s) { S = normalize(s); }
+export function setBaseDB(db) { baseDB = db; applyUserEdits(); }
+
+function normalize(s) {
+  const st = Object.assign(emptyState(), s || {});
+  st.settings = Object.assign(defaultSettings(), st.settings);
+  st.settings.hyp = Object.assign(defaultSettings().hyp, st.settings.hyp);
+  st.vehicle = Object.assign(defaultVehicle(), st.vehicle);
+  st.edit = Object.assign({ferries: {}, borders: {}, places: {}}, st.edit);
+  st.live = Object.assign({fx: {}, fxHistory: [], osrm: {}, lastUpdate: null}, st.live);
+  return st;
+}
+export async function loadState() { S = normalize(await store.get('state')); }
+export const save = () => store.set('state', S);
+
+/* ---------- Base de datos ---------- */
+export async function loadDB(network) {
+  let fresh = null;
+  try { const r = await fetch('data/db.json', {cache: network ? 'no-cache' : 'default'}); if (r.ok) fresh = await r.json(); } catch { /* sin conexión */ }
+  const cached = await store.get('db');
+  if (fresh && cached && fresh.meta.version !== cached.meta.version) recordDbChanges(cached, fresh);
+  if (fresh) await store.set('db', fresh);
+  setBaseDB(fresh || cached);
+}
+/** No sobrescribir en silencio: guarda en el histórico los valores que cambian entre versiones. */
+function recordDbChanges(oldDb, newDb) {
+  const old = Object.fromEntries(oldDb.data.map(x => [x.id, x]));
+  newDb.data.forEach(x => {
+    const o = old[x.id];
+    if (o && JSON.stringify(o.value) !== JSON.stringify(x.value)) S.dbHistory.push({id: x.id, date: today(), from: o.value, to: x.value, fromVersion: oldDb.meta.version, toVersion: newDb.meta.version});
+  });
+}
+/** Aplica sobre una copia de la base todo lo que el usuario ha editado o añadido; el original no se toca. */
+export function applyUserEdits() {
+  if (!baseDB) return;
+  const E = S.edit;
+  const db = structuredClone(baseDB);
+  db.ferries = db.ferries.concat(S.customFerries);
+  db.borders = db.borders.concat(S.customBorders);
+  db.ferries.forEach(f => { if (E.ferries[f.id]) Object.assign(f, E.ferries[f.id], {status: 'usuario'}); });
+  db.borders.forEach(b => { if (E.borders[b.id]) Object.assign(b, E.borders[b.id], {source_name: (b.source_name || '') + ' · editado por ti'}); });
+  db.places.forEach(p => { if (E.places[p.id]) Object.assign(p, E.places[p.id]); });
+  db.data = db.data.concat(S.customData);
+  DB = db;
+  index = Object.fromEntries(db.data.map(x => [x.id, x]));
+}
+export const baseValue = id => (baseDB?.data.find(x => x.id === id) || {}).value;
+
+/* ---------- Consultas ---------- */
+/** Dato efectivo: la corrección del usuario si existe, si no el de la base. */
+export function datum(id) {
+  const base = index[id], ov = S.overrides[id];
+  if (!ov) return base || null;
+  return {...(base || {id}), value: ov.value, status: 'usuario', notes: (ov.note || '') + (base ? ` (base: ${base.value})` : ''), consulted: ov.date};
+}
+/** Valor utilizable de un dato (null si está pendiente o no existe). */
+export const val = id => { const d = datum(id); return d && d.status !== 'pendiente' ? d.value : null; };
+export const allPlaces = () => DB.places.concat(S.customPlaces);
+export const place = id => allPlaces().find(p => p.id === id);
+export const cname = c => DB?.countries[c]?.name || EXTRA_COUNTRIES[c] || c;
+export const ccur = c => DB?.countries[c]?.cur || 'EUR';
+export const isEurope = c => DB.countries[c]?.region === 'europa';
+export const scn = () => S.scenarios.find(x => x.id === S.active) || S.scenarios[0];
+
+export function newScenario(route = DB.routes[0]) {
+  return {
+    id: uid(), name: route ? route.name : 'Nuevo escenario', notes: '',
+    legs: (route ? route.legs : []).map(([a, b, terrain]) => ({a, b, terrain, km: null, toll: null, ferryEur: null})),
+    days: {...(route ? route.days : {})}
+  };
+}
+
+/* ---------- Divisas ---------- */
+const USD_FALLBACK = 1.0762; // EUR→USD de la base (11-12-2026) si no hay dato en vivo
+/** Unidades de moneda local por 1 EUR. Con «paralelo», usa el cambio de mercado paralelo del país si existe. */
+export function fxRate(cur, country) {
+  if (cur === 'EUR') return 1;
+  if (S.settings.fxMode === 'paralelo' && country) { const p = val(country + '.economia.fx_paralelo'); if (p) return p; }
+  if (S.live.fx[cur]) return S.live.fx[cur].rate;
+  const c = Object.keys(DB.countries).find(k => DB.countries[k].cur === cur);
+  const v = c && val(c + '.economia.fx_eur');
+  if (v) return v;
+  return cur === 'USD' ? USD_FALLBACK : null;
+}
+export const toEur = (amount, cur, country) => { const r = fxRate(cur, country); return r ? amount / r : null; };
