@@ -18,13 +18,10 @@
     <div class="tit"><strong class="brand">Xeito Overland</strong><span id="net" class="pill">…</span></div>
     <div class="hdr-r"><button id="helpBtn" class="help-btn" aria-label="Ayuda de esta pantalla y guía">?</button><button id="instBtn" class="pri" hidden>Instalar app</button><select id="scnSel" aria-label="Escenario activo"></select></div>
   </div>
-  <nav class="scroll" id="tabs">
-    <a href="#panel">Panel</a><a href="#mapa">Mapa</a><a href="#ruta">Ruta</a><a href="#combustible">Combustible</a>
-    <a href="#presupuesto">Presupuesto</a><a href="#calendario">Calendario</a><a href="#fronteras">Fronteras</a><a href="#escenarios">Escenarios</a>
-    <a href="#gastos">Gastos</a><a href="#paises">Países</a><a href="#vehiculo">Vehículo</a><a href="#mantenimiento">Mantenimiento</a><a href="#datos">Datos</a>
-  </nav>
+  <nav id="tabs" aria-label="Pantallas de la sección"></nav>
 </header>
 <main id="main"><p class="muted">Cargando…</p></main>
+<nav id="secs" aria-label="Secciones"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="vendor/leaflet.js"></script>
 <script type="module" src="js/main.js"></script>

@@ -190,3 +190,17 @@ test('mantenimiento: el plan R alarga los intervalos y el aviso cae en su tramo'
   assert.equal(due[0].atKm, 1000);
   assert.equal(due[0].where, 'B → C');
 });
+
+import {tripNow, kmBefore} from '../js/trip.js';
+
+test('en ruta: km hechos, gasolinera siguiente y aviso si no llegas', () => {
+  const sc = newScenario(DB.routes.find(r => r.id === 'R_TRANS'));
+  const R = compute(sc), usable = R.cap - S.vehicle.reserve;
+  const T0 = tripNow(R, 0, R.cap, usable);
+  assert.equal(T0.km, 0);
+  assert.ok(T0.fuelNext && T0.toFuel > 0);
+  const mid = Math.floor(R.legs.length / 2), T = tripNow(R, mid, S.vehicle.reserve, usable);
+  assert.equal(T.km, kmBefore(R.legs, mid));
+  assert.ok(Math.abs(T.km + T.left - R.kmTotal) < 1e-6);
+  if (T.need > 0) assert.equal(T.fuelState, 'no'); // con solo la reserva no se llega a ningún sitio
+});

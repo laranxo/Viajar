@@ -69,6 +69,12 @@ export const HELP = {
     tips: ['Largo y alto cuentan para el precio de los ferris; alto, ancho y peso, para las rutas de camión.'],
     tour: 'inicio'
   },
+  enruta: {
+    what: 'La pantalla del día durante el viaje: dónde estás, la siguiente parada, si llegas a la próxima gasolinera segura, la próxima frontera y el mantenimiento que toca.',
+    steps: ['Elige en «Estoy en» la parada donde estás o pulsa «Llegué ▶» al llegar a cada una.', 'Si sabes los litros que llevas, apúntalos: si no, se usan los de la simulación.', 'Mira el aviso de gasóleo: verde llegas con margen, naranja justo, rojo no llegas.'],
+    tips: ['Se guarda por escenario y funciona sin conexión.', 'Autonomía = litros por encima de la reserva ÷ consumo medio de la ruta.'],
+    tour: 'enruta'
+  },
   mantenimiento: {
     what: 'Avisos de mantenimiento por kilómetros del vehículo activo, con el plan del manual Iveco y los recambios de cada tarea. Te dice qué toca antes de salir y en qué km del viaje.',
     steps: ['Apunta los kilómetros del cuentakilómetros de hoy.', 'En cada tarea pon a qué km (y fecha) se hizo por última vez.', 'Al hacer una tarea, pulsa «Hecho hoy».', 'Mira «Toca durante el viaje»: en qué km y tramo vence cada tarea y qué recambios llevar.'],

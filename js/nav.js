@@ -1,0 +1,29 @@
+// Menú: 4 secciones fijas abajo y, arriba, las pantallas de la sección activa.
+import {html} from './html.js';
+
+/** Secciones del menú y sus pantallas, en orden. Cada pantalla está en una sola sección. */
+export const SECTIONS = [
+  {id: 'plan', label: 'Planificar', icon: '🗺️', tabs: ['panel', 'ruta', 'mapa', 'presupuesto', 'escenarios']},
+  {id: 'viaje', label: 'Viaje', icon: '🧭', tabs: ['enruta', 'calendario', 'fronteras', 'gastos']},
+  {id: 'veh', label: 'Vehículo', icon: '🚚', tabs: ['vehiculo', 'combustible', 'mantenimiento']},
+  {id: 'datos', label: 'Datos', icon: '📚', tabs: ['paises', 'datos', 'guia']}
+];
+export const TAB_LABEL = {panel: 'Panel', ruta: 'Ruta', mapa: 'Mapa', presupuesto: 'Presupuesto', escenarios: 'Escenarios',
+  enruta: 'En ruta', calendario: 'Calendario', fronteras: 'Fronteras', gastos: 'Gastos',
+  vehiculo: 'Vehículo', combustible: 'Combustible', mantenimiento: 'Mantenimiento',
+  paises: 'Países', datos: 'Datos', guia: 'Guía'};
+
+export const sectionOf = tab => SECTIONS.find(s => s.tabs.includes(tab)) || SECTIONS[0];
+
+/** Última pantalla abierta en cada sección, para volver a ella al tocar la sección. */
+const lastTab = {};
+
+/** Pinta las pantallas de la sección (arriba) y marca la sección activa (abajo). */
+export function drawNav(tab, available) {
+  const sec = sectionOf(tab);
+  lastTab[sec.id] = tab;
+  document.getElementById('tabs').innerHTML = String(html`${sec.tabs.filter(t => available[t]).map(t =>
+    html`<a href="#${t}" class="${t === tab ? 'on' : ''}">${TAB_LABEL[t]}</a>`)}`);
+  document.getElementById('secs').innerHTML = String(html`${SECTIONS.map(s =>
+    html`<a href="#${lastTab[s.id] && available[lastTab[s.id]] ? lastTab[s.id] : s.tabs.find(t => available[t])}" class="${s === sec ? 'on' : ''}"><span aria-hidden="true">${s.icon}</span>${s.label}</a>`)}`);
+}

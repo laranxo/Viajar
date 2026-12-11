@@ -46,6 +46,12 @@ export const TUTORIALS = {
     {tab: 'gastos', sel: '#e_l', text: 'Si es gasóleo, pon los litros: así sale tu consumo real.'},
     {tab: 'gastos', sel: '#exf button.pri', text: '«Apuntar» y listo. Arriba verás lo gastado, el gasto por día y la previsión final al ritmo real.'}
   ]},
+  enruta: {title: 'Usar la app durante el viaje', steps: [
+    {tab: 'enruta', sel: '#secs', text: 'Abajo, las 4 secciones: Planificar, Viaje, Vehículo y Datos. Arriba, las pantallas de la sección.'},
+    {tab: 'enruta', sel: '#tr_i', text: 'La parada donde estás. Al llegar a la siguiente, pulsa «Llegué ▶».'},
+    {tab: 'enruta', sel: '#tr_l', text: 'Los litros que llevas, si los sabes. Si no, se usan los de la simulación.'},
+    {tab: 'enruta', sel: '.kpis', text: 'Km hechos, los que quedan y tu autonomía real con lo que llevas.'}
+  ]},
   paises: {title: 'Revisar y corregir datos de un país', steps: [
     {tab: 'paises', sel: 'select', text: 'Elige el país.'},
     {tab: 'paises', sel: '.st', text: 'Cada dato lleva estado (confirmado, estimado, contradictorio, pendiente o usuario), fuente y fecha.'},

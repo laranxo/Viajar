@@ -3,6 +3,7 @@ import {S, DB, loadState, loadDB, save, newScenario} from './model.js';
 import {updateAll} from './online.js';
 import {setRenderer, handler, render, commit} from './events.js';
 import {$, toast, shortName} from './util.js';
+import {drawNav} from './nav.js';
 import {initInstall, promptInstall, onInstallChange, canInstall} from './install.js';
 import * as panel from './views/panel.js';
 import * as mapa from './views/mapa.js';
@@ -15,6 +16,7 @@ import * as gastos from './views/gastos.js';
 import * as paises from './views/paises.js';
 import * as vehiculo from './views/vehiculo.js';
 import * as mantenimiento from './views/mantenimiento.js';
+import * as enruta from './views/enruta.js';
 import * as datos from './views/datos.js';
 import * as guia from './views/guia.js';
 import * as fronteras from './views/fronteras.js';
@@ -22,7 +24,7 @@ import {openHelp} from './help.js';
 import {refreshTour, tourActive, startTour} from './tour.js';
 import {html} from './html.js';
 
-const VIEWS = {panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia};
+const VIEWS = {enruta, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia};
 let current = null;
 
 function draw() {
@@ -30,8 +32,7 @@ function draw() {
   const v = VIEWS[name];
   if (current && current !== v) current.leave?.();
   current = v;
-  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + name));
-  document.querySelector('#tabs a.on')?.scrollIntoView({inline: 'nearest', block: 'nearest'});
+  drawNav(name, VIEWS);
   $('#scnSel').innerHTML = S.scenarios.map(s => `<option value="${s.id}" ${s.id === S.active ? 'selected' : ''}></option>`).join('');
   [...$('#scnSel').options].forEach((o, i) => { o.textContent = shortName(S.scenarios[i].name); o.title = S.scenarios[i].name; });
   $('#net').textContent = navigator.onLine ? 'con conexión' : 'sin conexión';

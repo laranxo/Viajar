@@ -28,7 +28,7 @@ export const defaultSettings = () => ({
 const emptyState = () => ({
   v: 1, vehicles: [], vehicleId: null, settings: defaultSettings(), scenarios: [], active: null, expenses: [],
   overrides: {}, edit: {ferries: {}, borders: {}, places: {}}, customData: [], customFerries: [], customBorders: [], customPlaces: [],
-  layers: [], plan: null, checks: {}, live: {fx: {}, fxHistory: [], osrm: {}, lastUpdate: null}, dbHistory: []
+  layers: [], plan: null, checks: {}, trip: {}, live: {fx: {}, fxHistory: [], osrm: {}, lastUpdate: null}, dbHistory: []
 });
 
 /** Base de datos efectiva (base + ediciones del usuario). */
