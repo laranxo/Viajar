@@ -4,12 +4,12 @@ import {html} from './html.js';
 /** Secciones del menú y sus pantallas, en orden. Cada pantalla está en una sola sección. */
 export const SECTIONS = [
   {id: 'plan', label: 'Planificar', icon: '🗺️', tabs: ['panel', 'ruta', 'mapa', 'presupuesto', 'escenarios']},
-  {id: 'viaje', label: 'Viaje', icon: '🧭', tabs: ['enruta', 'calendario', 'fronteras', 'gastos']},
+  {id: 'viaje', label: 'Viaje', icon: '🧭', tabs: ['enruta', 'diario', 'gastos', 'calendario', 'fronteras']},
   {id: 'veh', label: 'Vehículo', icon: '🚚', tabs: ['vehiculo', 'combustible', 'mantenimiento']},
   {id: 'datos', label: 'Datos', icon: '📚', tabs: ['paises', 'datos', 'guia']}
 ];
 export const TAB_LABEL = {panel: 'Panel', ruta: 'Ruta', mapa: 'Mapa', presupuesto: 'Presupuesto', escenarios: 'Escenarios',
-  enruta: 'En ruta', calendario: 'Calendario', fronteras: 'Fronteras', gastos: 'Gastos',
+  enruta: 'En ruta', diario: 'Diario', calendario: 'Calendario', fronteras: 'Fronteras', gastos: 'Gastos',
   vehiculo: 'Vehículo', combustible: 'Combustible', mantenimiento: 'Mantenimiento',
   paises: 'Países', datos: 'Datos', guia: 'Guía'};
 

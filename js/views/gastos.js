@@ -1,12 +1,13 @@
 // Gastos reales: apuntes, comparación con lo previsto, previsión al ritmo real, CSV.
 import {html} from '../html.js';
-import {S, CATS, TERRAINS, currencies, scn, cname, fxRate, val} from '../model.js';
+import {S, TERRAINS, currencies, journal, scn, cname, fxRate, val} from '../model.js';
+import {INCOME_CATS, PAY, expenseCats, catName, entriesOf, daysOf} from '../journal.js';
 import {dayRates} from '../online.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
 import {kpi, countryOptions, options} from '../components.js';
 import {on, commit} from '../events.js';
-import {$, eur, fmt, sum, today, uid, toast} from '../util.js';
+import {$, eur, fmt, sum, today, uid, toast, here, shortName} from '../util.js';
 
 
 /** Gasto real por día, días transcurridos y previsión del total al ritmo real. */
@@ -19,41 +20,56 @@ export function spending(expenses, plannedDays) {
 }
 
 export function view() {
-  const R = compute(scn()), ex = [...S.expenses].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  const g = spending(ex, R.totalDays), byCat = {};
+  const J = journal(), st = S.settings, sc = S.scenarios.find(x => x.id === J.scenario) || scn(), R = compute(sc);
+  const all = entriesOf(J.id).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const ex = all.filter(e => e.kind !== 'ingreso'), inc = all.filter(e => e.kind === 'ingreso');
+  const g = spending(ex, R.totalDays), byCat = {}, earned = sum(inc.map(e => e.eur));
   ex.forEach(e => { byCat[e.cat] = (byCat[e.cat] || 0) + (+e.eur || 0); });
-  return html`<h1>Gastos reales</h1>
+  const ECATS = expenseCats(st), custom = Object.entries(st.customCats || {});
+  return html`<h1>Gastos e ingresos <span class="small muted">· ${J.name}</span></h1>
   <div class="kpis">
     ${kpi(eur(g.spent), `gastado (${ex.length} apuntes)`)}${kpi(eur(g.perDay), `real por día (${g.days} días)`)}
     ${kpi(eur(R.total / R.totalDays), 'previsto por día')}${kpi(eur(g.forecast), 'previsión final al ritmo real')}
-    ${kpi(eur(g.forecast - R.total), 'desviación prevista')}${S.settings.budget ? kpi(eur(S.settings.budget - g.spent), 'dinero restante') : ''}
+    ${kpi(eur(g.forecast - R.total), 'desviación prevista')}${earned ? kpi(eur(earned - g.spent), `balance (ingresos ${eur(earned)})`) : ''}
+    ${st.budget ? kpi(eur(st.budget + earned - g.spent), 'dinero restante') : ''}
   </div>
   <form id="exf" class="card" data-sub="expense"><div class="row">
     <div><label for="e_date">Fecha</label><input type="date" id="e_date" value="${today()}" required></div>
-    <div><label for="e_c">País</label><select id="e_c">${countryOptions()}</select></div>
-    <div><label for="e_city">Ciudad</label><input id="e_city"></div>
-    <div><label for="e_cat">Categoría</label><select id="e_cat">${options(Object.entries(CATS))}</select></div>
-    <div><label for="e_amt">Importe</label><input type="number" step="0.01" id="e_amt" required></div>
+    <div><label for="e_cat">Partida</label><select id="e_cat"><optgroup label="Gastos">${options(Object.entries(ECATS))}</optgroup><optgroup label="Ingresos">${options(Object.entries(INCOME_CATS))}</optgroup></select></div>
+    <div><label for="e_amt">Importe</label><input type="number" step="0.01" inputmode="decimal" id="e_amt" required></div>
     <div><label for="e_cur">Moneda</label><select id="e_cur">${options(currencies().map(c => [c, c]))}</select></div>
-    <div><label for="e_rate">Cambio (por 1 €, vacío = actual)</label><input type="number" step="0.0001" id="e_rate"></div>
-    <div><label for="e_l">Litros (si es gasóleo)</label><input type="number" step="0.1" id="e_l"></div>
+    <div><label for="e_c">País</label><select id="e_c">${countryOptions(all[0]?.country || daysOf(J.id).at(-1)?.country)}</select></div>
+    <div><label for="e_pay">Pago</label><select id="e_pay">${options(Object.entries(PAY))}</select></div>
+    <div><label for="e_city">Ciudad o sitio</label><input id="e_city"></div>
+    <div><label for="e_rate">Cambio (por 1 €)</label><input type="number" step="0.0001" id="e_rate" placeholder="automático"></div>
+    <div class="wide-field"><label for="e_n">Observaciones</label><input id="e_n"></div>
+  </div>
+  <details class="fx"><summary class="small">⛽ Datos del repostaje (para el consumo real)</summary><div class="row">
+    <div><label for="e_l">Litros</label><input type="number" step="0.1" inputmode="decimal" id="e_l"></div>
     <div><label for="e_odo">Km del cuentakilómetros</label><input type="number" inputmode="numeric" id="e_odo"></div>
     <div><label for="e_full">¿Depósito lleno?</label><select id="e_full">${options([['1', 'Sí, lleno'], ['0', 'No']])}</select></div>
     <div><label for="e_ter">Terreno desde el último lleno</label><select id="e_ter">${options([['', 'Mezcla / no sé'], ...Object.entries(TERRAINS).filter(([k]) => k !== 'ferry')])}</select></div>
-    <div style="flex:1 1 200px"><label for="e_n">Observaciones</label><input id="e_n" style="width:100%"></div>
-    <div><label class="btn" for="e_photo">📷 Foto del ticket</label><input type="file" id="e_photo" accept="image/*" capture="environment" data-ch="photoPick" hidden> <span id="e_ph" class="small muted">${pending ? '✓ foto lista' : ''}</span></div>
+  </div></details>
+  <div class="btns">
+    <label class="btn" for="e_photo">📷 Ticket</label><input type="file" id="e_photo" accept="image/*" capture="environment" data-ch="photoPick" hidden>
+    <label class="btn"><input type="checkbox" id="e_loc"> 📍 Ubicación</label>
     <button class="pri">Apuntar</button>
-  </div></form>
-  <h2>Real frente a previsto</h2>
-  <div class="scroll"><table><thead><tr><th>Categoría</th><th class="n">Real</th><th class="n">Previsto</th></tr></thead><tbody>
-  ${Object.keys(CATS).map(k => html`<tr><td>${CATS[k]}</td><td class="n">${eur(byCat[k] || 0)}</td><td class="n">${eur(R.cost[k])}</td></tr>`)}
+  </div><span id="e_ph" class="small muted">${pending ? '✓ foto lista' : ''}</span></form>
+  <details class="card"><summary class="small">Partidas propias (${custom.length})</summary>
+    <div class="btns"><input id="cc_name" placeholder="p. ej. Excursiones, Regalos"><button class="sm" data-act="catAdd">Añadir</button></div>
+    ${custom.length ? html`<p class="small">${custom.map(([k, n]) => html`${n} <button class="sm" data-act="catDel" data-k="${k}" aria-label="Quitar partida">✕</button> `)}</p>` : ''}
+  </details>
+  <h2>Real frente a previsto <span class="small muted">· ${shortName(sc.name)}</span></h2>
+  <div class="scroll"><table><thead><tr><th>Partida</th><th class="n">Real</th><th class="n">Previsto</th></tr></thead><tbody>
+  ${Object.keys(ECATS).filter(k => byCat[k] || R.cost[k]).map(k => html`<tr><td>${ECATS[k]}</td><td class="n">${eur(byCat[k] || 0)}</td><td class="n">${R.cost[k] != null ? eur(R.cost[k]) : '—'}</td></tr>`)}
   </tbody></table></div>
-  <h2>Apuntes</h2>
-  <div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>País</th><th>Categoría</th><th class="n">Importe</th><th class="n">€</th><th>Notas</th></tr></thead><tbody>
-  ${ex.map(e => html`<tr><td><span class="tt">${e.date}</span><button class="sm" data-act="expDel" data-id="${e.id}" aria-label="Borrar gasto">✕</button></td><td>${cname(e.country)} ${e.city || ''}</td><td>${CATS[e.cat] || e.cat}</td><td class="n">${fmt(e.amount, 2)} ${e.cur}</td><td class="n">${eur(e.eur, 2)}</td><td class="wide">${e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}" aria-label="Ver foto del ticket">📷</button> ` : ''}${e.notes || ''}${e.cur !== 'EUR' ? html`<span class="small muted"> · cambio ${fmt(e.rate, 4)} ${RATE_TXT[e.rateKind] || ''}</span>` : ''}${e.liters ? ` · ${fmt(e.liters, 1)} l` : ''}${e.odo ? ` · ${fmt(e.odo)} km${e.full === false ? ' (no lleno)' : ''}` : ''}</td></tr>`)}
+  <h2>Apuntes (${all.length})</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Partida</th><th class="n">€</th><th class="n">Importe</th><th>País</th><th>Pago</th><th>Notas</th></tr></thead><tbody>
+  ${all.map(e => html`<tr class="${e.kind === 'ingreso' ? 'inc' : ''}"><td><span class="tt">${e.date}</span><button class="sm" data-act="expDel" data-id="${e.id}" aria-label="Borrar apunte">✕</button></td><td>${e.kind === 'ingreso' ? '＋ ' : ''}${catName(e, st)}</td><td class="n">${eur(e.eur, 2)}</td><td class="n">${fmt(e.amount, 2)} ${e.cur}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${PAY[e.pay] || ''}</td>
+    <td class="wide">${e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}" aria-label="Ver foto del ticket">📷</button> ` : ''}${e.lat != null ? html`<a href="geo:${e.lat},${e.lon}?q=${e.lat},${e.lon}">📍</a> ` : ''}${e.notes || ''}${e.cur !== 'EUR' ? html`<span class="small muted"> · cambio ${fmt(e.rate, 4)} ${RATE_TXT[e.rateKind] || ''}</span>` : ''}${e.liters ? ` · ${fmt(e.liters, 1)} l` : ''}${e.odo ? ` · ${fmt(e.odo)} km${e.full === false ? ' (no lleno)' : ''}` : ''}</td></tr>`)}
   </tbody></table></div>
-  <div class="row"><button data-act="csvCopy">Copiar en CSV</button><label class="btn" for="csvin">Importar CSV</label><input type="file" id="csvin" data-ch="csvImport" accept=".csv,text/csv" hidden></div>
-  <p class="small muted">CSV: fecha;país(código);ciudad;categoría;importe;moneda;cambio;observaciones</p>`;
+  <div class="btns"><button class="sm" data-act="csvCopy">Copiar en CSV</button><label class="btn" for="csvin">Importar CSV</label><input type="file" id="csvin" data-ch="csvImport" accept=".csv,text/csv" hidden></div>
+  <p class="small muted">CSV: fecha; país (código); ciudad; partida; importe; moneda; cambio; observaciones; tipo; pago. Para analizar en Excel, mejor «Exportar» en Diario.</p>`;
 }
 
 /** Origen del cambio de cada gasto. */
@@ -79,10 +95,14 @@ export async function rateFor({date, country, cur, rate}, online = navigator.onL
   return {rate: fxRate(cur, country), rateKind: 'pendiente'};
 }
 
-async function addExpense({date, country, city, cat, amount, cur, rate, liters, odo, full, terrain, notes}, photo = null) {
+/** Apunte nuevo (gasto o ingreso, según la partida) en el diario activo. */
+export async function addExpense({date, country, city, cat, amount, cur, rate, liters, odo, full, terrain, notes, pay, pos, kind}, photo = null) {
   const r = await rateFor({date, country, cur, rate});
-  const e = {id: uid(), date, country, city, cat: CATS[cat] ? cat : 'imprevistos', amount, cur, rate: r.rate, rateKind: r.rateKind,
-    eur: r.rate ? amount / r.rate : null, liters: liters || null, notes, photo: !!photo};
+  const income = kind === 'ingreso' || !!INCOME_CATS[cat];
+  const known = income ? INCOME_CATS : expenseCats(S.settings);
+  const e = {id: uid(), journal: journal().id, kind: income ? 'ingreso' : 'gasto', date, country, city,
+    cat: known[cat] ? cat : income ? 'otros_ing' : 'imprevistos', amount, cur, rate: r.rate, rateKind: r.rateKind,
+    eur: r.rate ? amount / r.rate : null, liters: liters || null, notes, photo: !!photo, pay: PAY[pay] ? pay : null, ...(pos || {})};
   if (liters && odo) Object.assign(e, {odo, full: full !== false, terrain: terrain || null});
   // el cuentakilómetros del repostaje alimenta el mantenimiento si es más reciente
   const m = S.vehicle.maint;
@@ -91,11 +111,12 @@ async function addExpense({date, country, city, cat, amount, cur, rate, liters, 
   S.expenses.push(e);
 }
 on('submit', 'expense', async () => {
+  const pos = $('#e_loc').checked ? await here() : null;
   await addExpense({date: $('#e_date').value, country: $('#e_c').value, city: $('#e_city').value, cat: $('#e_cat').value, amount: +$('#e_amt').value,
-    cur: $('#e_cur').value, rate: +$('#e_rate').value || null, liters: +$('#e_l').value || null,
+    cur: $('#e_cur').value, rate: +$('#e_rate').value || null, liters: +$('#e_l').value || null, pay: $('#e_pay').value, pos,
     odo: +$('#e_odo').value || null, full: $('#e_full').value === '1', terrain: $('#e_ter').value, notes: $('#e_n').value}, pending);
   pending = null;
-  toast('Gasto apuntado.');
+  toast(INCOME_CATS[$('#e_cat').value] ? 'Ingreso apuntado.' : 'Gasto apuntado.');
   return commit();
 });
 on('change', 'photoPick', async el => {
@@ -108,7 +129,7 @@ on('click', 'photoSee', async el => {
 });
 on('click', 'expDel', async el => { S.expenses = S.expenses.filter(x => x.id !== el.dataset.id); await delPhoto(el.dataset.id); return commit(); });
 on('click', 'csvCopy', async () => {
-  const csv = S.expenses.map(e => [e.date, e.country, e.city, e.cat, e.amount, e.cur, e.rate, (e.notes || '').replace(/;/g, ',')].join(';')).join('\n');
+  const csv = entriesOf(journal().id).map(e => [e.date, e.country, e.city, e.cat, e.amount, e.cur, e.rate, (e.notes || '').replace(/;/g, ','), e.kind, e.pay || ''].join(';')).join('\n');
   try { await navigator.clipboard.writeText(csv); toast('CSV copiado.'); } catch { toast('No se pudo copiar.'); }
 });
 on('change', 'csvImport', async el => {
@@ -116,11 +137,26 @@ on('change', 'csvImport', async el => {
   let n = 0;
   const rows = [];
   (await f.text()).split(/\r?\n/).forEach(line => {
-    const [date, country, city, cat, amount, cur, rate, notes] = line.split(';');
+    const [date, country, city, cat, amount, cur, rate, notes, kind, pay] = line.split(';');
     if (!cur || isNaN(+amount)) return;
-    rows.push({date, country, city, cat, amount: +amount, cur, rate: +rate || null, notes: notes || ''});
+    rows.push({date, country, city, cat, amount: +amount, cur, rate: +rate || null, notes: notes || '', kind, pay});
   });
   for (const r of rows) { await addExpense(r); n++; }
   toast(`${n} gastos importados.`);
+  return commit();
+});
+
+/* ---------- Partidas propias ---------- */
+on('click', 'catAdd', () => {
+  const name = $('#cc_name').value.trim(); if (!name) return;
+  S.settings.customCats ??= {};
+  S.settings.customCats['u_' + uid()] = name;
+  return commit();
+});
+on('click', 'catDel', el => {
+  const k = el.dataset.k, used = S.expenses.filter(e => e.cat === k).length;
+  if (used && !confirm(`«${S.settings.customCats[k]}» tiene ${used} apuntes: pasarán a Imprevistos. ¿Quitarla?`)) return;
+  S.expenses.forEach(e => { if (e.cat === k) e.cat = 'imprevistos'; });
+  delete S.settings.customCats[k];
   return commit();
 });

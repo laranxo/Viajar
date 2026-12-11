@@ -1,7 +1,8 @@
 // Mapa con capas a elegir, buscador de lugares, planificador por paradas y GPX para OsmAnd.
 // Fondos, búsqueda y rutas necesitan conexión; lo demás funciona sin ella.
 import {html} from '../html.js';
-import {S, DB, scn, cname, allPlaces, save, newScenario} from '../model.js';
+import {S, DB, scn, journal, cname, allPlaces, save, newScenario} from '../model.js';
+import {daysOf, daysWithKm, SLEEP} from '../journal.js';
 import {compute, dieselEur} from '../calc.js';
 import {legKey, cachedRoute, findFerry, nearestCountry, fuelPoints} from '../geo.js';
 import {routePair, searchPlaces, reverseGeocode} from '../online.js';
@@ -18,9 +19,9 @@ const BASES = {
   'Satélite (Esri World Imagery)': ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', 'Imágenes © Esri, Maxar, Earthstar Geographics', 19]
 };
 const OFFLINE_BASE = 'Sin conexión (solo fronteras)';
-const LAYERS = ['Ruta del escenario', 'Ruta planificada', 'Lugares (ciudades, puertos, fronteras)', 'Ferris', 'Estado de fronteras', 'Precio del gasóleo por país', 'Repostajes simulados', 'Capas importadas (GPX/KML)', 'Gasolineras conocidas (Sáhara, Mauritania)', 'Carreteras y poblaciones (zonas guardadas)'];
-const DEFAULT_LAYERS = [0, 1, 2, 4, 6, 7, 8, 9].map(i => LAYERS[i]);
-const COLORS = {route: '#c4621d', plan: '#7b2cbf', ferry: '#2b6cb0', open: '#2e7d4f', closed: '#b3261e', refuel: '#e8a23a', user: '#0f766e', city: '#2b2a26'};
+const LAYERS = ['Ruta del escenario', 'Ruta planificada', 'Lugares (ciudades, puertos, fronteras)', 'Ferris', 'Estado de fronteras', 'Precio del gasóleo por país', 'Repostajes simulados', 'Capas importadas (GPX/KML)', 'Gasolineras conocidas (Sáhara, Mauritania)', 'Carreteras y poblaciones (zonas guardadas)', 'Viaje real (pernoctas del diario)'];
+const DEFAULT_LAYERS = [0, 1, 2, 4, 6, 7, 8, 9, 10].map(i => LAYERS[i]);
+const COLORS = {real: '#b5179e', route: '#c4621d', plan: '#7b2cbf', ferry: '#2b6cb0', open: '#2e7d4f', closed: '#b3261e', refuel: '#e8a23a', user: '#0f766e', city: '#2b2a26'};
 
 let map = null, results = [];
 const plan = () => (S.plan ??= {stops: [], legs: [], engine: 'osrm'});
@@ -74,7 +75,8 @@ const polygons = (iso, fn) => getWorld().filter(c => c.iso === iso || !iso).forE
 function buildLayers(L) {
   const R = compute(scn()), P = plan();
   const g = Object.fromEntries(LAYERS.map(n => [n, L.layerGroup()]));
-  const [route, planned, places, ferries, borders, fuel, refuels, user, stations, offline] = LAYERS.map(n => g[n]);
+  const [route, planned, places, ferries, borders, fuel, refuels, user, stations, offline, real] = LAYERS.map(n => g[n]);
+  drawJournal(L, real);
   drawSavedZones(L, offline);
   fuelPoints().forEach(p => stations.addLayer(dot(L, p.lat, p.lon, p.diesel === 'sí' ? COLORS.refuel : '#8a8577', 5)
     .bindPopup(html`<b>⛽ ${p.name}</b><br>Gasóleo: ${p.diesel}${p.approx ? ' · posición aproximada' : ''}<br>${p.notes}<br><span class="small">${p.source_name} (${p.consulted})</span>`.toString())));
@@ -105,6 +107,14 @@ function buildLayers(L) {
     ly.pts.forEach(p => user.addLayer(dot(L, p.lat, p.lon, COLORS.user).bindPopup(popupPlace({name: p.name || ly.name, lat: p.lat, lon: p.lon, country: nearestCountry(p.lat, p.lon), type: 'importado'}))));
   });
   return g;
+}
+
+/** Pernoctas del diario activo en orden de fecha, unidas por una línea. */
+function drawJournal(L, group) {
+  const pts = daysWithKm(daysOf(journal().id)).filter(d => d.place?.lat != null);
+  if (pts.length > 1) group.addLayer(L.polyline(pts.map(d => [d.place.lat, d.place.lon]), {color: COLORS.real, weight: 3, opacity: .8}));
+  pts.forEach(d => group.addLayer(dot(L, d.place.lat, d.place.lon, COLORS.real, 6)
+    .bindPopup(`<b>${esc(d.date)}</b> · ${esc(SLEEP[d.place.kind] || '')}<br>${esc(d.place.name || '')}${d.km ? `<br>${fmt(d.km)} km ese día` : ''}${d.notes ? `<br>${esc(d.notes)}` : ''}`)));
 }
 
 export async function after() {

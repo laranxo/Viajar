@@ -22,13 +22,13 @@ export const defaultVehicle = () => ({
 export const defaultSettings = () => ({
   nationality: 'ES', start: today(), fxMode: 'oficial', initialFuel: 500, budget: null,
   defFood: 12, defCamp: 10, defOther: 5, defFuelEur: 1.4, maintKm: 0, healthDay: 0, bankPct: 0, contingency: 0,
-  dzEscort: true, greenCard: [], offlineZones: [], orsKey: '', mapBase: null, mapLayers: null,
+  dzEscort: true, customCats: {}, charts: null, greenCard: [], offlineZones: [], orsKey: '', mapBase: null, mapLayers: null,
   hyp: {opt: {fuel: 0.95, life: 0.9, km: 1.0, extra: 0}, pro: {fuel: 1, life: 1, km: 1, extra: 0}, des: {fuel: 1.15, life: 1.15, km: 1.1, extra: 1500}}
 });
 const emptyState = () => ({
   v: 1, vehicles: [], vehicleId: null, settings: defaultSettings(), scenarios: [], active: null, expenses: [],
   overrides: {}, edit: {ferries: {}, borders: {}, places: {}}, customData: [], customCountries: {}, customFerries: [], customBorders: [], customPlaces: [],
-  layers: [], plan: null, checks: {}, trip: {}, live: {fx: {}, fxHistory: [], osrm: {}, lastUpdate: null}, dbHistory: []
+  layers: [], plan: null, checks: {}, trip: {}, journals: [], journalId: null, days: [], live: {fx: {}, fxHistory: [], osrm: {}, lastUpdate: null}, dbHistory: []
 });
 
 /** Base de datos efectiva (base + ediciones del usuario). */
@@ -55,6 +55,10 @@ function normalize(s) {
   Object.defineProperty(st, 'vehicle', {get() { return this.vehicles.find(v => v.id === this.vehicleId) || this.vehicles[0]; }, enumerable: false, configurable: true});
   st.edit = Object.assign({ferries: {}, borders: {}, places: {}}, st.edit);
   st.live = Object.assign({fx: {}, fxHistory: [], osrm: {}, lastUpdate: null}, st.live);
+  // diario de viaje: siempre hay al menos un diario y cada apunte tiene diario y tipo (gasto o ingreso)
+  if (!st.journals.length) st.journals.push({id: 'j1', name: 'Mi viaje', scenario: null, created: today()});
+  if (!st.journals.some(j => j.id === st.journalId)) st.journalId = st.journals[0].id;
+  st.expenses.forEach(e => { e.journal ??= st.journals[0].id; e.kind ??= 'gasto'; });
   return st;
 }
 export async function loadState() { S = normalize(await store.get('state')); }
@@ -116,6 +120,8 @@ export const cname = c => DB?.countries[c]?.name || EXTRA_COUNTRIES[c] || c;
 export const currencies = () => [...new Set(['EUR', ...Object.values(DB?.countries || {}).map(x => x.cur).filter(Boolean), 'USD'])];
 export const ccur = c => DB?.countries[c]?.cur || 'EUR';
 export const isEurope = c => DB.countries[c]?.region === 'europa';
+/** Diario de viaje activo. */
+export const journal = () => S.journals.find(j => j.id === S.journalId) || S.journals[0];
 export const scn = () => S.scenarios.find(x => x.id === S.active) || S.scenarios[0];
 
 export function newScenario(route = DB.routes[0]) {

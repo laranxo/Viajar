@@ -1,0 +1,148 @@
+// Diario de viaje: diarios separados, registro de cada día (km y pernocta), resumen, gráficos configurables y exportación.
+import {html} from '../html.js';
+import {S, journal, cname} from '../model.js';
+import {kpi, options, countryOptions, chart} from '../components.js';
+import {on, commit, render} from '../events.js';
+import {$, eur, fmt, today, uid, toast, download, here} from '../util.js';
+import {GROUPS, METRICS, KINDS, SLEEP, INCOME_CATS, PAY, expenseCats, catName, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf} from '../journal.js';
+import {xlsx} from '../xlsx.js';
+import {toGpx} from '../gpx.js';
+
+const UNIT = {total: '€', perDay: '€/día', pct: '%'};
+let newName = false, spot = null;
+
+export function view() {
+  const J = journal(), E = entriesOf(J.id), D = daysOf(J.id), M = summary(E, D), st = S.settings;
+  const charts = st.charts ??= defaultCharts();
+  const lastDay = daysWithKm(D).at(-1);
+  const lastCountry = lastDay?.country || E.at(-1)?.country || 'MA';
+  return html`<h1>Diario <span class="small muted">· ${J.name}</span></h1>
+  <div class="card mgrid">
+    <div><label for="j_sel">Diario</label><select id="j_sel" data-ch="jSel">${options(S.journals.map(j => [j.id, j.name]), J.id)}</select></div>
+    <div><label for="j_sc">Comparar con escenario</label><select id="j_sc" data-ch="jScn">${options([['', '— el activo —'], ...S.scenarios.map(s => [s.id, s.name])], J.scenario || '')}</select></div>
+    <div class="btns"><button class="sm" data-act="jNew">＋ Diario</button>${S.journals.length > 1 ? html`<button class="sm" data-act="jDel" aria-label="Borrar diario">✕</button>` : ''}</div>
+  </div>
+  ${newName ? html`<form class="card btns" data-sub="jAdd"><input id="j_name" placeholder="Nombre, p. ej. Norte de África 2027" required><button class="pri sm">Crear</button></form>` : ''}
+
+  <h2>Hoy</h2>
+  <form id="dayf" class="card" data-sub="dayAdd"><div class="row">
+    <div><label for="d_date">Fecha</label><input type="date" id="d_date" value="${today()}" required></div>
+    <div><label for="d_odo">Km del cuentakilómetros</label><input type="number" inputmode="numeric" id="d_odo" placeholder="${lastDay?.odo || ''}"></div>
+    <div><label for="d_c">País</label><select id="d_c">${countryOptions(lastCountry)}</select></div>
+    <div><label for="d_kind">Dormimos en</label><select id="d_kind">${options(Object.entries(SLEEP))}</select></div>
+    <div><label for="d_name">Sitio</label><input id="d_name" placeholder="Nombre del camping o lugar"></div>
+    <div><label>Ubicación</label><button type="button" class="sm" data-act="daySpot">📍 ${spot ? `${spot.lat}, ${spot.lon}` : 'Tomar del móvil'}</button></div>
+    <div class="wide-field"><label for="d_n">Nota del día</label><input id="d_n"></div>
+    <button class="pri">Guardar día</button>
+  </div></form>
+
+  <div class="kpis">
+    ${kpi(eur(M.spent), `gastado en ${M.days} días`)}${kpi(eur(M.perDay), 'media por día')}
+    ${M.earned ? kpi(eur(M.earned), 'ingresos') : ''}${M.earned ? kpi(eur(M.balance), 'balance') : ''}
+    ${kpi(fmt(M.km) + ' km', `${fmt(M.kmPerDay)} km/día`)}${kpi(M.perKm != null ? eur(M.perKm, 2) : '—', 'gasto por km')}
+    ${kpi(M.fuelPerKm != null ? eur(M.fuelPerKm, 3) : '—', 'gasóleo por km')}${M.cash ? kpi(eur(M.cash), 'en efectivo') : ''}
+  </div>
+  ${Object.keys(M.nights).length ? html`<p class="small">Noches: ${Object.entries(M.nights).map(([k, n]) => `${SLEEP[k] || k} ${n}`).join(' · ')}</p>` : ''}
+
+  <h2>Gráficos</h2>
+  ${charts.map(c => chartCard(c, E, D))}
+  <div class="btns"><button class="sm" data-act="chAdd">＋ Gráfico</button></div>
+
+  ${M.byCountry.length ? html`<h2>Por país</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>País</th><th class="n">Días</th><th class="n">Gastado</th><th class="n">€/día</th><th class="n">km</th><th class="n">€/km</th><th class="n">Gasóleo/km</th><th class="n">l/100</th></tr></thead><tbody>
+  ${M.byCountry.map(x => html`<tr><td>${cname(x.c)}</td><td class="n">${x.days}</td><td class="n">${eur(x.spent)}</td><td class="n">${x.perDay != null ? eur(x.perDay) : '—'}</td><td class="n">${fmt(x.km)}</td><td class="n">${x.perKm != null ? eur(x.perKm, 2) : '—'}</td><td class="n">${x.fuelPerKm != null ? eur(x.fuelPerKm, 3) : '—'}</td><td class="n">${x.l100 != null ? fmt(x.l100, 1) : '—'}</td></tr>`)}
+  </tbody></table></div>` : ''}
+
+  <h2>Días (${D.length})</h2>
+  ${D.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th class="n">Km día</th><th class="n">Cuentakm</th><th>País</th><th>Noche</th><th>Nota</th></tr></thead><tbody>
+  ${daysWithKm(D).reverse().map(d => html`<tr><td><span class="tt">${d.date}</span><button class="sm" data-act="dayDel" data-id="${d.id}" aria-label="Borrar día">✕</button></td><td class="n">${d.km != null ? fmt(d.km) : '—'}</td><td class="n">${d.odo ? fmt(d.odo) : '—'}</td><td>${cname(d.country)}</td>
+    <td>${SLEEP[d.place?.kind] || ''}${d.place?.name ? ` · ${d.place.name}` : ''}${d.place?.lat != null ? html` <a href="geo:${d.place.lat},${d.place.lon}?q=${d.place.lat},${d.place.lon}">📍</a>` : ''}</td><td class="wide">${d.notes || ''}</td></tr>`)}
+  </tbody></table></div>` : html`<p class="small muted">Cada día, guarda los km del cuentakilómetros y dónde dormís: salen los km por día y por país, y el gasto por km.</p>`}
+
+  <h2>Exportar</h2>
+  <div class="btns"><button class="sm" data-act="jXlsx">Excel (días, apuntes, países)</button><button class="sm" data-act="jGpx">GPX de pernoctas</button></div>`;
+}
+
+function chartCard(c, E, D) {
+  const st = S.settings, cats = c.kind === 'ingreso' ? INCOME_CATS : c.kind === 'gasto' ? expenseCats(st) : {};
+  return html`<div class="card">
+  <div class="chart-cfg">
+    <select data-ch="chCfg" data-id="${c.id}" data-k="kind" aria-label="Qué">${options(Object.entries(KINDS), c.kind)}</select>
+    <select data-ch="chCfg" data-id="${c.id}" data-k="by" aria-label="Agrupar por">${options(Object.entries(GROUPS).map(([k, g]) => [k, 'Por ' + g.label.toLowerCase()]), c.by)}</select>
+    <select data-ch="chCfg" data-id="${c.id}" data-k="metric" aria-label="Medida">${options(Object.entries(METRICS), c.metric)}</select>
+    <button class="sm" data-act="chDel" data-id="${c.id}" aria-label="Quitar gráfico">✕</button>
+  </div>
+  ${c.kind !== 'balance' ? html`<select class="small" data-ch="chCfg" data-id="${c.id}" data-k="cat" aria-label="Partida">${options([['', 'Todas las partidas'], ...Object.entries(cats)], c.cat)}</select>` : ''}
+  ${chart(chartData(E, D, c, st), GROUPS[c.by]?.time, UNIT[c.metric])}
+  </div>`;
+}
+
+/* ---------- Diarios ---------- */
+on('change', 'jSel', el => { S.journalId = el.value; spot = null; return commit(); });
+on('change', 'jScn', el => { journal().scenario = el.value || null; return commit(); });
+on('click', 'jNew', () => { newName = !newName; render(); });
+on('submit', 'jAdd', () => {
+  const j = newJournal($('#j_name').value.trim() || 'Viaje');
+  S.journals.push(j); S.journalId = j.id; newName = false;
+  return commit();
+});
+on('click', 'jDel', () => {
+  const J = journal(), n = entriesOf(J.id).length + daysOf(J.id).length;
+  if (!confirm(`¿Borrar el diario «${J.name}» con sus ${n} apuntes y días?`)) return;
+  S.expenses = S.expenses.filter(e => e.journal !== J.id);
+  S.days = S.days.filter(d => d.journal !== J.id);
+  S.journals = S.journals.filter(j => j !== J); S.journalId = S.journals[0].id;
+  return commit();
+});
+
+/* ---------- Días ---------- */
+on('click', 'daySpot', async el => {
+  el.textContent = '📍 Buscando…';
+  spot = await here();
+  if (!spot) toast('No se pudo leer la ubicación (permiso o GPS).');
+  render();
+});
+on('submit', 'dayAdd', () => {
+  const odo = +$('#d_odo').value || null, date = $('#d_date').value;
+  S.days.push({id: uid(), journal: journal().id, date, odo, country: $('#d_c').value,
+    place: {name: $('#d_name').value.trim(), kind: $('#d_kind').value, ...(spot || {})}, notes: $('#d_n').value.trim()});
+  // el cuentakilómetros del día también alimenta el mantenimiento
+  const m = S.vehicle.maint;
+  if (odo && m && !(m.odo >= odo)) { m.odo = odo; m.odoDate = date; }
+  spot = null;
+  toast('Día guardado');
+  return commit();
+});
+on('click', 'dayDel', el => { if (!confirm('¿Borrar este día?')) return; S.days = S.days.filter(d => d.id !== el.dataset.id); return commit(); });
+
+/* ---------- Gráficos ---------- */
+const chartOf = id => S.settings.charts.find(c => c.id === id);
+on('change', 'chCfg', el => {
+  const c = chartOf(el.dataset.id); c[el.dataset.k] = el.value;
+  if (el.dataset.k === 'kind') c.cat = '';
+  return commit();
+});
+on('click', 'chAdd', () => { S.settings.charts.push({id: uid(), by: 'month', kind: 'gasto', metric: 'total', cat: ''}); return commit(); });
+on('click', 'chDel', el => { S.settings.charts = S.settings.charts.filter(c => c.id !== el.dataset.id); return commit(); });
+
+/* ---------- Exportar ---------- */
+const fileName = (J, ext) => `diario_${J.name.replace(/[^\p{L}\p{N}]+/gu, '_')}_${today()}.${ext}`;
+on('click', 'jXlsx', () => {
+  const J = journal(), E = entriesOf(J.id), D = daysOf(J.id), M = summary(E, D), st = S.settings;
+  const book = xlsx([
+    {name: 'Días', rows: [['Fecha', 'Cuentakilómetros', 'Km del día', 'País', 'Pernocta', 'Sitio', 'Latitud', 'Longitud', 'Nota'],
+      ...daysWithKm(D).map(d => [d.date, d.odo, d.km, cname(d.country), SLEEP[d.place?.kind] || '', d.place?.name || '', d.place?.lat, d.place?.lon, d.notes || ''])]},
+    {name: 'Apuntes', rows: [['Fecha', 'Tipo', 'Partida', 'País', 'Ciudad', 'Importe', 'Moneda', 'Cambio (por 1 €)', 'Euros', 'Forma de pago', 'Litros', 'Cuentakilómetros', 'Observaciones'],
+      ...[...E].sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(e => [e.date, e.kind === 'ingreso' ? 'Ingreso' : 'Gasto', catName(e, st), cname(e.country), e.city || '', e.amount, e.cur, e.rate, e.eur, PAY[e.pay] || '', e.liters, e.odo, e.notes || ''])]},
+    {name: 'Por país', rows: [['País', 'Días', 'Gastado (€)', '€/día', 'Km', '€/km', 'Gasóleo €/km', 'l/100 km'],
+      ...M.byCountry.map(x => [cname(x.c), x.days, x.spent, x.perDay, x.km, x.perKm, x.fuelPerKm, x.l100])]}
+  ]);
+  download(fileName(J, 'xlsx'), book, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+});
+on('click', 'jGpx', () => {
+  const J = journal(), pts = daysWithKm(daysOf(J.id)).filter(d => d.place?.lat != null);
+  if (!pts.length) return toast('Ningún día tiene ubicación: usa 📍 al guardar el día.');
+  const gpx = toGpx(J.name, [pts.map(d => [d.place.lon, d.place.lat])], pts.map(d => ({lat: d.place.lat, lon: d.place.lon, name: `${d.date} · ${d.place.name || SLEEP[d.place.kind] || ''}`, desc: d.notes})));
+  download(fileName(J, 'gpx'), gpx, 'application/gpx+xml');
+});
+

@@ -235,3 +235,37 @@ test('país añadido desde la app: el cálculo lee sus datos y deja pendiente lo
   assert.equal(insuranceCost('SN', 40, S.settings).periods, 2);
   delete S.customCountries.SN; S.customData = []; applyUserEdits();
 });
+
+import {chartData, summary, daysWithKm} from '../js/journal.js';
+import {xlsx, crc32, colName} from '../js/xlsx.js';
+
+test('diario: km por día, resumen por país y gráficos configurables', () => {
+  const days = [{date: '2027-01-02', odo: 1300, country: 'MA', place: {kind: 'libre'}}, {date: '2027-01-01', odo: 1000, country: 'MA', place: {kind: 'camping'}}, {date: '2027-01-03', odo: 1500, country: 'MR', place: {kind: 'camping'}}];
+  const E = [
+    {date: '2027-01-01', kind: 'gasto', cat: 'combustible', country: 'MA', eur: 60, liters: 66, pay: 'efectivo'},
+    {date: '2027-01-02', kind: 'gasto', cat: 'vida', country: 'MA', eur: 40, pay: 'tarjeta'},
+    {date: '2027-01-03', kind: 'gasto', cat: 'vida', country: 'MR', eur: 100},
+    {date: '2027-01-03', kind: 'ingreso', cat: 'trabajo', country: 'MR', eur: 50}
+  ];
+  assert.deepEqual(daysWithKm(days).map(d => d.km), [null, 300, 200]);
+  const M = summary(E, days);
+  assert.equal(M.spent, 200); assert.equal(M.earned, 50); assert.equal(M.balance, -150);
+  assert.equal(M.km, 500); assert.equal(M.days, 3); assert.equal(M.cash, 60);
+  assert.equal(M.nights.camping, 2);
+  const ma = M.byCountry.find(x => x.c === 'MA');
+  assert.equal(ma.km, 300); assert.equal(ma.perDay, 50); assert.equal(ma.fuelPerKm, 0.2); assert.equal(ma.l100, 22);
+  const pct = chartData(E, days, {by: 'cat', kind: 'gasto', metric: 'pct'}, S.settings);
+  assert.equal(Math.round(pct.find(r => r.label === 'Gastos de vida').v), 70);
+  const bal = chartData(E, days, {by: 'day', kind: 'balance', metric: 'total'}, S.settings);
+  assert.deepEqual(bal.map(r => r.v), [-60, -40, -50]);
+  const perDay = chartData(E, days, {by: 'country', kind: 'gasto', metric: 'perDay'}, S.settings);
+  assert.equal(perDay.find(r => r.label === 'Marruecos').v, 50);
+});
+
+test('excel: zip válido con CRC correcto y columnas A..ZZ', () => {
+  assert.equal(crc32(new TextEncoder().encode('hello')).toString(16), '3610a686');
+  assert.deepEqual([0, 25, 26, 701].map(colName), ['A', 'Z', 'AA', 'ZZ']);
+  const z = xlsx([{name: 'Días', rows: [['a', 'b'], [1, 'x & <y>']]}]);
+  assert.equal(new DataView(z.buffer).getUint32(0, true), 0x04034b50);
+  assert.equal(new DataView(z.buffer).getUint32(z.length - 22, true), 0x06054b50);
+});

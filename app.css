@@ -138,8 +138,8 @@ table.cmp .btns{justify-content:flex-end}table.cmp .btns>button{flex:0 0 auto}
 /* Todas las tablas apiladas del móvil en 4 columnas (etiqueta, valor, etiqueta, valor); el primer dato hace de título de la ficha */
 @media(max-width:600px){
   .stack tr{grid-template-columns:1fr 1fr;column-gap:10px;padding-block:6px}
-  .stack td{padding-inline-start:4.8em}
-  .stack td::before{width:4.5em;margin-inline-start:-4.8em}
+  .stack td{padding-inline-start:5.8em}
+  .stack td::before{width:5.5em;margin-inline-start:-5.8em}
   .stack td:first-child,.stack td.wide{grid-column:1/-1}
   .stack td:first-child{padding-inline-start:0;font-weight:600}
   .stack td:first-child::before{content:none}
@@ -153,3 +153,13 @@ table.cmp .btns{justify-content:flex-end}table.cmp .btns>button{flex:0 0 auto}
 #secs a span{font-size:19px;line-height:1}
 #secs a.on{color:#fff;background:#3a372f;box-shadow:inset 0 3px 0 var(--acc)}
 body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+/* Gráficos del diario */
+.bars .t i.neg{background:var(--bad)}
+svg.cols{width:100%;height:150px;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px}
+svg.cols rect{fill:var(--acc)}svg.cols rect.neg{fill:var(--bad)}
+.cols-x{display:flex;justify-content:space-between;margin-top:2px}
+.chart-cfg{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:4px;align-items:end;margin-bottom:6px}
+.chart-cfg select{width:100%;font-size:14px;padding:5px}
+@media(max-width:600px){.bars .b{grid-template-columns:7.5em 1fr 5.5em;font-size:13px}}
+.wide-field{flex:1 1 100%!important}.wide-field input{width:100%}
+p,.wide{overflow-wrap:anywhere}

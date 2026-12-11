@@ -1,7 +1,7 @@
 // Piezas de interfaz reutilizables.
 import {html, raw} from './html.js';
 import {CATS, DB, S, allPlaces, cname} from './model.js';
-import {eur, uid} from './util.js';
+import {eur, fmt, uid} from './util.js';
 
 export const badge = s => html`<span class="st st-${s}">${s}</span>`;
 export const kpi = (value, label) => html`<div class="kpi"><b>${value}</b><span>${label}</span></div>`;
@@ -65,4 +65,19 @@ export function sourcesTable(R, only) {
   ${curs.map(c => html`<tr><td>Cambio EUR → ${c}</td><td class="n">${S.live.fx[c].rate}</td><td>${badge('confirmado')}</td><td class="small wide">${link(S.live.fx[c].url, S.live.fx[c].src)} · ${S.live.fx[c].date} (automático al abrir con conexión)</td></tr>`)}
   ${only ? '' : html`<tr><td>Kilómetros de los tramos</td><td class="n">${R.legs.length}</td><td>${badge(kmSrc.estimado ? 'estimado' : 'confirmado')}</td><td class="small wide">${Object.entries(kmSrc).map(([k, n]) => `${n} × ${KM_SRC[k] || k}`).join(' · ')}</td></tr>`}
   </tbody></table></div></details>`;
+}
+
+/**
+ * Gráfico de un análisis: columnas en el tiempo (días, semanas, meses) o barras horizontales ordenadas.
+ * rows: [{label, v}]; unit: texto tras el valor (€, %, €/día). Los negativos (balance) van en rojo.
+ */
+export function chart(rows, time, unit) {
+  if (!rows.length) return html`<p class="small muted">Sin datos todavía.</p>`;
+  const max = Math.max(...rows.map(r => Math.abs(r.v)), 1e-9), val = v => `${fmt(v, Math.abs(v) >= 100 ? 0 : 1)} ${unit}`;
+  if (!time) return html`<div class="bars">${rows.map(r => html`<div class="b"><span>${r.label}</span><span class="t"><i class="${r.v < 0 ? 'neg' : ''}" style="width:${(Math.abs(r.v) / max * 100).toFixed(1)}%"></i></span><span class="n">${val(r.v)}</span></div>`)}</div>`;
+  const W = 100 / rows.length;
+  return html`<svg class="cols" viewBox="0 0 100 50" preserveAspectRatio="none" role="img" aria-label="Gráfico por fecha">${rows.map((r, i) => {
+    const h = Math.abs(r.v) / max * 46;
+    return html`<rect x="${(i * W + W * 0.1).toFixed(2)}" y="${(48 - h).toFixed(2)}" width="${(W * 0.8).toFixed(2)}" height="${h.toFixed(2)}" class="${r.v < 0 ? 'neg' : ''}"><title>${r.label}: ${val(r.v)}</title></rect>`;
+  })}</svg><div class="cols-x small muted"><span>${rows[0].label}</span><span>máx. ${val(rows.reduce((a, b) => Math.abs(b.v) > Math.abs(a.v) ? b : a).v)}</span><span>${rows.at(-1).label}</span></div>`;
 }

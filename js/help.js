@@ -52,8 +52,8 @@ export const HELP = {
     tour: null
   },
   gastos: {
-    what: 'Apunta lo que gastas de verdad durante el viaje y compáralo con lo previsto.',
-    steps: ['Rellena fecha, país, categoría, importe y moneda, y pulsa «Apuntar».', 'Si repostas, pon los litros, los km del cuentakilómetros y si llenaste: con dos llenos seguidos sale tu consumo real (en Combustible) y los km pasan a Mantenimiento.', 'Mira la previsión final al ritmo real y la desviación.'],
+    what: 'Apunta gastos e ingresos del diario activo y compáralos con lo previsto.',
+    steps: ['Elige la partida (las de ingresos van al final de la lista), importe, moneda, país y forma de pago, y pulsa «Apuntar».', 'Marca 📍 si quieres guardar dónde fue; «Partidas propias» añade las tuyas.', 'Si repostas, pon los litros, los km del cuentakilómetros y si llenaste: con dos llenos seguidos sale tu consumo real (en Combustible) y los km pasan a Mantenimiento.', 'Mira la previsión final al ritmo real y la desviación.'],
     tips: ['📷 Foto del ticket: abre la cámara; la foto se reduce y se guarda en el móvil. Toca 📷 en la lista para verla.', 'Con conexión se usa el cambio oficial del día del gasto; sin conexión, el guardado, y se corrige solo la próxima vez que haya conexión. Si pones tu cambio, manda el tuyo.', 'Puedes copiar los gastos en CSV (texto separado por comas) para una hoja de cálculo.'],
     tour: 'gastos'
   },
@@ -74,6 +74,12 @@ export const HELP = {
     steps: ['Elige en «Estoy en» la parada donde estás o pulsa «Llegué ▶» al llegar a cada una.', 'Si sabes los litros que llevas, apúntalos: si no, se usan los de la simulación.', 'Mira el aviso de gasóleo: verde llegas con margen, naranja justo, rojo no llegas.'],
     tips: ['Se guarda por escenario y funciona sin conexión.', 'Autonomía = litros por encima de la reserva ÷ consumo medio de la ruta.'],
     tour: 'enruta'
+  },
+  diario: {
+    what: 'Diario de cada viaje: los km de cada día, dónde dormís, cuánto gastáis e ingresáis, con gráficos que configuras tú y exportación a Excel.',
+    steps: ['Elige el diario o crea uno con «＋ Diario» (uno por viaje).', 'Cada día, en «Hoy», pon los km del cuentakilómetros, dónde dormís (📍 toma la ubicación del móvil) y una nota.', 'Los gastos e ingresos se apuntan en Gastos y van al diario activo.', 'En Gráficos elige qué ver (gastos, ingresos o balance), cómo agrupar (partida, país, día, semana, mes, forma de pago) y la medida (total, € por día o %). «＋ Gráfico» añade otro.', '«Excel» descarga días, apuntes y resumen por país para analizarlos.'],
+    tips: ['Km del día = cuentakilómetros de hoy − el del último día apuntado.', 'Gasto por km y gasóleo por km salen de los km del diario.', 'El cuentakilómetros del día también pone al día Mantenimiento.', 'En el Mapa, la capa «Viaje real» dibuja vuestras pernoctas.'],
+    tour: 'diario'
   },
   mantenimiento: {
     what: 'Avisos de mantenimiento por kilómetros del vehículo activo, con el plan del manual Iveco y los recambios de cada tarea. Te dice qué toca antes de salir y en qué km del viaje.',

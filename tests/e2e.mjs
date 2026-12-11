@@ -24,7 +24,7 @@ const server = createServer(async (req, res) => {
 const URL0 = `http://localhost:${server.address().port}/`;
 
 const browser = await chromium.launch();
-const page = await browser.newPage({viewport: {width: 400, height: 850}});
+const page = await browser.newPage({viewport: {width: 400, height: 850}, serviceWorkers: 'block'});
 // sin red exterior: las pruebas no dependen de servicios de terceros
 await page.route(u => !u.href.startsWith(URL0), r => r.abort());
 const errors = [];
@@ -57,13 +57,32 @@ try {
   await ok('consumo real desde los repostajes de Gastos', async () => {
     await go('gastos');
     for (const [odo, l, t] of [[100000, 80, ''], [100500, 110, 'pista']]) {
-      await page.selectOption('#e_cat', 'combustible'); await page.fill('#e_amt', '100'); await page.fill('#e_l', String(l));
+      await page.selectOption('#e_cat', 'combustible'); await page.fill('#e_amt', '100');
+      if (!await page.isVisible('#e_l')) await page.click('details.fx summary');
+      await page.fill('#e_l', String(l));
       await page.fill('#e_odo', String(odo)); await page.selectOption('#e_ter', t); await page.click('#exf button.pri'); await page.waitForTimeout(400);
     }
     await go('combustible');
     assert.match((await page.textContent('main')).replace(/\s+/g, ' '), /22,0 l\/100/);
     await go('mantenimiento');
     assert.equal(await page.inputValue('#m_odo'), '100500');
+  });
+
+  await ok('diario: día con km, ingreso, gráfico configurable y Excel', async () => {
+    await go('diario');
+    await page.fill('#d_odo', '100000'); await page.fill('#d_date', '2027-01-01'); await page.click('#dayf button.pri'); await page.waitForTimeout(300);
+    await page.fill('#d_odo', '100320'); await page.fill('#d_date', '2027-01-02'); await page.fill('#d_name', 'Camping Fez'); await page.click('#dayf button.pri'); await page.waitForTimeout(300);
+    assert.match((await page.textContent('main')).replace(/\s+/g, ' '), /320 km/);
+    await go('gastos');
+    await page.selectOption('#e_cat', 'trabajo'); await page.fill('#e_amt', '50'); await page.click('#exf button.pri'); await page.waitForTimeout(400);
+    assert.match(await page.textContent('main'), /balance/);
+    await go('diario');
+    const n = await page.locator('.chart-cfg').count();
+    await page.click('[data-act=chAdd]'); await page.waitForTimeout(300);
+    assert.equal(await page.locator('.chart-cfg').count(), n + 1);
+    await page.locator('.chart-cfg').last().locator('select[data-k=kind]').selectOption('balance'); await page.waitForTimeout(300);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=jXlsx]')]);
+    assert.match(dl.suggestedFilename(), /\.xlsx$/);
   });
 
   await ok('añadir un país desde Países', async () => {

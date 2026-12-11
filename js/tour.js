@@ -43,7 +43,7 @@ export const TUTORIALS = {
   ]},
   gastos: {title: 'Apuntar gastos durante el viaje', steps: [
     {tab: 'gastos', sel: '#e_amt', text: 'Importe en la moneda local. La app lo pasa a euros con el cambio guardado.'},
-    {tab: 'gastos', sel: '#e_l', text: 'Si es gasóleo, pon los litros: así sale tu consumo real.'},
+    {tab: 'gastos', sel: 'details.fx summary', text: 'Si es gasóleo, despliega «Datos del repostaje» y pon litros, km y si llenaste: así sale tu consumo real.'},
     {tab: 'gastos', sel: '#exf button.pri', text: '«Apuntar» y listo. Arriba verás lo gastado, el gasto por día y la previsión final al ritmo real.'}
   ]},
   enruta: {title: 'Usar la app durante el viaje', steps: [
@@ -51,6 +51,13 @@ export const TUTORIALS = {
     {tab: 'enruta', sel: '#tr_i', text: 'La parada donde estás. Al llegar a la siguiente, pulsa «Llegué ▶».'},
     {tab: 'enruta', sel: '#tr_l', text: 'Los litros que llevas, si los sabes. Si no, se usan los de la simulación.'},
     {tab: 'enruta', sel: '.kpis', text: 'Km hechos, los que quedan y tu autonomía real con lo que llevas.'}
+  ]},
+  diario: {title: 'Diario del viaje', steps: [
+    {tab: 'diario', sel: '#j_sel', text: 'Un diario por viaje. «＋ Diario» crea otro; todo lo que apuntes va al activo.'},
+    {tab: 'diario', sel: '#d_odo', text: 'Cada día, los km del cuentakilómetros: la app calcula los km del día y por país.'},
+    {tab: 'diario', sel: '[data-act=daySpot]', text: '📍 guarda dónde dormís con el GPS del móvil. Luego salen en el mapa y en el GPX.'},
+    {tab: 'diario', sel: '.chart-cfg', text: 'Configura cada gráfico: qué (gastos, ingresos, balance), cómo agrupar y la medida.'},
+    {tab: 'diario', sel: '[data-act=jXlsx]', text: 'Descarga todo en Excel para analizarlo a vuestro aire.'}
   ]},
   paises: {title: 'Revisar y corregir datos de un país', steps: [
     {tab: 'paises', sel: 'select', text: 'Elige el país.'},

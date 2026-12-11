@@ -1,0 +1,97 @@
+// Diario de viaje: varios viajes, registro diario (km y pernocta), gastos e ingresos, y análisis.
+// Sin DOM: todo lo que hay aquí se prueba con node --test.
+import {S, CATS, cname} from './model.js';
+import {sum, today, uid} from './util.js';
+
+export const INCOME_CATS = {trabajo: 'Trabajo', venta: 'Ventas', reembolso: 'Reembolsos', regalo: 'Regalos', otros_ing: 'Otros ingresos'};
+export const PAY = {efectivo: 'Efectivo', tarjeta: 'Tarjeta', transferencia: 'Transferencia', otro: 'Otro'};
+export const SLEEP = {camping: 'Camping', libre: 'Libre', area: 'Área de autocaravanas', parking: 'Parking', alojamiento: 'Alojamiento', ferri: 'Ferri', otro: 'Otro'};
+
+/** Partidas de gasto: las de serie más las tuyas ({id: nombre}). */
+export const expenseCats = st => ({...CATS, ...(st.customCats || {})});
+/** Nombre de la partida de un apunte (gasto o ingreso). */
+export const catName = (e, st) => (e.kind === 'ingreso' ? INCOME_CATS : expenseCats(st))[e.cat] || e.cat;
+
+/** Apuntes y días de un diario. */
+export const entriesOf = id => S.expenses.filter(e => e.journal === id);
+export const daysOf = id => S.days.filter(d => d.journal === id);
+export const newJournal = (name, scenario = null) => ({id: uid(), name, scenario, created: today()});
+
+/** Días registrados de un diario, por fecha, con los km recorridos desde el día anterior con cuentakilómetros. */
+export function daysWithKm(days) {
+  const list = [...days].sort((a, b) => a.date.localeCompare(b.date));
+  let prev = null;
+  return list.map(d => {
+    const km = prev != null && +d.odo > prev ? +d.odo - prev : null;
+    if (+d.odo > 0) prev = +d.odo;
+    return {...d, km};
+  });
+}
+
+/** Clave de agrupación de un apunte. */
+const week = date => { const d = new Date(date + 'T12:00:00'), y = new Date(d.getFullYear(), 0, 1); return `${d.getFullYear()}-S${String(Math.ceil(((d - y) / 864e5 + y.getDay() + 1) / 7)).padStart(2, '0')}`; };
+export const GROUPS = {
+  cat: {label: 'Partida', key: (e, st) => catName(e, st)},
+  country: {label: 'País', key: e => cname(e.country)},
+  day: {label: 'Día', key: e => e.date, time: true},
+  week: {label: 'Semana', key: e => week(e.date), time: true},
+  month: {label: 'Mes', key: e => e.date.slice(0, 7), time: true},
+  pay: {label: 'Forma de pago', key: e => PAY[e.pay] || 'Sin indicar'}
+};
+export const METRICS = {total: 'Total (€)', perDay: '€ por día', pct: '% del total'};
+export const KINDS = {gasto: 'Gastos', ingreso: 'Ingresos', balance: 'Balance (ingresos − gastos)'};
+
+/** Días de viaje: los registrados en el diario o, si no hay, los días distintos con apuntes. */
+const tripDays = (entries, days) => new Set([...days.map(d => d.date), ...entries.map(e => e.date)].filter(Boolean));
+
+/**
+ * Datos de un gráfico configurable. cfg: {by, kind, metric, cat}. Devuelve [{label, v}] ordenado
+ * (por tiempo si la agrupación es temporal; si no, de mayor a menor).
+ */
+export function chartData(entries, days, cfg, st) {
+  const G = GROUPS[cfg.by] || GROUPS.cat;
+  const sign = e => cfg.kind === 'balance' ? (e.kind === 'ingreso' ? 1 : -1) : 1;
+  const list = entries.filter(e => e.eur != null && (cfg.kind === 'balance' || e.kind === cfg.kind) && (!cfg.cat || e.cat === cfg.cat));
+  const acc = {}, daysBy = {};
+  list.forEach(e => { const k = G.key(e, st); acc[k] = (acc[k] || 0) + sign(e) * e.eur; });
+  if (cfg.metric === 'perDay') {
+    // días por grupo: los del diario de ese país (si se agrupa por país) o los días con apuntes del grupo
+    const all = [...days.map(d => ({date: d.date, country: d.country, kind: cfg.kind, cat: ''})), ...list];
+    all.forEach(e => { const k = cfg.by === 'country' ? cname(e.country) : G.key(e, st); (daysBy[k] ??= new Set()).add(e.date); });
+  }
+  const total = sum(Object.values(acc));
+  let rows = Object.entries(acc).map(([label, v]) => ({label,
+    v: cfg.metric === 'pct' ? (total ? v / total * 100 : 0) : cfg.metric === 'perDay' ? v / Math.max(1, daysBy[label]?.size || 1) : v}));
+  rows = G.time ? rows.sort((a, b) => a.label.localeCompare(b.label)) : rows.sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+  return rows;
+}
+
+/** Resumen del diario: totales, medias, km y combustible, y tabla por país. */
+export function summary(entries, days) {
+  const gastos = entries.filter(e => e.kind !== 'ingreso' && e.eur != null), ingresos = entries.filter(e => e.kind === 'ingreso' && e.eur != null);
+  const spent = sum(gastos.map(e => e.eur)), earned = sum(ingresos.map(e => e.eur));
+  const n = tripDays(entries, days).size;
+  const dk = daysWithKm(days), km = sum(dk.map(d => d.km || 0));
+  const fuel = gastos.filter(e => e.cat === 'combustible'), fuelEur = sum(fuel.map(e => e.eur));
+  const countries = [...new Set([...days.map(d => d.country), ...entries.map(e => e.country)].filter(Boolean))];
+  const byCountry = countries.map(c => {
+    const g = gastos.filter(e => e.country === c), dd = dk.filter(d => d.country === c);
+    const nd = new Set([...dd.map(d => d.date), ...entries.filter(e => e.country === c).map(e => e.date)]).size;
+    const kmc = sum(dd.map(d => d.km || 0)), f = g.filter(e => e.cat === 'combustible');
+    return {c, days: nd, spent: sum(g.map(e => e.eur)), perDay: nd ? sum(g.map(e => e.eur)) / nd : null, km: kmc,
+      perKm: kmc ? sum(g.map(e => e.eur)) / kmc : null, fuelPerKm: kmc ? sum(f.map(e => e.eur)) / kmc : null,
+      l100: kmc && f.some(e => e.liters) ? sum(f.map(e => +e.liters || 0)) / kmc * 100 : null};
+  });
+  const nights = {};
+  days.forEach(d => { if (d.place?.kind) nights[d.place.kind] = (nights[d.place.kind] || 0) + 1; });
+  return {spent, earned, balance: earned - spent, days: n, perDay: n ? spent / n : 0, km, kmPerDay: n ? km / n : 0,
+    perKm: km ? spent / km : null, fuelEur, fuelPerKm: km ? fuelEur / km : null, byCountry, nights,
+    cash: sum(gastos.filter(e => e.pay === 'efectivo').map(e => e.eur))};
+}
+
+/** Gráficos por defecto de un diario. */
+export const defaultCharts = () => [
+  {id: uid(), by: 'cat', kind: 'gasto', metric: 'pct', cat: ''},
+  {id: uid(), by: 'day', kind: 'gasto', metric: 'total', cat: ''},
+  {id: uid(), by: 'country', kind: 'gasto', metric: 'perDay', cat: ''}
+];

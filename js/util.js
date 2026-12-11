@@ -62,3 +62,9 @@ export const thin = (g, max = 150) => {
 
 /** Nombre corto de un escenario para cabeceras y títulos: sin el paréntesis ni lo que va tras «:» (el completo queda en el título). */
 export const shortName = n => (n || 'Sin nombre').replace(/\s*\(.*\)\s*$/, '').split(/:| hasta | desde | por /)[0].trim() || n;
+
+/** Posición actual del móvil ({lat, lon} con 5 decimales) o null si no hay permiso, GPS o tarda más de 10 s. */
+export const here = () => new Promise(res => {
+  if (!navigator.geolocation) return res(null);
+  navigator.geolocation.getCurrentPosition(p => res({lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5)}), () => res(null), {enableHighAccuracy: true, timeout: 10000, maximumAge: 60000});
+});
