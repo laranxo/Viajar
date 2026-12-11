@@ -1,5 +1,5 @@
 // Service worker: la app funciona sin conexión. Base de datos: red primero (para actualizar), caché si no hay red.
-const C = 'xeito-overland-v4';
+const C = 'xeito-overland-v5';
 const CORE = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'data/db.json', 'data/map.json', 'vendor/leaflet.js', 'vendor/leaflet.css'];
 const TILES = 'xeito-tiles-v1', TILE_HOSTS = /tile\.openstreetmap\.org|tile\.opentopomap\.org|server\.arcgisonline\.com/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
@@ -9,6 +9,6 @@ self.addEventListener('fetch', e => {
   // teselas de mapa ya vistas: se guardan para verlas sin conexión (sin descargas masivas, por la política de uso de OSM)
   if (TILE_HOSTS.test(u.hostname)) { e.respondWith(caches.open(TILES).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => { if (r.ok || r.type === 'opaque') { c.put(e.request, r.clone()); c.keys().then(k => { if (k.length > 4000) c.delete(k[0]); }); } return r; })))); return; }
   if (u.origin !== location.origin || e.request.method !== 'GET') return; // APIs externas: siempre red
-  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); } return r; })
+  e.respondWith(fetch(e.request, {cache: 'no-cache'}).then(r => { if (r.ok) { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); } return r; })
     .catch(() => caches.match(e.request, {ignoreSearch: true}).then(r => r || caches.match('index.html'))));
 });
