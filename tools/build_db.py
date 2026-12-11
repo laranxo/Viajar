@@ -36,6 +36,8 @@ SRC = {
  "byt_eg": ("BudgetYourTrip – Egypt (act. 15-06-2023)", "https://www.budgetyourtrip.com/egypt", "F"),
  "hubb_fuel": ("Horizons Unlimited – Fuel stations Atlantic Highway and Mauritania (6-16 mar 2020)", "https://www.horizonsunlimited.com/hubb/north-africa/fuel-stations-atlantic-highway-mauritania-100683", "E"),
  "so_tin": ("Sahara Overland – Trans Sahara: Tindouf Route (act. 02-09-2026)", "https://sahara-overland.com/routes/trans-sahara-tindouf-route/", "E"),
+ "wp_clim": ("Wikipedia – tablas climáticas de cada ciudad (normales 1991-2020 de NOAA/OMM salvo indicación)", "https://en.wikipedia.org/wiki/Tozeur#Climate", "B"),
+ "brit_harm": ("Encyclopaedia Britannica – Harmattan", "https://www.britannica.com/science/harmattan", "B"),
  "dfds_cc": ("DFDS – Caravaning a Marruecos (Algeciras–Tánger Med)", "https://www.dfds.com/es-es/ferris-de-pasajeros/rutas-de-ferry/ferry-espana-marruecos/algeciras-tanger-med/camper-caravana", "C"),
  "byt_ma": ("BudgetYourTrip – Morocco (act. 01-12-2026)", "https://www.budgetyourtrip.com/morocco", "F"),
  "byt_tn": ("BudgetYourTrip – Tunisia", "https://www.budgetyourtrip.com/tunisia", "F"),
@@ -361,7 +363,32 @@ fuel_points = [
  fp("FP_BIRM","Bir Moghrein","MR",25.23,-11.58,"sí","so_tin","Estación nueva, ~1-1,6 €/l.",approx=False),
 ]
 
-db = {"meta":{"version":"2026-12-11.5","generated":HOY,"region":"Norte de África","notes":notes},"fuel_points":fuel_points,
+# ---------- Clima: medias de máximas y mínimas diarias por mes (°C) ----------
+def cl(id_, name, c, lat, lon, tmax, tmin, period, url, rel="alta", src_note=""):
+    return {"id":id_,"name":name,"country":c,"lat":lat,"lon":lon,"tmax":tmax,"tmin":tmin,"period":period,
+            "source":"wp_clim","source_name":"Wikipedia – Climate data for "+name+(" ("+src_note+")" if src_note else ""),"url":url,
+            "consulted":HOY,"source_type":"B" if rel=="alta" else "F","reliability":rel,"status":"confirmado" if rel=="alta" else "estimado"}
+climate = [
+ cl("C_RAK","Marrakech","MA",31.61,-8.04,[19.1,20.7,23.6,25.7,29.4,33.6,37.7,37.4,32.5,28.5,23.1,20.1],[5.9,7.6,10.3,12.4,15.2,17.9,20.6,21.1,18.6,15.7,10.7,7.3],"1991-2020","https://en.wikipedia.org/wiki/Marrakesh"),
+ cl("C_ERR","Errachidia","MA",31.93,-4.43,[15.9,18.2,22.1,26.1,30.3,35.4,39.5,38.2,32.9,26.8,20.6,16.7],[2.0,4.6,8.8,13.0,17.3,22.0,25.8,24.9,19.9,14.2,7.7,3.5],"1991-2020 NOAA","https://en.wikipedia.org/wiki/Errachidia"),
+ cl("C_VIL","Dakhla","MA",23.70,-15.94,[22.4,22.3,22.8,22.6,23.3,24.4,24.9,25.9,26.5,26.3,24.9,23.2],[14.3,14.8,15.6,16.2,16.9,18.0,18.9,19.7,19.9,19.3,17.6,15.5],"1991-2020 NOAA","https://en.wikipedia.org/wiki/Dakhla,_Western_Sahara"),
+ cl("C_NKC","Nouakchott","MR",18.08,-15.98,[29.1,30.6,32.1,33.5,33.7,34.1,31.4,32.3,34.6,35.8,33.2,30.0],[14.5,15.3,16.9,18.2,19.8,21.7,23.2,24.3,24.5,22.4,19.1,15.8],"1991-2020 ONM/DWD","https://en.wikipedia.org/wiki/Nouakchott"),
+ cl("C_ATR","Atar","MR",20.52,-13.05,[28,31,33,36,40,43,44,44,42,38,33,29],[14,17,20,23,26,28,29,29,28,26,21,16],"modelo meteoblue, periodo no indicado","https://en.wikipedia.org/wiki/Atar,_Mauritania","media","meteoblue"),
+ cl("C_ZOU","Zouerat","MR",22.73,-12.47,[22,25,26,31,33,36,40,40,37,32,27,23],[12,15,16,18,20,23,26,27,26,22,18,14],"sin fuente ni periodo en la página","https://en.wikipedia.org/wiki/Zouerat","baja"),
+ cl("C_TIN","Tindouf","DZ",27.67,-8.15,[20.9,23.8,28.3,30.8,34.2,39.1,43.8,42.3,37.8,32.3,26.3,21.8],[6.3,8.9,12.8,14.3,16.5,20.8,26.4,26.0,22.3,17.7,11.8,8.0],"1981-2010 Meteo-Climat","https://en.wikipedia.org/wiki/Tindouf","media"),
+ cl("C_BEC","Béchar","DZ",31.62,-2.22,[16.6,18.8,22.8,27.0,31.7,36.9,40.9,39.6,34.4,28.2,21.3,17.2],[3.3,5.7,10.0,14.4,19.0,23.7,27.7,26.9,22.1,16.0,9.1,4.7],"1991-2020 NOAA","https://en.wikipedia.org/wiki/B%C3%A9char"),
+ cl("C_TAM","Tamanrasset","DZ",22.79,5.52,[20.5,22.8,26.4,31.0,34.2,36.1,36.1,35.3,34.2,30.3,25.4,21.9],[4.9,7.2,11.2,15.7,20.1,23.1,23.4,22.9,21.4,16.8,10.7,6.9],"1991-2020 NOAA","https://en.wikipedia.org/wiki/Tamanrasset"),
+ cl("C_TUN","Túnez","TN",36.85,10.23,[16.4,16.8,19.4,22.3,26.5,31.0,34.0,34.5,30.5,26.7,21.5,17.6],[8.2,8.1,9.8,12.1,15.4,19.3,22.1,22.9,20.7,17.3,12.8,9.4],"1991-2020","https://en.wikipedia.org/wiki/Tunis"),
+ cl("C_TOZ","Tozeur","TN",33.92,8.13,[17.0,19.2,23.0,27.4,32.3,37.1,40.0,39.6,34.9,29.6,22.6,17.9],[6.8,8.1,11.6,15.2,19.5,23.6,26.4,26.7,23.5,18.7,12.3,7.9],"1991-2020","https://en.wikipedia.org/wiki/Tozeur"),
+]
+# Temporadas: meses (1-12) y zona (países y, opcional, latitud máxima) con su aviso
+seasons = [
+ {"id":"S_HARM","name":"Harmattan","months":[11,12,1,2,3],"countries":["MR","DZ"],"max_lat":27.0,"region":"","level":"warn",
+  "text":"Harmattan (finales de noviembre a mediados de marzo): viento seco del nordeste cargado de polvo. Menos visibilidad, filtro de aire que se colmata antes (lleva recambio o prefiltro) y noches frescas.",
+  "source":"brit_harm","source_name":"Encyclopaedia Britannica – Harmattan","url":"https://www.britannica.com/science/harmattan","consulted":HOY,"source_type":"B","status":"confirmado"},
+]
+
+db = {"meta":{"version":"2026-12-11.6","generated":HOY,"region":"Norte de África","notes":notes},"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes}
 json.dump(db, open(OUT,"w"), ensure_ascii=False, indent=1)

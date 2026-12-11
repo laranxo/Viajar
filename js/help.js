@@ -34,9 +34,9 @@ export const HELP = {
     tour: 'presupuesto'
   },
   calendario: {
-    what: 'Fechas de entrada y salida de cada país según la fecha de salida y los días por país, con los límites de visado e importación del vehículo.',
-    steps: ['Pon la fecha de salida.', 'Ajusta los días por país en la pestaña Ruta.', 'Comprueba que no pasas de los días máximos (en rojo).'],
-    tips: ['Si un país aparece dos veces (ida y vuelta), sus días se reparten a partes iguales.'],
+    what: 'Fechas de entrada y salida de cada país según la fecha de salida y los días por país, con los límites de visado e importación del vehículo, y el clima que tendrás en esas fechas (calor, frío, harmattan).',
+    steps: ['Pon la fecha de salida.', 'Ajusta los días por país en la pestaña Ruta.', 'Comprueba que no pasas de los días máximos (en rojo).', 'Mira «Clima en tus fechas»: ⚠ calor de 35 °C o más (rojo desde 40 °C) y ❄ noches de 3 °C o menos. Prueba otras fechas de salida para encontrar la mejor época.'],
+    tips: ['Si un país aparece dos veces (ida y vuelta), sus días se reparten a partes iguales.', 'Son medias de muchos años, no una previsión: antes de cada etapa mira la previsión real.'],
     tour: null
   },
   escenarios: {

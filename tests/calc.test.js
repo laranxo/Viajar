@@ -130,3 +130,14 @@ test('ruta transahariana: detecta las gasolineras del Sáhara y el mayor tramo s
   assert.ok(names.includes('Bir Gandouz') && names.includes('Bir Moghrein'));
   assert.ok(R.fuelGap.max.km > 0 && R.fuelGap.max.liters > 0);
 });
+
+test('clima: avisa de calor en verano y de harmattan en invierno en Mauritania', () => {
+  const sc = newScenario(DB.routes.find(r => r.id === 'R_TRANS'));
+  S.settings.start = '2027-06-01';
+  const summer = compute(sc);
+  assert.ok(summer.warn.some(([k, t]) => /calor/.test(t)), 'calor en junio');
+  S.settings.start = '2026-12-15';
+  const winter = compute(sc);
+  assert.ok(winter.warn.some(([k, t]) => /Harmattan/.test(t)), 'harmattan en diciembre');
+  assert.ok(winter.climate.some(st => st.stations.length));
+});

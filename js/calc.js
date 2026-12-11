@@ -3,6 +3,7 @@
 import {S, DB, CATS, RECURRENT, EUROPE, datum, val, place, cname, ccur, toEur, isEurope} from './model.js';
 import {legKm, findFerry, findToll, borderStatus, fuelPoints, pointsAlongLeg, isScarceZone} from './geo.js';
 import {fmt, sum} from './util.js';
+import {climateForStays, climateWarnings} from './climate.js';
 
 /** No se proponen repostajes menores que esto si se llega con margen a la siguiente parada. */
 export const MIN_REFUEL_L = 40;
@@ -144,6 +145,10 @@ export function compute(sc, hk = 'pro') {
   const totalDays = sum(Object.values(days)) || 1;
   const cal = calendar(seq, days, st.start);
 
+  /* Clima y temporadas según las fechas */
+  const climate = climateForStays(cal, legs.filter(r => r.l.terrain !== 'ferry').flatMap(r => [r.A, r.B]));
+  warn.push(...climateWarnings(climate, cname));
+
   /* Administrativos, seguros y vida */
   visited.forEach(c => countryCosts(c, {days, cal, occ, H, st, add, warn, flags}));
   const kmTotal = sum(legs.map(r => r.km));
@@ -156,7 +161,7 @@ export function compute(sc, hk = 'pro') {
   const recurrent = sum(RECURRENT.map(k => cost[k]));
   return {legs, refuels: sim.refuels, cost, byCountry, kmC, litC, kmTotal, litersTotal: sum(legs.map(r => r.liters)),
     total, recurrent, punctual: total - recurrent, days, totalDays, visited, seq, cal, warn, flags,
-    fuel0, fuelEnd: sim.fuelEnd, cap, occ, fuelCompare, fuelGap};
+    fuel0, fuelEnd: sim.fuelEnd, cap, occ, fuelCompare, fuelGap, climate};
 }
 
 /** Longitud (m) que se supone para un precio «desde» de autocaravana cuando la fuente no la da. */
