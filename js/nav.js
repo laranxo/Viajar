@@ -1,10 +1,11 @@
-// Menú: 4 secciones fijas abajo y, arriba, las pantallas de la sección activa.
+// Menú: 5 secciones por funcionalidad, fijas abajo y, arriba, las pantallas de la sección activa.
 import {html} from './html.js';
 
 /** Secciones del menú y sus pantallas, en orden. Cada pantalla está en una sola sección. */
 export const SECTIONS = [
-  {id: 'plan', label: 'Planificar', icon: '🗺️', tabs: ['panel', 'ruta', 'mapa', 'presupuesto', 'escenarios']},
-  {id: 'viaje', label: 'Viaje', icon: '🧭', tabs: ['enruta', 'diario', 'gastos', 'calendario', 'fronteras']},
+  {id: 'ruta', label: 'Ruta', icon: '🗺️', tabs: ['panel', 'mapa', 'ruta', 'escenarios', 'calendario']},
+  {id: 'viaje', label: 'Viaje', icon: '🧭', tabs: ['enruta', 'diario', 'fronteras']},
+  {id: 'dinero', label: 'Dinero', icon: '💶', tabs: ['presupuesto', 'gastos']},
   {id: 'veh', label: 'Vehículo', icon: '🚚', tabs: ['vehiculo', 'combustible', 'mantenimiento']},
   {id: 'datos', label: 'Datos', icon: '📚', tabs: ['paises', 'datos', 'guia']}
 ];

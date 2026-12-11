@@ -12,7 +12,7 @@ const CHAPTERS = [
     <p>Abre <b>https://laranxo.github.io/Viajar/</b> en Chrome, espera unos segundos y toca el botón naranja <b>«Instalar app»</b> de la cabecera. Si no sale: menú ⋮ → «Instalar aplicación» o «Instalar y crear acceso directo» → <b>Instalar</b>. Aparece como «Overland» en el cajón de aplicaciones.</p>
     <p>Ábrela una vez con conexión: guarda todo y desde entonces funciona sin cobertura (salvo el mapa callejero, el buscador y el cálculo de rutas).</p>`, links: [['datos', 'Estado de la instalación']]},
   {t: '1b. Moverse por la app', body: html`
-    <p>Abajo hay 4 secciones fijas: <b>Planificar</b> (Panel, Ruta, Mapa, Presupuesto, Escenarios), <b>Viaje</b> (En ruta, Diario, Gastos, Calendario, Fronteras), <b>Vehículo</b> (Vehículo, Combustible, Mantenimiento) y <b>Datos</b> (Países, Datos, Guía). Arriba salen las pantallas de la sección; cada sección recuerda la última que abriste.</p>
+    <p>Abajo hay 5 secciones, una por funcionalidad: <b>Ruta</b> (Panel, Mapa, Ruta, Escenarios, Calendario), <b>Viaje</b> (En ruta, Diario, Fronteras), <b>Dinero</b> (Presupuesto previsto y Gastos reales), <b>Vehículo</b> (Vehículo, Combustible, Mantenimiento) y <b>Datos</b> (Países, Datos, Guía). Arriba salen las pantallas de la sección; cada sección recuerda la última que abriste.</p>
     <p><b>Diario</b> (en Viaje): un diario por viaje con los km de cada día, dónde dormís, gastos e ingresos, gráficos configurables y exportación a Excel y GPX.</p>
     <p>Durante el viaje, <b>En ruta</b> es la pantalla del día: pulsa «Llegué ▶» en cada parada y te dice si llegas a la próxima gasolinera segura, la próxima frontera y el mantenimiento que toca.</p>`, links: [['enruta', 'Ir a En ruta']]},
   {t: '2. Configurar el vehículo', body: html`

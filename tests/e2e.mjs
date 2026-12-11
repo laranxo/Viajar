@@ -41,9 +41,9 @@ try {
     assert.deepEqual(errors, []);
   });
 
-  await ok('menú: 4 secciones y las pantallas de cada una', async () => {
-    assert.equal(await page.locator('#secs a').count(), 4);
-    await page.click('#secs a:nth-child(3)'); await page.waitForTimeout(300);
+  await ok('menú: 5 secciones y las pantallas de cada una', async () => {
+    assert.equal(await page.locator('#secs a').count(), 5);
+    await page.click('#secs a:nth-child(4)'); await page.waitForTimeout(300);
     assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Vehículo', 'Combustible', 'Mantenimiento']);
   });
 
