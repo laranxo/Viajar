@@ -1,0 +1,310 @@
+# Genera data/db.json: base de datos del planificador overland (Norte de África)
+# Cada dato lleva fuente, URL, fecha de consulta, tipo de fuente (A-F), fiabilidad y estado.
+import json, sys, datetime
+HOY = "2026-12-11"
+OUT = sys.argv[1]
+
+SRC = {
+ "so_ma": ("Sahara Overland (Chris Scott) – Morocco, act. oct-2026", "https://sahara-overland.com/morocco/", "E"),
+ "so_mr": ("Sahara Overland – Mauritania, act. oct-2026", "https://sahara-overland.com/mauritania/", "E"),
+ "so_dz": ("Sahara Overland – Algeria, act. nov-2026", "https://sahara-overland.com/algeria-3/", "E"),
+ "so_tn": ("Sahara Overland – Tunisia, act. nov-2026", "https://sahara-overland.com/tunisia/", "E"),
+ "so_ly": ("Sahara Overland – Libya, act. nov-2026", "https://sahara-overland.com/libya-2/", "E"),
+ "so_eg": ("Sahara Overland – Egypt, act. oct-2026", "https://sahara-overland.com/egypt-2/", "E"),
+ "mwn_fuel": ("Morocco World News 01-12-2026 (precios Afriquia)", "https://www.moroccoworldnews.com/2026/12/349028/morocco-cuts-diesel-prices-by-mad-1-gasoline-by-50-centimes/", "C"),
+ "tsa_fuel": ("TSA Algérie 01-01-2026 (decisión ARH 31-12-2025)", "https://www.tsa-algerie.com/algerie-nouvelle-hausse-des-carburants-voici-les-nouveaux-prix/", "A"),
+ "le360_mr": ("Le360 Afrique 05-03-2026 (precios oficiales Mauritania)", "https://afrique.le360.ma/economie/mauritanie-le-gasoil-augmente-lessence-baisse-ce-quen-pensent-les-usagers_2ROQYIDREVFJJIRUPBJ7IRE3H4/", "A"),
+ "sb_mr": ("Sahafat Bladi (junio 2026, 4ª revisión de precios Mauritania)", "https://sahafatbladi.com/en/for-the-fourth-time-in-a-few-months-mauritania-raises-gasoline-and-gasoline-prices/", "A"),
+ "gpp_tn": ("GlobalPetrolPrices – Tunisia diesel 12-01-2026", "https://www.globalpetrolprices.com/Tunisia/diesel_prices/", "F"),
+ "gpp_ly": ("GlobalPetrolPrices – Libya diesel 09-03-2026", "https://www.globalpetrolprices.com/Libya/diesel_prices/", "F"),
+ "df_eg": ("DailyFuels – Egypt 11-12-2026", "https://dailyfuels.com/egypt/", "F"),
+ "wego_eg": ("Wego – Egypt visa cost 2026", "https://blog.wego.com/egypt-visa-cost/", "C"),
+ "ovc_ma": ("OpenVan.camp – Morocco vehicle import (revisado 26-07-2026)", "https://openvan.camp/en/tools/vehicle-import/morocco", "E"),
+ "tg_ma": ("TollGuru – Morocco toll wiki (04-12-2026)", "https://tollguru.com/toll-wiki/morocco-toll", "C"),
+ "fh_it": ("Ferryhopper – Italy–North Africa ferry routes 2026", "https://www.ferryhopper.com/en/blog/ferry-news/italy-north-africa-ferries-schedules-2025", "C"),
+ "fh_es": ("Ferryhopper – Ferries España–Marruecos 2026", "https://www.ferryhopper.com/es/blog/ferry-news/spain-morocco-ferry-routes-2026", "C"),
+ "dfds_cc": ("DFDS – Caravaning a Marruecos (Algeciras–Tánger Med)", "https://www.dfds.com/es-es/ferris-de-pasajeros/rutas-de-ferry/ferry-espana-marruecos/algeciras-tanger-med/camper-caravana", "C"),
+ "byt_ma": ("BudgetYourTrip – Morocco (act. 01-12-2026)", "https://www.budgetyourtrip.com/morocco", "F"),
+ "byt_tn": ("BudgetYourTrip – Tunisia", "https://www.budgetyourtrip.com/tunisia", "F"),
+ "cc_mar": ("Campercontact – Camping Le Relais de Marrakech", "https://www.campercontact.com/en/morocco/marrakech-safi/ouahat-sidi-brahim/19026/camping-le-relais-de-marrakech", "E"),
+ "mer_fx": ("MoneyExchangeRate.org – EUR 11-12-2026", "https://moneyexchangerate.org/currencyexchange/eur", "F"),
+ "oa_eg": ("Overlanding Association – Egypt Overland (2019)", "https://overlandingassociation.org/overland-wiki/egypt-overland/", "E"),
+ "usuario": ("Dato del usuario (Manu)", "", "U"),
+}
+sources = {k: {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY} for k, v in SRC.items()}
+
+countries = {
+ "ES": {"name": "España", "cur": "EUR", "region": "europa"},
+ "FR": {"name": "Francia", "cur": "EUR", "region": "europa"},
+ "IT": {"name": "Italia", "cur": "EUR", "region": "europa"},
+ "MA": {"name": "Marruecos", "cur": "MAD", "region": "norte_africa"},
+ "MR": {"name": "Mauritania", "cur": "MRU", "region": "norte_africa"},
+ "DZ": {"name": "Argelia", "cur": "DZD", "region": "norte_africa"},
+ "TN": {"name": "Túnez", "cur": "TND", "region": "norte_africa"},
+ "LY": {"name": "Libia", "cur": "LYD", "region": "norte_africa"},
+ "EG": {"name": "Egipto", "cur": "EGP", "region": "norte_africa"},
+}
+
+data = []
+def d(c, cat, key, label, value, unit="", cur="", src=None, status="estimado", rel="media", notes="", valid="", nat=""):
+    s = sources.get(src) if src else None
+    data.append({
+        "id": f"{c}.{cat}.{key}" + (f".{nat}" if nat else ""),
+        "country": c, "category": cat, "key": key, "label": label,
+        "value": value, "unit": unit, "currency": cur, "nationality": nat,
+        "source": src or "", "source_name": s["name"] if s else "", "url": s["url"] if s else "",
+        "consulted": HOY if s else "", "valid_until": valid,
+        "source_type": s["type"] if s else "", "reliability": rel,
+        "status": status if s else "pendiente", "notes": notes, "history": []})
+
+P = lambda c, cat, key, label, unit="", cur="", notes="", nat="": d(c, cat, key, label, None, unit, cur, None, "pendiente", "", notes, nat=nat)
+
+# ---------- Tipos de cambio (unidades por 1 EUR) ----------
+fx = {"MAD": 10.946, "TND": 3.3349, "DZD": 148.9457, "EGP": 58.3775, "MRU": 43.9644, "LYD": 6.9895, "USD": 1.0762}
+for c, cc in [("MA","MAD"),("TN","TND"),("DZ","DZD"),("EG","EGP"),("MR","MRU"),("LY","LYD")]:
+    d(c, "economia", "fx_eur", f"Tipo de cambio oficial ({cc} por 1 EUR)", fx[cc], f"{cc}/EUR", cc, "mer_fx", "confirmado", "media",
+      "Se actualiza automáticamente al abrir la app con conexión (API abierta de divisas).")
+d("DZ", "economia", "fx_paralelo", "Cambio en mercado paralelo (DZD por 1 EUR)", 240, "DZD/EUR", "DZD", "so_dz", "estimado", "media",
+  "El oficial ronda 140-150; en el paralelo se citan 190-250 (aeropuerto 190-200 en dic-2024, agencia del sur 240, plazas de Orán/Argel ~250). Declarar en frontera más de 1.000 €. El cambio que uses cambia mucho el coste real.")
+d("LY", "economia", "fx_paralelo", "Cambio en mercado paralelo (LYD por 1 EUR)", 9.1, "LYD/EUR", "LYD", "so_ly", "estimado", "media",
+  "Mercado negro abierto en el zoco de Trípoli (1 USD = 8 LYD). El cambio oficial casi solo se usa en fronteras.")
+d("MR", "economia", "fx_nota", "Cambio de moneda", "≈43 MRU por 1 EUR; se compra oficialmente en frontera y aeropuertos", "", "MRU", "so_mr", "estimado", "media",
+  "Hay mercado negro en el puesto fronterizo marroquí.")
+for c in ["ES","FR","IT"]:
+    d(c, "economia", "fx_eur", "Moneda", 1, "EUR/EUR", "EUR", "usuario", "confirmado", "alta", "Euro.")
+
+# ---------- Gasóleo ----------
+d("MA","combustible","gasoleo","Gasóleo (precio por litro)",15.20,"/l","MAD","mwn_fuel","confirmado","alta",
+  "Afriquia tras la bajada del 01-12-2026 (antes 16,20). Varía entre distribuidoras y estaciones; Casablanca estaba en 16,30-16,55 antes de la bajada.")
+d("MA","combustible","factor_sahara","Factor de precio en el Sáhara Occidental (Laayoune, Dakhla)",0.70,"× precio nacional","", "so_ma","estimado","media",
+  "Sahara Overland dice que allí el combustible es «alrededor de un 30 % más barato». Hay gasolinera en la misma frontera con Mauritania y la siguiente en Mauritania puede costar hasta el doble.")
+d("MA","combustible","gasolina","Gasolina (precio por litro)",14.09,"/l","MAD","mwn_fuel","confirmado","alta","Afriquia, 01-12-2026.")
+d("MR","combustible","gasoleo","Gasóleo (precio por litro)",51.12,"/l","MRU","le360_mr","contradictorio","baja",
+  "Precio oficial desde el 04-03-2026 (antes 46,8). En junio de 2026 se publicó otra subida del 5 % con cifras en ouguiyas antiguas (619,2 → 650,2, es decir 61,9 → 65,0 MRU) que no cuadran con este valor. Verificar al llegar. En el interior escasea; en bidones al borde de la carretera hasta 4 veces más caro (en Chami hasta 200 MRU/l).")
+d("MR","combustible","disponibilidad","Disponibilidad","Escasa fuera de las ciudades; llevar autonomía","", "", "so_mr","estimado","media","")
+d("DZ","combustible","gasoleo","Gasóleo (precio por litro)",31.0,"/l","DZD","tsa_fuel","confirmado","alta",
+  "Naftal desde el 01-01-2026 (antes 29,01). Gasóleo con mucho azufre (<2000 ppm).")
+d("DZ","combustible","tasa_salida","Tasa de combustible al salir hacia Túnez","desde 1.000 DZD","", "DZD","so_dz","estimado","media","Cobrada al salir de Argelia hacia Túnez.")
+d("TN","combustible","gasoleo","Gasóleo (precio por litro)",2.21,"/l","TND","gpp_tn","estimado","media",
+  "GlobalPetrolPrices a 12-01-2026. Sahara Overland (nov-2026) da 1,9 TND, posiblemente un precio anterior. Precio regulado por el Estado.")
+d("LY","combustible","gasoleo","Gasóleo (precio por litro)",0.15,"/l","LYD","gpp_ly","confirmado","media",
+  "GlobalPetrolPrices 09-03-2026; Sahara Overland (nov-2026) da el mismo valor. Hay planes de reforma de subvenciones.")
+d("EG","combustible","gasoleo","Gasóleo «solar» (precio por litro)",20.55,"/l","EGP","df_eg","estimado","media",
+  "DailyFuels a 11-12-2026 (no cita la fuente oficial). Sahara Overland da 5,5 EGP, claramente desactualizado.")
+for c in ["ES","FR","IT"]:
+    P(c,"combustible","gasoleo","Gasóleo (precio por litro)","/l","EUR","Introduce el precio del día antes de salir.")
+
+# ---------- Visados (pasaporte español) ----------
+d("MA","visados","visado","Visado","No necesario; 90 días","", "", "so_ma","estimado","media",
+  "Sahara Overland: «en la mayoría de casos no se necesita» y 90 días de estancia. Confirmar en Exteriores (exteriores.gob.es, recomendaciones de viaje).", nat="ES")
+d("MA","visados","coste","Coste del visado",0,"","EUR","so_ma","estimado","media","",nat="ES")
+d("MA","visados","dias_max","Estancia máxima",90,"días","","so_ma","estimado","media","",nat="ES")
+d("MR","visados","visado","Visado","Visado electrónico obligatorio (desde 2025); se paga en frontera","", "", "so_mr","confirmado","media",
+  "Imprimir el e-visa. Aprobación en ~24 h si adjuntas hoteles de Nuadibú y Nuakchot; otros esperaron ~10 días por uno de 3 meses y entradas múltiples.",nat="ES")
+d("MR","visados","coste","Coste del visado",55,"","EUR","so_mr","confirmado","media","En efectivo en la frontera.",nat="ES")
+d("MR","visados","dias_max","Estancia máxima (visado de 3 meses)",90,"días","","so_mr","estimado","media","Depende de lo concedido.",nat="ES")
+d("DZ","visados","visado","Visado","Obligatorio: consulado con circuito reservado, o visado a la llegada con agencia","", "", "so_dz","estimado","media",
+  "No hay e-visa. Visado a la llegada (desde 2023) con preautorización de una agencia que te escolta. Sin agencia hace falta certificado de alojamiento. Precio del consulado en España: pendiente.",nat="ES")
+d("DZ","visados","coste","Coste del visado a la llegada (1 mes)",335,"","EUR","so_dz","estimado","media","Subió a 335 € en febrero de 2025; en efectivo. El precio en consulado español está pendiente de verificar.",nat="ES")
+d("DZ","visados","dias_max","Estancia máxima",30,"días","","so_dz","estimado","media","Visado a la llegada de un mes.",nat="ES")
+d("TN","visados","visado","Visado","No necesario para la UE; 90 días","", "", "so_tn","confirmado","media","En La Goulette pueden pedir reserva de hotel de la primera noche.",nat="ES")
+d("TN","visados","coste","Coste del visado",0,"","EUR","so_tn","confirmado","media","",nat="ES")
+d("TN","visados","dias_max","Estancia máxima",90,"días","","so_tn","confirmado","media","",nat="ES")
+d("LY","visados","visado","Visado","E-visa con invitación de agencia; circuito o escolta obligatorios","", "", "so_ly","estimado","media",
+  "Se puede recoger en Ras Ajdir. Tours o escoltas obligatorios.",nat="ES")
+d("LY","visados","coste","Coste del e-visa (una entrada)",63,"","USD","so_ly","estimado","media","Más el coste de la agencia (pendiente).",nat="ES")
+P("LY","visados","dias_max","Estancia máxima","días","",nat="ES")
+d("EG","visados","visado","Visado","Visado a la llegada o e-visa","", "", "wego_eg","confirmado","media","Sahara Overland confirma que en frontera terrestre se sigue emitiendo.",nat="ES")
+d("EG","visados","coste","Coste del visado (una entrada)",30,"","USD","wego_eg","confirmado","media","Subió de 25 a 30 USD el 01-03-2026; efectivo.",nat="ES")
+d("EG","visados","dias_max","Estancia máxima",30,"días","","wego_eg","confirmado","media","Prorrogable en oficinas de inmigración (Overlanding Association, 2019).",nat="ES")
+
+# ---------- Aduanas / importación temporal ----------
+d("MA","aduanas","importacion","Importación temporal del vehículo","180 días por año natural; sin prórroga","", "", "ovc_ma","estimado","media",
+  "Gratuita. Las autocaravanas cuentan como turismo (6 meses); los comerciales ligeros solo 3 meses. Si se usan los 6 meses, no hay nueva admisión ese año. Comprobar cómo figura el Xeito en la ficha técnica (camión vs autocaravana).")
+d("MA","aduanas","cpd","Carnet de Passage en Douane (CPD)","No necesario","", "", "ovc_ma","estimado","media","")
+d("MA","aduanas","coste","Coste de importación temporal",0,"","EUR","ovc_ma","estimado","media","")
+d("MA","aduanas","dias_max","Días máximos del vehículo",180,"días/año","","ovc_ma","estimado","media","")
+d("MR","aduanas","importacion","Permiso de importación temporal","Hoja A4 blanca en la aduana; mínimo 10 días, pedir más","", "", "so_mr","confirmado","media","Hay que fotografiar el vehículo y mandar las fotos a un WhatsApp oficial.")
+d("MR","aduanas","coste","Coste del permiso",10,"","EUR","so_mr","confirmado","media","En euros o dírhams.")
+d("MR","aduanas","cpd","CPD","No mencionado","", "", "so_mr","estimado","baja","")
+P("DZ","aduanas","importacion","Importación temporal del vehículo",notes="Sahara Overland no da duración ni coste. Pendiente.")
+d("DZ","aduanas","escolta","Escolta de agencia obligatoria (vehículo propio)","Oficialmente desde la frontera hasta el sur profundo y vuelta","", "", "so_dz","estimado","media",
+  "Agencia: 120-150 €/día con su coche o 90 €/día en el tuyo, más 50-100 €/día los días de tránsito. La gendarmería puede imponer escoltas en controles del sur.")
+d("DZ","aduanas","escolta_dia","Coste de escolta de agencia (en tu vehículo)",90,"/día","EUR","so_dz","estimado","media","Más 50-100 €/día en días de tránsito.")
+d("TN","aduanas","importacion","Importación temporal del vehículo","3 meses, gratis, sin CPD","", "", "so_tn","confirmado","media","")
+d("TN","aduanas","coste","Coste",0,"","EUR","so_tn","confirmado","media","")
+d("TN","aduanas","dias_max","Días máximos del vehículo",90,"días","","so_tn","confirmado","media","")
+d("TN","aduanas","zonas","Zonas restringidas","Extremo sur militar; permiso y guía en partes del Gran Erg Oriental","", "", "so_tn","estimado","media","")
+P("LY","aduanas","importacion","Importación temporal del vehículo",notes="Sin datos fiables. Tours/escoltas obligatorios hacen inviable ir por libre.")
+d("EG","aduanas","cpd","Carnet de Passage en Douane (CPD)","Probablemente necesario","", "", "so_eg","estimado","baja",
+  "Sahara Overland: «puede seguir siendo necesario», algunos pagaron 400 USD. Overlanding Association (2019): obligatorio; garantía hasta 200 % del valor.")
+d("EG","aduanas","matricula","Matrícula y licencia egipcias temporales","Se «alquilan» en frontera; válidas como el visado","", "", "oa_eg","estimado","baja","Al salir piden certificado de no tener multas.")
+d("EG","aduanas","coste","Tasa aduanera aproximada",400,"","USD","so_eg","estimado","baja","Cifra citada por viajeros; no oficial.")
+
+# ---------- Seguros ----------
+d("MA","seguros","rc","Seguro de responsabilidad civil","Carta Verde con «MA» no tachado, o seguro fronterizo","", "", None,"pendiente","",
+  "Pendiente: confirmar con tu aseguradora si la Carta Verde del Xeito cubre MA.")
+d("MR","seguros","rc","Seguro en frontera","Se compra pasada la frontera (3, 10, 20 o 30 días)","", "", "so_mr","confirmado","media",
+  "Precio para camión/autocaravana pendiente (moto: 15 € 20 días). La «Carte Brune» (75 €) NO cubre Mauritania.")
+P("MR","seguros","coste","Coste del seguro fronterizo (vehículo grande, 30 días)","","EUR")
+d("DZ","seguros","coste","Seguro fronterizo 4×4 (4 semanas)",3000,"","DZD","so_dz","estimado","media","Precio para 4×4; para camión puede variar.")
+d("TN","seguros","rc","Seguro","Carta Verde válida en Túnez, o seguro local","", "", "so_tn","estimado","media","")
+P("LY","seguros","coste","Seguro","","")
+d("EG","seguros","rc","Seguro","Se compra en frontera; no aceptan la tarjeta amarilla COMESA","", "", "oa_eg","estimado","baja","Precio pendiente.")
+
+# ---------- Carreteras ----------
+d("MA","carreteras","peaje_clase","Clase de peaje del Xeito en autopistas (ADM)","Clase 2 (2 ejes, altura > 1,30 m)","", "", "tg_ma","estimado","media","Clase 3 es 3 o más ejes y > 1,30 m.")
+d("MR","carreteras","seguridad","Seguridad","Se puede circular sin guía; precaución en el este, cerca de Malí","", "", "so_mr","estimado","media","A veces piden llegar a un pueblo antes de anochecer o acampar junto a la policía.")
+d("DZ","carreteras","zonas_no","Zonas desaconsejadas","Oeste del Tanezrouft hacia Malí y carretera al sur de Tamanrasset hacia Níger","", "", "so_dz","estimado","media","")
+d("LY","carreteras","seguridad","Seguridad","Riesgo alto según Francia y Reino Unido; país dividido GNU/LNA","", "", "so_ly","confirmado","media","Escoltas 24 h en zona LNA.")
+d("EG","carreteras","zonas","Desierto occidental","Gilf Kebir: permisos de meses y escolta armada; libre el Desierto Blanco","", "", "so_eg","estimado","media","")
+
+# ---------- Coste de vida ----------
+d("MA","vida","comida_pp_dia","Comida por persona y día (presupuesto bajo)",124,"/persona/día","MAD","byt_ma","estimado","baja","Media de gasto declarado por viajeros (no camper).")
+d("MA","vida","camping_noche","Camping por noche (2 personas + autocaravana)",100,"/noche","MAD","cc_mar","estimado","baja","Ej. Le Relais de Marrakech: 100 MAD ene-jun y sep-dic, 200 MAD jul-ago. Fecha del precio desconocida.")
+for c in ["MR","DZ","TN","LY","EG"]:
+    P(c,"vida","comida_pp_dia","Comida por persona y día","/persona/día",countries[c]["cur"],"Sin fuente fiable todavía; la app usa tu valor por defecto.")
+    P(c,"vida","camping_noche","Camping o pernocta por noche","/noche",countries[c]["cur"],"Sin fuente fiable todavía.")
+d("TN","vida","hotel_pp","Alojamiento por persona y noche (hotel/hostal)",80,"/noche","TND","byt_tn","estimado","baja","Referencia, no camper.")
+
+# ---------- Mantenimiento ----------
+for c in ["MA","MR","DZ","TN","LY","EG"]:
+    P(c,"mantenimiento","iveco","Recambios Iveco y talleres de camión",notes="Pendiente de investigar por país (concesionarios Iveco, talleres de camión).")
+
+# ---------- Lugares ----------
+places = [
+ # id, nombre, país, lat, lon, tipo, región
+ ("ALG","Algeciras","ES",36.13,-5.44,"puerto",""),("TAR","Tarifa","ES",36.01,-5.60,"puerto",""),
+ ("ALM","Almería","ES",36.83,-2.47,"puerto",""),("MOT","Motril","ES",36.72,-3.52,"puerto",""),
+ ("BCN","Barcelona","ES",41.35,2.17,"puerto",""),("ALC","Alicante","ES",38.34,-0.48,"puerto",""),
+ ("MRS","Marsella","FR",43.33,5.35,"puerto",""),
+ ("GOA","Génova","IT",44.41,8.90,"puerto",""),("CIV","Civitavecchia","IT",42.09,11.79,"puerto",""),
+ ("SAL","Salerno","IT",40.67,14.75,"puerto",""),("PMO","Palermo","IT",38.13,13.37,"puerto",""),
+ ("TNM","Tánger Med","MA",35.89,-5.50,"puerto",""),("TNG","Tánger Ville","MA",35.79,-5.81,"puerto",""),
+ ("NDR","Nador","MA",35.27,-2.93,"puerto",""),
+ ("RBA","Rabat","MA",34.02,-6.84,"ciudad",""),("CAS","Casablanca","MA",33.57,-7.59,"ciudad",""),
+ ("FEZ","Fez","MA",34.03,-5.00,"ciudad",""),("ERR","Errachidia","MA",31.93,-4.42,"ciudad",""),
+ ("MRZ","Merzouga","MA",31.10,-4.01,"ciudad",""),("OZZ","Ouarzazate","MA",30.92,-6.91,"ciudad",""),
+ ("RAK","Marrakech","MA",31.63,-8.01,"ciudad",""),("AGA","Agadir","MA",30.42,-9.60,"ciudad",""),
+ ("TTA","Tan-Tan","MA",28.44,-11.10,"ciudad",""),
+ ("EUN","El Aaiún (Laayoune)","MA",27.15,-13.20,"ciudad","sahara"),("VIL","Dajla (Dakhla)","MA",23.70,-15.94,"ciudad","sahara"),
+ ("GUE","Guerguerat (frontera MA)","MA",21.37,-16.95,"frontera","sahara"),
+ ("NDB","Nuadibú","MR",20.94,-17.04,"ciudad",""),("CHA","Chami","MR",20.03,-15.92,"ciudad",""),
+ ("NKC","Nuakchot","MR",18.08,-15.98,"ciudad",""),("ATR","Atar","MR",20.52,-13.05,"ciudad",""),
+ ("ZOU","Zouerat","MR",22.73,-12.47,"ciudad",""),
+ ("H75","Frontera Mauritania–Argelia (Hassi 75, aprox.)","DZ",26.10,-8.67,"frontera",""),
+ ("TIN","Tinduf","DZ",27.67,-8.15,"ciudad",""),("BCH","Béchar","DZ",31.62,-2.22,"ciudad",""),
+ ("TIM","Timimoun","DZ",29.26,0.23,"ciudad",""),("ELG","El Meniaa (El Golea)","DZ",30.58,2.88,"ciudad",""),
+ ("GHA","Ghardaia","DZ",32.49,3.67,"ciudad",""),("TGT","Touggourt","DZ",33.10,6.07,"ciudad",""),
+ ("EOU","El Oued","DZ",33.37,6.87,"ciudad",""),("TLB","Taleb Larbi (frontera DZ)","DZ",33.73,7.50,"frontera",""),
+ ("ORN","Orán","DZ",35.71,-0.64,"puerto",""),("ALG2","Argel","DZ",36.77,3.07,"puerto",""),
+ ("TAM","Tamanrasset","DZ",22.79,5.52,"ciudad",""),("DJA","Djanet","DZ",24.55,9.48,"ciudad",""),
+ ("ISA","In Salah","DZ",27.20,2.47,"ciudad",""),("EKA","El Kala","DZ",36.90,8.44,"frontera",""),
+ ("NEF","Nefta","TN",33.87,7.88,"ciudad",""),("TOZ","Tozeur","TN",33.92,8.13,"ciudad",""),
+ ("DOU","Douz","TN",33.46,9.02,"ciudad",""),("KSG","Ksar Ghilane","TN",32.99,9.64,"ciudad",""),
+ ("TAT","Tataouine","TN",32.93,10.45,"ciudad",""),("GAB","Gabès","TN",33.88,10.10,"ciudad",""),
+ ("SFX","Sfax","TN",34.74,10.76,"ciudad",""),("GAF","Gafsa","TN",34.43,8.78,"ciudad",""),
+ ("KAS","Kasserine","TN",35.17,8.83,"ciudad",""),("TAB","Tabarka","TN",36.95,8.76,"ciudad",""),
+ ("TUN","Túnez (La Goulette)","TN",36.81,10.30,"puerto",""),("RAJ","Ras Ajdir (frontera TN)","TN",33.15,11.56,"frontera",""),
+ ("TIP","Trípoli","LY",32.89,13.19,"ciudad",""),("SRT","Sirte","LY",31.21,16.59,"ciudad",""),
+ ("BEN","Bengasi","LY",32.12,20.07,"ciudad",""),
+ ("ALX","Alejandría","EG",31.20,29.92,"puerto",""),("CAI","El Cairo","EG",30.04,31.24,"ciudad",""),
+ ("SIW","Siwa","EG",29.20,25.52,"ciudad",""),("BAH","Bahariya","EG",28.35,28.86,"ciudad",""),
+ ("LXR","Luxor","EG",25.69,32.64,"ciudad",""),("ASW","Asuán","EG",24.09,32.90,"ciudad",""),
+ ("NUW","Nuweiba","EG",29.03,34.67,"puerto",""),
+]
+places = [{"id":p[0],"name":p[1],"country":p[2],"lat":p[3],"lon":p[4],"type":p[5],"region":p[6]} for p in places]
+
+# ---------- Fronteras ----------
+def b(a, bb, name, status, src, notes, rel="media"):
+    s = sources[src]
+    return {"id":"B_"+a+"_"+bb+"_"+name.split()[0][:12],"a":a,"b":bb,"name":name,"status":status,"source":src,"source_name":s["name"],"url":s["url"],"consulted":HOY,"source_type":s["type"],"reliability":rel,"notes":notes}
+borders = [
+ b("MA","DZ","Marruecos–Argelia (toda la frontera)","cerrada","so_ma","Cerrada desde 1994; improbable que reabra."),
+ b("MA","MR","Guerguerat – PK55","abierta","so_mr","Abierta aprox. 9:00-19:00; cuenta ~4 h; ~1 km de tierra en tierra de nadie."),
+ b("MR","DZ","Zouerat – Hassi 75 – Tinduf","abierta","so_dz","Abierta desde 2024; ~900 km de pista Tinduf–Zouerat. Escolta entre Tinduf y Hassi 75; pocos turistas al mes."),
+ b("DZ","TN","Taleb Larbi – Hazoua (Nefta)","abierta","so_dz","Puede requerir escolta."),
+ b("DZ","TN","Bou Chebka (Kasserine)","abierta","so_dz",""),
+ b("DZ","TN","El Kala – Tabarka","abierta","so_dz","Menos exigencia de escolta; ~1,5 h."),
+ b("TN","LY","Ras Ajdir","abierta","so_ly","Abierta a extranjeros; escoltas posibles de forma permanente."),
+ b("LY","EG","Salloum","cerrada","so_ly","Cerrada a extranjeros desde hace años (último turista en 2014 según Sahara Overland Egypt)."),
+ b("DZ","LY","Argelia–Libia","cerrada","so_dz","«Nunca realmente abierta»."),
+ b("EG","SD","Egipto–Sudán","cerrada","so_eg","Cerrada a extranjeros."),
+ b("DZ","NE","Argelia–Níger (In Guezzam)","cerrada","so_dz","Ningún overlander desde 2011."),
+]
+
+# ---------- Ferris ----------
+def f(id_, a, bb, ops, hours, freq, camper, src, notes, season="todo el año", status="estimado", rel="media"):
+    s = sources[src]
+    return {"id":id_,"from":a,"to":bb,"operators":ops,"hours":hours,"frequency":freq,"season":season,
+            "price_camper_from_eur":camper,"price_basis":"«desde», autocaravana estándar" if camper else "",
+            "source":src,"source_name":s["name"],"url":s["url"],"consulted":HOY,"source_type":s["type"],
+            "reliability":rel,"status":status if camper else "pendiente","notes":notes}
+XEITO_NOTE = "El Xeito (7,5 m × 3,5 m alto) puede ir con tarifa de vehículo alto o camión: pedir cotización. "
+ferries = [
+ f("F_ALG_TNM","ALG","TNM","DFDS/FRS, Baleària, Trasmediterránea, Armas, AML",1.75,"30-40 diarios",None,"fh_es",
+   XEITO_NOTE+"DFDS: 30 % de descuento para autocaravana + 2 pasajeros en ida y vuelta, compra y viaje del 09-11-2026 al 31-05-2027 (dfds.com)."),
+ f("F_TAR_TNG","TAR","TNG","Baleària, AML",1.0,"5-15 diarios",None,"fh_es",XEITO_NOTE+"Comprobar altura máxima admitida en Tarifa."),
+ f("F_ALM_NDR","ALM","NDR","Armas, Trasmediterránea, Baleària",9,"1-2 diarios",None,"fh_es",XEITO_NOTE),
+ f("F_MOT_TNM","MOT","TNM","Baleària",8,"diario",None,"fh_es",XEITO_NOTE),
+ f("F_BCN_TNM","BCN","TNM","GNV",32,"2 semanales",None,"fh_es",XEITO_NOTE),
+ f("F_GOA_TNM","GOA","TNM","GNV",50,"hasta 5 semanales",340,"fh_it",XEITO_NOTE),
+ f("F_GOA_TUN","GOA","TUN","GNV, CTN",25,"hasta 6 semanales en temporada alta",300,"fh_it",XEITO_NOTE+"Con CTN los trámites se hacen a bordo."),
+ f("F_CIV_TUN","CIV","TUN","GNV, Grimaldi",22,"2 semanales",130,"fh_it",XEITO_NOTE),
+ f("F_SAL_TUN","SAL","TUN","Grimaldi",24,"hasta 2 semanales",110,"fh_it",XEITO_NOTE),
+ f("F_PMO_TUN","PMO","TUN","GNV",11,"2 semanales",70,"fh_it",XEITO_NOTE),
+ f("F_MRS_TUN","MRS","TUN","CTN, Corsica Linea",None,"pendiente",None,"so_tn",XEITO_NOTE+"Ruta citada por Sahara Overland; horarios y precios pendientes."),
+ f("F_ALC_ORN","ALC","ORN","Algérie Ferries / Baleària (pendiente)",None,"pendiente",None,"so_dz",XEITO_NOTE+"Sahara Overland cita ferris de España a Orán y Ghazaouet; operador y precio pendientes."),
+]
+for x in ferries:
+    if x["price_camper_from_eur"] is None: x["status"]="pendiente"
+
+# ---------- Peajes conocidos (Marruecos, clase 2) ----------
+tolls = [
+ {"a":"TNM","b":"RBA","cost":174,"cur":"MAD","source":"tg_ma","notes":"Clase 2: Kénitra N–Tánger Med 151 + Rabat–Kénitra 23 (suma de tramos)."},
+ {"a":"RBA","b":"CAS","cost":36,"cur":"MAD","source":"tg_ma","notes":"Clase 2 Casablanca–Rabat."},
+ {"a":"CAS","b":"RAK","cost":133,"cur":"MAD","source":"tg_ma","notes":"Clase 2 Nouaceur–Marrakech; desde el centro de Casablanca algo más."},
+]
+
+# ---------- Rutas predefinidas ----------
+routes = [
+ {"id":"R_MA","name":"Marruecos clásico (ida y vuelta por Algeciras)","legs":[
+   ["ALG","TNM","ferry"],["TNM","FEZ","convencional"],["FEZ","ERR","montana"],["ERR","MRZ","convencional"],
+   ["MRZ","OZZ","convencional"],["OZZ","RAK","montana"],["RAK","AGA","autopista"],["AGA","RAK","autopista"],
+   ["RAK","CAS","autopista"],["CAS","RBA","autopista"],["RBA","TNM","autopista"],["TNM","ALG","ferry"]],
+  "days":{"MA":30}},
+ {"id":"R_MA_MR","name":"Marruecos y Mauritania hasta Nuakchot","legs":[
+   ["ALG","TNM","ferry"],["TNM","RBA","autopista"],["RBA","CAS","autopista"],["CAS","RAK","autopista"],["RAK","AGA","autopista"],
+   ["AGA","TTA","convencional"],["TTA","EUN","convencional"],["EUN","VIL","convencional"],["VIL","GUE","convencional"],
+   ["GUE","NDB","pista"],["NDB","NKC","convencional"],["NKC","ATR","convencional"],["ATR","NDB","convencional"],
+   ["NDB","GUE","pista"],["GUE","VIL","convencional"],["VIL","EUN","convencional"],["EUN","TTA","convencional"],
+   ["TTA","AGA","convencional"],["AGA","RAK","autopista"],["RAK","CAS","autopista"],["CAS","RBA","autopista"],["RBA","TNM","autopista"],["TNM","ALG","ferry"]],
+  "days":{"MA":30,"MR":20}},
+ {"id":"R_TN","name":"Túnez desde Génova (sur y oasis)","legs":[
+   ["GOA","TUN","ferry"],["TUN","SFX","autopista"],["SFX","GAB","autopista"],["GAB","TAT","convencional"],["TAT","KSG","pista"],
+   ["KSG","DOU","pista"],["DOU","TOZ","convencional"],["TOZ","GAF","convencional"],["GAF","KAS","convencional"],
+   ["KAS","TUN","convencional"],["TUN","GOA","ferry"]],
+  "days":{"TN":30}},
+ {"id":"R_TRANS","name":"Transahariana: Marruecos–Mauritania–Argelia–Túnez","legs":[
+   ["ALG","TNM","ferry"],["TNM","RBA","autopista"],["RBA","CAS","autopista"],["CAS","RAK","autopista"],["RAK","AGA","autopista"],
+   ["AGA","TTA","convencional"],["TTA","EUN","convencional"],["EUN","VIL","convencional"],["VIL","GUE","convencional"],
+   ["GUE","NDB","pista"],["NDB","ATR","convencional"],["ATR","ZOU","convencional"],["ZOU","H75","pista"],["H75","TIN","pista"],
+   ["TIN","BCH","convencional"],["BCH","TIM","convencional"],["TIM","ELG","convencional"],["ELG","GHA","convencional"],
+   ["GHA","TGT","convencional"],["TGT","EOU","convencional"],["EOU","TLB","convencional"],["TLB","TOZ","convencional"],
+   ["TOZ","GAF","convencional"],["GAF","KAS","convencional"],["KAS","TUN","convencional"],["TUN","GOA","ferry"]],
+  "days":{"MA":15,"MR":10,"DZ":30,"TN":20}},
+]
+
+# ---------- Notas generales ----------
+notes = [
+ "Libia: solo con agencia, visado con invitación y escoltas; no apta para ir por libre (Sahara Overland, nov-2026).",
+ "Egipto: sin conexión terrestre posible desde Libia ni Sudán para extranjeros; solo por barco (Ro-Ro desde Grecia, pendiente de verificar) o vía Jordania (Áqaba–Nuweiba).",
+ "Marruecos–Argelia: frontera cerrada desde 1994; para ir de Marruecos a Argelia hay que pasar por Mauritania (Tinduf) o por mar.",
+]
+
+db = {"meta":{"version":"2026-12-11.1","generated":HOY,"region":"Norte de África","notes":notes},
+      "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
+      "ferries":ferries,"tolls":tolls,"routes":routes}
+json.dump(db, open(OUT,"w"), ensure_ascii=False, indent=1)
+from collections import Counter
+print(len(data),"datos", Counter(x["status"] for x in data), len(places),"lugares", len(ferries),"ferris")

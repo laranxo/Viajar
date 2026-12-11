@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xeito Overland</title>
+<meta name="description" content="Planificador overland offline: rutas, combustible, presupuesto, escenarios y gastos reales, con fuente y fiabilidad de cada dato.">
+<meta name="theme-color" content="#2b2a26">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="top">
+  <div class="bar">
+    <strong class="brand">Xeito Overland</strong>
+    <span id="net" class="pill">…</span>
+    <select id="scnSel" aria-label="Escenario activo"></select>
+  </div>
+  <nav class="scroll" id="tabs">
+    <a href="#panel">Panel</a><a href="#ruta">Ruta</a><a href="#combustible">Combustible</a>
+    <a href="#presupuesto">Presupuesto</a><a href="#calendario">Calendario</a><a href="#escenarios">Escenarios</a>
+    <a href="#gastos">Gastos</a><a href="#paises">Países</a><a href="#vehiculo">Vehículo</a><a href="#datos">Datos</a>
+  </nav>
+</header>
+<main id="main"><p class="muted">Cargando…</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

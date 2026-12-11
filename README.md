@@ -1,2 +1,51 @@
-# Viajar
-Para calcular el viaje
+# Xeito Overland – planificador overland offline
+
+App web instalable (PWA) para planificar viajes overland con el Xeito (Iveco Eurocargo 4x4) u otro vehículo: rutas, combustible y repostajes, presupuesto completo, escenarios comparados y gastos reales. Funciona sin conexión en Android una vez instalada.
+
+Primera zona: Norte de África (Marruecos, Mauritania, Argelia, Túnez, Libia, Egipto) y ferris desde España, Francia e Italia.
+
+## Instalar en Android
+
+1. Abre en Chrome la dirección de GitHub Pages del repositorio.
+2. Menú ⋮ → «Instalar aplicación» (o «Añadir a pantalla de inicio»).
+3. Ábrela una vez con conexión para que guarde todo. A partir de ahí funciona sin cobertura.
+
+## Arquitectura
+
+| Pieza | Qué es | Por qué |
+|---|---|---|
+| PWA (aplicación web progresiva) | HTML + JavaScript sin dependencias, con *service worker* | Se instala como app, funciona sin conexión y se actualiza sola, sin Play Store ni APK |
+| `data/db.json` | Base de datos de países, lugares, fronteras, ferris, peajes y rutas base | Independiente de la IA; cada dato con fuente, URL, fecha de consulta, tipo de fuente A-F, fiabilidad y estado |
+| IndexedDB (base de datos del navegador) | Tus escenarios, vehículo, correcciones de datos y gastos | Persistente en el móvil; copia de seguridad en JSON |
+| `data/map.json` | Fronteras de Natural Earth (1:50 m) simplificadas | Mapa sin conexión |
+| OSRM (router.project-osrm.org) | Km reales por carretera sobre OpenStreetMap | Gratis; perfil de coche, no de camión |
+| open.er-api.com / jsDelivr currency-api | Tipos de cambio diarios | El BCE no publica MAD, DZD, TND, LYD, EGP ni MRU |
+
+### Qué se actualiza solo al abrir la app con conexión
+- Nueva versión de la base de datos (sin sobrescribir en silencio: los cambios quedan en el histórico).
+- Tipos de cambio (con histórico).
+- Km reales y trazado de los tramos de la ruta activa.
+
+Gasóleo, visados, aduanas, seguros y ferris no tienen API gratuita: se investigan en el proyecto y se publican como nueva versión de `db.json` (`tools/build_db.py`).
+
+### Estados de cada dato
+`confirmado` (fuente fiable y reciente), `estimado`, `contradictorio` (fuentes que no cuadran), `pendiente` (sin fuente: la app usa tu valor por defecto y lo avisa) y `usuario` (corregido por ti; el dato original se conserva).
+
+Tipos de fuente: A oficial · B organismo internacional · C empresa u operador · D asociación profesional · E experiencia verificable de viajeros · F estimación estadística · U dato tuyo.
+
+## Cálculos
+- **Consumo:** km × consumo de referencia × factor de terreno × factor de carga. Los factores de terreno iniciales son supuestos para ajustar con repostajes reales.
+- **Repostajes:** en cada parada, si hay otra más barata al alcance, se compra solo lo justo para llegar (más la reserva); si no, se llena hasta lo que queda de viaje. Avisa si un tramo supera la autonomía.
+- **Km por país:** un tramo que cruza frontera se reparte a medias.
+- **Presupuestos optimista, probable y desfavorable:** multiplicadores y colchón explícitos y editables, no porcentajes ocultos.
+- **Garantías** (Carnet de Passage) se muestran aparte, no como gasto.
+
+## Limitaciones
+- OSRM no conoce límites de altura ni peso: los km son de coche.
+- Precios de ferri «desde» son de autocaravana estándar; el Xeito (7,5 × 3,5 m) puede pagar tarifa de vehículo alto: pedir cotización.
+- Visados y aduanas: contrastar siempre con consulado o embajada antes de viajar.
+
+## Regenerar la base de datos
+```
+python3 tools/build_db.py data/db.json
+```
