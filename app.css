@@ -77,3 +77,4 @@ details.help ol,details.help ul{padding-left:20px;margin:6px 0}
 dl dd{margin:0 0 6px 0}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .help-btn{min-height:34px}
+ul.checks{list-style:none;padding:0;margin:6px 0}ul.checks li{padding:8px 0;border-bottom:1px solid var(--line)}ul.checks input{width:22px;height:22px;vertical-align:middle;margin-right:6px}

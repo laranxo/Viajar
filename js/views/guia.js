@@ -40,7 +40,8 @@ const CHAPTERS = [
     <li>Descarga una <b>copia de seguridad</b>.</li>
     <li>Revisa los avisos del Panel y la lista de datos pendientes en Datos.</li></ol>`, links: [['datos', 'Ir a Datos'], ['mapa', 'Ir a Mapa']], tour: 'datos'},
   {t: '9. Durante el viaje', body: html`
-    <p>Apunta cada gasto en <b>Gastos</b> en moneda local (con los litros si es gasóleo). Verás el gasto real por día, la previsión final y la desviación. Cuando tengas cobertura, la app actualiza sola cambios y datos.</p>`, links: [['gastos', 'Ir a Gastos']], tour: 'gastos'},
+    <p>Antes de cada frontera abre <b>Fronteras</b>: tienes la lista de trámites (policía, aduana, seguro, dinero) para ir marcando.</p>
+    <p>Apunta cada gasto en <b>Gastos</b> en moneda local (con los litros si es gasóleo). Verás el gasto real por día, la previsión final y la desviación. Cuando tengas cobertura, la app actualiza sola cambios y datos.</p>`, links: [['fronteras', 'Ir a Fronteras'], ['gastos', 'Ir a Gastos']], tour: 'gastos'},
   {t: '10. A la vuelta', body: html`
     <p>Copia los gastos en CSV (texto separado por comas) para una hoja de cálculo, ajusta los factores de consumo con los reales y guarda una copia de seguridad final. Los datos que corregiste te servirán para el próximo viaje.</p>`, links: [['gastos', 'Ir a Gastos']]}
 ];
@@ -51,7 +52,7 @@ const GLOSSARY = [
   ['OSRM / ORS', 'Servicios gratuitos de cálculo de rutas sobre OpenStreetMap; ORS (OpenRouteService) tiene perfil camión.'],
   ['OSM', 'OpenStreetMap, el mapa libre hecho por usuarios.'],
   ['Carta Verde', 'Certificado internacional del seguro del vehículo.'],
-  ['TVIP', 'Permiso de importación temporal del vehículo (Marruecos, Mauritania).'],
+  ['TVIP', 'Permiso de importación temporal del vehículo (Marruecos, Mauritania). Hay que cancelarlo al salir.'],
   ['CPD', 'Carnet de Passage en Douane: garantía aduanera del vehículo (Egipto). Se devuelve.'],
   ['MMA', 'Masa máxima autorizada del vehículo.'],
   ['Capacidad útil', 'Suma de depósitos menos la reserva mínima.'],

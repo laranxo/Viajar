@@ -54,6 +54,7 @@ Tipos de fuente: A oficial · B organismo internacional · C empresa u operador 
 - **Presupuestos optimista, probable y desfavorable:** multiplicadores y colchón explícitos y editables, no porcentajes ocultos.
 - **Gasóleo en el Sáhara y Mauritania:** no se da por hecho que haya combustible. Cuentan los lugares de la ruta con gasolinera y las estaciones conocidas (base de datos + OpenStreetMap, que se descarga con conexión una vez al mes) cerca del trazado; la app avisa del tramo más largo sin gasolinera segura frente a tu capacidad útil.
 - **Clima y temporadas:** medias de máximas y mínimas del mes (normales 1991-2020 de NOAA/OMM y otras, con fuente) de la estación más cercana a cada lugar, según tus fechas. Avisa de calor (≥ 35 °C, extremo ≥ 40 °C), noches frías (≤ 3 °C) y harmattan (noviembre-marzo en Mauritania y sur de Argelia).
+- **Fronteras y trámites:** para cada cruce de la ruta, lista ordenada para marcar: salida (policía, cancelar importación del vehículo, moneda), el paso fronterizo y entrada (visado, importación temporal, seguro o Carta Verde, cambio de dinero y reglas de divisas, escolta).
 - **Seguros:** la Carta Verde vale en Marruecos y Túnez si el código no está tachado (márcalo en Presupuesto); en el resto se suma el seguro fronterizo por periodos de 30 o 28 días.
 - **Coste de vida:** comida por persona y día y camping por noche de cada país, con su fuente; si falta, se usan tus valores por defecto y se avisa.
 - **Garantías** (Carnet de Passage) se muestran aparte, no como gasto.

@@ -38,6 +38,9 @@ SRC = {
  "so_tin": ("Sahara Overland – Trans Sahara: Tindouf Route (act. 02-09-2026)", "https://sahara-overland.com/routes/trans-sahara-tindouf-route/", "E"),
  "wp_clim": ("Wikipedia – tablas climáticas de cada ciudad (normales 1991-2020 de NOAA/OMM salvo indicación)", "https://en.wikipedia.org/wiki/Tozeur#Climate", "B"),
  "brit_harm": ("Encyclopaedia Britannica – Harmattan", "https://www.britannica.com/science/harmattan", "B"),
+ "bladi_fx": ("Bladi.net – Morocco's currency rules for travelers (14-06-2025)", "https://en.bladi.net/morocco-currency-rules-what-travelers-need-know-about-bringing-money-and-out%2C115245.html", "E"),
+ "gov_tn": ("GOV.UK – Tunisia entry requirements (act. 24-07-2026)", "https://www.gov.uk/foreign-travel-advice/tunisia/entry-requirements", "A"),
+ "dz_dev": ("Embajada de Argelia – Déclaration de devises 2025 (folleto)", "https://embsofia.mfa.gov.dz/media/embsofia/files/pdf/depliant_se_monnaie_2025_fr.pdf", "A"),
  "dfds_cc": ("DFDS – Caravaning a Marruecos (Algeciras–Tánger Med)", "https://www.dfds.com/es-es/ferris-de-pasajeros/rutas-de-ferry/ferry-espana-marruecos/algeciras-tanger-med/camper-caravana", "C"),
  "byt_ma": ("BudgetYourTrip – Morocco (act. 01-12-2026)", "https://www.budgetyourtrip.com/morocco", "F"),
  "byt_tn": ("BudgetYourTrip – Tunisia", "https://www.budgetyourtrip.com/tunisia", "F"),
@@ -155,6 +158,14 @@ d("EG","aduanas","cpd","Carnet de Passage en Douane (CPD)","Probablemente necesa
   "Sahara Overland: «puede seguir siendo necesario», algunos pagaron 400 USD. Overlanding Association (2019): obligatorio; garantía hasta 200 % del valor.")
 d("EG","aduanas","matricula","Matrícula y licencia egipcias temporales","Se «alquilan» en frontera; válidas como el visado","", "", "oa_eg","estimado","baja","Al salir piden certificado de no tener multas.")
 d("EG","aduanas","coste","Tasa aduanera aproximada",400,"","USD","so_eg","estimado","baja","Cifra citada por viajeros; no oficial.")
+
+# ---------- Divisas en frontera ----------
+d("MA","economia","divisas","Dinero en frontera","Máximo 2.000 MAD en efectivo al entrar o salir; declarar divisas desde 100.000 MAD","", "", "bladi_fx","estimado","media",
+  "La declaración de entrada permite volver a sacar las divisas no gastadas. Cambia lo justo: el dírham no se puede sacar.")
+d("TN","economia","divisas","Dinero en frontera","Prohibido sacar dinares; declarar divisas al entrar si se exige y guardar recibos de cambio","", "", "gov_tn","confirmado","alta",
+  "No declarar puede suponer confiscación. Umbrales en douane.gov.tn (pendiente de concretar).")
+d("DZ","economia","divisas","Dinero en frontera","Declarar por escrito más de 5.000 € al entrar; guardar el recibo bancario de cambio","", "", "dz_dev","confirmado","alta",
+  "Al salir, si declaraste más de 1.000 €, piden el recibo de banco del cambio. Salida máxima 7.500 € por año natural. La declaración vale para una sola estancia.")
 
 # ---------- Seguros ----------
 # carta_verde: si la Carta Verde española puede cubrir el país (código no tachado). coste: seguro fronterizo si no cubre.
@@ -388,7 +399,7 @@ seasons = [
   "source":"brit_harm","source_name":"Encyclopaedia Britannica – Harmattan","url":"https://www.britannica.com/science/harmattan","consulted":HOY,"source_type":"B","status":"confirmado"},
 ]
 
-db = {"meta":{"version":"2026-12-11.6","generated":HOY,"region":"Norte de África","notes":notes},"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-11.7","generated":HOY,"region":"Norte de África","notes":notes},"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes}
 json.dump(db, open(OUT,"w"), ensure_ascii=False, indent=1)

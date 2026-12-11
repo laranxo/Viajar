@@ -16,11 +16,12 @@ import * as paises from './views/paises.js';
 import * as vehiculo from './views/vehiculo.js';
 import * as datos from './views/datos.js';
 import * as guia from './views/guia.js';
+import * as fronteras from './views/fronteras.js';
 import {helpBlock} from './help.js';
 import {refreshTour, tourActive} from './tour.js';
 import {html} from './html.js';
 
-const VIEWS = {panel, mapa, ruta, combustible, presupuesto, calendario, escenarios, gastos, paises, vehiculo, datos, guia};
+const VIEWS = {panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, datos, guia};
 let current = null;
 
 function draw() {

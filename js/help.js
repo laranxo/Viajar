@@ -39,6 +39,12 @@ export const HELP = {
     tips: ['Si un país aparece dos veces (ida y vuelta), sus días se reparten a partes iguales.', 'Son medias de muchos años, no una previsión: antes de cada etapa mira la previsión real.'],
     tour: null
   },
+  fronteras: {
+    what: 'Lista de trámites de cada frontera de la ruta, en orden: salida (policía, aduana, moneda), el paso fronterizo y entrada (visado, importación del vehículo, seguro, cambio de dinero, escolta).',
+    steps: ['Ábrela antes de llegar a la frontera para tener a mano papeles y efectivo.', 'Marca cada paso al hacerlo; se guarda sin conexión.', 'Si un dato ha cambiado, corrígelo en Países y la lista se actualiza.'],
+    tips: ['TVIP = permiso de importación temporal del vehículo: al salir hay que cancelarlo.', 'En Marruecos, Túnez y Argelia la moneda no se puede sacar: cambia lo justo y guarda los recibos.'],
+    tour: null
+  },
   escenarios: {
     what: 'Varias versiones del viaje para comparar coste, km, días y riesgos lado a lado.',
     steps: ['«Duplicar el activo» para probar un cambio sin tocar el original.', '«Nuevo desde ruta base» para empezar de una ruta preparada.', 'Pulsa «Activar» para usar uno; ★ marca el activo.'],

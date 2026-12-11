@@ -1,6 +1,6 @@
 {
  "meta": {
-  "version": "2026-12-11.6",
+  "version": "2026-12-11.7",
   "generated": "2026-12-11",
   "region": "Norte de África",
   "notes": [
@@ -838,6 +838,24 @@
    "name": "Encyclopaedia Britannica – Harmattan",
    "url": "https://www.britannica.com/science/harmattan",
    "type": "B",
+   "consulted": "2026-12-11"
+  },
+  "bladi_fx": {
+   "name": "Bladi.net – Morocco's currency rules for travelers (14-06-2025)",
+   "url": "https://en.bladi.net/morocco-currency-rules-what-travelers-need-know-about-bringing-money-and-out%2C115245.html",
+   "type": "E",
+   "consulted": "2026-12-11"
+  },
+  "gov_tn": {
+   "name": "GOV.UK – Tunisia entry requirements (act. 24-07-2026)",
+   "url": "https://www.gov.uk/foreign-travel-advice/tunisia/entry-requirements",
+   "type": "A",
+   "consulted": "2026-12-11"
+  },
+  "dz_dev": {
+   "name": "Embajada de Argelia – Déclaration de devises 2025 (folleto)",
+   "url": "https://embsofia.mfa.gov.dz/media/embsofia/files/pdf/depliant_se_monnaie_2025_fr.pdf",
+   "type": "A",
    "consulted": "2026-12-11"
   },
   "dfds_cc": {
@@ -2210,6 +2228,69 @@
    "reliability": "baja",
    "status": "estimado",
    "notes": "Cifra citada por viajeros; no oficial.",
+   "history": []
+  },
+  {
+   "id": "MA.economia.divisas",
+   "country": "MA",
+   "category": "economia",
+   "key": "divisas",
+   "label": "Dinero en frontera",
+   "value": "Máximo 2.000 MAD en efectivo al entrar o salir; declarar divisas desde 100.000 MAD",
+   "unit": "",
+   "currency": "",
+   "nationality": "",
+   "source": "bladi_fx",
+   "source_name": "Bladi.net – Morocco's currency rules for travelers (14-06-2025)",
+   "url": "https://en.bladi.net/morocco-currency-rules-what-travelers-need-know-about-bringing-money-and-out%2C115245.html",
+   "consulted": "2026-12-11",
+   "valid_until": "",
+   "source_type": "E",
+   "reliability": "media",
+   "status": "estimado",
+   "notes": "La declaración de entrada permite volver a sacar las divisas no gastadas. Cambia lo justo: el dírham no se puede sacar.",
+   "history": []
+  },
+  {
+   "id": "TN.economia.divisas",
+   "country": "TN",
+   "category": "economia",
+   "key": "divisas",
+   "label": "Dinero en frontera",
+   "value": "Prohibido sacar dinares; declarar divisas al entrar si se exige y guardar recibos de cambio",
+   "unit": "",
+   "currency": "",
+   "nationality": "",
+   "source": "gov_tn",
+   "source_name": "GOV.UK – Tunisia entry requirements (act. 24-07-2026)",
+   "url": "https://www.gov.uk/foreign-travel-advice/tunisia/entry-requirements",
+   "consulted": "2026-12-11",
+   "valid_until": "",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "No declarar puede suponer confiscación. Umbrales en douane.gov.tn (pendiente de concretar).",
+   "history": []
+  },
+  {
+   "id": "DZ.economia.divisas",
+   "country": "DZ",
+   "category": "economia",
+   "key": "divisas",
+   "label": "Dinero en frontera",
+   "value": "Declarar por escrito más de 5.000 € al entrar; guardar el recibo bancario de cambio",
+   "unit": "",
+   "currency": "",
+   "nationality": "",
+   "source": "dz_dev",
+   "source_name": "Embajada de Argelia – Déclaration de devises 2025 (folleto)",
+   "url": "https://embsofia.mfa.gov.dz/media/embsofia/files/pdf/depliant_se_monnaie_2025_fr.pdf",
+   "consulted": "2026-12-11",
+   "valid_until": "",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "Al salir, si declaraste más de 1.000 €, piden el recibo de banco del cambio. Salida máxima 7.500 € por año natural. La declaración vale para una sola estancia.",
    "history": []
   },
   {

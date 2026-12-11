@@ -141,3 +141,15 @@ test('clima: avisa de calor en verano y de harmattan en invierno en Mauritania',
   assert.ok(winter.warn.some(([k, t]) => /Harmattan/.test(t)), 'harmattan en diciembre');
   assert.ok(winter.climate.some(st => st.stations.length));
 });
+
+test('trámites: cruces en orden con salida, seguro y moneda', async () => {
+  const {crossings, steps} = await import('../js/formalities.js');
+  const R = compute(newScenario(DB.routes.find(r => r.id === 'R_TRANS')));
+  const xs = crossings(R.legs);
+  assert.deepEqual(xs.slice(0, 2).map(x => `${x.from}>${x.to}`), ['ES>MA', 'MA>MR']);
+  const mr = steps(xs[1], {nationality: 'ES', greenCard: ['MA'], dzEscort: true});
+  const whos = mr.map(s => s.who);
+  assert.ok(whos.includes('Aduana') && whos.includes('Seguro') && whos.includes('Dinero'));
+  assert.ok(mr.find(s => s.key.endsWith('fx_out')).detail.includes('2.000 MAD'));
+  assert.ok(mr.find(s => s.key.endsWith(':seg')).what.includes('seguro fronterizo'), 'en Mauritania no vale la Carta Verde');
+});
