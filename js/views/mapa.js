@@ -11,6 +11,7 @@ import {getWorld, loadWorld} from '../mapsvg.js';
 import {options} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {logNet} from '../netlog.js';
+import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer} from '../basemap.js';
 import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from '../offline.js';
 import {$, esc, eur, fmt, sum, today, uid, toast, sleep, download} from '../util.js';
 
@@ -19,7 +20,7 @@ const BASES = {
   'Relieve (OpenTopoMap)': ['https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', '© OpenStreetMap, SRTM · estilo © OpenTopoMap (CC-BY-SA)', 17],
   'Satélite (Esri World Imagery)': ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', 'Imágenes © Esri, Maxar, Earthstar Geographics', 19]
 };
-const OFFLINE_BASE = 'Sin conexión (solo fronteras)';
+const OFFLINE_BASE = 'Sin conexión (solo fronteras)', OWN_BASE = 'Mapa propio (OpenStreetMap, sin conexión)';
 const LAYERS = ['Ruta del escenario', 'Ruta planificada', 'Lugares (ciudades, puertos, fronteras)', 'Ferris', 'Estado de fronteras', 'Precio del gasóleo por país', 'Repostajes simulados', 'Capas importadas (GPX/KML)', 'Gasolineras conocidas (Sáhara, Mauritania)', 'Carreteras y poblaciones (zonas guardadas)', 'Viaje real (pernoctas del diario)'];
 const DEFAULT_LAYERS = [0, 1, 2, 4, 6, 7, 8, 9, 10].map(i => LAYERS[i]);
 const COLORS = {real: '#b5179e', route: '#c4621d', plan: '#7b2cbf', ferry: '#2b6cb0', open: '#2e7d4f', closed: '#b3261e', refuel: '#e8a23a', user: '#0f766e', city: '#2b2a26'};
@@ -48,6 +49,11 @@ export function view() {
     <button class="pri" data-act="planCalc">Calcular ruta</button><button data-act="planSave">Guardar como escenario</button><button data-act="planClear">Vaciar</button>
   </div>
   ${legs.length ? html`<p><b>${fmt(sum(legs.map(l => l.km)))} km · ${fmt(sum(legs.map(l => l.hours)), 1)} h de conducción</b> <span class="small muted">(${legs[0].engine}; horas de coche, el Xeito irá más lento)</span></p>` : ''}
+  <h2>Mapa propio sin conexión</h2>
+  <div class="card">
+    <p class="small">Mapa detallado de OpenStreetMap por país, publicado con la app: con conexión se ve sin descargar; descárgalo antes de salir para tenerlo sin cobertura. Es la capa «${OWN_BASE}».</p>
+    <ul class="stops" id="ownmaps"><li class="muted">Cargando mapas…</li></ul>
+  </div>
   <h2>Mapas sin conexión por zonas</h2>
   <div class="card">
     <p class="small">Guarda en el móvil las carreteras principales y poblaciones de cada zona (Natural Earth, dominio público). Se ven en la capa «Carreteras y poblaciones» sobre el mapa de fronteras, sin cobertura.</p>
@@ -123,7 +129,10 @@ export async function after() {
   if (!el) return;
   if (!L) { el.innerHTML = '<p class="muted" style="padding:12px">Mapa no disponible.</p>'; return; }
   fillZones();
+  fillMaps();
   await loadWorld();
+  const idx = await mapIndex(), mine = idx ? await savedMaps() : [], own = idx ? await ownBaseLayer(L, idx) : null;
+  if (!el.isConnected) return; // se cambió de pantalla mientras se preparaba
   map?.remove();
   map = L.map(el, {preferCanvas: true});
   const bases = Object.fromEntries(Object.entries(BASES).map(([n, [url, attribution, maxZoom]]) => [n, L.tileLayer(url, {attribution, maxZoom, subdomains: 'abc'})]));
@@ -133,9 +142,11 @@ export async function after() {
     if (logged || !navigator.onLine) return; logged = true;
     logNet(S.live, 'tiles', ev.type === 'tileload', 'no cargan las teselas'); save();
   }));
+  if (own) bases[OWN_BASE] = own;
   bases[OFFLINE_BASE] = L.layerGroup();
   polygons(null, ll => bases[OFFLINE_BASE].addLayer(L.polygon(ll, {weight: .7, color: '#9a8f7a', fillColor: '#ece3cf', fillOpacity: 1})));
-  const chosen = bases[S.settings.mapBase] ? S.settings.mapBase : navigator.onLine ? Object.keys(BASES)[0] : OFFLINE_BASE;
+  const chosen = bases[S.settings.mapBase] && (navigator.onLine || [OWN_BASE, OFFLINE_BASE].includes(S.settings.mapBase)) ? S.settings.mapBase
+    : idx && (navigator.onLine || mine.length) ? OWN_BASE : navigator.onLine ? Object.keys(BASES)[0] : OFFLINE_BASE;
   if (!navigator.onLine && chosen !== OFFLINE_BASE) {
     // sin conexión con un mapa de teselas: fronteras debajo, para que las teselas no guardadas no queden en gris
     map.createPane('bg').style.zIndex = 150;
@@ -164,6 +175,19 @@ async function drawSavedZones(L, group) {
     pack.roads.forEach(([cls, pts]) => group.addLayer(L.polyline(pts.map(([x, y]) => [y, x]), {color: cls === 1 ? '#b5651d' : cls === 2 ? '#8a6d3b' : '#a99f8a', weight: cls === 1 ? 2.5 : 1.5, dashArray: cls === 3 ? '3 4' : null, interactive: false})));
     pack.towns.forEach(([n, x, y, pop]) => group.addLayer(L.circleMarker([y, x], {radius: pop > 500000 ? 5 : 3, color: '#2b2a26', weight: 1, fillOpacity: .9}).bindTooltip(n, {permanent: pop > 200000, direction: 'right', className: 'town'})));
   }
+}
+
+/** Lista de mapas propios por país con su estado (se rellena tras dibujar). */
+async function fillMaps() {
+  const box = $('#ownmaps');
+  if (!box) return;
+  const idx = await mapIndex();
+  if (!idx) { box.innerHTML = String(html`<li class="muted">Aún no hay mapas publicados${navigator.onLine ? '' : ' o no hay conexión para consultarlos'}.</li>`); return; }
+  const mine = await savedMaps(), R = compute(scn());
+  box.innerHTML = String(html`${Object.entries(idx.countries).map(([c, m]) => { const on = mine.includes(c);
+    return html`<li><span><b>${m.name}</b> <span class="small muted">${fmt(m.bytes / 1e6)} MB · zoom hasta ${m.maxzoom}${R.visited.includes(c) ? ' · en tu ruta' : ''}</span><span class="small" id="mp_${c}"></span></span>
+      <button class="sm ${on ? '' : 'pri'}" data-act="${on ? 'mapDel' : 'mapGet'}" data-c="${c}">${on ? '✓ En el móvil · quitar' : 'Descargar'}</button></li>`; })}
+    <li class="small muted">Copia del ${idx.build.replace(/(\d{4})(\d\d)(\d\d)/, '$3-$2-$1')} · ${idx.source} · ${idx.license}</li>`);
 }
 
 /** Sección de zonas sin conexión (se rellena tras dibujar). */
@@ -271,3 +295,17 @@ on('click', 'zonesRoute', async () => {
   try { for (const z of zs) await saveZone(z); toast(zs.length ? `Guardadas: ${zs.map(z => z.name).join(', ')}.` : 'Las zonas de tu ruta ya estaban guardadas.'); } catch { toast('Sin conexión: no se pudo guardar.'); }
   render();
 });
+
+/* ---------- Mapa propio ---------- */
+const mapInfo = async c => (await mapIndex())?.countries[c];
+on('click', 'mapGet', async el => {
+  const info = await mapInfo(el.dataset.c), out = $('#mp_' + el.dataset.c);
+  if (!info) return toast('Mapa no disponible.');
+  el.disabled = true;
+  try {
+    await downloadMap(info, p => { if (out) out.textContent = ` · ${Math.round(p * 100)} %`; });
+    toast(`${info.name}: mapa guardado en el móvil.`);
+  } catch (e) { toast('No se pudo descargar: ' + e.message); }
+  render();
+});
+on('click', 'mapDel', async el => { const info = await mapInfo(el.dataset.c); if (info) await removeMap(info); render(); });

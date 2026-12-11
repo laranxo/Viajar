@@ -3,7 +3,7 @@ import {html} from '../html.js';
 import {S, DB, TERRAINS, currencies, journal, scn, cname, fxRate, val} from '../model.js';
 import {readTable, prepare, toEntries, FIELD_NAMES, OWN_COLUMNS} from '../importer.js';
 import {colName} from '../xlsx.js';
-import {INCOME_CATS, PAY, expenseCats, catName, entriesOf, daysOf} from '../journal.js';
+import {INCOME_CATS, PAY, SLEEP, expenseCats, catName, entriesOf, daysOf, dayFromExpense} from '../journal.js';
 import {dayRates} from '../online.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
@@ -44,11 +44,12 @@ export function view() {
     <div><label for="e_pay">Pago</label><select id="e_pay">${options(Object.entries(PAY))}</select></div>
     <div><label for="e_city">Ciudad o sitio</label><input id="e_city"></div>
     <div><label for="e_rate">Cambio (por 1 €)</label><input type="number" step="0.0001" id="e_rate" placeholder="automático"></div>
+    <div><label for="e_odo">Cuentakilómetros (km)</label><input type="number" inputmode="numeric" id="e_odo" placeholder="opcional"></div>
+    <div><label for="e_sleep">Noche aquí</label><select id="e_sleep">${options([['', 'No'], ...Object.entries(SLEEP)])}</select></div>
     <div class="wide-field"><label for="e_n">Observaciones</label><input id="e_n"></div>
   </div>
   <details class="fx"><summary class="small">⛽ Datos del repostaje (para el consumo real)</summary><div class="row">
     <div><label for="e_l">Litros</label><input type="number" step="0.1" inputmode="decimal" id="e_l"></div>
-    <div><label for="e_odo">Km del cuentakilómetros</label><input type="number" inputmode="numeric" id="e_odo"></div>
     <div><label for="e_full">¿Depósito lleno?</label><select id="e_full">${options([['1', 'Sí, lleno'], ['0', 'No']])}</select></div>
     <div><label for="e_ter">Terreno desde el último lleno</label><select id="e_ter">${options([['', 'Mezcla / no sé'], ...Object.entries(TERRAINS).filter(([k]) => k !== 'ferry')])}</select></div>
   </div></details>
@@ -115,14 +116,18 @@ export async function rateFor({date, country, cur, rate}, online = navigator.onL
 }
 
 /** Apunte nuevo (gasto o ingreso, según la partida) en el diario activo. */
-export async function addExpense({date, country, city, cat, amount, cur, rate, liters, odo, full, terrain, notes, pay, pos, kind}, photo = null) {
+export async function addExpense({date, country, city, cat, amount, cur, rate, liters, odo, full, terrain, notes, pay, pos, kind, sleep}, photo = null) {
   const r = await rateFor({date, country, cur, rate});
   const income = kind === 'ingreso' || !!INCOME_CATS[cat];
   const known = income ? INCOME_CATS : expenseCats(S.settings);
   const e = {id: uid(), journal: journal().id, kind: income ? 'ingreso' : 'gasto', date, country, city,
     cat: known[cat] ? cat : income ? 'otros_ing' : 'imprevistos', amount, cur, rate: r.rate, rateKind: r.rateKind,
     eur: r.rate ? amount / r.rate : null, liters: liters || null, notes, photo: !!photo, pay: PAY[pay] ? pay : null, ...(pos || {})};
-  if (liters && odo) Object.assign(e, {odo, full: full !== false, terrain: terrain || null});
+  if (odo) e.odo = odo;
+  if (liters && odo) Object.assign(e, {full: full !== false, terrain: terrain || null});
+  if (sleep) e.sleep = sleep;
+  // el diario recibe el cuentakilómetros y la noche (camping, área…) sin apuntarlo dos veces
+  dayFromExpense(S.days, {journal: e.journal, date, country, odo, sleep, place: city, lat: e.lat, lon: e.lon});
   // el cuentakilómetros del repostaje alimenta el mantenimiento si es más reciente
   const m = S.vehicle.maint;
   if (odo && m && !(m.odo >= odo)) { m.odo = odo; m.odoDate = date; }
@@ -133,9 +138,10 @@ on('submit', 'expense', async () => {
   const pos = $('#e_loc').checked ? await here() : null;
   await addExpense({date: $('#e_date').value, country: $('#e_c').value, city: $('#e_city').value, cat: $('#e_cat').value, amount: +$('#e_amt').value,
     cur: $('#e_cur').value, rate: +$('#e_rate').value || null, liters: +$('#e_l').value || null, pay: $('#e_pay').value, pos,
-    odo: +$('#e_odo').value || null, full: $('#e_full').value === '1', terrain: $('#e_ter').value, notes: $('#e_n').value}, pending);
+    odo: +$('#e_odo').value || null, sleep: $('#e_sleep').value || null, full: $('#e_full').value === '1', terrain: $('#e_ter').value, notes: $('#e_n').value}, pending);
   pending = null;
-  toast(INCOME_CATS[$('#e_cat').value] ? 'Ingreso apuntado.' : 'Gasto apuntado.');
+  const toDiary = $('#e_odo').value || $('#e_sleep').value ? ' También en el diario.' : '';
+  toast((INCOME_CATS[$('#e_cat').value] ? 'Ingreso apuntado.' : 'Gasto apuntado.') + toDiary);
   return commit();
 });
 on('change', 'photoPick', async el => {

@@ -3,7 +3,7 @@
 
 export const SERVICES = {
   db: 'Base de datos de la app', fx: 'Divisas', fxday: 'Cambio del día de los gastos', km: 'Km reales por carretera',
-  fuel: 'Gasolineras de OpenStreetMap', search: 'Buscador de lugares', tiles: 'Mapa callejero'
+  fuel: 'Gasolineras de OpenStreetMap', search: 'Buscador de lugares', tiles: 'Mapa callejero', maps: 'Mapa propio sin conexión'
 };
 
 /** Anota el resultado de un intento: ok = true/false; detail = motivo del fallo. */

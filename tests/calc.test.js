@@ -240,7 +240,7 @@ import {chartData, summary, daysWithKm} from '../js/journal.js';
 import {xlsx, crc32, colName} from '../js/xlsx.js';
 import {logNet} from '../js/netlog.js';
 import {docStatus, docWarnings} from '../js/docs.js';
-import {packJournal, mergeJournal} from '../js/journal.js';
+import {packJournal, mergeJournal, dayFromExpense} from '../js/journal.js';
 import {supplyNeeds, supplyWarnings, WATER_PP_DAY} from '../js/supplies.js';
 import {safetyWarnings, LEVELS} from '../js/safety.js';
 import {parseCsv, prepare, toEntries, parseDate, parseAmount, readXlsx} from '../js/importer.js';
@@ -351,4 +351,16 @@ test('importar: lee un .xlsx (el que escribe la propia app) con textos y número
   const zip = xlsx([{name: 'Gastos', rows: [['Fecha', 'Importe', 'País'], ['2025-02-01', 12.5, 'Túnez & co']]}]);
   const rows = await readXlsx(zip);
   assert.deepEqual(rows, [['Fecha', 'Importe', 'País'], ['2025-02-01', 12.5, 'Túnez & co']]);
+});
+
+test('gasto de camping rellena el día del diario sin pisar lo puesto a mano', () => {
+  const days = [], id = () => 'n' + days.length;
+  assert.equal(dayFromExpense(days, {journal: 'j', date: '2027-01-05', country: 'MA', amount: 120}, id), null, 'sin km ni noche no toca el diario');
+  const d = dayFromExpense(days, {journal: 'j', date: '2027-01-05', country: 'MA', odo: 1200, sleep: 'camping', place: 'Camping Atlas', lat: 31.6, lon: -8}, id);
+  assert.deepEqual(d.place, {name: 'Camping Atlas', kind: 'camping', lat: 31.6, lon: -8});
+  assert.equal(d.odo, 1200);
+  dayFromExpense(days, {journal: 'j', date: '2027-01-05', odo: 1150, sleep: 'libre', place: 'Otro'}, id);
+  assert.equal(days.length, 1); assert.equal(d.odo, 1200, 'se queda el mayor del día'); assert.equal(d.place.kind, 'camping', 'no pisa la noche ya puesta');
+  dayFromExpense(days, {journal: 'j', date: '2027-01-06', odo: 1400}, id);
+  assert.deepEqual(daysWithKm(days).map(x => x.km), [null, 200]);
 });

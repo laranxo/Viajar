@@ -28,6 +28,23 @@ export function daysWithKm(days) {
   });
 }
 
+/**
+ * Lo que un gasto aporta al diario: el cuentakilómetros y, si es la noche (camping, área…), dónde dormís.
+ * Rellena el día de esa fecha (o lo crea) sin pisar lo que ya pusiste a mano. Devuelve el día tocado o null.
+ * x: {journal, date, country, odo, sleep, place: nombre, lat, lon}
+ */
+export function dayFromExpense(days, x, newId = uid) {
+  if (!(+x.odo > 0) && !x.sleep) return null;
+  let d = days.find(d => d.journal === x.journal && d.date === x.date);
+  if (!d) days.push(d = {id: newId(), journal: x.journal, date: x.date, odo: null, country: x.country, place: {name: '', kind: ''}, notes: '', from: 'gasto'});
+  if (+x.odo > (+d.odo || 0)) d.odo = +x.odo; // el mayor del día es el de la llegada
+  if (x.sleep && !d.place?.kind) d.place = {...d.place, kind: x.sleep};
+  if (x.sleep && !d.place?.name && x.place) d.place.name = x.place;
+  if (x.sleep && d.place?.lat == null && x.lat != null) Object.assign(d.place, {lat: x.lat, lon: x.lon});
+  d.country ||= x.country;
+  return d;
+}
+
 /** Clave de agrupación de un apunte. */
 const week = date => { const d = new Date(date + 'T12:00:00'), y = new Date(d.getFullYear(), 0, 1); return `${d.getFullYear()}-S${String(Math.ceil(((d - y) / 864e5 + y.getDay() + 1) / 7)).padStart(2, '0')}`; };
 export const GROUPS = {

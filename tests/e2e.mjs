@@ -17,8 +17,15 @@ const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const server = createServer(async (req, res) => {
   const file = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '') || 'index.html';
   try {
-    const body = await readFile(join(ROOT, file));
-    res.writeHead(200, {'Content-Type': TYPES[extname(file)] || 'application/octet-stream'}); res.end(body);
+    const body = await readFile(join(ROOT, file)), type = TYPES[extname(file)] || 'application/octet-stream';
+    // rangos de bytes, como GitHub Pages: los mapas .pmtiles se leen por partes
+    const m = /bytes=(\d+)-(\d*)/.exec(req.headers.range || '');
+    if (m) {
+      const a = +m[1], b = Math.min(m[2] ? +m[2] : body.length - 1, body.length - 1);
+      res.writeHead(206, {'Content-Type': type, 'Content-Range': `bytes ${a}-${b}/${body.length}`, 'Content-Length': b - a + 1, 'Accept-Ranges': 'bytes'});
+      return res.end(body.subarray(a, b + 1));
+    }
+    res.writeHead(200, {'Content-Type': type, 'Content-Length': body.length, 'Accept-Ranges': 'bytes'}); res.end(body);
   } catch { res.writeHead(404); res.end(); }
 }).listen(0);
 const URL0 = `http://localhost:${server.address().port}/`;
@@ -145,6 +152,33 @@ try {
     await page.setInputFiles('#j_in', {name: 'diario.json', mimeType: 'application/json', buffer: Buffer.from(text)});
     await page.waitForTimeout(400);
     assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.expenses.length), before);
+  });
+
+  await ok('mapa propio: se ve con conexión, se descarga y se ve sin conexión', async () => {
+    const hasMaps = await page.evaluate(() => fetch('maps/index.json').then(r => r.ok));
+    if (!hasMaps) return console.log('  (sin maps/index.json: se omite)');
+    await page.evaluate(async () => { (await import('./js/model.js')).S.settings.mapBase = 'Mapa propio (OpenStreetMap, sin conexión)'; });
+    await go('mapa'); await page.waitForTimeout(2500);
+    const tiles = () => page.$$eval('.leaflet-tile-container canvas', c => c.length);
+    assert.ok(await tiles() > 0, 'pinta teselas del mapa propio');
+    await page.click('[data-act=mapGet][data-c=MA]');
+    await page.waitForSelector('[data-act=mapDel][data-c=MA]', {timeout: 60000});
+    await page.context().setOffline(true);
+    await page.evaluate(() => { location.hash = '#panel'; }); await page.waitForTimeout(300);
+    await page.evaluate(() => { location.hash = '#mapa'; }); await page.waitForTimeout(800);
+    await page.waitForTimeout(2500);
+    assert.ok(await tiles() > 0, 'sin conexión pinta el mapa descargado');
+    await page.context().setOffline(false);
+  });
+
+  await ok('gasto de camping con noche y km aparece en el diario', async () => {
+    await go('gastos');
+    await page.fill('#e_amt', '15'); await page.fill('#e_city', 'Camping Prueba'); await page.fill('#e_odo', '200000');
+    await page.selectOption('#e_sleep', 'camping'); await page.click('#exf button.pri'); await page.waitForTimeout(400);
+    const d = await page.evaluate(async () => (await import('./js/model.js')).S.days.find(d => d.place?.name === 'Camping Prueba'));
+    assert.ok(d, 'día creado o completado'); assert.equal(d.odo, 200000); assert.equal(d.place.kind, 'camping');
+    await go('diario');
+    assert.match(await page.textContent('main'), /Camping Prueba/);
   });
 
   await ok('textos largos plegados y sin desbordar a lo ancho', async () => {
