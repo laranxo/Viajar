@@ -136,3 +136,11 @@ ul.dense{padding-left:18px;margin:4px 0}ul.dense li{margin:3px 0}
 /* Botones que comparten línea: se reparten el ancho en vez de saltar de línea */
 .btns{display:flex;gap:6px}.btns>button{flex:1 1 auto;white-space:nowrap}
 table.cmp .btns{justify-content:flex-end}table.cmp .btns>button{flex:0 0 auto}
+/* Tablas apiladas en 4 columnas (etiqueta, valor, etiqueta, valor); el primer dato hace de título de la ficha */
+@media(max-width:600px){
+  .stack.s4 tr{grid-template-columns:1fr 1fr;column-gap:10px;padding-block:6px}
+  .stack.s4 td{padding-inline-start:4.8em}
+  .stack.s4 td::before{width:4.5em;margin-inline-start:-4.8em}
+  .stack.s4 td:first-child{grid-column:1/-1;padding-inline-start:0;font-weight:600}
+  .stack.s4 td:first-child::before{content:none}
+}
