@@ -2,9 +2,10 @@
 // Fondos, búsqueda y rutas necesitan conexión; lo demás funciona sin ella.
 import {html} from '../html.js';
 import {S, DB, scn, journal, cname, allPlaces, save, newScenario, isEurope} from '../model.js';
-import {daysOf, daysWithKm, SLEEP} from '../journal.js';
+import {daysOf, entriesOf} from '../journal.js';
+import {trackPoints, trackSegments, pointText, TRACK_LAYER, OLD_TRACK_LAYER, mapFocus} from '../track.js';
 import {compute, dieselEur} from '../calc.js';
-import {legKey, cachedRoute, findFerry, nearestCountry, fuelPoints} from '../geo.js';
+import {legKey, cachedRoute, findFerry, nearestCountry, fuelPoints, ROAD_FACTOR} from '../geo.js';
 import {routePair, searchPlaces, reverseGeocode} from '../online.js';
 import {toGpx, parseGeo} from '../gpx.js';
 import {getWorld, loadWorld} from '../mapsvg.js';
@@ -21,7 +22,7 @@ const BASES = {
   'Satélite (Esri World Imagery)': ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', 'Imágenes © Esri, Maxar, Earthstar Geographics', 19]
 };
 const OFFLINE_BASE = 'Sin conexión (solo fronteras)', OWN_BASE = 'Mapa propio (OpenStreetMap, sin conexión)';
-const LAYERS = ['Ruta del escenario', 'Ruta planificada', 'Lugares (ciudades, puertos, fronteras)', 'Ferris', 'Estado de fronteras', 'Precio del gasóleo por país', 'Repostajes simulados', 'Capas importadas (GPX/KML)', 'Gasolineras conocidas (Sáhara, Mauritania)', 'Carreteras y poblaciones (zonas guardadas)', 'Viaje real (pernoctas del diario)'];
+const LAYERS = ['Ruta del escenario', 'Ruta planificada', 'Lugares (ciudades, puertos, fronteras)', 'Ferris', 'Estado de fronteras', 'Precio del gasóleo por país', 'Repostajes simulados', 'Capas importadas (GPX/KML)', 'Gasolineras conocidas (Sáhara, Mauritania)', 'Carreteras y poblaciones (zonas guardadas)', TRACK_LAYER];
 const DEFAULT_LAYERS = [0, 1, 2, 4, 6, 7, 8, 9, 10].map(i => LAYERS[i]);
 const COLORS = {real: '#b5179e', route: '#c4621d', plan: '#7b2cbf', ferry: '#2b6cb0', open: '#2e7d4f', closed: '#b3261e', refuel: '#e8a23a', user: '#0f766e', city: '#2b2a26'};
 
@@ -38,7 +39,7 @@ export function view() {
     <p class="small muted">También puedes tocar el mapa para añadir un punto. La búsqueda usa Nominatim (OpenStreetMap) con conexión; sin conexión busca en los lugares guardados.</p>
   </div>
   <div id="lmap"></div>
-  <p class="small">${[['route', 'ruta del escenario'], ['plan', 'ruta planificada'], ['ferry', 'ferris'], ['open', 'frontera abierta'], ['closed', 'cerrada'], ['refuel', 'repostaje']].map(([k, t]) => html`<span class="lg" style="background:${COLORS[k]}"></span>${t} `)}</p>
+  <p class="small">${[['route', 'ruta del escenario'], ['plan', 'ruta planificada'], ['ferry', 'ferris'], ['open', 'frontera abierta'], ['closed', 'cerrada'], ['refuel', 'repostaje'], ['real', 'ruta recorrida']].map(([k, t]) => html`<span class="lg" style="background:${COLORS[k]}"></span>${t} `)}</p>
   <h2>Paradas de la ruta planificada</h2>
   ${P.stops.length ? html`<ol class="stops">${P.stops.map((s, i) => html`<li><span>${s.name} <span class="small muted">(${cname(s.country)})${P.legs[i] ? ` → ${fmt(P.legs[i].km)} km, ${fmt(P.legs[i].hours, 1)} h` : ''}</span></span>
     <span><button class="sm" data-act="stopUp" data-i="${i}" aria-label="Subir parada">↑</button> <button class="sm" data-act="stopDel" data-i="${i}" aria-label="Quitar parada">✕</button></span></li>`)}</ol>`
@@ -83,7 +84,7 @@ function buildLayers(L) {
   const R = compute(scn()), P = plan();
   const g = Object.fromEntries(LAYERS.map(n => [n, L.layerGroup()]));
   const [route, planned, places, ferries, borders, fuel, refuels, user, stations, offline, real] = LAYERS.map(n => g[n]);
-  drawJournal(L, real);
+  drawTrack(L, real);
   drawSavedZones(L, offline);
   fuelPoints().forEach(p => stations.addLayer(dot(L, p.lat, p.lon, p.diesel === 'sí' ? COLORS.refuel : '#8a8577', 5)
     .bindPopup(html`<b>⛽ ${p.name}</b><br>Gasóleo: ${p.diesel}${p.approx ? ' · posición aproximada' : ''}<br>${p.notes}<br><span class="small">${p.source_name} (${p.consulted})</span>`.toString())));
@@ -116,12 +117,16 @@ function buildLayers(L) {
   return g;
 }
 
-/** Pernoctas del diario activo en orden de fecha, unidas por una línea. */
-function drawJournal(L, group) {
-  const pts = daysWithKm(daysOf(journal().id)).filter(d => d.place?.lat != null);
-  if (pts.length > 1) group.addLayer(L.polyline(pts.map(d => [d.place.lat, d.place.lon]), {color: COLORS.real, weight: 3, opacity: .8}));
-  pts.forEach(d => group.addLayer(dot(L, d.place.lat, d.place.lon, COLORS.real, 6)
-    .bindPopup(`<b>${esc(d.date)}</b> · ${esc(SLEEP[d.place.kind] || '')}<br>${esc(d.place.name || '')}${d.km ? `<br>${fmt(d.km)} km ese día` : ''}${d.notes ? `<br>${esc(d.notes)}` : ''}`)));
+const RF = fmt(ROAD_FACTOR, 2);
+const HOW = {carretera: 'por carretera (OSRM)', estimado: `sin trazar: línea recta × ${RF} (estimado)`, dudoso: `dato dudoso: la carretera da un rodeo poco creíble; línea recta × ${RF}`, ferri: 'en ferri (línea recta)'};
+/** Ruta realmente recorrida con el diario activo: carretera trazada (continua) o línea recta (discontinua); pernoctas grandes, apuntes pequeños. */
+function drawTrack(L, group) {
+  const J = journal(), pts = trackPoints(entriesOf(J.id), daysOf(J.id));
+  trackSegments(pts, S.live.track).forEach(s => group.addLayer(
+    L.polyline(s.how === 'carretera' ? toLatLng(s.road.geom) : [[s.a.lat, s.a.lon], [s.b.lat, s.b.lon]], {color: COLORS.real, weight: 4, opacity: .85, dashArray: s.how === 'carretera' ? null : '6 6'})
+      .bindTooltip(`${s.a.date} → ${s.b.date} · ${fmt(s.km)} km ${HOW[s.how]}`)));
+  pts.forEach(p => { const t = pointText(p, S.settings);
+    group.addLayer(dot(L, p.lat, p.lon, COLORS.real, p.kind === 'noche' ? 7 : 4).bindPopup(`<b>${esc(t.name)}</b>${t.desc ? `<br>${esc(t.desc)}` : ''}`)); });
 }
 
 export async function after() {
@@ -153,13 +158,16 @@ export async function after() {
     polygons(null, ll => L.polygon(ll, {pane: 'bg', weight: .7, color: '#9a8f7a', fillColor: '#ece3cf', fillOpacity: 1, interactive: false}).addTo(map));
   }
   bases[chosen].addTo(map);
-  const layers = buildLayers(L), visible = S.settings.mapLayers || DEFAULT_LAYERS;
+  const layers = buildLayers(L), visible = (S.settings.mapLayers || DEFAULT_LAYERS).map(n => n === OLD_TRACK_LAYER ? TRACK_LAYER : n);
   Object.entries(layers).forEach(([n, l]) => { if (visible.includes(n)) l.addTo(map); });
   L.control.layers(bases, layers).addTo(map);
   L.control.scale({imperial: false}).addTo(map);
   map.on('baselayerchange', e => { S.settings.mapBase = e.name; save(); });
   map.on('overlayadd overlayremove', () => { S.settings.mapLayers = LAYERS.filter(n => map.hasLayer(layers[n])); save(); });
-  const bounds = L.featureGroup([...layers[LAYERS[0]].getLayers(), ...layers[LAYERS[1]].getLayers()]).getBounds();
+  const group = (...names) => L.featureGroup(names.flatMap(n => layers[n].getLayers())).getBounds();
+  let bounds = mapFocus.track ? group(TRACK_LAYER) : group(LAYERS[0], LAYERS[1]);
+  if (!bounds.isValid()) bounds = group(TRACK_LAYER); // sin escenario ni plan: la ruta recorrida
+  mapFocus.track = false;
   if (bounds.isValid()) map.fitBounds(bounds, {padding: [20, 20]}); else map.setView([30, 2], 4);
   map.on('click', e => {
     const lat = +e.latlng.lat.toFixed(5), lon = +e.latlng.lng.toFixed(5);

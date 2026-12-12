@@ -1,12 +1,14 @@
 // Diario de viaje: diarios separados, registro de cada día (km y pernocta), resumen, gráficos configurables y exportación.
 import {html} from '../html.js';
-import {S, journal, cname} from '../model.js';
+import {S, journal, cname, save} from '../model.js';
 import {kpi, options, countryOptions, chart} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, eur, fmt, today, uid, toast, download, here} from '../util.js';
 import {GROUPS, METRICS, KINDS, SLEEP, INCOME_CATS, PAY, expenseCats, catName, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, saveDay, bumpOdo} from '../journal.js';
 import {xlsx} from '../xlsx.js';
 import {toGpx} from '../gpx.js';
+import {trackPoints, trackSegments, trackSummary, trackLines, pointText, TRACK_LAYER, mapFocus} from '../track.js';
+import {traceTrack} from '../online.js';
 
 const UNIT = {total: '€', perDay: '€/día', pct: '%'};
 let newName = false, spot = null;
@@ -59,11 +61,28 @@ export function view() {
     <td>${SLEEP[d.place?.kind] || ''}${d.place?.name ? ` · ${d.place.name}` : ''}${d.place?.lat != null ? html` <a href="geo:${d.place.lat},${d.place.lon}?q=${d.place.lat},${d.place.lon}">📍</a>` : ''}</td><td class="wide">${d.notes || ''}</td></tr>`)}
   </tbody></table></div>` : html`<p class="small muted">Cada día, guarda los km del cuentakilómetros y dónde dormís: salen los km por día y por país, y el gasto por km.</p>`}
 
+  ${trackCard(E, D)}
+
   <h2>Exportar</h2>
-  <div class="btns"><button class="sm" data-act="jXlsx">Excel (días, apuntes, países)</button><button class="sm" data-act="jGpx">GPX de pernoctas</button></div>
+  <div class="btns"><button class="sm" data-act="jXlsx">Excel (días, apuntes, países)</button><button class="sm" data-act="jGpx">GPX de la ruta recorrida</button></div>
   <h2>Compartir con otro móvil</h2>
   <div class="btns"><button class="sm" data-act="jShare">Enviar este diario</button><label class="btn sm" for="j_in">Recibir un diario</label><input type="file" id="j_in" data-ch="jMerge" accept=".json,application/json" hidden></div>
   <p class="small muted">Envía el archivo por WhatsApp, correo o Drive; en el otro móvil, «Recibir un diario». Se juntan los apuntes y días sin duplicar ni borrar nada, así que podéis apuntar los dos y pasároslo cuando queráis. Las fotos de los tickets no viajan.</p>`;
+}
+
+/** Ruta realmente recorrida: une las ubicaciones guardadas (pernoctas y apuntes con 📍) y la traza por carretera. */
+function trackCard(E, D) {
+  const pts = trackPoints(E, D);
+  if (pts.length < 2) return html`<h2>Ruta recorrida</h2><p class="small muted">Guarda la ubicación (📍) al apuntar gastos o al guardar el día: con dos o más se traza la ruta que habéis hecho.</p>`;
+  const T = trackSummary(pts, E, D, S.live.track);
+  return html`<h2>Ruta recorrida</h2>
+  <div class="kpis">
+    ${kpi(fmt(T.km) + ' km', `${T.points} ubicaciones`)}${kpi(fmt(T.roadKm) + ' km', 'trazados por carretera')}
+    ${kpi(T.odo ? fmt(T.odo) + ' km' : '—', 'según el cuentakilómetros')}
+  </div>
+  ${T.warnings.map(w => html`<div class="warn">Dato dudoso: ${w}</div>`)}
+  <p class="small muted">Del ${T.from} al ${T.to}. Fuente: OSRM (router.project-osrm.org, perfil coche, gratuito)${T.consulted ? `, consultado el ${T.consulted}` : ''}; fiabilidad media: sigue la carretera más probable entre dos ubicaciones, no el GPS continuo. Los tramos sin trazar o en ferri van en línea recta (discontinua en el mapa).</p>
+  <div class="btns"><button class="sm pri" data-act="jTrace">Trazar por carretera</button><a class="btn sm" href="#mapa" data-act="jTrackMap">Ver en el mapa</a></div>`;
 }
 
 function chartCard(c, E, D) {
@@ -141,10 +160,24 @@ on('click', 'jXlsx', () => {
   download(fileName(J, 'xlsx'), book, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 });
 on('click', 'jGpx', () => {
-  const J = journal(), pts = daysWithKm(daysOf(J.id)).filter(d => d.place?.lat != null);
-  if (!pts.length) return toast('Ningún día tiene ubicación: usa 📍 al guardar el día.');
-  const gpx = toGpx(J.name, [pts.map(d => [d.place.lon, d.place.lat])], pts.map(d => ({lat: d.place.lat, lon: d.place.lon, name: `${d.date} · ${d.place.name || SLEEP[d.place.kind] || ''}`, desc: d.notes})));
-  download(fileName(J, 'gpx'), gpx, 'application/gpx+xml');
+  const J = journal(), pts = trackPoints(entriesOf(J.id), daysOf(J.id));
+  if (!pts.length) return toast('No hay ubicaciones guardadas: usa 📍 al apuntar un gasto o al guardar el día.');
+  const lines = pts.length > 1 ? trackLines(trackSegments(pts, S.live.track)) : [];
+  download(fileName(J, 'gpx'), toGpx(J.name, lines, pts.map(p => ({lat: p.lat, lon: p.lon, ...pointText(p, S.settings)}))), 'application/gpx+xml');
+});
+on('click', 'jTrace', async el => {
+  if (!navigator.onLine) return toast('Trazar por carretera necesita conexión. Sin ella se ve en línea recta.');
+  const J = journal();
+  el.disabled = true;
+  const r = await traceTrack(trackPoints(entriesOf(J.id), daysOf(J.id)), {retry: true, onProgress: (i, t) => toast(`Trazando tramo ${i} de ${t}`)});
+  if (r.busy) { el.disabled = false; return toast('Ya se está trazando la ruta; espera a que termine.'); }
+  toast(r.done + r.failed ? `Trazados ${r.done} tramos${r.failed ? `; ${r.failed} sin carretera (van en línea recta)` : ''}.` : 'La ruta ya estaba trazada.');
+  return commit();
+});
+// el enlace lleva al mapa centrado en la ruta recorrida; antes se enciende la capa por si la habías apagado
+on('click', 'jTrackMap', () => {
+  mapFocus.track = true;
+  const L = S.settings.mapLayers; if (L && !L.includes(TRACK_LAYER)) { L.push(TRACK_LAYER); save(); }
 });
 
 
