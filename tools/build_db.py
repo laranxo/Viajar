@@ -136,8 +136,7 @@ d("LY","combustible","gasoleo","Gasóleo (precio por litro)",0.15,"/l","LYD","gp
   "GlobalPetrolPrices 09-03-2026; Sahara Overland (nov-2026) da el mismo valor. Hay planes de reforma de subvenciones.")
 d("EG","combustible","gasoleo","Gasóleo «solar» (precio por litro)",20.55,"/l","EGP","df_eg","estimado","media",
   "DailyFuels a 11-12-2026 (no cita la fuente oficial). Sahara Overland da 5,5 EGP, claramente desactualizado.")
-for c in ["ES","FR"]:
-    P(c,"combustible","gasoleo","Gasóleo (precio por litro)","/l","EUR","Introduce el precio del día antes de salir.")
+# España y Francia: en tools/db_europa.py (Weekly Oil Bulletin de la UE, como el resto de países de la UE)
 
 # ---------- Visados (pasaporte español) ----------
 d("MA","visados","visado","Visado","No necesario; 90 días","", "", "so_ma","estimado","media",
@@ -479,7 +478,7 @@ import db_europa
 safety = dict(SAFETY)
 db_europa.add(globals())
 
-db = {"meta":{"version":"2026-12-12.4","generated":HOY,"region":"Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-12.5","generated":HOY,"region":"Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
