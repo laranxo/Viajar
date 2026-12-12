@@ -111,16 +111,25 @@ try {
     assert.match(await page.textContent('main'), /755 XOF/);
   });
 
+  await ok('Países agrupados por región: Turquía con aviso de antigüedad, HGS y MAEC', async () => {
+    await go('paises');
+    const groups = await page.$$eval('select[data-ch=country] optgroup', g => g.map(x => x.label));
+    assert.deepEqual(groups.slice(0, 4), ['Norte de África', 'Unión Europea', 'Balcanes (fuera de la UE)', 'Turquía']);
+    await page.selectOption('select[data-ch=country]', 'TR'); await page.waitForTimeout(300);
+    const t = await page.textContent('main');
+    assert.match(t, /Antigüedad máxima/); assert.match(t, /HGS/); assert.match(t, /MAEC/);
+  });
+
   await ok('seguridad MAEC en Países con fecha y enlace', async () => {
     await go('paises');
-    await page.click('[data-act=country][data-c=MA]'); await page.waitForTimeout(300);
+    await page.selectOption('select[data-ch=country]', 'MA'); await page.waitForTimeout(300);
     const t = await page.textContent('main');
     assert.match(t, /Seguridad/); assert.match(t, /MAEC/); assert.match(t, /ficha del \d{4}-\d{2}-\d{2}/);
   });
 
   await ok('dato dudoso: aviso visible en Países', async () => {
     await go('paises');
-    await page.click('[data-act=country][data-c=MR]'); await page.waitForTimeout(300);
+    await page.selectOption('select[data-ch=country]', 'MR'); await page.waitForTimeout(300);
     const t = await page.textContent('main');
     assert.match(t, /Dato dudoso: las fuentes se contradicen/); assert.match(t, /Dato dudoso: fiabilidad baja/);
   });
@@ -209,6 +218,22 @@ try {
     await go('combustible');
     assert.ok(await page.locator('details.more').count() > 0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  });
+
+  await ok('recambios y talleres: fichas del país con fuente, corregir y añadir uno propio', async () => {
+    await go('mantenimiento');
+    assert.ok(await page.isVisible('#talleres'));
+    await page.selectOption('select[data-ch=wsCountry]', 'TN'); await page.waitForTimeout(250);
+    assert.match(await page.textContent('main'), /Ital Car SA/);
+    assert.ok(await page.locator('#talleres ~ .scroll a[href^="https://"]').count() > 0);
+    await page.click('[data-act=wsNew]'); await page.fill('#wsf [data-k=name]', 'Taller Mohamed'); await page.fill('#wsf [data-k=phone]', '+216 1');
+    await page.click('[data-act=wsAdd]'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /Taller Mohamed/);
+    await page.click('[data-act=wsEdit][data-id=W_TN_SFX]'); await page.fill('#wsf [data-k=phone]', '+216 74 000 000');
+    await page.click('[data-act=wsSave]'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /\+216 74 000 000/);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+    assert.ok(wide, 'la tabla no se sale a lo ancho');
   });
 
   await ok('cada paso de los tutoriales encuentra su elemento', async () => {

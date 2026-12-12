@@ -82,5 +82,173 @@
   "bytes": 54203,
   "roads": 461,
   "towns": 40
+ },
+ {
+  "zone": "IT",
+  "name": "Italia",
+  "bbox": [
+   6.63,
+   36.69,
+   18.49,
+   47.08
+  ],
+  "file": "data/offline/IT.json",
+  "bytes": 54535,
+  "roads": 417,
+  "towns": 54
+ },
+ {
+  "zone": "SI",
+  "name": "Eslovenia",
+  "bbox": [
+   13.38,
+   45.43,
+   16.52,
+   46.86
+  ],
+  "file": "data/offline/SI.json",
+  "bytes": 4154,
+  "roads": 33,
+  "towns": 2
+ },
+ {
+  "zone": "HR",
+  "name": "Croacia",
+  "bbox": [
+   13.52,
+   42.43,
+   19.4,
+   46.53
+  ],
+  "file": "data/offline/HR.json",
+  "bytes": 11865,
+  "roads": 88,
+  "towns": 9
+ },
+ {
+  "zone": "BA",
+  "name": "Bosnia y Herzegovina",
+  "bbox": [
+   15.74,
+   42.56,
+   19.58,
+   45.28
+  ],
+  "file": "data/offline/BA.json",
+  "bytes": 9620,
+  "roads": 64,
+  "towns": 6
+ },
+ {
+  "zone": "RS",
+  "name": "Serbia",
+  "bbox": [
+   18.84,
+   42.24,
+   22.98,
+   46.17
+  ],
+  "file": "data/offline/RS.json",
+  "bytes": 14757,
+  "roads": 100,
+  "towns": 7
+ },
+ {
+  "zone": "ME",
+  "name": "Montenegro",
+  "bbox": [
+   18.44,
+   41.87,
+   20.35,
+   43.54
+  ],
+  "file": "data/offline/ME.json",
+  "bytes": 2298,
+  "roads": 14,
+  "towns": 1
+ },
+ {
+  "zone": "XK",
+  "name": "Kosovo",
+  "bbox": [
+   20.03,
+   41.85,
+   21.75,
+   43.26
+  ],
+  "file": "data/offline/XK.json",
+  "bytes": 1817,
+  "roads": 16,
+  "towns": 3
+ },
+ {
+  "zone": "AL",
+  "name": "Albania",
+  "bbox": [
+   19.28,
+   39.65,
+   21.03,
+   42.65
+  ],
+  "file": "data/offline/AL.json",
+  "bytes": 5831,
+  "roads": 31,
+  "towns": 25
+ },
+ {
+  "zone": "MK",
+  "name": "Macedonia del Norte",
+  "bbox": [
+   20.45,
+   40.85,
+   23.01,
+   42.36
+  ],
+  "file": "data/offline/MK.json",
+  "bytes": 3563,
+  "roads": 26,
+  "towns": 3
+ },
+ {
+  "zone": "BG",
+  "name": "Bulgaria",
+  "bbox": [
+   22.34,
+   41.24,
+   28.59,
+   44.24
+  ],
+  "file": "data/offline/BG.json",
+  "bytes": 20257,
+  "roads": 154,
+  "towns": 18
+ },
+ {
+  "zone": "GR",
+  "name": "Grecia",
+  "bbox": [
+   19.65,
+   34.93,
+   28.23,
+   41.74
+  ],
+  "file": "data/offline/GR.json",
+  "bytes": 21878,
+  "roads": 161,
+  "towns": 27
+ },
+ {
+  "zone": "TR",
+  "name": "Turquía",
+  "bbox": [
+   25.67,
+   35.83,
+   44.82,
+   42.09
+  ],
+  "file": "data/offline/TR.json",
+  "bytes": 134394,
+  "roads": 941,
+  "towns": 80
  }
 ]

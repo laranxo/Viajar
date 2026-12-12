@@ -145,7 +145,8 @@ export function compute(sc, hk = 'pro') {
   /* Países, días y calendario */
   const seq = [];
   legs.forEach(r => [r.A.country, r.B.country].forEach(c => { if (seq.at(-1) !== c) seq.push(c); }));
-  const visited = [...new Set(seq)].filter(c => DB.countries[c] && !isEurope(c));
+  // países de la UE solo si les das días (p. ej. Italia o Grecia como destino, no como paso al puerto)
+  const visited = [...new Set(seq)].filter(c => DB.countries[c] && (!isEurope(c) || +(sc.days[c] || 0) > 0));
   const days = Object.fromEntries(visited.map(c => [c, +(sc.days[c] || 0)]));
   const totalDays = sum(Object.values(days)) || 1;
   const cal = calendar(seq, days, st.start);
@@ -154,6 +155,7 @@ export function compute(sc, hk = 'pro') {
   const climate = climateForStays(cal, legs.filter(r => r.l.terrain !== 'ferry').flatMap(r => [r.A, r.B]));
   warn.push(...climateWarnings(climate, cname));
   warn.push(...maintWarnings(V.maint, legs, st.start, cal.at(-1)?.to));
+  warn.push(...ageWarnings(visited, +V.year, cal));
   warn.push(...docWarnings(S.docs, cal.at(-1)?.to));
   warn.push(...safetyWarnings(DB.safety, visited, S.safetySeen, cname));
 
@@ -253,6 +255,16 @@ function calendar(seq, days, start) {
   });
 }
 
+/** Países con antigüedad máxima del vehículo (dato aduanas.antiguedad_max, en años) que el vehículo supera a la entrada. */
+function ageWarnings(visited, year, cal) {
+  if (!year) return [];
+  return visited.flatMap(c => {
+    const d = datum(`${c}.aduanas.antiguedad_max`), entry = cal.find(x => x.c === c)?.from;
+    if (!d || d.status === 'pendiente' || !entry || entry.getFullYear() - year <= d.value) return [];
+    return [['warn', `${cname(c)}: tu vehículo tendrá ${entry.getFullYear() - year} años y puede haber un límite de ${d.value} (${d.status}). ${d.notes}`]];
+  });
+}
+
 function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   const nat = st.nationality, cur = ccur(c);
   const visa = datum(`${c}.visados.coste.${nat}`);
@@ -291,6 +303,7 @@ function localEur(id, c) {
  * Si no, se paga el seguro fronterizo por periodos (unidad «/N días»).
  */
 export function insuranceCost(c, days, st = S.settings) {
+  if (isEurope(c)) return {eur: 0, how: 'carta verde', cv: true}; // matrícula de la UE: la propia matrícula prueba el seguro
   const cv = val(`${c}.seguros.carta_verde`) === true, covered = cv && (st.greenCard || []).includes(c);
   if (covered) return {eur: 0, how: 'carta verde', cv};
   const d = datum(`${c}.seguros.coste`);

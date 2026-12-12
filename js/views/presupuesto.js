@@ -1,6 +1,6 @@
 // Presupuesto: optimista / probable / desfavorable, hipótesis editables, parámetros y desglose por país.
 import {html} from '../html.js';
-import {S, CATS, RECURRENT, scn, cname} from '../model.js';
+import {S, CATS, RECURRENT, scn, cname, val, isEurope} from '../model.js';
 import {compute} from '../calc.js';
 import {kpi, warnings, field, sourcesTable} from '../components.js';
 import {on, commit} from '../events.js';
@@ -10,6 +10,12 @@ const PARAMS = [['defFood', 'Comida por persona y día si falta dato (€)'], ['
   ['maintKm', 'Mantenimiento (€/km)'], ['healthDay', 'Seguro médico por persona y día (€)'], ['bankPct', 'Comisiones bancarias y cambio (%)'],
   ['contingency', 'Imprevistos fijos (€)'], ['budget', 'Dinero disponible (€)']];
 const HYP = [['fuel', 'Precio gasóleo ×'], ['life', 'Gastos de vida ×'], ['km', 'Kilómetros ×'], ['extra', 'Extra €']];
+
+/** Países del viaje donde la Carta Verde puede valer (fuera de la UE): el usuario marca si su póliza los cubre. */
+const greenCardCountries = visited => {
+  const list = visited.filter(c => !isEurope(c) && val(`${c}.seguros.carta_verde`) === true);
+  return list.length ? list : ['MA', 'TN'];
+};
 
 export function view() {
   const sc = scn(), st = S.settings;
@@ -30,7 +36,7 @@ export function view() {
   <div class="card row">
     ${PARAMS.map(([k, l]) => field(k, l, st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}
     ${field('fxMode', 'Tipo de cambio', st.fxMode, 'select', [['oficial', 'Oficial'], ['paralelo', 'Paralelo (Argelia, Libia)']], 'data-s="fxMode" data-ch="setting"')}
-    ${['MA', 'TN'].map(c => field('gc' + c, `Mi Carta Verde cubre ${cname(c)} («${c}» no tachado)`, (st.greenCard || []).includes(c) ? '1' : '0', 'select', [['1', 'Sí'], ['0', 'No / no sé']], `data-c="${c}" data-ch="greenCard"`))}
+    ${greenCardCountries(R.visited).map(c => field('gc' + c, `Mi Carta Verde cubre ${cname(c)} («${c}» no tachado)`, (st.greenCard || []).includes(c) ? '1' : '0', 'select', [['1', 'Sí'], ['0', 'No / no sé']], `data-c="${c}" data-ch="greenCard"`))}
     ${field('dzEscort', 'Escolta de agencia en Argelia', st.dzEscort ? '1' : '0', 'select', [['1', 'Incluir'], ['0', 'No incluir']], 'data-ch="escort"')}
   </div>
   <h2>Por país (probable)</h2>

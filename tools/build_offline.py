@@ -18,6 +18,18 @@ ZONES = {  # zona: (nombre, países de map.json que incluye)
     "TN": ("Túnez", ["TN"]),
     "LY": ("Libia", ["LY"]),
     "EG": ("Egipto", ["EG"]),
+    "IT": ("Italia", ["IT", "SM", "VA"]),
+    "SI": ("Eslovenia", ["SI"]),
+    "HR": ("Croacia", ["HR"]),
+    "BA": ("Bosnia y Herzegovina", ["BA"]),
+    "RS": ("Serbia", ["RS"]),
+    "ME": ("Montenegro", ["ME"]),
+    "XK": ("Kosovo", ["XK"]),
+    "AL": ("Albania", ["AL"]),
+    "MK": ("Macedonia del Norte", ["MK"]),
+    "BG": ("Bulgaria", ["BG"]),
+    "GR": ("Grecia", ["GR"]),
+    "TR": ("Turquía", ["TR"]),
 }
 CLASS = {"Major Highway": 1, "Road": 2, "Secondary Highway": 2, "Unknown": 3}
 TOL = 0.004  # grados (~400 m) para simplificar líneas

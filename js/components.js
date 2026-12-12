@@ -1,11 +1,22 @@
 // Piezas de interfaz reutilizables.
 import {html, raw} from './html.js';
-import {CATS, DB, S, allPlaces, cname} from './model.js';
+import {CATS, DB, S, allPlaces, cname, doubt} from './model.js';
 import {eur, fmt, uid} from './util.js';
 
 export const badge = s => html`<span class="st st-${s}">${s}</span>`;
 export const kpi = (value, label) => html`<div class="kpi"><b>${value}</b><span>${label}</span></div>`;
 export const link = (url, text) => /^https:\/\//.test(url || '') ? html`<a href="${url}" target="_blank" rel="noopener">${text}</a>` : html`${text}`;
+
+/**
+ * Aviso «Dato dudoso» de un dato, ferri o taller: el motivo de doubt() (fuentes que se contradicen o fiabilidad baja)
+ * y, si lo hay, el aviso concreto del campo «warning». Nada si es tuyo.
+ */
+export function doubtNote(x) {
+  if (!x || x.status === 'usuario') return '';
+  const why = doubt(x);
+  if (!why && !x.warning) return '';
+  return html`<div class="warn">Dato dudoso${why ? `: ${why}` : ''}. ${x.warning || 'Compruébalo antes de fiarte.'}</div>`;
+}
 
 const FLAG_TEXT = {
   km: 'Kilómetros estimados en línea recta × 1,25 (se recalculan con OSRM al actualizar con conexión).',

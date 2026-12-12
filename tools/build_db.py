@@ -1,6 +1,7 @@
 # Genera data/db.json: base de datos del planificador overland (Norte de África)
 # Cada dato lleva fuente, URL, fecha de consulta, tipo de fuente (A-F), fiabilidad y estado.
 import json, sys, datetime
+import talleres  # recambios Iveco y talleres por país (tools/talleres.py)
 HOY = "2026-12-12"
 OUT = sys.argv[1]
 
@@ -135,7 +136,7 @@ d("LY","combustible","gasoleo","Gasóleo (precio por litro)",0.15,"/l","LYD","gp
   "GlobalPetrolPrices 09-03-2026; Sahara Overland (nov-2026) da el mismo valor. Hay planes de reforma de subvenciones.")
 d("EG","combustible","gasoleo","Gasóleo «solar» (precio por litro)",20.55,"/l","EGP","df_eg","estimado","media",
   "DailyFuels a 11-12-2026 (no cita la fuente oficial). Sahara Overland da 5,5 EGP, claramente desactualizado.")
-for c in ["ES","FR","IT"]:
+for c in ["ES","FR"]:
     P(c,"combustible","gasoleo","Gasóleo (precio por litro)","/l","EUR","Introduce el precio del día antes de salir.")
 
 # ---------- Visados (pasaporte español) ----------
@@ -266,8 +267,14 @@ d("EG","vida","camping_noche","Camping por noche en reserva natural (por persona
 d("EG","vida","hotel_pp","Hotel por persona y noche (habitación compartida)",1540,"/noche","EGP","byt_eg26","estimado","media","BudgetYourTrip, act. 14-11-2026; habitación doble 3.081 EGP.")
 
 # ---------- Mantenimiento ----------
-for c in ["MA","MR","DZ","TN","LY","EG"]:
-    P(c,"mantenimiento","iveco","Recambios Iveco y talleres de camión",notes="Pendiente de investigar por país (concesionarios Iveco, talleres de camión).")
+# Recambios Iveco y talleres: fichas en tools/talleres.py; aquí el resumen por país para la ficha de país
+sources.update(talleres.sources())
+workshops = talleres.workshops()
+for c, (v, src, st, rel, nt) in talleres.SUMMARY.items():
+    d(c,"mantenimiento","iveco","Recambios Iveco y talleres de camión",v,"","",src,st,rel,nt)
+    data[-1]["consulted"] = talleres.CONSULTADO
+for c in talleres.PENDING:
+    P(c,"mantenimiento","iveco","Recambios Iveco y talleres de camión",notes=talleres.PENDING_NOTE)
 
 # ---------- Lugares ----------
 places = [
@@ -465,9 +472,16 @@ seasons = [
   "source":"brit_harm","source_name":"Encyclopaedia Britannica – Harmattan","url":"https://www.britannica.com/science/harmattan","consulted":HOY,"source_type":"B","status":"confirmado"},
 ]
 
-db = {"meta":{"version":"2026-12-12.2","generated":HOY,"region":"Norte de África","notes":notes},"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+# ---------- Seguridad (MAEC) y países de Europa (Italia, Balcanes, Turquía) ----------
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
+from seguridad import SAFETY
+import db_europa
+safety = dict(SAFETY)
+db_europa.add(globals())
+
+db = {"meta":{"version":"2026-12-12.4","generated":HOY,"region":"Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
-      "ferries":ferries,"tolls":tolls,"routes":routes}
+      "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
 import os
 if os.path.exists(OUT):

@@ -31,11 +31,12 @@ jobs:
         run: |
           mkdir -p maps && rm -f maps/*.pmtiles
           cfg=tools/mapas.json
-          maxz=$(jq .maxzoom $cfg); minz=$(jq .minzoom $cfg); lim=$(( $(jq .maxMB $cfg) * 1000000 ))
+          maxz=$(jq .maxzoom $cfg); minz=$(jq .minzoom $cfg)
           echo '{}' > /tmp/out.json
           for c in $(jq -r '.countries | keys[]' $cfg); do
             bbox=$(jq -r --arg c "$c" '.countries[$c].bbox | join(",")' $cfg)
             top=$(jq -r --arg c "$c" --argjson d "$maxz" '.countries[$c].maxzoom // $d' $cfg)
+            lim=$(( $(jq -r --arg c "$c" --argjson d "$(jq .maxMB $cfg)" '.countries[$c].maxMB // $d' $cfg) * 1000000 ))
             for z in $(seq $top -1 $minz); do
               ./pmtiles extract "https://build.protomaps.com/$BUILD.pmtiles" "maps/$c.pmtiles" --bbox="$bbox" --maxzoom=$z
               size=$(stat -c %s "maps/$c.pmtiles")

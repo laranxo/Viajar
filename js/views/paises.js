@@ -1,7 +1,7 @@
 // Ficha de país: todos los datos con su fuente, y edición de datos, ferris, fronteras y lugares.
 import {html} from '../html.js';
-import {S, DB, datum, cname, ccur, place, allPlaces, isEurope, baseValue, doubt} from '../model.js';
-import {badge, link, field, readFields, placeOptions, options} from '../components.js';
+import {S, DB, datum, cname, ccur, place, allPlaces, isHome, baseValue, doubt} from '../model.js';
+import {badge, link, field, readFields, placeOptions, options, doubtNote} from '../components.js';
 import {on, commit, commitData, render} from '../events.js';
 import {fmt, today, uid, toast, parseValue} from '../util.js';
 import {ferryPrice, FERRY_HIGH_M} from '../calc.js';
@@ -9,6 +9,13 @@ import {STD_FIELDS, fieldId, countryData} from '../newcountry.js';
 import {LEVELS} from '../safety.js';
 
 const CATEGORIES = {economia: 'Economía y moneda', combustible: 'Combustible', visados: 'Visados', aduanas: 'Aduanas y vehículo', seguros: 'Seguros', carreteras: 'Carreteras y seguridad', vida: 'Coste de vida', mantenimiento: 'Mantenimiento'};
+/** Grupos del selector de país, en orden; los que no encajan van a «Añadidos por ti». */
+const REGIONS = [['norte_africa', 'Norte de África'], ['ue', 'Unión Europea'], ['balcanes', 'Balcanes (fuera de la UE)'], ['turquia', 'Turquía'], ['usuario', 'Añadidos por ti']];
+const regionOf = c => REGIONS.some(([r]) => r === DB.countries[c]?.region) ? DB.countries[c].region : 'usuario';
+const countrySelect = (list, sel) => html`<select data-ch="country" aria-label="País">${REGIONS.map(([r, t]) => {
+  const xs = list.filter(x => regionOf(x) === r);
+  return xs.length ? html`<optgroup label="${t}">${options(xs.map(x => [x, cname(x)]), sel)}</optgroup>` : '';
+})}</select>`;
 const BORDER_STATES = ['abierta', 'restringida', 'cerrada', 'desconocida'].map(x => [x, x]);
 const NEIGHBOURS = ['SD', 'NE', 'ML', 'SN', 'TD'];
 let selected = null, adding = false;
@@ -22,9 +29,6 @@ const showValue = (d, x) => {
 const source = x => x.source
   ? html`Fuente ${x.source_type}: ${link(x.url, x.source_name)} · consultado ${x.consulted} · fiabilidad ${x.reliability || '—'}`
   : 'Sin fuente todavía';
-
-/** Aviso visible en un dato que no es seguro. */
-const doubtNote = d => doubt(d) ? html`<div class="warn">Dato dudoso: ${doubt(d)}. Compruébalo antes de fiarte.</div>` : '';
 
 function dataCard(x) {
   const d = datum(x.id), ov = S.overrides[x.id];
@@ -58,7 +62,7 @@ function safetyCard(c) {
 }
 
 export function view() {
-  const list = Object.keys(DB.countries).filter(c => !isEurope(c));
+  const list = Object.keys(DB.countries).filter(c => !isHome(c));
   const c = selected && list.includes(selected) ? selected : list[0];
   const nat = S.settings.nationality;
   const items = DB.data.filter(x => x.country === c && (!x.nationality || x.nationality === nat));
@@ -67,7 +71,7 @@ export function view() {
   const live = S.live.fx[ccur(c)];
   const ports = p => p.type === 'puerto';
   return html`<h1>Ficha de país</h1>
-  <div class="row">${list.map(x => html`<button class="sm ${x === c ? 'pri' : ''}" data-act="country" data-c="${x}">${cname(x)}</button>`)}<button class="sm" data-act="cAddOpen">＋ País</button></div>
+  <div class="row">${countrySelect(list, c)}<button class="sm" data-act="cAddOpen">＋ País</button></div>
   ${adding ? addForm(nat) : ''}
   ${DB.countries[c]?.custom ? html`<div class="warn info">País añadido por ti. Los datos vacíos cuentan como pendientes (se usan tus valores por defecto). <button class="sm" data-act="cDel" data-c="${c}">Quitar país</button></div>` : ''}
   ${live ? html`<p class="small">Cambio actualizado: 1 € = ${fmt(live.rate, 3)} ${ccur(c)} (${live.src}, ${live.date})</p>` : ''}
@@ -116,7 +120,7 @@ export function view() {
 }
 
 const row = (el, attr) => el.closest(`[${attr}]`);
-on('click', 'country', el => { selected = el.dataset.c; render(); });
+on('change', 'country', el => { selected = el.value; render(); });
 on('click', 'ovSave', el => {
   const r = row(el, 'data-id'), id = r.dataset.id, {value, note} = readFields(r);
   if (value === '') return toast('Escribe el nuevo valor.');
