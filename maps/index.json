@@ -1,21 +1,99 @@
 {
   "build": "20261211",
-  "generated": "2026-12-11",
+  "generated": "2026-12-12",
   "source": "Protomaps, mapa base diario a partir de OpenStreetMap",
   "url": "https://docs.protomaps.com/basemaps/downloads",
   "license": "ODbL · © colaboradores de OpenStreetMap",
   "countries": {
-    "DZ": {
-      "name": "Argelia",
+    "DZ-HO": {
+      "name": "Hoggar y Tassili (Tamanrasset, Djanet, In Guezzam)",
       "country": "DZ",
-      "file": "DZ.pmtiles",
-      "bytes": 54617588,
-      "maxzoom": 11,
+      "file": "DZ-HO.pmtiles",
+      "bytes": 53485712,
+      "maxzoom": 14,
       "bbox": [
-        -8.8,
+        0.9,
         18.9,
-        12.1,
+        12.0,
+        26.2
+      ]
+    },
+    "DZ-NC": {
+      "name": "Argelia centro norte (Argel, Blida, Cabilia, Bugía, Sétif, Djelfa, Laghouat)",
+      "country": "DZ",
+      "file": "DZ-NC.pmtiles",
+      "bytes": 64074873,
+      "maxzoom": 14,
+      "bbox": [
+        2.4,
+        33.4,
+        5.6,
         37.2
+      ]
+    },
+    "DZ-NE": {
+      "name": "Argelia noreste (Constantina, Annaba, Batna, Biskra, Tébessa)",
+      "country": "DZ",
+      "file": "DZ-NE.pmtiles",
+      "bytes": 48641558,
+      "maxzoom": 14,
+      "bbox": [
+        5.4,
+        33.4,
+        8.7,
+        37.2
+      ]
+    },
+    "DZ-NO": {
+      "name": "Argelia noroeste (Orán, Tlemcen, Mostaganem, Chlef, Ain Sefra)",
+      "country": "DZ",
+      "file": "DZ-NO.pmtiles",
+      "bytes": 45082874,
+      "maxzoom": 14,
+      "bbox": [
+        -2.3,
+        33.4,
+        2.6,
+        36.4
+      ]
+    },
+    "DZ-SE": {
+      "name": "Sáhara argelino este (Ghardaïa, Uargla, El Oued, Hassi Messaoud, In Salah, Illizi)",
+      "country": "DZ",
+      "file": "DZ-SE.pmtiles",
+      "bytes": 30214140,
+      "maxzoom": 14,
+      "bbox": [
+        2.3,
+        26.0,
+        9.9,
+        33.6
+      ]
+    },
+    "DZ-SO": {
+      "name": "Sáhara argelino oeste (Béchar, Taghit, Béni Abbès, Timimoun, Adrar)",
+      "country": "DZ",
+      "file": "DZ-SO.pmtiles",
+      "bytes": 23058960,
+      "maxzoom": 14,
+      "bbox": [
+        -3.9,
+        26.0,
+        2.5,
+        33.6
+      ]
+    },
+    "DZ-SW": {
+      "name": "Sáhara argelino suroeste (Tinduf, Reggane, Tanezrouft, Bordj Badji Mojtar)",
+      "country": "DZ",
+      "file": "DZ-SW.pmtiles",
+      "bytes": 15454451,
+      "maxzoom": 14,
+      "bbox": [
+        -8.7,
+        20.7,
+        1.0,
+        29.0
       ]
     },
     "EG": {

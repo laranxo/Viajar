@@ -127,6 +127,13 @@ try {
     assert.match(t, /Seguridad/); assert.match(t, /MAEC/); assert.match(t, /ficha del \d{4}-\d{2}-\d{2}/);
   });
 
+  await ok('dato dudoso: aviso visible en Países', async () => {
+    await go('paises');
+    await page.selectOption('select[data-ch=country]', 'MR'); await page.waitForTimeout(300);
+    const t = await page.textContent('main');
+    assert.match(t, /Dato dudoso: las fuentes se contradicen/); assert.match(t, /Dato dudoso: fiabilidad baja/);
+  });
+
   await ok('papeles: poner caducidad y aviso en el Panel', async () => {
     await go('papeles');
     await page.locator('details summary').first().click();
