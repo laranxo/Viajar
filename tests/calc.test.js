@@ -493,3 +493,10 @@ test('talleres: aviso «Dato dudoso» con el motivo y el aviso concreto', async 
   assert.match(DB.workshops.find(w => w.id === 'W_EG_ARM').warning, /FAMCO/);
   assert.equal(DB.data.find(d => d.id === 'EG.mantenimiento.iveco').status, 'contradictorio');
 });
+
+test('gasóleo: todos los países de las rutas base tienen precio (ninguno supuesto)', () => {
+  for (const route of DB.routes) {
+    const R = compute(newScenario(route));
+    R.refuels.forEach(x => assert.notEqual(x.flag, 'supuesto', `${route.id}: ${x.place.name} sin precio de gasóleo`));
+  }
+});

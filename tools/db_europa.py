@@ -102,7 +102,7 @@ def add(g):
       "Vansloth cita al Gobierno británico. Lleva euros en efectivo por si hay que comprar el seguro en la aduana.")
 
     # ---------- Gasóleo ----------
-    for c, v in [("IT", 2.171), ("SI", 1.709), ("HR", 1.839), ("BG", 1.758), ("GR", 1.909)]:
+    for c, v in [("ES", 1.695), ("FR", 2.010), ("IT", 2.171), ("SI", 1.709), ("HR", 1.839), ("BG", 1.758), ("GR", 1.909)]:
         d(c, "combustible", "gasoleo", "Gasóleo (precio por litro)", v, "/l", "EUR", "wob", "confirmado", "alta",
           "Precio medio nacional con impuestos, semana del 07-12-2026." + (" En autopista es bastante más caro." if c == "IT" else ""))
     d("RS", "combustible", "gasoleo", "Gasóleo «eurodizel» (precio por litro)", 233, "/l", "RSD", "df_rs", "estimado", "media", "Vansloth daba 234 RSD en septiembre de 2026.")
