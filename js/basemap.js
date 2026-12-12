@@ -28,11 +28,13 @@ export async function downloadMap(info, onProgress = () => {}) {
   const r = await fetch(DIR + info.file, {cache: 'no-store'});
   logNet(S.live, 'maps', r.ok, r.ok ? '' : 'HTTP ' + r.status);
   if (!r.ok) throw new Error('HTTP ' + r.status);
-  const total = +r.headers.get('content-length') || info.bytes, reader = r.body.getReader(), parts = [];
+  // Va de la red a la caché por trozos, sin juntar el archivo en memoria (Safari no puede guardar un Blob de
+  // decenas de MB hecho de trozos: «Blob loading failed»).
+  const total = +r.headers.get('content-length') || info.bytes;
   let got = 0;
-  for (;;) { const {done, value} = await reader.read(); if (done) break; parts.push(value); got += value.length; onProgress(got / total); }
+  const body = r.body.pipeThrough(new TransformStream({transform(chunk, out) { got += chunk.length; onProgress(got / total); out.enqueue(chunk); }}));
   const cache = await caches.open(CACHE);
-  await cache.put(DIR + info.file, new Response(new Blob(parts), {headers: {'content-type': 'application/octet-stream'}}));
+  await cache.put(DIR + info.file, new Response(body, {headers: {'content-type': 'application/octet-stream'}}));
   const idx = await mapIndex(); // el índice va con los mapas, para encontrarlos sin red
   if (idx) await cache.put(DIR + 'index.json', new Response(JSON.stringify(idx), {headers: {'content-type': 'application/json'}}));
 }
