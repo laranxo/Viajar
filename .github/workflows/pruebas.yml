@@ -1,5 +1,5 @@
 # Pruebas en cada PR y en cada push a main: npm test (unitarias), npm run check (sintaxis) y npm run e2e (la app en Chromium).
-# Gratis en GitHub Actions. Los mapas (maps/, cientos de MB) no se descargan: la prueba del mapa propio se omite sola.
+# Gratis en GitHub Actions. Los mapas reales están en Hugging Face; la prueba del mapa usa tests/fixtures/MA-N.pmtiles.
 name: Pruebas
 on:
   pull_request:
@@ -16,12 +16,6 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with:
-          filter: blob:none
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/maps/
       - uses: actions/setup-node@v4
         with:
           node-version: 22

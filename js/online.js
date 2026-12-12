@@ -5,6 +5,7 @@ import {legKey, nearestCountry, isScarceZone} from './geo.js';
 import {today, toast, sleep, thin} from './util.js';
 import {tracked, logNet} from './netlog.js';
 import {pendingSegments, trackPoints} from './track.js';
+import {mapsUrl} from './basemap.js';
 
 const net = (key, url, opts) => tracked(S.live, key, url, opts);
 
@@ -227,7 +228,7 @@ export async function probeAll() {
     fuel: () => net('fuel', OVERPASS[0].replace('interpreter', 'status')),
     shops: () => net('shops', OVERPASS[0].replace('interpreter', 'status')),
     search: () => net('search', `${NOMINATIM}search?format=jsonv2&limit=1&q=Rabat`),
-    maps: () => fetch('maps/index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'maps', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? ': aún no se han generado' : '')); return r; }),
+    maps: () => fetch(mapsUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'maps', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? ': aún no se han generado' : '')); return r; }),
     tiles: () => fetch('https://tile.openstreetmap.org/5/15/12.png', {mode: 'no-cors', cache: 'no-store'}).then(r => { logNet(S.live, 'tiles', true); return r; })
   };
   let ok = 0;

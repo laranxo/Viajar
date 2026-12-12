@@ -12,6 +12,7 @@ import {errorLog, clearErrors} from '../errors.js';
 import {VERSION, isInstalled, canInstall, promptInstall, checkUpdate, updateReady, pendingVersion, applyUpdate} from '../install.js';
 import {photosOf, putPhoto} from '../photos.js';
 import {THEMES, getTheme, setTheme} from '../theme.js';
+import {MAPS_URL} from '../basemap.js';
 
 /** Valores que el cálculo usa cuando la base no tiene el dato del país (clave en S.settings, etiqueta). */
 const DEFAULTS = [['defFuelEur', 'Gasóleo (€/l)'], ['defFood', 'Comida por persona y día (€)'], ['defCamp', 'Pernocta por noche (€)'], ['defOther', 'Otros por persona y día (€)']];
@@ -28,7 +29,8 @@ export function view() {
   <p class="small muted">Si falta el dato de un país, se usan estos valores y la app lo avisa en el Presupuesto.</p>
   <div class="card row">${DEFAULTS.map(([k, l]) => field(k, l, st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}</div>
   <h2>Servicios en línea</h2>
-  <div class="card row">${field('orsKey', 'Clave gratuita de OpenRouteService (ruta de camión en Mapa)', st.orsKey, 'text', [], 'data-ch="orsKey" placeholder="pega aquí tu clave"')}</div>
+  <div class="card row">${field('orsKey', 'Clave gratuita de OpenRouteService (ruta de camión en Mapa)', st.orsKey, 'text', [], 'data-ch="orsKey" placeholder="pega aquí tu clave"')}
+    ${field('mapsUrl', 'Dirección de los mapas propios (vacío: la de la app)', st.mapsUrl, 'url', [], `data-ch="mapsUrl" placeholder="${MAPS_URL}"`)}</div>
   <details class="card"><summary>Estado de las conexiones · ${netSummary()}</summary>${netTable()}
     <div class="btns"><button class="sm" data-act="probe">Probar conexiones ahora</button></div></details>
   <h2>Copia de seguridad</h2>
@@ -52,6 +54,7 @@ export function view() {
 /** Ajustes sueltos (data-s = clave en S.settings). También los usan Calendario, Combustible y Presupuesto. */
 on('change', 'setting', el => { S.settings[el.dataset.s] = el.type === 'number' ? (el.value === '' ? null : +el.value) : el.value; return commit(); });
 on('change', 'orsKey', el => { S.settings.orsKey = el.value.trim(); return save(); });
+on('change', 'mapsUrl', el => { S.settings.mapsUrl = el.value.trim(); return save(); });
 on('click', 'theme', el => { setTheme(el.dataset.v); render(); });
 on('click', 'install', async () => { if (await promptInstall() === 'accepted') toast('Instalando… aparecerá en el cajón de aplicaciones'); });
 
