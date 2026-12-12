@@ -1,4 +1,4 @@
-// Mantenimiento: cuentakilómetros, plan del fabricante, estado de cada tarea y recambios para el viaje.
+// Mantenimiento: cuentakilómetros, plan del fabricante, estado de cada tarea, recambios para el viaje y talleres por país.
 import {html} from '../html.js';
 import {S, scn} from '../model.js';
 import {compute} from '../calc.js';
@@ -6,6 +6,7 @@ import {options} from '../components.js';
 import {on, commit} from '../events.js';
 import {fmt, today, uid, toast, shortName} from '../util.js';
 import {PLANS, defaultMaint, applyPlan, interval, taskStatus, tripDue} from '../maint.js';
+import {workshopsView} from '../workshops.js';
 
 const ST = {vencido: ['bad', 'Vencido'], pronto: ['warn', 'Pronto'], ok: ['ok', 'Al día'], sindato: ['mut', 'Sin dato']};
 
@@ -42,7 +43,8 @@ export function view() {
     <div class="row tight"><button class="sm pri" data-act="mDone" data-id="${t.id}">Hecho hoy</button><button class="sm" data-act="mDel" data-id="${t.id}">Quitar</button></div>
   </details>`; })}
   <div class="row tight"><button class="sm" data-act="mAdd">Añadir tarea propia</button></div>
-  <p class="small muted">Intervalos del manual Iveco Eurocargo 4x4 «Programa de mantenimiento», pág. 3; tareas de cada servicio, págs. 5-6. Para «Tiempo libre/autobús» con uso ligero todo terreno el manual indica el plan H (pág. 4). ${PLANS[m.plan]?.note || ''} Primer MI del plan: a los ${fmt(PLANS[m.plan]?.first || 0)} km.</p>` : ''}`;
+  <p class="small muted">Intervalos del manual Iveco Eurocargo 4x4 «Programa de mantenimiento», pág. 3; tareas de cada servicio, págs. 5-6. Para «Tiempo libre/autobús» con uso ligero todo terreno el manual indica el plan H (pág. 4). ${PLANS[m.plan]?.note || ''} Primer MI del plan: a los ${fmt(PLANS[m.plan]?.first || 0)} km.</p>` : ''}
+  ${workshopsView()}`;
 }
 
 const task = id => S.vehicle.maint.tasks.find(t => t.id === id);

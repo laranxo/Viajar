@@ -100,6 +100,37 @@ export async function updateOsmFuel(sc) {
   return 0;
 }
 
+/** Convierte la respuesta de Overpass en talleres y tiendas de recambios (formato de DB.workshops). */
+export function parseOsmShops(json, country, date = today()) {
+  return (json.elements || []).map(e => {
+    const t = e.tags || {}, lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
+    const iveco = /iveco/i.test([t.name, t.brand, t.operator].join(' '));
+    const kind = t.shop === 'car_parts' ? 'recambios' : 'taller';
+    const street = [t['addr:street'], t['addr:housenumber']].filter(Boolean).join(' ');
+    return {id: `OSM_${e.type}_${e.id}`, country, city: t['addr:city'] || '', name: t.name || t.brand || t.operator || (kind === 'taller' ? 'Taller de camión (OSM)' : 'Recambios (OSM)'),
+      kind, iveco, address: street, phone: t.phone || t['contact:phone'] || '', lat, lon, approx: false,
+      notes: [iveco ? 'Lleva el nombre Iveco en OpenStreetMap (no confirma que sea oficial).' : '', t.opening_hours ? 'Horario: ' + t.opening_hours : ''].filter(Boolean).join(' '),
+      source: 'osm', source_name: 'OpenStreetMap', url: `https://www.openstreetmap.org/${e.type}/${e.id}`, consulted: date, source_type: 'E', reliability: 'baja', status: 'estimado'};
+  }).filter(w => w.lat != null);
+}
+
+/** Talleres de camión, tiendas de recambios de camión y todo lo que se llame Iveco en OpenStreetMap, en un país. */
+export async function updateOsmShops(country) {
+  const a = `area["ISO3166-1"="${country}"][admin_level=2]->.a;`;
+  const q = `[out:json][timeout:120];${a}(nwr(area.a)["shop"="truck_repair"];nwr(area.a)["shop"="truck"];` +
+    `nwr(area.a)[~"^(name|brand|operator)$"~"iveco",i];nwr(area.a)["shop"="car_parts"]["name"~"truck|camion|poids|kamion|tır|φορτηγ|شاحن",i];);out center tags 400;`;
+  for (const url of OVERPASS) {
+    try {
+      const r = await net('shops', url, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}});
+      if (!r.ok) continue;
+      const items = parseOsmShops(await r.json(), country);
+      (S.live.osmShops ||= {})[country] = {date: today(), items};
+      return items.length;
+    } catch { /* prueba el siguiente servidor */ }
+  }
+  return null;
+}
+
 /** Tipos de cambio de un día concreto (EUR → moneda), de currency-api (jsDelivr o Cloudflare). null si no hay. */
 export async function dayRates(date) {
   const urls = [`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${date}/v1/currencies/eur.json`, `https://${date}.currency-api.pages.dev/v1/currencies/eur.json`];
@@ -168,6 +199,7 @@ export async function probeAll() {
     fxday: () => net('fxday', `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json`),
     km: () => net('km', `${OSRM}-5.60,35.89;-5.50,35.78?overview=false`),
     fuel: () => net('fuel', OVERPASS[0].replace('interpreter', 'status')),
+    shops: () => net('shops', OVERPASS[0].replace('interpreter', 'status')),
     search: () => net('search', `${NOMINATIM}search?format=jsonv2&limit=1&q=Rabat`),
     maps: () => fetch('maps/index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'maps', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? ': aún no se han generado' : '')); return r; }),
     tiles: () => fetch('https://tile.openstreetmap.org/5/15/12.png', {mode: 'no-cors', cache: 'no-store'}).then(r => { logNet(S.live, 'tiles', true); return r; })

@@ -458,3 +458,38 @@ test('Balcanes y Turquía: los datos dudosos avisan con «Dato dudoso»', () => 
   assert.ok(R.warn.some(([, t]) => t.startsWith('Dato dudoso (las fuentes se contradicen): Turquía')));
   assert.ok(R.warn.some(([, t]) => t.startsWith('Dato dudoso (fiabilidad baja): Croacia')), 'camping ACSI');
 });
+
+test('recambios Iveco: cada ficha tiene fuente con URL y los 6 países del Norte de África tienen resumen', () => {
+  for (const w of DB.workshops) {
+    assert.ok(w.name && w.country && w.kind, w.id);
+    assert.match(w.url, /^https:\/\//, w.id);
+    assert.ok(w.source_name && w.consulted && w.reliability, w.id);
+  }
+  for (const c of ['MA', 'MR', 'DZ', 'TN', 'LY', 'EG']) {
+    const x = DB.data.find(d => d.id === c + '.mantenimiento.iveco');
+    assert.ok(x && x.value && x.url, c);
+    assert.ok(DB.workshops.some(w => w.country === c), c);
+  }
+});
+
+test('talleres de OpenStreetMap: tipo, Iveco y enlace', async () => {
+  const {parseOsmShops} = await import('../js/online.js');
+  const w = parseOsmShops({elements: [
+    {type: 'node', id: 1, lat: 33, lon: -7, tags: {name: 'Garage Iveco Atlas', shop: 'truck_repair', phone: '+212 5'}},
+    {type: 'way', id: 2, center: {lat: 34, lon: -6}, tags: {shop: 'car_parts', name: 'Pièces Poids Lourds'}},
+    {type: 'node', id: 3, tags: {shop: 'truck_repair'}}
+  ]}, 'MA', '2026-12-12');
+  assert.deepEqual(w.map(x => [x.kind, x.iveco, x.country]), [['taller', true, 'MA'], ['recambios', false, 'MA']]);
+  assert.equal(w[1].url, 'https://www.openstreetmap.org/way/2');
+});
+
+test('talleres: aviso «Dato dudoso» con el motivo y el aviso concreto', async () => {
+  const {doubtNote} = await import('../js/components.js');
+  assert.equal(String(doubtNote({warning: 'Dos fuentes distintas', reliability: 'media'})), '<div class="warn">Dato dudoso. Dos fuentes distintas</div>');
+  assert.match(String(doubtNote({status: 'contradictorio'})), /Dato dudoso: las fuentes se contradicen\. Compruébalo/);
+  assert.match(String(doubtNote({reliability: 'baja', warning: 'Llama antes.'})), /fiabilidad baja\. Llama antes\./);
+  assert.equal(String(doubtNote({reliability: 'alta', status: 'confirmado'})), '');
+  assert.equal(String(doubtNote({warning: 'x', status: 'usuario'})), '');
+  assert.match(DB.workshops.find(w => w.id === 'W_EG_ARM').warning, /FAMCO/);
+  assert.equal(DB.data.find(d => d.id === 'EG.mantenimiento.iveco').status, 'contradictorio');
+});

@@ -1,7 +1,7 @@
 // Ficha de país: todos los datos con su fuente, y edición de datos, ferris, fronteras y lugares.
 import {html} from '../html.js';
 import {S, DB, datum, cname, ccur, place, allPlaces, isHome, baseValue, doubt} from '../model.js';
-import {badge, link, field, readFields, placeOptions, options} from '../components.js';
+import {badge, link, field, readFields, placeOptions, options, doubtNote} from '../components.js';
 import {on, commit, commitData, render} from '../events.js';
 import {fmt, today, uid, toast, parseValue} from '../util.js';
 import {ferryPrice, FERRY_HIGH_M} from '../calc.js';
@@ -29,9 +29,6 @@ const showValue = (d, x) => {
 const source = x => x.source
   ? html`Fuente ${x.source_type}: ${link(x.url, x.source_name)} · consultado ${x.consulted} · fiabilidad ${x.reliability || '—'}`
   : 'Sin fuente todavía';
-
-/** Aviso visible en un dato que no es seguro. */
-const doubtNote = d => doubt(d) ? html`<div class="warn">Dato dudoso: ${doubt(d)}. Compruébalo antes de fiarte.</div>` : '';
 
 function dataCard(x) {
   const d = datum(x.id), ov = S.overrides[x.id];

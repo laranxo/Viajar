@@ -203,6 +203,22 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   });
 
+  await ok('recambios y talleres: fichas del país con fuente, corregir y añadir uno propio', async () => {
+    await go('mantenimiento');
+    assert.ok(await page.isVisible('#talleres'));
+    await page.selectOption('select[data-ch=wsCountry]', 'TN'); await page.waitForTimeout(250);
+    assert.match(await page.textContent('main'), /Ital Car SA/);
+    assert.ok(await page.locator('#talleres ~ .scroll a[href^="https://"]').count() > 0);
+    await page.click('[data-act=wsNew]'); await page.fill('#wsf [data-k=name]', 'Taller Mohamed'); await page.fill('#wsf [data-k=phone]', '+216 1');
+    await page.click('[data-act=wsAdd]'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /Taller Mohamed/);
+    await page.click('[data-act=wsEdit][data-id=W_TN_SFX]'); await page.fill('#wsf [data-k=phone]', '+216 74 000 000');
+    await page.click('[data-act=wsSave]'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /\+216 74 000 000/);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+    assert.ok(wide, 'la tabla no se sale a lo ancho');
+  });
+
   await ok('cada paso de los tutoriales encuentra su elemento', async () => {
     const missing = await page.evaluate(async () => {
       const {TUTORIALS} = await import('./js/tour.js'), out = [];
