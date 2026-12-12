@@ -11,7 +11,7 @@ export const HELP = {
   },
   mapa: {
     what: 'Mapa con capas a elegir y planificador de rutas «como un navegador». Necesita conexión para el callejero, el buscador y el cálculo de rutas; el mapa de fronteras funciona sin conexión.',
-    steps: ['Busca un lugar (ciudad, puerto, camping) y pulsa «Añadir a la ruta» para meterlo como parada, o toca el mapa.', 'Ordena las paradas con ↑ y quítalas con ✕.', 'Pulsa «Calcular ruta». Con clave de OpenRouteService (se pega en Ajustes) usa el perfil camión (altura, anchura, peso).', 'Pulsa «Guardar como escenario» para que entre en combustible, presupuesto y calendario.', '«Exportar escenario activo a GPX» para navegarlo en OsmAnd sin conexión.'],
+    steps: ['Busca un lugar (ciudad, puerto, camping) y pulsa «Añadir a la ruta» para meterlo como parada, o toca el mapa.', 'Ordena las paradas con ↑ y quítalas con ✕.', 'Pulsa «Calcular ruta». Con clave de OpenRouteService usa el perfil camión (altura, anchura, peso).', 'Pulsa «Guardar como escenario» para que entre en combustible, presupuesto y calendario.', '«Exportar escenario activo a GPX» para navegarlo en OsmAnd sin conexión.'],
     tips: ['El icono de capas (arriba a la derecha del mapa) enciende y apaga ruta, ferris, fronteras, precio del gasóleo, repostajes y gasolineras.', 'Mapa propio: mapa detallado de OpenStreetMap por país que se publica con la app. Descarga en «Mapa propio sin conexión» los países de tu ruta y lo tendrás sin cobertura (capa «Mapa propio»).', 'Sin conexión: en «Mapas sin conexión por zonas» guarda las carreteras y poblaciones de cada país de tu ruta; se ven sobre el mapa de fronteras. El callejero, el relieve y el satélite necesitan conexión (sus normas no permiten guardarlos); para navegar sin cobertura, OsmAnd.', 'GPX = formato estándar de rutas y puntos que leen OsmAnd, Google Earth y los GPS.'],
     tour: 'mapa'
   },
@@ -100,12 +100,12 @@ export const HELP = {
   datos: {
     what: 'Estado de la base de datos, actualización con conexión, datos pendientes, desactualizados e histórico de cambios.',
     steps: ['Pulsa «Actualizar ahora» con conexión para traer divisas, km reales, gasolineras y la última base de datos.', 'Revisa «Pendientes de investigar» y «Desactualizados» antes de salir.'],
-    tips: ['Desactualizados = datos más viejos de lo recomendable (7 días para divisas, 30 para gasóleo, 180 para el resto).', 'Copias de seguridad, conexiones y apariencia están en Ajustes.'],
+    tips: ['Desactualizados = datos más viejos de lo recomendable (7 días para divisas, 30 para gasóleo, 180 para el resto).', 'Copias de seguridad, conexiones, apariencia y versión de la app están en Ajustes.'],
     tour: 'datos'
   },
   ajustes: {
-    what: 'Cómo se ve y se comporta la app: apariencia, valores de cálculo, servicios en línea, copias de seguridad e instalación.',
-    steps: ['«Apariencia»: modo claro, oscuro o como el sistema del móvil; se guarda en este móvil.', '«Cálculos»: tipo de cambio oficial o paralelo, y los precios que se usan cuando falta el dato de un país.', '«Servicios en línea»: pega la clave gratuita de OpenRouteService para la ruta de camión; la tabla dice qué servicio respondió y cuándo, o el error, y «Probar conexiones ahora» los prueba todos.', 'Descarga una copia de seguridad antes de viajar y de vez en cuando («con fotos» incluye las de los tickets). Si cambias de móvil, usa «Restaurar copia».'],
+    what: 'Cómo se ve y se comporta la app: apariencia, valores de cálculo, servicios en línea, copias de seguridad, instalación y versión.',
+    steps: ['«Apariencia»: modo claro, oscuro o como el sistema del móvil; se guarda en este móvil.', '«Cálculos»: tipo de cambio oficial o paralelo, y los precios que se usan cuando falta el dato de un país.', '«Servicios en línea»: pega la clave gratuita de OpenRouteService para la ruta de camión; la tabla dice qué servicio respondió y cuándo, o el error, y «Probar conexiones ahora» los prueba todos.', 'Descarga una copia de seguridad antes de viajar y de vez en cuando («con fotos» incluye las de los tickets). Si cambias de móvil, usa «Restaurar copia».', 'Versión nueva de la app: se descarga sola con conexión, pero no se instala hasta que pulsas «Actualizar» en el aviso. En «Acerca de» ves tu versión y puedes «Buscar actualizaciones».'],
     tips: ['La copia guarda vehículos, escenarios, diario, gastos, papeles y tus correcciones de datos.', 'El tipo de cambio paralelo solo cambia algo en los países que lo tienen en la base (Argelia, Libia).'],
     tour: 'datos'
   },

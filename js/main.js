@@ -5,7 +5,7 @@ import {setRenderer, handler, render, commit} from './events.js';
 import {$, toast, shortName} from './util.js';
 import {drawNav} from './nav.js';
 import {foldNotes} from './components.js';
-import {initInstall, promptInstall, onInstallChange, canInstall} from './install.js';
+import {initInstall, promptInstall, onInstallChange, canInstall, askUpdate, pendingVersion, applyUpdate, postponeUpdate} from './install.js';
 import * as panel from './views/panel.js';
 import * as mapa from './views/mapa.js';
 import * as ruta from './views/ruta.js';
@@ -57,6 +57,14 @@ function welcome(name) {
     <div class="row"><button class="pri" data-act="welcomeTour">▶ Empezar tutorial</button><a class="btn" href="#guia">Leer la guía</a><button data-act="welcomeClose">Ahora no</button></div></div>`;
 }
 
+/** Aviso de versión nueva: no se usa hasta que el usuario pulsa «Actualizar». */
+function drawUpdate() {
+  const el = $('#upd'), v = pendingVersion();
+  el.hidden = !askUpdate();
+  if (!el.hidden) el.innerHTML = String(html`<p id="updT"><b>Hay una versión nueva de la app${v ? ` (${v})` : ''}.</b> ¿Actualizar ahora? Tus datos y viajes se conservan.</p>
+    <div class="row"><button class="pri" id="updYes">Actualizar</button><button id="updNo">Más tarde</button></div>`);
+}
+
 /** Delegación: data-act (clic), data-ch (cambio) y data-sub (formulario) → manejadores registrados con on(). */
 function dispatch(type, attr) {
   return e => {
@@ -97,8 +105,13 @@ async function start() {
   $('#helpBtn').addEventListener('click', () => openHelp(location.hash.slice(1) || 'panel', startTour));
   const inst = $('#instBtn');
   const showInst = () => { inst.hidden = !canInstall(); };
-  onInstallChange(() => { showInst(); render(); });
+  // Solo Datos muestra el estado de instalación y de versión: repintar otra pantalla borraría lo que se esté escribiendo.
+  onInstallChange(() => { showInst(); drawUpdate(); if (location.hash === '#ajustes') render(); });
   showInst();
+  $('#upd').addEventListener('click', e => {
+    if (e.target.id === 'updYes') { e.target.disabled = true; e.target.textContent = 'Actualizando…'; applyUpdate(); }
+    else if (e.target.id === 'updNo') { postponeUpdate(); toast('Puedes actualizar cuando quieras en Ajustes › Acerca de.'); }
+  });
   inst.addEventListener('click', async () => { if (await promptInstall() === 'accepted') toast('Instalando… aparecerá en el cajón de aplicaciones'); });
   render();
   if (navigator.onLine) updateAll(false, render);
