@@ -4,7 +4,7 @@ import {S, DB, datum, cname, ccur, place, allPlaces, isEurope, baseValue} from '
 import {badge, link, field, readFields, placeOptions, options} from '../components.js';
 import {on, commit, commitData, render} from '../events.js';
 import {fmt, today, uid, toast, parseValue} from '../util.js';
-import {ferryPrice} from '../calc.js';
+import {ferryPrice, FERRY_HIGH_M} from '../calc.js';
 import {STD_FIELDS, fieldId, countryData} from '../newcountry.js';
 import {LEVELS} from '../safety.js';
 
@@ -81,7 +81,7 @@ export function view() {
 
   <h2>Ferris</h2>
   ${ferries.length ? ferries.map(f => html`<div class="card"><b>${place(f.from)?.name} ⇄ ${place(f.to)?.name}</b> ${badge(f.status)}
-    <p class="small">${f.operators} · ${f.hours ? fmt(f.hours, 1) + ' h' : 'duración pendiente'} · ${f.frequency} · autocaravana ${f.price_camper_from_eur ? `desde ${f.price_camper_from_eur} €` : 'precio pendiente'}${f.price_high_eur ? ` · vehículo alto (> 2,9 m) hasta ${f.high_max_len} m: ${f.price_high_eur} €` : ''}</p>
+    <p class="small">${f.operators} · ${f.hours ? fmt(f.hours, 1) + ' h' : 'duración pendiente'} · ${f.frequency} · autocaravana ${f.price_camper_from_eur ? `desde ${f.price_camper_from_eur} €` : 'precio pendiente'}${f.price_high_eur ? ` · vehículo alto (> ${fmt(FERRY_HIGH_M, 1)} m) hasta ${f.high_max_len} m: ${f.price_high_eur} €` : ''}</p>
     ${ferryForVehicle(f)}
     <p class="small">${f.notes}</p><p class="small muted src">Fuente ${f.source_type}: ${link(f.url, f.source_name)}${f.high_url ? html` · Vehículo alto: ${link(f.high_url, f.high_source)} (${f.high_basis})` : ''}${f.freight ? html` · Tope de carga: ${link(f.freight.url, 'tarifa de mercancías GNV desde ' + f.freight.valid_from)}` : ''}</p>
     <details><summary class="small">Editar ferri</summary><div class="row" data-ferry="${f.id}">

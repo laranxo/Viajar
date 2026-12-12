@@ -121,7 +121,7 @@ test('datos: todos los ferris tienen precio para el Xeito salvo los sin salidas,
   assert.deepEqual(sin, ['F_MOT_TNM']);
   for (const f of db.ferries.filter(f => f.price_high_eur != null)) assert.ok(f.high_url && f.high_basis, f.id);
   for (const c of ['MR', 'DZ', 'TN', 'LY', 'EG']) assert.ok(db.data.find(x => x.id === `${c}.vida.comida_pp_dia`).value > 0, c);
-  for (const x of db.data.filter(x => x.status !== 'pendiente')) assert.ok(x.source && x.url !== undefined, x.id);
+  for (const x of db.data.filter(x => x.status !== 'pendiente')) assert.ok(x.source && x.source_name && x.consulted, x.id);
 });
 
 test('seguro: por periodos y gratis si la Carta Verde cubre el país', () => {
