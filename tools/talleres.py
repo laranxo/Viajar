@@ -158,25 +158,30 @@ PENDING_NOTE = ("Concesionario Iveco sin verificar todavía. Usa «Buscar en Ope
 
 
 CONSULTADO = "2026-12-12"  # fecha en que se consultaron estas fuentes
+NON_EU = ("BA", "RS", "ME", "XK", "AL", "MK", "TR")
 
 
-def build(hoy, countries):
-    """Devuelve (fuentes nuevas, fichas de talleres, resúmenes por país) con el formato de build_db.py."""
-    hoy = CONSULTADO
-    sources = {k: {"name": v[0], "url": v[1], "type": v[2], "consulted": hoy} for k, v in SRC.items()}
-    out = []
-    for (id_, c, city, name, kind, src, notes, addr, phone, lat, lon, rel, status) in W:
-        s = sources[src]
-        out.append({"id": id_, "country": c, "city": city, "name": name, "kind": kind, "address": addr, "phone": phone,
-                    "lat": lat, "lon": lon, "approx": lat is not None, "notes": notes,
-                    "source": src, "source_name": s["name"], "url": s["url"], "consulted": hoy,
-                    "source_type": s["type"], "reliability": rel, "status": status})
-    s = sources["iv_ians"]
+def sources():
+    """Fuentes de este módulo con el formato de build_db.py."""
+    return {k: {"name": n, "url": u, "type": t, "consulted": CONSULTADO} for k, (n, u, t) in SRC.items()}
+
+
+def _ficha(src, **campos):
+    s = SRC[src]
+    return {**campos, "source": src, "source_name": s[0], "url": s[1], "consulted": CONSULTADO, "source_type": s[2]}
+
+
+def workshops():
+    """Fichas de talleres y recambios (sección «workshops» de db.json)."""
+    out = [_ficha(src, id=id_, country=c, city=city, name=name, kind=kind, address=addr, phone=phone,
+                  lat=lat, lon=lon, approx=lat is not None, notes=notes, reliability=rel, status=status)
+           for (id_, c, city, name, kind, src, notes, addr, phone, lat, lon, rel, status) in W]
     for c in IANS_COUNTRIES:
-        out.append({"id": f"W_{c}_IANS", "country": c, "city": "Todo el país", "name": "IVECO Assistance Non-Stop (asistencia 24 h)",
-                    "kind": "asistencia", "address": "", "phone": "00800 48326 000", "lat": None, "lon": None, "approx": False,
-                    "notes": "Número gratuito único para toda Europa (48326 = IVECO en el teclado). Da un número de expediente y busca el taller Iveco más cercano. "
-                             + ("Cobertura fuera de la UE sin confirmar: lleva también el teléfono del importador. " if c in ("BA","RS","ME","XK","AL","MK","TR") else ""),
-                    "source": "iv_ians", "source_name": s["name"], "url": s["url"], "consulted": hoy,
-                    "source_type": s["type"], "reliability": "media", "status": "estimado"})
-    return sources, out, SUMMARY, PENDING, PENDING_NOTE
+        notes = ("Número gratuito único para toda Europa (48326 = IVECO en el teclado). "
+                 "Da un número de expediente y busca el taller Iveco más cercano.")
+        if c in NON_EU:
+            notes += " Cobertura fuera de la UE sin confirmar: lleva también el teléfono del importador."
+        out.append(_ficha("iv_ians", id=f"W_{c}_IANS", country=c, city="Todo el país", name="IVECO Assistance Non-Stop (asistencia 24 h)",
+                          kind="asistencia", address="", phone="00800 48326 000", lat=None, lon=None, approx=False,
+                          notes=notes, reliability="media", status="estimado"))
+    return out

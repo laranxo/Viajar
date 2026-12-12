@@ -40,10 +40,14 @@ function form(w = {}) {
     ${w.id && S.edit.workshops[w.id] ? html`<button class="sm" data-act="wsReset" data-id="${w.id}">Volver al original</button>` : ''}</div></div>`;
 }
 
+/** País que se está viendo: el elegido o el primero de la ruta. */
+function current() {
+  const {route, others} = workshopCountries(), all = route.concat(others);
+  return {route, others, c: all.includes(sel) ? sel : all[0]};
+}
+
 export function workshopsView() {
-  const {route, others} = workshopCountries();
-  const all = route.concat(others);
-  const c = all.includes(sel) ? sel : all[0];
+  const {route, others, c} = current();
   if (!c) return '';
   const sum = datum(c + '.mantenimiento.iveco'), list = workshopsOf(c), osm = S.live.osmShops?.[c];
   return html`<h2 id="talleres">Recambios y talleres</h2>
@@ -77,8 +81,7 @@ on('click', 'wsReset', el => { delete S.edit.workshops[el.dataset.id]; editing =
 on('click', 'wsAdd', () => {
   const o = readFields(document.getElementById('wsf'));
   if (!o.name) return toast('Pon al menos el nombre');
-  const {route, others} = workshopCountries(), c = sel || route[0] || others[0];
-  S.customWorkshops.push({id: 'U_' + uid(), country: c, ...o, lat: null, lon: null, approx: false, source: 'usuario', source_name: 'Dato tuyo', url: '',
+  S.customWorkshops.push({id: 'U_' + uid(), country: current().c, ...o, lat: null, lon: null, approx: false, source: 'usuario', source_name: 'Dato tuyo', url: '',
     consulted: today(), source_type: 'U', reliability: 'alta', status: 'usuario'});
   adding = false;
   return commitData();

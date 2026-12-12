@@ -1,6 +1,7 @@
 # Genera data/db.json: base de datos del planificador overland (Norte de África)
 # Cada dato lleva fuente, URL, fecha de consulta, tipo de fuente (A-F), fiabilidad y estado.
-import json, sys, datetime
+import json, os, sys, datetime
+import talleres  # recambios Iveco y talleres por país (tools/talleres.py)
 HOY = "2026-12-11"
 OUT = sys.argv[1]
 
@@ -212,14 +213,13 @@ d("TN","vida","hotel_pp","Alojamiento por persona y noche (hotel/hostal)",80,"/n
 
 # ---------- Mantenimiento ----------
 # Recambios Iveco y talleres: fichas en tools/talleres.py; aquí el resumen por país para la ficha de país
-import talleres
-_ws_src, workshops, _ws_sum, _ws_pend, _ws_note = talleres.build(HOY, countries)
-sources.update(_ws_src)
-for c, (v, src, st, rel, nt) in _ws_sum.items():
+sources.update(talleres.sources())
+workshops = talleres.workshops()
+for c, (v, src, st, rel, nt) in talleres.SUMMARY.items():
     d(c,"mantenimiento","iveco","Recambios Iveco y talleres de camión",v,"","",src,st,rel,nt)
     data[-1]["consulted"] = talleres.CONSULTADO
-for c in _ws_pend:
-    P(c,"mantenimiento","iveco","Recambios Iveco y talleres de camión",notes=_ws_note)
+for c in talleres.PENDING:
+    P(c,"mantenimiento","iveco","Recambios Iveco y talleres de camión",notes=talleres.PENDING_NOTE)
 
 # ---------- Lugares ----------
 places = [
@@ -409,12 +409,14 @@ seasons = [
 db = {"meta":{"version":"2026-12-12.1","generated":HOY,"region":"Norte de África","notes":notes},"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops}
-# La sección «safety» (fichas del MAEC) no sale de este script: se conserva la de la base anterior
-import os
+# La sección «safety» (fichas del MAEC) no sale de este script: se conserva la de la base anterior,
+# en el mismo sitio del JSON (justo después de fuel_points) para no mover el diff.
 if os.path.exists(OUT):
-    _prev = json.load(open(OUT))
-    if "safety" in _prev:  # mismo sitio que antes en el JSON (después de fuel_points)
-        db = {k: v for k0, v0 in db.items() for k, v in ([(k0, v0), ("safety", _prev["safety"])] if k0 == "fuel_points" else [(k0, v0)])}
+    safety = json.load(open(OUT)).get("safety")
+    if safety is not None:
+        keys = list(db)
+        keys.insert(keys.index("fuel_points") + 1, "safety")
+        db = {k: safety if k == "safety" else db[k] for k in keys}
 json.dump(db, open(OUT,"w"), ensure_ascii=False, indent=1)
 from collections import Counter
 print(len(data),"datos", Counter(x["status"] for x in data), len(places),"lugares", len(ferries),"ferris")
