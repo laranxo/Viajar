@@ -2,6 +2,7 @@
 // Sin DOM: todo lo que hay aquí se prueba con node --test.
 import {S, CATS, cname} from './model.js';
 import {sum, today, uid} from './util.js';
+import {realConsumption} from './consumo.js';
 
 export const INCOME_CATS = {trabajo: 'Trabajo', venta: 'Ventas', reembolso: 'Reembolsos', regalo: 'Regalos', otros_ing: 'Otros ingresos'};
 export const PAY = {efectivo: 'Efectivo', tarjeta: 'Tarjeta', transferencia: 'Transferencia', otro: 'Otro'};
@@ -88,8 +89,56 @@ export const GROUPS = {
 export const METRICS = {total: 'Total (€)', perDay: '€ por día', pct: '% del total'};
 export const KINDS = {gasto: 'Gastos', ingreso: 'Ingresos', balance: 'Balance (ingresos − gastos)'};
 
-/** Días de viaje: los registrados en el diario o, si no hay, los días distintos con apuntes. */
-const tripDays = (entries, days) => new Set([...days.map(d => d.date), ...entries.map(e => e.date)].filter(Boolean));
+/**
+ * Días de viaje: del primer al último día con algo apuntado (día del diario o apunte), ambos incluidos.
+ * Cuentan también los días sin gasto (acampada libre, días parados): si no, la media diaria saldría inflada.
+ * Es la única definición de «días» para las medias de Gastos, Hoy y Diario.
+ */
+export function tripDates(entries, days) {
+  const all = [...days.map(d => d.date), ...entries.map(e => e.date)].filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d || '')).sort();
+  if (!all.length) return [];
+  const out = [], end = all.at(-1);
+  // tope de 10 años por si una fecha mal tecleada (1999 por 2026) dispara el bucle
+  for (let d = new Date(all[0] + 'T12:00:00Z'); out.length < 3653; d.setUTCDate(d.getUTCDate() + 1)) {
+    const k = d.toISOString().slice(0, 10);
+    out.push(k);
+    if (k >= end) break;
+  }
+  return out;
+}
+
+/**
+ * Día a día del viaje: [{date, eur, liters, km, cats: {partida: €}, l100}] para cada fecha de tripDates.
+ * eur y cats son gastos (sin ingresos); liters, lo repostado ese día; km, desde el cuentakilómetros del día anterior;
+ * l100, el consumo real del tramo de lleno a lleno que se cierra ese día (si lo hay).
+ */
+export function daily(entries, days) {
+  const km = Object.fromEntries(daysWithKm(days).map(d => [d.date, d.km]));
+  const rows = tripDates(entries, days).map(date => ({date, eur: 0, liters: 0, km: km[date] ?? null, cats: {}, l100: null}));
+  const at = new Map(rows.map(r => [r.date, r]));
+  for (const e of entries) {
+    const r = at.get(e.date);
+    if (!r || e.kind === 'ingreso' || e.eur == null) continue;
+    r.eur += +e.eur || 0;
+    r.cats[e.cat] = (r.cats[e.cat] || 0) + (+e.eur || 0);
+    if (e.cat === 'combustible') r.liters += +e.liters || 0;
+  }
+  for (const s of realConsumption(entries).segments) { const r = at.get(s.to); if (r) r.l100 = s.l100; }
+  return rows;
+}
+
+/**
+ * Totales y medias por día de unas filas de daily() (todo el viaje o las últimas 7): €, litros, km y € por partida,
+ * y el día de más gasto. Los l/100 km no salen de aquí: lo repostado un día no es lo consumido ese día (ver realConsumption).
+ */
+export function averages(rows) {
+  const n = rows.length, per = v => n ? v / n : 0;
+  const eur = sum(rows.map(r => r.eur)), liters = sum(rows.map(r => r.liters)), km = sum(rows.map(r => r.km || 0));
+  const cats = {};
+  rows.forEach(r => Object.entries(r.cats).forEach(([k, v]) => { cats[k] = (cats[k] || 0) + v; }));
+  return {days: n, eur, perDay: per(eur), liters, litersPerDay: per(liters), km, kmPerDay: per(km),
+    cats: Object.fromEntries(Object.entries(cats).map(([k, v]) => [k, per(v)])), maxDay: rows.reduce((m, r) => r.eur > (m?.eur ?? 0) ? r : m, null)};
+}
 
 /**
  * Datos de un gráfico configurable. cfg: {by, kind, metric, cat}. Devuelve [{label, v}] ordenado
@@ -117,7 +166,7 @@ export function chartData(entries, days, cfg, st) {
 export function summary(entries, days) {
   const gastos = entries.filter(e => e.kind !== 'ingreso' && e.eur != null), ingresos = entries.filter(e => e.kind === 'ingreso' && e.eur != null);
   const spent = sum(gastos.map(e => e.eur)), earned = sum(ingresos.map(e => e.eur));
-  const n = tripDays(entries, days).size;
+  const n = tripDates(entries, days).length;
   const dk = daysWithKm(days), km = sum(dk.map(d => d.km || 0));
   const fuel = gastos.filter(e => e.cat === 'combustible'), fuelEur = sum(fuel.map(e => e.eur));
   const countries = [...new Set([...days.map(d => d.country), ...entries.map(e => e.country)].filter(Boolean))];

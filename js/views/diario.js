@@ -4,7 +4,8 @@ import {S, journal, cname} from '../model.js';
 import {kpi, options, countryOptions, chart} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, eur, fmt, today, uid, toast, download, here} from '../util.js';
-import {GROUPS, METRICS, KINDS, SLEEP, INCOME_CATS, PAY, expenseCats, catName, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, saveDay, bumpOdo} from '../journal.js';
+import {GROUPS, METRICS, KINDS, SLEEP, INCOME_CATS, PAY, expenseCats, catName, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, saveDay, bumpOdo, daily, averages} from '../journal.js';
+import {realConsumption} from '../consumo.js';
 import {xlsx} from '../xlsx.js';
 import {toGpx} from '../gpx.js';
 
@@ -42,6 +43,7 @@ export function view() {
     ${kpi(fmt(M.km) + ' km', `${fmt(M.kmPerDay)} km/día`)}${kpi(M.perKm != null ? eur(M.perKm, 2) : '—', 'gasto por km')}
     ${kpi(M.fuelPerKm != null ? eur(M.fuelPerKm, 3) : '—', 'gasóleo por km')}${M.cash ? kpi(eur(M.cash), 'en efectivo') : ''}
   </div>
+  ${dayByDay(E, D)}
   ${Object.keys(M.nights).length ? html`<p class="small">Noches: ${Object.entries(M.nights).map(([k, n]) => `${SLEEP[k] || k} ${n}`).join(' · ')}</p>` : ''}
 
   <h2>Gráficos</h2>
@@ -64,6 +66,22 @@ export function view() {
   <h2>Compartir con otro móvil</h2>
   <div class="btns"><button class="sm" data-act="jShare">Enviar este diario</button><label class="btn sm" for="j_in">Recibir un diario</label><input type="file" id="j_in" data-ch="jMerge" accept=".json,application/json" hidden></div>
   <p class="small muted">Envía el archivo por WhatsApp, correo o Drive; en el otro móvil, «Recibir un diario». Se juntan los apuntes y días sin duplicar ni borrar nada, así que podéis apuntar los dos y pasároslo cuando queráis. Las fotos de los tickets no viajan.</p>`;
+}
+
+/** Día a día: gasto, gasóleo, km y l/100 km de cada día, con las medias de todo el viaje y de la última semana. */
+function dayByDay(E, D) {
+  const rows = daily(E, D);
+  if (!rows.length) return '';
+  const A = averages(rows), W = averages(rows.slice(-7)), C = realConsumption(E);
+  return html`<div class="kpis">
+    ${kpi(eur(W.perDay), `por día, últimos ${W.days} días`)}${kpi(fmt(A.litersPerDay, 1) + ' l', 'gasóleo por día')}
+    ${kpi(C.overall ? fmt(C.overall.l100, 1) : '—', C.overall ? 'l/100 km reales (lleno a lleno)' : 'l/100 km: faltan 2 llenos con km')}
+    ${A.maxDay ? kpi(eur(A.maxDay.eur), `día más caro · ${A.maxDay.date}`) : ''}
+  </div>
+  <details class="card"><summary>Día a día (${rows.length})</summary>
+  <div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th class="n">Gasto</th><th class="n">Gasóleo</th><th class="n">Km</th><th class="n">l/100 km</th></tr></thead><tbody>
+  ${[...rows].reverse().map(r => html`<tr><td>${r.date}</td><td class="n">${eur(r.eur)}</td><td class="n">${r.liters ? fmt(r.liters, 1) + ' l' : '—'}</td><td class="n">${r.km != null ? fmt(r.km) : '—'}</td><td class="n">${r.l100 != null ? fmt(r.l100, 1) : '—'}</td></tr>`)}
+  </tbody></table></div></details>`;
 }
 
 function chartCard(c, E, D) {

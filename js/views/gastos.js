@@ -3,7 +3,7 @@ import {html} from '../html.js';
 import {S, DB, TERRAINS, currencies, journal, scn, cname, fxRate, val} from '../model.js';
 import {readTable, prepare, toEntries, FIELD_NAMES, OWN_COLUMNS} from '../importer.js';
 import {colName} from '../xlsx.js';
-import {INCOME_CATS, PAY, SLEEP, expenseCats, catName, entriesOf, daysOf, dayFromExpense, bumpOdo} from '../journal.js';
+import {INCOME_CATS, PAY, SLEEP, expenseCats, catName, entriesOf, daysOf, dayFromExpense, bumpOdo, daily, averages} from '../journal.js';
 import {dayRates} from '../online.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
@@ -12,20 +12,17 @@ import {on, commit} from '../events.js';
 import {$, eur, fmt, sum, today, uid, toast, here, shortName} from '../util.js';
 
 
-/** Gasto real por día, días transcurridos y previsión del total al ritmo real. */
-export function spending(expenses, plannedDays) {
-  const spent = sum(expenses.map(e => e.eur));
-  const dates = expenses.map(e => e.date).filter(Boolean).sort();
-  const days = dates.length ? Math.max(1, Math.round((new Date(dates.at(-1)) - new Date(dates[0])) / 864e5) + 1) : 0;
-  const perDay = days ? spent / days : 0;
-  return {spent, days, perDay, forecast: spent + perDay * Math.max(0, plannedDays - days)};
+/** Gasto real, días de viaje, media diaria y previsión del total al ritmo real (rows: daily()). */
+export function spending(rows, plannedDays) {
+  const a = averages(rows);
+  return {spent: a.eur, days: a.days, perDay: a.perDay, cats: a.cats, forecast: a.eur + a.perDay * Math.max(0, plannedDays - a.days)};
 }
 
 export function view() {
   const J = journal(), st = S.settings, sc = S.scenarios.find(x => x.id === J.scenario) || scn(), R = compute(sc);
   const all = entriesOf(J.id).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const ex = all.filter(e => e.kind !== 'ingreso'), inc = all.filter(e => e.kind === 'ingreso');
-  const g = spending(ex, R.totalDays), byCat = {}, earned = sum(inc.map(e => e.eur));
+  const g = spending(daily(all, daysOf(J.id)), R.totalDays), byCat = {}, earned = sum(inc.map(e => e.eur));
   ex.forEach(e => { byCat[e.cat] = (byCat[e.cat] || 0) + (+e.eur || 0); });
   const ECATS = expenseCats(st), custom = Object.entries(st.customCats || {});
   return html`<h1>Gastos e ingresos <span class="small muted">· ${J.name}</span></h1>
@@ -63,8 +60,9 @@ export function view() {
     ${custom.length ? html`<p class="small">${custom.map(([k, n]) => html`${n} <button class="sm" data-act="catDel" data-k="${k}" aria-label="Quitar partida">✕</button> `)}</p>` : ''}
   </details>
   <h2>Real frente a previsto <span class="small muted">· ${shortName(sc.name)}</span></h2>
-  <div class="scroll"><table><thead><tr><th>Partida</th><th class="n">Real</th><th class="n">Previsto</th></tr></thead><tbody>
-  ${Object.keys(ECATS).filter(k => byCat[k] || R.cost[k]).map(k => html`<tr><td>${ECATS[k]}</td><td class="n">${eur(byCat[k] || 0)}</td><td class="n">${R.cost[k] != null ? eur(R.cost[k]) : '—'}</td></tr>`)}
+  <div class="scroll"><table class="stack"><thead><tr><th>Partida</th><th class="n">Real</th><th class="n">Previsto</th><th class="n">Real/día</th><th class="n">Previsto/día</th></tr></thead><tbody>
+  ${Object.keys(ECATS).filter(k => byCat[k] || R.cost[k]).map(k => html`<tr><td>${ECATS[k]}</td><td class="n">${eur(byCat[k] || 0)}</td><td class="n">${R.cost[k] != null ? eur(R.cost[k]) : '—'}</td>
+    <td class="n">${g.days ? eur(g.cats[k] || 0, 2) : '—'}</td><td class="n">${R.cost[k] != null ? eur(R.cost[k] / R.totalDays, 2) : '—'}</td></tr>`)}
   </tbody></table></div>
   <h2>Apuntes (${all.length})</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Partida</th><th class="n">€</th><th class="n">Importe</th><th>País</th><th>Pago</th><th>Notas</th></tr></thead><tbody>

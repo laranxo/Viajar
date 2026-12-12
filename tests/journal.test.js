@@ -1,7 +1,7 @@
 // Pruebas del registro diario (sin DOM). Ejecutar: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {saveDay, lastUsed, bumpOdo} from '../js/journal.js';
+import {saveDay, lastUsed, bumpOdo, tripDates, daily, averages} from '../js/journal.js';
 
 let n = 0;
 const id = () => 'd' + ++n;
@@ -36,4 +36,32 @@ test('el cuentakilómetros solo pone al día Mantenimiento si es mayor', () => {
   const m = {odo: 1000};
   bumpOdo(900, '2027-01-01', m); assert.equal(m.odo, 1000);
   bumpOdo(1200, '2027-01-02', m); assert.deepEqual(m, {odo: 1200, odoDate: '2027-01-02'});
+});
+
+test('días de viaje: del primero al último, también los días sin gasto', () => {
+  assert.deepEqual(tripDates([{date: '2027-02-27'}], [{date: '2027-03-02'}]), ['2027-02-27', '2027-02-28', '2027-03-01', '2027-03-02']);
+  assert.deepEqual(tripDates([], []), []);
+  assert.equal(tripDates([{date: '1999-01-01'}, {date: '2027-01-01'}], []).length, 3653, 'una fecha mal tecleada no cuelga la app');
+});
+
+test('día a día: €, litros, km, l/100 km y medias por partida', () => {
+  const days = [{date: '2027-01-01', odo: 1000}, {date: '2027-01-03', odo: 1400}];
+  const E = [
+    {date: '2027-01-01', kind: 'gasto', cat: 'combustible', eur: 90, liters: 100, odo: 1000},
+    {date: '2027-01-01', kind: 'gasto', cat: 'vida', eur: 30},
+    {date: '2027-01-03', kind: 'gasto', cat: 'combustible', eur: 72, liters: 80, odo: 1400},
+    {date: '2027-01-03', kind: 'ingreso', cat: 'trabajo', eur: 500},
+    {date: '2027-01-03', kind: 'gasto', cat: 'vida', eur: null}
+  ];
+  const rows = daily(E, days);
+  assert.deepEqual(rows.map(r => r.date), ['2027-01-01', '2027-01-02', '2027-01-03']);
+  assert.deepEqual(rows.map(r => r.eur), [120, 0, 72], 'sin ingresos ni gastos sin cambio');
+  assert.deepEqual(rows.map(r => r.liters), [100, 0, 80]);
+  assert.deepEqual(rows.map(r => r.km), [null, null, 400]);
+  assert.equal(rows[2].l100, 20, 'tramo de lleno a lleno: 80 l en 400 km');
+  const A = averages(rows);
+  assert.equal(A.days, 3); assert.equal(A.perDay, 64); assert.equal(A.litersPerDay, 60); assert.equal(A.kmPerDay, 400 / 3);
+  assert.equal(A.cats.combustible, 54); assert.equal(A.cats.vida, 10);
+  assert.equal(A.maxDay.date, '2027-01-01');
+  assert.equal(averages([]).perDay, 0); assert.equal(averages([]).maxDay, null);
 });
