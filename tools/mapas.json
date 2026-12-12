@@ -1,5 +1,6 @@
 {
-  "_": "Mapa propio sin conexión: recortes por país del mapa base de Protomaps (datos OpenStreetMap, licencia ODbL). Lo usa .github/workflows/mapas.yml. bbox = oeste,sur,este,norte. Cambia este archivo para regenerar los mapas. Cada zona puede llevar su propio maxzoom y «country» (código del país al que pertenece, para «en tu ruta»). «maxMB» por zona limita su tamaño y el workflow baja el zoom hasta que cabe. La suma de todos los maxMB no debe pasar de 950 MB: GitHub Pages admite sitios de hasta 1 GB.",
+  "_": "Mapa propio sin conexión: recortes por país del mapa base de Protomaps (datos OpenStreetMap, licencia ODbL). Lo usa .github/workflows/mapas.yml, que los sube al repositorio de datos de Hugging Face «repo» (gratuito, fuera de git y de GitHub Pages). La app los lee desde la dirección de js/basemap.js (MAPS_URL), que se puede cambiar en Ajustes. bbox = oeste,sur,este,norte. Cambia este archivo para regenerar los mapas. Cada zona puede llevar su propio maxzoom y «country» (código del país al que pertenece, para «en tu ruta»). «maxMB» por zona limita lo que se descarga en el móvil y el workflow baja el zoom hasta que cabe.",
+  "repo": "Laranxo/viajar-mapas",
   "maxzoom": 13,
   "minzoom": 8,
   "maxMB": 95,
