@@ -55,12 +55,16 @@ jobs:
           jq -n --arg build "$BUILD" --arg at "$(date -u +%Y-%m-%d)" --slurpfile c /tmp/out.json \
             '{build: $build, generated: $at, source: "Protomaps, mapa base diario a partir de OpenStreetMap", url: "https://docs.protomaps.com/basemaps/downloads", license: "ODbL · © colaboradores de OpenStreetMap", countries: $c[0]}' > maps/index.json
           cat maps/index.json
+      # Python propio del workflow, para instalar huggingface_hub con pip sin depender del Python del sistema
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Publicar en Hugging Face
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           [ -n "$HF_TOKEN" ] || { echo "Falta el secreto HF_TOKEN (Settings › Secrets and variables › Actions)"; exit 1; }
-          pip install --quiet 'huggingface_hub[hf_xet]'
+          python -m pip install --quiet 'huggingface_hub[hf_xet]'
           repo=$(jq -r .repo tools/mapas.json)
           # un solo commit con todos los mapas e index.json; borra los de zonas que ya no están en tools/mapas.json
           hf upload "$repo" maps . --repo-type dataset --delete '*.pmtiles' --commit-message "Mapas sin conexión: copia $BUILD"

@@ -8,7 +8,7 @@ import {dayRates} from '../online.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
 import {kpi, countryOptions, options} from '../components.js';
-import {on, commit} from '../events.js';
+import {on, commit, render} from '../events.js';
 import {$, eur, fmt, sum, today, uid, toast, here, shortName} from '../util.js';
 
 
@@ -66,12 +66,19 @@ export function view() {
   </tbody></table></div>
   <h2>Apuntes (${all.length})</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Partida</th><th class="n">€</th><th class="n">Importe</th><th>País</th><th>Pago</th><th>Notas</th></tr></thead><tbody>
-  ${all.map(e => html`<tr class="${e.kind === 'ingreso' ? 'inc' : ''}"><td><span class="tt">${e.date}</span><button class="sm" data-act="expDel" data-id="${e.id}" aria-label="Borrar apunte">✕</button></td><td>${e.kind === 'ingreso' ? '＋ ' : ''}${catName(e, st)}</td><td class="n">${eur(e.eur, 2)}</td><td class="n">${fmt(e.amount, 2)} ${e.cur}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${PAY[e.pay] || ''}</td>
+  ${all.slice(0, shown).map(e => html`<tr class="${e.kind === 'ingreso' ? 'inc' : ''}"><td><span class="tt">${e.date}</span><button class="sm" data-act="expDel" data-id="${e.id}" aria-label="Borrar apunte">✕</button></td><td>${e.kind === 'ingreso' ? '＋ ' : ''}${catName(e, st)}</td><td class="n">${eur(e.eur, 2)}</td><td class="n">${fmt(e.amount, 2)} ${e.cur}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${PAY[e.pay] || ''}</td>
     <td class="wide">${e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}" aria-label="Ver foto del ticket">📷</button> ` : ''}${e.lat != null ? html`<a href="geo:${e.lat},${e.lon}?q=${e.lat},${e.lon}">📍</a> ` : ''}${e.notes || ''}${e.cur !== 'EUR' ? html`<span class="small muted"> · cambio ${fmt(e.rate, 4)} ${RATE_TXT[e.rateKind] || ''}</span>` : ''}${e.liters ? ` · ${fmt(e.liters, 1)} l` : ''}${e.odo ? ` · ${fmt(e.odo)} km${e.full === false ? ' (no lleno)' : ''}` : ''}</td></tr>`)}
   </tbody></table></div>
+  ${all.length > shown ? html`<div class="btns"><button class="sm" data-act="expMore">Ver ${Math.min(PAGE, all.length - shown)} más (quedan ${all.length - shown})</button></div>` : ''}
   <div class="btns"><button class="sm" data-act="csvCopy">Copiar en CSV</button><label class="btn" for="csvin">Importar Excel o CSV</label><input type="file" id="csvin" data-ch="impFile" accept=".csv,.xlsx,text/csv" hidden></div>
   ${imp ? importCard(st) : html`<p class="small muted">Importar vale para tus Excel antiguos o lo exportado de TripCoin u otra app: se reconocen las columnas por su título (fecha, importe, moneda, partida, país, nota, pago...) y antes de importar puedes corregirlas. Para analizar en Excel, mejor «Exportar» en Diario.</p>`}`;
 }
+
+/** Apuntes que se pintan: los más recientes primero, de PAGE en PAGE. Pintar miles de filas a la vez
+ * tardaba segundos en un móvil medio (sobre todo la maquetación); los totales siempre cuentan todos. */
+const PAGE = 100;
+let shown = PAGE;
+on('click', 'expMore', () => { shown += PAGE; render(); });
 
 /** Archivo leído y pendiente de confirmar: {name, header, rows, map}. */
 let imp = null;

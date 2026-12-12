@@ -5,6 +5,7 @@ import {today, uid} from './util.js';
 import {defaultMaint} from './maint.js';
 import {logNet} from './netlog.js';
 import {saveFailed} from './errors.js';
+import {STATE_VERSION, migrate} from './migrate.js';
 
 export const TERRAINS = {autopista: 'Autopista', convencional: 'Carretera convencional', montana: 'Carretera de montaña', pista: 'Pista de tierra', arena: 'Arena', barro: 'Barro', ferry: 'Ferri'};
 export const CATS = {combustible: 'Combustible', peajes: 'Peajes', ferris: 'Ferris', visados: 'Visados', aduanas: 'Aduanas y escoltas', seguros: 'Seguros', vida: 'Gastos de vida', mantenimiento: 'Mantenimiento', generales: 'Generales', imprevistos: 'Imprevistos'};
@@ -28,7 +29,7 @@ export const defaultSettings = () => ({
   hyp: {opt: {fuel: 0.95, life: 0.9, km: 1.0, extra: 0}, pro: {fuel: 1, life: 1, km: 1, extra: 0}, des: {fuel: 1.15, life: 1.15, km: 1.1, extra: 1500}}
 });
 const emptyState = () => ({
-  v: 1, vehicles: [], vehicleId: null, settings: defaultSettings(), scenarios: [], active: null, expenses: [],
+  v: STATE_VERSION, vehicles: [], vehicleId: null, settings: defaultSettings(), scenarios: [], active: null, expenses: [],
   overrides: {}, edit: {ferries: {}, borders: {}, places: {}, safety: {}, workshops: {}}, safetySeen: {}, customData: [], customCountries: {}, customFerries: [], customBorders: [], customPlaces: [], customWorkshops: [],
   layers: [], plan: null, checks: {}, trip: {}, journals: [], journalId: null, days: [], docs: null, live: {fx: {}, fxHistory: [], osrm: {}, track: {}, lastUpdate: null}, dbHistory: []
 });
@@ -44,23 +45,21 @@ let index = {};
 export function setState(s) { S = normalize(s); }
 export function setBaseDB(db) { baseDB = db; applyUserEdits(); }
 
+/** Estado listo para usar: migrado a la versión actual y con los valores por defecto que falten. */
 function normalize(s) {
-  const st = Object.assign(emptyState(), s || {});
+  const st = Object.assign(emptyState(), migrate(s) || {});
   st.settings = Object.assign(defaultSettings(), st.settings);
   st.settings.hyp = Object.assign(defaultSettings().hyp, st.settings.hyp);
-  // varios vehículos (antes había uno solo en st.vehicle)
-  const list = st.vehicles?.length ? st.vehicles : [st.vehicle || defaultVehicle()];
+  const list = st.vehicles?.length ? st.vehicles : [defaultVehicle()];
   st.vehicles = list.map((v, i) => Object.assign(defaultVehicle(), {id: 'v' + (i + 1)}, v, {factors: Object.assign(defaultVehicle().factors, v.factors)}));
   if (!st.vehicles.some(v => v.id === st.vehicleId)) st.vehicleId = st.vehicles[0].id;
-  delete st.vehicle;
   // S.vehicle = vehículo activo; no enumerable para que no se guarde duplicado
   Object.defineProperty(st, 'vehicle', {get() { return this.vehicles.find(v => v.id === this.vehicleId) || this.vehicles[0]; }, enumerable: false, configurable: true});
   st.edit = Object.assign({ferries: {}, borders: {}, places: {}, safety: {}, workshops: {}}, st.edit);
   st.live = Object.assign({fx: {}, fxHistory: [], osrm: {}, track: {}, lastUpdate: null}, st.live);
-  // diario de viaje: siempre hay al menos un diario y cada apunte tiene diario y tipo (gasto o ingreso)
+  // diario de viaje: siempre hay al menos uno, y uno activo
   if (!st.journals.length) st.journals.push({id: 'j1', name: 'Mi viaje', scenario: null, created: today()});
   if (!st.journals.some(j => j.id === st.journalId)) st.journalId = st.journals[0].id;
-  st.expenses.forEach(e => { e.journal ??= st.journals[0].id; e.kind ??= 'gasto'; });
   return st;
 }
 export async function loadState() { S = normalize(await store.get('state')); }
