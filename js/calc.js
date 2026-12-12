@@ -8,7 +8,6 @@ import {maintWarnings} from './maint.js';
 import {docWarnings} from './docs.js';
 import {safetyWarnings} from './safety.js';
 import {supplyNeeds, supplyWarnings} from './supplies.js';
-import {doubtWarnings} from './doubts.js';
 
 /** No se proponen repostajes menores que esto si se llega con margen a la siguiente parada. */
 export const MIN_REFUEL_L = 40;
@@ -157,9 +156,6 @@ export function compute(sc, hk = 'pro') {
   warn.push(...climateWarnings(climate, cname));
   warn.push(...maintWarnings(V.maint, legs, st.start, cal.at(-1)?.to));
   warn.push(...ageWarnings(visited, +V.year, cal));
-  const ferriesUsed = [...new Set(legs.map(r => r.l.terrain === 'ferry' && findFerry(r.l.a, r.l.b)).filter(Boolean))]
-    .map(f => ({...f, name: `${place(f.from)?.name} ⇄ ${place(f.to)?.name}`}));
-  warn.push(...doubtWarnings({data: DB.data.concat(S.customData), overrides: S.overrides, countries: visited, nat: st.nationality, ferries: ferriesUsed, cname}));
   warn.push(...docWarnings(S.docs, cal.at(-1)?.to));
   warn.push(...safetyWarnings(DB.safety, visited, S.safetySeen, cname));
 

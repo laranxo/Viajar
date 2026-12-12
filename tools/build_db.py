@@ -90,9 +90,8 @@ countries = {
 }
 
 data = []
-def d(c, cat, key, label, value, unit="", cur="", src=None, status="estimado", rel="media", notes="", valid="", nat="", warning=""):
+def d(c, cat, key, label, value, unit="", cur="", src=None, status="estimado", rel="media", notes="", valid="", nat=""):
     s = sources.get(src) if src else None
-    # warning: texto del aviso ⚠ si el dato es dudoso (status «contradictorio» o fiabilidad «baja»); si falta, la app pone uno genérico
     data.append({
         "id": f"{c}.{cat}.{key}" + (f".{nat}" if nat else ""),
         "country": c, "category": cat, "key": key, "label": label,
@@ -100,7 +99,7 @@ def d(c, cat, key, label, value, unit="", cur="", src=None, status="estimado", r
         "source": src or "", "source_name": s["name"] if s else "", "url": s["url"] if s else "",
         "consulted": HOY if s else "", "valid_until": valid,
         "source_type": s["type"] if s else "", "reliability": rel,
-        "status": status if s else "pendiente", "notes": notes, "history": []} | ({"warning": warning} if warning else {}))
+        "status": status if s else "pendiente", "notes": notes, "history": []})
 
 P = lambda c, cat, key, label, unit="", cur="", notes="", nat="": d(c, cat, key, label, None, unit, cur, None, "pendiente", "", notes, nat=nat)
 
