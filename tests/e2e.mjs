@@ -99,10 +99,22 @@ try {
   });
 
   await ok('diario: día con km, ingreso, gráfico configurable y Excel', async () => {
+    // los días se apuntan en Hoy (con la fecha cambiada) y Diario los muestra
+    await go('hoy');
+    for (const [date, odo, name] of [['2027-01-01', '100000', ''], ['2027-01-02', '100320', 'Camping Fez']]) {
+      await page.fill('#h_date', date); await page.waitForTimeout(200);
+      await page.fill('#h_odo', odo); await page.fill('#h_name', name); await page.click('#hf button.pri'); await page.waitForTimeout(300);
+    }
     await go('diario');
-    await page.fill('#d_odo', '100000'); await page.fill('#d_date', '2027-01-01'); await page.click('#dayf button.pri'); await page.waitForTimeout(300);
-    await page.fill('#d_odo', '100320'); await page.fill('#d_date', '2027-01-02'); await page.fill('#d_name', 'Camping Fez'); await page.click('#dayf button.pri'); await page.waitForTimeout(300);
+    assert.equal(await page.locator('#dayf').count(), 0, 'Diario ya no tiene formulario propio');
     assert.match((await page.textContent('main')).replace(/\s+/g, ' '), /320 km/);
+    // ✎ abre Hoy con ese día para corregirlo
+    await page.click('[data-act=dayEdit][data-date="2027-01-01"]'); await page.waitForTimeout(400);
+    assert.equal(new URL(page.url()).hash, '#hoy');
+    assert.equal(await page.inputValue('#h_date'), '2027-01-01');
+    assert.equal(await page.inputValue('#h_odo'), '100000');
+    assert.equal(await page.textContent('#hf button.pri'), 'Actualizar día');
+    await go('diario');
     await go('gastos');
     await page.selectOption('#e_cat', 'trabajo'); await page.fill('#e_amt', '50'); await page.click('#exf button.pri'); await page.waitForTimeout(400);
     assert.match(await page.textContent('main'), /balance/);
@@ -283,6 +295,30 @@ try {
     assert.match(await page.textContent('main'), /Día a día \(\d+\)/);
     await go('gastos');
     assert.match(await page.textContent('main'), /Real\/día/);
+  });
+
+  await ok('En ruta avanza sola con el cuentakilómetros de Hoy y se puede elegir el tramo a mano', async () => {
+    // primer tramo por carretera (el escenario puede empezar en ferri)
+    const j = await page.evaluate(async () => {
+      const m = await import('./js/model.js'), {compute} = await import('./js/calc.js');
+      return compute(m.scn()).legs.findIndex((r, k, L) => r.l.terrain !== 'ferry' && r.km > 10 && k < L.length - 1);
+    });
+    await go('enruta');
+    for (const v of [String(j + 1), String(j)]) { await page.selectOption('#tr_i', v); await page.waitForTimeout(300); }
+    const {base, delta, want} = await page.evaluate(async j => {
+      const m = await import('./js/model.js'), {compute} = await import('./js/calc.js'), t = await import('./js/trip.js');
+      const legs = compute(m.scn()).legs, base = m.S.trip[m.scn().id].odo, delta = legs[j].km + 5;
+      return {base, delta, want: t.position(legs, {i: j, odo: base}, {odo: base + delta}).i};
+    }, j);
+    assert.ok(base > 0 && want > j, 'el tramo elegido guarda el cuentakilómetros de ese momento');
+    await go('hoy');
+    await page.fill('#h_odo', String(base + delta)); await page.click('#hf button.pri'); await page.waitForTimeout(300);
+    await go('enruta');
+    assert.equal(await page.inputValue('#tr_i'), String(want));
+    assert.match(await page.textContent('main'), /Avanza sola con el cuentakilómetros/);
+    await page.selectOption('#tr_i', String(j)); await page.waitForTimeout(300);
+    assert.equal(await page.inputValue('#tr_i'), String(j), 'a mano manda, por si te desvías');
+    assert.deepEqual(errors, []);
   });
 
   await ok('textos largos plegados y sin desbordar a lo ancho', async () => {
