@@ -1,5 +1,6 @@
-# Pruebas en cada PR y en cada cambio de main: npm test y las pruebas de pantalla en Chromium (Android)
-# y en WebKit (el motor de Safari, el único navegador del iPhone). Gratis en GitHub Actions.
+# Pruebas en cada PR y en cada push a main: npm test (unitarias), npm run check (sintaxis) y las pruebas de pantalla
+# en Chromium (Android) y en WebKit (el motor de Safari, el único navegador del iPhone). Gratis en GitHub Actions.
+# Los mapas reales están en Hugging Face; la prueba del mapa usa tests/fixtures/MA-N.pmtiles.
 name: Pruebas
 on:
   pull_request:
@@ -24,12 +25,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Comprobar sintaxis y pruebas de cálculo
+      - name: Unitarias y sintaxis
         if: matrix.browser == 'chromium'
-        run: npm run check && npm test
-      - name: Playwright y ${{ matrix.browser }}
-        run: npm install --no-save playwright && npx playwright install --with-deps ${{ matrix.browser }}
-      - name: Pruebas de pantalla en ${{ matrix.browser }}
+        run: npm test && npm run check
+      - name: Navegador para las pruebas de pantalla (${{ matrix.browser }})
+        run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Pruebas de pantalla (${{ matrix.browser }})
         run: node tests/e2e.mjs
         env:
           BROWSER: ${{ matrix.browser }}

@@ -15,29 +15,44 @@ const engine = createRequire(import.meta.url)('playwright')[ENGINE];
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml'};
 
+// respuesta con rangos de bytes, como GitHub Pages y la red de Hugging Face: los mapas .pmtiles se leen por partes
+function send(req, res, body, type, extra = {}) {
+  const m = /bytes=(\d+)-(\d*)/.exec(req.headers.range || '');
+  if (m) {
+    const a = +m[1], b = Math.min(m[2] ? +m[2] : body.length - 1, body.length - 1);
+    res.writeHead(206, {...extra, 'Content-Type': type, 'Content-Range': `bytes ${a}-${b}/${body.length}`, 'Content-Length': b - a + 1, 'Accept-Ranges': 'bytes'});
+    return res.end(body.subarray(a, b + 1));
+  }
+  res.writeHead(200, {...extra, 'Content-Type': type, 'Content-Length': body.length, 'Accept-Ranges': 'bytes'}); res.end(body);
+}
 // servidor estático mínimo (sin dependencias); OVERRIDE sirve otro contenido para un archivo (simular una versión nueva)
 const OVERRIDE = new Map();
 const server = createServer(async (req, res) => {
   const file = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '') || 'index.html';
-  try {
-    const body = OVERRIDE.has(file) ? Buffer.from(OVERRIDE.get(file)) : await readFile(join(ROOT, file)), type = TYPES[extname(file)] || 'application/octet-stream';
-    // rangos de bytes, como GitHub Pages: los mapas .pmtiles se leen por partes
-    const m = /bytes=(\d+)-(\d*)/.exec(req.headers.range || '');
-    if (m) {
-      const a = +m[1], b = Math.min(m[2] ? +m[2] : body.length - 1, body.length - 1);
-      res.writeHead(206, {'Content-Type': type, 'Content-Range': `bytes ${a}-${b}/${body.length}`, 'Content-Length': b - a + 1, 'Accept-Ranges': 'bytes'});
-      return res.end(body.subarray(a, b + 1));
-    }
-    res.writeHead(200, {'Content-Type': type, 'Content-Length': body.length, 'Accept-Ranges': 'bytes'}); res.end(body);
-  } catch { res.writeHead(404); res.end(); }
+  try { send(req, res, OVERRIDE.has(file) ? Buffer.from(OVERRIDE.get(file)) : await readFile(join(ROOT, file)), TYPES[extname(file)] || 'application/octet-stream'); }
+  catch { res.writeHead(404); res.end(); }
 }).listen(0);
+// imitación del repositorio de mapas de Hugging Face, en otro origen: index.json directo y cada .pmtiles con una
+// redirección a una dirección firmada de su red de distribución; todo con CORS. HITS cuenta las peticiones.
+const MAPS = {'MA-N': await readFile(join(ROOT, 'tests/fixtures/MA-N.pmtiles'))};
+const MAP_INDEX = JSON.stringify({build: '20260101', generated: '2026-01-01', source: 'Prueba', license: 'ODbL', countries: {'MA-N': {name: 'Marruecos norte (prueba)', country: 'MA', file: 'MA-N.pmtiles', bytes: MAPS['MA-N'].length, maxzoom: 6, bbox: [-10, 30.9, -0.9, 36]}}});
+const HITS = {resolve: 0, cdn: 0};
+const hf = createServer((req, res) => {
+  const cors = {'Access-Control-Allow-Origin': '*'}, path = new URL(req.url, 'http://x').pathname;
+  let m;
+  if (path === '/resolve/main/index.json') return send(req, res, Buffer.from(MAP_INDEX), 'application/json', cors);
+  if ((m = /^\/resolve\/main\/(.+)\.pmtiles$/.exec(path)) && MAPS[m[1]]) { HITS.resolve++; res.writeHead(302, {...cors, Location: `/cdn/${m[1]}.pmtiles?firma=1`}); return res.end(); }
+  if ((m = /^\/cdn\/(.+)\.pmtiles$/.exec(path)) && MAPS[m[1]]) { HITS.cdn++; return send(req, res, MAPS[m[1]], 'application/octet-stream', cors); }
+  res.writeHead(404, cors); res.end();
+}).listen(0);
+const HF0 = `http://127.0.0.1:${hf.address().port}/`;
 const URL0 = `http://localhost:${server.address().port}/`;
 
 const browser = await engine.launch();
 console.log('Navegador:', ENGINE, browser.version());
 const page = await browser.newPage({viewport: {width: 400, height: 850}, serviceWorkers: 'block'});
 // sin red exterior: las pruebas no dependen de servicios de terceros
-await page.route(u => !u.href.startsWith(URL0), r => r.abort());
+await page.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0), r => r.abort());
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 const go = async hash => { await page.goto(URL0 + '#' + hash); await page.waitForTimeout(500); };
@@ -184,6 +199,48 @@ try {
     }
   });
 
+  await ok('copia de seguridad: sin clave ORS, restaurar valida el archivo y se puede deshacer', async () => {
+    await go('ajustes');
+    await page.fill('[data-ch=orsKey]', 'clave-secreta'); await page.dispatchEvent('[data-ch=orsKey]', 'change'); await page.waitForTimeout(200);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=backupDownload]')]);
+    const text = await readFile(await dl.path(), 'utf8'), copy = JSON.parse(text);
+    assert.ok(!text.includes('clave-secreta'), 'la clave no va en la copia');
+    const count = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.length), before = await count();
+    // un diario compartido no es una copia: no se toca nada
+    await page.setInputFiles('#imp', {name: 'diario.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({type: 'xeito-diario', journal: {id: 'x'}}))});
+    await page.waitForFunction(() => /diario compartido/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
+    assert.equal(await count(), before);
+    // copia válida sin apuntes: se restaura, se conserva la clave del móvil y «Deshacer» recupera lo anterior
+    await page.setInputFiles('#imp', {name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({...copy, expenses: []}))});
+    await page.waitForSelector('[data-act=backupUndo]', {timeout: 5000});
+    assert.equal(await count(), 0);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.orsKey), 'clave-secreta');
+    await page.click('[data-act=backupUndo]'); await page.waitForTimeout(400);
+    assert.equal(await count(), before);
+    assert.equal(await page.locator('[data-act=backupUndo]').count(), 0);
+  });
+
+  await ok('errores visibles: un fallo se avisa y queda apuntado en Ajustes', async () => {
+    await go('ajustes');
+    assert.match(await page.textContent('#stInfo'), /Datos protegidos|podría borrar/);
+    await page.evaluate(async () => {
+      (await import('./js/events.js')).on('click', 'e2eFallo', () => { throw new Error('fallo de prueba'); });
+      document.querySelector('#main').insertAdjacentHTML('beforeend', '<button data-act="e2eFallo">x</button>');
+    });
+    await page.click('[data-act=e2eFallo]');
+    await page.waitForFunction(() => /fallo de prueba/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
+    await go('panel'); await go('ajustes');
+    assert.match(await page.textContent('main'), /Errores apuntados \(\d+\)/);
+    await page.click('details:has([data-act=errClear]) summary'); await page.click('[data-act=errClear]'); await page.waitForTimeout(200);
+    assert.match(await page.textContent('main'), /Sin errores apuntados/);
+  });
+
+  await ok('mantenimiento: cada campo de las tareas tiene su etiqueta', async () => {
+    await go('mantenimiento');
+    const sinEtiqueta = await page.$$eval('main input:not([type=hidden]):not([hidden]), main select, main textarea', l => l.filter(e => !e.labels?.length && !e.getAttribute('aria-label') && !e.title).length);
+    assert.equal(sinEtiqueta, 0);
+  });
+
   await ok('apariencia: claro, oscuro y como el sistema; se mantiene al recargar', async () => {
     await page.emulateMedia({colorScheme: 'dark'});
     const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -228,13 +285,13 @@ try {
     assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.expenses.length), before);
   });
 
-  await ok('mapa propio: se ve con conexión, se descarga y se ve sin conexión', async () => {
-    const hasMaps = await page.evaluate(() => fetch('maps/index.json').then(r => r.ok));
-    if (!hasMaps) return console.log('  (sin maps/index.json: se omite)');
-    await page.evaluate(async () => { (await import('./js/model.js')).S.settings.mapBase = 'Mapa propio (OpenStreetMap, sin conexión)'; });
+  await ok('mapa propio: se ve con conexión desde Hugging Face, se descarga y se ve sin conexión', async () => {
+    await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url; S.settings.mapBase = 'Mapa propio (OpenStreetMap, sin conexión)'; }, HF0 + 'resolve/main');
     await go('mapa'); await page.waitForTimeout(2500);
     const tiles = () => page.$$eval('.leaflet-tile-container canvas', c => c.length);
     assert.ok(await tiles() > 0, 'pinta teselas del mapa propio');
+    assert.ok(HITS.cdn > 1, 'lee el mapa por rangos');
+    assert.equal(HITS.resolve, 1, 'sigue la redirección una sola vez y lee el resto de la dirección firmada');
     await page.click('[data-act=mapGet][data-c=MA-N]');
     // termina con el botón «Quitar» o con el aviso de error (que se muestra en el fallo)
     await page.waitForFunction(() => document.querySelector('[data-act=mapDel][data-c=MA-N]') || /No se pudo/.test(document.querySelector('#toast').textContent), null, {timeout: 60000})
@@ -245,7 +302,9 @@ try {
     await page.evaluate(() => { location.hash = '#mapa'; }); await page.waitForTimeout(800);
     await page.waitForTimeout(2500);
     assert.ok(await tiles() > 0, 'sin conexión pinta el mapa descargado');
+    assert.match(await page.textContent('#ownmaps'), /Marruecos norte/, 'sin conexión la lista sale de la copia guardada');
     await page.context().setOffline(false);
+    assert.deepEqual(errors, []);
   });
 
   await ok('gasto de camping con noche y km aparece en el diario', async () => {
@@ -431,5 +490,5 @@ try {
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {
   await browser.close();
-  server.close();
+  server.close(); hf.close();
 }

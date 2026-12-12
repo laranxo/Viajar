@@ -29,6 +29,8 @@ import {openHelp} from './help.js';
 import {refreshTour, tourActive, startTour} from './tour.js';
 import {html} from './html.js';
 import {initTheme} from './theme.js';
+import {catchGlobal, logError} from './errors.js';
+import {persist} from './store.js';
 
 const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, ajustes};
 let current = null;
@@ -74,7 +76,8 @@ function dispatch(type, attr) {
     const fn = handler(type, el.getAttribute(attr));
     if (!fn) return;
     if (type === 'submit') e.preventDefault();
-    Promise.resolve(fn(el, e)).catch(err => console.error(err));
+    const fail = err => logError(err, `${type}/${el.getAttribute(attr)}`);
+    try { Promise.resolve(fn(el, e)).catch(fail); } catch (err) { fail(err); } // fallos síncronos y asíncronos
   };
 }
 
@@ -90,6 +93,7 @@ function labelStackedTables() {
 
 async function start() {
   await loadState();
+  persist(); // que Android no borre el diario si el móvil se queda sin espacio
   await loadDB(false);
   if (!DB) { $('#main').textContent = 'No se pudo cargar la base de datos. Abre la app una vez con conexión.'; return; }
   if (!S.scenarios.length) { DB.routes.forEach(r => S.scenarios.push(newScenario(r))); S.active = S.scenarios[0].id; await save(); }
@@ -126,6 +130,7 @@ async function start() {
   render();
   if (navigator.onLine) updateAll(false, render);
 }
+catchGlobal();
 initTheme();
 initInstall();
 start();

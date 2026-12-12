@@ -4,6 +4,7 @@ import * as store from './store.js';
 import {today, uid} from './util.js';
 import {defaultMaint} from './maint.js';
 import {logNet} from './netlog.js';
+import {saveFailed} from './errors.js';
 
 export const TERRAINS = {autopista: 'Autopista', convencional: 'Carretera convencional', montana: 'Carretera de montaña', pista: 'Pista de tierra', arena: 'Arena', barro: 'Barro', ferry: 'Ferri'};
 export const CATS = {combustible: 'Combustible', peajes: 'Peajes', ferris: 'Ferris', visados: 'Visados', aduanas: 'Aduanas y escoltas', seguros: 'Seguros', vida: 'Gastos de vida', mantenimiento: 'Mantenimiento', generales: 'Generales', imprevistos: 'Imprevistos'};
@@ -23,7 +24,7 @@ export const defaultVehicle = () => ({
 export const defaultSettings = () => ({
   nationality: 'ES', start: today(), fxMode: 'oficial', initialFuel: 500, budget: null,
   defFood: 12, defCamp: 10, defOther: 5, defFuelEur: 1.4, maintKm: 0, healthDay: 0, bankPct: 0, contingency: 0,
-  dzEscort: true, customCats: {}, charts: null, greenCard: [], offlineZones: [], orsKey: '', mapBase: null, mapLayers: null,
+  dzEscort: true, customCats: {}, charts: null, greenCard: [], offlineZones: [], orsKey: '', mapsUrl: '', mapBase: null, mapLayers: null,
   hyp: {opt: {fuel: 0.95, life: 0.9, km: 1.0, extra: 0}, pro: {fuel: 1, life: 1, km: 1, extra: 0}, des: {fuel: 1.15, life: 1.15, km: 1.1, extra: 1500}}
 });
 const emptyState = () => ({
@@ -63,7 +64,10 @@ function normalize(s) {
   return st;
 }
 export async function loadState() { S = normalize(await store.get('state')); }
-export const save = () => store.set('state', S);
+/** Guarda el estado. Nunca rechaza: si falla, lo avisa en pantalla y devuelve false. */
+export async function save() {
+  try { await store.set('state', S); return true; } catch (e) { saveFailed(e); return false; }
+}
 
 /* ---------- Base de datos ---------- */
 export async function loadDB(network) {
@@ -75,7 +79,7 @@ export async function loadDB(network) {
   } catch (e) { if (network) logNet(S.live, 'db', false, e.message); }
   const cached = await store.get('db');
   if (fresh && cached && fresh.meta.version !== cached.meta.version) recordDbChanges(cached, fresh);
-  if (fresh) await store.set('db', fresh);
+  if (fresh) await store.set('db', fresh).catch(() => { /* sin espacio: se usa la base recién descargada igualmente */ });
   setBaseDB(fresh || cached);
   // La primera ficha de seguridad que llega cuenta como vista; desde ahí se avisa de cada cambio.
   for (const [c, x] of Object.entries((fresh || cached)?.safety || {})) S.safetySeen[c] ||= x.updated;

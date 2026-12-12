@@ -57,7 +57,7 @@ Tipos de fuente: A oficial · B organismo internacional · C empresa u operador 
 
 ## Mapas sin conexión por zonas
 - En Mapa → «Mapas sin conexión por zonas» se guardan en el móvil las carreteras principales y poblaciones de cada país (Natural Earth 1:10m, dominio público; 14-67 KB por zona), con un botón para guardar todas las de la ruta. Se ven en la capa «Carreteras y poblaciones» sobre el mapa de fronteras.
-- **Mapa propio sin conexión** (`js/basemap.js`, `.github/workflows/mapas.yml`, `tools/mapas.json`): un archivo PMTiles por país recortado del [mapa base diario de Protomaps](https://docs.protomaps.com/basemaps/downloads) (datos OpenStreetMap, ODbL) por GitHub Actions y publicado con Pages en `maps/`, con `maps/index.json` (copia, tamaño, zoom). Cada zona cabe en menos de 95 MB bajando el zoom máximo si hace falta; Marruecos va en tres zonas (norte, sur y Sáhara Occidental) para llegar a más detalle. Con conexión se lee por rangos; «Descargar» lo guarda entero en la caché `xeito-maps-v1` y se lee desde ahí sin red. Se pinta con protomaps-leaflet (vector, `vendor/`). Para regenerarlo: Actions › Mapas › Run workflow, o cambiar `tools/mapas.json`. Gratis y legal: Actions y Pages gratuitos en repositorio público, datos con atribución.
+- **Mapa propio sin conexión** (`js/basemap.js`, `.github/workflows/mapas.yml`, `tools/mapas.json`): un archivo PMTiles por país recortado del [mapa base diario de Protomaps](https://docs.protomaps.com/basemaps/downloads) (datos OpenStreetMap, ODbL) por GitHub Actions y subido al repositorio de datos gratuito de Hugging Face [Laranxo/viajar-mapas](https://huggingface.co/datasets/Laranxo/viajar-mapas), con `index.json` (copia, tamaño, zoom). No van en git ni en Pages (límite de 1 GB). El workflow necesita el secreto `HF_TOKEN` (token de Hugging Face con permiso de escritura) y deja solo la última copia en Hugging Face. La dirección está en `MAPS_URL` (`js/basemap.js`) y se puede cambiar en Ajustes › Servicios en línea. Cada zona cabe en menos de 95 MB bajando el zoom máximo si hace falta; Marruecos va en tres zonas (norte, sur y Sáhara Occidental) para llegar a más detalle. Con conexión se lee por rangos (siguiendo una sola vez la redirección de Hugging Face a su red de distribución); «Descargar» lo guarda entero en la caché `xeito-maps-v1` y se lee desde ahí sin red. Se pinta con protomaps-leaflet (vector, `vendor/`). Para regenerarlo: Actions › Mapas › Run workflow, o cambiar `tools/mapas.json`. Gratis y legal: Actions gratuito en repositorio público, Hugging Face gratuito para datos públicos, datos con atribución. Las pruebas usan `tests/fixtures/MA-N.pmtiles` (recorte pequeño, zoom 6).
 - No se descargan ni se guardan teselas de OpenStreetMap, OpenTopoMap ni Esri: la [política de OSM](https://operations.osmfoundation.org/policies/tiles/) prohíbe el uso sin conexión. Sin conexión se pinta el mapa de fronteras y las zonas guardadas (Natural Earth); para navegar, OsmAnd con GPX.
 - Para navegar con detalle de calles y pistas sin conexión: OsmAnd con sus mapas por país + el GPX de la ruta.
 - Regenerar los paquetes: `python3 tools/build_offline.py ne_10m_roads.geojson ne_10m_populated_places_simple.geojson data/map.json data/offline`.
@@ -110,6 +110,7 @@ Sin dependencias ni paso de compilación: módulos ES nativos que el navegador c
 | `js/calc.js` | Motor de cálculo: consumo, repostajes (`simulateFuel`), presupuesto (`compute`). No toca la página |
 | `js/geo.js`, `js/online.js`, `js/gpx.js` | Distancias y ferris; servicios en línea (divisas, OSRM, ORS, Nominatim); GPX/KML |
 | `js/html.js`, `js/components.js` | Plantillas `html\`...\`` que escapan todo por defecto; piezas de interfaz reutilizables |
+| `js/store.js`, `js/errors.js` | Guardado en IndexedDB (un fallo se avisa, nunca se calla), almacenamiento persistente y espacio libre; registro de errores visible en Ajustes › Datos en el móvil |
 | `js/events.js` | Registro de acciones: `on('click', 'nombre', fn)` atiende a `data-act="nombre"`; `data-ch` para cambios y `data-sub` para formularios |
 | `js/install.js` | Service worker, botón «Instalar app», versión (`VERSION`) y actualizaciones con pregunta |
 | `js/help.js`, `js/tour.js`, `js/views/guia.js` | Ayuda por pantalla, tutoriales guiados (pasos con pestaña + selector) y guía completa |
@@ -125,6 +126,8 @@ npm run e2e:webkit  # las mismas en WebKit, el motor de Safari en iPhone (en Git
 npm run check    # sintaxis de todos los módulos
 npm run serve    # servidor local en http://localhost:8765
 ```
+
+GitHub Actions (`.github/workflows/pruebas.yml`) pasa `npm test`, `npm run check` y `npm run e2e` en cada PR y en cada push a `main`.
 
 ## Regenerar la base de datos
 ```

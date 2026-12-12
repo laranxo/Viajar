@@ -6,10 +6,13 @@ import {probeAll} from '../online.js';
 import {SERVICES} from '../netlog.js';
 import {field} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {today, toast, download} from '../util.js';
+import {today, toast, download, fmt} from '../util.js';
+import * as store from '../store.js';
+import {errorLog, clearErrors} from '../errors.js';
 import {VERSION, isInstalled, isIOS, canInstall, promptInstall, checkUpdate, updateReady, pendingVersion, applyUpdate} from '../install.js';
 import {photosOf, putPhoto} from '../photos.js';
 import {THEMES, getTheme, setTheme} from '../theme.js';
+import {MAPS_URL} from '../basemap.js';
 
 /** Valores que el cálculo usa cuando la base no tiene el dato del país (clave en S.settings, etiqueta). */
 const DEFAULTS = [['defFuelEur', 'Gasóleo (€/l)'], ['defFood', 'Comida por persona y día (€)'], ['defCamp', 'Pernocta por noche (€)'], ['defOther', 'Otros por persona y día (€)']];
@@ -26,12 +29,17 @@ export function view() {
   <p class="small muted">Si falta el dato de un país, se usan estos valores y la app lo avisa en el Presupuesto.</p>
   <div class="card row">${DEFAULTS.map(([k, l]) => field(k, l, st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}</div>
   <h2>Servicios en línea</h2>
-  <div class="card row">${field('orsKey', 'Clave gratuita de OpenRouteService (ruta de camión en Mapa)', st.orsKey, 'text', [], 'data-ch="orsKey" placeholder="pega aquí tu clave"')}</div>
+  <div class="card row">${field('orsKey', 'Clave gratuita de OpenRouteService (ruta de camión en Mapa)', st.orsKey, 'text', [], 'data-ch="orsKey" placeholder="pega aquí tu clave"')}
+    ${field('mapsUrl', 'Dirección de los mapas propios (vacío: la de la app)', st.mapsUrl, 'url', [], `data-ch="mapsUrl" placeholder="${MAPS_URL}"`)}</div>
   <details class="card"><summary>Estado de las conexiones · ${netSummary()}</summary>${netTable()}
     <div class="btns"><button class="sm" data-act="probe">Probar conexiones ahora</button></div></details>
   <h2>Copia de seguridad</h2>
   <div class="card row"><button class="pri" data-act="backupDownload">Descargar copia</button><button data-act="backupPhotos">Descargar copia con fotos</button><button data-act="backupCopy">Copiar al portapapeles</button>
-    <label class="btn" for="imp">Restaurar copia</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden></div>
+    <label class="btn" for="imp">Restaurar copia</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden>
+    ${S.live.restoredAt ? html`<button data-act="backupUndo">Deshacer la restauración del ${S.live.restoredAt}</button>` : ''}</div>
+  <p class="small muted">La copia no lleva la clave de OpenRouteService. Al restaurar, lo que había se guarda aparte y se puede recuperar con «Deshacer».</p>
+  <h2>Datos en el móvil</h2>
+  <div class="card"><p id="stInfo" class="small">Comprobando el almacenamiento…</p>${errorsBox()}</div>
   <h2 id="instalar">Instalar en el móvil</h2>
   <div class="card">${isInstalled() ? html`<p>✅ Estás usando la app instalada.</p>`
     : isIOS() ? html`<p>En iPhone o iPad: abre esta página en <b>Safari</b>, toca <b>Compartir</b> (el cuadrado con la flecha; en iOS 26 está dentro de <b>⋯</b>), elige <b>Añadir a pantalla de inicio</b>, deja activado <b>Abrir como app web</b> y toca <b>Añadir</b>. Aparece como «Overland» entre tus apps y funciona sin conexión.</p>
@@ -49,6 +57,7 @@ export function view() {
 /** Ajustes sueltos (data-s = clave en S.settings). También los usan Calendario, Combustible y Presupuesto. */
 on('change', 'setting', el => { S.settings[el.dataset.s] = el.type === 'number' ? (el.value === '' ? null : +el.value) : el.value; return commit(); });
 on('change', 'orsKey', el => { S.settings.orsKey = el.value.trim(); return save(); });
+on('change', 'mapsUrl', el => { S.settings.mapsUrl = el.value.trim(); return save(); });
 on('click', 'theme', el => { setTheme(el.dataset.v); render(); });
 on('click', 'install', async () => { if (await promptInstall() === 'accepted') toast('Instalando… aparecerá en el cajón de aplicaciones'); });
 
@@ -61,26 +70,79 @@ on('click', 'appCheck', async el => {
 });
 on('click', 'appUpdate', el => { el.disabled = true; el.textContent = 'Actualizando…'; applyUpdate(); });
 
+/** Estado para la copia de seguridad: sin la clave de OpenRouteService, que es personal y no debe ir en un archivo. */
+const backupState = extra => JSON.stringify({...S, settings: {...S.settings, orsKey: ''}, ...extra}, null, extra ? 0 : 1);
 on('click', 'backupCopy', async () => {
-  try { await navigator.clipboard.writeText(JSON.stringify(S)); toast('Copia de seguridad copiada al portapapeles.'); } catch { toast('No se pudo copiar; usa «Descargar copia».'); }
+  try { await navigator.clipboard.writeText(backupState()); toast('Copia de seguridad copiada al portapapeles.'); } catch { toast('No se pudo copiar; usa «Descargar copia».'); }
 });
-on('click', 'backupDownload', () => download(`xeito-overland-${today()}.json`, JSON.stringify(S, null, 1), 'application/json'));
+on('click', 'backupDownload', () => download(`xeito-overland-${today()}.json`, backupState(), 'application/json'));
 on('click', 'backupPhotos', async () => {
   const photos = await photosOf([...S.expenses, ...(S.docs || []).map(d => ({...d, id: 'doc_' + d.id}))]);
-  download(`xeito-overland-fotos-${today()}.json`, JSON.stringify({...S, photos}), 'application/json');
+  download(`xeito-overland-fotos-${today()}.json`, backupState({photos}), 'application/json');
 });
+
+/** Motivo por el que un archivo no es una copia de la app, o '' si lo es. */
+export function backupProblem(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return 'no es una copia de Xeito Overland';
+  if (o.type === 'xeito-diario') return 'es un diario compartido: ábrelo con «Juntar diario recibido» en Diario';
+  if (!Array.isArray(o.scenarios)) return 'no tiene escenarios';
+  const notList = ['expenses', 'journals', 'days', 'vehicles', 'docs'].find(k => o[k] != null && !Array.isArray(o[k]));
+  if (notList) return `«${notList}» no es una lista`;
+  if (o.settings != null && (typeof o.settings !== 'object' || Array.isArray(o.settings))) return 'los ajustes no son válidos';
+  return '';
+}
+const PREV = 'state:antes'; // lo que había antes de restaurar la última copia
 on('change', 'backupRestore', async el => {
   const f = el.files[0]; if (!f) return;
-  try {
-    const o = JSON.parse(await f.text());
-    if (!Array.isArray(o.scenarios)) throw new Error('sin escenarios');
-    const photos = o.photos || {};
-    delete o.photos;
-    for (const [id, p] of Object.entries(photos)) await putPhoto(id, p);
-    setState(o); applyUserEdits(); toast(`Copia restaurada${Object.keys(photos).length ? ` con ${Object.keys(photos).length} fotos` : ''}.`);
-    return commit();
-  } catch { toast('El archivo no es una copia válida.'); }
+  el.value = ''; // permite elegir otra vez el mismo archivo
+  let o;
+  try { o = JSON.parse(await f.text()); } catch { return toast('El archivo no es una copia válida: no se puede leer.'); }
+  const why = backupProblem(o);
+  if (why) return toast(`El archivo no es una copia válida: ${why}.`);
+  const photos = o.photos || {};
+  delete o.photos;
+  await store.set(PREV, {date: today(), state: S}); // si esto falla, no se restaura: no se pierde nada
+  for (const [id, p] of Object.entries(photos)) await putPhoto(id, p);
+  const key = S.settings.orsKey;
+  setState(o);
+  S.settings.orsKey ||= key; // la copia no lleva la clave: se conserva la de este móvil
+  S.live.restoredAt = today();
+  applyUserEdits();
+  toast(`Copia restaurada${Object.keys(photos).length ? ` con ${Object.keys(photos).length} fotos` : ''}. Lo anterior se puede recuperar con «Deshacer».`);
+  return commit();
 });
+on('click', 'backupUndo', async () => {
+  const prev = await store.get(PREV);
+  if (!prev?.state) { delete S.live.restoredAt; toast('No queda nada que recuperar.'); return commit(); }
+  setState(prev.state); applyUserEdits();
+  delete S.live.restoredAt;
+  await commit();
+  await store.del(PREV);
+  toast('Recuperado lo que había antes de restaurar la copia.');
+});
+
+/** Registro de errores de este móvil (plegado), para diagnosticar fallos sin consola. */
+function errorsBox() {
+  const list = errorLog().reverse();
+  if (!list.length) return html`<p class="small muted">Sin errores apuntados.</p>`;
+  const when = t => new Date(t).toLocaleString('es-ES', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+  return html`<details><summary>Errores apuntados (${list.length})</summary>
+    <ul class="dense small">${list.map(e => html`<li><b>${when(e.t)}</b> · ${e.where} · ${e.msg}</li>`)}</ul>
+    <div class="btns"><button class="sm" data-act="errCopy">Copiar</button><button class="sm" data-act="errClear">Borrar</button></div></details>`;
+}
+on('click', 'errCopy', async () => {
+  try { await navigator.clipboard.writeText(JSON.stringify({version: VERSION, ua: navigator.userAgent, errores: errorLog()}, null, 1)); toast('Errores copiados: pégalos donde quieras.'); } catch { toast('No se pudo copiar.'); }
+});
+on('click', 'errClear', () => { clearErrors(); render(); });
+
+/** Rellena el estado del almacenamiento (asíncrono, tras pintar). */
+export async function after() {
+  const [kept, sp] = await Promise.all([store.persist(), store.space()]), el = document.getElementById('stInfo');
+  if (!el) return;
+  const mb = b => fmt(b / 1e6, b < 1e8 ? 1 : 0) + ' MB';
+  el.textContent = (kept ? '🔒 Datos protegidos: el móvil no los borrará aunque le falte espacio.' : '⚠ El móvil podría borrar los datos de la app si se queda sin espacio. Instálala y descarga copias a menudo.')
+    + (sp ? ` Ocupado: ${mb(sp.usage)} · libre para la app: ${mb(sp.free)}.` : '');
+}
 
 /** Resumen para la cabecera plegada: cuántos servicios funcionan y cuántos fallan. */
 function netSummary() {

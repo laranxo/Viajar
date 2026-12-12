@@ -1,4 +1,5 @@
-// Persistencia en el móvil: IndexedDB, con localStorage como respaldo.
+// Persistencia en el móvil: IndexedDB, con localStorage como respaldo si IndexedDB no existe.
+// Un fallo al guardar (p. ej. almacenamiento lleno) NO se calla: set() y del() rechazan con el error.
 let dbp = null;
 function open() {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null);
@@ -9,6 +10,13 @@ function open() {
     q.onerror = () => resolve(null);
   }));
 }
+/** Escritura en IndexedDB; termina cuando la transacción se confirma y rechaza si se aborta (cuota llena, etc.). */
+const write = (d, op) => new Promise((resolve, reject) => {
+  const t = d.transaction('kv', 'readwrite');
+  op(t.objectStore('kv'));
+  t.oncomplete = () => resolve();
+  t.onerror = t.onabort = () => reject(t.error || new Error('no se pudo guardar'));
+});
 export async function get(key) {
   try {
     const d = await open();
@@ -17,16 +25,21 @@ export async function get(key) {
   try { return JSON.parse(localStorage.getItem('xo.' + key)); } catch { return null; }
 }
 export async function set(key, value) {
-  try {
-    const d = await open();
-    if (d) { await new Promise(r => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(value, key); t.oncomplete = r; t.onerror = r; }); return; }
-  } catch { /* sigue con localStorage */ }
-  try { localStorage.setItem('xo.' + key, JSON.stringify(value)); } catch { /* sin almacenamiento */ }
+  const d = await open();
+  if (d) return write(d, s => s.put(value, key));
+  localStorage.setItem('xo.' + key, JSON.stringify(value));
 }
 export async function del(key) {
-  try {
-    const d = await open();
-    if (d) { await new Promise(r => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').delete(key); t.oncomplete = r; t.onerror = r; }); return; }
-  } catch { /* sigue con localStorage */ }
-  try { localStorage.removeItem('xo.' + key); } catch { /* sin almacenamiento */ }
+  const d = await open();
+  if (d) return write(d, s => s.delete(key));
+  localStorage.removeItem('xo.' + key);
+}
+
+/** Pide al navegador que no borre los datos de la app cuando falte espacio. Devuelve true si quedan protegidos. */
+export async function persist() {
+  try { return (await navigator.storage?.persisted?.()) || (await navigator.storage?.persist?.()) || false; } catch { return false; }
+}
+/** Espacio usado y disponible (bytes), o null si el navegador no lo dice. */
+export async function space() {
+  try { const e = await navigator.storage?.estimate?.(); return e ? {usage: e.usage, quota: e.quota, free: e.quota - e.usage} : null; } catch { return null; }
 }
