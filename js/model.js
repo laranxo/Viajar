@@ -29,7 +29,7 @@ export const defaultSettings = () => ({
 const emptyState = () => ({
   v: 1, vehicles: [], vehicleId: null, settings: defaultSettings(), scenarios: [], active: null, expenses: [],
   overrides: {}, edit: {ferries: {}, borders: {}, places: {}, safety: {}, workshops: {}}, safetySeen: {}, customData: [], customCountries: {}, customFerries: [], customBorders: [], customPlaces: [], customWorkshops: [],
-  layers: [], plan: null, checks: {}, trip: {}, journals: [], journalId: null, days: [], docs: null, live: {fx: {}, fxHistory: [], osrm: {}, lastUpdate: null}, dbHistory: []
+  layers: [], plan: null, checks: {}, trip: {}, journals: [], journalId: null, days: [], docs: null, live: {fx: {}, fxHistory: [], osrm: {}, track: {}, lastUpdate: null}, dbHistory: []
 });
 
 /** Base de datos efectiva (base + ediciones del usuario). */
@@ -55,7 +55,7 @@ function normalize(s) {
   // S.vehicle = vehículo activo; no enumerable para que no se guarde duplicado
   Object.defineProperty(st, 'vehicle', {get() { return this.vehicles.find(v => v.id === this.vehicleId) || this.vehicles[0]; }, enumerable: false, configurable: true});
   st.edit = Object.assign({ferries: {}, borders: {}, places: {}, safety: {}, workshops: {}}, st.edit);
-  st.live = Object.assign({fx: {}, fxHistory: [], osrm: {}, lastUpdate: null}, st.live);
+  st.live = Object.assign({fx: {}, fxHistory: [], osrm: {}, track: {}, lastUpdate: null}, st.live);
   // diario de viaje: siempre hay al menos un diario y cada apunte tiene diario y tipo (gasto o ingreso)
   if (!st.journals.length) st.journals.push({id: 'j1', name: 'Mi viaje', scenario: null, created: today()});
   if (!st.journals.some(j => j.id === st.journalId)) st.journalId = st.journals[0].id;
