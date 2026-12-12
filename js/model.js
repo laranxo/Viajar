@@ -28,7 +28,7 @@ export const defaultSettings = () => ({
 });
 const emptyState = () => ({
   v: 1, vehicles: [], vehicleId: null, settings: defaultSettings(), scenarios: [], active: null, expenses: [],
-  overrides: {}, edit: {ferries: {}, borders: {}, places: {}, safety: {}}, safetySeen: {}, customData: [], customCountries: {}, customFerries: [], customBorders: [], customPlaces: [],
+  overrides: {}, edit: {ferries: {}, borders: {}, places: {}, safety: {}, workshops: {}}, safetySeen: {}, customData: [], customCountries: {}, customFerries: [], customBorders: [], customPlaces: [], customWorkshops: [],
   layers: [], plan: null, checks: {}, trip: {}, journals: [], journalId: null, days: [], docs: null, live: {fx: {}, fxHistory: [], osrm: {}, lastUpdate: null}, dbHistory: []
 });
 
@@ -54,7 +54,7 @@ function normalize(s) {
   delete st.vehicle;
   // S.vehicle = vehículo activo; no enumerable para que no se guarde duplicado
   Object.defineProperty(st, 'vehicle', {get() { return this.vehicles.find(v => v.id === this.vehicleId) || this.vehicles[0]; }, enumerable: false, configurable: true});
-  st.edit = Object.assign({ferries: {}, borders: {}, places: {}, safety: {}}, st.edit);
+  st.edit = Object.assign({ferries: {}, borders: {}, places: {}, safety: {}, workshops: {}}, st.edit);
   st.live = Object.assign({fx: {}, fxHistory: [], osrm: {}, lastUpdate: null}, st.live);
   // diario de viaje: siempre hay al menos un diario y cada apunte tiene diario y tipo (gasto o ingreso)
   if (!st.journals.length) st.journals.push({id: 'j1', name: 'Mi viaje', scenario: null, created: today()});
@@ -98,6 +98,8 @@ export function applyUserEdits() {
   db.ferries.forEach(f => { if (E.ferries[f.id]) Object.assign(f, E.ferries[f.id], {status: 'usuario'}); });
   db.borders.forEach(b => { if (E.borders[b.id]) Object.assign(b, E.borders[b.id], {source_name: (b.source_name || '') + ' · editado por ti'}); });
   db.places.forEach(p => { if (E.places[p.id]) Object.assign(p, E.places[p.id]); });
+  db.workshops = (db.workshops || []).concat(S.customWorkshops);
+  db.workshops.forEach(w => { if (E.workshops[w.id]) Object.assign(w, E.workshops[w.id], {status: 'usuario'}); });
   db.safety ||= {};
   for (const [c, x] of Object.entries(E.safety || {})) db.safety[c] = {...db.safety[c], ...x, source_name: (db.safety[c]?.source_name || 'Dato propio') + ' · editado por ti'};
   for (const [c, x] of Object.entries(S.customCountries || {})) if (!db.countries[c]) db.countries[c] = {...x, custom: true};

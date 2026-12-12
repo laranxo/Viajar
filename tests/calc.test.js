@@ -364,3 +364,27 @@ test('gasto de camping rellena el día del diario sin pisar lo puesto a mano', (
   dayFromExpense(days, {journal: 'j', date: '2027-01-06', odo: 1400}, id);
   assert.deepEqual(daysWithKm(days).map(x => x.km), [null, 200]);
 });
+
+test('recambios Iveco: cada ficha tiene fuente con URL y los 6 países del Norte de África tienen resumen', () => {
+  for (const w of DB.workshops) {
+    assert.ok(w.name && w.country && w.kind, w.id);
+    assert.match(w.url, /^https:\/\//, w.id);
+    assert.ok(w.source_name && w.consulted && w.reliability, w.id);
+  }
+  for (const c of ['MA', 'MR', 'DZ', 'TN', 'LY', 'EG']) {
+    const x = DB.data.find(d => d.id === c + '.mantenimiento.iveco');
+    assert.ok(x && x.value && x.url, c);
+    assert.ok(DB.workshops.some(w => w.country === c), c);
+  }
+});
+
+test('talleres de OpenStreetMap: tipo, Iveco y enlace', async () => {
+  const {parseOsmShops} = await import('../js/online.js');
+  const w = parseOsmShops({elements: [
+    {type: 'node', id: 1, lat: 33, lon: -7, tags: {name: 'Garage Iveco Atlas', shop: 'truck_repair', phone: '+212 5'}},
+    {type: 'way', id: 2, center: {lat: 34, lon: -6}, tags: {shop: 'car_parts', name: 'Pièces Poids Lourds'}},
+    {type: 'node', id: 3, tags: {shop: 'truck_repair'}}
+  ]}, 'MA', '2026-12-12');
+  assert.deepEqual(w.map(x => [x.kind, x.iveco, x.country]), [['taller', true, 'MA'], ['recambios', false, 'MA']]);
+  assert.equal(w[1].url, 'https://www.openstreetmap.org/way/2');
+});

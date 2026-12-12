@@ -211,8 +211,15 @@ for c in ["DZ","TN","LY"]:
 d("TN","vida","hotel_pp","Alojamiento por persona y noche (hotel/hostal)",80,"/noche","TND","byt_tn","estimado","baja","Referencia, no camper.")
 
 # ---------- Mantenimiento ----------
-for c in ["MA","MR","DZ","TN","LY","EG"]:
-    P(c,"mantenimiento","iveco","Recambios Iveco y talleres de camión",notes="Pendiente de investigar por país (concesionarios Iveco, talleres de camión).")
+# Recambios Iveco y talleres: fichas en tools/talleres.py; aquí el resumen por país para la ficha de país
+import talleres
+_ws_src, workshops, _ws_sum, _ws_pend, _ws_note = talleres.build(HOY, countries)
+sources.update(_ws_src)
+for c, (v, src, st, rel, nt) in _ws_sum.items():
+    d(c,"mantenimiento","iveco","Recambios Iveco y talleres de camión",v,"","",src,st,rel,nt)
+    data[-1]["consulted"] = talleres.CONSULTADO
+for c in _ws_pend:
+    P(c,"mantenimiento","iveco","Recambios Iveco y talleres de camión",notes=_ws_note)
 
 # ---------- Lugares ----------
 places = [
@@ -399,9 +406,15 @@ seasons = [
   "source":"brit_harm","source_name":"Encyclopaedia Britannica – Harmattan","url":"https://www.britannica.com/science/harmattan","consulted":HOY,"source_type":"B","status":"confirmado"},
 ]
 
-db = {"meta":{"version":"2026-12-11.7","generated":HOY,"region":"Norte de África","notes":notes},"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-12.1","generated":HOY,"region":"Norte de África","notes":notes},"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
-      "ferries":ferries,"tolls":tolls,"routes":routes}
+      "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops}
+# La sección «safety» (fichas del MAEC) no sale de este script: se conserva la de la base anterior
+import os
+if os.path.exists(OUT):
+    _prev = json.load(open(OUT))
+    if "safety" in _prev:  # mismo sitio que antes en el JSON (después de fuel_points)
+        db = {k: v for k0, v0 in db.items() for k, v in ([(k0, v0), ("safety", _prev["safety"])] if k0 == "fuel_points" else [(k0, v0)])}
 json.dump(db, open(OUT,"w"), ensure_ascii=False, indent=1)
 from collections import Counter
 print(len(data),"datos", Counter(x["status"] for x in data), len(places),"lugares", len(ferries),"ferris")
