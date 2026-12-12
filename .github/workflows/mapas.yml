@@ -1,5 +1,7 @@
 # Genera el mapa propio sin conexión: un .pmtiles por país recortado del mapa base diario de Protomaps
-# (datos de OpenStreetMap, licencia ODbL, se cita en la app). Gratis: corre en GitHub Actions y se publica con Pages.
+# (datos de OpenStreetMap, licencia ODbL, se cita en la app). Gratis: corre en GitHub Actions y se sube al
+# repositorio de datos de Hugging Face de tools/mapas.json («repo»), no a git: así el repositorio y GitHub Pages
+# no crecen con cada copia. Necesita el secreto HF_TOKEN (token de Hugging Face con permiso de escritura).
 # Se lanza a mano (Actions › Mapas › Run workflow) o al cambiar tools/mapas.json o este archivo.
 name: Mapas
 on:
@@ -8,7 +10,7 @@ on:
     branches: [main]
     paths: ['tools/mapas.json', '.github/workflows/mapas.yml']
 permissions:
-  contents: write
+  contents: read
 concurrency: mapas
 jobs:
   mapas:
@@ -53,12 +55,14 @@ jobs:
           jq -n --arg build "$BUILD" --arg at "$(date -u +%Y-%m-%d)" --slurpfile c /tmp/out.json \
             '{build: $build, generated: $at, source: "Protomaps, mapa base diario a partir de OpenStreetMap", url: "https://docs.protomaps.com/basemaps/downloads", license: "ODbL · © colaboradores de OpenStreetMap", countries: $c[0]}' > maps/index.json
           cat maps/index.json
-      - name: Publicar
+      - name: Publicar en Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add maps
-          git commit -m "Mapas sin conexión: copia $BUILD" || exit 0
-          # main puede haber avanzado mientras se recortaban los mapas (fusiones de PR): traer lo nuevo antes de subir
-          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 15; done
-          exit 1
+          [ -n "$HF_TOKEN" ] || { echo "Falta el secreto HF_TOKEN (Settings › Secrets and variables › Actions)"; exit 1; }
+          pip install --quiet 'huggingface_hub[hf_xet]'
+          repo=$(jq -r .repo tools/mapas.json)
+          # un solo commit con todos los mapas e index.json; borra los de zonas que ya no están en tools/mapas.json
+          hf upload "$repo" maps . --repo-type dataset --delete '*.pmtiles' --commit-message "Mapas sin conexión: copia $BUILD"
+          # deja solo la última copia: las anteriores no sirven y se regeneran cuando haga falta
+          python -c "import sys; from huggingface_hub import HfApi; HfApi().super_squash_history(sys.argv[1], repo_type='dataset', commit_message='Mapas sin conexión: copia $BUILD')" "$repo"
