@@ -75,9 +75,15 @@ export const HELP = {
     tips: ['Se guarda por escenario y funciona sin conexión.', 'Autonomía = litros por encima de la reserva ÷ consumo medio de la ruta.'],
     tour: 'enruta'
   },
+  hoy: {
+    what: 'Todo lo del día en una pantalla: apuntar cada gasto en dos toques y guardar los km, dónde dormís y la nota del día. Va al diario activo.',
+    steps: ['Escribe el importe (la moneda es la del país en el que estás) y, si quieres, una nota.', 'Toca la partida (Gastos de vida, Combustible…): queda apuntado al momento. Las que más usas salen primero.', 'En «Más» están el país, la forma de pago, la foto del ticket, la ubicación, los litros del repostaje y los ingresos.', 'Al final del día, en «El día», pon el cuentakilómetros, dónde dormís (📍 toma la ubicación) y una nota, y pulsa «Guardar día». Si vuelves a guardarlo, se corrige; no se duplica.', 'Abajo ves lo apuntado ese día y puedes borrar un apunte con ✕.'],
+    tips: ['Acceso directo: mantén pulsado el icono de la app en Android y elige «Apuntar hoy».', 'Cambia la fecha arriba para apuntar lo de ayer.', 'Con conexión se usa el cambio oficial del día; sin conexión, el guardado, y se corrige solo después.', 'Los km del cuentakilómetros también ponen al día Mantenimiento.'],
+    tour: null
+  },
   diario: {
     what: 'Diario de cada viaje: los km de cada día, dónde dormís, cuánto gastáis e ingresáis, con gráficos que configuras tú y exportación a Excel.',
-    steps: ['Elige el diario o crea uno con «＋ Diario» (uno por viaje).', 'Cada día, en «Hoy», pon los km del cuentakilómetros, dónde dormís (📍 toma la ubicación del móvil) y una nota.', 'Los gastos e ingresos se apuntan en Gastos y van al diario activo.', 'En Gráficos elige qué ver (gastos, ingresos o balance), cómo agrupar (partida, país, día, semana, mes, forma de pago) y la medida (total, € por día o %). «＋ Gráfico» añade otro.', '«Excel» descarga días, apuntes y resumen por país para analizarlos.'],
+    steps: ['Elige el diario o crea uno con «＋ Diario» (uno por viaje).', 'Lo rápido, cada día, en la pantalla Hoy (Viaje › Hoy): gastos, km, noche y nota. Aquí, en «Registrar un día», puedes apuntar o corregir cualquier otro día: si la fecha ya existe, se corrige en vez de duplicarse.', 'Los gastos e ingresos van al diario activo, se apunten en Hoy o en Gastos.', 'En Gráficos elige qué ver (gastos, ingresos o balance), cómo agrupar (partida, país, día, semana, mes, forma de pago) y la medida (total, € por día o %). «＋ Gráfico» añade otro.', '«Excel» descarga días, apuntes y resumen por país para analizarlos.'],
     tips: ['Km del día = cuentakilómetros de hoy − el del último día apuntado.', 'Gasto por km y gasóleo por km salen de los km del diario.', 'El cuentakilómetros del día también pone al día Mantenimiento.', 'En el Mapa, la capa «Viaje real» dibuja vuestras pernoctas.', '«Compartir con otro móvil» manda el diario (sin fotos) por WhatsApp, correo, etc.; en el otro móvil, «Juntar diario recibido» añade solo lo que falta, sin duplicar ni borrar.'],
     tour: 'diario'
   },

@@ -45,6 +45,36 @@ export function dayFromExpense(days, x, newId = uid) {
   return d;
 }
 
+/**
+ * Guarda el día a mano (Hoy o Diario): si ya hay un día con esa fecha en el diario, lo corrige en vez de duplicarlo.
+ * Lo que escribes manda; lo que dejas vacío conserva lo que hubiera. Devuelve el día.
+ * x: {journal, date, odo, country, place: {name, kind, lat, lon}, notes}
+ */
+export function saveDay(days, x, newId = uid) {
+  let d = days.find(d => d.journal === x.journal && d.date === x.date);
+  if (!d) days.push(d = {id: newId(), journal: x.journal, date: x.date, odo: null, country: x.country, place: {name: '', kind: ''}, notes: ''});
+  if (+x.odo > 0) d.odo = +x.odo;
+  if (x.country) d.country = x.country;
+  const p = x.place || {};
+  d.place = {...d.place, ...(p.kind ? {kind: p.kind} : {}), ...(p.name ? {name: p.name} : {}), ...(p.lat != null ? {lat: p.lat, lon: p.lon} : {})};
+  if (x.notes) d.notes = x.notes;
+  delete d.from;
+  return d;
+}
+
+/** El cuentakilómetros apuntado (día o repostaje) pone al día Mantenimiento si es más reciente. */
+export function bumpOdo(odo, date, maint = S.vehicle.maint) {
+  if (+odo > 0 && maint && !(maint.odo >= +odo)) { maint.odo = +odo; maint.odoDate = date; }
+}
+
+/** Lo último que usaste (país, moneda, forma de pago) para proponerlo en el siguiente apunte. */
+export function lastUsed(entries, days) {
+  const e = [...entries].sort((a, b) => (a.date || '').localeCompare(b.date || '')).at(-1);
+  const d = [...days].sort((a, b) => a.date.localeCompare(b.date)).at(-1);
+  const country = (d && (!e || d.date >= e.date) ? d.country : e?.country) || e?.country || null;
+  return {country, cur: e?.country === country ? e.cur : null, pay: e?.pay || null};
+}
+
 /** Clave de agrupación de un apunte. */
 const week = date => { const d = new Date(date + 'T12:00:00'), y = new Date(d.getFullYear(), 0, 1); return `${d.getFullYear()}-S${String(Math.ceil(((d - y) / 864e5 + y.getDay() + 1) / 7)).padStart(2, '0')}`; };
 export const GROUPS = {

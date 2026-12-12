@@ -175,3 +175,12 @@ details.more>p{margin-top:0}
 .stops.dl{padding:0;list-style:none;margin:6px 0}
 .stops.dl li>span{min-width:0;flex:1}
 .stops.dl li>button{flex:none}
+/* Hoy: importe grande, partidas en botones de un toque y lista del día */
+.qamt{align-items:end}.qamt>div:first-child{flex:2 1 9em}.qamt select{min-height:52px}.qamt #q_amt{width:100%;font-size:24px;min-height:52px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.2em,1fr));gap:6px;margin:6px 0}
+.chips .chip{min-height:48px;padding:6px 8px;line-height:1.15}
+.chips .chip.inc{border-color:var(--acc)}
+.hoy-top{grid-template-columns:1.4fr 1fr 1fr!important;align-items:stretch}.hoy-top>div:first-child input{width:100%}.hoy-top .kpi b{font-size:18px}
+.hoy-list{list-style:none;margin:0;padding:0}
+.hoy-list li{display:grid;grid-template-columns:1fr auto auto auto;gap:4px 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.hoy-list li:last-child{border-bottom:0}

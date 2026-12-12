@@ -3,7 +3,7 @@ import {html} from '../html.js';
 import {S, DB, TERRAINS, currencies, journal, scn, cname, fxRate, val} from '../model.js';
 import {readTable, prepare, toEntries, FIELD_NAMES, OWN_COLUMNS} from '../importer.js';
 import {colName} from '../xlsx.js';
-import {INCOME_CATS, PAY, SLEEP, expenseCats, catName, entriesOf, daysOf, dayFromExpense} from '../journal.js';
+import {INCOME_CATS, PAY, SLEEP, expenseCats, catName, entriesOf, daysOf, dayFromExpense, bumpOdo} from '../journal.js';
 import {dayRates} from '../online.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
@@ -129,8 +129,7 @@ export async function addExpense({date, country, city, cat, amount, cur, rate, l
   // el diario recibe el cuentakilómetros y la noche (camping, área…) sin apuntarlo dos veces
   dayFromExpense(S.days, {journal: e.journal, date, country, odo, sleep, place: city, lat: e.lat, lon: e.lon});
   // el cuentakilómetros del repostaje alimenta el mantenimiento si es más reciente
-  const m = S.vehicle.maint;
-  if (odo && m && !(m.odo >= odo)) { m.odo = odo; m.odoDate = date; }
+  bumpOdo(odo, date);
   if (photo) await putPhoto(e.id, photo);
   S.expenses.push(e);
 }

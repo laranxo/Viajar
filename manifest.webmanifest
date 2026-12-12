@@ -28,5 +28,19 @@
    "purpose": "maskable"
   }
  ],
- "id": "./"
+ "id": "./",
+ "shortcuts": [
+  {
+   "name": "Apuntar hoy",
+   "short_name": "Hoy",
+   "description": "Apuntar un gasto y los datos del día",
+   "url": "./#hoy",
+   "icons": [
+    {
+     "src": "icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
 }
