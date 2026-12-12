@@ -338,7 +338,7 @@ borders = [
 # ---------- Ferris ----------
 def f(id_, a, bb, ops, hours, freq, camper, src, notes, season="todo el año", status="estimado", rel="media",
       basis="«desde», autocaravana estándar, un sentido", ref_len=None, freight=None, high=None):
-    # high = (precio €, longitud máxima m, base del cálculo, fuente): tarifa de vehículo de más de 2,9 m de alto
+    # high = (precio €, longitud máxima m, base del cálculo, fuente, fiabilidad): tarifa de vehículo de más de 2,9 m de alto
     s = sources[src]
     hs = sources[high[3]] if high else None
     return {"id":id_,"from":a,"to":bb,"operators":ops,"hours":hours,"frequency":freq,"season":season,
@@ -347,14 +347,14 @@ def f(id_, a, bb, ops, hours, freq, camper, src, notes, season="todo el año", s
             # la app lo escala por longitud (estimación) y usa la tarifa de carga como tope desfavorable si existe
             "ref_len":ref_len if camper else None, "freight":freight,
             "price_high_eur":high[0] if high else None, "high_max_len":high[1] if high else None,
-            "high_basis":high[2] if high else "", "high_source":hs["name"] if hs else "", "high_url":hs["url"] if hs else "",
+            "high_basis":high[2] if high else "", "high_reliability":high[4] if high else "", "high_source":hs["name"] if hs else "", "high_url":hs["url"] if hs else "",
             "source":src,"source_name":s["name"],"url":s["url"],"consulted":HOY,"source_type":s["type"],
             "reliability":rel,"status":status if (camper or high) else "pendiente","notes":notes}
 # Vehículo alto sin cotización publicada: en la tarifa oficial de La Méridionale (2026) un camping-car de más de 2,50 m
 # y hasta 10 m cuesta 2,65 veces un coche bajo de menos de 4,5 m, tanto en el mínimo (146/55) como en el máximo (1261/476).
 # Se aplica ese factor al precio «desde» de coche con conductor del comparador: estimación prudente (incluye conductor).
 R_ALTO = 2.65
-alto = lambda car, src, txt="": (int(round(car * R_ALTO / 5) * 5), 10, f"estimado: coche desde {car} € × {R_ALTO} (relación camping-car alto/coche de la tarifa de La Méridionale){txt}", src)
+alto = lambda car, src, txt="": (int(round(car * R_ALTO / 5) * 5), 10, f"estimado: coche desde {car} € × {R_ALTO} (relación camping-car alto/coche de la tarifa de La Méridionale){txt}", src, "baja")
 XEITO_NOTE = "El Xeito (7,5 m × 3,5 m alto) puede ir con tarifa de vehículo alto o camión: pedir cotización. "
 ferries = [
  f("F_ALG_TNM","ALG","TNM","DFDS/FRS, Baleària, Trasmediterránea, Armas, AML",1.75,"30-40 diarios",110,"vf_ma",
@@ -363,7 +363,7 @@ ferries = [
    "DFDS: 30 % de descuento para autocaravana + 2 pasajeros en ida y vuelta, del 09-11-2026 al 31-05-2027 (dfds.com). "
    "Las agencias de Palmones/Algeciras venden billetes abiertos más baratos que la web.",
    basis="autocaravana de 7 m + 2 personas, un sentido (mitad de ida y vuelta abierta)", rel="media", ref_len=7,
-   high=(135, 7.5, "furgoneta de 7,2 m: 270 € ida y vuelta abierta comprada en agencia (MotorhomeFun); en el Estrecho la altura no suele cambiar la tarifa de agencia", "mhf_cost")),
+   high=(135, 7.5, "furgoneta de 7,2 m: 270 € ida y vuelta abierta comprada en agencia (MotorhomeFun); en el Estrecho la altura no suele cambiar la tarifa de agencia", "mhf_cost", "baja")),
  f("F_TAR_TNG","TAR","TNG","Baleària, AML",1.0,"~77 semanales",None,"fh_es",XEITO_NOTE+"Barcos rápidos: comprobar que admiten 3,5 m de alto; si no, ir por Algeciras. Coche con conductor desde 149 € (máx. 303 € en punta), AFerry 12-12-2026.",high=alto(149,"af_tar")),
  f("F_ALM_NDR","ALM","NDR","Armas, Trasmediterránea, Baleària",9,"1-2 diarios",None,"fh_es",XEITO_NOTE+"Coche con conductor 180-220 € (420 € en punta), AFerry 11-12-2026. Baleària anuncia ida y vuelta desde 120 € por pasajero en su oferta de caravanas.",high=alto(180,"af_alm")),
  f("F_MOT_TNM","MOT","TNM","Baleària",8,"sin salidas publicadas en dic-2026",None,"af_mot",XEITO_NOTE+"AFerry no muestra horarios ni precios para esta ruta en diciembre de 2026: comprobar si opera antes de planificarla."),
@@ -375,7 +375,7 @@ ferries = [
  f("F_PMO_TUN","PMO","TUN","GNV",11,"2 semanales",70,"fh_it",XEITO_NOTE+"Coche con conductor 53-153 €, AFerry 12-12-2026.",high=alto(53,"af_pmo"),freight={"per_lm":97,"fixed":30,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 68 €/m lineal + BAF 29 €/m; fijo: pasaje del conductor 30 €. Tarifa de mercancías: tope si clasifican el Xeito como camión."}),
  f("F_MRS_TUN","MRS","TUN","CTN, Corsica Linea",24,"3 semanales (CTN 2, Corsica Linea 1)",None,"af_mrs",XEITO_NOTE+"Coche con conductor 451-562 € (1.406 € en punta), AFerry dic-2026.",high=alto(451,"af_mrs")),
  f("F_ALC_ORN","ALC","ORN","Algérie Ferries, Nouris Elbahr",13.5,"1 semanal",None,"af_alc",XEITO_NOTE+"Coche con conductor 314-588 € (932 € en punta), AFerry 07-12-2026. En verano de 2026 Argelia prohibió fourgons en Argel y Orán del 15-06 al 15-09 (Ulysse): confirmar que aceptan una autocaravana.",high=alto(314,"af_alc")),
- f("F_MRS_TNM","MRS","TNM","La Méridionale",None,"consultar",160,"lm_ma",XEITO_NOTE+"Tarifa oficial publicada: vehículo sin pasajeros ni camarote. Camping-car de 1,80-2,50 m: 98-934 €; de más de 2,50 m y hasta 10 m: 146-1.261 €; más 61,67 € de tasas portuarias por vehículo y 15-17 € por pasajero.",basis="tarifa oficial mínima de camping-car de 1,80-2,50 m (98 €) + tasas de puerto (61,67 €), un sentido, sin pasajeros",rel="alta",status="confirmado",high=(208, 10, "tarifa oficial mínima de camping-car de más de 2,50 m y hasta 10 m (146 €) + tasas de puerto (61,67 €); máximo 1.261 € + tasas", "lm_ma")),
+ f("F_MRS_TNM","MRS","TNM","La Méridionale",None,"consultar",160,"lm_ma",XEITO_NOTE+"Tarifa oficial publicada: vehículo sin pasajeros ni camarote. Camping-car de 1,80-2,50 m: 98-934 €; de más de 2,50 m y hasta 10 m: 146-1.261 €; más 61,67 € de tasas portuarias por vehículo y 15-17 € por pasajero.",basis="tarifa oficial mínima de camping-car de 1,80-2,50 m (98 €) + tasas de puerto (61,67 €), un sentido, sin pasajeros",rel="alta",status="confirmado",high=(208, 10, "tarifa oficial mínima de camping-car de más de 2,50 m y hasta 10 m (146 €) + tasas de puerto (61,67 €); máximo 1.261 € + tasas", "lm_ma", "alta")),
 ]
 for x in ferries:
     if x["price_camper_from_eur"] is None and x["price_high_eur"] is None: x["status"]="pendiente"
@@ -465,7 +465,7 @@ seasons = [
   "source":"brit_harm","source_name":"Encyclopaedia Britannica – Harmattan","url":"https://www.britannica.com/science/harmattan","consulted":HOY,"source_type":"B","status":"confirmado"},
 ]
 
-db = {"meta":{"version":"2026-12-12.1","generated":HOY,"region":"Norte de África","notes":notes},"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-12.2","generated":HOY,"region":"Norte de África","notes":notes},"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
