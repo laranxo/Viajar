@@ -35,8 +35,8 @@ let current = null;
 
 function draw() {
   const name = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'panel';
-  const v = VIEWS[name];
-  if (current && current !== v) current.leave?.();
+  const v = VIEWS[name], changed = current !== v;
+  if (current && changed) current.leave?.();
   current = v;
   drawNav(name, VIEWS);
   $('#scnSel').innerHTML = S.scenarios.map(s => `<option value="${s.id}" ${s.id === S.active ? 'selected' : ''}></option>`).join('');
@@ -46,6 +46,7 @@ function draw() {
   $('#main').innerHTML = String(welcome(name)) + String(v.view());
   foldNotes($('#main'));
   v.after?.();
+  if (changed) scrollTo(0, 0); // otra pantalla: se abre arriba; al repintar la misma, se queda donde estaba
   refreshTour();
 }
 
@@ -98,6 +99,7 @@ async function start() {
   main.addEventListener('change', dispatch('change', 'data-ch'));
   main.addEventListener('submit', dispatch('submit', 'data-sub'));
   $('#scnSel').addEventListener('change', e => { S.active = e.target.value; commit(); });
+  history.scrollRestoration = 'manual'; // también con «atrás»: cada pantalla se abre arriba
   window.addEventListener('hashchange', render);
   window.addEventListener('online', () => updateAll(false, render));
   window.addEventListener('offline', render);
