@@ -212,6 +212,12 @@ try {
     const days = await page.evaluate(async () => { const m = await import('./js/model.js'), {today} = await import('./js/util.js'); return m.S.days.filter(d => d.journal === m.journal().id && d.date === today()); });
     assert.equal(days.length, 1); assert.equal(days[0].place.name, 'Camping Dos');
     assert.equal(await page.textContent('#hf button.pri'), 'Actualizar día');
+    const main = await page.textContent('main');
+    assert.match(main, /Medias del viaje/); assert.match(main, /media por día/); assert.match(main, /Previsto\/día/);
+    await go('diario');
+    assert.match(await page.textContent('main'), /Día a día \(\d+\)/);
+    await go('gastos');
+    assert.match(await page.textContent('main'), /Real\/día/);
   });
 
   await ok('textos largos plegados y sin desbordar a lo ancho', async () => {

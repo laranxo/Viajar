@@ -1,7 +1,9 @@
 // Hoy: todo lo del día en una pantalla. Apuntar un gasto en dos toques (importe y partida) y guardar km, noche y nota.
 import {html} from '../html.js';
-import {S, TERRAINS, currencies, journal, ccur, cname} from '../model.js';
-import {INCOME_CATS, PAY, SLEEP, expenseCats, catName, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed} from '../journal.js';
+import {S, TERRAINS, currencies, journal, ccur, scn} from '../model.js';
+import {INCOME_CATS, PAY, SLEEP, expenseCats, catName, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed, daily, averages} from '../journal.js';
+import {realConsumption} from '../consumo.js';
+import {compute} from '../calc.js';
 import {addExpense} from './gastos.js';
 import {compress} from '../photos.js';
 import {kpi, options, countryOptions} from '../components.js';
@@ -75,7 +77,26 @@ export function view() {
     <b>${fmt(e.amount, 2)} ${e.cur}</b><span class="small muted">${e.cur !== 'EUR' ? eur(e.eur, 2) : ''}</span>
     <button class="sm" data-act="expDel" data-id="${e.id}" aria-label="Borrar apunte">✕</button></li>`)}</ul></div>`
     : html`<p class="small muted">Nada apuntado todavía.</p>`}
+  ${pace(J, E, D, d0, st)}
   <div class="btns"><a class="btn" href="#gastos">Todos los gastos</a><a class="btn" href="#diario">Diario y gráficos</a></div>`;
+}
+
+/** Medias del viaje frente al día que se mira: €, litros, km, l/100 km y cada partida (real y previsto). */
+function pace(J, E, D, d0, st) {
+  const rows = daily(E, D);
+  if (!rows.length) return '';
+  const A = averages(rows), W = averages(rows.filter(r => r.date <= d0).slice(-7)), day = rows.find(r => r.date === d0);
+  const R = compute(S.scenarios.find(x => x.id === J.scenario) || scn()), C = realConsumption(E);
+  const cats = expenseCats(st), keys = Object.keys(cats).filter(k => A.cats[k] || day?.cats[k] || R.cost[k]);
+  return html`<h2>Medias del viaje <span class="small muted">· ${A.days} día${A.days === 1 ? '' : 's'}</span></h2>
+  <div class="kpis">
+    ${kpi(eur(A.perDay), 'media por día')}${W.days ? kpi(eur(W.perDay), `media de los últimos ${W.days} días`) : ''}
+    ${kpi(eur(R.total / R.totalDays), 'previsto por día')}${kpi(fmt(A.litersPerDay, 1) + ' l', 'gasóleo por día')}
+    ${kpi(fmt(A.kmPerDay) + ' km', 'por día')}${kpi(C.overall ? fmt(C.overall.l100, 1) : '—', C.overall ? `l/100 km reales (${fmt(C.overall.km)} km)` : 'l/100 km: faltan 2 llenos con km')}
+  </div>
+  ${keys.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Partida</th><th class="n">${d0 === today() ? 'Hoy' : 'Este día'}</th><th class="n">Media/día</th><th class="n">Últimos ${W.days}</th><th class="n">Previsto/día</th></tr></thead><tbody>
+  ${keys.map(k => html`<tr><td>${cats[k]}</td><td class="n">${eur(day?.cats[k] || 0, 2)}</td><td class="n">${eur(A.cats[k] || 0, 2)}</td><td class="n">${eur(W.cats[k] || 0, 2)}</td><td class="n">${R.cost[k] != null ? eur(R.cost[k] / R.totalDays, 2) : '—'}</td></tr>`)}
+  </tbody></table></div>` : ''}`;
 }
 
 on('change', 'hoyDate', el => { date = el.value || today(); spot = null; render(); });
