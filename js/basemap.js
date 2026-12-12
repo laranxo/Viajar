@@ -54,18 +54,28 @@ export const removeMap = async info => (await caches.open(CACHE)).delete(LOCAL +
  * (3000 cada 5 minutos sin cuenta). Si la dirección firmada caduca o falla, se vuelve a pedir una vez.
  * En un servidor sin redirección (p. ej. GitHub Pages) funciona igual, con una petición de más al empezar.
  */
+// Direcciones ya resueltas, compartidas por todas las capas: repintar el Mapa no vuelve a pedir la redirección.
+const resolved = new Map();
 class RedirectedSource {
   constructor(url) { this.url = url; }
   getKey() { return this.url; }
   async getBytes(offset, length, signal, etag) {
     for (let retry = false; ; retry = true) {
-      this.src ??= fetch(this.url, {headers: {range: 'bytes=0-0'}}).then(r => {
-        r.body?.cancel();
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return new window.pmtiles.FetchSource(r.url);
-      });
-      try { return await (await this.src).getBytes(offset, length, signal, etag); }
-      catch (e) { this.src = null; if (retry || signal?.aborted) throw e; }
+      let src = resolved.get(this.url);
+      if (!src) {
+        src = fetch(this.url, {headers: {range: 'bytes=0-0'}}).then(r => {
+          r.body?.cancel();
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return new window.pmtiles.FetchSource(r.url);
+        });
+        resolved.set(this.url, src);
+      }
+      try { return await (await src).getBytes(offset, length, signal, etag); } catch (e) {
+        // Leaflet cancela las teselas que ya no se ven: eso no es un fallo de la dirección firmada.
+        if (signal?.aborted) throw e;
+        if (resolved.get(this.url) === src) resolved.delete(this.url);
+        if (retry) throw e;
+      }
     }
   }
 }
