@@ -1,9 +1,9 @@
 // Instalación como app (PWA) y actualizaciones: registra el service worker cuanto antes, ofrece un botón
-// «Instalar» cuando Chrome lo permite (evento beforeinstallprompt) y, cuando hay una versión nueva de la app,
+// «Instalar» cuando Chrome lo permite (evento beforeinstallprompt; en iPhone no existe, ver isIOS) y, cuando hay una versión nueva de la app,
 // la deja descargada pero no la usa hasta que el usuario dice que sí (applyUpdate).
 
 /** Versión de la app. Debe coincidir con package.json y con VERSION de sw.js (lo comprueba npm test). */
-export const VERSION = '2.25.0';
+export const VERSION = '2.26.0';
 
 let deferred = null;
 const listeners = new Set();
@@ -11,6 +11,9 @@ const notify = () => listeners.forEach(fn => fn());
 
 /** true si la app se está ejecutando ya instalada (ventana propia, sin barra del navegador). */
 export const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+/** true en iPhone o iPad (el iPad se presenta como Mac con pantalla táctil). Ahí no hay botón de instalar:
+ *  se añade a la pantalla de inicio desde el menú Compartir (lo explica Ajustes › Instalar). */
+export const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 /** true si Chrome ha ofrecido la instalación y aún no se ha usado. */
 export const canInstall = () => !!deferred;
 /** Avisa a fn cada vez que cambia el estado de instalación. */

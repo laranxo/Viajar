@@ -1,0 +1,35 @@
+# Pruebas en cada PR y en cada cambio de main: npm test y las pruebas de pantalla en Chromium (Android)
+# y en WebKit (el motor de Safari, el único navegador del iPhone). Gratis en GitHub Actions.
+name: Pruebas
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Comprobar sintaxis y pruebas de cálculo
+        if: matrix.browser == 'chromium'
+        run: npm run check && npm test
+      - name: Playwright y ${{ matrix.browser }}
+        run: npm install --no-save playwright && npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Pruebas de pantalla en ${{ matrix.browser }}
+        run: node tests/e2e.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}

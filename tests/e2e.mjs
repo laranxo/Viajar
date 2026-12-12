@@ -1,5 +1,6 @@
-// Pruebas de pantalla en un navegador real (Playwright + Chromium) a tamaño de móvil.
-// Ejecutar: npm run e2e   (necesita el paquete «playwright» instalado y un Chromium)
+// Pruebas de pantalla en un navegador real (Playwright) a tamaño de móvil.
+// Ejecutar: npm run e2e (Chromium, como Android) o npm run e2e:webkit (WebKit, el motor de Safari en iPhone).
+// Necesita el paquete «playwright» instalado y el navegador correspondiente.
 // Comprueba que todas las pantallas se pintan sin errores y los flujos principales: menú, En ruta,
 // consumo real desde Gastos, alta de un país y que cada paso de los tutoriales encuentra su elemento.
 import {createServer} from 'node:http';
@@ -9,7 +10,8 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 
-const {chromium} = createRequire(import.meta.url)('playwright');
+const ENGINE = process.env.BROWSER || 'chromium';
+const engine = createRequire(import.meta.url)('playwright')[ENGINE];
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml'};
 
@@ -31,7 +33,8 @@ const server = createServer(async (req, res) => {
 }).listen(0);
 const URL0 = `http://localhost:${server.address().port}/`;
 
-const browser = await chromium.launch();
+const browser = await engine.launch();
+console.log('Navegador:', ENGINE, browser.version());
 const page = await browser.newPage({viewport: {width: 400, height: 850}, serviceWorkers: 'block'});
 // sin red exterior: las pruebas no dependen de servicios de terceros
 await page.route(u => !u.href.startsWith(URL0), r => r.abort());
@@ -398,6 +401,28 @@ try {
       assert.ok(await p.locator('#upd').isHidden(), 'tras actualizar no vuelve a preguntar');
       assert.deepEqual(errs, []);
     } finally { OVERRIDE.clear(); await ctx.close(); }
+  });
+
+  await ok('iPhone: botón «Instalar app» lleva a los pasos de Safari; instalada no sale', async () => {
+    const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
+    const ctx = await browser.newContext({viewport: {width: 390, height: 844}, userAgent: UA, serviceWorkers: 'block'});
+    const p = await ctx.newPage();
+    await p.route(u => !u.href.startsWith(URL0), r => r.abort());
+    const errs = []; p.on('pageerror', e => errs.push(e.message));
+    try {
+      await p.goto(URL0 + '#panel'); await p.waitForTimeout(500);
+      await p.click('#instBtn'); await p.waitForTimeout(300);
+      assert.equal(await p.evaluate(() => location.hash), '#ajustes');
+      const card = await p.textContent('#instalar + .card');
+      assert.match(card, /Añadir a pantalla de inicio/); assert.match(card, /7 días/);
+      assert.ok(await p.evaluate(() => document.querySelector('#instalar').getBoundingClientRect().top < innerHeight), 'se ve el apartado');
+      // abierta desde la pantalla de inicio (navigator.standalone): ni botón ni pasos
+      await p.addInitScript(() => Object.defineProperty(navigator, 'standalone', {value: true}));
+      await p.reload(); await p.waitForTimeout(500);
+      assert.ok(await p.locator('#instBtn').isHidden());
+      assert.match(await p.textContent('#instalar + .card'), /app instalada/);
+      assert.deepEqual(errs, []);
+    } finally { await ctx.close(); }
   });
 
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));

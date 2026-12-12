@@ -24,3 +24,10 @@ test('todos los módulos de js/ están en la lista CORE de sw.js (para funcionar
   const files = ['js/', 'js/views/'].flatMap(d => readdirSync(new URL('../' + d, import.meta.url)).filter(f => f.endsWith('.js')).map(f => d + f));
   assert.deepEqual(files.filter(f => !sw.includes(`'${f}'`)), []);
 });
+
+test('todo lo que carga index.html está en CORE de sw.js (iconos, estilos y scripts sin conexión)', () => {
+  const sw = read('sw.js');
+  const refs = [...read('index.html').matchAll(/(?:href|src)="([^"#:]+)"/g)].map(m => m[1]);
+  assert.ok(refs.includes('apple-touch-icon.png'));
+  assert.deepEqual(refs.filter(f => !sw.includes(`'${f}'`)), []);
+});

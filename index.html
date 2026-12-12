@@ -2,13 +2,18 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Xeito Overland</title>
 <meta name="description" content="Planificador overland offline: rutas, combustible, presupuesto, escenarios y gastos reales, con fuente y fiabilidad de cada dato.">
 <meta name="theme-color" content="#0e7c86">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
+<!-- iPhone/iPad: icono sin transparencia (iOS pinta de negro lo transparente), nombre bajo el icono y barra de estado
+     transparente sobre la cabecera (body::before pinta la franja de la muesca; ver app.css) -->
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Overland">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="app.css">
 <script>/* Igual que applyTheme() de js/theme.js, antes de pintar */try{var t=localStorage.getItem('xo.tema'),m=t==='claro'||t==='oscuro'?t:matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro';if(m===t)document.documentElement.dataset.tema=t;document.documentElement.dataset.modo=m;document.querySelector('meta[name=theme-color]').content=m==='oscuro'?'#0f1113':'#0e7c86'}catch(e){}</script>
