@@ -81,12 +81,17 @@ function dispatch(type, attr) {
   };
 }
 
-/** Etiquetas de columna para las tablas que se apilan en el móvil. */
+/** Etiquetas de columna para las tablas que se apilan en el móvil: cada celda lleva el título de su columna en data-l.
+ * Se calcula una vez por tabla (no por celda): con miles de apuntes, buscar la cabecera celda a celda tardaba segundos. */
 function labelStackedTables() {
   new MutationObserver(() => {
-    for (const c of document.querySelectorAll('.stack td:not([data-l])')) {
-      let i = 0, q = c; while ((q = q.previousElementSibling)) i += q.colSpan;
-      c.dataset.l = c.closest('table').rows[0].cells[i]?.textContent || '';
+    for (const t of document.querySelectorAll('table.stack')) {
+      const head = t.rows[0]; if (!head || !t.querySelector('td:not([data-l])')) continue;
+      const names = [...head.cells].flatMap(c => Array(c.colSpan).fill(c.textContent));
+      for (const r of [...t.rows].slice(1)) {
+        let i = 0;
+        for (const c of r.cells) { if (c.tagName === 'TD' && !c.hasAttribute('data-l')) c.dataset.l = names[i] || ''; i += c.colSpan; }
+      }
     }
   }).observe(document.documentElement, {childList: true, subtree: true});
 }

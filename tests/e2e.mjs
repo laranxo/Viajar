@@ -207,6 +207,10 @@ try {
     await page.setInputFiles('#imp', {name: 'diario.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({type: 'xeito-diario', journal: {id: 'x'}}))});
     await page.waitForFunction(() => /diario compartido/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
     assert.equal(await count(), before);
+    // una copia de una versión más nueva de la app tampoco
+    await page.setInputFiles('#imp', {name: 'nueva.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({...copy, v: 99}))});
+    await page.waitForFunction(() => /versión más nueva/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
+    assert.equal(await count(), before);
     // copia válida sin apuntes: se restaura, se conserva la clave del móvil y «Deshacer» recupera lo anterior
     await page.setInputFiles('#imp', {name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({...copy, expenses: []}))});
     await page.waitForSelector('[data-act=backupUndo]', {timeout: 5000});
@@ -230,6 +234,21 @@ try {
     assert.match(await page.textContent('main'), /Errores apuntados \(\d+\)/);
     await page.click('details:has([data-act=errClear]) summary'); await page.click('[data-act=errClear]'); await page.waitForTimeout(200);
     assert.match(await page.textContent('main'), /Sin errores apuntados/);
+  });
+
+  await ok('gastos: con muchos apuntes pinta los 100 más recientes y «Ver más» añade otros 100', async () => {
+    const ids = await page.evaluate(async () => {
+      const {S, journal} = await import('./js/model.js'), j = journal().id, ids = [];
+      for (let i = 0; i < 250; i++) { const id = 'pg' + i; ids.push(id); S.expenses.push({id, journal: j, kind: 'gasto', date: '2031-01-01', cat: 'vida', amount: 1, cur: 'EUR', rate: 1, eur: 1}); }
+      return ids;
+    });
+    await go('panel'); await go('gastos');
+    const rows = () => page.locator('[data-act=expDel]').count(), total = await page.evaluate(async () => (await import('./js/journal.js')).entriesOf((await import('./js/model.js')).journal().id).length);
+    assert.equal(await rows(), 100);
+    assert.match(await page.textContent('main'), new RegExp(`Apuntes \\(${total}\\)`), 'el título cuenta todos');
+    await page.click('[data-act=expMore]'); await page.waitForTimeout(300);
+    assert.equal(await rows(), 200);
+    await page.evaluate(async ids => { const m = await import('./js/model.js'); m.S.expenses = m.S.expenses.filter(e => !ids.includes(e.id)); await m.save(); }, ids);
   });
 
   await ok('mantenimiento: cada campo de las tareas tiene su etiqueta', async () => {

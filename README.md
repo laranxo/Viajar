@@ -103,6 +103,7 @@ Sin dependencias ni paso de compilación: módulos ES nativos que el navegador c
 | `js/geo.js`, `js/online.js`, `js/gpx.js` | Distancias y ferris; servicios en línea (divisas, OSRM, ORS, Nominatim); GPX/KML |
 | `js/html.js`, `js/components.js` | Plantillas `html\`...\`` que escapan todo por defecto; piezas de interfaz reutilizables |
 | `js/store.js`, `js/errors.js` | Guardado en IndexedDB (un fallo se avisa, nunca se calla), almacenamiento persistente y espacio libre; registro de errores visible en Ajustes › Datos en el móvil |
+| `js/migrate.js` | Versión del estado guardado (`S.v`) y migraciones: si cambia la forma de algo ya guardado, se sube `STATE_VERSION` y se añade la migración con su prueba en `tests/migrate.test.js`. Un campo nuevo con valor por defecto va solo en `normalize()` |
 | `js/events.js` | Registro de acciones: `on('click', 'nombre', fn)` atiende a `data-act="nombre"`; `data-ch` para cambios y `data-sub` para formularios |
 | `js/install.js` | Service worker, botón «Instalar app», versión (`VERSION`) y actualizaciones con pregunta |
 | `js/help.js`, `js/tour.js`, `js/views/guia.js` | Ayuda por pantalla, tutoriales guiados (pasos con pestaña + selector) y guía completa |
