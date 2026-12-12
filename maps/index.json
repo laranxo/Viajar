@@ -1,16 +1,55 @@
 {
-  "build": "20261211",
+  "build": "20261212",
   "generated": "2026-12-12",
   "source": "Protomaps, mapa base diario a partir de OpenStreetMap",
   "url": "https://docs.protomaps.com/basemaps/downloads",
   "license": "ODbL · © colaboradores de OpenStreetMap",
   "countries": {
+    "AL": {
+      "name": "Albania",
+      "country": "AL",
+      "file": "AL.pmtiles",
+      "bytes": 9380885,
+      "maxzoom": 10,
+      "bbox": [
+        19.2,
+        39.6,
+        21.1,
+        42.7
+      ]
+    },
+    "BA": {
+      "name": "Bosnia y Herzegovina",
+      "country": "BA",
+      "file": "BA.pmtiles",
+      "bytes": 12702307,
+      "maxzoom": 9,
+      "bbox": [
+        15.7,
+        42.5,
+        19.7,
+        45.3
+      ]
+    },
+    "BG": {
+      "name": "Bulgaria",
+      "country": "BG",
+      "file": "BG.pmtiles",
+      "bytes": 10976054,
+      "maxzoom": 9,
+      "bbox": [
+        22.3,
+        41.2,
+        28.7,
+        44.3
+      ]
+    },
     "DZ-HO": {
       "name": "Hoggar y Tassili (Tamanrasset, Djanet, In Guezzam)",
       "country": "DZ",
       "file": "DZ-HO.pmtiles",
-      "bytes": 53485712,
-      "maxzoom": 14,
+      "bytes": 28692162,
+      "maxzoom": 13,
       "bbox": [
         0.9,
         18.9,
@@ -22,8 +61,8 @@
       "name": "Argelia centro norte (Argel, Blida, Cabilia, Bugía, Sétif, Djelfa, Laghouat)",
       "country": "DZ",
       "file": "DZ-NC.pmtiles",
-      "bytes": 64074873,
-      "maxzoom": 14,
+      "bytes": 29573867,
+      "maxzoom": 13,
       "bbox": [
         2.4,
         33.4,
@@ -35,7 +74,7 @@
       "name": "Argelia noreste (Constantina, Annaba, Batna, Biskra, Tébessa)",
       "country": "DZ",
       "file": "DZ-NE.pmtiles",
-      "bytes": 48641558,
+      "bytes": 48655500,
       "maxzoom": 14,
       "bbox": [
         5.4,
@@ -48,7 +87,7 @@
       "name": "Argelia noroeste (Orán, Tlemcen, Mostaganem, Chlef, Ain Sefra)",
       "country": "DZ",
       "file": "DZ-NO.pmtiles",
-      "bytes": 45082874,
+      "bytes": 45086171,
       "maxzoom": 14,
       "bbox": [
         -2.3,
@@ -61,8 +100,8 @@
       "name": "Sáhara argelino este (Ghardaïa, Uargla, El Oued, Hassi Messaoud, In Salah, Illizi)",
       "country": "DZ",
       "file": "DZ-SE.pmtiles",
-      "bytes": 30214140,
-      "maxzoom": 14,
+      "bytes": 14864029,
+      "maxzoom": 13,
       "bbox": [
         2.3,
         26.0,
@@ -74,7 +113,7 @@
       "name": "Sáhara argelino oeste (Béchar, Taghit, Béni Abbès, Timimoun, Adrar)",
       "country": "DZ",
       "file": "DZ-SO.pmtiles",
-      "bytes": 23058960,
+      "bytes": 23070194,
       "maxzoom": 14,
       "bbox": [
         -3.9,
@@ -87,7 +126,7 @@
       "name": "Sáhara argelino suroeste (Tinduf, Reggane, Tanezrouft, Bordj Badji Mojtar)",
       "country": "DZ",
       "file": "DZ-SW.pmtiles",
-      "bytes": 15454451,
+      "bytes": 15455170,
       "maxzoom": 14,
       "bbox": [
         -8.7,
@@ -100,7 +139,7 @@
       "name": "Egipto",
       "country": "EG",
       "file": "EG.pmtiles",
-      "bytes": 85983302,
+      "bytes": 85984465,
       "maxzoom": 13,
       "bbox": [
         24.6,
@@ -113,7 +152,7 @@
       "name": "Sáhara Occidental (El Aaiún, Dajla, Guerguerat)",
       "country": "MA",
       "file": "EH.pmtiles",
-      "bytes": 19011374,
+      "bytes": 19012090,
       "maxzoom": 14,
       "bbox": [
         -17.2,
@@ -122,11 +161,50 @@
         27.7
       ]
     },
+    "GR": {
+      "name": "Grecia",
+      "country": "GR",
+      "file": "GR.pmtiles",
+      "bytes": 27835636,
+      "maxzoom": 10,
+      "bbox": [
+        19.3,
+        34.8,
+        28.3,
+        41.8
+      ]
+    },
+    "HR": {
+      "name": "Croacia",
+      "country": "HR",
+      "file": "HR.pmtiles",
+      "bytes": 43647811,
+      "maxzoom": 10,
+      "bbox": [
+        13.4,
+        42.3,
+        19.5,
+        46.6
+      ]
+    },
+    "IT": {
+      "name": "Italia",
+      "country": "IT",
+      "file": "IT.pmtiles",
+      "bytes": 48557250,
+      "maxzoom": 9,
+      "bbox": [
+        6.6,
+        36.6,
+        18.6,
+        47.1
+      ]
+    },
     "LY": {
       "name": "Libia",
       "country": "LY",
       "file": "LY.pmtiles",
-      "bytes": 50701182,
+      "bytes": 50701954,
       "maxzoom": 13,
       "bbox": [
         9.3,
@@ -139,7 +217,7 @@
       "name": "Marruecos norte (Rif, Atlas medio, Fez, Rabat, Marrakech)",
       "country": "MA",
       "file": "MA-N.pmtiles",
-      "bytes": 87343880,
+      "bytes": 87351466,
       "maxzoom": 13,
       "bbox": [
         -10.0,
@@ -152,7 +230,7 @@
       "name": "Marruecos sur (Agadir, Anti-Atlas, Uarzazat, Merzouga, Tan-Tan)",
       "country": "MA",
       "file": "MA-S.pmtiles",
-      "bytes": 54939153,
+      "bytes": 54940872,
       "maxzoom": 14,
       "bbox": [
         -13.2,
@@ -161,11 +239,37 @@
         31.0
       ]
     },
+    "ME": {
+      "name": "Montenegro",
+      "country": "ME",
+      "file": "ME.pmtiles",
+      "bytes": 9214713,
+      "maxzoom": 10,
+      "bbox": [
+        18.4,
+        41.8,
+        20.4,
+        43.6
+      ]
+    },
+    "MK": {
+      "name": "Macedonia del Norte",
+      "country": "MK",
+      "file": "MK.pmtiles",
+      "bytes": 7956817,
+      "maxzoom": 10,
+      "bbox": [
+        20.4,
+        40.8,
+        23.1,
+        42.4
+      ]
+    },
     "MR": {
       "name": "Mauritania",
       "country": "MR",
       "file": "MR.pmtiles",
-      "bytes": 46421094,
+      "bytes": 46425896,
       "maxzoom": 13,
       "bbox": [
         -17.2,
@@ -174,17 +278,69 @@
         27.4
       ]
     },
+    "RS": {
+      "name": "Serbia",
+      "country": "RS",
+      "file": "RS.pmtiles",
+      "bytes": 30514126,
+      "maxzoom": 10,
+      "bbox": [
+        18.8,
+        42.2,
+        23.1,
+        46.2
+      ]
+    },
+    "SI": {
+      "name": "Eslovenia",
+      "country": "SI",
+      "file": "SI.pmtiles",
+      "bytes": 6846232,
+      "maxzoom": 9,
+      "bbox": [
+        13.3,
+        45.4,
+        16.7,
+        46.9
+      ]
+    },
     "TN": {
       "name": "Túnez",
       "country": "TN",
       "file": "TN.pmtiles",
-      "bytes": 40366934,
+      "bytes": 40373723,
       "maxzoom": 13,
       "bbox": [
         7.5,
         30.2,
         11.7,
         37.6
+      ]
+    },
+    "TR": {
+      "name": "Turquía",
+      "country": "TR",
+      "file": "TR.pmtiles",
+      "bytes": 51276453,
+      "maxzoom": 10,
+      "bbox": [
+        25.6,
+        35.8,
+        44.9,
+        42.2
+      ]
+    },
+    "XK": {
+      "name": "Kosovo",
+      "country": "XK",
+      "file": "XK.pmtiles",
+      "bytes": 6715677,
+      "maxzoom": 10,
+      "bbox": [
+        20.0,
+        41.8,
+        21.8,
+        43.3
       ]
     }
   }
