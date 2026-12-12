@@ -1,6 +1,6 @@
 // Motor de cálculo: consumo, repostajes, presupuesto por categorías y países, calendario y avisos.
 // No toca el DOM: se puede probar con node --test.
-import {S, DB, CATS, RECURRENT, EUROPE, datum, val, place, startTrace, endTrace, cname, ccur, toEur, isEurope} from './model.js';
+import {S, DB, CATS, RECURRENT, EUROPE, datum, val, place, startTrace, endTrace, cname, ccur, toEur, isEurope, doubt} from './model.js';
 import {legKm, findFerry, findToll, borderStatus, fuelPoints, pointsAlongLeg, isScarceZone} from './geo.js';
 import {fmt, sum} from './util.js';
 import {climateForStays, climateWarnings} from './climate.js';
@@ -145,7 +145,8 @@ export function compute(sc, hk = 'pro') {
   /* Países, días y calendario */
   const seq = [];
   legs.forEach(r => [r.A.country, r.B.country].forEach(c => { if (seq.at(-1) !== c) seq.push(c); }));
-  const visited = [...new Set(seq)].filter(c => DB.countries[c] && !isEurope(c));
+  // países de la UE solo si les das días (p. ej. Italia o Grecia como destino, no como paso al puerto)
+  const visited = [...new Set(seq)].filter(c => DB.countries[c] && (!isEurope(c) || +(sc.days[c] || 0) > 0));
   const days = Object.fromEntries(visited.map(c => [c, +(sc.days[c] || 0)]));
   const totalDays = sum(Object.values(days)) || 1;
   const cal = calendar(seq, days, st.start);
@@ -154,6 +155,7 @@ export function compute(sc, hk = 'pro') {
   const climate = climateForStays(cal, legs.filter(r => r.l.terrain !== 'ferry').flatMap(r => [r.A, r.B]));
   warn.push(...climateWarnings(climate, cname));
   warn.push(...maintWarnings(V.maint, legs, st.start, cal.at(-1)?.to));
+  warn.push(...ageWarnings(visited, +V.year, cal));
   warn.push(...docWarnings(S.docs, cal.at(-1)?.to));
   warn.push(...safetyWarnings(DB.safety, visited, S.safetySeen, cname));
 
@@ -169,6 +171,7 @@ export function compute(sc, hk = 'pro') {
   warn.push(...supplyWarnings(supplies));
   const total = sum(Object.values(cost));
   const used = endTrace().map(datum).filter(Boolean);
+  warn.push(...doubtWarnings(used));
   const recurrent = sum(RECURRENT.map(k => cost[k]));
   return {legs, refuels: sim.refuels, cost, byCountry, kmC, litC, kmTotal, litersTotal: sum(legs.map(r => r.liters)),
     total, recurrent, punctual: total - recurrent, days, totalDays, visited, seq, cal, warn, flags,
@@ -212,7 +215,7 @@ function ferryLeg(r, add, warn, flags, hk) {
   if (!f) warn.push(['bad', `No hay ferri registrado entre ${A.name} y ${B.name}. Introduce el precio a mano.`]);
   const size = `${fmt(S.vehicle.length, 1)} m × ${fmt(S.vehicle.height, 1)} m`;
   if (e == null) { warn.push(['warn', `Ferri ${A.name}–${B.name}: precio pendiente. Introdúcelo en la pestaña Ruta (cotización para ${size}).`]); e = 0; }
-  else if (!userPrice && P.big && hk === 'pro') warn.push(['warn', `Ferri ${A.name}–${B.name}: ${fmt(e)} € estimado para ${size}${P.how === 'escalado' ? ` (precio de autocaravana de ${P.ref} m${P.refAssumed ? ', longitud supuesta' : ''} escalado por longitud)` : ''}${P.how === 'alto' ? ' (tarifa de vehículo alto)' : P.high ? '; más de 2,9 m de alto puede pagar tarifa de vehículo alto' : ''}. Pide cotización y apúntala en Ruta.`]);
+  else if (!userPrice && P.big && hk === 'pro') warn.push(['warn', `Ferri ${A.name}–${B.name}: ${fmt(e)} € estimado para ${size}${P.how === 'escalado' ? ` (precio de autocaravana de ${P.ref} m${P.refAssumed ? ', longitud supuesta' : ''} escalado por longitud)` : ''}${P.how === 'alto' ? ` (tarifa de vehículo alto${doubt({reliability: f.high_reliability}) ? `; dato dudoso: ${doubt({reliability: f.high_reliability})}` : ''})` : P.high ? '; más de 2,9 m de alto puede pagar tarifa de vehículo alto' : ''}. Pide cotización y apúntala en Ruta.`]);
   r.ferryEur = e;
   r.ferryHow = userPrice ? 'usuario' : P.how;
   add(EUROPE.includes(B.country) ? A.country : B.country, 'ferris', e);
@@ -235,6 +238,12 @@ function compareFuel(opt, base, stops) {
     stopsOpt: opt.refuels.length, stopsBase: base.refuels.length};
 }
 
+/** Un aviso por cada dato usado en el cálculo que no es seguro (fuentes contradictorias o fiabilidad baja). */
+function doubtWarnings(used) {
+  return used.filter(d => doubt(d)).map(d =>
+    ['warn', `Dato dudoso (${doubt(d)}): ${d.country ? cname(d.country) + ' · ' : ''}${d.label}. Compruébalo antes de fiarte; la fuente está en «¿De dónde sale cada dato?».`]);
+}
+
 /** Entradas y salidas por país; si un país aparece varias veces (ida y vuelta) sus días se reparten a partes iguales. */
 function calendar(seq, days, start) {
   const times = {}; seq.forEach(c => { times[c] = (times[c] || 0) + 1; });
@@ -243,6 +252,16 @@ function calendar(seq, days, start) {
     const n = Math.round(days[c] / times[c]), from = new Date(d);
     d = new Date(d.getTime() + n * 864e5);
     return {c, n, from, to: new Date(d)};
+  });
+}
+
+/** Países con antigüedad máxima del vehículo (dato aduanas.antiguedad_max, en años) que el vehículo supera a la entrada. */
+function ageWarnings(visited, year, cal) {
+  if (!year) return [];
+  return visited.flatMap(c => {
+    const d = datum(`${c}.aduanas.antiguedad_max`), entry = cal.find(x => x.c === c)?.from;
+    if (!d || d.status === 'pendiente' || !entry || entry.getFullYear() - year <= d.value) return [];
+    return [['warn', `${cname(c)}: tu vehículo tendrá ${entry.getFullYear() - year} años y puede haber un límite de ${d.value} (${d.status}). ${d.notes}`]];
   });
 }
 
@@ -284,6 +303,7 @@ function localEur(id, c) {
  * Si no, se paga el seguro fronterizo por periodos (unidad «/N días»).
  */
 export function insuranceCost(c, days, st = S.settings) {
+  if (isEurope(c)) return {eur: 0, how: 'carta verde', cv: true}; // matrícula de la UE: la propia matrícula prueba el seguro
   const cv = val(`${c}.seguros.carta_verde`) === true, covered = cv && (st.greenCard || []).includes(c);
   if (covered) return {eur: 0, how: 'carta verde', cv};
   const d = datum(`${c}.seguros.coste`);

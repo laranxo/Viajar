@@ -130,7 +130,7 @@ W = [
   "","",40.98,29.15,"media","estimado"),
 ]
 
-# Avisos: fuentes que se contradicen o datos de los que no estamos seguros (la app los muestra con ⚠)
+# Avisos: fuentes que se contradicen o datos de los que no estamos seguros (la app los muestra como «Dato dudoso»)
 WARN = {
  "W_MA_AVI_AGA": "IVECO no dice desde cuándo existe la sucursal de Agadir ni da dirección: llama a la sede antes de ir.",
  "W_MA_GAF": "Solo figura bajo la marca Iveco en un directorio; no consta que tenga piezas de camión.",

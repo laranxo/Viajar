@@ -1,7 +1,7 @@
 // Recambios Iveco y talleres de camión por país: fichas de la base (con fuente), las tuyas y las de OpenStreetMap.
 import {html} from './html.js';
 import {S, DB, datum, cname, scn, place} from './model.js';
-import {badge, link, field, readFields, doubt} from './components.js';
+import {badge, link, field, readFields, doubtNote} from './components.js';
 import {on, commit, commitData, render} from './events.js';
 import {uid, today, toast} from './util.js';
 import {updateOsmShops} from './online.js';
@@ -53,10 +53,10 @@ export function workshopsView() {
   return html`<h2 id="talleres">Recambios y talleres</h2>
   <div class="row tight">${route.map(x => html`<button class="sm ${x === c ? 'pri' : ''}" data-act="wsCountry" data-c="${x}">${cname(x)}</button>`)}
     <select data-ch="wsCountry" aria-label="Otro país"><option value="">Otro país…</option>${others.map(x => html`<option value="${x}" ${x === c ? 'selected' : ''}>${cname(x)}</option>`)}</select></div>
-  ${sum ? html`<p class="small"><b>${sum.value ?? 'Pendiente de verificar'}</b>${sum.notes ? html`. ${sum.notes}` : ''} ${sum.source ? html`<span class="muted">(${link(sum.url, sum.source_name)})</span>` : ''}</p>${doubt(sum)}` : ''}
+  ${sum ? html`<p class="small"><b>${sum.value ?? 'Pendiente de verificar'}</b>${sum.notes ? html`. ${sum.notes}` : ''} ${sum.source ? html`<span class="muted">(${link(sum.url, sum.source_name)})</span>` : ''}</p>${doubtNote(sum)}` : ''}
   ${list.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Nombre</th><th>Tipo</th><th>Ciudad</th><th>Teléfono</th><th>Dirección</th><th>Notas</th><th>Fuente</th><th></th></tr></thead><tbody>
     ${list.map(w => html`<tr><td data-l="Nombre">${w.name}</td><td data-l="Tipo">${KINDS[w.kind] || w.kind}</td><td data-l="Ciudad">${w.city}</td><td data-l="Teléfono">${tel(w.phone)}</td>
-      <td data-l="Dirección" class="wide">${w.address}</td><td data-l="Notas" class="wide small">${w.notes}${doubt(w)}</td>
+      <td data-l="Dirección" class="wide">${w.address}</td><td data-l="Notas" class="wide small">${w.notes}${doubtNote(w)}</td>
       <td data-l="Fuente" class="wide small muted">${badge(w.status)} ${src(w)}</td>
       <td class="wide"><div class="btns">${w.source === 'osm' ? '' : html`<button class="sm" data-act="wsEdit" data-id="${w.id}">Corregir</button>`}${w.source === 'usuario' ? html`<button class="sm" data-act="wsDel" data-id="${w.id}">Quitar</button>` : ''}</div></td></tr>
       ${editing === w.id ? html`<tr><td class="wide" colspan="8">${form(w)}</td></tr>` : ''}`)}

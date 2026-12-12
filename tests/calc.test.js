@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
+import {setBaseDB, setState, newScenario, DB, S, doubt} from '../js/model.js';
 import {simulateFuel, compute, MIN_REFUEL_L, ferryPrice, insuranceCost} from '../js/calc.js';
 
 const db = JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url)));
@@ -122,6 +122,21 @@ test('datos: todos los ferris tienen precio para el Xeito salvo los sin salidas,
   for (const f of db.ferries.filter(f => f.price_high_eur != null)) assert.ok(f.high_url && f.high_basis, f.id);
   for (const c of ['MR', 'DZ', 'TN', 'LY', 'EG']) assert.ok(db.data.find(x => x.id === `${c}.vida.comida_pp_dia`).value > 0, c);
   for (const x of db.data.filter(x => x.status !== 'pendiente')) assert.ok(x.source && x.source_name && x.consulted, x.id);
+});
+
+test('dato dudoso: contradictorio o fiabilidad baja, nunca si es tuyo o pendiente', () => {
+  assert.equal(doubt({status: 'contradictorio', reliability: 'media'}), 'las fuentes se contradicen');
+  assert.equal(doubt({status: 'estimado', reliability: 'baja'}), 'fiabilidad baja');
+  assert.equal(doubt({status: 'estimado', reliability: 'media'}), '');
+  assert.equal(doubt({status: 'usuario', reliability: 'baja'}), '');
+  assert.equal(doubt({status: 'pendiente'}), '');
+});
+
+test('el cálculo avisa de cada dato dudoso que usa', () => {
+  const sc = newScenario(DB.routes.find(r => r.id === 'R_MA_MR'));
+  const avisos = compute(sc).warn.filter(([, t]) => t.startsWith('Dato dudoso')).map(([, t]) => t);
+  assert.ok(avisos.some(t => t.includes('Mauritania') && t.includes('se contradicen')), 'gasóleo de Mauritania');
+  assert.ok(avisos.some(t => t.includes('fiabilidad baja')));
 });
 
 test('seguro: por periodos y gratis si la Carta Verde cubre el país', () => {
@@ -385,6 +400,65 @@ test('gasto de camping rellena el día del diario sin pisar lo puesto a mano', (
   assert.deepEqual(daysWithKm(days).map(x => x.km), [null, 200]);
 });
 
+test('Italia, Balcanes y Turquía: datos con fuente y lugares, ferris y rutas coherentes', () => {
+  const NEW = ['IT', 'SI', 'HR', 'BA', 'RS', 'ME', 'XK', 'AL', 'MK', 'BG', 'GR', 'TR'];
+  for (const c of NEW) {
+    assert.ok(DB.countries[c], `falta ${c}`);
+    const own = DB.data.filter(x => x.country === c);
+    for (const k of ['economia.fx_eur', 'combustible.gasoleo', 'seguros.carta_verde', 'vida.camping_noche']) assert.ok(own.some(x => `${x.category}.${x.key}` === k), `${c}: falta ${k}`);
+    own.filter(x => x.status !== 'pendiente').forEach(x => assert.ok(x.source_name && x.consulted, `${x.id} sin fuente`));
+  }
+  const ids = new Set(DB.places.map(p => p.id));
+  DB.places.forEach(p => assert.ok(DB.countries[p.country], `${p.id}: país ${p.country} desconocido`));
+  DB.ferries.forEach(f => assert.ok(ids.has(f.from) && ids.has(f.to), f.id));
+  DB.routes.forEach(r => r.legs.forEach(([a, b]) => assert.ok(ids.has(a) && ids.has(b), `${r.id}: ${a}-${b}`)));
+  DB.borders.forEach(b => assert.ok(b.source_name && b.url, b.id));
+});
+
+test('UE: Italia de paso no cuenta; con días sí, sin visado ni seguro', () => {
+  const sc = newScenario(DB.routes.find(r => r.id === 'R_TN'));
+  assert.ok(!compute(sc).visited.includes('IT'), 'Génova solo es el puerto');
+  sc.days.IT = 5;
+  const R = compute(sc);
+  assert.ok(R.visited.includes('IT'));
+  assert.equal(R.byCountry.IT.visados || 0, 0);
+  assert.equal(insuranceCost('GR', 40, {greenCard: []}).eur, 0, 'matrícula de la UE');
+  assert.ok(R.byCountry.IT.vida > 0);
+});
+
+test('Balcanes y Turquía: seguro de Kosovo, Carta Verde en Serbia y aviso de antigüedad en Turquía', async () => {
+  const xk = insuranceCost('XK', 45, {greenCard: []});
+  assert.equal(xk.eur, 40, '2 meses de 20 €');
+  assert.equal(insuranceCost('XK', 45, {greenCard: ['XK']}).eur, 40, 'la Carta Verde no vale en Kosovo');
+  assert.equal(insuranceCost('RS', 45, {greenCard: ['RS']}).eur, 0);
+  const R = compute(newScenario(DB.routes.find(r => r.id === 'R_BALC_TR')));
+  assert.ok(['HR', 'ME', 'AL', 'MK', 'BG', 'TR', 'GR', 'IT'].every(c => R.visited.includes(c)));
+  assert.ok(R.warn.some(([, t]) => t.startsWith('Turquía') && t.includes('límite de 20')), 'el Xeito es de 1999');
+  const year = S.vehicle.year; S.vehicle.year = 2020;
+  assert.ok(!compute(newScenario(DB.routes.find(r => r.id === 'R_BALC_TR'))).warn.some(([, t]) => t.includes('límite de 20')), 'un vehículo nuevo no avisa');
+  S.vehicle.year = year;
+  const {crossings, steps} = await import('../js/formalities.js');
+  const xs = crossings(R.legs), st = {nationality: 'ES', greenCard: ['ME', 'AL'], dzEscort: false};
+  const me = steps(xs.find(x => x.to === 'ME'), st), al = steps(xs.find(x => x.to === 'AL'), st);
+  assert.ok(!me.some(s => s.key.endsWith('fx_in')), 'Montenegro usa euros');
+  assert.ok(al.find(s => s.key.endsWith('fx_in')).what.includes('ALL'));
+  assert.ok(al.find(s => s.key.endsWith(':seg')).what.includes('Carta Verde'));
+  const rsxk = DB.borders.find(b => b.a === 'RS' && b.b === 'XK');
+  assert.ok(rsxk.notes.includes('Serbia'));
+});
+
+test('mapas: la suma de tamaños máximos deja margen bajo el límite de 1 GB de GitHub Pages', () => {
+  const cfg = JSON.parse(readFileSync(new URL('../tools/mapas.json', import.meta.url)));
+  const total = Object.values(cfg.countries).reduce((a, c) => a + (c.maxMB ?? cfg.maxMB), 0);
+  assert.ok(total <= 900, `${total} MB de mapas`);
+});
+
+test('Balcanes y Turquía: los datos dudosos avisan con «Dato dudoso»', () => {
+  const R = compute(newScenario(DB.routes.find(r => r.id === 'R_BALC_TR')));
+  assert.ok(R.warn.some(([, t]) => t.startsWith('Dato dudoso (las fuentes se contradicen): Turquía')));
+  assert.ok(R.warn.some(([, t]) => t.startsWith('Dato dudoso (fiabilidad baja): Croacia')), 'camping ACSI');
+});
+
 test('recambios Iveco: cada ficha tiene fuente con URL y los 6 países del Norte de África tienen resumen', () => {
   for (const w of DB.workshops) {
     assert.ok(w.name && w.country && w.kind, w.id);
@@ -409,13 +483,13 @@ test('talleres de OpenStreetMap: tipo, Iveco y enlace', async () => {
   assert.equal(w[1].url, 'https://www.openstreetmap.org/way/2');
 });
 
-test('avisos ⚠: fuentes contradictorias o dudosas', async () => {
-  const {doubt} = await import('../js/components.js');
-  assert.match(String(doubt({warning: 'Dos fuentes distintas'})), /⚠ Dos fuentes distintas/);
-  assert.match(String(doubt({status: 'contradictorio'})), /no coinciden/);
-  assert.match(String(doubt({reliability: 'baja'})), /Fiabilidad baja/);
-  assert.equal(String(doubt({reliability: 'alta', status: 'confirmado'})), '');
-  assert.equal(String(doubt({warning: 'x', status: 'usuario'})), '');
+test('talleres: aviso «Dato dudoso» con el motivo y el aviso concreto', async () => {
+  const {doubtNote} = await import('../js/components.js');
+  assert.equal(String(doubtNote({warning: 'Dos fuentes distintas', reliability: 'media'})), '<div class="warn">Dato dudoso. Dos fuentes distintas</div>');
+  assert.match(String(doubtNote({status: 'contradictorio'})), /Dato dudoso: las fuentes se contradicen\. Compruébalo/);
+  assert.match(String(doubtNote({reliability: 'baja', warning: 'Llama antes.'})), /fiabilidad baja\. Llama antes\./);
+  assert.equal(String(doubtNote({reliability: 'alta', status: 'confirmado'})), '');
+  assert.equal(String(doubtNote({warning: 'x', status: 'usuario'})), '');
   assert.match(DB.workshops.find(w => w.id === 'W_EG_ARM').warning, /FAMCO/);
   assert.equal(DB.data.find(d => d.id === 'EG.mantenimiento.iveco').status, 'contradictorio');
 });

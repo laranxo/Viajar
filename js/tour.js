@@ -5,7 +5,7 @@
 export const TUTORIALS = {
   inicio: {title: 'Primeros pasos', steps: [
     {tab: 'panel', text: 'Bienvenido a Xeito Overland. En 2 minutos verás cómo preparar un viaje: vehículo, ruta, combustible y presupuesto. Puedes salir cuando quieras con ✕.'},
-    {tab: 'panel', sel: '#scnSel', text: 'Este es el escenario activo: una versión del viaje. Vienen 4 rutas base del Norte de África; todo lo que ves se calcula para el escenario elegido aquí.'},
+    {tab: 'panel', sel: '#scnSel', text: 'Este es el escenario activo: una versión del viaje. Vienen 5 rutas base (4 del Norte de África y 1 por los Balcanes y Turquía); todo lo que ves se calcula para el escenario elegido aquí.'},
     {tab: 'vehiculo', sel: '#vehSel', text: 'Primero, el vehículo. Puedes tener varios y elegir el activo. «Duplicar» copia el actual para cambiar solo lo que difiera.'},
     {tab: 'vehiculo', sel: 'input[data-k=cons]', text: 'Consumo de referencia en carretera convencional, en litros cada 100 km. La app lo multiplica por el factor de cada tipo de vía.'},
     {tab: 'vehiculo', sel: 'input[data-ch=tanks]', text: 'Depósitos separados por +. La capacidad útil es la suma menos la reserva: es lo que decide si llegas a la siguiente gasolinera.'},
