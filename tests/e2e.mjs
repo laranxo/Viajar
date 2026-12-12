@@ -181,6 +181,48 @@ try {
     }
   });
 
+  await ok('copia de seguridad: sin clave ORS, restaurar valida el archivo y se puede deshacer', async () => {
+    await go('ajustes');
+    await page.fill('[data-ch=orsKey]', 'clave-secreta'); await page.dispatchEvent('[data-ch=orsKey]', 'change'); await page.waitForTimeout(200);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=backupDownload]')]);
+    const text = await readFile(await dl.path(), 'utf8'), copy = JSON.parse(text);
+    assert.ok(!text.includes('clave-secreta'), 'la clave no va en la copia');
+    const count = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.length), before = await count();
+    // un diario compartido no es una copia: no se toca nada
+    await page.setInputFiles('#imp', {name: 'diario.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({type: 'xeito-diario', journal: {id: 'x'}}))});
+    await page.waitForFunction(() => /diario compartido/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
+    assert.equal(await count(), before);
+    // copia válida sin apuntes: se restaura, se conserva la clave del móvil y «Deshacer» recupera lo anterior
+    await page.setInputFiles('#imp', {name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({...copy, expenses: []}))});
+    await page.waitForSelector('[data-act=backupUndo]', {timeout: 5000});
+    assert.equal(await count(), 0);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.orsKey), 'clave-secreta');
+    await page.click('[data-act=backupUndo]'); await page.waitForTimeout(400);
+    assert.equal(await count(), before);
+    assert.equal(await page.locator('[data-act=backupUndo]').count(), 0);
+  });
+
+  await ok('errores visibles: un fallo se avisa y queda apuntado en Ajustes', async () => {
+    await go('ajustes');
+    assert.match(await page.textContent('#stInfo'), /Datos protegidos|podría borrar/);
+    await page.evaluate(async () => {
+      (await import('./js/events.js')).on('click', 'e2eFallo', () => { throw new Error('fallo de prueba'); });
+      document.querySelector('#main').insertAdjacentHTML('beforeend', '<button data-act="e2eFallo">x</button>');
+    });
+    await page.click('[data-act=e2eFallo]');
+    await page.waitForFunction(() => /fallo de prueba/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
+    await go('panel'); await go('ajustes');
+    assert.match(await page.textContent('main'), /Errores apuntados \(\d+\)/);
+    await page.click('details:has([data-act=errClear]) summary'); await page.click('[data-act=errClear]'); await page.waitForTimeout(200);
+    assert.match(await page.textContent('main'), /Sin errores apuntados/);
+  });
+
+  await ok('mantenimiento: cada campo de las tareas tiene su etiqueta', async () => {
+    await go('mantenimiento');
+    const sinEtiqueta = await page.$$eval('main input:not([type=hidden]):not([hidden]), main select, main textarea', l => l.filter(e => !e.labels?.length && !e.getAttribute('aria-label') && !e.title).length);
+    assert.equal(sinEtiqueta, 0);
+  });
+
   await ok('apariencia: claro, oscuro y como el sistema; se mantiene al recargar', async () => {
     await page.emulateMedia({colorScheme: 'dark'});
     const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);

@@ -32,13 +32,13 @@ export function view() {
     <summary><span class="dot ${cls}" title="${txt}"></span>${t.svc ? html`<span class="svc">${t.svc}</span>` : ''}<span class="tn">${t.name.split(':')[0]}</span><span class="tl">${s.left != null ? (s.left <= 0 ? `${fmt(-s.left)} km pasado` : `${fmt(s.left)} km`) : s.daysLeft != null ? `${s.daysLeft} días` : txt}</span></summary>
     ${t.name.includes(':') ? html`<p class="small">${t.name.split(':').slice(1).join(':').trim()}</p>` : ''}
     <div class="row tight">
-      <div><label>Último (km)</label><input type="number" inputmode="numeric" data-ch="mTask" data-id="${t.id}" data-k="lastKm" value="${t.lastKm ?? ''}"></div>
-      <div><label>Fecha</label><input type="date" data-ch="mTask" data-id="${t.id}" data-k="lastDate" value="${t.lastDate || ''}"></div>
-      <div><label>Cada (km)${t.oil && m.sulphur ? ' ×½' : ''}</label><input type="number" inputmode="numeric" data-ch="mTask" data-id="${t.id}" data-k="every" value="${t.every ?? ''}"></div>
-      <div><label>o cada (meses)</label><input type="number" inputmode="numeric" data-ch="mTask" data-id="${t.id}" data-k="months" value="${t.months ?? ''}"></div>
+      <div><label for="mt_${t.id}_lastKm">Último (km)</label><input type="number" inputmode="numeric" data-ch="mTask" data-id="${t.id}" id="mt_${t.id}_lastKm" data-k="lastKm" value="${t.lastKm ?? ''}"></div>
+      <div><label for="mt_${t.id}_lastDate">Fecha</label><input type="date" data-ch="mTask" data-id="${t.id}" id="mt_${t.id}_lastDate" data-k="lastDate" value="${t.lastDate || ''}"></div>
+      <div><label for="mt_${t.id}_every">Cada (km)${t.oil && m.sulphur ? ' ×½' : ''}</label><input type="number" inputmode="numeric" data-ch="mTask" data-id="${t.id}" id="mt_${t.id}_every" data-k="every" value="${t.every ?? ''}"></div>
+      <div><label for="mt_${t.id}_months">o cada (meses)</label><input type="number" inputmode="numeric" data-ch="mTask" data-id="${t.id}" id="mt_${t.id}_months" data-k="months" value="${t.months ?? ''}"></div>
     </div>
     <p class="small">${s.nextKm != null ? html`Próximo a los <b>${fmt(s.nextKm)} km</b> (intervalo ${fmt(interval(t, m))} km). ` : ''}${s.due ? html`Por fecha: ${s.due.toLocaleDateString('es-ES')}. ` : ''}</p>
-    <label>Recambios y fluidos</label><textarea rows="2" data-ch="mTask" data-id="${t.id}" data-k="parts">${t.parts || ''}</textarea>
+    <label for="mt_${t.id}_parts">Recambios y fluidos</label><textarea rows="2" data-ch="mTask" data-id="${t.id}" id="mt_${t.id}_parts" data-k="parts">${t.parts || ''}</textarea>
     <p class="small muted">${t.svc ? `Servicio ${t.svc} · ` : ''}${t.src || 'Tarea tuya'}${t.parts && t.svc ? ' · recambios: Repuestos_overland_Xeito.xlsx' : ''}</p>
     <div class="row tight"><button class="sm pri" data-act="mDone" data-id="${t.id}">Hecho hoy</button><button class="sm" data-act="mDel" data-id="${t.id}">Quitar</button></div>
   </details>`; })}

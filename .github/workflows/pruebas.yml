@@ -1,0 +1,33 @@
+# Pruebas en cada PR y en cada push a main: npm test (unitarias), npm run check (sintaxis) y npm run e2e (la app en Chromium).
+# Gratis en GitHub Actions. Los mapas (maps/, cientos de MB) no se descargan: la prueba del mapa propio se omite sola.
+name: Pruebas
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/maps/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unitarias y sintaxis
+        run: npm test && npm run check
+      - name: Navegador para las pruebas de pantalla
+        run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
+      - name: Pruebas de pantalla (e2e)
+        run: npm run e2e

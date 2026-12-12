@@ -102,6 +102,7 @@ Sin dependencias ni paso de compilación: módulos ES nativos que el navegador c
 | `js/calc.js` | Motor de cálculo: consumo, repostajes (`simulateFuel`), presupuesto (`compute`). No toca la página |
 | `js/geo.js`, `js/online.js`, `js/gpx.js` | Distancias y ferris; servicios en línea (divisas, OSRM, ORS, Nominatim); GPX/KML |
 | `js/html.js`, `js/components.js` | Plantillas `html\`...\`` que escapan todo por defecto; piezas de interfaz reutilizables |
+| `js/store.js`, `js/errors.js` | Guardado en IndexedDB (un fallo se avisa, nunca se calla), almacenamiento persistente y espacio libre; registro de errores visible en Ajustes › Datos en el móvil |
 | `js/events.js` | Registro de acciones: `on('click', 'nombre', fn)` atiende a `data-act="nombre"`; `data-ch` para cambios y `data-sub` para formularios |
 | `js/install.js` | Service worker, botón «Instalar app», versión (`VERSION`) y actualizaciones con pregunta |
 | `js/help.js`, `js/tour.js`, `js/views/guia.js` | Ayuda por pantalla, tutoriales guiados (pasos con pestaña + selector) y guía completa |
@@ -116,6 +117,8 @@ npm run e2e      # pruebas de pantalla en Chromium a tamaño de móvil, sin red 
 npm run check    # sintaxis de todos los módulos
 npm run serve    # servidor local en http://localhost:8765
 ```
+
+GitHub Actions (`.github/workflows/pruebas.yml`) pasa `npm test`, `npm run check` y `npm run e2e` en cada PR y en cada push a `main`, sin descargar los mapas.
 
 ## Regenerar la base de datos
 ```
