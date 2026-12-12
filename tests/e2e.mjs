@@ -149,6 +149,29 @@ try {
     assert.match(await page.textContent('main'), /Conexiones/);
   });
 
+  await ok('apariencia: claro, oscuro y como el sistema; se mantiene al recargar', async () => {
+    await page.emulateMedia({colorScheme: 'dark'});
+    const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    await go('datos');
+    assert.equal(await page.locator('[data-act=theme][aria-pressed=true]').getAttribute('data-v'), 'sistema');
+    const sysDark = await bg();
+    await page.click('[data-act=theme][data-v=claro]'); await page.waitForTimeout(200);
+    const light = await bg();
+    assert.notEqual(light, sysDark);
+    await page.reload(); await page.waitForTimeout(500);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.tema), 'claro');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.modo), 'claro');
+    assert.equal(await bg(), light);
+    await page.click('[data-act=theme][data-v=oscuro]'); await page.waitForTimeout(200);
+    assert.equal(await bg(), sysDark);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.modo), 'oscuro');
+    await page.click('[data-act=theme][data-v=sistema]'); await page.waitForTimeout(200);
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.tema), undefined);
+    await page.emulateMedia({colorScheme: 'light'}); await page.waitForTimeout(200);
+    assert.equal(await bg(), light, 'sigue al sistema cuando este cambia');
+    assert.equal(await page.evaluate(() => document.documentElement.dataset.modo), 'claro');
+  });
+
   await ok('importar CSV de otra app con vista previa', async () => {
     await go('gastos');
     const before = await page.evaluate(async () => (await import('./js/model.js')).S.expenses.length);

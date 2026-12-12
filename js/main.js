@@ -27,6 +27,7 @@ import * as fronteras from './views/fronteras.js';
 import {openHelp} from './help.js';
 import {refreshTour, tourActive, startTour} from './tour.js';
 import {html} from './html.js';
+import {initTheme} from './theme.js';
 
 const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia};
 let current = null;
@@ -101,5 +102,6 @@ async function start() {
   render();
   if (navigator.onLine) updateAll(false, render);
 }
+initTheme();
 initInstall();
 start();
