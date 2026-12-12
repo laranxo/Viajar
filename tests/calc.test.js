@@ -226,7 +226,7 @@ test('mantenimiento: el plan R alarga los intervalos y el aviso cae en su tramo'
   assert.equal(due[0].where, 'B → C');
 });
 
-import {tripNow, kmBefore} from '../js/trip.js';
+import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow, FERRY_SLACK} from '../js/trip.js';
 
 test('en ruta: km hechos, gasolinera siguiente y aviso si no llegas', () => {
   const sc = newScenario(DB.routes.find(r => r.id === 'R_TRANS'));
@@ -238,6 +238,52 @@ test('en ruta: km hechos, gasolinera siguiente y aviso si no llegas', () => {
   assert.equal(T.km, kmBefore(R.legs, mid));
   assert.ok(Math.abs(T.km + T.left - R.kmTotal) < 1e-6);
   if (T.need > 0) assert.equal(T.fuelState, 'no'); // con solo la reserva no se llega a ningún sitio
+});
+
+test('en ruta avanza con el cuentakilómetros: tramo, ferri y desvío', () => {
+  const leg = (km, terrain = 'asfalto') => ({km, liters: km / 4, l: {terrain}});
+  const legs = [leg(100), leg(200), leg(0, 'ferry'), leg(300)];
+  const now = odo => ({odo, date: 'x'});
+  assert.deepEqual(position(legs, {i: 0}, now(5000)), {i: 0, km: 0, auto: false, held: false}, 'sin cuentakilómetros de partida, a mano');
+  assert.deepEqual(position(legs, {i: 1}, null), {i: 1, km: 100, auto: false, held: false});
+  assert.equal(position(legs, {i: 0, odo: 1000}, now(1050)).i, 0);
+  assert.equal(position(legs, {i: 0, odo: 1000}, now(1100)).i, 1, 'al completar los km del tramo pasa al siguiente');
+  const port = position(legs, {i: 0, odo: 1000}, now(1300));
+  assert.deepEqual([port.i, port.held], [2, false], 'en el puerto: el ferri');
+  const near = position(legs, {i: 0, odo: 1000}, now(1300 + FERRY_SLACK - 1));
+  assert.deepEqual([near.i, near.held], [2, true], 'cerca del puerto no lo da por cruzado, pero avisa');
+  assert.equal(position(legs, {i: 0, odo: 1000}, now(1300 + FERRY_SLACK)).i, 3, 'lejos del puerto, cruzado');
+  assert.equal(position(legs, {i: 2, odo: 1300}, now(1310)).i, 2, 'elegido a mano el ferri, se queda en él');
+  // desvío: eliges el tramo 1 con el cuentakilómetros en 2000 y se cuenta desde ahí
+  const d = position(legs, {i: 1, odo: 2000}, now(2150));
+  assert.deepEqual([d.i, d.km], [1, 250]);
+  assert.equal(position(legs, {i: 0, odo: 1000}, now(900)).km, 0, 'un cuentakilómetros menor no hace retroceder');
+  assert.equal(position(legs, {i: 0, odo: 1000}, now(9000)).km, 600, 'no pasa de los km de la ruta');
+});
+
+test('cuentakilómetros del diario: el último, el de salida y los litros estimados', () => {
+  const days = [{date: '2027-01-03', odo: 1500}, {date: '2027-01-01', odo: 1000}, {date: '2027-01-02', odo: null}, {date: '2027-01-04', odo: 1400}];
+  assert.deepEqual(lastOdo(days), {odo: 1500, date: '2027-01-03'}, 'el mayor, aunque haya una fecha posterior con menos');
+  assert.equal(lastOdo([{date: 'a'}]), null);
+  assert.deepEqual(startOdo(days, '2027-01-03'), {odo: 1000, date: '2027-01-01'}, 'el último antes de salir');
+  assert.deepEqual(startOdo(days, '2026-12-01'), {odo: 1000, date: '2027-01-01'}, 'sin días antes, el primero');
+  const fill = odo => ({cat: 'combustible', full: true, odo});
+  assert.equal(fuelNow({fuel: null}, [], {odo: 10}, 0.25, 400), null, 'sin datos, la simulación');
+  assert.deepEqual(fuelNow({fuel: null}, [fill(1000), {cat: 'combustible', full: false, odo: 1200}], {odo: 1100}, 0.25, 400), {fuel: 400, odo: 1000, from: 'lleno', used: 25, liters: 375});
+  assert.equal(fuelNow({fuel: 200, odo: 1050}, [fill(1000)], {odo: 1100}, 0.25, 400).liters, 187.5, 'a mano después del lleno: manda lo apuntado');
+  assert.equal(fuelNow({fuel: 200, odo: 900}, [fill(1000)], {odo: 1000}, 0.25, 400).from, 'lleno', 'un lleno posterior manda');
+  assert.equal(fuelNow({fuel: 200, odo: null}, [fill(1000)], {odo: 1000}, 0.25, 400).from, 'lleno', 'litros sin cuentakilómetros: el lleno con km es posterior');
+  assert.equal(fuelNow({fuel: 50}, [], {odo: 1000}, 1, 400).liters, 50, 'sin cuentakilómetros no se descuenta nada');
+});
+
+test('en ruta a mitad de tramo: km, litros hasta la gasolinera y lo que queda', () => {
+  const sc = newScenario(DB.routes.find(r => r.id === 'R_TRANS'));
+  const R = compute(sc), usable = R.cap - S.vehicle.reserve;
+  const i = R.legs.findIndex(r => r.l.terrain !== 'ferry' && r.km > 50), k0 = kmBefore(R.legs, i);
+  const A = tripNow(R, i, R.cap, usable), B = tripNow(R, i, R.cap, usable, [], [], k0 + 40);
+  assert.equal(B.km - A.km, 40);
+  assert.ok(Math.abs(B.left - (A.left - 40)) < 1e-6);
+  if (A.fuelNext === B.fuelNext && A.need != null) assert.ok(Math.abs(A.need - B.need - 40 * R.legs[i].liters / R.legs[i].km) < 1e-6, 'los litros del trozo hecho ya no hacen falta');
 });
 
 import {realConsumption} from '../js/consumo.js';

@@ -1,49 +1,81 @@
 // En ruta: la pantalla del día. Dónde estás, siguiente parada, gasóleo, frontera y mantenimiento.
+// Avanza sola con el cuentakilómetros que apuntas en Hoy; el tramo se puede elegir a mano si te desvías.
 import {html} from '../html.js';
-import {S, TERRAINS, scn, cname} from '../model.js';
+import {S, TERRAINS, scn, cname, journal} from '../model.js';
 import {compute} from '../calc.js';
 import {checklist} from '../formalities.js';
 import {tripDue} from '../maint.js';
 import {stationFor, MONTHS} from '../climate.js';
+import {daysOf, entriesOf} from '../journal.js';
 import {kpi, options} from '../components.js';
 import {on, commit} from '../events.js';
-import {fmt, sum} from '../util.js';
-import {tripNow} from '../trip.js';
+import {fmt} from '../util.js';
+import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow} from '../trip.js';
 
-/** Posición guardada por escenario: tramo en el que estás y litros en el depósito. */
-const pos = () => { const id = scn().id; S.trip ??= {}; return (S.trip[id] ??= {i: 0, fuel: null}); };
+/**
+ * Lo guardado por escenario: tramo elegido (i) y cuentakilómetros al elegirlo (odo), y los litros
+ * que apuntaste (fuel) con el cuentakilómetros de ese momento (fuelOdo).
+ */
+const saved = () => { const id = scn().id; S.trip ??= {}; return (S.trip[id] ??= {i: 0, fuel: null}); };
+/** Último cuentakilómetros del diario activo. */
+const odoNow = () => lastOdo(daysOf(journal().id));
+
+/** Dónde estás: el tramo elegido más lo recorrido desde entonces según el cuentakilómetros. */
+function where(R, P) {
+  const now = odoNow();
+  // sin tramo elegido con cuentakilómetros, se cuenta desde la salida
+  const from = P.odo > 0 ? P : P.i ? {i: P.i} : {i: 0, odo: startOdo(daysOf(journal().id), S.settings.start)?.odo};
+  return {...position(R.legs, from, now), now, from};
+}
 
 export function view() {
-  const R = compute(scn()), V = S.vehicle, P = pos();
+  const R = compute(scn()), V = S.vehicle, P = saved();
   if (!R.legs.length) return html`<h1>En ruta</h1><p class="muted">Este escenario no tiene tramos.</p>`;
-  const i = Math.min(P.i, R.legs.length - 1), usable = R.cap - (+V.reserve || 0);
-  const fuel = P.fuel ?? (i ? R.legs[i - 1].fuelEnd : R.fuel0);
+  const W = where(R, P), i = W.i, usable = R.cap - (+V.reserve || 0), rate = R.kmTotal ? R.litersTotal / R.kmTotal : 0;
+  const real = fuelNow({fuel: P.fuel, odo: P.fuelOdo}, entriesOf(journal().id).filter(e => e.cat === 'combustible'), W.now, rate, R.cap);
+  const plan = Math.max(0, (i ? R.legs[i - 1].fuelEnd : R.fuel0) - (W.km - kmBefore(R.legs, i)) * rate);
+  const fuel = real ? real.liters : plan;
   const due = V.maint?.tasks?.length && V.maint.odo != null ? tripDue(V.maint, R.legs, S.settings.start, R.cal.at(-1)?.to) : [];
-  const T = tripNow(R, i, fuel, usable, checklist(R.legs), due), L = T.leg;
+  const T = tripNow(R, i, fuel, usable, checklist(R.legs), due, W.km), L = T.leg;
   const st = stationFor(L.A), month = new Date().getMonth();
   const FS = {ok: ['ok', 'Llegas con margen'], justo: ['warn', 'Llegas justo: llena aquí'], no: ['bad', 'No llegas: llena aquí o lleva bidones']};
   return html`<h1>En ruta</h1>
   <div class="card mgrid">
-    <div><label for="tr_l">Litros ahora</label><input id="tr_l" type="number" inputmode="numeric" data-ch="tripFuel" value="${P.fuel ?? ''}" placeholder="${fmt(fuel)}"></div>
+    <div><label for="tr_l">Litros ahora</label><input id="tr_l" type="number" inputmode="numeric" data-ch="tripFuel" value="${real?.from === 'a mano' && !real.used ? P.fuel : ''}" placeholder="${fmt(fuel)}"></div>
     <div><label for="tr_i">Estoy en</label><select id="tr_i" data-ch="tripLeg">${options(R.legs.map((r, k) => [String(k), `${k + 1}. ${r.A.name}`]), String(i))}</select></div>
     <div class="btns"><button class="sm" data-act="tripMove" data-d="-1" ${i ? '' : 'disabled'}>◀ Anterior</button><button class="sm pri" data-act="tripMove" data-d="1" ${i < R.legs.length - 1 ? '' : 'disabled'}>Llegué ▶</button></div>
   </div>
+  ${odoNote(R, W)}
   <div class="kpis">
     ${kpi(fmt(T.km) + ' km', `hechos · quedan ${fmt(T.left)} km`)}
     ${kpi(T.range != null ? fmt(T.range) + ' km' : '—', `autonomía con ${fmt(fuel)} l`)}
   </div>
+  <p class="small muted">Litros: ${real ? real.from === 'lleno' ? `último lleno apuntado (cuentakilómetros ${fmt(real.odo)})` : 'los que apuntaste aquí' : 'los de la simulación del escenario'}${real?.used ? `, menos ${fmt(real.used)} l gastados desde entonces al consumo medio de la ruta (estimado)` : ''}.</p>
   <h2>Siguiente: ${L.B.name} <span class="small muted">· ${cname(L.B.country)}</span></h2>
-  <p>${L.l.terrain === 'ferry' ? html`⛴ Ferri${L.ferryEur ? ` · ${fmt(L.ferryEur)} €` : ''}` : html`${fmt(L.km)} km · ${TERRAINS[L.l.terrain]} · ${fmt(L.liters)} l${L.toll ? ` · peaje ${fmt(L.toll, 2)} €` : ''}`}</p>
+  <p>${L.l.terrain === 'ferry' ? html`⛴ Ferri${L.ferryEur ? ` · ${fmt(L.ferryEur)} €` : ''}` : html`${fmt(L.km)} km · ${TERRAINS[L.l.terrain]} · ${fmt(L.liters)} l${L.toll ? ` · peaje ${fmt(L.toll, 2)} €` : ''}${W.auto ? ` · quedan ${fmt(Math.max(0, kmBefore(R.legs, i + 1) - T.km))} km` : ''}`}</p>
   <h2>Gasóleo</h2>
   ${T.fuelNext ? html`<div class="warn ${FS[T.fuelState]?.[0] === 'bad' ? 'bad' : FS[T.fuelState]?.[0] === 'ok' ? 'info' : ''}"><b>${FS[T.fuelState]?.[1] || ''}</b>. Próxima gasolinera segura: <b>${T.fuelNext.name}</b> a ${fmt(T.toFuel)} km (${fmt(T.need)} l).</div>` : html`<p class="muted">No hay más gasolineras seguras registradas en la ruta.</p>`}
   <h2>Próxima frontera</h2>
-  ${T.nextBorder ? html`<p>${T.nextBorder.via === 'ferri' ? '⛴' : '🛂'} ${cname(T.nextBorder.from)} → ${cname(T.nextBorder.to)} · ${T.nextBorder.A.name} → ${T.nextBorder.B.name} · a ${fmt(sum(R.legs.slice(i, T.nextBorder.i).filter(r => r.l.terrain !== 'ferry').map(r => r.km)))} km · trámites ${T.nextBorder.done}/${T.nextBorder.steps.length} <a href="#fronteras">ver</a></p>` : html`<p class="muted">No quedan fronteras.</p>`}
+  ${T.nextBorder ? html`<p>${T.nextBorder.via === 'ferri' ? '⛴' : '🛂'} ${cname(T.nextBorder.from)} → ${cname(T.nextBorder.to)} · ${T.nextBorder.A.name} → ${T.nextBorder.B.name} · a ${fmt(Math.max(0, kmBefore(R.legs, T.nextBorder.i) - T.km))} km · trámites ${T.nextBorder.done}/${T.nextBorder.steps.length} <a href="#fronteras">ver</a></p>` : html`<p class="muted">No quedan fronteras.</p>`}
   <h2>Mantenimiento</h2>
   ${!V.maint?.tasks?.length || V.maint.odo == null ? html`<p class="muted">Apunta los km y el último cambio de cada tarea en <a href="#mantenimiento">Mantenimiento</a>.</p>`
     : T.maint.length || T.overdue.length ? html`<ul class="dense">${T.overdue.map(x => html`<li class="bad">Pasado: ${x.t.name.split(':')[0]}</li>`)}${T.maint.map(x => html`<li>${x.inKm <= 0 ? 'Ahora' : `En ${fmt(x.inKm)} km`}: ${x.t.name.split(':')[0]}</li>`)}</ul>` : html`<p class="muted">Nada pendiente en lo que queda de viaje.</p>`}
   ${st ? html`<h2>Clima en ${st.name} (${MONTHS[month]})</h2><p>Máx. media ${fmt(st.tmax[month], 1)} °C · mín. media ${fmt(st.tmin[month], 1)} °C</p>` : ''}`;
 }
 
-on('change', 'tripLeg', el => { const P = pos(); P.i = +el.value; P.fuel = null; return commit(); });
-on('change', 'tripFuel', el => { pos().fuel = el.value === '' ? null : +el.value; return commit(); });
-on('click', 'tripMove', el => { const P = pos(); P.i = Math.max(0, P.i + +el.dataset.d); P.fuel = null; return commit(); });
+/** De dónde sale la posición: el cuentakilómetros de Hoy (con sus avisos) o el tramo elegido a mano. */
+function odoNote(R, W) {
+  if (!W.now) return html`<p class="small muted">Elige el tramo a mano o apunta el cuentakilómetros en <a href="#hoy">Hoy</a>: con él, En ruta avanza sola.</p>`;
+  if (!W.auto) return html`<div class="warn info">Para que avance sola con el cuentakilómetros (${fmt(W.now.odo)} km el ${W.now.date}), vuelve a elegir en «Estoy en» el tramo en el que estás.</div>`;
+  const done = W.km - kmBefore(R.legs, W.from.i);
+  return html`<p class="small muted">Avanza sola con el cuentakilómetros de <a href="#hoy">Hoy</a>: ${fmt(W.now.odo)} km el ${W.now.date}, ${fmt(done)} km desde ${R.legs[W.from.i].A.name}. Si te desvías del plan, elige el tramo a mano.</p>
+  ${W.held ? html`<div class="warn">Hay un ferri en medio y el cuentakilómetros no sabe si ya embarcaste: si ya cruzaste, pulsa «Llegué ▶».</div>` : ''}
+  ${W.km >= kmBefore(R.legs, R.legs.length) ? html`<div class="warn">El cuentakilómetros ya pasa de los km de la ruta: si te has desviado, elige el tramo a mano.</div>` : ''}`;
+}
+
+/** Elegir el tramo a mano (o «Llegué»): desde ahí se cuenta con el cuentakilómetros de ahora; los litros vuelven a la simulación. */
+function place(i) { const P = saved(); P.i = i; P.odo = odoNow()?.odo ?? null; P.fuel = P.fuelOdo = null; return commit(); }
+
+on('change', 'tripLeg', el => place(+el.value));
+on('change', 'tripFuel', el => { const P = saved(); P.fuel = el.value === '' ? null : +el.value; P.fuelOdo = odoNow()?.odo ?? null; return commit(); });
+on('click', 'tripMove', el => place(Math.max(0, where(compute(scn()), saved()).i + +el.dataset.d)));

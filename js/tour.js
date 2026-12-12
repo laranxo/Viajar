@@ -48,14 +48,13 @@ export const TUTORIALS = {
   ]},
   enruta: {title: 'Usar la app durante el viaje', steps: [
     {tab: 'enruta', sel: '#secs', text: 'Abajo, las 5 secciones: Ruta, Viaje, Dinero, Vehículo y Datos. Arriba, las pantallas de la sección.'},
-    {tab: 'enruta', sel: '#tr_i', text: 'La parada donde estás. Al llegar a la siguiente, pulsa «Llegué ▶».'},
+    {tab: 'enruta', sel: '#tr_i', text: 'El tramo donde estás. Avanza solo con el cuentakilómetros que apuntas en Hoy; si te desvías, elígelo a mano o pulsa «Llegué ▶».'},
     {tab: 'enruta', sel: '#tr_l', text: 'Los litros que llevas, si los sabes. Si no, se usan los de la simulación.'},
     {tab: 'enruta', sel: '.kpis', text: 'Km hechos, los que quedan y tu autonomía real con lo que llevas.'}
   ]},
   diario: {title: 'Diario del viaje', steps: [
     {tab: 'diario', sel: '#j_sel', text: 'Un diario por viaje. «＋ Diario» crea otro; todo lo que apuntes va al activo.'},
-    {tab: 'diario', sel: '#d_odo', text: 'Cada día, los km del cuentakilómetros: la app calcula los km del día y por país.'},
-    {tab: 'diario', sel: '[data-act=daySpot]', text: '📍 guarda dónde dormís con el GPS del móvil. Luego salen en el mapa y en el GPX.'},
+    {tab: 'diario', sel: '[data-act=dayEdit]', text: 'Cada día se apunta en Hoy: km del cuentakilómetros, dónde dormís y 📍. Para corregir uno pasado, toca ✎ en su fila.'},
     {tab: 'diario', sel: '.chart-cfg', text: 'Configura cada gráfico: qué (gastos, ingresos, balance), cómo agrupar y la medida.'},
     {tab: 'diario', sel: '[data-act=jXlsx]', text: 'Descarga todo en Excel para analizarlo a vuestro aire.'}
   ]},

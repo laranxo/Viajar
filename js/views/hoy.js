@@ -129,9 +129,12 @@ on('submit', 'hoyDay', () => {
     place: {name: $('#h_name').value.trim(), kind: $('#h_kind').value, ...(spot || {})}, notes: $('#h_n').value.trim()});
   bumpOdo(odo, date);
   spot = null;
-  toast(`Día guardado${odo ? '' : '. Pon el cuentakilómetros para tener los km del día'}.`);
+  toast(odo ? 'Día guardado. En ruta avanza con estos km.' : 'Día guardado. Pon el cuentakilómetros para tener los km del día.');
   return commit();
 });
+
+/** Abre Hoy en otra fecha (desde Diario, para corregir un día pasado). */
+export function openDay(d) { date = d || null; spot = null; }
 
 /** Al salir de la pantalla, la próxima vez vuelve a abrir en el día de hoy. */
 export function leave() { date = null; spot = null; }

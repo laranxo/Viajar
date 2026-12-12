@@ -1,10 +1,11 @@
-// Diario de viaje: diarios separados, registro de cada día (km y pernocta), resumen, gráficos configurables y exportación.
+// Diario de viaje: diarios separados, días registrados (se apuntan y corrigen en Hoy), resumen, gráficos configurables y exportación.
 import {html} from '../html.js';
 import {S, journal, cname, save} from '../model.js';
-import {kpi, options, countryOptions, chart} from '../components.js';
+import {kpi, options, chart} from '../components.js';
+import {openDay} from './hoy.js';
 import {on, commit, render} from '../events.js';
-import {$, eur, fmt, today, uid, toast, download, here} from '../util.js';
-import {GROUPS, METRICS, KINDS, SLEEP, INCOME_CATS, PAY, expenseCats, catName, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, saveDay, bumpOdo, daily, averages} from '../journal.js';
+import {$, eur, fmt, today, uid, toast, download} from '../util.js';
+import {GROUPS, METRICS, KINDS, SLEEP, INCOME_CATS, PAY, expenseCats, catName, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, daily, averages} from '../journal.js';
 import {realConsumption} from '../consumo.js';
 import {xlsx} from '../xlsx.js';
 import {toGpx} from '../gpx.js';
@@ -12,13 +13,11 @@ import {trackPoints, trackSegments, trackSummary, trackLines, pointText, TRACK_L
 import {traceTrack} from '../online.js';
 
 const UNIT = {total: '€', perDay: '€/día', pct: '%'};
-let newName = false, spot = null;
+let newName = false;
 
 export function view() {
   const J = journal(), E = entriesOf(J.id), D = daysOf(J.id), M = summary(E, D), st = S.settings;
   const charts = st.charts ??= defaultCharts();
-  const lastDay = daysWithKm(D).at(-1);
-  const lastCountry = lastDay?.country || E.at(-1)?.country || 'MA';
   return html`<h1>Diario <span class="small muted">· ${J.name}</span></h1>
   <div class="card mgrid">
     <div><label for="j_sel">Diario</label><select id="j_sel" data-ch="jSel">${options(S.journals.map(j => [j.id, j.name]), J.id)}</select></div>
@@ -26,18 +25,6 @@ export function view() {
     <div class="btns"><button class="sm" data-act="jNew">＋ Diario</button>${S.journals.length > 1 ? html`<button class="sm" data-act="jDel" aria-label="Borrar diario">✕</button>` : ''}</div>
   </div>
   ${newName ? html`<form class="card btns" data-sub="jAdd"><input id="j_name" placeholder="Nombre, p. ej. Norte de África 2027" required><button class="pri sm">Crear</button></form>` : ''}
-
-  <h2>Registrar un día</h2>
-  <form id="dayf" class="card" data-sub="dayAdd"><div class="row">
-    <div><label for="d_date">Fecha</label><input type="date" id="d_date" value="${today()}" required></div>
-    <div><label for="d_odo">Km del cuentakilómetros</label><input type="number" inputmode="numeric" id="d_odo" placeholder="${lastDay?.odo || ''}"></div>
-    <div><label for="d_c">País</label><select id="d_c">${countryOptions(lastCountry)}</select></div>
-    <div><label for="d_kind">Dormimos en</label><select id="d_kind">${options(Object.entries(SLEEP))}</select></div>
-    <div><label for="d_name">Sitio</label><input id="d_name" placeholder="Nombre del camping o lugar"></div>
-    <div><label>Ubicación</label><button type="button" class="sm" data-act="daySpot">📍 ${spot ? `${spot.lat}, ${spot.lon}` : 'Tomar del móvil'}</button></div>
-    <div class="wide-field"><label for="d_n">Nota del día</label><input id="d_n"></div>
-    <button class="pri">Guardar día</button>
-  </div></form>
 
   <div class="kpis">
     ${kpi(eur(M.spent), `gastado en ${M.days} días`)}${kpi(eur(M.perDay), 'media por día')}
@@ -58,10 +45,11 @@ export function view() {
   </tbody></table></div>` : ''}
 
   <h2>Días (${D.length})</h2>
+  <div class="btns"><a class="btn sm pri" href="#hoy" data-act="dayEdit" data-date="${today()}">Apuntar hoy</a></div>
   ${D.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th class="n">Km día</th><th class="n">Cuentakm</th><th>País</th><th>Noche</th><th>Nota</th></tr></thead><tbody>
-  ${daysWithKm(D).reverse().map(d => html`<tr><td><span class="tt">${d.date}</span><button class="sm" data-act="dayDel" data-id="${d.id}" aria-label="Borrar día">✕</button></td><td class="n">${d.km != null ? fmt(d.km) : '—'}</td><td class="n">${d.odo ? fmt(d.odo) : '—'}</td><td>${cname(d.country)}</td>
+  ${daysWithKm(D).reverse().map(d => html`<tr><td><span class="tt">${d.date}</span><a class="btn sm" href="#hoy" data-act="dayEdit" data-date="${d.date}" aria-label="Corregir el día ${d.date}">✎</a><button class="sm" data-act="dayDel" data-id="${d.id}" aria-label="Borrar día">✕</button></td><td class="n">${d.km != null ? fmt(d.km) : '—'}</td><td class="n">${d.odo ? fmt(d.odo) : '—'}</td><td>${cname(d.country)}</td>
     <td>${SLEEP[d.place?.kind] || ''}${d.place?.name ? ` · ${d.place.name}` : ''}${d.place?.lat != null ? html` <a href="geo:${d.place.lat},${d.place.lon}?q=${d.place.lat},${d.place.lon}">📍</a>` : ''}</td><td class="wide">${d.notes || ''}</td></tr>`)}
-  </tbody></table></div>` : html`<p class="small muted">Cada día, guarda los km del cuentakilómetros y dónde dormís: salen los km por día y por país, y el gasto por km.</p>`}
+  </tbody></table></div>` : html`<p class="small muted">Cada día, en Hoy, guarda los km del cuentakilómetros y dónde dormís: aquí salen los km por día y por país, y el gasto por km.</p>`}
 
   ${trackCard(E, D)}
 
@@ -118,7 +106,7 @@ function chartCard(c, E, D) {
 }
 
 /* ---------- Diarios ---------- */
-on('change', 'jSel', el => { S.journalId = el.value; spot = null; return commit(); });
+on('change', 'jSel', el => { S.journalId = el.value; return commit(); });
 on('change', 'jScn', el => { journal().scenario = el.value || null; return commit(); });
 on('click', 'jNew', () => { newName = !newName; render(); });
 on('submit', 'jAdd', () => {
@@ -136,21 +124,8 @@ on('click', 'jDel', () => {
 });
 
 /* ---------- Días ---------- */
-on('click', 'daySpot', async el => {
-  el.textContent = '📍 Buscando…';
-  spot = await here();
-  if (!spot) toast('No se pudo leer la ubicación (permiso o GPS).');
-  render();
-});
-on('submit', 'dayAdd', () => {
-  const odo = +$('#d_odo').value || null, date = $('#d_date').value;
-  saveDay(S.days, {journal: journal().id, date, odo, country: $('#d_c').value,
-    place: {name: $('#d_name').value.trim(), kind: $('#d_kind').value, ...(spot || {})}, notes: $('#d_n').value.trim()});
-  bumpOdo(odo, date); // el cuentakilómetros del día también alimenta el mantenimiento
-  spot = null;
-  toast('Día guardado');
-  return commit();
-});
+// los días se apuntan y se corrigen en Hoy: ✎ lo abre con la fecha de ese día
+on('click', 'dayEdit', el => openDay(el.dataset.date));
 on('click', 'dayDel', el => { if (!confirm('¿Borrar este día?')) return; S.days = S.days.filter(d => d.id !== el.dataset.id); return commit(); });
 
 /* ---------- Gráficos ---------- */
