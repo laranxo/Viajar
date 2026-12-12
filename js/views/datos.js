@@ -6,11 +6,10 @@ import {SERVICES} from '../netlog.js';
 import {kpi, badge} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {fmt, today, toast, download} from '../util.js';
-import {isInstalled, canInstall, promptInstall} from '../install.js';
+import {VERSION, isInstalled, canInstall, promptInstall, checkUpdate, updateReady, pendingVersion, applyUpdate} from '../install.js';
 import {photosOf, putPhoto} from '../photos.js';
 import {THEMES, getTheme, setTheme} from '../theme.js';
 
-export const VERSION = '2.21.0';
 /** Días tras los que un dato se considera desactualizado, por categoría. */
 const MAX_AGE = {economia: 7, combustible: 30};
 const DEFAULT_MAX_AGE = 180;
@@ -50,7 +49,11 @@ export function view() {
   <h2>Histórico de cambios</h2>
   ${history.length ? html`<div class="scroll"><table><thead><tr><th>Fecha</th><th>Dato</th><th class="n">Antes</th><th class="n">Ahora</th></tr></thead><tbody>${history.map(h => html`<tr><td>${h.date}</td><td>${h.what}</td><td class="n">${h.from}</td><td class="n">${h.to}</td></tr>`)}</tbody></table></div>` : html`<p class="muted">Todavía sin cambios.</p>`}
   <h2>Notas generales</h2><ul>${DB.meta.notes.map(n => html`<li>${n}</li>`)}</ul>
-  <p class="small muted">Xeito Overland ${VERSION}. Visados y aduanas: contrastar siempre con consulado o embajada antes de viajar.</p>`;
+  <p class="small muted">Visados y aduanas: contrastar siempre con consulado o embajada antes de viajar.</p>
+  <h2 id="acerca">Acerca de</h2>
+  <div class="card"><p>Xeito Overland <b>${VERSION}</b>${updateReady() ? html` · versión nueva <b>${pendingVersion() || 'lista'}</b> descargada, sin instalar` : ''}.</p>
+    <div class="row">${updateReady() ? html`<button class="pri" data-act="appUpdate">Actualizar la app</button>` : ''}<button data-act="appCheck">Buscar actualizaciones</button></div>
+    <p class="small muted">La app busca versiones nuevas sola al abrirla con conexión y pregunta antes de instalarlas.</p></div>`;
 }
 
 on('click', 'theme', el => { setTheme(el.dataset.v); render(); });
@@ -76,6 +79,14 @@ on('change', 'backupRestore', async el => {
   } catch { toast('El archivo no es una copia válida.'); }
 });
 
+const CHECK_MSG = {current: `Ya tienes la última versión (${VERSION}).`, offline: 'Sin conexión: no se pueden buscar actualizaciones.', unavailable: 'Este navegador no permite actualizar la app desde aquí; recarga la página con conexión.'};
+on('click', 'appCheck', async el => {
+  el.disabled = true; el.textContent = 'Buscando…';
+  const r = await checkUpdate();
+  if (CHECK_MSG[r]) toast(CHECK_MSG[r]);
+  render(); // con versión nueva aparece el aviso «¿Actualizar?» y el botón «Actualizar la app»
+});
+on('click', 'appUpdate', el => { el.disabled = true; el.textContent = 'Actualizando…'; applyUpdate(); });
 on('click', 'install', async () => { if (await promptInstall() === 'accepted') toast('Instalando… aparecerá en el cajón de aplicaciones'); });
 
 /** Último acierto y último fallo de cada servicio en línea, para saber qué funciona en este móvil. */

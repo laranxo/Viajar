@@ -13,13 +13,13 @@ Zonas: Norte de África (Marruecos, Mauritania, Argelia, Túnez, Libia, Egipto),
 ## Ayuda dentro de la app
 - Toda la ayuda está en el botón **?** de la cabecera: ayuda de la pantalla actual (qué es, pasos y trucos), su tutorial y la **guía completa** (de la instalación a la vuelta, glosario y 8 tutoriales guiados que resaltan cada control).
 - La primera vez, el Panel ofrece el tutorial de primeros pasos.
-- La app se actualiza sola al abrirla con conexión; la versión aparece al final de Datos.
+- Cuando hay una versión nueva de la app, la descarga con conexión pero **pregunta antes de instalarla** («Actualizar» o «Más tarde»). La versión y «Buscar actualizaciones» están en Datos › Acerca de.
 
 ## Arquitectura
 
 | Pieza | Qué es | Por qué |
 |---|---|---|
-| PWA (aplicación web progresiva) | HTML + JavaScript sin dependencias, con *service worker* | Se instala como app, funciona sin conexión y se actualiza sola, sin Play Store ni APK |
+| PWA (aplicación web progresiva) | HTML + JavaScript sin dependencias, con *service worker* | Se instala como app, funciona sin conexión y se actualiza (preguntando) sin Play Store ni APK |
 | `data/db.json` | Base de datos de países, lugares, fronteras, ferris, peajes y rutas base | Independiente de la IA; cada dato con fuente, URL, fecha de consulta, tipo de fuente A-F, fiabilidad y estado |
 | IndexedDB (base de datos del navegador) | Tus escenarios, vehículo, correcciones de datos y gastos | Persistente en el móvil; copia de seguridad en JSON |
 | `data/map.json` | Fronteras de Natural Earth (1:50 m) simplificadas | Mapa sin conexión |
@@ -30,6 +30,8 @@ Zonas: Norte de África (Marruecos, Mauritania, Argelia, Túnez, Libia, Egipto),
 - Nueva versión de la base de datos (sin sobrescribir en silencio: los cambios quedan en el histórico).
 - Tipos de cambio (con histórico).
 - Km reales y trazado de los tramos de la ruta activa.
+
+La app en sí (código y pantallas) no: el *service worker* descarga la versión nueva y espera a que aceptes en el aviso o en Datos › Acerca de. Si dices «Más tarde», Chrome la aplica cuando la app se cierra del todo.
 
 Gasóleo, visados, aduanas, seguros y ferris no tienen API gratuita: se investigan en el proyecto y se publican como nueva versión de `db.json` (`tools/build_db.py`).
 
@@ -101,10 +103,10 @@ Sin dependencias ni paso de compilación: módulos ES nativos que el navegador c
 | `js/geo.js`, `js/online.js`, `js/gpx.js` | Distancias y ferris; servicios en línea (divisas, OSRM, ORS, Nominatim); GPX/KML |
 | `js/html.js`, `js/components.js` | Plantillas `html\`...\`` que escapan todo por defecto; piezas de interfaz reutilizables |
 | `js/events.js` | Registro de acciones: `on('click', 'nombre', fn)` atiende a `data-act="nombre"`; `data-ch` para cambios y `data-sub` para formularios |
-| `js/install.js` | Service worker y botón «Instalar app» |
+| `js/install.js` | Service worker, botón «Instalar app», versión (`VERSION`) y actualizaciones con pregunta |
 | `js/help.js`, `js/tour.js`, `js/views/guia.js` | Ayuda por pantalla, tutoriales guiados (pasos con pestaña + selector) y guía completa |
 | `js/views/*.js` | Una pestaña por archivo: exporta `view()` y opcionalmente `after()` / `leave()` |
-| `sw.js` | Caché sin conexión. **Añadir aquí cada archivo nuevo** y subir el número de versión de la caché |
+| `sw.js` | Caché sin conexión: app desde la caché, `data/` y `maps/` red primero. **Añadir aquí cada archivo nuevo**, subir la versión de la caché y `VERSION` (igual que `package.json` y `js/install.js`; lo comprueba `npm test`) |
 
 Reglas: los cálculos van en `calc.js` (sin DOM) con su prueba; nunca insertar texto sin pasar por `html`; cada dato nuevo de la base con fuente, fecha y estado.
 

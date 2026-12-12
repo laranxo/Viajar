@@ -13,11 +13,12 @@ const {chromium} = createRequire(import.meta.url)('playwright');
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml'};
 
-// servidor estático mínimo (sin dependencias)
+// servidor estático mínimo (sin dependencias); OVERRIDE sirve otro contenido para un archivo (simular una versión nueva)
+const OVERRIDE = new Map();
 const server = createServer(async (req, res) => {
   const file = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '') || 'index.html';
   try {
-    const body = await readFile(join(ROOT, file)), type = TYPES[extname(file)] || 'application/octet-stream';
+    const body = OVERRIDE.has(file) ? Buffer.from(OVERRIDE.get(file)) : await readFile(join(ROOT, file)), type = TYPES[extname(file)] || 'application/octet-stream';
     // rangos de bytes, como GitHub Pages: los mapas .pmtiles se leen por partes
     const m = /bytes=(\d+)-(\d*)/.exec(req.headers.range || '');
     if (m) {
@@ -298,6 +299,50 @@ try {
       return out;
     });
     assert.deepEqual(missing, []);
+  });
+
+  await ok('versión nueva: pregunta antes de actualizar, «Buscar actualizaciones» y sin conexión', async () => {
+    // contexto aparte con service worker (el resto de pruebas lo bloquea)
+    const ctx = await browser.newContext({viewport: {width: 400, height: 850}});
+    const p = await ctx.newPage();
+    await p.route(u => !u.href.startsWith(URL0), r => r.abort());
+    const errs = []; p.on('pageerror', e => errs.push(e.message));
+    const swVersion = () => p.evaluate(() => new Promise(res => {
+      const ch = new MessageChannel(); ch.port1.onmessage = e => res(e.data);
+      navigator.serviceWorker.controller.postMessage('version', [ch.port2]);
+    }));
+    try {
+      await p.goto(URL0 + '#datos');
+      await p.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 15000});
+      const v = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8')).version;
+      assert.equal(await swVersion(), v);
+      assert.ok(await p.locator('#upd').isHidden(), 'la primera instalación no pregunta');
+      // sin versión nueva
+      await p.click('[data-act=appCheck]');
+      await p.waitForFunction(() => /última versión/.test(document.querySelector('#toast').textContent), null, {timeout: 10000});
+      // la app se abre sin conexión (todo sale de la copia guardada)
+      await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(800);
+      assert.match(await p.textContent('main'), /Acerca de/);
+      await p.click('[data-act=appCheck]');
+      await p.waitForFunction(() => /Sin conexión/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
+      await ctx.setOffline(false);
+      // se publica una versión nueva: se descarga pero no se usa hasta aceptar
+      OVERRIDE.set('sw.js', (await readFile(join(ROOT, 'sw.js'), 'utf8')).replace(/const VERSION = '[^']+'/, "const VERSION = '9.9.9'").replace(/const C = '[^']+'/, "const C = 'xeito-overland-e2e'"));
+      await p.click('[data-act=appCheck]');
+      await p.waitForSelector('#upd:not([hidden])', {timeout: 15000});
+      await p.waitForFunction(() => /9\.9\.9/.test(document.querySelector('#upd').textContent), null, {timeout: 5000});
+      assert.equal(await swVersion(), v, 'sigue funcionando la versión anterior');
+      assert.match(await p.textContent('main'), /9\.9\.9.*descargada, sin instalar/);
+      // «Más tarde» oculta el aviso; «Buscar actualizaciones» lo vuelve a mostrar
+      await p.click('#updNo'); assert.ok(await p.locator('#upd').isHidden());
+      await p.click('[data-act=appCheck]'); await p.waitForSelector('#upd:not([hidden])', {timeout: 5000});
+      // «Actualizar»: la página se recarga con la versión nueva
+      await Promise.all([p.waitForEvent('load', {timeout: 15000}), p.click('#updYes')]);
+      await p.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 10000});
+      assert.equal(await swVersion(), '9.9.9');
+      assert.ok(await p.locator('#upd').isHidden(), 'tras actualizar no vuelve a preguntar');
+      assert.deepEqual(errs, []);
+    } finally { OVERRIDE.clear(); await ctx.close(); }
   });
 
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
