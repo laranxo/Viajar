@@ -236,7 +236,10 @@ try {
     const tiles = () => page.$$eval('.leaflet-tile-container canvas', c => c.length);
     assert.ok(await tiles() > 0, 'pinta teselas del mapa propio');
     await page.click('[data-act=mapGet][data-c=MA-N]');
-    await page.waitForSelector('[data-act=mapDel][data-c=MA-N]', {timeout: 60000});
+    // termina con el botón «Quitar» o con el aviso de error (que se muestra en el fallo)
+    await page.waitForFunction(() => document.querySelector('[data-act=mapDel][data-c=MA-N]') || /No se pudo/.test(document.querySelector('#toast').textContent), null, {timeout: 60000})
+      .catch(async e => { throw new Error(`${e.message} · progreso: ${await page.textContent('#mp_MA-N').catch(() => '?')}`); });
+    assert.ok(await page.$('[data-act=mapDel][data-c=MA-N]'), await page.textContent('#toast'));
     await page.context().setOffline(true);
     await page.evaluate(() => { location.hash = '#panel'; }); await page.waitForTimeout(300);
     await page.evaluate(() => { location.hash = '#mapa'; }); await page.waitForTimeout(800);
