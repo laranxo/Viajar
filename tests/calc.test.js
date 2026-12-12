@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
+import {setBaseDB, setState, newScenario, DB, S, doubt} from '../js/model.js';
 import {simulateFuel, compute, MIN_REFUEL_L, ferryPrice, insuranceCost} from '../js/calc.js';
 
 const db = JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url)));
@@ -122,6 +122,21 @@ test('datos: todos los ferris tienen precio para el Xeito salvo los sin salidas,
   for (const f of db.ferries.filter(f => f.price_high_eur != null)) assert.ok(f.high_url && f.high_basis, f.id);
   for (const c of ['MR', 'DZ', 'TN', 'LY', 'EG']) assert.ok(db.data.find(x => x.id === `${c}.vida.comida_pp_dia`).value > 0, c);
   for (const x of db.data.filter(x => x.status !== 'pendiente')) assert.ok(x.source && x.source_name && x.consulted, x.id);
+});
+
+test('dato dudoso: contradictorio o fiabilidad baja, nunca si es tuyo o pendiente', () => {
+  assert.equal(doubt({status: 'contradictorio', reliability: 'media'}), 'las fuentes se contradicen');
+  assert.equal(doubt({status: 'estimado', reliability: 'baja'}), 'fiabilidad baja');
+  assert.equal(doubt({status: 'estimado', reliability: 'media'}), '');
+  assert.equal(doubt({status: 'usuario', reliability: 'baja'}), '');
+  assert.equal(doubt({status: 'pendiente'}), '');
+});
+
+test('el cálculo avisa de cada dato dudoso que usa', () => {
+  const sc = newScenario(DB.routes.find(r => r.id === 'R_MA_MR'));
+  const avisos = compute(sc).warn.filter(([, t]) => t.startsWith('Dato dudoso')).map(([, t]) => t);
+  assert.ok(avisos.some(t => t.includes('Mauritania') && t.includes('se contradicen')), 'gasóleo de Mauritania');
+  assert.ok(avisos.some(t => t.includes('fiabilidad baja')));
 });
 
 test('seguro: por periodos y gratis si la Carta Verde cubre el país', () => {

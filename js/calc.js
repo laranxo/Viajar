@@ -1,6 +1,6 @@
 // Motor de cálculo: consumo, repostajes, presupuesto por categorías y países, calendario y avisos.
 // No toca el DOM: se puede probar con node --test.
-import {S, DB, CATS, RECURRENT, EUROPE, datum, val, place, startTrace, endTrace, cname, ccur, toEur, isEurope} from './model.js';
+import {S, DB, CATS, RECURRENT, EUROPE, datum, val, place, startTrace, endTrace, cname, ccur, toEur, isEurope, doubt} from './model.js';
 import {legKm, findFerry, findToll, borderStatus, fuelPoints, pointsAlongLeg, isScarceZone} from './geo.js';
 import {fmt, sum} from './util.js';
 import {climateForStays, climateWarnings} from './climate.js';
@@ -169,6 +169,7 @@ export function compute(sc, hk = 'pro') {
   warn.push(...supplyWarnings(supplies));
   const total = sum(Object.values(cost));
   const used = endTrace().map(datum).filter(Boolean);
+  warn.push(...doubtWarnings(used));
   const recurrent = sum(RECURRENT.map(k => cost[k]));
   return {legs, refuels: sim.refuels, cost, byCountry, kmC, litC, kmTotal, litersTotal: sum(legs.map(r => r.liters)),
     total, recurrent, punctual: total - recurrent, days, totalDays, visited, seq, cal, warn, flags,
@@ -212,7 +213,7 @@ function ferryLeg(r, add, warn, flags, hk) {
   if (!f) warn.push(['bad', `No hay ferri registrado entre ${A.name} y ${B.name}. Introduce el precio a mano.`]);
   const size = `${fmt(S.vehicle.length, 1)} m × ${fmt(S.vehicle.height, 1)} m`;
   if (e == null) { warn.push(['warn', `Ferri ${A.name}–${B.name}: precio pendiente. Introdúcelo en la pestaña Ruta (cotización para ${size}).`]); e = 0; }
-  else if (!userPrice && P.big && hk === 'pro') warn.push(['warn', `Ferri ${A.name}–${B.name}: ${fmt(e)} € estimado para ${size}${P.how === 'escalado' ? ` (precio de autocaravana de ${P.ref} m${P.refAssumed ? ', longitud supuesta' : ''} escalado por longitud)` : ''}${P.how === 'alto' ? ' (tarifa de vehículo alto)' : P.high ? '; más de 2,9 m de alto puede pagar tarifa de vehículo alto' : ''}. Pide cotización y apúntala en Ruta.`]);
+  else if (!userPrice && P.big && hk === 'pro') warn.push(['warn', `Ferri ${A.name}–${B.name}: ${fmt(e)} € estimado para ${size}${P.how === 'escalado' ? ` (precio de autocaravana de ${P.ref} m${P.refAssumed ? ', longitud supuesta' : ''} escalado por longitud)` : ''}${P.how === 'alto' ? ` (tarifa de vehículo alto${doubt({reliability: f.high_reliability}) ? `; dato dudoso: ${doubt({reliability: f.high_reliability})}` : ''})` : P.high ? '; más de 2,9 m de alto puede pagar tarifa de vehículo alto' : ''}. Pide cotización y apúntala en Ruta.`]);
   r.ferryEur = e;
   r.ferryHow = userPrice ? 'usuario' : P.how;
   add(EUROPE.includes(B.country) ? A.country : B.country, 'ferris', e);
@@ -233,6 +234,12 @@ function compareFuel(opt, base, stops) {
   return {opt: opt.cost, base: base.cost, endOpt: opt.fuelEnd, endBase: base.fuelEnd, lastPrice,
     saving: net(base) - net(opt), savingPct: net(base) ? (net(base) - net(opt)) / net(base) * 100 : 0,
     stopsOpt: opt.refuels.length, stopsBase: base.refuels.length};
+}
+
+/** Un aviso por cada dato usado en el cálculo que no es seguro (fuentes contradictorias o fiabilidad baja). */
+function doubtWarnings(used) {
+  return used.filter(d => doubt(d)).map(d =>
+    ['warn', `Dato dudoso (${doubt(d)}): ${d.country ? cname(d.country) + ' · ' : ''}${d.label}. Compruébalo antes de fiarte; la fuente está en «¿De dónde sale cada dato?».`]);
 }
 
 /** Entradas y salidas por país; si un país aparece varias veces (ida y vuelta) sus días se reparten a partes iguales. */

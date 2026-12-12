@@ -120,6 +120,15 @@ export function datum(id) {
   if (!ov) return base || null;
   return {...(base || {id}), value: ov.value, status: 'usuario', notes: (ov.note || '') + (base ? ` (base: ${base.value})` : ''), consulted: ov.date};
 }
+/**
+ * Por qué un dato no es seguro: fuentes que se contradicen o fiabilidad baja. Cadena vacía si es fiable
+ * o si es tuyo (lo corregiste tú). Sirve para datos, ferris (tarifa de vehículo alto) y cualquier objeto con fuente.
+ */
+export function doubt(d) {
+  if (!d || d.status === 'usuario' || d.status === 'pendiente') return '';
+  if (d.status === 'contradictorio') return 'las fuentes se contradicen';
+  return d.reliability === 'baja' ? 'fiabilidad baja' : '';
+}
 /** Valor utilizable de un dato (null si está pendiente o no existe). */
 export const val = id => { const d = datum(id); return d && d.status !== 'pendiente' ? d.value : null; };
 export const allPlaces = () => DB.places.concat(S.customPlaces);
