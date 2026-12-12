@@ -20,7 +20,6 @@ export function view() {
   </div>
   <div class="card row">
     <div><label for="if">Gasóleo al salir (l)</label><input type="number" id="if" data-s="initialFuel" data-ch="setting" value="${S.settings.initialFuel}"></div>
-    <div><label for="dfe">Precio por defecto si falta dato (€/l)</label><input type="number" step="0.01" id="dfe" data-s="defFuelEur" data-ch="setting" value="${S.settings.defFuelEur}"></div>
   </div>
   <h2>Ahorro por repostar con cabeza</h2>
   <div class="kpis">
@@ -92,9 +91,6 @@ function fuelAlong(R, V) {
   ${extra.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Estación conocida en ruta</th><th class="n">km</th><th>Estado</th><th>Fuente</th></tr></thead><tbody>
     ${extra.map(x => html`<tr><td>${x.name}</td><td class="n">${fmt(x.km)}</td><td>${KIND[x.kind] || x.kind}</td><td class="small wide">${x.src ? html`${x.src.source_type ? x.src.source_type + ' · ' : ''}${link(x.src.url, x.src.source_name)}${x.src.consulted ? ' · ' + x.src.consulted : ''}` : '—'}</td></tr>`)}</tbody></table></div>` : html`<p class="muted">Esta ruta no pasa por estaciones registradas fuera de los lugares de la ruta.</p>`}`;
 }
-
-/** Ajustes numéricos genéricos (data-s = clave en S.settings). Lo usan varias pantallas. */
-on('change', 'setting', el => { S.settings[el.dataset.s] = el.type === 'number' ? (el.value === '' ? null : +el.value) : el.value; return commit(); });
 
 on('click', 'consApply', el => {
   const V = S.vehicle, t = el.dataset.t, real = +el.dataset.v, load = +V.load || 1;

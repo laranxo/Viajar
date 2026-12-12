@@ -18,7 +18,7 @@ export const TUTORIALS = {
     {tab: 'mapa', sel: '#lmap', text: 'El mapa necesita conexión para el callejero y el buscador. Arriba a la derecha del mapa eliges capas: ruta, ferris, fronteras, gasolineras…'},
     {tab: 'mapa', sel: 'form.srch', text: 'Busca un lugar como en un navegador (por ejemplo «Tan-Tan») y pulsa Buscar.'},
     {tab: 'mapa', sel: '#qres', text: 'En los resultados, «Añadir a la ruta» lo mete como parada. También puedes tocar el mapa para añadir un punto.'},
-    {tab: 'mapa', sel: '[data-act=planCalc]', text: '«Calcular ruta» traza la ruta por carretera. Con tu clave gratuita de OpenRouteService usa el perfil camión, que tiene en cuenta altura, anchura y peso.'},
+    {tab: 'mapa', sel: '[data-act=planCalc]', text: '«Calcular ruta» traza la ruta por carretera. Con tu clave gratuita de OpenRouteService (en Ajustes) usa el perfil camión, que tiene en cuenta altura, anchura y peso.'},
     {tab: 'mapa', sel: '[data-act=planSave]', text: '«Guardar como escenario» convierte la ruta en un escenario: entra en combustible, presupuesto y calendario.'},
     {tab: 'mapa', sel: '[data-act=gpxScenario]', text: 'Exporta a GPX para navegarla en OsmAnd sin conexión, con repostajes, fronteras y ferris marcados.'}
   ]},
@@ -66,7 +66,7 @@ export const TUTORIALS = {
   ]},
   datos: {title: 'Actualizar y hacer copias', steps: [
     {tab: 'datos', sel: '[data-act=updateNow]', text: 'Con conexión trae divisas, km reales, gasolineras de OpenStreetMap y la última base de datos.'},
-    {tab: 'datos', sel: '[data-act=backupDownload]', text: 'Descarga una copia de seguridad (archivo JSON) antes de viajar. Con «Restaurar copia» la recuperas en otro móvil.'}
+    {tab: 'ajustes', sel: '[data-act=backupDownload]', text: 'Descarga una copia de seguridad (archivo JSON) antes de viajar. Con «Restaurar copia» la recuperas en otro móvil.'}
   ]}
 };
 

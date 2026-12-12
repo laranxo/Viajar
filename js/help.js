@@ -30,7 +30,7 @@ export const HELP = {
   presupuesto: {
     what: 'Presupuesto completo por categorías en tres hipótesis (optimista, probable, desfavorable), por país, y los parámetros que lo mueven.',
     steps: ['Revisa las categorías: combustible, peajes, ferris, visados, aduanas, seguros, vida, mantenimiento.', 'Ajusta las hipótesis optimista y desfavorable (multiplicadores de combustible, vida y km, y un colchón fijo).', 'Indica si tu Carta Verde cubre Marruecos y Túnez: si sí, se quita el seguro fronterizo.', 'Pon tus valores por defecto de comida y camping: se usan donde falte el dato del país.'],
-    tips: ['Carta Verde = certificado internacional del seguro del coche; mira que «MA» y «TN» no estén tachados.', 'Las garantías (Carnet de Passage) no son gasto: se devuelven.'],
+    tips: ['Carta Verde = certificado internacional del seguro del coche; mira que «MA» y «TN» no estén tachados.', 'Las garantías (Carnet de Passage) no son gasto: se devuelven.', 'El tipo de cambio (oficial o paralelo) y los precios que se usan cuando falta el dato de un país están en Ajustes.'],
     tour: 'presupuesto'
   },
   calendario: {
@@ -98,9 +98,15 @@ export const HELP = {
     tips: ['Plan H = uso gravoso o todo terreno; R = carretera (manual, pág. 3-4).', 'MI, M2 y M3 son los servicios del manual Iveco: MI el básico (aceite y filtros), M2 añade prefiltro y controles, M3 cambia fluidos de transmisión, frenos y refrigeración.', 'Con gasóleo de más de 0,5 % de azufre el manual manda cambiar el aceite a la mitad de km.', 'Todo es editable: intervalos, recambios y tareas propias.', 'IANS (Iveco Assistance Non-Stop) es la asistencia 24 h de Iveco: 00800 48326 000, gratis desde Europa.', 'Corrige cualquier taller o añade los tuyos con «＋ Taller propio»: quedan en tu copia de seguridad.', '«Dato dudoso» marca los talleres en los que las fuentes no coinciden o no estamos seguros: llama antes de ir.']
   },
   datos: {
-    what: 'Estado de la base de datos, actualización con conexión, copias de seguridad, datos pendientes e histórico de cambios.',
-    steps: ['Pulsa «Actualizar ahora» con conexión para traer divisas, km reales, gasolineras y la última base de datos.', 'Descarga una copia de seguridad antes de viajar y de vez en cuando («con fotos» incluye las de los tickets).', 'Si cambias de móvil, usa «Restaurar copia».', '«Apariencia» cambia entre modo claro, oscuro o como el sistema del móvil; se guarda en este móvil.', '«Conexiones» dice qué servicio respondió y cuándo, o el error; «Probar conexiones ahora» los prueba todos.', 'Versión nueva de la app: se descarga sola con conexión, pero no se instala hasta que pulsas «Actualizar» en el aviso. En «Acerca de» (al final) ves tu versión y puedes «Buscar actualizaciones».'],
-    tips: ['Desactualizados = datos más viejos de lo recomendable (7 días para divisas, 30 para gasóleo, 180 para el resto).'],
+    what: 'Estado de la base de datos, actualización con conexión, datos pendientes, desactualizados e histórico de cambios.',
+    steps: ['Pulsa «Actualizar ahora» con conexión para traer divisas, km reales, gasolineras y la última base de datos.', 'Revisa «Pendientes de investigar» y «Desactualizados» antes de salir.'],
+    tips: ['Desactualizados = datos más viejos de lo recomendable (7 días para divisas, 30 para gasóleo, 180 para el resto).', 'Copias de seguridad, conexiones, apariencia y versión de la app están en Ajustes.'],
+    tour: 'datos'
+  },
+  ajustes: {
+    what: 'Cómo se ve y se comporta la app: apariencia, valores de cálculo, servicios en línea, copias de seguridad, instalación y versión.',
+    steps: ['«Apariencia»: modo claro, oscuro o como el sistema del móvil; se guarda en este móvil.', '«Cálculos»: tipo de cambio oficial o paralelo, y los precios que se usan cuando falta el dato de un país.', '«Servicios en línea»: pega la clave gratuita de OpenRouteService para la ruta de camión; la tabla dice qué servicio respondió y cuándo, o el error, y «Probar conexiones ahora» los prueba todos.', 'Descarga una copia de seguridad antes de viajar y de vez en cuando («con fotos» incluye las de los tickets). Si cambias de móvil, usa «Restaurar copia».', 'Versión nueva de la app: se descarga sola con conexión, pero no se instala hasta que pulsas «Actualizar» en el aviso. En «Acerca de» ves tu versión y puedes «Buscar actualizaciones».'],
+    tips: ['La copia guarda vehículos, escenarios, diario, gastos, papeles y tus correcciones de datos.', 'El tipo de cambio paralelo solo cambia algo en los países que lo tienen en la base (Argelia, Libia).'],
     tour: 'datos'
   },
   guia: null

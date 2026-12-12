@@ -144,16 +144,23 @@ try {
     assert.match(await page.textContent('main'), /caducado/);
   });
 
-  await ok('conexiones: tabla y botón de probar', async () => {
-    await go('datos');
-    assert.equal(await page.locator('[data-act=probe]').count(), 1);
-    assert.match(await page.textContent('main'), /Conexiones/);
+  await ok('ajustes: conexiones, copias, clave ORS y valores por defecto en una sola pantalla', async () => {
+    await go('ajustes');
+    for (const sel of ['[data-act=probe]', '[data-act=backupDownload]', '[data-ch=backupRestore]', '[data-ch=orsKey]', '[data-s=fxMode]', '[data-s=defFuelEur]', '[data-act=appCheck]', '[data-act=theme]'])
+      assert.ok(await page.locator(sel).count() >= 1, sel);
+    assert.match(await page.textContent('main'), /Servicios en línea/);
+    await page.fill('[data-s=defFood]', '15'); await page.dispatchEvent('[data-s=defFood]', 'change'); await page.waitForTimeout(200);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.defFood), 15);
+    for (const t of ['datos', 'presupuesto', 'combustible', 'mapa']) {
+      await go(t);
+      assert.equal(await page.locator('[data-act=backupDownload], [data-act=theme], [data-ch=orsKey], [data-s=fxMode], [data-s=defFuelEur]').count(), 0, `sin duplicar en ${t}`);
+    }
   });
 
   await ok('apariencia: claro, oscuro y como el sistema; se mantiene al recargar', async () => {
     await page.emulateMedia({colorScheme: 'dark'});
     const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    await go('datos');
+    await go('ajustes');
     assert.equal(await page.locator('[data-act=theme][aria-pressed=true]').getAttribute('data-v'), 'sistema');
     const sysDark = await bg();
     await page.click('[data-act=theme][data-v=claro]'); await page.waitForTimeout(200);
@@ -312,7 +319,7 @@ try {
       navigator.serviceWorker.controller.postMessage('version', [ch.port2]);
     }));
     try {
-      await p.goto(URL0 + '#datos');
+      await p.goto(URL0 + '#ajustes');
       await p.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 15000});
       const v = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8')).version;
       assert.equal(await swVersion(), v);

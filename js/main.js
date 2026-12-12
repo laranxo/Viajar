@@ -23,13 +23,14 @@ import * as hoy from './views/hoy.js';
 import * as papeles from './views/papeles.js';
 import * as datos from './views/datos.js';
 import * as guia from './views/guia.js';
+import * as ajustes from './views/ajustes.js';
 import * as fronteras from './views/fronteras.js';
 import {openHelp} from './help.js';
 import {refreshTour, tourActive, startTour} from './tour.js';
 import {html} from './html.js';
 import {initTheme} from './theme.js';
 
-const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia};
+const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, ajustes};
 let current = null;
 
 function draw() {
@@ -104,12 +105,12 @@ async function start() {
   $('#helpBtn').addEventListener('click', () => openHelp(location.hash.slice(1) || 'panel', startTour));
   const inst = $('#instBtn');
   const showInst = () => { inst.hidden = !canInstall(); };
-  // Solo Datos muestra el estado de instalación y de versión: repintar otra pantalla borraría lo que se esté escribiendo.
-  onInstallChange(() => { showInst(); drawUpdate(); if (location.hash === '#datos') render(); });
+  // Solo Ajustes muestra el estado de instalación y de versión: repintar otra pantalla borraría lo que se esté escribiendo.
+  onInstallChange(() => { showInst(); drawUpdate(); if (location.hash === '#ajustes') render(); });
   showInst();
   $('#upd').addEventListener('click', e => {
     if (e.target.id === 'updYes') { e.target.disabled = true; e.target.textContent = 'Actualizando…'; applyUpdate(); }
-    else if (e.target.id === 'updNo') { postponeUpdate(); toast('Puedes actualizar cuando quieras en Datos › Acerca de.'); }
+    else if (e.target.id === 'updNo') { postponeUpdate(); toast('Puedes actualizar cuando quieras en Ajustes › Acerca de.'); }
   });
   inst.addEventListener('click', async () => { if (await promptInstall() === 'accepted') toast('Instalando… aparecerá en el cajón de aplicaciones'); });
   render();

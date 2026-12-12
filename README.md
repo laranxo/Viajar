@@ -13,7 +13,7 @@ Zonas: Norte de África (Marruecos, Mauritania, Argelia, Túnez, Libia, Egipto),
 ## Ayuda dentro de la app
 - Toda la ayuda está en el botón **?** de la cabecera: ayuda de la pantalla actual (qué es, pasos y trucos), su tutorial y la **guía completa** (de la instalación a la vuelta, glosario y 8 tutoriales guiados que resaltan cada control).
 - La primera vez, el Panel ofrece el tutorial de primeros pasos.
-- Cuando hay una versión nueva de la app, la descarga con conexión pero **pregunta antes de instalarla** («Actualizar» o «Más tarde»). La versión y «Buscar actualizaciones» están en Datos › Acerca de.
+- Cuando hay una versión nueva de la app, la descarga con conexión pero **pregunta antes de instalarla** («Actualizar» o «Más tarde»). La versión y «Buscar actualizaciones» están en Ajustes › Acerca de.
 
 ## Arquitectura
 
@@ -31,7 +31,7 @@ Zonas: Norte de África (Marruecos, Mauritania, Argelia, Túnez, Libia, Egipto),
 - Tipos de cambio (con histórico).
 - Km reales y trazado de los tramos de la ruta activa.
 
-La app en sí (código y pantallas) no: el *service worker* descarga la versión nueva y espera a que aceptes en el aviso o en Datos › Acerca de. Si dices «Más tarde», Chrome la aplica cuando la app se cierra del todo.
+La app en sí (código y pantallas) no: el *service worker* descarga la versión nueva y espera a que aceptes en el aviso o en Ajustes › Acerca de. Si dices «Más tarde», Chrome la aplica cuando la app se cierra del todo.
 
 Gasóleo, visados, aduanas, seguros y ferris no tienen API gratuita: se investigan en el proyecto y se publican como nueva versión de `db.json` (`tools/build_db.py`).
 
@@ -75,7 +75,7 @@ Tipos de fuente: A oficial · B organismo internacional · C empresa u operador 
 - **Agua y víveres** (`js/supplies.js`): para el tramo más largo sin gasolinera segura, días sin reponer (km ÷ km/día medio del escenario, + 1 de margen) y agua = ocupantes × litros/persona/día × días. Si no pones tu cifra se usan 7,5 l, el mínimo del Manual Esfera 2018. Avisa solo si pones en Vehículo tu depósito de agua o tus días de víveres.
 - **Seguridad por país** (`js/safety.js`, sección `safety` de `db.json`): resumen de las recomendaciones de viaje del Ministerio de Asuntos Exteriores (MAEC) con la peor zona, la fecha de la ficha y el enlace. Avisa en el Panel de los países del viaje con riesgo alto o extremo, y de cada ficha que cambie hasta que la marques como vista. Editable en Países.
 - **Papeles** (`js/docs.js`): caducidad de documentos personales y del vehículo frente a la fecha de vuelta (con margen en meses, p. ej. pasaporte con 6 meses), con foto guardada en el móvil.
-- **Conexiones** (`js/netlog.js`): cada servicio en línea anota su último acierto y su último fallo con el motivo; Datos › Conexiones lo enseña y «Probar conexiones ahora» lo comprueba.
+- **Conexiones** (`js/netlog.js`): cada servicio en línea anota su último acierto y su último fallo con el motivo; Ajustes › Servicios en línea lo enseña y «Probar conexiones ahora» lo comprueba.
 - **Compartir el diario** entre móviles: paquete JSON sin fotos (`packJournal`) por la hoja de compartir del móvil; al recibirlo, `mergeJournal` une por id y añade solo lo que falta, sin duplicar ni borrar.
 - **Importar Excel o CSV** (`js/importer.js`, sin librerías: lee el ZIP del .xlsx con `DecompressionStream`): reconoce las columnas por su título (español, inglés o francés), deja corregirlas y enseña una muestra antes de importar. Fechas ISO, dd/mm/aaaa o número de Excel; importes con coma o punto; si hay negativos, lo positivo es ingreso; las partidas desconocidas se crean como propias.
 - **Textos plegados:** tras cada pintado, `foldNotes` deja en una línea las explicaciones largas (`p.small.muted`) con «más»; las líneas de fuente (`.src`) nunca se pliegan.
@@ -88,7 +88,7 @@ Tipos de fuente: A oficial · B organismo internacional · C empresa u operador 
 - Visados y aduanas: contrastar siempre con consulado o embajada antes de viajar.
 
 ## Diseño
-Menú: 5 secciones por funcionalidad fijas abajo (Ruta, Viaje, Dinero, Vehículo, Datos; definidas en `js/nav.js`) y arriba las pantallas de la sección. «Hoy» (`js/views/hoy.js`, primera de Viaje y acceso directo «Apuntar hoy» al mantener pulsado el icono en Android) reúne el registro diario: un gasto en dos toques (importe y partida; lo demás plegado en «Más») y el día (cuentakilómetros, pernocta, ubicación y nota), que se corrige en vez de duplicarse (`saveDay` en `js/journal.js`). «En ruta» (`js/trip.js` + `js/views/enruta.js`) es la pantalla del día: parada actual, autonomía, próxima gasolinera segura, próxima frontera y mantenimiento.
+Menú: 5 secciones por funcionalidad fijas abajo (Ruta, Viaje, Dinero, Vehículo, Datos; definidas en `js/nav.js`) y arriba las pantallas de la sección. «Ajustes» (`js/views/ajustes.js`, en la sección Datos) reúne lo que configura la app: apariencia, tipo de cambio y valores cuando falta un dato, clave de OpenRouteService y conexiones, copias de seguridad, instalación, versión y actualizaciones. «Hoy» (`js/views/hoy.js`, primera de Viaje y acceso directo «Apuntar hoy» al mantener pulsado el icono en Android) reúne el registro diario: un gasto en dos toques (importe y partida; lo demás plegado en «Más») y el día (cuentakilómetros, pernocta, ubicación y nota), que se corrige en vez de duplicarse (`saveDay` en `js/journal.js`). «En ruta» (`js/trip.js` + `js/views/enruta.js`) es la pantalla del día: parada actual, autonomía, próxima gasolinera segura, próxima frontera y mantenimiento.
 Pensada para el móvil: aprovechar al máximo la pantalla sin perder comodidad (toques de 40 px o más). Cabecera en una línea, ayuda solo en el botón ?, campos que llenan la fila, nombres cortos en cabeceras de tablas. En el móvil todas las tablas `.stack` se muestran como fichas en 4 columnas (etiqueta, valor, etiqueta, valor); la primera celda hace de título y las celdas `.wide` ocupan la fila entera.
 
 ## Código y mantenimiento

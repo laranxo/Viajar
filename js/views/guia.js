@@ -10,9 +10,9 @@ const tut = name => html`<button class="sm pri" data-act="tour" data-t="${name}"
 const CHAPTERS = [
   {t: '1. Instalar la app en el móvil', body: html`
     <p>Abre <b>https://laranxo.github.io/Viajar/</b> en Chrome, espera unos segundos y toca el botón naranja <b>«Instalar app»</b> de la cabecera. Si no sale: menú ⋮ → «Instalar aplicación» o «Instalar y crear acceso directo» → <b>Instalar</b>. Aparece como «Overland» en el cajón de aplicaciones.</p>
-    <p>Ábrela una vez con conexión: guarda todo y desde entonces funciona sin cobertura (salvo el mapa callejero, el buscador y el cálculo de rutas).</p>`, links: [['datos', 'Estado de la instalación']]},
+    <p>Ábrela una vez con conexión: guarda todo y desde entonces funciona sin cobertura (salvo el mapa callejero, el buscador y el cálculo de rutas).</p>`, links: [['ajustes', 'Estado de la instalación']]},
   {t: '1b. Moverse por la app', body: html`
-    <p>Abajo hay 5 secciones, una por funcionalidad: <b>Ruta</b> (Panel, Mapa, Ruta, Escenarios, Calendario), <b>Viaje</b> (En ruta, Diario, Fronteras, Papeles), <b>Dinero</b> (Presupuesto previsto y Gastos reales), <b>Vehículo</b> (Vehículo, Combustible, Mantenimiento) y <b>Datos</b> (Países, Datos, Guía). Arriba salen las pantallas de la sección; cada sección recuerda la última que abriste.</p>
+    <p>Abajo hay 5 secciones, una por funcionalidad: <b>Ruta</b> (Panel, Mapa, Ruta, Escenarios, Calendario), <b>Viaje</b> (En ruta, Diario, Fronteras, Papeles), <b>Dinero</b> (Presupuesto previsto y Gastos reales), <b>Vehículo</b> (Vehículo, Combustible, Mantenimiento) y <b>Datos</b> (Países, Datos, Guía, Ajustes). Arriba salen las pantallas de la sección; cada sección recuerda la última que abriste.</p>
     <p><b>Diario</b> (en Viaje): un diario por viaje con los km de cada día, dónde dormís, gastos e ingresos, gráficos configurables y exportación a Excel y GPX.</p>
     <p>Durante el viaje, <b>En ruta</b> es la pantalla del día: pulsa «Llegué ▶» en cada parada y te dice si llegas a la próxima gasolinera segura, la próxima frontera y el mantenimiento que toca.</p>`, links: [['enruta', 'Ir a En ruta']]},
   {t: '2. Configurar el vehículo', body: html`
@@ -43,15 +43,15 @@ const CHAPTERS = [
     <ol><li>Con conexión, en Datos, pulsa <b>«Actualizar ahora»</b>: divisas, km reales, gasolineras de OpenStreetMap y la última base de datos.</li>
     <li>En Mapa › «Mapa propio sin conexión», descarga los países del viaje; para navegar giro a giro, descarga también sus mapas en OsmAnd.</li>
     <li>Exporta la ruta a <b>GPX</b> (formato estándar de rutas) e impórtala en OsmAnd para navegar sin conexión.</li>
-    <li>Descarga una <b>copia de seguridad</b>.</li>
+    <li>En <b>Ajustes</b>, descarga una <b>copia de seguridad</b>.</li>
     <li>Revisa los avisos del Panel y la lista de datos pendientes en Datos.</li>
     <li>En <b>Papeles</b>, pon las caducidades y fotos de pasaportes, permisos, seguro y Carta Verde.</li>
-    <li>En Datos › Conexiones, pulsa «Probar conexiones ahora» para ver que todo responde.</li></ol>`, links: [['datos', 'Ir a Datos'], ['mapa', 'Ir a Mapa']], tour: 'datos'},
+    <li>En Ajustes › Servicios en línea, pulsa «Probar conexiones ahora» para ver que todo responde.</li></ol>`, links: [['datos', 'Ir a Datos'], ['ajustes', 'Ir a Ajustes'], ['mapa', 'Ir a Mapa']], tour: 'datos'},
   {t: '9. Durante el viaje', body: html`
     <p>Antes de cada frontera abre <b>Fronteras</b>: tienes la lista de trámites (policía, aduana, seguro, dinero) para ir marcando.</p>
     <p>Apunta cada gasto en <b>Gastos</b> en moneda local (con los litros si es gasóleo). Verás el gasto real por día, la previsión final y la desviación. Cuando tengas cobertura, la app actualiza sola cambios y datos.</p>`, links: [['fronteras', 'Ir a Fronteras'], ['gastos', 'Ir a Gastos']], tour: 'gastos'},
   {t: '10. A la vuelta', body: html`
-    <p>Exporta el diario a Excel (en Diario) o copia los gastos en CSV (texto separado por comas), ajusta los factores de consumo con los reales y guarda una copia de seguridad final. Los datos que corregiste te servirán para el próximo viaje.</p>`, links: [['gastos', 'Ir a Gastos']]}
+    <p>Exporta el diario a Excel (en Diario) o copia los gastos en CSV (texto separado por comas), ajusta los factores de consumo con los reales y guarda una copia de seguridad final (en Ajustes). Los datos que corregiste te servirán para el próximo viaje.</p>`, links: [['gastos', 'Ir a Gastos']]}
 ];
 
 const GLOSSARY = [

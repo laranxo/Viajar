@@ -6,8 +6,7 @@ import {kpi, warnings, field, sourcesTable} from '../components.js';
 import {on, commit} from '../events.js';
 import {eur, sum} from '../util.js';
 
-const PARAMS = [['defFood', 'Comida por persona y día si falta dato (€)'], ['defCamp', 'Pernocta por noche si falta dato (€)'], ['defOther', 'Otros por persona y día (€)'],
-  ['maintKm', 'Mantenimiento (€/km)'], ['healthDay', 'Seguro médico por persona y día (€)'], ['bankPct', 'Comisiones bancarias y cambio (%)'],
+const PARAMS = [['maintKm', 'Mantenimiento (€/km)'], ['healthDay', 'Seguro médico por persona y día (€)'], ['bankPct', 'Comisiones bancarias y cambio (%)'],
   ['contingency', 'Imprevistos fijos (€)'], ['budget', 'Dinero disponible (€)']];
 const HYP = [['fuel', 'Precio gasóleo ×'], ['life', 'Gastos de vida ×'], ['km', 'Kilómetros ×'], ['extra', 'Extra €']];
 
@@ -35,7 +34,6 @@ export function view() {
   <h2>Parámetros generales</h2>
   <div class="card row">
     ${PARAMS.map(([k, l]) => field(k, l, st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}
-    ${field('fxMode', 'Tipo de cambio', st.fxMode, 'select', [['oficial', 'Oficial'], ['paralelo', 'Paralelo (Argelia, Libia)']], 'data-s="fxMode" data-ch="setting"')}
     ${greenCardCountries(R.visited).map(c => field('gc' + c, `Mi Carta Verde cubre ${cname(c)} («${c}» no tachado)`, (st.greenCard || []).includes(c) ? '1' : '0', 'select', [['1', 'Sí'], ['0', 'No / no sé']], `data-c="${c}" data-ch="greenCard"`))}
     ${field('dzEscort', 'Escolta de agencia en Argelia', st.dzEscort ? '1' : '0', 'select', [['1', 'Incluir'], ['0', 'No incluir']], 'data-ch="escort"')}
   </div>
