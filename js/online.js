@@ -1,8 +1,10 @@
 // Todo lo que necesita conexión: divisas, km reales, búsqueda de lugares y cálculo de rutas.
-import {S, place, loadDB, save, scn, currencies} from './model.js';
+import {S, place, loadDB, save, scn, currencies, journal} from './model.js';
+import {entriesOf, daysOf} from './journal.js';
 import {legKey, nearestCountry, isScarceZone} from './geo.js';
 import {today, toast, sleep, thin} from './util.js';
 import {tracked, logNet} from './netlog.js';
+import {pendingSegments, trackPoints} from './track.js';
 
 const net = (key, url, opts) => tracked(S.live, key, url, opts);
 
@@ -18,6 +20,7 @@ const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
 const ORS = 'https://api.openrouteservice.org/v2/directions/driving-hgv/geojson';
 const NOMINATIM = 'https://nominatim.openstreetmap.org/';
 const POLITE_DELAY = 1100; // los servicios públicos piden como máximo una petición por segundo
+const AUTO_TRACE = 30; // tramos de la ruta recorrida que se trazan solos al abrir (el resto, con «Trazar por carretera»)
 
 /** Actualiza los tipos de cambio y guarda el histórico. Devuelve cuántas divisas se actualizaron. */
 export async function updateFx() {
@@ -66,6 +69,28 @@ export async function updateLegs(sc, onProgress) {
     await sleep(POLITE_DELAY);
   }
   return n;
+}
+
+/**
+ * Traza por carretera (OSRM) los tramos de la ruta recorrida que aún no lo están y los guarda en S.live.track.
+ * Un tramo que OSRM no sabe trazar se apunta como fallido y no se repite hasta pasados unos días (o si retry).
+ * max limita las peticiones de una vez (al abrir la app). Devuelve {done, failed, left}.
+ */
+let tracing = false; // una sola tanda a la vez (al abrir la app y con el botón)
+export async function traceTrack(points, {retry = false, max = Infinity, onProgress} = {}) {
+  if (tracing) return {done: 0, failed: 0, left: 0, busy: true};
+  tracing = true;
+  try {
+    const cache = S.live.track ??= {}, todo = pendingSegments(points, cache, {retry});
+    let done = 0, failed = 0;
+    for (const s of todo.slice(0, max)) {
+      try { cache[s.key] = {...await routePair(s.a, s.b, 'osrm'), date: today()}; done++; }
+      catch (e) { cache[s.key] = {failed: today(), why: e.message}; failed++; }
+      onProgress?.(done + failed, Math.min(todo.length, max));
+      await sleep(POLITE_DELAY);
+    }
+    return {done, failed, left: Math.max(0, todo.length - max)};
+  } finally { tracing = false; }
 }
 
 /** Actualización completa al abrir la app con conexión. */
@@ -171,9 +196,10 @@ export async function updateAll(manual, done) {
   const nl = sc ? await updateLegs(sc, (i, t) => toast(`Kilómetros por carretera: ${i} de ${t}`)) : 0;
   const nfp = sc ? await updateOsmFuel(sc) : 0;
   const nex = await fixExpenseRates();
+  const J = journal(), nt = (await traceTrack(trackPoints(entriesOf(J.id), daysOf(J.id)), {max: AUTO_TRACE})).done;
   S.live.lastUpdate = new Date().toISOString();
   await save();
-  toast(`Actualizado: ${nf} divisas, ${nl} tramos con km reales${nfp ? `, ${nfp} gasolineras de OpenStreetMap` : ''}${nex ? `, ${nex} gastos con el cambio de su día` : ''}.`);
+  toast(`Actualizado: ${nf} divisas, ${nl} tramos con km reales${nfp ? `, ${nfp} gasolineras de OpenStreetMap` : ''}${nex ? `, ${nex} gastos con el cambio de su día` : ''}${nt ? `, ${nt} tramos de la ruta recorrida` : ''}.`);
   done?.();
 }
 

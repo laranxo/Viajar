@@ -197,6 +197,28 @@ try {
     assert.match(await page.textContent('main'), /Camping Prueba/);
   });
 
+  await ok('ruta recorrida: ubicaciones guardadas en el diario, el mapa y el GPX', async () => {
+    await go('diario');
+    await page.evaluate(async () => {
+      const {S, journal, save} = await import('./js/model.js'), j = journal().id;
+      S.days.push({id: 'tr1', journal: j, date: '2030-05-01', odo: 300000, country: 'MA', place: {kind: 'camping', name: 'Camping Uno', lat: 35.0, lon: -5.0}, notes: ''},
+        {id: 'tr2', journal: j, date: '2030-05-02', odo: 300400, country: 'MA', place: {kind: 'libre', name: 'Playa Dos', lat: 34.0, lon: -6.0}, notes: ''});
+      S.expenses.push({id: 'tr3', journal: j, kind: 'gasto', date: '2030-05-02', country: 'MA', city: 'Gasolinera', cat: 'combustible', amount: 50, cur: 'EUR', rate: 1, eur: 50, lat: 34.5, lon: -5.5});
+      await save(); (await import('./js/events.js')).render();
+    });
+    await page.waitForTimeout(300);
+    const main = await page.textContent('main');
+    assert.match(main, /Ruta recorrida/); assert.match(main, /ubicaciones/);
+    assert.match(main, /Dato dudoso: .*sin trazar por carretera/, 'avisa de que los km son estimados');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=jGpx]')]);
+    const gpx = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
+    assert.match(gpx, /Playa Dos/); assert.match(gpx, /Combustible · Gasolinera/); assert.ok((gpx.match(/<trkseg>/g) || []).length >= 2, 'un segmento por tramo');
+    await page.click('[data-act=jTrackMap]'); await page.waitForTimeout(1200);
+    assert.equal(new URL(page.url()).hash, '#mapa');
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('.leaflet-control-layers-overlays label')].some(l => /Ruta recorrida/.test(l.textContent) && l.querySelector('input').checked)), 'capa encendida');
+    assert.deepEqual(errors, []);
+  });
+
   await ok('Hoy: gasto en dos toques, día sin duplicar y lista del día', async () => {
     await go('hoy');
     const n = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.length);
