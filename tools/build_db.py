@@ -1,7 +1,7 @@
 # Genera data/db.json: base de datos del planificador overland (Norte de África)
 # Cada dato lleva fuente, URL, fecha de consulta, tipo de fuente (A-F), fiabilidad y estado.
 import json, sys, datetime
-HOY = "2026-12-11"
+HOY = "2026-12-12"
 OUT = sys.argv[1]
 
 SRC = {
@@ -47,6 +47,32 @@ SRC = {
  "cc_mar": ("Campercontact – Camping Le Relais de Marrakech", "https://www.campercontact.com/en/morocco/marrakech-safi/ouahat-sidi-brahim/19026/camping-le-relais-de-marrakech", "E"),
  "mer_fx": ("MoneyExchangeRate.org – EUR 11-12-2026", "https://moneyexchangerate.org/currencyexchange/eur", "F"),
  "oa_eg": ("Overlanding Association – Egypt Overland (2019)", "https://overlandingassociation.org/overland-wiki/egypt-overland/", "E"),
+ "lm_ma": ("La Méridionale – Grille tarifaire Maroc (Marsella–Tánger Med), vigente desde 25-03-2026", "https://www.lameridionale.fr/sites/default/files/media/document/2026-03/2603_laMeridionale_grille_tarifaire-Maroc.pdf", "C"),
+ "mhf_cost": ("MotorhomeFun – Morocco ferry costs (furgoneta de 7,2 m, ida y vuelta abierta)", "https://motorhomefun.co.uk/forum/threads/morocco-ferry-costs.298920", "E"),
+ "af_tar": ("AFerry – Tarifa–Tánger Ville, precios medios (act. 12-12-2026)", "https://www.aferry.com/es-es/tarifa-tanger-ville/", "C"),
+ "af_alm": ("AFerry – Almería–Nador, precios medios (act. 11-12-2026)", "https://www.aferry.com/es-es/almeria-nador/", "C"),
+ "af_mot": ("AFerry – Motril–Tánger Med (sin salidas publicadas, dic-2026)", "https://www.aferry.com/es-es/motril-tanger-med/", "C"),
+ "af_bcn": ("AFerry – Barcelona–Tánger Med, precios medios (act. 10-12-2026)", "https://www.aferry.com/es-es/barcelona-tanger-med/", "C"),
+ "af_goa": ("AFerry – Génova–Túnez, precios medios (act. 11-12-2026)", "https://www.aferry.com/fr-fr/genoa-tunis/", "C"),
+ "af_sal": ("AFerry – Salerno–Túnez, precios medios (act. 05-11-2026)", "https://www.aferry.com/it-it/salerno-tunis/", "C"),
+ "af_mrs": ("AFerry – Marsella–Túnez, precios medios (act. dic-2026)", "https://www.aferry.com/fr-fr/marseille-tunis/", "C"),
+ "af_alc": ("AFerry – Alicante–Orán, precios medios (act. 07-12-2026)", "https://www.aferry.com/fr-fr/alicante-oran/", "C"),
+ "af_gtm": ("AFerry – Génova–Tánger Med, precios medios (act. 12-12-2026)", "https://www.aferry.com/it-it/genoa-tanger-med/", "C"),
+ "af_civ": ("AFerry – Civitavecchia–Túnez, precios medios (act. 12-12-2026)", "https://www.aferry.com/it-it/civitavecchia-tunis/", "C"),
+ "af_pmo": ("AFerry – Palermo–Túnez, precios medios (act. 12-12-2026)", "https://www.aferry.com/it-it/palermo-tunis/", "C"),
+ "nb_dz": ("Numbeo – Cost of living in Algeria (act. abr-2025)", "https://www.numbeo.com/cost-of-living/country_result.jsp?country=Algeria", "F"),
+ "nb_ly": ("Numbeo – Cost of living in Libya (act. abr-2025)", "https://www.numbeo.com/cost-of-living/country_result.jsp?country=Libya", "F"),
+ "nb_eg": ("Numbeo – Cost of living in Egypt (act. abr-2025)", "https://www.numbeo.com/cost-of-living/country_result.jsp?country=Egypt", "F"),
+ "nb_mr": ("Numbeo – Cost of living in Mauritania (act. 17-03-2025, 61 entradas)", "https://www.numbeo.com/cost-of-living/country_result.jsp?country=Mauritania", "F"),
+ "la_tn": ("Les Afriques – Cost of living in Tunisia 2026 (26-11-2026)", "https://lesafriques.com/en/2026/11/cost-of-living-in-tunisia-2026-a-monthly-budget-in-tunis/", "F"),
+ "p4n_douz": ("park4night – Camping Club Desert, Douz (opiniones ene-2026)", "https://park4night.com/en/place/108922", "E"),
+ "iov_terjit": ("iOverlander – Terjit Vacances, Nuakchot (opiniones sin fecha)", "https://app.ioverlander.com/places/3983-terjit-vacances", "E"),
+ "ovc_eg": ("OpenVan.camp – Camping en reservas naturales de Egipto (04-08-2026)", "https://openvan.camp/en/news/lifestyle/camping-egypt-permit-requirements-costs", "E"),
+ "byt_eg26": ("BudgetYourTrip – Egypt (act. 14-11-2026)", "https://www.budgetyourtrip.com/egypt", "F"),
+ "tmh_ly": ("Temehu (agencia libia) – Vehicle taxes and charges (tarifas de sep-2010)", "https://www.temehu.com/vehicle-taxes-and-charges.htm", "E"),
+ "bdv_ly": ("buch-dein-visum.de – Libya e-Visa (gestoría privada, 2026)", "https://www.buch-dein-visum.de/en/libyen/visum/e-visum", "E"),
+ "saiga_ly": ("Saiga Tours – Libyan land border crossings (act. 2026)", "https://www.saigatours.com/article/guide-to-libyan-land-border-crossings", "E"),
+ "hubb_eg": ("Horizons Unlimited – Import fees into Egypt overland (dic-2011)", "https://horizonsunlimited.com/hubb/north-africa/import-fees-into-egypt-overland-60532", "E"),
  "usuario": ("Dato del usuario (Manu)", "", "U"),
 }
 sources = {k: {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY} for k, v in SRC.items()}
@@ -132,7 +158,8 @@ d("TN","visados","dias_max","Estancia máxima",90,"días","","so_tn","confirmado
 d("LY","visados","visado","Visado","E-visa con invitación de agencia; circuito o escolta obligatorios","", "", "so_ly","estimado","media",
   "Se puede recoger en Ras Ajdir. Tours o escoltas obligatorios.",nat="ES")
 d("LY","visados","coste","Coste del e-visa (una entrada)",63,"","USD","so_ly","estimado","media","Más el coste de la agencia (pendiente).",nat="ES")
-P("LY","visados","dias_max","Estancia máxima","días","",nat="ES")
+d("LY","visados","dias_max","Estancia máxima",90,"días","","bdv_ly","estimado","baja",
+  "E-visa de una entrada: hasta 90 días dentro de 6 meses, sin prórroga (gestoría privada, 2026). En la práctica la invitación de la agencia fija las fechas: pide los días que necesitas.",nat="ES")
 d("EG","visados","visado","Visado","Visado a la llegada o e-visa","", "", "wego_eg","confirmado","media","Sahara Overland confirma que en frontera terrestre se sigue emitiendo.",nat="ES")
 d("EG","visados","coste","Coste del visado (una entrada)",30,"","USD","wego_eg","confirmado","media","Subió de 25 a 30 USD el 01-03-2026; efectivo.",nat="ES")
 d("EG","visados","dias_max","Estancia máxima",30,"días","","wego_eg","confirmado","media","Prorrogable en oficinas de inmigración (Overlanding Association, 2019).",nat="ES")
@@ -154,11 +181,19 @@ d("TN","aduanas","importacion","Importación temporal del vehículo","3 meses, g
 d("TN","aduanas","coste","Coste",0,"","EUR","so_tn","confirmado","media","")
 d("TN","aduanas","dias_max","Días máximos del vehículo",90,"días","","so_tn","confirmado","media","")
 d("TN","aduanas","zonas","Zonas restringidas","Extremo sur militar; permiso y guía en partes del Gran Erg Oriental","", "", "so_tn","estimado","media","")
-P("LY","aduanas","importacion","Importación temporal del vehículo",notes="Sin datos fiables. Tours/escoltas obligatorios hacen inviable ir por libre.")
+d("LY","aduanas","importacion","Importación temporal del vehículo","Tasa fija de entrada + matrícula libia + seguro; con Carnet de Passage no hay más tasa","", "", "tmh_ly","estimado","baja",
+  "Temehu (tarifas de sep-2010): tasa fija 150 LYD coche o 4×4, 250 LYD minibús, 351 LYD camión; matrícula ~15 LYD + 100 LYD de fianza que se devuelve al salir; sin carnet, 100 USD autocaravana o 150 USD camión. La agencia que te invita lo tramita en Ras Ajdir.")
+d("LY","aduanas","coste","Tasa de entrada del vehículo + matrícula (camión, sin fianza)",366,"","LYD","tmh_ly","estimado","baja",
+  "351 LYD de camión (hipótesis desfavorable para el Xeito; como minibús serían 250) + 15 LYD de matrícula. Tarifas de 2010: confirmar con la agencia.")
+d("LY","aduanas","paso","Paso fronterizo para turistas","Solo Ras Ajdir (Túnez); Salloum (Egipto) cerrado a extranjeros desde mayo de 2026","", "", "saiga_ly","estimado","media",
+  "Ras Ajdir abrió la mayor parte de 2026 pero puede cerrar sin aviso. Ghadames–Debdeb (Argelia) en la práctica cerrado.")
 d("EG","aduanas","cpd","Carnet de Passage en Douane (CPD)","Probablemente necesario","", "", "so_eg","estimado","baja",
   "Sahara Overland: «puede seguir siendo necesario», algunos pagaron 400 USD. Overlanding Association (2019): obligatorio; garantía hasta 200 % del valor.")
 d("EG","aduanas","matricula","Matrícula y licencia egipcias temporales","Se «alquilan» en frontera; válidas como el visado","", "", "oa_eg","estimado","baja","Al salir piden certificado de no tener multas.")
-d("EG","aduanas","coste","Tasa aduanera aproximada",400,"","USD","so_eg","estimado","baja","Cifra citada por viajeros; no oficial.")
+d("EG","aduanas","coste","Tasa aduanera aproximada",400,"","USD","so_eg","estimado","baja",
+  "Cifra citada por viajeros; no oficial. En 2011 un Land Rover que entró por ferri desde Jordania pagó ~850 EGP en total: impuesto de importación 520, seguro 160, matrícula 50, tasa 4×4 20, gestor 70 (Horizons Unlimited).")
+d("EG","aduanas","acceso","Cómo entrar con vehículo","Solo por mar: Ro-Ro desde Grecia o ferri Áqaba (Jordania)–Nuweiba","", "", "so_eg","estimado","media",
+  "Las fronteras terrestres con Libia y Sudán están cerradas a extranjeros. Trámites de aduana de horas o días.")
 
 # ---------- Divisas en frontera ----------
 d("MA","economia","divisas","Dinero en frontera","Máximo 2.000 MAD en efectivo al entrar o salir; declarar divisas desde 100.000 MAD","", "", "bladi_fx","estimado","media",
@@ -182,11 +217,15 @@ d("MR","seguros","coste","Seguro fronterizo (autocaravana grande < 3,5 t, 30 dí
 d("DZ","seguros","carta_verde","¿Vale la Carta Verde?",False,"","","race_cv","estimado","alta","Argelia no figura en el sistema Carta Verde: seguro en frontera.")
 d("DZ","seguros","coste","Seguro fronterizo 4×4 (4 semanas)",3000,"/28 días","DZD","so_dz","estimado","media","Precio para 4×4; para camión puede variar.")
 d("TN","seguros","carta_verde","¿Vale la Carta Verde?",True,"","","race_cv","confirmado","alta","Túnez está en el sistema Carta Verde si «TN» no está tachado.")
-P("TN","seguros","coste","Seguro fronterizo si la Carta Verde no cubre TN","/30 días","TND","Precio pendiente.")
+d("TN","seguros","coste","Seguro fronterizo si la Carta Verde no cubre TN (30 días)",80,"/30 días","EUR","so_tn","estimado","baja",
+  "Sahara Overland (nov-2026) solo da el precio de moto: unos 80 € al mes en la «assurance» local de frontera. Para un camión o autocaravana grande será más. Lo normal es que la Carta Verde española cubra TN: compruébalo y márcalo en Presupuesto.")
 d("LY","seguros","carta_verde","¿Vale la Carta Verde?",False,"","","race_cv","estimado","alta","")
-P("LY","seguros","coste","Seguro","","")
+d("LY","seguros","coste","Seguro libio en frontera (15 días)",30,"/15 días","LYD","tmh_ly","estimado","baja",
+  "Temehu: entre 10 y 30 LYD por vehículo y 15 días según aseguradora y tipo de vehículo. Tarifas de 2010: tómalo como mínimo; la agencia que te invita suele tramitarlo.")
 d("EG","seguros","carta_verde","¿Vale la Carta Verde?",False,"","","race_cv","estimado","alta","Tampoco vale la tarjeta amarilla COMESA.")
-d("EG","seguros","rc","Seguro","Se compra en frontera","", "", "oa_eg","estimado","baja","Precio pendiente: la única cifra encontrada (30 EGP/mes) es de 2001.")
+d("EG","seguros","rc","Seguro","Se compra en frontera o en el puerto de llegada","", "", "oa_eg","estimado","baja","")
+d("EG","seguros","coste","Seguro egipcio (1 mes)",30,"/30 días","USD","hubb_eg","estimado","baja",
+  "En 2011 unos viajeros pagaron 160 EGP por 1 mes (500 EGP por 3 meses), unos 27 USD de entonces. La libra se ha devaluado mucho: se guarda en dólares como orden de magnitud. No hay cifra reciente publicada.")
 
 # ---------- Carreteras ----------
 d("MA","carreteras","peaje_clase","Clase de peaje del Xeito en autopistas (ADM)","Clase 2 (2 ejes, altura > 1,30 m)","", "", "tg_ma","estimado","media","Clase 3 es 3 o más ejes y > 1,30 m.")
@@ -200,16 +239,32 @@ d("MA","vida","comida_pp_dia","Comida y bebida por persona y día (cocinando en 
   "300-500 € al mes para 2 personas (punto medio 400 €), 2026. Antes: BudgetYourTrip 124 MAD (viajeros sin camper).")
 d("MA","vida","camping_noche","Camping por noche (2 personas + autocaravana, con luz)",12,"/noche","EUR","cm_budget","estimado","media",
   "9-15 € por noche más 2-3 € de electricidad, 2026. Ej. Le Relais de Marrakech: 100 MAD ene-jun y sep-dic, 200 MAD jul-ago.")
-d("MR","vida","comida_pp_dia","Comida por persona y día (gama media)",373,"/persona/día","MRU","byt_mr","estimado","baja",
-  "BudgetYourTrip da 3.728 MRO (ouguiya antigua; 10 MRO = 1 MRU). Presupuesto bajo: 147 MRU. Datos de viajeros sin camper.")
-P("MR","vida","camping_noche","Camping o pernocta por noche","/noche","MRU","Sin fuente fiable todavía.")
-d("EG","vida","comida_pp_dia","Comida por persona y día (presupuesto bajo)",243,"/persona/día","EGP","byt_eg","estimado","baja",
-  "Dato de junio de 2023; la libra egipcia se ha devaluado mucho desde entonces: tómalo como mínimo.")
-P("EG","vida","camping_noche","Camping o pernocta por noche","/noche","EGP","Sin fuente fiable todavía.")
-for c in ["DZ","TN","LY"]:
-    P(c,"vida","comida_pp_dia","Comida por persona y día","/persona/día",countries[c]["cur"],"Sin fuente fiable todavía; la app usa tu valor por defecto.")
-    P(c,"vida","camping_noche","Camping o pernocta por noche","/noche",countries[c]["cur"],"Sin fuente fiable todavía.")
+# Comida fuera de Marruecos: no hay presupuestos de viajeros en camper publicados. Regla común: 1,5 veces una comida
+# en restaurante barato (una comida fuera + compra para el resto). En Marruecos (Campings.ma) sale algo por encima de esta regla.
+COMIDA = "Estimado como 1,5 veces una comida en restaurante barato ({}): una comida fuera y compra para el resto del día."
+d("MR","vida","comida_pp_dia","Comida por persona y día",200,"/persona/día","MRU","nb_mr","estimado","baja",
+  COMIDA.format("135 MRU, rango 100-300") + " BudgetYourTrip (nov-2026) da 373 MRU comiendo siempre fuera. Numbeo solo tiene 61 entradas en Mauritania.")
+d("MR","vida","camping_noche","Camping por noche (2 personas + vehículo)",500,"/noche","MRU","iov_terjit","estimado","baja",
+  "Terjit Vacances, en la playa de Nuakchot: «500 para 2 (12,50 €)», con 4×4. Otra opinión da 2.500 ouguiyas antiguas (250 MRU) por persona. Fuera de las ciudades se acampa libre.")
+d("DZ","vida","comida_pp_dia","Comida por persona y día",450,"/persona/día","DZD","so_dz","estimado","media",
+  COMIDA.format("comida de carretera desde 300 DZD, Sahara Overland nov-2026") + " Numbeo (abr-2025) da 2,36 € por comida barata al cambio oficial.")
+d("DZ","vida","camping_noche","Camping por noche",1000,"/noche","DZD","so_dz","estimado","media",
+  "Sahara Overland (nov-2026): «camping from 1000d». Hay pocos campings; con escolta se duerme donde indique la agencia.")
+d("DZ","vida","hotel_pp","Hotel turístico por noche (con desayuno)",9000,"/noche","DZD","so_dz","estimado","media","Sahara Overland, nov-2026. Hay muchos menos que en Marruecos.")
+d("TN","vida","comida_pp_dia","Comida por persona y día",20,"/persona/día","TND","la_tn","estimado","media",
+  COMIDA.format("13,50 TND en Túnez capital, nov-2026") + " La compra mensual de un hogar de 4 personas sale a 594 TND.")
+d("TN","vida","camping_noche","Camping por noche (2 personas + autocaravana)",36,"/noche","TND","p4n_douz","estimado","media",
+  "Camping Club Desert (Douz), ene-2026: 12 TND la autocaravana + 12 TND por persona; electricidad 5 TND y agua 5 TND/100 l aparte.")
 d("TN","vida","hotel_pp","Alojamiento por persona y noche (hotel/hostal)",80,"/noche","TND","byt_tn","estimado","baja","Referencia, no camper.")
+d("LY","vida","comida_pp_dia","Comida por persona y día",30,"/persona/día","LYD","nb_ly","estimado","baja",
+  COMIDA.format("20 LYD, rango 12-40, Numbeo abr-2025") + " Sahara Overland (nov-2026): pizza 20-30 LYD. Al cambio paralelo (9,1 LYD/€) sale más barato que al oficial.")
+P("LY","vida","camping_noche","Camping o pernocta por noche","/noche","LYD","No hay campings documentados: con escolta se duerme donde decida la agencia o en hotel.")
+d("LY","vida","hotel_pp","Hotel básico por noche",90,"/noche","LYD","so_ly","estimado","media","Sahara Overland (nov-2026): hotel básico 80-100 LYD.")
+d("EG","vida","comida_pp_dia","Comida por persona y día",300,"/persona/día","EGP","nb_eg","estimado","media",
+  COMIDA.format("200 EGP, rango 100-400, Numbeo abr-2025 con 5.559 entradas") + " BudgetYourTrip (nov-2026) da 1.165 EGP comiendo siempre fuera como turista.")
+d("EG","vida","camping_noche","Camping por noche en reserva natural (por persona)",200,"/noche","EGP","ovc_eg","estimado","baja",
+  "Tasa de acampada en Wadi El Rayan para extranjeros (ago-2026). Las reservas exigen permiso de la Agencia de Medio Ambiente y la entrada se dobla de noche. En el Desierto Blanco se acampa con permiso o con guía.")
+d("EG","vida","hotel_pp","Hotel por persona y noche (habitación compartida)",1540,"/noche","EGP","byt_eg26","estimado","media","BudgetYourTrip, act. 14-11-2026; habitación doble 3.081 EGP.")
 
 # ---------- Mantenimiento ----------
 for c in ["MA","MR","DZ","TN","LY","EG"]:
@@ -283,15 +338,24 @@ borders = [
 
 # ---------- Ferris ----------
 def f(id_, a, bb, ops, hours, freq, camper, src, notes, season="todo el año", status="estimado", rel="media",
-      basis="«desde», autocaravana estándar, un sentido", ref_len=None, freight=None):
+      basis="«desde», autocaravana estándar, un sentido", ref_len=None, freight=None, high=None):
+    # high = (precio €, longitud máxima m, base del cálculo, fuente): tarifa de vehículo de más de 2,9 m de alto
     s = sources[src]
+    hs = sources[high[3]] if high else None
     return {"id":id_,"from":a,"to":bb,"operators":ops,"hours":hours,"frequency":freq,"season":season,
             "price_camper_from_eur":camper,"price_basis":basis if camper else "",
             # longitud (m) a la que corresponde el precio «desde»; para vehículos más largos o de más de 2,9 m de alto
             # la app lo escala por longitud (estimación) y usa la tarifa de carga como tope desfavorable si existe
             "ref_len":ref_len if camper else None, "freight":freight,
+            "price_high_eur":high[0] if high else None, "high_max_len":high[1] if high else None,
+            "high_basis":high[2] if high else "", "high_source":hs["name"] if hs else "", "high_url":hs["url"] if hs else "",
             "source":src,"source_name":s["name"],"url":s["url"],"consulted":HOY,"source_type":s["type"],
-            "reliability":rel,"status":status if camper else "pendiente","notes":notes}
+            "reliability":rel,"status":status if (camper or high) else "pendiente","notes":notes}
+# Vehículo alto sin cotización publicada: en la tarifa oficial de La Méridionale (2026) un camping-car de más de 2,50 m
+# y hasta 10 m cuesta 2,65 veces un coche bajo de menos de 4,5 m, tanto en el mínimo (146/55) como en el máximo (1261/476).
+# Se aplica ese factor al precio «desde» de coche con conductor del comparador: estimación prudente (incluye conductor).
+R_ALTO = 2.65
+alto = lambda car, src, txt="": (int(round(car * R_ALTO / 5) * 5), 10, f"estimado: coche desde {car} € × {R_ALTO} (relación camping-car alto/coche de la tarifa de La Méridionale){txt}", src)
 XEITO_NOTE = "El Xeito (7,5 m × 3,5 m alto) puede ir con tarifa de vehículo alto o camión: pedir cotización. "
 ferries = [
  f("F_ALG_TNM","ALG","TNM","DFDS/FRS, Baleària, Trasmediterránea, Armas, AML",1.75,"30-40 diarios",110,"vf_ma",
@@ -299,21 +363,23 @@ ferries = [
    "En invierno 2025-26 varios viajeros pagaron 130 € ida y vuelta abierta con DFDS, autocaravana + 2 adultos, sin medidas (MotorhomeFun). "
    "DFDS: 30 % de descuento para autocaravana + 2 pasajeros en ida y vuelta, del 09-11-2026 al 31-05-2027 (dfds.com). "
    "Las agencias de Palmones/Algeciras venden billetes abiertos más baratos que la web.",
-   basis="autocaravana de 7 m + 2 personas, un sentido (mitad de ida y vuelta abierta)", rel="media", ref_len=7),
- f("F_TAR_TNG","TAR","TNG","Baleària, AML",1.0,"5-15 diarios",None,"fh_es",XEITO_NOTE+"Comprobar altura máxima admitida en Tarifa."),
- f("F_ALM_NDR","ALM","NDR","Armas, Trasmediterránea, Baleària",9,"1-2 diarios",None,"fh_es",XEITO_NOTE),
- f("F_MOT_TNM","MOT","TNM","Baleària",8,"diario",None,"fh_es",XEITO_NOTE),
- f("F_BCN_TNM","BCN","TNM","GNV",32,"2 semanales",None,"fh_es",XEITO_NOTE),
- f("F_GOA_TNM","GOA","TNM","GNV",50,"hasta 5 semanales",340,"fh_it",XEITO_NOTE),
- f("F_GOA_TUN","GOA","TUN","GNV, CTN",25,"hasta 6 semanales en temporada alta",300,"fh_it",XEITO_NOTE+"Con CTN los trámites se hacen a bordo. GNV distinguía en 2013 camper de 5-7 m de menos o más de 2,90 m de alto (CamperOnLine).",freight={"per_lm":191.75,"fixed":125,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 132 €/m lineal + BAF 59,75 €/m; fijo: pasaje del conductor 100 € + THC Génova 25 €. Tarifa de mercancías, no de turismo: solo como tope si clasifican el Xeito como camión."}),
- f("F_CIV_TUN","CIV","TUN","GNV, Grimaldi",22,"2 semanales",130,"fh_it",XEITO_NOTE,freight={"per_lm":143,"fixed":50,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 99 €/m lineal + BAF 44 €/m; fijo: pasaje del conductor 50 €. Tarifa de mercancías: tope si clasifican el Xeito como camión."}),
- f("F_SAL_TUN","SAL","TUN","Grimaldi",24,"hasta 2 semanales",110,"fh_it",XEITO_NOTE),
- f("F_PMO_TUN","PMO","TUN","GNV",11,"2 semanales",70,"fh_it",XEITO_NOTE,freight={"per_lm":97,"fixed":30,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 68 €/m lineal + BAF 29 €/m; fijo: pasaje del conductor 30 €. Tarifa de mercancías: tope si clasifican el Xeito como camión."}),
- f("F_MRS_TUN","MRS","TUN","CTN, Corsica Linea",None,"pendiente",None,"so_tn",XEITO_NOTE+"Ruta citada por Sahara Overland; horarios y precios pendientes."),
- f("F_ALC_ORN","ALC","ORN","Algérie Ferries / Baleària (pendiente)",None,"pendiente",None,"so_dz",XEITO_NOTE+"Sahara Overland cita ferris de España a Orán y Ghazaouet; operador y precio pendientes."),
+   basis="autocaravana de 7 m + 2 personas, un sentido (mitad de ida y vuelta abierta)", rel="media", ref_len=7,
+   high=(135, 7.5, "furgoneta de 7,2 m: 270 € ida y vuelta abierta comprada en agencia (MotorhomeFun); en el Estrecho la altura no suele cambiar la tarifa de agencia", "mhf_cost")),
+ f("F_TAR_TNG","TAR","TNG","Baleària, AML",1.0,"~77 semanales",None,"fh_es",XEITO_NOTE+"Barcos rápidos: comprobar que admiten 3,5 m de alto; si no, ir por Algeciras. Coche con conductor desde 149 € (máx. 303 € en punta), AFerry 12-12-2026.",high=alto(149,"af_tar")),
+ f("F_ALM_NDR","ALM","NDR","Armas, Trasmediterránea, Baleària",9,"1-2 diarios",None,"fh_es",XEITO_NOTE+"Coche con conductor 180-220 € (420 € en punta), AFerry 11-12-2026. Baleària anuncia ida y vuelta desde 120 € por pasajero en su oferta de caravanas.",high=alto(180,"af_alm")),
+ f("F_MOT_TNM","MOT","TNM","Baleària",8,"sin salidas publicadas en dic-2026",None,"af_mot",XEITO_NOTE+"AFerry no muestra horarios ni precios para esta ruta en diciembre de 2026: comprobar si opera antes de planificarla."),
+ f("F_BCN_TNM","BCN","TNM","GNV",31,"3 semanales",None,"fh_es",XEITO_NOTE+"Coche con conductor 240-350 € (900 € en punta), AFerry 10-12-2026.",high=alto(240,"af_bcn")),
+ f("F_GOA_TNM","GOA","TNM","GNV",50,"hasta 5 semanales",340,"fh_it",XEITO_NOTE+"Coche con conductor 255-660 € (1.420 € en punta), AFerry 12-12-2026.",high=alto(255,"af_gtm")),
+ f("F_GOA_TUN","GOA","TUN","GNV, CTN",25,"hasta 6 semanales en temporada alta",300,"fh_it",XEITO_NOTE+"Con CTN los trámites se hacen a bordo. GNV distinguía en 2013 camper de 5-7 m de menos o más de 2,90 m de alto (CamperOnLine). Coche con conductor 290-434 €, AFerry 11-12-2026.",high=alto(290,"af_goa"),freight={"per_lm":191.75,"fixed":125,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 132 €/m lineal + BAF 59,75 €/m; fijo: pasaje del conductor 100 € + THC Génova 25 €. Tarifa de mercancías, no de turismo: solo como tope si clasifican el Xeito como camión."}),
+ f("F_CIV_TUN","CIV","TUN","GNV, Grimaldi",22,"2 semanales",130,"fh_it",XEITO_NOTE+"Coche con conductor 103-240 €, AFerry 12-12-2026.",high=alto(103,"af_civ"),freight={"per_lm":143,"fixed":50,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 99 €/m lineal + BAF 44 €/m; fijo: pasaje del conductor 50 €. Tarifa de mercancías: tope si clasifican el Xeito como camión."}),
+ f("F_SAL_TUN","SAL","TUN","Grimaldi",24,"hasta 2 semanales",110,"fh_it",XEITO_NOTE+"Coche con conductor 78-109 € (327 € en punta), AFerry 05-11-2026. Grimaldi suma 15 € por persona y trayecto de derechos fijos y 11,80 € de tasa tunecina.",high=alto(78,"af_sal")),
+ f("F_PMO_TUN","PMO","TUN","GNV",11,"2 semanales",70,"fh_it",XEITO_NOTE+"Coche con conductor 53-153 €, AFerry 12-12-2026.",high=alto(53,"af_pmo"),freight={"per_lm":97,"fixed":30,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 68 €/m lineal + BAF 29 €/m; fijo: pasaje del conductor 30 €. Tarifa de mercancías: tope si clasifican el Xeito como camión."}),
+ f("F_MRS_TUN","MRS","TUN","CTN, Corsica Linea",24,"3 semanales (CTN 2, Corsica Linea 1)",None,"af_mrs",XEITO_NOTE+"Coche con conductor 451-562 € (1.406 € en punta), AFerry dic-2026.",high=alto(451,"af_mrs")),
+ f("F_ALC_ORN","ALC","ORN","Algérie Ferries, Nouris Elbahr",13.5,"1 semanal",None,"af_alc",XEITO_NOTE+"Coche con conductor 314-588 € (932 € en punta), AFerry 07-12-2026. En verano de 2026 Argelia prohibió fourgons en Argel y Orán del 15-06 al 15-09 (Ulysse): confirmar que aceptan una autocaravana.",high=alto(314,"af_alc")),
+ f("F_MRS_TNM","MRS","TNM","La Méridionale",None,"consultar",160,"lm_ma",XEITO_NOTE+"Tarifa oficial publicada: vehículo sin pasajeros ni camarote. Camping-car de 1,80-2,50 m: 98-934 €; de más de 2,50 m y hasta 10 m: 146-1.261 €; más 61,67 € de tasas portuarias por vehículo y 15-17 € por pasajero.",basis="tarifa oficial mínima de camping-car de 1,80-2,50 m (98 €) + tasas de puerto (61,67 €), un sentido, sin pasajeros",rel="alta",status="confirmado",high=(208, 10, "tarifa oficial mínima de camping-car de más de 2,50 m y hasta 10 m (146 €) + tasas de puerto (61,67 €); máximo 1.261 € + tasas", "lm_ma")),
 ]
 for x in ferries:
-    if x["price_camper_from_eur"] is None: x["status"]="pendiente"
+    if x["price_camper_from_eur"] is None and x["price_high_eur"] is None: x["status"]="pendiente"
 
 # ---------- Peajes conocidos (Marruecos, clase 2) ----------
 tolls = [
@@ -354,7 +420,7 @@ routes = [
 # ---------- Notas generales ----------
 notes = [
  "Libia: solo con agencia, visado con invitación y escoltas; no apta para ir por libre (Sahara Overland, nov-2026).",
- "Egipto: sin conexión terrestre posible desde Libia ni Sudán para extranjeros; solo por barco (Ro-Ro desde Grecia, pendiente de verificar) o vía Jordania (Áqaba–Nuweiba).",
+ "Egipto: sin conexión terrestre posible desde Libia ni Sudán para extranjeros; solo por barco (Ro-Ro desde Grecia) o vía Jordania (Áqaba–Nuweiba) (Sahara Overland, oct-2026).",
  "Marruecos–Argelia: frontera cerrada desde 1994; para ir de Marruecos a Argelia hay que pasar por Mauritania (Tinduf) o por mar.",
 ]
 
@@ -407,9 +473,15 @@ import db_europa
 safety = dict(SAFETY)
 db_europa.add(globals())
 
-db = {"meta":{"version":"2026-12-12.1","generated":HOY,"region":"Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-12.2","generated":HOY,"region":"Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes}
+# Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
+import os
+if os.path.exists(OUT):
+    prev = json.load(open(OUT))
+    for k, v in prev.items():
+        if k not in db: db[k] = v
 json.dump(db, open(OUT,"w"), ensure_ascii=False, indent=1)
 from collections import Counter
 print(len(data),"datos", Counter(x["status"] for x in data), len(places),"lugares", len(ferries),"ferris")

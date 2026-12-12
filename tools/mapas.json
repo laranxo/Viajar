@@ -37,6 +37,83 @@
       ],
       "maxzoom": 14
     },
+    "DZ-NO": {
+      "name": "Argelia noroeste (Orán, Tlemcen, Mostaganem, Chlef, Ain Sefra)",
+      "country": "DZ",
+      "bbox": [
+        -2.3,
+        33.4,
+        2.6,
+        36.4
+      ],
+      "maxzoom": 14
+    },
+    "DZ-NC": {
+      "name": "Argelia centro norte (Argel, Blida, Cabilia, Bugía, Sétif, Djelfa, Laghouat)",
+      "country": "DZ",
+      "bbox": [
+        2.4,
+        33.4,
+        5.6,
+        37.2
+      ],
+      "maxzoom": 14
+    },
+    "DZ-NE": {
+      "name": "Argelia noreste (Constantina, Annaba, Batna, Biskra, Tébessa)",
+      "country": "DZ",
+      "bbox": [
+        5.4,
+        33.4,
+        8.7,
+        37.2
+      ],
+      "maxzoom": 14
+    },
+    "DZ-SO": {
+      "name": "Sáhara argelino oeste (Béchar, Taghit, Béni Abbès, Timimoun, Adrar)",
+      "country": "DZ",
+      "bbox": [
+        -3.9,
+        26.0,
+        2.5,
+        33.6
+      ],
+      "maxzoom": 14
+    },
+    "DZ-SE": {
+      "name": "Sáhara argelino este (Ghardaïa, Uargla, El Oued, Hassi Messaoud, In Salah, Illizi)",
+      "country": "DZ",
+      "bbox": [
+        2.3,
+        26.0,
+        9.9,
+        33.6
+      ],
+      "maxzoom": 14
+    },
+    "DZ-SW": {
+      "name": "Sáhara argelino suroeste (Tinduf, Reggane, Tanezrouft, Bordj Badji Mojtar)",
+      "country": "DZ",
+      "bbox": [
+        -8.7,
+        20.7,
+        1.0,
+        29.0
+      ],
+      "maxzoom": 14
+    },
+    "DZ-HO": {
+      "name": "Hoggar y Tassili (Tamanrasset, Djanet, In Guezzam)",
+      "country": "DZ",
+      "bbox": [
+        0.9,
+        18.9,
+        12.0,
+        26.2
+      ],
+      "maxzoom": 14
+    },
     "MR": {
       "name": "Mauritania",
       "bbox": [
@@ -44,15 +121,6 @@
         14.6,
         -4.8,
         27.4
-      ]
-    },
-    "DZ": {
-      "name": "Argelia",
-      "bbox": [
-        -8.8,
-        18.9,
-        12.1,
-        37.2
       ]
     },
     "TN": {
@@ -91,7 +159,7 @@
         47.1
       ],
       "maxzoom": 11,
-      "maxMB": 60
+      "maxMB": 40
     },
     "SI": {
       "name": "Eslovenia",
@@ -102,7 +170,7 @@
         46.9
       ],
       "maxzoom": 13,
-      "maxMB": 20
+      "maxMB": 10
     },
     "HR": {
       "name": "Croacia",
@@ -113,7 +181,7 @@
         46.6
       ],
       "maxzoom": 12,
-      "maxMB": 35
+      "maxMB": 20
     },
     "BA": {
       "name": "Bosnia y Herzegovina",
@@ -124,7 +192,7 @@
         45.3
       ],
       "maxzoom": 12,
-      "maxMB": 25
+      "maxMB": 15
     },
     "RS": {
       "name": "Serbia",
@@ -135,7 +203,7 @@
         46.2
       ],
       "maxzoom": 12,
-      "maxMB": 30
+      "maxMB": 20
     },
     "ME": {
       "name": "Montenegro",
@@ -146,7 +214,7 @@
         43.6
       ],
       "maxzoom": 13,
-      "maxMB": 15
+      "maxMB": 10
     },
     "XK": {
       "name": "Kosovo",
@@ -157,7 +225,7 @@
         43.3
       ],
       "maxzoom": 13,
-      "maxMB": 15
+      "maxMB": 10
     },
     "AL": {
       "name": "Albania",
@@ -168,7 +236,7 @@
         42.7
       ],
       "maxzoom": 13,
-      "maxMB": 20
+      "maxMB": 10
     },
     "MK": {
       "name": "Macedonia del Norte",
@@ -179,7 +247,7 @@
         42.4
       ],
       "maxzoom": 13,
-      "maxMB": 20
+      "maxMB": 10
     },
     "BG": {
       "name": "Bulgaria",
@@ -190,7 +258,7 @@
         44.3
       ],
       "maxzoom": 12,
-      "maxMB": 35
+      "maxMB": 20
     },
     "GR": {
       "name": "Grecia",
@@ -201,7 +269,7 @@
         41.8
       ],
       "maxzoom": 11,
-      "maxMB": 40
+      "maxMB": 25
     },
     "TR": {
       "name": "Turquía",
@@ -212,7 +280,7 @@
         42.2
       ],
       "maxzoom": 10,
-      "maxMB": 60
+      "maxMB": 40
     }
   }
 }

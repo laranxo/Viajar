@@ -4,7 +4,7 @@ import {S, DB, datum, cname, ccur, place, allPlaces, isHome, baseValue} from '..
 import {badge, link, field, readFields, placeOptions, options, doubtNote} from '../components.js';
 import {on, commit, commitData, render} from '../events.js';
 import {fmt, today, uid, toast, parseValue} from '../util.js';
-import {ferryPrice} from '../calc.js';
+import {ferryPrice, FERRY_HIGH_M} from '../calc.js';
 import {STD_FIELDS, fieldId, countryData} from '../newcountry.js';
 import {LEVELS} from '../safety.js';
 
@@ -89,11 +89,11 @@ export function view() {
 
   <h2>Ferris</h2>
   ${ferries.length ? ferries.map(f => html`<div class="card"><b>${place(f.from)?.name} ⇄ ${place(f.to)?.name}</b> ${badge(f.status)}${doubtNote(f)}
-    <p class="small">${f.operators} · ${f.hours ? fmt(f.hours, 1) + ' h' : 'duración pendiente'} · ${f.frequency} · autocaravana ${f.price_camper_from_eur ? `desde ${f.price_camper_from_eur} €` : 'precio pendiente'}</p>
+    <p class="small">${f.operators} · ${f.hours ? fmt(f.hours, 1) + ' h' : 'duración pendiente'} · ${f.frequency} · autocaravana ${f.price_camper_from_eur ? `desde ${f.price_camper_from_eur} €` : 'precio pendiente'}${f.price_high_eur ? ` · vehículo alto (> ${fmt(FERRY_HIGH_M, 1)} m) hasta ${f.high_max_len} m: ${f.price_high_eur} €` : ''}</p>
     ${ferryForVehicle(f)}
-    <p class="small">${f.notes}</p><p class="small muted src">Fuente ${f.source_type}: ${link(f.url, f.source_name)}${f.freight ? html` · Tope de carga: ${link(f.freight.url, 'tarifa de mercancías GNV desde ' + f.freight.valid_from)}` : ''}</p>
+    <p class="small">${f.notes}</p><p class="small muted src">Fuente ${f.source_type}: ${link(f.url, f.source_name)}${f.high_url ? html` · Vehículo alto: ${link(f.high_url, f.high_source)} (${f.high_basis})` : ''}${f.freight ? html` · Tope de carga: ${link(f.freight.url, 'tarifa de mercancías GNV desde ' + f.freight.valid_from)}` : ''}</p>
     <details><summary class="small">Editar ferri</summary><div class="row" data-ferry="${f.id}">
-      ${field('operators', 'Navieras', f.operators, 'text')}${field('price_camper_from_eur', 'Precio un sentido (€)', f.price_camper_from_eur)}${field('ref_len', 'Para vehículo de (m de largo)', f.ref_len)}${field('hours', 'Duración (h)', f.hours)}
+      ${field('operators', 'Navieras', f.operators, 'text')}${field('price_camper_from_eur', 'Precio un sentido (€)', f.price_camper_from_eur)}${field('ref_len', 'Para vehículo de (m de largo)', f.ref_len)}${field('price_high_eur', 'Vehículo alto (€)', f.price_high_eur)}${field('high_max_len', 'Alto, hasta (m de largo)', f.high_max_len)}${field('hours', 'Duración (h)', f.hours)}
       ${field('frequency', 'Frecuencia', f.frequency, 'text')}${field('season', 'Temporada', f.season, 'text')}${field('notes', 'Notas', f.notes, 'text')}
       <button class="sm" data-act="ferrySave">Guardar</button>${S.edit.ferries[f.id] ? html`<button class="sm" data-act="ferryReset">Volver al original</button>` : ''}</div></details></div>`) : html`<p class="muted">Sin ferris registrados.</p>`}
   <details class="card"><summary>Añadir ferri</summary><div class="row" id="nf">
@@ -165,8 +165,8 @@ on('click', 'dataDel', el => { S.customData = S.customData.filter(x => x.id !== 
 function ferryForVehicle(f) {
   const V = S.vehicle, p = ferryPrice(f, V, 'pro'), d = ferryPrice(f, V, 'des');
   if (p.eur == null) return '';
-  const how = {desde: 'precio «desde»', escalado: `escalado por longitud desde ${p.ref} m${p.refAssumed ? ', longitud de referencia supuesta' : ''}`, carga: 'tarifa de carga por metro lineal'};
-  return html`<p class="small">Para ${V.name} (${fmt(V.length, 1)} × ${fmt(V.height, 1)} m): <b>${fmt(p.eur)} €</b> probable (${how[p.how]})${d.how === 'carga' ? html` · <b>${fmt(d.eur)} €</b> si lo cobran como camión` : ''}${p.high ? ' · más de 2,9 m de alto: confirmar tarifa de vehículo alto' : ''}.</p>`;
+  const how = {desde: 'precio «desde»', escalado: `escalado por longitud desde ${p.ref} m${p.refAssumed ? ', longitud de referencia supuesta' : ''}`, carga: 'tarifa de carga por metro lineal', alto: `tarifa de vehículo alto hasta ${p.ref} m`};
+  return html`<p class="small">Para ${V.name} (${fmt(V.length, 1)} × ${fmt(V.height, 1)} m): <b>${fmt(p.eur)} €</b> probable (${how[p.how]})${d.how === 'carga' ? html` · <b>${fmt(d.eur)} €</b> si lo cobran como camión` : ''}${p.high && p.how !== 'alto' ? ' · más de 2,9 m de alto: confirmar tarifa de vehículo alto' : ''}.</p>`;
 }
 
 
