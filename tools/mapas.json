@@ -1,5 +1,5 @@
 {
-  "_": "Mapa propio sin conexión: recortes por país del mapa base de Protomaps (datos OpenStreetMap, licencia ODbL). Lo usa .github/workflows/mapas.yml. bbox = oeste,sur,este,norte. Cambia este archivo para regenerar los mapas. Cada zona puede llevar su propio maxzoom y «country» (código del país al que pertenece, para «en tu ruta»). «maxMB» por zona limita su tamaño y el workflow baja el zoom hasta que cabe. La suma de todos los maxMB no debe pasar de ~900 MB: GitHub Pages admite sitios de hasta 1 GB.",
+  "_": "Mapa propio sin conexión: recortes por país del mapa base de Protomaps (datos OpenStreetMap, licencia ODbL). Lo usa .github/workflows/mapas.yml. bbox = oeste,sur,este,norte. Cambia este archivo para regenerar los mapas. Cada zona puede llevar su propio maxzoom y «country» (código del país al que pertenece, para «en tu ruta»). «maxMB» por zona limita su tamaño y el workflow baja el zoom hasta que cabe. La suma de todos los maxMB no debe pasar de 950 MB: GitHub Pages admite sitios de hasta 1 GB.",
   "maxzoom": 13,
   "minzoom": 8,
   "maxMB": 95,
@@ -14,7 +14,7 @@
         36.0
       ],
       "maxzoom": 14,
-      "maxMB": 90
+      "maxMB": 93
     },
     "MA-S": {
       "name": "Marruecos sur (Agadir, Anti-Atlas, Uarzazat, Merzouga, Tan-Tan)",
@@ -26,7 +26,7 @@
         31.0
       ],
       "maxzoom": 14,
-      "maxMB": 60
+      "maxMB": 59
     },
     "EH": {
       "name": "Sáhara Occidental (El Aaiún, Dajla, Guerguerat)",
@@ -38,7 +38,7 @@
         27.7
       ],
       "maxzoom": 14,
-      "maxMB": 20
+      "maxMB": 21
     },
     "DZ-NO": {
       "name": "Argelia noroeste (Orán, Tlemcen, Mostaganem, Chlef, Ain Sefra)",
@@ -50,7 +50,7 @@
         36.4
       ],
       "maxzoom": 14,
-      "maxMB": 55
+      "maxMB": 48
     },
     "DZ-NC": {
       "name": "Argelia centro norte (Argel, Blida, Cabilia, Bugía, Sétif, Djelfa, Laghouat)",
@@ -62,7 +62,7 @@
         37.2
       ],
       "maxzoom": 14,
-      "maxMB": 55
+      "maxMB": 32
     },
     "DZ-NE": {
       "name": "Argelia noreste (Constantina, Annaba, Batna, Biskra, Tébessa)",
@@ -74,7 +74,7 @@
         37.2
       ],
       "maxzoom": 14,
-      "maxMB": 55
+      "maxMB": 52
     },
     "DZ-SO": {
       "name": "Sáhara argelino oeste (Béchar, Taghit, Béni Abbès, Timimoun, Adrar)",
@@ -98,7 +98,7 @@
         33.6
       ],
       "maxzoom": 14,
-      "maxMB": 30
+      "maxMB": 16
     },
     "DZ-SW": {
       "name": "Sáhara argelino suroeste (Tinduf, Reggane, Tanezrouft, Bordj Badji Mojtar)",
@@ -110,7 +110,7 @@
         29.0
       ],
       "maxzoom": 14,
-      "maxMB": 20
+      "maxMB": 17
     },
     "DZ-HO": {
       "name": "Hoggar y Tassili (Tamanrasset, Djanet, In Guezzam)",
@@ -122,7 +122,7 @@
         26.2
       ],
       "maxzoom": 14,
-      "maxMB": 30
+      "maxMB": 31
     },
     "MR": {
       "name": "Mauritania",
@@ -142,7 +142,7 @@
         11.7,
         37.6
       ],
-      "maxMB": 45
+      "maxMB": 43
     },
     "LY": {
       "name": "Libia",
@@ -152,7 +152,7 @@
         25.2,
         33.3
       ],
-      "maxMB": 55
+      "maxMB": 54
     },
     "EG": {
       "name": "Egipto",
@@ -162,7 +162,7 @@
         37.0,
         31.8
       ],
-      "maxMB": 90
+      "maxMB": 92
     },
     "IT": {
       "name": "Italia",
@@ -173,7 +173,7 @@
         47.1
       ],
       "maxzoom": 11,
-      "maxMB": 35
+      "maxMB": 52
     },
     "SI": {
       "name": "Eslovenia",
@@ -184,7 +184,7 @@
         46.9
       ],
       "maxzoom": 13,
-      "maxMB": 10
+      "maxMB": 8
     },
     "HR": {
       "name": "Croacia",
@@ -195,7 +195,7 @@
         46.6
       ],
       "maxzoom": 12,
-      "maxMB": 20
+      "maxMB": 47
     },
     "BA": {
       "name": "Bosnia y Herzegovina",
@@ -206,7 +206,7 @@
         45.3
       ],
       "maxzoom": 12,
-      "maxMB": 15
+      "maxMB": 14
     },
     "RS": {
       "name": "Serbia",
@@ -217,7 +217,7 @@
         46.2
       ],
       "maxzoom": 12,
-      "maxMB": 20
+      "maxMB": 33
     },
     "ME": {
       "name": "Montenegro",
@@ -239,7 +239,7 @@
         43.3
       ],
       "maxzoom": 13,
-      "maxMB": 10
+      "maxMB": 8
     },
     "AL": {
       "name": "Albania",
@@ -261,7 +261,7 @@
         42.4
       ],
       "maxzoom": 13,
-      "maxMB": 10
+      "maxMB": 9
     },
     "BG": {
       "name": "Bulgaria",
@@ -272,7 +272,7 @@
         44.3
       ],
       "maxzoom": 12,
-      "maxMB": 20
+      "maxMB": 12
     },
     "GR": {
       "name": "Grecia",
@@ -283,7 +283,7 @@
         41.8
       ],
       "maxzoom": 11,
-      "maxMB": 25
+      "maxMB": 30
     },
     "TR": {
       "name": "Turquía",
@@ -294,7 +294,7 @@
         42.2
       ],
       "maxzoom": 10,
-      "maxMB": 35
+      "maxMB": 55
     }
   }
 }
