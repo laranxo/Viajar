@@ -1,7 +1,7 @@
 // Ficha de país: todos los datos con su fuente, y edición de datos, ferris, fronteras y lugares.
 import {html} from '../html.js';
 import {S, DB, datum, cname, ccur, place, allPlaces, isHome, baseValue} from '../model.js';
-import {badge, link, field, readFields, placeOptions, options} from '../components.js';
+import {badge, link, field, readFields, placeOptions, options, doubtNote} from '../components.js';
 import {on, commit, commitData, render} from '../events.js';
 import {fmt, today, uid, toast, parseValue} from '../util.js';
 import {ferryPrice} from '../calc.js';
@@ -35,6 +35,7 @@ function dataCard(x) {
   return html`<div class="card">
     <div class="row spread"><b>${x.label}</b>${badge(d.status)}</div>
     <div class="big">${showValue(d, x)}</div>
+    ${doubtNote(d)}
     ${d.notes ? html`<p class="small">${d.notes}</p>` : ''}
     <p class="small muted src">${source(x)}</p>
     <details><summary class="small">Corregir con dato propio</summary><div class="row" data-id="${x.id}">
@@ -87,7 +88,7 @@ export function view() {
     ${field('status', 'Estado', 'abierta', 'select', BORDER_STATES)}${field('notes', 'Notas y fuente', '', 'text')}<button class="sm pri" data-act="borderAdd" data-c="${c}">Añadir</button></div></details>
 
   <h2>Ferris</h2>
-  ${ferries.length ? ferries.map(f => html`<div class="card"><b>${place(f.from)?.name} ⇄ ${place(f.to)?.name}</b> ${badge(f.status)}
+  ${ferries.length ? ferries.map(f => html`<div class="card"><b>${place(f.from)?.name} ⇄ ${place(f.to)?.name}</b> ${badge(f.status)}${doubtNote(f)}
     <p class="small">${f.operators} · ${f.hours ? fmt(f.hours, 1) + ' h' : 'duración pendiente'} · ${f.frequency} · autocaravana ${f.price_camper_from_eur ? `desde ${f.price_camper_from_eur} €` : 'precio pendiente'}</p>
     ${ferryForVehicle(f)}
     <p class="small">${f.notes}</p><p class="small muted src">Fuente ${f.source_type}: ${link(f.url, f.source_name)}${f.freight ? html` · Tope de carga: ${link(f.freight.url, 'tarifa de mercancías GNV desde ' + f.freight.valid_from)}` : ''}</p>

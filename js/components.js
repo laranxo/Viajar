@@ -2,7 +2,10 @@
 import {html, raw} from './html.js';
 import {CATS, DB, S, allPlaces, cname} from './model.js';
 import {eur, fmt, uid} from './util.js';
+import {isDoubtful, doubtText} from './doubts.js';
 
+/** Aviso visible en la ficha de un dato dudoso (fuentes contradictorias o fiabilidad baja); vacío si no lo es. */
+export const doubtNote = x => isDoubtful(x) ? html`<div class="warn">⚠ ${doubtText(x)}</div>` : '';
 export const badge = s => html`<span class="st st-${s}">${s}</span>`;
 export const kpi = (value, label) => html`<div class="kpi"><b>${value}</b><span>${label}</span></div>`;
 export const link = (url, text) => /^https:\/\//.test(url || '') ? html`<a href="${url}" target="_blank" rel="noopener">${text}</a>` : html`${text}`;

@@ -411,3 +411,19 @@ test('Balcanes y Turquía: seguro de Kosovo, Carta Verde en Serbia y aviso de an
   const rsxk = DB.borders.find(b => b.a === 'RS' && b.b === 'XK');
   assert.ok(rsxk.notes.includes('Serbia'));
 });
+
+test('datos dudosos: avisan los contradictorios y de fiabilidad baja, no los corregidos por ti', async () => {
+  const {isDoubtful, doubtText, doubtWarnings} = await import('../js/doubts.js');
+  assert.ok(isDoubtful({status: 'contradictorio'}) && isDoubtful({status: 'estimado', reliability: 'baja'}));
+  assert.ok(!isDoubtful({status: 'confirmado', reliability: 'alta'}) && !isDoubtful({status: 'usuario', reliability: 'baja'}));
+  assert.equal(doubtText({status: 'contradictorio', warning: 'Pregunta en la embajada.'}), 'Pregunta en la embajada.');
+  const data = [{id: 'X.a', country: 'X', label: 'Gasóleo', status: 'contradictorio'}, {id: 'X.b', country: 'X', label: 'Camping', status: 'estimado', reliability: 'baja'},
+    {id: 'X.c', country: 'X', label: 'Visado', status: 'estimado', reliability: 'baja', nationality: 'FR'}];
+  const w = doubtWarnings({data, countries: ['X'], nat: 'ES', ferries: [{name: 'A ⇄ B', status: 'estimado', reliability: 'baja'}]});
+  assert.equal(w.length, 3);
+  assert.ok(w[0][1].includes('«Gasóleo»') && w[1][1].includes('«Camping»') && !w[1][1].includes('Visado'));
+  assert.equal(doubtWarnings({data, overrides: {'X.a': {value: 1}}, countries: ['X'], nat: 'ES'}).length, 1, 'corregido por ti: no avisa');
+  const R = compute(newScenario(DB.routes.find(r => r.id === 'R_BALC_TR')));
+  assert.ok(R.warn.some(([, t]) => t.startsWith('Turquía: las fuentes se contradicen')));
+  assert.ok(R.warn.some(([, t]) => t.startsWith('Ferri') && t.includes('Igoumenitsa')));
+});

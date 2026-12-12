@@ -118,6 +118,7 @@ try {
     await page.selectOption('select[data-ch=country]', 'TR'); await page.waitForTimeout(300);
     const t = await page.textContent('main');
     assert.match(t, /Antigüedad máxima/); assert.match(t, /HGS/); assert.match(t, /MAEC/);
+    assert.match(t, /⚠ MAEC y aduana turca se contradicen/);
   });
 
   await ok('seguridad MAEC en Países con fecha y enlace', async () => {

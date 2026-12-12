@@ -60,7 +60,7 @@ export const HELP = {
   paises: {
     what: 'Ficha de cada país: moneda, gasóleo, visados, aduanas, seguros, carreteras, coste de vida, fronteras, ferris y lugares. Cada dato lleva fuente, fecha y estado.',
     steps: ['Elige el país.', 'Si un dato está mal o tienes uno mejor, despliega «Corregir con dato propio» y guárdalo: queda marcado como «usuario» y el original se conserva.', 'Edita ferris, fronteras y lugares o añade nuevos.', '«Seguridad» resume la recomendación de viaje del Ministerio de Asuntos Exteriores (MAEC) por zonas, con la fecha de la ficha y el enlace. Si el MAEC la actualiza, el Panel te avisa hasta que pulses «Vista».'],
-    tips: ['Estados: confirmado, estimado, contradictorio (fuentes que no cuadran), pendiente (sin fuente) y usuario (tuyo).', 'Tipos de fuente: A oficial, B organismo internacional, C empresa, D asociación, E viajeros, F estadística.', '«＋ País» añade un país que no está: rellena lo que sepas (gasóleo, visado, seguro, comida, camping…) con su fuente y el cálculo lo usa al momento; lo vacío queda pendiente.'],
+    tips: ['Estados: confirmado, estimado, contradictorio (fuentes que no cuadran), pendiente (sin fuente) y usuario (tuyo).', 'Los datos contradictorios o de fiabilidad baja llevan ⚠ en su ficha y avisan en el Panel si están en tu ruta; al corregirlos con un dato propio dejan de avisar.', 'Tipos de fuente: A oficial, B organismo internacional, C empresa, D asociación, E viajeros, F estadística.', '«＋ País» añade un país que no está: rellena lo que sepas (gasóleo, visado, seguro, comida, camping…) con su fuente y el cálculo lo usa al momento; lo vacío queda pendiente.'],
     tour: 'paises'
   },
   vehiculo: {
