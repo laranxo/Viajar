@@ -1,7 +1,7 @@
 // Mapa con capas a elegir, buscador de lugares, planificador por paradas y GPX para OsmAnd.
 // Fondos, búsqueda y rutas necesitan conexión; lo demás funciona sin ella.
 import {html} from '../html.js';
-import {S, DB, scn, journal, cname, allPlaces, save, newScenario} from '../model.js';
+import {S, DB, scn, journal, cname, allPlaces, save, newScenario, isEurope} from '../model.js';
 import {daysOf, daysWithKm, SLEEP} from '../journal.js';
 import {compute, dieselEur} from '../calc.js';
 import {legKey, cachedRoute, findFerry, nearestCountry, fuelPoints} from '../geo.js';
@@ -261,7 +261,7 @@ on('click', 'planSave', () => {
     const a = ids[i], l = {a, b, terrain: findFerry(a, b) ? 'ferry' : 'convencional', km: null, toll: null, ferryEur: null};
     if (P.legs[i]) S.live.osrm[legKey(l)] = {...P.legs[i], date: today()};
     sc.legs.push(l);
-    [P.stops[i].country, P.stops[i + 1].country].forEach(c => { if (DB.countries[c]?.region === 'norte_africa') sc.days[c] ??= 7; });
+    [P.stops[i].country, P.stops[i + 1].country].forEach(c => { if (DB.countries[c] && !isEurope(c)) sc.days[c] ??= 7; });
   });
   S.scenarios.push(sc); S.active = sc.id;
   toast('Escenario creado. Revisa tipos de tramo y días en Ruta.');

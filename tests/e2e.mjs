@@ -111,16 +111,25 @@ try {
     assert.match(await page.textContent('main'), /755 XOF/);
   });
 
+  await ok('Países agrupados por región: Turquía con aviso de antigüedad, HGS y MAEC', async () => {
+    await go('paises');
+    const groups = await page.$$eval('select[data-ch=country] optgroup', g => g.map(x => x.label));
+    assert.deepEqual(groups.slice(0, 4), ['Norte de África', 'Unión Europea', 'Balcanes (fuera de la UE)', 'Turquía']);
+    await page.selectOption('select[data-ch=country]', 'TR'); await page.waitForTimeout(300);
+    const t = await page.textContent('main');
+    assert.match(t, /Antigüedad máxima/); assert.match(t, /HGS/); assert.match(t, /MAEC/);
+  });
+
   await ok('seguridad MAEC en Países con fecha y enlace', async () => {
     await go('paises');
-    await page.click('[data-act=country][data-c=MA]'); await page.waitForTimeout(300);
+    await page.selectOption('select[data-ch=country]', 'MA'); await page.waitForTimeout(300);
     const t = await page.textContent('main');
     assert.match(t, /Seguridad/); assert.match(t, /MAEC/); assert.match(t, /ficha del \d{4}-\d{2}-\d{2}/);
   });
 
   await ok('dato dudoso: aviso visible en Países', async () => {
     await go('paises');
-    await page.click('[data-act=country][data-c=MR]'); await page.waitForTimeout(300);
+    await page.selectOption('select[data-ch=country]', 'MR'); await page.waitForTimeout(300);
     const t = await page.textContent('main');
     assert.match(t, /Dato dudoso: las fuentes se contradicen/); assert.match(t, /Dato dudoso: fiabilidad baja/);
   });

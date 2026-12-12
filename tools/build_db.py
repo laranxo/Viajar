@@ -135,7 +135,7 @@ d("LY","combustible","gasoleo","Gasóleo (precio por litro)",0.15,"/l","LYD","gp
   "GlobalPetrolPrices 09-03-2026; Sahara Overland (nov-2026) da el mismo valor. Hay planes de reforma de subvenciones.")
 d("EG","combustible","gasoleo","Gasóleo «solar» (precio por litro)",20.55,"/l","EGP","df_eg","estimado","media",
   "DailyFuels a 11-12-2026 (no cita la fuente oficial). Sahara Overland da 5,5 EGP, claramente desactualizado.")
-for c in ["ES","FR","IT"]:
+for c in ["ES","FR"]:
     P(c,"combustible","gasoleo","Gasóleo (precio por litro)","/l","EUR","Introduce el precio del día antes de salir.")
 
 # ---------- Visados (pasaporte español) ----------
@@ -465,7 +465,14 @@ seasons = [
   "source":"brit_harm","source_name":"Encyclopaedia Britannica – Harmattan","url":"https://www.britannica.com/science/harmattan","consulted":HOY,"source_type":"B","status":"confirmado"},
 ]
 
-db = {"meta":{"version":"2026-12-12.2","generated":HOY,"region":"Norte de África","notes":notes},"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+# ---------- Seguridad (MAEC) y países de Europa (Italia, Balcanes, Turquía) ----------
+sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
+from seguridad import SAFETY
+import db_europa
+safety = dict(SAFETY)
+db_europa.add(globals())
+
+db = {"meta":{"version":"2026-12-12.3","generated":HOY,"region":"Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
