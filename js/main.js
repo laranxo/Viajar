@@ -5,7 +5,7 @@ import {setRenderer, handler, render, commit} from './events.js';
 import {$, toast, shortName} from './util.js';
 import {drawNav} from './nav.js';
 import {foldNotes} from './components.js';
-import {initInstall, promptInstall, onInstallChange, canInstall, askUpdate, pendingVersion, applyUpdate, postponeUpdate} from './install.js';
+import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate} from './install.js';
 import * as panel from './views/panel.js';
 import * as mapa from './views/mapa.js';
 import * as ruta from './views/ruta.js';
@@ -115,7 +115,9 @@ async function start() {
   labelStackedTables();
   $('#helpBtn').addEventListener('click', () => openHelp(location.hash.slice(1) || 'panel', startTour));
   const inst = $('#instBtn');
-  const showInst = () => { inst.hidden = !canInstall(); };
+  // En iPhone no hay diálogo de instalación: el botón lleva a los pasos de Ajustes › Instalar en el móvil.
+  const iosHelp = isIOS() && !isInstalled();
+  const showInst = () => { inst.hidden = !canInstall() && !iosHelp; };
   // Solo Ajustes muestra el estado de instalación y de versión: repintar otra pantalla borraría lo que se esté escribiendo.
   onInstallChange(() => { showInst(); drawUpdate(); if (location.hash === '#ajustes') render(); });
   showInst();
@@ -123,7 +125,13 @@ async function start() {
     if (e.target.id === 'updYes') { e.target.disabled = true; e.target.textContent = 'Actualizando…'; applyUpdate(); }
     else if (e.target.id === 'updNo') { postponeUpdate(); toast('Puedes actualizar cuando quieras en Ajustes › Acerca de.'); }
   });
-  inst.addEventListener('click', async () => { if (await promptInstall() === 'accepted') toast('Instalando… aparecerá en el cajón de aplicaciones'); });
+  inst.addEventListener('click', async () => {
+    if (canInstall()) { if (await promptInstall() === 'accepted') toast('Instalando… aparecerá en el cajón de aplicaciones'); return; }
+    const show = () => $('#instalar')?.scrollIntoView();
+    if (location.hash === '#ajustes') return show();
+    addEventListener('hashchange', show, {once: true}); // después de pintar Ajustes (render se apuntó antes)
+    location.hash = 'ajustes';
+  });
   render();
   if (navigator.onLine) updateAll(false, render);
 }

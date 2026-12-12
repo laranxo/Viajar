@@ -1,5 +1,6 @@
-// Pruebas de pantalla en un navegador real (Playwright + Chromium) a tamaño de móvil.
-// Ejecutar: npm run e2e   (necesita el paquete «playwright» instalado y un Chromium)
+// Pruebas de pantalla en un navegador real (Playwright) a tamaño de móvil.
+// Ejecutar: npm run e2e (Chromium, como Android) o npm run e2e:webkit (WebKit, el motor de Safari en iPhone).
+// Necesita el paquete «playwright» instalado y el navegador correspondiente.
 // Comprueba que todas las pantallas se pintan sin errores y los flujos principales: menú, En ruta,
 // consumo real desde Gastos, alta de un país y que cada paso de los tutoriales encuentra su elemento.
 import {createServer} from 'node:http';
@@ -9,7 +10,8 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 
-const {chromium} = createRequire(import.meta.url)('playwright');
+const ENGINE = process.env.BROWSER || 'chromium';
+const engine = createRequire(import.meta.url)('playwright')[ENGINE];
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml'};
 
@@ -46,7 +48,8 @@ const hf = createServer((req, res) => {
 const HF0 = `http://127.0.0.1:${hf.address().port}/`;
 const URL0 = `http://localhost:${server.address().port}/`;
 
-const browser = await chromium.launch();
+const browser = await engine.launch();
+console.log('Navegador:', ENGINE, browser.version());
 const page = await browser.newPage({viewport: {width: 400, height: 850}, serviceWorkers: 'block'});
 // sin red exterior: las pruebas no dependen de servicios de terceros
 await page.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0), r => r.abort());
@@ -309,7 +312,10 @@ try {
     assert.ok(HITS.cdn > 1, 'lee el mapa por rangos');
     assert.equal(HITS.resolve, 1, 'sigue la redirección una sola vez y lee el resto de la dirección firmada');
     await page.click('[data-act=mapGet][data-c=MA-N]');
-    await page.waitForSelector('[data-act=mapDel][data-c=MA-N]', {timeout: 60000});
+    // termina con el botón «Quitar» o con el aviso de error (que se muestra en el fallo)
+    await page.waitForFunction(() => document.querySelector('[data-act=mapDel][data-c=MA-N]') || /No se pudo/.test(document.querySelector('#toast').textContent), null, {timeout: 60000})
+      .catch(async e => { throw new Error(`${e.message} · progreso: ${await page.textContent('#mp_MA-N').catch(() => '?')}`); });
+    assert.ok(await page.$('[data-act=mapDel][data-c=MA-N]'), await page.textContent('#toast'));
     await page.context().setOffline(true);
     await page.evaluate(() => { location.hash = '#panel'; }); await page.waitForTimeout(300);
     await page.evaluate(() => { location.hash = '#mapa'; }); await page.waitForTimeout(800);
@@ -444,6 +450,8 @@ try {
       const ch = new MessageChannel(); ch.port1.onmessage = e => res(e.data);
       navigator.serviceWorker.controller.postMessage('version', [ch.port2]);
     }));
+    // «Buscar actualizaciones» en el centro de la pantalla: abajo lo tapan el menú y el aviso «¿Actualizar?» (WebKit lo deja al borde)
+    const check = () => p.locator('[data-act=appCheck]').evaluate(b => { b.scrollIntoView({block: 'center'}); b.click(); });
     try {
       await p.goto(URL0 + '#ajustes');
       await p.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 15000});
@@ -451,24 +459,24 @@ try {
       assert.equal(await swVersion(), v);
       assert.ok(await p.locator('#upd').isHidden(), 'la primera instalación no pregunta');
       // sin versión nueva
-      await p.click('[data-act=appCheck]');
+      await check();
       await p.waitForFunction(() => /última versión/.test(document.querySelector('#toast').textContent), null, {timeout: 10000});
       // la app se abre sin conexión (todo sale de la copia guardada)
       await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(800);
       assert.match(await p.textContent('main'), /Acerca de/);
-      await p.click('[data-act=appCheck]');
+      await check();
       await p.waitForFunction(() => /Sin conexión/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
       await ctx.setOffline(false);
       // se publica una versión nueva: se descarga pero no se usa hasta aceptar
       OVERRIDE.set('sw.js', (await readFile(join(ROOT, 'sw.js'), 'utf8')).replace(/const VERSION = '[^']+'/, "const VERSION = '9.9.9'").replace(/const C = '[^']+'/, "const C = 'xeito-overland-e2e'"));
-      await p.click('[data-act=appCheck]');
+      await check();
       await p.waitForSelector('#upd:not([hidden])', {timeout: 15000});
       await p.waitForFunction(() => /9\.9\.9/.test(document.querySelector('#upd').textContent), null, {timeout: 5000});
       assert.equal(await swVersion(), v, 'sigue funcionando la versión anterior');
       assert.match(await p.textContent('main'), /9\.9\.9.*descargada, sin instalar/);
       // «Más tarde» oculta el aviso; «Buscar actualizaciones» lo vuelve a mostrar
       await p.click('#updNo'); assert.ok(await p.locator('#upd').isHidden());
-      await p.click('[data-act=appCheck]'); await p.waitForSelector('#upd:not([hidden])', {timeout: 5000});
+      await check(); await p.waitForSelector('#upd:not([hidden])', {timeout: 5000});
       // «Actualizar»: la página se recarga con la versión nueva
       await Promise.all([p.waitForEvent('load', {timeout: 15000}), p.click('#updYes')]);
       await p.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 10000});
@@ -476,6 +484,28 @@ try {
       assert.ok(await p.locator('#upd').isHidden(), 'tras actualizar no vuelve a preguntar');
       assert.deepEqual(errs, []);
     } finally { OVERRIDE.clear(); await ctx.close(); }
+  });
+
+  await ok('iPhone: botón «Instalar app» lleva a los pasos de Safari; instalada no sale', async () => {
+    const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
+    const ctx = await browser.newContext({viewport: {width: 390, height: 844}, userAgent: UA, serviceWorkers: 'block'});
+    const p = await ctx.newPage();
+    await p.route(u => !u.href.startsWith(URL0), r => r.abort());
+    const errs = []; p.on('pageerror', e => errs.push(e.message));
+    try {
+      await p.goto(URL0 + '#panel'); await p.waitForTimeout(500);
+      await p.click('#instBtn'); await p.waitForTimeout(300);
+      assert.equal(await p.evaluate(() => location.hash), '#ajustes');
+      const card = await p.textContent('#instalar + .card');
+      assert.match(card, /Añadir a pantalla de inicio/); assert.match(card, /7 días/);
+      assert.ok(await p.evaluate(() => document.querySelector('#instalar').getBoundingClientRect().top < innerHeight), 'se ve el apartado');
+      // abierta desde la pantalla de inicio (navigator.standalone): ni botón ni pasos
+      await p.addInitScript(() => Object.defineProperty(navigator, 'standalone', {value: true}));
+      await p.reload(); await p.waitForTimeout(500);
+      assert.ok(await p.locator('#instBtn').isHidden());
+      assert.match(await p.textContent('#instalar + .card'), /app instalada/);
+      assert.deepEqual(errs, []);
+    } finally { await ctx.close(); }
   });
 
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));

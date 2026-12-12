@@ -1,7 +1,14 @@
 :root{color-scheme:light dark;--bg:light-dark(#eef3f6,#0f1113);--card:light-dark(#fff,#181b1f);--ink:light-dark(#14212b,#e9ecef);--mut:light-dark(#62717d,#8b939c);--line:light-dark(#e3e9ee,#2a2f35);--acc:light-dark(#0e7c86,#ffb020);--on-acc:light-dark(#fff,#111);--acc2:light-dark(#c0611f,#4fd1a5);--bad:light-dark(#b3261e,#ff5a4f);--warn:light-dark(#b7791f,#ffb020);--ok:light-dark(#2e7d4f,#3ddc84);--sea:light-dark(#d6ecf2,#0e1a22);--land:light-dark(#f3efe6,#1b1e22);--vis:light-dark(#f2c99e,#6b4a2c);--hdr-ink:light-dark(#fff,#e9ecef);--hdr-mut:light-dark(#cfe9ec,#8b939c);--hdr-on-bg:light-dark(#fff,#ffb020);--hdr-on:light-dark(#0b5563,#111);--soft:light-dark(#eef3f6,#1f2328)}
 *{box-sizing:border-box;min-width:0}
+/* al saltar a un campo o enlace, que no quede bajo la barra de estado ni bajo el menú de abajo */
+html{scroll-padding:env(safe-area-inset-top) 0 calc(80px + env(safe-area-inset-bottom))}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 header{background:linear-gradient(135deg,#0e7c86,#0b5563);color:var(--hdr-ink)}
+/* Zona segura (muesca, isla y barra de inicio del iPhone; en Android con pantalla completa): viewport-fit=cover en
+   index.html deja la página bajo la barra de estado; la cabecera se aparta y body::before tapa esa franja al desplazar. */
+header{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:#0e7c86;z-index:1100}
+:root[data-modo=oscuro] body::before{background:#0f1113}
 .bar{display:flex;gap:10px;align-items:center;padding:8px 14px}
 .tit{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex:none}
 .brand{font-size:19px;letter-spacing:.2px}
@@ -9,7 +16,7 @@ header{background:linear-gradient(135deg,#0e7c86,#0b5563);color:var(--hdr-ink)}
 #tabs{display:flex;gap:4px;overflow-x:auto;padding:0 8px 8px}
 #tabs a{flex:none;color:var(--hdr-mut);text-decoration:none;padding:8px 12px;border-radius:20px;white-space:nowrap;font-size:15px}
 #tabs a.on{background:var(--hdr-on-bg);color:var(--hdr-on);font-weight:700}
-main{max-width:1180px;margin:0 auto;padding:14px}
+main{max-width:1180px;margin:0 auto;padding:14px max(14px,env(safe-area-inset-right)) 14px max(14px,env(safe-area-inset-left))}
 h1{font-size:28px;line-height:1.1;margin:6px 0 12px}
 h2{font-size:20px;margin:22px 0 8px}
 h3{font-size:17px;margin:14px 0 6px}
@@ -82,7 +89,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .help-btn{min-height:34px}
 ul.checks{list-style:none;padding:0;margin:6px 0}ul.checks li{padding:8px 0;border-bottom:1px solid var(--line)}ul.checks input{width:22px;height:22px;vertical-align:middle;margin-right:6px}
 .photo-view{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:3000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px}.photo-view img{max-width:100%;max-height:85vh;object-fit:contain}.photo-view p{color:#fff;font-size:14px}
-#helpPanel{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2500;display:flex;align-items:flex-start;justify-content:center;padding:60px 10px 10px;overflow:auto}
+#helpPanel{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2500;display:flex;align-items:flex-start;justify-content:center;padding:calc(60px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));overflow:auto}
 .help-box{background:var(--card,#fff);color:var(--ink);border-radius:14px;padding:12px 16px;max-width:560px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3)}
 .help-box h2{margin-top:4px}.help-box ol,.help-box ul{padding-left:20px}
 .leaflet-tooltip.town{background:transparent;border:0;box-shadow:none;font-weight:600;color:#2b2a26;padding:0 4px}
@@ -151,7 +158,7 @@ table.cmp .btns{justify-content:flex-end}table.cmp .btns>button{flex:0 0 auto}
 .tt{margin-right:8px}
 /* Menú de secciones fijo abajo; la cabecera con las pantallas de la sección sube con el contenido */
 #tabs{flex-wrap:wrap;overflow:visible}
-#secs{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+#secs{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #secs a{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px 6px;color:var(--mut);text-decoration:none;font-size:12px;min-height:48px;justify-content:center}
 #secs a span{font-size:19px;line-height:1}
 #secs a.on{color:var(--ink);font-weight:700}
@@ -216,7 +223,7 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
   .st{border:0;background:color-mix(in srgb,currentColor 14%,transparent);font-weight:600}
   .warn{border-left-width:0;box-shadow:inset 4px 0 0 var(--warn);border-radius:12px}
   .warn.bad{box-shadow:inset 4px 0 0 var(--bad)}.warn.info{box-shadow:inset 4px 0 0 var(--acc2)}
-  #secs{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));padding-bottom:0;border:0;border-radius:20px;box-shadow:0 6px 24px rgb(20 33 43/.18)}
+  #secs{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));padding:0;border:0;border-radius:20px;box-shadow:0 6px 24px rgb(20 33 43/.18)}
   #secs a{border-radius:16px;margin:4px 2px}
   #secs a.on{background:#e3f3f4;color:#0b5563}
   body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}

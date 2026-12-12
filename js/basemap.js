@@ -84,8 +84,10 @@ class RedirectedSource {
 async function source(c, info) {
   const hit = await (await caches.open(CACHE)).match(LOCAL + info.file);
   if (hit) {
-    const blob = await hit.blob();
-    return new window.pmtiles.PMTiles({getKey: () => c, getBytes: async (offset, length) => ({data: await blob.slice(offset, offset + length).arrayBuffer()})});
+    // El archivo se lee la primera vez que se pide una tesela suya: solo ocupan memoria los mapas que se ven
+    // (cada uno puede pasar de 80 MB y iOS cierra la app si usa demasiada).
+    let blob = null;
+    return new window.pmtiles.PMTiles({getKey: () => c, getBytes: async (offset, length) => ({data: await (await (blob ??= hit.blob())).slice(offset, offset + length).arrayBuffer()})});
   }
   return navigator.onLine ? new window.pmtiles.PMTiles(new RedirectedSource(mapsUrl() + info.file)) : null;
 }

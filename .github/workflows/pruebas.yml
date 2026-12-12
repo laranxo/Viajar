@@ -1,10 +1,12 @@
-# Pruebas en cada PR y en cada push a main: npm test (unitarias), npm run check (sintaxis) y npm run e2e (la app en Chromium).
-# Gratis en GitHub Actions. Los mapas reales están en Hugging Face; la prueba del mapa usa tests/fixtures/MA-N.pmtiles.
+# Pruebas en cada PR y en cada push a main: npm test (unitarias), npm run check (sintaxis) y las pruebas de pantalla
+# en Chromium (Android) y en WebKit (el motor de Safari, el único navegador del iPhone). Gratis en GitHub Actions.
+# Los mapas reales están en Hugging Face; la prueba del mapa usa tests/fixtures/MA-N.pmtiles.
 name: Pruebas
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -14,14 +16,21 @@ jobs:
   pruebas:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Unitarias y sintaxis
+        if: matrix.browser == 'chromium'
         run: npm test && npm run check
-      - name: Navegador para las pruebas de pantalla
-        run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
-      - name: Pruebas de pantalla (e2e)
-        run: npm run e2e
+      - name: Navegador para las pruebas de pantalla (${{ matrix.browser }})
+        run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Pruebas de pantalla (${{ matrix.browser }})
+        run: node tests/e2e.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}

@@ -10,6 +10,7 @@ const tut = name => html`<button class="sm pri" data-act="tour" data-t="${name}"
 const CHAPTERS = [
   {t: '1. Instalar la app en el móvil', body: html`
     <p>Abre <b>https://laranxo.github.io/Viajar/</b> en Chrome, espera unos segundos y toca el botón naranja <b>«Instalar app»</b> de la cabecera. Si no sale: menú ⋮ → «Instalar aplicación» o «Instalar y crear acceso directo» → <b>Instalar</b>. Aparece como «Overland» en el cajón de aplicaciones.</p>
+    <p>En <b>iPhone o iPad</b>: ábrela en Safari → <b>Compartir</b> (en iOS 26, dentro de ⋯) → <b>Añadir a pantalla de inicio</b> → <b>Añadir</b>. Instálala: en Safari sin instalar, iOS borra los datos si pasas 7 días sin abrirla.</p>
     <p>Ábrela una vez con conexión: guarda todo y desde entonces funciona sin cobertura (salvo el mapa callejero, el buscador y el cálculo de rutas).</p>`, links: [['ajustes', 'Estado de la instalación']]},
   {t: '1b. Moverse por la app', body: html`
     <p>Abajo hay 5 secciones, una por funcionalidad: <b>Ruta</b> (Panel, Mapa, Ruta, Escenarios, Calendario), <b>Viaje</b> (En ruta, Diario, Fronteras, Papeles), <b>Dinero</b> (Presupuesto previsto y Gastos reales), <b>Vehículo</b> (Vehículo, Combustible, Mantenimiento) y <b>Datos</b> (Países, Datos, Guía, Ajustes). Arriba salen las pantallas de la sección; cada sección recuerda la última que abriste.</p>

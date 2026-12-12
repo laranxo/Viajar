@@ -1,6 +1,6 @@
 # Xeito Overland – planificador overland offline
 
-App web instalable (PWA) para planificar viajes overland con el Xeito (Iveco Eurocargo 4x4) u otro vehículo: rutas, combustible y repostajes, presupuesto completo, escenarios comparados y gastos reales. Funciona sin conexión en Android una vez instalada.
+App web instalable (PWA) para planificar viajes overland con el Xeito (Iveco Eurocargo 4x4) u otro vehículo: rutas, combustible y repostajes, presupuesto completo, escenarios comparados y gastos reales. Funciona sin conexión en Android y en iPhone una vez instalada.
 
 Zonas: Norte de África (Marruecos, Mauritania, Argelia, Túnez, Libia, Egipto), Italia, los Balcanes (Eslovenia, Croacia, Bosnia y Herzegovina, Serbia, Montenegro, Kosovo, Albania, Macedonia del Norte, Bulgaria, Grecia) y Turquía, con ferris desde España, Francia e Italia.
 
@@ -9,6 +9,14 @@ Zonas: Norte de África (Marruecos, Mauritania, Argelia, Túnez, Libia, Egipto),
 1. Abre https://laranxo.github.io/Viajar/ en Chrome y espera unos segundos.
 2. Toca el botón naranja **«Instalar app»** de la cabecera (o menú ⋮ → «Instalar aplicación» / «Instalar y crear acceso directo» → **Instalar**).
 3. Aparece como «Overland» en el cajón de aplicaciones. Ábrela una vez con conexión para que guarde todo; a partir de ahí funciona sin cobertura.
+
+## Instalar en iPhone o iPad
+
+Necesita iOS 17.5 o posterior (iPhone XS / XR de 2018 en adelante).
+
+1. Abre https://laranxo.github.io/Viajar/ en **Safari** (desde iOS 16.4 también vale Chrome o Edge).
+2. Toca **Compartir** (en iOS 26, dentro de **⋯**) → **Añadir a pantalla de inicio**, deja activado «Abrir como app web» → **Añadir**. El botón «Instalar app» de la cabecera lleva a estos pasos.
+3. Ábrela una vez con conexión. Instálala siempre: en Safari sin instalar, iOS borra los datos de la web si pasa 7 días sin abrirse. El acceso directo «Apuntar hoy» del icono no existe en iPhone.
 
 ## Ayuda dentro de la app
 - Toda la ayuda está en el botón **?** de la cabecera: ayuda de la pantalla actual (qué es, pasos y trucos), su tutorial y la **guía completa** (de la instalación a la vuelta, glosario y 8 tutoriales guiados que resaltan cada control).
@@ -115,6 +123,7 @@ Reglas: los cálculos van en `calc.js` (sin DOM) con su prueba; nunca insertar t
 ```
 npm test         # pruebas sin pantalla: cálculo, mantenimiento, en ruta, consumo, países, diario, Excel, papeles, conexiones, agua, seguridad, importar (node --test)
 npm run e2e      # pruebas de pantalla en Chromium a tamaño de móvil, sin red exterior (necesita playwright)
+npm run e2e:webkit  # las mismas en WebKit, el motor de Safari en iPhone (en GitHub Actions corren las dos en cada PR)
 npm run check    # sintaxis de todos los módulos
 npm run serve    # servidor local en http://localhost:8765
 ```

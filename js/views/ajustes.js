@@ -10,7 +10,7 @@ import {today, toast, download, fmt} from '../util.js';
 import * as store from '../store.js';
 import {errorLog, clearErrors} from '../errors.js';
 import {STATE_VERSION, versionOf} from '../migrate.js';
-import {VERSION, isInstalled, canInstall, promptInstall, checkUpdate, updateReady, pendingVersion, applyUpdate} from '../install.js';
+import {VERSION, isInstalled, isIOS, canInstall, promptInstall, checkUpdate, updateReady, pendingVersion, applyUpdate} from '../install.js';
 import {photosOf, putPhoto} from '../photos.js';
 import {THEMES, getTheme, setTheme} from '../theme.js';
 import {MAPS_URL} from '../basemap.js';
@@ -41,8 +41,11 @@ export function view() {
   <p class="small muted">La copia no lleva la clave de OpenRouteService. Al restaurar, lo que había se guarda aparte y se puede recuperar con «Deshacer».</p>
   <h2>Datos en el móvil</h2>
   <div class="card"><p id="stInfo" class="small">Comprobando el almacenamiento…</p>${errorsBox()}</div>
-  <h2>Instalar en el móvil</h2>
+  <h2 id="instalar">Instalar en el móvil</h2>
   <div class="card">${isInstalled() ? html`<p>✅ Estás usando la app instalada.</p>`
+    : isIOS() ? html`<p>En iPhone o iPad: abre esta página en <b>Safari</b>, toca <b>Compartir</b> (el cuadrado con la flecha; en iOS 26 está dentro de <b>⋯</b>), elige <b>Añadir a pantalla de inicio</b>, deja activado <b>Abrir como app web</b> y toca <b>Añadir</b>. Aparece como «Overland» entre tus apps y funciona sin conexión.</p>
+      <p class="warn">Sin instalarla, Safari borra los datos de la app (viajes, gastos, mapas) si pasas 7 días sin abrirla. Instalada no los borra, pero haz copias de seguridad de vez en cuando: si borras la app del iPhone, sus datos se van con ella.</p>
+      <p class="small muted">Desde iOS 16.4 también se puede desde Chrome o Edge con el mismo menú Compartir. El acceso directo «Apuntar hoy» (mantener pulsado el icono) solo existe en Android.</p>`
     : canInstall() ? html`<p>Chrome permite instalarla. Quedará en el cajón de aplicaciones como cualquier otra.</p><button class="pri" data-act="install">Instalar app</button>`
     : html`<p>Para instalarla en Android con Chrome: menú ⋮ → <b>Instalar aplicación</b> (o <b>Instalar y crear acceso directo</b>) → en el diálogo elige <b>Instalar</b>, no «Crear acceso directo». Tras unos segundos aparece en el cajón de aplicaciones.</p>
       <p class="small muted">Si no ves la opción, recarga la página una vez con conexión y espera unos segundos: la app tiene que quedar guardada para funcionar sin conexión antes de que Chrome la ofrezca. Si ya la instalaste, búscala en el cajón de aplicaciones como «Overland».</p>`}</div>
