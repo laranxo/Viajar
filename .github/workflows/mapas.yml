@@ -1,12 +1,12 @@
 # Genera el mapa propio sin conexión: un .pmtiles por país recortado del mapa base diario de Protomaps
 # (datos de OpenStreetMap, licencia ODbL, se cita en la app). Gratis: corre en GitHub Actions y se publica con Pages.
-# Se lanza a mano (Actions › Mapas › Run workflow) o al cambiar tools/mapas.json.
+# Se lanza a mano (Actions › Mapas › Run workflow) o al cambiar tools/mapas.json o este archivo.
 name: Mapas
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tools/mapas.json']
+    paths: ['tools/mapas.json', '.github/workflows/mapas.yml']
 permissions:
   contents: write
 concurrency: mapas
@@ -17,9 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Herramienta pmtiles
+        # con el token del workflow: la API de GitHub sin autenticar corta por límite de peticiones y no devuelve los archivos
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          url=$(curl -s https://api.github.com/repos/protomaps/go-pmtiles/releases/latest | jq -r '.assets[].browser_download_url | select(test("Linux_x86_64.tar.gz$"))')
-          curl -sL "$url" | tar xz pmtiles && ./pmtiles version
+          gh release download --repo protomaps/go-pmtiles --pattern '*Linux_x86_64.tar.gz' --output pmtiles.tar.gz
+          tar xzf pmtiles.tar.gz pmtiles && ./pmtiles version
       - name: Última copia del mapa base
         run: |
           for d in $(seq 0 10); do
