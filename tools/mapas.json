@@ -1,5 +1,5 @@
 {
-  "_": "Mapa propio sin conexión: recortes por país del mapa base de Protomaps (datos OpenStreetMap, licencia ODbL). Lo usa .github/workflows/mapas.yml. bbox = oeste,sur,este,norte. Cambia este archivo para regenerar los mapas. Cada zona puede llevar su propio maxzoom y «country» (código del país al que pertenece, para «en tu ruta»). «maxMB» por zona limita su tamaño (las de Europa son más pequeñas para que el sitio de GitHub Pages no pase de 1 GB).",
+  "_": "Mapa propio sin conexión: recortes por país del mapa base de Protomaps (datos OpenStreetMap, licencia ODbL). Lo usa .github/workflows/mapas.yml. bbox = oeste,sur,este,norte. Cambia este archivo para regenerar los mapas. Cada zona puede llevar su propio maxzoom y «country» (código del país al que pertenece, para «en tu ruta»). «maxMB» por zona limita su tamaño y el workflow baja el zoom hasta que cabe. La suma de todos los maxMB no debe pasar de ~900 MB: GitHub Pages admite sitios de hasta 1 GB.",
   "maxzoom": 13,
   "minzoom": 8,
   "maxMB": 95,
@@ -13,7 +13,8 @@
         -0.9,
         36.0
       ],
-      "maxzoom": 14
+      "maxzoom": 14,
+      "maxMB": 90
     },
     "MA-S": {
       "name": "Marruecos sur (Agadir, Anti-Atlas, Uarzazat, Merzouga, Tan-Tan)",
@@ -24,7 +25,8 @@
         -1.0,
         31.0
       ],
-      "maxzoom": 14
+      "maxzoom": 14,
+      "maxMB": 60
     },
     "EH": {
       "name": "Sáhara Occidental (El Aaiún, Dajla, Guerguerat)",
@@ -35,7 +37,8 @@
         -8.6,
         27.7
       ],
-      "maxzoom": 14
+      "maxzoom": 14,
+      "maxMB": 20
     },
     "DZ-NO": {
       "name": "Argelia noroeste (Orán, Tlemcen, Mostaganem, Chlef, Ain Sefra)",
@@ -46,7 +49,8 @@
         2.6,
         36.4
       ],
-      "maxzoom": 14
+      "maxzoom": 14,
+      "maxMB": 55
     },
     "DZ-NC": {
       "name": "Argelia centro norte (Argel, Blida, Cabilia, Bugía, Sétif, Djelfa, Laghouat)",
@@ -57,7 +61,8 @@
         5.6,
         37.2
       ],
-      "maxzoom": 14
+      "maxzoom": 14,
+      "maxMB": 55
     },
     "DZ-NE": {
       "name": "Argelia noreste (Constantina, Annaba, Batna, Biskra, Tébessa)",
@@ -68,7 +73,8 @@
         8.7,
         37.2
       ],
-      "maxzoom": 14
+      "maxzoom": 14,
+      "maxMB": 55
     },
     "DZ-SO": {
       "name": "Sáhara argelino oeste (Béchar, Taghit, Béni Abbès, Timimoun, Adrar)",
@@ -79,7 +85,8 @@
         2.5,
         33.6
       ],
-      "maxzoom": 14
+      "maxzoom": 14,
+      "maxMB": 25
     },
     "DZ-SE": {
       "name": "Sáhara argelino este (Ghardaïa, Uargla, El Oued, Hassi Messaoud, In Salah, Illizi)",
@@ -90,7 +97,8 @@
         9.9,
         33.6
       ],
-      "maxzoom": 14
+      "maxzoom": 14,
+      "maxMB": 30
     },
     "DZ-SW": {
       "name": "Sáhara argelino suroeste (Tinduf, Reggane, Tanezrouft, Bordj Badji Mojtar)",
@@ -101,7 +109,8 @@
         1.0,
         29.0
       ],
-      "maxzoom": 14
+      "maxzoom": 14,
+      "maxMB": 20
     },
     "DZ-HO": {
       "name": "Hoggar y Tassili (Tamanrasset, Djanet, In Guezzam)",
@@ -112,7 +121,8 @@
         12.0,
         26.2
       ],
-      "maxzoom": 14
+      "maxzoom": 14,
+      "maxMB": 30
     },
     "MR": {
       "name": "Mauritania",
@@ -121,7 +131,8 @@
         14.6,
         -4.8,
         27.4
-      ]
+      ],
+      "maxMB": 50
     },
     "TN": {
       "name": "Túnez",
@@ -130,7 +141,8 @@
         30.2,
         11.7,
         37.6
-      ]
+      ],
+      "maxMB": 45
     },
     "LY": {
       "name": "Libia",
@@ -139,7 +151,8 @@
         19.4,
         25.2,
         33.3
-      ]
+      ],
+      "maxMB": 55
     },
     "EG": {
       "name": "Egipto",
@@ -148,7 +161,8 @@
         21.7,
         37.0,
         31.8
-      ]
+      ],
+      "maxMB": 90
     },
     "IT": {
       "name": "Italia",
@@ -159,7 +173,7 @@
         47.1
       ],
       "maxzoom": 11,
-      "maxMB": 40
+      "maxMB": 35
     },
     "SI": {
       "name": "Eslovenia",
@@ -280,7 +294,7 @@
         42.2
       ],
       "maxzoom": 10,
-      "maxMB": 40
+      "maxMB": 35
     }
   }
 }

@@ -431,3 +431,9 @@ test('Balcanes y Turquía: seguro de Kosovo, Carta Verde en Serbia y aviso de an
   const rsxk = DB.borders.find(b => b.a === 'RS' && b.b === 'XK');
   assert.ok(rsxk.notes.includes('Serbia'));
 });
+
+test('mapas: la suma de tamaños máximos deja margen bajo el límite de 1 GB de GitHub Pages', () => {
+  const cfg = JSON.parse(readFileSync(new URL('../tools/mapas.json', import.meta.url)));
+  const total = Object.values(cfg.countries).reduce((a, c) => a + (c.maxMB ?? cfg.maxMB), 0);
+  assert.ok(total <= 900, `${total} MB de mapas`);
+});
