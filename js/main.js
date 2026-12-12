@@ -105,7 +105,7 @@ async function start() {
   $('#helpBtn').addEventListener('click', () => openHelp(location.hash.slice(1) || 'panel', startTour));
   const inst = $('#instBtn');
   const showInst = () => { inst.hidden = !canInstall(); };
-  // Solo Datos muestra el estado de instalación y de versión: repintar otra pantalla borraría lo que se esté escribiendo.
+  // Solo Ajustes muestra el estado de instalación y de versión: repintar otra pantalla borraría lo que se esté escribiendo.
   onInstallChange(() => { showInst(); drawUpdate(); if (location.hash === '#ajustes') render(); });
   showInst();
   $('#upd').addEventListener('click', e => {

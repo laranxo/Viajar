@@ -30,7 +30,7 @@ export const HELP = {
   presupuesto: {
     what: 'Presupuesto completo por categorías en tres hipótesis (optimista, probable, desfavorable), por país, y los parámetros que lo mueven.',
     steps: ['Revisa las categorías: combustible, peajes, ferris, visados, aduanas, seguros, vida, mantenimiento.', 'Ajusta las hipótesis optimista y desfavorable (multiplicadores de combustible, vida y km, y un colchón fijo).', 'Indica si tu Carta Verde cubre Marruecos y Túnez: si sí, se quita el seguro fronterizo.', 'Pon tus valores por defecto de comida y camping: se usan donde falte el dato del país.'],
-    tips: ['Carta Verde = certificado internacional del seguro del coche; mira que «MA» y «TN» no estén tachados.', 'Las garantías (Carnet de Passage) no son gasto: se devuelven.'],
+    tips: ['Carta Verde = certificado internacional del seguro del coche; mira que «MA» y «TN» no estén tachados.', 'Las garantías (Carnet de Passage) no son gasto: se devuelven.', 'El tipo de cambio (oficial o paralelo) y los precios que se usan cuando falta el dato de un país están en Ajustes.'],
     tour: 'presupuesto'
   },
   calendario: {
