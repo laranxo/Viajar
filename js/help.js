@@ -99,7 +99,7 @@ export const HELP = {
   },
   datos: {
     what: 'Estado de la base de datos, actualización con conexión, copias de seguridad, datos pendientes e histórico de cambios.',
-    steps: ['Pulsa «Actualizar ahora» con conexión para traer divisas, km reales, gasolineras y la última base de datos.', 'Descarga una copia de seguridad antes de viajar y de vez en cuando («con fotos» incluye las de los tickets).', 'Si cambias de móvil, usa «Restaurar copia».', '«Conexiones» dice qué servicio respondió y cuándo, o el error; «Probar conexiones ahora» los prueba todos.'],
+    steps: ['Pulsa «Actualizar ahora» con conexión para traer divisas, km reales, gasolineras y la última base de datos.', 'Descarga una copia de seguridad antes de viajar y de vez en cuando («con fotos» incluye las de los tickets).', 'Si cambias de móvil, usa «Restaurar copia».', '«Apariencia» cambia entre modo claro, oscuro o como el sistema del móvil; se guarda en este móvil.', '«Conexiones» dice qué servicio respondió y cuándo, o el error; «Probar conexiones ahora» los prueba todos.'],
     tips: ['Desactualizados = datos más viejos de lo recomendable (7 días para divisas, 30 para gasóleo, 180 para el resto).'],
     tour: 'datos'
   },

@@ -8,8 +8,9 @@ import {on, commit, render} from '../events.js';
 import {fmt, today, toast, download} from '../util.js';
 import {isInstalled, canInstall, promptInstall} from '../install.js';
 import {photosOf, putPhoto} from '../photos.js';
+import {THEMES, getTheme, setTheme} from '../theme.js';
 
-export const VERSION = '2.20.0';
+export const VERSION = '2.21.0';
 /** Días tras los que un dato se considera desactualizado, por categoría. */
 const MAX_AGE = {economia: 7, combustible: 30};
 const DEFAULT_MAX_AGE = 180;
@@ -32,6 +33,8 @@ export function view() {
       <label class="btn" for="imp">Restaurar copia</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden></div>
     <p class="small muted">Con conexión se actualizan solos la base de datos (si hay versión nueva), los tipos de cambio y los km reales de la ruta activa. Gasóleo, visados, aduanas y ferris se revisan en el proyecto y llegan con la nueva versión de la base.</p>
   </div>
+  <h2>Apariencia</h2>
+  <div class="seg" role="group" aria-label="Modo claro u oscuro">${THEMES.map(t => html`<button data-act="theme" data-v="${t.id}" aria-pressed="${t.id === getTheme()}">${t.label}</button>`)}</div>
   <h2>Conexiones</h2>
   ${netTable()}
   <div class="btns"><button class="sm" data-act="probe">Probar conexiones ahora</button></div>
@@ -50,6 +53,7 @@ export function view() {
   <p class="small muted">Xeito Overland ${VERSION}. Visados y aduanas: contrastar siempre con consulado o embajada antes de viajar.</p>`;
 }
 
+on('click', 'theme', el => { setTheme(el.dataset.v); render(); });
 on('click', 'updateNow', () => updateAll(true, render));
 on('click', 'backupCopy', async () => {
   try { await navigator.clipboard.writeText(JSON.stringify(S)); toast('Copia de seguridad copiada al portapapeles.'); } catch { toast('No se pudo copiar; usa «Descargar copia».'); }
