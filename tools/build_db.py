@@ -465,7 +465,7 @@ seasons = [
   "source":"brit_harm","source_name":"Encyclopaedia Britannica – Harmattan","url":"https://www.britannica.com/science/harmattan","consulted":HOY,"source_type":"B","status":"confirmado"},
 ]
 
-db = {"meta":{"version":"2026-12-12.1","generated":HOY,"region":"Norte de África","notes":notes},"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-12.2","generated":HOY,"region":"Norte de África","notes":notes},"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
