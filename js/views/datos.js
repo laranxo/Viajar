@@ -9,7 +9,7 @@ import {fmt, today, toast, download} from '../util.js';
 import {isInstalled, canInstall, promptInstall} from '../install.js';
 import {photosOf, putPhoto} from '../photos.js';
 
-export const VERSION = '2.15.2';
+export const VERSION = '2.15.3';
 /** Días tras los que un dato se considera desactualizado, por categoría. */
 const MAX_AGE = {economia: 7, combustible: 30};
 const DEFAULT_MAX_AGE = 180;
