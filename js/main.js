@@ -19,6 +19,7 @@ import * as vehiculo from './views/vehiculo.js';
 import * as mantenimiento from './views/mantenimiento.js';
 import * as enruta from './views/enruta.js';
 import * as diario from './views/diario.js';
+import * as hoy from './views/hoy.js';
 import * as papeles from './views/papeles.js';
 import * as datos from './views/datos.js';
 import * as guia from './views/guia.js';
@@ -27,7 +28,7 @@ import {openHelp} from './help.js';
 import {refreshTour, tourActive, startTour} from './tour.js';
 import {html} from './html.js';
 
-const VIEWS = {enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia};
+const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia};
 let current = null;
 
 function draw() {

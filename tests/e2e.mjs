@@ -197,6 +197,23 @@ try {
     assert.match(await page.textContent('main'), /Camping Prueba/);
   });
 
+  await ok('Hoy: gasto en dos toques, día sin duplicar y lista del día', async () => {
+    await go('hoy');
+    const n = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.length);
+    const before = await n();
+    await page.fill('#q_amt', '42'); await page.fill('#q_n', 'pan'); await page.click('.chip[value=vida]'); await page.waitForTimeout(400);
+    assert.equal(await n(), before + 1);
+    await page.fill('#q_amt', '7'); await page.press('#q_amt', 'Enter'); await page.waitForTimeout(300);
+    assert.equal(await n(), before + 1, 'Intro no apunta en una partida al azar');
+    assert.match(await page.textContent('.hoy-list'), /pan/);
+    for (const name of ['Camping Uno', 'Camping Dos']) {
+      await page.fill('#h_odo', '300000'); await page.fill('#h_name', name); await page.click('#hf button.pri'); await page.waitForTimeout(300);
+    }
+    const days = await page.evaluate(async () => { const m = await import('./js/model.js'), {today} = await import('./js/util.js'); return m.S.days.filter(d => d.journal === m.journal().id && d.date === today()); });
+    assert.equal(days.length, 1); assert.equal(days[0].place.name, 'Camping Dos');
+    assert.equal(await page.textContent('#hf button.pri'), 'Actualizar día');
+  });
+
   await ok('textos largos plegados y sin desbordar a lo ancho', async () => {
     await go('combustible');
     assert.ok(await page.locator('details.more').count() > 0);

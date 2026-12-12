@@ -4,7 +4,7 @@ import {S, journal, cname} from '../model.js';
 import {kpi, options, countryOptions, chart} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, eur, fmt, today, uid, toast, download, here} from '../util.js';
-import {GROUPS, METRICS, KINDS, SLEEP, INCOME_CATS, PAY, expenseCats, catName, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal} from '../journal.js';
+import {GROUPS, METRICS, KINDS, SLEEP, INCOME_CATS, PAY, expenseCats, catName, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, saveDay, bumpOdo} from '../journal.js';
 import {xlsx} from '../xlsx.js';
 import {toGpx} from '../gpx.js';
 
@@ -24,7 +24,7 @@ export function view() {
   </div>
   ${newName ? html`<form class="card btns" data-sub="jAdd"><input id="j_name" placeholder="Nombre, p. ej. Norte de África 2027" required><button class="pri sm">Crear</button></form>` : ''}
 
-  <h2>Hoy</h2>
+  <h2>Registrar un día</h2>
   <form id="dayf" class="card" data-sub="dayAdd"><div class="row">
     <div><label for="d_date">Fecha</label><input type="date" id="d_date" value="${today()}" required></div>
     <div><label for="d_odo">Km del cuentakilómetros</label><input type="number" inputmode="numeric" id="d_odo" placeholder="${lastDay?.odo || ''}"></div>
@@ -107,11 +107,9 @@ on('click', 'daySpot', async el => {
 });
 on('submit', 'dayAdd', () => {
   const odo = +$('#d_odo').value || null, date = $('#d_date').value;
-  S.days.push({id: uid(), journal: journal().id, date, odo, country: $('#d_c').value,
+  saveDay(S.days, {journal: journal().id, date, odo, country: $('#d_c').value,
     place: {name: $('#d_name').value.trim(), kind: $('#d_kind').value, ...(spot || {})}, notes: $('#d_n').value.trim()});
-  // el cuentakilómetros del día también alimenta el mantenimiento
-  const m = S.vehicle.maint;
-  if (odo && m && !(m.odo >= odo)) { m.odo = odo; m.odoDate = date; }
+  bumpOdo(odo, date); // el cuentakilómetros del día también alimenta el mantenimiento
   spot = null;
   toast('Día guardado');
   return commit();
