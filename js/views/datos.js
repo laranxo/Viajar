@@ -10,7 +10,7 @@ import {isInstalled, canInstall, promptInstall} from '../install.js';
 import {photosOf, putPhoto} from '../photos.js';
 import {THEMES, getTheme, setTheme} from '../theme.js';
 
-export const VERSION = '2.21.0';
+export const VERSION = '2.22.0';
 /** Días tras los que un dato se considera desactualizado, por categoría. */
 const MAX_AGE = {economia: 7, combustible: 30};
 const DEFAULT_MAX_AGE = 180;

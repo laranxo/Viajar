@@ -54,6 +54,18 @@ try {
     assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Vehículo', 'Combustible', 'Mantenimiento']);
   });
 
+  await ok('al cambiar de pantalla se abre arriba; al repintar la misma, no se mueve', async () => {
+    await go('datos');
+    const down = () => page.evaluate(() => { scrollTo(0, 600); return scrollY; });
+    assert.ok(await down() > 0, 'la pantalla tiene recorrido');
+    await page.evaluate(async () => (await import('./js/events.js')).render()); await page.waitForTimeout(200);
+    assert.ok(await page.evaluate(() => scrollY) > 0, 'repintar la misma pantalla no sube');
+    await page.evaluate(() => { location.hash = '#paises'; }); await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => scrollY), 0, 'otra pantalla empieza arriba');
+    await down(); await page.goBack(); await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => scrollY), 0, 'con «atrás» también empieza arriba');
+  });
+
   await ok('pestañas de cada sección en una sola línea y sin recortar (móvil de 320 px)', async () => {
     await page.setViewportSize({width: 320, height: 640});
     for (let i = 1; i <= 5; i++) {
