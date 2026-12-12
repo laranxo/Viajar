@@ -431,6 +431,8 @@ try {
       const ch = new MessageChannel(); ch.port1.onmessage = e => res(e.data);
       navigator.serviceWorker.controller.postMessage('version', [ch.port2]);
     }));
+    // «Buscar actualizaciones» en el centro de la pantalla: abajo lo tapan el menú y el aviso «¿Actualizar?» (WebKit lo deja al borde)
+    const check = () => p.locator('[data-act=appCheck]').evaluate(b => { b.scrollIntoView({block: 'center'}); b.click(); });
     try {
       await p.goto(URL0 + '#ajustes');
       await p.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 15000});
@@ -438,24 +440,24 @@ try {
       assert.equal(await swVersion(), v);
       assert.ok(await p.locator('#upd').isHidden(), 'la primera instalación no pregunta');
       // sin versión nueva
-      await p.click('[data-act=appCheck]');
+      await check();
       await p.waitForFunction(() => /última versión/.test(document.querySelector('#toast').textContent), null, {timeout: 10000});
       // la app se abre sin conexión (todo sale de la copia guardada)
       await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(800);
       assert.match(await p.textContent('main'), /Acerca de/);
-      await p.click('[data-act=appCheck]');
+      await check();
       await p.waitForFunction(() => /Sin conexión/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
       await ctx.setOffline(false);
       // se publica una versión nueva: se descarga pero no se usa hasta aceptar
       OVERRIDE.set('sw.js', (await readFile(join(ROOT, 'sw.js'), 'utf8')).replace(/const VERSION = '[^']+'/, "const VERSION = '9.9.9'").replace(/const C = '[^']+'/, "const C = 'xeito-overland-e2e'"));
-      await p.click('[data-act=appCheck]');
+      await check();
       await p.waitForSelector('#upd:not([hidden])', {timeout: 15000});
       await p.waitForFunction(() => /9\.9\.9/.test(document.querySelector('#upd').textContent), null, {timeout: 5000});
       assert.equal(await swVersion(), v, 'sigue funcionando la versión anterior');
       assert.match(await p.textContent('main'), /9\.9\.9.*descargada, sin instalar/);
       // «Más tarde» oculta el aviso; «Buscar actualizaciones» lo vuelve a mostrar
       await p.click('#updNo'); assert.ok(await p.locator('#upd').isHidden());
-      await p.click('[data-act=appCheck]'); await p.waitForSelector('#upd:not([hidden])', {timeout: 5000});
+      await check(); await p.waitForSelector('#upd:not([hidden])', {timeout: 5000});
       // «Actualizar»: la página se recarga con la versión nueva
       await Promise.all([p.waitForEvent('load', {timeout: 15000}), p.click('#updYes')]);
       await p.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 10000});
