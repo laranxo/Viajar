@@ -30,7 +30,7 @@ let map = null, results = [];
 const plan = () => (S.plan ??= {stops: [], legs: [], engine: 'osrm'});
 
 export function view() {
-  const P = plan(), st = S.settings;
+  const P = plan();
   const legs = P.legs.filter(Boolean);
   return html`<h1>Mapa y planificador</h1>
   <div class="card">
@@ -46,9 +46,9 @@ export function view() {
     : html`<p class="muted">Busca o toca el mapa para añadir la salida, paradas y destino.</p>`}
   <div class="card row">
     <div><label for="eng">Motor de rutas</label><select id="eng" data-ch="engine">${options([['osrm', 'OSRM (coche, sin clave)'], ['ors', 'OpenRouteService camión (altura, peso…)']], P.engine)}</select></div>
-    <div><label for="orsk">Clave gratuita de OpenRouteService</label><input id="orsk" data-ch="orsKey" value="${st.orsKey}" placeholder="pega aquí tu clave"></div>
     <button class="pri" data-act="planCalc">Calcular ruta</button><button data-act="planSave">Guardar como escenario</button><button data-act="planClear">Vaciar</button>
   </div>
+  ${P.engine === 'ors' && !S.settings.orsKey ? html`<div class="warn small">La ruta de camión necesita tu clave gratuita de OpenRouteService: pégala en <a href="#ajustes">Ajustes</a>.</div>` : ''}
   ${legs.length ? html`<p><b>${fmt(sum(legs.map(l => l.km)))} km · ${fmt(sum(legs.map(l => l.hours)), 1)} h de conducción</b> <span class="small muted">(${legs[0].engine}; horas de coche, el Xeito irá más lento)</span></p>` : ''}
   <h2>Mapa propio sin conexión</h2>
   <div class="card">
@@ -242,12 +242,11 @@ on('click', 'stopDel', el => { const P = plan(); P.stops.splice(+el.dataset.i, 1
 on('click', 'stopUp', el => { const P = plan(), i = +el.dataset.i; if (i > 0) { [P.stops[i - 1], P.stops[i]] = [P.stops[i], P.stops[i - 1]]; P.legs = []; } return commit(); });
 on('click', 'planClear', () => { S.plan = null; return commit(); });
 on('change', 'engine', el => { plan().engine = el.value; plan().legs = []; return commit(); });
-on('change', 'orsKey', el => { S.settings.orsKey = el.value.trim(); return save(); });
 on('click', 'planCalc', async () => {
   const P = plan();
   if (P.stops.length < 2) return toast('Añade al menos salida y destino.');
   if (!navigator.onLine) return toast('Calcular la ruta necesita conexión.');
-  if (P.engine === 'ors' && !S.settings.orsKey) return toast('Para la ruta de camión pega tu clave de OpenRouteService.');
+  if (P.engine === 'ors' && !S.settings.orsKey) return toast('Para la ruta de camión pega tu clave de OpenRouteService en Ajustes.');
   P.legs = [];
   for (let i = 0; i < P.stops.length - 1; i++) {
     toast(`Calculando tramo ${i + 1} de ${P.stops.length - 1}`);

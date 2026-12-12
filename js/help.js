@@ -11,7 +11,7 @@ export const HELP = {
   },
   mapa: {
     what: 'Mapa con capas a elegir y planificador de rutas «como un navegador». Necesita conexión para el callejero, el buscador y el cálculo de rutas; el mapa de fronteras funciona sin conexión.',
-    steps: ['Busca un lugar (ciudad, puerto, camping) y pulsa «Añadir a la ruta» para meterlo como parada, o toca el mapa.', 'Ordena las paradas con ↑ y quítalas con ✕.', 'Pulsa «Calcular ruta». Con clave de OpenRouteService usa el perfil camión (altura, anchura, peso).', 'Pulsa «Guardar como escenario» para que entre en combustible, presupuesto y calendario.', '«Exportar escenario activo a GPX» para navegarlo en OsmAnd sin conexión.'],
+    steps: ['Busca un lugar (ciudad, puerto, camping) y pulsa «Añadir a la ruta» para meterlo como parada, o toca el mapa.', 'Ordena las paradas con ↑ y quítalas con ✕.', 'Pulsa «Calcular ruta». Con clave de OpenRouteService (se pega en Ajustes) usa el perfil camión (altura, anchura, peso).', 'Pulsa «Guardar como escenario» para que entre en combustible, presupuesto y calendario.', '«Exportar escenario activo a GPX» para navegarlo en OsmAnd sin conexión.'],
     tips: ['El icono de capas (arriba a la derecha del mapa) enciende y apaga ruta, ferris, fronteras, precio del gasóleo, repostajes y gasolineras.', 'Mapa propio: mapa detallado de OpenStreetMap por país que se publica con la app. Descarga en «Mapa propio sin conexión» los países de tu ruta y lo tendrás sin cobertura (capa «Mapa propio»).', 'Sin conexión: en «Mapas sin conexión por zonas» guarda las carreteras y poblaciones de cada país de tu ruta; se ven sobre el mapa de fronteras. El callejero, el relieve y el satélite necesitan conexión (sus normas no permiten guardarlos); para navegar sin cobertura, OsmAnd.', 'GPX = formato estándar de rutas y puntos que leen OsmAnd, Google Earth y los GPS.'],
     tour: 'mapa'
   },
@@ -98,9 +98,15 @@ export const HELP = {
     tips: ['Plan H = uso gravoso o todo terreno; R = carretera (manual, pág. 3-4).', 'MI, M2 y M3 son los servicios del manual Iveco: MI el básico (aceite y filtros), M2 añade prefiltro y controles, M3 cambia fluidos de transmisión, frenos y refrigeración.', 'Con gasóleo de más de 0,5 % de azufre el manual manda cambiar el aceite a la mitad de km.', 'Todo es editable: intervalos, recambios y tareas propias.', 'IANS (Iveco Assistance Non-Stop) es la asistencia 24 h de Iveco: 00800 48326 000, gratis desde Europa.', 'Corrige cualquier taller o añade los tuyos con «＋ Taller propio»: quedan en tu copia de seguridad.', '«Dato dudoso» marca los talleres en los que las fuentes no coinciden o no estamos seguros: llama antes de ir.']
   },
   datos: {
-    what: 'Estado de la base de datos, actualización con conexión, copias de seguridad, datos pendientes e histórico de cambios.',
-    steps: ['Pulsa «Actualizar ahora» con conexión para traer divisas, km reales, gasolineras y la última base de datos.', 'Descarga una copia de seguridad antes de viajar y de vez en cuando («con fotos» incluye las de los tickets).', 'Si cambias de móvil, usa «Restaurar copia».', '«Apariencia» cambia entre modo claro, oscuro o como el sistema del móvil; se guarda en este móvil.', '«Conexiones» dice qué servicio respondió y cuándo, o el error; «Probar conexiones ahora» los prueba todos.'],
-    tips: ['Desactualizados = datos más viejos de lo recomendable (7 días para divisas, 30 para gasóleo, 180 para el resto).'],
+    what: 'Estado de la base de datos, actualización con conexión, datos pendientes, desactualizados e histórico de cambios.',
+    steps: ['Pulsa «Actualizar ahora» con conexión para traer divisas, km reales, gasolineras y la última base de datos.', 'Revisa «Pendientes de investigar» y «Desactualizados» antes de salir.'],
+    tips: ['Desactualizados = datos más viejos de lo recomendable (7 días para divisas, 30 para gasóleo, 180 para el resto).', 'Copias de seguridad, conexiones y apariencia están en Ajustes.'],
+    tour: 'datos'
+  },
+  ajustes: {
+    what: 'Cómo se ve y se comporta la app: apariencia, valores de cálculo, servicios en línea, copias de seguridad e instalación.',
+    steps: ['«Apariencia»: modo claro, oscuro o como el sistema del móvil; se guarda en este móvil.', '«Cálculos»: tipo de cambio oficial o paralelo, y los precios que se usan cuando falta el dato de un país.', '«Servicios en línea»: pega la clave gratuita de OpenRouteService para la ruta de camión; la tabla dice qué servicio respondió y cuándo, o el error, y «Probar conexiones ahora» los prueba todos.', 'Descarga una copia de seguridad antes de viajar y de vez en cuando («con fotos» incluye las de los tickets). Si cambias de móvil, usa «Restaurar copia».'],
+    tips: ['La copia guarda vehículos, escenarios, diario, gastos, papeles y tus correcciones de datos.', 'El tipo de cambio paralelo solo cambia algo en los países que lo tienen en la base (Argelia, Libia).'],
     tour: 'datos'
   },
   guia: null

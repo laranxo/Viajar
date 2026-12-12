@@ -23,13 +23,14 @@ import * as hoy from './views/hoy.js';
 import * as papeles from './views/papeles.js';
 import * as datos from './views/datos.js';
 import * as guia from './views/guia.js';
+import * as ajustes from './views/ajustes.js';
 import * as fronteras from './views/fronteras.js';
 import {openHelp} from './help.js';
 import {refreshTour, tourActive, startTour} from './tour.js';
 import {html} from './html.js';
 import {initTheme} from './theme.js';
 
-const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia};
+const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, ajustes};
 let current = null;
 
 function draw() {

@@ -144,15 +144,15 @@ try {
   });
 
   await ok('conexiones: tabla y botón de probar', async () => {
-    await go('datos');
+    await go('ajustes');
     assert.equal(await page.locator('[data-act=probe]').count(), 1);
-    assert.match(await page.textContent('main'), /Conexiones/);
+    assert.match(await page.textContent('main'), /Servicios en línea/);
   });
 
   await ok('apariencia: claro, oscuro y como el sistema; se mantiene al recargar', async () => {
     await page.emulateMedia({colorScheme: 'dark'});
     const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    await go('datos');
+    await go('ajustes');
     assert.equal(await page.locator('[data-act=theme][aria-pressed=true]').getAttribute('data-v'), 'sistema');
     const sysDark = await bg();
     await page.click('[data-act=theme][data-v=claro]'); await page.waitForTimeout(200);
