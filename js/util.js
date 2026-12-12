@@ -8,11 +8,13 @@ export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 /** Solo deja pasar enlaces https. */
 export const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
 
+/** Formateadores por número de decimales: crear uno cuesta mucho más que usarlo (toLocaleString crea uno en cada llamada). */
+const NF = {};
 /** Número con formato español; evita «-0». */
 export const fmt = (n, d = 0) => {
   if (n == null || isNaN(n)) return '—';
   const x = Math.abs(n) < 0.5 * 10 ** -d ? 0 : Number(n);
-  return x.toLocaleString('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d});
+  return (NF[d] ??= new Intl.NumberFormat('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d})).format(x);
 };
 export const eur = (n, d = 0) => n == null || isNaN(n) ? '—' : fmt(n, d) + ' €';
 

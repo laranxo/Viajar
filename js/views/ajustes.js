@@ -9,6 +9,7 @@ import {on, commit, render} from '../events.js';
 import {today, toast, download, fmt} from '../util.js';
 import * as store from '../store.js';
 import {errorLog, clearErrors} from '../errors.js';
+import {STATE_VERSION, versionOf} from '../migrate.js';
 import {VERSION, isInstalled, canInstall, promptInstall, checkUpdate, updateReady, pendingVersion, applyUpdate} from '../install.js';
 import {photosOf, putPhoto} from '../photos.js';
 import {THEMES, getTheme, setTheme} from '../theme.js';
@@ -83,6 +84,7 @@ export function backupProblem(o) {
   if (!o || typeof o !== 'object' || Array.isArray(o)) return 'no es una copia de Xeito Overland';
   if (o.type === 'xeito-diario') return 'es un diario compartido: ábrelo con «Juntar diario recibido» en Diario';
   if (!Array.isArray(o.scenarios)) return 'no tiene escenarios';
+  if (versionOf(o) > STATE_VERSION) return 'es de una versión más nueva de la app: actualízala primero (Acerca de › Buscar actualizaciones)';
   const notList = ['expenses', 'journals', 'days', 'vehicles', 'docs'].find(k => o[k] != null && !Array.isArray(o[k]));
   if (notList) return `«${notList}» no es una lista`;
   if (o.settings != null && (typeof o.settings !== 'object' || Array.isArray(o.settings))) return 'los ajustes no son válidos';
