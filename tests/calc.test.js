@@ -104,6 +104,26 @@ test('ferri: escala por longitud y usa la tarifa de carga solo en desfavorable',
   assert.equal(ferryPrice({price_camper_from_eur: null}, xeito).eur, null);
 });
 
+test('ferri: vehículo alto usa la tarifa de vehículo alto si cabe por longitud', () => {
+  const f = {price_camper_from_eur: 100, ref_len: 7, price_high_eur: 300, high_max_len: 10};
+  const small = {length: 6, height: 2.8}, xeito = {length: 7.5, height: 3.5}, huge = {length: 12, height: 3.6};
+  assert.equal(ferryPrice(f, small).eur, 100);
+  assert.equal(ferryPrice(f, xeito).eur, 300);
+  assert.equal(ferryPrice(f, xeito).how, 'alto');
+  assert.ok(Math.abs(ferryPrice(f, huge).eur - 100 * 12 / 7) < 1e-9, 'más largo que la tarifa alta: escala la normal');
+  assert.equal(ferryPrice({price_camper_from_eur: null, price_high_eur: 400, high_max_len: 10}, xeito).eur, 400);
+  assert.equal(ferryPrice({price_camper_from_eur: null, price_high_eur: 400, high_max_len: 10}, small).eur, null);
+});
+
+test('datos: todos los ferris tienen precio para el Xeito salvo los sin salidas, y cada cifra con fuente', () => {
+  const xeito = {length: 7.5, height: 3.5};
+  const sin = db.ferries.filter(f => ferryPrice(f, xeito).eur == null).map(f => f.id);
+  assert.deepEqual(sin, ['F_MOT_TNM']);
+  for (const f of db.ferries.filter(f => f.price_high_eur != null)) assert.ok(f.high_url && f.high_basis, f.id);
+  for (const c of ['MR', 'DZ', 'TN', 'LY', 'EG']) assert.ok(db.data.find(x => x.id === `${c}.vida.comida_pp_dia`).value > 0, c);
+  for (const x of db.data.filter(x => x.status !== 'pendiente')) assert.ok(x.source && x.url !== undefined, x.id);
+});
+
 test('seguro: por periodos y gratis si la Carta Verde cubre el país', () => {
   const st = {greenCard: []};
   const one = insuranceCost('MA', 20, st).eur, two = insuranceCost('MA', 45, st).eur;
@@ -111,7 +131,7 @@ test('seguro: por periodos y gratis si la Carta Verde cubre el país', () => {
   assert.ok(Math.abs(two - 2 * one) < 1e-9, '45 días = 2 periodos de 30');
   assert.equal(insuranceCost('MA', 45, {greenCard: ['MA']}).eur, 0);
   assert.ok(insuranceCost('MR', 10, {greenCard: ['MR']}).eur > 0, 'en Mauritania la Carta Verde no vale');
-  assert.equal(insuranceCost('LY', 10, st).eur, null);
+  assert.ok(insuranceCost('LY', 20, st).periods === 2, 'Libia: periodos de 15 días');
 });
 
 test('gasolineras de OSM: gasóleo sí/no/desconocido', async () => {

@@ -182,18 +182,21 @@ export const FERRY_HIGH_M = 2.9;
 
 /**
  * Precio de un ferri para un vehículo, en €, un sentido.
- * Base: precio «desde» de autocaravana. Si el vehículo es más largo que la referencia, se escala por longitud
+ * Base: precio «desde» de autocaravana; si el vehículo pasa de 2,9 m de alto y el ferri tiene tarifa de vehículo alto
+ * (price_high_eur, válida hasta high_max_len m de largo), se usa esa. Si no, y el vehículo es más largo que la referencia, se escala por longitud
  * (estimación). En hipótesis desfavorable, si existe tarifa de carga por metro lineal y el vehículo es grande,
  * se usa esa tarifa (caso de que lo clasifiquen como camión).
  */
 export function ferryPrice(f, V, hk = 'pro') {
-  if (!f || f.price_camper_from_eur == null) return {eur: null, how: 'pendiente'};
-  const len = +V.length || 0, high = (+V.height || 0) > FERRY_HIGH_M, ref = f.ref_len || FERRY_REF_LEN;
-  const big = len > ref || high;
-  let eur = f.price_camper_from_eur, how = 'desde';
-  if (len > ref) { eur *= len / ref; how = 'escalado'; }
+  const len = +V.length || 0, high = (+V.height || 0) > FERRY_HIGH_M;
+  const hv = high && f && f.price_high_eur != null && f.price_high_eur !== '' && len <= (+f.high_max_len || Infinity);
+  if (!f || (f.price_camper_from_eur == null && !hv)) return {eur: null, how: 'pendiente'};
+  const ref = hv ? +f.high_max_len || len : f.ref_len || FERRY_REF_LEN;
+  const big = len > (f.ref_len || FERRY_REF_LEN) || high;
+  let eur = hv ? +f.price_high_eur : f.price_camper_from_eur, how = hv ? 'alto' : 'desde';
+  if (!hv && len > ref) { eur *= len / ref; how = 'escalado'; }
   if (hk === 'des' && big && f.freight) { eur = len * f.freight.per_lm + f.freight.fixed; how = 'carga'; }
-  return {eur, how, big, high, ref, refAssumed: !f.ref_len};
+  return {eur, how, big, high, ref, refAssumed: !hv && !f.ref_len};
 }
 
 function ferryLeg(r, add, warn, flags, hk) {
@@ -205,7 +208,7 @@ function ferryLeg(r, add, warn, flags, hk) {
   if (!f) warn.push(['bad', `No hay ferri registrado entre ${A.name} y ${B.name}. Introduce el precio a mano.`]);
   const size = `${fmt(S.vehicle.length, 1)} m × ${fmt(S.vehicle.height, 1)} m`;
   if (e == null) { warn.push(['warn', `Ferri ${A.name}–${B.name}: precio pendiente. Introdúcelo en la pestaña Ruta (cotización para ${size}).`]); e = 0; }
-  else if (!userPrice && P.big && hk === 'pro') warn.push(['warn', `Ferri ${A.name}–${B.name}: ${fmt(e)} € estimado para ${size}${P.how === 'escalado' ? ` (precio de autocaravana de ${P.ref} m${P.refAssumed ? ', longitud supuesta' : ''} escalado por longitud)` : ''}${P.high ? '; más de 2,9 m de alto puede pagar tarifa de vehículo alto' : ''}. Pide cotización y apúntala en Ruta.`]);
+  else if (!userPrice && P.big && hk === 'pro') warn.push(['warn', `Ferri ${A.name}–${B.name}: ${fmt(e)} € estimado para ${size}${P.how === 'escalado' ? ` (precio de autocaravana de ${P.ref} m${P.refAssumed ? ', longitud supuesta' : ''} escalado por longitud)` : ''}${P.how === 'alto' ? ' (tarifa de vehículo alto)' : P.high ? '; más de 2,9 m de alto puede pagar tarifa de vehículo alto' : ''}. Pide cotización y apúntala en Ruta.`]);
   r.ferryEur = e;
   r.ferryHow = userPrice ? 'usuario' : P.how;
   add(EUROPE.includes(B.country) ? A.country : B.country, 'ferris', e);
