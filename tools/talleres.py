@@ -130,6 +130,23 @@ W = [
   "","",40.98,29.15,"media","estimado"),
 ]
 
+# Avisos: fuentes que se contradicen o datos de los que no estamos seguros (la app los muestra con ⚠)
+WARN = {
+ "W_MA_AVI_AGA": "IVECO no dice desde cuándo existe la sucursal de Agadir ni da dirección: llama a la sede antes de ir.",
+ "W_MA_GAF": "Solo figura bajo la marca Iveco en un directorio; no consta que tenga piezas de camión.",
+ "W_MR_EMOS": "No consta que tenga piezas de camión ni de Iveco: llama antes.",
+ "W_MR_BOUYA": "No consta que tenga piezas de camión ni de Iveco: llama antes.",
+ "W_DZ_IVAL": "Las fuentes son de 2018-2020: la red de IVAL puede haber cambiado.",
+ "W_DZ_OUA": "Dato de 2018: confirma que sigue abierto.",
+ "W_DZ_EOU": "Solo se cita de pasada en un artículo de 2018: confirma que existe y que atiende camiones.",
+ "W_TN_DJB": "Las fechas de la fuente no cuadran (publicado en 2018, inauguración en 2019) y no da dirección.",
+ "W_LY_IMT": "Sin dirección publicada; Libia exige agencia y escolta: pide a la agencia que confirme el taller.",
+ "W_LY_EDRI": "Sin dirección publicada; Libia exige agencia y escolta: pide a la agencia que confirme el taller.",
+ "W_EG_ARM": "Las fuentes no coinciden en el concesionario: FAMCO (Al-Futtaim) en 2017 y Armada Egypt en 2024. Se toma el más reciente; sin direcciones.",
+ "W_EG_SHUB": "Tiendas de un directorio: no consta que tengan piezas del Eurocargo de 1999.",
+ "W_TR_NET": "La cifra de talleres es de 2019: puede haber cambiado.",
+}
+
 # Asistencia Iveco 24 h en Europa (número gratuito único). Países de Europa y de la ruta de los Balcanes y Turquía.
 IANS_COUNTRIES = ["ES","FR","IT","SI","HR","BA","RS","ME","XK","AL","MK","BG","GR","TR"]
 
@@ -143,7 +160,8 @@ SUMMARY = {
         "Artículos de 2018-2020. Lista completa de agentes pendiente (ival.dz)."),
  "TN": ("Concesionario oficial: Ital Car SA (Mégrine) y 17 agencias (Sfax, M'saken, Yerba…)","iv_tn","confirmado","alta",""),
  "LY": ("Agentes autorizados: Al Imtiyaz Group y EDRI","iv_ly","estimado","media","Sin direcciones publicadas; teléfono en las fichas de Mantenimiento."),
- "EG": ("Concesionario oficial: Armada Egypt Co.; recambios en la calle Shubra (El Cairo) y Alejandría","iv_eg","estimado","media",""),
+ "EG": ("Concesionario oficial: Armada Egypt Co.; recambios en la calle Shubra (El Cairo) y Alejandría","iv_eg","contradictorio","media",
+        "En 2017 la marca la llevaba FAMCO (Al-Futtaim); IVECO cita a Armada Egypt en 2024. Se toma el más reciente."),
  "IT": ("País de Iveco: red oficial muy densa. Asistencia 24 h gratis 00800 48326 000","iv_ians","confirmado","alta",
         "Iveco cita más de 1.800 puntos de asistencia en Europa (2022). Busca el más cercano con «Buscar en OpenStreetMap» en Mantenimiento."),
  "BG": ("Importador: Bulauto (Sofía, Varna, Burgas)","bulauto","confirmado","alta",""),
@@ -173,15 +191,15 @@ def _ficha(src, **campos):
 
 def workshops():
     """Fichas de talleres y recambios (sección «workshops» de db.json)."""
+    assert set(WARN) <= {w[0] for w in W}, "WARN con ids que no existen"
     out = [_ficha(src, id=id_, country=c, city=city, name=name, kind=kind, address=addr, phone=phone,
-                  lat=lat, lon=lon, approx=lat is not None, notes=notes, reliability=rel, status=status)
+                  lat=lat, lon=lon, approx=lat is not None, notes=notes, reliability=rel, status=status, warning=WARN.get(id_, ""))
            for (id_, c, city, name, kind, src, notes, addr, phone, lat, lon, rel, status) in W]
     for c in IANS_COUNTRIES:
         notes = ("Número gratuito único para toda Europa (48326 = IVECO en el teclado). "
                  "Da un número de expediente y busca el taller Iveco más cercano.")
-        if c in NON_EU:
-            notes += " Cobertura fuera de la UE sin confirmar: lleva también el teléfono del importador."
+        warning = "Cobertura fuera de la UE sin confirmar: lleva también el teléfono del importador." if c in NON_EU else ""
         out.append(_ficha("iv_ians", id=f"W_{c}_IANS", country=c, city="Todo el país", name="IVECO Assistance Non-Stop (asistencia 24 h)",
                           kind="asistencia", address="", phone="00800 48326 000", lat=None, lon=None, approx=False,
-                          notes=notes, reliability="media", status="estimado"))
+                          notes=notes, reliability="media", status="estimado", warning=warning))
     return out

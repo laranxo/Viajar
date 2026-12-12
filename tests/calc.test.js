@@ -388,3 +388,14 @@ test('talleres de OpenStreetMap: tipo, Iveco y enlace', async () => {
   assert.deepEqual(w.map(x => [x.kind, x.iveco, x.country]), [['taller', true, 'MA'], ['recambios', false, 'MA']]);
   assert.equal(w[1].url, 'https://www.openstreetmap.org/way/2');
 });
+
+test('avisos ⚠: fuentes contradictorias o dudosas', async () => {
+  const {doubt} = await import('../js/components.js');
+  assert.match(String(doubt({warning: 'Dos fuentes distintas'})), /⚠ Dos fuentes distintas/);
+  assert.match(String(doubt({status: 'contradictorio'})), /no coinciden/);
+  assert.match(String(doubt({reliability: 'baja'})), /Fiabilidad baja/);
+  assert.equal(String(doubt({reliability: 'alta', status: 'confirmado'})), '');
+  assert.equal(String(doubt({warning: 'x', status: 'usuario'})), '');
+  assert.match(DB.workshops.find(w => w.id === 'W_EG_ARM').warning, /FAMCO/);
+  assert.equal(DB.data.find(d => d.id === 'EG.mantenimiento.iveco').status, 'contradictorio');
+});

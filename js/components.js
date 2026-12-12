@@ -7,6 +7,14 @@ export const badge = s => html`<span class="st st-${s}">${s}</span>`;
 export const kpi = (value, label) => html`<div class="kpi"><b>${value}</b><span>${label}</span></div>`;
 export const link = (url, text) => /^https:\/\//.test(url || '') ? html`<a href="${url}" target="_blank" rel="noopener">${text}</a>` : html`${text}`;
 
+/** Aviso ⚠ si las fuentes se contradicen o el dato es dudoso: campo «warning», estado contradictorio o fiabilidad baja. */
+export function doubt(x) {
+  if (!x || x.status === 'usuario') return '';
+  const text = x.warning || (x.status === 'contradictorio' ? 'Las fuentes no coinciden: compruébalo antes de contar con ello.'
+    : x.reliability === 'baja' ? 'Fiabilidad baja: confírmalo antes de contar con ello.' : '');
+  return text ? html`<div class="warn doubt">⚠ ${text}</div>` : '';
+}
+
 const FLAG_TEXT = {
   km: 'Kilómetros estimados en línea recta × 1,25 (se recalculan con OSRM al actualizar con conexión).',
   ferry: 'Precio de ferri estimado a partir del «desde» de autocaravana, o pendiente: pide cotización para tu vehículo y apúntala en Ruta.',

@@ -1,7 +1,7 @@
 // Ficha de país: todos los datos con su fuente, y edición de datos, ferris, fronteras y lugares.
 import {html} from '../html.js';
 import {S, DB, datum, cname, ccur, place, allPlaces, isEurope, baseValue} from '../model.js';
-import {badge, link, field, readFields, placeOptions, options} from '../components.js';
+import {badge, link, field, readFields, placeOptions, options, doubt} from '../components.js';
 import {on, commit, commitData, render} from '../events.js';
 import {fmt, today, uid, toast, parseValue} from '../util.js';
 import {ferryPrice} from '../calc.js';
@@ -29,6 +29,7 @@ function dataCard(x) {
     <div class="row spread"><b>${x.label}</b>${badge(d.status)}</div>
     <div class="big">${showValue(d, x)}</div>
     ${d.notes ? html`<p class="small">${d.notes}</p>` : ''}
+    ${doubt(d)}
     <p class="small muted src">${source(x)}</p>
     <details><summary class="small">Corregir con dato propio</summary><div class="row" data-id="${x.id}">
       ${field('value', 'Nuevo valor', ov?.value, 'text')}${field('note', 'De dónde sale', ov?.note, 'text')}
