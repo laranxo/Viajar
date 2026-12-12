@@ -155,6 +155,7 @@ export function compute(sc, hk = 'pro') {
   const climate = climateForStays(cal, legs.filter(r => r.l.terrain !== 'ferry').flatMap(r => [r.A, r.B]));
   warn.push(...climateWarnings(climate, cname));
   warn.push(...maintWarnings(V.maint, legs, st.start, cal.at(-1)?.to));
+  warn.push(...ageWarnings(visited, +V.year, cal));
   warn.push(...docWarnings(S.docs, cal.at(-1)?.to));
   warn.push(...safetyWarnings(DB.safety, visited, S.safetySeen, cname));
 
@@ -240,6 +241,16 @@ function calendar(seq, days, start) {
   });
 }
 
+/** Países con antigüedad máxima del vehículo (dato aduanas.antiguedad_max, en años) que el vehículo supera a la entrada. */
+function ageWarnings(visited, year, cal) {
+  if (!year) return [];
+  return visited.flatMap(c => {
+    const d = datum(`${c}.aduanas.antiguedad_max`), entry = cal.find(x => x.c === c)?.from;
+    if (!d || d.status === 'pendiente' || !entry || entry.getFullYear() - year <= d.value) return [];
+    return [['warn', `${cname(c)}: tu vehículo tendrá ${entry.getFullYear() - year} años y puede haber un límite de ${d.value} (${d.status}). ${d.notes}`]];
+  });
+}
+
 function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   const nat = st.nationality, cur = ccur(c);
   const visa = datum(`${c}.visados.coste.${nat}`);
@@ -254,8 +265,6 @@ function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   if (c === 'DZ' && st.dzEscort) add(c, 'aduanas', (val('DZ.aduanas.escolta_dia') || 0) * days[c]);
   if (c === 'LY') warn.push(['bad', 'Libia: solo con agencia, invitación y escoltas obligatorias. Coste de agencia pendiente.']);
   if (c === 'EG') warn.push(['warn', 'Egipto: probablemente exige Carnet de Passage (garantía, no gasto) y no hay acceso por tierra para extranjeros.']);
-  const age = datum(`${c}.aduanas.antiguedad`);
-  if (age && age.status !== 'pendiente') warn.push(['warn', `${cname(c)}: ${age.value}. ${age.notes}`]);
   const ins = insuranceCost(c, days[c], st);
   if (ins.eur != null) add(c, 'seguros', ins.eur); else flags.add('seguro');
   if (ins.cv && ins.how !== 'carta verde') warn.push(['warn', `${cname(c)}: la Carta Verde puede valer allí. Si tu póliza cubre «${c}» sin tachar, márcalo en Presupuesto y se quita el seguro fronterizo (${ins.eur != null ? fmt(ins.eur) + ' €' : 'precio pendiente'}).`]);

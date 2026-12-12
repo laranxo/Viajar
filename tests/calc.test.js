@@ -398,7 +398,10 @@ test('Balcanes y Turquía: seguro de Kosovo, Carta Verde en Serbia y aviso de an
   assert.equal(insuranceCost('RS', 45, {greenCard: ['RS']}).eur, 0);
   const R = compute(newScenario(DB.routes.find(r => r.id === 'R_BALC_TR')));
   assert.ok(['HR', 'ME', 'AL', 'MK', 'BG', 'TR', 'GR', 'IT'].every(c => R.visited.includes(c)));
-  assert.ok(R.warn.some(([, t]) => t.startsWith('Turquía') && t.includes('20 años')));
+  assert.ok(R.warn.some(([, t]) => t.startsWith('Turquía') && t.includes('límite de 20')), 'el Xeito es de 1999');
+  const year = S.vehicle.year; S.vehicle.year = 2020;
+  assert.ok(!compute(newScenario(DB.routes.find(r => r.id === 'R_BALC_TR'))).warn.some(([, t]) => t.includes('límite de 20')), 'un vehículo nuevo no avisa');
+  S.vehicle.year = year;
   const {crossings, steps} = await import('../js/formalities.js');
   const xs = crossings(R.legs), st = {nationality: 'ES', greenCard: ['ME', 'AL'], dzEscort: false};
   const me = steps(xs.find(x => x.to === 'ME'), st), al = steps(xs.find(x => x.to === 'AL'), st);

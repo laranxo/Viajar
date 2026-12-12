@@ -117,7 +117,7 @@ try {
     assert.deepEqual(groups.slice(0, 4), ['Norte de África', 'Unión Europea', 'Balcanes (fuera de la UE)', 'Turquía']);
     await page.selectOption('select[data-ch=country]', 'TR'); await page.waitForTimeout(300);
     const t = await page.textContent('main');
-    assert.match(t, /20 años/); assert.match(t, /HGS/); assert.match(t, /MAEC/);
+    assert.match(t, /Antigüedad máxima/); assert.match(t, /HGS/); assert.match(t, /MAEC/);
   });
 
   await ok('seguridad MAEC en Países con fecha y enlace', async () => {

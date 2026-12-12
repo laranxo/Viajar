@@ -6087,13 +6087,13 @@
    "history": []
   },
   {
-   "id": "TR.aduanas.antiguedad",
+   "id": "TR.aduanas.antiguedad_max",
    "country": "TR",
    "category": "aduanas",
-   "key": "antiguedad",
-   "label": "Límite de antigüedad del vehículo",
-   "value": "Contradictorio: el MAEC dice que no entran turismos de más de 20 años; la aduana turca dice que no hay límite",
-   "unit": "",
+   "key": "antiguedad_max",
+   "label": "Antigüedad máxima del vehículo",
+   "value": 20,
+   "unit": "años",
    "currency": "",
    "nationality": "",
    "source": "maec_tr",
@@ -6104,7 +6104,7 @@
    "source_type": "A",
    "reliability": "baja",
    "status": "contradictorio",
-   "notes": "El Xeito es de 1999. El MAEC habla de «turismos» con excepciones; la FAQ de la aduana turca (trade.gov.tr, pregunta 27) dice que no hay límite de edad. Pregunta al consulado antes de ir.",
+   "notes": "El MAEC dice que no entran turismos de más de 20 años, con excepciones; la FAQ de la aduana turca (trade.gov.tr, pregunta 27) dice que no hay límite de edad. Pregunta al consulado antes de ir.",
    "history": []
   },
   {

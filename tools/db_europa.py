@@ -153,8 +153,8 @@ def add(g):
     d("TR", "aduanas", "cpd", "Carnet de Passage en Douane (CPD)", "No necesario", "", "", "ovc_tr", "estimado", "media", "")
     d("TR", "aduanas", "coste", "Coste de importación temporal", 0, "", "EUR", "tr_customs", "confirmado", "alta", "")
     d("TR", "aduanas", "dias_max", "Días máximos del vehículo", 90, "días", "", "ovc_tr", "estimado", "media", "Sin prórroga para turistas.")
-    d("TR", "aduanas", "antiguedad", "Límite de antigüedad del vehículo", "Contradictorio: el MAEC dice que no entran turismos de más de 20 años; la aduana turca dice que no hay límite", "", "", "maec_tr", "contradictorio", "baja",
-      "El Xeito es de 1999. El MAEC habla de «turismos» con excepciones; la FAQ de la aduana turca (trade.gov.tr, pregunta 27) dice que no hay límite de edad. Pregunta al consulado antes de ir.")
+    d("TR", "aduanas", "antiguedad_max", "Antigüedad máxima del vehículo", 20, "años", "", "maec_tr", "contradictorio", "baja",
+      "El MAEC dice que no entran turismos de más de 20 años, con excepciones; la FAQ de la aduana turca (trade.gov.tr, pregunta 27) dice que no hay límite de edad. Pregunta al consulado antes de ir.")
 
     # ---------- Seguros ----------
     for c in UE:
