@@ -145,7 +145,8 @@ export function compute(sc, hk = 'pro') {
   /* Países, días y calendario */
   const seq = [];
   legs.forEach(r => [r.A.country, r.B.country].forEach(c => { if (seq.at(-1) !== c) seq.push(c); }));
-  const visited = [...new Set(seq)].filter(c => DB.countries[c] && !isEurope(c));
+  // países de la UE solo si les das días (p. ej. Italia o Grecia como destino, no como paso al puerto)
+  const visited = [...new Set(seq)].filter(c => DB.countries[c] && (!isEurope(c) || +(sc.days[c] || 0) > 0));
   const days = Object.fromEntries(visited.map(c => [c, +(sc.days[c] || 0)]));
   const totalDays = sum(Object.values(days)) || 1;
   const cal = calendar(seq, days, st.start);
@@ -253,6 +254,8 @@ function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   if (c === 'DZ' && st.dzEscort) add(c, 'aduanas', (val('DZ.aduanas.escolta_dia') || 0) * days[c]);
   if (c === 'LY') warn.push(['bad', 'Libia: solo con agencia, invitación y escoltas obligatorias. Coste de agencia pendiente.']);
   if (c === 'EG') warn.push(['warn', 'Egipto: probablemente exige Carnet de Passage (garantía, no gasto) y no hay acceso por tierra para extranjeros.']);
+  const age = datum(`${c}.aduanas.antiguedad`);
+  if (age && age.status !== 'pendiente') warn.push(['warn', `${cname(c)}: ${age.value}. ${age.notes}`]);
   const ins = insuranceCost(c, days[c], st);
   if (ins.eur != null) add(c, 'seguros', ins.eur); else flags.add('seguro');
   if (ins.cv && ins.how !== 'carta verde') warn.push(['warn', `${cname(c)}: la Carta Verde puede valer allí. Si tu póliza cubre «${c}» sin tachar, márcalo en Presupuesto y se quita el seguro fronterizo (${ins.eur != null ? fmt(ins.eur) + ' €' : 'precio pendiente'}).`]);
@@ -277,6 +280,7 @@ function localEur(id, c) {
  * Si no, se paga el seguro fronterizo por periodos (unidad «/N días»).
  */
 export function insuranceCost(c, days, st = S.settings) {
+  if (isEurope(c)) return {eur: 0, how: 'carta verde', cv: true}; // matrícula de la UE: la propia matrícula prueba el seguro
   const cv = val(`${c}.seguros.carta_verde`) === true, covered = cv && (st.greenCard || []).includes(c);
   if (covered) return {eur: 0, how: 'carta verde', cv};
   const d = datum(`${c}.seguros.coste`);

@@ -1,0 +1,319 @@
+# Italia, Balcanes y Turquía para data/db.json. Lo llama tools/build_db.py con add(globals()).
+# Mismo formato que los países del Norte de África: cada dato con fuente, URL, fecha de consulta, tipo (A-F) y fiabilidad.
+# Regiones: «ue» = país de la UE (sin trámites de frontera para pasaporte y matrícula españoles);
+# «balcanes» y «turquia» = fuera de la UE (visado, importación del vehículo, seguro y moneda propios).
+
+SRC = {
+ "wob": ("Comisión Europea – Weekly Oil Bulletin, semana del 07-12-2026 (vía RouteCalc)", "https://routecalc.eu/diesel-prices/", "A"),
+ "nafta_ba": ("Nafta.hr – Fuel prices Bosnia and Herzegovina (12-12-2026)", "https://nafta.hr/en/fuel-prices-bosnia-and-herzegovina/", "C"),
+ "nafta_me": ("Nafta.hr – Fuel prices Montenegro (precio oficial semanal del Ministerio de Energía, vigente hasta 07-12-2026)", "https://nafta.hr/en/fuel-prices-montenegro/", "C"),
+ "nafta_mk": ("Nafta.hr – Fuel prices North Macedonia (precio máximo de la RKE, 11-12-2026)", "https://nafta.hr/en/fuel-prices-north-macedonia/", "C"),
+ "df_rs": ("DailyFuels – Serbia (12-12-2026)", "https://dailyfuels.com/serbia/", "F"),
+ "df_al": ("DailyFuels – Albania (12-12-2026)", "https://dailyfuels.com/albania/", "F"),
+ "df_tr": ("DailyFuels – Turkey (12-12-2026)", "https://www.dailyfuels.com/turkey/", "F"),
+ "vs_it": ("Vansloth – Italy by campervan (revisado 18-09-2026)", "https://www.vansloth.com/country-guides/italy/", "E"),
+ "vs_si": ("Vansloth – Slovenia by campervan (revisado 18-09-2026)", "https://www.vansloth.com/country-guides/slovenia/", "E"),
+ "vs_hr": ("Vansloth – Croatia by campervan (revisado 18-09-2026)", "https://www.vansloth.com/country-guides/croatia/money/", "E"),
+ "vs_gr": ("Vansloth – Greece by campervan (revisado 18-09-2026)", "https://www.vansloth.com/country-guides/greece/", "E"),
+ "vs_bg": ("Vansloth – Bulgaria by campervan (revisado 19-09-2026)", "https://www.vansloth.com/country-guides/bulgaria/", "E"),
+ "vs_ba": ("Vansloth – Bosnia and Herzegovina by campervan (revisado 19-09-2026)", "https://www.vansloth.com/country-guides/bosnia-and-herzegovina/money/", "E"),
+ "vs_me": ("Vansloth – Montenegro by campervan (revisado 19-09-2026)", "https://www.vansloth.com/country-guides/montenegro/money/", "E"),
+ "vs_mk": ("Vansloth – North Macedonia by campervan (revisado 19-09-2026)", "https://www.vansloth.com/country-guides/north-macedonia/money/", "E"),
+ "vs_al": ("Vansloth – Albania by campervan (revisado 19-09-2026)", "https://www.vansloth.com/country-guides/albania/", "E"),
+ "vs_rs": ("Vansloth – Serbia by campervan (revisado 19-09-2026)", "https://www.vansloth.com/country-guides/serbia/", "E"),
+ "vs_xk": ("Vansloth – Kosovo by campervan (tarifa de la Oficina de Seguros de Kosovo, sep-2026)", "https://www.vansloth.com/country-guides/kosovo/", "E"),
+ "vs_tr": ("Vansloth – Turkey by campervan (revisado 18-09-2026)", "https://www.vansloth.com/country-guides/turkey/", "E"),
+ "ovc_rs": ("OpenVan.camp – Serbia vehicle import (revisado 25-07-2026)", "https://openvan.camp/en/tools/vehicle-import/serbia", "E"),
+ "ovc_me": ("OpenVan.camp – Montenegro vehicle import (revisado 25-07-2026)", "https://openvan.camp/en/tools/vehicle-import/montenegro", "E"),
+ "ovc_ba": ("OpenVan.camp – Bosnia and Herzegovina vehicle import (revisado 25-07-2026)", "https://openvan.camp/en/tools/vehicle-import/bosnia-and-herzegovina", "E"),
+ "ovc_mk": ("OpenVan.camp – North Macedonia vehicle import (revisado 25-07-2026)", "https://openvan.camp/en/tools/vehicle-import/north-macedonia", "E"),
+ "ovc_al": ("OpenVan.camp – Albania vehicle import (revisado 20-11-2026)", "https://openvan.camp/en/tools/vehicle-import/albania", "E"),
+ "ovc_xk": ("OpenVan.camp – Kosovo vehicle import (revisado 20-11-2026)", "https://openvan.camp/en/tools/vehicle-import/kosovo", "E"),
+ "ovc_tr": ("OpenVan.camp – Turkey vehicle import (revisado 25-07-2026)", "https://openvan.camp/en/tools/vehicle-import/turkey", "E"),
+ "tr_customs": ("Ministerio de Comercio de Turquía – FAQ Accompanied vehicles", "https://trade.gov.tr/customs-formalities/frequently-asked-questions/accompanied-vehicles", "A"),
+ "maec_tr": ("MAEC – Recomendaciones de viaje Turquía (vigentes a 11-12-2026, act. 17-04-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Turquia", "A"),
+ "maec_rs": ("MAEC – Recomendaciones de viaje Serbia (vigentes a 10-12-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Serbia", "A"),
+ "maec_al": ("MAEC – Recomendaciones de viaje Albania (act. 01-12-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Albania", "A"),
+ "gov_rs": ("GOV.UK – Serbia entry requirements (act. 01-12-2026)", "https://www.gov.uk/foreign-travel-advice/serbia/entry-requirements", "A"),
+ "gov_xk": ("GOV.UK – Kosovo entry requirements (act. 01-12-2026)", "https://www.gov.uk/foreign-travel-advice/kosovo/entry-requirements", "A"),
+ "wiki_visa_es": ("Wikipedia – Visa requirements for Spanish citizens", "https://www.wikiwand.com/en/Visa_requirements_for_Spanish_citizens", "B"),
+ "ue_libre": ("Directiva 2004/38/CE – libre circulación de ciudadanos de la UE", "https://eur-lex.europa.eu/eli/dir/2004/38/oj", "A"),
+ "ue_cash": ("Reglamento (UE) 2018/1672 – control del efectivo que entra o sale de la UE", "https://eur-lex.europa.eu/eli/reg/2018/1672/oj", "A"),
+ "schengen": ("Wikipedia – Schengen Area (Croacia desde 2023, Bulgaria desde 2025)", "https://en.wikipedia.org/wiki/Schengen_Area", "B"),
+ "ine_epf": ("INE – Encuesta de Presupuestos Familiares 2025 (5.626 € por hogar en alimentos; vía Vinetur 29-06-2026)", "https://www.vinetur.com/20260629103437/la-cesta-de-la-compra-en-espana-escala-hasta-5626-euros-por-hogar-en-2025.html", "A"),
+ "pli_2025": ("Eurostat-OCDE – Niveles de precios comparados 2025, alimentos (MONSTAT, nota 81/2026)", "https://monstat.org/uploads/files/cijene/Komparativne/2025/Comparative%20price%20levels%20in%202025.pdf", "A"),
+ "igf": ("ItalyGreeceFerry – Camper & motorhome ferry prices Italy to Greece 2026", "https://www.italygreeceferry.com/en/camper/vehicle-prices.php", "C"),
+ "fh_bari_dur": ("Ferryhopper – Bari–Durrës", "https://www.ferryhopper.com/en/ferry-routes/direct/bari-durres", "C"),
+ "fh_bari_bar": ("Ferryhopper – Bari–Bar", "https://www.ferryhopper.com/en/ferry-routes/direct/bari-bar-ferry", "C"),
+ "fh_anc_spu": ("Ferryhopper – Ancona–Split", "https://www.ferryhopper.com/en/ferry-routes/direct/ancona-split", "C"),
+}
+
+COUNTRIES = {
+ "SI": {"name": "Eslovenia", "cur": "EUR", "region": "ue"},
+ "HR": {"name": "Croacia", "cur": "EUR", "region": "ue"},
+ "BA": {"name": "Bosnia y Herzegovina", "cur": "BAM", "region": "balcanes"},
+ "RS": {"name": "Serbia", "cur": "RSD", "region": "balcanes"},
+ "ME": {"name": "Montenegro", "cur": "EUR", "region": "balcanes"},
+ "XK": {"name": "Kosovo", "cur": "EUR", "region": "balcanes"},
+ "AL": {"name": "Albania", "cur": "ALL", "region": "balcanes"},
+ "MK": {"name": "Macedonia del Norte", "cur": "MKD", "region": "balcanes"},
+ "BG": {"name": "Bulgaria", "cur": "EUR", "region": "ue"},
+ "GR": {"name": "Grecia", "cur": "EUR", "region": "ue"},
+ "TR": {"name": "Turquía", "cur": "TRY", "region": "turquia"},
+}
+UE = ["IT", "SI", "HR", "BG", "GR"]
+FUERA = ["BA", "RS", "ME", "XK", "AL", "MK", "TR"]
+
+# Gasto en comida en casa en España: 5.626 € por hogar y año (INE EPF 2025) / 2,5 personas por hogar (35.101 € por hogar
+# entre 14.066 € por persona) / 365 = 6,18 € por persona y día, con un nivel de precios de alimentos 95 (UE = 100).
+ES_FOOD_DAY, ES_PLI = 5626 / (35101 / 14066) / 365, 95
+PLI_FOOD = {"IT": 101, "SI": 101, "HR": 106, "BG": 93, "GR": 105, "ME": 87, "AL": 104, "BA": 86, "MK": 75, "RS": 97, "TR": 77}
+
+
+def add(g):
+    d, P, b, f, cl, XEITO_NOTE = g["d"], g["P"], g["b"], g["f"], g["cl"], g["XEITO_NOTE"]
+    HOY = g["HOY"] = "2026-12-12"  # fecha de consulta de estos datos (d() lee HOY de build_db)
+    for k, v in SRC.items():
+        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY}
+    g["countries"]["IT"]["region"] = "ue"
+    g["countries"].update(COUNTRIES)
+
+    # ---------- Moneda y cambio ----------
+    for c in ["SI", "HR", "BG", "GR"]:
+        d(c, "economia", "fx_eur", "Moneda", 1, "EUR/EUR", "EUR", "ue_libre", "confirmado", "alta",
+          "Euro" + (" desde el 01-01-2026 (antes lev; 1 € = 1,95583 BGN)." if c == "BG" else "."))
+    d("ME", "economia", "fx_eur", "Moneda", 1, "EUR/EUR", "EUR", "vs_me", "confirmado", "alta", "Euro, adoptado por su cuenta en 2002 (no es miembro de la zona euro).")
+    d("XK", "economia", "fx_eur", "Moneda", 1, "EUR/EUR", "EUR", "vs_xk", "confirmado", "alta", "Euro, sin ser miembro de la zona euro.")
+    for c, cc, v, src, note in [
+        ("BA", "BAM", 1.95583, "vs_ba", "Marco convertible, fijo al euro. Los euros no circulan de forma informal: lleva marcos."),
+        ("RS", "RSD", 117.4, "vs_rs", "Banco Nacional de Serbia, lista del 18-09-2026 (compra 117,05, venta 117,75). Todo se paga en dinares."),
+        ("AL", "ALL", 92.27, "vs_al", "Sep-2026. El euro se acepta mucho en la práctica, al cambio del vendedor."),
+        ("MK", "MKD", 61.47, "vs_mk", "Sep-2026. Cambia solo en bancos u oficinas; fuera del país no recompran dinares."),
+        ("TR", "TRY", 55.90, "vs_tr", "Venta del Banco Central el 18-09-2026 (un año antes 48,86): la lira se devalúa deprisa."),
+    ]:
+        d(c, "economia", "fx_eur", f"Tipo de cambio oficial ({cc} por 1 EUR)", v, f"{cc}/EUR", cc, src, "confirmado" if cc == "BAM" else "estimado", "alta" if cc == "BAM" else "media",
+          note + " Se actualiza automáticamente al abrir la app con conexión.")
+    for c in UE:
+        d(c, "economia", "divisas", "Dinero en frontera", "Declarar 10.000 € o más en efectivo al entrar o salir de la UE", "", "", "ue_cash", "confirmado", "alta",
+          "Entre países de la UE no hay que declarar (salvo normas nacionales).")
+    d("RS", "economia", "divisas", "Dinero en frontera", "Declarar más de 10.000 € al entrar y enseñar la declaración al salir", "", "", "gov_rs", "confirmado", "alta",
+      "Si entras dinares, guarda el recibo del banco que te los vendió (Vansloth).")
+    d("TR", "economia", "divisas", "Dinero en frontera", "Sin límite para entrar divisas; no sacar liras por más de 5.000 USD", "", "", "vs_tr", "estimado", "media",
+      "Vansloth cita al Gobierno británico. Lleva euros en efectivo por si hay que comprar el seguro en la aduana.")
+
+    # ---------- Gasóleo ----------
+    for c, v in [("IT", 2.171), ("SI", 1.709), ("HR", 1.839), ("BG", 1.758), ("GR", 1.909)]:
+        d(c, "combustible", "gasoleo", "Gasóleo (precio por litro)", v, "/l", "EUR", "wob", "confirmado", "alta",
+          "Precio medio nacional con impuestos, semana del 07-12-2026." + (" En autopista es bastante más caro." if c == "IT" else ""))
+    d("RS", "combustible", "gasoleo", "Gasóleo «eurodizel» (precio por litro)", 233, "/l", "RSD", "df_rs", "estimado", "media", "Vansloth daba 234 RSD en septiembre de 2026.")
+    d("BA", "combustible", "gasoleo", "Gasóleo D5 (precio medio por litro)", 3.47, "/l", "BAM", "nafta_ba", "confirmado", "media", "≈ 1,78 €. Vansloth daba 3,51 BAM en septiembre.")
+    d("ME", "combustible", "gasoleo", "Gasóleo «eurodizel» (precio por litro)", 1.82, "/l", "EUR", "nafta_me", "confirmado", "alta", "Precio fijado cada semana por el Gobierno; igual en todas las gasolineras.")
+    d("MK", "combustible", "gasoleo", "Gasóleo (precio máximo por litro)", 88, "/l", "MKD", "nafta_mk", "confirmado", "alta", "Precio máximo de la Comisión Reguladora (RKE); se puede vender más barato. Vansloth daba 99 MKD en septiembre.")
+    d("AL", "combustible", "gasoleo", "Gasóleo (precio por litro)", 191, "/l", "ALL", "df_al", "estimado", "media", "Precio que fija la Junta de Transparencia; Vansloth daba 219 ALL en septiembre de 2026.")
+    d("XK", "combustible", "gasoleo", "Gasóleo (precio por litro)", 1.70, "/l", "EUR", "vs_xk", "estimado", "baja", "Precio de septiembre de 2026; no hay fuente oficial más reciente.")
+    d("TR", "combustible", "gasoleo", "Gasóleo «motorin» (precio por litro)", 86.49, "/l", "TRY", "df_tr", "estimado", "media",
+      "Cifra nacional sin desglose por provincias. Vansloth daba 96,30 TRY en septiembre de 2026. Con la lira cayendo, el precio en liras sube a menudo.")
+
+    # ---------- Visados (pasaporte español) ----------
+    for c in UE:
+        d(c, "visados", "visado", "Visado", "No: ciudadano de la UE (DNI o pasaporte)", "", "", "ue_libre", "confirmado", "alta", "", nat="ES")
+        d(c, "visados", "coste", "Coste del visado", 0, "", "EUR", "ue_libre", "confirmado", "alta", "", nat="ES")
+    for c, txt, days, note in [
+        ("BA", "No necesario; 90 días (DNI o pasaporte)", 90, "Pasaporte con 3 meses de validez a la llegada."),
+        ("RS", "No necesario; 90 días (DNI o pasaporte)", 90, "Registro en la policía en 24 h si no duermes en hotel o camping que lo haga por ti (ver Carreteras)."),
+        ("ME", "No necesario; 90 días con pasaporte (30 con DNI)", 90, "Con DNI solo 30 días: lleva pasaporte."),
+        ("XK", "No necesario; 90 días (DNI o pasaporte)", 90, "España no reconoce Kosovo: la embajada en Belgrado no puede ayudarte allí (MAEC)."),
+        ("AL", "No necesario; 90 días (DNI o pasaporte)", 90, "Pasaporte con 3 meses de validez a la llegada."),
+        ("MK", "No necesario; 90 días (DNI o pasaporte)", 90, "Pasaporte con 3 meses de validez a la llegada."),
+        ("TR", "No necesario; 90 días en 180 (DNI o pasaporte)", 90, "Turquía pide pasaporte con 5 meses de validez, pero a los españoles les vale uno caducado hace menos de 5 años. Multas por exceso de estancia del vehículo: ver Aduanas."),
+    ]:
+        d(c, "visados", "visado", "Visado", txt, "", "", "wiki_visa_es", "confirmado", "media", note, nat="ES")
+        d(c, "visados", "coste", "Coste del visado", 0, "", "EUR", "wiki_visa_es", "confirmado", "media", "", nat="ES")
+        d(c, "visados", "dias_max", "Estancia máxima", days, "días", "", "wiki_visa_es", "confirmado", "media",
+          "90 días en cualquier periodo de 180 (Vansloth)." if c == "TR" else "", nat="ES")
+
+    # ---------- Aduanas / importación temporal ----------
+    for c in UE:
+        d(c, "aduanas", "importacion", "Importación temporal del vehículo", "No hace falta: vehículo matriculado en la UE", "", "", "ue_libre", "confirmado", "alta", "")
+        d(c, "aduanas", "coste", "Coste de importación temporal", 0, "", "EUR", "ue_libre", "confirmado", "alta", "")
+    for c, src, txt, dmax, note in [
+        ("RS", "ovc_rs", "180 días, gratis, sin CPD", 180, "Las fuentes discrepan: 180 días por entrada o 6 meses en 12. Matrícula UE: basta como prueba de seguro."),
+        ("ME", "ovc_me", "180 días, sin CPD", 180, "Fuentes contradictorias: 6 meses por entrada o en 12 meses. Puede aplicarse un registro nuevo de vehículos extranjeros con aviso 24 h antes."),
+        ("BA", "ovc_ba", "180 días en 365, sin CPD", 180, "Otra entrada de la misma fuente dice 365 días por entrada; se usa la más prudente."),
+        ("MK", "ovc_mk", "Lo mismo que tu estancia (90 días), sin CPD", 90, "La aduana habla de 6 meses en 12; el vehículo suele ir ligado a la estancia del conductor."),
+        ("AL", "ovc_al", "180 días (6 meses en 12), sin CPD", 180, "Cita a la aduana albanesa (dogana.gov.al)."),
+        ("XK", "ovc_xk", "Hasta 3 meses desde la entrada, sin CPD", 90, "La misma fuente da 180 días por año natural pero cita una ley de 3 meses: se usa la más prudente. Sin prórroga."),
+    ]:
+        d(c, "aduanas", "importacion", "Importación temporal del vehículo", txt, "", "", src, "estimado", "media", note)
+        d(c, "aduanas", "cpd", "Carnet de Passage en Douane (CPD)", "No necesario", "", "", src, "estimado", "media", "")
+        d(c, "aduanas", "coste", "Coste de importación temporal", 0, "", "EUR", src, "estimado", "media", "La fuente no cita ninguna tasa.")
+        d(c, "aduanas", "dias_max", "Días máximos del vehículo", dmax, "días", "", src, "estimado", "media", "")
+    d("TR", "aduanas", "importacion", "Importación temporal del vehículo", "Anotado en el pasaporte; tantos días como tu estancia (90 en 180)", "", "", "tr_customs", "confirmado", "alta",
+      "Gratis y sin CPD. El vehículo sale contigo. Multas 2026 si se pasa: 2.988 TRY hasta 1 mes, 5.976 hasta 2, 8.964 hasta 3 (Vansloth).")
+    d("TR", "aduanas", "cpd", "Carnet de Passage en Douane (CPD)", "No necesario", "", "", "ovc_tr", "estimado", "media", "")
+    d("TR", "aduanas", "coste", "Coste de importación temporal", 0, "", "EUR", "tr_customs", "confirmado", "alta", "")
+    d("TR", "aduanas", "dias_max", "Días máximos del vehículo", 90, "días", "", "ovc_tr", "estimado", "media", "Sin prórroga para turistas.")
+    d("TR", "aduanas", "antiguedad", "Límite de antigüedad del vehículo", "Contradictorio: el MAEC dice que no entran turismos de más de 20 años; la aduana turca dice que no hay límite", "", "", "maec_tr", "contradictorio", "baja",
+      "El Xeito es de 1999. El MAEC habla de «turismos» con excepciones; la FAQ de la aduana turca (trade.gov.tr, pregunta 27) dice que no hay límite de edad. Pregunta al consulado antes de ir.")
+
+    # ---------- Seguros ----------
+    for c in UE:
+        d(c, "seguros", "carta_verde", "¿Vale la Carta Verde?", True, "", "", "race_cv", "confirmado", "alta", "Con matrícula de la UE la propia matrícula prueba el seguro.")
+    for c, src, note in [
+        ("BA", "ovc_ba", "Con matrícula de la UE la propia matrícula prueba el seguro."),
+        ("RS", "vs_rs", "En el sistema de matrícula desde 2012, pero hasta que entre en la UE la policía puede pedir la Carta Verde: llévala con «SRB» sin tachar o compra seguro en frontera."),
+        ("ME", "ovc_me", "Lleva la Carta Verde con «MNE» sin tachar."),
+        ("MK", "ovc_mk", "Lleva la Carta Verde con «MK» sin tachar."),
+        ("AL", "vs_al", "Obligatorio llevar Carta Verde con «AL» sin tachar; si no, seguro en la frontera. Albania no acepta la matrícula como prueba."),
+        ("TR", "maec_tr", "En el sistema desde 1964. Si «TR» está tachado, seguro en frontera para toda la estancia. Algunas pólizas solo cubren la parte europea: compruébalo."),
+    ]:
+        d(c, "seguros", "carta_verde", "¿Vale la Carta Verde?", True, "", "", src, "confirmado", "alta", note)
+        P(c, "seguros", "coste", "Seguro fronterizo si la Carta Verde no cubre el país", "/30 días", "EUR", "Precio pendiente: normalmente no hace falta si tu Carta Verde cubre el país.")
+    d("XK", "seguros", "carta_verde", "¿Vale la Carta Verde?", False, "", "", "vs_xk", "confirmado", "alta",
+      "Kosovo no está en el sistema Carta Verde: seguro fronterizo obligatorio, sin él no entras. Se aceptan las Cartas Verdes de Macedonia del Norte y Montenegro y las pólizas de Albania y Serbia.")
+    d("XK", "seguros", "coste", "Seguro fronterizo (vehículo personal, 1 mes)", 20, "/30 días", "EUR", "vs_xk", "confirmado", "media",
+      "Tarifa de la Oficina de Seguros de Kosovo (sep-2026): 15 € 15 días, 20 € 1 mes, 35 € 2 meses, 130 € 6 meses, 205 € 1 año. Vehículos especiales 15 € 15 días; camión hasta 1 t 77 € 15 días. Efectivo en euros en la frontera o en línea.")
+
+    # ---------- Carreteras ----------
+    for c, src, txt, note in [
+        ("IT", "vs_it", "Autopistas de peaje, ≈ 7-8 céntimos/km; la autocaravana paga clase B", "Más de 3,5 t: 100 km/h en autopista. Zonas ZTL en ~350 ciudades: multa de 83-332 € por cada entrada."),
+        ("SI", "vs_si", "Más de 3,5 t: peaje electrónico DarsGo (sin viñeta)", "Hasta 3,5 t: viñeta electrónica 2A (16 €/semana, 32 €/mes)."),
+        ("HR", "vs_hr", "Autopistas de peaje por categorías", "Más de 3,5 t: 90 km/h en autopista. Se puede pagar con tarjeta en los peajes."),
+        ("BG", "vs_bg", "Viñeta electrónica: 10 €/semana, 19,90 €/mes (desde 01-08-2026)", "Las autocaravanas (M1) pagan viñeta aunque pasen de 3,5 t; el resto de vehículos de más de 3,5 t paga por km."),
+        ("GR", "vs_gr", "Peajes por altura: más de 2,20 m y 2-3 ejes = categoría 3 (≈ 2,5 veces el turismo)", "Ej. 2026: barrera de Pelasgia (A1) 10,20 €; puente Río–Antirrío 24,70 € por encima de 2 m."),
+        ("RS", "vs_rs", "Peaje con tique; autocaravana de más de 3,5 t = categoría 3", "Categoría 2 (hasta 3,5 t): Belgrado–Preševo ≈ 3.080 RSD. Registro en la policía en 24 h si no duermes en alojamiento que lo haga (MAEC: «beli karton»; multa al salir si no)."),
+        ("XK", "vs_xk", "Sin viñeta ni peajes publicados", "Equipo de invierno obligatorio del 15-11 al 15-03."),
+        ("AL", "maec_al", "Permiso de conducir internacional obligatorio", "El MAEC dice que el permiso español no vale en Albania. Alcohol 0,0. Paga las multas en el acto o retienen pasaporte y permiso. De 3,5 a 12 t: 70 km/h en carretera y 90 en autopista (Vansloth)."),
+        ("TR", "vs_tr", "Peajes con HGS (pegatina prepago) obligatoria", "Se abre en Correos (PTT), también en la aduana. Si pasas una barrera sin saldo tienes 15 días para pagar o no te dejan salir del país. El MAEC desaconseja conducir de noche."),
+    ]:
+        d(c, "carreteras", "peajes", "Peajes y normas para el Xeito", txt, "", "", src, "estimado", "media", note)
+
+    # ---------- Coste de vida ----------
+    for c, pli in PLI_FOOD.items():
+        v = round(ES_FOOD_DAY * pli / ES_PLI, 2)
+        d(c, "vida", "comida_pp_dia", "Comida por persona y día (comprando en tiendas)", v, "/persona/día", "EUR", "pli_2025", "estimado", "media",
+          f"Gasto medio en comida en casa en España, 6,18 €/persona/día (INE 2025), por el nivel de precios de alimentos de {c} ({pli}) frente a España (95), Eurostat-OCDE 2025.")
+    P("XK", "vida", "comida_pp_dia", "Comida por persona y día", "/persona/día", "EUR", "Kosovo no está en la comparación de Eurostat. Referencia: menú barato 5 € (Vansloth, sep-2026).")
+    acsi = "Media ACSI de temporada alta 2026 para 2 adultos + 2 niños con luz: para 2 adultos y fuera de temporada será menos."
+    for c, v, cur, src, note, rel in [
+        ("IT", 58.86, "EUR", "vs_it", acsi, "baja"),
+        ("SI", 60.14, "EUR", "vs_si", acsi, "baja"),
+        ("HR", 78.28, "EUR", "vs_hr", acsi, "baja"),
+        ("GR", 36.20, "EUR", "vs_gr", acsi, "baja"),
+        ("BG", 34.23, "EUR", "vs_bg", "Media nacional Camping.BG 2026: 2 personas, caravana o autocaravana y luz.", "media"),
+        ("BA", 60, "BAM", "vs_ba", "Trebević Auto Camp (Sarajevo) 2026, plaza de autocaravana.", "media"),
+        ("ME", 30, "EUR", "vs_me", "Mlinski Potok 2026: autocaravana, 2 adultos y luz.", "media"),
+        ("AL", 25, "EUR", "vs_al", "Kamping Pa Emër 2026: plaza, vehículo, 2 personas y luz.", "media"),
+        ("MK", 18.53, "EUR", "vs_mk", "Media nacional de Camping.info (sep-2026).", "media"),
+        ("RS", 3260, "RSD", "vs_rs", "Camp Dunav 2026: autocaravana, 2 adultos, luz y tasa turística.", "media"),
+        ("XK", 20, "EUR", "vs_xk", "Adventure Camping Kosovo: plaza y 2 personas, sin luz.", "media"),
+        ("TR", 1750, "TRY", "vs_tr", "Mandi Camping sep-oct 2026: caravana hasta 4 personas.", "media"),
+    ]:
+        d(c, "vida", "camping_noche", "Camping por noche", v, "/noche", cur, src, "estimado", rel, note)
+
+    # ---------- Lugares ----------
+    g["places"] += [{"id": p[0], "name": p[1], "country": p[2], "lat": p[3], "lon": p[4], "type": p[5], "region": ""} for p in [
+        ("ANC", "Ancona", "IT", 43.62, 13.51, "puerto"), ("BRI", "Bari", "IT", 41.14, 16.86, "puerto"), ("BDS", "Brindisi", "IT", 40.64, 17.95, "puerto"),
+        ("VCE", "Venecia (Fusina)", "IT", 45.42, 12.26, "puerto"), ("ROM", "Roma", "IT", 41.90, 12.50, "ciudad"), ("TRS", "Trieste", "IT", 45.65, 13.78, "ciudad"),
+        ("LJU", "Liubliana", "SI", 46.05, 14.51, "ciudad"),
+        ("ZAG", "Zagreb", "HR", 45.81, 15.98, "ciudad"), ("SPU", "Split", "HR", 43.50, 16.44, "puerto"), ("DBV", "Dubrovnik", "HR", 42.65, 18.09, "ciudad"),
+        ("SJJ", "Sarajevo", "BA", 43.86, 18.41, "ciudad"), ("MOS", "Mostar", "BA", 43.34, 17.81, "ciudad"),
+        ("KOT", "Kotor", "ME", 42.42, 18.77, "ciudad"), ("BAR", "Bar", "ME", 42.09, 19.09, "puerto"), ("TGD", "Podgorica", "ME", 42.44, 19.26, "ciudad"),
+        ("TIA", "Tirana", "AL", 41.33, 19.82, "ciudad"), ("DUR", "Durrës", "AL", 41.31, 19.45, "puerto"), ("SAR", "Sarandë", "AL", 39.88, 20.01, "ciudad"),
+        ("GJI", "Gjirokastër", "AL", 40.08, 20.14, "ciudad"),
+        ("SKP", "Skopie", "MK", 42.00, 21.43, "ciudad"), ("OHD", "Ohrid", "MK", 41.12, 20.80, "ciudad"),
+        ("PRN", "Pristina", "XK", 42.66, 21.17, "ciudad"), ("PRZ", "Prizren", "XK", 42.21, 20.74, "ciudad"),
+        ("BEG", "Belgrado", "RS", 44.82, 20.46, "ciudad"), ("INI", "Niš", "RS", 43.32, 21.90, "ciudad"),
+        ("SOF", "Sofía", "BG", 42.70, 23.32, "ciudad"), ("PDV", "Plovdiv", "BG", 42.14, 24.75, "ciudad"),
+        ("IGO", "Igoumenitsa", "GR", 39.50, 20.26, "puerto"), ("GPA", "Patras", "GR", 38.25, 21.73, "puerto"), ("ATH", "Atenas", "GR", 37.98, 23.73, "ciudad"),
+        ("SKG", "Tesalónica", "GR", 40.64, 22.94, "ciudad"), ("MET", "Meteora (Kalambaka)", "GR", 39.71, 21.63, "ciudad"),
+        ("EDR", "Edirne", "TR", 41.68, 26.56, "ciudad"), ("IST", "Estambul", "TR", 41.01, 28.98, "ciudad"), ("ANK", "Ankara", "TR", 39.93, 32.86, "ciudad"),
+        ("CAP", "Göreme (Capadocia)", "TR", 38.64, 34.83, "ciudad"), ("ANT", "Antalya", "TR", 36.90, 30.70, "ciudad"), ("IZM", "Esmirna (İzmir)", "TR", 38.42, 27.14, "ciudad"),
+    ]]
+
+    # ---------- Fronteras ----------
+    sch = "Frontera interior Schengen: sin controles fijos."
+    g["borders"] += [
+        b("IT", "SI", "Trieste – Fernetti/Sežana", "abierta", "schengen", sch),
+        b("SI", "HR", "Obrežje – Bregana", "abierta", "schengen", sch + " Croacia está en Schengen desde 2023."),
+        b("GR", "BG", "Promachonas – Kulata", "abierta", "schengen", sch + " Bulgaria está en Schengen desde 2025."),
+        b("BG", "TR", "Kapitan Andreevo – Kapıkule", "abierta", "vs_tr", "Paso principal hacia Estambul; mucho tráfico de camiones. Abre la HGS aquí (PTT)."),
+        b("GR", "TR", "Kipoi – İpsala", "abierta", "vs_tr", "Alternativa a Kapıkule."),
+        b("HR", "BA", "Bijača / Gradiška y otros", "abierta", "vs_ba", "Salida del espacio Schengen: control de pasaportes."),
+        b("HR", "ME", "Karasovići – Debeli Brijeg", "abierta", "vs_me", "Dubrovnik–Kotor."),
+        b("HR", "RS", "Bajakovo – Batrovci", "abierta", "vs_rs", "Autopista Zagreb–Belgrado."),
+        b("BA", "ME", "Klobuk / Šćepan Polje", "abierta", "vs_me", "Pasos de montaña; Šćepan Polje es estrecho para un camión."),
+        b("BA", "RS", "Rača / Zvornik y otros", "abierta", "vs_rs", ""),
+        b("ME", "AL", "Božaj – Hani i Hotit", "abierta", "vs_al", "Podgorica–Shkodër."),
+        b("ME", "RS", "Dobrakovo y otros", "abierta", "vs_rs", ""),
+        b("ME", "XK", "Kulla", "abierta", "vs_xk", "Oficina de seguros de Kosovo abierta 24 h."),
+        b("AL", "XK", "Morinë – Vërmicë", "abierta", "vs_xk", "Autopista Tirana–Prizren–Pristina. Seguro de Kosovo 24 h."),
+        b("AL", "MK", "Qafë Thanë – Kafasan / Tushemisht – Sveti Naum", "abierta", "vs_mk", "Lago de Ohrid."),
+        b("AL", "GR", "Kakavia", "abierta", "vs_al", "Gjirokastër–Ioánina; salida a Igoumenitsa."),
+        b("MK", "GR", "Bogorodica – Evzonoi", "abierta", "vs_mk", "Autopista Skopie–Tesalónica."),
+        b("MK", "BG", "Deve Bair – Gyueshevo y otros", "abierta", "vs_bg", ""),
+        b("MK", "RS", "Tabanovce – Preševo", "abierta", "vs_rs", ""),
+        b("MK", "XK", "Blace – Hani i Elezit", "abierta", "vs_xk", "Seguro de Kosovo 24 h."),
+        b("RS", "BG", "Gradina – Kalotina", "abierta", "vs_bg", "Niš–Sofía."),
+        b("RS", "XK", "Merdare / Jarinje y otros", "abierta", "gov_xk",
+          "Solo puedes salir de Kosovo a Serbia si entraste en Kosovo desde Serbia: Serbia no reconoce los pasos con Kosovo como frontera y te puede negar la entrada sin sello serbio previo. Si entraste por Albania, Macedonia o Montenegro, sal por un tercer país.", rel="alta"),
+    ]
+
+    # ---------- Ferris ----------
+    gr_note = XEITO_NOTE + "Precio orientativo para «camper + 2 adultos», un sentido, fuera de temporada (temporada alta +30-80 %). A partir de 7-8 m las navieras suben un 100-170 % sobre el turismo y algunas cobran suplemento por altura."
+    g["ferries"] += [
+        f("F_BRI_IGO", "BRI", "IGO", "Superfast, Grimaldi y otras", 9.5, "diario", 150, "igf", gr_note, basis="camper + 2 adultos, un sentido, temporada baja", rel="baja"),
+        f("F_BDS_IGO", "BDS", "IGO", "Grimaldi y otras", 8, "diario", 140, "igf", gr_note, basis="camper + 2 adultos, un sentido, temporada baja", rel="baja"),
+        f("F_ANC_GPA", "ANC", "GPA", "Minoan, Superfast, Anek", 21, "diario", 180, "igf", gr_note + " Minoan ofrece «camping a bordo» (dormir en tu vehículo) en las rutas de Ancona.", basis="camper + 2 adultos, un sentido, temporada baja", rel="baja"),
+        f("F_VCE_GPA", "VCE", "GPA", "Minoan, Anek", 27, "varias semanales", 200, "igf", gr_note, basis="camper + 2 adultos, un sentido, temporada baja", rel="baja"),
+        f("F_BRI_DUR", "BRI", "DUR", "Adria Ferries, GNV, Ventouris", 8.5, "1-2 diarios (3-6 en verano)", 156, "fh_bari_dur",
+          XEITO_NOTE + "Desde 80 € la autocaravana + 2 × 38 € por persona (Ferryhopper).", basis="autocaravana «desde» + 2 adultos, un sentido"),
+        f("F_BRI_BAR", "BRI", "BAR", "Jadrolinija", 8, "semanal, solo en agosto", 308, "fh_bari_bar",
+          XEITO_NOTE + "Desde 152 € la autocaravana + 2 × 78 € por persona (Ferryhopper).", season="agosto", basis="autocaravana «desde» + 2 adultos, un sentido"),
+        f("F_ANC_SPU", "ANC", "SPU", "SNAV, Jadrolinija", 10, "2-5 semanales (hasta 8 en verano)", 142, "fh_anc_spu",
+          XEITO_NOTE + "Desde 80 € la autocaravana + 2 × 31 € por persona (Ferryhopper).", basis="autocaravana «desde» + 2 adultos, un sentido"),
+    ]
+
+    # ---------- Clima ----------
+    W = "https://en.wikipedia.org/wiki/"
+    g["climate"] += [
+        cl("C_ROM", "Rome Ciampino", "IT", 41.80, 12.59, [12.0,13.0,15.8,18.8,22.3,28.1,31.0,31.6,26.7,22.2,16.9,12.7], [3.4,3.4,5.9,8.6,12.6,16.7,19.3,19.8,16.0,12.4,8.5,4.7], "1991-2020 NOAA", W + "Rome"),
+        cl("C_LJU", "Ljubljana", "SI", 46.07, 14.51, [4.1,7.0,12.3,17.2,21.8,25.8,27.9,27.6,21.8,16.1,9.6,4.2], [-1.7,-1.2,2.4,6.3,10.6,14.4,16.0,15.9,11.7,7.9,3.9,-0.9], "1991-2020 ARSO", W + "Ljubljana"),
+        cl("C_SPU", "Split", "HR", 43.51, 16.43, [10.7,11.5,14.5,18.4,23.4,28.1,31.0,30.9,25.4,20.5,15.6,11.8], [5.9,6.0,8.5,11.8,16.1,20.2,22.8,22.9,18.4,14.7,10.8,7.2], "1991-2020 NOAA", W + "Split,_Croatia"),
+        cl("C_SJJ", "Sarajevo", "BA", 43.87, 18.42, [4.1,6.6,11.5,16.5,21.4,25.4,27.8,28.3,22.5,17.3,10.6,4.3], [-2.9,-1.9,1.4,5.1,9.0,12.6,14.2,14.3,10.4,6.5,2.8,-1.7], "1991-2020 OMM/FHMZ", W + "Sarajevo"),
+        cl("C_BEG", "Belgrade", "RS", 44.80, 20.47, [5.2,7.8,13.1,18.9,23.6,27.1,29.3,29.7,24.3,18.7,12.2,6.1], [-0.7,0.6,4.2,8.8,13.2,16.7,18.4,18.5,14.1,9.4,5.1,0.5], "1991-2020 RHMZ", W + "Belgrade"),
+        cl("C_TGD", "Podgorica", "ME", 42.44, 19.26, [11.0,12.6,16.3,20.7,25.8,30.7,33.9,34.5,28.4,22.8,16.5,11.8], [2.2,3.4,6.4,9.9,14.5,18.9,21.6,21.8,17.0,12.3,7.4,3.5], "1991-2020 NOAA", W + "Podgorica"),
+        cl("C_TIA", "Tirana", "AL", 41.41, 19.72, [12.8,13.9,17.2,20.6,25.0,29.4,32.2,32.8,28.3,23.3,18.3,13.0], [2.2,3.2,5.6,8.9,12.8,16.7,18.3,18.3,15.0,11.1,7.2,3.9], "1991-2020 OMM", W + "Tirana"),
+        cl("C_SKP", "Skopje", "MK", 41.96, 21.62, [4.8,9.0,14.5,19.4,24.4,29.2,32.0,32.3,26.7,20.1,12.5,5.9], [-3.3,-1.6,1.9,5.7,10.3,14.3,16.3,16.2,12.2,7.6,2.8,-1.4], "1991-2020", W + "Skopje"),
+        cl("C_SOF", "Sofia", "BG", 42.69, 23.41, [3.5,6.5,11.4,16.7,21.4,25.2,27.8,28.3,23.3,17.6,10.7,4.6], [-3.9,-2.4,1.1,5.3,9.8,13.4,15.3,15.0,10.9,6.3,1.9,-2.4], "1991-2020 NOAA/OMM", W + "Sofia"),
+        cl("C_ATH", "Athens", "GR", 37.98, 23.73, [13.3,14.2,17.0,21.1,26.5,31.6,34.3,34.3,29.6,24.4,18.9,14.4], [7.1,7.3,9.2,12.3,17.0,21.6,24.2,24.4,20.4,16.2,12.2,8.7], "1991-2020 Observatorio Nacional", W + "Athens"),
+        cl("C_IST", "Istanbul", "TR", 41.17, 29.05, [8.8,9.4,12.0,16.1,21.0,25.7,28.0,28.2,24.6,19.9,15.0,10.7], [3.6,3.5,4.9,8.1,12.8,17.4,20.3,21.2,17.4,13.6,9.2,5.5], "1991-2020 Kireçburnu", W + "Istanbul", "media", "sin fuente citada"),
+        cl("C_KAY", "Kayseri", "TR", 38.73, 35.48, [4.6,6.6,12.2,17.9,22.7,27.4,31.3,31.4,27.1,20.8,12.9,6.5], [-5.4,-4.5,-0.1,3.9,7.6,11.0,13.5,13.3,9.0,4.9,-0.5,-3.6], "1991-2020 MGM", W + "Kayseri"),
+    ]
+
+    # ---------- Temporadas ----------
+    g["seasons"].append({"id": "S_BALC_INV", "name": "Invierno en Balcanes y Anatolia", "months": [11, 12, 1, 2, 3],
+        "countries": ["SI", "HR", "BA", "RS", "ME", "XK", "AL", "MK", "BG", "TR"], "max_lat": None, "region": "", "level": "warn",
+        "text": "Invierno: nieve y heladas en el interior (Sarajevo, Sofía, Skopie, Capadocia bajan de 0 °C de noche). En Kosovo el equipo de invierno es obligatorio del 15-11 al 15-03 y sin él no puedes circular; otros países de la zona tienen normas parecidas: lleva neumáticos de invierno y cadenas.",
+        "source": "vs_xk", "source_name": g["sources"]["vs_xk"]["name"], "url": "https://www.vansloth.com/country-guides/kosovo/driving/", "consulted": HOY, "source_type": "E", "status": "estimado"})
+
+    # ---------- Ruta predefinida ----------
+    g["routes"].append({"id": "R_BALC_TR", "name": "Balcanes y Turquía (Barcelona–Ancona–Split … Estambul … Bari)", "legs": [
+        ["BCN", "MRS", "autopista"], ["MRS", "GOA", "autopista"], ["GOA", "ANC", "autopista"], ["ANC", "SPU", "ferry"], ["SPU", "DBV", "convencional"],
+        ["DBV", "KOT", "convencional"], ["KOT", "TGD", "convencional"], ["TGD", "TIA", "convencional"], ["TIA", "OHD", "montana"], ["OHD", "SKP", "convencional"],
+        ["SKP", "SOF", "convencional"], ["SOF", "PDV", "autopista"], ["PDV", "EDR", "autopista"], ["EDR", "IST", "autopista"], ["IST", "CAP", "autopista"],
+        ["CAP", "ANT", "montana"], ["ANT", "IZM", "convencional"], ["IZM", "EDR", "autopista"], ["EDR", "SKG", "autopista"], ["SKG", "MET", "convencional"],
+        ["MET", "IGO", "montana"], ["IGO", "BRI", "ferry"], ["BRI", "ROM", "autopista"], ["ROM", "GOA", "autopista"], ["GOA", "MRS", "autopista"], ["MRS", "BCN", "autopista"]],
+        "days": {"HR": 5, "ME": 4, "AL": 6, "MK": 3, "BG": 3, "TR": 30, "GR": 8, "IT": 4}})
+
+    # ---------- Seguridad (MAEC) ----------
+    g["safety"].update({
+        "TR": {"source_name": "MAEC – Recomendaciones de viaje", "url": g["sources"]["maec_tr"]["url"], "source_type": "A", "updated": "2026-04-17", "consulted": HOY, "worst": "alto",
+               "summary": "Desaconseja absolutamente acercarse a las fronteras terrestres, sobre todo con Siria, Irak e Irán. Riesgo medio en grandes ciudades (Estambul, Ankara) y zonas turísticas. Desaconseja conducir de noche. El monte Ararat requiere autorización y guía.", "status": "confirmado"},
+        "RS": {"source_name": "MAEC – Recomendaciones de viaje", "url": g["sources"]["maec_rs"]["url"], "source_type": "A", "updated": "2024-05-10", "consulted": HOY, "worst": "bajo",
+               "summary": "País seguro y de baja criminalidad; hurtos en Belgrado. Registro en la policía en 24 h («beli karton»). Riesgo elevado en Kosovo (ver Kosovo).", "status": "confirmado"},
+        "XK": {"source_name": "MAEC – Recomendaciones de viaje (ficha de Serbia)", "url": g["sources"]["maec_rs"]["url"], "source_type": "A", "updated": "2024-05-10", "consulted": HOY, "worst": "alto",
+               "summary": "España no reconoce Kosovo y la embajada en Belgrado no puede ayudarte allí. Bloqueos de carreteras y manifestaciones frecuentes, a veces violentas, sobre todo en el norte. Serbia puede negar la entrada con sellos de Kosovo.", "status": "confirmado"},
+        "AL": {"source_name": "MAEC – Recomendaciones de viaje", "url": g["sources"]["maec_al"]["url"], "source_type": "A", "updated": "2026-12-01", "consulted": HOY, "worst": "alto",
+               "summary": "«Viajar con precaución». El riesgo alto que marca es por actividad sísmica en todo el país, no por inseguridad. Conducción agresiva y carreteras secundarias sin arcén; permiso internacional obligatorio.", "status": "confirmado"},
+    })

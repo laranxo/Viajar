@@ -364,3 +364,47 @@ test('gasto de camping rellena el día del diario sin pisar lo puesto a mano', (
   dayFromExpense(days, {journal: 'j', date: '2027-01-06', odo: 1400}, id);
   assert.deepEqual(daysWithKm(days).map(x => x.km), [null, 200]);
 });
+
+test('Italia, Balcanes y Turquía: datos con fuente y lugares, ferris y rutas coherentes', () => {
+  const NEW = ['IT', 'SI', 'HR', 'BA', 'RS', 'ME', 'XK', 'AL', 'MK', 'BG', 'GR', 'TR'];
+  for (const c of NEW) {
+    assert.ok(DB.countries[c], `falta ${c}`);
+    const own = DB.data.filter(x => x.country === c);
+    for (const k of ['economia.fx_eur', 'combustible.gasoleo', 'seguros.carta_verde', 'vida.camping_noche']) assert.ok(own.some(x => `${x.category}.${x.key}` === k), `${c}: falta ${k}`);
+    own.filter(x => x.status !== 'pendiente').forEach(x => assert.ok(x.source_name && x.consulted, `${x.id} sin fuente`));
+  }
+  const ids = new Set(DB.places.map(p => p.id));
+  DB.places.forEach(p => assert.ok(DB.countries[p.country], `${p.id}: país ${p.country} desconocido`));
+  DB.ferries.forEach(f => assert.ok(ids.has(f.from) && ids.has(f.to), f.id));
+  DB.routes.forEach(r => r.legs.forEach(([a, b]) => assert.ok(ids.has(a) && ids.has(b), `${r.id}: ${a}-${b}`)));
+  DB.borders.forEach(b => assert.ok(b.source_name && b.url, b.id));
+});
+
+test('UE: Italia de paso no cuenta; con días sí, sin visado ni seguro', () => {
+  const sc = newScenario(DB.routes.find(r => r.id === 'R_TN'));
+  assert.ok(!compute(sc).visited.includes('IT'), 'Génova solo es el puerto');
+  sc.days.IT = 5;
+  const R = compute(sc);
+  assert.ok(R.visited.includes('IT'));
+  assert.equal(R.byCountry.IT.visados || 0, 0);
+  assert.equal(insuranceCost('GR', 40, {greenCard: []}).eur, 0, 'matrícula de la UE');
+  assert.ok(R.byCountry.IT.vida > 0);
+});
+
+test('Balcanes y Turquía: seguro de Kosovo, Carta Verde en Serbia y aviso de antigüedad en Turquía', async () => {
+  const xk = insuranceCost('XK', 45, {greenCard: []});
+  assert.equal(xk.eur, 40, '2 meses de 20 €');
+  assert.equal(insuranceCost('XK', 45, {greenCard: ['XK']}).eur, 40, 'la Carta Verde no vale en Kosovo');
+  assert.equal(insuranceCost('RS', 45, {greenCard: ['RS']}).eur, 0);
+  const R = compute(newScenario(DB.routes.find(r => r.id === 'R_BALC_TR')));
+  assert.ok(['HR', 'ME', 'AL', 'MK', 'BG', 'TR', 'GR', 'IT'].every(c => R.visited.includes(c)));
+  assert.ok(R.warn.some(([, t]) => t.startsWith('Turquía') && t.includes('20 años')));
+  const {crossings, steps} = await import('../js/formalities.js');
+  const xs = crossings(R.legs), st = {nationality: 'ES', greenCard: ['ME', 'AL'], dzEscort: false};
+  const me = steps(xs.find(x => x.to === 'ME'), st), al = steps(xs.find(x => x.to === 'AL'), st);
+  assert.ok(!me.some(s => s.key.endsWith('fx_in')), 'Montenegro usa euros');
+  assert.ok(al.find(s => s.key.endsWith('fx_in')).what.includes('ALL'));
+  assert.ok(al.find(s => s.key.endsWith(':seg')).what.includes('Carta Verde'));
+  const rsxk = DB.borders.find(b => b.a === 'RS' && b.b === 'XK');
+  assert.ok(rsxk.notes.includes('Serbia'));
+});

@@ -26,8 +26,8 @@ export function steps(x, st = S.settings) {
     push('pol_out', 'Policía', `Sello de salida de ${cname(x.from)} en el pasaporte`);
     const imp = text(`${x.from}.aduanas.importacion`);
     if (imp) push('adu_out', 'Aduana', 'Cancelar la importación temporal del vehículo (entregar el papel o que lo anulen en el sistema)', '', imp);
-    const fx = text(`${x.from}.economia.divisas`);
-    push('fx_out', 'Dinero', `Gastar o cambiar la moneda local (${DB.countries[x.from].cur}) antes de salir`, fx ? fx.value : '', fx);
+    const fx = text(`${x.from}.economia.divisas`), cur = DB.countries[x.from].cur;
+    if (cur !== 'EUR') push('fx_out', 'Dinero', `Gastar o cambiar la moneda local (${cur}) antes de salir`, fx ? fx.value : '', fx);
   }
   const b = DB.borders.filter(o => (o.a === x.from && o.b === x.to) || (o.a === x.to && o.b === x.from));
   b.forEach(o => push('paso_' + o.id, 'Paso', `${o.name}: ${o.status}`, o.notes, o));
@@ -42,7 +42,9 @@ export function steps(x, st = S.settings) {
     if (ins.how === 'carta verde') push('seg', 'Seguro', `Carta Verde con «${x.to}» sin tachar (llévala impresa)`);
     else push('seg', 'Seguro', `Comprar el seguro fronterizo${ins.eur != null ? ` (≈ ${fmt(ins.eur)} € el primer periodo)` : ' (precio pendiente)'}`, ins.cv ? 'Si tu Carta Verde cubre este país, márcalo en Presupuesto y no hace falta.' : 'La Carta Verde no vale en este país.', text(`${x.to}.seguros.coste`) || text(`${x.to}.seguros.carta_verde`));
     const fx = text(`${x.to}.economia.divisas`), fxn = text(`${x.to}.economia.fx_nota`);
-    push('fx_in', 'Dinero', `Cambiar dinero a ${DB.countries[x.to].cur} y guardar los recibos`, [fx?.value, fxn?.value].filter(Boolean).join('. '), fx || fxn);
+    const cur = DB.countries[x.to].cur, fxDetail = [fx?.value, fxn?.value].filter(Boolean).join('. ');
+    if (cur !== 'EUR') push('fx_in', 'Dinero', `Cambiar dinero a ${cur} y guardar los recibos`, fxDetail, fx || fxn);
+    else if (fx) push('fx_in', 'Dinero', 'Se paga en euros: no hace falta cambiar', fxDetail, fx);
     if (x.to === 'DZ' && st.dzEscort) push('esc', 'Escolta', 'Encontrarte con la agencia y la escolta en la frontera', text('DZ.aduanas.escolta')?.notes || '', text('DZ.aduanas.escolta'));
   }
   return out;

@@ -128,7 +128,10 @@ export const cname = c => DB?.countries[c]?.name || EXTRA_COUNTRIES[c] || c;
 /** Monedas de todos los países (incluidos los añadidos por ti), más USD. */
 export const currencies = () => [...new Set(['EUR', ...Object.values(DB?.countries || {}).map(x => x.cur).filter(Boolean), 'USD'])];
 export const ccur = c => DB?.countries[c]?.cur || 'EUR';
-export const isEurope = c => DB.countries[c]?.region === 'europa';
+/** País sin trámites de frontera para pasaporte y matrícula españoles: origen (España, Francia) o país de la UE. */
+export const isEurope = c => ['europa', 'ue'].includes(DB.countries[c]?.region);
+/** País de origen o de paso hacia los puertos (España, Francia): no se le cuentan días ni gastos de estancia. */
+export const isHome = c => DB.countries[c]?.region === 'europa';
 /** Diario de viaje activo. */
 export const journal = () => S.journals.find(j => j.id === S.journalId) || S.journals[0];
 export const scn = () => S.scenarios.find(x => x.id === S.active) || S.scenarios[0];
