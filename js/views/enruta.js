@@ -6,11 +6,11 @@ import {S, DB, TERRAINS, scn, cname, journal} from '../model.js';
 import {compute} from '../calc.js';
 import {checklist} from '../formalities.js';
 import {tripDue} from '../maint.js';
-import {stationFor, monthPower, muggy, days, MONTHS} from '../climate.js';
+import {stationFor, monthPower, muggy, days} from '../climate.js';
 import {daysOf, entriesOf} from '../journal.js';
 import {kpi, options, link} from '../components.js';
 import {on, commit} from '../events.js';
-import {fmt, toast, here, haversine} from '../util.js';
+import {fmt, toast, here, haversine, fdate, month} from '../util.js';
 import {routeAhead} from '../geo.js';
 import {eur} from '../money.js';
 import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow} from '../trip.js';
@@ -39,7 +39,7 @@ function where(R, P) {
 /** Clima normal del mes en la estación del tramo: temperaturas de la estación y el resto de NASA POWER (estimado). */
 function climateNow(st, m) {
   const p = monthPower(st, m);
-  return html`<h2>Clima en ${st.name} (${MONTHS[m]}) ${hq('enruta.clima')}</h2><p>Máx. media ${fmt(st.tmax[m], 1)} °C · mín. media ${fmt(st.tmin[m], 1)} °C${p ? html`<br>
+  return html`<h2>Clima en ${st.name} (${month(m)}) ${hq('enruta.clima')}</h2><p>Máx. media ${fmt(st.tmax[m], 1)} °C · mín. media ${fmt(st.tmin[m], 1)} °C${p ? html`<br>
     Lluvia ${days(p.rdays)} (${fmt(p.prcp)} mm) · viento ${fmt(p.wind)} km/h, fuerte ${days(p.wdays)} · sol ${fmt(p.sun, 1)} h pico (${fmt(p.wh100)} Wh por 100 W de placa)${muggy(p.hi, p.t) ? html` · <b>bochorno: se sienten ${fmt(p.hi, 1)} °C</b>` : ''}
     <span class="small muted">(${link(st.power.url, st.power.source_name)}, estimado)</span>` : ''}</p>`;
 }
@@ -106,7 +106,7 @@ function dayCell(x) {
   return html`${meteoIcon(x.code)} ${Math.round(x.max)}° / ${Math.round(x.min)}°${x.rain >= 1 ? html`<br>${Math.round(x.rain)} mm` : ''}${gust >= 40 ? html`<br>💨 ${Math.round(gust)}` : ''}${x.dust >= DUST_LIMITS[0] ? html`<br>🌫 ${Math.round(x.dust)}` : ''}`;
 }
 
-const when = at => new Date(at).toLocaleString('es-ES', {dateStyle: 'short', timeStyle: 'short'});
+const when = at => fdate(at, 'stamp');
 const hoursAgo = at => (Date.now() - new Date(at)) / 36e5;
 const LEVEL = [['info', '🟢'], ['', '🟡'], ['bad', '🔴']];
 

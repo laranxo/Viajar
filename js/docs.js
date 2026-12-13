@@ -1,5 +1,5 @@
 // Documentos y caducidades: personales y del vehículo, con aviso si vencen antes de volver.
-import {fmt} from './util.js';
+import {fmt, fdate} from './util.js';
 
 /** Documentos que se proponen al empezar (todos editables; se pueden quitar y añadir otros). */
 export const DOC_TEMPLATES = [
@@ -32,7 +32,7 @@ export function docWarnings(docs, end, now = new Date()) {
   for (const d of docs || []) {
     const s = docStatus(d, end, now), who = d.who ? ` (${d.who})` : '';
     if (s.st === 'vencido') w.push(['bad', `${d.name}${who}: caducado.`]);
-    else if (s.st === 'viaje') w.push(['bad', `${d.name}${who}: caduca el ${asDate(d.expires).toLocaleDateString('es-ES')}, antes de volver${+d.margin ? ` con ${fmt(d.margin)} meses de margen` : ''}. Renuévalo.`]);
+    else if (s.st === 'viaje') w.push(['bad', `${d.name}${who}: caduca el ${fdate(asDate(d.expires), 'num')}, antes de volver${+d.margin ? ` con ${fmt(d.margin)} meses de margen` : ''}. Renuévalo.`]);
   }
   return w;
 }

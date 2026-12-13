@@ -8,7 +8,7 @@ import {updateLegs} from '../online.js';
 import {placeOptions, options, countryOptions} from '../components.js';
 import {checkLatLon} from '../valid.js';
 import {on, commit} from '../events.js';
-import {$, toast, uid, fmt} from '../util.js';
+import {$, toast, uid, fmt, fdate} from '../util.js';
 import {stages} from '../stages.js';
 import {askForum} from '../forum.js';
 import {sitesOnRoute, savedSites} from '../sitesui.js';
@@ -24,7 +24,7 @@ const sleepCats = () => { const N = nightMix(S.vehicle); return [...(N.camping +
 function stagesView(R) {
   const cats = sleepCats(), have = !!savedSites()?.items.length, kmDay = stageKm();
   const list = stages(R.legs, kmDay, S.settings.start, have ? sitesOnRoute(R.legs, cats, 10) : []);
-  const day = d => d.toLocaleDateString('es-ES', {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'});
+  const day = d => fdate(d, 'weekday', 'UTC');
   return html`<h2>Etapas por días ${hq('ruta.etapas')}</h2>
   <div class="row"><div><label for="stk">Máximo de km al día</label><input id="stk" type="number" inputmode="numeric" data-ch="stageKm" value="${S.settings.stageKm || ''}" placeholder="${kmDay}"></div></div>
   <p class="small muted">${list.length} etapas. Al final de cada una, ${cats.map(c => SITE_CATS[c].label.toLowerCase()).join(' u ')} a menos de 10 km de la ruta (hasta 40 km antes o 15 después) entre los sitios de OpenStreetMap descargados; el sol, en hora local y calculado (sin conexión). Un ferri de 8 h o más es una noche a bordo.${!have ? ' Aún no hay sitios descargados: hazlo en Mapa o En ruta para ver dónde dormir.' : ''}${cats.includes('hotel') && !(S.settings.siteCats || []).includes('hotel') ? ' Para ver hoteles, elige «Hotel o albergue» en los sitios y actualízalos.' : ''}</p>

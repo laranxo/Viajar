@@ -304,5 +304,8 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 .help-box textarea{width:100%;box-sizing:border-box;margin:4px 0 6px}
 .fb-tech{white-space:pre-wrap;word-break:break-word;font-size:12px;max-height:9em;overflow:auto;margin:4px 0}
 .fb-line{margin:10px 0 0}
+/* 4 tipos de mensaje: en el móvil, 2×2 para que «Traducción» quepa sin cortarse */
+@media (max-width:520px){.seg.fb-kinds{grid-auto-flow:row;grid-template-columns:1fr 1fr}}
+#fb_seen{width:100%}
 .warn [data-fb],.src [data-fb]{padding:2px 8px;min-height:0;font-size:12px}
 #toast [data-fb]{margin-left:8px;padding:4px 10px;min-height:0}

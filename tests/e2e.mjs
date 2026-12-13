@@ -835,7 +835,7 @@ try {
     assert.deepEqual([p?.lat, p?.lon], [35, 0]);
   });
 
-  await ok('💡 Sugerir o avisar: desde la ayuda, guarda el borrador y abre el tema del foro ya relleno', async () => {
+  await ok('💡 Sugerir o avisar: desde la ayuda, guarda el borrador y abre el tema del foro ya relleno; también traducciones', async () => {
     await go('gastos'); await page.click('#helpBtn');
     await page.click('#helpPanel [data-fb]'); await page.waitForTimeout(200);
     assert.equal(await page.locator('#helpPanel h2').textContent(), '💡 Sugerir o avisar');
@@ -859,6 +859,18 @@ try {
     assert.equal(await page.evaluate(() => localStorage.getItem('xo.sugerencia')), null, 'borrador borrado');
     await go('paises');
     assert.ok(await page.locator('main .src [data-fb=dato]').count() > 0, 'avisar de un dato en Países');
+    // Traducción: pide el texto que se ve y el mensaje dice idioma y qué texto es (clave de locales/)
+    await go('calendario'); await page.click('#helpBtn');
+    await page.click('#helpPanel [data-fb]'); await page.waitForTimeout(200);
+    assert.ok(await page.locator('#fb_seen').isHidden(), 'solo en Traducción');
+    await page.click('#helpPanel [data-fbk=traduccion]');
+    assert.equal(await page.textContent('#fb_textl'), 'Cómo debería decir');
+    await page.fill('#fb_seen', 'Fecha de salida');
+    await page.fill('#fb_text', 'Día de salida');
+    await page.click('#helpPanel [data-fbsend=foro]'); await page.waitForTimeout(200);
+    const tr = new URL(await page.evaluate(() => window.__opened));
+    assert.equal(tr.searchParams.get('title'), 'Traducción: Día de salida');
+    assert.match(tr.searchParams.get('body'), /^Sobre: Idioma es \(Español\) · texto actual «Fecha de salida» · clave cal\.start\n\nDía de salida\n/);
   });
 
   await ok('flechas ↑ ↓: salen en las pantallas largas, llevan arriba y abajo y no tapan el menú; «↑ Índice» en la Ayuda completa', async () => {

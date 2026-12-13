@@ -3,13 +3,13 @@
 import {html} from '../html.js';
 import {HELP, helpTarget} from '../help.js';
 import {ITEMS, hq} from '../helpitems.js';
-import {SECTIONS, HEADER, TAB_LABEL} from '../nav.js';
+import {SECTIONS, HEADER, tabLabel, secLabel} from '../nav.js';
 import {GLOSSARY} from './guia.js';
 import {on} from '../events.js';
 import {feedbackLine, feedbackBtn} from '../feedback.js';
 
-/** Pantallas en el orden del menú: secciones de abajo y luego las de la cabecera. */
-const ORDER = [...SECTIONS.flatMap(s => s.tabs.map(t => [t, s.label])), ...HEADER.tabs.map(t => [t, 'Cabecera'])];
+/** Pantallas en el orden del menú (secciones de abajo y luego la cabecera), con el nombre de su sección en el idioma actual. */
+const order = () => [...SECTIONS.flatMap(s => s.tabs.map(t => [t, secLabel(s)])), ...HEADER.tabs.map(t => [t, 'Cabecera'])];
 
 const steps = h => h ? html`<p>${h.what}</p><ol>${h.steps.map(s => html`<li>${s}</li>`)}</ol>
   ${h.tips.length ? html`<p class="small"><b>Trucos:</b></p><ul class="small">${h.tips.map(s => html`<li>${s}</li>`)}</ul>` : ''}` : '';
@@ -20,6 +20,7 @@ const items = screen => (ITEMS[screen] || []).map(([k, t, what, use]) => html`<d
 const upIndex = html`<a class="ay-up small" href="#ayuda" data-act="ayGo" data-to="ay-indice">↑ Índice</a>`;
 
 export function view() {
+  const ORDER = order();
   return html`<h1>Ayuda completa</h1>
   <p>Todo lo que hace la app, pantalla a pantalla: para qué sirve cada una, los pasos y trucos, y qué es y cómo se usa cada bloque (lo mismo que sale en su <b>?</b>).</p>
   <div class="card row ay-tools">
@@ -28,10 +29,10 @@ export function view() {
   </div>
   <p id="ay_none" class="muted" hidden>Nada coincide con la búsqueda. ${feedbackBtn('💡 Pedir que se explique', 'idea', 'Ayuda completa: falta explicar algo')}</p>
   <nav class="card ay-index" id="ay-indice" aria-label="Índice"><b>Índice</b>
-    <p class="small"><a href="#ayuda" data-act="ayGo" data-to="ay-app">Cabecera y menús</a>${ORDER.map(([t, s], i) => html`${i && ORDER[i - 1][1] === s ? ' · ' : html`<br><b>${s}:</b> `}<a href="#ayuda" data-act="ayGo" data-to="ay-${t}">${TAB_LABEL[t]}</a>`)}<br><a href="#ayuda" data-act="ayGo" data-to="ay-glosario">Glosario</a></p></nav>
+    <p class="small"><a href="#ayuda" data-act="ayGo" data-to="ay-app">Cabecera y menús</a>${ORDER.map(([t, s], i) => html`${i && ORDER[i - 1][1] === s ? ' · ' : html`<br><b>${s}:</b> `}<a href="#ayuda" data-act="ayGo" data-to="ay-${t}">${tabLabel(t)}</a>`)}<br><a href="#ayuda" data-act="ayGo" data-to="ay-glosario">Glosario</a></p></nav>
   <section class="ay-screen" id="ay-app"><h2>Cabecera y menús</h2>${items('app')}${upIndex}</section>
-  ${ORDER.map(([t, s]) => html`<section class="ay-screen" id="ay-${t}"><h2>${TAB_LABEL[t]} <span class="small muted">· ${s}</span></h2>
-    ${steps(HELP[t])}${items(t)}<p class="small"><a href="#${t}">Ir a ${TAB_LABEL[t]} →</a> ${upIndex}</p></section>`)}
+  ${ORDER.map(([t, s]) => html`<section class="ay-screen" id="ay-${t}"><h2>${tabLabel(t)} <span class="small muted">· ${s}</span></h2>
+    ${steps(HELP[t])}${items(t)}<p class="small"><a href="#${t}">Ir a ${tabLabel(t)} →</a> ${upIndex}</p></section>`)}
   <section class="ay-screen" id="ay-glosario"><h2>Glosario</h2>
   <dl class="small">${GLOSSARY.map(([k, v]) => html`<dt><b>${k}</b></dt><dd>${v}</dd>`)}</dl>${upIndex}</section>
   ${feedbackLine()}`;

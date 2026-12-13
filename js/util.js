@@ -1,4 +1,5 @@
-// Utilidades generales sin dependencias del resto de la app.
+// Utilidades generales. Solo dependen de i18n.js (idioma de los formatos).
+import {locale, onLang} from './i18n.js';
 
 export const $ = sel => document.querySelector(sel);
 
@@ -8,13 +9,44 @@ export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 /** Solo deja pasar enlaces https. */
 export const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
 
-/** Formateadores por número de decimales: crear uno cuesta mucho más que usarlo (toLocaleString crea uno en cada llamada). */
-const NF = {};
-/** Número con formato español; evita «-0». */
+/** Formateadores de números y fechas del idioma actual, guardados: crear uno cuesta mucho más que usarlo
+ *  (toLocaleString crea uno en cada llamada). Se vacían al cambiar de idioma. */
+const NF = {}, DF = {};
+onLang(() => { for (const c of [NF, DF]) for (const k in c) delete c[k]; });
+/** Número con el formato del idioma; evita «-0». */
 export const fmt = (n, d = 0) => {
   if (n == null || isNaN(n)) return '—';
   const x = Math.abs(n) < 0.5 * 10 ** -d ? 0 : Number(n);
-  return (NF[d] ??= new Intl.NumberFormat('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d})).format(x);
+  return (NF[d] ??= new Intl.NumberFormat(locale(), {minimumFractionDigits: d, maximumFractionDigits: d})).format(x);
+};
+/** Estilos de fecha y hora de la app (opciones de Intl.DateTimeFormat). */
+export const DATE = {
+  num: {day: 'numeric', month: 'numeric', year: 'numeric'}, // 13/12/2026
+  day: {day: 'numeric', month: 'short', year: 'numeric'}, // 13 dic 2026
+  weekday: {weekday: 'short', day: 'numeric', month: 'short'}, // sáb, 13 dic
+  month: {month: 'short', year: 'numeric'}, // dic 2026
+  when: {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}, // 13 dic, 18:30
+  stamp: {dateStyle: 'short', timeStyle: 'short'}, // 13/12/26, 18:30
+  full: {day: 'numeric', month: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit'}, // 13/12/2026, 18:30:05
+  time: {hour: '2-digit', minute: '2-digit'}, // 18:30
+  mon: {month: 'short'} // dic
+};
+/** Fecha (Date, milisegundos o AAAA-MM-DD) con un estilo de DATE en el idioma actual. tz: zona horaria (IANA), si hace falta. */
+export function fdate(d, style = 'day', tz) {
+  if (d == null || d === '') return '—';
+  const x = d instanceof Date ? d : typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T12:00:00') : new Date(d);
+  if (isNaN(x)) return '—';
+  return (DF[style + (tz || '')] ??= new Intl.DateTimeFormat(locale(), {...DATE[style], ...tz && {timeZone: tz}})).format(x);
+}
+/** Nombre corto del mes (0 = enero) en el idioma actual. */
+export const month = m => fdate(new Date(2001, m, 15), 'mon');
+/** Separador decimal del idioma actual («,» en español, «.» en inglés). */
+const decSep = () => NF.dec ??= new Intl.NumberFormat(locale()).formatToParts(1.5).find(p => p.type === 'decimal').value;
+/** Número escrito por el usuario en el idioma actual (NaN si está vacío o no es número). Con coma decimal se admite
+ *  también el punto («1,5» y «1.5»); con punto decimal, la coma es de miles («1,500» = 1500). */
+export const toNum = v => {
+  const s = String(v ?? '').trim();
+  return s === '' ? NaN : +(decSep() === ',' ? s.replace(',', '.') : s.replace(/,/g, ''));
 };
 
 /** Fecha local de hoy en formato AAAA-MM-DD. */
@@ -30,8 +62,8 @@ export const parseValue = v => {
   const t = String(v).trim().toLowerCase();
   if (['sí', 'si', 'true'].includes(t)) return true;
   if (['no', 'false'].includes(t)) return false;
-  const n = +String(v).replace(',', '.');
-  return v !== '' && !isNaN(n) ? n : v;
+  const n = toNum(v);
+  return !isNaN(n) ? n : v;
 };
 
 let toastTimer;

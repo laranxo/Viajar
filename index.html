@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Xeito Overland</title>
-<meta name="description" content="Planificador overland offline: rutas, combustible, presupuesto, escenarios y gastos reales, con fuente y fiabilidad de cada dato.">
+<title data-i18n="app.name">Xeito Overland</title>
+<meta name="description" data-i18n-content="app.description" content="Planificador overland offline: rutas, combustible, presupuesto, escenarios y gastos reales, con fuente y fiabilidad de cada dato.">
 <meta name="theme-color" content="#0e7c86">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -21,13 +21,13 @@
 <body>
 <header id="top">
   <div class="bar">
-    <div class="tit"><strong class="brand">Xeito Overland</strong><span id="net" class="pill">…</span></div>
-    <div class="hdr-r"><button id="instBtn" class="pri" hidden>Instalar app</button><select id="scnSel" aria-label="Escenario activo"></select><a id="forumBtn" class="help-btn" href="#foro" aria-label="Foro de la comunidad" title="Foro" hidden>💬</a><a id="setBtn" class="help-btn" href="#ajustes" aria-label="Ajustes" title="Ajustes">⚙️</a><button id="helpBtn" class="help-btn" aria-label="Ayuda de esta pantalla y guía" title="Ayuda">?</button></div>
+    <div class="tit"><strong class="brand" data-i18n="app.name">Xeito Overland</strong><span id="net" class="pill">…</span></div>
+    <div class="hdr-r"><button id="instBtn" class="pri" data-i18n="app.install" hidden>Instalar app</button><select id="scnSel" data-i18n-aria-label="app.scenario" aria-label="Escenario activo"></select><a id="forumBtn" class="help-btn" href="#foro" data-i18n-aria-label="app.forum" data-i18n-title="app.forum.short" aria-label="Foro de la comunidad" title="Foro" hidden>💬</a><a id="setBtn" class="help-btn" href="#ajustes" data-i18n-aria-label="app.settings" data-i18n-title="app.settings" aria-label="Ajustes" title="Ajustes">⚙️</a><button id="helpBtn" class="help-btn" data-i18n-aria-label="app.help" data-i18n-title="app.help.short" aria-label="Ayuda de esta pantalla y guía" title="Ayuda">?</button></div>
   </div>
-  <nav id="tabs" aria-label="Pantallas de la sección"></nav>
+  <nav id="tabs" data-i18n-aria-label="app.tabs" aria-label="Pantallas de la sección"></nav>
 </header>
-<main id="main"><p class="muted">Cargando…</p></main>
-<nav id="secs" aria-label="Secciones"></nav>
+<main id="main"><p class="muted" data-i18n="app.loading">Cargando…</p></main>
+<nav id="secs" data-i18n-aria-label="app.sections" aria-label="Secciones"></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="upd" role="alertdialog" aria-labelledby="updT" hidden></div>
 <script src="vendor/leaflet.js"></script>

@@ -5,12 +5,13 @@ import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import {ITEMS, item, hq} from '../js/helpitems.js';
 import {HELP} from '../js/help.js';
-import {SECTIONS, HEADER, TAB_LABEL} from '../js/nav.js';
+import {SECTIONS, HEADER, tabLabel} from '../js/nav.js';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const sources = ['js/', 'js/views/'].flatMap(d => readdirSync(new URL('../' + d, import.meta.url)).filter(f => f.endsWith('.js') && f !== 'helpitems.js').map(f => read(d + f)));
 // hq('pantalla.clave') o la clave pasada a quien pinta el «?» (p. ej. sourcesTable(R, only, 'presupuesto.fuentes'))
-const key = new RegExp(`'((?:${Object.keys(ITEMS).join('|')})\\.\\w+)'`, 'g');
+// (los textos de la app, t('…') de i18n.js, usan claves del mismo estilo y no cuentan)
+const key = new RegExp(`(?<!\\bth?\\(\\s*)'((?:${Object.keys(ITEMS).join('|')})\\.\\w+)'`, 'g');
 const used = new Set(sources.flatMap(s => [...s.matchAll(key)].map(m => m[1])));
 const all = Object.entries(ITEMS).flatMap(([s, list]) => list.map(([k]) => `${s}.${k}`));
 // sin «?» propio: lo de la cabecera y el menú (no caben más botones) solo está en la Ayuda completa
@@ -36,7 +37,7 @@ test('los textos están completos y las claves no se repiten', () => {
 test('cada pantalla del menú tiene ayuda de pantalla (o es la Guía o la Ayuda) y ayuda de sus bloques', () => {
   const tabs = [...SECTIONS.flatMap(s => s.tabs), ...HEADER.tabs];
   for (const t of tabs) {
-    assert.ok(TAB_LABEL[t], `${t} sin nombre`);
+    assert.notEqual(tabLabel(t), `nav.tab.${t}`, `${t} sin nombre`);
     assert.ok(t in HELP, `${t} sin ayuda de pantalla`);
     assert.ok(ITEMS[t]?.length, `${t} sin ayuda de bloques`);
   }
