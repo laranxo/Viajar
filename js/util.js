@@ -58,6 +58,13 @@ export function haversine(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+/** Rumbo (grados desde el norte, 0-360) de a hacia b. */
+export function bearing(a, b) {
+  const t = Math.PI / 180, dLo = (b.lon - a.lon) * t;
+  const y = Math.sin(dLo) * Math.cos(b.lat * t), x = Math.cos(a.lat * t) * Math.sin(b.lat * t) - Math.sin(a.lat * t) * Math.cos(b.lat * t) * Math.cos(dLo);
+  return (Math.atan2(y, x) / t + 360) % 360;
+}
+
 /** Reduce una línea [[lon,lat],...] a unos `max` puntos. */
 export const thin = (g, max = 150) => {
   const step = Math.max(1, Math.floor(g.length / max));
