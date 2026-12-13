@@ -1,5 +1,6 @@
 // Arranque, navegación por pestañas (#hash) y despacho de eventos.
-import {S, DB, loadState, loadDB, save, newScenario} from './model.js';
+import {S, DB, loadState, loadDB, save, ensureScenario} from './model.js';
+import {loadProfiles} from './profiles.js';
 import {updateAll} from './online.js';
 import {setRenderer, handler, render, commit} from './events.js';
 import {$, toast, shortName} from './util.js';
@@ -109,11 +110,11 @@ function labelStackedTables() {
 
 async function start() {
   translateDom(); // lo fijo de index.html (en español ya viene escrito: así se ve bien antes de cargar)
-  await loadState();
+  await Promise.all([loadState(), loadProfiles()]);
   persist(); // que Android no borre el diario si el móvil se queda sin espacio
   await loadDB(false);
   if (!DB) { $('#main').textContent = t('app.noDb'); return; }
-  if (!S.scenarios.length) { DB.routes.forEach(r => S.scenarios.push(newScenario(r))); S.active = S.scenarios[0].id; await save(); }
+  if (ensureScenario()) await save();
   setRenderer(draw);
   const main = $('#main');
   main.addEventListener('click', dispatch('click', 'data-act'));
