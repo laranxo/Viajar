@@ -9,6 +9,7 @@ import {docWarnings} from './docs.js';
 import {safetyWarnings} from './safety.js';
 import {supplyNeeds, supplyWarnings} from './supplies.js';
 import {fuelKey, vehicleWarnings, tollClass, ferryClass, FERRY_CLASSES, nightMix} from './vehicles.js';
+import {ruleWarnings, vignette} from './rules.js';
 
 /** No se proponen repostajes menores que esto si se llega con margen a la siguiente parada. */
 export const MIN_REFUEL_L = 40;
@@ -160,6 +161,9 @@ export function compute(sc, hk = 'pro') {
   warn.push(...ageWarnings(visited, +V.year, cal));
   warn.push(...docWarnings(S.docs, cal.at(-1)?.to));
   warn.push(...safetyWarnings(DB.safety, visited, S.safetySeen, cname));
+  warn.push(...ruleWarnings(V, seq, legs.some(r => r.l.terrain === 'ferry')));
+  // viñetas: también en los países de paso (al menos una semana)
+  new Set(seq).forEach(c => { const v = vignette(c, sc.days[c], V); if (v?.eur) add(c, 'peajes', v.eur); });
 
   /* Administrativos, seguros y vida */
   visited.forEach(c => countryCosts(c, {days, cal, occ, H, st, add, warn, flags}));

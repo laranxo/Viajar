@@ -5,6 +5,9 @@
 
 SRC = {
  "wob": ("Comisión Europea – Weekly Oil Bulletin, semana del 07-12-2026 (vía RouteCalc)", "https://routecalc.eu/diesel-prices/", "A"),
+ "adac_si": ("ADAC – FAQ digital vignettes in Slovenia", "https://www.adac.de/fahrzeugwelt/faq/faq-mautportal-en/faq-slovenia", "D"),
+ "vinetki_bg": ("vinetki.bg – Frequently asked questions (viñeta electrónica de Bulgaria)", "https://vinetki.bg/en/faq", "C"),
+ "sp_critair": ("Service-Public.fr – Crit'Air (certificado de calidad del aire), modificado 04-12-2026", "https://www.service-public.gouv.fr/particuliers/vosdroits/F33371?lang=en", "A"),
  "wob_ep": ("Comisión Europea – Weekly Oil Bulletin, semana del 07-12-2026 (vía fuel-prices.eu)", "https://www.fuel-prices.eu/07-12-2026/", "A"),
  "tolls_fuel": ("Tolls.eu – Fuel prices in Europe (07-12-2026)", "https://tolls.eu/fuel-prices", "F"),
  "eu_euro": ("Unión Europea – Países que utilizan el euro", "https://european-union.europa.eu/institutions-law-budget/euro/countries-using-euro_es", "A"),
@@ -197,7 +200,22 @@ def add(g):
         ("AL", "maec_al", "Permiso de conducir internacional obligatorio", "El MAEC dice que el permiso español no vale en Albania. Alcohol 0,0. Paga las multas en el acto o retienen pasaporte y permiso. De 3,5 a 12 t: 70 km/h en carretera y 90 en autopista (Vansloth)."),
         ("TR", "vs_tr", "Peajes con HGS (pegatina prepago) obligatoria", "Se abre en Correos (PTT), también en la aduana. Si pasas una barrera sin saldo tienes 15 días para pagar o no te dejan salir del país. El MAEC desaconseja conducir de noche."),
     ]:
-        d(c, "carreteras", "peajes", "Peajes y normas para el Xeito", txt, "", "", src, "estimado", "media", note)
+        d(c, "carreteras", "peajes", "Peajes y normas", txt, "", "", src, "estimado", "media", note)
+
+    # ---------- Viñetas (las usa el presupuesto según el vehículo) y zonas de bajas emisiones ----------
+    d("SI", "carreteras", "vineta_semana", "Viñeta electrónica 2A (hasta 3,5 t), 7 días", 16, "/semana", "EUR", "adac_si", "confirmado", "media",
+      "Precios del portal de ADAC sin su comisión; cómprala en evinjeta.dars.si. Más de 3,5 t: no hay viñeta, se paga por km con DarsGo.", on="2026-12-13")
+    d("SI", "carreteras", "vineta_mes", "Viñeta electrónica 2A (hasta 3,5 t), 1 mes", 32, "/mes", "EUR", "adac_si", "confirmado", "media", "", on="2026-12-13")
+    d("SI", "carreteras", "vineta_moto_semana", "Viñeta electrónica de moto (categoría 1), 7 días", 8, "/semana", "EUR", "adac_si", "confirmado", "media", "", on="2026-12-13")
+    d("SI", "carreteras", "vineta_max_kg", "Peso máximo con viñeta", 3500, "kg", "", "vs_si", "confirmado", "media", "Por encima, peaje electrónico DarsGo por km.", on="2026-12-13")
+    d("BG", "carreteras", "vineta_semana", "Viñeta electrónica (turismos, furgonetas y autocaravanas), 7 días", 10, "/semana", "EUR", "vinetki_bg", "confirmado", "media",
+      "Fin de semana 6,60 €. Las autocaravanas (M1) pagan viñeta aunque pasen de 3,5 t; los demás vehículos de más de 3,5 t, peaje por km.", on="2026-12-13")
+    d("BG", "carreteras", "vineta_mes", "Viñeta electrónica, 1 mes", 19.9, "/mes", "EUR", "vinetki_bg", "confirmado", "media", "", on="2026-12-13")
+    d("BG", "carreteras", "vineta_moto_semana", "Viñeta de moto", 0, "/semana", "EUR", "vinetki_bg", "confirmado", "alta", "Las motos no pagan viñeta.", on="2026-12-13")
+    d("FR", "carreteras", "zbe", "Zonas de bajas emisiones (ZFE)", "Pegatina Crit'Air obligatoria para entrar en una ZFE (la del Gran París se multa); 3,85 € con envío, solo en certificat-air.gouv.fr",
+      "", "", "sp_critair", "confirmado", "alta", "Pídela con semanas de antelación: llega por correo. Las autopistas de paso no son ZFE. Lista de zonas en mieuxrespirerenville.gouv.fr.", on="2026-12-13")
+    d("IT", "carreteras", "zbe", "Zonas de tráfico limitado (ZTL)", "ZTL en unas 350 ciudades: cámara y multa de 83-332 € por cada entrada",
+      "", "", "vs_it", "estimado", "media", "Aparca fuera del centro histórico; el navegador no siempre las conoce.")
 
     # ---------- Coste de vida ----------
     for c, pli in PLI_FOOD.items():

@@ -16,6 +16,7 @@ SRC = {
  "tsa_fuel": ("TSA Algérie 01-01-2026 (decisión ARH 31-12-2025)", "https://www.tsa-algerie.com/algerie-nouvelle-hausse-des-carburants-voici-les-nouveaux-prix/", "A"),
  "le360_mr": ("Le360 Afrique 05-03-2026 (precios oficiales Mauritania)", "https://afrique.le360.ma/economie/mauritanie-le-gasoil-augmente-lessence-baisse-ce-quen-pensent-les-usagers_2ROQYIDREVFJJIRUPBJ7IRE3H4/", "A"),
  "sb_mr": ("Sahafat Bladi (junio 2026, 4ª revisión de precios Mauritania)", "https://sahafatbladi.com/en/for-the-fourth-time-in-a-few-months-mauritania-raises-gasoline-and-gasoline-prices/", "A"),
+ "hubb_dz": ("Horizons Unlimited – Diesel quality in Algeria (mensajes nov-2024 a mar-2025)", "https://horizonsunlimited.com/hubb/north-africa/diesel-quality-in-algeria-105750-print", "E"),
  "tolls_af": ("Tolls.eu – Overview of fuel prices in Africa (10-12-2026)", "https://www.tolls.eu/fuel/africa", "C"),
  "gpp_tn": ("GlobalPetrolPrices – Tunisia diesel 12-01-2026", "https://www.globalpetrolprices.com/Tunisia/diesel_prices/", "F"),
  "gpp_ly": ("GlobalPetrolPrices – Libya diesel 09-03-2026", "https://www.globalpetrolprices.com/Libya/diesel_prices/", "F"),
@@ -133,6 +134,8 @@ d("MR","combustible","gasoleo","Gasóleo (precio por litro)",51.12,"/l","MRU","l
 d("MR","combustible","disponibilidad","Disponibilidad","Escasa fuera de las ciudades; llevar autonomía","", "", "so_mr","estimado","media","")
 d("DZ","combustible","gasoleo","Gasóleo (precio por litro)",31.0,"/l","DZD","tsa_fuel","confirmado","alta",
   "Naftal desde el 01-01-2026 (antes 29,01). Gasóleo con mucho azufre (<2000 ppm).")
+d("DZ","combustible","azufre","Azufre del gasóleo","< 2.000 ppm (no es gasóleo de bajo azufre)","", "", "hubb_dz","estimado","media",
+  "Viajeros 2024-2025: un Euro 6 tuvo errores de NOx y de arranque; recomiendan aditivo, cambiar antes aceite y filtro de gasóleo, y avisan de que EGR, filtro de partículas y catalizador pueden fallar. La gasolina sin plomo se encuentra sin problema.", on="2026-12-13")
 d("DZ","combustible","tasa_salida","Tasa de combustible al salir hacia Túnez","desde 1.000 DZD","", "DZD","so_dz","estimado","media","Cobrada al salir de Argelia hacia Túnez.")
 d("TN","combustible","gasoleo","Gasóleo (precio por litro)",2.21,"/l","TND","gpp_tn","estimado","media",
   "GlobalPetrolPrices a 12-01-2026. Sahara Overland (nov-2026) da 1,9 TND, posiblemente un precio anterior. Precio regulado por el Estado.")
@@ -519,7 +522,7 @@ forum = {"url":"https://overlanders.discourse.group","name":"Foro Overlanders","
                        "rutas":{"slug":"rutas-y-diarios","id":8,"name":"Rutas y diarios"},
                        "ideas":{"slug":"ideas-app-viajar","id":9,"name":"Ideas para la app Viajar"}}}
 
-db = {"meta":{"version":"2026-12-13.21","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-13.30","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"forum":forum}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
