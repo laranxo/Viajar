@@ -16,6 +16,9 @@ const steps = h => h ? html`<p>${h.what}</p><ol>${h.steps.map(s => html`<li>${s}
 const items = screen => (ITEMS[screen] || []).map(([k, t, what, use]) => html`<div class="ay-item" id="ay-${screen}-${k}">
   <h3>${t}</h3><p>${what}</p><p><b>Cómo se usa:</b> ${use}</p></div>`);
 
+/** «↑ Índice» al final de cada apartado: subir por partes, sin ir al principio del todo (las flechas ↑ ↓ son de scrollnav.js). */
+const upIndex = html`<a class="ay-up small" href="#ayuda" data-act="ayGo" data-to="ay-indice">↑ Índice</a>`;
+
 export function view() {
   return html`<h1>Ayuda completa</h1>
   <p>Todo lo que hace la app, pantalla a pantalla: para qué sirve cada una, los pasos y trucos, y qué es y cómo se usa cada bloque (lo mismo que sale en su <b>?</b>).</p>
@@ -24,13 +27,13 @@ export function view() {
     <button data-act="ayPrint">🖨️ Imprimir o guardar en PDF</button>${hq('ayuda.buscar')}${hq('ayuda.indice')}
   </div>
   <p id="ay_none" class="muted" hidden>Nada coincide con la búsqueda. ${feedbackBtn('💡 Pedir que se explique', 'idea', 'Ayuda completa: falta explicar algo')}</p>
-  <nav class="card ay-index" aria-label="Índice"><b>Índice</b>
+  <nav class="card ay-index" id="ay-indice" aria-label="Índice"><b>Índice</b>
     <p class="small"><a href="#ayuda" data-act="ayGo" data-to="ay-app">Cabecera y menús</a>${ORDER.map(([t, s], i) => html`${i && ORDER[i - 1][1] === s ? ' · ' : html`<br><b>${s}:</b> `}<a href="#ayuda" data-act="ayGo" data-to="ay-${t}">${TAB_LABEL[t]}</a>`)}<br><a href="#ayuda" data-act="ayGo" data-to="ay-glosario">Glosario</a></p></nav>
-  <section class="ay-screen" id="ay-app"><h2>Cabecera y menús</h2>${items('app')}</section>
+  <section class="ay-screen" id="ay-app"><h2>Cabecera y menús</h2>${items('app')}${upIndex}</section>
   ${ORDER.map(([t, s]) => html`<section class="ay-screen" id="ay-${t}"><h2>${TAB_LABEL[t]} <span class="small muted">· ${s}</span></h2>
-    ${steps(HELP[t])}${items(t)}<p class="small"><a href="#${t}">Ir a ${TAB_LABEL[t]} →</a></p></section>`)}
+    ${steps(HELP[t])}${items(t)}<p class="small"><a href="#${t}">Ir a ${TAB_LABEL[t]} →</a> ${upIndex}</p></section>`)}
   <section class="ay-screen" id="ay-glosario"><h2>Glosario</h2>
-  <dl class="small">${GLOSSARY.map(([k, v]) => html`<dt><b>${k}</b></dt><dd>${v}</dd>`)}</dl></section>
+  <dl class="small">${GLOSSARY.map(([k, v]) => html`<dt><b>${k}</b></dt><dd>${v}</dd>`)}</dl>${upIndex}</section>
   ${feedbackLine()}`;
 }
 
@@ -47,7 +50,7 @@ function filter(q) {
     sec.hidden = !own && parts.every(p => p.hidden);
     any ||= !sec.hidden;
   }
-  main.querySelector('.ay-index').hidden = !!k;
+  for (const el of main.querySelectorAll('.ay-index, .ay-up')) el.hidden = !!k; // al buscar no hay índice al que subir
   document.getElementById('ay_none').hidden = any;
 }
 

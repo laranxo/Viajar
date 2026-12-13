@@ -4,6 +4,7 @@ import {updateAll} from './online.js';
 import {setRenderer, handler, render, commit} from './events.js';
 import {$, toast, shortName} from './util.js';
 import {drawNav, autoHideHeader} from './nav.js';
+import {initScrollNav} from './scrollnav.js';
 import {foldNotes} from './components.js';
 import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate} from './install.js';
 import * as panel from './views/panel.js';
@@ -157,5 +158,6 @@ async function start() {
 catchGlobal();
 initTheme();
 autoHideHeader();
+initScrollNav();
 initInstall();
 start();

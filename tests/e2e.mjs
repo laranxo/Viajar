@@ -838,6 +838,26 @@ try {
     assert.ok(await page.locator('main .src [data-fb=dato]').count() > 0, 'avisar de un dato en Países');
   });
 
+  await ok('flechas ↑ ↓: salen en las pantallas largas, llevan arriba y abajo y no tapan el menú; «↑ Índice» en la Ayuda completa', async () => {
+    await go('ayuda');
+    const vis = sel => page.locator(sel).isVisible();
+    assert.ok(!await vis('#jump [data-to=up]') && await vis('#jump [data-to=down]'), 'arriba: solo ↓');
+    await page.click('#jump [data-to=down]');
+    await page.waitForFunction(() => document.documentElement.scrollHeight - scrollY - innerHeight < 4, null, {timeout: 8000}); // baja al final
+    await page.waitForTimeout(200);
+    assert.ok(await vis('#jump [data-to=up]') && !await vis('#jump [data-to=down]'), 'abajo: solo ↑');
+    const [j, s] = await page.evaluate(() => [document.querySelector('#jump').getBoundingClientRect().bottom, document.querySelector('#secs').getBoundingClientRect().top]);
+    assert.ok(j <= s, `encima del menú de abajo: ${j} > ${s}`);
+    await page.click('#jump [data-to=up]');
+    await page.waitForFunction(() => scrollY === 0, null, {timeout: 8000}); // sube al principio
+    // por partes: «↑ Índice» del final de un apartado sube al índice
+    await page.locator('#ay-gastos .ay-up').click(); await page.waitForTimeout(300);
+    assert.ok(await page.evaluate(() => Math.abs(document.getElementById('ay-indice').getBoundingClientRect().top) < 200), 'sube al índice');
+    // pantalla corta: sin flechas
+    await go('escenarios');
+    if (await page.evaluate(() => document.documentElement.scrollHeight < 2 * innerHeight)) assert.ok(!await vis('#jump [data-to=down]') && !await vis('#jump [data-to=up]'));
+  });
+
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {
   await browser.close();
