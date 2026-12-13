@@ -126,3 +126,34 @@ test('plan orientativo por tipo (con su aviso de fuente) y talleres de OpenStree
   assert.deepEqual(['moto', 'coche', 'autocaravana', 'camion'].map(t => shopKind(typePreset(t))), ['moto', 'coche', 'coche', 'camion']);
   assert.equal(shopKind({...typePreset('autocaravana'), mma: 5000}), 'camion');
 });
+
+test('vehículo de ejemplo: avisa la primera vez y deja de avisar al añadir el tuyo o tocar sus datos', async () => {
+  await import('./helpers.mjs'); // window, matchMedia… falsos
+  const {handler, setRenderer} = await import('../js/events.js');
+  const V = await import('../js/views/vehiculo.js'), P = await import('../js/views/panel.js');
+  const M = await import('../js/model.js');
+  setRenderer(() => {});
+  const ev = (k, extra = {}) => ({dataset: {k, ...extra}, value: '', type: 'text', labels: []});
+  setState(null); M.S.scenarios.push(newScenario()); M.S.active = M.S.scenarios[0].id;
+  assert.equal(M.S.vehicle.example, true, 'primera vez: el Xeito es de ejemplo');
+  assert.match(String(V.view()), /vehículo de ejemplo/);
+  assert.match(String(P.view()), /vehículo de ejemplo/);
+  assert.doesNotMatch(String(V.view()), /data-act="vehNew"/, 'los tipos salen al pulsar «Añadir»');
+  await handler('click', 'vehAdd')();
+  const h = String(V.view());
+  for (const k of Object.keys(VTYPES)) assert.match(h, new RegExp(`data-act="vehNew" data-k="${k}"`));
+  await handler('click', 'vehNew')(ev('furgoneta'));
+  assert.equal(M.S.vehicles.length, 2);
+  assert.equal(M.S.vehicle.type, 'furgoneta');
+  assert.ok(!('example' in M.S.vehicle), 'el nuevo es del usuario');
+  assert.doesNotMatch(String(V.view()), /vehículo de ejemplo|data-act="vehNew"/, 'sin aviso y selector cerrado');
+  await handler('click', 'vehDup')();
+  assert.ok(!('example' in M.S.vehicle));
+  M.S.vehicleId = M.S.vehicles[0].id; // volver al Xeito: cambiar su nombre lo hace propio
+  await handler('change', 'vehicle')({...ev('name'), value: 'Mi bus'});
+  assert.ok(!('example' in M.S.vehicle));
+  setState(null); await handler('click', 'vehMine')();
+  assert.doesNotMatch(String(V.view()), /vehículo de ejemplo/, '«Es el mío» quita el aviso');
+  setState({vehicles: [{name: 'Iveco Xeito'}]});
+  assert.ok(!M.S.vehicle.example, 'quien ya tenía vehículo no ve el aviso');
+});

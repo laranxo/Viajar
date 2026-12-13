@@ -14,6 +14,8 @@ import {VTYPES, FUELS, NIGHTS, typePreset, vtype, routeProfile, tollClass, ferry
 
 const typeOpts = () => Object.entries(VTYPES).map(([k, x]) => [k, `${x.icon} ${x.label}`]);
 const byType = () => t('veh.byType');
+/** Selector de tipo abierto tras pulsar «＋ Añadir mi vehículo». */
+let picking = false;
 /** Campos del vehículo por bloques: [campo (nombre en veh.f.*), tipo]. */
 const GROUPS = [
   [['name', 'text'], ['make', 'text'], ['year'], ['engine', 'text'], ['power']],
@@ -26,12 +28,14 @@ export function view() {
   const V = S.vehicle;
   const TYPE_OPTS = typeOpts();
   return html`<h1>${t('nav.tab.vehiculo')}</h1>
+  ${V.example ? html`<div class="warn info">${t('veh.example')} <button class="sm" data-act="vehMine">${t('veh.example.mine')}</button></div>` : ''}
   <div class="card row">
     <div><label for="vehSel">${t('veh.active', {n: S.vehicles.length})}</label><select id="vehSel" data-ch="vehSel">${options(S.vehicles.map(v => [v.id, v.name || t('veh.noName')]), S.vehicleId)}</select></div>
-    <div><label for="vehNew">${t('veh.new')}</label><select id="vehNew" data-ch="vehNew">${options([['', t('veh.newType')], ...TYPE_OPTS], '')}</select></div>
+    <button data-act="vehAdd" class="pri" aria-expanded="${picking}">${t('veh.add')}</button>
     <button data-act="vehDup">${t('veh.dup')}</button>${S.vehicles.length > 1 ? html`<button data-act="vehDel">${t('veh.del')}</button>` : ''}
     ${hq('vehiculo.activo', true)}
   </div>
+  ${picking ? html`<div class="card"><p class="small">${t('veh.add.pick')}</p><div class="btns">${TYPE_OPTS.map(([k, l]) => html`<button data-act="vehNew" data-k="${k}">${l}</button>`)}</div></div>` : ''}
   <div class="card row">
     <div><label for="vehType">${t('veh.type')}</label><select id="vehType" data-ch="vehType">${options(TYPE_OPTS, V.type)}</select></div>
     ${field('fuel', t('er.fuel'), V.fuel, 'select', Object.entries(FUELS), 'data-ch="vehicle"')}
@@ -56,28 +60,32 @@ export function view() {
 
 on('change', 'vehicle', el => {
   const k = el.dataset.k;
-  if (el.type === 'number') return setNum(el, VEHICLE[k] || {}, v => { S.vehicle[k] = v; });
-  S.vehicle[k] = el.value; return commit();
+  if (el.type === 'number') return setNum(el, VEHICLE[k] || {}, v => { mine(); S.vehicle[k] = v; });
+  mine(); S.vehicle[k] = el.value; return commit();
 });
 on('change', 'tanks', el => {
   const tanks = el.value.split('+').map(toNum).filter(x => x > 0);
   if (!tanks.length) { toast(t('veh.tanks.bad')); return render(); }
-  S.vehicle.tanks = tanks; return commit();
+  mine(); S.vehicle.tanks = tanks; return commit();
 });
 on('change', 'nights', el => { S.vehicle.nights[el.dataset.k] = Math.max(0, +el.value || 0); return commit(); });
 on('change', 'vehToll', el => { S.vehicle.tollClass = +el.value || null; return commit(); });
 on('change', 'factor', el => setNum(el, FACTOR, v => { S.vehicle.factors[el.dataset.k] = v; }));
 
-const addVehicle = v => { v.id = uid(); S.vehicles.push(v); S.vehicleId = v.id; return commit(); };
+const addVehicle = v => { delete v.example; v.id = uid(); S.vehicles.push(v); S.vehicleId = v.id; picking = false; return commit(); };
+/** Tocar cualquier dato del vehículo de ejemplo lo hace del usuario: deja de avisar. */
+const mine = () => { delete S.vehicle.example; };
 on('change', 'vehSel', el => { S.vehicleId = el.value; return commit(); });
 on('click', 'vehDup', () => addVehicle({...structuredClone(S.vehicle), name: t('veh.copy', {name: S.vehicle.name || t('nav.tab.vehiculo')})}));
-on('change', 'vehNew', el => {
-  const vt = VTYPES[el.value];
+on('click', 'vehAdd', () => { picking = !picking; render(); });
+on('click', 'vehMine', () => { mine(); return commit(); });
+on('click', 'vehNew', el => {
+  const k = el.dataset.k, vt = VTYPES[k];
   if (!vt) return;
   S.settings.siteCats = [...vt.sites]; // perfil de viajero: lo que se busca en la ruta
   toast(t('veh.sites', {list: list(vt.sites.map(k => SITE_CATS[k].label.toLowerCase()))}));
-  return addVehicle({...defaultVehicle(), make: '', year: null, engine: '', power: null, tyres: '', weight: null, maint: genericMaint(el.value),
-    ...typePreset(el.value), name: `${vt.label} ${S.vehicles.length + 1}`});
+  return addVehicle({...defaultVehicle(), make: '', year: null, engine: '', power: null, tyres: '', weight: null, maint: genericMaint(k),
+    ...typePreset(k), name: `${vt.label} ${S.vehicles.length + 1}`});
 });
 on('change', 'vehType', el => { S.vehicle.type = el.value; return commit(); });
 on('change', 'vehRent', el => { S.vehicle.rental = el.value === '1'; return commit(); });

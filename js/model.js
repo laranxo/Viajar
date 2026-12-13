@@ -71,7 +71,8 @@ function normalize(s) {
   // pantallas ocultas del menú (js/menu.js): una lista de nombres; lo que no lo sea, todo a la vista
   if (!Array.isArray(st.settings.hiddenTabs)) st.settings.hiddenTabs = [];
   st.settings.hiddenTabs = st.settings.hiddenTabs.filter(x => typeof x === 'string');
-  const list = st.vehicles?.length ? st.vehicles : [defaultVehicle()];
+  // sin vehículos (primera vez): el Xeito como ejemplo, marcado para avisar de que no es el suyo
+  const list = st.vehicles?.length ? st.vehicles : [{...defaultVehicle(), example: true}];
   st.vehicles = list.map((v, i) => {
     const D = defaultVehicle(), x = Object.assign(defaultVehicle(), {id: 'v' + (i + 1)}, v, {factors: {...D.factors, ...v.factors}, nights: {...D.nights, ...v.nights}});
     const P = {...D, ...(VTYPES[x.type] ? typePreset(x.type) : {})}; // valores típicos de su tipo de vehículo

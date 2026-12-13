@@ -612,7 +612,7 @@ try {
   await ok('tipo de vehículo: moto nueva de gasolina, perfil de ruta, noches, clases, mantenimiento, talleres, 4x4 y valores típicos', async () => {
     await go('vehiculo');
     const n = await page.locator('#vehSel option').count();
-    await page.selectOption('#vehNew', 'moto'); await page.waitForTimeout(300);
+    await page.click('[data-act=vehAdd]'); await page.click('[data-act=vehNew][data-k=moto]'); await page.waitForTimeout(300);
     assert.equal(await page.locator('#vehSel option').count(), n + 1);
     assert.equal(await page.inputValue('#vehType'), 'moto');
     assert.equal(await page.inputValue('select[data-k=fuel]'), 'gasolina');
