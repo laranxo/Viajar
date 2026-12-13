@@ -1,5 +1,6 @@
 // Ficha de país: todos los datos con su fuente, y edición de datos, ferris, fronteras y lugares.
 import {html} from '../html.js';
+import {askForum} from '../forum.js';
 import {S, DB, datum, cname, ccur, place, allPlaces, isHome, baseValue, doubt} from '../model.js';
 import {badge, link, field, readFields, placeOptions, options, doubtNote} from '../components.js';
 import {on, commit, commitData, render} from '../events.js';
@@ -73,6 +74,7 @@ export function view() {
   const ports = p => p.type === 'puerto';
   return html`<h1>Ficha de país</h1>
   <div class="row">${countrySelect(list, c)}<button class="sm" data-act="cAddOpen">＋ País</button></div>
+  ${askForum('noticias', 'Novedades de otros viajeros en el foro: Noticias de ruta')}
   ${adding ? addForm(nat) : ''}
   ${DB.countries[c]?.custom ? html`<div class="warn info">País añadido por ti. Los datos vacíos cuentan como pendientes (se usan tus valores por defecto). <button class="sm" data-act="cDel" data-c="${c}">Quitar país</button></div>` : ''}
   ${live ? html`<p class="small">Cambio actualizado: 1 € = ${fmt(live.rate, 3)} ${ccur(c)} (${live.src}, ${live.date})</p>` : ''}

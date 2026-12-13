@@ -1,6 +1,6 @@
 {
  "meta": {
-  "version": "2026-12-13.20",
+  "version": "2026-12-13.21",
   "generated": "2026-12-12",
   "region": "Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía",
   "notes": [
@@ -14183,6 +14183,32 @@
  "forum": {
   "url": "https://overlanders.discourse.group",
   "name": "Foro Overlanders",
-  "platform": "Discourse"
+  "platform": "Discourse",
+  "categories": {
+   "noticias": {
+    "slug": "noticias-de-ruta",
+    "name": "Noticias de ruta"
+   },
+   "fronteras": {
+    "slug": "fronteras-y-papeles",
+    "name": "Fronteras y papeles"
+   },
+   "dormir": {
+    "slug": "donde-dormir-y-servicios",
+    "name": "Dónde dormir y servicios"
+   },
+   "vehiculo": {
+    "slug": "vehiculo-mecanica-y-equipamiento",
+    "name": "Vehículo, mecánica y equipamiento"
+   },
+   "rutas": {
+    "slug": "rutas-y-diarios",
+    "name": "Rutas y diarios"
+   },
+   "ideas": {
+    "slug": "ideas-para-la-app-viajar",
+    "name": "Ideas para la app Viajar"
+   }
+  }
  }
 }

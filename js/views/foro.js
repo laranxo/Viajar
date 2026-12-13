@@ -5,13 +5,11 @@
 // con su embed-topics.js para no ejecutar código de otro sitio dentro de la app (tiene acceso a los datos del viaje).
 import {html} from '../html.js';
 import {DB} from '../model.js';
-import {safeUrl} from '../util.js';
+import {forumUrl, forumLink, askForum} from '../forum.js';
 
 /** Identificador del listado: Discourse solo acepta «de-» seguido de letras y números. */
 const EMBED_ID = 'de-viajar';
 
-/** Dirección del foro sin barra final, o '' si no hay o no es https. */
-export const forumUrl = () => safeUrl(DB?.forum?.url).replace(/\/+$/, '');
 /** La pestaña solo sale en el menú cuando hay foro. */
 export const enabled = () => !!forumUrl();
 
@@ -21,10 +19,11 @@ export function view() {
   const name = DB.forum.name || 'Foro de la comunidad';
   return html`<h1>${name}</h1>
   <div class="card">
-    <p>Noticias de la ruta, opiniones e ideas con otros viajeros. Para escribir hace falta una cuenta gratuita del foro.</p>
-    <div class="row"><a class="btn pri" href="${url}" target="_blank" rel="noopener">Abrir el foro ↗</a><a class="btn" href="${url}/new-topic" target="_blank" rel="noopener">＋ Tema nuevo</a></div>
-    <p class="small muted"><a href="${url}/guidelines" target="_blank" rel="noopener">Normas</a> · <a href="${url}/privacy" target="_blank" rel="noopener">Privacidad</a> · <a href="${url}/tos" target="_blank" rel="noopener">Condiciones</a>. Lo que se escribe en el foro es público y lo guarda ${DB.forum.platform || 'Discourse'}, no esta app.</p>
+    <p>Noticias de la ruta, opiniones e ideas con otros viajeros. Para escribir hace falta una cuenta gratuita del foro. Se abre el foro completo: leer, responder, crear temas y, si administras, su panel; para volver a la app, ✕ o atrás.</p>
+    <div class="row">${forumLink('', 'Abrir el foro ↗', 'btn pri')}${forumLink('/new-topic', '＋ Tema nuevo', 'btn')}${forumLink('/latest', 'Novedades', 'btn')}</div>
+    <p class="small muted">${forumLink('/guidelines', 'Normas')} · ${forumLink('/privacy', 'Privacidad')} · ${forumLink('/tos', 'Condiciones')}. Lo que se escribe en el foro es público y lo guarda ${DB.forum.platform || 'Discourse'}, no esta app.</p>
   </div>
+  ${askForum('ideas', 'Proponer una idea o avisar de un fallo de la app')}
   <h2>Últimos temas</h2>
   ${navigator.onLine
     ? html`<iframe id="${EMBED_ID}" class="forum-list" title="Últimos temas del foro" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"

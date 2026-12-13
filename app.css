@@ -86,6 +86,9 @@ details.help ol,details.help ul{padding-left:20px;margin:6px 0}
 .tour-hl{outline:3px solid #e8a23a!important;outline-offset:3px;border-radius:6px;position:relative;z-index:1500}
 dl dd{margin:0 0 6px 0}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.ask-forum{margin:8px 0}
+a.help-btn{border:1px solid transparent;font-weight:400}
+a.help-btn[hidden]{display:none}
 .forum-list{display:block;width:100%;height:420px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .help-btn{min-height:34px}
 ul.checks{list-style:none;padding:0;margin:6px 0}ul.checks li{padding:8px 0;border-bottom:1px solid var(--line)}ul.checks input{width:22px;height:22px;vertical-align:middle;margin-right:6px}

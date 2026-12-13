@@ -44,7 +44,9 @@ function draw() {
   const v = VIEWS[name], changed = current !== v;
   if (current && changed) current.leave?.();
   current = v;
-  drawNav(name, shown());
+  const views = shown();
+  drawNav(name, views);
+  $('#forumBtn').hidden = !views.foro; // acceso al foro desde cualquier pantalla, sin ocupar otra pestaña
   $('#scnSel').innerHTML = S.scenarios.map(s => `<option value="${s.id}" ${s.id === S.active ? 'selected' : ''}></option>`).join('');
   [...$('#scnSel').options].forEach((o, i) => { o.textContent = shortName(S.scenarios[i].name); o.title = S.scenarios[i].name; });
   $('#net').textContent = navigator.onLine ? 'con conexión' : 'sin conexión';

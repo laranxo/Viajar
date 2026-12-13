@@ -1,6 +1,7 @@
 // Ajustes: lo que configura la app y no es un dato de viaje. Apariencia, valores por defecto,
 // servicios en línea, copias de seguridad, instalación y versión.
 import {html} from '../html.js';
+import {askForum} from '../forum.js';
 import {S, save, setState, applyUserEdits} from '../model.js';
 import {probeAll} from '../online.js';
 import {SERVICES} from '../netlog.js';
@@ -52,7 +53,8 @@ export function view() {
   <h2 id="acerca">Acerca de</h2>
   <div class="card"><p>Xeito Overland <b>${VERSION}</b>${updateReady() ? html` · versión nueva <b>${pendingVersion() || 'lista'}</b> descargada, sin instalar` : ''}.</p>
     <div class="row">${updateReady() ? html`<button class="pri" data-act="appUpdate">Actualizar la app</button>` : ''}<button data-act="appCheck">Buscar actualizaciones</button></div>
-    <p class="small muted">La app busca versiones nuevas sola al abrirla con conexión y pregunta antes de instalarlas. Visados y aduanas: contrastar siempre con consulado o embajada antes de viajar.</p></div>`;
+    <p class="small muted">La app busca versiones nuevas sola al abrirla con conexión y pregunta antes de instalarlas. Visados y aduanas: contrastar siempre con consulado o embajada antes de viajar.</p>
+    ${askForum('ideas', 'Proponer una idea o avisar de un fallo en el foro')}</div>`;
 }
 
 /** Ajustes sueltos (data-s = clave en S.settings). También los usan Calendario, Combustible y Presupuesto. */
