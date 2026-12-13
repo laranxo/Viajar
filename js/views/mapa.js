@@ -12,6 +12,7 @@ import {legKey, cachedRoute, findFerry, nearestCountry, fuelPoints, ROAD_FACTOR}
 import {routePair, searchPlaces, reverseGeocode, AVOID} from '../online.js';
 import {toGpx, parseGeo} from '../gpx.js';
 import {getWorld, loadWorld} from '../mapsvg.js';
+import {twoFingerOptions, twoFingerHint} from '../twofinger.js';
 import {options} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {logNet} from '../netlog.js';
@@ -168,7 +169,8 @@ export async function after() {
   const idx = await mapIndex(), mine = idx ? await savedMaps() : [], own = idx ? await ownBaseLayer(L, idx) : null;
   if (!el.isConnected) return; // se cambió de pantalla mientras se preparaba
   map?.remove();
-  map = L.map(el, {preferCanvas: true});
+  map = L.map(el, {preferCanvas: true, ...twoFingerOptions()});
+  twoFingerHint(map);
   const bases = Object.fromEntries(Object.entries(BASES).map(([n, [url, attribution, maxZoom]]) => [n, L.tileLayer(url, {attribution, maxZoom, subdomains: 'abc'})]));
   // comprobador de conexiones: una anotación por visita al mapa (la primera tesela que carga o falla)
   let logged = false;

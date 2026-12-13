@@ -11,7 +11,7 @@ import {calcCard} from '../fxcalc.js';
 import {compress} from '../photos.js';
 import {kpi, options, countryOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {$, fmt, sum, today, toast, here} from '../util.js';
+import {$, fmt, sum, today, toast, here, days} from '../util.js';
 import {eur, paid} from '../money.js';
 
 /** Fecha que se está apuntando (hoy salvo que la cambies), ubicación del día y foto del próximo ticket. */
@@ -96,7 +96,7 @@ function pace(J, E, D, d0, st) {
   const A = averages(rows), W = averages(rows.filter(r => r.date <= d0).slice(-7)), day = rows.find(r => r.date === d0);
   const R = compute(journalScn(J)), C = realConsumption(E);
   const cats = expenseCats(st), keys = Object.keys(cats).filter(k => A.cats[k] || day?.cats[k] || R.cost[k]);
-  return html`<h2>${t('hoy.avg')} <span class="small muted">· ${t('u.days', {n: A.days})}</span> ${hq('hoy.medias')}</h2>
+  return html`<h2>${t('hoy.avg')} <span class="small muted">· ${days(A.days)}</span> ${hq('hoy.medias')}</h2>
   <div class="kpis">
     ${kpi(eur(A.perDay), t('hoy.avg.day'))}${W.days ? kpi(eur(W.perDay), t('hoy.avg.last', {n: W.days})) : ''}
     ${kpi(eur(R.total / R.totalDays), t('hoy.avg.plan'))}${kpi(fmt(A.litersPerDay, 1) + ' l', t('hoy.avg.fuel'))}
