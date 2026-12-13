@@ -8,7 +8,7 @@ import {compute} from '../calc.js';
 import {checklist} from '../formalities.js';
 import {tripDue} from '../maint.js';
 import {stationFor, monthPower, muggy, days} from '../climate.js';
-import {daysOf, entriesOf} from '../journal.js';
+import {daysOf, entriesOf, FUEL_CAT} from '../journal.js';
 import {kpi, options, link} from '../components.js';
 import {on, commit} from '../events.js';
 import {fmt, toast, here, haversine, fdate, month, list} from '../util.js';
@@ -49,7 +49,7 @@ export function view() {
   const R = compute(scn()), V = S.vehicle, P = saved();
   if (!R.legs.length) return html`<h1>${t('nav.tab.enruta')}</h1><p class="muted">${t('er.noLegs')}</p>`;
   const W = where(R, P), i = W.i, usable = R.cap - (+V.reserve || 0), rate = R.kmTotal ? R.litersTotal / R.kmTotal : 0;
-  const real = fuelNow({fuel: P.fuel, odo: P.fuelOdo}, entriesOf(journal().id).filter(e => e.cat === 'combustible'), W.now, rate, R.cap);
+  const real = fuelNow({fuel: P.fuel, odo: P.fuelOdo}, entriesOf(journal().id).filter(e => e.cat === FUEL_CAT), W.now, rate, R.cap);
   const plan = Math.max(0, (i ? R.legs[i - 1].fuelEnd : R.fuel0) - (W.km - kmBefore(R.legs, i)) * rate);
   const fuel = real ? real.liters : plan;
   const due = V.maint?.tasks?.length && V.maint.odo != null ? tripDue(V.maint, R.legs, S.settings.start, R.cal.at(-1)?.to) : [];
