@@ -1,4 +1,4 @@
-# Italia, Balcanes y Turquía para data/db.json. Lo llama tools/build_db.py con add(globals()).
+# Italia, Balcanes y Turquía (y el combustible de España, Portugal, Francia y Andorra, más la moneda y la aduana de Portugal y Andorra) para data/db.json. Lo llama tools/build_db.py con add(globals()).
 # Mismo formato que los países del Norte de África: cada dato con fuente, URL, fecha de consulta, tipo (A-F) y fiabilidad.
 # Regiones: «ue» = país de la UE (sin trámites de frontera para pasaporte y matrícula españoles);
 # «balcanes» y «turquia» = fuera de la UE (visado, importación del vehículo, seguro y moneda propios).
@@ -7,6 +7,9 @@ SRC = {
  "wob": ("Comisión Europea – Weekly Oil Bulletin, semana del 07-12-2026 (vía RouteCalc)", "https://routecalc.eu/diesel-prices/", "A"),
  "wob_ep": ("Comisión Europea – Weekly Oil Bulletin, semana del 07-12-2026 (vía fuel-prices.eu)", "https://www.fuel-prices.eu/07-12-2026/", "A"),
  "tolls_fuel": ("Tolls.eu – Fuel prices in Europe (07-12-2026)", "https://tolls.eu/fuel-prices", "F"),
+ "eu_euro": ("Unión Europea – Países que utilizan el euro", "https://european-union.europa.eu/institutions-law-budget/euro/countries-using-euro_es", "A"),
+ "eu_ad_eur": ("EUR-Lex – Acuerdo monetario entre la UE y Andorra (2011)", "https://eur-lex.europa.eu/legal-content/ES/ALL/?uri=CELEX:22011A1217(01)", "A"),
+ "aeat_ad": ("Agencia Tributaria – Viajeros procedentes de Andorra (franquicias)", "https://sede.agenciatributaria.gob.es/static_files/Sede/Tema/Viajeros_Desplazados/Viajeros/Dinero/foll_info/Foll_Andorra.pdf", "A"),
  "nafta_ba": ("Nafta.hr – Fuel prices Bosnia and Herzegovina (12-12-2026)", "https://nafta.hr/en/fuel-prices-bosnia-and-herzegovina/", "C"),
  "nafta_me": ("Nafta.hr – Fuel prices Montenegro (precio oficial semanal del Ministerio de Energía, vigente hasta 07-12-2026)", "https://nafta.hr/en/fuel-prices-montenegro/", "C"),
  "nafta_mk": ("Nafta.hr – Fuel prices North Macedonia (precio máximo de la RKE, 11-12-2026)", "https://nafta.hr/en/fuel-prices-north-macedonia/", "C"),
@@ -104,10 +107,10 @@ def add(g):
       "Vansloth cita al Gobierno británico. Lleva euros en efectivo por si hay que comprar el seguro en la aduana.")
 
     # ---------- Gasóleo ----------
-    for c, v in [("ES", 1.695), ("FR", 2.010), ("IT", 2.171), ("SI", 1.709), ("HR", 1.839), ("BG", 1.758), ("GR", 1.909)]:
+    for c, v in [("ES", 1.695), ("PT", 1.980), ("FR", 2.010), ("IT", 2.171), ("SI", 1.709), ("HR", 1.839), ("BG", 1.758), ("GR", 1.909)]:
         d(c, "combustible", "gasoleo", "Gasóleo (precio por litro)", v, "/l", "EUR", "wob", "confirmado", "alta",
           "Precio medio nacional con impuestos, semana del 07-12-2026." + (" En autopista es bastante más caro." if c == "IT" else ""))
-    for c, v in [("ES", 1.463), ("FR", 1.960), ("IT", 1.895), ("SI", 1.409), ("HR", 1.574), ("BG", 1.427), ("GR", 1.881)]:
+    for c, v in [("ES", 1.463), ("PT", 1.843), ("FR", 1.960), ("IT", 1.895), ("SI", 1.409), ("HR", 1.574), ("BG", 1.427), ("GR", 1.881)]:
         d(c, "combustible", "gasolina", "Gasolina 95 (precio por litro)", v, "/l", "EUR", "wob_ep", "confirmado", "alta",
           "Precio medio nacional con impuestos, semana del 07-12-2026." + (" En autopista es bastante más caro." if c == "IT" else ""), on="2026-12-13")
     for c, v, cur in [("RS", 201, "RSD"), ("BA", 2.85, "BAM"), ("ME", 1.58, "EUR"), ("MK", 84, "MKD"), ("AL", 160, "ALL"), ("XK", 1.34, "EUR"), ("TR", 72.2, "TRY")]:
@@ -325,3 +328,16 @@ def add(g):
         "AL": {"source_name": "MAEC – Recomendaciones de viaje", "url": g["sources"]["maec_al"]["url"], "source_type": "A", "updated": "2026-12-01", "consulted": HOY, "worst": "alto",
                "summary": "«Viajar con precaución». El riesgo alto que marca es por actividad sísmica en todo el país, no por inseguridad. Conducción agresiva y carreteras secundarias sin arcén; permiso internacional obligatorio.", "status": "confirmado"},
     })
+
+    # ---------- Portugal y Andorra (consultado el 13-12-2026; su gasóleo y la gasolina de Portugal van arriba) ----------
+    on = "2026-12-13"
+    d("PT", "economia", "fx_eur", "Moneda", 1, "EUR/EUR", "EUR", "eu_euro", "confirmado", "alta", "Euro.", on=on)
+    d("AD", "economia", "fx_eur", "Moneda", 1, "EUR/EUR", "EUR", "eu_ad_eur", "confirmado", "alta", "Euro, por acuerdo monetario con la UE (Andorra no es de la UE).", on=on)
+    d("AD", "combustible", "gasoleo", "Gasóleo (precio medio por litro)", 1.58, "/l", "EUR", "tolls_fuel", "estimado", "baja",
+      "Tolls.eu no dice de dónde saca el precio de Andorra. El último dato oficial encontrado (Departamento de Estadística de Andorra, julio de 2026, vía alto.ad) "
+      "era 1,469 €/l, unos 6 céntimos menos que en La Seu d'Urgell.", on=on)
+    d("AD", "combustible", "gasolina", "Gasolina 95 (precio por litro)", 1.32, "/l", "EUR", "tolls_fuel", "estimado", "baja",
+      "Media a 07-12-2026. Tolls.eu no dice de dónde saca el precio de Andorra.", on=on)
+    d("AD", "aduanas", "franquicia", "Compras al volver a España o Francia",
+      "Andorra no es de la UE: hay aduana al salir. Libre: el depósito normal del vehículo más un bidón de 10 l, y 900 € en otras compras por persona", "", "", "aeat_ad", "confirmado", "alta",
+      "Tabaco: 300 cigarrillos o 400 g de picadura. Alcohol: 1,5 l de más de 22°, 3 l de menos de 22°, 5 l de vino y 16 l de cerveza (menores de 15 años: 450 €, sin tabaco ni alcohol).", on=on)

@@ -514,10 +514,18 @@ test('Balcanes y Turquía: seguro de Kosovo, Carta Verde en Serbia y aviso de an
   assert.ok(rsxk.notes.includes('Serbia'));
 });
 
-test('mapas: la suma de tamaños máximos deja margen bajo el límite de 1 GB de GitHub Pages', () => {
+test('mapas: cada zona cabe en el móvil, tiene país conocido y la suma cabe en una ejecución del workflow', () => {
   const cfg = JSON.parse(readFileSync(new URL('../tools/mapas.json', import.meta.url)));
-  const total = Object.values(cfg.countries).reduce((a, c) => a + (c.maxMB ?? cfg.maxMB), 0);
-  assert.ok(total <= 950, `${total} MB de mapas`);
+  const zones = Object.entries(cfg.countries);
+  for (const [k, z] of zones) {
+    assert.ok((z.maxMB ?? cfg.maxMB) <= 95, `${k}: más de 95 MB es mucho para descargar y abrir en un móvil modesto`);
+    assert.ok(DB.countries[z.country ?? k], `${k}: país ${z.country ?? k} desconocido (no saldría «en tu ruta»)`);
+    const [w, s, e, n] = z.bbox;
+    assert.ok(w < e && s < n && w >= -180 && e <= 180 && s >= -90 && n <= 90, `${k}: bbox mal ordenado (oeste,sur,este,norte)`);
+  }
+  // Los mapas van a Hugging Face (desde PR 17), no a GitHub Pages: el límite real es el tiempo del workflow (timeout-minutes)
+  const total = zones.reduce((a, [, z]) => a + (z.maxMB ?? cfg.maxMB), 0);
+  assert.ok(total <= 3000, `${total} MB de mapas`);
 });
 
 test('Balcanes y Turquía: los datos dudosos avisan con «Dato dudoso»', () => {

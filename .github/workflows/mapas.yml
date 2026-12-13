@@ -2,10 +2,16 @@
 # (datos de OpenStreetMap, licencia ODbL, se cita en la app). Gratis: corre en GitHub Actions y se sube al
 # repositorio de datos de Hugging Face de tools/mapas.json («repo»), no a git: así el repositorio y GitHub Pages
 # no crecen con cada copia. Necesita el secreto HF_TOKEN (token de Hugging Face con permiso de escritura).
-# Se lanza a mano (Actions › Mapas › Run workflow) o al cambiar tools/mapas.json o este archivo.
+# Se lanza a mano (Actions › Mapas › Run workflow) o al cambiar tools/mapas.json o este archivo. A mano se puede
+# desmarcar «publicar» para solo medir las zonas (p. ej. desde una rama, antes de fusionar) sin tocar los mapas publicados.
 name: Mapas
 on:
   workflow_dispatch:
+    inputs:
+      publicar:
+        description: 'Subir a Hugging Face (desmárcalo para solo medir cuánto ocupa cada zona)'
+        type: boolean
+        default: true
   push:
     branches: [main]
     paths: ['tools/mapas.json', '.github/workflows/mapas.yml']
@@ -57,9 +63,12 @@ jobs:
           cat maps/index.json
       # Python propio del workflow, para instalar huggingface_hub con pip sin depender del Python del sistema
       - uses: actions/setup-python@v5
+        if: ${{ inputs.publicar != false }}
         with:
           python-version: '3.12'
       - name: Publicar en Hugging Face
+        # en un push no hay inputs (vale null): también publica
+        if: ${{ inputs.publicar != false }}
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
