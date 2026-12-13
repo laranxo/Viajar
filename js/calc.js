@@ -11,6 +11,7 @@ import {safetyWarnings} from './safety.js';
 import {supplyNeeds, supplyWarnings} from './supplies.js';
 import {fuelKey, vehicleWarnings, tollClass, ferryClass, FERRY_CLASSES, nightMix} from './vehicles.js';
 import {ruleWarnings, vignette} from './rules.js';
+import {legRelief, reliefEffect, reliefWarnings, reliefTotals} from './relief.js';
 
 /** No se proponen repostajes menores que esto si se llega con margen a la siguiente parada. */
 export const MIN_REFUEL_L = 40;
@@ -120,7 +121,10 @@ export function compute(sc, hk = 'pro') {
     if (k.src === 'estimado') flags.add('km');
     const r = {i, l, A, B, km, kmSrc: k.src, liters: 0};
     if (l.terrain === 'ferry') return ferryLeg(r, add, warn, flags, hk);
-    r.liters = km * V.cons / 100 * (V.factors[l.terrain] || 1) * (V.load || 1);
+    // con perfil, la subida se calcula aparte: el factor fijo «montaña» la suponía, así que se usa el de convencional
+    const rel = legRelief(l), f = rel && l.terrain === 'montana' ? V.factors.convencional : V.factors[l.terrain];
+    r.liters = km * V.cons / 100 * (f || 1) * (V.load || 1);
+    if (rel) { r.relief = rel; r.climb = reliefEffect(rel, V); r.liters += r.climb.liters; }
     // un tramo que cruza frontera se reparte a medias entre los dos países
     const parts = A.country === B.country ? [[A.country, 1]] : [[A.country, .5], [B.country, .5]];
     parts.forEach(([c, p]) => { kmC[c] = (kmC[c] || 0) + km * p; litC[c] = (litC[c] || 0) + r.liters * p; });
@@ -163,6 +167,7 @@ export function compute(sc, hk = 'pro') {
   warn.push(...docWarnings(S.docs, cal.at(-1)?.to));
   warn.push(...safetyWarnings(DB.safety, visited, S.safetySeen, cname));
   warn.push(...ruleWarnings(V, seq, legs.some(r => r.l.terrain === 'ferry')));
+  warn.push(...reliefWarnings(legs, V));
   // viñetas: también en los países de paso (al menos una semana)
   new Set(seq).forEach(c => { const v = vignette(c, sc.days[c], V); if (v?.eur) add(c, 'peajes', v.eur); });
 
@@ -183,7 +188,7 @@ export function compute(sc, hk = 'pro') {
   const recurrent = sum(RECURRENT.map(k => cost[k]));
   return {legs, refuels: sim.refuels, cost, byCountry, kmC, litC, kmTotal, litersTotal: sum(legs.map(r => r.liters)),
     total, recurrent, punctual: total - recurrent, days, totalDays, visited, seq, cal, warn, flags,
-    fuel0, fuelEnd: sim.fuelEnd, cap, occ, fuelCompare, fuelGap, supplies, climate, used};
+    fuel0, fuelEnd: sim.fuelEnd, cap, occ, fuelCompare, fuelGap, supplies, climate, used, relief: reliefTotals(legs)};
 }
 
 /** Longitud (m) que se supone para un precio «desde» de autocaravana cuando la fuente no la da. */

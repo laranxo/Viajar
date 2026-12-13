@@ -314,3 +314,4 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 #fb_seen{width:100%}
 .warn [data-fb],.src [data-fb]{padding:2px 8px;min-height:0;font-size:12px}
 #toast [data-fb]{margin-left:8px;padding:4px 10px;min-height:0}
+.profile{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px;margin:.3rem 0}

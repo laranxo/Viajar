@@ -17,7 +17,7 @@ const byType = () => t('veh.byType');
 /** Campos del vehículo por bloques: [campo (nombre en veh.f.*), tipo]. */
 const GROUPS = [
   [['name', 'text'], ['make', 'text'], ['year'], ['engine', 'text'], ['power']],
-  [['length'], ['width'], ['height'], ['weight'], ['mma'], ['axles'], ['tyres', 'text']],
+  [['length'], ['width'], ['height'], ['weight'], ['scale'], ['mma'], ['axles'], ['tyres', 'text']],
   [['cons'], ['reserve'], ['speed'], ['occupants'], ['load']],
   [['water'], ['waterPP'], ['foodDays']]
 ];
@@ -76,7 +76,7 @@ on('change', 'vehNew', el => {
   if (!vt) return;
   S.settings.siteCats = [...vt.sites]; // perfil de viajero: lo que se busca en la ruta
   toast(t('veh.sites', {list: list(vt.sites.map(k => SITE_CATS[k].label.toLowerCase()))}));
-  return addVehicle({...defaultVehicle(), make: '', year: null, engine: '', power: null, tyres: '', weight: null, maint: genericMaint(el.value),
+  return addVehicle({...defaultVehicle(), make: '', year: null, engine: '', power: null, tyres: '', weight: null, scale: null, maint: genericMaint(el.value),
     ...typePreset(el.value), name: `${vt.label} ${S.vehicles.length + 1}`});
 });
 on('change', 'vehType', el => { S.vehicle.type = el.value; return commit(); });
