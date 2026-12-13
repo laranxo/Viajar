@@ -18,7 +18,7 @@ const JS = [...readdirSync(new URL('../js', import.meta.url)).filter(f => f.ends
   ...readdirSync(new URL('../js/views', import.meta.url)).map(f => 'js/views/' + f)];
 
 /** Archivos cuyos textos ya están en locales/. Cada PR de la fase 0 añade los suyos; al final, todos. */
-const DONE = ['js/nav.js', 'js/main.js', 'js/views/calendario.js', 'js/climate.js', 'js/i18n.js', 'js/html.js', 'js/feedback.js', 'js/components.js', 'js/views/panel.js', 'js/views/escenarios.js', 'js/views/ruta.js', 'js/views/mapa.js', 'js/views/fronteras.js', 'js/views/papeles.js', 'js/docs.js', 'js/formalities.js', 'js/journal.js', 'js/views/hoy.js', 'js/views/enruta.js', 'js/meteo.js', 'js/views/diario.js', 'js/track.js', 'js/views/presupuesto.js', 'js/money.js', 'js/views/gastos.js', 'js/fxcalc.js'];
+const DONE = ['js/nav.js', 'js/menu.js', 'js/main.js', 'js/views/calendario.js', 'js/climate.js', 'js/i18n.js', 'js/html.js', 'js/feedback.js', 'js/components.js', 'js/views/panel.js', 'js/views/escenarios.js', 'js/views/ruta.js', 'js/views/mapa.js', 'js/views/fronteras.js', 'js/views/papeles.js', 'js/docs.js', 'js/formalities.js', 'js/journal.js', 'js/views/hoy.js', 'js/views/enruta.js', 'js/meteo.js', 'js/views/diario.js', 'js/track.js', 'js/views/presupuesto.js', 'js/money.js', 'js/views/gastos.js', 'js/fxcalc.js'];
 /** Unidades y símbolos que se escriben igual en todos los idiomas de la app. */
 const UNITS = new Set(['km', 'm', 'mm', 'cm', 'h', 'min', 'W', 'Wh', 'kWh', 'kg', 't', 'l', 'L', 'C', 'km/h', 'l/100', 'Wh/100', 'GPX', 'PWA', 'OSRM', 'OSM', 'ORS']);
 /** Atributos que se leen o se oyen (lectores de pantalla). */
