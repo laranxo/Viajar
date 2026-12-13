@@ -38,6 +38,8 @@ export function fdate(d, style = 'day', tz) {
   if (isNaN(x)) return '—';
   return (DF[style + (tz || '')] ??= new Intl.DateTimeFormat(locale(), {...DATE[style], ...tz && {timeZone: tz}})).format(x);
 }
+/** Lista con la conjunción del idioma: «a, b y c» (type 'conjunction') o «a, b o c» ('disjunction'). */
+export const list = (items, type = 'conjunction') => (DF['list' + type] ??= new Intl.ListFormat(locale(), {type})).format(items);
 /** Nombre corto del mes (0 = enero) en el idioma actual. */
 export const month = m => fdate(new Date(2001, m, 15), 'mon');
 /** Separador decimal del idioma actual («,» en español, «.» en inglés). */

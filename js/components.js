@@ -1,12 +1,14 @@
 // Piezas de interfaz reutilizables.
 import {html, raw} from './html.js';
+import {t, has} from './i18n.js';
 import {CATS, DB, S, allPlaces, cname, doubt} from './model.js';
 import {fmt, uid} from './util.js';
 import {eur} from './money.js';
 import {hq} from './helpitems.js';
 import {feedbackBtn} from './feedback.js';
 
-export const badge = s => html`<span class="st st-${s}">${s}</span>`;
+/** Estado de un dato (confirmado, estimado…), en el idioma actual si es uno conocido. */
+export const badge = s => html`<span class="st st-${s}">${has(`st.${s}`) ? t(`st.${s}`) : s}</span>`;
 /** Cifra destacada; lo que va entre paréntesis en tu moneda («(≈ 57 USD)», js/money.js) sale debajo, más pequeño. */
 export const kpi = (value, label) => {
   const [main, ref] = typeof value === 'string' ? value.split(/ (?=\(≈ )/) : [value];
@@ -22,25 +24,16 @@ export function doubtNote(x) {
   if (!x || x.status === 'usuario') return '';
   const why = doubt(x);
   if (!why && !x.warning) return '';
-  return html`<div class="warn">Dato dudoso${why ? `: ${why}` : ''}. ${x.warning || 'Compruébalo antes de fiarte.'} ${feedbackBtn('⚑ ¿Sabes el bueno? Avisar', 'dato', aboutData(x))}</div>`;
+  return html`<div class="warn">${why ? t('doubt.why', {why}) : t('doubt.title')} ${x.warning || t('doubt.check')} ${feedbackBtn(t('doubt.report'), 'dato', aboutData(x))}</div>`;
 }
 
 /** De qué dato se avisa (para «Sugerir o avisar»): país, nombre y valor con su fuente. */
 export function aboutData(x) {
   const v = x.value == null || x.value === '' ? '' : `: ${x.value}${x.unit ? ' ' + x.unit : ''}`;
-  return [x.country && cname(x.country), (x.label || x.name || x.id || '') + v, x.source_name && `fuente ${x.source_name}`].filter(Boolean).join(' · ');
+  return [x.country && cname(x.country), (x.label || x.name || x.id || '') + v, x.source_name && `fuente ${x.source_name}`].filter(Boolean).join(' · '); // i18n: no (para los administradores)
 }
 
-const FLAG_TEXT = {
-  km: 'Kilómetros estimados en línea recta × 1,25 (se recalculan con OSRM al actualizar con conexión).',
-  ferry: 'Precio de ferri estimado a partir del «desde» de coche o autocaravana, o pendiente: pide cotización para tu vehículo y apúntala en Ruta.',
-  fuel: 'En algún país falta el precio del combustible: se usa tu precio por defecto.',
-  visa: 'Falta el coste de algún visado.',
-  seguro: 'Falta el coste del seguro fronterizo en algún país.',
-  vida: 'Coste de vida sin fuente en algún país: se usan tus valores por defecto.',
-  hotel: 'Precio de hotel sin fuente en algún país: se usa tu precio por defecto por habitación doble (Ajustes).'
-};
-export const warnings = R => html`${R.warn.map(([k, t]) => html`<div class="warn ${k === 'bad' ? 'bad' : ''}">${t}</div>`)}${[...R.flags].map(f => html`<div class="warn info">${FLAG_TEXT[f]}</div>`)}`;
+export const warnings = R => html`${R.warn.map(([k, t]) => html`<div class="warn ${k === 'bad' ? 'bad' : ''}">${t}</div>`)}${[...R.flags].map(f => html`<div class="warn info">${t(`flag.${f}`)}</div>`)}`;
 
 export function bars(rows) {
   const max = Math.max(...rows.map(r => r.v), 1e-9);
@@ -70,7 +63,6 @@ export function readFields(el) {
   return o;
 }
 
-const KM_SRC = {osrm: 'OSRM (rutas reales de OpenStreetMap)', ors: 'OpenRouteService', usuario: 'dato tuyo', estimado: 'estimado: línea recta × 1,25', ferri: 'ferri'};
 /**
  * «¿De dónde sale cada dato?»: todas las cifras que ha usado el cálculo, con su fuente, fecha y estado.
  * only: filtra los datos por categoría (p. ej. ['combustible']); sin él, todos. help: clave de su «?» (helpitems.js).
@@ -81,15 +73,15 @@ export function sourcesTable(R, only, help) {
   const curs = [...new Set(R.visited.map(c => DB.countries[c]?.cur).filter(c => c && c !== 'EUR' && S.live.fx[c]))];
   const kmSrc = {};
   R.legs.forEach(r => { if (r.kmSrc !== 'ferri') kmSrc[r.kmSrc] = (kmSrc[r.kmSrc] || 0) + 1; });
-  const src = x => html`${x.source_type ? html`<b>${x.source_type}</b> · ` : ''}${link(x.url, x.source_name || '—')}${x.consulted ? html` · ${x.consulted}` : ''}${x.reliability ? html` · fiabilidad ${x.reliability}` : ''}`;
-  return html`<details class="card"><summary>¿De dónde sale cada dato? (${used.length + ferries.length + curs.length}) ${help ? hq(help) : ''}</summary>
-  <p class="small muted">Tipo de fuente: A oficial · B organismo internacional · C empresa u operador · D asociación profesional · E experiencia verificable de viajeros · F estimación estadística · U dato tuyo. «usuario» = corregido por ti en Países. «pendiente» = sin dato: se usa tu valor por defecto de Presupuesto.</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>Dato</th><th class="n">Valor</th><th>Estado</th><th>Fuente</th></tr></thead><tbody>
-  ${used.map(d => html`<tr><td>${d.country ? cname(d.country) + ' · ' : ''}${d.label || d.id}</td><td class="n">${d.value === true ? 'Sí' : d.value === false ? 'No' : d.value ?? '—'} ${d.unit || ''}</td><td>${badge(d.status)}</td><td class="small wide">${src(d)}</td></tr>`)}
-  ${ferries.map(r => html`<tr><td>Ferri ${r.A.name} → ${r.B.name}</td><td class="n">${eur(r.ferryEur)}</td><td>${badge(r.ferryHow === 'usuario' ? 'usuario' : 'estimado')}</td><td class="small wide">${r.ferry ? src(r.ferry) : 'sin ferri registrado'}</td></tr>`)}
-  ${curs.map(c => html`<tr><td>Cambio EUR → ${c}</td><td class="n">${S.live.fx[c].rate}</td><td>${badge('confirmado')}</td><td class="small wide">${link(S.live.fx[c].url, S.live.fx[c].src)} · ${S.live.fx[c].date} (automático al abrir con conexión)</td></tr>`)}
-  ${only ? '' : html`<tr><td>Kilómetros de los tramos</td><td class="n">${R.legs.length}</td><td>${badge(kmSrc.estimado ? 'estimado' : 'confirmado')}</td><td class="small wide">${Object.entries(kmSrc).map(([k, n]) => `${n} × ${KM_SRC[k] || k}`).join(' · ')}</td></tr>`}
-  </tbody></table></div><p class="small">${feedbackBtn('⚑ Avisar de un dato erróneo', 'dato')}</p></details>`;
+  const src = x => html`${x.source_type ? html`<b>${x.source_type}</b> · ` : ''}${link(x.url, x.source_name || '—')}${x.consulted ? html` · ${x.consulted}` : ''}${x.reliability ? html` · ${t('u.reliability', {r: x.reliability})}` : ''}`;
+  return html`<details class="card"><summary>${t('src.title', {n: used.length + ferries.length + curs.length})} ${help ? hq(help) : ''}</summary>
+  <p class="small muted">${t('src.types')}</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('src.datum')}</th><th class="n">${t('src.value')}</th><th>${t('src.status')}</th><th>${t('src.source')}</th></tr></thead><tbody>
+  ${used.map(d => html`<tr><td>${d.country ? cname(d.country) + ' · ' : ''}${d.label || d.id}</td><td class="n">${d.value === true ? t('u.yes') : d.value === false ? t('u.no') : d.value ?? '—'} ${d.unit || ''}</td><td>${badge(d.status)}</td><td class="small wide">${src(d)}</td></tr>`)}
+  ${ferries.map(r => html`<tr><td>${t('src.ferry', {a: r.A.name, b: r.B.name})}</td><td class="n">${eur(r.ferryEur)}</td><td>${badge(r.ferryHow === 'usuario' ? 'usuario' : 'estimado')}</td><td class="small wide">${r.ferry ? src(r.ferry) : t('src.noFerry')}</td></tr>`)}
+  ${curs.map(c => html`<tr><td>${t('src.fx', {cur: c})}</td><td class="n">${S.live.fx[c].rate}</td><td>${badge('confirmado')}</td><td class="small wide">${link(S.live.fx[c].url, S.live.fx[c].src)} · ${t('src.fxAuto', {date: S.live.fx[c].date})}</td></tr>`)}
+  ${only ? '' : html`<tr><td>${t('src.km')}</td><td class="n">${R.legs.length}</td><td>${badge(kmSrc.estimado ? 'estimado' : 'confirmado')}</td><td class="small wide">${Object.entries(kmSrc).map(([k, n]) => `${n} × ${has(`km.${k}`) ? t(`km.${k}`) : k}`).join(' · ')}</td></tr>`}
+  </tbody></table></div><p class="small">${feedbackBtn(t('src.report'), 'dato')}</p></details>`;
 }
 
 /**
@@ -97,14 +89,14 @@ export function sourcesTable(R, only, help) {
  * rows: [{label, v}]; unit: texto tras el valor (€, %, €/día). Los negativos (balance) van en rojo.
  */
 export function chart(rows, time, unit) {
-  if (!rows.length) return html`<p class="small muted">Sin datos todavía.</p>`;
+  if (!rows.length) return html`<p class="small muted">${t('chart.empty')}</p>`;
   const max = Math.max(...rows.map(r => Math.abs(r.v)), 1e-9), val = v => `${fmt(v, Math.abs(v) >= 100 ? 0 : 1)} ${unit}`;
   if (!time) return html`<div class="bars">${rows.map(r => html`<div class="b"><span>${r.label}</span><span class="t"><i class="${r.v < 0 ? 'neg' : ''}" style="width:${(Math.abs(r.v) / max * 100).toFixed(1)}%"></i></span><span class="n">${val(r.v)}</span></div>`)}</div>`;
   const W = 100 / rows.length;
-  return html`<svg class="cols" viewBox="0 0 100 50" preserveAspectRatio="none" role="img" aria-label="Gráfico por fecha">${rows.map((r, i) => {
+  return html`<svg class="cols" viewBox="0 0 100 50" preserveAspectRatio="none" role="img" aria-label="${t('chart.byDate')}">${rows.map((r, i) => {
     const h = Math.abs(r.v) / max * 46;
     return html`<rect x="${(i * W + W * 0.1).toFixed(2)}" y="${(48 - h).toFixed(2)}" width="${(W * 0.8).toFixed(2)}" height="${h.toFixed(2)}" class="${r.v < 0 ? 'neg' : ''}"><title>${r.label}: ${val(r.v)}</title></rect>`;
-  })}</svg><div class="cols-x small muted"><span>${rows[0].label}</span><span>máx. ${val(rows.reduce((a, b) => Math.abs(b.v) > Math.abs(a.v) ? b : a).v)}</span><span>${rows.at(-1).label}</span></div>`;
+  })}</svg><div class="cols-x small muted"><span>${rows[0].label}</span><span>${t('chart.max', {v: val(rows.reduce((a, b) => Math.abs(b.v) > Math.abs(a.v) ? b : a).v)})}</span><span>${rows.at(-1).label}</span></div>`;
 }
 
 /**
@@ -121,7 +113,7 @@ export function foldNotes(root, min = 140) {
     const first = p.textContent.match(/^[^]{20,}?[.:;](?=\s)/)?.[0] || p.textContent.slice(0, 90) + '…';
     s.textContent = first + ' ';
     s.append(...qs);
-    s.dataset.more = 'más';
+    s.dataset.more = t('u.more');
     p.replaceWith(d);
     d.append(s, p);
   }

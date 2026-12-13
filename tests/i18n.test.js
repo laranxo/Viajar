@@ -18,7 +18,7 @@ const JS = [...readdirSync(new URL('../js', import.meta.url)).filter(f => f.ends
   ...readdirSync(new URL('../js/views', import.meta.url)).map(f => 'js/views/' + f)];
 
 /** Archivos cuyos textos ya están en locales/. Cada PR de la fase 0 añade los suyos; al final, todos. */
-const DONE = ['js/nav.js', 'js/main.js', 'js/views/calendario.js', 'js/climate.js', 'js/i18n.js', 'js/html.js', 'js/feedback.js'];
+const DONE = ['js/nav.js', 'js/main.js', 'js/views/calendario.js', 'js/climate.js', 'js/i18n.js', 'js/html.js', 'js/feedback.js', 'js/components.js', 'js/views/panel.js', 'js/views/escenarios.js', 'js/views/ruta.js'];
 /** Unidades y símbolos que se escriben igual en todos los idiomas de la app. */
 const UNITS = new Set(['km', 'm', 'mm', 'cm', 'h', 'min', 'W', 'Wh', 'kWh', 'kg', 't', 'l', 'L', 'C', 'km/h', 'l/100', 'Wh/100', 'GPX', 'PWA', 'OSRM', 'OSM', 'ORS']);
 /** Atributos que se leen o se oyen (lectores de pantalla). */
@@ -89,13 +89,14 @@ test('seudolocalización: las pantallas pasadas no enseñan claves ni {valores} 
     fresh();
     assert.equal(t('nav.sec.ruta'), '⟦Ruta⟧');
     const {renderNav} = await import('../js/nav.js');
-    const views = {calendario: await import('../js/views/calendario.js'), sugerir: {view: () => feedbackContent('traduccion')}};
+    const screens = ['calendario', 'panel', 'escenarios', 'ruta'];
+    const views = {...Object.fromEntries(await Promise.all(screens.map(async n => [n, await import(`../js/views/${n}.js`)]))), sugerir: {view: () => feedbackContent('traduccion')}};
     const nav = renderNav('calendario', {calendario: 1, panel: 1, hoy: 1});
     const pages = {nav: nav.tabs + nav.secs, ...Object.fromEntries(Object.entries(views).map(([k, v]) => [k, String(v.view())]))};
     for (const [name, out] of Object.entries(pages)) {
       assert.ok(out.includes('⟦'), `${name}: sin textos traducidos`);
       assert.doesNotMatch(out, /\{\w+\}/, `${name}: {valor} sin rellenar`);
-      const stray = Object.keys(ES).filter(k => out.includes(k) && !/^[\w]+$/.test(k));
+      const stray = Object.keys(ES).filter(k => /\./.test(k) && new RegExp(`(?<![\\w.])${k.replace(/\./g, '\\.')}(?![\\w.])`).test(out));
       assert.deepEqual(stray, [], `${name}: claves a la vista`);
     }
   } finally { useDict('es', ES); }
