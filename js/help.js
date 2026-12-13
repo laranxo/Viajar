@@ -111,7 +111,7 @@ export const HELP = {
   },
   foro: {
     what: 'Foro de la comunidad de viajeros: noticias de la ruta (fronteras, pistas, gasóleo), opiniones e ideas para la app. Necesita conexión.',
-    steps: ['Mira los últimos temas aquí mismo; toca uno para leerlo en el foro.', 'Para escribir, toca «Abrir el foro» y crea una cuenta gratuita.', '«＋ Tema nuevo» abre directamente el formulario de tema nuevo.'],
+    steps: ['Desde cualquier pantalla, el botón 💬 de arriba trae aquí.', 'Mira los últimos temas aquí mismo; toca uno para leerlo en el foro.', 'Para escribir, toca «Abrir el foro» y crea una cuenta gratuita. Se abre el foro completo (leer, responder, crear temas, avisos y, si administras, su panel); con la app instalada sale encima de ella y se vuelve con ✕.', '«＋ Tema nuevo» abre directamente el formulario de tema nuevo.', 'En Fronteras, Países, Mantenimiento, Mapa (sitios útiles), Diario y Ajustes hay un enlace 💬 a la categoría del foro de ese tema.'],
     tips: ['Lo que escribes en el foro es público y lo guarda el servicio del foro (Discourse), no esta app: no pongas datos personales ni dónde duermes si no quieres que se sepa.', 'Lee las normas antes de publicar; un mensaje que las incumpla se denuncia con la bandera del propio mensaje.', 'Sin conexión la pestaña solo avisa: el foro no se guarda en el móvil.']
   },
   guia: null

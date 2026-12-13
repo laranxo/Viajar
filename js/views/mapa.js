@@ -1,6 +1,7 @@
 // Mapa con capas a elegir, buscador de lugares, planificador por paradas y GPX para OsmAnd.
 // Fondos, búsqueda y rutas necesitan conexión; lo demás funciona sin ella.
 import {html} from '../html.js';
+import {askForum} from '../forum.js';
 import {S, DB, scn, journal, cname, allPlaces, save, newScenario, isEurope} from '../model.js';
 import {daysOf, entriesOf} from '../journal.js';
 import {trackPoints, trackSegments, pointText, TRACK_LAYER, OLD_TRACK_LAYER, mapFocus} from '../track.js';
@@ -82,6 +83,7 @@ function sitesCard() {
   if (!R.legs.length) return '';
   const byLeg = sitesOnRoute(R.legs), n = byLeg.reduce((a, l) => a + l.length, 0);
   return html`<h2>Sitios útiles en la ruta</h2>
+  ${askForum('dormir')}
   <div class="card">
     ${siteFilters()}
     ${sitesStatus()}

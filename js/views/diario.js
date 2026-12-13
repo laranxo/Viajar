@@ -1,5 +1,6 @@
 // Diario de viaje: diarios separados, días registrados (se apuntan y corrigen en Hoy), resumen, gráficos configurables y exportación.
 import {html} from '../html.js';
+import {askForum} from '../forum.js';
 import {S, journal, cname, save} from '../model.js';
 import {kpi, options, chart} from '../components.js';
 import {openDay} from './hoy.js';
@@ -53,6 +54,7 @@ export function view() {
 
   ${trackCard(E, D)}
 
+  ${askForum('rutas', 'Cuenta tu viaje en el foro: Rutas y diarios')}
   <h2>Exportar</h2>
   <div class="btns"><button class="sm" data-act="jXlsx">Excel (días, apuntes, países)</button><button class="sm" data-act="jGpx">GPX de la ruta recorrida</button></div>
   <h2>Compartir con otro móvil</h2>
