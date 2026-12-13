@@ -1,5 +1,6 @@
 // Importar gastos antiguos (Excel .xlsx o CSV, por ejemplo exportados de TripCoin) a un diario.
 // Sin DOM: se prueba con node --test. Las columnas se adivinan por su cabecera y el usuario puede corregirlas.
+import {t, labels} from './i18n.js';
 
 /** Campos de un apunte y palabras de cabecera que los delatan (español, inglés y francés). */
 export const FIELDS = {
@@ -15,7 +16,8 @@ export const FIELDS = {
   notes: ['nota', 'notas', 'note', 'notes', 'descripción', 'descripcion', 'description', 'concepto', 'observaciones', 'comment', 'memo'],
   pay: ['pago', 'forma de pago', 'payment', 'payment method', 'método', 'metodo', 'cuenta', 'account', 'wallet'],
 };
-export const FIELD_NAMES = {date: 'Fecha', amount: 'Importe', cur: 'Moneda', rate: 'Cambio (por 1 €)', eur: 'Importe en €', cat: 'Partida', kind: 'Gasto o ingreso', country: 'País', city: 'Lugar', notes: 'Nota', pay: 'Pago'};
+/** Campos que se pueden leer de un archivo, con su nombre en locales/ (imp.f.*). */
+export const FIELD_NAMES = labels('imp.f', ['date', 'amount', 'cur', 'rate', 'eur', 'cat', 'kind', 'country', 'city', 'notes', 'pay']); // i18n: claves imp.f.*
 
 /** Forma de pago reconocida en el texto (efectivo, tarjeta...). */
 const PAY_WORDS = [['efectivo', /efect|cash|liquide|metal/], ['tarjeta', /tarj|card|carte|visa|master/], ['transferencia', /transf|bank|banco|wire/]];
@@ -50,7 +52,7 @@ async function inflate(bytes) {
 async function unzip(buf, want) {
   const u = new Uint8Array(buf), v = new DataView(u.buffer, u.byteOffset, u.byteLength), out = {};
   let e = u.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
-  if (e < 0) throw new Error('No es un .xlsx válido.');
+  if (e < 0) throw new Error(t('imp.badXlsx'));
   let p = v.getUint32(e + 16, true);
   for (let n = v.getUint16(e + 10, true); n--;) {
     const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true);
@@ -72,7 +74,7 @@ const colIndex = ref => [...ref.replace(/\d+/g, '')].reduce((a, c) => a * 26 + c
 export async function readXlsx(buf) {
   const f = await unzip(buf, n => n === 'xl/sharedStrings.xml' || /^xl\/worksheets\/sheet\d+\.xml$/.test(n));
   const sheet = f['xl/worksheets/sheet1.xml'] || Object.entries(f).find(([n]) => n.includes('worksheets'))?.[1];
-  if (!sheet) throw new Error('El .xlsx no tiene hojas.');
+  if (!sheet) throw new Error(t('imp.noSheets'));
   const shared = [...(f['xl/sharedStrings.xml'] || '').matchAll(/<si>([^]*?)<\/si>/g)].map(m => xmlText(m[1]));
   const rows = [];
   for (const [, body] of sheet.matchAll(/<row[^>]*>([^]*?)<\/row>/g)) {

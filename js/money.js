@@ -2,15 +2,14 @@
 // la tuya (Ajustes › Cálculos › Tu moneda). Todas las pantallas formatean el dinero con estas funciones.
 import {S, DB, ccur, fxRate, datum} from './model.js';
 import {fmt} from './util.js';
+import {t} from './i18n.js';
 
 /** Tu moneda de referencia (por defecto, el euro). */
 export const homeCur = () => S?.settings?.homeCur || 'EUR';
 
-/** Monedas que se ofrecen como «tu moneda» además de las de los países de la base, con su nombre. */
-export const CUR_NAMES = {EUR: 'Euro', USD: 'Dólar estadounidense', GBP: 'Libra esterlina', CHF: 'Franco suizo', CAD: 'Dólar canadiense',
-  AUD: 'Dólar australiano', NZD: 'Dólar neozelandés', MXN: 'Peso mexicano', ARS: 'Peso argentino', CLP: 'Peso chileno', COP: 'Peso colombiano',
-  BRL: 'Real brasileño', PEN: 'Sol peruano', UYU: 'Peso uruguayo', SEK: 'Corona sueca', NOK: 'Corona noruega', DKK: 'Corona danesa',
-  PLN: 'Esloti polaco', CZK: 'Corona checa', HUF: 'Forinto húngaro', RON: 'Leu rumano', JPY: 'Yen', ZAR: 'Rand sudafricano'};
+/** Monedas que se ofrecen como «tu moneda» además de las de los países de la base (nombres con util.curName). */
+export const HOME_CURS = ['EUR', 'USD', 'GBP', 'CHF', 'CAD', 'AUD', 'NZD', 'MXN', 'ARS', 'CLP', 'COP', 'BRL', 'PEN', 'UYU', 'SEK', 'NOK', 'DKK',
+  'PLN', 'CZK', 'HUF', 'RON', 'JPY', 'ZAR'];
 
 const sym = c => c === 'EUR' ? '€' : c;
 /** Cantidad con su moneda: «1.234 €», «15,20 MAD». */
@@ -65,9 +64,9 @@ export function rateSource(cur, country) {
   const c = country && ccur(country) === cur ? country : countryOf(cur), r = rate(cur, c);
   if (!r) return null;
   const head = `1 € = ${fmt(r, r < 10 ? 4 : 2)} ${cur}`;
-  if (S.settings.fxMode === 'paralelo' && c && datum(c + '.economia.fx_paralelo')?.value === r) return `${head} · cambio paralelo de la base`;
+  if (S.settings.fxMode === 'paralelo' && c && datum(c + '.economia.fx_paralelo')?.value === r) return `${head} · ${t('fx.src.parallel')}`;
   const live = S.live.fx[cur];
   if (live?.rate === r) return `${head} · ${live.src}, ${live.date}`;
   const b = c && datum(c + '.economia.fx_eur');
-  return b?.value === r ? `${head} · ${b.source_name || 'base de datos'}${b.consulted ? ', ' + b.consulted : ''}` : `${head} · valor de reserva de la app`;
+  return b?.value === r ? `${head} · ${b.source_name || t('fx.src.db')}${b.consulted ? ', ' + b.consulted : ''}` : `${head} · ${t('fx.src.fallback')}`;
 }

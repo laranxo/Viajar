@@ -3,14 +3,14 @@
 import {html} from '../html.js';
 import {hq} from '../helpitems.js';
 import {feedbackBtn} from '../feedback.js';
-import {S, DB, save, setState, applyUserEdits, currencies, cname, NATIONALITIES, natsWithData} from '../model.js';
+import {S, save, setState, applyUserEdits, currencies, NATIONALITIES, natsWithData} from '../model.js';
 import {probeAll, updateFx} from '../online.js';
-import {homeCur, rateSource, CUR_NAMES} from '../money.js';
+import {homeCur, rateSource, HOME_CURS} from '../money.js';
 import {SERVICES} from '../netlog.js';
 import {field} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {SETTINGS} from '../valid.js';
-import {today, toast, download, fmt, fdate} from '../util.js';
+import {today, toast, download, fmt, fdate, curName} from '../util.js';
 import * as store from '../store.js';
 import {errorLog, clearErrors} from '../errors.js';
 import {STATE_VERSION, versionOf} from '../migrate.js';
@@ -26,8 +26,7 @@ const natOptions = cur => {
   return list.map(n => [n, `${NATIONALITIES[n] || n}${has.includes(n) ? '' : ' (sin datos de visado)'}`]);
 };
 /** Monedas para «tu moneda»: las habituales con su nombre y las de los países de la base. */
-const curOptions = () => [...new Set([...Object.keys(CUR_NAMES), ...currencies()])]
-  .map(c => [c, `${c} · ${CUR_NAMES[c] || 'moneda de ' + Object.keys(DB.countries).filter(k => DB.countries[k].cur === c).map(cname).join(', ')}`]);
+const curOptions = () => [...new Set([...HOME_CURS, ...currencies()])].map(c => [c, `${c} · ${curName(c)}`]);
 const DEFAULTS = [['defFuelEur', 'Combustible (€/l)'], ['defFood', 'Comida por persona y día (€)'], ['defCamp', 'Camping por noche (€)'], ['defHotel', 'Hotel, habitación doble por noche (€)'], ['defOther', 'Otros por persona y día (€)']];
 
 export function view() {
