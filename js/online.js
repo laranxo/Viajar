@@ -1,13 +1,14 @@
 // Todo lo que necesita conexión: divisas, km reales, búsqueda de lugares y cálculo de rutas.
 import {S, place, loadDB, save, scn, currencies, journal} from './model.js';
 import {entriesOf, daysOf} from './journal.js';
-import {legKey, legLine, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
+import {legKey, legLine, cachedRoute, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
 import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, BOXES_PER_QUERY, SITE_CORRIDOR, SITE_MAX_DAYS, SITES_SOURCE} from './sites.js';
 import {today, toast, sleep, thin} from './util.js';
 import {tracked, logNet} from './netlog.js';
 import {pendingSegments, trackPoints} from './track.js';
-import {mapsUrl} from './basemap.js';
+import {mapsUrl, reliefUrl} from './basemap.js';
 import {routeProfile, shopKind, SHOP_LABELS} from './vehicles.js';
+import {sampleLine, needsRelief, STEP_KM} from './relief.js';
 import {meteoUrl, parseMeteo, windUrl, dustUrl, parseWind, METEO_DAYS} from './meteo.js';
 
 const net = (key, url, opts) => tracked(S.live, key, url, opts);
@@ -51,10 +52,12 @@ export const AVOID = {'': 'Nada', autopistas: 'Autopistas', peajes: 'Peajes'};
 const AVOID_ORS = {autopistas: 'highways', peajes: 'tollways'}, AVOID_OSRM = {autopistas: 'motorway', peajes: 'toll'};
 /**
  * Ruta por carretera entre dos puntos: OpenRouteService si hay clave y se pide (camión con medidas y peso
- * o turismo, según el vehículo), si no OSRM coche.
+ * o turismo, según el vehículo), si no OSRM coche. Con full, devuelve además la geometría completa («full», sin
+ * guardar) para el perfil de altura: la que se guarda (geom) va reducida a 150 puntos.
  */
-export async function routePair(a, b, engine = 'osrm', avoid = '') {
+export async function routePair(a, b, engine = 'osrm', avoid = '', full = false) {
   const V = S.vehicle, hgv = routeProfile(V) === 'hgv';
+  const out = (km, s, coords, name) => ({km: Math.round(km / 1000), hours: +(s / 3600).toFixed(1), geom: thin(coords), engine: name, ...full && {full: coords}});
   if (engine === 'ors' && S.settings.orsKey) {
     const options = {...hgv && {vehicle_type: 'hgv', profile_params: {restrictions: {
       height: +V.height || 3.5, width: +V.width || 2.5, length: +V.length || 7.5, weight: (+V.mma || 12000) / 1000}}}, ...avoid && {avoid_features: [AVOID_ORS[avoid]]}};
@@ -62,22 +65,68 @@ export async function routePair(a, b, engine = 'osrm', avoid = '') {
     const r = await net('km', ORS(hgv ? 'hgv' : 'car'), {method: 'POST', headers: {'Authorization': S.settings.orsKey, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
     if (!r.ok) throw new Error('OpenRouteService ' + r.status);
     const f = (await r.json()).features[0];
-    return {km: Math.round(f.properties.summary.distance / 1000), hours: +(f.properties.summary.duration / 3600).toFixed(1), geom: thin(f.geometry.coordinates), engine: hgv ? 'ORS camión' : 'ORS turismo'};
+    return out(f.properties.summary.distance, f.properties.summary.duration, f.geometry.coordinates, hgv ? 'ORS camión' : 'ORS turismo');
   }
-  const r = await net('km', `${OSRM}${a.lon},${a.lat};${b.lon},${b.lat}?overview=simplified&geometries=geojson${avoid ? '&exclude=' + AVOID_OSRM[avoid] : ''}`);
+  const r = await net('km', `${OSRM}${a.lon},${a.lat};${b.lon},${b.lat}?overview=${full ? 'full' : 'simplified'}&geometries=geojson${avoid ? '&exclude=' + AVOID_OSRM[avoid] : ''}`);
   if (!r.ok) throw new Error('OSRM ' + r.status);
   const route = (await r.json()).routes?.[0];
   if (!route) throw new Error('Sin ruta por carretera');
-  return {km: Math.round(route.distance / 1000), hours: +(route.duration / 3600).toFixed(1), geom: thin(route.geometry.coordinates), engine: 'OSRM coche'};
+  return out(route.distance, route.duration, route.geometry.coordinates, 'OSRM coche');
 }
 
-/** Calcula los km reales de los tramos del escenario que aún no los tienen. */
+/**
+ * Alturas (m) de los puntos [{lat, lon}], de 100 en 100: Open-Meteo (Copernicus DEM de 90 m, gratis sin clave para
+ * uso no comercial) y, si falla una tanda, OpenTopoData (SRTM de 90 m, como mucho una petición por segundo).
+ * Devuelve {z, src} (src: la fuente o las dos, separadas por «+»). Lanza un error si una tanda falla en las dos.
+ */
+const ELEVATION = [
+  {src: 'open-meteo', wait: 250, url: p => `https://api.open-meteo.com/v1/elevation?latitude=${p.map(x => x.lat).join(',')}&longitude=${p.map(x => x.lon).join(',')}`, pick: j => j.elevation},
+  {src: 'opentopodata', wait: POLITE_DELAY, url: p => `https://api.opentopodata.org/v1/srtm90m?locations=${p.map(x => `${x.lat},${x.lon}`).join('|')}`, pick: j => j.results.map(x => x.elevation)}
+];
+export async function elevations(points) {
+  const z = [], used = new Set();
+  for (let i = 0; i < points.length; i += 100) {
+    const part = points.slice(i, i + 100);
+    let got = null;
+    for (const E of ELEVATION) {
+      try {
+        const r = await net('relief', E.url(part));
+        const v = r.ok && E.pick(await r.json());
+        if (v?.length === part.length) { got = v; used.add(E.src); }
+      } catch { /* la siguiente fuente */ }
+      await sleep(E.wait);
+      if (got) break;
+    }
+    if (!got) throw new Error('sin alturas');
+    z.push(...got.map(v => v == null ? null : Math.round(v)));
+  }
+  return {z, src: [...used].join('+')};
+}
+
+/**
+ * Calcula los km reales y el perfil de altura de los tramos del escenario que aún no los tienen (también los que
+ * tienen km de antes del relieve: el trazado se vuelve a pedir, completo, al mismo servicio y evitando lo mismo, para que
+ * el perfil siga la misma carretera). Si fallan las alturas, el tramo queda con sus km y se reintenta otro día.
+ * Devuelve cuántos tramos tienen km reales nuevos.
+ */
 export async function updateLegs(sc, onProgress) {
-  const todo = sc.legs.filter(l => l.terrain !== 'ferry' && !S.live.osrm[legKey(l)]);
-  let n = 0;
+  const day = today(), todo = sc.legs.filter(l => needsRelief(l, cachedRoute(l), day));
+  let n = 0, k = 0;
   for (const l of todo) {
     const A = place(l.a), B = place(l.b); if (!A || !B) continue;
-    try { S.live.osrm[legKey(l)] = {...await routePair(A, B), date: today()}; n++; onProgress?.(n, todo.length); } catch { /* tramo sin ruta (p. ej. pista) */ }
+    const old = cachedRoute(l), engine = old?.engine?.startsWith('ORS') ? 'ors' : 'osrm';
+    try {
+      const {full, ...route} = await routePair(A, B, engine, old?.avoid || '', true);
+      let relief;
+      try {
+        const {points, km} = sampleLine(full);
+        relief = {...await elevations(points), step: STEP_KM, km, date: day};
+      } catch { relief = {failed: day}; }
+      // un tramo que ya tenía km conserva su trazado y sus km (y los sitios útiles ya descargados para él): solo gana el perfil
+      if (old) old.relief = relief; else S.live.osrm[legKey(l)] = {...route, date: day, relief};
+      if (!old) n++;
+      onProgress?.(++k, todo.length);
+    } catch { /* tramo sin ruta (p. ej. pista) */ }
     await sleep(POLITE_DELAY);
   }
   return n;
@@ -325,14 +374,16 @@ export async function probeAll() {
     shops: () => net('shops', OVERPASS[0].replace('interpreter', 'status')),
     sites: () => net('sites', OVERPASS[0].replace('interpreter', 'status')),
     meteo: () => net('meteo', windUrl([{lat: 35.78, lon: -5.81}])),
+    relief: () => net('relief', ELEVATION[0].url([{lat: 35.78, lon: -5.81}])),
     dust: () => net('dust', dustUrl([{lat: 35.78, lon: -5.81}])),
     search: () => net('search', `${NOMINATIM}search?format=jsonv2&limit=1&q=Rabat`),
     maps: () => fetch(mapsUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'maps', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? ': aún no se han generado' : '')); return r; }),
+    shade: () => fetch(reliefUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'shade', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? ': aún no se ha generado' : '')); return r; }),
     tiles: () => fetch('https://tile.openstreetmap.org/5/15/12.png', {mode: 'no-cors', cache: 'no-store'}).then(r => { logNet(S.live, 'tiles', true); return r; })
   };
   let ok = 0;
   for (const [k, f] of Object.entries(tries)) {
-    try { const r = await f(); if (r.ok || r.type === 'opaque') ok++; } catch (e) { if (k === 'tiles' || k === 'db' || k === 'maps') logNet(S.live, k, false, e.message); }
+    try { const r = await f(); if (r.ok || r.type === 'opaque') ok++; } catch (e) { if (['tiles', 'db', 'maps', 'shade'].includes(k)) logNet(S.live, k, false, e.message); }
   }
   await save();
   return ok;

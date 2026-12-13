@@ -1,52 +1,60 @@
-// Mapa propio: recortes por país del mapa base de Protomaps (datos de OpenStreetMap, licencia ODbL),
-// publicados por .github/workflows/mapas.yml en un repositorio de datos gratuito de Hugging Face (fuera de
-// GitHub Pages, que admite sitios de 1 GB como mucho). Con conexión se leen por partes desde allí;
-// descargados, quedan enteros en el móvil y funcionan sin cobertura. Nada de teselas de terceros guardadas.
+// Mapa propio: recortes por país del mapa base de Protomaps (datos de OpenStreetMap, licencia ODbL) y, aparte, el
+// sombreado de relieve por zona (Copernicus DEM), publicados por .github/workflows/mapas.yml y relieve.yml en
+// repositorios de datos gratuitos de Hugging Face (fuera de GitHub Pages, que admite sitios de 1 GB como mucho).
+// Con conexión se leen por partes desde allí; descargados, quedan enteros en el móvil y funcionan sin cobertura.
+// Nada de teselas de terceros guardadas. Cada juego («set»: 'maps' o 'relief') tiene su dirección y su índice.
 import {logNet} from './netlog.js';
 import {S} from './model.js';
 import {space} from './store.js';
 
 /** Dirección por defecto de los mapas publicados. Se puede cambiar en Ajustes por si un día se mudan. */
 export const MAPS_URL = 'https://huggingface.co/datasets/Laranxo/viajar-mapas/resolve/main/';
-/** Dirección en uso (ajuste del usuario o la de por defecto), absoluta y terminada en «/». */
-export const mapsUrl = () => new URL(S.settings.mapsUrl || MAPS_URL, location.href).href.replace(/\/*$/, '/');
+/** Dirección por defecto del sombreado de relieve (tools/relieve.json), también editable en Ajustes. */
+export const RELIEF_URL = 'https://huggingface.co/datasets/Laranxo/viajar-relieve/resolve/main/';
 // Las copias del móvil se guardan con claves locales fijas: siguen valiendo aunque cambie la dirección.
-const LOCAL = 'maps/', CACHE = 'xeito-maps-v1';
+// net: clave del comprobador de conexiones (netlog.js)
+const SETS = {maps: {url: () => S.settings.mapsUrl || MAPS_URL, local: 'maps/', net: 'maps'}, relief: {url: () => S.settings.reliefUrl || RELIEF_URL, local: 'relief/', net: 'shade'}};
+const CACHE = 'xeito-maps-v1';
+/** Dirección en uso de un juego (ajuste del usuario o la de por defecto), absoluta y terminada en «/». */
+const setUrl = set => new URL(SETS[set].url(), location.href).href.replace(/\/*$/, '/');
+export const mapsUrl = () => setUrl('maps');
+export const reliefUrl = () => setUrl('relief');
 export const ATTRIBUTION = 'Mapa © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a> (ODbL) · <a href="https://protomaps.com">Protomaps</a>';
+export const RELIEF_ATTRIBUTION = 'Relieve: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018 (Copernicus, UE y ESA)';
 
-/** Índice de mapas publicados ({build, generated, countries: {MA: {name, file, bytes, maxzoom, bbox}}}) o null si aún no hay. */
-export async function mapIndex() {
+/** Índice publicado ({generated, countries: {MA: {name, file, bytes, maxzoom, bbox}}}) o null si aún no hay. */
+export async function mapIndex(set = 'maps') {
   try {
-    const r = await fetch(mapsUrl() + 'index.json', {cache: 'no-cache'});
+    const r = await fetch(setUrl(set) + 'index.json', {cache: 'no-cache'});
     if (r.ok) return await r.json();
   } catch { /* sin red: la copia guardada al descargar */ }
-  const hit = await (await caches.open(CACHE)).match(LOCAL + 'index.json');
+  const hit = await (await caches.open(CACHE)).match(SETS[set].local + 'index.json');
   return hit ? hit.json() : null;
 }
 
-/** Países con el mapa guardado en el móvil. */
-export async function savedMaps() {
-  const keys = await (await caches.open(CACHE)).keys();
-  return keys.map(k => new URL(k.url).pathname.split('/').pop()).filter(f => f.endsWith('.pmtiles')).map(f => f.replace('.pmtiles', ''));
+/** Zonas o países con el archivo guardado en el móvil. */
+export async function savedMaps(set = 'maps') {
+  const keys = await (await caches.open(CACHE)).keys(), dir = '/' + SETS[set].local;
+  return keys.map(k => new URL(k.url).pathname).filter(p => p.includes(dir) && p.endsWith('.pmtiles')).map(p => p.split('/').pop().replace('.pmtiles', ''));
 }
 
-/** Descarga entera del mapa de un país; onProgress(0..1). Comprueba antes que quepa y guarda el archivo
- * a medida que llega (sin juntarlo en memoria: los mapas pasan de 80 MB y en móviles modestos cerrarían la app). */
-export async function downloadMap(info, onProgress = () => {}) {
+/** Descarga entera del mapa (o del relieve) de una zona; onProgress(0..1). Comprueba antes que quepa y guarda el
+ * archivo a medida que llega (sin juntarlo en memoria: los mapas pasan de 80 MB y en móviles modestos cerrarían la app). */
+export async function downloadMap(info, onProgress = () => {}, set = 'maps') {
   const sp = await space();
   if (sp && sp.free < info.bytes * 1.1) throw new Error(`no cabe: hacen falta ${Math.ceil(info.bytes / 1e6)} MB y quedan ${Math.floor(sp.free / 1e6)} MB libres para la app`);
-  const r = await fetch(mapsUrl() + info.file, {cache: 'no-store'});
-  logNet(S.live, 'maps', r.ok, r.ok ? '' : 'HTTP ' + r.status);
+  const r = await fetch(setUrl(set) + info.file, {cache: 'no-store'});
+  logNet(S.live, SETS[set].net, r.ok, r.ok ? '' : 'HTTP ' + r.status);
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const total = +r.headers.get('content-length') || info.bytes;
   let got = 0;
   const body = r.body.pipeThrough(new TransformStream({transform(chunk, out) { got += chunk.length; onProgress(Math.min(1, got / total)); out.enqueue(chunk); }}));
-  const cache = await caches.open(CACHE);
-  await cache.put(LOCAL + info.file, new Response(body, {headers: {'content-type': 'application/octet-stream'}}));
-  const idx = await mapIndex(); // el índice va con los mapas, para encontrarlos sin red
-  if (idx) await cache.put(LOCAL + 'index.json', new Response(JSON.stringify(idx), {headers: {'content-type': 'application/json'}}));
+  const cache = await caches.open(CACHE), local = SETS[set].local;
+  await cache.put(local + info.file, new Response(body, {headers: {'content-type': 'application/octet-stream'}}));
+  const idx = await mapIndex(set); // el índice va con los mapas, para encontrarlos sin red
+  if (idx) await cache.put(local + 'index.json', new Response(JSON.stringify(idx), {headers: {'content-type': 'application/json'}}));
 }
-export const removeMap = async info => (await caches.open(CACHE)).delete(LOCAL + info.file);
+export const removeMap = async (info, set = 'maps') => (await caches.open(CACHE)).delete(SETS[set].local + info.file);
 
 /**
  * Lectura por rangos que sigue la redirección una sola vez: Hugging Face manda cada archivo a una dirección
@@ -81,16 +89,17 @@ class RedirectedSource {
 }
 
 /** Fuente PMTiles: la copia del móvil si existe (lee trozos del archivo), si no la web por rangos. */
-async function source(c, info) {
-  const hit = await (await caches.open(CACHE)).match(LOCAL + info.file);
+async function source(c, info, set = 'maps') {
+  const hit = await (await caches.open(CACHE)).match(SETS[set].local + info.file);
   if (hit) {
     // El archivo se lee la primera vez que se pide una tesela suya: solo ocupan memoria los mapas que se ven
     // (cada uno puede pasar de 80 MB y iOS cierra la app si usa demasiada).
     let blob = null;
-    return new window.pmtiles.PMTiles({getKey: () => c, getBytes: async (offset, length) => ({data: await (await (blob ??= hit.blob())).slice(offset, offset + length).arrayBuffer()})});
+    return new window.pmtiles.PMTiles({getKey: () => set + c, getBytes: async (offset, length) => ({data: await (await (blob ??= hit.blob())).slice(offset, offset + length).arrayBuffer()})});
   }
-  return navigator.onLine ? new window.pmtiles.PMTiles(new RedirectedSource(mapsUrl() + info.file)) : null;
+  return navigator.onLine ? new window.pmtiles.PMTiles(new RedirectedSource(setUrl(set) + info.file)) : null;
 }
+const bounds = b => [[b[1], b[0]], [b[3], b[2]]];
 
 /** Capa de Leaflet con todos los países disponibles (los descargados aunque no haya red). */
 export async function ownBaseLayer(L, index) {
@@ -98,7 +107,21 @@ export async function ownBaseLayer(L, index) {
   if (!index || !window.protomapsL || !window.pmtiles) return group;
   for (const [c, info] of Object.entries(index.countries)) {
     const url = await source(c, info);
-    if (url) group.addLayer(window.protomapsL.leafletLayer({url, flavor: 'light', lang: 'es', maxDataZoom: info.maxzoom, attribution: ATTRIBUTION, bounds: [[info.bbox[1], info.bbox[0]], [info.bbox[3], info.bbox[2]]]}));
+    if (url) group.addLayer(window.protomapsL.leafletLayer({url, flavor: 'light', lang: 'es', maxDataZoom: info.maxzoom, attribution: ATTRIBUTION, bounds: bounds(info.bbox)}));
+  }
+  return group;
+}
+
+/**
+ * Capa de sombreado de relieve: una por zona (las descargadas aunque no haya red), en el panel «pane» del mapa,
+ * que la pinta en modo multiplicar (el blanco del llano no tapa nada). Pasado su zoom máximo se amplían sus teselas.
+ */
+export async function reliefLayer(L, index, pane) {
+  const group = L.layerGroup();
+  if (!index || !window.pmtiles?.leafletRasterLayer) return group;
+  for (const [c, info] of Object.entries(index.countries)) {
+    const src = await source(c, info, 'relief');
+    if (src) group.addLayer(window.pmtiles.leafletRasterLayer(src, {pane, maxNativeZoom: info.maxzoom, maxZoom: 19, bounds: bounds(info.bbox), attribution: RELIEF_ATTRIBUTION}));
   }
   return group;
 }
