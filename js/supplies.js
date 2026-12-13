@@ -1,4 +1,4 @@
-// Agua y víveres: autonomía en el tramo más largo sin dónde reponer, igual que con el gasóleo.
+// Agua y víveres: autonomía en el tramo más largo sin dónde reponer, igual que con el combustible.
 
 /**
  * Agua por persona y día si no pones la tuya: mínimo del Manual Esfera (beber 2,5-3 + aseo básico 2-6 + cocina 3-6 = 7,5-15 l).
@@ -8,7 +8,7 @@ export const WATER_PP_DAY = 7.5;
 export const WATER_SRC = {name: 'Manual Esfera 2018, tabla de necesidades básicas de agua para sobrevivir', url: 'https://spherestandards.org/handbook/', type: 'B'};
 
 /**
- * Necesidades en el tramo más largo sin lugar seguro de la ruta (los mismos puntos que para el gasóleo).
+ * Necesidades en el tramo más largo sin lugar seguro de la ruta (los mismos puntos que para el combustible).
  * kmDay: km que se hacen al día de media en el escenario. Devuelve null si no hay tramo largo.
  */
 export function supplyNeeds(R, V) {

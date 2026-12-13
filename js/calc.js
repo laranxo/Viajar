@@ -8,13 +8,14 @@ import {maintWarnings} from './maint.js';
 import {docWarnings} from './docs.js';
 import {safetyWarnings} from './safety.js';
 import {supplyNeeds, supplyWarnings} from './supplies.js';
+import {fuelKey, vehicleWarnings} from './vehicles.js';
 
 /** No se proponen repostajes menores que esto si se llega con margen a la siguiente parada. */
 export const MIN_REFUEL_L = 40;
 
-/** Precio del gasóleo en un lugar, en €/l, con el estado del dato. */
-export function dieselEur(pl, mult = 1) {
-  const c = pl.country, d = datum(c + '.combustible.gasoleo');
+/** Precio del combustible (el del vehículo activo si no se dice otro) en un lugar, en €/l, con el estado del dato. */
+export function fuelEur(pl, mult = 1, fuel = S.vehicle.fuel) {
+  const c = pl.country, d = datum(`${c}.combustible.${fuelKey(fuel)}`);
   let local = d && d.status !== 'pendiente' ? d.value : null, flag = d ? d.status : 'pendiente';
   if (local != null && pl.region === 'sahara') {
     const f = val('MA.combustible.factor_sahara');
@@ -69,7 +70,7 @@ export function simulateFuel(legs, stops, cap, reserve, fuel, mode = 'opt') {
 }
 
 /**
- * Dónde se puede repostar a lo largo de la ruta y el tramo más largo sin gasóleo seguro.
+ * Dónde se puede repostar a lo largo de la ruta y el tramo más largo sin combustible seguro.
  * Cuentan como seguros el inicio de cada tramo con gasolinera (lugar sin «fuel: false» ni «escaso»)
  * y las gasolineras conocidas a menos de 15 km del trazado con gasóleo «sí». Las dudosas se listan pero no cuentan.
  */
@@ -129,8 +130,9 @@ export function compute(sc, hk = 'pro') {
 
   /* Combustible */
   const cap = sum(V.tanks), reserve = +V.reserve || 0, fuel0 = Math.min(+st.initialFuel || 0, cap);
-  const stops = legs.map(r => r.l.terrain === 'ferry' || r.A.fuel === false ? null : dieselEur(r.A, H.fuel));
+  const stops = legs.map(r => r.l.terrain === 'ferry' || r.A.fuel === false ? null : fuelEur(r.A, H.fuel));
   const fuelGap = fuelGaps(legs, stops);
+  warn.push(...vehicleWarnings(V, legs, fuelGap));
   const usable = cap - reserve;
   if (fuelGap.max) {
     const g = fuelGap.max, txt = `${g.from} → ${g.to}: ${fmt(g.km)} km sin gasolinera segura conocida (${fmt(g.liters)} l; capacidad útil ${fmt(usable)} l).`;
@@ -229,7 +231,7 @@ function borderWarnings(a, b, warn) {
   if (bs.status === 'desconocida') warn.push(['warn', `Frontera ${cname(a)}–${cname(b)}: sin datos. Verificar antes de planificar.`]);
 }
 
-/** Ahorro de la estrategia optimizada; el gasóleo sobrante se valora al último precio para comparar en igualdad. */
+/** Ahorro de la estrategia optimizada; el combustible sobrante se valora al último precio para comparar en igualdad. */
 function compareFuel(opt, base, stops) {
   const lastPrice = (stops.filter(Boolean).at(-1) || {eur: S.settings.defFuelEur}).eur;
   const net = s => s.cost - s.fuelEnd * lastPrice;
@@ -320,7 +322,7 @@ export function sensitivity(sc) {
   const probe = (lab, apply) => { const undo = apply(); out.push({lab, d: compute(sc).total - t0}); undo(); };
   const scale = (obj, k) => () => { const v = obj[k]; obj[k] = v * 1.1; return () => { obj[k] = v; }; };
   probe('Consumo', scale(V, 'cons'));
-  probe('Precio gasóleo', scale(H, 'fuel'));
+  probe('Precio combustible', scale(H, 'fuel'));
   probe('Kilómetros', scale(H, 'km'));
   probe('Gastos de vida', scale(H, 'life'));
   probe('Ocupantes', scale(V, 'occupants'));

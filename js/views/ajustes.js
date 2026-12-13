@@ -16,7 +16,7 @@ import {THEMES, getTheme, setTheme} from '../theme.js';
 import {MAPS_URL} from '../basemap.js';
 
 /** Valores que el cálculo usa cuando la base no tiene el dato del país (clave en S.settings, etiqueta). */
-const DEFAULTS = [['defFuelEur', 'Gasóleo (€/l)'], ['defFood', 'Comida por persona y día (€)'], ['defCamp', 'Pernocta por noche (€)'], ['defOther', 'Otros por persona y día (€)']];
+const DEFAULTS = [['defFuelEur', 'Combustible (€/l)'], ['defFood', 'Comida por persona y día (€)'], ['defCamp', 'Pernocta por noche (€)'], ['defOther', 'Otros por persona y día (€)']];
 
 export function view() {
   const st = S.settings;
@@ -30,7 +30,7 @@ export function view() {
   <p class="small muted">Si falta el dato de un país, se usan estos valores y la app lo avisa en el Presupuesto.</p>
   <div class="card row">${DEFAULTS.map(([k, l]) => field(k, l, st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}</div>
   <h2>Servicios en línea</h2>
-  <div class="card row">${field('orsKey', 'Clave gratuita de OpenRouteService (ruta de camión en Mapa)', st.orsKey, 'text', [], 'data-ch="orsKey" placeholder="pega aquí tu clave"')}
+  <div class="card row">${field('orsKey', 'Clave gratuita de OpenRouteService (rutas en Mapa según tu vehículo)', st.orsKey, 'text', [], 'data-ch="orsKey" placeholder="pega aquí tu clave"')}
     ${field('mapsUrl', 'Dirección de los mapas propios (vacío: la de la app)', st.mapsUrl, 'url', [], `data-ch="mapsUrl" placeholder="${MAPS_URL}"`)}</div>
   <details class="card"><summary>Estado de las conexiones · ${netSummary()}</summary>${netTable()}
     <div class="btns"><button class="sm" data-act="probe">Probar conexiones ahora</button></div></details>

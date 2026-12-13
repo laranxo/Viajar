@@ -30,7 +30,7 @@ export function view() {
     ${kpi(eur(M.spent), `gastado en ${M.days} días`)}${kpi(eur(M.perDay), 'media por día')}
     ${M.earned ? kpi(eur(M.earned), 'ingresos') : ''}${M.earned ? kpi(eur(M.balance), 'balance') : ''}
     ${kpi(fmt(M.km) + ' km', `${fmt(M.kmPerDay)} km/día`)}${kpi(M.perKm != null ? eur(M.perKm, 2) : '—', 'gasto por km')}
-    ${kpi(M.fuelPerKm != null ? eur(M.fuelPerKm, 3) : '—', 'gasóleo por km')}${M.cash ? kpi(eur(M.cash), 'en efectivo') : ''}
+    ${kpi(M.fuelPerKm != null ? eur(M.fuelPerKm, 3) : '—', 'combustible por km')}${M.cash ? kpi(eur(M.cash), 'en efectivo') : ''}
   </div>
   ${dayByDay(E, D)}
   ${Object.keys(M.nights).length ? html`<p class="small">Noches: ${Object.entries(M.nights).map(([k, n]) => `${SLEEP[k] || k} ${n}`).join(' · ')}</p>` : ''}
@@ -75,18 +75,18 @@ function trackCard(E, D) {
   <div class="btns"><button class="sm pri" data-act="jTrace">Trazar por carretera</button><a class="btn sm" href="#mapa" data-act="jTrackMap">Ver en el mapa</a></div>`;
 }
 
-/** Día a día: gasto, gasóleo, km y l/100 km de cada día, con las medias de todo el viaje y de la última semana. */
+/** Día a día: gasto, combustible, km y l/100 km de cada día, con las medias de todo el viaje y de la última semana. */
 function dayByDay(E, D) {
   const rows = daily(E, D);
   if (!rows.length) return '';
   const A = averages(rows), W = averages(rows.slice(-7)), C = realConsumption(E);
   return html`<div class="kpis">
-    ${kpi(eur(W.perDay), `por día, últimos ${W.days} días`)}${kpi(fmt(A.litersPerDay, 1) + ' l', 'gasóleo por día')}
+    ${kpi(eur(W.perDay), `por día, últimos ${W.days} días`)}${kpi(fmt(A.litersPerDay, 1) + ' l', 'combustible por día')}
     ${kpi(C.overall ? fmt(C.overall.l100, 1) : '—', C.overall ? 'l/100 km reales (lleno a lleno)' : 'l/100 km: faltan 2 llenos con km')}
     ${A.maxDay ? kpi(eur(A.maxDay.eur), `día más caro · ${A.maxDay.date}`) : ''}
   </div>
   <details class="card"><summary>Día a día (${rows.length})</summary>
-  <div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th class="n">Gasto</th><th class="n">Gasóleo</th><th class="n">Km</th><th class="n">l/100 km</th></tr></thead><tbody>
+  <div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th class="n">Gasto</th><th class="n">Combustible</th><th class="n">Km</th><th class="n">l/100 km</th></tr></thead><tbody>
   ${[...rows].reverse().map(r => html`<tr><td>${r.date}</td><td class="n">${eur(r.eur)}</td><td class="n">${r.liters ? fmt(r.liters, 1) + ' l' : '—'}</td><td class="n">${r.km != null ? fmt(r.km) : '—'}</td><td class="n">${r.l100 != null ? fmt(r.l100, 1) : '—'}</td></tr>`)}
   </tbody></table></div></details>`;
 }
@@ -147,7 +147,7 @@ on('click', 'jXlsx', () => {
       ...daysWithKm(D).map(d => [d.date, d.odo, d.km, cname(d.country), SLEEP[d.place?.kind] || '', d.place?.name || '', d.place?.lat, d.place?.lon, d.notes || ''])]},
     {name: 'Apuntes', rows: [['Fecha', 'Tipo', 'Partida', 'País', 'Ciudad', 'Importe', 'Moneda', 'Cambio (por 1 €)', 'Euros', 'Forma de pago', 'Litros', 'Cuentakilómetros', 'Observaciones'],
       ...[...E].sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(e => [e.date, e.kind === 'ingreso' ? 'Ingreso' : 'Gasto', catName(e, st), cname(e.country), e.city || '', e.amount, e.cur, e.rate, e.eur, PAY[e.pay] || '', e.liters, e.odo, e.notes || ''])]},
-    {name: 'Por país', rows: [['País', 'Días', 'Gastado (€)', '€/día', 'Km', '€/km', 'Gasóleo €/km', 'l/100 km'],
+    {name: 'Por país', rows: [['País', 'Días', 'Gastado (€)', '€/día', 'Km', '€/km', 'Combustible €/km', 'l/100 km'],
       ...M.byCountry.map(x => [cname(x.c), x.days, x.spent, x.perDay, x.km, x.perKm, x.fuelPerKm, x.l100])]}
   ]);
   download(fileName(J, 'xlsx'), book, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
