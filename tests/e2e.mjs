@@ -335,6 +335,23 @@ try {
     assert.equal(await count(), before);
   });
 
+  await ok('sincronizar: recibir los datos de otro móvil los junta y «Deshacer» lo deja como estaba', async () => {
+    await go('ajustes');
+    const count = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.length), before = await count();
+    const pkg = await page.evaluate(async () => {
+      const {S} = await import('./js/model.js'), {pack} = await import('./js/sync.js');
+      const other = structuredClone(S); other.sync = {me: 'otro', name: 'Bea', peers: {}};
+      other.expenses = [...other.expenses, {id: 'e2e-bea', journal: S.journalId, kind: 'gasto', date: '2027-01-11', country: 'MA', cat: 'vida', amount: 7, cur: 'EUR', eur: 7}];
+      return pack(other).pkg;
+    });
+    await page.setInputFiles('#sync_in', {name: 'sync.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(pkg))});
+    await page.waitForFunction(() => /Primera vez con Bea/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
+    assert.equal(await count(), before + 1);
+    assert.match(await page.textContent('main'), /Bea: recibido el/);
+    await page.click('[data-act=backupUndo]'); await page.waitForTimeout(400);
+    assert.equal(await count(), before);
+  });
+
   await ok('errores visibles: un fallo se avisa y queda apuntado en Ajustes', async () => {
     await go('ajustes');
     assert.match(await page.textContent('#stInfo'), /Datos protegidos|podría borrar/);

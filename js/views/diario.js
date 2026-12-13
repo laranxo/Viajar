@@ -7,7 +7,7 @@ import {S, journal, cname, save} from '../model.js';
 import {kpi, options, chart} from '../components.js';
 import {openDay} from './hoy.js';
 import {on, commit, render} from '../events.js';
-import {$, fmt, fdate, today, uid, toast, download, geoUrl} from '../util.js';
+import {$, fmt, fdate, today, uid, toast, download, geoUrl, shareFile} from '../util.js';
 import {eur} from '../money.js';
 import {GROUPS, METRICS, KINDS, SLEEP, INCOME_CATS, PAY, expenseCats, catName, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, daily, averages} from '../journal.js';
 import {realConsumption} from '../consumo.js';
@@ -182,11 +182,8 @@ on('click', 'jTrackMap', () => {
 
 /* ---------- Compartir entre móviles ---------- */
 on('click', 'jShare', async () => {
-  const J = journal(), name = fileName(J, 'json'), text = JSON.stringify(packJournal(J.id));
-  const file = new File([text], name, {type: 'application/json'});
-  // en Android abre el menú de compartir (WhatsApp, correo…); si no se puede, se descarga
-  if (navigator.canShare?.({files: [file]})) { try { await navigator.share({files: [file], title: J.name}); return; } catch (e) { if (e.name === 'AbortError') return; } } // i18n: no (nombre del error)
-  download(name, text, 'application/json');
+  const J = journal();
+  await shareFile(fileName(J, 'json'), JSON.stringify(packJournal(J.id)), J.name);
 });
 on('change', 'jMerge', async el => {
   const f = el.files[0]; if (!f) return;

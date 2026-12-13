@@ -1,0 +1,133 @@
+// Sincronizar un perfil entre dos móviles por archivo (WhatsApp, Quick Share, Bluetooth, correo…), sin servidor
+// y sin conexión. Cada envío lleva el perfil entero; quien lo recibe lo junta con el suyo comparando los dos con
+// la última versión que ambos tenían en común (la «base»): así se sabe quién cambió o borró cada cosa.
+//  - Cambió solo uno: gana su cambio. Borró uno y el otro no lo tocó: se borra.
+//  - Cambiaron los dos lo mismo: se junta campo a campo; si chocan en el mismo campo, se queda lo de este móvil.
+//  - Borró uno y el otro lo cambió: se conserva (nunca se pierde un cambio por un borrado).
+//  - La primera vez no hay base: solo se añade lo que falta, nada se borra ni se cambia.
+// La base es la copia que este móvil mandó y el otro confirma haber juntado (ack), así que dos envíos que se
+// cruzan no se toman por borrados. Sin DOM: se prueba con node --test.
+import {uid, today} from './util.js';
+import {t} from './i18n.js';
+import {migrate, versionOf, STATE_VERSION} from './migrate.js';
+
+export const TYPE = 'xeito-sync';
+/** Lo que no viaja: ajustes del móvil, datos en línea, lo que cada uno tiene elegido en pantalla y el propio registro. */
+const SKIP_TOP = new Set(['live', 'sync', 'active', 'vehicleId', 'journalId']);
+/** Clave del almacén con los envíos guardados (es de cada perfil). */
+export const SENT = 'sync:sent';
+const SKIP_SETTINGS = new Set(['orsKey', 'mapsUrl', 'offlineZones', 'mapBase', 'mapLayers', 'mapLayersAll', 'charts', 'hiddenTabs']);
+/** Envíos de este móvil que se guardan para usarlos de base (los más recientes). */
+const KEEP_SENT = 5;
+/** Listas en las que un registro igual salvo el id es el mismo (los escenarios y el vehículo de ejemplo de cada móvil). */
+const DEDUPE = new Set(['scenarios', 'vehicles']);
+
+const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
+const isRecords = a => Array.isArray(a) && a.length > 0 && a.every(x => isObj(x) && x.id != null);
+/** Texto de un valor con las claves ordenadas: dos objetos iguales con las claves en otro orden son iguales. */
+const canon = x => JSON.stringify(x, (k, v) => isObj(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a > b) - (a < b))) : v);
+const same = (a, b) => canon(a) === canon(b);
+const sameButId = (a, b) => same({...a, id: 0}, {...b, id: 0});
+
+/** Lo que viaja de un estado: copia sin lo que es de cada móvil ni las fotos. */
+export function payload(st) {
+  const o = {};
+  for (const [k, v] of Object.entries(st)) if (!SKIP_TOP.has(k)) o[k] = structuredClone(v);
+  o.settings = Object.fromEntries(Object.entries(o.settings || {}).filter(([k]) => !SKIP_SETTINGS.has(k)));
+  return o;
+}
+
+/** Registro de sincronización del perfil: quién soy (me), mi nombre en los envíos (name) y qué sé de cada compañero. */
+export const syncInfo = st => (st.sync ??= {me: 'm' + uid() + uid(), peers: {}});
+
+/**
+ * Prepara el archivo para enviar a cualquier compañero. `sent` es lo guardado de envíos anteriores
+ * ({id: {date, data}}); se devuelve el paquete y lo que hay que guardar (con este envío y sin los viejos).
+ */
+export function pack(st, sent = {}) {
+  const me = syncInfo(st), name = me.name || '', id = 's' + uid() + uid(), data = payload(st);
+  const ack = Object.fromEntries(Object.entries(me.peers).filter(([, p]) => p.lastIn).map(([k, p]) => [k, p.lastIn]));
+  const keep = {...sent, [id]: {date: today(), data}};
+  const ids = Object.keys(keep);
+  for (const old of ids.slice(0, Math.max(0, ids.length - KEEP_SENT))) delete keep[old];
+  me.outDate = today();
+  return {pkg: {type: TYPE, v: 1, from: me.me, name, id, date: today(), ack, data}, sent: keep};
+}
+
+/** Motivo por el que un archivo no es un envío de sincronización, o '' si lo es. */
+export function syncProblem(o, st) {
+  if (!isObj(o) || o.type !== TYPE) return t('sync.notSync');
+  if (o.v > 1 || versionOf(o.data) > STATE_VERSION) return t('sync.newer');
+  if (o.from === st.sync?.me) return t('sync.mine');
+  if (!isObj(o.data)) return t('sync.notSync');
+  return '';
+}
+
+/**
+ * Junta un valor de tres versiones: mío (m), suyo (s) y base (b). Sin base (hasBase false) solo se añade lo que
+ * falta. `n` cuenta los registros añadidos, cambiados y borrados, y los campos en los que chocan los dos (kept).
+ */
+function merge3(m, s, b, n, hasBase, key = '') {
+  if (same(m, s)) return m;
+  if (m === undefined) return s;
+  if (isObj(m) && isObj(s)) return mergeObj(m, s, isObj(b) ? b : {}, n, hasBase);
+  if (Array.isArray(m) && Array.isArray(s) && (isRecords(m) || isRecords(s))) return mergeRecords(m, s, Array.isArray(b) ? b : [], n, hasBase, DEDUPE.has(key));
+  if (!hasBase) return m; // sin base no se sabe quién cambió: se queda lo de aquí
+  if (same(m, b)) return s; // solo cambió el otro
+  if (!same(s, b)) n.kept++; // los dos lo cambiaron, cada uno a su manera
+  return m;
+}
+function mergeObj(m, s, b, n, hasBase) {
+  const out = {};
+  for (const k of new Set([...Object.keys(m), ...Object.keys(s)])) {
+    const inB = hasBase && k in b;
+    let v;
+    if (k in m && k in s) v = merge3(m[k], s[k], b[k], n, inB, k);
+    else if (k in m) v = inB && same(m[k], b[k]) ? undefined : m[k]; // el otro la quitó y aquí no se tocó: fuera
+    else v = inB && same(s[k], b[k]) ? undefined : s[k]; // la quité yo: sigue quitada salvo que el otro la cambiara
+    if (v !== undefined) out[k] = v;
+  }
+  return out;
+}
+/** Listas de registros con id (gastos, días, escenarios, vehículos…): uno a uno por id. */
+function mergeRecords(m, s, b, n, hasBase, dedupe) {
+  const M = new Map(m.map(x => [x.id, x])), Sx = new Map(s.map(x => [x.id, x])), B = new Map(hasBase ? b.map(x => [x.id, x]) : []);
+  const out = [];
+  for (const x of m) {
+    const y = Sx.get(x.id), base = B.get(x.id);
+    if (y) { const r = merge3(x, y, base, n, !!base); if (!same(r, x)) n.changed++; out.push(r); }
+    else if (base && same(x, base)) n.removed++; // el otro lo borró y aquí no se tocó
+    else out.push(x);
+  }
+  for (const y of s) {
+    if (M.has(y.id)) continue;
+    const base = B.get(y.id);
+    if (base) { if (!same(y, base)) { out.push(y); n.changed++; } continue; } // lo borré yo; si el otro lo cambió, vuelve
+    // el escenario o vehículo de ejemplo que aquí está igual con otro id: se queda uno solo, con el id del otro,
+    // para que los dos móviles lo tengan con el mismo id
+    const twin = dedupe ? out.findIndex(x => !Sx.has(x.id) && !B.has(x.id) && sameButId(x, y)) : -1;
+    if (twin >= 0) { n.ids[out[twin].id] = y.id; out[twin] = y; continue; }
+    out.push(y); n.added++;
+  }
+  return out;
+}
+
+/**
+ * Junta lo recibido con el estado de aquí. `sent` son los envíos guardados de este móvil, para la base.
+ * Devuelve {state, n, first}: el estado nuevo (sin normalizar), la cuenta y si fue la primera vez con ese móvil.
+ */
+export function mergeSync(st, pkg, sent = {}) {
+  // lo recibido y la base pueden ser de una versión anterior de la app: se ponen al día antes de comparar
+  const sentBase = sent[pkg.ack?.[syncInfo(st).me]]?.data, base = sentBase && migrate(structuredClone(sentBase)), n = {added: 0, changed: 0, removed: 0, kept: 0, ids: {}};
+  const mine = payload(st), merged = mergeObj(mine, migrate(structuredClone(pkg.data)), base || {}, n, !!base);
+  const state = {...st, ...merged, settings: {...st.settings, ...merged.settings}};
+  for (const k of Object.keys(mine)) if (!(k in merged)) delete state[k];
+  // lo que apuntaba a un escenario o vehículo que ahora lleva el id del otro móvil
+  const id = x => n.ids[x] ?? x;
+  state.active = id(state.active); state.vehicleId = id(state.vehicleId);
+  state.journals = (state.journals || []).map(j => j.scenario ? {...j, scenario: id(j.scenario)} : j);
+  delete n.ids;
+  const me = syncInfo(st);
+  state.sync = {...me, peers: {...me.peers, [pkg.from]: {name: pkg.name, lastIn: pkg.id, inDate: today()}}};
+  return {state, n, first: !base};
+}
