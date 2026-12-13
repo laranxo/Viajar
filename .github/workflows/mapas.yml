@@ -63,12 +63,13 @@ jobs:
           cat maps/index.json
       # Python propio del workflow, para instalar huggingface_hub con pip sin depender del Python del sistema
       - uses: actions/setup-python@v5
-        if: ${{ inputs.publicar != false }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.publicar }}
         with:
           python-version: '3.12'
       - name: Publicar en Hugging Face
-        # en un push no hay inputs (vale null): también publica
-        if: ${{ inputs.publicar != false }}
+        # en un push no hay inputs: publica siempre. No vale «inputs.publicar != false»: en las expresiones de
+        # Actions null == false (los dos pasan a 0), y así se saltó la publicación tras fusionar el PR 25
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.publicar }}
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
