@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S, defaultVehicle} from '../js/model.js';
 import {compute, fuelEur, ferryPrice} from '../js/calc.js';
-import {VTYPES, FUELS, typePreset, routeProfile, fuelKey, isAwd, vehicleWarnings, nightMix, tollClass, ferryClass, FERRY_CLASSES} from '../js/vehicles.js';
+import {VTYPES, FUELS, typePreset, routeProfile, fuelKey, isAwd, vehicleWarnings, nightMix, tollClass, ferryClass, FERRY_CLASSES, shopKind} from '../js/vehicles.js';
+import {genericMaint, GENERIC_SRC} from '../js/maint.js';
 
 setState(null);
 setBaseDB(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))));
@@ -107,4 +108,18 @@ test('hotel: las noches de hotel suben la partida de vida y, sin precio, avisan'
   assert.ok(libre < camping && camping < R.cost.vida);
   assert.ok(R.flags.has('hotel'), 'Marruecos no tiene precio de hotel: se usa el de Ajustes');
   setState(null);
+});
+
+test('plan orientativo por tipo (con su aviso de fuente) y talleres de OpenStreetMap según el vehículo', () => {
+  for (const k of Object.keys(VTYPES)) {
+    const m = genericMaint(k);
+    if (k === 'camion') { assert.equal(m.tasks.length, 0, 'el camión usa el plan del manual Iveco'); continue; }
+    assert.ok(m.tasks.length >= 5, k);
+    assert.equal(m.plan, 'generico');
+    assert.equal(new Set(m.tasks.map(t => t.id)).size, m.tasks.length, `${k}: sin ids repetidos`);
+    assert.ok(m.tasks.every(t => t.src === GENERIC_SRC && (t.every || t.months)), `${k}: cada tarea con intervalo y fuente`);
+  }
+  assert.ok(genericMaint('moto').tasks.some(t => t.id === 'cadena'));
+  assert.deepEqual(['moto', 'coche', 'autocaravana', 'camion'].map(t => shopKind(typePreset(t))), ['moto', 'coche', 'coche', 'camion']);
+  assert.equal(shopKind({...typePreset('autocaravana'), mma: 5000}), 'camion');
 });

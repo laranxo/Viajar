@@ -473,7 +473,7 @@ try {
     await page.unroute('https://overpass-api.de/**');
   });
 
-  await ok('tipo de vehículo: moto nueva de gasolina, perfil de ruta, noches, clases, 4x4 y valores típicos', async () => {
+  await ok('tipo de vehículo: moto nueva de gasolina, perfil de ruta, noches, clases, mantenimiento, talleres, 4x4 y valores típicos', async () => {
     await go('vehiculo');
     const n = await page.locator('#vehSel option').count();
     await page.selectOption('#vehNew', 'moto'); await page.waitForTimeout(300);
@@ -485,6 +485,11 @@ try {
     assert.match(await page.textContent('main'), /se estima como moto/);
     assert.equal(await page.inputValue('input[data-ch=nights][data-k=hotel]'), '60', 'la moto duerme casi siempre en hotel');
     assert.match(await page.textContent('label[for=vehToll]'), /clase 1/);
+    await go('mantenimiento');
+    assert.match(await page.textContent('main'), /Cadena[^]*limpiar, engrasar y tensar/);
+    assert.match(await page.textContent('main'), /Plan orientativo/);
+    assert.match(await page.textContent('[data-act=wsOsm]'), /talleres de moto/);
+    await go('vehiculo');
     await page.selectOption('#vehType', 'camion'); await page.waitForTimeout(300);
     assert.match(await page.textContent('main'), /Ruta calculada como camión/);
     page.once('dialog', d => d.accept());

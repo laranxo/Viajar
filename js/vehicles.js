@@ -92,3 +92,7 @@ export function ferryClass(V) {
   if (h >= 1.8) return long ? 'cocheAltoLargo' : 'cocheAlto';
   return long ? 'cocheLargo' : 'coche';
 }
+
+/** Talleres que se buscan en OpenStreetMap: de camión, de moto o de coche (también furgonetas y autocaravanas de hasta 3,5 t). */
+export const SHOP_LABELS = {camion: 'de camión', coche: 'de coche', moto: 'de moto'};
+export const shopKind = V => V.type === 'moto' ? 'moto' : V.type === 'camion' || +V.mma > HGV_KG ? 'camion' : 'coche';
