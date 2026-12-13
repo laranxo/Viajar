@@ -131,6 +131,7 @@
   "cal.wind": "Viento",
   "cal.sun": "Sol",
   "cal.source": "Fuente",
+  "cal.wiki": "Wikipedia, CC BY-SA: {period}",
   "cal.no": "no",
   "cal.inMonth": "{v} en {m}",
   "cal.windVal": "{kmh} km/h · fuerte {days}",

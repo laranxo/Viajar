@@ -39,7 +39,7 @@ SRC = {
  "byt_eg": ("BudgetYourTrip – Egypt (act. 15-06-2023)", "https://www.budgetyourtrip.com/egypt", "F"),
  "hubb_fuel": ("Horizons Unlimited – Fuel stations Atlantic Highway and Mauritania (6-16 mar 2020)", "https://www.horizonsunlimited.com/hubb/north-africa/fuel-stations-atlantic-highway-mauritania-100683", "E"),
  "so_tin": ("Sahara Overland – Trans Sahara: Tindouf Route (act. 02-09-2026)", "https://sahara-overland.com/routes/trans-sahara-tindouf-route/", "E"),
- "wp_clim": ("Wikipedia – tablas climáticas de cada ciudad (normales 1991-2020 de NOAA/OMM salvo indicación)", "https://en.wikipedia.org/wiki/Tozeur#Climate", "B"),
+ "wp_clim": ("Wikipedia (licencia CC BY-SA 4.0) – tablas climáticas de cada ciudad (normales 1991-2020 de NOAA/OMM salvo indicación)", "https://en.wikipedia.org/wiki/Tozeur#Climate", "B"),
  "nasa_power": ("NASA POWER – datos diarios 1991-2020 (MERRA-2 y CERES, cuadrícula de unos 50 km): lluvia, viento, sol y punto de rocío", "https://power.larc.nasa.gov/docs/services/api/temporal/daily/", "B"),
  "brit_harm": ("Encyclopaedia Britannica – Harmattan", "https://www.britannica.com/science/harmattan", "B"),
  "bladi_fx": ("Bladi.net – Morocco's currency rules for travelers (14-06-2025)", "https://en.bladi.net/morocco-currency-rules-what-travelers-need-know-about-bringing-money-and-out%2C115245.html", "E"),
@@ -470,7 +470,7 @@ fuel_points = [
 # ---------- Clima: medias de máximas y mínimas diarias por mes (°C) ----------
 def cl(id_, name, c, lat, lon, tmax, tmin, period, url, rel="alta", src_note=""):
     return {"id":id_,"name":name,"country":c,"lat":lat,"lon":lon,"tmax":tmax,"tmin":tmin,"period":period,
-            "source":"wp_clim","source_name":"Wikipedia – Climate data for "+name+(" ("+src_note+")" if src_note else ""),"url":url,
+            "source":"wp_clim","source_name":"Wikipedia (CC BY-SA 4.0) – Climate data for "+name+(" ("+src_note+")" if src_note else ""),"url":url,
             "consulted":HOY,"source_type":"B" if rel=="alta" else "F","reliability":rel,"status":"confirmado" if rel=="alta" else "estimado"}
 climate = [
  cl("C_RAK","Marrakech","MA",31.61,-8.04,[19.1,20.7,23.6,25.7,29.4,33.6,37.7,37.4,32.5,28.5,23.1,20.1],[5.9,7.6,10.3,12.4,15.2,17.9,20.6,21.1,18.6,15.7,10.7,7.3],"1991-2020","https://en.wikipedia.org/wiki/Marrakesh"),

@@ -22,7 +22,7 @@ function climateRow(country, months, x) {
     <td class="n wide">${rain ? inMonth(months, rain.m, `${days(rain.rdays)} · ${fmt(rain.prcp)} mm`) : na}</td>
     <td class="n wide">${wind ? inMonth(months, wind.m, t('cal.windVal', {kmh: fmt(wind.wind), days: days(wind.wdays)})) : na}</td>
     <td class="n wide">${sun ? inMonth(months, sun.m, t('cal.sunVal', {h: fmt(sun.sun, 1), wh: fmt(sun.wh100)})) : na}</td>
-    <td class="small wide">${link(s.url, s.period)}${p ? html` · ${link(p.url, p.source_name)}, ${t('u.reliability', {r: p.reliability})}` : ''}</td></tr>`;
+    <td class="small wide">${link(s.url, t('cal.wiki', {period: s.period}))}${p ? html` · ${link(p.url, p.source_name)}, ${t('u.reliability', {r: p.reliability})}` : ''}</td></tr>`;
 }
 
 const LEVEL = ['r0', 'r1', 'r2']; // clases propias: «warn» y «bad» ya pintan cajas de aviso
@@ -44,7 +44,7 @@ function bestTime(R) {
     title="${t('cal.best.title', {date: fdate(new Date(x.start + 'T12:00:00Z')), bad: x.bad, warn: x.warn})}"><b>${month(x.m)}</b><span>${x.bad ? `⛔ ${x.bad}` : ''}${x.warn ? ` ⚠ ${x.warn}` : ''}${!x.bad && !x.warn ? '✓' : ''}</span>${score(x) === best ? html`<span class="small">★ ${t('cal.best.top')}</span>` : ''}</button>`)}</div>
   <h3>${t('cal.byZone')}</h3>
   <p class="small muted">${t('cal.byZone.note', {icons: Object.entries(RISK_ICON).filter(([k]) => k !== 'flood').map(([k, i]) => `${i} ${RISK_NAME[k]}`).join(' · ')})}</p>
-  ${[...seen.values()].map(s => html`<div class="mrow"><div class="small"><b>${cname(s.country)} · ${s.name}</b></div><div class="mstrip">${Array.from({length: 12}, (_, m) => { const r = monthRisks(s, m);
+  ${[...seen.values()].map(s => html`<div class="mrow"><div class="small"><b>${cname(s.country)} · ${s.name}</b> <span class="muted">(${link(s.url, t('cal.wiki', {period: s.period}))})</span></div><div class="mstrip">${Array.from({length: 12}, (_, m) => { const r = monthRisks(s, m);
     return html`<span class="mc l${riskLevel(r)}" title="${month(m)}: ${fmt(s.tmax[m])}/${fmt(s.tmin[m])} °C${r.map(([k]) => ' · ' + RISK_NAME[k]).join('')}"><b>${month(m).slice(0, 1).toUpperCase()}</b>${r.length ? r.map(([k]) => RISK_ICON[k]).join('') : '·'}</span>`; })}</div></div>`)}`;
 }
 

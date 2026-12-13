@@ -62,7 +62,7 @@ function stageClimate(s) {
   const c = dayClimate(s.at, s.date);
   if (!c) return '';
   const risks = c.risks.map(([k, l]) => html`<span class="${l > 1 ? 'bad' : ''}" title="${RISK_NAME[k]}">${RISK_ICON[k]}</span>`);
-  return html` <span class="small">🌡 ${fmt(c.tmax)}/${fmt(c.tmin)} °C${risks.length ? html` ${risks}` : ''} <span class="muted">(${c.s.name})</span></span>`;
+  return html` <span class="small">🌡 ${fmt(c.tmax)}/${fmt(c.tmin)} °C${risks.length ? html` ${risks}` : ''} <span class="muted">(${link(c.s.url, c.s.name)})</span></span>`;
 }
 
 /** Días de cada país según las etapas (donde acaba cada día; un día de descanso cuenta en su lugar). */
