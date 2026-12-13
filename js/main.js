@@ -5,7 +5,7 @@ import {updateAll} from './online.js';
 import {setRenderer, handler, render, commit} from './events.js';
 import {$, toast, shortName} from './util.js';
 import {drawNav, autoHideHeader, goTo} from './nav.js';
-import {hiddenTabs, hiddenNote} from './menu.js';
+import {hiddenTabs, hiddenNote, hideBlocks, toggleBlock} from './menu.js';
 import {initScrollNav} from './scrollnav.js';
 import {foldNotes} from './components.js';
 import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate} from './install.js';
@@ -58,6 +58,7 @@ function draw() {
   $('#net').classList.toggle('off', !navigator.onLine);
   $('#main').innerHTML = String(welcome(name)) + String(hiddenNote(name)) + String(v.view());
   foldNotes($('#main'));
+  hideBlocks($('#main'), name); // después de plegar las notas: pliegue y nota son un solo elemento
   v.after?.();
   if (changed) scrollTo(0, 0); // otra pantalla: se abre arriba; al repintar la misma, se queda donde estaba
   refreshTour();
@@ -134,6 +135,11 @@ async function start() {
     e.preventDefault(); e.stopPropagation();
     openItem(b.dataset.hq);
   }, true);
+  // «Ocultar este bloque» (data-blk) en la ventana de su «?»
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-blk]');
+    if (b) toggleBlock(b.dataset.blk);
+  });
   // «💡 Sugerir o avisar» (data-fb): en pantallas, ventanas de ayuda y avisos. Tras el cierre de la ventana de la que sale.
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-fb]');
