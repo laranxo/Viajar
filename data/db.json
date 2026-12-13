@@ -14413,5 +14413,10 @@
    "consulted": "2026-12-12",
    "source_type": "A"
   }
- ]
+ ],
+ "forum": {
+  "url": "https://overlanders.discourse.group",
+  "name": "Foro Overlanders",
+  "platform": "Discourse"
+ }
 }

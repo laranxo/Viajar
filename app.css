@@ -34,7 +34,7 @@ th{font-size:13px;color:var(--mut);font-weight:600}
 td.n,th.n{text-align:right;white-space:nowrap}
 .scroll{overflow-x:auto}
 button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-button.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+button.pri,a.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 button.sm{min-height:34px;padding:4px 10px;font-size:14px}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 input,select,textarea{font:inherit;font-size:16px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
@@ -86,6 +86,7 @@ details.help ol,details.help ul{padding-left:20px;margin:6px 0}
 .tour-hl{outline:3px solid #e8a23a!important;outline-offset:3px;border-radius:6px;position:relative;z-index:1500}
 dl dd{margin:0 0 6px 0}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.forum-list{display:block;width:100%;height:420px;border:1px solid var(--line);border-radius:12px;background:#fff}
 .help-btn{min-height:34px}
 ul.checks{list-style:none;padding:0;margin:6px 0}ul.checks li{padding:8px 0;border-bottom:1px solid var(--line)}ul.checks input{width:22px;height:22px;vertical-align:middle;margin-right:6px}
 .photo-view{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:3000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px}.photo-view img{max-width:100%;max-height:85vh;object-fit:contain}.photo-view p{color:#fff;font-size:14px}
@@ -219,7 +220,7 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
   .kpis>.kpi:first-child{background:linear-gradient(135deg,#0e7c86,#11a3a0)}
   .kpis>.kpi:first-child b,.kpis>.kpi:first-child span{color:#fff}
   button,.btn{border:0;border-radius:12px;background:var(--soft)}
-  button.pri{box-shadow:0 3px 10px rgb(14 124 134/.35)}
+  button.pri,a.btn.pri{box-shadow:0 3px 10px rgb(14 124 134/.35)}
   .chips .chip,.seg>button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgb(20 33 43/.12)}
   .chips .chip{border-radius:14px}
   input,select,textarea{border-radius:12px;background:#f5f8fa}
@@ -245,7 +246,7 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
   .kpi .st{text-transform:none;letter-spacing:0}
   #q_amt{color:var(--acc)}
   button,.btn{background:var(--soft);border-color:#2f353b}
-  button.pri{font-weight:700}
+  button.pri,a.btn.pri{font-weight:700}
   .chips .chip{font-weight:600}
   input,select,textarea{background:var(--bg);border-color:#2f353b}
   .bar select{background:var(--card);border-color:#2f353b}

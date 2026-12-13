@@ -511,9 +511,13 @@ if os.path.exists(_pw_path):
                           "url": _pw["url"], "period": _pw["period"], "consulted": _pw["generated"], "reliability": "media",
                           **{k: x[k] for k in ("prcp", "rdays", "wind", "wdays", "sun", "td")}}
 
+# ---------- Foro de la comunidad (Discourse) ----------
+# Dirección del foro: la app enseña la pestaña Foro solo si hay url (https). Cambiarla aquí basta para mover el foro.
+forum = {"url":"https://overlanders.discourse.group","name":"Foro Overlanders","platform":"Discourse"}
+
 db = {"meta":{"version":"2026-12-13.30","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
-      "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops}
+      "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"forum":forum}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
 if os.path.exists(OUT):
     prev = json.load(open(OUT))
