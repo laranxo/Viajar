@@ -24,6 +24,7 @@ import * as papeles from './views/papeles.js';
 import * as datos from './views/datos.js';
 import * as guia from './views/guia.js';
 import * as ajustes from './views/ajustes.js';
+import * as foro from './views/foro.js';
 import * as fronteras from './views/fronteras.js';
 import {openHelp} from './help.js';
 import {refreshTour, tourActive, startTour} from './tour.js';
@@ -32,15 +33,18 @@ import {initTheme} from './theme.js';
 import {catchGlobal, logError} from './errors.js';
 import {persist} from './store.js';
 
-const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, ajustes};
+const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, foro, ajustes};
 let current = null;
+
+/** Pantallas que salen en el menú: alguna depende de los datos (Foro, solo si la base trae su dirección). */
+const shown = () => Object.fromEntries(Object.entries(VIEWS).filter(([, v]) => v.enabled?.() ?? true));
 
 function draw() {
   const name = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'panel';
   const v = VIEWS[name], changed = current !== v;
   if (current && changed) current.leave?.();
   current = v;
-  drawNav(name, VIEWS);
+  drawNav(name, shown());
   $('#scnSel').innerHTML = S.scenarios.map(s => `<option value="${s.id}" ${s.id === S.active ? 'selected' : ''}></option>`).join('');
   [...$('#scnSel').options].forEach((o, i) => { o.textContent = shortName(S.scenarios[i].name); o.title = S.scenarios[i].name; });
   $('#net').textContent = navigator.onLine ? 'con conexión' : 'sin conexión';
