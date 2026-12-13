@@ -45,3 +45,21 @@ export function drawRoute(svg, R) {
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = out.join('');
 }
+
+/**
+ * Perfil de altura de un tramo (st = relief.profileStats) como <svg> en texto: área de la altura suavizada a lo largo
+ * de los km, con el techo y el punto más bajo, y la cima de cada subida larga marcada. label: texto para lectores de pantalla.
+ */
+export function profileSvg(st, label) {
+  const W = 600, H = 130, top = 16, bottom = 4, lo = st.low, hi = Math.max(st.top, lo + 50);
+  const X = x => (x / (st.km || 1) * W).toFixed(1), Y = z => (H - bottom - (z - lo) / (hi - lo) * (H - top - bottom)).toFixed(1);
+  const every = Math.max(1, Math.ceil(st.x.length / W)); // como mucho un punto por unidad de ancho
+  const pts = st.x.map((x, i) => i % every && i !== st.x.length - 1 ? null : `${X(x)},${Y(st.s[i])}`).filter(Boolean);
+  const mark = (x, z, anchor) => `<text x="${X(x)}" y="${+Y(z) - 4}" font-size="11" text-anchor="${anchor}" fill="var(--ink)" paint-order="stroke" stroke="var(--card)" stroke-width="3">${Math.round(z)} m</text>`;
+  const side = x => x < st.km * .15 ? 'start' : x > st.km * .85 ? 'end' : 'middle';
+  const tops = st.climbs.map(c => `<circle cx="${X(c.to)}" cy="${Y(c.top)}" r="3" fill="var(--acc2)"/>${mark(c.to, c.top, side(c.to))}`);
+  if (!st.climbs.some(c => Math.abs(c.top - st.top) < 1)) tops.push(mark(st.topAt, st.top, side(st.topAt)));
+  return `<svg class="profile" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">`
+    + `<path d="M0,${H} L${pts.join(' L')} L${W},${H} Z" fill="var(--vis)" stroke="var(--acc)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`
+    + `<text x="4" y="${H - 6}" font-size="11" fill="var(--mut)">${Math.round(lo)} m</text>${tops.join('')}</svg>`;
+}
