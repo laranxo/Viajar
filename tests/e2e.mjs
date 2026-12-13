@@ -85,6 +85,16 @@ try {
     assert.equal(await page.evaluate(() => scrollY), 0, 'con «atrás» también empieza arriba');
   });
 
+  await ok('al bajar se esconde la cabecera y al subir vuelven las pestañas', async () => {
+    await go('datos');
+    const at = async y => { await page.evaluate(y => scrollTo(0, y), y); await page.waitForTimeout(350); // rAF + transición
+      return page.evaluate(() => ({tabs: Math.round(document.querySelector('#tabs').getBoundingClientRect().bottom), bar: Math.round(document.querySelector('.bar').getBoundingClientRect().bottom)})); };
+    assert.ok((await at(600)).tabs <= 0, 'al bajar no tapa nada');
+    const up = await at(500);
+    assert.ok(up.tabs > 30 && up.tabs < 60 && up.bar <= 0, `al subir, solo las pestañas: ${JSON.stringify(up)}`);
+    assert.ok((await at(0)).bar > 30, 'arriba del todo, la cabecera entera');
+  });
+
   await ok('pestañas de cada sección en una sola línea y sin recortar (móvil de 320 px)', async () => {
     await page.setViewportSize({width: 320, height: 640});
     for (let i = 1; i <= 5; i++) {
