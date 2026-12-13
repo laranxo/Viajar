@@ -57,7 +57,7 @@ export function view() {
 
   ${trackCard(E, D)}
 
-  ${askForum('rutas', 'Cuenta tu viaje en el foro: Rutas y diarios')}
+  ${askForum('rutas', 'Cuenta tu viaje en el foro')}
   <h2>Exportar ${hq('diario.exportar')}</h2>
   <div class="btns"><button class="sm" data-act="jXlsx">Excel (días, apuntes, países)</button><button class="sm" data-act="jGpx">GPX de la ruta recorrida</button></div>
   <h2>Compartir con otro móvil ${hq('diario.compartir')}</h2>

@@ -750,6 +750,7 @@ try {
       await go('fronteras');
       assert.ok(await page.locator('#forumBtn').isVisible());
       assert.equal(await page.getAttribute('main .ask-forum a', 'href'), FORO + '/c/fronteras-y-papeles/5');
+      assert.equal(await page.getAttribute('main .ask-forum a:nth-of-type(2)', 'href'), FORO + '/search?q=' + encodeURIComponent('#fronteras-y-papeles tags:camiones,buses order:latest'), 'y los temas de su tipo de vehículo');
       // instalada: el foro se abre en la misma ventana (Android e iOS lo ponen encima de la app)
       await page.evaluate(async () => { Object.defineProperty(navigator, 'standalone', {value: true, configurable: true}); (await import('./js/events.js')).render(); });
       assert.equal(await page.getAttribute('main .ask-forum a', 'target'), null);
@@ -759,6 +760,7 @@ try {
       assert.equal(await page.evaluate(() => location.hash), '#foro');
       const src = await page.getAttribute('iframe.forum-list', 'src');
       assert.match(src, /^https:\/\/foro\.example\/embed\/topics\?discourse_embed_id=de-viajar&/);
+      assert.match(await page.textContent('main'), /🚚 Temas de camiones y buses/);
       await page.waitForFunction(() => document.querySelector('iframe.forum-list')?.style.height === '640px', null, {timeout: 3000});
       await page.context().setOffline(true); await page.evaluate(async () => (await import('./js/events.js')).render());
       assert.ok(!(await page.$('iframe.forum-list')), 'sin conexión no se intenta cargar');

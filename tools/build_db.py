@@ -513,20 +513,27 @@ if os.path.exists(_pw_path):
 
 # ---------- Foro de la comunidad (Discourse) ----------
 # Dirección del foro: la app enseña la pestaña Foro solo si hay url (https). Cambiarla aquí basta para mover el foro.
-# categories: a qué categoría lleva «Preguntar en el foro» en cada pantalla: dirección /c/<slug>/<id> (leídas de /categories.json el 2026-12-13).
+# categories: a qué categoría lleva «Preguntar en el foro» en cada pantalla: dirección /c/<slug>/<id> (leídas de /categories.json el 2026-12-13;
+#   10 y 11 creadas ese día). Sin id vale solo con el slug, pero con él el enlace sigue valiendo si se renombra.
+# tags: etiquetas del grupo «Cómo viajas» del foro (obligatorias en cada tema) para cada tipo de vehículo de la app (VTYPES):
+#   «Temas de…» y «Solo…» llevan a los temas de ese tipo; con una sola etiqueta, «＋ Tema nuevo» ya la trae puesta.
 forum = {"url":"https://overlanders.discourse.group","name":"Foro Overlanders","platform":"Discourse",
          "categories":{"noticias":{"slug":"noticias-de-ruta","id":4,"name":"Noticias de ruta"},
-                       "fronteras":{"slug":"fronteras-y-papeles","id":5,"name":"Fronteras y papeles"},
+                       "fronteras":{"slug":"fronteras-y-papeles","id":5,"name":"Fronteras, papeles y seguros"},
                        "dormir":{"slug":"donde-dormir-y-servicios","id":6,"name":"Dónde dormir y servicios"},
                        "vehiculo":{"slug":"vehiculo-mecanica-y-equipamiento","id":7,"name":"Vehículo, mecánica y equipamiento"},
-                       "rutas":{"slug":"rutas-y-diarios","id":8,"name":"Rutas y diarios"},
-                       "ideas":{"slug":"ideas-app-viajar","id":9,"name":"Ideas para la app Viajar"}}}
+                       "planificar":{"slug":"planificar-la-ruta","id":10,"name":"Planificar la ruta"},
+                       "rutas":{"slug":"rutas-y-diarios","id":8,"name":"Diarios de viaje"},
+                       "compraventa":{"slug":"compraventa-y-companeros","id":11,"name":"Compraventa y compañeros"},
+                       "ideas":{"slug":"ideas-app-viajar","id":9,"name":"Ideas para la app y el foro"}},
+         "tags":{"camion":["camiones","buses"],"autocaravana":["autocaravanas"],"furgoneta":["campers"],"caravana":["caravanas"],
+                 "todoterreno":["todoterrenos-4x4"],"coche":["coches"],"moto":["motos"]}}
 
 # ---------- Sugerencias y avisos de fallos («💡 Sugerir o avisar», js/feedback.js) ----------
 # Correo al que la app manda ideas, fallos y datos erróneos (además de la categoría «ideas» del foro). Vacío = solo foro.
 feedback = {"email":"viajar.overland@gmail.com"}
 
-db = {"meta":{"version":"2026-12-13.31","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-13.32","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"forum":forum,"feedback":feedback}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida

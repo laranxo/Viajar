@@ -8,6 +8,7 @@ import {VEHICLE, FACTOR} from '../valid.js';
 import {fmt, sum, uid, toast} from '../util.js';
 import {genericMaint} from '../maint.js';
 import {SITE_CATS} from '../sites.js';
+import {askForum} from '../forum.js';
 import {VTYPES, FUELS, NIGHTS, typePreset, vtype, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
 
 const TYPE_OPTS = Object.entries(VTYPES).map(([k, t]) => [k, `${t.icon} ${t.label}`]);
@@ -46,7 +47,8 @@ export function view() {
   <h2>Factor de consumo por terreno ${hq('vehiculo.factores')}</h2>
   <p class="small muted">Multiplica el consumo de referencia. Los valores iniciales son supuestos, no datos medidos: ajústalos con tus repostajes reales.</p>
   <div class="card row">${Object.keys(V.factors).map(k => field(k, TERRAINS[k], V.factors[k], 'number', [], 'data-ch="factor"'))}</div>
-  <p class="small">Autonomía teórica con todos los depósitos: <b>${fmt((sum(V.tanks) - V.reserve) / V.cons * 100)} km</b> en carretera convencional.</p>`;
+  <p class="small">Autonomía teórica con todos los depósitos: <b>${fmt((sum(V.tanks) - V.reserve) / V.cons * 100)} km</b> en carretera convencional.</p>
+  ${askForum('compraventa', 'Vende o busca vehículo, equipo o compañeros de viaje')}`;
 }
 
 on('change', 'vehicle', el => {

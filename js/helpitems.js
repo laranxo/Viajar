@@ -166,7 +166,7 @@ export const ITEMS = {
     ['acerca', 'Acerca de', 'Versión de la app, si hay otra descargada sin instalar y el botón para mandar ideas o avisar de fallos.', '«Buscar actualizaciones» la busca; «Actualizar la app» instala la descargada; «💡 Sugerir o avisar de un fallo» abre la hoja para enviarlo.']
   ],
   foro: [
-    ['foro', 'Foro de la comunidad', 'Foro Discourse de viajeros: noticias de ruta, opiniones e ideas para la app. Necesita conexión y, para escribir, una cuenta gratuita.', '«Abrir el foro» lo abre completo; «＋ Tema nuevo», el formulario de tema; «Novedades», lo último. Lo que escribes es público y lo guarda el foro, no esta app.'],
+    ['foro', 'Foro de la comunidad', 'Foro Discourse de viajeros: noticias de ruta, opiniones e ideas para la app. Necesita conexión y, para escribir, una cuenta gratuita.', '«Abrir el foro» lo abre completo; «＋ Tema nuevo», el formulario de tema con la etiqueta de tu vehículo; «Novedades», lo último; «Temas de…», solo los de tu tipo de vehículo (cada tema del foro lleva una etiqueta obligatoria con cómo se viaja). Lo que escribes es público y lo guarda el foro, no esta app.'],
     ['temas', 'Últimos temas', 'Los 15 temas más recientes del foro, aquí mismo.', 'Toca uno para leerlo en el foro.']
   ],
   guia: [
