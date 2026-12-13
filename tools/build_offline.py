@@ -4,10 +4,10 @@
 Uso:
   curl -LO https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_roads.geojson
   curl -LO https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_populated_places_simple.geojson
-  python3 tools/build_offline.py ne_10m_roads.geojson ne_10m_populated_places_simple.geojson app/data/map.json app/data/offline
+  python3 tools/build_offline.py ne_10m_roads.geojson ne_10m_populated_places_simple.geojson data/map.json data/offline
 
-Salida: app/data/offline/<ZONA>.json = {"zone", "name", "bbox", "roads": [[clase, [[lon,lat],...]]], "towns": [[nombre, lon, lat, población]], "source"}
-y app/data/offline/index.json con las zonas y su tamaño. No usa teselas de OpenStreetMap: su política prohíbe descargarlas para uso sin conexión.
+Salida: data/offline/<ZONA>.json = {"zone", "name", "bbox", "roads": [[clase, [[lon,lat],...]]], "towns": [[nombre, lon, lat, población]], "source"}
+y data/offline/index.json con las zonas y su tamaño. No usa teselas de OpenStreetMap: su política prohíbe descargarlas para uso sin conexión.
 """
 import json, os, sys
 
@@ -18,6 +18,10 @@ ZONES = {  # zona: (nombre, países de map.json que incluye)
     "TN": ("Túnez", ["TN"]),
     "LY": ("Libia", ["LY"]),
     "EG": ("Egipto", ["EG"]),
+    # Andorra no va: Natural Earth 1:10m no tiene ninguna carretera suya (su mapa sin conexión es el de tools/mapas.json)
+    "ES": ("España", ["ES"]),
+    "PT": ("Portugal", ["PT"]),
+    "FR": ("Francia y Mónaco", ["FR", "MC"]),
     "IT": ("Italia", ["IT", "SM", "VA"]),
     "SI": ("Eslovenia", ["SI"]),
     "HR": ("Croacia", ["HR"]),

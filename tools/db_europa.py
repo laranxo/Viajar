@@ -1,4 +1,4 @@
-# Italia, Balcanes y Turquía para data/db.json. Lo llama tools/build_db.py con add(globals()).
+# Italia, Balcanes y Turquía (y el gasóleo de España, Portugal, Francia y Andorra) para data/db.json. Lo llama tools/build_db.py con add(globals()).
 # Mismo formato que los países del Norte de África: cada dato con fuente, URL, fecha de consulta, tipo (A-F) y fiabilidad.
 # Regiones: «ue» = país de la UE (sin trámites de frontera para pasaporte y matrícula españoles);
 # «balcanes» y «turquia» = fuera de la UE (visado, importación del vehículo, seguro y moneda propios).
@@ -46,6 +46,13 @@ SRC = {
  "fh_bari_dur": ("Ferryhopper – Bari–Durrës", "https://www.ferryhopper.com/en/ferry-routes/direct/bari-durres", "C"),
  "fh_bari_bar": ("Ferryhopper – Bari–Bar", "https://www.ferryhopper.com/en/ferry-routes/direct/bari-bar-ferry", "C"),
  "fh_anc_spu": ("Ferryhopper – Ancona–Split", "https://www.ferryhopper.com/en/ferry-routes/direct/ancona-split", "C"),
+}
+# Fuentes de Portugal y Andorra consultadas el 13-12-2026 (Andorra no está en el Weekly Oil Bulletin: no es de la UE)
+SRC_AD = {
+ "est_ad": ("Departamento de Estadística de Andorra – precio medio del gasóleo de automoción, julio de 2026 (vía Alto.ad, ago-2026)", "https://www.alto.ad/business/2026/08/andorra-fuel-prices-rise-subsidies-end-spain-che", "C"),
+ "eu_euro": ("Unión Europea – Países que utilizan el euro", "https://european-union.europa.eu/institutions-law-budget/euro/countries-using-euro_es", "A"),
+ "eu_ad_eur": ("EUR-Lex – Acuerdo monetario entre la UE y Andorra (2011)", "https://eur-lex.europa.eu/legal-content/ES/ALL/?uri=CELEX:22011A1217(01)", "A"),
+ "aeat_ad": ("Agencia Tributaria – Viajeros procedentes de Andorra (franquicias)", "https://sede.agenciatributaria.gob.es/static_files/Sede/Tema/Viajeros_Desplazados/Viajeros/Dinero/foll_info/Foll_Andorra.pdf", "A"),
 }
 
 COUNTRIES = {
@@ -102,7 +109,7 @@ def add(g):
       "Vansloth cita al Gobierno británico. Lleva euros en efectivo por si hay que comprar el seguro en la aduana.")
 
     # ---------- Gasóleo ----------
-    for c, v in [("ES", 1.695), ("FR", 2.010), ("IT", 2.171), ("SI", 1.709), ("HR", 1.839), ("BG", 1.758), ("GR", 1.909)]:
+    for c, v in [("ES", 1.695), ("PT", 1.980), ("FR", 2.010), ("IT", 2.171), ("SI", 1.709), ("HR", 1.839), ("BG", 1.758), ("GR", 1.909)]:
         d(c, "combustible", "gasoleo", "Gasóleo (precio por litro)", v, "/l", "EUR", "wob", "confirmado", "alta",
           "Precio medio nacional con impuestos, semana del 07-12-2026." + (" En autopista es bastante más caro." if c == "IT" else ""))
     d("RS", "combustible", "gasoleo", "Gasóleo «eurodizel» (precio por litro)", 233, "/l", "RSD", "df_rs", "estimado", "media", "Vansloth daba 234 RSD en septiembre de 2026.")
@@ -317,3 +324,15 @@ def add(g):
         "AL": {"source_name": "MAEC – Recomendaciones de viaje", "url": g["sources"]["maec_al"]["url"], "source_type": "A", "updated": "2026-12-01", "consulted": HOY, "worst": "alto",
                "summary": "«Viajar con precaución». El riesgo alto que marca es por actividad sísmica en todo el país, no por inseguridad. Conducción agresiva y carreteras secundarias sin arcén; permiso internacional obligatorio.", "status": "confirmado"},
     })
+
+    # ---------- Portugal y Andorra: al final, porque cambia la fecha de consulta (13-12-2026) para lo que se añada después ----------
+    g["HOY"] = "2026-12-13"
+    for k, v in SRC_AD.items():
+        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": g["HOY"]}
+    d("PT", "economia", "fx_eur", "Moneda", 1, "EUR/EUR", "EUR", "eu_euro", "confirmado", "alta", "Euro.")
+    d("AD", "economia", "fx_eur", "Moneda", 1, "EUR/EUR", "EUR", "eu_ad_eur", "confirmado", "alta", "Euro, por acuerdo monetario con la UE (Andorra no es de la UE).")
+    d("AD", "combustible", "gasoleo", "Gasóleo (precio medio por litro)", 1.469, "/l", "EUR", "est_ad", "estimado", "baja",
+      "Dato de julio de 2026, el último publicado que se encontró: puede haber cambiado. Unos 6 céntimos más barato que en La Seu d'Urgell.")
+    d("AD", "aduanas", "franquicia", "Compras al volver a España o Francia",
+      "Andorra no es de la UE: hay aduana al salir. Libre: el depósito normal del vehículo más un bidón de 10 l, y 900 € en otras compras por persona", "", "", "aeat_ad", "confirmado", "alta",
+      "Tabaco: 300 cigarrillos o 400 g de picadura. Alcohol: 1,5 l de más de 22°, 3 l de menos de 22°, 5 l de vino y 16 l de cerveza (menores de 15 años: 450 €, sin tabaco ni alcohol).")

@@ -1,8 +1,8 @@
 {
  "meta": {
-  "version": "2026-12-12.5",
-  "generated": "2026-12-12",
-  "region": "Norte de África, Italia, Balcanes y Turquía",
+  "version": "2026-12-13.1",
+  "generated": "2026-12-13",
+  "region": "Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía",
   "notes": [
    "Libia: solo con agencia, visado con invitación y escoltas; no apta para ir por libre (Sahara Overland, nov-2026).",
    "Egipto: sin conexión terrestre posible desde Libia ni Sudán para extranjeros; solo por barco (Ro-Ro desde Grecia) o vía Jordania (Áqaba–Nuweiba) (Sahara Overland, oct-2026).",
@@ -2132,6 +2132,30 @@
    "url": "https://www.ferryhopper.com/en/ferry-routes/direct/ancona-split",
    "type": "C",
    "consulted": "2026-12-12"
+  },
+  "est_ad": {
+   "name": "Departamento de Estadística de Andorra – precio medio del gasóleo de automoción, julio de 2026 (vía Alto.ad, ago-2026)",
+   "url": "https://www.alto.ad/business/2026/08/andorra-fuel-prices-rise-subsidies-end-spain-che",
+   "type": "C",
+   "consulted": "2026-12-13"
+  },
+  "eu_euro": {
+   "name": "Unión Europea – Países que utilizan el euro",
+   "url": "https://european-union.europa.eu/institutions-law-budget/euro/countries-using-euro_es",
+   "type": "A",
+   "consulted": "2026-12-13"
+  },
+  "eu_ad_eur": {
+   "name": "EUR-Lex – Acuerdo monetario entre la UE y Andorra (2011)",
+   "url": "https://eur-lex.europa.eu/legal-content/ES/ALL/?uri=CELEX:22011A1217(01)",
+   "type": "A",
+   "consulted": "2026-12-13"
+  },
+  "aeat_ad": {
+   "name": "Agencia Tributaria – Viajeros procedentes de Andorra (franquicias)",
+   "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Tema/Viajeros_Desplazados/Viajeros/Dinero/foll_info/Foll_Andorra.pdf",
+   "type": "A",
+   "consulted": "2026-12-13"
   }
  },
  "countries": {
@@ -2142,6 +2166,16 @@
   },
   "FR": {
    "name": "Francia",
+   "cur": "EUR",
+   "region": "europa"
+  },
+  "PT": {
+   "name": "Portugal",
+   "cur": "EUR",
+   "region": "europa"
+  },
+  "AD": {
+   "name": "Andorra",
    "cur": "EUR",
    "region": "europa"
   },
@@ -5094,6 +5128,27 @@
    "history": []
   },
   {
+   "id": "PT.combustible.gasoleo",
+   "country": "PT",
+   "category": "combustible",
+   "key": "gasoleo",
+   "label": "Gasóleo (precio por litro)",
+   "value": 1.98,
+   "unit": "/l",
+   "currency": "EUR",
+   "nationality": "",
+   "source": "wob",
+   "source_name": "Comisión Europea – Weekly Oil Bulletin, semana del 07-12-2026 (vía RouteCalc)",
+   "url": "https://routecalc.eu/diesel-prices/",
+   "consulted": "2026-12-12",
+   "valid_until": "",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "Precio medio nacional con impuestos, semana del 07-12-2026.",
+   "history": []
+  },
+  {
    "id": "FR.combustible.gasoleo",
    "country": "FR",
    "category": "combustible",
@@ -7926,6 +7981,90 @@
    "reliability": "media",
    "status": "estimado",
    "notes": "Mandi Camping sep-oct 2026: caravana hasta 4 personas.",
+   "history": []
+  },
+  {
+   "id": "PT.economia.fx_eur",
+   "country": "PT",
+   "category": "economia",
+   "key": "fx_eur",
+   "label": "Moneda",
+   "value": 1,
+   "unit": "EUR/EUR",
+   "currency": "EUR",
+   "nationality": "",
+   "source": "eu_euro",
+   "source_name": "Unión Europea – Países que utilizan el euro",
+   "url": "https://european-union.europa.eu/institutions-law-budget/euro/countries-using-euro_es",
+   "consulted": "2026-12-13",
+   "valid_until": "",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "Euro.",
+   "history": []
+  },
+  {
+   "id": "AD.economia.fx_eur",
+   "country": "AD",
+   "category": "economia",
+   "key": "fx_eur",
+   "label": "Moneda",
+   "value": 1,
+   "unit": "EUR/EUR",
+   "currency": "EUR",
+   "nationality": "",
+   "source": "eu_ad_eur",
+   "source_name": "EUR-Lex – Acuerdo monetario entre la UE y Andorra (2011)",
+   "url": "https://eur-lex.europa.eu/legal-content/ES/ALL/?uri=CELEX:22011A1217(01)",
+   "consulted": "2026-12-13",
+   "valid_until": "",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "Euro, por acuerdo monetario con la UE (Andorra no es de la UE).",
+   "history": []
+  },
+  {
+   "id": "AD.combustible.gasoleo",
+   "country": "AD",
+   "category": "combustible",
+   "key": "gasoleo",
+   "label": "Gasóleo (precio medio por litro)",
+   "value": 1.469,
+   "unit": "/l",
+   "currency": "EUR",
+   "nationality": "",
+   "source": "est_ad",
+   "source_name": "Departamento de Estadística de Andorra – precio medio del gasóleo de automoción, julio de 2026 (vía Alto.ad, ago-2026)",
+   "url": "https://www.alto.ad/business/2026/08/andorra-fuel-prices-rise-subsidies-end-spain-che",
+   "consulted": "2026-12-13",
+   "valid_until": "",
+   "source_type": "C",
+   "reliability": "baja",
+   "status": "estimado",
+   "notes": "Dato de julio de 2026, el último publicado que se encontró: puede haber cambiado. Unos 6 céntimos más barato que en La Seu d'Urgell.",
+   "history": []
+  },
+  {
+   "id": "AD.aduanas.franquicia",
+   "country": "AD",
+   "category": "aduanas",
+   "key": "franquicia",
+   "label": "Compras al volver a España o Francia",
+   "value": "Andorra no es de la UE: hay aduana al salir. Libre: el depósito normal del vehículo más un bidón de 10 l, y 900 € en otras compras por persona",
+   "unit": "",
+   "currency": "",
+   "nationality": "",
+   "source": "aeat_ad",
+   "source_name": "Agencia Tributaria – Viajeros procedentes de Andorra (franquicias)",
+   "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Tema/Viajeros_Desplazados/Viajeros/Dinero/foll_info/Foll_Andorra.pdf",
+   "consulted": "2026-12-13",
+   "valid_until": "",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "Tabaco: 300 cigarrillos o 400 g de picadura. Alcohol: 1,5 l de más de 22°, 3 l de menos de 22°, 5 l de vino y 16 l de cerveza (menores de 15 años: 450 €, sin tabaco ni alcohol).",
    "history": []
   }
  ],

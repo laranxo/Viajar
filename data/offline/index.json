@@ -84,6 +84,48 @@
   "towns": 40
  },
  {
+  "zone": "ES",
+  "name": "España",
+  "bbox": [
+   -18.16,
+   27.65,
+   4.32,
+   43.76
+  ],
+  "file": "data/offline/ES.json",
+  "bytes": 65503,
+  "roads": 378,
+  "towns": 48
+ },
+ {
+  "zone": "PT",
+  "name": "Portugal",
+  "bbox": [
+   -17.24,
+   32.65,
+   -6.21,
+   42.14
+  ],
+  "file": "data/offline/PT.json",
+  "bytes": 14213,
+  "roads": 74,
+  "towns": 18
+ },
+ {
+  "zone": "FR",
+  "name": "Francia y Mónaco",
+  "bbox": [
+   -4.76,
+   41.38,
+   9.56,
+   51.1
+  ],
+  "file": "data/offline/FR.json",
+  "bytes": 72936,
+  "roads": 561,
+  "towns": 56
+ },
+ {
   "zone": "IT",
   "name": "Italia",
   "bbox": [
