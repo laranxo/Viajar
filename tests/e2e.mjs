@@ -525,6 +525,43 @@ try {
     assert.deepEqual(missing, []);
   });
 
+  await ok('tutoriales: la burbuja cabe en la pantalla y no tapa el control (vertical y horizontal)', async () => {
+    // tamaños en px CSS: Android de 1080×2340 (412×915) en vertical y horizontal y un móvil pequeño
+    for (const [width, height] of [[412, 915], [915, 412], [320, 568]]) {
+      await page.setViewportSize({width, height}); await go('panel');
+      const bad = await page.evaluate(async () => {
+        const {TUTORIALS, startTour} = await import('./js/tour.js'), out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+        for (const [k, t] of Object.entries(TUTORIALS)) {
+          startTour(k);
+          for (let i = 0; i < t.steps.length; i++) {
+            await wait(300);
+            const box = document.getElementById('tour').getBoundingClientRect(), hl = document.querySelector('.tour-hl'), err = [];
+            if (document.documentElement.scrollWidth > innerWidth + 1) err.push(`página más ancha que la pantalla (${document.documentElement.scrollWidth})`);
+            if (box.top < 0 || box.bottom > innerHeight + 1 || box.left < 0 || box.right > innerWidth + 1) err.push('burbuja fuera');
+            if (hl) { // el principio del control (30 px o todo si es más bajo) a la vista y sin tapar
+              const r = hl.getBoundingClientRect(), end = r.top + Math.min(r.height, 30);
+              if (r.top < -1 || end > innerHeight + 1) err.push('control fuera');
+              if (Math.min(box.bottom, end) - Math.max(box.top, r.top) > 1) err.push('la burbuja tapa el control');
+            }
+            if (err.length) out.push(`${k} ${i + 1}: ${err.join(', ')}`);
+            document.querySelector(i < t.steps.length - 1 ? '[data-tour=next]' : '[data-tour=x]').click();
+          }
+        }
+        return out;
+      });
+      assert.deepEqual(bad, [], `${width}×${height}`);
+    }
+    // al girar el móvil a mitad de tutorial la burbuja se recoloca
+    await page.setViewportSize({width: 412, height: 915}); await go('panel');
+    await page.evaluate(async () => (await import('./js/tour.js')).startTour('inicio'));
+    await page.click('[data-tour=next]'); await page.click('[data-tour=next]'); await page.waitForTimeout(300);
+    await page.setViewportSize({width: 915, height: 412}); await page.waitForTimeout(400);
+    const b = await page.$eval('#tour', e => e.getBoundingClientRect().toJSON());
+    assert.ok(b.top >= 0 && b.bottom <= 412, `tras girar: ${Math.round(b.top)}–${Math.round(b.bottom)}`);
+    await page.click('[data-tour=x]');
+    await page.setViewportSize({width: 400, height: 850});
+  });
+
   await ok('versión nueva: pregunta antes de actualizar, «Buscar actualizaciones» y sin conexión', async () => {
     // contexto aparte con service worker (el resto de pruebas lo bloquea)
     const ctx = await browser.newContext({viewport: {width: 400, height: 850}});
