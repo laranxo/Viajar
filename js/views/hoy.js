@@ -1,15 +1,17 @@
-// Hoy: todo lo del día en una pantalla. Apuntar un gasto en dos toques (importe y partida) y guardar km, noche y nota.
+// Hoy: todo lo del día en una pantalla. Apuntar un gasto en dos toques (importe y partida; el combustible, con sus litros) y guardar km, noche y nota.
 import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, TERRAINS, currencies, journal, journalScn, ccur, startCountry} from '../model.js';
-import {INCOME_CATS, PAY, SLEEP, expenseCats, catName, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed, daily, averages} from '../journal.js';
+import {PAY, SLEEP, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed, daily, averages, planLifePerDay, FUEL_CAT} from '../journal.js';
+import {expenseCats, incomeCats, kindOfCat, catName} from '../cats.js';
+import {catsLink} from '../catsui.js';
 import {realConsumption} from '../consumo.js';
 import {compute} from '../calc.js';
 import {addExpense} from './gastos.js';
 import {calcCard} from '../fxcalc.js';
 import {compress} from '../photos.js';
-import {kpi, options, countryOptions} from '../components.js';
+import {kpi, options, countryOptions, fullOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, fmt, sum, today, toast, here, days} from '../util.js';
 import {eur, paid} from '../money.js';
@@ -21,7 +23,7 @@ let date = null, spot = null, photo = null;
 function catsByUse(st) {
   const n = {};
   S.expenses.forEach(e => { if (e.kind !== 'ingreso') n[e.cat] = (n[e.cat] || 0) + 1; });
-  return Object.entries(expenseCats(st)).map(([k, name], i) => ({k, name, n: n[k] || 0, i})).sort((a, b) => b.n - a.n || a.i - b.i);
+  return Object.entries(expenseCats(st, {pick: true})).map(([k, name], i) => ({k, name, n: n[k] || 0, i})).sort((a, b) => b.n - a.n || a.i - b.i);
 }
 
 export function view() {
@@ -41,29 +43,37 @@ export function view() {
   </div>
 
   <h2>${t('hoy.add')} ${hq('hoy.gasto')}</h2>
-  <form id="qf" class="card" data-sub="quick">
+  <form id="qf" class="card" data-sub="quick"><button hidden disabled aria-hidden="true"></button>
     <div class="row qamt">
       <div><label for="q_amt">${t('hoy.amount')}</label><input type="number" step="0.01" inputmode="decimal" id="q_amt" required data-in="conv" data-conv="amt"></div>
       <div><label for="q_cur">${t('hoy.cur')}</label><select id="q_cur" data-ch="conv" data-conv="cur">${options(currencies().map(c => [c, c]), cur)}</select></div>
     </div>
     <div class="convline"><span class="small" data-conv="out" aria-live="polite"></span><button type="button" class="sm" data-act="calcFrom">🧮 ${t('hoy.calcBtn')}</button></div>
     <div class="wide-field"><label for="q_n">${t('hoy.noteOpt')}</label><input id="q_n" placeholder="${t('hoy.noteEg')}"></div>
+    <div class="btns"><label class="btn" for="q_photo">📷 ${t('hoy.ticket')}${photo ? ' ✓' : ''}</label><input type="file" id="q_photo" accept="image/*" capture="environment" data-ch="hoyPhoto" hidden>
+      <label class="btn"><input type="checkbox" id="q_loc"> 📍 ${t('hoy.locHere')}</label></div>
     <p class="small muted">${t('hoy.tapCat')}</p>
-    <div class="chips"><button hidden disabled aria-hidden="true"></button>${catsByUse(st).map(c => html`<button class="chip" name="cat" value="${c.k}">${c.name}</button>`)}</div>
+    <div id="q_fuel" class="fuelbox" hidden>
+      <p class="small">${t('hoy.fuelHint')}</p>
+      <div class="row">
+        <div><label for="q_l">${t('hoy.liters')}</label><input type="number" step="0.1" inputmode="decimal" id="q_l"></div>
+        <div><label for="q_odo">${t('hoy.odo')}</label><input type="number" inputmode="numeric" id="q_odo" placeholder="${day?.odo || prev?.odo || ''}"></div>
+        <div><label for="q_full">${t('hoy.full')}</label><select id="q_full">${fullOptions()}</select></div>
+        <div><label for="q_ter">${t('hoy.terrain')}</label><select id="q_ter">${options([['', t('hoy.terrain.mix')], ...Object.entries(TERRAINS).filter(([k]) => k !== 'ferry')])}</select></div>
+      </div>
+      <button class="pri" name="cat" value="${FUEL_CAT}">⛽ ${t('hoy.fuelSave')}</button>
+    </div>
+    <div class="chips">${catsByUse(st).map(c => c.k === FUEL_CAT
+      ? html`<button class="chip" name="cat" value="${c.k}" data-fuel aria-controls="q_fuel" aria-expanded="false">⛽ ${c.name}</button>`
+      : html`<button class="chip" name="cat" value="${c.k}">${c.name}</button>`)}${catsLink('chip')}</div>
     <details class="fx"><summary class="small">${t('hoy.more')} ${hq('hoy.mas')}</summary><div class="row">
       <div><label for="q_c">${t('hoy.country')}</label><select id="q_c" data-ch="conv" data-conv="country">${countryOptions(country)}</select></div>
       <div><label for="q_pay">${t('hoy.pay')}</label><select id="q_pay">${options(Object.entries(PAY), last.pay || 'efectivo')}</select></div>
       <div><label for="q_city">${t('hoy.city')}</label><input id="q_city" value="${day?.place?.name || ''}"></div>
       <div><label for="q_rate">${t('hoy.rate')}</label><input type="number" step="0.0001" id="q_rate" placeholder="${t('hoy.auto')}" data-in="conv" data-conv="rate"></div>
-      <div><label for="q_l">${t('hoy.liters')}</label><input type="number" step="0.1" inputmode="decimal" id="q_l"></div>
-      <div><label for="q_odo">${t('hoy.odo')}</label><input type="number" inputmode="numeric" id="q_odo" placeholder="${day?.odo || prev?.odo || ''}"></div>
-      <div><label for="q_full">${t('hoy.full')}</label><select id="q_full">${options([['1', t('hoy.full.yes')], ['0', t('u.no')]])}</select></div>
-      <div><label for="q_ter">${t('hoy.terrain')}</label><select id="q_ter">${options([['', t('hoy.terrain.mix')], ...Object.entries(TERRAINS).filter(([k]) => k !== 'ferry')])}</select></div>
     </div>
-    <div class="btns"><label class="btn" for="q_photo">📷 ${t('hoy.ticket')}${photo ? ' ✓' : ''}</label><input type="file" id="q_photo" accept="image/*" capture="environment" data-ch="hoyPhoto" hidden>
-      <label class="btn"><input type="checkbox" id="q_loc"> 📍 ${t('hoy.loc')}</label></div>
     <p class="small">${t('hoy.income')}</p>
-    <div class="chips">${Object.entries(INCOME_CATS).map(([k, name]) => html`<button class="chip inc" name="cat" value="${k}">＋ ${name}</button>`)}</div>
+    <div class="chips">${Object.entries(incomeCats(st, {pick: true})).map(([k, name]) => html`<button class="chip inc" name="cat" value="${k}">＋ ${name}</button>`)}</div>
     </details>
   </form>
   ${calcCard(country, 'hoy.calc')}
@@ -94,12 +104,12 @@ function pace(J, E, D, d0, st) {
   const rows = daily(E, D);
   if (!rows.length) return '';
   const A = averages(rows), W = averages(rows.filter(r => r.date <= d0).slice(-7)), day = rows.find(r => r.date === d0);
-  const R = compute(journalScn(J)), C = realConsumption(E);
+  const R = compute(journalScn(J)), C = realConsumption(E, D);
   const cats = expenseCats(st), keys = Object.keys(cats).filter(k => A.cats[k] || day?.cats[k] || R.cost[k]);
   return html`<h2>${t('hoy.avg')} <span class="small muted">· ${days(A.days)}</span> ${hq('hoy.medias')}</h2>
   <div class="kpis">
-    ${kpi(eur(A.perDay), t('hoy.avg.day'))}${W.days ? kpi(eur(W.perDay), t('hoy.avg.last', {n: W.days})) : ''}
-    ${kpi(eur(R.total / R.totalDays), t('hoy.avg.plan'))}${kpi(fmt(A.litersPerDay, 1) + ' l', t('hoy.avg.fuel'))}
+    ${kpi(eur(A.lifePerDay), t('hoy.avg.life'))}${W.days ? kpi(eur(W.lifePerDay), t('hoy.avg.last', {n: W.days})) : ''}
+    ${kpi(eur(planLifePerDay(R)), t('hoy.avg.plan'))}${kpi(fmt(A.litersPerDay, 1) + ' l', t('hoy.avg.fuel'))}
     ${kpi(fmt(A.kmPerDay) + ' km', t('hoy.avg.perDay'))}${kpi(C.overall ? fmt(C.overall.l100, 1) : '—', C.overall ? t('hoy.avg.l100', {km: fmt(C.overall.km)}) : t('hoy.avg.l100none'))}
   </div>
   ${keys.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.th.cat')}</th><th class="n">${d0 === today() ? t('nav.tab.hoy') : t('hoy.th.day')}</th><th class="n">${t('hoy.th.avg')}</th><th class="n">${t('hoy.th.last', {n: W.days})}</th><th class="n">${t('hoy.th.plan')}</th></tr></thead><tbody>
@@ -113,17 +123,20 @@ on('change', 'hoyPhoto', async el => {
   try { photo = await compress(f); toast(t('hoy.photoOk')); render(); } catch { toast(t('doc.photo.fail')); }
 });
 on('submit', 'quick', async (form, e) => {
-  const cat = e.submitter?.value;
+  const cat = e.submitter?.value, box = $('#q_fuel');
   if (!cat) return toast(t('hoy.needCat'));
   const amount = +$('#q_amt').value;
   if (!(amount > 0)) return toast(t('hoy.needAmount'));
-  const pos = $('#q_loc').checked ? await here() : null, cur = $('#q_cur').value;
+  // la partida Combustible no apunta al momento: abre litros, cuentakilómetros y lleno, y se apunta con su botón
+  if (e.submitter.hasAttribute('data-fuel') && box.hidden) { box.hidden = false; e.submitter.setAttribute('aria-expanded', 'true'); box.scrollIntoView({block: 'nearest'}); $('#q_l').focus(); return; }
+  const fuel = cat === FUEL_CAT, pos = $('#q_loc').checked ? await here() : null, cur = $('#q_cur').value;
+  if ($('#q_loc').checked && !pos) toast(t('hoy.locFail'));
   await addExpense({date, country: $('#q_c').value, city: $('#q_city').value.trim(), cat, amount, cur, rate: +$('#q_rate').value || null,
-    liters: +$('#q_l').value || null, odo: +$('#q_odo').value || null, full: $('#q_full').value === '1', terrain: $('#q_ter').value,
+    ...(fuel ? {liters: +$('#q_l').value || null, odo: +$('#q_odo').value || null, full: $('#q_full').value === '1', terrain: $('#q_ter').value} : {}),
     pay: $('#q_pay').value, notes: $('#q_n').value.trim(), pos}, photo);
   photo = null;
-  const v = {v: `${fmt(amount, 2)} ${cur}`, cat: INCOME_CATS[cat] || expenseCats(S.settings)[cat]};
-  toast(INCOME_CATS[cat] ? t('hoy.addedInc', v) : t('hoy.addedExp', v));
+  const kind = kindOfCat(S.settings, cat), v = {v: `${fmt(amount, 2)} ${cur}`, cat: catName({cat, kind}, S.settings)};
+  toast(kind === 'ingreso' ? t('hoy.addedInc', v) : t('hoy.addedExp', v));
   return commit();
 });
 on('click', 'hoySpot', async el => {

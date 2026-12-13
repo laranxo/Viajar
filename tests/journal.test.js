@@ -1,7 +1,8 @@
 // Pruebas del registro diario (sin DOM). Ejecutar: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {saveDay, lastUsed, bumpOdo, tripDates, daily, averages} from '../js/journal.js';
+import {saveDay, lastUsed, bumpOdo, tripDates, daily, averages, forecast, planLifePerDay} from '../js/journal.js';
+import {realConsumption, isFull} from '../js/consumo.js';
 
 let n = 0;
 const id = () => 'd' + ++n;
@@ -64,4 +65,61 @@ test('día a día: €, litros, km, l/100 km y medias por partida', () => {
   assert.equal(A.cats.combustible, 54); assert.equal(A.cats.vida, 10);
   assert.equal(A.maxDay.date, '2027-01-01');
   assert.equal(averages([]).perDay, 0); assert.equal(averages([]).maxDay, null);
+});
+
+test('lleno a lleno con el km de la noche: los parciales sin km suman sus litros', () => {
+  const days = [{date: '2027-01-01', odo: 1000}, {date: '2027-01-03', odo: 1300}, {date: '2027-01-05', odo: 1600}];
+  const fuel = (date, liters, full, o = {}) => ({date, kind: 'gasto', cat: 'combustible', eur: liters * 1.5, liters, full, ...o});
+  // lleno sin km (usa los 1000 de esa noche) · parcial sin km y sin noche apuntada · lleno sin km (1600 de esa noche)
+  const C = realConsumption([fuel('2027-01-01', 100, true), fuel('2027-01-02', 40, false), fuel('2027-01-05', 80, true)], days);
+  assert.equal(C.segments.length, 1);
+  assert.deepEqual([C.segments[0].km, C.segments[0].liters], [600, 120], 'antes se perdían los 40 l del parcial sin km');
+  assert.equal(C.overall.l100, 20);
+  assert.equal(realConsumption([fuel('2027-01-01', 100, true), fuel('2027-01-05', 80, true)]).overall, null, 'sin km en ningún sitio no hay tramo');
+});
+
+test('lleno a lleno: un repostaje sin litros deja el tramo sin medir y lo avisa', () => {
+  const f = (odo, liters, full) => ({date: 'd' + odo, cat: 'combustible', eur: 100, odo, liters, full});
+  const C = realConsumption([f(1000, 50, true), f(1200, null, false), f(1500, 60, true), f(2000, 100, true)]);
+  assert.equal(C.skipped, 1);
+  assert.deepEqual(C.segments.map(s => s.km), [500]);
+});
+
+test('apuntes antiguos sin marca de lleno: solo son llenos si llevan su propio km', () => {
+  assert.equal(isFull({odo: 1000}), true);
+  assert.equal(isFull({}), false);
+  assert.equal(isFull({odo: 1000, full: false}), false);
+  assert.equal(isFull({full: true}), true);
+});
+
+test('previsión: 400 € de gasóleo el día 2 no se multiplican por los días que faltan', () => {
+  const R = {totalDays: 30, kmTotal: 3200, litersTotal: 600, legs: [{l: {terrain: 'autopista'}, km: 3000}, {l: {terrain: 'ferry'}, km: 200}],
+    cost: {combustible: 900, vida: 1500, generales: 0, imprevistos: 0, ferris: 400, visados: 0, aduanas: 0, seguros: 100, peajes: 0, mantenimiento: 0}};
+  const days = [{date: '2027-01-01', odo: 10000}, {date: '2027-01-02', odo: 10150}];
+  const E = [
+    {date: '2027-01-01', kind: 'gasto', cat: 'vida', eur: 50},
+    {date: '2027-01-02', kind: 'gasto', cat: 'vida', eur: 60},
+    {date: '2027-01-02', kind: 'gasto', cat: 'combustible', eur: 400, liters: 250, full: true},
+    {date: '2027-01-02', kind: 'gasto', cat: 'ferris', eur: 500}
+  ];
+  const rows = daily(E, days), C = realConsumption(E, days), g = forecast(rows, R, E, C);
+  assert.equal(g.lifePerDay, 55, 'la media del día a día no lleva combustible ni ferri');
+  assert.equal(averages(rows).perDay, 505, 'la media de todo, la de antes, sí');
+  assert.equal(g.life.forecast, 55 * 30);
+  // sin dos llenos: consumo del cálculo (600 l / 3000 km por carretera = 20 l/100), precio pagado 1,6 €/l
+  assert.equal(g.fuel.l100, 20); assert.equal(g.fuel.price, 1.6); assert.equal(g.fuel.km, 3000);
+  assert.equal(g.fuel.forecast, 3000 * 0.2 * 1.6);
+  assert.deepEqual([g.fuel.realL100, g.fuel.paidPrice], [false, true]);
+  assert.equal(g.oneOff.forecast, 500 + 100, 'ferri: lo gastado (más que lo previsto); seguro: lo previsto');
+  assert.equal(g.total, 1650 + 960 + 600);
+  assert.ok(g.total < 505 * 30 / 4, 'antes salían más de 15.000 €');
+  assert.equal(planLifePerDay(R), 50);
+});
+
+test('previsión del combustible: nunca menos de lo pagado y, sin datos, lo previsto', () => {
+  const R = {totalDays: 10, litersTotal: 0, legs: [], cost: {combustible: 300}};
+  const E = [{date: '2027-01-01', kind: 'gasto', cat: 'combustible', eur: 500}];
+  const g = forecast(daily(E, []), R, E, realConsumption(E));
+  assert.equal(g.fuel.forecast, 500);
+  assert.equal(forecast(daily([{date: '2027-01-01', cat: 'vida', eur: 1}], []), R, [], {overall: null}).fuel.forecast, 300);
 });

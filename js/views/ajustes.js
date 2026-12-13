@@ -3,7 +3,7 @@
 import {html} from '../html.js';
 import {hq} from '../helpitems.js';
 import {feedbackBtn} from '../feedback.js';
-import {S, save, setState, applyUserEdits, currencies, NATIONALITIES, natsWithData} from '../model.js';
+import {S, save, useState, currencies, NATIONALITIES, natsWithData} from '../model.js';
 import {probeAll, updateFx} from '../online.js';
 import {homeCur, rateSource, HOME_CURS} from '../money.js';
 import {SERVICES} from '../netlog.js';
@@ -15,9 +15,12 @@ import * as store from '../store.js';
 import {errorLog, clearErrors} from '../errors.js';
 import {STATE_VERSION, versionOf} from '../migrate.js';
 import {VERSION, isInstalled, isIOS, canInstall, promptInstall, checkUpdate, updateReady, pendingVersion, applyUpdate} from '../install.js';
-import {photosOf, putPhoto} from '../photos.js';
+import {photosOf, putPhoto, photoItems} from '../photos.js';
+import {profiles, activeProfile, profName, switchTo, create, rename, removeActive, keepDevice, records, PREV} from '../profiles.js';
+import {t} from '../i18n.js';
 import {THEMES, getTheme, setTheme} from '../theme.js';
-import {MAPS_URL} from '../basemap.js';
+import {MAPS_URL, RELIEF_URL} from '../basemap.js';
+import {catsSection} from '../catsui.js';
 import {menuCard} from '../menu.js';
 
 /** Valores que el cálculo usa cuando la base no tiene el dato del país (clave en S.settings, etiqueta). */
@@ -46,11 +49,14 @@ export function view() {
   ${natsWithData().includes(st.nationality) ? '' : html`<p class="warn">No hay datos de visado para pasaporte ${NATIONALITIES[st.nationality] || st.nationality} (solo ${natsWithData().map(n => NATIONALITIES[n] || n).join(', ')}): los visados salen como pendientes en el Presupuesto. Corrígelos con tus datos en Países.</p>`}
   <p class="small muted">Si falta el dato de un país, se usan estos valores y la app lo avisa en el Presupuesto.</p>
   <div class="card row">${DEFAULTS.map(([k, l]) => field(k, l, st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}</div>
+  ${catsSection(st)}
   <h2>Servicios en línea ${hq('ajustes.servicios')}</h2>
   <div class="card row">${field('orsKey', 'Clave gratuita de OpenRouteService (rutas en Mapa según tu vehículo)', st.orsKey, 'text', [], 'data-ch="orsKey" placeholder="pega aquí tu clave"')}
-    ${field('mapsUrl', 'Dirección de los mapas propios (vacío: la de la app)', st.mapsUrl, 'url', [], `data-ch="mapsUrl" placeholder="${MAPS_URL}"`)}</div>
+    ${field('mapsUrl', 'Dirección de los mapas propios (vacío: la de la app)', st.mapsUrl, 'url', [], `data-ch="mapsUrl" placeholder="${MAPS_URL}"`)}
+    ${field('reliefUrl', 'Dirección del relieve sin conexión (vacío: la de la app)', st.reliefUrl, 'url', [], `data-ch="reliefUrl" placeholder="${RELIEF_URL}"`)}</div>
   <details class="card"><summary>Estado de las conexiones · ${netSummary()} ${hq('ajustes.conexiones')}</summary>${netTable()}
     <div class="btns"><button class="sm" data-act="probe">Probar conexiones ahora</button></div></details>
+  ${profilesBox()}
   <h2>Copia de seguridad ${hq('ajustes.copia')}</h2>
   <div class="card row"><button class="pri" data-act="backupDownload">Descargar copia</button><button data-act="backupPhotos">Descargar copia con fotos</button><button data-act="backupCopy">Copiar al portapapeles</button>
     <label class="btn" for="imp">Restaurar copia</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden>
@@ -87,6 +93,7 @@ on('change', 'homeCur', async el => {
 });
 on('change', 'orsKey', el => { S.settings.orsKey = el.value.trim(); return save(); });
 on('change', 'mapsUrl', el => { S.settings.mapsUrl = el.value.trim(); return save(); });
+on('change', 'reliefUrl', el => { S.settings.reliefUrl = el.value.trim(); return save(); });
 on('click', 'theme', el => { setTheme(el.dataset.v); render(); });
 on('click', 'install', async () => { if (await promptInstall() === 'accepted') toast('Instalando… aparecerá en el cajón de aplicaciones'); });
 
@@ -106,7 +113,7 @@ on('click', 'backupCopy', async () => {
 });
 on('click', 'backupDownload', () => download(`xeito-overland-${today()}.json`, backupState(), 'application/json'));
 on('click', 'backupPhotos', async () => {
-  const photos = await photosOf([...S.expenses, ...(S.docs || []).map(d => ({...d, id: 'doc_' + d.id}))]);
+  const photos = await photosOf(photoItems(S));
   download(`xeito-overland-fotos-${today()}.json`, backupState({photos}), 'application/json');
 });
 
@@ -121,7 +128,6 @@ export function backupProblem(o) {
   if (o.settings != null && (typeof o.settings !== 'object' || Array.isArray(o.settings))) return 'los ajustes no son válidos';
   return '';
 }
-const PREV = 'state:antes'; // lo que había antes de restaurar la última copia
 on('change', 'backupRestore', async el => {
   const f = el.files[0]; if (!f) return;
   el.value = ''; // permite elegir otra vez el mismo archivo
@@ -133,22 +139,54 @@ on('change', 'backupRestore', async el => {
   delete o.photos;
   await store.set(PREV, {date: today(), state: S}); // si esto falla, no se restaura: no se pierde nada
   for (const [id, p] of Object.entries(photos)) await putPhoto(id, p);
-  const key = S.settings.orsKey;
-  setState(o);
-  S.settings.orsKey ||= key; // la copia no lleva la clave: se conserva la de este móvil
+  useState(keepDevice(S, o)); // la copia no lleva la clave ORS ni los mapas de este móvil: se conservan los de aquí
   S.live.restoredAt = today();
-  applyUserEdits();
   toast(`Copia restaurada${Object.keys(photos).length ? ` con ${Object.keys(photos).length} fotos` : ''}. Lo anterior se puede recuperar con «Deshacer».`);
   return commit();
 });
 on('click', 'backupUndo', async () => {
   const prev = await store.get(PREV);
   if (!prev?.state) { delete S.live.restoredAt; toast('No queda nada que recuperar.'); return commit(); }
-  setState(prev.state); applyUserEdits();
+  useState(prev.state);
   delete S.live.restoredAt;
   await commit();
   await store.del(PREV);
   toast('Recuperado lo que había antes de restaurar la copia.');
+});
+
+/* ---------- Perfiles ---------- */
+let profForm = ''; // '' | 'new' | 'rename': formulario de nombre abierto
+function profilesBox() {
+  const R = profiles(), P = activeProfile();
+  return html`<h2>${t('prof.title')} ${hq('ajustes.perfiles')}</h2>
+  <div class="card">
+    <div class="row">${field('prof', t('prof.active'), P.id, 'select', R.list.map(p => [p.id, profName(p)]), 'data-ch="profSel"')}</div>
+    <div class="btns"><button class="pri sm" data-act="profForm" data-v="new">${t('prof.new')}</button><button class="sm" data-act="profForm" data-v="rename">${t('prof.rename')}</button><button class="sm" data-act="profDel">${t('prof.del')}</button></div>
+    ${profForm ? html`<form class="btns" data-sub="profSave"><input id="prof_name" aria-label="${t('prof.name')}" placeholder="${t('prof.nameEg')}" value="${profForm === 'rename' ? P.name : ''}" required><button class="pri sm">${profForm === 'new' ? t('prof.create') : t('prof.save')}</button></form>` : ''}
+    <p class="small muted">${t('prof.note')}</p>
+  </div>`;
+}
+/** Pone en uso el estado de otro perfil y avisa. */
+async function useProfile(st, msg) {
+  useState(st); profForm = '';
+  await commit();
+  toast(msg);
+}
+on('click', 'profForm', el => { profForm = profForm === el.dataset.v ? '' : el.dataset.v; render(); });
+on('submit', 'profSave', async () => {
+  const name = document.querySelector('#prof_name').value.trim();
+  if (profForm === 'rename') { await rename(name); profForm = ''; return render(); }
+  if (!await save()) return; // sin guardar lo de ahora no se cambia de perfil
+  return useProfile(await create(name, S), t('prof.created', {name: profName(activeProfile())}));
+});
+on('change', 'profSel', async el => {
+  if (!await save()) return;
+  return useProfile(await switchTo(el.value, S), t('prof.switched', {name: profName(activeProfile())}));
+});
+on('click', 'profDel', async () => {
+  const v = {name: profName(activeProfile()), n: records(S)}, alone = profiles().list.length < 2;
+  if (!confirm(alone ? t('prof.confirmWipe', v) : t('prof.confirmDel', v))) return;
+  return useProfile(await removeActive(S), alone ? t('prof.wiped') : t('prof.deleted', v));
 });
 
 /** Registro de errores de este móvil (plegado), para diagnosticar fallos sin consola. */

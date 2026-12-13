@@ -3,6 +3,7 @@ import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, CATS, RECURRENT, scn, cname, val, isEurope} from '../model.js';
+import {expenseCats} from '../cats.js';
 import {compute} from '../calc.js';
 import {kpi, warnings, field, sourcesTable} from '../components.js';
 import {on, commit, setNum} from '../events.js';
@@ -18,7 +19,7 @@ const HYP = ['fuel', 'life', 'km', 'extra'];
 export const greenCardCountries = visited => visited.filter(c => !isEurope(c) && val(`${c}.seguros.carta_verde`) === true);
 
 export function view() {
-  const sc = scn(), st = S.settings;
+  const sc = scn(), st = S.settings, names = expenseCats(st);
   const Rs = {opt: compute(sc, 'opt'), pro: compute(sc, 'pro'), des: compute(sc, 'des')}, R = Rs.pro;
   return html`<h1>${t('nav.tab.presupuesto')}</h1>
   <div class="kpis">
@@ -27,7 +28,7 @@ export function view() {
   </div>
   <p class="small muted">${t('bud.note')} ${hq('presupuesto.cifras')} ${hq('presupuesto.tabla')}</p>
   <div class="scroll"><table><thead><tr><th>${t('bud.th.cat')}</th><th class="n">${t('bud.opt')}</th><th class="n">${t('bud.pro')}</th><th class="n">${t('bud.des')}</th></tr></thead><tbody>
-  ${Object.keys(CATS).map(k => html`<tr><td>${CATS[k]}${RECURRENT.includes(k) ? '' : html` <span class="small muted">(${t('bud.punct')})</span>`}</td><td class="n">${eur(Rs.opt.cost[k])}</td><td class="n"><b>${eur(R.cost[k])}</b></td><td class="n">${eur(Rs.des.cost[k])}</td></tr>`)}
+  ${Object.keys(CATS).map(k => html`<tr><td>${names[k]}${RECURRENT.includes(k) ? '' : html` <span class="small muted">(${t('bud.punct')})</span>`}</td><td class="n">${eur(Rs.opt.cost[k])}</td><td class="n"><b>${eur(R.cost[k])}</b></td><td class="n">${eur(Rs.des.cost[k])}</td></tr>`)}
   <tr><td><b>${t('bud.total')}</b></td><td class="n"><b>${eur(Rs.opt.total)}</b></td><td class="n"><b>${eur(R.total)}</b></td><td class="n"><b>${eur(Rs.des.total)}</b></td></tr>
   </tbody></table></div>
   <h2>${t('bud.hyp')} ${hq('presupuesto.hipotesis')}</h2>
@@ -42,7 +43,7 @@ export function view() {
   <h2>${t('bud.byCountry')} ${hq('presupuesto.paises')}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.country')}</th><th class="n">${t('j.th.days')}</th><th class="n">${t('bud.total')}</th><th class="n">${t('j.th.perDay')}</th><th>${t('bud.th.top')}</th></tr></thead><tbody>
   ${Object.entries(R.byCountry).map(([c, o]) => { const tot = sum(Object.values(o)), top = Object.keys(o).sort((a, b) => o[b] - o[a])[0];
-    return html`<tr><td>${cname(c)}</td><td class="n">${R.days[c] ?? '—'}</td><td class="n">${eur(tot, 0, c)}</td><td class="n">${R.days[c] ? eur(tot / R.days[c], 0, c) : '—'}</td><td>${CATS[top]}</td></tr>`; })}
+    return html`<tr><td>${cname(c)}</td><td class="n">${R.days[c] ?? '—'}</td><td class="n">${eur(tot, 0, c)}</td><td class="n">${R.days[c] ? eur(tot / R.days[c], 0, c) : '—'}</td><td>${names[top]}</td></tr>`; })}
   </tbody></table></div>
   <h2>${t('bud.bonds')} ${hq('presupuesto.garantias')}</h2>
   <p>${R.visited.includes('EG') ? t('bud.bonds.eg') : t('bud.bonds.none')}</p>

@@ -114,7 +114,7 @@ export function view() {
     <button class="sm" data-act="borderSave">${t('ws.save')}</button>${S.edit.borders[b.id] ? html`<button class="sm" data-act="borderReset">${t('ws.reset')}</button>` : ''}</div></details></div>`) : html`<p class="muted">${t('pc.noData')}</p>`}
   <details class="card"><summary>${t('pc.b.add')}</summary><div class="row" id="nb">
     ${field('b', t('pc.b.neighbour'), '', 'select', Object.keys(DB.countries).concat(NEIGHBOURS).map(x => [x, cname(x)]))}${field('name', t('pc.b.name'), '', 'text')}
-    ${field('status', t('fuel.sup.state'), 'abierta', 'select', borderStates())}${field('notes', t('pc.notesSrc'), '', 'text')}<button class="sm pri" data-act="borderAdd" data-c="${c}">${t('exp.addCat')}</button></div></details>
+    ${field('status', t('fuel.sup.state'), 'abierta', 'select', borderStates())}${field('notes', t('pc.notesSrc'), '', 'text')}<button class="sm pri" data-act="borderAdd" data-c="${c}">${t('u.add')}</button></div></details>
 
   <h2>${t('cat.ferris')} ${hq('paises.ferris')}</h2>
   ${ferries.length ? ferries.map(ferryCard) : html`<p class="muted">${t('pc.f.none')}</p>`}
@@ -122,7 +122,7 @@ export function view() {
     <div><label for="nf_from">${t('pc.f.from')}</label><select id="nf_from" data-k="from">${placeOptions(null, ports)}</select></div>
     <div><label for="nf_to">${t('pc.f.to')}</label><select id="nf_to" data-k="to">${placeOptions(null, ports)}</select></div>
     ${field('operators', t('pc.f.operators'), '', 'text')}${field('price_camper_from_eur', t('pc.f.priceEur'), '')}${field('hours', t('pc.f.hours'), '')}${field('notes', t('pc.notesSrc'), '', 'text')}
-    <button class="sm pri" data-act="ferryAdd">${t('exp.addCat')}</button></div></details>
+    <button class="sm pri" data-act="ferryAdd">${t('u.add')}</button></div></details>
 
   <h2>${t('pc.places')} ${hq('paises.lugares')}</h2>
   <details class="card"><summary>${t('pc.pl.edit', {c: cname(c)})}</summary>
@@ -136,7 +136,7 @@ export function view() {
   <div class="card row" id="nd">
     ${field('category', t('bud.th.cat'), 'vida', 'select', Object.entries(CATEGORIES))}${field('label', t('pc.new.what'), '', 'text')}${field('value', t('src.value'), '', 'text')}
     ${field('unit', t('pc.new.unit'), '', 'text')}${field('currency', t('hoy.cur'), ccur(c), 'text')}${field('notes', t('pc.new.src'), '', 'text')}
-    <button class="sm pri" data-act="dataAdd" data-c="${c}">${t('exp.addCat')}</button>
+    <button class="sm pri" data-act="dataAdd" data-c="${c}">${t('u.add')}</button>
   </div>
   ${S.customData.some(x => x.country === c) ? html`<p class="small">${t('pc.new.mine')} ${S.customData.filter(x => x.country === c).map(x => html`${x.label} <button class="sm" data-act="dataDel" data-id="${x.id}" aria-label="${t('pc.new.del')}">✕</button> `)}</p>` : ''}`;
 }
