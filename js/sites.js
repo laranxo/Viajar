@@ -11,13 +11,19 @@ export const SITE_CATS = {
   ducha: {icon: '🚿', label: 'Duchas', color: '#0e7c86', tags: [['amenity', 'shower']]},
   lavanderia: {icon: '🧺', label: 'Lavandería', color: '#7b2cbf', tags: [['shop', 'laundry']]},
   gas: {icon: '🔥', label: 'Gas', color: '#c4621d', tags: [['shop', 'gas']]},
-  dinero: {icon: '🏧', label: 'Cajero o cambio', color: '#55606b', tags: [['amenity', 'atm'], ['amenity', 'bureau_de_change']]}
+  dinero: {icon: '🏧', label: 'Cajero o cambio', color: '#55606b', tags: [['amenity', 'atm'], ['amenity', 'bureau_de_change']]},
+  // opcionales (opt): en Europa hay miles por ruta, así que solo se descargan si se eligen
+  hotel: {icon: '🛏️', label: 'Hotel o albergue', color: '#b23a48', opt: true, tags: [['tourism', 'hotel'], ['tourism', 'guest_house'], ['tourism', 'hostel'], ['tourism', 'motel']]},
+  taller: {icon: '🔧', label: 'Taller', color: '#5b6b2e', opt: true, tags: [['shop', 'car_repair'], ['shop', 'motorcycle_repair'], ['shop', 'motorcycle'], ['shop', 'tyres']]},
+  glp: {icon: '⛽', label: 'GLP (autogás)', color: '#8a4fbf', opt: true, tags: [['fuel:lpg', 'yes']]}
 };
+/** Categorías que se descargan: las de siempre y, de las opcionales, solo las elegidas. */
+export const downloadCats = (cats = []) => Object.keys(SITE_CATS).filter(k => !SITE_CATS[k].opt || cats.includes(k));
 /**
  * Filtros de Overpass: uno por clave con todos sus valores (["amenity"~"^(drinking_water|…)$"]).
  * Pocas sentencias por rectángulo: cada una recorre el rectángulo entero en el servidor.
  */
-export const SITE_FILTERS = Object.entries(Object.values(SITE_CATS).flatMap(c => c.tags)
+export const siteFilters = cats => Object.entries(cats.flatMap(k => SITE_CATS[k].tags)
   .reduce((m, [k, v]) => ({...m, [k]: (m[k] || []).concat(v)}), {})).map(([k, vs]) => `["${k}"~"^(${vs.join('|')})$"]`);
 export const DEFAULT_SITE_CATS = ['pernocta', 'agua', 'vaciado'];
 /** Km a cada lado de la ruta que se descargan (lo que se ve se elige después, hasta este máximo). */
@@ -95,7 +101,9 @@ export function siteLimits(s, V) {
 
 /** Nombre que se enseña: el suyo o el de su tipo. */
 export const siteName = s => s.name || {camp_site: 'Camping', caravan_site: 'Área de autocaravanas', drinking_water: 'Fuente de agua potable', water_point: 'Punto de agua',
-  sanitary_dump_station: 'Vaciado', shower: 'Duchas', laundry: 'Lavandería', gas: 'Gas embotellado', atm: 'Cajero', bureau_de_change: 'Casa de cambio'}[s.kind] || SITE_CATS[s.cat]?.label;
+  sanitary_dump_station: 'Vaciado', shower: 'Duchas', laundry: 'Lavandería', gas: 'Gas embotellado', atm: 'Cajero', bureau_de_change: 'Casa de cambio',
+  hotel: 'Hotel', guest_house: 'Casa de huéspedes', hostel: 'Albergue', motel: 'Motel', car_repair: 'Taller', motorcycle_repair: 'Taller de motos',
+  motorcycle: 'Tienda de motos', tyres: 'Neumáticos', fuel: 'Gasolinera con GLP'}[s.kind] || SITE_CATS[s.cat]?.label;
 
 /** ¿El sitio sirve para alguna de las categorías elegidas (por lo que es o por lo que ofrece)? */
 export const siteIn = (s, cats) => cats.includes(s.cat) || s.svc.some(x => cats.includes(x));
@@ -164,6 +172,8 @@ export function sitesAhead(byLeg, legs, i, kmIn, n = 8, maxKm = 400) {
  * (con trazado nuevo el pasillo cambia). osrm: S.live.osrm.
  */
 export const routeKey = (legs, osrm) => legs.filter(l => l.terrain !== 'ferry').map(l => legKey(l) + (osrm[legKey(l)] ? '' : '~')).join('|');
+/** Huella de una descarga: la ruta y las categorías opcionales elegidas (si cambian, hay que descargar otra vez). */
+export const sitesKey = (legs, osrm, cats) => [routeKey(legs, osrm), ...downloadCats(cats).filter(k => SITE_CATS[k].opt)].join('#');
 
 /** Rectángulos por consulta: pocas peticiones, pero ninguna tan grande que el servidor la rechace o la corte. */
 export const BOXES_PER_QUERY = 10;
@@ -171,4 +181,7 @@ export const BOXES_PER_QUERY = 10;
  * Consulta de Overpass para todas las categorías en esos rectángulos. Tiempo máximo moderado:
  * los servidores públicos rechazan de entrada las consultas que piden mucho cuando están cargados.
  */
-export const sitesQuery = boxes => `[out:json][timeout:90];(${boxes.flatMap(b => SITE_FILTERS.map(f => `nwr${f}(${b.join(',')});`)).join('')});out center tags;`;
+export const sitesQuery = (boxes, cats = []) => {
+  const filters = siteFilters(downloadCats(cats));
+  return `[out:json][timeout:90];(${boxes.flatMap(b => filters.map(f => `nwr${f}(${b.join(',')});`)).join('')});out center tags;`;
+};
