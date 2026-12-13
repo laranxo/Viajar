@@ -2,11 +2,13 @@
 // La elección se guarda en este móvil (localStorage, no va en la copia de seguridad). En <html> quedan:
 //   data-tema = lo elegido (sin atributo = como el sistema)   data-modo = el modo que se ve (claro | oscuro)
 // app.css pinta con data-modo. index.html hace lo mismo antes de pintar (misma clave) para evitar un destello.
+import {t} from './i18n.js';
+
 export const THEME_KEY = 'xo.tema';
-export const THEMES = [{id: 'sistema', label: 'Como el sistema'}, {id: 'claro', label: 'Claro'}, {id: 'oscuro', label: 'Oscuro'}];
+export const THEMES = ['sistema', 'claro', 'oscuro'].map(id => ({id, get label() { return t(`theme.${id}`); }}));
 /** Color de la barra del sistema (Android) en cada modo: el de la cabecera. */
 const BAR = {claro: '#0e7c86', oscuro: '#0f1113'};
-const sysDark = matchMedia('(prefers-color-scheme: dark)');
+const sysDark = matchMedia('(prefers-color-scheme: dark)'); // i18n: no (consulta CSS)
 
 export function getTheme() {
   try { const t = localStorage.getItem(THEME_KEY); return THEMES.some(x => x.id === t) ? t : 'sistema'; } catch { return 'sistema'; }

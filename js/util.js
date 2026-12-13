@@ -44,6 +44,10 @@ export const geoUrl = p => `geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}`;
 export function curName(c) {
   try { return (DF.cur ??= new Intl.DisplayNames(locale(), {type: 'currency'})).of(c) || c; } catch { return c; }
 }
+/** Nombre de un país en el idioma actual («Países Bajos»), del navegador; si no lo sabe, el código. */
+export function regionName(c) {
+  try { return (DF.region ??= new Intl.DisplayNames(locale(), {type: 'region'})).of(c) || c; } catch { return c; }
+}
 /** «1 día», «12 días», «3,5 días»: n días con su plural y la cifra en el formato del idioma. */
 export const days = n => t('u.days', {n: Math.round(n), num: fmt(n)});
 /** Lista con la conjunción del idioma: «a, b y c» (type 'conjunction') o «a, b o c» ('disjunction'). */

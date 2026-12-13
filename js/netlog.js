@@ -1,10 +1,8 @@
 // Comprobador de conexiones: registro del último acierto y del último fallo de cada servicio en línea.
 // No importa model.js (lo usa model.js): recibe el objeto donde guardar (S.live).
+import {t, labels} from './i18n.js';
 
-export const SERVICES = {
-  db: 'Base de datos de la app', fx: 'Divisas', fxday: 'Cambio del día de los gastos', km: 'Km reales por carretera',
-  fuel: 'Gasolineras de OpenStreetMap', shops: 'Talleres de OpenStreetMap', sites: 'Sitios útiles de OpenStreetMap', meteo: 'Tiempo en ruta (Open-Meteo)', relief: 'Alturas del relieve (Copernicus DEM vía Open-Meteo)', dust: 'Polvo sahariano (Copernicus CAMS vía Open-Meteo)', search: 'Buscador de lugares', tiles: 'Mapa callejero', maps: 'Mapa propio sin conexión', shade: 'Relieve sin conexión (sombreado)'
-};
+export const SERVICES = labels('net', ['db', 'fx', 'fxday', 'km', 'fuel', 'shops', 'sites', 'meteo', 'relief', 'dust', 'search', 'tiles', 'maps', 'shade']); // i18n: claves net.*
 
 /** Anota el resultado de un intento: ok = true/false; detail = motivo del fallo. */
 export function logNet(live, key, ok, detail = '') {
@@ -17,10 +15,10 @@ export function logNet(live, key, ok, detail = '') {
 export async function tracked(live, key, url, opts) {
   try {
     const r = await fetch(url, opts);
-    logNet(live, key, r.ok, r.ok ? '' : `HTTP ${r.status} en ${new URL(url, location.href).host}`);
+    logNet(live, key, r.ok, r.ok ? '' : `HTTP ${r.status} (${new URL(url, location.href).host})`);
     return r;
   } catch (e) {
-    logNet(live, key, false, `${e.message || 'sin respuesta'} (${new URL(url, location.href).host})`);
+    logNet(live, key, false, `${e.message || t('net.noResp')} (${new URL(url, location.href).host})`);
     throw e;
   }
 }

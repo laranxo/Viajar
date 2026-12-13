@@ -178,8 +178,8 @@ export const isHome = c => DB.countries[c]?.region === 'europa';
 export const usesEuro = c => ccur(c) === 'EUR';
 /** País de salida de un escenario (primer lugar de su ruta), o el de tu nacionalidad si la ruta está vacía. */
 export const startCountry = sc => place(sc?.legs?.[0]?.a)?.country || (DB?.countries[S.settings.nationality] ? S.settings.nationality : 'ES');
-/** Pasaportes con datos de visado en la base, más el tuyo y los habituales de la UE, ordenados por nombre. */
-export const NATIONALITIES = {ES: 'España', PT: 'Portugal', FR: 'Francia', IT: 'Italia', DE: 'Alemania', BE: 'Bélgica', NL: 'Países Bajos', AT: 'Austria', CH: 'Suiza', GB: 'Reino Unido', IE: 'Irlanda', US: 'Estados Unidos', AR: 'Argentina', MX: 'México'};
+/** Pasaportes habituales del selector de Ajustes (códigos ISO; el nombre lo da util.regionName en el idioma de la app). */
+export const NATIONALITIES = ['ES', 'PT', 'FR', 'IT', 'DE', 'BE', 'NL', 'AT', 'CH', 'GB', 'IE', 'US', 'AR', 'MX'];
 /** Nacionalidades que tienen datos de visado en la base (las demás salen como pendientes). */
 export const natsWithData = () => [...new Set(DB.data.map(x => x.nationality).filter(Boolean))];
 /** Diario de viaje activo. */
