@@ -16,6 +16,7 @@ SRC = {
  "tsa_fuel": ("TSA Algérie 01-01-2026 (decisión ARH 31-12-2025)", "https://www.tsa-algerie.com/algerie-nouvelle-hausse-des-carburants-voici-les-nouveaux-prix/", "A"),
  "le360_mr": ("Le360 Afrique 05-03-2026 (precios oficiales Mauritania)", "https://afrique.le360.ma/economie/mauritanie-le-gasoil-augmente-lessence-baisse-ce-quen-pensent-les-usagers_2ROQYIDREVFJJIRUPBJ7IRE3H4/", "A"),
  "sb_mr": ("Sahafat Bladi (junio 2026, 4ª revisión de precios Mauritania)", "https://sahafatbladi.com/en/for-the-fourth-time-in-a-few-months-mauritania-raises-gasoline-and-gasoline-prices/", "A"),
+ "tolls_af": ("Tolls.eu – Overview of fuel prices in Africa (10-12-2026)", "https://www.tolls.eu/fuel/africa", "C"),
  "gpp_tn": ("GlobalPetrolPrices – Tunisia diesel 12-01-2026", "https://www.globalpetrolprices.com/Tunisia/diesel_prices/", "F"),
  "gpp_ly": ("GlobalPetrolPrices – Libya diesel 09-03-2026", "https://www.globalpetrolprices.com/Libya/diesel_prices/", "F"),
  "df_eg": ("DailyFuels – Egypt 11-12-2026", "https://dailyfuels.com/egypt/", "F"),
@@ -93,14 +94,14 @@ countries = {
 }
 
 data = []
-def d(c, cat, key, label, value, unit="", cur="", src=None, status="estimado", rel="media", notes="", valid="", nat=""):
+def d(c, cat, key, label, value, unit="", cur="", src=None, status="estimado", rel="media", notes="", valid="", nat="", on=""):
     s = sources.get(src) if src else None
     data.append({
         "id": f"{c}.{cat}.{key}" + (f".{nat}" if nat else ""),
         "country": c, "category": cat, "key": key, "label": label,
         "value": value, "unit": unit, "currency": cur, "nationality": nat,
         "source": src or "", "source_name": s["name"] if s else "", "url": s["url"] if s else "",
-        "consulted": HOY if s else "", "valid_until": valid,
+        "consulted": (on or HOY) if s else "", "valid_until": valid,
         "source_type": s["type"] if s else "", "reliability": rel,
         "status": status if s else "pendiente", "notes": notes, "history": []})
 
@@ -138,6 +139,15 @@ d("LY","combustible","gasoleo","Gasóleo (precio por litro)",0.15,"/l","LYD","gp
   "GlobalPetrolPrices 09-03-2026; Sahara Overland (nov-2026) da el mismo valor. Hay planes de reforma de subvenciones.")
 d("EG","combustible","gasoleo","Gasóleo «solar» (precio por litro)",20.55,"/l","EGP","df_eg","estimado","media",
   "DailyFuels a 11-12-2026 (no cita la fuente oficial). Sahara Overland da 5,5 EGP, claramente desactualizado.")
+# Gasolina (motos, coches y furgonetas de gasolina). Las cifras de Tolls.eu cuadran con el gasóleo de arriba (DZ, TN, LY, EG).
+for c, v, cur, st, rel, n in [
+    ("DZ", 46.8, "DZD", "estimado", "media", "Gasolina sin plomo de Naftal."),
+    ("TN", 2.52, "TND", "estimado", "media", "Precio regulado por el Estado."),
+    ("LY", 0.15, "LYD", "estimado", "media", "Subvencionada; hay planes de reforma. Fuera de las ciudades puede faltar."),
+    ("EG", 24.0, "EGP", "estimado", "media", "Gasolina 92 aproximadamente; el Gobierno revisa los precios cada pocos meses."),
+    ("MR", 59.1, "MRU", "contradictorio", "baja", "Tolls.eu da 591, que solo cuadra en ouguiyas antiguas (591 MRO = 59,1 MRU); para el gasóleo da 56,4 MRU frente a los 51,12 del precio oficial de marzo. Sin fuente oficial reciente: verificar al llegar."),
+]:
+    d(c, "combustible", "gasolina", "Gasolina (precio por litro)", v, "/l", cur, "tolls_af", st, rel, "Media a 10-12-2026. " + n, on="2026-12-13")
 # España, Portugal, Francia y Andorra: en tools/db_europa.py (Weekly Oil Bulletin de la UE, como el resto de países de la UE)
 
 # ---------- Visados (pasaporte español) ----------
@@ -480,7 +490,7 @@ import db_europa
 safety = dict(SAFETY)
 db_europa.add(globals())
 
-db = {"meta":{"version":"2026-12-13.1","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-13.3","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida

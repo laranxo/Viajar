@@ -19,7 +19,7 @@ export function view() {
     ${kpi(`${fmt(R.fuel0)} → ${fmt(R.fuelEnd)} l`, 'al salir → al llegar')}
   </div>
   <div class="card row">
-    <div><label for="if">Gasóleo al salir (l)</label><input type="number" id="if" data-s="initialFuel" data-ch="setting" value="${S.settings.initialFuel}"></div>
+    <div><label for="if">Combustible al salir (l)</label><input type="number" id="if" data-s="initialFuel" data-ch="setting" value="${S.settings.initialFuel}"></div>
   </div>
   <h2>Ahorro por repostar con cabeza</h2>
   <div class="kpis">
@@ -27,7 +27,7 @@ export function view() {
     ${kpi(eur(f.opt), `optimizado · ${f.stopsOpt} repostajes · sobran ${fmt(f.endOpt)} l`)}
     ${kpi(eur(f.base), `llenar al llegar a la reserva · ${f.stopsBase} repostajes · sobran ${fmt(f.endBase)} l`)}
   </div>
-  <p class="small muted">Comparación: llenar los ${fmt(R.cap)} l cada vez que el siguiente tramo te dejaría por debajo de la reserva, sin mirar precios. El gasóleo que sobra al final se valora al último precio (${fmt(f.lastPrice, 3)} €/l) para comparar en igualdad. Salida con ${fmt(R.fuel0)} l en ambos casos.</p>
+  <p class="small muted">Comparación: llenar los ${fmt(R.cap)} l cada vez que el siguiente tramo te dejaría por debajo de la reserva, sin mirar precios. El combustible que sobra al final se valora al último precio (${fmt(f.lastPrice, 3)} €/l) para comparar en igualdad. Salida con ${fmt(R.fuel0)} l en ambos casos.</p>
   <h2>Repostajes simulados</h2>
   <p class="small muted">En cada parada, si hay otra más barata al alcance, se compra solo lo justo para llegar a ella (más la reserva); si no, se llena hasta lo que queda de viaje. No se reposta menos de ${MIN_REFUEL_L} l si se llega con margen, ni donde no consta gasolinera.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Dónde</th><th class="n">Litros</th><th class="n">Local</th><th class="n">€/l</th><th class="n">Coste</th><th>Dato</th></tr></thead><tbody>
@@ -72,7 +72,7 @@ function realBlock(V) {
   <p class="small muted">Método de lleno a lleno: litros repostados entre dos llenos ÷ km recorridos. «Usar el real» ajusta el factor de ese terreno (o el consumo de referencia si es carretera convencional) en el vehículo activo.</p>`}`;
 }
 
-/** Gasolineras conocidas en la ruta y tramos largos sin gasóleo seguro. */
+/** Gasolineras conocidas en la ruta y tramos largos sin combustible seguro. */
 function fuelAlong(R, V) {
   const {along, max} = R.fuelGap, usable = R.cap - V.reserve;
   const sure = along.filter(x => x.sure), long = [];
@@ -83,9 +83,9 @@ function fuelAlong(R, V) {
   const extra = along.filter(x => !['lugar', 'puerto', 'llegada'].includes(x.kind));
   if (!extra.length && !long.length && !along.some(x => x.scarce)) return '';
   const KIND = {gasolinera: 'gasolinera', 'sin confirmar': 'sin confirmar', bidones: 'venta en bidones', escaso: 'suministro escaso'};
-  return html`<h2>Dónde hay gasóleo (Sáhara y Mauritania)</h2>
+  return html`<h2>Dónde repostar (Sáhara y Mauritania)</h2>
   ${max ? html`<div class="kpis">${kpi(fmt(max.km) + ' km', `tramo más largo sin gasolinera segura: ${max.from} → ${max.to}`)}${kpi(fmt(max.liters) + ' l', `necesarios; tienes ${fmt(usable)} l útiles`)}</div>` : ''}
-  <p class="small muted">No se da por hecho que haya gasóleo en todas partes: solo cuentan los lugares de la ruta con gasolinera y las estaciones conocidas a menos de 15 km del trazado (40 km si aún no hay trazado real). Las dudosas se listan pero no cuentan.</p>
+  <p class="small muted">No se da por hecho que haya combustible en todas partes: solo cuentan los lugares de la ruta con gasolinera y las estaciones conocidas a menos de 15 km del trazado (40 km si aún no hay trazado real). Las dudosas se listan pero no cuentan.</p>
   ${long.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Tramo largo sin gasolinera segura</th><th class="n">km</th><th class="n">Litros</th></tr></thead><tbody>
     ${long.map(g => html`<tr><td>${g.from} → ${g.to}</td><td class="n">${fmt(g.km)}</td><td class="n ${g.l > usable ? 'bad' : ''}">${fmt(g.l)}</td></tr>`)}</tbody></table></div>` : ''}
   ${extra.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Estación conocida en ruta</th><th class="n">km</th><th>Estado</th><th>Fuente</th></tr></thead><tbody>

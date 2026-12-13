@@ -40,7 +40,7 @@ export function view() {
       <div><label for="q_amt">Importe</label><input type="number" step="0.01" inputmode="decimal" id="q_amt" required></div>
       <div><label for="q_cur">Moneda</label><select id="q_cur">${options(currencies().map(c => [c, c]), cur)}</select></div>
     </div>
-    <div class="wide-field"><label for="q_n">Nota (opcional)</label><input id="q_n" placeholder="p. ej. pan y fruta, gasóleo Atlas…"></div>
+    <div class="wide-field"><label for="q_n">Nota (opcional)</label><input id="q_n" placeholder="p. ej. pan y fruta, gasolina Atlas…"></div>
     <p class="small muted">Toca la partida y queda apuntado:</p>
     <div class="chips"><button hidden disabled aria-hidden="true"></button>${catsByUse(st).map(c => html`<button class="chip" name="cat" value="${c.k}">${c.t}</button>`)}</div>
     <details class="fx"><summary class="small">Más: país, pago, ticket, repostaje, ingreso…</summary><div class="row">
@@ -91,7 +91,7 @@ function pace(J, E, D, d0, st) {
   return html`<h2>Medias del viaje <span class="small muted">· ${A.days} día${A.days === 1 ? '' : 's'}</span></h2>
   <div class="kpis">
     ${kpi(eur(A.perDay), 'media por día')}${W.days ? kpi(eur(W.perDay), `media de los últimos ${W.days} días`) : ''}
-    ${kpi(eur(R.total / R.totalDays), 'previsto por día')}${kpi(fmt(A.litersPerDay, 1) + ' l', 'gasóleo por día')}
+    ${kpi(eur(R.total / R.totalDays), 'previsto por día')}${kpi(fmt(A.litersPerDay, 1) + ' l', 'combustible por día')}
     ${kpi(fmt(A.kmPerDay) + ' km', 'por día')}${kpi(C.overall ? fmt(C.overall.l100, 1) : '—', C.overall ? `l/100 km reales (${fmt(C.overall.km)} km)` : 'l/100 km: faltan 2 llenos con km')}
   </div>
   ${keys.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Partida</th><th class="n">${d0 === today() ? 'Hoy' : 'Este día'}</th><th class="n">Media/día</th><th class="n">Últimos ${W.days}</th><th class="n">Previsto/día</th></tr></thead><tbody>

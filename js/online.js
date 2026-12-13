@@ -7,6 +7,7 @@ import {today, toast, sleep, thin} from './util.js';
 import {tracked, logNet} from './netlog.js';
 import {pendingSegments, trackPoints} from './track.js';
 import {mapsUrl} from './basemap.js';
+import {routeProfile} from './vehicles.js';
 
 const net = (key, url, opts) => tracked(S.live, key, url, opts);
 
@@ -19,7 +20,8 @@ const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.k
 /** Zonas de suministro escaso donde se buscan gasolineras en OpenStreetMap. */
 const OSM_FUEL_MAX_DAYS = 30;
 const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
-const ORS = 'https://api.openrouteservice.org/v2/directions/driving-hgv/geojson';
+/** OpenRouteService por perfil: camión (con medidas y peso) o turismo. */
+const ORS = p => `https://api.openrouteservice.org/v2/directions/driving-${p}/geojson`;
 const NOMINATIM = 'https://nominatim.openstreetmap.org/';
 const POLITE_DELAY = 1100; // los servicios públicos piden como máximo una petición por segundo
 const AUTO_TRACE = 30; // tramos de la ruta recorrida que se trazan solos al abrir (el resto, con «Trazar por carretera»)
@@ -43,16 +45,19 @@ export async function updateFx() {
   return 0;
 }
 
-/** Ruta por carretera entre dos puntos: OpenRouteService camión si hay clave y se pide, si no OSRM coche. */
+/**
+ * Ruta por carretera entre dos puntos: OpenRouteService si hay clave y se pide (camión con medidas y peso
+ * o turismo, según el vehículo), si no OSRM coche.
+ */
 export async function routePair(a, b, engine = 'osrm') {
-  const V = S.vehicle;
+  const V = S.vehicle, hgv = routeProfile(V) === 'hgv';
   if (engine === 'ors' && S.settings.orsKey) {
-    const body = {coordinates: [[a.lon, a.lat], [b.lon, b.lat]], options: {vehicle_type: 'hgv', profile_params: {restrictions: {
-      height: +V.height || 3.5, width: +V.width || 2.5, length: +V.length || 7.5, weight: (+V.mma || 12000) / 1000}}}};
-    const r = await net('km', ORS, {method: 'POST', headers: {'Authorization': S.settings.orsKey, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    const body = {coordinates: [[a.lon, a.lat], [b.lon, b.lat]], ...hgv && {options: {vehicle_type: 'hgv', profile_params: {restrictions: {
+      height: +V.height || 3.5, width: +V.width || 2.5, length: +V.length || 7.5, weight: (+V.mma || 12000) / 1000}}}}};
+    const r = await net('km', ORS(hgv ? 'hgv' : 'car'), {method: 'POST', headers: {'Authorization': S.settings.orsKey, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
     if (!r.ok) throw new Error('OpenRouteService ' + r.status);
     const f = (await r.json()).features[0];
-    return {km: Math.round(f.properties.summary.distance / 1000), hours: +(f.properties.summary.duration / 3600).toFixed(1), geom: thin(f.geometry.coordinates), engine: 'ORS camión'};
+    return {km: Math.round(f.properties.summary.distance / 1000), hours: +(f.properties.summary.duration / 3600).toFixed(1), geom: thin(f.geometry.coordinates), engine: hgv ? 'ORS camión' : 'ORS turismo'};
   }
   const r = await net('km', `${OSRM}${a.lon},${a.lat};${b.lon},${b.lat}?overview=simplified&geometries=geojson`);
   if (!r.ok) throw new Error('OSRM ' + r.status);
