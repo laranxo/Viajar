@@ -2,7 +2,7 @@
 // Máximas y mínimas: tabla de la estación. Lluvia, viento, sol y punto de rocío: NASA POWER (s.power), modelo de
 // cuadrícula de unos 50 km, fiabilidad media.
 import {DB} from './model.js';
-import {haversine, fmt, month} from './util.js';
+import {haversine, fmt, month, days} from './util.js';
 import {t} from './i18n.js';
 
 /** Umbrales en °C de la media de máximas o mínimas del mes. */
@@ -89,8 +89,6 @@ export function climateForStays(cal, places) {
 }
 
 const n1 = v => fmt(v, 1);
-/** «1 día», «3 días» (redondeado). */
-export const days = n => t('u.days', {n: Math.round(n), num: fmt(n)});
 const top = (list, f) => list.filter(f.ok).sort((a, b) => f.by(b) - f.by(a))[0];
 
 /** Avisos [nivel, texto] a partir del clima de cada estancia. */
