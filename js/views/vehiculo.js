@@ -5,7 +5,7 @@ import {field, options} from '../components.js';
 import {on, commit} from '../events.js';
 import {fmt, sum, uid, toast} from '../util.js';
 import {emptyMaint} from '../maint.js';
-import {VTYPES, FUELS, typePreset, vtype, routeProfile} from '../vehicles.js';
+import {VTYPES, FUELS, NIGHTS, typePreset, vtype, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
 
 const TYPE_OPTS = Object.entries(VTYPES).map(([k, t]) => [k, `${t.icon} ${t.label}`]);
 const AWD_OPTS = [['', 'Según el tipo'], ['1', 'Sí'], ['0', 'No']];
@@ -32,6 +32,11 @@ export function view() {
   </div>
   <p class="small muted">Ruta calculada como ${routeProfile(V) === 'hgv' ? 'camión (más de 3,5 t o 3 m de alto)' : 'turismo'}. Todos los cálculos usan el vehículo activo.</p>
   ${GROUPS.map(g => html`<div class="card row">${g.map(([k, l, t = 'number']) => field(k, l, V[k], t, [], 'data-ch="vehicle"'))}${g === GROUPS[2] ? field('tanks', 'Depósitos (l, separados por +)', V.tanks.join(' + '), 'text', [], 'data-ch="tanks"') : ''}</div>`)}
+  <h2>Noches y clases</h2>
+  <div class="card row">${Object.entries(NIGHTS).map(([k, l]) => field(k, l + ' (%)', V.nights[k], 'number', [], 'data-ch="nights"'))}
+    <div><label for="vehToll">Peaje en Marruecos (ahora clase ${tollClass(V)})</label><select id="vehToll" data-ch="vehToll">${options([['', 'Según el tipo'], ['1', 'Clase 1'], ['2', 'Clase 2'], ['3', 'Clase 3']], V.tollClass ? String(V.tollClass) : '')}</select></div>
+  </div>
+  <p class="small muted">El presupuesto reparte las noches así: camping al precio del país, libre gratis y hotel por habitación doble. Ferris: se estima como ${FERRY_CLASSES[ferryClass(V)].label}.</p>
   <h2>Factor de consumo por terreno</h2>
   <p class="small muted">Multiplica el consumo de referencia. Los valores iniciales son supuestos, no datos medidos: ajústalos con tus repostajes reales.</p>
   <div class="card row">${Object.keys(V.factors).map(k => field(k, TERRAINS[k], V.factors[k], 'number', [], 'data-ch="factor"'))}</div>
@@ -40,6 +45,8 @@ export function view() {
 
 on('change', 'vehicle', el => { S.vehicle[el.dataset.k] = el.type === 'number' ? (el.value === '' ? null : +el.value) : el.value; return commit(); });
 on('change', 'tanks', el => { S.vehicle.tanks = el.value.split('+').map(x => +x.trim()).filter(x => x > 0); return commit(); });
+on('change', 'nights', el => { S.vehicle.nights[el.dataset.k] = Math.max(0, +el.value || 0); return commit(); });
+on('change', 'vehToll', el => { S.vehicle.tollClass = +el.value || null; return commit(); });
 on('change', 'factor', el => { S.vehicle.factors[el.dataset.k] = +el.value; return commit(); });
 
 const addVehicle = v => { v.id = uid(); S.vehicles.push(v); S.vehicleId = v.id; return commit(); };
@@ -51,7 +58,7 @@ on('change', 'vehType', el => { S.vehicle.type = el.value; return commit(); });
 on('change', 'vehAwd', el => { S.vehicle.awd = el.value === '' ? null : el.value === '1'; return commit(); });
 on('click', 'vehPreset', () => {
   const t = vtype(S.vehicle);
-  if (!confirm(`¿Poner los valores típicos de «${t.label}» (medidas, consumo, depósitos, velocidad, agua y combustible)? Nombre, marca y mantenimiento no se tocan.`)) return;
+  if (!confirm(`¿Poner los valores típicos de «${t.label}» (medidas, consumo, depósitos, velocidad, agua, combustible y reparto de noches)? Nombre, marca y mantenimiento no se tocan.`)) return;
   Object.assign(S.vehicle, typePreset(S.vehicle.type));
   toast('Valores típicos puestos: corrígelos con los tuyos');
   return commit();

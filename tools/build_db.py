@@ -239,7 +239,7 @@ d("EG","seguros","coste","Seguro egipcio (1 mes)",30,"/30 días","USD","hubb_eg"
   "En 2011 unos viajeros pagaron 160 EGP por 1 mes (500 EGP por 3 meses), unos 27 USD de entonces. La libra se ha devaluado mucho: se guarda en dólares como orden de magnitud. No hay cifra reciente publicada.")
 
 # ---------- Carreteras ----------
-d("MA","carreteras","peaje_clase","Clase de peaje del Xeito en autopistas (ADM)","Clase 2 (2 ejes, altura > 1,30 m)","", "", "tg_ma","estimado","media","Clase 3 es 3 o más ejes y > 1,30 m.")
+d("MA","carreteras","peaje_clase","Clases de peaje en autopistas (ADM)","1: 2 ejes y hasta 1,30 m sobre el eje delantero (coches y motos); 2: 2 ejes y más alto, o más de 2 ejes y bajo (furgonetas, autocaravanas, coche con caravana); 3: más de 2 ejes y alto","", "", "tg_ma","estimado","media","El Xeito paga clase 2. La app elige la clase por el tipo de vehículo; cámbiala en Vehículo si no es la tuya.")
 d("MR","carreteras","seguridad","Seguridad","Se puede circular sin guía; precaución en el este, cerca de Malí","", "", "so_mr","estimado","media","A veces piden llegar a un pueblo antes de anochecer o acampar junto a la policía.")
 d("DZ","carreteras","zonas_no","Zonas desaconsejadas","Oeste del Tanezrouft hacia Malí y carretera al sur de Tamanrasset hacia Níger","", "", "so_dz","estimado","media","")
 d("LY","carreteras","seguridad","Seguridad","Riesgo alto según Francia y Reino Unido; país dividido GNU/LNA","", "", "so_ly","confirmado","media","Escoltas 24 h en zona LNA.")
@@ -261,21 +261,21 @@ d("DZ","vida","comida_pp_dia","Comida por persona y día",450,"/persona/día","D
   COMIDA.format("comida de carretera desde 300 DZD, Sahara Overland nov-2026") + " Numbeo (abr-2025) da 2,36 € por comida barata al cambio oficial.")
 d("DZ","vida","camping_noche","Camping por noche",1000,"/noche","DZD","so_dz","estimado","media",
   "Sahara Overland (nov-2026): «camping from 1000d». Hay pocos campings; con escolta se duerme donde indique la agencia.")
-d("DZ","vida","hotel_pp","Hotel turístico por noche (con desayuno)",9000,"/noche","DZD","so_dz","estimado","media","Sahara Overland, nov-2026. Hay muchos menos que en Marruecos.")
+d("DZ","vida","hotel_noche","Hotel turístico, habitación por noche (con desayuno)",9000,"/noche","DZD","so_dz","estimado","media","Sahara Overland, nov-2026. Hay muchos menos que en Marruecos.")
 d("TN","vida","comida_pp_dia","Comida por persona y día",20,"/persona/día","TND","la_tn","estimado","media",
   COMIDA.format("13,50 TND en Túnez capital, nov-2026") + " La compra mensual de un hogar de 4 personas sale a 594 TND.")
 d("TN","vida","camping_noche","Camping por noche (2 personas + autocaravana)",36,"/noche","TND","p4n_douz","estimado","media",
   "Camping Club Desert (Douz), ene-2026: 12 TND la autocaravana + 12 TND por persona; electricidad 5 TND y agua 5 TND/100 l aparte.")
-d("TN","vida","hotel_pp","Alojamiento por persona y noche (hotel/hostal)",80,"/noche","TND","byt_tn","estimado","baja","Referencia, no camper.")
+d("TN","vida","hotel_noche","Hotel u hostal, habitación doble por noche",160,"/noche","TND","byt_tn","estimado","baja","80 TND por persona en habitación doble.")
 d("LY","vida","comida_pp_dia","Comida por persona y día",30,"/persona/día","LYD","nb_ly","estimado","baja",
   COMIDA.format("20 LYD, rango 12-40, Numbeo abr-2025") + " Sahara Overland (nov-2026): pizza 20-30 LYD. Al cambio paralelo (9,1 LYD/€) sale más barato que al oficial.")
 P("LY","vida","camping_noche","Camping o pernocta por noche","/noche","LYD","No hay campings documentados: con escolta se duerme donde decida la agencia o en hotel.")
-d("LY","vida","hotel_pp","Hotel básico por noche",90,"/noche","LYD","so_ly","estimado","media","Sahara Overland (nov-2026): hotel básico 80-100 LYD.")
+d("LY","vida","hotel_noche","Hotel básico, habitación por noche",90,"/noche","LYD","so_ly","estimado","media","Sahara Overland (nov-2026): hotel básico 80-100 LYD.")
 d("EG","vida","comida_pp_dia","Comida por persona y día",300,"/persona/día","EGP","nb_eg","estimado","media",
   COMIDA.format("200 EGP, rango 100-400, Numbeo abr-2025 con 5.559 entradas") + " BudgetYourTrip (nov-2026) da 1.165 EGP comiendo siempre fuera como turista.")
 d("EG","vida","camping_noche","Camping por noche en reserva natural (por persona)",200,"/noche","EGP","ovc_eg","estimado","baja",
   "Tasa de acampada en Wadi El Rayan para extranjeros (ago-2026). Las reservas exigen permiso de la Agencia de Medio Ambiente y la entrada se dobla de noche. En el Desierto Blanco se acampa con permiso o con guía.")
-d("EG","vida","hotel_pp","Hotel por persona y noche (habitación compartida)",1540,"/noche","EGP","byt_eg26","estimado","media","BudgetYourTrip, act. 14-11-2026; habitación doble 3.081 EGP.")
+d("EG","vida","hotel_noche","Hotel, habitación doble por noche",3081,"/noche","EGP","byt_eg26","estimado","media","BudgetYourTrip, act. 14-11-2026; 1.540 EGP por persona.")
 
 # ---------- Mantenimiento ----------
 # Recambios Iveco y talleres: fichas en tools/talleres.py; aquí el resumen por país para la ficha de país
@@ -355,8 +355,11 @@ borders = [
 
 # ---------- Ferris ----------
 def f(id_, a, bb, ops, hours, freq, camper, src, notes, season="todo el año", status="estimado", rel="media",
-      basis="«desde», autocaravana estándar, un sentido", ref_len=None, freight=None, high=None):
+      basis="«desde», autocaravana estándar, un sentido", ref_len=None, freight=None, high=None, car=None):
     # high = (precio €, longitud máxima m, base del cálculo, fuente, fiabilidad): tarifa de vehículo de más de 2,9 m de alto
+    # car = (precio «desde» de coche con conductor €, fuente): base de coches y motos y, si no hay otra, de la de vehículo alto
+    if car and not high: high = alto(*car)
+    cs = sources[car[1]] if car else None
     s = sources[src]
     hs = sources[high[3]] if high else None
     return {"id":id_,"from":a,"to":bb,"operators":ops,"hours":hours,"frequency":freq,"season":season,
@@ -365,6 +368,7 @@ def f(id_, a, bb, ops, hours, freq, camper, src, notes, season="todo el año", s
             # la app lo escala por longitud (estimación) y usa la tarifa de carga como tope desfavorable si existe
             "ref_len":ref_len if camper else None, "freight":freight,
             "price_high_eur":high[0] if high else None, "high_max_len":high[1] if high else None,
+            "price_car_eur":car[0] if car else None, "car_source":cs["name"] if cs else "", "car_url":cs["url"] if cs else "",
             "high_basis":high[2] if high else "", "high_reliability":high[4] if high else "", "high_source":hs["name"] if hs else "", "high_url":hs["url"] if hs else "",
             "source":src,"source_name":s["name"],"url":s["url"],"consulted":HOY,"source_type":s["type"],
             "reliability":rel,"status":status if (camper or high) else "pendiente","notes":notes}
@@ -382,28 +386,29 @@ ferries = [
    "Las agencias de Palmones/Algeciras venden billetes abiertos más baratos que la web.",
    basis="autocaravana de 7 m + 2 personas, un sentido (mitad de ida y vuelta abierta)", rel="media", ref_len=7,
    high=(135, 7.5, "furgoneta de 7,2 m: 270 € ida y vuelta abierta comprada en agencia (MotorhomeFun); en el Estrecho la altura no suele cambiar la tarifa de agencia", "mhf_cost", "baja")),
- f("F_TAR_TNG","TAR","TNG","Baleària, AML",1.0,"~77 semanales",None,"fh_es",XEITO_NOTE+"Barcos rápidos: comprobar que admiten 3,5 m de alto; si no, ir por Algeciras. Coche con conductor desde 149 € (máx. 303 € en punta), AFerry 12-12-2026.",high=alto(149,"af_tar")),
- f("F_ALM_NDR","ALM","NDR","Armas, Trasmediterránea, Baleària",9,"1-2 diarios",None,"fh_es",XEITO_NOTE+"Coche con conductor 180-220 € (420 € en punta), AFerry 11-12-2026. Baleària anuncia ida y vuelta desde 120 € por pasajero en su oferta de caravanas.",high=alto(180,"af_alm")),
+ f("F_TAR_TNG","TAR","TNG","Baleària, AML",1.0,"~77 semanales",None,"fh_es",XEITO_NOTE+"Barcos rápidos: comprobar que admiten 3,5 m de alto; si no, ir por Algeciras. Coche con conductor desde 149 € (máx. 303 € en punta), AFerry 12-12-2026.",car=(149,"af_tar")),
+ f("F_ALM_NDR","ALM","NDR","Armas, Trasmediterránea, Baleària",9,"1-2 diarios",None,"fh_es",XEITO_NOTE+"Coche con conductor 180-220 € (420 € en punta), AFerry 11-12-2026. Baleària anuncia ida y vuelta desde 120 € por pasajero en su oferta de caravanas.",car=(180,"af_alm")),
  f("F_MOT_TNM","MOT","TNM","Baleària",8,"sin salidas publicadas en dic-2026",None,"af_mot",XEITO_NOTE+"AFerry no muestra horarios ni precios para esta ruta en diciembre de 2026: comprobar si opera antes de planificarla."),
- f("F_BCN_TNM","BCN","TNM","GNV",31,"3 semanales",None,"fh_es",XEITO_NOTE+"Coche con conductor 240-350 € (900 € en punta), AFerry 10-12-2026.",high=alto(240,"af_bcn")),
- f("F_GOA_TNM","GOA","TNM","GNV",50,"hasta 5 semanales",340,"fh_it",XEITO_NOTE+"Coche con conductor 255-660 € (1.420 € en punta), AFerry 12-12-2026.",high=alto(255,"af_gtm")),
- f("F_GOA_TUN","GOA","TUN","GNV, CTN",25,"hasta 6 semanales en temporada alta",300,"fh_it",XEITO_NOTE+"Con CTN los trámites se hacen a bordo. GNV distinguía en 2013 camper de 5-7 m de menos o más de 2,90 m de alto (CamperOnLine). Coche con conductor 290-434 €, AFerry 11-12-2026.",high=alto(290,"af_goa"),freight={"per_lm":191.75,"fixed":125,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 132 €/m lineal + BAF 59,75 €/m; fijo: pasaje del conductor 100 € + THC Génova 25 €. Tarifa de mercancías, no de turismo: solo como tope si clasifican el Xeito como camión."}),
- f("F_CIV_TUN","CIV","TUN","GNV, Grimaldi",22,"2 semanales",130,"fh_it",XEITO_NOTE+"Coche con conductor 103-240 €, AFerry 12-12-2026.",high=alto(103,"af_civ"),freight={"per_lm":143,"fixed":50,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 99 €/m lineal + BAF 44 €/m; fijo: pasaje del conductor 50 €. Tarifa de mercancías: tope si clasifican el Xeito como camión."}),
- f("F_SAL_TUN","SAL","TUN","Grimaldi",24,"hasta 2 semanales",110,"fh_it",XEITO_NOTE+"Coche con conductor 78-109 € (327 € en punta), AFerry 05-11-2026. Grimaldi suma 15 € por persona y trayecto de derechos fijos y 11,80 € de tasa tunecina.",high=alto(78,"af_sal")),
- f("F_PMO_TUN","PMO","TUN","GNV",11,"2 semanales",70,"fh_it",XEITO_NOTE+"Coche con conductor 53-153 €, AFerry 12-12-2026.",high=alto(53,"af_pmo"),freight={"per_lm":97,"fixed":30,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 68 €/m lineal + BAF 29 €/m; fijo: pasaje del conductor 30 €. Tarifa de mercancías: tope si clasifican el Xeito como camión."}),
- f("F_MRS_TUN","MRS","TUN","CTN, Corsica Linea",24,"3 semanales (CTN 2, Corsica Linea 1)",None,"af_mrs",XEITO_NOTE+"Coche con conductor 451-562 € (1.406 € en punta), AFerry dic-2026.",high=alto(451,"af_mrs")),
- f("F_ALC_ORN","ALC","ORN","Algérie Ferries, Nouris Elbahr",13.5,"1 semanal",None,"af_alc",XEITO_NOTE+"Coche con conductor 314-588 € (932 € en punta), AFerry 07-12-2026. En verano de 2026 Argelia prohibió fourgons en Argel y Orán del 15-06 al 15-09 (Ulysse): confirmar que aceptan una autocaravana.",high=alto(314,"af_alc")),
+ f("F_BCN_TNM","BCN","TNM","GNV",31,"3 semanales",None,"fh_es",XEITO_NOTE+"Coche con conductor 240-350 € (900 € en punta), AFerry 10-12-2026.",car=(240,"af_bcn")),
+ f("F_GOA_TNM","GOA","TNM","GNV",50,"hasta 5 semanales",340,"fh_it",XEITO_NOTE+"Coche con conductor 255-660 € (1.420 € en punta), AFerry 12-12-2026.",car=(255,"af_gtm")),
+ f("F_GOA_TUN","GOA","TUN","GNV, CTN",25,"hasta 6 semanales en temporada alta",300,"fh_it",XEITO_NOTE+"Con CTN los trámites se hacen a bordo. GNV distinguía en 2013 camper de 5-7 m de menos o más de 2,90 m de alto (CamperOnLine). Coche con conductor 290-434 €, AFerry 11-12-2026.",car=(290,"af_goa"),freight={"per_lm":191.75,"fixed":125,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 132 €/m lineal + BAF 59,75 €/m; fijo: pasaje del conductor 100 € + THC Génova 25 €. Tarifa de mercancías, no de turismo: solo como tope si clasifican el Xeito como camión."}),
+ f("F_CIV_TUN","CIV","TUN","GNV, Grimaldi",22,"2 semanales",130,"fh_it",XEITO_NOTE+"Coche con conductor 103-240 €, AFerry 12-12-2026.",car=(103,"af_civ"),freight={"per_lm":143,"fixed":50,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 99 €/m lineal + BAF 44 €/m; fijo: pasaje del conductor 50 €. Tarifa de mercancías: tope si clasifican el Xeito como camión."}),
+ f("F_SAL_TUN","SAL","TUN","Grimaldi",24,"hasta 2 semanales",110,"fh_it",XEITO_NOTE+"Coche con conductor 78-109 € (327 € en punta), AFerry 05-11-2026. Grimaldi suma 15 € por persona y trayecto de derechos fijos y 11,80 € de tasa tunecina.",car=(78,"af_sal")),
+ f("F_PMO_TUN","PMO","TUN","GNV",11,"2 semanales",70,"fh_it",XEITO_NOTE+"Coche con conductor 53-153 €, AFerry 12-12-2026.",car=(53,"af_pmo"),freight={"per_lm":97,"fixed":30,"source":"gnv_cargo","url":"https://www.gnv.it/en/cargo/listini/tunisia","valid_from":"2026-10-08","note":"Carga rodada 68 €/m lineal + BAF 29 €/m; fijo: pasaje del conductor 30 €. Tarifa de mercancías: tope si clasifican el Xeito como camión."}),
+ f("F_MRS_TUN","MRS","TUN","CTN, Corsica Linea",24,"3 semanales (CTN 2, Corsica Linea 1)",None,"af_mrs",XEITO_NOTE+"Coche con conductor 451-562 € (1.406 € en punta), AFerry dic-2026.",car=(451,"af_mrs")),
+ f("F_ALC_ORN","ALC","ORN","Algérie Ferries, Nouris Elbahr",13.5,"1 semanal",None,"af_alc",XEITO_NOTE+"Coche con conductor 314-588 € (932 € en punta), AFerry 07-12-2026. En verano de 2026 Argelia prohibió fourgons en Argel y Orán del 15-06 al 15-09 (Ulysse): confirmar que aceptan una autocaravana.",car=(314,"af_alc")),
  f("F_MRS_TNM","MRS","TNM","La Méridionale",None,"consultar",160,"lm_ma",XEITO_NOTE+"Tarifa oficial publicada: vehículo sin pasajeros ni camarote. Camping-car de 1,80-2,50 m: 98-934 €; de más de 2,50 m y hasta 10 m: 146-1.261 €; más 61,67 € de tasas portuarias por vehículo y 15-17 € por pasajero.",basis="tarifa oficial mínima de camping-car de 1,80-2,50 m (98 €) + tasas de puerto (61,67 €), un sentido, sin pasajeros",rel="alta",status="confirmado",high=(208, 10, "tarifa oficial mínima de camping-car de más de 2,50 m y hasta 10 m (146 €) + tasas de puerto (61,67 €); máximo 1.261 € + tasas", "lm_ma", "alta")),
 ]
 for x in ferries:
     if x["price_camper_from_eur"] is None and x["price_high_eur"] is None: x["status"]="pendiente"
 
-# ---------- Peajes conocidos (Marruecos, clase 2) ----------
-tolls = [
- {"a":"TNM","b":"RBA","cost":174,"cur":"MAD","source":"tg_ma","notes":"Clase 2: Kénitra N–Tánger Med 151 + Rabat–Kénitra 23 (suma de tramos)."},
- {"a":"RBA","b":"CAS","cost":36,"cur":"MAD","source":"tg_ma","notes":"Clase 2 Casablanca–Rabat."},
- {"a":"CAS","b":"RAK","cost":133,"cur":"MAD","source":"tg_ma","notes":"Clase 2 Nouaceur–Marrakech; desde el centro de Casablanca algo más."},
+# ---------- Peajes conocidos (Marruecos, por clase ADM) ----------
+tolls = [  # classes = MAD por clase ADM 1, 2 y 3 (TollGuru); cost = clase 2, la de antes
+ {"a":"TNM","b":"RBA","classes":[103,174,210],"cur":"MAD","source":"tg_ma","notes":"Kénitra N–Tánger Med + Rabat–Kénitra (suma de tramos: 89+14, 151+23, 182+28)."},
+ {"a":"RBA","b":"CAS","classes":[25,36,43],"cur":"MAD","source":"tg_ma","notes":"Casablanca–Rabat."},
+ {"a":"CAS","b":"RAK","classes":[89,133,161],"cur":"MAD","source":"tg_ma","notes":"Nouaceur–Marrakech; desde el centro de Casablanca algo más."},
 ]
+for t in tolls: t["cost"] = t["classes"][1]
 
 # ---------- Rutas predefinidas ----------
 routes = [
@@ -490,7 +495,7 @@ import db_europa
 safety = dict(SAFETY)
 db_europa.add(globals())
 
-db = {"meta":{"version":"2026-12-13.3","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-13.10","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
