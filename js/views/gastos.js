@@ -78,8 +78,8 @@ export function view() {
     <td class="wide">${e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}" aria-label="${t('exp.seePhoto')}">📷</button> ` : ''}${e.lat != null ? html`<a href="${geoUrl(e)}">📍</a> ` : ''}${e.notes || ''}${e.cur !== 'EUR' ? html`<span class="small muted"> · ${t('exp.rate', {v: fmt(e.rate, 4)})} ${RATE_KEY[e.rateKind] ? t(`exp.rk.${RATE_KEY[e.rateKind]}`) : ''}</span>` : ''}${e.liters ? ` · ${fmt(e.liters, 1)} l` : ''}${e.odo ? ` · ${fmt(e.odo)} km${e.full === false ? ' ' + t('exp.notFull') : ''}` : ''}</td></tr>`)}
   </tbody></table></div>
   ${all.length > shown ? html`<div class="btns"><button class="sm" data-act="expMore">${t('exp.more', {n: Math.min(PAGE, all.length - shown), left: all.length - shown})}</button></div>` : ''}
-  <div class="btns"><button class="sm" data-act="csvCopy">${t('exp.csv')}</button><label class="btn" for="csvin">${t('exp.import')}</label><input type="file" id="csvin" data-ch="impFile" accept=".csv,.xlsx,text/csv" hidden>${hq('gastos.importar')}</div>
-  ${imp ? importCard(st) : html`<p class="small muted">${t('exp.import.note')}</p>`}`;
+  <div class="blk"><div class="btns"><button class="sm" data-act="csvCopy">${t('exp.csv')}</button><label class="btn" for="csvin">${t('exp.import')}</label><input type="file" id="csvin" data-ch="impFile" accept=".csv,.xlsx,text/csv" hidden>${hq('gastos.importar')}</div>
+  ${imp ? importCard(st) : html`<p class="small muted">${t('exp.import.note')}</p>`}</div>`;
 }
 
 /** Apuntes que se pintan: los más recientes primero, de PAGE en PAGE. Pintar miles de filas a la vez

@@ -30,7 +30,7 @@ export const defaultSettings = () => ({
   nationality: 'ES', homeCur: 'EUR', start: today(), fxMode: 'oficial', initialFuel: 500, budget: null,
   defFood: 12, defCamp: 10, defHotel: 50, defOther: 5, defFuelEur: 1.4, maintKm: 0, healthDay: 0, bankPct: 0, contingency: 0,
   dzEscort: true, customCats: {}, charts: null, greenCard: [], offlineZones: [], orsKey: '', mapsUrl: '', mapBase: null, mapLayers: null,
-  siteCats: ['pernocta', 'agua', 'vaciado'], siteKm: 10, hiddenTabs: [],
+  siteCats: ['pernocta', 'agua', 'vaciado'], siteKm: 10, hiddenTabs: [], hiddenBlocks: [],
   hyp: {opt: {fuel: 0.95, life: 0.9, km: 1.0, extra: 0}, pro: {fuel: 1, life: 1, km: 1, extra: 0}, des: {fuel: 1.15, life: 1.15, km: 1.1, extra: 1500}}
 });
 const emptyState = () => ({
@@ -59,9 +59,8 @@ function normalize(s) {
   // números que ya no valen (campo vaciado en versiones anteriores, copias viejas): vuelven a su valor por defecto
   repair(st.settings, SETTINGS, DS);
   for (const h of Object.keys(DS.hyp)) { st.settings.hyp[h] = {...DS.hyp[h], ...st.settings.hyp[h]}; repair(st.settings.hyp[h], HYP, DS.hyp[h]); }
-  // pantallas ocultas del menú (js/menu.js): una lista de nombres; lo que no lo sea, todo a la vista
-  if (!Array.isArray(st.settings.hiddenTabs)) st.settings.hiddenTabs = [];
-  st.settings.hiddenTabs = st.settings.hiddenTabs.filter(x => typeof x === 'string');
+  // pantallas y bloques ocultos (js/menu.js): listas de nombres; lo que no lo sea, todo a la vista
+  for (const k of ['hiddenTabs', 'hiddenBlocks']) st.settings[k] = Array.isArray(st.settings[k]) ? st.settings[k].filter(x => typeof x === 'string') : [];
   const list = st.vehicles?.length ? st.vehicles : [defaultVehicle()];
   st.vehicles = list.map((v, i) => {
     const D = defaultVehicle(), x = Object.assign(defaultVehicle(), {id: 'v' + (i + 1)}, v, {factors: {...D.factors, ...v.factors}, nights: {...D.nights, ...v.nights}});

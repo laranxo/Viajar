@@ -7,7 +7,7 @@ import {SECTIONS, HEADER, tabLabel, secLabel} from '../nav.js';
 import {GLOSSARY} from './guia.js';
 import {on} from '../events.js';
 import {feedbackLine, feedbackBtn} from '../feedback.js';
-import {hiddenMark} from '../menu.js';
+import {hiddenMark, blockMark} from '../menu.js';
 
 /** Pantallas en el orden del menú (secciones de abajo y luego la cabecera), con el nombre de su sección en el idioma actual. */
 const order = () => [...SECTIONS.flatMap(s => s.tabs.map(t => [t, secLabel(s)])), ...HEADER.tabs.map(t => [t, 'Cabecera'])];
@@ -15,7 +15,7 @@ const order = () => [...SECTIONS.flatMap(s => s.tabs.map(t => [t, secLabel(s)]))
 const steps = h => h ? html`<p>${h.what}</p><ol>${h.steps.map(s => html`<li>${s}</li>`)}</ol>
   ${h.tips.length ? html`<p class="small"><b>Trucos:</b></p><ul class="small">${h.tips.map(s => html`<li>${s}</li>`)}</ul>` : ''}` : '';
 const items = screen => (ITEMS[screen] || []).map(([k, t, what, use]) => html`<div class="ay-item" id="ay-${screen}-${k}">
-  <h3>${t}</h3><p>${what}</p><p><b>Cómo se usa:</b> ${use}</p></div>`);
+  <h3>${t}<span class="small muted">${blockMark(`${screen}.${k}`)}</span></h3><p>${what}</p><p><b>Cómo se usa:</b> ${use}</p></div>`);
 
 /** «↑ Índice» al final de cada apartado: subir por partes, sin ir al principio del todo (las flechas ↑ ↓ son de scrollnav.js). */
 const upIndex = html`<a class="ay-up small" href="#ayuda" data-act="ayGo" data-to="ay-indice">↑ Índice</a>`;

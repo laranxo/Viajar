@@ -2,6 +2,7 @@
 import {html} from './html.js';
 import {item, itemContent} from './helpitems.js';
 import {showPanel} from './panel.js';
+import {blockToggle} from './menu.js';
 import {feedbackLine} from './feedback.js';
 
 /** Por pestaña: título, para qué sirve, pasos y consejos; tour = tutorial relacionado (ver tour.js). */
@@ -108,7 +109,7 @@ export const HELP = {
   },
   ajustes: {
     what: 'Cómo se ve y se comporta la app: apariencia, pantallas del menú, valores de cálculo, servicios en línea, copias de seguridad, instalación y versión.',
-    steps: ['«Apariencia»: modo claro, oscuro o como el sistema del móvil; se guarda en este móvil.', '«Menú»: deja solo las pantallas que usas, con un perfil (Planificar desde casa, De viaje, Solo gastos) o casilla a casilla. No borra datos; «Todo» lo vuelve a mostrar.', '«Cálculos»: tipo de cambio oficial o paralelo, y los precios que se usan cuando falta el dato de un país.', '«Servicios en línea»: pega la clave gratuita de OpenRouteService para la ruta de camión; la tabla dice qué servicio respondió y cuándo, o el error, y «Probar conexiones ahora» los prueba todos. «Dirección de los mapas propios» se deja vacía salvo que los mapas cambien de sitio.', 'Descarga una copia de seguridad antes de viajar y de vez en cuando («con fotos» incluye las de los tickets). Si cambias de móvil, usa «Restaurar copia»: lo que había se guarda aparte y «Deshacer» lo recupera. La copia no lleva la clave de OpenRouteService.', '«Datos en el móvil»: si los datos están protegidos frente a borrados por falta de espacio, cuánto ocupan y los errores apuntados; «Avisar del fallo» los manda con tu mensaje.', 'Versión nueva de la app: se descarga sola con conexión, pero no se instala hasta que pulsas «Actualizar» en el aviso. En «Acerca de» ves tu versión y puedes «Buscar actualizaciones».', '¿Una idea, algo que falla, un dato mal o un texto mal traducido? «💡 Sugerir o avisar de un fallo», en «Acerca de», lo envía por correo o al foro. También está al final de cada ayuda «?», en los datos de Países y en los avisos de error.'],
+    steps: ['«Apariencia»: modo claro, oscuro o como el sistema del móvil; se guarda en este móvil.', '«Menú»: deja solo las pantallas que usas, con un perfil (Planificar desde casa, De viaje, Solo gastos) o casilla a casilla. No borra datos; «Todo» lo vuelve a mostrar. Los bloques de consulta de cada pantalla se quitan desde su «?» («Ocultar este bloque») y vuelven desde aquí.', '«Cálculos»: tipo de cambio oficial o paralelo, y los precios que se usan cuando falta el dato de un país.', '«Servicios en línea»: pega la clave gratuita de OpenRouteService para la ruta de camión; la tabla dice qué servicio respondió y cuándo, o el error, y «Probar conexiones ahora» los prueba todos. «Dirección de los mapas propios» se deja vacía salvo que los mapas cambien de sitio.', 'Descarga una copia de seguridad antes de viajar y de vez en cuando («con fotos» incluye las de los tickets). Si cambias de móvil, usa «Restaurar copia»: lo que había se guarda aparte y «Deshacer» lo recupera. La copia no lleva la clave de OpenRouteService.', '«Datos en el móvil»: si los datos están protegidos frente a borrados por falta de espacio, cuánto ocupan y los errores apuntados; «Avisar del fallo» los manda con tu mensaje.', 'Versión nueva de la app: se descarga sola con conexión, pero no se instala hasta que pulsas «Actualizar» en el aviso. En «Acerca de» ves tu versión y puedes «Buscar actualizaciones».', '¿Una idea, algo que falla, un dato mal o un texto mal traducido? «💡 Sugerir o avisar de un fallo», en «Acerca de», lo envía por correo o al foro. También está al final de cada ayuda «?», en los datos de Países y en los avisos de error.'],
     tips: ['La copia guarda vehículos, escenarios, diario, gastos, papeles y tus correcciones de datos.', 'El tipo de cambio paralelo solo cambia algo en los países que lo tienen en la base (Argelia, Libia).'],
     tour: 'datos'
   },
@@ -155,5 +156,5 @@ export const openHelp = (tab, onTour) => showHelp(String(helpContent(tab)), onTo
 /** Abre la ayuda de un bloque (botón «?» con data-hq). */
 export function openItem(id) {
   const x = item(id);
-  if (x) showHelp(String(itemContent(x)));
+  if (x) showHelp(String(itemContent(x, blockToggle(id))));
 }
