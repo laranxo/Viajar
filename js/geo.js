@@ -1,6 +1,6 @@
 // Tramos, distancias, ferris, peajes y fronteras.
 import {DB, S, place, allPlaces} from './model.js';
-import {haversine} from './util.js';
+import {haversine, bearing} from './util.js';
 
 /** Factor para estimar km por carretera desde la distancia en línea recta, mientras no hay km reales. */
 export const ROAD_FACTOR = 1.25;
@@ -49,6 +49,30 @@ export function legLine(l) {
   return rev ? line.reverse() : line;
 }
 
+/** Km acumulados a lo largo de una línea [{lat, lon}]. */
+const cumKm = line => line.reduce((c, p, i) => (c.push(i ? c[i - 1] + haversine(line[i - 1], p) : 0), c), []);
+
+/**
+ * Puntos de la ruta a los km dados (steps) por delante de donde estás (tramo i, kmIn km dentro), con el rumbo
+ * de la carretera ahí y el lugar al que va el tramo. Los ferris no cuentan. R.legs = legs de compute().
+ */
+export function routeAhead(legs, i, kmIn, steps, lineOf = r => legLine(r.l)) {
+  const out = [];
+  let base = -kmIn, k = 0; // km (desde donde estás) al inicio del tramo
+  for (let j = i; j < legs.length && k < steps.length; j++) {
+    const r = legs[j];
+    if (r.l.terrain === 'ferry' || !(r.km > 0)) continue;
+    const line = lineOf(r), cum = cumKm(line), scale = r.km / (cum.at(-1) || 1);
+    for (; line.length > 1 && k < steps.length && steps[k] <= base + r.km; k++) {
+      const at = Math.max(0, steps[k] - base) / scale, f = cum.findIndex(c => c >= at), s = f < 0 ? line.length - 1 : Math.max(1, f), a = line[s - 1], b = line[s];
+      const t = Math.min(1, (at - cum[s - 1]) / ((cum[s] - cum[s - 1]) || 1));
+      out.push({lat: +(a.lat + t * (b.lat - a.lat)).toFixed(4), lon: +(a.lon + t * (b.lon - a.lon)).toFixed(4), km: steps[k], bearing: Math.round(bearing(a, b)), to: r.B.name});
+    }
+    base += r.km;
+  }
+  return out;
+}
+
 /** Distancia (km) de p al segmento a-b y fracción del segmento donde cae, con proyección plana local. */
 function segDist(p, a, b) {
   const k = Math.cos(p.lat * Math.PI / 180) * 111.32, m = 110.57;
@@ -67,8 +91,7 @@ export function pointsAlongLeg(l, pts, maxKm) {
   // con el trazado real basta un pasillo estrecho; con la recta entre lugares hace falta más margen
   maxKm ??= line.length > 2 ? 15 : 40;
   if (line.length < 2) return [];
-  const cum = [0];
-  for (let i = 1; i < line.length; i++) cum.push(cum[i - 1] + haversine(line[i - 1], line[i]));
+  const cum = cumKm(line);
   const total = cum.at(-1) || 1, scale = legKm(l).km / total;
   const out = [];
   pts.forEach(p => {

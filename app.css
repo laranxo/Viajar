@@ -174,6 +174,11 @@ table.cmp .btns{justify-content:flex-end}table.cmp .btns>button{flex:0 0 auto}
 #secs a span{font-size:19px;line-height:1}
 #secs a.on{color:var(--ink);font-weight:700}
 body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+/* Flechas ↑ ↓ de las pantallas largas (js/scrollnav.js): abajo a la derecha, encima del menú y bajo avisos y ventanas */
+#jump{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(66px + env(safe-area-inset-bottom));z-index:900;display:flex;flex-direction:column;gap:8px}
+#jump button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;font-size:22px;line-height:1;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 3px 12px rgb(0 0 0/.22);opacity:.92}
+#jump button[hidden]{display:none}
+body.larga{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 /* Gráficos del diario */
 .bars .t i.neg{background:var(--bad)}
 svg.cols{width:100%;height:150px;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px}
@@ -247,6 +252,9 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
   #secs a{border-radius:16px;margin:4px 2px}
   #secs a.on{background:#e3f3f4;color:#0b5563}
   body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+  body.larga{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+  #jump{bottom:calc(84px + env(safe-area-inset-bottom))}
+  #jump button{border:0}
 }
 :where(:root[data-modo=oscuro]){
   header{background:#0f1113;border-bottom:1px solid var(--line)}
@@ -289,7 +297,7 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 .ay-screen{margin-bottom:18px}.ay-index p{margin:4px 0 0;line-height:1.9}
 .ay-hit{outline:3px solid var(--acc);outline-offset:4px;border-radius:6px}
 @media print{
-  header,#secs,#upd,.ay-tools,.ay-index,.hq,#helpPanel{display:none!important}
+  header,#secs,#upd,#jump,.ay-tools,.ay-index,.ay-up,.hq,#helpPanel{display:none!important}
   body{background:#fff;color:#000}.ay-screen{break-inside:auto}.ay-item{break-inside:avoid}
 }
 /* «💡 Sugerir o avisar» (js/feedback.js) */

@@ -542,18 +542,28 @@ try {
     await page.unroute('https://overpass-api.de/**');
   });
 
-  await ok('tiempo en las próximas paradas con Open-Meteo, guardado sin conexión', async () => {
-    await page.route('https://api.open-meteo.com/**', r => {
-      const n = new URL(r.request().url()).searchParams.get('latitude').split(',').length;
-      const one = {daily: {time: ['2027-01-10', '2027-01-11'], temperature_2m_max: [18, 21], temperature_2m_min: [5, 6], precipitation_sum: [0, 3], wind_speed_10m_max: [10, 75], weather_code: [0, 61]}};
-      return r.fulfill({contentType: 'application/json', body: JSON.stringify(n > 1 ? Array(n).fill(one) : one)});
-    });
+  await ok('tiempo en las próximas paradas y franja de viento y tormentas con Open-Meteo, guardados sin conexión', async () => {
+    const hours = {time: ['2027-01-10T10:00', '2027-01-10T11:00'], wind_speed_10m: [30, 50], wind_gusts_10m: [45, 85], wind_direction_10m: [270, 270], weather_code: [1, 95], cape: [0, 0]};
+    const wind = {current: {time: '2027-01-10T10:00', wind_speed_10m: 30, wind_gusts_10m: 45, wind_direction_10m: 270, weather_code: 1}, hourly: hours};
+    const daily = {daily: {time: ['2027-01-10', '2027-01-11'], temperature_2m_max: [18, 21], temperature_2m_min: [5, 6], precipitation_sum: [0, 3], wind_speed_10m_max: [10, 50], wind_gusts_10m_max: [20, 75], weather_code: [0, 61]}};
+    const reply = (r, one) => { const n = new URL(r.request().url()).searchParams.get('latitude').split(',').length; return r.fulfill({contentType: 'application/json', body: JSON.stringify(n > 1 ? Array(n).fill(one) : one)}); };
+    await page.route('https://api.open-meteo.com/**', r => reply(r, r.request().url().includes('current=') ? wind : daily));
+    await page.route('https://air-quality-api.open-meteo.com/**', r => reply(r, {hourly: {time: ['2027-01-10T10:00', '2027-01-10T11:00'], dust: [20, 650]}}));
+    await page.context().grantPermissions(['geolocation']); await page.context().setGeolocation({latitude: 35.78, longitude: -5.81});
     await go('enruta');
+    await page.click('[data-act=windGet]'); await page.waitForTimeout(500);
+    const strip = await page.textContent('main .warn.bad');
+    assert.match(strip, /Ahora:.*rachas de 45 del oeste/, 'viento de ahora con el GPS');
+    assert.match(strip, /tormenta de polvo aquí a las 11 h/);
+    assert.match(strip, /rachas de 85 km\/h/);
+    assert.ok(await page.locator('main a:has-text("Avisos oficiales")').count() > 0);
     await page.click('[data-act=meteoGet]'); await page.waitForTimeout(500);
     assert.match(await page.textContent('main'), /Open-Meteo \(CC BY 4\.0\)/);
-    assert.match(await page.textContent('main'), /viento de 75 km\/h/);
+    assert.match(await page.textContent('main'), /rachas de 75 km\/h/);
     assert.ok(await page.locator('main table td:has-text("21°")').count() > 0);
-    await page.unroute('https://api.open-meteo.com/**');
+    assert.ok(await page.locator('main table td:has-text("🌫 650")').count() > 0, 'polvo del día en la tabla');
+    await page.unroute('https://api.open-meteo.com/**'); await page.unroute('https://air-quality-api.open-meteo.com/**');
+    await page.context().clearPermissions();
   });
 
   await ok('tipo de vehículo: moto nueva de gasolina, perfil de ruta, noches, clases, mantenimiento, talleres, 4x4 y valores típicos', async () => {
@@ -847,6 +857,26 @@ try {
     assert.equal(await page.evaluate(() => localStorage.getItem('xo.sugerencia')), null, 'borrador borrado');
     await go('paises');
     assert.ok(await page.locator('main .src [data-fb=dato]').count() > 0, 'avisar de un dato en Países');
+  });
+
+  await ok('flechas ↑ ↓: salen en las pantallas largas, llevan arriba y abajo y no tapan el menú; «↑ Índice» en la Ayuda completa', async () => {
+    await go('ayuda');
+    const vis = sel => page.locator(sel).isVisible();
+    assert.ok(!await vis('#jump [data-to=up]') && await vis('#jump [data-to=down]'), 'arriba: solo ↓');
+    await page.click('#jump [data-to=down]');
+    await page.waitForFunction(() => document.documentElement.scrollHeight - scrollY - innerHeight < 4, null, {timeout: 8000}); // baja al final
+    await page.waitForTimeout(200);
+    assert.ok(await vis('#jump [data-to=up]') && !await vis('#jump [data-to=down]'), 'abajo: solo ↑');
+    const [j, s] = await page.evaluate(() => [document.querySelector('#jump').getBoundingClientRect().bottom, document.querySelector('#secs').getBoundingClientRect().top]);
+    assert.ok(j <= s, `encima del menú de abajo: ${j} > ${s}`);
+    await page.click('#jump [data-to=up]');
+    await page.waitForFunction(() => scrollY === 0, null, {timeout: 8000}); // sube al principio
+    // por partes: «↑ Índice» del final de un apartado sube al índice
+    await page.locator('#ay-gastos .ay-up').click(); await page.waitForTimeout(300);
+    assert.ok(await page.evaluate(() => Math.abs(document.getElementById('ay-indice').getBoundingClientRect().top) < 200), 'sube al índice');
+    // pantalla corta: sin flechas
+    await go('escenarios');
+    if (await page.evaluate(() => document.documentElement.scrollHeight < 2 * innerHeight)) assert.ok(!await vis('#jump [data-to=down]') && !await vis('#jump [data-to=up]'));
   });
 
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));

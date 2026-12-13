@@ -2,7 +2,7 @@
 // Avanza sola con el cuentakilómetros que apuntas en Hoy; el tramo se puede elegir a mano si te desvías.
 import {html} from '../html.js';
 import {hq} from '../helpitems.js';
-import {S, TERRAINS, scn, cname, journal} from '../model.js';
+import {S, DB, TERRAINS, scn, cname, journal} from '../model.js';
 import {compute} from '../calc.js';
 import {checklist} from '../formalities.js';
 import {tripDue} from '../maint.js';
@@ -10,13 +10,15 @@ import {stationFor, monthPower, muggy, days, MONTHS} from '../climate.js';
 import {daysOf, entriesOf} from '../journal.js';
 import {kpi, options, link} from '../components.js';
 import {on, commit} from '../events.js';
-import {fmt, toast} from '../util.js';
+import {fmt, toast, here, haversine} from '../util.js';
+import {routeAhead} from '../geo.js';
 import {eur} from '../money.js';
 import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow} from '../trip.js';
 import {sitesAhead, SITE_CATS} from '../sites.js';
 import {sitesOnRoute, siteFilters, siteRow, siteCats, siteKm, savedSites} from '../sitesui.js';
-import {updateMeteo} from '../online.js';
-import {METEO_SRC, METEO_DAYS, meteoIcon, meteoWarnings} from '../meteo.js';
+import {updateMeteo, updateWind} from '../online.js';
+import {METEO_SRC, DUST_SRC, GUST_SRC, METEO_DAYS, WIND_HOURS, WIND_STALE, WIND_STEPS, DUST_LIMITS, meteoIcon, meteoWarnings,
+  windSummary, windSide, compass, officialWarnings} from '../meteo.js';
 
 /**
  * Lo guardado por escenario: tramo elegido (i) y cuentakilómetros al elegirlo (odo), y los litros
@@ -59,6 +61,7 @@ export function view() {
     <div><label for="tr_i">Estoy en</label><select id="tr_i" data-ch="tripLeg">${options(R.legs.map((r, k) => [String(k), `${k + 1}. ${r.A.name}`]), String(i))}</select></div>
     <div class="btns"><button class="sm" data-act="tripMove" data-d="-1" ${i ? '' : 'disabled'}>◀ Anterior</button><button class="sm pri" data-act="tripMove" data-d="1" ${i < R.legs.length - 1 ? '' : 'disabled'}>Llegué ▶</button>${hq('enruta.donde')}</div>
   </div>
+  ${windStrip(L.A.country)}
   ${odoNote(R, W)}
   <div class="kpis">
     ${kpi(fmt(T.km) + ' km', `hechos · quedan ${fmt(T.left)} km`)}
@@ -86,15 +89,72 @@ const nextStops = (R, i, n = 4) => [...new Map(R.legs.slice(i).map(r => [r.B.id 
 /** Tiempo de los próximos días en las próximas paradas (Open-Meteo), con sus avisos. */
 function meteoView(R, i) {
   const M = S.live.meteo, stops = nextStops(R, i), names = stops.map(p => p.name).join();
-  const pts = M && M.points.map(p => p.name).join() === names ? M.points : null, warn = pts ? meteoWarnings(pts) : [];
+  const pts = M && M.points.map(p => p.name).join() === names ? M.points : null, warn = pts ? meteoWarnings(pts, S.vehicle) : [];
   return html`<h2>Tiempo en las próximas paradas ${hq('enruta.tiempo')}</h2>
   ${pts ? html`${warn.length ? html`<div class="warn">⚠ ${warn.slice(0, 4).join(' · ')}${warn.length > 4 ? '…' : ''}</div>` : ''}
     <div class="scroll"><table class="stack"><thead><tr><th>Parada</th>${pts[0].days.map(x => html`<th>${x.d.slice(8)}/${x.d.slice(5, 7)}</th>`)}</tr></thead><tbody>
-    ${pts.map(p => html`<tr><td data-l="Parada">${p.name}</td>${p.days.map(x => html`<td data-l="${x.d.slice(8)}/${x.d.slice(5, 7)}" class="small">${meteoIcon(x.code)} ${Math.round(x.max)}° / ${Math.round(x.min)}°${x.rain >= 1 ? html`<br>${Math.round(x.rain)} mm` : ''}${x.wind >= 40 ? html`<br>💨 ${Math.round(x.wind)}` : ''}</td>`)}</tr>`)}
+    ${pts.map(p => html`<tr><td data-l="Parada">${p.name}</td>${p.days.map(x => html`<td data-l="${x.d.slice(8)}/${x.d.slice(5, 7)}" class="small">${dayCell(x)}</td>`)}</tr>`)}
     </tbody></table></div>
-    <p class="small muted">${link(METEO_SRC.url, METEO_SRC.name)}, previsión del ${new Date(M.at).toLocaleString('es-ES', {dateStyle: 'short', timeStyle: 'short'})}; guardada para verla sin conexión. Máx. / mín., lluvia del día y viento en km/h.</p>`
+    <p class="small muted">${link(METEO_SRC.url, METEO_SRC.name)} y polvo de ${link(DUST_SRC.url, DUST_SRC.name)}, previsión del ${when(M.at)}; guardada para verla sin conexión. Máx. / mín., lluvia del día, 💨 racha máxima en km/h y 🌫 polvo sahariano en µg/m³.</p>`
     : html`<p class="small muted">Previsión de ${METEO_DAYS} días en ${stops.map(p => p.name).join(', ')}. Necesita conexión.</p>`}
   <div class="btns"><button class="sm" data-act="meteoGet">${pts ? 'Actualizar el tiempo' : 'Ver el tiempo'}</button></div>`;
+}
+
+/** Una casilla de la tabla de 5 días: icono, máx./mín. y, si los hay, lluvia, rachas y polvo. */
+function dayCell(x) {
+  const gust = x.gust ?? x.wind; // previsiones guardadas antes de pedir las rachas
+  return html`${meteoIcon(x.code)} ${Math.round(x.max)}° / ${Math.round(x.min)}°${x.rain >= 1 ? html`<br>${Math.round(x.rain)} mm` : ''}${gust >= 40 ? html`<br>💨 ${Math.round(gust)}` : ''}${x.dust >= DUST_LIMITS[0] ? html`<br>🌫 ${Math.round(x.dust)}` : ''}`;
+}
+
+const when = at => new Date(at).toLocaleString('es-ES', {dateStyle: 'short', timeStyle: 'short'});
+const hoursAgo = at => (Date.now() - new Date(at)) / 36e5;
+const LEVEL = [['info', '🟢'], ['', '🟡'], ['bad', '🔴']];
+
+/**
+ * Viento y tormentas: una línea arriba con el viento de ahora donde estás y lo peor de las próximas horas
+ * en los próximos 150 km, con el semáforo según el vehículo. cc = país donde estás (para los avisos oficiales).
+ */
+function windStrip(cc) {
+  const M = S.live.wind, [offName, offUrl] = officialWarnings(cc, DB.countries[cc]?.region);
+  const btns = html`<span class="btns"><button class="sm" data-act="windGet">📍 Actualizar</button>${link(offUrl, `Avisos oficiales (${offName})`)}${hq('enruta.viento')}</span>`;
+  if (!M?.points?.length) return html`<div class="warn info small">💨 Viento y tormentas: ${navigator.onLine ? 'se descargan solos al abrir En ruta.' : 'sin datos; se descargan al abrir con conexión.'} ${btns}</div>`;
+  const sum = windSummary(M.points, S.vehicle), p = M.points[0], n = p.now, [cls, dot] = LEVEL[sum.lvl], age = hoursAgo(M.at);
+  const side = n && windSide(n.dir, p.bearing);
+  return html`<div class="warn ${cls} small">
+    <b>${dot} Ahora${M.gps ? '' : ' (en tu tramo)'}:</b> ${n ? html`${meteoIcon(n.code)} viento ${Math.round(n.wind)} km/h, rachas de ${Math.round(n.gust)} del ${compass(n.dir)}${side ? html`, <b>${side}</b>` : ''}` : '—'}.
+    <b>Próximas ${WIND_HOURS} h:</b> ${sum.items.length ? sum.items.slice(0, 3).map(r => r.text).join(' · ') : `sin rachas fuertes, tormentas ni polvo en los próximos ${WIND_STEPS.at(-1)} km`}.
+    <span class="muted">${age >= WIND_STALE ? html`<b>De hace ${fmt(age)} h</b>` : `De las ${when(M.at).slice(-5)}`} · ${link(METEO_SRC.url, 'Open-Meteo')}, ${link(DUST_SRC.url, 'CAMS')}, umbral ${link(GUST_SRC.url, 'AEMET')} estimado</span>
+    ${btns}</div>`;
+}
+
+/** Puntos donde mirar el viento según el cuentakilómetros: donde estás y cada 50 km por delante. */
+function aheadPoints() {
+  const R = compute(scn()), W = where(R, saved());
+  return R.legs.length ? routeAhead(R.legs, W.i, W.km - kmBefore(R.legs, W.i), WIND_STEPS) : [];
+}
+
+/** Descarga el viento de ahora; gps: el primer punto es la posición del móvil (pide permiso si hace falta). */
+async function getWind(gps) {
+  const pts = aheadPoints(), pos = gps && await here();
+  if (pos) pts[0] = {...pts[0] || {km: 0, to: ''}, ...pos};
+  return updateWind(pts, !!pos);
+}
+
+const geoGranted = () => navigator.permissions?.query({name: 'geolocation'}).then(p => p.state === 'granted').catch(() => false) ?? Promise.resolve(false);
+let lastTry = 0;
+/**
+ * Al abrir En ruta con conexión: renueva el viento si tiene más de 1 hora, si ya hay permiso de GPS y no se usó
+ * o, sin GPS, si el cuentakilómetros dice que te has movido más de 25 km. Un intento cada 5 min como mucho.
+ */
+export async function after() {
+  const M = S.live.wind;
+  if (!navigator.onLine || Date.now() - lastTry < 3e5) return;
+  const fresh = M?.points?.length && hoursAgo(M.at) < WIND_STALE;
+  if (fresh && M.gps) return;
+  const gps = await geoGranted();
+  if (fresh && !gps && haversine(M.points[0], aheadPoints()[0] || M.points[0]) <= 25) return;
+  lastTry = Date.now();
+  if (await getWind(gps) && location.hash === '#enruta') await commit();
 }
 
 /** Los siguientes sitios útiles de OpenStreetMap por delante, con sus filtros plegados. */
@@ -124,6 +184,11 @@ on('click', 'meteoGet', async () => {
   if (!navigator.onLine) return toast('Sin conexión: la previsión necesita red.');
   const R = compute(scn()), W = where(R, saved());
   toast(await updateMeteo(nextStops(R, W.i)) ? 'Previsión actualizada' : 'Open-Meteo no responde; prueba más tarde.');
+  return commit();
+});
+on('click', 'windGet', async () => {
+  if (!navigator.onLine) return toast('Sin conexión: el viento necesita red.');
+  toast(await getWind(true) ? 'Viento y tormentas actualizados' : 'Open-Meteo no responde; prueba más tarde.');
   return commit();
 });
 on('change', 'tripFuel', el => { const P = saved(); P.fuel = el.value === '' ? null : +el.value; P.fuelOdo = odoNow()?.odo ?? null; return commit(); });
