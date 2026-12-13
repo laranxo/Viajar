@@ -173,7 +173,7 @@ table.cmp .btns{justify-content:flex-end}table.cmp .btns>button{flex:0 0 auto}
 .tt{margin-right:8px}
 /* Menú de secciones fijo abajo; la cabecera con las pantallas de la sección sube con el contenido */
 #tabs{flex-wrap:wrap;overflow:visible}
-#secs{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#secs{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #secs a{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px 6px;color:var(--mut);text-decoration:none;font-size:12px;min-height:48px;justify-content:center}
 #secs a span{font-size:19px;line-height:1}
 #secs a.on{color:var(--ink);font-weight:700}

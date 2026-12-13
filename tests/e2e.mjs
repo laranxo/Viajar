@@ -84,6 +84,28 @@ try {
     assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Foro', 'Ajustes', 'Guía', 'Ayuda']);
   });
 
+  await ok('menú a medida: un perfil quita secciones, una pantalla oculta se abre por enlace y «Todo» lo devuelve', async () => {
+    await go('ajustes');
+    await page.click('[data-act=menuProfile][data-p=gastos]'); await page.waitForTimeout(300);
+    assert.deepEqual(await page.$$eval('#secs a', a => a.map(x => x.textContent.trim())), ['🗺️Ruta', '🧭Viaje', '💶Dinero']);
+    assert.ok(!(await page.$$eval('#secs a', a => a.map(x => x.getAttribute('href')))).includes('#undefined'));
+    for (const [w, h] of [[400, 850], [850, 400]]) {
+      await page.setViewportSize({width: w, height: h});
+      const r = await page.$$eval('#secs a', a => a.map(x => Math.round(x.getBoundingClientRect().width)));
+      assert.ok(r.every(x => Math.abs(x - r[0]) <= 1) && r[0] * 3 > w * .8, `las 3 secciones se reparten el ancho a ${w}×${h}: ${r}`);
+    }
+    await page.setViewportSize({width: 400, height: 850});
+    await go('panel'); // el enlace del vehículo en el Panel lleva a una pantalla oculta
+    await page.click('main a[href="#vehiculo"]'); await page.waitForTimeout(300);
+    assert.ok(await page.locator('main [data-act=menuShow]').isVisible(), 'franja «oculta en tu menú»');
+    assert.ok((await page.$$eval('#tabs a.on', a => a.map(x => x.textContent))).includes('Vehículo'), 'marcada mientras se está en ella');
+    await page.click('main [data-act=menuShow]'); await page.waitForTimeout(300);
+    assert.equal(await page.locator('main [data-act=menuShow]').count(), 0);
+    await go('ajustes'); await page.click('[data-act=menuProfile][data-p=todo]'); await page.waitForTimeout(300);
+    assert.equal(await page.locator('#secs a').count(), 5);
+    assert.deepEqual(errors, []);
+  });
+
   await ok('ayuda: cada pantalla tiene sus «?», abren su texto sin plegar nada y llevan a la Ayuda completa', async () => {
     for (const t of tabs) {
       await go(t);

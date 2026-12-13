@@ -5,7 +5,8 @@ import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S, defaultVehicle} from '../js/model.js';
 import {compute, fuelEur, ferryPrice} from '../js/calc.js';
 import {VTYPES, FUELS, typePreset, routeProfile, fuelKey, isAwd, vehicleWarnings, nightMix, tollClass, ferryClass, FERRY_CLASSES, shopKind} from '../js/vehicles.js';
-import {genericMaint, GENERIC_SRC} from '../js/maint.js';
+import {genericMaint} from '../js/maint.js';
+import {t as tr} from '../js/i18n.js';
 import {SITE_CATS} from '../js/sites.js';
 
 setState(null);
@@ -119,7 +120,7 @@ test('plan orientativo por tipo (con su aviso de fuente) y talleres de OpenStree
     assert.ok(m.tasks.length >= 5, k);
     assert.equal(m.plan, 'generico');
     assert.equal(new Set(m.tasks.map(t => t.id)).size, m.tasks.length, `${k}: sin ids repetidos`);
-    assert.ok(m.tasks.every(t => t.src === GENERIC_SRC && (t.every || t.months)), `${k}: cada tarea con intervalo y fuente`);
+    assert.ok(m.tasks.every(t => t.src === tr('maint.genSrc') && (t.every || t.months)), `${k}: cada tarea con intervalo y fuente`);
   }
   assert.ok(genericMaint('moto').tasks.some(t => t.id === 'cadena'));
   assert.deepEqual(['moto', 'coche', 'autocaravana', 'camion'].map(t => shopKind(typePreset(t))), ['moto', 'coche', 'coche', 'camion']);

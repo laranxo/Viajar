@@ -4,6 +4,7 @@ import {updateAll} from './online.js';
 import {setRenderer, handler, render, commit} from './events.js';
 import {$, toast, shortName} from './util.js';
 import {drawNav, autoHideHeader, goTo} from './nav.js';
+import {hiddenTabs, hiddenNote} from './menu.js';
 import {initScrollNav} from './scrollnav.js';
 import {foldNotes} from './components.js';
 import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate} from './install.js';
@@ -40,21 +41,21 @@ import {persist} from './store.js';
 const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, ayuda, foro, ajustes};
 let current = null;
 
-/** Pantallas que salen en el menú: alguna depende de los datos (Foro, solo si la base trae su dirección). */
-const shown = () => Object.fromEntries(Object.entries(VIEWS).filter(([, v]) => v.enabled?.() ?? true));
+/** Pantallas que salen en el menú: las que no ocultó el usuario (Ajustes › Menú) y que tienen lo que necesitan
+ *  (Foro, solo si la base trae su dirección). La abierta sale siempre, aunque se llegue a ella por un enlace. */
+const shown = name => { const off = hiddenTabs(); return Object.fromEntries(Object.entries(VIEWS).filter(([k, v]) => (k === name || !off.has(k)) && (v.enabled?.() ?? true))); };
 
 function draw() {
   const name = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'panel';
   const v = VIEWS[name], changed = current !== v;
   if (current && changed) current.leave?.();
   current = v;
-  const views = shown();
-  drawNav(name, views);
+  drawNav(name, shown(name));
   $('#scnSel').innerHTML = S.scenarios.map(s => `<option value="${s.id}" ${s.id === S.active ? 'selected' : ''}></option>`).join('');
   [...$('#scnSel').options].forEach((o, i) => { o.textContent = shortName(S.scenarios[i].name); o.title = S.scenarios[i].name; });
   $('#net').textContent = navigator.onLine ? t('app.online') : t('app.offline');
   $('#net').classList.toggle('off', !navigator.onLine);
-  $('#main').innerHTML = String(welcome(name)) + String(v.view());
+  $('#main').innerHTML = String(welcome(name)) + String(hiddenNote(name)) + String(v.view());
   foldNotes($('#main'));
   v.after?.();
   if (changed) scrollTo(0, 0); // otra pantalla: se abre arriba; al repintar la misma, se queda donde estaba
