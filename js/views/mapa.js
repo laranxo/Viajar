@@ -12,6 +12,7 @@ import {legKey, cachedRoute, findFerry, nearestCountry, fuelPoints, ROAD_FACTOR}
 import {routePair, searchPlaces, reverseGeocode, AVOID} from '../online.js';
 import {toGpx, parseGeo} from '../gpx.js';
 import {getWorld, loadWorld} from '../mapsvg.js';
+import {twoFingerOptions, twoFingerHint} from '../twofinger.js';
 import {options} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {logNet} from '../netlog.js';
@@ -169,7 +170,8 @@ export async function after() {
   const shade = await reliefLayer(L, await mapIndex('relief'), RELIEF_LAYER);
   if (!el.isConnected) return; // se cambió de pantalla mientras se preparaba
   map?.remove();
-  map = L.map(el, {preferCanvas: true});
+  map = L.map(el, {preferCanvas: true, ...twoFingerOptions()});
+  twoFingerHint(map);
   // sombreado de relieve encima del fondo y debajo de las capas, multiplicando: el blanco del llano no tapa nada
   Object.assign(map.createPane(RELIEF_LAYER).style, {zIndex: 250, mixBlendMode: 'multiply', pointerEvents: 'none'});
   const bases = Object.fromEntries(Object.entries(BASES).map(([n, [url, attribution, maxZoom]]) => [n, L.tileLayer(url, {attribution, maxZoom, subdomains: 'abc'})]));

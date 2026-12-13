@@ -91,6 +91,28 @@ try {
     assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Foro', 'Ajustes', 'Guía', 'Ayuda']);
   });
 
+  await ok('menú a medida: un perfil quita secciones, una pantalla oculta se abre por enlace y «Todo» lo devuelve', async () => {
+    await go('ajustes');
+    await page.click('[data-act=menuProfile][data-p=gastos]'); await page.waitForTimeout(300);
+    assert.deepEqual(await page.$$eval('#secs a', a => a.map(x => x.textContent.trim())), ['🗺️Ruta', '🧭Viaje', '💶Dinero']);
+    assert.ok(!(await page.$$eval('#secs a', a => a.map(x => x.getAttribute('href')))).includes('#undefined'));
+    for (const [w, h] of [[400, 850], [850, 400]]) {
+      await page.setViewportSize({width: w, height: h});
+      const r = await page.$$eval('#secs a', a => a.map(x => Math.round(x.getBoundingClientRect().width)));
+      assert.ok(r.every(x => Math.abs(x - r[0]) <= 1) && r[0] * 3 > w * .8, `las 3 secciones se reparten el ancho a ${w}×${h}: ${r}`);
+    }
+    await page.setViewportSize({width: 400, height: 850});
+    await go('panel'); // el enlace del vehículo en el Panel lleva a una pantalla oculta
+    await page.click('main a[href="#vehiculo"]'); await page.waitForTimeout(300);
+    assert.ok(await page.locator('main [data-act=menuShow]').isVisible(), 'franja «oculta en tu menú»');
+    assert.ok((await page.$$eval('#tabs a.on', a => a.map(x => x.textContent))).includes('Vehículo'), 'marcada mientras se está en ella');
+    await page.click('main [data-act=menuShow]'); await page.waitForTimeout(300);
+    assert.equal(await page.locator('main [data-act=menuShow]').count(), 0);
+    await go('ajustes'); await page.click('[data-act=menuProfile][data-p=todo]'); await page.waitForTimeout(300);
+    assert.equal(await page.locator('#secs a').count(), 5);
+    assert.deepEqual(errors, []);
+  });
+
   await ok('ayuda: cada pantalla tiene sus «?», abren su texto sin plegar nada y llevan a la Ayuda completa', async () => {
     for (const t of tabs) {
       await go(t);
@@ -947,6 +969,38 @@ try {
     // pantalla corta: sin flechas
     await go('escenarios');
     if (await page.evaluate(() => document.documentElement.scrollHeight < 2 * innerHeight)) assert.ok(!await vis('#jump [data-to=down]') && !await vis('#jump [data-to=up]'));
+  });
+
+  await ok('mapa en el móvil: un dedo desplaza la página y dos mueven el mapa', async () => {
+    if (ENGINE !== 'chromium') return; // los toques con varios dedos se simulan con el protocolo de Chromium
+    const ctx = await browser.newContext({viewport: {width: 400, height: 850}, isMobile: true, hasTouch: true, serviceWorkers: 'block'});
+    const p = await ctx.newPage();
+    await p.route(u => !u.href.startsWith(URL0), r => r.abort());
+    p.on('pageerror', e => errors.push(e.message));
+    await p.goto(URL0 + '#panel'); await p.waitForTimeout(500);
+    await p.evaluate(() => window.L.Map.addInitHook(function () { window.__map = this; })); // para leer el centro del mapa
+    await p.evaluate(() => { location.hash = '#mapa'; }); await p.waitForFunction(() => window.__map); await p.waitForTimeout(800);
+    const cdp = await ctx.newCDPSession(p);
+    await p.evaluate(() => document.querySelector('#lmap').scrollIntoView({block: 'center'})); await p.waitForTimeout(300);
+    const box = await p.locator('#lmap').boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2;
+    const pane = () => p.evaluate(() => window.__map.getCenter().toString());
+    const swipe = async fingers => {
+      const pts = dy => fingers.map((dx, id) => ({x: x + dx, y: y + dy, id}));
+      await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: pts(0)});
+      for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: pts(-15 * i)}); await p.waitForTimeout(16); }
+      await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []}); await p.waitForTimeout(400);
+    };
+    const [pane0, y0] = [await pane(), await p.evaluate(() => scrollY)];
+    await swipe([0]);
+    assert.equal(await pane(), pane0, 'un dedo no mueve el mapa');
+    assert.ok(await p.evaluate(() => scrollY) > y0, 'un dedo desplaza la página');
+    assert.ok(await p.locator('#lmap .map-hint.on').count(), 'avisa de usar dos dedos');
+    assert.equal(await p.textContent('#lmap .map-hint'), 'Usa dos dedos para mover el mapa');
+    const y1 = await p.evaluate(() => scrollY);
+    await swipe([-40, 40]);
+    assert.notEqual(await pane(), pane0, 'dos dedos mueven el mapa');
+    assert.equal(await p.evaluate(() => scrollY), y1, 'con dos dedos la página no se mueve');
+    await ctx.close();
   });
 
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));

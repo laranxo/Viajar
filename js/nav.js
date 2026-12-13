@@ -24,12 +24,13 @@ export const sectionOf = tab => [...SECTIONS, HEADER].find(s => s.tabs.includes(
 /** Última pantalla abierta en cada sección, para volver a ella al tocar la sección. */
 const lastTab = {};
 
-/** HTML de la línea de pestañas (pantallas de la sección) y del menú de abajo (secciones, con la activa marcada). */
+/** HTML de la línea de pestañas (pantallas de la sección) y del menú de abajo (secciones, con la activa marcada).
+ *  available: pantallas a la vista; una sección sin ninguna no sale (Ajustes › Menú, js/menu.js). */
 export function renderNav(tab, available) {
   const sec = sectionOf(tab);
   return {
     tabs: String(html`${sec.tabs.filter(x => available[x]).map(x => html`<a href="#${x}" class="${x === tab ? 'on' : ''}">${tabLabel(x)}</a>`)}`),
-    secs: String(html`${SECTIONS.map(s =>
+    secs: String(html`${SECTIONS.filter(s => s.tabs.some(x => available[x])).map(s =>
       html`<a href="#${lastTab[s.id] && available[lastTab[s.id]] ? lastTab[s.id] : s.tabs.find(x => available[x])}" class="${s === sec ? 'on' : ''}"><span aria-hidden="true">${s.icon}</span>${secLabel(s)}</a>`)}`)
   };
 }

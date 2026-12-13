@@ -1,4 +1,4 @@
-// Ajustes: lo que configura la app y no es un dato de viaje. Apariencia, valores por defecto,
+// Ajustes: lo que configura la app y no es un dato de viaje. Apariencia, menú a medida (js/menu.js), valores por defecto,
 // servicios en línea, copias de seguridad, instalación y versión.
 import {html} from '../html.js';
 import {hq} from '../helpitems.js';
@@ -18,6 +18,7 @@ import {VERSION, isInstalled, isIOS, canInstall, promptInstall, checkUpdate, upd
 import {photosOf, putPhoto} from '../photos.js';
 import {THEMES, getTheme, setTheme} from '../theme.js';
 import {MAPS_URL, RELIEF_URL} from '../basemap.js';
+import {menuCard} from '../menu.js';
 
 /** Valores que el cálculo usa cuando la base no tiene el dato del país (clave en S.settings, etiqueta). */
 /** Pasaportes del selector: los habituales y cualquiera que ya tengas puesto. Con datos de visado, primero. */
@@ -34,6 +35,7 @@ export function view() {
   return html`<h1>Ajustes</h1>
   <h2>Apariencia ${hq('ajustes.apariencia')}</h2>
   <div class="seg" role="group" aria-label="Modo claro u oscuro">${THEMES.map(t => html`<button data-act="theme" data-v="${t.id}" aria-pressed="${t.id === getTheme()}">${t.label}</button>`)}</div>
+  ${menuCard()}
   <h2>Cálculos ${hq('ajustes.calculos')}</h2>
   <div class="card row">
     ${field('fxMode', 'Tipo de cambio', st.fxMode, 'select', [['oficial', 'Oficial'], ['paralelo', 'Paralelo (Argelia, Libia)']], 'data-s="fxMode" data-ch="setting"')}
