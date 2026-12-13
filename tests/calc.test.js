@@ -177,6 +177,27 @@ test('clima: avisa de calor en verano y de harmattan en invierno en Mauritania',
   assert.ok(winter.climate.some(st => st.stations.length));
 });
 
+test('clima: lluvia, viento, sol y bochorno de NASA POWER en todas las estaciones', async () => {
+  const {heatIndex, climateForStays, climateWarnings} = await import('../js/climate.js');
+  for (const s of DB.climate) {
+    assert.ok(s.power?.url && s.power.reliability, `${s.id} sin NASA POWER o sin fuente`);
+    for (const k of ['prcp', 'rdays', 'wind', 'wdays', 'sun', 'td']) assert.equal(s.power[k].length, 12, `${s.id}.${k}`);
+  }
+  // tabla del NWS: 94 °F con 53 % de humedad ≈ 106 °F (41 °C); con aire seco el índice queda por debajo de la temperatura
+  assert.ok(Math.abs(heatIndex(34.4, 23.5) - 41) < 1);
+  assert.ok(heatIndex(43.8, 5) < 43.8);
+  const at = (c, d1, d2, places) => climateForStays([{c, from: new Date(d1), to: new Date(d2)}], places);
+  const nkc = at('MR', '2027-09-01', '2027-09-20', [{country: 'MR', lat: 18.08, lon: -15.98}]);
+  const x = nkc[0].stations[0];
+  assert.equal(x.s.id, 'C_NKC');
+  assert.ok(x.rain && x.wind && x.sun && x.hi, 'datos del mes');
+  assert.ok(climateWarnings(nkc, c => c).some(([, t]) => /bochorno en Nouakchott/.test(t)), 'bochorno en Nouakchott en septiembre');
+  const sar = at('BA', '2027-11-01', '2027-11-30', [{country: 'BA', lat: 43.87, lon: 18.42}]);
+  assert.ok(climateWarnings(sar, c => c).some(([, t]) => /mes lluvioso en Sarajevo/.test(t)), 'lluvia en Sarajevo en noviembre');
+  const tam = at('DZ', '2027-07-01', '2027-07-31', [{country: 'DZ', lat: 22.79, lon: 5.52}]);
+  assert.ok(!climateWarnings(tam, c => c).some(([, t]) => /bochorno/.test(t)), 'en el desierto seco no hay bochorno');
+});
+
 test('trámites: cruces en orden con salida, seguro y moneda', async () => {
   const {crossings, steps} = await import('../js/formalities.js');
   const R = compute(newScenario(DB.routes.find(r => r.id === 'R_TRANS')));

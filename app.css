@@ -142,7 +142,7 @@ ul.dense{padding-left:18px;margin:4px 0}ul.dense li{margin:3px 0}
   .card.row>div,.row>div:has(>input),.row>div:has(>select){flex:1 1 9em}
   .card.row>div>input,.card.row>div>select,.row>div:has(>input)>input,.row>div:has(>select)>select{width:100%}
 }
-/* Botones que comparten línea: se reparten el ancho en vez de saltar de línea */
+/* Botones que comparten línea: se reparten el ancho; si no caben (pantalla estrecha, otra fuente), bajan de línea en vez de salirse */
 .btns{display:flex;flex-wrap:wrap;gap:6px}.btns>button{flex:1 1 auto;white-space:nowrap}
 table.cmp .btns{justify-content:flex-end}table.cmp .btns>button{flex:0 0 auto}
 /* Todas las tablas apiladas del móvil en 4 columnas (etiqueta, valor, etiqueta, valor); el primer dato hace de título de la ficha */
