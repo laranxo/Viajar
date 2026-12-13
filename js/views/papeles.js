@@ -6,12 +6,11 @@ import {S, scn} from '../model.js';
 import {compute} from '../calc.js';
 import {on, commit} from '../events.js';
 import {uid, toast, fdate} from '../util.js';
-import {compress, putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
+import {compress, putPhoto, getPhoto, delPhoto, showPhoto, docPhotoId as photoKey} from '../photos.js';
 import {docTemplates, docStatus} from '../docs.js';
 
 /** Clase de color de cada estado; su nombre, en locales/ (doc.st.*). */
 const ST = {vencido: 'bad', viaje: 'bad', pronto: 'warn', ok: 'ok', sinfecha: 'mut'};
-const photoKey = id => 'doc_' + id;
 const docs = () => (S.docs ??= docTemplates().map(([name, who]) => ({id: uid(), name, who, expires: '', margin: 0, number: '', notes: '', photo: false})));
 
 export function view() {
