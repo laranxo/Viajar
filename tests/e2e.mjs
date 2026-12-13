@@ -363,7 +363,7 @@ try {
   });
 
   await ok('mapa propio: se ve con conexión desde Hugging Face, se descarga y se ve sin conexión', async () => {
-    await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url; S.settings.mapBase = 'Mapa propio (OpenStreetMap, sin conexión)'; }, HF0 + 'resolve/main');
+    await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url; S.settings.mapBase = 'own'; }, HF0 + 'resolve/main');
     await go('mapa'); await page.waitForTimeout(2500);
     const tiles = () => page.$$eval('.leaflet-tile-container canvas', c => c.length);
     assert.ok(await tiles() > 0, 'pinta teselas del mapa propio');

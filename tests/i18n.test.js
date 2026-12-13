@@ -18,7 +18,7 @@ const JS = [...readdirSync(new URL('../js', import.meta.url)).filter(f => f.ends
   ...readdirSync(new URL('../js/views', import.meta.url)).map(f => 'js/views/' + f)];
 
 /** Archivos cuyos textos ya están en locales/. Cada PR de la fase 0 añade los suyos; al final, todos. */
-const DONE = ['js/nav.js', 'js/main.js', 'js/views/calendario.js', 'js/climate.js', 'js/i18n.js', 'js/html.js', 'js/feedback.js', 'js/components.js', 'js/views/panel.js', 'js/views/escenarios.js', 'js/views/ruta.js'];
+const DONE = ['js/nav.js', 'js/main.js', 'js/views/calendario.js', 'js/climate.js', 'js/i18n.js', 'js/html.js', 'js/feedback.js', 'js/components.js', 'js/views/panel.js', 'js/views/escenarios.js', 'js/views/ruta.js', 'js/views/mapa.js'];
 /** Unidades y símbolos que se escriben igual en todos los idiomas de la app. */
 const UNITS = new Set(['km', 'm', 'mm', 'cm', 'h', 'min', 'W', 'Wh', 'kWh', 'kg', 't', 'l', 'L', 'C', 'km/h', 'l/100', 'Wh/100', 'GPX', 'PWA', 'OSRM', 'OSM', 'ORS']);
 /** Atributos que se leen o se oyen (lectores de pantalla). */
@@ -31,6 +31,8 @@ function visible(x) {
   if (x.tag === 'html' || /<\/?[a-z]/.test(s)) {
     s = s.replace(/<[^>]*>/g, ' ').replace(/^[^<]*?>/, ' ').replace(/<[^>]*$/, ' ').replace(/&[#\w]+;/g, ' ')
       .replace(/[\w-]+="[^"]*("|$)/g, ' ').replace(/^[^"<>]*"/, ' '); // trozos de atributos entre ${…}
+  } else if (/^"|="/.test(s)) { // trozo de atributos de una plantilla sin html`` (ventanas de Leaflet)
+    s = s.replace(/[\w-]+="[^"]*("|$)/g, ' ').replace(/^[^"<>]*"/, ' ');
   } else if (!/\s/.test(s.trim()) && !/^[A-ZÁÉÍÓÚÑ¿¡][a-záéíóúñü]/.test(s.trim()) && !/[áéíóúñ¿¡]/i.test(s)) return attrs; // clave, clase, código
   return [s, ...attrs].filter(v => v.split(/[^\p{L}/0-9]+/u).some(w => /\p{L}/u.test(w) && !UNITS.has(w)));
 }
@@ -89,7 +91,7 @@ test('seudolocalización: las pantallas pasadas no enseñan claves ni {valores} 
     fresh();
     assert.equal(t('nav.sec.ruta'), '⟦Ruta⟧');
     const {renderNav} = await import('../js/nav.js');
-    const screens = ['calendario', 'panel', 'escenarios', 'ruta'];
+    const screens = ['calendario', 'panel', 'escenarios', 'ruta', 'mapa'];
     const views = {...Object.fromEntries(await Promise.all(screens.map(async n => [n, await import(`../js/views/${n}.js`)]))), sugerir: {view: () => feedbackContent('traduccion')}};
     const nav = renderNav('calendario', {calendario: 1, panel: 1, hoy: 1});
     const pages = {nav: nav.tabs + nav.secs, ...Object.fromEntries(Object.entries(views).map(([k, v]) => [k, String(v.view())]))};

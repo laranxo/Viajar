@@ -7,7 +7,7 @@
 import {fuelKey} from './vehicles.js';
 
 /** Versión del estado que escribe esta versión de la app. */
-export const STATE_VERSION = 3;
+export const STATE_VERSION = 4;
 
 const MIGRATIONS = {
   /** 1 → 2: un único vehículo en «vehicle» pasa a la lista «vehicles»; cada apunte con diario y tipo. */
@@ -25,8 +25,28 @@ const MIGRATIONS = {
    */
   3(s) {
     s.vehicles?.forEach(v => { v.fuel = fuelKey(v.fuel); v.type ??= 'camion'; });
+  },
+  /**
+   * 3 → 4: el fondo y las capas del mapa elegidos se guardaban con su nombre en español; ahora con un identificador
+   * (el nombre se traduce). Lo que no se reconoce se descarta: el mapa vuelve a sus capas por defecto.
+   */
+  4(s) {
+    const st = s.settings;
+    if (!st) return;
+    const layer = n => OLD_LAYERS[n], base = n => OLD_BASES[n];
+    if (st.mapBase != null) st.mapBase = base(st.mapBase) || null;
+    for (const k of ['mapLayers', 'mapLayersAll']) if (Array.isArray(st[k])) st[k] = [...new Set(st[k].map(layer).filter(Boolean))];
   }
 };
+
+/** Nombres antiguos (hasta la versión 3 del estado) de los fondos y capas del mapa → su identificador. */
+const OLD_BASES = {'Callejero (OpenStreetMap)': 'osm', 'Relieve (OpenTopoMap)': 'topo', 'Satélite (Esri World Imagery)': 'sat',
+  'Mapa propio (OpenStreetMap, sin conexión)': 'own', 'Sin conexión (solo fronteras)': 'offline'};
+const OLD_LAYERS = {'Ruta del escenario': 'route', 'Ruta planificada': 'plan', 'Lugares (ciudades, puertos, fronteras)': 'places',
+  'Ferris': 'ferries', 'Estado de fronteras': 'borders', 'Precio del combustible por país': 'fuel', 'Repostajes simulados': 'refuels',
+  'Capas importadas (GPX/KML)': 'imported', 'Gasolineras conocidas (Sáhara, Mauritania)': 'stations',
+  'Carreteras y poblaciones (zonas guardadas)': 'zones', 'Ruta recorrida (ubicaciones guardadas)': 'real',
+  'Viaje real (pernoctas del diario)': 'real', 'Sitios útiles (OpenStreetMap)': 'sites'};
 
 /** Versión de un estado guardado; los anteriores a que existiera el número cuentan como 1. */
 export const versionOf = s => Number.isInteger(s?.v) && s.v > 0 ? s.v : 1;

@@ -50,6 +50,18 @@ test('al cargar un estado antiguo queda migrado, completo y con la versión actu
 
 test('2 → 3: el combustible de texto libre pasa a clave y los vehículos sin tipo quedan como camión', () => {
   const s = migrate({v: 2, vehicles: [{name: 'Xeito', fuel: 'gasóleo'}, {name: 'Moto', fuel: 'Gasolina 95'}, {name: 'Coche', fuel: '', type: 'coche'}]});
-  assert.equal(s.v, 3);
+  assert.equal(s.v, STATE_VERSION);
   assert.deepEqual(s.vehicles.map(v => [v.fuel, v.type]), [['gasoleo', 'camion'], ['gasolina', 'camion'], ['gasoleo', 'coche']]);
+});
+
+test('3 → 4: el fondo y las capas del mapa pasan de su nombre en español a un identificador', () => {
+  const s = migrate({v: 3, settings: {mapBase: 'Mapa propio (OpenStreetMap, sin conexión)',
+    mapLayers: ['Ruta del escenario', 'Viaje real (pernoctas del diario)', 'Ruta recorrida (ubicaciones guardadas)', 'Capa que ya no existe'],
+    mapLayersAll: ['Ruta del escenario', 'Sitios útiles (OpenStreetMap)']}});
+  assert.equal(s.v, 4);
+  assert.equal(s.settings.mapBase, 'own');
+  assert.deepEqual(s.settings.mapLayers, ['route', 'real'], 'la capa antigua del viaje real es la ruta recorrida; lo desconocido se quita');
+  assert.deepEqual(s.settings.mapLayersAll, ['route', 'sites']);
+  assert.equal(migrate({v: 3, settings: {mapBase: 'Otro'}}).settings.mapBase, null, 'un fondo desconocido vuelve al de por defecto');
+  assert.deepEqual(migrate({v: 3}).v, 4, 'sin ajustes no falla');
 });
