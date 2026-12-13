@@ -18,7 +18,7 @@ const EXTRA_COUNTRIES = {SD: 'Sudán', NE: 'Níger', ML: 'Malí', SN: 'Senegal',
 
 export const defaultVehicle = () => ({
   id: 'v1', type: 'camion', awd: null, name: 'Iveco Xeito', make: 'Iveco Eurocargo 95E21W 4x4', year: 1999, engine: 'Diésel mecánico 5,88 l (8060.45)', power: 207,
-  length: 7.5, width: 2.5, height: 3.5, weight: null, mma: null, axles: 2, fuel: 'gasoleo',
+  length: 7.5, width: 2.5, height: 3.5, weight: 9000, scale: null, mma: 10000, axles: 2, fuel: 'gasoleo',
   cons: 22, tanks: [300, 100, 100], reserve: 50, speed: 60, occupants: 2, tyres: '365/80R20 / 13R20',
   water: null, waterPP: null, foodDays: null, nights: {camping: 100, libre: 0, hotel: 0}, tollClass: null, rental: false, trailer: null,
   // multiplicadores del consumo de referencia: supuestos iniciales para ajustar con consumos reales

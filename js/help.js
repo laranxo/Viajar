@@ -20,14 +20,14 @@ export const HELP = {
   },
   ruta: {
     what: 'Los tramos del escenario activo, uno por fila: desde, hasta, tipo de vía, km y peaje o ferri.',
-    steps: ['Cambia el nombre del escenario o carga una ruta base.', 'Edita cada tramo: lugar de salida, llegada y tipo de vía (el tipo cambia el consumo).', 'Si sabes los km o el precio real del ferri, escríbelos: mandan sobre las estimaciones.', 'Pulsa «Calcular km reales» con conexión para tener los km por carretera.', 'Pon los días que pasarás en cada país (abajo).'],
+    steps: ['Cambia el nombre del escenario o carga una ruta base.', 'Edita cada tramo: lugar de salida, llegada y tipo de vía (el tipo cambia el consumo).', 'Si sabes los km o el precio real del ferri, escríbelos: mandan sobre las estimaciones.', 'Pulsa «Calcular km reales» con conexión para tener los km por carretera y el perfil de altura (Relieve).', 'Pon los días que pasarás en cada país (abajo).'],
     tips: ['Un número gris dentro de la casilla es la estimación; si escribes tu dato, se usa el tuyo.', 'Puedes añadir lugares nuevos con coordenadas al final de la pantalla.', 'Etapas por días: parte la ruta según tu máximo de km al día (si no lo pones, 5 horas a tu velocidad media) y propone dónde dormir al final de cada etapa entre los sitios descargados: camping o área si duermes en el vehículo, hotel si duermes fuera (según el reparto de noches del vehículo). Si el final del tramo queda cerca, la etapa llega hasta el pueblo.', 'La salida y la puesta de sol se calculan sin conexión, en la hora local del país.'],
     tour: 'ruta'
   },
   combustible: {
     what: 'Cuánto combustible gastarás, dónde conviene repostar y cuánto ahorras frente a llenar sin mirar precios. Incluye dónde hay combustible en el Sáhara y Mauritania.',
     steps: ['Indica con cuánto combustible sales.', 'Mira la tabla «Repostajes simulados»: es dónde y cuánto repostar.', 'Revisa «Dónde repostar»: el tramo más largo sin gasolinera segura debe caber en tu capacidad útil.', 'Mira «Autonomía por tramo»: en rojo, llegas por debajo de la reserva.', '«Agua y víveres»: lo que necesitáis para el tramo más largo sin dónde reponer, frente a lo que llevas (ponlo en Vehículo).'],
-    tips: ['Capacidad útil = suma de depósitos − reserva.', 'El consumo depende del tipo de vía: ajusta los factores en Vehículo con tus consumos reales.', 'Agua: si no pones tu cifra se usan 7,5 l por persona y día, el mínimo del Manual Esfera (organismo humanitario); en calor de desierto bebe más.'],
+    tips: ['Capacidad útil = suma de depósitos − reserva.', 'El consumo depende del tipo de vía y, si la ruta tiene perfil de altura, de las subidas según el peso del vehículo: ajusta los factores en Vehículo con tus consumos reales.', 'Agua: si no pones tu cifra se usan 7,5 l por persona y día, el mínimo del Manual Esfera (organismo humanitario); en calor de desierto bebe más.'],
     tour: 'combustible'
   },
   presupuesto: {

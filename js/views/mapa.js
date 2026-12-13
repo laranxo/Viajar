@@ -300,7 +300,8 @@ on('click', 'planSave', () => {
   const sc = {...newScenario(null), name: `${P.stops[0].name} → ${P.stops.at(-1).name}`, legs: [], days: {}};
   ids.slice(1).forEach((b, i) => {
     const a = ids[i], l = {a, b, terrain: findFerry(a, b) ? 'ferry' : 'convencional', km: null, toll: null, ferryEur: null};
-    if (P.legs[i]) S.live.osrm[legKey(l)] = {...P.legs[i], date: today()};
+    // con lo que se evitó, para que el perfil de altura (Calcular km reales) siga el mismo trazado
+    if (P.legs[i]) S.live.osrm[legKey(l)] = {...P.legs[i], ...P.avoid && {avoid: P.avoid}, date: today()};
     sc.legs.push(l);
     [P.stops[i].country, P.stops[i + 1].country].forEach(c => { if (DB.countries[c] && !isEurope(c)) sc.days[c] ??= 7; });
   });

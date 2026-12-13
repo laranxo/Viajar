@@ -46,6 +46,8 @@ const hf = createServer((req, res) => {
   res.writeHead(404, cors); res.end();
 }).listen(0);
 const HF0 = `http://127.0.0.1:${hf.address().port}/`;
+/** Carpeta donde guardar capturas para revisar a mano (SHOTS=/ruta npm run e2e); sin ella no se hacen. */
+const SHOTS = process.env.SHOTS;
 const URL0 = `http://localhost:${server.address().port}/`;
 
 const browser = await engine.launch();
@@ -825,6 +827,34 @@ try {
     await go('panel');
     assert.match(await page.textContent('main'), /€ \(≈ [\d.]+ USD\)/);
     await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.homeCur = 'EUR'; delete S.live.fx.USD; await save(); });
+  });
+
+  await ok('relieve: «Calcular km reales» trae el perfil de altura (OSRM + Open-Meteo), con cifras, perfil y aviso', async () => {
+    // Marrakech → Tizi n'Tichka (2.200 m) → Ouarzazate, con alturas según la longitud
+    const line = [[-7.99, 31.63], [-7.4, 31.29], [-6.9, 30.92]], alt = lon => lon < -7.4 ? 450 + (lon + 7.99) / 0.59 * 1750 : 2200 - (lon + 7.4) / 0.5 * 1050;
+    await page.route('https://router.project-osrm.org/**', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({routes: [{distance: 196000, duration: 14400, geometry: {coordinates: line}}]})}));
+    await page.route('https://api.open-meteo.com/v1/elevation**', r => {
+      const q = new URL(r.request().url()).searchParams;
+      return r.fulfill({contentType: 'application/json', body: JSON.stringify({elevation: q.get('longitude').split(',').map(x => Math.round(alt(+x)))})});
+    });
+    const before = await page.evaluate(async () => { const M = await import('./js/model.js'), sc = M.scn(); const old = structuredClone(sc.legs);
+      sc.legs = [{a: 'RAK', b: 'OZZ', terrain: 'montana', km: null, toll: null, ferryEur: null}]; delete M.S.live.osrm['RAK>OZZ']; delete M.S.live.osrm['OZZ>RAK']; return old; });
+    await go('ruta');
+    assert.match(await page.textContent('main'), /Aún no hay perfil de altura/);
+    await page.click('[data-act=legsReal]');
+    await page.waitForSelector('main details.card summary:has-text("Marrakech → Ouarzazate")', {timeout: 15000});
+    const main = await page.textContent('main');
+    assert.match(main, /↗ 1[67]\d\d m/, 'subida acumulada');
+    assert.match(main, /21\d\d m.*techo, en Marrakech → Ouarzazate/s);
+    assert.match(main, /Copernicus DEM GLO-90/);
+    await page.click('main details.card summary:has-text("Marrakech → Ouarzazate")');
+    assert.equal(await page.locator('main svg.profile').count(), 1);
+    if (SHOTS) await page.locator('main h2:has-text("Relieve")').evaluate(h => h.scrollIntoView());
+    if (SHOTS) await page.screenshot({path: SHOTS + '/relieve-ruta.png'});
+    await go('panel');
+    assert.match(await page.textContent('main'), /subida acumulada · techo 21\d\d m/);
+    await page.unroute('https://router.project-osrm.org/**'); await page.unroute('https://api.open-meteo.com/v1/elevation**');
+    await page.evaluate(async legs => { (await import('./js/model.js')).scn().legs = legs; }, before);
   });
 
   await ok('Ruta › Lugar nuevo admite latitud o longitud 0', async () => {
