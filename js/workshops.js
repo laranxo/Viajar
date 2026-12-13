@@ -5,8 +5,9 @@ import {badge, link, field, readFields, doubtNote} from './components.js';
 import {on, commit, commitData, render} from './events.js';
 import {uid, today, toast} from './util.js';
 import {updateOsmShops} from './online.js';
+import {shopKind, SHOP_LABELS} from './vehicles.js';
 
-export const KINDS = {oficial: 'Iveco oficial', recambios: 'Recambios', taller: 'Taller de camión', asistencia: 'Asistencia 24 h'};
+export const KINDS = {oficial: 'Iveco oficial', recambios: 'Recambios', taller: 'Taller', asistencia: 'Asistencia 24 h'};
 const ORDER = {oficial: 0, taller: 1, recambios: 2, asistencia: 3};
 let sel = null, editing = null, adding = false, busy = false;
 
@@ -19,9 +20,11 @@ export function workshopCountries() {
   return {route, others};
 }
 
+/** Búsqueda de OpenStreetMap guardada para el país, si es del tipo de taller del vehículo activo (las antiguas son de camión). */
+const osmOf = c => { const o = S.live.osmShops?.[c]; return o && (o.kind || 'camion') === shopKind(S.vehicle) ? o : null; };
 /** Fichas de un país: base + tuyas + OpenStreetMap, primero las oficiales. */
 export function workshopsOf(c) {
-  const osm = S.live.osmShops?.[c]?.items || [];
+  const osm = osmOf(c)?.items || [];
   const known = new Set((DB.workshops || []).map(w => w.id));
   return (DB.workshops || []).filter(w => w.country === c).concat(osm.filter(w => !known.has(w.id)))
     .sort((a, b) => (ORDER[a.kind] ?? 9) - (ORDER[b.kind] ?? 9) || (a.source === 'osm') - (b.source === 'osm'));
@@ -49,7 +52,7 @@ function current() {
 export function workshopsView() {
   const {route, others, c} = current();
   if (!c) return '';
-  const sum = datum(c + '.mantenimiento.iveco'), list = workshopsOf(c), osm = S.live.osmShops?.[c];
+  const sum = datum(c + '.mantenimiento.iveco'), list = workshopsOf(c), osm = osmOf(c);
   return html`<h2 id="talleres">Recambios y talleres</h2>
   <div class="row tight">${route.map(x => html`<button class="sm ${x === c ? 'pri' : ''}" data-act="wsCountry" data-c="${x}">${cname(x)}</button>`)}
     <select data-ch="wsCountry" aria-label="Otro país"><option value="">Otro país…</option>${others.map(x => html`<option value="${x}" ${x === c ? 'selected' : ''}>${cname(x)}</option>`)}</select></div>
@@ -62,8 +65,8 @@ export function workshopsView() {
       ${editing === w.id ? html`<tr><td class="wide" colspan="8">${form(w)}</td></tr>` : ''}`)}
   </tbody></table></div>` : html`<p class="muted">Sin fichas para ${cname(c)}. Busca en OpenStreetMap o añade las que conozcas.</p>`}
   ${adding ? form() : ''}
-  <div class="btns"><button class="sm" data-act="wsOsm" data-c="${c}" ${busy ? 'disabled' : ''}>${busy ? 'Buscando…' : 'Buscar en OpenStreetMap'}</button><button class="sm" data-act="wsNew">＋ Taller propio</button></div>
-  ${osm ? html`<p class="small muted">OpenStreetMap: ${osm.items.length} talleres o tiendas de camión en ${cname(c)} (búsqueda del ${osm.date}); quedan guardados para usarlos sin conexión.</p>` : ''}`;
+  <div class="btns"><button class="sm" data-act="wsOsm" data-c="${c}" ${busy ? 'disabled' : ''}>${busy ? 'Buscando…' : `Buscar talleres ${SHOP_LABELS[shopKind(S.vehicle)]} en OpenStreetMap`}</button><button class="sm" data-act="wsNew">＋ Taller propio</button></div>
+  ${osm ? html`<p class="small muted">OpenStreetMap: ${osm.items.length} talleres o tiendas ${SHOP_LABELS[osm.kind || 'camion']} en ${cname(c)} (búsqueda del ${osm.date}); quedan guardados para usarlos sin conexión.</p>` : ''}`;
 }
 
 on('click', 'wsCountry', el => { sel = el.dataset.c; editing = null; adding = false; render(); });
