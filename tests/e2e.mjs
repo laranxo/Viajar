@@ -541,7 +541,7 @@ try {
             if (hl) { // el principio del control (30 px o todo si es más bajo) a la vista y sin tapar
               const r = hl.getBoundingClientRect(), end = r.top + Math.min(r.height, 30);
               if (r.top < -1 || end > innerHeight + 1) err.push('control fuera');
-              if (Math.min(box.bottom, end) - Math.max(box.top, r.top) > 1) err.push('la burbuja tapa el control');
+              if (Math.min(box.bottom, end) - Math.max(box.top, r.top) > 1) err.push(`la burbuja tapa el control (burbuja ${Math.round(box.top)}-${Math.round(box.bottom)}, control ${Math.round(r.top)}-${Math.round(r.bottom)}, cabecera ${document.querySelector('header').offsetHeight} px, página ${document.documentElement.scrollHeight} px)`);
             }
             if (err.length) out.push(`${k} ${i + 1}: ${err.join(', ')}`);
             document.querySelector(i < t.steps.length - 1 ? '[data-tour=next]' : '[data-tour=x]').click();
