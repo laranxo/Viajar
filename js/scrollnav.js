@@ -35,6 +35,8 @@ export function initScrollNav(main = document.getElementById('main')) {
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   addEventListener('scroll', queue, {passive: true});
   addEventListener('resize', queue);
-  new ResizeObserver(queue).observe(main); // otra pantalla, un bloque desplegado, la búsqueda de la ayuda…
+  // otra pantalla, un bloque desplegado, la búsqueda de la ayuda… Con MutationObserver y no ResizeObserver: en WebKit,
+  // un ResizeObserver sobre #main junto a los de Leaflet salta «ResizeObserver loop completed» en el mapa.
+  new MutationObserver(queue).observe(main, {childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'open']});
   queue();
 }
