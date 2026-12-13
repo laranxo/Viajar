@@ -37,6 +37,11 @@ export async function setLang(code) {
   if (globalThis.document?.documentElement) Object.assign(document.documentElement, {lang: code, dir: dir()});
 }
 
+/** Objeto {id: nombre} cuyos nombres salen de las claves «prefijo.id» en el idioma de cada momento (getters
+ *  enumerables: valen Object.entries, {...x} y x[id]). Para listas fijas de opciones (partidas, terrenos, pagos…). */
+export const labels = (prefix, ids) =>
+  Object.defineProperties({}, Object.fromEntries(ids.map(k => [k, {get: () => t(`${prefix}.${k}`), enumerable: true}])));
+
 /** Claves que faltaban en el idioma actual desde el último cambio (salieron en español). */
 export const missing = () => [...missed];
 

@@ -38,7 +38,7 @@ test('un rodeo poco creíble de OSRM queda como dudoso y avisa', () => {
   const T = trackSummary(pts, [], [], cache);
   assert.equal(T.segments[0].how, 'dudoso');
   assert.ok(T.km < 40);
-  assert.match(T.warnings.join(' '), /mucho más largos/);
+  assert.match(T.warnings.join(' '), /mucho más largo/);
 });
 
 test('tramos pendientes: no repite los fallidos recientes salvo que se pida', () => {

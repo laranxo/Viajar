@@ -1,12 +1,13 @@
 // Diario de viaje: diarios separados, días registrados (se apuntan y corrigen en Hoy), resumen, gráficos configurables y exportación.
 import {html} from '../html.js';
+import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, journal, cname, save} from '../model.js';
 import {kpi, options, chart} from '../components.js';
 import {openDay} from './hoy.js';
 import {on, commit, render} from '../events.js';
-import {$, fmt, today, uid, toast, download} from '../util.js';
+import {$, fmt, fdate, today, uid, toast, download, geoUrl} from '../util.js';
 import {eur} from '../money.js';
 import {GROUPS, METRICS, KINDS, SLEEP, INCOME_CATS, PAY, expenseCats, catName, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, daily, averages} from '../journal.js';
 import {realConsumption} from '../consumo.js';
@@ -15,69 +16,69 @@ import {toGpx} from '../gpx.js';
 import {trackPoints, trackSegments, trackSummary, trackLines, pointText, TRACK_LAYER, mapFocus} from '../track.js';
 import {traceTrack} from '../online.js';
 
-const UNIT = {total: '€', perDay: '€/día', pct: '%'};
+const UNIT = {total: () => '€', perDay: () => t('j.unit.perDay'), pct: () => '%'};
 let newName = false;
 
 export function view() {
   const J = journal(), E = entriesOf(J.id), D = daysOf(J.id), M = summary(E, D), st = S.settings;
   const charts = st.charts ??= defaultCharts();
-  return html`<h1>Diario <span class="small muted">· ${J.name}</span></h1>
+  return html`<h1>${t('nav.tab.diario')} <span class="small muted">· ${J.name}</span></h1>
   <div class="card mgrid">
-    <div><label for="j_sel">Diario</label><select id="j_sel" data-ch="jSel">${options(S.journals.map(j => [j.id, j.name]), J.id)}</select></div>
-    <div><label for="j_sc">Comparar con escenario</label><select id="j_sc" data-ch="jScn">${options([['', '— el activo —'], ...S.scenarios.map(s => [s.id, s.name])], J.scenario || '')}</select></div>
-    <div class="btns"><button class="sm" data-act="jNew">＋ Diario</button>${S.journals.length > 1 ? html`<button class="sm" data-act="jDel" aria-label="Borrar diario">✕</button>` : ''}${hq('diario.diario')}</div>
+    <div><label for="j_sel">${t('j.journal')}</label><select id="j_sel" data-ch="jSel">${options(S.journals.map(j => [j.id, j.name]), J.id)}</select></div>
+    <div><label for="j_sc">${t('j.compare')}</label><select id="j_sc" data-ch="jScn">${options([['', t('j.active')], ...S.scenarios.map(s => [s.id, s.name])], J.scenario || '')}</select></div>
+    <div class="btns"><button class="sm" data-act="jNew">＋ ${t('j.journal')}</button>${S.journals.length > 1 ? html`<button class="sm" data-act="jDel" aria-label="${t('j.del')}">✕</button>` : ''}${hq('diario.diario')}</div>
   </div>
-  ${newName ? html`<form class="card btns" data-sub="jAdd"><input id="j_name" placeholder="Nombre, p. ej. Norte de África 2027" required><button class="pri sm">Crear</button></form>` : ''}
+  ${newName ? html`<form class="card btns" data-sub="jAdd"><input id="j_name" placeholder="${t('j.nameEg')}" required><button class="pri sm">${t('j.create')}</button></form>` : ''}
 
   <div class="kpis">
-    ${kpi(eur(M.spent), `gastado en ${M.days} días`)}${kpi(eur(M.perDay), 'media por día')}
-    ${M.earned ? kpi(eur(M.earned), 'ingresos') : ''}${M.earned ? kpi(eur(M.balance), 'balance') : ''}
-    ${kpi(fmt(M.km) + ' km', `${fmt(M.kmPerDay)} km/día`)}${kpi(M.perKm != null ? eur(M.perKm, 2) : '—', 'gasto por km')}
-    ${kpi(M.fuelPerKm != null ? eur(M.fuelPerKm, 3) : '—', 'combustible por km')}${M.cash ? kpi(eur(M.cash), 'en efectivo') : ''}
+    ${kpi(eur(M.spent), t('j.k.spent', {n: M.days}))}${kpi(eur(M.perDay), t('hoy.avg.day'))}
+    ${M.earned ? kpi(eur(M.earned), t('j.k.income')) : ''}${M.earned ? kpi(eur(M.balance), t('j.k.balance')) : ''}
+    ${kpi(fmt(M.km) + ' km', t('j.k.kmDay', {n: fmt(M.kmPerDay)}))}${kpi(M.perKm != null ? eur(M.perKm, 2) : '—', t('j.k.perKm'))}
+    ${kpi(M.fuelPerKm != null ? eur(M.fuelPerKm, 3) : '—', t('j.k.fuelKm'))}${M.cash ? kpi(eur(M.cash), t('j.k.cash')) : ''}
     ${hq('diario.cifras', true)}
   </div>
   ${dayByDay(E, D)}
-  ${Object.keys(M.nights).length ? html`<p class="small">Noches: ${Object.entries(M.nights).map(([k, n]) => `${SLEEP[k] || k} ${n}`).join(' · ')}</p>` : ''}
+  ${Object.keys(M.nights).length ? html`<p class="small">${t('j.nights', {list: Object.entries(M.nights).map(([k, n]) => `${SLEEP[k] || k} ${n}`).join(' · ')})}</p>` : ''}
 
-  <h2>Gráficos ${hq('diario.graficos')}</h2>
+  <h2>${t('j.charts')} ${hq('diario.graficos')}</h2>
   ${charts.map(c => chartCard(c, E, D))}
-  <div class="btns"><button class="sm" data-act="chAdd">＋ Gráfico</button></div>
+  <div class="btns"><button class="sm" data-act="chAdd">＋ ${t('j.chart')}</button></div>
 
-  ${M.byCountry.length ? html`<h2>Por país ${hq('diario.paises')}</h2>
-  <div class="scroll"><table class="stack"><thead><tr><th>País</th><th class="n">Días</th><th class="n">Gastado</th><th class="n">Por día</th><th class="n">km</th><th class="n">Por km</th><th class="n">Gasóleo/km</th><th class="n">l/100</th></tr></thead><tbody>
+  ${M.byCountry.length ? html`<h2>${t('j.byCountry')} ${hq('diario.paises')}</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.country')}</th><th class="n">${t('j.th.days')}</th><th class="n">${t('j.th.spent')}</th><th class="n">${t('j.th.perDay')}</th><th class="n">km</th><th class="n">${t('j.th.perKm')}</th><th class="n">${t('j.th.fuelKm')}</th><th class="n">l/100</th></tr></thead><tbody>
   ${M.byCountry.map(x => html`<tr><td>${cname(x.c)}</td><td class="n">${x.days}</td><td class="n">${eur(x.spent, 0, x.c)}</td><td class="n">${x.perDay != null ? eur(x.perDay, 0, x.c) : '—'}</td><td class="n">${fmt(x.km)}</td><td class="n">${x.perKm != null ? eur(x.perKm, 2, x.c) : '—'}</td><td class="n">${x.fuelPerKm != null ? eur(x.fuelPerKm, 3, x.c) : '—'}</td><td class="n">${x.l100 != null ? fmt(x.l100, 1) : '—'}</td></tr>`)}
   </tbody></table></div>` : ''}
 
-  <h2>Días (${D.length}) ${hq('diario.dias')}</h2>
-  <div class="btns"><a class="btn sm pri" href="#hoy" data-act="dayEdit" data-date="${today()}">Apuntar hoy</a></div>
-  ${D.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th class="n">Km día</th><th class="n">Cuentakm</th><th>País</th><th>Noche</th><th>Nota</th></tr></thead><tbody>
-  ${daysWithKm(D).reverse().map(d => html`<tr><td><span class="tt">${d.date}</span><a class="btn sm" href="#hoy" data-act="dayEdit" data-date="${d.date}" aria-label="Corregir el día ${d.date}">✎</a><button class="sm" data-act="dayDel" data-id="${d.id}" aria-label="Borrar día">✕</button></td><td class="n">${d.km != null ? fmt(d.km) : '—'}</td><td class="n">${d.odo ? fmt(d.odo) : '—'}</td><td>${cname(d.country)}</td>
-    <td>${SLEEP[d.place?.kind] || ''}${d.place?.name ? ` · ${d.place.name}` : ''}${d.place?.lat != null ? html` <a href="geo:${d.place.lat},${d.place.lon}?q=${d.place.lat},${d.place.lon}">📍</a>` : ''}</td><td class="wide">${d.notes || ''}</td></tr>`)}
-  </tbody></table></div>` : html`<p class="small muted">Cada día, en Hoy, guarda los km del cuentakilómetros y dónde dormís: aquí salen los km por día y por país, y el gasto por km.</p>`}
+  <h2>${t('j.days', {n: D.length})} ${hq('diario.dias')}</h2>
+  <div class="btns"><a class="btn sm pri" href="#hoy" data-act="dayEdit" data-date="${today()}">${t('j.today')}</a></div>
+  ${D.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th class="n">${t('j.th.kmDay')}</th><th class="n">${t('j.th.odo')}</th><th>${t('hoy.country')}</th><th>${t('track.night')}</th><th>${t('j.th.note')}</th></tr></thead><tbody>
+  ${daysWithKm(D).reverse().map(d => html`<tr><td><span class="tt">${fdate(d.date, 'num')}</span><a class="btn sm" href="#hoy" data-act="dayEdit" data-date="${d.date}" aria-label="${t('j.fixDay', {date: fdate(d.date, 'num')})}">✎</a><button class="sm" data-act="dayDel" data-id="${d.id}" aria-label="${t('j.delDay')}">✕</button></td><td class="n">${d.km != null ? fmt(d.km) : '—'}</td><td class="n">${d.odo ? fmt(d.odo) : '—'}</td><td>${cname(d.country)}</td>
+    <td>${SLEEP[d.place?.kind] || ''}${d.place?.name ? ` · ${d.place.name}` : ''}${d.place?.lat != null ? html` <a href="${geoUrl(d.place)}">📍</a>` : ''}</td><td class="wide">${d.notes || ''}</td></tr>`)}
+  </tbody></table></div>` : html`<p class="small muted">${t('j.days.none')}</p>`}
 
   ${trackCard(E, D)}
 
-  ${askForum('rutas', 'Cuenta tu viaje en el foro')}
-  <h2>Exportar ${hq('diario.exportar')}</h2>
-  <div class="btns"><button class="sm" data-act="jXlsx">Excel (días, apuntes, países)</button><button class="sm" data-act="jGpx">GPX de la ruta recorrida</button></div>
-  <h2>Compartir con otro móvil ${hq('diario.compartir')}</h2>
-  <div class="btns"><button class="sm" data-act="jShare">Enviar este diario</button><label class="btn sm" for="j_in">Recibir un diario</label><input type="file" id="j_in" data-ch="jMerge" accept=".json,application/json" hidden></div>
-  <p class="small muted">Envía el archivo por WhatsApp, correo o Drive; en el otro móvil, «Recibir un diario». Se juntan los apuntes y días sin duplicar ni borrar nada, así que podéis apuntar los dos y pasároslo cuando queráis. Las fotos de los tickets no viajan.</p>`;
+  ${askForum('rutas', t('j.forum'))}
+  <h2>${t('j.export')} ${hq('diario.exportar')}</h2>
+  <div class="btns"><button class="sm" data-act="jXlsx">${t('j.xlsx')}</button><button class="sm" data-act="jGpx">${t('j.gpx')}</button></div>
+  <h2>${t('j.share')} ${hq('diario.compartir')}</h2>
+  <div class="btns"><button class="sm" data-act="jShare">${t('j.send')}</button><label class="btn sm" for="j_in">${t('j.receive')}</label><input type="file" id="j_in" data-ch="jMerge" accept=".json,application/json" hidden></div>
+  <p class="small muted">${t('j.share.note', {btn: t('j.receive')})}</p>`;
 }
 
 /** Ruta realmente recorrida: une las ubicaciones guardadas (pernoctas y apuntes con 📍) y la traza por carretera. */
 function trackCard(E, D) {
   const pts = trackPoints(E, D);
-  if (pts.length < 2) return html`<h2>Ruta recorrida ${hq('diario.recorrida')}</h2><p class="small muted">Guarda la ubicación (📍) al apuntar gastos o al guardar el día: con dos o más se traza la ruta que habéis hecho.</p>`;
+  if (pts.length < 2) return html`<h2>${t('map.layer.real')} ${hq('diario.recorrida')}</h2><p class="small muted">${t('j.track.none')}</p>`;
   const T = trackSummary(pts, E, D, S.live.track);
-  return html`<h2>Ruta recorrida ${hq('diario.recorrida')}</h2>
+  return html`<h2>${t('map.layer.real')} ${hq('diario.recorrida')}</h2>
   <div class="kpis">
-    ${kpi(fmt(T.km) + ' km', `${T.points} ubicaciones`)}${kpi(fmt(T.roadKm) + ' km', 'trazados por carretera')}
-    ${kpi(T.odo ? fmt(T.odo) + ' km' : '—', 'según el cuentakilómetros')}
+    ${kpi(fmt(T.km) + ' km', t('j.track.points', {n: T.points}))}${kpi(fmt(T.roadKm) + ' km', t('j.track.road'))}
+    ${kpi(T.odo ? fmt(T.odo) + ' km' : '—', t('j.track.odo'))}
   </div>
-  ${T.warnings.map(w => html`<div class="warn">Dato dudoso: ${w}</div>`)}
-  <p class="small muted">Del ${T.from} al ${T.to}. Fuente: OSRM (router.project-osrm.org, perfil coche, gratuito)${T.consulted ? `, consultado el ${T.consulted}` : ''}; fiabilidad media: sigue la carretera más probable entre dos ubicaciones, no el GPS continuo. Los tramos sin trazar o en ferri van en línea recta (discontinua en el mapa).</p>
-  <div class="btns"><button class="sm pri" data-act="jTrace">Trazar por carretera</button><a class="btn sm" href="#mapa" data-act="jTrackMap">Ver en el mapa</a></div>`;
+  ${T.warnings.map(w => html`<div class="warn">${t('doubt.why', {why: w.replace(/\.$/, '')})}</div>`)}
+  <p class="small muted">${t('j.track.src', {from: fdate(T.from, 'num'), to: fdate(T.to, 'num')})}${T.consulted ? t('j.track.consulted', {date: fdate(T.consulted, 'num')}) : ''}${t('j.track.how')}</p>
+  <div class="btns"><button class="sm pri" data-act="jTrace">${t('j.track.trace')}</button><a class="btn sm" href="#mapa" data-act="jTrackMap">${t('j.track.map')}</a></div>`;
 }
 
 /** Día a día: gasto, combustible, km y l/100 km de cada día, con las medias de todo el viaje y de la última semana. */
@@ -86,13 +87,13 @@ function dayByDay(E, D) {
   if (!rows.length) return '';
   const A = averages(rows), W = averages(rows.slice(-7)), C = realConsumption(E);
   return html`<div class="kpis">
-    ${kpi(eur(W.perDay), `por día, últimos ${W.days} días`)}${kpi(fmt(A.litersPerDay, 1) + ' l', 'combustible por día')}
-    ${kpi(C.overall ? fmt(C.overall.l100, 1) : '—', C.overall ? 'l/100 km reales (lleno a lleno)' : 'l/100 km: faltan 2 llenos con km')}
-    ${A.maxDay ? kpi(eur(A.maxDay.eur), `día más caro · ${A.maxDay.date}`) : ''}
+    ${kpi(eur(W.perDay), t('j.k.last', {n: W.days}))}${kpi(fmt(A.litersPerDay, 1) + ' l', t('hoy.avg.fuel'))}
+    ${kpi(C.overall ? fmt(C.overall.l100, 1) : '—', C.overall ? t('j.k.l100') : t('hoy.avg.l100none'))}
+    ${A.maxDay ? kpi(eur(A.maxDay.eur), t('j.k.maxDay', {date: fdate(A.maxDay.date, 'num')})) : ''}
   </div>
-  <details class="card"><summary>Día a día (${rows.length})</summary>
-  <div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th class="n">Gasto</th><th class="n">Combustible</th><th class="n">Km</th><th class="n">l/100 km</th></tr></thead><tbody>
-  ${[...rows].reverse().map(r => html`<tr><td>${r.date}</td><td class="n">${eur(r.eur)}</td><td class="n">${r.liters ? fmt(r.liters, 1) + ' l' : '—'}</td><td class="n">${r.km != null ? fmt(r.km) : '—'}</td><td class="n">${r.l100 != null ? fmt(r.l100, 1) : '—'}</td></tr>`)}
+  <details class="card"><summary>${t('j.daily', {n: rows.length})}</summary>
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th class="n">${t('j.th.spend')}</th><th class="n">${t('er.fuel')}</th><th class="n">km</th><th class="n">l/100 km</th></tr></thead><tbody>
+  ${[...rows].reverse().map(r => html`<tr><td>${fdate(r.date, 'num')}</td><td class="n">${eur(r.eur)}</td><td class="n">${r.liters ? fmt(r.liters, 1) + ' l' : '—'}</td><td class="n">${r.km != null ? fmt(r.km) : '—'}</td><td class="n">${r.l100 != null ? fmt(r.l100, 1) : '—'}</td></tr>`)}
   </tbody></table></div></details>`;
 }
 
@@ -100,13 +101,13 @@ function chartCard(c, E, D) {
   const st = S.settings, cats = c.kind === 'ingreso' ? INCOME_CATS : c.kind === 'gasto' ? expenseCats(st) : {};
   return html`<div class="card">
   <div class="chart-cfg">
-    <select data-ch="chCfg" data-id="${c.id}" data-k="kind" aria-label="Qué">${options(Object.entries(KINDS), c.kind)}</select>
-    <select data-ch="chCfg" data-id="${c.id}" data-k="by" aria-label="Agrupar por">${options(Object.entries(GROUPS).map(([k, g]) => [k, 'Por ' + g.label.toLowerCase()]), c.by)}</select>
-    <select data-ch="chCfg" data-id="${c.id}" data-k="metric" aria-label="Medida">${options(Object.entries(METRICS), c.metric)}</select>
-    <button class="sm" data-act="chDel" data-id="${c.id}" aria-label="Quitar gráfico">✕</button>
+    <select data-ch="chCfg" data-id="${c.id}" data-k="kind" aria-label="${t('j.cfg.what')}">${options(Object.entries(KINDS), c.kind)}</select>
+    <select data-ch="chCfg" data-id="${c.id}" data-k="by" aria-label="${t('j.cfg.by')}">${options(Object.entries(GROUPS).map(([k, g]) => [k, g.label]), c.by)}</select>
+    <select data-ch="chCfg" data-id="${c.id}" data-k="metric" aria-label="${t('j.cfg.metric')}">${options(Object.entries(METRICS), c.metric)}</select>
+    <button class="sm" data-act="chDel" data-id="${c.id}" aria-label="${t('j.cfg.del')}">✕</button>
   </div>
-  ${c.kind !== 'balance' ? html`<select class="small" data-ch="chCfg" data-id="${c.id}" data-k="cat" aria-label="Partida">${options([['', 'Todas las partidas'], ...Object.entries(cats)], c.cat)}</select>` : ''}
-  ${chart(chartData(E, D, c, st), GROUPS[c.by]?.time, UNIT[c.metric])}
+  ${c.kind !== 'balance' ? html`<select class="small" data-ch="chCfg" data-id="${c.id}" data-k="cat" aria-label="${t('hoy.th.cat')}">${options([['', t('j.cfg.allCats')], ...Object.entries(cats)], c.cat)}</select>` : ''}
+  ${chart(chartData(E, D, c, st), GROUPS[c.by]?.time, UNIT[c.metric]?.())}
   </div>`;
 }
 
@@ -115,13 +116,13 @@ on('change', 'jSel', el => { S.journalId = el.value; return commit(); });
 on('change', 'jScn', el => { journal().scenario = el.value || null; return commit(); });
 on('click', 'jNew', () => { newName = !newName; render(); });
 on('submit', 'jAdd', () => {
-  const j = newJournal($('#j_name').value.trim() || 'Viaje');
+  const j = newJournal($('#j_name').value.trim() || t('j.defaultName'));
   S.journals.push(j); S.journalId = j.id; newName = false;
   return commit();
 });
 on('click', 'jDel', () => {
   const J = journal(), n = entriesOf(J.id).length + daysOf(J.id).length;
-  if (!confirm(`¿Borrar el diario «${J.name}» con sus ${n} apuntes y días?`)) return;
+  if (!confirm(t('j.confirmDel', {name: J.name, n}))) return;
   S.expenses = S.expenses.filter(e => e.journal !== J.id);
   S.days = S.days.filter(d => d.journal !== J.id);
   S.journals = S.journals.filter(j => j !== J); S.journalId = S.journals[0].id;
@@ -131,7 +132,7 @@ on('click', 'jDel', () => {
 /* ---------- Días ---------- */
 // los días se apuntan y se corrigen en Hoy: ✎ lo abre con la fecha de ese día
 on('click', 'dayEdit', el => openDay(el.dataset.date));
-on('click', 'dayDel', el => { if (!confirm('¿Borrar este día?')) return; S.days = S.days.filter(d => d.id !== el.dataset.id); return commit(); });
+on('click', 'dayDel', el => { if (!confirm(t('j.confirmDelDay'))) return; S.days = S.days.filter(d => d.id !== el.dataset.id); return commit(); });
 
 /* ---------- Gráficos ---------- */
 const chartOf = id => S.settings.charts.find(c => c.id === id);
@@ -144,32 +145,32 @@ on('click', 'chAdd', () => { S.settings.charts.push({id: uid(), by: 'month', kin
 on('click', 'chDel', el => { S.settings.charts = S.settings.charts.filter(c => c.id !== el.dataset.id); return commit(); });
 
 /* ---------- Exportar ---------- */
-const fileName = (J, ext) => `diario_${J.name.replace(/[^\p{L}\p{N}]+/gu, '_')}_${today()}.${ext}`;
+const fileName = (J, ext) => `${t('j.file')}_${J.name.replace(/[^\p{L}\p{N}]+/gu, '_')}_${today()}.${ext}`;
 on('click', 'jXlsx', () => {
   const J = journal(), E = entriesOf(J.id), D = daysOf(J.id), M = summary(E, D), st = S.settings;
   const book = xlsx([
-    {name: 'Días', rows: [['Fecha', 'Cuentakilómetros', 'Km del día', 'País', 'Pernocta', 'Sitio', 'Latitud', 'Longitud', 'Nota'],
+    {name: t('j.x.days'), rows: [[t('hoy.date'), t('hoy.odo'), t('j.th.kmDay'), t('hoy.country'), t('j.x.night'), t('hoy.site'), t('j.x.lat'), t('j.x.lon'), t('j.th.note')],
       ...daysWithKm(D).map(d => [d.date, d.odo, d.km, cname(d.country), SLEEP[d.place?.kind] || '', d.place?.name || '', d.place?.lat, d.place?.lon, d.notes || ''])]},
-    {name: 'Apuntes', rows: [['Fecha', 'Tipo', 'Partida', 'País', 'Ciudad', 'Importe', 'Moneda', 'Cambio (por 1 €)', 'Euros', 'Forma de pago', 'Litros', 'Cuentakilómetros', 'Observaciones'],
-      ...[...E].sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(e => [e.date, e.kind === 'ingreso' ? 'Ingreso' : 'Gasto', catName(e, st), cname(e.country), e.city || '', e.amount, e.cur, e.rate, e.eur, PAY[e.pay] || '', e.liters, e.odo, e.notes || ''])]},
-    {name: 'Por país', rows: [['País', 'Días', 'Gastado (€)', '€/día', 'Km', '€/km', 'Combustible €/km', 'l/100 km'],
+    {name: t('j.x.entries'), rows: [[t('hoy.date'), t('j.x.kind'), t('hoy.th.cat'), t('hoy.country'), t('j.x.city'), t('hoy.amount'), t('hoy.cur'), t('hoy.rate'), t('j.x.eur'), t('j.x.pay'), t('j.x.liters'), t('hoy.odo'), t('j.x.notes')],
+      ...[...E].sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(e => [e.date, e.kind === 'ingreso' ? t('j.x.income') : t('j.x.expense'), catName(e, st), cname(e.country), e.city || '', e.amount, e.cur, e.rate, e.eur, PAY[e.pay] || '', e.liters, e.odo, e.notes || ''])]},
+    {name: t('j.byCountry'), rows: [[t('hoy.country'), t('j.th.days'), t('j.x.spent'), t('j.unit.perDay'), 'km', '€/km', t('j.x.fuelKm'), 'l/100 km'],
       ...M.byCountry.map(x => [cname(x.c), x.days, x.spent, x.perDay, x.km, x.perKm, x.fuelPerKm, x.l100])]}
   ]);
   download(fileName(J, 'xlsx'), book, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 });
 on('click', 'jGpx', () => {
   const J = journal(), pts = trackPoints(entriesOf(J.id), daysOf(J.id));
-  if (!pts.length) return toast('No hay ubicaciones guardadas: usa 📍 al apuntar un gasto o al guardar el día.');
+  if (!pts.length) return toast(t('j.gpx.none'));
   const lines = pts.length > 1 ? trackLines(trackSegments(pts, S.live.track)) : [];
   download(fileName(J, 'gpx'), toGpx(J.name, lines, pts.map(p => ({lat: p.lat, lon: p.lon, ...pointText(p, S.settings)}))), 'application/gpx+xml');
 });
 on('click', 'jTrace', async el => {
-  if (!navigator.onLine) return toast('Trazar por carretera necesita conexión. Sin ella se ve en línea recta.');
+  if (!navigator.onLine) return toast(t('j.trace.net'));
   const J = journal();
   el.disabled = true;
-  const r = await traceTrack(trackPoints(entriesOf(J.id), daysOf(J.id)), {retry: true, onProgress: (i, t) => toast(`Trazando tramo ${i} de ${t}`)});
-  if (r.busy) { el.disabled = false; return toast('Ya se está trazando la ruta; espera a que termine.'); }
-  toast(r.done + r.failed ? `Trazados ${r.done} tramos${r.failed ? `; ${r.failed} sin carretera (van en línea recta)` : ''}.` : 'La ruta ya estaba trazada.');
+  const r = await traceTrack(trackPoints(entriesOf(J.id), daysOf(J.id)), {retry: true, onProgress: (i, n) => toast(t('j.trace.step', {i, n}))});
+  if (r.busy) { el.disabled = false; return toast(t('j.trace.busy')); }
+  toast(r.done + r.failed ? t('j.trace.done', {n: r.done}) + (r.failed ? t('j.trace.failed', {n: r.failed}) : '') + '.' : t('j.trace.already'));
   return commit();
 });
 // el enlace lleva al mapa centrado en la ruta recorrida; antes se enciende la capa por si la habías apagado
@@ -184,14 +185,14 @@ on('click', 'jShare', async () => {
   const J = journal(), name = fileName(J, 'json'), text = JSON.stringify(packJournal(J.id));
   const file = new File([text], name, {type: 'application/json'});
   // en Android abre el menú de compartir (WhatsApp, correo…); si no se puede, se descarga
-  if (navigator.canShare?.({files: [file]})) { try { await navigator.share({files: [file], title: J.name}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  if (navigator.canShare?.({files: [file]})) { try { await navigator.share({files: [file], title: J.name}); return; } catch (e) { if (e.name === 'AbortError') return; } } // i18n: no (nombre del error)
   download(name, text, 'application/json');
 });
 on('change', 'jMerge', async el => {
   const f = el.files[0]; if (!f) return;
   try {
     const r = mergeJournal(JSON.parse(await f.text()));
-    toast(`«${r.journal}»: ${r.entries} apuntes y ${r.days} días nuevos.`);
+    toast(t('j.merged', {name: r.journal, e: r.entries, d: r.days}));
     return commit();
-  } catch (e) { toast(e.message || 'Archivo no válido.'); }
+  } catch (e) { toast(e.message || t('j.badFile')); }
 });

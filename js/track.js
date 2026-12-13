@@ -1,8 +1,9 @@
 // Ruta realmente recorrida: une en orden las ubicaciones que guardaste (pernoctas del diario y apuntes con 📍)
 // y la traza por carretera con OSRM cuando hay conexión. Sin DOM: se prueba con node --test.
-import {haversine} from './util.js';
+import {haversine, fmt} from './util.js';
 import {ROAD_FACTOR} from './geo.js';
 import {SLEEP, catName} from './journal.js';
+import {t} from './i18n.js';
 
 /** Identificador de la capa del mapa con la ruta recorrida (su nombre, en locales/: map.layer.real). */
 export const TRACK_LAYER = 'real';
@@ -95,9 +96,10 @@ export function trackSummary(points, entries, days, cache = {}) {
   const road = by('carretera'), dates = road.map(s => s.road.date).filter(Boolean).sort();
   const odo = odoKm(points, entries, days);
   const warnings = [];
-  if (by('dudoso').length) warnings.push(`${by('dudoso').length} tramo(s) salen por carretera mucho más largos que en línea recta (¿ferri, rodeo o ubicación mal tomada?): se cuentan en línea recta × ${String(ROAD_FACTOR).replace('.', ',')}.`);
-  if (by('estimado').length) warnings.push(`${by('estimado').length} de ${segs.length} tramos sin trazar por carretera: sus km son una estimación (línea recta × ${String(ROAD_FACTOR).replace('.', ',')}).`);
-  if (odo && km && Math.abs(km - odo) / odo > ODO_TOLERANCE) warnings.push(`El cuentakilómetros marca ${Math.round(odo)} km entre la primera y la última ubicación y la ruta trazada da ${Math.round(km)} km: puede faltar alguna ubicación o haber un tramo en ferri.`);
+  const f = fmt(ROAD_FACTOR, 1);
+  if (by('dudoso').length) warnings.push(t('track.w.odd', {n: by('dudoso').length, f}));
+  if (by('estimado').length) warnings.push(t('track.w.est', {n: by('estimado').length, of: segs.length, f}));
+  if (odo && km && Math.abs(km - odo) / odo > ODO_TOLERANCE) warnings.push(t('track.w.odo', {odo: fmt(odo), km: fmt(km)}));
   return {points: points.length, segments: segs, km, roadKm: road.reduce((s, x) => s + x.km, 0), ferries: by('ferri').length,
     estimated: by('estimado').length + by('dudoso').length, from: points[0]?.date || null, to: points.at(-1)?.date || null,
     consulted: dates.at(-1) || null, odo, warnings};
@@ -109,6 +111,6 @@ export const trackLines = segs => segs.map(s => s.how === 'carretera' ? s.road.g
 /** Nombre y descripción de una ubicación de la ruta (para el GPX y el mapa). st: ajustes (partidas propias). */
 export function pointText(p, st) {
   const r = p.ref;
-  if (p.kind === 'noche') return {name: `${p.date} · ${r.place.name || SLEEP[r.place.kind] || 'Noche'}`, desc: r.notes || ''};
+  if (p.kind === 'noche') return {name: `${p.date} · ${r.place.name || SLEEP[r.place.kind] || t('track.night')}`, desc: r.notes || ''};
   return {name: `${p.date} · ${catName(r, st)}${r.city ? ' · ' + r.city : ''}`, desc: [r.amount != null ? `${r.amount} ${r.cur || ''}`.trim() : '', r.notes].filter(Boolean).join(' · ')};
 }

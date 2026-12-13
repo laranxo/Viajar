@@ -38,6 +38,8 @@ export function fdate(d, style = 'day', tz) {
   if (isNaN(x)) return '—';
   return (DF[style + (tz || '')] ??= new Intl.DateTimeFormat(locale(), {...DATE[style], ...tz && {timeZone: tz}})).format(x);
 }
+/** Enlace que abre un punto {lat, lon} en la app de mapas del móvil (OsmAnd, Google Maps…). */
+export const geoUrl = p => `geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}`;
 /** Lista con la conjunción del idioma: «a, b y c» (type 'conjunction') o «a, b o c» ('disjunction'). */
 export const list = (items, type = 'conjunction') => (DF['list' + type] ??= new Intl.ListFormat(locale(), {type})).format(items);
 /** Nombre corto del mes (0 = enero) en el idioma actual. */

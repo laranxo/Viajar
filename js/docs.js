@@ -1,12 +1,12 @@
 // Documentos y caducidades: personales y del vehículo, con aviso si vencen antes de volver.
 import {fmt, fdate} from './util.js';
+import {t} from './i18n.js';
 
-/** Documentos que se proponen al empezar (todos editables; se pueden quitar y añadir otros). */
-export const DOC_TEMPLATES = [
-  ['Pasaporte', 'persona'], ['Permiso de conducir', 'persona'], ['Permiso internacional de conducción', 'persona'],
-  ['Seguro de viaje o médico', 'persona'], ['Vacunas (cartilla internacional)', 'persona'],
-  ['Seguro del vehículo', 'vehículo'], ['Carta Verde', 'vehículo'], ['ITV', 'vehículo'], ['Permiso de circulación y ficha técnica', 'vehículo']
-];
+/** Documentos que se proponen al empezar: [clave del nombre (doc.tpl.*), de quién (doc.who.*)]. Se crean con el texto
+ *  del idioma de ese momento y luego son del usuario: todos editables, se pueden quitar y añadir otros. */
+const TEMPLATES = [['passport', 'person'], ['license', 'person'], ['idp', 'person'], ['health', 'person'], ['vaccines', 'person'],
+  ['vehInsurance', 'vehicle'], ['greenCard', 'vehicle'], ['inspection', 'vehicle'], ['registration', 'vehicle']];
+export const docTemplates = () => TEMPLATES.map(([k, w]) => [t(`doc.tpl.${k}`), t(`doc.who.${w}`)]);
 
 const DAY = 864e5;
 const asDate = s => s ? new Date(s + 'T12:00:00') : null;
@@ -31,8 +31,8 @@ export function docWarnings(docs, end, now = new Date()) {
   const w = [];
   for (const d of docs || []) {
     const s = docStatus(d, end, now), who = d.who ? ` (${d.who})` : '';
-    if (s.st === 'vencido') w.push(['bad', `${d.name}${who}: caducado.`]);
-    else if (s.st === 'viaje') w.push(['bad', `${d.name}${who}: caduca el ${fdate(asDate(d.expires), 'num')}, antes de volver${+d.margin ? ` con ${fmt(d.margin)} meses de margen` : ''}. Renuévalo.`]);
+    if (s.st === 'vencido') w.push(['bad', t('doc.w.expired', {doc: d.name + who})]);
+    else if (s.st === 'viaje') w.push(['bad', +d.margin ? t('doc.w.marginBefore', {doc: d.name + who, date: fdate(asDate(d.expires), 'num'), n: fmt(d.margin)}) : t('doc.w.before', {doc: d.name + who, date: fdate(asDate(d.expires), 'num')})]);
   }
   return w;
 }
