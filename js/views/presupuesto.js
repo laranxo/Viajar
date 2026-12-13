@@ -8,7 +8,7 @@ import {eur, sum} from '../util.js';
 
 const PARAMS = [['maintKm', 'Mantenimiento (€/km)'], ['healthDay', 'Seguro médico por persona y día (€)'], ['bankPct', 'Comisiones bancarias y cambio (%)'],
   ['contingency', 'Imprevistos fijos (€)'], ['budget', 'Dinero disponible (€)']];
-const HYP = [['fuel', 'Precio gasóleo ×'], ['life', 'Gastos de vida ×'], ['km', 'Kilómetros ×'], ['extra', 'Extra €']];
+const HYP = [['fuel', 'Precio combustible ×'], ['life', 'Gastos de vida ×'], ['km', 'Kilómetros ×'], ['extra', 'Extra €']];
 
 /** Países del viaje donde la Carta Verde puede valer (fuera de la UE): el usuario marca si su póliza los cubre. */
 const greenCardCountries = visited => {

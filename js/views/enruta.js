@@ -1,4 +1,4 @@
-// En ruta: la pantalla del día. Dónde estás, siguiente parada, gasóleo, frontera y mantenimiento.
+// En ruta: la pantalla del día. Dónde estás, siguiente parada, combustible, frontera y mantenimiento.
 // Avanza sola con el cuentakilómetros que apuntas en Hoy; el tramo se puede elegir a mano si te desvías.
 import {html} from '../html.js';
 import {S, TERRAINS, scn, cname, journal} from '../model.js';
@@ -63,7 +63,7 @@ export function view() {
   <p class="small muted">Litros: ${real ? real.from === 'lleno' ? `último lleno apuntado (cuentakilómetros ${fmt(real.odo)})` : 'los que apuntaste aquí' : 'los de la simulación del escenario'}${real?.used ? `, menos ${fmt(real.used)} l gastados desde entonces al consumo medio de la ruta (estimado)` : ''}.</p>
   <h2>Siguiente: ${L.B.name} <span class="small muted">· ${cname(L.B.country)}</span></h2>
   <p>${L.l.terrain === 'ferry' ? html`⛴ Ferri${L.ferryEur ? ` · ${fmt(L.ferryEur)} €` : ''}` : html`${fmt(L.km)} km · ${TERRAINS[L.l.terrain]} · ${fmt(L.liters)} l${L.toll ? ` · peaje ${fmt(L.toll, 2)} €` : ''}${W.auto ? ` · quedan ${fmt(Math.max(0, kmBefore(R.legs, i + 1) - T.km))} km` : ''}`}</p>
-  <h2>Gasóleo</h2>
+  <h2>Combustible</h2>
   ${T.fuelNext ? html`<div class="warn ${FS[T.fuelState]?.[0] === 'bad' ? 'bad' : FS[T.fuelState]?.[0] === 'ok' ? 'info' : ''}"><b>${FS[T.fuelState]?.[1] || ''}</b>. Próxima gasolinera segura: <b>${T.fuelNext.name}</b> a ${fmt(T.toFuel)} km (${fmt(T.need)} l).</div>` : html`<p class="muted">No hay más gasolineras seguras registradas en la ruta.</p>`}
   ${nearSites(R, i, W.km - kmBefore(R.legs, i))}
   <h2>Próxima frontera</h2>

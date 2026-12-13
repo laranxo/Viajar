@@ -5,6 +5,8 @@
 
 SRC = {
  "wob": ("Comisión Europea – Weekly Oil Bulletin, semana del 07-12-2026 (vía RouteCalc)", "https://routecalc.eu/diesel-prices/", "A"),
+ "wob_ep": ("Comisión Europea – Weekly Oil Bulletin, semana del 07-12-2026 (vía fuel-prices.eu)", "https://www.fuel-prices.eu/07-12-2026/", "A"),
+ "tolls_fuel": ("Tolls.eu – Fuel prices in Europe (07-12-2026)", "https://tolls.eu/fuel-prices", "F"),
  "nafta_ba": ("Nafta.hr – Fuel prices Bosnia and Herzegovina (12-12-2026)", "https://nafta.hr/en/fuel-prices-bosnia-and-herzegovina/", "C"),
  "nafta_me": ("Nafta.hr – Fuel prices Montenegro (precio oficial semanal del Ministerio de Energía, vigente hasta 07-12-2026)", "https://nafta.hr/en/fuel-prices-montenegro/", "C"),
  "nafta_mk": ("Nafta.hr – Fuel prices North Macedonia (precio máximo de la RKE, 11-12-2026)", "https://nafta.hr/en/fuel-prices-north-macedonia/", "C"),
@@ -105,6 +107,12 @@ def add(g):
     for c, v in [("ES", 1.695), ("FR", 2.010), ("IT", 2.171), ("SI", 1.709), ("HR", 1.839), ("BG", 1.758), ("GR", 1.909)]:
         d(c, "combustible", "gasoleo", "Gasóleo (precio por litro)", v, "/l", "EUR", "wob", "confirmado", "alta",
           "Precio medio nacional con impuestos, semana del 07-12-2026." + (" En autopista es bastante más caro." if c == "IT" else ""))
+    for c, v in [("ES", 1.463), ("FR", 1.960), ("IT", 1.895), ("SI", 1.409), ("HR", 1.574), ("BG", 1.427), ("GR", 1.881)]:
+        d(c, "combustible", "gasolina", "Gasolina 95 (precio por litro)", v, "/l", "EUR", "wob_ep", "confirmado", "alta",
+          "Precio medio nacional con impuestos, semana del 07-12-2026." + (" En autopista es bastante más caro." if c == "IT" else ""), on="2026-12-13")
+    for c, v, cur in [("RS", 201, "RSD"), ("BA", 2.85, "BAM"), ("ME", 1.58, "EUR"), ("MK", 84, "MKD"), ("AL", 160, "ALL"), ("XK", 1.34, "EUR"), ("TR", 72.2, "TRY")]:
+        d(c, "combustible", "gasolina", "Gasolina 95 (precio por litro)", v, "/l", cur, "tolls_fuel", "estimado", "media",
+          "Media nacional a 07-12-2026; su cifra de gasóleo cuadra con la de la fuente de arriba." + (" Con la lira cayendo, el precio en liras sube a menudo." if c == "TR" else ""), on="2026-12-13")
     d("RS", "combustible", "gasoleo", "Gasóleo «eurodizel» (precio por litro)", 233, "/l", "RSD", "df_rs", "estimado", "media", "Vansloth daba 234 RSD en septiembre de 2026.")
     d("BA", "combustible", "gasoleo", "Gasóleo D5 (precio medio por litro)", 3.47, "/l", "BAM", "nafta_ba", "confirmado", "media", "≈ 1,78 €. Vansloth daba 3,51 BAM en septiembre.")
     d("ME", "combustible", "gasoleo", "Gasóleo «eurodizel» (precio por litro)", 1.82, "/l", "EUR", "nafta_me", "confirmado", "alta", "Precio fijado cada semana por el Gobierno; igual en todas las gasolineras.")

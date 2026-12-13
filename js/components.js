@@ -21,7 +21,7 @@ export function doubtNote(x) {
 const FLAG_TEXT = {
   km: 'Kilómetros estimados en línea recta × 1,25 (se recalculan con OSRM al actualizar con conexión).',
   ferry: 'Precio de ferri estimado a partir del «desde» de autocaravana, o pendiente: pide cotización para tu vehículo y apúntala en Ruta.',
-  fuel: 'En algún país falta el precio del gasóleo: se usa tu precio por defecto.',
+  fuel: 'En algún país falta el precio del combustible: se usa tu precio por defecto.',
   visa: 'Falta el coste de algún visado.',
   seguro: 'Falta el coste del seguro fronterizo en algún país.',
   vida: 'Coste de vida sin fuente en algún país: se usan tus valores por defecto.'
