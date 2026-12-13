@@ -282,6 +282,27 @@ try {
     assert.equal(await page.locator('[data-act=backupUndo]').count(), 0);
   });
 
+  await ok('perfiles: empezar de cero, volver al anterior intacto y borrar el nuevo', async () => {
+    await go('ajustes');
+    const count = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.length);
+    await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.expenses.push({id: 'e2e-perfil', journal: m.S.journalId, kind: 'gasto', date: '2027-01-10', country: 'MA', cat: 'vida', amount: 5, cur: 'EUR', eur: 5}); await m.save(); });
+    const before = await count();
+    await page.click('[data-act=profForm][data-v=new]');
+    await page.fill('#prof_name', 'Prueba e2e'); await page.click('[data-sub=profSave] button');
+    await page.waitForFunction(() => /Prueba e2e/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
+    assert.equal(await count(), 0, 'el perfil nuevo empieza vacío');
+    await page.reload(); await page.waitForTimeout(800); // al volver a abrir sigue en el perfil nuevo
+    assert.equal(await page.locator('[data-ch=profSel] option:checked').textContent(), 'Prueba e2e');
+    assert.equal(await count(), 0);
+    await page.selectOption('[data-ch=profSel]', {label: 'Mi perfil'}); await page.waitForTimeout(400);
+    assert.equal(await count(), before, 'el anterior vuelve entero');
+    await page.selectOption('[data-ch=profSel]', {label: 'Prueba e2e'}); await page.waitForTimeout(400);
+    page.once('dialog', d => d.accept());
+    await page.click('[data-act=profDel]'); await page.waitForTimeout(400);
+    assert.equal(await page.locator('[data-ch=profSel] option').count(), 1);
+    assert.equal(await count(), before);
+  });
+
   await ok('errores visibles: un fallo se avisa y queda apuntado en Ajustes', async () => {
     await go('ajustes');
     assert.match(await page.textContent('#stInfo'), /Datos protegidos|podría borrar/);
