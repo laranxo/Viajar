@@ -20,11 +20,12 @@ export function doubtNote(x) {
 
 const FLAG_TEXT = {
   km: 'Kilómetros estimados en línea recta × 1,25 (se recalculan con OSRM al actualizar con conexión).',
-  ferry: 'Precio de ferri estimado a partir del «desde» de autocaravana, o pendiente: pide cotización para tu vehículo y apúntala en Ruta.',
+  ferry: 'Precio de ferri estimado a partir del «desde» de coche o autocaravana, o pendiente: pide cotización para tu vehículo y apúntala en Ruta.',
   fuel: 'En algún país falta el precio del combustible: se usa tu precio por defecto.',
   visa: 'Falta el coste de algún visado.',
   seguro: 'Falta el coste del seguro fronterizo en algún país.',
-  vida: 'Coste de vida sin fuente en algún país: se usan tus valores por defecto.'
+  vida: 'Coste de vida sin fuente en algún país: se usan tus valores por defecto.',
+  hotel: 'Precio de hotel sin fuente en algún país: se usa tu precio por defecto por habitación doble (Ajustes).'
 };
 export const warnings = R => html`${R.warn.map(([k, t]) => html`<div class="warn ${k === 'bad' ? 'bad' : ''}">${t}</div>`)}${[...R.flags].map(f => html`<div class="warn info">${FLAG_TEXT[f]}</div>`)}`;
 

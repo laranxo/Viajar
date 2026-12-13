@@ -8,7 +8,7 @@ import {maintWarnings} from './maint.js';
 import {docWarnings} from './docs.js';
 import {safetyWarnings} from './safety.js';
 import {supplyNeeds, supplyWarnings} from './supplies.js';
-import {fuelKey, vehicleWarnings} from './vehicles.js';
+import {fuelKey, vehicleWarnings, tollClass, ferryClass, FERRY_CLASSES, nightMix} from './vehicles.js';
 
 /** No se proponen repostajes menores que esto si se llega con margen a la siguiente parada. */
 export const MIN_REFUEL_L = 40;
@@ -124,7 +124,7 @@ export function compute(sc, hk = 'pro') {
     parts.forEach(([c, p]) => { kmC[c] = (kmC[c] || 0) + km * p; litC[c] = (litC[c] || 0) + r.liters * p; });
     borderWarnings(A.country, B.country, warn);
     const t = l.toll != null && l.toll !== '' ? {cost: +l.toll, cur: 'EUR'} : findToll(l.a, l.b);
-    if (t) { r.toll = toEur(t.cost, t.cur, A.country); add(A.country, 'peajes', r.toll); }
+    if (t) { r.toll = toEur(t.classes?.[tollClass(V) - 1] ?? t.cost, t.cur, A.country); add(A.country, 'peajes', r.toll); }
     return r;
   }).filter(Boolean);
 
@@ -187,16 +187,25 @@ export const FERRY_HIGH_M = 2.9;
 
 /**
  * Precio de un ferri para un vehículo, en €, un sentido.
- * Si el vehículo pasa de FERRY_HIGH_M de alto y el ferri tiene tarifa de vehículo alto (price_high_eur, válida hasta
- * high_max_len m de largo), se usa esa. Si no, se parte del precio «desde» de autocaravana y, si el vehículo es más
- * largo que la referencia, se escala por longitud (estimación). En hipótesis desfavorable, si existe tarifa de carga
- * por metro lineal y el vehículo es grande, se usa esa tarifa (caso de que lo clasifiquen como camión).
+ * Motos y coches: precio «desde» de coche con conductor por la relación de su clase en la tarifa oficial de
+ * La Méridionale (FERRY_CLASSES); sin precio de coche, el de autocaravana por la misma relación.
+ * Furgonetas, autocaravanas, caravanas y camiones: si el vehículo pasa de FERRY_HIGH_M de alto y el ferri tiene tarifa
+ * de vehículo alto (price_high_eur, válida hasta high_max_len m de largo), se usa esa. Si no, se parte del precio
+ * «desde» de autocaravana y, si el vehículo es más largo que la referencia, se escala por longitud (estimación).
+ * En hipótesis desfavorable, si existe tarifa de carga por metro lineal y el vehículo es grande, se usa esa tarifa
+ * (caso de que lo clasifiquen como camión).
  */
 export function ferryPrice(f, V, hk = 'pro') {
   if (!f) return {eur: null, how: 'pendiente'};
+  const cls = ferryClass(V);
+  if (cls !== 'camper' && cls !== 'alto') {
+    const k = FERRY_CLASSES[cls].k, car = f.price_car_eur, camper = f.price_camper_from_eur;
+    if (car == null && camper == null) return {eur: null, how: 'pendiente', cls};
+    return {eur: car != null ? car * k : camper * k / FERRY_CLASSES.camper.k, how: 'clase', cls, base: car != null ? 'coche' : 'autocaravana'};
+  }
   const len = +V.length || 0, high = (+V.height || 0) > FERRY_HIGH_M, base = f.ref_len || FERRY_REF_LEN;
   const highFits = high && f.price_high_eur != null && len <= (+f.high_max_len || Infinity);
-  if (f.price_camper_from_eur == null && !highFits) return {eur: null, how: 'pendiente'};
+  if (f.price_camper_from_eur == null && !highFits) return {eur: null, how: 'pendiente', cls};
   const big = len > base || high;
   let eur, how, ref;
   if (highFits) { eur = +f.price_high_eur; how = 'alto'; ref = +f.high_max_len || len; }
@@ -205,7 +214,7 @@ export function ferryPrice(f, V, hk = 'pro') {
     if (len > ref) { eur *= len / ref; how = 'escalado'; }
   }
   if (hk === 'des' && big && f.freight) { eur = len * f.freight.per_lm + f.freight.fixed; how = 'carga'; }
-  return {eur, how, big, high, ref, refAssumed: !highFits && !f.ref_len};
+  return {eur, how, big, high, ref, cls, refAssumed: !highFits && !f.ref_len};
 }
 
 function ferryLeg(r, add, warn, flags, hk) {
@@ -214,9 +223,11 @@ function ferryLeg(r, add, warn, flags, hk) {
   const P = ferryPrice(f, S.vehicle, hk);
   let e = userPrice ? +l.ferryEur : P.eur;
   if (!userPrice) flags.add('ferry');
+  if (S.vehicle.type === 'caravana' && hk === 'pro') warn.push(['warn', `Ferri ${A.name}–${B.name}: con caravana o remolque muchas navieras cotizan aparte; pide precio para el conjunto de ${fmt(S.vehicle.length, 1)} m.`]);
   if (!f) warn.push(['bad', `No hay ferri registrado entre ${A.name} y ${B.name}. Introduce el precio a mano.`]);
   const size = `${fmt(S.vehicle.length, 1)} m × ${fmt(S.vehicle.height, 1)} m`;
   if (e == null) { warn.push(['warn', `Ferri ${A.name}–${B.name}: precio pendiente. Introdúcelo en la pestaña Ruta (cotización para ${size}).`]); e = 0; }
+  else if (!userPrice && P.how === 'clase' && hk === 'pro') warn.push(['warn', `Ferri ${A.name}–${B.name}: ${fmt(e)} € estimado como ${FERRY_CLASSES[P.cls].label} (precio «desde» de ${P.base} por la relación entre clases de la tarifa oficial de La Méridionale). Pide cotización y apúntala en Ruta.`]);
   else if (!userPrice && P.big && hk === 'pro') warn.push(['warn', `Ferri ${A.name}–${B.name}: ${fmt(e)} € estimado para ${size}${P.how === 'escalado' ? ` (precio de autocaravana de ${P.ref} m${P.refAssumed ? ', longitud supuesta' : ''} escalado por longitud)` : ''}${P.how === 'alto' ? ` (tarifa de vehículo alto${doubt({reliability: f.high_reliability}) ? `; dato dudoso: ${doubt({reliability: f.high_reliability})}` : ''})` : P.high ? '; más de 2,9 m de alto puede pagar tarifa de vehículo alto' : ''}. Pide cotización y apúntala en Ruta.`]);
   r.ferryEur = e;
   r.ferryHow = userPrice ? 'usuario' : P.how;
@@ -284,11 +295,12 @@ function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   const ins = insuranceCost(c, days[c], st);
   if (ins.eur != null) add(c, 'seguros', ins.eur); else flags.add('seguro');
   if (ins.cv && ins.how !== 'carta verde') warn.push(['warn', `${cname(c)}: la Carta Verde puede valer allí. Si tu póliza cubre «${c}» sin tachar, márcalo en Presupuesto y se quita el seguro fronterizo (${ins.eur != null ? fmt(ins.eur) + ' €' : 'precio pendiente'}).`]);
-  const food = localEur(`${c}.vida.comida_pp_dia`, c), camp = localEur(`${c}.vida.camping_noche`, c);
-  if (food == null) flags.add('vida');
-  const foodE = food ?? st.defFood;
-  const campE = camp ?? st.defCamp;
-  add(c, 'vida', (foodE * occ + campE + st.defOther * occ) * days[c] * H.life);
+  const food = localEur(`${c}.vida.comida_pp_dia`, c), camp = localEur(`${c}.vida.camping_noche`, c), hotel = localEur(`${c}.vida.hotel_noche`, c);
+  const N = nightMix(S.vehicle), rooms = Math.ceil(occ / 2);
+  if (food == null || (N.camping && camp == null)) flags.add('vida');
+  if (N.hotel && hotel == null) flags.add('hotel');
+  const night = N.camping * (camp ?? st.defCamp) + N.hotel * (hotel ?? st.defHotel) * rooms;
+  add(c, 'vida', ((food ?? st.defFood) * occ + night + st.defOther * occ) * days[c] * H.life);
   add(c, 'generales', (+st.healthDay || 0) * occ * days[c]);
 }
 

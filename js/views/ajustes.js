@@ -16,7 +16,7 @@ import {THEMES, getTheme, setTheme} from '../theme.js';
 import {MAPS_URL} from '../basemap.js';
 
 /** Valores que el cálculo usa cuando la base no tiene el dato del país (clave en S.settings, etiqueta). */
-const DEFAULTS = [['defFuelEur', 'Combustible (€/l)'], ['defFood', 'Comida por persona y día (€)'], ['defCamp', 'Pernocta por noche (€)'], ['defOther', 'Otros por persona y día (€)']];
+const DEFAULTS = [['defFuelEur', 'Combustible (€/l)'], ['defFood', 'Comida por persona y día (€)'], ['defCamp', 'Camping por noche (€)'], ['defHotel', 'Hotel, habitación doble por noche (€)'], ['defOther', 'Otros por persona y día (€)']];
 
 export function view() {
   const st = S.settings;
