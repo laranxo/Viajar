@@ -9,7 +9,7 @@ import {updateLegs} from '../online.js';
 import {placeOptions, options, countryOptions, kpi, link} from '../components.js';
 import {checkLatLon} from '../valid.js';
 import {on, commit} from '../events.js';
-import {$, toast, uid, fmt, fdate, list} from '../util.js';
+import {$, toast, uid, fmt, fdate, list, days} from '../util.js';
 import {stages} from '../stages.js';
 import {askForum} from '../forum.js';
 import {sitesOnRoute, savedSites} from '../sitesui.js';
@@ -17,6 +17,7 @@ import {SITE_CATS, siteName} from '../sites.js';
 import {nightMix} from '../vehicles.js';
 import {profileSvg} from '../mapsvg.js';
 import {RELIEF_SRC, vehicleMass, climbSpeed, pct} from '../relief.js';
+import {dayClimate, RISK_ICON, RISK_NAME} from '../climate.js';
 
 /** Km al día de las etapas: los tuyos o, si no, 5 horas a tu velocidad media. */
 export const stageKm = () => +S.settings.stageKm || Math.round((+S.vehicle.speed || 70) * 5 / 10) * 10;
@@ -56,6 +57,26 @@ function reliefView(R) {
     <p class="small muted">${th('relief.src', {dem: link(RELIEF_SRC.url, RELIEF_SRC.name), lic: RELIEF_SRC.license, via: reliefSource(st), date: st.date || '?', est: t('st.estimado')})}</p></details>`; })}`;
 }
 
+/** Clima normal del final de la etapa en su fecha: máxima y mínima del mes de la estación más cercana y sus riesgos. */
+function stageClimate(s) {
+  const c = dayClimate(s.at, s.date);
+  if (!c) return '';
+  const risks = c.risks.map(([k, l]) => html`<span class="${l > 1 ? 'bad' : ''}" title="${RISK_NAME[k]}">${RISK_ICON[k]}</span>`);
+  return html` <span class="small">🌡 ${fmt(c.tmax)}/${fmt(c.tmin)} °C${risks.length ? html` ${risks}` : ''} <span class="muted">(${c.s.name})</span></span>`;
+}
+
+/** Días de cada país según las etapas (donde acaba cada día; un día de descanso cuenta en su lugar). */
+export const stageDays = stg => stg.reduce((a, s) => { const c = s.at?.country; if (c) a[c] = (a[c] || 0) + 1; return a; }, {});
+
+/** Aviso si las etapas (con sus noches) y los días por país no cuadran, con el botón para pasar los de las etapas. */
+function daysCheck(R, stg) {
+  if (!stg.length) return '';
+  const total = Object.values(R.days).reduce((a, b) => a + b, 0);
+  if (total === stg.length) return '';
+  return html`<div class="warn info">${t('ruta.daysMismatch', {stages: days(stg.length), country: days(total)})}
+    <div class="btns"><button class="sm" data-act="daysFromStages">${t('ruta.daysFromStages')}</button></div></div>`;
+}
+
 /** Etapas por días con dónde dormir y la luz del día. */
 function stagesView(R) {
   const cats = sleepCats(), have = !!savedSites()?.items.length, kmDay = stageKm();
@@ -63,16 +84,18 @@ function stagesView(R) {
   const day = d => fdate(d, 'weekday', 'UTC');
   const where = list(cats.map(c => SITE_CATS[c].label.toLowerCase()), 'disjunction');
   return html`<h2>${t('ruta.stages')} ${hq('ruta.etapas')}</h2>
-  <div class="row"><div><label for="stk">${t('ruta.kmDay')}</label><input id="stk" type="number" inputmode="numeric" data-ch="stageKm" value="${S.settings.stageKm || ''}" placeholder="${kmDay}"></div></div>
+  <div class="row"><div><label for="stStart">${t('cal.start')}</label><input type="date" id="stStart" data-s="start" data-ch="setting" value="${S.settings.start}"></div>
+    <div><label for="stk">${t('ruta.kmDay')}</label><input id="stk" type="number" inputmode="numeric" data-ch="stageKm" value="${S.settings.stageKm || ''}" placeholder="${kmDay}"></div></div>
+  ${daysCheck(R, stg)}
   <p class="small muted">${t('ruta.stages.note', {n: stg.length, where})}${!have ? ' ' + t('ruta.stages.noSites') : ''}${cats.includes('hotel') && !(S.settings.siteCats || []).includes('hotel') ? ' ' + t('ruta.stages.hotels') : ''}</p>
   <details class="card" ${stg.length <= 12 ? 'open' : ''}><summary>${stg.length ? t('ruta.stages.span', {n: stg.length, from: day(stg[0].date), to: day(stg.at(-1).date)}) : t('ruta.stages.none')}</summary>
-  <ol class="dense">${stg.map(s => html`<li><b>${day(s.date)}</b> · ${s.ferry ? t('ruta.ferryNight') : `${fmt(s.km)} km`} · ${s.from} → ${s.to}${s.ferries ? ' ' + t('ruta.withFerry') : ''}
-    ${s.sun?.rise ? html` <span class="small muted">☀ ${s.sun.rise}–${s.sun.set}</span>` : ''}
+  <ol class="dense">${stg.map(s => html`<li><b>${day(s.date)}</b> · ${s.rest ? t('ruta.restDay', {at: s.to}) : html`${s.ferry ? t('ruta.ferryNight') : `${fmt(s.km)} km`} · ${s.from} → ${s.to}${s.ferries ? ' ' + t('ruta.withFerry') : ''}`}
+    ${s.sun?.rise ? html` <span class="small muted">☀ ${s.sun.rise}–${s.sun.set}</span>` : ''}${stageClimate(s)}
     ${s.ferry ? '' : s.sleep.length ? html`<br><span class="small">${t('ruta.sleep', {list: s.sleep.map(x => `${SITE_CATS[x.p.cat].icon} ${siteName(x.p)} (${sleepWhere(x)})`).join(' · ')})}</span>`
       : have ? html`<br><span class="small bad">${t('ruta.noSleep')}</span>` : ''}</li>`)}</ol></details>`;
 }
 
-const NUM_FIELDS = ['km', 'toll', 'ferryEur'];
+const NUM_FIELDS = ['km', 'toll', 'ferryEur', 'nights'];
 
 export function view() {
   const sc = scn(), R = compute(sc);
@@ -87,6 +110,7 @@ export function view() {
       <td class="n">${ferry
         ? html`<input type="number" data-f="ferryEur" data-ch="leg" placeholder="${r.ferryEur ? Math.round(r.ferryEur) : '?'}" value="${l.ferryEur ?? ''}" style="width:80px" aria-label="${t('ruta.ferryEur')}">`
         : html`<input type="number" data-f="toll" data-ch="leg" placeholder="${r.toll ? Math.round(r.toll) : 0}" value="${l.toll ?? ''}" style="width:80px" aria-label="${t('ruta.tollEur')}">`}</td>
+      <td class="n"><input type="number" min="0" inputmode="numeric" data-f="nights" data-ch="leg" placeholder="0" value="${l.nights ?? ''}" style="width:60px" aria-label="${t('ruta.nights')}"></td>
       <td><button class="sm" data-act="legUp" aria-label="${t('ruta.up')}">↑</button> <button class="sm" data-act="legDel" aria-label="${t('ruta.del')}">✕</button></td>
     </tr>`;
   });
@@ -97,7 +121,7 @@ export function view() {
     ${hq('ruta.nombre', true)}
   </div>
   <h2>${t('ruta.legs')} ${hq('ruta.tramos')}</h2>
-  <div class="scroll"><table class="legs stack"><thead><tr><th>#</th><th>${t('ruta.from')}</th><th>${t('ruta.to')}</th><th>${t('ruta.type')}</th><th class="n">km</th><th class="n">${t('ruta.tollFerry')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="scroll"><table class="legs stack"><thead><tr><th>#</th><th>${t('ruta.from')}</th><th>${t('ruta.to')}</th><th>${t('ruta.type')}</th><th class="n">km</th><th class="n">${t('ruta.tollFerry')}</th><th class="n">${t('ruta.nights')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
   <div class="row"><button data-act="legAdd">${t('ruta.add')}</button><button class="pri" data-act="legsReal">${t('ruta.real')}</button></div>
   <p class="small muted">${t('ruta.kmNote')}</p>
   ${reliefView(R)}
@@ -128,6 +152,11 @@ on('change', 'leg', el => {
   const l = scn().legs[legIndex(el)], f = el.dataset.f;
   l[f] = NUM_FIELDS.includes(f) ? (el.value === '' ? null : +el.value) : el.value;
   if (f === 'a' || f === 'b') l.km = null;
+  return commit();
+});
+on('click', 'daysFromStages', () => {
+  const R = compute(scn()), stg = stages(R.legs, stageKm(), S.settings.start), D = stageDays(stg);
+  scn().days = Object.fromEntries([...new Set([...Object.keys(scn().days), ...Object.keys(D)])].map(c => [c, D[c] || 0]));
   return commit();
 });
 on('change', 'days', el => { scn().days[el.dataset.c] = +el.value || 0; return commit(); });

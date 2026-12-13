@@ -4,9 +4,10 @@ import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, scn, cname} from '../model.js';
 import {compute, stayLimits} from '../calc.js';
-import {HOT, VERY_HOT, COLD, VERY_MUGGY, muggy} from '../climate.js';
+import {HOT, VERY_HOT, COLD, VERY_MUGGY, muggy, stationFor, monthRisks, riskLevel, departureMonths, RISK_ICON, RISK_NAME} from '../climate.js';
 import {link} from '../components.js';
-import {fmt, fdate, month, days} from '../util.js';
+import {fmt, fdate, month, days, today} from '../util.js';
+import {on, commit} from '../events.js';
 
 /** «v en ago» cuando la estancia toca varios meses y el dato es de uno de ellos; si no, v. */
 const inMonth = (months, m, v) => months.length > 1 ? t('cal.inMonth', {v, m: month(m)}) : v;
@@ -24,6 +25,31 @@ function climateRow(country, months, x) {
     <td class="small wide">${link(s.url, s.period)}${p ? html` · ${link(p.url, p.source_name)}, ${t('u.reliability', {r: p.reliability})}` : ''}</td></tr>`;
 }
 
+const LEVEL = ['r0', 'r1', 'r2']; // clases propias: «warn» y «bad» ya pintan cajas de aviso
+
+/**
+ * Mejor época: el número de avisos de clima del viaje si sales el día 1 de cada mes, y cada zona de la ruta mes a mes
+ * con los riesgos de su estación (mismos umbrales que los avisos). Tocar un mes pone esa fecha de salida.
+ */
+function bestTime(R) {
+  const places = R.legs.filter(r => r.l.terrain !== 'ferry').flatMap(r => [r.A, r.B]);
+  const months = departureMonths(R.cal, places, today(), cname), now = R.cal[0]?.from.getMonth();
+  const score = x => x.bad * 10 + x.warn, best = Math.min(...months.map(score));
+  const seen = new Map();
+  places.forEach(p => { const s = stationFor(p); if (s && !seen.has(s.id)) seen.set(s.id, s); });
+  if (!months.length) return '';
+  return html`<h2>${t('cal.best')} ${hq('calendario.epoca')}</h2>
+  <p class="small muted">${t('cal.best.note')}</p>
+  <div class="mgrid12">${months.map(x => html`<button class="mchip ${LEVEL[x.bad ? 2 : x.warn ? 1 : 0]}" data-act="bestStart" data-d="${x.start}" aria-pressed="${x.m === now}"
+    title="${t('cal.best.title', {date: fdate(new Date(x.start + 'T12:00:00Z')), bad: x.bad, warn: x.warn})}"><b>${month(x.m)}</b><span>${x.bad ? `⛔ ${x.bad}` : ''}${x.warn ? ` ⚠ ${x.warn}` : ''}${!x.bad && !x.warn ? '✓' : ''}</span>${score(x) === best ? html`<span class="small">★ ${t('cal.best.top')}</span>` : ''}</button>`)}</div>
+  <h3>${t('cal.byZone')}</h3>
+  <p class="small muted">${t('cal.byZone.note', {icons: Object.entries(RISK_ICON).filter(([k]) => k !== 'flood').map(([k, i]) => `${i} ${RISK_NAME[k]}`).join(' · ')})}</p>
+  ${[...seen.values()].map(s => html`<div class="mrow"><div class="small"><b>${cname(s.country)} · ${s.name}</b></div><div class="mstrip">${Array.from({length: 12}, (_, m) => { const r = monthRisks(s, m);
+    return html`<span class="mc l${riskLevel(r)}" title="${month(m)}: ${fmt(s.tmax[m])}/${fmt(s.tmin[m])} °C${r.map(([k]) => ' · ' + RISK_NAME[k]).join('')}"><b>${month(m).slice(0, 1).toUpperCase()}</b>${r.length ? r.map(([k]) => RISK_ICON[k]).join('') : '·'}</span>`; })}</div></div>`)}`;
+}
+
+on('click', 'bestStart', el => { S.settings.start = el.dataset.d; return commit(); });
+
 export function view() {
   const R = compute(scn()), nat = S.settings.nationality;
   return html`<h1>${t('cal.title')}</h1>
@@ -39,5 +65,6 @@ export function view() {
   <div class="scroll"><table class="stack"><thead><tr><th>${t('cal.station')}</th><th>${t('cal.months')}</th><th class="n">${t('cal.max')}</th><th class="n">${t('cal.min')}</th><th class="n">${t('cal.muggy')}</th><th class="n">${t('cal.rain')}</th><th class="n">${t('cal.wind')}</th><th class="n">${t('cal.sun')}</th><th>${t('cal.source')}</th></tr></thead><tbody>
   ${R.climate.flatMap(st => st.stations.map(x => climateRow(cname(st.c), st.months, x)))}
   </tbody></table></div>
+  ${bestTime(R)}
   ${R.climate.some(st => st.seasons.length) ? html`<h3>${t('cal.seasons')} ${hq('calendario.temporadas')}</h3><ul>${R.climate.flatMap(st => st.seasons.map(se => html`<li><b>${cname(st.c)} · ${se.name}:</b> ${se.text} <span class="small muted">(${link(se.url, se.source_name)})</span></li>`))}</ul>` : ''}`;
 }

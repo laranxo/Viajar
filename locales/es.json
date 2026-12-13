@@ -126,6 +126,12 @@
   "cal.windVal": "{kmh} km/h · fuerte {days}",
   "cal.sunVal": "{h} h pico · {wh} Wh/100 W",
   "cal.seasons": "Temporadas",
+  "cal.best": "Mejor época para salir",
+  "cal.best.note": "Avisos de clima de todo el viaje si sales el día 1 de cada mes, con tus días por país: ⛔ graves, ⚠ a revisar, ✓ ninguno; ★ el mejor. Toca un mes para salir ese día.",
+  "cal.best.title": "Salida el {date}: {bad} avisos graves y {warn} a revisar",
+  "cal.best.top": "mejor",
+  "cal.byZone": "Mes a mes en cada zona de la ruta",
+  "cal.byZone.note": "Normales de la estación de cada zona, con los mismos umbrales que los avisos: en naranja algo a revisar y en rojo algo grave. {icons}.",
   "clima.hot": "{pais}: calor fuerte en {lugar}, media de máximas {t} °C en {mes}. Conduce temprano, vigila la temperatura del motor y lleva agua de sobra.",
   "clima.veryHot": "{pais}: calor extremo en {lugar}, media de máximas {t} °C en {mes}. Conduce temprano, vigila la temperatura del motor y lleva agua de sobra.",
   "clima.cold": "{pais}: noches frías en {lugar}, media de mínimas {t} °C en {mes}. Puede helar: las baterías de litio no deben cargarse por debajo de 0 °C; calefacción lista.",
@@ -250,6 +256,10 @@
   "ruta.stages.none": "0 días",
   "ruta.ferryNight": "noche en el ferri",
   "ruta.withFerry": "(con ferri)",
+  "ruta.nights": "Noches",
+  "ruta.restDay": "descanso en {at}",
+  "ruta.daysMismatch": "Las etapas, con las noches de cada parada, duran {stages}, pero los días por país suman {country}. El presupuesto y el calendario usan los días por país.",
+  "ruta.daysFromStages": "Usar los días de las etapas",
   "ruta.sleep": "Dormir: {list}",
   "ruta.noSleep": "Sin sitio para dormir conocido cerca: busca en el mapa o acorta la etapa.",
   "ruta.here": "aquí",
@@ -1365,5 +1375,11 @@
     "one": "{n} tramo sin medir: tiene un repostaje sin litros. Apunta los litros (o bórralo y vuelve a apuntarlo) para que cuente.",
     "other": "{n} tramos sin medir: tienen un repostaje sin litros. Apunta los litros (o bórralo y vuelve a apuntarlo) para que cuenten."
   },
-  "u.add": "Añadir"
+  "u.add": "Añadir",
+  "clima.risk.hot": "Calor (media de máximas de 35 °C o más)",
+  "clima.risk.cold": "Noches frías (media de mínimas de 3 °C o menos)",
+  "clima.risk.muggy": "Bochorno (índice de calor de 32 °C o más)",
+  "clima.risk.rain": "Mes lluvioso: pistas embarradas",
+  "clima.risk.flood": "Lluvia en zona seca: cauces que bajan de golpe",
+  "clima.risk.wind": "Viento: media alta o días de viento fuerte"
 }

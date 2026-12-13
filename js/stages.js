@@ -46,7 +46,8 @@ export function sunTimes(date, lat, lon, country) {
 /**
  * Etapas de la ruta. legs: R.legs (con km, A, B y l.terrain); kmDay: máximo de km al día; start: fecha de salida;
  * byLeg: sitesByLeg() con las categorías de pernocta (una lista por tramo, con «along» en km desde su inicio).
- * Un ferri de noche es una etapa propia. Cada etapa: {day, date, km, from, to, at: {lat, lon, country}, sleep: [sitios], sun}.
+ * Un ferri de noche es una etapa propia. Las noches de un tramo (l.nights) son días de descanso en su destino, sin conducir
+ * (rest: true). Cada etapa: {day, date, km, from, to, at: {lat, lon, country}, sleep: [sitios], sun, rest?}.
  */
 export function stages(legs, kmDay, start, byLeg = []) {
   const out = [];
@@ -66,6 +67,14 @@ export function stages(legs, kmDay, start, byLeg = []) {
   };
   const place = P => ({lat: P.lat, lon: P.lon, country: P.country});
   const mid = (r, pos) => `km ${Math.round(pos)} entre ${r.A.name} y ${r.B.name}`;
+  /** Días de descanso en el destino del tramo i: acaba allí el día en curso y añade una etapa sin km por noche. */
+  const rest = (i, r) => {
+    const n = Math.max(0, Math.round(+r.l.nights || 0));
+    if (!n) return;
+    const sleep = r.l.terrain === 'ferry' ? [] : near(i, +r.km || 0);
+    if (cur) close(r.B.name, place(r.B), sleep);
+    for (let k = 0; k < n; k++) { open(r.B.name); cur.rest = true; close(r.B.name, place(r.B), sleep); }
+  };
   legs.forEach((r, i) => {
     if (r.l.terrain === 'ferry') {
       // un ferri de noche (8 h o más) es una etapa; uno corto se cruza dentro de la etapa del día
@@ -74,11 +83,13 @@ export function stages(legs, kmDay, start, byLeg = []) {
         const day = cur || out.at(-1) || (open(r.A.name), cur);
         day.ferries = (day.ferries || 0) + 1;
         if (day !== cur) day.to = r.B.name;
+        rest(i, r);
         return;
       }
       if (cur?.km) close(r.A.name, place(r.A), near(i - 1, legs[i - 1]?.km || 0));
       open(r.A.name); cur.ferry = true;
       close(r.B.name, place(r.B), []);
+      rest(i, r);
       return;
     }
     let pos = 0;
@@ -90,6 +101,7 @@ export function stages(legs, kmDay, start, byLeg = []) {
       if (left <= room + SNAP * kmDay) {
         cur.km += left;
         if (cur.km >= (1 - SNAP) * kmDay) close(r.B.name, place(r.B), near(i, km));
+        rest(i, r);
         break;
       }
       pos += room; cur.km = kmDay;
