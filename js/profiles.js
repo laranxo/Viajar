@@ -15,8 +15,8 @@ export const PREV = 'state:antes';
 const KEYS = ['state', PREV];
 const stash = (k, id) => `${k}@${id}`;
 
-/** Ajustes y datos en línea que son del móvil, no del viaje. */
-const DEVICE_SETTINGS = ['orsKey', 'mapsUrl', 'offlineZones'];
+/** Ajustes y datos en línea que son del móvil, no del viaje (también las pantallas ocultas del menú). */
+const DEVICE_SETTINGS = ['orsKey', 'mapsUrl', 'offlineZones', 'hiddenTabs'];
 const DEVICE_LIVE = ['fx', 'fxHistory', 'osrm', 'net', 'lastUpdate'];
 
 /**

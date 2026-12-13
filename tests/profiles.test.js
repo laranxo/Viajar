@@ -21,7 +21,7 @@ async function trip() {
   const S = fresh();
   S.vehicles[0].name = 'Xeito';
   S.expenses.push(entry({id: 'foto1', photo: true}), entry({id: 'e-sin'}));
-  S.settings.orsKey = 'clave'; S.settings.offlineZones = ['MA'];
+  S.settings.orsKey = 'clave'; S.settings.offlineZones = ['MA']; S.settings.hiddenTabs = ['foro'];
   S.live.fx = {MAD: 10.8};
   await putPhoto('foto1', 'data:image/jpeg;base64,AAAA');
   await M.save();
@@ -49,6 +49,7 @@ test('«Empezar de cero» deja la app vacía, conserva lo del móvil y el perfil
   assert.ok(M.S.scenarios.length > 0, 'con los escenarios de ejemplo');
   assert.equal(M.S.settings.orsKey, 'clave', 'la clave ORS es del móvil');
   assert.deepEqual(M.S.settings.offlineZones, ['MA'], 'los mapas descargados siguen ahí');
+  assert.deepEqual(M.S.settings.hiddenTabs, ['foro'], 'el menú a medida es del móvil');
   assert.equal(M.S.live.fx.MAD, 10.8, 'tipos de cambio para usar sin conexión');
   assert.match(toasts.at(-1), /Pruebas.*sigue guardado/);
   // lo guardado al abrir otra vez la app es el perfil nuevo

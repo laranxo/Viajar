@@ -38,7 +38,7 @@
   "prof.newName": "Perfil del {date}",
   "prof.create": "Crear y usar",
   "prof.save": "Guardar",
-  "prof.note": "Cada perfil guarda sus propios viajes, gastos, vehículos, papeles y ajustes. «Empezar de cero» crea uno vacío y deja el actual guardado: para recuperarlo, elígelo arriba. La clave de OpenRouteService, los mapas descargados y el tema son del móvil y valen para todos. La copia de seguridad es del perfil en uso.",
+  "prof.note": "Cada perfil guarda sus propios viajes, gastos, vehículos, papeles y ajustes. «Empezar de cero» crea uno vacío y deja el actual guardado: para recuperarlo, elígelo arriba. La clave de OpenRouteService, los mapas descargados, el menú y el tema son del móvil y valen para todos. La copia de seguridad es del perfil en uso.",
   "prof.created": "Perfil «{name}» creado: empiezas de cero. El anterior sigue guardado en «Perfil en uso».",
   "prof.switched": "Ahora usas el perfil «{name}».",
   "prof.confirmDel": {
