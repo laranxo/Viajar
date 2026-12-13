@@ -8,7 +8,7 @@ import {tracked, logNet} from './netlog.js';
 import {pendingSegments, trackPoints} from './track.js';
 import {mapsUrl} from './basemap.js';
 import {routeProfile, shopKind, SHOP_LABELS} from './vehicles.js';
-import {meteoUrl, parseMeteo} from './meteo.js';
+import {meteoUrl, parseMeteo, windUrl, dustUrl, parseWind, METEO_DAYS} from './meteo.js';
 
 const net = (key, url, opts) => tracked(S.live, key, url, opts);
 
@@ -229,15 +229,27 @@ async function fetchSites(sc, {force = false} = {}) {
   return {n: items.length};
 }
 
-/** Previsión de Open-Meteo para las paradas ({name, lat, lon}); se guarda para verla sin conexión. Devuelve true si llegó. */
-export async function updateMeteo(pts) {
-  if (!pts.length) return false;
+/** Pide a la vez el tiempo y el polvo; el polvo es un extra: si falla, el tiempo vale igual. null si el tiempo no llegó. */
+async function weather(pts, url, dust, parse) {
+  if (!pts.length) return null;
   try {
-    const r = await net('meteo', meteoUrl(pts));
-    if (!r.ok) return false;
-    S.live.meteo = {at: new Date().toISOString(), points: parseMeteo(await r.json(), pts)};
-    return true;
-  } catch { return false; }
+    const [r, d] = await Promise.all([net('meteo', url), net('dust', dust).then(x => x.ok ? x.json() : null).catch(() => null)]);
+    return r.ok ? parse(await r.json(), pts, await d) : null;
+  } catch { return null; }
+}
+
+/** Previsión de 5 días de Open-Meteo para las paradas ({name, lat, lon}); se guarda para verla sin conexión. Devuelve true si llegó. */
+export async function updateMeteo(pts) {
+  const points = await weather(pts, meteoUrl(pts), dustUrl(pts, METEO_DAYS), parseMeteo);
+  if (points) S.live.meteo = {at: new Date().toISOString(), points};
+  return !!points;
+}
+
+/** Viento, tormentas y polvo de las próximas horas en los puntos de routeAhead(); se guarda con la hora y si salió del GPS. */
+export async function updateWind(pts, gps = false) {
+  const points = await weather(pts, windUrl(pts), dustUrl(pts), parseWind);
+  if (points) S.live.wind = {at: new Date().toISOString(), gps, points};
+  return !!points;
 }
 
 /** Tipos de cambio de un día concreto (EUR → moneda), de currency-api (jsDelivr o Cloudflare). null si no hay. */
@@ -312,6 +324,8 @@ export async function probeAll() {
     fuel: () => net('fuel', OVERPASS[0].replace('interpreter', 'status')),
     shops: () => net('shops', OVERPASS[0].replace('interpreter', 'status')),
     sites: () => net('sites', OVERPASS[0].replace('interpreter', 'status')),
+    meteo: () => net('meteo', windUrl([{lat: 35.78, lon: -5.81}])),
+    dust: () => net('dust', dustUrl([{lat: 35.78, lon: -5.81}])),
     search: () => net('search', `${NOMINATIM}search?format=jsonv2&limit=1&q=Rabat`),
     maps: () => fetch(mapsUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'maps', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? ': aún no se han generado' : '')); return r; }),
     tiles: () => fetch('https://tile.openstreetmap.org/5/15/12.png', {mode: 'no-cors', cache: 'no-store'}).then(r => { logNet(S.live, 'tiles', true); return r; })
