@@ -2,6 +2,7 @@
 import {html, raw} from './html.js';
 import {t, has} from './i18n.js';
 import {CATS, DB, S, allPlaces, cname, doubt} from './model.js';
+import {expenseCats} from './cats.js';
 import {fmt, uid} from './util.js';
 import {eur} from './money.js';
 import {hq} from './helpitems.js';
@@ -39,7 +40,7 @@ export function bars(rows) {
   const max = Math.max(...rows.map(r => r.v), 1e-9);
   return html`<div class="bars">${rows.map(r => html`<div class="b"><span>${r.label}</span><span class="t"><i style="width:${(r.v / max * 100).toFixed(1)}%"></i></span><span class="n">${r.text ?? eur(r.v)}</span></div>`)}</div>`;
 }
-export const costBars = cost => bars(Object.keys(CATS).filter(k => cost[k] > 0.5).sort((a, b) => cost[b] - cost[a]).map(k => ({label: CATS[k], v: cost[k]})));
+export const costBars = cost => { const names = expenseCats(S.settings); return bars(Object.keys(CATS).filter(k => cost[k] > 0.5).sort((a, b) => cost[b] - cost[a]).map(k => ({label: names[k], v: cost[k]}))); };
 
 export const options = (list, selected) => list.map(([v, t]) => html`<option value="${v}" ${v === selected ? 'selected' : ''}>${t}</option>`);
 /** ¿Depósito lleno? «No» de serie: un parcial marcado lleno estropea su tramo; un lleno marcado parcial solo une dos tramos. */

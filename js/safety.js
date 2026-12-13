@@ -1,7 +1,9 @@
 // Seguridad por país: recomendaciones de viaje del Ministerio de Asuntos Exteriores (MAEC), con fecha y enlace.
+import {t, labels} from './i18n.js';
+import {fdate} from './util.js';
 
 /** Peor zona de riesgo que señala el MAEC en el país. */
-export const LEVELS = {bajo: '🟢 bajo', medio: '🟡 medio', alto: '🟠 alto', extremo: '🔴 extremo'};
+export const LEVELS = labels('risk', ['bajo', 'medio', 'alto', 'extremo']); // i18n: claves risk.*
 
 /**
  * Avisos para el panel: países del viaje con zonas de riesgo alto o extremo,
@@ -13,9 +15,10 @@ export function safetyWarnings(safety, countries, seen = {}, cname = c => c) {
   for (const c of countries) {
     const x = safety?.[c];
     if (!x) continue;
-    if (x.worst === 'extremo') w.push(['bad', `Seguridad ${cname(c)}: el MAEC desaconseja viajar (riesgo extremo, ficha del ${x.updated}).`]);
-    else if (x.worst === 'alto') w.push(['warn', `Seguridad ${cname(c)}: hay zonas de riesgo alto según el MAEC (ficha del ${x.updated}); mira cuáles en Países.`]);
-    if (seen[c] && seen[c] !== x.updated) w.push(['warn', `Seguridad ${cname(c)}: el MAEC actualizó la ficha el ${x.updated} (tú viste la del ${seen[c]}). Revísala en Países.`]);
+    const v = {c: cname(c), date: fdate(x.updated, 'num'), seen: fdate(seen[c], 'num')};
+    if (x.worst === 'extremo') w.push(['bad', t('safety.w.extreme', v)]);
+    else if (x.worst === 'alto') w.push(['warn', t('safety.w.high', v)]);
+    if (seen[c] && seen[c] !== x.updated) w.push(['warn', t('safety.w.new', v)]);
   }
   return w;
 }

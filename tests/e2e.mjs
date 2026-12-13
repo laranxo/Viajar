@@ -254,7 +254,7 @@ try {
     await go('paises');
     await page.selectOption('select[data-ch=country]', 'MA'); await page.waitForTimeout(300);
     const t = await page.textContent('main');
-    assert.match(t, /Seguridad/); assert.match(t, /MAEC/); assert.match(t, /ficha del \d{4}-\d{2}-\d{2}/);
+    assert.match(t, /Seguridad/); assert.match(t, /MAEC/); assert.match(t, /ficha del \d{1,2}\/\d{1,2}\/\d{4}/);
   });
 
   await ok('dato dudoso: aviso visible en Países', async () => {
@@ -956,6 +956,27 @@ try {
     await page.click('[data-act=placeAdd]'); await page.waitForTimeout(300);
     const p = await page.evaluate(async () => (await import('./js/model.js')).S.customPlaces.find(x => x.name === 'Meridiano'));
     assert.deepEqual([p?.lat, p?.lon], [35, 0]);
+  });
+
+  await ok('partidas: «✎ Partidas» lleva a Ajustes; crear, renombrar, ocultar y fusionar', async () => {
+    await go('gastos');
+    await page.click('[data-act=goCats]'); await page.waitForTimeout(400);
+    assert.equal(await page.evaluate(() => location.hash), '#ajustes');
+    assert.ok(await page.locator('#partidas').isVisible(), 'baja hasta las partidas');
+    await page.fill('#cat_new_gasto', 'Excursiones'); await page.click('[data-act=catAdd][data-kind=gasto]'); await page.waitForTimeout(300);
+    const row = page.locator('.catlist li', {has: page.locator('input[value=Excursiones]')});
+    await row.locator('input').fill('Visitas'); await row.locator('input').press('Tab'); await page.waitForTimeout(300);
+    const st = () => page.evaluate(async () => (await import('./js/model.js')).S.settings);
+    const k = Object.entries((await st()).customCats).find(([, n]) => n === 'Visitas')?.[0];
+    assert.ok(k, 'renombrada');
+    await page.click(`[data-act=catHide][data-k=${k}]`); await page.waitForTimeout(300);
+    assert.ok((await st()).hiddenCats.includes(k), 'oculta');
+    await go('gastos');
+    assert.equal(await page.locator(`#e_cat option[value=${k}]`).count(), 0, 'oculta: no sale al apuntar');
+    await go('ajustes');
+    page.once('dialog', d => d.accept());
+    await page.selectOption(`select[data-ch=catMerge][data-k=${k}]`, 'vida'); await page.waitForTimeout(300);
+    assert.ok(!((await st()).customCats || {})[k], 'fusionada en Gastos de vida');
   });
 
   await ok('💡 Sugerir o avisar: desde la ayuda, guarda el borrador y abre el tema del foro ya relleno; también traducciones', async () => {

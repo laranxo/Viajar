@@ -1,6 +1,6 @@
 {
   "name": "xeito-overland",
-  "version": "2.131.1",
+  "version": "2.133.1",
   "private": true,
   "type": "module",
   "description": "Planificador overland offline (PWA) para el Xeito",
