@@ -77,13 +77,14 @@ details.help summary{font-weight:600;font-size:.95em}
 details.help ol,details.help ul{padding-left:20px;margin:6px 0}
 .help-btn{flex:none;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:700;text-decoration:none}
 .welcome{border:2px solid var(--acc)}
-#tour{position:fixed;left:8px;right:8px;max-width:460px;margin:0 auto;z-index:2000;background:#2b2a26;color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:top .2s}
-#tour.center{top:30%!important}
+#tour{position:fixed;top:30%;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));max-width:460px;overflow-y:auto;overscroll-behavior:contain;margin:0 auto;z-index:2000;background:#2b2a26;color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:top .2s}
 #tour p{margin:6px 0 10px}
+@media (max-height:500px){#tour{padding:6px 12px;font-size:15px}#tour p{margin:4px 0 6px}} /* móvil en horizontal */
 #tour .tour-h{display:flex;justify-content:space-between;align-items:center;font-size:.85em;opacity:.85}
 #tour button{color:#2b2a26}
 #tour button.pri{color:var(--on-acc)}
-.tour-hl{outline:3px solid #e8a23a!important;outline-offset:3px;border-radius:6px;position:relative;z-index:1500}
+/* sin cambiar position ni z-index: el mapa (Leaflet) fija position al crearse y, si la cambiamos, la página se ensancha */
+.tour-hl{outline:3px solid #e8a23a!important;outline-offset:3px;border-radius:6px}
 dl dd{margin:0 0 6px 0}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .forum-list{display:block;width:100%;height:420px;border:1px solid var(--line);border-radius:12px;background:#fff}
