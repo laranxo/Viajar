@@ -14,7 +14,7 @@
         -5.2,
         43.8
       ],
-      "maxzoom": 12,
+      "maxzoom": 13,
       "maxMB": 90
     },
     "ES-N": {
@@ -26,7 +26,7 @@
         -1.0,
         43.6
       ],
-      "maxzoom": 12,
+      "maxzoom": 13,
       "maxMB": 90
     },
     "ES-NE": {
@@ -38,7 +38,7 @@
         3.4,
         43.0
       ],
-      "maxzoom": 12,
+      "maxzoom": 13,
       "maxMB": 90
     },
     "ES-CO": {
@@ -50,7 +50,7 @@
         -3.0,
         41.3
       ],
-      "maxzoom": 12,
+      "maxzoom": 13,
       "maxMB": 90
     },
     "ES-CE": {
@@ -62,7 +62,7 @@
         0.4,
         41.0
       ],
-      "maxzoom": 12,
+      "maxzoom": 13,
       "maxMB": 90
     },
     "ES-SO": {
@@ -74,7 +74,7 @@
         -4.2,
         38.6
       ],
-      "maxzoom": 12,
+      "maxzoom": 13,
       "maxMB": 90
     },
     "ES-SE": {
@@ -86,7 +86,7 @@
         -0.6,
         38.6
       ],
-      "maxzoom": 12,
+      "maxzoom": 13,
       "maxMB": 90
     },
     "ES-IB": {
@@ -98,7 +98,7 @@
         4.4,
         40.1
       ],
-      "maxzoom": 12,
+      "maxzoom": 14,
       "maxMB": 40
     },
     "ES-CN": {
@@ -110,7 +110,7 @@
         -13.3,
         29.5
       ],
-      "maxzoom": 12,
+      "maxzoom": 14,
       "maxMB": 40
     },
     "PT-N": {
@@ -122,7 +122,7 @@
         -6.1,
         42.2
       ],
-      "maxzoom": 12,
+      "maxzoom": 13,
       "maxMB": 90
     },
     "PT-S": {
@@ -134,7 +134,7 @@
         -6.9,
         39.8
       ],
-      "maxzoom": 12,
+      "maxzoom": 13,
       "maxMB": 90
     },
     "AD": {
@@ -254,7 +254,7 @@
         9.6,
         43.1
       ],
-      "maxzoom": 12,
+      "maxzoom": 14,
       "maxMB": 25
     },
     "MA-N": {

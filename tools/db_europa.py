@@ -49,7 +49,7 @@ SRC = {
 }
 # Fuentes de Portugal y Andorra consultadas el 13-12-2026 (Andorra no está en el Weekly Oil Bulletin: no es de la UE)
 SRC_AD = {
- "est_ad": ("Departamento de Estadística de Andorra – precio medio del gasóleo de automoción, julio de 2026 (vía Alto.ad, ago-2026)", "https://www.alto.ad/business/2026/08/andorra-fuel-prices-rise-subsidies-end-spain-che", "C"),
+ "tolls_fuel": ("Tolls.eu – Fuel prices in Europe (07-12-2026)", "https://tolls.eu/fuel-prices", "F"),
  "eu_euro": ("Unión Europea – Países que utilizan el euro", "https://european-union.europa.eu/institutions-law-budget/euro/countries-using-euro_es", "A"),
  "eu_ad_eur": ("EUR-Lex – Acuerdo monetario entre la UE y Andorra (2011)", "https://eur-lex.europa.eu/legal-content/ES/ALL/?uri=CELEX:22011A1217(01)", "A"),
  "aeat_ad": ("Agencia Tributaria – Viajeros procedentes de Andorra (franquicias)", "https://sede.agenciatributaria.gob.es/static_files/Sede/Tema/Viajeros_Desplazados/Viajeros/Dinero/foll_info/Foll_Andorra.pdf", "A"),
@@ -77,11 +77,16 @@ ES_FOOD_DAY, ES_PLI = 5626 / (35101 / 14066) / 365, 95
 PLI_FOOD = {"IT": 101, "SI": 101, "HR": 106, "BG": 93, "GR": 105, "ME": 87, "AL": 104, "BA": 86, "MK": 75, "RS": 97, "TR": 77}
 
 
+def sources(g, table, day):
+    """Registra las fuentes de table en build_db con su fecha de consulta y la deja como HOY (d() la lee de ahí)."""
+    g["HOY"] = day
+    g["sources"].update({k: {"name": v[0], "url": v[1], "type": v[2], "consulted": day} for k, v in table.items()})
+    return day
+
+
 def add(g):
     d, P, b, f, cl, XEITO_NOTE = g["d"], g["P"], g["b"], g["f"], g["cl"], g["XEITO_NOTE"]
-    HOY = g["HOY"] = "2026-12-12"  # fecha de consulta de estos datos (d() lee HOY de build_db)
-    for k, v in SRC.items():
-        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY}
+    HOY = sources(g, SRC, "2026-12-12")
     g["countries"]["IT"]["region"] = "ue"
     g["countries"].update(COUNTRIES)
 
@@ -326,13 +331,12 @@ def add(g):
     })
 
     # ---------- Portugal y Andorra: al final, porque cambia la fecha de consulta (13-12-2026) para lo que se añada después ----------
-    g["HOY"] = "2026-12-13"
-    for k, v in SRC_AD.items():
-        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": g["HOY"]}
+    sources(g, SRC_AD, "2026-12-13")
     d("PT", "economia", "fx_eur", "Moneda", 1, "EUR/EUR", "EUR", "eu_euro", "confirmado", "alta", "Euro.")
     d("AD", "economia", "fx_eur", "Moneda", 1, "EUR/EUR", "EUR", "eu_ad_eur", "confirmado", "alta", "Euro, por acuerdo monetario con la UE (Andorra no es de la UE).")
-    d("AD", "combustible", "gasoleo", "Gasóleo (precio medio por litro)", 1.469, "/l", "EUR", "est_ad", "estimado", "baja",
-      "Dato de julio de 2026, el último publicado que se encontró: puede haber cambiado. Unos 6 céntimos más barato que en La Seu d'Urgell.")
+    d("AD", "combustible", "gasoleo", "Gasóleo (precio medio por litro)", 1.58, "/l", "EUR", "tolls_fuel", "estimado", "baja",
+      "Tolls.eu no dice de dónde saca el precio de Andorra. El último dato oficial encontrado (Departamento de Estadística de Andorra, julio de 2026, vía alto.ad) "
+      "era 1,469 €/l, unos 6 céntimos menos que en La Seu d'Urgell.")
     d("AD", "aduanas", "franquicia", "Compras al volver a España o Francia",
       "Andorra no es de la UE: hay aduana al salir. Libre: el depósito normal del vehículo más un bidón de 10 l, y 900 € en otras compras por persona", "", "", "aeat_ad", "confirmado", "alta",
       "Tabaco: 300 cigarrillos o 400 g de picadura. Alcohol: 1,5 l de más de 22°, 3 l de menos de 22°, 5 l de vino y 16 l de cerveza (menores de 15 años: 450 €, sin tabaco ni alcohol).")

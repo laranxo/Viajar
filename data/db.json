@@ -2133,10 +2133,10 @@
    "type": "C",
    "consulted": "2026-12-12"
   },
-  "est_ad": {
-   "name": "Departamento de Estadística de Andorra – precio medio del gasóleo de automoción, julio de 2026 (vía Alto.ad, ago-2026)",
-   "url": "https://www.alto.ad/business/2026/08/andorra-fuel-prices-rise-subsidies-end-spain-che",
-   "type": "C",
+  "tolls_fuel": {
+   "name": "Tolls.eu – Fuel prices in Europe (07-12-2026)",
+   "url": "https://tolls.eu/fuel-prices",
+   "type": "F",
    "consulted": "2026-12-13"
   },
   "eu_euro": {
@@ -8031,19 +8031,19 @@
    "category": "combustible",
    "key": "gasoleo",
    "label": "Gasóleo (precio medio por litro)",
-   "value": 1.469,
+   "value": 1.58,
    "unit": "/l",
    "currency": "EUR",
    "nationality": "",
-   "source": "est_ad",
-   "source_name": "Departamento de Estadística de Andorra – precio medio del gasóleo de automoción, julio de 2026 (vía Alto.ad, ago-2026)",
-   "url": "https://www.alto.ad/business/2026/08/andorra-fuel-prices-rise-subsidies-end-spain-che",
+   "source": "tolls_fuel",
+   "source_name": "Tolls.eu – Fuel prices in Europe (07-12-2026)",
+   "url": "https://tolls.eu/fuel-prices",
    "consulted": "2026-12-13",
    "valid_until": "",
-   "source_type": "C",
+   "source_type": "F",
    "reliability": "baja",
    "status": "estimado",
-   "notes": "Dato de julio de 2026, el último publicado que se encontró: puede haber cambiado. Unos 6 céntimos más barato que en La Seu d'Urgell.",
+   "notes": "Tolls.eu no dice de dónde saca el precio de Andorra. El último dato oficial encontrado (Departamento de Estadística de Andorra, julio de 2026, vía alto.ad) era 1,469 €/l, unos 6 céntimos menos que en La Seu d'Urgell.",
    "history": []
   },
   {
