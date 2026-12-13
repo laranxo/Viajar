@@ -1,7 +1,7 @@
 // Calendario: entradas y salidas por país con los límites de visado y de importación del vehículo.
 import {html} from '../html.js';
-import {S, scn, cname, val} from '../model.js';
-import {compute} from '../calc.js';
+import {S, scn, cname} from '../model.js';
+import {compute, stayLimits} from '../calc.js';
 import {MONTHS, HOT, VERY_HOT, COLD, VERY_MUGGY, muggy, days} from '../climate.js';
 import {link} from '../components.js';
 import {fmt} from '../util.js';
@@ -29,9 +29,9 @@ export function view() {
   return html`<h1>Calendario</h1>
   <div class="card row"><div><label for="start">Fecha de salida</label><input type="date" id="start" data-s="start" data-ch="setting" value="${S.settings.start}"></div></div>
   <div class="scroll"><table class="stack"><thead><tr><th>País</th><th>Entrada</th><th>Salida</th><th class="n">Días</th><th>Visado</th><th>Vehículo</th></tr></thead><tbody>
-  ${R.cal.map(x => { const vmax = val(`${x.c}.visados.dias_max.${nat}`), imax = val(`${x.c}.aduanas.dias_max`);
+  ${R.cal.map(x => { const L = stayLimits(x.c, nat, R.days, [x]);
     return html`<tr><td>${cname(x.c)}</td><td>${date(x.from)}</td><td>${date(x.to)}</td><td class="n">${x.n}</td>
-      <td class="${vmax && x.n > vmax ? 'bad' : ''}">${vmax ? `máx. ${vmax} días` : '—'}</td><td>${imax ? `máx. ${imax} días` : '—'}</td></tr>`; })}
+      <td class="${L.visaOver ? 'bad' : ''}">${L.vmax ? `máx. ${L.vmax} días` : '—'}</td><td class="${L.vehOver ? 'bad' : ''}">${L.imax ? `máx. ${L.imax} días${L.vehOver ? ` (${R.days[x.c]} en total)` : ''}` : '—'}</td></tr>`; })}
   </tbody></table></div>
   <p class="small muted">Los días de un país que aparece dos veces (ida y vuelta) se reparten a partes iguales.</p>
   <h2>Clima en tus fechas</h2>

@@ -2,11 +2,12 @@
 // servicios en línea, copias de seguridad, instalación y versión.
 import {html} from '../html.js';
 import {askForum} from '../forum.js';
-import {S, save, setState, applyUserEdits} from '../model.js';
+import {S, save, setState, applyUserEdits, NATIONALITIES, natsWithData} from '../model.js';
 import {probeAll} from '../online.js';
 import {SERVICES} from '../netlog.js';
 import {field} from '../components.js';
-import {on, commit, render} from '../events.js';
+import {on, commit, render, setNum} from '../events.js';
+import {SETTINGS} from '../valid.js';
 import {today, toast, download, fmt} from '../util.js';
 import * as store from '../store.js';
 import {errorLog, clearErrors} from '../errors.js';
@@ -17,6 +18,11 @@ import {THEMES, getTheme, setTheme} from '../theme.js';
 import {MAPS_URL} from '../basemap.js';
 
 /** Valores que el cálculo usa cuando la base no tiene el dato del país (clave en S.settings, etiqueta). */
+/** Pasaportes del selector: los habituales y cualquiera que ya tengas puesto. Con datos de visado, primero. */
+const natOptions = cur => {
+  const has = natsWithData(), list = [...new Set([...has, ...Object.keys(NATIONALITIES), cur].filter(Boolean))];
+  return list.map(n => [n, `${NATIONALITIES[n] || n}${has.includes(n) ? '' : ' (sin datos de visado)'}`]);
+};
 const DEFAULTS = [['defFuelEur', 'Combustible (€/l)'], ['defFood', 'Comida por persona y día (€)'], ['defCamp', 'Camping por noche (€)'], ['defHotel', 'Hotel, habitación doble por noche (€)'], ['defOther', 'Otros por persona y día (€)']];
 
 export function view() {
@@ -27,7 +33,9 @@ export function view() {
   <h2>Cálculos</h2>
   <div class="card row">
     ${field('fxMode', 'Tipo de cambio', st.fxMode, 'select', [['oficial', 'Oficial'], ['paralelo', 'Paralelo (Argelia, Libia)']], 'data-s="fxMode" data-ch="setting"')}
+    ${field('nationality', 'Pasaporte (decide visados)', st.nationality, 'select', natOptions(st.nationality), 'data-s="nationality" data-ch="setting"')}
   </div>
+  ${natsWithData().includes(st.nationality) ? '' : html`<p class="warn">No hay datos de visado para pasaporte ${NATIONALITIES[st.nationality] || st.nationality} (solo ${natsWithData().map(n => NATIONALITIES[n] || n).join(', ')}): los visados salen como pendientes en el Presupuesto. Corrígelos con tus datos en Países.</p>`}
   <p class="small muted">Si falta el dato de un país, se usan estos valores y la app lo avisa en el Presupuesto.</p>
   <div class="card row">${DEFAULTS.map(([k, l]) => field(k, l, st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}</div>
   <h2>Servicios en línea</h2>
@@ -58,7 +66,11 @@ export function view() {
 }
 
 /** Ajustes sueltos (data-s = clave en S.settings). También los usan Calendario, Combustible y Presupuesto. */
-on('change', 'setting', el => { S.settings[el.dataset.s] = el.type === 'number' ? (el.value === '' ? null : +el.value) : el.value; return commit(); });
+on('change', 'setting', el => {
+  const k = el.dataset.s;
+  if (el.type === 'number') return setNum(el, SETTINGS[k] || {}, v => { S.settings[k] = v; });
+  S.settings[k] = el.value; return commit();
+});
 on('change', 'orsKey', el => { S.settings.orsKey = el.value.trim(); return save(); });
 on('change', 'mapsUrl', el => { S.settings.mapsUrl = el.value.trim(); return save(); });
 on('click', 'theme', el => { setTheme(el.dataset.v); render(); });

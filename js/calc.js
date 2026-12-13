@@ -1,6 +1,6 @@
 // Motor de cálculo: consumo, repostajes, presupuesto por categorías y países, calendario y avisos.
 // No toca el DOM: se puede probar con node --test.
-import {S, DB, CATS, RECURRENT, EUROPE, datum, val, place, startTrace, endTrace, cname, ccur, toEur, isEurope, doubt} from './model.js';
+import {S, DB, CATS, RECURRENT, datum, val, place, startTrace, endTrace, cname, ccur, toEur, isEurope, usesEuro, doubt} from './model.js';
 import {legKm, findFerry, findToll, borderStatus, fuelPoints, pointsAlongLeg, isScarceZone} from './geo.js';
 import {fmt, sum} from './util.js';
 import {climateForStays, climateWarnings} from './climate.js';
@@ -169,7 +169,8 @@ export function compute(sc, hk = 'pro') {
   visited.forEach(c => countryCosts(c, {days, cal, occ, H, st, add, warn, flags}));
   const kmTotal = sum(legs.map(r => r.km));
   cost.mantenimiento += kmTotal * (+st.maintKm || 0);
-  const foreign = sum(Object.keys(byCountry).filter(c => !EUROPE.includes(c)).map(c => sum(Object.values(byCountry[c]))));
+  // comisión de cambio: solo lo que se paga en otra moneda (en la zona euro no hay cambio)
+  const foreign = sum(Object.keys(byCountry).filter(c => !usesEuro(c)).map(c => sum(Object.values(byCountry[c]))));
   cost.generales += foreign * (+st.bankPct || 0) / 100;
   cost.imprevistos += (+st.contingency || 0) + (+H.extra || 0);
 
@@ -235,7 +236,8 @@ function ferryLeg(r, add, warn, flags, hk) {
   else if (!userPrice && P.big && hk === 'pro') warn.push(['warn', `Ferri ${A.name}–${B.name}: ${fmt(e)} € estimado para ${size}${P.how === 'escalado' ? ` (precio de autocaravana de ${P.ref} m${P.refAssumed ? ', longitud supuesta' : ''} escalado por longitud)` : ''}${P.how === 'alto' ? ` (tarifa de vehículo alto${doubt({reliability: f.high_reliability}) ? `; dato dudoso: ${doubt({reliability: f.high_reliability})}` : ''})` : P.high ? '; más de 2,9 m de alto puede pagar tarifa de vehículo alto' : ''}. Pide cotización y apúntala en Ruta.`]);
   r.ferryEur = e;
   r.ferryHow = userPrice ? 'usuario' : P.how;
-  add(EUROPE.includes(B.country) ? A.country : B.country, 'ferris', e);
+  // el ferri cuenta para el país de fuera de la UE (el de destino si los dos lo son o ninguno)
+  add(isEurope(B.country) && !isEurope(A.country) ? A.country : B.country, 'ferris', e);
   return r;
 }
 
@@ -282,17 +284,25 @@ function ageWarnings(visited, year, cal) {
   });
 }
 
+/**
+ * Límites de estancia de un país: días del visado (por cada estancia del calendario) y de importación temporal
+ * del vehículo (días totales en el país). Única definición para los avisos del Panel y el rojo del Calendario.
+ */
+export function stayLimits(c, nat, days, cal) {
+  const vmax = val(`${c}.visados.dias_max.${nat}`), imax = val(`${c}.aduanas.dias_max`);
+  return {vmax, imax, visaOver: !!vmax && cal.some(x => x.c === c && x.n > vmax), vehOver: !!imax && days[c] > imax};
+}
+
 function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   const nat = st.nationality, cur = ccur(c);
   const visa = datum(`${c}.visados.coste.${nat}`);
   if (!visa || visa.status === 'pendiente') { warn.push(['warn', `${cname(c)}: coste de visado para pasaporte ${nat} pendiente.`]); flags.add('visa'); }
   else add(c, 'visados', toEur(visa.value, visa.currency || 'EUR', c) * occ);
-  const vmax = val(`${c}.visados.dias_max.${nat}`);
-  if (vmax && cal.some(x => x.c === c && x.n > vmax)) warn.push(['bad', `${cname(c)}: estancia prevista supera los ${vmax} días del visado.`]);
+  const lim = stayLimits(c, nat, days, cal);
+  if (lim.visaOver) warn.push(['bad', `${cname(c)}: estancia prevista supera los ${lim.vmax} días del visado.`]);
   const imp = datum(`${c}.aduanas.coste`);
   if (imp && imp.status !== 'pendiente' && imp.value) add(c, 'aduanas', toEur(imp.value, imp.currency || 'EUR', c));
-  const imax = val(`${c}.aduanas.dias_max`);
-  if (imax && days[c] > imax) warn.push(['bad', `${cname(c)}: ${days[c]} días supera el máximo de importación temporal del vehículo (${imax}).`]);
+  if (lim.vehOver) warn.push(['bad', `${cname(c)}: ${days[c]} días supera el máximo de importación temporal del vehículo (${lim.imax}).`]);
   if (c === 'DZ' && st.dzEscort) add(c, 'aduanas', (val('DZ.aduanas.escolta_dia') || 0) * days[c]);
   if (c === 'LY') warn.push(['bad', 'Libia: solo con agencia, invitación y escoltas obligatorias. Coste de agencia pendiente.']);
   if (c === 'EG') warn.push(['warn', 'Egipto: probablemente exige Carnet de Passage (garantía, no gasto) y no hay acceso por tierra para extranjeros.']);

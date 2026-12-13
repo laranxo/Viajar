@@ -1,6 +1,6 @@
 // Hoy: todo lo del día en una pantalla. Apuntar un gasto en dos toques (importe y partida) y guardar km, noche y nota.
 import {html} from '../html.js';
-import {S, TERRAINS, currencies, journal, ccur, scn} from '../model.js';
+import {S, TERRAINS, currencies, journal, journalScn, ccur, startCountry} from '../model.js';
 import {INCOME_CATS, PAY, SLEEP, expenseCats, catName, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed, daily, averages} from '../journal.js';
 import {realConsumption} from '../consumo.js';
 import {compute} from '../calc.js';
@@ -21,10 +21,11 @@ function catsByUse(st) {
 }
 
 export function view() {
-  const J = journal(), st = S.settings, d0 = date ||= today();
+  const J = journal(), st = S.settings, d0 = date ||= today(), sc = journalScn(J);
   const E = entriesOf(J.id), D = daysOf(J.id), last = lastUsed(E, D);
   const day = daysWithKm(D).find(d => d.date === d0), prev = daysWithKm(D).filter(d => d.date < d0 && d.odo).at(-1);
-  const country = day?.country || last.country || 'MA', cur = last.country === country && last.cur ? last.cur : ccur(country);
+  // sin nada apuntado: el país de salida de la ruta del viaje (no uno fijo)
+  const country = day?.country || last.country || startCountry(sc), cur = last.country === country && last.cur ? last.cur : ccur(country);
   const list = E.filter(e => e.date === d0), ex = list.filter(e => e.kind !== 'ingreso');
   const isToday = d0 === today();
   return html`<h1>${isToday ? 'Hoy' : 'Día'} <span class="small muted">· ${J.name}</span></h1>
@@ -86,7 +87,7 @@ function pace(J, E, D, d0, st) {
   const rows = daily(E, D);
   if (!rows.length) return '';
   const A = averages(rows), W = averages(rows.filter(r => r.date <= d0).slice(-7)), day = rows.find(r => r.date === d0);
-  const R = compute(S.scenarios.find(x => x.id === J.scenario) || scn()), C = realConsumption(E);
+  const R = compute(journalScn(J)), C = realConsumption(E);
   const cats = expenseCats(st), keys = Object.keys(cats).filter(k => A.cats[k] || day?.cats[k] || R.cost[k]);
   return html`<h2>Medias del viaje <span class="small muted">· ${A.days} día${A.days === 1 ? '' : 's'}</span></h2>
   <div class="kpis">

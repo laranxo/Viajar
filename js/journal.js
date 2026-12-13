@@ -162,10 +162,21 @@ export function chartData(entries, days, cfg, st) {
   return rows;
 }
 
+/** Apuntes de gasto con importe en € (sin ingresos). */
+const expensesOnly = entries => entries.filter(e => e.kind !== 'ingreso' && e.eur != null);
+
+/**
+ * Dinero de un diario: gastado, ingresado, balance y, si hay presupuesto, lo que queda (presupuesto + ingresos − gastos).
+ * Única definición para Panel, Gastos y Diario: los ingresos nunca cuentan como gasto.
+ */
+export function money(entries, budget = 0) {
+  const spent = sum(expensesOnly(entries).map(e => e.eur)), earned = sum(entries.filter(e => e.kind === 'ingreso' && e.eur != null).map(e => e.eur));
+  return {spent, earned, balance: earned - spent, left: +budget > 0 ? +budget + earned - spent : null};
+}
+
 /** Resumen del diario: totales, medias, km y combustible, y tabla por país. */
 export function summary(entries, days) {
-  const gastos = entries.filter(e => e.kind !== 'ingreso' && e.eur != null), ingresos = entries.filter(e => e.kind === 'ingreso' && e.eur != null);
-  const spent = sum(gastos.map(e => e.eur)), earned = sum(ingresos.map(e => e.eur));
+  const gastos = expensesOnly(entries), {spent, earned} = money(entries);
   const n = tripDates(entries, days).length;
   const dk = daysWithKm(days), km = sum(dk.map(d => d.km || 0));
   const fuel = gastos.filter(e => e.cat === 'combustible'), fuelEur = sum(fuel.map(e => e.eur));

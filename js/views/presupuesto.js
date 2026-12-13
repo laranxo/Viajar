@@ -3,7 +3,8 @@ import {html} from '../html.js';
 import {S, CATS, RECURRENT, scn, cname, val, isEurope} from '../model.js';
 import {compute} from '../calc.js';
 import {kpi, warnings, field, sourcesTable} from '../components.js';
-import {on, commit} from '../events.js';
+import {on, commit, setNum} from '../events.js';
+import {HYP as HYP_RULES} from '../valid.js';
 import {eur, sum} from '../util.js';
 
 const PARAMS = [['maintKm', 'Mantenimiento (€/km)'], ['healthDay', 'Seguro médico por persona y día (€)'], ['bankPct', 'Comisiones bancarias y cambio (%)'],
@@ -11,10 +12,7 @@ const PARAMS = [['maintKm', 'Mantenimiento (€/km)'], ['healthDay', 'Seguro mé
 const HYP = [['fuel', 'Precio combustible ×'], ['life', 'Gastos de vida ×'], ['km', 'Kilómetros ×'], ['extra', 'Extra €']];
 
 /** Países del viaje donde la Carta Verde puede valer (fuera de la UE): el usuario marca si su póliza los cubre. */
-const greenCardCountries = visited => {
-  const list = visited.filter(c => !isEurope(c) && val(`${c}.seguros.carta_verde`) === true);
-  return list.length ? list : ['MA', 'TN'];
-};
+export const greenCardCountries = visited => visited.filter(c => !isEurope(c) && val(`${c}.seguros.carta_verde`) === true);
 
 export function view() {
   const sc = scn(), st = S.settings;
@@ -48,7 +46,7 @@ export function view() {
   ${sourcesTable(R)}`;
 }
 
-on('change', 'hyp', el => { S.settings.hyp[el.dataset.h][el.dataset.k] = +el.value; return commit(); });
+on('change', 'hyp', el => setNum(el, HYP_RULES[el.dataset.k], v => { S.settings.hyp[el.dataset.h][el.dataset.k] = v; }));
 on('change', 'greenCard', el => {
   const c = el.dataset.c, set = new Set(S.settings.greenCard || []);
   if (el.value === '1') set.add(c); else set.delete(c);

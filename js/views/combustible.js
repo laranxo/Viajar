@@ -1,6 +1,7 @@
 // Combustible: repostajes simulados, ahorro frente a llenar sin mirar precios y autonomía por tramo.
 import {html} from '../html.js';
-import {S, TERRAINS, scn, cname} from '../model.js';
+import {S, TERRAINS, scn, cname, journal} from '../model.js';
+import {entriesOf} from '../journal.js';
 import {realConsumption} from '../consumo.js';
 import {WATER_SRC} from '../supplies.js';
 import {compute, MIN_REFUEL_L} from '../calc.js';
@@ -59,11 +60,14 @@ function suppliesBlock(N) {
   <p class="small muted">Tramo ${N.from} → ${N.to} (${fmt(N.km)} km, el más largo sin gasolinera segura, que suele ser también sin agua ni tiendas). A ${fmt(N.kmDay)} km/día de media del escenario son ${N.days - 1} días + 1 de margen. Agua: ${N.occ} personas × ${fmt(N.pp, 1)} l × ${N.days} días. ${+S.vehicle.waterPP ? 'Litros por persona y día: los tuyos.' : html`Litros por persona y día: mínimo de <a href="${WATER_SRC.url}" target="_blank" rel="noopener">${WATER_SRC.name}</a> (tipo ${WATER_SRC.type}); en calor de desierto bebe más y pon tu cifra.`}</p>`;
 }
 
-/** Consumo real medido con los repostajes de Gastos frente al que usa el cálculo. */
+/**
+ * Consumo real medido con los repostajes del diario activo frente al que usa el cálculo. Solo ese diario:
+ * dos viajes o dos vehículos tienen cuentakilómetros que no se pueden mezclar (como en Hoy y Diario).
+ */
 function realBlock(V) {
-  const C = realConsumption(S.expenses), load = +V.load || 1;
+  const J = journal(), C = realConsumption(entriesOf(J.id)), load = +V.load || 1;
   const model = t => V.cons * (V.factors[t] || 1) * load;
-  return html`<h2>Consumo real</h2>
+  return html`<h2>Consumo real <span class="small muted">· ${J.name}</span></h2>
   ${!C.overall ? html`<p class="small muted">Aún no hay datos: en Gastos apunta cada repostaje con litros, km del cuentakilómetros y si llenaste. Con dos llenos seguidos sale tu consumo real; si indicas el terreno, también por terreno.</p>` : html`
   <div class="kpis">${kpi(fmt(C.overall.l100, 1) + ' l/100', `real en ${fmt(C.overall.km)} km`)}${kpi(fmt(V.cons, 1) + ' l/100', 'referencia del vehículo')}</div>
   ${Object.keys(C.byTerrain).length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Terreno</th><th class="n">Real</th><th class="n">Cálculo</th><th class="n">km</th><th></th></tr></thead><tbody>
