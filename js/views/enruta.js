@@ -5,9 +5,9 @@ import {S, TERRAINS, scn, cname, journal} from '../model.js';
 import {compute} from '../calc.js';
 import {checklist} from '../formalities.js';
 import {tripDue} from '../maint.js';
-import {stationFor, MONTHS} from '../climate.js';
+import {stationFor, monthPower, muggy, days, MONTHS} from '../climate.js';
 import {daysOf, entriesOf} from '../journal.js';
-import {kpi, options} from '../components.js';
+import {kpi, options, link} from '../components.js';
 import {on, commit} from '../events.js';
 import {fmt} from '../util.js';
 import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow} from '../trip.js';
@@ -28,6 +28,14 @@ function where(R, P) {
   // sin tramo elegido con cuentakilómetros, se cuenta desde la salida
   const from = P.odo > 0 ? P : P.i ? {i: P.i} : {i: 0, odo: startOdo(daysOf(journal().id), S.settings.start)?.odo};
   return {...position(R.legs, from, now), now, from};
+}
+
+/** Clima normal del mes en la estación del tramo: temperaturas de la estación y el resto de NASA POWER (estimado). */
+function climateNow(st, m) {
+  const p = monthPower(st, m);
+  return html`<h2>Clima en ${st.name} (${MONTHS[m]})</h2><p>Máx. media ${fmt(st.tmax[m], 1)} °C · mín. media ${fmt(st.tmin[m], 1)} °C${p ? html`<br>
+    Lluvia ${days(p.rdays)} (${fmt(p.prcp)} mm) · viento ${fmt(p.wind)} km/h, fuerte ${days(p.wdays)} · sol ${fmt(p.sun, 1)} h pico (${fmt(p.wh100)} Wh por 100 W de placa)${muggy(p.hi, p.t) ? html` · <b>bochorno: se sienten ${fmt(p.hi, 1)} °C</b>` : ''}
+    <span class="small muted">(${link(st.power.url, st.power.source_name)}, estimado)</span>` : ''}</p>`;
 }
 
 export function view() {
@@ -63,7 +71,7 @@ export function view() {
   <h2>Mantenimiento</h2>
   ${!V.maint?.tasks?.length || V.maint.odo == null ? html`<p class="muted">Apunta los km y el último cambio de cada tarea en <a href="#mantenimiento">Mantenimiento</a>.</p>`
     : T.maint.length || T.overdue.length ? html`<ul class="dense">${T.overdue.map(x => html`<li class="bad">Pasado: ${x.t.name.split(':')[0]}</li>`)}${T.maint.map(x => html`<li>${x.inKm <= 0 ? 'Ahora' : `En ${fmt(x.inKm)} km`}: ${x.t.name.split(':')[0]}</li>`)}</ul>` : html`<p class="muted">Nada pendiente en lo que queda de viaje.</p>`}
-  ${st ? html`<h2>Clima en ${st.name} (${MONTHS[month]})</h2><p>Máx. media ${fmt(st.tmax[month], 1)} °C · mín. media ${fmt(st.tmin[month], 1)} °C</p>` : ''}`;
+  ${st ? climateNow(st, month) : ''}`;
 }
 
 /** Los siguientes sitios útiles de OpenStreetMap por delante, con sus filtros plegados. */

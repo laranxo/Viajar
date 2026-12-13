@@ -1,6 +1,6 @@
 # Genera data/db.json: base de datos del planificador overland (Norte de África)
 # Cada dato lleva fuente, URL, fecha de consulta, tipo de fuente (A-F), fiabilidad y estado.
-import json, sys, datetime
+import json, os, sys, datetime
 import talleres  # recambios Iveco y talleres por país (tools/talleres.py)
 HOY = "2026-12-12"
 OUT = sys.argv[1]
@@ -38,6 +38,7 @@ SRC = {
  "hubb_fuel": ("Horizons Unlimited – Fuel stations Atlantic Highway and Mauritania (6-16 mar 2020)", "https://www.horizonsunlimited.com/hubb/north-africa/fuel-stations-atlantic-highway-mauritania-100683", "E"),
  "so_tin": ("Sahara Overland – Trans Sahara: Tindouf Route (act. 02-09-2026)", "https://sahara-overland.com/routes/trans-sahara-tindouf-route/", "E"),
  "wp_clim": ("Wikipedia – tablas climáticas de cada ciudad (normales 1991-2020 de NOAA/OMM salvo indicación)", "https://en.wikipedia.org/wiki/Tozeur#Climate", "B"),
+ "nasa_power": ("NASA POWER – datos diarios 1991-2020 (MERRA-2 y CERES, cuadrícula de unos 50 km): lluvia, viento, sol y punto de rocío", "https://power.larc.nasa.gov/docs/services/api/temporal/daily/", "B"),
  "brit_harm": ("Encyclopaedia Britannica – Harmattan", "https://www.britannica.com/science/harmattan", "B"),
  "bladi_fx": ("Bladi.net – Morocco's currency rules for travelers (14-06-2025)", "https://en.bladi.net/morocco-currency-rules-what-travelers-need-know-about-bringing-money-and-out%2C115245.html", "E"),
  "gov_tn": ("GOV.UK – Tunisia entry requirements (act. 24-07-2026)", "https://www.gov.uk/foreign-travel-advice/tunisia/entry-requirements", "A"),
@@ -472,17 +473,28 @@ seasons = [
 ]
 
 # ---------- Seguridad (MAEC) y países de Europa (Italia, Balcanes, Turquía) ----------
-sys.path.insert(0, __import__("os").path.dirname(__import__("os").path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from seguridad import SAFETY
 import db_europa
 safety = dict(SAFETY)
 db_europa.add(globals())
 
-db = {"meta":{"version":"2026-12-12.5","generated":HOY,"region":"Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+# Lluvia, viento, sol y punto de rocío de NASA POWER (tools/clima.py, lo descarga el workflow «Clima»).
+# Es un modelo de cuadrícula, no la estación: fiabilidad media, y la app lo dice.
+_pw_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "clima_power.json")
+if os.path.exists(_pw_path):
+    _pw = json.load(open(_pw_path, encoding="utf-8"))
+    for s in climate:
+        x = _pw["stations"].get(s["id"])
+        if x and x["at"] == f"{s['lat']},{s['lon']}":
+            s["power"] = {"source": "nasa_power", "source_name": "NASA POWER (" + _pw["period"] + ", cuadrícula de unos 50 km)",
+                          "url": _pw["url"], "period": _pw["period"], "consulted": _pw["generated"], "reliability": "media",
+                          **{k: x[k] for k in ("prcp", "rdays", "wind", "wdays", "sun", "td")}}
+
+db = {"meta":{"version":"2026-12-13.1","generated":HOY,"region":"Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
-import os
 if os.path.exists(OUT):
     prev = json.load(open(OUT))
     for k, v in prev.items():

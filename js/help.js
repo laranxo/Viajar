@@ -34,9 +34,9 @@ export const HELP = {
     tour: 'presupuesto'
   },
   calendario: {
-    what: 'Fechas de entrada y salida de cada país según la fecha de salida y los días por país, con los límites de visado e importación del vehículo, y el clima que tendrás en esas fechas (calor, frío, harmattan).',
-    steps: ['Pon la fecha de salida.', 'Ajusta los días por país en la pestaña Ruta.', 'Comprueba que no pasas de los días máximos (en rojo).', 'Mira «Clima en tus fechas»: ⚠ calor de 35 °C o más (rojo desde 40 °C) y ❄ noches de 3 °C o menos. Prueba otras fechas de salida para encontrar la mejor época.'],
-    tips: ['Si un país aparece dos veces (ida y vuelta), sus días se reparten a partes iguales.', 'Son medias de muchos años, no una previsión: antes de cada etapa mira la previsión real.'],
+    what: 'Fechas de entrada y salida de cada país según la fecha de salida y los días por país, con los límites de visado e importación del vehículo, y el clima que tendrás en esas fechas: calor, frío, lluvia, viento, sol para las placas, bochorno y harmattan.',
+    steps: ['Pon la fecha de salida.', 'Ajusta los días por país en la pestaña Ruta.', 'Comprueba que no pasas de los días máximos (en rojo).', 'Mira «Clima en tus fechas»: ⚠ calor de 35 °C o más (rojo desde 40 °C) y ❄ noches de 3 °C o menos. Prueba otras fechas de salida para encontrar la mejor época.', 'Lluvia: días con 1 mm o más y litros por m² del mes. En zona seca pocos días bastan para que un cauce (oued) baje de golpe; con muchos días las pistas se embarran.', 'Viento: media del mes y días de viento fuerte (39 km/h o más). En un vehículo alto empuja de lado y sube el gasto de gasóleo.', 'Sol: horas de sol pico (kWh/m² al día) y lo que daría cada 100 W de placa solar, contando un 25 % de pérdidas.', 'Bochorno: índice de calor, cómo se siente la máxima con la humedad. Solo aparece cuando pasa de 32 °C y supera a la temperatura (en el desierto seco no pasa).'],
+    tips: ['Si un país aparece dos veces (ida y vuelta), sus días se reparten a partes iguales.', 'Son medias de muchos años, no una previsión: antes de cada etapa mira la previsión real.', 'Máximas y mínimas vienen de la estación; lluvia, viento, sol y bochorno, de NASA POWER, un modelo con cuadrícula de unos 50 km (fiabilidad media): en la costa y la montaña puede fallar más.'],
     tour: null
   },
   fronteras: {
