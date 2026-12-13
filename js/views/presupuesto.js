@@ -6,7 +6,8 @@ import {compute} from '../calc.js';
 import {kpi, warnings, field, sourcesTable} from '../components.js';
 import {on, commit, setNum} from '../events.js';
 import {HYP as HYP_RULES} from '../valid.js';
-import {eur, sum} from '../util.js';
+import {sum} from '../util.js';
+import {eur} from '../money.js';
 
 const PARAMS = [['maintKm', 'Mantenimiento (€/km)'], ['healthDay', 'Seguro médico por persona y día (€)'], ['bankPct', 'Comisiones bancarias y cambio (%)'],
   ['contingency', 'Imprevistos fijos (€)'], ['budget', 'Dinero disponible (€)']];
@@ -38,9 +39,9 @@ export function view() {
     ${field('dzEscort', 'Escolta de agencia en Argelia', st.dzEscort ? '1' : '0', 'select', [['1', 'Incluir'], ['0', 'No incluir']], 'data-ch="escort"')}
   </div>
   <h2>Por país (probable) ${hq('presupuesto.paises')}</h2>
-  <div class="scroll"><table class="stack"><thead><tr><th>País</th><th class="n">Días</th><th class="n">Total</th><th class="n">€/día</th><th>Mayor</th></tr></thead><tbody>
+  <div class="scroll"><table class="stack"><thead><tr><th>País</th><th class="n">Días</th><th class="n">Total</th><th class="n">Por día</th><th>Mayor</th></tr></thead><tbody>
   ${Object.entries(R.byCountry).map(([c, o]) => { const t = sum(Object.values(o)), top = Object.keys(o).sort((a, b) => o[b] - o[a])[0];
-    return html`<tr><td>${cname(c)}</td><td class="n">${R.days[c] ?? '—'}</td><td class="n">${eur(t)}</td><td class="n">${R.days[c] ? eur(t / R.days[c]) : '—'}</td><td>${CATS[top]}</td></tr>`; })}
+    return html`<tr><td>${cname(c)}</td><td class="n">${R.days[c] ?? '—'}</td><td class="n">${eur(t, 0, c)}</td><td class="n">${R.days[c] ? eur(t / R.days[c], 0, c) : '—'}</td><td>${CATS[top]}</td></tr>`; })}
   </tbody></table></div>
   <h2>Garantías (no son gasto) ${hq('presupuesto.garantias')}</h2>
   <p>${R.visited.includes('EG') ? 'Egipto: Carnet de Passage, garantía que puede llegar al 200 % del valor del vehículo (Overlanding Association, 2019; verificar).' : 'Ninguna en esta ruta según los datos actuales.'}</p>

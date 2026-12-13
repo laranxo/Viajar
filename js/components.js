@@ -1,12 +1,17 @@
 // Piezas de interfaz reutilizables.
 import {html, raw} from './html.js';
 import {CATS, DB, S, allPlaces, cname, doubt} from './model.js';
-import {eur, fmt, uid} from './util.js';
+import {fmt, uid} from './util.js';
+import {eur} from './money.js';
 import {hq} from './helpitems.js';
 import {feedbackBtn} from './feedback.js';
 
 export const badge = s => html`<span class="st st-${s}">${s}</span>`;
-export const kpi = (value, label) => html`<div class="kpi"><b>${value}</b><span>${label}</span></div>`;
+/** Cifra destacada; lo que va entre paréntesis en tu moneda («(≈ 57 USD)», js/money.js) sale debajo, más pequeño. */
+export const kpi = (value, label) => {
+  const [main, ref] = typeof value === 'string' ? value.split(/ (?=\(≈ )/) : [value];
+  return html`<div class="kpi"><b>${main}${ref ? html`<small class="ref">${ref}</small>` : ''}</b><span>${label}</span></div>`;
+};
 export const link = (url, text) => /^https:\/\//.test(url || '') ? html`<a href="${url}" target="_blank" rel="noopener">${text}</a>` : html`${text}`;
 
 /**

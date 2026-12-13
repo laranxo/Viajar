@@ -2,7 +2,7 @@
 // Se genera con los datos de cada país (visado, importación del vehículo, seguro, divisas) y del paso fronterizo.
 import {S, DB, datum, val, cname, isEurope, scn} from './model.js';
 import {insuranceCost} from './calc.js';
-import {fmt} from './util.js';
+import {eur, two} from './money.js';
 
 const text = id => { const d = datum(id); return d && d.status !== 'pendiente' && d.value != null && d.value !== '' ? d : null; };
 const src = d => d ? {name: d.source_name, url: d.url, status: d.status} : null;
@@ -34,13 +34,13 @@ export function steps(x, st = S.settings) {
   // entrada
   if (!isEurope(x.to) && DB.countries[x.to]) {
     const visa = text(`${x.to}.visados.visado.${nat}`), cost = text(`${x.to}.visados.coste.${nat}`);
-    push('pol_in', 'Policía', `Entrada en ${cname(x.to)}: pasaporte${visa ? ' · ' + visa.value : ''}`, cost && cost.value ? `Coste: ${fmt(cost.value)} ${cost.currency || '€'} por persona, normalmente en efectivo.` : '', visa);
+    push('pol_in', 'Policía', `Entrada en ${cname(x.to)}: pasaporte${visa ? ' · ' + visa.value : ''}`, cost && cost.value ? `Coste: ${two(cost.value, cost.currency || 'EUR', 0, x.to)} por persona, normalmente en efectivo.` : '', visa);
     const imp = text(`${x.to}.aduanas.importacion`), cpd = text(`${x.to}.aduanas.cpd`), adc = text(`${x.to}.aduanas.coste`);
-    push('adu_in', 'Aduana', `Importación temporal del vehículo${imp ? ': ' + imp.value : ' (datos pendientes)'}`, [adc && adc.value ? `Coste: ${fmt(adc.value)} ${adc.currency || '€'}.` : '', imp?.notes || ''].filter(Boolean).join(' '), imp);
+    push('adu_in', 'Aduana', `Importación temporal del vehículo${imp ? ': ' + imp.value : ' (datos pendientes)'}`, [adc && adc.value ? `Coste: ${two(adc.value, adc.currency || 'EUR', 0, x.to)}.` : '', imp?.notes || ''].filter(Boolean).join(' '), imp);
     if (cpd && /necesari/i.test(cpd.value) && !/^no/i.test(cpd.value)) push('cpd', 'Aduana', `Carnet de Passage (CPD): ${cpd.value}`, cpd.notes, cpd);
     const ins = insuranceCost(x.to, 1, st);
     if (ins.how === 'carta verde') push('seg', 'Seguro', `Carta Verde con «${x.to}» sin tachar (llévala impresa)`);
-    else push('seg', 'Seguro', `Comprar el seguro fronterizo${ins.eur != null ? ` (≈ ${fmt(ins.eur)} € el primer periodo)` : ' (precio pendiente)'}`, ins.cv ? 'Si tu Carta Verde cubre este país, márcalo en Presupuesto y no hace falta.' : 'La Carta Verde no vale en este país.', text(`${x.to}.seguros.coste`) || text(`${x.to}.seguros.carta_verde`));
+    else push('seg', 'Seguro', `Comprar el seguro fronterizo${ins.eur != null ? `: ${eur(ins.eur, 0, x.to)} el primer periodo` : ' (precio pendiente)'}`, ins.cv ? 'Si tu Carta Verde cubre este país, márcalo en Presupuesto y no hace falta.' : 'La Carta Verde no vale en este país.', text(`${x.to}.seguros.coste`) || text(`${x.to}.seguros.carta_verde`));
     const fx = text(`${x.to}.economia.divisas`), fxn = text(`${x.to}.economia.fx_nota`);
     const cur = DB.countries[x.to].cur, fxDetail = [fx?.value, fxn?.value].filter(Boolean).join('. ');
     if (cur !== 'EUR') push('fx_in', 'Dinero', `Cambiar dinero a ${cur} y guardar los recibos`, fxDetail, fx || fxn);

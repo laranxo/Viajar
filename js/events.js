@@ -1,10 +1,11 @@
-// Eventos declarativos: en el HTML, data-act="nombre" (clic), data-ch="nombre" (cambio) y data-sub="nombre" (formulario).
+// Eventos declarativos: en el HTML, data-act="nombre" (clic), data-ch="nombre" (cambio), data-in="nombre" (cada tecla)
+// y data-sub="nombre" (formulario).
 // Cada pantalla registra sus manejadores con on(); main.js los despacha.
 import {save, applyUserEdits} from './model.js';
 import {checkNum} from './valid.js';
 import {toast} from './util.js';
 
-const handlers = {click: {}, change: {}, submit: {}};
+const handlers = {click: {}, change: {}, input: {}, submit: {}};
 export function on(type, name, fn) {
   if (handlers[type][name]) throw new Error(`Manejador duplicado: ${type}/${name}`);
   handlers[type][name] = fn;

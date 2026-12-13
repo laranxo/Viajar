@@ -16,7 +16,6 @@ export const fmt = (n, d = 0) => {
   const x = Math.abs(n) < 0.5 * 10 ** -d ? 0 : Number(n);
   return (NF[d] ??= new Intl.NumberFormat('es-ES', {minimumFractionDigits: d, maximumFractionDigits: d})).format(x);
 };
-export const eur = (n, d = 0) => n == null || isNaN(n) ? '—' : fmt(n, d) + ' €';
 
 /** Fecha local de hoy en formato AAAA-MM-DD. */
 export const today = () => {

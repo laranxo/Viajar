@@ -5,7 +5,8 @@ import {S, DB, scn, newScenario} from '../model.js';
 import {compute, sensitivity} from '../calc.js';
 import {bars} from '../components.js';
 import {on, commit} from '../events.js';
-import {eur, fmt, uid, toast, shortName} from '../util.js';
+import {fmt, uid, toast, shortName} from '../util.js';
+import {eur} from '../money.js';
 
 const ROWS = [
   ['Coste total', R => R.total], ['Por persona', R => R.total / R.occ], ['Por día', R => R.total / R.totalDays],

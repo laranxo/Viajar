@@ -6,7 +6,8 @@ import {money, entriesOf} from '../journal.js';
 import {compute} from '../calc.js';
 import {kpi, costBars, warnings} from '../components.js';
 import {drawRoute, loadWorld} from '../mapsvg.js';
-import {eur, fmt, sum, $} from '../util.js';
+import {fmt, sum, $} from '../util.js';
+import {eur} from '../money.js';
 
 export function view() {
   const sc = scn(); if (!sc) return html`<p>No hay escenarios.</p>`;

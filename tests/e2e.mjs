@@ -794,6 +794,27 @@ try {
     assert.doesNotMatch(await page.textContent('main'), /No hay datos de visado/);
   });
 
+  await ok('tu moneda: paréntesis en las cifras, conversión al apuntar y calculadora de cambio', async () => {
+    await go('hoy');
+    await page.selectOption('#q_cur', 'MAD'); await page.fill('#q_amt', '110');
+    assert.match(await page.textContent('#qf [data-conv=out]'), /^≈ [\d,]+ €$/, 'al escribir sale en euros');
+    await page.click('#qf [data-act=calcFrom]'); await page.waitForTimeout(300);
+    assert.ok(await page.locator('#fxcalc[open]').count(), 'la calculadora se abre');
+    assert.equal(await page.inputValue('#cx_amt'), '110');
+    assert.match(await page.textContent('#cx_out'), /110,00 MAD = [\d,]+ €/);
+    await page.click('[data-act=calcSwap]'); await page.fill('#cx_amt', '10'); await page.waitForTimeout(200);
+    assert.match(await page.textContent('#cx_out'), /10,00 € = [\d,]+ MAD/);
+    assert.equal(await page.locator('#fxcalc .fxq > div').count(), 8, 'tabla rápida');
+    // con el dólar como tu moneda (cambio puesto a mano: la prueba no tiene red), las cifras en euros llevan su paréntesis
+    await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.live.fx.USD = {rate: 1.1, date: '2026-12-13', src: 'Prueba', url: ''}; await save(); });
+    await go('ajustes');
+    await page.selectOption('select[data-ch=homeCur]', 'USD'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /1 € = 1,1000 USD · Prueba/);
+    await go('panel');
+    assert.match(await page.textContent('main'), /€ \(≈ [\d.]+ USD\)/);
+    await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.homeCur = 'EUR'; delete S.live.fx.USD; await save(); });
+  });
+
   await ok('Ruta › Lugar nuevo admite latitud o longitud 0', async () => {
     await go('ruta');
     await page.fill('#pn', 'Meridiano'); await page.fill('#pla', '35'); await page.fill('#plo', '0');
