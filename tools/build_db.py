@@ -504,6 +504,15 @@ db_europa.add(globals())
 _pw_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "clima_power.json")
 if os.path.exists(_pw_path):
     _pw = json.load(open(_pw_path, encoding="utf-8"))
+    # Estaciones nuevas (tools/estaciones.py): máximas y mínimas de su tabla de Wikipedia, si el workflow la encontró.
+    # Sin periodo de normales en la tabla, fiabilidad media.
+    from estaciones import STATIONS
+    for id_, name, c, lat, lon, _page in STATIONS:
+        w = _pw["stations"].get(id_, {}).get("wiki")
+        if w and not any(s["id"] == id_ for s in climate):
+            per = w["period"] or "periodo no indicado"
+            climate.append(cl(id_, name, c, lat, lon, w["tmax"], w["tmin"], per + (", " + w["location"] if w["location"] else ""),
+                              w["url"], "alta" if w["period"] else "media", w["location"]))
     for s in climate:
         x = _pw["stations"].get(s["id"])
         if x and x["at"] == f"{s['lat']},{s['lon']}":
@@ -533,7 +542,7 @@ forum = {"url":"https://overlanders.discourse.group","name":"Foro Overlanders","
 # Correo al que la app manda ideas, fallos y datos erróneos (además de la categoría «ideas» del foro). Vacío = solo foro.
 feedback = {"email":"viajar.overland@gmail.com"}
 
-db = {"meta":{"version":"2026-12-13.32","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-14.1","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"forum":forum,"feedback":feedback}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
