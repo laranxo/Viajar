@@ -1,0 +1,72 @@
+// Menú a medida (pedido por Manu el 2026-12-13): cada uno quita del menú las pantallas que no usa, con un perfil
+// (Planificar desde casa, De viaje, Solo gastos) o casilla a casilla en Ajustes › Menú. Ocultar solo quita del menú:
+// los datos y los cálculos siguen igual, y una pantalla oculta se abre igual desde un enlace o un tutorial.
+import {html} from './html.js';
+import {t} from './i18n.js';
+import {hq} from './helpitems.js';
+import {S} from './model.js';
+import {on, commit} from './events.js';
+import {SECTIONS, HEADER, tabLabel, secLabel} from './nav.js';
+
+/** Siempre en el menú: el inicio (y destino de un enlace roto), Ajustes (desde donde se vuelve a mostrar todo) y la ayuda. */
+export const FIXED = ['panel', 'ajustes', 'guia', 'ayuda'];
+/** Pantallas que se pueden quitar, en el orden del menú. */
+export const OPTIONAL = [...SECTIONS, HEADER].flatMap(s => s.tabs).filter(x => !FIXED.includes(x));
+
+/** Perfiles: lo que dejan a la vista además de las fijas. Elegir uno solo marca las casillas. Nombre: menu.p.<id>. */
+export const PROFILES = {
+  todo: OPTIONAL,
+  casa: ['mapa', 'ruta', 'calendario', 'escenarios', 'presupuesto', 'vehiculo', 'combustible', 'paises', 'datos', 'foro'],
+  viaje: ['mapa', 'hoy', 'enruta', 'diario', 'fronteras', 'papeles', 'gastos', 'presupuesto', 'mantenimiento', 'foro'],
+  gastos: ['hoy', 'diario', 'gastos', 'presupuesto']
+};
+/** Pantallas que oculta un perfil. */
+export const profileHidden = id => OPTIONAL.filter(x => !PROFILES[id].includes(x));
+
+/** Pantallas ocultas (S.settings.hiddenTabs; se guarda lo oculto para que las pantallas nuevas salgan solas). */
+export const hiddenTabs = (st = S.settings) => new Set((st.hiddenTabs || []).filter(x => OPTIONAL.includes(x)));
+/** Perfil que corresponde a lo oculto, o 'medida' si se tocó alguna casilla suelta. */
+export function profileOf(hidden = hiddenTabs()) {
+  return Object.keys(PROFILES).find(id => { const h = profileHidden(id); return h.length === hidden.size && h.every(x => hidden.has(x)); }) || 'medida';
+}
+
+// i18n: claves menu.warn.*
+/** Avisos de lo que deja de apuntarse al ocultar pantallas donde se escriben datos que usan otras. */
+export function menuWarnings(hidden = hiddenTabs()) {
+  const w = [];
+  if (hidden.has('mapa') && hidden.has('ruta')) w.push('menu.warn.route');
+  if (hidden.has('hoy')) w.push('menu.warn.hoy');
+  if (hidden.has('vehiculo')) w.push('menu.warn.veh');
+  if (hidden.has('gastos') && hidden.has('hoy') && !hidden.has('combustible')) w.push('menu.warn.gastos');
+  return w;
+}
+
+/** Tarjeta de Ajustes › Menú: perfil y una casilla por pantalla, agrupadas por sección. */
+export function menuCard() {
+  const hidden = hiddenTabs(), prof = profileOf(hidden);
+  const box = x => html`<label class="btn sm"><input type="checkbox" data-ch="menuTab" data-tab="${x}" ${hidden.has(x) ? '' : 'checked'}> ${tabLabel(x)}</label>`;
+  const group = (name, tabs) => tabs.some(x => OPTIONAL.includes(x))
+    ? html`<p class="small"><b>${name}</b></p><div class="btns">${tabs.filter(x => OPTIONAL.includes(x)).map(box)}</div>` : '';
+  return html`<h2>${t('menu.title')} ${hq('ajustes.menu')}</h2>
+  <div class="card">
+    <div class="seg" role="group" aria-label="${t('menu.profile')}">${[...Object.keys(PROFILES), ...(prof === 'medida' ? ['medida'] : [])].map(id =>
+      html`<button data-act="menuProfile" data-p="${id}" aria-pressed="${id === prof}" ${id === 'medida' ? 'disabled' : ''}>${t(`menu.p.${id}`)}</button>`)}</div>
+    ${SECTIONS.map(s => group(`${s.icon} ${secLabel(s)}`, s.tabs))}${group(t('menu.header'), HEADER.tabs)}
+    ${menuWarnings(hidden).map(k => html`<p class="warn small">${t(k)}</p>`)}
+    <p class="small muted">${t('menu.note')}</p>
+  </div>`;
+}
+
+/** Marca para la Ayuda completa de una pantalla quitada del menú. */
+export const hiddenMark = tab => hiddenTabs().has(tab) ? ` · ${t('menu.hiddenMark')}` : '';
+/** Marca para un tutorial que pasa por pantallas quitadas del menú (el tutorial las abre igual). */
+export const tourMark = steps => steps.some(s => hiddenTabs().has(s.tab)) ? ` · ${t('menu.tourHidden')}` : '';
+
+/** Franja de una pantalla oculta abierta desde un enlace: dice que está oculta y deja volver a mostrarla. */
+export const hiddenNote = tab => hiddenTabs().has(tab)
+  ? html`<p class="warn small">${t('menu.hiddenHere')} <button class="sm" data-act="menuShow" data-tab="${tab}">${t('menu.show')}</button></p>` : '';
+
+const setHidden = list => { S.settings.hiddenTabs = OPTIONAL.filter(x => list.has(x)); return commit(); };
+on('click', 'menuProfile', el => PROFILES[el.dataset.p] && setHidden(new Set(profileHidden(el.dataset.p))));
+on('change', 'menuTab', el => { const h = hiddenTabs(); h[el.checked ? 'delete' : 'add'](el.dataset.tab); return setHidden(h); });
+on('click', 'menuShow', el => { const h = hiddenTabs(); h.delete(el.dataset.tab); return setHidden(h); });
