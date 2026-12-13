@@ -552,7 +552,7 @@ try {
             if (hl) { // el principio del control (30 px o todo si es más bajo) a la vista y sin tapar
               const r = hl.getBoundingClientRect(), end = r.top + Math.min(r.height, 30);
               if (r.top < -1 || end > innerHeight + 1) err.push('control fuera');
-              if (Math.min(box.bottom, end) - Math.max(box.top, r.top) > 1) err.push('la burbuja tapa el control');
+              if (Math.min(box.bottom, end) - Math.max(box.top, r.top) > 1) err.push(`la burbuja tapa el control (burbuja ${Math.round(box.top)}-${Math.round(box.bottom)}, control ${Math.round(r.top)}-${Math.round(r.bottom)}, cabecera ${document.querySelector('header').offsetHeight} px, página ${document.documentElement.scrollHeight} px)`);
             }
             if (err.length) out.push(`${k} ${i + 1}: ${err.join(', ')}`);
             document.querySelector(i < t.steps.length - 1 ? '[data-tour=next]' : '[data-tour=x]').click();
@@ -649,6 +649,7 @@ try {
     assert.match(real, /^https:\/\//, 'la base trae la dirección del foro');
     await setUrl(''); await page.click('#secs a:nth-child(5)'); await page.waitForTimeout(250);
     assert.ok(!(await page.$$eval('#tabs a', a => a.map(x => x.textContent))).includes('Foro'), 'sin dirección no sale en el menú');
+    assert.ok(await page.locator('#forumBtn').isHidden(), 'ni el botón 💬');
     await go('foro'); assert.match(await page.textContent('main'), /todavía no está abierto/);
     // imitación del listado incrustable de Discourse: avisa de su altura al marco como lo hace el real
     await page.route(FORO + '/embed/topics**', r => r.fulfill({contentType: 'text/html', body:
@@ -662,6 +663,17 @@ try {
       await page.setViewportSize({width: 400, height: 850});
       assert.equal(await page.getAttribute('main a.pri', 'href'), FORO, 'sin barra final');
       assert.equal(await page.getAttribute('main a[href$="/privacy"]', 'target'), '_blank');
+      // botón 💬 de la cabecera desde otra pantalla, y enlace a la categoría del tema
+      await go('fronteras');
+      assert.ok(await page.locator('#forumBtn').isVisible());
+      assert.equal(await page.getAttribute('main .ask-forum a', 'href'), FORO + '/c/fronteras-y-papeles/5');
+      // instalada: el foro se abre en la misma ventana (Android e iOS lo ponen encima de la app)
+      await page.evaluate(async () => { Object.defineProperty(navigator, 'standalone', {value: true, configurable: true}); (await import('./js/events.js')).render(); });
+      assert.equal(await page.getAttribute('main .ask-forum a', 'target'), null);
+      await page.evaluate(async () => { delete navigator.standalone; (await import('./js/events.js')).render(); });
+      assert.equal(await page.getAttribute('main .ask-forum a', 'target'), '_blank');
+      await page.click('#forumBtn'); await page.waitForTimeout(300);
+      assert.equal(await page.evaluate(() => location.hash), '#foro');
       const src = await page.getAttribute('iframe.forum-list', 'src');
       assert.match(src, /^https:\/\/foro\.example\/embed\/topics\?discourse_embed_id=de-viajar&/);
       await page.waitForFunction(() => document.querySelector('iframe.forum-list')?.style.height === '640px', null, {timeout: 3000});

@@ -1,5 +1,6 @@
 // Mantenimiento: cuentakilómetros, plan del fabricante, estado de cada tarea, recambios para el viaje y talleres por país.
 import {html} from '../html.js';
+import {askForum} from '../forum.js';
 import {S, scn} from '../model.js';
 import {compute} from '../calc.js';
 import {options} from '../components.js';
@@ -46,7 +47,8 @@ export function view() {
   <div class="row tight"><button class="sm" data-act="mAdd">Añadir tarea propia</button></div>
   ${PLANS[m.plan] ? html`<p class="small muted">Intervalos del manual Iveco Eurocargo 4x4 «Programa de mantenimiento», pág. 3; tareas de cada servicio, págs. 5-6. Para «Tiempo libre/autobús» con uso ligero todo terreno el manual indica el plan H (pág. 4). ${PLANS[m.plan].note || ''} Primer MI del plan: a los ${fmt(PLANS[m.plan].first || 0)} km.</p>` : ''}
   ${m.plan === 'generico' ? html`<div class="warn info">Plan orientativo: intervalos habituales supuestos, no los del fabricante. Cámbialos por los del manual de tu vehículo; con polvo, calor o pistas, acórtalos.</div>` : ''}` : ''}
-  ${workshopsView()}`;
+  ${workshopsView()}
+  ${askForum('vehiculo')}`;
 }
 
 const task = id => S.vehicle.maint.tasks.find(t => t.id === id);

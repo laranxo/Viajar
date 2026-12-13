@@ -510,9 +510,16 @@ if os.path.exists(_pw_path):
 
 # ---------- Foro de la comunidad (Discourse) ----------
 # Dirección del foro: la app enseña la pestaña Foro solo si hay url (https). Cambiarla aquí basta para mover el foro.
-forum = {"url":"https://overlanders.discourse.group","name":"Foro Overlanders","platform":"Discourse"}
+# categories: a qué categoría lleva «Preguntar en el foro» en cada pantalla: dirección /c/<slug>/<id> (leídas de /categories.json el 2026-12-13).
+forum = {"url":"https://overlanders.discourse.group","name":"Foro Overlanders","platform":"Discourse",
+         "categories":{"noticias":{"slug":"noticias-de-ruta","id":4,"name":"Noticias de ruta"},
+                       "fronteras":{"slug":"fronteras-y-papeles","id":5,"name":"Fronteras y papeles"},
+                       "dormir":{"slug":"donde-dormir-y-servicios","id":6,"name":"Dónde dormir y servicios"},
+                       "vehiculo":{"slug":"vehiculo-mecanica-y-equipamiento","id":7,"name":"Vehículo, mecánica y equipamiento"},
+                       "rutas":{"slug":"rutas-y-diarios","id":8,"name":"Rutas y diarios"},
+                       "ideas":{"slug":"ideas-app-viajar","id":9,"name":"Ideas para la app Viajar"}}}
 
-db = {"meta":{"version":"2026-12-13.20","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-13.21","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"forum":forum}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
