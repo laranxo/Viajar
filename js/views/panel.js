@@ -27,8 +27,8 @@ export function view() {
     ${kpi(`${eur(lo)} – ${eur(hi)}`, t('panel.range'))}
     ${budget ? kpi(eur(M.left), M.earned ? t('panel.leftEarned', {j: J.name, budget: eur(budget), earned: eur(M.earned), spent: eur(M.spent)}) : t('panel.left', {j: J.name, budget: eur(budget), spent: eur(M.spent)})) : ''}
   </div>
-  <svg id="map" role="img" aria-label="${t('panel.map')}"></svg>
-  <p class="small muted">${t('panel.map.legend')} ${hq('panel.mapa')}</p>
+  <div class="blk"><svg id="map" role="img" aria-label="${t('panel.map')}"></svg>
+  <p class="small muted">${t('panel.map.legend')} ${hq('panel.mapa')}</p></div>
   <h2>${t('panel.money')} ${hq('panel.dinero')}</h2>${costBars(R.cost)}
   <h2>${t('panel.warnings')} ${hq('panel.avisos')}</h2>${R.warn.length || R.flags.size ? warnings(R) : html`<p class="muted">${t('panel.noWarnings')}</p>`}`;
 }
