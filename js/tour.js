@@ -60,7 +60,7 @@ export const TUTORIALS = {
     {tab: 'diario', sel: '[data-act=jXlsx]', text: 'Descarga todo en Excel para analizarlo a vuestro aire.'}
   ]},
   paises: {title: 'Revisar y corregir datos de un país', steps: [
-    {tab: 'paises', sel: 'select', text: 'Elige el país.'},
+    {tab: 'paises', sel: 'select[data-ch=country]', text: 'Elige el país.'},
     {tab: 'paises', sel: '.st', text: 'Cada dato lleva estado (confirmado, estimado, contradictorio, pendiente o usuario), fuente y fecha.'},
     {tab: 'paises', sel: 'details summary', text: 'Si tienes un dato mejor, «Corregir con dato propio». El original se conserva y puedes volver a él.'}
   ]},
@@ -70,7 +70,7 @@ export const TUTORIALS = {
   ]}
 };
 
-let state = null;
+let state = null, watch = null, queued = false;
 
 /** Empieza un tutorial por su nombre. */
 export function startTour(name) {
@@ -81,14 +81,19 @@ export function startTour(name) {
 
 export const tourActive = () => !!state;
 
-/** Se llama después de cada dibujado de pestaña para recolocar la burbuja. */
-export function refreshTour() { if (state) requestAnimationFrame(place); }
+/** Recoloca la burbuja en el siguiente fotograma (una vez aunque se pida varias): tras dibujar, girar o cambiar el contenido. */
+export function refreshTour() {
+  if (!state || queued) return;
+  queued = true;
+  requestAnimationFrame(() => { queued = false; place(); });
+}
 
 function end() {
   state = null;
   document.getElementById('tour')?.remove();
   document.querySelector('.tour-hl')?.classList.remove('tour-hl');
   removeEventListener('resize', refreshTour);
+  watch?.disconnect(); watch = null;
 }
 
 function show() {
@@ -107,6 +112,8 @@ function show() {
     });
     document.body.appendChild(box);
     addEventListener('resize', refreshTour); // al girar el móvil o cambiar la barra del navegador, recolocar
+    // si la pantalla cambia de alto después de dibujarse (gráficos, fotos, textos plegados), el control se mueve
+    watch = new ResizeObserver(refreshTour); watch.observe(document.getElementById('main'));
   }
   const last = state.i === t.steps.length - 1;
   box.innerHTML = '';
@@ -146,7 +153,9 @@ function place() {
   const st = TUTORIALS[state.name].steps[state.i], box = document.getElementById('tour');
   document.querySelector('.tour-hl')?.classList.remove('tour-hl');
   const isFixed = e => getComputedStyle(e).position === 'fixed';
-  const el = st.sel ? [...document.querySelectorAll(st.sel)].find(e => e.offsetParent !== null || isFixed(e)) : null;
+  // primero en la pantalla (#main): un selector general como «select» no debe dar con el de la cabecera
+  const pick = root => [...root.querySelectorAll(st.sel)].find(e => e.offsetParent !== null || isFixed(e));
+  const el = st.sel ? pick(document.getElementById('main')) || pick(document) : null;
   const {top: T, bottom: B} = freeBand();
   box.style.maxHeight = Math.round((B - T) * .6) + 'px'; // deja al menos el 40 % para el control; el texto largo se desplaza dentro
   const h = box.offsetHeight, Z = B - T - h - GAP; // Z: alto del hueco para el control
