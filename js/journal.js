@@ -1,20 +1,15 @@
 // Diario de viaje: varios viajes, registro diario (km y pernocta), gastos e ingresos, y análisis.
 // Sin DOM: todo lo que hay aquí se prueba con node --test.
-import {S, CATS, cname} from './model.js';
+import {S, cname} from './model.js';
 import {t, labels} from './i18n.js';
 import {sum, today, uid, fdate, fmt, mapLink} from './util.js';
 import {realConsumption, FUEL_CAT} from './consumo.js';
+import {catName, ownUsed, addOwn} from './cats.js';
 
 export {FUEL_CAT};
 
-export const INCOME_CATS = labels('inc', ['trabajo', 'venta', 'reembolso', 'regalo', 'otros_ing']); // i18n: claves inc.*
 export const PAY = labels('pay', ['efectivo', 'tarjeta', 'transferencia', 'otro']); // i18n: claves pay.*
 export const SLEEP = labels('sleep', ['camping', 'libre', 'area', 'parking', 'alojamiento', 'ferri', 'otro']); // i18n: claves sleep.*
-
-/** Partidas de gasto: las de serie más las tuyas ({id: nombre}). */
-export const expenseCats = st => ({...CATS, ...(st.customCats || {})});
-/** Nombre de la partida de un apunte (gasto o ingreso). */
-export const catName = (e, st) => (e.kind === 'ingreso' ? INCOME_CATS : expenseCats(st))[e.cat] || e.cat;
 
 /** Apuntes y días de un diario. */
 export const entriesOf = id => S.expenses.filter(e => e.journal === id);
@@ -252,9 +247,8 @@ export const defaultCharts = () => [
 /** Paquete de un diario para pasarlo a otro móvil (sin fotos). */
 export function packJournal(id) {
   const j = S.journals.find(x => x.id === id);
-  const E = entriesOf(id), used = new Set(E.map(e => e.cat));
-  const cats = Object.fromEntries(Object.entries(S.settings.customCats || {}).filter(([k]) => used.has(k)));
-  return {type: 'xeito-diario', v: 1, journal: j, days: daysOf(id), entries: E.map(e => ({...e, photo: false})), cats};
+  const E = entriesOf(id), mine = ownUsed(S.settings, E);
+  return {type: 'xeito-diario', v: 1, journal: j, days: daysOf(id), entries: E.map(e => ({...e, photo: false})), cats: mine.gasto, inc: mine.ingreso};
 }
 
 /**
@@ -268,7 +262,8 @@ export function mergeJournal(pkg) {
   const E = (pkg.entries || []).filter(e => !haveE.has(e.id)), D = (pkg.days || []).filter(d => !haveD.has(d.id));
   S.expenses.push(...E.map(e => ({...e, journal: pkg.journal.id})));
   S.days.push(...D.map(d => ({...d, journal: pkg.journal.id})));
-  S.settings.customCats = {...(pkg.cats || {}), ...(S.settings.customCats || {})};
+  addOwn(S.settings, 'gasto', pkg.cats);
+  addOwn(S.settings, 'ingreso', pkg.inc);
   return {entries: E.length, days: D.length, journal: pkg.journal.name};
 }
 
