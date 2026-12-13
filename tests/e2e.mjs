@@ -225,6 +225,16 @@ try {
     assert.match(dl.suggestedFilename(), /\.xlsx$/);
   });
 
+  await ok('hoy: «Guardar y enviar parte» guarda el día y comparte dónde dormís', async () => {
+    await go('hoy');
+    await page.evaluate(() => { navigator.share = async o => { window.__parte = o.text; }; });
+    await page.fill('#h_date', '2027-02-01'); await page.waitForTimeout(200);
+    await page.fill('#h_odo', '101000'); await page.fill('#h_name', 'Camping Atlas');
+    await page.click('[data-act=hoyReport]'); await page.waitForTimeout(400);
+    assert.match(await page.evaluate(() => window.__parte), /Parte del[\s\S]*Camping Atlas[\s\S]*101\.000/);
+    assert.equal(await page.textContent('#hf button.pri'), 'Actualizar día', 'el día queda guardado');
+  });
+
   await ok('añadir un país desde Países', async () => {
     await go('paises');
     await page.click('[data-act=cAddOpen]');

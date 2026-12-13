@@ -40,6 +40,18 @@ export function fdate(d, style = 'day', tz) {
 }
 /** Enlace que abre un punto {lat, lon} en la app de mapas del móvil (OsmAnd, Google Maps…). */
 export const geoUrl = p => `geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}`;
+/** Enlace web a un punto {lat, lon} en OpenStreetMap: se abre en cualquier móvil, también desde WhatsApp o un SMS. */
+export const mapLink = p => `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=14/${p.lat}/${p.lon}`;
+/**
+ * Comparte un texto con la hoja de compartir del móvil (WhatsApp, SMS, correo…); sin ella, lo copia.
+ * Devuelve 'shared', 'copied', 'cancel' o 'fail'.
+ */
+export async function shareText(text, title = '') {
+  if (navigator.share) {
+    try { await navigator.share({title, text}); return 'shared'; } catch (e) { if (e.name === 'AbortError') return 'cancel'; } // i18n: no (nombre del error)
+  }
+  try { await navigator.clipboard.writeText(text); return 'copied'; } catch { return 'fail'; }
+}
 /** Nombre de una moneda en el idioma actual («dírham marroquí»), del navegador; si no lo sabe, el código. */
 export function curName(c) {
   try { return (DF.cur ??= new Intl.DisplayNames(locale(), {type: 'currency'})).of(c) || c; } catch { return c; }

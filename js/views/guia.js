@@ -55,7 +55,8 @@ const CHAPTERS = [
     <li>En Ajustes › Servicios en línea, pulsa «Probar conexiones ahora» para ver que todo responde.</li></ol>`, links: [['datos', 'Ir a Fuentes'], ['ajustes', 'Ir a Ajustes'], ['mapa', 'Ir a Mapa']], tour: 'datos'},
   {t: '9. Durante el viaje', body: html`
     <p>Antes de cada frontera abre <b>Fronteras</b>: tienes la lista de trámites (policía, aduana, seguro, dinero) para ir marcando.</p>
-    <p>Apunta cada gasto en <b>Gastos</b> en moneda local (con los litros si es combustible). Verás el gasto real por día, la previsión final y la desviación. Cuando tengas cobertura, la app actualiza sola cambios y datos.</p>`, links: [['fronteras', 'Ir a Fronteras'], ['gastos', 'Ir a Gastos']], tour: 'gastos'},
+    <p>Apunta cada gasto en <b>Gastos</b> en moneda local (con los litros si es combustible). Verás el gasto real por día, la previsión final y la desviación. Cuando tengas cobertura, la app actualiza sola cambios y datos.</p>
+    <p><b>Para la familia:</b> al acabar el día, en <b>Hoy</b>, «Guardar y enviar parte» manda por WhatsApp o SMS dónde dormís, el mapa y los km. Si quieren seguiros en directo, comparte la ubicación en tiempo real de Google Maps, Buscar de Apple o WhatsApp: es gratis, funciona con esta app cerrada y se quita con un toque.</p>`, links: [['fronteras', 'Ir a Fronteras'], ['gastos', 'Ir a Gastos'], ['hoy', 'Ir a Hoy']], tour: 'gastos'},
   {t: '10. A la vuelta', body: html`
     <p>Exporta el diario a Excel (en Diario) o copia los gastos en CSV (texto separado por comas), ajusta los factores de consumo con los reales y guarda una copia de seguridad final (en Ajustes). Los datos que corregiste te servirán para el próximo viaje.</p>`, links: [['gastos', 'Ir a Gastos']]}
 ];
