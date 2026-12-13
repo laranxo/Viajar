@@ -1,0 +1,54 @@
+# Genera el relieve sin conexión: un .pmtiles de sombreado por zona de tools/mapas.json, hecho con Copernicus DEM
+# GLO-90 (uso libre citando la fuente; copia pública de AWS Open Data, sin cuenta) por tools/relieve.py.
+# Gratis: corre en GitHub Actions y se sube al repositorio de datos de Hugging Face de tools/relieve.json («repo»,
+# se crea solo si no existe), no a git. Necesita el secreto HF_TOKEN (el mismo de Mapas, con permiso de escritura).
+# Se lanza a mano (Actions › Relieve › Run workflow) o al cambiar las zonas, la configuración o el script. A mano se
+# puede desmarcar «publicar» para solo medir cuánto ocupa cada zona. El modelo no cambia: no hace falta repetirlo.
+name: Relieve
+on:
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: 'Subir a Hugging Face (desmárcalo para solo medir cuánto ocupa cada zona)'
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths: ['tools/mapas.json', 'tools/relieve.json', 'tools/relieve.py', '.github/workflows/relieve.yml']
+permissions:
+  contents: read
+concurrency: relieve
+jobs:
+  relieve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: GDAL
+        run: sudo apt-get update -q && sudo apt-get install -y -q gdal-bin && gdalinfo --version
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Paquetes de Python
+        run: python -m pip install --quiet pmtiles 'huggingface_hub[hf_xet]'
+      - name: Sombreado por zona
+        # las hojas de 1° se guardan en el disco temporal y se reutilizan entre zonas que se solapan
+        run: python tools/relieve.py --out relieve --cache "$RUNNER_TEMP/dem" && cat relieve/index.json
+      - name: Publicar en Hugging Face
+        # en un push no hay inputs: publica siempre (en las expresiones de Actions null == false, ver mapas.yml)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.publicar }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          [ -n "$HF_TOKEN" ] || { echo "Falta el secreto HF_TOKEN (Settings › Secrets and variables › Actions)"; exit 1; }
+          python - <<'EOF'
+          import json
+          from huggingface_hub import HfApi
+          repo = json.load(open('tools/relieve.json'))['repo']
+          api = HfApi()
+          api.create_repo(repo, repo_type='dataset', exist_ok=True)
+          # un solo commit con todas las zonas e index.json; borra las de zonas que ya no están
+          api.upload_folder(repo_id=repo, repo_type='dataset', folder_path='relieve', delete_patterns=['*.pmtiles'],
+                            commit_message='Relieve sin conexión (Copernicus DEM GLO-90)')
+          print('Publicado en https://huggingface.co/datasets/' + repo)
+          EOF

@@ -6,7 +6,7 @@ import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, BOXES_PER_QUE
 import {today, toast, sleep, thin} from './util.js';
 import {tracked, logNet} from './netlog.js';
 import {pendingSegments, trackPoints} from './track.js';
-import {mapsUrl} from './basemap.js';
+import {mapsUrl, reliefUrl} from './basemap.js';
 import {routeProfile, shopKind, SHOP_LABELS} from './vehicles.js';
 import {sampleLine, needsRelief, STEP_KM} from './relief.js';
 import {meteoUrl, parseMeteo, windUrl, dustUrl, parseWind, METEO_DAYS} from './meteo.js';
@@ -378,11 +378,12 @@ export async function probeAll() {
     dust: () => net('dust', dustUrl([{lat: 35.78, lon: -5.81}])),
     search: () => net('search', `${NOMINATIM}search?format=jsonv2&limit=1&q=Rabat`),
     maps: () => fetch(mapsUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'maps', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? ': aún no se han generado' : '')); return r; }),
+    shade: () => fetch(reliefUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'shade', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? ': aún no se ha generado' : '')); return r; }),
     tiles: () => fetch('https://tile.openstreetmap.org/5/15/12.png', {mode: 'no-cors', cache: 'no-store'}).then(r => { logNet(S.live, 'tiles', true); return r; })
   };
   let ok = 0;
   for (const [k, f] of Object.entries(tries)) {
-    try { const r = await f(); if (r.ok || r.type === 'opaque') ok++; } catch (e) { if (k === 'tiles' || k === 'db' || k === 'maps') logNet(S.live, k, false, e.message); }
+    try { const r = await f(); if (r.ok || r.type === 'opaque') ok++; } catch (e) { if (['tiles', 'db', 'maps', 'shade'].includes(k)) logNet(S.live, k, false, e.message); }
   }
   await save();
   return ok;

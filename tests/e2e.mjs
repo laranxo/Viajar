@@ -35,12 +35,17 @@ const server = createServer(async (req, res) => {
 // imitación del repositorio de mapas de Hugging Face, en otro origen: index.json directo y cada .pmtiles con una
 // redirección a una dirección firmada de su red de distribución; todo con CORS. HITS cuenta las peticiones.
 const MAPS = {'MA-N': await readFile(join(ROOT, 'tests/fixtures/MA-N.pmtiles'))};
+// el relieve va en otro repositorio de datos (/relieve/…), con el mismo formato de índice
+const SHADE = {'MA-N': await readFile(join(ROOT, 'tests/fixtures/relieve-MA-N.pmtiles'))};
+const SHADE_INDEX = JSON.stringify({generated: '2026-01-01', source: 'Prueba', license: 'Copernicus DEM (prueba)', countries: {'MA-N': {name: 'Marruecos norte (prueba)', country: 'MA', file: 'MA-N.pmtiles', bytes: SHADE['MA-N'].length, maxzoom: 6, bbox: [-10, 30.9, -0.9, 36]}}});
 const MAP_INDEX = JSON.stringify({build: '20260101', generated: '2026-01-01', source: 'Prueba', license: 'ODbL', countries: {'MA-N': {name: 'Marruecos norte (prueba)', country: 'MA', file: 'MA-N.pmtiles', bytes: MAPS['MA-N'].length, maxzoom: 6, bbox: [-10, 30.9, -0.9, 36]}}});
 const HITS = {resolve: 0, cdn: 0};
 const hf = createServer((req, res) => {
   const cors = {'Access-Control-Allow-Origin': '*'}, path = new URL(req.url, 'http://x').pathname;
   let m;
   if (path === '/resolve/main/index.json') return send(req, res, Buffer.from(MAP_INDEX), 'application/json', cors);
+  if (path === '/relieve/resolve/main/index.json') return send(req, res, Buffer.from(SHADE_INDEX), 'application/json', cors);
+  if ((m = /^\/relieve\/resolve\/main\/(.+)\.pmtiles$/.exec(path)) && SHADE[m[1]]) return send(req, res, SHADE[m[1]], 'application/octet-stream', cors);
   if ((m = /^\/resolve\/main\/(.+)\.pmtiles$/.exec(path)) && MAPS[m[1]]) { HITS.resolve++; res.writeHead(302, {...cors, Location: `/cdn/${m[1]}.pmtiles?firma=1`}); return res.end(); }
   if ((m = /^\/cdn\/(.+)\.pmtiles$/.exec(path)) && MAPS[m[1]]) { HITS.cdn++; return send(req, res, MAPS[m[1]], 'application/octet-stream', cors); }
   res.writeHead(404, cors); res.end();
@@ -383,6 +388,27 @@ try {
     assert.ok(await tiles() > 0, 'sin conexión pinta el mapa descargado');
     assert.match(await page.textContent('#ownmaps'), /Marruecos norte/, 'sin conexión la lista sale de la copia guardada');
     await page.context().setOffline(false);
+    assert.deepEqual(errors, []);
+  });
+
+  await ok('relieve sin conexión: capa de sombreado sobre el fondo, se descarga por zona y se ve sin conexión', async () => {
+    await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.reliefUrl = url; S.settings.mapLayers = null; }, HF0 + 'relieve/resolve/main');
+    await go('panel'); await go('mapa'); await page.waitForTimeout(2500);
+    const shades = () => page.$$eval('.leaflet-relief-pane img[src^="blob:"]', i => i.length);
+    assert.ok(await shades() > 0, 'pinta teselas de relieve');
+    assert.equal(await page.$eval('.leaflet-relief-pane', p => getComputedStyle(p).mixBlendMode), 'multiply');
+    if (SHOTS) await page.locator('#lmap').screenshot({path: SHOTS + '/relieve-capa.png'});
+    await page.click('[data-act=mapGet][data-set=relief][data-c=MA-N]');
+    await page.waitForSelector('[data-act=mapDel][data-set=relief][data-c=MA-N]', {timeout: 30000});
+    assert.match(await page.textContent('#ownmaps'), /Relieve del .*Copernicus DEM \(prueba\)/);
+    if (SHOTS) await page.screenshot({path: SHOTS + '/relieve-mapa.png'});
+    await page.context().setOffline(true);
+    await page.evaluate(() => { location.hash = '#panel'; }); await page.waitForTimeout(300);
+    await page.evaluate(() => { location.hash = '#mapa'; }); await page.waitForTimeout(2500);
+    assert.ok(await shades() > 0, 'sin conexión pinta el relieve descargado');
+    await page.context().setOffline(false);
+    await page.click('[data-act=mapDel][data-set=relief][data-c=MA-N]'); await page.waitForTimeout(500);
+    assert.ok(await page.$('[data-act=mapGet][data-set=relief][data-c=MA-N]'), 'se puede quitar');
     assert.deepEqual(errors, []);
   });
 
