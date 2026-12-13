@@ -10,6 +10,7 @@ import {checkLatLon} from '../valid.js';
 import {on, commit} from '../events.js';
 import {$, toast, uid, fmt, fdate} from '../util.js';
 import {stages} from '../stages.js';
+import {askForum} from '../forum.js';
 import {sitesOnRoute, savedSites} from '../sitesui.js';
 import {SITE_CATS, siteName} from '../sites.js';
 import {nightMix} from '../vehicles.js';
@@ -65,6 +66,7 @@ export function view() {
   ${stagesView(R)}
   <h2>Días por país ${hq('ruta.dias')}</h2>
   <div class="row">${R.visited.map(c => html`<div><label for="d_${c}">${cname(c)}</label><input type="number" id="d_${c}" data-c="${c}" data-ch="days" value="${sc.days[c] || 0}"></div>`)}</div>
+  ${askForum('planificar', 'Pregunta a otros viajeros')}
   <h2>Lugar nuevo ${hq('ruta.lugar')}</h2>
   <div class="card row" id="newPlace">
     <div><label for="pn">Nombre</label><input id="pn"></div>

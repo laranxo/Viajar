@@ -6,7 +6,7 @@
 import {html} from '../html.js';
 import {hq} from '../helpitems.js';
 import {DB} from '../model.js';
-import {forumUrl, forumLink} from '../forum.js';
+import {forumUrl, forumLink, newTopicPath, vehicleForumLink} from '../forum.js';
 import {feedbackBtn} from '../feedback.js';
 
 /** Identificador del listado: Discourse solo acepta «de-» seguido de letras y números. */
@@ -15,6 +15,12 @@ const EMBED_ID = 'de-viajar';
 /** La pestaña solo sale en el menú cuando hay foro. */
 export const enabled = () => !!forumUrl();
 
+/** Atajo a los temas del tipo del vehículo activo: en el foro, el vehículo es una etiqueta obligatoria de cada tema. */
+function vehicleTagsLine() {
+  const a = vehicleForumLink(null, 'Temas de');
+  return a ? html`<p class="small">${a} <span class="muted">(según tu vehículo; se cambia en Vehículo)</span></p>` : '';
+}
+
 export function view() {
   const url = forumUrl();
   if (!url) return html`<h1>Foro</h1><p class="muted">El foro de la comunidad todavía no está abierto. Aparecerá aquí en cuanto lo esté.</p>`;
@@ -22,7 +28,8 @@ export function view() {
   return html`<h1>${name}</h1>
   <div class="card">
     <p>Noticias de la ruta, opiniones e ideas con otros viajeros. Para escribir hace falta una cuenta gratuita del foro. Se abre el foro completo: leer, responder, crear temas y, si administras, su panel; para volver a la app, ✕ o atrás.</p>
-    <div class="row">${forumLink('', 'Abrir el foro ↗', 'btn pri')}${forumLink('/new-topic', '＋ Tema nuevo', 'btn')}${forumLink('/latest', 'Novedades', 'btn')}${hq('foro.foro')}</div>
+    <div class="row">${forumLink('', 'Abrir el foro ↗', 'btn pri')}${forumLink(newTopicPath(), '＋ Tema nuevo', 'btn')}${forumLink('/latest', 'Novedades', 'btn')}${hq('foro.foro')}</div>
+    ${vehicleTagsLine()}
     <p class="small muted">${forumLink('/guidelines', 'Normas')} · ${forumLink('/privacy', 'Privacidad')} · ${forumLink('/tos', 'Condiciones')}. Lo que se escribe en el foro es público y lo guarda ${DB.forum.platform || 'Discourse'}, no esta app.</p>
   </div>
   <p class="small">${feedbackBtn('💡 Proponer una idea o avisar de un fallo de la app')}</p>
