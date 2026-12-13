@@ -42,7 +42,7 @@ test('«Preguntar en el foro» lleva a la categoría y, al lado, a los temas de 
   assert.ok(h.includes('Preguntar en el foro: Dónde dormir y servicios'));
   assert.ok(h.includes(`href="${F}/tags/c/donde-dormir-y-servicios/6/motos"`));
   assert.ok(h.includes('🏍️ Solo motos'));
-  assert.ok(String(askForum('planificar')).includes(`href="${F}/c/planificar-la-ruta"`), 'sin id, solo con el nombre corto');
+  assert.ok(String(askForum('planificar')).includes(`href="${F}/c/planificar-la-ruta/10"`));
   assert.equal(askForum('no-existe'), '');
 });
 

@@ -14441,6 +14441,7 @@
    },
    "planificar": {
     "slug": "planificar-la-ruta",
+    "id": 10,
     "name": "Planificar la ruta"
    },
    "rutas": {
@@ -14450,6 +14451,7 @@
    },
    "compraventa": {
     "slug": "compraventa-y-companeros",
+    "id": 11,
     "name": "Compraventa y compañeros"
    },
    "ideas": {
