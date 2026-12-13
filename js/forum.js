@@ -26,5 +26,6 @@ export function forumLink(path, text, cls = '') {
 export function askForum(key, text) {
   const c = DB?.forum?.categories?.[key];
   if (!forumUrl() || !c?.slug) return '';
-  return html`<p class="small ask-forum">💬 ${forumLink(`/c/${encodeURIComponent(c.slug)}`, text || `Preguntar en el foro: ${c.name}`)}</p>`;
+  const path = `/c/${encodeURIComponent(c.slug)}${Number.isInteger(c.id) ? '/' + c.id : ''}`; // con el número, aunque se renombre
+  return html`<p class="small ask-forum">💬 ${forumLink(path, text || `Preguntar en el foro: ${c.name}`)}</p>`;
 }

@@ -608,7 +608,7 @@ try {
       // botón 💬 de la cabecera desde otra pantalla, y enlace a la categoría del tema
       await go('fronteras');
       assert.ok(await page.locator('#forumBtn').isVisible());
-      assert.equal(await page.getAttribute('main .ask-forum a', 'href'), FORO + '/c/fronteras-y-papeles');
+      assert.equal(await page.getAttribute('main .ask-forum a', 'href'), FORO + '/c/fronteras-y-papeles/5');
       // instalada: el foro se abre en la misma ventana (Android e iOS lo ponen encima de la app)
       await page.evaluate(async () => { Object.defineProperty(navigator, 'standalone', {value: true, configurable: true}); (await import('./js/events.js')).render(); });
       assert.equal(await page.getAttribute('main .ask-forum a', 'target'), null);

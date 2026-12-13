@@ -14187,26 +14187,32 @@
   "categories": {
    "noticias": {
     "slug": "noticias-de-ruta",
+    "id": 4,
     "name": "Noticias de ruta"
    },
    "fronteras": {
     "slug": "fronteras-y-papeles",
+    "id": 5,
     "name": "Fronteras y papeles"
    },
    "dormir": {
     "slug": "donde-dormir-y-servicios",
+    "id": 6,
     "name": "Dónde dormir y servicios"
    },
    "vehiculo": {
     "slug": "vehiculo-mecanica-y-equipamiento",
+    "id": 7,
     "name": "Vehículo, mecánica y equipamiento"
    },
    "rutas": {
     "slug": "rutas-y-diarios",
+    "id": 8,
     "name": "Rutas y diarios"
    },
    "ideas": {
-    "slug": "ideas-para-la-app-viajar",
+    "slug": "ideas-app-viajar",
+    "id": 9,
     "name": "Ideas para la app Viajar"
    }
   }
