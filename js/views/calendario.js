@@ -4,9 +4,9 @@ import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, scn, cname} from '../model.js';
 import {compute, stayLimits} from '../calc.js';
-import {HOT, VERY_HOT, COLD, VERY_MUGGY, muggy, days} from '../climate.js';
+import {HOT, VERY_HOT, COLD, VERY_MUGGY, muggy} from '../climate.js';
 import {link} from '../components.js';
-import {fmt, fdate, month} from '../util.js';
+import {fmt, fdate, month, days} from '../util.js';
 
 /** «v en ago» cuando la estancia toca varios meses y el dato es de uno de ellos; si no, v. */
 const inMonth = (months, m, v) => months.length > 1 ? t('cal.inMonth', {v, m: month(m)}) : v;
