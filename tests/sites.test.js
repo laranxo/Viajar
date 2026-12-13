@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {haversine} from '../js/util.js';
-import {osmMeters, parseOsmSites, siteLimits, siteIn, siteName, routeBoxes, sitesQuery, sitesByLeg, sitesAhead, routeKey, mainCat, siteUrl, SITE_CATS} from '../js/sites.js';
+import {osmMeters, parseOsmSites, siteLimits, siteIn, siteName, routeBoxes, sitesQuery, sitesByLeg, sitesAhead, routeKey, sitesKey, mainCat, siteUrl, SITE_CATS} from '../js/sites.js';
 
 setState(null);
 setBaseDB(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))));
@@ -20,7 +20,8 @@ test('lee medidas de OpenStreetMap en metros o en pies', () => {
 
 test('cada categoría tiene filtro de Overpass y se reconoce al leer', () => {
   const tags = {pernocta: {tourism: 'caravan_site'}, agua: {amenity: 'water_point'}, vaciado: {amenity: 'sanitary_dump_station'}, ducha: {amenity: 'shower'},
-    lavanderia: {shop: 'laundry'}, gas: {shop: 'gas'}, dinero: {amenity: 'atm'}};
+    lavanderia: {shop: 'laundry'}, gas: {shop: 'gas'}, dinero: {amenity: 'atm'}, hotel: {tourism: 'guest_house'}, taller: {shop: 'motorcycle_repair'},
+    glp: {amenity: 'fuel', 'fuel:lpg': 'yes'}};
   assert.deepEqual(Object.keys(tags), Object.keys(SITE_CATS));
   for (const [k, t] of Object.entries(tags)) {
     assert.equal(mainCat(t), k);
@@ -85,6 +86,17 @@ test('los rectángulos de búsqueda siguen la ruta en trozos y cubren el pasillo
   assert.match(q, /out center tags;$/);
   assert.equal(q.match(/nwr\[/g).length, 2 * 3, 'una sentencia por clave (tourism, amenity, shop) y rectángulo');
   assert.match(q, /\["amenity"~"\^\(drinking_water\|water_point\|sanitary_dump_station\|shower\|atm\|bureau_de_change\)\$"\]/);
+  assert.doesNotMatch(q, /hotel|car_repair|fuel:lpg/, 'las opcionales no se piden si no se eligen');
+  const q2 = sitesQuery(boxes.slice(0, 1), ['hotel', 'glp']);
+  assert.match(q2, /\["tourism"~"\^\(camp_site\|caravan_site\|hotel\|guest_house\|hostel\|motel\)\$"\]/);
+  assert.match(q2, /\["fuel:lpg"~"\^\(yes\)\$"\]/);
+  assert.doesNotMatch(q2, /car_repair/);
+});
+
+test('la huella de la descarga cambia con las categorías opcionales, no con las de siempre', () => {
+  const legs = [{a: 'A', b: 'B', terrain: 'convencional'}];
+  assert.equal(sitesKey(legs, {}, ['agua', 'ducha']), routeKey(legs, {}), 'igual que antes: no se repite la descarga al actualizar');
+  assert.notEqual(sitesKey(legs, {}, ['agua', 'hotel']), routeKey(legs, {}));
 });
 
 test('sitios por tramo y los siguientes desde donde estás', () => {

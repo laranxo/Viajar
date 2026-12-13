@@ -2,12 +2,12 @@
 import {S, place, loadDB, save, scn, currencies, journal} from './model.js';
 import {entriesOf, daysOf} from './journal.js';
 import {legKey, legLine, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
-import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, routeKey, BOXES_PER_QUERY, SITE_CORRIDOR, SITE_MAX_DAYS, SITES_SOURCE} from './sites.js';
+import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, BOXES_PER_QUERY, SITE_CORRIDOR, SITE_MAX_DAYS, SITES_SOURCE} from './sites.js';
 import {today, toast, sleep, thin} from './util.js';
 import {tracked, logNet} from './netlog.js';
 import {pendingSegments, trackPoints} from './track.js';
 import {mapsUrl} from './basemap.js';
-import {routeProfile} from './vehicles.js';
+import {routeProfile, shopKind, SHOP_LABELS} from './vehicles.js';
 
 const net = (key, url, opts) => tracked(S.live, key, url, opts);
 
@@ -149,29 +149,35 @@ export async function updateOsmFuel(sc) {
   return points.length;
 }
 
-/** Convierte la respuesta de Overpass en talleres y tiendas de recambios (formato de DB.workshops). */
-export function parseOsmShops(json, country, date = today()) {
+/** Convierte la respuesta de Overpass en talleres y tiendas de recambios (formato de DB.workshops). kind: SHOP_LABELS. */
+export function parseOsmShops(json, country, date = today(), kind = 'camion') {
   return (json.elements || []).map(e => {
     const t = e.tags || {}, {lat, lon, url} = osmPoint(e);
     const iveco = /iveco/i.test([t.name, t.brand, t.operator].join(' '));
-    const kind = t.shop === 'car_parts' ? 'recambios' : 'taller';
+    const type = ['car_parts', 'motorcycle', 'tyres'].includes(t.shop) ? 'recambios' : 'taller';
     const street = [t['addr:street'], t['addr:housenumber']].filter(Boolean).join(' ');
-    return {id: `OSM_${e.type}_${e.id}`, country, city: t['addr:city'] || '', name: t.name || t.brand || t.operator || (kind === 'taller' ? 'Taller de camión (OSM)' : 'Recambios (OSM)'),
-      kind, iveco, address: street, phone: t.phone || t['contact:phone'] || '', lat, lon, approx: false,
+    return {id: `OSM_${e.type}_${e.id}`, country, city: t['addr:city'] || '', name: t.name || t.brand || t.operator || (type === 'taller' ? `Taller ${SHOP_LABELS[kind]} (OSM)` : 'Recambios (OSM)'),
+      kind: type, iveco, address: street, phone: t.phone || t['contact:phone'] || '', lat, lon, approx: false,
       notes: [iveco ? 'Lleva el nombre Iveco en OpenStreetMap (no confirma que sea oficial).' : '', t.opening_hours ? 'Horario: ' + t.opening_hours : ''].filter(Boolean).join(' '),
       source: 'osm', source_name: 'OpenStreetMap', url, consulted: date, source_type: 'E', reliability: 'baja', status: 'estimado'};
   }).filter(w => w.lat != null);
 }
 
-/** Talleres de camión, tiendas de recambios de camión y todo lo que se llame Iveco en OpenStreetMap, en un país. */
+/** Qué se busca en OpenStreetMap según el tipo de taller (shopKind del vehículo). */
+const SHOP_QUERIES = {
+  camion: 'nwr(area.a)["shop"="truck_repair"];nwr(area.a)["shop"="truck"];nwr(area.a)[~"^(name|brand|operator)$"~"iveco",i];' +
+    'nwr(area.a)["shop"="car_parts"]["name"~"truck|camion|poids|kamion|tır|φορτηγ|شاحن",i];',
+  coche: 'nwr(area.a)["shop"="car_repair"];nwr(area.a)["shop"="car_parts"];nwr(area.a)["shop"="tyres"];',
+  moto: 'nwr(area.a)["shop"="motorcycle_repair"];nwr(area.a)["shop"="motorcycle"];'
+};
+/** Talleres y tiendas de recambios para el vehículo activo (de camión, coche o moto) en OpenStreetMap, en un país. */
 export async function updateOsmShops(country) {
-  const a = `area["ISO3166-1"="${country}"][admin_level=2]->.a;`;
-  const q = `[out:json][timeout:120];${a}(nwr(area.a)["shop"="truck_repair"];nwr(area.a)["shop"="truck"];` +
-    `nwr(area.a)[~"^(name|brand|operator)$"~"iveco",i];nwr(area.a)["shop"="car_parts"]["name"~"truck|camion|poids|kamion|tır|φορτηγ|شاحن",i];);out center tags 400;`;
+  const kind = shopKind(S.vehicle);
+  const q = `[out:json][timeout:120];area["ISO3166-1"="${country}"][admin_level=2]->.a;(${SHOP_QUERIES[kind]});out center tags 400;`;
   const {json} = await overpass('shops', q);
   if (!json) return null;
-  const items = parseOsmShops(json, country);
-  (S.live.osmShops ||= {})[country] = {date: today(), items};
+  const items = parseOsmShops(json, country, today(), kind);
+  (S.live.osmShops ||= {})[country] = {date: today(), items, kind};
   return items.length;
 }
 
@@ -191,7 +197,7 @@ export function updateOsmSites(sc, opts = {}) {
 async function fetchSites(sc, {force = false} = {}) {
   const legs = sc?.legs.filter(l => l.terrain !== 'ferry') || [];
   if (!legs.length) return {n: 0};
-  const key = routeKey(sc.legs, S.live.osrm), old = S.live.osmSites;
+  const cats = S.settings.siteCats || [], key = sitesKey(sc.legs, S.live.osrm, cats), old = S.live.osmSites;
   const fresh = old?.key === key && (Date.now() - new Date(old.date)) / 864e5 < SITE_MAX_DAYS;
   if (!force && fresh && !old.partial) return {n: 0};
   const boxes = routeBoxes(legs.map(legLine).filter(l => l.length)), total = Math.ceil(boxes.length / BOXES_PER_QUERY);
@@ -202,7 +208,7 @@ async function fetchSites(sc, {force = false} = {}) {
   for (; part < total; part++) {
     if (part) await sleep(POLITE_DELAY);
     prog(part + 1);
-    const {json, error} = await overpass('sites', sitesQuery(boxes.slice(part * BOXES_PER_QUERY, (part + 1) * BOXES_PER_QUERY)));
+    const {json, error} = await overpass('sites', sitesQuery(boxes.slice(part * BOXES_PER_QUERY, (part + 1) * BOXES_PER_QUERY), cats));
     if (!json) {
       if (items) S.live.osmSites = {...S.live.osmSites, partial: true, next: part, total, error};
       return {n: items?.length || 0, error};
