@@ -5,41 +5,44 @@ import {hq} from '../helpitems.js';
 import {S, DB, TERRAINS, currencies, journal, journalScn, startCountry, cname, ccur, fxRate, val} from '../model.js';
 import {readTable, prepare, toEntries, FIELD_NAMES, OWN_COLUMNS} from '../importer.js';
 import {colName} from '../xlsx.js';
-import {PAY, SLEEP, money, entriesOf, daysOf, dayFromExpense, bumpOdo, daily, averages} from '../journal.js';
+import {PAY, SLEEP, money, entriesOf, daysOf, dayFromExpense, bumpOdo, daily, forecast, planLifePerDay, FUEL_CAT} from '../journal.js';
+import {realConsumption} from '../consumo.js';
 import {catsOf, expenseCats, incomeCats, kindOfCat, kindOfEntry, catName, addCat} from '../cats.js';
 import {catsLink} from '../catsui.js';
 import {dayRates} from '../online.js';
 import {calcCard} from '../fxcalc.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
-import {kpi, countryOptions, options} from '../components.js';
+import {kpi, countryOptions, options, fullOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, fmt, fdate, list, today, uid, toast, here, shortName, geoUrl} from '../util.js';
 import {eur, paid} from '../money.js';
 
 
-/** Gasto real, días de viaje, media diaria y previsión del total al ritmo real (rows: daily()). */
-export function spending(rows, plannedDays) {
-  const a = averages(rows);
-  return {spent: a.eur, days: a.days, perDay: a.perDay, cats: a.cats, forecast: a.eur + a.perDay * Math.max(0, plannedDays - a.days)};
+/** De qué sale la previsión: cada parte con su cifra y su fuente. */
+function forecastLine({life, fuel, oneOff}) {
+  const how = fuel.km && fuel.l100 != null && fuel.price != null ? t('exp.fc.fuelHow', {km: fmt(fuel.km), l100: fmt(fuel.l100, 1),
+    l100src: fuel.realL100 ? t('exp.fc.real') : t('exp.fc.plan'), price: eur(fuel.price, 2), pricesrc: fuel.paidPrice ? t('exp.fc.paid') : t('exp.fc.plan')}) : t('exp.fc.fuelPlan');
+  return html`<p class="small muted">${t('exp.fc', {life: eur(life.forecast), fuel: eur(fuel.forecast), how, oneOff: eur(oneOff.forecast)})}</p>`;
 }
 
 export function view() {
   const J = journal(), st = S.settings, sc = journalScn(J), R = compute(sc);
   const all = entriesOf(J.id).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const ex = all.filter(e => e.kind !== 'ingreso');
-  const g = spending(daily(all, daysOf(J.id)), R.totalDays), byCat = {}, M = money(all, st.budget);
+  const D = daysOf(J.id), g = forecast(daily(all, D), R, all, realConsumption(all, D)), byCat = {}, M = money(all, st.budget);
   ex.forEach(e => { byCat[e.cat] = (byCat[e.cat] || 0) + (+e.eur || 0); });
   const ECATS = expenseCats(st);
   const country = all[0]?.country || daysOf(J.id).at(-1)?.country || startCountry(sc);
   return html`<h1>${t('exp.title')} <span class="small muted">· ${J.name}</span></h1>
   <div class="kpis">
-    ${kpi(eur(g.spent), t('exp.k.spent', {n: ex.length}))}${kpi(eur(g.perDay), t('exp.k.perDay', {n: g.days}))}
-    ${kpi(eur(R.total / R.totalDays), t('hoy.avg.plan'))}${kpi(eur(g.forecast), t('exp.k.forecast'))}
-    ${kpi(eur(g.forecast - R.total), t('exp.k.dev'))}${M.earned ? kpi(eur(M.balance), t('exp.k.balance', {v: eur(M.earned)})) : ''}
+    ${kpi(eur(g.spent), t('exp.k.spent', {n: ex.length}))}${kpi(eur(g.lifePerDay), t('exp.k.perDay', {n: g.days}))}
+    ${kpi(eur(planLifePerDay(R)), t('hoy.avg.plan'))}${kpi(eur(g.total), t('exp.k.forecast'))}
+    ${kpi(eur(g.total - R.total), t('exp.k.dev'))}${M.earned ? kpi(eur(M.balance), t('exp.k.balance', {v: eur(M.earned)})) : ''}
     ${M.left != null ? kpi(eur(M.left), t('exp.k.left')) : ''}
     ${hq('gastos.cifras', true)}
   </div>
+  ${g.days ? forecastLine(g) : ''}
   <form id="exf" class="card" data-sub="expense">${hq('gastos.apuntar', true)}<div class="row">
     <div><label for="e_date">${t('hoy.date')}</label><input type="date" id="e_date" value="${today()}" required></div>
     <div><label for="e_cat">${t('hoy.th.cat')}</label><select id="e_cat"><optgroup label="${t('kind.gasto')}">${options(Object.entries(expenseCats(st, {pick: true})))}</optgroup><optgroup label="${t('kind.ingreso')}">${options(Object.entries(incomeCats(st, {pick: true})))}</optgroup></select></div>
@@ -56,7 +59,7 @@ export function view() {
   <div class="convline"><span class="small" data-conv="out" aria-live="polite"></span><button type="button" class="sm" data-act="calcFrom">🧮 ${t('hoy.calcBtn')}</button></div>
   <details class="fx"><summary class="small">⛽ ${t('exp.refuel')} ${hq('gastos.repostaje')}</summary><div class="row">
     <div><label for="e_l">${t('j.x.liters')}</label><input type="number" step="0.1" inputmode="decimal" id="e_l"></div>
-    <div><label for="e_full">${t('hoy.full')}</label><select id="e_full">${options([['1', t('hoy.full.yes')], ['0', t('u.no')]])}</select></div>
+    <div><label for="e_full">${t('hoy.full')}</label><select id="e_full">${fullOptions()}</select></div>
     <div><label for="e_ter">${t('hoy.terrain')}</label><select id="e_ter">${options([['', t('hoy.terrain.mix')], ...Object.entries(TERRAINS).filter(([k]) => k !== 'ferry')])}</select></div>
   </div></details>
   <div class="btns">
@@ -149,7 +152,8 @@ export async function addExpense({date, country, city, cat, amount, cur, rate, l
     cat: known[cat] ? cat : income ? 'otros_ing' : 'imprevistos', amount, cur, rate: r.rate, rateKind: r.rateKind,
     eur: r.rate ? amount / r.rate : null, liters: liters || null, notes, photo: !!photo, pay: PAY[pay] ? pay : null, ...(pos || {})};
   if (odo) e.odo = odo;
-  if (liters && odo) Object.assign(e, {full: full !== false, terrain: terrain || null});
+  // «lleno» se guarda en todo repostaje, también sin km: el consumo usa entonces el km de esa noche (consumo.js)
+  if (e.cat === FUEL_CAT) Object.assign(e, {full: full === true, terrain: terrain || null});
   if (sleep) e.sleep = sleep;
   // el diario recibe el cuentakilómetros y la noche (camping, área…) sin apuntarlo dos veces
   dayFromExpense(S.days, {journal: e.journal, date, country, odo, sleep, place: city, lat: e.lat, lon: e.lon});

@@ -86,9 +86,9 @@ function trackCard(E, D) {
 function dayByDay(E, D) {
   const rows = daily(E, D);
   if (!rows.length) return '';
-  const A = averages(rows), W = averages(rows.slice(-7)), C = realConsumption(E);
+  const A = averages(rows), W = averages(rows.slice(-7)), C = realConsumption(E, D);
   return html`<div class="kpis">
-    ${kpi(eur(W.perDay), t('j.k.last', {n: W.days}))}${kpi(fmt(A.litersPerDay, 1) + ' l', t('hoy.avg.fuel'))}
+    ${kpi(eur(W.lifePerDay), t('j.k.last', {n: W.days}))}${kpi(fmt(A.litersPerDay, 1) + ' l', t('hoy.avg.fuel'))}
     ${kpi(C.overall ? fmt(C.overall.l100, 1) : '—', C.overall ? t('j.k.l100') : t('hoy.avg.l100none'))}
     ${A.maxDay ? kpi(eur(A.maxDay.eur), t('j.k.maxDay', {date: fdate(A.maxDay.date, 'num')})) : ''}
   </div>

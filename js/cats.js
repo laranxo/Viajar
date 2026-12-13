@@ -4,6 +4,7 @@
 import {CATS} from './model.js';
 import {labels} from './i18n.js';
 import {uid} from './util.js';
+import {FUEL_CAT} from './consumo.js';
 
 export const INCOME_CATS = labels('inc', ['trabajo', 'venta', 'reembolso', 'regalo', 'otros_ing']); // i18n: claves inc.*
 /** Tipos de apunte y sus partidas de serie. */
@@ -12,8 +13,6 @@ const BASE = {gasto: CATS, ingreso: INCOME_CATS};
 const OWN = {gasto: 'customCats', ingreso: 'customInc'};
 /** A dónde van los apuntes de una partida tuya que se quita. */
 export const FALLBACK = {gasto: 'imprevistos', ingreso: 'otros_ing'};
-/** Partida de serie del combustible: sus apuntes llevan litros, cuentakilómetros y lleno (consumo real). */
-export const FUEL_CAT = 'combustible';
 /** No se fusionan en otra: de ella salen el consumo real, el depósito de En ruta y el mantenimiento. */
 export const FIXED = [FUEL_CAT];
 

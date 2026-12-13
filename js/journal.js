@@ -3,8 +3,10 @@
 import {S, cname} from './model.js';
 import {t, labels} from './i18n.js';
 import {sum, today, uid} from './util.js';
-import {realConsumption} from './consumo.js';
-import {catName, ownUsed, addOwn, FUEL_CAT} from './cats.js';
+import {realConsumption, FUEL_CAT} from './consumo.js';
+import {catName, ownUsed, addOwn} from './cats.js';
+
+export {FUEL_CAT};
 
 export const PAY = labels('pay', ['efectivo', 'tarjeta', 'transferencia', 'otro']); // i18n: claves pay.*
 export const SLEEP = labels('sleep', ['camping', 'libre', 'area', 'parking', 'alojamiento', 'ferri', 'otro']); // i18n: claves sleep.*
@@ -121,21 +123,62 @@ export function daily(entries, days) {
     r.cats[e.cat] = (r.cats[e.cat] || 0) + (+e.eur || 0);
     if (e.cat === FUEL_CAT) r.liters += +e.liters || 0;
   }
-  for (const s of realConsumption(entries).segments) { const r = at.get(s.to); if (r) r.l100 = s.l100; }
+  for (const s of realConsumption(entries, days).segments) { const r = at.get(s.to); if (r) r.l100 = s.l100; }
   return rows;
 }
 
 /**
+ * Partidas que se pagan de golpe (un ferri, un visado, un seguro, una reparación): no se reparten por días
+ * ni entran en la media del día a día; su previsión es lo previsto en el escenario o lo gastado si ya es más.
+ */
+export const ONE_OFF = ['ferris', 'visados', 'aduanas', 'seguros', 'peajes', 'mantenimiento'];
+/** Partidas del día a día (vida, generales, imprevistos y las tuyas): las únicas que se prevén por días. */
+export const isDaily = cat => cat !== FUEL_CAT && !ONE_OFF.includes(cat);
+/** Suma por partida de unas filas de daily(). */
+const catTotals = rows => {
+  const out = {};
+  rows.forEach(r => Object.entries(r.cats).forEach(([k, v]) => { out[k] = (out[k] || 0) + v; }));
+  return out;
+};
+const sumCats = (cats, pick) => sum(Object.entries(cats).filter(([k]) => pick(k)).map(([, v]) => v));
+
+/**
  * Totales y medias por día de unas filas de daily() (todo el viaje o las últimas 7): €, litros, km y € por partida,
- * y el día de más gasto. Los l/100 km no salen de aquí: lo repostado un día no es lo consumido ese día (ver realConsumption).
+ * el día de más gasto y la media del día a día (life: sin combustible ni pagos de golpe, ver isDaily).
+ * Los l/100 km no salen de aquí: lo repostado un día no es lo consumido ese día (ver realConsumption).
  */
 export function averages(rows) {
   const n = rows.length, per = v => n ? v / n : 0;
   const eur = sum(rows.map(r => r.eur)), liters = sum(rows.map(r => r.liters)), km = sum(rows.map(r => r.km || 0));
-  const cats = {};
-  rows.forEach(r => Object.entries(r.cats).forEach(([k, v]) => { cats[k] = (cats[k] || 0) + v; }));
-  return {days: n, eur, perDay: per(eur), liters, litersPerDay: per(liters), km, kmPerDay: per(km),
+  const cats = catTotals(rows), life = sumCats(cats, isDaily);
+  return {days: n, eur, perDay: per(eur), life, lifePerDay: per(life), liters, litersPerDay: per(liters), km, kmPerDay: per(km),
     cats: Object.fromEntries(Object.entries(cats).map(([k, v]) => [k, per(v)])), maxDay: rows.reduce((m, r) => r.eur > (m?.eur ?? 0) ? r : m, null)};
+}
+
+/** Lo previsto por día en el escenario para las partidas del día a día (para comparar con lifePerDay). */
+export const planLifePerDay = R => sumCats(R.cost, isDaily) / R.totalDays;
+
+/**
+ * Previsión del gasto final, cada partida a su ritmo (decidido por Manu, 2026-12-13):
+ * - día a día: lo gastado + su media por día × los días que faltan del escenario;
+ * - combustible: por km, no por días = km del viaje (los previstos por carretera, o los hechos si ya son más)
+ *   × consumo (el real de lleno a lleno o, si aún no hay, el del cálculo) × precio medio pagado por litro
+ *   (o el del cálculo); nunca menos de lo ya pagado. Así un lleno de 400 € el día 2 no se multiplica por 30;
+ * - pagos de golpe (ONE_OFF): lo previsto en el escenario o lo gastado si ya es más.
+ * rows: daily(); R: compute(); entries: apuntes del diario; C: realConsumption().
+ */
+export function forecast(rows, R, entries, C) {
+  const a = averages(rows), cats = catTotals(rows), left = Math.max(0, R.totalDays - a.days);
+  const life = {spent: a.life, forecast: a.life + a.lifePerDay * left};
+  const oneOff = {spent: sumCats(cats, k => ONE_OFF.includes(k)), forecast: sum(ONE_OFF.map(k => Math.max(cats[k] || 0, R.cost[k] || 0)))};
+  const paid = entries.filter(e => e.cat === FUEL_CAT && e.kind !== 'ingreso' && +e.liters > 0 && e.eur != null);
+  const paidL = sum(paid.map(e => +e.liters)), roadKm = sum(R.legs.filter(r => r.l.terrain !== 'ferry').map(r => r.km));
+  const price = paidL ? sum(paid.map(e => e.eur)) / paidL : R.litersTotal ? R.cost[FUEL_CAT] / R.litersTotal : null;
+  const l100 = C.overall?.l100 ?? (roadKm ? R.litersTotal / roadKm * 100 : null), km = Math.max(a.km, roadKm);
+  const est = price != null && l100 != null && km ? km * l100 / 100 * price : R.cost[FUEL_CAT] || 0;
+  const fuel = {spent: cats[FUEL_CAT] || 0, forecast: Math.max(cats[FUEL_CAT] || 0, est), km, l100, price,
+    realL100: !!C.overall, paidPrice: paidL > 0};
+  return {spent: a.eur, days: a.days, cats: a.cats, lifePerDay: a.lifePerDay, life, fuel, oneOff, total: life.forecast + fuel.forecast + oneOff.forecast};
 }
 
 /**
