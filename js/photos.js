@@ -18,6 +18,11 @@ export const putPhoto = (id, dataUrl) => store.set(key(id), dataUrl);
 export const getPhoto = id => store.get(key(id));
 export const delPhoto = id => store.del(key(id));
 
+/** Id de la foto de un documento de Papeles (los de los apuntes usan el id del apunte). */
+export const docPhotoId = id => 'doc_' + id;
+/** Apuntes y documentos de un estado que pueden tener foto, con el id de su foto. */
+export const photoItems = st => [...(st.expenses || []), ...(st.docs || []).map(d => ({...d, id: docPhotoId(d.id)}))].filter(x => x.photo);
+
 /** Todas las fotos de una lista de apuntes o documentos ({id, photo}), para la copia de seguridad: {id: dataUrl}. */
 export async function photosOf(expenses) {
   const out = {};
