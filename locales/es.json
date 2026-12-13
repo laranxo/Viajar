@@ -110,6 +110,16 @@
   "menu.show": "Mostrarla",
   "menu.tourHidden": "pasa por pantallas que quitaste del menú",
   "menu.hiddenMark": "oculta en tu menú",
+  "menu.blocks.title": "Bloques ocultos",
+  "menu.blocks.how": "Para quitar un bloque de consulta de una pantalla (clima, gráficos, calculadora…), toca su «?» y «Ocultar este bloque».",
+  "menu.blocks.none": "Ninguno.",
+  "menu.blocks.here": {
+    "one": "{n} bloque oculto en esta pantalla.",
+    "other": "{n} bloques ocultos en esta pantalla."
+  },
+  "menu.blocks.showAll": "Mostrar todos",
+  "menu.blocks.hide": "🙈 Ocultar este bloque",
+  "menu.blocks.show": "Mostrar este bloque",
   "u.days": {
     "one": "{num} día",
     "other": "{num} días"
