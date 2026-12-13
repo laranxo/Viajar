@@ -12,8 +12,10 @@ const BASE = {gasto: CATS, ingreso: INCOME_CATS};
 const OWN = {gasto: 'customCats', ingreso: 'customInc'};
 /** A dónde van los apuntes de una partida tuya que se quita. */
 export const FALLBACK = {gasto: 'imprevistos', ingreso: 'otros_ing'};
+/** Partida de serie del combustible: sus apuntes llevan litros, cuentakilómetros y lleno (consumo real). */
+export const FUEL_CAT = 'combustible';
 /** No se fusionan en otra: de ella salen el consumo real, el depósito de En ruta y el mantenimiento. */
-export const FIXED = ['combustible'];
+export const FIXED = [FUEL_CAT];
 
 /** ¿Es de serie (no tuya)? */
 export const isBase = (kind, k) => k in BASE[kind];
