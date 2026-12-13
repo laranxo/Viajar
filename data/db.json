@@ -11392,8 +11392,8 @@
   }
  ],
  "forum": {
-  "url": "",
-  "name": "Foro de Viajar",
+  "url": "https://overlanders.discourse.group",
+  "name": "Foro Overlanders",
   "platform": "Discourse"
  }
 }

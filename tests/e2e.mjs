@@ -556,14 +556,18 @@ try {
 
   await ok('foro: oculto sin dirección; con ella, enlaces y últimos temas que ajustan su altura', async () => {
     const FORO = 'https://foro.example';
-    await go('panel'); await page.click('#secs a:nth-child(5)'); await page.waitForTimeout(250);
+    const setUrl = url => page.evaluate(async u => { (await import('./js/model.js')).DB.forum.url = u; (await import('./js/events.js')).render(); }, url);
+    await go('panel');
+    const real = await page.evaluate(async () => (await import('./js/model.js')).DB.forum.url);
+    assert.match(real, /^https:\/\//, 'la base trae la dirección del foro');
+    await setUrl(''); await page.click('#secs a:nth-child(5)'); await page.waitForTimeout(250);
     assert.ok(!(await page.$$eval('#tabs a', a => a.map(x => x.textContent))).includes('Foro'), 'sin dirección no sale en el menú');
     await go('foro'); assert.match(await page.textContent('main'), /todavía no está abierto/);
     // imitación del listado incrustable de Discourse: avisa de su altura al marco como lo hace el real
     await page.route(FORO + '/embed/topics**', r => r.fulfill({contentType: 'text/html', body:
       `<div style="height:640px"><a target="_parent" href="${FORO}/t/1">Tema</a></div><script>parent.postMessage({type: 'discourse-resize', embedId: new URLSearchParams(location.search).get('discourse_embed_id'), height: 640}, '*')</script>`}));
     try {
-      await page.evaluate(async url => { (await import('./js/model.js')).DB.forum.url = url + '/'; (await import('./js/events.js')).render(); }, FORO);
+      await setUrl(FORO + '/');
       await page.waitForTimeout(300);
       assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Países', 'Datos', 'Guía', 'Foro', 'Ajustes']);
       await page.setViewportSize({width: 320, height: 640});
@@ -579,7 +583,7 @@ try {
       assert.match(await page.textContent('main'), /Sin conexión/);
     } finally {
       await page.context().setOffline(false); await page.unroute(FORO + '/embed/topics**');
-      await page.evaluate(async () => { (await import('./js/model.js')).DB.forum.url = ''; });
+      await setUrl(real);
     }
   });
 

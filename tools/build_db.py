@@ -480,7 +480,7 @@ db_europa.add(globals())
 
 # ---------- Foro de la comunidad (Discourse) ----------
 # Dirección del foro: la app enseña la pestaña Foro solo si hay url (https). Cambiarla aquí basta para mover el foro.
-forum = {"url":"","name":"Foro de Viajar","platform":"Discourse"}
+forum = {"url":"https://overlanders.discourse.group","name":"Foro Overlanders","platform":"Discourse"}
 
 db = {"meta":{"version":"2026-12-13.1","generated":HOY,"region":"Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
