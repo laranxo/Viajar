@@ -7,6 +7,7 @@ import {SECTIONS, HEADER, tabLabel, secLabel} from '../nav.js';
 import {GLOSSARY} from './guia.js';
 import {on} from '../events.js';
 import {feedbackLine, feedbackBtn} from '../feedback.js';
+import {hiddenMark} from '../menu.js';
 
 /** Pantallas en el orden del menú (secciones de abajo y luego la cabecera), con el nombre de su sección en el idioma actual. */
 const order = () => [...SECTIONS.flatMap(s => s.tabs.map(t => [t, secLabel(s)])), ...HEADER.tabs.map(t => [t, 'Cabecera'])];
@@ -31,7 +32,7 @@ export function view() {
   <nav class="card ay-index" id="ay-indice" aria-label="Índice"><b>Índice</b>
     <p class="small"><a href="#ayuda" data-act="ayGo" data-to="ay-app">Cabecera y menús</a>${ORDER.map(([t, s], i) => html`${i && ORDER[i - 1][1] === s ? ' · ' : html`<br><b>${s}:</b> `}<a href="#ayuda" data-act="ayGo" data-to="ay-${t}">${tabLabel(t)}</a>`)}<br><a href="#ayuda" data-act="ayGo" data-to="ay-glosario">Glosario</a></p></nav>
   <section class="ay-screen" id="ay-app"><h2>Cabecera y menús</h2>${items('app')}${upIndex}</section>
-  ${ORDER.map(([t, s]) => html`<section class="ay-screen" id="ay-${t}"><h2>${tabLabel(t)} <span class="small muted">· ${s}</span></h2>
+  ${ORDER.map(([t, s]) => html`<section class="ay-screen" id="ay-${t}"><h2>${tabLabel(t)} <span class="small muted">· ${s}${hiddenMark(t)}</span></h2>
     ${steps(HELP[t])}${items(t)}<p class="small"><a href="#${t}">Ir a ${tabLabel(t)} →</a> ${upIndex}</p></section>`)}
   <section class="ay-screen" id="ay-glosario"><h2>Glosario</h2>
   <dl class="small">${GLOSSARY.map(([k, v]) => html`<dt><b>${k}</b></dt><dd>${v}</dd>`)}</dl>${upIndex}</section>
