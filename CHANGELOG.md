@@ -8,8 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.133.0 · 2026-12-13
+## 2.134.0 · 2026-12-13
 - Novedades: Ajustes › Acerca de enseña qué cambia en cada versión, y el aviso de versión nueva enseña qué trae antes de actualizar. (PR 63)
+
+## 2.133.0 · 2026-12-13
+- Idiomas, fase 0 (7): Países y Fuentes preparan sus textos para traducirse. En español no cambia nada a la vista. (PR 59)
 
 ## 2.132.0 · 2026-12-13
 - Partidas de gasto e ingreso en Ajustes: crear, renombrar, ocultar, fusionar y quitar; ✎ en cada apunte de Gastos para cambiarle la partida. (PR 58)
