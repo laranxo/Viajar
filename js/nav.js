@@ -1,6 +1,7 @@
 // Menú: 5 secciones por funcionalidad, fijas abajo y, arriba, las pantallas de la sección activa (se apartan al bajar
 // y vuelven al subir: autoHideHeader).
 import {html} from './html.js';
+import {tourActive} from './tour.js';
 
 /** Secciones del menú y sus pantallas, en orden. Cada pantalla está en una sola sección. */
 export const SECTIONS = [
@@ -44,7 +45,8 @@ export function autoHideHeader(header = document.getElementById('top')) {
       const y = Math.max(0, scrollY), d = y - last; // iOS: scrollY < 0 al rebotar arriba
       if (Math.abs(d) < MIN) return;
       last = y;
-      header.classList.toggle('oculta', d > 0 && y > header.offsetHeight && !header.contains(document.activeElement));
+      // con un tutorial abierto no se esconde: el tutorial desplaza la página y cuenta con la línea de pestañas
+      header.classList.toggle('oculta', d > 0 && y > header.offsetHeight && !header.contains(document.activeElement) && !tourActive());
     });
   }, {passive: true});
   header.addEventListener('focusin', () => header.classList.remove('oculta')); // con teclado, no esconder lo enfocado
