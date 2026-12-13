@@ -328,6 +328,7 @@
   "map.how.dudoso": "dato dudoso: la carretera da un rodeo poco creíble; línea recta × {f}",
   "map.how.ferri": "en ferri (línea recta)",
   "map.none": "Mapa no disponible.",
+  "map.twoFingers": "Usa dos dedos para mover el mapa",
   "map.tilesFail": "no cargan las teselas",
   "map.own.none": "Aún no hay mapas publicados.",
   "map.own.noneOffline": "Aún no hay mapas publicados o no hay conexión para consultarlos.",
