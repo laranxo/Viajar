@@ -6,10 +6,12 @@ import {INCOME_CATS, PAY, SLEEP, expenseCats, catName, entriesOf, daysOf, daysWi
 import {realConsumption} from '../consumo.js';
 import {compute} from '../calc.js';
 import {addExpense} from './gastos.js';
+import {calcCard} from '../fxcalc.js';
 import {compress} from '../photos.js';
 import {kpi, options, countryOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {$, eur, fmt, sum, today, toast, here} from '../util.js';
+import {$, fmt, sum, today, toast, here} from '../util.js';
+import {eur, paid} from '../money.js';
 
 /** Fecha que se está apuntando (hoy salvo que la cambies), ubicación del día y foto del próximo ticket. */
 let date = null, spot = null, photo = null;
@@ -40,17 +42,18 @@ export function view() {
   <h2>Apuntar gasto ${hq('hoy.gasto')}</h2>
   <form id="qf" class="card" data-sub="quick">
     <div class="row qamt">
-      <div><label for="q_amt">Importe</label><input type="number" step="0.01" inputmode="decimal" id="q_amt" required></div>
-      <div><label for="q_cur">Moneda</label><select id="q_cur">${options(currencies().map(c => [c, c]), cur)}</select></div>
+      <div><label for="q_amt">Importe</label><input type="number" step="0.01" inputmode="decimal" id="q_amt" required data-in="conv" data-conv="amt"></div>
+      <div><label for="q_cur">Moneda</label><select id="q_cur" data-ch="conv" data-conv="cur">${options(currencies().map(c => [c, c]), cur)}</select></div>
     </div>
+    <div class="convline"><span class="small" data-conv="out" aria-live="polite"></span><button type="button" class="sm" data-act="calcFrom">🧮 Calculadora</button></div>
     <div class="wide-field"><label for="q_n">Nota (opcional)</label><input id="q_n" placeholder="p. ej. pan y fruta, gasolina Atlas…"></div>
     <p class="small muted">Toca la partida y queda apuntado:</p>
     <div class="chips"><button hidden disabled aria-hidden="true"></button>${catsByUse(st).map(c => html`<button class="chip" name="cat" value="${c.k}">${c.t}</button>`)}</div>
     <details class="fx"><summary class="small">Más: país, pago, ticket, repostaje, ingreso… ${hq('hoy.mas')}</summary><div class="row">
-      <div><label for="q_c">País</label><select id="q_c">${countryOptions(country)}</select></div>
+      <div><label for="q_c">País</label><select id="q_c" data-ch="conv" data-conv="country">${countryOptions(country)}</select></div>
       <div><label for="q_pay">Pago</label><select id="q_pay">${options(Object.entries(PAY), last.pay || 'efectivo')}</select></div>
       <div><label for="q_city">Ciudad o sitio</label><input id="q_city" value="${day?.place?.name || ''}"></div>
-      <div><label for="q_rate">Cambio (por 1 €)</label><input type="number" step="0.0001" id="q_rate" placeholder="automático"></div>
+      <div><label for="q_rate">Cambio (por 1 €)</label><input type="number" step="0.0001" id="q_rate" placeholder="automático" data-in="conv" data-conv="rate"></div>
       <div><label for="q_l">Litros (repostaje)</label><input type="number" step="0.1" inputmode="decimal" id="q_l"></div>
       <div><label for="q_odo">Cuentakilómetros</label><input type="number" inputmode="numeric" id="q_odo" placeholder="${day?.odo || prev?.odo || ''}"></div>
       <div><label for="q_full">¿Depósito lleno?</label><select id="q_full">${options([['1', 'Sí, lleno'], ['0', 'No']])}</select></div>
@@ -62,6 +65,7 @@ export function view() {
     <div class="chips">${Object.entries(INCOME_CATS).map(([k, t]) => html`<button class="chip inc" name="cat" value="${k}">＋ ${t}</button>`)}</div>
     </details>
   </form>
+  ${calcCard(country, 'hoy.calc')}
 
   <h2>El día ${hq('hoy.eldia')}</h2>
   <form id="hf" class="card" data-sub="hoyDay"><div class="row">
@@ -77,7 +81,7 @@ export function view() {
   <h2>Apuntado ${isToday ? 'hoy' : 'este día'} (${list.length}) ${hq('hoy.lista')}</h2>
   ${list.length ? html`<div class="card"><ul class="hoy-list">${list.map(e => html`<li class="${e.kind === 'ingreso' ? 'inc' : ''}">
     <span>${e.kind === 'ingreso' ? '＋ ' : ''}${catName(e, st)}${e.notes ? html` <span class="small muted">· ${e.notes}</span>` : ''}</span>
-    <b>${fmt(e.amount, 2)} ${e.cur}</b><span class="small muted">${e.cur !== 'EUR' ? eur(e.eur, 2) : ''}</span>
+    <b>${paid(e)}</b>
     <button class="sm" data-act="expDel" data-id="${e.id}" aria-label="Borrar apunte">✕</button></li>`)}</ul></div>`
     : html`<p class="small muted">Nada apuntado todavía.</p>`}
   ${pace(J, E, D, d0, st)}

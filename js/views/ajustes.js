@@ -3,8 +3,9 @@
 import {html} from '../html.js';
 import {hq} from '../helpitems.js';
 import {feedbackBtn} from '../feedback.js';
-import {S, save, setState, applyUserEdits, NATIONALITIES, natsWithData} from '../model.js';
-import {probeAll} from '../online.js';
+import {S, DB, save, setState, applyUserEdits, currencies, cname, NATIONALITIES, natsWithData} from '../model.js';
+import {probeAll, updateFx} from '../online.js';
+import {homeCur, rateSource, CUR_NAMES} from '../money.js';
 import {SERVICES} from '../netlog.js';
 import {field} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
@@ -24,6 +25,9 @@ const natOptions = cur => {
   const has = natsWithData(), list = [...new Set([...has, ...Object.keys(NATIONALITIES), cur].filter(Boolean))];
   return list.map(n => [n, `${NATIONALITIES[n] || n}${has.includes(n) ? '' : ' (sin datos de visado)'}`]);
 };
+/** Monedas para «tu moneda»: las habituales con su nombre y las de los países de la base. */
+const curOptions = () => [...new Set([...Object.keys(CUR_NAMES), ...currencies()])]
+  .map(c => [c, `${c} · ${CUR_NAMES[c] || 'moneda de ' + Object.keys(DB.countries).filter(k => DB.countries[k].cur === c).map(cname).join(', ')}`]);
 const DEFAULTS = [['defFuelEur', 'Combustible (€/l)'], ['defFood', 'Comida por persona y día (€)'], ['defCamp', 'Camping por noche (€)'], ['defHotel', 'Hotel, habitación doble por noche (€)'], ['defOther', 'Otros por persona y día (€)']];
 
 export function view() {
@@ -35,7 +39,9 @@ export function view() {
   <div class="card row">
     ${field('fxMode', 'Tipo de cambio', st.fxMode, 'select', [['oficial', 'Oficial'], ['paralelo', 'Paralelo (Argelia, Libia)']], 'data-s="fxMode" data-ch="setting"')}
     ${field('nationality', 'Pasaporte (decide visados)', st.nationality, 'select', natOptions(st.nationality), 'data-s="nationality" data-ch="setting"')}
+    ${field('homeCur', 'Tu moneda (entre paréntesis en las cifras)', homeCur(), 'select', curOptions(), 'data-ch="homeCur"')}
   </div>
+  ${homeCur() === 'EUR' ? '' : rateSource(homeCur()) ? html`<p class="small muted">${rateSource(homeCur())}</p>` : html`<p class="warn">Sin tipo de cambio para ${homeCur()} todavía: las cifras salen sin paréntesis hasta que abras la app con conexión.</p>`}
   ${natsWithData().includes(st.nationality) ? '' : html`<p class="warn">No hay datos de visado para pasaporte ${NATIONALITIES[st.nationality] || st.nationality} (solo ${natsWithData().map(n => NATIONALITIES[n] || n).join(', ')}): los visados salen como pendientes en el Presupuesto. Corrígelos con tus datos en Países.</p>`}
   <p class="small muted">Si falta el dato de un país, se usan estos valores y la app lo avisa en el Presupuesto.</p>
   <div class="card row">${DEFAULTS.map(([k, l]) => field(k, l, st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}</div>
@@ -71,6 +77,12 @@ on('change', 'setting', el => {
   const k = el.dataset.s;
   if (el.type === 'number') return setNum(el, SETTINGS[k] || {}, v => { S.settings[k] = v; });
   S.settings[k] = el.value; return commit();
+});
+/** Tu moneda: con conexión trae su cambio en el momento (si no, al abrir la app con conexión). */
+on('change', 'homeCur', async el => {
+  S.settings.homeCur = el.value;
+  if (navigator.onLine && el.value !== 'EUR' && !S.live.fx[el.value]) await updateFx();
+  return commit();
 });
 on('change', 'orsKey', el => { S.settings.orsKey = el.value.trim(); return save(); });
 on('change', 'mapsUrl', el => { S.settings.mapsUrl = el.value.trim(); return save(); });

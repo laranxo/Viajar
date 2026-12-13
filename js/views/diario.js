@@ -6,7 +6,8 @@ import {S, journal, cname, save} from '../model.js';
 import {kpi, options, chart} from '../components.js';
 import {openDay} from './hoy.js';
 import {on, commit, render} from '../events.js';
-import {$, eur, fmt, today, uid, toast, download} from '../util.js';
+import {$, fmt, today, uid, toast, download} from '../util.js';
+import {eur} from '../money.js';
 import {GROUPS, METRICS, KINDS, SLEEP, INCOME_CATS, PAY, expenseCats, catName, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, daily, averages} from '../journal.js';
 import {realConsumption} from '../consumo.js';
 import {xlsx} from '../xlsx.js';
@@ -43,8 +44,8 @@ export function view() {
   <div class="btns"><button class="sm" data-act="chAdd">＋ Gráfico</button></div>
 
   ${M.byCountry.length ? html`<h2>Por país ${hq('diario.paises')}</h2>
-  <div class="scroll"><table class="stack"><thead><tr><th>País</th><th class="n">Días</th><th class="n">Gastado</th><th class="n">€/día</th><th class="n">km</th><th class="n">€/km</th><th class="n">Gasóleo/km</th><th class="n">l/100</th></tr></thead><tbody>
-  ${M.byCountry.map(x => html`<tr><td>${cname(x.c)}</td><td class="n">${x.days}</td><td class="n">${eur(x.spent)}</td><td class="n">${x.perDay != null ? eur(x.perDay) : '—'}</td><td class="n">${fmt(x.km)}</td><td class="n">${x.perKm != null ? eur(x.perKm, 2) : '—'}</td><td class="n">${x.fuelPerKm != null ? eur(x.fuelPerKm, 3) : '—'}</td><td class="n">${x.l100 != null ? fmt(x.l100, 1) : '—'}</td></tr>`)}
+  <div class="scroll"><table class="stack"><thead><tr><th>País</th><th class="n">Días</th><th class="n">Gastado</th><th class="n">Por día</th><th class="n">km</th><th class="n">Por km</th><th class="n">Gasóleo/km</th><th class="n">l/100</th></tr></thead><tbody>
+  ${M.byCountry.map(x => html`<tr><td>${cname(x.c)}</td><td class="n">${x.days}</td><td class="n">${eur(x.spent, 0, x.c)}</td><td class="n">${x.perDay != null ? eur(x.perDay, 0, x.c) : '—'}</td><td class="n">${fmt(x.km)}</td><td class="n">${x.perKm != null ? eur(x.perKm, 2, x.c) : '—'}</td><td class="n">${x.fuelPerKm != null ? eur(x.fuelPerKm, 3, x.c) : '—'}</td><td class="n">${x.l100 != null ? fmt(x.l100, 1) : '—'}</td></tr>`)}
   </tbody></table></div>` : ''}
 
   <h2>Días (${D.length}) ${hq('diario.dias')}</h2>

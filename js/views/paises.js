@@ -7,6 +7,7 @@ import {badge, link, field, readFields, placeOptions, options, doubtNote, aboutD
 import {feedbackBtn} from '../feedback.js';
 import {on, commit, commitData, render} from '../events.js';
 import {fmt, today, uid, toast, parseValue} from '../util.js';
+import {eur, homeParen} from '../money.js';
 import {ferryPrice, FERRY_HIGH_M} from '../calc.js';
 import {checkLatLon} from '../valid.js';
 import {STD_FIELDS, fieldId, countryData} from '../newcountry.js';
@@ -29,7 +30,10 @@ const showValue = (d, x) => {
   if (d.value == null) return html`<span class="muted">Pendiente de verificar</span>`;
   if (typeof d.value === 'boolean') return d.value ? 'Sí' : 'No';
   if (typeof d.value !== 'number') return d.value;
-  return `${fmt(d.value, d.value % 1 ? 2 : 0)} ${x.currency || ''} ${x.unit || ''}`;
+  const n = fmt(d.value, d.value % 1 ? 2 : 0), cur = x.currency;
+  // los cambios (fx_…) ya son una relación entre monedas: no se convierten
+  const also = cur && !/^fx_/.test(x.key) ? homeParen(d.value, cur, d.value % 1 ? 2 : 0, x.country) : '';
+  return `${n} ${cur || ''} ${x.unit || ''}${also}`;
 };
 const source = x => x.source
   ? html`Fuente ${x.source_type}: ${link(x.url, x.source_name)} · consultado ${x.consulted} · fiabilidad ${x.reliability || '—'}`
@@ -39,7 +43,7 @@ const source = x => x.source
 function ferryCard(f) {
   const name = `${place(f.from)?.name} ⇄ ${place(f.to)?.name}`, about = {...f, label: 'Ferri ' + name}, doubtful = doubtNote(about);
   return html`<div class="card"><b>${name}</b> ${badge(f.status)}
-    <p class="small">${f.operators} · ${f.hours ? fmt(f.hours, 1) + ' h' : 'duración pendiente'} · ${f.frequency} · autocaravana ${f.price_camper_from_eur ? `desde ${f.price_camper_from_eur} €` : 'precio pendiente'}${f.price_high_eur ? ` · vehículo alto (> ${fmt(FERRY_HIGH_M, 1)} m) hasta ${f.high_max_len} m: ${f.price_high_eur} €` : ''}</p>
+    <p class="small">${f.operators} · ${f.hours ? fmt(f.hours, 1) + ' h' : 'duración pendiente'} · ${f.frequency} · autocaravana ${f.price_camper_from_eur ? `desde ${eur(f.price_camper_from_eur)}` : 'precio pendiente'}${f.price_high_eur ? ` · vehículo alto (> ${fmt(FERRY_HIGH_M, 1)} m) hasta ${f.high_max_len} m: ${eur(f.price_high_eur)}` : ''}</p>
     ${ferryForVehicle(f)}${doubtful}${f.price_high_eur != null && doubt({reliability: f.high_reliability}) ? html`<div class="warn">Tarifa de vehículo alto dudosa: ${doubt({reliability: f.high_reliability})}. Pide cotización.</div>` : ''}
     <p class="small">${f.notes}</p><p class="small muted src">Fuente ${f.source_type}: ${link(f.url, f.source_name)}${f.high_url ? html` · Vehículo alto: ${link(f.high_url, f.high_source)} (${f.high_basis})` : ''}${f.freight ? html` · Tope de carga: ${link(f.freight.url, 'tarifa de mercancías GNV desde ' + f.freight.valid_from)}` : ''} ${doubtful ? '' : feedbackBtn('⚑ Avisar', 'dato', aboutData(about))}</p>
     <details><summary class="small">Editar ferri</summary><div class="row" data-ferry="${f.id}">
@@ -196,7 +200,7 @@ function ferryForVehicle(f) {
   if (p.eur == null) return '';
   const how = {desde: 'precio «desde»', escalado: `escalado por longitud desde ${p.ref} m${p.refAssumed ? ', longitud de referencia supuesta' : ''}`, carga: 'tarifa de carga por metro lineal', alto: `tarifa de vehículo alto hasta ${p.ref} m`,
     clase: html`${FERRY_CLASSES[p.cls]?.label}: «desde» de ${p.base} × ${fmt(FERRY_CLASSES[p.cls]?.k, 2)}, relación de la ${link(FERRY_CLASS_SRC.url, 'tarifa oficial de La Méridionale')}`};
-  return html`<p class="small">Para ${V.name} (${fmt(V.length, 1)} × ${fmt(V.height, 1)} m): <b>${fmt(p.eur)} €</b> probable (${how[p.how]})${d.how === 'carga' ? html` · <b>${fmt(d.eur)} €</b> si lo cobran como camión` : ''}${p.high && p.how !== 'alto' ? ' · más de 2,9 m de alto: confirmar tarifa de vehículo alto' : ''}.</p>`;
+  return html`<p class="small">Para ${V.name} (${fmt(V.length, 1)} × ${fmt(V.height, 1)} m): <b>${eur(p.eur)}</b> probable (${how[p.how]})${d.how === 'carga' ? html` · <b>${eur(d.eur)}</b> si lo cobran como camión` : ''}${p.high && p.how !== 'alto' ? ' · más de 2,9 m de alto: confirmar tarifa de vehículo alto' : ''}.</p>`;
 }
 
 

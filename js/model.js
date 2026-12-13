@@ -25,7 +25,7 @@ export const defaultVehicle = () => ({
   maint: defaultMaint()
 });
 export const defaultSettings = () => ({
-  nationality: 'ES', start: today(), fxMode: 'oficial', initialFuel: 500, budget: null,
+  nationality: 'ES', homeCur: 'EUR', start: today(), fxMode: 'oficial', initialFuel: 500, budget: null,
   defFood: 12, defCamp: 10, defHotel: 50, defOther: 5, defFuelEur: 1.4, maintKm: 0, healthDay: 0, bankPct: 0, contingency: 0,
   dzEscort: true, customCats: {}, charts: null, greenCard: [], offlineZones: [], orsKey: '', mapsUrl: '', mapBase: null, mapLayers: null,
   siteCats: ['pernocta', 'agua', 'vaciado'], siteKm: 10,
@@ -154,7 +154,8 @@ export const allPlaces = () => DB.places.concat(S.customPlaces);
 export const place = id => allPlaces().find(p => p.id === id);
 export const cname = c => DB?.countries[c]?.name || EXTRA_COUNTRIES[c] || c;
 /** Monedas de todos los países (incluidos los añadidos por ti), más USD. */
-export const currencies = () => [...new Set(['EUR', ...Object.values(DB?.countries || {}).map(x => x.cur).filter(Boolean), 'USD'])];
+/** Monedas de los selectores y de la actualización de cambios: el euro, las de los países, el dólar y la tuya (Ajustes). */
+export const currencies = () => [...new Set(['EUR', ...Object.values(DB?.countries || {}).map(x => x.cur).filter(Boolean), 'USD', S?.settings?.homeCur].filter(Boolean))];
 export const ccur = c => DB?.countries[c]?.cur || 'EUR';
 /** País sin trámites de frontera para pasaporte y matrícula españoles: origen (España, Francia) o país de la UE. */
 export const isEurope = c => ['europa', 'ue'].includes(DB.countries[c]?.region);

@@ -3,6 +3,7 @@
 import {S, DB, CATS, RECURRENT, datum, val, place, startTrace, endTrace, cname, ccur, toEur, isEurope, usesEuro, doubt} from './model.js';
 import {legKm, findFerry, findToll, borderStatus, fuelPoints, pointsAlongLeg, isScarceZone} from './geo.js';
 import {fmt, sum} from './util.js';
+import {eur} from './money.js';
 import {climateForStays, climateWarnings} from './climate.js';
 import {maintWarnings} from './maint.js';
 import {docWarnings} from './docs.js';
@@ -232,8 +233,8 @@ function ferryLeg(r, add, warn, flags, hk) {
   if (!f) warn.push(['bad', `No hay ferri registrado entre ${A.name} y ${B.name}. Introduce el precio a mano.`]);
   const size = `${fmt(S.vehicle.length, 1)} m × ${fmt(S.vehicle.height, 1)} m`;
   if (e == null) { warn.push(['warn', `Ferri ${A.name}–${B.name}: precio pendiente. Introdúcelo en la pestaña Ruta (cotización para ${size}).`]); e = 0; }
-  else if (!userPrice && P.how === 'clase' && hk === 'pro') warn.push(['warn', `Ferri ${A.name}–${B.name}: ${fmt(e)} € estimado como ${FERRY_CLASSES[P.cls].label} (precio «desde» de ${P.base} por la relación entre clases de la tarifa oficial de La Méridionale). Pide cotización y apúntala en Ruta.`]);
-  else if (!userPrice && P.big && hk === 'pro') warn.push(['warn', `Ferri ${A.name}–${B.name}: ${fmt(e)} € estimado para ${size}${P.how === 'escalado' ? ` (precio de autocaravana de ${P.ref} m${P.refAssumed ? ', longitud supuesta' : ''} escalado por longitud)` : ''}${P.how === 'alto' ? ` (tarifa de vehículo alto${doubt({reliability: f.high_reliability}) ? `; dato dudoso: ${doubt({reliability: f.high_reliability})}` : ''})` : P.high ? '; más de 2,9 m de alto puede pagar tarifa de vehículo alto' : ''}. Pide cotización y apúntala en Ruta.`]);
+  else if (!userPrice && P.how === 'clase' && hk === 'pro') warn.push(['warn', `Ferri ${A.name}–${B.name}: ${eur(e)} estimado como ${FERRY_CLASSES[P.cls].label} (precio «desde» de ${P.base} por la relación entre clases de la tarifa oficial de La Méridionale). Pide cotización y apúntala en Ruta.`]);
+  else if (!userPrice && P.big && hk === 'pro') warn.push(['warn', `Ferri ${A.name}–${B.name}: ${eur(e)} estimado para ${size}${P.how === 'escalado' ? ` (precio de autocaravana de ${P.ref} m${P.refAssumed ? ', longitud supuesta' : ''} escalado por longitud)` : ''}${P.how === 'alto' ? ` (tarifa de vehículo alto${doubt({reliability: f.high_reliability}) ? `; dato dudoso: ${doubt({reliability: f.high_reliability})}` : ''})` : P.high ? '; más de 2,9 m de alto puede pagar tarifa de vehículo alto' : ''}. Pide cotización y apúntala en Ruta.`]);
   r.ferryEur = e;
   r.ferryHow = userPrice ? 'usuario' : P.how;
   // el ferri cuenta para el país de fuera de la UE (el de destino si los dos lo son o ninguno)
@@ -308,7 +309,7 @@ function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   if (c === 'EG') warn.push(['warn', 'Egipto: probablemente exige Carnet de Passage (garantía, no gasto) y no hay acceso por tierra para extranjeros.']);
   const ins = insuranceCost(c, days[c], st);
   if (ins.eur != null) add(c, 'seguros', ins.eur); else flags.add('seguro');
-  if (ins.cv && ins.how !== 'carta verde') warn.push(['warn', `${cname(c)}: la Carta Verde puede valer allí. Si tu póliza cubre «${c}» sin tachar, márcalo en Presupuesto y se quita el seguro fronterizo (${ins.eur != null ? fmt(ins.eur) + ' €' : 'precio pendiente'}).`]);
+  if (ins.cv && ins.how !== 'carta verde') warn.push(['warn', `${cname(c)}: la Carta Verde puede valer allí. Si tu póliza cubre «${c}» sin tachar, márcalo en Presupuesto y se quita el seguro fronterizo (${ins.eur != null ? eur(ins.eur, 0, c) : 'precio pendiente'}).`]);
   const food = localEur(`${c}.vida.comida_pp_dia`, c), camp = localEur(`${c}.vida.camping_noche`, c), hotel = localEur(`${c}.vida.hotel_noche`, c);
   const N = nightMix(S.vehicle), rooms = Math.ceil(occ / 2);
   if (food == null || (N.camping && camp == null)) flags.add('vida');

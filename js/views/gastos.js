@@ -1,16 +1,18 @@
 // Gastos reales: apuntes, comparación con lo previsto, previsión al ritmo real, CSV.
 import {html} from '../html.js';
 import {hq} from '../helpitems.js';
-import {S, DB, TERRAINS, currencies, journal, journalScn, startCountry, cname, fxRate, val} from '../model.js';
+import {S, DB, TERRAINS, currencies, journal, journalScn, startCountry, cname, ccur, fxRate, val} from '../model.js';
 import {readTable, prepare, toEntries, FIELD_NAMES, OWN_COLUMNS} from '../importer.js';
 import {colName} from '../xlsx.js';
 import {INCOME_CATS, PAY, SLEEP, money, expenseCats, catName, entriesOf, daysOf, dayFromExpense, bumpOdo, daily, averages} from '../journal.js';
 import {dayRates} from '../online.js';
+import {calcCard} from '../fxcalc.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
 import {kpi, countryOptions, options} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {$, eur, fmt, today, uid, toast, here, shortName} from '../util.js';
+import {$, fmt, today, uid, toast, here, shortName} from '../util.js';
+import {eur, paid} from '../money.js';
 
 
 /** Gasto real, días de viaje, media diaria y previsión del total al ritmo real (rows: daily()). */
@@ -26,6 +28,7 @@ export function view() {
   const g = spending(daily(all, daysOf(J.id)), R.totalDays), byCat = {}, M = money(all, st.budget);
   ex.forEach(e => { byCat[e.cat] = (byCat[e.cat] || 0) + (+e.eur || 0); });
   const ECATS = expenseCats(st), custom = Object.entries(st.customCats || {});
+  const country = all[0]?.country || daysOf(J.id).at(-1)?.country || startCountry(sc);
   return html`<h1>Gastos e ingresos <span class="small muted">· ${J.name}</span></h1>
   <div class="kpis">
     ${kpi(eur(g.spent), `gastado (${ex.length} apuntes)`)}${kpi(eur(g.perDay), `real por día (${g.days} días)`)}
@@ -37,16 +40,17 @@ export function view() {
   <form id="exf" class="card" data-sub="expense">${hq('gastos.apuntar', true)}<div class="row">
     <div><label for="e_date">Fecha</label><input type="date" id="e_date" value="${today()}" required></div>
     <div><label for="e_cat">Partida</label><select id="e_cat"><optgroup label="Gastos">${options(Object.entries(ECATS))}</optgroup><optgroup label="Ingresos">${options(Object.entries(INCOME_CATS))}</optgroup></select></div>
-    <div><label for="e_amt">Importe</label><input type="number" step="0.01" inputmode="decimal" id="e_amt" required></div>
-    <div><label for="e_cur">Moneda</label><select id="e_cur">${options(currencies().map(c => [c, c]))}</select></div>
-    <div><label for="e_c">País</label><select id="e_c">${countryOptions(all[0]?.country || daysOf(J.id).at(-1)?.country || startCountry(sc))}</select></div>
+    <div><label for="e_amt">Importe</label><input type="number" step="0.01" inputmode="decimal" id="e_amt" required data-in="conv" data-conv="amt"></div>
+    <div><label for="e_cur">Moneda</label><select id="e_cur" data-ch="conv" data-conv="cur">${options(currencies().map(c => [c, c]), ccur(country))}</select></div>
+    <div><label for="e_c">País</label><select id="e_c" data-ch="conv" data-conv="country">${countryOptions(country)}</select></div>
     <div><label for="e_pay">Pago</label><select id="e_pay">${options(Object.entries(PAY))}</select></div>
     <div><label for="e_city">Ciudad o sitio</label><input id="e_city"></div>
-    <div><label for="e_rate">Cambio (por 1 €)</label><input type="number" step="0.0001" id="e_rate" placeholder="automático"></div>
+    <div><label for="e_rate">Cambio (por 1 €)</label><input type="number" step="0.0001" id="e_rate" placeholder="automático" data-in="conv" data-conv="rate"></div>
     <div><label for="e_odo">Cuentakilómetros (km)</label><input type="number" inputmode="numeric" id="e_odo" placeholder="opcional"></div>
     <div><label for="e_sleep">Noche aquí</label><select id="e_sleep">${options([['', 'No'], ...Object.entries(SLEEP)])}</select></div>
     <div class="wide-field"><label for="e_n">Observaciones</label><input id="e_n"></div>
   </div>
+  <div class="convline"><span class="small" data-conv="out" aria-live="polite"></span><button type="button" class="sm" data-act="calcFrom">🧮 Calculadora</button></div>
   <details class="fx"><summary class="small">⛽ Datos del repostaje (para el consumo real) ${hq('gastos.repostaje')}</summary><div class="row">
     <div><label for="e_l">Litros</label><input type="number" step="0.1" inputmode="decimal" id="e_l"></div>
     <div><label for="e_full">¿Depósito lleno?</label><select id="e_full">${options([['1', 'Sí, lleno'], ['0', 'No']])}</select></div>
@@ -57,6 +61,7 @@ export function view() {
     <label class="btn"><input type="checkbox" id="e_loc"> 📍 Ubicación</label>
     <button class="pri">Apuntar</button>
   </div><span id="e_ph" class="small muted">${pending ? '✓ foto lista' : ''}</span></form>
+  ${calcCard(country, 'gastos.calc')}
   <details class="card"><summary class="small">Partidas propias (${custom.length}) ${hq('gastos.partidas')}</summary>
     <div class="btns"><input id="cc_name" placeholder="p. ej. Excursiones, Regalos"><button class="sm" data-act="catAdd">Añadir</button></div>
     ${custom.length ? html`<p class="small">${custom.map(([k, n]) => html`${n} <button class="sm" data-act="catDel" data-k="${k}" aria-label="Quitar partida">✕</button> `)}</p>` : ''}
@@ -67,8 +72,8 @@ export function view() {
     <td class="n">${g.days ? eur(g.cats[k] || 0, 2) : '—'}</td><td class="n">${R.cost[k] != null ? eur(R.cost[k] / R.totalDays, 2) : '—'}</td></tr>`)}
   </tbody></table></div>
   <h2>Apuntes (${all.length}) ${hq('gastos.apuntes')}</h2>
-  <div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Partida</th><th class="n">€</th><th class="n">Importe</th><th>País</th><th>Pago</th><th>Notas</th></tr></thead><tbody>
-  ${all.slice(0, shown).map(e => html`<tr class="${e.kind === 'ingreso' ? 'inc' : ''}"><td><span class="tt">${e.date}</span><button class="sm" data-act="expDel" data-id="${e.id}" aria-label="Borrar apunte">✕</button></td><td>${e.kind === 'ingreso' ? '＋ ' : ''}${catName(e, st)}</td><td class="n">${eur(e.eur, 2)}</td><td class="n">${fmt(e.amount, 2)} ${e.cur}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${PAY[e.pay] || ''}</td>
+  <div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Partida</th><th class="n">Importe</th><th>País</th><th>Pago</th><th>Notas</th></tr></thead><tbody>
+  ${all.slice(0, shown).map(e => html`<tr class="${e.kind === 'ingreso' ? 'inc' : ''}"><td><span class="tt">${e.date}</span><button class="sm" data-act="expDel" data-id="${e.id}" aria-label="Borrar apunte">✕</button></td><td>${e.kind === 'ingreso' ? '＋ ' : ''}${catName(e, st)}</td><td class="n">${paid(e)}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${PAY[e.pay] || ''}</td>
     <td class="wide">${e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}" aria-label="Ver foto del ticket">📷</button> ` : ''}${e.lat != null ? html`<a href="geo:${e.lat},${e.lon}?q=${e.lat},${e.lon}">📍</a> ` : ''}${e.notes || ''}${e.cur !== 'EUR' ? html`<span class="small muted"> · cambio ${fmt(e.rate, 4)} ${RATE_TXT[e.rateKind] || ''}</span>` : ''}${e.liters ? ` · ${fmt(e.liters, 1)} l` : ''}${e.odo ? ` · ${fmt(e.odo)} km${e.full === false ? ' (no lleno)' : ''}` : ''}</td></tr>`)}
   </tbody></table></div>
   ${all.length > shown ? html`<div class="btns"><button class="sm" data-act="expMore">Ver ${Math.min(PAGE, all.length - shown)} más (quedan ${all.length - shown})</button></div>` : ''}

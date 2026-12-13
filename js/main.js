@@ -76,7 +76,7 @@ function drawUpdate() {
     <div class="row"><button class="pri" id="updYes">Actualizar</button><button id="updNo">Más tarde</button></div>`);
 }
 
-/** Delegación: data-act (clic), data-ch (cambio) y data-sub (formulario) → manejadores registrados con on(). */
+/** Delegación: data-act (clic), data-ch (cambio), data-in (cada tecla) y data-sub (formulario) → manejadores registrados con on(). */
 function dispatch(type, attr) {
   return e => {
     const el = e.target.closest(`[${attr}]`);
@@ -114,6 +114,7 @@ async function start() {
   const main = $('#main');
   main.addEventListener('click', dispatch('click', 'data-act'));
   main.addEventListener('change', dispatch('change', 'data-ch'));
+  main.addEventListener('input', dispatch('input', 'data-in'));
   main.addEventListener('submit', dispatch('submit', 'data-sub'));
   $('#scnSel').addEventListener('change', e => { S.active = e.target.value; commit(); });
   history.scrollRestoration = 'manual'; // también con «atrás»: cada pantalla se abre arriba

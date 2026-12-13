@@ -19,7 +19,8 @@ import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from 
 import {SITE_CATS} from '../sites.js';
 import {fuelName} from '../vehicles.js';
 import {sitesOnRoute, siteFilters, siteRow, sitesStatus, sitePopup, mapSites} from '../sitesui.js';
-import {$, esc, eur, fmt, sum, today, uid, toast, sleep, download, shortName} from '../util.js';
+import {$, esc, fmt, sum, today, uid, toast, sleep, download, shortName} from '../util.js';
+import {eur} from '../money.js';
 
 const BASES = {
   'Callejero (OpenStreetMap)': ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', '© colaboradores de OpenStreetMap', 19],
@@ -124,7 +125,7 @@ function buildLayers(L) {
   DB.ferries.forEach(f => {
     const a = allPlaces().find(p => p.id === f.from), b = allPlaces().find(p => p.id === f.to); if (!a || !b) return;
     ferries.addLayer(L.polyline([[a.lat, a.lon], [b.lat, b.lon]], {color: COLORS.ferry, weight: 2, dashArray: '4 6'})
-      .bindPopup(`<b>${esc(a.name)} ⇄ ${esc(b.name)}</b><br>${esc(f.operators)}<br>${f.hours ? fmt(f.hours, 1) + ' h · ' : ''}${esc(f.frequency)}<br>Autocaravana: ${f.price_camper_from_eur ? 'desde ' + f.price_camper_from_eur + ' €' : 'pendiente'}`));
+      .bindPopup(`<b>${esc(a.name)} ⇄ ${esc(b.name)}</b><br>${esc(f.operators)}<br>${f.hours ? fmt(f.hours, 1) + ' h · ' : ''}${esc(f.frequency)}<br>Autocaravana: ${f.price_camper_from_eur ? 'desde ' + eur(f.price_camper_from_eur) : 'pendiente'}`));
   });
   DB.borders.forEach(b => {
     const p = allPlaces().find(x => x.type === 'frontera' && (x.country === b.a || x.country === b.b) && b.name.toLowerCase().includes(x.name.split(' ')[0].toLowerCase()));
@@ -133,8 +134,8 @@ function buildLayers(L) {
   const prices = {};
   Object.keys(DB.countries).forEach(c => { const pl = allPlaces().find(p => p.country === c && p.region !== 'sahara'); if (pl) { const d = fuelEur(pl); if (d.flag !== 'supuesto') prices[c] = d.eur; } });
   const max = Math.max(...Object.values(prices), 0.01);
-  Object.entries(prices).forEach(([c, e]) => polygons(c, ll => fuel.addLayer(L.polygon(ll, {weight: 0, fillColor: `hsl(${120 - 120 * e / max},65%,45%)`, fillOpacity: .4}).bindTooltip(`${cname(c)}: ${fuelName(S.vehicle)} ${fmt(e, 3)} €/l`, {sticky: true}))));
-  R.refuels.forEach(x => refuels.addLayer(dot(L, x.place.lat, x.place.lon, COLORS.refuel, 7).bindTooltip(`Repostar ${fmt(x.liters)} l en ${x.place.name} (${eur(x.eur)})`)));
+  Object.entries(prices).forEach(([c, e]) => polygons(c, ll => fuel.addLayer(L.polygon(ll, {weight: 0, fillColor: `hsl(${120 - 120 * e / max},65%,45%)`, fillOpacity: .4}).bindTooltip(`${cname(c)}: ${fuelName(S.vehicle)} por litro ${eur(e, 2, c)}`, {sticky: true}))));
+  R.refuels.forEach(x => refuels.addLayer(dot(L, x.place.lat, x.place.lon, COLORS.refuel, 7).bindTooltip(`Repostar ${fmt(x.liters)} l en ${x.place.name} (${eur(x.eur, 0, x.country)})`)));
   S.layers.forEach(ly => {
     ly.lines.forEach(l => user.addLayer(L.polyline(toLatLng(l), {color: COLORS.user, weight: 3}).bindTooltip(ly.name)));
     ly.pts.forEach(p => user.addLayer(dot(L, p.lat, p.lon, COLORS.user).bindPopup(popupPlace({name: p.name || ly.name, lat: p.lat, lon: p.lon, country: nearestCountry(p.lat, p.lon), type: 'importado'}))));

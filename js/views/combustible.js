@@ -8,7 +8,8 @@ import {WATER_SRC} from '../supplies.js';
 import {compute, MIN_REFUEL_L} from '../calc.js';
 import {kpi, badge, link, sourcesTable} from '../components.js';
 import {on, commit} from '../events.js';
-import {eur, fmt, sum, toast} from '../util.js';
+import {fmt, sum, toast} from '../util.js';
+import {eur, two} from '../money.js';
 
 export function view() {
   const R = compute(scn()), V = S.vehicle, f = R.fuelCompare;
@@ -33,13 +34,13 @@ export function view() {
   <p class="small muted">Comparación: llenar los ${fmt(R.cap)} l cada vez que el siguiente tramo te dejaría por debajo de la reserva, sin mirar precios. El combustible que sobra al final se valora al último precio (${fmt(f.lastPrice, 3)} €/l) para comparar en igualdad. Salida con ${fmt(R.fuel0)} l en ambos casos.</p>
   <h2>Repostajes simulados ${hq('combustible.repostajes')}</h2>
   <p class="small muted">En cada parada, si hay otra más barata al alcance, se compra solo lo justo para llegar a ella (más la reserva); si no, se llena hasta lo que queda de viaje. No se reposta menos de ${MIN_REFUEL_L} l si se llega con margen, ni donde no consta gasolinera.</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>Dónde</th><th class="n">Litros</th><th class="n">Local</th><th class="n">€/l</th><th class="n">Coste</th><th>Dato</th></tr></thead><tbody>
-  ${R.refuels.map(x => html`<tr><td>${x.place.name} (${cname(x.country)})</td><td class="n">${fmt(x.liters)}</td><td class="n">${x.local != null ? `${fmt(x.local, 2)} ${x.cur}` : '—'}</td><td class="n">${fmt(x.eurL, 3)}</td><td class="n">${eur(x.eur)}</td><td>${badge(x.flag)}</td></tr>`)}
+  <div class="scroll"><table class="stack"><thead><tr><th>Dónde</th><th class="n">Litros</th><th class="n">Precio/l</th><th class="n">Coste</th><th>Dato</th></tr></thead><tbody>
+  ${R.refuels.map(x => html`<tr><td>${x.place.name} (${cname(x.country)})</td><td class="n">${fmt(x.liters)}</td><td class="n">${x.local != null ? two(x.local, x.cur, 2, x.country) : eur(x.eurL, 3)}</td><td class="n">${eur(x.eur, 0, x.country)}</td><td>${badge(x.flag)}</td></tr>`)}
   </tbody></table></div>
   ${fuelAlong(R, V)}
   <h2>Por país ${hq('combustible.paises')}</h2>
   <div class="scroll"><table><thead><tr><th>País</th><th class="n">km</th><th class="n">Litros</th><th class="n">Coste</th></tr></thead><tbody>
-  ${Object.keys(R.kmC).map(c => html`<tr><td>${cname(c)}</td><td class="n">${fmt(R.kmC[c])}</td><td class="n">${fmt(R.litC[c])}</td><td class="n">${eur(R.byCountry[c]?.combustible || 0)}</td></tr>`)}
+  ${Object.keys(R.kmC).map(c => html`<tr><td>${cname(c)}</td><td class="n">${fmt(R.kmC[c])}</td><td class="n">${fmt(R.litC[c])}</td><td class="n">${eur(R.byCountry[c]?.combustible || 0, 0, c)}</td></tr>`)}
   </tbody></table></div>
   <h2>Autonomía por tramo ${hq('combustible.autonomia')}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>Tramo</th><th>Tipo</th><th class="n">km</th><th class="n">Litros</th><th class="n">Al llegar</th></tr></thead><tbody>

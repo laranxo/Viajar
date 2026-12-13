@@ -13,7 +13,7 @@ import {VEHICLE, SETTINGS, HYP} from '../js/valid.js';
 const NAMES = readdirSync(new URL('../js/views', import.meta.url)).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3));
 const VIEWS = Object.fromEntries(await Promise.all(NAMES.map(async n => [n, await import(`../js/views/${n}.js`)])));
 const BROKEN = /NaN|Infinity|undefined|\[object |null €/;
-const TYPES = {act: 'click', ch: 'change', sub: 'submit'};
+const TYPES = {act: 'click', ch: 'change', in: 'input', sub: 'submit'};
 
 /** Pinta todas las pantallas y devuelve [pantalla, html]. */
 const renderAll = () => NAMES.map(n => [n, String(VIEWS[n].view())]);
@@ -69,7 +69,7 @@ test('cada botón, selector y formulario pintado tiene su manejador', () => {
   fresh(); populate();
   const miss = new Set();
   for (const [n, h] of renderAll())
-    for (const [, k, name] of h.matchAll(/data-(act|ch|sub)="([^"]+)"/g)) if (!handler(TYPES[k], name)) miss.add(`${n}: data-${k}="${name}"`);
+    for (const [, k, name] of h.matchAll(/data-(act|ch|in|sub)="([^"]+)"/g)) if (!handler(TYPES[k], name)) miss.add(`${n}: data-${k}="${name}"`);
   assert.deepEqual([...miss], []);
 });
 

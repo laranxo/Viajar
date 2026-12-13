@@ -12,6 +12,7 @@ import {kpi, options, link} from '../components.js';
 import {on, commit} from '../events.js';
 import {fmt, toast, here, haversine} from '../util.js';
 import {routeAhead} from '../geo.js';
+import {eur} from '../money.js';
 import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow} from '../trip.js';
 import {sitesAhead, SITE_CATS} from '../sites.js';
 import {sitesOnRoute, siteFilters, siteRow, siteCats, siteKm, savedSites} from '../sitesui.js';
@@ -69,7 +70,7 @@ export function view() {
   </div>
   <p class="small muted">Litros: ${real ? real.from === 'lleno' ? `último lleno apuntado (cuentakilómetros ${fmt(real.odo)})` : 'los que apuntaste aquí' : 'los de la simulación del escenario'}${real?.used ? `, menos ${fmt(real.used)} l gastados desde entonces al consumo medio de la ruta (estimado)` : ''}.</p>
   <h2>Siguiente: ${L.B.name} <span class="small muted">· ${cname(L.B.country)}</span> ${hq('enruta.siguiente')}</h2>
-  <p>${L.l.terrain === 'ferry' ? html`⛴ Ferri${L.ferryEur ? ` · ${fmt(L.ferryEur)} €` : ''}` : html`${fmt(L.km)} km · ${TERRAINS[L.l.terrain]} · ${fmt(L.liters)} l${L.toll ? ` · peaje ${fmt(L.toll, 2)} €` : ''}${W.auto ? ` · quedan ${fmt(Math.max(0, kmBefore(R.legs, i + 1) - T.km))} km` : ''}`}</p>
+  <p>${L.l.terrain === 'ferry' ? html`⛴ Ferri${L.ferryEur ? ` · ${eur(L.ferryEur)}` : ''}` : html`${fmt(L.km)} km · ${TERRAINS[L.l.terrain]} · ${fmt(L.liters)} l${L.toll ? ` · peaje ${eur(L.toll, 2, L.A.country)}` : ''}${W.auto ? ` · quedan ${fmt(Math.max(0, kmBefore(R.legs, i + 1) - T.km))} km` : ''}`}</p>
   <h2>Combustible ${hq('enruta.combustible')}</h2>
   ${T.fuelNext ? html`<div class="warn ${FS[T.fuelState]?.[0] === 'bad' ? 'bad' : FS[T.fuelState]?.[0] === 'ok' ? 'info' : ''}"><b>${FS[T.fuelState]?.[1] || ''}</b>. Próxima gasolinera segura: <b>${T.fuelNext.name}</b> a ${fmt(T.toFuel)} km (${fmt(T.need)} l).</div>` : html`<p class="muted">No hay más gasolineras seguras registradas en la ruta.</p>`}
   ${nearSites(R, i, W.km - kmBefore(R.legs, i))}
