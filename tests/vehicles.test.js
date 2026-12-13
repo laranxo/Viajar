@@ -6,6 +6,7 @@ import {setBaseDB, setState, newScenario, DB, S, defaultVehicle} from '../js/mod
 import {compute, fuelEur, ferryPrice} from '../js/calc.js';
 import {VTYPES, FUELS, typePreset, routeProfile, fuelKey, isAwd, vehicleWarnings, nightMix, tollClass, ferryClass, FERRY_CLASSES, shopKind} from '../js/vehicles.js';
 import {genericMaint, GENERIC_SRC} from '../js/maint.js';
+import {SITE_CATS} from '../js/sites.js';
 
 setState(null);
 setBaseDB(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))));
@@ -19,6 +20,7 @@ test('cada tipo tiene valores típicos coherentes', () => {
     assert.deepEqual(Object.keys(p).filter(f => !keys.includes(f)), [], `${k}: solo campos del vehículo`);
     if (p.tanks) assert.ok(p.tanks.every(x => x > 0) && p.reserve < p.tanks[0], `${k}: reserva menor que el depósito`);
     assert.equal(typeof t.awd, 'boolean');
+    assert.ok(t.sites.length && t.sites.every(c => SITE_CATS[c]), `${k}: sitios conocidos`);
     assert.deepEqual(Object.keys(t.v).filter(f => !['fuel', 'occupants', 'trailer'].includes(f)).sort(), Object.keys(VTYPES.camion.v).sort(), `${k}: los mismos campos que el resto`);
   }
 });

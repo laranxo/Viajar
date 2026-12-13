@@ -8,6 +8,7 @@ import {tracked, logNet} from './netlog.js';
 import {pendingSegments, trackPoints} from './track.js';
 import {mapsUrl} from './basemap.js';
 import {routeProfile, shopKind, SHOP_LABELS} from './vehicles.js';
+import {meteoUrl, parseMeteo} from './meteo.js';
 
 const net = (key, url, opts) => tracked(S.live, key, url, opts);
 
@@ -45,21 +46,25 @@ export async function updateFx() {
   return 0;
 }
 
+/** Qué se puede evitar al calcular la ruta, y cómo se pide a cada servicio. */
+export const AVOID = {'': 'Nada', autopistas: 'Autopistas', peajes: 'Peajes'};
+const AVOID_ORS = {autopistas: 'highways', peajes: 'tollways'}, AVOID_OSRM = {autopistas: 'motorway', peajes: 'toll'};
 /**
  * Ruta por carretera entre dos puntos: OpenRouteService si hay clave y se pide (camión con medidas y peso
  * o turismo, según el vehículo), si no OSRM coche.
  */
-export async function routePair(a, b, engine = 'osrm') {
+export async function routePair(a, b, engine = 'osrm', avoid = '') {
   const V = S.vehicle, hgv = routeProfile(V) === 'hgv';
   if (engine === 'ors' && S.settings.orsKey) {
-    const body = {coordinates: [[a.lon, a.lat], [b.lon, b.lat]], ...hgv && {options: {vehicle_type: 'hgv', profile_params: {restrictions: {
-      height: +V.height || 3.5, width: +V.width || 2.5, length: +V.length || 7.5, weight: (+V.mma || 12000) / 1000}}}}};
+    const options = {...hgv && {vehicle_type: 'hgv', profile_params: {restrictions: {
+      height: +V.height || 3.5, width: +V.width || 2.5, length: +V.length || 7.5, weight: (+V.mma || 12000) / 1000}}}, ...avoid && {avoid_features: [AVOID_ORS[avoid]]}};
+    const body = {coordinates: [[a.lon, a.lat], [b.lon, b.lat]], ...Object.keys(options).length && {options}};
     const r = await net('km', ORS(hgv ? 'hgv' : 'car'), {method: 'POST', headers: {'Authorization': S.settings.orsKey, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
     if (!r.ok) throw new Error('OpenRouteService ' + r.status);
     const f = (await r.json()).features[0];
     return {km: Math.round(f.properties.summary.distance / 1000), hours: +(f.properties.summary.duration / 3600).toFixed(1), geom: thin(f.geometry.coordinates), engine: hgv ? 'ORS camión' : 'ORS turismo'};
   }
-  const r = await net('km', `${OSRM}${a.lon},${a.lat};${b.lon},${b.lat}?overview=simplified&geometries=geojson`);
+  const r = await net('km', `${OSRM}${a.lon},${a.lat};${b.lon},${b.lat}?overview=simplified&geometries=geojson${avoid ? '&exclude=' + AVOID_OSRM[avoid] : ''}`);
   if (!r.ok) throw new Error('OSRM ' + r.status);
   const route = (await r.json()).routes?.[0];
   if (!route) throw new Error('Sin ruta por carretera');
@@ -222,6 +227,17 @@ async function fetchSites(sc, {force = false} = {}) {
     await save(); // cada parte queda guardada aunque se cierre la app
   }
   return {n: items.length};
+}
+
+/** Previsión de Open-Meteo para las paradas ({name, lat, lon}); se guarda para verla sin conexión. Devuelve true si llegó. */
+export async function updateMeteo(pts) {
+  if (!pts.length) return false;
+  try {
+    const r = await net('meteo', meteoUrl(pts));
+    if (!r.ok) return false;
+    S.live.meteo = {at: new Date().toISOString(), points: parseMeteo(await r.json(), pts)};
+    return true;
+  } catch { return false; }
 }
 
 /** Tipos de cambio de un día concreto (EUR → moneda), de currency-api (jsDelivr o Cloudflare). null si no hay. */

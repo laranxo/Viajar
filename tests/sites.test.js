@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {haversine} from '../js/util.js';
-import {osmMeters, parseOsmSites, siteLimits, siteIn, siteName, routeBoxes, sitesQuery, sitesByLeg, sitesAhead, routeKey, sitesKey, mainCat, siteUrl, SITE_CATS} from '../js/sites.js';
+import {siteAge, osmMeters, parseOsmSites, siteLimits, siteIn, siteName, routeBoxes, sitesQuery, sitesByLeg, sitesAhead, routeKey, sitesKey, mainCat, siteUrl, SITE_CATS} from '../js/sites.js';
 
 setState(null);
 setBaseDB(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))));
@@ -83,7 +83,7 @@ test('los rectángulos de búsqueda siguen la ruta en trozos y cubren el pasillo
   assert.ok(inside({lat: p.lat, lon: p.lon - 15 / (111.32 * Math.cos(p.lat * Math.PI / 180))}), 'a 15 km de la ruta');
   const q = sitesQuery(boxes.slice(0, 2));
   assert.match(q, /^\[out:json\]/);
-  assert.match(q, /out center tags;$/);
+  assert.match(q, /out center meta;$/, 'con la fecha de edición de cada sitio');
   assert.equal(q.match(/nwr\[/g).length, 2 * 3, 'una sentencia por clave (tourism, amenity, shop) y rectángulo');
   assert.match(q, /\["amenity"~"\^\(drinking_water\|water_point\|sanitary_dump_station\|shower\|atm\|bureau_de_change\)\$"\]/);
   assert.doesNotMatch(q, /hotel|car_repair|fuel:lpg/, 'las opcionales no se piden si no se eligen');
@@ -124,4 +124,14 @@ test('la huella de la ruta cambia con los tramos y con su trazado', () => {
   assert.notEqual(routeKey(legs, {'A>B': {geom: []}}), k0);
   assert.notEqual(routeKey(legs.concat({a: 'C', b: 'D', terrain: 'pista'}), {}), k0);
   assert.ok(S.live, 'el estado de prueba existe');
+});
+
+test('antigüedad del sitio: la fecha más reciente entre revisión y edición; vieja a partir de 3 años', () => {
+  const now = new Date('2026-12-13');
+  const [s] = parseOsmSites({elements: [{type: 'node', id: 1, lat: 1, lon: 1, timestamp: '2019-04-02T10:00:00Z', tags: {tourism: 'camp_site', check_date: '2025-06-01'}}]});
+  assert.equal(s.chk, '2025-06');
+  assert.equal(s.ed, '2019-04');
+  assert.deepEqual(siteAge(s, now), {last: '2025-06', old: false, checked: true});
+  assert.deepEqual(siteAge({ed: '2021-01'}, now), {last: '2021-01', old: true, checked: false});
+  assert.equal(siteAge({}, now), null);
 });
