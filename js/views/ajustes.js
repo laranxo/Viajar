@@ -19,7 +19,7 @@ import {photosOf, putPhoto, photoItems} from '../photos.js';
 import {profiles, activeProfile, profName, switchTo, create, rename, removeActive, keepDevice, records, PREV} from '../profiles.js';
 import {t} from '../i18n.js';
 import {THEMES, getTheme, setTheme} from '../theme.js';
-import {MAPS_URL} from '../basemap.js';
+import {MAPS_URL, RELIEF_URL} from '../basemap.js';
 import {menuCard} from '../menu.js';
 
 /** Valores que el cálculo usa cuando la base no tiene el dato del país (clave en S.settings, etiqueta). */
@@ -50,7 +50,8 @@ export function view() {
   <div class="card row">${DEFAULTS.map(([k, l]) => field(k, l, st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}</div>
   <h2>Servicios en línea ${hq('ajustes.servicios')}</h2>
   <div class="card row">${field('orsKey', 'Clave gratuita de OpenRouteService (rutas en Mapa según tu vehículo)', st.orsKey, 'text', [], 'data-ch="orsKey" placeholder="pega aquí tu clave"')}
-    ${field('mapsUrl', 'Dirección de los mapas propios (vacío: la de la app)', st.mapsUrl, 'url', [], `data-ch="mapsUrl" placeholder="${MAPS_URL}"`)}</div>
+    ${field('mapsUrl', 'Dirección de los mapas propios (vacío: la de la app)', st.mapsUrl, 'url', [], `data-ch="mapsUrl" placeholder="${MAPS_URL}"`)}
+    ${field('reliefUrl', 'Dirección del relieve sin conexión (vacío: la de la app)', st.reliefUrl, 'url', [], `data-ch="reliefUrl" placeholder="${RELIEF_URL}"`)}</div>
   <details class="card"><summary>Estado de las conexiones · ${netSummary()} ${hq('ajustes.conexiones')}</summary>${netTable()}
     <div class="btns"><button class="sm" data-act="probe">Probar conexiones ahora</button></div></details>
   ${profilesBox()}
@@ -90,6 +91,7 @@ on('change', 'homeCur', async el => {
 });
 on('change', 'orsKey', el => { S.settings.orsKey = el.value.trim(); return save(); });
 on('change', 'mapsUrl', el => { S.settings.mapsUrl = el.value.trim(); return save(); });
+on('change', 'reliefUrl', el => { S.settings.reliefUrl = el.value.trim(); return save(); });
 on('click', 'theme', el => { setTheme(el.dataset.v); render(); });
 on('click', 'install', async () => { if (await promptInstall() === 'accepted') toast('Instalando… aparecerá en el cajón de aplicaciones'); });
 
