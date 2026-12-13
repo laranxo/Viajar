@@ -1,0 +1,177 @@
+// Sitios útiles a lo largo de la ruta (OpenStreetMap): dónde dormir, coger agua, vaciar, ducharse, lavar, gas y dinero.
+// Sin DOM ni red: aquí se arma la consulta, se leen los resultados y se cruzan con la ruta. Se prueba con node --test.
+import {haversine} from './util.js';
+import {pointsAlongLeg, legKey} from './geo.js';
+
+/** Categorías: icono, nombre, color en el mapa y filtros de Overpass (el buscador de datos de OpenStreetMap). */
+export const SITE_CATS = {
+  pernocta: {icon: '⛺', label: 'Pernocta', color: '#2e7d4f', q: ['["tourism"~"^(camp_site|caravan_site)$"]']},
+  agua: {icon: '🚰', label: 'Agua', color: '#1f6fb2', q: ['["amenity"~"^(drinking_water|water_point)$"]']},
+  vaciado: {icon: '🚽', label: 'Vaciado', color: '#7b5a2e', q: ['["amenity"="sanitary_dump_station"]']},
+  ducha: {icon: '🚿', label: 'Duchas', color: '#0e7c86', q: ['["amenity"="shower"]']},
+  lavanderia: {icon: '🧺', label: 'Lavandería', color: '#7b2cbf', q: ['["shop"="laundry"]']},
+  gas: {icon: '🔥', label: 'Gas', color: '#c4621d', q: ['["shop"="gas"]']},
+  dinero: {icon: '🏧', label: 'Cajero o cambio', color: '#55606b', q: ['["amenity"~"^(atm|bureau_de_change)$"]']}
+};
+export const DEFAULT_SITE_CATS = ['pernocta', 'agua', 'vaciado'];
+/** Km a cada lado de la ruta que se descargan (lo que se ve se elige después, hasta este máximo). */
+export const SITE_CORRIDOR = 20;
+export const SITE_KM_OPTIONS = [2, 5, 10, 20];
+/** Días que vale la descarga antes de renovarla al abrir con conexión. */
+export const SITE_MAX_DAYS = 30;
+/** Largo de cada trozo de ruta que se consulta: así el rectángulo de búsqueda se ciña al trazado. */
+const CHUNK_KM = 80;
+
+const yes = v => v === 'yes' || v === 'designated';
+/** Categoría principal de un elemento de OpenStreetMap según sus etiquetas, o null. */
+export function mainCat(t) {
+  if (t.tourism === 'camp_site' || t.tourism === 'caravan_site') return 'pernocta';
+  if (t.amenity === 'drinking_water' || t.amenity === 'water_point') return 'agua';
+  if (t.amenity === 'sanitary_dump_station') return 'vaciado';
+  if (t.amenity === 'shower') return 'ducha';
+  if (t.shop === 'laundry') return 'lavanderia';
+  if (t.shop === 'gas') return 'gas';
+  if (t.amenity === 'atm' || t.amenity === 'bureau_de_change') return 'dinero';
+  return null;
+}
+/** Servicios que ofrece además un camping o área (agua, vaciado, duchas, lavandería). */
+function services(t) {
+  const s = [];
+  if (yes(t.drinking_water) || yes(t.water_point)) s.push('agua');
+  if (yes(t.sanitary_dump_station)) s.push('vaciado');
+  if (yes(t.shower) || (t.shower && t.shower !== 'no')) s.push('ducha');
+  if (yes(t.laundry) || yes(t.washing_machine)) s.push('lavanderia');
+  return s;
+}
+
+/**
+ * Medida en metros de una etiqueta de OpenStreetMap (maxheight, maxlength…): «3.5», «3,5 m», «11'6"».
+ * null si no hay o no es un número («default», «none», «below_default»).
+ */
+export function osmMeters(v) {
+  if (!v) return null;
+  const s = String(v).trim().replace(',', '.');
+  const ft = /^(\d+(?:\.\d+)?)\s*'\s*(?:(\d+(?:\.\d+)?)\s*")?$/.exec(s);
+  if (ft) return +((+ft[1] * 0.3048) + (+(ft[2] || 0) * 0.0254)).toFixed(2);
+  const m = /^(\d+(?:\.\d+)?)\s*(m)?$/.exec(s);
+  return m ? +m[1] : null;
+}
+
+/** Posición (los polígonos y relaciones vienen con su centro) y enlace a OpenStreetMap de un elemento de Overpass. */
+export const osmPoint = e => ({lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.center?.lon, url: `https://www.openstreetmap.org/${e.type}/${e.id}`});
+
+/**
+ * Respuesta de Overpass → sitios de la app. Se guardan miles, así que cada uno lleva solo lo que tiene
+ * (sin campos vacíos); la fuente y la fecha van una vez para todos (S.live.osmSites) y el enlace sale del id (siteUrl).
+ */
+export function parseOsmSites(json) {
+  const seen = new Set();
+  return (json.elements || []).flatMap(e => {
+    const t = e.tags || {}, cat = mainCat(t), {lat, lon} = osmPoint(e), id = `OSM_${e.type}_${e.id}`;
+    if (!cat || lat == null || seen.has(id)) return [];
+    seen.add(id);
+    const fee = t.fee === 'no' ? 'gratis' : t.fee === 'yes' || t.charge ? (t.charge ? 'de pago: ' + t.charge : 'de pago') : '';
+    const s = {id, cat, svc: services(t).filter(x => x !== cat), name: t.name || t.brand || t.operator, lat: +lat.toFixed(5), lon: +lon.toFixed(5),
+      kind: t.tourism || t.amenity || t.shop, fee, open: t.opening_hours, phone: t.phone || t['contact:phone'], maxh: osmMeters(t.maxheight), maxl: osmMeters(t.maxlength),
+      motorhome: t.motorhome || t.caravans, hgv: t.hgv, potable: t.drinking_water === 'no' || t.potable === 'no' ? 'no' : ''};
+    return [Object.fromEntries(Object.entries(s).filter(([, v]) => v != null && v !== ''))];
+  });
+}
+/** Enlace a la ficha del sitio en OpenStreetMap, sacado de su id (OSM_way_7 → /way/7). */
+export const siteUrl = s => 'https://www.openstreetmap.org/' + s.id.replace(/^OSM_/, '').replace('_', '/');
+/** Fuente común de todos los sitios (cada cifra con su fuente, fecha y fiabilidad). */
+export const SITES_SOURCE = {source_name: 'OpenStreetMap (ODbL)', url: 'https://www.openstreetmap.org/copyright', source_type: 'E', reliability: 'baja', status: 'estimado'};
+
+/**
+ * ¿Cabe el vehículo? Lee las limitaciones que haya puesto en OpenStreetMap: altura y largo máximos,
+ * autocaravanas no admitidas o pesados prohibidos (solo si tu MMA pasa de 3.500 kg).
+ * Devuelve la lista de motivos por los que no cabe (vacía si nada lo impide; OpenStreetMap casi nunca lo dice).
+ */
+export function siteLimits(s, V) {
+  const why = [];
+  if (s.maxh && +V.height && s.maxh < +V.height) why.push(`altura máxima ${s.maxh} m`);
+  if (s.maxl && +V.length && s.maxl < +V.length) why.push(`largo máximo ${s.maxl} m`);
+  if (s.motorhome === 'no') why.push('no admite autocaravanas');
+  if (s.hgv === 'no' && +V.mma > 3500) why.push('prohibido a pesados');
+  return why;
+}
+
+/** Nombre que se enseña: el suyo o el de su tipo. */
+export const siteName = s => s.name || {camp_site: 'Camping', caravan_site: 'Área de autocaravanas', drinking_water: 'Fuente de agua potable', water_point: 'Punto de agua',
+  sanitary_dump_station: 'Vaciado', shower: 'Duchas', laundry: 'Lavandería', gas: 'Gas embotellado', atm: 'Cajero', bureau_de_change: 'Casa de cambio'}[s.kind] || SITE_CATS[s.cat]?.label;
+
+/** ¿El sitio sirve para alguna de las categorías elegidas (por lo que es o por lo que ofrece)? */
+export const siteIn = (s, cats) => cats.includes(s.cat) || s.svc.some(x => cats.includes(x));
+
+/**
+ * Rectángulos de búsqueda a lo largo de las líneas ([{lat, lon}]), trozo a trozo de CHUNK_KM, con padKm de margen.
+ * Devuelve [sur, oeste, norte, este] redondeados, sin repetir.
+ */
+export function routeBoxes(lines, padKm = SITE_CORRIDOR) {
+  const out = new Map();
+  const push = pts => {
+    const la = pts.map(p => p.lat), lo = pts.map(p => p.lon), mid = (Math.min(...la) + Math.max(...la)) / 2;
+    const dLat = padKm / 110.57, dLon = padKm / (111.32 * Math.max(0.2, Math.cos(mid * Math.PI / 180)));
+    const b = [Math.min(...la) - dLat, Math.min(...lo) - dLon, Math.max(...la) + dLat, Math.max(...lo) + dLon].map(x => +x.toFixed(2));
+    out.set(b.join(','), b);
+  };
+  for (const line of lines.map(densify)) {
+    let chunk = [line[0]], km = 0;
+    for (let i = 1; i < line.length; i++) {
+      const d = haversine(line[i - 1], line[i]);
+      // el trozo se cierra antes de pasarse de CHUNK_KM (densify asegura que ningún segmento lo supera)
+      if (km + d > CHUNK_KM && chunk.length > 1) { push(chunk); chunk = [line[i - 1]]; km = 0; }
+      chunk.push(line[i]); km += d;
+    }
+    push(chunk);
+  }
+  return [...out.values()];
+}
+
+/** Parte los segmentos largos (tramos sin trazar, en línea recta) para que ningún trozo pase de CHUNK_KM. */
+function densify(line) {
+  const out = line.slice(0, 1);
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i], n = Math.ceil(haversine(a, b) / CHUNK_KM * 2); // trozos de media longitud: se agrupan sin pasarse
+    for (let k = 1; k < n; k++) out.push({lat: a.lat + (b.lat - a.lat) * k / n, lon: a.lon + (b.lon - a.lon) * k / n});
+    out.push(b);
+  }
+  return out;
+}
+
+/**
+ * Sitios de las categorías elegidas a menos de km de cada tramo (los ferris, ninguno), con los km desde el inicio
+ * del tramo y el desvío. Devuelve una lista por tramo, en el orden de R.legs.
+ */
+export const sitesByLeg = (legs, items, cats, km) => {
+  const pts = items.filter(s => siteIn(s, cats));
+  return legs.map(r => r.l.terrain === 'ferry' || !pts.length ? [] : pointsAlongLeg(r.l, pts, km));
+};
+
+/**
+ * Los n siguientes sitios desde donde estás: tramo i, km hechos dentro de él (kmIn). byLeg: sitesByLeg().
+ * Cada uno con «ahead», los km por la ruta hasta llegar a su altura. Se mira como mucho hasta maxKm por delante.
+ */
+export function sitesAhead(byLeg, legs, i, kmIn, n = 8, maxKm = 400) {
+  const out = [];
+  let base = -kmIn;
+  for (let k = i; k < legs.length && base <= maxKm && out.length < n; k++) {
+    for (const x of byLeg[k] || []) if (base + x.along >= -0.5 && base + x.along <= maxKm) out.push({...x, ahead: Math.max(0, base + x.along)});
+    base += legs[k].l.terrain === 'ferry' ? 0 : legs[k].km;
+  }
+  return out.slice(0, n);
+}
+
+/**
+ * Huella de una ruta para saber si los sitios guardados son suyos: tramos por carretera y si tienen trazado
+ * (con trazado nuevo el pasillo cambia). osrm: S.live.osrm.
+ */
+export const routeKey = (legs, osrm) => legs.filter(l => l.terrain !== 'ferry').map(l => legKey(l) + (osrm[legKey(l)] ? '' : '~')).join('|');
+
+/** Rectángulos por consulta: pocas peticiones, pero ninguna tan grande que el servidor la corte. */
+export const BOXES_PER_QUERY = 20;
+/** Consulta de Overpass para todas las categorías en esos rectángulos. */
+export function sitesQuery(boxes) {
+  const filters = Object.values(SITE_CATS).flatMap(c => c.q);
+  return `[out:json][timeout:180];(${boxes.flatMap(b => filters.map(f => `nwr${f}(${b.join(',')});`)).join('')});out center tags;`;
+}

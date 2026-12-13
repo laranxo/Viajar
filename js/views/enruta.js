@@ -11,6 +11,8 @@ import {kpi, options} from '../components.js';
 import {on, commit} from '../events.js';
 import {fmt} from '../util.js';
 import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow} from '../trip.js';
+import {sitesAhead, SITE_CATS} from '../sites.js';
+import {sitesOnRoute, siteFilters, siteRow, siteCats, siteKm, savedSites} from '../sitesui.js';
 
 /**
  * Lo guardado por escenario: tramo elegido (i) y cuentakilómetros al elegirlo (odo), y los litros
@@ -55,12 +57,22 @@ export function view() {
   <p>${L.l.terrain === 'ferry' ? html`⛴ Ferri${L.ferryEur ? ` · ${fmt(L.ferryEur)} €` : ''}` : html`${fmt(L.km)} km · ${TERRAINS[L.l.terrain]} · ${fmt(L.liters)} l${L.toll ? ` · peaje ${fmt(L.toll, 2)} €` : ''}${W.auto ? ` · quedan ${fmt(Math.max(0, kmBefore(R.legs, i + 1) - T.km))} km` : ''}`}</p>
   <h2>Gasóleo</h2>
   ${T.fuelNext ? html`<div class="warn ${FS[T.fuelState]?.[0] === 'bad' ? 'bad' : FS[T.fuelState]?.[0] === 'ok' ? 'info' : ''}"><b>${FS[T.fuelState]?.[1] || ''}</b>. Próxima gasolinera segura: <b>${T.fuelNext.name}</b> a ${fmt(T.toFuel)} km (${fmt(T.need)} l).</div>` : html`<p class="muted">No hay más gasolineras seguras registradas en la ruta.</p>`}
+  ${nearSites(R, i, W.km - kmBefore(R.legs, i))}
   <h2>Próxima frontera</h2>
   ${T.nextBorder ? html`<p>${T.nextBorder.via === 'ferri' ? '⛴' : '🛂'} ${cname(T.nextBorder.from)} → ${cname(T.nextBorder.to)} · ${T.nextBorder.A.name} → ${T.nextBorder.B.name} · a ${fmt(Math.max(0, kmBefore(R.legs, T.nextBorder.i) - T.km))} km · trámites ${T.nextBorder.done}/${T.nextBorder.steps.length} <a href="#fronteras">ver</a></p>` : html`<p class="muted">No quedan fronteras.</p>`}
   <h2>Mantenimiento</h2>
   ${!V.maint?.tasks?.length || V.maint.odo == null ? html`<p class="muted">Apunta los km y el último cambio de cada tarea en <a href="#mantenimiento">Mantenimiento</a>.</p>`
     : T.maint.length || T.overdue.length ? html`<ul class="dense">${T.overdue.map(x => html`<li class="bad">Pasado: ${x.t.name.split(':')[0]}</li>`)}${T.maint.map(x => html`<li>${x.inKm <= 0 ? 'Ahora' : `En ${fmt(x.inKm)} km`}: ${x.t.name.split(':')[0]}</li>`)}</ul>` : html`<p class="muted">Nada pendiente en lo que queda de viaje.</p>`}
   ${st ? html`<h2>Clima en ${st.name} (${MONTHS[month]})</h2><p>Máx. media ${fmt(st.tmax[month], 1)} °C · mín. media ${fmt(st.tmin[month], 1)} °C</p>` : ''}`;
+}
+
+/** Los siguientes sitios útiles de OpenStreetMap por delante, con sus filtros plegados. */
+function nearSites(R, i, kmIn) {
+  const list = savedSites() ? sitesAhead(sitesOnRoute(R.legs), R.legs, i, kmIn) : [];
+  return html`<h2>Sitios por delante</h2>
+  <details class="filt"><summary class="small">${siteCats().map(k => SITE_CATS[k].icon).join(' ') || 'Nada elegido'} · a menos de ${siteKm()} km de la ruta</summary>${siteFilters()}</details>
+  ${!savedSites() ? html`<p class="muted small">Sin sitios descargados: se descargan solos al abrir con conexión, o en <a href="#mapa">Mapa</a>.</p>`
+    : list.length ? html`<ul class="stops dl">${list.map(x => siteRow(x, x.ahead, true))}</ul>` : html`<p class="muted small">Nada de lo elegido en los próximos 400 km.</p>`}`;
 }
 
 /** De dónde sale la posición: el cuentakilómetros de Hoy (con sus avisos) o el tramo elegido a mano. */
