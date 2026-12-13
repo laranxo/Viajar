@@ -95,7 +95,7 @@ export function view() {
   const ports = p => p.type === 'puerto';
   return html`<h1>Ficha de país</h1>
   <div class="row">${countrySelect(list, c)}<button class="sm" data-act="cAddOpen">＋ País</button>${hq('paises.pais')}</div>
-  ${askForum('noticias', 'Novedades de otros viajeros en el foro: Noticias de ruta')}
+  ${askForum('noticias', 'Novedades de otros viajeros en el foro')}
   ${adding ? addForm(nat) : ''}
   ${DB.countries[c]?.custom ? html`<div class="warn info">País añadido por ti. Los datos vacíos cuentan como pendientes (se usan tus valores por defecto). <button class="sm" data-act="cDel" data-c="${c}">Quitar país</button></div>` : ''}
   ${live ? html`<p class="small">Cambio actualizado: 1 € = ${fmt(live.rate, 3)} ${ccur(c)} (${live.src}, ${live.date})</p>` : ''}

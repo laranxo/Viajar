@@ -6,7 +6,8 @@
 //   app, con ✕ para volver, y ahí funciona todo (sesión, escribir, avisos, administración).
 // - En el navegador: en otra pestaña, para no perder la app.
 import {html} from './html.js';
-import {DB} from './model.js';
+import {DB, S} from './model.js';
+import {vtype} from './vehicles.js';
 import {safeUrl} from './util.js';
 import {isInstalled} from './install.js';
 
@@ -22,10 +23,38 @@ export function forumLink(path, text, cls = '') {
   return url ? html`<a${cls ? html` class="${cls}"` : ''} href="${url}${path}"${target()}>${text}</a>` : '';
 }
 
-/** Línea «Preguntar en el foro» que lleva a la categoría del tema de la pantalla (clave de DB.forum.categories). */
-export function askForum(key, text) {
+/** Dirección de una categoría (clave de DB.forum.categories): /c/<slug>/<id>, con el número para que siga valiendo aunque se renombre. */
+const catPath = c => `/c/${encodeURIComponent(c.slug)}${Number.isInteger(c.id) ? '/' + c.id : ''}`;
+
+/** Etiquetas del foro que corresponden al tipo del vehículo activo (DB.forum.tags; [] si no hay). */
+export const vehicleTags = (V = S?.vehicle) => (DB?.forum?.tags?.[V?.type] || []).filter(t => /^[a-z0-9-]+$/.test(t));
+
+/** Nombre legible de unas etiquetas: «camiones y buses», «todoterrenos 4x4». */
+export const tagsLabel = tags => tags.map(t => t.replace(/-/g, ' ')).join(' y ');
+
+/** Dirección con los temas de esas etiquetas, de una categoría si se da. En Discourse una etiqueta tiene su propia
+ *  lista, como una categoría (/tag/x, o /tags/c/<slug>/<id>/x dentro de una categoría). Varias (un camión o bus) se
+ *  piden a la búsqueda, que con tags:a,b da los temas que tengan cualquiera de ellas. */
+export function tagPath(tags, c) {
+  if (!tags.length) return '';
+  if (tags.length === 1) return c?.slug ? `/tags${catPath(c)}/${tags[0]}` : `/tag/${tags[0]}`;
+  return '/search?q=' + encodeURIComponent(`${c?.slug ? '#' + c.slug + ' ' : ''}tags:${tags.join(',')} order:latest`);
+}
+
+/** Tema nuevo con la etiqueta del vehículo ya puesta (si su tipo tiene una sola; con varias, la elige quien escribe). */
+export const newTopicPath = (tags = vehicleTags()) => '/new-topic' + (tags.length === 1 ? '?tags=' + tags[0] : '');
+
+/** Enlace a los temas del tipo del vehículo activo («🚚 Solo camiones y buses»), de una categoría si se da; '' si no hay. */
+export function vehicleForumLink(c, text) {
+  const tags = vehicleTags();
+  return tags.length ? forumLink(tagPath(tags, c), `${vtype(S.vehicle).icon} ${text || 'Solo'} ${tagsLabel(tags)}`) : '';
+}
+
+/** Línea «💬 <lead>: <categoría>» que lleva a la categoría del tema de la pantalla (clave de DB.forum.categories),
+ *  con el atajo a los temas de ese tipo de vehículo dentro de ella. */
+export function askForum(key, lead = 'Preguntar en el foro') {
   const c = DB?.forum?.categories?.[key];
   if (!forumUrl() || !c?.slug) return '';
-  const path = `/c/${encodeURIComponent(c.slug)}${Number.isInteger(c.id) ? '/' + c.id : ''}`; // con el número, aunque se renombre
-  return html`<p class="small ask-forum">💬 ${forumLink(path, text || `Preguntar en el foro: ${c.name}`)}</p>`;
+  const only = vehicleForumLink(c);
+  return html`<p class="small ask-forum">💬 ${forumLink(catPath(c), `${lead}: ${c.name}`)}${only ? html` · ${only}` : ''}</p>`;
 }

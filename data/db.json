@@ -1,6 +1,6 @@
 {
  "meta": {
-  "version": "2026-12-13.31",
+  "version": "2026-12-13.32",
   "generated": "2026-12-12",
   "region": "Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía",
   "notes": [
@@ -14427,7 +14427,7 @@
    "fronteras": {
     "slug": "fronteras-y-papeles",
     "id": 5,
-    "name": "Fronteras y papeles"
+    "name": "Fronteras, papeles y seguros"
    },
    "dormir": {
     "slug": "donde-dormir-y-servicios",
@@ -14439,16 +14439,48 @@
     "id": 7,
     "name": "Vehículo, mecánica y equipamiento"
    },
+   "planificar": {
+    "slug": "planificar-la-ruta",
+    "name": "Planificar la ruta"
+   },
    "rutas": {
     "slug": "rutas-y-diarios",
     "id": 8,
-    "name": "Rutas y diarios"
+    "name": "Diarios de viaje"
+   },
+   "compraventa": {
+    "slug": "compraventa-y-companeros",
+    "name": "Compraventa y compañeros"
    },
    "ideas": {
     "slug": "ideas-app-viajar",
     "id": 9,
-    "name": "Ideas para la app Viajar"
+    "name": "Ideas para la app y el foro"
    }
+  },
+  "tags": {
+   "camion": [
+    "camiones",
+    "buses"
+   ],
+   "autocaravana": [
+    "autocaravanas"
+   ],
+   "furgoneta": [
+    "campers"
+   ],
+   "caravana": [
+    "caravanas"
+   ],
+   "todoterreno": [
+    "todoterrenos-4x4"
+   ],
+   "coche": [
+    "coches"
+   ],
+   "moto": [
+    "motos"
+   ]
   }
  },
  "feedback": {
