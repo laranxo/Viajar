@@ -20,6 +20,7 @@ import {profiles, activeProfile, profName, switchTo, create, rename, removeActiv
 import {t} from '../i18n.js';
 import {THEMES, getTheme, setTheme} from '../theme.js';
 import {MAPS_URL, RELIEF_URL} from '../basemap.js';
+import {catsSection} from '../catsui.js';
 import {menuCard} from '../menu.js';
 import {openChangelog} from '../changelog.js';
 
@@ -49,6 +50,7 @@ export function view() {
   ${natsWithData().includes(st.nationality) ? '' : html`<p class="warn">No hay datos de visado para pasaporte ${NATIONALITIES[st.nationality] || st.nationality} (solo ${natsWithData().map(n => NATIONALITIES[n] || n).join(', ')}): los visados salen como pendientes en el Presupuesto. Corrígelos con tus datos en Países.</p>`}
   <p class="small muted">Si falta el dato de un país, se usan estos valores y la app lo avisa en el Presupuesto.</p>
   <div class="card row">${DEFAULTS.map(([k, l]) => field(k, l, st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}</div>
+  ${catsSection(st)}
   <h2>Servicios en línea ${hq('ajustes.servicios')}</h2>
   <div class="card row">${field('orsKey', 'Clave gratuita de OpenRouteService (rutas en Mapa según tu vehículo)', st.orsKey, 'text', [], 'data-ch="orsKey" placeholder="pega aquí tu clave"')}
     ${field('mapsUrl', 'Dirección de los mapas propios (vacío: la de la app)', st.mapsUrl, 'url', [], `data-ch="mapsUrl" placeholder="${MAPS_URL}"`)}

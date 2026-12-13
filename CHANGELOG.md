@@ -8,8 +8,14 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.131.0 · 2026-12-13
+## 2.133.0 · 2026-12-13
 - Novedades: Ajustes › Acerca de enseña qué cambia en cada versión, y el aviso de versión nueva enseña qué trae antes de actualizar. (PR 63)
+
+## 2.132.0 · 2026-12-13
+- Partidas de gasto e ingreso en Ajustes: crear, renombrar, ocultar, fusionar y quitar; ✎ en cada apunte de Gastos para cambiarle la partida. (PR 58)
+
+## 2.131.0 · 2026-12-13
+- Previsión de gasto: cada partida a su ritmo (el combustible ya no dispara la media diaria) y lleno a lleno con el km de la noche. (PR 57)
 
 ## 2.130.0 · 2026-12-13
 - Relieve: perfil de altura por tramo, litros y horas de más por las cuestas, y sombreado del relieve sin conexión en el Mapa. (PR 56)
