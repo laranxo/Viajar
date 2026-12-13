@@ -15,7 +15,7 @@ const FX_SOURCES = [
   {name: 'fawazahmed0 currency-api (jsDelivr)', url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json',
     pick: j => Object.fromEntries(Object.entries(j.eur).map(([k, v]) => [k.toUpperCase(), v]))}
 ];
-const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 /** Zonas de suministro escaso donde se buscan gasolineras en OpenStreetMap. */
 const OSM_FUEL_MAX_DAYS = 30;
 const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
@@ -97,16 +97,26 @@ export async function traceTrack(points, {retry = false, max = Infinity, onProgr
 
 /**
  * Consulta a Overpass (el buscador de datos de OpenStreetMap), probando cada servidor público.
- * Devuelve el JSON o null si ninguno responde.
+ * Si un servidor está ocupado (429, 504) se espera y se reintenta. Una respuesta cortada por tiempo
+ * llega con código 200 pero con «remark» de error: no vale, porque faltarían datos.
+ * Devuelve {json} o {error} con el motivo del último fallo.
  */
+const BUSY_WAIT = [0, 8000, 20000]; // esperas antes de cada ronda por los servidores (ms)
 async function overpass(key, q) {
-  for (const url of OVERPASS) {
-    try {
-      const r = await net(key, url, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}});
-      if (r.ok) return await r.json();
-    } catch { /* prueba el siguiente servidor */ }
+  let error = 'sin respuesta';
+  for (const wait of BUSY_WAIT) {
+    if (wait) await sleep(wait);
+    for (const url of OVERPASS) {
+      try {
+        const r = await net(key, url, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}});
+        if (!r.ok) { error = r.status === 429 ? 'servidor saturado (429)' : r.status === 504 ? 'servidor ocupado (504)' : 'HTTP ' + r.status; continue; }
+        const json = await r.json();
+        if (/error/i.test(json.remark || '')) { error = 'respuesta incompleta: ' + json.remark.slice(0, 80); logNet(S.live, key, false, error); continue; }
+        return {json};
+      } catch (e) { error = e.message || 'sin respuesta'; }
+    }
   }
-  return null;
+  return {error};
 }
 
 /** Convierte la respuesta de Overpass en gasolineras de la app. */
@@ -127,7 +137,7 @@ export async function updateOsmFuel(sc) {
   const pad = 0.3, bbox = [Math.min(...pts.map(p => p.lat)) - pad, Math.min(...pts.map(p => p.lon)) - pad, Math.max(...pts.map(p => p.lat)) + pad, Math.max(...pts.map(p => p.lon)) + pad].map(x => +x.toFixed(2));
   const key = bbox.join(','), old = S.live.osmFuel;
   if (old?.key === key && (Date.now() - new Date(old.date)) / 864e5 < OSM_FUEL_MAX_DAYS) return 0;
-  const json = await overpass('fuel', `[out:json][timeout:90];nwr["amenity"="fuel"](${key});out center tags;`);
+  const {json} = await overpass('fuel', `[out:json][timeout:90];nwr["amenity"="fuel"](${key});out center tags;`);
   if (!json) return 0;
   const points = parseOsmFuel(json);
   S.live.osmFuel = {key, date: today(), points};
@@ -153,7 +163,7 @@ export async function updateOsmShops(country) {
   const a = `area["ISO3166-1"="${country}"][admin_level=2]->.a;`;
   const q = `[out:json][timeout:120];${a}(nwr(area.a)["shop"="truck_repair"];nwr(area.a)["shop"="truck"];` +
     `nwr(area.a)[~"^(name|brand|operator)$"~"iveco",i];nwr(area.a)["shop"="car_parts"]["name"~"truck|camion|poids|kamion|tır|φορτηγ|شاحن",i];);out center tags 400;`;
-  const json = await overpass('shops', q);
+  const {json} = await overpass('shops', q);
   if (!json) return null;
   const items = parseOsmShops(json, country);
   (S.live.osmShops ||= {})[country] = {date: today(), items};
@@ -162,31 +172,45 @@ export async function updateOsmShops(country) {
 
 /**
  * Sitios útiles (pernocta, agua, vaciado…) a menos de SITE_CORRIDOR km de la ruta del escenario, de OpenStreetMap.
- * Se guardan en S.live.osmSites para usarlos sin conexión. Sin force, solo si cambió la ruta o pasaron SITE_MAX_DAYS.
- * Devuelve cuántos sitios hay, 0 si no hacía falta o null si Overpass no responde.
+ * Se piden por partes y cada parte se guarda en S.live.osmSites al llegar: si una falla, lo descargado se queda
+ * (sirve sin conexión) y la próxima vez se sigue desde ahí. Sin force, solo si cambió la ruta, quedó a medias
+ * o pasaron SITE_MAX_DAYS. Si ya hay una descarga en marcha (p. ej. la de al abrir la app), se espera a esa.
+ * Devuelve {n, error}: sitios guardados y, si no se completó, el motivo.
  */
-let fetchingSites = false;
-export async function updateOsmSites(sc, {force = false, onProgress} = {}) {
+let sitesRun = null;
+/** Progreso de la descarga en marcha ({i, total}) o null, para enseñarlo en pantalla. */
+export const sitesProgress = {now: null, listeners: new Set()};
+export function updateOsmSites(sc, opts = {}) {
+  return (sitesRun ??= fetchSites(sc, opts).finally(() => { sitesRun = null; sitesProgress.now = null; }));
+}
+async function fetchSites(sc, {force = false} = {}) {
   const legs = sc?.legs.filter(l => l.terrain !== 'ferry') || [];
-  if (!legs.length || fetchingSites) return 0;
+  if (!legs.length) return {n: 0};
   const key = routeKey(sc.legs, S.live.osrm), old = S.live.osmSites;
-  if (!force && old?.key === key && (Date.now() - new Date(old.date)) / 864e5 < SITE_MAX_DAYS) return 0;
-  fetchingSites = true;
-  try {
-    const boxes = routeBoxes(legs.map(legLine).filter(l => l.length)), found = new Map();
-    for (let i = 0; i < boxes.length; i += BOXES_PER_QUERY) {
-      if (i) await sleep(POLITE_DELAY);
-      onProgress?.(i / BOXES_PER_QUERY + 1, Math.ceil(boxes.length / BOXES_PER_QUERY));
-      const json = await overpass('sites', sitesQuery(boxes.slice(i, i + BOXES_PER_QUERY)));
-      if (!json) return null; // a medias no se guarda: mejor lo de antes completo
-      parseOsmSites(json).forEach(s => found.set(s.id, s));
+  const fresh = old?.key === key && (Date.now() - new Date(old.date)) / 864e5 < SITE_MAX_DAYS;
+  if (!force && fresh && !old.partial) return {n: 0};
+  const boxes = routeBoxes(legs.map(legLine).filter(l => l.length)), total = Math.ceil(boxes.length / BOXES_PER_QUERY);
+  // se sigue una descarga a medias de esta misma ruta; si no, se empieza de cero (lo de antes se conserva hasta que llegue algo)
+  const resume = old?.key === key && old.partial && old.total === total;
+  let part = resume ? old.next : 0, items = resume ? old.items : null;
+  const prog = i => { sitesProgress.now = {i, total}; sitesProgress.listeners.forEach(f => f()); };
+  for (; part < total; part++) {
+    if (part) await sleep(POLITE_DELAY);
+    prog(part + 1);
+    const {json, error} = await overpass('sites', sitesQuery(boxes.slice(part * BOXES_PER_QUERY, (part + 1) * BOXES_PER_QUERY)));
+    if (!json) {
+      if (items) S.live.osmSites = {...S.live.osmSites, partial: true, next: part, total, error};
+      return {n: items?.length || 0, error};
     }
     // los rectángulos cogen de más: se queda lo que está de verdad a menos de SITE_CORRIDOR km de algún tramo
-    const near = new Set(legs.flatMap(l => pointsAlongLeg(l, [...found.values()], SITE_CORRIDOR).map(x => x.p.id)));
-    const items = [...found.values()].filter(s => near.has(s.id));
-    S.live.osmSites = {key, date: today(), ...SITES_SOURCE, items};
-    return items.length;
-  } finally { fetchingSites = false; }
+    const found = parseOsmSites(json), near = new Set(legs.flatMap(l => pointsAlongLeg(l, found, SITE_CORRIDOR).map(x => x.p.id)));
+    const map = new Map((items || []).map(s => [s.id, s]));
+    found.forEach(s => { if (near.has(s.id)) map.set(s.id, s); });
+    items = [...map.values()];
+    S.live.osmSites = {key, date: today(), ...SITES_SOURCE, items, partial: part + 1 < total, next: part + 1, total};
+    await save(); // cada parte queda guardada aunque se cierre la app
+  }
+  return {n: items.length};
 }
 
 /** Tipos de cambio de un día concreto (EUR → moneda), de currency-api (jsDelivr o Cloudflare). null si no hay. */
@@ -228,7 +252,7 @@ export async function updateAll(manual, done) {
   const sc = scn();
   const nl = sc ? await updateLegs(sc, (i, t) => toast(`Kilómetros por carretera: ${i} de ${t}`)) : 0;
   const nfp = sc ? await updateOsmFuel(sc) : 0;
-  const nsi = sc ? await updateOsmSites(sc) : 0;
+  const nsi = sc ? (await updateOsmSites(sc)).n : 0;
   const nex = await fixExpenseRates();
   const J = journal(), nt = (await traceTrack(trackPoints(entriesOf(J.id), daysOf(J.id)), {max: AUTO_TRACE})).done;
   S.live.lastUpdate = new Date().toISOString();

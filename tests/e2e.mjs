@@ -429,22 +429,31 @@ try {
 
   await ok('sitios útiles de OpenStreetMap: descarga por la ruta, filtros, mapa y En ruta', async () => {
     // imitación de Overpass: un camping (con agua y altura máxima de 3 m en el primero) y un cajero en el centro de cada rectángulo pedido
-    let calls = 0, id = 0;
+    let calls = 0, id = 0, failAfter = Infinity;
     await page.route('https://overpass-api.de/**', async r => {
       calls++;
+      if (calls > failAfter) return r.fulfill({status: 504, body: 'ocupado'});
       const q = decodeURIComponent(r.request().postData().slice(5)), boxes = new Set(q.match(/\([-\d.]+,[-\d.]+,[-\d.]+,[-\d.]+\)/g));
       const elements = [...boxes].flatMap(b => { const [s, w, n, e] = b.slice(1, -1).split(',').map(Number), lat = (s + n) / 2, lon = (w + e) / 2;
         return [{type: 'node', id: ++id, lat, lon, tags: {tourism: 'camp_site', name: 'Camping ' + id, drinking_water: 'yes', ...(id === 1 ? {maxheight: '3'} : {})}},
           {type: 'node', id: ++id, lat, lon: lon + 0.01, tags: {amenity: 'atm'}}]; });
       await r.fulfill({contentType: 'application/json', body: JSON.stringify({elements})});
     });
+    // al abrir con conexión se descargan solos; el servidor falla en la segunda parte: lo descargado se queda y se puede seguir
+    failAfter = 1;
     await go('mapa');
-    assert.match(await page.textContent('main'), /Sitios útiles en la ruta[\s\S]*Aún no hay sitios/);
+    assert.match(await page.textContent('main'), /Sitios útiles en la ruta/);
+    await page.waitForSelector('[data-act=sitesGet]:has-text("Seguir descargando")', {timeout: 60000});
+    assert.match(await page.textContent('main'), /Descarga a medias: 1 de \d+ partes \(OpenStreetMap: /);
+    const partial = await page.locator('main details ul.stops li').count();
+    assert.ok(partial > 0, 'lo de la primera parte ya se ve');
+    failAfter = Infinity;
     await page.click('[data-act=sitesGet]');
     await page.waitForSelector('[data-act=sitesGet]:has-text("Actualizar sitios")', {timeout: 10000});
     assert.match(await page.textContent('main'), /sitios de OpenStreetMap \(ODbL\) a menos de 20 km/);
-    assert.ok(calls >= 1);
     const camps = await page.locator('main details ul.stops li').count();
+    assert.ok(camps > partial, 'sigue desde donde se quedó');
+    assert.doesNotMatch(await page.textContent('main'), /Descarga a medias/);
     assert.ok(camps > 0, 'lista por tramo');
     assert.match(await page.textContent('main'), /No cabe: altura máxima 3 m/);
     // cajeros: no salen hasta elegirlos

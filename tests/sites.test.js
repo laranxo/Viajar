@@ -24,7 +24,7 @@ test('cada categoría tiene filtro de Overpass y se reconoce al leer', () => {
   assert.deepEqual(Object.keys(tags), Object.keys(SITE_CATS));
   for (const [k, t] of Object.entries(tags)) {
     assert.equal(mainCat(t), k);
-    assert.ok(SITE_CATS[k].q.length && SITE_CATS[k].icon && SITE_CATS[k].color);
+    assert.ok(SITE_CATS[k].tags.length && SITE_CATS[k].icon && SITE_CATS[k].color);
   }
   assert.equal(mainCat({amenity: 'fuel'}), null);
 });
@@ -83,7 +83,8 @@ test('los rectángulos de búsqueda siguen la ruta en trozos y cubren el pasillo
   const q = sitesQuery(boxes.slice(0, 2));
   assert.match(q, /^\[out:json\]/);
   assert.match(q, /out center tags;$/);
-  assert.equal(q.match(/nwr\[/g).length, 2 * Object.values(SITE_CATS).flatMap(c => c.q).length);
+  assert.equal(q.match(/nwr\[/g).length, 2 * 3, 'una sentencia por clave (tourism, amenity, shop) y rectángulo');
+  assert.match(q, /\["amenity"~"\^\(drinking_water\|water_point\|sanitary_dump_station\|shower\|atm\|bureau_de_change\)\$"\]/);
 });
 
 test('sitios por tramo y los siguientes desde donde estás', () => {

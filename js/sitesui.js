@@ -2,7 +2,7 @@
 import {html, raw} from './html.js';
 import {S, scn} from './model.js';
 import {SITE_CATS, SITE_KM_OPTIONS, SITE_CORRIDOR, siteLimits, siteName, sitesByLeg, routeKey, siteUrl} from './sites.js';
-import {updateOsmSites} from './online.js';
+import {updateOsmSites, sitesProgress} from './online.js';
 import {options, link} from './components.js';
 import {on, commit, render} from './events.js';
 import {esc, fmt, toast} from './util.js';
@@ -51,13 +51,18 @@ export function sitePopup(s) {
     `<br><span class="small"><a href="${esc(siteUrl(s))}" target="_blank" rel="noopener">OpenStreetMap</a> (${esc(savedSites()?.date || '')}, fiabilidad baja)</span>`;
 }
 
-/** Estado de la descarga y botón para hacerla o renovarla. */
-let busy = '';
+/** Texto del botón: el progreso si hay una descarga en marcha (también la automática al abrir la app). */
+const btnText = d => sitesProgress.now ? `Descargando ${sitesProgress.now.i} de ${sitesProgress.now.total}…` : d?.partial ? 'Seguir descargando' : d ? 'Actualizar sitios' : 'Descargar sitios de la ruta';
+// el progreso se pinta en el botón sin repintar la pantalla (no se pierde lo que estés escribiendo en otra)
+sitesProgress.listeners.add(() => { const b = document.querySelector('[data-act=sitesGet]'); if (b) { b.textContent = btnText(savedSites()); b.disabled = true; } });
+
+/** Estado de la descarga y botón para hacerla, seguirla o renovarla. */
 export function sitesStatus() {
   const d = savedSites();
   return html`<p class="small muted">${d ? html`${fmt(d.items.length)} sitios de ${link(d.url, d.source_name)} a menos de ${SITE_CORRIDOR} km de la ruta (descarga del ${d.date}, fiabilidad ${d.reliability}), guardados para usarlos sin conexión.${d.key !== routeSig() ? html` <b>La ruta ha cambiado desde entonces: actualízalos.</b>` : ''}`
     : 'Aún no hay sitios descargados para esta ruta. Se descargan solos al abrir la app con conexión, o con el botón.'}</p>
-  <div class="btns"><button class="sm" data-act="sitesGet" ${busy ? 'disabled' : ''}>${busy || (d ? 'Actualizar sitios' : 'Descargar sitios de la ruta')}</button></div>`;
+  ${d?.partial ? html`<div class="warn">Descarga a medias: ${d.next} de ${d.total} partes${d.error ? ` (OpenStreetMap: ${d.error})` : ''}. Pulsa «Seguir descargando» o se seguirá sola la próxima vez que abras la app con conexión.</div>` : ''}
+  <div class="btns"><button class="sm" data-act="sitesGet" ${sitesProgress.now ? 'disabled' : ''}>${btnText(d)}</button></div>`;
 }
 /** Si cambian los tramos o su trazado, la descarga ya no es de esta ruta. */
 const routeSig = () => routeKey(scn()?.legs || [], S.live.osrm);
@@ -73,9 +78,9 @@ on('click', 'siteCat', el => {
 on('change', 'siteKm', el => { S.settings.siteKm = +el.value; return commit(); });
 on('click', 'sitesGet', async () => {
   if (!navigator.onLine) return toast('Sin conexión: la descarga necesita red.');
-  busy = 'Descargando…'; render();
-  const n = await updateOsmSites(scn(), {force: true, onProgress: (i, t) => { busy = `Descargando ${i} de ${t}…`; render(); }});
-  busy = '';
-  toast(n == null ? 'OpenStreetMap no responde; prueba más tarde. Se conservan los sitios que había.' : `${fmt(n)} sitios útiles en la ruta.`);
+  const run = updateOsmSites(scn(), {force: true});
+  render(); // el botón pasa a «Descargando…»
+  const {n, error} = await run;
+  toast(error ? `OpenStreetMap: ${error}. ${n ? `Guardados ${fmt(n)} sitios; pulsa «Seguir descargando» más tarde.` : 'Prueba más tarde; se conservan los sitios que había.'}` : `${fmt(n)} sitios útiles en la ruta.`);
   return commit();
 });

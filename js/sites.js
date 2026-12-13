@@ -3,16 +3,22 @@
 import {haversine} from './util.js';
 import {pointsAlongLeg, legKey} from './geo.js';
 
-/** Categorías: icono, nombre, color en el mapa y filtros de Overpass (el buscador de datos de OpenStreetMap). */
+/** Categorías: icono, nombre, color en el mapa y etiquetas de OpenStreetMap ([clave, valor]) que las definen. */
 export const SITE_CATS = {
-  pernocta: {icon: '⛺', label: 'Pernocta', color: '#2e7d4f', q: ['["tourism"~"^(camp_site|caravan_site)$"]']},
-  agua: {icon: '🚰', label: 'Agua', color: '#1f6fb2', q: ['["amenity"~"^(drinking_water|water_point)$"]']},
-  vaciado: {icon: '🚽', label: 'Vaciado', color: '#7b5a2e', q: ['["amenity"="sanitary_dump_station"]']},
-  ducha: {icon: '🚿', label: 'Duchas', color: '#0e7c86', q: ['["amenity"="shower"]']},
-  lavanderia: {icon: '🧺', label: 'Lavandería', color: '#7b2cbf', q: ['["shop"="laundry"]']},
-  gas: {icon: '🔥', label: 'Gas', color: '#c4621d', q: ['["shop"="gas"]']},
-  dinero: {icon: '🏧', label: 'Cajero o cambio', color: '#55606b', q: ['["amenity"~"^(atm|bureau_de_change)$"]']}
+  pernocta: {icon: '⛺', label: 'Pernocta', color: '#2e7d4f', tags: [['tourism', 'camp_site'], ['tourism', 'caravan_site']]},
+  agua: {icon: '🚰', label: 'Agua', color: '#1f6fb2', tags: [['amenity', 'drinking_water'], ['amenity', 'water_point']]},
+  vaciado: {icon: '🚽', label: 'Vaciado', color: '#7b5a2e', tags: [['amenity', 'sanitary_dump_station']]},
+  ducha: {icon: '🚿', label: 'Duchas', color: '#0e7c86', tags: [['amenity', 'shower']]},
+  lavanderia: {icon: '🧺', label: 'Lavandería', color: '#7b2cbf', tags: [['shop', 'laundry']]},
+  gas: {icon: '🔥', label: 'Gas', color: '#c4621d', tags: [['shop', 'gas']]},
+  dinero: {icon: '🏧', label: 'Cajero o cambio', color: '#55606b', tags: [['amenity', 'atm'], ['amenity', 'bureau_de_change']]}
 };
+/**
+ * Filtros de Overpass: uno por clave con todos sus valores (["amenity"~"^(drinking_water|…)$"]).
+ * Pocas sentencias por rectángulo: cada una recorre el rectángulo entero en el servidor.
+ */
+export const SITE_FILTERS = Object.entries(Object.values(SITE_CATS).flatMap(c => c.tags)
+  .reduce((m, [k, v]) => ({...m, [k]: (m[k] || []).concat(v)}), {})).map(([k, vs]) => `["${k}"~"^(${vs.join('|')})$"]`);
 export const DEFAULT_SITE_CATS = ['pernocta', 'agua', 'vaciado'];
 /** Km a cada lado de la ruta que se descargan (lo que se ve se elige después, hasta este máximo). */
 export const SITE_CORRIDOR = 20;
@@ -24,16 +30,7 @@ const CHUNK_KM = 80;
 
 const yes = v => v === 'yes' || v === 'designated';
 /** Categoría principal de un elemento de OpenStreetMap según sus etiquetas, o null. */
-export function mainCat(t) {
-  if (t.tourism === 'camp_site' || t.tourism === 'caravan_site') return 'pernocta';
-  if (t.amenity === 'drinking_water' || t.amenity === 'water_point') return 'agua';
-  if (t.amenity === 'sanitary_dump_station') return 'vaciado';
-  if (t.amenity === 'shower') return 'ducha';
-  if (t.shop === 'laundry') return 'lavanderia';
-  if (t.shop === 'gas') return 'gas';
-  if (t.amenity === 'atm' || t.amenity === 'bureau_de_change') return 'dinero';
-  return null;
-}
+export const mainCat = t => Object.entries(SITE_CATS).find(([, c]) => c.tags.some(([k, v]) => t[k] === v))?.[0] ?? null;
 /** Servicios que ofrece además un camping o área (agua, vaciado, duchas, lavandería). */
 function services(t) {
   const s = [];
@@ -168,10 +165,10 @@ export function sitesAhead(byLeg, legs, i, kmIn, n = 8, maxKm = 400) {
  */
 export const routeKey = (legs, osrm) => legs.filter(l => l.terrain !== 'ferry').map(l => legKey(l) + (osrm[legKey(l)] ? '' : '~')).join('|');
 
-/** Rectángulos por consulta: pocas peticiones, pero ninguna tan grande que el servidor la corte. */
-export const BOXES_PER_QUERY = 20;
-/** Consulta de Overpass para todas las categorías en esos rectángulos. */
-export function sitesQuery(boxes) {
-  const filters = Object.values(SITE_CATS).flatMap(c => c.q);
-  return `[out:json][timeout:180];(${boxes.flatMap(b => filters.map(f => `nwr${f}(${b.join(',')});`)).join('')});out center tags;`;
-}
+/** Rectángulos por consulta: pocas peticiones, pero ninguna tan grande que el servidor la rechace o la corte. */
+export const BOXES_PER_QUERY = 10;
+/**
+ * Consulta de Overpass para todas las categorías en esos rectángulos. Tiempo máximo moderado:
+ * los servidores públicos rechazan de entrada las consultas que piden mucho cuando están cargados.
+ */
+export const sitesQuery = boxes => `[out:json][timeout:90];(${boxes.flatMap(b => SITE_FILTERS.map(f => `nwr${f}(${b.join(',')});`)).join('')});out center tags;`;
