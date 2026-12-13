@@ -5,6 +5,258 @@
   "minzoom": 8,
   "maxMB": 95,
   "countries": {
+    "ES-NO": {
+      "name": "España noroeste (Galicia, Asturias, León, Zamora, Salamanca)",
+      "country": "ES",
+      "bbox": [
+        -9.4,
+        40.2,
+        -5.2,
+        43.8
+      ],
+      "maxzoom": 13,
+      "maxMB": 90
+    },
+    "ES-N": {
+      "name": "España norte (Cantabria, País Vasco, Navarra, La Rioja, Burgos, Valladolid, Soria)",
+      "country": "ES",
+      "bbox": [
+        -5.3,
+        41.0,
+        -1.0,
+        43.6
+      ],
+      "maxzoom": 13,
+      "maxMB": 90
+    },
+    "ES-NE": {
+      "name": "España noreste (Aragón, Cataluña; puerto de Barcelona)",
+      "country": "ES",
+      "bbox": [
+        -1.2,
+        40.0,
+        3.4,
+        43.0
+      ],
+      "maxzoom": 13,
+      "maxMB": 90
+    },
+    "ES-CO": {
+      "name": "España centro oeste (Madrid, Toledo, Ciudad Real, Extremadura, Ávila, Segovia)",
+      "country": "ES",
+      "bbox": [
+        -7.6,
+        38.3,
+        -3.0,
+        41.3
+      ],
+      "maxzoom": 13,
+      "maxMB": 90
+    },
+    "ES-CE": {
+      "name": "España centro este (Comunidad Valenciana, Cuenca, Albacete, Teruel; puertos de Valencia y Alicante)",
+      "country": "ES",
+      "bbox": [
+        -3.1,
+        37.8,
+        0.4,
+        41.0
+      ],
+      "maxzoom": 13,
+      "maxMB": 90
+    },
+    "ES-SO": {
+      "name": "Andalucía occidental (Sevilla, Huelva, Cádiz, Córdoba; puertos de Algeciras y Tarifa)",
+      "country": "ES",
+      "bbox": [
+        -7.6,
+        35.9,
+        -4.2,
+        38.6
+      ],
+      "maxzoom": 13,
+      "maxMB": 90
+    },
+    "ES-SE": {
+      "name": "Andalucía oriental y Murcia (Málaga, Granada, Almería, Jaén; puertos de Motril y Almería)",
+      "country": "ES",
+      "bbox": [
+        -4.6,
+        36.3,
+        -0.6,
+        38.6
+      ],
+      "maxzoom": 13,
+      "maxMB": 90
+    },
+    "ES-IB": {
+      "name": "Islas Baleares",
+      "country": "ES",
+      "bbox": [
+        1.1,
+        38.6,
+        4.4,
+        40.1
+      ],
+      "maxzoom": 14,
+      "maxMB": 40
+    },
+    "ES-CN": {
+      "name": "Islas Canarias",
+      "country": "ES",
+      "bbox": [
+        -18.2,
+        27.6,
+        -13.3,
+        29.5
+      ],
+      "maxzoom": 14,
+      "maxMB": 40
+    },
+    "PT-N": {
+      "name": "Portugal norte y centro (Oporto, Braga, Coimbra, Viseu, Guarda)",
+      "country": "PT",
+      "bbox": [
+        -9.0,
+        39.6,
+        -6.1,
+        42.2
+      ],
+      "maxzoom": 13,
+      "maxMB": 90
+    },
+    "PT-S": {
+      "name": "Portugal sur (Lisboa, Alentejo, Algarve)",
+      "country": "PT",
+      "bbox": [
+        -9.6,
+        36.9,
+        -6.9,
+        39.8
+      ],
+      "maxzoom": 13,
+      "maxMB": 90
+    },
+    "AD": {
+      "name": "Andorra",
+      "country": "AD",
+      "bbox": [
+        1.4,
+        42.4,
+        1.8,
+        42.7
+      ],
+      "maxzoom": 14,
+      "maxMB": 10
+    },
+    "FR-NO": {
+      "name": "Francia noroeste (Bretaña, Normandía, Le Mans)",
+      "country": "FR",
+      "bbox": [
+        -4.8,
+        47.2,
+        1.0,
+        49.8
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "FR-O": {
+      "name": "Francia oeste (Nantes, Tours, Poitiers, La Rochelle)",
+      "country": "FR",
+      "bbox": [
+        -2.6,
+        45.6,
+        1.9,
+        47.4
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "FR-N": {
+      "name": "Francia norte (París, Lille, Ruan, Reims, Amiens)",
+      "country": "FR",
+      "bbox": [
+        0.9,
+        48.2,
+        5.0,
+        51.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "FR-E": {
+      "name": "Francia este (Alsacia, Lorena, Borgoña, Franco Condado, Troyes)",
+      "country": "FR",
+      "bbox": [
+        4.0,
+        46.2,
+        8.3,
+        49.7
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "FR-C": {
+      "name": "Francia centro (Orleans, Bourges, Clermont-Ferrand, Limoges, Le Puy)",
+      "country": "FR",
+      "bbox": [
+        0.0,
+        44.4,
+        4.2,
+        48.3
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "FR-SO": {
+      "name": "Francia suroeste (Burdeos, Toulouse, Biarritz, Pirineos)",
+      "country": "FR",
+      "bbox": [
+        -1.9,
+        42.3,
+        2.2,
+        45.7
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "FR-SE": {
+      "name": "Francia Ródano y Alpes (Lyon, Grenoble, Saint-Étienne, Annecy, Chamonix)",
+      "country": "FR",
+      "bbox": [
+        3.9,
+        44.5,
+        7.2,
+        46.5
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "FR-MED": {
+      "name": "Francia mediterránea (Perpiñán, Montpellier, Marsella, Toulon, Niza; puertos de Sète, Marsella y Toulon)",
+      "country": "FR",
+      "bbox": [
+        2.0,
+        42.3,
+        7.8,
+        44.6
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "FR-CO": {
+      "name": "Córcega",
+      "country": "FR",
+      "bbox": [
+        8.5,
+        41.3,
+        9.6,
+        43.1
+      ],
+      "maxzoom": 14,
+      "maxMB": 25
+    },
     "MA-N": {
       "name": "Marruecos norte (Rif, Atlas medio, Fez, Rabat, Marrakech)",
       "country": "MA",

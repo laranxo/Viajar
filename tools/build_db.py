@@ -82,6 +82,8 @@ sources = {k: {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY} for k,
 countries = {
  "ES": {"name": "España", "cur": "EUR", "region": "europa"},
  "FR": {"name": "Francia", "cur": "EUR", "region": "europa"},
+ "PT": {"name": "Portugal", "cur": "EUR", "region": "europa"},
+ "AD": {"name": "Andorra", "cur": "EUR", "region": "europa"},
  "IT": {"name": "Italia", "cur": "EUR", "region": "europa"},
  "MA": {"name": "Marruecos", "cur": "MAD", "region": "norte_africa"},
  "MR": {"name": "Mauritania", "cur": "MRU", "region": "norte_africa"},
@@ -146,7 +148,7 @@ for c, v, cur, st, rel, n in [
     ("MR", 59.1, "MRU", "contradictorio", "baja", "Tolls.eu da 591, que solo cuadra en ouguiyas antiguas (591 MRO = 59,1 MRU); para el gasóleo da 56,4 MRU frente a los 51,12 del precio oficial de marzo. Sin fuente oficial reciente: verificar al llegar."),
 ]:
     d(c, "combustible", "gasolina", "Gasolina (precio por litro)", v, "/l", cur, "tolls_af", st, rel, "Media a 10-12-2026. " + n, on="2026-12-13")
-# España y Francia: en tools/db_europa.py (Weekly Oil Bulletin de la UE, como el resto de países de la UE)
+# España, Portugal, Francia y Andorra: en tools/db_europa.py (Weekly Oil Bulletin de la UE, como el resto de países de la UE)
 
 # ---------- Visados (pasaporte español) ----------
 d("MA","visados","visado","Visado","No necesario; 90 días","", "", "so_ma","estimado","media",
@@ -493,7 +495,7 @@ import db_europa
 safety = dict(SAFETY)
 db_europa.add(globals())
 
-db = {"meta":{"version":"2026-12-13.3","generated":HOY,"region":"Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-13.10","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
