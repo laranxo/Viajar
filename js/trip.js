@@ -55,7 +55,7 @@ export function position(legs, from, now) {
  */
 export function fuelNow(manual, fills, now, rate, cap) {
   const full = fills.filter(e => e.full && +e.odo > 0).reduce((m, e) => +e.odo > (m?.odo || 0) ? {fuel: cap, odo: +e.odo, from: 'lleno'} : m, null);
-  const man = manual?.fuel != null ? {fuel: +manual.fuel, odo: +manual.odo || 0, from: 'a mano'} : null;
+  const man = manual?.fuel != null ? {fuel: +manual.fuel, odo: +manual.odo || 0, from: 'manual'} : null;
   // con los dos, el más reciente por km (si apuntaste los litros sin ningún cuentakilómetros, cualquier lleno con km es posterior)
   const f = man && (!full || man.odo >= full.odo) ? man : full;
   if (!f) return null;

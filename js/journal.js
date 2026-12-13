@@ -1,12 +1,13 @@
 // Diario de viaje: varios viajes, registro diario (km y pernocta), gastos e ingresos, y análisis.
 // Sin DOM: todo lo que hay aquí se prueba con node --test.
 import {S, CATS, cname} from './model.js';
+import {t, labels} from './i18n.js';
 import {sum, today, uid} from './util.js';
 import {realConsumption} from './consumo.js';
 
-export const INCOME_CATS = {trabajo: 'Trabajo', venta: 'Ventas', reembolso: 'Reembolsos', regalo: 'Regalos', otros_ing: 'Otros ingresos'};
-export const PAY = {efectivo: 'Efectivo', tarjeta: 'Tarjeta', transferencia: 'Transferencia', otro: 'Otro'};
-export const SLEEP = {camping: 'Camping', libre: 'Libre', area: 'Área de autocaravanas', parking: 'Parking', alojamiento: 'Alojamiento', ferri: 'Ferri', otro: 'Otro'};
+export const INCOME_CATS = labels('inc', ['trabajo', 'venta', 'reembolso', 'regalo', 'otros_ing']); // i18n: claves inc.*
+export const PAY = labels('pay', ['efectivo', 'tarjeta', 'transferencia', 'otro']); // i18n: claves pay.*
+export const SLEEP = labels('sleep', ['camping', 'libre', 'area', 'parking', 'alojamiento', 'ferri', 'otro']); // i18n: claves sleep.*
 
 /** Partidas de gasto: las de serie más las tuyas ({id: nombre}). */
 export const expenseCats = st => ({...CATS, ...(st.customCats || {})});
@@ -77,17 +78,19 @@ export function lastUsed(entries, days) {
 }
 
 /** Clave de agrupación de un apunte. */
-const week = date => { const d = new Date(date + 'T12:00:00'), y = new Date(d.getFullYear(), 0, 1); return `${d.getFullYear()}-S${String(Math.ceil(((d - y) / 864e5 + y.getDay() + 1) / 7)).padStart(2, '0')}`; };
+const week = date => { const d = new Date(date + 'T12:00:00'), y = new Date(d.getFullYear(), 0, 1); return t('j.week', {y: d.getFullYear(), n: String(Math.ceil(((d - y) / 864e5 + y.getDay() + 1) / 7)).padStart(2, '0')}); };
+/** Formas de agrupar los apuntes en los gráficos. label: «Por partida»… (j.by.*). */
+const group = (id, key, time = false) => ({key, time, get label() { return t(`j.by.${id}`); }});
 export const GROUPS = {
-  cat: {label: 'Partida', key: (e, st) => catName(e, st)},
-  country: {label: 'País', key: e => cname(e.country)},
-  day: {label: 'Día', key: e => e.date, time: true},
-  week: {label: 'Semana', key: e => week(e.date), time: true},
-  month: {label: 'Mes', key: e => e.date.slice(0, 7), time: true},
-  pay: {label: 'Forma de pago', key: e => PAY[e.pay] || 'Sin indicar'}
+  cat: group('cat', (e, st) => catName(e, st)),
+  country: group('country', e => cname(e.country)),
+  day: group('day', e => e.date, true),
+  week: group('week', e => week(e.date), true),
+  month: group('month', e => e.date.slice(0, 7), true),
+  pay: group('pay', e => PAY[e.pay] || t('pay.none'))
 };
-export const METRICS = {total: 'Total (€)', perDay: '€ por día', pct: '% del total'};
-export const KINDS = {gasto: 'Gastos', ingreso: 'Ingresos', balance: 'Balance (ingresos − gastos)'};
+export const METRICS = labels('metric', ['total', 'perDay', 'pct']); // i18n: claves metric.*
+export const KINDS = labels('kind', ['gasto', 'ingreso', 'balance']); // i18n: claves kind.*
 
 /**
  * Días de viaje: del primer al último día con algo apuntado (día del diario o apunte), ambos incluidos.
@@ -216,7 +219,7 @@ export function packJournal(id) {
  * y añade solo los días y apuntes que no tiene (cada uno lleva un id único): nunca duplica ni borra.
  */
 export function mergeJournal(pkg) {
-  if (pkg?.type !== 'xeito-diario' || !pkg.journal?.id) throw new Error('No es un diario de Xeito Overland.');
+  if (pkg?.type !== 'xeito-diario' || !pkg.journal?.id) throw new Error(t('j.notJournal'));
   if (!S.journals.some(j => j.id === pkg.journal.id)) S.journals.push({...pkg.journal});
   const haveE = new Set(S.expenses.map(e => e.id)), haveD = new Set(S.days.map(d => d.id));
   const E = (pkg.entries || []).filter(e => !haveE.has(e.id)), D = (pkg.days || []).filter(d => !haveD.has(d.id));

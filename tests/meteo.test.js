@@ -1,7 +1,7 @@
 // Tiempo en ruta (js/meteo.js) y puntos por delante para el viento (routeAhead de js/geo.js). Ejecutar: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {meteoUrl, windUrl, dustUrl, parseMeteo, parseWind, meteoWarnings, meteoIcon, windSide, compass, hourRisks, windSummary,
+import {meteoUrl, windUrl, dustUrl, parseMeteo, parseWind, meteoWarnings, meteoIcon, windSide, sideName, compass, hourRisks, windSummary,
   gustLimits, exposed, officialWarnings, WIND_HOURS} from '../js/meteo.js';
 import {routeAhead} from '../js/geo.js';
 import {bearing} from '../js/util.js';
@@ -41,10 +41,11 @@ test('lee una parada (objeto) o varias (lista) con el polvo máximo del día, y 
 });
 
 test('viento de cara, de cola o de costado según el rumbo, y de dónde viene', () => {
-  assert.equal(windSide(0, 0), 'de cara'); // viene del norte y vas al norte
-  assert.equal(windSide(180, 0), 'de cola');
-  assert.equal(windSide(270, 0), 'de costado');
-  assert.equal(windSide(350, 20), 'de cara');
+  assert.equal(windSide(0, 0), 'head'); // viene del norte y vas al norte
+  assert.equal(windSide(180, 0), 'tail');
+  assert.equal(windSide(270, 0), 'side');
+  assert.equal(windSide(350, 20), 'head');
+  assert.equal(sideName('side'), 'de costado');
   assert.equal(windSide(90, null), '');
   assert.equal(compass(0), 'norte');
   assert.equal(compass(250), 'oeste');

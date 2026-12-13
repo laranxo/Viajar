@@ -20,7 +20,7 @@ import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from 
 import {SITE_CATS} from '../sites.js';
 import {fuelName} from '../vehicles.js';
 import {sitesOnRoute, siteFilters, siteRow, sitesStatus, sitePopup, mapSites} from '../sitesui.js';
-import {$, esc, fmt, fdate, list, sum, today, uid, toast, sleep, download, shortName} from '../util.js';
+import {$, esc, fmt, fdate, list, sum, today, uid, toast, sleep, download, shortName, geoUrl} from '../util.js';
 import {eur} from '../money.js';
 
 // Fondos y capas van por identificador (es lo que se guarda en Ajustes); su nombre, en locales/: map.base.* y map.layer.*.
@@ -100,7 +100,7 @@ function sitesCard() {
 }
 
 /* ---------- Leaflet ---------- */
-const popupPlace = p => `<b>${esc(p.name)}</b><br>${esc(cname(p.country))} · ${esc(has(`place.${p.type}`) ? t(`place.${p.type}`) : p.type)}<br><a href="geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}">${esc(t('map.openApp'))}</a><br>` +
+const popupPlace = p => `<b>${esc(p.name)}</b><br>${esc(cname(p.country))} · ${esc(has(`place.${p.type}`) ? t(`place.${p.type}`) : p.type)}<br><a href="${geoUrl(p)}">${esc(t('map.openApp'))}</a><br>` +
   `<button class="sm" data-act="stopAdd" data-lat="${p.lat}" data-lon="${p.lon}" data-n="${esc(p.name)}" data-c="${esc(p.country)}">${esc(t('map.addStop'))}</button>`;
 const toLatLng = coords => coords.map(([lon, lat]) => [lat, lon]);
 const dot = (L, lat, lon, color, r = 5) => L.circleMarker([lat, lon], {radius: r, color: '#fff', weight: 1.5, fillColor: color, fillOpacity: .95});
@@ -204,7 +204,7 @@ export async function after() {
   if (bounds.isValid()) map.fitBounds(bounds, {padding: [20, 20]}); else map.setView([30, 2], 4);
   map.on('click', e => {
     const lat = +e.latlng.lat.toFixed(5), lon = +e.latlng.lng.toFixed(5);
-    L.popup().setLatLng(e.latlng).setContent(`<b>${lat}, ${lon}</b><br><button class="sm" data-act="stopAdd" data-lat="${lat}" data-lon="${lon}" data-n="" data-c="">${esc(t('map.addStop'))}</button><br><a href="geo:${lat},${lon}?q=${lat},${lon}">${esc(t('map.openOsmAnd'))}</a>`).openOn(map);
+    L.popup().setLatLng(e.latlng).setContent(`<b>${lat}, ${lon}</b><br><button class="sm" data-act="stopAdd" data-lat="${lat}" data-lon="${lon}" data-n="" data-c="">${esc(t('map.addStop'))}</button><br><a href="${geoUrl({lat, lon})}">${esc(t('map.openOsmAnd'))}</a>`).openOn(map);
   });
 }
 /** Pinta las carreteras y poblaciones de las zonas guardadas. */

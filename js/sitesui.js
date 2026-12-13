@@ -5,7 +5,7 @@ import {SITE_CATS, SITE_KM_OPTIONS, SITE_CORRIDOR, siteLimits, siteName, sitesBy
 import {updateOsmSites, sitesProgress} from './online.js';
 import {options, link} from './components.js';
 import {on, commit, render} from './events.js';
-import {esc, fmt, toast, today} from './util.js';
+import {esc, fmt, toast, today, geoUrl} from './util.js';
 
 /** Sitios guardados ({key, date, items}) o null. */
 export const savedSites = () => S.live.osmSites || null;
@@ -44,7 +44,7 @@ export function siteRow({p: s, off}, km, ahead = false) {
   return html`<li><span>${c.icon} <b>${siteName(s)}</b> <span class="small muted">· ${!ahead ? `km ${fmt(km)}` : km > 0.5 ? `a ${fmt(km)} km` : 'aquí'}${off >= 1 ? `, desvío ${fmt(off)} km` : ''}</span>
     ${text ? html`<br><span class="small">${text}</span>` : ''}
     ${lim.length ? html`<br><span class="small bad">⚠ No cabe: ${lim.join(', ')}</span>` : ''}</span>
-    <span class="btns"><a class="btn sm" href="geo:${s.lat},${s.lon}?q=${s.lat},${s.lon}" aria-label="Abrir en la app de mapas">📍</a>${link(siteUrl(s), raw('<span class="small">OSM</span>'))}<button class="sm" data-act="siteClosed" data-id="${s.id}" aria-label="Marcar como cerrado">✕</button></span></li>`;
+    <span class="btns"><a class="btn sm" href="${geoUrl(s)}" aria-label="Abrir en la app de mapas">📍</a>${link(siteUrl(s), raw('<span class="small">OSM</span>'))}<button class="sm" data-act="siteClosed" data-id="${s.id}" aria-label="Marcar como cerrado">✕</button></span></li>`;
 }
 
 /** Ventana del mapa (HTML como texto para Leaflet). */
@@ -52,7 +52,7 @@ export function sitePopup(s) {
   const c = SITE_CATS[s.cat], {lim, text} = siteFacts(s);
   return `<b>${c.icon} ${esc(siteName(s))}</b>${text ? `<br>${esc(text)}` : ''}${lim.length ? `<br><b>⚠ No cabe: ${esc(lim.join(', '))}</b>` : ''}` +
     `${s.phone ? `<br>☎ <a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${esc(s.phone)}</a>` : ''}` +
-    `<br><a href="geo:${s.lat},${s.lon}?q=${s.lat},${s.lon}">Abrir en OsmAnd / app de mapas</a> · <a href="#" data-act="siteClosed" data-id="${esc(s.id)}">Marcar cerrado</a>` +
+    `<br><a href="${geoUrl(s)}">Abrir en OsmAnd / app de mapas</a> · <a href="#" data-act="siteClosed" data-id="${esc(s.id)}">Marcar cerrado</a>` +
     `<br><span class="small"><a href="${esc(siteUrl(s))}" target="_blank" rel="noopener">OpenStreetMap</a> (${esc(savedSites()?.date || '')}, fiabilidad baja)</span>`;
 }
 

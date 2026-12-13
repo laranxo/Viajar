@@ -1,6 +1,7 @@
 // Modelo: base de datos (data/db.json), estado del usuario y consultas sobre ambos.
 // DB y S se exportan como enlaces vivos: los demás módulos siempre ven el valor actual.
 import * as store from './store.js';
+import {labels} from './i18n.js';
 import {today, uid} from './util.js';
 import {defaultMaint} from './maint.js';
 import {logNet} from './netlog.js';
@@ -9,8 +10,9 @@ import {STATE_VERSION, migrate} from './migrate.js';
 import {VEHICLE, FACTOR, HYP, SETTINGS, repair} from './valid.js';
 import {VTYPES, typePreset} from './vehicles.js';
 
-export const TERRAINS = {autopista: 'Autopista', convencional: 'Carretera convencional', montana: 'Carretera de montaña', pista: 'Pista de tierra', arena: 'Arena', barro: 'Barro', ferry: 'Ferri'};
-export const CATS = {combustible: 'Combustible', peajes: 'Peajes', ferris: 'Ferris', visados: 'Visados', aduanas: 'Aduanas y escoltas', seguros: 'Seguros', vida: 'Gastos de vida', mantenimiento: 'Mantenimiento', generales: 'Generales', imprevistos: 'Imprevistos'};
+// Nombres en locales/ («terrain.*», «cat.*»); las claves de los objetos son los identificadores que se guardan.
+export const TERRAINS = labels('terrain', ['autopista', 'convencional', 'montana', 'pista', 'arena', 'barro', 'ferry']); // i18n: claves terrain.*
+export const CATS = labels('cat', ['combustible', 'peajes', 'ferris', 'visados', 'aduanas', 'seguros', 'vida', 'mantenimiento', 'generales', 'imprevistos']); // i18n: claves cat.*
 export const RECURRENT = ['combustible', 'peajes', 'vida', 'mantenimiento', 'generales'];
 const EXTRA_COUNTRIES = {SD: 'Sudán', NE: 'Níger', ML: 'Malí', SN: 'Senegal', TD: 'Chad'};
 
