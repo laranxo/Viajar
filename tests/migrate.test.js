@@ -15,7 +15,7 @@ test('hay una migración por cada versión, sin huecos', () => {
 
 test('1 → 2: el vehículo único pasa a la lista y cada apunte tiene diario y tipo', () => {
   const s = migrate(v1());
-  assert.equal(s.v, 2);
+  assert.equal(s.v, STATE_VERSION);
   assert.ok(!('vehicle' in s));
   assert.deepEqual(s.vehicles.map(v => v.name), ['Xeito']);
   assert.equal(s.journals.length, 1);
@@ -46,4 +46,10 @@ test('al cargar un estado antiguo queda migrado, completo y con la versión actu
   assert.equal(JSON.parse(JSON.stringify(S)).v, STATE_VERSION, 'y se guarda con la versión');
   setState(null);
   assert.equal(S.v, STATE_VERSION, 'un estado nuevo nace en la versión actual');
+});
+
+test('2 → 3: el combustible de texto libre pasa a clave y los vehículos sin tipo quedan como camión', () => {
+  const s = migrate({v: 2, vehicles: [{name: 'Xeito', fuel: 'gasóleo'}, {name: 'Moto', fuel: 'Gasolina 95'}, {name: 'Coche', fuel: '', type: 'coche'}]});
+  assert.equal(s.v, 3);
+  assert.deepEqual(s.vehicles.map(v => [v.fuel, v.type]), [['gasoleo', 'camion'], ['gasolina', 'camion'], ['gasoleo', 'coche']]);
 });

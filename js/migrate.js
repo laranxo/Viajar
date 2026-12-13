@@ -4,8 +4,10 @@
 // estado antiguo real. Un campo NUEVO con valor por defecto no necesita migración: lo pone normalize() en model.js.
 // Las migraciones trabajan sobre el objeto tal como se guardó (antes de rellenar valores por defecto).
 
+import {fuelKey} from './vehicles.js';
+
 /** Versión del estado que escribe esta versión de la app. */
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3;
 
 const MIGRATIONS = {
   /** 1 → 2: un único vehículo en «vehicle» pasa a la lista «vehicles»; cada apunte con diario y tipo. */
@@ -16,6 +18,13 @@ const MIGRATIONS = {
       if (!s.journals?.length) s.journals = [{id: 'j1', name: 'Mi viaje', scenario: null, created: s.expenses[0].date || null}];
       s.expenses.forEach(e => { e.journal ??= s.journals[0].id; e.kind ??= 'gasto'; });
     }
+  },
+  /**
+   * 2 → 3: el combustible deja de ser texto libre («gasóleo», «Diesel»…) y pasa a ser una clave de FUELS;
+   * cada vehículo tiene tipo: hasta ahora todos se trataban como el camión 4x4, así que se quedan como camión.
+   */
+  3(s) {
+    s.vehicles?.forEach(v => { v.fuel = fuelKey(v.fuel); v.type ??= 'camion'; });
   }
 };
 

@@ -18,7 +18,7 @@ export const TUTORIALS = {
     {tab: 'mapa', sel: '#lmap', text: 'El mapa necesita conexión para el callejero y el buscador. Arriba a la derecha del mapa eliges capas: ruta, ferris, fronteras, gasolineras…'},
     {tab: 'mapa', sel: 'form.srch', text: 'Busca un lugar como en un navegador (por ejemplo «Tan-Tan») y pulsa Buscar.'},
     {tab: 'mapa', sel: '#qres', text: 'En los resultados, «Añadir a la ruta» lo mete como parada. También puedes tocar el mapa para añadir un punto.'},
-    {tab: 'mapa', sel: '[data-act=planCalc]', text: '«Calcular ruta» traza la ruta por carretera. Con tu clave gratuita de OpenRouteService (en Ajustes) usa el perfil camión, que tiene en cuenta altura, anchura y peso.'},
+    {tab: 'mapa', sel: '[data-act=planCalc]', text: '«Calcular ruta» traza la ruta por carretera. Con tu clave gratuita de OpenRouteService (en Ajustes) usa el perfil de tu vehículo: camión (altura, anchura y peso) si pasa de 3,5 t o 3 m de alto, si no turismo.'},
     {tab: 'mapa', sel: '[data-act=planSave]', text: '«Guardar como escenario» convierte la ruta en un escenario: entra en combustible, presupuesto y calendario.'},
     {tab: 'mapa', sel: '[data-act=gpxScenario]', text: 'Exporta a GPX para navegarla en OsmAnd sin conexión, con repostajes, fronteras y ferris marcados.'}
   ]},
@@ -30,10 +30,10 @@ export const TUTORIALS = {
     {tab: 'ruta', sel: 'input[data-ch=days]', text: 'Días en cada país: cuentan para comida, camping, seguros por periodos y límites de visado.'}
   ]},
   combustible: {title: 'Combustible y ahorro', steps: [
-    {tab: 'combustible', sel: '#if', text: 'Con cuánto gasóleo sales. Cambia el primer repostaje y el ahorro.'},
+    {tab: 'combustible', sel: '#if', text: 'Con cuánto combustible sales. Cambia el primer repostaje y el ahorro.'},
     {tab: 'combustible', sel: 'h2', text: 'El ahorro compara repostar con cabeza (comprar lo justo antes de un país más barato) con llenar cada vez que te acercas a la reserva.'},
     {tab: 'combustible', sel: 'table', text: 'Repostajes simulados: dónde, cuántos litros, precio local y coste. Es tu plan de repostaje.'},
-    {tab: 'combustible', text: 'Más abajo, «Dónde hay gasóleo» avisa del tramo más largo sin gasolinera segura en el Sáhara y Mauritania. Si no cabe en tu capacidad útil, lleva bidones.'}
+    {tab: 'combustible', text: 'Más abajo, «Dónde repostar» avisa del tramo más largo sin gasolinera segura en el Sáhara y Mauritania. Si no cabe en tu capacidad útil, lleva bidones.'}
   ]},
   presupuesto: {title: 'Presupuesto, seguros y Carta Verde', steps: [
     {tab: 'presupuesto', sel: '.kpis', text: 'Total probable, por persona, por día y por km.'},
@@ -43,7 +43,7 @@ export const TUTORIALS = {
   ]},
   gastos: {title: 'Apuntar gastos durante el viaje', steps: [
     {tab: 'gastos', sel: '#e_amt', text: 'Importe en la moneda local. La app lo pasa a euros con el cambio guardado.'},
-    {tab: 'gastos', sel: 'details.fx summary', text: 'Si es gasóleo, despliega «Datos del repostaje» y pon litros, km y si llenaste: así sale tu consumo real.'},
+    {tab: 'gastos', sel: 'details.fx summary', text: 'Si es combustible, despliega «Datos del repostaje» y pon litros, km y si llenaste: así sale tu consumo real.'},
     {tab: 'gastos', sel: '#exf button.pri', text: '«Apuntar» y listo. Arriba verás lo gastado, el gasto por día y la previsión final al ritmo real.'}
   ]},
   enruta: {title: 'Usar la app durante el viaje', steps: [

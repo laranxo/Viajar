@@ -25,7 +25,7 @@ export function view() {
   <div class="card">
     <p>Base de datos <b>${DB.meta.version}</b> (${DB.meta.region}). Última actualización con conexión: <b>${S.live.lastUpdate ? new Date(S.live.lastUpdate).toLocaleString('es-ES') : 'nunca'}</b>.</p>
     <div class="row"><button class="pri" data-act="updateNow">Actualizar ahora</button></div>
-    <p class="small muted">Con conexión se actualizan solos la base de datos (si hay versión nueva), los tipos de cambio y los km reales de la ruta activa. Gasóleo, visados, aduanas y ferris se revisan en el proyecto y llegan con la nueva versión de la base.</p>
+    <p class="small muted">Con conexión se actualizan solos la base de datos (si hay versión nueva), los tipos de cambio y los km reales de la ruta activa. Combustible, visados, aduanas y ferris se revisan en el proyecto y llegan con la nueva versión de la base.</p>
   </div>
   <h2>Tipos de fuente</h2>
   <p class="small">A oficial · B organismo internacional · C empresa u operador · D asociación profesional · E experiencia verificable de viajeros · F estimación estadística · U dato tuyo</p>
