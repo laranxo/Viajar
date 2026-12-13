@@ -14,6 +14,8 @@ import {on, commit, render} from '../events.js';
 import {logNet} from '../netlog.js';
 import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer} from '../basemap.js';
 import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from '../offline.js';
+import {SITE_CATS} from '../sites.js';
+import {sitesOnRoute, siteFilters, siteRow, sitesStatus, sitePopup, mapSites} from '../sitesui.js';
 import {$, esc, eur, fmt, sum, today, uid, toast, sleep, download, shortName} from '../util.js';
 
 const BASES = {
@@ -21,9 +23,10 @@ const BASES = {
   'Relieve (OpenTopoMap)': ['https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', '© OpenStreetMap, SRTM · estilo © OpenTopoMap (CC-BY-SA)', 17],
   'Satélite (Esri World Imagery)': ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', 'Imágenes © Esri, Maxar, Earthstar Geographics', 19]
 };
+const SITES_LAYER = 'Sitios útiles (OpenStreetMap)';
 const OFFLINE_BASE = 'Sin conexión (solo fronteras)', OWN_BASE = 'Mapa propio (OpenStreetMap, sin conexión)';
-const LAYERS = ['Ruta del escenario', 'Ruta planificada', 'Lugares (ciudades, puertos, fronteras)', 'Ferris', 'Estado de fronteras', 'Precio del gasóleo por país', 'Repostajes simulados', 'Capas importadas (GPX/KML)', 'Gasolineras conocidas (Sáhara, Mauritania)', 'Carreteras y poblaciones (zonas guardadas)', TRACK_LAYER];
-const DEFAULT_LAYERS = [0, 1, 2, 4, 6, 7, 8, 9, 10].map(i => LAYERS[i]);
+const LAYERS = ['Ruta del escenario', 'Ruta planificada', 'Lugares (ciudades, puertos, fronteras)', 'Ferris', 'Estado de fronteras', 'Precio del gasóleo por país', 'Repostajes simulados', 'Capas importadas (GPX/KML)', 'Gasolineras conocidas (Sáhara, Mauritania)', 'Carreteras y poblaciones (zonas guardadas)', TRACK_LAYER, SITES_LAYER];
+const DEFAULT_LAYERS = [0, 1, 2, 4, 6, 7, 8, 9, 10, 11].map(i => LAYERS[i]);
 const COLORS = {real: '#b5179e', route: '#c4621d', plan: '#7b2cbf', ferry: '#2b6cb0', open: '#2e7d4f', closed: '#b3261e', refuel: '#e8a23a', user: '#0f766e', city: '#2b2a26'};
 
 let map = null, results = [];
@@ -40,6 +43,7 @@ export function view() {
   </div>
   <div id="lmap"></div>
   <p class="small">${[['route', 'ruta del escenario'], ['plan', 'ruta planificada'], ['ferry', 'ferris'], ['open', 'frontera abierta'], ['closed', 'cerrada'], ['refuel', 'repostaje'], ['real', 'ruta recorrida']].map(([k, t]) => html`<span class="lg" style="background:${COLORS[k]}"></span>${t} `)}</p>
+  ${sitesCard()}
   <h2>Paradas de la ruta planificada</h2>
   ${P.stops.length ? html`<ol class="stops">${P.stops.map((s, i) => html`<li><span>${s.name} <span class="small muted">(${cname(s.country)})${P.legs[i] ? ` → ${fmt(P.legs[i].km)} km, ${fmt(P.legs[i].hours, 1)} h` : ''}</span></span>
     <span><button class="sm" data-act="stopUp" data-i="${i}" aria-label="Subir parada">↑</button> <button class="sm" data-act="stopDel" data-i="${i}" aria-label="Quitar parada">✕</button></span></li>`)}</ol>`
@@ -71,6 +75,21 @@ export function view() {
   </div>`;
 }
 
+/** Sitios útiles a lo largo de la ruta del escenario: filtros, descarga y lista por tramo. */
+function sitesCard() {
+  const R = compute(scn());
+  if (!R.legs.length) return '';
+  const byLeg = sitesOnRoute(R.legs), n = byLeg.reduce((a, l) => a + l.length, 0);
+  return html`<h2>Sitios útiles en la ruta</h2>
+  <div class="card">
+    ${siteFilters()}
+    ${sitesStatus()}
+    ${n ? R.legs.map((r, k) => byLeg[k].length ? html`<details><summary>${r.A.name} → ${r.B.name} <span class="small muted">· ${byLeg[k].length}</span></summary>
+      <ul class="stops dl">${byLeg[k].map(x => siteRow(x, x.along))}</ul></details>` : '') : ''}
+    <p class="small muted">Datos de OpenStreetMap (ODbL), que pone cualquiera: compruébalos. «No cabe» sale solo si OpenStreetMap lo indica (altura o largo máximos, autocaravanas o pesados no admitidos), y casi nunca lo hace. Se ven en el mapa en la capa «${SITES_LAYER}».</p>
+  </div>`;
+}
+
 /* ---------- Leaflet ---------- */
 const popupPlace = p => `<b>${esc(p.name)}</b><br>${esc(cname(p.country))} · ${esc(p.type)}<br><a href="geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}">Abrir en OsmAnd / app de mapas</a><br>` +
   `<button class="sm" data-act="stopAdd" data-lat="${p.lat}" data-lon="${p.lon}" data-n="${esc(p.name)}" data-c="${esc(p.country)}">Añadir a la ruta planificada</button>`;
@@ -83,7 +102,8 @@ const polygons = (iso, fn) => getWorld().filter(c => c.iso === iso || !iso).forE
 function buildLayers(L) {
   const R = compute(scn()), P = plan();
   const g = Object.fromEntries(LAYERS.map(n => [n, L.layerGroup()]));
-  const [route, planned, places, ferries, borders, fuel, refuels, user, stations, offline, real] = LAYERS.map(n => g[n]);
+  const [route, planned, places, ferries, borders, fuel, refuels, user, stations, offline, real, sites] = LAYERS.map(n => g[n]);
+  mapSites(R.legs).forEach(s => sites.addLayer(dot(L, s.lat, s.lon, SITE_CATS[s.cat].color, 5).bindPopup(sitePopup(s))));
   drawTrack(L, real);
   drawSavedZones(L, offline);
   fuelPoints().forEach(p => stations.addLayer(dot(L, p.lat, p.lon, p.diesel === 'sí' ? COLORS.refuel : '#8a8577', 5)
@@ -158,12 +178,15 @@ export async function after() {
     polygons(null, ll => L.polygon(ll, {pane: 'bg', weight: .7, color: '#9a8f7a', fillColor: '#ece3cf', fillOpacity: 1, interactive: false}).addTo(map));
   }
   bases[chosen].addTo(map);
-  const layers = buildLayers(L), visible = (S.settings.mapLayers || DEFAULT_LAYERS).map(n => n === OLD_TRACK_LAYER ? TRACK_LAYER : n);
+  // capas que no existían cuando guardaste tu elección: se ven si van por defecto
+  const known = S.settings.mapLayersAll || LAYERS.filter(n => n !== SITES_LAYER);
+  const layers = buildLayers(L), visible = (S.settings.mapLayers || DEFAULT_LAYERS).map(n => n === OLD_TRACK_LAYER ? TRACK_LAYER : n)
+    .concat(DEFAULT_LAYERS.filter(n => !known.includes(n)));
   Object.entries(layers).forEach(([n, l]) => { if (visible.includes(n)) l.addTo(map); });
   L.control.layers(bases, layers).addTo(map);
   L.control.scale({imperial: false}).addTo(map);
   map.on('baselayerchange', e => { S.settings.mapBase = e.name; save(); });
-  map.on('overlayadd overlayremove', () => { S.settings.mapLayers = LAYERS.filter(n => map.hasLayer(layers[n])); save(); });
+  map.on('overlayadd overlayremove', () => { S.settings.mapLayers = LAYERS.filter(n => map.hasLayer(layers[n])); S.settings.mapLayersAll = LAYERS; save(); });
   const group = (...names) => L.featureGroup(names.flatMap(n => layers[n].getLayers())).getBounds();
   let bounds = mapFocus.track ? group(TRACK_LAYER) : group(LAYERS[0], LAYERS[1]);
   if (!bounds.isValid()) bounds = group(TRACK_LAYER); // sin escenario ni plan: la ruta recorrida

@@ -1,0 +1,81 @@
+// Piezas de pantalla de los sitios útiles (Mapa y En ruta): filtros, ficha de cada sitio y descarga.
+import {html, raw} from './html.js';
+import {S, scn} from './model.js';
+import {SITE_CATS, SITE_KM_OPTIONS, SITE_CORRIDOR, siteLimits, siteName, sitesByLeg, routeKey, siteUrl} from './sites.js';
+import {updateOsmSites} from './online.js';
+import {options, link} from './components.js';
+import {on, commit, render} from './events.js';
+import {esc, fmt, toast} from './util.js';
+
+/** Sitios guardados ({key, date, items}) o null. */
+export const savedSites = () => S.live.osmSites || null;
+export const siteCats = () => S.settings.siteCats || [];
+export const siteKm = () => Math.min(+S.settings.siteKm || 10, SITE_CORRIDOR);
+
+/** Sitios por tramo con los filtros elegidos. Se recuerda el último cálculo: cruzar miles de puntos con la ruta cuesta. */
+let memo = null;
+export function sitesOnRoute(legs) {
+  const all = savedSites()?.items || [], cats = siteCats(), km = siteKm();
+  const sig = legs.map(r => r.l.terrain).join() + routeKey(legs.map(r => r.l), S.live.osrm);
+  if (memo?.all !== all || memo.cats !== cats.join() || memo.km !== km || memo.sig !== sig) memo = {all, cats: cats.join(), km, sig, out: sitesByLeg(legs, all, cats, km)};
+  return memo.out;
+}
+
+/** Filtros: categorías (botones que se encienden) y distancia máxima a la ruta. */
+export const siteFilters = () => html`<div class="chips sm" role="group" aria-label="Qué buscar">${Object.entries(SITE_CATS).map(([k, c]) =>
+  html`<button class="chip" data-act="siteCat" data-k="${k}" aria-pressed="${siteCats().includes(k)}">${c.icon} ${c.label}</button>`)}</div>
+  <div class="row tight"><div><label for="siteKm">A menos de</label><select id="siteKm" data-ch="siteKm">${options(SITE_KM_OPTIONS.map(k => [String(k), k + ' km de la ruta']), String(siteKm()))}</select></div></div>`;
+
+/** Descripción corta: icono, tipo, precio, servicios y avisos (texto plano, también sirve para el mapa). */
+export function siteFacts(s, V = S.vehicle) {
+  const lim = siteLimits(s, V);
+  return {lim, text: [s.fee, s.svc?.length ? 'también ' + s.svc.map(x => SITE_CATS[x].label.toLowerCase()).join(', ') : '',
+    s.potable === 'no' ? 'agua NO potable' : '', s.open ? 'horario ' + s.open : '', s.maxh && !lim.length ? `altura máx. ${s.maxh} m` : ''].filter(Boolean).join(' · ')};
+}
+
+/** Ficha en una lista: km desde el inicio del tramo o, con ahead, desde donde estás; y desvío desde la ruta. */
+export function siteRow({p: s, off}, km, ahead = false) {
+  const c = SITE_CATS[s.cat], {lim, text} = siteFacts(s);
+  return html`<li><span>${c.icon} <b>${siteName(s)}</b> <span class="small muted">· ${!ahead ? `km ${fmt(km)}` : km > 0.5 ? `a ${fmt(km)} km` : 'aquí'}${off >= 1 ? `, desvío ${fmt(off)} km` : ''}</span>
+    ${text ? html`<br><span class="small">${text}</span>` : ''}
+    ${lim.length ? html`<br><span class="small bad">⚠ No cabe: ${lim.join(', ')}</span>` : ''}</span>
+    <span class="btns"><a class="btn sm" href="geo:${s.lat},${s.lon}?q=${s.lat},${s.lon}" aria-label="Abrir en la app de mapas">📍</a>${link(siteUrl(s), raw('<span class="small">OSM</span>'))}</span></li>`;
+}
+
+/** Ventana del mapa (HTML como texto para Leaflet). */
+export function sitePopup(s) {
+  const c = SITE_CATS[s.cat], {lim, text} = siteFacts(s);
+  return `<b>${c.icon} ${esc(siteName(s))}</b>${text ? `<br>${esc(text)}` : ''}${lim.length ? `<br><b>⚠ No cabe: ${esc(lim.join(', '))}</b>` : ''}` +
+    `${s.phone ? `<br>☎ <a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${esc(s.phone)}</a>` : ''}` +
+    `<br><a href="geo:${s.lat},${s.lon}?q=${s.lat},${s.lon}">Abrir en OsmAnd / app de mapas</a>` +
+    `<br><span class="small"><a href="${esc(siteUrl(s))}" target="_blank" rel="noopener">OpenStreetMap</a> (${esc(savedSites()?.date || '')}, fiabilidad baja)</span>`;
+}
+
+/** Estado de la descarga y botón para hacerla o renovarla. */
+let busy = '';
+export function sitesStatus() {
+  const d = savedSites();
+  return html`<p class="small muted">${d ? html`${fmt(d.items.length)} sitios de ${link(d.url, d.source_name)} a menos de ${SITE_CORRIDOR} km de la ruta (descarga del ${d.date}, fiabilidad ${d.reliability}), guardados para usarlos sin conexión.${d.key !== routeSig() ? html` <b>La ruta ha cambiado desde entonces: actualízalos.</b>` : ''}`
+    : 'Aún no hay sitios descargados para esta ruta. Se descargan solos al abrir la app con conexión, o con el botón.'}</p>
+  <div class="btns"><button class="sm" data-act="sitesGet" ${busy ? 'disabled' : ''}>${busy || (d ? 'Actualizar sitios' : 'Descargar sitios de la ruta')}</button></div>`;
+}
+/** Si cambian los tramos o su trazado, la descarga ya no es de esta ruta. */
+const routeSig = () => routeKey(scn()?.legs || [], S.live.osrm);
+
+/** Los mismos sitios que la lista (categorías y distancia elegidas), una vez cada uno, para la capa del mapa. */
+export const mapSites = legs => [...new Map(sitesOnRoute(legs).flat().map(x => [x.p.id, x.p])).values()];
+
+on('click', 'siteCat', el => {
+  const k = el.dataset.k, cats = siteCats();
+  S.settings.siteCats = cats.includes(k) ? cats.filter(x => x !== k) : cats.concat(k);
+  return commit();
+});
+on('change', 'siteKm', el => { S.settings.siteKm = +el.value; return commit(); });
+on('click', 'sitesGet', async () => {
+  if (!navigator.onLine) return toast('Sin conexión: la descarga necesita red.');
+  busy = 'Descargando…'; render();
+  const n = await updateOsmSites(scn(), {force: true, onProgress: (i, t) => { busy = `Descargando ${i} de ${t}…`; render(); }});
+  busy = '';
+  toast(n == null ? 'OpenStreetMap no responde; prueba más tarde. Se conservan los sitios que había.' : `${fmt(n)} sitios útiles en la ruta.`);
+  return commit();
+});

@@ -1,7 +1,8 @@
 // Todo lo que necesita conexión: divisas, km reales, búsqueda de lugares y cálculo de rutas.
 import {S, place, loadDB, save, scn, currencies, journal} from './model.js';
 import {entriesOf, daysOf} from './journal.js';
-import {legKey, nearestCountry, isScarceZone} from './geo.js';
+import {legKey, legLine, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
+import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, routeKey, BOXES_PER_QUERY, SITE_CORRIDOR, SITE_MAX_DAYS, SITES_SOURCE} from './sites.js';
 import {today, toast, sleep, thin} from './util.js';
 import {tracked, logNet} from './netlog.js';
 import {pendingSegments, trackPoints} from './track.js';
@@ -94,14 +95,27 @@ export async function traceTrack(points, {retry = false, max = Infinity, onProgr
   } finally { tracing = false; }
 }
 
-/** Actualización completa al abrir la app con conexión. */
+/**
+ * Consulta a Overpass (el buscador de datos de OpenStreetMap), probando cada servidor público.
+ * Devuelve el JSON o null si ninguno responde.
+ */
+async function overpass(key, q) {
+  for (const url of OVERPASS) {
+    try {
+      const r = await net(key, url, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}});
+      if (r.ok) return await r.json();
+    } catch { /* prueba el siguiente servidor */ }
+  }
+  return null;
+}
+
 /** Convierte la respuesta de Overpass en gasolineras de la app. */
 export function parseOsmFuel(json, date = today()) {
   return (json.elements || []).map(e => {
-    const t = e.tags || {}, lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon, dz = t['fuel:diesel'];
+    const t = e.tags || {}, {lat, lon, url} = osmPoint(e), dz = t['fuel:diesel'];
     return {id: `OSM_${e.type}_${e.id}`, name: t.name || t.brand || t.operator || 'Gasolinera (OSM)', country: nearestCountry(lat, lon), lat, lon,
       diesel: dz === 'yes' ? 'sí' : dz === 'no' ? 'no' : '?', approx: false, source: 'osm', source_name: 'OpenStreetMap',
-      url: `https://www.openstreetmap.org/${e.type}/${e.id}`, consulted: date, source_type: 'E', status: 'estimado',
+      url, consulted: date, source_type: 'E', status: 'estimado',
       notes: dz ? '' : 'OpenStreetMap no indica si vende gasóleo: no cuenta como segura.'};
   }).filter(p => p.lat != null && p.diesel !== 'no');
 }
@@ -113,30 +127,24 @@ export async function updateOsmFuel(sc) {
   const pad = 0.3, bbox = [Math.min(...pts.map(p => p.lat)) - pad, Math.min(...pts.map(p => p.lon)) - pad, Math.max(...pts.map(p => p.lat)) + pad, Math.max(...pts.map(p => p.lon)) + pad].map(x => +x.toFixed(2));
   const key = bbox.join(','), old = S.live.osmFuel;
   if (old?.key === key && (Date.now() - new Date(old.date)) / 864e5 < OSM_FUEL_MAX_DAYS) return 0;
-  const q = `[out:json][timeout:90];nwr["amenity"="fuel"](${key});out center tags;`;
-  for (const url of OVERPASS) {
-    try {
-      const r = await net('fuel', url, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}});
-      if (!r.ok) continue;
-      const points = parseOsmFuel(await r.json());
-      S.live.osmFuel = {key, date: today(), points};
-      return points.length;
-    } catch { /* prueba el siguiente servidor */ }
-  }
-  return 0;
+  const json = await overpass('fuel', `[out:json][timeout:90];nwr["amenity"="fuel"](${key});out center tags;`);
+  if (!json) return 0;
+  const points = parseOsmFuel(json);
+  S.live.osmFuel = {key, date: today(), points};
+  return points.length;
 }
 
 /** Convierte la respuesta de Overpass en talleres y tiendas de recambios (formato de DB.workshops). */
 export function parseOsmShops(json, country, date = today()) {
   return (json.elements || []).map(e => {
-    const t = e.tags || {}, lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
+    const t = e.tags || {}, {lat, lon, url} = osmPoint(e);
     const iveco = /iveco/i.test([t.name, t.brand, t.operator].join(' '));
     const kind = t.shop === 'car_parts' ? 'recambios' : 'taller';
     const street = [t['addr:street'], t['addr:housenumber']].filter(Boolean).join(' ');
     return {id: `OSM_${e.type}_${e.id}`, country, city: t['addr:city'] || '', name: t.name || t.brand || t.operator || (kind === 'taller' ? 'Taller de camión (OSM)' : 'Recambios (OSM)'),
       kind, iveco, address: street, phone: t.phone || t['contact:phone'] || '', lat, lon, approx: false,
       notes: [iveco ? 'Lleva el nombre Iveco en OpenStreetMap (no confirma que sea oficial).' : '', t.opening_hours ? 'Horario: ' + t.opening_hours : ''].filter(Boolean).join(' '),
-      source: 'osm', source_name: 'OpenStreetMap', url: `https://www.openstreetmap.org/${e.type}/${e.id}`, consulted: date, source_type: 'E', reliability: 'baja', status: 'estimado'};
+      source: 'osm', source_name: 'OpenStreetMap', url, consulted: date, source_type: 'E', reliability: 'baja', status: 'estimado'};
   }).filter(w => w.lat != null);
 }
 
@@ -145,16 +153,40 @@ export async function updateOsmShops(country) {
   const a = `area["ISO3166-1"="${country}"][admin_level=2]->.a;`;
   const q = `[out:json][timeout:120];${a}(nwr(area.a)["shop"="truck_repair"];nwr(area.a)["shop"="truck"];` +
     `nwr(area.a)[~"^(name|brand|operator)$"~"iveco",i];nwr(area.a)["shop"="car_parts"]["name"~"truck|camion|poids|kamion|tır|φορτηγ|شاحن",i];);out center tags 400;`;
-  for (const url of OVERPASS) {
-    try {
-      const r = await net('shops', url, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}});
-      if (!r.ok) continue;
-      const items = parseOsmShops(await r.json(), country);
-      (S.live.osmShops ||= {})[country] = {date: today(), items};
-      return items.length;
-    } catch { /* prueba el siguiente servidor */ }
-  }
-  return null;
+  const json = await overpass('shops', q);
+  if (!json) return null;
+  const items = parseOsmShops(json, country);
+  (S.live.osmShops ||= {})[country] = {date: today(), items};
+  return items.length;
+}
+
+/**
+ * Sitios útiles (pernocta, agua, vaciado…) a menos de SITE_CORRIDOR km de la ruta del escenario, de OpenStreetMap.
+ * Se guardan en S.live.osmSites para usarlos sin conexión. Sin force, solo si cambió la ruta o pasaron SITE_MAX_DAYS.
+ * Devuelve cuántos sitios hay, 0 si no hacía falta o null si Overpass no responde.
+ */
+let fetchingSites = false;
+export async function updateOsmSites(sc, {force = false, onProgress} = {}) {
+  const legs = sc?.legs.filter(l => l.terrain !== 'ferry') || [];
+  if (!legs.length || fetchingSites) return 0;
+  const key = routeKey(sc.legs, S.live.osrm), old = S.live.osmSites;
+  if (!force && old?.key === key && (Date.now() - new Date(old.date)) / 864e5 < SITE_MAX_DAYS) return 0;
+  fetchingSites = true;
+  try {
+    const boxes = routeBoxes(legs.map(legLine).filter(l => l.length)), found = new Map();
+    for (let i = 0; i < boxes.length; i += BOXES_PER_QUERY) {
+      if (i) await sleep(POLITE_DELAY);
+      onProgress?.(i / BOXES_PER_QUERY + 1, Math.ceil(boxes.length / BOXES_PER_QUERY));
+      const json = await overpass('sites', sitesQuery(boxes.slice(i, i + BOXES_PER_QUERY)));
+      if (!json) return null; // a medias no se guarda: mejor lo de antes completo
+      parseOsmSites(json).forEach(s => found.set(s.id, s));
+    }
+    // los rectángulos cogen de más: se queda lo que está de verdad a menos de SITE_CORRIDOR km de algún tramo
+    const near = new Set(legs.flatMap(l => pointsAlongLeg(l, [...found.values()], SITE_CORRIDOR).map(x => x.p.id)));
+    const items = [...found.values()].filter(s => near.has(s.id));
+    S.live.osmSites = {key, date: today(), ...SITES_SOURCE, items};
+    return items.length;
+  } finally { fetchingSites = false; }
 }
 
 /** Tipos de cambio de un día concreto (EUR → moneda), de currency-api (jsDelivr o Cloudflare). null si no hay. */
@@ -196,11 +228,12 @@ export async function updateAll(manual, done) {
   const sc = scn();
   const nl = sc ? await updateLegs(sc, (i, t) => toast(`Kilómetros por carretera: ${i} de ${t}`)) : 0;
   const nfp = sc ? await updateOsmFuel(sc) : 0;
+  const nsi = sc ? await updateOsmSites(sc) : 0;
   const nex = await fixExpenseRates();
   const J = journal(), nt = (await traceTrack(trackPoints(entriesOf(J.id), daysOf(J.id)), {max: AUTO_TRACE})).done;
   S.live.lastUpdate = new Date().toISOString();
   await save();
-  toast(`Actualizado: ${nf} divisas, ${nl} tramos con km reales${nfp ? `, ${nfp} gasolineras de OpenStreetMap` : ''}${nex ? `, ${nex} gastos con el cambio de su día` : ''}${nt ? `, ${nt} tramos de la ruta recorrida` : ''}.`);
+  toast(`Actualizado: ${nf} divisas, ${nl} tramos con km reales${nfp ? `, ${nfp} gasolineras de OpenStreetMap` : ''}${nsi ? `, ${nsi} sitios útiles en la ruta` : ''}${nex ? `, ${nex} gastos con el cambio de su día` : ''}${nt ? `, ${nt} tramos de la ruta recorrida` : ''}.`);
   done?.();
 }
 
@@ -227,6 +260,7 @@ export async function probeAll() {
     km: () => net('km', `${OSRM}-5.60,35.89;-5.50,35.78?overview=false`),
     fuel: () => net('fuel', OVERPASS[0].replace('interpreter', 'status')),
     shops: () => net('shops', OVERPASS[0].replace('interpreter', 'status')),
+    sites: () => net('sites', OVERPASS[0].replace('interpreter', 'status')),
     search: () => net('search', `${NOMINATIM}search?format=jsonv2&limit=1&q=Rabat`),
     maps: () => fetch(mapsUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'maps', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? ': aún no se han generado' : '')); return r; }),
     tiles: () => fetch('https://tile.openstreetmap.org/5/15/12.png', {mode: 'no-cors', cache: 'no-store'}).then(r => { logNet(S.live, 'tiles', true); return r; })

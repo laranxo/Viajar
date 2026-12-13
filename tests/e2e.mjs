@@ -427,6 +427,43 @@ try {
     assert.ok(wide, 'la tabla no se sale a lo ancho');
   });
 
+  await ok('sitios útiles de OpenStreetMap: descarga por la ruta, filtros, mapa y En ruta', async () => {
+    // imitación de Overpass: un camping (con agua y altura máxima de 3 m en el primero) y un cajero en el centro de cada rectángulo pedido
+    let calls = 0, id = 0;
+    await page.route('https://overpass-api.de/**', async r => {
+      calls++;
+      const q = decodeURIComponent(r.request().postData().slice(5)), boxes = new Set(q.match(/\([-\d.]+,[-\d.]+,[-\d.]+,[-\d.]+\)/g));
+      const elements = [...boxes].flatMap(b => { const [s, w, n, e] = b.slice(1, -1).split(',').map(Number), lat = (s + n) / 2, lon = (w + e) / 2;
+        return [{type: 'node', id: ++id, lat, lon, tags: {tourism: 'camp_site', name: 'Camping ' + id, drinking_water: 'yes', ...(id === 1 ? {maxheight: '3'} : {})}},
+          {type: 'node', id: ++id, lat, lon: lon + 0.01, tags: {amenity: 'atm'}}]; });
+      await r.fulfill({contentType: 'application/json', body: JSON.stringify({elements})});
+    });
+    await go('mapa');
+    assert.match(await page.textContent('main'), /Sitios útiles en la ruta[\s\S]*Aún no hay sitios/);
+    await page.click('[data-act=sitesGet]');
+    await page.waitForSelector('[data-act=sitesGet]:has-text("Actualizar sitios")', {timeout: 10000});
+    assert.match(await page.textContent('main'), /sitios de OpenStreetMap \(ODbL\) a menos de 20 km/);
+    assert.ok(calls >= 1);
+    const camps = await page.locator('main details ul.stops li').count();
+    assert.ok(camps > 0, 'lista por tramo');
+    assert.match(await page.textContent('main'), /No cabe: altura máxima 3 m/);
+    // cajeros: no salen hasta elegirlos
+    assert.doesNotMatch(await page.textContent('main details'), /Cajero/);
+    await page.click('[data-act=siteCat][data-k=dinero]'); await page.waitForTimeout(300);
+    assert.equal(await page.getAttribute('[data-act=siteCat][data-k=dinero]', 'aria-pressed'), 'true');
+    assert.ok(await page.locator('main details ul.stops li').count() > camps);
+    await page.click('[data-act=siteCat][data-k=dinero]'); await page.waitForTimeout(300);
+    // un camping con agua sale también al buscar solo agua
+    await page.click('[data-act=siteCat][data-k=pernocta]'); await page.waitForTimeout(300);
+    assert.equal(await page.locator('main details ul.stops li').count(), camps);
+    await page.click('[data-act=siteCat][data-k=pernocta]'); await page.waitForTimeout(300);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
+    await go('enruta');
+    assert.match(await page.textContent('main'), /Sitios por delante/);
+    assert.ok(await page.locator('main ul.stops li a[href^="geo:"]').count() > 0, 'sitios por delante con enlace a la app de mapas');
+    await page.unroute('https://overpass-api.de/**');
+  });
+
   await ok('cada paso de los tutoriales encuentra su elemento', async () => {
     const missing = await page.evaluate(async () => {
       const {TUTORIALS} = await import('./js/tour.js'), out = [];

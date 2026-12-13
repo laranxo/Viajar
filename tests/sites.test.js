@@ -1,0 +1,114 @@
+// Sitios útiles de OpenStreetMap a lo largo de la ruta (js/sites.js). Ejecutar: npm test
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
+import {compute} from '../js/calc.js';
+import {haversine} from '../js/util.js';
+import {osmMeters, parseOsmSites, siteLimits, siteIn, siteName, routeBoxes, sitesQuery, sitesByLeg, sitesAhead, routeKey, mainCat, siteUrl, SITE_CATS} from '../js/sites.js';
+
+setState(null);
+setBaseDB(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))));
+
+test('lee medidas de OpenStreetMap en metros o en pies', () => {
+  assert.equal(osmMeters('3.5'), 3.5);
+  assert.equal(osmMeters('3,2 m'), 3.2);
+  assert.equal(osmMeters("11'6\""), 3.51);
+  assert.equal(osmMeters("12'"), 3.66);
+  for (const v of [undefined, '', 'default', 'none', 'below_default']) assert.equal(osmMeters(v), null, v);
+});
+
+test('cada categoría tiene filtro de Overpass y se reconoce al leer', () => {
+  const tags = {pernocta: {tourism: 'caravan_site'}, agua: {amenity: 'water_point'}, vaciado: {amenity: 'sanitary_dump_station'}, ducha: {amenity: 'shower'},
+    lavanderia: {shop: 'laundry'}, gas: {shop: 'gas'}, dinero: {amenity: 'atm'}};
+  assert.deepEqual(Object.keys(tags), Object.keys(SITE_CATS));
+  for (const [k, t] of Object.entries(tags)) {
+    assert.equal(mainCat(t), k);
+    assert.ok(SITE_CATS[k].q.length && SITE_CATS[k].icon && SITE_CATS[k].color);
+  }
+  assert.equal(mainCat({amenity: 'fuel'}), null);
+});
+
+test('convierte la respuesta de Overpass con fuente, servicios, precio y límites', () => {
+  const s = parseOsmSites({elements: [
+    {type: 'way', id: 7, center: {lat: 31.123456, lon: -8.5}, tags: {tourism: 'camp_site', name: 'Camping Atlas', fee: 'yes', charge: '80 MAD', drinking_water: 'yes', sanitary_dump_station: 'yes', shower: 'hot', maxheight: '3.2'}},
+    {type: 'way', id: 7, center: {lat: 31.1, lon: -8.5}, tags: {tourism: 'camp_site'}}, // repetido
+    {type: 'node', id: 8, lat: 30, lon: -9, tags: {amenity: 'water_point', drinking_water: 'no'}},
+    {type: 'node', id: 9, lat: 30, lon: -9, tags: {amenity: 'bench'}}, // no es de ninguna categoría
+    {type: 'relation', id: 10, tags: {tourism: 'camp_site'}} // sin posición
+  ]});
+  assert.equal(s.length, 2);
+  const [c, w] = s;
+  assert.equal(c.id, 'OSM_way_7');
+  assert.equal(c.cat, 'pernocta');
+  assert.deepEqual(c.svc, ['agua', 'vaciado', 'ducha']);
+  assert.equal(c.fee, 'de pago: 80 MAD');
+  assert.equal(c.maxh, 3.2);
+  assert.equal(c.lat, 31.12346);
+  assert.equal(siteUrl(c), 'https://www.openstreetmap.org/way/7');
+  assert.equal(w.potable, 'no');
+  assert.deepEqual(Object.keys(w).sort(), ['cat', 'id', 'kind', 'lat', 'lon', 'potable', 'svc'], 'sin campos vacíos: se guardan miles');
+  assert.equal(siteName(w), 'Punto de agua');
+  assert.ok(siteIn(c, ['agua']), 'un camping con agua sale al buscar agua');
+  assert.ok(!siteIn(w, ['pernocta']));
+});
+
+test('avisa si el vehículo no cabe solo con lo que dice OpenStreetMap', () => {
+  const V = {height: 3.5, length: 7.5, mma: 12000};
+  assert.deepEqual(siteLimits({maxh: 3.2}, V), ['altura máxima 3.2 m']);
+  assert.deepEqual(siteLimits({maxl: 7}, V), ['largo máximo 7 m']);
+  assert.deepEqual(siteLimits({motorhome: 'no'}, V), ['no admite autocaravanas']);
+  assert.deepEqual(siteLimits({hgv: 'no'}, V), ['prohibido a pesados']);
+  assert.deepEqual(siteLimits({hgv: 'no'}, {...V, mma: 3500}), [], 'una furgoneta de 3.500 kg no es pesado');
+  assert.deepEqual(siteLimits({maxh: 4}, V), []);
+  assert.deepEqual(siteLimits({}, V), [], 'sin datos no se da por malo');
+});
+
+test('los rectángulos de búsqueda siguen la ruta en trozos y cubren el pasillo', () => {
+  // recta de ~1.000 km sin trazar: no puede ser un solo rectángulo enorme
+  const a = {lat: 35.8, lon: -5.8}, b = {lat: 27.2, lon: -13.2};
+  const boxes = routeBoxes([[a, b]], 20);
+  assert.ok(boxes.length >= 12, `${boxes.length} rectángulos`);
+  for (const [s, w, n, e] of boxes) {
+    assert.ok(s < n && w < e);
+    assert.ok(haversine({lat: s, lon: w}, {lat: n, lon: e}) < 200, 'cada trozo es pequeño');
+  }
+  // los extremos y un punto a 15 km de la ruta quedan dentro de algún rectángulo
+  const inside = p => boxes.some(([s, w, n, e]) => p.lat >= s && p.lat <= n && p.lon >= w && p.lon <= e);
+  assert.ok(inside(a), 'salida');
+  assert.ok(inside(b), 'llegada');
+  // punto de la recta a 40 % del camino, desplazado 15 km hacia el oeste
+  const p = {lat: a.lat + (b.lat - a.lat) * 0.4, lon: a.lon + (b.lon - a.lon) * 0.4};
+  assert.ok(inside({lat: p.lat, lon: p.lon - 15 / (111.32 * Math.cos(p.lat * Math.PI / 180))}), 'a 15 km de la ruta');
+  const q = sitesQuery(boxes.slice(0, 2));
+  assert.match(q, /^\[out:json\]/);
+  assert.match(q, /out center tags;$/);
+  assert.equal(q.match(/nwr\[/g).length, 2 * Object.values(SITE_CATS).flatMap(c => c.q).length);
+});
+
+test('sitios por tramo y los siguientes desde donde estás', () => {
+  const R = compute(newScenario(DB.routes.find(r => r.id === 'R_MA_MR')));
+  const road = R.legs.findIndex(r => r.l.terrain !== 'ferry' && r.km > 100), r = R.legs[road];
+  // un sitio al principio del tramo, otro a mitad y otro lejísimos
+  const mid = {lat: (r.A.lat + r.B.lat) / 2, lon: (r.A.lon + r.B.lon) / 2};
+  const mk = (id, p, cat = 'pernocta') => ({id, cat, svc: [], ...p});
+  const items = [mk('a', {lat: r.A.lat + 0.01, lon: r.A.lon}), mk('m', mid, 'agua'), mk('x', {lat: 60, lon: 20})];
+  const byLeg = sitesByLeg(R.legs, items, ['pernocta', 'agua'], 20);
+  assert.equal(byLeg.length, R.legs.length);
+  assert.deepEqual(byLeg[road].map(x => x.p.id), ['a', 'm'], 'ordenados por km del tramo y sin el lejano');
+  assert.deepEqual(sitesByLeg(R.legs, items, ['agua'], 20)[road].map(x => x.p.id), ['m'], 'filtra por categoría');
+  // a mitad del tramo, el del principio ya ha quedado atrás
+  const ahead = sitesAhead(byLeg, R.legs, road, r.km * 0.3);
+  assert.equal(ahead[0].p.id, 'm');
+  assert.ok(Math.abs(ahead[0].ahead - (byLeg[road][1].along - r.km * 0.3)) < 1e-6);
+  R.legs.filter(x => x.l.terrain === 'ferry').forEach(x => assert.deepEqual(byLeg[x.i] ?? [], []));
+});
+
+test('la huella de la ruta cambia con los tramos y con su trazado', () => {
+  const legs = [{a: 'A', b: 'B', terrain: 'convencional'}, {a: 'B', b: 'C', terrain: 'ferry'}];
+  const k0 = routeKey(legs, {});
+  assert.equal(k0, 'A>B~', 'los ferris no cuentan');
+  assert.notEqual(routeKey(legs, {'A>B': {geom: []}}), k0);
+  assert.notEqual(routeKey(legs.concat({a: 'C', b: 'D', terrain: 'pista'}), {}), k0);
+  assert.ok(S.live, 'el estado de prueba existe');
+});
