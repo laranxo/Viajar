@@ -20,6 +20,7 @@ export function view() {
   <div class="kpis">
     ${kpi(eur(R.total), t('panel.total'))}
     ${kpi(fmt(R.kmTotal) + ' km', R.visited.map(cname).join(', '))}
+    ${R.relief.n ? kpi(`↗ ${fmt(R.relief.up)} m`, t('panel.relief', {top: fmt(R.relief.top)})) : ''}
     ${kpi(days(R.totalDays), t('u.perDay', {v: eur(R.total / R.totalDays)}))}
     ${kpi(eur(R.total / R.occ), t('panel.perPerson', {n: R.occ}))}
     ${kpi(eur(R.kmTotal ? R.total / R.kmTotal : 0, 2), t('panel.perKm'))}

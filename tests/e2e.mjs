@@ -35,17 +35,24 @@ const server = createServer(async (req, res) => {
 // imitación del repositorio de mapas de Hugging Face, en otro origen: index.json directo y cada .pmtiles con una
 // redirección a una dirección firmada de su red de distribución; todo con CORS. HITS cuenta las peticiones.
 const MAPS = {'MA-N': await readFile(join(ROOT, 'tests/fixtures/MA-N.pmtiles'))};
+// el relieve va en otro repositorio de datos (/relieve/…), con el mismo formato de índice
+const SHADE = {'MA-N': await readFile(join(ROOT, 'tests/fixtures/relieve-MA-N.pmtiles'))};
+const SHADE_INDEX = JSON.stringify({generated: '2026-01-01', source: 'Prueba', license: 'Copernicus DEM (prueba)', countries: {'MA-N': {name: 'Marruecos norte (prueba)', country: 'MA', file: 'MA-N.pmtiles', bytes: SHADE['MA-N'].length, maxzoom: 6, bbox: [-10, 30.9, -0.9, 36]}}});
 const MAP_INDEX = JSON.stringify({build: '20260101', generated: '2026-01-01', source: 'Prueba', license: 'ODbL', countries: {'MA-N': {name: 'Marruecos norte (prueba)', country: 'MA', file: 'MA-N.pmtiles', bytes: MAPS['MA-N'].length, maxzoom: 6, bbox: [-10, 30.9, -0.9, 36]}}});
 const HITS = {resolve: 0, cdn: 0};
 const hf = createServer((req, res) => {
   const cors = {'Access-Control-Allow-Origin': '*'}, path = new URL(req.url, 'http://x').pathname;
   let m;
   if (path === '/resolve/main/index.json') return send(req, res, Buffer.from(MAP_INDEX), 'application/json', cors);
+  if (path === '/relieve/resolve/main/index.json') return send(req, res, Buffer.from(SHADE_INDEX), 'application/json', cors);
+  if ((m = /^\/relieve\/resolve\/main\/(.+)\.pmtiles$/.exec(path)) && SHADE[m[1]]) return send(req, res, SHADE[m[1]], 'application/octet-stream', cors);
   if ((m = /^\/resolve\/main\/(.+)\.pmtiles$/.exec(path)) && MAPS[m[1]]) { HITS.resolve++; res.writeHead(302, {...cors, Location: `/cdn/${m[1]}.pmtiles?firma=1`}); return res.end(); }
   if ((m = /^\/cdn\/(.+)\.pmtiles$/.exec(path)) && MAPS[m[1]]) { HITS.cdn++; return send(req, res, MAPS[m[1]], 'application/octet-stream', cors); }
   res.writeHead(404, cors); res.end();
 }).listen(0);
 const HF0 = `http://127.0.0.1:${hf.address().port}/`;
+/** Carpeta donde guardar capturas para revisar a mano (SHOTS=/ruta npm run e2e); sin ella no se hacen. */
+const SHOTS = process.env.SHOTS;
 const URL0 = `http://localhost:${server.address().port}/`;
 
 const browser = await engine.launch();
@@ -121,7 +128,7 @@ try {
     await go('hoy');
     const det = page.locator('details.fx');
     await page.click('details.fx > summary .hq');
-    assert.equal(await page.locator('#helpPanel h3').textContent(), 'Más: país, pago, ticket, repostaje, ingreso');
+    assert.equal(await page.locator('#helpPanel h3').textContent(), 'Más: país, pago, ciudad, cambio, ingreso');
     assert.equal(await det.evaluate(d => d.open), false, 'el «?» del summary no despliega');
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#helpPanel').count(), 0, 'Esc cierra');
@@ -427,6 +434,27 @@ try {
     assert.deepEqual(errors, []);
   });
 
+  await ok('relieve sin conexión: capa de sombreado sobre el fondo, se descarga por zona y se ve sin conexión', async () => {
+    await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.reliefUrl = url; S.settings.mapLayers = null; }, HF0 + 'relieve/resolve/main');
+    await go('panel'); await go('mapa'); await page.waitForTimeout(2500);
+    const shades = () => page.$$eval('.leaflet-relief-pane img[src^="blob:"]', i => i.length);
+    assert.ok(await shades() > 0, 'pinta teselas de relieve');
+    assert.equal(await page.$eval('.leaflet-relief-pane', p => getComputedStyle(p).mixBlendMode), 'multiply');
+    if (SHOTS) await page.locator('#lmap').screenshot({path: SHOTS + '/relieve-capa.png'});
+    await page.click('[data-act=mapGet][data-set=relief][data-c=MA-N]');
+    await page.waitForSelector('[data-act=mapDel][data-set=relief][data-c=MA-N]', {timeout: 30000});
+    assert.match(await page.textContent('#ownmaps'), /Relieve del .*Copernicus DEM \(prueba\)/);
+    if (SHOTS) await page.screenshot({path: SHOTS + '/relieve-mapa.png'});
+    await page.context().setOffline(true);
+    await page.evaluate(() => { location.hash = '#panel'; }); await page.waitForTimeout(300);
+    await page.evaluate(() => { location.hash = '#mapa'; }); await page.waitForTimeout(2500);
+    assert.ok(await shades() > 0, 'sin conexión pinta el relieve descargado');
+    await page.context().setOffline(false);
+    await page.click('[data-act=mapDel][data-set=relief][data-c=MA-N]'); await page.waitForTimeout(500);
+    assert.ok(await page.$('[data-act=mapGet][data-set=relief][data-c=MA-N]'), 'se puede quitar');
+    assert.deepEqual(errors, []);
+  });
+
   await ok('gasto de camping con noche y km aparece en el diario', async () => {
     await go('gastos');
     await page.fill('#e_amt', '15'); await page.fill('#e_city', 'Camping Prueba'); await page.fill('#e_odo', '200000');
@@ -480,6 +508,29 @@ try {
     assert.match(await page.textContent('main'), /Día a día \(\d+\)/);
     await go('gastos');
     assert.match(await page.textContent('main'), /Real\/día/);
+  });
+
+  await ok('Hoy: repostaje con litros, cuentakilómetros y 📍 a la vista (también en iPhone)', async () => {
+    await go('hoy');
+    await page.context().grantPermissions(['geolocation']).catch(() => {}); // WebKit no siempre lo admite: se simula abajo
+    await page.evaluate(() => { navigator.geolocation.getCurrentPosition = ok => ok({coords: {latitude: 31.6295, longitude: -7.9811}}); });
+    const fuel = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.filter(e => e.cat === 'combustible'));
+    const before = (await fuel()).length;
+    assert.ok(await page.isVisible('#q_loc'), '📍 a la vista sin desplegar «Más»');
+    assert.equal(await page.isVisible('#q_l'), false, 'los litros solo salen con Combustible');
+    await page.fill('#q_amt', '120'); await page.check('#q_loc');
+    await page.click('.chip[data-fuel]'); await page.waitForTimeout(200);
+    assert.equal((await fuel()).length, before, 'tocar Combustible abre el repostaje, no apunta aún');
+    assert.ok(await page.isVisible('#q_l')); assert.equal(await page.getAttribute('.chip[data-fuel]', 'aria-expanded'), 'true');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'q_l', 'el cursor va a los litros');
+    await page.fill('#q_l', '80.5'); await page.fill('#q_odo', '301000');
+    await page.click('#q_fuel button.pri'); await page.waitForTimeout(400);
+    const e = (await fuel()).at(-1);
+    assert.equal((await fuel()).length, before + 1);
+    assert.deepEqual([e.amount, e.liters, e.odo, e.full, e.lat, e.lon], [120, 80.5, 301000, true, 31.6295, -7.9811]);
+    assert.equal(await page.isVisible('#q_l'), false, 'tras apuntar se vuelve a cerrar');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    assert.deepEqual(errors, []);
   });
 
   await ok('En ruta avanza sola con el cuentakilómetros de Hoy y se puede elegir el tramo a mano', async () => {
@@ -868,6 +919,34 @@ try {
     await go('panel');
     assert.match(await page.textContent('main'), /€ \(≈ [\d.]+ USD\)/);
     await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.homeCur = 'EUR'; delete S.live.fx.USD; await save(); });
+  });
+
+  await ok('relieve: «Calcular km reales» trae el perfil de altura (OSRM + Open-Meteo), con cifras, perfil y aviso', async () => {
+    // Marrakech → Tizi n'Tichka (2.200 m) → Ouarzazate, con alturas según la longitud
+    const line = [[-7.99, 31.63], [-7.4, 31.29], [-6.9, 30.92]], alt = lon => lon < -7.4 ? 450 + (lon + 7.99) / 0.59 * 1750 : 2200 - (lon + 7.4) / 0.5 * 1050;
+    await page.route('https://router.project-osrm.org/**', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({routes: [{distance: 196000, duration: 14400, geometry: {coordinates: line}}]})}));
+    await page.route('https://api.open-meteo.com/v1/elevation**', r => {
+      const q = new URL(r.request().url()).searchParams;
+      return r.fulfill({contentType: 'application/json', body: JSON.stringify({elevation: q.get('longitude').split(',').map(x => Math.round(alt(+x)))})});
+    });
+    const before = await page.evaluate(async () => { const M = await import('./js/model.js'), sc = M.scn(); const old = structuredClone(sc.legs);
+      sc.legs = [{a: 'RAK', b: 'OZZ', terrain: 'montana', km: null, toll: null, ferryEur: null}]; delete M.S.live.osrm['RAK>OZZ']; delete M.S.live.osrm['OZZ>RAK']; return old; });
+    await go('ruta');
+    assert.match(await page.textContent('main'), /Aún no hay perfil de altura/);
+    await page.click('[data-act=legsReal]');
+    await page.waitForSelector('main details.card summary:has-text("Marrakech → Ouarzazate")', {timeout: 15000});
+    const main = await page.textContent('main');
+    assert.match(main, /↗ 1[67]\d\d m/, 'subida acumulada');
+    assert.match(main, /21\d\d m.*techo, en Marrakech → Ouarzazate/s);
+    assert.match(main, /Copernicus DEM GLO-90/);
+    await page.click('main details.card summary:has-text("Marrakech → Ouarzazate")');
+    assert.equal(await page.locator('main svg.profile').count(), 1);
+    if (SHOTS) await page.locator('main h2:has-text("Relieve")').evaluate(h => h.scrollIntoView());
+    if (SHOTS) await page.screenshot({path: SHOTS + '/relieve-ruta.png'});
+    await go('panel');
+    assert.match(await page.textContent('main'), /subida acumulada · techo 21\d\d m/);
+    await page.unroute('https://router.project-osrm.org/**'); await page.unroute('https://api.open-meteo.com/v1/elevation**');
+    await page.evaluate(async legs => { (await import('./js/model.js')).scn().legs = legs; }, before);
   });
 
   await ok('Ruta › Lugar nuevo admite latitud o longitud 0', async () => {

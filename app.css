@@ -208,7 +208,9 @@ details.more>p{margin-top:0}
 .chips .chip{min-height:48px;padding:6px 8px;line-height:1.15}
 .chips .chip.inc{border-color:var(--acc)}
 .chips.sm{grid-template-columns:repeat(auto-fill,minmax(6.6em,1fr))}.chips.sm .chip{min-height:36px;font-size:13px;padding:4px 6px}
-.chips .chip[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.chips .chip[aria-pressed=true],.chips .chip[aria-expanded=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+/* Repostaje en Hoy: se abre al tocar Combustible, con su botón para apuntar */
+.fuelbox{border-left:3px solid var(--acc);padding:2px 0 6px 10px;margin:6px 0}.fuelbox[hidden]{display:none}.fuelbox>.pri{width:100%;min-height:48px;margin-top:6px}
 /* Conversión al apuntar un gasto y calculadora de cambio (js/fxcalc.js) */
 .convline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0;min-height:32px}
 .fxrow>div{flex:1 1 6em}.fxrow>div:first-child{flex-basis:100%}
@@ -310,3 +312,4 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 #fb_seen{width:100%}
 .warn [data-fb],.src [data-fb]{padding:2px 8px;min-height:0;font-size:12px}
 #toast [data-fb]{margin-left:8px;padding:4px 10px;min-height:0}
+.profile{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px;margin:.3rem 0}

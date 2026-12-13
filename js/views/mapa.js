@@ -16,7 +16,7 @@ import {twoFingerOptions, twoFingerHint} from '../twofinger.js';
 import {options} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {logNet} from '../netlog.js';
-import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer} from '../basemap.js';
+import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer} from '../basemap.js';
 import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from '../offline.js';
 import {SITE_CATS} from '../sites.js';
 import {fuelName} from '../vehicles.js';
@@ -31,8 +31,8 @@ const BASES = {
   topo: ['https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', '© OpenStreetMap, SRTM · estilo © OpenTopoMap (CC-BY-SA)', 17], // i18n: no
   sat: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', 'Imágenes © Esri, Maxar, Earthstar Geographics', 19] // i18n: no
 };
-const SITES_LAYER = 'sites', OFFLINE_BASE = 'offline', OWN_BASE = 'own';
-const LAYERS = ['route', 'plan', 'places', 'ferries', 'borders', 'fuel', 'refuels', 'imported', 'stations', 'zones', TRACK_LAYER, SITES_LAYER];
+const SITES_LAYER = 'sites', OFFLINE_BASE = 'offline', OWN_BASE = 'own', RELIEF_LAYER = 'relief';
+const LAYERS = ['route', 'plan', 'places', 'ferries', 'borders', 'fuel', 'refuels', 'imported', 'stations', 'zones', TRACK_LAYER, SITES_LAYER, RELIEF_LAYER];
 const DEFAULT_LAYERS = LAYERS.filter(n => !['ferries', 'fuel'].includes(n));
 const baseName = id => t(`map.base.${id}`), layerName = id => t(`map.layer.${id}`);
 const COLORS = {real: '#b5179e', route: '#c4621d', plan: '#7b2cbf', ferry: '#2b6cb0', open: '#2e7d4f', closed: '#b3261e', refuel: '#e8a23a', user: '#0f766e', city: '#2b2a26'};
@@ -65,7 +65,7 @@ export function view() {
   ${legs.length ? html`<p><b>${t('map.total', {km: fmt(sum(legs.map(l => l.km))), h: fmt(sum(legs.map(l => l.hours)), 1)})}</b> <span class="small muted">(${legs[0].engine}${P.avoid ? ', ' + t('map.avoiding', {what: t(`map.avoid.${P.avoid}`).toLowerCase()}) : ''}; ${t('map.carHours')})</span></p>` : ''}
   <h2>${t('map.own')} ${hq('mapa.propio')}</h2>
   <div class="card">
-    <p class="small">${t('map.own.note', {layer: baseName(OWN_BASE)})}</p>
+    <p class="small">${t('map.own.note', {layer: baseName(OWN_BASE), relief: layerName(RELIEF_LAYER)})}</p>
     <ul class="stops dl" id="ownmaps"><li class="muted">${t('map.own.loading')}</li></ul>
   </div>
   <h2>${t('map.zones')} ${hq('mapa.zonas')}</h2>
@@ -167,10 +167,13 @@ export async function after() {
   fillMaps();
   await loadWorld();
   const idx = await mapIndex(), mine = idx ? await savedMaps() : [], own = idx ? await ownBaseLayer(L, idx) : null;
+  const shade = await reliefLayer(L, await mapIndex('relief'), RELIEF_LAYER);
   if (!el.isConnected) return; // se cambió de pantalla mientras se preparaba
   map?.remove();
   map = L.map(el, {preferCanvas: true, ...twoFingerOptions()});
   twoFingerHint(map);
+  // sombreado de relieve encima del fondo y debajo de las capas, multiplicando: el blanco del llano no tapa nada
+  Object.assign(map.createPane(RELIEF_LAYER).style, {zIndex: 250, mixBlendMode: 'multiply', pointerEvents: 'none'});
   const bases = Object.fromEntries(Object.entries(BASES).map(([n, [url, attribution, maxZoom]]) => [n, L.tileLayer(url, {attribution, maxZoom, subdomains: 'abc'})]));
   // comprobador de conexiones: una anotación por visita al mapa (la primera tesela que carga o falla)
   let logged = false;
@@ -191,7 +194,9 @@ export async function after() {
   bases[chosen].addTo(map);
   // capas que no existían cuando guardaste tu elección: se ven si van por defecto
   const known = S.settings.mapLayersAll || LAYERS.filter(n => n !== SITES_LAYER);
-  const layers = buildLayers(L), visible = (S.settings.mapLayers || DEFAULT_LAYERS).concat(DEFAULT_LAYERS.filter(n => !known.includes(n)));
+  const layers = buildLayers(L);
+  layers[RELIEF_LAYER].addLayer(shade);
+  const visible = (S.settings.mapLayers || DEFAULT_LAYERS).concat(DEFAULT_LAYERS.filter(n => !known.includes(n)));
   Object.entries(layers).forEach(([n, l]) => { if (visible.includes(n)) l.addTo(map); });
   // el control de capas enseña los nombres en el idioma actual; lo guardado son los identificadores
   const named = (o, name) => Object.fromEntries(Object.entries(o).map(([id, l]) => [name(id), l]));
@@ -220,22 +225,27 @@ async function drawSavedZones(L, group) {
   }
 }
 
-/** Lista de mapas propios por país con su estado (se rellena tras dibujar). */
+/** Botón para descargar o quitar el mapa (set 'maps') o el relieve ('relief') de una zona. */
+const setButton = (set, c, on, label) => html`<button class="sm ${on ? '' : 'pri'}" data-act="${on ? 'mapDel' : 'mapGet'}" data-set="${set}" data-c="${c}">${label}</button>`;
+
+/** Lista de mapas propios por país, con su relieve, y su estado (se rellena tras dibujar). */
 async function fillMaps() {
   const box = $('#ownmaps');
   if (!box) return;
-  const idx = await mapIndex();
+  const idx = await mapIndex(), rel = await mapIndex('relief');
   if (!idx) { box.innerHTML = String(html`<li class="muted">${navigator.onLine ? t('map.own.none') : t('map.own.noneOffline')}</li>`); return; }
-  // mapas guardados que ya no se publican (p. ej. un país que ahora va en zonas): se liberan
-  for (const c of await savedMaps()) if (!idx.countries[c]) await removeMap({file: c + '.pmtiles'});
-  const mine = await savedMaps(), R = compute(scn());
+  // archivos guardados que ya no se publican (p. ej. un país que ahora va en zonas): se liberan
+  for (const [set, I] of [['maps', idx], ['relief', rel]]) for (const c of I ? await savedMaps(set) : []) if (!I.countries[c]) await removeMap({file: c + '.pmtiles'}, set);
+  const mine = await savedMaps(), shaded = rel ? await savedMaps('relief') : [], R = compute(scn());
   const inRoute = ([c, m]) => R.visited.includes(m.country || c);
   const countries = Object.entries(idx.countries).sort((a, b) => inRoute(b) - inRoute(a)); // primero los de tu ruta
   box.innerHTML = String(html`${countries.map(([c, m]) => { const on = mine.includes(c), where = m.name.match(/\((.*)\)/)?.[1];
     return html`<li><span><b>${shortName(m.name)}</b>${inRoute([c, m]) ? html` <span class="st">${t('map.inRoute')}</span>` : ''}<br>
       <span class="small muted">${t('map.own.size', {mb: fmt(m.bytes / 1e6), z: m.maxzoom})}${where ? ` · ${where}` : ''}</span><span class="small" id="mp_${c}"></span></span>
-      <button class="sm ${on ? '' : 'pri'}" data-act="${on ? 'mapDel' : 'mapGet'}" data-c="${c}">${on ? t('map.own.remove') : t('map.own.get')}</button></li>`; })}
-    <li class="small muted">${t('map.own.copy', {date: fdate(idx.build.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'), 'num')})} · ${idx.source} · ${idx.license}</li>`);
+      <span class="btns">${setButton('maps', c, on, on ? t('map.own.remove') : t('map.own.get'))}${rel?.countries[c] ? setButton('relief', c, shaded.includes(c),
+        shaded.includes(c) ? t('map.relief.remove') : t('map.relief.get', {mb: fmt(rel.countries[c].bytes / 1e6, 1)})) : ''}</span></li>`; })}
+    <li class="small muted">${t('map.own.copy', {date: fdate(idx.build.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'), 'num')})} · ${idx.source} · ${idx.license}</li>
+    ${rel ? html`<li class="small muted">${t('map.relief.copy', {date: fdate(rel.generated, 'num')})} · ${rel.license}</li>` : ''}`);
 }
 
 /** Sección de zonas sin conexión (se rellena tras dibujar). */
@@ -302,7 +312,8 @@ on('click', 'planSave', () => {
   const sc = {...newScenario(null), name: `${P.stops[0].name} → ${P.stops.at(-1).name}`, legs: [], days: {}};
   ids.slice(1).forEach((b, i) => {
     const a = ids[i], l = {a, b, terrain: findFerry(a, b) ? 'ferry' : 'convencional', km: null, toll: null, ferryEur: null};
-    if (P.legs[i]) S.live.osrm[legKey(l)] = {...P.legs[i], date: today()};
+    // con lo que se evitó, para que el perfil de altura (Calcular km reales) siga el mismo trazado
+    if (P.legs[i]) S.live.osrm[legKey(l)] = {...P.legs[i], ...P.avoid && {avoid: P.avoid}, date: today()};
     sc.legs.push(l);
     [P.stops[i].country, P.stops[i + 1].country].forEach(c => { if (DB.countries[c] && !isEurope(c)) sc.days[c] ??= 7; });
   });
@@ -344,16 +355,16 @@ on('click', 'zonesRoute', async () => {
   render();
 });
 
-/* ---------- Mapa propio ---------- */
-const mapInfo = async c => (await mapIndex())?.countries[c];
+/* ---------- Mapa propio y relieve ---------- */
+const mapInfo = async (c, set) => (await mapIndex(set))?.countries[c];
 on('click', 'mapGet', async el => {
-  const info = await mapInfo(el.dataset.c), out = $('#mp_' + el.dataset.c);
+  const {c, set} = el.dataset, info = await mapInfo(c, set), out = $('#mp_' + c);
   if (!info) return toast(t('map.none'));
   el.disabled = true;
   try {
-    await downloadMap(info, p => { if (out) out.textContent = ` · ${Math.round(p * 100)} %`; });
-    toast(t('map.own.saved', {name: info.name}));
+    await downloadMap(info, p => { if (out) out.textContent = ` · ${Math.round(p * 100)} %`; }, set);
+    toast(set === 'relief' ? t('map.relief.saved', {name: info.name}) : t('map.own.saved', {name: info.name}));
   } catch (e) { toast(t('map.own.fail', {msg: e.message})); }
   render();
 });
-on('click', 'mapDel', async el => { const info = await mapInfo(el.dataset.c); if (info) await removeMap(info); render(); });
+on('click', 'mapDel', async el => { const {c, set} = el.dataset, info = await mapInfo(c, set); if (info) await removeMap(info, set); render(); });

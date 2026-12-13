@@ -1,12 +1,12 @@
 // Ruta: tramos del escenario, días por país y lugares nuevos.
-import {html} from '../html.js';
+import {html, th, raw} from '../html.js';
 import {t, has} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, DB, TERRAINS, scn, cname, newScenario} from '../model.js';
 import {compute} from '../calc.js';
 import {legKm} from '../geo.js';
 import {updateLegs} from '../online.js';
-import {placeOptions, options, countryOptions} from '../components.js';
+import {placeOptions, options, countryOptions, kpi, link} from '../components.js';
 import {checkLatLon} from '../valid.js';
 import {on, commit} from '../events.js';
 import {$, toast, uid, fmt, fdate, list} from '../util.js';
@@ -15,6 +15,8 @@ import {askForum} from '../forum.js';
 import {sitesOnRoute, savedSites} from '../sitesui.js';
 import {SITE_CATS, siteName} from '../sites.js';
 import {nightMix} from '../vehicles.js';
+import {profileSvg} from '../mapsvg.js';
+import {RELIEF_SRC, vehicleMass, climbSpeed, pct} from '../relief.js';
 
 /** Km al día de las etapas: los tuyos o, si no, 5 horas a tu velocidad media. */
 export const stageKm = () => +S.settings.stageKm || Math.round((+S.vehicle.speed || 70) * 5 / 10) * 10;
@@ -25,6 +27,33 @@ const sleepCats = () => { const N = nightMix(S.vehicle); return [...(N.camping +
 function sleepWhere(x) {
   const at = Math.abs(x.d) < 1 ? t('ruta.here') : x.d < 0 ? t('ruta.before', {km: fmt(-x.d)}) : t('ruta.after', {km: fmt(x.d)});
   return x.off >= 1 ? t('ruta.detour', {at, km: fmt(x.off)}) : at;
+}
+
+/** De dónde salen las alturas de un tramo: Copernicus DEM vía Open-Meteo u OpenTopoData, y la fecha. */
+const reliefSource = st => String(st.src || 'open-meteo').split('+').map((k, i) => html`${i ? ' + ' : ''}${RELIEF_SRC.via[k] ? link(RELIEF_SRC.via[k][1], RELIEF_SRC.via[k][0]) : k}`);
+
+/** Valores de una subida o bajada para su texto. */
+const segVals = x => ({km: fmt(x.km), m: fmt(x.dh), pct: fmt(x.grade * 100, 1), top: fmt(x.top), from: fmt(x.from), to: fmt(x.to)});
+
+/** Relieve: desnivel, techo, litros y horas de más por las cuestas, y el perfil de cada tramo. */
+function reliefView(R) {
+  const T = R.relief, V = S.vehicle;
+  const head = html`<h2>${t('relief.title')} ${hq('ruta.relieve')}</h2>`;
+  if (!T.n) return html`${head}<p class="small muted">${t('relief.none')}</p>`;
+  const M = vehicleMass(V), v6 = climbSpeed(V, .06), v10 = climbSpeed(V, .10);
+  const legs = R.legs.filter(r => r.relief);
+  return html`${head}
+  <div class="kpis">
+    ${kpi(`↗ ${fmt(T.up)} m`, t('relief.up', {down: fmt(T.down)}))}
+    ${kpi(`${fmt(T.top)} m`, t('relief.top', {leg: `${T.topLeg.A.name} → ${T.topLeg.B.name}`}))}
+    ${kpi(`+${fmt(T.liters)} l`, t('relief.liters'))}
+    ${kpi(T.hours != null ? `+${fmt(T.hours, 1)} h` : '—', T.hours != null ? t('relief.hours') : t('relief.noPower'))}
+  </div>
+  <p class="small muted">${t('relief.mass', {kg: fmt(M.kg), src: t(`relief.mass.${M.src}`)})}${v6 != null ? ' ' + t('relief.speeds', {v6: fmt(v6), v10: fmt(v10)}) : ''}${T.n < T.of ? ' ' + t('relief.partial', {n: T.n, of: T.of}) : ''}</p>
+  ${legs.map(r => { const st = r.relief, c = r.climb; return html`<details class="card"><summary>${r.i + 1}. ${r.A.name} → ${r.B.name} · ↗ ${fmt(st.up)} m · ↘ ${fmt(st.down)} m · ${t('relief.leg', {top: fmt(st.top), max: pct(st.maxUp?.grade || 0)})}${c.liters >= 0.5 ? ` · +${fmt(c.liters)} l` : ''}${c.hours >= 0.05 ? ` · +${fmt(c.hours, 1)} h` : ''}</summary>
+    ${raw(profileSvg(st, t('relief.profile', {from: r.A.name, to: r.B.name})))}
+    ${st.climbs.length || st.descents.length ? html`<ul class="dense small">${st.climbs.map(x => html`<li>${t('relief.climb', segVals(x))}</li>`)}${st.descents.map(x => html`<li>${t('relief.descent', segVals(x))}</li>`)}</ul>` : ''}
+    <p class="small muted">${th('relief.src', {dem: link(RELIEF_SRC.url, RELIEF_SRC.name), lic: RELIEF_SRC.license, via: reliefSource(st), date: st.date || '?', est: t('st.estimado')})}</p></details>`; })}`;
 }
 
 /** Etapas por días con dónde dormir y la luz del día. */
@@ -71,6 +100,7 @@ export function view() {
   <div class="scroll"><table class="legs stack"><thead><tr><th>#</th><th>${t('ruta.from')}</th><th>${t('ruta.to')}</th><th>${t('ruta.type')}</th><th class="n">km</th><th class="n">${t('ruta.tollFerry')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
   <div class="row"><button data-act="legAdd">${t('ruta.add')}</button><button class="pri" data-act="legsReal">${t('ruta.real')}</button></div>
   <p class="small muted">${t('ruta.kmNote')}</p>
+  ${reliefView(R)}
   ${stagesView(R)}
   <h2>${t('ruta.days')} ${hq('ruta.dias')}</h2>
   <div class="row">${R.visited.map(c => html`<div><label for="d_${c}">${cname(c)}</label><input type="number" id="d_${c}" data-c="${c}" data-ch="days" value="${sc.days[c] || 0}"></div>`)}</div>

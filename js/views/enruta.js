@@ -8,11 +8,12 @@ import {compute} from '../calc.js';
 import {checklist} from '../formalities.js';
 import {tripDue} from '../maint.js';
 import {stationFor, monthPower, muggy} from '../climate.js';
-import {daysOf, entriesOf} from '../journal.js';
+import {daysOf, entriesOf, FUEL_CAT} from '../journal.js';
 import {kpi, options, link} from '../components.js';
 import {on, commit} from '../events.js';
 import {fmt, toast, here, haversine, fdate, month, list, days} from '../util.js';
 import {routeAhead} from '../geo.js';
+import {reliefAhead} from '../relief.js';
 import {eur} from '../money.js';
 import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow} from '../trip.js';
 import {sitesAhead, SITE_CATS} from '../sites.js';
@@ -37,6 +38,13 @@ function where(R, P) {
   return {...position(R.legs, from, now), now, from};
 }
 
+/** Subidas largas y bajadas fuertes en los próximos 150 km (del perfil de altura de Ruta › Relieve). */
+function reliefNext(R, i, kmIn) {
+  const A = reliefAhead(R.legs, i, kmIn).slice(0, 3);
+  const line = x => { const v = {in: fmt(x.in), km: fmt(x.km), m: fmt(x.dh), pct: fmt(x.grade * 100, 1), top: fmt(x.top)}; return x.kind === 'up' ? `⛰ ${t('er.climb', v)}` : `↘ ${t('er.descent', v)}`; };
+  return A.length ? html`<ul class="dense small">${A.map(x => html`<li>${line(x)}</li>`)}</ul>` : '';
+}
+
 /** Clima normal del mes en la estación del tramo: temperaturas de la estación y el resto de NASA POWER (estimado). */
 function climateNow(st, m) {
   const p = monthPower(st, m);
@@ -49,7 +57,7 @@ export function view() {
   const R = compute(scn()), V = S.vehicle, P = saved();
   if (!R.legs.length) return html`<h1>${t('nav.tab.enruta')}</h1><p class="muted">${t('er.noLegs')}</p>`;
   const W = where(R, P), i = W.i, usable = R.cap - (+V.reserve || 0), rate = R.kmTotal ? R.litersTotal / R.kmTotal : 0;
-  const real = fuelNow({fuel: P.fuel, odo: P.fuelOdo}, entriesOf(journal().id).filter(e => e.cat === 'combustible'), W.now, rate, R.cap);
+  const real = fuelNow({fuel: P.fuel, odo: P.fuelOdo}, entriesOf(journal().id).filter(e => e.cat === FUEL_CAT), W.now, rate, R.cap);
   const plan = Math.max(0, (i ? R.legs[i - 1].fuelEnd : R.fuel0) - (W.km - kmBefore(R.legs, i)) * rate);
   const fuel = real ? real.liters : plan;
   const due = V.maint?.tasks?.length && V.maint.odo != null ? tripDue(V.maint, R.legs, S.settings.start, R.cal.at(-1)?.to) : [];
@@ -72,6 +80,7 @@ export function view() {
   <p class="small muted">${real ? real.from === 'lleno' ? t('er.l.full', {odo: fmt(real.odo)}) : t('er.l.manual') : t('er.l.plan')}${real?.used ? t('er.l.used', {l: fmt(real.used)}) : ''}.</p>
   <h2>${t('er.next', {name: L.B.name})} <span class="small muted">· ${cname(L.B.country)}</span> ${hq('enruta.siguiente')}</h2>
   <p>${L.l.terrain === 'ferry' ? html`⛴ ${TERRAINS.ferry}${L.ferryEur ? ` · ${eur(L.ferryEur)}` : ''}` : html`${fmt(L.km)} km · ${TERRAINS[L.l.terrain]} · ${fmt(L.liters)} l${L.toll ? ` · ${t('er.toll', {v: eur(L.toll, 2, L.A.country)})}` : ''}${W.auto ? ` · ${t('er.left', {km: fmt(Math.max(0, kmBefore(R.legs, i + 1) - T.km))})}` : ''}`}</p>
+  ${reliefNext(R, i, W.km - kmBefore(R.legs, i))}
   <h2>${t('er.fuel')} ${hq('enruta.combustible')}</h2>
   ${T.fuelNext ? html`<div class="warn ${FS[T.fuelState] ?? ''}"><b>${FS[T.fuelState] != null ? t(`er.fuel.${T.fuelState}`) : ''}</b>. ${th('er.fuel.next', {name: html`<b>${T.fuelNext.name}</b>`, km: fmt(T.toFuel), l: fmt(T.need)})}</div>` : html`<p class="muted">${t('er.fuel.none')}</p>`}
   ${nearSites(R, i, W.km - kmBefore(R.legs, i))}
