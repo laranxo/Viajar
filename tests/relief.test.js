@@ -1,0 +1,177 @@
+// Relieve (js/relief.js): muestreo del trazado, cifras del perfil, efecto en litros y horas, avisos, y la descarga de
+// alturas con respaldo (js/online.js, con fetch simulado). Ejecutar: npm test
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {fresh, scenario} from './helpers.mjs';
+import {S} from '../js/model.js';
+import {compute} from '../js/calc.js';
+import {sampleLine, profileStats, reliefEffect, vehicleMass, climbSpeed, legRelief, reliefWarnings, reliefAhead, needsRelief, STEP_KM, BASE_M_KM} from '../js/relief.js';
+import {elevations, updateLegs} from '../js/online.js';
+
+/** Perfil sintético: llano 10 km, sube 1.000 m en 10 km (10 %), baja 1.000 m en 12 km. Una altura cada 250 m. */
+const PASS = (() => {
+  const z = [];
+  for (let k = 0; k <= 32; k += STEP_KM) z.push(k <= 10 ? 500 : k <= 20 ? 500 + (k - 10) * 100 : Math.max(500, 1500 - (k - 20) * 1000 / 12));
+  return {z: z.map(Math.round), step: STEP_KM, km: 32, src: 'open-meteo', date: '2027-01-01'};
+})();
+const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} frente a ${b}`);
+
+test('muestrea el trazado cada 250 m con el principio y el final', () => {
+  const line = [[-5, 35], [-5, 35.05], [-5, 35.0901]]; // ~10 km hacia el norte en dos trozos
+  const {points, km} = sampleLine(line);
+  near(km, 10.02, 0.05, 'longitud');
+  assert.equal(points.length, Math.floor(km / STEP_KM) + 2);
+  assert.deepEqual(points[0], {lat: 35, lon: -5});
+  assert.deepEqual(points.at(-1), {lat: 35.0901, lon: -5});
+  near(points[4].lat, 35 + 1 / 111.2, 1e-3, 'el 5.º punto, a 1 km');
+  assert.deepEqual(sampleLine([]), {points: [], km: 0});
+});
+
+test('desnivel, techo, pendiente sostenida, subidas y bajadas de un puerto', () => {
+  const st = profileStats(PASS);
+  near(st.up, 1000, 40, 'subida acumulada');
+  near(st.down, 1000, 40, 'bajada acumulada');
+  near(st.top, 1500, 20, 'techo (suavizado: un pico afilado pierde unos metros)');
+  near(st.maxUp.grade, 0.10, 0.005, 'pendiente máxima');
+  near(st.maxDown.grade, -1 / 12, 0.005, 'bajada máxima');
+  assert.equal(st.climbs.length, 1); assert.equal(st.descents.length, 1);
+  near(st.climbs[0].from, 10, 0.5, 'la subida empieza'); near(st.climbs[0].dh, 1000, 30, 'desnivel de la subida');
+  near(st.descents[0].km, 12, 0.6, 'largo de la bajada');
+  near(st.excess, 1000 - BASE_M_KM * 10, 40, 'metros de subida que no van en el consumo de referencia');
+});
+
+test('el ruido del modelo y los huecos no inventan desnivel', () => {
+  const z = Array.from({length: 81}, (_, i) => 300 + (i % 2 ? 6 : -6));
+  z[10] = null; z[11] = null;
+  const st = profileStats({z, step: STEP_KM, km: 20});
+  assert.ok(st.up < 20, `subida en llano: ${st.up}`);
+  assert.equal(st.climbs.length, 0);
+  assert.equal(profileStats({z: [null, null], step: STEP_KM}), null);
+});
+
+test('masa: báscula, orden de marcha, MMA y, sin nada, la típica del tipo', () => {
+  assert.deepEqual(vehicleMass({scale: 9400, weight: 9000, mma: 10000}), {kg: 9400, src: 'scale'});
+  assert.deepEqual(vehicleMass({weight: 9000, mma: 10000}), {kg: 9000, src: 'weight'});
+  assert.deepEqual(vehicleMass({mma: 3500}), {kg: 3500, src: 'mma'});
+  assert.deepEqual(vehicleMass({type: 'camion'}), {kg: 12000, src: 'type'});
+});
+
+test('litros y horas de más: físicas, crecen con el peso y sin potencia no hay horas', () => {
+  const st = profileStats(PASS), V = {weight: 9000, power: 207, speed: 60, fuel: 'gasoleo'};
+  const E = reliefEffect(st, V);
+  near(E.liters, 9000 * 9.81 * st.excess / (0.30 * 35.8e6), 1e-9, 'litros = m·g·h / (η·PCI)');
+  near(E.liters, 7.8, 0.5, 'unos 8 l por 1.000 m con 9 t');
+  assert.ok(E.hours > 0.1 && E.hours < 0.5, `horas de más: ${E.hours}`);
+  assert.ok(reliefEffect(st, {...V, weight: 18000}).liters > E.liters * 1.9);
+  assert.equal(reliefEffect(st, {...V, power: null}).hours, null);
+  near(climbSpeed(V, .08), 207 * 735.5 * .85 * .6 / (9000 * 9.81 * .092) * 3.6, 1e-9, 'velocidad en el 8 %');
+  assert.equal(climbSpeed({...V, power: 2000}, .01), 60, 'nunca más que tu velocidad media');
+});
+
+test('en la ruta: el perfil se lee en el sentido del tramo, suma litros, quita el factor montaña y avisa', () => {
+  fresh();
+  const sc = scenario([['RAK', 'OZZ', 'montana'], ['OZZ', 'RAK', 'montana']], {MA: 5});
+  const flat = compute(sc);
+  assert.equal(flat.relief.n, 0); assert.equal(legRelief(sc.legs[0]), null);
+  S.live.osrm['RAK>OZZ'] = {km: 32, geom: [[-8, 31.6], [-6.9, 30.9]], engine: 'OSRM coche', date: '2027-01-01', relief: PASS};
+  const R = compute(sc), [go, back] = R.legs;
+  assert.ok(go.relief && back.relief, 'el de vuelta usa el mismo perfil, al revés');
+  near(go.relief.climbs[0].from, 10, 0.5, 'ida: sube a los 10 km'); near(back.relief.climbs[0].km, 12, 0.6, 'vuelta: sube desde el principio 12 km');
+  const V = S.vehicle, base = 32 * V.cons / 100 * V.factors.convencional * V.load;
+  near(go.liters, base + go.climb.liters, 1e-9, 'convencional + subida, sin el factor montaña');
+  near(R.relief.up, go.relief.up + back.relief.up, 1e-9, 'subida acumulada de la ruta');
+  assert.equal(R.relief.n, 2); assert.equal(R.relief.of, 2);
+  assert.ok(R.warn.some(([, w]) => /subida sostenida del 10 %/.test(w)), 'rampa del 10 % con más de 3,5 t');
+  assert.ok(R.warn.some(([, w]) => /bajada de 12 km al 8 %/.test(w)), 'bajada larga');
+  assert.deepEqual(reliefWarnings(R.legs, {...V, weight: 1500, scale: null, mma: 1900}).filter(([, w]) => /sostenida/.test(w)), [], 'un coche no se avisa al 10 %');
+  assert.ok(reliefWarnings([{...go, relief: {...go.relief, top: 2600}}], V).some(([, w]) => /2600|2\.600/.test(w)), 'techo alto');
+});
+
+test('por delante: la subida y la bajada fuerte en los próximos km, escaladas a los km del tramo', () => {
+  const st = profileStats(PASS), legs = [{l: {terrain: 'convencional'}, km: 64, relief: st}];
+  const A = reliefAhead(legs, 0, 0, 150);
+  assert.deepEqual(A.map(x => x.kind), ['up', 'down']);
+  near(A[0].in, 20, 1, 'la subida empieza a 20 km (perfil de 32 km en un tramo de 64)');
+  assert.deepEqual(reliefAhead(legs, 0, 30, 5).map(x => x.kind), ['up'], 'dentro de la subida: en 0 km');
+  assert.equal(reliefAhead(legs, 0, 30, 5)[0].in, 0);
+});
+
+test('qué tramos piden perfil: sin trazado, sin relieve o con fallo de otro día', () => {
+  const l = {terrain: 'convencional'};
+  assert.equal(needsRelief({terrain: 'ferry'}, null, 'd'), false);
+  assert.equal(needsRelief(l, null, 'd'), true);
+  assert.equal(needsRelief(l, {km: 1}, 'd'), true);
+  assert.equal(needsRelief(l, {km: 1, relief: {failed: 'd'}}, 'd'), false);
+  assert.equal(needsRelief(l, {km: 1, relief: {failed: 'c'}}, 'd'), true);
+  assert.equal(needsRelief(l, {km: 1, relief: PASS}, 'd'), false);
+});
+
+/** fetch simulado: OSRM con un trazado recto, Open-Meteo (o su fallo) y OpenTopoData. */
+function fakeNet({meteo = true} = {}) {
+  const calls = [];
+  globalThis.fetch = async url => {
+    calls.push(url);
+    const json = o => ({ok: true, status: 200, json: async () => o});
+    if (url.includes('router.project-osrm.org')) return json({routes: [{distance: 30000, duration: 1800, geometry: {coordinates: [[-8, 31.6], [-7.9, 31.4], [-7.7, 31.5]]}}]});
+    const n = (new URL(url).searchParams.get('latitude') || new URL(url).searchParams.get('locations').replace(/\|/g, ',')).split(',').length / (url.includes('opentopodata') ? 2 : 1);
+    if (url.includes('open-meteo')) return meteo ? json({elevation: Array.from({length: n}, (_, i) => 400 + i)}) : {ok: false, status: 429, json: async () => ({})};
+    if (url.includes('opentopodata')) return json({results: Array.from({length: n}, () => ({elevation: 700.4}))});
+    throw new Error('sin red: ' + url);
+  };
+  return calls;
+}
+
+test('alturas de 100 en 100 de Open-Meteo y, si falla, de OpenTopoData', async () => {
+  fresh();
+  const pts = Array.from({length: 130}, (_, i) => ({lat: 31 + i / 1000, lon: -7}));
+  let calls = fakeNet();
+  const a = await elevations(pts);
+  assert.equal(calls.length, 2); assert.equal(a.src, 'open-meteo'); assert.equal(a.z.length, 130); assert.equal(a.z[100], 400);
+  calls = fakeNet({meteo: false});
+  const b = await elevations(pts.slice(0, 5));
+  assert.equal(b.src, 'opentopodata'); assert.deepEqual(b.z, [700, 700, 700, 700, 700]);
+  assert.match(calls[1], /opentopodata\.org\/v1\/srtm90m\?locations=31,-7\|31\.001,-7/);
+  assert.equal(S.live.net.relief.ok, true);
+});
+
+test('Calcular km reales trae también el perfil y no repite un tramo que ya lo tiene', async () => {
+  fresh();
+  const sc = scenario([['RAK', 'OZZ']], {MA: 3});
+  let calls = fakeNet();
+  assert.equal(await updateLegs(sc), 1);
+  const e = S.live.osrm['RAK>OZZ'];
+  assert.equal(e.km, 30); assert.equal(e.relief.src, 'open-meteo'); assert.equal(e.relief.step, STEP_KM);
+  assert.equal(e.relief.z.length, sampleLine([[-8, 31.6], [-7.9, 31.4], [-7.7, 31.5]]).points.length);
+  assert.ok(calls[0].includes('overview=full'), 'geometría completa para el perfil');
+  assert.ok(e.geom.length <= 150 && !e.full, 'se guarda la geometría reducida, no la completa');
+  calls = fakeNet();
+  assert.equal(await updateLegs(sc), 0); assert.equal(calls.length, 0);
+  // tramo con km de antes del relieve: se vuelve a pedir y gana el perfil, sin contar como km nuevos
+  Object.assign(S.live.osrm['RAK>OZZ'], {km: 31, geom: [[-8, 31.6], [-7.7, 31.5]], avoid: 'peajes'}); delete S.live.osrm['RAK>OZZ'].relief;
+  calls = fakeNet();
+  assert.equal(await updateLegs(sc), 0); assert.ok(S.live.osrm['RAK>OZZ'].relief.z.length);
+  assert.equal(S.live.osrm['RAK>OZZ'].km, 31, 'conserva sus km y su trazado'); assert.equal(S.live.osrm['RAK>OZZ'].geom.length, 2);
+  assert.match(calls[0], /exclude=toll/, 'evitando lo mismo que al calcularlo');
+  // si fallan las alturas, queda anotado y no se repite hasta otro día
+  delete S.live.osrm['RAK>OZZ'].relief;
+  globalThis.fetch = async url => url.includes('osrm') ? {ok: true, json: async () => ({routes: [{distance: 1000, duration: 60, geometry: {coordinates: [[-8, 31.6], [-7.99, 31.6]]}}]})} : {ok: false, status: 500};
+  await updateLegs(sc);
+  assert.ok(S.live.osrm['RAK>OZZ'].relief.failed);
+  calls = fakeNet(); await updateLegs(sc); assert.equal(calls.length, 0);
+});
+
+test('se ve en Ruta (cifras, perfil y fuente), en el Panel y en En ruta', async () => {
+  fresh();
+  const sc = scenario([['RAK', 'OZZ', 'montana']], {MA: 3});
+  const ruta = await import('../js/views/ruta.js'), panel = await import('../js/views/panel.js'), enruta = await import('../js/views/enruta.js');
+  assert.match(String(ruta.view()), /Calcular km reales/, 'sin perfil, cómo traerlo');
+  S.live.osrm['RAK>OZZ'] = {km: 32, geom: [[-8, 31.6], [-6.9, 30.9]], engine: 'OSRM coche', date: '2027-01-01', relief: PASS};
+  const h = String(ruta.view());
+  assert.match(h, /<svg class="profile"[^>]*aria-label="Perfil de altura de Marrakech a Ouarzazate"/);
+  assert.match(h, /Subida de 10 km: \+9\d\d m al 9,\d % de media, hasta 14\d\d m \(km 10 a 20\)/);
+  assert.match(h, /Copernicus DEM GLO-90.*Airbus.*Open-Meteo/s, 'fuente con su atribución');
+  assert.match(h, /9000 kg \(peso en orden de marcha\)/, 'el Xeito de ejemplo: 9.000 kg en orden de marcha');
+  assert.match(String(panel.view()), /↗ [\d.]+ m.*subida acumulada · techo/s);
+  assert.match(String(enruta.view()), /⛰ Subida en 10 km/);
+  assert.equal(sc.legs.length, 1);
+});

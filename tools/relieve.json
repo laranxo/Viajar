@@ -1,0 +1,7 @@
+{
+  "_": "Relieve sin conexión: sombreado por zona de Copernicus DEM GLO-90 (uso libre citando la fuente), con las mismas zonas que tools/mapas.json. Lo genera .github/workflows/relieve.yml con tools/relieve.py y lo sube al repositorio de datos de Hugging Face «repo» (gratuito, fuera de git y de GitHub Pages). La app lo lee de la dirección RELIEF_URL de js/basemap.js, que se puede cambiar en Ajustes. «maxMB» limita cada zona: si se pasa, se baja el zoom máximo.",
+  "repo": "Laranxo/viajar-relieve",
+  "maxzoom": 10,
+  "minzoom": 5,
+  "maxMB": 30
+}

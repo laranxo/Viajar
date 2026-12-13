@@ -18,7 +18,7 @@ const EXTRA_COUNTRIES = {SD: 'Sudán', NE: 'Níger', ML: 'Malí', SN: 'Senegal',
 
 export const defaultVehicle = () => ({
   id: 'v1', type: 'camion', awd: null, name: 'Iveco Xeito', make: 'Iveco Eurocargo 95E21W 4x4', year: 1999, engine: 'Diésel mecánico 5,88 l (8060.45)', power: 207,
-  length: 7.5, width: 2.5, height: 3.5, weight: null, mma: null, axles: 2, fuel: 'gasoleo',
+  length: 7.5, width: 2.5, height: 3.5, weight: 9000, scale: null, mma: 10000, axles: 2, fuel: 'gasoleo',
   cons: 22, tanks: [300, 100, 100], reserve: 50, speed: 60, occupants: 2, tyres: '365/80R20 / 13R20',
   water: null, waterPP: null, foodDays: null, nights: {camping: 100, libre: 0, hotel: 0}, tollClass: null, rental: false, trailer: null,
   // multiplicadores del consumo de referencia: supuestos iniciales para ajustar con consumos reales
@@ -29,7 +29,7 @@ export const defaultVehicle = () => ({
 export const defaultSettings = () => ({
   nationality: 'ES', homeCur: 'EUR', start: today(), fxMode: 'oficial', initialFuel: 500, budget: null,
   defFood: 12, defCamp: 10, defHotel: 50, defOther: 5, defFuelEur: 1.4, maintKm: 0, healthDay: 0, bankPct: 0, contingency: 0,
-  dzEscort: true, customCats: {}, customInc: {}, catNames: {}, hiddenCats: [], charts: null, greenCard: [], offlineZones: [], orsKey: '', mapsUrl: '', mapBase: null, mapLayers: null,
+  dzEscort: true, customCats: {}, customInc: {}, catNames: {}, hiddenCats: [], charts: null, greenCard: [], offlineZones: [], orsKey: '', mapsUrl: '', reliefUrl: '', mapBase: null, mapLayers: null,
   siteCats: ['pernocta', 'agua', 'vaciado'], siteKm: 10, hiddenTabs: [],
   hyp: {opt: {fuel: 0.95, life: 0.9, km: 1.0, extra: 0}, pro: {fuel: 1, life: 1, km: 1, extra: 0}, des: {fuel: 1.15, life: 1.15, km: 1.1, extra: 1500}}
 });
