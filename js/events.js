@@ -1,6 +1,8 @@
 // Eventos declarativos: en el HTML, data-act="nombre" (clic), data-ch="nombre" (cambio) y data-sub="nombre" (formulario).
 // Cada pantalla registra sus manejadores con on(); main.js los despacha.
 import {save, applyUserEdits} from './model.js';
+import {checkNum} from './valid.js';
+import {toast} from './util.js';
 
 const handlers = {click: {}, change: {}, submit: {}};
 export function on(type, name, fn) {
@@ -16,3 +18,15 @@ export const render = () => renderFn();
 export async function commit() { await save(); render(); }
 /** Igual, pero tras cambiar datos de la base (ferris, fronteras, lugares, datos añadidos). */
 export async function commitData() { applyUserEdits(); await save(); render(); }
+
+/**
+ * Cambio de un campo numérico con su regla (js/valid.js). Si el valor vale, lo guarda con apply(v) y repinta;
+ * si no (vacío en uno obligatorio, fuera de rango…), avisa, no guarda nada y repinta con el valor anterior.
+ */
+export function setNum(el, rule, apply) {
+  const r = checkNum(el.value, rule);
+  if (r.ok) { apply(r.v); return commit(); }
+  const label = el.labels?.[0]?.textContent || 'Ese campo';
+  toast(`${label}: ${r.msg}. Se mantiene el valor anterior.`);
+  render();
+}

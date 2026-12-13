@@ -6,6 +6,7 @@ import {compute} from '../calc.js';
 import {legKm} from '../geo.js';
 import {updateLegs} from '../online.js';
 import {placeOptions, options, countryOptions} from '../components.js';
+import {checkLatLon} from '../valid.js';
 import {on, commit} from '../events.js';
 import {$, toast, uid, fmt} from '../util.js';
 import {stages} from '../stages.js';
@@ -109,8 +110,9 @@ on('click', 'legsReal', async () => {
   return commit();
 });
 on('click', 'placeAdd', () => {
-  const name = $('#pn').value.trim(), lat = +$('#pla').value, lon = +$('#plo').value;
-  if (!name || !lat || !lon) return toast('Faltan nombre, latitud o longitud.');
-  S.customPlaces.push({id: 'U_' + uid(), name, country: $('#pc').value, lat, lon, type: 'usuario', region: ''});
+  const name = $('#pn').value.trim(), pos = checkLatLon($('#pla').value, $('#plo').value);
+  if (!name) return toast('Falta el nombre.');
+  if (!pos.ok) return toast(pos.msg + '.');
+  S.customPlaces.push({id: 'U_' + uid(), name, country: $('#pc').value, lat: pos.lat, lon: pos.lon, type: 'usuario', region: ''});
   return commit();
 });

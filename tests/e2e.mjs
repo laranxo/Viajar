@@ -2,7 +2,7 @@
 // Ejecutar: npm run e2e (Chromium, como Android) o npm run e2e:webkit (WebKit, el motor de Safari en iPhone).
 // Necesita el paquete «playwright» instalado y el navegador correspondiente.
 // Comprueba que todas las pantallas se pintan sin errores y los flujos principales: menú, En ruta,
-// consumo real desde Gastos, alta de un país y que cada paso de los tutoriales encuentra su elemento.
+// consumo real desde Gastos, alta de un país, validación de números y que cada paso de los tutoriales encuentra su elemento.
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {extname, join, normalize} from 'node:path';
@@ -215,7 +215,7 @@ try {
   await ok('Países agrupados por región: Turquía con aviso de antigüedad, HGS y MAEC', async () => {
     await go('paises');
     const groups = await page.$$eval('select[data-ch=country] optgroup', g => g.map(x => x.label));
-    assert.deepEqual(groups.slice(0, 4), ['Norte de África', 'Unión Europea', 'Balcanes (fuera de la UE)', 'Turquía']);
+    assert.deepEqual(groups.slice(0, 5), ['Salida (España, Francia, Portugal, Andorra)', 'Norte de África', 'Unión Europea', 'Balcanes (fuera de la UE)', 'Turquía']);
     await page.selectOption('select[data-ch=country]', 'TR'); await page.waitForTimeout(300);
     const t = await page.textContent('main');
     assert.match(t, /Antigüedad máxima/); assert.match(t, /HGS/); assert.match(t, /MAEC/);
@@ -757,6 +757,49 @@ try {
       await page.context().setOffline(false); await page.unroute(FORO + '/embed/topics**');
       await setUrl(real);
     }
+  });
+
+  await ok('campos numéricos: vacío o absurdo avisa y deja el valor anterior (consumo, factor, hipótesis)', async () => {
+    const toastNow = () => page.textContent('#toast');
+    await go('vehiculo');
+    const cons = page.locator('input[data-k=cons]');
+    await cons.fill(''); await cons.press('Tab'); await page.waitForTimeout(300);
+    assert.match(await toastNow(), /no puede quedar vacío/);
+    assert.equal(await page.inputValue('input[data-k=cons]'), '22', 'vuelve el valor anterior');
+    assert.doesNotMatch(await page.textContent('main'), /NaN|Infinity/);
+    const arena = page.locator('input[data-k=arena]');
+    await arena.fill('0'); await arena.press('Tab'); await page.waitForTimeout(300);
+    assert.match(await toastNow(), /entre 0,1 y 10/);
+    assert.equal(await page.inputValue('input[data-k=arena]'), '1.6');
+    await go('presupuesto');
+    const fuel = page.locator('input[data-h=opt][data-k=fuel]');
+    await fuel.fill(''); await fuel.press('Tab'); await page.waitForTimeout(300);
+    assert.equal(await page.inputValue('input[data-h=opt][data-k=fuel]'), '0.95');
+  });
+
+  await ok('Países: España, Portugal, Francia y Andorra se pueden consultar', async () => {
+    await go('paises');
+    await page.selectOption('select[data-ch=country]', 'PT'); await page.waitForTimeout(300);
+    const t = await page.textContent('main');
+    assert.match(t, /Ficha de país/);
+    assert.ok(await page.locator('main .card').count() > 1, 'con sus datos');
+    await page.selectOption('select[data-ch=country]', 'MA'); await page.waitForTimeout(200);
+  });
+
+  await ok('nacionalidad: se cambia en Ajustes y avisa si no hay datos de visado', async () => {
+    await go('ajustes');
+    await page.selectOption('select[data-s=nationality]', 'DE'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /No hay datos de visado para pasaporte Alemania/);
+    await page.selectOption('select[data-s=nationality]', 'ES'); await page.waitForTimeout(300);
+    assert.doesNotMatch(await page.textContent('main'), /No hay datos de visado/);
+  });
+
+  await ok('Ruta › Lugar nuevo admite latitud o longitud 0', async () => {
+    await go('ruta');
+    await page.fill('#pn', 'Meridiano'); await page.fill('#pla', '35'); await page.fill('#plo', '0');
+    await page.click('[data-act=placeAdd]'); await page.waitForTimeout(300);
+    const p = await page.evaluate(async () => (await import('./js/model.js')).S.customPlaces.find(x => x.name === 'Meridiano'));
+    assert.deepEqual([p?.lat, p?.lon], [35, 0]);
   });
 
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));

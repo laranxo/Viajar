@@ -1,7 +1,8 @@
 // Panel: resumen del escenario activo, mapa esquemático y avisos.
 import {html} from '../html.js';
 import {hq} from '../helpitems.js';
-import {S, scn, cname} from '../model.js';
+import {S, scn, cname, journal} from '../model.js';
+import {money, entriesOf} from '../journal.js';
 import {compute} from '../calc.js';
 import {kpi, costBars, warnings} from '../components.js';
 import {drawRoute, loadWorld} from '../mapsvg.js';
@@ -10,7 +11,7 @@ import {eur, fmt, sum, $} from '../util.js';
 export function view() {
   const sc = scn(); if (!sc) return html`<p>No hay escenarios.</p>`;
   const R = compute(sc), lo = compute(sc, 'opt').total, hi = compute(sc, 'des').total;
-  const spent = sum(S.expenses.map(e => e.eur)), budget = +S.settings.budget || 0;
+  const budget = +S.settings.budget || 0, J = journal(), M = money(entriesOf(J.id), budget);
   return html`<h1>${sc.name}</h1>
   <p class="small muted">Con <a href="#vehiculo">${S.vehicle.name || 'vehículo sin nombre'}</a> · ${fmt(S.vehicle.cons, 1)} l/100 km · ${fmt(sum(S.vehicle.tanks))} l ${hq('panel.cifras')}</p>
   <div class="kpis">
@@ -20,7 +21,7 @@ export function view() {
     ${kpi(eur(R.total / R.occ), `por persona (${R.occ})`)}
     ${kpi(eur(R.kmTotal ? R.total / R.kmTotal : 0, 2), 'por km')}
     ${kpi(`${eur(lo)} – ${eur(hi)}`, 'optimista – desfavorable')}
-    ${budget ? kpi(eur(budget - spent), `saldo (presupuesto ${eur(budget)}, gastado ${eur(spent)})`) : ''}
+    ${budget ? kpi(eur(M.left), `dinero restante en «${J.name}» (${eur(budget)}${M.earned ? ` + ingresos ${eur(M.earned)}` : ''} − gastado ${eur(M.spent)})`) : ''}
   </div>
   <svg id="map" role="img" aria-label="Mapa de la ruta"></svg>
   <p class="small muted">Línea continua: kilómetros reales por carretera. Discontinua: tramo estimado o ferri. ${hq('panel.mapa')}</p>

@@ -6,11 +6,12 @@ import {defaultMaint} from './maint.js';
 import {logNet} from './netlog.js';
 import {saveFailed} from './errors.js';
 import {STATE_VERSION, migrate} from './migrate.js';
+import {VEHICLE, FACTOR, HYP, SETTINGS, repair} from './valid.js';
+import {VTYPES, typePreset} from './vehicles.js';
 
 export const TERRAINS = {autopista: 'Autopista', convencional: 'Carretera convencional', montana: 'Carretera de montaña', pista: 'Pista de tierra', arena: 'Arena', barro: 'Barro', ferry: 'Ferri'};
 export const CATS = {combustible: 'Combustible', peajes: 'Peajes', ferris: 'Ferris', visados: 'Visados', aduanas: 'Aduanas y escoltas', seguros: 'Seguros', vida: 'Gastos de vida', mantenimiento: 'Mantenimiento', generales: 'Generales', imprevistos: 'Imprevistos'};
 export const RECURRENT = ['combustible', 'peajes', 'vida', 'mantenimiento', 'generales'];
-export const EUROPE = ['ES', 'FR', 'IT'];
 const EXTRA_COUNTRIES = {SD: 'Sudán', NE: 'Níger', ML: 'Malí', SN: 'Senegal', TD: 'Chad'};
 
 export const defaultVehicle = () => ({
@@ -51,9 +52,20 @@ export function setBaseDB(db) { baseDB = db; applyUserEdits(); }
 function normalize(s) {
   const st = Object.assign(emptyState(), migrate(s) || {});
   st.settings = Object.assign(defaultSettings(), st.settings);
-  st.settings.hyp = Object.assign(defaultSettings().hyp, st.settings.hyp);
+  const DS = defaultSettings();
+  st.settings.hyp = {...DS.hyp, ...st.settings.hyp};
+  // números que ya no valen (campo vaciado en versiones anteriores, copias viejas): vuelven a su valor por defecto
+  repair(st.settings, SETTINGS, DS);
+  for (const h of Object.keys(DS.hyp)) { st.settings.hyp[h] = {...DS.hyp[h], ...st.settings.hyp[h]}; repair(st.settings.hyp[h], HYP, DS.hyp[h]); }
   const list = st.vehicles?.length ? st.vehicles : [defaultVehicle()];
-  st.vehicles = list.map((v, i) => Object.assign(defaultVehicle(), {id: 'v' + (i + 1)}, v, {factors: Object.assign(defaultVehicle().factors, v.factors), nights: Object.assign(defaultVehicle().nights, v.nights)}));
+  st.vehicles = list.map((v, i) => {
+    const D = defaultVehicle(), x = Object.assign(defaultVehicle(), {id: 'v' + (i + 1)}, v, {factors: {...D.factors, ...v.factors}, nights: {...D.nights, ...v.nights}});
+    const P = {...D, ...(VTYPES[x.type] ? typePreset(x.type) : {})}; // valores típicos de su tipo de vehículo
+    repair(x, VEHICLE, P);
+    repair(x.factors, Object.fromEntries(Object.keys(x.factors).map(k => [k, FACTOR])), D.factors);
+    if (!Array.isArray(x.tanks) || !x.tanks.some(t => +t > 0)) x.tanks = P.tanks;
+    return x;
+  });
   if (!st.vehicles.some(v => v.id === st.vehicleId)) st.vehicleId = st.vehicles[0].id;
   // S.vehicle = vehículo activo; no enumerable para que no se guarde duplicado
   Object.defineProperty(st, 'vehicle', {get() { return this.vehicles.find(v => v.id === this.vehicleId) || this.vehicles[0]; }, enumerable: false, configurable: true});
@@ -146,11 +158,21 @@ export const currencies = () => [...new Set(['EUR', ...Object.values(DB?.countri
 export const ccur = c => DB?.countries[c]?.cur || 'EUR';
 /** País sin trámites de frontera para pasaporte y matrícula españoles: origen (España, Francia) o país de la UE. */
 export const isEurope = c => ['europa', 'ue'].includes(DB.countries[c]?.region);
-/** País de origen o de paso hacia los puertos (España, Francia): no se le cuentan días ni gastos de estancia. */
+/** País de origen o de paso hacia los puertos (España, Francia, Portugal, Andorra): no se le cuentan días ni gastos de estancia. */
 export const isHome = c => DB.countries[c]?.region === 'europa';
+/** País que usa el euro: no hay cambio de moneda, así que tampoco comisión de cambio. */
+export const usesEuro = c => ccur(c) === 'EUR';
+/** País de salida de un escenario (primer lugar de su ruta), o el de tu nacionalidad si la ruta está vacía. */
+export const startCountry = sc => place(sc?.legs?.[0]?.a)?.country || (DB?.countries[S.settings.nationality] ? S.settings.nationality : 'ES');
+/** Pasaportes con datos de visado en la base, más el tuyo y los habituales de la UE, ordenados por nombre. */
+export const NATIONALITIES = {ES: 'España', PT: 'Portugal', FR: 'Francia', IT: 'Italia', DE: 'Alemania', BE: 'Bélgica', NL: 'Países Bajos', AT: 'Austria', CH: 'Suiza', GB: 'Reino Unido', IE: 'Irlanda', US: 'Estados Unidos', AR: 'Argentina', MX: 'México'};
+/** Nacionalidades que tienen datos de visado en la base (las demás salen como pendientes). */
+export const natsWithData = () => [...new Set(DB.data.map(x => x.nationality).filter(Boolean))];
 /** Diario de viaje activo. */
 export const journal = () => S.journals.find(j => j.id === S.journalId) || S.journals[0];
 export const scn = () => S.scenarios.find(x => x.id === S.active) || S.scenarios[0];
+/** Escenario de un diario: el que tiene asociado o, si no, el activo. */
+export const journalScn = (J = journal()) => S.scenarios.find(x => x.id === J.scenario) || scn();
 
 export function newScenario(route = DB.routes[0]) {
   return {

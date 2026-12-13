@@ -7,13 +7,14 @@ import {badge, link, field, readFields, placeOptions, options, doubtNote} from '
 import {on, commit, commitData, render} from '../events.js';
 import {fmt, today, uid, toast, parseValue} from '../util.js';
 import {ferryPrice, FERRY_HIGH_M} from '../calc.js';
+import {checkLatLon} from '../valid.js';
 import {STD_FIELDS, fieldId, countryData} from '../newcountry.js';
 import {LEVELS} from '../safety.js';
 import {FERRY_CLASSES, FERRY_CLASS_SRC} from '../vehicles.js';
 
 const CATEGORIES = {economia: 'Economía y moneda', combustible: 'Combustible', visados: 'Visados', aduanas: 'Aduanas y vehículo', seguros: 'Seguros', carreteras: 'Carreteras y seguridad', vida: 'Coste de vida', mantenimiento: 'Mantenimiento'};
 /** Grupos del selector de país, en orden; los que no encajan van a «Añadidos por ti». */
-const REGIONS = [['norte_africa', 'Norte de África'], ['ue', 'Unión Europea'], ['balcanes', 'Balcanes (fuera de la UE)'], ['turquia', 'Turquía'], ['usuario', 'Añadidos por ti']];
+const REGIONS = [['europa', 'Salida (España, Francia, Portugal, Andorra)'], ['norte_africa', 'Norte de África'], ['ue', 'Unión Europea'], ['balcanes', 'Balcanes (fuera de la UE)'], ['turquia', 'Turquía'], ['usuario', 'Añadidos por ti']];
 const regionOf = c => REGIONS.some(([r]) => r === DB.countries[c]?.region) ? DB.countries[c].region : 'usuario';
 const countrySelect = (list, sel) => html`<select data-ch="country" aria-label="País">${REGIONS.map(([r, t]) => {
   const xs = list.filter(x => regionOf(x) === r);
@@ -34,7 +35,7 @@ const source = x => x.source
   : 'Sin fuente todavía';
 
 function dataCard(x) {
-  const d = datum(x.id), ov = S.overrides[x.id];
+  const d = datum(x.id) || x, ov = S.overrides[x.id];
   return html`<div class="card">
     <div class="row spread"><b>${x.label}</b>${badge(d.status)}</div>
     <div class="big">${showValue(d, x)}</div>
@@ -65,10 +66,11 @@ function safetyCard(c) {
 }
 
 export function view() {
-  const list = Object.keys(DB.countries).filter(c => !isHome(c));
-  const c = selected && list.includes(selected) ? selected : list[0];
+  const order = REGIONS.map(([r]) => r), list = Object.keys(DB.countries).sort((a, b) => order.indexOf(regionOf(a)) - order.indexOf(regionOf(b)));
+  // sin elegir, el primer país de destino: los de salida también se ven y se corrigen, pero no son el destino
+  const c = selected && list.includes(selected) ? selected : list.find(x => !isHome(x)) || list[0];
   const nat = S.settings.nationality;
-  const items = DB.data.filter(x => x.country === c && (!x.nationality || x.nationality === nat));
+  const items = countryItems(c, nat);
   const borders = DB.borders.filter(b => b.a === c || b.b === c);
   const ferries = DB.ferries.filter(f => [place(f.from), place(f.to)].some(p => p?.country === c));
   const live = S.live.fx[ccur(c)];
@@ -123,6 +125,20 @@ export function view() {
   ${S.customData.some(x => x.country === c) ? html`<p class="small">Tus datos añadidos: ${S.customData.filter(x => x.country === c).map(x => html`${x.label} <button class="sm" data-act="dataDel" data-id="${x.id}" aria-label="Borrar dato">✕</button> `)}</p>` : ''}`;
 }
 
+/**
+ * Datos de un país para tu pasaporte. Si la base no tiene los de visado para tu nacionalidad, salen como
+ * pendientes (con los mismos campos que los de otro pasaporte) para que puedas apuntarlos con «Corregir».
+ */
+export function countryItems(c, nat) {
+  const own = DB.data.filter(x => x.country === c && (!x.nationality || x.nationality === nat));
+  if (own.some(x => x.nationality === nat)) return own;
+  const keys = new Map();
+  DB.data.filter(x => x.country === c && x.nationality).forEach(x => keys.has(x.key) || keys.set(x.key, x));
+  const pending = [...keys.values()].map(x => ({...x, id: `${c}.${x.category}.${x.key}.${nat}`, nationality: nat, value: null, status: 'pendiente',
+    source: '', source_name: '', url: '', consulted: '', reliability: '', notes: `Sin dato para pasaporte ${nat}: apunta el tuyo con su fuente.`, history: []}));
+  return own.concat(pending);
+}
+
 const row = (el, attr) => el.closest(`[${attr}]`);
 on('change', 'country', el => { selected = el.value; render(); });
 on('click', 'ovSave', el => {
@@ -150,7 +166,9 @@ on('click', 'borderAdd', el => {
   return commitData();
 });
 on('click', 'placeSave', el => {
-  const r = row(el, 'data-place'), o = readFields(r);
+  const r = row(el, 'data-place'), o = readFields(r), pos = checkLatLon(o.lat ?? '', o.lon ?? '');
+  if (!pos.ok) return toast(pos.msg + '.');
+  Object.assign(o, {lat: pos.lat, lon: pos.lon});
   o.fuel = o.fuel === 'no' ? false : o.fuel === 'escaso' ? 'escaso' : true;
   const custom = S.customPlaces.find(p => p.id === r.dataset.place);
   if (custom) Object.assign(custom, o); else S.edit.places[r.dataset.place] = o;

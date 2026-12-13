@@ -1,16 +1,16 @@
 // Gastos reales: apuntes, comparación con lo previsto, previsión al ritmo real, CSV.
 import {html} from '../html.js';
 import {hq} from '../helpitems.js';
-import {S, DB, TERRAINS, currencies, journal, scn, cname, fxRate, val} from '../model.js';
+import {S, DB, TERRAINS, currencies, journal, journalScn, startCountry, cname, fxRate, val} from '../model.js';
 import {readTable, prepare, toEntries, FIELD_NAMES, OWN_COLUMNS} from '../importer.js';
 import {colName} from '../xlsx.js';
-import {INCOME_CATS, PAY, SLEEP, expenseCats, catName, entriesOf, daysOf, dayFromExpense, bumpOdo, daily, averages} from '../journal.js';
+import {INCOME_CATS, PAY, SLEEP, money, expenseCats, catName, entriesOf, daysOf, dayFromExpense, bumpOdo, daily, averages} from '../journal.js';
 import {dayRates} from '../online.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
 import {kpi, countryOptions, options} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {$, eur, fmt, sum, today, uid, toast, here, shortName} from '../util.js';
+import {$, eur, fmt, today, uid, toast, here, shortName} from '../util.js';
 
 
 /** Gasto real, días de viaje, media diaria y previsión del total al ritmo real (rows: daily()). */
@@ -20,18 +20,18 @@ export function spending(rows, plannedDays) {
 }
 
 export function view() {
-  const J = journal(), st = S.settings, sc = S.scenarios.find(x => x.id === J.scenario) || scn(), R = compute(sc);
+  const J = journal(), st = S.settings, sc = journalScn(J), R = compute(sc);
   const all = entriesOf(J.id).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  const ex = all.filter(e => e.kind !== 'ingreso'), inc = all.filter(e => e.kind === 'ingreso');
-  const g = spending(daily(all, daysOf(J.id)), R.totalDays), byCat = {}, earned = sum(inc.map(e => e.eur));
+  const ex = all.filter(e => e.kind !== 'ingreso');
+  const g = spending(daily(all, daysOf(J.id)), R.totalDays), byCat = {}, M = money(all, st.budget);
   ex.forEach(e => { byCat[e.cat] = (byCat[e.cat] || 0) + (+e.eur || 0); });
   const ECATS = expenseCats(st), custom = Object.entries(st.customCats || {});
   return html`<h1>Gastos e ingresos <span class="small muted">· ${J.name}</span></h1>
   <div class="kpis">
     ${kpi(eur(g.spent), `gastado (${ex.length} apuntes)`)}${kpi(eur(g.perDay), `real por día (${g.days} días)`)}
     ${kpi(eur(R.total / R.totalDays), 'previsto por día')}${kpi(eur(g.forecast), 'previsión final al ritmo real')}
-    ${kpi(eur(g.forecast - R.total), 'desviación prevista')}${earned ? kpi(eur(earned - g.spent), `balance (ingresos ${eur(earned)})`) : ''}
-    ${st.budget ? kpi(eur(st.budget + earned - g.spent), 'dinero restante') : ''}
+    ${kpi(eur(g.forecast - R.total), 'desviación prevista')}${M.earned ? kpi(eur(M.balance), `balance (ingresos ${eur(M.earned)})`) : ''}
+    ${M.left != null ? kpi(eur(M.left), 'dinero restante') : ''}
     ${hq('gastos.cifras', true)}
   </div>
   <form id="exf" class="card" data-sub="expense">${hq('gastos.apuntar', true)}<div class="row">
@@ -39,7 +39,7 @@ export function view() {
     <div><label for="e_cat">Partida</label><select id="e_cat"><optgroup label="Gastos">${options(Object.entries(ECATS))}</optgroup><optgroup label="Ingresos">${options(Object.entries(INCOME_CATS))}</optgroup></select></div>
     <div><label for="e_amt">Importe</label><input type="number" step="0.01" inputmode="decimal" id="e_amt" required></div>
     <div><label for="e_cur">Moneda</label><select id="e_cur">${options(currencies().map(c => [c, c]))}</select></div>
-    <div><label for="e_c">País</label><select id="e_c">${countryOptions(all[0]?.country || daysOf(J.id).at(-1)?.country)}</select></div>
+    <div><label for="e_c">País</label><select id="e_c">${countryOptions(all[0]?.country || daysOf(J.id).at(-1)?.country || startCountry(sc))}</select></div>
     <div><label for="e_pay">Pago</label><select id="e_pay">${options(Object.entries(PAY))}</select></div>
     <div><label for="e_city">Ciudad o sitio</label><input id="e_city"></div>
     <div><label for="e_rate">Cambio (por 1 €)</label><input type="number" step="0.0001" id="e_rate" placeholder="automático"></div>

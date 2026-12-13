@@ -3,7 +3,8 @@ import {html} from '../html.js';
 import {hq} from '../helpitems.js';
 import {S, TERRAINS, defaultVehicle} from '../model.js';
 import {field, options} from '../components.js';
-import {on, commit} from '../events.js';
+import {on, commit, render, setNum} from '../events.js';
+import {VEHICLE, FACTOR} from '../valid.js';
 import {fmt, sum, uid, toast} from '../util.js';
 import {genericMaint} from '../maint.js';
 import {SITE_CATS} from '../sites.js';
@@ -48,11 +49,19 @@ export function view() {
   <p class="small">Autonomía teórica con todos los depósitos: <b>${fmt((sum(V.tanks) - V.reserve) / V.cons * 100)} km</b> en carretera convencional.</p>`;
 }
 
-on('change', 'vehicle', el => { S.vehicle[el.dataset.k] = el.type === 'number' ? (el.value === '' ? null : +el.value) : el.value; return commit(); });
-on('change', 'tanks', el => { S.vehicle.tanks = el.value.split('+').map(x => +x.trim()).filter(x => x > 0); return commit(); });
+on('change', 'vehicle', el => {
+  const k = el.dataset.k;
+  if (el.type === 'number') return setNum(el, VEHICLE[k] || {}, v => { S.vehicle[k] = v; });
+  S.vehicle[k] = el.value; return commit();
+});
+on('change', 'tanks', el => {
+  const tanks = el.value.split('+').map(x => +x.trim().replace(',', '.')).filter(x => x > 0);
+  if (!tanks.length) { toast('Depósitos: escribe al menos uno (p. ej. 300 + 100). Se mantiene el valor anterior.'); return render(); }
+  S.vehicle.tanks = tanks; return commit();
+});
 on('change', 'nights', el => { S.vehicle.nights[el.dataset.k] = Math.max(0, +el.value || 0); return commit(); });
 on('change', 'vehToll', el => { S.vehicle.tollClass = +el.value || null; return commit(); });
-on('change', 'factor', el => { S.vehicle.factors[el.dataset.k] = +el.value; return commit(); });
+on('change', 'factor', el => setNum(el, FACTOR, v => { S.vehicle.factors[el.dataset.k] = v; }));
 
 const addVehicle = v => { v.id = uid(); S.vehicles.push(v); S.vehicleId = v.id; return commit(); };
 on('change', 'vehSel', el => { S.vehicleId = el.value; return commit(); });
