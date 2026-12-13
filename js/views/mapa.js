@@ -4,7 +4,7 @@ import {html} from '../html.js';
 import {S, DB, scn, journal, cname, allPlaces, save, newScenario, isEurope} from '../model.js';
 import {daysOf, entriesOf} from '../journal.js';
 import {trackPoints, trackSegments, pointText, TRACK_LAYER, OLD_TRACK_LAYER, mapFocus} from '../track.js';
-import {compute, dieselEur} from '../calc.js';
+import {compute, fuelEur} from '../calc.js';
 import {legKey, cachedRoute, findFerry, nearestCountry, fuelPoints, ROAD_FACTOR} from '../geo.js';
 import {routePair, searchPlaces, reverseGeocode} from '../online.js';
 import {toGpx, parseGeo} from '../gpx.js';
@@ -15,6 +15,7 @@ import {logNet} from '../netlog.js';
 import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer} from '../basemap.js';
 import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from '../offline.js';
 import {SITE_CATS} from '../sites.js';
+import {fuelName} from '../vehicles.js';
 import {sitesOnRoute, siteFilters, siteRow, sitesStatus, sitePopup, mapSites} from '../sitesui.js';
 import {$, esc, eur, fmt, sum, today, uid, toast, sleep, download, shortName} from '../util.js';
 
@@ -25,7 +26,7 @@ const BASES = {
 };
 const SITES_LAYER = 'Sitios útiles (OpenStreetMap)';
 const OFFLINE_BASE = 'Sin conexión (solo fronteras)', OWN_BASE = 'Mapa propio (OpenStreetMap, sin conexión)';
-const LAYERS = ['Ruta del escenario', 'Ruta planificada', 'Lugares (ciudades, puertos, fronteras)', 'Ferris', 'Estado de fronteras', 'Precio del gasóleo por país', 'Repostajes simulados', 'Capas importadas (GPX/KML)', 'Gasolineras conocidas (Sáhara, Mauritania)', 'Carreteras y poblaciones (zonas guardadas)', TRACK_LAYER, SITES_LAYER];
+const LAYERS = ['Ruta del escenario', 'Ruta planificada', 'Lugares (ciudades, puertos, fronteras)', 'Ferris', 'Estado de fronteras', 'Precio del combustible por país', 'Repostajes simulados', 'Capas importadas (GPX/KML)', 'Gasolineras conocidas (Sáhara, Mauritania)', 'Carreteras y poblaciones (zonas guardadas)', TRACK_LAYER, SITES_LAYER];
 const DEFAULT_LAYERS = [0, 1, 2, 4, 6, 7, 8, 9, 10, 11].map(i => LAYERS[i]);
 const COLORS = {real: '#b5179e', route: '#c4621d', plan: '#7b2cbf', ferry: '#2b6cb0', open: '#2e7d4f', closed: '#b3261e', refuel: '#e8a23a', user: '#0f766e', city: '#2b2a26'};
 
@@ -49,10 +50,10 @@ export function view() {
     <span><button class="sm" data-act="stopUp" data-i="${i}" aria-label="Subir parada">↑</button> <button class="sm" data-act="stopDel" data-i="${i}" aria-label="Quitar parada">✕</button></span></li>`)}</ol>`
     : html`<p class="muted">Busca o toca el mapa para añadir la salida, paradas y destino.</p>`}
   <div class="card row">
-    <div><label for="eng">Motor de rutas</label><select id="eng" data-ch="engine">${options([['osrm', 'OSRM (coche, sin clave)'], ['ors', 'OpenRouteService camión (altura, peso…)']], P.engine)}</select></div>
+    <div><label for="eng">Motor de rutas</label><select id="eng" data-ch="engine">${options([['osrm', 'OSRM (coche, sin clave)'], ['ors', 'OpenRouteService (camión o turismo según tu vehículo)']], P.engine)}</select></div>
     <button class="pri" data-act="planCalc">Calcular ruta</button><button data-act="planSave">Guardar como escenario</button><button data-act="planClear">Vaciar</button>
   </div>
-  ${P.engine === 'ors' && !S.settings.orsKey ? html`<div class="warn small">La ruta de camión necesita tu clave gratuita de OpenRouteService: pégala en <a href="#ajustes">Ajustes</a>.</div>` : ''}
+  ${P.engine === 'ors' && !S.settings.orsKey ? html`<div class="warn small">OpenRouteService necesita tu clave gratuita de OpenRouteService: pégala en <a href="#ajustes">Ajustes</a>.</div>` : ''}
   ${legs.length ? html`<p><b>${fmt(sum(legs.map(l => l.km)))} km · ${fmt(sum(legs.map(l => l.hours)), 1)} h de conducción</b> <span class="small muted">(${legs[0].engine}; horas de coche, el Xeito irá más lento)</span></p>` : ''}
   <h2>Mapa propio sin conexión</h2>
   <div class="card">
@@ -126,9 +127,9 @@ function buildLayers(L) {
     if (p) borders.addLayer(L.circleMarker([p.lat, p.lon], {radius: 10, color: b.status === 'abierta' ? COLORS.open : COLORS.closed, weight: 3, fillOpacity: 0}).bindPopup(`<b>${esc(b.name)}</b>: ${esc(b.status)}<br>${esc(b.notes)}`));
   });
   const prices = {};
-  Object.keys(DB.countries).forEach(c => { const pl = allPlaces().find(p => p.country === c && p.region !== 'sahara'); if (pl) { const d = dieselEur(pl); if (d.flag !== 'supuesto') prices[c] = d.eur; } });
+  Object.keys(DB.countries).forEach(c => { const pl = allPlaces().find(p => p.country === c && p.region !== 'sahara'); if (pl) { const d = fuelEur(pl); if (d.flag !== 'supuesto') prices[c] = d.eur; } });
   const max = Math.max(...Object.values(prices), 0.01);
-  Object.entries(prices).forEach(([c, e]) => polygons(c, ll => fuel.addLayer(L.polygon(ll, {weight: 0, fillColor: `hsl(${120 - 120 * e / max},65%,45%)`, fillOpacity: .4}).bindTooltip(`${cname(c)}: gasóleo ${fmt(e, 3)} €/l`, {sticky: true}))));
+  Object.entries(prices).forEach(([c, e]) => polygons(c, ll => fuel.addLayer(L.polygon(ll, {weight: 0, fillColor: `hsl(${120 - 120 * e / max},65%,45%)`, fillOpacity: .4}).bindTooltip(`${cname(c)}: ${fuelName(S.vehicle)} ${fmt(e, 3)} €/l`, {sticky: true}))));
   R.refuels.forEach(x => refuels.addLayer(dot(L, x.place.lat, x.place.lon, COLORS.refuel, 7).bindTooltip(`Repostar ${fmt(x.liters)} l en ${x.place.name} (${eur(x.eur)})`)));
   S.layers.forEach(ly => {
     ly.lines.forEach(l => user.addLayer(L.polyline(toLatLng(l), {color: COLORS.user, weight: 3}).bindTooltip(ly.name)));
@@ -269,7 +270,7 @@ on('click', 'planCalc', async () => {
   const P = plan();
   if (P.stops.length < 2) return toast('Añade al menos salida y destino.');
   if (!navigator.onLine) return toast('Calcular la ruta necesita conexión.');
-  if (P.engine === 'ors' && !S.settings.orsKey) return toast('Para la ruta de camión pega tu clave de OpenRouteService en Ajustes.');
+  if (P.engine === 'ors' && !S.settings.orsKey) return toast('Para OpenRouteService pega tu clave de OpenRouteService en Ajustes.');
   P.legs = [];
   for (let i = 0; i < P.stops.length - 1; i++) {
     toast(`Calculando tramo ${i + 1} de ${P.stops.length - 1}`);

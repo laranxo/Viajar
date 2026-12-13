@@ -106,7 +106,7 @@ export function view() {
   <details class="card"><summary>Editar lugares de ${cname(c)}</summary>
     ${allPlaces().filter(p => p.country === c).map(p => html`<div class="row" data-place="${p.id}">${field('name', 'Nombre', p.name, 'text')}${field('lat', 'Latitud', p.lat)}${field('lon', 'Longitud', p.lon)}
       ${field('type', 'Tipo', p.type, 'select', [['ciudad', 'ciudad'], ['puerto', 'puerto'], ['frontera', 'frontera'], ['usuario', 'otro']])}
-      ${field('fuel', 'Gasóleo', p.fuel === false ? 'no' : p.fuel === 'escaso' ? 'escaso' : 'si', 'select', [['si', 'hay'], ['escaso', 'escaso'], ['no', 'no hay']])}
+      ${field('fuel', 'Combustible', p.fuel === false ? 'no' : p.fuel === 'escaso' ? 'escaso' : 'si', 'select', [['si', 'hay'], ['escaso', 'escaso'], ['no', 'no hay']])}
       <button class="sm" data-act="placeSave">Guardar</button></div>`)}
   </details>
 

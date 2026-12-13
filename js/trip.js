@@ -1,4 +1,4 @@
-// Modo en ruta: dónde estás del viaje y qué viene después (gasóleo, frontera, mantenimiento).
+// Modo en ruta: dónde estás del viaje y qué viene después (combustible, frontera, mantenimiento).
 // Sin DOM: todo lo que hay aquí se prueba con node --test.
 import {sum} from './util.js';
 
