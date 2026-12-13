@@ -48,7 +48,7 @@ export const TUTORIALS = {
     {tab: 'gastos', sel: '#exf button.pri', text: '«Apuntar» y listo. Arriba verás lo gastado, el gasto por día y la previsión final al ritmo real.'}
   ]},
   enruta: {title: 'Usar la app durante el viaje', steps: [
-    {tab: 'enruta', sel: '#secs', text: 'Abajo, las 5 secciones: Ruta, Viaje, Dinero, Vehículo y Países. Arriba, las pantallas de la sección y, a la derecha, 💬 Foro, ⚙️ Ajustes y ? Ayuda.'},
+    {tab: 'enruta', sel: '#secs', text: 'Abajo, las secciones: Ruta, Viaje, Dinero, Vehículo y Países (las que no uses se quitan en Ajustes › Menú). Arriba, las pantallas de la sección y, a la derecha, 💬 Foro, ⚙️ Ajustes y ? Ayuda.'},
     {tab: 'enruta', sel: '#tr_i', text: 'El tramo donde estás. Avanza solo con el cuentakilómetros que apuntas en Hoy; si te desvías, elígelo a mano o pulsa «Llegué ▶».'},
     {tab: 'enruta', sel: '#tr_l', text: 'Los litros que llevas, si los sabes. Si no, se usan los de la simulación.'},
     {tab: 'enruta', sel: '.kpis', text: 'Km hechos, los que quedan y tu autonomía real con lo que llevas.'}
