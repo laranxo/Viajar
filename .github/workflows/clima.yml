@@ -1,0 +1,25 @@
+# Lluvia, viento, sol y punto de rocío de cada estación climática (tools/clima.py), de NASA POWER: gratis, sin cuenta
+# y de dominio público. El contenedor de Claude no llega a power.larc.nasa.gov, así que corre aquí y sube
+# tools/clima_power.json a la misma rama. Se lanza a mano (Actions › Clima › Run workflow) o al cambiar tools/clima.py.
+name: Clima
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tools/clima.py', '.github/workflows/clima.yml']
+permissions:
+  contents: write
+concurrency: clima-${{ github.ref }}
+jobs:
+  clima:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar de NASA POWER
+        run: python3 tools/clima.py
+      - name: Subir el resultado a la rama
+        run: |
+          git add tools/clima_power.json
+          git diff --cached --quiet && { echo "Sin cambios"; exit 0; }
+          git -c user.name='github-actions[bot]' -c user.email='41898699+github-actions[bot]@users.noreply.github.com' commit -m 'Clima: datos de NASA POWER'
+          git push
