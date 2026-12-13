@@ -9,10 +9,12 @@ import {stationFor, monthPower, muggy, days, MONTHS} from '../climate.js';
 import {daysOf, entriesOf} from '../journal.js';
 import {kpi, options, link} from '../components.js';
 import {on, commit} from '../events.js';
-import {fmt} from '../util.js';
+import {fmt, toast} from '../util.js';
 import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow} from '../trip.js';
 import {sitesAhead, SITE_CATS} from '../sites.js';
 import {sitesOnRoute, siteFilters, siteRow, siteCats, siteKm, savedSites} from '../sitesui.js';
+import {updateMeteo} from '../online.js';
+import {METEO_SRC, METEO_DAYS, meteoIcon, meteoWarnings} from '../meteo.js';
 
 /**
  * Lo guardado por escenario: tramo elegido (i) y cuentakilómetros al elegirlo (odo), y los litros
@@ -71,7 +73,25 @@ export function view() {
   <h2>Mantenimiento</h2>
   ${!V.maint?.tasks?.length || V.maint.odo == null ? html`<p class="muted">Apunta los km y el último cambio de cada tarea en <a href="#mantenimiento">Mantenimiento</a>.</p>`
     : T.maint.length || T.overdue.length ? html`<ul class="dense">${T.overdue.map(x => html`<li class="bad">Pasado: ${x.t.name.split(':')[0]}</li>`)}${T.maint.map(x => html`<li>${x.inKm <= 0 ? 'Ahora' : `En ${fmt(x.inKm)} km`}: ${x.t.name.split(':')[0]}</li>`)}</ul>` : html`<p class="muted">Nada pendiente en lo que queda de viaje.</p>`}
+  ${meteoView(R, i)}
   ${st ? climateNow(st, month) : ''}`;
+}
+
+/** Las próximas paradas (lugares de llegada de los tramos desde el actual), sin repetir. */
+const nextStops = (R, i, n = 4) => [...new Map(R.legs.slice(i).map(r => [r.B.id || r.B.name, r.B])).values()].slice(0, n);
+
+/** Tiempo de los próximos días en las próximas paradas (Open-Meteo), con sus avisos. */
+function meteoView(R, i) {
+  const M = S.live.meteo, stops = nextStops(R, i), names = stops.map(p => p.name).join();
+  const pts = M && M.points.map(p => p.name).join() === names ? M.points : null, warn = pts ? meteoWarnings(pts) : [];
+  return html`<h2>Tiempo en las próximas paradas</h2>
+  ${pts ? html`${warn.length ? html`<div class="warn">⚠ ${warn.slice(0, 4).join(' · ')}${warn.length > 4 ? '…' : ''}</div>` : ''}
+    <div class="scroll"><table class="stack"><thead><tr><th>Parada</th>${pts[0].days.map(x => html`<th>${x.d.slice(8)}/${x.d.slice(5, 7)}</th>`)}</tr></thead><tbody>
+    ${pts.map(p => html`<tr><td data-l="Parada">${p.name}</td>${p.days.map(x => html`<td data-l="${x.d.slice(8)}/${x.d.slice(5, 7)}" class="small">${meteoIcon(x.code)} ${Math.round(x.max)}° / ${Math.round(x.min)}°${x.rain >= 1 ? html`<br>${Math.round(x.rain)} mm` : ''}${x.wind >= 40 ? html`<br>💨 ${Math.round(x.wind)}` : ''}</td>`)}</tr>`)}
+    </tbody></table></div>
+    <p class="small muted">${link(METEO_SRC.url, METEO_SRC.name)}, previsión del ${new Date(M.at).toLocaleString('es-ES', {dateStyle: 'short', timeStyle: 'short'})}; guardada para verla sin conexión. Máx. / mín., lluvia del día y viento en km/h.</p>`
+    : html`<p class="small muted">Previsión de ${METEO_DAYS} días en ${stops.map(p => p.name).join(', ')}. Necesita conexión.</p>`}
+  <div class="btns"><button class="sm" data-act="meteoGet">${pts ? 'Actualizar el tiempo' : 'Ver el tiempo'}</button></div>`;
 }
 
 /** Los siguientes sitios útiles de OpenStreetMap por delante, con sus filtros plegados. */
@@ -97,5 +117,11 @@ function odoNote(R, W) {
 function place(i) { const P = saved(); P.i = i; P.odo = odoNow()?.odo ?? null; P.fuel = P.fuelOdo = null; return commit(); }
 
 on('change', 'tripLeg', el => place(+el.value));
+on('click', 'meteoGet', async () => {
+  if (!navigator.onLine) return toast('Sin conexión: la previsión necesita red.');
+  const R = compute(scn()), W = where(R, saved());
+  toast(await updateMeteo(nextStops(R, W.i)) ? 'Previsión actualizada' : 'Open-Meteo no responde; prueba más tarde.');
+  return commit();
+});
 on('change', 'tripFuel', el => { const P = saved(); P.fuel = el.value === '' ? null : +el.value; P.fuelOdo = odoNow()?.odo ?? null; return commit(); });
 on('click', 'tripMove', el => place(Math.max(0, where(compute(scn()), saved()).i + +el.dataset.d)));

@@ -1,0 +1,57 @@
+// Etapas por días (js/stages.js). Ejecutar: npm test
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {setBaseDB, setState, newScenario, DB} from '../js/model.js';
+import {compute} from '../js/calc.js';
+import {stages, sunTimes, pointAtKm, FERRY_NIGHT_H} from '../js/stages.js';
+
+setState(null);
+setBaseDB(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))));
+const R = compute(newScenario(DB.routes.find(r => r.id === 'R_MA_MR')));
+const road = R.legs.filter(r => r.l.terrain !== 'ferry');
+
+test('ninguna etapa pasa del máximo más el margen, y suman los km de la ruta', () => {
+  for (const kmDay of [150, 300, 500]) {
+    const list = stages(R.legs, kmDay, '2027-01-10');
+    assert.ok(list.every(s => s.km <= kmDay * 1.15 + 1e-6), `${kmDay}: ninguna se pasa`);
+    assert.equal(Math.round(list.reduce((a, s) => a + s.km, 0)), Math.round(road.reduce((a, r) => a + r.km, 0)));
+    assert.deepEqual(list.map(s => s.day), list.map((_, i) => i + 1));
+    assert.equal(list[1].date.toISOString().slice(0, 10), '2027-01-11', 'un día por etapa');
+    assert.ok(list.every(s => s.at && Number.isFinite(s.at.lat)), 'cada etapa acaba en un punto');
+  }
+});
+
+test('el ferri corto se cruza dentro del día; uno de noche es su propia etapa', () => {
+  const list = stages(R.legs, 300, '2027-01-10');
+  assert.ok(R.legs[0].ferry && R.legs[0].ferry.hours < FERRY_NIGHT_H);
+  assert.equal(list[0].ferries, 1);
+  assert.ok(!list.some(s => s.ferry));
+  assert.ok(list.every(s => s.km > 0), 'el ferri corto de vuelta no hace un día de 0 km');
+  assert.equal(list.at(-1).to, R.legs.at(-1).B.name);
+  const long = R.legs.map((r, i) => i === 0 ? {...r, ferry: {...r.ferry, hours: 30}} : r);
+  const l2 = stages(long, 300, '2027-01-10');
+  assert.ok(l2[0].ferry && l2[0].km === 0);
+});
+
+test('propone dónde dormir cerca del final de la etapa, el más cercano primero', () => {
+  const i = R.legs.findIndex(r => r.l.terrain !== 'ferry' && r.km > 400);
+  const camp = (along, off = 1) => ({p: {id: 'c' + along, cat: 'pernocta'}, along, off});
+  const byLeg = R.legs.map((_, k) => k === i ? [camp(50), camp(280), camp(305), camp(400)] : []);
+  const legs = R.legs.slice(i, i + 1);
+  const list = stages(legs, 300, '2027-01-10', byLeg.slice(i, i + 1));
+  assert.deepEqual(list[0].sleep.map(x => x.p.id), ['c305', 'c280']);
+});
+
+test('salida y puesta de sol razonables en Marrakech en invierno y verano, en hora de Marruecos', () => {
+  const w = sunTimes(new Date('2027-01-10T12:00:00Z'), 31.63, -8.0, 'MA'), s = sunTimes(new Date('2027-07-10T12:00:00Z'), 31.63, -8.0, 'MA');
+  const min = t => +t.slice(0, 2) * 60 + +t.slice(3);
+  assert.ok(min(w.set) - min(w.rise) > 9.5 * 60 && min(w.set) - min(w.rise) < 11 * 60, JSON.stringify(w));
+  assert.ok(min(s.set) - min(s.rise) > 13.5 * 60, JSON.stringify(s));
+  assert.ok(min(w.rise) > 7 * 60 && min(w.rise) < 9 * 60, 'amanece entre las 7 y las 9');
+});
+
+test('punto a mitad de tramo sobre la recta', () => {
+  const r = road[0], p = pointAtKm(r.l, r.km / 2, r.km);
+  assert.ok(Math.abs(p.lat - (r.A.lat + r.B.lat) / 2) < 0.6);
+});

@@ -1,0 +1,105 @@
+// Etapas por días: parte la ruta según tus km al día y propone dónde dormir al final de cada etapa entre los
+// sitios de OpenStreetMap ya descargados, con la salida y puesta de sol. No toca el DOM (se prueba con node --test).
+import {legLine} from './geo.js';
+import {haversine} from './util.js';
+
+/** Si el final de etapa cae a menos de esta fracción de tus km diarios del final del tramo, se alarga hasta el lugar. */
+const SNAP = 0.15;
+/** Un ferri de estas horas o más se pasa de noche a bordo: es una etapa. */
+export const FERRY_NIGHT_H = 8;
+/** Pernoctas que se buscan alrededor del final de etapa: hasta BACK km antes y AHEAD km después. */
+export const STAGE_BACK = 40, STAGE_AHEAD = 15;
+
+/** Zona horaria de cada país (para la hora del sol, con el horario de verano del navegador). */
+const TZ = {ES: 'Europe/Madrid', FR: 'Europe/Paris', IT: 'Europe/Rome', PT: 'Europe/Lisbon', AD: 'Europe/Andorra', MA: 'Africa/Casablanca', MR: 'Africa/Nouakchott',
+  DZ: 'Africa/Algiers', TN: 'Africa/Tunis', LY: 'Africa/Tripoli', EG: 'Africa/Cairo', SI: 'Europe/Ljubljana', HR: 'Europe/Zagreb', BA: 'Europe/Sarajevo',
+  RS: 'Europe/Belgrade', ME: 'Europe/Podgorica', XK: 'Europe/Belgrade', AL: 'Europe/Tirane', MK: 'Europe/Skopje', BG: 'Europe/Sofia', GR: 'Europe/Athens', TR: 'Europe/Istanbul'};
+
+/** Punto a km del inicio de un tramo, sobre su trazado (o la recta entre lugares), escalado a sus km de carretera. */
+export function pointAtKm(l, km, legKmTotal) {
+  const line = legLine(l);
+  if (line.length < 2) return line[0] || null;
+  const cum = [0];
+  for (let i = 1; i < line.length; i++) cum.push(cum[i - 1] + haversine(line[i - 1], line[i]));
+  const target = Math.max(0, Math.min(1, km / (legKmTotal || 1))) * cum.at(-1);
+  const i = Math.max(1, cum.findIndex(c => c >= target));
+  const a = line[i - 1], b = line[i], t = cum[i] > cum[i - 1] ? (target - cum[i - 1]) / (cum[i] - cum[i - 1]) : 0;
+  return {lat: a.lat + (b.lat - a.lat) * t, lon: a.lon + (b.lon - a.lon) * t};
+}
+
+/**
+ * Salida y puesta de sol (algoritmo de la NOAA simplificado, error de un par de minutos) en hora local del país.
+ * Devuelve {rise, set} como «HH:MM», o {polar: true} si ese día el sol no sale o no se pone.
+ */
+export function sunTimes(date, lat, lon, country) {
+  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12));
+  const n = (d - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5, g = 2 * Math.PI / 365 * (n - 1);
+  const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const r = lat * Math.PI / 180, cosH = Math.cos(90.833 * Math.PI / 180) / (Math.cos(r) * Math.cos(decl)) - Math.tan(r) * Math.tan(decl);
+  if (Math.abs(cosH) > 1) return {polar: true};
+  const ha = Math.acos(cosH) * 180 / Math.PI, noon = 720 - 4 * lon - eq;
+  const fmt = min => new Date(d.getTime() - 12 * 36e5 + min * 6e4).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit', timeZone: TZ[country] || 'UTC'});
+  return {rise: fmt(noon - 4 * ha), set: fmt(noon + 4 * ha)};
+}
+
+/**
+ * Etapas de la ruta. legs: R.legs (con km, A, B y l.terrain); kmDay: máximo de km al día; start: fecha de salida;
+ * byLeg: sitesByLeg() con las categorías de pernocta (una lista por tramo, con «along» en km desde su inicio).
+ * Un ferri de noche es una etapa propia. Cada etapa: {day, date, km, from, to, at: {lat, lon, country}, sleep: [sitios], sun}.
+ */
+export function stages(legs, kmDay, start, byLeg = []) {
+  const out = [];
+  if (!legs.length || !(kmDay > 0)) return out;
+  let cur = null, date = new Date((start || new Date().toISOString().slice(0, 10)) + 'T12:00:00Z');
+  const open = name => { cur = {day: out.length + 1, date: new Date(date), km: 0, from: name}; };
+  const close = (to, at, near) => {
+    Object.assign(cur, {to, at, sleep: near, sun: at ? sunTimes(cur.date, at.lat, at.lon, at.country) : null});
+    out.push(cur); date = new Date(date.getTime() + 864e5); cur = null;
+  };
+  /** Pernoctas cerca del km «pos» del tramo i (y, si es su final, al principio del siguiente), las más cercanas primero. */
+  const near = (i, pos) => {
+    const list = (byLeg[i] || []).map(x => ({...x, d: x.along - pos}))
+      .concat(pos >= (+legs[i]?.km || 0) - 1 ? (byLeg[i + 1] || []).map(x => ({...x, d: x.along})) : [])
+      .filter(x => x.d >= -STAGE_BACK && x.d <= STAGE_AHEAD);
+    return list.sort((a, b) => Math.abs(a.d) + a.off - (Math.abs(b.d) + b.off)).slice(0, 3);
+  };
+  const place = P => ({lat: P.lat, lon: P.lon, country: P.country});
+  const mid = (r, pos) => `km ${Math.round(pos)} entre ${r.A.name} y ${r.B.name}`;
+  legs.forEach((r, i) => {
+    if (r.l.terrain === 'ferry') {
+      // un ferri de noche (8 h o más) es una etapa; uno corto se cruza dentro de la etapa del día
+      if (!(+r.ferry?.hours >= FERRY_NIGHT_H)) {
+        // recién cerrado el día en el puerto: se cruza al final de ese mismo día
+        const day = cur || out.at(-1) || (open(r.A.name), cur);
+        day.ferries = (day.ferries || 0) + 1;
+        if (day !== cur) day.to = r.B.name;
+        return;
+      }
+      if (cur?.km) close(r.A.name, place(r.A), near(i - 1, legs[i - 1]?.km || 0));
+      open(r.A.name); cur.ferry = true;
+      close(r.B.name, place(r.B), []);
+      return;
+    }
+    let pos = 0;
+    const km = +r.km || 0;
+    while (true) {
+      if (!cur) open(pos ? mid(r, pos) : r.A.name);
+      const room = kmDay - cur.km, left = km - pos;
+      // el final del tramo cabe en el día (o se pasa poco): se llega hasta el lugar y, si el día ya está casi lleno, se duerme allí
+      if (left <= room + SNAP * kmDay) {
+        cur.km += left;
+        if (cur.km >= (1 - SNAP) * kmDay) close(r.B.name, place(r.B), near(i, km));
+        break;
+      }
+      pos += room; cur.km = kmDay;
+      const p = pointAtKm(r.l, pos, km);
+      close(mid(r, pos), p && {...p, country: pos < km / 2 ? r.A.country : r.B.country}, near(i, pos));
+    }
+  });
+  if (cur) {
+    const i = legs.findLastIndex(r => r.l.terrain !== 'ferry'), r = legs.at(-1);
+    close(r.B.name, place(r.B), i === legs.length - 1 ? near(i, legs[i].km) : []);
+  }
+  return out;
+}
