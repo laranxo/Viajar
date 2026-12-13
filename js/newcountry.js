@@ -8,6 +8,7 @@ import {parseValue} from './util.js';
 export const STD_FIELDS = [
   {cat: 'economia', key: 'fx_eur', label: 'Tipo de cambio oficial (moneda local por 1 €)', unit: 'por EUR'},
   {cat: 'combustible', key: 'gasoleo', label: 'Gasóleo (precio por litro)', unit: '/l', cur: 'local'},
+  {cat: 'combustible', key: 'gasolina', label: 'Gasolina 95 (precio por litro)', unit: '/l', cur: 'local'},
   {cat: 'visados', key: 'coste', label: 'Coste del visado (€)', cur: 'EUR', nat: true},
   {cat: 'visados', key: 'dias_max', label: 'Estancia máxima (días)', unit: 'días', nat: true},
   {cat: 'aduanas', key: 'coste', label: 'Importación temporal del vehículo (€)', cur: 'EUR'},

@@ -27,7 +27,7 @@ const CHAPTERS = [
     <p>Con conexión, «Calcular km reales» cambia las estimaciones por km de carretera. Pon los <b>días por país</b> al final de Ruta.</p>`, links: [['ruta', 'Ir a Ruta'], ['mapa', 'Ir a Mapa']], tour: 'mapa'},
   {t: '4. Combustible: autonomía, repostajes y ahorro', body: html`
     <p>En <b>Combustible</b> indica con cuánto sales. La app simula dónde y cuánto repostar según los precios de cada país y te dice cuánto ahorras frente a llenar sin mirar precios.</p>
-    <p><b>Sáhara y Mauritania:</b> no se da por hecho que haya gasóleo. El apartado «Dónde hay gasóleo» muestra las estaciones conocidas y el tramo más largo sin gasolinera segura; si no cabe en tu capacidad útil (depósitos − reserva), lleva bidones o planifica otra parada.</p>
+    <p><b>Sáhara y Mauritania:</b> no se da por hecho que haya combustible. El apartado «Dónde repostar» muestra las estaciones conocidas y el tramo más largo sin gasolinera segura; si no cabe en tu capacidad útil (depósitos − reserva), lleva bidones o planifica otra parada.</p>
     <p><b>Agua y víveres:</b> para ese mismo tramo, la app calcula los días sin reponer (con un día de margen) y el agua para todos. Pon en Vehículo tu depósito de agua y para cuántos días llevas comida y te avisa si no llega.</p>`, links: [['combustible', 'Ir a Combustible']], tour: 'combustible'},
   {t: '5. Presupuesto, seguros y ferris', body: html`
     <p><b>Presupuesto</b> suma combustible, peajes, ferris, visados, aduanas y escoltas, seguros, vida (comida y camping), mantenimiento y gastos generales, en tres hipótesis: optimista, probable y desfavorable.</p>
@@ -50,7 +50,7 @@ const CHAPTERS = [
     <li>En Ajustes › Servicios en línea, pulsa «Probar conexiones ahora» para ver que todo responde.</li></ol>`, links: [['datos', 'Ir a Datos'], ['ajustes', 'Ir a Ajustes'], ['mapa', 'Ir a Mapa']], tour: 'datos'},
   {t: '9. Durante el viaje', body: html`
     <p>Antes de cada frontera abre <b>Fronteras</b>: tienes la lista de trámites (policía, aduana, seguro, dinero) para ir marcando.</p>
-    <p>Apunta cada gasto en <b>Gastos</b> en moneda local (con los litros si es gasóleo). Verás el gasto real por día, la previsión final y la desviación. Cuando tengas cobertura, la app actualiza sola cambios y datos.</p>`, links: [['fronteras', 'Ir a Fronteras'], ['gastos', 'Ir a Gastos']], tour: 'gastos'},
+    <p>Apunta cada gasto en <b>Gastos</b> en moneda local (con los litros si es combustible). Verás el gasto real por día, la previsión final y la desviación. Cuando tengas cobertura, la app actualiza sola cambios y datos.</p>`, links: [['fronteras', 'Ir a Fronteras'], ['gastos', 'Ir a Gastos']], tour: 'gastos'},
   {t: '10. A la vuelta', body: html`
     <p>Exporta el diario a Excel (en Diario) o copia los gastos en CSV (texto separado por comas), ajusta los factores de consumo con los reales y guarda una copia de seguridad final (en Ajustes). Los datos que corregiste te servirán para el próximo viaje.</p>`, links: [['gastos', 'Ir a Gastos']]}
 ];
@@ -58,7 +58,7 @@ const CHAPTERS = [
 const GLOSSARY = [
   ['PWA', 'Aplicación web progresiva: una web que se instala como app y funciona sin conexión.'],
   ['GPX / KML', 'Formatos estándar de rutas y puntos (OsmAnd, Google Earth, GPS).'],
-  ['OSRM / ORS', 'Servicios gratuitos de cálculo de rutas sobre OpenStreetMap; ORS (OpenRouteService) tiene perfil camión.'],
+  ['OSRM / ORS', 'Servicios gratuitos de cálculo de rutas sobre OpenStreetMap; ORS (OpenRouteService) tiene perfil camión y turismo.'],
   ['OSM', 'OpenStreetMap, el mapa libre hecho por usuarios.'],
   ['MAEC', 'Ministerio de Asuntos Exteriores, Unión Europea y Cooperación: publica las recomendaciones de viaje por país.'],
   ['Manual Esfera', 'Normas mínimas de ayuda humanitaria; de él sale el mínimo de agua por persona y día.'],

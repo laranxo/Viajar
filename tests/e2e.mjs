@@ -483,6 +483,27 @@ try {
     await page.unroute('https://overpass-api.de/**');
   });
 
+  await ok('tipo de vehículo: moto nueva de gasolina, perfil de ruta, 4x4 y valores típicos', async () => {
+    await go('vehiculo');
+    const n = await page.locator('#vehSel option').count();
+    await page.selectOption('#vehNew', 'moto'); await page.waitForTimeout(300);
+    assert.equal(await page.locator('#vehSel option').count(), n + 1);
+    assert.equal(await page.inputValue('#vehType'), 'moto');
+    assert.equal(await page.inputValue('select[data-k=fuel]'), 'gasolina');
+    assert.equal(await page.inputValue('input[data-ch=tanks]'), '20');
+    assert.match(await page.textContent('main'), /Ruta calculada como turismo/);
+    await page.selectOption('#vehType', 'camion'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /Ruta calculada como camión/);
+    page.once('dialog', d => d.accept());
+    await page.click('[data-act=vehPreset]'); await page.waitForTimeout(300);
+    assert.equal(await page.inputValue('input[data-ch=tanks]'), '300', 'valores típicos del camión');
+    await page.selectOption('#vehType', 'moto'); await page.selectOption('#vehAwd', '0'); await page.waitForTimeout(300);
+    await go('combustible');
+    assert.match(await page.textContent('main'), /Combustible al salir/);
+    await go('vehiculo'); await page.selectOption('#vehSel', 'v1'); await page.waitForTimeout(300);
+    assert.equal(await page.inputValue('#vehType'), 'camion', 'el Xeito sigue siendo camión');
+  });
+
   await ok('cada paso de los tutoriales encuentra su elemento', async () => {
     const missing = await page.evaluate(async () => {
       const {TUTORIALS} = await import('./js/tour.js'), out = [];
