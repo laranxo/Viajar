@@ -7,7 +7,7 @@ import {money, entriesOf} from '../journal.js';
 import {compute} from '../calc.js';
 import {kpi, costBars, warnings} from '../components.js';
 import {drawRoute, loadWorld} from '../mapsvg.js';
-import {fmt, sum, $} from '../util.js';
+import {fmt, sum, $, days} from '../util.js';
 import {eur} from '../money.js';
 
 export function view() {
@@ -19,7 +19,7 @@ export function view() {
   <div class="kpis">
     ${kpi(eur(R.total), t('panel.total'))}
     ${kpi(fmt(R.kmTotal) + ' km', R.visited.map(cname).join(', '))}
-    ${kpi(t('u.days', {n: R.totalDays, num: fmt(R.totalDays)}), t('u.perDay', {v: eur(R.total / R.totalDays)}))}
+    ${kpi(days(R.totalDays), t('u.perDay', {v: eur(R.total / R.totalDays)}))}
     ${kpi(eur(R.total / R.occ), t('panel.perPerson', {n: R.occ}))}
     ${kpi(eur(R.kmTotal ? R.total / R.kmTotal : 0, 2), t('panel.perKm'))}
     ${kpi(`${eur(lo)} – ${eur(hi)}`, t('panel.range'))}

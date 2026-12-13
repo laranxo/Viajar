@@ -48,6 +48,15 @@ let index = {};
 
 /** Para pruebas y restauración de copias. */
 export function setState(s) { S = normalize(s); }
+/** Pone en uso otro estado entero (copia restaurada, «Deshacer», otro perfil): con tus correcciones y al menos un escenario. */
+export function useState(s) { setState(s); applyUserEdits(); ensureScenario(); }
+/** Un estado sin escenarios (recién instalada, perfil nuevo) empieza con uno por cada ruta de ejemplo de la base. */
+export function ensureScenario() {
+  if (S.scenarios.length || !DB) return false;
+  DB.routes.forEach(r => S.scenarios.push(newScenario(r)));
+  S.active = S.scenarios[0].id;
+  return true;
+}
 export function setBaseDB(db) { baseDB = db; applyUserEdits(); }
 
 /** Estado listo para usar: migrado a la versión actual y con los valores por defecto que falten. */

@@ -1,5 +1,5 @@
 // Utilidades generales. Solo dependen de i18n.js (idioma de los formatos).
-import {locale, onLang} from './i18n.js';
+import {locale, onLang, t} from './i18n.js';
 
 export const $ = sel => document.querySelector(sel);
 
@@ -44,6 +44,8 @@ export const geoUrl = p => `geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}`;
 export function curName(c) {
   try { return (DF.cur ??= new Intl.DisplayNames(locale(), {type: 'currency'})).of(c) || c; } catch { return c; }
 }
+/** «1 día», «12 días», «3,5 días»: n días con su plural y la cifra en el formato del idioma. */
+export const days = n => t('u.days', {n: Math.round(n), num: fmt(n)});
 /** Lista con la conjunción del idioma: «a, b y c» (type 'conjunction') o «a, b o c» ('disjunction'). */
 export const list = (items, type = 'conjunction') => (DF['list' + type] ??= new Intl.ListFormat(locale(), {type})).format(items);
 /** Nombre corto del mes (0 = enero) en el idioma actual. */

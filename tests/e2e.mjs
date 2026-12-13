@@ -304,6 +304,27 @@ try {
     assert.equal(await page.locator('[data-act=backupUndo]').count(), 0);
   });
 
+  await ok('perfiles: empezar de cero, volver al anterior intacto y borrar el nuevo', async () => {
+    await go('ajustes');
+    const count = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.length);
+    await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.expenses.push({id: 'e2e-perfil', journal: m.S.journalId, kind: 'gasto', date: '2027-01-10', country: 'MA', cat: 'vida', amount: 5, cur: 'EUR', eur: 5}); await m.save(); });
+    const before = await count();
+    await page.click('[data-act=profForm][data-v=new]');
+    await page.fill('#prof_name', 'Prueba e2e'); await page.click('[data-sub=profSave] button');
+    await page.waitForFunction(() => /Prueba e2e/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
+    assert.equal(await count(), 0, 'el perfil nuevo empieza vacío');
+    await page.reload(); await page.waitForTimeout(800); // al volver a abrir sigue en el perfil nuevo
+    assert.equal(await page.locator('[data-ch=profSel] option:checked').textContent(), 'Prueba e2e');
+    assert.equal(await count(), 0);
+    await page.selectOption('[data-ch=profSel]', {label: 'Mi perfil'}); await page.waitForTimeout(400);
+    assert.equal(await count(), before, 'el anterior vuelve entero');
+    await page.selectOption('[data-ch=profSel]', {label: 'Prueba e2e'}); await page.waitForTimeout(400);
+    page.once('dialog', d => d.accept());
+    await page.click('[data-act=profDel]'); await page.waitForTimeout(400);
+    assert.equal(await page.locator('[data-ch=profSel] option').count(), 1);
+    assert.equal(await count(), before);
+  });
+
   await ok('errores visibles: un fallo se avisa y queda apuntado en Ajustes', async () => {
     await go('ajustes');
     assert.match(await page.textContent('#stInfo'), /Datos protegidos|podría borrar/);
@@ -936,6 +957,38 @@ try {
     // pantalla corta: sin flechas
     await go('escenarios');
     if (await page.evaluate(() => document.documentElement.scrollHeight < 2 * innerHeight)) assert.ok(!await vis('#jump [data-to=down]') && !await vis('#jump [data-to=up]'));
+  });
+
+  await ok('mapa en el móvil: un dedo desplaza la página y dos mueven el mapa', async () => {
+    if (ENGINE !== 'chromium') return; // los toques con varios dedos se simulan con el protocolo de Chromium
+    const ctx = await browser.newContext({viewport: {width: 400, height: 850}, isMobile: true, hasTouch: true, serviceWorkers: 'block'});
+    const p = await ctx.newPage();
+    await p.route(u => !u.href.startsWith(URL0), r => r.abort());
+    p.on('pageerror', e => errors.push(e.message));
+    await p.goto(URL0 + '#panel'); await p.waitForTimeout(500);
+    await p.evaluate(() => window.L.Map.addInitHook(function () { window.__map = this; })); // para leer el centro del mapa
+    await p.evaluate(() => { location.hash = '#mapa'; }); await p.waitForFunction(() => window.__map); await p.waitForTimeout(800);
+    const cdp = await ctx.newCDPSession(p);
+    await p.evaluate(() => document.querySelector('#lmap').scrollIntoView({block: 'center'})); await p.waitForTimeout(300);
+    const box = await p.locator('#lmap').boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2;
+    const pane = () => p.evaluate(() => window.__map.getCenter().toString());
+    const swipe = async fingers => {
+      const pts = dy => fingers.map((dx, id) => ({x: x + dx, y: y + dy, id}));
+      await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: pts(0)});
+      for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: pts(-15 * i)}); await p.waitForTimeout(16); }
+      await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []}); await p.waitForTimeout(400);
+    };
+    const [pane0, y0] = [await pane(), await p.evaluate(() => scrollY)];
+    await swipe([0]);
+    assert.equal(await pane(), pane0, 'un dedo no mueve el mapa');
+    assert.ok(await p.evaluate(() => scrollY) > y0, 'un dedo desplaza la página');
+    assert.ok(await p.locator('#lmap .map-hint.on').count(), 'avisa de usar dos dedos');
+    assert.equal(await p.textContent('#lmap .map-hint'), 'Usa dos dedos para mover el mapa');
+    const y1 = await p.evaluate(() => scrollY);
+    await swipe([-40, 40]);
+    assert.notEqual(await pane(), pane0, 'dos dedos mueven el mapa');
+    assert.equal(await p.evaluate(() => scrollY), y1, 'con dos dedos la página no se mueve');
+    await ctx.close();
   });
 
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));

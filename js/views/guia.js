@@ -72,6 +72,7 @@ export const GLOSSARY = [
   ['CPD', 'Carnet de Passage en Douane: garantía aduanera del vehículo (Egipto). Se devuelve.'],
   ['MMA', 'Masa máxima autorizada del vehículo.'],
   ['Capacidad útil', 'Suma de depósitos menos la reserva mínima.'],
+  ['Perfil', 'Juego de datos completo (viajes, gastos, vehículos, ajustes) separado de los demás en el mismo móvil. Se crean, cambian y borran en Ajustes › Perfiles.'],
   ['Estados del dato', 'confirmado, estimado, contradictorio (fuentes que no cuadran), pendiente (sin fuente) y usuario (tuyo).'],
   ['Tipos de fuente', 'A oficial · B organismo internacional · C empresa u operador · D asociación · E viajeros · F estadística · U tú.']
 ];
