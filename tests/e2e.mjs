@@ -531,10 +531,21 @@ try {
       await page.setViewportSize({width, height}); await go('panel');
       const bad = await page.evaluate(async () => {
         const {TUTORIALS, startTour} = await import('./js/tour.js'), out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+        // espera a que todo esté quieto (sin transiciones de la cabecera ni de la burbuja, y sin moverse en 2 lecturas):
+        // una espera fija fallaba a veces en WebKit
+        const pos = () => JSON.stringify([scrollY, document.getElementById('tour').style.top, document.querySelector('.tour-hl')?.getBoundingClientRect().top]);
+        const settle = async () => {
+          for (let n = 0, last = ''; n < 40; n++) {
+            await wait(100);
+            const now = pos();
+            if (now === last && !document.getAnimations().length) return;
+            last = now;
+          }
+        };
         for (const [k, t] of Object.entries(TUTORIALS)) {
           startTour(k);
           for (let i = 0; i < t.steps.length; i++) {
-            await wait(300);
+            await settle();
             const box = document.getElementById('tour').getBoundingClientRect(), hl = document.querySelector('.tour-hl'), err = [];
             if (document.documentElement.scrollWidth > innerWidth + 1) err.push(`página más ancha que la pantalla (${document.documentElement.scrollWidth})`);
             if (box.top < 0 || box.bottom > innerHeight + 1 || box.left < 0 || box.right > innerWidth + 1) err.push('burbuja fuera');
