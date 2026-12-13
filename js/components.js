@@ -3,6 +3,7 @@ import {html, raw} from './html.js';
 import {CATS, DB, S, allPlaces, cname, doubt} from './model.js';
 import {eur, fmt, uid} from './util.js';
 import {hq} from './helpitems.js';
+import {feedbackBtn} from './feedback.js';
 
 export const badge = s => html`<span class="st st-${s}">${s}</span>`;
 export const kpi = (value, label) => html`<div class="kpi"><b>${value}</b><span>${label}</span></div>`;
@@ -16,7 +17,13 @@ export function doubtNote(x) {
   if (!x || x.status === 'usuario') return '';
   const why = doubt(x);
   if (!why && !x.warning) return '';
-  return html`<div class="warn">Dato dudoso${why ? `: ${why}` : ''}. ${x.warning || 'Compruébalo antes de fiarte.'}</div>`;
+  return html`<div class="warn">Dato dudoso${why ? `: ${why}` : ''}. ${x.warning || 'Compruébalo antes de fiarte.'} ${feedbackBtn('⚑ ¿Sabes el bueno? Avisar', 'dato', aboutData(x))}</div>`;
+}
+
+/** De qué dato se avisa (para «Sugerir o avisar»): país, nombre y valor con su fuente. */
+export function aboutData(x) {
+  const v = x.value == null || x.value === '' ? '' : `: ${x.value}${x.unit ? ' ' + x.unit : ''}`;
+  return [x.country && cname(x.country), (x.label || x.name || x.id || '') + v, x.source_name && `fuente ${x.source_name}`].filter(Boolean).join(' · ');
 }
 
 const FLAG_TEXT = {
@@ -77,7 +84,7 @@ export function sourcesTable(R, only, help) {
   ${ferries.map(r => html`<tr><td>Ferri ${r.A.name} → ${r.B.name}</td><td class="n">${eur(r.ferryEur)}</td><td>${badge(r.ferryHow === 'usuario' ? 'usuario' : 'estimado')}</td><td class="small wide">${r.ferry ? src(r.ferry) : 'sin ferri registrado'}</td></tr>`)}
   ${curs.map(c => html`<tr><td>Cambio EUR → ${c}</td><td class="n">${S.live.fx[c].rate}</td><td>${badge('confirmado')}</td><td class="small wide">${link(S.live.fx[c].url, S.live.fx[c].src)} · ${S.live.fx[c].date} (automático al abrir con conexión)</td></tr>`)}
   ${only ? '' : html`<tr><td>Kilómetros de los tramos</td><td class="n">${R.legs.length}</td><td>${badge(kmSrc.estimado ? 'estimado' : 'confirmado')}</td><td class="small wide">${Object.entries(kmSrc).map(([k, n]) => `${n} × ${KM_SRC[k] || k}`).join(' · ')}</td></tr>`}
-  </tbody></table></div></details>`;
+  </tbody></table></div><p class="small">${feedbackBtn('⚑ Avisar de un dato erróneo', 'dato')}</p></details>`;
 }
 
 /**

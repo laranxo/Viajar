@@ -6,6 +6,7 @@ import {ITEMS, hq} from '../helpitems.js';
 import {SECTIONS, HEADER, TAB_LABEL} from '../nav.js';
 import {GLOSSARY} from './guia.js';
 import {on} from '../events.js';
+import {feedbackLine, feedbackBtn} from '../feedback.js';
 
 /** Pantallas en el orden del menú: secciones de abajo y luego las de la cabecera. */
 const ORDER = [...SECTIONS.flatMap(s => s.tabs.map(t => [t, s.label])), ...HEADER.tabs.map(t => [t, 'Cabecera'])];
@@ -22,14 +23,15 @@ export function view() {
     <div class="wide-field"><label for="ay_q">Buscar en la ayuda</label><input id="ay_q" type="search" placeholder="p. ej. Carta Verde, cuentakilómetros, GPX…"></div>
     <button data-act="ayPrint">🖨️ Imprimir o guardar en PDF</button>${hq('ayuda.buscar')}${hq('ayuda.indice')}
   </div>
-  <p id="ay_none" class="muted" hidden>Nada coincide con la búsqueda.</p>
+  <p id="ay_none" class="muted" hidden>Nada coincide con la búsqueda. ${feedbackBtn('💡 Pedir que se explique', 'idea', 'Ayuda completa: falta explicar algo')}</p>
   <nav class="card ay-index" aria-label="Índice"><b>Índice</b>
     <p class="small"><a href="#ayuda" data-act="ayGo" data-to="ay-app">Cabecera y menús</a>${ORDER.map(([t, s], i) => html`${i && ORDER[i - 1][1] === s ? ' · ' : html`<br><b>${s}:</b> `}<a href="#ayuda" data-act="ayGo" data-to="ay-${t}">${TAB_LABEL[t]}</a>`)}<br><a href="#ayuda" data-act="ayGo" data-to="ay-glosario">Glosario</a></p></nav>
   <section class="ay-screen" id="ay-app"><h2>Cabecera y menús</h2>${items('app')}</section>
   ${ORDER.map(([t, s]) => html`<section class="ay-screen" id="ay-${t}"><h2>${TAB_LABEL[t]} <span class="small muted">· ${s}</span></h2>
     ${steps(HELP[t])}${items(t)}<p class="small"><a href="#${t}">Ir a ${TAB_LABEL[t]} →</a></p></section>`)}
   <section class="ay-screen" id="ay-glosario"><h2>Glosario</h2>
-  <dl class="small">${GLOSSARY.map(([k, v]) => html`<dt><b>${k}</b></dt><dd>${v}</dd>`)}</dl></section>`;
+  <dl class="small">${GLOSSARY.map(([k, v]) => html`<dt><b>${k}</b></dt><dd>${v}</dd>`)}</dl></section>
+  ${feedbackLine()}`;
 }
 
 /** Filtra apartados y pantallas por la búsqueda (sin repintar: no se pierde lo escrito). */

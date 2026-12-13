@@ -36,10 +36,12 @@ export const parseValue = v => {
 };
 
 let toastTimer;
-export function toast(msg) {
+/** Aviso breve abajo. fb = {kind, about, label}: añade un botón que abre «Sugerir o avisar» (feedback.js) y dura más. */
+export function toast(msg, fb) {
   const t = $('#toast'); if (!t) return;
   t.textContent = msg; t.style.display = 'block';
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3500);
+  if (fb) t.insertAdjacentHTML?.('beforeend', ` <button type="button" class="sm" data-fb="${esc(fb.kind)}" data-about="${esc(fb.about || '')}">${esc(fb.label)}</button>`);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = 'none'; }, fb ? 8000 : 3500);
 }
 
 export function download(name, text, type) {

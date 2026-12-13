@@ -6,7 +6,8 @@
 import {html} from '../html.js';
 import {hq} from '../helpitems.js';
 import {DB} from '../model.js';
-import {forumUrl, forumLink, askForum} from '../forum.js';
+import {forumUrl, forumLink} from '../forum.js';
+import {feedbackBtn} from '../feedback.js';
 
 /** Identificador del listado: Discourse solo acepta «de-» seguido de letras y números. */
 const EMBED_ID = 'de-viajar';
@@ -24,7 +25,7 @@ export function view() {
     <div class="row">${forumLink('', 'Abrir el foro ↗', 'btn pri')}${forumLink('/new-topic', '＋ Tema nuevo', 'btn')}${forumLink('/latest', 'Novedades', 'btn')}${hq('foro.foro')}</div>
     <p class="small muted">${forumLink('/guidelines', 'Normas')} · ${forumLink('/privacy', 'Privacidad')} · ${forumLink('/tos', 'Condiciones')}. Lo que se escribe en el foro es público y lo guarda ${DB.forum.platform || 'Discourse'}, no esta app.</p>
   </div>
-  ${askForum('ideas', 'Proponer una idea o avisar de un fallo de la app')}
+  <p class="small">${feedbackBtn('💡 Proponer una idea o avisar de un fallo de la app')}</p>
   <h2>Últimos temas ${hq('foro.temas')}</h2>
   ${navigator.onLine
     ? html`<iframe id="${EMBED_ID}" class="forum-list" title="Últimos temas del foro" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"

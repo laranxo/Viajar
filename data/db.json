@@ -1,6 +1,6 @@
 {
  "meta": {
-  "version": "2026-12-13.30",
+  "version": "2026-12-13.31",
   "generated": "2026-12-12",
   "region": "Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía",
   "notes": [
@@ -14450,5 +14450,8 @@
     "name": "Ideas para la app Viajar"
    }
   }
+ },
+ "feedback": {
+  "email": "viajar.overland@gmail.com"
  }
 }

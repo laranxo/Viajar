@@ -3,7 +3,8 @@ import {html} from '../html.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, DB, datum, cname, ccur, place, allPlaces, isHome, baseValue, doubt} from '../model.js';
-import {badge, link, field, readFields, placeOptions, options, doubtNote} from '../components.js';
+import {badge, link, field, readFields, placeOptions, options, doubtNote, aboutData} from '../components.js';
+import {feedbackBtn} from '../feedback.js';
 import {on, commit, commitData, render} from '../events.js';
 import {fmt, today, uid, toast, parseValue} from '../util.js';
 import {ferryPrice, FERRY_HIGH_M} from '../calc.js';
@@ -34,14 +35,27 @@ const source = x => x.source
   ? html`Fuente ${x.source_type}: ${link(x.url, x.source_name)} · consultado ${x.consulted} · fiabilidad ${x.reliability || '—'}`
   : 'Sin fuente todavía';
 
+/** Ficha de un ferri, con su aviso de dato dudoso o, si no lo hay, su «Avisar» junto a la fuente. */
+function ferryCard(f) {
+  const name = `${place(f.from)?.name} ⇄ ${place(f.to)?.name}`, about = {...f, label: 'Ferri ' + name}, doubtful = doubtNote(about);
+  return html`<div class="card"><b>${name}</b> ${badge(f.status)}
+    <p class="small">${f.operators} · ${f.hours ? fmt(f.hours, 1) + ' h' : 'duración pendiente'} · ${f.frequency} · autocaravana ${f.price_camper_from_eur ? `desde ${f.price_camper_from_eur} €` : 'precio pendiente'}${f.price_high_eur ? ` · vehículo alto (> ${fmt(FERRY_HIGH_M, 1)} m) hasta ${f.high_max_len} m: ${f.price_high_eur} €` : ''}</p>
+    ${ferryForVehicle(f)}${doubtful}${f.price_high_eur != null && doubt({reliability: f.high_reliability}) ? html`<div class="warn">Tarifa de vehículo alto dudosa: ${doubt({reliability: f.high_reliability})}. Pide cotización.</div>` : ''}
+    <p class="small">${f.notes}</p><p class="small muted src">Fuente ${f.source_type}: ${link(f.url, f.source_name)}${f.high_url ? html` · Vehículo alto: ${link(f.high_url, f.high_source)} (${f.high_basis})` : ''}${f.freight ? html` · Tope de carga: ${link(f.freight.url, 'tarifa de mercancías GNV desde ' + f.freight.valid_from)}` : ''} ${doubtful ? '' : feedbackBtn('⚑ Avisar', 'dato', aboutData(about))}</p>
+    <details><summary class="small">Editar ferri</summary><div class="row" data-ferry="${f.id}">
+      ${field('operators', 'Navieras', f.operators, 'text')}${field('price_camper_from_eur', 'Precio un sentido (€)', f.price_camper_from_eur)}${field('ref_len', 'Para vehículo de (m de largo)', f.ref_len)}${field('price_high_eur', 'Vehículo alto (€)', f.price_high_eur)}${field('high_max_len', 'Alto, hasta (m de largo)', f.high_max_len)}${field('hours', 'Duración (h)', f.hours)}
+      ${field('frequency', 'Frecuencia', f.frequency, 'text')}${field('season', 'Temporada', f.season, 'text')}${field('notes', 'Notas', f.notes, 'text')}
+      <button class="sm" data-act="ferrySave">Guardar</button>${S.edit.ferries[f.id] ? html`<button class="sm" data-act="ferryReset">Volver al original</button>` : ''}</div></details></div>`;
+}
+
 function dataCard(x) {
-  const d = datum(x.id) || x, ov = S.overrides[x.id];
+  const d = datum(x.id) || x, ov = S.overrides[x.id], doubtful = doubtNote(d); // el aviso de dato dudoso ya trae su «Avisar»
   return html`<div class="card">
     <div class="row spread"><b>${x.label}</b>${badge(d.status)}</div>
     <div class="big">${showValue(d, x)}</div>
-    ${doubtNote(d)}
+    ${doubtful}
     ${d.notes ? html`<p class="small">${d.notes}</p>` : ''}
-    <p class="small muted src">${source(x)}</p>
+    <p class="small muted src">${source(x)} ${doubtful ? '' : feedbackBtn('⚑ Avisar', 'dato', aboutData({...d, label: x.label}))}</p>
     <details><summary class="small">Corregir con dato propio</summary><div class="row" data-id="${x.id}">
       ${field('value', 'Nuevo valor', ov?.value, 'text')}${field('note', 'De dónde sale', ov?.note, 'text')}
       <button class="sm" data-act="ovSave">Guardar</button>${ov ? html`<button class="sm" data-act="ovReset">Volver al dato base</button>` : ''}
@@ -94,14 +108,7 @@ export function view() {
     ${field('status', 'Estado', 'abierta', 'select', BORDER_STATES)}${field('notes', 'Notas y fuente', '', 'text')}<button class="sm pri" data-act="borderAdd" data-c="${c}">Añadir</button></div></details>
 
   <h2>Ferris ${hq('paises.ferris')}</h2>
-  ${ferries.length ? ferries.map(f => html`<div class="card"><b>${place(f.from)?.name} ⇄ ${place(f.to)?.name}</b> ${badge(f.status)}
-    <p class="small">${f.operators} · ${f.hours ? fmt(f.hours, 1) + ' h' : 'duración pendiente'} · ${f.frequency} · autocaravana ${f.price_camper_from_eur ? `desde ${f.price_camper_from_eur} €` : 'precio pendiente'}${f.price_high_eur ? ` · vehículo alto (> ${fmt(FERRY_HIGH_M, 1)} m) hasta ${f.high_max_len} m: ${f.price_high_eur} €` : ''}</p>
-    ${ferryForVehicle(f)}${doubtNote(f)}${f.price_high_eur != null && doubt({reliability: f.high_reliability}) ? html`<div class="warn">Tarifa de vehículo alto dudosa: ${doubt({reliability: f.high_reliability})}. Pide cotización.</div>` : ''}
-    <p class="small">${f.notes}</p><p class="small muted src">Fuente ${f.source_type}: ${link(f.url, f.source_name)}${f.high_url ? html` · Vehículo alto: ${link(f.high_url, f.high_source)} (${f.high_basis})` : ''}${f.freight ? html` · Tope de carga: ${link(f.freight.url, 'tarifa de mercancías GNV desde ' + f.freight.valid_from)}` : ''}</p>
-    <details><summary class="small">Editar ferri</summary><div class="row" data-ferry="${f.id}">
-      ${field('operators', 'Navieras', f.operators, 'text')}${field('price_camper_from_eur', 'Precio un sentido (€)', f.price_camper_from_eur)}${field('ref_len', 'Para vehículo de (m de largo)', f.ref_len)}${field('price_high_eur', 'Vehículo alto (€)', f.price_high_eur)}${field('high_max_len', 'Alto, hasta (m de largo)', f.high_max_len)}${field('hours', 'Duración (h)', f.hours)}
-      ${field('frequency', 'Frecuencia', f.frequency, 'text')}${field('season', 'Temporada', f.season, 'text')}${field('notes', 'Notas', f.notes, 'text')}
-      <button class="sm" data-act="ferrySave">Guardar</button>${S.edit.ferries[f.id] ? html`<button class="sm" data-act="ferryReset">Volver al original</button>` : ''}</div></details></div>`) : html`<p class="muted">Sin ferris registrados.</p>`}
+  ${ferries.length ? ferries.map(ferryCard) : html`<p class="muted">Sin ferris registrados.</p>`}
   <details class="card"><summary>Añadir ferri</summary><div class="row" id="nf">
     <div><label for="nf_from">Puerto de salida</label><select id="nf_from" data-k="from">${placeOptions(null, ports)}</select></div>
     <div><label for="nf_to">Puerto de llegada</label><select id="nf_to" data-k="to">${placeOptions(null, ports)}</select></div>

@@ -18,7 +18,7 @@ export function logError(err, where = '', show = true) {
   const list = errorLog();
   list.push({t: new Date().toISOString(), where, msg: err?.name && err.name !== 'Error' ? `${err.name}: ${msg}` : msg});
   try { localStorage.setItem(KEY, JSON.stringify(list.slice(-MAX))); } catch { /* sin almacenamiento */ }
-  if (show) toast(typeof show === 'string' ? show : `⚠ Algo ha fallado (${msg}). Queda apuntado en Ajustes › Datos en el móvil.`);
+  if (show) toast(typeof show === 'string' ? show : `⚠ Algo ha fallado (${msg}). Queda apuntado en Ajustes › Datos en el móvil.`, {kind: 'fallo', about: where, label: 'Avisar'});
 }
 
 /** Aviso al fallar el guardado: lo más grave, porque el usuario cree que sus datos están a salvo. */

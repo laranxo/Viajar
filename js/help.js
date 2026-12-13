@@ -1,6 +1,8 @@
 // Ayuda de cada pantalla (qué es, cómo se usa y trucos), en la ventana del «?» de la cabecera, y ventana del «?» de cada bloque.
 import {html} from './html.js';
 import {item, itemContent} from './helpitems.js';
+import {showPanel} from './panel.js';
+import {feedbackLine} from './feedback.js';
 
 /** Por pestaña: título, para qué sirve, pasos y consejos; tour = tutorial relacionado (ver tour.js). */
 export const HELP = {
@@ -106,13 +108,13 @@ export const HELP = {
   },
   ajustes: {
     what: 'Cómo se ve y se comporta la app: apariencia, valores de cálculo, servicios en línea, copias de seguridad, instalación y versión.',
-    steps: ['«Apariencia»: modo claro, oscuro o como el sistema del móvil; se guarda en este móvil.', '«Cálculos»: tipo de cambio oficial o paralelo, y los precios que se usan cuando falta el dato de un país.', '«Servicios en línea»: pega la clave gratuita de OpenRouteService para la ruta de camión; la tabla dice qué servicio respondió y cuándo, o el error, y «Probar conexiones ahora» los prueba todos. «Dirección de los mapas propios» se deja vacía salvo que los mapas cambien de sitio.', 'Descarga una copia de seguridad antes de viajar y de vez en cuando («con fotos» incluye las de los tickets). Si cambias de móvil, usa «Restaurar copia»: lo que había se guarda aparte y «Deshacer» lo recupera. La copia no lleva la clave de OpenRouteService.', '«Datos en el móvil»: si los datos están protegidos frente a borrados por falta de espacio, cuánto ocupan y los errores apuntados (para copiarlos y enviarlos si algo falla).', 'Versión nueva de la app: se descarga sola con conexión, pero no se instala hasta que pulsas «Actualizar» en el aviso. En «Acerca de» ves tu versión y puedes «Buscar actualizaciones».'],
+    steps: ['«Apariencia»: modo claro, oscuro o como el sistema del móvil; se guarda en este móvil.', '«Cálculos»: tipo de cambio oficial o paralelo, y los precios que se usan cuando falta el dato de un país.', '«Servicios en línea»: pega la clave gratuita de OpenRouteService para la ruta de camión; la tabla dice qué servicio respondió y cuándo, o el error, y «Probar conexiones ahora» los prueba todos. «Dirección de los mapas propios» se deja vacía salvo que los mapas cambien de sitio.', 'Descarga una copia de seguridad antes de viajar y de vez en cuando («con fotos» incluye las de los tickets). Si cambias de móvil, usa «Restaurar copia»: lo que había se guarda aparte y «Deshacer» lo recupera. La copia no lleva la clave de OpenRouteService.', '«Datos en el móvil»: si los datos están protegidos frente a borrados por falta de espacio, cuánto ocupan y los errores apuntados; «Avisar del fallo» los manda con tu mensaje.', 'Versión nueva de la app: se descarga sola con conexión, pero no se instala hasta que pulsas «Actualizar» en el aviso. En «Acerca de» ves tu versión y puedes «Buscar actualizaciones».', '¿Una idea, algo que falla o un dato mal? «💡 Sugerir o avisar de un fallo», en «Acerca de», lo envía por correo o al foro. También está al final de cada ayuda «?», en los datos de Países y en los avisos de error.'],
     tips: ['La copia guarda vehículos, escenarios, diario, gastos, papeles y tus correcciones de datos.', 'El tipo de cambio paralelo solo cambia algo en los países que lo tienen en la base (Argelia, Libia).'],
     tour: 'datos'
   },
   foro: {
     what: 'Foro de la comunidad de viajeros: noticias de la ruta (fronteras, pistas, gasóleo), opiniones e ideas para la app. Necesita conexión.',
-    steps: ['Desde cualquier pantalla, el botón 💬 de arriba trae aquí.', 'Mira los últimos temas aquí mismo; toca uno para leerlo en el foro.', 'Para escribir, toca «Abrir el foro» y crea una cuenta gratuita. Se abre el foro completo (leer, responder, crear temas, avisos y, si administras, su panel); con la app instalada sale encima de ella y se vuelve con ✕.', '«＋ Tema nuevo» abre directamente el formulario de tema nuevo.', 'En Fronteras, Países, Mantenimiento, Mapa (sitios útiles), Diario y Ajustes hay un enlace 💬 a la categoría del foro de ese tema.'],
+    steps: ['Desde cualquier pantalla, el botón 💬 de arriba trae aquí.', 'Mira los últimos temas aquí mismo; toca uno para leerlo en el foro.', 'Para escribir, toca «Abrir el foro» y crea una cuenta gratuita. Se abre el foro completo (leer, responder, crear temas, avisos y, si administras, su panel); con la app instalada sale encima de ella y se vuelve con ✕.', '«＋ Tema nuevo» abre directamente el formulario de tema nuevo.', 'En Fronteras, Países, Mantenimiento, Mapa (sitios útiles) y Diario hay un enlace 💬 a la categoría del foro de ese tema.', 'Para una idea para la app o un fallo, «💡 Sugerir o avisar» deja elegir entre el foro (público) y el correo (privado).'],
     tips: ['Lo que escribes en el foro es público y lo guarda el servicio del foro (Discourse), no esta app: no pongas datos personales ni dónde duermes si no quieres que se sepa.', 'Lee las normas antes de publicar; un mensaje que las incumpla se denuncia con la bandera del propio mensaje.', 'Sin conexión la pestaña solo avisa: el foro no se guarda en el móvil.']
   },
   guia: null,
@@ -129,41 +131,29 @@ export function helpContent(tab) {
     <p class="small muted">Cada bloque de la pantalla tiene su propio <b>?</b> con qué es y cómo se usa.</p>
     <div class="row">${h?.tour ? html`<button class="sm pri" data-help="tour" data-t="${h.tour}">▶ Ver tutorial</button>` : ''}
       <a class="btn sm" href="#ayuda" data-help="close" data-goto="ay-${tab}">📖 Ayuda completa</a>
-      <a class="btn sm" href="#guia" data-help="close">Guía y tutoriales</a><button class="sm" data-help="close">Cerrar</button></div>`;
+      <a class="btn sm" href="#guia" data-help="close">Guía y tutoriales</a><button class="sm" data-help="close">Cerrar</button></div>
+    ${feedbackLine()}`;
 }
 
 /** Punto de la Ayuda completa al que ir al abrirla (id de su ancla), o null. */
 export const helpTarget = {id: null};
 
-/** Ventana de ayuda sobre la pantalla. onTour(nombre) arranca un tutorial. Se cierra tocando fuera, un botón o Esc. */
-function showPanel(content, onTour) {
-  document.getElementById('helpPanel')?.remove();
-  const o = document.createElement('div'), back = document.activeElement;
-  o.id = 'helpPanel';
-  o.setAttribute('role', 'dialog');
-  o.setAttribute('aria-modal', 'true');
-  o.innerHTML = `<div class="help-box" tabindex="-1">${content}</div>`;
-  const close = () => { o.remove(); removeEventListener('keydown', esc); back?.focus?.(); };
-  const esc = e => { if (e.key === 'Escape') close(); };
-  o.addEventListener('click', e => {
-    const b = e.target.closest('[data-help]');
-    if (b?.dataset.goto) { // a la Ayuda completa, en el punto de este bloque o pantalla
-      if (location.hash === '#ayuda') { e.preventDefault(); document.getElementById(b.dataset.goto)?.scrollIntoView(); }
-      else helpTarget.id = b.dataset.goto;
-    }
-    if (e.target === o || b) close();
-    if (b?.dataset.help === 'tour') onTour(b.dataset.t);
-  });
-  addEventListener('keydown', esc);
-  document.body.appendChild(o);
-  o.firstChild.focus();
+/** Ventana de ayuda: los enlaces a la Ayuda completa la abren en el punto de este bloque o pantalla. */
+function showHelp(content, onTour) {
+  showPanel(content, onTour);
+  document.getElementById('helpPanel').addEventListener('click', e => {
+    const b = e.target.closest('[data-goto]');
+    if (!b) return;
+    if (location.hash === '#ayuda') { e.preventDefault(); document.getElementById(b.dataset.goto)?.scrollIntoView(); }
+    else helpTarget.id = b.dataset.goto;
+  }, true);
 }
 
 /** Abre la ayuda de la pantalla actual. */
-export const openHelp = (tab, onTour) => showPanel(String(helpContent(tab)), onTour);
+export const openHelp = (tab, onTour) => showHelp(String(helpContent(tab)), onTour);
 
 /** Abre la ayuda de un bloque (botón «?» con data-hq). */
 export function openItem(id) {
   const x = item(id);
-  if (x) showPanel(String(itemContent(x)));
+  if (x) showHelp(String(itemContent(x)));
 }

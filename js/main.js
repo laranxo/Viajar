@@ -28,6 +28,7 @@ import * as foro from './views/foro.js';
 import * as fronteras from './views/fronteras.js';
 import * as ayuda from './views/ayuda.js';
 import {openHelp, openItem} from './help.js';
+import {openFeedback} from './feedback.js';
 import {refreshTour, tourActive, startTour} from './tour.js';
 import {html} from './html.js';
 import {initTheme} from './theme.js';
@@ -127,6 +128,11 @@ async function start() {
     e.preventDefault(); e.stopPropagation();
     openItem(b.dataset.hq);
   }, true);
+  // «💡 Sugerir o avisar» (data-fb): en pantallas, ventanas de ayuda y avisos. Tras el cierre de la ventana de la que sale.
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-fb]');
+    if (b) openFeedback(b.dataset.fb, b.dataset.about || '');
+  });
   const inst = $('#instBtn');
   // En iPhone no hay diálogo de instalación: el botón lleva a los pasos de Ajustes › Instalar en el móvil.
   const iosHelp = isIOS() && !isInstalled();
