@@ -1,4 +1,4 @@
-// Datos y fiabilidad: estado de la base, actualización, pendientes, desactualizados e histórico.
+// Fuentes y fiabilidad de los datos: estado de la base, actualización, pendientes, desactualizados e histórico.
 import {html} from '../html.js';
 import {S, DB, datum, cname} from '../model.js';
 import {updateAll} from '../online.js';
@@ -20,7 +20,7 @@ export function view() {
     ...S.dbHistory.slice(-60).map(h => ({date: h.date, what: h.id, from: h.from, to: h.to})),
     ...S.live.fxHistory.slice(-60).map(h => ({date: h.date, what: 'Cambio ' + h.cur, from: fmt(h.from, 4), to: fmt(h.to, 4)}))
   ].sort((a, b) => b.date.localeCompare(a.date));
-  return html`<h1>Datos y fiabilidad</h1>
+  return html`<h1>Fuentes y fiabilidad</h1>
   <div class="kpis">${['confirmado', 'estimado', 'contradictorio', 'pendiente', 'usuario'].map(s => kpi(count[s] || 0, badge(s)))}${kpi(old.length, 'desactualizados')}</div>
   <div class="card">
     <p>Base de datos <b>${DB.meta.version}</b> (${DB.meta.region}). Última actualización con conexión: <b>${S.live.lastUpdate ? new Date(S.live.lastUpdate).toLocaleString('es-ES') : 'nunca'}</b>.</p>

@@ -100,7 +100,7 @@ export const HELP = {
   datos: {
     what: 'Estado de la base de datos, actualización con conexión, datos pendientes, desactualizados e histórico de cambios.',
     steps: ['Pulsa «Actualizar ahora» con conexión para traer divisas, km reales, gasolineras y la última base de datos.', 'Revisa «Pendientes de investigar» y «Desactualizados» antes de salir.'],
-    tips: ['Desactualizados = datos más viejos de lo recomendable (7 días para divisas, 30 para combustible, 180 para el resto).', 'Copias de seguridad, conexiones, apariencia y versión de la app están en Ajustes.'],
+    tips: ['Desactualizados = datos más viejos de lo recomendable (7 días para divisas, 30 para combustible, 180 para el resto).', 'Copias de seguridad, conexiones, apariencia y versión de la app están en Ajustes (⚙️ arriba a la derecha).'],
     tour: 'datos'
   },
   ajustes: {
