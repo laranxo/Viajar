@@ -5,7 +5,7 @@ name: Clima
 on:
   workflow_dispatch:
   push:
-    paths: ['tools/clima.py', '.github/workflows/clima.yml']
+    paths: ['tools/clima.py', 'tools/estaciones.py', '.github/workflows/clima.yml']
 permissions:
   contents: write
 concurrency: clima-${{ github.ref }}
