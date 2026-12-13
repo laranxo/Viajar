@@ -225,7 +225,7 @@ try {
       await page.selectOption('#e_cat', 'combustible'); await page.fill('#e_amt', '100');
       if (!await page.isVisible('#e_l')) await page.click('details.fx summary');
       await page.fill('#e_l', String(l));
-      await page.fill('#e_odo', String(odo)); await page.selectOption('#e_ter', t); await page.click('#exf button.pri'); await page.waitForTimeout(400);
+      await page.fill('#e_odo', String(odo)); await page.selectOption('#e_full', '1'); await page.selectOption('#e_ter', t); await page.click('#exf button.pri'); await page.waitForTimeout(400);
     }
     await go('combustible');
     assert.match((await page.textContent('main')).replace(/\s+/g, ' '), /22,0 l\/100/);
@@ -533,7 +533,7 @@ try {
     assert.equal(days.length, 1); assert.equal(days[0].place.name, 'Camping Dos');
     assert.equal(await page.textContent('#hf button.pri'), 'Actualizar día');
     const main = await page.textContent('main');
-    assert.match(main, /Medias del viaje/); assert.match(main, /media por día/); assert.match(main, /Previsto\/día/);
+    assert.match(main, /Medias del viaje/); assert.match(main, /día a día por día/); assert.match(main, /Previsto\/día/);
     await go('diario');
     assert.match(await page.textContent('main'), /Día a día \(\d+\)/);
     await go('gastos');
@@ -554,6 +554,7 @@ try {
     assert.ok(await page.isVisible('#q_l')); assert.equal(await page.getAttribute('.chip[data-fuel]', 'aria-expanded'), 'true');
     assert.equal(await page.evaluate(() => document.activeElement.id), 'q_l', 'el cursor va a los litros');
     await page.fill('#q_l', '80.5'); await page.fill('#q_odo', '301000');
+    assert.equal(await page.inputValue('#q_full'), '0', '«lleno» solo si lo marcas'); await page.selectOption('#q_full', '1');
     await page.click('#q_fuel button.pri'); await page.waitForTimeout(400);
     const e = (await fuel()).at(-1);
     assert.equal((await fuel()).length, before + 1);
