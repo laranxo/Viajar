@@ -44,7 +44,30 @@ export function defaultMaint(plan = 'H') {
   }))};
 }
 /** Mantenimiento vacío para un vehículo que no es un Eurocargo. */
-export const emptyMaint = () => ({odo: null, odoDate: '', plan: '', sulphur: false, tasks: []});
+const emptyMaint = () => ({odo: null, odoDate: '', plan: '', sulphur: false, tasks: []});
+
+/**
+ * Planes orientativos por tipo para quien no tiene el manual a mano. Son intervalos habituales supuestos, no del
+ * fabricante (lo dice cada tarea): hay que cambiarlos por los del manual. [id, nombre, km, meses].
+ */
+export const GENERIC_SRC = 'Plan orientativo: intervalo habitual supuesto, no del fabricante. Pon el de tu manual';
+const CAR = [['aceite', 'Aceite y filtro de aceite', 15000, 12], ['aire', 'Filtro de aire', 30000, 24], ['combustible', 'Filtro de combustible', 30000, 24],
+  ['frenosRev', 'Revisar pastillas y discos de freno', 20000, 12], ['frenos', 'Líquido de frenos', null, 24], ['refrigerante', 'Líquido refrigerante', 60000, 48],
+  ['distribucion', 'Correa de distribución (si la lleva)', 120000, 60], ['neumaticos', 'Neumáticos: presión, desgaste y la rueda de repuesto', 5000, null]];
+export const GENERIC = {
+  coche: CAR,
+  furgoneta: [...CAR, ['celula', 'Estanqueidad de la célula (juntas y claraboyas)', null, 12], ['gas', 'Instalación de gas: revisión y caducidad del latiguillo', null, 24]],
+  caravana: [...CAR, ['remolque', 'Caravana: rodamientos, frenos de inercia y enganche', 10000, 12], ['neumCaravana', 'Caravana: edad de los neumáticos (cambiar aunque no estén gastados)', null, 72],
+    ['celula', 'Estanqueidad de la caravana', null, 12], ['gas', 'Instalación de gas: revisión y caducidad del latiguillo', null, 24]],
+  moto: [['aceite', 'Aceite y filtro de aceite', 6000, 12], ['cadena', 'Cadena: limpiar, engrasar y tensar', 600, null], ['transmision', 'Kit de transmisión (cadena, piñón y corona)', 25000, null],
+    ['aire', 'Filtro de aire (más a menudo con polvo)', 12000, 24], ['bujias', 'Bujías', 12000, null], ['frenos', 'Líquido de frenos', null, 24],
+    ['pastillas', 'Revisar pastillas de freno', 6000, null], ['neumaticos', 'Neumáticos: presión y desgaste', 1000, null], ['valvulas', 'Reglaje de válvulas', 24000, null]]
+};
+GENERIC.autocaravana = GENERIC.furgoneta;
+GENERIC.todoterreno = [...CAR, ['diferenciales', 'Aceite de diferenciales y reductora', 60000, null]];
+/** Plan orientativo de un tipo de vehículo (vacío si no hay, como el camión, que tiene el plan del manual Iveco). */
+export const genericMaint = type => ({...emptyMaint(), plan: GENERIC[type] ? 'generico' : '',
+  tasks: (GENERIC[type] || []).map(([id, name, every, months]) => ({id, name, every, months, lastKm: null, lastDate: '', parts: '', src: GENERIC_SRC}))});
 
 /** Cambia el plan: recalcula los intervalos de las tareas del manual (las tuyas no se tocan). */
 export function applyPlan(m, plan) {
