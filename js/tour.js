@@ -1,5 +1,6 @@
 // Tutoriales guiados: van de pestaña en pestaña resaltando cada control con una explicación.
 // Si un control no está en pantalla (p. ej. aún no hay paradas en el mapa), el paso se muestra centrado.
+// La burbuja va abajo (o arriba) y la página se desplaza para que el control quede a la vista: cabe en vertical y horizontal.
 
 /** Cada paso: tab (pestaña), sel (selector CSS del control, opcional), text. */
 export const TUTORIALS = {
@@ -87,6 +88,7 @@ function end() {
   state = null;
   document.getElementById('tour')?.remove();
   document.querySelector('.tour-hl')?.classList.remove('tour-hl');
+  removeEventListener('resize', refreshTour);
 }
 
 function show() {
@@ -104,6 +106,7 @@ function show() {
       else if (a === 'next') { if (state.i < TUTORIALS[state.name].steps.length - 1) { state.i++; show(); } else end(); }
     });
     document.body.appendChild(box);
+    addEventListener('resize', refreshTour); // al girar el móvil o cambiar la barra del navegador, recolocar
   }
   const last = state.i === t.steps.length - 1;
   box.innerHTML = '';
@@ -119,19 +122,47 @@ function show() {
   refreshTour();
 }
 
+const GAP = 10; // separación entre la burbuja, el control y los bordes
+
+/**
+ * Franja libre de la pantalla: entre lo fijo de arriba (zona segura y, si la cabecera va pegada, lo que muestra al
+ * subir; se reserva aunque ahora esté escondida, porque al desplazar puede volver) y el menú de abajo.
+ */
+function freeBand() {
+  const css = getComputedStyle(document.documentElement), hdr = document.querySelector('header'), hcs = hdr && getComputedStyle(hdr);
+  const head = hcs && /fixed|sticky/.test(hcs.position) ? (parseFloat(hcs.top) || 0) + hdr.offsetHeight : 0;
+  const secs = document.getElementById('secs')?.getBoundingClientRect();
+  return {top: Math.max(parseFloat(css.scrollPaddingTop) || 0, head) + GAP,
+    bottom: (secs?.height && secs.top < innerHeight ? secs.top : innerHeight) - GAP};
+}
+
+/**
+ * Coloca la burbuja pegada abajo (o arriba) de la franja libre y desplaza la página para que el control quede en el
+ * hueco que deja: centrado si cabe y, si es más alto, se ve su principio. Así nunca tapa el control ni sale de la
+ * pantalla; si el texto no cabe, la burbuja tiene su propia barra de desplazamiento.
+ */
 function place() {
   if (!state) return;
   const st = TUTORIALS[state.name].steps[state.i], box = document.getElementById('tour');
   document.querySelector('.tour-hl')?.classList.remove('tour-hl');
-  const el = st.sel ? [...document.querySelectorAll(st.sel)].find(e => e.offsetParent !== null) : null;
-  box.classList.toggle('center', !el);
-  if (!el) { box.style.top = ''; return; }
+  const isFixed = e => getComputedStyle(e).position === 'fixed';
+  const el = st.sel ? [...document.querySelectorAll(st.sel)].find(e => e.offsetParent !== null || isFixed(e)) : null;
+  const {top: T, bottom: B} = freeBand();
+  box.style.maxHeight = Math.round((B - T) * .6) + 'px'; // deja al menos el 40 % para el control; el texto largo se desplaza dentro
+  const h = box.offsetHeight, Z = B - T - h - GAP; // Z: alto del hueco para el control
+  const at = y => { box.style.top = Math.max(T, Math.min(y, B - h)) + 'px'; };
+  if (!el) return at((T + B - h) / 2);
   el.classList.add('tour-hl');
-  el.scrollIntoView({block: 'center'});
-  // burbuja abajo si el control está en la mitad superior, arriba si está en la inferior
-  setTimeout(() => {
-    const r = el.getBoundingClientRect(), h = box.offsetHeight, below = r.top < innerHeight / 2;
-    const want = below ? r.bottom + 10 : r.top - h - 10;
-    box.style.top = Math.max(8, Math.min(innerHeight - h - 8, want)) + 'px'; // siempre dentro de la pantalla
-  }, 120);
+  const r = el.getBoundingClientRect();
+  if (isFixed(el)) return at(r.top + r.height / 2 > (T + B) / 2 ? T : B - h); // no se mueve con la página: al lado contrario
+  el.scrollIntoView({block: 'nearest', inline: 'nearest'}); // contenedores con desplazamiento propio (tablas anchas)
+  // hueco que deja la burbuja abajo (a mano del pulgar) o arriba; covered: px del control que quedan fuera del hueco
+  const down = {y: B - h, from: T}, up = {y: T, from: T + h + GAP};
+  const covered = d => { const q = el.getBoundingClientRect(), end = q.top + Math.min(q.height, Z); return Math.max(0, d.from - q.top) + Math.max(0, end - (d.from + Z)); };
+  const aim = d => { const q = el.getBoundingClientRect(); scrollBy({top: q.top - d.from - Math.max(0, (Z - q.height) / 2), behavior: 'instant'}); return covered(d); };
+  // al principio o al final de la página puede no desplazarse lo bastante: entonces se prueba arriba
+  let best = down;
+  const miss = aim(down);
+  if (miss) { if (aim(up) < miss) best = up; else aim(down); }
+  at(best.y);
 }
