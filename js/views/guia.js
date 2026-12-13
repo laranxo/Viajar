@@ -13,7 +13,8 @@ const CHAPTERS = [
     <p>En <b>iPhone o iPad</b>: ábrela en Safari → <b>Compartir</b> (en iOS 26, dentro de ⋯) → <b>Añadir a pantalla de inicio</b> → <b>Añadir</b>. Instálala: en Safari sin instalar, iOS borra los datos si pasas 7 días sin abrirla.</p>
     <p>Ábrela una vez con conexión: guarda todo y desde entonces funciona sin cobertura (salvo el mapa callejero, el buscador y el cálculo de rutas).</p>`, links: [['ajustes', 'Estado de la instalación']]},
   {t: '1b. Moverse por la app', body: html`
-    <p>Abajo hay 5 secciones, una por funcionalidad: <b>Ruta</b> (Panel, Mapa, Ruta, Escenarios, Calendario), <b>Viaje</b> (En ruta, Diario, Fronteras, Papeles), <b>Dinero</b> (Presupuesto previsto y Gastos reales), <b>Vehículo</b> (Vehículo, Combustible, Mantenimiento) y <b>Datos</b> (Países, Datos, Guía, Foro, Ajustes). Arriba salen las pantallas de la sección; cada sección recuerda la última que abriste. El botón 💬 de la cabecera lleva al foro de la comunidad.</p>
+    <p>Abajo hay 5 secciones, una por funcionalidad: <b>Ruta</b> (Panel, Mapa, Ruta, Calendario, Escenarios), <b>Viaje</b> (Hoy, En ruta, Diario, Fronteras, Papeles), <b>Dinero</b> (Presupuesto previsto y Gastos reales), <b>Vehículo</b> (Vehículo, Combustible, Mantenimiento) y <b>Países</b> (Países y Fuentes de los datos). Arriba salen las pantallas de la sección; cada sección recuerda la última que abriste.</p>
+    <p>A la derecha de la cabecera: 💬 el foro de la comunidad, ⚙️ los Ajustes y, la última, <b>?</b> la ayuda de la pantalla en la que estés, desde la que se llega a esta guía.</p>
     <p><b>Diario</b> (en Viaje): un diario por viaje con los km de cada día, dónde dormís, gastos e ingresos, gráficos configurables y exportación a Excel y GPX.</p>
     <p>Durante el viaje, <b>En ruta</b> es la pantalla del día: pulsa «Llegué ▶» en cada parada y te dice si llegas a la próxima gasolinera segura, la próxima frontera y el mantenimiento que toca.</p>`, links: [['enruta', 'Ir a En ruta']]},
   {t: '2. Configurar el vehículo', body: html`
@@ -41,13 +42,13 @@ const CHAPTERS = [
     <p>En <b>Países</b> cada dato lleva fuente, enlace, fecha, tipo de fuente y estado. Si tienes un dato mejor (un precio que has pagado, una frontera que ha cambiado), corrígelo: queda como «usuario» y el original se guarda.</p>
     <p><b>Seguridad:</b> cada país resume la recomendación de viaje del Ministerio de Asuntos Exteriores (MAEC) por zonas, con la fecha de la ficha y el enlace. La base se revisa cada mes; si el MAEC cambia una ficha, el Panel avisa hasta que la marques como vista.</p>`, links: [['paises', 'Ir a Países']], tour: 'paises'},
   {t: '8. Antes de salir', body: html`
-    <ol><li>Con conexión, en Datos, pulsa <b>«Actualizar ahora»</b>: divisas, km reales, gasolineras de OpenStreetMap y la última base de datos.</li>
+    <ol><li>Con conexión, en Fuentes (sección Países), pulsa <b>«Actualizar ahora»</b>: divisas, km reales, gasolineras de OpenStreetMap y la última base de datos.</li>
     <li>En Mapa › «Mapa propio sin conexión», descarga los países del viaje; para navegar giro a giro, descarga también sus mapas en OsmAnd.</li>
     <li>Exporta la ruta a <b>GPX</b> (formato estándar de rutas) e impórtala en OsmAnd para navegar sin conexión.</li>
     <li>En <b>Ajustes</b>, descarga una <b>copia de seguridad</b>.</li>
-    <li>Revisa los avisos del Panel y la lista de datos pendientes en Datos.</li>
+    <li>Revisa los avisos del Panel y la lista de datos pendientes en Fuentes.</li>
     <li>En <b>Papeles</b>, pon las caducidades y fotos de pasaportes, permisos, seguro y Carta Verde.</li>
-    <li>En Ajustes › Servicios en línea, pulsa «Probar conexiones ahora» para ver que todo responde.</li></ol>`, links: [['datos', 'Ir a Datos'], ['ajustes', 'Ir a Ajustes'], ['mapa', 'Ir a Mapa']], tour: 'datos'},
+    <li>En Ajustes › Servicios en línea, pulsa «Probar conexiones ahora» para ver que todo responde.</li></ol>`, links: [['datos', 'Ir a Fuentes'], ['ajustes', 'Ir a Ajustes'], ['mapa', 'Ir a Mapa']], tour: 'datos'},
   {t: '9. Durante el viaje', body: html`
     <p>Antes de cada frontera abre <b>Fronteras</b>: tienes la lista de trámites (policía, aduana, seguro, dinero) para ir marcando.</p>
     <p>Apunta cada gasto en <b>Gastos</b> en moneda local (con los litros si es combustible). Verás el gasto real por día, la previsión final y la desviación. Cuando tengas cobertura, la app actualiza sola cambios y datos.</p>`, links: [['fronteras', 'Ir a Fronteras'], ['gastos', 'Ir a Gastos']], tour: 'gastos'},

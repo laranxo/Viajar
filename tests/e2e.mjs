@@ -60,7 +60,7 @@ const ok = (name, fn) => fn().then(() => console.log('✓', name), e => { consol
 
 try {
   await go('panel');
-  const tabs = await page.evaluate(async () => (await import('./js/nav.js')).SECTIONS.flatMap(s => s.tabs));
+  const tabs = await page.evaluate(async () => { const n = await import('./js/nav.js'); return [...n.SECTIONS, n.HEADER].flatMap(s => s.tabs); });
 
   await ok('todas las pantallas se pintan sin errores', async () => {
     for (const t of tabs) { await go(t); assert.ok((await page.textContent('main')).length > 50, t); }
@@ -71,6 +71,17 @@ try {
     assert.equal(await page.locator('#secs a').count(), 5);
     await page.click('#secs a:nth-child(4)'); await page.waitForTimeout(300);
     assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Vehículo', 'Combustible', 'Mantenimiento']);
+    // cabecera: escenario, 💬, ⚙️ y la ayuda a la derecha del todo, en una línea a 320 px
+    assert.deepEqual(await page.$$eval('.hdr-r > :not([hidden])', a => a.map(x => x.id)), ['scnSel', 'forumBtn', 'setBtn', 'helpBtn']);
+    await page.setViewportSize({width: 320, height: 640});
+    assert.ok(await page.evaluate(() => { const b = document.querySelector('.bar'); return b.scrollWidth <= b.clientWidth && document.querySelector('#helpBtn').getBoundingClientRect().right <= innerWidth; }), 'cabecera sin desbordar');
+    await page.setViewportSize({width: 400, height: 850});
+    // Ajustes desde ⚙️: el botón se marca, ninguna sección de abajo, y arriba las pantallas de la cabecera
+    await page.click('#setBtn'); await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => location.hash), '#ajustes');
+    assert.ok(await page.locator('#setBtn.on').count());
+    assert.equal(await page.locator('#secs a.on').count(), 0);
+    assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Foro', 'Ajustes', 'Guía']);
   });
 
   await ok('al cambiar de pantalla se abre arriba; al repintar la misma, no se mueve', async () => {
@@ -672,7 +683,7 @@ try {
     await go('panel');
     const real = await page.evaluate(async () => (await import('./js/model.js')).DB.forum.url);
     assert.match(real, /^https:\/\//, 'la base trae la dirección del foro');
-    await setUrl(''); await page.click('#secs a:nth-child(5)'); await page.waitForTimeout(250);
+    await setUrl(''); await go('ajustes');
     assert.ok(!(await page.$$eval('#tabs a', a => a.map(x => x.textContent))).includes('Foro'), 'sin dirección no sale en el menú');
     assert.ok(await page.locator('#forumBtn').isHidden(), 'ni el botón 💬');
     await go('foro'); assert.match(await page.textContent('main'), /todavía no está abierto/);
@@ -682,7 +693,7 @@ try {
     try {
       await setUrl(FORO + '/');
       await page.waitForTimeout(300);
-      assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Países', 'Datos', 'Guía', 'Foro', 'Ajustes']);
+      assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Foro', 'Ajustes', 'Guía']);
       await page.setViewportSize({width: 320, height: 640});
       assert.equal(new Set(await page.$$eval('#tabs a', a => a.map(x => Math.round(x.getBoundingClientRect().top)))).size, 1, 'pestañas en una línea a 320 px');
       await page.setViewportSize({width: 400, height: 850});
