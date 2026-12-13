@@ -1,8 +1,10 @@
 // Calculadora de cambio (en Hoy y en Gastos) y conversión al momento del importe que se está apuntando.
 // Se actualiza sin repintar la pantalla para no cerrar el teclado mientras escribes.
 import {html} from './html.js';
+import {t} from './i18n.js';
 import {hq} from './helpitems.js';
 import {currencies, ccur} from './model.js';
+import {list} from './util.js';
 import {options} from './components.js';
 import {on} from './events.js';
 import {homeCur, convert, cash, rateSource} from './money.js';
@@ -24,7 +26,7 @@ function quickAmounts(from) {
 function result() {
   const {from, to} = st, n = Number(String(st.amt).replace(',', '.')), v = convert(n, from, to, st.country);
   const missing = [from, to].filter(c => convert(1, c, 'EUR', st.country) == null);
-  if (missing.length) return html`<p class="warn">Sin tipo de cambio para ${missing.join(' y ')}: se trae al abrir la app con conexión.</p>`;
+  if (missing.length) return html`<p class="warn">${t('fx.calc.missing', {cur: list(missing)})}</p>`;
   const src = [from, to].map(c => rateSource(c, st.country)).filter(Boolean);
   return html`${st.amt !== '' && v != null ? html`<p class="big">${cash(n, from, 2)} = <b>${cash(v, to, 2)}</b></p>` : ''}
     <div class="fxq">${quickAmounts(from).map(a => html`<div><span>${cash(a, from)}</span><b>${cash(convert(a, from, to, st.country), to, 2)}</b></div>`)}</div>
@@ -41,12 +43,12 @@ export function calcCard(country, key) {
   st.from ||= ccur(country);
   st.to ||= otherThan(st.from);
   const curs = [...new Set([...currencies(), st.from, st.to])].map(c => [c, c]);
-  return html`<details class="card" id="fxcalc" ${st.open ? 'open' : ''}><summary data-act="calcOpen">🧮 Calculadora de cambio ${hq(key)}</summary>
+  return html`<details class="card" id="fxcalc" ${st.open ? 'open' : ''}><summary data-act="calcOpen">🧮 ${t('fx.calc')} ${hq(key)}</summary>
     <div class="row fxrow">
-      <div><label for="cx_amt">Cantidad</label><input type="number" step="any" inputmode="decimal" id="cx_amt" value="${st.amt}" data-in="calc"></div>
-      <div><label for="cx_from">De</label><select id="cx_from" data-ch="calc">${options(curs, st.from)}</select></div>
-      <button type="button" class="sm" data-act="calcSwap" aria-label="Intercambiar las monedas">⇄</button>
-      <div><label for="cx_to">A</label><select id="cx_to" data-ch="calc">${options(curs, st.to)}</select></div>
+      <div><label for="cx_amt">${t('fx.calc.amt')}</label><input type="number" step="any" inputmode="decimal" id="cx_amt" value="${st.amt}" data-in="calc"></div>
+      <div><label for="cx_from">${t('fx.calc.from')}</label><select id="cx_from" data-ch="calc">${options(curs, st.from)}</select></div>
+      <button type="button" class="sm" data-act="calcSwap" aria-label="${t('fx.calc.swap')}">⇄</button>
+      <div><label for="cx_to">${t('fx.calc.to')}</label><select id="cx_to" data-ch="calc">${options(curs, st.to)}</select></div>
     </div>
     <div id="cx_out" aria-live="polite">${result()}</div></details>`;
 }
@@ -57,8 +59,8 @@ on('change', 'calc', readCalc);
 on('click', 'calcOpen', (el, e) => { if (!e?.target?.closest?.('.hq')) st.open = !el.parentElement.open; });
 on('click', 'calcSwap', () => {
   [st.from, st.to] = [st.to, st.from];
-  const f = byId('cx_from'), t = byId('cx_to');
-  if (f && t) { f.value = st.from; t.value = st.to; }
+  const f = byId('cx_from'), to = byId('cx_to');
+  if (f && to) { f.value = st.from; to.value = st.to; }
   refresh();
 });
 
@@ -71,7 +73,7 @@ on('click', 'calcSwap', () => {
 export function convText({amount, cur, rate, country}) {
   if (!(amount > 0)) return '';
   const e = rate > 0 ? amount / rate : convert(amount, cur, 'EUR', country);
-  if (e == null) return `Sin tipo de cambio para ${cur}: se calcula al tener conexión.`;
+  if (e == null) return t('fx.conv.missing', {cur});
   return [...new Set(['EUR', homeCur()])].filter(c => c !== cur)
     .map(c => { const v = c === 'EUR' ? e : convert(e, 'EUR', c); return v == null ? '' : `≈ ${cash(v, c, 2)}`; })
     .filter(Boolean).join(' · ');

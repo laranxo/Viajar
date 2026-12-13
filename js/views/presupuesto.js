@@ -1,5 +1,6 @@
 // Presupuesto: optimista / probable / desfavorable, hipótesis editables, parámetros y desglose por país.
 import {html} from '../html.js';
+import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, CATS, RECURRENT, scn, cname, val, isEurope} from '../model.js';
 import {compute} from '../calc.js';
@@ -9,9 +10,9 @@ import {HYP as HYP_RULES} from '../valid.js';
 import {sum} from '../util.js';
 import {eur} from '../money.js';
 
-const PARAMS = [['maintKm', 'Mantenimiento (€/km)'], ['healthDay', 'Seguro médico por persona y día (€)'], ['bankPct', 'Comisiones bancarias y cambio (%)'],
-  ['contingency', 'Imprevistos fijos (€)'], ['budget', 'Dinero disponible (€)']];
-const HYP = [['fuel', 'Precio combustible ×'], ['life', 'Gastos de vida ×'], ['km', 'Kilómetros ×'], ['extra', 'Extra €']];
+/** Ajustes del cálculo (nombre en bud.p.*) e hipótesis de cada presupuesto (bud.h.*). */
+const PARAMS = ['maintKm', 'healthDay', 'bankPct', 'contingency', 'budget'];
+const HYP = ['fuel', 'life', 'km', 'extra'];
 
 /** Países del viaje donde la Carta Verde puede valer (fuera de la UE): el usuario marca si su póliza los cubre. */
 export const greenCardCountries = visited => visited.filter(c => !isEurope(c) && val(`${c}.seguros.carta_verde`) === true);
@@ -19,33 +20,33 @@ export const greenCardCountries = visited => visited.filter(c => !isEurope(c) &&
 export function view() {
   const sc = scn(), st = S.settings;
   const Rs = {opt: compute(sc, 'opt'), pro: compute(sc, 'pro'), des: compute(sc, 'des')}, R = Rs.pro;
-  return html`<h1>Presupuesto</h1>
+  return html`<h1>${t('nav.tab.presupuesto')}</h1>
   <div class="kpis">
-    ${kpi(eur(R.total), 'probable')}${kpi(eur(R.total / R.occ), 'por persona')}${kpi(eur(R.total / R.totalDays), 'por día')}
-    ${kpi(eur(R.kmTotal ? R.total / R.kmTotal : 0, 2), 'por km')}${kpi(eur(R.recurrent), 'recurrentes')}${kpi(eur(R.punctual), 'puntuales')}
+    ${kpi(eur(R.total), t('bud.k.pro'))}${kpi(eur(R.total / R.occ), t('bud.k.person'))}${kpi(eur(R.total / R.totalDays), t('hoy.avg.perDay'))}
+    ${kpi(eur(R.kmTotal ? R.total / R.kmTotal : 0, 2), t('bud.k.km'))}${kpi(eur(R.recurrent), t('bud.k.rec'))}${kpi(eur(R.punctual), t('bud.k.punct'))}
   </div>
-  <p class="small muted">Total por categoría en las tres hipótesis. ${hq('presupuesto.cifras')} ${hq('presupuesto.tabla')}</p>
-  <div class="scroll"><table><thead><tr><th>Categoría</th><th class="n">Optimista</th><th class="n">Probable</th><th class="n">Desfavorable</th></tr></thead><tbody>
-  ${Object.keys(CATS).map(k => html`<tr><td>${CATS[k]}${RECURRENT.includes(k) ? '' : html` <span class="small muted">(puntual)</span>`}</td><td class="n">${eur(Rs.opt.cost[k])}</td><td class="n"><b>${eur(R.cost[k])}</b></td><td class="n">${eur(Rs.des.cost[k])}</td></tr>`)}
-  <tr><td><b>Total</b></td><td class="n"><b>${eur(Rs.opt.total)}</b></td><td class="n"><b>${eur(R.total)}</b></td><td class="n"><b>${eur(Rs.des.total)}</b></td></tr>
+  <p class="small muted">${t('bud.note')} ${hq('presupuesto.cifras')} ${hq('presupuesto.tabla')}</p>
+  <div class="scroll"><table><thead><tr><th>${t('bud.th.cat')}</th><th class="n">${t('bud.opt')}</th><th class="n">${t('bud.pro')}</th><th class="n">${t('bud.des')}</th></tr></thead><tbody>
+  ${Object.keys(CATS).map(k => html`<tr><td>${CATS[k]}${RECURRENT.includes(k) ? '' : html` <span class="small muted">(${t('bud.punct')})</span>`}</td><td class="n">${eur(Rs.opt.cost[k])}</td><td class="n"><b>${eur(R.cost[k])}</b></td><td class="n">${eur(Rs.des.cost[k])}</td></tr>`)}
+  <tr><td><b>${t('bud.total')}</b></td><td class="n"><b>${eur(Rs.opt.total)}</b></td><td class="n"><b>${eur(R.total)}</b></td><td class="n"><b>${eur(Rs.des.total)}</b></td></tr>
   </tbody></table></div>
-  <h2>Hipótesis de cada presupuesto (tuyas, editables) ${hq('presupuesto.hipotesis')}</h2>
-  <p class="small muted">Multiplicadores sobre el escenario probable; «Extra» es un colchón en euros para averías y retrasos. No son datos: son supuestos que decides tú.</p>
-  ${['opt', 'des'].map(h => html`<div class="card"><h3>${h === 'opt' ? 'Optimista' : 'Desfavorable'}</h3><div class="row">${HYP.map(([k, l]) => field(k, l, st.hyp[h][k], 'number', [], `data-h="${h}" data-ch="hyp"`))}</div></div>`)}
-  <h2>Parámetros generales ${hq('presupuesto.parametros')}</h2>
+  <h2>${t('bud.hyp')} ${hq('presupuesto.hipotesis')}</h2>
+  <p class="small muted">${t('bud.hyp.note')}</p>
+  ${['opt', 'des'].map(h => html`<div class="card"><h3>${t(`bud.${h}`)}</h3><div class="row">${HYP.map(k => field(k, t(`bud.h.${k}`), st.hyp[h][k], 'number', [], `data-h="${h}" data-ch="hyp"`))}</div></div>`)}
+  <h2>${t('bud.params')} ${hq('presupuesto.parametros')}</h2>
   <div class="card row">
-    ${PARAMS.map(([k, l]) => field(k, l, st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}
-    ${greenCardCountries(R.visited).map(c => field('gc' + c, `Mi Carta Verde cubre ${cname(c)} («${c}» no tachado)`, (st.greenCard || []).includes(c) ? '1' : '0', 'select', [['1', 'Sí'], ['0', 'No / no sé']], `data-c="${c}" data-ch="greenCard"`))}
-    ${field('dzEscort', 'Escolta de agencia en Argelia', st.dzEscort ? '1' : '0', 'select', [['1', 'Incluir'], ['0', 'No incluir']], 'data-ch="escort"')}
+    ${PARAMS.map(k => field(k, t(`bud.p.${k}`), st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}
+    ${greenCardCountries(R.visited).map(c => field('gc' + c, t('bud.gc', {c: cname(c), code: c}), (st.greenCard || []).includes(c) ? '1' : '0', 'select', [['1', t('u.yes')], ['0', t('bud.gc.no')]], `data-c="${c}" data-ch="greenCard"`))}
+    ${field('dzEscort', t('bud.escort'), st.dzEscort ? '1' : '0', 'select', [['1', t('bud.escort.yes')], ['0', t('bud.escort.no')]], 'data-ch="escort"')}
   </div>
-  <h2>Por país (probable) ${hq('presupuesto.paises')}</h2>
-  <div class="scroll"><table class="stack"><thead><tr><th>País</th><th class="n">Días</th><th class="n">Total</th><th class="n">Por día</th><th>Mayor</th></tr></thead><tbody>
-  ${Object.entries(R.byCountry).map(([c, o]) => { const t = sum(Object.values(o)), top = Object.keys(o).sort((a, b) => o[b] - o[a])[0];
-    return html`<tr><td>${cname(c)}</td><td class="n">${R.days[c] ?? '—'}</td><td class="n">${eur(t, 0, c)}</td><td class="n">${R.days[c] ? eur(t / R.days[c], 0, c) : '—'}</td><td>${CATS[top]}</td></tr>`; })}
+  <h2>${t('bud.byCountry')} ${hq('presupuesto.paises')}</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.country')}</th><th class="n">${t('j.th.days')}</th><th class="n">${t('bud.total')}</th><th class="n">${t('j.th.perDay')}</th><th>${t('bud.th.top')}</th></tr></thead><tbody>
+  ${Object.entries(R.byCountry).map(([c, o]) => { const tot = sum(Object.values(o)), top = Object.keys(o).sort((a, b) => o[b] - o[a])[0];
+    return html`<tr><td>${cname(c)}</td><td class="n">${R.days[c] ?? '—'}</td><td class="n">${eur(tot, 0, c)}</td><td class="n">${R.days[c] ? eur(tot / R.days[c], 0, c) : '—'}</td><td>${CATS[top]}</td></tr>`; })}
   </tbody></table></div>
-  <h2>Garantías (no son gasto) ${hq('presupuesto.garantias')}</h2>
-  <p>${R.visited.includes('EG') ? 'Egipto: Carnet de Passage, garantía que puede llegar al 200 % del valor del vehículo (Overlanding Association, 2019; verificar).' : 'Ninguna en esta ruta según los datos actuales.'}</p>
-  <h2>Avisos ${hq('presupuesto.avisos')}</h2>${warnings(R)}
+  <h2>${t('bud.bonds')} ${hq('presupuesto.garantias')}</h2>
+  <p>${R.visited.includes('EG') ? t('bud.bonds.eg') : t('bud.bonds.none')}</p>
+  <h2>${t('bud.warn')} ${hq('presupuesto.avisos')}</h2>${warnings(R)}
   ${sourcesTable(R, null, 'presupuesto.fuentes')}`;
 }
 

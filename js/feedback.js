@@ -101,7 +101,7 @@ export function feedbackContent(kind, about) {
   <details class="small"><summary>${t('fb.tech.see')}</summary><pre id="fb_techtxt" class="fb-tech">${techInfo(kind)}</pre></details>
   <div class="row">${mail ? html`<button class="sm pri" data-fbsend="mail">${t('fb.send.mail')}</button>` : ''}
     ${forum ? html`<button class="sm${mail ? '' : ' pri'}" data-fbsend="foro"${online ? '' : ' disabled'}>${t('fb.send.forum')}</button>` : ''}
-    <button class="sm" data-help="close">${t('fb.cancel')}</button></div>
+    <button class="sm" data-help="close">${t('u.cancel')}</button></div>
   <p class="small muted">${mail ? t('fb.mailNote') + ' ' : ''}${forum ? t('fb.forumNote') + ' ' : ''}${t('fb.privacy')}</p>`;
 }
 
