@@ -507,12 +507,19 @@ if os.path.exists(_pw_path):
     # Estaciones nuevas (tools/estaciones.py): máximas y mínimas de su tabla de Wikipedia, si el workflow la encontró.
     # Sin periodo de normales en la tabla, fiabilidad media.
     from estaciones import STATIONS
+    import re
+    def _where(loc):
+        """Lugar de la tabla, sin marcas de Wikipedia ni el periodo (que ya va aparte): «Seville Airport»."""
+        loc = re.sub(r"\{\{.*?\}\}|<[^>]*>", " ", loc.replace("&nbsp;", " "))
+        loc = re.split(r"[,;]|\s\d{4}|\s(?:at|in|WMO)\s", loc)[0]  # sin periodo, altura, coordenadas ni «at …»
+        loc = re.sub(r"\([^()]*(?:\d|º)[^()]*\)?", " ", loc)
+        return re.sub(r"\s+", " ", loc).strip(" ,(")[:60]
     for id_, name, c, lat, lon, _page in STATIONS:
         w = _pw["stations"].get(id_, {}).get("wiki")
         if w and not any(s["id"] == id_ for s in climate):
-            per = w["period"] or "periodo no indicado"
-            climate.append(cl(id_, name, c, lat, lon, w["tmax"], w["tmin"], per + (", " + w["location"] if w["location"] else ""),
-                              w["url"], "alta" if w["period"] else "media", w["location"]))
+            per, where = w["period"] or "periodo no indicado", _where(w["location"])
+            climate.append(cl(id_, name, c, lat, lon, w["tmax"], w["tmin"], per + (", " + where if where else ""),
+                              w["url"], "alta" if w["period"] else "media", where))
     for s in climate:
         x = _pw["stations"].get(s["id"])
         if x and x["at"] == f"{s['lat']},{s['lon']}":
