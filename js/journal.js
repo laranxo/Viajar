@@ -5,6 +5,9 @@ import {t, labels} from './i18n.js';
 import {sum, today, uid} from './util.js';
 import {realConsumption} from './consumo.js';
 
+/** Partida de serie del combustible: sus apuntes llevan litros, cuentakilómetros y lleno (consumo real). */
+export const FUEL_CAT = 'combustible';
+
 export const INCOME_CATS = labels('inc', ['trabajo', 'venta', 'reembolso', 'regalo', 'otros_ing']); // i18n: claves inc.*
 export const PAY = labels('pay', ['efectivo', 'tarjeta', 'transferencia', 'otro']); // i18n: claves pay.*
 export const SLEEP = labels('sleep', ['camping', 'libre', 'area', 'parking', 'alojamiento', 'ferri', 'otro']); // i18n: claves sleep.*
@@ -124,7 +127,7 @@ export function daily(entries, days) {
     if (!r || e.kind === 'ingreso' || e.eur == null) continue;
     r.eur += +e.eur || 0;
     r.cats[e.cat] = (r.cats[e.cat] || 0) + (+e.eur || 0);
-    if (e.cat === 'combustible') r.liters += +e.liters || 0;
+    if (e.cat === FUEL_CAT) r.liters += +e.liters || 0;
   }
   for (const s of realConsumption(entries).segments) { const r = at.get(s.to); if (r) r.l100 = s.l100; }
   return rows;
@@ -182,12 +185,12 @@ export function summary(entries, days) {
   const gastos = expensesOnly(entries), {spent, earned} = money(entries);
   const n = tripDates(entries, days).length;
   const dk = daysWithKm(days), km = sum(dk.map(d => d.km || 0));
-  const fuel = gastos.filter(e => e.cat === 'combustible'), fuelEur = sum(fuel.map(e => e.eur));
+  const fuel = gastos.filter(e => e.cat === FUEL_CAT), fuelEur = sum(fuel.map(e => e.eur));
   const countries = [...new Set([...days.map(d => d.country), ...entries.map(e => e.country)].filter(Boolean))];
   const byCountry = countries.map(c => {
     const g = gastos.filter(e => e.country === c), dd = dk.filter(d => d.country === c);
     const nd = new Set([...dd.map(d => d.date), ...entries.filter(e => e.country === c).map(e => e.date)]).size;
-    const kmc = sum(dd.map(d => d.km || 0)), f = g.filter(e => e.cat === 'combustible');
+    const kmc = sum(dd.map(d => d.km || 0)), f = g.filter(e => e.cat === FUEL_CAT);
     return {c, days: nd, spent: sum(g.map(e => e.eur)), perDay: nd ? sum(g.map(e => e.eur)) / nd : null, km: kmc,
       perKm: kmc ? sum(g.map(e => e.eur)) / kmc : null, fuelPerKm: kmc ? sum(f.map(e => e.eur)) / kmc : null,
       l100: kmc && f.some(e => e.liters) ? sum(f.map(e => +e.liters || 0)) / kmc * 100 : null};

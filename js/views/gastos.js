@@ -59,7 +59,7 @@ export function view() {
   </div></details>
   <div class="btns">
     <label class="btn" for="e_photo">📷 ${t('hoy.ticket')}</label><input type="file" id="e_photo" accept="image/*" capture="environment" data-ch="photoPick" hidden>
-    <label class="btn"><input type="checkbox" id="e_loc"> 📍 ${t('hoy.loc')}</label>
+    <label class="btn"><input type="checkbox" id="e_loc"> 📍 ${t('hoy.locHere')}</label>
     <button class="pri">${t('exp.add')}</button>
   </div><span id="e_ph" class="small muted">${pending ? '✓ ' + t('exp.photoReady') : ''}</span></form>
   ${calcCard(country, 'gastos.calc')}
