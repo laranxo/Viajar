@@ -21,6 +21,7 @@ import {t} from '../i18n.js';
 import {THEMES, getTheme, setTheme} from '../theme.js';
 import {MAPS_URL} from '../basemap.js';
 import {menuCard} from '../menu.js';
+import {openChangelog} from '../changelog.js';
 
 /** Valores que el cálculo usa cuando la base no tiene el dato del país (clave en S.settings, etiqueta). */
 /** Pasaportes del selector: los habituales y cualquiera que ya tengas puesto. Con datos de visado, primero. */
@@ -71,7 +72,7 @@ export function view() {
       <p class="small muted">Si no ves la opción, recarga la página una vez con conexión y espera unos segundos: la app tiene que quedar guardada para funcionar sin conexión antes de que Chrome la ofrezca. Si ya la instalaste, búscala en el cajón de aplicaciones como «Overland».</p>`}</div>
   <h2 id="acerca">Acerca de ${hq('ajustes.acerca')}</h2>
   <div class="card"><p>Xeito Overland <b>${VERSION}</b>${updateReady() ? html` · versión nueva <b>${pendingVersion() || 'lista'}</b> descargada, sin instalar` : ''}.</p>
-    <div class="row">${updateReady() ? html`<button class="pri" data-act="appUpdate">Actualizar la app</button>` : ''}<button data-act="appCheck">Buscar actualizaciones</button></div>
+    <div class="row">${updateReady() ? html`<button class="pri" data-act="appUpdate">Actualizar la app</button>` : ''}<button data-act="appCheck">Buscar actualizaciones</button><button data-act="appNews">Novedades</button></div>
     <p class="small muted">La app busca versiones nuevas sola al abrirla con conexión y pregunta antes de instalarlas. Visados y aduanas: contrastar siempre con consulado o embajada antes de viajar.</p>
     <div class="row">${feedbackBtn('💡 Sugerir o avisar de un fallo', 'idea', '', '')}</div></div>`;
 }
@@ -92,6 +93,8 @@ on('change', 'orsKey', el => { S.settings.orsKey = el.value.trim(); return save(
 on('change', 'mapsUrl', el => { S.settings.mapsUrl = el.value.trim(); return save(); });
 on('click', 'theme', el => { setTheme(el.dataset.v); render(); });
 on('click', 'install', async () => { if (await promptInstall() === 'accepted') toast('Instalando… aparecerá en el cajón de aplicaciones'); });
+
+on('click', 'appNews', () => openChangelog({upTo: VERSION}));
 
 const CHECK_MSG = {current: `Ya tienes la última versión (${VERSION}).`, offline: 'Sin conexión: no se pueden buscar actualizaciones.', unavailable: 'Este navegador no permite actualizar la app desde aquí; recarga la página con conexión.'};
 on('click', 'appCheck', async el => {

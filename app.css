@@ -104,6 +104,7 @@ ul.checks{list-style:none;padding:0;margin:6px 0}ul.checks li{padding:8px 0;bord
 #helpPanel{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2500;display:flex;align-items:flex-start;justify-content:center;padding:calc(60px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));overflow:auto}
 .help-box{background:var(--card,#fff);color:var(--ink);border-radius:14px;padding:12px 16px;max-width:560px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3)}
 .help-box h2{margin-top:4px}.help-box ol,.help-box ul{padding-left:20px}
+.news h3{margin:10px 0 2px;font-size:1em}.news ul{margin:0}.news li{margin:2px 0}
 .leaflet-tooltip.town{background:transparent;border:0;box-shadow:none;font-weight:600;color:#2b2a26;padding:0 4px}
 /* Comparación de escenarios: columnas estrechas que caben en el móvil, etiqueta fija a la izquierda */
 table.cmp th,table.cmp td{padding:5px 6px}
