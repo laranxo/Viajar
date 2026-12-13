@@ -583,6 +583,39 @@ try {
     } finally { await ctx.close(); }
   });
 
+  await ok('foro: oculto sin dirección; con ella, enlaces y últimos temas que ajustan su altura', async () => {
+    const FORO = 'https://foro.example';
+    const setUrl = url => page.evaluate(async u => { (await import('./js/model.js')).DB.forum.url = u; (await import('./js/events.js')).render(); }, url);
+    await go('panel');
+    const real = await page.evaluate(async () => (await import('./js/model.js')).DB.forum.url);
+    assert.match(real, /^https:\/\//, 'la base trae la dirección del foro');
+    await setUrl(''); await page.click('#secs a:nth-child(5)'); await page.waitForTimeout(250);
+    assert.ok(!(await page.$$eval('#tabs a', a => a.map(x => x.textContent))).includes('Foro'), 'sin dirección no sale en el menú');
+    await go('foro'); assert.match(await page.textContent('main'), /todavía no está abierto/);
+    // imitación del listado incrustable de Discourse: avisa de su altura al marco como lo hace el real
+    await page.route(FORO + '/embed/topics**', r => r.fulfill({contentType: 'text/html', body:
+      `<div style="height:640px"><a target="_parent" href="${FORO}/t/1">Tema</a></div><script>parent.postMessage({type: 'discourse-resize', embedId: new URLSearchParams(location.search).get('discourse_embed_id'), height: 640}, '*')</script>`}));
+    try {
+      await setUrl(FORO + '/');
+      await page.waitForTimeout(300);
+      assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Países', 'Datos', 'Guía', 'Foro', 'Ajustes']);
+      await page.setViewportSize({width: 320, height: 640});
+      assert.equal(new Set(await page.$$eval('#tabs a', a => a.map(x => Math.round(x.getBoundingClientRect().top)))).size, 1, 'pestañas en una línea a 320 px');
+      await page.setViewportSize({width: 400, height: 850});
+      assert.equal(await page.getAttribute('main a.pri', 'href'), FORO, 'sin barra final');
+      assert.equal(await page.getAttribute('main a[href$="/privacy"]', 'target'), '_blank');
+      const src = await page.getAttribute('iframe.forum-list', 'src');
+      assert.match(src, /^https:\/\/foro\.example\/embed\/topics\?discourse_embed_id=de-viajar&/);
+      await page.waitForFunction(() => document.querySelector('iframe.forum-list')?.style.height === '640px', null, {timeout: 3000});
+      await page.context().setOffline(true); await page.evaluate(async () => (await import('./js/events.js')).render());
+      assert.ok(!(await page.$('iframe.forum-list')), 'sin conexión no se intenta cargar');
+      assert.match(await page.textContent('main'), /Sin conexión/);
+    } finally {
+      await page.context().setOffline(false); await page.unroute(FORO + '/embed/topics**');
+      await setUrl(real);
+    }
+  });
+
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {
   await browser.close();

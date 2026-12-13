@@ -1,6 +1,6 @@
 {
  "meta": {
-  "version": "2026-12-13.15",
+  "version": "2026-12-13.20",
   "generated": "2026-12-12",
   "region": "Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía",
   "notes": [
@@ -14179,5 +14179,10 @@
    "consulted": "2026-12-12",
    "source_type": "A"
   }
- ]
+ ],
+ "forum": {
+  "url": "https://overlanders.discourse.group",
+  "name": "Foro Overlanders",
+  "platform": "Discourse"
+ }
 }
