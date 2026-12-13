@@ -3,13 +3,13 @@ import {html, th} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, TERRAINS, scn, cname, journal} from '../model.js';
-import {entriesOf} from '../journal.js';
+import {entriesOf, daysOf} from '../journal.js';
 import {realConsumption} from '../consumo.js';
 import {WATER_SRC} from '../supplies.js';
 import {compute, MIN_REFUEL_L} from '../calc.js';
 import {kpi, badge, link, sourcesTable} from '../components.js';
 import {on, commit} from '../events.js';
-import {fmt, sum, toast, days} from '../util.js';
+import {fmt, fdate, sum, toast, days} from '../util.js';
 import {eur, two} from '../money.js';
 
 export function view() {
@@ -69,7 +69,7 @@ function suppliesBlock(N) {
  * dos viajes o dos vehículos tienen cuentakilómetros que no se pueden mezclar (como en Hoy y Diario).
  */
 function realBlock(V) {
-  const J = journal(), C = realConsumption(entriesOf(J.id)), load = +V.load || 1;
+  const J = journal(), C = realConsumption(entriesOf(J.id), daysOf(J.id)), load = +V.load || 1;
   const model = ter => V.cons * (V.factors[ter] || 1) * load;
   return html`<h2>${t('fuel.real')} <span class="small muted">· ${J.name}</span> ${hq('combustible.real')}</h2>
   ${!C.overall ? html`<p class="small muted">${t('fuel.real.none')}</p>` : html`
@@ -77,7 +77,17 @@ function realBlock(V) {
   ${Object.keys(C.byTerrain).length ? html`<div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.th.terrain')}</th><th class="n">${t('exp.th.real')}</th><th class="n">${t('fuel.th.model')}</th><th class="n">km</th><th></th></tr></thead><tbody>
   ${Object.entries(C.byTerrain).map(([ter, x]) => html`<tr><td>${TERRAINS[ter]}</td><td class="n">${fmt(x.l100, 1)}</td><td class="n">${fmt(model(ter), 1)}</td><td class="n">${fmt(x.km)}</td><td><button class="sm" data-act="consApply" data-t="${ter}" data-v="${x.l100}">${t('fuel.real.use')}</button></td></tr>`)}
   </tbody></table></div>` : ''}
-  <p class="small muted">${t('fuel.real.note', {btn: t('fuel.real.use')})}</p>`}`;
+  <p class="small muted">${t('fuel.real.note', {btn: t('fuel.real.use')})}</p>`}
+  ${fillsTable(C)}`;
+}
+
+/** Cada tramo de lleno a lleno con sus km, litros y l/100 km, y aviso de los que no se pueden medir. */
+function fillsTable(C) {
+  return html`${C.skipped ? html`<div class="warn">${t('fuel.fills.skipped', {n: C.skipped})}</div>` : ''}
+  ${C.segments.length ? html`<details class="card"><summary>${t('fuel.fills', {n: C.segments.length})}</summary>
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.fills.th')}</th><th class="n">km</th><th class="n">${t('j.x.liters')}</th><th class="n">l/100 km</th></tr></thead><tbody>
+  ${[...C.segments].reverse().map(x => html`<tr><td>${fdate(x.from, 'num')} → ${fdate(x.to, 'num')}</td><td class="n">${fmt(x.km)}</td><td class="n">${fmt(x.liters, 1)}</td><td class="n">${fmt(x.l100, 1)}</td></tr>`)}
+  </tbody></table></div></details>` : ''}`;
 }
 
 /** Estado de una estación conocida (identificador de la base) → su texto (fuel.st.*). */

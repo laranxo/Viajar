@@ -3,13 +3,13 @@ import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, TERRAINS, currencies, journal, journalScn, ccur, startCountry} from '../model.js';
-import {INCOME_CATS, PAY, SLEEP, expenseCats, catName, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed, daily, averages, FUEL_CAT, dayReport} from '../journal.js';
+import {INCOME_CATS, PAY, SLEEP, expenseCats, catName, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed, daily, averages, planLifePerDay, FUEL_CAT, dayReport} from '../journal.js';
 import {realConsumption} from '../consumo.js';
 import {compute} from '../calc.js';
 import {addExpense} from './gastos.js';
 import {calcCard} from '../fxcalc.js';
 import {compress} from '../photos.js';
-import {kpi, options, countryOptions} from '../components.js';
+import {kpi, options, countryOptions, fullOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, fmt, sum, today, toast, here, days, shareText} from '../util.js';
 import {eur, paid} from '../money.js';
@@ -56,7 +56,7 @@ export function view() {
       <div class="row">
         <div><label for="q_l">${t('hoy.liters')}</label><input type="number" step="0.1" inputmode="decimal" id="q_l"></div>
         <div><label for="q_odo">${t('hoy.odo')}</label><input type="number" inputmode="numeric" id="q_odo" placeholder="${day?.odo || prev?.odo || ''}"></div>
-        <div><label for="q_full">${t('hoy.full')}</label><select id="q_full">${options([['1', t('hoy.full.yes')], ['0', t('u.no')]])}</select></div>
+        <div><label for="q_full">${t('hoy.full')}</label><select id="q_full">${fullOptions()}</select></div>
         <div><label for="q_ter">${t('hoy.terrain')}</label><select id="q_ter">${options([['', t('hoy.terrain.mix')], ...Object.entries(TERRAINS).filter(([k]) => k !== 'ferry')])}</select></div>
       </div>
       <button class="pri" name="cat" value="${FUEL_CAT}">⛽ ${t('hoy.fuelSave')}</button>
@@ -102,12 +102,12 @@ function pace(J, E, D, d0, st) {
   const rows = daily(E, D);
   if (!rows.length) return '';
   const A = averages(rows), W = averages(rows.filter(r => r.date <= d0).slice(-7)), day = rows.find(r => r.date === d0);
-  const R = compute(journalScn(J)), C = realConsumption(E);
+  const R = compute(journalScn(J)), C = realConsumption(E, D);
   const cats = expenseCats(st), keys = Object.keys(cats).filter(k => A.cats[k] || day?.cats[k] || R.cost[k]);
   return html`<h2>${t('hoy.avg')} <span class="small muted">· ${days(A.days)}</span> ${hq('hoy.medias')}</h2>
   <div class="kpis">
-    ${kpi(eur(A.perDay), t('hoy.avg.day'))}${W.days ? kpi(eur(W.perDay), t('hoy.avg.last', {n: W.days})) : ''}
-    ${kpi(eur(R.total / R.totalDays), t('hoy.avg.plan'))}${kpi(fmt(A.litersPerDay, 1) + ' l', t('hoy.avg.fuel'))}
+    ${kpi(eur(A.lifePerDay), t('hoy.avg.life'))}${W.days ? kpi(eur(W.lifePerDay), t('hoy.avg.last', {n: W.days})) : ''}
+    ${kpi(eur(planLifePerDay(R)), t('hoy.avg.plan'))}${kpi(fmt(A.litersPerDay, 1) + ' l', t('hoy.avg.fuel'))}
     ${kpi(fmt(A.kmPerDay) + ' km', t('hoy.avg.perDay'))}${kpi(C.overall ? fmt(C.overall.l100, 1) : '—', C.overall ? t('hoy.avg.l100', {km: fmt(C.overall.km)}) : t('hoy.avg.l100none'))}
   </div>
   ${keys.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.th.cat')}</th><th class="n">${d0 === today() ? t('nav.tab.hoy') : t('hoy.th.day')}</th><th class="n">${t('hoy.th.avg')}</th><th class="n">${t('hoy.th.last', {n: W.days})}</th><th class="n">${t('hoy.th.plan')}</th></tr></thead><tbody>

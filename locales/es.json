@@ -586,6 +586,7 @@
   "hoy.odo": "Cuentakilómetros",
   "hoy.full": "¿Depósito lleno?",
   "hoy.full.yes": "Sí, lleno",
+  "hoy.full.no": "No, parcial",
   "hoy.terrain": "Terreno desde el último lleno",
   "hoy.terrain.mix": "Mezcla / no sé",
   "hoy.ticket": "Ticket",
@@ -612,8 +613,9 @@
   "hoy.diary": "Diario y gráficos",
   "hoy.avg": "Medias del viaje",
   "hoy.avg.day": "media por día",
-  "hoy.avg.last": "media de los últimos {n} días",
-  "hoy.avg.plan": "previsto por día",
+  "hoy.avg.life": "día a día por día",
+  "hoy.avg.last": "día a día, últimos {n} días",
+  "hoy.avg.plan": "día a día previsto",
   "hoy.avg.fuel": "combustible por día",
   "hoy.avg.perDay": "por día",
   "hoy.avg.l100": "l/100 km reales ({km} km)",
@@ -794,7 +796,7 @@
   "j.track.how": "; fiabilidad media: sigue la carretera más probable entre dos ubicaciones, no el GPS continuo. Los tramos sin trazar o en ferri van en línea recta (discontinua en el mapa).",
   "j.track.trace": "Trazar por carretera",
   "j.track.map": "Ver en el mapa",
-  "j.k.last": "por día, últimos {n} días",
+  "j.k.last": "día a día, últimos {n} días",
   "j.k.l100": "l/100 km reales (lleno a lleno)",
   "j.k.maxDay": "día más caro · {date}",
   "j.daily": "Día a día ({n})",
@@ -896,10 +898,16 @@
     "other": "gastado ({n} apuntes)"
   },
   "exp.k.perDay": {
-    "one": "real por día ({n} día)",
-    "other": "real por día ({n} días)"
+    "one": "día a día por día ({n} día)",
+    "other": "día a día por día ({n} días)"
   },
-  "exp.k.forecast": "previsión final al ritmo real",
+  "exp.k.forecast": "previsión final",
+  "exp.fc": "Previsión: día a día {life} (tu media × los días que faltan) · combustible {fuel} ({how}) · ferris, visados, aduanas, seguros, peajes y mantenimiento {oneOff} (lo previsto, o lo gastado si es más).",
+  "exp.fc.fuelHow": "{km} km × {l100} l/100 km {l100src} × {price}/l {pricesrc}",
+  "exp.fc.fuelPlan": "lo previsto en el escenario",
+  "exp.fc.real": "reales",
+  "exp.fc.paid": "pagado",
+  "exp.fc.plan": "del cálculo",
   "exp.k.dev": "desviación prevista",
   "exp.k.balance": "balance (ingresos {v})",
   "exp.k.left": "dinero restante",
@@ -1061,7 +1069,7 @@
   "fuel.sup.ppOwn": "Litros por persona y día: los tuyos.",
   "fuel.sup.ppSrc": "Litros por persona y día: mínimo de {src} (tipo {type}); en calor de desierto bebe más y pon tu cifra.",
   "fuel.real": "Consumo real",
-  "fuel.real.none": "Aún no hay datos: en Gastos apunta cada repostaje con litros, km del cuentakilómetros y si llenaste. Con dos llenos seguidos sale tu consumo real; si indicas el terreno, también por terreno.",
+  "fuel.real.none": "Aún no hay datos: apunta cada repostaje con sus litros y si llenaste, y el cuentakilómetros (en el repostaje o, esa noche, en Hoy). Con dos llenos sale tu consumo real; si indicas el terreno, también por terreno.",
   "fuel.real.km": "real en {km} km",
   "fuel.real.ref": "referencia del vehículo",
   "fuel.th.terrain": "Terreno",
@@ -1203,5 +1211,14 @@
   "ws.del.confirm": "¿Quitar este taller?",
   "ws.needNet": "Sin conexión: la búsqueda necesita red.",
   "ws.osm.fail": "OpenStreetMap no responde; prueba más tarde.",
-  "ws.osm.done": "{n} resultados de OpenStreetMap"
+  "ws.osm.done": "{n} resultados de OpenStreetMap",
+  "fuel.fills": {
+    "one": "Tramo de lleno a lleno ({n})",
+    "other": "Tramos de lleno a lleno ({n})"
+  },
+  "fuel.fills.th": "Del lleno al lleno",
+  "fuel.fills.skipped": {
+    "one": "{n} tramo sin medir: tiene un repostaje sin litros. Apunta los litros (o bórralo y vuelve a apuntarlo) para que cuente.",
+    "other": "{n} tramos sin medir: tienen un repostaje sin litros. Apunta los litros (o bórralo y vuelve a apuntarlo) para que cuenten."
+  }
 }
