@@ -109,6 +109,11 @@ export const HELP = {
     tips: ['La copia guarda vehículos, escenarios, diario, gastos, papeles y tus correcciones de datos.', 'El tipo de cambio paralelo solo cambia algo en los países que lo tienen en la base (Argelia, Libia).'],
     tour: 'datos'
   },
+  foro: {
+    what: 'Foro de la comunidad de viajeros: noticias de la ruta (fronteras, pistas, gasóleo), opiniones e ideas para la app. Necesita conexión.',
+    steps: ['Mira los últimos temas aquí mismo; toca uno para leerlo en el foro.', 'Para escribir, toca «Abrir el foro» y crea una cuenta gratuita.', '«＋ Tema nuevo» abre directamente el formulario de tema nuevo.'],
+    tips: ['Lo que escribes en el foro es público y lo guarda el servicio del foro (Discourse), no esta app: no pongas datos personales ni dónde duermes si no quieres que se sepa.', 'Lee las normas antes de publicar; un mensaje que las incumpla se denuncia con la bandera del propio mensaje.', 'Sin conexión la pestaña solo avisa: el foro no se guarda en el móvil.']
+  },
   guia: null
 };
 

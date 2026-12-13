@@ -7,12 +7,12 @@ export const SECTIONS = [
   {id: 'viaje', label: 'Viaje', icon: '🧭', tabs: ['hoy', 'enruta', 'diario', 'fronteras', 'papeles']},
   {id: 'dinero', label: 'Dinero', icon: '💶', tabs: ['presupuesto', 'gastos']},
   {id: 'veh', label: 'Vehículo', icon: '🚚', tabs: ['vehiculo', 'combustible', 'mantenimiento']},
-  {id: 'datos', label: 'Datos', icon: '📚', tabs: ['paises', 'datos', 'guia', 'ajustes']}
+  {id: 'datos', label: 'Datos', icon: '📚', tabs: ['paises', 'datos', 'guia', 'foro', 'ajustes']}
 ];
 export const TAB_LABEL = {panel: 'Panel', ruta: 'Ruta', mapa: 'Mapa', presupuesto: 'Presupuesto', escenarios: 'Escenarios',
   hoy: 'Hoy', enruta: 'En ruta', diario: 'Diario', papeles: 'Papeles', calendario: 'Calendario', fronteras: 'Fronteras', gastos: 'Gastos',
   vehiculo: 'Vehículo', combustible: 'Combustible', mantenimiento: 'Mantenimiento',
-  paises: 'Países', datos: 'Datos', guia: 'Guía', ajustes: 'Ajustes'};
+  paises: 'Países', datos: 'Datos', guia: 'Guía', foro: 'Foro', ajustes: 'Ajustes'};
 
 export const sectionOf = tab => SECTIONS.find(s => s.tabs.includes(tab)) || SECTIONS[0];
 

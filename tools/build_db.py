@@ -478,9 +478,13 @@ import db_europa
 safety = dict(SAFETY)
 db_europa.add(globals())
 
-db = {"meta":{"version":"2026-12-12.5","generated":HOY,"region":"Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+# ---------- Foro de la comunidad (Discourse) ----------
+# Dirección del foro: la app enseña la pestaña Foro solo si hay url (https). Cambiarla aquí basta para mover el foro.
+forum = {"url":"","name":"Foro de Viajar","platform":"Discourse"}
+
+db = {"meta":{"version":"2026-12-13.1","generated":HOY,"region":"Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
-      "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops}
+      "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"forum":forum}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
 import os
 if os.path.exists(OUT):
