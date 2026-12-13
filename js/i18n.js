@@ -1,0 +1,86 @@
+// Idiomas. Los textos de la app están en locales/<idioma>.json por clave («nav.tab.hoy»); el español es el original y
+// el de reserva: lo que falte en otro idioma sale en español y queda apuntado en missing() para las pruebas.
+// Formatos (números, fechas, plurales) con Intl, del propio navegador: sin librerías ni servicios.
+// Sin dependencias del resto de la app: util.js y las pantallas lo importan.
+import ES from '../locales/es.json' with {type: 'json'};
+
+/** Idiomas con archivo de textos. Código → nombre en su propio idioma (para el selector). */
+export const LANGS = {es: 'Español'}; // i18n: no (cada idioma, en el suyo)
+
+let lang = 'es', dict = ES, plural = new Intl.PluralRules('es');
+const missed = new Set();
+
+/** Idioma actual («es», «en»…) y su etiqueta para Intl (con región: formatos de España para el español). */
+export const getLang = () => lang;
+export const locale = () => lang !== 'es' && LANGS[lang] ? lang : 'es-ES';
+/** Dirección de escritura del idioma actual: 'rtl' en árabe, 'ltr' en el resto. */
+export const dir = () => ['ar', 'he', 'fa'].includes(lang) ? 'rtl' : 'ltr';
+
+/** Idioma que conviene a este móvil entre los disponibles: el primero de navigator.languages que tengamos. */
+export function systemLang(langs = globalThis.navigator?.languages || []) {
+  for (const l of langs) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGS[c]) return c; }
+  return 'es';
+}
+
+const listeners = new Set();
+/** Avisa de cada cambio de idioma (p. ej. para vaciar las cachés de formateadores de util.js). */
+export const onLang = fn => listeners.add(fn);
+
+/** Cambia el idioma: carga su archivo (de la red o de la copia guardada por el service worker). Sin archivo, español. */
+export async function setLang(code) {
+  code = LANGS[code] ? code : 'es';
+  let d = ES;
+  if (code !== 'es') {
+    try { d = (await import(`../locales/${code}.json`, {with: {type: 'json'}})).default; } catch { code = 'es'; }
+  }
+  useDict(code, d);
+  if (globalThis.document?.documentElement) Object.assign(document.documentElement, {lang: code, dir: dir()});
+}
+
+/** Claves que faltaban en el idioma actual desde el último cambio (salieron en español). */
+export const missing = () => [...missed];
+
+/** Pone los {valores} en un texto. Un valor que falta se deja a la vista, para que se note en las pruebas. */
+const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m);
+
+/** Texto de una clave con sus {valores}. Si el texto es un objeto de plurales ({one, other…}), elige con v.n. */
+export function t(key, v = {}) {
+  let s = dict[key];
+  if (s == null) { s = ES[key]; if (lang !== 'es') missed.add(key); }
+  if (s == null) return key;
+  if (typeof s === 'object') s = s[plural.select(+v.n)] ?? s.other;
+  return fill(s, v);
+}
+
+/** Claves del texto que el usuario ve en pantalla (sin mayúsculas ni {valores}): las de texto igual; si no hay, las 3
+ *  más ajustadas que lo contienen; si no, las que caben dentro de lo copiado. Para que una sugerencia de traducción
+ *  («Sugerir o avisar» › Traducción) diga qué texto hay que cambiar. */
+export function findKeys(seen) {
+  const norm = x => String(x).toLowerCase().replace(/\{\w+\}/g, ' ').replace(/\s+/g, ' ').trim(), q = norm(seen);
+  if (q.length < 2) return [];
+  const all = Object.keys(ES).map(k => { const v = dict[k] ?? ES[k]; return [k, norm(typeof v === 'object' ? Object.values(v).join(' ') : v)]; });
+  const best = list => list.sort((a, b) => a[1].length - b[1].length).slice(0, 3).map(([k]) => k);
+  const same = all.filter(([, v]) => v === q);
+  if (same.length) return same.map(([k]) => k);
+  const wider = all.filter(([, v]) => v.includes(q));
+  return best(wider.length ? wider : all.filter(([, v]) => v.length > 3 && q.includes(v)));
+}
+
+/** ¿Existe la clave? Para textos opcionales (p. ej. una pantalla sin subtítulo). */
+export const has = key => key in ES;
+
+/** Usa un diccionario ya cargado: lo hace setLang y, en las pruebas, la seudolocalización (tests/i18n.test.js). */
+export function useDict(code, d) {
+  lang = code; dict = d; plural = new Intl.PluralRules(locale()); missed.clear();
+  listeners.forEach(fn => fn(code));
+}
+
+/** Traduce lo fijo de index.html: data-i18n (texto) y data-i18n-<atributo> (p. ej. data-i18n-aria-label). */
+export function translateDom(root = document) {
+  for (const el of root.querySelectorAll('*')) {
+    for (const a of [...el.attributes]) {
+      if (a.name === 'data-i18n') el.textContent = t(a.value);
+      else if (a.name.startsWith('data-i18n-')) el.setAttribute(a.name.slice(10), t(a.value));
+    }
+  }
+}

@@ -98,3 +98,16 @@ test('Países: cada dato o ferri lleva un solo «Avisar» (el del aviso de dato 
     cards.forEach(x => assert.ok((x.match(/data-fb="dato"/g) || []).length <= 1, `${c}: dos «Avisar» en …${x.slice(0, 80)}`));
   }
 });
+
+test('traducción: el mensaje lleva idioma, texto que se ve y su clave; la hoja pide el texto actual', async () => {
+  fresh();
+  const {aboutTranslation} = await import('../js/feedback.js');
+  assert.equal(aboutTranslation('fecha de salida'), 'Idioma es (Español) · texto actual «fecha de salida» · clave cal.start');
+  assert.equal(aboutTranslation(''), 'Idioma es (Español)');
+  assert.equal(compose({kind: 'traduccion', about: aboutTranslation('Ahora no'), text: 'Más tarde'}).subject, '[Viajar] Traducción: Más tarde');
+  const tr = String(feedbackContent('traduccion')), idea = String(feedbackContent('idea'));
+  assert.match(tr, /<div id="fb_tr" >/, 'campo del texto actual a la vista');
+  assert.match(tr, /Cómo debería decir/);
+  assert.match(idea, /<div id="fb_tr" hidden>/);
+  assert.match(idea, /data-fbk="traduccion"/, 'se puede elegir desde cualquier mensaje');
+});

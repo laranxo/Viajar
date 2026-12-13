@@ -1,7 +1,7 @@
 // Mantenimiento por kilómetros: plan del fabricante, estado de cada tarea y qué toca durante el viaje.
 // Plan por defecto: Iveco Eurocargo 4x4, «Programa de mantenimiento» (manual Mantenimiento.pdf, págs. 3-6).
 // Recambios: Repuestos_overland_Xeito.xlsx (referencias del anexo de despieces del Xeito).
-import {fmt} from './util.js';
+import {fmt, fdate} from './util.js';
 
 const SRC = 'Manual Iveco Eurocargo 4x4 «Programa de mantenimiento»';
 
@@ -117,7 +117,7 @@ export function tripDue(m, legs, start, end) {
         acc += r.km;
       }
       out.push({t, s, atKm: s.left, where});
-    } else if (s.due && end && s.due <= end) out.push({t, s, atKm: null, where: `por fecha, ${s.due.toLocaleDateString('es-ES')}`});
+    } else if (s.due && end && s.due <= end) out.push({t, s, atKm: null, where: `por fecha, ${fdate(s.due, 'num')}`});
   }
   return out.sort((a, b) => (a.atKm ?? 1e9) - (b.atKm ?? 1e9));
 }

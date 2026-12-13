@@ -5,7 +5,7 @@ import {S, TERRAINS, defaultVehicle} from '../model.js';
 import {field, options} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {VEHICLE, FACTOR} from '../valid.js';
-import {fmt, sum, uid, toast} from '../util.js';
+import {fmt, sum, uid, toast, toNum} from '../util.js';
 import {genericMaint} from '../maint.js';
 import {SITE_CATS} from '../sites.js';
 import {VTYPES, FUELS, NIGHTS, typePreset, vtype, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
@@ -55,7 +55,7 @@ on('change', 'vehicle', el => {
   S.vehicle[k] = el.value; return commit();
 });
 on('change', 'tanks', el => {
-  const tanks = el.value.split('+').map(x => +x.trim().replace(',', '.')).filter(x => x > 0);
+  const tanks = el.value.split('+').map(toNum).filter(x => x > 0);
   if (!tanks.length) { toast('Depósitos: escribe al menos uno (p. ej. 300 + 100). Se mantiene el valor anterior.'); return render(); }
   S.vehicle.tanks = tanks; return commit();
 });

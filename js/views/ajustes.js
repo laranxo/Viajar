@@ -10,7 +10,7 @@ import {SERVICES} from '../netlog.js';
 import {field} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {SETTINGS} from '../valid.js';
-import {today, toast, download, fmt} from '../util.js';
+import {today, toast, download, fmt, fdate} from '../util.js';
 import * as store from '../store.js';
 import {errorLog, clearErrors} from '../errors.js';
 import {STATE_VERSION, versionOf} from '../migrate.js';
@@ -154,7 +154,7 @@ on('click', 'backupUndo', async () => {
 function errorsBox() {
   const list = errorLog().reverse();
   if (!list.length) return html`<p class="small muted">Sin errores apuntados.</p>`;
-  const when = t => new Date(t).toLocaleString('es-ES', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
+  const when = t => fdate(t, 'when');
   return html`<details><summary>Errores apuntados (${list.length})</summary>
     <ul class="dense small">${list.map(e => html`<li><b>${when(e.t)}</b> · ${e.where} · ${e.msg}</li>`)}</ul>
     <div class="btns">${feedbackBtn('🐞 Avisar del fallo', 'fallo')}<button class="sm" data-act="errCopy">Copiar</button><button class="sm" data-act="errClear">Borrar</button></div></details>`;
@@ -181,7 +181,7 @@ function netSummary() {
 
 /** Último acierto y último fallo de cada servicio en línea, para saber qué funciona en este móvil. */
 function netTable() {
-  const N = S.live.net || {}, when = t => t ? new Date(t).toLocaleString('es-ES', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '—';
+  const N = S.live.net || {}, when = t => t ? fdate(t, 'when') : '—';
   return html`<div class="scroll"><table class="stack"><thead><tr><th>Servicio</th><th>Estado</th><th>Último bien</th><th>Último fallo</th><th>Motivo</th></tr></thead><tbody>
   ${Object.entries(SERVICES).map(([k, name]) => { const o = N[k];
     return html`<tr><td>${name}</td><td>${!o ? '⚪ sin probar' : o.ok ? '🟢 funciona' : '🔴 falla'}</td><td>${when(o?.okAt)}</td><td>${when(o?.failAt)}</td><td class="wide small">${o && !o.ok ? o.err : ''}</td></tr>`; })}

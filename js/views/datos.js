@@ -5,7 +5,7 @@ import {S, DB, datum, cname} from '../model.js';
 import {updateAll} from '../online.js';
 import {kpi, badge} from '../components.js';
 import {on, render} from '../events.js';
-import {fmt} from '../util.js';
+import {fmt, fdate} from '../util.js';
 
 /** Días tras los que un dato se considera desactualizado, por categoría. */
 const MAX_AGE = {economia: 7, combustible: 30};
@@ -24,7 +24,7 @@ export function view() {
   return html`<h1>Fuentes y fiabilidad</h1>
   <div class="kpis">${['confirmado', 'estimado', 'contradictorio', 'pendiente', 'usuario'].map(s => kpi(count[s] || 0, badge(s)))}${kpi(old.length, 'desactualizados')}${hq('datos.estados', true)}</div>
   <div class="card">
-    <p>Base de datos <b>${DB.meta.version}</b> (${DB.meta.region}). Última actualización con conexión: <b>${S.live.lastUpdate ? new Date(S.live.lastUpdate).toLocaleString('es-ES') : 'nunca'}</b>.</p>
+    <p>Base de datos <b>${DB.meta.version}</b> (${DB.meta.region}). Última actualización con conexión: <b>${S.live.lastUpdate ? fdate(S.live.lastUpdate, 'full') : 'nunca'}</b>.</p>
     <div class="row"><button class="pri" data-act="updateNow">Actualizar ahora</button>${hq('datos.base')}</div>
     <p class="small muted">Con conexión se actualizan solos la base de datos (si hay versión nueva), los tipos de cambio y los km reales de la ruta activa. Combustible, visados, aduanas y ferris se revisan en el proyecto y llegan con la nueva versión de la base.</p>
   </div>

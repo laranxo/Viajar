@@ -6,7 +6,7 @@ import {S, scn} from '../model.js';
 import {compute} from '../calc.js';
 import {options} from '../components.js';
 import {on, commit} from '../events.js';
-import {fmt, today, uid, toast, shortName} from '../util.js';
+import {fmt, today, uid, toast, shortName, fdate} from '../util.js';
 import {PLANS, GENERIC, defaultMaint, genericMaint, applyPlan, interval, taskStatus, tripDue} from '../maint.js';
 import {vtype} from '../vehicles.js';
 import {workshopsView} from '../workshops.js';
@@ -41,7 +41,7 @@ export function view() {
       <div><label for="mt_${t.id}_every">Cada (km)${t.oil && m.sulphur ? ' ×½' : ''}</label><input type="number" inputmode="numeric" data-ch="mTask" data-id="${t.id}" id="mt_${t.id}_every" data-k="every" value="${t.every ?? ''}"></div>
       <div><label for="mt_${t.id}_months">o cada (meses)</label><input type="number" inputmode="numeric" data-ch="mTask" data-id="${t.id}" id="mt_${t.id}_months" data-k="months" value="${t.months ?? ''}"></div>
     </div>
-    <p class="small">${s.nextKm != null ? html`Próximo a los <b>${fmt(s.nextKm)} km</b> (intervalo ${fmt(interval(t, m))} km). ` : ''}${s.due ? html`Por fecha: ${s.due.toLocaleDateString('es-ES')}. ` : ''}</p>
+    <p class="small">${s.nextKm != null ? html`Próximo a los <b>${fmt(s.nextKm)} km</b> (intervalo ${fmt(interval(t, m))} km). ` : ''}${s.due ? html`Por fecha: ${fdate(s.due, 'num')}. ` : ''}</p>
     <label for="mt_${t.id}_parts">Recambios y fluidos</label><textarea rows="2" data-ch="mTask" data-id="${t.id}" id="mt_${t.id}_parts" data-k="parts">${t.parts || ''}</textarea>
     <p class="small muted">${t.svc ? `Servicio ${t.svc} · ` : ''}${t.src || 'Tarea tuya'}${t.parts && t.svc ? ' · recambios: Repuestos_overland_Xeito.xlsx' : ''}</p>
     <div class="row tight"><button class="sm pri" data-act="mDone" data-id="${t.id}">Hecho hoy</button><button class="sm" data-act="mDel" data-id="${t.id}">Quitar</button></div>

@@ -1,6 +1,7 @@
 // Validación de los campos numéricos que escribe el usuario. Sin DOM ni estado: se prueba con node --test.
 // Un campo vacío o absurdo no puede convertirse en 0 sin avisar: el combustible o un terreno saldrían gratis
 // y el consumo en blanco daría NaN o Infinity.
+import {fmt, toNum} from './util.js';
 
 /**
  * Regla de un campo: min y max (incluidos), int (entero), req (obligatorio) y empty (valor si se deja vacío,
@@ -27,7 +28,7 @@ export const SETTINGS = {
   defFuelEur: req(0.01, 20), defFood: req(0, 1000), defCamp: req(0, 1000), defHotel: req(0, 5000), defOther: req(0, 1000)
 };
 
-const fmtN = n => String(n).replace('.', ',');
+const fmtN = n => fmt(n, (String(n).split('.')[1] || '').length);
 
 /**
  * Lee un número escrito (admite coma decimal). Devuelve {ok: true, v} con el valor que hay que guardar
@@ -39,7 +40,7 @@ export function checkNum(raw, rule = {}) {
     if (rule.req) return {ok: false, msg: 'no puede quedar vacío'};
     return {ok: true, v: rule.empty ?? null};
   }
-  const v = Number(t.replace(',', '.'));
+  const v = toNum(t);
   if (!Number.isFinite(v)) return {ok: false, msg: 'no es un número'};
   if (rule.int && !Number.isInteger(v)) return {ok: false, msg: 'tiene que ser un número entero'};
   const min = rule.min ?? -Infinity, max = rule.max ?? Infinity;

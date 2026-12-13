@@ -32,6 +32,7 @@ import {openHelp, openItem} from './help.js';
 import {openFeedback} from './feedback.js';
 import {refreshTour, tourActive, startTour} from './tour.js';
 import {html} from './html.js';
+import {t, translateDom} from './i18n.js';
 import {initTheme} from './theme.js';
 import {catchGlobal, logError} from './errors.js';
 import {persist} from './store.js';
@@ -51,7 +52,7 @@ function draw() {
   drawNav(name, views);
   $('#scnSel').innerHTML = S.scenarios.map(s => `<option value="${s.id}" ${s.id === S.active ? 'selected' : ''}></option>`).join('');
   [...$('#scnSel').options].forEach((o, i) => { o.textContent = shortName(S.scenarios[i].name); o.title = S.scenarios[i].name; });
-  $('#net').textContent = navigator.onLine ? 'con conexión' : 'sin conexión';
+  $('#net').textContent = navigator.onLine ? t('app.online') : t('app.offline');
   $('#net').classList.toggle('off', !navigator.onLine);
   $('#main').innerHTML = String(welcome(name)) + String(v.view());
   foldNotes($('#main'));
@@ -63,17 +64,17 @@ function draw() {
 /** Tarjeta de bienvenida la primera vez: ofrece el tutorial de primeros pasos. */
 function welcome(name) {
   if (S.settings.welcomed || name !== 'panel' || tourActive()) return '';
-  return html`<div class="card welcome"><h3>👋 Bienvenido a Xeito Overland</h3>
-    <p>Planifica rutas overland con combustible, presupuesto, calendario y datos de cada país, sin conexión. ¿Te enseño cómo en 2 minutos?</p>
-    <div class="row"><button class="pri" data-act="welcomeTour">▶ Empezar tutorial</button><a class="btn" href="#guia">Leer la guía</a><button data-act="welcomeClose">Ahora no</button></div></div>`;
+  return html`<div class="card welcome"><h3>${t('app.welcome.title')}</h3>
+    <p>${t('app.welcome.text')}</p>
+    <div class="row"><button class="pri" data-act="welcomeTour">${t('app.welcome.tour')}</button><a class="btn" href="#guia">${t('app.welcome.guide')}</a><button data-act="welcomeClose">${t('app.welcome.later')}</button></div></div>`;
 }
 
 /** Aviso de versión nueva: no se usa hasta que el usuario pulsa «Actualizar». */
 function drawUpdate() {
   const el = $('#upd'), v = pendingVersion();
   el.hidden = !askUpdate();
-  if (!el.hidden) el.innerHTML = String(html`<p id="updT"><b>Hay una versión nueva de la app${v ? ` (${v})` : ''}.</b> ¿Actualizar ahora? Tus datos y viajes se conservan.</p>
-    <div class="row"><button class="pri" id="updYes">Actualizar</button><button id="updNo">Más tarde</button></div>`);
+  if (!el.hidden) el.innerHTML = String(html`<p id="updT"><b>${v ? t('app.update.askV', {v}) : t('app.update.ask')}</b> ${t('app.update.keep')}</p>
+    <div class="row"><button class="pri" id="updYes">${t('app.update.yes')}</button><button id="updNo">${t('app.update.no')}</button></div>`);
 }
 
 /** Delegación: data-act (clic), data-ch (cambio), data-in (cada tecla) y data-sub (formulario) → manejadores registrados con on(). */
@@ -105,10 +106,11 @@ function labelStackedTables() {
 }
 
 async function start() {
+  translateDom(); // lo fijo de index.html (en español ya viene escrito: así se ve bien antes de cargar)
   await loadState();
   persist(); // que Android no borre el diario si el móvil se queda sin espacio
   await loadDB(false);
-  if (!DB) { $('#main').textContent = 'No se pudo cargar la base de datos. Abre la app una vez con conexión.'; return; }
+  if (!DB) { $('#main').textContent = t('app.noDb'); return; }
   if (!S.scenarios.length) { DB.routes.forEach(r => S.scenarios.push(newScenario(r))); S.active = S.scenarios[0].id; await save(); }
   setRenderer(draw);
   const main = $('#main');
@@ -143,11 +145,11 @@ async function start() {
   onInstallChange(() => { showInst(); drawUpdate(); if (location.hash === '#ajustes') render(); });
   showInst();
   $('#upd').addEventListener('click', e => {
-    if (e.target.id === 'updYes') { e.target.disabled = true; e.target.textContent = 'Actualizando…'; applyUpdate(); }
-    else if (e.target.id === 'updNo') { postponeUpdate(); toast('Puedes actualizar cuando quieras en Ajustes › Acerca de.'); }
+    if (e.target.id === 'updYes') { e.target.disabled = true; e.target.textContent = t('app.update.doing'); applyUpdate(); }
+    else if (e.target.id === 'updNo') { postponeUpdate(); toast(t('app.update.later')); }
   });
   inst.addEventListener('click', async () => {
-    if (canInstall()) { if (await promptInstall() === 'accepted') toast('Instalando… aparecerá en el cajón de aplicaciones'); return; }
+    if (canInstall()) { if (await promptInstall() === 'accepted') toast(t('app.installing')); return; }
     const show = () => $('#instalar')?.scrollIntoView();
     if (location.hash === '#ajustes') return show();
     addEventListener('hashchange', show, {once: true}); // después de pintar Ajustes (render se apuntó antes)

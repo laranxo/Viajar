@@ -1,7 +1,7 @@
 // Etapas por días: parte la ruta según tus km al día y propone dónde dormir al final de cada etapa entre los
 // sitios de OpenStreetMap ya descargados, con la salida y puesta de sol. No toca el DOM (se prueba con node --test).
 import {legLine} from './geo.js';
-import {haversine} from './util.js';
+import {haversine, fdate} from './util.js';
 
 /** Si el final de etapa cae a menos de esta fracción de tus km diarios del final del tramo, se alarga hasta el lugar. */
 const SNAP = 0.15;
@@ -39,7 +39,7 @@ export function sunTimes(date, lat, lon, country) {
   const r = lat * Math.PI / 180, cosH = Math.cos(90.833 * Math.PI / 180) / (Math.cos(r) * Math.cos(decl)) - Math.tan(r) * Math.tan(decl);
   if (Math.abs(cosH) > 1) return {polar: true};
   const ha = Math.acos(cosH) * 180 / Math.PI, noon = 720 - 4 * lon - eq;
-  const fmt = min => new Date(d.getTime() - 12 * 36e5 + min * 6e4).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit', timeZone: TZ[country] || 'UTC'});
+  const fmt = min => fdate(d.getTime() - 12 * 36e5 + min * 6e4, 'time', TZ[country] || 'UTC');
   return {rise: fmt(noon - 4 * ha), set: fmt(noon + 4 * ha)};
 }
 

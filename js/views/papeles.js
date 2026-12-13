@@ -4,7 +4,7 @@ import {hq} from '../helpitems.js';
 import {S, scn} from '../model.js';
 import {compute} from '../calc.js';
 import {on, commit} from '../events.js';
-import {uid, toast} from '../util.js';
+import {uid, toast, fdate} from '../util.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {DOC_TEMPLATES, docStatus} from '../docs.js';
 
@@ -17,9 +17,9 @@ export function view() {
   const order = {vencido: 0, viaje: 1, pronto: 2, ok: 3, sinfecha: 4};
   const rows = list.map(d => ({d, s: docStatus(d, end)})).sort((a, b) => order[a.s.st] - order[b.s.st]);
   return html`<h1>Papeles</h1>
-  <p class="small muted">Vuelta prevista: ${end ? end.toLocaleDateString('es-ES') : '—'}. Las fotos se guardan solo en este móvil (y en «Descargar copia con fotos»), para tenerlas sin conexión. ${hq('papeles.lista')} ${hq('papeles.foto')}</p>
+  <p class="small muted">Vuelta prevista: ${fdate(end, 'num')}. Las fotos se guardan solo en este móvil (y en «Descargar copia con fotos»), para tenerlas sin conexión. ${hq('papeles.lista')} ${hq('papeles.foto')}</p>
   ${rows.map(({d, s}) => { const [cls, txt] = ST[s.st]; return html`<details class="task ${cls}">
-    <summary><span class="dot ${cls}" title="${txt}"></span><span class="tn">${d.name}${d.who ? html` <span class="small muted">· ${d.who}</span>` : ''}</span><span class="tl">${d.expires ? new Date(d.expires + 'T12:00:00').toLocaleDateString('es-ES', {month: 'short', year: 'numeric'}) : txt}</span></summary>
+    <summary><span class="dot ${cls}" title="${txt}"></span><span class="tn">${d.name}${d.who ? html` <span class="small muted">· ${d.who}</span>` : ''}</span><span class="tl">${d.expires ? fdate(d.expires, 'month') : txt}</span></summary>
     <div class="row tight">
       <div><label>Documento</label><input data-ch="docSet" data-id="${d.id}" data-k="name" value="${d.name}"></div>
       <div><label>De quién</label><input data-ch="docSet" data-id="${d.id}" data-k="who" value="${d.who || ''}"></div>

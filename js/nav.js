@@ -1,41 +1,49 @@
 // Menú: 5 secciones por funcionalidad, fijas abajo; arriba, las pantallas de la sección activa (se apartan al bajar
 // y vuelven al subir: autoHideHeader) y, a la derecha de la cabecera, Foro, Ajustes y Ayuda.
 import {html} from './html.js';
+import {t} from './i18n.js';
 import {tourActive} from './tour.js';
 
-/** Secciones del menú de abajo y sus pantallas, en orden de uso: lo menos usado al final. */
+/** Secciones del menú de abajo y sus pantallas, en orden de uso: lo menos usado al final. Nombre: nav.sec.<id>. */
 export const SECTIONS = [
-  {id: 'ruta', label: 'Ruta', icon: '🗺️', tabs: ['panel', 'mapa', 'ruta', 'calendario', 'escenarios']},
-  {id: 'viaje', label: 'Viaje', icon: '🧭', tabs: ['hoy', 'enruta', 'diario', 'fronteras', 'papeles']},
-  {id: 'dinero', label: 'Dinero', icon: '💶', tabs: ['presupuesto', 'gastos']},
-  {id: 'veh', label: 'Vehículo', icon: '🚚', tabs: ['vehiculo', 'combustible', 'mantenimiento']},
-  {id: 'paises', label: 'Países', icon: '🌍', tabs: ['paises', 'datos']}
+  {id: 'ruta', icon: '🗺️', tabs: ['panel', 'mapa', 'ruta', 'calendario', 'escenarios']},
+  {id: 'viaje', icon: '🧭', tabs: ['hoy', 'enruta', 'diario', 'fronteras', 'papeles']},
+  {id: 'dinero', icon: '💶', tabs: ['presupuesto', 'gastos']},
+  {id: 'veh', icon: '🚚', tabs: ['vehiculo', 'combustible', 'mantenimiento']},
+  {id: 'paises', icon: '🌍', tabs: ['paises', 'datos']}
 ];
 /** Pantallas de la cabecera (botones de arriba a la derecha, en este orden; la ayuda, la última, como en casi todas
  *  las apps). No ocupan sección abajo; al abrir una, la línea de pestañas muestra esas pantallas y la Ayuda completa (decidido por Manu el 2026-12-13). */
 export const HEADER = {id: 'app', tabs: ['foro', 'ajustes', 'guia', 'ayuda'], btn: {foro: 'forumBtn', ajustes: 'setBtn', guia: 'helpBtn'}};
-export const TAB_LABEL = {panel: 'Panel', ruta: 'Ruta', mapa: 'Mapa', presupuesto: 'Presupuesto', escenarios: 'Escenarios',
-  hoy: 'Hoy', enruta: 'En ruta', diario: 'Diario', papeles: 'Papeles', calendario: 'Calendario', fronteras: 'Fronteras', gastos: 'Gastos',
-  vehiculo: 'Vehículo', combustible: 'Combustible', mantenimiento: 'Mantenimiento',
-  paises: 'Países', datos: 'Fuentes', guia: 'Guía', ayuda: 'Ayuda', foro: 'Foro', ajustes: 'Ajustes'};
+/** Nombre de una pantalla en el idioma actual. */
+export const tabLabel = tab => t(`nav.tab.${tab}`);
+export const secLabel = s => t(`nav.sec.${s.id}`);
 
 export const sectionOf = tab => [...SECTIONS, HEADER].find(s => s.tabs.includes(tab)) || SECTIONS[0];
 
 /** Última pantalla abierta en cada sección, para volver a ella al tocar la sección. */
 const lastTab = {};
 
+/** HTML de la línea de pestañas (pantallas de la sección) y del menú de abajo (secciones, con la activa marcada). */
+export function renderNav(tab, available) {
+  const sec = sectionOf(tab);
+  return {
+    tabs: String(html`${sec.tabs.filter(x => available[x]).map(x => html`<a href="#${x}" class="${x === tab ? 'on' : ''}">${tabLabel(x)}</a>`)}`),
+    secs: String(html`${SECTIONS.map(s =>
+      html`<a href="#${lastTab[s.id] && available[lastTab[s.id]] ? lastTab[s.id] : s.tabs.find(x => available[x])}" class="${s === sec ? 'on' : ''}"><span aria-hidden="true">${s.icon}</span>${secLabel(s)}</a>`)}`)
+  };
+}
+
 /** Pinta las pantallas de la sección (arriba) y marca la sección activa (abajo) o el botón de la cabecera. */
 export function drawNav(tab, available) {
-  const sec = sectionOf(tab);
-  lastTab[sec.id] = tab;
-  document.getElementById('tabs').innerHTML = String(html`${sec.tabs.filter(t => available[t]).map(t =>
-    html`<a href="#${t}" class="${t === tab ? 'on' : ''}">${TAB_LABEL[t]}</a>`)}`);
-  document.getElementById('secs').innerHTML = String(html`${SECTIONS.map(s =>
-    html`<a href="#${lastTab[s.id] && available[lastTab[s.id]] ? lastTab[s.id] : s.tabs.find(t => available[t])}" class="${s === sec ? 'on' : ''}"><span aria-hidden="true">${s.icon}</span>${s.label}</a>`)}`);
-  for (const [t, id] of Object.entries(HEADER.btn)) {
+  lastTab[sectionOf(tab).id] = tab;
+  const {tabs, secs} = renderNav(tab, available);
+  document.getElementById('tabs').innerHTML = tabs;
+  document.getElementById('secs').innerHTML = secs;
+  for (const [x, id] of Object.entries(HEADER.btn)) {
     const b = document.getElementById(id);
-    b.classList.toggle('on', t === tab);
-    if (b.tagName === 'A') b.hidden = !available[t];
+    b.classList.toggle('on', x === tab);
+    if (b.tagName === 'A') b.hidden = !available[x];
   }
 }
 
