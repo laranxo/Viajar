@@ -1,5 +1,6 @@
 // Ficha de país: todos los datos con su fuente, y edición de datos, ferris, fronteras y lugares.
 import {html} from '../html.js';
+import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, DB, datum, cname, ccur, place, allPlaces, isHome, baseValue, doubt} from '../model.js';
 import {badge, link, field, readFields, placeOptions, options, doubtNote} from '../components.js';
@@ -55,8 +56,8 @@ function safetyCard(c) {
     ${field('worst', 'Peor zona', x?.worst, 'select', Object.entries(LEVELS))}${field('updated', 'Fecha de la ficha', x?.updated, 'date')}
     <div class="wide-field">${field('summary', 'Resumen', x?.summary, 'text')}</div>
     <button class="sm" data-act="safetySave">Guardar</button>${S.edit.safety[c] ? html`<button class="sm" data-act="safetyReset">Volver al original</button>` : ''}</div></details>`;
-  if (!x) return html`<h2>Seguridad</h2><div class="card"><span class="muted">Pendiente: sin ficha del MAEC en la base.</span>${edit}</div>`;
-  return html`<h2>Seguridad</h2><div class="card">
+  if (!x) return html`<h2>Seguridad ${hq('paises.seguridad')}</h2><div class="card"><span class="muted">Pendiente: sin ficha del MAEC en la base.</span>${edit}</div>`;
+  return html`<h2>Seguridad ${hq('paises.seguridad')}</h2><div class="card">
     <div class="row spread"><b>Peor zona: ${LEVELS[x.worst] || x.worst}</b>${badge(x.status)}</div>
     ${seen && seen !== x.updated ? html`<div class="warn">Ficha actualizada el ${x.updated}; tú viste la del ${seen}. <button class="sm" data-act="safetySeen" data-c="${c}">Vista</button></div>` : ''}
     <p class="small">${x.summary}</p>
@@ -75,16 +76,16 @@ export function view() {
   const live = S.live.fx[ccur(c)];
   const ports = p => p.type === 'puerto';
   return html`<h1>Ficha de país</h1>
-  <div class="row">${countrySelect(list, c)}<button class="sm" data-act="cAddOpen">＋ País</button></div>
+  <div class="row">${countrySelect(list, c)}<button class="sm" data-act="cAddOpen">＋ País</button>${hq('paises.pais')}</div>
   ${askForum('noticias', 'Novedades de otros viajeros en el foro: Noticias de ruta')}
   ${adding ? addForm(nat) : ''}
   ${DB.countries[c]?.custom ? html`<div class="warn info">País añadido por ti. Los datos vacíos cuentan como pendientes (se usan tus valores por defecto). <button class="sm" data-act="cDel" data-c="${c}">Quitar país</button></div>` : ''}
   ${live ? html`<p class="small">Cambio actualizado: 1 € = ${fmt(live.rate, 3)} ${ccur(c)} (${live.src}, ${live.date})</p>` : ''}
   ${safetyCard(c)}
   ${Object.entries(CATEGORIES).map(([cat, title]) => { const L = items.filter(x => x.category === cat);
-    return L.length ? html`<h2>${cat === 'visados' ? `${title} (pasaporte ${nat})` : title}</h2>${L.map(dataCard)}` : ''; })}
+    return L.length ? html`<h2>${cat === 'visados' ? `${title} (pasaporte ${nat})` : title} ${hq('paises.datos')}</h2>${L.map(dataCard)}` : ''; })}
 
-  <h2>Fronteras</h2>
+  <h2>Fronteras ${hq('paises.fronteras')}</h2>
   ${borders.length ? borders.map(b => html`<div class="warn ${b.status === 'cerrada' ? 'bad' : 'info'}"><b>${b.name}</b>: ${b.status}. ${b.notes} <span class="small muted">(${link(b.url, b.source_name)})</span>
     <details><summary class="small">Editar</summary><div class="row" data-border="${b.id}">${field('status', 'Estado', b.status, 'select', BORDER_STATES)}${field('notes', 'Notas', b.notes, 'text')}
     <button class="sm" data-act="borderSave">Guardar</button>${S.edit.borders[b.id] ? html`<button class="sm" data-act="borderReset">Volver al original</button>` : ''}</div></details></div>`) : html`<p class="muted">Sin datos.</p>`}
@@ -92,7 +93,7 @@ export function view() {
     ${field('b', 'País vecino', '', 'select', Object.keys(DB.countries).concat(NEIGHBOURS).map(x => [x, cname(x)]))}${field('name', 'Nombre del paso', '', 'text')}
     ${field('status', 'Estado', 'abierta', 'select', BORDER_STATES)}${field('notes', 'Notas y fuente', '', 'text')}<button class="sm pri" data-act="borderAdd" data-c="${c}">Añadir</button></div></details>
 
-  <h2>Ferris</h2>
+  <h2>Ferris ${hq('paises.ferris')}</h2>
   ${ferries.length ? ferries.map(f => html`<div class="card"><b>${place(f.from)?.name} ⇄ ${place(f.to)?.name}</b> ${badge(f.status)}
     <p class="small">${f.operators} · ${f.hours ? fmt(f.hours, 1) + ' h' : 'duración pendiente'} · ${f.frequency} · autocaravana ${f.price_camper_from_eur ? `desde ${f.price_camper_from_eur} €` : 'precio pendiente'}${f.price_high_eur ? ` · vehículo alto (> ${fmt(FERRY_HIGH_M, 1)} m) hasta ${f.high_max_len} m: ${f.price_high_eur} €` : ''}</p>
     ${ferryForVehicle(f)}${doubtNote(f)}${f.price_high_eur != null && doubt({reliability: f.high_reliability}) ? html`<div class="warn">Tarifa de vehículo alto dudosa: ${doubt({reliability: f.high_reliability})}. Pide cotización.</div>` : ''}
@@ -107,7 +108,7 @@ export function view() {
     ${field('operators', 'Navieras', '', 'text')}${field('price_camper_from_eur', 'Precio (€)', '')}${field('hours', 'Duración (h)', '')}${field('notes', 'Notas y fuente', '', 'text')}
     <button class="sm pri" data-act="ferryAdd">Añadir</button></div></details>
 
-  <h2>Lugares</h2>
+  <h2>Lugares ${hq('paises.lugares')}</h2>
   <details class="card"><summary>Editar lugares de ${cname(c)}</summary>
     ${allPlaces().filter(p => p.country === c).map(p => html`<div class="row" data-place="${p.id}">${field('name', 'Nombre', p.name, 'text')}${field('lat', 'Latitud', p.lat)}${field('lon', 'Longitud', p.lon)}
       ${field('type', 'Tipo', p.type, 'select', [['ciudad', 'ciudad'], ['puerto', 'puerto'], ['frontera', 'frontera'], ['usuario', 'otro']])}
@@ -115,7 +116,7 @@ export function view() {
       <button class="sm" data-act="placeSave">Guardar</button></div>`)}
   </details>
 
-  <h2>Añadir dato nuevo</h2>
+  <h2>Añadir dato nuevo ${hq('paises.nuevo')}</h2>
   <div class="card row" id="nd">
     ${field('category', 'Categoría', 'vida', 'select', Object.entries(CATEGORIES))}${field('label', 'Qué es', '', 'text')}${field('value', 'Valor', '', 'text')}
     ${field('unit', 'Unidad', '', 'text')}${field('currency', 'Moneda', ccur(c), 'text')}${field('notes', 'Fuente o de dónde sale', '', 'text')}

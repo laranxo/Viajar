@@ -81,7 +81,44 @@ try {
     assert.equal(await page.evaluate(() => location.hash), '#ajustes');
     assert.ok(await page.locator('#setBtn.on').count());
     assert.equal(await page.locator('#secs a.on').count(), 0);
-    assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Foro', 'Ajustes', 'Guía']);
+    assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Foro', 'Ajustes', 'Guía', 'Ayuda']);
+  });
+
+  await ok('ayuda: cada pantalla tiene sus «?», abren su texto sin plegar nada y llevan a la Ayuda completa', async () => {
+    for (const t of tabs) {
+      await go(t);
+      const n = await page.locator('main .hq').count();
+      assert.ok(n > 0 || t === 'foro', `${t} sin «?»`); // el Foro sin dirección no pinta bloques
+      // los «?» se ven (también dentro de las notas plegadas) y no desbordan la pantalla
+      const bad = await page.$$eval('main .hq', b => b.filter(x => x.closest('details:not([open])') ? false : !x.getClientRects().length || x.getBoundingClientRect().right > innerWidth + 1).map(x => x.dataset.hq));
+      assert.deepEqual(bad, [], t);
+      // los de esquina van en su tarjeta o en sus cifras (si no, se colocarían fuera de sitio)
+      assert.deepEqual(await page.$$eval('main .hq.corner', b => b.filter(x => !x.parentElement.matches('.card, .kpis')).map(x => x.dataset.hq)), [], t);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${t}: página más ancha que la pantalla`);
+    }
+    await go('hoy');
+    const det = page.locator('details.fx');
+    await page.click('details.fx > summary .hq');
+    assert.equal(await page.locator('#helpPanel h3').textContent(), 'Más: país, pago, ticket, repostaje, ingreso');
+    assert.equal(await det.evaluate(d => d.open), false, 'el «?» del summary no despliega');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#helpPanel').count(), 0, 'Esc cierra');
+    await page.click('details.fx > summary .hq');
+    await page.click('#helpPanel [data-goto]'); await page.waitForTimeout(400);
+    assert.equal(await page.evaluate(() => location.hash), '#ayuda');
+    assert.ok(await page.evaluate(() => { const r = document.getElementById('ay-hoy-mas').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }), 'va al bloque');
+    // documento completo: todos los bloques de todas las pantallas, y el buscador filtra
+    const total = await page.evaluate(async () => Object.values((await import('./js/helpitems.js')).ITEMS).flat().length);
+    assert.equal(await page.locator('.ay-item').count(), total);
+    await page.fill('#ay_q', 'carta verde');
+    const shown = await page.$$eval('.ay-item', a => a.filter(x => x.offsetParent).map(x => x.id));
+    assert.ok(shown.length > 0 && shown.length < total && shown.includes('ay-presupuesto-parametros'), shown.join());
+    await page.fill('#ay_q', 'zzzzqq');
+    assert.ok(await page.isVisible('#ay_none'));
+    // desde el «?» de la cabecera también se llega a la ayuda de la pantalla
+    await go('gastos'); await page.click('#helpBtn'); await page.click('#helpPanel [data-goto]'); await page.waitForTimeout(400);
+    assert.ok(await page.evaluate(() => { const r = document.getElementById('ay-gastos').getBoundingClientRect(); return r.top >= -5 && r.top < innerHeight; }), 'va a la pantalla');
+    assert.deepEqual(errors, []);
   });
 
   await ok('al cambiar de pantalla se abre arriba; al repintar la misma, no se mueve', async () => {
@@ -693,7 +730,7 @@ try {
     try {
       await setUrl(FORO + '/');
       await page.waitForTimeout(300);
-      assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Foro', 'Ajustes', 'Guía']);
+      assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Foro', 'Ajustes', 'Guía', 'Ayuda']);
       await page.setViewportSize({width: 320, height: 640});
       assert.equal(new Set(await page.$$eval('#tabs a', a => a.map(x => Math.round(x.getBoundingClientRect().top)))).size, 1, 'pestañas en una línea a 320 px');
       await page.setViewportSize({width: 400, height: 850});

@@ -1,5 +1,6 @@
 // Ruta: tramos del escenario, días por país y lugares nuevos.
 import {html} from '../html.js';
+import {hq} from '../helpitems.js';
 import {S, DB, TERRAINS, scn, cname, newScenario} from '../model.js';
 import {compute} from '../calc.js';
 import {legKm} from '../geo.js';
@@ -23,7 +24,7 @@ function stagesView(R) {
   const cats = sleepCats(), have = !!savedSites()?.items.length, kmDay = stageKm();
   const list = stages(R.legs, kmDay, S.settings.start, have ? sitesOnRoute(R.legs, cats, 10) : []);
   const day = d => d.toLocaleDateString('es-ES', {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'});
-  return html`<h2>Etapas por días</h2>
+  return html`<h2>Etapas por días ${hq('ruta.etapas')}</h2>
   <div class="row"><div><label for="stk">Máximo de km al día</label><input id="stk" type="number" inputmode="numeric" data-ch="stageKm" value="${S.settings.stageKm || ''}" placeholder="${kmDay}"></div></div>
   <p class="small muted">${list.length} etapas. Al final de cada una, ${cats.map(c => SITE_CATS[c].label.toLowerCase()).join(' u ')} a menos de 10 km de la ruta (hasta 40 km antes o 15 después) entre los sitios de OpenStreetMap descargados; el sol, en hora local y calculado (sin conexión). Un ferri de 8 h o más es una noche a bordo.${!have ? ' Aún no hay sitios descargados: hazlo en Mapa o En ruta para ver dónde dormir.' : ''}${cats.includes('hotel') && !(S.settings.siteCats || []).includes('hotel') ? ' Para ver hoteles, elige «Hotel o albergue» en los sitios y actualízalos.' : ''}</p>
   <details class="card" ${list.length <= 12 ? 'open' : ''}><summary>${list.length} días, del ${list.length ? day(list[0].date) : ''} al ${list.length ? day(list.at(-1).date) : ''}</summary>
@@ -55,15 +56,16 @@ export function view() {
   <div class="card row">
     <div><label for="nm">Nombre del escenario</label><input id="nm" data-ch="scnName" value="${sc.name}" style="width:min(420px,80vw)"></div>
     <div><label for="preset">Cargar ruta base</label><select id="preset" data-ch="preset"><option value="">—</option>${options(DB.routes.map(r => [r.id, r.name]))}</select></div>
+    ${hq('ruta.nombre', true)}
   </div>
-  <h2>Tramos</h2>
+  <h2>Tramos ${hq('ruta.tramos')}</h2>
   <div class="scroll"><table class="legs stack"><thead><tr><th>#</th><th>Desde</th><th>Hasta</th><th>Tipo</th><th class="n">km</th><th class="n">Peaje € / Ferri €</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
   <div class="row"><button data-act="legAdd">Añadir tramo</button><button class="pri" data-act="legsReal">Calcular km reales (con conexión)</button></div>
   <p class="small muted">Los km vacíos usan la ruta real si ya se calculó o una estimación en línea recta × 1,25. Escribe un valor para fijarlo a mano. OSRM usa perfil de coche: no tiene en cuenta altura ni peso (para eso, el planificador del Mapa con OpenRouteService camión).</p>
   ${stagesView(R)}
-  <h2>Días por país</h2>
+  <h2>Días por país ${hq('ruta.dias')}</h2>
   <div class="row">${R.visited.map(c => html`<div><label for="d_${c}">${cname(c)}</label><input type="number" id="d_${c}" data-c="${c}" data-ch="days" value="${sc.days[c] || 0}"></div>`)}</div>
-  <h2>Lugar nuevo</h2>
+  <h2>Lugar nuevo ${hq('ruta.lugar')}</h2>
   <div class="card row" id="newPlace">
     <div><label for="pn">Nombre</label><input id="pn"></div>
     <div><label for="pc">País</label><select id="pc">${countryOptions()}</select></div>

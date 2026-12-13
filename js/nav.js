@@ -12,12 +12,12 @@ export const SECTIONS = [
   {id: 'paises', label: 'Países', icon: '🌍', tabs: ['paises', 'datos']}
 ];
 /** Pantallas de la cabecera (botones de arriba a la derecha, en este orden; la ayuda, la última, como en casi todas
- *  las apps). No ocupan sección abajo; al abrir una, la línea de pestañas muestra las tres (decidido por Manu el 2026-12-13). */
-export const HEADER = {id: 'app', tabs: ['foro', 'ajustes', 'guia'], btn: {foro: 'forumBtn', ajustes: 'setBtn', guia: 'helpBtn'}};
+ *  las apps). No ocupan sección abajo; al abrir una, la línea de pestañas muestra esas pantallas y la Ayuda completa (decidido por Manu el 2026-12-13). */
+export const HEADER = {id: 'app', tabs: ['foro', 'ajustes', 'guia', 'ayuda'], btn: {foro: 'forumBtn', ajustes: 'setBtn', guia: 'helpBtn'}};
 export const TAB_LABEL = {panel: 'Panel', ruta: 'Ruta', mapa: 'Mapa', presupuesto: 'Presupuesto', escenarios: 'Escenarios',
   hoy: 'Hoy', enruta: 'En ruta', diario: 'Diario', papeles: 'Papeles', calendario: 'Calendario', fronteras: 'Fronteras', gastos: 'Gastos',
   vehiculo: 'Vehículo', combustible: 'Combustible', mantenimiento: 'Mantenimiento',
-  paises: 'Países', datos: 'Fuentes', guia: 'Guía', foro: 'Foro', ajustes: 'Ajustes'};
+  paises: 'Países', datos: 'Fuentes', guia: 'Guía', ayuda: 'Ayuda', foro: 'Foro', ajustes: 'Ajustes'};
 
 export const sectionOf = tab => [...SECTIONS, HEADER].find(s => s.tabs.includes(tab)) || SECTIONS[0];
 

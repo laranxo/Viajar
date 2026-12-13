@@ -1,5 +1,6 @@
 // Combustible: repostajes simulados, ahorro frente a llenar sin mirar precios y autonomía por tramo.
 import {html} from '../html.js';
+import {hq} from '../helpitems.js';
 import {S, TERRAINS, scn, cname, journal} from '../model.js';
 import {entriesOf} from '../journal.js';
 import {realConsumption} from '../consumo.js';
@@ -21,38 +22,39 @@ export function view() {
   </div>
   <div class="card row">
     <div><label for="if">Combustible al salir (l)</label><input type="number" id="if" data-s="initialFuel" data-ch="setting" value="${S.settings.initialFuel}"></div>
+    ${hq('combustible.cifras', true)}
   </div>
-  <h2>Ahorro por repostar con cabeza</h2>
+  <h2>Ahorro por repostar con cabeza ${hq('combustible.ahorro')}</h2>
   <div class="kpis">
     ${kpi(eur(f.saving), `ahorro (${fmt(f.savingPct, 1)} %)`)}
     ${kpi(eur(f.opt), `optimizado · ${f.stopsOpt} repostajes · sobran ${fmt(f.endOpt)} l`)}
     ${kpi(eur(f.base), `llenar al llegar a la reserva · ${f.stopsBase} repostajes · sobran ${fmt(f.endBase)} l`)}
   </div>
   <p class="small muted">Comparación: llenar los ${fmt(R.cap)} l cada vez que el siguiente tramo te dejaría por debajo de la reserva, sin mirar precios. El combustible que sobra al final se valora al último precio (${fmt(f.lastPrice, 3)} €/l) para comparar en igualdad. Salida con ${fmt(R.fuel0)} l en ambos casos.</p>
-  <h2>Repostajes simulados</h2>
+  <h2>Repostajes simulados ${hq('combustible.repostajes')}</h2>
   <p class="small muted">En cada parada, si hay otra más barata al alcance, se compra solo lo justo para llegar a ella (más la reserva); si no, se llena hasta lo que queda de viaje. No se reposta menos de ${MIN_REFUEL_L} l si se llega con margen, ni donde no consta gasolinera.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Dónde</th><th class="n">Litros</th><th class="n">Local</th><th class="n">€/l</th><th class="n">Coste</th><th>Dato</th></tr></thead><tbody>
   ${R.refuels.map(x => html`<tr><td>${x.place.name} (${cname(x.country)})</td><td class="n">${fmt(x.liters)}</td><td class="n">${x.local != null ? `${fmt(x.local, 2)} ${x.cur}` : '—'}</td><td class="n">${fmt(x.eurL, 3)}</td><td class="n">${eur(x.eur)}</td><td>${badge(x.flag)}</td></tr>`)}
   </tbody></table></div>
   ${fuelAlong(R, V)}
-  <h2>Por país</h2>
+  <h2>Por país ${hq('combustible.paises')}</h2>
   <div class="scroll"><table><thead><tr><th>País</th><th class="n">km</th><th class="n">Litros</th><th class="n">Coste</th></tr></thead><tbody>
   ${Object.keys(R.kmC).map(c => html`<tr><td>${cname(c)}</td><td class="n">${fmt(R.kmC[c])}</td><td class="n">${fmt(R.litC[c])}</td><td class="n">${eur(R.byCountry[c]?.combustible || 0)}</td></tr>`)}
   </tbody></table></div>
-  <h2>Autonomía por tramo</h2>
+  <h2>Autonomía por tramo ${hq('combustible.autonomia')}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>Tramo</th><th>Tipo</th><th class="n">km</th><th class="n">Litros</th><th class="n">Al llegar</th></tr></thead><tbody>
   ${R.legs.filter(r => r.l.terrain !== 'ferry').map(r => html`<tr><td>${r.A.name} → ${r.B.name}</td><td>${TERRAINS[r.l.terrain]}</td><td class="n">${fmt(r.km)}</td><td class="n">${fmt(r.liters)}</td><td class="n ${r.fuelEnd < V.reserve ? 'bad' : ''}">${fmt(r.fuelEnd)} l</td></tr>`)}
   </tbody></table></div>
   ${suppliesBlock(R.supplies)}
   ${realBlock(V)}
-  ${sourcesTable(R, ['combustible', 'economia'])}`;
+  ${sourcesTable(R, ['combustible', 'economia'], 'combustible.fuentes')}`;
 }
 
 /** Agua y víveres para el tramo más largo sin dónde reponer. */
 function suppliesBlock(N) {
   if (!N) return '';
   const st = ok => ok == null ? html`<span class="muted">sin tu dato</span>` : ok ? '✅' : html`<b class="bad">falta</b>`;
-  return html`<h2>Agua y víveres</h2>
+  return html`<h2>Agua y víveres ${hq('combustible.agua')}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>Qué</th><th class="n">Necesitas</th><th class="n">Llevas</th><th>Estado</th></tr></thead><tbody>
   <tr><td>Agua</td><td class="n">${fmt(N.water)} l</td><td class="n">${N.have != null ? fmt(N.have) + ' l' : '—'}</td><td>${st(N.waterOk)}</td></tr>
   <tr><td>Víveres</td><td class="n">${N.days} días</td><td class="n">${N.food != null ? N.food + ' días' : '—'}</td><td>${st(N.foodOk)}</td></tr>
@@ -67,7 +69,7 @@ function suppliesBlock(N) {
 function realBlock(V) {
   const J = journal(), C = realConsumption(entriesOf(J.id)), load = +V.load || 1;
   const model = t => V.cons * (V.factors[t] || 1) * load;
-  return html`<h2>Consumo real <span class="small muted">· ${J.name}</span></h2>
+  return html`<h2>Consumo real <span class="small muted">· ${J.name}</span> ${hq('combustible.real')}</h2>
   ${!C.overall ? html`<p class="small muted">Aún no hay datos: en Gastos apunta cada repostaje con litros, km del cuentakilómetros y si llenaste. Con dos llenos seguidos sale tu consumo real; si indicas el terreno, también por terreno.</p>` : html`
   <div class="kpis">${kpi(fmt(C.overall.l100, 1) + ' l/100', `real en ${fmt(C.overall.km)} km`)}${kpi(fmt(V.cons, 1) + ' l/100', 'referencia del vehículo')}</div>
   ${Object.keys(C.byTerrain).length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Terreno</th><th class="n">Real</th><th class="n">Cálculo</th><th class="n">km</th><th></th></tr></thead><tbody>
@@ -87,7 +89,7 @@ function fuelAlong(R, V) {
   const extra = along.filter(x => !['lugar', 'puerto', 'llegada'].includes(x.kind));
   if (!extra.length && !long.length && !along.some(x => x.scarce)) return '';
   const KIND = {gasolinera: 'gasolinera', 'sin confirmar': 'sin confirmar', bidones: 'venta en bidones', escaso: 'suministro escaso'};
-  return html`<h2>Dónde repostar (Sáhara y Mauritania)</h2>
+  return html`<h2>Dónde repostar (Sáhara y Mauritania) ${hq('combustible.donde')}</h2>
   ${max ? html`<div class="kpis">${kpi(fmt(max.km) + ' km', `tramo más largo sin gasolinera segura: ${max.from} → ${max.to}`)}${kpi(fmt(max.liters) + ' l', `necesarios; tienes ${fmt(usable)} l útiles`)}</div>` : ''}
   <p class="small muted">No se da por hecho que haya combustible en todas partes: solo cuentan los lugares de la ruta con gasolinera y las estaciones conocidas a menos de 15 km del trazado (40 km si aún no hay trazado real). Las dudosas se listan pero no cuentan.</p>
   ${long.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Tramo largo sin gasolinera segura</th><th class="n">km</th><th class="n">Litros</th></tr></thead><tbody>
