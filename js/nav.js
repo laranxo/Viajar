@@ -1,4 +1,5 @@
-// Menú: 5 secciones por funcionalidad, fijas abajo y, arriba, las pantallas de la sección activa.
+// Menú: 5 secciones por funcionalidad, fijas abajo y, arriba, las pantallas de la sección activa (se apartan al bajar
+// y vuelven al subir: autoHideHeader).
 import {html} from './html.js';
 
 /** Secciones del menú y sus pantallas, en orden. Cada pantalla está en una sola sección. */
@@ -27,4 +28,24 @@ export function drawNav(tab, available) {
     html`<a href="#${t}" class="${t === tab ? 'on' : ''}">${TAB_LABEL[t]}</a>`)}`);
   document.getElementById('secs').innerHTML = String(html`${SECTIONS.map(s =>
     html`<a href="#${lastTab[s.id] && available[lastTab[s.id]] ? lastTab[s.id] : s.tabs.find(t => available[t])}" class="${s === sec ? 'on' : ''}"><span aria-hidden="true">${s.icon}</span>${s.label}</a>`)}`);
+}
+
+/** Al bajar, la cabecera se esconde; al subir, vuelven las pestañas (pegadas arriba; el resto de la cabecera, solo
+ *  arriba del todo). Así no se pierden y al leer no restan pantalla (pedido por Manu el 2026-12-13). */
+export function autoHideHeader(header = document.getElementById('top')) {
+  const bar = header.querySelector('.bar'), MIN = 8; // px: ignora temblores del dedo
+  new ResizeObserver(() => { header.style.top = -bar.offsetHeight + 'px'; }).observe(bar);
+  let last = Math.max(0, scrollY), queued = false;
+  addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      const y = Math.max(0, scrollY), d = y - last; // iOS: scrollY < 0 al rebotar arriba
+      if (Math.abs(d) < MIN) return;
+      last = y;
+      header.classList.toggle('oculta', d > 0 && y > header.offsetHeight && !header.contains(document.activeElement));
+    });
+  }, {passive: true});
+  header.addEventListener('focusin', () => header.classList.remove('oculta')); // con teclado, no esconder lo enfocado
 }

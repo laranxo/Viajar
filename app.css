@@ -1,12 +1,17 @@
 :root{color-scheme:light dark;--bg:light-dark(#eef3f6,#0f1113);--card:light-dark(#fff,#181b1f);--ink:light-dark(#14212b,#e9ecef);--mut:light-dark(#62717d,#8b939c);--line:light-dark(#e3e9ee,#2a2f35);--acc:light-dark(#0e7c86,#ffb020);--on-acc:light-dark(#fff,#111);--acc2:light-dark(#c0611f,#4fd1a5);--bad:light-dark(#b3261e,#ff5a4f);--warn:light-dark(#b7791f,#ffb020);--ok:light-dark(#2e7d4f,#3ddc84);--sea:light-dark(#d6ecf2,#0e1a22);--land:light-dark(#f3efe6,#1b1e22);--vis:light-dark(#f2c99e,#6b4a2c);--hdr-ink:light-dark(#fff,#e9ecef);--hdr-mut:light-dark(#cfe9ec,#8b939c);--hdr-on-bg:light-dark(#fff,#ffb020);--hdr-on:light-dark(#0b5563,#111);--soft:light-dark(#eef3f6,#1f2328)}
 *{box-sizing:border-box;min-width:0}
-/* al saltar a un campo o enlace, que no quede bajo la barra de estado ni bajo el menú de abajo */
-html{scroll-padding:env(safe-area-inset-top) 0 calc(80px + env(safe-area-inset-bottom))}
+/* al saltar a un campo o enlace, que no quede bajo la barra de estado, las pestañas de arriba ni el menú de abajo */
+html{scroll-padding:calc(56px + env(safe-area-inset-top)) 0 calc(80px + env(safe-area-inset-bottom))}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 header{background:linear-gradient(135deg,#0e7c86,#0b5563);color:var(--hdr-ink)}
 /* Zona segura (muesca, isla y barra de inicio del iPhone; en Android con pantalla completa): viewport-fit=cover en
    index.html deja la página bajo la barra de estado; la cabecera se aparta y body::before tapa esa franja al desplazar. */
 header{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+/* Al desplazar, la cabecera se pega arriba con solo las pestañas a la vista (top = −alto de .bar, lo pone js/nav.js);
+   al bajar se esconde del todo (.oculta) y al subir un poco vuelve. Título, ? y escenario solo se ven arriba del todo. */
+header{position:sticky;top:0;z-index:1050;transition:transform .2s ease-out}
+header.oculta{transform:translateY(-100%)}
+@media(prefers-reduced-motion:reduce){header{transition:none}}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:#0e7c86;z-index:1100}
 :root[data-modo=oscuro] body::before{background:#0f1113}
 .bar{display:flex;gap:10px;align-items:center;padding:8px 14px}
