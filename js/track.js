@@ -4,8 +4,8 @@ import {haversine} from './util.js';
 import {ROAD_FACTOR} from './geo.js';
 import {SLEEP, catName} from './journal.js';
 
-/** Capa del mapa con la ruta recorrida (antes «Viaje real (pernoctas del diario)»). */
-export const TRACK_LAYER = 'Ruta recorrida (ubicaciones guardadas)', OLD_TRACK_LAYER = 'Viaje real (pernoctas del diario)';
+/** Identificador de la capa del mapa con la ruta recorrida (su nombre, en locales/: map.layer.real). */
+export const TRACK_LAYER = 'real';
 /** Al ir al mapa desde «Ver en el mapa», encuadrar la ruta recorrida en vez del escenario (se consume al pintar). */
 export const mapFocus = {track: false};
 /** Puntos seguidos a menos de esta distancia (km) se juntan: el súper y el camping de al lado son el mismo sitio. */
