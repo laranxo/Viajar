@@ -1,22 +1,25 @@
 // Alta de un país nuevo desde la app: ficha estándar con los datos que usa el cálculo.
 import {parseValue} from './util.js';
+import {t} from './i18n.js';
 
 /**
  * Datos estándar de un país. Los ids son los que lee el cálculo (calc.js), así que cuentan desde el primer momento.
  * cur: 'local' = moneda del país, 'EUR' = euros. nat: el dato depende del pasaporte.
  */
+// i18n: claves nc.f.* (nombre del campo; el dato creado guarda el nombre corto, sin el paréntesis).
+// Las unidades van como en db.json (calc.js lee «/30 días»): se traducirán con los datos de la base (fase 2).
 export const STD_FIELDS = [
-  {cat: 'economia', key: 'fx_eur', label: 'Tipo de cambio oficial (moneda local por 1 €)', unit: 'por EUR'},
-  {cat: 'combustible', key: 'gasoleo', label: 'Gasóleo (precio por litro)', unit: '/l', cur: 'local'},
-  {cat: 'combustible', key: 'gasolina', label: 'Gasolina 95 (precio por litro)', unit: '/l', cur: 'local'},
-  {cat: 'visados', key: 'coste', label: 'Coste del visado (€)', cur: 'EUR', nat: true},
-  {cat: 'visados', key: 'dias_max', label: 'Estancia máxima (días)', unit: 'días', nat: true},
-  {cat: 'aduanas', key: 'coste', label: 'Importación temporal del vehículo (€)', cur: 'EUR'},
-  {cat: 'aduanas', key: 'dias_max', label: 'Días máximos del vehículo', unit: 'días'},
-  {cat: 'seguros', key: 'coste', label: 'Seguro fronterizo por 30 días (€)', unit: '/30 días', cur: 'EUR'},
-  {cat: 'seguros', key: 'carta_verde', label: '¿Vale la Carta Verde? (sí/no)'},
-  {cat: 'vida', key: 'comida_pp_dia', label: 'Comida por persona y día', unit: '/persona/día', cur: 'local'},
-  {cat: 'vida', key: 'camping_noche', label: 'Camping o pernocta por noche', unit: '/noche', cur: 'local'}
+  {cat: 'economia', key: 'fx_eur', get label() { return t('nc.f.fx_eur'); }, unit: 'por EUR'}, // i18n: no (unidad de la base)
+  {cat: 'combustible', key: 'gasoleo', get label() { return t('nc.f.gasoleo'); }, unit: '/l', cur: 'local'},
+  {cat: 'combustible', key: 'gasolina', get label() { return t('nc.f.gasolina'); }, unit: '/l', cur: 'local'},
+  {cat: 'visados', key: 'coste', get label() { return t('nc.f.visa_coste'); }, cur: 'EUR', nat: true},
+  {cat: 'visados', key: 'dias_max', get label() { return t('nc.f.visa_dias'); }, unit: 'días', nat: true}, // i18n: no (unidad de la base)
+  {cat: 'aduanas', key: 'coste', get label() { return t('nc.f.adu_coste'); }, cur: 'EUR'},
+  {cat: 'aduanas', key: 'dias_max', get label() { return t('nc.f.adu_dias'); }, unit: 'días'}, // i18n: no (unidad de la base)
+  {cat: 'seguros', key: 'coste', get label() { return t('nc.f.seg_coste'); }, unit: '/30 días', cur: 'EUR'}, // i18n: no (unidad de la base)
+  {cat: 'seguros', key: 'carta_verde', get label() { return t('nc.f.carta_verde'); }},
+  {cat: 'vida', key: 'comida_pp_dia', get label() { return t('nc.f.comida'); }, unit: '/persona/día', cur: 'local'}, // i18n: no (unidad de la base)
+  {cat: 'vida', key: 'camping_noche', get label() { return t('nc.f.camping'); }, unit: '/noche', cur: 'local'} // i18n: no (unidad de la base)
 ];
 
 /** Id del dato estándar f en el país c (con pasaporte nat si depende de él). */
@@ -32,7 +35,7 @@ export function countryData(c, cur, nat, values, src) {
     if (raw == null || String(raw).trim() === '') return [];
     return [{id, country: c, category: f.cat, key: f.key, label: f.label.replace(/ \(.*\)$/, ''), value: parseValue(raw),
       unit: f.unit || '', currency: f.cur === 'local' ? cur : f.cur === 'EUR' ? 'EUR' : '', nationality: f.nat ? nat : '',
-      source: 'usuario', source_name: src.name || 'Dato tuyo', url: src.url || '', consulted: src.date, valid_until: '',
-      source_type: src.type || 'U', reliability: '', status: src.name ? 'estimado' : 'usuario', notes: 'Alta de país desde la app.', history: []}];
+      source: 'usuario', source_name: src.name || t('ws.mine'), url: src.url || '', consulted: src.date, valid_until: '',
+      source_type: src.type || 'U', reliability: '', status: src.name ? 'estimado' : 'usuario', notes: t('nc.note'), history: []}];
   });
 }
