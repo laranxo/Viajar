@@ -19,7 +19,7 @@ test('cada tipo tiene valores típicos coherentes', () => {
     assert.deepEqual(Object.keys(p).filter(f => !keys.includes(f)), [], `${k}: solo campos del vehículo`);
     if (p.tanks) assert.ok(p.tanks.every(x => x > 0) && p.reserve < p.tanks[0], `${k}: reserva menor que el depósito`);
     assert.equal(typeof t.awd, 'boolean');
-    assert.deepEqual(Object.keys(t.v).filter(f => !['fuel', 'occupants'].includes(f)).sort(), Object.keys(VTYPES.camion.v).sort(), `${k}: los mismos campos que el resto`);
+    assert.deepEqual(Object.keys(t.v).filter(f => !['fuel', 'occupants', 'trailer'].includes(f)).sort(), Object.keys(VTYPES.camion.v).sort(), `${k}: los mismos campos que el resto`);
   }
 });
 
