@@ -3,8 +3,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S, defaultVehicle} from '../js/model.js';
-import {compute, fuelEur} from '../js/calc.js';
-import {VTYPES, FUELS, typePreset, routeProfile, fuelKey, isAwd, vehicleWarnings} from '../js/vehicles.js';
+import {compute, fuelEur, ferryPrice} from '../js/calc.js';
+import {VTYPES, FUELS, typePreset, routeProfile, fuelKey, isAwd, vehicleWarnings, nightMix, tollClass, ferryClass, FERRY_CLASSES} from '../js/vehicles.js';
 
 setState(null);
 setBaseDB(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))));
@@ -65,5 +65,46 @@ test('sin 4x4, la ruta con pistas avisa en rojo; con gasolina por el Sáhara, av
   assert.ok(R.warn.some(([k, t]) => k === 'bad' && /no es 4x4/.test(t)));
   assert.ok(has(R, /gasolina puede faltar/));
   assert.deepEqual(vehicleWarnings({...S.vehicle, awd: true, fuel: 'gasoleo'}, R.legs, R.fuelGap), [], '4x4 de gasóleo: sin avisos');
+  setState(null);
+});
+
+test('noches: el reparto se normaliza y sin reparto todo es camping', () => {
+  assert.deepEqual(nightMix({nights: {camping: 30, libre: 30, hotel: 60}}), {camping: 0.25, libre: 0.25, hotel: 0.5});
+  assert.deepEqual(nightMix({nights: {camping: 0, libre: 0, hotel: 0}}), {camping: 1, libre: 0, hotel: 0});
+  assert.deepEqual(nightMix({}), {camping: 1, libre: 0, hotel: 0});
+});
+
+test('clase de peaje: por tipo, salvo que el vehículo diga otra', () => {
+  assert.deepEqual(['moto', 'coche', 'todoterreno', 'furgoneta', 'autocaravana', 'caravana'].map(t => tollClass({type: t})), [1, 1, 1, 2, 2, 2]);
+  assert.equal(tollClass({type: 'camion', axles: 2}), 2);
+  assert.equal(tollClass({type: 'camion', axles: 3}), 3);
+  assert.equal(tollClass({type: 'coche', tollClass: 2}), 2);
+});
+
+test('ferri: moto la mitad que un coche; el Xeito sigue con su tarifa de vehículo alto', () => {
+  const f = DB.ferries.find(x => x.price_car_eur != null);
+  assert.ok(f, 'hay ferris con precio de coche');
+  const moto = ferryPrice(f, typePreset('moto')), coche = ferryPrice(f, typePreset('coche'));
+  assert.equal(coche.how, 'clase');
+  assert.equal(coche.eur, f.price_car_eur, 'coche de 4,5 m: el «desde» de coche tal cual');
+  assert.equal(ferryPrice(f, {...typePreset('coche'), length: 4.8}).eur, f.price_car_eur * FERRY_CLASSES.cocheLargo.k);
+  assert.ok(Math.abs(moto.eur / f.price_car_eur - 28 / 55) < 1e-9);
+  assert.equal(ferryClass(typePreset('autocaravana')), 'alto');
+  assert.equal(ferryClass(typePreset('furgoneta')), 'alto');
+  assert.equal(ferryClass({...typePreset('furgoneta'), height: 2.4}), 'camper');
+  const xeito = ferryPrice(f, defaultVehicle());
+  assert.notEqual(xeito.how, 'clase');
+});
+
+test('hotel: las noches de hotel suben la partida de vida y, sin precio, avisan', () => {
+  const sc = newScenario(DB.routes[0]);
+  const vida = () => compute(sc).cost.vida;
+  const camping = vida();
+  S.vehicle.nights = {camping: 0, libre: 100, hotel: 0};
+  const libre = vida();
+  S.vehicle.nights = {camping: 0, libre: 0, hotel: 100};
+  const R = compute(sc);
+  assert.ok(libre < camping && camping < R.cost.vida);
+  assert.ok(R.flags.has('hotel'), 'Marruecos no tiene precio de hotel: se usa el de Ajustes');
   setState(null);
 });

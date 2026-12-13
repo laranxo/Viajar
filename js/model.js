@@ -17,7 +17,7 @@ export const defaultVehicle = () => ({
   id: 'v1', type: 'camion', awd: null, name: 'Iveco Xeito', make: 'Iveco Eurocargo 95E21W 4x4', year: 1999, engine: 'Diésel mecánico 5,88 l (8060.45)', power: 207,
   length: 7.5, width: 2.5, height: 3.5, weight: null, mma: null, axles: 2, fuel: 'gasoleo',
   cons: 22, tanks: [300, 100, 100], reserve: 50, speed: 60, occupants: 2, tyres: '365/80R20 / 13R20',
-  water: null, waterPP: null, foodDays: null,
+  water: null, waterPP: null, foodDays: null, nights: {camping: 100, libre: 0, hotel: 0}, tollClass: null,
   // multiplicadores del consumo de referencia: supuestos iniciales para ajustar con consumos reales
   factors: {autopista: 1.0, convencional: 1.0, montana: 1.15, pista: 1.25, arena: 1.6, barro: 1.5},
   load: 1.0,
@@ -25,7 +25,7 @@ export const defaultVehicle = () => ({
 });
 export const defaultSettings = () => ({
   nationality: 'ES', start: today(), fxMode: 'oficial', initialFuel: 500, budget: null,
-  defFood: 12, defCamp: 10, defOther: 5, defFuelEur: 1.4, maintKm: 0, healthDay: 0, bankPct: 0, contingency: 0,
+  defFood: 12, defCamp: 10, defHotel: 50, defOther: 5, defFuelEur: 1.4, maintKm: 0, healthDay: 0, bankPct: 0, contingency: 0,
   dzEscort: true, customCats: {}, charts: null, greenCard: [], offlineZones: [], orsKey: '', mapsUrl: '', mapBase: null, mapLayers: null,
   siteCats: ['pernocta', 'agua', 'vaciado'], siteKm: 10,
   hyp: {opt: {fuel: 0.95, life: 0.9, km: 1.0, extra: 0}, pro: {fuel: 1, life: 1, km: 1, extra: 0}, des: {fuel: 1.15, life: 1.15, km: 1.1, extra: 1500}}
@@ -53,7 +53,7 @@ function normalize(s) {
   st.settings = Object.assign(defaultSettings(), st.settings);
   st.settings.hyp = Object.assign(defaultSettings().hyp, st.settings.hyp);
   const list = st.vehicles?.length ? st.vehicles : [defaultVehicle()];
-  st.vehicles = list.map((v, i) => Object.assign(defaultVehicle(), {id: 'v' + (i + 1)}, v, {factors: Object.assign(defaultVehicle().factors, v.factors)}));
+  st.vehicles = list.map((v, i) => Object.assign(defaultVehicle(), {id: 'v' + (i + 1)}, v, {factors: Object.assign(defaultVehicle().factors, v.factors), nights: Object.assign(defaultVehicle().nights, v.nights)}));
   if (!st.vehicles.some(v => v.id === st.vehicleId)) st.vehicleId = st.vehicles[0].id;
   // S.vehicle = vehículo activo; no enumerable para que no se guarde duplicado
   Object.defineProperty(st, 'vehicle', {get() { return this.vehicles.find(v => v.id === this.vehicleId) || this.vehicles[0]; }, enumerable: false, configurable: true});
