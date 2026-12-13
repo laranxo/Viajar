@@ -32,7 +32,7 @@ const CHAPTERS = [
   {t: '5. Presupuesto, seguros y ferris', body: html`
     <p><b>Presupuesto</b> suma combustible, peajes, ferris, visados, aduanas y escoltas, seguros, vida (comida y camping), mantenimiento y gastos generales, en tres hipótesis: optimista, probable y desfavorable.</p>
     <ul><li><b>Carta Verde</b> (certificado internacional del seguro): vale en Marruecos y Túnez si «MA» y «TN» no están tachados; márcalo en Presupuesto. En Mauritania, Argelia, Libia y Egipto hay que comprar seguro en la frontera.</li>
-    <li><b>Ferris:</b> el precio se estima a partir del «desde» de autocaravana escalado por la longitud de tu vehículo. Pide cotización y apúntala en Ruta: manda sobre la estimación.</li>
+    <li><b>Ferris:</b> motos y coches parten del «desde» de coche por la relación entre clases de una tarifa oficial; furgonetas, autocaravanas y camiones, del «desde» de autocaravana escalado por la longitud o de la tarifa de vehículo alto. Pide cotización y apúntala en Ruta: manda sobre la estimación.</li>
     <li>Donde falte un dato del país se usan tus valores por defecto y la app lo avisa.</li></ul>`, links: [['presupuesto', 'Ir a Presupuesto']], tour: 'presupuesto'},
   {t: '6. Calendario, visados y comparar escenarios', body: html`
     <p><b>Calendario</b> da las fechas de cada país desde la fecha de salida y avisa si pasas de los días del visado o de importación temporal del vehículo.</p>

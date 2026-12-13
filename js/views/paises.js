@@ -7,6 +7,7 @@ import {fmt, today, uid, toast, parseValue} from '../util.js';
 import {ferryPrice, FERRY_HIGH_M} from '../calc.js';
 import {STD_FIELDS, fieldId, countryData} from '../newcountry.js';
 import {LEVELS} from '../safety.js';
+import {FERRY_CLASSES, FERRY_CLASS_SRC} from '../vehicles.js';
 
 const CATEGORIES = {economia: 'Economía y moneda', combustible: 'Combustible', visados: 'Visados', aduanas: 'Aduanas y vehículo', seguros: 'Seguros', carreteras: 'Carreteras y seguridad', vida: 'Coste de vida', mantenimiento: 'Mantenimiento'};
 /** Grupos del selector de país, en orden; los que no encajan van a «Añadidos por ti». */
@@ -165,7 +166,8 @@ on('click', 'dataDel', el => { S.customData = S.customData.filter(x => x.id !== 
 function ferryForVehicle(f) {
   const V = S.vehicle, p = ferryPrice(f, V, 'pro'), d = ferryPrice(f, V, 'des');
   if (p.eur == null) return '';
-  const how = {desde: 'precio «desde»', escalado: `escalado por longitud desde ${p.ref} m${p.refAssumed ? ', longitud de referencia supuesta' : ''}`, carga: 'tarifa de carga por metro lineal', alto: `tarifa de vehículo alto hasta ${p.ref} m`};
+  const how = {desde: 'precio «desde»', escalado: `escalado por longitud desde ${p.ref} m${p.refAssumed ? ', longitud de referencia supuesta' : ''}`, carga: 'tarifa de carga por metro lineal', alto: `tarifa de vehículo alto hasta ${p.ref} m`,
+    clase: html`${FERRY_CLASSES[p.cls]?.label}: «desde» de ${p.base} × ${fmt(FERRY_CLASSES[p.cls]?.k, 2)}, relación de la ${link(FERRY_CLASS_SRC.url, 'tarifa oficial de La Méridionale')}`};
   return html`<p class="small">Para ${V.name} (${fmt(V.length, 1)} × ${fmt(V.height, 1)} m): <b>${fmt(p.eur)} €</b> probable (${how[p.how]})${d.how === 'carga' ? html` · <b>${fmt(d.eur)} €</b> si lo cobran como camión` : ''}${p.high && p.how !== 'alto' ? ' · más de 2,9 m de alto: confirmar tarifa de vehículo alto' : ''}.</p>`;
 }
 
