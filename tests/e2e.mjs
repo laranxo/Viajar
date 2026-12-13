@@ -525,10 +525,35 @@ try {
     assert.equal(await page.locator('main details ul.stops li').count(), camps);
     await page.click('[data-act=siteCat][data-k=pernocta]'); await page.waitForTimeout(300);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
+    // marcar un sitio como cerrado: deja de salir y se puede deshacer
+    await page.locator('main details ul.stops li [data-act=siteClosed]').first().dispatchEvent('click'); await page.waitForTimeout(300);
+    assert.equal(await page.locator('main details ul.stops li').count(), camps - 1);
+    await page.click('[data-act=siteUnmark]'); await page.waitForTimeout(300);
+    assert.equal(await page.locator('main details ul.stops li').count(), camps);
+    // etapas por días con dónde dormir entre los sitios descargados
+    await go('ruta');
+    assert.match(await page.textContent('main'), /Etapas por días/);
+    await page.fill('#stk', '200'); await page.dispatchEvent('#stk', 'change'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /Dormir: ⛺ Camping/);
+    assert.match(await page.textContent('main'), /☀ \d\d:\d\d–\d\d:\d\d/);
     await go('enruta');
     assert.match(await page.textContent('main'), /Sitios por delante/);
     assert.ok(await page.locator('main ul.stops li a[href^="geo:"]').count() > 0, 'sitios por delante con enlace a la app de mapas');
     await page.unroute('https://overpass-api.de/**');
+  });
+
+  await ok('tiempo en las próximas paradas con Open-Meteo, guardado sin conexión', async () => {
+    await page.route('https://api.open-meteo.com/**', r => {
+      const n = new URL(r.request().url()).searchParams.get('latitude').split(',').length;
+      const one = {daily: {time: ['2027-01-10', '2027-01-11'], temperature_2m_max: [18, 21], temperature_2m_min: [5, 6], precipitation_sum: [0, 3], wind_speed_10m_max: [10, 75], weather_code: [0, 61]}};
+      return r.fulfill({contentType: 'application/json', body: JSON.stringify(n > 1 ? Array(n).fill(one) : one)});
+    });
+    await go('enruta');
+    await page.click('[data-act=meteoGet]'); await page.waitForTimeout(500);
+    assert.match(await page.textContent('main'), /Open-Meteo \(CC BY 4\.0\)/);
+    assert.match(await page.textContent('main'), /viento de 75 km\/h/);
+    assert.ok(await page.locator('main table td:has-text("21°")').count() > 0);
+    await page.unroute('https://api.open-meteo.com/**');
   });
 
   await ok('tipo de vehículo: moto nueva de gasolina, perfil de ruta, noches, clases, mantenimiento, talleres, 4x4 y valores típicos', async () => {

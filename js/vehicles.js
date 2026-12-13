@@ -9,7 +9,8 @@ export const HGV_KG = 3500;
 /** Altura (m) por encima de la cual se calcula la ruta como camión (túneles y puentes bajos). */
 export const HGV_HEIGHT = 3;
 
-const T = (label, icon, awd, v) => ({label, icon, awd, v});
+/** sites: categorías de sitios útiles que se eligen al crear un vehículo de ese tipo (perfil de viajero). */
+const T = (label, icon, awd, v, sites = ['pernocta', 'agua', 'vaciado']) => ({label, icon, awd, v, sites});
 /** Reparto típico de las noches en %: camping (o área de pago), libre (gratis) y hotel. */
 const N = (camping, libre, hotel) => ({camping, libre, hotel});
 export const NIGHTS = {camping: 'Camping o área de pago', libre: 'Libre (gratis)', hotel: 'Hotel o alojamiento'};
@@ -19,9 +20,9 @@ export const VTYPES = {
   autocaravana: T('Autocaravana', '🚐', false, {length: 7, width: 2.3, height: 3, mma: 3500, cons: 11, tanks: [90], reserve: 10, speed: 75, water: 100, nights: N(60, 40, 0)}),
   furgoneta: T('Furgoneta camper', '🚐', false, {length: 6, width: 2.05, height: 2.65, mma: 3500, cons: 10, tanks: [75], reserve: 10, speed: 80, water: 80, nights: N(50, 50, 0)}),
   caravana: T('Coche con caravana', '🚙', false, {length: 11, width: 2.3, height: 2.6, mma: 3500, trailer: 1300, cons: 12, tanks: [60], reserve: 8, speed: 75, water: 40, nights: N(90, 10, 0)}),
-  todoterreno: T('Todoterreno 4x4', '🛻', true, {length: 4.9, width: 1.9, height: 2.1, mma: 3000, cons: 13, tanks: [90], reserve: 10, speed: 75, water: 60, nights: N(60, 40, 0)}),
-  coche: T('Coche', '🚗', false, {length: 4.5, width: 1.8, height: 1.5, mma: 1900, fuel: 'gasolina', cons: 7, tanks: [50], reserve: 7, speed: 85, water: null, nights: N(0, 0, 100)}),
-  moto: T('Moto', '🏍️', false, {length: 2.3, width: 1, height: 1.4, mma: 450, fuel: 'gasolina', cons: 5, tanks: [20], reserve: 3, speed: 75, occupants: 1, water: 6, nights: N(40, 0, 60)})
+  todoterreno: T('Todoterreno 4x4', '🛻', true, {length: 4.9, width: 1.9, height: 2.1, mma: 3000, cons: 13, tanks: [90], reserve: 10, speed: 75, water: 60, nights: N(60, 40, 0)}, ['pernocta', 'agua', 'taller']),
+  coche: T('Coche', '🚗', false, {length: 4.5, width: 1.8, height: 1.5, mma: 1900, fuel: 'gasolina', cons: 7, tanks: [50], reserve: 7, speed: 85, water: null, nights: N(0, 0, 100)}, ['hotel', 'dinero']),
+  moto: T('Moto', '🏍️', false, {length: 2.3, width: 1, height: 1.4, mma: 450, fuel: 'gasolina', cons: 5, tanks: [20], reserve: 3, speed: 75, occupants: 1, water: 6, nights: N(40, 0, 60)}, ['hotel', 'pernocta', 'taller'])
 };
 /** Terrenos que un vehículo sin tracción 4x4 no debería pisar. */
 export const AWD_TERRAINS = ['pista', 'arena', 'barro'];

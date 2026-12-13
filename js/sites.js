@@ -76,7 +76,9 @@ export function parseOsmSites(json) {
     const fee = t.fee === 'no' ? 'gratis' : t.fee === 'yes' || t.charge ? (t.charge ? 'de pago: ' + t.charge : 'de pago') : '';
     const s = {id, cat, svc: services(t).filter(x => x !== cat), name: t.name || t.brand || t.operator, lat: +lat.toFixed(5), lon: +lon.toFixed(5),
       kind: t.tourism || t.amenity || t.shop, fee, open: t.opening_hours, phone: t.phone || t['contact:phone'], maxh: osmMeters(t.maxheight), maxl: osmMeters(t.maxlength),
-      motorhome: t.motorhome || t.caravans, hgv: t.hgv, potable: t.drinking_water === 'no' || t.potable === 'no' ? 'no' : ''};
+      motorhome: t.motorhome || t.caravans, hgv: t.hgv, potable: t.drinking_water === 'no' || t.potable === 'no' ? 'no' : '',
+      // cuándo lo revisó alguien sobre el terreno (check_date) y cuándo se editó por última vez en OpenStreetMap (AAAA-MM)
+      chk: (t.check_date || t['survey:date'] || '').slice(0, 7), ed: (e.timestamp || '').slice(0, 7)};
     return [Object.fromEntries(Object.entries(s).filter(([, v]) => v != null && v !== ''))];
   });
 }
@@ -104,6 +106,16 @@ export const siteName = s => s.name || {camp_site: 'Camping', caravan_site: 'Ár
   sanitary_dump_station: 'Vaciado', shower: 'Duchas', laundry: 'Lavandería', gas: 'Gas embotellado', atm: 'Cajero', bureau_de_change: 'Casa de cambio',
   hotel: 'Hotel', guest_house: 'Casa de huéspedes', hostel: 'Albergue', motel: 'Motel', car_repair: 'Taller', motorcycle_repair: 'Taller de motos',
   motorcycle: 'Tienda de motos', tyres: 'Neumáticos', fuel: 'Gasolinera con GLP'}[s.kind] || SITE_CATS[s.cat]?.label;
+
+/** Años sin que nadie lo revise o lo edite a partir de los cuales el sitio sale como dato viejo. */
+export const SITE_OLD_YEARS = 3;
+/** Fecha más reciente que se sabe del sitio (revisión o edición, AAAA-MM) y si es vieja. */
+export function siteAge(s, now = new Date()) {
+  const last = [s.chk, s.ed].filter(Boolean).sort().at(-1);
+  if (!last) return null;
+  const years = (now - new Date(last + '-15')) / (365.25 * 864e5);
+  return {last, old: years > SITE_OLD_YEARS, checked: last === s.chk};
+}
 
 /** ¿El sitio sirve para alguna de las categorías elegidas (por lo que es o por lo que ofrece)? */
 export const siteIn = (s, cats) => cats.includes(s.cat) || s.svc.some(x => cats.includes(x));
@@ -183,5 +195,5 @@ export const BOXES_PER_QUERY = 10;
  */
 export const sitesQuery = (boxes, cats = []) => {
   const filters = siteFilters(downloadCats(cats));
-  return `[out:json][timeout:90];(${boxes.flatMap(b => filters.map(f => `nwr${f}(${b.join(',')});`)).join('')});out center tags;`;
+  return `[out:json][timeout:90];(${boxes.flatMap(b => filters.map(f => `nwr${f}(${b.join(',')});`)).join('')});out center meta;`;
 };

@@ -8,7 +8,7 @@ import {daysOf, entriesOf} from '../journal.js';
 import {trackPoints, trackSegments, pointText, TRACK_LAYER, OLD_TRACK_LAYER, mapFocus} from '../track.js';
 import {compute, fuelEur} from '../calc.js';
 import {legKey, cachedRoute, findFerry, nearestCountry, fuelPoints, ROAD_FACTOR} from '../geo.js';
-import {routePair, searchPlaces, reverseGeocode} from '../online.js';
+import {routePair, searchPlaces, reverseGeocode, AVOID} from '../online.js';
 import {toGpx, parseGeo} from '../gpx.js';
 import {getWorld, loadWorld} from '../mapsvg.js';
 import {options} from '../components.js';
@@ -53,10 +53,11 @@ export function view() {
     : html`<p class="muted">Busca o toca el mapa para añadir la salida, paradas y destino.</p>`}
   <div class="card row">
     <div><label for="eng">Motor de rutas</label><select id="eng" data-ch="engine">${options([['osrm', 'OSRM (coche, sin clave)'], ['ors', 'OpenRouteService (camión o turismo según tu vehículo)']], P.engine)}</select></div>
+    <div><label for="avd">Evitar</label><select id="avd" data-ch="avoid">${options(Object.entries(AVOID), P.avoid || '')}</select></div>
     <button class="pri" data-act="planCalc">Calcular ruta</button><button data-act="planSave">Guardar como escenario</button><button data-act="planClear">Vaciar</button>${hq('mapa.motor', true)}
   </div>
   ${P.engine === 'ors' && !S.settings.orsKey ? html`<div class="warn small">OpenRouteService necesita tu clave gratuita de OpenRouteService: pégala en <a href="#ajustes">Ajustes</a>.</div>` : ''}
-  ${legs.length ? html`<p><b>${fmt(sum(legs.map(l => l.km)))} km · ${fmt(sum(legs.map(l => l.hours)), 1)} h de conducción</b> <span class="small muted">(${legs[0].engine}; horas de coche, el Xeito irá más lento)</span></p>` : ''}
+  ${legs.length ? html`<p><b>${fmt(sum(legs.map(l => l.km)))} km · ${fmt(sum(legs.map(l => l.hours)), 1)} h de conducción</b> <span class="small muted">(${legs[0].engine}${P.avoid ? `, evitando ${AVOID[P.avoid].toLowerCase()}` : ''}; horas de coche, tu vehículo puede ir más lento)</span></p>` : ''}
   <h2>Mapa propio sin conexión ${hq('mapa.propio')}</h2>
   <div class="card">
     <p class="small">Mapa detallado de OpenStreetMap por país, publicado con la app: con conexión se ve sin descargar; descárgalo antes de salir para tenerlo sin cobertura. Es la capa «${OWN_BASE}».</p>
@@ -268,6 +269,7 @@ on('click', 'stopAdd', el => { map?.closePopup(); return addStop(+el.dataset.lat
 on('click', 'stopDel', el => { const P = plan(); P.stops.splice(+el.dataset.i, 1); P.legs = []; return commit(); });
 on('click', 'stopUp', el => { const P = plan(), i = +el.dataset.i; if (i > 0) { [P.stops[i - 1], P.stops[i]] = [P.stops[i], P.stops[i - 1]]; P.legs = []; } return commit(); });
 on('click', 'planClear', () => { S.plan = null; return commit(); });
+on('change', 'avoid', el => { plan().avoid = el.value; plan().legs = []; return commit(); });
 on('change', 'engine', el => { plan().engine = el.value; plan().legs = []; return commit(); });
 on('click', 'planCalc', async () => {
   const P = plan();
@@ -277,7 +279,7 @@ on('click', 'planCalc', async () => {
   P.legs = [];
   for (let i = 0; i < P.stops.length - 1; i++) {
     toast(`Calculando tramo ${i + 1} de ${P.stops.length - 1}`);
-    try { P.legs.push(await routePair(P.stops[i], P.stops[i + 1], P.engine)); }
+    try { P.legs.push(await routePair(P.stops[i], P.stops[i + 1], P.engine, P.avoid)); }
     catch (e) { P.legs.push(null); toast(`Tramo ${i + 1}: ${e.message}. Puede ser un ferri o no haber carretera.`); }
     await sleep(1100);
   }

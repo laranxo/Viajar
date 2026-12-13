@@ -1,11 +1,11 @@
 // Piezas de pantalla de los sitios útiles (Mapa y En ruta): filtros, ficha de cada sitio y descarga.
 import {html, raw} from './html.js';
 import {S, scn} from './model.js';
-import {SITE_CATS, SITE_KM_OPTIONS, SITE_CORRIDOR, siteLimits, siteName, sitesByLeg, routeKey, sitesKey, siteUrl} from './sites.js';
+import {SITE_CATS, SITE_KM_OPTIONS, SITE_CORRIDOR, siteLimits, siteName, sitesByLeg, routeKey, sitesKey, siteUrl, siteAge} from './sites.js';
 import {updateOsmSites, sitesProgress} from './online.js';
 import {options, link} from './components.js';
 import {on, commit, render} from './events.js';
-import {esc, fmt, toast} from './util.js';
+import {esc, fmt, toast, today} from './util.js';
 
 /** Sitios guardados ({key, date, items}) o null. */
 export const savedSites = () => S.live.osmSites || null;
@@ -14,10 +14,10 @@ export const siteKm = () => Math.min(+S.settings.siteKm || 10, SITE_CORRIDOR);
 
 /** Sitios por tramo con los filtros elegidos. Se recuerda el último cálculo: cruzar miles de puntos con la ruta cuesta. */
 let memo = null;
-export function sitesOnRoute(legs) {
-  const all = savedSites()?.items || [], cats = siteCats(), km = siteKm();
-  const sig = legs.map(r => r.l.terrain).join() + routeKey(legs.map(r => r.l), S.live.osrm);
-  if (memo?.all !== all || memo.cats !== cats.join() || memo.km !== km || memo.sig !== sig) memo = {all, cats: cats.join(), km, sig, out: sitesByLeg(legs, all, cats, km)};
+export function sitesOnRoute(legs, cats = siteCats(), km = siteKm()) {
+  const all = savedSites()?.items || [], closed = Object.keys(S.siteMarks || {}).join();
+  const sig = legs.map(r => r.l.terrain).join() + routeKey(legs.map(r => r.l), S.live.osrm) + cats.join() + km + closed;
+  if (memo?.all !== all || memo.sig !== sig) memo = {all, sig, out: sitesByLeg(legs, all.filter(s => !S.siteMarks?.[s.id]), cats, km)};
   return memo.out;
 }
 
@@ -30,7 +30,12 @@ export const siteFilters = () => html`<div class="chips sm" role="group" aria-la
 export function siteFacts(s, V = S.vehicle) {
   const lim = siteLimits(s, V);
   return {lim, text: [s.fee, s.svc?.length ? 'también ' + s.svc.map(x => SITE_CATS[x].label.toLowerCase()).join(', ') : '',
-    s.potable === 'no' ? 'agua NO potable' : '', s.open ? 'horario ' + s.open : '', s.maxh && !lim.length ? `altura máx. ${s.maxh} m` : ''].filter(Boolean).join(' · ')};
+    s.potable === 'no' ? 'agua NO potable' : '', s.open ? 'horario ' + s.open : '', s.maxh && !lim.length ? `altura máx. ${s.maxh} m` : '', age(s)].filter(Boolean).join(' · ')};
+}
+/** Antigüedad del dato en OpenStreetMap: «revisado 2024-05» o, si es viejo, el aviso. */
+function age(s) {
+  const a = siteAge(s);
+  return !a ? '' : a.old ? `⚠ dato viejo: ${a.checked ? 'revisado' : 'editado'} por última vez en ${a.last}, puede estar cerrado` : `${a.checked ? 'revisado' : 'editado'} ${a.last}`;
 }
 
 /** Ficha en una lista: km desde el inicio del tramo o, con ahead, desde donde estás; y desvío desde la ruta. */
@@ -39,7 +44,7 @@ export function siteRow({p: s, off}, km, ahead = false) {
   return html`<li><span>${c.icon} <b>${siteName(s)}</b> <span class="small muted">· ${!ahead ? `km ${fmt(km)}` : km > 0.5 ? `a ${fmt(km)} km` : 'aquí'}${off >= 1 ? `, desvío ${fmt(off)} km` : ''}</span>
     ${text ? html`<br><span class="small">${text}</span>` : ''}
     ${lim.length ? html`<br><span class="small bad">⚠ No cabe: ${lim.join(', ')}</span>` : ''}</span>
-    <span class="btns"><a class="btn sm" href="geo:${s.lat},${s.lon}?q=${s.lat},${s.lon}" aria-label="Abrir en la app de mapas">📍</a>${link(siteUrl(s), raw('<span class="small">OSM</span>'))}</span></li>`;
+    <span class="btns"><a class="btn sm" href="geo:${s.lat},${s.lon}?q=${s.lat},${s.lon}" aria-label="Abrir en la app de mapas">📍</a>${link(siteUrl(s), raw('<span class="small">OSM</span>'))}<button class="sm" data-act="siteClosed" data-id="${s.id}" aria-label="Marcar como cerrado">✕</button></span></li>`;
 }
 
 /** Ventana del mapa (HTML como texto para Leaflet). */
@@ -47,7 +52,7 @@ export function sitePopup(s) {
   const c = SITE_CATS[s.cat], {lim, text} = siteFacts(s);
   return `<b>${c.icon} ${esc(siteName(s))}</b>${text ? `<br>${esc(text)}` : ''}${lim.length ? `<br><b>⚠ No cabe: ${esc(lim.join(', '))}</b>` : ''}` +
     `${s.phone ? `<br>☎ <a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${esc(s.phone)}</a>` : ''}` +
-    `<br><a href="geo:${s.lat},${s.lon}?q=${s.lat},${s.lon}">Abrir en OsmAnd / app de mapas</a>` +
+    `<br><a href="geo:${s.lat},${s.lon}?q=${s.lat},${s.lon}">Abrir en OsmAnd / app de mapas</a> · <a href="#" data-act="siteClosed" data-id="${esc(s.id)}">Marcar cerrado</a>` +
     `<br><span class="small"><a href="${esc(siteUrl(s))}" target="_blank" rel="noopener">OpenStreetMap</a> (${esc(savedSites()?.date || '')}, fiabilidad baja)</span>`;
 }
 
@@ -62,7 +67,7 @@ export function sitesStatus() {
   return html`<p class="small muted">${d ? html`${fmt(d.items.length)} sitios de ${link(d.url, d.source_name)} a menos de ${SITE_CORRIDOR} km de la ruta (descarga del ${d.date}, fiabilidad ${d.reliability}), guardados para usarlos sin conexión.${d.key !== routeSig() ? html` <b>La ruta o las categorías opcionales (hotel, taller, GLP) han cambiado desde entonces: actualízalos.</b>` : ''}`
     : 'Aún no hay sitios descargados para esta ruta. Se descargan solos al abrir la app con conexión, o con el botón.'}</p>
   ${d?.partial ? html`<div class="warn">Descarga a medias: ${d.next} de ${d.total} partes${d.error ? ` (OpenStreetMap: ${d.error})` : ''}. Pulsa «Seguir descargando» o se seguirá sola la próxima vez que abras la app con conexión.</div>` : ''}
-  <div class="btns"><button class="sm" data-act="sitesGet" ${sitesProgress.now ? 'disabled' : ''}>${btnText(d)}</button></div>`;
+  <div class="btns"><button class="sm" data-act="sitesGet" ${sitesProgress.now ? 'disabled' : ''}>${btnText(d)}</button>${closedCount() ? html`<button class="sm" data-act="siteUnmark">Volver a mostrar ${closedCount()} cerrado${closedCount() > 1 ? 's' : ''}</button>` : ''}</div>`;
 }
 /** Si cambian los tramos o su trazado, la descarga ya no es de esta ruta. */
 const routeSig = () => sitesKey(scn()?.legs || [], S.live.osrm, siteCats());
@@ -75,6 +80,10 @@ on('click', 'siteCat', el => {
   S.settings.siteCats = cats.includes(k) ? cats.filter(x => x !== k) : cats.concat(k);
   return commit();
 });
+const closedCount = () => Object.keys(S.siteMarks || {}).length;
+// «cerrado» o «no vuelvo»: solo en este móvil (va en la copia de seguridad); el sitio deja de salir en listas, mapa y etapas
+on('click', 'siteClosed', (el, e) => { e?.preventDefault(); (S.siteMarks ||= {})[el.dataset.id] = today(); toast('Marcado como cerrado: ya no sale'); return commit(); });
+on('click', 'siteUnmark', () => { S.siteMarks = {}; return commit(); });
 on('change', 'siteKm', el => { S.settings.siteKm = +el.value; return commit(); });
 on('click', 'sitesGet', async () => {
   if (!navigator.onLine) return toast('Sin conexión: la descarga necesita red.');

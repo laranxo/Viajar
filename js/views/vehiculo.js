@@ -6,6 +6,7 @@ import {field, options} from '../components.js';
 import {on, commit} from '../events.js';
 import {fmt, sum, uid, toast} from '../util.js';
 import {genericMaint} from '../maint.js';
+import {SITE_CATS} from '../sites.js';
 import {VTYPES, FUELS, NIGHTS, typePreset, vtype, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
 
 const TYPE_OPTS = Object.entries(VTYPES).map(([k, t]) => [k, `${t.icon} ${t.label}`]);
@@ -56,8 +57,14 @@ on('change', 'factor', el => { S.vehicle.factors[el.dataset.k] = +el.value; retu
 const addVehicle = v => { v.id = uid(); S.vehicles.push(v); S.vehicleId = v.id; return commit(); };
 on('change', 'vehSel', el => { S.vehicleId = el.value; return commit(); });
 on('click', 'vehDup', () => addVehicle({...structuredClone(S.vehicle), name: (S.vehicle.name || 'Vehículo') + ' (copia)'}));
-on('change', 'vehNew', el => el.value && addVehicle({...defaultVehicle(), make: '', year: null, engine: '', power: null, tyres: '', weight: null, maint: genericMaint(el.value),
-  ...typePreset(el.value), name: `${VTYPES[el.value].label} ${S.vehicles.length + 1}`}));
+on('change', 'vehNew', el => {
+  const t = VTYPES[el.value];
+  if (!t) return;
+  S.settings.siteCats = [...t.sites]; // perfil de viajero: lo que se busca en la ruta
+  toast(`Sitios en la ruta: ${t.sites.map(k => SITE_CATS[k].label.toLowerCase()).join(', ')} (cámbialos en Mapa o En ruta)`);
+  return addVehicle({...defaultVehicle(), make: '', year: null, engine: '', power: null, tyres: '', weight: null, maint: genericMaint(el.value),
+    ...typePreset(el.value), name: `${t.label} ${S.vehicles.length + 1}`});
+});
 on('change', 'vehType', el => { S.vehicle.type = el.value; return commit(); });
 on('change', 'vehRent', el => { S.vehicle.rental = el.value === '1'; return commit(); });
 on('change', 'vehAwd', el => { S.vehicle.awd = el.value === '' ? null : el.value === '1'; return commit(); });

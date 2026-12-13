@@ -7,7 +7,31 @@ import {legKm} from '../geo.js';
 import {updateLegs} from '../online.js';
 import {placeOptions, options, countryOptions} from '../components.js';
 import {on, commit} from '../events.js';
-import {$, toast, uid} from '../util.js';
+import {$, toast, uid, fmt} from '../util.js';
+import {stages} from '../stages.js';
+import {sitesOnRoute, savedSites} from '../sitesui.js';
+import {SITE_CATS, siteName} from '../sites.js';
+import {nightMix} from '../vehicles.js';
+
+/** Km al día de las etapas: los tuyos o, si no, 5 horas a tu velocidad media. */
+export const stageKm = () => +S.settings.stageKm || Math.round((+S.vehicle.speed || 70) * 5 / 10) * 10;
+/** Dónde se busca dormir: camping o área si duermes en el vehículo, hotel si duermes fuera. */
+const sleepCats = () => { const N = nightMix(S.vehicle); return [...(N.camping + N.libre > 0 ? ['pernocta'] : []), ...(N.hotel > 0 ? ['hotel'] : [])]; };
+
+/** Etapas por días con dónde dormir y la luz del día. */
+function stagesView(R) {
+  const cats = sleepCats(), have = !!savedSites()?.items.length, kmDay = stageKm();
+  const list = stages(R.legs, kmDay, S.settings.start, have ? sitesOnRoute(R.legs, cats, 10) : []);
+  const day = d => d.toLocaleDateString('es-ES', {weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC'});
+  return html`<h2>Etapas por días ${hq('ruta.etapas')}</h2>
+  <div class="row"><div><label for="stk">Máximo de km al día</label><input id="stk" type="number" inputmode="numeric" data-ch="stageKm" value="${S.settings.stageKm || ''}" placeholder="${kmDay}"></div></div>
+  <p class="small muted">${list.length} etapas. Al final de cada una, ${cats.map(c => SITE_CATS[c].label.toLowerCase()).join(' u ')} a menos de 10 km de la ruta (hasta 40 km antes o 15 después) entre los sitios de OpenStreetMap descargados; el sol, en hora local y calculado (sin conexión). Un ferri de 8 h o más es una noche a bordo.${!have ? ' Aún no hay sitios descargados: hazlo en Mapa o En ruta para ver dónde dormir.' : ''}${cats.includes('hotel') && !(S.settings.siteCats || []).includes('hotel') ? ' Para ver hoteles, elige «Hotel o albergue» en los sitios y actualízalos.' : ''}</p>
+  <details class="card" ${list.length <= 12 ? 'open' : ''}><summary>${list.length} días, del ${list.length ? day(list[0].date) : ''} al ${list.length ? day(list.at(-1).date) : ''}</summary>
+  <ol class="dense">${list.map(s => html`<li><b>${day(s.date)}</b> · ${s.ferry ? 'noche en el ferri' : `${fmt(s.km)} km`} · ${s.from} → ${s.to}${s.ferries ? ' (con ferri)' : ''}
+    ${s.sun?.rise ? html` <span class="small muted">☀ ${s.sun.rise}–${s.sun.set}</span>` : ''}
+    ${s.ferry ? '' : s.sleep.length ? html`<br><span class="small">Dormir: ${s.sleep.map(x => `${SITE_CATS[x.p.cat].icon} ${siteName(x.p)} (${Math.abs(x.d) < 1 ? 'aquí' : x.d < 0 ? `${fmt(-x.d)} km antes` : `${fmt(x.d)} km después`}${x.off >= 1 ? `, desvío ${fmt(x.off)} km` : ''})`).join(' · ')}</span>`
+      : have ? html`<br><span class="small bad">Sin sitio para dormir conocido cerca: busca en el mapa o acorta la etapa.</span>` : ''}</li>`)}</ol></details>`;
+}
 
 const NUM_FIELDS = ['km', 'toll', 'ferryEur'];
 
@@ -37,6 +61,7 @@ export function view() {
   <div class="scroll"><table class="legs stack"><thead><tr><th>#</th><th>Desde</th><th>Hasta</th><th>Tipo</th><th class="n">km</th><th class="n">Peaje € / Ferri €</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
   <div class="row"><button data-act="legAdd">Añadir tramo</button><button class="pri" data-act="legsReal">Calcular km reales (con conexión)</button></div>
   <p class="small muted">Los km vacíos usan la ruta real si ya se calculó o una estimación en línea recta × 1,25. Escribe un valor para fijarlo a mano. OSRM usa perfil de coche: no tiene en cuenta altura ni peso (para eso, el planificador del Mapa con OpenRouteService camión).</p>
+  ${stagesView(R)}
   <h2>Días por país ${hq('ruta.dias')}</h2>
   <div class="row">${R.visited.map(c => html`<div><label for="d_${c}">${cname(c)}</label><input type="number" id="d_${c}" data-c="${c}" data-ch="days" value="${sc.days[c] || 0}"></div>`)}</div>
   <h2>Lugar nuevo ${hq('ruta.lugar')}</h2>
@@ -51,6 +76,7 @@ export function view() {
 
 const legIndex = el => +el.closest('tr[data-i]').dataset.i;
 
+on('change', 'stageKm', el => { S.settings.stageKm = +el.value || null; return commit(); });
 on('change', 'scnName', el => { scn().name = el.value; return commit(); });
 on('change', 'preset', el => {
   const r = DB.routes.find(x => x.id === el.value); if (!r) return;
