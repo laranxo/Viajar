@@ -1,5 +1,6 @@
 // Calendario: entradas y salidas por país con los límites de visado y de importación del vehículo.
 import {html} from '../html.js';
+import {hq} from '../helpitems.js';
 import {S, scn, cname, val} from '../model.js';
 import {compute} from '../calc.js';
 import {MONTHS, HOT, VERY_HOT, COLD, VERY_MUGGY, muggy, days} from '../climate.js';
@@ -27,17 +28,17 @@ const date = d => d.toLocaleDateString('es-ES', {day: 'numeric', month: 'short',
 export function view() {
   const R = compute(scn()), nat = S.settings.nationality;
   return html`<h1>Calendario</h1>
-  <div class="card row"><div><label for="start">Fecha de salida</label><input type="date" id="start" data-s="start" data-ch="setting" value="${S.settings.start}"></div></div>
+  <div class="card row"><div><label for="start">Fecha de salida</label><input type="date" id="start" data-s="start" data-ch="setting" value="${S.settings.start}"></div>${hq('calendario.salida', true)}</div>
   <div class="scroll"><table class="stack"><thead><tr><th>País</th><th>Entrada</th><th>Salida</th><th class="n">Días</th><th>Visado</th><th>Vehículo</th></tr></thead><tbody>
   ${R.cal.map(x => { const vmax = val(`${x.c}.visados.dias_max.${nat}`), imax = val(`${x.c}.aduanas.dias_max`);
     return html`<tr><td>${cname(x.c)}</td><td>${date(x.from)}</td><td>${date(x.to)}</td><td class="n">${x.n}</td>
       <td class="${vmax && x.n > vmax ? 'bad' : ''}">${vmax ? `máx. ${vmax} días` : '—'}</td><td>${imax ? `máx. ${imax} días` : '—'}</td></tr>`; })}
   </tbody></table></div>
-  <p class="small muted">Los días de un país que aparece dos veces (ida y vuelta) se reparten a partes iguales.</p>
-  <h2>Clima en tus fechas</h2>
+  <p class="small muted">Los días de un país que aparece dos veces (ida y vuelta) se reparten a partes iguales. ${hq('calendario.fechas')}</p>
+  <h2>Clima en tus fechas ${hq('calendario.clima')}</h2>
   <p class="small muted">Normales climáticas (medias de muchos años, no previsión) de la estación más cercana a cada lugar de la ruta; si estarás varios meses, el peor de ellos. Cambia la fecha de salida para ver otra época.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>País · estación</th><th>Meses</th><th class="n">Máx.</th><th class="n">Mín.</th><th class="n">Bochorno</th><th class="n">Lluvia</th><th class="n">Viento</th><th class="n">Sol</th><th>Fuente</th></tr></thead><tbody>
   ${R.climate.flatMap(st => st.stations.map(x => climateRow(cname(st.c), st.months, x)))}
   </tbody></table></div>
-  ${R.climate.some(st => st.seasons.length) ? html`<h3>Temporadas</h3><ul>${R.climate.flatMap(st => st.seasons.map(se => html`<li><b>${cname(st.c)} · ${se.name}:</b> ${se.text} <span class="small muted">(${link(se.url, se.source_name)})</span></li>`))}</ul>` : ''}`;
+  ${R.climate.some(st => st.seasons.length) ? html`<h3>Temporadas ${hq('calendario.temporadas')}</h3><ul>${R.climate.flatMap(st => st.seasons.map(se => html`<li><b>${cname(st.c)} · ${se.name}:</b> ${se.text} <span class="small muted">(${link(se.url, se.source_name)})</span></li>`))}</ul>` : ''}`;
 }

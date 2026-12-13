@@ -1,5 +1,6 @@
 // Guía completa: del primer arranque al viaje y la vuelta, con tutoriales guiados y glosario.
 import {html} from '../html.js';
+import {hq} from '../helpitems.js';
 import {S, save} from '../model.js';
 import {TUTORIALS, startTour} from '../tour.js';
 import {on, commit} from '../events.js';
@@ -14,7 +15,7 @@ const CHAPTERS = [
     <p>Ábrela una vez con conexión: guarda todo y desde entonces funciona sin cobertura (salvo el mapa callejero, el buscador y el cálculo de rutas).</p>`, links: [['ajustes', 'Estado de la instalación']]},
   {t: '1b. Moverse por la app', body: html`
     <p>Abajo hay 5 secciones, una por funcionalidad: <b>Ruta</b> (Panel, Mapa, Ruta, Calendario, Escenarios), <b>Viaje</b> (Hoy, En ruta, Diario, Fronteras, Papeles), <b>Dinero</b> (Presupuesto previsto y Gastos reales), <b>Vehículo</b> (Vehículo, Combustible, Mantenimiento) y <b>Países</b> (Países y Fuentes de los datos). Arriba salen las pantallas de la sección; cada sección recuerda la última que abriste.</p>
-    <p>A la derecha de la cabecera: 💬 el foro de la comunidad, ⚙️ los Ajustes y, la última, <b>?</b> la ayuda de la pantalla en la que estés, desde la que se llega a esta guía.</p>
+    <p>A la derecha de la cabecera: 💬 el foro de la comunidad, ⚙️ los Ajustes y, la última, <b>?</b> la ayuda de la pantalla en la que estés, desde la que se llega a esta guía. Además, cada bloque de cada pantalla lleva un <b>?</b> pequeño con qué es y cómo se usa; todos juntos forman la <b>Ayuda completa</b>, que se puede buscar e imprimir.</p>
     <p><b>Diario</b> (en Viaje): un diario por viaje con los km de cada día, dónde dormís, gastos e ingresos, gráficos configurables y exportación a Excel y GPX.</p>
     <p>Durante el viaje, <b>En ruta</b> es la pantalla del día: pulsa «Llegué ▶» en cada parada y te dice si llegas a la próxima gasolinera segura, la próxima frontera y el mantenimiento que toca.</p>`, links: [['enruta', 'Ir a En ruta']]},
   {t: '2. Configurar el vehículo', body: html`
@@ -56,7 +57,7 @@ const CHAPTERS = [
     <p>Exporta el diario a Excel (en Diario) o copia los gastos en CSV (texto separado por comas), ajusta los factores de consumo con los reales y guarda una copia de seguridad final (en Ajustes). Los datos que corregiste te servirán para el próximo viaje.</p>`, links: [['gastos', 'Ir a Gastos']]}
 ];
 
-const GLOSSARY = [
+export const GLOSSARY = [
   ['PWA', 'Aplicación web progresiva: una web que se instala como app y funciona sin conexión.'],
   ['GPX / KML', 'Formatos estándar de rutas y puntos (OsmAnd, Google Earth, GPS).'],
   ['OSRM / ORS', 'Servicios gratuitos de cálculo de rutas sobre OpenStreetMap; ORS (OpenRouteService) tiene perfil camión y turismo.'],
@@ -74,11 +75,11 @@ const GLOSSARY = [
 
 export function view() {
   return html`<h1>Guía de uso</h1>
-  <p>De la instalación a la vuelta del viaje. El botón <b>?</b> de arriba muestra la ayuda de la pantalla en la que estés, y aquí tienes tutoriales guiados que te llevan control a control.</p>
-  <div class="card"><h3>Tutoriales</h3><div class="row">${Object.keys(TUTORIALS).map(tut)}</div></div>
+  <p>De la instalación a la vuelta del viaje. El botón <b>?</b> de arriba muestra la ayuda de la pantalla en la que estés, y aquí tienes tutoriales guiados que te llevan control a control. Cada bloque de cada pantalla tiene además su propio <b>?</b>, y todos juntos están en la <a href="#ayuda">Ayuda completa</a>. ${hq('guia.capitulos')}</p>
+  <div class="card"><h3>Tutoriales ${hq('guia.tutoriales')}</h3><div class="row">${Object.keys(TUTORIALS).map(tut)}</div></div>
   ${CHAPTERS.map(c => html`<details class="card"${c === CHAPTERS[0] && !S.settings.guideSeen ? ' open' : ''}><summary>${c.t}</summary>${c.body}
     <div class="row">${c.links.map(([t, x]) => go(t, x))}${c.tour ? tut(c.tour) : ''}</div></details>`)}
-  <h2>Glosario</h2>
+  <h2>Glosario ${hq('guia.glosario')}</h2>
   <dl class="small">${GLOSSARY.map(([k, v]) => html`<dt><b>${k}</b></dt><dd>${v}</dd>`)}</dl>`;
 }
 

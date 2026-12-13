@@ -4,6 +4,7 @@
 // Los últimos temas se ven con el listado incrustable oficial de Discourse (/embed/topics). El marco se crea aquí y no
 // con su embed-topics.js para no ejecutar código de otro sitio dentro de la app (tiene acceso a los datos del viaje).
 import {html} from '../html.js';
+import {hq} from '../helpitems.js';
 import {DB} from '../model.js';
 import {forumUrl, forumLink, askForum} from '../forum.js';
 
@@ -20,11 +21,11 @@ export function view() {
   return html`<h1>${name}</h1>
   <div class="card">
     <p>Noticias de la ruta, opiniones e ideas con otros viajeros. Para escribir hace falta una cuenta gratuita del foro. Se abre el foro completo: leer, responder, crear temas y, si administras, su panel; para volver a la app, ✕ o atrás.</p>
-    <div class="row">${forumLink('', 'Abrir el foro ↗', 'btn pri')}${forumLink('/new-topic', '＋ Tema nuevo', 'btn')}${forumLink('/latest', 'Novedades', 'btn')}</div>
+    <div class="row">${forumLink('', 'Abrir el foro ↗', 'btn pri')}${forumLink('/new-topic', '＋ Tema nuevo', 'btn')}${forumLink('/latest', 'Novedades', 'btn')}${hq('foro.foro')}</div>
     <p class="small muted">${forumLink('/guidelines', 'Normas')} · ${forumLink('/privacy', 'Privacidad')} · ${forumLink('/tos', 'Condiciones')}. Lo que se escribe en el foro es público y lo guarda ${DB.forum.platform || 'Discourse'}, no esta app.</p>
   </div>
   ${askForum('ideas', 'Proponer una idea o avisar de un fallo de la app')}
-  <h2>Últimos temas</h2>
+  <h2>Últimos temas ${hq('foro.temas')}</h2>
   ${navigator.onLine
     ? html`<iframe id="${EMBED_ID}" class="forum-list" title="Últimos temas del foro" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
         sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"

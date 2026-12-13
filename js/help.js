@@ -1,5 +1,6 @@
-// Ayuda de cada pantalla: qué es, cómo se usa y trucos. Se muestra plegada arriba de cada pestaña.
+// Ayuda de cada pantalla (qué es, cómo se usa y trucos), en la ventana del «?» de la cabecera, y ventana del «?» de cada bloque.
 import {html} from './html.js';
+import {item, itemContent} from './helpitems.js';
 
 /** Por pestaña: título, para qué sirve, pasos y consejos; tour = tutorial relacionado (ver tour.js). */
 export const HELP = {
@@ -35,7 +36,7 @@ export const HELP = {
   },
   calendario: {
     what: 'Fechas de entrada y salida de cada país según la fecha de salida y los días por país, con los límites de visado e importación del vehículo, y el clima que tendrás en esas fechas: calor, frío, lluvia, viento, sol para las placas, bochorno y harmattan.',
-    steps: ['Pon la fecha de salida.', 'Ajusta los días por país en la pestaña Ruta.', 'Comprueba que no pasas de los días máximos (en rojo).', 'Mira «Clima en tus fechas»: ⚠ calor de 35 °C o más (rojo desde 40 °C) y ❄ noches de 3 °C o menos. Prueba otras fechas de salida para encontrar la mejor época.', 'Lluvia: días con 1 mm o más y litros por m² del mes. En zona seca pocos días bastan para que un cauce (oued) baje de golpe; con muchos días las pistas se embarran.', 'Viento: media del mes y días de viento fuerte (39 km/h o más). En un vehículo alto empuja de lado y sube el gasto de gasóleo.', 'Sol: horas de sol pico (kWh/m² al día) y lo que daría cada 100 W de placa solar, contando un 25 % de pérdidas.', 'Bochorno: índice de calor, cómo se siente la máxima con la humedad. Solo aparece cuando pasa de 32 °C y supera a la temperatura (en el desierto seco no pasa).'],
+    steps: ['Pon la fecha de salida.', 'Ajusta los días por país en la pestaña Ruta.', 'Comprueba que no pasas de los días máximos del visado (en rojo). Si te pasas de los de importación del vehículo, el aviso sale en el Panel y el Presupuesto.', 'Mira «Clima en tus fechas»: ⚠ calor de 35 °C o más (rojo desde 40 °C) y ❄ noches de 3 °C o menos. Prueba otras fechas de salida para encontrar la mejor época.', 'Lluvia: días con 1 mm o más y litros por m² del mes. En zona seca pocos días bastan para que un cauce (oued) baje de golpe; con muchos días las pistas se embarran.', 'Viento: media del mes y días de viento fuerte (39 km/h o más). En un vehículo alto empuja de lado y sube el gasto de gasóleo.', 'Sol: horas de sol pico (kWh/m² al día) y lo que daría cada 100 W de placa solar, contando un 25 % de pérdidas.', 'Bochorno: índice de calor, cómo se siente la máxima con la humedad. Solo aparece cuando pasa de 32 °C y supera a la temperatura (en el desierto seco no pasa).'],
     tips: ['Si un país aparece dos veces (ida y vuelta), sus días se reparten a partes iguales.', 'Son medias de muchos años, no una previsión: antes de cada etapa mira la previsión real.', 'Máximas y mínimas vienen de la estación; lluvia, viento, sol y bochorno, de NASA POWER, un modelo con cuadrícula de unos 50 km (fiabilidad media): en la costa y la montaña puede fallar más.'],
     tour: null
   },
@@ -47,7 +48,7 @@ export const HELP = {
   },
   escenarios: {
     what: 'Varias versiones del viaje para comparar coste, km, días y riesgos lado a lado.',
-    steps: ['«Duplicar el activo» para probar un cambio sin tocar el original.', '«Nuevo desde ruta base» para empezar de una ruta preparada.', 'Pulsa «Activar» para usar uno; ★ marca el activo.'],
+    steps: ['«Duplicar el activo» para probar un cambio sin tocar el original.', '«Nuevo desde ruta» crea uno desde la primera ruta base y abre Ruta para cambiarlo (o carga allí otra ruta base).', 'Pulsa «Activar» para usar uno; ★ marca el activo.'],
     tips: ['El porcentaje compara cada escenario con el activo.'],
     tour: null
   },
@@ -84,7 +85,7 @@ export const HELP = {
   diario: {
     what: 'Diario de cada viaje: los km de cada día, dónde dormís, cuánto gastáis e ingresáis, con gráficos que configuras tú y exportación a Excel.',
     steps: ['Elige el diario o crea uno con «＋ Diario» (uno por viaje).', 'Cada día se apunta en Hoy (Viaje › Hoy): gastos, km, noche y nota. Para corregir un día pasado, toca ✎ en la lista de días: se abre Hoy con esa fecha.', 'Los gastos e ingresos van al diario activo, se apunten en Hoy o en Gastos.', 'En Gráficos elige qué ver (gastos, ingresos o balance), cómo agrupar (partida, país, día, semana, mes, forma de pago) y la medida (total, € por día o %). «＋ Gráfico» añade otro.', '«Excel» descarga días, apuntes y resumen por país para analizarlos.', 'En «Ruta recorrida», «Trazar por carretera» pide a OSRM los tramos que falten (al abrir la app con conexión se trazan solos hasta 30).'],
-    tips: ['Km del día = cuentakilómetros de hoy − el del último día apuntado.', 'Gasto por km y combustible por km salen de los km del diario.', 'Día a día: gasto, combustible, km y l/100 km de cada día, más la media de los últimos 7 días y el día más caro.', 'Medias por día: cuentan todos los días entre el primero y el último con algo apuntado (gasto o día del diario), también los días sin gasto. Es la misma cuenta en Hoy, Gastos y Diario.', 'l/100 km reales: método de lleno a lleno (dos repostajes con depósito lleno y cuentakilómetros apuntados). En «Día a día» salen en el día en que se cierra cada tramo; lo repostado un día no es lo gastado ese día.', 'El cuentakilómetros del día también pone al día Mantenimiento.', '«Ruta recorrida» une en orden todas las ubicaciones guardadas (📍 de los gastos y de las noches) y, con conexión, la traza por carretera: compara sus km con el cuentakilómetros y avisa si no cuadran. En el Mapa es la capa «Ruta recorrida»; el GPX la lleva a OsmAnd.', '«Compartir con otro móvil» manda el diario (sin fotos) por WhatsApp, correo, etc.; en el otro móvil, «Juntar diario recibido» añade solo lo que falta, sin duplicar ni borrar.'],
+    tips: ['Km del día = cuentakilómetros de hoy − el del último día apuntado.', 'Gasto por km y combustible por km salen de los km del diario.', 'Día a día: gasto, combustible, km y l/100 km de cada día, más la media de los últimos 7 días y el día más caro.', 'Medias por día: cuentan todos los días entre el primero y el último con algo apuntado (gasto o día del diario), también los días sin gasto. Es la misma cuenta en Hoy, Gastos y Diario.', 'l/100 km reales: método de lleno a lleno (dos repostajes con depósito lleno y cuentakilómetros apuntados). En «Día a día» salen en el día en que se cierra cada tramo; lo repostado un día no es lo gastado ese día.', 'El cuentakilómetros del día también pone al día Mantenimiento.', '«Ruta recorrida» une en orden todas las ubicaciones guardadas (📍 de los gastos y de las noches) y, con conexión, la traza por carretera: compara sus km con el cuentakilómetros y avisa si no cuadran. En el Mapa es la capa «Ruta recorrida»; el GPX la lleva a OsmAnd.', '«Compartir con otro móvil»: «Enviar este diario» lo manda (sin fotos) por WhatsApp, correo, etc.; en el otro móvil, «Recibir un diario» añade solo lo que falta, sin duplicar ni borrar.'],
     tour: 'diario'
   },
   papeles: {
@@ -99,7 +100,7 @@ export const HELP = {
   },
   datos: {
     what: 'Estado de la base de datos, actualización con conexión, datos pendientes, desactualizados e histórico de cambios.',
-    steps: ['Pulsa «Actualizar ahora» con conexión para traer divisas, km reales, gasolineras y la última base de datos.', 'Revisa «Pendientes de investigar» y «Desactualizados» antes de salir.'],
+    steps: ['Pulsa «Actualizar ahora» con conexión para traer divisas, km reales, gasolineras y sitios útiles de la ruta y la última base de datos.', 'Revisa «Pendientes de investigar» y «Desactualizados» antes de salir.'],
     tips: ['Desactualizados = datos más viejos de lo recomendable (7 días para divisas, 30 para combustible, 180 para el resto).', 'Copias de seguridad, conexiones, apariencia y versión de la app están en Ajustes (⚙️ arriba a la derecha).'],
     tour: 'datos'
   },
@@ -114,31 +115,55 @@ export const HELP = {
     steps: ['Desde cualquier pantalla, el botón 💬 de arriba trae aquí.', 'Mira los últimos temas aquí mismo; toca uno para leerlo en el foro.', 'Para escribir, toca «Abrir el foro» y crea una cuenta gratuita. Se abre el foro completo (leer, responder, crear temas, avisos y, si administras, su panel); con la app instalada sale encima de ella y se vuelve con ✕.', '«＋ Tema nuevo» abre directamente el formulario de tema nuevo.', 'En Fronteras, Países, Mantenimiento, Mapa (sitios útiles), Diario y Ajustes hay un enlace 💬 a la categoría del foro de ese tema.'],
     tips: ['Lo que escribes en el foro es público y lo guarda el servicio del foro (Discourse), no esta app: no pongas datos personales ni dónde duermes si no quieres que se sepa.', 'Lee las normas antes de publicar; un mensaje que las incumpla se denuncia con la bandera del propio mensaje.', 'Sin conexión la pestaña solo avisa: el foro no se guarda en el móvil.']
   },
-  guia: null
+  guia: null,
+  ayuda: null
 };
 
-/** Contenido de la ayuda de una pestaña (se muestra en el panel del botón «?»). */
+/** Contenido de la ayuda de una pestaña (se muestra en el panel del botón «?» de la cabecera). */
 export function helpContent(tab) {
   const h = HELP[tab];
-  return html`<h2>❓ Ayuda${h ? '' : ''}</h2>
+  return html`<h2>❓ Ayuda</h2>
     ${h ? html`<p>${h.what}</p>
     <ol>${h.steps.map(s => html`<li>${s}</li>`)}</ol>
     ${h.tips.length ? html`<p class="small"><b>Trucos:</b></p><ul class="small">${h.tips.map(s => html`<li>${s}</li>`)}</ul>` : ''}` : html`<p>Guía de uso, tutoriales y glosario.</p>`}
+    <p class="small muted">Cada bloque de la pantalla tiene su propio <b>?</b> con qué es y cómo se usa.</p>
     <div class="row">${h?.tour ? html`<button class="sm pri" data-help="tour" data-t="${h.tour}">▶ Ver tutorial</button>` : ''}
-      <a class="btn sm" href="#guia" data-help="close">📖 Guía completa y tutoriales</a><button class="sm" data-help="close">Cerrar</button></div>`;
+      <a class="btn sm" href="#ayuda" data-help="close" data-goto="ay-${tab}">📖 Ayuda completa</a>
+      <a class="btn sm" href="#guia" data-help="close">Guía y tutoriales</a><button class="sm" data-help="close">Cerrar</button></div>`;
 }
 
-/** Abre el panel de ayuda de la pestaña actual. onTour(nombre) arranca un tutorial. */
-export function openHelp(tab, onTour) {
+/** Punto de la Ayuda completa al que ir al abrirla (id de su ancla), o null. */
+export const helpTarget = {id: null};
+
+/** Ventana de ayuda sobre la pantalla. onTour(nombre) arranca un tutorial. Se cierra tocando fuera, un botón o Esc. */
+function showPanel(content, onTour) {
   document.getElementById('helpPanel')?.remove();
-  const o = document.createElement('div');
+  const o = document.createElement('div'), back = document.activeElement;
   o.id = 'helpPanel';
   o.setAttribute('role', 'dialog');
-  o.innerHTML = `<div class="help-box">${helpContent(tab)}</div>`;
+  o.setAttribute('aria-modal', 'true');
+  o.innerHTML = `<div class="help-box" tabindex="-1">${content}</div>`;
+  const close = () => { o.remove(); removeEventListener('keydown', esc); back?.focus?.(); };
+  const esc = e => { if (e.key === 'Escape') close(); };
   o.addEventListener('click', e => {
     const b = e.target.closest('[data-help]');
-    if (e.target === o || b) o.remove();
+    if (b?.dataset.goto) { // a la Ayuda completa, en el punto de este bloque o pantalla
+      if (location.hash === '#ayuda') { e.preventDefault(); document.getElementById(b.dataset.goto)?.scrollIntoView(); }
+      else helpTarget.id = b.dataset.goto;
+    }
+    if (e.target === o || b) close();
     if (b?.dataset.help === 'tour') onTour(b.dataset.t);
   });
+  addEventListener('keydown', esc);
   document.body.appendChild(o);
+  o.firstChild.focus();
+}
+
+/** Abre la ayuda de la pantalla actual. */
+export const openHelp = (tab, onTour) => showPanel(String(helpContent(tab)), onTour);
+
+/** Abre la ayuda de un bloque (botón «?» con data-hq). */
+export function openItem(id) {
+  const x = item(id);
+  if (x) showPanel(String(itemContent(x)));
 }
