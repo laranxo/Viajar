@@ -1,6 +1,7 @@
 // Ajustes: lo que configura la app y no es un dato de viaje. Apariencia, valores por defecto,
 // servicios en línea, copias de seguridad, instalación y versión.
 import {html} from '../html.js';
+import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, save, setState, applyUserEdits} from '../model.js';
 import {probeAll} from '../online.js';
@@ -22,27 +23,27 @@ const DEFAULTS = [['defFuelEur', 'Combustible (€/l)'], ['defFood', 'Comida por
 export function view() {
   const st = S.settings;
   return html`<h1>Ajustes</h1>
-  <h2>Apariencia</h2>
+  <h2>Apariencia ${hq('ajustes.apariencia')}</h2>
   <div class="seg" role="group" aria-label="Modo claro u oscuro">${THEMES.map(t => html`<button data-act="theme" data-v="${t.id}" aria-pressed="${t.id === getTheme()}">${t.label}</button>`)}</div>
-  <h2>Cálculos</h2>
+  <h2>Cálculos ${hq('ajustes.calculos')}</h2>
   <div class="card row">
     ${field('fxMode', 'Tipo de cambio', st.fxMode, 'select', [['oficial', 'Oficial'], ['paralelo', 'Paralelo (Argelia, Libia)']], 'data-s="fxMode" data-ch="setting"')}
   </div>
   <p class="small muted">Si falta el dato de un país, se usan estos valores y la app lo avisa en el Presupuesto.</p>
   <div class="card row">${DEFAULTS.map(([k, l]) => field(k, l, st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}</div>
-  <h2>Servicios en línea</h2>
+  <h2>Servicios en línea ${hq('ajustes.servicios')}</h2>
   <div class="card row">${field('orsKey', 'Clave gratuita de OpenRouteService (rutas en Mapa según tu vehículo)', st.orsKey, 'text', [], 'data-ch="orsKey" placeholder="pega aquí tu clave"')}
     ${field('mapsUrl', 'Dirección de los mapas propios (vacío: la de la app)', st.mapsUrl, 'url', [], `data-ch="mapsUrl" placeholder="${MAPS_URL}"`)}</div>
-  <details class="card"><summary>Estado de las conexiones · ${netSummary()}</summary>${netTable()}
+  <details class="card"><summary>Estado de las conexiones · ${netSummary()} ${hq('ajustes.conexiones')}</summary>${netTable()}
     <div class="btns"><button class="sm" data-act="probe">Probar conexiones ahora</button></div></details>
-  <h2>Copia de seguridad</h2>
+  <h2>Copia de seguridad ${hq('ajustes.copia')}</h2>
   <div class="card row"><button class="pri" data-act="backupDownload">Descargar copia</button><button data-act="backupPhotos">Descargar copia con fotos</button><button data-act="backupCopy">Copiar al portapapeles</button>
     <label class="btn" for="imp">Restaurar copia</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden>
     ${S.live.restoredAt ? html`<button data-act="backupUndo">Deshacer la restauración del ${S.live.restoredAt}</button>` : ''}</div>
   <p class="small muted">La copia no lleva la clave de OpenRouteService. Al restaurar, lo que había se guarda aparte y se puede recuperar con «Deshacer».</p>
-  <h2>Datos en el móvil</h2>
+  <h2>Datos en el móvil ${hq('ajustes.movil')}</h2>
   <div class="card"><p id="stInfo" class="small">Comprobando el almacenamiento…</p>${errorsBox()}</div>
-  <h2 id="instalar">Instalar en el móvil</h2>
+  <h2 id="instalar">Instalar en el móvil ${hq('ajustes.instalar')}</h2>
   <div class="card">${isInstalled() ? html`<p>✅ Estás usando la app instalada.</p>`
     : isIOS() ? html`<p>En iPhone o iPad: abre esta página en <b>Safari</b>, toca <b>Compartir</b> (el cuadrado con la flecha; en iOS 26 está dentro de <b>⋯</b>), elige <b>Añadir a pantalla de inicio</b>, deja activado <b>Abrir como app web</b> y toca <b>Añadir</b>. Aparece como «Overland» entre tus apps y funciona sin conexión.</p>
       <p class="warn">Sin instalarla, Safari borra los datos de la app (viajes, gastos, mapas) si pasas 7 días sin abrirla. Instalada no los borra, pero haz copias de seguridad de vez en cuando: si borras la app del iPhone, sus datos se van con ella.</p>
@@ -50,7 +51,7 @@ export function view() {
     : canInstall() ? html`<p>Chrome permite instalarla. Quedará en el cajón de aplicaciones como cualquier otra.</p><button class="pri" data-act="install">Instalar app</button>`
     : html`<p>Para instalarla en Android con Chrome: menú ⋮ → <b>Instalar aplicación</b> (o <b>Instalar y crear acceso directo</b>) → en el diálogo elige <b>Instalar</b>, no «Crear acceso directo». Tras unos segundos aparece en el cajón de aplicaciones.</p>
       <p class="small muted">Si no ves la opción, recarga la página una vez con conexión y espera unos segundos: la app tiene que quedar guardada para funcionar sin conexión antes de que Chrome la ofrezca. Si ya la instalaste, búscala en el cajón de aplicaciones como «Overland».</p>`}</div>
-  <h2 id="acerca">Acerca de</h2>
+  <h2 id="acerca">Acerca de ${hq('ajustes.acerca')}</h2>
   <div class="card"><p>Xeito Overland <b>${VERSION}</b>${updateReady() ? html` · versión nueva <b>${pendingVersion() || 'lista'}</b> descargada, sin instalar` : ''}.</p>
     <div class="row">${updateReady() ? html`<button class="pri" data-act="appUpdate">Actualizar la app</button>` : ''}<button data-act="appCheck">Buscar actualizaciones</button></div>
     <p class="small muted">La app busca versiones nuevas sola al abrirla con conexión y pregunta antes de instalarlas. Visados y aduanas: contrastar siempre con consulado o embajada antes de viajar.</p>
@@ -87,7 +88,7 @@ on('click', 'backupPhotos', async () => {
 /** Motivo por el que un archivo no es una copia de la app, o '' si lo es. */
 export function backupProblem(o) {
   if (!o || typeof o !== 'object' || Array.isArray(o)) return 'no es una copia de Xeito Overland';
-  if (o.type === 'xeito-diario') return 'es un diario compartido: ábrelo con «Juntar diario recibido» en Diario';
+  if (o.type === 'xeito-diario') return 'es un diario compartido: ábrelo con «Recibir un diario» en Diario';
   if (!Array.isArray(o.scenarios)) return 'no tiene escenarios';
   if (versionOf(o) > STATE_VERSION) return 'es de una versión más nueva de la app: actualízala primero (Acerca de › Buscar actualizaciones)';
   const notList = ['expenses', 'journals', 'days', 'vehicles', 'docs'].find(k => o[k] != null && !Array.isArray(o[k]));

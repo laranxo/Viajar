@@ -1,5 +1,6 @@
 // Hoy: todo lo del día en una pantalla. Apuntar un gasto en dos toques (importe y partida) y guardar km, noche y nota.
 import {html} from '../html.js';
+import {hq} from '../helpitems.js';
 import {S, TERRAINS, currencies, journal, ccur, scn} from '../model.js';
 import {INCOME_CATS, PAY, SLEEP, expenseCats, catName, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed, daily, averages} from '../journal.js';
 import {realConsumption} from '../consumo.js';
@@ -32,9 +33,10 @@ export function view() {
     <div><label for="h_date">Fecha</label><input type="date" id="h_date" value="${d0}" data-ch="hoyDate" required></div>
     ${kpi(eur(sum(ex.map(e => e.eur))), `gastado · ${ex.length} apunte${ex.length === 1 ? '' : 's'}`)}
     ${kpi(day?.km != null ? fmt(day.km) + ' km' : '—', 'recorridos')}
+    ${hq('hoy.dia', true)}
   </div>
 
-  <h2>Apuntar gasto</h2>
+  <h2>Apuntar gasto ${hq('hoy.gasto')}</h2>
   <form id="qf" class="card" data-sub="quick">
     <div class="row qamt">
       <div><label for="q_amt">Importe</label><input type="number" step="0.01" inputmode="decimal" id="q_amt" required></div>
@@ -43,7 +45,7 @@ export function view() {
     <div class="wide-field"><label for="q_n">Nota (opcional)</label><input id="q_n" placeholder="p. ej. pan y fruta, gasolina Atlas…"></div>
     <p class="small muted">Toca la partida y queda apuntado:</p>
     <div class="chips"><button hidden disabled aria-hidden="true"></button>${catsByUse(st).map(c => html`<button class="chip" name="cat" value="${c.k}">${c.t}</button>`)}</div>
-    <details class="fx"><summary class="small">Más: país, pago, ticket, repostaje, ingreso…</summary><div class="row">
+    <details class="fx"><summary class="small">Más: país, pago, ticket, repostaje, ingreso… ${hq('hoy.mas')}</summary><div class="row">
       <div><label for="q_c">País</label><select id="q_c">${countryOptions(country)}</select></div>
       <div><label for="q_pay">Pago</label><select id="q_pay">${options(Object.entries(PAY), last.pay || 'efectivo')}</select></div>
       <div><label for="q_city">Ciudad o sitio</label><input id="q_city" value="${day?.place?.name || ''}"></div>
@@ -60,7 +62,7 @@ export function view() {
     </details>
   </form>
 
-  <h2>El día</h2>
+  <h2>El día ${hq('hoy.eldia')}</h2>
   <form id="hf" class="card" data-sub="hoyDay"><div class="row">
     <div><label for="h_odo">Cuentakilómetros</label><input type="number" inputmode="numeric" id="h_odo" value="${day?.odo || ''}" placeholder="${prev?.odo ? 'ayer ' + prev.odo : ''}"></div>
     <div><label for="h_c">País</label><select id="h_c">${countryOptions(country)}</select></div>
@@ -71,7 +73,7 @@ export function view() {
     <button class="pri">${day ? 'Actualizar día' : 'Guardar día'}</button>
   </div></form>
 
-  <h2>Apuntado ${isToday ? 'hoy' : 'este día'} (${list.length})</h2>
+  <h2>Apuntado ${isToday ? 'hoy' : 'este día'} (${list.length}) ${hq('hoy.lista')}</h2>
   ${list.length ? html`<div class="card"><ul class="hoy-list">${list.map(e => html`<li class="${e.kind === 'ingreso' ? 'inc' : ''}">
     <span>${e.kind === 'ingreso' ? '＋ ' : ''}${catName(e, st)}${e.notes ? html` <span class="small muted">· ${e.notes}</span>` : ''}</span>
     <b>${fmt(e.amount, 2)} ${e.cur}</b><span class="small muted">${e.cur !== 'EUR' ? eur(e.eur, 2) : ''}</span>
@@ -88,7 +90,7 @@ function pace(J, E, D, d0, st) {
   const A = averages(rows), W = averages(rows.filter(r => r.date <= d0).slice(-7)), day = rows.find(r => r.date === d0);
   const R = compute(S.scenarios.find(x => x.id === J.scenario) || scn()), C = realConsumption(E);
   const cats = expenseCats(st), keys = Object.keys(cats).filter(k => A.cats[k] || day?.cats[k] || R.cost[k]);
-  return html`<h2>Medias del viaje <span class="small muted">· ${A.days} día${A.days === 1 ? '' : 's'}</span></h2>
+  return html`<h2>Medias del viaje <span class="small muted">· ${A.days} día${A.days === 1 ? '' : 's'}</span> ${hq('hoy.medias')}</h2>
   <div class="kpis">
     ${kpi(eur(A.perDay), 'media por día')}${W.days ? kpi(eur(W.perDay), `media de los últimos ${W.days} días`) : ''}
     ${kpi(eur(R.total / R.totalDays), 'previsto por día')}${kpi(fmt(A.litersPerDay, 1) + ' l', 'combustible por día')}

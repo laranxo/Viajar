@@ -1,5 +1,6 @@
 // Diario de viaje: diarios separados, días registrados (se apuntan y corrigen en Hoy), resumen, gráficos configurables y exportación.
 import {html} from '../html.js';
+import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, journal, cname, save} from '../model.js';
 import {kpi, options, chart} from '../components.js';
@@ -23,7 +24,7 @@ export function view() {
   <div class="card mgrid">
     <div><label for="j_sel">Diario</label><select id="j_sel" data-ch="jSel">${options(S.journals.map(j => [j.id, j.name]), J.id)}</select></div>
     <div><label for="j_sc">Comparar con escenario</label><select id="j_sc" data-ch="jScn">${options([['', '— el activo —'], ...S.scenarios.map(s => [s.id, s.name])], J.scenario || '')}</select></div>
-    <div class="btns"><button class="sm" data-act="jNew">＋ Diario</button>${S.journals.length > 1 ? html`<button class="sm" data-act="jDel" aria-label="Borrar diario">✕</button>` : ''}</div>
+    <div class="btns"><button class="sm" data-act="jNew">＋ Diario</button>${S.journals.length > 1 ? html`<button class="sm" data-act="jDel" aria-label="Borrar diario">✕</button>` : ''}${hq('diario.diario')}</div>
   </div>
   ${newName ? html`<form class="card btns" data-sub="jAdd"><input id="j_name" placeholder="Nombre, p. ej. Norte de África 2027" required><button class="pri sm">Crear</button></form>` : ''}
 
@@ -32,20 +33,21 @@ export function view() {
     ${M.earned ? kpi(eur(M.earned), 'ingresos') : ''}${M.earned ? kpi(eur(M.balance), 'balance') : ''}
     ${kpi(fmt(M.km) + ' km', `${fmt(M.kmPerDay)} km/día`)}${kpi(M.perKm != null ? eur(M.perKm, 2) : '—', 'gasto por km')}
     ${kpi(M.fuelPerKm != null ? eur(M.fuelPerKm, 3) : '—', 'combustible por km')}${M.cash ? kpi(eur(M.cash), 'en efectivo') : ''}
+    ${hq('diario.cifras', true)}
   </div>
   ${dayByDay(E, D)}
   ${Object.keys(M.nights).length ? html`<p class="small">Noches: ${Object.entries(M.nights).map(([k, n]) => `${SLEEP[k] || k} ${n}`).join(' · ')}</p>` : ''}
 
-  <h2>Gráficos</h2>
+  <h2>Gráficos ${hq('diario.graficos')}</h2>
   ${charts.map(c => chartCard(c, E, D))}
   <div class="btns"><button class="sm" data-act="chAdd">＋ Gráfico</button></div>
 
-  ${M.byCountry.length ? html`<h2>Por país</h2>
+  ${M.byCountry.length ? html`<h2>Por país ${hq('diario.paises')}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>País</th><th class="n">Días</th><th class="n">Gastado</th><th class="n">€/día</th><th class="n">km</th><th class="n">€/km</th><th class="n">Gasóleo/km</th><th class="n">l/100</th></tr></thead><tbody>
   ${M.byCountry.map(x => html`<tr><td>${cname(x.c)}</td><td class="n">${x.days}</td><td class="n">${eur(x.spent)}</td><td class="n">${x.perDay != null ? eur(x.perDay) : '—'}</td><td class="n">${fmt(x.km)}</td><td class="n">${x.perKm != null ? eur(x.perKm, 2) : '—'}</td><td class="n">${x.fuelPerKm != null ? eur(x.fuelPerKm, 3) : '—'}</td><td class="n">${x.l100 != null ? fmt(x.l100, 1) : '—'}</td></tr>`)}
   </tbody></table></div>` : ''}
 
-  <h2>Días (${D.length})</h2>
+  <h2>Días (${D.length}) ${hq('diario.dias')}</h2>
   <div class="btns"><a class="btn sm pri" href="#hoy" data-act="dayEdit" data-date="${today()}">Apuntar hoy</a></div>
   ${D.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th class="n">Km día</th><th class="n">Cuentakm</th><th>País</th><th>Noche</th><th>Nota</th></tr></thead><tbody>
   ${daysWithKm(D).reverse().map(d => html`<tr><td><span class="tt">${d.date}</span><a class="btn sm" href="#hoy" data-act="dayEdit" data-date="${d.date}" aria-label="Corregir el día ${d.date}">✎</a><button class="sm" data-act="dayDel" data-id="${d.id}" aria-label="Borrar día">✕</button></td><td class="n">${d.km != null ? fmt(d.km) : '—'}</td><td class="n">${d.odo ? fmt(d.odo) : '—'}</td><td>${cname(d.country)}</td>
@@ -55,9 +57,9 @@ export function view() {
   ${trackCard(E, D)}
 
   ${askForum('rutas', 'Cuenta tu viaje en el foro: Rutas y diarios')}
-  <h2>Exportar</h2>
+  <h2>Exportar ${hq('diario.exportar')}</h2>
   <div class="btns"><button class="sm" data-act="jXlsx">Excel (días, apuntes, países)</button><button class="sm" data-act="jGpx">GPX de la ruta recorrida</button></div>
-  <h2>Compartir con otro móvil</h2>
+  <h2>Compartir con otro móvil ${hq('diario.compartir')}</h2>
   <div class="btns"><button class="sm" data-act="jShare">Enviar este diario</button><label class="btn sm" for="j_in">Recibir un diario</label><input type="file" id="j_in" data-ch="jMerge" accept=".json,application/json" hidden></div>
   <p class="small muted">Envía el archivo por WhatsApp, correo o Drive; en el otro móvil, «Recibir un diario». Se juntan los apuntes y días sin duplicar ni borrar nada, así que podéis apuntar los dos y pasároslo cuando queráis. Las fotos de los tickets no viajan.</p>`;
 }
@@ -65,9 +67,9 @@ export function view() {
 /** Ruta realmente recorrida: une las ubicaciones guardadas (pernoctas y apuntes con 📍) y la traza por carretera. */
 function trackCard(E, D) {
   const pts = trackPoints(E, D);
-  if (pts.length < 2) return html`<h2>Ruta recorrida</h2><p class="small muted">Guarda la ubicación (📍) al apuntar gastos o al guardar el día: con dos o más se traza la ruta que habéis hecho.</p>`;
+  if (pts.length < 2) return html`<h2>Ruta recorrida ${hq('diario.recorrida')}</h2><p class="small muted">Guarda la ubicación (📍) al apuntar gastos o al guardar el día: con dos o más se traza la ruta que habéis hecho.</p>`;
   const T = trackSummary(pts, E, D, S.live.track);
-  return html`<h2>Ruta recorrida</h2>
+  return html`<h2>Ruta recorrida ${hq('diario.recorrida')}</h2>
   <div class="kpis">
     ${kpi(fmt(T.km) + ' km', `${T.points} ubicaciones`)}${kpi(fmt(T.roadKm) + ' km', 'trazados por carretera')}
     ${kpi(T.odo ? fmt(T.odo) + ' km' : '—', 'según el cuentakilómetros')}

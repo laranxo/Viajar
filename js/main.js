@@ -26,14 +26,15 @@ import * as guia from './views/guia.js';
 import * as ajustes from './views/ajustes.js';
 import * as foro from './views/foro.js';
 import * as fronteras from './views/fronteras.js';
-import {openHelp} from './help.js';
+import * as ayuda from './views/ayuda.js';
+import {openHelp, openItem} from './help.js';
 import {refreshTour, tourActive, startTour} from './tour.js';
 import {html} from './html.js';
 import {initTheme} from './theme.js';
 import {catchGlobal, logError} from './errors.js';
 import {persist} from './store.js';
 
-const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, foro, ajustes};
+const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, ayuda, foro, ajustes};
 let current = null;
 
 /** Pantallas que salen en el menú: alguna depende de los datos (Foro, solo si la base trae su dirección). */
@@ -119,6 +120,13 @@ async function start() {
   window.addEventListener('offline', render);
   labelStackedTables();
   $('#helpBtn').addEventListener('click', () => openHelp(location.hash.slice(1) || 'panel', startTour));
+  // «?» de cada bloque: en captura y sin la acción por defecto, para que dentro de un <summary> no pliegue ni despliegue
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-hq]');
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    openItem(b.dataset.hq);
+  }, true);
   const inst = $('#instBtn');
   // En iPhone no hay diálogo de instalación: el botón lleva a los pasos de Ajustes › Instalar en el móvil.
   const iosHelp = isIOS() && !isInstalled();

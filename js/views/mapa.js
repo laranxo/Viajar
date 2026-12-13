@@ -1,6 +1,7 @@
 // Mapa con capas a elegir, buscador de lugares, planificador por paradas y GPX para OsmAnd.
 // Fondos, búsqueda y rutas necesitan conexión; lo demás funciona sin ella.
 import {html} from '../html.js';
+import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, DB, scn, journal, cname, allPlaces, save, newScenario, isEurope} from '../model.js';
 import {daysOf, entriesOf} from '../journal.js';
@@ -41,34 +42,34 @@ export function view() {
   <div class="card">
     <form class="srch" data-sub="search"><input id="q" placeholder="Buscar lugar, ciudad, puerto, frontera…" aria-label="Buscar lugar"><button class="pri">Buscar</button></form>
     <ul class="res" id="qres"></ul>
-    <p class="small muted">También puedes tocar el mapa para añadir un punto. La búsqueda usa Nominatim (OpenStreetMap) con conexión; sin conexión busca en los lugares guardados.</p>
+    <p class="small muted">También puedes tocar el mapa para añadir un punto. La búsqueda usa Nominatim (OpenStreetMap) con conexión; sin conexión busca en los lugares guardados. ${hq('mapa.buscar')}</p>
   </div>
   <div id="lmap"></div>
-  <p class="small">${[['route', 'ruta del escenario'], ['plan', 'ruta planificada'], ['ferry', 'ferris'], ['open', 'frontera abierta'], ['closed', 'cerrada'], ['refuel', 'repostaje'], ['real', 'ruta recorrida']].map(([k, t]) => html`<span class="lg" style="background:${COLORS[k]}"></span>${t} `)}</p>
+  <p class="small">${[['route', 'ruta del escenario'], ['plan', 'ruta planificada'], ['ferry', 'ferris'], ['open', 'frontera abierta'], ['closed', 'cerrada'], ['refuel', 'repostaje'], ['real', 'ruta recorrida']].map(([k, t]) => html`<span class="lg" style="background:${COLORS[k]}"></span>${t} `)} ${hq('mapa.leyenda')} ${hq('mapa.mapa')}</p>
   ${sitesCard()}
-  <h2>Paradas de la ruta planificada</h2>
+  <h2>Paradas de la ruta planificada ${hq('mapa.paradas')}</h2>
   ${P.stops.length ? html`<ol class="stops">${P.stops.map((s, i) => html`<li><span>${s.name} <span class="small muted">(${cname(s.country)})${P.legs[i] ? ` → ${fmt(P.legs[i].km)} km, ${fmt(P.legs[i].hours, 1)} h` : ''}</span></span>
     <span><button class="sm" data-act="stopUp" data-i="${i}" aria-label="Subir parada">↑</button> <button class="sm" data-act="stopDel" data-i="${i}" aria-label="Quitar parada">✕</button></span></li>`)}</ol>`
     : html`<p class="muted">Busca o toca el mapa para añadir la salida, paradas y destino.</p>`}
   <div class="card row">
     <div><label for="eng">Motor de rutas</label><select id="eng" data-ch="engine">${options([['osrm', 'OSRM (coche, sin clave)'], ['ors', 'OpenRouteService (camión o turismo según tu vehículo)']], P.engine)}</select></div>
-    <button class="pri" data-act="planCalc">Calcular ruta</button><button data-act="planSave">Guardar como escenario</button><button data-act="planClear">Vaciar</button>
+    <button class="pri" data-act="planCalc">Calcular ruta</button><button data-act="planSave">Guardar como escenario</button><button data-act="planClear">Vaciar</button>${hq('mapa.motor', true)}
   </div>
   ${P.engine === 'ors' && !S.settings.orsKey ? html`<div class="warn small">OpenRouteService necesita tu clave gratuita de OpenRouteService: pégala en <a href="#ajustes">Ajustes</a>.</div>` : ''}
   ${legs.length ? html`<p><b>${fmt(sum(legs.map(l => l.km)))} km · ${fmt(sum(legs.map(l => l.hours)), 1)} h de conducción</b> <span class="small muted">(${legs[0].engine}; horas de coche, el Xeito irá más lento)</span></p>` : ''}
-  <h2>Mapa propio sin conexión</h2>
+  <h2>Mapa propio sin conexión ${hq('mapa.propio')}</h2>
   <div class="card">
     <p class="small">Mapa detallado de OpenStreetMap por país, publicado con la app: con conexión se ve sin descargar; descárgalo antes de salir para tenerlo sin cobertura. Es la capa «${OWN_BASE}».</p>
     <ul class="stops dl" id="ownmaps"><li class="muted">Cargando mapas…</li></ul>
   </div>
-  <h2>Mapas sin conexión por zonas</h2>
+  <h2>Mapas sin conexión por zonas ${hq('mapa.zonas')}</h2>
   <div class="card">
     <p class="small">Guarda en el móvil las carreteras principales y poblaciones de cada zona (Natural Earth, dominio público). Se ven en la capa «Carreteras y poblaciones» sobre el mapa de fronteras, sin cobertura.</p>
     <ul class="stops dl" id="zones"><li class="muted">Cargando zonas…</li></ul>
     <div class="row"><button data-act="zonesRoute">Guardar las zonas de mi ruta</button></div>
     <p class="small muted">Para navegar con detalle de calles y pistas sin conexión usa OsmAnd: descarga allí los mapas de cada país (Menú → Descargar mapas) e importa el GPX de tu ruta. OpenStreetMap no permite descargar sus teselas para usarlas sin conexión desde otras apps.</p>
   </div>
-  <h2>OsmAnd y archivos GPX</h2>
+  <h2>OsmAnd y archivos GPX ${hq('mapa.gpx')}</h2>
   <div class="card">
     <div class="row"><button data-act="gpxScenario">Exportar escenario activo a GPX</button><button data-act="gpxPlan">Exportar ruta planificada a GPX</button>
       <label class="btn" for="gpxIn">Importar GPX o KML</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden></div>
@@ -82,7 +83,7 @@ function sitesCard() {
   const R = compute(scn());
   if (!R.legs.length) return '';
   const byLeg = sitesOnRoute(R.legs), n = byLeg.reduce((a, l) => a + l.length, 0);
-  return html`<h2>Sitios útiles en la ruta</h2>
+  return html`<h2>Sitios útiles en la ruta ${hq('mapa.sitios')}</h2>
   ${askForum('dormir')}
   <div class="card">
     ${siteFilters()}

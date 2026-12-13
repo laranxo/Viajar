@@ -1,4 +1,5 @@
 // Recambios Iveco y talleres de camión por país: fichas de la base (con fuente), las tuyas y las de OpenStreetMap.
+import {hq} from './helpitems.js';
 import {html} from './html.js';
 import {S, DB, datum, cname, scn, place} from './model.js';
 import {badge, link, field, readFields, doubtNote} from './components.js';
@@ -53,7 +54,7 @@ export function workshopsView() {
   const {route, others, c} = current();
   if (!c) return '';
   const sum = datum(c + '.mantenimiento.iveco'), list = workshopsOf(c), osm = osmOf(c);
-  return html`<h2 id="talleres">Recambios y talleres</h2>
+  return html`<h2 id="talleres">Recambios y talleres ${hq('mantenimiento.talleres')}</h2>
   <div class="row tight">${route.map(x => html`<button class="sm ${x === c ? 'pri' : ''}" data-act="wsCountry" data-c="${x}">${cname(x)}</button>`)}
     <select data-ch="wsCountry" aria-label="Otro país"><option value="">Otro país…</option>${others.map(x => html`<option value="${x}" ${x === c ? 'selected' : ''}>${cname(x)}</option>`)}</select></div>
   ${sum ? html`<p class="small"><b>${sum.value ?? 'Pendiente de verificar'}</b>${sum.notes ? html`. ${sum.notes}` : ''} ${sum.source ? html`<span class="muted">(${link(sum.url, sum.source_name)})</span>` : ''}</p>${doubtNote(sum)}` : ''}

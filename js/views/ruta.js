@@ -1,5 +1,6 @@
 // Ruta: tramos del escenario, días por país y lugares nuevos.
 import {html} from '../html.js';
+import {hq} from '../helpitems.js';
 import {S, DB, TERRAINS, scn, cname, newScenario} from '../model.js';
 import {compute} from '../calc.js';
 import {legKm} from '../geo.js';
@@ -30,14 +31,15 @@ export function view() {
   <div class="card row">
     <div><label for="nm">Nombre del escenario</label><input id="nm" data-ch="scnName" value="${sc.name}" style="width:min(420px,80vw)"></div>
     <div><label for="preset">Cargar ruta base</label><select id="preset" data-ch="preset"><option value="">—</option>${options(DB.routes.map(r => [r.id, r.name]))}</select></div>
+    ${hq('ruta.nombre', true)}
   </div>
-  <h2>Tramos</h2>
+  <h2>Tramos ${hq('ruta.tramos')}</h2>
   <div class="scroll"><table class="legs stack"><thead><tr><th>#</th><th>Desde</th><th>Hasta</th><th>Tipo</th><th class="n">km</th><th class="n">Peaje € / Ferri €</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
   <div class="row"><button data-act="legAdd">Añadir tramo</button><button class="pri" data-act="legsReal">Calcular km reales (con conexión)</button></div>
   <p class="small muted">Los km vacíos usan la ruta real si ya se calculó o una estimación en línea recta × 1,25. Escribe un valor para fijarlo a mano. OSRM usa perfil de coche: no tiene en cuenta altura ni peso (para eso, el planificador del Mapa con OpenRouteService camión).</p>
-  <h2>Días por país</h2>
+  <h2>Días por país ${hq('ruta.dias')}</h2>
   <div class="row">${R.visited.map(c => html`<div><label for="d_${c}">${cname(c)}</label><input type="number" id="d_${c}" data-c="${c}" data-ch="days" value="${sc.days[c] || 0}"></div>`)}</div>
-  <h2>Lugar nuevo</h2>
+  <h2>Lugar nuevo ${hq('ruta.lugar')}</h2>
   <div class="card row" id="newPlace">
     <div><label for="pn">Nombre</label><input id="pn"></div>
     <div><label for="pc">País</label><select id="pc">${countryOptions()}</select></div>

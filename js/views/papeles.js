@@ -1,5 +1,6 @@
 // Papeles: documentos personales y del vehículo con su caducidad y una foto guardada solo en el móvil.
 import {html} from '../html.js';
+import {hq} from '../helpitems.js';
 import {S, scn} from '../model.js';
 import {compute} from '../calc.js';
 import {on, commit} from '../events.js';
@@ -16,7 +17,7 @@ export function view() {
   const order = {vencido: 0, viaje: 1, pronto: 2, ok: 3, sinfecha: 4};
   const rows = list.map(d => ({d, s: docStatus(d, end)})).sort((a, b) => order[a.s.st] - order[b.s.st]);
   return html`<h1>Papeles</h1>
-  <p class="small muted">Vuelta prevista: ${end ? end.toLocaleDateString('es-ES') : '—'}. Las fotos se guardan solo en este móvil (y en «Descargar copia con fotos»), para tenerlas sin conexión.</p>
+  <p class="small muted">Vuelta prevista: ${end ? end.toLocaleDateString('es-ES') : '—'}. Las fotos se guardan solo en este móvil (y en «Descargar copia con fotos»), para tenerlas sin conexión. ${hq('papeles.lista')} ${hq('papeles.foto')}</p>
   ${rows.map(({d, s}) => { const [cls, txt] = ST[s.st]; return html`<details class="task ${cls}">
     <summary><span class="dot ${cls}" title="${txt}"></span><span class="tn">${d.name}${d.who ? html` <span class="small muted">· ${d.who}</span>` : ''}</span><span class="tl">${d.expires ? new Date(d.expires + 'T12:00:00').toLocaleDateString('es-ES', {month: 'short', year: 'numeric'}) : txt}</span></summary>
     <div class="row tight">
@@ -35,7 +36,7 @@ export function view() {
     </div>
   </details>`; })}
   <div class="btns"><button class="sm" data-act="docAdd">＋ Documento</button></div>
-  <p class="small muted">«Margen exigido»: meses de validez que debe tener el documento después de la vuelta, si un país lo pide (compruébalo en su ficha o en el consulado). Los caducados o que caducan antes de volver salen también en los avisos del Panel.</p>`;
+  <p class="small muted">«Margen exigido»: meses de validez que debe tener el documento después de la vuelta, si un país lo pide (compruébalo en su ficha o en el consulado). Los caducados o que caducan antes de volver salen también en los avisos del Panel. ${hq('papeles.margen')}</p>`;
 }
 
 const doc = id => docs().find(d => d.id === id);

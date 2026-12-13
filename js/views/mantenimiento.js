@@ -1,5 +1,6 @@
 // Mantenimiento: cuentakilómetros, plan del fabricante, estado de cada tarea, recambios para el viaje y talleres por país.
 import {html} from '../html.js';
+import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, scn} from '../model.js';
 import {compute} from '../calc.js';
@@ -24,12 +25,13 @@ export function view() {
     <div><label for="m_odo">Km de hoy</label><input id="m_odo" type="number" inputmode="numeric" data-ch="mOdo" value="${m.odo ?? ''}"></div>
     ${m.tasks.some(t => t.svc) ? html`<div><label for="m_plan">Plan del manual</label><select id="m_plan" data-ch="mPlan">${options(Object.entries(PLANS).map(([k, p]) => [k, p.name]), m.plan)}</select></div>
     <div><label for="m_s">Gasóleo &gt;0,5 % azufre</label><select id="m_s" data-ch="mSulphur">${options([['0', 'No'], ['1', 'Sí (aceite ×½)']], m.sulphur ? '1' : '0')}</select></div>` : ''}
+    ${hq('mantenimiento.km', true)}
   </div>
-  ${!m.tasks.length ? html`<div class="card"><p>Este vehículo no tiene plan de mantenimiento.</p>${GENERIC[V.type] ? html`<button class="pri" data-act="mGeneric">Cargar plan orientativo de ${vtype(V).label.toLowerCase()}</button> ` : ''}<button class="${GENERIC[V.type] ? '' : 'pri'}" data-act="mLoad">Cargar plan Iveco Eurocargo 4x4</button> <button data-act="mAdd">Añadir tarea propia</button></div>` : ''}
+  ${!m.tasks.length ? html`<div class="card"><p>Este vehículo no tiene plan de mantenimiento.</p>${GENERIC[V.type] ? html`<button class="pri" data-act="mGeneric">Cargar plan orientativo de ${vtype(V).label.toLowerCase()}</button> ` : ''}<button class="${GENERIC[V.type] ? '' : 'pri'}" data-act="mLoad">Cargar plan Iveco Eurocargo 4x4</button> <button data-act="mAdd">Añadir tarea propia</button> ${hq('mantenimiento.plan')}</div>` : ''}
   ${m.tasks.length && (m.odo == null || m.odo === '') ? html`<div class="warn">Apunta los kilómetros de hoy para ver cuánto falta para cada tarea.</div>` : ''}
-  ${due.length ? html`<h2>Toca en el viaje <span class="small muted">· ${shortName(scn().name)}</span></h2>
+  ${due.length ? html`<h2>Toca en el viaje <span class="small muted">· ${shortName(scn().name)}</span> ${hq('mantenimiento.viaje')}</h2>
     <ul class="dense">${due.map(x => html`<li><b>${x.atKm === 0 ? 'Antes de salir' : x.atKm != null ? `km ${fmt(x.atKm)}` : 'Por fecha'}</b> · ${x.t.name.split(':')[0]}${x.where && x.atKm ? html` <span class="muted">(${x.where})</span>` : ''}${x.t.parts ? html`<div class="small">Llevar: ${x.t.parts}</div>` : ''}</li>`)}</ul>` : ''}
-  ${m.tasks.length ? html`<h2>Tareas</h2>
+  ${m.tasks.length ? html`<h2>Tareas ${hq('mantenimiento.tareas')}</h2>
   ${rows.map(({t, s}) => { const [cls, txt] = ST[s.st]; return html`<details class="task ${cls}">
     <summary><span class="dot ${cls}" title="${txt}"></span>${t.svc ? html`<span class="svc">${t.svc}</span>` : ''}<span class="tn">${t.name.split(':')[0]}</span><span class="tl">${s.left != null ? (s.left <= 0 ? `${fmt(-s.left)} km pasado` : `${fmt(s.left)} km`) : s.daysLeft != null ? `${s.daysLeft} días` : txt}</span></summary>
     ${t.name.includes(':') ? html`<p class="small">${t.name.split(':').slice(1).join(':').trim()}</p>` : ''}

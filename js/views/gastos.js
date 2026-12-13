@@ -1,5 +1,6 @@
 // Gastos reales: apuntes, comparación con lo previsto, previsión al ritmo real, CSV.
 import {html} from '../html.js';
+import {hq} from '../helpitems.js';
 import {S, DB, TERRAINS, currencies, journal, scn, cname, fxRate, val} from '../model.js';
 import {readTable, prepare, toEntries, FIELD_NAMES, OWN_COLUMNS} from '../importer.js';
 import {colName} from '../xlsx.js';
@@ -31,8 +32,9 @@ export function view() {
     ${kpi(eur(R.total / R.totalDays), 'previsto por día')}${kpi(eur(g.forecast), 'previsión final al ritmo real')}
     ${kpi(eur(g.forecast - R.total), 'desviación prevista')}${earned ? kpi(eur(earned - g.spent), `balance (ingresos ${eur(earned)})`) : ''}
     ${st.budget ? kpi(eur(st.budget + earned - g.spent), 'dinero restante') : ''}
+    ${hq('gastos.cifras', true)}
   </div>
-  <form id="exf" class="card" data-sub="expense"><div class="row">
+  <form id="exf" class="card" data-sub="expense">${hq('gastos.apuntar', true)}<div class="row">
     <div><label for="e_date">Fecha</label><input type="date" id="e_date" value="${today()}" required></div>
     <div><label for="e_cat">Partida</label><select id="e_cat"><optgroup label="Gastos">${options(Object.entries(ECATS))}</optgroup><optgroup label="Ingresos">${options(Object.entries(INCOME_CATS))}</optgroup></select></div>
     <div><label for="e_amt">Importe</label><input type="number" step="0.01" inputmode="decimal" id="e_amt" required></div>
@@ -45,7 +47,7 @@ export function view() {
     <div><label for="e_sleep">Noche aquí</label><select id="e_sleep">${options([['', 'No'], ...Object.entries(SLEEP)])}</select></div>
     <div class="wide-field"><label for="e_n">Observaciones</label><input id="e_n"></div>
   </div>
-  <details class="fx"><summary class="small">⛽ Datos del repostaje (para el consumo real)</summary><div class="row">
+  <details class="fx"><summary class="small">⛽ Datos del repostaje (para el consumo real) ${hq('gastos.repostaje')}</summary><div class="row">
     <div><label for="e_l">Litros</label><input type="number" step="0.1" inputmode="decimal" id="e_l"></div>
     <div><label for="e_full">¿Depósito lleno?</label><select id="e_full">${options([['1', 'Sí, lleno'], ['0', 'No']])}</select></div>
     <div><label for="e_ter">Terreno desde el último lleno</label><select id="e_ter">${options([['', 'Mezcla / no sé'], ...Object.entries(TERRAINS).filter(([k]) => k !== 'ferry')])}</select></div>
@@ -55,22 +57,22 @@ export function view() {
     <label class="btn"><input type="checkbox" id="e_loc"> 📍 Ubicación</label>
     <button class="pri">Apuntar</button>
   </div><span id="e_ph" class="small muted">${pending ? '✓ foto lista' : ''}</span></form>
-  <details class="card"><summary class="small">Partidas propias (${custom.length})</summary>
+  <details class="card"><summary class="small">Partidas propias (${custom.length}) ${hq('gastos.partidas')}</summary>
     <div class="btns"><input id="cc_name" placeholder="p. ej. Excursiones, Regalos"><button class="sm" data-act="catAdd">Añadir</button></div>
     ${custom.length ? html`<p class="small">${custom.map(([k, n]) => html`${n} <button class="sm" data-act="catDel" data-k="${k}" aria-label="Quitar partida">✕</button> `)}</p>` : ''}
   </details>
-  <h2>Real frente a previsto <span class="small muted">· ${shortName(sc.name)}</span></h2>
+  <h2>Real frente a previsto <span class="small muted">· ${shortName(sc.name)}</span> ${hq('gastos.real')}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>Partida</th><th class="n">Real</th><th class="n">Previsto</th><th class="n">Real/día</th><th class="n">Previsto/día</th></tr></thead><tbody>
   ${Object.keys(ECATS).filter(k => byCat[k] || R.cost[k]).map(k => html`<tr><td>${ECATS[k]}</td><td class="n">${eur(byCat[k] || 0)}</td><td class="n">${R.cost[k] != null ? eur(R.cost[k]) : '—'}</td>
     <td class="n">${g.days ? eur(g.cats[k] || 0, 2) : '—'}</td><td class="n">${R.cost[k] != null ? eur(R.cost[k] / R.totalDays, 2) : '—'}</td></tr>`)}
   </tbody></table></div>
-  <h2>Apuntes (${all.length})</h2>
+  <h2>Apuntes (${all.length}) ${hq('gastos.apuntes')}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Partida</th><th class="n">€</th><th class="n">Importe</th><th>País</th><th>Pago</th><th>Notas</th></tr></thead><tbody>
   ${all.slice(0, shown).map(e => html`<tr class="${e.kind === 'ingreso' ? 'inc' : ''}"><td><span class="tt">${e.date}</span><button class="sm" data-act="expDel" data-id="${e.id}" aria-label="Borrar apunte">✕</button></td><td>${e.kind === 'ingreso' ? '＋ ' : ''}${catName(e, st)}</td><td class="n">${eur(e.eur, 2)}</td><td class="n">${fmt(e.amount, 2)} ${e.cur}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${PAY[e.pay] || ''}</td>
     <td class="wide">${e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}" aria-label="Ver foto del ticket">📷</button> ` : ''}${e.lat != null ? html`<a href="geo:${e.lat},${e.lon}?q=${e.lat},${e.lon}">📍</a> ` : ''}${e.notes || ''}${e.cur !== 'EUR' ? html`<span class="small muted"> · cambio ${fmt(e.rate, 4)} ${RATE_TXT[e.rateKind] || ''}</span>` : ''}${e.liters ? ` · ${fmt(e.liters, 1)} l` : ''}${e.odo ? ` · ${fmt(e.odo)} km${e.full === false ? ' (no lleno)' : ''}` : ''}</td></tr>`)}
   </tbody></table></div>
   ${all.length > shown ? html`<div class="btns"><button class="sm" data-act="expMore">Ver ${Math.min(PAGE, all.length - shown)} más (quedan ${all.length - shown})</button></div>` : ''}
-  <div class="btns"><button class="sm" data-act="csvCopy">Copiar en CSV</button><label class="btn" for="csvin">Importar Excel o CSV</label><input type="file" id="csvin" data-ch="impFile" accept=".csv,.xlsx,text/csv" hidden></div>
+  <div class="btns"><button class="sm" data-act="csvCopy">Copiar en CSV</button><label class="btn" for="csvin">Importar Excel o CSV</label><input type="file" id="csvin" data-ch="impFile" accept=".csv,.xlsx,text/csv" hidden>${hq('gastos.importar')}</div>
   ${imp ? importCard(st) : html`<p class="small muted">Importar vale para tus Excel antiguos o lo exportado de TripCoin u otra app: se reconocen las columnas por su título (fecha, importe, moneda, partida, país, nota, pago...) y antes de importar puedes corregirlas. Para analizar en Excel, mejor «Exportar» en Diario.</p>`}`;
 }
 

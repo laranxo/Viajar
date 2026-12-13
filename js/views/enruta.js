@@ -1,6 +1,7 @@
 // En ruta: la pantalla del día. Dónde estás, siguiente parada, combustible, frontera y mantenimiento.
 // Avanza sola con el cuentakilómetros que apuntas en Hoy; el tramo se puede elegir a mano si te desvías.
 import {html} from '../html.js';
+import {hq} from '../helpitems.js';
 import {S, TERRAINS, scn, cname, journal} from '../model.js';
 import {compute} from '../calc.js';
 import {checklist} from '../formalities.js';
@@ -33,7 +34,7 @@ function where(R, P) {
 /** Clima normal del mes en la estación del tramo: temperaturas de la estación y el resto de NASA POWER (estimado). */
 function climateNow(st, m) {
   const p = monthPower(st, m);
-  return html`<h2>Clima en ${st.name} (${MONTHS[m]})</h2><p>Máx. media ${fmt(st.tmax[m], 1)} °C · mín. media ${fmt(st.tmin[m], 1)} °C${p ? html`<br>
+  return html`<h2>Clima en ${st.name} (${MONTHS[m]}) ${hq('enruta.clima')}</h2><p>Máx. media ${fmt(st.tmax[m], 1)} °C · mín. media ${fmt(st.tmin[m], 1)} °C${p ? html`<br>
     Lluvia ${days(p.rdays)} (${fmt(p.prcp)} mm) · viento ${fmt(p.wind)} km/h, fuerte ${days(p.wdays)} · sol ${fmt(p.sun, 1)} h pico (${fmt(p.wh100)} Wh por 100 W de placa)${muggy(p.hi, p.t) ? html` · <b>bochorno: se sienten ${fmt(p.hi, 1)} °C</b>` : ''}
     <span class="small muted">(${link(st.power.url, st.power.source_name)}, estimado)</span>` : ''}</p>`;
 }
@@ -53,22 +54,23 @@ export function view() {
   <div class="card mgrid">
     <div><label for="tr_l">Litros ahora</label><input id="tr_l" type="number" inputmode="numeric" data-ch="tripFuel" value="${real?.from === 'a mano' && !real.used ? P.fuel : ''}" placeholder="${fmt(fuel)}"></div>
     <div><label for="tr_i">Estoy en</label><select id="tr_i" data-ch="tripLeg">${options(R.legs.map((r, k) => [String(k), `${k + 1}. ${r.A.name}`]), String(i))}</select></div>
-    <div class="btns"><button class="sm" data-act="tripMove" data-d="-1" ${i ? '' : 'disabled'}>◀ Anterior</button><button class="sm pri" data-act="tripMove" data-d="1" ${i < R.legs.length - 1 ? '' : 'disabled'}>Llegué ▶</button></div>
+    <div class="btns"><button class="sm" data-act="tripMove" data-d="-1" ${i ? '' : 'disabled'}>◀ Anterior</button><button class="sm pri" data-act="tripMove" data-d="1" ${i < R.legs.length - 1 ? '' : 'disabled'}>Llegué ▶</button>${hq('enruta.donde')}</div>
   </div>
   ${odoNote(R, W)}
   <div class="kpis">
     ${kpi(fmt(T.km) + ' km', `hechos · quedan ${fmt(T.left)} km`)}
     ${kpi(T.range != null ? fmt(T.range) + ' km' : '—', `autonomía con ${fmt(fuel)} l`)}
+    ${hq('enruta.cifras', true)}
   </div>
   <p class="small muted">Litros: ${real ? real.from === 'lleno' ? `último lleno apuntado (cuentakilómetros ${fmt(real.odo)})` : 'los que apuntaste aquí' : 'los de la simulación del escenario'}${real?.used ? `, menos ${fmt(real.used)} l gastados desde entonces al consumo medio de la ruta (estimado)` : ''}.</p>
-  <h2>Siguiente: ${L.B.name} <span class="small muted">· ${cname(L.B.country)}</span></h2>
+  <h2>Siguiente: ${L.B.name} <span class="small muted">· ${cname(L.B.country)}</span> ${hq('enruta.siguiente')}</h2>
   <p>${L.l.terrain === 'ferry' ? html`⛴ Ferri${L.ferryEur ? ` · ${fmt(L.ferryEur)} €` : ''}` : html`${fmt(L.km)} km · ${TERRAINS[L.l.terrain]} · ${fmt(L.liters)} l${L.toll ? ` · peaje ${fmt(L.toll, 2)} €` : ''}${W.auto ? ` · quedan ${fmt(Math.max(0, kmBefore(R.legs, i + 1) - T.km))} km` : ''}`}</p>
-  <h2>Combustible</h2>
+  <h2>Combustible ${hq('enruta.combustible')}</h2>
   ${T.fuelNext ? html`<div class="warn ${FS[T.fuelState]?.[0] === 'bad' ? 'bad' : FS[T.fuelState]?.[0] === 'ok' ? 'info' : ''}"><b>${FS[T.fuelState]?.[1] || ''}</b>. Próxima gasolinera segura: <b>${T.fuelNext.name}</b> a ${fmt(T.toFuel)} km (${fmt(T.need)} l).</div>` : html`<p class="muted">No hay más gasolineras seguras registradas en la ruta.</p>`}
   ${nearSites(R, i, W.km - kmBefore(R.legs, i))}
-  <h2>Próxima frontera</h2>
+  <h2>Próxima frontera ${hq('enruta.frontera')}</h2>
   ${T.nextBorder ? html`<p>${T.nextBorder.via === 'ferri' ? '⛴' : '🛂'} ${cname(T.nextBorder.from)} → ${cname(T.nextBorder.to)} · ${T.nextBorder.A.name} → ${T.nextBorder.B.name} · a ${fmt(Math.max(0, kmBefore(R.legs, T.nextBorder.i) - T.km))} km · trámites ${T.nextBorder.done}/${T.nextBorder.steps.length} <a href="#fronteras">ver</a></p>` : html`<p class="muted">No quedan fronteras.</p>`}
-  <h2>Mantenimiento</h2>
+  <h2>Mantenimiento ${hq('enruta.mantenimiento')}</h2>
   ${!V.maint?.tasks?.length || V.maint.odo == null ? html`<p class="muted">Apunta los km y el último cambio de cada tarea en <a href="#mantenimiento">Mantenimiento</a>.</p>`
     : T.maint.length || T.overdue.length ? html`<ul class="dense">${T.overdue.map(x => html`<li class="bad">Pasado: ${x.t.name.split(':')[0]}</li>`)}${T.maint.map(x => html`<li>${x.inKm <= 0 ? 'Ahora' : `En ${fmt(x.inKm)} km`}: ${x.t.name.split(':')[0]}</li>`)}</ul>` : html`<p class="muted">Nada pendiente en lo que queda de viaje.</p>`}
   ${st ? climateNow(st, month) : ''}`;
@@ -77,7 +79,7 @@ export function view() {
 /** Los siguientes sitios útiles de OpenStreetMap por delante, con sus filtros plegados. */
 function nearSites(R, i, kmIn) {
   const list = savedSites() ? sitesAhead(sitesOnRoute(R.legs), R.legs, i, kmIn) : [];
-  return html`<h2>Sitios por delante</h2>
+  return html`<h2>Sitios por delante ${hq('enruta.sitios')}</h2>
   <details class="filt"><summary class="small">${siteCats().map(k => SITE_CATS[k].icon).join(' ') || 'Nada elegido'} · a menos de ${siteKm()} km de la ruta</summary>${siteFilters()}</details>
   ${!savedSites() ? html`<p class="muted small">Sin sitios descargados: se descargan solos al abrir con conexión, o en <a href="#mapa">Mapa</a>.</p>`
     : list.length ? html`<ul class="stops dl">${list.map(x => siteRow(x, x.ahead, true))}</ul>` : html`<p class="muted small">Nada de lo elegido en los próximos 400 km.</p>`}`;
