@@ -121,7 +121,7 @@ try {
     await go('hoy');
     const det = page.locator('details.fx');
     await page.click('details.fx > summary .hq');
-    assert.equal(await page.locator('#helpPanel h3').textContent(), 'Más: país, pago, ticket, repostaje, ingreso');
+    assert.equal(await page.locator('#helpPanel h3').textContent(), 'Más: país, pago, ciudad, cambio, ingreso');
     assert.equal(await det.evaluate(d => d.open), false, 'el «?» del summary no despliega');
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#helpPanel').count(), 0, 'Esc cierra');
@@ -480,6 +480,29 @@ try {
     assert.match(await page.textContent('main'), /Día a día \(\d+\)/);
     await go('gastos');
     assert.match(await page.textContent('main'), /Real\/día/);
+  });
+
+  await ok('Hoy: repostaje con litros, cuentakilómetros y 📍 a la vista (también en iPhone)', async () => {
+    await go('hoy');
+    await page.context().grantPermissions(['geolocation']).catch(() => {}); // WebKit no siempre lo admite: se simula abajo
+    await page.evaluate(() => { navigator.geolocation.getCurrentPosition = ok => ok({coords: {latitude: 31.6295, longitude: -7.9811}}); });
+    const fuel = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.filter(e => e.cat === 'combustible'));
+    const before = (await fuel()).length;
+    assert.ok(await page.isVisible('#q_loc'), '📍 a la vista sin desplegar «Más»');
+    assert.equal(await page.isVisible('#q_l'), false, 'los litros solo salen con Combustible');
+    await page.fill('#q_amt', '120'); await page.check('#q_loc');
+    await page.click('.chip[data-fuel]'); await page.waitForTimeout(200);
+    assert.equal((await fuel()).length, before, 'tocar Combustible abre el repostaje, no apunta aún');
+    assert.ok(await page.isVisible('#q_l')); assert.equal(await page.getAttribute('.chip[data-fuel]', 'aria-expanded'), 'true');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'q_l', 'el cursor va a los litros');
+    await page.fill('#q_l', '80.5'); await page.fill('#q_odo', '301000');
+    await page.click('#q_fuel button.pri'); await page.waitForTimeout(400);
+    const e = (await fuel()).at(-1);
+    assert.equal((await fuel()).length, before + 1);
+    assert.deepEqual([e.amount, e.liters, e.odo, e.full, e.lat, e.lon], [120, 80.5, 301000, true, 31.6295, -7.9811]);
+    assert.equal(await page.isVisible('#q_l'), false, 'tras apuntar se vuelve a cerrar');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    assert.deepEqual(errors, []);
   });
 
   await ok('En ruta avanza sola con el cuentakilómetros de Hoy y se puede elegir el tramo a mano', async () => {
