@@ -2,7 +2,8 @@
 // y la traza por carretera con OSRM cuando hay conexión. Sin DOM: se prueba con node --test.
 import {haversine, fmt} from './util.js';
 import {ROAD_FACTOR} from './geo.js';
-import {SLEEP, catName} from './journal.js';
+import {SLEEP} from './journal.js';
+import {catName} from './cats.js';
 import {t} from './i18n.js';
 
 /** Identificador de la capa del mapa con la ruta recorrida (su nombre, en locales/: map.layer.real). */

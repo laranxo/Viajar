@@ -3,7 +3,7 @@ import {S, DB, loadState, loadDB, save, newScenario} from './model.js';
 import {updateAll} from './online.js';
 import {setRenderer, handler, render, commit} from './events.js';
 import {$, toast, shortName} from './util.js';
-import {drawNav, autoHideHeader} from './nav.js';
+import {drawNav, autoHideHeader, goTo} from './nav.js';
 import {initScrollNav} from './scrollnav.js';
 import {foldNotes} from './components.js';
 import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate} from './install.js';
@@ -150,10 +150,7 @@ async function start() {
   });
   inst.addEventListener('click', async () => {
     if (canInstall()) { if (await promptInstall() === 'accepted') toast(t('app.installing')); return; }
-    const show = () => $('#instalar')?.scrollIntoView();
-    if (location.hash === '#ajustes') return show();
-    addEventListener('hashchange', show, {once: true}); // después de pintar Ajustes (render se apuntó antes)
-    location.hash = 'ajustes';
+    goTo('ajustes', 'instalar');
   });
   render();
   if (navigator.onLine) updateAll(false, render);

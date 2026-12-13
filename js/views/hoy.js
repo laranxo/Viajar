@@ -3,7 +3,9 @@ import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, TERRAINS, currencies, journal, journalScn, ccur, startCountry} from '../model.js';
-import {INCOME_CATS, PAY, SLEEP, expenseCats, catName, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed, daily, averages} from '../journal.js';
+import {PAY, SLEEP, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed, daily, averages} from '../journal.js';
+import {expenseCats, incomeCats, kindOfCat, catName} from '../cats.js';
+import {catsLink} from '../catsui.js';
 import {realConsumption} from '../consumo.js';
 import {compute} from '../calc.js';
 import {addExpense} from './gastos.js';
@@ -21,7 +23,7 @@ let date = null, spot = null, photo = null;
 function catsByUse(st) {
   const n = {};
   S.expenses.forEach(e => { if (e.kind !== 'ingreso') n[e.cat] = (n[e.cat] || 0) + 1; });
-  return Object.entries(expenseCats(st)).map(([k, name], i) => ({k, name, n: n[k] || 0, i})).sort((a, b) => b.n - a.n || a.i - b.i);
+  return Object.entries(expenseCats(st, {pick: true})).map(([k, name], i) => ({k, name, n: n[k] || 0, i})).sort((a, b) => b.n - a.n || a.i - b.i);
 }
 
 export function view() {
@@ -49,7 +51,7 @@ export function view() {
     <div class="convline"><span class="small" data-conv="out" aria-live="polite"></span><button type="button" class="sm" data-act="calcFrom">🧮 ${t('hoy.calcBtn')}</button></div>
     <div class="wide-field"><label for="q_n">${t('hoy.noteOpt')}</label><input id="q_n" placeholder="${t('hoy.noteEg')}"></div>
     <p class="small muted">${t('hoy.tapCat')}</p>
-    <div class="chips"><button hidden disabled aria-hidden="true"></button>${catsByUse(st).map(c => html`<button class="chip" name="cat" value="${c.k}">${c.name}</button>`)}</div>
+    <div class="chips"><button hidden disabled aria-hidden="true"></button>${catsByUse(st).map(c => html`<button class="chip" name="cat" value="${c.k}">${c.name}</button>`)}${catsLink('chip')}</div>
     <details class="fx"><summary class="small">${t('hoy.more')} ${hq('hoy.mas')}</summary><div class="row">
       <div><label for="q_c">${t('hoy.country')}</label><select id="q_c" data-ch="conv" data-conv="country">${countryOptions(country)}</select></div>
       <div><label for="q_pay">${t('hoy.pay')}</label><select id="q_pay">${options(Object.entries(PAY), last.pay || 'efectivo')}</select></div>
@@ -63,7 +65,7 @@ export function view() {
     <div class="btns"><label class="btn" for="q_photo">📷 ${t('hoy.ticket')}${photo ? ' ✓' : ''}</label><input type="file" id="q_photo" accept="image/*" capture="environment" data-ch="hoyPhoto" hidden>
       <label class="btn"><input type="checkbox" id="q_loc"> 📍 ${t('hoy.loc')}</label></div>
     <p class="small">${t('hoy.income')}</p>
-    <div class="chips">${Object.entries(INCOME_CATS).map(([k, name]) => html`<button class="chip inc" name="cat" value="${k}">＋ ${name}</button>`)}</div>
+    <div class="chips">${Object.entries(incomeCats(st, {pick: true})).map(([k, name]) => html`<button class="chip inc" name="cat" value="${k}">＋ ${name}</button>`)}</div>
     </details>
   </form>
   ${calcCard(country, 'hoy.calc')}
@@ -122,8 +124,8 @@ on('submit', 'quick', async (form, e) => {
     liters: +$('#q_l').value || null, odo: +$('#q_odo').value || null, full: $('#q_full').value === '1', terrain: $('#q_ter').value,
     pay: $('#q_pay').value, notes: $('#q_n').value.trim(), pos}, photo);
   photo = null;
-  const v = {v: `${fmt(amount, 2)} ${cur}`, cat: INCOME_CATS[cat] || expenseCats(S.settings)[cat]};
-  toast(INCOME_CATS[cat] ? t('hoy.addedInc', v) : t('hoy.addedExp', v));
+  const kind = kindOfCat(S.settings, cat), v = {v: `${fmt(amount, 2)} ${cur}`, cat: catName({cat, kind}, S.settings)};
+  toast(kind === 'ingreso' ? t('hoy.addedInc', v) : t('hoy.addedExp', v));
   return commit();
 });
 on('click', 'hoySpot', async el => {

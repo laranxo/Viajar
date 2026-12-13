@@ -18,6 +18,7 @@ import {VERSION, isInstalled, isIOS, canInstall, promptInstall, checkUpdate, upd
 import {photosOf, putPhoto} from '../photos.js';
 import {THEMES, getTheme, setTheme} from '../theme.js';
 import {MAPS_URL} from '../basemap.js';
+import {catsSection} from '../catsui.js';
 
 /** Valores que el cálculo usa cuando la base no tiene el dato del país (clave en S.settings, etiqueta). */
 /** Pasaportes del selector: los habituales y cualquiera que ya tengas puesto. Con datos de visado, primero. */
@@ -44,6 +45,7 @@ export function view() {
   ${natsWithData().includes(st.nationality) ? '' : html`<p class="warn">No hay datos de visado para pasaporte ${NATIONALITIES[st.nationality] || st.nationality} (solo ${natsWithData().map(n => NATIONALITIES[n] || n).join(', ')}): los visados salen como pendientes en el Presupuesto. Corrígelos con tus datos en Países.</p>`}
   <p class="small muted">Si falta el dato de un país, se usan estos valores y la app lo avisa en el Presupuesto.</p>
   <div class="card row">${DEFAULTS.map(([k, l]) => field(k, l, st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}</div>
+  ${catsSection(st)}
   <h2>Servicios en línea ${hq('ajustes.servicios')}</h2>
   <div class="card row">${field('orsKey', 'Clave gratuita de OpenRouteService (rutas en Mapa según tu vehículo)', st.orsKey, 'text', [], 'data-ch="orsKey" placeholder="pega aquí tu clave"')}
     ${field('mapsUrl', 'Dirección de los mapas propios (vacío: la de la app)', st.mapsUrl, 'url', [], `data-ch="mapsUrl" placeholder="${MAPS_URL}"`)}</div>

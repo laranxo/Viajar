@@ -16,6 +16,14 @@ export const SECTIONS = [
  *  las apps). No ocupan sección abajo; al abrir una, la línea de pestañas muestra esas pantallas y la Ayuda completa (decidido por Manu el 2026-12-13). */
 export const HEADER = {id: 'app', tabs: ['foro', 'ajustes', 'guia', 'ayuda'], btn: {foro: 'forumBtn', ajustes: 'setBtn', guia: 'helpBtn'}};
 /** Nombre de una pantalla en el idioma actual. */
+/** Abre una pantalla y baja hasta uno de sus bloques (id), después de pintarla. */
+export function goTo(tab, id) {
+  const show = () => document.getElementById(id)?.scrollIntoView();
+  if (location.hash === '#' + tab) return show();
+  addEventListener('hashchange', show, {once: true}); // render se apuntó antes: el bloque ya está pintado
+  location.hash = tab;
+}
+
 export const tabLabel = tab => t(`nav.tab.${tab}`);
 export const secLabel = s => t(`nav.sec.${s.id}`);
 

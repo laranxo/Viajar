@@ -9,7 +9,8 @@ import {openDay} from './hoy.js';
 import {on, commit, render} from '../events.js';
 import {$, fmt, fdate, today, uid, toast, download, geoUrl} from '../util.js';
 import {eur} from '../money.js';
-import {GROUPS, METRICS, KINDS, SLEEP, INCOME_CATS, PAY, expenseCats, catName, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, daily, averages} from '../journal.js';
+import {GROUPS, METRICS, KINDS, SLEEP, PAY, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, daily, averages} from '../journal.js';
+import {catsOf, catName} from '../cats.js';
 import {realConsumption} from '../consumo.js';
 import {xlsx} from '../xlsx.js';
 import {toGpx} from '../gpx.js';
@@ -98,7 +99,7 @@ function dayByDay(E, D) {
 }
 
 function chartCard(c, E, D) {
-  const st = S.settings, cats = c.kind === 'ingreso' ? INCOME_CATS : c.kind === 'gasto' ? expenseCats(st) : {};
+  const st = S.settings, cats = c.kind === 'balance' ? {} : catsOf(st, c.kind);
   return html`<div class="card">
   <div class="chart-cfg">
     <select data-ch="chCfg" data-id="${c.id}" data-k="kind" aria-label="${t('j.cfg.what')}">${options(Object.entries(KINDS), c.kind)}</select>

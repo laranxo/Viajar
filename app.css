@@ -155,6 +155,10 @@ ul.dense{padding-left:18px;margin:4px 0}ul.dense li{margin:3px 0}
 }
 /* Botones que comparten línea: se reparten el ancho; si no caben (pantalla estrecha, otra fuente), bajan de línea en vez de salirse */
 .btns{display:flex;flex-wrap:wrap;gap:6px}.btns>button{flex:1 1 auto;white-space:nowrap}
+/* Ajustes › Partidas: una fila por partida, nombre editable y sus botones */
+.catlist{list-style:none;margin:0;padding:0}.catlist li{display:flex;align-items:center;gap:4px;padding:3px 0;border-bottom:1px solid var(--line)}
+.catlist li:last-child{border-bottom:0}.catlist input{flex:1 1 auto;min-width:0}.catlist li>span{flex:none;font-size:12px;white-space:nowrap}
+.catlist button,.catlist select{flex:none}.catlist select{width:3.2em;padding-inline:6px;text-overflow:clip}.catlist li.off input{opacity:.55;text-decoration:line-through}
 table.cmp .btns{justify-content:flex-end}table.cmp .btns>button{flex:0 0 auto}
 /* Todas las tablas apiladas del móvil en 4 columnas (etiqueta, valor, etiqueta, valor); el primer dato hace de título de la ficha */
 @media(max-width:600px){
