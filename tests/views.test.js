@@ -89,3 +89,15 @@ test('cada campo numérico que se guarda tiene su regla de validación', () => {
   assert.deepEqual(miss, []);
   assert.ok(seen >= 30, `solo ${seen} campos: ¿ha cambiado el HTML de los campos?`);
 });
+
+test('Hoy: litros y 📍 se ven al apuntar sin desplegar «Más» (fallo visto en iPhone)', () => {
+  fresh();
+  const h = String(VIEWS.hoy.view()), more = h.slice(h.indexOf('<details class="fx"'), h.indexOf('</details>'));
+  // Combustible no apunta al tocarlo: abre su bloque de repostaje, que tiene su propio botón
+  assert.match(h, /<button class="chip" name="cat" value="combustible" data-fuel aria-controls="q_fuel" aria-expanded="false">/);
+  assert.match(h, /<div id="q_fuel" class="fuelbox" hidden>[\s\S]*id="q_l"[\s\S]*id="q_odo"[\s\S]*<button class="pri" name="cat" value="combustible">/);
+  for (const id of ['q_l', 'q_odo', 'q_full', 'q_loc', 'q_photo']) assert.doesNotMatch(more, new RegExp(`id="${id}"`), `${id} no va escondido en «Más»`);
+  assert.match(h, /id="q_loc"/);
+  // Intro en el importe no debe apuntar: el primer botón del formulario es uno desactivado
+  assert.match(h, /<form id="qf"[^>]*><button hidden disabled/);
+});
