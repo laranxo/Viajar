@@ -522,9 +522,13 @@ forum = {"url":"https://overlanders.discourse.group","name":"Foro Overlanders","
                        "rutas":{"slug":"rutas-y-diarios","id":8,"name":"Rutas y diarios"},
                        "ideas":{"slug":"ideas-app-viajar","id":9,"name":"Ideas para la app Viajar"}}}
 
-db = {"meta":{"version":"2026-12-13.30","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+# ---------- Sugerencias y avisos de fallos («💡 Sugerir o avisar», js/feedback.js) ----------
+# Correo al que la app manda ideas, fallos y datos erróneos (además de la categoría «ideas» del foro). Vacío = solo foro.
+feedback = {"email":"viajar.overland@gmail.com"}
+
+db = {"meta":{"version":"2026-12-13.31","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
-      "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"forum":forum}
+      "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"forum":forum,"feedback":feedback}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
 if os.path.exists(OUT):
     prev = json.load(open(OUT))

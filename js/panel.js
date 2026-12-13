@@ -1,0 +1,26 @@
+// Ventana sobre la pantalla (#helpPanel): la usan la ayuda (help.js) y la hoja de sugerencias (feedback.js).
+// Se cierra tocando fuera, con un botón data-help o con Esc; abrir otra cierra la anterior.
+
+let current = null;
+
+/** Muestra content (HTML) y devuelve la función que la cierra. onTour(nombre) arranca un tutorial (data-help="tour"). */
+export function showPanel(content, onTour) {
+  current?.();
+  const o = document.createElement('div'), back = document.activeElement;
+  o.id = 'helpPanel';
+  o.setAttribute('role', 'dialog');
+  o.setAttribute('aria-modal', 'true');
+  o.innerHTML = `<div class="help-box" tabindex="-1">${content}</div>`;
+  const close = () => { if (current !== close) return; current = null; o.remove(); removeEventListener('keydown', esc); back?.focus?.(); };
+  const esc = e => { if (e.key === 'Escape') close(); };
+  o.addEventListener('click', e => {
+    const b = e.target.closest('[data-help]');
+    if (e.target === o || b) close();
+    if (b?.dataset.help === 'tour') onTour(b.dataset.t);
+  });
+  addEventListener('keydown', esc);
+  document.body.appendChild(o);
+  current = close;
+  o.firstChild.focus();
+  return close;
+}

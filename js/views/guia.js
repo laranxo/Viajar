@@ -4,6 +4,7 @@ import {hq} from '../helpitems.js';
 import {S, save} from '../model.js';
 import {TUTORIALS, startTour} from '../tour.js';
 import {on, commit} from '../events.js';
+import {feedbackLine} from '../feedback.js';
 
 const go = (tab, text) => html`<a class="btn sm" href="#${tab}">${text} →</a>`;
 const tut = name => html`<button class="sm pri" data-act="tour" data-t="${name}">▶ Tutorial: ${TUTORIALS[name].title}</button>`;
@@ -80,7 +81,8 @@ export function view() {
   ${CHAPTERS.map(c => html`<details class="card"${c === CHAPTERS[0] && !S.settings.guideSeen ? ' open' : ''}><summary>${c.t}</summary>${c.body}
     <div class="row">${c.links.map(([t, x]) => go(t, x))}${c.tour ? tut(c.tour) : ''}</div></details>`)}
   <h2>Glosario ${hq('guia.glosario')}</h2>
-  <dl class="small">${GLOSSARY.map(([k, v]) => html`<dt><b>${k}</b></dt><dd>${v}</dd>`)}</dl>`;
+  <dl class="small">${GLOSSARY.map(([k, v]) => html`<dt><b>${k}</b></dt><dd>${v}</dd>`)}</dl>
+  ${feedbackLine()}`;
 }
 
 export function after() {

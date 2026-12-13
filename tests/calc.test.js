@@ -560,7 +560,7 @@ test('talleres de OpenStreetMap: tipo, Iveco y enlace', async () => {
 
 test('talleres: aviso «Dato dudoso» con el motivo y el aviso concreto', async () => {
   const {doubtNote} = await import('../js/components.js');
-  assert.equal(String(doubtNote({warning: 'Dos fuentes distintas', reliability: 'media'})), '<div class="warn">Dato dudoso. Dos fuentes distintas</div>');
+  assert.equal(String(doubtNote({warning: 'Dos fuentes distintas', reliability: 'media'})), '<div class="warn">Dato dudoso. Dos fuentes distintas <button type="button" class="sm" data-fb="dato">⚑ ¿Sabes el bueno? Avisar</button></div>');
   assert.match(String(doubtNote({status: 'contradictorio'})), /Dato dudoso: las fuentes se contradicen\. Compruébalo/);
   assert.match(String(doubtNote({reliability: 'baja', warning: 'Llama antes.'})), /fiabilidad baja\. Llama antes\./);
   assert.equal(String(doubtNote({reliability: 'alta', status: 'confirmado'})), '');

@@ -2,7 +2,7 @@
 // servicios en línea, copias de seguridad, instalación y versión.
 import {html} from '../html.js';
 import {hq} from '../helpitems.js';
-import {askForum} from '../forum.js';
+import {feedbackBtn} from '../feedback.js';
 import {S, save, setState, applyUserEdits, NATIONALITIES, natsWithData} from '../model.js';
 import {probeAll} from '../online.js';
 import {SERVICES} from '../netlog.js';
@@ -63,7 +63,7 @@ export function view() {
   <div class="card"><p>Xeito Overland <b>${VERSION}</b>${updateReady() ? html` · versión nueva <b>${pendingVersion() || 'lista'}</b> descargada, sin instalar` : ''}.</p>
     <div class="row">${updateReady() ? html`<button class="pri" data-act="appUpdate">Actualizar la app</button>` : ''}<button data-act="appCheck">Buscar actualizaciones</button></div>
     <p class="small muted">La app busca versiones nuevas sola al abrirla con conexión y pregunta antes de instalarlas. Visados y aduanas: contrastar siempre con consulado o embajada antes de viajar.</p>
-    ${askForum('ideas', 'Proponer una idea o avisar de un fallo en el foro')}</div>`;
+    <div class="row">${feedbackBtn('💡 Sugerir o avisar de un fallo', 'idea', '', '')}</div></div>`;
 }
 
 /** Ajustes sueltos (data-s = clave en S.settings). También los usan Calendario, Combustible y Presupuesto. */
@@ -145,7 +145,7 @@ function errorsBox() {
   const when = t => new Date(t).toLocaleString('es-ES', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'});
   return html`<details><summary>Errores apuntados (${list.length})</summary>
     <ul class="dense small">${list.map(e => html`<li><b>${when(e.t)}</b> · ${e.where} · ${e.msg}</li>`)}</ul>
-    <div class="btns"><button class="sm" data-act="errCopy">Copiar</button><button class="sm" data-act="errClear">Borrar</button></div></details>`;
+    <div class="btns">${feedbackBtn('🐞 Avisar del fallo', 'fallo')}<button class="sm" data-act="errCopy">Copiar</button><button class="sm" data-act="errClear">Borrar</button></div></details>`;
 }
 on('click', 'errCopy', async () => {
   try { await navigator.clipboard.writeText(JSON.stringify({version: VERSION, ua: navigator.userAgent, errores: errorLog()}, null, 1)); toast('Errores copiados: pégalos donde quieras.'); } catch { toast('No se pudo copiar.'); }

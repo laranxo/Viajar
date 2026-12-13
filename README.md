@@ -116,6 +116,7 @@ Sin dependencias ni paso de compilación: módulos ES nativos que el navegador c
 | `js/events.js` | Registro de acciones: `on('click', 'nombre', fn)` atiende a `data-act="nombre"`; `data-ch` para cambios y `data-sub` para formularios |
 | `js/install.js` | Service worker, botón «Instalar app», versión (`VERSION`) y actualizaciones con pregunta |
 | `js/help.js`, `js/tour.js`, `js/views/guia.js` | Ayuda por pantalla, tutoriales guiados (pasos con pestaña + selector) y guía completa |
+| `js/panel.js`, `js/feedback.js` | Ventana sobre la pantalla (ayuda y sugerencias) y «💡 Sugerir o avisar»: idea, fallo o dato erróneo por correo (`feedback.email` en la base, privado y sin cuenta) o como tema nuevo en la categoría de ideas del foro; botón `feedbackBtn()` con `data-fb` en ayudas, Ajustes, Guía, Países, avisos de dato dudoso y avisos de error |
 | `js/views/*.js` | Una pestaña por archivo: exporta `view()` y opcionalmente `after()` / `leave()` |
 | `sw.js` | Caché sin conexión: app desde la caché, `data/` y `maps/` red primero. **Añadir aquí cada archivo nuevo**, subir la versión de la caché y `VERSION` (igual que `package.json` y `js/install.js`; lo comprueba `npm test`) |
 

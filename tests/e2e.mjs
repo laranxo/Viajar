@@ -802,6 +802,32 @@ try {
     assert.deepEqual([p?.lat, p?.lon], [35, 0]);
   });
 
+  await ok('💡 Sugerir o avisar: desde la ayuda, guarda el borrador y abre el tema del foro ya relleno', async () => {
+    await go('gastos'); await page.click('#helpBtn');
+    await page.click('#helpPanel [data-fb]'); await page.waitForTimeout(200);
+    assert.equal(await page.locator('#helpPanel h2').textContent(), '💡 Sugerir o avisar');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'fb_text', 'listo para escribir');
+    await page.click('#helpPanel [data-fbsend=mail]');
+    assert.equal(await page.locator('#helpPanel').count(), 1, 'sin texto no se envía');
+    await page.click('#helpPanel [data-fbk=fallo]');
+    assert.match(await page.textContent('#fb_techtxt'), /pantalla gastos/);
+    await page.fill('#fb_text', 'Falta el peaje de Tánger');
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => { window.open = u => { window.__opened = u; }; });
+    await page.click('#setBtn'); await page.waitForTimeout(300);
+    await page.click('main [data-fb]'); await page.waitForTimeout(200);
+    assert.equal(await page.inputValue('#fb_text'), 'Falta el peaje de Tánger', 'el borrador sigue');
+    await page.click('#helpPanel [data-fbsend=foro]'); await page.waitForTimeout(200);
+    const u = new URL(await page.evaluate(() => window.__opened));
+    assert.equal(u.pathname, '/new-topic');
+    assert.equal(u.searchParams.get('category'), 'ideas-app-viajar');
+    assert.match(u.searchParams.get('body'), /^Falta el peaje de Tánger\n\n---\nViajar [\d.]+ · navegador · pantalla ajustes/);
+    assert.equal(await page.locator('#helpPanel').count(), 0, 'se cierra al enviar');
+    assert.equal(await page.evaluate(() => localStorage.getItem('xo.sugerencia')), null, 'borrador borrado');
+    await go('paises');
+    assert.ok(await page.locator('main .src [data-fb=dato]').count() > 0, 'avisar de un dato en Países');
+  });
+
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {
   await browser.close();

@@ -2,6 +2,7 @@
 // Los textos se han sacado del código de cada pantalla; si cambias lo que hace un bloque, cambia aquí su texto.
 // Juntos forman la «Ayuda completa» (js/views/ayuda.js). npm test comprueba que cada «?» tiene texto y cada texto, su «?».
 import {html} from './html.js';
+import {feedbackLine} from './feedback.js';
 
 /** Por pantalla, en el orden en que salen: [clave, título, qué es, cómo se usa]. La clave completa es «pantalla.clave». */
 export const ITEMS = {
@@ -11,6 +12,7 @@ export const ITEMS = {
     ['escenario', 'Selector de escenario', 'El escenario activo: la versión del viaje (ruta, días y ajustes) que usan todos los cálculos.', 'Elige otro para que toda la app pase a calcular con él. Se crean y comparan en Ruta › Escenarios.'],
     ['instalar', 'Botón «Instalar app»', 'Sale cuando el navegador permite instalar la app, o en iPhone sin instalar.', 'En Android abre el diálogo de instalación; en iPhone lleva a los pasos de Ajustes › Instalar en el móvil.'],
     ['cabecera', '💬 Foro, ⚙️ Ajustes y ? Ayuda', 'Botones de la derecha de la cabecera. 💬 abre el foro de la comunidad (solo si la base de datos trae su dirección), ⚙️ los Ajustes y ?, el último, la ayuda de la pantalla en la que estás.', 'Desde ? llegas también a la Guía con los tutoriales y a esta Ayuda completa. Al abrir Foro, Ajustes, Guía o Ayuda, la línea de pestañas muestra esas pantallas.'],
+    ['sugerir', '💡 Sugerir o avisar', 'Hoja para mandar una idea, un fallo o un dato erróneo. Sale al final de cada ayuda «?», en Ajustes › Acerca de, al final de la Guía y de esta ayuda, junto a la fuente de cada dato y ferri de Países, en los avisos de dato dudoso y en los avisos de error.', 'Elige el tipo, escribe y envía por correo (privado, sin cuenta; sin conexión espera en la bandeja de salida) o al foro (público, con cuenta). Se añaden la versión, la pantalla y el navegador, y en un fallo los últimos errores; se ven antes de enviar y se pueden quitar. Nada de tu ruta, gastos ni ubicación.'],
     ['hq', 'Botones «?» de cada bloque', 'Cada bloque de cada pantalla lleva su «?» con qué es y cómo se usa. Todos juntos forman esta Ayuda completa.', 'Toca el «?» para leer la explicación; «Ver en la ayuda completa» te trae aquí, al mismo punto.'],
     ['aviso', 'Aviso «Hay una versión nueva»', 'La app no se actualiza sola: cuando descarga una versión nueva, pregunta.', '«Actualizar» la instala (tus datos se conservan); «Más tarde» la deja para cuando quieras, en Ajustes › Acerca de. Los datos (base de datos y mapas) sí se actualizan solos.'],
     ['estados', 'Estados de los datos y «Dato dudoso»', 'Cada dato lleva estado: confirmado, estimado, contradictorio (fuentes que no cuadran), pendiente (sin fuente) o usuario (tuyo). Si las fuentes se contradicen o la fiabilidad es baja, sale el aviso «Dato dudoso».', 'Ante un «Dato dudoso», compruébalo antes de fiarte; puedes corregirlo con tu dato en Países.']
@@ -155,9 +157,9 @@ export const ITEMS = {
     ['servicios', 'Servicios en línea', 'Tu clave gratuita de OpenRouteService (rutas de camión o turismo en Mapa) y la dirección de los mapas propios.', 'Pega la clave. La dirección de los mapas se deja vacía salvo que cambien de sitio.'],
     ['conexiones', 'Estado de las conexiones', 'Cada servicio en línea (base de datos, divisas, km, gasolineras, talleres, sitios, buscador, mapas) con su último acierto, su último fallo y el motivo.', '«Probar conexiones ahora» los prueba todos con una petición pequeña.'],
     ['copia', 'Copia de seguridad', 'Archivo con vehículos, escenarios, diarios, gastos, papeles y tus correcciones; «con fotos» lleva también las de tickets y documentos. No lleva la clave de OpenRouteService.', 'Descarga una antes de viajar y de vez en cuando. «Restaurar copia» la carga; lo que había se guarda aparte y «Deshacer» lo recupera. Un diario compartido no se restaura aquí: se recibe en Diario.'],
-    ['movil', 'Datos en el móvil', 'Si los datos están protegidos frente a borrados por falta de espacio, cuánto ocupan y los errores apuntados.', 'Si algo falla, «Copiar» los errores y envíalos; «Borrar» los limpia.'],
+    ['movil', 'Datos en el móvil', 'Si los datos están protegidos frente a borrados por falta de espacio, cuánto ocupan y los errores apuntados.', 'Si algo falla, «Avisar del fallo» abre «Sugerir o avisar» con los últimos errores ya añadidos; «Copiar» los copia y «Borrar» los limpia.'],
     ['instalar', 'Instalar en el móvil', 'Cómo instalar la app en Android o iPhone, o si ya la usas instalada.', 'Sigue los pasos. En iPhone, sin instalar, Safari borra los datos si pasas 7 días sin abrirla.'],
-    ['acerca', 'Acerca de', 'Versión de la app y si hay otra descargada sin instalar.', '«Buscar actualizaciones» la busca; «Actualizar la app» instala la descargada.']
+    ['acerca', 'Acerca de', 'Versión de la app, si hay otra descargada sin instalar y el botón para mandar ideas o avisar de fallos.', '«Buscar actualizaciones» la busca; «Actualizar la app» instala la descargada; «💡 Sugerir o avisar de un fallo» abre la hoja para enviarlo.']
   ],
   foro: [
     ['foro', 'Foro de la comunidad', 'Foro Discourse de viajeros: noticias de ruta, opiniones e ideas para la app. Necesita conexión y, para escribir, una cuenta gratuita.', '«Abrir el foro» lo abre completo; «＋ Tema nuevo», el formulario de tema; «Novedades», lo último. Lo que escribes es público y lo guarda el foro, no esta app.'],
@@ -189,4 +191,5 @@ export function hq(id, corner = false) {
 
 /** Contenido de la ventana de un «?». */
 export const itemContent = x => html`<h3>${x.t}</h3><p>${x.what}</p><p><b>Cómo se usa:</b> ${x.use}</p>
-  <div class="row"><a class="btn sm" href="#ayuda" data-help="close" data-goto="ay-${x.screen}-${x.key}">📖 Ver en la ayuda completa</a><button class="sm" data-help="close">Cerrar</button></div>`;
+  <div class="row"><a class="btn sm" href="#ayuda" data-help="close" data-goto="ay-${x.screen}-${x.key}">📖 Ver en la ayuda completa</a><button class="sm" data-help="close">Cerrar</button></div>
+  ${feedbackLine(x.t)}`;
