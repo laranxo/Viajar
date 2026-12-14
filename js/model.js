@@ -70,7 +70,8 @@ function normalize(s) {
   for (const h of Object.keys(DS.hyp)) { st.settings.hyp[h] = {...DS.hyp[h], ...st.settings.hyp[h]}; repair(st.settings.hyp[h], HYP, DS.hyp[h]); }
   // pantallas y bloques ocultos (js/menu.js): listas de nombres; lo que no lo sea, todo a la vista
   for (const k of ['hiddenTabs', 'hiddenBlocks']) st.settings[k] = Array.isArray(st.settings[k]) ? st.settings[k].filter(x => typeof x === 'string') : [];
-  const list = st.vehicles?.length ? st.vehicles : [defaultVehicle()];
+  // sin vehículos (primera vez): el Xeito como ejemplo, marcado para avisar de que no es el suyo
+  const list = st.vehicles?.length ? st.vehicles : [{...defaultVehicle(), example: true}];
   st.vehicles = list.map((v, i) => {
     const D = defaultVehicle(), x = Object.assign(defaultVehicle(), {id: 'v' + (i + 1)}, v, {factors: {...D.factors, ...v.factors}, nights: {...D.nights, ...v.nights}});
     const P = {...D, ...(VTYPES[x.type] ? typePreset(x.type) : {})}; // valores típicos de su tipo de vehículo

@@ -22,7 +22,7 @@ const CHAPTERS = [
     <p><b>Diario</b> (en Viaje): un diario por viaje con los km de cada día, dónde dormís, gastos e ingresos, gráficos configurables y exportación a Excel y GPX.</p>
     <p>Durante el viaje, <b>En ruta</b> es la pantalla del día: pulsa «Llegué ▶» en cada parada y te dice si llegas a la próxima gasolinera segura, la próxima frontera y el mantenimiento que toca.</p>`, links: [['enruta', 'Ir a En ruta']]},
   {t: '2. Configurar el vehículo', body: html`
-    <p>En <b>Vehículo</b> pon medidas, consumo de referencia (l/100 km en carretera convencional), depósitos separados por + y reserva mínima. Puedes guardar varios vehículos y elegir el activo: todos los cálculos usan ese.</p>
+    <p>La primera vez sale el bus Iveco Xeito como <b>ejemplo</b>. Para usar el tuyo, en <b>Vehículo</b> pulsa «＋ Añadir mi vehículo» y elige su tipo (furgoneta, autocaravana, coche, moto…): se crea con valores típicos que luego cambias. Pon medidas, consumo de referencia (l/100 km en carretera convencional), depósitos separados por + y reserva mínima. Puedes guardar varios vehículos y elegir el activo: todos los cálculos usan ese.</p>
     <p>Los <b>factores de terreno</b> multiplican el consumo según el tipo de vía. Los iniciales son supuestos: ajústalos con tus consumos reales: en Gastos apunta cada repostaje con litros, km del cuentakilómetros y si llenaste; en Combustible, «Consumo real» te da tu l/100 km por terreno y «Usar el real» corrige el factor.</p>`, links: [['vehiculo', 'Ir a Vehículo']], tour: 'inicio'},
   {t: '3. Elegir o crear la ruta', body: html`
     <p>Hay tres maneras:</p>
