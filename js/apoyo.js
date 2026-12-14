@@ -12,8 +12,8 @@ import {today} from './util.js';
 import {html} from './html.js';
 import {t} from './i18n.js';
 
-/** Dónde se dona. Sin url no sale ningún enlace de donación. */
-export const DONATE = {url: '', name: ''}; // i18n: no (dirección y nombre propio)
+/** Dónde se dona (página de Ko-fi de Manu, plan gratuito: 0 % en propinas sueltas). Sin url no sale ningún enlace. */
+export const DONATE = {url: 'https://ko-fi.com/viajarapp', name: 'Ko-fi'}; // i18n: no (dirección y nombre propio)
 /** Clave pública que comprueba los códigos. La privada solo la tiene el autor. */
 export const PUBLIC_KEY = {kty: 'EC', crv: 'P-256', x: 'YGZMIk8sC0CtKVIJuVmpXjhdoE7lwBK4Db6TEsexOc4', y: 'hqYsNX6IdkJptWIasogCinfZlZwO-b8oPBqFCjEYg1U'}; // i18n: no (clave)
 /** Lo que pide cada función que no es gratis: 'apoyo' (quien dona) o 'pro' (de pago, futuro). Lo que no está aquí es gratis. */
