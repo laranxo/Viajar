@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.149.0 · 2026-12-14
+- Relieve: las alturas salen primero de las teselas de altura de AWS, que no tienen límite, y Open-Meteo queda de respaldo. Antes, el perfil de una ruta larga gastaba el cupo gratuito de Open-Meteo y el tiempo en ruta daba «HTTP 429». Si Open-Meteo dice 429, la app deja de pedirle un rato en vez de insistir. (PR 75)
+
 ## 2.148.0 · 2026-12-14
 - El botón de abajo a la derecha para abrir o cerrar todos los bloques ahora dice lo que hace: «▾ Desplegar todo» o «▸ Plegar todo». (PR 73)
 

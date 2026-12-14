@@ -1,5 +1,5 @@
-// Relieve: perfil de altura de cada tramo (Copernicus DEM, pedido por online.js a Open-Meteo; de respaldo, AWS
-// Terrain Tiles), desnivel, techo, pendientes sostenidas, subidas y bajadas largas, y su efecto en litros y horas según
+// Relieve: perfil de altura de cada tramo (teselas de AWS Terrain Tiles, pedidas por online.js; de respaldo, Copernicus
+// DEM vía Open-Meteo), desnivel, techo, pendientes sostenidas, subidas y bajadas largas, y su efecto en litros y horas según
 // el peso y la potencia del vehículo. No toca el DOM ni la red: se prueba con node --test. Todas las cifras de efecto son estimaciones físicas.
 import {S} from './model.js';
 import {legKey} from './geo.js';
@@ -38,7 +38,7 @@ export const RELIEF_SRC = {
 };
 
 /**
- * Respaldo sin límite de uso: teselas de altura «Terrarium» (PNG de 256 px) del Open Data de AWS, con CORS. A zoom 11
+ * Fuente principal, sin límite de uso: teselas de altura «Terrarium» (PNG de 256 px) del Open Data de AWS, con CORS. A zoom 11
  * cada píxel mide unos 76 m en el ecuador (menos hacia el norte), como el modelo de 90 m de Open-Meteo.
  */
 export const TERRAIN = {z: 11, size: 256, url: (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`};

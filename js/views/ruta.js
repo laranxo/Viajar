@@ -30,7 +30,7 @@ function sleepWhere(x) {
   return x.off >= 1 ? t('ruta.detour', {at, km: fmt(x.off)}) : at;
 }
 
-/** De dónde salen las alturas de un tramo: Copernicus DEM vía Open-Meteo y/o las teselas de AWS (antes, OpenTopoData). */
+/** De dónde salen las alturas de un tramo: las teselas de AWS y/o Copernicus DEM vía Open-Meteo (antes, OpenTopoData). */
 const reliefSource = st => String(st.src || 'open-meteo').split('+').map((k, i) => html`${i ? ' + ' : ''}${RELIEF_SRC.via[k] ? link(RELIEF_SRC.via[k][1], RELIEF_SRC.via[k][0]) : k}`);
 
 /** Valores de una subida o bajada para su texto. */
