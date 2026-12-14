@@ -355,4 +355,3 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 .seg .sw{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--sw);margin-right:5px;vertical-align:-.05em}
 .apoyo-pie{margin:24px 0 4px;text-align:center}
 .apoyo-pie button{margin-left:6px}
-.apoyo-pie button.x{background:transparent;border:0;box-shadow:none;color:var(--mut)}
