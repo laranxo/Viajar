@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.156.0 · 2026-12-14
+- Ajustes › ☕ Apoya Viajar y su ayuda: texto retocado, «funciona sin conexión». (PR 81)
+
 ## 2.155.0 · 2026-12-14
 - Los bloques de consulta (clima, gráficos, calculadora…) ya no se ocultan desde su «?», para no quitar uno sin querer: se ocultan en Ajustes › Menú › Bloques, con una casilla por bloque agrupadas por pantalla. (PR 80)
 - Ajustes › Menú: «Todo» pasa a ser «Ver todo» y devuelve de una vez todas las pantallas y todos los bloques. (PR 80)
@@ -25,7 +28,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - ☕ «Invitar a un café» ya lleva a la página de Viajar en Ko-fi (tarjeta, Apple Pay, Google Pay o PayPal). Sale en Ajustes › Apoya Viajar, al final de Novedades y en una línea discreta al pie de cada pantalla. Sin conexión solo avisa. (PR 76)
 
 ## 2.150.0 · 2026-12-14
-- Ajustes › ☕ Apoya Viajar: la app sigue gratis, sin anuncios y entera sin conexión. Si te ayuda, puedes invitar a un café al autor; al pie de cada pantalla sale una línea discreta. (PR 74)
+- Ajustes › ☕ Apoya Viajar: la app sigue gratis, sin anuncios y funciona sin conexión. Si te ayuda, puedes invitar a un café al autor; al pie de cada pantalla sale una línea discreta. (PR 74)
 
 ## 2.149.0 · 2026-12-14
 - Relieve: las alturas salen primero de las teselas de altura de AWS, que no tienen límite, y Open-Meteo queda de respaldo. Antes, el perfil de una ruta larga gastaba el cupo gratuito de Open-Meteo y el tiempo en ruta daba «HTTP 429». Si Open-Meteo dice 429, la app deja de pedirle un rato en vez de insistir. (PR 75)
