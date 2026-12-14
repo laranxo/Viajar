@@ -8,9 +8,12 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.148.0 · 2026-12-14
+## 2.149.0 · 2026-12-14
 - Ajustes › ☕ Apoya Viajar: la app sigue gratis, sin anuncios y entera sin conexión. Si te ayuda, puedes invitar a un café al autor; al pie de cada pantalla sale una línea discreta que se quita con su ✕. (PR 74)
 - Código de apoyo: quien apoya recibe un código o un enlace que da colores extra (Desierto, Bosque y Atlas, en Ajustes › Apariencia) y, si quiere, su nombre en «Gracias a». Se comprueba en el móvil sin conexión y no caduca. (PR 74)
+
+## 2.148.0 · 2026-12-14
+- El botón de abajo a la derecha para abrir o cerrar todos los bloques ahora dice lo que hace: «▾ Desplegar todo» o «▸ Plegar todo». (PR 73)
 
 ## 2.147.0 · 2026-12-14
 - Gasolineras, talleres y sitios útiles de OpenStreetMap: si un servidor de Overpass está caído (error 502), la app prueba los otros y recuerda el que contestó. «Probar conexiones» ya no marca fallo solo porque cae el primero. (PR 72)
