@@ -352,7 +352,7 @@
   "relief.climb": "Subida de {km} km: +{m} m al {pct} % de media, hasta {top} m (km {from} a {to}).",
   "relief.descent": "Bajada de {km} km: −{m} m al {pct} % de media (km {from} a {to}).",
   "relief.src": "Alturas de {dem} ({lic}) vía {via}, {date}. Con 90 m de resolución se dan pendientes medias por km ({est}): una rampa corta puede ser más fuerte.",
-  "relief.srcAlt": "Alturas de {via}, de respaldo porque Open-Meteo no contestó, {date}. Con unos 70 m de resolución se dan pendientes medias por km ({est}): una rampa corta puede ser más fuerte.",
+  "relief.srcAlt": "Alturas de {via}, {date}. Con unos 70 m de resolución se dan pendientes medias por km ({est}): una rampa corta puede ser más fuerte.",
   "relief.w.steep": "{leg}: subida sostenida del {pct} % durante 1 km (km {km}). Marcha corta y vigila la temperatura del motor.",
   "relief.w.down": "{leg}: bajada de {km} km al {pct} % ({m} m). Usa el freno motor o el retardador para no calentar los frenos.",
   "relief.w.high": "{leg}: se sube hasta {m} m. El motor pierde potencia con la altura y de noche puede helar.",
@@ -1561,12 +1561,12 @@
   "net.shops": "Talleres de OpenStreetMap",
   "net.sites": "Sitios útiles de OpenStreetMap",
   "net.meteo": "Tiempo en ruta (Open-Meteo)",
-  "net.relief": "Alturas del relieve (Copernicus DEM vía Open-Meteo)",
+  "net.relief": "Alturas de respaldo (Copernicus DEM vía Open-Meteo)",
   "net.dust": "Polvo sahariano (Copernicus CAMS vía Open-Meteo)",
   "net.search": "Buscador de lugares",
   "net.tiles": "Mapa callejero",
   "net.maps": "Mapa propio sin conexión",
   "net.shade": "Relieve sin conexión (sombreado)",
   "net.noResp": "sin respuesta",
-  "net.reliefAlt": "Alturas de respaldo (AWS Terrain Tiles)"
+  "net.reliefAlt": "Alturas del relieve (AWS Terrain Tiles)"
 }

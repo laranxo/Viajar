@@ -104,20 +104,20 @@ function terrainTile(x, y) {
 }
 
 /**
- * Fuentes de alturas, por orden: Open-Meteo (Copernicus DEM de 90 m, gratis sin clave para uso no comercial; cuenta cada
- * punto como una llamada) y, si falla una tanda, las teselas de AWS Terrain Tiles (sin límite ni clave, con CORS).
- * OpenTopoData no vale de respaldo: su API pública no manda CORS y el navegador la bloquea («Failed to fetch»).
+ * Fuentes de alturas, por orden: las teselas de AWS Terrain Tiles (sin límite ni clave, con CORS) y, si falla una tanda,
+ * Open-Meteo (Copernicus DEM de 90 m, gratis sin clave para uso no comercial). Open-Meteo va de respaldo porque cuenta cada
+ * punto como una llamada (5.000 por hora y 10.000 al día por conexión): el perfil de una ruta larga gastaba el cupo y el
+ * tiempo en ruta, que sale del mismo sitio, se quedaba en «429». OpenTopoData no vale: no manda CORS y el navegador la bloquea.
  * get(puntos) devuelve una altura por punto o lanza un error (con status si es HTTP).
  */
 const ELEVATION = [
-  {src: 'open-meteo', wait: 250, paced: true, url: p => `https://api.open-meteo.com/v1/elevation?latitude=${p.map(x => x.lat).join(',')}&longitude=${p.map(x => x.lon).join(',')}`,
-    async get(p) { const r = await net('relief', this.url(p)); if (!r.ok) throw httpError(r.status); return (await r.json()).elevation; }},
-  {src: 'terrain', wait: 0,
-    get: p => Promise.all(p.map(async q => { const T = tileOf(q); return terrarium(await terrainTile(T.x, T.y), T.px, T.py); }))}
+  {src: 'terrain', get: p => Promise.all(p.map(async q => { const T = tileOf(q); return terrarium(await terrainTile(T.x, T.y), T.px, T.py); }))},
+  {src: 'open-meteo', paced: true, url: p => `https://api.open-meteo.com/v1/elevation?latitude=${p.map(x => x.lat).join(',')}&longitude=${p.map(x => x.lon).join(',')}`,
+    async get(p) { const r = await net('relief', this.url(p)); if (!r.ok) throw httpError(r.status); return (await r.json()).elevation; }}
 ];
-/** Límite propio por minuto con Open-Meteo y espera tras un 429 (las pruebas lo acortan). */
+/** Límite propio de puntos por minuto con Open-Meteo, y cuánto se deja descansar tras un 429 (las pruebas lo acortan). */
 export const ELEVATION_LIMIT = {perMin: 500, minute: 60000};
-let spent = []; // [hora, puntos] pedidos a Open-Meteo en el último minuto
+let spent = [], busyUntil = 0; // [hora, puntos] pedidos a Open-Meteo en el último minuto; hasta cuándo no se le pide nada
 /** Espera lo justo para no pasar de perMin puntos por minuto (Open-Meteo cuenta cada punto como una llamada). */
 async function pace(E, n, onWait) {
   if (!E.paced) return;
@@ -133,7 +133,7 @@ async function pace(E, n, onWait) {
 }
 /**
  * Alturas (m) de los puntos [{lat, lon}], de 100 en 100, de la primera fuente de ELEVATION que conteste. Si Open-Meteo
- * dice «demasiadas peticiones» (429), espera un minuto y lo intenta otra vez antes de pasar a la siguiente.
+ * dice «demasiadas peticiones» (429), no se le vuelve a pedir en un rato: insistir solo alarga el bloqueo.
  * Devuelve {z, src} (src: la fuente o las dos, separadas por «+»). Si una tanda falla en todas, el error lleva el motivo de cada una.
  */
 export async function elevations(points, onWait) {
@@ -142,18 +142,16 @@ export async function elevations(points, onWait) {
     const part = points.slice(i, i + 100), why = {}; // motivo de cada fuente, para verlos todos si fallan las dos
     let got = null;
     for (const E of ELEVATION) {
-      for (let again = 1; again >= 0 && !got; again--) {
-        await pace(E, part.length, onWait);
-        let status = 0;
-        try {
-          const v = await E.get(part);
-          if (v?.length === part.length) { got = v; used.add(E.src); } else why[E.src] = 'respuesta incompleta';
-        } catch (e) { status = e.status || 0; why[E.src] = e.message || 'sin respuesta'; }
-        if (E.wait) await sleep(E.wait);
-        if (status !== 429 || !E.paced || !again || got) break;
-        onWait?.(ELEVATION_LIMIT.minute / 1000); await sleep(ELEVATION_LIMIT.minute); spent = [];
+      if (E.paced && Date.now() < busyUntil) { why[E.src] = 'HTTP 429'; continue; }
+      await pace(E, part.length, onWait);
+      try {
+        const v = await E.get(part);
+        if (v?.length === part.length) { got = v; used.add(E.src); break; }
+        why[E.src] = 'respuesta incompleta';
+      } catch (e) {
+        why[E.src] = e.message || 'sin respuesta';
+        if (E.paced && e.status === 429) busyUntil = Date.now() + ELEVATION_LIMIT.minute;
       }
-      if (got) break;
     }
     if (!got) throw new Error(Object.entries(why).map(([k, v]) => `${k}: ${v}`).join('; ') || 'sin alturas');
     z.push(...got.map(v => v == null ? null : Math.round(v)));
