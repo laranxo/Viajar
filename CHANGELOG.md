@@ -8,8 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.139.0 · 2026-12-14
+## 2.140.0 · 2026-12-14
 - Novedades: Ajustes › Acerca de enseña qué cambia en cada versión, y el aviso de versión nueva enseña qué trae antes de actualizar. (PR 63)
+
+## 2.139.0 · 2026-12-14
+- Vehículo: botón «＋ Añadir mi vehículo» con los tipos a la vista, y aviso mientras uses el vehículo de ejemplo. (PR 62)
 
 ## 2.138.0 · 2026-12-14
 - Hoy: «Guardar y enviar parte» comparte el día (dónde dormís, km y nota) por WhatsApp, SMS o correo. (PR 61)
