@@ -126,6 +126,7 @@ table.cmp tbody td:first-child,table.cmp thead th:first-child{position:sticky;le
 table.cmp button.sm{padding:4px 7px;min-height:34px}
 /* Mantenimiento: lista compacta de tareas */
 .row.tight{gap:6px}
+.actbar{align-items:center;margin:6px 0 10px}.actbar>span{flex:1 1 12em}
 details.task{border-bottom:1px solid var(--line);padding:2px 0}
 details.task>summary{display:flex;align-items:center;gap:8px;padding:7px 2px;cursor:pointer;list-style:none}
 details.task>summary::-webkit-details-marker{display:none}

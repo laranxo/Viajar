@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.152.0 · 2026-12-14
+- Los botones que actúan sobre todo un bloque salen debajo de su título, como «Calcular km reales», y no al final de la lista: «Probar conexiones ahora» y los de errores en Ajustes, «Actualizar el tiempo» en En ruta, «Trazar por carretera» en Diario y «Guardar las zonas de mi ruta» en Mapa. (PR 77)
+
 ## 2.151.0 · 2026-12-14
 - ☕ «Invitar a un café» ya lleva a la página de Viajar en Ko-fi (tarjeta, Apple Pay, Google Pay o PayPal). Sale en Ajustes › Apoya Viajar, al final de Novedades y en una línea discreta al pie de cada pantalla, que se quita con su ✕. Sin conexión solo avisa. (PR 76)
 

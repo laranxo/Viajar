@@ -4,7 +4,7 @@ import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, journal, cname, save} from '../model.js';
-import {kpi, options, chart} from '../components.js';
+import {kpi, options, chart, actionBar} from '../components.js';
 import {openDay} from './hoy.js';
 import {on, commit, render} from '../events.js';
 import {$, fmt, fdate, today, uid, toast, download, geoUrl, shareFile} from '../util.js';
@@ -73,13 +73,13 @@ function trackCard(E, D) {
   if (pts.length < 2) return html`<h2>${t('map.layer.real')} ${hq('diario.recorrida')}</h2><p class="small muted">${t('j.track.none')}</p>`;
   const T = trackSummary(pts, E, D, S.live.track);
   return html`<h2>${t('map.layer.real')} ${hq('diario.recorrida')}</h2>
+  ${actionBar('', html`<button class="pri" data-act="jTrace">${t('j.track.trace')}</button><a class="btn" href="#mapa" data-act="jTrackMap">${t('j.track.map')}</a>`)}
   <div class="kpis">
     ${kpi(fmt(T.km) + ' km', t('j.track.points', {n: T.points}))}${kpi(fmt(T.roadKm) + ' km', t('j.track.road'))}
     ${kpi(T.odo ? fmt(T.odo) + ' km' : '—', t('j.track.odo'))}
   </div>
   ${T.warnings.map(w => html`<div class="warn">${t('doubt.why', {why: w.replace(/\.$/, '')})}</div>`)}
-  <p class="small muted">${t('j.track.src', {from: fdate(T.from, 'num'), to: fdate(T.to, 'num')})}${T.consulted ? t('j.track.consulted', {date: fdate(T.consulted, 'num')}) : ''}${t('j.track.how')}</p>
-  <div class="btns"><button class="sm pri" data-act="jTrace">${t('j.track.trace')}</button><a class="btn sm" href="#mapa" data-act="jTrackMap">${t('j.track.map')}</a></div>`;
+  <p class="small muted">${t('j.track.src', {from: fdate(T.from, 'num'), to: fdate(T.to, 'num')})}${T.consulted ? t('j.track.consulted', {date: fdate(T.consulted, 'num')}) : ''}${t('j.track.how')}</p>`;
 }
 
 /** Día a día: gasto, combustible, km y l/100 km de cada día, con las medias de todo el viaje y de la última semana. */
