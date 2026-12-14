@@ -4,6 +4,22 @@ import {t, labels} from './i18n.js';
 
 export const SERVICES = labels('net', ['db', 'fx', 'fxday', 'km', 'fuel', 'shops', 'sites', 'meteo', 'reliefAlt', 'relief', 'dust', 'search', 'tiles', 'maps', 'shade']); // i18n: claves net.*
 
+/** Servicios que solo son el respaldo de otro: respaldo → principal. */
+export const BACKUP = {relief: 'reliefAlt'};
+
+/**
+ * Estado de un servicio para enseñarlo: ok, none (sin probar), fail o warn (en ámbar: no es un fallo de la app), con el motivo.
+ * Warn: un respaldo que falla mientras su principal funciona (no afecta) o un «429» (límite de uso gratuito, se renueva solo).
+ */
+export function netState(net, key) {
+  const o = net?.[key];
+  if (!o) return {state: 'none', why: ''};
+  if (o.ok) return {state: 'ok', why: ''};
+  if (net[BACKUP[key]]?.ok) return {state: 'warn', why: t('net.backupFine', {err: o.err})};
+  if (/\b429\b/.test(o.err || '')) return {state: 'warn', why: t('net.limit', {err: o.err})};
+  return {state: 'fail', why: o.err || ''};
+}
+
 /** Anota el resultado de un intento: ok = true/false; detail = motivo del fallo. */
 export function logNet(live, key, ok, detail = '') {
   live.net ??= {};

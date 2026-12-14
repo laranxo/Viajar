@@ -365,7 +365,7 @@ test('país añadido desde la app: el cálculo lee sus datos y deja pendiente lo
 
 import {chartData, summary, daysWithKm} from '../js/journal.js';
 import {xlsx, crc32, colName} from '../js/xlsx.js';
-import {logNet} from '../js/netlog.js';
+import {logNet, netState} from '../js/netlog.js';
 import {docStatus, docWarnings} from '../js/docs.js';
 import {packJournal, mergeJournal, dayFromExpense} from '../js/journal.js';
 import {supplyNeeds, supplyWarnings, WATER_PP_DAY} from '../js/supplies.js';
@@ -410,6 +410,24 @@ test('conexiones: guarda el último acierto y el último fallo de cada servicio'
   assert.equal(live.net.fx.ok, false); assert.ok(live.net.fx.okAt); assert.equal(live.net.fx.err, 'HTTP 503');
   logNet(live, 'fx', true);
   assert.equal(live.net.fx.ok, true); assert.equal(live.net.fx.err, 'HTTP 503', 'el último error se conserva para consultarlo');
+});
+
+test('conexiones: un respaldo caído con la principal en marcha y un 429 van en ámbar, con un motivo breve', () => {
+  const live = {};
+  assert.equal(netState(live.net, 'relief').state, 'none');
+  logNet(live, 'relief', false, 'HTTP 429 (api.open-meteo.com)'); logNet(live, 'reliefAlt', true);
+  let s = netState(live.net, 'relief');
+  assert.equal(s.state, 'warn'); assert.match(s.why, /^No afecta: es el respaldo.*\(HTTP 429 \(api\.open-meteo\.com\)\)/);
+  logNet(live, 'reliefAlt', false, 'HTTP 503');
+  assert.match(netState(live.net, 'relief').why, /^Cupo gratuito agotado/, 'sin principal, el 429 sigue siendo un límite, no un fallo');
+  assert.equal(netState(live.net, 'reliefAlt').state, 'fail', 'la principal caída sí es un fallo');
+  logNet(live, 'meteo', false, 'HTTP 429 (api.open-meteo.com)');
+  s = netState(live.net, 'meteo');
+  assert.equal(s.state, 'warn'); assert.match(s.why, /se renueva solo/);
+  logNet(live, 'meteo', false, 'Failed to fetch (api.open-meteo.com)');
+  assert.deepEqual(netState(live.net, 'meteo'), {state: 'fail', why: 'Failed to fetch (api.open-meteo.com)'});
+  logNet(live, 'meteo', true);
+  assert.deepEqual(netState(live.net, 'meteo'), {state: 'ok', why: ''});
 });
 
 test('papeles: caducado, caduca antes de volver (con margen) y sin fecha', () => {

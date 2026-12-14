@@ -781,6 +781,7 @@
   "er.wx.needNet": "Sin conexión: la previsión necesita red.",
   "er.wx.updated": "Previsión actualizada",
   "er.wx.fail": "Open-Meteo no responde; prueba más tarde.",
+  "er.wx.limit": "Cupo gratuito de Open-Meteo agotado por ahora; se renueva solo, como mucho mañana. Sigue valiendo la última previsión guardada.",
   "er.wind.needNet": "Sin conexión: el viento necesita red.",
   "er.wind.updated": "Viento y tormentas actualizados",
   "track.w.odd": {
@@ -1474,8 +1475,7 @@
   "set.net": "Estado de las conexiones",
   "set.probe": "Probar conexiones ahora",
   "set.netUntested": "sin probar",
-  "set.netOk": "🟢 {ok} de {total}",
-  "set.netBad": "🟢 {ok} · 🔴 {bad} de {total}",
+  "set.netOf": "de {total}",
   "set.nt.service": "Servicio",
   "set.nt.state": "Estado",
   "set.nt.okAt": "Último bien",
@@ -1484,6 +1484,7 @@
   "set.ns.none": "⚪ sin probar",
   "set.ns.ok": "🟢 funciona",
   "set.ns.fail": "🔴 falla",
+  "set.ns.warn": "🟡 aviso",
   "set.probeOffline": "Sin conexión: conéctate y vuelve a probar.",
   "set.probing": "Probando…",
   "set.probed": "{n} de {total} servicios responden.",
@@ -1601,5 +1602,7 @@
   "net.maps": "Mapa propio sin conexión",
   "net.shade": "Relieve sin conexión (sombreado)",
   "net.noResp": "sin respuesta",
-  "net.reliefAlt": "Alturas del relieve (AWS Terrain Tiles)"
+  "net.reliefAlt": "Alturas del relieve (AWS Terrain Tiles)",
+  "net.backupFine": "No afecta: es el respaldo y la fuente principal funciona ({err}).",
+  "net.limit": "Cupo gratuito agotado por ahora; se renueva solo, como mucho mañana ({err})."
 }

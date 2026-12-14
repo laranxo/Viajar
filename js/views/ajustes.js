@@ -6,7 +6,7 @@ import {feedbackBtn} from '../feedback.js';
 import {S, save, useState, currencies, NATIONALITIES, natsWithData} from '../model.js';
 import {probeAll, updateFx} from '../online.js';
 import {homeCur, rateSource, HOME_CURS} from '../money.js';
-import {SERVICES} from '../netlog.js';
+import {SERVICES, netState} from '../netlog.js';
 import {field, link} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {SETTINGS} from '../valid.js';
@@ -263,18 +263,20 @@ export async function after() {
   el.textContent = (kept ? t('set.kept') : t('set.notKept')) + (sp ? ' ' + t('set.space', {used: mb(sp.usage), free: mb(sp.free)}) : '');
 }
 
-/** Resumen para la cabecera plegada: cuántos servicios funcionan y cuántos fallan. */
+/** Resumen para la cabecera plegada: cuántos servicios funcionan, cuántos van en ámbar (no afecta o límite) y cuántos fallan. */
 function netSummary() {
-  const st = Object.keys(SERVICES).map(k => S.live.net?.[k]).filter(Boolean), bad = st.filter(o => !o.ok).length, total = Object.keys(SERVICES).length;
-  return !st.length ? t('set.netUntested') : bad ? t('set.netBad', {ok: st.length - bad, bad, total}) : t('set.netOk', {ok: st.length, total});
+  const keys = Object.keys(SERVICES), n = s => keys.filter(k => netState(S.live.net, k).state === s).length;
+  const ok = n('ok'), warn = n('warn'), bad = n('fail'), total = keys.length;
+  if (!ok && !warn && !bad) return t('set.netUntested');
+  return [`🟢 ${ok}`, warn && `🟡 ${warn}`, bad && `🔴 ${bad}`].filter(Boolean).join(' · ') + ' ' + t('set.netOf', {total});
 }
 
 /** Último acierto y último fallo de cada servicio en línea, para saber qué funciona en este móvil. */
 function netTable() {
   const N = S.live.net || {}, when = t => t ? fdate(t, 'when') : '—';
   return html`<div class="scroll"><table class="stack"><thead><tr><th>${t('set.nt.service')}</th><th>${t('set.nt.state')}</th><th>${t('set.nt.okAt')}</th><th>${t('set.nt.failAt')}</th><th>${t('set.nt.why')}</th></tr></thead><tbody>
-  ${Object.entries(SERVICES).map(([k, name]) => { const o = N[k];
-    return html`<tr><td>${name}</td><td>${!o ? t('set.ns.none') : o.ok ? t('set.ns.ok') : t('set.ns.fail')}</td><td>${when(o?.okAt)}</td><td>${when(o?.failAt)}</td><td class="wide small">${o && !o.ok ? o.err : ''}</td></tr>`; })}
+  ${Object.entries(SERVICES).map(([k, name]) => { const o = N[k], {state, why} = netState(N, k);
+    return html`<tr><td>${name}</td><td>${{none: t('set.ns.none'), ok: t('set.ns.ok'), warn: t('set.ns.warn'), fail: t('set.ns.fail')}[state]}</td><td>${when(o?.okAt)}</td><td>${when(o?.failAt)}</td><td class="wide small">${why}</td></tr>`; })}
   </tbody></table></div>`;
 }
 
