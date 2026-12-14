@@ -145,3 +145,21 @@ test('antigüedad del sitio: la fecha más reciente entre revisión y edición; 
   assert.deepEqual(siteAge({ed: '2021-01'}, now), {last: '2021-01', old: true, checked: false});
   assert.equal(siteAge({}, now), null);
 });
+
+test('Overpass: si un servidor falla (502) prueba el siguiente y la próxima vez empieza por el que contestó', async () => {
+  const {updateOsmShops} = await import('../js/online.js');
+  globalThis.location ??= {href: 'http://localhost/'}; // netlog anota el servidor de los fallos
+  const keep = globalThis.fetch, hosts = [];
+  globalThis.fetch = async url => {
+    const host = new URL(url).host; hosts.push(host);
+    return host === 'overpass.private.coffee' ? {ok: false, status: 502} : {ok: true, status: 200, json: async () => ({elements: [{type: 'node', id: 1, lat: 34, lon: -6, tags: {shop: 'truck_repair'}}]})};
+  };
+  try {
+    assert.equal(await updateOsmShops('MA'), 1);
+    assert.deepEqual(hosts, ['overpass.private.coffee', 'maps.vk.com']);
+    assert.equal(S.live.net.shops.ok, true, 'el estado de las conexiones queda en verde');
+    hosts.length = 0;
+    await updateOsmShops('TN');
+    assert.deepEqual(hosts, ['maps.vk.com'], 'empieza por el último que contestó');
+  } finally { globalThis.fetch = keep; }
+});

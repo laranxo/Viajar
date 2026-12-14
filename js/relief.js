@@ -1,6 +1,6 @@
-// Relieve: perfil de altura de cada tramo (Copernicus DEM, pedido por online.js a Open-Meteo), desnivel, techo,
-// pendientes sostenidas, subidas y bajadas largas, y su efecto en litros y horas según el peso y la potencia del
-// vehículo. No toca el DOM ni la red: se prueba con node --test. Todas las cifras de efecto son estimaciones físicas.
+// Relieve: perfil de altura de cada tramo (Copernicus DEM, pedido por online.js a Open-Meteo; de respaldo, AWS
+// Terrain Tiles), desnivel, techo, pendientes sostenidas, subidas y bajadas largas, y su efecto en litros y horas según
+// el peso y la potencia del vehículo. No toca el DOM ni la red: se prueba con node --test. Todas las cifras de efecto son estimaciones físicas.
 import {S} from './model.js';
 import {legKey} from './geo.js';
 import {t} from './i18n.js';
@@ -31,9 +31,29 @@ export const STEEP_HEAVY = 0.10, STEEP_LIGHT = 0.15, LONG_DOWN_KM = 8, HIGH_M = 
 /** De dónde salen las alturas (se cita en Ruta y en Fuentes). */
 export const RELIEF_SRC = {
   name: 'Copernicus DEM GLO-90', url: 'https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM', // i18n: no (nombre propio)
-  via: {'open-meteo': ['Open-Meteo', 'https://open-meteo.com/en/docs/elevation-api'], opentopodata: ['OpenTopoData (SRTM 90 m)', 'https://www.opentopodata.org']}, // i18n: no (nombres propios)
+  // opentopodata: perfiles guardados antes de la 2.146.0 (no manda CORS: desde el navegador nunca llegaba)
+  via: {'open-meteo': ['Open-Meteo', 'https://open-meteo.com/en/docs/elevation-api'], opentopodata: ['OpenTopoData (SRTM 90 m)', 'https://www.opentopodata.org'], // i18n: no (nombres propios)
+    terrain: ['AWS Terrain Tiles (SRTM y GMTED2010 del USGS, EU-DEM de Copernicus en Europa)', 'https://registry.opendata.aws/terrain-tiles/']}, // i18n: no (atribución obligatoria)
   license: '© DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, Copernicus (UE y ESA)' // i18n: no (atribución obligatoria)
 };
+
+/**
+ * Respaldo sin límite de uso: teselas de altura «Terrarium» (PNG de 256 px) del Open Data de AWS, con CORS. A zoom 11
+ * cada píxel mide unos 76 m en el ecuador (menos hacia el norte), como el modelo de 90 m de Open-Meteo.
+ */
+export const TERRAIN = {z: 11, size: 256, url: (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`};
+/** Tesela (x, y) y píxel (px, py) de un punto a zoom z (proyección web Mercator). */
+export function tileOf({lat, lon}, z = TERRAIN.z, size = TERRAIN.size) {
+  const n = 2 ** z, r = lat * Math.PI / 180;
+  const fx = (lon + 180) / 360 * n, fy = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n;
+  const x = Math.min(n - 1, Math.floor(fx)), y = Math.min(n - 1, Math.max(0, Math.floor(fy)));
+  return {x, y, px: Math.min(size - 1, Math.floor((fx - x) * size)), py: Math.min(size - 1, Math.max(0, Math.floor((fy - y) * size)))};
+}
+/** Altura (m) del píxel (px, py) de una tesela Terrarium ya leída (RGBA): rojo × 256 + verde + azul / 256 − 32768. */
+export function terrarium(rgba, px, py, size = TERRAIN.size) {
+  const i = (py * size + px) * 4;
+  return rgba[i] * 256 + rgba[i + 1] + rgba[i + 2] / 256 - 32768;
+}
 
 const r4 = p => ({lat: +p.lat.toFixed(5), lon: +p.lon.toFixed(5)});
 
