@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.155.0 · 2026-12-14
+- Los bloques de consulta (clima, gráficos, calculadora…) ya no se ocultan desde su «?», para no quitar uno sin querer: se ocultan en Ajustes › Menú › Bloques, con una casilla por bloque agrupadas por pantalla. (PR 80)
+- Ajustes › Menú: «Todo» pasa a ser «Ver todo» y devuelve de una vez todas las pantallas y todos los bloques. (PR 80)
+
 ## 2.154.0 · 2026-12-14
 - Ajustes › ☕ Apoya Viajar: texto más corto, solo con la invitación a un café. La línea ☕ del pie de las pantallas ya no se puede quitar, y vuelve a salir si la habías quitado. (PR 79)
 

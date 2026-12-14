@@ -5,8 +5,8 @@ import {fresh} from './helpers.mjs';
 import {S, setState} from '../js/model.js';
 import {handler} from '../js/events.js';
 import {SECTIONS, HEADER, renderNav} from '../js/nav.js';
-import {FIXED, OPTIONAL, PROFILES, profileHidden, profileOf, hiddenTabs, menuWarnings, hiddenNote, menuCard, BLOCKS, hiddenBlocks, toggleBlock, blockToggle} from '../js/menu.js';
-import {item} from '../js/helpitems.js';
+import {FIXED, OPTIONAL, PROFILES, profileHidden, profileOf, hiddenTabs, menuWarnings, hiddenNote, menuCard, BLOCKS, hiddenBlocks, toggleBlock} from '../js/menu.js';
+import {item, itemContent} from '../js/helpitems.js';
 
 const ALL = [...SECTIONS, HEADER].flatMap(s => s.tabs);
 /** Pantallas a la vista con lo oculto ahora mismo, como las calcula main.js. */
@@ -26,10 +26,10 @@ test('elegir un perfil marca sus casillas; tocar una suelta pasa a «A medida»'
   fresh();
   assert.equal(profileOf(), 'todo');
   for (const id of Object.keys(PROFILES)) { await click('menuProfile', {p: id}); assert.equal(profileOf(), id); }
-  await handler('change', 'menuTab')({checked: true, dataset: {tab: 'calendario'}}); // Solo gastos + Calendario
+  await handler('change', 'menuTab')({checked: true, dataset: {id: 'calendario'}}); // Solo gastos + Calendario
   assert.equal(profileOf(), 'medida');
   assert.ok(String(menuCard()).includes('aria-pressed="true" disabled'), '«A medida» marcado y sin acción');
-  await handler('change', 'menuTab')({checked: false, dataset: {tab: 'calendario'}});
+  await handler('change', 'menuTab')({checked: false, dataset: {id: 'calendario'}});
   assert.equal(profileOf(), 'gastos');
 });
 
@@ -80,17 +80,24 @@ test('bloques: solo de consulta, cada uno con su «?», nunca avisos ni donde se
   assert.deepEqual(BLOCKS.filter(id => NEVER.test(id) || id.startsWith('ajustes.')), []);
 });
 
-test('ocultar un bloque desde su «?» y volver a mostrarlo; copias rotas o con bloques que no existen', async () => {
+test('ocultar un bloque solo desde Ajustes › Menú, «Ver todo» y el pie; copias rotas o con bloques que no existen', async () => {
   fresh();
-  assert.match(String(blockToggle('calendario.clima')), /data-blk="calendario.clima"/);
-  assert.equal(String(blockToggle('panel.avisos')), '', 'los avisos no se ocultan');
-  await toggleBlock('calendario.clima'); assert.ok(hiddenBlocks().has('calendario.clima'));
-  assert.match(String(menuCard()), /data-act="blockShow" data-id="calendario.clima"/);
+  assert.doesNotMatch(String(itemContent(item('calendario.clima'))), /data-blk|Ocultar/, 'el «?» no oculta el bloque');
+  assert.match(String(menuCard()), /data-ch="menuBlock" data-id="calendario.clima" checked/);
+  await handler('change', 'menuBlock')({checked: false, dataset: {id: 'calendario.clima'}}); assert.ok(hiddenBlocks().has('calendario.clima'));
+  assert.match(String(menuCard()), /data-ch="menuBlock" data-id="calendario.clima" >/);
+  assert.match(String(menuCard()), /data-p="medida" aria-pressed="true"/, 'con un bloque oculto ya no es «Ver todo»');
   await toggleBlock('panel.avisos'); assert.ok(!hiddenBlocks().has('panel.avisos'));
-  await handler('click', 'blockShow')({dataset: {id: 'calendario.clima'}}); assert.equal(hiddenBlocks().size, 0);
+  await handler('change', 'menuBlock')({checked: true, dataset: {id: 'calendario.clima'}}); assert.equal(hiddenBlocks().size, 0);
+  assert.match(String(menuCard()), /data-p="todo" aria-pressed="true"/);
   await toggleBlock('diario.graficos'); await toggleBlock('hoy.calc');
   await handler('click', 'blocksShow')({dataset: {screen: 'hoy'}}); assert.deepEqual([...hiddenBlocks()], ['diario.graficos']);
   await handler('click', 'blocksShow')({dataset: {}}); assert.equal(hiddenBlocks().size, 0);
+  // «Ver todo» devuelve pantallas y bloques; los demás perfiles no tocan los bloques
+  await toggleBlock('hoy.calc'); await handler('click', 'menuProfile')({dataset: {p: 'gastos'}});
+  assert.ok(hiddenBlocks().has('hoy.calc'));
+  await handler('click', 'menuProfile')({dataset: {p: 'todo'}});
+  assert.equal(hiddenTabs().size, 0); assert.equal(hiddenBlocks().size, 0);
   setState({scenarios: [], settings: {hiddenBlocks: {a: 1}}}); assert.deepEqual(S.settings.hiddenBlocks, []);
   setState({scenarios: [], settings: {hiddenBlocks: ['hoy.calc', 'panel.avisos', 3]}}); assert.deepEqual([...hiddenBlocks()], ['hoy.calc']);
 });

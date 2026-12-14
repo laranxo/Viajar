@@ -98,7 +98,7 @@ try {
     assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Foro', 'Ajustes', 'Guía', 'Ayuda']);
   });
 
-  await ok('menú a medida: un perfil quita secciones, una pantalla oculta se abre por enlace y «Todo» lo devuelve', async () => {
+  await ok('menú a medida: un perfil quita secciones, una pantalla oculta se abre por enlace y «Ver todo» lo devuelve', async () => {
     await go('ajustes');
     await page.click('[data-act=menuProfile][data-p=gastos]'); await page.waitForTimeout(300);
     assert.deepEqual(await page.$$eval('#secs a', a => a.map(x => x.textContent.trim())), ['🗺️Ruta', '🧭Viaje', '💶Dinero']);
@@ -200,9 +200,13 @@ try {
       found.push(id);
     } finally { await setBlocks([]); } // que un fallo no deje bloques ocultos a las demás pruebas
     assert.ok(found.length >= BLOCKS.length * .7, `solo se encontraron ${found.length} de ${BLOCKS.length}: ${BLOCKS.filter(x => !found.includes(x))}`);
-    // desde su «?»: «Ocultar este bloque» lo quita; el pie «Mostrar todos» lo devuelve
+    // su «?» no lo oculta; se quita desde Ajustes › Menú y el pie «Mostrar todos» lo devuelve
     await go('calendario');
-    await page.click('main .hq[data-hq="calendario.clima"]'); await page.click('#helpPanel [data-blk]'); await page.waitForTimeout(300);
+    await page.click('main .hq[data-hq="calendario.clima"]');
+    assert.equal(await page.locator('#helpPanel [data-blk]').count(), 0, 'el «?» no oculta');
+    await page.keyboard.press('Escape');
+    await go('ajustes'); await page.uncheck('[data-ch=menuBlock][data-id="calendario.clima"]'); await page.waitForTimeout(300);
+    await go('calendario');
     assert.ok(!(await shown()).includes('calendario.clima'));
     await page.click('main [data-act=blocksShow]'); await page.waitForTimeout(300);
     assert.ok((await shown()).includes('calendario.clima'));

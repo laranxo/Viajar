@@ -1,7 +1,8 @@
 // Menú a medida (pedido por Manu el 2026-12-13): cada uno quita del menú las pantallas que no usa, con un perfil
 // (Planificar desde casa, De viaje, Solo gastos) o casilla a casilla en Ajustes › Menú. Ocultar solo quita del menú:
 // los datos y los cálculos siguen igual, y una pantalla oculta se abre igual desde un enlace o un tutorial.
-// Dentro de cada pantalla, los bloques de consulta (BLOCKS) se ocultan desde su «?» y vuelven desde Ajustes o el pie.
+// Dentro de cada pantalla, los bloques de consulta (BLOCKS) se ocultan solo desde Ajustes › Menú (no desde su «?», para no
+// quitar uno sin querer; pedido por Manu el 2026-12-14) y vuelven desde ahí, con «Ver todo» o con el pie de la pantalla.
 import {html} from './html.js';
 import {t} from './i18n.js';
 import {hq, item} from './helpitems.js';
@@ -15,7 +16,10 @@ export const FIXED = ['panel', 'ajustes', 'guia', 'ayuda'];
 /** Pantallas que se pueden quitar, en el orden del menú. */
 export const OPTIONAL = [...SECTIONS, HEADER].flatMap(s => s.tabs).filter(x => !FIXED.includes(x));
 
-/** Perfiles: lo que dejan a la vista además de las fijas. Elegir uno solo marca las casillas. Nombre: menu.p.<id>. */
+/**
+ * Perfiles: lo que dejan a la vista además de las fijas. Elegir uno solo marca las casillas. Nombre: menu.p.<id>.
+ * «todo» (Ver todo) además vuelve a mostrar todos los bloques.
+ */
 export const PROFILES = {
   todo: OPTIONAL,
   casa: ['mapa', 'ruta', 'calendario', 'escenarios', 'presupuesto', 'vehiculo', 'combustible', 'paises', 'datos', 'foro'],
@@ -55,7 +59,7 @@ export const BLOCKS = ['panel.mapa', 'panel.dinero', 'mapa.gpx', 'calendario.cli
 /** Bloques ocultos (S.settings.hiddenBlocks), solo los que se pueden ocultar. */
 export const hiddenBlocks = (st = S.settings) => new Set((st.hiddenBlocks || []).filter(x => BLOCKS.includes(x)));
 const setBlocks = list => { S.settings.hiddenBlocks = BLOCKS.filter(x => list.has(x)); return commit(); };
-/** Oculta o vuelve a mostrar un bloque (desde su «?», Ajustes o el pie de la pantalla). */
+/** Oculta o vuelve a mostrar un bloque (desde Ajustes › Menú). */
 export function toggleBlock(id, show = hiddenBlocks().has(id)) {
   if (!BLOCKS.includes(id)) return;
   const h = hiddenBlocks();
@@ -96,18 +100,20 @@ export function hideBlocks(root, screen) {
   root.appendChild(p);
 }
 
-/** Botón de la ventana de un «?» para ocultar (o volver a mostrar) su bloque, si es de los que se pueden ocultar. */
-export const blockToggle = id => BLOCKS.includes(id)
-  ? html`<button class="sm" data-blk="${id}" data-help="close">${hiddenBlocks().has(id) ? t('menu.blocks.show') : t('menu.blocks.hide')}</button>` : '';
 /** Marca para la Ayuda completa de un bloque oculto. */
 export const blockMark = id => hiddenBlocks().has(id) ? ` · ${t('menu.hiddenMark')}` : '';
 
-/** Tarjeta de Ajustes › Menú: perfil y una casilla por pantalla, agrupadas por sección. */
+/** Casilla marcada si se ve: ch = acción (data-ch), id = pantalla o bloque. */
+const box = (ch, id, label, off) => html`<label class="btn sm"><input type="checkbox" data-ch="${ch}" data-id="${id}" ${off ? '' : 'checked'}> ${label}</label>`;
+
+/** Tarjeta de Ajustes › Menú: perfil, una casilla por pantalla agrupadas por sección y una por bloque agrupadas por pantalla. */
 export function menuCard() {
-  const hidden = hiddenTabs(), prof = profileOf(hidden);
-  const box = x => html`<label class="btn sm"><input type="checkbox" data-ch="menuTab" data-tab="${x}" ${hidden.has(x) ? '' : 'checked'}> ${tabLabel(x)}</label>`;
+  const hidden = hiddenTabs(), blocks = hiddenBlocks();
+  // «Ver todo» solo está marcado si no falta nada: con todas las pantallas pero algún bloque oculto, es «A medida»
+  const p = profileOf(hidden), prof = p === 'todo' && blocks.size ? 'medida' : p;
+  const tab = x => box('menuTab', x, tabLabel(x), hidden.has(x));
   const group = (name, tabs) => tabs.some(x => OPTIONAL.includes(x))
-    ? html`<p class="small"><b>${name}</b></p><div class="btns">${tabs.filter(x => OPTIONAL.includes(x)).map(box)}</div>` : '';
+    ? html`<p class="small"><b>${name}</b></p><div class="btns">${tabs.filter(x => OPTIONAL.includes(x)).map(tab)}</div>` : '';
   return html`<h2>${t('menu.title')} ${hq('ajustes.menu')}</h2>
   <div class="card">
     <div class="seg" role="group" aria-label="${t('menu.profile')}">${[...Object.keys(PROFILES), ...(prof === 'medida' ? ['medida'] : [])].map(id =>
@@ -116,7 +122,7 @@ export function menuCard() {
     ${menuWarnings(hidden).map(k => html`<p class="warn small">${t(k)}</p>`)}
     <p class="small muted">${t('menu.note')}</p>
     <p class="small"><b>${t('menu.blocks.title')}</b> · ${t('menu.blocks.how')}</p>
-    ${blocksList()}
+    ${blocksList(blocks)}
   </div>`;
 }
 
@@ -125,12 +131,11 @@ export const hiddenMark = tab => hiddenTabs().has(tab) ? ` · ${t('menu.hiddenMa
 /** Marca para un tutorial que pasa por pantallas quitadas del menú (el tutorial las abre igual). */
 export const tourMark = steps => steps.some(s => hiddenTabs().has(s.tab)) ? ` · ${t('menu.tourHidden')}` : '';
 
-/** Bloques ocultos en Ajustes, con su pantalla y un botón para mostrar cada uno o todos. */
-function blocksList() {
-  const list = [...hiddenBlocks()];
-  if (!list.length) return html`<p class="small muted">${t('menu.blocks.none')}</p>`;
-  return html`<div class="btns">${list.map(id => html`<button class="sm" data-act="blockShow" data-id="${id}">${tabLabel(id.split('.')[0])} › ${item(id).t} ✕</button>`)}
-    <button class="sm" data-act="blocksShow">${t('menu.blocks.showAll')}</button></div>`;
+/** Una casilla por bloque que se puede ocultar, agrupadas por pantalla en el orden del menú. */
+function blocksList(blocks) {
+  const screens = [...new Set(BLOCKS.map(id => id.split('.')[0]))];
+  return screens.map(s => html`<p class="small">${tabLabel(s)}</p><div class="btns">${BLOCKS.filter(id => id.startsWith(s + '.'))
+    .map(id => box('menuBlock', id, item(id).t, blocks.has(id)))}</div>`);
 }
 
 /** Franja de una pantalla oculta abierta desde un enlace: dice que está oculta y deja volver a mostrarla. */
@@ -138,8 +143,13 @@ export const hiddenNote = tab => hiddenTabs().has(tab)
   ? html`<p class="warn small">${t('menu.hiddenHere')} <button class="sm" data-act="menuShow" data-tab="${tab}">${t('menu.show')}</button></p>` : '';
 
 const setHidden = list => { S.settings.hiddenTabs = OPTIONAL.filter(x => list.has(x)); return commit(); };
-on('click', 'menuProfile', el => PROFILES[el.dataset.p] && setHidden(new Set(profileHidden(el.dataset.p))));
-on('change', 'menuTab', el => { const h = hiddenTabs(); h[el.checked ? 'delete' : 'add'](el.dataset.tab); return setHidden(h); });
+on('click', 'menuProfile', el => {
+  const p = el.dataset.p;
+  if (!PROFILES[p]) return;
+  if (p === 'todo') S.settings.hiddenBlocks = []; // «Ver todo»: también los bloques (setHidden guarda)
+  return setHidden(new Set(profileHidden(p)));
+});
+on('change', 'menuTab', el => { const h = hiddenTabs(); h[el.checked ? 'delete' : 'add'](el.dataset.id); return setHidden(h); });
+on('change', 'menuBlock', el => toggleBlock(el.dataset.id, el.checked));
 on('click', 'menuShow', el => { const h = hiddenTabs(); h.delete(el.dataset.tab); return setHidden(h); });
-on('click', 'blockShow', el => toggleBlock(el.dataset.id, true));
 on('click', 'blocksShow', el => { const s = el.dataset.screen; return setBlocks(new Set(s ? [...hiddenBlocks()].filter(id => !id.startsWith(s + '.')) : [])); });
