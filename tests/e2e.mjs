@@ -113,6 +113,36 @@ try {
     assert.deepEqual(errors, []);
   });
 
+  await ok('bloques ocultos: cada bloque de consulta se esconde entero sin llevarse otros, y se recupera', async () => {
+    const BLOCKS = await page.evaluate(async () => (await import('./js/menu.js')).BLOCKS);
+    const setBlocks = list => page.evaluate(async l => { (await import('./js/model.js')).S.settings.hiddenBlocks = l; (await import('./js/events.js')).render(); }, list);
+    const shown = () => page.$$eval('main .hq', a => a.filter(x => x.offsetParent).map(x => x.dataset.hq));
+    const found = [];
+    for (const id of BLOCKS) try {
+      await go(id.split('.')[0]);
+      const before = await shown();
+      if (!before.includes(id)) continue; // sin datos para pintarlo (p. ej. tiempo sin conexión)
+      await setBlocks([id]);
+      const after = await shown();
+      assert.ok(!after.includes(id), `${id}: sigue a la vista`);
+      assert.deepEqual(after, before.filter(x => x !== id), `${id}: se lleva otros bloques`);
+      assert.ok(await page.locator('main [data-act=blocksShow]').isVisible(), `${id}: sin aviso al pie`);
+      // lo que sigue al bloque es otro bloque (título o «?» propio) o el aviso del pie: no queda suelto nada suyo
+      const next = await page.evaluate(() => { const n = [...document.querySelectorAll('main .blk-off')].at(-1).nextElementSibling;
+        return !n || /^H[1-4]$/.test(n.tagName) || n.matches('.blk-note, .blk') || !!n.querySelector('.hq') ? '' : n.outerHTML.slice(0, 80); });
+      assert.equal(next, '', `${id}: queda a la vista`);
+      found.push(id);
+    } finally { await setBlocks([]); } // que un fallo no deje bloques ocultos a las demás pruebas
+    assert.ok(found.length >= BLOCKS.length * .7, `solo se encontraron ${found.length} de ${BLOCKS.length}: ${BLOCKS.filter(x => !found.includes(x))}`);
+    // desde su «?»: «Ocultar este bloque» lo quita; el pie «Mostrar todos» lo devuelve
+    await go('calendario');
+    await page.click('main .hq[data-hq="calendario.clima"]'); await page.click('#helpPanel [data-blk]'); await page.waitForTimeout(300);
+    assert.ok(!(await shown()).includes('calendario.clima'));
+    await page.click('main [data-act=blocksShow]'); await page.waitForTimeout(300);
+    assert.ok((await shown()).includes('calendario.clima'));
+    assert.deepEqual(errors, []);
+  });
+
   await ok('ayuda: cada pantalla tiene sus «?», abren su texto sin plegar nada y llevan a la Ayuda completa', async () => {
     for (const t of tabs) {
       await go(t);
@@ -932,6 +962,8 @@ try {
     });
     const before = await page.evaluate(async () => { const M = await import('./js/model.js'), sc = M.scn(); const old = structuredClone(sc.legs);
       sc.legs = [{a: 'RAK', b: 'OZZ', terrain: 'montana', km: null, toll: null, ferryEur: null}]; delete M.S.live.osrm['RAK>OZZ']; delete M.S.live.osrm['OZZ>RAK']; return old; });
+    // las descargas de alturas de las pruebas anteriores (sin red) cuentan para el límite por minuto: aquí no se espera
+    await page.evaluate(async () => { (await import('./js/online.js')).ELEVATION_LIMIT.perMin = 1e6; });
     await go('ruta');
     assert.match(await page.textContent('main'), /Aún no hay perfil de altura/);
     await page.click('[data-act=legsReal]');

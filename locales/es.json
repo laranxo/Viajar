@@ -94,6 +94,16 @@
   "menu.show": "Mostrarla",
   "menu.tourHidden": "pasa por pantallas que quitaste del menú",
   "menu.hiddenMark": "oculta en tu menú",
+  "menu.blocks.title": "Bloques ocultos",
+  "menu.blocks.how": "Para quitar un bloque de consulta de una pantalla (clima, gráficos, calculadora…), toca su «?» y «Ocultar este bloque».",
+  "menu.blocks.none": "Ninguno.",
+  "menu.blocks.here": {
+    "one": "{n} bloque oculto en esta pantalla.",
+    "other": "{n} bloques ocultos en esta pantalla."
+  },
+  "menu.blocks.showAll": "Mostrar todos",
+  "menu.blocks.hide": "🙈 Ocultar este bloque",
+  "menu.blocks.show": "Mostrar este bloque",
   "u.days": {
     "one": "{num} día",
     "other": "{num} días"
@@ -273,9 +283,14 @@
   "ruta.kmNote": "Los km vacíos usan la ruta real si ya se calculó o una estimación en línea recta × 1,25. Escribe un valor para fijarlo a mano. OSRM usa perfil de coche: no tiene en cuenta altura ni peso (para eso, el planificador del Mapa con OpenRouteService camión).",
   "relief.title": "Relieve",
   "relief.none": "Aún no hay perfil de altura: pulsa «Calcular km reales» con conexión. Se guarda con la ruta y después funciona sin conexión.",
+  "relief.failed": {
+    "one": "No se pudieron traer las alturas de {n} tramo el {date} ({why}). Pulsa otra vez «Calcular km reales».",
+    "other": "No se pudieron traer las alturas de {n} tramos el {date} ({why}). Pulsa otra vez «Calcular km reales»."
+  },
   "relief.partial": "{n} de {of} tramos con perfil: «Calcular km reales» con conexión trae el resto.",
   "relief.up": "subida acumulada (y {down} m de bajada)",
   "relief.top": "techo, en {leg}",
+  "relief.low": "mín. {m} m",
   "relief.liters": "litros de más por las subidas",
   "relief.hours": "horas de más por las cuestas",
   "relief.noPower": "pon la potencia en Vehículo para estimar el tiempo de más en las cuestas",
@@ -303,6 +318,7 @@
   "u.offline": "Sin conexión.",
   "u.computing": "Calculando…",
   "ruta.legOf": "Tramo {i} de {total}",
+  "ruta.reliefWait": "Esperando al servicio de alturas, que admite pocas peticiones por minuto ({s} s)…",
   "ruta.updated": {
     "one": "{n} tramo actualizado.",
     "other": "{n} tramos actualizados."

@@ -5,7 +5,8 @@ import {fresh} from './helpers.mjs';
 import {S, setState} from '../js/model.js';
 import {handler} from '../js/events.js';
 import {SECTIONS, HEADER, renderNav} from '../js/nav.js';
-import {FIXED, OPTIONAL, PROFILES, profileHidden, profileOf, hiddenTabs, menuWarnings, hiddenNote, menuCard} from '../js/menu.js';
+import {FIXED, OPTIONAL, PROFILES, profileHidden, profileOf, hiddenTabs, menuWarnings, hiddenNote, menuCard, BLOCKS, hiddenBlocks, toggleBlock, blockToggle} from '../js/menu.js';
+import {item} from '../js/helpitems.js';
 
 const ALL = [...SECTIONS, HEADER].flatMap(s => s.tabs);
 /** Pantallas a la vista con lo oculto ahora mismo, como las calcula main.js. */
@@ -71,4 +72,25 @@ test('ocultar no toca los datos, y una copia antigua o rota lo deja todo a la vi
   setState({scenarios: [], settings: {hiddenTabs: 'hoy'}}); assert.deepEqual(S.settings.hiddenTabs, []);
   setState({scenarios: [], settings: {hiddenTabs: ['hoy', 7, 'ajustes', 'ya-no-existe']}});
   assert.deepEqual([...hiddenTabs()], ['hoy'], 'solo nombres de pantallas que se pueden ocultar');
+});
+
+test('bloques: solo de consulta, cada uno con su «?», nunca avisos ni donde se apuntan datos', () => {
+  for (const id of BLOCKS) assert.ok(item(id), `${id}: no es un bloque con «?»`);
+  const NEVER = /\.(avisos|cifras|tramos|dias|dia|gasto|apuntar|repostaje|datos|activo|tipo|factores|km|tareas|lista|fuentes|viento|donde|frontera|seguridad)$/;
+  assert.deepEqual(BLOCKS.filter(id => NEVER.test(id) || id.startsWith('ajustes.')), []);
+});
+
+test('ocultar un bloque desde su «?» y volver a mostrarlo; copias rotas o con bloques que no existen', async () => {
+  fresh();
+  assert.match(String(blockToggle('calendario.clima')), /data-blk="calendario.clima"/);
+  assert.equal(String(blockToggle('panel.avisos')), '', 'los avisos no se ocultan');
+  await toggleBlock('calendario.clima'); assert.ok(hiddenBlocks().has('calendario.clima'));
+  assert.match(String(menuCard()), /data-act="blockShow" data-id="calendario.clima"/);
+  await toggleBlock('panel.avisos'); assert.ok(!hiddenBlocks().has('panel.avisos'));
+  await handler('click', 'blockShow')({dataset: {id: 'calendario.clima'}}); assert.equal(hiddenBlocks().size, 0);
+  await toggleBlock('diario.graficos'); await toggleBlock('hoy.calc');
+  await handler('click', 'blocksShow')({dataset: {screen: 'hoy'}}); assert.deepEqual([...hiddenBlocks()], ['diario.graficos']);
+  await handler('click', 'blocksShow')({dataset: {}}); assert.equal(hiddenBlocks().size, 0);
+  setState({scenarios: [], settings: {hiddenBlocks: {a: 1}}}); assert.deepEqual(S.settings.hiddenBlocks, []);
+  setState({scenarios: [], settings: {hiddenBlocks: ['hoy.calc', 'panel.avisos', 3]}}); assert.deepEqual([...hiddenBlocks()], ['hoy.calc']);
 });
