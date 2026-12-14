@@ -13,7 +13,7 @@ import {routePair, searchPlaces, reverseGeocode, AVOID} from '../online.js';
 import {toGpx, parseGeo} from '../gpx.js';
 import {getWorld, loadWorld} from '../mapsvg.js';
 import {twoFingerOptions, twoFingerHint} from '../twofinger.js';
-import {options} from '../components.js';
+import {options, actionBar} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {logNet} from '../netlog.js';
 import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer} from '../basemap.js';
@@ -71,8 +71,8 @@ export function view() {
   <h2>${t('map.zones')} ${hq('mapa.zonas')}</h2>
   <div class="card">
     <p class="small">${t('map.zones.note', {layer: layerName('zones')})}</p>
+    ${actionBar('', html`<button class="pri" data-act="zonesRoute">${t('map.zones.route')}</button>`)}
     <ul class="stops dl" id="zones"><li class="muted">${t('map.zones.loading')}</li></ul>
-    <div class="row"><button data-act="zonesRoute">${t('map.zones.route')}</button></div>
     <p class="small muted">${t('map.zones.osmand')}</p>
   </div>
   <h2>${t('map.gpx')} ${hq('mapa.gpx')}</h2>

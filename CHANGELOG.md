@@ -11,6 +11,9 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.153.0 · 2026-12-14
 - Ajustes › Estado de las conexiones: lo que no es un fallo sale en ámbar 🟡 con una frase corta. Puede ser un respaldo caído mientras la fuente principal funciona («No afecta») o el cupo gratuito agotado (error 429), que se renueva solo. En ruta, si el tiempo no llega por el cupo, lo dice y recuerda que vale la última previsión guardada. (PR 78)
 
+## 2.152.0 · 2026-12-14
+- Los botones que actúan sobre todo un bloque salen debajo de su título, como «Calcular km reales», y no al final de la lista: «Probar conexiones ahora» y los de errores en Ajustes, «Actualizar el tiempo» en En ruta, «Trazar por carretera» en Diario y «Guardar las zonas de mi ruta» en Mapa. (PR 77)
+
 ## 2.151.0 · 2026-12-14
 - ☕ «Invitar a un café» ya lleva a la página de Viajar en Ko-fi (tarjeta, Apple Pay, Google Pay o PayPal). Sale en Ajustes › Apoya Viajar, al final de Novedades y en una línea discreta al pie de cada pantalla, que se quita con su ✕. Sin conexión solo avisa. (PR 76)
 

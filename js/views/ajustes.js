@@ -7,7 +7,7 @@ import {S, save, useState, currencies, NATIONALITIES, natsWithData} from '../mod
 import {probeAll, updateFx} from '../online.js';
 import {homeCur, rateSource, HOME_CURS} from '../money.js';
 import {SERVICES, netState} from '../netlog.js';
-import {field, link} from '../components.js';
+import {field, link, actionBar} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {SETTINGS} from '../valid.js';
 import {today, toast, download, shareFile, fmt, fdate, curName, regionName, list} from '../util.js';
@@ -64,8 +64,8 @@ export function view() {
   <div class="card row">${field('orsKey', t('set.ors'), st.orsKey, 'text', [], `data-ch="orsKey" placeholder="${t('set.orsPh')}"`)}
     ${field('mapsUrl', t('set.mapsUrl'), st.mapsUrl, 'url', [], `data-ch="mapsUrl" placeholder="${MAPS_URL}"`)}
     ${field('reliefUrl', t('set.reliefUrl'), st.reliefUrl, 'url', [], `data-ch="reliefUrl" placeholder="${RELIEF_URL}"`)}</div>
-  <details class="card"><summary>${t('set.net')} · ${netSummary()} ${hq('ajustes.conexiones')}</summary>${netTable()}
-    <div class="btns"><button class="sm" data-act="probe">${t('set.probe')}</button></div></details>
+  <details class="card"><summary>${t('set.net')} · ${netSummary()} ${hq('ajustes.conexiones')}</summary>
+    ${actionBar('', html`<button class="pri" data-act="probe">${t('set.probe')}</button>`)}${netTable()}</details>
   ${profilesBox()}
   ${syncBox()}
   <h2>${t('set.backup')} ${hq('ajustes.copia')}</h2>
@@ -247,8 +247,8 @@ function errorsBox() {
   if (!list.length) return html`<p class="small muted">${t('set.noErrors')}</p>`;
   const when = t => fdate(t, 'when');
   return html`<details><summary>${t('set.errors', {n: list.length})}</summary>
-    <ul class="dense small">${list.map(e => html`<li><b>${when(e.t)}</b> · ${e.where} · ${e.msg}</li>`)}</ul>
-    <div class="btns">${feedbackBtn(t('set.errReport'), 'fallo')}<button class="sm" data-act="errCopy">${t('set.copy')}</button><button class="sm" data-act="errClear">${t('u.delete')}</button></div></details>`;
+    ${actionBar('', html`${feedbackBtn(t('set.errReport'), 'fallo')}<button class="sm" data-act="errCopy">${t('set.copy')}</button><button class="sm" data-act="errClear">${t('u.delete')}</button>`)}
+    <ul class="dense small">${list.map(e => html`<li><b>${when(e.t)}</b> · ${e.where} · ${e.msg}</li>`)}</ul></details>`;
 }
 on('click', 'errCopy', async () => {
   try { await navigator.clipboard.writeText(JSON.stringify({version: VERSION, ua: navigator.userAgent, errores: errorLog()}, null, 1)); toast(t('set.errCopied')); } catch { toast(t('set.copyFail')); }

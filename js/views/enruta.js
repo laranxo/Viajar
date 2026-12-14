@@ -9,7 +9,7 @@ import {checklist} from '../formalities.js';
 import {tripDue} from '../maint.js';
 import {stationFor, monthPower, muggy} from '../climate.js';
 import {daysOf, entriesOf, FUEL_CAT} from '../journal.js';
-import {kpi, options, link} from '../components.js';
+import {kpi, options, link, actionBar} from '../components.js';
 import {on, commit} from '../events.js';
 import {fmt, toast, here, haversine, fdate, month, list, days} from '../util.js';
 import {routeAhead} from '../geo.js';
@@ -101,13 +101,13 @@ function meteoView(R, i) {
   const M = S.live.meteo, stops = nextStops(R, i), names = stops.map(p => p.name).join();
   const pts = M && M.points.map(p => p.name).join() === names ? M.points : null, warn = pts ? meteoWarnings(pts, S.vehicle) : [];
   return html`<h2>${t('er.wx')} ${hq('enruta.tiempo')}</h2>
+  ${actionBar('', html`<button class="pri" data-act="meteoGet">${pts ? t('er.wx.update') : t('er.wx.get')}</button>`)}
   ${pts ? html`${warn.length ? html`<div class="warn">⚠ ${warn.slice(0, 4).join(' · ')}${warn.length > 4 ? '…' : ''}</div>` : ''}
     <div class="scroll"><table class="stack"><thead><tr><th>${t('er.stop')}</th>${pts[0].days.map(x => html`<th>${x.d.slice(8)}/${x.d.slice(5, 7)}</th>`)}</tr></thead><tbody>
     ${pts.map(p => html`<tr><td data-l="${t('er.stop')}">${p.name}</td>${p.days.map(x => html`<td data-l="${x.d.slice(8)}/${x.d.slice(5, 7)}" class="small">${dayCell(x)}</td>`)}</tr>`)}
     </tbody></table></div>
     <p class="small muted">${th('er.wx.src', {meteo: link(METEO_SRC.url, METEO_SRC.name), dust: link(DUST_SRC.url, DUST_SRC.name), when: when(M.at)})}</p>`
-    : html`<p class="small muted">${t('er.wx.offline', {n: METEO_DAYS, stops: list(stops.map(p => p.name))})}</p>`}
-  <div class="btns"><button class="sm" data-act="meteoGet">${pts ? t('er.wx.update') : t('er.wx.get')}</button></div>`;
+    : html`<p class="small muted">${t('er.wx.offline', {n: METEO_DAYS, stops: list(stops.map(p => p.name))})}</p>`}`;
 }
 
 /** Una casilla de la tabla de 5 días: icono, máx./mín. y, si los hay, lluvia, rachas y polvo. */

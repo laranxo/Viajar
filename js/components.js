@@ -15,6 +15,11 @@ export const kpi = (value, label) => {
   const [main, ref] = typeof value === 'string' ? value.split(/ (?=\(≈ )/) : [value];
   return html`<div class="kpi"><b>${main}${ref ? html`<small class="ref">${ref}</small>` : ''}</b><span>${label}</span></div>`;
 };
+/**
+ * Botones que actúan sobre todo un bloque (calcular, probar, actualizar…), justo debajo de su título y no al final:
+ * con listas largas no hay que bajar hasta abajo para pulsarlos. info = texto corto a la izquierda (estado, cuenta).
+ */
+export const actionBar = (info, btns) => html`<div class="row actbar">${info ? html`<span class="small muted">${info}</span>` : ''}${btns}</div>`;
 export const link = (url, text) => /^https:\/\//.test(url || '') ? html`<a href="${url}" target="_blank" rel="noopener">${text}</a>` : html`${text}`;
 
 /**
