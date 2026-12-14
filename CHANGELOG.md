@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.148.0 · 2026-12-14
-- Relieve: las alturas salen primero de las teselas de altura de AWS, que no tienen límite, y Open-Meteo queda de respaldo. Antes, el perfil de una ruta larga gastaba el cupo gratuito de Open-Meteo y el tiempo en ruta daba «HTTP 429». Si Open-Meteo dice 429, la app deja de pedirle un rato en vez de insistir. (PR 73)
+- Relieve: las alturas salen primero de las teselas de altura de AWS, que no tienen límite, y Open-Meteo queda de respaldo. Antes, el perfil de una ruta larga gastaba el cupo gratuito de Open-Meteo y el tiempo en ruta daba «HTTP 429». Si Open-Meteo dice 429, la app deja de pedirle un rato en vez de insistir. (PR 75)
 
 ## 2.147.0 · 2026-12-14
 - Gasolineras, talleres y sitios útiles de OpenStreetMap: si un servidor de Overpass está caído (error 502), la app prueba los otros y recuerda el que contestó. «Probar conexiones» ya no marca fallo solo porque cae el primero. (PR 72)
