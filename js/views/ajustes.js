@@ -10,7 +10,7 @@ import {SERVICES} from '../netlog.js';
 import {field} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {SETTINGS} from '../valid.js';
-import {today, toast, download, fmt, fdate, curName} from '../util.js';
+import {today, toast, download, shareFile, fmt, fdate, curName} from '../util.js';
 import * as store from '../store.js';
 import {errorLog, clearErrors} from '../errors.js';
 import {STATE_VERSION, versionOf} from '../migrate.js';
@@ -18,6 +18,7 @@ import {VERSION, isInstalled, isIOS, canInstall, promptInstall, checkUpdate, upd
 import {photosOf, putPhoto, photoItems} from '../photos.js';
 import {profiles, activeProfile, profName, switchTo, create, rename, removeActive, keepDevice, records, PREV} from '../profiles.js';
 import {t} from '../i18n.js';
+import {pack, mergeSync, syncProblem, syncInfo, SENT} from '../sync.js';
 import {THEMES, getTheme, setTheme} from '../theme.js';
 import {MAPS_URL, RELIEF_URL} from '../basemap.js';
 import {catsSection} from '../catsui.js';
@@ -57,10 +58,11 @@ export function view() {
   <details class="card"><summary>Estado de las conexiones · ${netSummary()} ${hq('ajustes.conexiones')}</summary>${netTable()}
     <div class="btns"><button class="sm" data-act="probe">Probar conexiones ahora</button></div></details>
   ${profilesBox()}
+  ${syncBox()}
   <h2>Copia de seguridad ${hq('ajustes.copia')}</h2>
   <div class="card row"><button class="pri" data-act="backupDownload">Descargar copia</button><button data-act="backupPhotos">Descargar copia con fotos</button><button data-act="backupCopy">Copiar al portapapeles</button>
     <label class="btn" for="imp">Restaurar copia</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden>
-    ${S.live.restoredAt ? html`<button data-act="backupUndo">Deshacer la restauración del ${S.live.restoredAt}</button>` : ''}</div>
+    ${S.live.restoredAt ? html`<button data-act="backupUndo">${t('sync.undo', {date: fdate(S.live.restoredAt)})}</button>` : ''}</div>
   <p class="small muted">La copia no lleva la clave de OpenRouteService. Al restaurar, lo que había se guarda aparte y se puede recuperar con «Deshacer».</p>
   <h2>Datos en el móvil ${hq('ajustes.movil')}</h2>
   <div class="card"><p id="stInfo" class="small">Comprobando el almacenamiento…</p>${errorsBox()}</div>
@@ -187,6 +189,40 @@ on('click', 'profDel', async () => {
   const v = {name: profName(activeProfile()), n: records(S)}, alone = profiles().list.length < 2;
   if (!confirm(alone ? t('prof.confirmWipe', v) : t('prof.confirmDel', v))) return;
   return useProfile(await removeActive(S), alone ? t('prof.wiped') : t('prof.deleted', v));
+});
+
+/* ---------- Sincronizar con otro móvil ---------- */
+function syncBox() {
+  const me = syncInfo(S), peers = Object.values(me.peers);
+  return html`<h2>${t('sync.title')} ${hq('ajustes.sincronizar')}</h2>
+  <div class="card">
+    <div class="row"><div><label for="sync_name">${t('sync.name')}</label><input id="sync_name" value="${me.name || ''}" placeholder="${t('sync.nameEg')}" data-ch="syncName"></div></div>
+    <div class="btns"><button class="pri sm" data-act="syncSend">📤 ${t('sync.send')}</button><label class="btn sm" for="sync_in">📥 ${t('sync.receive')}</label><input type="file" id="sync_in" data-ch="syncRecv" accept=".json,application/json" hidden></div>
+    ${peers.length ? html`<ul class="dense small">${peers.map(p => html`<li>${t('sync.peer', {name: p.name || t('sync.anon'), date: fdate(p.inDate)})}</li>`)}</ul>` : ''}
+    <p class="small muted">${t('sync.note')}</p>
+  </div>`;
+}
+on('change', 'syncName', el => { syncInfo(S).name = el.value.trim(); return save(); });
+on('click', 'syncSend', async () => {
+  const {pkg, sent} = pack(S, await store.get(SENT) || {});
+  await store.set(SENT, sent); // sin guardar el envío no hay base para el siguiente: mejor no mandarlo
+  await save();
+  await shareFile(`viajar-sync-${today()}.json`, JSON.stringify(pkg), t('sync.title'));
+});
+on('change', 'syncRecv', async el => {
+  const f = el.files[0]; if (!f) return;
+  el.value = '';
+  let o;
+  try { o = JSON.parse(await f.text()); } catch { return toast(t('sync.bad', {why: t('sync.notSync')})); }
+  const why = syncProblem(o, S);
+  if (why) return toast(t('sync.bad', {why}));
+  const {state, n, first} = mergeSync(S, o, await store.get(SENT) || {});
+  await store.set(PREV, {date: today(), state: S}); // «Deshacer» lo deja como estaba
+  useState(state);
+  S.live.restoredAt = today();
+  await commit();
+  const v = {name: o.name || t('sync.anon'), ...n};
+  toast([first ? t('sync.doneFirst', v) : t('sync.done', v), n.kept ? t('sync.kept', v) : ''].filter(Boolean).join(' '));
 });
 
 /** Registro de errores de este móvil (plegado), para diagnosticar fallos sin consola. */

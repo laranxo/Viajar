@@ -1,0 +1,141 @@
+// Sincronizar por archivo entre dos móviles: se juntan altas, cambios y borrados de los dos sin perder nada.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fresh, entry, els, toasts} from './helpers.mjs';
+import * as M from '../js/model.js';
+import * as store from '../js/store.js';
+import {pack, mergeSync, syncProblem, syncInfo, payload, SENT} from '../js/sync.js';
+import {handler, setRenderer} from '../js/events.js';
+import '../js/views/ajustes.js';
+
+setRenderer(() => {});
+
+/** Un móvil: su estado y sus envíos guardados. */
+function phone(name, extra = {}) {
+  const st = structuredClone(fresh());
+  syncInfo(st).name = name;
+  Object.assign(st.settings, {orsKey: 'clave-' + name}, extra);
+  return {st, sent: {}};
+}
+/** «Enviar mis datos» en un móvil y «Recibir datos» en otro. Devuelve la cuenta del que recibe. */
+function send(from, to) {
+  const {pkg, sent} = pack(from.st, from.sent);
+  from.sent = sent;
+  const r = mergeSync(to.st, structuredClone(pkg), to.sent);
+  to.st = r.state;
+  return r;
+}
+const ids = st => st.expenses.map(e => e.id).sort();
+const exp = (id, o = {}) => entry({id, journal: 'j1', ...o});
+
+test('la primera vez solo se añade lo que falta: nada se borra ni se cambia, y los ejemplos no se duplican', () => {
+  const A = phone('Ana'), B = phone('Bea');
+  A.st.expenses.push(exp('a1')); B.st.expenses.push(exp('b1', {eur: 30}));
+  A.st.settings.defFood = 15; B.st.settings.defFood = 9;
+  const scn = B.st.scenarios.length;
+  const r = send(A, B);
+  assert.equal(r.first, true);
+  assert.deepEqual(ids(B.st), ['a1', 'b1']);
+  assert.equal(B.st.scenarios.length, scn, 'los escenarios de ejemplo iguales no se duplican');
+  assert.equal(B.st.settings.defFood, 9, 'sin base, lo de aquí se queda');
+  assert.equal(B.st.settings.orsKey, 'clave-Bea', 'la clave ORS no viaja');
+  assert.equal(r.n.added, 1);
+  assert.equal(B.st.sync.peers[A.st.sync.me].name, 'Ana');
+  assert.ok(B.st.scenarios.some(x => x.id === B.st.active), 'el escenario activo sigue existiendo');
+  // de vuelta, el ejemplo de cada uno no se toma por borrado: los dos acaban con los mismos escenarios
+  send(B, A);
+  assert.equal(A.st.scenarios.length, scn);
+  assert.deepEqual(A.st.scenarios.map(x => x.id), B.st.scenarios.map(x => x.id));
+});
+
+test('ida y vuelta: cada uno ve las altas, cambios y borrados del otro, y conserva lo suyo', () => {
+  const A = phone('Ana'), B = phone('Bea');
+  A.st.expenses.push(exp('x1'), exp('x2'), exp('x3'));
+  send(A, B); // Bea recibe los tres
+  // Bea cambia x1, borra x2 y apunta b1; mientras, Ana apunta a1
+  B.st.expenses.find(e => e.id === 'x1').eur = 99;
+  B.st.expenses = B.st.expenses.filter(e => e.id !== 'x2');
+  B.st.expenses.push(exp('b1'));
+  A.st.expenses.push(exp('a1'));
+  const r = send(B, A);
+  assert.equal(r.first, false);
+  assert.deepEqual(ids(A.st), ['a1', 'b1', 'x1', 'x3']);
+  assert.equal(A.st.expenses.find(e => e.id === 'x1').eur, 99);
+  assert.deepEqual([r.n.added, r.n.changed, r.n.removed], [1, 1, 1]);
+  // y de vuelta, Bea recibe a1 y nada más cambia
+  send(A, B);
+  assert.deepEqual(ids(B.st), ids(A.st));
+});
+
+test('dos envíos que se cruzan no se toman por borrados', () => {
+  const A = phone('Ana'), B = phone('Bea');
+  A.st.expenses.push(exp('x1'));
+  send(A, B);
+  send(B, A); // ya tienen base en común
+  A.st.expenses.push(exp('a2'));
+  B.st.expenses.push(exp('b2'));
+  const fromA = pack(A.st, A.sent), fromB = pack(B.st, B.sent); // los dos envían a la vez
+  A.sent = fromA.sent; B.sent = fromB.sent;
+  A.st = mergeSync(A.st, fromB.pkg, A.sent).state;
+  B.st = mergeSync(B.st, fromA.pkg, B.sent).state;
+  assert.deepEqual(ids(A.st), ['a2', 'b2', 'x1']);
+  assert.deepEqual(ids(B.st), ['a2', 'b2', 'x1']);
+});
+
+test('si los dos cambian el mismo dato se queda el de aquí; campos distintos se juntan; borrar no pisa un cambio', () => {
+  const A = phone('Ana'), B = phone('Bea');
+  A.st.expenses.push(exp('x1', {notes: ''}), exp('x2'));
+  send(A, B); send(B, A);
+  const a = A.st.expenses.find(e => e.id === 'x1'), b = B.st.expenses.find(e => e.id === 'x1');
+  a.eur = 11; b.eur = 22; b.notes = 'cena'; // mismo campo y otro distinto
+  A.st.expenses.find(e => e.id === 'x2').eur = 50; B.st.expenses = B.st.expenses.filter(e => e.id !== 'x2'); // Ana cambia, Bea borra
+  const r = send(B, A);
+  const x1 = A.st.expenses.find(e => e.id === 'x1');
+  assert.equal(x1.eur, 11);
+  assert.equal(x1.notes, 'cena');
+  assert.equal(r.n.kept, 1);
+  assert.ok(A.st.expenses.some(e => e.id === 'x2'), 'el gasto cambiado aquí no se pierde porque el otro lo borrara');
+});
+
+test('ajustes del viaje viajan; lo de cada móvil, no', () => {
+  const A = phone('Ana', {offlineZones: ['MA']}), B = phone('Bea', {offlineZones: ['TN']});
+  send(A, B); send(B, A);
+  A.st.settings.defFood = 20; A.st.active = 'otro';
+  send(A, B);
+  assert.equal(B.st.settings.defFood, 20);
+  assert.deepEqual(B.st.settings.offlineZones, ['TN']);
+  assert.notEqual(B.st.active, 'otro', 'el escenario que cada uno mira no cambia');
+  assert.ok(!('live' in payload(A.st)) && !('orsKey' in payload(A.st).settings));
+});
+
+test('archivos que no son un envío se rechazan con el motivo', () => {
+  const A = phone('Ana');
+  assert.match(syncProblem({type: 'xeito-diario'}, A.st), /no es un envío/);
+  assert.match(syncProblem({type: 'xeito-sync', v: 2, data: {}}, A.st), /más nueva/);
+  assert.match(syncProblem({type: 'xeito-sync', v: 1, data: {v: 99}}, A.st), /más nueva/, 'datos de una app más nueva');
+  const {pkg} = pack(A.st);
+  assert.match(syncProblem(pkg, A.st), /este mismo móvil/);
+  assert.equal(syncProblem(pkg, phone('Bea').st), '');
+});
+
+test('«Recibir datos» en Ajustes junta, avisa y se puede deshacer', async () => {
+  const A = phone('Ana');
+  A.st.expenses.push(exp('a1'));
+  const {pkg} = pack(A.st);
+  fresh(); M.S.expenses.push(exp('mio'));
+  for (const k of [SENT, 'state:antes']) await store.del(k);
+  await handler('change', 'syncRecv')({files: [{text: async () => JSON.stringify(pkg)}]});
+  assert.deepEqual(ids(M.S), ['a1', 'mio']);
+  assert.match(toasts.at(-1), /Primera vez con Ana: 1 cosas nuevas/);
+  await handler('click', 'backupUndo')();
+  assert.deepEqual(ids(M.S), ['mio']);
+  // enviar guarda el envío para usarlo de base la próxima vez
+  els.clear();
+  let shared = null;
+  navigator.canShare = () => true; navigator.share = async o => { shared = o; };
+  globalThis.File ??= class { constructor(parts, name) { this.name = name; this.text = parts.join(''); } };
+  await handler('click', 'syncSend')();
+  assert.match(shared.files[0].name, /^viajar-sync-/);
+  assert.equal(Object.keys(await store.get(SENT)).length, 1);
+  delete navigator.canShare; delete navigator.share;
+});

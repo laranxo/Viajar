@@ -22,7 +22,7 @@ const CHAPTERS = [
     <p><b>Diario</b> (en Viaje): un diario por viaje con los km de cada día, dónde dormís, gastos e ingresos, gráficos configurables y exportación a Excel y GPX.</p>
     <p>Durante el viaje, <b>En ruta</b> es la pantalla del día: pulsa «Llegué ▶» en cada parada y te dice si llegas a la próxima gasolinera segura, la próxima frontera y el mantenimiento que toca.</p>`, links: [['enruta', 'Ir a En ruta']]},
   {t: '2. Configurar el vehículo', body: html`
-    <p>En <b>Vehículo</b> pon medidas, consumo de referencia (l/100 km en carretera convencional), depósitos separados por + y reserva mínima. Puedes guardar varios vehículos y elegir el activo: todos los cálculos usan ese.</p>
+    <p>La primera vez sale el bus Iveco Xeito como <b>ejemplo</b>. Para usar el tuyo, en <b>Vehículo</b> pulsa «＋ Añadir mi vehículo» y elige su tipo (furgoneta, autocaravana, coche, moto…): se crea con valores típicos que luego cambias. Pon medidas, consumo de referencia (l/100 km en carretera convencional), depósitos separados por + y reserva mínima. Puedes guardar varios vehículos y elegir el activo: todos los cálculos usan ese.</p>
     <p>Los <b>factores de terreno</b> multiplican el consumo según el tipo de vía. Los iniciales son supuestos: ajústalos con tus consumos reales: en Gastos apunta cada repostaje con litros, km del cuentakilómetros y si llenaste; en Combustible, «Consumo real» te da tu l/100 km por terreno y «Usar el real» corrige el factor.</p>`, links: [['vehiculo', 'Ir a Vehículo']], tour: 'inicio'},
   {t: '3. Elegir o crear la ruta', body: html`
     <p>Hay tres maneras:</p>
@@ -55,7 +55,8 @@ const CHAPTERS = [
     <li>En Ajustes › Servicios en línea, pulsa «Probar conexiones ahora» para ver que todo responde.</li></ol>`, links: [['datos', 'Ir a Fuentes'], ['ajustes', 'Ir a Ajustes'], ['mapa', 'Ir a Mapa']], tour: 'datos'},
   {t: '9. Durante el viaje', body: html`
     <p>Antes de cada frontera abre <b>Fronteras</b>: tienes la lista de trámites (policía, aduana, seguro, dinero) para ir marcando.</p>
-    <p>Apunta cada gasto en <b>Gastos</b> en moneda local (con los litros si es combustible). Verás el gasto real por día, la previsión final y la desviación. Cuando tengas cobertura, la app actualiza sola cambios y datos.</p>`, links: [['fronteras', 'Ir a Fronteras'], ['gastos', 'Ir a Gastos']], tour: 'gastos'},
+    <p>Apunta cada gasto en <b>Gastos</b> en moneda local (con los litros si es combustible). Verás el gasto real por día, la previsión final y la desviación. Cuando tengas cobertura, la app actualiza sola cambios y datos.</p>
+    <p><b>Para la familia:</b> al acabar el día, en <b>Hoy</b>, «Guardar y enviar parte» manda por WhatsApp o SMS dónde dormís, el mapa y los km. Si quieren seguiros en directo, comparte la ubicación en tiempo real de Google Maps, Buscar de Apple o WhatsApp: es gratis, funciona con esta app cerrada y se quita con un toque.</p>`, links: [['fronteras', 'Ir a Fronteras'], ['gastos', 'Ir a Gastos'], ['hoy', 'Ir a Hoy']], tour: 'gastos'},
   {t: '10. A la vuelta', body: html`
     <p>Exporta el diario a Excel (en Diario) o copia los gastos en CSV (texto separado por comas), ajusta los factores de consumo con los reales y guarda una copia de seguridad final (en Ajustes). Los datos que corregiste te servirán para el próximo viaje.</p>`, links: [['gastos', 'Ir a Gastos']]}
 ];
@@ -72,6 +73,7 @@ export const GLOSSARY = [
   ['CPD', 'Carnet de Passage en Douane: garantía aduanera del vehículo (Egipto). Se devuelve.'],
   ['MMA', 'Masa máxima autorizada del vehículo.'],
   ['Capacidad útil', 'Suma de depósitos menos la reserva mínima.'],
+  ['Sincronizar', 'Juntar tus datos con los de otro móvil enviándoos un archivo (Ajustes › Sincronizar con otro móvil): cada uno ve lo que apunta el otro, sin servidor ni internet.'],
   ['Perfil', 'Juego de datos completo (viajes, gastos, vehículos, ajustes) separado de los demás en el mismo móvil. Se crean, cambian y borran en Ajustes › Perfiles.'],
   ['Estados del dato', 'confirmado, estimado, contradictorio (fuentes que no cuadran), pendiente (sin fuente) y usuario (tuyo).'],
   ['Tipos de fuente', 'A oficial · B organismo internacional · C empresa u operador · D asociación · E viajeros · F estadística · U tú.']
