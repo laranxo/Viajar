@@ -698,7 +698,8 @@ try {
   await ok('sitios útiles de OpenStreetMap: descarga por la ruta, filtros, mapa y En ruta', async () => {
     // imitación de Overpass: un camping (con agua y altura máxima de 3 m en el primero) y un cajero en el centro de cada rectángulo pedido
     let calls = 0, id = 0, failAfter = Infinity;
-    await page.route('https://overpass-api.de/**', async r => {
+    const overpass = /\/api\/interpreter$/; // todos los servidores de OVERPASS (js/online.js)
+    await page.route(overpass, async r => {
       calls++;
       if (calls > failAfter) return r.fulfill({status: 504, body: 'ocupado'});
       const q = decodeURIComponent(r.request().postData().slice(5)), boxes = new Set(q.match(/\([-\d.]+,[-\d.]+,[-\d.]+,[-\d.]+\)/g));
@@ -749,7 +750,7 @@ try {
     await go('enruta');
     assert.match(await page.textContent('main'), /Sitios por delante/);
     assert.ok(await page.locator('main ul.stops li a[href^="geo:"]').count() > 0, 'sitios por delante con enlace a la app de mapas');
-    await page.unroute('https://overpass-api.de/**');
+    await page.unroute(overpass);
   });
 
   await ok('tiempo en las próximas paradas y franja de viento y tormentas con Open-Meteo, guardados sin conexión', async () => {
@@ -1069,6 +1070,19 @@ try {
     assert.match(await page.textContent('main'), /subida acumulada · techo 21\d\d m/);
     await page.unroute('https://router.project-osrm.org/**'); await page.unroute('https://api.open-meteo.com/v1/elevation**');
     await page.evaluate(async legs => { (await import('./js/model.js')).scn().legs = legs; }, before);
+  });
+
+  await ok('relieve de respaldo: si Open-Meteo falla, las alturas salen de las teselas PNG de AWS leídas en el navegador', async () => {
+    // tesela simulada pintada con un solo color: 130 × 256 + 188 + 102 / 256 − 32768 = 700,4 m
+    await page.route('https://api.open-meteo.com/v1/elevation**', r => r.fulfill({status: 503, body: 'caído'}));
+    await page.route('https://s3.amazonaws.com/elevation-tiles-prod/**', async r => {
+      const b64 = await page.evaluate(async () => { const c = new OffscreenCanvas(256, 256), x = c.getContext('2d'); x.fillStyle = 'rgb(130,188,102)'; x.fillRect(0, 0, 256, 256);
+        const u = new Uint8Array(await (await c.convertToBlob({type: 'image/png'})).arrayBuffer()); let s = ''; u.forEach(b => { s += String.fromCharCode(b); }); return btoa(s); });
+      return r.fulfill({contentType: 'image/png', body: Buffer.from(b64, 'base64'), headers: {'Access-Control-Allow-Origin': '*'}});
+    });
+    const res = await page.evaluate(async () => (await import('./js/online.js')).elevations([{lat: 12.5, lon: 40.1}, {lat: 12.501, lon: 40.1}]));
+    assert.deepEqual(res, {z: [700, 700], src: 'terrain'});
+    await page.unroute('https://api.open-meteo.com/v1/elevation**'); await page.unroute('https://s3.amazonaws.com/elevation-tiles-prod/**');
   });
 
   await ok('Ruta › Lugar nuevo admite latitud o longitud 0', async () => {
