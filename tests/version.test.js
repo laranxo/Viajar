@@ -31,3 +31,29 @@ test('todo lo que carga index.html está en CORE de sw.js (iconos, estilos y scr
   assert.ok(refs.includes('apple-touch-icon.png'));
   assert.deepEqual(refs.filter(f => !sw.includes(`'${f}'`)), []);
 });
+
+test('CHANGELOG.md: la versión actual tiene su apartado arriba, con fecha, cambios y sin repetir versiones', async () => {
+  const {parseChangelog, cmpVersion} = await import('../js/changelog.js');
+  const list = parseChangelog(read('CHANGELOG.md')), pkg = JSON.parse(read('package.json')).version;
+  assert.equal(list[0]?.v, pkg, `falta «## ${pkg} · AAAA-MM-DD» arriba del todo en CHANGELOG.md`);
+  for (const [i, e] of list.entries()) {
+    assert.ok(e.items.length, `${e.v} sin cambios`);
+    assert.ok(!isNaN(new Date(e.date)), `${e.v}: fecha ${e.date}`);
+    if (i) assert.ok(cmpVersion(list[i - 1].v, e.v) > 0, `${list[i - 1].v} debe ir antes que ${e.v} y no repetirse`);
+    if (i) assert.ok(list[i - 1].date >= e.date, `${e.v}: fechas fuera de orden`);
+  }
+  assert.ok(read('sw.js').includes("'CHANGELOG.md'"), 'CHANGELOG.md en CORE de sw.js (para verlo sin conexión)');
+});
+
+test('novedades: ordena versiones como números, quita «(PR n)» y filtra lo que trae una versión nueva', async () => {
+  const {parseChangelog, cmpVersion, newerThan} = await import('../js/changelog.js');
+  assert.ok(cmpVersion('2.100.0', '2.99.0') > 0);
+  assert.equal(cmpVersion('2.30.1', '2.30.1'), 0);
+  const list = parseChangelog('# Novedades\n- fuera de versión\n\n## 2.131.0 · 2026-12-14\n- Uno. (PR 70)\n- Dos (PR 71, PR 72)\n\n## 2.130.0 · 2026-12-13\n- Tres.\n');
+  assert.deepEqual(list, [{v: '2.131.0', date: '2026-12-14', items: ['Uno.', 'Dos']}, {v: '2.130.0', date: '2026-12-13', items: ['Tres.']}]);
+  assert.deepEqual(newerThan(list, '2.130.0').map(e => e.v), ['2.131.0']);
+  const {changelogContent} = await import('../js/changelog.js');
+  const box = String(changelogContent(list, 'Novedades'));
+  assert.match(box, /<h3>2\.131\.0 .*<li>Uno\.<\/li><li>Dos<\/li>/s);
+  assert.doesNotMatch(box, /PR 7/);
+});

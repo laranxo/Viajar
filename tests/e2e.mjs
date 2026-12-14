@@ -373,6 +373,17 @@ try {
     }
   });
 
+  await ok('novedades: Acerca de enseña CHANGELOG.md de la versión en uso, sin «(PR n)»', async () => {
+    await go('ajustes');
+    await page.click('[data-act=appNews]');
+    await page.waitForSelector('#helpPanel h3', {timeout: 5000});
+    const v = await page.evaluate(async () => (await import('./js/install.js')).VERSION), txt = await page.textContent('#helpPanel');
+    assert.ok((await page.textContent('#helpPanel h3')).startsWith(v), 'primero la versión en uso');
+    assert.doesNotMatch(txt, /\(PR \d+/);
+    await page.click('#helpPanel [data-help=close]');
+    assert.equal(await page.locator('#helpPanel').count(), 0);
+  });
+
   await ok('copia de seguridad: sin clave ORS, restaurar valida el archivo y se puede deshacer', async () => {
     await go('ajustes');
     await page.fill('[data-ch=orsKey]', 'clave-secreta'); await page.dispatchEvent('[data-ch=orsKey]', 'change'); await page.waitForTimeout(200);
