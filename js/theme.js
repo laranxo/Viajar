@@ -1,33 +1,56 @@
-// Apariencia: modo claro (estilo «Expedición moderna»), oscuro («Salpicadero nocturno») o el del sistema.
+// Apariencia: modo claro (estilo «Expedición moderna»), oscuro («Salpicadero nocturno») o el del sistema, y colores.
 // La elección se guarda en este móvil (localStorage, no va en la copia de seguridad). En <html> quedan:
 //   data-tema = lo elegido (sin atributo = como el sistema)   data-modo = el modo que se ve (claro | oscuro)
-// app.css pinta con data-modo. index.html hace lo mismo antes de pintar (misma clave) para evitar un destello.
+//   data-colores = la gama de colores (sin atributo = «Mar», la de serie)
+// app.css pinta con data-modo y data-colores. index.html hace lo mismo antes de pintar (mismas claves) para evitar un
+// destello. Las gamas que no son la de serie son un detalle para quien apoya la app (js/apoyo.js, función 'colores').
 import {t} from './i18n.js';
+import {has} from './apoyo.js';
 
-export const THEME_KEY = 'xo.tema';
+export const THEME_KEY = 'xo.tema', COLORS_KEY = 'xo.colores';
 export const THEMES = ['sistema', 'claro', 'oscuro'].map(id => ({id, get label() { return t(`theme.${id}`); }}));
-/** Color de la barra del sistema (Android) en cada modo: el de la cabecera. */
-const BAR = {claro: '#0e7c86', oscuro: '#0f1113'};
+/** Gamas de colores: color de acento en claro y en oscuro (el de la barra del sistema en claro y la muestra del botón). */
+export const COLORS = [['mar', '#0e7c86', '#ffb020'], ['desierto', '#b4532a', '#ff8a4c'], ['bosque', '#2f6f4e', '#5ad48f'], ['atlas', '#3949ab', '#8fa8ff']] // i18n: no (ids y colores)
+  .map(([id, claro, oscuro]) => ({id, claro, oscuro, get label() { return t(`theme.colors.${id}`); }}));
+/** Color de la barra del sistema (Android) en oscuro: el de la cabecera. */
+const DARK_BAR = '#0f1113';
 const sysDark = matchMedia('(prefers-color-scheme: dark)'); // i18n: no (consulta CSS)
+const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const put = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* sin almacenamiento: vale para esta sesión */ } };
 
 export function getTheme() {
-  try { const t = localStorage.getItem(THEME_KEY); return THEMES.some(x => x.id === t) ? t : 'sistema'; } catch { return 'sistema'; }
+  const v = get(THEME_KEY);
+  return THEMES.some(x => x.id === v) ? v : 'sistema';
 }
+
+/** Gama elegida en este móvil (aunque ahora no se pueda usar). */
+export const chosenColors = () => COLORS.find(c => c.id === get(COLORS_KEY))?.id || 'mar';
+/** Gama que se ve: la elegida si se puede usar; si no, la de serie (sin borrar la elección). */
+export const getColors = () => has('colores') ? chosenColors() : 'mar';
 
 /** Modo que se ve con lo elegido. */
-export const resolveMode = (t = getTheme()) => t === 'sistema' ? (sysDark.matches ? 'oscuro' : 'claro') : t;
+export const resolveMode = (v = getTheme()) => v === 'sistema' ? (sysDark.matches ? 'oscuro' : 'claro') : v;
 
-export function applyTheme(t = getTheme()) {
-  const root = document.documentElement, mode = resolveMode(t);
-  if (t === 'sistema') delete root.dataset.tema; else root.dataset.tema = t;
+export function applyTheme(v = getTheme()) {
+  const root = document.documentElement, mode = resolveMode(v), c = getColors();
+  if (v === 'sistema') delete root.dataset.tema; else root.dataset.tema = v;
+  if (c === 'mar') delete root.dataset.colores; else root.dataset.colores = c;
   root.dataset.modo = mode;
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', BAR[mode]);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', mode === 'oscuro' ? DARK_BAR : COLORS.find(x => x.id === c).claro);
 }
 
-export function setTheme(t) {
-  if (!THEMES.some(x => x.id === t)) return;
-  try { if (t === 'sistema') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, t); } catch { /* sin almacenamiento: vale para esta sesión */ }
-  applyTheme(t);
+export function setTheme(v) {
+  if (!THEMES.some(x => x.id === v)) return;
+  put(THEME_KEY, v === 'sistema' ? '' : v);
+  applyTheme(v);
+}
+
+/** Elige gama. false si es de apoyo y este móvil no tiene código (no cambia nada). */
+export function setColors(id) {
+  if (!COLORS.some(x => x.id === id) || (id !== 'mar' && !has('colores'))) return false;
+  put(COLORS_KEY, id === 'mar' ? '' : id);
+  applyTheme();
+  return true;
 }
 
 /** Aplica el modo y sigue los cambios del sistema (p. ej. el modo oscuro automático al anochecer). */

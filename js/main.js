@@ -37,7 +37,9 @@ import {openFeedback} from './feedback.js';
 import {refreshTour, tourActive, startTour} from './tour.js';
 import {html} from './html.js';
 import {t, translateDom} from './i18n.js';
-import {initTheme} from './theme.js';
+import {initTheme, applyTheme} from './theme.js';
+import {initApoyo} from './apoyo.js';
+import {supportFoot, linkCode} from './apoyoui.js';
 import {catchGlobal, logError} from './errors.js';
 import {persist} from './store.js';
 
@@ -62,6 +64,7 @@ function draw() {
   foldNotes($('#main'));
   hideBlocks($('#main'), name); // después de plegar las notas: pliegue y nota son un solo elemento
   foldBlocks($('#main'), name); // bloques con título: ▸ para desplegar (los ocultos siguen ocultos)
+  $('#main').insertAdjacentHTML('beforeend', String(supportFoot(name))); // después de plegar: que no caiga dentro de un bloque
   v.after?.();
   if (changed) scrollTo(0, 0); // otra pantalla: se abre arriba; al repintar la misma, se queda donde estaba
   refreshTour();
@@ -126,7 +129,7 @@ async function start() {
   main.addEventListener('submit', dispatch('submit', 'data-sub'));
   $('#scnSel').addEventListener('change', e => { S.active = e.target.value; commit(); });
   history.scrollRestoration = 'manual'; // también con «atrás»: cada pantalla se abre arriba
-  window.addEventListener('hashchange', render);
+  window.addEventListener('hashchange', async () => { if (!await linkCode()) render(); }); // #apoyo=código lleva a Ajustes
   window.addEventListener('online', () => updateAll(false, render));
   window.addEventListener('offline', render);
   labelStackedTables();
@@ -164,7 +167,8 @@ async function start() {
     if (canInstall()) { if (await promptInstall() === 'accepted') toast(t('app.installing')); return; }
     goTo('ajustes', 'instalar');
   });
-  render();
+  if (await initApoyo()) applyTheme(); // el código de apoyo guardado, comprobado en el móvil (sin conexión)
+  if (!await linkCode()) render();
   if (navigator.onLine) updateAll(false, render);
 }
 catchGlobal();

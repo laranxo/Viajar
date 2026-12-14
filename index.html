@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="app.css">
-<script>/* Igual que applyTheme() de js/theme.js, antes de pintar */try{var t=localStorage.getItem('xo.tema'),m=t==='claro'||t==='oscuro'?t:matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro';if(m===t)document.documentElement.dataset.tema=t;document.documentElement.dataset.modo=m;document.querySelector('meta[name=theme-color]').content=m==='oscuro'?'#0f1113':'#0e7c86'}catch(e){}</script>
+<script>/* Igual que applyTheme() de js/theme.js, antes de pintar (la gama de apoyo la comprueba luego js/apoyo.js) */try{var r=document.documentElement,t=localStorage.getItem('xo.tema'),m=t==='claro'||t==='oscuro'?t:matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro',c={desierto:'#b4532a',bosque:'#2f6f4e',atlas:'#3949ab'},k=localStorage.getItem('xo.colores');if(m===t)r.dataset.tema=t;if(c[k])r.dataset.colores=k;r.dataset.modo=m;document.querySelector('meta[name=theme-color]').content=m==='oscuro'?'#0f1113':c[k]||'#0e7c86'}catch(e){}</script>
 </head>
 <body>
 <header id="top">

@@ -1,9 +1,15 @@
-:root{color-scheme:light dark;--bg:light-dark(#eef3f6,#0f1113);--card:light-dark(#fff,#181b1f);--ink:light-dark(#14212b,#e9ecef);--mut:light-dark(#62717d,#8b939c);--line:light-dark(#e3e9ee,#2a2f35);--acc:light-dark(#0e7c86,#ffb020);--on-acc:light-dark(#fff,#111);--acc2:light-dark(#c0611f,#4fd1a5);--bad:light-dark(#b3261e,#ff5a4f);--warn:light-dark(#b7791f,#ffb020);--ok:light-dark(#2e7d4f,#3ddc84);--sea:light-dark(#d6ecf2,#0e1a22);--land:light-dark(#f3efe6,#1b1e22);--vis:light-dark(#f2c99e,#6b4a2c);--hdr-ink:light-dark(#fff,#e9ecef);--hdr-mut:light-dark(#cfe9ec,#8b939c);--hdr-on-bg:light-dark(#fff,#ffb020);--hdr-on:light-dark(#0b5563,#111);--soft:light-dark(#eef3f6,#1f2328)}
+:root{color-scheme:light dark;--bg:light-dark(#eef3f6,#0f1113);--card:light-dark(#fff,#181b1f);--ink:light-dark(#14212b,#e9ecef);--mut:light-dark(#62717d,#8b939c);--line:light-dark(#e3e9ee,#2a2f35);--acc:light-dark(var(--acc-l),var(--acc-d));--on-acc:light-dark(#fff,#111);--acc2:light-dark(#c0611f,#4fd1a5);--bad:light-dark(#b3261e,#ff5a4f);--warn:light-dark(#b7791f,#ffb020);--ok:light-dark(#2e7d4f,#3ddc84);--sea:light-dark(#d6ecf2,#0e1a22);--land:light-dark(#f3efe6,#1b1e22);--vis:light-dark(#f2c99e,#6b4a2c);--hdr-ink:light-dark(#fff,#e9ecef);--hdr-mut:light-dark(var(--acc-pale),#8b939c);--hdr-on-bg:light-dark(#fff,var(--acc-d));--hdr-on:light-dark(var(--acc-deep),#111);--soft:light-dark(#eef3f6,#1f2328)}
+/* Gamas de colores (Ajustes › Apariencia; data-colores lo pone js/theme.js, mismos colores que COLORS). acc-l y acc-d: acento
+   en claro y en oscuro; deep, hi, soft y pale: más oscuro, más vivo, fondo suave y texto claro sobre la cabecera (modo claro). */
+:root{--acc-l:#0e7c86;--acc-d:#ffb020;--acc-deep:#0b5563;--acc-hi:#11a3a0;--acc-soft:#e3f3f4;--acc-pale:#cfe9ec}
+:root[data-colores=desierto]{--acc-l:#b4532a;--acc-d:#ff8a4c;--acc-deep:#7a3418;--acc-hi:#d9773f;--acc-soft:#f8e6da;--acc-pale:#f6d9c6}
+:root[data-colores=bosque]{--acc-l:#2f6f4e;--acc-d:#5ad48f;--acc-deep:#1d4a33;--acc-hi:#46a36b;--acc-soft:#e1f1e6;--acc-pale:#cde8d6}
+:root[data-colores=atlas]{--acc-l:#3949ab;--acc-d:#8fa8ff;--acc-deep:#26317a;--acc-hi:#5c6bc0;--acc-soft:#e6e8f6;--acc-pale:#d3d8f3}
 *{box-sizing:border-box;min-width:0}
 /* al saltar a un campo o enlace, que no quede bajo la barra de estado, las pestañas de arriba ni el menú de abajo */
 html{scroll-padding:calc(56px + env(safe-area-inset-top)) 0 calc(80px + env(safe-area-inset-bottom))}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-header{background:linear-gradient(135deg,#0e7c86,#0b5563);color:var(--hdr-ink)}
+header{background:linear-gradient(135deg,var(--acc-l),var(--acc-deep));color:var(--hdr-ink)}
 /* Zona segura (muesca, isla y barra de inicio del iPhone; en Android con pantalla completa): viewport-fit=cover en
    index.html deja la página bajo la barra de estado; la cabecera se aparta y body::before tapa esa franja al desplazar. */
 header{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
@@ -12,7 +18,7 @@ header{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-ar
 header{position:sticky;top:0;z-index:1050;transition:transform .2s ease-out}
 header.oculta{transform:translateY(-100%)}
 @media(prefers-reduced-motion:reduce){header{transition:none}}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:#0e7c86;z-index:1100}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--acc-l);z-index:1100}
 :root[data-modo=oscuro] body::before{background:#0f1113}
 .bar{display:flex;gap:10px;align-items:center;padding:8px 14px}
 .tit{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex:none}
@@ -252,15 +258,15 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
 .seg>button{border:0;background:transparent;min-height:40px;padding:6px 4px;font-size:14px}
 .seg>button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);font-weight:600}
 :where(:root:not([data-modo=oscuro])){
-  header{border-radius:0 0 18px 18px;box-shadow:0 4px 14px rgb(11 85 99/.25)}
+  header{border-radius:0 0 18px 18px;box-shadow:0 4px 14px color-mix(in srgb,var(--acc-deep) 25%,transparent)}
   #tabs{padding-bottom:10px}
   #tabs a{border-radius:999px}
   .card,.kpi{border:0;border-radius:16px;box-shadow:0 1px 2px rgb(20 33 43/.06),0 4px 14px rgb(20 33 43/.06)}
-  .kpi b{color:#0b5563;font-weight:800;letter-spacing:-.5px}
-  .kpis>.kpi:first-child{background:linear-gradient(135deg,#0e7c86,#11a3a0)}
+  .kpi b{color:var(--acc-deep);font-weight:800;letter-spacing:-.5px}
+  .kpis>.kpi:first-child{background:linear-gradient(135deg,var(--acc-l),var(--acc-hi))}
   .kpis>.kpi:first-child b,.kpis>.kpi:first-child span{color:#fff}
   button,.btn{border:0;border-radius:12px;background:var(--soft)}
-  button.pri,a.btn.pri{box-shadow:0 3px 10px rgb(14 124 134/.35)}
+  button.pri,a.btn.pri{box-shadow:0 3px 10px color-mix(in srgb,var(--acc-l) 35%,transparent)}
   .chips .chip,.seg>button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgb(20 33 43/.12)}
   .chips .chip{border-radius:14px}
   input,select,textarea{border-radius:12px;background:#f5f8fa}
@@ -269,7 +275,7 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
   .warn.bad{box-shadow:inset 4px 0 0 var(--bad)}.warn.info{box-shadow:inset 4px 0 0 var(--acc2)}
   #secs{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));padding:0;border:0;border-radius:20px;box-shadow:0 6px 24px rgb(20 33 43/.18)}
   #secs a{border-radius:16px;margin:4px 2px}
-  #secs a.on{background:#e3f3f4;color:#0b5563}
+  #secs a.on{background:var(--acc-soft);color:var(--acc-deep)}
   body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
   body.larga{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
   #jump{bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -277,7 +283,7 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
 }
 :where(:root[data-modo=oscuro]){
   header{background:#0f1113;border-bottom:1px solid var(--line)}
-  .brand{text-transform:uppercase;letter-spacing:1.5px;font-size:15px;color:#ffb020}
+  .brand{text-transform:uppercase;letter-spacing:1.5px;font-size:15px;color:var(--acc)}
   #tabs a{border-radius:6px;text-transform:uppercase;letter-spacing:.8px;font-weight:600;font-size:clamp(10.5px,3.2vw,13px)}
   h1{text-transform:uppercase;letter-spacing:1px;font-size:20px;color:var(--mut);font-weight:600}
   h2{text-transform:uppercase;letter-spacing:1.2px;font-size:15px;color:var(--acc)}
@@ -344,3 +350,8 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 .mc b{font-weight:600;font-size:11px;color:var(--mut)}
 .mc.l1{background:color-mix(in srgb,var(--warn) 25%,transparent)}
 .mc.l2{background:color-mix(in srgb,var(--bad) 28%,transparent)}
+/* Apoya Viajar (js/apoyoui.js): muestra de color de cada gama y línea ☕ al pie de cada pantalla, discreta y sin fijar */
+.seg .sw{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--sw);margin-right:5px;vertical-align:-.05em}
+.apoyo-pie{margin:24px 0 4px;text-align:center}
+.apoyo-pie button{margin-left:6px}
+.apoyo-pie button.x{background:transparent;border:0;box-shadow:none;color:var(--mut)}

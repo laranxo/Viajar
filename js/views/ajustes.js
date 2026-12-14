@@ -24,6 +24,7 @@ import {MAPS_URL, RELIEF_URL} from '../basemap.js';
 import {catsSection} from '../catsui.js';
 import {menuCard} from '../menu.js';
 import {openChangelog} from '../changelog.js';
+import {colorsSeg, supportCard, thanksLine} from '../apoyoui.js';
 
 /** Licencia del código (LICENSE.md del repositorio). */
 const LICENSE = {url: 'https://github.com/laranxo/viajar/blob/main/LICENSE.md', name: 'PolyForm Noncommercial 1.0.0'}; // i18n: no (nombre propio)
@@ -46,6 +47,7 @@ export function view() {
   return html`<h1>${t('set.title')}</h1>
   <h2>${t('set.look')} ${hq('ajustes.apariencia')}</h2>
   <div class="seg" role="group" aria-label="${t('set.mode')}">${THEMES.map(t => html`<button data-act="theme" data-v="${t.id}" aria-pressed="${t.id === getTheme()}">${t.label}</button>`)}</div>
+  ${colorsSeg()}
   ${menuCard()}
   <h2>${t('set.calc')} ${hq('ajustes.calculos')}</h2>
   <div class="card row">
@@ -81,10 +83,12 @@ export function view() {
     : canInstall() ? html`<p>${t('set.canInstall')}</p><button class="pri" data-act="install">${t('set.installBtn')}</button>`
     : html`<p>${th('set.android', {app: b(t('set.andApp')), short: b(t('set.andShort')), inst: b(t('set.andInstall'))})}</p>
       <p class="small muted">${t('set.andNote')}</p>`}</div>
+  ${supportCard()}
   <h2 id="acerca">${t('set.about')} ${hq('ajustes.acerca')}</h2>
   <div class="card"><p>${APP} <b>${VERSION}</b>${updateReady() ? th('set.newVer', {v: html`<b>${pendingVersion() || t('set.ready')}</b>`}) : ''}.</p>
     <div class="row">${updateReady() ? html`<button class="pri" data-act="appUpdate">${t('set.appUpdate')}</button>` : ''}<button data-act="appCheck">${t('set.appCheck')}</button><button data-act="appNews">${t('news.title')}</button></div>
     <p class="small muted">${t('set.aboutNote')}</p>
+    ${thanksLine()}
     <p class="small muted">${th('set.license', {lic: link(LICENSE.url, LICENSE.name)})}</p>
     <div class="row">${feedbackBtn(t('set.suggest'), 'idea', '', '')}</div></div>`;
 }
