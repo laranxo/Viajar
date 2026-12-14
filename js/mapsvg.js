@@ -2,6 +2,7 @@
 import {S} from './model.js';
 import {cachedRoute} from './geo.js';
 import {esc} from './util.js';
+import {t} from './i18n.js';
 
 let world = null;
 export async function loadWorld() {
@@ -59,7 +60,9 @@ export function profileSvg(st, label) {
   const side = x => x < st.km * .15 ? 'start' : x > st.km * .85 ? 'end' : 'middle';
   const tops = st.climbs.map(c => `<circle cx="${X(c.to)}" cy="${Y(c.top)}" r="3" fill="var(--acc2)"/>${mark(c.to, c.top, side(c.to))}`);
   if (!st.climbs.some(c => Math.abs(c.top - st.top) < 1)) tops.push(mark(st.topAt, st.top, side(st.topAt)));
+  // la cota mínima va arriba, en la esquina donde el perfil queda más bajo, para que la línea no la tape
+  const edge = f => Math.max(...st.s.filter((_, i) => f(st.x[i])), lo), left = edge(x => x <= st.km * .15) <= edge(x => x >= st.km * .85);
   return `<svg class="profile" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">`
     + `<path d="M0,${H} L${pts.join(' L')} L${W},${H} Z" fill="var(--vis)" stroke="var(--acc)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`
-    + `<text x="4" y="${H - 6}" font-size="11" fill="var(--mut)">${Math.round(lo)} m</text>${tops.join('')}</svg>`;
+    + `<text x="${left ? 4 : W - 4}" y="12" font-size="11" text-anchor="${left ? 'start' : 'end'}" fill="var(--mut)">${esc(t('relief.low', {m: Math.round(lo)}))}</text>${tops.join('')}</svg>`;
 }

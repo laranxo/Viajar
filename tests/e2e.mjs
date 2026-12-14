@@ -962,6 +962,8 @@ try {
     });
     const before = await page.evaluate(async () => { const M = await import('./js/model.js'), sc = M.scn(); const old = structuredClone(sc.legs);
       sc.legs = [{a: 'RAK', b: 'OZZ', terrain: 'montana', km: null, toll: null, ferryEur: null}]; delete M.S.live.osrm['RAK>OZZ']; delete M.S.live.osrm['OZZ>RAK']; return old; });
+    // las descargas de alturas de las pruebas anteriores (sin red) cuentan para el límite por minuto: aquí no se espera
+    await page.evaluate(async () => { (await import('./js/online.js')).ELEVATION_LIMIT.perMin = 1e6; });
     await go('ruta');
     assert.match(await page.textContent('main'), /Aún no hay perfil de altura/);
     await page.click('[data-act=legsReal]');

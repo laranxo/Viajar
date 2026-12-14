@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import {fresh, scenario} from './helpers.mjs';
 import {S} from '../js/model.js';
 import {compute} from '../js/calc.js';
-import {sampleLine, profileStats, reliefEffect, vehicleMass, climbSpeed, legRelief, reliefWarnings, reliefAhead, needsRelief, STEP_KM, BASE_M_KM} from '../js/relief.js';
-import {elevations, updateLegs} from '../js/online.js';
+import {sampleLine, profileStats, reliefEffect, vehicleMass, climbSpeed, legRelief, reliefWarnings, reliefAhead, needsRelief, stepFor, MAX_POINTS, STEP_KM, BASE_M_KM} from '../js/relief.js';
+import {elevations, updateLegs, ELEVATION_LIMIT} from '../js/online.js';
 
 /** Perfil sintético: llano 10 km, sube 1.000 m en 10 km (10 %), baja 1.000 m en 12 km. Una altura cada 250 m. */
 const PASS = (() => {
@@ -14,6 +14,7 @@ const PASS = (() => {
   for (let k = 0; k <= 32; k += STEP_KM) z.push(k <= 10 ? 500 : k <= 20 ? 500 + (k - 10) * 100 : Math.max(500, 1500 - (k - 20) * 1000 / 12));
   return {z: z.map(Math.round), step: STEP_KM, km: 32, src: 'open-meteo', date: '2027-01-01'};
 })();
+globalThis.location ??= {href: 'http://localhost/'}; // netlog anota el servidor de los fallos
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} frente a ${b}`);
 
 test('muestrea el trazado cada 250 m con el principio y el final', () => {
@@ -103,7 +104,15 @@ test('qué tramos piden perfil: sin trazado, sin relieve o con fallo de otro dí
   assert.equal(needsRelief(l, {km: 1}, 'd'), true);
   assert.equal(needsRelief(l, {km: 1, relief: {failed: 'd'}}, 'd'), false);
   assert.equal(needsRelief(l, {km: 1, relief: {failed: 'c'}}, 'd'), true);
+  assert.equal(needsRelief(l, {km: 1, relief: {failed: 'd'}}, 'd', true), true, 'el botón reintenta los fallos de hoy');
   assert.equal(needsRelief(l, {km: 1, relief: PASS}, 'd'), false);
+  assert.equal(needsRelief(l, {km: 1, relief: PASS}, 'd', true), false);
+});
+
+test('paso de muestreo: cada 250 m y más largo en tramos largos, sin pasar de MAX_POINTS', () => {
+  assert.equal(stepFor(30), STEP_KM); assert.equal(stepFor(100), STEP_KM); assert.equal(stepFor(null), STEP_KM);
+  assert.equal(stepFor(196), 0.5); assert.equal(stepFor(450), 1.25);
+  for (const km of [101, 333, 800, 1500]) assert.ok(km / stepFor(km) <= MAX_POINTS, `${km} km`);
 });
 
 /** fetch simulado: OSRM con un trazado recto, Open-Meteo (o su fallo) y OpenTopoData. */
@@ -114,7 +123,7 @@ function fakeNet({meteo = true} = {}) {
     const json = o => ({ok: true, status: 200, json: async () => o});
     if (url.includes('router.project-osrm.org')) return json({routes: [{distance: 30000, duration: 1800, geometry: {coordinates: [[-8, 31.6], [-7.9, 31.4], [-7.7, 31.5]]}}]});
     const n = (new URL(url).searchParams.get('latitude') || new URL(url).searchParams.get('locations').replace(/\|/g, ',')).split(',').length / (url.includes('opentopodata') ? 2 : 1);
-    if (url.includes('open-meteo')) return meteo ? json({elevation: Array.from({length: n}, (_, i) => 400 + i)}) : {ok: false, status: 429, json: async () => ({})};
+    if (url.includes('open-meteo')) return meteo === true || (meteo === 'busy' && calls.filter(u => u.includes('open-meteo')).length > 1) ? json({elevation: Array.from({length: n}, (_, i) => 400 + i)}) : {ok: false, status: meteo === 'busy' ? 429 : 503, json: async () => ({})};
     if (url.includes('opentopodata')) return json({results: Array.from({length: n}, () => ({elevation: 700.4}))});
     throw new Error('sin red: ' + url);
   };
@@ -131,7 +140,25 @@ test('alturas de 100 en 100 de Open-Meteo y, si falla, de OpenTopoData', async (
   const b = await elevations(pts.slice(0, 5));
   assert.equal(b.src, 'opentopodata'); assert.deepEqual(b.z, [700, 700, 700, 700, 700]);
   assert.match(calls[1], /opentopodata\.org\/v1\/srtm90m\?locations=31,-7\|31\.001,-7/);
-  assert.equal(S.live.net.relief.ok, true);
+  assert.equal(S.live.net.relief.ok, false, 'cada fuente en su línea del estado de las conexiones'); assert.equal(S.live.net.reliefAlt.ok, true);
+});
+
+test('alturas sin pasarse: espera si van muchos puntos en un minuto y tras un 429 lo vuelve a intentar', async () => {
+  fresh();
+  const keep = {...ELEVATION_LIMIT}, waits = [];
+  Object.assign(ELEVATION_LIMIT, {perMin: 150, minute: 1500});
+  try {
+    const pts = Array.from({length: 200}, (_, i) => ({lat: 31 + i / 1000, lon: -7}));
+    fakeNet();
+    assert.equal((await elevations(pts, s => waits.push(s))).z.length, 200);
+    assert.equal(waits.length, 1, 'el segundo centenar espera al minuto siguiente');
+    const calls = fakeNet({meteo: 'busy'});
+    const r = await elevations(pts.slice(0, 5));
+    assert.equal(r.src, 'open-meteo', 'tras esperar, Open-Meteo contesta');
+    assert.equal(calls.filter(u => u.includes('open-meteo')).length, 2); assert.ok(!calls.some(u => u.includes('opentopodata')));
+    globalThis.fetch = async () => ({ok: false, status: 503});
+    await assert.rejects(elevations(pts.slice(0, 5)), /open-meteo: HTTP 503; opentopodata: HTTP 503/, 'el error dice el motivo de cada fuente');
+  } finally { Object.assign(ELEVATION_LIMIT, keep); }
 });
 
 test('Calcular km reales trae también el perfil y no repite un tramo que ya lo tiene', async () => {
@@ -156,8 +183,10 @@ test('Calcular km reales trae también el perfil y no repite un tramo que ya lo 
   delete S.live.osrm['RAK>OZZ'].relief;
   globalThis.fetch = async url => url.includes('osrm') ? {ok: true, json: async () => ({routes: [{distance: 1000, duration: 60, geometry: {coordinates: [[-8, 31.6], [-7.99, 31.6]]}}]})} : {ok: false, status: 500};
   await updateLegs(sc);
-  assert.ok(S.live.osrm['RAK>OZZ'].relief.failed);
+  assert.ok(S.live.osrm['RAK>OZZ'].relief.failed); assert.match(S.live.osrm['RAK>OZZ'].relief.why, /HTTP 500/);
   calls = fakeNet(); await updateLegs(sc); assert.equal(calls.length, 0);
+  // el botón «Calcular km reales» sí lo reintenta en el día
+  calls = fakeNet(); await updateLegs(sc, null, {retry: true}); assert.ok(S.live.osrm['RAK>OZZ'].relief.z.length);
 });
 
 test('se ve en Ruta (cifras, perfil y fuente), en el Panel y en En ruta', async () => {
