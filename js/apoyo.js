@@ -23,7 +23,9 @@ const GRANTS = {apoyo: ['apoyo'], pro: ['apoyo', 'pro']};
 /** Personas que apoyan y aceptaron salir en Ajustes › Acerca de › «Gracias a». Solo con su permiso. */
 export const SUPPORTERS = [];
 
-const KEY = {code: 'xo.apoyo', author: 'xo.apoyo.autor', foot: 'xo.apoyo.pie'}; // i18n: no (claves de almacenamiento)
+const KEY = {code: 'xo.apoyo', author: 'xo.apoyo.autor'}; // i18n: no (claves de almacenamiento)
+/** La ✕ de la línea ☕ guardaba aquí que se quitó; ya no se puede quitar (Manu, 2026-12-14) y se borra al abrir. */
+const OLD_FOOT = 'xo.apoyo.pie'; // i18n: no (clave de almacenamiento)
 const ALG = {name: 'ECDSA', namedCurve: 'P-256'}, SIG = {name: 'ECDSA', hash: 'SHA-256'}; // i18n: no (algoritmo)
 const MAX_NAME = 40;
 
@@ -92,6 +94,7 @@ async function authorKey(text) {
 
 /** Comprueba lo guardado y quita lo que no valga. true si cambió algo (hay que repintar). */
 export async function initApoyo() {
+  put(OLD_FOOT, '');
   let changed = false;
   if (code && !await verifyCode(code)) { code = ''; put(KEY.code, ''); changed = true; }
   if (author && !await authorKey(author)) { author = ''; put(KEY.author, ''); changed = true; }
@@ -125,13 +128,10 @@ export const makeCode = opts => author ? signCode(opts, JSON.parse(author)) : Pr
 /** Enlace que abre la app y aplica el código. */
 export const codeLink = (c, base = location.origin + location.pathname) => `${base}#apoyo=${c}`;
 
-/** Línea ☕ al pie de las pantallas: se quita con su ✕ y vuelve desde Ajustes › Apoya Viajar. */
-export const footHidden = () => get(KEY.foot) === 'no';
-export const setFootHidden = hide => put(KEY.foot, hide ? 'no' : '');
-/** Si se ofrece la donación fuera de Ajustes: hay dónde donar, no la quitaste y este móvil no apoya ya. */
-export const offerSupport = () => !!DONATE.url && !footHidden() && !supporter() && !isAuthor();
+/** Si se ofrece la donación fuera de Ajustes: hay dónde donar y este móvil no apoya ya. No se puede quitar (Manu, 2026-12-14). */
+export const offerSupport = () => !!DONATE.url && !supporter() && !isAuthor();
 
-/** Línea ☕ para ventanas (Novedades), fuera de #main (la de las pantallas está en js/apoyoui.js): enlace directo, sin ✕ (se quita desde el pie o Ajustes). */
+/** Línea ☕ para ventanas (Novedades), fuera de #main (la de las pantallas está en js/apoyoui.js): enlace directo. */
 export function supportLink() {
   if (!offerSupport()) return '';
   return html`<p class="apoyo-pie small muted">☕ ${t('apoyo.foot')} <a href="${DONATE.url}" target="_blank" rel="noopener">${t('apoyo.footBtn')}</a></p>`;

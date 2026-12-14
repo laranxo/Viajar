@@ -1232,7 +1232,7 @@ try {
     const code = (await readFile(join(ROOT, 'tests/fixtures/codigo-apoyo.txt'), 'utf8')).trim();
     const colores = () => page.evaluate(() => document.documentElement.dataset.colores || 'mar');
     await go('ajustes');
-    await page.evaluate(async () => { const a = await import('./js/apoyo.js'); a.forget(); a.setFootHidden(false); localStorage.removeItem('xo.colores'); a.DONATE.url = 'https://example.org/cafe'; a.DONATE.name = 'Prueba'; });
+    await page.evaluate(async () => { const a = await import('./js/apoyo.js'); a.forget(); localStorage.removeItem('xo.colores'); a.DONATE.url = 'https://example.org/cafe'; a.DONATE.name = 'Prueba'; });
     // sin código: las gamas de apoyo no salen ni se anuncian (hasta tenerlo todo preparado) y se ve Mar
     await go('panel'); await go('ajustes');
     assert.equal(await page.locator('[data-act=colors]').count(), 0);
@@ -1250,11 +1250,12 @@ try {
     await page.click('.apoyo-pie [data-act=donate]'); await page.waitForTimeout(200);
     assert.match(await page.textContent('#toast'), /Sin conexión/);
     await page.context().setOffline(false);
-    // ✕ la quita en todas las pantallas
-    await page.click('.apoyo-pie [data-act=apoyoPieNo]'); await page.waitForTimeout(200);
+    // no se puede quitar: sin ✕ ni casilla, y si un móvil la tenía quitada (versión anterior), vuelve a salir
+    await page.evaluate(() => localStorage.setItem('xo.apoyo.pie', 'no')); await page.reload(); await page.waitForTimeout(800);
     await go('panel');
-    assert.equal(await page.locator('.apoyo-pie').count(), 0);
-    await page.evaluate(async () => (await import('./js/apoyo.js')).setFootHidden(false));
+    assert.equal(await page.locator('#main > .apoyo-pie').count(), 1);
+    assert.equal(await page.evaluate(() => localStorage.getItem('xo.apoyo.pie')), null);
+    assert.equal(await page.locator('.apoyo-pie button').count(), 1, 'solo «Invitar a un café»');
     // el enlace del autor aplica el código, lleva a Ajustes y desbloquea los colores; al volver a abrir siguen
     await page.goto(URL0 + '#apoyo=' + code); await page.waitForFunction(() => location.hash === '#ajustes', null, {timeout: 5000});
     await page.waitForSelector('#apoyo ~ .card', {timeout: 5000});
@@ -1274,7 +1275,7 @@ try {
     await page.click('[data-act=apoyoForget]'); await page.waitForTimeout(200);
     assert.equal(await colores(), 'mar');
     assert.equal(await page.evaluate(() => localStorage.getItem('xo.colores')), 'desierto');
-    await page.evaluate(() => { localStorage.removeItem('xo.colores'); localStorage.removeItem('xo.apoyo.pie'); });
+    await page.evaluate(() => { localStorage.removeItem('xo.colores'); });
   });
 
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
