@@ -65,9 +65,9 @@ page.on('pageerror', e => errors.push(e.message));
 const go = async hash => { await page.goto(URL0 + '#' + hash); await page.waitForTimeout(500); };
 // Las pruebas tocan lo que hay dentro de los bloques: se despliegan solos al pintarse (queda recordado, como si el
 // usuario los abriera). La prueba de los bloques plegables (js/fold.js) lo apaga con keepOpen(false) para verlos como salen.
-await page.addInitScript(() => new MutationObserver(() => {
+await page.addInitScript(() => { if (window === top && location.protocol === 'http:') new MutationObserver(() => {
   if (sessionStorage.e2eFolds !== 'no') document.querySelectorAll('main .fold-h:not(.fold-open) > .fold-b').forEach(b => b.click());
-}).observe(document, {childList: true, subtree: true}));
+}).observe(document, {childList: true, subtree: true}); });
 const keepOpen = on => page.evaluate(on => { sessionStorage.e2eFolds = on ? '' : 'no'; }, on);
 // ONLY=texto npm run e2e corre solo las pruebas cuyo nombre lo contiene (para repetir las que fallan)
 const ok = (name, fn) => process.env.ONLY && !process.env.ONLY.split('|').some(x => name.includes(x)) ? Promise.resolve() : fn().then(() => console.log('✓', name), e => { console.log('✗', name, '\n ', e.message); process.exitCode = 1; });
