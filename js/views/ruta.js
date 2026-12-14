@@ -6,7 +6,7 @@ import {S, DB, TERRAINS, scn, cname, newScenario} from '../model.js';
 import {compute} from '../calc.js';
 import {legKm, cachedRoute} from '../geo.js';
 import {updateLegs} from '../online.js';
-import {placeOptions, options, countryOptions, kpi, link} from '../components.js';
+import {placeOptions, options, countryOptions, kpi, link, actionBar} from '../components.js';
 import {checkLatLon} from '../valid.js';
 import {on, commit} from '../events.js';
 import {$, toast, uid, fmt, fdate, list, days} from '../util.js';
@@ -99,15 +99,12 @@ function stagesView(R) {
 
 const NUM_FIELDS = ['km', 'toll', 'ferryEur', 'nights'];
 
-/**
- * Encima de la tabla, para no tener que bajar hasta el final con muchos tramos: cuántos tramos tienen ya km reales
- * por carretera y el botón que los calcula.
- */
+/** Encima de la tabla: cuántos tramos tienen ya km reales por carretera y el botón que los calcula. */
 function realBar(sc) {
   const src = sc.legs.filter(l => l.terrain !== 'ferry').map(l => legKm(l).src);
   const n = src.length, real = src.filter(x => x === 'osrm').length, est = src.filter(x => x === 'estimado').length;
-  return html`<div class="row legbar"><span class="small muted">${t('ruta.realCount', {real, n})}${est ? ' · ' + t('ruta.estCount', {n: est}) : ''}</span>
-    <button class="pri" data-act="legsReal">${t('ruta.real')}</button></div>`;
+  return actionBar(t('ruta.realCount', {real, n}) + (est ? ' · ' + t('ruta.estCount', {n: est}) : ''),
+    html`<button class="pri" data-act="legsReal">${t('ruta.real')}</button>`);
 }
 
 export function view() {

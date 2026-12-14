@@ -384,6 +384,9 @@ try {
     for (const sel of ['[data-act=probe]', '[data-act=backupDownload]', '[data-ch=backupRestore]', '[data-ch=orsKey]', '[data-s=fxMode]', '[data-s=defFuelEur]', '[data-act=appCheck]', '[data-act=theme]'])
       assert.ok(await page.locator(sel).count() >= 1, sel);
     assert.match(await page.textContent('main'), /Servicios en línea/);
+    // Los botones de un bloque van debajo de su título, antes de la tabla o la lista (actionBar)
+    assert.ok(await page.evaluate(() => { const b = document.querySelector('[data-act=probe]'), tb = b.closest('details').querySelector('table');
+      return b.closest('.actbar') && !!(b.compareDocumentPosition(tb) & Node.DOCUMENT_POSITION_FOLLOWING); }), 'Probar conexiones encima de la tabla');
     await page.fill('[data-s=defFood]', '15'); await page.dispatchEvent('[data-s=defFood]', 'change'); await page.waitForTimeout(200);
     assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.defFood), 15);
     for (const t of ['datos', 'presupuesto', 'combustible', 'mapa']) {
@@ -1074,9 +1077,9 @@ try {
     assert.match(await page.textContent('main'), /Aún no hay perfil de altura/);
     // el botón va encima de la tabla de tramos, con la cuenta, para no tener que bajar al final con muchos tramos
     assert.ok(await page.evaluate(() => !!(document.querySelector('[data-act=legsReal]').compareDocumentPosition(document.querySelector('table.legs')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'botón encima de los tramos');
-    assert.match(await page.textContent('main .legbar'), /0 de 1 tramo con km reales por carretera · 1 estimado/);
+    assert.match(await page.textContent('main .actbar'), /0 de 1 tramo con km reales por carretera · 1 estimado/);
     await page.click('[data-act=legsReal]');
-    await page.waitForFunction(() => /1 de 1 tramo con km reales/.test(document.querySelector('main .legbar')?.textContent), null, {timeout: 15000});
+    await page.waitForFunction(() => /1 de 1 tramo con km reales/.test(document.querySelector('main .actbar')?.textContent), null, {timeout: 15000});
     await page.waitForSelector('main details.card summary:has-text("Marrakech → Ouarzazate")', {timeout: 15000});
     const main = await page.textContent('main');
     assert.match(main, /↗ 1[67]\d\d m/, 'subida acumulada');

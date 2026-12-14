@@ -3,7 +3,7 @@
 // la deja descargada pero no la usa hasta que el usuario dice que sí (applyUpdate).
 
 /** Versión de la app. Debe coincidir con package.json y con VERSION de sw.js (lo comprueba npm test). */
-export const VERSION = '2.151.0';
+export const VERSION = '2.152.0';
 
 let deferred = null;
 const listeners = new Set();
