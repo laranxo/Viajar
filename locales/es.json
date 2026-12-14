@@ -174,6 +174,8 @@
   "u.yes": "Sí",
   "u.no": "No",
   "u.more": "más",
+  "fold.open": "Desplegar el bloque",
+  "fold.close": "Plegar el bloque",
   "st.confirmado": "confirmado",
   "st.estimado": "estimado",
   "st.pendiente": "pendiente",

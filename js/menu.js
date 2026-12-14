@@ -5,6 +5,7 @@
 import {html} from './html.js';
 import {t} from './i18n.js';
 import {hq, item} from './helpitems.js';
+import {foldParts} from './fold.js';
 import {S} from './model.js';
 import {on, commit} from './events.js';
 import {SECTIONS, HEADER, tabLabel, secLabel} from './nav.js';
@@ -74,11 +75,8 @@ export function blockEls(btn, root) {
   const h = btn.closest('summary, h2, h3, h4'); // i18n: no (selector)
   if (btn.classList.contains('corner') || !h) return [btn.parentElement];
   if (h.tagName === 'SUMMARY') return [h.parentElement];
-  const box = h.parentElement;
-  if (box !== root && h === box.firstElementChild) return [box];
-  const lvl = +h.tagName[1], out = [h];
-  for (let n = h.nextElementSibling; n && !(/^H[1-4]$/.test(n.tagName) && +n.tagName[1] <= lvl) && !n.querySelector('.hq'); n = n.nextElementSibling) out.push(n);
-  return out;
+  const p = foldParts(btn, root); // el mismo bloque que se pliega con su título (js/fold.js)
+  return p.box ? [p.box] : [p.head, ...p.body];
 }
 
 /** Esconde en la pantalla pintada los bloques ocultos y, al final, dice cuántos hay con un botón para verlos. */

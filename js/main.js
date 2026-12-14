@@ -8,6 +8,7 @@ import {drawNav, autoHideHeader, goTo} from './nav.js';
 import {hiddenTabs, hiddenNote, hideBlocks, toggleBlock} from './menu.js';
 import {initScrollNav} from './scrollnav.js';
 import {foldNotes} from './components.js';
+import {foldBlocks, initFold} from './fold.js';
 import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate} from './install.js';
 import * as panel from './views/panel.js';
 import * as mapa from './views/mapa.js';
@@ -59,6 +60,7 @@ function draw() {
   $('#main').innerHTML = String(welcome(name)) + String(hiddenNote(name)) + String(v.view());
   foldNotes($('#main'));
   hideBlocks($('#main'), name); // después de plegar las notas: pliegue y nota son un solo elemento
+  foldBlocks($('#main'), name); // bloques con título: ▸ para desplegar (los ocultos siguen ocultos)
   v.after?.();
   if (changed) scrollTo(0, 0); // otra pantalla: se abre arriba; al repintar la misma, se queda donde estaba
   refreshTour();
@@ -167,5 +169,6 @@ catchGlobal();
 initTheme();
 autoHideHeader();
 initScrollNav();
+initFold();
 initInstall();
 start();
