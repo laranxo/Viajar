@@ -63,7 +63,14 @@ await page.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0), r => 
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 const go = async hash => { await page.goto(URL0 + '#' + hash); await page.waitForTimeout(500); };
-const ok = (name, fn) => fn().then(() => console.log('✓', name), e => { console.log('✗', name, '\n ', e.message); process.exitCode = 1; });
+// Las pruebas tocan lo que hay dentro de los bloques: se despliegan solos al pintarse (queda recordado, como si el
+// usuario los abriera). La prueba de los bloques plegables (js/fold.js) lo apaga con keepOpen(false) para verlos como salen.
+await page.addInitScript(() => { if (window === top && location.protocol === 'http:') new MutationObserver(() => {
+  if (sessionStorage.e2eFolds !== 'no') document.querySelectorAll('main .fold-h:not(.fold-open) > .fold-b').forEach(b => b.click());
+}).observe(document, {childList: true, subtree: true}); });
+const keepOpen = on => page.evaluate(on => { sessionStorage.e2eFolds = on ? '' : 'no'; }, on);
+// ONLY=texto npm run e2e corre solo las pruebas cuyo nombre lo contiene (para repetir las que fallan)
+const ok = (name, fn) => process.env.ONLY && !process.env.ONLY.split('|').some(x => name.includes(x)) ? Promise.resolve() : fn().then(() => console.log('✓', name), e => { console.log('✗', name, '\n ', e.message); process.exitCode = 1; });
 
 try {
   await go('panel');
@@ -111,6 +118,46 @@ try {
     await go('ajustes'); await page.click('[data-act=menuProfile][data-p=todo]'); await page.waitForTimeout(300);
     assert.equal(await page.locator('#secs a').count(), 5);
     assert.deepEqual(errors, []);
+  });
+
+  await ok('bloques plegados: salen con ▸ y su «?», se despliegan al tocar el título, se recuerda y los enlaces los abren', async () => {
+    const reset = () => page.evaluate(async () => { const m = await import('./js/model.js'); m.S.settings.folds = {}; await m.save(); });
+    await keepOpen(false); await reset();
+    try {
+      // cada bloque de FOLDED sale plegado en su pantalla, con el «?» a la vista
+      const folded = await page.evaluate(async () => (await import('./js/fold.js')).FOLDED);
+      for (const tab of new Set(folded.map(id => id.split('.')[0]))) {
+        await go(tab);
+        for (const id of folded.filter(x => x.startsWith(tab + '.'))) {
+          const st = await page.evaluate(id => { const q = document.querySelector(`main .hq[data-hq="${id}"]`), h = q?.closest('.fold-h');
+            return h && {open: h.classList.contains('fold-open'), q: q.offsetParent !== null, body: [...h.parentElement.querySelectorAll('.fold-off')].length}; }, id);
+          assert.ok(st, id + ': sin título plegable');
+          assert.deepEqual([st.open, st.q, st.body > 0], [false, true, true], id);
+        }
+      }
+      // Ajustes empieza corta; tocar el título despliega, se recuerda al recargar y vuelve a plegar
+      await go('ajustes');
+      const tall = () => page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+      const short = await tall();
+      assert.ok(short < 2.5, 'Ajustes plegada mide ' + short.toFixed(1) + ' pantallas');
+      const body = '#instalar + *';
+      assert.equal(await page.isVisible(body), false);
+      await page.click('#instalar', {position: {x: 60, y: 10}});
+      assert.equal(await page.isVisible(body), true);
+      assert.equal(await page.getAttribute('#instalar .fold-b', 'aria-expanded'), 'true');
+      await page.waitForTimeout(300); await page.reload(); await page.waitForTimeout(500);
+      assert.equal(await page.isVisible(body), true, 'se recuerda al recargar');
+      await page.click('#instalar .fold-b');
+      assert.equal(await page.isVisible(body), false);
+      // el «?» de un título plegado abre su ayuda sin desplegar el bloque
+      await page.click('#instalar .hq'); await page.waitForTimeout(200);
+      assert.equal(await page.isVisible('#helpPanel'), true);
+      assert.equal(await page.isVisible(body), false);
+      await page.click('#helpPanel button[data-help=close]');
+      // un enlace a un bloque plegado lo abre
+      await page.evaluate(async () => (await import('./js/nav.js')).goTo('ajustes', 'partidas')); await page.waitForTimeout(200);
+      assert.equal(await page.isVisible('#partidas + *'), true);
+    } finally { await keepOpen(true); await reset(); } // que las demás pruebas vean los bloques abiertos
   });
 
   await ok('bloques ocultos: cada bloque de consulta se esconde entero sin llevarse otros, y se recupera', async () => {
@@ -962,6 +1009,8 @@ try {
     });
     const before = await page.evaluate(async () => { const M = await import('./js/model.js'), sc = M.scn(); const old = structuredClone(sc.legs);
       sc.legs = [{a: 'RAK', b: 'OZZ', terrain: 'montana', km: null, toll: null, ferryEur: null}]; delete M.S.live.osrm['RAK>OZZ']; delete M.S.live.osrm['OZZ>RAK']; return old; });
+    // las descargas de alturas de las pruebas anteriores (sin red) cuentan para el límite por minuto: aquí no se espera
+    await page.evaluate(async () => { (await import('./js/online.js')).ELEVATION_LIMIT.perMin = 1e6; });
     await go('ruta');
     assert.match(await page.textContent('main'), /Aún no hay perfil de altura/);
     await page.click('[data-act=legsReal]');
