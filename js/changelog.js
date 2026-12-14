@@ -4,6 +4,7 @@ import {html} from './html.js';
 import {t} from './i18n.js';
 import {fdate, toast} from './util.js';
 import {showPanel} from './panel.js';
+import {supportLink} from './apoyo.js';
 
 const HEAD = /^## (\d+\.\d+\.\d+) · (\d{4}-\d{2}-\d{2})\s*$/;
 
@@ -48,6 +49,7 @@ export async function loadChangelog() {
 /** Contenido de la ventana: cada versión con su fecha y sus cambios. */
 export const changelogContent = (list, title) => html`<h2>${title}</h2>
   <div class="news">${list.map(e => html`<h3>${e.v} <span class="small muted">· ${fdate(e.date)}</span></h3><ul>${e.items.map(i => html`<li>${i}</li>`)}</ul>`)}</div>
+  ${supportLink()}
   <div class="row"><button class="sm" data-help="close">${t('u.close')}</button></div>`;
 
 /**

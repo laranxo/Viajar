@@ -1209,6 +1209,56 @@ try {
     await ctx.close();
   });
 
+  await ok('apoya Viajar: línea ☕ discreta, colores con código de apoyo (enlace) y sin conexión no falla', async () => {
+    const code = (await readFile(join(ROOT, 'tests/fixtures/codigo-apoyo.txt'), 'utf8')).trim();
+    const colores = () => page.evaluate(() => document.documentElement.dataset.colores || 'mar');
+    await go('ajustes');
+    await page.evaluate(async () => { const a = await import('./js/apoyo.js'); a.forget(); a.setFootHidden(false); localStorage.removeItem('xo.colores'); a.DONATE.url = 'https://example.org/cafe'; a.DONATE.name = 'Prueba'; });
+    // sin código: las gamas de apoyo llevan ☕ y no se aplican
+    await go('panel'); await go('ajustes');
+    assert.match(await page.textContent('[data-act=colors][data-v=desierto]'), /☕/);
+    await page.click('[data-act=colors][data-v=desierto]'); await page.waitForTimeout(200);
+    assert.equal(await colores(), 'mar');
+    assert.match(await page.textContent('#toast'), /quien apoya/);
+    // línea al pie de cada pantalla (no en Ajustes), al final del todo y fuera de los bloques plegados
+    assert.equal(await page.locator('.apoyo-pie').count(), 0, 'en Ajustes no: tiene su bloque');
+    for (const tab of ['panel', 'gastos', 'ayuda']) {
+      await go(tab);
+      assert.equal(await page.locator('#main > .apoyo-pie').count(), 1, tab);
+      assert.ok(await page.evaluate(() => document.querySelector('#main > .apoyo-pie').getBoundingClientRect().height < 80), `${tab}: una línea`);
+    }
+    // sin conexión: avisa y no abre nada
+    await page.context().setOffline(true);
+    await page.click('.apoyo-pie [data-act=donate]'); await page.waitForTimeout(200);
+    assert.match(await page.textContent('#toast'), /Sin conexión/);
+    await page.context().setOffline(false);
+    // ✕ la quita en todas las pantallas
+    await page.click('.apoyo-pie [data-act=apoyoPieNo]'); await page.waitForTimeout(200);
+    await go('panel');
+    assert.equal(await page.locator('.apoyo-pie').count(), 0);
+    await page.evaluate(async () => (await import('./js/apoyo.js')).setFootHidden(false));
+    // el enlace del autor aplica el código, lleva a Ajustes y desbloquea los colores; al volver a abrir siguen
+    await page.goto(URL0 + '#apoyo=' + code); await page.waitForFunction(() => location.hash === '#ajustes', null, {timeout: 5000});
+    await page.waitForSelector('#apoyo ~ .card', {timeout: 5000});
+    assert.match(await page.textContent('#main'), /Gracias, Prueba/);
+    await page.click('[data-act=colors][data-v=desierto]'); await page.waitForTimeout(200);
+    assert.equal(await colores(), 'desierto');
+    const bar = await page.evaluate(() => document.querySelector('meta[name=theme-color]').content);
+    assert.ok(['#b4532a', '#0f1113'].includes(bar), bar);
+    await page.reload(); await page.waitForTimeout(800);
+    assert.equal(await colores(), 'desierto');
+    await go('panel');
+    assert.equal(await page.locator('.apoyo-pie').count(), 0, 'a quien apoya no se le ofrece');
+    // un código falso no vale; quitar el código vuelve a Mar sin olvidar la elección
+    await go('ajustes');
+    await page.fill('[data-ch=apoyoCode]', code.slice(0, -3) + 'AAA'); await page.dispatchEvent('[data-ch=apoyoCode]', 'change'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('#toast'), /no es válido/);
+    await page.click('[data-act=apoyoForget]'); await page.waitForTimeout(200);
+    assert.equal(await colores(), 'mar');
+    assert.equal(await page.evaluate(() => localStorage.getItem('xo.colores')), 'desierto');
+    await page.evaluate(() => { localStorage.removeItem('xo.colores'); localStorage.removeItem('xo.apoyo.pie'); });
+  });
+
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {
   await browser.close();
