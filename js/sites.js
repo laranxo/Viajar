@@ -1,4 +1,4 @@
-// Sitios útiles a lo largo de la ruta (OpenStreetMap): dónde dormir, coger agua, vaciar, ducharse, lavar, gas y dinero.
+// Sitios útiles a lo largo de la ruta (OpenStreetMap): dónde dormir, coger agua, vaciar, ducharse, lavar, gas, dinero y, si se eligen, hoteles, talleres, GLP y parques infantiles.
 // Sin DOM ni red: aquí se arma la consulta, se leen los resultados y se cruzan con la ruta. Se prueba con node --test.
 import {haversine} from './util.js';
 import {pointsAlongLeg, legKey} from './geo.js';
@@ -15,8 +15,11 @@ export const SITE_CATS = {
   // opcionales (opt): en Europa hay miles por ruta, así que solo se descargan si se eligen
   hotel: {icon: '🛏️', label: 'Hotel o albergue', color: '#b23a48', opt: true, tags: [['tourism', 'hotel'], ['tourism', 'guest_house'], ['tourism', 'hostel'], ['tourism', 'motel']]},
   taller: {icon: '🔧', label: 'Taller', color: '#5b6b2e', opt: true, tags: [['shop', 'car_repair'], ['shop', 'motorcycle_repair'], ['shop', 'motorcycle'], ['shop', 'tyres']]},
-  glp: {icon: '⛽', label: 'GLP (autogás)', color: '#8a4fbf', opt: true, tags: [['fuel:lpg', 'yes']]}
+  glp: {icon: '⛽', label: 'GLP (autogás)', color: '#8a4fbf', opt: true, tags: [['fuel:lpg', 'yes']]},
+  parque: {icon: '🛝', label: 'Parque infantil', color: '#d4498b', opt: true, tags: [['leisure', 'playground']]}
 };
+/** Categorías opcionales: solo se descargan si se eligen. */
+export const OPT_CATS = Object.keys(SITE_CATS).filter(k => SITE_CATS[k].opt);
 /** Categorías que se descargan: las de siempre y, de las opcionales, solo las elegidas. */
 export const downloadCats = (cats = []) => Object.keys(SITE_CATS).filter(k => !SITE_CATS[k].opt || cats.includes(k));
 /**
@@ -75,7 +78,7 @@ export function parseOsmSites(json) {
     seen.add(id);
     const fee = t.fee === 'no' ? 'gratis' : t.fee === 'yes' || t.charge ? (t.charge ? 'de pago: ' + t.charge : 'de pago') : '';
     const s = {id, cat, svc: services(t).filter(x => x !== cat), name: t.name || t.brand || t.operator, lat: +lat.toFixed(5), lon: +lon.toFixed(5),
-      kind: t.tourism || t.amenity || t.shop, fee, open: t.opening_hours, phone: t.phone || t['contact:phone'], maxh: osmMeters(t.maxheight), maxl: osmMeters(t.maxlength),
+      kind: t.tourism || t.amenity || t.shop || t.leisure, fee, open: t.opening_hours, phone: t.phone || t['contact:phone'], maxh: osmMeters(t.maxheight), maxl: osmMeters(t.maxlength),
       motorhome: t.motorhome || t.caravans, hgv: t.hgv, potable: t.drinking_water === 'no' || t.potable === 'no' ? 'no' : '',
       // cuándo lo revisó alguien sobre el terreno (check_date) y cuándo se editó por última vez en OpenStreetMap (AAAA-MM)
       chk: (t.check_date || t['survey:date'] || '').slice(0, 7), ed: (e.timestamp || '').slice(0, 7)};
@@ -105,7 +108,7 @@ export function siteLimits(s, V) {
 export const siteName = s => s.name || {camp_site: 'Camping', caravan_site: 'Área de autocaravanas', drinking_water: 'Fuente de agua potable', water_point: 'Punto de agua',
   sanitary_dump_station: 'Vaciado', shower: 'Duchas', laundry: 'Lavandería', gas: 'Gas embotellado', atm: 'Cajero', bureau_de_change: 'Casa de cambio',
   hotel: 'Hotel', guest_house: 'Casa de huéspedes', hostel: 'Albergue', motel: 'Motel', car_repair: 'Taller', motorcycle_repair: 'Taller de motos',
-  motorcycle: 'Tienda de motos', tyres: 'Neumáticos', fuel: 'Gasolinera con GLP'}[s.kind] || SITE_CATS[s.cat]?.label;
+  motorcycle: 'Tienda de motos', tyres: 'Neumáticos', fuel: 'Gasolinera con GLP', playground: 'Parque infantil'}[s.kind] || SITE_CATS[s.cat]?.label;
 
 /** Años sin que nadie lo revise o lo edite a partir de los cuales el sitio sale como dato viejo. */
 export const SITE_OLD_YEARS = 3;
@@ -185,7 +188,7 @@ export function sitesAhead(byLeg, legs, i, kmIn, n = 8, maxKm = 400) {
  */
 export const routeKey = (legs, osrm) => legs.filter(l => l.terrain !== 'ferry').map(l => legKey(l) + (osrm[legKey(l)] ? '' : '~')).join('|');
 /** Huella de una descarga: la ruta y las categorías opcionales elegidas (si cambian, hay que descargar otra vez). */
-export const sitesKey = (legs, osrm, cats) => [routeKey(legs, osrm), ...downloadCats(cats).filter(k => SITE_CATS[k].opt)].join('#');
+export const sitesKey = (legs, osrm, cats) => [routeKey(legs, osrm), ...OPT_CATS.filter(k => cats.includes(k))].join('#');
 
 /** Rectángulos por consulta: pocas peticiones, pero ninguna tan grande que el servidor la rechace o la corte. */
 export const BOXES_PER_QUERY = 10;
