@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.142.0 · 2026-12-14
+- Ajustes preparado para otros idiomas: todos sus textos salen del archivo de idiomas, y los nombres de países del pasaporte los da el propio móvil. Sin cambios a la vista en español. (PR 66)
+
 ## 2.141.0 · 2026-12-14
 - Sitios útiles en la ruta: nuevo botón «🛝 Parque infantil» (de OpenStreetMap), que se descarga solo si lo eliges, como hoteles, talleres y GLP. (PR 65)
 
