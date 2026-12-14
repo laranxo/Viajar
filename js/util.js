@@ -40,9 +40,31 @@ export function fdate(d, style = 'day', tz) {
 }
 /** Enlace que abre un punto {lat, lon} en la app de mapas del móvil (OsmAnd, Google Maps…). */
 export const geoUrl = p => `geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}`;
+/** Enlace web a un punto {lat, lon} en OpenStreetMap: se abre en cualquier móvil, también desde WhatsApp o un SMS. */
+export const mapLink = p => `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lon}#map=14/${p.lat}/${p.lon}`;
+/**
+ * Comparte un texto con la hoja de compartir del móvil (WhatsApp, SMS, correo…); sin ella, lo copia.
+ * Devuelve 'shared', 'copied', 'cancel' o 'fail'.
+ */
+export async function shareText(text, title = '') {
+  if (navigator.share) {
+    try { await navigator.share({title, text}); return 'shared'; } catch (e) { if (e.name === 'AbortError') return 'cancel'; } // i18n: no (nombre del error)
+  }
+  try { await navigator.clipboard.writeText(text); return 'copied'; } catch { return 'fail'; }
+}
+/** Comparte un archivo de texto (WhatsApp, Quick Share, correo…); si el móvil no puede, lo descarga. */
+export async function shareFile(name, text, title = '', type = 'application/json') {
+  const file = new File([text], name, {type});
+  if (navigator.canShare?.({files: [file]})) { try { await navigator.share({files: [file], title}); return; } catch (e) { if (e.name === 'AbortError') return; } } // i18n: no (nombre del error)
+  download(name, text, type);
+}
 /** Nombre de una moneda en el idioma actual («dírham marroquí»), del navegador; si no lo sabe, el código. */
 export function curName(c) {
   try { return (DF.cur ??= new Intl.DisplayNames(locale(), {type: 'currency'})).of(c) || c; } catch { return c; }
+}
+/** Nombre de un país en el idioma actual («Países Bajos»), del navegador; si no lo sabe, el código. */
+export function regionName(c) {
+  try { return (DF.region ??= new Intl.DisplayNames(locale(), {type: 'region'})).of(c) || c; } catch { return c; }
 }
 /** «1 día», «12 días», «3,5 días»: n días con su plural y la cifra en el formato del idioma. */
 export const days = n => t('u.days', {n: Math.round(n), num: fmt(n)});

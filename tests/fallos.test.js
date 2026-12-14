@@ -183,7 +183,7 @@ test('6 · la nacionalidad se cambia en Ajustes y decide los visados', async () 
   await handler('change', 'setting')(input('DE', {s: 'nationality', type: 'select-one'}));
   assert.equal(S.settings.nationality, 'DE');
   h = text(ajustes.view());
-  assert.match(h, /No hay datos de visado para pasaporte Alemania/);
+  assert.match(h, /No hay datos de visado para pasaporte de Alemania/);
   const R = compute(S.scenarios[0]);
   assert.ok(R.warn.some(([, t]) => /pasaporte DE pendiente/.test(t)), 'el visado queda pendiente, no a 0 sin avisar');
   // en Países salen como pendientes para poder apuntarlos, y el dato propio entra en el cálculo

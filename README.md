@@ -21,7 +21,7 @@ Necesita iOS 17.5 o posterior (iPhone XS / XR de 2018 en adelante).
 ## Ayuda dentro de la app
 - Toda la ayuda está en el botón **?** de la cabecera: ayuda de la pantalla actual (qué es, pasos y trucos), su tutorial y la **guía completa** (de la instalación a la vuelta, glosario y 8 tutoriales guiados que resaltan cada control).
 - La primera vez, el Panel ofrece el tutorial de primeros pasos.
-- Cuando hay una versión nueva de la app, la descarga con conexión pero **pregunta antes de instalarla** («Actualizar» o «Más tarde»). La versión y «Buscar actualizaciones» están en Ajustes › Acerca de.
+- Cuando hay una versión nueva de la app, la descarga con conexión pero **pregunta antes de instalarla** («Actualizar» o «Más tarde»). La versión, «Buscar actualizaciones» y las **Novedades** de cada versión están en Ajustes › Acerca de; el aviso de versión nueva tiene «Qué trae». La lista sale de [`CHANGELOG.md`](CHANGELOG.md), que cada cambio de versión actualiza (lo exige `npm test`).
 
 ## Arquitectura
 

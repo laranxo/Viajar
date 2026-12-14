@@ -1,13 +1,14 @@
 // Tutoriales guiados: van de pestaña en pestaña resaltando cada control con una explicación.
 // Si un control no está en pantalla (p. ej. aún no hay paradas en el mapa), el paso se muestra centrado.
 // La burbuja va abajo (o arriba) y la página se desplaza para que el control quede a la vista: cabe en vertical y horizontal.
+import {reveal} from './fold.js';
 
 /** Cada paso: tab (pestaña), sel (selector CSS del control, opcional), text. */
 export const TUTORIALS = {
   inicio: {title: 'Primeros pasos', steps: [
     {tab: 'panel', text: 'Bienvenido a Xeito Overland. En 2 minutos verás cómo preparar un viaje: vehículo, ruta, combustible y presupuesto. Puedes salir cuando quieras con ✕.'},
     {tab: 'panel', sel: '#scnSel', text: 'Este es el escenario activo: una versión del viaje. Vienen 5 rutas base (4 del Norte de África y 1 por los Balcanes y Turquía); todo lo que ves se calcula para el escenario elegido aquí.'},
-    {tab: 'vehiculo', sel: '#vehSel', text: 'Primero, el vehículo. Puedes tener varios y elegir el activo. «Duplicar» copia el actual para cambiar solo lo que difiera.'},
+    {tab: 'vehiculo', sel: '[data-act=vehAdd]', text: 'Primero, el vehículo. El bus Xeito es solo un ejemplo: pulsa «＋ Añadir mi vehículo» y elige el tipo del tuyo. Puedes tener varios y elegir el activo arriba; «Duplicar» copia el actual para cambiar solo lo que difiera.'},
     {tab: 'vehiculo', sel: 'input[data-k=cons]', text: 'Consumo de referencia en carretera convencional, en litros cada 100 km. La app lo multiplica por el factor de cada tipo de vía.'},
     {tab: 'vehiculo', sel: 'input[data-ch=tanks]', text: 'Depósitos separados por +. La capacidad útil es la suma menos la reserva: es lo que decide si llegas a la siguiente gasolinera.'},
     {tab: 'ruta', sel: '#preset', text: 'En Ruta cargas una ruta base o editas los tramos uno a uno: desde, hasta, tipo de vía, km y peajes o ferris.'},
@@ -155,7 +156,9 @@ function place() {
   const isFixed = e => getComputedStyle(e).position === 'fixed';
   // primero en la pantalla (#main): un selector general como «select» no debe dar con el de la cabecera
   const pick = root => [...root.querySelectorAll(st.sel)].find(e => e.offsetParent !== null || isFixed(e));
-  const el = st.sel ? pick(document.getElementById('main')) || pick(document) : null;
+  const main = document.getElementById('main');
+  // un control dentro de un bloque plegado: se despliega el bloque (solo en pantalla) para enseñarlo
+  const el = st.sel ? pick(main) || pick(document) || (reveal(main.querySelector(st.sel) || main) ? pick(main) : null) : null;
   const {top: T, bottom: B} = freeBand();
   box.style.maxHeight = Math.round((B - T) * .6) + 'px'; // deja al menos el 40 % para el control; el texto largo se desplaza dentro
   const h = box.offsetHeight, Z = B - T - h - GAP; // Z: alto del hueco para el control

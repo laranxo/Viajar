@@ -1,7 +1,7 @@
 // Piezas de pantalla de los sitios útiles (Mapa y En ruta): filtros, ficha de cada sitio y descarga.
 import {html, raw} from './html.js';
 import {S, scn} from './model.js';
-import {SITE_CATS, SITE_KM_OPTIONS, SITE_CORRIDOR, siteLimits, siteName, sitesByLeg, routeKey, sitesKey, siteUrl, siteAge} from './sites.js';
+import {SITE_CATS, OPT_CATS, SITE_KM_OPTIONS, SITE_CORRIDOR, siteLimits, siteName, sitesByLeg, routeKey, sitesKey, siteUrl, siteAge} from './sites.js';
 import {updateOsmSites, sitesProgress} from './online.js';
 import {options, link} from './components.js';
 import {on, commit, render} from './events.js';
@@ -64,7 +64,7 @@ sitesProgress.listeners.add(() => { const b = document.querySelector('[data-act=
 /** Estado de la descarga y botón para hacerla, seguirla o renovarla. */
 export function sitesStatus() {
   const d = savedSites();
-  return html`<p class="small muted">${d ? html`${fmt(d.items.length)} sitios de ${link(d.url, d.source_name)} a menos de ${SITE_CORRIDOR} km de la ruta (descarga del ${d.date}, fiabilidad ${d.reliability}), guardados para usarlos sin conexión.${d.key !== routeSig() ? html` <b>La ruta o las categorías opcionales (hotel, taller, GLP) han cambiado desde entonces: actualízalos.</b>` : ''}`
+  return html`<p class="small muted">${d ? html`${fmt(d.items.length)} sitios de ${link(d.url, d.source_name)} a menos de ${SITE_CORRIDOR} km de la ruta (descarga del ${d.date}, fiabilidad ${d.reliability}), guardados para usarlos sin conexión.${d.key !== routeSig() ? html` <b>La ruta o las categorías opcionales (${OPT_CATS.map(k => SITE_CATS[k].label.toLowerCase()).join(', ')}) han cambiado desde entonces: actualízalos.</b>` : ''}`
     : 'Aún no hay sitios descargados para esta ruta. Se descargan solos al abrir la app con conexión, o con el botón.'}</p>
   ${d?.partial ? html`<div class="warn">Descarga a medias: ${d.next} de ${d.total} partes${d.error ? ` (OpenStreetMap: ${d.error})` : ''}. Pulsa «Seguir descargando» o se seguirá sola la próxima vez que abras la app con conexión.</div>` : ''}
   <div class="btns"><button class="sm" data-act="sitesGet" ${sitesProgress.now ? 'disabled' : ''}>${btnText(d)}</button>${closedCount() ? html`<button class="sm" data-act="siteUnmark">Volver a mostrar ${closedCount()} cerrado${closedCount() > 1 ? 's' : ''}</button>` : ''}</div>`;

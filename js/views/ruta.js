@@ -4,7 +4,7 @@ import {t, has} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, DB, TERRAINS, scn, cname, newScenario} from '../model.js';
 import {compute} from '../calc.js';
-import {legKm} from '../geo.js';
+import {legKm, cachedRoute} from '../geo.js';
 import {updateLegs} from '../online.js';
 import {placeOptions, options, countryOptions, kpi, link} from '../components.js';
 import {checkLatLon} from '../valid.js';
@@ -39,7 +39,8 @@ const segVals = x => ({km: fmt(x.km), m: fmt(x.dh), pct: fmt(x.grade * 100, 1), 
 /** Relieve: desnivel, techo, litros y horas de más por las cuestas, y el perfil de cada tramo. */
 function reliefView(R) {
   const T = R.relief, V = S.vehicle;
-  const head = html`<h2>${t('relief.title')} ${hq('ruta.relieve')}</h2>`;
+  const failed = scn().legs.map(l => cachedRoute(l)?.relief).filter(x => x?.failed);
+  const head = html`<h2>${t('relief.title')} ${hq('ruta.relieve')}</h2>${failed.length ? html`<p class="small warn">${t('relief.failed', {n: failed.length, date: fdate(failed[0].failed), why: failed[0].why || '?'})}</p>` : ''}`;
   if (!T.n) return html`${head}<p class="small muted">${t('relief.none')}</p>`;
   const M = vehicleMass(V), v6 = climbSpeed(V, .06), v10 = climbSpeed(V, .10);
   const legs = R.legs.filter(r => r.relief);
@@ -174,7 +175,8 @@ on('click', 'legAdd', () => {
 on('click', 'legsReal', async () => {
   if (!navigator.onLine) return toast(t('u.offline'));
   toast(t('u.computing'));
-  const n = await updateLegs(scn(), (i, total) => toast(t('ruta.legOf', {i, total})));
+  // el botón reintenta también los tramos cuyas alturas fallaron hoy
+  const n = await updateLegs(scn(), (i, total) => toast(t('ruta.legOf', {i, total})), {retry: true, onWait: s => toast(t('ruta.reliefWait', {s}))});
   toast(t('ruta.updated', {n}));
   return commit();
 });
