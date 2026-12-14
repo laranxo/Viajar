@@ -2,7 +2,7 @@
 // No importa model.js (lo usa model.js): recibe el objeto donde guardar (S.live).
 import {t, labels} from './i18n.js';
 
-export const SERVICES = labels('net', ['db', 'fx', 'fxday', 'km', 'fuel', 'shops', 'sites', 'meteo', 'relief', 'dust', 'search', 'tiles', 'maps', 'shade']); // i18n: claves net.*
+export const SERVICES = labels('net', ['db', 'fx', 'fxday', 'km', 'fuel', 'shops', 'sites', 'meteo', 'relief', 'reliefAlt', 'dust', 'search', 'tiles', 'maps', 'shade']); // i18n: claves net.*
 
 /** Anota el resultado de un intento: ok = true/false; detail = motivo del fallo. */
 export function logNet(live, key, ok, detail = '') {

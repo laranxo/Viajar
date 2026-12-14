@@ -21,7 +21,7 @@ test('lee medidas de OpenStreetMap en metros o en pies', () => {
 test('cada categoría tiene filtro de Overpass y se reconoce al leer', () => {
   const tags = {pernocta: {tourism: 'caravan_site'}, agua: {amenity: 'water_point'}, vaciado: {amenity: 'sanitary_dump_station'}, ducha: {amenity: 'shower'},
     lavanderia: {shop: 'laundry'}, gas: {shop: 'gas'}, dinero: {amenity: 'atm'}, hotel: {tourism: 'guest_house'}, taller: {shop: 'motorcycle_repair'},
-    glp: {amenity: 'fuel', 'fuel:lpg': 'yes'}};
+    glp: {amenity: 'fuel', 'fuel:lpg': 'yes'}, parque: {leisure: 'playground'}};
   assert.deepEqual(Object.keys(tags), Object.keys(SITE_CATS));
   for (const [k, t] of Object.entries(tags)) {
     assert.equal(mainCat(t), k);
@@ -90,7 +90,17 @@ test('los rectángulos de búsqueda siguen la ruta en trozos y cubren el pasillo
   const q2 = sitesQuery(boxes.slice(0, 1), ['hotel', 'glp']);
   assert.match(q2, /\["tourism"~"\^\(camp_site\|caravan_site\|hotel\|guest_house\|hostel\|motel\)\$"\]/);
   assert.match(q2, /\["fuel:lpg"~"\^\(yes\)\$"\]/);
-  assert.doesNotMatch(q2, /car_repair/);
+  assert.doesNotMatch(q2, /car_repair|playground/);
+  assert.match(sitesQuery(boxes.slice(0, 1), ['parque']), /\["leisure"~"\^\(playground\)\$"\]/, 'parques infantiles solo si se eligen');
+});
+
+test('un parque infantil se lee con su nombre de tipo y cambia la huella de la descarga', () => {
+  const [p] = parseOsmSites({elements: [{type: 'way', id: 3, center: {lat: 40.4, lon: -3.7}, tags: {leisure: 'playground'}}]});
+  assert.equal(p.cat, 'parque');
+  assert.equal(p.kind, 'playground');
+  assert.equal(siteName(p), 'Parque infantil');
+  const legs = [{a: 'A', b: 'B', terrain: 'convencional'}];
+  assert.notEqual(sitesKey(legs, {}, ['parque']), routeKey(legs, {}));
 });
 
 test('la huella de la descarga cambia con las categorías opcionales, no con las de siempre', () => {

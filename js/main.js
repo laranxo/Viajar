@@ -8,7 +8,9 @@ import {drawNav, autoHideHeader, goTo} from './nav.js';
 import {hiddenTabs, hiddenNote, hideBlocks, toggleBlock} from './menu.js';
 import {initScrollNav} from './scrollnav.js';
 import {foldNotes} from './components.js';
-import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate} from './install.js';
+import {foldBlocks, initFold} from './fold.js';
+import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate, VERSION} from './install.js';
+import {openChangelog} from './changelog.js';
 import * as panel from './views/panel.js';
 import * as mapa from './views/mapa.js';
 import * as ruta from './views/ruta.js';
@@ -59,6 +61,7 @@ function draw() {
   $('#main').innerHTML = String(welcome(name)) + String(hiddenNote(name)) + String(v.view());
   foldNotes($('#main'));
   hideBlocks($('#main'), name); // después de plegar las notas: pliegue y nota son un solo elemento
+  foldBlocks($('#main'), name); // bloques con título: ▸ para desplegar (los ocultos siguen ocultos)
   v.after?.();
   if (changed) scrollTo(0, 0); // otra pantalla: se abre arriba; al repintar la misma, se queda donde estaba
   refreshTour();
@@ -77,7 +80,7 @@ function drawUpdate() {
   const el = $('#upd'), v = pendingVersion();
   el.hidden = !askUpdate();
   if (!el.hidden) el.innerHTML = String(html`<p id="updT"><b>${v ? t('app.update.askV', {v}) : t('app.update.ask')}</b> ${t('app.update.keep')}</p>
-    <div class="row"><button class="pri" id="updYes">${t('app.update.yes')}</button><button id="updNo">${t('app.update.no')}</button></div>`);
+    <div class="row"><button class="pri" id="updYes">${t('app.update.yes')}</button><button id="updNo">${t('app.update.no')}</button><button id="updNews">${t('app.update.news')}</button></div>`);
 }
 
 /** Delegación: data-act (clic), data-ch (cambio), data-in (cada tecla) y data-sub (formulario) → manejadores registrados con on(). */
@@ -155,6 +158,7 @@ async function start() {
   $('#upd').addEventListener('click', e => {
     if (e.target.id === 'updYes') { e.target.disabled = true; e.target.textContent = t('app.update.doing'); applyUpdate(); }
     else if (e.target.id === 'updNo') { postponeUpdate(); toast(t('app.update.later')); }
+    else if (e.target.id === 'updNews') openChangelog({since: VERSION});
   });
   inst.addEventListener('click', async () => {
     if (canInstall()) { if (await promptInstall() === 'accepted') toast(t('app.installing')); return; }
@@ -167,5 +171,6 @@ catchGlobal();
 initTheme();
 autoHideHeader();
 initScrollNav();
+initFold();
 initInstall();
 start();

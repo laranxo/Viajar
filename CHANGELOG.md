@@ -1,0 +1,194 @@
+# Novedades
+
+Qué cambia en cada versión de la app, de la más nueva a la más antigua. La app enseña esta lista en Ajustes › Acerca de › «Novedades» y, cuando hay una versión nueva esperando, en el aviso «¿Actualizar?» («Qué trae»).
+
+Cómo se escribe (lo comprueba `npm test`):
+- Cada versión nueva de `package.json` tiene aquí su apartado, arriba del todo: `## x.y.z · AAAA-MM-DD`.
+- Debajo, una línea por cambio, empezando por `- `, contada para quien usa la app (qué ve o qué puede hacer), no para quien lee el código. Al final, entre paréntesis, el PR: `(PR 63)`. La app no enseña esa referencia.
+- Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
+- Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
+
+## 2.142.0 · 2026-12-14
+- Ajustes preparado para otros idiomas: todos sus textos salen del archivo de idiomas, y los nombres de países del pasaporte los da el propio móvil. Sin cambios a la vista en español. (PR 66)
+
+## 2.141.0 · 2026-12-14
+- Sitios útiles en la ruta: nuevo botón «🛝 Parque infantil» (de OpenStreetMap), que se descarga solo si lo eliges, como hoteles, talleres y GLP. (PR 65)
+
+## 2.140.0 · 2026-12-14
+- Novedades: Ajustes › Acerca de enseña qué cambia en cada versión, y el aviso de versión nueva enseña qué trae antes de actualizar. (PR 63)
+
+## 2.139.0 · 2026-12-14
+- Vehículo: botón «＋ Añadir mi vehículo» con los tipos a la vista, y aviso mientras uses el vehículo de ejemplo. (PR 62)
+
+## 2.138.0 · 2026-12-14
+- Hoy: «Guardar y enviar parte» comparte el día (dónde dormís, km y nota) por WhatsApp, SMS o correo. (PR 61)
+- Ajustes › Sincronizar con otro móvil: enviar y recibir el perfil por archivo, sin servidor ni internet. (PR 61)
+
+## 2.137.0 · 2026-12-14
+- Bloques plegables: las pantallas largas empiezan con sus bloques secundarios plegados; se abren tocando el título y la app recuerda cuáles abres. (PR 68)
+
+## 2.135.0 · 2026-12-14
+- Relieve: las alturas ya no fallan con rutas largas por el límite de Open-Meteo, y si fallan se ve el motivo. (PR 64)
+
+## 2.134.0 · 2026-12-13
+- Menú a medida: los bloques de consulta (clima, gráficos, calculadora, talleres…) se ocultan desde su «?» y vuelven desde Ajustes › Menú. (PR 60)
+
+## 2.133.0 · 2026-12-13
+- Idiomas, fase 0 (7): Países y Fuentes preparan sus textos para traducirse. En español no cambia nada a la vista. (PR 59)
+
+## 2.132.0 · 2026-12-13
+- Partidas de gasto e ingreso en Ajustes: crear, renombrar, ocultar, fusionar y quitar; ✎ en cada apunte de Gastos para cambiarle la partida. (PR 58)
+
+## 2.131.0 · 2026-12-13
+- Previsión de gasto: cada partida a su ritmo (el combustible ya no dispara la media diaria) y lleno a lleno con el km de la noche. (PR 57)
+
+## 2.130.0 · 2026-12-13
+- Relieve: perfil de altura por tramo, litros y horas de más por las cuestas, y sombreado del relieve sin conexión en el Mapa. (PR 56)
+
+## 2.129.0 · 2026-12-13
+- Hoy: tocar ⛽ Combustible abre el repostaje (litros, cuentakilómetros, lleno) en vez de apuntar al momento; 📷 Ticket y 📍 Guardar dónde estoy se ven sin desplegar «Más». (PR 55)
+
+## 2.128.0 · 2026-12-13
+- Perfiles: empezar de cero sin perder lo anterior y recuperarlo después. (PR 54)
+
+## 2.127.0 · 2026-12-13
+- Mapa en el móvil: un dedo mueve la página y dos mueven el mapa. El mapa del Panel ya no bloquea el desplazamiento. (PR 53)
+
+## 2.126.0 · 2026-12-13
+- Idiomas, fase 0 (6): la sección Vehículo prepara sus textos para traducirse. En español no cambia nada a la vista. (PR 51)
+
+## 2.125.0 · 2026-12-13
+- Menú a medida: perfiles de menú y casillas en Ajustes › Menú para ocultar pantallas que no usas. (PR 52)
+
+## 2.123.0 · 2026-12-13
+- Idiomas, fase 0 (5): la sección Dinero prepara sus textos para traducirse. (PR 50)
+
+## 2.122.0 · 2026-12-13
+- Idiomas, fase 0 (4): la sección Viaje prepara sus textos para traducirse. (PR 49)
+
+## 2.121.0 · 2026-12-13
+- Idiomas, fase 0 (3): el Mapa prepara sus textos para traducirse y guarda las capas elegidas por identificador. (PR 48)
+
+## 2.120.0 · 2026-12-13
+- Idiomas, fase 0 (2): piezas comunes, Panel, Ruta y Escenarios preparan sus textos para traducirse. (PR 47)
+
+## 2.119.0 · 2026-12-13
+- Idiomas, fase 0 (1): fechas y números según el idioma, y nuevo tipo «🌐 Traducción» en «Sugerir o avisar». (PR 45)
+
+## 2.118.0 · 2026-12-13
+- Foro: temas filtrados por tu tipo de vehículo y categorías nuevas. (PR 46)
+
+## 2.116.0 · 2026-12-13
+- Tu moneda: las cifras de cada país salen en su moneda y, entre paréntesis, en la tuya. Calculadora de cambio en Hoy y Gastos. (PR 43)
+
+## 2.115.0 · 2026-12-13
+- Arreglo interno: dos versiones salieron con el mismo número. (PR 44)
+
+## 2.114.0 · 2026-12-13
+- En ruta: línea de viento y tormentas con semáforo según tu vehículo, ahora y en las próximas 12 horas por delante. (PR 41)
+- Flechas ↑ ↓ en las pantallas largas y «↑ Índice» en la Ayuda completa. (PR 42)
+
+## 2.113.0 · 2026-12-13
+- Botón «💡 Sugerir o avisar» para mandar ideas, fallos y datos erróneos por correo o al foro. (PR 40)
+
+## 2.112.0 · 2026-12-13
+- Arreglados 10 fallos encontrados al revisar el código, con más pruebas. (PR 39)
+
+## 2.111.0 · 2026-12-13
+- Ayuda completa: «?» en cada bloque y la ayuda entera en un documento con buscador. (PR 38)
+
+## 2.110.0 · 2026-12-13
+- Etapas por días con dónde dormir y horas de sol, aviso de sitios viejos o cerrados, perfil de viajero, evitar autopistas y tiempo en las próximas paradas. (PR 37)
+
+## 2.102.0 · 2026-12-13
+- Menús: la ayuda «?» a la derecha del todo; Foro y Ajustes pasan a la cabecera. (PR 36)
+
+## 2.101.0 · 2026-12-13
+- Normas según el vehículo: permiso de conducir, viñetas, Crit'Air y ZTL, alquiler y azufre del gasóleo. (PR 32)
+
+## 2.100.0 · 2026-12-13
+- Foro desde toda la app: botón 💬 y «Preguntar en el foro» en cada tema. (PR 33)
+
+## 2.99.0 · 2026-12-13
+- Tutoriales: arreglo en iPhone (no chocan con la cabecera). (PR 35)
+
+## 2.96.0 · 2026-12-13
+- Pestañas de arriba: se esconden al bajar y vuelven al subir. (PR 27)
+
+## 2.95.0 · 2026-12-13
+- Tutoriales que caben en la pantalla del móvil, en vertical y en horizontal. (PR 34)
+
+## 2.70.0 · 2026-12-13
+- Foro de la comunidad (Discourse). (PR 24)
+
+## 2.65.0 · 2026-12-13
+- Clima por zona: lluvia, viento, sol y bochorno además de máximas y mínimas. (PR 28)
+
+## 2.61.0 · 2026-12-13
+- Mantenimiento y talleres según el vehículo; sitios de hotel, taller y GLP en la ruta. (PR 31)
+
+## 2.60.0 · 2026-12-13
+- Dónde dormir (camping, libre u hotel), ferris por clase de vehículo y peajes de Marruecos por clase. (PR 29)
+
+## 2.40.0 · 2026-12-13
+- Mapas sin conexión de España, Portugal, Francia y Andorra. (PR 25, PR 30)
+
+## 2.31.0 · 2026-12-13
+- Tipo de vehículo (camión, autocaravana, coche, moto…), gasolina y ruta para camión o turismo. (PR 26)
+
+## 2.30.1 · 2026-12-13
+- Sitios útiles: la descarga aguanta servidores de OpenStreetMap saturados. (PR 23)
+
+## 2.30.0 · 2026-12-13
+- Sitios útiles de OpenStreetMap a lo largo de la ruta: campings, agua, vaciado, duchas, gas, cajeros… guardados para usar sin conexión. (PR 22)
+
+## 2.29.0 · 2026-12-12
+- La app se instala y funciona en iPhone y iPad (iOS 17.5 o posterior). (PR 18)
+
+## 2.28.0 · 2026-12-12
+- Gastos va fluido con miles de apuntes; las copias de una versión más nueva de la app se rechazan con aviso. (PR 20)
+
+## 2.27.0 · 2026-12-12
+- Si no se puede guardar, la app avisa; copias de seguridad más seguras y errores visibles en Ajustes. (PR 19)
+- Mapas: nueva forma de publicarlos en Hugging Face. (PR 21)
+
+## 2.26.0 · 2026-12-12
+- Mapas propios sin conexión servidos desde Hugging Face; la dirección se puede cambiar en Ajustes. (PR 17)
+
+## 2.25.0 · 2026-12-12
+- El día se apunta solo en Hoy (Diario lo corrige) y En ruta avanza sola con el cuentakilómetros. (PR 16)
+
+## 2.24.0 · 2026-12-12
+- Cada pantalla se abre arriba del todo. (PR 14)
+
+## 2.23.0 · 2026-12-12
+- Pantalla Ajustes: todo lo que configura la app en un solo sitio. (PR 15)
+
+## 2.22.0 · 2026-12-12
+- La app ya no se actualiza sola: pregunta antes. «Buscar actualizaciones» en Acerca de. (PR 13)
+
+## 2.21.0 · 2026-12-12
+- Apariencia: modo claro, oscuro o como el sistema. (PR 12)
+
+## 2.20.0 · 2026-12-12
+- Ruta realmente recorrida trazada con las ubicaciones 📍 guardadas. (PR 10)
+- Precio del gasóleo de España y Francia con fuente. (PR 11)
+
+## 2.19.0 · 2026-12-12
+- Medias del viaje: gasto, gasóleo, km y l/100 km por día y por partida. (PR 9)
+- Mapas: zoom ajustado al tamaño real de cada zona. (PR 8)
+
+## 2.18.0 · 2026-12-12
+- Pantalla Hoy para apuntar cada gasto y los datos del día. (PR 5)
+
+## 2.17.0 · 2026-12-12
+- Recambios Iveco y talleres de camión por país. (PR 3)
+
+## 2.16.0 · 2026-12-12
+- Italia, los Balcanes y Turquía. (PR 4)
+
+## 2.15.4 · 2026-12-12
+- Aviso «Dato dudoso» cuando las fuentes se contradicen o un dato es poco fiable. (PR 6)
+
+## 2.15.3 · 2026-12-12
+- Ferris para vehículo alto, coste de vida, seguros fronterizos, Libia y Egipto. Mapas de Argelia en siete zonas. (PR 1, PR 2, PR 7)

@@ -59,6 +59,12 @@ label{display:block;font-size:14px;color:var(--mut);margin:6px 0 2px}
 .legs td{font-size:13px}
 .legs select{font-size:14px;padding:4px}
 details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+/* Bloques plegables por su título (js/fold.js): ▸ plegado, ▾ abierto; el «?» sigue a la vista */
+.fold-h{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.fold-b{position:relative;border:0;background:none;box-shadow:none;padding:0;margin:0 .3em 0 0;width:.9em;min-width:0;min-height:0;font:inherit;color:var(--acc);cursor:pointer;display:inline-block;text-align:center}
+.fold-b::before{content:'▸'}.fold-b::after{content:'';position:absolute;inset:-10px -4px -10px -10px}
+.fold-open>.fold-b::before{content:'▾'}
+.fold-off{display:none!important}
 #upd{position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;z-index:1500;background:#2b2a26;color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #upd p{margin:2px 0 8px}
 #upd button:not(.pri){color:#2b2a26}
@@ -104,6 +110,7 @@ ul.checks{list-style:none;padding:0;margin:6px 0}ul.checks li{padding:8px 0;bord
 #helpPanel{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2500;display:flex;align-items:flex-start;justify-content:center;padding:calc(60px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));overflow:auto}
 .help-box{background:var(--card,#fff);color:var(--ink);border-radius:14px;padding:12px 16px;max-width:560px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3)}
 .help-box h2{margin-top:4px}.help-box ol,.help-box ul{padding-left:20px}
+.news h3{margin:10px 0 2px;font-size:1em}.news ul{margin:0}.news li{margin:2px 0}
 .leaflet-tooltip.town{background:transparent;border:0;box-shadow:none;font-weight:600;color:#2b2a26;padding:0 4px}
 /* Comparación de escenarios: columnas estrechas que caben en el móvil, etiqueta fija a la izquierda */
 table.cmp th,table.cmp td{padding:5px 6px}

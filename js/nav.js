@@ -3,6 +3,7 @@
 import {html} from './html.js';
 import {t} from './i18n.js';
 import {tourActive} from './tour.js';
+import {reveal} from './fold.js';
 
 /** Secciones del menú de abajo y sus pantallas, en orden de uso: lo menos usado al final. Nombre: nav.sec.<id>. */
 export const SECTIONS = [
@@ -15,10 +16,9 @@ export const SECTIONS = [
 /** Pantallas de la cabecera (botones de arriba a la derecha, en este orden; la ayuda, la última, como en casi todas
  *  las apps). No ocupan sección abajo; al abrir una, la línea de pestañas muestra esas pantallas y la Ayuda completa (decidido por Manu el 2026-12-13). */
 export const HEADER = {id: 'app', tabs: ['foro', 'ajustes', 'guia', 'ayuda'], btn: {foro: 'forumBtn', ajustes: 'setBtn', guia: 'helpBtn'}};
-/** Nombre de una pantalla en el idioma actual. */
-/** Abre una pantalla y baja hasta uno de sus bloques (id), después de pintarla. */
+/** Abre una pantalla y baja hasta uno de sus bloques (id), desplegado, después de pintarla. */
 export function goTo(tab, id) {
-  const show = () => document.getElementById(id)?.scrollIntoView();
+  const show = () => { const el = document.getElementById(id); if (el) { reveal(el); el.scrollIntoView(); } };
   if (location.hash === '#' + tab) return show();
   addEventListener('hashchange', show, {once: true}); // render se apuntó antes: el bloque ya está pintado
   location.hash = tab;
