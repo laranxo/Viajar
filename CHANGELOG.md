@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.141.0 · 2026-12-14
+- Sitios útiles en la ruta: nuevo botón «🛝 Parque infantil» (de OpenStreetMap), que se descarga solo si lo eliges, como hoteles, talleres y GLP. (PR 65)
+
 ## 2.140.0 · 2026-12-14
 - Novedades: Ajustes › Acerca de enseña qué cambia en cada versión, y el aviso de versión nueva enseña qué trae antes de actualizar. (PR 63)
 
