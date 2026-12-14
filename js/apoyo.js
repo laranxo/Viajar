@@ -1,4 +1,4 @@
-// Apoyar Viajar (pedido por Manu el 2026-12-14). La app es gratis, sin anuncios, y funciona entera sin conexión.
+// Apoyar Viajar (pedido por Manu el 2026-12-14). La app es gratis, sin anuncios, y funciona sin conexión.
 // Quien quiere la apoya con una donación y recibe un código de apoyo con detalles que no hacen falta para viajar
 // (colores extra, su nombre en «Gracias a»). Queda preparado para funciones de pago en el futuro ('pro'), con las
 // mismas reglas:
