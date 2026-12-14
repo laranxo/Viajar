@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.144.0 · 2026-12-14
+- Ajustes › Acerca de: la app tiene licencia PolyForm Noncommercial. Puedes usarla, cambiarla y compartirla gratis sin ánimo de lucro; para ganar dinero con ella hace falta permiso del autor. (PR 69)
+
 ## 2.143.0 · 2026-12-14
 - Ruta: cada tramo tiene «Noches» para quedarte días en su destino, y Etapas por días trae la fecha de salida y el clima normal de donde acaba cada día (máxima/mínima y avisos de calor, frío, bochorno, lluvia y viento). Si las etapas no suman los días por país, un botón los iguala. (PR 67)
 - Calendario › «Mejor época para salir»: cuántos avisos de clima tendría el viaje saliendo cada mes, con el mejor marcado (tócalo para elegir esa fecha), y cada zona de la ruta mes a mes. (PR 67)

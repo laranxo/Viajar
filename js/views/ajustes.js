@@ -7,7 +7,7 @@ import {S, save, useState, currencies, NATIONALITIES, natsWithData} from '../mod
 import {probeAll, updateFx} from '../online.js';
 import {homeCur, rateSource, HOME_CURS} from '../money.js';
 import {SERVICES} from '../netlog.js';
-import {field} from '../components.js';
+import {field, link} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {SETTINGS} from '../valid.js';
 import {today, toast, download, shareFile, fmt, fdate, curName, regionName, list} from '../util.js';
@@ -24,6 +24,9 @@ import {MAPS_URL, RELIEF_URL} from '../basemap.js';
 import {catsSection} from '../catsui.js';
 import {menuCard} from '../menu.js';
 import {openChangelog} from '../changelog.js';
+
+/** Licencia del código (LICENSE.md del repositorio). */
+const LICENSE = {url: 'https://github.com/laranxo/viajar/blob/main/LICENSE.md', name: 'PolyForm Noncommercial 1.0.0'}; // i18n: no (nombre propio)
 
 /** Pasaportes del selector: los habituales y cualquiera que ya tengas puesto. Con datos de visado, primero. */
 const natOptions = cur => {
@@ -82,6 +85,7 @@ export function view() {
   <div class="card"><p>${APP} <b>${VERSION}</b>${updateReady() ? th('set.newVer', {v: html`<b>${pendingVersion() || t('set.ready')}</b>`}) : ''}.</p>
     <div class="row">${updateReady() ? html`<button class="pri" data-act="appUpdate">${t('set.appUpdate')}</button>` : ''}<button data-act="appCheck">${t('set.appCheck')}</button><button data-act="appNews">${t('news.title')}</button></div>
     <p class="small muted">${t('set.aboutNote')}</p>
+    <p class="small muted">${th('set.license', {lic: link(LICENSE.url, LICENSE.name)})}</p>
     <div class="row">${feedbackBtn(t('set.suggest'), 'idea', '', '')}</div></div>`;
 }
 
