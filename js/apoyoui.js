@@ -1,29 +1,31 @@
 // Interfaz de «Apoya Viajar» (js/apoyo.js): línea ☕ al pie de cada pantalla, bloque de Ajustes con la donación y
 // el código de apoyo, gamas de colores de Apariencia, «Gracias a» de Acerca de y el enlace #apoyo=código.
-// Sin ventanas que salten solas: la donación solo se ofrece en esa línea discreta (se quita con ✕) y en Ajustes.
+// Sin ventanas que salten solas: la donación solo se ofrece en esa línea discreta (fija por decisión de Manu) y en Ajustes.
 import {html} from './html.js';
 import {hq} from './helpitems.js';
 import {t} from './i18n.js';
 import {on, render} from './events.js';
 import {fdate, toast, shareText, list} from './util.js';
-import {goTo} from './nav.js';
-import {DONATE, SUPPORTERS, has, supporter, isAuthor, useCode, forget, makeCode, codeLink, footHidden, setFootHidden, offerSupport} from './apoyo.js';
-import {COLORS, chosenColors, getColors, setColors, applyTheme} from './theme.js';
+import {DONATE, SUPPORTERS, has, supporter, isAuthor, useCode, forget, makeCode, codeLink, offerSupport} from './apoyo.js';
+import {COLORS, getColors, setColors, applyTheme} from './theme.js';
 
 /** Último enlace creado en modo autor (para copiarlo otra vez). */
 let made = '';
 
-/** Línea ☕ al final de la pantalla: no sale en Ajustes (tiene su bloque), a quien ya apoya, ni si se quitó. */
+/** Línea ☕ al final de la pantalla: no sale en Ajustes (tiene su bloque) ni a quien ya apoya. */
 export function supportFoot(screen) {
   if (screen === 'ajustes' || !offerSupport()) return '';
-  return html`<p class="apoyo-pie small muted">☕ ${t('apoyo.foot')} <button class="sm" data-act="donate">${t('apoyo.footBtn')}</button><button class="sm x" data-act="apoyoPieNo" aria-label="${t('apoyo.footHide')}" title="${t('apoyo.footHide')}">✕</button></p>`;
+  return html`<p class="apoyo-pie small muted">☕ ${t('apoyo.foot')} <button class="sm" data-act="donate">${t('apoyo.footBtn')}</button></p>`;
 }
 
-/** Botones de gama de colores (Ajustes › Apariencia). Las de apoyo llevan ☕ si este móvil no tiene código. */
+/**
+ * Botones de gama de colores (Ajustes › Apariencia). Solo salen con un código de apoyo: hasta tenerlo todo preparado
+ * no se anuncian como recompensa (pedido por Manu el 2026-12-14). Sin código se ve Mar y se recuerda la elección.
+ */
 export function colorsSeg() {
-  const cur = getColors(), unlocked = has('colores');
-  return html`<div class="seg" role="group" aria-label="${t('theme.colors.title')}">${COLORS.map(c => html`<button data-act="colors" data-v="${c.id}" aria-pressed="${c.id === cur}"><span class="sw" style="--sw:light-dark(${c.claro},${c.oscuro})"></span>${c.label}${c.id === 'mar' || unlocked ? '' : ' ☕'}</button>`)}</div>
-  ${!unlocked && chosenColors() !== 'mar' ? html`<p class="small muted">${t('apoyo.colorsKept')}</p>` : ''}`;
+  if (!has('colores')) return '';
+  const cur = getColors();
+  return html`<div class="seg" role="group" aria-label="${t('theme.colors.title')}">${COLORS.map(c => html`<button data-act="colors" data-v="${c.id}" aria-pressed="${c.id === cur}"><span class="sw" style="--sw:light-dark(${c.claro},${c.oscuro})"></span>${c.label}</button>`)}</div>`;
 }
 
 /** Bloque «☕ Apoya Viajar» de Ajustes. */
@@ -38,7 +40,6 @@ export function supportCard() {
       ${p || isAuthor() ? html`<button class="sm" data-act="apoyoForget">${t('apoyo.forget')}</button>` : ''}</div>
     ${isAuthor() ? html`<form class="row" data-sub="apoyoMake"><div><label for="apoyo_name">${t('apoyo.makeName')}</label><input id="apoyo_name" type="text" maxlength="40" required></div><button>${t('apoyo.make')}</button></form>
       ${made ? html`<p class="small"><code>${made}</code></p>` : ''}` : ''}
-    ${DONATE.url ? html`<label class="btn sm"><input type="checkbox" data-ch="apoyoPie" ${footHidden() ? '' : 'checked'}> ${t('apoyo.footShow')}</label>` : ''}
     <p class="small muted">${t('apoyo.note')}</p></div>`;
 }
 
@@ -64,15 +65,9 @@ on('click', 'donate', () => {
   if (!navigator.onLine) return toast(t('apoyo.offline'));
   window.open(DONATE.url, '_blank', 'noopener');
 });
-on('click', 'apoyoPieNo', el => { setFootHidden(true); el.closest('p').remove(); toast(t('apoyo.footHidden')); });
-on('change', 'apoyoPie', el => { setFootHidden(!el.checked); });
 on('change', 'apoyoCode', async el => { if (el.value.trim()) { await applyCode(el.value); render(); } });
 on('click', 'apoyoForget', () => { forget(); made = ''; applyTheme(); render(); });
-on('click', 'colors', el => {
-  if (setColors(el.dataset.v)) return render();
-  toast(t('apoyo.locked'));
-  goTo('ajustes', 'apoyo');
-});
+on('click', 'colors', el => { if (setColors(el.dataset.v)) render(); });
 on('submit', 'apoyoMake', async el => {
   const name = el.querySelector('#apoyo_name').value.trim();
   if (!name) return;

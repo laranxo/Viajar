@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.154.0 · 2026-12-14
+- Ajustes › ☕ Apoya Viajar: texto más corto, solo con la invitación a un café. La línea ☕ del pie de las pantallas ya no se puede quitar, y vuelve a salir si la habías quitado. (PR 79)
+
 ## 2.153.0 · 2026-12-14
 - Ajustes › Estado de las conexiones: lo que no es un fallo sale en ámbar 🟡 con una frase corta. Puede ser un respaldo caído mientras la fuente principal funciona («No afecta») o el cupo gratuito agotado (error 429), que se renueva solo. En ruta, si el tiempo no llega por el cupo, lo dice y recuerda que vale la última previsión guardada. (PR 78)
 
@@ -15,11 +18,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los botones que actúan sobre todo un bloque salen debajo de su título, como «Calcular km reales», y no al final de la lista: «Probar conexiones ahora» y los de errores en Ajustes, «Actualizar el tiempo» en En ruta, «Trazar por carretera» en Diario y «Guardar las zonas de mi ruta» en Mapa. (PR 77)
 
 ## 2.151.0 · 2026-12-14
-- ☕ «Invitar a un café» ya lleva a la página de Viajar en Ko-fi (tarjeta, Apple Pay, Google Pay o PayPal). Sale en Ajustes › Apoya Viajar, al final de Novedades y en una línea discreta al pie de cada pantalla, que se quita con su ✕. Sin conexión solo avisa. (PR 76)
+- ☕ «Invitar a un café» ya lleva a la página de Viajar en Ko-fi (tarjeta, Apple Pay, Google Pay o PayPal). Sale en Ajustes › Apoya Viajar, al final de Novedades y en una línea discreta al pie de cada pantalla. Sin conexión solo avisa. (PR 76)
 
 ## 2.150.0 · 2026-12-14
-- Ajustes › ☕ Apoya Viajar: la app sigue gratis, sin anuncios y entera sin conexión. Si te ayuda, puedes invitar a un café al autor; al pie de cada pantalla sale una línea discreta que se quita con su ✕. (PR 74)
-- Código de apoyo: quien apoya recibe un código o un enlace que da colores extra (Desierto, Bosque y Atlas, en Ajustes › Apariencia) y, si quiere, su nombre en «Gracias a». Se comprueba en el móvil sin conexión y no caduca. (PR 74)
+- Ajustes › ☕ Apoya Viajar: la app sigue gratis, sin anuncios y entera sin conexión. Si te ayuda, puedes invitar a un café al autor; al pie de cada pantalla sale una línea discreta. (PR 74)
 
 ## 2.149.0 · 2026-12-14
 - Relieve: las alturas salen primero de las teselas de altura de AWS, que no tienen límite, y Open-Meteo queda de respaldo. Antes, el perfil de una ruta larga gastaba el cupo gratuito de Open-Meteo y el tiempo en ruta daba «HTTP 429». Si Open-Meteo dice 429, la app deja de pedirle un rato en vez de insistir. (PR 75)
