@@ -1282,6 +1282,41 @@ try {
     await page.evaluate(() => { localStorage.removeItem('xo.colores'); });
   });
 
+  await ok('fotos como Blob: las nuevas se guardan como archivo, las antiguas en base64 se pasan al leerlas y la copia sigue en base64', async () => {
+    await go('gastos');
+    const r = await page.evaluate(async () => {
+      const store = await import('./js/store.js'), P = await import('./js/photos.js');
+      const c = Object.assign(document.createElement('canvas'), {width: 2000, height: 1000});
+      c.getContext('2d').fillRect(0, 0, 50, 50);
+      const big = await new Promise(r => c.toBlob(r, 'image/png'));
+      const small = await P.compress(big), bmp = await createImageBitmap(small);
+      await P.putPhoto('e2e-new', small);
+      const old = 'data:image/jpeg;base64,' + btoa('foto antigua');
+      await store.set('img:e2e-old', old);
+      const read = await P.getPhoto('e2e-old');
+      const out = {
+        type: small.type, w: bmp.width, h: bmp.height, newBlob: (await store.get('img:e2e-new')) instanceof Blob,
+        oldText: await read.text(), oldNowBlob: (await store.get('img:e2e-old')) instanceof Blob,
+        backup: await P.photosOf([{id: 'e2e-old', photo: true}, {id: 'e2e-new', photo: true}, {id: 'e2e-none', photo: false}])
+      };
+      P.showPhoto(small, 'prueba');
+      return out;
+    });
+    assert.equal(r.type, 'image/jpeg');
+    assert.deepEqual([r.w, r.h], [1280, 640], 'se reduce a 1280 px de lado');
+    assert.ok(r.newBlob, 'la nueva va como Blob');
+    assert.equal(r.oldText, 'foto antigua');
+    assert.ok(r.oldNowBlob, 'la antigua queda como Blob tras leerla');
+    assert.deepEqual(Object.keys(r.backup), ['e2e-old', 'e2e-new']);
+    assert.equal(r.backup['e2e-old'], 'data:image/jpeg;base64,' + Buffer.from('foto antigua').toString('base64'));
+    assert.match(r.backup['e2e-new'], /^data:image\/jpeg;base64,\/9j\//, 'la copia lleva el JPEG en base64');
+    const img = page.locator('.photo-view img');
+    await img.waitFor();
+    assert.ok(await img.evaluate(i => i.decode().then(() => i.naturalWidth)) > 0, 'la foto se ve');
+    await page.click('.photo-view');
+    assert.equal(await page.locator('.photo-view').count(), 0);
+    await page.evaluate(async () => { const P = await import('./js/photos.js'); await P.delPhoto('e2e-new'); await P.delPhoto('e2e-old'); });
+  });
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {
   await browser.close();
