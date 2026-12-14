@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import {fresh, scenario} from './helpers.mjs';
 import {S} from '../js/model.js';
 import {compute} from '../js/calc.js';
-import {sampleLine, profileStats, reliefEffect, vehicleMass, climbSpeed, legRelief, reliefWarnings, reliefAhead, needsRelief, stepFor, MAX_POINTS, STEP_KM, BASE_M_KM} from '../js/relief.js';
-import {elevations, updateLegs, ELEVATION_LIMIT} from '../js/online.js';
+import {tileOf, terrarium, TERRAIN, sampleLine, profileStats, reliefEffect, vehicleMass, climbSpeed, legRelief, reliefWarnings, reliefAhead, needsRelief, stepFor, MAX_POINTS, STEP_KM, BASE_M_KM} from '../js/relief.js';
+import {elevations, updateLegs, ELEVATION_LIMIT, png} from '../js/online.js';
 
 /** Perfil sintético: llano 10 km, sube 1.000 m en 10 km (10 %), baja 1.000 m en 12 km. Una altura cada 250 m. */
 const PASS = (() => {
@@ -115,22 +115,36 @@ test('paso de muestreo: cada 250 m y más largo en tramos largos, sin pasar de M
   for (const km of [101, 333, 800, 1500]) assert.ok(km / stepFor(km) <= MAX_POINTS, `${km} km`);
 });
 
-/** fetch simulado: OSRM con un trazado recto, Open-Meteo (o su fallo) y OpenTopoData. */
+/** Tesela Terrarium de 256 px toda a 700,4 m (130 × 256 + 188 + 102 / 256 − 32768). */
+const FLAT = new Uint8ClampedArray(256 * 256 * 4).map((_, i) => [130, 188, 102, 255][i % 4]);
+png.pixels = async blob => blob; // en node no hay canvas: el «PNG» simulado ya son los píxeles
+/** fetch simulado: OSRM con un trazado recto, Open-Meteo (o su fallo) y las teselas de AWS Terrain Tiles. */
 function fakeNet({meteo = true} = {}) {
   const calls = [];
   globalThis.fetch = async url => {
     calls.push(url);
     const json = o => ({ok: true, status: 200, json: async () => o});
     if (url.includes('router.project-osrm.org')) return json({routes: [{distance: 30000, duration: 1800, geometry: {coordinates: [[-8, 31.6], [-7.9, 31.4], [-7.7, 31.5]]}}]});
-    const n = (new URL(url).searchParams.get('latitude') || new URL(url).searchParams.get('locations').replace(/\|/g, ',')).split(',').length / (url.includes('opentopodata') ? 2 : 1);
+    if (url.includes('elevation-tiles-prod')) return {ok: true, status: 200, blob: async () => FLAT};
+    const n = new URL(url).searchParams.get('latitude').split(',').length;
     if (url.includes('open-meteo')) return meteo === true || (meteo === 'busy' && calls.filter(u => u.includes('open-meteo')).length > 1) ? json({elevation: Array.from({length: n}, (_, i) => 400 + i)}) : {ok: false, status: meteo === 'busy' ? 429 : 503, json: async () => ({})};
-    if (url.includes('opentopodata')) return json({results: Array.from({length: n}, () => ({elevation: 700.4}))});
     throw new Error('sin red: ' + url);
   };
   return calls;
 }
 
-test('alturas de 100 en 100 de Open-Meteo y, si falla, de OpenTopoData', async () => {
+test('teselas de altura: tesela y píxel de un punto y altura Terrarium', () => {
+  // al sur de Tánger: tesela 11/990/805 (comprobada en AWS el 2026-12-14: unos 67 m)
+  assert.deepEqual(tileOf({lat: 35.78, lon: -5.81}), {x: 990, y: 805, px: 242, py: 195});
+  assert.deepEqual(tileOf({lat: 0, lon: 0}, 1), {x: 1, y: 1, px: 0, py: 0});
+  assert.deepEqual(tileOf({lat: 85.1, lon: 180}, 2), {x: 3, y: 0, px: 255, py: 0}, 'los bordes no se salen de la tesela');
+  near(terrarium(FLAT, 10, 20), 700.4, 0.01, 'altura');
+  const px = new Uint8ClampedArray(256 * 256 * 4); px.set([128, 0, 0, 255], (3 * 256 + 2) * 4);
+  assert.equal(terrarium(px, 2, 3), 0, 'nivel del mar'); assert.equal(terrarium(px, 0, 0), -32768);
+  assert.match(TERRAIN.url(11, 990, 805), /^https:\/\/s3\.amazonaws\.com\/elevation-tiles-prod\/terrarium\/11\/990\/805\.png$/);
+});
+
+test('alturas de 100 en 100 de Open-Meteo y, si falla, de las teselas de AWS', async () => {
   fresh();
   const pts = Array.from({length: 130}, (_, i) => ({lat: 31 + i / 1000, lon: -7}));
   let calls = fakeNet();
@@ -138,8 +152,12 @@ test('alturas de 100 en 100 de Open-Meteo y, si falla, de OpenTopoData', async (
   assert.equal(calls.length, 2); assert.equal(a.src, 'open-meteo'); assert.equal(a.z.length, 130); assert.equal(a.z[100], 400);
   calls = fakeNet({meteo: false});
   const b = await elevations(pts.slice(0, 5));
-  assert.equal(b.src, 'opentopodata'); assert.deepEqual(b.z, [700, 700, 700, 700, 700]);
-  assert.match(calls[1], /opentopodata\.org\/v1\/srtm90m\?locations=31,-7\|31\.001,-7/);
+  assert.equal(b.src, 'terrain'); assert.deepEqual(b.z, [700, 700, 700, 700, 700]);
+  const tiles = calls.filter(u => u.includes('elevation-tiles-prod'));
+  assert.equal(tiles.length, 1, 'cinco puntos juntos: una sola tesela'); assert.match(tiles[0], /terrarium\/11\/\d+\/\d+\.png$/);
+  calls = fakeNet({meteo: false});
+  await elevations(pts.slice(0, 5));
+  assert.ok(!calls.some(u => u.includes('elevation-tiles-prod')), 'la tesela ya leída no se vuelve a pedir');
   assert.equal(S.live.net.relief.ok, false, 'cada fuente en su línea del estado de las conexiones'); assert.equal(S.live.net.reliefAlt.ok, true);
 });
 
@@ -147,6 +165,7 @@ test('alturas sin pasarse: espera si van muchos puntos en un minuto y tras un 42
   fresh();
   const keep = {...ELEVATION_LIMIT}, waits = [];
   Object.assign(ELEVATION_LIMIT, {perMin: 150, minute: 1500});
+  await new Promise(r => setTimeout(r, 1600)); // que caduquen los puntos pedidos en las pruebas de antes
   try {
     const pts = Array.from({length: 200}, (_, i) => ({lat: 31 + i / 1000, lon: -7}));
     fakeNet();
@@ -155,9 +174,10 @@ test('alturas sin pasarse: espera si van muchos puntos en un minuto y tras un 42
     const calls = fakeNet({meteo: 'busy'});
     const r = await elevations(pts.slice(0, 5));
     assert.equal(r.src, 'open-meteo', 'tras esperar, Open-Meteo contesta');
-    assert.equal(calls.filter(u => u.includes('open-meteo')).length, 2); assert.ok(!calls.some(u => u.includes('opentopodata')));
+    assert.equal(calls.filter(u => u.includes('open-meteo')).length, 2); assert.ok(!calls.some(u => u.includes('elevation-tiles-prod')));
     globalThis.fetch = async () => ({ok: false, status: 503});
-    await assert.rejects(elevations(pts.slice(0, 5)), /open-meteo: HTTP 503; opentopodata: HTTP 503/, 'el error dice el motivo de cada fuente');
+    const far = pts.slice(0, 5).map(p => ({lat: p.lat + 5, lon: p.lon})); // otra tesela, que no está guardada
+    await assert.rejects(elevations(far), /open-meteo: HTTP 503; terrain: HTTP 503/, 'el error dice el motivo de cada fuente');
   } finally { Object.assign(ELEVATION_LIMIT, keep); }
 });
 

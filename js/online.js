@@ -8,7 +8,7 @@ import {tracked, logNet} from './netlog.js';
 import {pendingSegments, trackPoints} from './track.js';
 import {mapsUrl, reliefUrl} from './basemap.js';
 import {routeProfile, shopKind, SHOP_LABELS} from './vehicles.js';
-import {sampleLine, needsRelief, stepFor} from './relief.js';
+import {sampleLine, needsRelief, stepFor, TERRAIN, tileOf, terrarium} from './relief.js';
 import {meteoUrl, parseMeteo, windUrl, dustUrl, parseWind, METEO_DAYS} from './meteo.js';
 
 const net = (key, url, opts) => tracked(S.live, key, url, opts);
@@ -18,7 +18,11 @@ const FX_SOURCES = [
   {name: 'fawazahmed0 currency-api (jsDelivr)', url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json',
     pick: j => Object.fromEntries(Object.entries(j.eur).map(([k, v]) => [k.toUpperCase(), v]))}
 ];
-const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+/**
+ * Servidores públicos de Overpass sin clave (wiki de OSM, «Overpass API», consultada el 2026-12-14). overpass-api.de va
+ * el último: pide que las apps no lo usen de diario y a menudo da 502/504. kumi.systems es hoy private.coffee.
+ */
+const OVERPASS = ['https://overpass.private.coffee/api/interpreter', 'https://maps.vk.com/osm/tools/overpass/api/interpreter', 'https://overpass-api.de/api/interpreter'];
 /** Zonas de suministro escaso donde se buscan gasolineras en OpenStreetMap. */
 const OSM_FUEL_MAX_DAYS = 30;
 const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
@@ -74,14 +78,42 @@ export async function routePair(a, b, engine = 'osrm', avoid = '', full = false)
   return out(route.distance, route.duration, route.geometry.coordinates, 'OSRM coche');
 }
 
+/** Error de una respuesta HTTP que no vale, con su código (429 = demasiadas peticiones). */
+const httpError = status => Object.assign(new Error('HTTP ' + status), {status});
+
+/** Lee un PNG a píxeles RGBA sin tocar el color (en el navegador; las pruebas con node lo cambian). */
+export const png = {
+  async pixels(blob) {
+    const b = await createImageBitmap(blob, {colorSpaceConversion: 'none', premultiplyAlpha: 'none'});
+    const c = new OffscreenCanvas(b.width, b.height).getContext('2d', {willReadFrequently: true});
+    c.drawImage(b, 0, 0); b.close?.();
+    return c.getImageData(0, 0, c.canvas.width, c.canvas.height).data;
+  }
+};
+const tiles = new Map(), TILE_CACHE = 40; // las últimas teselas de altura leídas (promesas de sus píxeles)
+/** Píxeles de una tesela Terrarium; se guardan las últimas TILE_CACHE para los puntos siguientes del mismo tramo. */
+function terrainTile(x, y) {
+  const k = `${x}/${y}`;
+  if (!tiles.has(k)) {
+    const p = net('reliefAlt', TERRAIN.url(TERRAIN.z, x, y)).then(async r => { if (!r.ok) throw httpError(r.status); return png.pixels(await r.blob()); });
+    p.catch(() => tiles.delete(k)); // una tesela que falló se vuelve a pedir la próxima vez
+    tiles.set(k, p);
+    if (tiles.size > TILE_CACHE) tiles.delete(tiles.keys().next().value);
+  }
+  return tiles.get(k);
+}
+
 /**
- * Alturas (m) de los puntos [{lat, lon}], de 100 en 100: Open-Meteo (Copernicus DEM de 90 m, gratis sin clave para
- * uso no comercial) y, si falla una tanda, OpenTopoData (SRTM de 90 m, como mucho una petición por segundo).
- * Devuelve {z, src} (src: la fuente o las dos, separadas por «+»). Lanza un error si una tanda falla en las dos.
+ * Fuentes de alturas, por orden: Open-Meteo (Copernicus DEM de 90 m, gratis sin clave para uso no comercial; cuenta cada
+ * punto como una llamada) y, si falla una tanda, las teselas de AWS Terrain Tiles (sin límite ni clave, con CORS).
+ * OpenTopoData no vale de respaldo: su API pública no manda CORS y el navegador la bloquea («Failed to fetch»).
+ * get(puntos) devuelve una altura por punto o lanza un error (con status si es HTTP).
  */
 const ELEVATION = [
-  {src: 'open-meteo', net: 'relief', wait: 250, paced: true, url: p => `https://api.open-meteo.com/v1/elevation?latitude=${p.map(x => x.lat).join(',')}&longitude=${p.map(x => x.lon).join(',')}`, pick: j => j.elevation},
-  {src: 'opentopodata', net: 'reliefAlt', wait: POLITE_DELAY, url: p => `https://api.opentopodata.org/v1/srtm90m?locations=${p.map(x => `${x.lat},${x.lon}`).join('|')}`, pick: j => j.results.map(x => x.elevation)}
+  {src: 'open-meteo', wait: 250, paced: true, url: p => `https://api.open-meteo.com/v1/elevation?latitude=${p.map(x => x.lat).join(',')}&longitude=${p.map(x => x.lon).join(',')}`,
+    async get(p) { const r = await net('relief', this.url(p)); if (!r.ok) throw httpError(r.status); return (await r.json()).elevation; }},
+  {src: 'terrain', wait: 0,
+    get: p => Promise.all(p.map(async q => { const T = tileOf(q); return terrarium(await terrainTile(T.x, T.y), T.px, T.py); }))}
 ];
 /** Límite propio por minuto con Open-Meteo y espera tras un 429 (las pruebas lo acortan). */
 export const ELEVATION_LIMIT = {perMin: 500, minute: 60000};
@@ -100,8 +132,9 @@ async function pace(E, n, onWait) {
   spent.push([Date.now(), n]);
 }
 /**
- * Alturas de los puntos, de 100 en 100, de Open-Meteo y, si falla, de OpenTopoData. Si el servicio dice «demasiadas
- * peticiones» (429), espera un minuto y lo intenta otra vez antes de pasar al siguiente. Sin alturas, el error lleva el motivo.
+ * Alturas (m) de los puntos [{lat, lon}], de 100 en 100, de la primera fuente de ELEVATION que conteste. Si Open-Meteo
+ * dice «demasiadas peticiones» (429), espera un minuto y lo intenta otra vez antes de pasar a la siguiente.
+ * Devuelve {z, src} (src: la fuente o las dos, separadas por «+»). Si una tanda falla en todas, el error lleva el motivo de cada una.
  */
 export async function elevations(points, onWait) {
   const z = [], used = new Set();
@@ -113,14 +146,11 @@ export async function elevations(points, onWait) {
         await pace(E, part.length, onWait);
         let status = 0;
         try {
-          const r = await net(E.net, E.url(part));
-          status = r.status;
-          const v = r.ok && E.pick(await r.json());
-          if (v?.length === part.length) { got = v; used.add(E.src); }
-          else why[E.src] = `HTTP ${status}`;
-        } catch (e) { why[E.src] = e.message; }
-        await sleep(E.wait);
-        if (status !== 429 || !again || got) break;
+          const v = await E.get(part);
+          if (v?.length === part.length) { got = v; used.add(E.src); } else why[E.src] = 'respuesta incompleta';
+        } catch (e) { status = e.status || 0; why[E.src] = e.message || 'sin respuesta'; }
+        if (E.wait) await sleep(E.wait);
+        if (status !== 429 || !E.paced || !again || got) break;
         onWait?.(ELEVATION_LIMIT.minute / 1000); await sleep(ELEVATION_LIMIT.minute); spent = [];
       }
       if (got) break;
@@ -183,24 +213,27 @@ export async function traceTrack(points, {retry = false, max = Infinity, onProgr
 }
 
 /**
- * Consulta a Overpass (el buscador de datos de OpenStreetMap), probando cada servidor público.
- * Si un servidor está ocupado (429, 504) se espera y se reintenta. Una respuesta cortada por tiempo
+ * Consulta a Overpass (el buscador de datos de OpenStreetMap), probando cada servidor público y empezando por el
+ * último que contestó. Si todos fallan (429, 502, 504…), se espera y se da otra ronda. Una respuesta cortada por tiempo
  * llega con código 200 pero con «remark» de error: no vale, porque faltarían datos.
- * Devuelve {json} o {error} con el motivo del último fallo.
+ * Devuelve {json} o {error} con el motivo del último fallo (y el servidor).
  */
 const BUSY_WAIT = [0, 8000, 20000]; // esperas antes de cada ronda por los servidores (ms)
-async function overpass(key, q) {
+let overpassFirst = 0; // índice en OVERPASS del último servidor que contestó bien
+async function overpass(key, q, waits = BUSY_WAIT) {
   let error = 'sin respuesta';
-  for (const wait of BUSY_WAIT) {
+  for (const wait of waits) {
     if (wait) await sleep(wait);
-    for (const url of OVERPASS) {
+    for (const url of [...OVERPASS.slice(overpassFirst), ...OVERPASS.slice(0, overpassFirst)]) {
+      const host = new URL(url).host;
       try {
         const r = await net(key, url, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}});
-        if (!r.ok) { error = r.status === 429 ? 'servidor saturado (429)' : r.status === 504 ? 'servidor ocupado (504)' : 'HTTP ' + r.status; continue; }
+        if (!r.ok) { error = `${r.status === 429 ? 'servidor saturado (429)' : r.status === 504 ? 'servidor ocupado (504)' : 'HTTP ' + r.status} (${host})`; continue; }
         const json = await r.json();
-        if (/error/i.test(json.remark || '')) { error = 'respuesta incompleta: ' + json.remark.slice(0, 80); logNet(S.live, key, false, error); continue; }
+        if (/error/i.test(json.remark || '')) { error = `respuesta incompleta (${host}): ${json.remark.slice(0, 80)}`; logNet(S.live, key, false, error); continue; }
+        overpassFirst = OVERPASS.indexOf(url);
         return {json};
-      } catch (e) { error = e.message || 'sin respuesta'; }
+      } catch (e) { error = `${e.message || 'sin respuesta'} (${host})`; }
     }
   }
   return {error};
@@ -388,6 +421,8 @@ export async function reverseGeocode(lat, lon) {
   return {cc: (a.country_code || '').toUpperCase(), name: j.name || a.town || a.city || a.village || a.county || ''};
 }
 
+const overpassProbe = key => overpass(key, '[out:json][timeout:10];node(1);out ids;', [0]).then(({json}) => ({ok: !!json}));
+
 /**
  * Prueba ligera de cada servicio en línea (una petición pequeña a cada uno) para el comprobador de conexiones.
  * Devuelve cuántos respondieron bien. Respeta los límites de uso: una sola petición por servicio.
@@ -398,12 +433,11 @@ export async function probeAll() {
     fx: () => net('fx', FX_SOURCES[0].url, {cache: 'no-store'}),
     fxday: () => net('fxday', `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json`),
     km: () => net('km', `${OSRM}-5.60,35.89;-5.50,35.78?overview=false`),
-    fuel: () => net('fuel', OVERPASS[0].replace('interpreter', 'status')),
-    shops: () => net('shops', OVERPASS[0].replace('interpreter', 'status')),
-    sites: () => net('sites', OVERPASS[0].replace('interpreter', 'status')),
+    // Overpass: la consulta más pequeña posible, por los mismos servidores y en el mismo orden que las descargas de verdad
+    fuel: () => overpassProbe('fuel'), shops: () => overpassProbe('shops'), sites: () => overpassProbe('sites'),
     meteo: () => net('meteo', windUrl([{lat: 35.78, lon: -5.81}])),
     relief: () => net('relief', ELEVATION[0].url([{lat: 35.78, lon: -5.81}])),
-    reliefAlt: () => net('reliefAlt', ELEVATION[1].url([{lat: 35.78, lon: -5.81}])),
+    reliefAlt: () => { const T = tileOf({lat: 35.78, lon: -5.81}); return net('reliefAlt', TERRAIN.url(TERRAIN.z, T.x, T.y)); },
     dust: () => net('dust', dustUrl([{lat: 35.78, lon: -5.81}])),
     search: () => net('search', `${NOMINATIM}search?format=jsonv2&limit=1&q=Rabat`),
     maps: () => fetch(mapsUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'maps', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? ': aún no se han generado' : '')); return r; }),

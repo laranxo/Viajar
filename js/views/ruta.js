@@ -30,7 +30,7 @@ function sleepWhere(x) {
   return x.off >= 1 ? t('ruta.detour', {at, km: fmt(x.off)}) : at;
 }
 
-/** De dónde salen las alturas de un tramo: Copernicus DEM vía Open-Meteo u OpenTopoData, y la fecha. */
+/** De dónde salen las alturas de un tramo: Copernicus DEM vía Open-Meteo y/o las teselas de AWS (antes, OpenTopoData). */
 const reliefSource = st => String(st.src || 'open-meteo').split('+').map((k, i) => html`${i ? ' + ' : ''}${RELIEF_SRC.via[k] ? link(RELIEF_SRC.via[k][1], RELIEF_SRC.via[k][0]) : k}`);
 
 /** Valores de una subida o bajada para su texto. */
@@ -55,7 +55,8 @@ function reliefView(R) {
   ${legs.map(r => { const st = r.relief, c = r.climb; return html`<details class="card"><summary>${r.i + 1}. ${r.A.name} → ${r.B.name} · ↗ ${fmt(st.up)} m · ↘ ${fmt(st.down)} m · ${t('relief.leg', {top: fmt(st.top), max: pct(st.maxUp?.grade || 0)})}${c.liters >= 0.5 ? ` · +${fmt(c.liters)} l` : ''}${c.hours >= 0.05 ? ` · +${fmt(c.hours, 1)} h` : ''}</summary>
     ${raw(profileSvg(st, t('relief.profile', {from: r.A.name, to: r.B.name})))}
     ${st.climbs.length || st.descents.length ? html`<ul class="dense small">${st.climbs.map(x => html`<li>${t('relief.climb', segVals(x))}</li>`)}${st.descents.map(x => html`<li>${t('relief.descent', segVals(x))}</li>`)}</ul>` : ''}
-    <p class="small muted">${th('relief.src', {dem: link(RELIEF_SRC.url, RELIEF_SRC.name), lic: RELIEF_SRC.license, via: reliefSource(st), date: st.date || '?', est: t('st.estimado')})}</p></details>`; })}`;
+    <p class="small muted">${st.src === 'terrain' ? th('relief.srcAlt', {via: reliefSource(st), date: st.date || '?', est: t('st.estimado')})
+      : th('relief.src', {dem: link(RELIEF_SRC.url, RELIEF_SRC.name), lic: RELIEF_SRC.license, via: reliefSource(st), date: st.date || '?', est: t('st.estimado')})}</p></details>`; })}`;
 }
 
 /** Clima normal del final de la etapa en su fecha: máxima y mínima del mes de la estación más cercana y sus riesgos. */

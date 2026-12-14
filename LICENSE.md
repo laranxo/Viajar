@@ -19,6 +19,7 @@ Estas partes tienen su propia licencia, que hay que respetar aparte:
 | Librerías Leaflet, protomaps-leaflet y PMTiles | `vendor/` | BSD-2-Clause y BSD-3-Clause (ver [vendor/LICENSES.md](vendor/LICENSES.md)) |
 | Mapas propios por país (PMTiles) y sitios útiles | Hugging Face `Laranxo/viajar-mapas` y descargas en la app | © colaboradores de OpenStreetMap, ODbL 1.0; mapa base de Protomaps |
 | Relieve | Hugging Face y descargas en la app | Copernicus DEM GLO-90 (© DLR / Airbus, licencia de Copernicus) |
+| Alturas de respaldo del perfil | AWS Terrain Tiles (Open Data de AWS), descargadas en la app | Datos de SRTM y GMTED2010 por cortesía del USGS; datos de Europa hechos con datos e información de Copernicus financiados por la UE (capas EU-DEM); ETOPO1 de la NOAA |
 | Clima | `data/db.json` | NASA POWER (dominio público) y tablas de Wikipedia (CC BY-SA 4.0) |
 | Formas de los países, carreteras y poblaciones sin conexión | `data/map.json`, `data/offline/` | Natural Earth (dominio público) |
 | Otros datos de `data/` (precios, normas, fronteras, seguridad…) | `data/db.json` | Cada dato cita su fuente, enlace y fecha en la app; los hechos en sí no tienen dueño, y los textos citados siguen siendo de sus autores |
