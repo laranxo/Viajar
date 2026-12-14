@@ -21,7 +21,7 @@ export const HELP = {
   },
   ruta: {
     what: 'Los tramos del escenario activo, uno por fila: desde, hasta, tipo de vía, km y peaje o ferri.',
-    steps: ['Cambia el nombre del escenario o carga una ruta base.', 'Edita cada tramo: lugar de salida, llegada y tipo de vía (el tipo cambia el consumo).', 'Si sabes los km o el precio real del ferri, escríbelos: mandan sobre las estimaciones.', 'Pulsa «Calcular km reales» con conexión para tener los km por carretera y el perfil de altura (Relieve).', 'Pon los días que pasarás en cada país (abajo).'],
+    steps: ['Cambia el nombre del escenario o carga una ruta base.', 'Edita cada tramo: lugar de salida, llegada y tipo de vía (el tipo cambia el consumo).', 'Si sabes los km o el precio real del ferri, escríbelos: mandan sobre las estimaciones.', 'Pulsa «Calcular km reales» (encima de los tramos) con conexión para tener los km por carretera y el perfil de altura (Relieve).', 'Pon los días que pasarás en cada país (abajo).'],
     tips: ['Un número gris dentro de la casilla es la estimación; si escribes tu dato, se usa el tuyo.', 'Puedes añadir lugares nuevos con coordenadas al final de la pantalla.', 'Etapas por días: parte la ruta según tu máximo de km al día (si no lo pones, 5 horas a tu velocidad media) y propone dónde dormir al final de cada etapa entre los sitios descargados: camping o área si duermes en el vehículo, hotel si duermes fuera (según el reparto de noches del vehículo). Si el final del tramo queda cerca, la etapa llega hasta el pueblo.', 'La salida y la puesta de sol se calculan sin conexión, en la hora local del país.'],
     tour: 'ruta'
   },

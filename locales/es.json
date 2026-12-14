@@ -313,8 +313,15 @@
   "ruta.legs": "Tramos",
   "ruta.tollFerry": "Peaje € / Ferri €",
   "ruta.add": "Añadir tramo",
-  "ruta.real": "Calcular km reales (con conexión)",
-  "ruta.kmNote": "Los km vacíos usan la ruta real si ya se calculó o una estimación en línea recta × 1,25. Escribe un valor para fijarlo a mano. OSRM usa perfil de coche: no tiene en cuenta altura ni peso (para eso, el planificador del Mapa con OpenRouteService camión).",
+  "ruta.real": "Calcular km reales",
+  "ruta.realCount": {
+    "one": "{real} de {n} tramo con km reales por carretera",
+    "other": "{real} de {n} tramos con km reales por carretera"
+  },
+  "ruta.estCount": {
+    "one": "{n} estimado",
+    "other": "{n} estimados"
+  },
   "relief.title": "Relieve",
   "relief.none": "Aún no hay perfil de altura: pulsa «Calcular km reales» con conexión. Se guarda con la ruta y después funciona sin conexión.",
   "relief.failed": {

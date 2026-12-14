@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.145.0 · 2026-12-14
+- Ruta › Tramos: «Calcular km reales» está ahora encima de la tabla, con cuántos tramos tienen ya km por carretera y cuántos son estimados. Ya no hay que bajar hasta el final con muchos tramos. (PR 70)
+
 ## 2.144.0 · 2026-12-14
 - Ajustes › Acerca de: la app tiene licencia PolyForm Noncommercial. Puedes usarla, cambiarla y compartirla gratis sin ánimo de lucro; para ganar dinero con ella hace falta permiso del autor. (PR 69)
 

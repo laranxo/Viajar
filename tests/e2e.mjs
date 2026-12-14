@@ -1051,7 +1051,11 @@ try {
     await page.evaluate(async () => { (await import('./js/online.js')).ELEVATION_LIMIT.perMin = 1e6; });
     await go('ruta');
     assert.match(await page.textContent('main'), /Aún no hay perfil de altura/);
+    // el botón va encima de la tabla de tramos, con la cuenta, para no tener que bajar al final con muchos tramos
+    assert.ok(await page.evaluate(() => !!(document.querySelector('[data-act=legsReal]').compareDocumentPosition(document.querySelector('table.legs')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'botón encima de los tramos');
+    assert.match(await page.textContent('main .legbar'), /0 de 1 tramo con km reales por carretera · 1 estimado/);
     await page.click('[data-act=legsReal]');
+    await page.waitForFunction(() => /1 de 1 tramo con km reales/.test(document.querySelector('main .legbar')?.textContent), null, {timeout: 15000});
     await page.waitForSelector('main details.card summary:has-text("Marrakech → Ouarzazate")', {timeout: 15000});
     const main = await page.textContent('main');
     assert.match(main, /↗ 1[67]\d\d m/, 'subida acumulada');

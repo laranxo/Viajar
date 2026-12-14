@@ -98,6 +98,17 @@ function stagesView(R) {
 
 const NUM_FIELDS = ['km', 'toll', 'ferryEur', 'nights'];
 
+/**
+ * Encima de la tabla, para no tener que bajar hasta el final con muchos tramos: cuántos tramos tienen ya km reales
+ * por carretera y el botón que los calcula.
+ */
+function realBar(sc) {
+  const src = sc.legs.filter(l => l.terrain !== 'ferry').map(l => legKm(l).src);
+  const n = src.length, real = src.filter(x => x === 'osrm').length, est = src.filter(x => x === 'estimado').length;
+  return html`<div class="row legbar"><span class="small muted">${t('ruta.realCount', {real, n})}${est ? ' · ' + t('ruta.estCount', {n: est}) : ''}</span>
+    <button class="pri" data-act="legsReal">${t('ruta.real')}</button></div>`;
+}
+
 export function view() {
   const sc = scn(), R = compute(sc);
   const rows = sc.legs.map((l, i) => {
@@ -122,9 +133,9 @@ export function view() {
     ${hq('ruta.nombre', true)}
   </div>
   <h2>${t('ruta.legs')} ${hq('ruta.tramos')}</h2>
+  ${realBar(sc)}
   <div class="scroll"><table class="legs stack"><thead><tr><th>#</th><th>${t('ruta.from')}</th><th>${t('ruta.to')}</th><th>${t('ruta.type')}</th><th class="n">km</th><th class="n">${t('ruta.tollFerry')}</th><th class="n">${t('ruta.nights')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-  <div class="row"><button data-act="legAdd">${t('ruta.add')}</button><button class="pri" data-act="legsReal">${t('ruta.real')}</button></div>
-  <p class="small muted">${t('ruta.kmNote')}</p>
+  <div class="row"><button data-act="legAdd">${t('ruta.add')}</button></div>
   ${reliefView(R)}
   ${stagesView(R)}
   <h2>${t('ruta.days')} ${hq('ruta.dias')}</h2>
