@@ -10,7 +10,7 @@ export const HELP = {
   panel: {
     what: 'Resumen del escenario activo: presupuesto probable, km, días, coste por persona, por día y por km, el mapa esquemático y los avisos.',
     steps: ['Elige el escenario arriba a la derecha (selector de ruta).', 'Mira los avisos en rojo y naranja: son lo que puede romper el viaje (fronteras cerradas, tramos sin combustible, datos pendientes).', 'Toca el nombre del vehículo para cambiar de vehículo o sus datos.'],
-    tips: ['La horquilla «optimista – desfavorable» sale de las hipótesis de la pestaña Presupuesto.'],
+    tips: ['La horquilla «optimista – desfavorable» sale de las hipótesis de la pestaña Presupuesto.', 'En todas las pantallas, un bloque con ▸ delante del título está plegado: toca el título para verlo (▾) y otra vez para plegarlo. La app recuerda lo que abres o cierras. Los avisos y lo que apuntas a diario nunca salen plegados.'],
     tour: 'inicio'
   },
   mapa: {

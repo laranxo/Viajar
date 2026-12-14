@@ -23,7 +23,7 @@ const upIndex = html`<a class="ay-up small" href="#ayuda" data-act="ayGo" data-t
 export function view() {
   const ORDER = order();
   return html`<h1>Ayuda completa</h1>
-  <p>Todo lo que hace la app, pantalla a pantalla: para qué sirve cada una, los pasos y trucos, y qué es y cómo se usa cada bloque (lo mismo que sale en su <b>?</b>).</p>
+  <p>Todo lo que hace la app, pantalla a pantalla: para qué sirve cada una, los pasos y trucos, y qué es y cómo se usa cada bloque (lo mismo que sale en su <b>?</b>). En las pantallas, los bloques con ▸ delante del título salen plegados: tócalo para desplegarlos.</p>
   <div class="card row ay-tools">
     <div class="wide-field"><label for="ay_q">Buscar en la ayuda</label><input id="ay_q" type="search" placeholder="p. ej. Carta Verde, cuentakilómetros, GPX…"></div>
     <button data-act="ayPrint">🖨️ Imprimir o guardar en PDF</button>${hq('ayuda.buscar')}${hq('ayuda.indice')}

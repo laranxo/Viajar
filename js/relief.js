@@ -169,8 +169,12 @@ export function legRelief(l) {
   return (m[rev ? 'r' : 'f'] ??= profileStats(rev ? {...p, z: [...p.z].reverse()} : p));
 }
 
-/** Tramos de la ruta que tienen trazado pero aún no relieve (o lo pidieron sin éxito antes de hoy). */
-export const needsRelief = (l, cached, today) => l.terrain !== 'ferry' && (!cached || !cached.relief?.z && cached.relief?.failed !== today);
+/** Tramos de la ruta que tienen trazado pero aún no relieve (o lo pidieron sin éxito antes de hoy; con retry, también hoy). */
+export const needsRelief = (l, cached, today, retry = false) => l.terrain !== 'ferry' && (!cached || !cached.relief?.z && (retry || cached.relief?.failed !== today));
+/** Puntos de altura como mucho por tramo: el servicio gratuito cuenta cada punto (600 por minuto y 10.000 al día). */
+export const MAX_POINTS = 400;
+/** Paso de muestreo para un tramo de km: cada 250 m, o más largo (en cuartos de km) si pasaría de MAX_POINTS. */
+export const stepFor = km => Math.max(STEP_KM, Math.ceil((+km || 0) / MAX_POINTS / STEP_KM) * STEP_KM);
 
 /** Pendiente (0,083) como porcentaje redondeado («8»). */
 export const pct = g => fmt(Math.abs(g) * 100, 0);

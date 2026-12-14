@@ -59,6 +59,12 @@ label{display:block;font-size:14px;color:var(--mut);margin:6px 0 2px}
 .legs td{font-size:13px}
 .legs select{font-size:14px;padding:4px}
 details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+/* Bloques plegables por su título (js/fold.js): ▸ plegado, ▾ abierto; el «?» sigue a la vista */
+.fold-h{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.fold-b{position:relative;border:0;background:none;box-shadow:none;padding:0;margin:0 .3em 0 0;width:.9em;min-width:0;min-height:0;font:inherit;color:var(--acc);cursor:pointer;display:inline-block;text-align:center}
+.fold-b::before{content:'▸'}.fold-b::after{content:'';position:absolute;inset:-10px -4px -10px -10px}
+.fold-open>.fold-b::before{content:'▾'}
+.fold-off{display:none!important}
 #upd{position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;z-index:1500;background:#2b2a26;color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #upd p{margin:2px 0 8px}
 #upd button:not(.pri){color:#2b2a26}

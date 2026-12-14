@@ -1,6 +1,7 @@
 // Tutoriales guiados: van de pestaña en pestaña resaltando cada control con una explicación.
 // Si un control no está en pantalla (p. ej. aún no hay paradas en el mapa), el paso se muestra centrado.
 // La burbuja va abajo (o arriba) y la página se desplaza para que el control quede a la vista: cabe en vertical y horizontal.
+import {reveal} from './fold.js';
 
 /** Cada paso: tab (pestaña), sel (selector CSS del control, opcional), text. */
 export const TUTORIALS = {
@@ -155,7 +156,9 @@ function place() {
   const isFixed = e => getComputedStyle(e).position === 'fixed';
   // primero en la pantalla (#main): un selector general como «select» no debe dar con el de la cabecera
   const pick = root => [...root.querySelectorAll(st.sel)].find(e => e.offsetParent !== null || isFixed(e));
-  const el = st.sel ? pick(document.getElementById('main')) || pick(document) : null;
+  const main = document.getElementById('main');
+  // un control dentro de un bloque plegado: se despliega el bloque (solo en pantalla) para enseñarlo
+  const el = st.sel ? pick(main) || pick(document) || (reveal(main.querySelector(st.sel) || main) ? pick(main) : null) : null;
   const {top: T, bottom: B} = freeBand();
   box.style.maxHeight = Math.round((B - T) * .6) + 'px'; // deja al menos el 40 % para el control; el texto largo se desplaza dentro
   const h = box.offsetHeight, Z = B - T - h - GAP; // Z: alto del hueco para el control

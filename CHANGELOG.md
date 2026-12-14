@@ -8,8 +8,14 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.135.0 · 2026-12-13
+## 2.138.0 · 2026-12-14
 - Novedades: Ajustes › Acerca de enseña qué cambia en cada versión, y el aviso de versión nueva enseña qué trae antes de actualizar. (PR 63)
+
+## 2.137.0 · 2026-12-14
+- Bloques plegables: las pantallas largas empiezan con sus bloques secundarios plegados; se abren tocando el título y la app recuerda cuáles abres. (PR 68)
+
+## 2.135.0 · 2026-12-14
+- Relieve: las alturas ya no fallan con rutas largas por el límite de Open-Meteo, y si fallan se ve el motivo. (PR 64)
 
 ## 2.134.0 · 2026-12-13
 - Menú a medida: los bloques de consulta (clima, gráficos, calculadora, talleres…) se ocultan desde su «?» y vuelven desde Ajustes › Menú. (PR 60)

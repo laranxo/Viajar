@@ -8,7 +8,7 @@ import {tracked, logNet} from './netlog.js';
 import {pendingSegments, trackPoints} from './track.js';
 import {mapsUrl, reliefUrl} from './basemap.js';
 import {routeProfile, shopKind, SHOP_LABELS} from './vehicles.js';
-import {sampleLine, needsRelief, STEP_KM} from './relief.js';
+import {sampleLine, needsRelief, stepFor} from './relief.js';
 import {meteoUrl, parseMeteo, windUrl, dustUrl, parseWind, METEO_DAYS} from './meteo.js';
 
 const net = (key, url, opts) => tracked(S.live, key, url, opts);
@@ -80,24 +80,52 @@ export async function routePair(a, b, engine = 'osrm', avoid = '', full = false)
  * Devuelve {z, src} (src: la fuente o las dos, separadas por «+»). Lanza un error si una tanda falla en las dos.
  */
 const ELEVATION = [
-  {src: 'open-meteo', wait: 250, url: p => `https://api.open-meteo.com/v1/elevation?latitude=${p.map(x => x.lat).join(',')}&longitude=${p.map(x => x.lon).join(',')}`, pick: j => j.elevation},
-  {src: 'opentopodata', wait: POLITE_DELAY, url: p => `https://api.opentopodata.org/v1/srtm90m?locations=${p.map(x => `${x.lat},${x.lon}`).join('|')}`, pick: j => j.results.map(x => x.elevation)}
+  {src: 'open-meteo', net: 'relief', wait: 250, paced: true, url: p => `https://api.open-meteo.com/v1/elevation?latitude=${p.map(x => x.lat).join(',')}&longitude=${p.map(x => x.lon).join(',')}`, pick: j => j.elevation},
+  {src: 'opentopodata', net: 'reliefAlt', wait: POLITE_DELAY, url: p => `https://api.opentopodata.org/v1/srtm90m?locations=${p.map(x => `${x.lat},${x.lon}`).join('|')}`, pick: j => j.results.map(x => x.elevation)}
 ];
-export async function elevations(points) {
+/** Límite propio por minuto con Open-Meteo y espera tras un 429 (las pruebas lo acortan). */
+export const ELEVATION_LIMIT = {perMin: 500, minute: 60000};
+let spent = []; // [hora, puntos] pedidos a Open-Meteo en el último minuto
+/** Espera lo justo para no pasar de perMin puntos por minuto (Open-Meteo cuenta cada punto como una llamada). */
+async function pace(E, n, onWait) {
+  if (!E.paced) return;
+  const {perMin, minute} = ELEVATION_LIMIT, now = Date.now();
+  spent = spent.filter(([at]) => now - at < minute);
+  if (spent.length && spent.reduce((a, [, k]) => a + k, 0) + n > perMin) {
+    const ms = minute - (now - spent[0][0]) + 500;
+    onWait?.(Math.ceil(ms / 1000));
+    await sleep(ms);
+    spent = [];
+  }
+  spent.push([Date.now(), n]);
+}
+/**
+ * Alturas de los puntos, de 100 en 100, de Open-Meteo y, si falla, de OpenTopoData. Si el servicio dice «demasiadas
+ * peticiones» (429), espera un minuto y lo intenta otra vez antes de pasar al siguiente. Sin alturas, el error lleva el motivo.
+ */
+export async function elevations(points, onWait) {
   const z = [], used = new Set();
   for (let i = 0; i < points.length; i += 100) {
-    const part = points.slice(i, i + 100);
+    const part = points.slice(i, i + 100), why = {}; // motivo de cada fuente, para verlos todos si fallan las dos
     let got = null;
     for (const E of ELEVATION) {
-      try {
-        const r = await net('relief', E.url(part));
-        const v = r.ok && E.pick(await r.json());
-        if (v?.length === part.length) { got = v; used.add(E.src); }
-      } catch { /* la siguiente fuente */ }
-      await sleep(E.wait);
+      for (let again = 1; again >= 0 && !got; again--) {
+        await pace(E, part.length, onWait);
+        let status = 0;
+        try {
+          const r = await net(E.net, E.url(part));
+          status = r.status;
+          const v = r.ok && E.pick(await r.json());
+          if (v?.length === part.length) { got = v; used.add(E.src); }
+          else why[E.src] = `HTTP ${status}`;
+        } catch (e) { why[E.src] = e.message; }
+        await sleep(E.wait);
+        if (status !== 429 || !again || got) break;
+        onWait?.(ELEVATION_LIMIT.minute / 1000); await sleep(ELEVATION_LIMIT.minute); spent = [];
+      }
       if (got) break;
     }
-    if (!got) throw new Error('sin alturas');
+    if (!got) throw new Error(Object.entries(why).map(([k, v]) => `${k}: ${v}`).join('; ') || 'sin alturas');
     z.push(...got.map(v => v == null ? null : Math.round(v)));
   }
   return {z, src: [...used].join('+')};
@@ -106,11 +134,11 @@ export async function elevations(points) {
 /**
  * Calcula los km reales y el perfil de altura de los tramos del escenario que aún no los tienen (también los que
  * tienen km de antes del relieve: el trazado se vuelve a pedir, completo, al mismo servicio y evitando lo mismo, para que
- * el perfil siga la misma carretera). Si fallan las alturas, el tramo queda con sus km y se reintenta otro día.
+ * el perfil siga la misma carretera). Si fallan las alturas, el tramo queda con sus km y se reintenta otro día (con retry, en seguida: el botón «Calcular km reales»).
  * Devuelve cuántos tramos tienen km reales nuevos.
  */
-export async function updateLegs(sc, onProgress) {
-  const day = today(), todo = sc.legs.filter(l => needsRelief(l, cachedRoute(l), day));
+export async function updateLegs(sc, onProgress, {retry = false, onWait} = {}) {
+  const day = today(), todo = sc.legs.filter(l => needsRelief(l, cachedRoute(l), day, retry));
   let n = 0, k = 0;
   for (const l of todo) {
     const A = place(l.a), B = place(l.b); if (!A || !B) continue;
@@ -119,9 +147,9 @@ export async function updateLegs(sc, onProgress) {
       const {full, ...route} = await routePair(A, B, engine, old?.avoid || '', true);
       let relief;
       try {
-        const {points, km} = sampleLine(full);
-        relief = {...await elevations(points), step: STEP_KM, km, date: day};
-      } catch { relief = {failed: day}; }
+        const step = stepFor(route.km), {points, km} = sampleLine(full, step);
+        relief = {...await elevations(points, onWait), step, km, date: day};
+      } catch (e) { relief = {failed: day, why: e.message}; }
       // un tramo que ya tenía km conserva su trazado y sus km (y los sitios útiles ya descargados para él): solo gana el perfil
       if (old) old.relief = relief; else S.live.osrm[legKey(l)] = {...route, date: day, relief};
       if (!old) n++;
@@ -375,6 +403,7 @@ export async function probeAll() {
     sites: () => net('sites', OVERPASS[0].replace('interpreter', 'status')),
     meteo: () => net('meteo', windUrl([{lat: 35.78, lon: -5.81}])),
     relief: () => net('relief', ELEVATION[0].url([{lat: 35.78, lon: -5.81}])),
+    reliefAlt: () => net('reliefAlt', ELEVATION[1].url([{lat: 35.78, lon: -5.81}])),
     dust: () => net('dust', dustUrl([{lat: 35.78, lon: -5.81}])),
     search: () => net('search', `${NOMINATIM}search?format=jsonv2&limit=1&q=Rabat`),
     maps: () => fetch(mapsUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'maps', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? ': aún no se han generado' : '')); return r; }),
