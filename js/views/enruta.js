@@ -191,15 +191,17 @@ function odoNote(R, W) {
 function place(i) { const P = saved(); P.i = i; P.odo = odoNow()?.odo ?? null; P.fuel = P.fuelOdo = null; return commit(); }
 
 on('change', 'tripLeg', el => place(+el.value));
+/** Por qué no llegó el tiempo: el cupo gratuito agotado (429) no es un fallo y se renueva solo. */
+const wxFail = () => /\b429\b/.test(S.live.net?.meteo?.err || '') ? t('er.wx.limit') : t('er.wx.fail');
 on('click', 'meteoGet', async () => {
   if (!navigator.onLine) return toast(t('er.wx.needNet'));
   const R = compute(scn()), W = where(R, saved());
-  toast(await updateMeteo(nextStops(R, W.i)) ? t('er.wx.updated') : t('er.wx.fail'));
+  toast(await updateMeteo(nextStops(R, W.i)) ? t('er.wx.updated') : wxFail());
   return commit();
 });
 on('click', 'windGet', async () => {
   if (!navigator.onLine) return toast(t('er.wind.needNet'));
-  toast(await getWind(true) ? t('er.wind.updated') : t('er.wx.fail'));
+  toast(await getWind(true) ? t('er.wind.updated') : wxFail());
   return commit();
 });
 on('change', 'tripFuel', el => { const P = saved(); P.fuel = el.value === '' ? null : +el.value; P.fuelOdo = odoNow()?.odo ?? null; return commit(); });
