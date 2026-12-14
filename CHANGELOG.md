@@ -8,8 +8,12 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.138.0 · 2026-12-14
+## 2.139.0 · 2026-12-14
 - Novedades: Ajustes › Acerca de enseña qué cambia en cada versión, y el aviso de versión nueva enseña qué trae antes de actualizar. (PR 63)
+
+## 2.138.0 · 2026-12-14
+- Hoy: «Guardar y enviar parte» comparte el día (dónde dormís, km y nota) por WhatsApp, SMS o correo. (PR 61)
+- Ajustes › Sincronizar con otro móvil: enviar y recibir el perfil por archivo, sin servidor ni internet. (PR 61)
 
 ## 2.137.0 · 2026-12-14
 - Bloques plegables: las pantallas largas empiezan con sus bloques secundarios plegados; se abren tocando el título y la app recuerda cuáles abres. (PR 68)
