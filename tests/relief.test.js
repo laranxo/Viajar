@@ -118,20 +118,21 @@ test('paso de muestreo: cada 250 m y más largo en tramos largos, sin pasar de M
 /** Tesela Terrarium de 256 px toda a 700,4 m (130 × 256 + 188 + 102 / 256 − 32768). */
 const FLAT = new Uint8ClampedArray(256 * 256 * 4).map((_, i) => [130, 188, 102, 255][i % 4]);
 png.pixels = async blob => blob; // en node no hay canvas: el «PNG» simulado ya son los píxeles
-/** fetch simulado: OSRM con un trazado recto, Open-Meteo (o su fallo) y las teselas de AWS Terrain Tiles. */
-function fakeNet({meteo = true} = {}) {
+/** fetch simulado: OSRM con un trazado recto, las teselas de AWS (o su fallo) y Open-Meteo (o su fallo, 'busy' = 429). */
+function fakeNet({tiles = true, meteo = true} = {}) {
   const calls = [];
   globalThis.fetch = async url => {
     calls.push(url);
-    const json = o => ({ok: true, status: 200, json: async () => o});
+    const json = o => ({ok: true, status: 200, json: async () => o}), no = status => ({ok: false, status, json: async () => ({})});
     if (url.includes('router.project-osrm.org')) return json({routes: [{distance: 30000, duration: 1800, geometry: {coordinates: [[-8, 31.6], [-7.9, 31.4], [-7.7, 31.5]]}}]});
-    if (url.includes('elevation-tiles-prod')) return {ok: true, status: 200, blob: async () => FLAT};
+    if (url.includes('elevation-tiles-prod')) return tiles ? {ok: true, status: 200, blob: async () => FLAT} : no(503);
     const n = new URL(url).searchParams.get('latitude').split(',').length;
-    if (url.includes('open-meteo')) return meteo === true || (meteo === 'busy' && calls.filter(u => u.includes('open-meteo')).length > 1) ? json({elevation: Array.from({length: n}, (_, i) => 400 + i)}) : {ok: false, status: meteo === 'busy' ? 429 : 503, json: async () => ({})};
+    if (url.includes('open-meteo')) return meteo === true ? json({elevation: Array.from({length: n}, (_, i) => 400 + i)}) : no(meteo === 'busy' ? 429 : 503);
     throw new Error('sin red: ' + url);
   };
   return calls;
 }
+const metered = calls => calls.filter(u => u.includes('open-meteo')).length;
 
 test('teselas de altura: tesela y píxel de un punto y altura Terrarium', () => {
   // al sur de Tánger: tesela 11/990/805 (comprobada en AWS el 2026-12-14: unos 67 m)
@@ -144,40 +145,42 @@ test('teselas de altura: tesela y píxel de un punto y altura Terrarium', () => 
   assert.match(TERRAIN.url(11, 990, 805), /^https:\/\/s3\.amazonaws\.com\/elevation-tiles-prod\/terrarium\/11\/990\/805\.png$/);
 });
 
-test('alturas de 100 en 100 de Open-Meteo y, si falla, de las teselas de AWS', async () => {
+test('alturas de las teselas de AWS (sin límite) y, si fallan, de Open-Meteo, de 100 en 100', async () => {
   fresh();
   const pts = Array.from({length: 130}, (_, i) => ({lat: 31 + i / 1000, lon: -7}));
   let calls = fakeNet();
-  const a = await elevations(pts);
-  assert.equal(calls.length, 2); assert.equal(a.src, 'open-meteo'); assert.equal(a.z.length, 130); assert.equal(a.z[100], 400);
-  calls = fakeNet({meteo: false});
-  const b = await elevations(pts.slice(0, 5));
-  assert.equal(b.src, 'terrain'); assert.deepEqual(b.z, [700, 700, 700, 700, 700]);
-  const tiles = calls.filter(u => u.includes('elevation-tiles-prod'));
-  assert.equal(tiles.length, 1, 'cinco puntos juntos: una sola tesela'); assert.match(tiles[0], /terrarium\/11\/\d+\/\d+\.png$/);
-  calls = fakeNet({meteo: false});
+  const a = await elevations(pts.slice(0, 5));
+  assert.equal(a.src, 'terrain'); assert.deepEqual(a.z, [700, 700, 700, 700, 700]);
+  assert.equal(calls.length, 1, 'cinco puntos juntos: una sola tesela'); assert.match(calls[0], /terrarium\/11\/\d+\/\d+\.png$/);
+  assert.equal(metered(calls), 0, 'Open-Meteo no se toca: su cupo queda para el tiempo en ruta');
+  calls = fakeNet();
   await elevations(pts.slice(0, 5));
-  assert.ok(!calls.some(u => u.includes('elevation-tiles-prod')), 'la tesela ya leída no se vuelve a pedir');
-  assert.equal(S.live.net.relief.ok, false, 'cada fuente en su línea del estado de las conexiones'); assert.equal(S.live.net.reliefAlt.ok, true);
+  assert.equal(calls.length, 0, 'la tesela ya leída no se vuelve a pedir');
+  const far = pts.map(p => ({lat: p.lat + 3, lon: p.lon})); // otra tesela, que no está guardada
+  calls = fakeNet({tiles: false});
+  const b = await elevations(far);
+  assert.equal(metered(calls), 2, 'de 100 en 100'); assert.equal(b.src, 'open-meteo'); assert.equal(b.z.length, 130); assert.equal(b.z[100], 400);
+  assert.equal(S.live.net.reliefAlt.ok, false, 'cada fuente en su línea del estado de las conexiones'); assert.equal(S.live.net.relief.ok, true);
 });
 
-test('alturas sin pasarse: espera si van muchos puntos en un minuto y tras un 429 lo vuelve a intentar', async () => {
+test('Open-Meteo de respaldo sin pasarse: espera si van muchos puntos en un minuto y tras un 429 descansa', async () => {
   fresh();
   const keep = {...ELEVATION_LIMIT}, waits = [];
   Object.assign(ELEVATION_LIMIT, {perMin: 150, minute: 1500});
   await new Promise(r => setTimeout(r, 1600)); // que caduquen los puntos pedidos en las pruebas de antes
   try {
-    const pts = Array.from({length: 200}, (_, i) => ({lat: 31 + i / 1000, lon: -7}));
-    fakeNet();
+    const pts = Array.from({length: 200}, (_, i) => ({lat: 40 + i / 1000, lon: -7})); // teselas que no están guardadas
+    fakeNet({tiles: false});
     assert.equal((await elevations(pts, s => waits.push(s))).z.length, 200);
     assert.equal(waits.length, 1, 'el segundo centenar espera al minuto siguiente');
-    const calls = fakeNet({meteo: 'busy'});
-    const r = await elevations(pts.slice(0, 5));
-    assert.equal(r.src, 'open-meteo', 'tras esperar, Open-Meteo contesta');
-    assert.equal(calls.filter(u => u.includes('open-meteo')).length, 2); assert.ok(!calls.some(u => u.includes('elevation-tiles-prod')));
-    globalThis.fetch = async () => ({ok: false, status: 503});
-    const far = pts.slice(0, 5).map(p => ({lat: p.lat + 5, lon: p.lon})); // otra tesela, que no está guardada
-    await assert.rejects(elevations(far), /open-meteo: HTTP 503; terrain: HTTP 503/, 'el error dice el motivo de cada fuente');
+    let calls = fakeNet({tiles: false, meteo: 'busy'});
+    await assert.rejects(elevations(pts), /terrain: HTTP 503; open-meteo: HTTP 429/, 'el error dice el motivo de cada fuente');
+    assert.equal(metered(calls), 1, 'tras un 429 no insiste con la tanda siguiente');
+    calls = fakeNet({tiles: false});
+    await assert.rejects(elevations(pts.slice(0, 5)), /open-meteo: HTTP 429/);
+    assert.equal(metered(calls), 0, 'ni con la descarga siguiente, mientras descansa');
+    await new Promise(r => setTimeout(r, 1600));
+    assert.equal((await elevations(pts.slice(0, 5))).src, 'open-meteo', 'pasado el descanso, vuelve a pedirle');
   } finally { Object.assign(ELEVATION_LIMIT, keep); }
 });
 
@@ -187,7 +190,7 @@ test('Calcular km reales trae también el perfil y no repite un tramo que ya lo 
   let calls = fakeNet();
   assert.equal(await updateLegs(sc), 1);
   const e = S.live.osrm['RAK>OZZ'];
-  assert.equal(e.km, 30); assert.equal(e.relief.src, 'open-meteo'); assert.equal(e.relief.step, STEP_KM);
+  assert.equal(e.km, 30); assert.equal(e.relief.src, 'terrain'); assert.equal(e.relief.step, STEP_KM);
   assert.equal(e.relief.z.length, sampleLine([[-8, 31.6], [-7.9, 31.4], [-7.7, 31.5]]).points.length);
   assert.ok(calls[0].includes('overview=full'), 'geometría completa para el perfil');
   assert.ok(e.geom.length <= 150 && !e.full, 'se guarda la geometría reducida, no la completa');
@@ -201,7 +204,7 @@ test('Calcular km reales trae también el perfil y no repite un tramo que ya lo 
   assert.match(calls[0], /exclude=toll/, 'evitando lo mismo que al calcularlo');
   // si fallan las alturas, queda anotado y no se repite hasta otro día
   delete S.live.osrm['RAK>OZZ'].relief;
-  globalThis.fetch = async url => url.includes('osrm') ? {ok: true, json: async () => ({routes: [{distance: 1000, duration: 60, geometry: {coordinates: [[-8, 31.6], [-7.99, 31.6]]}}]})} : {ok: false, status: 500};
+  globalThis.fetch = async url => url.includes('osrm') ? {ok: true, json: async () => ({routes: [{distance: 1000, duration: 60, geometry: {coordinates: [[10, 50], [10.01, 50]]}}]})} : {ok: false, status: 500}; // lejos: tesela no guardada
   await updateLegs(sc);
   assert.ok(S.live.osrm['RAK>OZZ'].relief.failed); assert.match(S.live.osrm['RAK>OZZ'].relief.why, /HTTP 500/);
   calls = fakeNet(); await updateLegs(sc); assert.equal(calls.length, 0);

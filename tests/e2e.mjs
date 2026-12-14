@@ -1057,10 +1057,11 @@ try {
     await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.homeCur = 'EUR'; delete S.live.fx.USD; await save(); });
   });
 
-  await ok('relieve: «Calcular km reales» trae el perfil de altura (OSRM + Open-Meteo), con cifras, perfil y aviso', async () => {
+  await ok('relieve: «Calcular km reales» trae el perfil de altura (OSRM y, con las teselas caídas, Open-Meteo), con cifras, perfil y aviso', async () => {
     // Marrakech → Tizi n'Tichka (2.200 m) → Ouarzazate, con alturas según la longitud
     const line = [[-7.99, 31.63], [-7.4, 31.29], [-6.9, 30.92]], alt = lon => lon < -7.4 ? 450 + (lon + 7.99) / 0.59 * 1750 : 2200 - (lon + 7.4) / 0.5 * 1050;
     await page.route('https://router.project-osrm.org/**', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({routes: [{distance: 196000, duration: 14400, geometry: {coordinates: line}}]})}));
+    await page.route('https://s3.amazonaws.com/elevation-tiles-prod/**', r => r.fulfill({status: 503, body: 'caído'})); // así sale de Open-Meteo, con alturas a medida
     await page.route('https://api.open-meteo.com/v1/elevation**', r => {
       const q = new URL(r.request().url()).searchParams;
       return r.fulfill({contentType: 'application/json', body: JSON.stringify({elevation: q.get('longitude').split(',').map(x => Math.round(alt(+x)))})});
@@ -1087,20 +1088,21 @@ try {
     if (SHOTS) await page.screenshot({path: SHOTS + '/relieve-ruta.png'});
     await go('panel');
     assert.match(await page.textContent('main'), /subida acumulada · techo 21\d\d m/);
-    await page.unroute('https://router.project-osrm.org/**'); await page.unroute('https://api.open-meteo.com/v1/elevation**');
+    await page.unroute('https://router.project-osrm.org/**'); await page.unroute('https://api.open-meteo.com/v1/elevation**'); await page.unroute('https://s3.amazonaws.com/elevation-tiles-prod/**');
     await page.evaluate(async legs => { (await import('./js/model.js')).scn().legs = legs; }, before);
   });
 
-  await ok('relieve de respaldo: si Open-Meteo falla, las alturas salen de las teselas PNG de AWS leídas en el navegador', async () => {
+  await ok('relieve: las alturas salen de las teselas PNG de AWS leídas en el navegador, sin tocar Open-Meteo', async () => {
     // tesela simulada pintada con un solo color: 130 × 256 + 188 + 102 / 256 − 32768 = 700,4 m
-    await page.route('https://api.open-meteo.com/v1/elevation**', r => r.fulfill({status: 503, body: 'caído'}));
+    let metered = 0;
+    await page.route('https://api.open-meteo.com/v1/elevation**', r => { metered++; return r.fulfill({status: 503, body: 'caído'}); });
     await page.route('https://s3.amazonaws.com/elevation-tiles-prod/**', async r => {
       const b64 = await page.evaluate(async () => { const c = new OffscreenCanvas(256, 256), x = c.getContext('2d'); x.fillStyle = 'rgb(130,188,102)'; x.fillRect(0, 0, 256, 256);
         const u = new Uint8Array(await (await c.convertToBlob({type: 'image/png'})).arrayBuffer()); let s = ''; u.forEach(b => { s += String.fromCharCode(b); }); return btoa(s); });
       return r.fulfill({contentType: 'image/png', body: Buffer.from(b64, 'base64'), headers: {'Access-Control-Allow-Origin': '*'}});
     });
     const res = await page.evaluate(async () => (await import('./js/online.js')).elevations([{lat: 12.5, lon: 40.1}, {lat: 12.501, lon: 40.1}]));
-    assert.deepEqual(res, {z: [700, 700], src: 'terrain'});
+    assert.deepEqual(res, {z: [700, 700], src: 'terrain'}); assert.equal(metered, 0);
     await page.unroute('https://api.open-meteo.com/v1/elevation**'); await page.unroute('https://s3.amazonaws.com/elevation-tiles-prod/**');
   });
 
