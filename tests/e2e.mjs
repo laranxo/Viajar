@@ -161,10 +161,10 @@ try {
       await reset(); await go('ajustes');
       const all = '#jump .fold-all', states = () => page.$$eval('main .fold-h', hs => hs.map(h => h.classList.contains('fold-open')));
       assert.equal(await page.isVisible(all), true);
-      assert.equal(await page.getAttribute(all, 'aria-label'), 'Desplegar todos los bloques');
+      assert.equal(await page.textContent(all), '▾ Desplegar todo');
       await page.click(all);
       assert.ok((await states()).every(Boolean), 'todos abiertos');
-      assert.equal(await page.getAttribute(all, 'aria-label'), 'Plegar todos los bloques');
+      assert.equal(await page.textContent(all), '▸ Plegar todo');
       await page.reload(); await page.waitForTimeout(500);
       assert.ok((await states()).every(Boolean), 'se recuerda al recargar');
       await page.click(all);

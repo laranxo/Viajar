@@ -103,9 +103,7 @@ function syncAll() {
   allBtn.hidden = !act;
   document.body.classList.toggle('pliegues', !!act); // deja sitio al final para que el botón no tape lo último
   if (!act) return;
-  allBtn.classList.toggle('fold-open', act === 'close'); // ▾ en columna: todos abiertos; ▸: alguno plegado
-  allBtn.title = t(`fold.all.${act}`); // i18n: claves fold.all.*
-  allBtn.setAttribute('aria-label', allBtn.title);
+  allBtn.textContent = t(`fold.all.${act}`); // i18n: claves fold.all.* (con texto: un icono solo no se entendía, Manu 2026-12-14)
 }
 
 /** Despliega todos los bloques de la pantalla si alguno está plegado, o los pliega todos si no; se recuerda. */
