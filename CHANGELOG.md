@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.153.0 · 2026-12-14
+- Ajustes › Estado de las conexiones: lo que no es un fallo sale en ámbar 🟡 con una frase corta. Puede ser un respaldo caído mientras la fuente principal funciona («No afecta») o el cupo gratuito agotado (error 429), que se renueva solo. En ruta, si el tiempo no llega por el cupo, lo dice y recuerda que vale la última previsión guardada. (PR 78)
+
 ## 2.152.0 · 2026-12-14
 - Los botones que actúan sobre todo un bloque salen debajo de su título, como «Calcular km reales», y no al final de la lista: «Probar conexiones ahora» y los de errores en Ajustes, «Actualizar el tiempo» en En ruta, «Trazar por carretera» en Diario y «Guardar las zonas de mi ruta» en Mapa. (PR 77)
 
