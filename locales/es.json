@@ -1530,6 +1530,7 @@
   "set.appCheck": "Buscar actualizaciones",
   "set.searching": "Buscando…",
   "set.updating": "Actualizando…",
+  "set.license": "© 2026 laranxo. Puedes usar, cambiar y compartir la app gratis sin ánimo de lucro, según la licencia {lic}; para ganar dinero con él hace falta permiso del autor. Los datos y mapas de terceros siguen con su propia licencia, citada junto a cada uno.",
   "set.aboutNote": "La app busca versiones nuevas sola al abrirla con conexión y pregunta antes de instalarlas. Visados y aduanas: contrastar siempre con consulado o embajada antes de viajar.",
   "set.suggest": "💡 Sugerir o avisar de un fallo",
   "set.check.current": "Ya tienes la última versión ({v}).",

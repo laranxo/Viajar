@@ -137,3 +137,7 @@ GitHub Actions (`.github/workflows/pruebas.yml`) pasa `npm test`, `npm run check
 ```
 python3 tools/build_db.py data/db.json
 ```
+
+## Licencia
+
+© 2026 laranxo. El código se publica con la licencia [PolyForm Noncommercial 1.0.0](LICENSE.md): se puede usar, cambiar y compartir gratis sin ánimo de lucro; cualquier uso comercial necesita permiso del autor. Las librerías de `vendor/` y los datos y mapas de terceros (OpenStreetMap, Copernicus, NASA POWER, Natural Earth, Wikipedia…) siguen con su propia licencia: ver [LICENSE.md](LICENSE.md).
