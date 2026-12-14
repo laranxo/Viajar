@@ -96,7 +96,7 @@
   "nav.tab.ajustes": "Ajustes",
   "menu.title": "Menú",
   "menu.profile": "Perfil del menú",
-  "menu.p.todo": "Todo",
+  "menu.p.todo": "Ver todo",
   "menu.p.casa": "Planificar desde casa",
   "menu.p.viaje": "De viaje",
   "menu.p.gastos": "Solo gastos",
@@ -111,16 +111,13 @@
   "menu.show": "Mostrarla",
   "menu.tourHidden": "pasa por pantallas que quitaste del menú",
   "menu.hiddenMark": "oculta en tu menú",
-  "menu.blocks.title": "Bloques ocultos",
-  "menu.blocks.how": "Para quitar un bloque de consulta de una pantalla (clima, gráficos, calculadora…), toca su «?» y «Ocultar este bloque».",
-  "menu.blocks.none": "Ninguno.",
+  "menu.blocks.title": "Bloques",
+  "menu.blocks.how": "Desmarca los bloques de consulta que no uses (clima, gráficos, calculadora…): se quitan de su pantalla sin borrar nada. Solo se ocultan desde aquí.",
   "menu.blocks.here": {
     "one": "{n} bloque oculto en esta pantalla.",
     "other": "{n} bloques ocultos en esta pantalla."
   },
   "menu.blocks.showAll": "Mostrar todos",
-  "menu.blocks.hide": "🙈 Ocultar este bloque",
-  "menu.blocks.show": "Mostrar este bloque",
   "u.days": {
     "one": "{num} día",
     "other": "{num} días"

@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.155.0 · 2026-12-14
+- Los bloques de consulta (clima, gráficos, calculadora…) ya no se ocultan desde su «?», para no quitar uno sin querer: se ocultan en Ajustes › Menú › Bloques, con una casilla por bloque agrupadas por pantalla. (PR 80)
+- Ajustes › Menú: «Todo» pasa a ser «Ver todo» y devuelve de una vez todas las pantallas y todos los bloques. (PR 80)
+
 ## 2.153.0 · 2026-12-14
 - Ajustes › Estado de las conexiones: lo que no es un fallo sale en ámbar 🟡 con una frase corta. Puede ser un respaldo caído mientras la fuente principal funciona («No afecta») o el cupo gratuito agotado (error 429), que se renueva solo. En ruta, si el tiempo no llega por el cupo, lo dice y recuerda que vale la última previsión guardada. (PR 78)
 
