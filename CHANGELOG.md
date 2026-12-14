@@ -9,8 +9,8 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.146.0 · 2026-12-14
-- Gasolineras, talleres y sitios útiles de OpenStreetMap: si un servidor de Overpass está caído (error 502), la app prueba los otros y recuerda el que contestó. «Probar conexiones» ya no marca fallo solo porque cae el primero. (PR 71)
-- Relieve: si Open-Meteo no da las alturas, ahora salen de las teselas de altura del Open Data de AWS, que sí funcionan desde el móvil. OpenTopoData nunca llegaba: el navegador lo bloqueaba. (PR 71)
+- Gasolineras, talleres y sitios útiles de OpenStreetMap: si un servidor de Overpass está caído (error 502), la app prueba los otros y recuerda el que contestó. «Probar conexiones» ya no marca fallo solo porque cae el primero. (PR 72)
+- Relieve: si Open-Meteo no da las alturas, ahora salen de las teselas de altura del Open Data de AWS, que sí funcionan desde el móvil. OpenTopoData nunca llegaba: el navegador lo bloqueaba. (PR 72)
 
 ## 2.145.0 · 2026-12-14
 - Ruta › Tramos: «Calcular km reales» está ahora encima de la tabla, con cuántos tramos tienen ya km por carretera y cuántos son estimados. Ya no hay que bajar hasta el final con muchos tramos. (PR 70)
