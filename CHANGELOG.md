@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.143.0 · 2026-12-14
+- Ruta: cada tramo tiene «Noches» para quedarte días en su destino, y Etapas por días trae la fecha de salida y el clima normal de donde acaba cada día (máxima/mínima y avisos de calor, frío, bochorno, lluvia y viento). Si las etapas no suman los días por país, un botón los iguala. (PR 67)
+- Calendario › «Mejor época para salir»: cuántos avisos de clima tendría el viaje saliendo cada mes, con el mejor marcado (tócalo para elegir esa fecha), y cada zona de la ruta mes a mes. (PR 67)
+- Clima de 29 lugares más: España, Portugal, Francia, Andorra, más Marruecos, Argelia, Túnez, Libia y Egipto (temperaturas de Wikipedia, CC BY-SA). (PR 67)
+
 ## 2.142.0 · 2026-12-14
 - Ajustes preparado para otros idiomas: todos sus textos salen del archivo de idiomas, y los nombres de países del pasaporte los da el propio móvil. Sin cambios a la vista en español. (PR 66)
 

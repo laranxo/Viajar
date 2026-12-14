@@ -198,6 +198,31 @@ test('clima: lluvia, viento, sol y bochorno de NASA POWER en todas las estacione
   assert.ok(!climateWarnings(tam, c => c).some(([, t]) => /bochorno/.test(t)), 'en el desierto seco no hay bochorno');
 });
 
+test('clima para planificar: estaciones de la Península, riesgos del mes, clima de una etapa y mejor mes para salir', async () => {
+  const {stationFor, monthRisks, riskLevel, dayClimate, departureMonths, climateForStays, climateWarnings} = await import('../js/climate.js');
+  for (const [c, lat, lon] of [['ES', 37.39, -5.98], ['PT', 38.72, -9.14], ['FR', 43.3, 5.37], ['AD', 42.51, 1.52], ['LY', 32.89, 13.19], ['EG', 30.04, 31.24]])
+    assert.equal(stationFor({lat, lon})?.country, c, `estación en ${c}`);
+  const svq = DB.climate.find(s => s.id === 'C_SVQ');
+  assert.ok(monthRisks(svq, 6).some(([k]) => k === 'hot'), 'Sevilla en julio: calor');
+  assert.equal(riskLevel(monthRisks(svq, 3)), 0, 'Sevilla en abril: nada');
+  const d = dayClimate({lat: 31.1, lon: -4.0, country: 'MA'}, new Date('2027-07-15T12:00:00Z'));
+  assert.equal(d.m, 6);
+  assert.ok(d.risks.some(([k]) => k === 'hot'), 'Merzouga en julio: calor (estación de Errachidia)');
+  assert.equal(dayClimate({lat: 60, lon: 30}, new Date()), null, 'sin estación cerca, sin clima');
+  const R = compute(newScenario(DB.routes.find(r => r.id === 'R_TRANS')));
+  const places = R.legs.filter(r => r.l.terrain !== 'ferry').flatMap(r => [r.A, r.B]);
+  const M = departureMonths(R.cal, places, '2026-12-13', c => c);
+  assert.deepEqual(M.map(x => x.m), [...Array(12).keys()]);
+  assert.equal(M[11].start, '2027-12-01', 'diciembre ya empezado: el del año que viene');
+  assert.equal(M[0].start, '2027-01-01');
+  const jul = M[6], nov = M[10];
+  assert.ok(jul.bad > nov.bad, 'el Sáhara en julio tiene más avisos graves que en noviembre');
+  // mismo número que los avisos del viaje con esa fecha de salida
+  const shift = new Date(jul.start + 'T12:00:00Z') - R.cal[0].from;
+  const w = climateWarnings(climateForStays(R.cal.map(x => ({...x, from: new Date(+x.from + shift), to: new Date(+x.to + shift)})), places), c => c);
+  assert.equal(w.filter(x => x[0] === 'bad').length, jul.bad);
+});
+
 test('trámites: cruces en orden con salida, seguro y moneda', async () => {
   const {crossings, steps} = await import('../js/formalities.js');
   const R = compute(newScenario(DB.routes.find(r => r.id === 'R_TRANS')));

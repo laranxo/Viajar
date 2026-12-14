@@ -55,3 +55,18 @@ test('punto a mitad de tramo sobre la recta', () => {
   const r = road[0], p = pointAtKm(r.l, r.km / 2, r.km);
   assert.ok(Math.abs(p.lat - (r.A.lat + r.B.lat) / 2) < 0.6);
 });
+
+test('las noches de un tramo son días de descanso en su destino, sin km', () => {
+  const base = stages(R.legs, 300, '2027-01-10');
+  const i = R.legs.findIndex(r => r.l.terrain !== 'ferry');
+  const legs = R.legs.map((r, k) => k === i ? {...r, l: {...r.l, nights: 2}} : r);
+  const list = stages(legs, 300, '2027-01-10');
+  const rest = list.filter(s => s.rest);
+  assert.equal(rest.length, 2, 'dos días de descanso');
+  assert.ok(rest.every(s => s.km === 0 && s.to === R.legs[i].B.name && s.at.lat === R.legs[i].B.lat));
+  assert.ok(list.length >= base.length + 2, 'el viaje dura al menos dos días más');
+  assert.equal(Math.round(list.reduce((a, s) => a + s.km, 0)), Math.round(base.reduce((a, s) => a + s.km, 0)), 'mismos km');
+  const k = list.indexOf(rest[0]);
+  assert.equal(list[k - 1].to, R.legs[i].B.name, 'se llega al destino antes de descansar');
+  assert.equal((rest[1].date - rest[0].date) / 864e5, 1, 'un día por noche');
+});

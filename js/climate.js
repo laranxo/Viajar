@@ -3,7 +3,7 @@
 // cuadrícula de unos 50 km, fiabilidad media.
 import {DB} from './model.js';
 import {haversine, fmt, month, days} from './util.js';
-import {t} from './i18n.js';
+import {t, labels} from './i18n.js';
 
 /** Umbrales en °C de la media de máximas o mínimas del mes. */
 export const HOT = 35, VERY_HOT = 40, COLD = 3;
@@ -88,6 +88,62 @@ export function climateForStays(cal, places) {
   });
 }
 
+/** Zona árida (menos de ARID mm al año): ahí pocos días de lluvia bastan para que un cauce baje de golpe. */
+const arid = s => !!s.power && s.power.prcp.reduce((a, b) => a + b, 0) < ARID;
+/** Mes de viento: media alta o varios días de viento fuerte. */
+const isWindy = p => p.wind >= WINDY || p.wdays >= WINDY_DAYS;
+
+/** Icono de cada riesgo del clima, el mismo en etapas, mejor época y leyendas. */
+export const RISK_ICON = {hot: '🔥', cold: '❄', muggy: '🥵', rain: '☔', flood: '☔', wind: '💨'};
+/** Nombre de cada riesgo en el idioma de la app. */
+export const RISK_NAME = labels('clima.risk', Object.keys(RISK_ICON)); // i18n: claves clima.risk.*
+
+/**
+ * Riesgos del mes m en la estación s, con los mismos umbrales que los avisos: [[clave, nivel]], nivel 2 grave y 1 a revisar.
+ * Claves: hot (calor), cold (noches frías), muggy (bochorno), flood (lluvia en zona seca), rain (mes lluvioso), wind.
+ */
+export function monthRisks(s, m) {
+  const out = [];
+  if (s.tmax[m] >= HOT) out.push(['hot', s.tmax[m] >= VERY_HOT ? 2 : 1]);
+  if (s.tmin[m] <= COLD) out.push(['cold', 1]);
+  const p = monthPower(s, m);
+  if (p) {
+    if (muggy(p.hi, p.t)) out.push(['muggy', p.hi >= VERY_MUGGY ? 2 : 1]);
+    if (arid(s) ? p.rdays >= ARID_DAYS : p.rdays >= WET) out.push([arid(s) ? 'flood' : 'rain', 1]);
+    if (isWindy(p)) out.push(['wind', 1]);
+  }
+  return out;
+}
+
+/** Nivel de un mes: 2 si hay algún riesgo grave, 1 si hay alguno a revisar, 0 si ninguno. */
+export const riskLevel = risks => risks.reduce((a, [, l]) => Math.max(a, l), 0);
+
+/** Clima normal de un punto en una fecha: estación más cercana, máxima y mínima del mes y sus riesgos (null sin estación). */
+export function dayClimate(at, date) {
+  const s = at && stationFor(at);
+  if (!s) return null;
+  const m = new Date(date).getUTCMonth();
+  return {s, m, tmax: s.tmax[m], tmin: s.tmin[m], risks: monthRisks(s, m)};
+}
+
+/**
+ * El mejor mes para salir: para cada mes, el calendario de países movido a esa fecha de salida (el próximo día 1 de
+ * ese mes desde «from», normalmente hoy), con sus avisos de clima y temporadas. cal y places como en climateForStays.
+ * Devuelve [{m, start: 'AAAA-MM-DD', bad, warn}] de enero a diciembre.
+ */
+export function departureMonths(cal, places, from, cname) {
+  const base = cal[0]?.from;
+  if (!base) return [];
+  const f = new Date(from + 'T00:00:00Z');
+  return Array.from({length: 12}, (_, m) => {
+    let d = new Date(Date.UTC(f.getUTCFullYear(), m, 1, 12));
+    if (d < f) d = new Date(Date.UTC(f.getUTCFullYear() + 1, m, 1, 12));
+    const shift = d - base, moved = cal.map(x => ({...x, from: new Date(+x.from + shift), to: new Date(+x.to + shift)}));
+    const w = climateWarnings(climateForStays(moved, places), cname);
+    return {m, start: d.toISOString().slice(0, 10), bad: w.filter(x => x[0] === 'bad').length, warn: w.filter(x => x[0] !== 'bad').length};
+  });
+}
+
 const n1 = v => fmt(v, 1);
 const top = (list, f) => list.filter(f.ok).sort((a, b) => f.by(b) - f.by(a))[0];
 
@@ -103,12 +159,11 @@ export function climateWarnings(stays, cname) {
     if (cold) out.push(['warn', t('clima.cold', {pais: C, lugar: cold.s.name, t: n1(cold.tmin), mes: month(cold.mmin)})]);
     const hum = top(S, {ok: x => x.hi && muggy(x.hi.hi, x.hi.t), by: x => x.hi.hi});
     if (hum) out.push([hum.hi.hi >= VERY_MUGGY ? 'bad' : 'warn', t('clima.muggy', {pais: C, lugar: hum.s.name, mes: month(hum.hi.m), t: n1(hum.hi.t), hi: n1(hum.hi.hi)})]);
-    const arid = x => x.rain && x.s.power.prcp.reduce((a, b) => a + b, 0) < ARID;
-    const flood = top(S, {ok: x => arid(x) && x.rain.rdays >= ARID_DAYS, by: x => x.rain.rdays});
+    const flood = top(S, {ok: x => x.rain && arid(x.s) && x.rain.rdays >= ARID_DAYS, by: x => x.rain.rdays});
     if (flood) out.push(['warn', t('clima.flood', {pais: C, lugar: flood.s.name, dias: days(flood.rain.rdays), mes: month(flood.rain.m)})]);
-    const wet = top(S, {ok: x => x.rain && !arid(x) && x.rain.rdays >= WET, by: x => x.rain.rdays});
+    const wet = top(S, {ok: x => x.rain && !arid(x.s) && x.rain.rdays >= WET, by: x => x.rain.rdays});
     if (wet) out.push(['warn', t('clima.wet', {pais: C, lugar: wet.s.name, dias: days(wet.rain.rdays), mm: fmt(wet.rain.prcp), mes: month(wet.rain.m)})]);
-    const windy = top(S, {ok: x => x.wind && (x.wind.wind >= WINDY || x.wind.wdays >= WINDY_DAYS), by: x => windScore(x.wind)});
+    const windy = top(S, {ok: x => x.wind && isWindy(x.wind), by: x => windScore(x.wind)});
     if (windy) out.push(['warn', t('clima.windy', {pais: C, lugar: windy.s.name, mes: month(windy.wind.m), kmh: fmt(windy.wind.wind), dias: days(windy.wind.wdays)})]);
     st.seasons.forEach(se => out.push([se.level, `${C}: ${se.text}`]));
   });
