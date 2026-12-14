@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.147.0 · 2026-12-14
-- El botón de abajo a la derecha para abrir o cerrar todos los bloques ahora dice lo que hace: «▾ Desplegar todo» o «▸ Plegar todo». (PR 72)
+- El botón de abajo a la derecha para abrir o cerrar todos los bloques ahora dice lo que hace: «▾ Desplegar todo» o «▸ Plegar todo». (PR 73)
 
 ## 2.146.0 · 2026-12-14
 - En todas las pantallas con varios bloques plegables, un botón abajo a la derecha (junto a ↑ ↓) los despliega todos a la vez, o los pliega todos si ya están abiertos. La app lo recuerda. (PR 71)
