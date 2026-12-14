@@ -309,6 +309,16 @@ try {
     assert.match(dl.suggestedFilename(), /\.xlsx$/);
   });
 
+  await ok('hoy: «Guardar y enviar parte» guarda el día y comparte dónde dormís', async () => {
+    await go('hoy');
+    await page.evaluate(() => { navigator.share = async o => { window.__parte = o.text; }; });
+    await page.fill('#h_date', '2027-02-01'); await page.waitForTimeout(200);
+    await page.fill('#h_odo', '101000'); await page.fill('#h_name', 'Camping Atlas');
+    await page.click('[data-act=hoyReport]'); await page.waitForTimeout(400);
+    assert.match(await page.evaluate(() => window.__parte), /Parte del[\s\S]*Camping Atlas[\s\S]*101\.000/);
+    assert.equal(await page.textContent('#hf button.pri'), 'Actualizar día', 'el día queda guardado');
+  });
+
   await ok('añadir un país desde Países', async () => {
     await go('paises');
     await page.click('[data-act=cAddOpen]');
@@ -406,6 +416,23 @@ try {
     page.once('dialog', d => d.accept());
     await page.click('[data-act=profDel]'); await page.waitForTimeout(400);
     assert.equal(await page.locator('[data-ch=profSel] option').count(), 1);
+    assert.equal(await count(), before);
+  });
+
+  await ok('sincronizar: recibir los datos de otro móvil los junta y «Deshacer» lo deja como estaba', async () => {
+    await go('ajustes');
+    const count = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.length), before = await count();
+    const pkg = await page.evaluate(async () => {
+      const {S} = await import('./js/model.js'), {pack} = await import('./js/sync.js');
+      const other = structuredClone(S); other.sync = {me: 'otro', name: 'Bea', peers: {}};
+      other.expenses = [...other.expenses, {id: 'e2e-bea', journal: S.journalId, kind: 'gasto', date: '2027-01-11', country: 'MA', cat: 'vida', amount: 7, cur: 'EUR', eur: 7}];
+      return pack(other).pkg;
+    });
+    await page.setInputFiles('#sync_in', {name: 'sync.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(pkg))});
+    await page.waitForFunction(() => /Primera vez con Bea/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
+    assert.equal(await count(), before + 1);
+    assert.match(await page.textContent('main'), /Bea: recibido el/);
+    await page.click('[data-act=backupUndo]'); await page.waitForTimeout(400);
     assert.equal(await count(), before);
   });
 

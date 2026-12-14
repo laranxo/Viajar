@@ -2,7 +2,7 @@
 // Sin DOM: todo lo que hay aquí se prueba con node --test.
 import {S, cname} from './model.js';
 import {t, labels} from './i18n.js';
-import {sum, today, uid} from './util.js';
+import {sum, today, uid, fdate, fmt, mapLink} from './util.js';
 import {realConsumption, FUEL_CAT} from './consumo.js';
 import {catName, ownUsed, addOwn} from './cats.js';
 
@@ -265,4 +265,21 @@ export function mergeJournal(pkg) {
   addOwn(S.settings, 'gasto', pkg.cats);
   addOwn(S.settings, 'ingreso', pkg.inc);
   return {entries: E.length, days: D.length, journal: pkg.journal.name};
+}
+
+/**
+ * «Parte del día» para mandar a quien se quede en casa: fecha, dónde dormís (con enlace al mapa), km y nota.
+ * `day` es el día guardado (con km, de daysWithKm) o el que se está apuntando; `spot`, la ubicación recién tomada.
+ * Solo lleva lo que el viajero ha apuntado: sin ubicación, no hay enlace.
+ */
+export function dayReport(day, J, spot = null) {
+  const p = {...day?.place, ...spot}, where = [[p.name, SLEEP[p.kind]].filter(Boolean).join(' · '), day?.country && cname(day.country)].filter(Boolean).join(', ');
+  return [
+    t('rep.head', {date: fdate(day?.date || today(), 'day'), trip: J.name}),
+    where ? t('rep.sleep', {where}) : '',
+    p.lat != null ? mapLink(p) : t('rep.noLoc'),
+    day?.km != null ? t('rep.km', {n: fmt(day.km), odo: fmt(day.odo)}) : day?.odo ? t('rep.odo', {odo: fmt(day.odo)}) : '',
+    day?.notes ? '📝 ' + day.notes : '',
+    t('rep.foot', {app: t('app.name')})
+  ].filter(Boolean).join('\n');
 }
