@@ -3,7 +3,7 @@ import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, TERRAINS, currencies, journal, journalScn, ccur, startCountry} from '../model.js';
-import {PAY, SLEEP, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed, daily, averages, planLifePerDay, FUEL_CAT} from '../journal.js';
+import {PAY, SLEEP, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed, daily, averages, planLifePerDay, FUEL_CAT, dayReport} from '../journal.js';
 import {expenseCats, incomeCats, kindOfCat, catName} from '../cats.js';
 import {catsLink} from '../catsui.js';
 import {realConsumption} from '../consumo.js';
@@ -13,7 +13,7 @@ import {calcCard} from '../fxcalc.js';
 import {compress} from '../photos.js';
 import {kpi, options, countryOptions, fullOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {$, fmt, sum, today, toast, here, days} from '../util.js';
+import {$, fmt, sum, today, toast, here, days, shareText} from '../util.js';
 import {eur, paid} from '../money.js';
 
 /** Fecha que se está apuntando (hoy salvo que la cambies), ubicación del día y foto del próximo ticket. */
@@ -86,7 +86,7 @@ export function view() {
     <div><label for="h_name">${t('hoy.site')}</label><input id="h_name" value="${day?.place?.name || ''}" placeholder="${t('hoy.siteEg')}"></div>
     <div><label>${t('hoy.loc')}</label><button type="button" class="sm" data-act="hoySpot">📍 ${spot ? `${spot.lat}, ${spot.lon}` : day?.place?.lat != null ? t('hoy.loc.saved') : t('hoy.loc.take')}</button></div>
     <div class="wide-field"><label for="h_n">${t('hoy.dayNote')}</label><input id="h_n" value="${day?.notes || ''}"></div>
-    <button class="pri">${day ? t('hoy.dayUpdate') : t('hoy.daySave')}</button>
+    <div class="btns"><button class="pri">${day ? t('hoy.dayUpdate') : t('hoy.daySave')}</button><button type="button" data-act="hoyReport">📨 ${t('hoy.report')}</button>${hq('hoy.parte')}</div>
   </div></form>
 
   <h2>${isToday ? t('hoy.listToday', {n: list.length}) : t('hoy.listDay', {n: list.length})} ${hq('hoy.lista')}</h2>
@@ -145,14 +145,27 @@ on('click', 'hoySpot', async el => {
   if (!spot) toast(t('hoy.locFail'));
   render();
 });
-on('submit', 'hoyDay', () => {
+/** Guarda «El día» con lo que hay en el formulario. Devuelve el cuentakilómetros puesto (o null). */
+function storeDay() {
   const odo = +$('#h_odo').value || null;
   saveDay(S.days, {journal: journal().id, date, odo, country: $('#h_c').value,
     place: {name: $('#h_name').value.trim(), kind: $('#h_kind').value, ...(spot || {})}, notes: $('#h_n').value.trim()});
   bumpOdo(odo, date);
   spot = null;
-  toast(odo ? t('hoy.savedOdo') : t('hoy.savedNoOdo'));
+  return odo;
+}
+on('submit', 'hoyDay', () => {
+  toast(storeDay() ? t('hoy.savedOdo') : t('hoy.savedNoOdo'));
   return commit();
+});
+// «Guardar y enviar parte»: guarda el día y lo manda por WhatsApp, SMS… (lo elige el viajero en su móvil)
+on('click', 'hoyReport', async () => {
+  storeDay();
+  await commit();
+  const J = journal(), day = daysWithKm(daysOf(J.id)).find(d => d.date === date);
+  const r = await shareText(dayReport(day, J), t('hoy.report'));
+  if (r === 'copied') toast(t('hoy.report.copied'));
+  else if (r === 'fail') toast(t('hoy.report.fail'));
 });
 
 /** Abre Hoy en otra fecha (desde Diario, para corregir un día pasado). */

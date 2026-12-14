@@ -7,12 +7,13 @@ import * as store from './store.js';
 import {uid, today} from './util.js';
 import {t} from './i18n.js';
 import {photoItems, delPhoto} from './photos.js';
+import {SENT} from './sync.js';
 
 const REG = 'profiles';
 /** Lo que había antes de restaurar la última copia («Deshacer»); es de cada perfil. */
 export const PREV = 'state:antes';
-/** Claves de un perfil: la activa sin sufijo; la de un perfil guardado, con «@id». */
-const KEYS = ['state', PREV];
+/** Claves de un perfil (estado, «Deshacer», envíos de sincronización): la activa sin sufijo; la de un perfil guardado, con «@id». */
+const KEYS = ['state', PREV, SENT];
 const stash = (k, id) => `${k}@${id}`;
 
 /** Ajustes y datos en línea que son del móvil, no del viaje (también las pantallas ocultas del menú). */
