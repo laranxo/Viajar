@@ -1233,12 +1233,11 @@ try {
     const colores = () => page.evaluate(() => document.documentElement.dataset.colores || 'mar');
     await go('ajustes');
     await page.evaluate(async () => { const a = await import('./js/apoyo.js'); a.forget(); a.setFootHidden(false); localStorage.removeItem('xo.colores'); a.DONATE.url = 'https://example.org/cafe'; a.DONATE.name = 'Prueba'; });
-    // sin código: las gamas de apoyo llevan ☕ y no se aplican
+    // sin código: las gamas de apoyo no salen ni se anuncian (hasta tenerlo todo preparado) y se ve Mar
     await go('panel'); await go('ajustes');
-    assert.match(await page.textContent('[data-act=colors][data-v=desierto]'), /☕/);
-    await page.click('[data-act=colors][data-v=desierto]'); await page.waitForTimeout(200);
+    assert.equal(await page.locator('[data-act=colors]').count(), 0);
+    assert.doesNotMatch(await page.textContent('#main'), /colores extra|Gracias a/);
     assert.equal(await colores(), 'mar');
-    assert.match(await page.textContent('#toast'), /quien apoya/);
     // línea al pie de cada pantalla (no en Ajustes), al final del todo y fuera de los bloques plegados
     assert.equal(await page.locator('.apoyo-pie').count(), 0, 'en Ajustes no: tiene su bloque');
     for (const tab of ['panel', 'gastos', 'ayuda']) {

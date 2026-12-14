@@ -6,9 +6,8 @@ import {hq} from './helpitems.js';
 import {t} from './i18n.js';
 import {on, render} from './events.js';
 import {fdate, toast, shareText, list} from './util.js';
-import {goTo} from './nav.js';
 import {DONATE, SUPPORTERS, has, supporter, isAuthor, useCode, forget, makeCode, codeLink, footHidden, setFootHidden, offerSupport} from './apoyo.js';
-import {COLORS, chosenColors, getColors, setColors, applyTheme} from './theme.js';
+import {COLORS, getColors, setColors, applyTheme} from './theme.js';
 
 /** Último enlace creado en modo autor (para copiarlo otra vez). */
 let made = '';
@@ -19,11 +18,14 @@ export function supportFoot(screen) {
   return html`<p class="apoyo-pie small muted">☕ ${t('apoyo.foot')} <button class="sm" data-act="donate">${t('apoyo.footBtn')}</button><button class="sm x" data-act="apoyoPieNo" aria-label="${t('apoyo.footHide')}" title="${t('apoyo.footHide')}">✕</button></p>`;
 }
 
-/** Botones de gama de colores (Ajustes › Apariencia). Las de apoyo llevan ☕ si este móvil no tiene código. */
+/**
+ * Botones de gama de colores (Ajustes › Apariencia). Solo salen con un código de apoyo: hasta tenerlo todo preparado
+ * no se anuncian como recompensa (pedido por Manu el 2026-12-14). Sin código se ve Mar y se recuerda la elección.
+ */
 export function colorsSeg() {
-  const cur = getColors(), unlocked = has('colores');
-  return html`<div class="seg" role="group" aria-label="${t('theme.colors.title')}">${COLORS.map(c => html`<button data-act="colors" data-v="${c.id}" aria-pressed="${c.id === cur}"><span class="sw" style="--sw:light-dark(${c.claro},${c.oscuro})"></span>${c.label}${c.id === 'mar' || unlocked ? '' : ' ☕'}</button>`)}</div>
-  ${!unlocked && chosenColors() !== 'mar' ? html`<p class="small muted">${t('apoyo.colorsKept')}</p>` : ''}`;
+  if (!has('colores')) return '';
+  const cur = getColors();
+  return html`<div class="seg" role="group" aria-label="${t('theme.colors.title')}">${COLORS.map(c => html`<button data-act="colors" data-v="${c.id}" aria-pressed="${c.id === cur}"><span class="sw" style="--sw:light-dark(${c.claro},${c.oscuro})"></span>${c.label}</button>`)}</div>`;
 }
 
 /** Bloque «☕ Apoya Viajar» de Ajustes. */
@@ -68,11 +70,7 @@ on('click', 'apoyoPieNo', el => { setFootHidden(true); el.closest('p').remove();
 on('change', 'apoyoPie', el => { setFootHidden(!el.checked); });
 on('change', 'apoyoCode', async el => { if (el.value.trim()) { await applyCode(el.value); render(); } });
 on('click', 'apoyoForget', () => { forget(); made = ''; applyTheme(); render(); });
-on('click', 'colors', el => {
-  if (setColors(el.dataset.v)) return render();
-  toast(t('apoyo.locked'));
-  goTo('ajustes', 'apoyo');
-});
+on('click', 'colors', el => { if (setColors(el.dataset.v)) render(); });
 on('submit', 'apoyoMake', async el => {
   const name = el.querySelector('#apoyo_name').value.trim();
   if (!name) return;
