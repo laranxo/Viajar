@@ -120,7 +120,7 @@ try {
     assert.deepEqual(errors, []);
   });
 
-  await ok('bloques plegados: salen con ▸ y su «?», se despliegan al tocar el título, se recuerda y los enlaces los abren', async () => {
+  await ok('bloques plegados: salen con ▸ y su «?», se despliegan al tocar el título o todos a la vez, se recuerda y los enlaces los abren', async () => {
     const reset = () => page.evaluate(async () => { const m = await import('./js/model.js'); m.S.settings.folds = {}; await m.save(); });
     await keepOpen(false); await reset();
     try {
@@ -157,6 +157,25 @@ try {
       // un enlace a un bloque plegado lo abre
       await page.evaluate(async () => (await import('./js/nav.js')).goTo('ajustes', 'partidas')); await page.waitForTimeout(200);
       assert.equal(await page.isVisible('#partidas + *'), true);
+      // botón de todos, abajo a la derecha con ↑ ↓: con alguno plegado los despliega; con todos abiertos, los pliega
+      await reset(); await go('ajustes');
+      const all = '#jump .fold-all', states = () => page.$$eval('main .fold-h', hs => hs.map(h => h.classList.contains('fold-open')));
+      assert.equal(await page.isVisible(all), true);
+      assert.equal(await page.getAttribute(all, 'aria-label'), 'Desplegar todos los bloques');
+      await page.click(all);
+      assert.ok((await states()).every(Boolean), 'todos abiertos');
+      assert.equal(await page.getAttribute(all, 'aria-label'), 'Plegar todos los bloques');
+      await page.reload(); await page.waitForTimeout(500);
+      assert.ok((await states()).every(Boolean), 'se recuerda al recargar');
+      await page.click(all);
+      assert.ok(!(await states()).some(Boolean), 'todos plegados');
+      const [b, s, w] = await page.evaluate(() => [document.querySelector('#jump .fold-all').getBoundingClientRect().toJSON(), document.querySelector('#secs').getBoundingClientRect().top, innerWidth]);
+      assert.ok(b.bottom <= s && b.right <= w, 'sobre el menú de abajo, en pantalla');
+      // sin dos bloques plegables no sale
+      for (const tab of tabs) {
+        await go(tab);
+        if (await page.locator('main .fold-h').count() < 2) { assert.equal(await page.isVisible(all), false, tab); break; }
+      }
     } finally { await keepOpen(true); await reset(); } // que las demás pruebas vean los bloques abiertos
   });
 

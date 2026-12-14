@@ -75,21 +75,53 @@ export function foldBlocks(root, screen) {
     blocks.set(parts.head, b);
     show(b, isOpen(key, id));
   }
+  syncAll();
 }
 
 /** Despliega o pliega un bloque y lo recuerda, sin repintar la pantalla (no se pierde lo que se esté escribiendo). */
 function toggle(b) {
-  const open = !b.head.classList.contains('fold-open');
+  const open = !opened(b);
   show(b, open);
   (S.settings.folds ||= {})[b.key] = open;
   save();
+  syncAll();
+}
+
+const opened = b => b.head.classList.contains('fold-open');
+
+/** Bloques plegables a la vista en la pantalla (sin los ocultos en Ajustes › Menú). */
+const onScreen = () => [...document.querySelectorAll('#main .fold-h')].map(h => blocks.get(h)).filter(b => b && !b.head.closest('.blk-off')); // i18n: no (selector)
+
+/** Qué hace el botón de todos: con alguno plegado, despliega todos; con todos abiertos, los pliega. Pura (pruebas). */
+export const allAction = opens => opens.length < 2 ? null : opens.every(Boolean) ? 'close' : 'open';
+
+let allBtn = null;
+/** Pone al día el botón de plegar o desplegar todos: solo sale con dos o más bloques plegables en la pantalla. */
+function syncAll() {
+  if (!allBtn) return;
+  const act = allAction(onScreen().map(opened));
+  allBtn.hidden = !act;
+  document.body.classList.toggle('pliegues', !!act); // deja sitio al final para que el botón no tape lo último
+  if (!act) return;
+  allBtn.classList.toggle('fold-open', act === 'close'); // ▾ en columna: todos abiertos; ▸: alguno plegado
+  allBtn.title = t(`fold.all.${act}`); // i18n: claves fold.all.*
+  allBtn.setAttribute('aria-label', allBtn.title);
+}
+
+/** Despliega todos los bloques de la pantalla si alguno está plegado, o los pliega todos si no; se recuerda. */
+export function toggleAll() {
+  const list = onScreen(), open = allAction(list.map(opened)) === 'open';
+  const folds = S.settings.folds ||= {};
+  for (const b of list) { show(b, open); folds[b.key] = open; }
+  save();
+  syncAll();
 }
 
 /** Abre, solo en pantalla y sin recordarlo, el bloque plegado donde está un elemento (enlaces y tutoriales). */
 export function reveal(el) {
   for (let n = el; n && n !== document.body; n = n.parentElement) {
     const b = blocks.get(n) || (n.classList.contains('fold-off') && blocks.get(headOf(n)));
-    if (b && !b.head.classList.contains('fold-open')) { show(b, true); return true; }
+    if (b && !opened(b)) { show(b, true); syncAll(); return true; }
   }
   return false;
 }
@@ -98,11 +130,23 @@ function headOf(el) {
   for (let n = el.previousElementSibling; n; n = n.previousElementSibling) if (blocks.has(n)) return n;
 }
 
-/** Tocar el ▸ o el título despliega o pliega; los botones, enlaces y campos del título hacen lo suyo (el «?», su ayuda). */
-export function initFold() {
+/**
+ * Tocar el ▸ o el título despliega o pliega; los botones, enlaces y campos del título hacen lo suyo (el «?», su ayuda).
+ * Además, el botón de plegar o desplegar todos (pedido por Manu el 2026-12-14) va con las flechas ↑ ↓ abajo a la
+ * derecha (#jump, js/scrollnav.js): a mano del pulgar desde cualquier punto de la pantalla, sin ocupar otra línea.
+ */
+export function initFold(jump = document.getElementById('jump')) {
+  if (jump) {
+    allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = 'fold-all'; // i18n: no (clase)
+    allBtn.hidden = true;
+    allBtn.addEventListener('click', toggleAll);
+    jump.prepend(allBtn);
+  }
   document.addEventListener('click', e => {
     const h = e.target.closest('.fold-h');
-    if (!h || (e.target.closest('button, a, input, select, label') && !e.target.closest('.fold-b'))) return;
+    if (!h || (e.target.closest('button, a, input, select, label') && !e.target.closest('.fold-b'))) return; // i18n: no (selector)
     const b = blocks.get(h);
     if (b) toggle(b);
   });
