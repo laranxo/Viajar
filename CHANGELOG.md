@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.161.1 · 2026-12-15
+- Al ocultar, mostrar o renombrar una partida en Ajustes, la pantalla ya no salta arriba del todo: el bloque Partidas sigue abierto y donde estabas. Pasaba al llegar desde «✎ Partidas» en Gastos o Hoy, y en cualquier bloque abierto por un enlace o un tutorial. (PR 89)
+
 ## 2.161.0 · 2026-12-15
 - Aviso sobre los datos: salen de las fuentes citadas junto a cada uno, son orientativos y la app no se hace responsable de ellos. Se enseña una vez en el Panel (hasta pulsar «Entendido»), resumido arriba de Fuentes y entero en Ajustes › Acerca de. (PR 88)
 
