@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.161.0 · 2026-12-15
+- Mapa › GPX: «→ Paradas» pone los puntos de un GPX o KML importado (o, si solo trae trazas, su inicio y su final) al final de tu ruta. (PR 86)
+- Sin conexión, el país de una parada nueva sale de las fronteras del mapa sin conexión, no del lugar conocido más cercano: un pueblo de Madrid ya no hace falta añadirlo con conexión. Si el punto cae en el mar o muy lejos, avisa. (PR 86)
+
 ## 2.160.0 · 2026-12-15
 - Mapa: al tocar (o mantener pulsado) un punto, «Salir de aquí», «Parada aquí» o «Llegar aquí». (PR 85)
 - Mapa: los números de las paradas se arrastran para moverlas al sitio exacto, y el «+» de mitad de cada tramo se arrastra para meter una parada. «Mover con el centro del mapa» pone una cruz para colocarla con una mano. (PR 85)

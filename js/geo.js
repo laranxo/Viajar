@@ -37,12 +37,14 @@ export function borderStatus(c1, c2) {
   if (!list.length) return {status: 'desconocida', list};
   return {status: list.some(x => x.status === 'abierta') ? 'abierta' : 'cerrada', list};
 }
-/** País del lugar conocido más cercano (respaldo sin conexión). */
-export function nearestCountry(lat, lon) {
+/** País del lugar conocido más cercano (respaldo sin conexión). Más allá de maxKm no se sabe: devuelve null. */
+export function nearestCountry(lat, lon, maxKm = Infinity) {
   let best = null, d = Infinity;
   allPlaces().forEach(p => { const x = haversine({lat, lon}, p); if (x < d) { d = x; best = p; } });
-  return best ? best.country : 'ES';
+  return best ? d <= maxKm ? best.country : null : 'ES';
 }
+/** Hasta dónde vale suponer, sin conexión, que un punto está en el país del lugar conocido más cercano. */
+export const GUESS_KM = 250;
 
 /** Gasolineras conocidas fuera de los lugares de la ruta: base de datos + las bajadas de OpenStreetMap. */
 export const fuelPoints = () => (DB.fuel_points || []).concat(S.live.osmFuel?.points || []);

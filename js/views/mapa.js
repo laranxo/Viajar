@@ -14,7 +14,7 @@ import {getWorld, loadWorld} from '../mapsvg.js';
 import {twoFingerOptions, twoFingerHint} from '../twofinger.js';
 import {actionBar} from '../components.js';
 import {on, commit, commitData, render} from '../events.js';
-import {addStopForm, routeBar, stopsList, addButton, addButtons, legSummary, legFields, movePoint, insertPoint} from '../stopsui.js';
+import {addStopForm, routeBar, stopsList, addButton, addButtons, legSummary, legFields, movePoint, insertPoint, layerStops} from '../stopsui.js';
 import {stopsOf} from '../route.js';
 import {logNet} from '../netlog.js';
 import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer} from '../basemap.js';
@@ -78,7 +78,7 @@ export function view() {
     <div class="row"><button data-act="gpxScenario">${t('map.gpx.scenario')}</button>
       <label class="btn" for="gpxIn">${t('map.gpx.import')}</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden></div>
     <p class="small muted">${t('map.gpx.note')}</p>
-    ${S.layers.length ? html`<p class="small">${t('map.imported')} ${S.layers.map((l, i) => html`${l.name} (${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}) <button class="sm" data-act="layerDel" data-i="${i}" aria-label="${t('map.layerDel')}">✕</button> `)}</p>` : ''}
+    ${S.layers.length ? html`<p class="small">${t('map.imported')} ${S.layers.map((l, i) => html`${l.name} (${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}) <button class="sm" data-act="layerStops" data-i="${i}">${t('map.gpx.toStops')}</button> <button class="sm" data-act="layerDel" data-i="${i}" aria-label="${t('map.layerDel')}">✕</button> `)}</p>` : ''}
   </div>`;
 }
 
@@ -316,6 +316,7 @@ on('change', 'gpxImport', async el => {
   return commit();
 });
 on('click', 'layerDel', el => { S.layers.splice(+el.dataset.i, 1); return commit(); });
+on('click', 'layerStops', el => { const ly = S.layers[+el.dataset.i]; return ly && layerStops(ly); });
 
 const zoneByCode = async c => (await zoneIndex()).find(z => z.zone === c);
 on('click', 'zoneSave', async el => { const z = await zoneByCode(el.dataset.z); try { await saveZone(z); toast(t('map.zone.saved', {name: z.name})); } catch { toast(t('map.zone.fail')); } render(); });

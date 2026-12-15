@@ -5,14 +5,15 @@ import {html, th} from './html.js';
 import {t, has} from './i18n.js';
 import {S, DB, TERRAINS, scn, cname, place, ensurePlace, isEurope} from './model.js';
 import {compute} from './calc.js';
-import {legKm, legKey, parseLocation, nearestCountry} from './geo.js';
+import {legKm, legKey, parseLocation, nearestCountry, GUESS_KM} from './geo.js';
 import {updateLegs, findPlaces, reverseGeocode, AVOID} from './online.js';
 import {options, actionBar} from './components.js';
 import {on, commit, render} from './events.js';
-import {$, esc, toast, fmt, days} from './util.js';
+import {$, esc, toast, fmt, days, sleep} from './util.js';
 import {stopsOf, editStops, rememberLegs, insertStop, removeStop, replaceStop, moveStop, reverseStops, roundTrip, trimBefore, trimAfter, optimizeStops,
   undo, redo, canUndo, canRedo} from './route.js';
 import {mapFocus} from './track.js';
+import {loadWorld, countryAt} from './mapsvg.js';
 
 /** Dónde va la próxima parada: 'best', 'start', 'end' o el índice de la parada delante de la que va. */
 let where = 'best', found = [];
@@ -104,12 +105,14 @@ export function addToRoute(p, at = where) {
  */
 export async function pointPlace(lat, lon, name = '', cc = '', tol = 0.01) {
   if (!name || !DB.countries[cc]) {
-    let r = {cc: nearestCountry(lat, lon), name: ''};
+    // sin conexión: el país por sus fronteras (mapa sin conexión) o, cerca de la costa, el del lugar conocido más cercano
+    await loadWorld();
+    let r = {cc: countryAt(lat, lon) || nearestCountry(lat, lon, GUESS_KM), name: ''};
     if (navigator.onLine) { try { r = await reverseGeocode(lat, lon); } catch { /* respaldo sin conexión */ } }
     name ||= r.name || `${fmt(lat, 4)}, ${fmt(lon, 4)}`;
     cc = DB.countries[cc] ? cc : r.cc;
   }
-  if (!DB.countries[cc]) { toast(t('ruta.place.noCountry', {name, c: cname(cc)})); return null; }
+  if (!DB.countries[cc]) { toast(cc ? t('ruta.place.noCountry', {name, c: cname(cc)}) : t('stops.noCountry', {name})); return null; }
   return ensurePlace({name: name.split(',')[0], country: cc, lat: +(+lat).toFixed(5), lon: +(+lon).toFixed(5)}, tol);
 }
 /** Un punto a la ruta, donde toque. */
@@ -130,6 +133,24 @@ export async function movePoint(i, lat, lon) {
   if (!p) return commit(); // vuelve a su sitio
   editStops(scn(), ids => replaceStop(ids, i, p.id));
   toast(t('stops.moved', {n: i + 1, name: p.name}));
+  return commit();
+}
+
+/** Puntos de un GPX o KML importado como paradas al final de la ruta: sus puntos o, si solo trae trazas, su inicio y su final. */
+export const MAX_LAYER_STOPS = 100;
+export async function layerStops(ly) {
+  await loadWorld();
+  const pts = (ly.pts.length ? ly.pts : [ly.lines[0]?.[0], ly.lines.at(-1)?.at(-1)].filter(Boolean).map(([lon, lat]) => ({lat, lon}))).slice(0, MAX_LAYER_STOPS);
+  const ids = [];
+  for (const x of pts) {
+    // con nombre y cerca de un lugar conocido no hace falta preguntar a OpenStreetMap de qué país es
+    const cc = x.name ? countryAt(x.lat, x.lon) || nearestCountry(x.lat, x.lon, GUESS_KM) : null, p = await pointPlace(x.lat, x.lon, x.name || '', cc || '');
+    if (p && p.id !== ids.at(-1)) ids.push(p.id);
+    if (!cc && navigator.onLine) await sleep(1100); // Nominatim: una petición por segundo como mucho
+  }
+  if (!ids.length) return toast(t('map.gpx.noStops'));
+  editStops(scn(), old => old.at(-1) === ids[0] ? [...old, ...ids.slice(1)] : [...old, ...ids]);
+  toast(t('map.gpx.stops', {n: ids.length, of: pts.length}));
   return commit();
 }
 

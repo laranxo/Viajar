@@ -101,3 +101,17 @@ test('corregir unas coordenadas mueve el lugar y olvida las rutas calculadas de 
   movePlace(p.id, 40.6, -4.1);
   assert.deepEqual([p.lat, p.lon], [40.6, -4.1]);
 });
+
+test('un GPX importado pasa a paradas: sus puntos con nombre o el inicio y el final de la traza', async () => {
+  fresh(); clearHistory();
+  const sc = scenario([['ALG', 'TNM', 'ferry']]);
+  const {layerStops} = await import('../js/stopsui.js');
+  await layerStops({name: 'favoritos', pts: [{lat: 35.891, lon: -5.501, name: 'Puerto'}, {lat: 34.021, lon: -6.835, name: 'Rabat centro'}, {lat: 33.9, lon: -6.9, name: 'Mi camping'}, {lat: 51.5, lon: -0.1, name: 'Londres'}], lines: []});
+  const ids = stopsOf(sc);
+  assert.equal(ids.length, 4, 'el puerto ya era la llegada; Londres no está en la app');
+  assert.equal(ids[1], 'TNM');
+  assert.equal(place(ids[2]).name, 'Rabat', 'reutiliza el lugar de la base a menos de 1 km');
+  assert.equal(place(ids[3]).name, 'Mi camping');
+  await layerStops({name: 'traza', pts: [], lines: [[[-6.8, 34.0], [-7.5, 33.5]], [[-7.6, 33.6], [-8.0, 31.6]]]});
+  assert.equal(stopsOf(sc).length, 6, 'inicio y final de la traza');
+});

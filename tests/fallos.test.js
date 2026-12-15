@@ -237,13 +237,15 @@ test('9 · Hoy propone el país de salida de la ruta, no Marruecos', () => {
   assert.equal(startCountry(undefined), 'ES', 'sin ruta, el de tu pasaporte');
 });
 
-/* 11. Ruta › Añadir parada: 0 es una latitud o longitud válida. */
-test('11 · se puede añadir una parada en el ecuador o en el meridiano de Greenwich', async () => {
+/* 11. Ruta › Añadir parada: 0 es una longitud válida; un punto en el mar, sin conexión, no se sabe de qué país es. */
+test('11 · se puede añadir una parada en el meridiano de Greenwich; en el mar sin conexión, avisa', async () => {
   fresh();
   const add = async q => { els.set('#sq', {value: q}); els.set('#sres', {innerHTML: ''}); await handler('submit', 'stopSearch')(); };
-  await add('35.7, 0'); await add('0, -5.5');
-  assert.deepEqual(S.customPlaces.map(p => [p.lat, p.lon]), [[35.7, 0], [0, -5.5]]);
+  await add('35.7, 0');
+  assert.deepEqual(S.customPlaces.map(p => [p.lat, p.lon, p.country]), [[35.7, 0, 'DZ']]);
+  await add('0, -5.5');
+  assert.match(toasts.at(-1), /No sé en qué país está/);
   await add('95, 0');
   assert.match(els.get('#sres').innerHTML, /Sin resultados/, '95 no es una latitud: se busca como texto');
-  assert.equal(S.customPlaces.length, 2);
+  assert.equal(S.customPlaces.length, 1);
 });
