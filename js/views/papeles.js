@@ -18,7 +18,7 @@ export function view() {
   const order = {vencido: 0, viaje: 1, pronto: 2, ok: 3, sinfecha: 4};
   const rows = list.map(d => ({d, s: docStatus(d, end)})).sort((a, b) => order[a.s.st] - order[b.s.st]);
   return html`<h1>${t('nav.tab.papeles')}</h1>
-  <p class="small muted">${t('doc.back', {date: fdate(end, 'num')})} ${hq('papeles.lista')} ${hq('papeles.foto')}</p>
+  <p class="small muted">${t('doc.back', {date: fdate(end, 'num')})} ${hq('papeles.lista')}</p>
   ${rows.map(({d, s}) => { const cls = ST[s.st], txt = t(`doc.st.${s.st}`); return html`<details class="task ${cls}">
     <summary><span class="dot ${cls}" title="${txt}"></span><span class="tn">${d.name}${d.who ? html` <span class="small muted">· ${d.who}</span>` : ''}</span><span class="tl">${d.expires ? fdate(d.expires, 'month') : txt}</span></summary>
     <div class="row tight">

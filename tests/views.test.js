@@ -101,3 +101,10 @@ test('Hoy: litros y 📍 se ven al apuntar sin desplegar «Más» (fallo visto e
   // Intro en el importe no debe apuntar: el primer botón del formulario es uno desactivado
   assert.match(h, /<form id="qf"[^>]*><button hidden disabled/);
 });
+
+test('nunca dos «?» seguidos: cada sitio tiene una sola ayuda (pedido por Manu)', () => {
+  fresh(); populate();
+  const TWO = /data-hq="([^"]+)"[^>]*>\?<\/button>\s*<button[^>]*data-hq="([^"]+)"/g;
+  const bad = renderAll().flatMap(([n, h]) => [...h.matchAll(TWO)].map(m => `${n}: ${m[1]} + ${m[2]}`));
+  assert.deepEqual(bad, [], '«?» juntos; une sus textos en js/helpitems.js');
+});
