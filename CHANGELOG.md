@@ -8,8 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.159.1 · 2026-12-15
+- El camión camper ya no es 4x4 por defecto: se llama «Camión camper» y el 4x4 se elige en Vehículo (4x4: sí). Su plan de mantenimiento orientativo es el de las autocaravanas, sin diferenciales ni reductora. (PR 86)
+
 ## 2.159.0 · 2026-12-15
-- Dos tipos de vehículo nuevos en «＋ Añadir mi vehículo»: 🚛 Camión camper 4x4 (célula sobre chasis de 7,5 t; se calcula como camión) y 🚲 Bicicleta. (PR 85)
+- Dos tipos de vehículo nuevos en «＋ Añadir mi vehículo»: 🚛 Camión camper (célula sobre chasis de 7,5 t; se calcula como camión) y 🚲 Bicicleta. (PR 85)
 - En bici: sin combustible, peajes, viñetas ni permiso de conducir; la ruta va por caminos y carreteras para bicis (sin autopistas) y el relieve suma horas de pedaleo y avisa de cuestas desde el 8 %. Combustible enseña solo el agua y los víveres, y En ruta no pide litros. (PR 85)
 - Bici: ferri estimado con la tarifa de bicicleta de La Méridionale (15 €), talleres de bici de OpenStreetMap y plan de mantenimiento propio (cadena, frenos, ruedas, cables). (PR 85)
 - Arreglado: el motor de rutas y «Evitar» autopistas o peajes elegidos encima de las paradas no se usaban al calcular los tramos nuevos. (PR 85)

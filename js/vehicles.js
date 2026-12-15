@@ -21,8 +21,8 @@ export const NIGHTS = labels('night', ['camping', 'libre', 'hotel']); // i18n: c
 /** Cada tipo: nombre, icono, si suele ser 4x4 y sus valores típicos (todos los mismos campos, para que «Valores típicos» los cambie todos). */
 export const VTYPES = {
   camion: T('camion', '🚚', true, {length: 7.5, width: 2.5, height: 3.5, mma: 12000, cons: 22, tanks: [300], reserve: 30, speed: 65, water: 200, nights: N(50, 50, 0)}, undefined, 'truck'),
-  // camión camper de expedición (célula sobre chasis 4x4 de 7,5 t, el límite del permiso C1)
-  camper: T('camper', '🚛', true, {length: 7, width: 2.45, height: 3.4, mma: 7490, cons: 20, tanks: [200], reserve: 20, speed: 70, water: 150, nights: N(30, 70, 0)}, ['pernocta', 'agua', 'vaciado', 'taller'], 'truck'),
+  // camión camper (célula sobre chasis de camión de 7,5 t, el límite del permiso C1); el 4x4 se elige en Vehículo
+  camper: T('camper', '🚛', false, {length: 7, width: 2.45, height: 3.4, mma: 7490, cons: 20, tanks: [200], reserve: 20, speed: 70, water: 150, nights: N(30, 70, 0)}, ['pernocta', 'agua', 'vaciado', 'taller'], 'truck'),
   autocaravana: T('autocaravana', '🚐', false, {length: 7, width: 2.3, height: 3, mma: 3500, cons: 11, tanks: [90], reserve: 10, speed: 75, water: 100, nights: N(60, 40, 0)}),
   furgoneta: T('furgoneta', '🚐', false, {length: 6, width: 2.05, height: 2.65, mma: 3500, cons: 10, tanks: [75], reserve: 10, speed: 80, water: 80, nights: N(50, 50, 0)}),
   caravana: T('caravana', '🚙', false, {length: 11, width: 2.3, height: 2.6, mma: 3500, trailer: 1300, cons: 12, tanks: [60], reserve: 8, speed: 75, water: 40, nights: N(90, 10, 0)}),
