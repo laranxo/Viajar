@@ -1340,9 +1340,12 @@ try {
       assert.ok(await page.evaluate(() => document.querySelector('#main > .apoyo-pie').getBoundingClientRect().height < 80), `${tab}: una línea`);
     }
     // sin conexión: avisa y no abre nada
+    // se guardan todos los avisos: uno de una actualización en segundo plano («Actualizado…») puede llegar justo después
+    await page.evaluate(() => { window.e2eToasts = []; const el = document.querySelector('#toast');
+      new MutationObserver(() => window.e2eToasts.push(el.textContent)).observe(el, {childList: true, characterData: true, subtree: true}); });
     await page.context().setOffline(true);
     await page.click('.apoyo-pie [data-act=donate]'); await page.waitForTimeout(200);
-    assert.match(await page.textContent('#toast'), /Sin conexión/);
+    assert.ok((await page.evaluate(() => window.e2eToasts)).some(x => /Sin conexión/.test(x)), 'avisa sin conexión');
     await page.context().setOffline(false);
     // no se puede quitar: sin ✕ ni casilla, y si un móvil la tenía quitada (versión anterior), vuelve a salir
     await page.evaluate(() => localStorage.setItem('xo.apoyo.pie', 'no')); await page.reload(); await page.waitForTimeout(800);
