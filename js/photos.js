@@ -1,10 +1,31 @@
-// Fotos de tickets: se reducen (máx. 1280 px, JPEG) y se guardan aparte del estado para no hacerlo pesado.
+// Fotos de tickets y documentos: se reducen (máx. 1280 px, JPEG) y se guardan aparte del estado para no hacerlo pesado.
+// En IndexedDB van en binario ({type, buf: ArrayBuffer}, un 25 % menos que en base64). No como Blob: WebKit no guarda
+// Blob en IndexedDB en navegación privada ni en sus pruebas, y un ArrayBuffer vale igual en todos los motores.
+// Las fotos antiguas, guardadas como texto base64 (data URL), se pasan a binario la primera vez que se leen.
+// Fuera del almacén se usan como Blob. La copia de seguridad (JSON) las lleva en base64.
+// Sin IndexedDB (respaldo en localStorage, que solo guarda texto) siguen en base64.
 import * as store from './store.js';
 
 const MAX_PX = 1280, QUALITY = 0.7;
 const key = id => 'img:' + id;
+const isBlob = x => typeof Blob !== 'undefined' && x instanceof Blob;
 
-/** Reduce una foto del móvil a JPEG de como mucho MAX_PX de lado. Devuelve un data URL. */
+/** data URL («data:image/jpeg;base64,…») → Blob. */
+export function dataUrlToBlob(url) {
+  const [head, b64 = ''] = String(url).split(',', 2);
+  const bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], {type: /^data:([^;,]+)/.exec(head)?.[1] || 'image/jpeg'});
+}
+/** Blob → data URL, para la copia de seguridad. */
+export async function blobToDataUrl(b) {
+  const bytes = new Uint8Array(await b.arrayBuffer());
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return `data:${b.type || 'image/jpeg'};base64,${btoa(bin)}`;
+}
+
+/** Reduce una foto del móvil a JPEG de como mucho MAX_PX de lado. Devuelve un Blob. */
 export async function compress(file) {
   const bmp = await createImageBitmap(file);
   const k = Math.min(1, MAX_PX / Math.max(bmp.width, bmp.height));
@@ -12,10 +33,26 @@ export async function compress(file) {
   c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   bmp.close?.();
-  return c.toDataURL('image/jpeg', QUALITY);
+  const b = await new Promise(r => c.toBlob(r, 'image/jpeg', QUALITY));
+  if (!b) throw new Error('no se pudo reducir la foto');
+  return b;
 }
-export const putPhoto = (id, dataUrl) => store.set(key(id), dataUrl);
-export const getPhoto = id => store.get(key(id));
+const binary = async b => ({type: b.type || 'image/jpeg', buf: await b.arrayBuffer()});
+/** Guarda una foto (Blob o data URL) con el formato que admite el almacén. */
+export async function putPhoto(id, photo) {
+  if (!(await store.native())) return store.set(key(id), isBlob(photo) ? await blobToDataUrl(photo) : photo);
+  return store.set(key(id), await binary(isBlob(photo) ? photo : dataUrlToBlob(photo)));
+}
+/** Foto como Blob, o null. Una antigua en base64 se reescribe en binario (si falla, se devuelve igual). */
+export async function getPhoto(id) {
+  const p = await store.get(key(id));
+  if (p?.buf instanceof ArrayBuffer) return new Blob([p.buf], {type: p.type});
+  if (typeof p !== 'string') return null; // nada guardado o formato desconocido: no hay foto
+  let b;
+  try { b = dataUrlToBlob(p); } catch { return null; } // texto dañado: igual
+  if (await store.native()) await store.set(key(id), await binary(b)).catch(() => { /* sin espacio: sigue en base64, se lee igual */ });
+  return b;
+}
 export const delPhoto = id => store.del(key(id));
 
 /** Id de la foto de un documento de Papeles (los de los apuntes usan el id del apunte). */
@@ -26,17 +63,17 @@ export const photoItems = st => [...(st.expenses || []), ...(st.docs || []).map(
 /** Todas las fotos de una lista de apuntes o documentos ({id, photo}), para la copia de seguridad: {id: dataUrl}. */
 export async function photosOf(expenses) {
   const out = {};
-  for (const e of expenses.filter(x => x.photo)) { const p = await getPhoto(e.id); if (p) out[e.id] = p; }
+  for (const e of expenses.filter(x => x.photo)) { const p = await getPhoto(e.id); if (p) out[e.id] = await blobToDataUrl(p); }
   return out;
 }
 
-/** Muestra una foto a pantalla completa; se cierra tocándola. */
-export function showPhoto(dataUrl, caption = '') {
-  const o = document.createElement('div');
+/** Muestra una foto (Blob) a pantalla completa; se cierra tocándola y libera la memoria de la imagen. */
+export function showPhoto(blob, caption = '') {
+  const o = document.createElement('div'), src = URL.createObjectURL(blob);
   o.className = 'photo-view';
-  const img = document.createElement('img'); img.src = dataUrl; img.alt = caption;
+  const img = document.createElement('img'); img.src = src; img.alt = caption;
   const p = document.createElement('p'); p.textContent = caption + ' · toca para cerrar';
   o.append(img, p);
-  o.addEventListener('click', () => o.remove());
+  o.addEventListener('click', () => { o.remove(); URL.revokeObjectURL(src); });
   document.body.appendChild(o);
 }
