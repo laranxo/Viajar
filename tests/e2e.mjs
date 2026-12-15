@@ -81,6 +81,21 @@ try {
     assert.deepEqual(errors, []);
   });
 
+  await ok('aviso sobre los datos: una vez en el Panel hasta «Entendido», resumido en Fuentes y entero en Acerca de', async () => {
+    await go('panel');
+    assert.match(await page.textContent('main'), /no se hacen responsables/);
+    await page.click('[data-act=noticeOk]'); await page.waitForTimeout(300);
+    assert.equal(await page.$('[data-act=noticeOk]'), null);
+    await go('panel');
+    assert.equal(await page.$('[data-act=noticeOk]'), null, 'no vuelve a salir');
+    await go('datos');
+    assert.match(await page.textContent('main'), /orientativos y sin garantía/);
+    await page.click('[data-act=goNotice]'); await page.waitForTimeout(500);
+    assert.equal(await page.evaluate(() => location.hash), '#ajustes');
+    assert.match(await page.textContent('#aviso'), /no se hacen responsables/);
+    assert.deepEqual(errors, []);
+  });
+
   await ok('menú: 5 secciones y las pantallas de cada una', async () => {
     assert.equal(await page.locator('#secs a').count(), 5);
     await page.click('#secs a:nth-child(4)'); await page.waitForTimeout(300);

@@ -96,4 +96,5 @@ export function after() {
 
 on('click', 'tour', el => startTour(el.dataset.t));
 on('click', 'welcomeTour', () => { S.settings.welcomed = true; save(); startTour('inicio'); });
+on('click', 'noticeOk', () => { S.settings.noticeOk = true; return commit(); });
 on('click', 'welcomeClose', () => { S.settings.welcomed = true; return commit(); });

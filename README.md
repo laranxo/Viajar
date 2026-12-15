@@ -139,6 +139,12 @@ GitHub Actions (`.github/workflows/pruebas.yml`) pasa `npm test`, `npm run check
 python3 tools/build_db.py data/db.json
 ```
 
+## Aviso sobre los datos
+
+Los datos de Xeito Overland (precios, visados, fronteras, ferris, seguridad, clima, mapas…) se recogen de las fuentes que se citan junto a cada uno, con su fecha y fiabilidad. Pueden estar incompletos, haber cambiado o tener errores, así que son orientativos: compruébalos con la fuente oficial (consulado, aduana, naviera, autoridades) antes de decidir. La app y su autor no se hacen responsables de esos datos ni de las decisiones que se tomen con ellos.
+
+En la app, este aviso sale una vez en el Panel (hasta pulsar «Entendido»), resumido arriba de Países › Fuentes y entero en Ajustes › Acerca de (texto en `app.notice` de `locales/`).
+
 ## Licencia
 
 © 2026 laranxo. El código se publica con la licencia [PolyForm Noncommercial 1.0.0](LICENSE.md): se puede usar, cambiar y compartir gratis sin ánimo de lucro; cualquier uso comercial necesita permiso del autor. Las librerías de `vendor/` y los datos y mapas de terceros (OpenStreetMap, Copernicus, NASA POWER, Natural Earth, Wikipedia…) siguen con su propia licencia: ver [LICENSE.md](LICENSE.md).

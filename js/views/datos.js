@@ -6,6 +6,7 @@ import {S, DB, datum, cname} from '../model.js';
 import {updateAll} from '../online.js';
 import {kpi, badge} from '../components.js';
 import {on, render} from '../events.js';
+import {goTo} from '../nav.js';
 import {fmt, fdate} from '../util.js';
 
 /** Días tras los que un dato se considera desactualizado, por categoría. */
@@ -23,6 +24,7 @@ export function view() {
     ...S.live.fxHistory.slice(-60).map(h => ({date: h.date, what: t('dat.fx', {cur: h.cur}), from: fmt(h.from, 4), to: fmt(h.to, 4)}))
   ].sort((a, b) => b.date.localeCompare(a.date));
   return html`<h1>${t('dat.title')}</h1>
+  <p class="small">${t('dat.notice')} <a href="#ajustes" data-act="goNotice">${t('app.notice.more')}</a></p>
   <div class="kpis">${['confirmado', 'estimado', 'contradictorio', 'pendiente', 'usuario'].map(s => kpi(count[s] || 0, badge(s)))}${kpi(old.length, t('dat.old'))}${hq('datos.estados', true)}</div>
   <div class="card">
     <p>${th('dat.db', {v: html`<b>${DB.meta.version}</b>`, region: DB.meta.region, last: html`<b>${S.live.lastUpdate ? fdate(S.live.lastUpdate, 'full') : t('dat.never')}</b>`})}</p>
@@ -39,3 +41,5 @@ export function view() {
 }
 
 on('click', 'updateNow', () => updateAll(true, render));
+
+on('click', 'goNotice', (el, e) => { e.preventDefault(); goTo('ajustes', 'aviso'); });
