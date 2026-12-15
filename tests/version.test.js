@@ -32,6 +32,19 @@ test('todo lo que carga index.html está en CORE de sw.js (iconos, estilos y scr
   assert.deepEqual(refs.filter(f => !sw.includes(`'${f}'`)), []);
 });
 
+test('el nombre de la app es el mismo en todo lo que ve el usuario (cabecera, icono, instalación, textos)', async () => {
+  const {APP_NAME} = await import('../js/util.js');
+  const man = JSON.parse(read('manifest.webmanifest')), es = JSON.parse(read('locales/es.json'));
+  assert.equal(man.name, APP_NAME);
+  assert.equal(man.short_name, APP_NAME, 'nombre bajo el icono');
+  assert.equal(es['app.name'], APP_NAME);
+  assert.equal(pick('index.html', /<title[^>]*>([^<]+)</), APP_NAME);
+  assert.equal(pick('index.html', /class="brand"[^>]*>([^<]+)</), APP_NAME);
+  assert.equal(pick('index.html', /apple-mobile-web-app-title" content="([^"]+)"/), APP_NAME);
+  // «Viajar» solo queda en la dirección web y el repositorio (laranxo.github.io/Viajar)
+  for (const f of ['index.html', 'manifest.webmanifest', 'locales/es.json']) assert.doesNotMatch(read(f).replace(/github\.io\/Viajar/g, ''), /\bViajar\b/, f);
+});
+
 test('CHANGELOG.md: la versión actual tiene su apartado arriba, con fecha, cambios y sin repetir versiones', async () => {
   const {parseChangelog, cmpVersion} = await import('../js/changelog.js');
   const list = parseChangelog(read('CHANGELOG.md')), pkg = JSON.parse(read('package.json')).version;

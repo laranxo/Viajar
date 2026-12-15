@@ -11,6 +11,9 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.161.0 · 2026-12-15
 - Aviso sobre los datos: salen de las fuentes citadas junto a cada uno, son orientativos y la app no se hace responsable de ellos. Se enseña una vez en el Panel (hasta pulsar «Entendido»), resumido arriba de Fuentes y entero en Ajustes › Acerca de. (PR 88)
 
+## 2.160.0 · 2026-12-15
+- La app se llama «Xeito Overland» en todas partes: bajo el icono del móvil (antes «Overland»), en Ajustes › ☕ Apoya Xeito Overland y en las sugerencias que envías (antes «Viajar»). La dirección web sigue siendo laranxo.github.io/Viajar. (PR 87)
+
 ## 2.159.1 · 2026-12-15
 - El camión camper ya no es 4x4 por defecto: se llama «Camión camper» y el 4x4 se elige en Vehículo (4x4: sí). Su plan de mantenimiento orientativo es el de las autocaravanas, sin diferenciales ni reductora. (PR 86)
 

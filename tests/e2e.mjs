@@ -1298,7 +1298,7 @@ try {
     const u = new URL(await page.evaluate(() => window.__opened));
     assert.equal(u.pathname, '/new-topic');
     assert.equal(u.searchParams.get('category'), 'ideas-app-viajar');
-    assert.match(u.searchParams.get('body'), /^Falta el peaje de Tánger\n\n---\nViajar [\d.]+ · navegador · pantalla ajustes/);
+    assert.match(u.searchParams.get('body'), /^Falta el peaje de Tánger\n\n---\nXeito Overland [\d.]+ · navegador · pantalla ajustes/);
     assert.equal(await page.locator('#helpPanel').count(), 0, 'se cierra al enviar');
     assert.equal(await page.evaluate(() => localStorage.getItem('xo.sugerencia')), null, 'borrador borrado');
     await go('paises');
@@ -1369,7 +1369,7 @@ try {
     await ctx.close();
   });
 
-  await ok('apoya Viajar: línea ☕ discreta, colores con código de apoyo (enlace) y sin conexión no falla', async () => {
+  await ok('apoya Xeito Overland: línea ☕ discreta, colores con código de apoyo (enlace) y sin conexión no falla', async () => {
     const code = (await readFile(join(ROOT, 'tests/fixtures/codigo-apoyo.txt'), 'utf8')).trim();
     const colores = () => page.evaluate(() => document.documentElement.dataset.colores || 'mar');
     await go('ajustes');
