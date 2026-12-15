@@ -109,11 +109,11 @@ export async function pointPlace(lat, lon, name = '', cc = '', tol = 0.01) {
     await loadWorld();
     let r = {cc: countryAt(lat, lon) || nearestCountry(lat, lon, GUESS_KM), name: ''};
     if (navigator.onLine) { try { r = await reverseGeocode(lat, lon); } catch { /* respaldo sin conexión */ } }
-    name ||= r.name || `${fmt(lat, 4)}, ${fmt(lon, 4)}`;
+    name = name.split(',')[0] || r.name || `${fmt(lat, 4)} ${fmt(lon, 4)}`; // «Pueblo, provincia, país» → «Pueblo»
     cc = DB.countries[cc] ? cc : r.cc;
   }
   if (!DB.countries[cc]) { toast(cc ? t('ruta.place.noCountry', {name, c: cname(cc)}) : t('stops.noCountry', {name})); return null; }
-  return ensurePlace({name: name.split(',')[0], country: cc, lat: +(+lat).toFixed(5), lon: +(+lon).toFixed(5)}, tol);
+  return ensurePlace({name, country: cc, lat: +(+lat).toFixed(5), lon: +(+lon).toFixed(5)}, tol);
 }
 /** Un punto a la ruta, donde toque. */
 export async function addPoint(lat, lon, name = '', cc = '', at = where) {

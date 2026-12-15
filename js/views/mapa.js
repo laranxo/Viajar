@@ -236,7 +236,7 @@ export async function after() {
 }
 /** Marcador del lugar de «Ver en el mapa»: se arrastra para corregir sus coordenadas, que se guardan al soltarlo. */
 function placeMarker(L, p) {
-  const m = L.marker([p.lat, p.lon], {draggable: true, autoPan: true, zIndexOffset: 1000}).addTo(map); // encima de su número de parada
+  const m = L.marker([p.lat, p.lon], {draggable: true, autoPan: true, zIndexOffset: 1000, icon: new L.Icon.Default({className: 'placefix'})}).addTo(map); // encima de su número de parada
   m.bindPopup(popupPlace(p) + `<br><span class="small">${esc(t('map.dragPlace'))}</span>`).openPopup();
   m.on('dragend', () => { // i18n: no (evento de Leaflet)
     const {lat, lng} = m.getLatLng();

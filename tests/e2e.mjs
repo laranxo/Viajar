@@ -1146,7 +1146,7 @@ try {
     assert.ok(await page.locator('.stopnum').count() >= 4, 'paradas numeradas en el mapa');
     await page.locator('main .stoplist .stop').first().locator('details.smenu summary').click();
     await page.click(`main .stoplist [data-act=placeMap][data-id="${p.id}"]`); await page.waitForTimeout(1500);
-    const mk = page.locator('.leaflet-marker-icon.leaflet-marker-draggable');
+    const mk = page.locator('.leaflet-marker-icon.placefix');
     await mk.scrollIntoViewIfNeeded(); const box = await mk.boundingBox(); assert.ok(box, 'sale el marcador del lugar');
     await page.mouse.move(box.x + box.width / 2, box.y + box.height - 2); await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height + 30, {steps: 8}); await page.mouse.up(); await page.waitForTimeout(800);
@@ -1157,20 +1157,22 @@ try {
   await ok('Mapa: tocar para salir o llegar, arrastrar paradas y el «+» de un tramo, mover con el centro y pantalla completa', async () => {
     await page.route('https://nominatim.openstreetmap.org/**', r => r.abort());
     const ids = () => page.evaluate(async () => (await import('./js/route.js')).stopsOf((await import('./js/model.js')).scn()));
+    // añadir una parada busca su país (mapa de fronteras): se espera a que cambie la ruta, no un tiempo fijo
+    const changed = async before => { for (let k = 0; k < 40; k++) { const now = await ids(); if (now.join() !== before.join()) { await page.waitForTimeout(300); return now; } await page.waitForTimeout(200); } return ids(); };
     await page.evaluate(async () => { const M = await import('./js/model.js'); M.scn().legs = [{a: 'TNM', b: 'RAK', terrain: 'convencional', km: null, toll: null, ferryEur: null}]; });
-    await go('mapa'); await page.waitForTimeout(1200);
+    await go('ruta'); await go('mapa'); await page.waitForTimeout(1200); // de otra pantalla: el mapa encuadra la ruta
     const box = async sel => { const l = page.locator(sel).first(); await l.evaluate(e => e.scrollIntoView({block: 'center'})); return l.boundingBox(); };
     // tocar el mapa: «Salir de aquí» pone el punto como salida
     const m = await box('#lmap');
     await page.mouse.click(m.x + m.width / 2, m.y + 60); await page.waitForTimeout(300);
-    await page.click('.leaflet-popup [data-act=stopAdd][data-w=start]'); await page.waitForTimeout(600);
-    let L = await ids();
+    await page.click('.leaflet-popup [data-act=stopAdd][data-w=start]');
+    let L = await changed(['TNM', 'RAK']);
     assert.equal(L.length, 3); assert.match(L[0], /^U_/, 'nueva salida');
     // arrastrar el «+» del tramo 2 mete una parada entre la 2 y la 3
     const pl = page.locator('.legplus'); const n = await pl.count(); const pb = await pl.nth(n - 1).boundingBox();
     await page.mouse.move(pb.x + pb.width / 2, pb.y + pb.height / 2); await page.mouse.down();
-    await page.mouse.move(pb.x + 40, pb.y + 40, {steps: 6}); await page.mouse.up(); await page.waitForTimeout(800);
-    L = await ids();
+    await page.mouse.move(pb.x + 12, pb.y + 12, {steps: 6}); await page.mouse.up();
+    L = await changed(L);
     assert.equal(L.length, 4, 'una parada más'); assert.deepEqual([L[1], L[3]], ['TNM', 'RAK']);
     // arrastrar un número la cambia por el punto donde se suelta (el primero que se ve dentro del mapa)
     await page.locator('#lmap').evaluate(e => e.scrollIntoView({block: 'center'}));
@@ -1180,15 +1182,15 @@ try {
     assert.ok(sb, 'algún número a la vista');
     const before = L[k];
     await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2); await page.mouse.down();
-    await page.mouse.move(sb.x + 50, sb.y + 50, {steps: 6}); await page.mouse.up(); await page.waitForTimeout(800);
-    L = await ids();
+    await page.mouse.move(sb.x + 20, sb.y + 20, {steps: 6}); await page.mouse.up();
+    L = await changed(L);
     assert.equal(L.length, 4); assert.notEqual(L[k], before, `la parada ${k + 1} se ha movido`);
     // mover con el centro: la parada 1 al centro del mapa
     const s1 = page.locator('.stopnum', {hasText: /^1$/}); await s1.click(); await page.waitForTimeout(200);
     await page.click('.leaflet-popup [data-act=moveStart]'); await page.waitForTimeout(800);
     assert.ok(await page.locator('.xhair').isVisible(), 'sale la cruz');
-    await page.click('[data-act=moveHere]'); await page.waitForTimeout(800);
-    assert.notEqual((await ids())[0], L[0], 'la salida está ahora en el centro');
+    await page.click('[data-act=moveHere]');
+    assert.notEqual((await changed(L))[0], L[0], 'la salida está ahora en el centro');
     // pantalla completa con la hoja de paradas
     await page.click('.mapfull-btn'); await page.waitForTimeout(800);
     assert.ok(await page.locator('.mapfull #lmap').isVisible());

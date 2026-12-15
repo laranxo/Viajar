@@ -115,3 +115,10 @@ test('un GPX importado pasa a paradas: sus puntos con nombre o el inicio y el fi
   await layerStops({name: 'traza', pts: [], lines: [[[-6.8, 34.0], [-7.5, 33.5]], [[-7.6, 33.6], [-8.0, 31.6]]]});
   assert.equal(stopsOf(sc).length, 6, 'inicio y final de la traza');
 });
+
+test('un punto sin nombre se llama por sus coordenadas, enteras aunque lleven coma decimal', async () => {
+  fresh();
+  scenario([['TNM', 'RAK']]);
+  await add('34.5, -5.25');
+  assert.equal(S.customPlaces[0].name, '34,5000 -5,2500');
+});
