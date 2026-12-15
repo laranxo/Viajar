@@ -1282,7 +1282,7 @@ try {
     await page.evaluate(() => { localStorage.removeItem('xo.colores'); });
   });
 
-  await ok('fotos como Blob: las nuevas se guardan como archivo, las antiguas en base64 se pasan al leerlas y la copia sigue en base64', async () => {
+  await ok('fotos en binario: las nuevas se guardan sin base64, las antiguas en base64 se pasan al leerlas y la copia sigue en base64', async () => {
     await go('gastos');
     const r = await page.evaluate(async () => {
       const store = await import('./js/store.js'), P = await import('./js/photos.js');
@@ -1295,8 +1295,8 @@ try {
       await store.set('img:e2e-old', old);
       const read = await P.getPhoto('e2e-old');
       const out = {
-        type: small.type, w: bmp.width, h: bmp.height, newBlob: (await store.get('img:e2e-new')) instanceof Blob,
-        oldText: await read.text(), oldNowBlob: (await store.get('img:e2e-old')) instanceof Blob,
+        type: small.type, w: bmp.width, h: bmp.height, newBin: (await store.get('img:e2e-new')).buf instanceof ArrayBuffer,
+        oldText: await read.text(), oldNowBin: (await store.get('img:e2e-old')).buf instanceof ArrayBuffer,
         backup: await P.photosOf([{id: 'e2e-old', photo: true}, {id: 'e2e-new', photo: true}, {id: 'e2e-none', photo: false}])
       };
       P.showPhoto(small, 'prueba');
@@ -1304,9 +1304,9 @@ try {
     });
     assert.equal(r.type, 'image/jpeg');
     assert.deepEqual([r.w, r.h], [1280, 640], 'se reduce a 1280 px de lado');
-    assert.ok(r.newBlob, 'la nueva va como Blob');
+    assert.ok(r.newBin, 'la nueva va en binario');
     assert.equal(r.oldText, 'foto antigua');
-    assert.ok(r.oldNowBlob, 'la antigua queda como Blob tras leerla');
+    assert.ok(r.oldNowBin, 'la antigua queda en binario tras leerla');
     assert.deepEqual(Object.keys(r.backup), ['e2e-old', 'e2e-new']);
     assert.equal(r.backup['e2e-old'], 'data:image/jpeg;base64,' + Buffer.from('foto antigua').toString('base64'));
     assert.match(r.backup['e2e-new'], /^data:image\/jpeg;base64,\/9j\//, 'la copia lleva el JPEG en base64');

@@ -1,5 +1,5 @@
 // Fotos: paso entre base64 (data URL) y Blob, y guardado sin IndexedDB (respaldo de localStorage, solo texto).
-// Con IndexedDB (fotos como Blob, las antiguas pasadas al leerlas) lo prueba tests/e2e.mjs en Chromium y WebKit.
+// Con IndexedDB (fotos en binario, las antiguas pasadas al leerlas) lo prueba tests/e2e.mjs en Chromium y WebKit.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import './helpers.mjs';

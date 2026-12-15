@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.157.0 · 2026-12-14
-- Las fotos de tickets y documentos ocupan un 25 % menos en el móvil: se guardan como imagen y no como texto. Las que ya tenías se pasan solas la primera vez que las abres o haces una copia; la copia de seguridad «con fotos» no cambia. (PR 82)
+- Las fotos de tickets y documentos ocupan un 25 % menos en el móvil: se guardan en binario y no como texto. Las que ya tenías se pasan solas la primera vez que las abres o haces una copia; la copia de seguridad «con fotos» no cambia. (PR 82)
 
 ## 2.156.0 · 2026-12-14
 - Ajustes › ☕ Apoya Viajar y su ayuda: texto retocado, «funciona sin conexión». (PR 81)

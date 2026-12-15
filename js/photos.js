@@ -1,6 +1,8 @@
 // Fotos de tickets y documentos: se reducen (máx. 1280 px, JPEG) y se guardan aparte del estado para no hacerlo pesado.
-// En IndexedDB van como Blob (el archivo tal cual, un 25 % menos que en base64); las fotos antiguas, guardadas como
-// texto base64 (data URL), se pasan a Blob la primera vez que se leen. La copia de seguridad (JSON) las lleva en base64.
+// En IndexedDB van en binario ({type, buf: ArrayBuffer}, un 25 % menos que en base64). No como Blob: WebKit no guarda
+// Blob en IndexedDB en navegación privada ni en sus pruebas, y un ArrayBuffer vale igual en todos los motores.
+// Las fotos antiguas, guardadas como texto base64 (data URL), se pasan a binario la primera vez que se leen.
+// Fuera del almacén se usan como Blob. La copia de seguridad (JSON) las lleva en base64.
 // Sin IndexedDB (respaldo en localStorage, que solo guarda texto) siguen en base64.
 import * as store from './store.js';
 
@@ -35,19 +37,20 @@ export async function compress(file) {
   if (!b) throw new Error('no se pudo reducir la foto');
   return b;
 }
+const binary = async b => ({type: b.type || 'image/jpeg', buf: await b.arrayBuffer()});
 /** Guarda una foto (Blob o data URL) con el formato que admite el almacén. */
 export async function putPhoto(id, photo) {
-  const blobs = await store.native();
-  return store.set(key(id), blobs ? (isBlob(photo) ? photo : dataUrlToBlob(photo)) : (isBlob(photo) ? await blobToDataUrl(photo) : photo));
+  if (!(await store.native())) return store.set(key(id), isBlob(photo) ? await blobToDataUrl(photo) : photo);
+  return store.set(key(id), await binary(isBlob(photo) ? photo : dataUrlToBlob(photo)));
 }
-/** Foto como Blob, o null. Una antigua en base64 se reescribe como Blob (si falla, se devuelve igual). */
+/** Foto como Blob, o null. Una antigua en base64 se reescribe en binario (si falla, se devuelve igual). */
 export async function getPhoto(id) {
   const p = await store.get(key(id));
-  if (p == null || isBlob(p)) return p ?? null;
+  if (p?.buf instanceof ArrayBuffer) return new Blob([p.buf], {type: p.type});
+  if (typeof p !== 'string') return null; // nada guardado o formato desconocido: no hay foto
   let b;
-  try { b = dataUrlToBlob(p); } catch { return null; } // texto dañado: como si no hubiera foto
-
-  if (await store.native()) await store.set(key(id), b).catch(() => { /* sin espacio: sigue en base64, se lee igual */ });
+  try { b = dataUrlToBlob(p); } catch { return null; } // texto dañado: igual
+  if (await store.native()) await store.set(key(id), await binary(b)).catch(() => { /* sin espacio: sigue en base64, se lee igual */ });
   return b;
 }
 export const delPhoto = id => store.del(key(id));
