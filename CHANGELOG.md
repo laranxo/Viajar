@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.158.0 · 2026-12-15
+- Ruta: «Añadir tramo al principio» pone un tramo antes del primero, desde el último lugar que añadiste (por ejemplo, tu pueblo) hasta la primera salida. (PR 83)
+- Ruta › Lugar nuevo: buscador de pueblos, ciudades y direcciones; el resultado se añade con un toque, sin escribir coordenadas. (PR 83)
+- Ruta › Tus lugares y Países › Lugares: «Ver en el mapa» enseña el lugar centrado; si no está en su sitio, arrastra el marcador y se corrige al soltarlo. Al corregir unas coordenadas se olvidan los km calculados de sus tramos. (PR 83)
+
 ## 2.156.0 · 2026-12-14
 - Ajustes › ☕ Apoya Viajar y su ayuda: texto retocado, «funciona sin conexión». (PR 81)
 

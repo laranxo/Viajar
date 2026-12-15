@@ -166,6 +166,12 @@ export function doubt(d) {
 export const val = id => { const d = datum(id); return d && d.status !== 'pendiente' ? d.value : null; };
 export const allPlaces = () => DB.places.concat(S.customPlaces);
 export const place = id => allPlaces().find(p => p.id === id);
+/** Lugar en esas coordenadas (a menos de ~1 km) o, si no hay, uno tuyo nuevo con ese nombre y país. Devuelve el lugar. */
+export function ensurePlace({name, country, lat, lon}) {
+  let p = allPlaces().find(x => Math.abs(x.lat - lat) < 0.01 && Math.abs(x.lon - lon) < 0.01);
+  if (!p) { p = {id: 'U_' + uid(), name, country, lat, lon, type: 'usuario', region: ''}; S.customPlaces.push(p); }
+  return p;
+}
 export const cname = c => DB?.countries[c]?.name || EXTRA_COUNTRIES[c] || c;
 /** Monedas de todos los países (incluidos los añadidos por ti), más USD. */
 /** Monedas de los selectores y de la actualización de cambios: el euro, las de los países, el dólar y la tuya (Ajustes). */

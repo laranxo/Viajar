@@ -4,6 +4,7 @@ import {t, labels, has} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, DB, datum, cname, ccur, place, allPlaces, isHome, baseValue, doubt} from '../model.js';
+import {movePlace} from '../geo.js';
 import {badge, link, field, readFields, placeOptions, options, doubtNote, aboutData} from '../components.js';
 import {feedbackBtn} from '../feedback.js';
 import {on, commit, commitData, render} from '../events.js';
@@ -129,7 +130,7 @@ export function view() {
     ${allPlaces().filter(p => p.country === c).map(p => html`<div class="row" data-place="${p.id}">${field('name', t('u.name'), p.name, 'text')}${field('lat', t('u.lat'), p.lat)}${field('lon', t('u.lon'), p.lon)}
       ${field('type', t('veh.type'), p.type, 'select', placeTypes)}
       ${field('fuel', t('er.fuel'), p.fuel === false ? 'no' : p.fuel === 'escaso' ? 'escaso' : 'si', 'select', [['si', t('pc.pl.fuelYes')], ['escaso', t('pc.pl.fuelScarce')], ['no', t('pc.pl.fuelNo')]])}
-      <button class="sm" data-act="placeSave">${t('ws.save')}</button></div>`)}
+      <button class="sm" data-act="placeSave">${t('ws.save')}</button><a class="btn sm" href="#mapa" data-act="placeMap" data-id="${p.id}">${t('ruta.seeMap')}</a></div>`)}
   </details>
 
   <h2>${t('pc.new')} ${hq('paises.nuevo')}</h2>
@@ -185,6 +186,8 @@ on('click', 'placeSave', el => {
   const r = row(el, 'data-place'), o = readFields(r), pos = checkLatLon(o.lat ?? '', o.lon ?? '');
   if (!pos.ok) return toast(pos.msg + '.');
   Object.assign(o, {lat: pos.lat, lon: pos.lon});
+  const p = place(r.dataset.place);
+  if (p && (p.lat !== pos.lat || p.lon !== pos.lon)) movePlace(p.id, pos.lat, pos.lon);
   o.fuel = o.fuel === 'no' ? false : o.fuel === 'escaso' ? 'escaso' : true;
   const custom = S.customPlaces.find(p => p.id === r.dataset.place);
   if (custom) Object.assign(custom, o); else S.edit.places[r.dataset.place] = o;

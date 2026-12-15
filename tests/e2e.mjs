@@ -1121,6 +1121,30 @@ try {
     assert.deepEqual([p?.lat, p?.lon], [35, 0]);
   });
 
+  await ok('Ruta: buscar un pueblo, tramo al principio, «Ver en el mapa» y arrastrar para corregir', async () => {
+    await page.route('https://nominatim.openstreetmap.org/search**', r => r.fulfill({contentType: 'application/json', headers: {'Access-Control-Allow-Origin': '*'},
+      body: JSON.stringify([{display_name: 'Valdemorillo, Comunidad de Madrid, España', name: 'Valdemorillo', lat: '40.5017', lon: '-4.0674', address: {country_code: 'es'}}])}));
+    await go('ruta');
+    await page.fill('#pq', 'Valdemorillo'); await page.click('form[data-sub=placeSearch] button');
+    await page.click('[data-act=placeUse][data-i="0"]'); await page.waitForTimeout(300);
+    await page.unroute('https://nominatim.openstreetmap.org/search**');
+    const S = () => page.evaluate(async () => { const {S, scn} = await import('./js/model.js'); return {places: S.customPlaces, first: scn().legs[0]}; });
+    const p = (await S()).places.find(x => x.name === 'Valdemorillo');
+    assert.deepEqual([p?.country, p?.lat, p?.lon], ['ES', 40.5017, -4.0674]);
+    const start = (await S()).first.a;
+    await page.click('[data-act=legAddFirst]'); await page.waitForTimeout(300);
+    assert.deepEqual([(await S()).first.a, (await S()).first.b], [p.id, start], 'del pueblo a la primera salida');
+    await page.click(`[data-act=placeMap][data-id="${p.id}"]`); await page.waitForTimeout(1500);
+    assert.equal(await page.evaluate(() => location.hash), '#mapa');
+    const m = page.locator('.leaflet-marker-icon.leaflet-marker-draggable');
+    const box = await m.boundingBox(); assert.ok(box, 'sale el marcador del lugar');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height - 2); await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height + 30, {steps: 8}); await page.mouse.up(); await page.waitForTimeout(800);
+    const q = (await S()).places.find(x => x.id === p.id);
+    assert.ok(q.lon > p.lon && q.lat < p.lat, `se movió al sureste: ${q.lat}, ${q.lon}`);
+    assert.ok(await page.locator('.leaflet-marker-icon.leaflet-marker-draggable').count(), 'tras guardar sigue centrado en él');
+  });
+
   await ok('partidas: «✎ Partidas» lleva a Ajustes; crear, renombrar, ocultar y fusionar', async () => {
     await go('gastos');
     await page.click('[data-act=goCats]'); await page.waitForTimeout(400);

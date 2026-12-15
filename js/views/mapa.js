@@ -4,24 +4,24 @@ import {html, th} from '../html.js';
 import {t, has} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
-import {S, DB, scn, journal, cname, allPlaces, save, newScenario, isEurope} from '../model.js';
+import {S, DB, scn, journal, cname, allPlaces, place, ensurePlace, save, newScenario, isEurope} from '../model.js';
 import {daysOf, entriesOf} from '../journal.js';
 import {trackPoints, trackSegments, pointText, TRACK_LAYER, mapFocus} from '../track.js';
 import {compute, fuelEur} from '../calc.js';
-import {legKey, cachedRoute, findFerry, nearestCountry, fuelPoints, ROAD_FACTOR} from '../geo.js';
-import {routePair, searchPlaces, reverseGeocode, AVOID} from '../online.js';
+import {legKey, cachedRoute, movePlace, findFerry, nearestCountry, fuelPoints, ROAD_FACTOR} from '../geo.js';
+import {routePair, findPlaces, reverseGeocode, AVOID} from '../online.js';
 import {toGpx, parseGeo} from '../gpx.js';
 import {getWorld, loadWorld} from '../mapsvg.js';
 import {twoFingerOptions, twoFingerHint} from '../twofinger.js';
 import {options, actionBar} from '../components.js';
-import {on, commit, render} from '../events.js';
+import {on, commit, commitData, render} from '../events.js';
 import {logNet} from '../netlog.js';
 import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer} from '../basemap.js';
 import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from '../offline.js';
 import {SITE_CATS} from '../sites.js';
 import {fuelName} from '../vehicles.js';
 import {sitesOnRoute, siteFilters, siteRow, sitesStatus, sitePopup, mapSites} from '../sitesui.js';
-import {$, esc, fmt, fdate, list, sum, today, uid, toast, sleep, download, shortName, geoUrl} from '../util.js';
+import {$, esc, fmt, fdate, list, sum, today, toast, sleep, download, shortName, geoUrl} from '../util.js';
 import {eur} from '../money.js';
 
 // Fondos y capas van por identificador (es lo que se guarda en Ajustes); su nombre, en locales/: map.base.* y map.layer.*.
@@ -127,7 +127,7 @@ function buildLayers(L) {
   P.stops.forEach((s, i) => planned.addLayer(dot(L, s.lat, s.lon, COLORS.plan, 8).bindTooltip(`${i + 1}. ${s.name}`)));
   allPlaces().forEach(p => places.addLayer(dot(L, p.lat, p.lon, p.type === 'puerto' ? COLORS.ferry : p.type === 'frontera' ? COLORS.open : COLORS.city, p.type === 'frontera' ? 6 : 5).bindPopup(popupPlace(p))));
   DB.ferries.forEach(f => {
-    const a = allPlaces().find(p => p.id === f.from), b = allPlaces().find(p => p.id === f.to); if (!a || !b) return;
+    const a = place(f.from), b = place(f.to); if (!a || !b) return;
     ferries.addLayer(L.polyline([[a.lat, a.lon], [b.lat, b.lon]], {color: COLORS.ferry, weight: 2, dashArray: '4 6'})
       .bindPopup(`<b>${esc(a.name)} ⇄ ${esc(b.name)}</b><br>${esc(f.operators)}<br>${f.hours ? fmt(f.hours, 1) + ' h · ' : ''}${esc(f.frequency)}<br>${esc(t('map.camper', {v: f.price_camper_from_eur ? t('map.from', {v: eur(f.price_camper_from_eur)}) : t('st.pendiente')}))}`));
   });
@@ -208,10 +208,25 @@ export async function after() {
   let bounds = mapFocus.track ? group(TRACK_LAYER) : group(LAYERS[0], LAYERS[1]);
   if (!bounds.isValid()) bounds = group(TRACK_LAYER); // sin escenario ni plan: la ruta recorrida
   mapFocus.track = false;
-  if (bounds.isValid()) map.fitBounds(bounds, {padding: [20, 20]}); else map.setView([30, 2], 4);
+  const focus = place(mapFocus.place); mapFocus.place = null;
+  if (focus) map.setView([focus.lat, focus.lon], 13); // «Ver en el mapa» de un lugar: centrado y con su ficha abierta
+  else if (bounds.isValid()) map.fitBounds(bounds, {padding: [20, 20]}); else map.setView([30, 2], 4);
+  if (focus) placeMarker(L, focus);
   map.on('click', e => {
     const lat = +e.latlng.lat.toFixed(5), lon = +e.latlng.lng.toFixed(5);
     L.popup().setLatLng(e.latlng).setContent(`<b>${lat}, ${lon}</b><br><button class="sm" data-act="stopAdd" data-lat="${lat}" data-lon="${lon}" data-n="" data-c="">${esc(t('map.addStop'))}</button><br><a href="${geoUrl({lat, lon})}">${esc(t('map.openOsmAnd'))}</a>`).openOn(map);
+  });
+}
+/** Marcador del lugar de «Ver en el mapa»: se arrastra para corregir sus coordenadas, que se guardan al soltarlo. */
+function placeMarker(L, p) {
+  const m = L.marker([p.lat, p.lon], {draggable: true, autoPan: true}).addTo(map);
+  m.bindPopup(popupPlace(p) + `<br><span class="small">${esc(t('map.dragPlace'))}</span>`).openPopup();
+  m.on('dragend', () => { // i18n: no (evento de Leaflet)
+    const {lat, lng} = m.getLatLng();
+    movePlace(p.id, +lat.toFixed(5), +lng.toFixed(5));
+    mapFocus.place = p.id; // al repintar, sigue centrado en él
+    toast(t('map.placeMoved', {name: p.name, lat: fmt(lat, 4), lon: fmt(lng, 4)}));
+    return commitData();
   });
 }
 /** Pinta las carreteras y poblaciones de las zonas guardadas. */
@@ -275,9 +290,9 @@ async function addStop(lat, lon, name, cc) {
 on('submit', 'search', async () => {
   const q = $('#q').value.trim(), ul = $('#qres'); if (!q) return;
   ul.innerHTML = String(html`<li class="muted">${t('map.searching')}</li>`);
-  results = [];
-  if (navigator.onLine) { try { results = await searchPlaces(q); } catch { toast(t('map.searchOffline')); } }
-  if (!results.length) { const k = q.toLowerCase(); results = allPlaces().filter(p => p.name.toLowerCase().includes(k)).map(p => ({name: `${p.name}, ${cname(p.country)}`, short: p.name, lat: p.lat, lon: p.lon, country: p.country})); }
+  const r = await findPlaces(q);
+  if (r.offline && navigator.onLine) toast(t('map.searchOffline'));
+  results = r.results;
   ul.innerHTML = String(results.length ? html`${results.map((r, i) => html`<li><span>${r.name}</span><span><button class="sm" data-act="resultSee" data-i="${i}">${t('map.see')}</button> <button class="sm pri" data-act="resultAdd" data-i="${i}">${t('map.addRoute')}</button></span></li>`)}` : html`<li class="muted">${t('map.noResults')}</li>`);
 });
 on('click', 'resultAdd', el => { const r = results[+el.dataset.i]; return addStop(r.lat, r.lon, r.short, r.country); });
@@ -304,11 +319,7 @@ on('click', 'planCalc', async () => {
 });
 on('click', 'planSave', () => {
   const P = plan(); if (P.stops.length < 2) return toast(t('map.fewStops'));
-  const ids = P.stops.map(s => {
-    let p = allPlaces().find(x => Math.abs(x.lat - s.lat) < 0.01 && Math.abs(x.lon - s.lon) < 0.01);
-    if (!p) { p = {id: 'U_' + uid(), name: s.name, country: s.country, lat: s.lat, lon: s.lon, type: 'usuario', region: ''}; S.customPlaces.push(p); }
-    return p.id;
-  });
+  const ids = P.stops.map(s => ensurePlace(s).id);
   const sc = {...newScenario(null), name: `${P.stops[0].name} → ${P.stops.at(-1).name}`, legs: [], days: {}};
   ids.slice(1).forEach((b, i) => {
     const a = ids[i], l = {a, b, terrain: findFerry(a, b) ? 'ferry' : 'convencional', km: null, toll: null, ferryEur: null};
@@ -322,6 +333,8 @@ on('click', 'planSave', () => {
   location.hash = '#ruta';
   return commit();
 });
+// «Ver en el mapa» de un lugar (Ruta › Tus lugares, Países › Lugares): el enlace lleva al mapa centrado en él
+on('click', 'placeMap', el => { mapFocus.place = el.dataset.id; });
 on('click', 'gpxScenario', () => {
   const sc = scn(), R = compute(sc), lines = [], pts = [], seen = new Set();
   R.legs.forEach(r => {

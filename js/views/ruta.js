@@ -2,14 +2,14 @@
 import {html, th, raw} from '../html.js';
 import {t, has} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, DB, TERRAINS, scn, cname, newScenario} from '../model.js';
+import {S, DB, TERRAINS, scn, cname, newScenario, ensurePlace} from '../model.js';
 import {compute} from '../calc.js';
 import {legKm, cachedRoute} from '../geo.js';
-import {updateLegs} from '../online.js';
+import {updateLegs, findPlaces} from '../online.js';
 import {placeOptions, options, countryOptions, kpi, link, actionBar} from '../components.js';
 import {checkLatLon} from '../valid.js';
 import {on, commit} from '../events.js';
-import {$, toast, uid, fmt, fdate, list, days} from '../util.js';
+import {$, toast, fmt, fdate, list, days} from '../util.js';
 import {stages} from '../stages.js';
 import {askForum} from '../forum.js';
 import {sitesOnRoute, savedSites} from '../sitesui.js';
@@ -133,21 +133,34 @@ export function view() {
   <h2>${t('ruta.legs')} ${hq('ruta.tramos')}</h2>
   ${realBar(sc)}
   <div class="scroll"><table class="legs stack"><thead><tr><th>#</th><th>${t('ruta.from')}</th><th>${t('ruta.to')}</th><th>${t('ruta.type')}</th><th class="n">km</th><th class="n">${t('ruta.tollFerry')}</th><th class="n">${t('ruta.nights')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-  <div class="row"><button data-act="legAdd">${t('ruta.add')}</button></div>
+  <div class="row"><button data-act="legAddFirst">${t('ruta.addFirst')}</button><button data-act="legAdd">${t('ruta.add')}</button></div>
   ${reliefView(R)}
   ${stagesView(R)}
   <h2>${t('ruta.days')} ${hq('ruta.dias')}</h2>
   <div class="row">${R.visited.map(c => html`<div><label for="d_${c}">${cname(c)}</label><input type="number" id="d_${c}" data-c="${c}" data-ch="days" value="${sc.days[c] || 0}"></div>`)}</div>
   ${askForum('planificar', t('ruta.ask'))}
   <h2>${t('ruta.place')} ${hq('ruta.lugar')}</h2>
+  <div class="card">
+    <form class="srch" data-sub="placeSearch"><input id="pq" placeholder="${t('ruta.place.ph')}" aria-label="${t('map.search.label')}"><button class="pri">${t('map.search')}</button></form>
+    <ul class="res" id="pres"></ul>
+  </div>
   <div class="card row" id="newPlace">
     <div><label for="pn">${t('u.name')}</label><input id="pn"></div>
     <div><label for="pc">${t('cal.country')}</label><select id="pc">${countryOptions()}</select></div>
     <div><label for="pla">${t('u.lat')}</label><input id="pla" type="number" step="0.0001"></div>
     <div><label for="plo">${t('u.lon')}</label><input id="plo" type="number" step="0.0001"></div>
     <button data-act="placeAdd">${t('ruta.placeAdd')}</button>
-  </div>`;
+  </div>
+  ${myPlaces()}`;
 }
+
+/** Tus lugares, con «Ver en el mapa» para comprobar que están donde deben. Se editan en Países › Lugares. */
+const myPlaces = () => S.customPlaces.length ? html`<details class="card" ${S.customPlaces.length <= 8 ? 'open' : ''}><summary>${t('ruta.mine', {n: S.customPlaces.length})}</summary>
+  <ul class="res">${S.customPlaces.map(p => html`<li><span>${p.name} <span class="small muted">(${cname(p.country)}) · ${fmt(p.lat, 4)}, ${fmt(p.lon, 4)}</span></span>
+    <a class="btn sm" href="#mapa" data-act="placeMap" data-id="${p.id}">${t('ruta.seeMap')}</a></li>`)}</ul>
+  <p class="small muted">${t('ruta.mine.edit')}</p></details>` : '';
+
+let found = [];
 
 const legIndex = el => +el.closest('tr[data-i]').dataset.i;
 
@@ -176,9 +189,16 @@ on('click', 'legUp', el => {
   if (i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
   return commit();
 });
+const newLeg = (a, b) => ({a, b, terrain: 'convencional', km: null, toll: null, ferryEur: null});
 on('click', 'legAdd', () => {
-  const L = scn().legs, last = L.at(-1);
-  L.push({a: last?.b || 'ALG', b: last?.b || 'TNM', terrain: 'convencional', km: null, toll: null, ferryEur: null});
+  const L = scn().legs, end = L.at(-1)?.b || 'ALG';
+  L.push(newLeg(end, end));
+  return commit();
+});
+// tramo de acercamiento: llega a la primera salida y sale del último lugar que añadiste (si no, hay que elegirla)
+on('click', 'legAddFirst', () => {
+  const L = scn().legs, start = L[0]?.a || 'ALG', mine = S.customPlaces.at(-1)?.id;
+  L.unshift(newLeg(mine || start, start));
   return commit();
 });
 on('click', 'legsReal', async () => {
@@ -189,10 +209,29 @@ on('click', 'legsReal', async () => {
   toast(t('ruta.updated', {n}));
   return commit();
 });
+/** Guarda un lugar (o reutiliza el que ya hay en esas coordenadas) y lo dice. */
+function addPlace(o) {
+  const n = S.customPlaces.length, p = ensurePlace(o);
+  toast(S.customPlaces.length > n ? t('ruta.placeAdded', {name: p.name}) : t('ruta.placeExists', {name: p.name}));
+  return commit();
+}
 on('click', 'placeAdd', () => {
   const name = $('#pn').value.trim(), pos = checkLatLon($('#pla').value, $('#plo').value);
   if (!name) return toast(t('u.noName'));
   if (!pos.ok) return toast(pos.msg + '.');
-  S.customPlaces.push({id: 'U_' + uid(), name, country: $('#pc').value, lat: pos.lat, lon: pos.lon, type: 'usuario', region: ''});
-  return commit();
+  return addPlace({name, country: $('#pc').value, lat: pos.lat, lon: pos.lon});
+});
+on('submit', 'placeSearch', async () => {
+  const q = $('#pq').value.trim(), ul = $('#pres'); if (!q) return;
+  ul.innerHTML = String(html`<li class="muted">${t('map.searching')}</li>`);
+  const r = await findPlaces(q);
+  if (r.offline && navigator.onLine) toast(t('map.searchOffline'));
+  found = r.results;
+  ul.innerHTML = String(found.length ? html`${found.map((x, i) => html`<li><span>${x.name}</span><button class="sm pri" data-act="placeUse" data-i="${i}">${t('ruta.placeAdd')}</button></li>`)}` : html`<li class="muted">${t('map.noResults')}</li>`);
+});
+on('click', 'placeUse', el => {
+  const x = found[+el.dataset.i]; if (!x) return;
+  if (!DB.countries[x.country]) return toast(t('ruta.place.noCountry', {name: x.short, c: cname(x.country)}));
+  found = [];
+  return addPlace({name: x.short, country: x.country, lat: +x.lat.toFixed(5), lon: +x.lon.toFixed(5)});
 });

@@ -5,6 +5,15 @@ import {haversine, bearing} from './util.js';
 /** Factor para estimar km por carretera desde la distancia en línea recta, mientras no hay km reales. */
 export const ROAD_FACTOR = 1.25;
 export const legKey = l => `${l.a}>${l.b}`;
+/**
+ * Corrige las coordenadas de un lugar (tuyo o de la base) y olvida las rutas calculadas que salen o llegan a él,
+ * para que «Calcular km reales» las vuelva a pedir. Después, commitData() para aplicar la corrección.
+ */
+export function movePlace(id, lat, lon) {
+  const own = S.customPlaces.find(p => p.id === id);
+  if (own) Object.assign(own, {lat, lon}); else S.edit.places[id] = {...S.edit.places[id], lat, lon};
+  for (const k of Object.keys(S.live.osrm)) if (k.split('>').includes(id)) delete S.live.osrm[k];
+}
 /** Ruta calculada (OSRM/ORS) guardada para un tramo, en cualquier sentido. */
 export const cachedRoute = l => S.live.osrm[legKey(l)] || S.live.osrm[`${l.b}>${l.a}`];
 
