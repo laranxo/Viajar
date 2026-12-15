@@ -1118,7 +1118,11 @@ try {
       body: r.request().url().includes('/reverse') ? JSON.stringify({name: 'Meridiano', address: {country_code: 'dz'}})
         : JSON.stringify([{display_name: 'Valdemorillo, Comunidad de Madrid, España', name: 'Valdemorillo', lat: '40.5017', lon: '-4.0674', address: {country_code: 'es'}}])}));
     const S = () => page.evaluate(async () => { const M = await import('./js/model.js'), R = await import('./js/route.js'); return {places: M.S.customPlaces, ids: R.stopsOf(M.scn())}; });
-    await page.evaluate(async () => { const M = await import('./js/model.js'); M.scn().legs = [{a: 'TNM', b: 'RAK', terrain: 'convencional', km: null, toll: null, ferryEur: null}]; });
+    // la ruta de la prueba se deja como estaba al acabar: si no, la actualización al abrir con conexión calcula sus tramos
+    // y su aviso («Actualizado…») tapa los de las pruebas siguientes
+    const saved = await page.evaluate(async () => { const M = await import('./js/model.js'), sc = M.scn(), old = structuredClone({legs: sc.legs, origin: sc.origin ?? null});
+      sc.legs = [{a: 'TNM', b: 'RAK', terrain: 'convencional', km: null, toll: null, ferryEur: null}]; return old; });
+    const restore = () => page.evaluate(async o => { const M = await import('./js/model.js'); Object.assign(M.scn(), o); await M.save(); }, saved);
     await go('ruta');
     await page.selectOption('#swhere', 'start');
     await page.fill('#sq', 'Valdemorillo'); await page.click('form[data-sub=stopSearch] button.pri');
@@ -1152,6 +1156,7 @@ try {
     await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height + 30, {steps: 8}); await page.mouse.up(); await page.waitForTimeout(800);
     const q = (await S()).places.find(x => x.id === p.id);
     assert.ok(q.lon > p.lon && q.lat < p.lat, `se movió al sureste: ${q.lat}, ${q.lon}`);
+    await restore();
   });
 
   await ok('Mapa: tocar para salir o llegar, arrastrar paradas y el «+» de un tramo, mover con el centro y pantalla completa', async () => {
@@ -1159,7 +1164,11 @@ try {
     const ids = () => page.evaluate(async () => (await import('./js/route.js')).stopsOf((await import('./js/model.js')).scn()));
     // añadir una parada busca su país (mapa de fronteras): se espera a que cambie la ruta, no un tiempo fijo
     const changed = async before => { for (let k = 0; k < 40; k++) { const now = await ids(); if (now.join() !== before.join()) { await page.waitForTimeout(300); return now; } await page.waitForTimeout(200); } return ids(); };
-    await page.evaluate(async () => { const M = await import('./js/model.js'); M.scn().legs = [{a: 'TNM', b: 'RAK', terrain: 'convencional', km: null, toll: null, ferryEur: null}]; });
+    // la ruta de la prueba se deja como estaba al acabar: si no, la actualización al abrir con conexión calcula sus tramos
+    // y su aviso («Actualizado…») tapa los de las pruebas siguientes
+    const saved = await page.evaluate(async () => { const M = await import('./js/model.js'), sc = M.scn(), old = structuredClone({legs: sc.legs, origin: sc.origin ?? null});
+      sc.legs = [{a: 'TNM', b: 'RAK', terrain: 'convencional', km: null, toll: null, ferryEur: null}]; return old; });
+    const restore = () => page.evaluate(async o => { const M = await import('./js/model.js'); Object.assign(M.scn(), o); await M.save(); }, saved);
     await go('ruta'); await go('mapa'); await page.waitForTimeout(1200); // de otra pantalla: el mapa encuadra la ruta
     const box = async sel => { const l = page.locator(sel).first(); await l.evaluate(e => e.scrollIntoView({block: 'center'})); return l.boundingBox(); };
     // tocar el mapa: «Salir de aquí» pone el punto como salida
@@ -1199,6 +1208,7 @@ try {
     await page.click('.mapfull-btn'); await page.waitForTimeout(600);
     assert.equal(await page.locator('.mapfull').count(), 0);
     await page.unroute('https://nominatim.openstreetmap.org/**');
+    await restore();
   });
 
   await ok('partidas: «✎ Partidas» lleva a Ajustes; crear, renombrar, ocultar y fusionar', async () => {
