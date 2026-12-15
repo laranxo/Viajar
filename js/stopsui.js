@@ -73,7 +73,7 @@ export function stopsList(sc = scn()) {
   if (!ids.length) return html`<p class="muted">${t('stops.none')}</p>`;
   return html`<ol class="stoplist">${ids.map((id, i) => { const p = place(id), l = sc.legs[i], r = R.legs.find(x => x.i === i) || {};
     return html`<li class="stop" data-s="${i}"><span class="drag" data-drag aria-hidden="true">⠿</span><b class="num">${i + 1}</b>
-      <span class="nm">${p?.name || id} <span class="small muted">${p ? cname(p.country) : ''}</span></span>
+      <span class="nm">${p?.name || id} <span class="small muted">${p ? cname(p.country) : ''}${ids.indexOf(id) < i ? ` · ${t('stops.again', {n: ids.indexOf(id) + 1})}` : ''}</span></span>
       <span class="btns"><button class="sm" data-act="stopUp" aria-label="${t('stops.up')}" ${i ? '' : 'disabled'}>↑</button><button class="sm" data-act="stopDel" aria-label="${t('stops.del')}">✕</button>
       <details class="smenu"><summary class="btn sm" aria-label="${t('stops.more')}">⋯</summary><div class="menu">
         <a class="btn sm" href="#mapa" data-act="placeMap" data-id="${id}">${t('ruta.seeMap')}</a>
@@ -127,12 +127,12 @@ export async function insertPoint(i, lat, lon) {
   const p = await pointPlace(lat, lon, '', '', EXACT);
   return p ? addToRoute(p, i) : commit();
 }
-/** Cambia la parada i por el lugar de ese punto (arrastrar su número en el mapa o «mover con el centro»). */
+/** Cambia la parada i (o las paradas [i, j…], el mismo lugar a la ida y a la vuelta) por el lugar de ese punto (arrastrar su número en el mapa o «mover con el centro»). */
 export async function movePoint(i, lat, lon) {
-  const p = await pointPlace(lat, lon, '', '', EXACT);
+  const ii = [i].flat(), p = await pointPlace(lat, lon, '', '', EXACT);
   if (!p) return commit(); // vuelve a su sitio
-  editStops(scn(), ids => replaceStop(ids, i, p.id));
-  toast(t('stops.moved', {n: i + 1, name: p.name}));
+  editStops(scn(), ids => ii.reduce((out, k) => replaceStop(out, k, p.id), ids));
+  toast(t('stops.moved', {n: ii.map(k => k + 1).join('·'), name: p.name}));
   return commit();
 }
 

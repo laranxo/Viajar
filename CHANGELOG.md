@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.158.1 · 2026-12-15
+- Ida y vuelta más clara: en la lista de paradas, el lugar que se repite a la vuelta dice «otra vez, como la 1», y en el mapa lleva un solo número con las dos vueltas («1·13») en vez de dos números uno encima del otro. Al moverlo, se corrige en las dos. (PR 84)
+- Arreglado: en el móvil la página se movía a los lados. El menú ⋯ de las paradas era más ancho que la pantalla y la ensanchaba; ahora cabe y nada puede ensanchar la página. (PR 84)
+
 ## 2.158.0 · 2026-12-15
 - Una sola ruta: la del escenario activo. La «ruta planificada» del Mapa desaparece; si tenías una, pasa sola a un escenario nuevo con sus trazados. (PR 83)
 - Ruta: la tabla de tramos pasa a ser una lista de paradas numeradas que se ordenan arrastrando ⠿, con su tramo plegado entre cada dos (km, tipo de vía, peaje o ferri y noches). ⋯ lleva a «Ver en el mapa» y a quitar las paradas de antes o de después. (PR 83)

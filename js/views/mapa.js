@@ -43,7 +43,7 @@ let map = null;
 let full = false, moving = null, lastView = null;
 
 /** Lo que va encima del mapa: la barra de «mover con el centro» y su cruz. */
-const moveBar = () => moving == null ? '' : html`<div class="movebar">${t('stops.moveHint', {n: moving + 1})}
+const moveBar = () => moving == null ? '' : html`<div class="movebar">${t('stops.moveHint', {n: moving.map(i => i + 1).join('·')})}
   <span class="btns"><button class="sm pri" data-act="moveHere">${t('stops.moveHere')}</button><button class="sm" data-act="moveCancel">${t('u.cancel')}</button></span></div><div class="xhair" aria-hidden="true"></div>`;
 
 /** Pantalla completa: solo el mapa y, abajo, la hoja con «Añadir parada» y las paradas. */
@@ -128,12 +128,17 @@ function buildLayers(L) {
     route.addLayer(L.marker(mid, {draggable: true, title: t('stops.plus'), icon: L.divIcon({className: 'legplus', html: '+', iconSize: [20, 20]})})
       .on('dragend', e => { const {lat, lng} = e.target.getLatLng(); return insertPoint(r.i + 1, lat, lng); })); // i18n: no (evento de Leaflet)
   });
-  // paradas numeradas: se arrastran para moverlas; su ficha permite moverlas con el centro del mapa o quitarlas
-  stopsOf(sc).forEach((id, i) => {
+  // paradas numeradas: se arrastran para moverlas; su ficha permite moverlas con el centro del mapa o quitarlas. Un lugar
+  // que sale varias veces (ida y vuelta) lleva un solo número con todas sus vueltas, «1·13», y se mueve en todas
+  const at = new Map();
+  stopsOf(sc).forEach((id, i) => at.set(id, [...at.get(id) || [], i]));
+  at.forEach((ii, id) => {
     const p = place(id); if (!p) return;
-    route.addLayer(L.marker([p.lat, p.lon], {draggable: true, zIndexOffset: 500, icon: L.divIcon({className: 'stopnum', html: String(i + 1), iconSize: [24, 24]})})
-      .bindPopup(`<div data-s="${i}">${popupPlace(p, false)}<br><button class="sm" data-act="moveStart">${esc(t('stops.moveCenter'))}</button> <button class="sm" data-act="stopDel">${esc(t('stops.del'))}</button></div>`)
-      .on('dragend', e => { const {lat, lng} = e.target.getLatLng(); return movePoint(i, lat, lng); })); // i18n: no (evento de Leaflet)
+    const del = ii.map(i => `<span data-s="${i}"><button class="sm" data-act="stopDel">${esc(ii.length > 1 ? t('stops.delN', {n: i + 1}) : t('stops.del'))}</button></span>`).join(' ');
+    const label = ii.map(i => i + 1).join('·');
+    route.addLayer(L.marker([p.lat, p.lon], {draggable: true, zIndexOffset: 500, icon: L.divIcon({className: 'stopnum', html: label, iconSize: [Math.max(24, 10 + 7 * label.length), 24]})})
+      .bindPopup(`<div data-s="${ii[0]}" data-all="${ii.join(',')}">${popupPlace(p, false)}<br><button class="sm" data-act="moveStart">${esc(t('stops.moveCenter'))}</button> ${del}</div>`)
+      .on('dragend', e => { const {lat, lng} = e.target.getLatLng(); return movePoint(ii, lat, lng); })); // i18n: no (evento de Leaflet)
   });
   allPlaces().forEach(p => places.addLayer(dot(L, p.lat, p.lon, p.type === 'puerto' ? COLORS.ferry : p.type === 'frontera' ? COLORS.open : COLORS.city, p.type === 'frontera' ? 6 : 5).bindPopup(popupPlace(p))));
   DB.ferries.forEach(f => {
@@ -294,7 +299,7 @@ export function leave() { map?.remove(); map = null; full = false; moving = null
 
 /* ---------- Acciones ---------- */
 on('click', 'mapFull', () => { full = !full; document.body.classList.toggle('mapfull-on', full); render(); });
-on('click', 'moveStart', el => { moving = +el.closest('[data-s]').dataset.s; map?.closePopup(); render(); });
+on('click', 'moveStart', el => { moving = el.closest('[data-all]').dataset.all.split(',').map(Number); map?.closePopup(); render(); });
 on('click', 'moveCancel', () => { moving = null; render(); });
 on('click', 'moveHere', () => { const i = moving, c = map.getCenter(); moving = null; return movePoint(i, c.lat, c.lng); });
 on('click', 'gpxScenario', () => {

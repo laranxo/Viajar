@@ -8,7 +8,7 @@
 *{box-sizing:border-box;min-width:0}
 /* al saltar a un campo o enlace, que no quede bajo la barra de estado, las pestañas de arriba ni el menú de abajo */
 html{scroll-padding:calc(56px + env(safe-area-inset-top)) 0 calc(80px + env(safe-area-inset-bottom))}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+html{overflow-x:clip}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 header{background:linear-gradient(135deg,var(--acc-l),var(--acc-deep));color:var(--hdr-ink)}
 /* Zona segura (muesca, isla y barra de inicio del iPhone; en Android con pantalla completa): viewport-fit=cover en
    index.html deja la página bajo la barra de estado; la cabecera se aparta y body::before tapa esa franja al desplazar. */
@@ -361,14 +361,14 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 .stoplist .stop .nm{flex:1;min-width:0;overflow-wrap:anywhere}
 .stoplist .stop .btns{flex:none;flex-wrap:nowrap;align-items:center}
 .stoplist .num,.stopnum{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:var(--on-acc);font-size:12px;font-weight:700}
-.stopnum{border:2px solid #fff;box-shadow:0 1px 3px #0006}
+.stopnum{border:2px solid #fff;box-shadow:0 1px 3px #0006;white-space:nowrap}
 .stoplist .drag{cursor:grab;touch-action:none;user-select:none;color:var(--mut);font-size:18px;padding:4px 2px}
 .stoplist .dragging{opacity:.5}.stoplist .drop{outline:2px dashed var(--acc)}
 .stoplist .leg{margin:0 0 0 30px;padding:2px 0 2px 12px;border-inline-start:3px solid var(--acc);font-size:14px}
 .stoplist .leg summary{cursor:pointer;color:var(--mut)}
 .stoplist .leg .row input{width:90px}
 details.smenu{position:relative}details.smenu>summary{list-style:none}details.smenu>summary::-webkit-details-marker{display:none}
-details.smenu .menu{position:absolute;inset-inline-end:0;top:100%;z-index:20;display:grid;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px #0003;white-space:nowrap}
+details.smenu .menu{position:absolute;inset-inline-end:0;top:100%;width:max-content;z-index:20;display:grid;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px #0003;white-space:nowrap}
 .addstop .row{margin-top:6px;align-items:center}.routebar{align-items:flex-end}.routebar .btns>button{flex:0 0 auto;min-width:36px}
 .stoplist .leg label{display:grid;gap:2px;font-size:12px;color:var(--mut)}.stoplist .leg .row{gap:8px;align-items:flex-start}
 /* Mapa: paradas que se arrastran, «+» de cada tramo, mover con el centro y pantalla completa con la hoja de paradas */
