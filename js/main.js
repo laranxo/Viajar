@@ -60,7 +60,7 @@ function draw() {
   [...$('#scnSel').options].forEach((o, i) => { o.textContent = shortName(S.scenarios[i].name); o.title = S.scenarios[i].name; });
   $('#net').textContent = navigator.onLine ? t('app.online') : t('app.offline');
   $('#net').classList.toggle('off', !navigator.onLine);
-  $('#main').innerHTML = String(welcome(name)) + String(hiddenNote(name)) + String(v.view());
+  $('#main').innerHTML = String(notice(name)) + String(welcome(name)) + String(hiddenNote(name)) + String(v.view());
   foldNotes($('#main'));
   hideBlocks($('#main'), name); // después de plegar las notas: pliegue y nota son un solo elemento
   foldBlocks($('#main'), name); // bloques con título: ▸ para desplegar (los ocultos siguen ocultos)
@@ -68,6 +68,14 @@ function draw() {
   v.after?.();
   if (changed) scrollTo(0, 0); // otra pantalla: se abre arriba; al repintar la misma, se queda donde estaba
   refreshTour();
+}
+
+/** Aviso sobre los datos (fuentes citadas, orientativos, sin responsabilidad): una vez, en el Panel, hasta «Entendido».
+ *  Lo ven también quienes ya usaban la app. El texto completo sigue en Ajustes › Acerca de. */
+function notice(name) {
+  if (S.settings.noticeOk || name !== 'panel' || tourActive()) return '';
+  return html`<div class="card welcome"><h3>${t('app.notice.title')}</h3><p>${t('app.notice')}</p>
+    <div class="row"><button class="pri" data-act="noticeOk">${t('app.notice.ok')}</button></div></div>`;
 }
 
 /** Tarjeta de bienvenida la primera vez: ofrece el tutorial de primeros pasos. */

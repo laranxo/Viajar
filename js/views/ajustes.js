@@ -87,6 +87,7 @@ export function view() {
   <h2 id="acerca">${t('set.about')} ${hq('ajustes.acerca')}</h2>
   <div class="card"><p>${APP_NAME} <b>${VERSION}</b>${updateReady() ? th('set.newVer', {v: html`<b>${pendingVersion() || t('set.ready')}</b>`}) : ''}.</p>
     <div class="row">${updateReady() ? html`<button class="pri" data-act="appUpdate">${t('set.appUpdate')}</button>` : ''}<button data-act="appCheck">${t('set.appCheck')}</button><button data-act="appNews">${t('news.title')}</button></div>
+    <p class="small" id="aviso">${t('app.notice')}</p>
     <p class="small muted">${t('set.aboutNote')}</p>
     ${thanksLine()}
     <p class="small muted">${th('set.license', {lic: link(LICENSE.url, LICENSE.name)})}</p>

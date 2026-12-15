@@ -9,6 +9,7 @@ En resumen, sin valor legal:
 - Quien comparta el código, o una versión cambiada, tiene que incluir esta licencia y la línea «Required Notice» de arriba.
 - **Cualquier uso comercial** (venderla, cobrar por ella, meterle anuncios o usarla en una empresa) necesita permiso escrito del autor. Para pedirlo, abre una incidencia en el repositorio o usa «💡 Sugerir o avisar» en la app.
 - Se entrega tal cual, sin garantía.
+- Los datos (precios, visados, fronteras, ferris, seguridad, clima, mapas…) se recogen de las fuentes citadas junto a cada uno y también se dan sin garantía: son orientativos, cada uno es responsabilidad de su fuente, y la app y su autor no responden de ellos ni de las decisiones que se tomen con ellos (ver «Aviso sobre los datos» en el [README](README.md#aviso-sobre-los-datos)).
 
 ## Lo que no cubre esta licencia
 
