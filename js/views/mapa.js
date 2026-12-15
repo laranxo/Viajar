@@ -56,7 +56,7 @@ export function view() {
   ${addStopForm()}
   <p class="small muted">${t('map.search.note')} ${hq('mapa.buscar')}</p>
   <div class="mapbox"><div id="lmap"></div>${moveBar()}</div>
-  <p class="small">${['route', 'ferry', 'open', 'closed', 'refuel', 'real'].map(k => html`<span class="lg" style="background:${COLORS[k]}"></span>${t(`map.legend.${k}`)} `)} ${hq('mapa.leyenda')} ${hq('mapa.mapa')}</p>
+  <p class="small">${['route', 'ferry', 'open', 'closed', 'refuel', 'real'].map(k => html`<span class="lg" style="background:${COLORS[k]}"></span>${t(`map.legend.${k}`)} `)} ${hq('mapa.mapa')}</p>
   ${sitesCard()}
   <h2>${t('stops.title')} ${hq('mapa.paradas')}</h2>
   ${routeBar()}
