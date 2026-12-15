@@ -1415,6 +1415,29 @@ try {
     assert.equal(await page.locator('.photo-view').count(), 0);
     await page.evaluate(async () => { const P = await import('./js/photos.js'); await P.delPhoto('e2e-new'); await P.delPhoto('e2e-old'); });
   });
+  await ok('móvil en vertical (360 px): ninguna pantalla se sale a lo ancho, ni con todo desplegado y los menús ⋯ abiertos', async () => {
+    // en el móvil, algo más ancho que la pantalla agranda la página y todo se mueve a los lados (Manu lo vio en v2.158.0 por el menú ⋯)
+    const ctx = await browser.newContext({viewport: {width: 360, height: 780}, isMobile: true, hasTouch: true, serviceWorkers: 'block'});
+    const p = await ctx.newPage();
+    await p.route(u => !u.href.startsWith(URL0), r => r.abort());
+    p.on('pageerror', e => errors.push(e.message));
+    const bad = [];
+    for (const t of tabs) {
+      await p.goto(URL0 + '#' + t); await p.waitForTimeout(400);
+      bad.push(...await p.evaluate(t => {
+        document.querySelectorAll('details').forEach(d => { d.open = true; });
+        // lo que se sale por la derecha sin estar dentro de algo que se desplaza o recorta (tablas anchas, mapa, pestañas)
+        const inBox = e => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).overflowX !== 'visible') return true; return false; };
+        // también el texto que no cabe en su caja (no cuenta en su tamaño, pero sí ensancha la página)
+        const right = e => { const r = e.getBoundingClientRect(), own = getComputedStyle(e).overflowX === 'visible' && !e.matches('input, textarea, select');
+          return r.width ? r.left + Math.max(r.width, own ? e.scrollWidth : 0) : 0; };
+        return [...document.querySelectorAll('main *')].filter(e => right(e) > 361 && !inBox(e))
+          .slice(0, 3).map(e => `${t}: ${e.tagName.toLowerCase()}.${e.className} (${Math.round(right(e))} px)`);
+      }, t));
+    }
+    await ctx.close();
+    assert.deepEqual(bad, []);
+  });
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {
   await browser.close();
