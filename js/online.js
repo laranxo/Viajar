@@ -1,5 +1,5 @@
 // Todo lo que necesita conexión: divisas, km reales, búsqueda de lugares y cálculo de rutas.
-import {S, place, loadDB, save, scn, currencies, journal} from './model.js';
+import {S, place, loadDB, save, scn, currencies, journal, allPlaces, cname} from './model.js';
 import {entriesOf, daysOf} from './journal.js';
 import {legKey, legLine, cachedRoute, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
 import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, BOXES_PER_QUERY, SITE_CORRIDOR, SITE_MAX_DAYS, SITES_SOURCE} from './sites.js';
@@ -412,6 +412,16 @@ export async function searchPlaces(q) {
   const r = await net('search', `${NOMINATIM}search?format=jsonv2&addressdetails=1&limit=8&accept-language=es&q=${encodeURIComponent(q)}`);
   if (!r.ok) throw new Error('Nominatim ' + r.status);
   return (await r.json()).map(x => ({name: x.display_name, short: x.name || x.display_name.split(',')[0], lat: +x.lat, lon: +x.lon, country: (x.address?.country_code || '').toUpperCase()}));
+}
+/**
+ * Busca un lugar: con conexión en Nominatim; sin conexión, si falla o si no encuentra nada, en los lugares guardados.
+ * offline: true si no se pudo preguntar a Nominatim (para avisar).
+ */
+export async function findPlaces(q) {
+  let results = [], offline = !navigator.onLine;
+  if (!offline) { try { results = await searchPlaces(q); } catch { offline = true; } }
+  if (!results.length) { const k = q.toLowerCase(); results = allPlaces().filter(p => p.name.toLowerCase().includes(k)).map(p => ({name: `${p.name}, ${cname(p.country)}`, short: p.name, lat: p.lat, lon: p.lon, country: p.country})); }
+  return {results, offline};
 }
 export async function reverseGeocode(lat, lon) {
   const r = await net('search', `${NOMINATIM}reverse?format=jsonv2&zoom=10&accept-language=es&lat=${lat}&lon=${lon}`);

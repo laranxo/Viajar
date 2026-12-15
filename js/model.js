@@ -36,7 +36,7 @@ export const defaultSettings = () => ({
 const emptyState = () => ({
   v: STATE_VERSION, vehicles: [], vehicleId: null, settings: defaultSettings(), scenarios: [], active: null, expenses: [],
   overrides: {}, edit: {ferries: {}, borders: {}, places: {}, safety: {}, workshops: {}}, safetySeen: {}, customData: [], customCountries: {}, customFerries: [], customBorders: [], customPlaces: [], customWorkshops: [],
-  layers: [], plan: null, checks: {}, trip: {}, siteMarks: {}, journals: [], journalId: null, days: [], docs: null, live: {fx: {}, fxHistory: [], osrm: {}, track: {}, lastUpdate: null}, dbHistory: []
+  layers: [], checks: {}, trip: {}, siteMarks: {}, journals: [], journalId: null, days: [], docs: null, live: {fx: {}, fxHistory: [], osrm: {}, track: {}, lastUpdate: null}, dbHistory: []
 });
 
 /** Base de datos efectiva (base + ediciones del usuario). */
@@ -166,6 +166,15 @@ export function doubt(d) {
 export const val = id => { const d = datum(id); return d && d.status !== 'pendiente' ? d.value : null; };
 export const allPlaces = () => DB.places.concat(S.customPlaces);
 export const place = id => allPlaces().find(p => p.id === id);
+/**
+ * Lugar en esas coordenadas (a menos de tol grados: 0,01 ≈ 1 km) o, si no hay, uno tuyo nuevo con ese nombre y país.
+ * Devuelve el lugar.
+ */
+export function ensurePlace({name, country, lat, lon}, tol = 0.01) {
+  let p = allPlaces().find(x => Math.abs(x.lat - lat) < tol && Math.abs(x.lon - lon) < tol);
+  if (!p) { p = {id: 'U_' + uid(), name, country, lat, lon, type: 'usuario', region: ''}; S.customPlaces.push(p); }
+  return p;
+}
 export const cname = c => DB?.countries[c]?.name || EXTRA_COUNTRIES[c] || c;
 /** Monedas de todos los países (incluidos los añadidos por ti), más USD. */
 /** Monedas de los selectores y de la actualización de cambios: el euro, las de los países, el dólar y la tuya (Ajustes). */

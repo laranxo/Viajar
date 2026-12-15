@@ -5,6 +5,15 @@ import {haversine, bearing} from './util.js';
 /** Factor para estimar km por carretera desde la distancia en línea recta, mientras no hay km reales. */
 export const ROAD_FACTOR = 1.25;
 export const legKey = l => `${l.a}>${l.b}`;
+/**
+ * Corrige las coordenadas de un lugar (tuyo o de la base) y olvida las rutas calculadas que salen o llegan a él,
+ * para que «Calcular km reales» las vuelva a pedir. Después, commitData() para aplicar la corrección.
+ */
+export function movePlace(id, lat, lon) {
+  const own = S.customPlaces.find(p => p.id === id);
+  if (own) Object.assign(own, {lat, lon}); else S.edit.places[id] = {...S.edit.places[id], lat, lon};
+  for (const k of Object.keys(S.live.osrm)) if (k.split('>').includes(id)) delete S.live.osrm[k];
+}
 /** Ruta calculada (OSRM/ORS) guardada para un tramo, en cualquier sentido. */
 export const cachedRoute = l => S.live.osrm[legKey(l)] || S.live.osrm[`${l.b}>${l.a}`];
 
@@ -28,12 +37,14 @@ export function borderStatus(c1, c2) {
   if (!list.length) return {status: 'desconocida', list};
   return {status: list.some(x => x.status === 'abierta') ? 'abierta' : 'cerrada', list};
 }
-/** País del lugar conocido más cercano (respaldo sin conexión). */
-export function nearestCountry(lat, lon) {
+/** País del lugar conocido más cercano (respaldo sin conexión). Más allá de maxKm no se sabe: devuelve null. */
+export function nearestCountry(lat, lon, maxKm = Infinity) {
   let best = null, d = Infinity;
   allPlaces().forEach(p => { const x = haversine({lat, lon}, p); if (x < d) { d = x; best = p; } });
-  return best ? best.country : 'ES';
+  return best ? d <= maxKm ? best.country : null : 'ES';
 }
+/** Hasta dónde vale suponer, sin conexión, que un punto está en el país del lugar conocido más cercano. */
+export const GUESS_KM = 250;
 
 /** Gasolineras conocidas fuera de los lugares de la ruta: base de datos + las bajadas de OpenStreetMap. */
 export const fuelPoints = () => (DB.fuel_points || []).concat(S.live.osmFuel?.points || []);
@@ -107,3 +118,30 @@ export function pointsAlongLeg(l, pts, maxKm) {
 
 /** Zonas de suministro escaso: Mauritania, Sáhara, sur de Argelia, Libia y desierto occidental de Egipto. */
 export const isScarceZone = p => !!p && (p.country === 'MR' || p.region === 'sahara' || (p.country === 'DZ' && p.lat < 30) || p.country === 'LY' || (p.country === 'EG' && p.lon < 30));
+
+/**
+ * Coordenadas escritas o pegadas: «40.5, -4.07», «40,5 -4,07», grados, minutos y segundos (40°30'6"N 4°4'3"W),
+ * geo:lat,lon o un enlace de Google Maps, OpenStreetMap u OsmAnd. Devuelve {lat, lon} o null si no lo parece.
+ */
+export function parseLocation(text) {
+  const s = String(text || '').trim();
+  if (!s) return null;
+  const ok = (lat, lon) => Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? {lat: +lat.toFixed(6), lon: +lon.toFixed(6)} : null;
+  const num = x => +String(x).replace(',', '.');
+  if (/^(https?:|geo:)/i.test(s)) {
+    let u = s; try { u = decodeURIComponent(s); } catch { /* enlace mal codificado: se lee tal cual */ }
+    const N = '(-?\\d{1,3}(?:\\.\\d+)?)';
+    const pats = [`[?&]mlat=${N}&mlon=${N}`, `!3d${N}!4d${N}`, `@${N},${N}`, `[?&](?:q|query|ll|pin|destination|daddr)=${N},\\s*${N}`, `#map=\\d+(?:\\.\\d+)?/${N}/${N}`, `^geo:${N},${N}`];
+    for (const p of pats) { const m = u.match(new RegExp(p, 'i')); if (m) return ok(+m[1], +m[2]); }
+    return null;
+  }
+  const dms = [...s.matchAll(/(\d{1,3})\s*°\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*['′]\s*)?(?:(\d{1,2}(?:[.,]\d+)?)\s*["″]\s*)?([NSEWO])/gi)];
+  if (dms.length === 2) {
+    const v = m => (+m[1] + num(m[2] || 0) / 60 + num(m[3] || 0) / 3600) * (/[SWO]/i.test(m[4]) ? -1 : 1);
+    const [a, b] = /[NS]/i.test(dms[0][4]) ? dms : [dms[1], dms[0]];
+    return ok(v(a), v(b));
+  }
+  // dos números: con punto decimal separados por coma o espacio, o con coma decimal separados por espacio o punto y coma
+  const m = s.match(/^(-?\d{1,3}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)$/) || s.match(/^(-?\d{1,3}(?:,\d+)?)\s*[;\s]\s*(-?\d{1,3}(?:,\d+)?)$/);
+  return m ? ok(num(m[1]), num(m[2])) : null;
+}

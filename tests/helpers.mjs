@@ -11,6 +11,10 @@ globalThis.localStorage ??= {getItem: k => mem.get(k) ?? null, setItem: (k, v) =
 globalThis.matchMedia ??= () => ({matches: false, addEventListener() {}, removeEventListener() {}});
 globalThis.document ??= {querySelector: s => s === '#toast' ? toastEl : els.get(s) || null, getElementById: id => els.get('#' + id) || null, documentElement: {dataset: {}}};
 
+// el mapa de fronteras sin conexión (js/mapsvg.js) se lee con fetch('data/map.json'), como en el navegador
+const realFetch = globalThis.fetch;
+globalThis.fetch = (url, ...a) => url === 'data/map.json' ? Promise.resolve({json: async () => JSON.parse(readFileSync(new URL('../data/map.json', import.meta.url)))}) : realFetch(url, ...a);
+
 const M = await import('../js/model.js');
 export const db = JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url)));
 

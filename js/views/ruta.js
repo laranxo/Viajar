@@ -1,16 +1,16 @@
-// Ruta: tramos del escenario, días por país y lugares nuevos.
+// Ruta: paradas y tramos del escenario (js/stopsui.js), relieve, etapas por días y días por país.
 import {html, th, raw} from '../html.js';
-import {t, has} from '../i18n.js';
+import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, DB, TERRAINS, scn, cname, newScenario} from '../model.js';
+import {S, DB, scn, cname, newScenario} from '../model.js';
 import {compute} from '../calc.js';
-import {legKm, cachedRoute} from '../geo.js';
-import {updateLegs} from '../online.js';
-import {placeOptions, options, countryOptions, kpi, link, actionBar} from '../components.js';
-import {checkLatLon} from '../valid.js';
+import {cachedRoute} from '../geo.js';
+import {options, kpi, link} from '../components.js';
+import {addStopForm, routeBar, stopsList} from '../stopsui.js';
 import {on, commit} from '../events.js';
-import {$, toast, uid, fmt, fdate, list, days} from '../util.js';
+import {fmt, fdate, list, days} from '../util.js';
 import {stages} from '../stages.js';
+import {rememberLegs} from '../route.js';
 import {askForum} from '../forum.js';
 import {sitesOnRoute, savedSites} from '../sitesui.js';
 import {SITE_CATS, siteName} from '../sites.js';
@@ -97,71 +97,31 @@ function stagesView(R) {
       : have ? html`<br><span class="small bad">${t('ruta.noSleep')}</span>` : ''}</li>`)}</ol></details>`;
 }
 
-const NUM_FIELDS = ['km', 'toll', 'ferryEur', 'nights'];
-
-/** Encima de la tabla: cuántos tramos tienen ya km reales por carretera y el botón que los calcula. */
-function realBar(sc) {
-  const src = sc.legs.filter(l => l.terrain !== 'ferry').map(l => legKm(l).src);
-  const n = src.length, real = src.filter(x => x === 'osrm').length, est = src.filter(x => x === 'estimado').length;
-  return actionBar(t('ruta.realCount', {real, n}) + (est ? ' · ' + t('ruta.estCount', {n: est}) : ''),
-    html`<button class="pri" data-act="legsReal">${t('ruta.real')}</button>`);
-}
-
 export function view() {
   const sc = scn(), R = compute(sc);
-  const rows = sc.legs.map((l, i) => {
-    const r = R.legs.find(x => x.i === i) || {}, k = legKm(l), ferry = l.terrain === 'ferry';
-    return html`<tr data-i="${i}">
-      <td>${i + 1}</td>
-      <td><select data-f="a" data-ch="leg" aria-label="${t('ruta.from')}">${placeOptions(l.a)}</select></td>
-      <td><select data-f="b" data-ch="leg" aria-label="${t('ruta.to')}">${placeOptions(l.b)}</select></td>
-      <td><select data-f="terrain" data-ch="leg" aria-label="${t('ruta.type')}">${options(Object.entries(TERRAINS), l.terrain)}</select></td>
-      <td class="n">${ferry ? '—' : html`<input type="number" data-f="km" data-ch="leg" placeholder="${k.km}" value="${l.km ?? ''}" style="width:80px" aria-label="km"><br><span class="small muted">${k.src === 'osrm' ? t('ruta.kmReal', {date: k.date}) : has(`st.${k.src}`) ? t(`st.${k.src}`) : k.src}</span>`}</td>
-      <td class="n">${ferry
-        ? html`<input type="number" data-f="ferryEur" data-ch="leg" placeholder="${r.ferryEur ? Math.round(r.ferryEur) : '?'}" value="${l.ferryEur ?? ''}" style="width:80px" aria-label="${t('ruta.ferryEur')}">`
-        : html`<input type="number" data-f="toll" data-ch="leg" placeholder="${r.toll ? Math.round(r.toll) : 0}" value="${l.toll ?? ''}" style="width:80px" aria-label="${t('ruta.tollEur')}">`}</td>
-      <td class="n"><input type="number" min="0" inputmode="numeric" data-f="nights" data-ch="leg" placeholder="0" value="${l.nights ?? ''}" style="width:60px" aria-label="${t('ruta.nights')}"></td>
-      <td><button class="sm" data-act="legUp" aria-label="${t('ruta.up')}">↑</button> <button class="sm" data-act="legDel" aria-label="${t('ruta.del')}">✕</button></td>
-    </tr>`;
-  });
   return html`<h1>${t('nav.tab.ruta')}</h1>
   <div class="card row">
     <div><label for="nm">${t('ruta.name')}</label><input id="nm" data-ch="scnName" value="${sc.name}" style="width:min(420px,80vw)"></div>
     <div><label for="preset">${t('ruta.preset')}</label><select id="preset" data-ch="preset"><option value="">—</option>${options(DB.routes.map(r => [r.id, r.name]))}</select></div>
     ${hq('ruta.nombre', true)}
   </div>
-  <h2>${t('ruta.legs')} ${hq('ruta.tramos')}</h2>
-  ${realBar(sc)}
-  <div class="scroll"><table class="legs stack"><thead><tr><th>#</th><th>${t('ruta.from')}</th><th>${t('ruta.to')}</th><th>${t('ruta.type')}</th><th class="n">km</th><th class="n">${t('ruta.tollFerry')}</th><th class="n">${t('ruta.nights')}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-  <div class="row"><button data-act="legAdd">${t('ruta.add')}</button></div>
+  <h2>${t('stops.title')} ${hq('ruta.paradas')}</h2>
+  ${addStopForm(sc)}
+  ${routeBar(sc)}
+  ${stopsList(sc)}
   ${reliefView(R)}
   ${stagesView(R)}
   <h2>${t('ruta.days')} ${hq('ruta.dias')}</h2>
   <div class="row">${R.visited.map(c => html`<div><label for="d_${c}">${cname(c)}</label><input type="number" id="d_${c}" data-c="${c}" data-ch="days" value="${sc.days[c] || 0}"></div>`)}</div>
-  ${askForum('planificar', t('ruta.ask'))}
-  <h2>${t('ruta.place')} ${hq('ruta.lugar')}</h2>
-  <div class="card row" id="newPlace">
-    <div><label for="pn">${t('u.name')}</label><input id="pn"></div>
-    <div><label for="pc">${t('cal.country')}</label><select id="pc">${countryOptions()}</select></div>
-    <div><label for="pla">${t('u.lat')}</label><input id="pla" type="number" step="0.0001"></div>
-    <div><label for="plo">${t('u.lon')}</label><input id="plo" type="number" step="0.0001"></div>
-    <button data-act="placeAdd">${t('ruta.placeAdd')}</button>
-  </div>`;
+  ${askForum('planificar', t('ruta.ask'))}`;
 }
-
-const legIndex = el => +el.closest('tr[data-i]').dataset.i;
 
 on('change', 'stageKm', el => { S.settings.stageKm = +el.value || null; return commit(); });
 on('change', 'scnName', el => { scn().name = el.value; return commit(); });
 on('change', 'preset', el => {
   const r = DB.routes.find(x => x.id === el.value); if (!r) return;
-  Object.assign(scn(), {legs: newScenario(r).legs, days: {...r.days}, name: r.name});
-  return commit();
-});
-on('change', 'leg', el => {
-  const l = scn().legs[legIndex(el)], f = el.dataset.f;
-  l[f] = NUM_FIELDS.includes(f) ? (el.value === '' ? null : +el.value) : el.value;
-  if (f === 'a' || f === 'b') l.km = null;
+  rememberLegs(scn());
+  Object.assign(scn(), {legs: newScenario(r).legs, origin: null, days: {...r.days}, name: r.name});
   return commit();
 });
 on('click', 'daysFromStages', () => {
@@ -170,29 +130,3 @@ on('click', 'daysFromStages', () => {
   return commit();
 });
 on('change', 'days', el => { scn().days[el.dataset.c] = +el.value || 0; return commit(); });
-on('click', 'legDel', el => { scn().legs.splice(legIndex(el), 1); return commit(); });
-on('click', 'legUp', el => {
-  const L = scn().legs, i = legIndex(el);
-  if (i > 0) [L[i - 1], L[i]] = [L[i], L[i - 1]];
-  return commit();
-});
-on('click', 'legAdd', () => {
-  const L = scn().legs, last = L.at(-1);
-  L.push({a: last?.b || 'ALG', b: last?.b || 'TNM', terrain: 'convencional', km: null, toll: null, ferryEur: null});
-  return commit();
-});
-on('click', 'legsReal', async () => {
-  if (!navigator.onLine) return toast(t('u.offline'));
-  toast(t('u.computing'));
-  // el botón reintenta también los tramos cuyas alturas fallaron hoy
-  const n = await updateLegs(scn(), (i, total) => toast(t('ruta.legOf', {i, total})), {retry: true, onWait: s => toast(t('ruta.reliefWait', {s}))});
-  toast(t('ruta.updated', {n}));
-  return commit();
-});
-on('click', 'placeAdd', () => {
-  const name = $('#pn').value.trim(), pos = checkLatLon($('#pla').value, $('#plo').value);
-  if (!name) return toast(t('u.noName'));
-  if (!pos.ok) return toast(pos.msg + '.');
-  S.customPlaces.push({id: 'U_' + uid(), name, country: $('#pc').value, lat: pos.lat, lon: pos.lon, type: 'usuario', region: ''});
-  return commit();
-});

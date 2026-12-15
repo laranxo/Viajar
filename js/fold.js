@@ -10,7 +10,6 @@ import {t} from './i18n.js';
  */
 export const FOLDED = [
   'mapa.propio', 'mapa.zonas', 'mapa.gpx',
-  'ruta.lugar',
   'escenarios.variables',
   'diario.exportar', 'diario.compartir',
   'presupuesto.hipotesis', 'presupuesto.parametros', 'presupuesto.paises', 'presupuesto.garantias',

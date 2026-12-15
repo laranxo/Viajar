@@ -11,6 +11,13 @@ export async function loadWorld() {
   return world;
 }
 export const getWorld = () => world || [];
+/** País (código ISO) en el que cae un punto según las fronteras de Natural Earth, o null (mar, fuera del mapa, sin cargar). */
+export function countryAt(lat, lon) {
+  const inside = poly => { let c = false; for (let i = 0, j = poly.length - 2; i < poly.length; j = i, i += 2) {
+    const [xi, yi, xj, yj] = [poly[i], poly[i + 1], poly[j], poly[j + 1]];
+    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) c = !c; } return c; };
+  return getWorld().find(c => c.p.some(inside))?.iso || null;
+}
 
 /** Dibuja la ruta del cálculo R en el <svg>, encuadrada en sus puntos (proyección Mercator). */
 export function drawRoute(svg, R) {

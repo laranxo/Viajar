@@ -8,8 +8,11 @@ import {t} from './i18n.js';
 
 /** Identificador de la capa del mapa con la ruta recorrida (su nombre, en locales/: map.layer.real). */
 export const TRACK_LAYER = 'real';
-/** Al ir al mapa desde «Ver en el mapa», encuadrar la ruta recorrida en vez del escenario (se consume al pintar). */
-export const mapFocus = {track: false};
+/**
+ * Qué encuadrar al ir al mapa desde un «Ver en el mapa» (se consume al pintar): track, la ruta recorrida en vez del
+ * escenario; place, el id de un lugar, que sale centrado y con su ficha abierta.
+ */
+export const mapFocus = {track: false, place: null};
 /** Puntos seguidos a menos de esta distancia (km) se juntan: el súper y el camping de al lado son el mismo sitio. */
 export const MIN_GAP_KM = 0.3;
 /** Si la carretera sale más de SUSPECT veces más larga que la línea recta (y más de SUSPECT_KM), el trazado es dudoso (ferri, rodeo, punto mal tomado). */

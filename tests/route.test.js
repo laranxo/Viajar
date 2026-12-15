@@ -1,0 +1,99 @@
+// Ruta como lista de paradas (js/route.js) y lectura de coordenadas y enlaces (parseLocation).
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {fresh, scenario} from './helpers.mjs';
+import {stopsOf, setStops, insertStop, bestIndex, removeStop, moveStop, reverseStops, roundTrip, trimBefore, trimAfter, optimizeStops, closeGaps,
+  editStops, undo, redo, canUndo, clearHistory, newLeg} from '../js/route.js';
+import {parseLocation} from '../js/geo.js';
+
+test('las paradas salen de los tramos y los tramos de las paradas, conservando los datos de los que no cambian', () => {
+  fresh();
+  const sc = scenario([['ALG', 'TNM', 'ferry'], ['TNM', 'FEZ', 'autopista']]);
+  sc.legs[1].km = 333; sc.legs[1].nights = 2;
+  assert.deepEqual(stopsOf(sc), ['ALG', 'TNM', 'FEZ']);
+  setStops(sc, ['ALG', 'TNM', 'RBA', 'FEZ']);
+  assert.equal(sc.legs[0].terrain, 'ferry', 'el ferri sigue igual');
+  assert.deepEqual([sc.legs[1].a, sc.legs[1].b, sc.legs[1].terrain, sc.legs[1].km], ['TNM', 'RBA', 'autopista', null], 'el tramo partido hereda el tipo de vía');
+  assert.equal(sc.legs[2].nights, 2, 'las noches siguen en la misma llegada');
+  setStops(sc, ['ALG']);
+  assert.deepEqual([sc.legs.length, sc.origin, stopsOf(sc)], [0, 'ALG', ['ALG']], 'una sola parada: la salida');
+  setStops(sc, []);
+  assert.deepEqual(stopsOf(sc), []);
+});
+
+test('un tramo nuevo entre dos puertos con ferri es ferri', () => {
+  fresh();
+  assert.equal(newLeg('ALG', 'TNM').terrain, 'ferry');
+  assert.equal(newLeg('TNM', 'FEZ', 'ferry').terrain, 'convencional');
+});
+
+test('dónde va una parada: al principio, al final, delante de otra o donde menos alarga', () => {
+  fresh();
+  const ids = ['ALG', 'TNM', 'FEZ'];
+  assert.deepEqual(insertStop(ids, 'RBA', 'start'), ['RBA', 'ALG', 'TNM', 'FEZ']);
+  assert.deepEqual(insertStop(ids, 'RBA', 'end'), ['ALG', 'TNM', 'FEZ', 'RBA']);
+  assert.deepEqual(insertStop(ids, 'RBA', 2), ['ALG', 'TNM', 'RBA', 'FEZ']);
+  assert.equal(bestIndex(['TNM', 'RAK'], 'RBA'), 1, 'Rabat entre Tánger y Marrakech');
+  const legs = [{terrain: 'ferry'}, {terrain: 'convencional'}];
+  assert.notEqual(bestIndex(ids, 'TAR', legs), 1, 'no parte el ferri');
+  assert.deepEqual(insertStop([], 'RBA', 'best'), ['RBA']);
+});
+
+test('quitar, mover, invertir, ida y vuelta y recortar', () => {
+  const ids = ['A', 'B', 'C', 'D'];
+  assert.deepEqual(removeStop(ids, 1), ['A', 'C', 'D']);
+  assert.deepEqual(moveStop(ids, 3, 1), ['A', 'D', 'B', 'C']);
+  assert.deepEqual(moveStop(ids, 0, 9), ['B', 'C', 'D', 'A']);
+  assert.deepEqual(reverseStops(ids), ['D', 'C', 'B', 'A']);
+  assert.deepEqual(roundTrip(['A', 'B', 'C']), ['A', 'B', 'C', 'B', 'A']);
+  assert.deepEqual(roundTrip(['A', 'B', 'A']), ['A', 'B', 'A'], 'ya vuelve: igual');
+  assert.deepEqual(trimBefore(ids, 2), ['C', 'D']);
+  assert.deepEqual(trimAfter(ids, 1), ['A', 'B']);
+});
+
+test('ordenar solas: salida y llegada fijas, menos km y el ferri junto y en su sentido', () => {
+  fresh();
+  // Algeciras → Fez, Rabat, Tánger (desordenado) → Marrakech
+  const out = optimizeStops(['ALG', 'FEZ', 'TNM', 'RBA', 'RAK']);
+  assert.equal(out[0], 'ALG'); assert.equal(out.at(-1), 'RAK');
+  assert.deepEqual(out.slice(1, 2), ['TNM'], 'primero Tánger, el más cercano');
+  const withFerry = optimizeStops(['FEZ', 'RBA', 'ALG', 'TNM', 'RAK'], [{}, {}, {terrain: 'ferry'}, {}]);
+  const i = withFerry.indexOf('ALG');
+  assert.equal(withFerry[i + 1], 'TNM');
+});
+
+test('cerrar huecos entre tramos (migración de escenarios antiguos)', () => {
+  fresh();
+  const sc = scenario([['ALG', 'TNM', 'ferry'], ['FEZ', 'RBA']]);
+  assert.equal(closeGaps(sc), 1);
+  assert.deepEqual(stopsOf(sc), ['ALG', 'TNM', 'FEZ', 'RBA']);
+});
+
+test('deshacer y rehacer', () => {
+  fresh(); clearHistory();
+  const sc = scenario([['ALG', 'TNM', 'ferry']]);
+  assert.equal(editStops(sc, ids => insertStop(ids, 'FEZ', 'end')), true);
+  assert.equal(editStops(sc, ids => ids), false, 'sin cambios no se apunta');
+  assert.deepEqual(stopsOf(sc), ['ALG', 'TNM', 'FEZ']);
+  assert.ok(canUndo(sc));
+  undo(sc); assert.deepEqual(stopsOf(sc), ['ALG', 'TNM']);
+  redo(sc); assert.deepEqual(stopsOf(sc), ['ALG', 'TNM', 'FEZ']);
+});
+
+test('coordenadas escritas y enlaces pegados', () => {
+  const P = (s, lat, lon) => assert.deepEqual(parseLocation(s), lat == null ? null : {lat, lon}, s);
+  P('40.5017, -4.0674', 40.5017, -4.0674);
+  P('40.5017 -4.0674', 40.5017, -4.0674);
+  P('40,5017 -4,0674', 40.5017, -4.0674);
+  P('40,5017; -4,0674', 40.5017, -4.0674);
+  P(`40°30'6"N 4°4'3"W`, 40.501667, -4.0675);
+  P(`4°4'3"O 40°30'6"N`, 40.501667, -4.0675);
+  P('geo:40.5,-4.07', 40.5, -4.07);
+  P('https://www.google.com/maps/place/Valdemorillo/@40.5017,-4.0674,14z/data=!3m1', 40.5017, -4.0674);
+  P('https://www.google.com/maps/place/X/data=!4m6!3m5!1s0x0:0x0!8m2!3d40.501!4d-4.067', 40.501, -4.067);
+  P('https://maps.google.com/?q=40.5,-4.07', 40.5, -4.07);
+  P('https://www.openstreetmap.org/?mlat=40.5&mlon=-4.07#map=14/40.5/-4.07', 40.5, -4.07);
+  P('https://www.openstreetmap.org/#map=14/40.5/-4.07', 40.5, -4.07);
+  P('https://osmand.net/map?pin=40.5,-4.07#14/40.5/-4.07', 40.5, -4.07);
+  P('Valdemorillo', null); P('95, 10', null); P('https://example.com/', null); P('2026', null);
+});

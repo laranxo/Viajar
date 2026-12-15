@@ -8,6 +8,16 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.158.0 · 2026-12-15
+- Una sola ruta: la del escenario activo. La «ruta planificada» del Mapa desaparece; si tenías una, pasa sola a un escenario nuevo con sus trazados. (PR 83)
+- Ruta: la tabla de tramos pasa a ser una lista de paradas numeradas que se ordenan arrastrando ⠿, con su tramo plegado entre cada dos (km, tipo de vía, peaje o ferri y noches). ⋯ lleva a «Ver en el mapa» y a quitar las paradas de antes o de después. (PR 83)
+- «Añadir parada», en Ruta y en el Mapa: un solo campo para pueblo, dirección, coordenadas o un enlace pegado de Google Maps, OpenStreetMap u OsmAnd, y 📍 para donde estás. Eliges si va donde menos alargue, al principio, al final o antes de una parada. Sin conexión, el país sale de las fronteras del mapa sin conexión. (PR 83)
+- Encima de las paradas: motor (OSRM u OpenRouteService) y «Evitar», que antes estaban en el Mapa, y ↶ deshacer, ↷ rehacer, ⇅ invertir, ↺ ida y vuelta y ⚡ ordenar las paradas para hacer menos km. (PR 83)
+- Mapa: paradas numeradas. Al tocar (o mantener pulsado) un punto, «Salir de aquí», «Parada aquí» o «Llegar aquí»; lugares, sitios útiles y puntos importados tienen «Añadir a la ruta». (PR 83)
+- Mapa: los números se arrastran para mover la parada al sitio exacto y el «+» de mitad de cada tramo se arrastra para meter una. «Mover con el centro del mapa» pone una cruz para colocarla con una mano. Al tocar un tramo sale su ficha, que se cambia ahí mismo. ⛶ abre el mapa a pantalla completa con las paradas en una hoja abajo. (PR 83)
+- Países › Lugares: «Ver en el mapa» enseña el lugar centrado; si no está en su sitio, arrastra el marcador y se corrige al soltarlo. Al corregir unas coordenadas se olvidan los km calculados de sus tramos. (PR 83)
+- Mapa › GPX: «→ Paradas» pone los puntos de un GPX o KML importado (o el inicio y el final de su traza) al final de tu ruta. (PR 83)
+
 ## 2.157.0 · 2026-12-14
 - Las fotos de tickets y documentos ocupan un 25 % menos en el móvil: se guardan en binario y no como texto. Las que ya tenías se pasan solas la primera vez que las abres o haces una copia; la copia de seguridad «con fotos» no cambia. (PR 82)
 

@@ -237,18 +237,15 @@ test('9 · Hoy propone el país de salida de la ruta, no Marruecos', () => {
   assert.equal(startCountry(undefined), 'ES', 'sin ruta, el de tu pasaporte');
 });
 
-/* 11. Ruta › Lugar nuevo y Países › Lugares: 0 es una latitud o longitud válida. */
-test('11 · se puede añadir un lugar en el ecuador o en el meridiano de Greenwich', async () => {
+/* 11. Ruta › Añadir parada: 0 es una longitud válida; un punto en el mar, sin conexión, no se sabe de qué país es. */
+test('11 · se puede añadir una parada en el meridiano de Greenwich; en el mar sin conexión, avisa', async () => {
   fresh();
-  const set = (n, la, lo) => { els.set('#pn', {value: n}); els.set('#pc', {value: 'MA'}); els.set('#pla', {value: la}); els.set('#plo', {value: lo}); };
-  set('Greenwich', '51.48', '0'); await handler('click', 'placeAdd')();
-  set('Ecuador', '0', '-5,5'); await handler('click', 'placeAdd')();
-  assert.deepEqual(S.customPlaces.map(p => [p.name, p.lat, p.lon]), [['Greenwich', 51.48, 0], ['Ecuador', 0, -5.5]]);
-  set('Mal', '95', '0'); await handler('click', 'placeAdd')();
-  assert.match(toasts.at(-1), /Latitud: tiene que estar entre -90 y 90/);
-  set('Sin lon', '10', ''); await handler('click', 'placeAdd')();
-  assert.match(toasts.at(-1), /Longitud: no puede quedar vacío/);
-  set('', '10', '10'); await handler('click', 'placeAdd')();
-  assert.match(toasts.at(-1), /Falta el nombre/);
-  assert.equal(S.customPlaces.length, 2);
+  const add = async q => { els.set('#sq', {value: q}); els.set('#sres', {innerHTML: ''}); await handler('submit', 'stopSearch')(); };
+  await add('35.7, 0');
+  assert.deepEqual(S.customPlaces.map(p => [p.lat, p.lon, p.country]), [[35.7, 0, 'DZ']]);
+  await add('0, -5.5');
+  assert.match(toasts.at(-1), /No sé en qué país está/);
+  await add('95, 0');
+  assert.match(els.get('#sres').innerHTML, /Sin resultados/, '95 no es una latitud: se busca como texto');
+  assert.equal(S.customPlaces.length, 1);
 });

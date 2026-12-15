@@ -3,6 +3,7 @@ import {html, raw} from './html.js';
 import {S, scn} from './model.js';
 import {SITE_CATS, OPT_CATS, SITE_KM_OPTIONS, SITE_CORRIDOR, siteLimits, siteName, sitesByLeg, routeKey, sitesKey, siteUrl, siteAge} from './sites.js';
 import {updateOsmSites, sitesProgress} from './online.js';
+import {addButton} from './stopsui.js';
 import {options, link} from './components.js';
 import {on, commit, render} from './events.js';
 import {esc, fmt, toast, today, geoUrl} from './util.js';
@@ -53,6 +54,7 @@ export function sitePopup(s) {
   return `<b>${c.icon} ${esc(siteName(s))}</b>${text ? `<br>${esc(text)}` : ''}${lim.length ? `<br><b>⚠ No cabe: ${esc(lim.join(', '))}</b>` : ''}` +
     `${s.phone ? `<br>☎ <a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${esc(s.phone)}</a>` : ''}` +
     `<br><a href="${geoUrl(s)}">Abrir en OsmAnd / app de mapas</a> · <a href="#" data-act="siteClosed" data-id="${esc(s.id)}">Marcar cerrado</a>` +
+    `<br>${addButton({lat: s.lat, lon: s.lon, name: siteName(s), country: ''})}` +
     `<br><span class="small"><a href="${esc(siteUrl(s))}" target="_blank" rel="noopener">OpenStreetMap</a> (${esc(savedSites()?.date || '')}, fiabilidad baja)</span>`;
 }
 
