@@ -10,7 +10,7 @@ import {fmt, sum, uid, toast, toNum, list} from '../util.js';
 import {genericMaint} from '../maint.js';
 import {SITE_CATS} from '../sites.js';
 import {askForum} from '../forum.js';
-import {VTYPES, FUELS, NIGHTS, typePreset, vtype, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
+import {VTYPES, FUELS, NIGHTS, typePreset, vtype, hasEngine, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
 
 const typeOpts = () => Object.entries(VTYPES).map(([k, x]) => [k, `${x.icon} ${x.label}`]);
 const byType = () => t('veh.byType');
@@ -23,9 +23,18 @@ const GROUPS = [
   [['cons'], ['reserve'], ['speed'], ['occupants'], ['load']],
   [['water'], ['waterPP'], ['foodDays']]
 ];
+/** Campos que no tienen sentido sin motor (bici): motor, potencia, ejes, consumo, reserva y carga. */
+const ENGINE_ONLY = new Set(['engine', 'power', 'axles', 'cons', 'reserve', 'load']);
+/** Un bloque de campos del vehículo (GROUPS), con los propios de la caravana y los depósitos donde tocan. */
+function group(g, V, engine) {
+  const ch = 'data-ch="vehicle"';
+  return html`<div class="card row">${g.filter(([k]) => engine || !ENGINE_ONLY.has(k)).map(([k, type = 'number']) => field(k, k === 'mma' && V.type === 'caravana' ? t('veh.f.mmaTrain') : t(`veh.f.${k}`), V[k], type, [], ch))}${
+    g === GROUPS[1] && V.type === 'caravana' ? field('trailer', t('veh.f.trailer'), V.trailer, 'number', [], ch) : ''}${
+    g === GROUPS[2] && engine ? field('tanks', t('veh.f.tanks'), V.tanks.join(' + '), 'text', [], 'data-ch="tanks"') : ''}</div>`;
+}
 
 export function view() {
-  const V = S.vehicle;
+  const V = S.vehicle, engine = hasEngine(V), cls = FERRY_CLASSES[ferryClass(V)].label;
   const TYPE_OPTS = typeOpts();
   return html`<h1>${t('nav.tab.vehiculo')}</h1>
   ${V.example ? html`<div class="warn info">${t('veh.example')} <button class="sm" data-act="vehMine">${t('veh.example.mine')}</button></div>` : ''}
@@ -38,23 +47,23 @@ export function view() {
   ${picking ? html`<div class="card"><p class="small">${t('veh.add.pick')}</p><div class="btns">${TYPE_OPTS.map(([k, l]) => html`<button data-act="vehNew" data-k="${k}">${l}</button>`)}</div></div>` : ''}
   <div class="card row">
     <div><label for="vehType">${t('veh.type')}</label><select id="vehType" data-ch="vehType">${options(TYPE_OPTS, V.type)}</select></div>
-    ${field('fuel', t('er.fuel'), V.fuel, 'select', Object.entries(FUELS), 'data-ch="vehicle"')}
-    <div><label for="vehAwd">${vtype(V).awd ? t('veh.awd.yes') : t('veh.awd.no')}</label><select id="vehAwd" data-ch="vehAwd">${options([['', byType()], ['1', t('u.yes')], ['0', t('u.no')]], V.awd == null ? '' : V.awd ? '1' : '0')}</select></div>
+    ${engine ? html`${field('fuel', t('er.fuel'), V.fuel, 'select', Object.entries(FUELS), 'data-ch="vehicle"')}
+    <div><label for="vehAwd">${vtype(V).awd ? t('veh.awd.yes') : t('veh.awd.no')}</label><select id="vehAwd" data-ch="vehAwd">${options([['', byType()], ['1', t('u.yes')], ['0', t('u.no')]], V.awd == null ? '' : V.awd ? '1' : '0')}</select></div>` : ''}
     <div><label for="vehRent">${t('veh.rental')}</label><select id="vehRent" data-ch="vehRent">${options([['0', t('u.no')], ['1', t('u.yes')]], V.rental ? '1' : '0')}</select></div>
     <button data-act="vehPreset">${t('veh.preset')}</button>
     ${hq('vehiculo.tipo', true)}
   </div>
-  <p class="small muted">${routeProfile(V) === 'hgv' ? t('veh.route.hgv') : t('veh.route.car')} ${hq('vehiculo.datos')}</p>
-  ${GROUPS.map(g => html`<div class="card row">${g.map(([k, type = 'number']) => field(k, k === 'mma' && V.type === 'caravana' ? t('veh.f.mmaTrain') : t(`veh.f.${k}`), V[k], type, [], 'data-ch="vehicle"'))}${g === GROUPS[1] && V.type === 'caravana' ? field('trailer', t('veh.f.trailer'), V.trailer, 'number', [], 'data-ch="vehicle"') : ''}${g === GROUPS[2] ? field('tanks', t('veh.f.tanks'), V.tanks.join(' + '), 'text', [], 'data-ch="tanks"') : ''}</div>`)}
+  <p class="small muted">${t(`veh.route.${routeProfile(V)}`)} ${hq('vehiculo.datos')}</p>
+  ${GROUPS.map(g => group(g, V, engine))}
   <h2>${t('veh.nights')} ${hq('vehiculo.noches')}</h2>
   <div class="card row">${Object.entries(NIGHTS).map(([k, l]) => field(k, l + ' (%)', V.nights[k], 'number', [], 'data-ch="nights"'))}
-    <div><label for="vehToll">${t('veh.toll', {n: tollClass(V)})}</label><select id="vehToll" data-ch="vehToll">${options([['', byType()], ...[1, 2, 3].map(n => [String(n), t('veh.toll.cls', {n})])], V.tollClass ? String(V.tollClass) : '')}</select></div>
+    ${engine ? html`<div><label for="vehToll">${t('veh.toll', {n: tollClass(V)})}</label><select id="vehToll" data-ch="vehToll">${options([['', byType()], ...[1, 2, 3].map(n => [String(n), t('veh.toll.cls', {n})])], V.tollClass ? String(V.tollClass) : '')}</select></div>` : ''}
   </div>
-  <p class="small muted">${t('veh.nights.note', {cls: FERRY_CLASSES[ferryClass(V)].label})}</p>
-  <h2>${t('veh.factors')} ${hq('vehiculo.factores')}</h2>
+  <p class="small muted">${engine ? t('veh.nights.note', {cls}) : t('veh.nights.bike', {cls})}</p>
+  ${engine ? html`<h2>${t('veh.factors')} ${hq('vehiculo.factores')}</h2>
   <p class="small muted">${t('veh.factors.note')}</p>
   <div class="card row">${Object.keys(V.factors).map(k => field(k, TERRAINS[k], V.factors[k], 'number', [], 'data-ch="factor"'))}</div>
-  <p class="small">${th('veh.range', {km: html`<b>${fmt((sum(V.tanks) - V.reserve) / V.cons * 100)} km</b>`})}</p>
+  <p class="small">${th('veh.range', {km: html`<b>${fmt((sum(V.tanks) - V.reserve) / V.cons * 100)} km</b>`})}</p>` : ''}
   ${askForum('compraventa', t('veh.forum'))}`;
 }
 

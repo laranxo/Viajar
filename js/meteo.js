@@ -27,8 +27,8 @@ export const GUST_SRC = {name: 'AEMET Meteoalerta', url: 'https://www.aemet.es/d
 export const DUST_LIMITS = [150, 500];
 export const CAPE_STORM = 1000;
 
-/** Vehículos a los que el viento lateral les afecta más: altos, motos y coche con caravana. */
-export const exposed = V => V?.type === 'moto' || V?.type === 'caravana' || +V?.height > 2.5;
+/** Vehículos a los que el viento lateral les afecta más: altos, motos, bicis y coche con caravana. */
+export const exposed = V => ['moto', 'bici', 'caravana'].includes(V?.type) || +V?.height > 2.5;
 /** Rachas de aviso y peligro para el vehículo: con viento de costado (o rumbo desconocido) los expuestos tienen umbrales más bajos. */
 export const gustLimits = (V, side = true) => GUST_LIMITS[exposed(V) && side ? 'expuesto' : 'normal'];
 

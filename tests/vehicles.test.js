@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S, defaultVehicle} from '../js/model.js';
 import {compute, fuelEur, ferryPrice} from '../js/calc.js';
-import {VTYPES, FUELS, typePreset, routeProfile, fuelKey, isAwd, vehicleWarnings, nightMix, tollClass, ferryClass, FERRY_CLASSES, shopKind} from '../js/vehicles.js';
+import {VTYPES, FUELS, typePreset, hasEngine, routeProfile, fuelKey, isAwd, vehicleWarnings, nightMix, tollClass, ferryClass, FERRY_CLASSES, shopKind} from '../js/vehicles.js';
 import {genericMaint} from '../js/maint.js';
 import {t as tr} from '../js/i18n.js';
 import {SITE_CATS} from '../js/sites.js';
@@ -19,7 +19,8 @@ test('cada tipo tiene valores típicos coherentes', () => {
     assert.equal(p.type, k);
     assert.ok(FUELS[p.fuel], `${k}: combustible conocido`);
     assert.deepEqual(Object.keys(p).filter(f => !keys.includes(f)), [], `${k}: solo campos del vehículo`);
-    if (p.tanks) assert.ok(p.tanks.every(x => x > 0) && p.reserve < p.tanks[0], `${k}: reserva menor que el depósito`);
+    if (hasEngine(p)) assert.ok(p.tanks.length && p.tanks.every(x => x > 0) && p.reserve < p.tanks[0] && p.cons > 0, `${k}: reserva menor que el depósito`);
+    else assert.ok(!p.tanks.length && !p.cons && !p.reserve, `${k}: sin motor, sin depósito ni consumo`);
     assert.equal(typeof t.awd, 'boolean');
     assert.ok(t.sites.length && t.sites.every(c => SITE_CATS[c]), `${k}: sitios conocidos`);
     assert.deepEqual(Object.keys(t.v).filter(f => !['fuel', 'occupants', 'trailer'].includes(f)).sort(), Object.keys(VTYPES.camion.v).sort(), `${k}: los mismos campos que el resto`);
@@ -156,4 +157,44 @@ test('vehículo de ejemplo: avisa la primera vez y deja de avisar al añadir el 
   assert.doesNotMatch(String(V.view()), /vehículo de ejemplo/, '«Es el mío» quita el aviso');
   setState({vehicles: [{name: 'Iveco Xeito'}]});
   assert.ok(!M.S.vehicle.example, 'quien ya tenía vehículo no ve el aviso');
+});
+
+test('camión camper: se calcula como camión (ruta, peaje, talleres, ferri alto) con su plan orientativo', () => {
+  const V = typePreset('camper');
+  assert.equal(routeProfile(V), 'hgv');
+  assert.equal(tollClass({...V, axles: 3}), 3);
+  assert.equal(shopKind(V), 'camion');
+  assert.equal(ferryClass(V), 'alto');
+  assert.ok(isAwd(V));
+  assert.ok(genericMaint('camper').tasks.some(t => t.id === 'diferenciales') && genericMaint('camper').tasks.some(t => t.id === 'celula'));
+});
+
+test('bicicleta: sin combustible, peajes, viñetas ni permiso; ruta, talleres y ferri de bici', () => {
+  const B = typePreset('bici');
+  assert.ok(!hasEngine(B) && hasEngine(typePreset('moto')));
+  assert.equal(routeProfile(B), 'bike');
+  assert.equal(tollClass(B), 0);
+  assert.equal(shopKind(B), 'bici');
+  assert.equal(ferryClass(B), 'bici');
+  const f = DB.ferries.find(x => x.price_car_eur != null);
+  assert.ok(Math.abs(ferryPrice(f, B).eur / f.price_car_eur - 15 / 55) < 1e-9, 'bici: 15 € frente a 55 € del coche');
+  // la misma ruta en coche paga combustible y peajes; en bici, nada de eso y sin NaN
+  const route = DB.routes.find(r => { setState(null); Object.assign(S.vehicle, typePreset('coche')); return compute(newScenario(r)).cost.peajes > 0; });
+  assert.ok(route, 'hay una ruta base con peajes');
+  Object.assign(S.vehicle, typePreset('bici'));
+  const R = compute(newScenario(route));
+  assert.equal(R.litersTotal, 0);
+  assert.equal(R.cost.combustible, 0);
+  assert.equal(R.cost.peajes, 0);
+  assert.ok(Number.isFinite(R.total) && R.total > 0);
+  assert.ok(!R.warn.some(([, t]) => /4x4|permiso|gasolinera segura|ZBE|bajas emisiones/i.test(t)), 'sin avisos de motor');
+  assert.ok(genericMaint('bici').tasks.some(t => t.id === 'engrase'));
+  setState(null);
+});
+
+test('valores típicos: copia propia, cambiar las noches de un vehículo no cambia su tipo', () => {
+  const a = typePreset('furgoneta');
+  a.nights.hotel = 99;
+  assert.equal(typePreset('furgoneta').nights.hotel, VTYPES.furgoneta.v.nights.hotel);
+  assert.notEqual(VTYPES.furgoneta.v.nights.hotel, 99);
 });

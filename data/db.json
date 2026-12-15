@@ -1,6 +1,6 @@
 {
  "meta": {
-  "version": "2026-12-14.1",
+  "version": "2026-12-15.1",
   "generated": "2026-12-12",
   "region": "Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía",
   "notes": [
@@ -289,7 +289,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      38,
@@ -424,7 +424,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      19,
@@ -559,7 +559,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      4,
@@ -694,7 +694,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      1,
@@ -829,7 +829,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      2,
@@ -964,7 +964,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      3,
@@ -1099,7 +1099,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      6,
@@ -1234,7 +1234,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      12,
@@ -1369,7 +1369,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      3,
@@ -1504,7 +1504,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      58,
@@ -1639,7 +1639,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      14,
@@ -1774,7 +1774,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      60,
@@ -1909,7 +1909,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      55,
@@ -2044,7 +2044,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      77,
@@ -2179,7 +2179,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      69,
@@ -2314,7 +2314,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      44,
@@ -2449,7 +2449,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      125,
@@ -2584,7 +2584,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      79,
@@ -2719,7 +2719,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      41,
@@ -2854,7 +2854,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      43,
@@ -2989,7 +2989,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      62,
@@ -3124,7 +3124,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      69,
@@ -3259,7 +3259,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      43,
@@ -3394,7 +3394,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      38,
@@ -3529,7 +3529,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      54,
@@ -3664,7 +3664,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      38,
@@ -3799,7 +3799,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      109,
@@ -3934,7 +3934,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      29,
@@ -4069,7 +4069,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      25,
@@ -4204,7 +4204,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      71,
@@ -4339,7 +4339,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      131,
@@ -4474,7 +4474,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      57,
@@ -4609,7 +4609,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      54,
@@ -4744,7 +4744,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      62,
@@ -4879,7 +4879,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      52,
@@ -5014,7 +5014,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      76,
@@ -5149,7 +5149,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      69,
@@ -5284,7 +5284,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      55,
@@ -5419,7 +5419,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      76,
@@ -5554,7 +5554,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      89,
@@ -5689,7 +5689,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      85,
@@ -5824,7 +5824,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      18,
@@ -5959,7 +5959,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      32,
@@ -6094,7 +6094,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      78,
@@ -6229,7 +6229,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      91,
@@ -6364,7 +6364,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      11,
@@ -6499,7 +6499,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      2,
@@ -6634,7 +6634,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      17,
@@ -6769,7 +6769,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      44,
@@ -6904,7 +6904,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      44,
@@ -7039,7 +7039,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      8,
@@ -7174,7 +7174,7 @@
     "source_name": "NASA POWER (1991-2020, cuadrícula de unos 50 km)",
     "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
     "period": "1991-2020",
-    "consulted": "2026-12-13",
+    "consulted": "2026-12-14",
     "reliability": "media",
     "prcp": [
      1,
@@ -18397,6 +18397,12 @@
    ],
    "moto": [
     "motos"
+   ],
+   "camper": [
+    "camiones"
+   ],
+   "bici": [
+    "bicicletas"
    ]
   }
  },

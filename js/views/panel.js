@@ -9,13 +9,20 @@ import {kpi, costBars, warnings} from '../components.js';
 import {drawRoute, loadWorld} from '../mapsvg.js';
 import {fmt, sum, $, days} from '../util.js';
 import {eur} from '../money.js';
+import {hasEngine} from '../vehicles.js';
+
+/** «Con <vehículo> · consumo · depósito» (en bici, la velocidad media), con enlace a Vehículo. */
+function vehLine(V) {
+  const veh = html`<a href="#vehiculo">${V.name || t('veh.noName')}</a>`;
+  return hasEngine(V) ? th('panel.with', {veh, cons: fmt(V.cons, 1), tank: fmt(sum(V.tanks))}) : th('panel.withBike', {veh, speed: fmt(V.speed)});
+}
 
 export function view() {
   const sc = scn(); if (!sc) return html`<p>${t('sc.none')}</p>`;
   const R = compute(sc), lo = compute(sc, 'opt').total, hi = compute(sc, 'des').total;
   const budget = +S.settings.budget || 0, J = journal(), M = money(entriesOf(J.id), budget);
   return html`<h1>${sc.name}</h1>
-  <p class="small muted">${th('panel.with', {veh: html`<a href="#vehiculo">${S.vehicle.name || t('veh.noName')}</a>`, cons: fmt(S.vehicle.cons, 1), tank: fmt(sum(S.vehicle.tanks))})} ${hq('panel.cifras')}</p>
+  <p class="small muted">${vehLine(S.vehicle)} ${hq('panel.cifras')}</p>
   ${S.vehicle.example ? html`<div class="warn info">${th('panel.example', {link: html`<a href="#vehiculo">${t('nav.tab.vehiculo')}</a>`})}</div>` : ''}
   <div class="kpis">
     ${kpi(eur(R.total), t('panel.total'))}

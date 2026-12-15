@@ -7,6 +7,7 @@ import {entriesOf, daysOf} from '../journal.js';
 import {realConsumption} from '../consumo.js';
 import {WATER_SRC} from '../supplies.js';
 import {compute, MIN_REFUEL_L} from '../calc.js';
+import {hasEngine} from '../vehicles.js';
 import {kpi, badge, link, sourcesTable} from '../components.js';
 import {on, commit} from '../events.js';
 import {fmt, fdate, sum, toast, days} from '../util.js';
@@ -14,6 +15,8 @@ import {eur, two} from '../money.js';
 
 export function view() {
   const R = compute(scn()), V = S.vehicle, f = R.fuelCompare;
+  // en bici no hay combustible: solo el agua y los víveres del tramo más largo sin dónde reponer
+  if (!hasEngine(V)) return html`<h1>${t('nav.tab.combustible')}</h1><p class="muted">${t('fuel.bike')}</p>${suppliesBlock(R.supplies)}`;
   return html`<h1>${t('nav.tab.combustible')}</h1>
   <div class="kpis">
     ${kpi(fmt(R.litersTotal) + ' l', t('fuel.k.used'))}
