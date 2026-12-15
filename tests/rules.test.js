@@ -49,5 +49,9 @@ test('la viñeta entra en Peajes del presupuesto según el vehículo (Bulgaria, 
   Object.assign(S.vehicle, typePreset('moto'));
   const moto = compute(sc).byCountry.BG?.peajes || 0;
   assert.ok(coche >= 10 && moto === 0, `coche ${coche} €, moto ${moto} €`);
+  Object.assign(S.vehicle, typePreset('bici'));
+  assert.equal(compute(sc).byCountry.BG?.peajes || 0, 0, 'la bici no paga viñeta');
+  assert.equal(vignette('BG', 30, S.vehicle), null);
+  assert.deepEqual(licenceWarnings({...S.vehicle, mma: 5000}), [], 'sin permiso de conducir');
   setState(null);
 });

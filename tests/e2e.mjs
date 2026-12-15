@@ -832,6 +832,32 @@ try {
     assert.equal(await page.inputValue('#vehType'), 'camion', 'el Xeito sigue siendo camión');
   });
 
+  await ok('bicicleta y camión camper: sin combustible en bici, camper como camión', async () => {
+    await go('vehiculo');
+    await page.click('[data-act=vehAdd]'); await page.click('[data-act=vehNew][data-k=bici]'); await page.waitForTimeout(300);
+    assert.equal(await page.inputValue('#vehType'), 'bici');
+    assert.match(await page.textContent('main'), /Ruta calculada en bici/);
+    assert.match(await page.textContent('main'), /se estima como bicicleta/);
+    for (const sel of ['select[data-k=fuel]', '#vehAwd', '#vehToll', 'input[data-ch=tanks]', 'input[data-k=cons]', 'input[data-ch=factor]'])
+      assert.equal(await page.locator(sel).count(), 0, `en bici no sale ${sel}`);
+    await go('combustible');
+    assert.match(await page.textContent('main'), /La bici no gasta combustible/);
+    assert.doesNotMatch(await page.textContent('main'), /Combustible al salir/);
+    await go('enruta');
+    assert.equal(await page.locator('#tr_l').count(), 0, 'En ruta no pide litros');
+    await go('panel');
+    assert.match(await page.textContent('main'), /en bici, 15 km\/h/);
+    await go('mantenimiento');
+    assert.match(await page.textContent('main'), /limpiar y engrasar/);
+    assert.match(await page.textContent('[data-act=wsOsm]'), /talleres de bici/);
+    await go('vehiculo');
+    await page.click('[data-act=vehAdd]'); await page.click('[data-act=vehNew][data-k=camper]'); await page.waitForTimeout(300);
+    assert.equal(await page.inputValue('#vehType'), 'camper');
+    assert.match(await page.textContent('main'), /Ruta calculada como camión/);
+    assert.equal(await page.inputValue('input[data-ch=tanks]'), '200');
+    await page.selectOption('#vehSel', 'v1'); await page.waitForTimeout(300);
+  });
+
   await ok('cada paso de los tutoriales encuentra su elemento', async () => {
     const missing = await page.evaluate(async () => {
       const {TUTORIALS} = await import('./js/tour.js'), out = [];

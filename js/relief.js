@@ -5,7 +5,7 @@ import {S} from './model.js';
 import {legKey} from './geo.js';
 import {t} from './i18n.js';
 import {haversine, fmt} from './util.js';
-import {vtype, fuelKey, HGV_KG} from './vehicles.js';
+import {vtype, fuelKey, hasEngine, HGV_KG} from './vehicles.js';
 
 /** Una altura cada 250 m del trazado. */
 export const STEP_KM = 0.25;
@@ -22,12 +22,16 @@ const TURN_M = 60;
 /** Física: gravedad, rodadura de neumático en asfalto, rendimiento de la transmisión, parte de la potencia que se
  * sostiene en una subida larga y vatios por CV. Supuestos razonables, no medidos en cada vehículo. */
 const G = 9.81, CRR = 0.012, DRIVE = 0.85, SUSTAIN = 0.6, CV_W = 735.5;
+/** Vatios que sostiene en una subida larga quien viaja en bici con alforjas (supuesto: cicloturista medio). */
+export const BIKE_W = 100;
+/** Vatios sostenidos que llegan a las ruedas subiendo: los de la potencia apuntada o, en bici, BIKE_W. */
+const sustainedW = V => hasEngine(V) ? +V.power * CV_W * DRIVE * SUSTAIN : BIKE_W;
 /** Energía del combustible (MJ por litro, poder calorífico inferior) y rendimiento medio del motor subiendo. */
 export const ENERGY = {gasoleo: {mj: 35.8, eff: 0.30}, gasolina: {mj: 32.2, eff: 0.25}};
 /** Bajadas: desde esta pendiente se baja con marcha corta, a esta velocidad como mucho (estimado, por seguridad). */
 export const DOWN_GRADE = 0.06, DOWN_KMH = 40;
-/** Avisos: pendiente sostenida (1 km) para vehículos de más de 3,5 t y para el resto; bajada larga; altitud. */
-export const STEEP_HEAVY = 0.10, STEEP_LIGHT = 0.15, LONG_DOWN_KM = 8, HIGH_M = 2500;
+/** Avisos: pendiente sostenida (1 km) para vehículos de más de 3,5 t, para bicis y para el resto; bajada larga; altitud. */
+export const STEEP_HEAVY = 0.10, STEEP_BIKE = 0.08, STEEP_LIGHT = 0.15, LONG_DOWN_KM = 8, HIGH_M = 2500;
 /** De dónde salen las alturas (se cita en Ruta y en Fuentes). */
 export const RELIEF_SRC = {
   name: 'Copernicus DEM GLO-90', url: 'https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM', // i18n: no (nombre propio)
@@ -156,12 +160,12 @@ export function vehicleMass(V) {
  * Efecto del relieve de un tramo (st = profileStats) en el vehículo V:
  * litros = masa × g × metros de subida de más ÷ (rendimiento × energía del litro); en bajada no se ahorra (freno motor).
  * horas de más: en cada km, la velocidad que da la potencia sostenida en esa pendiente (o DOWN_KMH bajando fuerte),
- * si es menor que tu velocidad media. Sin potencia apuntada, hours = null.
+ * si es menor que tu velocidad media. Sin potencia apuntada (y sin ser bici), hours = null.
  */
 export function reliefEffect(st, V) {
   const {kg, src} = vehicleMass(V), E = ENERGY[fuelKey(V.fuel)] || ENERGY.gasoleo;
-  const liters = kg * G * st.excess / (E.eff * E.mj * 1e6);
-  const watts = +V.power * CV_W * DRIVE * SUSTAIN, v0 = +V.speed || 60;
+  const liters = hasEngine(V) ? kg * G * st.excess / (E.eff * E.mj * 1e6) : 0;
+  const watts = sustainedW(V), v0 = +V.speed || 60;
   let hours = null;
   if (watts > 0) {
     hours = 0;
@@ -175,7 +179,7 @@ export function reliefEffect(st, V) {
 
 /** Velocidad sostenida (km/h) del vehículo en una pendiente (0,08 = 8 %), o null sin potencia. */
 export function climbSpeed(V, grade) {
-  const watts = +V.power * CV_W * DRIVE * SUSTAIN;
+  const watts = sustainedW(V);
   return watts > 0 ? Math.min(+V.speed || 60, watts / (vehicleMass(V).kg * G * (grade + CRR)) * 3.6) : null;
 }
 
@@ -200,7 +204,7 @@ export const stepFor = km => Math.max(STEP_KM, Math.ceil((+km || 0) / MAX_POINTS
 export const pct = g => fmt(Math.abs(g) * 100, 0);
 /** Avisos del relieve: pendiente fuerte sostenida, bajada larga y altitud alta. legs = R.legs con r.relief. */
 export function reliefWarnings(legs, V) {
-  const out = [], steep = vehicleMass(V).kg > HGV_KG ? STEEP_HEAVY : STEEP_LIGHT;
+  const out = [], steep = !hasEngine(V) ? STEEP_BIKE : vehicleMass(V).kg > HGV_KG ? STEEP_HEAVY : STEEP_LIGHT;
   legs.forEach(r => {
     const st = r.relief; if (!st) return;
     const leg = `${r.A.name} → ${r.B.name}`;
