@@ -1,0 +1,207 @@
+// La ruta del escenario activo como paradas: la única forma de crearla y cambiarla. La usan Ruta y el Mapa.
+// «Añadir parada» (pueblo, dirección, coordenadas, enlace o tu ubicación), la lista de paradas con sus tramos plegados
+// (se ordenan arrastrando ⠿) y la barra de la ruta (km reales, motor, deshacer, invertir, ida y vuelta, ordenar).
+import {html, th} from './html.js';
+import {t, has} from './i18n.js';
+import {S, DB, TERRAINS, scn, cname, place, ensurePlace, isEurope} from './model.js';
+import {compute} from './calc.js';
+import {legKm, legKey, parseLocation, nearestCountry} from './geo.js';
+import {updateLegs, findPlaces, reverseGeocode, AVOID} from './online.js';
+import {options, actionBar} from './components.js';
+import {on, commit, render} from './events.js';
+import {$, esc, toast, fmt, days} from './util.js';
+import {stopsOf, editStops, rememberLegs, insertStop, removeStop, moveStop, reverseStops, roundTrip, trimBefore, trimAfter, optimizeStops,
+  undo, redo, canUndo, canRedo} from './route.js';
+import {mapFocus} from './track.js';
+
+/** Dónde va la próxima parada: 'best', 'start', 'end' o el índice de la parada delante de la que va. */
+let where = 'best', found = [];
+
+/* ---------- Vistas ---------- */
+
+/** «Añadir parada»: un campo para todo, 📍 tu ubicación y dónde va. */
+export function addStopForm(sc = scn()) {
+  const ids = stopsOf(sc), sel = ids.length < 2 && !['start', 'end'].includes(where) ? 'end' : where;
+  const spots = [['best', t('stops.where.best')], ['start', t('stops.where.start')], ['end', t('stops.where.end')],
+    ...ids.slice(1).map((id, i) => [String(i + 1), t('stops.where.before', {n: i + 2, name: place(id)?.name || id})])];
+  return html`<div class="card addstop">
+    <form class="srch" data-sub="stopSearch"><input id="sq" placeholder="${t('stops.ph')}" aria-label="${t('stops.add')}" autocomplete="off">
+      <button class="pri">${t('stops.add')}</button><button type="button" data-act="stopHere" aria-label="${t('stops.here')}" title="${t('stops.here')}">📍</button></form>
+    ${ids.length ? html`<div class="row small"><label for="swhere">${t('stops.where')}</label><select id="swhere" data-ch="stopWhere">${options(ids.length < 2 ? spots.slice(1, 3) : spots, sel)}</select></div>` : ''}
+    <ul class="res" id="sres"></ul>
+  </div>`;
+}
+
+/** Barra de la ruta: cuántos tramos tienen km reales y el botón que los calcula; motor y «evitar»; deshacer y demás. */
+export function routeBar(sc = scn()) {
+  const src = sc.legs.filter(l => l.terrain !== 'ferry').map(l => legKm(l).src);
+  const n = src.length, real = src.filter(x => x === 'osrm').length, est = src.filter(x => x === 'estimado').length, many = stopsOf(sc).length;
+  const btn = (act, icon, label, off) => html`<button class="sm" data-act="${act}" aria-label="${label}" title="${label}" ${off ? 'disabled' : ''}>${icon}</button>`;
+  return html`${actionBar(t('ruta.realCount', {real, n}) + (est ? ' · ' + t('ruta.estCount', {n: est}) : ''), html`<button class="pri" data-act="legsReal">${t('ruta.real')}</button>`)}
+  <div class="row routebar">
+    <div><label for="eng">${t('map.engine')}</label><select id="eng" data-ch="routeEngine">${options([['osrm', t('map.engine.osrm')], ['ors', t('map.engine.ors')]], sc.engine || 'osrm')}</select></div>
+    <div><label for="avd">${t('map.avoid')}</label><select id="avd" data-ch="routeAvoid">${options(Object.keys(AVOID).map(k => [k, t(`map.avoid.${k || 'none'}`)]), sc.avoid || '')}</select></div>
+    <div class="btns">${btn('routeUndo', '↶', t('stops.undo'), !canUndo(sc))}${btn('routeRedo', '↷', t('stops.redo'), !canRedo(sc))}${btn('routeReverse', '⇅', t('stops.reverse'), many < 2)}${btn('routeRound', '↺', t('stops.round'), many < 2)}${btn('routeOptimize', '⚡', t('stops.optimize'), many < 4)}</div>
+  </div>
+  ${sc.engine === 'ors' && !S.settings.orsKey ? html`<div class="warn small">${th('map.orsKey', {settings: html`<a href="#ajustes">${t('nav.tab.ajustes')}</a>`})}</div>` : ''}`;
+}
+
+/** Resumen de un tramo para su línea plegada: km, tipo de vía, peaje o ferri, noches. */
+function legSummary(l, r) {
+  const k = legKm(l), ferry = l.terrain === 'ferry';
+  return [ferry ? TERRAINS.ferry : `${fmt(k.km)} km${k.src === 'estimado' ? ' ≈' : ''} · ${TERRAINS[l.terrain] || l.terrain}`,
+    ferry && r.ferryEur ? `${fmt(r.ferryEur)} €` : !ferry && r.toll ? t('stops.toll', {v: fmt(r.toll)}) : '',
+    l.nights ? days(l.nights) : ''].filter(Boolean).join(' · ');
+}
+
+/** Los datos de un tramo: tipo de vía, km, peaje o ferri y noches en la llegada. */
+function legFields(l, r) {
+  const k = legKm(l), ferry = l.terrain === 'ferry';
+  return html`<div class="row">
+    <div><label>${t('ruta.type')}<select data-f="terrain" data-ch="leg">${options(Object.entries(TERRAINS), l.terrain)}</select></label></div>
+    ${ferry ? '' : html`<div><label>km<input type="number" data-f="km" data-ch="leg" placeholder="${k.km}" value="${l.km ?? ''}"></label>
+      <span class="small muted">${k.src === 'osrm' ? t('ruta.kmReal', {date: k.date}) : has(`st.${k.src}`) ? t(`st.${k.src}`) : k.src}</span></div>`}
+    <div><label>${ferry ? t('ruta.ferryEur') : t('ruta.tollEur')}<input type="number" data-f="${ferry ? 'ferryEur' : 'toll'}" data-ch="leg" placeholder="${ferry ? (r.ferryEur ? Math.round(r.ferryEur) : '?') : (r.toll ? Math.round(r.toll) : 0)}" value="${(ferry ? l.ferryEur : l.toll) ?? ''}"></label></div>
+    <div><label>${t('ruta.nights')}<input type="number" min="0" inputmode="numeric" data-f="nights" data-ch="leg" placeholder="0" value="${l.nights ?? ''}"></label></div>
+  </div>`;
+}
+
+/** Lista de paradas numeradas con su tramo plegado entre cada dos. */
+export function stopsList(sc = scn()) {
+  const ids = stopsOf(sc), R = compute(sc);
+  if (!ids.length) return html`<p class="muted">${t('stops.none')}</p>`;
+  return html`<ol class="stoplist">${ids.map((id, i) => { const p = place(id), l = sc.legs[i], r = R.legs.find(x => x.i === i) || {};
+    return html`<li class="stop" data-s="${i}"><span class="drag" data-drag aria-hidden="true">⠿</span><b class="num">${i + 1}</b>
+      <span class="nm">${p?.name || id} <span class="small muted">${p ? cname(p.country) : ''}</span></span>
+      <span class="btns"><button class="sm" data-act="stopUp" aria-label="${t('stops.up')}" ${i ? '' : 'disabled'}>↑</button><button class="sm" data-act="stopDel" aria-label="${t('stops.del')}">✕</button>
+      <details class="smenu"><summary class="btn sm" aria-label="${t('stops.more')}">⋯</summary><div class="menu">
+        <a class="btn sm" href="#mapa" data-act="placeMap" data-id="${id}">${t('ruta.seeMap')}</a>
+        ${i ? html`<button class="sm" data-act="stopTrimBefore">${t('stops.trimBefore')}</button>` : ''}
+        ${i < ids.length - 1 ? html`<button class="sm" data-act="stopTrimAfter">${t('stops.trimAfter')}</button>` : ''}</div></details></span></li>
+    ${l ? html`<li class="leg" data-i="${i}"><details><summary>${legSummary(l, r)}</summary>${legFields(l, r)}</details></li>` : ''}`; })}</ol>`;
+}
+
+/* ---------- Añadir ---------- */
+
+/** «Añadir a la ruta» en el globo de cualquier punto del mapa (lugar, sitio útil, punto importado o tocado). */
+export const addButton = p => `<button class="sm" data-act="stopAdd" data-lat="${p.lat}" data-lon="${p.lon}" data-n="${esc(p.name || '')}" data-c="${esc(p.country || '')}">${esc(t('map.addStop'))}</button>`;
+
+/** Mete un lugar en la ruta del escenario activo donde toque y lo dice. */
+export function addToRoute(p, at = where) {
+  const sc = scn();
+  editStops(sc, (ids, legs) => insertStop(ids, p.id, ids.length < 2 && !['start', 'end'].includes(at) ? 'end' : at, legs));
+  if (!['best', 'start', 'end'].includes(where)) where = 'best';
+  if (!isEurope(p.country)) sc.days[p.country] ??= 7; // como las rutas de ejemplo: una semana por país fuera de Europa, para empezar // «antes de la parada n» vale para una vez: las paradas se han movido
+  toast(t('stops.added', {name: p.name, n: stopsOf(sc).indexOf(p.id) + 1}));
+  return commit();
+}
+
+/**
+ * Un punto (coordenadas y, si se sabe, nombre y país) a la ruta: con conexión busca su nombre y país en OpenStreetMap;
+ * sin ella, el país del lugar conocido más cercano. Solo países que tiene la app.
+ */
+export async function addPoint(lat, lon, name = '', cc = '', at = where) {
+  if (!name || !DB.countries[cc]) {
+    let r = {cc: nearestCountry(lat, lon), name: ''};
+    if (navigator.onLine) { try { r = await reverseGeocode(lat, lon); } catch { /* respaldo sin conexión */ } }
+    name ||= r.name || `${fmt(lat, 4)}, ${fmt(lon, 4)}`;
+    cc = DB.countries[cc] ? cc : r.cc;
+  }
+  if (!DB.countries[cc]) return toast(t('ruta.place.noCountry', {name, c: cname(cc)}));
+  return addToRoute(ensurePlace({name: name.split(',')[0], country: cc, lat: +(+lat).toFixed(5), lon: +(+lon).toFixed(5)}), at);
+}
+
+on('change', 'stopWhere', el => { where = el.value; });
+on('submit', 'stopSearch', async () => {
+  const q = $('#sq').value.trim(), ul = $('#sres'); if (!q) return;
+  const pos = parseLocation(q);
+  if (pos) return addPoint(pos.lat, pos.lon);
+  ul.innerHTML = String(html`<li class="muted">${t('map.searching')}</li>`);
+  const r = await findPlaces(q);
+  if (r.offline && navigator.onLine) toast(t('map.searchOffline'));
+  found = r.results;
+  ul.innerHTML = String(found.length ? html`${found.map((x, i) => html`<li><span>${x.name}</span><button class="sm pri" data-act="stopPick" data-i="${i}">${t('stops.add')}</button></li>`)}` : html`<li class="muted">${t('map.noResults')}</li>`);
+});
+on('click', 'stopPick', el => { const x = found[+el.dataset.i]; if (!x) return; found = []; return addPoint(x.lat, x.lon, x.short, x.country); });
+on('click', 'stopHere', () => {
+  if (!navigator.geolocation) return toast(t('stops.noGps'));
+  toast(t('stops.locating'));
+  navigator.geolocation.getCurrentPosition(p => addPoint(p.coords.latitude, p.coords.longitude), () => toast(t('stops.noGps')), {enableHighAccuracy: true, timeout: 20000});
+});
+// toca un punto del mapa, un lugar, un sitio útil o un punto importado: «Añadir a la ruta»
+on('click', 'stopAdd', el => addPoint(+el.dataset.lat, +el.dataset.lon, el.dataset.n, el.dataset.c));
+
+/* ---------- Cambiar ---------- */
+
+const stopIndex = el => +el.closest('[data-s]').dataset.s;
+const change = fn => { editStops(scn(), fn); return commit(); };
+on('click', 'stopUp', el => { const i = stopIndex(el); return change(ids => moveStop(ids, i, i - 1)); });
+on('click', 'stopDel', el => { const i = stopIndex(el); return change(ids => removeStop(ids, i)); });
+on('click', 'stopTrimBefore', el => { const i = stopIndex(el); return change(ids => trimBefore(ids, i)); });
+on('click', 'stopTrimAfter', el => { const i = stopIndex(el); return change(ids => trimAfter(ids, i)); });
+on('click', 'routeReverse', () => change(reverseStops));
+on('click', 'routeRound', () => change(roundTrip));
+on('click', 'routeOptimize', () => change(optimizeStops));
+on('click', 'routeUndo', () => { undo(scn()); return commit(); });
+on('click', 'routeRedo', () => { redo(scn()); return commit(); });
+// «Ver en el mapa»: el enlace lleva al mapa centrado en el lugar; si ya estás en el mapa, se repinta centrado
+on('click', 'placeMap', el => { mapFocus.place = el.dataset.id; if (globalThis.location?.hash === '#mapa') render(); });
+
+const NUM_FIELDS = ['km', 'toll', 'ferryEur', 'nights'];
+on('change', 'leg', el => {
+  const sc = scn(), l = sc.legs[+el.closest('[data-i]').dataset.i], f = el.dataset.f;
+  rememberLegs(sc);
+  l[f] = NUM_FIELDS.includes(f) ? (el.value === '' ? null : +el.value) : el.value;
+  return commit();
+});
+
+/** Otro motor u otro «evitar»: los trazados de los tramos de esta ruta se vuelven a pedir con «Calcular km reales». */
+function routeOption(k, v) {
+  const sc = scn(); sc[k] = v;
+  sc.legs.forEach(l => { delete S.live.osrm[legKey(l)]; delete S.live.osrm[`${l.b}>${l.a}`]; });
+  toast(t('stops.recalc'));
+  return commit();
+}
+on('change', 'routeEngine', el => routeOption('engine', el.value));
+on('change', 'routeAvoid', el => routeOption('avoid', el.value));
+on('click', 'legsReal', async () => {
+  if (!navigator.onLine) return toast(t('u.offline'));
+  const sc = scn();
+  if (sc.engine === 'ors' && !S.settings.orsKey) return toast(t('map.needKey'));
+  toast(t('u.computing'));
+  // el botón reintenta también los tramos cuyas alturas fallaron hoy
+  const n = await updateLegs(sc, (i, total) => toast(t('ruta.legOf', {i, total})), {retry: true, onWait: s => toast(t('ruta.reliefWait', {s}))});
+  toast(t('ruta.updated', {n}));
+  return commit();
+});
+
+/* ---------- Arrastrar ⠿ para ordenar (dedo o ratón); cerca del borde de la pantalla, la página se desplaza sola ---------- */
+const EDGE = 70;
+function dragStart(e) {
+  const h = e.target.closest?.('[data-drag]'); if (!h) return;
+  const li = h.closest('[data-s]'), list = li.parentElement;
+  e.preventDefault(); li.classList.add('dragging');
+  let over = li, y = e.clientY, x = e.clientX, live = true;
+  const pick = () => {
+    // por debajo de lo que tape (un aviso, la barra de pestañas)
+    const el = document.elementsFromPoint(x, y).map(n => n.closest('[data-s]')).find(n => n?.parentElement === list);
+    if (el && el.parentElement === list && el !== over) { over.classList.remove('drop'); over = el; if (el !== li) el.classList.add('drop'); }
+  };
+  const scroll = () => {
+    if (!live) return;
+    const v = y < EDGE ? -12 : y > innerHeight - EDGE ? 12 : 0;
+    if (v) { scrollBy(0, v); pick(); }
+    requestAnimationFrame(scroll);
+  };
+  const move = ev => { x = ev.clientX; y = ev.clientY; pick(); };
+  const up = () => {
+    live = false;
+    removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+    li.classList.remove('dragging'); over.classList.remove('drop');
+    const from = +li.dataset.s, to = +over.dataset.s;
+    if (from !== to) change(ids => moveStop(ids, from, to));
+  };
+  addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  requestAnimationFrame(scroll);
+}
+globalThis.document?.addEventListener?.('pointerdown', dragStart);

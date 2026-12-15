@@ -355,3 +355,19 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 .seg .sw{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--sw);margin-right:5px;vertical-align:-.05em}
 .apoyo-pie{margin:24px 0 4px;text-align:center}
 .apoyo-pie button{margin-left:6px}
+/* Paradas de la ruta (js/stopsui.js): lista numerada, tramos plegados entre paradas, arrastrar ⠿ y menú ⋯ */
+.stoplist{list-style:none;padding:0;margin:6px 0}
+.stoplist .stop{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.stoplist .stop .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.stoplist .stop .btns{flex:none;flex-wrap:nowrap;align-items:center}
+.stoplist .num,.stopnum{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:var(--on-acc);font-size:12px;font-weight:700}
+.stopnum{border:2px solid #fff;box-shadow:0 1px 3px #0006}
+.stoplist .drag{cursor:grab;touch-action:none;user-select:none;color:var(--mut);font-size:18px;padding:4px 2px}
+.stoplist .dragging{opacity:.5}.stoplist .drop{outline:2px dashed var(--acc)}
+.stoplist .leg{margin:0 0 0 30px;padding:2px 0 2px 12px;border-inline-start:3px solid var(--acc);font-size:14px}
+.stoplist .leg summary{cursor:pointer;color:var(--mut)}
+.stoplist .leg .row input{width:90px}
+details.smenu{position:relative}details.smenu>summary{list-style:none}details.smenu>summary::-webkit-details-marker{display:none}
+details.smenu .menu{position:absolute;inset-inline-end:0;top:100%;z-index:20;display:grid;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px #0003;white-space:nowrap}
+.addstop .row{margin-top:6px;align-items:center}.routebar{align-items:flex-end}.routebar .btns>button{flex:0 0 auto;min-width:36px}
+.stoplist .leg label{display:grid;gap:2px;font-size:12px;color:var(--mut)}.stoplist .leg .row{gap:8px;align-items:flex-start}

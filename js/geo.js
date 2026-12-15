@@ -116,3 +116,30 @@ export function pointsAlongLeg(l, pts, maxKm) {
 
 /** Zonas de suministro escaso: Mauritania, Sáhara, sur de Argelia, Libia y desierto occidental de Egipto. */
 export const isScarceZone = p => !!p && (p.country === 'MR' || p.region === 'sahara' || (p.country === 'DZ' && p.lat < 30) || p.country === 'LY' || (p.country === 'EG' && p.lon < 30));
+
+/**
+ * Coordenadas escritas o pegadas: «40.5, -4.07», «40,5 -4,07», grados, minutos y segundos (40°30'6"N 4°4'3"W),
+ * geo:lat,lon o un enlace de Google Maps, OpenStreetMap u OsmAnd. Devuelve {lat, lon} o null si no lo parece.
+ */
+export function parseLocation(text) {
+  const s = String(text || '').trim();
+  if (!s) return null;
+  const ok = (lat, lon) => Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? {lat: +lat.toFixed(6), lon: +lon.toFixed(6)} : null;
+  const num = x => +String(x).replace(',', '.');
+  if (/^(https?:|geo:)/i.test(s)) {
+    let u = s; try { u = decodeURIComponent(s); } catch { /* enlace mal codificado: se lee tal cual */ }
+    const N = '(-?\\d{1,3}(?:\\.\\d+)?)';
+    const pats = [`[?&]mlat=${N}&mlon=${N}`, `!3d${N}!4d${N}`, `@${N},${N}`, `[?&](?:q|query|ll|pin|destination|daddr)=${N},\\s*${N}`, `#map=\\d+(?:\\.\\d+)?/${N}/${N}`, `^geo:${N},${N}`];
+    for (const p of pats) { const m = u.match(new RegExp(p, 'i')); if (m) return ok(+m[1], +m[2]); }
+    return null;
+  }
+  const dms = [...s.matchAll(/(\d{1,3})\s*°\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*['′]\s*)?(?:(\d{1,2}(?:[.,]\d+)?)\s*["″]\s*)?([NSEWO])/gi)];
+  if (dms.length === 2) {
+    const v = m => (+m[1] + num(m[2] || 0) / 60 + num(m[3] || 0) / 3600) * (/[SWO]/i.test(m[4]) ? -1 : 1);
+    const [a, b] = /[NS]/i.test(dms[0][4]) ? dms : [dms[1], dms[0]];
+    return ok(v(a), v(b));
+  }
+  // dos números: con punto decimal separados por coma o espacio, o con coma decimal separados por espacio o punto y coma
+  const m = s.match(/^(-?\d{1,3}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)$/) || s.match(/^(-?\d{1,3}(?:,\d+)?)\s*[;\s]\s*(-?\d{1,3}(?:,\d+)?)$/);
+  return m ? ok(num(m[1]), num(m[2])) : null;
+}

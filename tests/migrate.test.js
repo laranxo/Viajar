@@ -58,10 +58,25 @@ test('3 → 4: el fondo y las capas del mapa pasan de su nombre en español a un
   const s = migrate({v: 3, settings: {mapBase: 'Mapa propio (OpenStreetMap, sin conexión)',
     mapLayers: ['Ruta del escenario', 'Viaje real (pernoctas del diario)', 'Ruta recorrida (ubicaciones guardadas)', 'Capa que ya no existe'],
     mapLayersAll: ['Ruta del escenario', 'Sitios útiles (OpenStreetMap)']}});
-  assert.equal(s.v, 4);
+  assert.equal(s.v, STATE_VERSION);
   assert.equal(s.settings.mapBase, 'own');
   assert.deepEqual(s.settings.mapLayers, ['route', 'real'], 'la capa antigua del viaje real es la ruta recorrida; lo desconocido se quita');
   assert.deepEqual(s.settings.mapLayersAll, ['route', 'sites']);
   assert.equal(migrate({v: 3, settings: {mapBase: 'Otro'}}).settings.mapBase, null, 'un fondo desconocido vuelve al de por defecto');
-  assert.deepEqual(migrate({v: 3}).v, 4, 'sin ajustes no falla');
+  assert.deepEqual(migrate({v: 3}).v, STATE_VERSION, 'sin ajustes no falla');
+});
+
+test('4 → 5: la ruta planificada del Mapa pasa a un escenario y los tramos quedan seguidos', () => {
+  const s = migrate({v: 4, settings: {mapLayers: ['route', 'plan', 'places']}, customPlaces: [{id: 'U_a', name: 'Casa', country: 'ES', lat: 40.5, lon: -4.07}],
+    scenarios: [{id: 's1', name: 'Vieja', legs: [{a: 'ALG', b: 'TNM', terrain: 'ferry'}, {a: 'FEZ', b: 'RBA', terrain: 'autopista'}], days: {}}],
+    plan: {engine: 'ors', avoid: 'tolls', stops: [{name: 'Casa', lat: 40.5, lon: -4.07, country: 'ES'}, {name: 'Tarifa', lat: 36.01, lon: -5.6, country: 'ES'}],
+      legs: [{km: 600, hours: 6, geom: [[-4.07, 40.5], [-5.6, 36.01]], engine: 'ORS camión'}]}});
+  assert.deepEqual(s.scenarios[0].legs.map(l => `${l.a}>${l.b}`), ['ALG>TNM', 'TNM>FEZ', 'FEZ>RBA'], 'hueco cerrado');
+  const sc = s.scenarios[1];
+  assert.equal(sc.name, 'Casa → Tarifa');
+  assert.equal(sc.legs[0].a, 'U_a', 'reutiliza tu lugar');
+  assert.deepEqual([sc.engine, sc.avoid], ['ors', 'tolls']);
+  assert.equal(s.live.osrm[`U_a>${sc.legs[0].b}`].km, 600, 'conserva el trazado calculado');
+  assert.ok(!('plan' in s));
+  assert.deepEqual(s.settings.mapLayers, ['route', 'places']);
 });

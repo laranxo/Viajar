@@ -50,9 +50,9 @@ Tipos de fuente: A oficial · B organismo internacional · C empresa u operador 
 
 ## Mapa, buscador y OsmAnd (necesitan conexión)
 - **Capas base a elegir:** callejero OpenStreetMap, relieve OpenTopoMap, satélite Esri y un mapa de fronteras que funciona sin conexión. Las capas base de terceros no se guardan (sus normas prohíben el uso sin conexión); sin conexión se ve el mapa de fronteras y las zonas guardadas.
-- **Capas de datos a elegir:** ruta del escenario, ruta planificada, lugares, ferris, estado de fronteras, precio del gasóleo por país, repostajes simulados y capas GPX/KML importadas.
-- **Buscar como en un navegador:** Nominatim (buscador de OpenStreetMap); sin conexión busca en los lugares guardados. Tocar el mapa también añade paradas.
-- **Rutas:** OSRM (coche, sin clave) u OpenRouteService perfil camión (`driving-hgv`) con altura, anchura, largo y peso del vehículo, con clave gratuita de openrouteservice.org. La ruta planificada se guarda como escenario y entra en todos los cálculos.
+- **Capas de datos a elegir:** ruta del escenario con sus paradas numeradas, lugares, ferris, estado de fronteras, precio del gasóleo por país, repostajes simulados y capas GPX/KML importadas.
+- **Una sola ruta:** la del escenario activo, como lista de paradas en Ruta y en el Mapa. «Añadir parada» acepta pueblo, dirección, coordenadas, enlaces de Google Maps, OpenStreetMap u OsmAnd y tu ubicación; busca con Nominatim (buscador de OpenStreetMap) y, sin conexión, en los lugares guardados. Tocar el mapa o cualquier lugar también añade paradas.
+- **Rutas:** OSRM (coche, sin clave) u OpenRouteService perfil camión (`driving-hgv`) con altura, anchura, largo y peso del vehículo, con clave gratuita de openrouteservice.org.
 - **OsmAnd:** sus mapas `.obf` son un formato propio que solo lee OsmAnd, así que la integración es por GPX: la app exporta la ruta con repostajes, fronteras y ferris para navegarla en OsmAnd sin conexión, e importa los GPX/KML que exportes de OsmAnd (favoritos, pistas). Los enlaces `geo:` abren un punto en OsmAnd.
 
 ## Mapas sin conexión por zonas

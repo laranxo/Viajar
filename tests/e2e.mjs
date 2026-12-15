@@ -1079,8 +1079,8 @@ try {
     await page.evaluate(async () => { (await import('./js/online.js')).ELEVATION_LIMIT.perMin = 1e6; });
     await go('ruta');
     assert.match(await page.textContent('main'), /Aún no hay perfil de altura/);
-    // el botón va encima de la tabla de tramos, con la cuenta, para no tener que bajar al final con muchos tramos
-    assert.ok(await page.evaluate(() => !!(document.querySelector('[data-act=legsReal]').compareDocumentPosition(document.querySelector('table.legs')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'botón encima de los tramos');
+    // el botón va encima de las paradas, con la cuenta, para no tener que bajar al final con muchas
+    assert.ok(await page.evaluate(() => !!(document.querySelector('[data-act=legsReal]').compareDocumentPosition(document.querySelector('.stoplist')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'botón encima de las paradas');
     assert.match(await page.textContent('main .actbar'), /0 de 1 tramo con km reales por carretera · 1 estimado/);
     await page.click('[data-act=legsReal]');
     await page.waitForFunction(() => /1 de 1 tramo con km reales/.test(document.querySelector('main .actbar')?.textContent), null, {timeout: 15000});
@@ -1113,36 +1113,45 @@ try {
     await page.unroute('https://api.open-meteo.com/v1/elevation**'); await page.unroute('https://s3.amazonaws.com/elevation-tiles-prod/**');
   });
 
-  await ok('Ruta › Lugar nuevo admite latitud o longitud 0', async () => {
+  await ok('Ruta y Mapa, una sola ruta: buscar, enlace pegado, dónde va, arrastrar ⠿, deshacer y corregir en el mapa', async () => {
+    await page.route('https://nominatim.openstreetmap.org/**', r => r.fulfill({contentType: 'application/json', headers: {'Access-Control-Allow-Origin': '*'},
+      body: r.request().url().includes('/reverse') ? JSON.stringify({name: 'Meridiano', address: {country_code: 'dz'}})
+        : JSON.stringify([{display_name: 'Valdemorillo, Comunidad de Madrid, España', name: 'Valdemorillo', lat: '40.5017', lon: '-4.0674', address: {country_code: 'es'}}])}));
+    const S = () => page.evaluate(async () => { const M = await import('./js/model.js'), R = await import('./js/route.js'); return {places: M.S.customPlaces, ids: R.stopsOf(M.scn())}; });
+    await page.evaluate(async () => { const M = await import('./js/model.js'); M.scn().legs = [{a: 'TNM', b: 'RAK', terrain: 'convencional', km: null, toll: null, ferryEur: null}]; });
     await go('ruta');
-    await page.fill('#pn', 'Meridiano'); await page.fill('#pla', '35'); await page.fill('#plo', '0');
-    await page.click('[data-act=placeAdd]'); await page.waitForTimeout(300);
-    const p = await page.evaluate(async () => (await import('./js/model.js')).S.customPlaces.find(x => x.name === 'Meridiano'));
-    assert.deepEqual([p?.lat, p?.lon], [35, 0]);
-  });
-
-  await ok('Ruta: buscar un pueblo, tramo al principio, «Ver en el mapa» y arrastrar para corregir', async () => {
-    await page.route('https://nominatim.openstreetmap.org/search**', r => r.fulfill({contentType: 'application/json', headers: {'Access-Control-Allow-Origin': '*'},
-      body: JSON.stringify([{display_name: 'Valdemorillo, Comunidad de Madrid, España', name: 'Valdemorillo', lat: '40.5017', lon: '-4.0674', address: {country_code: 'es'}}])}));
-    await go('ruta');
-    await page.fill('#pq', 'Valdemorillo'); await page.click('form[data-sub=placeSearch] button');
-    await page.click('[data-act=placeUse][data-i="0"]'); await page.waitForTimeout(300);
-    await page.unroute('https://nominatim.openstreetmap.org/search**');
-    const S = () => page.evaluate(async () => { const {S, scn} = await import('./js/model.js'); return {places: S.customPlaces, first: scn().legs[0]}; });
+    await page.selectOption('#swhere', 'start');
+    await page.fill('#sq', 'Valdemorillo'); await page.click('form[data-sub=stopSearch] button.pri');
+    await page.click('[data-act=stopPick][data-i="0"]'); await page.waitForTimeout(400);
     const p = (await S()).places.find(x => x.name === 'Valdemorillo');
     assert.deepEqual([p?.country, p?.lat, p?.lon], ['ES', 40.5017, -4.0674]);
-    const start = (await S()).first.a;
-    await page.click('[data-act=legAddFirst]'); await page.waitForTimeout(300);
-    assert.deepEqual([(await S()).first.a, (await S()).first.b], [p.id, start], 'del pueblo a la primera salida');
-    await page.click(`[data-act=placeMap][data-id="${p.id}"]`); await page.waitForTimeout(1500);
-    assert.equal(await page.evaluate(() => location.hash), '#mapa');
-    const m = page.locator('.leaflet-marker-icon.leaflet-marker-draggable');
-    const box = await m.boundingBox(); assert.ok(box, 'sale el marcador del lugar');
+    assert.deepEqual((await S()).ids, [p.id, 'TNM', 'RAK'], 'nueva salida');
+    // enlace pegado de OpenStreetMap con longitud 0: al final
+    await page.selectOption('#swhere', 'end');
+    await page.fill('#sq', 'https://www.openstreetmap.org/#map=12/35.0/0'); await page.click('form[data-sub=stopSearch] button.pri'); await page.waitForTimeout(400);
+    const m = (await S()).places.find(x => x.name === 'Meridiano');
+    assert.deepEqual([m?.lat, m?.lon, (await S()).ids.at(-1)], [35, 0, m?.id]);
+    // arrastrar ⠿ la última parada a la primera posición
+    const [a, b] = await page.evaluate(() => { const st = document.querySelectorAll('.stoplist .stop'); st[st.length - 1].scrollIntoView({block: 'center'});
+      return [st[st.length - 1].querySelector('[data-drag]'), st[0]].map(e => { const r = e.getBoundingClientRect(); return {x: r.x, y: r.y, width: r.width, height: r.height}; }); });
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await page.mouse.down();
+    await page.mouse.move(b.x + 20, b.y + b.height / 2, {steps: 10}); await page.mouse.up(); await page.waitForTimeout(400);
+    assert.deepEqual((await S()).ids, [m.id, p.id, 'TNM', 'RAK'], 'arrastrada al principio');
+    await page.click('[data-act=routeUndo]'); await page.waitForTimeout(300);
+    assert.deepEqual((await S()).ids, [p.id, 'TNM', 'RAK', m.id], 'deshacer');
+    await page.unroute('https://nominatim.openstreetmap.org/**');
+    // la misma lista en el Mapa, con las paradas numeradas; «Ver en el mapa» y arrastrar el marcador corrige el lugar
+    await go('mapa');
+    assert.equal(await page.locator('main .stoplist .stop').count(), 4);
+    assert.ok(await page.locator('.stopnum').count() >= 4, 'paradas numeradas en el mapa');
+    await page.locator('main .stoplist .stop').first().locator('details.smenu summary').click();
+    await page.click(`main .stoplist [data-act=placeMap][data-id="${p.id}"]`); await page.waitForTimeout(1500);
+    const mk = page.locator('.leaflet-marker-icon.leaflet-marker-draggable');
+    await mk.scrollIntoViewIfNeeded(); const box = await mk.boundingBox(); assert.ok(box, 'sale el marcador del lugar');
     await page.mouse.move(box.x + box.width / 2, box.y + box.height - 2); await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height + 30, {steps: 8}); await page.mouse.up(); await page.waitForTimeout(800);
     const q = (await S()).places.find(x => x.id === p.id);
     assert.ok(q.lon > p.lon && q.lat < p.lat, `se movió al sureste: ${q.lat}, ${q.lon}`);
-    assert.ok(await page.locator('.leaflet-marker-icon.leaflet-marker-draggable').count(), 'tras guardar sigue centrado en él');
   });
 
   await ok('partidas: «✎ Partidas» lleva a Ajustes; crear, renombrar, ocultar y fusionar', async () => {

@@ -1,27 +1,73 @@
-// Ruta › tramo al principio, buscador de «Lugar nuevo» y «Ver en el mapa» (pruebas sin navegador).
+// Ruta › Paradas (js/stopsui.js): añadir, dónde va, cambiar tramos, deshacer; lugares y «Ver en el mapa» (sin navegador).
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh, scenario, toasts, els} from './helpers.mjs';
-import {S, ensurePlace} from '../js/model.js';
-import {handler} from '../js/events.js';
+import {S, ensurePlace, place} from '../js/model.js';
+import {handler, commitData} from '../js/events.js';
 import {mapFocus} from '../js/track.js';
+import {movePlace, cachedRoute} from '../js/geo.js';
+import {stopsOf, clearHistory} from '../js/route.js';
 import * as ruta from '../js/views/ruta.js';
 import '../js/views/mapa.js';
-import {movePlace, cachedRoute} from '../js/geo.js';
-import {commitData} from '../js/events.js';
-import {place} from '../js/model.js';
 
-test('«Añadir tramo al principio» va del último lugar tuyo a la primera salida', async () => {
+const add = async q => { els.set('#sq', {value: q}); els.set('#sres', {innerHTML: ''}); await handler('submit', 'stopSearch')(); };
+
+test('«Añadir parada» con coordenadas: al final, al principio o donde menos alarga', async () => {
+  fresh(); clearHistory();
+  const sc = scenario([['TNM', 'RAK']]);
+  await handler('change', 'stopWhere')({value: 'start'});
+  await add('40.5017, -4.0674');
+  const p = S.customPlaces[0];
+  assert.deepEqual(stopsOf(sc), [p.id, 'TNM', 'RAK'], 'el pueblo es la nueva salida');
+  assert.match(toasts.at(-1), /parada 1/);
+  await handler('change', 'stopWhere')({value: 'best'});
+  els.set('#sq', {value: 'rabat'}); els.set('#sres', {innerHTML: ''});
+  await handler('submit', 'stopSearch')();
+  assert.match(els.get('#sres').innerHTML, /Rabat/, 'sin conexión busca en los lugares guardados');
+  await handler('click', 'stopPick')({dataset: {i: '0'}});
+  assert.deepEqual(stopsOf(sc), [p.id, 'TNM', 'RBA', 'RAK'], 'Rabat entre Tánger y Marrakech, sin duplicar el lugar');
+  assert.equal(S.customPlaces.length, 1);
+});
+
+test('la lista de paradas: tramos plegados, cambiar un tramo, quitar, recortar, invertir y deshacer', async () => {
+  fresh(); clearHistory();
+  const sc = scenario([['ALG', 'TNM', 'ferry'], ['TNM', 'FEZ', 'autopista']]);
+  const v = String(ruta.view());
+  assert.match(v, /class="stoplist"/);
+  assert.equal((v.match(/class="stop"/g) || []).length, 3);
+  assert.equal((v.match(/class="leg"/g) || []).length, 2);
+  const at = i => ({closest: s => s === '[data-s]' ? {dataset: {s: String(i)}} : {dataset: {i: String(i)}}});
+  await handler('change', 'leg')({...at(1), dataset: {f: 'nights'}, value: '2'});
+  assert.equal(sc.legs[1].nights, 2);
+  await handler('click', 'routeReverse')();
+  assert.deepEqual(stopsOf(sc), ['FEZ', 'TNM', 'ALG']);
+  await handler('click', 'routeUndo')();
+  assert.deepEqual(stopsOf(sc), ['ALG', 'TNM', 'FEZ']);
+  await handler('click', 'routeUndo')();
+  assert.equal(sc.legs[1].nights, undefined, 'deshacer también deshace el cambio del tramo');
+  await handler('click', 'routeRedo')();
+  await handler('click', 'stopTrimBefore')(at(1));
+  assert.deepEqual(stopsOf(sc), ['TNM', 'FEZ']);
+  await handler('click', 'stopDel')(at(0));
+  assert.deepEqual([stopsOf(sc), sc.origin], [['FEZ'], 'FEZ'], 'queda la salida');
+  await handler('click', 'routeRound')();
+  assert.deepEqual(stopsOf(sc), ['FEZ'], 'con una parada no hay vuelta');
+});
+
+test('cambiar el motor o «evitar» olvida los trazados de la ruta para recalcularlos', async () => {
   fresh();
-  scenario([['ALG', 'TNM'], ['TNM', 'ALG']]);
-  await handler('click', 'legAddFirst')();
-  assert.deepEqual([S.scenarios[0].legs[0].a, S.scenarios[0].legs[0].b], ['ALG', 'ALG'], 'sin lugares tuyos, hay que elegir la salida');
-  const p = ensurePlace({name: 'Valdemorillo', country: 'ES', lat: 40.5, lon: -4.07});
-  await handler('click', 'legAddFirst')();
-  assert.deepEqual([S.scenarios[0].legs[0].a, S.scenarios[0].legs[0].b], [p.id, 'ALG']);
-  assert.equal(S.scenarios[0].legs.length, 4);
-  await handler('click', 'legAdd')();
-  assert.deepEqual([S.scenarios[0].legs.at(-1).a, S.scenarios[0].legs.at(-1).b], ['ALG', 'ALG'], '«Añadir tramo» sigue añadiendo al final');
+  const sc = scenario([['TNM', 'FEZ']]);
+  S.live.osrm['TNM>FEZ'] = {km: 300};
+  await handler('change', 'routeAvoid')({value: 'peajes'});
+  assert.equal(sc.avoid, 'peajes');
+  assert.equal(S.live.osrm['TNM>FEZ'], undefined);
+});
+
+test('una parada fuera de Europa empieza con una semana en su país', async () => {
+  fresh();
+  const sc = scenario([['ALG', 'TNM', 'ferry']], {});
+  await add('31.63, -8.0');
+  assert.equal(sc.days.MA, 7);
 });
 
 test('ensurePlace reutiliza el lugar que ya hay a menos de 1 km', () => {
@@ -32,28 +78,12 @@ test('ensurePlace reutiliza el lugar que ya hay a menos de 1 km', () => {
   assert.equal(S.customPlaces.length, 1);
 });
 
-test('el buscador de «Lugar nuevo» añade el resultado; sin conexión busca en los lugares guardados', async () => {
+test('«Ver en el mapa» deja el foco en el lugar', async () => {
   fresh();
-  ensurePlace({name: 'Valdemorillo', country: 'ES', lat: 40.5, lon: -4.07});
-  S.customPlaces.length = 0; // la búsqueda sin conexión encuentra los de la base: Algeciras
-  els.set('#pq', {value: 'algeci'}); els.set('#pres', {innerHTML: ''});
-  await handler('submit', 'placeSearch')();
-  assert.match(els.get('#pres').innerHTML, /Algeciras/);
-  await handler('click', 'placeUse')({dataset: {i: '0'}});
-  assert.equal(S.customPlaces.length, 0, 'ya existía: no se duplica');
-  assert.match(toasts.at(-1), /Ya hay un lugar en esas coordenadas: Algeciras/);
-});
-
-test('«Tus lugares» enseña cada lugar con «Ver en el mapa», que deja el foco en él', async () => {
-  fresh();
-  assert.doesNotMatch(String(ruta.view()), /Tus lugares/, 'sin lugares, no sale');
-  const p = ensurePlace({name: 'Valdemorillo', country: 'ES', lat: 40.5, lon: -4.07});
-  const v = String(ruta.view());
-  assert.match(v, /Tus lugares \(1\)/);
-  assert.match(v, new RegExp(`data-act="placeMap" data-id="${p.id}"`));
-  assert.match(v, /data-act="legAddFirst"/);
-  await handler('click', 'placeMap')({dataset: {id: p.id}});
-  assert.equal(mapFocus.place, p.id);
+  scenario([['ALG', 'TNM', 'ferry']]);
+  assert.match(String(ruta.view()), /data-act="placeMap" data-id="ALG"/);
+  await handler('click', 'placeMap')({dataset: {id: 'ALG'}});
+  assert.equal(mapFocus.place, 'ALG');
   mapFocus.place = null;
 });
 

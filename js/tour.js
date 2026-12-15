@@ -18,16 +18,15 @@ export const TUTORIALS = {
   ]},
   mapa: {title: 'Planificar una ruta en el mapa', steps: [
     {tab: 'mapa', sel: '#lmap', text: 'El mapa necesita conexión para el callejero y el buscador. Arriba a la derecha del mapa eliges capas: ruta, ferris, fronteras, gasolineras…'},
-    {tab: 'mapa', sel: 'form.srch', text: 'Busca un lugar como en un navegador (por ejemplo «Tan-Tan») y pulsa Buscar.'},
-    {tab: 'mapa', sel: '#qres', text: 'En los resultados, «Añadir a la ruta» lo mete como parada. También puedes tocar el mapa para añadir un punto.'},
-    {tab: 'mapa', sel: '[data-act=planCalc]', text: '«Calcular ruta» traza la ruta por carretera. Con tu clave gratuita de OpenRouteService (en Ajustes) usa el perfil de tu vehículo: camión (altura, anchura y peso) si pasa de 3,5 t o 3 m de alto, si no turismo.'},
-    {tab: 'mapa', sel: '[data-act=planSave]', text: '«Guardar como escenario» convierte la ruta en un escenario: entra en combustible, presupuesto y calendario.'},
+    {tab: 'mapa', sel: 'form[data-sub=stopSearch]', text: 'Escribe un pueblo, una dirección o unas coordenadas, o pega un enlace de Google Maps u OsmAnd, y pulsa «Añadir». 📍 añade donde estás. También puedes tocar el mapa y pulsar «Añadir a la ruta».'},
+    {tab: 'mapa', sel: '.stoplist', text: 'Tus paradas, numeradas como en el mapa: es la misma ruta que en la pestaña Ruta. Arrastra ⠿ para ordenarlas.'},
+    {tab: 'mapa', sel: '[data-act=legsReal]', text: '«Calcular km reales» traza la ruta por carretera. Con tu clave gratuita de OpenRouteService (en Ajustes) usa el perfil de tu vehículo: camión (altura, anchura y peso) si pasa de 3,5 t o 3 m de alto, si no turismo.'},
     {tab: 'mapa', sel: '[data-act=gpxScenario]', text: 'Exporta a GPX para navegarla en OsmAnd sin conexión, con repostajes, fronteras y ferris marcados.'}
   ]},
-  ruta: {title: 'Editar los tramos', steps: [
+  ruta: {title: 'Editar las paradas y los tramos', steps: [
     {tab: 'ruta', sel: 'input[data-ch=scnName]', text: 'Nombre del escenario activo.'},
-    {tab: 'ruta', sel: 'select[data-ch=leg]', text: 'Cada fila es un tramo. Cambia salida, llegada y tipo de vía (autopista, montaña, pista, arena…).'},
-    {tab: 'ruta', sel: 'input[data-f=km]', text: 'Los km en gris son estimados. Si escribes los tuyos, mandan sobre la estimación.'},
+    {tab: 'ruta', sel: 'form[data-sub=stopSearch]', text: 'Añade paradas: pueblo, dirección, coordenadas o un enlace pegado. En «Dónde va» eliges si es la salida, la llegada o una parada por el camino.'},
+    {tab: 'ruta', sel: '.stoplist', text: 'Las paradas en orden; arrastra ⠿ para moverlas. Entre cada dos, su tramo: tócalo para cambiar el tipo de vía (autopista, montaña, pista, arena…), los km, el ferri o las noches.'},
     {tab: 'ruta', sel: '[data-act=legsReal]', text: 'Con conexión, calcula los km reales por carretera de todos los tramos.'},
     {tab: 'ruta', sel: 'input[data-ch=days]', text: 'Días en cada país: cuentan para comida, camping, seguros por periodos y límites de visado.'}
   ]},

@@ -5,9 +5,10 @@
 // Las migraciones trabajan sobre el objeto tal como se guardó (antes de rellenar valores por defecto).
 
 import {fuelKey} from './vehicles.js';
+import {uid, today} from './util.js';
 
 /** Versión del estado que escribe esta versión de la app. */
-export const STATE_VERSION = 4;
+export const STATE_VERSION = 5;
 
 const MIGRATIONS = {
   /** 1 → 2: un único vehículo en «vehicle» pasa a la lista «vehicles»; cada apunte con diario y tipo. */
@@ -36,6 +37,37 @@ const MIGRATIONS = {
     const layer = n => OLD_LAYERS[n], base = n => OLD_BASES[n];
     if (st.mapBase != null) st.mapBase = base(st.mapBase) || null;
     for (const k of ['mapLayers', 'mapLayersAll']) if (Array.isArray(st[k])) st[k] = [...new Set(st[k].map(layer).filter(Boolean))];
+  },
+  /**
+   * 4 → 5: una sola ruta, la del escenario. La «ruta planificada» del Mapa (s.plan) pasa a un escenario nuevo, con sus
+   * trazados, motor y «evitar», y desaparece su capa. Los tramos de cada escenario quedan seguidos: un hueco entre la
+   * llegada de uno y la salida del siguiente se cierra con un tramo que los une.
+   */
+  5(s) {
+    for (const sc of s.scenarios || []) {
+      const L = sc.legs || [], out = [];
+      L.forEach((l, i) => { if (i && L[i - 1].b !== l.a) out.push({a: L[i - 1].b, b: l.a, terrain: 'convencional', km: null, toll: null, ferryEur: null}); out.push(l); });
+      sc.legs = out;
+    }
+    const P = s.plan;
+    if (P?.stops?.length >= 2) {
+      s.customPlaces ||= [];
+      const ids = P.stops.map(x => {
+        let p = s.customPlaces.find(c => Math.abs(c.lat - x.lat) < 0.01 && Math.abs(c.lon - x.lon) < 0.01);
+        if (!p) { p = {id: 'U_' + uid(), name: x.name, country: x.country, lat: x.lat, lon: x.lon, type: 'usuario', region: ''}; s.customPlaces.push(p); }
+        return p.id;
+      });
+      s.live ||= {}; s.live.osrm ||= {};
+      const legs = ids.slice(1).map((b, i) => {
+        const g = P.legs?.[i];
+        if (g) s.live.osrm[`${ids[i]}>${b}`] ??= {...g, ...P.avoid && {avoid: P.avoid}, date: today()};
+        return {a: ids[i], b, terrain: 'convencional', km: null, toll: null, ferryEur: null};
+      });
+      (s.scenarios ||= []).push({id: uid(), name: `${P.stops[0].name} → ${P.stops.at(-1).name}`, notes: '', legs, days: {}, engine: P.engine || 'osrm', avoid: P.avoid || ''});
+    }
+    delete s.plan;
+    const st = s.settings;
+    if (st) for (const k of ['mapLayers', 'mapLayersAll']) if (Array.isArray(st[k])) st[k] = st[k].filter(n => n !== 'plan');
   }
 };
 
