@@ -18,6 +18,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Países › Lugares: «Ver en el mapa» enseña el lugar centrado; si no está en su sitio, arrastra el marcador y se corrige al soltarlo. Al corregir unas coordenadas se olvidan los km calculados de sus tramos. (PR 83)
 - Mapa › GPX: «→ Paradas» pone los puntos de un GPX o KML importado (o el inicio y el final de su traza) al final de tu ruta. (PR 83)
 
+## 2.157.0 · 2026-12-14
+- Las fotos de tickets y documentos ocupan un 25 % menos en el móvil: se guardan en binario y no como texto. Las que ya tenías se pasan solas la primera vez que las abres o haces una copia; la copia de seguridad «con fotos» no cambia. (PR 82)
+
 ## 2.156.0 · 2026-12-14
 - Ajustes › ☕ Apoya Viajar y su ayuda: texto retocado, «funciona sin conexión». (PR 81)
 

@@ -17,6 +17,8 @@ const write = (d, op) => new Promise((resolve, reject) => {
   t.oncomplete = () => resolve();
   t.onerror = t.onabort = () => reject(t.error || new Error('no se pudo guardar'));
 });
+/** true si se guarda en IndexedDB (admite Blob); false con el respaldo de localStorage (solo texto). */
+export const native = async () => !!(await open());
 export async function get(key) {
   try {
     const d = await open();
