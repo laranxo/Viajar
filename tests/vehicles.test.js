@@ -165,8 +165,9 @@ test('camión camper: se calcula como camión (ruta, peaje, talleres, ferri alto
   assert.equal(tollClass({...V, axles: 3}), 3);
   assert.equal(shopKind(V), 'camion');
   assert.equal(ferryClass(V), 'alto');
-  assert.ok(isAwd(V));
-  assert.ok(genericMaint('camper').tasks.some(t => t.id === 'diferenciales') && genericMaint('camper').tasks.some(t => t.id === 'celula'));
+  assert.ok(!isAwd(V), 'no es 4x4 salvo que lo digas');
+  assert.ok(isAwd({...V, awd: true}));
+  assert.ok(genericMaint('camper').tasks.some(t => t.id === 'celula'));
 });
 
 test('bicicleta: sin combustible, peajes, viñetas ni permiso; ruta, talleres y ferri de bici', () => {

@@ -66,7 +66,7 @@ export const GENERIC = {
 };
 GENERIC.autocaravana = GENERIC.furgoneta;
 GENERIC.todoterreno = [...CAR, ['diferenciales', 60000, null]];
-GENERIC.camper = [...GENERIC.todoterreno, ['celula', null, 12], ['gas', null, 24]];
+GENERIC.camper = GENERIC.furgoneta;
 GENERIC.bici = [['engrase', 300, null], ['cadenaBici', 3000, null], ['pastillas', 2000, null], ['neumaticos2', 500, null],
   ['radios', 1000, null], ['cables', null, 12], ['bujes', null, 12]];
 /** Plan orientativo de un tipo de vehículo (vacío si no hay, como el camión, que tiene el plan del manual Iveco). */
