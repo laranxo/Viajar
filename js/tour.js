@@ -2,11 +2,12 @@
 // Si un control no está en pantalla (p. ej. aún no hay paradas en el mapa), el paso se muestra centrado.
 // La burbuja va abajo (o arriba) y la página se desplaza para que el control quede a la vista: cabe en vertical y horizontal.
 import {reveal} from './fold.js';
+import {APP_NAME} from './util.js';
 
 /** Cada paso: tab (pestaña), sel (selector CSS del control, opcional), text. */
 export const TUTORIALS = {
   inicio: {title: 'Primeros pasos', steps: [
-    {tab: 'panel', text: 'Bienvenido a Xeito Overland. En 2 minutos verás cómo preparar un viaje: vehículo, ruta, combustible y presupuesto. Puedes salir cuando quieras con ✕.'},
+    {tab: 'panel', text: `Bienvenido a ${APP_NAME}. En 2 minutos verás cómo preparar un viaje: vehículo, ruta, combustible y presupuesto. Puedes salir cuando quieras con ✕.`},
     {tab: 'panel', sel: '#scnSel', text: 'Este es el escenario activo: una versión del viaje. Vienen 5 rutas base (4 del Norte de África y 1 por los Balcanes y Turquía); todo lo que ves se calcula para el escenario elegido aquí.'},
     {tab: 'vehiculo', sel: '[data-act=vehAdd]', text: 'Primero, el vehículo. El bus Xeito es solo un ejemplo: pulsa «＋ Añadir mi vehículo» y elige el tipo del tuyo. Puedes tener varios y elegir el activo arriba; «Duplicar» copia el actual para cambiar solo lo que difiera.'},
     {tab: 'vehiculo', sel: 'input[data-k=cons]', text: 'Consumo de referencia en carretera convencional, en litros cada 100 km. La app lo multiplica por el factor de cada tipo de vía.'},

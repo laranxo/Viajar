@@ -1,7 +1,7 @@
 // Crea un código de apoyo (js/apoyo.js) desde el ordenador. La clave privada NUNCA va al repositorio: se pasa su ruta.
 // Uso: node tools/apoyo.mjs /ruta/clave-autor-PRIVADA.json "Nombre" [pro AAAA-MM-DD]
 //   Sin más argumentos, código de apoyo (no caduca). Con «pro» y fecha, código de pago que vale hasta ese día.
-// Escribe el enlace que se manda a quien apoya. Lo mismo se hace en la app: Ajustes › Apoya Viajar, con la clave pegada.
+// Escribe el enlace que se manda a quien apoya. Lo mismo se hace en la app: Ajustes › Apoya Xeito Overland, con la clave pegada.
 import {readFileSync} from 'node:fs';
 import {signCode, verifyCode, codeLink} from '../js/apoyo.js';
 

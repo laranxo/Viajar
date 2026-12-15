@@ -23,16 +23,16 @@ test('la base trae el correo de sugerencias y la categoría de ideas del foro', 
 });
 
 test('el mensaje lleva tipo, de qué va, el texto y lo técnico', () => {
-  const m = compose({kind: 'dato', about: 'Marruecos · Gasóleo: 0.93 €/l', text: 'Ahora está a 1,05\nlo vi en Afriquia', tech: 'Viajar 1'});
-  assert.equal(m.subject, '[Viajar] Dato erróneo: Ahora está a 1,05');
-  assert.equal(m.body, 'Sobre: Marruecos · Gasóleo: 0.93 €/l\n\nAhora está a 1,05\nlo vi en Afriquia\n\n---\nViajar 1');
-  assert.equal(compose({kind: 'raro', text: ''}).subject, '[Viajar] Idea');
+  const m = compose({kind: 'dato', about: 'Marruecos · Gasóleo: 0.93 €/l', text: 'Ahora está a 1,05\nlo vi en Afriquia', tech: 'Xeito Overland 1'});
+  assert.equal(m.subject, '[Xeito Overland] Dato erróneo: Ahora está a 1,05');
+  assert.equal(m.body, 'Sobre: Marruecos · Gasóleo: 0.93 €/l\n\nAhora está a 1,05\nlo vi en Afriquia\n\n---\nXeito Overland 1');
+  assert.equal(compose({kind: 'raro', text: ''}).subject, '[Xeito Overland] Idea');
 });
 
 test('correo y tema del foro, con el texto codificado', () => {
   fresh();
   const m = compose({kind: 'idea', text: 'Modo noche & más?'});
-  assert.equal(mailUrl(m), 'mailto:viajar.overland@gmail.com?subject=%5BViajar%5D%20Idea%3A%20Modo%20noche%20%26%20m%C3%A1s%3F&body=Modo%20noche%20%26%20m%C3%A1s%3F');
+  assert.equal(mailUrl(m), 'mailto:viajar.overland@gmail.com?subject=%5BXeito%20Overland%5D%20Idea%3A%20Modo%20noche%20%26%20m%C3%A1s%3F&body=Modo%20noche%20%26%20m%C3%A1s%3F');
   const u = new URL(forumTopicUrl(m));
   assert.equal(u.origin + u.pathname, 'https://overlanders.discourse.group/new-topic');
   assert.equal(u.searchParams.get('category'), 'ideas-app-viajar');
@@ -60,7 +60,7 @@ test('sin correo ni foro en la base no sale el botón; con uno de los dos, sí',
 test('lo técnico: versión y, solo en fallos, los últimos errores', () => {
   fresh();
   logError(new Error('prueba de fallo'), 'test', false);
-  assert.match(techInfo('idea'), new RegExp(`Viajar ${VERSION.replace(/\./g, '\\.')} · navegador · pantalla panel`));
+  assert.match(techInfo('idea'), new RegExp(`Xeito Overland ${VERSION.replace(/\./g, '\\.')} · navegador · pantalla panel`));
   assert.doesNotMatch(techInfo('idea'), /prueba de fallo/);
   assert.match(techInfo('fallo'), /Últimos errores:\n.* test: prueba de fallo/);
 });
@@ -104,7 +104,7 @@ test('traducción: el mensaje lleva idioma, texto que se ve y su clave; la hoja 
   const {aboutTranslation} = await import('../js/feedback.js');
   assert.equal(aboutTranslation('fecha de salida'), 'Idioma es (Español) · texto actual «fecha de salida» · clave cal.start');
   assert.equal(aboutTranslation(''), 'Idioma es (Español)');
-  assert.equal(compose({kind: 'traduccion', about: aboutTranslation('Ahora no'), text: 'Más tarde'}).subject, '[Viajar] Traducción: Más tarde');
+  assert.equal(compose({kind: 'traduccion', about: aboutTranslation('Ahora no'), text: 'Más tarde'}).subject, '[Xeito Overland] Traducción: Más tarde');
   const tr = String(feedbackContent('traduccion')), idea = String(feedbackContent('idea'));
   assert.match(tr, /<div id="fb_tr" >/, 'campo del texto actual a la vista');
   assert.match(tr, /Cómo debería decir/);

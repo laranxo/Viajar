@@ -10,7 +10,7 @@ import {SERVICES, netState} from '../netlog.js';
 import {field, link, actionBar} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {SETTINGS} from '../valid.js';
-import {today, toast, download, shareFile, fmt, fdate, curName, regionName, list} from '../util.js';
+import {today, toast, download, shareFile, fmt, fdate, curName, regionName, list, APP_NAME} from '../util.js';
 import * as store from '../store.js';
 import {errorLog, clearErrors} from '../errors.js';
 import {STATE_VERSION, versionOf} from '../migrate.js';
@@ -40,7 +40,7 @@ const curOptions = () => [...new Set([...HOME_CURS, ...currencies()])].map(c => 
 const DEFAULTS = labels('set.def', ['defFuelEur', 'defFood', 'defCamp', 'defHotel', 'defOther']); // i18n: claves set.def.*
 /** Texto en negrita dentro de una frase traducida. */
 const b = s => html`<b>${s}</b>`;
-const SAFARI = 'Safari', APP = 'Xeito Overland'; // i18n: no (nombres propios)
+const SAFARI = 'Safari'; // i18n: no (nombre propio)
 
 export function view() {
   const st = S.settings;
@@ -85,7 +85,7 @@ export function view() {
       <p class="small muted">${t('set.andNote')}</p>`}</div>
   ${supportCard()}
   <h2 id="acerca">${t('set.about')} ${hq('ajustes.acerca')}</h2>
-  <div class="card"><p>${APP} <b>${VERSION}</b>${updateReady() ? th('set.newVer', {v: html`<b>${pendingVersion() || t('set.ready')}</b>`}) : ''}.</p>
+  <div class="card"><p>${APP_NAME} <b>${VERSION}</b>${updateReady() ? th('set.newVer', {v: html`<b>${pendingVersion() || t('set.ready')}</b>`}) : ''}.</p>
     <div class="row">${updateReady() ? html`<button class="pri" data-act="appUpdate">${t('set.appUpdate')}</button>` : ''}<button data-act="appCheck">${t('set.appCheck')}</button><button data-act="appNews">${t('news.title')}</button></div>
     <p class="small muted">${t('set.aboutNote')}</p>
     ${thanksLine()}

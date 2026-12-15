@@ -351,7 +351,7 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 .mc b{font-weight:600;font-size:11px;color:var(--mut)}
 .mc.l1{background:color-mix(in srgb,var(--warn) 25%,transparent)}
 .mc.l2{background:color-mix(in srgb,var(--bad) 28%,transparent)}
-/* Apoya Viajar (js/apoyoui.js): muestra de color de cada gama y línea ☕ al pie de cada pantalla, discreta y sin fijar */
+/* Apoya Xeito Overland (js/apoyoui.js): muestra de color de cada gama y línea ☕ al pie de cada pantalla, discreta y sin fijar */
 .seg .sw{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--sw);margin-right:5px;vertical-align:-.05em}
 .apoyo-pie{margin:24px 0 4px;text-align:center}
 .apoyo-pie button{margin-left:6px}

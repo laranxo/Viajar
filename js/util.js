@@ -1,6 +1,9 @@
 // Utilidades generales. Solo dependen de i18n.js (idioma de los formatos).
 import {locale, onLang, t} from './i18n.js';
 
+/** Nombre de la app que ve el usuario (nombre propio: no se traduce). Igual que app.name de locales y name de manifest.webmanifest. */
+export const APP_NAME = 'Xeito Overland'; // i18n: no
+
 export const $ = sel => document.querySelector(sel);
 
 /** Escapa texto para insertarlo en HTML. */
