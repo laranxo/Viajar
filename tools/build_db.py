@@ -543,13 +543,14 @@ forum = {"url":"https://overlanders.discourse.group","name":"Foro Overlanders","
                        "compraventa":{"slug":"compraventa-y-companeros","id":11,"name":"Compraventa y compañeros"},
                        "ideas":{"slug":"ideas-app-viajar","id":9,"name":"Ideas para la app y el foro"}},
          "tags":{"camion":["camiones","buses"],"autocaravana":["autocaravanas"],"furgoneta":["campers"],"caravana":["caravanas"],
-                 "todoterreno":["todoterrenos-4x4"],"coche":["coches"],"moto":["motos"]}}
+                 "todoterreno":["todoterrenos-4x4"],"coche":["coches"],"moto":["motos"],
+                 "camper":["camiones"],"bici":["bicicletas"]}}
 
 # ---------- Sugerencias y avisos de fallos («💡 Sugerir o avisar», js/feedback.js) ----------
 # Correo al que la app manda ideas, fallos y datos erróneos (además de la categoría «ideas» del foro). Vacío = solo foro.
 feedback = {"email":"viajar.overland@gmail.com"}
 
-db = {"meta":{"version":"2026-12-14.1","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-15.1","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"forum":forum,"feedback":feedback}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida

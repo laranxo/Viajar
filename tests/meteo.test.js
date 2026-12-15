@@ -54,7 +54,7 @@ test('viento de cara, de cola o de costado según el rumbo, y de dónde viene', 
 });
 
 test('las rachas avisan antes en vehículos altos, motos y caravanas, solo con viento de costado', () => {
-  assert.ok(exposed(BUS) && exposed({type: 'moto'}) && exposed({type: 'caravana', height: 2.6}) && !exposed(CAR));
+  assert.ok(exposed(BUS) && exposed({type: 'moto'}) && exposed({type: 'bici', height: 1.2}) && exposed({type: 'caravana', height: 2.6}) && !exposed(CAR));
   assert.deepEqual(gustLimits(BUS), [50, 70]);
   assert.deepEqual(gustLimits(BUS, false), [70, 90]);
   assert.deepEqual(gustLimits(CAR), [70, 90]);

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {fresh, scenario} from './helpers.mjs';
 import {S} from '../js/model.js';
 import {compute} from '../js/calc.js';
-import {tileOf, terrarium, TERRAIN, sampleLine, profileStats, reliefEffect, vehicleMass, climbSpeed, legRelief, reliefWarnings, reliefAhead, needsRelief, stepFor, MAX_POINTS, STEP_KM, BASE_M_KM} from '../js/relief.js';
+import {tileOf, terrarium, TERRAIN, sampleLine, profileStats, reliefEffect, vehicleMass, climbSpeed, legRelief, reliefWarnings, reliefAhead, needsRelief, BIKE_W, stepFor, MAX_POINTS, STEP_KM, BASE_M_KM} from '../js/relief.js';
 import {elevations, updateLegs, ELEVATION_LIMIT, png} from '../js/online.js';
 
 /** Perfil sintético: llano 10 km, sube 1.000 m en 10 km (10 %), baja 1.000 m en 12 km. Una altura cada 250 m. */
@@ -67,6 +67,17 @@ test('litros y horas de más: físicas, crecen con el peso y sin potencia no hay
   assert.equal(reliefEffect(st, {...V, power: null}).hours, null);
   near(climbSpeed(V, .08), 207 * 735.5 * .85 * .6 / (9000 * 9.81 * .092) * 3.6, 1e-9, 'velocidad en el 8 %');
   assert.equal(climbSpeed({...V, power: 2000}, .01), 60, 'nunca más que tu velocidad media');
+});
+
+test('en bici: el relieve no gasta litros pero sí horas (con BIKE_W vatios) y avisa desde el 8 %', () => {
+  const st = profileStats(PASS), B = {type: 'bici', mma: 130, speed: 15};
+  const E = reliefEffect(st, B);
+  assert.equal(E.liters, 0);
+  assert.ok(E.hours > 0, `horas de más: ${E.hours}`);
+  near(climbSpeed(B, .05), BIKE_W / (130 * 9.81 * .062) * 3.6, 1e-9, 'velocidad en el 5 %');
+  const legs = [{A: {name: 'A'}, B: {name: 'B'}, relief: {...st, maxUp: {grade: .09, at: 1}, descents: [], top: 500}}];
+  assert.equal(reliefWarnings(legs, B).length, 1);
+  assert.equal(reliefWarnings(legs, {type: 'coche', mma: 1900}).length, 0);
 });
 
 test('en la ruta: el perfil se lee en el sentido del tramo, suma litros, quita el factor montaña y avisa', () => {

@@ -9,7 +9,7 @@ import {maintWarnings} from './maint.js';
 import {docWarnings} from './docs.js';
 import {safetyWarnings} from './safety.js';
 import {supplyNeeds, supplyWarnings} from './supplies.js';
-import {fuelKey, vehicleWarnings, tollClass, ferryClass, FERRY_CLASSES, nightMix} from './vehicles.js';
+import {fuelKey, hasEngine, vehicleWarnings, tollClass, ferryClass, FERRY_CLASSES, nightMix} from './vehicles.js';
 import {ruleWarnings, vignette} from './rules.js';
 import {legRelief, reliefEffect, reliefWarnings, reliefTotals} from './relief.js';
 
@@ -107,7 +107,7 @@ export function fuelGaps(legs, stops) {
 export function compute(sc, hk = 'pro') {
   startTrace();
   const H = S.settings.hyp[hk] || {fuel: 1, life: 1, km: 1, extra: 0};
-  const V = S.vehicle, st = S.settings, occ = +V.occupants || 1;
+  const V = S.vehicle, st = S.settings, occ = +V.occupants || 1, engine = hasEngine(V);
   const warn = [], flags = new Set();
   const cost = Object.fromEntries(Object.keys(CATS).map(k => [k, 0]));
   const byCountry = {}, kmC = {}, litC = {};
@@ -123,20 +123,20 @@ export function compute(sc, hk = 'pro') {
     if (l.terrain === 'ferry') return ferryLeg(r, add, warn, flags, hk);
     // con perfil, la subida se calcula aparte: el factor fijo «montaña» la suponía, así que se usa el de convencional
     const rel = legRelief(l), f = rel && l.terrain === 'montana' ? V.factors.convencional : V.factors[l.terrain];
-    r.liters = km * V.cons / 100 * (f || 1) * (V.load || 1);
+    r.liters = engine ? km * V.cons / 100 * (f || 1) * (V.load || 1) : 0;
     if (rel) { r.relief = rel; r.climb = reliefEffect(rel, V); r.liters += r.climb.liters; }
     // un tramo que cruza frontera se reparte a medias entre los dos países
     const parts = A.country === B.country ? [[A.country, 1]] : [[A.country, .5], [B.country, .5]];
     parts.forEach(([c, p]) => { kmC[c] = (kmC[c] || 0) + km * p; litC[c] = (litC[c] || 0) + r.liters * p; });
     borderWarnings(A.country, B.country, warn);
     const t = l.toll != null && l.toll !== '' ? {cost: +l.toll, cur: 'EUR'} : findToll(l.a, l.b);
-    if (t) { r.toll = toEur(t.classes?.[tollClass(V) - 1] ?? t.cost, t.cur, A.country); add(A.country, 'peajes', r.toll); }
+    if (t && engine) { r.toll = toEur(t.classes?.[tollClass(V) - 1] ?? t.cost, t.cur, A.country); add(A.country, 'peajes', r.toll); }
     return r;
   }).filter(Boolean);
 
   /* Combustible */
-  const cap = sum(V.tanks), reserve = +V.reserve || 0, fuel0 = Math.min(+st.initialFuel || 0, cap);
-  const stops = legs.map(r => r.l.terrain === 'ferry' || r.A.fuel === false ? null : fuelEur(r.A, H.fuel));
+  const cap = engine ? sum(V.tanks) : 0, reserve = engine ? +V.reserve || 0 : 0, fuel0 = Math.min(+st.initialFuel || 0, cap);
+  const stops = legs.map(r => !engine || r.l.terrain === 'ferry' || r.A.fuel === false ? null : fuelEur(r.A, H.fuel));
   const fuelGap = fuelGaps(legs, stops);
   warn.push(...vehicleWarnings(V, legs, fuelGap));
   const usable = cap - reserve;

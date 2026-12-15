@@ -15,6 +15,7 @@ import {fmt, toast, here, haversine, fdate, month, list, days} from '../util.js'
 import {routeAhead} from '../geo.js';
 import {reliefAhead} from '../relief.js';
 import {eur} from '../money.js';
+import {hasEngine} from '../vehicles.js';
 import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow} from '../trip.js';
 import {sitesAhead, SITE_CATS} from '../sites.js';
 import {sitesOnRoute, siteFilters, siteRow, siteCats, siteKm, savedSites} from '../sitesui.js';
@@ -64,9 +65,10 @@ export function view() {
   const T = tripNow(R, i, fuel, usable, checklist(R.legs), due, W.km), L = T.leg;
   const st = stationFor(L.A), month = new Date().getMonth();
   const FS = {ok: 'info', justo: '', no: 'bad'}; // clase del aviso; texto en er.fuel.*
+  const engine = hasEngine(V); // en bici no hay litros, autonomía ni gasolineras
   return html`<h1>${t('nav.tab.enruta')}</h1>
   <div class="card mgrid">
-    <div><label for="tr_l">${t('er.litersNow')}</label><input id="tr_l" type="number" inputmode="numeric" data-ch="tripFuel" value="${real?.from === 'manual' && !real.used ? P.fuel : ''}" placeholder="${fmt(fuel)}"></div>
+    ${engine ? html`<div><label for="tr_l">${t('er.litersNow')}</label><input id="tr_l" type="number" inputmode="numeric" data-ch="tripFuel" value="${real?.from === 'manual' && !real.used ? P.fuel : ''}" placeholder="${fmt(fuel)}"></div>` : ''}
     <div><label for="tr_i">${t('er.iAm')}</label><select id="tr_i" data-ch="tripLeg">${options(R.legs.map((r, k) => [String(k), `${k + 1}. ${r.A.name}`]), String(i))}</select></div>
     <div class="btns"><button class="sm" data-act="tripMove" data-d="-1" ${i ? '' : 'disabled'}>◀ ${t('er.prev')}</button><button class="sm pri" data-act="tripMove" data-d="1" ${i < R.legs.length - 1 ? '' : 'disabled'}>${t('er.arrived')} ▶</button>${hq('enruta.donde')}</div>
   </div>
@@ -74,15 +76,15 @@ export function view() {
   ${odoNote(R, W)}
   <div class="kpis">
     ${kpi(fmt(T.km) + ' km', t('er.done', {km: fmt(T.left)}))}
-    ${kpi(T.range != null ? fmt(T.range) + ' km' : '—', t('er.range', {l: fmt(fuel)}))}
+    ${engine ? kpi(T.range != null ? fmt(T.range) + ' km' : '—', t('er.range', {l: fmt(fuel)})) : ''}
     ${hq('enruta.cifras', true)}
   </div>
-  <p class="small muted">${real ? real.from === 'lleno' ? t('er.l.full', {odo: fmt(real.odo)}) : t('er.l.manual') : t('er.l.plan')}${real?.used ? t('er.l.used', {l: fmt(real.used)}) : ''}.</p>
+  ${engine ? html`<p class="small muted">${real ? real.from === 'lleno' ? t('er.l.full', {odo: fmt(real.odo)}) : t('er.l.manual') : t('er.l.plan')}${real?.used ? t('er.l.used', {l: fmt(real.used)}) : ''}.</p>` : ''}
   <h2>${t('er.next', {name: L.B.name})} <span class="small muted">· ${cname(L.B.country)}</span> ${hq('enruta.siguiente')}</h2>
-  <p>${L.l.terrain === 'ferry' ? html`⛴ ${TERRAINS.ferry}${L.ferryEur ? ` · ${eur(L.ferryEur)}` : ''}` : html`${fmt(L.km)} km · ${TERRAINS[L.l.terrain]} · ${fmt(L.liters)} l${L.toll ? ` · ${t('er.toll', {v: eur(L.toll, 2, L.A.country)})}` : ''}${W.auto ? ` · ${t('er.left', {km: fmt(Math.max(0, kmBefore(R.legs, i + 1) - T.km))})}` : ''}`}</p>
+  <p>${L.l.terrain === 'ferry' ? html`⛴ ${TERRAINS.ferry}${L.ferryEur ? ` · ${eur(L.ferryEur)}` : ''}` : html`${fmt(L.km)} km · ${TERRAINS[L.l.terrain]}${engine ? ` · ${fmt(L.liters)} l` : ''}${L.toll ? ` · ${t('er.toll', {v: eur(L.toll, 2, L.A.country)})}` : ''}${W.auto ? ` · ${t('er.left', {km: fmt(Math.max(0, kmBefore(R.legs, i + 1) - T.km))})}` : ''}`}</p>
   ${reliefNext(R, i, W.km - kmBefore(R.legs, i))}
-  <h2>${t('er.fuel')} ${hq('enruta.combustible')}</h2>
-  ${T.fuelNext ? html`<div class="warn ${FS[T.fuelState] ?? ''}"><b>${FS[T.fuelState] != null ? t(`er.fuel.${T.fuelState}`) : ''}</b>. ${th('er.fuel.next', {name: html`<b>${T.fuelNext.name}</b>`, km: fmt(T.toFuel), l: fmt(T.need)})}</div>` : html`<p class="muted">${t('er.fuel.none')}</p>`}
+  ${!engine ? '' : html`<h2>${t('er.fuel')} ${hq('enruta.combustible')}</h2>
+  ${T.fuelNext ? html`<div class="warn ${FS[T.fuelState] ?? ''}"><b>${FS[T.fuelState] != null ? t(`er.fuel.${T.fuelState}`) : ''}</b>. ${th('er.fuel.next', {name: html`<b>${T.fuelNext.name}</b>`, km: fmt(T.toFuel), l: fmt(T.need)})}</div>` : html`<p class="muted">${t('er.fuel.none')}</p>`}`}
   ${nearSites(R, i, W.km - kmBefore(R.legs, i))}
   <h2>${t('er.border')} ${hq('enruta.frontera')}</h2>
   ${T.nextBorder ? html`<p>${T.nextBorder.via === 'ferri' ? '⛴' : '🛂'} ${cname(T.nextBorder.from)} → ${cname(T.nextBorder.to)} · ${T.nextBorder.A.name} → ${T.nextBorder.B.name} · ${t('er.border.at', {km: fmt(Math.max(0, kmBefore(R.legs, T.nextBorder.i) - T.km)), done: T.nextBorder.done, n: T.nextBorder.steps.length})} <a href="#fronteras">${t('er.see')}</a></p>` : html`<p class="muted">${t('er.border.none')}</p>`}

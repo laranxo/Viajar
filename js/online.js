@@ -26,8 +26,15 @@ const OVERPASS = ['https://overpass.private.coffee/api/interpreter', 'https://ma
 /** Zonas de suministro escaso donde se buscan gasolineras en OpenStreetMap. */
 const OSM_FUEL_MAX_DAYS = 30;
 const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
-/** OpenRouteService por perfil: camión (con medidas y peso) o turismo. */
-const ORS = p => `https://api.openrouteservice.org/v2/directions/driving-${p}/geojson`;
+/**
+ * OSRM de bici de FOSSGIS (el que usa openstreetmap.org): gratis y sin clave, como mucho una petición por segundo,
+ * con atribución a OpenStreetMap (routing.openstreetmap.de/about.html, consultado el 2026-12-15). El servidor de
+ * demostración de OSRM solo tiene coche.
+ */
+const OSRM_BIKE = 'https://routing.openstreetmap.de/routed-bike/route/v1/driving/';
+/** OpenRouteService por perfil (routeProfile): camión (con medidas y peso), turismo o bici. */
+const ORS = p => `https://api.openrouteservice.org/v2/directions/${p === 'bike' ? 'cycling-regular' : 'driving-' + p}/geojson`;
+const ORS_NAME = {hgv: 'ORS camión', car: 'ORS turismo', bike: 'ORS bici'};
 const NOMINATIM = 'https://nominatim.openstreetmap.org/';
 const POLITE_DELAY = 1100; // los servicios públicos piden como máximo una petición por segundo
 const AUTO_TRACE = 30; // tramos de la ruta recorrida que se trazan solos al abrir (el resto, con «Trazar por carretera»)
@@ -55,27 +62,28 @@ export async function updateFx() {
 export const AVOID = {'': 'Nada', autopistas: 'Autopistas', peajes: 'Peajes'};
 const AVOID_ORS = {autopistas: 'highways', peajes: 'tollways'}, AVOID_OSRM = {autopistas: 'motorway', peajes: 'toll'};
 /**
- * Ruta por carretera entre dos puntos: OpenRouteService si hay clave y se pide (camión con medidas y peso
- * o turismo, según el vehículo), si no OSRM coche. Con full, devuelve además la geometría completa («full», sin
+ * Ruta por carretera entre dos puntos: OpenRouteService si hay clave y se pide (camión con medidas y peso,
+ * turismo o bici, según el vehículo), si no OSRM coche (o bici). Con full, devuelve además la geometría completa («full», sin
  * guardar) para el perfil de altura: la que se guarda (geom) va reducida a 150 puntos.
  */
 export async function routePair(a, b, engine = 'osrm', avoid = '', full = false) {
-  const V = S.vehicle, hgv = routeProfile(V) === 'hgv';
+  const V = S.vehicle, prof = routeProfile(V), hgv = prof === 'hgv', bike = prof === 'bike';
+  if (bike) avoid = ''; // la ruta en bici ya no va por autopistas; los servicios de bici no admiten «evitar»
   const out = (km, s, coords, name) => ({km: Math.round(km / 1000), hours: +(s / 3600).toFixed(1), geom: thin(coords), engine: name, ...full && {full: coords}});
   if (engine === 'ors' && S.settings.orsKey) {
     const options = {...hgv && {vehicle_type: 'hgv', profile_params: {restrictions: {
       height: +V.height || 3.5, width: +V.width || 2.5, length: +V.length || 7.5, weight: (+V.mma || 12000) / 1000}}}, ...avoid && {avoid_features: [AVOID_ORS[avoid]]}};
     const body = {coordinates: [[a.lon, a.lat], [b.lon, b.lat]], ...Object.keys(options).length && {options}};
-    const r = await net('km', ORS(hgv ? 'hgv' : 'car'), {method: 'POST', headers: {'Authorization': S.settings.orsKey, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    const r = await net('km', ORS(prof), {method: 'POST', headers: {'Authorization': S.settings.orsKey, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
     if (!r.ok) throw new Error('OpenRouteService ' + r.status);
     const f = (await r.json()).features[0];
-    return out(f.properties.summary.distance, f.properties.summary.duration, f.geometry.coordinates, hgv ? 'ORS camión' : 'ORS turismo');
+    return out(f.properties.summary.distance, f.properties.summary.duration, f.geometry.coordinates, ORS_NAME[prof]);
   }
-  const r = await net('km', `${OSRM}${a.lon},${a.lat};${b.lon},${b.lat}?overview=${full ? 'full' : 'simplified'}&geometries=geojson${avoid ? '&exclude=' + AVOID_OSRM[avoid] : ''}`);
+  const r = await net('km', `${bike ? OSRM_BIKE : OSRM}${a.lon},${a.lat};${b.lon},${b.lat}?overview=${full ? 'full' : 'simplified'}&geometries=geojson${avoid ? '&exclude=' + AVOID_OSRM[avoid] : ''}`);
   if (!r.ok) throw new Error('OSRM ' + r.status);
   const route = (await r.json()).routes?.[0];
   if (!route) throw new Error('Sin ruta por carretera');
-  return out(route.distance, route.duration, route.geometry.coordinates, 'OSRM coche');
+  return out(route.distance, route.duration, route.geometry.coordinates, bike ? 'OSRM bici' : 'OSRM coche');
 }
 
 /** Error de una respuesta HTTP que no vale, con su código (429 = demasiadas peticiones). */
@@ -166,20 +174,25 @@ export async function elevations(points, onWait) {
  * Devuelve cuántos tramos tienen km reales nuevos.
  */
 export async function updateLegs(sc, onProgress, {retry = false, onWait} = {}) {
-  const day = today(), todo = sc.legs.filter(l => needsRelief(l, cachedRoute(l), day, retry));
+  const day = today(), bike = routeProfile(S.vehicle) === 'bike';
+  // un trazado de coche no vale para la bici ni al revés: se vuelve a pedir entero
+  const otherMode = r => !!r && /bici/.test(r.engine || '') !== bike;
+  const todo = sc.legs.filter(l => otherMode(cachedRoute(l)) || needsRelief(l, cachedRoute(l), day, retry));
   let n = 0, k = 0;
   for (const l of todo) {
     const A = place(l.a), B = place(l.b); if (!A || !B) continue;
-    const old = cachedRoute(l), engine = old?.engine?.startsWith('ORS') ? 'ors' : 'osrm';
+    // un tramo que ya tiene trazado se repite igual; uno nuevo, con el motor y lo que se evita del escenario
+    const cached = cachedRoute(l), old = otherMode(cached) ? null : cached;
+    const engine = old ? (old.engine?.startsWith('ORS') ? 'ors' : 'osrm') : sc.engine || 'osrm', avoid = (old ? old.avoid : sc.avoid) || '';
     try {
-      const {full, ...route} = await routePair(A, B, engine, old?.avoid || '', true);
+      const {full, ...route} = await routePair(A, B, engine, avoid, true);
       let relief;
       try {
         const step = stepFor(route.km), {points, km} = sampleLine(full, step);
         relief = {...await elevations(points, onWait), step, km, date: day};
       } catch (e) { relief = {failed: day, why: e.message}; }
       // un tramo que ya tenía km conserva su trazado y sus km (y los sitios útiles ya descargados para él): solo gana el perfil
-      if (old) old.relief = relief; else S.live.osrm[legKey(l)] = {...route, date: day, relief};
+      if (old) old.relief = relief; else S.live.osrm[legKey(l)] = {...route, date: day, relief, ...avoid && {avoid}};
       if (!old) n++;
       onProgress?.(++k, todo.length);
     } catch { /* tramo sin ruta (p. ej. pista) */ }
@@ -281,9 +294,10 @@ const SHOP_QUERIES = {
   camion: 'nwr(area.a)["shop"="truck_repair"];nwr(area.a)["shop"="truck"];nwr(area.a)[~"^(name|brand|operator)$"~"iveco",i];' +
     'nwr(area.a)["shop"="car_parts"]["name"~"truck|camion|poids|kamion|tır|φορτηγ|شاحن",i];',
   coche: 'nwr(area.a)["shop"="car_repair"];nwr(area.a)["shop"="car_parts"];nwr(area.a)["shop"="tyres"];',
-  moto: 'nwr(area.a)["shop"="motorcycle_repair"];nwr(area.a)["shop"="motorcycle"];'
+  moto: 'nwr(area.a)["shop"="motorcycle_repair"];nwr(area.a)["shop"="motorcycle"];',
+  bici: 'nwr(area.a)["shop"="bicycle"];nwr(area.a)["service:bicycle:repair"="yes"];'
 };
-/** Talleres y tiendas de recambios para el vehículo activo (de camión, coche o moto) en OpenStreetMap, en un país. */
+/** Talleres y tiendas de recambios para el vehículo activo (de camión, coche, moto o bici) en OpenStreetMap, en un país. */
 export async function updateOsmShops(country) {
   const kind = shopKind(S.vehicle);
   const q = `[out:json][timeout:120];area["ISO3166-1"="${country}"][admin_level=2]->.a;(${SHOP_QUERIES[kind]});out center tags 400;`;
