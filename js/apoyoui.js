@@ -1,4 +1,4 @@
-// Interfaz de «Apoya Viajar» (js/apoyo.js): línea ☕ al pie de cada pantalla, bloque de Ajustes con la donación y
+// Interfaz de «Apoya Xeito Overland» (js/apoyo.js): línea ☕ al pie de cada pantalla, bloque de Ajustes con la donación y
 // el código de apoyo, gamas de colores de Apariencia, «Gracias a» de Acerca de y el enlace #apoyo=código.
 // Sin ventanas que salten solas: la donación solo se ofrece en esa línea discreta (fija por decisión de Manu) y en Ajustes.
 import {html} from './html.js';
@@ -28,7 +28,7 @@ export function colorsSeg() {
   return html`<div class="seg" role="group" aria-label="${t('theme.colors.title')}">${COLORS.map(c => html`<button data-act="colors" data-v="${c.id}" aria-pressed="${c.id === cur}"><span class="sw" style="--sw:light-dark(${c.claro},${c.oscuro})"></span>${c.label}</button>`)}</div>`;
 }
 
-/** Bloque «☕ Apoya Viajar» de Ajustes. */
+/** Bloque «☕ Apoya Xeito Overland» de Ajustes. */
 export function supportCard() {
   const p = supporter();
   return html`<h2 id="apoyo">☕ ${t('apoyo.title')} ${hq('ajustes.apoyo')}</h2>

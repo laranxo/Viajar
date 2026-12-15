@@ -11,7 +11,7 @@ import {VERSION, isInstalled} from './install.js';
 import {errorLog} from './errors.js';
 import {forumUrl} from './forum.js';
 import {showPanel} from './panel.js';
-import {toast} from './util.js';
+import {toast, APP_NAME} from './util.js';
 import {t, getLang, LANGS, findKeys} from './i18n.js';
 
 /** Tipos de mensaje; su nombre en pantalla es fb.kind.<tipo>. */
@@ -42,7 +42,7 @@ export const feedbackLine = (about = '') => {
 /** Lo técnico que ayuda a entender el mensaje: versión, pantalla, navegador y, si algo falla, los últimos errores. */
 export function techInfo(kind) {
   const screen = (globalThis.location?.hash || '').slice(1) || 'panel';
-  const lines = [`Viajar ${VERSION} · ${isInstalled() ? 'app instalada' : 'navegador'} · pantalla ${screen}`, // i18n: no
+  const lines = [`${APP_NAME} ${VERSION} · ${isInstalled() ? 'app instalada' : 'navegador'} · pantalla ${screen}`, // i18n: no
     `Navegador: ${globalThis.navigator?.userAgent || '—'}`, // i18n: no
     `Idioma de la app ${getLang()} · del móvil ${globalThis.navigator?.language || '—'} · pantalla ${globalThis.innerWidth || '?'}×${globalThis.innerHeight || '?'}`]; // i18n: no
   const errs = kind === 'fallo' ? errorLog().slice(-5) : [];
@@ -50,10 +50,13 @@ export function techInfo(kind) {
   return lines.join('\n');
 }
 
+/** Etiqueta al principio del asunto, para reconocer los mensajes de la app en el correo. */
+const TAG = `[${APP_NAME}] `;
+
 /** Asunto y cuerpo del mensaje. */
 export function compose({kind, about = '', text = '', tech = ''}) {
   const first = (text.trim().split('\n')[0] || about || '').slice(0, 70);
-  const subject = `[Viajar] ${SUBJECT[kind] || SUBJECT.idea}${first ? ': ' + first : ''}`;
+  const subject = `${TAG}${SUBJECT[kind] || SUBJECT.idea}${first ? ': ' + first : ''}`;
   const body = [about && `Sobre: ${about}`, text.trim(), tech && `---\n${tech}`].filter(Boolean).join('\n\n'); // i18n: no
   return {subject, body};
 }
@@ -70,7 +73,7 @@ export function forumTopicUrl(m) {
   if (!slug) return '';
   const body = m.body.length > FORUM_MAX ? m.body.slice(0, FORUM_MAX) + '…' : m.body;
   // Discourse pide al menos 15 caracteres en el título
-  const title = m.subject.replace(/^\[Viajar\] /, '').padEnd(15, '.');
+  const title = (m.subject.startsWith(TAG) ? m.subject.slice(TAG.length) : m.subject).padEnd(15, '.');
   return `${forumUrl()}/new-topic?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}&category=${encodeURIComponent(slug)}`;
 }
 

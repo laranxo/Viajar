@@ -1,4 +1,4 @@
-// Apoya Viajar (js/apoyo.js): el código de apoyo se comprueba en el móvil con la firma del autor, sin conexión.
+// Apoya Xeito Overland (js/apoyo.js): el código de apoyo se comprueba en el móvil con la firma del autor, sin conexión.
 // La clave privada no está en el repositorio: estas pruebas firman con una clave de prueba generada aquí, y el código
 // de tests/fixtures/codigo-apoyo.txt está firmado con la de verdad (nombre «Prueba», solo colores).
 import test from 'node:test';

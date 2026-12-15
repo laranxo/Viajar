@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.160.0 · 2026-12-15
+- La app se llama «Xeito Overland» en todas partes: bajo el icono del móvil (antes «Overland»), en Ajustes › ☕ Apoya Xeito Overland y en las sugerencias que envías (antes «Viajar»). La dirección web sigue siendo laranxo.github.io/Viajar. (PR 86)
+
 ## 2.158.1 · 2026-12-15
 - Ida y vuelta más clara: en la lista de paradas, el lugar que se repite a la vuelta dice «otra vez, como la 1», y en el mapa lleva un solo número con las dos vueltas («1·13») en vez de dos números uno encima del otro. Al moverlo, se corrige en las dos. (PR 84)
 - Arreglado: en el móvil la página se movía a los lados. El menú ⋯ de las paradas era más ancho que la pantalla y la ensanchaba; ahora cabe y nada puede ensanchar la página. (PR 84)

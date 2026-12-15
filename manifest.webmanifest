@@ -1,6 +1,6 @@
 {
  "name": "Xeito Overland",
- "short_name": "Overland",
+ "short_name": "Xeito Overland",
  "description": "Planificador overland offline: rutas, combustible, presupuesto y gastos.",
  "start_url": "./#panel",
  "scope": "./",
