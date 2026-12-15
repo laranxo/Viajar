@@ -58,8 +58,8 @@ const URL0 = `http://localhost:${server.address().port}/`;
 const browser = await engine.launch();
 console.log('Navegador:', ENGINE, browser.version());
 const page = await browser.newPage({viewport: {width: 400, height: 850}, serviceWorkers: 'block'});
-// sin red exterior: las pruebas no dependen de servicios de terceros
-await page.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0), r => r.abort());
+// sin red exterior: las pruebas no dependen de servicios de terceros (WebKit también pasa por aquí las blob: de las fotos)
+await page.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0) && u.protocol !== 'blob:', r => r.abort());
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 const go = async hash => { await page.goto(URL0 + '#' + hash); await page.waitForTimeout(500); };
