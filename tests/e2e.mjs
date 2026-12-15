@@ -1271,6 +1271,8 @@ try {
     assert.ok(k, 'renombrada');
     await page.click(`[data-act=catHide][data-k=${k}]`); await page.waitForTimeout(300);
     assert.ok((await st()).hiddenCats.includes(k), 'oculta');
+    assert.ok(await page.locator(`[data-act=catHide][data-k=${k}]`).isVisible(), 'el bloque sigue abierto al repintar: no salta arriba de Ajustes');
+    assert.ok(await page.evaluate(() => scrollY > 0), 'se queda en las partidas');
     await go('gastos');
     assert.equal(await page.locator(`#e_cat option[value=${k}]`).count(), 0, 'oculta: no sale al apuntar');
     await go('ajustes');

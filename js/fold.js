@@ -40,8 +40,14 @@ export function foldParts(btn, root) {
   return {head, body};
 }
 
-/** ¿Está abierto el bloque? Lo que eligió el usuario manda; si no eligió, abierto salvo los de FOLDED. */
-const isOpen = (key, id) => S.settings.folds?.[key] ?? !FOLDED.includes(id);
+/** Bloques abiertos por un enlace o un tutorial (reveal) en la pantalla a la vista: siguen abiertos al repintarla (al
+ *  ocultar una partida, por ejemplo), sin recordarlo; se olvidan al cambiar de pantalla. */
+const revealed = new Set();
+let revealedOn = null;
+
+/** ¿Está abierto el bloque? Lo que eligió el usuario manda; si no eligió, abierto si se abrió por un enlace o no es
+ *  de FOLDED. */
+const isOpen = (key, id) => S.settings.folds?.[key] ?? (revealed.has(key) || !FOLDED.includes(id));
 
 function show(b, open) {
   b.head.classList.toggle('fold-open', open);
@@ -58,6 +64,7 @@ const blocks = new WeakMap();
  * bloque entero (también tocando el título). El «?» sigue a la vista con el bloque plegado.
  */
 export function foldBlocks(root, screen) {
+  if (revealedOn !== screen) { revealed.clear(); revealedOn = screen; }
   const seen = {};
   for (const q of root.querySelectorAll('.hq[data-hq]')) {
     const id = q.dataset.hq;
@@ -114,11 +121,12 @@ export function toggleAll() {
   syncAll();
 }
 
-/** Abre, solo en pantalla y sin recordarlo, el bloque plegado donde está un elemento (enlaces y tutoriales). */
+/** Abre, sin recordarlo, el bloque plegado donde está un elemento (enlaces y tutoriales); sigue abierto al repintar
+ *  la misma pantalla, para que lo que se toque dentro no lo vuelva a plegar y mande arriba. */
 export function reveal(el) {
   for (let n = el; n && n !== document.body; n = n.parentElement) {
     const b = blocks.get(n) || (n.classList.contains('fold-off') && blocks.get(headOf(n)));
-    if (b && !opened(b)) { show(b, true); syncAll(); return true; }
+    if (b && !opened(b)) { show(b, true); revealed.add(b.key); syncAll(); return true; }
   }
   return false;
 }
