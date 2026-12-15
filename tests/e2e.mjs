@@ -1154,6 +1154,51 @@ try {
     assert.ok(q.lon > p.lon && q.lat < p.lat, `se movió al sureste: ${q.lat}, ${q.lon}`);
   });
 
+  await ok('Mapa: tocar para salir o llegar, arrastrar paradas y el «+» de un tramo, mover con el centro y pantalla completa', async () => {
+    await page.route('https://nominatim.openstreetmap.org/**', r => r.abort());
+    const ids = () => page.evaluate(async () => (await import('./js/route.js')).stopsOf((await import('./js/model.js')).scn()));
+    await page.evaluate(async () => { const M = await import('./js/model.js'); M.scn().legs = [{a: 'TNM', b: 'RAK', terrain: 'convencional', km: null, toll: null, ferryEur: null}]; });
+    await go('mapa'); await page.waitForTimeout(1200);
+    const box = async sel => { const l = page.locator(sel).first(); await l.evaluate(e => e.scrollIntoView({block: 'center'})); return l.boundingBox(); };
+    // tocar el mapa: «Salir de aquí» pone el punto como salida
+    const m = await box('#lmap');
+    await page.mouse.click(m.x + m.width / 2, m.y + 60); await page.waitForTimeout(300);
+    await page.click('.leaflet-popup [data-act=stopAdd][data-w=start]'); await page.waitForTimeout(600);
+    let L = await ids();
+    assert.equal(L.length, 3); assert.match(L[0], /^U_/, 'nueva salida');
+    // arrastrar el «+» del tramo 2 mete una parada entre la 2 y la 3
+    const pl = page.locator('.legplus'); const n = await pl.count(); const pb = await pl.nth(n - 1).boundingBox();
+    await page.mouse.move(pb.x + pb.width / 2, pb.y + pb.height / 2); await page.mouse.down();
+    await page.mouse.move(pb.x + 40, pb.y + 40, {steps: 6}); await page.mouse.up(); await page.waitForTimeout(800);
+    L = await ids();
+    assert.equal(L.length, 4, 'una parada más'); assert.deepEqual([L[1], L[3]], ['TNM', 'RAK']);
+    // arrastrar un número la cambia por el punto donde se suelta (el primero que se ve dentro del mapa)
+    await page.locator('#lmap').evaluate(e => e.scrollIntoView({block: 'center'}));
+    const [k, sb] = await page.evaluate(() => { const M = document.querySelector('#lmap').getBoundingClientRect();
+      for (const e of document.querySelectorAll('.stopnum')) { const r = e.getBoundingClientRect(); if (r.y > M.y + 40 && r.bottom < M.bottom - 40 && r.x > M.x + 40 && r.right < M.right - 60) return [+e.textContent - 1, {x: r.x, y: r.y, width: r.width, height: r.height}]; }
+      return [-1, null]; });
+    assert.ok(sb, 'algún número a la vista');
+    const before = L[k];
+    await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2); await page.mouse.down();
+    await page.mouse.move(sb.x + 50, sb.y + 50, {steps: 6}); await page.mouse.up(); await page.waitForTimeout(800);
+    L = await ids();
+    assert.equal(L.length, 4); assert.notEqual(L[k], before, `la parada ${k + 1} se ha movido`);
+    // mover con el centro: la parada 1 al centro del mapa
+    const s1 = page.locator('.stopnum', {hasText: /^1$/}); await s1.click(); await page.waitForTimeout(200);
+    await page.click('.leaflet-popup [data-act=moveStart]'); await page.waitForTimeout(800);
+    assert.ok(await page.locator('.xhair').isVisible(), 'sale la cruz');
+    await page.click('[data-act=moveHere]'); await page.waitForTimeout(800);
+    assert.notEqual((await ids())[0], L[0], 'la salida está ahora en el centro');
+    // pantalla completa con la hoja de paradas
+    await page.click('.mapfull-btn'); await page.waitForTimeout(800);
+    assert.ok(await page.locator('.mapfull #lmap').isVisible());
+    await page.click('.mapfull .sheet > summary'); await page.waitForTimeout(200);
+    assert.equal(await page.locator('.mapfull .sheet .stoplist .stop').count(), 4);
+    await page.click('.mapfull-btn'); await page.waitForTimeout(600);
+    assert.equal(await page.locator('.mapfull').count(), 0);
+    await page.unroute('https://nominatim.openstreetmap.org/**');
+  });
+
   await ok('partidas: «✎ Partidas» lleva a Ajustes; crear, renombrar, ocultar y fusionar', async () => {
     await go('gastos');
     await page.click('[data-act=goCats]'); await page.waitForTimeout(400);

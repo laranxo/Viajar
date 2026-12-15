@@ -166,9 +166,12 @@ export function doubt(d) {
 export const val = id => { const d = datum(id); return d && d.status !== 'pendiente' ? d.value : null; };
 export const allPlaces = () => DB.places.concat(S.customPlaces);
 export const place = id => allPlaces().find(p => p.id === id);
-/** Lugar en esas coordenadas (a menos de ~1 km) o, si no hay, uno tuyo nuevo con ese nombre y país. Devuelve el lugar. */
-export function ensurePlace({name, country, lat, lon}) {
-  let p = allPlaces().find(x => Math.abs(x.lat - lat) < 0.01 && Math.abs(x.lon - lon) < 0.01);
+/**
+ * Lugar en esas coordenadas (a menos de tol grados: 0,01 ≈ 1 km) o, si no hay, uno tuyo nuevo con ese nombre y país.
+ * Devuelve el lugar.
+ */
+export function ensurePlace({name, country, lat, lon}, tol = 0.01) {
+  let p = allPlaces().find(x => Math.abs(x.lat - lat) < tol && Math.abs(x.lon - lon) < tol);
   if (!p) { p = {id: 'U_' + uid(), name, country, lat, lon, type: 'usuario', region: ''}; S.customPlaces.push(p); }
   return p;
 }

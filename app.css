@@ -371,3 +371,18 @@ details.smenu{position:relative}details.smenu>summary{list-style:none}details.sm
 details.smenu .menu{position:absolute;inset-inline-end:0;top:100%;z-index:20;display:grid;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px #0003;white-space:nowrap}
 .addstop .row{margin-top:6px;align-items:center}.routebar{align-items:flex-end}.routebar .btns>button{flex:0 0 auto;min-width:36px}
 .stoplist .leg label{display:grid;gap:2px;font-size:12px;color:var(--mut)}.stoplist .leg .row{gap:8px;align-items:flex-start}
+/* Mapa: paradas que se arrastran, «+» de cada tramo, mover con el centro y pantalla completa con la hoja de paradas */
+.mapbox{position:relative}
+.legplus{display:grid!important;place-items:center;border-radius:10px;background:var(--card);color:var(--acc);border:2px solid var(--acc);font-weight:700;line-height:1;box-shadow:0 1px 3px #0005}
+.stopnum{cursor:grab}
+.xhair{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:500;pointer-events:none;
+  background:linear-gradient(var(--bad),var(--bad)) center/2px 100% no-repeat,linear-gradient(var(--bad),var(--bad)) center/100% 2px no-repeat}
+.movebar{position:absolute;inset:8px 8px auto 56px;z-index:600;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px #0003;font-size:14px}
+.mapfull-btn{width:34px;height:34px;padding:0;font-size:18px;background:#fff;color:#222;cursor:pointer}
+.mapfull{position:fixed;inset:0;z-index:1200;background:var(--bg)}
+.mapfull #lmap{height:100%;border-radius:0;border:0}
+.mapfull .movebar{top:calc(8px + env(safe-area-inset-top))}
+.mapfull .sheet{position:absolute;inset:auto 0 0;z-index:700;max-height:60vh;overflow:auto;background:var(--bg);border-radius:14px 14px 0 0;box-shadow:0 -4px 16px #0004;padding:0 10px calc(10px + env(safe-area-inset-bottom))}
+.mapfull .sheet>summary{position:sticky;top:0;z-index:1;padding:10px 4px;font-weight:700;cursor:pointer;background:var(--bg);text-align:center}
+body.mapfull-on{overflow:hidden}
+body.mapfull-on #jump{display:none}

@@ -14,7 +14,7 @@ import {getWorld, loadWorld} from '../mapsvg.js';
 import {twoFingerOptions, twoFingerHint} from '../twofinger.js';
 import {actionBar} from '../components.js';
 import {on, commit, commitData, render} from '../events.js';
-import {addStopForm, routeBar, stopsList, addButton} from '../stopsui.js';
+import {addStopForm, routeBar, stopsList, addButton, addButtons, legSummary, legFields, movePoint, insertPoint} from '../stopsui.js';
 import {stopsOf} from '../route.js';
 import {logNet} from '../netlog.js';
 import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer} from '../basemap.js';
@@ -39,12 +39,23 @@ const baseName = id => t(`map.base.${id}`), layerName = id => t(`map.layer.${id}
 const COLORS = {real: '#b5179e', route: '#c4621d', ferry: '#2b6cb0', open: '#2e7d4f', closed: '#b3261e', refuel: '#e8a23a', user: '#0f766e', city: '#2b2a26'};
 
 let map = null;
+/** Mapa a pantalla completa (con la hoja de paradas), parada que se mueve con el centro del mapa y último encuadre. */
+let full = false, moving = null, lastView = null;
+
+/** Lo que va encima del mapa: la barra de «mover con el centro» y su cruz. */
+const moveBar = () => moving == null ? '' : html`<div class="movebar">${t('stops.moveHint', {n: moving + 1})}
+  <span class="btns"><button class="sm pri" data-act="moveHere">${t('stops.moveHere')}</button><button class="sm" data-act="moveCancel">${t('u.cancel')}</button></span></div><div class="xhair" aria-hidden="true"></div>`;
+
+/** Pantalla completa: solo el mapa y, abajo, la hoja con «Añadir parada» y las paradas. */
+const fullView = () => html`<div class="mapfull"><div id="lmap"></div>${moveBar()}
+  <details class="sheet" ${stopsOf(scn()).length ? '' : 'open'}><summary>${t('stops.title')} (${stopsOf(scn()).length})</summary>${addStopForm()}${routeBar()}${stopsList()}</details></div>`;
 
 export function view() {
+  if (full) return fullView();
   return html`<h1>${t('map.title')}</h1>
   ${addStopForm()}
   <p class="small muted">${t('map.search.note')} ${hq('mapa.buscar')}</p>
-  <div id="lmap"></div>
+  <div class="mapbox"><div id="lmap"></div>${moveBar()}</div>
   <p class="small">${['route', 'ferry', 'open', 'closed', 'refuel', 'real'].map(k => html`<span class="lg" style="background:${COLORS[k]}"></span>${t(`map.legend.${k}`)} `)} ${hq('mapa.leyenda')} ${hq('mapa.mapa')}</p>
   ${sitesCard()}
   <h2>${t('stops.title')} ${hq('mapa.paradas')}</h2>
@@ -105,14 +116,25 @@ function buildLayers(L) {
   drawSavedZones(L, offline);
   fuelPoints().forEach(p => stations.addLayer(dot(L, p.lat, p.lon, p.diesel === 'sí' ? COLORS.refuel : '#8a8577', 5) // i18n: no (dato de la base)
     .bindPopup(html`<b>⛽ ${p.name}</b><br>${t('map.diesel', {v: p.diesel})}${p.approx ? ' · ' + t('map.approx') : ''}<br>${p.notes}<br><span class="small">${p.source_name} (${p.consulted})</span>`.toString())));
+  const sc = scn();
   R.legs.forEach(r => {
-    const o = cachedRoute(r.l), ferry = r.l.terrain === 'ferry';
-    route.addLayer(L.polyline(o?.geom ? toLatLng(o.geom) : [[r.A.lat, r.A.lon], [r.B.lat, r.B.lon]], {color: ferry ? COLORS.ferry : COLORS.route, weight: 4, dashArray: ferry || !o ? '6 6' : null})
-      .bindTooltip(`${r.A.name} → ${r.B.name} · ${fmt(r.km)} km`));
+    const o = cachedRoute(r.l), ferry = r.l.terrain === 'ferry', line = o?.geom ? toLatLng(o.geom) : [[r.A.lat, r.A.lon], [r.B.lat, r.B.lon]];
+    // tocar el tramo abre su ficha, que se edita ahí mismo (los mismos campos que en Ruta)
+    route.addLayer(L.polyline(line, {color: ferry ? COLORS.ferry : COLORS.route, weight: 5, dashArray: ferry || !o ? '6 6' : null})
+      .bindPopup(String(html`<div data-i="${r.i}"><b>${r.i + 1} → ${r.i + 2}. ${r.A.name} → ${r.B.name}</b><br>${legSummary(r.l, r)}${legFields(r.l, r)}</div>`)));
+    if (ferry) return;
+    // «+» en mitad del tramo: se arrastra para meter una parada ahí
+    const mid = line.length > 2 ? line[Math.floor(line.length / 2)] : [(r.A.lat + r.B.lat) / 2, (r.A.lon + r.B.lon) / 2];
+    route.addLayer(L.marker(mid, {draggable: true, title: t('stops.plus'), icon: L.divIcon({className: 'legplus', html: '+', iconSize: [20, 20]})})
+      .on('dragend', e => { const {lat, lng} = e.target.getLatLng(); return insertPoint(r.i + 1, lat, lng); })); // i18n: no (evento de Leaflet)
   });
-  // paradas numeradas de la ruta
-  stopsOf(scn()).forEach((id, i) => { const p = place(id); if (p) route.addLayer(L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'stopnum', html: String(i + 1), iconSize: [22, 22]})})
-    .bindPopup(popupPlace(p, false))); });
+  // paradas numeradas: se arrastran para moverlas; su ficha permite moverlas con el centro del mapa o quitarlas
+  stopsOf(sc).forEach((id, i) => {
+    const p = place(id); if (!p) return;
+    route.addLayer(L.marker([p.lat, p.lon], {draggable: true, zIndexOffset: 500, icon: L.divIcon({className: 'stopnum', html: String(i + 1), iconSize: [24, 24]})})
+      .bindPopup(`<div data-s="${i}">${popupPlace(p, false)}<br><button class="sm" data-act="moveStart">${esc(t('stops.moveCenter'))}</button> <button class="sm" data-act="stopDel">${esc(t('stops.del'))}</button></div>`)
+      .on('dragend', e => { const {lat, lng} = e.target.getLatLng(); return movePoint(i, lat, lng); })); // i18n: no (evento de Leaflet)
+  });
   allPlaces().forEach(p => places.addLayer(dot(L, p.lat, p.lon, p.type === 'puerto' ? COLORS.ferry : p.type === 'frontera' ? COLORS.open : COLORS.city, p.type === 'frontera' ? 6 : 5).bindPopup(popupPlace(p))));
   DB.ferries.forEach(f => {
     const a = place(f.from), b = place(f.to); if (!a || !b) return;
@@ -193,17 +215,24 @@ export async function after() {
   map.on('baselayerchange', e => { S.settings.mapBase = Object.keys(bases).find(id => bases[id] === e.layer) || null; save(); });
   map.on('overlayadd overlayremove', () => { S.settings.mapLayers = LAYERS.filter(n => map.hasLayer(layers[n])); S.settings.mapLayersAll = LAYERS; save(); }); // i18n: no (eventos)
   const group = (...names) => L.featureGroup(names.flatMap(n => layers[n].getLayers())).getBounds();
-  let bounds = mapFocus.track ? group(TRACK_LAYER) : group(LAYERS[0], LAYERS[1]);
+  let bounds = mapFocus.track ? group(TRACK_LAYER) : group(LAYERS[0]);
   if (!bounds.isValid()) bounds = group(TRACK_LAYER); // sin escenario ni plan: la ruta recorrida
   mapFocus.track = false;
   const focus = place(mapFocus.place); mapFocus.place = null;
   if (focus) map.setView([focus.lat, focus.lon], 13); // «Ver en el mapa» de un lugar: centrado y con su ficha abierta
+  else if (lastView) map.setView(lastView.c, lastView.z); // repintado tras un cambio: el mismo encuadre
   else if (bounds.isValid()) map.fitBounds(bounds, {padding: [20, 20]}); else map.setView([30, 2], 4);
   if (focus) placeMarker(L, focus);
-  map.on('click', e => {
+  map.on('moveend', () => { lastView = {c: map.getCenter(), z: map.getZoom()}; }); // i18n: no (evento de Leaflet)
+  // tocar (o mantener pulsado) el mapa: salir, parada o llegar aquí
+  map.on('click contextmenu', e => { // i18n: no (eventos de Leaflet)
     const lat = +e.latlng.lat.toFixed(5), lon = +e.latlng.lng.toFixed(5);
-    L.popup().setLatLng(e.latlng).setContent(`<b>${lat}, ${lon}</b><br>${addButton({lat, lon, name: '', country: ''})}<br><a href="${geoUrl({lat, lon})}">${esc(t('map.openOsmAnd'))}</a>`).openOn(map);
+    L.popup().setLatLng(e.latlng).setContent(`<b>${lat}, ${lon}</b><br>${addButtons({lat, lon})}<br><a href="${geoUrl({lat, lon})}">${esc(t('map.openOsmAnd'))}</a>`).openOn(map);
   });
+  // pantalla completa
+  const Full = L.Control.extend({onAdd: () => { const b = L.DomUtil.create('button', 'leaflet-bar mapfull-btn'); b.type = 'button'; b.dataset.act = 'mapFull'; // i18n: no (clases CSS)
+    b.textContent = full ? '✕' : '⛶'; b.title = b.ariaLabel = full ? t('map.fullExit') : t('map.full'); return b; }});
+  new Full({position: 'topleft'}).addTo(map);
 }
 /** Marcador del lugar de «Ver en el mapa»: se arrastra para corregir sus coordenadas, que se guardan al soltarlo. */
 function placeMarker(L, p) {
@@ -261,9 +290,13 @@ async function fillZones() {
       <button class="sm ${on ? '' : 'pri'}" data-act="${on ? 'zoneDel' : 'zoneSave'}" data-z="${z.zone}">${on ? t('map.zone.remove') : t('map.zone.save')}</button></li>`; })}`);
 }
 
-export function leave() { map?.remove(); map = null; }
+export function leave() { map?.remove(); map = null; full = false; moving = null; lastView = null; document.body.classList.remove('mapfull-on'); }
 
 /* ---------- Acciones ---------- */
+on('click', 'mapFull', () => { full = !full; document.body.classList.toggle('mapfull-on', full); render(); });
+on('click', 'moveStart', el => { moving = +el.closest('[data-s]').dataset.s; map?.closePopup(); render(); });
+on('click', 'moveCancel', () => { moving = null; render(); });
+on('click', 'moveHere', () => { const i = moving, c = map.getCenter(); moving = null; return movePoint(i, c.lat, c.lng); });
 on('click', 'gpxScenario', () => {
   const sc = scn(), R = compute(sc), lines = [], pts = [], seen = new Set();
   R.legs.forEach(r => {

@@ -10,7 +10,7 @@ import {updateLegs, findPlaces, reverseGeocode, AVOID} from './online.js';
 import {options, actionBar} from './components.js';
 import {on, commit, render} from './events.js';
 import {$, esc, toast, fmt, days} from './util.js';
-import {stopsOf, editStops, rememberLegs, insertStop, removeStop, moveStop, reverseStops, roundTrip, trimBefore, trimAfter, optimizeStops,
+import {stopsOf, editStops, rememberLegs, insertStop, removeStop, replaceStop, moveStop, reverseStops, roundTrip, trimBefore, trimAfter, optimizeStops,
   undo, redo, canUndo, canRedo} from './route.js';
 import {mapFocus} from './track.js';
 
@@ -47,7 +47,7 @@ export function routeBar(sc = scn()) {
 }
 
 /** Resumen de un tramo para su línea plegada: km, tipo de vía, peaje o ferri, noches. */
-function legSummary(l, r) {
+export function legSummary(l, r) {
   const k = legKm(l), ferry = l.terrain === 'ferry';
   return [ferry ? TERRAINS.ferry : `${fmt(k.km)} km${k.src === 'estimado' ? ' ≈' : ''} · ${TERRAINS[l.terrain] || l.terrain}`,
     ferry && r.ferryEur ? `${fmt(r.ferryEur)} €` : !ferry && r.toll ? t('stops.toll', {v: fmt(r.toll)}) : '',
@@ -55,7 +55,7 @@ function legSummary(l, r) {
 }
 
 /** Los datos de un tramo: tipo de vía, km, peaje o ferri y noches en la llegada. */
-function legFields(l, r) {
+export function legFields(l, r) {
   const k = legKm(l), ferry = l.terrain === 'ferry';
   return html`<div class="row">
     <div><label>${t('ruta.type')}<select data-f="terrain" data-ch="leg">${options(Object.entries(TERRAINS), l.terrain)}</select></label></div>
@@ -84,7 +84,9 @@ export function stopsList(sc = scn()) {
 /* ---------- Añadir ---------- */
 
 /** «Añadir a la ruta» en el globo de cualquier punto del mapa (lugar, sitio útil, punto importado o tocado). */
-export const addButton = p => `<button class="sm" data-act="stopAdd" data-lat="${p.lat}" data-lon="${p.lon}" data-n="${esc(p.name || '')}" data-c="${esc(p.country || '')}">${esc(t('map.addStop'))}</button>`;
+export const addButton = (p, w = '', label = t('map.addStop')) => `<button class="sm" data-act="stopAdd" data-lat="${p.lat}" data-lon="${p.lon}" data-n="${esc(p.name || '')}" data-c="${esc(p.country || '')}"${w ? ` data-w="${w}"` : ''}>${esc(label)}</button>`;
+/** Los tres de un punto tocado en el mapa: salir de aquí, parada aquí (donde menos alargue) y llegar aquí. */
+export const addButtons = p => [['start', t('stops.from')], ['best', t('stops.via')], ['end', t('stops.to')]].map(([w, l]) => addButton(p, w, l)).join(' ');
 
 /** Mete un lugar en la ruta del escenario activo donde toque y lo dice. */
 export function addToRoute(p, at = where) {
@@ -97,18 +99,38 @@ export function addToRoute(p, at = where) {
 }
 
 /**
- * Un punto (coordenadas y, si se sabe, nombre y país) a la ruta: con conexión busca su nombre y país en OpenStreetMap;
- * sin ella, el país del lugar conocido más cercano. Solo países que tiene la app.
+ * Lugar para un punto (coordenadas y, si se sabe, nombre y país): con conexión busca su nombre y país en OpenStreetMap;
+ * sin ella, el país del lugar conocido más cercano. Solo países que tiene la app (si no, avisa y devuelve null).
  */
-export async function addPoint(lat, lon, name = '', cc = '', at = where) {
+export async function pointPlace(lat, lon, name = '', cc = '', tol = 0.01) {
   if (!name || !DB.countries[cc]) {
     let r = {cc: nearestCountry(lat, lon), name: ''};
     if (navigator.onLine) { try { r = await reverseGeocode(lat, lon); } catch { /* respaldo sin conexión */ } }
     name ||= r.name || `${fmt(lat, 4)}, ${fmt(lon, 4)}`;
     cc = DB.countries[cc] ? cc : r.cc;
   }
-  if (!DB.countries[cc]) return toast(t('ruta.place.noCountry', {name, c: cname(cc)}));
-  return addToRoute(ensurePlace({name: name.split(',')[0], country: cc, lat: +(+lat).toFixed(5), lon: +(+lon).toFixed(5)}), at);
+  if (!DB.countries[cc]) { toast(t('ruta.place.noCountry', {name, c: cname(cc)})); return null; }
+  return ensurePlace({name: name.split(',')[0], country: cc, lat: +(+lat).toFixed(5), lon: +(+lon).toFixed(5)}, tol);
+}
+/** Un punto a la ruta, donde toque. */
+export async function addPoint(lat, lon, name = '', cc = '', at = where) {
+  const p = await pointPlace(lat, lon, name, cc);
+  return p && addToRoute(p, at);
+}
+/** Al soltar en el mapa, el sitio exacto: solo se reutiliza un lugar a menos de ~100 m (no la ciudad de al lado). */
+const EXACT = 0.001;
+/** Mete una parada en la posición i con el lugar de ese punto (arrastrar el «+» de un tramo en el mapa). */
+export async function insertPoint(i, lat, lon) {
+  const p = await pointPlace(lat, lon, '', '', EXACT);
+  return p ? addToRoute(p, i) : commit();
+}
+/** Cambia la parada i por el lugar de ese punto (arrastrar su número en el mapa o «mover con el centro»). */
+export async function movePoint(i, lat, lon) {
+  const p = await pointPlace(lat, lon, '', '', EXACT);
+  if (!p) return commit(); // vuelve a su sitio
+  editStops(scn(), ids => replaceStop(ids, i, p.id));
+  toast(t('stops.moved', {n: i + 1, name: p.name}));
+  return commit();
 }
 
 on('change', 'stopWhere', el => { where = el.value; });
@@ -129,7 +151,7 @@ on('click', 'stopHere', () => {
   navigator.geolocation.getCurrentPosition(p => addPoint(p.coords.latitude, p.coords.longitude), () => toast(t('stops.noGps')), {enableHighAccuracy: true, timeout: 20000});
 });
 // toca un punto del mapa, un lugar, un sitio útil o un punto importado: «Añadir a la ruta»
-on('click', 'stopAdd', el => addPoint(+el.dataset.lat, +el.dataset.lon, el.dataset.n, el.dataset.c));
+on('click', 'stopAdd', el => addPoint(+el.dataset.lat, +el.dataset.lon, el.dataset.n, el.dataset.c, el.dataset.w || where));
 
 /* ---------- Cambiar ---------- */
 
