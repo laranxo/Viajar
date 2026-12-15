@@ -361,7 +361,7 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 .stoplist .stop .nm{flex:1;min-width:0;overflow-wrap:anywhere}
 .stoplist .stop .btns{flex:none;flex-wrap:nowrap;align-items:center}
 .stoplist .num,.stopnum{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--acc);color:var(--on-acc);font-size:12px;font-weight:700}
-.stopnum{border:2px solid #fff;box-shadow:0 1px 3px #0006}
+.stopnum{border:2px solid #fff;box-shadow:0 1px 3px #0006;white-space:nowrap}
 .stoplist .drag{cursor:grab;touch-action:none;user-select:none;color:var(--mut);font-size:18px;padding:4px 2px}
 .stoplist .dragging{opacity:.5}.stoplist .drop{outline:2px dashed var(--acc)}
 .stoplist .leg{margin:0 0 0 30px;padding:2px 0 2px 12px;border-inline-start:3px solid var(--acc);font-size:14px}

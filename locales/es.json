@@ -365,6 +365,8 @@
   "stops.optimize": "Ordenar las paradas para hacer menos km",
   "stops.up": "Subir parada",
   "stops.del": "Quitar parada",
+  "stops.delN": "Quitar la {n}",
+  "stops.again": "otra vez, como la {n}",
   "stops.more": "Más",
   "stops.trimBefore": "Quitar las de antes",
   "stops.trimAfter": "Quitar las de después",

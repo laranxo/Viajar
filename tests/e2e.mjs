@@ -1207,6 +1207,11 @@ try {
     assert.equal(await page.locator('.mapfull .sheet .stoplist .stop').count(), 4);
     await page.click('.mapfull-btn'); await page.waitForTimeout(600);
     assert.equal(await page.locator('.mapfull').count(), 0);
+    // ida y vuelta: el lugar que se repite lleva un solo número con sus dos vueltas, y en la lista «otra vez, como la 1»
+    await page.evaluate(async () => { const M = await import('./js/model.js'), R = await import('./js/route.js'); R.setStops(M.scn(), ['TNM', 'RAK', 'TNM']); });
+    await go('ruta'); await go('mapa'); await page.waitForTimeout(800);
+    assert.deepEqual(await page.locator('.stopnum').allTextContents(), ['1·3', '2']);
+    assert.match(await page.locator('main .stoplist .stop').nth(2).textContent(), /como la 1/);
     await page.unroute('https://nominatim.openstreetmap.org/**');
     await restore();
   });
