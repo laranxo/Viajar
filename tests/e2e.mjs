@@ -853,6 +853,7 @@ try {
     await go('vehiculo');
     await page.click('[data-act=vehAdd]'); await page.click('[data-act=vehNew][data-k=camper]'); await page.waitForTimeout(300);
     assert.equal(await page.inputValue('#vehType'), 'camper');
+    assert.match(await page.textContent('label[for=vehAwd]'), /no según el tipo/, 'el camión camper no es 4x4 salvo que lo elijas');
     assert.match(await page.textContent('main'), /Ruta calculada como camión/);
     assert.equal(await page.inputValue('input[data-ch=tanks]'), '200');
     await page.selectOption('#vehSel', 'v1'); await page.waitForTimeout(300);
