@@ -9,6 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.161.2 · 2026-12-15
+- Datos que faltaban, con su fuente: comida y camping en España, Francia, Portugal y Andorra; comida en Kosovo; dónde dormir en Libia (hotel básico, no hay campings); precio del seguro de frontera en Bosnia, Serbia, Montenegro, Macedonia del Norte, Albania y Turquía; y concesionarios Iveco en Eslovenia, Croacia, Bosnia, Albania y Macedonia del Norte. Lo que no es seguro lleva «Dato dudoso». Llegan solos al abrir la app con conexión. (PR ?)
 - Un solo «?» en cada sitio: en Papeles, Presupuesto, Mapa y Ayuda completa salían dos juntos y ahora uno solo explica todo el bloque. (PR 90)
 
 ## 2.161.1 · 2026-12-15

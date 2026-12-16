@@ -590,6 +590,22 @@ test('recambios Iveco: cada ficha tiene fuente con URL y los 6 países del Norte
   }
 });
 
+test('datos: comida, camping, seguro fronterizo y Iveco sin huecos en los 22 países, y lo inseguro avisa', () => {
+  const ids = Object.keys(DB.countries);
+  const val = id => DB.data.find(d => d.id === id);
+  const casa = ['ES', 'FR', 'PT', 'AD'];  // sin resumen Iveco: red de casa (mira «Buscar en OpenStreetMap»)
+  for (const c of ids) for (const k of ['vida.comida_pp_dia', 'vida.camping_noche', 'mantenimiento.iveco']) {
+    if (k === 'mantenimiento.iveco' && casa.includes(c)) continue;
+    const x = val(`${c}.${k}`);
+    assert.ok(x && x.value != null && x.url, `${c}.${k}`);
+  }
+  for (const c of ['BA', 'RS', 'ME', 'MK', 'AL', 'TR', 'XK']) assert.ok(val(`${c}.seguros.coste`).value > 0, c);
+  // fuentes viejas, de intermediarios o que no cuadran: «Dato dudoso»
+  for (const id of ['BA.seguros.coste', 'RS.seguros.coste', 'ME.seguros.coste', 'TR.seguros.coste', 'LY.vida.camping_noche',
+    'XK.vida.comida_pp_dia', 'AD.vida.comida_pp_dia', 'ME.mantenimiento.iveco', 'XK.mantenimiento.iveco']) assert.ok(doubt(val(id)), id);
+  for (const c of ['SI', 'HR', 'BA', 'AL', 'MK']) assert.ok(DB.workshops.some(w => w.country === c && w.kind === 'oficial'), c);
+});
+
 test('talleres de OpenStreetMap: tipo, Iveco y enlace', async () => {
   const {parseOsmShops} = await import('../js/online.js');
   const w = parseOsmShops({elements: [
