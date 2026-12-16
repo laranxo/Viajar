@@ -8,7 +8,8 @@ import {expenseCats, incomeCats, kindOfCat, catName} from '../cats.js';
 import {catsLink} from '../catsui.js';
 import {realConsumption} from '../consumo.js';
 import {compute} from '../calc.js';
-import {addExpense} from './gastos.js';
+import {addExpense, payerFields, payerOf} from './gastos.js';
+import {peopleOf} from '../split.js';
 import {calcCard} from '../fxcalc.js';
 import {compress} from '../photos.js';
 import {kpi, options, countryOptions, fullOptions} from '../components.js';
@@ -49,6 +50,7 @@ export function view() {
       <div><label for="q_cur">${t('hoy.cur')}</label><select id="q_cur" data-ch="conv" data-conv="cur">${options(currencies().map(c => [c, c]), cur)}</select></div>
     </div>
     <div class="convline"><span class="small" data-conv="out" aria-live="polite"></span><button type="button" class="sm" data-act="calcFrom">🧮 ${t('hoy.calcBtn')}</button></div>
+    ${peopleOf(J).length > 1 ? html`<div class="row">${payerFields('q', peopleOf(J), entriesOf(J.id))}</div>` : ''}
     <div class="wide-field"><label for="q_n">${t('hoy.noteOpt')}</label><input id="q_n" placeholder="${t('hoy.noteEg')}"></div>
     <div class="btns"><label class="btn" for="q_photo">📷 ${t('hoy.ticket')}${photo ? ' ✓' : ''}</label><input type="file" id="q_photo" accept="image/*" capture="environment" data-ch="hoyPhoto" hidden>
       <label class="btn"><input type="checkbox" id="q_loc"> 📍 ${t('hoy.locHere')}</label></div>
@@ -133,7 +135,7 @@ on('submit', 'quick', async (form, e) => {
   if ($('#q_loc').checked && !pos) toast(t('hoy.locFail'));
   await addExpense({date, country: $('#q_c').value, city: $('#q_city').value.trim(), cat, amount, cur, rate: +$('#q_rate').value || null,
     ...(fuel ? {liters: +$('#q_l').value || null, odo: +$('#q_odo').value || null, full: $('#q_full').value === '1', terrain: $('#q_ter').value} : {}),
-    pay: $('#q_pay').value, notes: $('#q_n').value.trim(), pos}, photo);
+    pay: $('#q_pay').value, notes: $('#q_n').value.trim(), pos, ...payerOf('q')}, photo);
   photo = null;
   const kind = kindOfCat(S.settings, cat), v = {v: `${fmt(amount, 2)} ${cur}`, cat: catName({cat, kind}, S.settings)};
   toast(kind === 'ingreso' ? t('hoy.addedInc', v) : t('hoy.addedExp', v));
