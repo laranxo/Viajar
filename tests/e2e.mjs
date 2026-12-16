@@ -57,7 +57,8 @@ const URL0 = `http://localhost:${server.address().port}/`;
 
 const browser = await engine.launch();
 console.log('Navegador:', ENGINE, browser.version());
-const page = await browser.newPage({viewport: {width: 400, height: 850}, serviceWorkers: 'block'});
+// el móvil en español: la app sale en el idioma del móvil y las pruebas leen los textos en español
+const page = await browser.newPage({viewport: {width: 400, height: 850}, serviceWorkers: 'block', locale: 'es-ES'});
 // sin red exterior: las pruebas no dependen de servicios de terceros (WebKit también pasa por aquí las blob: de las fotos)
 await page.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0) && u.protocol !== 'blob:', r => r.abort());
 const errors = [];
@@ -800,6 +801,32 @@ try {
     await page.unroute(overpass);
   });
 
+  await ok('compartir el plan desde el Panel con la hoja de compartir del móvil', async () => {
+    await go('panel');
+    await page.evaluate(() => { navigator.share = async d => { window.__shared = d; }; });
+    await page.click('[data-act=sharePlan]'); await page.waitForTimeout(300);
+    const d = await page.evaluate(() => window.__shared);
+    assert.match(d.text, /^🧭 /);
+    assert.match(d.text, /Paradas:\n1\. /);
+    assert.match(d.text, /Presupuesto probable: /);
+    assert.match(d.text, /Plan hecho con Xeito Overland: http/);
+  });
+
+  await ok('lista de equipaje en Papeles: sugerencias, marcar, añadir y quitar', async () => {
+    await go('papeles');
+    assert.match(await page.textContent('main'), /Equipaje/);
+    const grp = page.locator('main details.task:has-text("Ropa")');
+    await grp.locator('summary').click();
+    await grp.locator('input[type=checkbox]').first().check(); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /1 de \d+ preparados/);
+    await page.locator('main details.task:has-text("Ropa") input[name=name]').fill('Bañador');
+    await page.locator('main details.task:has-text("Ropa") form button').click(); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main details.task:has-text("Ropa")'), /Bañador/);
+    await page.locator('main details.task:has-text("Ropa") [data-act=packDel]').last().click(); await page.waitForTimeout(300);
+    assert.doesNotMatch(await page.textContent('main'), /Bañador/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
+  });
+
   await ok('importar el CSV de iOverlander: solo en el móvil, con los sitios de la ruta', async () => {
     await go('mapa');
     const A = await page.evaluate(async () => { const m = await import('./js/model.js'), c = await import('./js/calc.js'); return c.compute(m.scn()).legs.find(r => r.l.terrain !== 'ferry').A; });
@@ -818,6 +845,25 @@ try {
     await go('mapa');
     await page.click('#ioverlander summary'); await page.click('[data-act=ioDel]'); await page.waitForTimeout(300);
     assert.doesNotMatch(await page.textContent('main'), /Playa IO/);
+  });
+
+  await ok('mis sitios: ☆ guarda un sitio con nota y sigue aunque se quiten los importados', async () => {
+    await go('mapa');
+    const A = await page.evaluate(async () => { const m = await import('./js/model.js'), c = await import('./js/calc.js'); return c.compute(m.scn()).legs.find(r => r.l.terrain !== 'ferry').A; });
+    await page.setInputFiles('#ioIn', {name: 'fav.csv', mimeType: 'text/csv', buffer: Buffer.from(`Name,Category,Latitude,Longitude\nFuente Fav,Water,${A.lat},${A.lon + 0.005}`)});
+    await page.waitForTimeout(400);
+    await page.locator('main li:has-text("Fuente Fav") [data-act=siteFav]').first().dispatchEvent('click'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('#missitios summary'), /Mis sitios \(1\)/);
+    await page.click('#missitios summary');
+    await page.fill('#missitios [data-ch=siteFavNote]', 'grifo detrás'); await page.dispatchEvent('#missitios [data-ch=siteFavNote]', 'change'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /★ grifo detrás/);
+    page.once('dialog', d => d.accept());
+    await page.click('#ioverlander summary'); await page.click('[data-act=ioDel]'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /Fuente Fav/, 'sigue en la lista aunque ya no esté importado');
+    await page.click('#missitios summary').catch(() => {});
+    await page.locator('#missitios [data-act=siteFav]').first().click(); await page.waitForTimeout(300);
+    assert.doesNotMatch(await page.textContent('main'), /Fuente Fav/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
   });
 
   await ok('tiempo en las próximas paradas y franja de viento y tormentas con Open-Meteo, guardados sin conexión', async () => {
@@ -963,7 +1009,7 @@ try {
 
   await ok('versión nueva: pregunta antes de actualizar, «Buscar actualizaciones» y sin conexión', async () => {
     // contexto aparte con service worker (el resto de pruebas lo bloquea)
-    const ctx = await browser.newContext({viewport: {width: 400, height: 850}});
+    const ctx = await browser.newContext({viewport: {width: 400, height: 850}, locale: 'es-ES'});
     const p = await ctx.newPage();
     await p.route(u => !u.href.startsWith(URL0), r => r.abort());
     const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -1009,7 +1055,7 @@ try {
 
   await ok('iPhone: botón «Instalar app» lleva a los pasos de Safari; instalada no sale', async () => {
     const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
-    const ctx = await browser.newContext({viewport: {width: 390, height: 844}, userAgent: UA, serviceWorkers: 'block'});
+    const ctx = await browser.newContext({viewport: {width: 390, height: 844}, userAgent: UA, serviceWorkers: 'block', locale: 'es-ES'});
     const p = await ctx.newPage();
     await p.route(u => !u.href.startsWith(URL0), r => r.abort());
     const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -1367,7 +1413,7 @@ try {
 
   await ok('mapa en el móvil: un dedo desplaza la página y dos mueven el mapa', async () => {
     if (ENGINE !== 'chromium') return; // los toques con varios dedos se simulan con el protocolo de Chromium
-    const ctx = await browser.newContext({viewport: {width: 400, height: 850}, isMobile: true, hasTouch: true, serviceWorkers: 'block'});
+    const ctx = await browser.newContext({viewport: {width: 400, height: 850}, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'es-ES'});
     const p = await ctx.newPage();
     await p.route(u => !u.href.startsWith(URL0), r => r.abort());
     p.on('pageerror', e => errors.push(e.message));

@@ -8,6 +8,19 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.168.0 · 2026-12-16
+- La app ya está en inglés y en francés, además de en español. Sale en el idioma del móvil y se cambia en Ajustes › Idioma y apariencia. Los datos de los países (notas, trámites, fuentes) siguen en español por ahora; los nombres de los países salen en el idioma elegido. (PR 98)
+
+## 2.166.0 · 2026-12-16
+- «📤 Compartir el plan» en el Panel: manda por WhatsApp, correo o SMS un resumen del escenario activo con las fechas, los km, el vehículo, las paradas en orden, los países con sus días y el presupuesto probable. Sin conexión o sin hoja de compartir, lo copia para pegarlo. (PR 96)
+
+## 2.165.0 · 2026-12-16
+- ★ Mis sitios: toca ☆ en un sitio útil (lista o mapa) para guardarlo con tu nota. Sale más grande en el mapa, con tu nota en las listas, y se conserva aunque cambies la ruta, vuelvas a descargar o quites los de iOverlander. Están en Mapa › Sitios útiles › «★ Mis sitios». (PR 95)
+
+## 2.164.0 · 2026-12-16
+- Lista de equipaje en Papeles: lo que llevar, por grupos, con sugerencias según tu vehículo y tu ruta (en bici o moto, parches; con pistas, eslinga y pala; con arena, planchas; fuera de Europa, potabilizadora, repelente y adaptador de enchufe). Marca lo que ya llevas, quita y añade lo tuyo; «Desmarcar todo» la prepara para el siguiente viaje. (PR 94)
+- La ayuda del Mapa explica cómo importar los sitios de iOverlander. (PR 94)
+
 ## 2.163.0 · 2026-12-16
 - Preparación para otros idiomas terminada: todos los textos de la app (avisos, sitios útiles, conexiones, tutoriales, foro, errores, la Guía, la Ayuda completa y cada «?») salen ya del archivo de textos, listo para traducirlo. En español se ven igual. (PR 93)
 - 🌐 Sugerir una traducción: si el mismo texto sale en una pantalla y en su ayuda, el mensaje lleva los dos sitios para corregirlo en todos. (PR 93)

@@ -9,7 +9,7 @@ import {feedbackLine} from './feedback.js';
  *  están en locales/: hq.<pantalla>.<clave>.t (título), .what (qué es) y .use (cómo se usa). */
 const KEYS = {
   app: ['secciones', 'pestanas', 'escenario', 'instalar', 'cabecera', 'sugerir', 'flechas', 'hq', 'aviso', 'estados'],
-  panel: ['cifras', 'mapa', 'dinero', 'avisos'],
+  panel: ['cifras', 'compartir', 'mapa', 'dinero', 'avisos'],
   mapa: ['buscar', 'mapa', 'sitios', 'paradas', 'propio', 'zonas', 'gpx'],
   ruta: ['nombre', 'paradas', 'relieve', 'etapas', 'dias'],
   calendario: ['salida', 'fechas', 'clima', 'epoca', 'temporadas'],
@@ -18,7 +18,7 @@ const KEYS = {
   enruta: ['viento', 'donde', 'cifras', 'siguiente', 'combustible', 'sitios', 'frontera', 'mantenimiento', 'tiempo', 'clima'],
   diario: ['diario', 'cifras', 'graficos', 'paises', 'dias', 'recorrida', 'exportar', 'compartir'],
   fronteras: ['lista'],
-  papeles: ['lista', 'margen'],
+  papeles: ['lista', 'margen', 'equipaje'],
   presupuesto: ['cifras', 'hipotesis', 'parametros', 'paises', 'garantias', 'avisos', 'fuentes'],
   gastos: ['cifras', 'apuntar', 'repostaje', 'calc', 'partidas', 'real', 'apuntes', 'importar'],
   vehiculo: ['activo', 'tipo', 'datos', 'noches', 'factores'],

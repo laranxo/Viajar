@@ -14,11 +14,20 @@ import {t} from './i18n.js';
 export const savedSites = () => S.live.osmSites || null;
 /** Sitios importados de iOverlander ({files, items}) o null: solo en este móvil. */
 export const ioSites = () => S.ioSites?.items?.length ? S.ioSites : null;
-/** Todos los sitios: los de OpenStreetMap y los importados (la misma lista mientras no cambie ninguno de los dos). */
+/** Mis sitios (★): {id: {s: copia del sitio, note, date}}. La copia hace que sigan aunque cambie la descarga. */
+export const favs = () => S.siteFavs || {};
+export const isFav = id => !!favs()[id];
+/**
+ * Todos los sitios: los de OpenStreetMap, los importados y los míos que ya no estén en ninguno de los dos
+ * (la misma lista mientras no cambie nada).
+ */
 let both = null;
 export function allSites() {
-  const a = savedSites()?.items || [], b = ioSites()?.items || [];
-  if (both?.a !== a || both.b !== b) both = {a, b, out: b.length ? a.concat(b) : a};
+  const a = savedSites()?.items || [], b = ioSites()?.items || [], f = favs(), fk = Object.keys(f).join();
+  if (both?.a !== a || both.b !== b || both.fk !== fk) {
+    const have = new Set([...a, ...b].map(x => x.id)), extra = Object.values(f).map(x => x.s).filter(x => !have.has(x.id));
+    both = {a, b, fk, out: b.length || extra.length ? a.concat(b, extra) : a};
+  }
   return both.out;
 }
 export const siteCats = () => S.settings.siteCats || [];
@@ -60,19 +69,25 @@ function age(s) {
 
 /** Ficha en una lista: km desde el inicio del tramo o, con ahead, desde donde estás; y desvío desde la ruta. */
 export function siteRow({p: s, off}, km, ahead = false) {
-  const c = SITE_CATS[s.cat], {lim, text} = siteFacts(s);
+  const c = SITE_CATS[s.cat], {lim, text} = siteFacts(s), note = favs()[s.id]?.note;
   return html`<li><span>${c.icon} <b>${siteName(s)}</b> <span class="small muted">· ${!ahead ? `km ${fmt(km)}` : km > 0.5 ? t('site.ahead', {km: fmt(km)}) : t('site.here')}${off >= 1 ? t('site.detour', {km: fmt(off)}) : ''}</span>
     ${text ? html`<br><span class="small">${text}</span>` : ''}
+    ${note ? html`<br><span class="small">★ ${note}</span>` : ''}
     ${lim.length ? html`<br><span class="small bad">${t('site.noFit', {why: lim.join(', ')})}</span>` : ''}</span>
-    <span class="btns"><a class="btn sm" href="${geoUrl(s)}" aria-label="${t('site.openApp')}">📍</a>${siteUrl(s) ? link(siteUrl(s), raw('<span class="small">OSM</span>')) : ''}<button class="sm" data-act="siteClosed" data-id="${s.id}" aria-label="${t('site.markClosed')}">✕</button></span></li>`;
+    <span class="btns">${favBtn(s)}<a class="btn sm" href="${geoUrl(s)}" aria-label="${t('site.openApp')}">📍</a>${siteUrl(s) ? link(siteUrl(s), raw('<span class="small">OSM</span>')) : ''}<button class="sm" data-act="siteClosed" data-id="${s.id}" aria-label="${t('site.markClosed')}">✕</button></span></li>`;
 }
+
+/** ★ para guardar el sitio en «Mis sitios» o quitarlo. */
+const favBtn = s => html`<button class="sm${isFav(s.id) ? ' on' : ''}" data-act="siteFav" data-id="${s.id}" aria-pressed="${String(isFav(s.id))}" aria-label="${t(isFav(s.id) ? 'fav.remove' : 'fav.add')}">${isFav(s.id) ? '★' : '☆'}</button>`;
 
 /** Ventana del mapa (HTML como texto para Leaflet). */
 export function sitePopup(s) {
   const c = SITE_CATS[s.cat], {lim, text} = siteFacts(s);
   return `<b>${c.icon} ${esc(siteName(s))}</b>${text ? `<br>${esc(text)}` : ''}${lim.length ? `<br><b>${esc(t('site.noFit', {why: lim.join(', ')}))}</b>` : ''}` +
     `${s.phone ? `<br>☎ <a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${esc(s.phone)}</a>` : ''}` +
+    (favs()[s.id]?.note ? `<br>★ ${esc(favs()[s.id].note)}` : '') +
     `<br><a href="${geoUrl(s)}">${esc(t('map.openApp'))}</a> · <a href="#" data-act="siteClosed" data-id="${esc(s.id)}">${esc(t('site.markClosedShort'))}</a>` +
+    ` · <a href="#" data-act="siteFav" data-id="${esc(s.id)}">${esc(isFav(s.id) ? '★ ' + t('fav.remove') : '☆ ' + t('fav.add'))}</a>` +
     `<br>${addButton({lat: s.lat, lon: s.lon, name: siteName(s), country: ''})}` +
     (s.desc ? `<br><span class="small">${esc(s.desc)}</span>` : '') +
     (isIo(s) ? `<br><span class="small">${esc(t('io.source'))}</span>`
@@ -104,8 +119,17 @@ function ioStatus() {
 /** Si cambian los tramos o su trazado, la descarga ya no es de esta ruta. */
 const routeSig = () => sitesKey(scn()?.legs || [], S.live.osrm, siteCats());
 
-/** Los mismos sitios que la lista (categorías y distancia elegidas), una vez cada uno, para la capa del mapa. */
-export const mapSites = legs => [...new Map(sitesOnRoute(legs).flat().map(x => [x.p.id, x.p])).values()];
+/** Los mismos sitios que la lista (categorías y distancia elegidas) y todos los míos, una vez cada uno, para la capa del mapa. */
+export const mapSites = legs => [...new Map([...sitesOnRoute(legs).flat().map(x => [x.p.id, x.p]), ...Object.entries(favs()).filter(([id]) => !S.siteMarks?.[id]).map(([id, f]) => [id, f.s])]).values()];
+
+/** «Mis sitios»: los guardados con ★, estén o no en la ruta, con su nota. */
+export function favList() {
+  const list = Object.entries(favs());
+  return html`<details class="filt" id="missitios"><summary class="small">★ ${t('fav.title', {n: list.length})}</summary>
+    ${list.length ? html`<ul class="stops dl">${list.map(([id, {s, note}]) => html`<li><span>${SITE_CATS[s.cat]?.icon || '📌'} <b>${siteName(s)}</b>${S.siteMarks?.[id] ? html` <span class="small muted">· ${t('fav.closed')}</span>` : ''}
+      <input class="sm" data-ch="siteFavNote" data-id="${id}" value="${note || ''}" placeholder="${t('fav.notePh')}" aria-label="${t('fav.note', {name: siteName(s)})}"></span>
+      <span class="btns">${favBtn(s)}<a class="btn sm" href="${geoUrl(s)}" aria-label="${t('site.openApp')}">📍</a></span></li>`)}</ul>` : html`<p class="small muted">${t('fav.none')}</p>`}</details>`;
+}
 
 on('change', 'ioImport', async el => {
   const f = el.files[0]; if (!f) return;
@@ -119,6 +143,14 @@ on('change', 'ioImport', async el => {
   return commit();
 });
 on('click', 'ioDel', () => { if (!confirm(t('io.delAsk'))) return; S.ioSites = null; return commit(); });
+on('click', 'siteFav', (el, e) => {
+  e?.preventDefault();
+  const id = el.dataset.id, f = (S.siteFavs ||= {});
+  if (f[id]) delete f[id];
+  else { const s = allSites().find(x => x.id === id); if (!s) return; f[id] = {s, note: '', date: today()}; toast(t('fav.saved')); }
+  return commit();
+});
+on('change', 'siteFavNote', el => { const f = favs()[el.dataset.id]; if (f) f.note = el.value.trim(); return commit(); });
 on('click', 'siteCat', el => {
   const k = el.dataset.k, cats = siteCats();
   S.settings.siteCats = cats.includes(k) ? cats.filter(x => x !== k) : cats.concat(k);
