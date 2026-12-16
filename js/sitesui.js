@@ -2,7 +2,7 @@
 import {html, raw, th} from './html.js';
 import {S, scn} from './model.js';
 import {readIo, mergeIo, isIo} from './ioverlander.js';
-import {SITE_CATS, OPT_CATS, SITE_KM_OPTIONS, SITE_CORRIDOR, SITES_SOURCE, siteLimits, siteName, sitesByLeg, routeKey, sitesKey, siteUrl, siteAge} from './sites.js';
+import {SITE_CATS, OPT_CATS, SITE_KM_OPTIONS, SITE_CORRIDOR, SITES_SOURCE, siteLimits, siteName, sitesByLeg, sitesAhead, routeKey, sitesKey, siteUrl, siteAge} from './sites.js';
 import {updateOsmSites, sitesProgress} from './online.js';
 import {addButton} from './stopsui.js';
 import {options, link, rel} from './components.js';
@@ -121,6 +121,30 @@ const routeSig = () => sitesKey(scn()?.legs || [], S.live.osrm, siteCats());
 
 /** Los mismos sitios que la lista (categorías y distancia elegidas) y todos los míos, una vez cada uno, para la capa del mapa. */
 export const mapSites = legs => [...new Map([...sitesOnRoute(legs).flat().map(x => [x.p.id, x.p]), ...Object.entries(favs()).filter(([id]) => !S.siteMarks?.[id]).map(([id, f]) => [id, f.s])]).values()];
+
+/** Km por delante en los que En ruta avisa de los míos: lo que se hace en uno o dos días por pista. */
+export const FAV_AHEAD_KM = 150;
+let favMemo = null;
+/**
+ * ★ Mis sitios por delante desde el tramo i y los km hechos en él (kmIn): los no cerrados a menos de SITE_CORRIDOR km
+ * de la ruta, sean de la categoría que sean, en los próximos FAV_AHEAD_KM, con su nota. Se recuerda el cruce con la ruta.
+ */
+export function favsAhead(legs, i, kmIn) {
+  const f = favs(), mine = Object.values(f).map(x => x.s).filter(s => !S.siteMarks?.[s.id]);
+  const sig = legs.map(r => r.l.terrain).join() + routeKey(legs.map(r => r.l), S.live.osrm) + '#' + mine.map(s => s.id).join();
+  if (favMemo?.sig !== sig) favMemo = {sig, byLeg: mine.length ? sitesByLeg(legs, mine, Object.keys(SITE_CATS), SITE_CORRIDOR) : []};
+  // el que está en una parada sale al final de un tramo y al principio del siguiente: una vez, el primero
+  const seen = new Set();
+  return sitesAhead(favMemo.byLeg, legs, i, kmIn, 10, FAV_AHEAD_KM).filter(x => !seen.has(x.p.id) && seen.add(x.p.id))
+    .slice(0, 5).map(x => ({...x, note: f[x.p.id]?.note}));
+}
+/** Aviso de En ruta con los míos que vienen: a cuántos km, el desvío, tu nota y 📍 para ir. Nada si no hay ninguno. */
+export function favAlerts(legs, i, kmIn) {
+  const A = favsAhead(legs, i, kmIn);
+  return A.length ? html`<div class="warn info" id="favAhead"><b>★ ${t('fav.ahead', {km: FAV_AHEAD_KM})}</b><ul class="dense">${A.map(x => html`<li>${SITE_CATS[x.p.cat]?.icon || '📌'} <b>${siteName(x.p)}</b>
+    · ${x.ahead > 0.5 ? t('site.ahead', {km: fmt(x.ahead)}) : t('site.here')}${x.off >= 1 ? t('site.detour', {km: fmt(x.off)}) : ''}${x.note ? html`: «${x.note}»` : ''}
+    <a href="${geoUrl(x.p)}" aria-label="${t('site.openApp')}">📍</a></li>`)}</ul></div>` : '';
+}
 
 /** «Mis sitios»: los guardados con ★, estén o no en la ruta, con su nota. */
 export function favList() {
