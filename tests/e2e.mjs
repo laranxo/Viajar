@@ -1322,7 +1322,7 @@ try {
     await page.click('#helpPanel [data-fbsend=foro]'); await page.waitForTimeout(200);
     const tr = new URL(await page.evaluate(() => window.__opened));
     assert.equal(tr.searchParams.get('title'), 'Traducción: Día de salida');
-    assert.match(tr.searchParams.get('body'), /^Sobre: Idioma es \(Español\) · texto actual «Fecha de salida» · clave cal\.start\n\nDía de salida\n/);
+    assert.match(tr.searchParams.get('body'), /^Sobre: Idioma es \(Español\) · texto actual «Fecha de salida» · clave cal\.start, hq\.calendario\.salida\.t\n\nDía de salida\n/);
   });
 
   await ok('flechas ↑ ↓: salen en las pantallas largas, llevan arriba y abajo y no tapan el menú; «↑ Índice» en la Ayuda completa', async () => {

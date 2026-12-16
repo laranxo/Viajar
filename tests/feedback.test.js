@@ -102,7 +102,7 @@ test('Países: cada dato o ferri lleva un solo «Avisar» (el del aviso de dato 
 test('traducción: el mensaje lleva idioma, texto que se ve y su clave; la hoja pide el texto actual', async () => {
   fresh();
   const {aboutTranslation} = await import('../js/feedback.js');
-  assert.equal(aboutTranslation('fecha de salida'), 'Idioma es (Español) · texto actual «fecha de salida» · clave cal.start');
+  assert.equal(aboutTranslation('fecha de salida'), 'Idioma es (Español) · texto actual «fecha de salida» · clave cal.start, hq.calendario.salida.t', 'el mismo texto en la pantalla y en su ayuda: las dos claves');
   assert.equal(aboutTranslation(''), 'Idioma es (Español)');
   assert.equal(compose({kind: 'traduccion', about: aboutTranslation('Ahora no'), text: 'Más tarde'}).subject, '[Xeito Overland] Traducción: Más tarde');
   const tr = String(feedbackContent('traduccion')), idea = String(feedbackContent('idea'));

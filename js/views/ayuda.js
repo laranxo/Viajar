@@ -1,41 +1,43 @@
 // Ayuda completa: la ayuda de cada pantalla y la de cada bloque («?») juntas en un solo documento,
 // con índice, buscador e impresión (o PDF). Se genera de HELP (help.js) e ITEMS (helpitems.js): no hay texto duplicado.
-import {html} from '../html.js';
-import {HELP, helpTarget} from '../help.js';
-import {ITEMS, hq} from '../helpitems.js';
+import {html, th} from '../html.js';
+import {t} from '../i18n.js';
+import {HELP, helpTarget, screenHelp} from '../help.js';
+import {ITEMS, hq, itemBody} from '../helpitems.js';
 import {SECTIONS, HEADER, tabLabel, secLabel} from '../nav.js';
-import {GLOSSARY} from './guia.js';
+import {glossary} from './guia.js';
 import {on} from '../events.js';
 import {feedbackLine, feedbackBtn} from '../feedback.js';
 import {hiddenMark, blockMark} from '../menu.js';
 
 /** Pantallas en el orden del menú (secciones de abajo y luego la cabecera), con el nombre de su sección en el idioma actual. */
-const order = () => [...SECTIONS.flatMap(s => s.tabs.map(t => [t, secLabel(s)])), ...HEADER.tabs.map(t => [t, 'Cabecera'])];
+const order = () => [...SECTIONS.flatMap(s => s.tabs.map(x => [x, secLabel(s)])), ...HEADER.tabs.map(x => [x, t('ay.header')])];
 
-const steps = h => h ? html`<p>${h.what}</p><ol>${h.steps.map(s => html`<li>${s}</li>`)}</ol>
-  ${h.tips.length ? html`<p class="small"><b>Trucos:</b></p><ul class="small">${h.tips.map(s => html`<li>${s}</li>`)}</ul>` : ''}` : '';
-const items = screen => (ITEMS[screen] || []).map(([k, t, what, use]) => html`<div class="ay-item" id="ay-${screen}-${k}">
-  <h3>${t}<span class="small muted">${blockMark(`${screen}.${k}`)}</span></h3><p>${what}</p><p><b>Cómo se usa:</b> ${use}</p></div>`);
+const items = screen => (ITEMS[screen] || []).map(x => html`<div class="ay-item" id="ay-${screen}-${x.key}">
+  <h3>${x.t}<span class="small muted">${blockMark(`${screen}.${x.key}`)}</span></h3>${itemBody(x)}</div>`);
+
+/** De qué va la sugerencia «Pedir que se explique» (la leen los administradores). */
+const ASK_ABOUT = 'Ayuda completa: falta explicar algo'; // i18n: no (para los administradores)
 
 /** «↑ Índice» al final de cada apartado: subir por partes, sin ir al principio del todo (las flechas ↑ ↓ son de scrollnav.js). */
-const upIndex = html`<a class="ay-up small" href="#ayuda" data-act="ayGo" data-to="ay-indice">↑ Índice</a>`;
+const upIndex = () => html`<a class="ay-up small" href="#ayuda" data-act="ayGo" data-to="ay-indice">${t('ay.up')}</a>`;
 
 export function view() {
   const ORDER = order();
-  return html`<h1>Ayuda completa</h1>
-  <p>Todo lo que hace la app, pantalla a pantalla: para qué sirve cada una, los pasos y trucos, y qué es y cómo se usa cada bloque (lo mismo que sale en su <b>?</b>). En las pantallas, los bloques con ▸ delante del título salen plegados: tócalo para desplegarlos.</p>
+  return html`<h1>${t('ay.title')}</h1>
+  <p>${th('ay.intro', {q: html`<b>?</b>`})}</p>
   <div class="card row ay-tools">
-    <div class="wide-field"><label for="ay_q">Buscar en la ayuda</label><input id="ay_q" type="search" placeholder="p. ej. Carta Verde, cuentakilómetros, GPX…"></div>
-    <button data-act="ayPrint">🖨️ Imprimir o guardar en PDF</button>${hq('ayuda.buscar')}
+    <div class="wide-field"><label for="ay_q">${t('ay.search')}</label><input id="ay_q" type="search" placeholder="${t('ay.searchEg')}"></div>
+    <button data-act="ayPrint">${t('ay.print')}</button>${hq('ayuda.buscar')}
   </div>
-  <p id="ay_none" class="muted" hidden>Nada coincide con la búsqueda. ${feedbackBtn('💡 Pedir que se explique', 'idea', 'Ayuda completa: falta explicar algo')}</p>
-  <nav class="card ay-index" id="ay-indice" aria-label="Índice"><b>Índice</b>
-    <p class="small"><a href="#ayuda" data-act="ayGo" data-to="ay-app">Cabecera y menús</a>${ORDER.map(([t, s], i) => html`${i && ORDER[i - 1][1] === s ? ' · ' : html`<br><b>${s}:</b> `}<a href="#ayuda" data-act="ayGo" data-to="ay-${t}">${tabLabel(t)}</a>`)}<br><a href="#ayuda" data-act="ayGo" data-to="ay-glosario">Glosario</a></p></nav>
-  <section class="ay-screen" id="ay-app"><h2>Cabecera y menús</h2>${items('app')}${upIndex}</section>
-  ${ORDER.map(([t, s]) => html`<section class="ay-screen" id="ay-${t}"><h2>${tabLabel(t)} <span class="small muted">· ${s}${hiddenMark(t)}</span></h2>
-    ${steps(HELP[t])}${items(t)}<p class="small"><a href="#${t}">Ir a ${tabLabel(t)} →</a> ${upIndex}</p></section>`)}
-  <section class="ay-screen" id="ay-glosario"><h2>Glosario</h2>
-  <dl class="small">${GLOSSARY.map(([k, v]) => html`<dt><b>${k}</b></dt><dd>${v}</dd>`)}</dl>${upIndex}</section>
+  <p id="ay_none" class="muted" hidden>${t('ay.none')} ${feedbackBtn(t('ay.ask'), 'idea', ASK_ABOUT)}</p>
+  <nav class="card ay-index" id="ay-indice" aria-label="${t('ay.index')}"><b>${t('ay.index')}</b>
+    <p class="small"><a href="#ayuda" data-act="ayGo" data-to="ay-app">${t('ay.app')}</a>${ORDER.map(([x, s], i) => html`${i && ORDER[i - 1][1] === s ? ' · ' : html`<br><b>${s}:</b> `}<a href="#ayuda" data-act="ayGo" data-to="ay-${x}">${tabLabel(x)}</a>`)}<br><a href="#ayuda" data-act="ayGo" data-to="ay-glosario">${t('ay.glossary')}</a></p></nav>
+  <section class="ay-screen" id="ay-app"><h2>${t('ay.app')}</h2>${items('app')}${upIndex()}</section>
+  ${ORDER.map(([x, s]) => html`<section class="ay-screen" id="ay-${x}"><h2>${tabLabel(x)} <span class="small muted">· ${s}${hiddenMark(x)}</span></h2>
+    ${screenHelp(HELP[x])}${items(x)}<p class="small"><a href="#${x}">${t('ay.goTo', {tab: tabLabel(x)})}</a> ${upIndex()}</p></section>`)}
+  <section class="ay-screen" id="ay-glosario"><h2>${t('ay.glossary')}</h2>
+  <dl class="small">${glossary().map(([k, v]) => html`<dt><b>${k}</b></dt><dd>${v}</dd>`)}</dl>${upIndex()}</section>
   ${feedbackLine()}`;
 }
 
@@ -52,7 +54,7 @@ function filter(q) {
     sec.hidden = !own && parts.every(p => p.hidden);
     any ||= !sec.hidden;
   }
-  for (const el of main.querySelectorAll('.ay-index, .ay-up')) el.hidden = !!k; // al buscar no hay índice al que subir
+  for (const el of main.querySelectorAll('.ay-index, .ay-up')) el.hidden = !!k; // i18n: no (selectores) // al buscar no hay índice al que subir
   document.getElementById('ay_none').hidden = any;
 }
 

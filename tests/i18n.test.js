@@ -1,5 +1,5 @@
 // Idiomas: los textos de las pantallas salen de locales/<idioma>.json (js/i18n.js), no del código.
-// - Archivos ya pasados a claves (DONE): ningún texto a la vista escrito en español dentro del código.
+// - Ningún archivo de js/ tiene textos a la vista escritos en español dentro del código.
 // - Cada clave usada existe en es.json y cada clave de es.json se usa.
 // - Los demás idiomas tienen las mismas claves y los mismos {valores} que el español.
 // - Seudolocalización: con todos los textos marcados ⟦…⟧, las pantallas pasadas no enseñan claves ni {valores} sueltos.
@@ -17,8 +17,8 @@ const ES = JSON.parse(read('locales/es.json'));
 const JS = [...readdirSync(new URL('../js', import.meta.url)).filter(f => f.endsWith('.js')).map(f => 'js/' + f),
   ...readdirSync(new URL('../js/views', import.meta.url)).map(f => 'js/views/' + f)];
 
-/** Archivos cuyos textos ya están en locales/. Cada PR de la fase 0 añade los suyos; al final, todos. */
-const DONE = ['js/nav.js', 'js/menu.js', 'js/main.js', 'js/views/calendario.js', 'js/climate.js', 'js/i18n.js', 'js/html.js', 'js/feedback.js', 'js/components.js', 'js/views/panel.js', 'js/views/escenarios.js', 'js/views/ruta.js', 'js/views/mapa.js', 'js/views/fronteras.js', 'js/views/papeles.js', 'js/docs.js', 'js/formalities.js', 'js/journal.js', 'js/views/hoy.js', 'js/views/enruta.js', 'js/meteo.js', 'js/views/diario.js', 'js/track.js', 'js/views/presupuesto.js', 'js/money.js', 'js/views/gastos.js', 'js/fxcalc.js', 'js/vehicles.js', 'js/views/vehiculo.js', 'js/views/combustible.js', 'js/views/mantenimiento.js', 'js/maint.js', 'js/workshops.js', 'js/views/paises.js', 'js/safety.js', 'js/newcountry.js', 'js/views/datos.js', 'js/twofinger.js', 'js/profiles.js', 'js/sync.js', 'js/relief.js', 'js/cats.js', 'js/catsui.js', 'js/changelog.js', 'js/views/ajustes.js', 'js/theme.js', 'js/netlog.js', 'js/fold.js', 'js/scrollnav.js', 'js/apoyo.js', 'js/apoyoui.js', 'js/basemap.js', 'js/calc.js', 'js/consumo.js', 'js/errors.js', 'js/events.js', 'js/forum.js', 'js/geo.js', 'js/gpx.js', 'js/install.js', 'js/mapsvg.js', 'js/migrate.js', 'js/model.js', 'js/offline.js', 'js/panel.js', 'js/photos.js', 'js/route.js', 'js/stopsui.js', 'js/store.js', 'js/supplies.js', 'js/trip.js', 'js/util.js', 'js/valid.js', 'js/xlsx.js', 'js/rules.js', 'js/stages.js', 'js/sites.js', 'js/sitesui.js', 'js/importer.js', 'js/online.js', 'js/tour.js', 'js/views/foro.js'];
+/** Todos los archivos tienen ya sus textos en locales/ (fase 0 terminada): ninguno puede volver a escribirlos en el código. */
+const DONE = JS;
 /** Unidades y símbolos que se escriben igual en todos los idiomas de la app. */
 const UNITS = new Set(['km', 'm', 'mm', 'cm', 'h', 'min', 'W', 'Wh', 'kWh', 'kg', 't', 'l', 'L', 'C', 'km/h', 'l/100', 'Wh/100', 'GPX', 'PWA', 'OSRM', 'OSM', 'ORS']);
 /** Atributos que se leen o se oyen (lectores de pantalla). */
@@ -91,7 +91,7 @@ test('seudolocalización: las pantallas pasadas no enseñan claves ni {valores} 
     fresh();
     assert.equal(t('nav.sec.ruta'), '⟦Ruta⟧');
     const {renderNav} = await import('../js/nav.js');
-    const screens = ['calendario', 'panel', 'escenarios', 'ruta', 'mapa', 'fronteras', 'papeles', 'hoy', 'enruta', 'diario', 'presupuesto', 'gastos', 'vehiculo', 'combustible', 'mantenimiento', 'paises', 'datos', 'ajustes'];
+    const screens = ['calendario', 'panel', 'escenarios', 'ruta', 'mapa', 'fronteras', 'papeles', 'hoy', 'enruta', 'diario', 'presupuesto', 'gastos', 'vehiculo', 'combustible', 'mantenimiento', 'paises', 'datos', 'ajustes', 'guia', 'ayuda'];
     const views = {...Object.fromEntries(await Promise.all(screens.map(async n => [n, await import(`../js/views/${n}.js`)]))), sugerir: {view: () => feedbackContent('traduccion')}};
     const nav = renderNav('calendario', {calendario: 1, panel: 1, hoy: 1});
     const pages = {nav: nav.tabs + nav.secs, ...Object.fromEntries(Object.entries(views).map(([k, v]) => [k, String(v.view())]))};
@@ -160,7 +160,7 @@ test('formatos con Intl según el idioma: números, fechas, meses y números esc
 
 test('findKeys: encuentra qué texto quiere corregir quien sugiere una traducción', () => {
   useDict('es', ES);
-  assert.deepEqual(findKeys('Fecha de salida'), ['cal.start']);
+  assert.deepEqual(findKeys('Fecha de salida'), ['cal.start', 'hq.calendario.salida.t'], 'todas las claves con ese texto');
   assert.deepEqual(findKeys('x'), []);
   assert.ok(findKeys('bochorno').includes('cal.muggy'));
 });

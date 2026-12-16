@@ -9,7 +9,8 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.163.0 · 2026-12-16
-- Preparación para otros idiomas: los avisos del presupuesto y del Panel, los sitios útiles, las descargas y comprobaciones de conexión, los tutoriales, el foro y los mensajes de error salen ya del archivo de textos de la app. En español se ven igual. (PR 93)
+- Preparación para otros idiomas terminada: todos los textos de la app (avisos, sitios útiles, conexiones, tutoriales, foro, errores, la Guía, la Ayuda completa y cada «?») salen ya del archivo de textos, listo para traducirlo. En español se ven igual. (PR 93)
+- 🌐 Sugerir una traducción: si el mismo texto sale en una pantalla y en su ayuda, el mensaje lleva los dos sitios para corregirlo en todos. (PR 93)
 - Arreglado: el aviso de agua del Panel y el «No cabe» de los sitios útiles escribían los decimales con punto («7.5 l», «3.2 m»); ahora con coma, como el resto de la app. (PR 93)
 
 ## 2.161.2 · 2026-12-15
