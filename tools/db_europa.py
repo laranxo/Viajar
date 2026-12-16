@@ -54,7 +54,20 @@ SRC = {
  "fh_bari_dur": ("Ferryhopper – Bari–Durrës", "https://www.ferryhopper.com/en/ferry-routes/direct/bari-durres", "C"),
  "fh_bari_bar": ("Ferryhopper – Bari–Bar", "https://www.ferryhopper.com/en/ferry-routes/direct/bari-bar-ferry", "C"),
  "fh_anc_spu": ("Ferryhopper – Ancona–Split", "https://www.ferryhopper.com/en/ferry-routes/direct/ancona-split", "C"),
+ # Consultadas el 16-12-2026 (SRC_16): seguro fronterizo, camping y comida que faltaban
+ "ano_ba": ("Agencia de Supervisión de Seguros de la FBiH – Tarifa del seguro obligatorio, art. 20 (2020)", "https://www.ano.ba/dokumenti/hr/odluke/HR_Tarifa_AO.pdf", "A"),
+ "rv_rs": ("Registracija-vozila.rs – Granično osiguranje (cenovnik, modificado 04-03-2025)", "https://registracija-vozila.rs/105-uncategorised/446-granicno-osiguranje-automobili-kamioni", "D"),
+ "bi_me": ("BeInsurance – Montenegro Insurance (granično osiguranje), intermediario en línea", "https://beinsurance.me/en/montenegro-insurance", "E"),
+ "nbo_mk": ("Buró Nacional de Seguros de Macedonia del Norte – Tarifa de primas, grupo 8 (15-10-2018)", "https://nibm.com.mk/NBO.nsf/xsp/.ibmmodres/domino/OpenAttachment/nbo.nsf/B5AF740451DE9754C1257F87002AD7F6/attachment/%D0%A2%D0%B0%D1%80%D0%B8%D1%84%D0%B0%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%B5%D0%BC%D0%B8%D0%B8%20%D0%B7%D0%B0%20%D0%BE%D1%81%D0%B8%D0%B3%D1%83%D1%80%D1%83%D0%B2%D0%B0%D1%9A%D0%B5%20.pdf", "A"),
+ "sigma_al": ("SIGMA Interalbanian – Sales Premium Border (tarifa del seguro fronterizo)", "https://sigma.al/en/announcements/information/compulsory-insurance-premium/sales-premium-border/", "C"),
+ "hsb_tr": ("Haber S Balıkesir – Seguro obligatorio para matrículas extranjeras, guía 2026 (30-10-2026)", "https://www.habersbalikesir.com/yabanci-plakali-araclar-icin-turkiyede-zorunlu-trafik-sigortasi-ve-yesil-kart-rehberi-2026/108167", "E"),
+ "vs_es": ("Vansloth – Spain by campervan, money (revisado 21-09-2026)", "https://www.vansloth.com/country-guides/spain/money/", "E"),
+ "vs_fr": ("Vansloth – France by campervan, money (revisado 21-09-2026)", "https://www.vansloth.com/country-guides/france/money/", "E"),
+ "vs_pt": ("Vansloth – Portugal by campervan, money (revisado 21-09-2026)", "https://www.vansloth.com/country-guides/portugal/money/", "E"),
+ "cc_ad": ("Campercontact – Camping Casal (Canillo, Andorra)", "https://www.campercontact.com/en/andorra/canillo/canillo/76972/camping-casal", "E"),
+ "pm_ad": ("PreciosMundi – Comparación de precios España vs Andorra", "https://preciosmundi.com/comparacion/espana_vs_andorra", "F"),
 }
+SRC_16 = {"ano_ba", "rv_rs", "bi_me", "nbo_mk", "sigma_al", "hsb_tr", "vs_es", "vs_fr", "vs_pt", "cc_ad", "pm_ad"}
 
 COUNTRIES = {
  "SI": {"name": "Eslovenia", "cur": "EUR", "region": "ue"},
@@ -75,14 +88,14 @@ FUERA = ["BA", "RS", "ME", "XK", "AL", "MK", "TR"]
 # Gasto en comida en casa en España: 5.626 € por hogar y año (INE EPF 2025) / 2,5 personas por hogar (35.101 € por hogar
 # entre 14.066 € por persona) / 365 = 6,18 € por persona y día, con un nivel de precios de alimentos 95 (UE = 100).
 ES_FOOD_DAY, ES_PLI = 5626 / (35101 / 14066) / 365, 95
-PLI_FOOD = {"IT": 101, "SI": 101, "HR": 106, "BG": 93, "GR": 105, "ME": 87, "AL": 104, "BA": 86, "MK": 75, "RS": 97, "TR": 77}
+PLI_FOOD = {"ES": 95, "FR": 107, "PT": 102, "IT": 101, "SI": 101, "HR": 106, "BG": 93, "GR": 105, "ME": 87, "AL": 104, "BA": 86, "MK": 75, "RS": 97, "TR": 77}
 
 
 def add(g):
     d, P, b, f, cl, XEITO_NOTE = g["d"], g["P"], g["b"], g["f"], g["cl"], g["XEITO_NOTE"]
     HOY = g["HOY"] = "2026-12-12"  # fecha de consulta de estos datos (d() lee HOY de build_db)
     for k, v in SRC.items():
-        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY}
+        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": "2026-12-16" if k in SRC_16 else HOY}
     g["countries"]["IT"]["region"] = "ue"
     g["countries"].update(COUNTRIES)
 
@@ -182,7 +195,20 @@ def add(g):
         ("TR", "maec_tr", "En el sistema desde 1964. Si «TR» está tachado, seguro en frontera para toda la estancia. Algunas pólizas solo cubren la parte europea: compruébalo."),
     ]:
         d(c, "seguros", "carta_verde", "¿Vale la Carta Verde?", True, "", "", src, "confirmado", "alta", note)
-        P(c, "seguros", "coste", "Seguro fronterizo si la Carta Verde no cubre el país", "/30 días", "EUR", "Precio pendiente: normalmente no hace falta si tu Carta Verde cubre el país.")
+    # Seguro fronterizo: solo hace falta si el país sale tachado en tu Carta Verde. Valor = turismo 30 días; en la nota, camión y autocaravana.
+    for c, v, cur, src, st, rel, note in [
+        ("BA", 79, "BAM", "ano_ba", "estimado", "baja", "Tarifa oficial de la FBiH: turismo 58 KM hasta 10 días, 79 hasta 30 y 184 hasta 90; camión 236, 320 y 736 KM. "
+         "Aprobada en 2020 con validez hasta el 31-10-2022: el precio actual puede ser otro. De 10 a 90 días."),
+        ("RS", 194.25, "EUR", "rv_rs", "contradictorio", "baja", "Turismo 194,25 € al mes (388,50 € tres meses); camión 435,75 € al mes. Mínimo un mes; se paga en dinares al cambio del Banco Nacional. "
+         "Un viajero en moto pagó 100 € por 30 días en 2023 (foro HUBB): las cifras no cuadran."),
+        ("ME", 48, "EUR", "bi_me", "estimado", "baja", "Precio de un intermediario en línea, con su comisión: turismo 37 € 15 días y 48 € un mes; autocaravana 40 € y 50 €. Mínimo 15 días. En la frontera puede variar."),
+        ("MK", 70, "EUR", "nbo_mk", "confirmado", "media", "Tarifa del Buró Nacional de Seguros (2018), la misma que publica un corredor hoy: turismo 50 € 15 días, 70 € 30 días y 110 € 60 días; "
+         "camión de más de 1 t 230 €, 320 € y 520 €. Se paga en euros."),
+        ("AL", 65, "EUR", "sigma_al", "estimado", "media", "Tarifa de la aseguradora SIGMA (sin fecha): turismo 49 € 15 días y 65 € 30 días; camión de más de 3,5 t 112 € y 168 €. Se compra en la frontera."),
+        ("TR", 3350, "TRY", "hsb_tr", "estimado", "baja", "Estimación de la prensa local (30-10-2026), sin tarifa oficial publicada: turismo 2.800-3.900 TL al mes y 1.800-2.500 TL 15 días; "
+         "minibús o autocaravana 4.200-5.800 TL al mes. Se toma el punto medio del turismo."),
+    ]:
+        d(c, "seguros", "coste", "Seguro fronterizo si la Carta Verde no cubre el país (turismo, 30 días)", v, "/30 días", cur, src, st, rel, note, on="2026-12-16")
     d("XK", "seguros", "carta_verde", "¿Vale la Carta Verde?", False, "", "", "vs_xk", "confirmado", "alta",
       "Kosovo no está en el sistema Carta Verde: seguro fronterizo obligatorio, sin él no entras. Se aceptan las Cartas Verdes de Macedonia del Norte y Montenegro y las pólizas de Albania y Serbia.")
     d("XK", "seguros", "coste", "Seguro fronterizo (vehículo personal, 1 mes)", 20, "/30 días", "EUR", "vs_xk", "confirmado", "media",
@@ -220,11 +246,20 @@ def add(g):
     # ---------- Coste de vida ----------
     for c, pli in PLI_FOOD.items():
         v = round(ES_FOOD_DAY * pli / ES_PLI, 2)
-        d(c, "vida", "comida_pp_dia", "Comida por persona y día (comprando en tiendas)", v, "/persona/día", "EUR", "pli_2025", "estimado", "media",
-          f"Gasto medio en comida en casa en España, 6,18 €/persona/día (INE 2025), por el nivel de precios de alimentos de {c} ({pli}) frente a España (95), Eurostat-OCDE 2025.")
-    P("XK", "vida", "comida_pp_dia", "Comida por persona y día", "/persona/día", "EUR", "Kosovo no está en la comparación de Eurostat. Referencia: menú barato 5 € (Vansloth, sep-2026).")
+        d(c, "vida", "comida_pp_dia", "Comida por persona y día (comprando en tiendas)", v, "/persona/día", "EUR", "ine_epf" if c == "ES" else "pli_2025", "estimado", "media",
+          "Gasto medio en comida en casa: 5.626 € por hogar y año, 2,5 personas por hogar (INE 2025)." if c == "ES" else
+          f"Gasto medio en comida en casa en España, 6,18 €/persona/día (INE 2025), por el nivel de precios de alimentos de {c} ({pli}) frente a España (95), Eurostat-OCDE 2025.",
+          on="2026-12-16" if c in ("ES", "FR", "PT") else "")
+    d("AD", "vida", "comida_pp_dia", "Comida por persona y día (comprando en tiendas)", round(ES_FOOD_DAY * 1.21, 2), "/persona/día", "EUR", "pm_ad", "estimado", "baja",
+      "Andorra no está en la comparación de Eurostat. Gasto de España (6,18 €, INE 2025) más un 21 %: PreciosMundi da el supermercado un 21 % más caro que en España (sin fecha de los precios).", on="2026-12-16")
+    d("XK", "vida", "comida_pp_dia", "Comida por persona y día", 7.5, "/persona/día", "EUR", "vs_xk", "estimado", "baja",
+      "Kosovo no está en la comparación de Eurostat. Estimado como 1,5 veces una comida en restaurante barato (5 €, Vansloth sep-2026): una comida fuera y compra para el resto del día.", on="2026-12-16")
     acsi = "Media ACSI de temporada alta 2026 para 2 adultos + 2 niños con luz: para 2 adultos y fuera de temporada será menos."
     for c, v, cur, src, note, rel in [
+        ("ES", 48.81, "EUR", "vs_es", acsi, "baja"),
+        ("FR", 42.33, "EUR", "vs_fr", acsi, "baja"),
+        ("PT", 32.02, "EUR", "vs_pt", acsi, "baja"),
+        ("AD", 27, "EUR", "cc_ad", "Camping Casal (Canillo), todo el año: 2 personas y autocaravana; la luz se paga aparte. Viajeros en 2026: 25-30 €.", "media"),
         ("IT", 58.86, "EUR", "vs_it", acsi, "baja"),
         ("SI", 60.14, "EUR", "vs_si", acsi, "baja"),
         ("HR", 78.28, "EUR", "vs_hr", acsi, "baja"),
@@ -238,7 +273,7 @@ def add(g):
         ("XK", 20, "EUR", "vs_xk", "Adventure Camping Kosovo: plaza y 2 personas, sin luz.", "media"),
         ("TR", 1750, "TRY", "vs_tr", "Mandi Camping sep-oct 2026: caravana hasta 4 personas.", "media"),
     ]:
-        d(c, "vida", "camping_noche", "Camping por noche", v, "/noche", cur, src, "estimado", rel, note)
+        d(c, "vida", "camping_noche", "Camping por noche", v, "/noche", cur, src, "estimado", rel, note, on="2026-12-16" if src in SRC_16 else "")
 
     # ---------- Lugares ----------
     g["places"] += [{"id": p[0], "name": p[1], "country": p[2], "lat": p[3], "lon": p[4], "type": p[5], "region": ""} for p in [

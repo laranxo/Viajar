@@ -33,7 +33,16 @@ SRC = {
  "slovis": ("Slovis – recambios Iveco (Belgrado y Novi Sad)", "https://www.slovis.rs/iveco-rezervni-delovi.php", "C"),
  "trm_tr": ("Technical Review Middle East – Iveco abre en Antalya; 27 puntos de venta y 54 talleres en Turquía (05-05-2019)", "https://technicalreviewmiddleeast.com/logistics/automotive/iveco-opens-new-sales-and-service-premises-in-antalya", "C"),
  "am_tr": ("Automobile Magazine – Iveco y Haser abren en el lado asiático de Estambul (22-12-2025)", "https://automobilemagazine.com.tr/?p=100946", "C"),
+ "md_benussi_si": ("Moja dejavnost (directorio de Eslovenia) – Benussi d.o.o., servicio Iveco en Liubliana", "https://www.moja-dejavnost.si/servis-vozil-iveco-ljubljana/benussi-doo/MM1_Wia6", "D"),
+ "am_hr": ("Automagister d.o.o. – «ovlašteni partner IVECO S.p.A. Torino» (Osijek)", "https://automagister.hr/", "C"),
+ "ec_benussi_hr": ("eCroatia (directorio) – Benussi d.o.o., representante autorizado de Iveco (Vodnjan)", "https://www.ecroatia.info/istra-vodnjan/benussi-d-o-o-ovlasteni-zastupnik-za-iveco-iznajmljivanje-kombija-gospodarska-vozila-rabljena-vozila-servis-rent-a-car/111", "D"),
+ "aci_ba": ("A.C.I. Auto Centar Italy – servicio y venta autorizados IVECO para Bosnia y Herzegovina", "https://aci.ba/?p=1", "C"),
+ "md_euromodus": ("Moja djelatnost (directorio de BiH) – Euromodus, venta y servicio Iveco", "https://www.moja-djelatnost.ba/prodaja-i-servis-iveco-vozila-bih/euromodus-doo/MMdVEh8NQR", "D"),
+ "av_al": ("Autovision – «official Dealer of IVECO S.p.A in Albania» y servicio autorizado", "https://autovision.com.al/en/company/about-us/", "C"),
+ "cmx_mk": ("Cargomax – «the sole official dealer of Iveco vehicles for Macedonia» (desde 2007)", "https://cargomax.com.mk/en/company/about-us/", "C"),
 }
+# Consultadas el 16-12-2026 (las demás el 12-12-2026)
+SRC_16 = {"md_benussi_si", "am_hr", "ec_benussi_hr", "aci_ba", "md_euromodus", "av_al", "cmx_mk"}
 
 # id, país, ciudad, nombre, tipo, fuente, notas, dirección, teléfono, lat, lon, fiabilidad, estado
 W = [
@@ -121,6 +130,32 @@ W = [
  ("W_RS_SLOVIS","RS","Belgrado","Slovis – recambios Iveco","recambios","slovis",
   "Recambios para toda la gama Iveco, con sección de Eurocargo. Sucursal en Novi Sad (Veternik): Novosadski put 59, +381 21 677 6687.",
   "Ustanička 128b, 11010 Belgrado","+381 11 347 35 32",44.78,20.50,"media","estimado"),
+ # ---------- Eslovenia ----------
+ ("W_SI_BENUSSI","SI","Liubliana (Moste)","Benussi – venta y taller Iveco","oficial","md_benussi_si",
+  "Se presenta como concesionario y servicio autorizado de Iveco desde hace años.",
+  "Cvetkova ulica 1, 1000 Liubliana","+386 8 205 33 47",46.056,14.535,"media","estimado"),
+ # ---------- Croacia ----------
+ ("W_HR_AMAG","HR","Osijek","Automagister – venta y taller Iveco","oficial","am_hr",
+  "Socio autorizado de IVECO S.p.A. desde 1999: venta y taller. Jefe de taller +385 31 298 784; asistencia en carretera 24 h +385 91 508 5833.",
+  "Ulica Sv. L. B. Mandića 27, 31000 Osijek","+385 31 298 784",45.545,18.70,"alta","confirmado"),
+ ("W_HR_BENUSSI","HR","Vodnjan (Istria)","Benussi – representante y taller Iveco","oficial","ec_benussi_hr",
+  "Representante autorizado de Iveco con taller y vehículos industriales; cerca de Pula y del ferri de Istria.",
+  "Fažanska cesta 86, 52215 Vodnjan","+385 52 385 200",44.96,13.85,"media","estimado"),
+ # ---------- Bosnia y Herzegovina ----------
+ ("W_BA_ACI","BA","Sarajevo","Auto Centar Italy (A.C.I.) – venta y taller Iveco","oficial","aci_ba",
+  "Servicio y venta autorizados IVECO para Bosnia y Herzegovina; anuncia taller para autocaravanas sobre Daily y Eurocargo. Taller +387 33 712 001; service@aci.ba.",
+  "Safeta Zajke 175, 71000 Sarajevo","+387 33 712 001",43.84,18.31,"alta","confirmado"),
+ ("W_BA_EUROMODUS","BA","Laktaši (cerca de Banja Luka)","Euromodus – venta y taller Iveco","oficial","md_euromodus",
+  "Se presenta como socio autorizado de venta y servicio IVECO en BiH desde 1999.",
+  "Svetosavska 221, 78250 Glamočani","+387 51 585 011",44.87,17.28,"media","estimado"),
+ # ---------- Albania ----------
+ ("W_AL_AUTOVISION","AL","Durrës (autopista de Tirana)","Autovision – concesionario y taller oficial Iveco","oficial","av_al",
+  "Concesionario oficial de IVECO en Albania con taller autorizado para toda la gama (Eurocargo incluido). Taller: service.iveco@autovision.com.al. Dirección y teléfono en su página de contacto.",
+  "Autostrada Tiranë–Durrës, km 22, Durrës","+355 69 80 72 222",41.370,19.589,"alta","confirmado"),
+ # ---------- Macedonia del Norte ----------
+ ("W_MK_CARGOMAX","MK","Skopje (Miladinovci)","Cargomax – concesionario y taller oficial Iveco","oficial","cmx_mk",
+  "Único concesionario oficial de Iveco en el país desde 2007; taller de 14 puestos y lavado de camiones. L-V 8-16; service@cargomax.com.mk.",
+  "Ulica 10 n.º 152 B, Miladinovci, 1042 Ilinden (Skopje)","+389 2 2551 050",41.99,21.65,"alta","confirmado"),
  # ---------- Turquía ----------
  ("W_TR_NET","TR","Turquía (red nacional)","Red oficial IVECO Türkiye","oficial","trm_tr",
   "27 puntos de venta y 54 talleres oficiales en 2019. Ej.: SAMKO en Antalya, de los talleres autorizados más antiguos del país.",
@@ -145,6 +180,8 @@ WARN = {
  "W_EG_ARM": "Las fuentes no coinciden en el concesionario: FAMCO (Al-Futtaim) en 2017 y Armada Egypt en 2024. Se toma el más reciente; sin direcciones.",
  "W_EG_SHUB": "Tiendas de un directorio: no consta que tengan piezas del Eurocargo de 1999.",
  "W_TR_NET": "La cifra de talleres es de 2019: puede haber cambiado.",
+ "W_SI_BENUSSI": "Solo lo dice un directorio de empresas (la web de Benussi y el localizador de Iveco no se pudieron consultar): llama antes.",
+ "W_BA_EUROMODUS": "Lo dice la propia empresa en un directorio; no consta en una fuente de Iveco.",
 }
 
 # Asistencia Iveco 24 h en Europa (número gratuito único). Países de Europa y de la ruta de los Balcanes y Turquía.
@@ -168,25 +205,42 @@ SUMMARY = {
  "GR": ("Recambios Iveco en Salónica (Truck Center Iveco Parts); concesionario oficial pendiente","vrisko_gr","estimado","media",""),
  "RS": ("Importador y taller: Slodes (Belgrado); recambios en Slovis (Belgrado, Novi Sad)","yell_slodes","estimado","media",""),
  "TR": ("Red oficial: 27 puntos de venta y 54 talleres (2019)","trm_tr","estimado","media",""),
+ "SI": ("Venta y taller Iveco: Benussi (Liubliana)","md_benussi_si","estimado","media","Fuente: directorio de empresas. Llama antes de ir."),
+ "HR": ("Socios oficiales: Automagister (Osijek) y Benussi (Vodnjan, Istria)","am_hr","confirmado","media",
+        "No hemos podido consultar el localizador de Iveco para Zagreb, Split o Rijeka: usa «Buscar en OpenStreetMap» en Mantenimiento."),
+ "BA": ("Oficial: Auto Centar Italy (Sarajevo) y Euromodus (Laktaši, junto a Banja Luka)","aci_ba","confirmado","alta",
+        "Auto Centar Italy anuncia taller para autocaravanas sobre Daily y Eurocargo."),
+ "AL": ("Concesionario y taller oficial: Autovision (autopista Tirana–Durrës, km 22)","av_al","confirmado","alta",""),
+ "MK": ("Concesionario y taller oficial único: Cargomax (Miladinovci, Skopje)","cmx_mk","confirmado","alta",""),
+ "ME": ("Sin concesionario Iveco publicado. Los más cercanos: Autovision (Durrës, AL), Auto Centar Italy (Sarajevo) y Slodes (Belgrado)","av_al","estimado","baja",
+        "No hemos encontrado concesionario Iveco en Montenegro en fuentes abiertas y el localizador de Iveco no se pudo consultar desde aquí: míralo en dealerlocator.iveco.com antes de ir."),
+ "XK": ("Sin concesionario Iveco publicado. El más cercano: Cargomax (Skopje, a unos 90 km de Pristina)","cmx_mk","estimado","baja",
+        "No hemos encontrado concesionario Iveco en Kosovo en fuentes abiertas y el localizador de Iveco no se pudo consultar desde aquí: míralo en dealerlocator.iveco.com antes de ir."),
 }
-# Países sin concesionario verificado: quedan pendientes con esta nota
-PENDING = ["SI","HR","BA","ME","XK","AL","MK"]
+# Países sin concesionario verificado: quedan pendientes con esta nota (ahora ninguno)
+PENDING = []
 PENDING_NOTE = ("Concesionario Iveco sin verificar todavía. Usa «Buscar en OpenStreetMap» en Mantenimiento y la asistencia "
                 "Iveco 24 h (00800 48326 000, gratis desde Europa; confirmar cobertura fuera de la UE).")
 
 
-CONSULTADO = "2026-12-12"  # fecha en que se consultaron estas fuentes
+CONSULTADO = "2026-12-12"  # fecha en que se consultaron estas fuentes (salvo las de SRC_16)
+CONSULTADO_16 = "2026-12-16"
+
+
+def consultado(src):
+    """Fecha de consulta de una fuente de este módulo."""
+    return CONSULTADO_16 if src in SRC_16 else CONSULTADO
 NON_EU = ("BA", "RS", "ME", "XK", "AL", "MK", "TR")
 
 
 def sources():
     """Fuentes de este módulo con el formato de build_db.py."""
-    return {k: {"name": n, "url": u, "type": t, "consulted": CONSULTADO} for k, (n, u, t) in SRC.items()}
+    return {k: {"name": n, "url": u, "type": t, "consulted": consultado(k)} for k, (n, u, t) in SRC.items()}
 
 
 def _ficha(src, **campos):
     s = SRC[src]
-    return {**campos, "source": src, "source_name": s[0], "url": s[1], "consulted": CONSULTADO, "source_type": s[2]}
+    return {**campos, "source": src, "source_name": s[0], "url": s[1], "consulted": consultado(src), "source_type": s[2]}
 
 
 def workshops():
