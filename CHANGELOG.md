@@ -11,6 +11,9 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.168.0 · 2026-12-16
 - La app ya está en inglés y en francés, además de en español. Sale en el idioma del móvil y se cambia en Ajustes › Idioma y apariencia. Los datos de los países (notas, trámites, fuentes) siguen en español por ahora; los nombres de los países salen en el idioma elegido. (PR 98)
 
+## 2.167.0 · 2026-12-16
+- Gastos repartidos: en Gastos escribe quiénes viajáis y, al apuntar un gasto (en Gastos o en Hoy), elige quién pagó y si es para todos o solo para uno. La app dice cuánto ha puesto cada uno, cuánto le toca y quién paga a quién para quedar en paz. Los gastos de antes se asignan de una vez. (PR 97)
+
 ## 2.166.0 · 2026-12-16
 - «📤 Compartir el plan» en el Panel: manda por WhatsApp, correo o SMS un resumen del escenario activo con las fechas, los km, el vehículo, las paradas en orden, los países con sus días y el presupuesto probable. Sin conexión o sin hoja de compartir, lo copia para pegarlo. (PR 96)
 

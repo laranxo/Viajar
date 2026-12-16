@@ -812,6 +812,22 @@ try {
     assert.match(d.text, /Plan hecho con Xeito Overland: http/);
   });
 
+  await ok('gastos repartidos: personas, quién pagó en Hoy y quién debe a quién en Gastos', async () => {
+    await go('gastos');
+    await page.fill('#splitPeople', 'Manu, Ana'); await page.dispatchEvent('#splitPeople', 'change'); await page.waitForTimeout(300);
+    await go('hoy');
+    await page.fill('#q_amt', '40'); await page.selectOption('#q_cur', 'EUR'); await page.selectOption('#q_by', 'Ana');
+    await page.locator('#qf .chips button.chip:not([data-fuel])').first().click(); await page.waitForTimeout(400);
+    await go('gastos');
+    const main = await page.textContent('main');
+    assert.match(main, /Manu paga 20,00 € a Ana/);
+    assert.match(main, /pagó Ana/);
+    if (/sin quién pagó/.test(main)) { await page.click('form[data-sub=splitAssign] button'); await page.waitForTimeout(300); }
+    assert.doesNotMatch(await page.textContent('main'), /sin quién pagó/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
+    await page.fill('#splitPeople', ''); await page.dispatchEvent('#splitPeople', 'change'); await page.waitForTimeout(300);
+  });
+
   await ok('lista de equipaje en Papeles: sugerencias, marcar, añadir y quitar', async () => {
     await go('papeles');
     assert.match(await page.textContent('main'), /Equipaje/);
