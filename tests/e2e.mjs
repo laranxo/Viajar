@@ -835,6 +835,25 @@ try {
     assert.doesNotMatch(await page.textContent('main'), /Playa IO/);
   });
 
+  await ok('mis sitios: ☆ guarda un sitio con nota y sigue aunque se quiten los importados', async () => {
+    await go('mapa');
+    const A = await page.evaluate(async () => { const m = await import('./js/model.js'), c = await import('./js/calc.js'); return c.compute(m.scn()).legs.find(r => r.l.terrain !== 'ferry').A; });
+    await page.setInputFiles('#ioIn', {name: 'fav.csv', mimeType: 'text/csv', buffer: Buffer.from(`Name,Category,Latitude,Longitude\nFuente Fav,Water,${A.lat},${A.lon + 0.005}`)});
+    await page.waitForTimeout(400);
+    await page.locator('main li:has-text("Fuente Fav") [data-act=siteFav]').first().dispatchEvent('click'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('#missitios summary'), /Mis sitios \(1\)/);
+    await page.click('#missitios summary');
+    await page.fill('#missitios [data-ch=siteFavNote]', 'grifo detrás'); await page.dispatchEvent('#missitios [data-ch=siteFavNote]', 'change'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /★ grifo detrás/);
+    page.once('dialog', d => d.accept());
+    await page.click('#ioverlander summary'); await page.click('[data-act=ioDel]'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /Fuente Fav/, 'sigue en la lista aunque ya no esté importado');
+    await page.click('#missitios summary').catch(() => {});
+    await page.locator('#missitios [data-act=siteFav]').first().click(); await page.waitForTimeout(300);
+    assert.doesNotMatch(await page.textContent('main'), /Fuente Fav/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
+  });
+
   await ok('tiempo en las próximas paradas y franja de viento y tormentas con Open-Meteo, guardados sin conexión', async () => {
     const hours = {time: ['2027-01-10T10:00', '2027-01-10T11:00'], wind_speed_10m: [30, 50], wind_gusts_10m: [45, 85], wind_direction_10m: [270, 270], weather_code: [1, 95], cape: [0, 0]};
     const wind = {current: {time: '2027-01-10T10:00', wind_speed_10m: 30, wind_gusts_10m: 45, wind_direction_10m: 270, weather_code: 1}, hourly: hours};

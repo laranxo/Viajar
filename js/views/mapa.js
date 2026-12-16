@@ -21,7 +21,7 @@ import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer} 
 import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from '../offline.js';
 import {SITE_CATS} from '../sites.js';
 import {fuelName} from '../vehicles.js';
-import {sitesOnRoute, siteFilters, siteRow, sitesStatus, sitePopup, mapSites} from '../sitesui.js';
+import {sitesOnRoute, siteFilters, siteRow, sitesStatus, sitePopup, mapSites, favList, isFav} from '../sitesui.js';
 import {$, esc, fmt, fdate, list, toast, download, shortName, geoUrl} from '../util.js';
 import {eur} from '../money.js';
 
@@ -92,6 +92,7 @@ function sitesCard() {
   <div class="card">
     ${siteFilters()}
     ${sitesStatus()}
+    ${favList()}
     ${n ? R.legs.map((r, k) => byLeg[k].length ? html`<details><summary>${r.A.name} → ${r.B.name} <span class="small muted">· ${byLeg[k].length}</span></summary>
       <ul class="stops dl">${byLeg[k].map(x => siteRow(x, x.along))}</ul></details>` : '') : ''}
     <p class="small muted">${t('map.sites.note', {layer: layerName(SITES_LAYER)})}</p>
@@ -111,7 +112,7 @@ function buildLayers(L) {
   const R = compute(scn());
   const g = Object.fromEntries(LAYERS.map(n => [n, L.layerGroup()]));
   const {route, places, ferries, borders, fuel, refuels, imported: user, stations, zones: offline, [TRACK_LAYER]: real, [SITES_LAYER]: sites} = g;
-  mapSites(R.legs).forEach(s => sites.addLayer(dot(L, s.lat, s.lon, SITE_CATS[s.cat].color, 5).bindPopup(sitePopup(s))));
+  mapSites(R.legs).forEach(s => sites.addLayer(dot(L, s.lat, s.lon, SITE_CATS[s.cat].color, isFav(s.id) ? 8 : 5).bindPopup(sitePopup(s)))); // ★: más grandes
   drawTrack(L, real);
   drawSavedZones(L, offline);
   fuelPoints().forEach(p => stations.addLayer(dot(L, p.lat, p.lon, p.diesel === 'sí' ? COLORS.refuel : '#8a8577', 5) // i18n: no (dato de la base)

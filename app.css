@@ -387,3 +387,4 @@ details.smenu .menu{position:absolute;inset-inline-end:0;top:100%;width:max-cont
 .mapfull .sheet>summary{position:sticky;top:0;z-index:1;padding:10px 4px;font-weight:700;cursor:pointer;background:var(--bg);text-align:center}
 body.mapfull-on{overflow:hidden}
 body.mapfull-on #jump{display:none}
+button[data-act=siteFav].on{color:var(--warn);font-weight:700}
