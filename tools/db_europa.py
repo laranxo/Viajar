@@ -55,7 +55,8 @@ SRC = {
  "fh_bari_bar": ("Ferryhopper – Bari–Bar", "https://www.ferryhopper.com/en/ferry-routes/direct/bari-bar-ferry", "C"),
  "fh_anc_spu": ("Ferryhopper – Ancona–Split", "https://www.ferryhopper.com/en/ferry-routes/direct/ancona-split", "C"),
  # Consultadas el 16-12-2026 (SRC_16): seguro fronterizo, camping y comida que faltaban
- "ano_ba": ("Agencia de Supervisión de Seguros de la FBiH – Tarifa del seguro obligatorio, art. 20 (2020)", "https://www.ano.ba/dokumenti/hr/odluke/HR_Tarifa_AO.pdf", "A"),
+ "ano_ba": ("Agencia de Supervisión de Seguros de la FBiH – Tarifa del seguro obligatorio, art. 20 (Decisión 77/20; los cambios 42/22, 85/22, 56/23 y 69/23 no tocan el art. 20)", "https://www.ano.ba/propisi/", "A"),
+ "es_pli_xk": ("Eurostat – Niveles de precios comparados, alimentos y bebidas no alcohólicas (prc_ppp_ind): Kosovo 83,7 y España 99,0 en 2022", "https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind/default/table", "A"),
  "rv_rs": ("Registracija-vozila.rs – Granično osiguranje (cenovnik, modificado 04-03-2025)", "https://registracija-vozila.rs/105-uncategorised/446-granicno-osiguranje-automobili-kamioni", "D"),
  "bi_me": ("BeInsurance – Montenegro Insurance (granično osiguranje), intermediario en línea", "https://beinsurance.me/en/montenegro-insurance", "E"),
  "nbo_mk": ("Buró Nacional de Seguros de Macedonia del Norte – Tarifa de primas, grupo 8 (15-10-2018)", "https://nibm.com.mk/NBO.nsf/xsp/.ibmmodres/domino/OpenAttachment/nbo.nsf/B5AF740451DE9754C1257F87002AD7F6/attachment/%D0%A2%D0%B0%D1%80%D0%B8%D1%84%D0%B0%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%B5%D0%BC%D0%B8%D0%B8%20%D0%B7%D0%B0%20%D0%BE%D1%81%D0%B8%D0%B3%D1%83%D1%80%D1%83%D0%B2%D0%B0%D1%9A%D0%B5%20.pdf", "A"),
@@ -67,7 +68,7 @@ SRC = {
  "cc_ad": ("Campercontact – Camping Casal (Canillo, Andorra)", "https://www.campercontact.com/en/andorra/canillo/canillo/76972/camping-casal", "E"),
  "pm_ad": ("PreciosMundi – Comparación de precios España vs Andorra", "https://preciosmundi.com/comparacion/espana_vs_andorra", "F"),
 }
-SRC_16 = {"ano_ba", "rv_rs", "bi_me", "nbo_mk", "sigma_al", "hsb_tr", "vs_es", "vs_fr", "vs_pt", "cc_ad", "pm_ad"}
+SRC_16 = {"ano_ba", "es_pli_xk", "rv_rs", "bi_me", "nbo_mk", "sigma_al", "hsb_tr", "vs_es", "vs_fr", "vs_pt", "cc_ad", "pm_ad"}
 
 COUNTRIES = {
  "SI": {"name": "Eslovenia", "cur": "EUR", "region": "ue"},
@@ -197,16 +198,20 @@ def add(g):
         d(c, "seguros", "carta_verde", "¿Vale la Carta Verde?", True, "", "", src, "confirmado", "alta", note)
     # Seguro fronterizo: solo hace falta si el país sale tachado en tu Carta Verde. Valor = turismo 30 días; en la nota, camión y autocaravana.
     for c, v, cur, src, st, rel, note in [
-        ("BA", 79, "BAM", "ano_ba", "estimado", "baja", "Tarifa oficial de la FBiH: turismo 58 KM hasta 10 días, 79 hasta 30 y 184 hasta 90; camión 236, 320 y 736 KM. "
-         "Aprobada en 2020 con validez hasta el 31-10-2022: el precio actual puede ser otro. De 10 a 90 días."),
+        ("BA", 79, "BAM", "ano_ba", "confirmado", "media", "Tarifa oficial de la FBiH: turismo 58 KM hasta 10 días, 79 hasta 30 y 184 hasta 90; camión 236, 320 y 736 KM. "
+         "Decisión de 2020 prorrogada: desde 2023 vale hasta que acabe la tarifa común que fija la ley (31-12-2026 según la reforma de 2023), y los cambios de 2022 y 2023 no tocaron estas primas. "
+         "Las de turismo son las mismas que en la tarifa del Buró de Seguros de 1998. A partir de 2027 pueden cambiar. De 10 a 90 días."),
         ("RS", 194.25, "EUR", "rv_rs", "contradictorio", "baja", "Turismo 194,25 € al mes (388,50 € tres meses); camión 435,75 € al mes. Mínimo un mes; se paga en dinares al cambio del Banco Nacional. "
-         "Un viajero en moto pagó 100 € por 30 días en 2023 (foro HUBB): las cifras no cuadran."),
-        ("ME", 48, "EUR", "bi_me", "estimado", "baja", "Precio de un intermediario en línea, con su comisión: turismo 37 € 15 días y 48 € un mes; autocaravana 40 € y 50 €. Mínimo 15 días. En la frontera puede variar."),
+         "Un viajero en moto pagó 100 € por 30 días en 2023 (foro HUBB) y otra lista privada (kalkulatorregistracijevozila.rs) da 155,40 por un mes, justo un 25 % menos: las cifras no cuadran. "
+         "No hay tarifa publicada por la Asociación de Aseguradoras de Serbia ni por el Banco Nacional."),
+        ("ME", 48, "EUR", "bi_me", "estimado", "baja", "Precio de un intermediario en línea, con su comisión: turismo 37 € 15 días y 48 € un mes; autocaravana 40 € y 50 €. Mínimo 15 días. En la frontera puede variar. "
+         "El Buró Nacional de Aseguradoras de Montenegro no publica la tarifa fronteriza (su sistema de tarifas de 2017 la deja fuera)."),
         ("MK", 70, "EUR", "nbo_mk", "confirmado", "media", "Tarifa del Buró Nacional de Seguros (2018), la misma que publica un corredor hoy: turismo 50 € 15 días, 70 € 30 días y 110 € 60 días; "
          "camión de más de 1 t 230 €, 320 € y 520 €. Se paga en euros."),
         ("AL", 65, "EUR", "sigma_al", "estimado", "media", "Tarifa de la aseguradora SIGMA (sin fecha): turismo 49 € 15 días y 65 € 30 días; camión de más de 3,5 t 112 € y 168 €. Se compra en la frontera."),
         ("TR", 3350, "TRY", "hsb_tr", "estimado", "baja", "Estimación de la prensa local (30-10-2026), sin tarifa oficial publicada: turismo 2.800-3.900 TL al mes y 1.800-2.500 TL 15 días; "
-         "minibús o autocaravana 4.200-5.800 TL al mes. Se toma el punto medio del turismo."),
+         "minibús o autocaravana 4.200-5.800 TL al mes. Se toma el punto medio del turismo. Desde el 01-10-2026 se aplica la tarifa de los pasos fronterizos terrestres, "
+         "pero el aviso del Centro de Información de Seguros no publica los importes (Can Sigorta, 25-09-2026)."),
     ]:
         d(c, "seguros", "coste", "Seguro fronterizo si la Carta Verde no cubre el país (turismo, 30 días)", v, "/30 días", cur, src, st, rel, note, on="2026-12-16")
     d("XK", "seguros", "carta_verde", "¿Vale la Carta Verde?", False, "", "", "vs_xk", "confirmado", "alta",
@@ -252,8 +257,9 @@ def add(g):
           on="2026-12-16" if c in ("ES", "FR", "PT") else "")
     d("AD", "vida", "comida_pp_dia", "Comida por persona y día (comprando en tiendas)", round(ES_FOOD_DAY * 1.21, 2), "/persona/día", "EUR", "pm_ad", "estimado", "baja",
       "Andorra no está en la comparación de Eurostat. Gasto de España (6,18 €, INE 2025) más un 21 %: PreciosMundi da el supermercado un 21 % más caro que en España (sin fecha de los precios).", on="2026-12-16")
-    d("XK", "vida", "comida_pp_dia", "Comida por persona y día", 7.5, "/persona/día", "EUR", "vs_xk", "estimado", "baja",
-      "Kosovo no está en la comparación de Eurostat. Estimado como 1,5 veces una comida en restaurante barato (5 €, Vansloth sep-2026): una comida fuera y compra para el resto del día.", on="2026-12-16")
+    d("XK", "vida", "comida_pp_dia", "Comida por persona y día (comprando en tiendas)", round(ES_FOOD_DAY * 83.7 / 99.0, 2), "/persona/día", "EUR", "es_pli_xk", "estimado", "media",
+      "Gasto medio en comida en casa en España, 6,18 €/persona/día (INE 2025), por el nivel de precios de alimentos de Kosovo (83,7) frente a España (99,0), Eurostat 2022, "
+      "el último año con dato de Kosovo: con la subida de precios desde entonces puede ser algo más. Una comida en restaurante barato ronda los 5 € (Vansloth, sep-2026).", on="2026-12-16")
     acsi = "Media ACSI de temporada alta 2026 para 2 adultos + 2 niños con luz: para 2 adultos y fuera de temporada será menos."
     for c, v, cur, src, note, rel in [
         ("ES", 48.81, "EUR", "vs_es", acsi, "baja"),
