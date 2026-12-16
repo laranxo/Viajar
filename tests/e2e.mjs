@@ -833,17 +833,17 @@ try {
     await go('enruta');
     assert.match(await page.textContent('main'), /Sitios por delante/);
     assert.ok(await page.locator('main ul.stops li a[href^="geo:"]').count() > 0, 'sitios por delante con enlace a la app de mapas');
-    // el agua de Combustible cuenta los campings con agua junto a la ruta
-    await go('combustible');
-    const fuelTxt = await page.textContent('main');
-    assert.match(fuelTxt, /Agua: tramo [^→]+→ Camping \d+ \(/);
-    assert.match(fuelTxt, /Cuenta \d+ fuentes, puntos de agua y campings con agua a menos de 5 km/);
     // ★ el primero por delante: si está a menos de 150 km, sale arriba en el aviso de Mis sitios
     const first = page.locator('main ul.stops li').first(), [, firstName, firstKm] = /^\S+ (.+?) · (?:a ([\d.]+) km|aquí)/.exec((await first.textContent()).trim());
     await first.locator('[data-act=siteFav]').click(); await page.waitForTimeout(300);
     if ((firstKm ? +firstKm.replace('.', '') : 0) <= 150) assert.match(await page.textContent('#favAhead'), new RegExp(firstName));
     await page.locator('main ul.stops li [data-act=siteFav]').first().click(); await page.waitForTimeout(300);
     assert.equal(await page.locator('#favAhead').count(), 0, 'sin míos, sin aviso');
+    // el agua de Combustible cuenta los campings con agua junto a la ruta
+    await go('combustible');
+    const fuelTxt = await page.textContent('main');
+    assert.match(fuelTxt, /Agua: tramo [^→]+→ Camping \d+ \(/);
+    assert.match(fuelTxt, /Cuenta \d+ fuentes, puntos de agua y campings con agua a menos de 5 km/);
     await page.unroute(overpass);
   });
 
