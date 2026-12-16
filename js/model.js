@@ -1,8 +1,8 @@
 // Modelo: base de datos (data/db.json), estado del usuario y consultas sobre ambos.
 // DB y S se exportan como enlaces vivos: los demás módulos siempre ven el valor actual.
 import * as store from './store.js';
-import {labels} from './i18n.js';
-import {today, uid} from './util.js';
+import {labels, t} from './i18n.js';
+import {today, uid, regionName} from './util.js';
 import {defaultMaint} from './maint.js';
 import {logNet} from './netlog.js';
 import {saveFailed} from './errors.js';
@@ -14,12 +14,11 @@ import {VTYPES, typePreset} from './vehicles.js';
 export const TERRAINS = labels('terrain', ['autopista', 'convencional', 'montana', 'pista', 'arena', 'barro', 'ferry']); // i18n: claves terrain.*
 export const CATS = labels('cat', ['combustible', 'peajes', 'ferris', 'visados', 'aduanas', 'seguros', 'vida', 'mantenimiento', 'generales', 'imprevistos']); // i18n: claves cat.*
 export const RECURRENT = ['combustible', 'peajes', 'vida', 'mantenimiento', 'generales'];
-const EXTRA_COUNTRIES = {SD: 'Sudán', NE: 'Níger', ML: 'Malí', SN: 'Senegal', TD: 'Chad'};
 
-export const defaultVehicle = () => ({
-  id: 'v1', type: 'camion', awd: null, name: 'Iveco Xeito', make: 'Iveco Eurocargo 95E21W 4x4', year: 1999, engine: 'Diésel mecánico 5,88 l (8060.45)', power: 207,
+export const defaultVehicle = () => ({ // i18n: no (vehículo de ejemplo: datos del usuario, que los cambia)
+  id: 'v1', type: 'camion', awd: null, name: 'Iveco Xeito', make: 'Iveco Eurocargo 95E21W 4x4', year: 1999, engine: 'Diésel mecánico 5,88 l (8060.45)', power: 207, // i18n: no
   length: 7.5, width: 2.5, height: 3.5, weight: 9000, scale: null, mma: 10000, axles: 2, fuel: 'gasoleo',
-  cons: 22, tanks: [300, 100, 100], reserve: 50, speed: 60, occupants: 2, tyres: '365/80R20 / 13R20',
+  cons: 22, tanks: [300, 100, 100], reserve: 50, speed: 60, occupants: 2, tyres: '365/80R20 / 13R20', // i18n: no
   water: null, waterPP: null, foodDays: null, nights: {camping: 100, libre: 0, hotel: 0}, tollClass: null, rental: false, trailer: null,
   // multiplicadores del consumo de referencia: supuestos iniciales para ajustar con consumos reales
   factors: {autopista: 1.0, convencional: 1.0, montana: 1.15, pista: 1.25, arena: 1.6, barro: 1.5},
@@ -86,7 +85,7 @@ function normalize(s) {
   st.edit = Object.assign({ferries: {}, borders: {}, places: {}, safety: {}, workshops: {}}, st.edit);
   st.live = Object.assign({fx: {}, fxHistory: [], osrm: {}, track: {}, lastUpdate: null}, st.live);
   // diario de viaje: siempre hay al menos uno, y uno activo
-  if (!st.journals.length) st.journals.push({id: 'j1', name: 'Mi viaje', scenario: null, created: today()});
+  if (!st.journals.length) st.journals.push({id: 'j1', name: t('j.default'), scenario: null, created: today()});
   if (!st.journals.some(j => j.id === st.journalId)) st.journalId = st.journals[0].id;
   return st;
 }
@@ -102,7 +101,7 @@ export async function loadDB(network) {
   try {
     const r = await fetch('data/db.json', {cache: network ? 'no-cache' : 'default'}); if (r.ok) fresh = await r.json();
     const cached = r.headers.get('x-sw-cache');
-    if (network) logNet(S.live, 'db', r.ok && !cached, cached ? 'sin red: copia guardada' : r.ok ? '' : 'HTTP ' + r.status);
+    if (network) logNet(S.live, 'db', r.ok && !cached, cached ? t('net.cached') : r.ok ? '' : 'HTTP ' + r.status);
   } catch (e) { if (network) logNet(S.live, 'db', false, e.message); }
   const cached = await store.get('db');
   if (fresh && cached && fresh.meta.version !== cached.meta.version) recordDbChanges(cached, fresh);
@@ -127,12 +126,12 @@ export function applyUserEdits() {
   db.ferries = db.ferries.concat(S.customFerries);
   db.borders = db.borders.concat(S.customBorders);
   db.ferries.forEach(f => { if (E.ferries[f.id]) Object.assign(f, E.ferries[f.id], {status: 'usuario'}); });
-  db.borders.forEach(b => { if (E.borders[b.id]) Object.assign(b, E.borders[b.id], {source_name: (b.source_name || '') + ' · editado por ti'}); });
+  db.borders.forEach(b => { if (E.borders[b.id]) Object.assign(b, E.borders[b.id], {source_name: (b.source_name || '') + t('u.editedByYou')}); });
   db.places.forEach(p => { if (E.places[p.id]) Object.assign(p, E.places[p.id]); });
   db.workshops = (db.workshops || []).concat(S.customWorkshops);
   db.workshops.forEach(w => { if (E.workshops[w.id]) Object.assign(w, E.workshops[w.id], {status: 'usuario'}); });
   db.safety ||= {};
-  for (const [c, x] of Object.entries(E.safety || {})) db.safety[c] = {...db.safety[c], ...x, source_name: (db.safety[c]?.source_name || 'Dato propio') + ' · editado por ti'};
+  for (const [c, x] of Object.entries(E.safety || {})) db.safety[c] = {...db.safety[c], ...x, source_name: (db.safety[c]?.source_name || t('u.ownData')) + t('u.editedByYou')};
   for (const [c, x] of Object.entries(S.customCountries || {})) if (!db.countries[c]) db.countries[c] = {...x, custom: true};
   db.data = db.data.concat(S.customData);
   DB = db;
@@ -159,8 +158,8 @@ export function datum(id) {
  */
 export function doubt(d) {
   if (!d || d.status === 'usuario' || d.status === 'pendiente') return '';
-  if (d.status === 'contradictorio') return 'las fuentes se contradicen';
-  return d.reliability === 'baja' ? 'fiabilidad baja' : '';
+  if (d.status === 'contradictorio') return t('doubt.contra');
+  return d.reliability === 'baja' ? t('doubt.low') : ''; // i18n: no (valor guardado «baja»)
 }
 /** Valor utilizable de un dato (null si está pendiente o no existe). */
 export const val = id => { const d = datum(id); return d && d.status !== 'pendiente' ? d.value : null; };
@@ -175,7 +174,7 @@ export function ensurePlace({name, country, lat, lon}, tol = 0.01) {
   if (!p) { p = {id: 'U_' + uid(), name, country, lat, lon, type: 'usuario', region: ''}; S.customPlaces.push(p); }
   return p;
 }
-export const cname = c => DB?.countries[c]?.name || EXTRA_COUNTRIES[c] || c;
+export const cname = c => DB?.countries[c]?.name || regionName(c);
 /** Monedas de todos los países (incluidos los añadidos por ti), más USD. */
 /** Monedas de los selectores y de la actualización de cambios: el euro, las de los países, el dólar y la tuya (Ajustes). */
 export const currencies = () => [...new Set(['EUR', ...Object.values(DB?.countries || {}).map(x => x.cur).filter(Boolean), 'USD', S?.settings?.homeCur].filter(Boolean))];
@@ -200,7 +199,7 @@ export const journalScn = (J = journal()) => S.scenarios.find(x => x.id === J.sc
 
 export function newScenario(route = DB.routes[0]) {
   return {
-    id: uid(), name: route ? route.name : 'Nuevo escenario', notes: '',
+    id: uid(), name: route ? route.name : t('scn.untitled'), notes: '',
     legs: (route ? route.legs : []).map(([a, b, terrain]) => ({a, b, terrain, km: null, toll: null, ferryEur: null})),
     days: {...(route ? route.days : {})}
   };

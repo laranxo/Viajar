@@ -13,7 +13,7 @@ import {hasEngine} from '../vehicles.js';
 
 /** «Con <vehículo> · consumo · depósito» (en bici, la velocidad media), con enlace a Vehículo. */
 function vehLine(V) {
-  const veh = html`<a href="#vehiculo">${V.name || t('veh.noName')}</a>`;
+  const veh = html`<a href="#vehiculo">${V.name || t('u.unnamed')}</a>`;
   return hasEngine(V) ? th('panel.with', {veh, cons: fmt(V.cons, 1), tank: fmt(sum(V.tanks))}) : th('panel.withBike', {veh, speed: fmt(V.speed)});
 }
 

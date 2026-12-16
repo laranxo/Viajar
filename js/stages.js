@@ -11,9 +11,9 @@ export const FERRY_NIGHT_H = 8;
 export const STAGE_BACK = 40, STAGE_AHEAD = 15;
 
 /** Zona horaria de cada país (para la hora del sol, con el horario de verano del navegador). */
-const TZ = {ES: 'Europe/Madrid', FR: 'Europe/Paris', IT: 'Europe/Rome', PT: 'Europe/Lisbon', AD: 'Europe/Andorra', MA: 'Africa/Casablanca', MR: 'Africa/Nouakchott',
-  DZ: 'Africa/Algiers', TN: 'Africa/Tunis', LY: 'Africa/Tripoli', EG: 'Africa/Cairo', SI: 'Europe/Ljubljana', HR: 'Europe/Zagreb', BA: 'Europe/Sarajevo',
-  RS: 'Europe/Belgrade', ME: 'Europe/Podgorica', XK: 'Europe/Belgrade', AL: 'Europe/Tirane', MK: 'Europe/Skopje', BG: 'Europe/Sofia', GR: 'Europe/Athens', TR: 'Europe/Istanbul'};
+const TZ = {ES: 'Europe/Madrid', FR: 'Europe/Paris', IT: 'Europe/Rome', PT: 'Europe/Lisbon', AD: 'Europe/Andorra', MA: 'Africa/Casablanca', MR: 'Africa/Nouakchott', // i18n: no (zonas horarias IANA)
+  DZ: 'Africa/Algiers', TN: 'Africa/Tunis', LY: 'Africa/Tripoli', EG: 'Africa/Cairo', SI: 'Europe/Ljubljana', HR: 'Europe/Zagreb', BA: 'Europe/Sarajevo', // i18n: no
+  RS: 'Europe/Belgrade', ME: 'Europe/Podgorica', XK: 'Europe/Belgrade', AL: 'Europe/Tirane', MK: 'Europe/Skopje', BG: 'Europe/Sofia', GR: 'Europe/Athens', TR: 'Europe/Istanbul'}; // i18n: no
 
 /** Punto a km del inicio de un tramo, sobre su trazado (o la recta entre lugares), escalado a sus km de carretera. */
 export function pointAtKm(l, km, legKmTotal) {

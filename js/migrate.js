@@ -6,6 +6,7 @@
 
 import {fuelKey} from './vehicles.js';
 import {uid, today} from './util.js';
+import {t} from './i18n.js';
 
 /** Versión del estado que escribe esta versión de la app. */
 export const STATE_VERSION = 5;
@@ -16,7 +17,7 @@ const MIGRATIONS = {
     if (!s.vehicles?.length && s.vehicle) s.vehicles = [s.vehicle];
     delete s.vehicle;
     if (s.expenses?.length) {
-      if (!s.journals?.length) s.journals = [{id: 'j1', name: 'Mi viaje', scenario: null, created: s.expenses[0].date || null}];
+      if (!s.journals?.length) s.journals = [{id: 'j1', name: t('j.default'), scenario: null, created: s.expenses[0].date || null}];
       s.expenses.forEach(e => { e.journal ??= s.journals[0].id; e.kind ??= 'gasto'; });
     }
   },
@@ -72,13 +73,13 @@ const MIGRATIONS = {
 };
 
 /** Nombres antiguos (hasta la versión 3 del estado) de los fondos y capas del mapa → su identificador. */
-const OLD_BASES = {'Callejero (OpenStreetMap)': 'osm', 'Relieve (OpenTopoMap)': 'topo', 'Satélite (Esri World Imagery)': 'sat',
-  'Mapa propio (OpenStreetMap, sin conexión)': 'own', 'Sin conexión (solo fronteras)': 'offline'};
-const OLD_LAYERS = {'Ruta del escenario': 'route', 'Ruta planificada': 'plan', 'Lugares (ciudades, puertos, fronteras)': 'places',
-  'Ferris': 'ferries', 'Estado de fronteras': 'borders', 'Precio del combustible por país': 'fuel', 'Repostajes simulados': 'refuels',
-  'Capas importadas (GPX/KML)': 'imported', 'Gasolineras conocidas (Sáhara, Mauritania)': 'stations',
-  'Carreteras y poblaciones (zonas guardadas)': 'zones', 'Ruta recorrida (ubicaciones guardadas)': 'real',
-  'Viaje real (pernoctas del diario)': 'real', 'Sitios útiles (OpenStreetMap)': 'sites'};
+const OLD_BASES = {'Callejero (OpenStreetMap)': 'osm', 'Relieve (OpenTopoMap)': 'topo', 'Satélite (Esri World Imagery)': 'sat', // i18n: no (nombres que guardaban versiones antiguas: solo para reconocerlos)
+  'Mapa propio (OpenStreetMap, sin conexión)': 'own', 'Sin conexión (solo fronteras)': 'offline'}; // i18n: no
+const OLD_LAYERS = {'Ruta del escenario': 'route', 'Ruta planificada': 'plan', 'Lugares (ciudades, puertos, fronteras)': 'places', // i18n: no
+  'Ferris': 'ferries', 'Estado de fronteras': 'borders', 'Precio del combustible por país': 'fuel', 'Repostajes simulados': 'refuels', // i18n: no
+  'Capas importadas (GPX/KML)': 'imported', 'Gasolineras conocidas (Sáhara, Mauritania)': 'stations', // i18n: no
+  'Carreteras y poblaciones (zonas guardadas)': 'zones', 'Ruta recorrida (ubicaciones guardadas)': 'real', // i18n: no
+  'Viaje real (pernoctas del diario)': 'real', 'Sitios útiles (OpenStreetMap)': 'sites'}; // i18n: no
 
 /** Versión de un estado guardado; los anteriores a que existiera el número cuentan como 1. */
 export const versionOf = s => Number.isInteger(s?.v) && s.v > 0 ? s.v : 1;

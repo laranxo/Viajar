@@ -8,7 +8,8 @@
 import {html} from './html.js';
 import {DB, S} from './model.js';
 import {vtype} from './vehicles.js';
-import {safeUrl} from './util.js';
+import {safeUrl, list} from './util.js';
+import {t} from './i18n.js';
 import {isInstalled} from './install.js';
 
 /** Dirección del foro sin barra final, o '' si no hay o no es https. */
@@ -30,7 +31,7 @@ const catPath = c => `/c/${encodeURIComponent(c.slug)}${Number.isInteger(c.id) ?
 export const vehicleTags = (V = S?.vehicle) => (DB?.forum?.tags?.[V?.type] || []).filter(t => /^[a-z0-9-]+$/.test(t));
 
 /** Nombre legible de unas etiquetas: «camiones y buses», «todoterrenos 4x4». */
-export const tagsLabel = tags => tags.map(t => t.replace(/-/g, ' ')).join(' y ');
+export const tagsLabel = tags => list(tags.map(x => x.replace(/-/g, ' ')));
 
 /** Dirección con los temas de esas etiquetas, de una categoría si se da. En Discourse una etiqueta tiene su propia
  *  lista, como una categoría (/tag/x, o /tags/c/<slug>/<id>/x dentro de una categoría). Varias (un camión o bus) se
@@ -47,12 +48,12 @@ export const newTopicPath = (tags = vehicleTags()) => '/new-topic' + (tags.lengt
 /** Enlace a los temas del tipo del vehículo activo («🚚 Solo camiones y buses»), de una categoría si se da; '' si no hay. */
 export function vehicleForumLink(c, text) {
   const tags = vehicleTags();
-  return tags.length ? forumLink(tagPath(tags, c), `${vtype(S.vehicle).icon} ${text || 'Solo'} ${tagsLabel(tags)}`) : '';
+  return tags.length ? forumLink(tagPath(tags, c), `${vtype(S.vehicle).icon} ${text || t('forum.only')} ${tagsLabel(tags)}`) : '';
 }
 
 /** Línea «💬 <lead>: <categoría>» que lleva a la categoría del tema de la pantalla (clave de DB.forum.categories),
  *  con el atajo a los temas de ese tipo de vehículo dentro de ella. */
-export function askForum(key, lead = 'Preguntar en el foro') {
+export function askForum(key, lead = t('forum.ask')) {
   const c = DB?.forum?.categories?.[key];
   if (!forumUrl() || !c?.slug) return '';
   const only = vehicleForumLink(c);

@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.163.0 · 2026-12-16
+- Preparación para otros idiomas: los avisos del presupuesto y del Panel, los sitios útiles, las descargas y comprobaciones de conexión, los tutoriales, el foro y los mensajes de error salen ya del archivo de textos de la app. En español se ven igual. (PR 93)
+- Arreglado: el aviso de agua del Panel y el «No cabe» de los sitios útiles escribían los decimales con punto («7.5 l», «3.2 m»); ahora con coma, como el resto de la app. (PR 93)
+
 ## 2.161.2 · 2026-12-15
 - Un solo «?» en cada sitio: en Papeles, Presupuesto, Mapa y Ayuda completa salían dos juntos y ahora uno solo explica todo el bloque. (PR 90)
 

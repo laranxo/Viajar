@@ -22,6 +22,8 @@ export const fmt = (n, d = 0) => {
   const x = Math.abs(n) < 0.5 * 10 ** -d ? 0 : Number(n);
   return (NF[d] ??= new Intl.NumberFormat(locale(), {minimumFractionDigits: d, maximumFractionDigits: d})).format(x);
 };
+/** Número con los decimales que ya tenga (3,2 · 7,5 · 4), en el formato del idioma: medidas y límites tal cual. */
+export const fmtDec = n => fmt(n, (String(n).split('.')[1] || '').length);
 /** Estilos de fecha y hora de la app (opciones de Intl.DateTimeFormat). */
 export const DATE = {
   num: {day: 'numeric', month: 'numeric', year: 'numeric'}, // 13/12/2026
@@ -95,7 +97,7 @@ export const sleep = ms => new Promise(r => setTimeout(r, ms));
 /** Convierte texto con coma decimal en número; si no es número, devuelve el texto. */
 export const parseValue = v => {
   const t = String(v).trim().toLowerCase();
-  if (['sí', 'si', 'true'].includes(t)) return true;
+  if (['sí', 'si', 'true'].includes(t)) return true; // i18n: no (valores de archivos importados)
   if (['no', 'false'].includes(t)) return false;
   const n = toNum(v);
   return !isNaN(n) ? n : v;
@@ -138,7 +140,7 @@ export const thin = (g, max = 150) => {
 };
 
 /** Nombre corto de un escenario para cabeceras y títulos: sin el paréntesis ni lo que va tras «:» (el completo queda en el título). */
-export const shortName = n => (n || 'Sin nombre').replace(/\s*\(.*\)\s*$/, '').split(/:| hasta | desde | por /)[0].trim() || n;
+export const shortName = n => (n || t('u.unnamed')).replace(/\s*\(.*\)\s*$/, '').split(/:| hasta | desde | por /)[0].trim() || n;
 
 /** Posición actual del móvil ({lat, lon} con 5 decimales) o null si no hay permiso, GPS o tarda más de 10 s. */
 export const here = () => new Promise(res => {

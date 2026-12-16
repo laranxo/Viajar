@@ -2,7 +2,8 @@
 // No toca el DOM: se puede probar con node --test.
 import {S, DB, CATS, RECURRENT, datum, val, place, startTrace, endTrace, cname, ccur, toEur, isEurope, usesEuro, doubt} from './model.js';
 import {legKm, findFerry, findToll, borderStatus, fuelPoints, pointsAlongLeg, isScarceZone} from './geo.js';
-import {fmt, sum} from './util.js';
+import {fmt, fmtDec, sum} from './util.js';
+import {t} from './i18n.js';
 import {eur} from './money.js';
 import {climateForStays, climateWarnings} from './climate.js';
 import {maintWarnings} from './maint.js';
@@ -95,7 +96,7 @@ export function fuelGaps(legs, stops) {
     const rate = r.km ? r.liters / r.km : 0, km0 = km, l0 = lit;
     pointsAlongLeg(r.l, points).forEach(({p, along: a}) => {
       km = km0 + a; lit = l0 + a * rate;
-      mark(p, p.diesel === 'sí', p.diesel === 'sí' ? 'gasolinera' : p.diesel === 'bidones' ? 'bidones' : 'sin confirmar');
+      mark(p, p.diesel === 'sí', p.diesel === 'sí' ? 'gasolinera' : p.diesel === 'bidones' ? 'bidones' : 'sin confirmar'); // i18n: no (valores de la base e identificadores)
     });
     km = km0 + r.km; lit = l0 + r.liters;
   });
@@ -116,7 +117,7 @@ export function compute(sc, hk = 'pro') {
   /* Tramos */
   const legs = sc.legs.map((l, i) => {
     const A = place(l.a), B = place(l.b);
-    if (!A || !B) { warn.push(['bad', `Tramo ${i + 1}: lugar desconocido.`]); return null; }
+    if (!A || !B) { warn.push(['bad', t('w.legUnknown', {n: i + 1})]); return null; }
     const k = legKm(l), km = k.km * H.km;
     if (k.src === 'estimado') flags.add('km');
     const r = {i, l, A, B, km, kmSrc: k.src, liters: 0};
@@ -141,9 +142,9 @@ export function compute(sc, hk = 'pro') {
   warn.push(...vehicleWarnings(V, legs, fuelGap));
   const usable = cap - reserve;
   if (fuelGap.max) {
-    const g = fuelGap.max, txt = `${g.from} → ${g.to}: ${fmt(g.km)} km sin gasolinera segura conocida (${fmt(g.liters)} l; capacidad útil ${fmt(usable)} l).`;
-    if (g.liters > usable) warn.push(['bad', `${txt} No llegas: lleva bidones o busca dónde repostar en medio.`]);
-    else if (g.liters > 0.8 * usable) warn.push(['warn', `${txt} Margen justo: sal con el depósito lleno.`]);
+    const g = fuelGap.max, v = {from: g.from, to: g.to, km: fmt(g.km), l: fmt(g.liters), cap: fmt(usable)};
+    if (g.liters > usable) warn.push(['bad', t('w.gapShort', v)]);
+    else if (g.liters > 0.8 * usable) warn.push(['warn', t('w.gapTight', v)]);
   }
   const sim = simulateFuel(legs, stops, cap, reserve, fuel0, 'opt');
   legs.forEach((r, i) => { r.fuelEnd = sim.track[i]; });
@@ -212,7 +213,7 @@ export function ferryPrice(f, V, hk = 'pro') {
   if (cls !== 'camper' && cls !== 'alto') {
     const k = FERRY_CLASSES[cls].k, car = f.price_car_eur, camper = f.price_camper_from_eur;
     if (car == null && camper == null) return {eur: null, how: 'pendiente', cls};
-    return {eur: car != null ? car * k : camper * k / FERRY_CLASSES.camper.k, how: 'clase', cls, base: car != null ? 'coche' : 'autocaravana'};
+    return {eur: car != null ? car * k : camper * k / FERRY_CLASSES.camper.k, how: 'clase', cls, base: car != null ? 'coche' : 'camper'};
   }
   const len = +V.length || 0, high = (+V.height || 0) > FERRY_HIGH_M, base = f.ref_len || FERRY_REF_LEN;
   const highFits = high && f.price_high_eur != null && len <= (+f.high_max_len || Infinity);
@@ -234,12 +235,18 @@ function ferryLeg(r, add, warn, flags, hk) {
   const P = ferryPrice(f, S.vehicle, hk);
   let e = userPrice ? +l.ferryEur : P.eur;
   if (!userPrice) flags.add('ferry');
-  if (S.vehicle.type === 'caravana' && hk === 'pro') warn.push(['warn', `Ferri ${A.name}–${B.name}: con caravana o remolque muchas navieras cotizan aparte; pide precio para el conjunto de ${fmt(S.vehicle.length, 1)} m.`]);
-  if (!f) warn.push(['bad', `No hay ferri registrado entre ${A.name} y ${B.name}. Introduce el precio a mano.`]);
-  const size = `${fmt(S.vehicle.length, 1)} m × ${fmt(S.vehicle.height, 1)} m`;
-  if (e == null) { warn.push(['warn', `Ferri ${A.name}–${B.name}: precio pendiente. Introdúcelo en la pestaña Ruta (cotización para ${size}).`]); e = 0; }
-  else if (!userPrice && P.how === 'clase' && hk === 'pro') warn.push(['warn', `Ferri ${A.name}–${B.name}: ${eur(e)} estimado como ${FERRY_CLASSES[P.cls].label} (precio «desde» de ${P.base} por la relación entre clases de la tarifa oficial de La Méridionale). Pide cotización y apúntala en Ruta.`]);
-  else if (!userPrice && P.big && hk === 'pro') warn.push(['warn', `Ferri ${A.name}–${B.name}: ${eur(e)} estimado para ${size}${P.how === 'escalado' ? ` (precio de autocaravana de ${P.ref} m${P.refAssumed ? ', longitud supuesta' : ''} escalado por longitud)` : ''}${P.how === 'alto' ? ` (tarifa de vehículo alto${doubt({reliability: f.high_reliability}) ? `; dato dudoso: ${doubt({reliability: f.high_reliability})}` : ''})` : P.high ? '; más de 2,9 m de alto puede pagar tarifa de vehículo alto' : ''}. Pide cotización y apúntala en Ruta.`]);
+  const fv = {a: A.name, b: B.name, len: fmt(S.vehicle.length, 1), size: t('w.size', {len: fmt(S.vehicle.length, 1), h: fmt(S.vehicle.height, 1)}), eur: eur(e)};
+  if (S.vehicle.type === 'caravana' && hk === 'pro') warn.push(['warn', t('w.ferryTrailer', fv)]);
+  if (!f) warn.push(['bad', t('w.ferryNone', fv)]);
+  if (e == null) { warn.push(['warn', t('w.ferryPending', fv)]); e = 0; }
+  else if (!userPrice && P.how === 'clase' && hk === 'pro') warn.push(['warn', t('w.ferryClass', {...fv, cls: FERRY_CLASSES[P.cls].label, base: t(`w.base.${P.base}`)})]);
+  else if (!userPrice && P.big && hk === 'pro') {
+    const why = doubt({reliability: f.high_reliability});
+    const ref = fmtDec(P.ref);
+    const note = P.how === 'escalado' ? (P.refAssumed ? t('w.ferryScaledAssumed', {ref}) : t('w.ferryScaled', {ref}))
+      : P.how === 'alto' ? (why ? t('w.ferryHighDoubt', {why}) : t('w.ferryHigh')) : P.high ? t('w.ferryMaybeHigh') : '';
+    warn.push(['warn', t('w.ferryBig', {...fv, note})]);
+  }
   r.ferryEur = e;
   r.ferryHow = userPrice ? 'usuario' : P.how;
   // el ferri cuenta para el país de fuera de la UE (el de destino si los dos lo son o ninguno)
@@ -250,8 +257,8 @@ function ferryLeg(r, add, warn, flags, hk) {
 function borderWarnings(a, b, warn) {
   if (a === b) return;
   const bs = borderStatus(a, b);
-  if (bs.status === 'cerrada') warn.push(['bad', `Frontera ${cname(a)}–${cname(b)} CERRADA: ${bs.list.map(x => x.notes).join(' ')}`]);
-  if (bs.status === 'desconocida') warn.push(['warn', `Frontera ${cname(a)}–${cname(b)}: sin datos. Verificar antes de planificar.`]);
+  if (bs.status === 'cerrada') warn.push(['bad', t('w.borderClosed', {a: cname(a), b: cname(b), notes: bs.list.map(x => x.notes).join(' ')})]);
+  if (bs.status === 'desconocida') warn.push(['warn', t('w.borderUnknown', {a: cname(a), b: cname(b)})]);
 }
 
 /** Ahorro de la estrategia optimizada; el combustible sobrante se valora al último precio para comparar en igualdad. */
@@ -266,7 +273,7 @@ function compareFuel(opt, base, stops) {
 /** Un aviso por cada dato usado en el cálculo que no es seguro (fuentes contradictorias o fiabilidad baja). */
 function doubtWarnings(used) {
   return used.filter(d => doubt(d)).map(d =>
-    ['warn', `Dato dudoso (${doubt(d)}): ${d.country ? cname(d.country) + ' · ' : ''}${d.label}. Compruébalo antes de fiarte; la fuente está en «¿De dónde sale cada dato?».`]);
+    ['warn', t('w.doubt', {why: doubt(d), what: d.country ? `${cname(d.country)} · ${d.label}` : d.label})]);
 }
 
 /** Entradas y salidas por país; si un país aparece varias veces (ida y vuelta) sus días se reparten a partes iguales. */
@@ -286,7 +293,7 @@ function ageWarnings(visited, year, cal) {
   return visited.flatMap(c => {
     const d = datum(`${c}.aduanas.antiguedad_max`), entry = cal.find(x => x.c === c)?.from;
     if (!d || d.status === 'pendiente' || !entry || entry.getFullYear() - year <= d.value) return [];
-    return [['warn', `${cname(c)}: tu vehículo tendrá ${entry.getFullYear() - year} años y puede haber un límite de ${d.value} (${d.status}). ${d.notes}`]];
+    return [['warn', t('w.age', {c: cname(c), age: entry.getFullYear() - year, max: d.value, st: t(`st.${d.status}`), notes: d.notes})]];
   });
 }
 
@@ -302,19 +309,19 @@ export function stayLimits(c, nat, days, cal) {
 function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   const nat = st.nationality, cur = ccur(c);
   const visa = datum(`${c}.visados.coste.${nat}`);
-  if (!visa || visa.status === 'pendiente') { warn.push(['warn', `${cname(c)}: coste de visado para pasaporte ${nat} pendiente.`]); flags.add('visa'); }
+  if (!visa || visa.status === 'pendiente') { warn.push(['warn', t('w.visaCost', {c: cname(c), nat})]); flags.add('visa'); }
   else add(c, 'visados', toEur(visa.value, visa.currency || 'EUR', c) * occ);
   const lim = stayLimits(c, nat, days, cal);
-  if (lim.visaOver) warn.push(['bad', `${cname(c)}: estancia prevista supera los ${lim.vmax} días del visado.`]);
+  if (lim.visaOver) warn.push(['bad', t('w.visaOver', {c: cname(c), n: lim.vmax})]);
   const imp = datum(`${c}.aduanas.coste`);
   if (imp && imp.status !== 'pendiente' && imp.value) add(c, 'aduanas', toEur(imp.value, imp.currency || 'EUR', c));
-  if (lim.vehOver) warn.push(['bad', `${cname(c)}: ${days[c]} días supera el máximo de importación temporal del vehículo (${lim.imax}).`]);
+  if (lim.vehOver) warn.push(['bad', t('w.vehOver', {c: cname(c), n: fmt(days[c]), max: lim.imax})]);
   if (c === 'DZ' && st.dzEscort) add(c, 'aduanas', (val('DZ.aduanas.escolta_dia') || 0) * days[c]);
-  if (c === 'LY') warn.push(['bad', 'Libia: solo con agencia, invitación y escoltas obligatorias. Coste de agencia pendiente.']);
-  if (c === 'EG') warn.push(['warn', 'Egipto: probablemente exige Carnet de Passage (garantía, no gasto) y no hay acceso por tierra para extranjeros.']);
+  if (c === 'LY') warn.push(['bad', t('w.ly')]);
+  if (c === 'EG') warn.push(['warn', t('w.eg')]);
   const ins = insuranceCost(c, days[c], st);
   if (ins.eur != null) add(c, 'seguros', ins.eur); else flags.add('seguro');
-  if (ins.cv && ins.how !== 'carta verde') warn.push(['warn', `${cname(c)}: la Carta Verde puede valer allí. Si tu póliza cubre «${c}» sin tachar, márcalo en Presupuesto y se quita el seguro fronterizo (${ins.eur != null ? eur(ins.eur, 0, c) : 'precio pendiente'}).`]);
+  if (ins.cv && ins.how !== 'carta verde') warn.push(['warn', t('w.greenCard', {c: cname(c), code: c, eur: ins.eur != null ? eur(ins.eur, 0, c) : t('w.pricePending')})]); // i18n: no (ins.how es un identificador)
   const food = localEur(`${c}.vida.comida_pp_dia`, c), camp = localEur(`${c}.vida.camping_noche`, c), hotel = localEur(`${c}.vida.hotel_noche`, c);
   const N = nightMix(S.vehicle), rooms = Math.ceil(occ / 2);
   if (food == null || (N.camping && camp == null)) flags.add('vida');
@@ -337,14 +344,14 @@ function localEur(id, c) {
  * Si no, se paga el seguro fronterizo por periodos (unidad «/N días»).
  */
 export function insuranceCost(c, days, st = S.settings) {
-  if (isEurope(c)) return {eur: 0, how: 'carta verde', cv: true}; // matrícula de la UE: la propia matrícula prueba el seguro
+  if (isEurope(c)) return {eur: 0, how: 'carta verde', cv: true}; // i18n: no (identificador) · matrícula de la UE: la propia matrícula prueba el seguro
   const cv = val(`${c}.seguros.carta_verde`) === true, covered = cv && (st.greenCard || []).includes(c);
-  if (covered) return {eur: 0, how: 'carta verde', cv};
+  if (covered) return {eur: 0, how: 'carta verde', cv}; // i18n: no
   const d = datum(`${c}.seguros.coste`);
   if (!d || d.status === 'pendiente' || d.value == null) return {eur: null, how: 'pendiente', cv};
-  const period = +(/(\d+)\s*días/.exec(d.unit || '')?.[1]) || 0;
+  const period = +(/(\d+)\s*días/.exec(d.unit || '')?.[1]) || 0; // unidad de la base, en español hasta la fase 2
   const n = period ? Math.max(1, Math.ceil((days || 1) / period)) : 1;
-  return {eur: toEur(+d.value, d.currency || ccur(c), c) * n, how: n > 1 ? `${n} periodos de ${period} días` : 'seguro fronterizo', cv, periods: n};
+  return {eur: toEur(+d.value, d.currency || ccur(c), c) * n, how: 'fronterizo', cv, periods: n};
 }
 
 /** Cuánto sube el total al subir un 10 % cada variable (escenario y vehículo actuales). */
@@ -353,11 +360,11 @@ export function sensitivity(sc) {
   const V = S.vehicle, H = S.settings.hyp.pro;
   const probe = (lab, apply) => { const undo = apply(); out.push({lab, d: compute(sc).total - t0}); undo(); };
   const scale = (obj, k) => () => { const v = obj[k]; obj[k] = v * 1.1; return () => { obj[k] = v; }; };
-  probe('Consumo', scale(V, 'cons'));
-  probe('Precio combustible', scale(H, 'fuel'));
-  probe('Kilómetros', scale(H, 'km'));
-  probe('Gastos de vida', scale(H, 'life'));
-  probe('Ocupantes', scale(V, 'occupants'));
-  probe('Días de viaje', () => { const d = {...sc.days}; Object.keys(sc.days).forEach(c => { sc.days[c] *= 1.1; }); return () => { sc.days = d; }; });
+  probe(t('sens.cons'), scale(V, 'cons'));
+  probe(t('sens.fuel'), scale(H, 'fuel'));
+  probe(t('sens.km'), scale(H, 'km'));
+  probe(t('sens.life'), scale(H, 'life'));
+  probe(t('sens.occ'), scale(V, 'occupants'));
+  probe(t('sens.days'), () => { const d = {...sc.days}; Object.keys(sc.days).forEach(c => { sc.days[c] *= 1.1; }); return () => { sc.days = d; }; });
   return out.sort((a, b) => b.d - a.d);
 }

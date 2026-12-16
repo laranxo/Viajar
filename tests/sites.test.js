@@ -43,7 +43,8 @@ test('convierte la respuesta de Overpass con fuente, servicios, precio y límite
   assert.equal(c.id, 'OSM_way_7');
   assert.equal(c.cat, 'pernocta');
   assert.deepEqual(c.svc, ['agua', 'vaciado', 'ducha']);
-  assert.equal(c.fee, 'de pago: 80 MAD');
+  assert.equal(c.fee, 'yes');
+  assert.equal(c.charge, '80 MAD');
   assert.equal(c.maxh, 3.2);
   assert.equal(c.lat, 31.12346);
   assert.equal(siteUrl(c), 'https://www.openstreetmap.org/way/7');
@@ -56,7 +57,7 @@ test('convierte la respuesta de Overpass con fuente, servicios, precio y límite
 
 test('avisa si el vehículo no cabe solo con lo que dice OpenStreetMap', () => {
   const V = {height: 3.5, length: 7.5, mma: 12000};
-  assert.deepEqual(siteLimits({maxh: 3.2}, V), ['altura máxima 3.2 m']);
+  assert.deepEqual(siteLimits({maxh: 3.2}, V), ['altura máxima 3,2 m']);
   assert.deepEqual(siteLimits({maxl: 7}, V), ['largo máximo 7 m']);
   assert.deepEqual(siteLimits({motorhome: 'no'}, V), ['no admite autocaravanas']);
   assert.deepEqual(siteLimits({hgv: 'no'}, V), ['prohibido a pesados']);

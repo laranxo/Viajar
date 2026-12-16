@@ -12,7 +12,7 @@ export function showPanel(content, onTour) {
   o.setAttribute('aria-modal', 'true');
   o.innerHTML = `<div class="help-box" tabindex="-1">${content}</div>`;
   const close = () => { if (current !== close) return; current = null; o.remove(); removeEventListener('keydown', esc); back?.focus?.(); };
-  const esc = e => { if (e.key === 'Escape') close(); };
+  const esc = e => { if (e.key === 'Escape') close(); }; // i18n: no (tecla)
   o.addEventListener('click', e => {
     const b = e.target.closest('[data-help]');
     if (e.target === o || b) close();

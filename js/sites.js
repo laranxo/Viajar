@@ -1,23 +1,26 @@
 // Sitios útiles a lo largo de la ruta (OpenStreetMap): dónde dormir, coger agua, vaciar, ducharse, lavar, gas, dinero y, si se eligen, hoteles, talleres, GLP y parques infantiles.
 // Sin DOM ni red: aquí se arma la consulta, se leen los resultados y se cruzan con la ruta. Se prueba con node --test.
-import {haversine} from './util.js';
+import {haversine, fmtDec} from './util.js';
+import {t, has} from './i18n.js';
 import {pointsAlongLeg, legKey} from './geo.js';
 
-/** Categorías: icono, nombre, color en el mapa y etiquetas de OpenStreetMap ([clave, valor]) que las definen. */
+/** Categorías: icono, nombre (label, de locales/), color en el mapa y etiquetas de OpenStreetMap ([clave, valor]) que las definen. */
 export const SITE_CATS = {
-  pernocta: {icon: '⛺', label: 'Pernocta', color: '#2e7d4f', tags: [['tourism', 'camp_site'], ['tourism', 'caravan_site']]},
-  agua: {icon: '🚰', label: 'Agua', color: '#1f6fb2', tags: [['amenity', 'drinking_water'], ['amenity', 'water_point']]},
-  vaciado: {icon: '🚽', label: 'Vaciado', color: '#7b5a2e', tags: [['amenity', 'sanitary_dump_station']]},
-  ducha: {icon: '🚿', label: 'Duchas', color: '#0e7c86', tags: [['amenity', 'shower']]},
-  lavanderia: {icon: '🧺', label: 'Lavandería', color: '#7b2cbf', tags: [['shop', 'laundry']]},
-  gas: {icon: '🔥', label: 'Gas', color: '#c4621d', tags: [['shop', 'gas']]},
-  dinero: {icon: '🏧', label: 'Cajero o cambio', color: '#55606b', tags: [['amenity', 'atm'], ['amenity', 'bureau_de_change']]},
+  pernocta: {icon: '⛺', color: '#2e7d4f', tags: [['tourism', 'camp_site'], ['tourism', 'caravan_site']]},
+  agua: {icon: '🚰', color: '#1f6fb2', tags: [['amenity', 'drinking_water'], ['amenity', 'water_point']]},
+  vaciado: {icon: '🚽', color: '#7b5a2e', tags: [['amenity', 'sanitary_dump_station']]},
+  ducha: {icon: '🚿', color: '#0e7c86', tags: [['amenity', 'shower']]},
+  lavanderia: {icon: '🧺', color: '#7b2cbf', tags: [['shop', 'laundry']]},
+  gas: {icon: '🔥', color: '#c4621d', tags: [['shop', 'gas']]},
+  dinero: {icon: '🏧', color: '#55606b', tags: [['amenity', 'atm'], ['amenity', 'bureau_de_change']]},
   // opcionales (opt): en Europa hay miles por ruta, así que solo se descargan si se eligen
-  hotel: {icon: '🛏️', label: 'Hotel o albergue', color: '#b23a48', opt: true, tags: [['tourism', 'hotel'], ['tourism', 'guest_house'], ['tourism', 'hostel'], ['tourism', 'motel']]},
-  taller: {icon: '🔧', label: 'Taller', color: '#5b6b2e', opt: true, tags: [['shop', 'car_repair'], ['shop', 'motorcycle_repair'], ['shop', 'motorcycle'], ['shop', 'tyres']]},
-  glp: {icon: '⛽', label: 'GLP (autogás)', color: '#8a4fbf', opt: true, tags: [['fuel:lpg', 'yes']]},
-  parque: {icon: '🛝', label: 'Parque infantil', color: '#d4498b', opt: true, tags: [['leisure', 'playground']]}
+  hotel: {icon: '🛏️', color: '#b23a48', opt: true, tags: [['tourism', 'hotel'], ['tourism', 'guest_house'], ['tourism', 'hostel'], ['tourism', 'motel']]},
+  taller: {icon: '🔧', color: '#5b6b2e', opt: true, tags: [['shop', 'car_repair'], ['shop', 'motorcycle_repair'], ['shop', 'motorcycle'], ['shop', 'tyres']]},
+  glp: {icon: '⛽', color: '#8a4fbf', opt: true, tags: [['fuel:lpg', 'yes']]},
+  parque: {icon: '🛝', color: '#d4498b', opt: true, tags: [['leisure', 'playground']]}
 };
+// nombre de cada categoría en el idioma de la app (getter: cambia con el idioma)
+for (const k of Object.keys(SITE_CATS)) Object.defineProperty(SITE_CATS[k], 'label', {get: () => t(`site.cat.${k}`), enumerable: true});
 /** Categorías opcionales: solo se descargan si se eligen. */
 export const OPT_CATS = Object.keys(SITE_CATS).filter(k => SITE_CATS[k].opt);
 /** Categorías que se descargan: las de siempre y, de las opcionales, solo las elegidas. */
@@ -39,14 +42,14 @@ const CHUNK_KM = 80;
 
 const yes = v => v === 'yes' || v === 'designated';
 /** Categoría principal de un elemento de OpenStreetMap según sus etiquetas, o null. */
-export const mainCat = t => Object.entries(SITE_CATS).find(([, c]) => c.tags.some(([k, v]) => t[k] === v))?.[0] ?? null;
+export const mainCat = g => Object.entries(SITE_CATS).find(([, c]) => c.tags.some(([k, v]) => g[k] === v))?.[0] ?? null;
 /** Servicios que ofrece además un camping o área (agua, vaciado, duchas, lavandería). */
-function services(t) {
+function services(g) {
   const s = [];
-  if (yes(t.drinking_water) || yes(t.water_point)) s.push('agua');
-  if (yes(t.sanitary_dump_station)) s.push('vaciado');
-  if (yes(t.shower) || (t.shower && t.shower !== 'no')) s.push('ducha');
-  if (yes(t.laundry) || yes(t.washing_machine)) s.push('lavanderia');
+  if (yes(g.drinking_water) || yes(g.water_point)) s.push('agua');
+  if (yes(g.sanitary_dump_station)) s.push('vaciado');
+  if (yes(g.shower) || (g.shower && g.shower !== 'no')) s.push('ducha');
+  if (yes(g.laundry) || yes(g.washing_machine)) s.push('lavanderia');
   return s;
 }
 
@@ -73,22 +76,24 @@ export const osmPoint = e => ({lat: e.lat ?? e.center?.lat, lon: e.lon ?? e.cent
 export function parseOsmSites(json) {
   const seen = new Set();
   return (json.elements || []).flatMap(e => {
-    const t = e.tags || {}, cat = mainCat(t), {lat, lon} = osmPoint(e), id = `OSM_${e.type}_${e.id}`;
+    const g = e.tags || {}, cat = mainCat(g), {lat, lon} = osmPoint(e), id = `OSM_${e.type}_${e.id}`;
     if (!cat || lat == null || seen.has(id)) return [];
     seen.add(id);
-    const fee = t.fee === 'no' ? 'gratis' : t.fee === 'yes' || t.charge ? (t.charge ? 'de pago: ' + t.charge : 'de pago') : '';
-    const s = {id, cat, svc: services(t).filter(x => x !== cat), name: t.name || t.brand || t.operator, lat: +lat.toFixed(5), lon: +lon.toFixed(5),
-      kind: t.tourism || t.amenity || t.shop || t.leisure, fee, open: t.opening_hours, phone: t.phone || t['contact:phone'], maxh: osmMeters(t.maxheight), maxl: osmMeters(t.maxlength),
-      motorhome: t.motorhome || t.caravans, hgv: t.hgv, potable: t.drinking_water === 'no' || t.potable === 'no' ? 'no' : '',
+    const s = {id, cat, svc: services(g).filter(x => x !== cat), name: g.name || g.brand || g.operator, lat: +lat.toFixed(5), lon: +lon.toFixed(5),
+      // precio: fee 'no' (gratis) o 'yes' (de pago), y lo que cobran si lo dice (texto de OpenStreetMap)
+      kind: g.tourism || g.amenity || g.shop || g.leisure, fee: g.fee === 'no' ? 'no' : g.fee === 'yes' || g.charge ? 'yes' : '', charge: g.charge,
+      open: g.opening_hours, phone: g.phone || g['contact:phone'], maxh: osmMeters(g.maxheight), maxl: osmMeters(g.maxlength),
+      motorhome: g.motorhome || g.caravans, hgv: g.hgv, potable: g.drinking_water === 'no' || g.potable === 'no' ? 'no' : '',
       // cuándo lo revisó alguien sobre el terreno (check_date) y cuándo se editó por última vez en OpenStreetMap (AAAA-MM)
-      chk: (t.check_date || t['survey:date'] || '').slice(0, 7), ed: (e.timestamp || '').slice(0, 7)};
+      chk: (g.check_date || g['survey:date'] || '').slice(0, 7), ed: (e.timestamp || '').slice(0, 7)};
     return [Object.fromEntries(Object.entries(s).filter(([, v]) => v != null && v !== ''))];
   });
 }
 /** Enlace a la ficha del sitio en OpenStreetMap, sacado de su id (OSM_way_7 → /way/7). */
 export const siteUrl = s => 'https://www.openstreetmap.org/' + s.id.replace(/^OSM_/, '').replace('_', '/');
 /** Fuente común de todos los sitios (cada cifra con su fuente, fecha y fiabilidad). */
-export const SITES_SOURCE = {source_name: 'OpenStreetMap (ODbL)', url: 'https://www.openstreetmap.org/copyright', source_type: 'E', reliability: 'baja', status: 'estimado'};
+export const SITES_SOURCE = {source_name: 'OpenStreetMap (ODbL)', // i18n: no (nombre de la fuente)
+  url: 'https://www.openstreetmap.org/copyright', source_type: 'E', reliability: 'baja', status: 'estimado'};
 
 /**
  * ¿Cabe el vehículo? Lee las limitaciones que haya puesto en OpenStreetMap: altura y largo máximos,
@@ -97,18 +102,15 @@ export const SITES_SOURCE = {source_name: 'OpenStreetMap (ODbL)', url: 'https://
  */
 export function siteLimits(s, V) {
   const why = [];
-  if (s.maxh && +V.height && s.maxh < +V.height) why.push(`altura máxima ${s.maxh} m`);
-  if (s.maxl && +V.length && s.maxl < +V.length) why.push(`largo máximo ${s.maxl} m`);
-  if (s.motorhome === 'no') why.push('no admite autocaravanas');
-  if (s.hgv === 'no' && +V.mma > 3500) why.push('prohibido a pesados');
+  if (s.maxh && +V.height && s.maxh < +V.height) why.push(t('site.maxh', {m: fmtDec(s.maxh)}));
+  if (s.maxl && +V.length && s.maxl < +V.length) why.push(t('site.maxl', {m: fmtDec(s.maxl)}));
+  if (s.motorhome === 'no') why.push(t('site.noMotorhome'));
+  if (s.hgv === 'no' && +V.mma > 3500) why.push(t('site.noHgv'));
   return why;
 }
 
-/** Nombre que se enseña: el suyo o el de su tipo. */
-export const siteName = s => s.name || {camp_site: 'Camping', caravan_site: 'Área de autocaravanas', drinking_water: 'Fuente de agua potable', water_point: 'Punto de agua',
-  sanitary_dump_station: 'Vaciado', shower: 'Duchas', laundry: 'Lavandería', gas: 'Gas embotellado', atm: 'Cajero', bureau_de_change: 'Casa de cambio',
-  hotel: 'Hotel', guest_house: 'Casa de huéspedes', hostel: 'Albergue', motel: 'Motel', car_repair: 'Taller', motorcycle_repair: 'Taller de motos',
-  motorcycle: 'Tienda de motos', tyres: 'Neumáticos', fuel: 'Gasolinera con GLP', playground: 'Parque infantil'}[s.kind] || SITE_CATS[s.cat]?.label;
+/** Nombre que se enseña: el suyo o el de su tipo (site.kind.*, valores de OpenStreetMap) o el de su categoría. */
+export const siteName = s => s.name || (has(`site.kind.${s.kind}`) ? t(`site.kind.${s.kind}`) : SITE_CATS[s.cat]?.label);
 
 /** Años sin que nadie lo revise o lo edite a partir de los cuales el sitio sale como dato viejo. */
 export const SITE_OLD_YEARS = 3;
@@ -198,5 +200,5 @@ export const BOXES_PER_QUERY = 10;
  */
 export const sitesQuery = (boxes, cats = []) => {
   const filters = siteFilters(downloadCats(cats));
-  return `[out:json][timeout:90];(${boxes.flatMap(b => filters.map(f => `nwr${f}(${b.join(',')});`)).join('')});out center meta;`;
+  return `[out:json][timeout:90];(${boxes.flatMap(b => filters.map(f => `nwr${f}(${b.join(',')});`)).join('')});out center meta;`; // i18n: no (consulta)
 };

@@ -4,10 +4,11 @@
 import {save, applyUserEdits} from './model.js';
 import {checkNum} from './valid.js';
 import {toast} from './util.js';
+import {t} from './i18n.js';
 
 const handlers = {click: {}, change: {}, input: {}, submit: {}};
 export function on(type, name, fn) {
-  if (handlers[type][name]) throw new Error(`Manejador duplicado: ${type}/${name}`);
+  if (handlers[type][name]) throw new Error(`Manejador duplicado: ${type}/${name}`); // i18n: no (fallo de programación)
   handlers[type][name] = fn;
 }
 export const handler = (type, name) => handlers[type][name];
@@ -27,7 +28,6 @@ export async function commitData() { applyUserEdits(); await save(); render(); }
 export function setNum(el, rule, apply) {
   const r = checkNum(el.value, rule);
   if (r.ok) { apply(r.v); return commit(); }
-  const label = el.labels?.[0]?.textContent || 'Ese campo';
-  toast(`${label}: ${r.msg}. Se mantiene el valor anterior.`);
+  toast(t('ev.kept', {label: el.labels?.[0]?.textContent || t('ev.field'), msg: r.msg}));
   render();
 }
