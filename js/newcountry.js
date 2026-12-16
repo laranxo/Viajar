@@ -7,9 +7,9 @@ import {t} from './i18n.js';
  * cur: 'local' = moneda del país, 'EUR' = euros. nat: el dato depende del pasaporte.
  */
 // i18n: claves nc.f.* (nombre del campo; el dato creado guarda el nombre corto, sin el paréntesis).
-// Las unidades van como en db.json (calc.js lee «/30 días»): se traducirán con los datos de la base (fase 2).
+// Las unidades van en español, como en db.json (calc.js lee «/30 días»); al enseñarlas se traducen con data/db.<idioma>.json.
 export const STD_FIELDS = [
-  {cat: 'economia', key: 'fx_eur', get label() { return t('nc.f.fx_eur'); }, unit: 'por EUR'}, // i18n: no (unidad de la base)
+  {cat: 'economia', key: 'fx_eur', get label() { return t('nc.f.fx_eur'); }, unit: '{cur}/EUR'}, // como en la base: «MAD/EUR»
   {cat: 'combustible', key: 'gasoleo', get label() { return t('nc.f.gasoleo'); }, unit: '/l', cur: 'local'},
   {cat: 'combustible', key: 'gasolina', get label() { return t('nc.f.gasolina'); }, unit: '/l', cur: 'local'},
   {cat: 'visados', key: 'coste', get label() { return t('nc.f.visa_coste'); }, cur: 'EUR', nat: true},
@@ -34,7 +34,7 @@ export function countryData(c, cur, nat, values, src) {
     const id = fieldId(f, c, nat), raw = values[id];
     if (raw == null || String(raw).trim() === '') return [];
     return [{id, country: c, category: f.cat, key: f.key, label: f.label.replace(/ \(.*\)$/, ''), value: parseValue(raw),
-      unit: f.unit || '', currency: f.cur === 'local' ? cur : f.cur === 'EUR' ? 'EUR' : '', nationality: f.nat ? nat : '',
+      unit: (f.unit || '').replace('{cur}', cur), currency: f.cur === 'local' ? cur : f.cur === 'EUR' ? 'EUR' : '', nationality: f.nat ? nat : '',
       source: 'usuario', source_name: src.name || t('ws.mine'), url: src.url || '', consulted: src.date, valid_until: '',
       source_type: src.type || 'U', reliability: '', status: src.name ? 'estimado' : 'usuario', notes: t('nc.note'), history: []}];
   });

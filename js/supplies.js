@@ -10,7 +10,7 @@ import {siteName} from './sites.js';
  * Se toma el extremo bajo; se cambia en Vehículo.
  */
 export const WATER_PP_DAY = 7.5;
-export const WATER_SRC = {name: 'Manual Esfera 2018, tabla de necesidades básicas de agua para sobrevivir', url: 'https://spherestandards.org/handbook/', type: 'B'}; // i18n: no (fuente, como las de db.json: fase 2)
+export const WATER_SRC = {name: 'Manual Esfera 2018, tabla de necesidades básicas de agua para sobrevivir', url: 'https://spherestandards.org/handbook/', type: 'B'}; // i18n: no (título de la fuente, en el idioma de la edición citada)
 
 /** ¿Se puede llenar agua aquí? Fuentes y puntos de agua, y campings o áreas que la ofrecen, salvo si dicen «no potable». */
 export const isWater = s => (s.cat === 'agua' || !!s.svc?.includes('agua')) && s.potable !== 'no';

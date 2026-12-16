@@ -5,7 +5,7 @@ import {readIo, mergeIo, isIo} from './ioverlander.js';
 import {SITE_CATS, OPT_CATS, SITE_KM_OPTIONS, SITE_CORRIDOR, SITES_SOURCE, siteLimits, siteName, sitesByLeg, routeKey, sitesKey, siteUrl, siteAge} from './sites.js';
 import {updateOsmSites, sitesProgress} from './online.js';
 import {addButton} from './stopsui.js';
-import {options, link} from './components.js';
+import {options, link, rel} from './components.js';
 import {on, commit, render} from './events.js';
 import {esc, fmt, fmtDec, toast, today, geoUrl} from './util.js';
 import {t} from './i18n.js';
@@ -91,7 +91,7 @@ export function sitePopup(s) {
     `<br>${addButton({lat: s.lat, lon: s.lon, name: siteName(s), country: ''})}` +
     (s.desc ? `<br><span class="small">${esc(s.desc)}</span>` : '') +
     (isIo(s) ? `<br><span class="small">${esc(t('io.source'))}</span>`
-      : `<br><span class="small"><a href="${esc(siteUrl(s))}" target="_blank" rel="noopener">OpenStreetMap</a> (${esc(savedSites()?.date || '')}, ${esc(t('u.reliability', {r: SITES_SOURCE.reliability}))})</span>`); // i18n: no (marca)
+      : `<br><span class="small"><a href="${esc(siteUrl(s))}" target="_blank" rel="noopener">OpenStreetMap</a> (${esc(savedSites()?.date || '')}, ${esc(t('u.reliability', {r: rel(SITES_SOURCE.reliability)}))})</span>`); // i18n: no (marca)
 }
 
 /** Texto del botón: el progreso si hay una descarga en marcha (también la automática al abrir la app). */
@@ -102,7 +102,7 @@ sitesProgress.listeners.add(() => { const b = document.querySelector('[data-act=
 /** Estado de la descarga y botón para hacerla, seguirla o renovarla. */
 export function sitesStatus() {
   const d = savedSites();
-  return html`<p class="small muted">${d ? html`${th('site.saved', {n: fmt(d.items.length), src: link(d.url, d.source_name), km: SITE_CORRIDOR, date: d.date, r: d.reliability})}${d.key !== routeSig() ? html` <b>${t('site.changed', {list: OPT_CATS.map(k => SITE_CATS[k].label.toLowerCase()).join(', ')})}</b>` : ''}`
+  return html`<p class="small muted">${d ? html`${th('site.saved', {n: fmt(d.items.length), src: link(d.url, d.source_name), km: SITE_CORRIDOR, date: d.date, r: rel(d.reliability)})}${d.key !== routeSig() ? html` <b>${t('site.changed', {list: OPT_CATS.map(k => SITE_CATS[k].label.toLowerCase()).join(', ')})}</b>` : ''}`
     : t('site.none')}</p>
   ${d?.partial ? html`<div class="warn">${t('site.partial', {i: d.next, n: d.total, err: d.error ? ` (OpenStreetMap: ${d.error})` : ''})}</div>` : ''}
   <div class="btns"><button class="sm" data-act="sitesGet" ${sitesProgress.now ? 'disabled' : ''}>${btnText(d)}</button>${closedCount() ? html`<button class="sm" data-act="siteUnmark">${t('site.unmark', {n: closedCount()})}</button>` : ''}</div>

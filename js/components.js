@@ -1,6 +1,6 @@
 // Piezas de interfaz reutilizables.
 import {html, raw} from './html.js';
-import {t, has} from './i18n.js';
+import {t, has, dbText} from './i18n.js';
 import {CATS, DB, S, allPlaces, cname, doubt} from './model.js';
 import {expenseCats} from './cats.js';
 import {fmt, uid} from './util.js';
@@ -10,6 +10,8 @@ import {feedbackBtn} from './feedback.js';
 
 /** Estado de un dato (confirmado, estimado…), en el idioma actual si es uno conocido. */
 export const badge = s => html`<span class="st st-${s}">${has(`st.${s}`) ? t(`st.${s}`) : s}</span>`;
+/** Fiabilidad de una fuente (alta, media, baja) en el idioma actual; si no es una de esas, tal cual. */
+export const rel = r => (r && has(`rel.${r}`) ? t(`rel.${r}`) : r) || '—';
 /** Cifra destacada; lo que va entre paréntesis en tu moneda («(≈ 57 USD)», js/money.js) sale debajo, más pequeño. */
 export const kpi = (value, label) => {
   const [main, ref] = typeof value === 'string' ? value.split(/ (?=\(≈ )/) : [value];
@@ -89,11 +91,11 @@ export function sourcesTable(R, only, help) {
   const curs = [...new Set(R.visited.map(c => DB.countries[c]?.cur).filter(c => c && c !== 'EUR' && S.live.fx[c]))];
   const kmSrc = {};
   R.legs.forEach(r => { if (r.kmSrc !== 'ferri') kmSrc[r.kmSrc] = (kmSrc[r.kmSrc] || 0) + 1; });
-  const src = x => html`${x.source_type ? html`<b>${x.source_type}</b> · ` : ''}${link(x.url, x.source_name || '—')}${x.consulted ? html` · ${x.consulted}` : ''}${x.reliability ? html` · ${t('u.reliability', {r: x.reliability})}` : ''}`;
+  const src = x => html`${x.source_type ? html`<b>${x.source_type}</b> · ` : ''}${link(x.url, x.source_name || '—')}${x.consulted ? html` · ${x.consulted}` : ''}${x.reliability ? html` · ${t('u.reliability', {r: rel(x.reliability)})}` : ''}`;
   return html`<details class="card"><summary>${t('src.title', {n: used.length + ferries.length + curs.length})} ${help ? hq(help) : ''}</summary>
   <p class="small muted">${t('src.types')}</p>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('src.datum')}</th><th class="n">${t('src.value')}</th><th>${t('src.status')}</th><th>${t('src.source')}</th></tr></thead><tbody>
-  ${used.map(d => html`<tr><td>${d.country ? cname(d.country) + ' · ' : ''}${d.label || d.id}</td><td class="n">${d.value === true ? t('u.yes') : d.value === false ? t('u.no') : d.value ?? '—'} ${d.unit || ''}</td><td>${badge(d.status)}</td><td class="small wide">${src(d)}</td></tr>`)}
+  ${used.map(d => html`<tr><td>${d.country ? cname(d.country) + ' · ' : ''}${d.label || d.id}</td><td class="n">${d.value === true ? t('u.yes') : d.value === false ? t('u.no') : d.value ?? '—'} ${dbText(d.unit || '')}</td><td>${badge(d.status)}</td><td class="small wide">${src(d)}</td></tr>`)}
   ${ferries.map(r => html`<tr><td>${t('src.ferry', {a: r.A.name, b: r.B.name})}</td><td class="n">${eur(r.ferryEur)}</td><td>${badge(r.ferryHow === 'usuario' ? 'usuario' : 'estimado')}</td><td class="small wide">${r.ferry ? src(r.ferry) : t('src.noFerry')}</td></tr>`)}
   ${curs.map(c => html`<tr><td>${t('src.fx', {cur: c})}</td><td class="n">${S.live.fx[c].rate}</td><td>${badge('confirmado')}</td><td class="small wide">${link(S.live.fx[c].url, S.live.fx[c].src)} · ${t('src.fxAuto', {date: S.live.fx[c].date})}</td></tr>`)}
   ${only ? '' : html`<tr><td>${t('src.km')}</td><td class="n">${R.legs.length}</td><td>${badge(kmSrc.estimado ? 'estimado' : 'confirmado')}</td><td class="small wide">${Object.entries(kmSrc).map(([k, n]) => `${n} × ${has(`km.${k}`) ? t(`km.${k}`) : k}`).join(' · ')}</td></tr>`}
