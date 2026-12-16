@@ -800,6 +800,17 @@ try {
     await page.unroute(overpass);
   });
 
+  await ok('compartir el plan desde el Panel con la hoja de compartir del móvil', async () => {
+    await go('panel');
+    await page.evaluate(() => { navigator.share = async d => { window.__shared = d; }; });
+    await page.click('[data-act=sharePlan]'); await page.waitForTimeout(300);
+    const d = await page.evaluate(() => window.__shared);
+    assert.match(d.text, /^🧭 /);
+    assert.match(d.text, /Paradas:\n1\. /);
+    assert.match(d.text, /Presupuesto probable: /);
+    assert.match(d.text, /Plan hecho con Xeito Overland: http/);
+  });
+
   await ok('lista de equipaje en Papeles: sugerencias, marcar, añadir y quitar', async () => {
     await go('papeles');
     assert.match(await page.textContent('main'), /Equipaje/);
