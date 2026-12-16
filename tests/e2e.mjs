@@ -833,6 +833,11 @@ try {
     await go('enruta');
     assert.match(await page.textContent('main'), /Sitios por delante/);
     assert.ok(await page.locator('main ul.stops li a[href^="geo:"]').count() > 0, 'sitios por delante con enlace a la app de mapas');
+    // el agua de Combustible cuenta los campings con agua junto a la ruta
+    await go('combustible');
+    const fuelTxt = await page.textContent('main');
+    assert.match(fuelTxt, /Agua: tramo [^→]+→ Camping \d+ \(/);
+    assert.match(fuelTxt, /Cuenta \d+ fuentes, puntos de agua y campings con agua a menos de 5 km/);
     await page.unroute(overpass);
   });
 

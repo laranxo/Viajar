@@ -9,7 +9,7 @@ import {climateForStays, climateWarnings} from './climate.js';
 import {maintWarnings} from './maint.js';
 import {docWarnings} from './docs.js';
 import {safetyWarnings} from './safety.js';
-import {supplyNeeds, supplyWarnings} from './supplies.js';
+import {supplyNeeds, supplyWarnings, waterGaps} from './supplies.js';
 import {fuelKey, hasEngine, vehicleWarnings, tollClass, ferryClass, FERRY_CLASSES, nightMix} from './vehicles.js';
 import {ruleWarnings, vignette} from './rules.js';
 import {legRelief, reliefEffect, reliefWarnings, reliefTotals} from './relief.js';
@@ -181,7 +181,11 @@ export function compute(sc, hk = 'pro') {
   cost.generales += foreign * (+st.bankPct || 0) / 100;
   cost.imprevistos += (+st.contingency || 0) + (+H.extra || 0);
 
-  const supplies = supplyNeeds({fuelGap, kmTotal, totalDays}, V);
+  // agua: también las fuentes y puntos de agua descargados de OpenStreetMap, importados de iOverlander o en ★ Mis sitios,
+  // salvo los que marcaste cerrados
+  const water = [S.live.osmSites?.items, S.ioSites?.items, Object.values(S.siteFavs || {}).map(x => x.s)].flatMap(x => x || []);
+  const waterGap = waterGaps(legs, fuelGap.along, water.filter(s => !S.siteMarks?.[s.id]));
+  const supplies = supplyNeeds({fuelGap, waterGap, kmTotal, totalDays}, V);
   warn.push(...supplyWarnings(supplies));
   const total = sum(Object.values(cost));
   const used = endTrace().map(datum).filter(Boolean);
