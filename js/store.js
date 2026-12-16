@@ -1,5 +1,7 @@
 // Persistencia en el móvil: IndexedDB, con localStorage como respaldo si IndexedDB no existe.
 // Un fallo al guardar (p. ej. almacenamiento lleno) NO se calla: set() y del() rechazan con el error.
+import {t} from './i18n.js';
+
 let dbp = null;
 function open() {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null);
@@ -12,10 +14,10 @@ function open() {
 }
 /** Escritura en IndexedDB; termina cuando la transacción se confirma y rechaza si se aborta (cuota llena, etc.). */
 const write = (d, op) => new Promise((resolve, reject) => {
-  const t = d.transaction('kv', 'readwrite');
-  op(t.objectStore('kv'));
-  t.oncomplete = () => resolve();
-  t.onerror = t.onabort = () => reject(t.error || new Error('no se pudo guardar'));
+  const tx = d.transaction('kv', 'readwrite');
+  op(tx.objectStore('kv'));
+  tx.oncomplete = () => resolve();
+  tx.onerror = tx.onabort = () => reject(tx.error || new Error(t('store.fail')));
 });
 /** true si se guarda en IndexedDB (admite Blob); false con el respaldo de localStorage (solo texto). */
 export const native = async () => !!(await open());

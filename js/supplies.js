@@ -1,11 +1,13 @@
 // Agua y víveres: autonomía en el tramo más largo sin dónde reponer, igual que con el combustible.
+import {t} from './i18n.js';
+import {fmt, fmtDec} from './util.js';
 
 /**
  * Agua por persona y día si no pones la tuya: mínimo del Manual Esfera (beber 2,5-3 + aseo básico 2-6 + cocina 3-6 = 7,5-15 l).
  * Se toma el extremo bajo; se cambia en Vehículo.
  */
 export const WATER_PP_DAY = 7.5;
-export const WATER_SRC = {name: 'Manual Esfera 2018, tabla de necesidades básicas de agua para sobrevivir', url: 'https://spherestandards.org/handbook/', type: 'B'};
+export const WATER_SRC = {name: 'Manual Esfera 2018, tabla de necesidades básicas de agua para sobrevivir', url: 'https://spherestandards.org/handbook/', type: 'B'}; // i18n: no (fuente, como las de db.json: fase 2)
 
 /**
  * Necesidades en el tramo más largo sin lugar seguro de la ruta (los mismos puntos que para el combustible).
@@ -26,7 +28,7 @@ export function supplyNeeds(R, V) {
 export function supplyWarnings(N) {
   if (!N) return [];
   const w = [];
-  if (N.waterOk === false) w.push(['bad', `Agua: ${N.from} → ${N.to} son unos ${N.days} días sin reponer; ${N.occ} × ${N.pp} l × ${N.days} = ${Math.round(N.water)} l y llevas ${N.have} l. Lleva garrafas.`]);
-  if (N.foodOk === false) w.push(['warn', `Víveres: ${N.from} → ${N.to} pide comida para ${N.days} días y llevas para ${N.food}.`]);
+  if (N.waterOk === false) w.push(['bad', t('sup.water', {from: N.from, to: N.to, days: fmt(N.days), occ: fmt(N.occ), pp: fmtDec(N.pp), need: fmt(N.water), have: fmt(N.have)})]);
+  if (N.foodOk === false) w.push(['warn', t('sup.food', {from: N.from, to: N.to, days: fmt(N.days), food: fmt(N.food)})]);
   return w;
 }

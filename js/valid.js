@@ -1,7 +1,8 @@
 // Validación de los campos numéricos que escribe el usuario. Sin DOM ni estado: se prueba con node --test.
 // Un campo vacío o absurdo no puede convertirse en 0 sin avisar: el combustible o un terreno saldrían gratis
 // y el consumo en blanco daría NaN o Infinity.
-import {fmt, toNum} from './util.js';
+import {fmtDec, toNum} from './util.js';
+import {t} from './i18n.js';
 
 /**
  * Regla de un campo: min y max (incluidos), int (entero), req (obligatorio) y empty (valor si se deja vacío,
@@ -28,23 +29,22 @@ export const SETTINGS = {
   defFuelEur: req(0.01, 20), defFood: req(0, 1000), defCamp: req(0, 1000), defHotel: req(0, 5000), defOther: req(0, 1000)
 };
 
-const fmtN = n => fmt(n, (String(n).split('.')[1] || '').length);
 
 /**
  * Lee un número escrito (admite coma decimal). Devuelve {ok: true, v} con el valor que hay que guardar
  * o {ok: false, msg} con el motivo, para avisar y dejar el valor anterior.
  */
 export function checkNum(raw, rule = {}) {
-  const t = String(raw ?? '').trim();
-  if (t === '') {
-    if (rule.req) return {ok: false, msg: 'no puede quedar vacío'};
+  const s = String(raw ?? '').trim();
+  if (s === '') {
+    if (rule.req) return {ok: false, msg: t('val.empty')};
     return {ok: true, v: rule.empty ?? null};
   }
-  const v = toNum(t);
-  if (!Number.isFinite(v)) return {ok: false, msg: 'no es un número'};
-  if (rule.int && !Number.isInteger(v)) return {ok: false, msg: 'tiene que ser un número entero'};
+  const v = toNum(s);
+  if (!Number.isFinite(v)) return {ok: false, msg: t('val.nan')};
+  if (rule.int && !Number.isInteger(v)) return {ok: false, msg: t('val.int')};
   const min = rule.min ?? -Infinity, max = rule.max ?? Infinity;
-  if (v < min || v > max) return {ok: false, msg: max === Infinity ? `tiene que ser ${fmtN(min)} o más` : `tiene que estar entre ${fmtN(min)} y ${fmtN(max)}`};
+  if (v < min || v > max) return {ok: false, msg: max === Infinity ? t('val.min', {min: fmtDec(min)}) : t('val.range', {min: fmtDec(min), max: fmtDec(max)})};
   return {ok: true, v};
 }
 
@@ -73,7 +73,7 @@ export function repair(obj, rules, defaults) {
 /** Latitud y longitud: números en su rango; 0 vale (ecuador, meridiano de Greenwich). */
 export function checkLatLon(lat, lon) {
   const a = checkNum(lat, req(-90, 90)), b = checkNum(lon, req(-180, 180));
-  if (!a.ok) return {ok: false, msg: `Latitud: ${a.msg}`};
-  if (!b.ok) return {ok: false, msg: `Longitud: ${b.msg}`};
+  if (!a.ok) return {ok: false, msg: `${t('u.lat')}: ${a.msg}`};
+  if (!b.ok) return {ok: false, msg: `${t('u.lon')}: ${b.msg}`};
   return {ok: true, lat: a.v, lon: b.v};
 }

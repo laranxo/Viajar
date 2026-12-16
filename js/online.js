@@ -4,6 +4,7 @@ import {entriesOf, daysOf} from './journal.js';
 import {legKey, legLine, cachedRoute, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
 import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, BOXES_PER_QUERY, SITE_CORRIDOR, SITE_MAX_DAYS, SITES_SOURCE} from './sites.js';
 import {today, toast, sleep, thin} from './util.js';
+import {t, getLang} from './i18n.js';
 import {tracked, logNet} from './netlog.js';
 import {pendingSegments, trackPoints} from './track.js';
 import {mapsUrl, reliefUrl} from './basemap.js';
@@ -13,9 +14,10 @@ import {meteoUrl, parseMeteo, windUrl, dustUrl, parseWind, METEO_DAYS} from './m
 
 const net = (key, url, opts) => tracked(S.live, key, url, opts);
 
-const FX_SOURCES = [
-  {name: 'ExchangeRate-API (open.er-api.com)', url: 'https://open.er-api.com/v6/latest/EUR', pick: j => j.rates},
-  {name: 'fawazahmed0 currency-api (jsDelivr)', url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json',
+const FX_SOURCES = [ // i18n: no (nombres de los servicios)
+  {name: 'ExchangeRate-API (open.er-api.com)', url: 'https://open.er-api.com/v6/latest/EUR', pick: j => j.rates}, // i18n: no
+  {name: 'fawazahmed0 currency-api (jsDelivr)', // i18n: no
+   url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json',
     pick: j => Object.fromEntries(Object.entries(j.eur).map(([k, v]) => [k.toUpperCase(), v]))}
 ];
 /**
@@ -34,7 +36,8 @@ const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
 const OSRM_BIKE = 'https://routing.openstreetmap.de/routed-bike/route/v1/driving/';
 /** OpenRouteService por perfil (routeProfile): camión (con medidas y peso), turismo o bici. */
 const ORS = p => `https://api.openrouteservice.org/v2/directions/${p === 'bike' ? 'cycling-regular' : 'driving-' + p}/geojson`;
-const ORS_NAME = {hgv: 'ORS camión', car: 'ORS turismo', bike: 'ORS bici'};
+// Motor con el que se calculó cada tramo: identificadores guardados en S.live.osrm (se mira si llevan «bici»)
+const ORS_NAME = {hgv: 'ORS camión', car: 'ORS turismo', bike: 'ORS bici'}; // i18n: no
 const NOMINATIM = 'https://nominatim.openstreetmap.org/';
 const POLITE_DELAY = 1100; // los servicios públicos piden como máximo una petición por segundo
 const AUTO_TRACE = 30; // tramos de la ruta recorrida que se trazan solos al abrir (el resto, con «Trazar por carretera»)
@@ -59,7 +62,7 @@ export async function updateFx() {
 }
 
 /** Qué se puede evitar al calcular la ruta, y cómo se pide a cada servicio. */
-export const AVOID = {'': 'Nada', autopistas: 'Autopistas', peajes: 'Peajes'};
+export const AVOID = ['', 'autopistas', 'peajes']; // nombres: map.avoid.*
 const AVOID_ORS = {autopistas: 'highways', peajes: 'tollways'}, AVOID_OSRM = {autopistas: 'motorway', peajes: 'toll'};
 /**
  * Ruta por carretera entre dos puntos: OpenRouteService si hay clave y se pide (camión con medidas y peso,
@@ -74,16 +77,16 @@ export async function routePair(a, b, engine = 'osrm', avoid = '', full = false)
     const options = {...hgv && {vehicle_type: 'hgv', profile_params: {restrictions: {
       height: +V.height || 3.5, width: +V.width || 2.5, length: +V.length || 7.5, weight: (+V.mma || 12000) / 1000}}}, ...avoid && {avoid_features: [AVOID_ORS[avoid]]}};
     const body = {coordinates: [[a.lon, a.lat], [b.lon, b.lat]], ...Object.keys(options).length && {options}};
-    const r = await net('km', ORS(prof), {method: 'POST', headers: {'Authorization': S.settings.orsKey, 'Content-Type': 'application/json'}, body: JSON.stringify(body)});
-    if (!r.ok) throw new Error('OpenRouteService ' + r.status);
+    const r = await net('km', ORS(prof), {method: 'POST', headers: {'Authorization': S.settings.orsKey, 'Content-Type': 'application/json'}, body: JSON.stringify(body)}); // i18n: no
+    if (!r.ok) throw new Error('OpenRouteService ' + r.status); // i18n: no (marca)
     const f = (await r.json()).features[0];
     return out(f.properties.summary.distance, f.properties.summary.duration, f.geometry.coordinates, ORS_NAME[prof]);
   }
   const r = await net('km', `${bike ? OSRM_BIKE : OSRM}${a.lon},${a.lat};${b.lon},${b.lat}?overview=${full ? 'full' : 'simplified'}&geometries=geojson${avoid ? '&exclude=' + AVOID_OSRM[avoid] : ''}`);
   if (!r.ok) throw new Error('OSRM ' + r.status);
   const route = (await r.json()).routes?.[0];
-  if (!route) throw new Error('Sin ruta por carretera');
-  return out(route.distance, route.duration, route.geometry.coordinates, bike ? 'OSRM bici' : 'OSRM coche');
+  if (!route) throw new Error(t('net.noRoute'));
+  return out(route.distance, route.duration, route.geometry.coordinates, bike ? 'OSRM bici' : 'OSRM coche'); // i18n: no
 }
 
 /** Error de una respuesta HTTP que no vale, con su código (429 = demasiadas peticiones). */
@@ -150,18 +153,18 @@ export async function elevations(points, onWait) {
     const part = points.slice(i, i + 100), why = {}; // motivo de cada fuente, para verlos todos si fallan las dos
     let got = null;
     for (const E of ELEVATION) {
-      if (E.paced && Date.now() < busyUntil) { why[E.src] = 'HTTP 429'; continue; }
+      if (E.paced && Date.now() < busyUntil) { why[E.src] = 'HTTP 429'; continue; } // i18n: no
       await pace(E, part.length, onWait);
       try {
         const v = await E.get(part);
         if (v?.length === part.length) { got = v; used.add(E.src); break; }
-        why[E.src] = 'respuesta incompleta';
+        why[E.src] = t('net.incomplete');
       } catch (e) {
-        why[E.src] = e.message || 'sin respuesta';
+        why[E.src] = e.message || t('net.noResp');
         if (E.paced && e.status === 429) busyUntil = Date.now() + ELEVATION_LIMIT.minute;
       }
     }
-    if (!got) throw new Error(Object.entries(why).map(([k, v]) => `${k}: ${v}`).join('; ') || 'sin alturas');
+    if (!got) throw new Error(Object.entries(why).map(([k, v]) => `${k}: ${v}`).join('; ') || t('net.noElev'));
     z.push(...got.map(v => v == null ? null : Math.round(v)));
   }
   return {z, src: [...used].join('+')};
@@ -232,19 +235,19 @@ export async function traceTrack(points, {retry = false, max = Infinity, onProgr
 const BUSY_WAIT = [0, 8000, 20000]; // esperas antes de cada ronda por los servidores (ms)
 let overpassFirst = 0; // índice en OVERPASS del último servidor que contestó bien
 async function overpass(key, q, waits = BUSY_WAIT) {
-  let error = 'sin respuesta';
+  let error = t('net.noResp');
   for (const wait of waits) {
     if (wait) await sleep(wait);
     for (const url of [...OVERPASS.slice(overpassFirst), ...OVERPASS.slice(0, overpassFirst)]) {
       const host = new URL(url).host;
       try {
-        const r = await net(key, url, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}});
-        if (!r.ok) { error = `${r.status === 429 ? 'servidor saturado (429)' : r.status === 504 ? 'servidor ocupado (504)' : 'HTTP ' + r.status} (${host})`; continue; }
+        const r = await net(key, url, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}}); // i18n: no
+        if (!r.ok) { error = `${r.status === 429 ? t('net.busy429') : r.status === 504 ? t('net.busy504') : 'HTTP ' + r.status} (${host})`; continue; }
         const json = await r.json();
-        if (/error/i.test(json.remark || '')) { error = `respuesta incompleta (${host}): ${json.remark.slice(0, 80)}`; logNet(S.live, key, false, error); continue; }
+        if (/error/i.test(json.remark || '')) { error = `${t('net.incomplete')} (${host}): ${json.remark.slice(0, 80)}`; logNet(S.live, key, false, error); continue; }
         overpassFirst = OVERPASS.indexOf(url);
         return {json};
-      } catch (e) { error = `${e.message || 'sin respuesta'} (${host})`; }
+      } catch (e) { error = `${e.message || t('net.noResp')} (${host})`; }
     }
   }
   return {error};
@@ -253,11 +256,12 @@ async function overpass(key, q, waits = BUSY_WAIT) {
 /** Convierte la respuesta de Overpass en gasolineras de la app. */
 export function parseOsmFuel(json, date = today()) {
   return (json.elements || []).map(e => {
-    const t = e.tags || {}, {lat, lon, url} = osmPoint(e), dz = t['fuel:diesel'];
-    return {id: `OSM_${e.type}_${e.id}`, name: t.name || t.brand || t.operator || 'Gasolinera (OSM)', country: nearestCountry(lat, lon), lat, lon,
-      diesel: dz === 'yes' ? 'sí' : dz === 'no' ? 'no' : '?', approx: false, source: 'osm', source_name: 'OpenStreetMap',
+    const g = e.tags || {}, {lat, lon, url} = osmPoint(e), dz = g['fuel:diesel'];
+    // se guardan con los textos del idioma de ese momento, como los datos que escribe el usuario
+    return {id: `OSM_${e.type}_${e.id}`, name: g.name || g.brand || g.operator || t('osm.station'), country: nearestCountry(lat, lon), lat, lon,
+      diesel: dz === 'yes' ? 'sí' : dz === 'no' ? 'no' : '?', approx: false, source: 'osm', source_name: 'OpenStreetMap', // i18n: no (valor de la base y marca)
       url, consulted: date, source_type: 'E', status: 'estimado',
-      notes: dz ? '' : 'OpenStreetMap no indica si vende gasóleo: no cuenta como segura.'};
+      notes: dz ? '' : t('osm.noDiesel')};
   }).filter(p => p.lat != null && p.diesel !== 'no');
 }
 
@@ -268,7 +272,7 @@ export async function updateOsmFuel(sc) {
   const pad = 0.3, bbox = [Math.min(...pts.map(p => p.lat)) - pad, Math.min(...pts.map(p => p.lon)) - pad, Math.max(...pts.map(p => p.lat)) + pad, Math.max(...pts.map(p => p.lon)) + pad].map(x => +x.toFixed(2));
   const key = bbox.join(','), old = S.live.osmFuel;
   if (old?.key === key && (Date.now() - new Date(old.date)) / 864e5 < OSM_FUEL_MAX_DAYS) return 0;
-  const {json} = await overpass('fuel', `[out:json][timeout:90];nwr["amenity"="fuel"](${key});out center tags;`);
+  const {json} = await overpass('fuel', `[out:json][timeout:90];nwr["amenity"="fuel"](${key});out center tags;`); // i18n: no (consulta)
   if (!json) return 0;
   const points = parseOsmFuel(json);
   S.live.osmFuel = {key, date: today(), points};
@@ -278,29 +282,29 @@ export async function updateOsmFuel(sc) {
 /** Convierte la respuesta de Overpass en talleres y tiendas de recambios (formato de DB.workshops). kind: SHOP_LABELS. */
 export function parseOsmShops(json, country, date = today(), kind = 'camion') {
   return (json.elements || []).map(e => {
-    const t = e.tags || {}, {lat, lon, url} = osmPoint(e);
-    const iveco = /iveco/i.test([t.name, t.brand, t.operator].join(' '));
-    const type = ['car_parts', 'motorcycle', 'tyres'].includes(t.shop) ? 'recambios' : 'taller';
-    const street = [t['addr:street'], t['addr:housenumber']].filter(Boolean).join(' ');
-    return {id: `OSM_${e.type}_${e.id}`, country, city: t['addr:city'] || '', name: t.name || t.brand || t.operator || (type === 'taller' ? `Taller ${SHOP_LABELS[kind]} (OSM)` : 'Recambios (OSM)'),
-      kind: type, iveco, address: street, phone: t.phone || t['contact:phone'] || '', lat, lon, approx: false,
-      notes: [iveco ? 'Lleva el nombre Iveco en OpenStreetMap (no confirma que sea oficial).' : '', t.opening_hours ? 'Horario: ' + t.opening_hours : ''].filter(Boolean).join(' '),
-      source: 'osm', source_name: 'OpenStreetMap', url, consulted: date, source_type: 'E', reliability: 'baja', status: 'estimado'};
+    const g = e.tags || {}, {lat, lon, url} = osmPoint(e);
+    const iveco = /iveco/i.test([g.name, g.brand, g.operator].join(' '));
+    const type = ['car_parts', 'motorcycle', 'tyres'].includes(g.shop) ? 'recambios' : 'taller';
+    const street = [g['addr:street'], g['addr:housenumber']].filter(Boolean).join(' ');
+    return {id: `OSM_${e.type}_${e.id}`, country, city: g['addr:city'] || '', name: g.name || g.brand || g.operator || (type === 'taller' ? t('osm.workshop', {kind: SHOP_LABELS[kind]}) : t('osm.parts')),
+      kind: type, iveco, address: street, phone: g.phone || g['contact:phone'] || '', lat, lon, approx: false,
+      notes: [iveco ? t('osm.iveco') : '', g.opening_hours ? t('osm.hours', {h: g.opening_hours}) : ''].filter(Boolean).join(' '),
+      source: 'osm', source_name: 'OpenStreetMap', url, consulted: date, source_type: 'E', reliability: 'baja', status: 'estimado'}; // i18n: no (marca)
   }).filter(w => w.lat != null);
 }
 
 /** Qué se busca en OpenStreetMap según el tipo de taller (shopKind del vehículo). */
-const SHOP_QUERIES = {
-  camion: 'nwr(area.a)["shop"="truck_repair"];nwr(area.a)["shop"="truck"];nwr(area.a)[~"^(name|brand|operator)$"~"iveco",i];' +
-    'nwr(area.a)["shop"="car_parts"]["name"~"truck|camion|poids|kamion|tır|φορτηγ|شاحن",i];',
-  coche: 'nwr(area.a)["shop"="car_repair"];nwr(area.a)["shop"="car_parts"];nwr(area.a)["shop"="tyres"];',
-  moto: 'nwr(area.a)["shop"="motorcycle_repair"];nwr(area.a)["shop"="motorcycle"];',
-  bici: 'nwr(area.a)["shop"="bicycle"];nwr(area.a)["service:bicycle:repair"="yes"];'
+const SHOP_QUERIES = { // i18n: no (consultas de Overpass)
+  camion: 'nwr(area.a)["shop"="truck_repair"];nwr(area.a)["shop"="truck"];nwr(area.a)[~"^(name|brand|operator)$"~"iveco",i];' + // i18n: no
+    'nwr(area.a)["shop"="car_parts"]["name"~"truck|camion|poids|kamion|tır|φορτηγ|شاحن",i];', // i18n: no
+  coche: 'nwr(area.a)["shop"="car_repair"];nwr(area.a)["shop"="car_parts"];nwr(area.a)["shop"="tyres"];', // i18n: no
+  moto: 'nwr(area.a)["shop"="motorcycle_repair"];nwr(area.a)["shop"="motorcycle"];', // i18n: no
+  bici: 'nwr(area.a)["shop"="bicycle"];nwr(area.a)["service:bicycle:repair"="yes"];' // i18n: no
 };
 /** Talleres y tiendas de recambios para el vehículo activo (de camión, coche, moto o bici) en OpenStreetMap, en un país. */
 export async function updateOsmShops(country) {
   const kind = shopKind(S.vehicle);
-  const q = `[out:json][timeout:120];area["ISO3166-1"="${country}"][admin_level=2]->.a;(${SHOP_QUERIES[kind]});out center tags 400;`;
+  const q = `[out:json][timeout:120];area["ISO3166-1"="${country}"][admin_level=2]->.a;(${SHOP_QUERIES[kind]});out center tags 400;`; // i18n: no
   const {json} = await overpass('shops', q);
   if (!json) return null;
   const items = parseOsmShops(json, country, today(), kind);
@@ -400,31 +404,32 @@ export async function fixExpenseRates(expenses = S.expenses) {
     byDate[e.date] ??= await dayRates(e.date);
     const r = byDate[e.date]?.[e.cur];
     if (!r) continue;
-    e.rate = r; e.eur = e.amount / r; e.rateKind = 'del día'; n++;
+    e.rate = r; e.eur = e.amount / r; e.rateKind = 'del día'; n++; // i18n: no (valor guardado)
   }
   return n;
 }
 
 export async function updateAll(manual, done) {
-  if (!navigator.onLine) { if (manual) toast('Sin conexión: se usan los datos guardados.'); return; }
-  toast('Actualizando datos…');
+  if (!navigator.onLine) { if (manual) toast(t('upd.offline')); return; }
+  toast(t('upd.running'));
   await loadDB(true);
   const nf = await updateFx();
   const sc = scn();
-  const nl = sc ? await updateLegs(sc, (i, t) => toast(`Kilómetros por carretera: ${i} de ${t}`)) : 0;
+  const nl = sc ? await updateLegs(sc, (i, n) => toast(t('upd.km', {i, n}))) : 0;
   const nfp = sc ? await updateOsmFuel(sc) : 0;
   const nsi = sc ? (await updateOsmSites(sc)).n : 0;
   const nex = await fixExpenseRates();
   const J = journal(), nt = (await traceTrack(trackPoints(entriesOf(J.id), daysOf(J.id)), {max: AUTO_TRACE})).done;
   S.live.lastUpdate = new Date().toISOString();
   await save();
-  toast(`Actualizado: ${nf} divisas, ${nl} tramos con km reales${nfp ? `, ${nfp} gasolineras de OpenStreetMap` : ''}${nsi ? `, ${nsi} sitios útiles en la ruta` : ''}${nex ? `, ${nex} gastos con el cambio de su día` : ''}${nt ? `, ${nt} tramos de la ruta recorrida` : ''}.`);
+  const parts = [t('upd.fx', {n: nf}), t('upd.legs', {n: nl}), nfp && t('upd.fuel', {n: nfp}), nsi && t('upd.sites', {n: nsi}), nex && t('upd.exp', {n: nex}), nt && t('upd.track', {n: nt})];
+  toast(t('upd.done', {list: parts.filter(Boolean).join(', ')}));
   done?.();
 }
 
 export async function searchPlaces(q) {
-  const r = await net('search', `${NOMINATIM}search?format=jsonv2&addressdetails=1&limit=8&accept-language=es&q=${encodeURIComponent(q)}`);
-  if (!r.ok) throw new Error('Nominatim ' + r.status);
+  const r = await net('search', `${NOMINATIM}search?format=jsonv2&addressdetails=1&limit=8&accept-language=${getLang()}&q=${encodeURIComponent(q)}`);
+  if (!r.ok) throw new Error('Nominatim ' + r.status); // i18n: no (marca)
   return (await r.json()).map(x => ({name: x.display_name, short: x.name || x.display_name.split(',')[0], lat: +x.lat, lon: +x.lon, country: (x.address?.country_code || '').toUpperCase()}));
 }
 /**
@@ -438,12 +443,12 @@ export async function findPlaces(q) {
   return {results, offline};
 }
 export async function reverseGeocode(lat, lon) {
-  const r = await net('search', `${NOMINATIM}reverse?format=jsonv2&zoom=10&accept-language=es&lat=${lat}&lon=${lon}`);
+  const r = await net('search', `${NOMINATIM}reverse?format=jsonv2&zoom=10&accept-language=${getLang()}&lat=${lat}&lon=${lon}`);
   const j = await r.json(); const a = j.address || {};
   return {cc: (a.country_code || '').toUpperCase(), name: j.name || a.town || a.city || a.village || a.county || ''};
 }
 
-const overpassProbe = key => overpass(key, '[out:json][timeout:10];node(1);out ids;', [0]).then(({json}) => ({ok: !!json}));
+const overpassProbe = key => overpass(key, '[out:json][timeout:10];node(1);out ids;', [0]).then(({json}) => ({ok: !!json})); // i18n: no (consulta)
 
 /**
  * Prueba ligera de cada servicio en línea (una petición pequeña a cada uno) para el comprobador de conexiones.
@@ -451,7 +456,7 @@ const overpassProbe = key => overpass(key, '[out:json][timeout:10];node(1);out i
  */
 export async function probeAll() {
   const tries = {
-    db: () => fetch('data/db.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'db', r.ok && !r.headers.get('x-sw-cache'), r.headers.get('x-sw-cache') ? 'sin red: copia guardada' : r.ok ? '' : 'HTTP ' + r.status); return r; }),
+    db: () => fetch('data/db.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'db', r.ok && !r.headers.get('x-sw-cache'), r.headers.get('x-sw-cache') ? t('net.cached') : r.ok ? '' : 'HTTP ' + r.status); return r; }),
     fx: () => net('fx', FX_SOURCES[0].url, {cache: 'no-store'}),
     fxday: () => net('fxday', `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json`),
     km: () => net('km', `${OSRM}-5.60,35.89;-5.50,35.78?overview=false`),
@@ -462,8 +467,8 @@ export async function probeAll() {
     reliefAlt: () => { const T = tileOf({lat: 35.78, lon: -5.81}); return net('reliefAlt', TERRAIN.url(TERRAIN.z, T.x, T.y)); },
     dust: () => net('dust', dustUrl([{lat: 35.78, lon: -5.81}])),
     search: () => net('search', `${NOMINATIM}search?format=jsonv2&limit=1&q=Rabat`),
-    maps: () => fetch(mapsUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'maps', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? ': aún no se han generado' : '')); return r; }),
-    shade: () => fetch(reliefUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'shade', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? ': aún no se ha generado' : '')); return r; }),
+    maps: () => fetch(mapsUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'maps', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? t('net.notYetMaps') : '')); return r; }),
+    shade: () => fetch(reliefUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'shade', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? t('net.notYetShade') : '')); return r; }),
     tiles: () => fetch('https://tile.openstreetmap.org/5/15/12.png', {mode: 'no-cors', cache: 'no-store'}).then(r => { logNet(S.live, 'tiles', true); return r; })
   };
   let ok = 0;

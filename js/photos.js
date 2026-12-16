@@ -5,6 +5,7 @@
 // Fuera del almacén se usan como Blob. La copia de seguridad (JSON) las lleva en base64.
 // Sin IndexedDB (respaldo en localStorage, que solo guarda texto) siguen en base64.
 import * as store from './store.js';
+import {t} from './i18n.js';
 
 const MAX_PX = 1280, QUALITY = 0.7;
 const key = id => 'img:' + id;
@@ -34,7 +35,7 @@ export async function compress(file) {
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
   bmp.close?.();
   const b = await new Promise(r => c.toBlob(r, 'image/jpeg', QUALITY));
-  if (!b) throw new Error('no se pudo reducir la foto');
+  if (!b) throw new Error(t('photo.shrinkFail'));
   return b;
 }
 const binary = async b => ({type: b.type || 'image/jpeg', buf: await b.arrayBuffer()});
@@ -72,7 +73,7 @@ export function showPhoto(blob, caption = '') {
   const o = document.createElement('div'), src = URL.createObjectURL(blob);
   o.className = 'photo-view';
   const img = document.createElement('img'); img.src = src; img.alt = caption;
-  const p = document.createElement('p'); p.textContent = caption + ' · toca para cerrar';
+  const p = document.createElement('p'); p.textContent = t('photo.close', {caption});
   o.append(img, p);
   o.addEventListener('click', () => { o.remove(); URL.revokeObjectURL(src); });
   document.body.appendChild(o);

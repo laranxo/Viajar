@@ -3,18 +3,18 @@
 import {t, labels} from './i18n.js';
 
 /** Campos de un apunte y palabras de cabecera que los delatan (español, inglés y francés). */
-export const FIELDS = {
-  date: ['fecha', 'date', 'día', 'dia', 'jour', 'datum'],
-  amount: ['importe', 'cantidad', 'amount', 'monto', 'valor', 'value', 'montant', 'precio', 'price', 'gasto', 'expense'],
-  cur: ['moneda', 'divisa', 'currency', 'devise', 'curr'],
-  rate: ['cambio', 'tipo de cambio', 'exchange rate', 'rate', 'taux'],
-  eur: ['eur', 'euros', 'en euros', 'amount in home currency', 'home currency', 'converted'],
-  cat: ['categoría', 'categoria', 'category', 'partida', 'tipo de gasto', 'catégorie'],
-  kind: ['tipo', 'type', 'ingreso/gasto', 'income/expense'],
-  country: ['país', 'pais', 'country', 'pays'],
-  city: ['ciudad', 'lugar', 'city', 'place', 'location', 'ville'],
-  notes: ['nota', 'notas', 'note', 'notes', 'descripción', 'descripcion', 'description', 'concepto', 'observaciones', 'comment', 'memo'],
-  pay: ['pago', 'forma de pago', 'payment', 'payment method', 'método', 'metodo', 'cuenta', 'account', 'wallet'],
+export const FIELDS = { // i18n: no (palabras que se buscan en las cabeceras)
+  date: ['fecha', 'date', 'día', 'dia', 'jour', 'datum'], // i18n: no
+  amount: ['importe', 'cantidad', 'amount', 'monto', 'valor', 'value', 'montant', 'precio', 'price', 'gasto', 'expense'], // i18n: no
+  cur: ['moneda', 'divisa', 'currency', 'devise', 'curr'], // i18n: no
+  rate: ['cambio', 'tipo de cambio', 'exchange rate', 'rate', 'taux'], // i18n: no
+  eur: ['eur', 'euros', 'en euros', 'amount in home currency', 'home currency', 'converted'], // i18n: no
+  cat: ['categoría', 'categoria', 'category', 'partida', 'tipo de gasto', 'catégorie'], // i18n: no
+  kind: ['tipo', 'type', 'ingreso/gasto', 'income/expense'], // i18n: no
+  country: ['país', 'pais', 'country', 'pays'], // i18n: no
+  city: ['ciudad', 'lugar', 'city', 'place', 'location', 'ville'], // i18n: no
+  notes: ['nota', 'notas', 'note', 'notes', 'descripción', 'descripcion', 'description', 'concepto', 'observaciones', 'comment', 'memo'], // i18n: no
+  pay: ['pago', 'forma de pago', 'payment', 'payment method', 'método', 'metodo', 'cuenta', 'account', 'wallet'], // i18n: no
 };
 /** Campos que se pueden leer de un archivo, con su nombre en locales/ (imp.f.*). */
 export const FIELD_NAMES = labels('imp.f', ['date', 'amount', 'cur', 'rate', 'eur', 'cat', 'kind', 'country', 'city', 'notes', 'pay']); // i18n: claves imp.f.*
@@ -94,7 +94,7 @@ export async function readXlsx(buf) {
 export const readTable = async (name, buf) => /\.xlsx$/i.test(name) ? readXlsx(buf) : parseCsv(new TextDecoder().decode(buf));
 
 /** Columnas del CSV que exporta la propia app (versiones antiguas sin cabecera). */
-export const OWN_COLUMNS = ['Fecha', 'País', 'Ciudad', 'Partida', 'Importe', 'Moneda', 'Cambio', 'Observaciones', 'Tipo', 'Pago'];
+export const OWN_COLUMNS = ['Fecha', 'País', 'Ciudad', 'Partida', 'Importe', 'Moneda', 'Cambio', 'Observaciones', 'Tipo', 'Pago']; // i18n: no (formato del archivo)
 
 /**
  * Prepara una tabla para importar: si la primera fila no parece cabecera (CSV antiguo de la app), usa las columnas propias.

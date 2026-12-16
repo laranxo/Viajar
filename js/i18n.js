@@ -74,6 +74,14 @@ export function findKeys(seen) {
 /** ¿Existe la clave? Para textos opcionales (p. ej. una pantalla sin subtítulo). */
 export const has = key => key in ES;
 
+/** Lista numerada de textos: los de «prefijo.1», «prefijo.2»… que haya en español (pasos y trucos de la ayuda).
+ *  Cuántos hay lo dice locales/es.json: añadir un paso no toca el código. */
+export function seq(prefix) {
+  const out = [];
+  for (let i = 1; has(`${prefix}.${i}`); i++) out.push(t(`${prefix}.${i}`));
+  return out;
+}
+
 /** Usa un diccionario ya cargado: lo hace setLang y, en las pruebas, la seudolocalización (tests/i18n.test.js). */
 export function useDict(code, d) {
   lang = code; dict = d; plural = new Intl.PluralRules(locale()); missed.clear();

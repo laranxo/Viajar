@@ -2,13 +2,14 @@
 // y gasóleo con mucho azufre. No toca el DOM: lo usa calc.js y se prueba con node --test.
 import {datum, val, cname, isEurope} from './model.js';
 import {fmt} from './util.js';
+import {t} from './i18n.js';
 import {HGV_KG, isTruck, hasEngine} from './vehicles.js';
 
 /** Fuentes de las normas que no son de un país (se citan en el texto del aviso). */
-export const RULE_SRC = {
-  carne: {name: 'RACE – Tipos de carné de conducir', url: 'https://www.race.es/tipos-carnet-conducir'},
-  remolque: {name: 'DGT – Con caravana, remolque o autocaravana', url: 'https://www.dgt.es/muevete-con-seguridad/viaja-seguro/en-autocaravana/index.html'},
-  alquiler: {name: 'Discover Cars – ¿Puedo llevar mi coche de alquiler en un ferri?', url: 'https://www.discovercars.com/es/help/articles/on-the-road-during-your-rental/driving-rules-zones/can-i-take-my-rental-car-on-a-ferry'}
+export const RULE_SRC = { // i18n: no (títulos de las fuentes, como en db.json)
+  carne: {name: 'RACE – Tipos de carné de conducir', url: 'https://www.race.es/tipos-carnet-conducir'}, // i18n: no
+  remolque: {name: 'DGT – Con caravana, remolque o autocaravana', url: 'https://www.dgt.es/muevete-con-seguridad/viaja-seguro/en-autocaravana/index.html'}, // i18n: no
+  alquiler: {name: 'Discover Cars – ¿Puedo llevar mi coche de alquiler en un ferri?', url: 'https://www.discovercars.com/es/help/articles/on-the-road-during-your-rental/driving-rules-zones/can-i-take-my-rental-car-on-a-ferry'} // i18n: no
 };
 /** Año desde el que casi todos los diésel llevan filtro de partículas (Euro 5) y después AdBlue (Euro 6). */
 export const MODERN_DIESEL_YEAR = 2011;
@@ -21,10 +22,12 @@ export function licenceWarnings(V) {
   if (!hasEngine(V)) return [];
   if (V.type === 'caravana') {
     if (!(+V.trailer > 750) || !(mma > 3500)) return [];
-    return [['warn', `Conjunto de ${fmt(mma)} kg con caravana de más de 750 kg: ${mma <= 4250 ? 'necesitas la autorización B96 (hasta 4.250 kg) o el B+E' : 'pasa de 4.250 kg, necesitas el B+E'}. La caravana va matriculada, con su placa y su seguro (${RULE_SRC.remolque.name}).`]];
+    const v = {kg: fmt(mma), src: RULE_SRC.remolque.name};
+    return [['warn', mma <= 4250 ? t('rule.trailerB96', v) : t('rule.trailerBE', v)]];
   }
   if (!(mma > 3500)) return [];
-  return [['warn', `MMA (masa máxima autorizada) de ${fmt(mma)} kg: el permiso B llega a 3.500 kg; necesitas el ${mma <= 7500 ? 'C1 (hasta 7.500 kg)' : 'C'} (${RULE_SRC.carne.name}).`]];
+  const v = {kg: fmt(mma), src: RULE_SRC.carne.name};
+  return [['warn', mma <= 7500 ? t('rule.licenceC1', v) : t('rule.licenceC', v)]];
 }
 
 /**
@@ -50,12 +53,12 @@ export function ruleWarnings(V, seq, hasFerry) {
   for (const c of hasEngine(V) ? seq : []) {
     const zbe = datum(`${c}.carreteras.zbe`);
     if (zbe && zbe.status !== 'pendiente') w.push(['warn', `${cname(c)}: ${zbe.value}. ${zbe.notes} (${zbe.source_name}).`]);
-    if (vignette(c, 1, V)?.heavy) w.push(['warn', `${cname(c)}: por encima de ${fmt(val(`${c}.carreteras.vineta_max_kg`))} kg no hay viñeta; el peaje se paga por km (no entra en el presupuesto).`]);
+    if (vignette(c, 1, V)?.heavy) w.push(['warn', t('rule.noVignette', {c: cname(c), kg: fmt(val(`${c}.carreteras.vineta_max_kg`))})]);
     const s = datum(`${c}.combustible.azufre`);
     if (s && V.fuel === 'gasoleo' && +V.year >= MODERN_DIESEL_YEAR)
-      w.push(['warn', `${cname(c)}: gasóleo con ${s.value}. Tu diésel de ${V.year} seguramente lleva filtro de partículas o AdBlue. ${s.notes} (${s.source_name}).`]);
+      w.push(['warn', t('rule.sulphur', {c: cname(c), v: s.value, year: V.year, notes: s.notes, src: s.source_name})]);
   }
   if (V.rental && (hasFerry || seq.some(c => !isEurope(c))))
-    w.push(['bad', `Vehículo de alquiler: muchas compañías no dejan subirlo a un ferri ni salir de la UE, y el seguro a todo riesgo puede no cubrir el barco. Pide permiso por escrito antes de reservar (${RULE_SRC.alquiler.name}).`]);
+    w.push(['bad', t('rule.rental', {src: RULE_SRC.alquiler.name})]);
   return w;
 }

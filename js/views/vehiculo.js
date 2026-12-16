@@ -39,7 +39,7 @@ export function view() {
   return html`<h1>${t('nav.tab.vehiculo')}</h1>
   ${V.example ? html`<div class="warn info">${t('veh.example')} <button class="sm" data-act="vehMine">${t('veh.example.mine')}</button></div>` : ''}
   <div class="card row">
-    <div><label for="vehSel">${t('veh.active', {n: S.vehicles.length})}</label><select id="vehSel" data-ch="vehSel">${options(S.vehicles.map(v => [v.id, v.name || t('veh.noName')]), S.vehicleId)}</select></div>
+    <div><label for="vehSel">${t('veh.active', {n: S.vehicles.length})}</label><select id="vehSel" data-ch="vehSel">${options(S.vehicles.map(v => [v.id, v.name || t('u.unnamed')]), S.vehicleId)}</select></div>
     <button data-act="vehAdd" class="pri" aria-expanded="${picking}">${t('veh.add')}</button>
     <button data-act="vehDup">${t('veh.dup')}</button>${S.vehicles.length > 1 ? html`<button data-act="vehDel">${t('veh.del')}</button>` : ''}
     ${hq('vehiculo.activo', true)}

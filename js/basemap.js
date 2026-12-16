@@ -6,6 +6,8 @@
 import {logNet} from './netlog.js';
 import {S} from './model.js';
 import {space} from './store.js';
+import {t, getLang} from './i18n.js';
+import {html, th} from './html.js';
 
 /** Dirección por defecto de los mapas publicados. Se puede cambiar en Ajustes por si un día se mudan. */
 export const MAPS_URL = 'https://huggingface.co/datasets/Laranxo/viajar-mapas/resolve/main/';
@@ -19,8 +21,9 @@ const CACHE = 'xeito-maps-v1';
 const setUrl = set => new URL(SETS[set].url(), location.href).href.replace(/\/*$/, '/');
 export const mapsUrl = () => setUrl('maps');
 export const reliefUrl = () => setUrl('relief');
-export const ATTRIBUTION = 'Mapa © <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a> (ODbL) · <a href="https://protomaps.com">Protomaps</a>';
-export const RELIEF_ATTRIBUTION = 'Relieve: Copernicus DEM GLO-90 © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018 (Copernicus, UE y ESA)';
+/** Créditos que pide la licencia de cada capa, en el idioma de la app (Leaflet los pinta como HTML). */
+const attribution = () => String(th('bm.attrib', {osm: html`<a href="https://www.openstreetmap.org/copyright">${t('bm.osm')}</a>`, pm: html`<a href="https://protomaps.com">Protomaps</a>`})); // i18n: no (marca)
+const reliefAttribution = () => t('bm.reliefAttrib');
 
 /** Índice publicado ({generated, countries: {MA: {name, file, bytes, maxzoom, bbox}}}) o null si aún no hay. */
 export async function mapIndex(set = 'maps') {
@@ -42,7 +45,7 @@ export async function savedMaps(set = 'maps') {
  * archivo a medida que llega (sin juntarlo en memoria: los mapas pasan de 80 MB y en móviles modestos cerrarían la app). */
 export async function downloadMap(info, onProgress = () => {}, set = 'maps') {
   const sp = await space();
-  if (sp && sp.free < info.bytes * 1.1) throw new Error(`no cabe: hacen falta ${Math.ceil(info.bytes / 1e6)} MB y quedan ${Math.floor(sp.free / 1e6)} MB libres para la app`);
+  if (sp && sp.free < info.bytes * 1.1) throw new Error(t('bm.noRoom', {need: Math.ceil(info.bytes / 1e6), free: Math.floor(sp.free / 1e6)}));
   const r = await fetch(setUrl(set) + info.file, {cache: 'no-store'});
   logNet(S.live, SETS[set].net, r.ok, r.ok ? '' : 'HTTP ' + r.status);
   if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -107,7 +110,7 @@ export async function ownBaseLayer(L, index) {
   if (!index || !window.protomapsL || !window.pmtiles) return group;
   for (const [c, info] of Object.entries(index.countries)) {
     const url = await source(c, info);
-    if (url) group.addLayer(window.protomapsL.leafletLayer({url, flavor: 'light', lang: 'es', maxDataZoom: info.maxzoom, attribution: ATTRIBUTION, bounds: bounds(info.bbox)}));
+    if (url) group.addLayer(window.protomapsL.leafletLayer({url, flavor: 'light', lang: getLang(), maxDataZoom: info.maxzoom, attribution: attribution(), bounds: bounds(info.bbox)}));
   }
   return group;
 }
@@ -121,7 +124,7 @@ export async function reliefLayer(L, index, pane) {
   if (!index || !window.pmtiles?.leafletRasterLayer) return group;
   for (const [c, info] of Object.entries(index.countries)) {
     const src = await source(c, info, 'relief');
-    if (src) group.addLayer(window.pmtiles.leafletRasterLayer(src, {pane, maxNativeZoom: info.maxzoom, maxZoom: 19, bounds: bounds(info.bbox), attribution: RELIEF_ATTRIBUTION}));
+    if (src) group.addLayer(window.pmtiles.leafletRasterLayer(src, {pane, maxNativeZoom: info.maxzoom, maxZoom: 19, bounds: bounds(info.bbox), attribution: reliefAttribution()}));
   }
   return group;
 }

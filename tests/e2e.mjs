@@ -305,12 +305,18 @@ try {
   });
 
   await ok('consumo real desde los repostajes de Gastos', async () => {
+    // al abrir, la app se actualiza sola (sin red exterior aquí) y repinta al acabar: si acaba a mitad de rellenar el
+    // formulario, se pierde lo escrito. Se espera a que termine (fallaba a veces con el ordenador cargado).
+    const t0 = new Date().toISOString();
     await go('gastos');
+    await page.waitForFunction(async t0 => (await import('./js/model.js')).S.live.lastUpdate > t0, t0, {timeout: 20000}).catch(() => {});
     for (const [odo, l, t] of [[100000, 80, ''], [100500, 110, 'pista']]) {
       await page.selectOption('#e_cat', 'combustible'); await page.fill('#e_amt', '100');
-      if (!await page.isVisible('#e_l')) await page.click('details.fx summary');
+      await page.$eval('details.fx', d => { d.open = true; }); // abrir sin tocar el título (lleva su «?» y puede quedar debajo)
       await page.fill('#e_l', String(l));
-      await page.fill('#e_odo', String(odo)); await page.selectOption('#e_full', '1'); await page.selectOption('#e_ter', t); await page.click('#exf button.pri'); await page.waitForTimeout(400);
+      await page.fill('#e_odo', String(odo)); await page.selectOption('#e_full', '1'); await page.selectOption('#e_ter', t); await page.click('#exf button.pri');
+      // el apunte se guarda sin prisa (foto, cambio del día) y luego se repinta: esperar al formulario vacío, no un tiempo fijo
+      await page.waitForFunction(() => document.querySelector('#e_amt')?.value === '');
     }
     await go('combustible');
     assert.match((await page.textContent('main')).replace(/\s+/g, ' '), /22,0 l\/100/);
@@ -1336,7 +1342,7 @@ try {
     await page.click('#helpPanel [data-fbsend=foro]'); await page.waitForTimeout(200);
     const tr = new URL(await page.evaluate(() => window.__opened));
     assert.equal(tr.searchParams.get('title'), 'Traducción: Día de salida');
-    assert.match(tr.searchParams.get('body'), /^Sobre: Idioma es \(Español\) · texto actual «Fecha de salida» · clave cal\.start\n\nDía de salida\n/);
+    assert.match(tr.searchParams.get('body'), /^Sobre: Idioma es \(Español\) · texto actual «Fecha de salida» · clave cal\.start, hq\.calendario\.salida\.t\n\nDía de salida\n/);
   });
 
   await ok('flechas ↑ ↓: salen en las pantallas largas, llevan arriba y abajo y no tapan el menú; «↑ Índice» en la Ayuda completa', async () => {

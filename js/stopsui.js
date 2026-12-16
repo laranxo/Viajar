@@ -41,7 +41,7 @@ export function routeBar(sc = scn()) {
   return html`${actionBar(t('ruta.realCount', {real, n}) + (est ? ' · ' + t('ruta.estCount', {n: est}) : ''), html`<button class="pri" data-act="legsReal">${t('ruta.real')}</button>`)}
   <div class="row routebar">
     <div><label for="eng">${t('map.engine')}</label><select id="eng" data-ch="routeEngine">${options([['osrm', t('map.engine.osrm')], ['ors', t('map.engine.ors')]], sc.engine || 'osrm')}</select></div>
-    <div><label for="avd">${t('map.avoid')}</label><select id="avd" data-ch="routeAvoid">${options(Object.keys(AVOID).map(k => [k, t(`map.avoid.${k || 'none'}`)]), sc.avoid || '')}</select></div>
+    <div><label for="avd">${t('map.avoid')}</label><select id="avd" data-ch="routeAvoid">${options(AVOID.map(k => [k, t(`map.avoid.${k || 'none'}`)]), sc.avoid || '')}</select></div>
     <div class="btns">${btn('routeUndo', '↶', t('stops.undo'), !canUndo(sc))}${btn('routeRedo', '↷', t('stops.redo'), !canRedo(sc))}${btn('routeReverse', '⇅', t('stops.reverse'), many < 2)}${btn('routeRound', '↺', t('stops.round'), many < 2)}${btn('routeOptimize', '⚡', t('stops.optimize'), many < 4)}</div>
   </div>
   ${sc.engine === 'ors' && !S.settings.orsKey ? html`<div class="warn small">${th('map.orsKey', {settings: html`<a href="#ajustes">${t('nav.tab.ajustes')}</a>`})}</div>` : ''}`;

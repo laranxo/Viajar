@@ -13,9 +13,9 @@ const sources = ['js/', 'js/views/'].flatMap(d => readdirSync(new URL('../' + d,
 // (los textos de la app, t('…') de i18n.js, usan claves del mismo estilo y no cuentan)
 const key = new RegExp(`(?<!\\bth?\\(\\s*)'((?:${Object.keys(ITEMS).join('|')})\\.\\w+)'`, 'g');
 const used = new Set(sources.flatMap(s => [...s.matchAll(key)].map(m => m[1])));
-const all = Object.entries(ITEMS).flatMap(([s, list]) => list.map(([k]) => `${s}.${k}`));
+const all = Object.entries(ITEMS).flatMap(([s, list]) => list.map(x => `${s}.${x.key}`));
 // sin «?» propio: lo de la cabecera y el menú (no caben más botones) solo está en la Ayuda completa
-const ONLY_IN_DOC = new Set(ITEMS.app.map(([k]) => 'app.' + k));
+const ONLY_IN_DOC = new Set(ITEMS.app.map(x => 'app.' + x.key));
 
 test('cada «?» del código tiene su texto', () => {
   assert.deepEqual([...used].filter(id => !item(id)), []);
@@ -28,9 +28,8 @@ test('cada texto de ayuda tiene su «?» en alguna pantalla', () => {
 test('los textos están completos y las claves no se repiten', () => {
   assert.equal(new Set(all).size, all.length);
   for (const list of Object.values(ITEMS)) for (const x of list) {
-    assert.equal(x.length, 4, x[0]);
-    x.forEach(t => assert.ok(typeof t === 'string' && t.trim().length > 1, `${x[0]}: texto vacío`));
-    assert.match(x[2] + x[3], /[.!?…)]$/, `${x[0]}: frase sin terminar`);
+    for (const f of ['t', 'what', 'use']) assert.ok(typeof x[f] === 'string' && x[f].trim().length > 1 && !x[f].startsWith('hq.'), `${x.key}: falta el texto ${f}`);
+    assert.match(x.what + x.use, /[.!?…)]$/, `${x.key}: frase sin terminar`);
   }
 });
 

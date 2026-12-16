@@ -3,7 +3,8 @@
 // de la app. Sin dirección la pestaña no sale en el menú. Leer y escribir necesita conexión.
 // Los últimos temas se ven con el listado incrustable oficial de Discourse (/embed/topics). El marco se crea aquí y no
 // con su embed-topics.js para no ejecutar código de otro sitio dentro de la app (tiene acceso a los datos del viaje).
-import {html} from '../html.js';
+import {html, th} from '../html.js';
+import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {DB} from '../model.js';
 import {forumUrl, forumLink, newTopicPath, vehicleForumLink} from '../forum.js';
@@ -17,28 +18,28 @@ export const enabled = () => !!forumUrl();
 
 /** Atajo a los temas del tipo del vehículo activo: en el foro, el vehículo es una etiqueta obligatoria de cada tema. */
 function vehicleTagsLine() {
-  const a = vehicleForumLink(null, 'Temas de');
-  return a ? html`<p class="small">${a} <span class="muted">(según tu vehículo; se cambia en Vehículo)</span></p>` : '';
+  const a = vehicleForumLink(null, t('foro.topicsOf'));
+  return a ? html`<p class="small">${a} <span class="muted">${t('foro.byVehicle')}</span></p>` : '';
 }
 
 export function view() {
   const url = forumUrl();
-  if (!url) return html`<h1>Foro</h1><p class="muted">El foro de la comunidad todavía no está abierto. Aparecerá aquí en cuanto lo esté.</p>`;
-  const name = DB.forum.name || 'Foro de la comunidad';
+  if (!url) return html`<h1>${t('nav.tab.foro')}</h1><p class="muted">${t('foro.notYet')}</p>`;
+  const name = DB.forum.name || t('app.forum');
   return html`<h1>${name}</h1>
   <div class="card">
-    <p>Noticias de la ruta, opiniones e ideas con otros viajeros. Para escribir hace falta una cuenta gratuita del foro. Se abre el foro completo: leer, responder, crear temas y, si administras, su panel; para volver a la app, ✕ o atrás.</p>
-    <div class="row">${forumLink('', 'Abrir el foro ↗', 'btn pri')}${forumLink(newTopicPath(), '＋ Tema nuevo', 'btn')}${forumLink('/latest', 'Novedades', 'btn')}${hq('foro.foro')}</div>
+    <p>${t('foro.intro')}</p>
+    <div class="row">${forumLink('', t('foro.open'), 'btn pri')}${forumLink(newTopicPath(), t('foro.new'), 'btn')}${forumLink('/latest', t('foro.latest'), 'btn')}${hq('foro.foro')}</div> // i18n: no (clases)
     ${vehicleTagsLine()}
-    <p class="small muted">${forumLink('/guidelines', 'Normas')} · ${forumLink('/privacy', 'Privacidad')} · ${forumLink('/tos', 'Condiciones')}. Lo que se escribe en el foro es público y lo guarda ${DB.forum.platform || 'Discourse'}, no esta app.</p>
+    <p class="small muted">${th('foro.legal', {rules: forumLink('/guidelines', t('foro.rules')), privacy: forumLink('/privacy', t('foro.privacy')), terms: forumLink('/tos', t('foro.terms')), platform: DB.forum.platform || 'Discourse'})}</p> // i18n: no (marca)
   </div>
-  <p class="small">${feedbackBtn('💡 Proponer una idea o avisar de un fallo de la app')}</p>
-  <h2>Últimos temas ${hq('foro.temas')}</h2>
+  <p class="small">${feedbackBtn(t('foro.idea'))}</p>
+  <h2>${t('foro.topics')} ${hq('foro.temas')}</h2>
   ${navigator.onLine
-    ? html`<iframe id="${EMBED_ID}" class="forum-list" title="Últimos temas del foro" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+    ? html`<iframe id="${EMBED_ID}" class="forum-list" title="${t('foro.topicsTitle')}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
         sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
-        src="${url}/embed/topics?discourse_embed_id=${EMBED_ID}&template=complete&per_page=15"></iframe>`
-    : html`<p class="muted">Sin conexión: el foro necesita internet. Vuelve aquí cuando tengas cobertura.</p>`}`;
+        src="${url}/embed/topics?discourse_embed_id=${EMBED_ID}&template=complete&per_page=15"></iframe>` // i18n: no
+    : html`<p class="muted">${t('foro.offline')}</p>`}`;
 }
 
 /** Discourse avisa de la altura de su listado para que el marco no tenga barra de desplazamiento propia. */
