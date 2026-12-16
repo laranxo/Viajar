@@ -10,6 +10,7 @@ import {maintWarnings} from './maint.js';
 import {docWarnings} from './docs.js';
 import {safetyWarnings} from './safety.js';
 import {supplyNeeds, supplyWarnings, waterGaps} from './supplies.js';
+import {convoyFuel, convoyWarnings} from './convoy.js';
 import {fuelKey, hasEngine, vehicleWarnings, tollClass, ferryClass, FERRY_CLASSES, nightMix} from './vehicles.js';
 import {ruleWarnings, vignette} from './rules.js';
 import {legRelief, reliefEffect, reliefWarnings, reliefTotals, withPasses} from './relief.js';
@@ -141,7 +142,7 @@ export function compute(sc, hk = 'pro') {
   const cap = engine ? sum(V.tanks) : 0, reserve = engine ? +V.reserve || 0 : 0, fuel0 = Math.min(+st.initialFuel || 0, cap);
   const stops = legs.map(r => !engine || r.l.terrain === 'ferry' || r.A.fuel === false ? null : fuelEur(r.A, H.fuel));
   const fuelGap = fuelGaps(legs, stops);
-  warn.push(...vehicleWarnings(V, legs, fuelGap));
+  warn.push(...vehicleWarnings(V, legs, fuelGap), ...convoyWarnings(V, legs, fuelGap));
   const usable = cap - reserve;
   if (fuelGap.max) {
     const g = fuelGap.max, v = {from: g.from, to: g.to, km: fmt(g.km), l: fmt(g.liters), cap: fmt(usable)};
@@ -195,7 +196,7 @@ export function compute(sc, hk = 'pro') {
   const recurrent = sum(RECURRENT.map(k => cost[k]));
   return {legs, refuels: sim.refuels, cost, byCountry, kmC, litC, kmTotal, litersTotal: sum(legs.map(r => r.liters)),
     total, recurrent, punctual: total - recurrent, days, totalDays, visited, seq, cal, warn, flags,
-    fuel0, fuelEnd: sim.fuelEnd, cap, occ, fuelCompare, fuelGap, supplies, climate, used, relief: reliefTotals(legs)};
+    fuel0, fuelEnd: sim.fuelEnd, cap, occ, fuelCompare, fuelGap, convoy: convoyFuel(V, fuelGap), supplies, climate, used, relief: reliefTotals(legs)};
 }
 
 /** Longitud (m) que se supone para un precio «desde» de autocaravana cuando la fuente no la da. */
