@@ -353,6 +353,9 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 .mc.l1{background:color-mix(in srgb,var(--warn) 25%,transparent)}
 .mc.l2{background:color-mix(in srgb,var(--bad) 28%,transparent)}
 /* Apoya Xeito Overland (js/apoyoui.js): muestra de color de cada gama y línea ☕ al pie de cada pantalla, discreta y sin fijar */
+/* Grupo de botones con su título (components.segField): mismo aspecto que un <label>, separado del campo de encima */
+.segf{margin-top:10px}.segf>.lbl{display:block;font-size:14px;color:var(--mut);margin:0 0 4px}
+@media(max-width:600px){.segf{margin-top:8px}.segf>.lbl{font-size:13px}}
 .seg .sw{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--sw);margin-right:5px;vertical-align:-.05em}
 .apoyo-pie{margin:24px 0 4px;text-align:center}
 .apoyo-pie button{margin-left:6px}

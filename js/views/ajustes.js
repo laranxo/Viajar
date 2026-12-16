@@ -7,7 +7,7 @@ import {S, save, useState, currencies, NATIONALITIES, natsWithData} from '../mod
 import {probeAll, updateFx} from '../online.js';
 import {homeCur, rateSource, HOME_CURS} from '../money.js';
 import {SERVICES, netState} from '../netlog.js';
-import {field, link, actionBar} from '../components.js';
+import {field, link, actionBar, segField} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {SETTINGS} from '../valid.js';
 import {today, toast, download, shareFile, fmt, fdate, curName, regionName, list, APP_NAME} from '../util.js';
@@ -48,9 +48,11 @@ export function view() {
   const st = S.settings;
   return html`<h1>${t('set.title')}</h1>
   <h2>${t('set.look')} ${hq('ajustes.apariencia')}</h2>
-  <div class="row">${field('lang', t('set.lang'), chosenLang(), 'select', langOptions(), 'data-ch="lang"')}</div>
-  <div class="seg" role="group" aria-label="${t('set.mode')}">${THEMES.map(t => html`<button data-act="theme" data-v="${t.id}" aria-pressed="${t.id === getTheme()}">${t.label}</button>`)}</div>
-  ${colorsSeg()}
+  <div class="card look">
+    <div class="row">${field('lang', t('set.lang'), chosenLang(), 'select', langOptions(), 'data-ch="lang"')}</div>
+    ${segField(t('set.mode'), THEMES.map(x => html`<button data-act="theme" data-v="${x.id}" aria-pressed="${x.id === getTheme()}">${x.label}</button>`))}
+    ${colorsSeg()}
+  </div>
   ${menuCard()}
   <h2>${t('set.calc')} ${hq('ajustes.calculos')}</h2>
   <div class="card row">

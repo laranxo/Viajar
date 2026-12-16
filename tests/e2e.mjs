@@ -536,6 +536,12 @@ try {
     const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     await go('ajustes');
     assert.equal(await page.locator('[data-act=theme][aria-pressed=true]').getAttribute('data-v'), 'sistema');
+    // Idioma y modo, en un recuadro: el grupo de modo lleva su título y no se pega al selector de idioma
+    const gap = await page.evaluate(() => {
+      const g = document.querySelector('.look .seg:has([data-act=theme])'), sel = document.querySelector('.look [data-ch=lang]');
+      return {title: document.getElementById(g.getAttribute('aria-labelledby'))?.textContent, gap: g.getBoundingClientRect().top - sel.getBoundingClientRect().bottom};
+    });
+    assert.equal(gap.title, 'Modo claro u oscuro'); assert.ok(gap.gap >= 20, `separación ${gap.gap}`);
     const sysDark = await bg();
     await page.click('[data-act=theme][data-v=claro]'); await page.waitForTimeout(200);
     const light = await bg();
