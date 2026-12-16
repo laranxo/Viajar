@@ -1,7 +1,7 @@
 // Modelo: base de datos (data/db.json), estado del usuario y consultas sobre ambos.
 // DB y S se exportan como enlaces vivos: los demás módulos siempre ven el valor actual.
 import * as store from './store.js';
-import {labels, t} from './i18n.js';
+import {getLang, labels, t} from './i18n.js';
 import {today, uid, regionName} from './util.js';
 import {defaultMaint} from './maint.js';
 import {logNet} from './netlog.js';
@@ -174,7 +174,11 @@ export function ensurePlace({name, country, lat, lon}, tol = 0.01) {
   if (!p) { p = {id: 'U_' + uid(), name, country, lat, lon, type: 'usuario', region: ''}; S.customPlaces.push(p); }
   return p;
 }
-export const cname = c => DB?.countries[c]?.name || regionName(c);
+/** Nombre del país: en español, el de la base de datos; en otro idioma, el del navegador (Intl) si lo sabe. */
+export const cname = c => {
+  const own = getLang() !== 'es' && regionName(c);
+  return own && own !== c ? own : DB?.countries[c]?.name || regionName(c);
+};
 /** Monedas de todos los países (incluidos los añadidos por ti), más USD. */
 /** Monedas de los selectores y de la actualización de cambios: el euro, las de los países, el dólar y la tuya (Ajustes). */
 export const currencies = () => [...new Set(['EUR', ...Object.values(DB?.countries || {}).map(x => x.cur).filter(Boolean), 'USD', S?.settings?.homeCur].filter(Boolean))];

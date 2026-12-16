@@ -36,7 +36,7 @@ import {openHelp, openItem} from './help.js';
 import {openFeedback} from './feedback.js';
 import {refreshTour, tourActive, startTour} from './tour.js';
 import {html} from './html.js';
-import {t, translateDom} from './i18n.js';
+import {t, translateDom, startLang} from './i18n.js';
 import {initTheme, applyTheme} from './theme.js';
 import {initApoyo} from './apoyo.js';
 import {supportFoot, linkCode} from './apoyoui.js';
@@ -123,8 +123,8 @@ function labelStackedTables() {
 }
 
 async function start() {
+  await Promise.all([startLang(), loadState(), loadProfiles()]);
   translateDom(); // lo fijo de index.html (en español ya viene escrito: así se ve bien antes de cargar)
-  await Promise.all([loadState(), loadProfiles()]);
   persist(); // que Android no borre el diario si el móvil se queda sin espacio
   await loadDB(false);
   if (!DB) { $('#main').textContent = t('app.noDb'); return; }
