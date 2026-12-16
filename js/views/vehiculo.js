@@ -10,6 +10,7 @@ import {fmt, sum, uid, toast, toNum, list} from '../util.js';
 import {genericMaint} from '../maint.js';
 import {SITE_CATS} from '../sites.js';
 import {askForum} from '../forum.js';
+import {convoyOthers} from '../convoy.js';
 import {VTYPES, FUELS, NIGHTS, typePreset, vtype, hasEngine, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
 
 const typeOpts = () => Object.entries(VTYPES).map(([k, x]) => [k, `${x.icon} ${x.label}`]);
@@ -64,6 +65,7 @@ export function view() {
   <p class="small muted">${t('veh.factors.note')}</p>
   <div class="card row">${Object.keys(V.factors).map(k => field(k, TERRAINS[k], V.factors[k], 'number', [], 'data-ch="factor"'))}</div>
   <p class="small">${th('veh.range', {km: html`<b>${fmt((sum(V.tanks) - V.reserve) / V.cons * 100)} km</b>`})}</p>` : ''}
+  ${convoyBlock()}
   ${askForum('compraventa', t('veh.forum'))}`;
 }
 
@@ -110,5 +112,19 @@ on('click', 'vehDel', () => {
   S.vehicles = S.vehicles.filter(v => v.id !== S.vehicleId);
   S.vehicleId = S.vehicles[0].id;
   toast(t('veh.deleted'));
+  return commit();
+});
+
+/** Viaje en grupo: qué otros vehículos de la lista van con el activo (botones que se encienden). */
+function convoyBlock() {
+  const others = S.vehicles.filter(v => v.id !== S.vehicleId), on = new Set(convoyOthers().map(v => v.id));
+  return html`<h2>${t('convoy.title')} ${hq('vehiculo.convoy')}</h2>
+  ${others.length ? html`<div class="chips" role="group" aria-label="${t('convoy.title')}">${others.map(v => html`<button class="chip" data-act="convoyVeh" data-id="${v.id}" aria-pressed="${String(on.has(v.id))}">${vtype(v).icon} ${v.name || t('u.unnamed')}</button>`)}</div>
+  <p class="small muted">${on.size ? t('convoy.on', {n: on.size + 1}) : t('convoy.pick')}</p>` : html`<p class="small muted">${t('convoy.none', {add: t('veh.add')})}</p>`}`;
+}
+on('click', 'convoyVeh', el => {
+  const id = el.dataset.id, c = new Set(S.settings.convoy || []);
+  if (c.has(id)) c.delete(id); else c.add(id);
+  S.settings.convoy = [...c];
   return commit();
 });

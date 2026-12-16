@@ -42,6 +42,7 @@ export function view() {
   ${R.refuels.map(x => html`<tr><td>${x.place.name} (${cname(x.country)})</td><td class="n">${fmt(x.liters)}</td><td class="n">${x.local != null ? two(x.local, x.cur, 2, x.country) : eur(x.eurL, 3)}</td><td class="n">${eur(x.eur, 0, x.country)}</td><td>${badge(x.flag)}</td></tr>`)}
   </tbody></table></div>
   ${fuelAlong(R, V)}
+  ${convoyBlock(R)}
   <h2>${t('j.byCountry')} ${hq('combustible.paises')}</h2>
   <div class="scroll"><table><thead><tr><th>${t('hoy.country')}</th><th class="n">km</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('fuel.th.cost')}</th></tr></thead><tbody>
   ${Object.keys(R.kmC).map(c => html`<tr><td>${cname(c)}</td><td class="n">${fmt(R.kmC[c])}</td><td class="n">${fmt(R.litC[c])}</td><td class="n">${eur(R.byCountry[c]?.combustible || 0, 0, c)}</td></tr>`)}
@@ -93,6 +94,17 @@ function fillsTable(C) {
   <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.fills.th')}</th><th class="n">km</th><th class="n">${t('j.x.liters')}</th><th class="n">l/100 km</th></tr></thead><tbody>
   ${[...C.segments].reverse().map(x => html`<tr><td>${fdate(x.from, 'num')} → ${fdate(x.to, 'num')}</td><td class="n">${fmt(x.km)}</td><td class="n">${fmt(x.liters, 1)}</td><td class="n">${fmt(x.l100, 1)}</td></tr>`)}
   </tbody></table></div></details>` : ''}`;
+}
+
+/** En convoy: litros de cada vehículo en el tramo más largo sin gasolinera segura frente a su capacidad útil. */
+function convoyBlock(R) {
+  if (!R.convoy.length) return '';
+  const g = R.fuelGap.max;
+  return html`<h2>${t('convoy.fuel')} ${hq('combustible.convoy')}</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('nav.tab.vehiculo')}</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('convoy.usable')}</th><th>${t('fuel.sup.state')}</th></tr></thead><tbody>
+  ${R.convoy.map(x => html`<tr><td>${x.v.name || t('u.unnamed')}</td><td class="n">${fmt(x.liters)}</td><td class="n">${fmt(x.usable)}</td><td>${!x.ok ? html`<b class="bad">${t('fuel.sup.short')}</b>` : x.tight ? t('convoy.tight') : '✅'}</td></tr>`)}
+  </tbody></table></div>
+  <p class="small muted">${t('convoy.fuel.note', {from: g.from, to: g.to, km: fmt(g.km)})}</p>`;
 }
 
 /** Estado de una estación conocida (identificador de la base) → su texto (fuel.st.*). */

@@ -1008,6 +1008,20 @@ try {
     await page.selectOption('#vehSel', 'v1'); await page.waitForTimeout(300);
   });
 
+  await ok('viaje en grupo: el camper y la moto van con el Xeito; Combustible compara la autonomía de todos', async () => {
+    await go('vehiculo');
+    const chip = k => page.locator('[data-act=convoyVeh]', {hasText: k});
+    await chip('camper').click(); await chip('Moto').click(); await page.waitForTimeout(300);
+    assert.equal(await chip('camper').getAttribute('aria-pressed'), 'true');
+    assert.match(await page.textContent('main'), /Vais 3 vehículos/);
+    await go('combustible');
+    const main = await page.textContent('main');
+    for (const name of [/Iveco Xeito/, /Camión camper/, /Moto/]) assert.match(main.slice(main.indexOf('Convoy en el tramo más largo')), name);
+    await go('vehiculo');
+    await chip('camper').click(); await chip('Moto').click(); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /Toca los vehículos que viajan con este/);
+  });
+
   await ok('cada paso de los tutoriales encuentra su elemento', async () => {
     const missing = await page.evaluate(async () => {
       const {TUTORIALS} = await import('./js/tour.js'), out = [];

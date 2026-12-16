@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.177.0 · 2026-12-16
+- Vehículo › Viaje en grupo (convoy): marca los otros vehículos que van con el activo. Combustible compara la autonomía de todos en el tramo más largo sin gasolinera, el Panel avisa si alguno no llega o no es 4x4 en pista, y los sitios útiles dicen «No cabe» con las medidas del más grande. (PR 106)
+
 ## 2.176.0 · 2026-12-16
 - Relieve: las subidas y bajadas llevan el nombre del puerto de montaña (⛰) y su altura cuando OpenStreetMap lo tiene, en Ruta › Relieve y en En ruta. Los puertos llegan con la descarga de sitios útiles, que se renueva sola una vez para traerlos; en el mapa salen si eliges «Puerto de montaña». (PR 105)
 

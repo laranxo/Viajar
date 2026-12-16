@@ -9,6 +9,7 @@ import {options, link, rel} from './components.js';
 import {on, commit, render} from './events.js';
 import {esc, fmt, fmtDec, toast, today, geoUrl} from './util.js';
 import {t} from './i18n.js';
+import {envelope} from './convoy.js';
 
 /** Sitios guardados ({key, date, items}) o null. */
 export const savedSites = () => S.live.osmSites || null;
@@ -48,7 +49,7 @@ export const siteFilters = () => html`<div class="chips sm" role="group" aria-la
   <div class="row tight"><div><label for="siteKm">${t('site.within')}</label><select id="siteKm" data-ch="siteKm">${options(SITE_KM_OPTIONS.map(k => [String(k), t('site.kmRoute', {km: fmt(k)})]), String(siteKm()))}</select></div></div>`;
 
 /** Descripción corta: icono, tipo, precio, servicios y avisos (texto plano, también sirve para el mapa). */
-export function siteFacts(s, V = S.vehicle) {
+export function siteFacts(s, V = envelope(S.vehicle)) { // con convoy, las medidas del más grande
   const lim = siteLimits(s, V);
   return {lim, text: [isIo(s) ? t('io.kind', {k: s.kind}) : '', fee(s), s.svc?.length ? t('site.also', {list: s.svc.map(x => SITE_CATS[x].label.toLowerCase()).join(', ')}) : '',
     s.potable === 'no' ? t('site.notPotable') : '', s.open ? t('site.hours', {h: s.open}) : '', s.maxh && !lim.length ? t('site.maxhShort', {m: fmtDec(s.maxh)}) : '', age(s)].filter(Boolean).join(' · ')};
