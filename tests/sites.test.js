@@ -20,7 +20,7 @@ test('lee medidas de OpenStreetMap en metros o en pies', () => {
 
 test('cada categoría tiene filtro de Overpass y se reconoce al leer', () => {
   const tags = {pernocta: {tourism: 'caravan_site'}, agua: {amenity: 'water_point'}, vaciado: {amenity: 'sanitary_dump_station'}, ducha: {amenity: 'shower'},
-    lavanderia: {shop: 'laundry'}, gas: {shop: 'gas'}, dinero: {amenity: 'atm'}, hotel: {tourism: 'guest_house'}, taller: {shop: 'motorcycle_repair'},
+    lavanderia: {shop: 'laundry'}, gas: {shop: 'gas'}, dinero: {amenity: 'atm'}, paso: {mountain_pass: 'yes', name: 'Tizi n\'Tichka'}, hotel: {tourism: 'guest_house'}, taller: {shop: 'motorcycle_repair'},
     glp: {amenity: 'fuel', 'fuel:lpg': 'yes'}, parque: {leisure: 'playground'}};
   assert.deepEqual(Object.keys(tags), Object.keys(SITE_CATS).filter(k => !SITE_CATS[k].local), 'las locales (iOverlander) no se piden a OpenStreetMap');
   for (const [k, t] of Object.entries(tags)) {
@@ -85,7 +85,7 @@ test('los rectángulos de búsqueda siguen la ruta en trozos y cubren el pasillo
   const q = sitesQuery(boxes.slice(0, 2));
   assert.match(q, /^\[out:json\]/);
   assert.match(q, /out center meta;$/, 'con la fecha de edición de cada sitio');
-  assert.equal(q.match(/nwr\[/g).length, 2 * 3, 'una sentencia por clave (tourism, amenity, shop) y rectángulo');
+  assert.equal(q.match(/nwr\[/g).length, 2 * 4, 'una sentencia por clave (tourism, amenity, shop, mountain_pass) y rectángulo');
   assert.match(q, /\["amenity"~"\^\(drinking_water\|water_point\|sanitary_dump_station\|shower\|atm\|bureau_de_change\)\$"\]/);
   assert.doesNotMatch(q, /hotel|car_repair|fuel:lpg/, 'las opcionales no se piden si no se eligen');
   const q2 = sitesQuery(boxes.slice(0, 1), ['hotel', 'glp']);

@@ -7,6 +7,7 @@ import {S} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {tileOf, terrarium, TERRAIN, sampleLine, profileStats, reliefEffect, vehicleMass, climbSpeed, legRelief, reliefWarnings, reliefAhead, needsRelief, BIKE_W, stepFor, MAX_POINTS, STEP_KM, BASE_M_KM} from '../js/relief.js';
 import {elevations, updateLegs, ELEVATION_LIMIT, png} from '../js/online.js';
+import {passTag} from '../js/components.js';
 
 /** Perfil sintético: llano 10 km, sube 1.000 m en 10 km (10 %), baja 1.000 m en 12 km. Una altura cada 250 m. */
 const PASS = (() => {
@@ -97,6 +98,27 @@ test('en la ruta: el perfil se lee en el sentido del tramo, suma litros, quita e
   assert.ok(R.warn.some(([, w]) => /bajada de 12 km al 8 %/.test(w)), 'bajada larga');
   assert.deepEqual(reliefWarnings(R.legs, {...V, weight: 1500, scale: null, mma: 1900}).filter(([, w]) => /sostenida/.test(w)), [], 'un coche no se avisa al 10 %');
   assert.ok(reliefWarnings([{...go, relief: {...go.relief, top: 2600}}], V).some(([, w]) => /2600|2\.600/.test(w)), 'techo alto');
+});
+
+test('puertos de montaña de OpenStreetMap: nombre en la cima de la subida y al empezar la bajada, en los dos sentidos', () => {
+  fresh();
+  const sc = scenario([['RAK', 'OZZ', 'montana'], ['OZZ', 'RAK', 'montana']], {MA: 5});
+  S.live.osrm['RAK>OZZ'] = {km: 32, geom: [[-8, 31.6], [-6.9, 30.9]], engine: 'OSRM coche', date: '2027-01-01', relief: PASS};
+  // la cima está a los 20 km de 32: el 62,5 % del trazado
+  const at = (f, dLat = 0) => ({lat: +(31.6 + (30.9 - 31.6) * f + dLat).toFixed(5), lon: +(-8 + 1.1 * f).toFixed(5)});
+  S.live.osmSites = {items: [{id: 'OSM_node_1', cat: 'paso', svc: [], name: 'Tizi n\'Tichka', ele: 2260, ...at(0.625)},
+    {id: 'OSM_node_2', cat: 'paso', svc: [], name: 'Lejos', ...at(0.625, 0.1)}, // a 11 km del trazado
+    {id: 'OSM_node_3', cat: 'paso', svc: [], name: 'En el llano', ...at(0.1)}]}; // lejos de cualquier cima
+  const [go, back] = compute(sc).legs;
+  assert.deepEqual(go.relief.climbs[0].pass, {name: 'Tizi n\'Tichka', ele: 2260, id: 'OSM_node_1'});
+  assert.equal(go.relief.descents[0].pass?.name, 'Tizi n\'Tichka', 'la bajada empieza en el puerto');
+  assert.equal(back.relief.climbs[0].pass?.name, 'Tizi n\'Tichka', 'de vuelta, la misma cima');
+  assert.equal(legRelief(sc.legs[0]).climbs[0].pass, undefined, 'el perfil guardado no se toca');
+  const html = String(passTag(go.relief.climbs[0]));
+  assert.match(html, /⛰ Tizi n(&#39;|')Tichka<\/b> \(2\.?260 m\): /);
+  assert.equal(passTag({km: 3}), '', 'sin puerto, nada delante');
+  S.live.osmSites = {items: []};
+  assert.equal(compute(sc).legs[0].relief.climbs[0].pass, undefined, 'sin puertos, sin nombre');
 });
 
 test('por delante: la subida y la bajada fuerte en los próximos km, escaladas a los km del tramo', () => {

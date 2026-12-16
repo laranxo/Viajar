@@ -2,7 +2,7 @@
 import {S, place, loadDB, save, scn, currencies, journal, allPlaces, cname} from './model.js';
 import {entriesOf, daysOf} from './journal.js';
 import {legKey, legLine, cachedRoute, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
-import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, BOXES_PER_QUERY, SITE_CORRIDOR, SITE_MAX_DAYS, SITES_SOURCE} from './sites.js';
+import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, BOXES_PER_QUERY, SITE_CORRIDOR, SITE_MAX_DAYS, SITES_SOURCE, SITES_FORMAT} from './sites.js';
 import {today, toast, sleep, thin} from './util.js';
 import {t, getLang} from './i18n.js';
 import {tracked, logNet} from './netlog.js';
@@ -329,11 +329,11 @@ async function fetchSites(sc, {force = false} = {}) {
   const legs = sc?.legs.filter(l => l.terrain !== 'ferry') || [];
   if (!legs.length) return {n: 0};
   const cats = S.settings.siteCats || [], key = sitesKey(sc.legs, S.live.osrm, cats), old = S.live.osmSites;
-  const fresh = old?.key === key && (Date.now() - new Date(old.date)) / 864e5 < SITE_MAX_DAYS;
+  const fresh = old?.key === key && old.fmt === SITES_FORMAT && (Date.now() - new Date(old.date)) / 864e5 < SITE_MAX_DAYS;
   if (!force && fresh && !old.partial) return {n: 0};
   const boxes = routeBoxes(legs.map(legLine).filter(l => l.length)), total = Math.ceil(boxes.length / BOXES_PER_QUERY);
   // se sigue una descarga a medias de esta misma ruta; si no, se empieza de cero (lo de antes se conserva hasta que llegue algo)
-  const resume = old?.key === key && old.partial && old.total === total;
+  const resume = old?.key === key && old.fmt === SITES_FORMAT && old.partial && old.total === total;
   let part = resume ? old.next : 0, items = resume ? old.items : null;
   const prog = i => { sitesProgress.now = {i, total}; sitesProgress.listeners.forEach(f => f()); };
   for (; part < total; part++) {
@@ -349,7 +349,7 @@ async function fetchSites(sc, {force = false} = {}) {
     const map = new Map((items || []).map(s => [s.id, s]));
     found.forEach(s => { if (near.has(s.id)) map.set(s.id, s); });
     items = [...map.values()];
-    S.live.osmSites = {key, date: today(), ...SITES_SOURCE, items, partial: part + 1 < total, next: part + 1, total};
+    S.live.osmSites = {key, fmt: SITES_FORMAT, date: today(), ...SITES_SOURCE, items, partial: part + 1 < total, next: part + 1, total};
     await save(); // cada parte queda guardada aunque se cierre la app
   }
   return {n: items.length};

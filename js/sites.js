@@ -13,6 +13,8 @@ export const SITE_CATS = {
   lavanderia: {icon: '🧺', color: '#7b2cbf', tags: [['shop', 'laundry']]},
   gas: {icon: '🔥', color: '#c4621d', tags: [['shop', 'gas']]},
   dinero: {icon: '🏧', color: '#55606b', tags: [['amenity', 'atm'], ['amenity', 'bureau_de_change']]},
+  // puertos de montaña: pocos por ruta, se descargan siempre para poner nombre a las subidas del relieve (js/relief.js)
+  paso: {icon: '⛰️', color: '#6d4c41', tags: [['mountain_pass', 'yes']]},
   // opcionales (opt): en Europa hay miles por ruta, así que solo se descargan si se eligen
   hotel: {icon: '🛏️', color: '#b23a48', opt: true, tags: [['tourism', 'hotel'], ['tourism', 'guest_house'], ['tourism', 'hostel'], ['tourism', 'motel']]},
   taller: {icon: '🔧', color: '#5b6b2e', opt: true, tags: [['shop', 'car_repair'], ['shop', 'motorcycle_repair'], ['shop', 'motorcycle'], ['shop', 'tyres']]},
@@ -37,6 +39,8 @@ export const DEFAULT_SITE_CATS = ['pernocta', 'agua', 'vaciado'];
 /** Km a cada lado de la ruta que se descargan (lo que se ve se elige después, hasta este máximo). */
 export const SITE_CORRIDOR = 20;
 export const SITE_KM_OPTIONS = [2, 5, 10, 20];
+/** Formato de la descarga: si sube (2: con puertos de montaña), las guardadas se renuevan solas al abrir con conexión. */
+export const SITES_FORMAT = 2;
 /** Días que vale la descarga antes de renovarla al abrir con conexión. */
 export const SITE_MAX_DAYS = 30;
 /** Largo de cada trozo de ruta que se consulta: así el rectángulo de búsqueda se ciña al trazado. */
@@ -84,7 +88,7 @@ export function parseOsmSites(json) {
     const s = {id, cat, svc: services(g).filter(x => x !== cat), name: g.name || g.brand || g.operator, lat: +lat.toFixed(5), lon: +lon.toFixed(5),
       // precio: fee 'no' (gratis) o 'yes' (de pago), y lo que cobran si lo dice (texto de OpenStreetMap)
       kind: g.tourism || g.amenity || g.shop || g.leisure, fee: g.fee === 'no' ? 'no' : g.fee === 'yes' || g.charge ? 'yes' : '', charge: g.charge,
-      open: g.opening_hours, phone: g.phone || g['contact:phone'], maxh: osmMeters(g.maxheight), maxl: osmMeters(g.maxlength),
+      open: g.opening_hours, phone: g.phone || g['contact:phone'], maxh: osmMeters(g.maxheight), maxl: osmMeters(g.maxlength), ele: osmMeters(g.ele),
       motorhome: g.motorhome || g.caravans, hgv: g.hgv, potable: g.drinking_water === 'no' || g.potable === 'no' ? 'no' : '',
       // cuándo lo revisó alguien sobre el terreno (check_date) y cuándo se editó por última vez en OpenStreetMap (AAAA-MM)
       chk: (g.check_date || g['survey:date'] || '').slice(0, 7), ed: (e.timestamp || '').slice(0, 7)};
