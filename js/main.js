@@ -8,6 +8,7 @@ import {drawNav, autoHideHeader, goTo} from './nav.js';
 import {hiddenTabs, hiddenNote, hideBlocks} from './menu.js';
 import {initScrollNav} from './scrollnav.js';
 import {foldNotes} from './components.js';
+import {glueHelp} from './helpitems.js';
 import {foldBlocks, initFold} from './fold.js';
 import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate, VERSION} from './install.js';
 import {openChangelog} from './changelog.js';
@@ -62,6 +63,7 @@ function draw() {
   $('#net').classList.toggle('off', !navigator.onLine);
   $('#main').innerHTML = String(notice(name)) + String(welcome(name)) + String(hiddenNote(name)) + String(v.view());
   foldNotes($('#main'));
+  glueHelp($('#main')); // después de plegar las notas: el «?» ya está en su sitio
   hideBlocks($('#main'), name); // después de plegar las notas: pliegue y nota son un solo elemento
   foldBlocks($('#main'), name); // bloques con título: ▸ para desplegar (los ocultos siguen ocultos)
   $('#main').insertAdjacentHTML('beforeend', String(supportFoot(name))); // después de plegar: que no caiga dentro de un bloque

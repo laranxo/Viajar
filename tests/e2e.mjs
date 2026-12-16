@@ -266,6 +266,35 @@ try {
     assert.deepEqual(errors, []);
   });
 
+  await ok('ayuda: el «?» nunca salta solo a la línea siguiente, en títulos y filas de botones (412, 360 y 320 px, en español, inglés y francés)', async () => {
+    // pedido por Manu 2026-12-16: en títulos largos solo el «?» bajaba de línea; va pegado a su última palabra (glueHelp)
+    for (const locale of ['es-ES', 'en-GB', 'fr-FR']) {
+      const ctx = await browser.newContext({viewport: {width: 412, height: 915}, serviceWorkers: 'block', locale});
+      const p = await ctx.newPage();
+      await p.route(u => !u.href.startsWith(URL0), r => r.abort());
+      p.on('pageerror', e => errors.push(e.message));
+      await p.addInitScript(() => new MutationObserver(() => document.querySelectorAll('main .fold-h:not(.fold-open) > .fold-b').forEach(b => b.click())).observe(document, {childList: true, subtree: true}));
+      for (const width of [412, 360, 320]) {
+        await p.setViewportSize({width, height: 915});
+        for (const t of tabs) {
+          await p.goto(URL0 + '#' + t); await p.waitForTimeout(300);
+          // un «?» va solo si su centro queda por debajo del último renglón del texto que le precede en su título o párrafo
+          const alone = await p.$$eval('main .hq:not(.corner)', b => b.filter(x => {
+            if (!x.getClientRects().length) return false;
+            const h = x.closest('h1, h2, h3, h4, summary, p, label, legend'), me = x.getBoundingClientRect(), mid = (me.top + me.bottom) / 2;
+            // en una fila de botones: junto al botón o enlace anterior
+            if (!h) { let b = x.previousElementSibling; while (b && !b.getClientRects().length) b = b.previousElementSibling; return !!b && mid > b.getBoundingClientRect().bottom; }
+            const r = document.createRange(); r.setStart(h, 0); r.setEndBefore(x);
+            const rs = [...r.getClientRects()].filter(q => q.width > 0.5);
+            return rs.length && mid > rs.at(-1).bottom;
+          }).map(x => x.dataset.hq));
+          assert.deepEqual(alone, [], `${locale} ${width} px ${t}`);
+        }
+      }
+      await ctx.close();
+    }
+    assert.deepEqual(errors, []);
+  });
   await ok('al cambiar de pantalla se abre arriba; al repintar la misma, no se mueve', async () => {
     await go('datos');
     const down = () => page.evaluate(() => { scrollTo(0, 600); return scrollY; });
