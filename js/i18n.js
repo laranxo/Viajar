@@ -10,6 +10,8 @@ export const LANGS = {es: 'Español', en: 'English', fr: 'Français'}; // i18n: 
 const LANG_KEY = 'xo.idioma'; // i18n: no (clave guardada)
 
 let lang = 'es', dict = ES, plural = new Intl.PluralRules('es');
+/** Textos de la base de datos en el idioma actual: {texto en español: traducción} (data/db.<idioma>.json, js/dbtext.js). */
+let dbd = {};
 const missed = new Set();
 
 /** Idioma actual («es», «en»…) y su etiqueta para Intl (con región: formatos de España para el español). */
@@ -41,14 +43,16 @@ const listeners = new Set();
 /** Avisa de cada cambio de idioma (p. ej. para vaciar las cachés de formateadores de util.js). */
 export const onLang = fn => listeners.add(fn);
 
-/** Cambia el idioma: carga su archivo (de la red o de la copia guardada por el service worker). Sin archivo, español. */
+/** Cambia el idioma: carga sus textos y los de la base de datos (de la red o de la copia guardada por el service
+ *  worker). Sin archivo de textos, español; sin el de la base, la base sale en español. */
 export async function setLang(code) {
   code = LANGS[code] ? code : 'es';
-  let d = ES;
+  let d = ES, db = {};
   if (code !== 'es') {
     try { d = (await import(`../locales/${code}.json`, {with: {type: 'json'}})).default; } catch { code = 'es'; }
+    if (code !== 'es') try { db = (await import(`../data/db.${code}.json`, {with: {type: 'json'}})).default; } catch { /* base en español */ }
   }
-  useDict(code, d);
+  useDict(code, d, db);
   if (globalThis.document?.documentElement) Object.assign(document.documentElement, {lang: code, dir: dir()});
 }
 
@@ -56,6 +60,11 @@ export async function setLang(code) {
  *  enumerables: valen Object.entries, {...x} y x[id]). Para listas fijas de opciones (partidas, terrenos, pagos…). */
 export const labels = (prefix, ids) =>
   Object.defineProperties({}, Object.fromEntries(ids.map(k => [k, {get: () => t(`${prefix}.${k}`), enumerable: true}])));
+
+/** Diccionario de los textos de la base en el idioma actual (vacío en español). */
+export const dbDict = () => dbd;
+/** Un texto de la base (p. ej. una unidad, «/30 días») en el idioma actual; si no está traducido, tal cual. */
+export const dbText = s => (typeof s === 'string' && Object.hasOwn(dbd, s) && dbd[s]) || s;
 
 /** Claves que faltaban en el idioma actual desde el último cambio (salieron en español). */
 export const missing = () => [...missed];
@@ -97,9 +106,10 @@ export function seq(prefix) {
   return out;
 }
 
-/** Usa un diccionario ya cargado: lo hace setLang y, en las pruebas, la seudolocalización (tests/i18n.test.js). */
-export function useDict(code, d) {
-  lang = code; dict = d; plural = new Intl.PluralRules(locale()); missed.clear();
+/** Usa un diccionario ya cargado: lo hace setLang y, en las pruebas, la seudolocalización (tests/i18n.test.js).
+ *  db = textos de la base en ese idioma (si no se da, se quedan los que hubiera). */
+export function useDict(code, d, db) {
+  lang = code; dict = d; if (db) dbd = db; plural = new Intl.PluralRules(locale()); missed.clear();
   listeners.forEach(fn => fn(code));
 }
 

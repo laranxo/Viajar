@@ -9,7 +9,7 @@ import {html} from './html.js';
 import {DB, S} from './model.js';
 import {vtype} from './vehicles.js';
 import {safeUrl, list} from './util.js';
-import {t} from './i18n.js';
+import {t, dbText} from './i18n.js';
 import {isInstalled} from './install.js';
 
 /** Dirección del foro sin barra final, o '' si no hay o no es https. */
@@ -30,8 +30,8 @@ const catPath = c => `/c/${encodeURIComponent(c.slug)}${Number.isInteger(c.id) ?
 /** Etiquetas del foro que corresponden al tipo del vehículo activo (DB.forum.tags; [] si no hay). */
 export const vehicleTags = (V = S?.vehicle) => (DB?.forum?.tags?.[V?.type] || []).filter(t => /^[a-z0-9-]+$/.test(t));
 
-/** Nombre legible de unas etiquetas: «camiones y buses», «todoterrenos 4x4». */
-export const tagsLabel = tags => list(tags.map(x => x.replace(/-/g, ' ')));
+/** Nombre legible de unas etiquetas: «camiones y buses», «todoterrenos 4x4» (en otro idioma, su traducción: data/db.<idioma>.json). */
+export const tagsLabel = tags => list(tags.map(x => dbText(x).replace(/-/g, ' ')));
 
 /** Dirección con los temas de esas etiquetas, de una categoría si se da. En Discourse una etiqueta tiene su propia
  *  lista, como una categoría (/tag/x, o /tags/c/<slug>/<id>/x dentro de una categoría). Varias (un camión o bus) se
