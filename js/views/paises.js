@@ -1,11 +1,11 @@
 // Ficha de país: todos los datos con su fuente, y edición de datos, ferris, fronteras y lugares.
 import {html, th} from '../html.js';
-import {t, labels, has} from '../i18n.js';
+import {t, labels, has, dbText} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, DB, datum, cname, ccur, place, allPlaces, isHome, baseValue, doubt} from '../model.js';
 import {movePlace} from '../geo.js';
-import {badge, link, field, readFields, placeOptions, options, doubtNote, aboutData} from '../components.js';
+import {badge, link, field, readFields, placeOptions, options, doubtNote, aboutData, rel} from '../components.js';
 import {feedbackBtn} from '../feedback.js';
 import {on, commit, commitData, render} from '../events.js';
 import {fmt, fdate, today, uid, toast, parseValue} from '../util.js';
@@ -38,10 +38,10 @@ const showValue = (d, x) => {
   const n = fmt(d.value, d.value % 1 ? 2 : 0), cur = x.currency;
   // los cambios (fx_…) ya son una relación entre monedas: no se convierten
   const also = cur && !/^fx_/.test(x.key) ? homeParen(d.value, cur, d.value % 1 ? 2 : 0, x.country) : '';
-  return `${n} ${cur || ''} ${x.unit || ''}${also}`;
+  return `${n} ${cur || ''} ${dbText(x.unit || '')}${also}`;
 };
 const source = x => x.source
-  ? html`${t('pc.src', {type: x.source_type})}: ${link(x.url, x.source_name)} · ${t('pc.consulted', {date: fdate(x.consulted, 'num')})} · ${t('u.reliability', {r: x.reliability || '—'})}`
+  ? html`${t('pc.src', {type: x.source_type})}: ${link(x.url, x.source_name)} · ${t('pc.consulted', {date: fdate(x.consulted, 'num')})} · ${t('u.reliability', {r: rel(x.reliability)})}`
   : t('pc.noSrc');
 
 /** Ficha de un ferri, con su aviso de dato dudoso o, si no lo hay, su «Avisar» junto a la fuente. */

@@ -1,7 +1,8 @@
 // Modelo: base de datos (data/db.json), estado del usuario y consultas sobre ambos.
 // DB y S se exportan como enlaces vivos: los demás módulos siempre ven el valor actual.
 import * as store from './store.js';
-import {getLang, labels, t} from './i18n.js';
+import {getLang, labels, t, dbDict, onLang} from './i18n.js';
+import {translateDb} from './dbtext.js';
 import {today, uid, regionName} from './util.js';
 import {defaultMaint} from './maint.js';
 import {logNet} from './netlog.js';
@@ -120,9 +121,9 @@ function recordDbChanges(oldDb, newDb) {
 }
 /** Aplica sobre una copia de la base todo lo que el usuario ha editado o añadido; el original no se toca. */
 export function applyUserEdits() {
-  if (!baseDB) return;
+  if (!baseDB || !S) return;
   const E = S.edit;
-  const db = structuredClone(baseDB);
+  const db = translateDb(structuredClone(baseDB), dbDict()); // textos de la base en el idioma de la app (js/dbtext.js)
   db.ferries = db.ferries.concat(S.customFerries);
   db.borders = db.borders.concat(S.customBorders);
   db.ferries.forEach(f => { if (E.ferries[f.id]) Object.assign(f, E.ferries[f.id], {status: 'usuario'}); });
@@ -137,6 +138,8 @@ export function applyUserEdits() {
   DB = db;
   index = Object.fromEntries(db.data.map(x => [x.id, x]));
 }
+// Al cambiar de idioma, la base en uso se rehace con sus textos en el nuevo idioma.
+onLang(() => applyUserEdits());
 export const baseValue = id => (baseDB?.data.find(x => x.id === id) || {}).value;
 
 /* ---------- Consultas ---------- */

@@ -1582,7 +1582,7 @@ try {
     assert.equal(await page.locator('.photo-view').count(), 0);
     await page.evaluate(async () => { const P = await import('./js/photos.js'); await P.delPhoto('e2e-new'); await P.delPhoto('e2e-old'); });
   });
-  await ok('idiomas: sale en el del móvil, se elige en Ajustes, cambia todo al momento, se recuerda y «Como el móvil» vuelve', async () => {
+  await ok('idiomas: sale en el del móvil, se elige en Ajustes, cambia todo al momento (también los datos de los países), se recuerda y «Como el móvil» vuelve', async () => {
     const ctx = await browser.newContext({viewport: {width: 400, height: 850}, serviceWorkers: 'block', locale: 'en-GB'});
     const p = await ctx.newPage();
     await p.route(u => !u.href.startsWith(URL0), r => r.abort());
@@ -1599,6 +1599,11 @@ try {
     assert.equal((await look()).h1, 'Réglages', 'se recuerda al volver a abrir');
     await p.goto(URL0 + '#gastos'); await p.waitForTimeout(400);
     assert.match(await p.textContent('main'), /Dépenses/);
+    // los datos de los países también (data/db.fr.json); las unidades se traducen al enseñarlas
+    await p.goto(URL0 + '#paises'); await p.waitForTimeout(500);
+    const pc = await p.textContent('main');
+    assert.match(pc, /Taux de change officiel/);
+    assert.doesNotMatch(pc, /Tipo de cambio oficial|Se actualiza automáticamente|\/persona\/día/);
     await p.goto(URL0 + '#ajustes'); await p.waitForTimeout(400);
     await p.selectOption('[data-ch=lang]', ''); await p.waitForTimeout(500);
     assert.equal((await look()).h1, 'Settings', '«Como el móvil» vuelve al inglés');

@@ -5,7 +5,7 @@ import {hq} from '../helpitems.js';
 import {S, scn, cname} from '../model.js';
 import {compute, stayLimits} from '../calc.js';
 import {HOT, VERY_HOT, COLD, VERY_MUGGY, muggy, stationFor, monthRisks, riskLevel, departureMonths, RISK_ICON, RISK_NAME} from '../climate.js';
-import {link} from '../components.js';
+import {link, rel} from '../components.js';
 import {fmt, fdate, month, days, today} from '../util.js';
 import {on, commit} from '../events.js';
 
@@ -22,7 +22,7 @@ function climateRow(country, months, x) {
     <td class="n wide">${rain ? inMonth(months, rain.m, `${days(rain.rdays)} · ${fmt(rain.prcp)} mm`) : na}</td>
     <td class="n wide">${wind ? inMonth(months, wind.m, t('cal.windVal', {kmh: fmt(wind.wind), days: days(wind.wdays)})) : na}</td>
     <td class="n wide">${sun ? inMonth(months, sun.m, t('cal.sunVal', {h: fmt(sun.sun, 1), wh: fmt(sun.wh100)})) : na}</td>
-    <td class="small wide">${link(s.url, t('cal.wiki', {period: s.period}))}${p ? html` · ${link(p.url, p.source_name)}, ${t('u.reliability', {r: p.reliability})}` : ''}</td></tr>`;
+    <td class="small wide">${link(s.url, t('cal.wiki', {period: s.period}))}${p ? html` · ${link(p.url, p.source_name)}, ${t('u.reliability', {r: rel(p.reliability)})}` : ''}</td></tr>`;
 }
 
 const LEVEL = ['r0', 'r1', 'r2']; // clases propias: «warn» y «bad» ya pintan cajas de aviso

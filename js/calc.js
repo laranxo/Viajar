@@ -349,7 +349,7 @@ export function insuranceCost(c, days, st = S.settings) {
   if (covered) return {eur: 0, how: 'carta verde', cv}; // i18n: no
   const d = datum(`${c}.seguros.coste`);
   if (!d || d.status === 'pendiente' || d.value == null) return {eur: null, how: 'pendiente', cv};
-  const period = +(/(\d+)\s*días/.exec(d.unit || '')?.[1]) || 0; // unidad de la base, en español hasta la fase 2
+  const period = +(/(\d+)\s*días/.exec(d.unit || '')?.[1]) || 0; // unidad de la base, siempre en español (se traduce solo al enseñarla)
   const n = period ? Math.max(1, Math.ceil((days || 1) / period)) : 1;
   return {eur: toEur(+d.value, d.currency || ccur(c), c) * n, how: 'fronterizo', cv, periods: n};
 }
