@@ -273,7 +273,8 @@ d("TN","vida","camping_noche","Camping por noche (2 personas + autocaravana)",36
 d("TN","vida","hotel_noche","Hotel u hostal, habitación doble por noche",160,"/noche","TND","byt_tn","estimado","baja","80 TND por persona en habitación doble.")
 d("LY","vida","comida_pp_dia","Comida por persona y día",30,"/persona/día","LYD","nb_ly","estimado","baja",
   COMIDA.format("20 LYD, rango 12-40, Numbeo abr-2025") + " Sahara Overland (nov-2026): pizza 20-30 LYD. Al cambio paralelo (9,1 LYD/€) sale más barato que al oficial.")
-P("LY","vida","camping_noche","Camping o pernocta por noche","/noche","LYD","No hay campings documentados: con escolta se duerme donde decida la agencia o en hotel.")
+d("LY","vida","camping_noche","Pernocta por noche (no hay campings: hotel básico)",90,"/noche","LYD","so_ly","estimado","baja",
+  "No hay campings documentados. Sahara Overland (nov-2026): con escolta, en zona del LNA te llevan «de un hotel seguro al siguiente»; hotel básico 80-100 LYD. Fuera de esa zona duermes donde decida la agencia.")
 d("LY","vida","hotel_noche","Hotel básico, habitación por noche",90,"/noche","LYD","so_ly","estimado","media","Sahara Overland (nov-2026): hotel básico 80-100 LYD.")
 d("EG","vida","comida_pp_dia","Comida por persona y día",300,"/persona/día","EGP","nb_eg","estimado","media",
   COMIDA.format("200 EGP, rango 100-400, Numbeo abr-2025 con 5.559 entradas") + " BudgetYourTrip (nov-2026) da 1.165 EGP comiendo siempre fuera como turista.")
@@ -287,7 +288,7 @@ sources.update(talleres.sources())
 workshops = talleres.workshops()
 for c, (v, src, st, rel, nt) in talleres.SUMMARY.items():
     d(c,"mantenimiento","iveco","Recambios Iveco y talleres de camión",v,"","",src,st,rel,nt)
-    data[-1]["consulted"] = talleres.CONSULTADO
+    data[-1]["consulted"] = talleres.consultado(src)
 for c in talleres.PENDING:
     P(c,"mantenimiento","iveco","Recambios Iveco y talleres de camión",notes=talleres.PENDING_NOTE)
 
@@ -550,7 +551,7 @@ forum = {"url":"https://overlanders.discourse.group","name":"Foro Overlanders","
 # Correo al que la app manda ideas, fallos y datos erróneos (además de la categoría «ideas» del foro). Vacío = solo foro.
 feedback = {"email":"viajar.overland@gmail.com"}
 
-db = {"meta":{"version":"2026-12-15.1","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-16.1","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"forum":forum,"feedback":feedback}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
