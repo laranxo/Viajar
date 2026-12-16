@@ -12,7 +12,7 @@ import {safetyWarnings} from './safety.js';
 import {supplyNeeds, supplyWarnings, waterGaps} from './supplies.js';
 import {fuelKey, hasEngine, vehicleWarnings, tollClass, ferryClass, FERRY_CLASSES, nightMix} from './vehicles.js';
 import {ruleWarnings, vignette} from './rules.js';
-import {legRelief, reliefEffect, reliefWarnings, reliefTotals} from './relief.js';
+import {legRelief, reliefEffect, reliefWarnings, reliefTotals, withPasses} from './relief.js';
 
 /** No se proponen repostajes menores que esto si se llega con margen a la siguiente parada. */
 export const MIN_REFUEL_L = 40;
@@ -115,6 +115,8 @@ export function compute(sc, hk = 'pro') {
   const add = (c, cat, v) => { if (!v) return; byCountry[c] ??= {}; byCountry[c][cat] = (byCountry[c][cat] || 0) + v; cost[cat] += v; };
 
   /* Tramos */
+  // puertos de montaña de OpenStreetMap (con la descarga de sitios): ponen nombre a las subidas del relieve
+  const passes = (S.live.osmSites?.items || []).filter(s => s.cat === 'paso');
   const legs = sc.legs.map((l, i) => {
     const A = place(l.a), B = place(l.b);
     if (!A || !B) { warn.push(['bad', t('w.legUnknown', {n: i + 1})]); return null; }
@@ -123,7 +125,7 @@ export function compute(sc, hk = 'pro') {
     const r = {i, l, A, B, km, kmSrc: k.src, liters: 0};
     if (l.terrain === 'ferry') return ferryLeg(r, add, warn, flags, hk);
     // con perfil, la subida se calcula aparte: el factor fijo «montaña» la suponía, así que se usa el de convencional
-    const rel = legRelief(l), f = rel && l.terrain === 'montana' ? V.factors.convencional : V.factors[l.terrain];
+    const rel = withPasses(legRelief(l), l, passes), f = rel && l.terrain === 'montana' ? V.factors.convencional : V.factors[l.terrain];
     r.liters = engine ? km * V.cons / 100 * (f || 1) * (V.load || 1) : 0;
     if (rel) { r.relief = rel; r.climb = reliefEffect(rel, V); r.liters += r.climb.liters; }
     // un tramo que cruza frontera se reparte a medias entre los dos países

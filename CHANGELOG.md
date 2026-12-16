@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.176.0 · 2026-12-16
+- Relieve: las subidas y bajadas llevan el nombre del puerto de montaña (⛰) y su altura cuando OpenStreetMap lo tiene, en Ruta › Relieve y en En ruta. Los puertos llegan con la descarga de sitios útiles, que se renueva sola una vez para traerlos; en el mapa salen si eliges «Puerto de montaña». (PR 105)
+
 ## 2.175.0 · 2026-12-16
 - En ruta: aviso arriba con tus ★ Mis sitios en los próximos 150 km (a menos de 20 km de la ruta), con los km, el desvío, tu nota y 📍 para ir. Los marcados cerrados no avisan. (PR 104)
 

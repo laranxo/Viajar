@@ -5,7 +5,7 @@ import {hq} from '../helpitems.js';
 import {S, DB, scn, cname, newScenario} from '../model.js';
 import {compute} from '../calc.js';
 import {cachedRoute} from '../geo.js';
-import {options, kpi, link} from '../components.js';
+import {options, kpi, link, passTag} from '../components.js';
 import {addStopForm, routeBar, stopsList} from '../stopsui.js';
 import {on, commit} from '../events.js';
 import {fmt, fdate, list, days} from '../util.js';
@@ -54,7 +54,7 @@ function reliefView(R) {
   <p class="small muted">${t('relief.mass', {kg: fmt(M.kg), src: t(`relief.mass.${M.src}`)})}${v6 != null ? ' ' + t('relief.speeds', {v6: fmt(v6), v10: fmt(v10)}) : ''}${T.n < T.of ? ' ' + t('relief.partial', {n: T.n, of: T.of}) : ''}</p>
   ${legs.map(r => { const st = r.relief, c = r.climb; return html`<details class="card"><summary>${r.i + 1}. ${r.A.name} → ${r.B.name} · ↗ ${fmt(st.up)} m · ↘ ${fmt(st.down)} m · ${t('relief.leg', {top: fmt(st.top), max: pct(st.maxUp?.grade || 0)})}${c.liters >= 0.5 ? ` · +${fmt(c.liters)} l` : ''}${c.hours >= 0.05 ? ` · +${fmt(c.hours, 1)} h` : ''}</summary>
     ${raw(profileSvg(st, t('relief.profile', {from: r.A.name, to: r.B.name})))}
-    ${st.climbs.length || st.descents.length ? html`<ul class="dense small">${st.climbs.map(x => html`<li>${t('relief.climb', segVals(x))}</li>`)}${st.descents.map(x => html`<li>${t('relief.descent', segVals(x))}</li>`)}</ul>` : ''}
+    ${st.climbs.length || st.descents.length ? html`<ul class="dense small">${st.climbs.map(x => html`<li>${passTag(x)}${t('relief.climb', segVals(x))}</li>`)}${st.descents.map(x => html`<li>${passTag(x)}${t('relief.descent', segVals(x))}</li>`)}</ul>` : ''}
     <p class="small muted">${st.src === 'terrain' ? th('relief.srcAlt', {via: reliefSource(st), date: st.date || '?', est: t('st.estimado')})
       : th('relief.src', {dem: link(RELIEF_SRC.url, RELIEF_SRC.name), lic: RELIEF_SRC.license, via: reliefSource(st), date: st.date || '?', est: t('st.estimado')})}</p></details>`; })}`;
 }

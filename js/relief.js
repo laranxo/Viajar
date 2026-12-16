@@ -2,7 +2,7 @@
 // DEM vía Open-Meteo), desnivel, techo, pendientes sostenidas, subidas y bajadas largas, y su efecto en litros y horas según
 // el peso y la potencia del vehículo. No toca el DOM ni la red: se prueba con node --test. Todas las cifras de efecto son estimaciones físicas.
 import {S} from './model.js';
-import {legKey} from './geo.js';
+import {legKey, legKm, pointsAlongLeg} from './geo.js';
 import {t} from './i18n.js';
 import {haversine, fmt} from './util.js';
 import {vtype, fuelKey, hasEngine, HGV_KG} from './vehicles.js';
@@ -191,6 +191,31 @@ export function legRelief(l) {
   let m = memo.get(p);
   if (!m) memo.set(p, m = {});
   return (m[rev ? 'r' : 'f'] ??= profileStats(rev ? {...p, z: [...p.z].reverse()} : p));
+}
+
+/** Km del trazado a los que puede estar un puerto de montaña de OpenStreetMap para contarlo como suyo. */
+export const PASS_KM = 1.5;
+/** Km de margen entre la cima de una subida del perfil (o el inicio de una bajada) y el puerto. */
+export const PASS_NEAR = 3;
+const named = new WeakMap();
+/**
+ * Cifras del relieve con el nombre del puerto de montaña (sitios de OpenStreetMap de la categoría paso) en la cima de
+ * cada subida y al empezar cada bajada: x.pass = {name, ele, id}. Sin puertos en el tramo, st tal cual.
+ * l: el tramo; passes: los puertos descargados. Se recuerda por perfil y lista de puertos (no se cambia st, compartido).
+ */
+export function withPasses(st, l, passes) {
+  if (!st || !passes?.length) return st;
+  const key = passes.map(p => p.id).join();
+  let m = named.get(st);
+  if (m?.key === key) return m.out;
+  // posición de cada puerto en km del perfil (pointsAlongLeg da km del tramo)
+  const scale = (st.km || 1) / (legKm(l).km || st.km || 1);
+  const near = pointsAlongLeg(l, passes.filter(p => p.name), PASS_KM).map(x => ({p: x.p, at: x.along * scale}));
+  const find = at => near.reduce((b, x) => Math.abs(x.at - at) <= PASS_NEAR && (!b || Math.abs(x.at - at) < Math.abs(b.at - at)) ? x : b, null)?.p;
+  const tag = (list, end) => list.map(x => { const p = find(x[end]); return p ? {...x, pass: {name: p.name, ele: p.ele, id: p.id}} : x; });
+  const out = near.length ? {...st, climbs: tag(st.climbs, 'to'), descents: tag(st.descents, 'from')} : st;
+  named.set(st, {key, out});
+  return out;
 }
 
 /** Tramos de la ruta que tienen trazado pero aún no relieve (o lo pidieron sin éxito antes de hoy; con retry, también hoy). */

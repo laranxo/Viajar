@@ -9,7 +9,7 @@ import {checklist} from '../formalities.js';
 import {tripDue} from '../maint.js';
 import {stationFor, monthPower, muggy} from '../climate.js';
 import {daysOf, entriesOf, FUEL_CAT} from '../journal.js';
-import {kpi, options, link, actionBar} from '../components.js';
+import {kpi, options, link, actionBar, passTag} from '../components.js';
 import {on, commit} from '../events.js';
 import {fmt, toast, here, haversine, fdate, month, list, days} from '../util.js';
 import {routeAhead} from '../geo.js';
@@ -42,8 +42,8 @@ function where(R, P) {
 /** Subidas largas y bajadas fuertes en los próximos 150 km (del perfil de altura de Ruta › Relieve). */
 function reliefNext(R, i, kmIn) {
   const A = reliefAhead(R.legs, i, kmIn).slice(0, 3);
-  const line = x => { const v = {in: fmt(x.in), km: fmt(x.km), m: fmt(x.dh), pct: fmt(x.grade * 100, 1), top: fmt(x.top)}; return x.kind === 'up' ? `⛰ ${t('er.climb', v)}` : `↘ ${t('er.descent', v)}`; };
-  return A.length ? html`<ul class="dense small">${A.map(x => html`<li>${line(x)}</li>`)}</ul>` : '';
+  const line = x => { const v = {in: fmt(x.in), km: fmt(x.km), m: fmt(x.dh), pct: fmt(x.grade * 100, 1), top: fmt(x.top)}; return x.kind === 'up' ? `${x.pass ? '' : '⛰ '}${t('er.climb', v)}` : `↘ ${t('er.descent', v)}`; };
+  return A.length ? html`<ul class="dense small">${A.map(x => html`<li>${passTag(x)}${line(x)}</li>`)}</ul>` : '';
 }
 
 /** Clima normal del mes en la estación del tramo: temperaturas de la estación y el resto de NASA POWER (estimado). */

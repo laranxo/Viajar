@@ -136,3 +136,6 @@ export function foldNotes(root, min = 140) {
     d.append(s, p);
   }
 }
+
+/** Nombre del puerto de montaña de una subida o bajada del relieve (x.pass, de OpenStreetMap), delante de su línea. */
+export const passTag = x => x.pass ? html`<b>⛰ ${x.pass.name}</b>${x.pass.ele ? ` (${fmt(x.pass.ele)} m)` : ''}: ` : '';
