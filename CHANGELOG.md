@@ -12,6 +12,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - En inglés y en francés, los datos de los países también salen traducidos: notas, trámites, visados, seguros, avisos «Dato dudoso», seguridad, ferris, fronteras, talleres, ciudades y unidades (p. ej. «/30 días»). Las cifras, las fechas de consulta y los enlaces a las fuentes son los mismos; un dato que acaba de cambiar sale en español hasta que se traduce. (PR 102)
 - La fiabilidad de cada fuente (alta, media, baja) sale en el idioma elegido. (PR 102)
 
+## 2.168.2 · 2026-12-16
+- El «?» de ayuda ya no baja solo a la línea siguiente cuando un título o una fila de botones no cabe: va siempre junto a su última palabra o a su último botón, también en inglés y en francés. (PR 100)
+
 ## 2.168.1 · 2026-12-16
 - Ajustes › Idioma y apariencia: el idioma, el modo claro u oscuro y los colores van juntos en un recuadro, cada uno con su título y separados entre sí. (PR 99)
 
