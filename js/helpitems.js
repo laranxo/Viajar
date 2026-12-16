@@ -48,6 +48,30 @@ export function hq(id, corner = false) {
   return html`<button type="button" class="hq${corner ? ' corner' : ''}" data-hq="${id}" aria-label="${t('hq.aria', {t: x.t})}" title="${t('hq.title')}">?</button>`;
 }
 
+/**
+ * Pega cada «?» a la última palabra que le precede (envueltos en un .nobr), para que nunca salte solo a la línea
+ * siguiente en títulos y párrafos estrechos (móvil, textos largos en inglés o francés). Si esa palabra está en un
+ * elemento de solo texto (el «· escenario» en gris de algunos títulos), se parte en dos con el mismo estilo.
+ * Se llama tras cada pintado.
+ */
+export function glueHelp(root) {
+  for (const q of root.querySelectorAll('.hq:not(.corner)')) { // i18n: no (selector)
+    if (q.parentElement.classList.contains('nobr')) continue; // i18n: no (clase)
+    let prev = q.previousSibling, gap = '';
+    if (prev?.nodeType === 3 && !prev.data.trim() && prev.previousSibling?.nodeType === 1) { gap = ' '; prev.remove(); prev = q.previousSibling; }
+    const el = prev?.nodeType === 1 && prev.childNodes.length === 1 && !prev.id && !prev.matches('button, input, select') ? prev : null; // i18n: no (selector)
+    const text = el ? el.firstChild : prev, m = text?.nodeType === 3 && /(\S+)(\s*)$/.exec(text.data);
+    if (!m) { if (gap) q.before(gap); continue; }
+    const s = document.createElement('span'), word = el ? el.cloneNode(false) : document.createTextNode(m[1]);
+    s.className = 'nobr'; // i18n: no (clase)
+    if (el) word.textContent = m[1];
+    text.data = text.data.slice(0, m.index);
+    if (el && !text.data.trim()) el.remove();
+    q.replaceWith(s);
+    s.append(word, m[2] || gap ? ' ' : '', q);
+  }
+}
+
 /** Qué es y cómo se usa un bloque (ventana de su «?» y Ayuda completa). */
 export const itemBody = x => html`<p>${x.what}</p><p><b>${t('hq.how')}</b> ${x.use}</p>`;
 
