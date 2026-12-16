@@ -16,12 +16,14 @@ export const SITE_CATS = {
   hotel: {icon: '🛏️', label: 'Hotel o albergue', color: '#b23a48', opt: true, tags: [['tourism', 'hotel'], ['tourism', 'guest_house'], ['tourism', 'hostel'], ['tourism', 'motel']]},
   taller: {icon: '🔧', label: 'Taller', color: '#5b6b2e', opt: true, tags: [['shop', 'car_repair'], ['shop', 'motorcycle_repair'], ['shop', 'motorcycle'], ['shop', 'tyres']]},
   glp: {icon: '⛽', label: 'GLP (autogás)', color: '#8a4fbf', opt: true, tags: [['fuel:lpg', 'yes']]},
-  parque: {icon: '🛝', label: 'Parque infantil', color: '#d4498b', opt: true, tags: [['leisure', 'playground']]}
+  parque: {icon: '🛝', label: 'Parque infantil', color: '#d4498b', opt: true, tags: [['leisure', 'playground']]},
+  // solo de los CSV de iOverlander importados (js/ioverlander.js): no se pide a OpenStreetMap
+  otros: {icon: '📌', label: 'Otros de iOverlander', color: '#6b5b95', local: true, tags: []}
 };
 /** Categorías opcionales: solo se descargan si se eligen. */
 export const OPT_CATS = Object.keys(SITE_CATS).filter(k => SITE_CATS[k].opt);
-/** Categorías que se descargan: las de siempre y, de las opcionales, solo las elegidas. */
-export const downloadCats = (cats = []) => Object.keys(SITE_CATS).filter(k => !SITE_CATS[k].opt || cats.includes(k));
+/** Categorías que se descargan: las de siempre y, de las opcionales, solo las elegidas (las locales, nunca). */
+export const downloadCats = (cats = []) => Object.keys(SITE_CATS).filter(k => !SITE_CATS[k].local && (!SITE_CATS[k].opt || cats.includes(k)));
 /**
  * Filtros de Overpass: uno por clave con todos sus valores (["amenity"~"^(drinking_water|…)$"]).
  * Pocas sentencias por rectángulo: cada una recorre el rectángulo entero en el servidor.
@@ -85,8 +87,8 @@ export function parseOsmSites(json) {
     return [Object.fromEntries(Object.entries(s).filter(([, v]) => v != null && v !== ''))];
   });
 }
-/** Enlace a la ficha del sitio en OpenStreetMap, sacado de su id (OSM_way_7 → /way/7). */
-export const siteUrl = s => 'https://www.openstreetmap.org/' + s.id.replace(/^OSM_/, '').replace('_', '/');
+/** Enlace a la ficha del sitio en OpenStreetMap, sacado de su id (OSM_way_7 → /way/7). Los importados de iOverlander no tienen. */
+export const siteUrl = s => s.id.startsWith('OSM_') ? 'https://www.openstreetmap.org/' + s.id.replace(/^OSM_/, '').replace('_', '/') : '';
 /** Fuente común de todos los sitios (cada cifra con su fuente, fecha y fiabilidad). */
 export const SITES_SOURCE = {source_name: 'OpenStreetMap (ODbL)', url: 'https://www.openstreetmap.org/copyright', source_type: 'E', reliability: 'baja', status: 'estimado'};
 
@@ -101,6 +103,7 @@ export function siteLimits(s, V) {
   if (s.maxl && +V.length && s.maxl < +V.length) why.push(`largo máximo ${s.maxl} m`);
   if (s.motorhome === 'no') why.push('no admite autocaravanas');
   if (s.hgv === 'no' && +V.mma > 3500) why.push('prohibido a pesados');
+  if (s.bigrig === 'no' && (+V.mma > 3500 || +V.length > 7)) why.push('no apto para vehículos grandes según iOverlander');
   return why;
 }
 

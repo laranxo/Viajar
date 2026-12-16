@@ -12,7 +12,7 @@ import {fmt, fdate, list, days} from '../util.js';
 import {stages} from '../stages.js';
 import {rememberLegs} from '../route.js';
 import {askForum} from '../forum.js';
-import {sitesOnRoute, savedSites} from '../sitesui.js';
+import {sitesOnRoute, allSites} from '../sitesui.js';
 import {SITE_CATS, siteName} from '../sites.js';
 import {nightMix} from '../vehicles.js';
 import {profileSvg} from '../mapsvg.js';
@@ -81,7 +81,7 @@ function daysCheck(R, stg) {
 
 /** Etapas por días con dónde dormir y la luz del día. */
 function stagesView(R) {
-  const cats = sleepCats(), have = !!savedSites()?.items.length, kmDay = stageKm();
+  const cats = sleepCats(), have = allSites().length > 0, kmDay = stageKm();
   const stg = stages(R.legs, kmDay, S.settings.start, have ? sitesOnRoute(R.legs, cats, 10) : []);
   const day = d => fdate(d, 'weekday', 'UTC');
   const where = list(cats.map(c => SITE_CATS[c].label.toLowerCase()), 'disjunction');
