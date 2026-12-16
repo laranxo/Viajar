@@ -5,7 +5,7 @@ import {fresh} from './helpers.mjs';
 import {S, scn} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {handler} from '../js/events.js';
-import {allSites, isFav, favList, mapSites, siteRow, sitesOnRoute} from '../js/sitesui.js';
+import {allSites, isFav, favList, mapSites, siteRow, sitesOnRoute, favsAhead, favAlerts, FAV_AHEAD_KM} from '../js/sitesui.js';
 
 test('☆ guarda el sitio con su nota y sigue aunque desaparezca de la descarga', async () => {
   fresh();
@@ -27,4 +27,21 @@ test('☆ guarda el sitio con su nota y sigue aunque desaparezca de la descarga'
   await handler('click', 'siteFav')({dataset: {id: s.id}});
   assert.ok(!isFav(s.id));
   assert.deepEqual(allSites(), []);
+});
+
+test('En ruta avisa de los míos que vienen por delante, con su nota, y no de los cerrados ni de los pasados', () => {
+  fresh();
+  const R = compute(scn()), k = R.legs.findIndex(r => r.l.terrain !== 'ferry'), B = R.legs[k].B;
+  const s = {id: 'OSM_node_2', cat: 'agua', svc: [], lat: B.lat, lon: B.lon, name: 'Fuente del final'};
+  assert.equal(String(favAlerts(R.legs, k, 0)), '', 'sin míos, nada');
+  S.siteFavs = {[s.id]: {s, note: 'llenar aquí', date: '2026-12-16'}};
+  // a 100 km del final del tramo: avisa; al principio de un tramo largo, aún no
+  const kmIn = R.legs[k].km - 100, A = favsAhead(R.legs, k, kmIn);
+  assert.equal(A.length, 1); assert.equal(A[0].note, 'llenar aquí'); assert.ok(Math.abs(A[0].ahead - 100) < 2, A[0].ahead);
+  assert.match(String(favAlerts(R.legs, k, kmIn)), /★ Tus sitios en los próximos 150 km[^]*Fuente del final[^]*a 100 km[^]*«llenar aquí»[^]*geo:/);
+  if (R.legs[k].km > FAV_AHEAD_KM + 5) assert.deepEqual(favsAhead(R.legs, k, 0), []);
+  // ya pasado: desde el tramo siguiente no avisa
+  assert.equal(favsAhead(R.legs, k + 1, 1).filter(x => x.p.id === s.id && x.ahead > 1).length, 0);
+  S.siteMarks = {[s.id]: {date: '2026-12-16'}};
+  assert.deepEqual(favsAhead(R.legs, k, 0), [], 'cerrado no avisa');
 });

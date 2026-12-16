@@ -18,7 +18,7 @@ import {eur} from '../money.js';
 import {hasEngine} from '../vehicles.js';
 import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow} from '../trip.js';
 import {sitesAhead, SITE_CATS} from '../sites.js';
-import {sitesOnRoute, siteFilters, siteRow, siteCats, siteKm, allSites} from '../sitesui.js';
+import {sitesOnRoute, siteFilters, siteRow, siteCats, siteKm, allSites, favAlerts} from '../sitesui.js';
 import {updateMeteo, updateWind} from '../online.js';
 import {METEO_SRC, DUST_SRC, GUST_SRC, METEO_DAYS, WIND_HOURS, WIND_STALE, WIND_STEPS, DUST_LIMITS, meteoIcon, meteoWarnings,
   windSummary, windSide, sideName, compass, officialWarnings} from '../meteo.js';
@@ -74,6 +74,7 @@ export function view() {
   </div>
   ${windStrip(L.A.country)}
   ${odoNote(R, W)}
+  ${favAlerts(R.legs, i, W.km - kmBefore(R.legs, i))}
   <div class="kpis">
     ${kpi(fmt(T.km) + ' km', t('er.done', {km: fmt(T.left)}))}
     ${engine ? kpi(T.range != null ? fmt(T.range) + ' km' : '—', t('er.range', {l: fmt(fuel)})) : ''}
