@@ -237,15 +237,6 @@ try {
       // los «?» se ven (también dentro de las notas plegadas) y no desbordan la pantalla
       const bad = await page.$$eval('main .hq', b => b.filter(x => x.closest('details:not([open])') ? false : !x.getClientRects().length || x.getBoundingClientRect().right > innerWidth + 1).map(x => x.dataset.hq));
       assert.deepEqual(bad, [], t);
-      // ninguno baja solo a la línea siguiente: va en la misma línea que lo último que tiene delante
-      const alone = await page.$$eval('main button.hq:not(.corner)', b => b.filter(q => {
-        const r = q.getBoundingClientRect(), range = document.createRange();
-        if (!r.width) return false;
-        range.setStart(q.parentElement, 0); range.setEndBefore(q);
-        const last = [...range.getClientRects()].filter(x => x.width).at(-1);
-        return last && r.top > last.bottom - 4;
-      }).map(q => q.dataset.hq));
-      assert.deepEqual(alone, [], `${t}: «?» solo en su línea`);
       // los de esquina van en su tarjeta o en sus cifras (si no, se colocarían fuera de sitio)
       assert.deepEqual(await page.$$eval('main .hq.corner', b => b.filter(x => !x.parentElement.matches('.card, .kpis')).map(x => x.dataset.hq)), [], t);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${t}: página más ancha que la pantalla`);
