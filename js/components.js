@@ -64,6 +64,14 @@ export function field(key, label, value, type = 'number', opts = [], attrs = '')
     : html`<input id="${id}" data-k="${key}" type="${type}" step="any" value="${value ?? ''}" ${raw(attrs)}>`;
   return html`<div><label for="${id}">${label}</label>${input}</div>`;
 }
+/**
+ * Botones de elegir uno (.seg) con su título encima, como un campo: así cada grupo se distingue del de al lado.
+ * buttons = los <button aria-pressed>; el título nombra el grupo para los lectores de pantalla (aria-labelledby).
+ */
+export function segField(label, buttons) {
+  const id = 'g_' + uid();
+  return html`<div class="segf"><span class="lbl" id="${id}">${label}</span><div class="seg" role="group" aria-labelledby="${id}">${buttons}</div></div>`;
+}
 /** Lee los campos data-k de un contenedor. */
 export function readFields(el) {
   const o = {};

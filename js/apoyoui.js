@@ -2,6 +2,7 @@
 // el código de apoyo, gamas de colores de Apariencia, «Gracias a» de Acerca de y el enlace #apoyo=código.
 // Sin ventanas que salten solas: la donación solo se ofrece en esa línea discreta (fija por decisión de Manu) y en Ajustes.
 import {html} from './html.js';
+import {segField} from './components.js';
 import {hq} from './helpitems.js';
 import {t} from './i18n.js';
 import {on, render} from './events.js';
@@ -25,7 +26,7 @@ export function supportFoot(screen) {
 export function colorsSeg() {
   if (!has('colores')) return '';
   const cur = getColors();
-  return html`<div class="seg" role="group" aria-label="${t('theme.colors.title')}">${COLORS.map(c => html`<button data-act="colors" data-v="${c.id}" aria-pressed="${c.id === cur}"><span class="sw" style="--sw:light-dark(${c.claro},${c.oscuro})"></span>${c.label}</button>`)}</div>`;
+  return segField(t('theme.colors.title'), COLORS.map(c => html`<button data-act="colors" data-v="${c.id}" aria-pressed="${c.id === cur}"><span class="sw" style="--sw:light-dark(${c.claro},${c.oscuro})"></span>${c.label}</button>`));
 }
 
 /** Bloque «☕ Apoya Xeito Overland» de Ajustes. */

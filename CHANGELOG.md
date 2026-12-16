@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.168.1 · 2026-12-16
+- Ajustes › Idioma y apariencia: el idioma, el modo claro u oscuro y los colores van juntos en un recuadro, cada uno con su título y separados entre sí. (PR 99)
+
 ## 2.168.0 · 2026-12-16
 - La app ya está en inglés y en francés, además de en español. Sale en el idioma del móvil y se cambia en Ajustes › Idioma y apariencia. Los datos de los países (notas, trámites, fuentes) siguen en español por ahora; los nombres de los países salen en el idioma elegido. (PR 98)
 
