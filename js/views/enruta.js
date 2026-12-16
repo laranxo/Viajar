@@ -18,7 +18,7 @@ import {eur} from '../money.js';
 import {hasEngine} from '../vehicles.js';
 import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow} from '../trip.js';
 import {sitesAhead, SITE_CATS} from '../sites.js';
-import {sitesOnRoute, siteFilters, siteRow, siteCats, siteKm, savedSites} from '../sitesui.js';
+import {sitesOnRoute, siteFilters, siteRow, siteCats, siteKm, allSites} from '../sitesui.js';
 import {updateMeteo, updateWind} from '../online.js';
 import {METEO_SRC, DUST_SRC, GUST_SRC, METEO_DAYS, WIND_HOURS, WIND_STALE, WIND_STEPS, DUST_LIMITS, meteoIcon, meteoWarnings,
   windSummary, windSide, sideName, compass, officialWarnings} from '../meteo.js';
@@ -171,10 +171,10 @@ export async function after() {
 
 /** Los siguientes sitios útiles de OpenStreetMap por delante, con sus filtros plegados. */
 function nearSites(R, i, kmIn) {
-  const found = savedSites() ? sitesAhead(sitesOnRoute(R.legs), R.legs, i, kmIn) : [];
+  const have = allSites().length > 0, found = have ? sitesAhead(sitesOnRoute(R.legs), R.legs, i, kmIn) : [];
   return html`<h2>${t('er.sites')} ${hq('enruta.sitios')}</h2>
   <details class="filt"><summary class="small">${siteCats().map(k => SITE_CATS[k].icon).join(' ') || t('er.sites.none')} · ${t('er.sites.within', {km: siteKm()})}</summary>${siteFilters()}</details>
-  ${!savedSites() ? html`<p class="muted small">${th('er.sites.empty', {link: html`<a href="#mapa">${t('nav.tab.mapa')}</a>`})}</p>`
+  ${!have ? html`<p class="muted small">${th('er.sites.empty', {link: html`<a href="#mapa">${t('nav.tab.mapa')}</a>`})}</p>`
     : found.length ? html`<ul class="stops dl">${found.map(x => siteRow(x, x.ahead, true))}</ul>` : html`<p class="muted small">${t('er.sites.nothing', {km: 400})}</p>`}`;
 }
 

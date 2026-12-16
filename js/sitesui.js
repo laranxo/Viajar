@@ -1,6 +1,8 @@
 // Piezas de pantalla de los sitios útiles (Mapa y En ruta): filtros, ficha de cada sitio y descarga.
 import {html, raw} from './html.js';
 import {S, scn} from './model.js';
+import {t} from './i18n.js';
+import {readIo, mergeIo, isIo} from './ioverlander.js';
 import {SITE_CATS, OPT_CATS, SITE_KM_OPTIONS, SITE_CORRIDOR, siteLimits, siteName, sitesByLeg, routeKey, sitesKey, siteUrl, siteAge} from './sites.js';
 import {updateOsmSites, sitesProgress} from './online.js';
 import {addButton} from './stopsui.js';
@@ -10,27 +12,36 @@ import {esc, fmt, toast, today, geoUrl} from './util.js';
 
 /** Sitios guardados ({key, date, items}) o null. */
 export const savedSites = () => S.live.osmSites || null;
+/** Sitios importados de iOverlander ({files, items}) o null: solo en este móvil. */
+export const ioSites = () => S.ioSites?.items?.length ? S.ioSites : null;
+/** Todos los sitios: los de OpenStreetMap y los importados (la misma lista mientras no cambie ninguno de los dos). */
+let both = null;
+export function allSites() {
+  const a = savedSites()?.items || [], b = ioSites()?.items || [];
+  if (both?.a !== a || both.b !== b) both = {a, b, out: b.length ? a.concat(b) : a};
+  return both.out;
+}
 export const siteCats = () => S.settings.siteCats || [];
 export const siteKm = () => Math.min(+S.settings.siteKm || 10, SITE_CORRIDOR);
 
 /** Sitios por tramo con los filtros elegidos. Se recuerda el último cálculo: cruzar miles de puntos con la ruta cuesta. */
 let memo = null;
 export function sitesOnRoute(legs, cats = siteCats(), km = siteKm()) {
-  const all = savedSites()?.items || [], closed = Object.keys(S.siteMarks || {}).join();
+  const all = allSites(), closed = Object.keys(S.siteMarks || {}).join();
   const sig = legs.map(r => r.l.terrain).join() + routeKey(legs.map(r => r.l), S.live.osrm) + cats.join() + km + closed;
   if (memo?.all !== all || memo.sig !== sig) memo = {all, sig, out: sitesByLeg(legs, all.filter(s => !S.siteMarks?.[s.id]), cats, km)};
   return memo.out;
 }
 
 /** Filtros: categorías (botones que se encienden) y distancia máxima a la ruta. */
-export const siteFilters = () => html`<div class="chips sm" role="group" aria-label="Qué buscar">${Object.entries(SITE_CATS).map(([k, c]) =>
+export const siteFilters = () => html`<div class="chips sm" role="group" aria-label="Qué buscar">${Object.entries(SITE_CATS).filter(([k, c]) => !c.local || ioSites()?.items.some(s => s.cat === k)).map(([k, c]) =>
   html`<button class="chip" data-act="siteCat" data-k="${k}" aria-pressed="${siteCats().includes(k)}">${c.icon} ${c.label}</button>`)}</div>
   <div class="row tight"><div><label for="siteKm">A menos de</label><select id="siteKm" data-ch="siteKm">${options(SITE_KM_OPTIONS.map(k => [String(k), k + ' km de la ruta']), String(siteKm()))}</select></div></div>`;
 
 /** Descripción corta: icono, tipo, precio, servicios y avisos (texto plano, también sirve para el mapa). */
 export function siteFacts(s, V = S.vehicle) {
   const lim = siteLimits(s, V);
-  return {lim, text: [s.fee, s.svc?.length ? 'también ' + s.svc.map(x => SITE_CATS[x].label.toLowerCase()).join(', ') : '',
+  return {lim, text: [isIo(s) ? 'iOverlander: ' + s.kind : '', s.fee, s.svc?.length ? 'también ' + s.svc.map(x => SITE_CATS[x].label.toLowerCase()).join(', ') : '',
     s.potable === 'no' ? 'agua NO potable' : '', s.open ? 'horario ' + s.open : '', s.maxh && !lim.length ? `altura máx. ${s.maxh} m` : '', age(s)].filter(Boolean).join(' · ')};
 }
 /** Antigüedad del dato en OpenStreetMap: «revisado 2024-05» o, si es viejo, el aviso. */
@@ -45,7 +56,7 @@ export function siteRow({p: s, off}, km, ahead = false) {
   return html`<li><span>${c.icon} <b>${siteName(s)}</b> <span class="small muted">· ${!ahead ? `km ${fmt(km)}` : km > 0.5 ? `a ${fmt(km)} km` : 'aquí'}${off >= 1 ? `, desvío ${fmt(off)} km` : ''}</span>
     ${text ? html`<br><span class="small">${text}</span>` : ''}
     ${lim.length ? html`<br><span class="small bad">⚠ No cabe: ${lim.join(', ')}</span>` : ''}</span>
-    <span class="btns"><a class="btn sm" href="${geoUrl(s)}" aria-label="Abrir en la app de mapas">📍</a>${link(siteUrl(s), raw('<span class="small">OSM</span>'))}<button class="sm" data-act="siteClosed" data-id="${s.id}" aria-label="Marcar como cerrado">✕</button></span></li>`;
+    <span class="btns"><a class="btn sm" href="${geoUrl(s)}" aria-label="Abrir en la app de mapas">📍</a>${siteUrl(s) ? link(siteUrl(s), raw('<span class="small">OSM</span>')) : ''}<button class="sm" data-act="siteClosed" data-id="${s.id}" aria-label="Marcar como cerrado">✕</button></span></li>`;
 }
 
 /** Ventana del mapa (HTML como texto para Leaflet). */
@@ -55,7 +66,9 @@ export function sitePopup(s) {
     `${s.phone ? `<br>☎ <a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${esc(s.phone)}</a>` : ''}` +
     `<br><a href="${geoUrl(s)}">Abrir en OsmAnd / app de mapas</a> · <a href="#" data-act="siteClosed" data-id="${esc(s.id)}">Marcar cerrado</a>` +
     `<br>${addButton({lat: s.lat, lon: s.lon, name: siteName(s), country: ''})}` +
-    `<br><span class="small"><a href="${esc(siteUrl(s))}" target="_blank" rel="noopener">OpenStreetMap</a> (${esc(savedSites()?.date || '')}, fiabilidad baja)</span>`;
+    (s.desc ? `<br><span class="small">${esc(s.desc)}</span>` : '') +
+    (isIo(s) ? `<br><span class="small">${esc(t('io.source'))}</span>`
+      : `<br><span class="small"><a href="${esc(siteUrl(s))}" target="_blank" rel="noopener">OpenStreetMap</a> (${esc(savedSites()?.date || '')}, fiabilidad baja)</span>`);
 }
 
 /** Texto del botón: el progreso si hay una descarga en marcha (también la automática al abrir la app). */
@@ -69,7 +82,16 @@ export function sitesStatus() {
   return html`<p class="small muted">${d ? html`${fmt(d.items.length)} sitios de ${link(d.url, d.source_name)} a menos de ${SITE_CORRIDOR} km de la ruta (descarga del ${d.date}, fiabilidad ${d.reliability}), guardados para usarlos sin conexión.${d.key !== routeSig() ? html` <b>La ruta o las categorías opcionales (${OPT_CATS.map(k => SITE_CATS[k].label.toLowerCase()).join(', ')}) han cambiado desde entonces: actualízalos.</b>` : ''}`
     : 'Aún no hay sitios descargados para esta ruta. Se descargan solos al abrir la app con conexión, o con el botón.'}</p>
   ${d?.partial ? html`<div class="warn">Descarga a medias: ${d.next} de ${d.total} partes${d.error ? ` (OpenStreetMap: ${d.error})` : ''}. Pulsa «Seguir descargando» o se seguirá sola la próxima vez que abras la app con conexión.</div>` : ''}
-  <div class="btns"><button class="sm" data-act="sitesGet" ${sitesProgress.now ? 'disabled' : ''}>${btnText(d)}</button>${closedCount() ? html`<button class="sm" data-act="siteUnmark">Volver a mostrar ${closedCount()} cerrado${closedCount() > 1 ? 's' : ''}</button>` : ''}</div>`;
+  <div class="btns"><button class="sm" data-act="sitesGet" ${sitesProgress.now ? 'disabled' : ''}>${btnText(d)}</button>${closedCount() ? html`<button class="sm" data-act="siteUnmark">Volver a mostrar ${closedCount()} cerrado${closedCount() > 1 ? 's' : ''}</button>` : ''}</div>
+  ${ioStatus()}`;
+}
+/** Sitios de iOverlander: los importados (por archivo) y el botón para importar el CSV que descargas en su web. */
+function ioStatus() {
+  const io = ioSites();
+  return html`<details class="filt" id="ioverlander"><summary class="small">${io ? t('io.have', {n: fmt(io.items.length), files: io.files.map(f => f.name).join(', ')}) : t('io.title')}</summary>
+    <p class="small muted">${t('io.how')} ${link('https://app.ioverlander.com/countries/places_by_country', 'ioverlander.com')}</p>
+    <div class="btns"><label class="btn sm" for="ioIn">${t('io.import')}</label><input type="file" id="ioIn" data-ch="ioImport" accept=".csv,text/csv" hidden>
+      ${io ? html`<button class="sm" data-act="ioDel">${t('io.del')}</button>` : ''}</div></details>`;
 }
 /** Si cambian los tramos o su trazado, la descarga ya no es de esta ruta. */
 const routeSig = () => sitesKey(scn()?.legs || [], S.live.osrm, siteCats());
@@ -77,6 +99,18 @@ const routeSig = () => sitesKey(scn()?.legs || [], S.live.osrm, siteCats());
 /** Los mismos sitios que la lista (categorías y distancia elegidas), una vez cada uno, para la capa del mapa. */
 export const mapSites = legs => [...new Map(sitesOnRoute(legs).flat().map(x => [x.p.id, x.p])).values()];
 
+on('change', 'ioImport', async el => {
+  const f = el.files[0]; if (!f) return;
+  const {items, skipped, closed} = readIo(await f.text());
+  el.value = '';
+  if (!items) return toast(t('io.bad'));
+  if (!items.length) return toast(t('io.empty'));
+  const {next, added} = mergeIo(S.ioSites, {name: f.name, date: today()}, items);
+  S.ioSites = next;
+  toast([t('io.done', {n: fmt(items.length), added: fmt(added)}), closed ? t('io.closed', {n: closed}) : '', skipped ? t('io.skipped', {n: skipped}) : ''].filter(Boolean).join(' '));
+  return commit();
+});
+on('click', 'ioDel', () => { if (!confirm(t('io.delAsk'))) return; S.ioSites = null; return commit(); });
 on('click', 'siteCat', el => {
   const k = el.dataset.k, cats = siteCats();
   S.settings.siteCats = cats.includes(k) ? cats.filter(x => x !== k) : cats.concat(k);
