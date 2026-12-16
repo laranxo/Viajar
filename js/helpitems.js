@@ -18,7 +18,7 @@ const KEYS = {
   enruta: ['viento', 'donde', 'cifras', 'siguiente', 'combustible', 'sitios', 'frontera', 'mantenimiento', 'tiempo', 'clima'],
   diario: ['diario', 'cifras', 'graficos', 'paises', 'dias', 'recorrida', 'exportar', 'compartir'],
   fronteras: ['lista'],
-  papeles: ['lista', 'margen'],
+  papeles: ['lista', 'margen', 'equipaje'],
   presupuesto: ['cifras', 'hipotesis', 'parametros', 'paises', 'garantias', 'avisos', 'fuentes'],
   gastos: ['cifras', 'apuntar', 'repostaje', 'calc', 'partidas', 'real', 'apuntes', 'importar'],
   vehiculo: ['activo', 'tipo', 'datos', 'noches', 'factores'],
