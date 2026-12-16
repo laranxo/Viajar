@@ -17,7 +17,7 @@ import {STATE_VERSION, versionOf} from '../migrate.js';
 import {VERSION, isInstalled, isIOS, canInstall, promptInstall, checkUpdate, updateReady, pendingVersion, applyUpdate} from '../install.js';
 import {photosOf, putPhoto, photoItems} from '../photos.js';
 import {profiles, activeProfile, profName, switchTo, create, rename, removeActive, keepDevice, records, PREV} from '../profiles.js';
-import {t, labels} from '../i18n.js';
+import {t, labels, translateDom, LANGS, chosenLang, chooseLang, systemLang} from '../i18n.js';
 import {pack, mergeSync, syncProblem, syncInfo, SENT} from '../sync.js';
 import {THEMES, getTheme, setTheme} from '../theme.js';
 import {MAPS_URL, RELIEF_URL} from '../basemap.js';
@@ -38,6 +38,8 @@ const natOptions = cur => {
 const curOptions = () => [...new Set([...HOME_CURS, ...currencies()])].map(c => [c, `${c} · ${curName(c)}`]);
 /** Valores que el cálculo usa cuando la base no tiene el dato del país (clave en S.settings → nombre). */
 const DEFAULTS = labels('set.def', ['defFuelEur', 'defFood', 'defCamp', 'defHotel', 'defOther']); // i18n: claves set.def.*
+/** Idiomas: «como el móvil» (con el que toca) y cada uno escrito en su idioma. */
+const langOptions = () => [['', t('set.langAuto', {lang: LANGS[systemLang()]})], ...Object.entries(LANGS)];
 /** Texto en negrita dentro de una frase traducida. */
 const b = s => html`<b>${s}</b>`;
 const SAFARI = 'Safari'; // i18n: no (nombre propio)
@@ -46,6 +48,7 @@ export function view() {
   const st = S.settings;
   return html`<h1>${t('set.title')}</h1>
   <h2>${t('set.look')} ${hq('ajustes.apariencia')}</h2>
+  <div class="row">${field('lang', t('set.lang'), chosenLang(), 'select', langOptions(), 'data-ch="lang"')}</div>
   <div class="seg" role="group" aria-label="${t('set.mode')}">${THEMES.map(t => html`<button data-act="theme" data-v="${t.id}" aria-pressed="${t.id === getTheme()}">${t.label}</button>`)}</div>
   ${colorsSeg()}
   ${menuCard()}
@@ -109,6 +112,7 @@ on('change', 'homeCur', async el => {
 on('change', 'orsKey', el => { S.settings.orsKey = el.value.trim(); return save(); });
 on('change', 'mapsUrl', el => { S.settings.mapsUrl = el.value.trim(); return save(); });
 on('change', 'reliefUrl', el => { S.settings.reliefUrl = el.value.trim(); return save(); });
+on('change', 'lang', async el => { await chooseLang(el.value); translateDom(); render(); });
 on('click', 'theme', el => { setTheme(el.dataset.v); render(); });
 on('click', 'install', async () => { if (await promptInstall() === 'accepted') toast(t('set.installing')); });
 

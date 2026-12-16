@@ -57,7 +57,8 @@ const URL0 = `http://localhost:${server.address().port}/`;
 
 const browser = await engine.launch();
 console.log('Navegador:', ENGINE, browser.version());
-const page = await browser.newPage({viewport: {width: 400, height: 850}, serviceWorkers: 'block'});
+// el móvil en español: la app sale en el idioma del móvil y las pruebas leen los textos en español
+const page = await browser.newPage({viewport: {width: 400, height: 850}, serviceWorkers: 'block', locale: 'es-ES'});
 // sin red exterior: las pruebas no dependen de servicios de terceros (WebKit también pasa por aquí las blob: de las fotos)
 await page.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0) && u.protocol !== 'blob:', r => r.abort());
 const errors = [];
@@ -1024,7 +1025,7 @@ try {
 
   await ok('versión nueva: pregunta antes de actualizar, «Buscar actualizaciones» y sin conexión', async () => {
     // contexto aparte con service worker (el resto de pruebas lo bloquea)
-    const ctx = await browser.newContext({viewport: {width: 400, height: 850}});
+    const ctx = await browser.newContext({viewport: {width: 400, height: 850}, locale: 'es-ES'});
     const p = await ctx.newPage();
     await p.route(u => !u.href.startsWith(URL0), r => r.abort());
     const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -1070,7 +1071,7 @@ try {
 
   await ok('iPhone: botón «Instalar app» lleva a los pasos de Safari; instalada no sale', async () => {
     const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
-    const ctx = await browser.newContext({viewport: {width: 390, height: 844}, userAgent: UA, serviceWorkers: 'block'});
+    const ctx = await browser.newContext({viewport: {width: 390, height: 844}, userAgent: UA, serviceWorkers: 'block', locale: 'es-ES'});
     const p = await ctx.newPage();
     await p.route(u => !u.href.startsWith(URL0), r => r.abort());
     const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -1428,7 +1429,7 @@ try {
 
   await ok('mapa en el móvil: un dedo desplaza la página y dos mueven el mapa', async () => {
     if (ENGINE !== 'chromium') return; // los toques con varios dedos se simulan con el protocolo de Chromium
-    const ctx = await browser.newContext({viewport: {width: 400, height: 850}, isMobile: true, hasTouch: true, serviceWorkers: 'block'});
+    const ctx = await browser.newContext({viewport: {width: 400, height: 850}, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale: 'es-ES'});
     const p = await ctx.newPage();
     await p.route(u => !u.href.startsWith(URL0), r => r.abort());
     p.on('pageerror', e => errors.push(e.message));
@@ -1546,27 +1547,54 @@ try {
     assert.equal(await page.locator('.photo-view').count(), 0);
     await page.evaluate(async () => { const P = await import('./js/photos.js'); await P.delPhoto('e2e-new'); await P.delPhoto('e2e-old'); });
   });
-  await ok('móvil en vertical (360 px): ninguna pantalla se sale a lo ancho, ni con todo desplegado y los menús ⋯ abiertos', async () => {
-    // en el móvil, algo más ancho que la pantalla agranda la página y todo se mueve a los lados (Manu lo vio en v2.158.0 por el menú ⋯)
-    const ctx = await browser.newContext({viewport: {width: 360, height: 780}, isMobile: true, hasTouch: true, serviceWorkers: 'block'});
+  await ok('idiomas: sale en el del móvil, se elige en Ajustes, cambia todo al momento, se recuerda y «Como el móvil» vuelve', async () => {
+    const ctx = await browser.newContext({viewport: {width: 400, height: 850}, serviceWorkers: 'block', locale: 'en-GB'});
     const p = await ctx.newPage();
     await p.route(u => !u.href.startsWith(URL0), r => r.abort());
     p.on('pageerror', e => errors.push(e.message));
-    const bad = [];
-    for (const t of tabs) {
-      await p.goto(URL0 + '#' + t); await p.waitForTimeout(400);
-      bad.push(...await p.evaluate(t => {
-        document.querySelectorAll('details').forEach(d => { d.open = true; });
-        // lo que se sale por la derecha sin estar dentro de algo que se desplaza o recorta (tablas anchas, mapa, pestañas)
-        const inBox = e => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).overflowX !== 'visible') return true; return false; };
-        // también el texto que no cabe en su caja (no cuenta en su tamaño, pero sí ensancha la página)
-        const right = e => { const r = e.getBoundingClientRect(), own = getComputedStyle(e).overflowX === 'visible' && !e.matches('input, textarea, select');
-          return r.width ? r.left + Math.max(r.width, own ? e.scrollWidth : 0) : 0; };
-        return [...document.querySelectorAll('main *')].filter(e => right(e) > 361 && !inBox(e))
-          .slice(0, 3).map(e => `${t}: ${e.tagName.toLowerCase()}.${e.className} (${Math.round(right(e))} px)`);
-      }, t));
-    }
+    const look = async () => ({lang: await p.evaluate(() => document.documentElement.lang), h1: await p.textContent('main h1'),
+      secs: await p.$$eval('#secs a', a => a.map(x => x.lastChild.textContent))});
+    await p.goto(URL0 + '#ajustes'); await p.waitForTimeout(500);
+    assert.deepEqual(await look(), {lang: 'en', h1: 'Settings', secs: ['Route', 'Trip', 'Money', 'Vehicle', 'Countries']});
+    assert.match(await p.textContent('[data-ch=lang] option[value=""]'), /Same as the phone \(English\)/);
+    await p.selectOption('[data-ch=lang]', 'fr'); await p.waitForTimeout(500);
+    assert.deepEqual(await look(), {lang: 'fr', h1: 'Réglages', secs: ['Itinéraire', 'Voyage', 'Argent', 'Véhicule', 'Pays']});
+    assert.equal(await p.inputValue('[data-ch=lang]'), 'fr');
+    await p.reload(); await p.waitForTimeout(500);
+    assert.equal((await look()).h1, 'Réglages', 'se recuerda al volver a abrir');
+    await p.goto(URL0 + '#gastos'); await p.waitForTimeout(400);
+    assert.match(await p.textContent('main'), /Dépenses/);
+    await p.goto(URL0 + '#ajustes'); await p.waitForTimeout(400);
+    await p.selectOption('[data-ch=lang]', ''); await p.waitForTimeout(500);
+    assert.equal((await look()).h1, 'Settings', '«Como el móvil» vuelve al inglés');
     await ctx.close();
+  });
+  await ok('móvil en vertical (360 px), en cada idioma: ninguna pantalla se sale a lo ancho, ni con todo desplegado y los menús ⋯ abiertos', async () => {
+    // en el móvil, algo más ancho que la pantalla agranda la página y todo se mueve a los lados (Manu lo vio en v2.158.0 por el menú ⋯);
+    // el francés y el inglés tienen textos más largos que el español: cada idioma, con el móvil en ese idioma
+    const bad = [];
+    for (const locale of ['es-ES', 'en-GB', 'fr-FR']) {
+      const ctx = await browser.newContext({viewport: {width: 360, height: 780}, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale});
+      const p = await ctx.newPage();
+      await p.route(u => !u.href.startsWith(URL0), r => r.abort());
+      p.on('pageerror', e => errors.push(e.message));
+      for (const t of tabs) {
+        await p.goto(URL0 + '#' + t); await p.waitForTimeout(400);
+        bad.push(...await p.evaluate(([t, l]) => {
+          document.querySelectorAll('details').forEach(d => { d.open = true; });
+          // lo que se sale por la derecha sin estar dentro de algo que se desplaza o recorta (tablas anchas, mapa, pestañas)
+          const inBox = e => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).overflowX !== 'visible') return true; return false; };
+          // también el texto que no cabe en su caja (no cuenta en su tamaño, pero sí ensancha la página)
+          const right = e => { const r = e.getBoundingClientRect(), own = getComputedStyle(e).overflowX === 'visible' && !e.matches('input, textarea, select');
+            return r.width ? r.left + Math.max(r.width, own ? e.scrollWidth : 0) : 0; };
+          // y en la cabecera y el menú de abajo, ningún nombre cortado con «…» (los del francés son más largos)
+          const cut = [...document.querySelectorAll('.bar, #tabs a, #secs a')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => `${l} ${t}: «${e.textContent.trim()}» cortado`);
+          return [...document.querySelectorAll('main *')].filter(e => right(e) > 361 && !inBox(e))
+            .slice(0, 3).map(e => `${l} ${t}: ${e.tagName.toLowerCase()}.${e.className} (${Math.round(right(e))} px)`).concat(cut);
+        }, [t, locale]));
+      }
+      await ctx.close();
+    }
     assert.deepEqual(bad, []);
   });
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));

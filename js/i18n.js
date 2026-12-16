@@ -5,7 +5,9 @@
 import ES from '../locales/es.json' with {type: 'json'};
 
 /** Idiomas con archivo de textos. Código → nombre en su propio idioma (para el selector). */
-export const LANGS = {es: 'Español'}; // i18n: no (cada idioma, en el suyo)
+export const LANGS = {es: 'Español', en: 'English', fr: 'Français'}; // i18n: no (cada idioma, en el suyo)
+/** Idioma elegido en Ajustes, guardado en este móvil (localStorage, como el tema; no va en la copia). Sin él, el del móvil. */
+const LANG_KEY = 'xo.idioma'; // i18n: no (clave guardada)
 
 let lang = 'es', dict = ES, plural = new Intl.PluralRules('es');
 const missed = new Set();
@@ -21,6 +23,19 @@ export function systemLang(langs = globalThis.navigator?.languages || []) {
   for (const l of langs) { const c = String(l).slice(0, 2).toLowerCase(); if (LANGS[c]) return c; }
   return 'es';
 }
+
+/** Idioma elegido a mano en este móvil, o '' si sigue al del sistema. */
+export function chosenLang() {
+  try { const v = localStorage.getItem(LANG_KEY); return LANGS[v] ? v : ''; } catch { return ''; }
+}
+/** Elige idioma ('' = el del móvil), lo guarda y lo carga. */
+export async function chooseLang(code) {
+  code = LANGS[code] ? code : '';
+  try { if (code) localStorage.setItem(LANG_KEY, code); else localStorage.removeItem(LANG_KEY); } catch { /* sin almacenamiento: vale para esta sesión */ }
+  await setLang(code || systemLang());
+}
+/** Al arrancar: el idioma elegido o, si no hay, el del móvil. */
+export const startLang = () => setLang(chosenLang() || systemLang());
 
 const listeners = new Set();
 /** Avisa de cada cambio de idioma (p. ej. para vaciar las cachés de formateadores de util.js). */

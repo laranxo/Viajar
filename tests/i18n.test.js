@@ -145,7 +145,6 @@ test('formatos con Intl según el idioma: números, fechas, meses y números esc
   assert.equal(toNum('1.5'), 1.5, 'también con punto');
   assert.ok(Number.isNaN(toNum('')));
   assert.equal(parseValue('sí'), true);
-  LANGS.en = 'English';
   try {
     useDict('en', {});
     assert.equal(fmt(1234.5, 1), '1,234.5');
@@ -154,7 +153,8 @@ test('formatos con Intl según el idioma: números, fechas, meses y números esc
     assert.equal(toNum('1,500'), 1500, 'en inglés la coma es de miles');
     assert.equal(toNum('1.5'), 1.5);
     assert.equal(systemLang(['en-GB', 'es-ES']), 'en');
-  } finally { delete LANGS.en; useDict('es', ES); }
+    assert.equal(systemLang(['fr-CA', 'en-GB']), 'fr');
+  } finally { useDict('es', ES); }
   assert.equal(systemLang(['de-DE']), 'es', 'sin ese idioma, español');
 });
 

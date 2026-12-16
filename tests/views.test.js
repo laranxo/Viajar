@@ -9,6 +9,7 @@ import {S, DB, newScenario, defaultVehicle} from '../js/model.js';
 import {handler} from '../js/events.js';
 import {VTYPES, typePreset} from '../js/vehicles.js';
 import {VEHICLE, SETTINGS, HYP} from '../js/valid.js';
+import {LANGS, setLang, missing} from '../js/i18n.js';
 
 const NAMES = readdirSync(new URL('../js/views', import.meta.url)).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3));
 const VIEWS = Object.fromEntries(await Promise.all(NAMES.map(async n => [n, await import(`../js/views/${n}.js`)])));
@@ -63,6 +64,17 @@ test('todas las pantallas con un escenario vacío (sin tramos) y sin escenarios'
 test('todas las pantallas con otra nacionalidad (sin datos de visado)', () => {
   fresh(); populate(); S.settings.nationality = 'GB';
   checkAll('pasaporte GB');
+});
+
+test('todas las pantallas en cada idioma: sin cifras rotas ni textos que falten', async () => {
+  try {
+    for (const code of Object.keys(LANGS).filter(c => c !== 'es')) {
+      await setLang(code);
+      fresh(); populate();
+      checkAll(code);
+      assert.deepEqual(missing(), [], `${code}: claves sin traducir`);
+    }
+  } finally { await setLang('es'); }
 });
 
 test('cada botón, selector y formulario pintado tiene su manejador', () => {
