@@ -25,7 +25,8 @@ if (cmd === 'faltan') {
     for (const l of OTHER) if (v[l]) dicts[l][es] = v[l];
   }
   for (const l of OTHER) {
-    const lines = texts.filter(s => dicts[l][s]).map(s => `${JSON.stringify(s)}: ${JSON.stringify(dicts[l][s])}`);
+    dicts[l] = Object.fromEntries(texts.filter(s => dicts[l][s]).map(s => [s, dicts[l][s]])); // sin los que sobran
+    const lines = Object.entries(dicts[l]).map(([s, v]) => `${JSON.stringify(s)}: ${JSON.stringify(v)}`);
     writeFileSync(new URL(`data/db.${l}.json`, root), `{\n${lines.join(',\n')}\n}\n`); // una línea por texto: diffs legibles
   }
 }
