@@ -800,6 +800,26 @@ try {
     await page.unroute(overpass);
   });
 
+  await ok('importar el CSV de iOverlander: solo en el móvil, con los sitios de la ruta', async () => {
+    await go('mapa');
+    const A = await page.evaluate(async () => { const m = await import('./js/model.js'), c = await import('./js/calc.js'); return c.compute(m.scn()).legs.find(r => r.l.terrain !== 'ferry').A; });
+    const csv = `Location,Name,Category,Description,Latitude,Longitude,Date verified,Open,Big Rig Friendly\nX,Playa IO,Wild Camping,Llano y tranquilo,${A.lat + 0.01},${A.lon},2024-05-01,Yes,No\nX,Cerrado IO,Wild Camping,,${A.lat},${A.lon + 0.01},2024-05-01,No,`;
+    await page.setInputFiles('#ioIn', {name: 'pais.csv', mimeType: 'text/csv', buffer: Buffer.from(csv)});
+    await page.waitForTimeout(400);
+    assert.match(await page.textContent('#toast'), /1 sitios de iOverlander importados \(1 nuevos\)\. 1 cerrados/);
+    const main = await page.textContent('main');
+    assert.match(main, /1 sitios de iOverlander importados \(pais\.csv\)/);
+    assert.match(main, /Playa IO/);
+    assert.match(main, /iOverlander: Wild Camping/);
+    assert.match(main, /No cabe: no apto para vehículos grandes según iOverlander/);
+    assert.doesNotMatch(main, /Cerrado IO/);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.ioSites.items.length), 1, 'guardado en el estado del móvil');
+    page.once('dialog', d => d.accept());
+    await go('mapa');
+    await page.click('#ioverlander summary'); await page.click('[data-act=ioDel]'); await page.waitForTimeout(300);
+    assert.doesNotMatch(await page.textContent('main'), /Playa IO/);
+  });
+
   await ok('tiempo en las próximas paradas y franja de viento y tormentas con Open-Meteo, guardados sin conexión', async () => {
     const hours = {time: ['2027-01-10T10:00', '2027-01-10T11:00'], wind_speed_10m: [30, 50], wind_gusts_10m: [45, 85], wind_direction_10m: [270, 270], weather_code: [1, 95], cape: [0, 0]};
     const wind = {current: {time: '2027-01-10T10:00', wind_speed_10m: 30, wind_gusts_10m: 45, wind_direction_10m: 270, weather_code: 1}, hourly: hours};

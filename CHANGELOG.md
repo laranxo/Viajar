@@ -13,6 +13,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🌐 Sugerir una traducción: si el mismo texto sale en una pantalla y en su ayuda, el mensaje lleva los dos sitios para corregirlo en todos. (PR 93)
 - Arreglado: el aviso de agua del Panel y el «No cabe» de los sitios útiles escribían los decimales con punto («7.5 l», «3.2 m»); ahora con coma, como el resto de la app. (PR 93)
 
+## 2.162.0 · 2026-12-16
+- Importar sitios de iOverlander: descarga tú el CSV de un país en su web y elígelo en Mapa › Sitios útiles. Sus sitios (acampada libre, campings, agua, duchas, talleres y más) salen junto a los de OpenStreetMap en el mapa, En ruta y dónde dormir de las etapas. Se guardan solo en tu móvil (sus condiciones solo permiten el uso personal); los cerrados no se importan y volver a importar un país lo pone al día sin repetir. (PR 91)
+- Si iOverlander dice que un sitio no es apto para vehículos grandes y el tuyo pasa de 3,5 t o 7 m, sale «No cabe». (PR 91)
+
 ## 2.161.2 · 2026-12-15
 - Un solo «?» en cada sitio: en Papeles, Presupuesto, Mapa y Ayuda completa salían dos juntos y ahora uno solo explica todo el bloque. (PR 90)
 
