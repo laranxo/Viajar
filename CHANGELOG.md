@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.170.0 · 2026-12-16
+- Combustible › Agua y víveres: el agua se calcula con el tramo más largo sin pueblo, gasolinera ni punto de agua, contando las fuentes, puntos de agua y campings con agua de los sitios descargados (OpenStreetMap, iOverlander y ★ Mis sitios) a menos de 5 km de la ruta. Los víveres siguen con el tramo más largo sin gasolinera segura. (PR 102)
+
 ## 2.168.1 · 2026-12-16
 - Ajustes › Idioma y apariencia: el idioma, el modo claro u oscuro y los colores van juntos en un recuadro, cada uno con su título y separados entre sí. (PR 99)
 

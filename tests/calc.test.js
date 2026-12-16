@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S, doubt} from '../js/model.js';
 import {simulateFuel, compute, MIN_REFUEL_L, ferryPrice, insuranceCost} from '../js/calc.js';
+import {legKm} from '../js/geo.js';
 
 const db = JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url)));
 setState(null);
@@ -368,7 +369,7 @@ import {xlsx, crc32, colName} from '../js/xlsx.js';
 import {logNet, netState} from '../js/netlog.js';
 import {docStatus, docWarnings} from '../js/docs.js';
 import {packJournal, mergeJournal, dayFromExpense} from '../js/journal.js';
-import {supplyNeeds, supplyWarnings, WATER_PP_DAY} from '../js/supplies.js';
+import {supplyNeeds, supplyWarnings, waterGaps, isWater, WATER_PP_DAY} from '../js/supplies.js';
 import {safetyWarnings, LEVELS} from '../js/safety.js';
 import {parseCsv, prepare, toEntries, parseDate, parseAmount, readXlsx} from '../js/importer.js';
 
@@ -461,6 +462,30 @@ test('agua y víveres: días del tramo largo + 1 de margen, y aviso solo si pone
   assert.equal(M.water, 36); assert.equal(M.waterOk, false); assert.equal(M.foodOk, true);
   assert.equal(supplyWarnings(M).length, 1);
   assert.equal(supplyNeeds({fuelGap: {}, kmTotal: 100, totalDays: 1}, {}), null);
+  // sin puntos de agua, el agua usa el mismo tramo que los víveres
+  assert.equal(N.w.km, 600); assert.equal(N.w.days, 3);
+});
+
+test('agua: el tramo más largo sin agua cuenta las fuentes junto a la ruta, no las lejanas ni las «no potable»', () => {
+  // Dajla → Nuadibú en línea recta (sin trazado), sin pueblos en medio: solo valen la salida y la llegada
+  const A = {name: 'Dajla', lat: 23.7, lon: -15.94, fuel: 'escaso'}, B = {name: 'Nuadibú', lat: 20.94, lon: -17.04, fuel: 'escaso'};
+  const l = {a: 'VIL', b: 'NDB', terrain: 'pista'}, km = legKm(l).km;
+  const R = [{l, A, B, km}];
+  const along = [{name: 'Dajla', km: 0, sure: true}, {name: 'Nuadibú', km, sure: true}];
+  const mid = (k, d = 0) => ({lat: A.lat + (B.lat - A.lat) * k, lon: A.lon + (B.lon - A.lon) * k + d});
+  assert.equal(waterGaps(R, along, []).max.km, km);
+  const pts = [{id: 'a', cat: 'agua', name: 'Fuente', svc: [], ...mid(0.5)}, {id: 'b', cat: 'agua', potable: 'no', svc: [], ...mid(0.25)},
+    {id: 'c', cat: 'pernocta', svc: ['agua'], name: 'Camping', ...mid(0.75)}, {id: 'd', cat: 'agua', svc: [], ...mid(0.25, 0.5)}];
+  assert.deepEqual(pts.map(isWater), [true, false, true, true]);
+  const g = waterGaps(R, along, pts);
+  assert.equal(g.sites, 2); // la «no potable» no cuenta y la que está a 50 km tampoco
+  assert.equal(g.max.from, 'Dajla'); assert.equal(g.max.to, 'Fuente'); assert.ok(Math.abs(g.max.km - km / 2) < 5, g.max.km);
+  // a la mitad del tramo por día: los víveres (todo el tramo) necesitan 2 días + 1; el agua (medio tramo), 1 + 1
+  const M = supplyNeeds({fuelGap: {max: {from: 'Dajla', to: 'Nuadibú', km}}, waterGap: g, kmTotal: km, totalDays: 2}, {occupants: 2, water: 40});
+  assert.equal(M.days, 3); assert.equal(M.w.days, 2); assert.equal(M.w.to, 'Fuente');
+  assert.equal(M.water, 2 * WATER_PP_DAY * 2); assert.equal(M.waterOk, true);
+  // un pueblo con gasolinera al final también es agua: sin la de la tabla, vale igual
+  assert.equal(waterGaps([{...R[0], B: {...B, fuel: true}}], along.slice(0, 1), []).max.km, km);
 });
 
 test('seguridad MAEC: avisa del riesgo alto o extremo y de fichas cambiadas', () => {

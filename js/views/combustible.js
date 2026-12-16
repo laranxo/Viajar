@@ -5,7 +5,7 @@ import {hq} from '../helpitems.js';
 import {S, TERRAINS, scn, cname, journal} from '../model.js';
 import {entriesOf, daysOf} from '../journal.js';
 import {realConsumption} from '../consumo.js';
-import {WATER_SRC} from '../supplies.js';
+import {WATER_SRC, WATER_KM} from '../supplies.js';
 import {compute, MIN_REFUEL_L} from '../calc.js';
 import {hasEngine} from '../vehicles.js';
 import {kpi, badge, link, sourcesTable} from '../components.js';
@@ -64,7 +64,9 @@ function suppliesBlock(N) {
   <tr><td>${t('fuel.sup.water')}</td><td class="n">${fmt(N.water)} l</td><td class="n">${N.have != null ? fmt(N.have) + ' l' : '—'}</td><td>${st(N.waterOk)}</td></tr>
   <tr><td>${t('fuel.sup.food')}</td><td class="n">${days(N.days)}</td><td class="n">${N.food != null ? days(N.food) : '—'}</td><td>${st(N.foodOk)}</td></tr>
   </tbody></table></div>
-  <p class="small muted">${t('fuel.sup.note', {from: N.from, to: N.to, km: fmt(N.km), kmDay: fmt(N.kmDay), d: N.days - 1, occ: N.occ, pp: fmt(N.pp, 1), days: N.days})} ${+S.vehicle.waterPP ? t('fuel.sup.ppOwn') : th('fuel.sup.ppSrc', {src: html`<a href="${WATER_SRC.url}" target="_blank" rel="noopener">${WATER_SRC.name}</a>`, type: WATER_SRC.type})}</p>`;
+  <p class="small muted">${t('fuel.sup.note', {from: N.from, to: N.to, km: fmt(N.km), kmDay: fmt(N.kmDay), d: N.days - 1})}
+  ${t('fuel.sup.waterNote', {from: N.w.from, to: N.w.to, km: fmt(N.w.km), d: N.w.days - 1, occ: N.occ, pp: fmt(N.pp, 1), days: N.w.days})}
+  ${N.w.sites ? t('fuel.sup.waterPts', {n: fmt(N.w.sites), km: WATER_KM}) : t('fuel.sup.waterNone')} ${+S.vehicle.waterPP ? t('fuel.sup.ppOwn') : th('fuel.sup.ppSrc', {src: html`<a href="${WATER_SRC.url}" target="_blank" rel="noopener">${WATER_SRC.name}</a>`, type: WATER_SRC.type})}</p>`;
 }
 
 /**
