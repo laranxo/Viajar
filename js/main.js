@@ -9,6 +9,7 @@ import {hiddenTabs, hiddenNote, hideBlocks} from './menu.js';
 import {initScrollNav} from './scrollnav.js';
 import {foldNotes} from './components.js';
 import {foldBlocks, initFold} from './fold.js';
+import {glueHq} from './helpitems.js';
 import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate, VERSION} from './install.js';
 import {openChangelog} from './changelog.js';
 import * as panel from './views/panel.js';
@@ -64,6 +65,7 @@ function draw() {
   foldNotes($('#main'));
   hideBlocks($('#main'), name); // después de plegar las notas: pliegue y nota son un solo elemento
   foldBlocks($('#main'), name); // bloques con título: ▸ para desplegar (los ocultos siguen ocultos)
+  glueHq($('#main')); // después de plegar: el «?» no baja solo a la línea siguiente
   $('#main').insertAdjacentHTML('beforeend', String(supportFoot(name))); // después de plegar: que no caiga dentro de un bloque
   v.after?.();
   if (changed) scrollTo(0, 0); // otra pantalla: se abre arriba; al repintar la misma, se queda donde estaba

@@ -77,7 +77,7 @@ export function blockEls(btn, root) {
   const wrap = btn.closest('.blk'); // i18n: no (selector)
   if (wrap) return [wrap];
   const h = btn.closest('summary, h2, h3, h4'); // i18n: no (selector)
-  if (btn.classList.contains('corner') || !h) return [btn.parentElement];
+  if (btn.classList.contains('corner') || !h) return [btn.parentElement.closest(':not(.hq-nw)')]; // i18n: no (selector)
   if (h.tagName === 'SUMMARY') return [h.parentElement];
   const p = foldParts(btn, root); // el mismo bloque que se pliega con su título (js/fold.js)
   return p.box ? [p.box] : [p.head, ...p.body];

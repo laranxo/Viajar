@@ -48,6 +48,33 @@ export function hq(id, corner = false) {
   return html`<button type="button" class="hq${corner ? ' corner' : ''}" data-hq="${id}" aria-label="${t('hq.aria', {t: x.t})}" title="${t('hq.title')}">?</button>`;
 }
 
+const INLINE = /^(SPAN|B|STRONG|EM|SMALL)$/, NEXT = /^(BUTTON|A)$/;
+/**
+ * Une cada «?» a lo que lleva delante para que nunca baje solo a la línea siguiente: a la última palabra de su texto
+ * (también dentro de un <span> del título) o, en una fila de botones, al botón o enlace anterior. Los de esquina no.
+ */
+export function glueHq(root) {
+  for (const q of root.querySelectorAll('button.hq:not(.corner)')) {
+    if (q.parentElement.classList.contains('hq-nw')) continue;
+    let prev = q.previousSibling;
+    while (prev?.nodeType === 3 && !prev.data.trim()) prev = prev.previousSibling;
+    if (prev?.nodeType === 1 && NEXT.test(prev.tagName)) { glue(q, prev, prev); continue; }
+    if (prev?.nodeType === 1 && INLINE.test(prev.tagName)) prev = lastText(prev);
+    if (prev?.nodeType !== 3) continue;
+    const m = /\S+(?=\s*$)/.exec(prev.data);
+    if (m) glue(q, prev.splitText(m.index), null);
+  }
+}
+const lastText = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n, last = null; while ((n = w.nextNode())) if (n.data.trim()) last = n; return last; };
+/** Mete en un envoltorio sin saltos de línea el nodo `from` (última palabra o botón anterior) y el «?». */
+function glue(q, from, el) {
+  const nw = document.createElement('span');
+  nw.className = 'hq-nw' + (el ? ' hq-nwb' : ''); // i18n: no (clases)
+  from.replaceWith(nw);
+  if (!el) from.data = from.data.trimEnd();
+  nw.append(from, ' ', q);
+}
+
 /** Qué es y cómo se usa un bloque (ventana de su «?» y Ayuda completa). */
 export const itemBody = x => html`<p>${x.what}</p><p><b>${t('hq.how')}</b> ${x.use}</p>`;
 

@@ -601,8 +601,13 @@ test('datos: comida, camping, seguro fronterizo y Iveco sin huecos en los 22 pa�
   }
   for (const c of ['BA', 'RS', 'ME', 'MK', 'AL', 'TR', 'XK']) assert.ok(val(`${c}.seguros.coste`).value > 0, c);
   // fuentes viejas, de intermediarios o que no cuadran: «Dato dudoso»
-  for (const id of ['BA.seguros.coste', 'RS.seguros.coste', 'ME.seguros.coste', 'TR.seguros.coste', 'LY.vida.camping_noche',
-    'XK.vida.comida_pp_dia', 'AD.vida.comida_pp_dia', 'ME.mantenimiento.iveco', 'XK.mantenimiento.iveco']) assert.ok(doubt(val(id)), id);
+  for (const id of ['RS.seguros.coste', 'ME.seguros.coste', 'TR.seguros.coste', 'LY.vida.camping_noche',
+    'AD.vida.comida_pp_dia', 'ME.mantenimiento.iveco', 'XK.mantenimiento.iveco']) assert.ok(doubt(val(id)), id);
+  // confirmados con fuente oficial el 16-12-2026: ya sin aviso
+  for (const id of ['BA.seguros.coste', 'XK.vida.comida_pp_dia', 'DZ.aduanas.importacion']) {
+    const x = val(id);
+    assert.ok(!doubt(x) && x.value != null && x.url && x.status !== 'pendiente', id);
+  }
   for (const c of ['SI', 'HR', 'BA', 'AL', 'MK']) assert.ok(DB.workshops.some(w => w.country === c && w.kind === 'oficial'), c);
 });
 
