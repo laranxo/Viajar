@@ -11,6 +11,8 @@ SRC = {
  "so_dz": ("Sahara Overland – Algeria, act. nov-2026", "https://sahara-overland.com/algeria-3/", "E"),
  "so_tn": ("Sahara Overland – Tunisia, act. nov-2026", "https://sahara-overland.com/tunisia/", "E"),
  "so_ly": ("Sahara Overland – Libya, act. nov-2026", "https://sahara-overland.com/libya-2/", "E"),
+ "eun_ly": ("Euronews – Escoltas policiales y pocos hoteles: viajar a Libia hoy (16-01-2026)", "https://www.euronews.com/2026/01/16/police-escorts-and-limited-hotels-what-is-it-like-to-travel-in-libya-at-the-moment", "C"),
+ "dgd_dz": ("Algerie360 – Aviso de la Dirección General de Aduanas sobre el Titre de Passage en Douane (28-05-2025)", "https://www.algerie360.com/voyager-en-algerie-avec-un-vehicule-lessentiel-a-savoir-pour-lete-2025/", "C"),
  "so_eg": ("Sahara Overland – Egypt, act. oct-2026", "https://sahara-overland.com/egypt-2/", "E"),
  "mwn_fuel": ("Morocco World News 01-12-2026 (precios Afriquia)", "https://www.moroccoworldnews.com/2026/12/349028/morocco-cuts-diesel-prices-by-mad-1-gasoline-by-50-centimes/", "C"),
  "tsa_fuel": ("TSA Algérie 01-01-2026 (decisión ARH 31-12-2025)", "https://www.tsa-algerie.com/algerie-nouvelle-hausse-des-carburants-voici-les-nouveaux-prix/", "A"),
@@ -79,7 +81,8 @@ SRC = {
  "hubb_eg": ("Horizons Unlimited – Import fees into Egypt overland (dic-2011)", "https://horizonsunlimited.com/hubb/north-africa/import-fees-into-egypt-overland-60532", "E"),
  "usuario": ("Dato del usuario (Manu)", "", "U"),
 }
-sources = {k: {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY} for k, v in SRC.items()}
+SRC_16 = {"eun_ly", "dgd_dz"}  # consultadas el 16-12-2026
+sources = {k: {"name": v[0], "url": v[1], "type": v[2], "consulted": "2026-12-16" if k in SRC_16 else HOY} for k, v in SRC.items()}
 
 countries = {
  "ES": {"name": "España", "cur": "EUR", "region": "europa"},
@@ -188,7 +191,8 @@ d("MA","aduanas","dias_max","Días máximos del vehículo",180,"días/año","","
 d("MR","aduanas","importacion","Permiso de importación temporal","Hoja A4 blanca en la aduana; mínimo 10 días, pedir más","", "", "so_mr","confirmado","media","Hay que fotografiar el vehículo y mandar las fotos a un WhatsApp oficial.")
 d("MR","aduanas","coste","Coste del permiso",10,"","EUR","so_mr","confirmado","media","En euros o dírhams.")
 d("MR","aduanas","cpd","CPD","No mencionado","", "", "so_mr","estimado","baja","")
-P("DZ","aduanas","importacion","Importación temporal del vehículo",notes="Sahara Overland no da duración ni coste. Pendiente.")
+d("DZ","aduanas","importacion","Importación temporal del vehículo","Titre de Passage en Douane (TPD): 3 meses, prorrogable hasta 6","", "", "dgd_dz","confirmado","media",
+  "Aviso de la Dirección General de Aduanas recogido por la prensa (mayo de 2025); el TPD se tramita en la plataforma ALCES de la aduana. El aviso no dice el coste.", on="2026-12-16")
 d("DZ","aduanas","escolta","Escolta de agencia obligatoria (vehículo propio)","Oficialmente desde la frontera hasta el sur profundo y vuelta","", "", "so_dz","estimado","media",
   "Agencia: 120-150 €/día con su coche o 90 €/día en el tuyo, más 50-100 €/día los días de tránsito. La gendarmería puede imponer escoltas en controles del sur.")
 d("DZ","aduanas","escolta_dia","Coste de escolta de agencia (en tu vehículo)",90,"/día","EUR","so_dz","estimado","media","Más 50-100 €/día en días de tránsito.")
@@ -274,7 +278,7 @@ d("TN","vida","hotel_noche","Hotel u hostal, habitación doble por noche",160,"/
 d("LY","vida","comida_pp_dia","Comida por persona y día",30,"/persona/día","LYD","nb_ly","estimado","baja",
   COMIDA.format("20 LYD, rango 12-40, Numbeo abr-2025") + " Sahara Overland (nov-2026): pizza 20-30 LYD. Al cambio paralelo (9,1 LYD/€) sale más barato que al oficial.")
 d("LY","vida","camping_noche","Pernocta por noche (no hay campings: hotel básico)",90,"/noche","LYD","so_ly","estimado","baja",
-  "No hay campings documentados. Sahara Overland (nov-2026): con escolta, en zona del LNA te llevan «de un hotel seguro al siguiente»; hotel básico 80-100 LYD. Fuera de esa zona duermes donde decida la agencia.")
+  "No hay campings en uso: Euronews (ene-2026) dice que los del desierto están «todos en desuso» y que se acampa libre en las dunas solo con guías. Sahara Overland (nov-2026): con escolta, en zona del LNA te llevan «de un hotel seguro al siguiente»; hotel básico 80-100 LYD. Fuera de esa zona duermes donde decida la agencia.", on="2026-12-16")
 d("LY","vida","hotel_noche","Hotel básico, habitación por noche",90,"/noche","LYD","so_ly","estimado","media","Sahara Overland (nov-2026): hotel básico 80-100 LYD.")
 d("EG","vida","comida_pp_dia","Comida por persona y día",300,"/persona/día","EGP","nb_eg","estimado","media",
   COMIDA.format("200 EGP, rango 100-400, Numbeo abr-2025 con 5.559 entradas") + " BudgetYourTrip (nov-2026) da 1.165 EGP comiendo siempre fuera como turista.")
@@ -551,7 +555,7 @@ forum = {"url":"https://overlanders.discourse.group","name":"Foro Overlanders","
 # Correo al que la app manda ideas, fallos y datos erróneos (además de la categoría «ideas» del foro). Vacío = solo foro.
 feedback = {"email":"viajar.overland@gmail.com"}
 
-db = {"meta":{"version":"2026-12-16.1","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-16.2","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"forum":forum,"feedback":feedback}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida

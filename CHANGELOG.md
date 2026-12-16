@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.172.0 · 2026-12-16
+- Datos revisados con fuentes oficiales: el seguro de frontera de Bosnia y Herzegovina (tarifa oficial vigente hasta finales de 2026), la comida en Kosovo (niveles de precios de Eurostat: unos 5,20 € por persona y día comprando en tiendas) y la importación temporal en Argelia (Titre de Passage en Douane, 3 meses prorrogables a 6) dejan de ser «Dato dudoso». Serbia, Montenegro, Turquía, la comida en Andorra y la pernocta en Libia siguen con el aviso, ahora con más detalle de por qué. (PR 101)
+
 ## 2.168.2 · 2026-12-16
 - El «?» de ayuda ya no baja solo a la línea siguiente cuando un título o una fila de botones no cabe: va siempre junto a su última palabra o a su último botón, también en inglés y en francés. (PR 100)
 
