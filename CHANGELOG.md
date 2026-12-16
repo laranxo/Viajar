@@ -8,7 +8,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.174.0 · 2026-12-16
+## 2.173.0 · 2026-12-16
 - En inglés y en francés, los datos de los países también salen traducidos: notas, trámites, visados, seguros, avisos «Dato dudoso», seguridad, ferris, fronteras, talleres, ciudades y unidades (p. ej. «/30 días»). Las cifras, las fechas de consulta y los enlaces a las fuentes son los mismos; un dato que acaba de cambiar sale en español hasta que se traduce. (PR 102)
 - La fiabilidad de cada fuente (alta, media, baja) sale en el idioma elegido. (PR 102)
 
