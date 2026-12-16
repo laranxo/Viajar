@@ -800,6 +800,21 @@ try {
     await page.unroute(overpass);
   });
 
+  await ok('lista de equipaje en Papeles: sugerencias, marcar, añadir y quitar', async () => {
+    await go('papeles');
+    assert.match(await page.textContent('main'), /Equipaje/);
+    const grp = page.locator('main details.task:has-text("Ropa")');
+    await grp.locator('summary').click();
+    await grp.locator('input[type=checkbox]').first().check(); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /1 de \d+ preparados/);
+    await page.locator('main details.task:has-text("Ropa") input[name=name]').fill('Bañador');
+    await page.locator('main details.task:has-text("Ropa") form button').click(); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main details.task:has-text("Ropa")'), /Bañador/);
+    await page.locator('main details.task:has-text("Ropa") [data-act=packDel]').last().click(); await page.waitForTimeout(300);
+    assert.doesNotMatch(await page.textContent('main'), /Bañador/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
+  });
+
   await ok('importar el CSV de iOverlander: solo en el móvil, con los sitios de la ruta', async () => {
     await go('mapa');
     const A = await page.evaluate(async () => { const m = await import('./js/model.js'), c = await import('./js/calc.js'); return c.compute(m.scn()).legs.find(r => r.l.terrain !== 'ferry').A; });

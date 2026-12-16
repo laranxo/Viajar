@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.164.0 · 2026-12-16
+- Lista de equipaje en Papeles: lo que llevar, por grupos, con sugerencias según tu vehículo y tu ruta (en bici o moto, parches; con pistas, eslinga y pala; con arena, planchas; fuera de Europa, potabilizadora, repelente y adaptador de enchufe). Marca lo que ya llevas, quita y añade lo tuyo; «Desmarcar todo» la prepara para el siguiente viaje. (PR 94)
+- La ayuda del Mapa explica cómo importar los sitios de iOverlander. (PR 94)
+
 ## 2.163.0 · 2026-12-16
 - Preparación para otros idiomas terminada: todos los textos de la app (avisos, sitios útiles, conexiones, tutoriales, foro, errores, la Guía, la Ayuda completa y cada «?») salen ya del archivo de textos, listo para traducirlo. En español se ven igual. (PR 93)
 - 🌐 Sugerir una traducción: si el mismo texto sale en una pantalla y en su ayuda, el mensaje lleva los dos sitios para corregirlo en todos. (PR 93)

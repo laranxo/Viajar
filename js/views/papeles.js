@@ -1,20 +1,21 @@
-// Papeles: documentos personales y del vehículo con su caducidad y una foto guardada solo en el móvil.
+// Papeles: documentos personales y del vehículo con su caducidad y una foto guardada solo en el móvil, y la lista de equipaje.
 import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, scn} from '../model.js';
+import {S, scn, isEurope} from '../model.js';
 import {compute} from '../calc.js';
 import {on, commit} from '../events.js';
 import {uid, toast, fdate} from '../util.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhoto, docPhotoId as photoKey} from '../photos.js';
 import {docTemplates, docStatus} from '../docs.js';
+import {PACK_GROUPS, packContext, packTemplate, missingItems, packProgress} from '../packing.js';
 
 /** Clase de color de cada estado; su nombre, en locales/ (doc.st.*). */
 const ST = {vencido: 'bad', viaje: 'bad', pronto: 'warn', ok: 'ok', sinfecha: 'mut'};
 const docs = () => (S.docs ??= docTemplates().map(([name, who]) => ({id: uid(), name, who, expires: '', margin: 0, number: '', notes: '', photo: false})));
 
 export function view() {
-  const list = docs(), end = compute(scn()).cal.at(-1)?.to;
+  const list = docs(), R = compute(scn()), end = R.cal.at(-1)?.to;
   const order = {vencido: 0, viaje: 1, pronto: 2, ok: 3, sinfecha: 4};
   const rows = list.map(d => ({d, s: docStatus(d, end)})).sort((a, b) => order[a.s.st] - order[b.s.st]);
   return html`<h1>${t('nav.tab.papeles')}</h1>
@@ -37,8 +38,42 @@ export function view() {
     </div>
   </details>`; })}
   <div class="btns"><button class="sm" data-act="docAdd">${t('doc.add')}</button></div>
-  <p class="small muted">${t('doc.margin.note')} ${hq('papeles.margen')}</p>`;
+  <p class="small muted">${t('doc.margin.note')} ${hq('papeles.margen')}</p>
+  ${packView(R)}`;
 }
+
+/* ---------- Lista de equipaje ---------- */
+const ctx = R => packContext(S.vehicle, R, isEurope);
+/** La lista del usuario; la primera vez, las sugerencias para su vehículo y su ruta. */
+const packing = R => (S.packing ??= packTemplate(ctx(R)));
+/** Grupos abiertos: siguen abiertos al marcar, añadir o quitar (cada cambio repinta la pantalla). */
+const openGroups = new Set();
+
+function packView(R) {
+  const list = packing(R), p = packProgress(list), missing = missingItems(list, ctx(R)).length;
+  return html`<h2 id="equipaje">${t('pack.title')} ${hq('papeles.equipaje')}</h2>
+  <p class="small muted">${t('pack.progress', {done: p.done, n: p.n})}</p>
+  ${PACK_GROUPS.map(g => { const b = p.by[g], items = list.filter(x => x.g === g); return html`<details class="task${b.n && b.done === b.n ? ' ok' : ''}"${openGroups.has(g) ? ' open' : ''}>
+    <summary data-act="packOpen" data-g="${g}"><span class="tn">${t(`pack.g.${g}`)}</span><span class="tl">${b.done}/${b.n}</span></summary>
+    <ul class="checks">${items.map(x => html`<li class="pk"><label><input type="checkbox" data-ch="packCheck" data-id="${x.id}" ${x.done ? 'checked' : ''}> ${x.name}</label>
+      <button class="sm" data-act="packDel" data-id="${x.id}" aria-label="${t('pack.del', {name: x.name})}">✕</button></li>`)}</ul>
+    <form class="row tight" data-sub="packAdd" data-g="${g}"><div><input name="name" aria-label="${t('pack.addTo', {group: t(`pack.g.${g}`)})}" placeholder="${t('pack.addPh')}"></div><div><button class="sm">${t('u.add')}</button></div></form>
+  </details>`; })}
+  <div class="btns">${p.done ? html`<button class="sm" data-act="packReset">${t('pack.reset')}</button>` : ''}${missing ? html`<button class="sm" data-act="packMissing">${t('pack.missing', {n: missing})}</button>` : ''}</div>`;
+}
+
+const packItem = id => S.packing?.find(x => x.id === id);
+on('click', 'packOpen', el => { const g = el.dataset.g; if (openGroups.has(g)) openGroups.delete(g); else openGroups.add(g); }); // el navegador abre y cierra; sin repintar
+on('change', 'packCheck', el => { const x = packItem(el.dataset.id); if (x) x.done = el.checked; return commit(); });
+on('click', 'packDel', el => { S.packing = S.packing.filter(x => x.id !== el.dataset.id); return commit(); });
+on('submit', 'packAdd', el => {
+  const name = el.elements.name.value.trim();
+  if (!name) return;
+  S.packing.push({id: uid(), g: el.dataset.g, name, done: false});
+  return commit();
+});
+on('click', 'packReset', () => { if (!confirm(t('pack.resetAsk'))) return; S.packing.forEach(x => { x.done = false; }); return commit(); });
+on('click', 'packMissing', () => { S.packing.push(...missingItems(S.packing, ctx(compute(scn())))); toast(t('pack.added')); return commit(); });
 
 const doc = id => docs().find(d => d.id === id);
 on('change', 'docSet', el => { const d = doc(el.dataset.id), k = el.dataset.k; d[k] = k === 'margin' ? +el.value || 0 : el.value.trim(); return commit(); });
