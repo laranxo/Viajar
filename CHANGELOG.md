@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.167.0 · 2026-12-16
+- Gastos repartidos: en Gastos escribe quiénes viajáis y, al apuntar un gasto (en Gastos o en Hoy), elige quién pagó y si es para todos o solo para uno. La app dice cuánto ha puesto cada uno, cuánto le toca y quién paga a quién para quedar en paz. Los gastos de antes se asignan de una vez. (PR 97)
+
 ## 2.166.0 · 2026-12-16
 - «📤 Compartir el plan» en el Panel: manda por WhatsApp, correo o SMS un resumen del escenario activo con las fechas, los km, el vehículo, las paradas en orden, los países con sus días y el presupuesto probable. Sin conexión o sin hoja de compartir, lo copia para pegarlo. (PR 96)
 

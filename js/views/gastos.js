@@ -17,6 +17,7 @@ import {kpi, countryOptions, options, fullOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, fmt, fdate, list, today, uid, toast, here, shortName, geoUrl} from '../util.js';
 import {eur, paid} from '../money.js';
+import {peopleOf, parsePeople, balances, lastPayer} from '../split.js';
 
 
 /** De qué sale la previsión: cada parte con su cifra y su fuente. */
@@ -54,6 +55,7 @@ export function view() {
     <div><label for="e_rate">${t('hoy.rate')}</label><input type="number" step="0.0001" id="e_rate" placeholder="${t('hoy.auto')}" data-in="conv" data-conv="rate"></div>
     <div><label for="e_odo">${t('exp.odo')}</label><input type="number" inputmode="numeric" id="e_odo" placeholder="${t('exp.optional')}"></div>
     <div><label for="e_sleep">${t('exp.sleep')}</label><select id="e_sleep">${options([['', t('u.no')], ...Object.entries(SLEEP)])}</select></div>
+    ${payerFields('e', peopleOf(J), all)}
     <div class="wide-field"><label for="e_n">${t('j.x.notes')}</label><input id="e_n"></div>
   </div>
   <div class="convline"><span class="small" data-conv="out" aria-live="polite"></span><button type="button" class="sm" data-act="calcFrom">🧮 ${t('hoy.calcBtn')}</button></div>
@@ -74,10 +76,11 @@ export function view() {
   ${Object.keys(ECATS).filter(k => byCat[k] || R.cost[k]).map(k => html`<tr><td>${ECATS[k]}</td><td class="n">${eur(byCat[k] || 0)}</td><td class="n">${R.cost[k] != null ? eur(R.cost[k]) : '—'}</td>
     <td class="n">${g.days ? eur(g.cats[k] || 0, 2) : '—'}</td><td class="n">${R.cost[k] != null ? eur(R.cost[k] / R.totalDays, 2) : '—'}</td></tr>`)}
   </tbody></table></div>
+  ${splitCard(J, all)}
   <h2>${t('exp.entries', {n: all.length})} ${hq('gastos.apuntes')}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th>${t('hoy.th.cat')}</th><th class="n">${t('hoy.amount')}</th><th>${t('hoy.country')}</th><th>${t('hoy.pay')}</th><th>${t('exp.th.notes')}</th></tr></thead><tbody>
   ${all.slice(0, shown).map(e => html`<tr class="${e.kind === 'ingreso' ? 'inc' : ''}"><td><span class="tt">${fdate(e.date, 'num')}</span><button class="sm" data-act="expDel" data-id="${e.id}" aria-label="${t('hoy.del')}">✕</button></td><td>${catCell(e, st)}</td><td class="n">${paid(e)}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${PAY[e.pay] || ''}</td>
-    <td class="wide">${e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}" aria-label="${t('exp.seePhoto')}">📷</button> ` : ''}${e.lat != null ? html`<a href="${geoUrl(e)}">📍</a> ` : ''}${e.notes || ''}${e.cur !== 'EUR' ? html`<span class="small muted"> · ${t('exp.rate', {v: fmt(e.rate, 4)})} ${RATE_KEY[e.rateKind] ? t(`exp.rk.${RATE_KEY[e.rateKind]}`) : ''}</span>` : ''}${e.liters ? ` · ${fmt(e.liters, 1)} l` : ''}${e.odo ? ` · ${fmt(e.odo)} km${e.full === false ? ' ' + t('exp.notFull') : ''}` : ''}</td></tr>`)}
+    <td class="wide">${e.by ? html`<span class="small">${e.for?.length ? t('split.paidFor', {by: e.by, for: list(e.for)}) : t('split.paid', {by: e.by})}</span> ` : ''}${e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}" aria-label="${t('exp.seePhoto')}">📷</button> ` : ''}${e.lat != null ? html`<a href="${geoUrl(e)}">📍</a> ` : ''}${e.notes || ''}${e.cur !== 'EUR' ? html`<span class="small muted"> · ${t('exp.rate', {v: fmt(e.rate, 4)})} ${RATE_KEY[e.rateKind] ? t(`exp.rk.${RATE_KEY[e.rateKind]}`) : ''}</span>` : ''}${e.liters ? ` · ${fmt(e.liters, 1)} l` : ''}${e.odo ? ` · ${fmt(e.odo)} km${e.full === false ? ' ' + t('exp.notFull') : ''}` : ''}</td></tr>`)}
   </tbody></table></div>
   ${all.length > shown ? html`<div class="btns"><button class="sm" data-act="expMore">${t('exp.more', {n: Math.min(PAGE, all.length - shown), left: all.length - shown})}</button></div>` : ''}
   <div class="blk"><div class="btns"><button class="sm" data-act="csvCopy">${t('exp.csv')}</button><label class="btn" for="csvin">${t('exp.import')}</label><input type="file" id="csvin" data-ch="impFile" accept=".csv,.xlsx,text/csv" hidden>${hq('gastos.importar')}</div>
@@ -144,7 +147,7 @@ export async function rateFor({date, country, cur, rate}, online = navigator.onL
 }
 
 /** Apunte nuevo (gasto o ingreso, según la partida) en el diario activo. */
-export async function addExpense({date, country, city, cat, amount, cur, rate, liters, odo, full, terrain, notes, pay, pos, kind, sleep}, photo = null) {
+export async function addExpense({date, country, city, cat, amount, cur, rate, liters, odo, full, terrain, notes, pay, pos, kind, sleep, by, forWhom}, photo = null) {
   const r = await rateFor({date, country, cur, rate});
   const income = kind === 'ingreso' || kindOfCat(S.settings, cat) === 'ingreso';
   const known = catsOf(S.settings, income ? 'ingreso' : 'gasto');
@@ -155,6 +158,8 @@ export async function addExpense({date, country, city, cat, amount, cur, rate, l
   // «lleno» se guarda en todo repostaje, también sin km: el consumo usa entonces el km de esa noche (consumo.js)
   if (e.cat === FUEL_CAT) Object.assign(e, {full: full === true, terrain: terrain || null});
   if (sleep) e.sleep = sleep;
+  if (by) e.by = by; // gastos repartidos (js/split.js): quién pagó y, si no es de todos, para quién
+  if (forWhom) e.for = [forWhom];
   // el diario recibe el cuentakilómetros y la noche (camping, área…) sin apuntarlo dos veces
   dayFromExpense(S.days, {journal: e.journal, date, country, odo, sleep, place: city, lat: e.lat, lon: e.lon});
   // el cuentakilómetros del repostaje alimenta el mantenimiento si es más reciente
@@ -162,11 +167,38 @@ export async function addExpense({date, country, city, cat, amount, cur, rate, l
   if (photo) await putPhoto(e.id, photo);
   S.expenses.push(e);
 }
+/** «Pagó» y «Para» del formulario (pre: e en Gastos, q en Hoy), solo si el diario tiene dos personas o más. */
+export function payerFields(pre, people, entries) {
+  if (people.length < 2) return '';
+  return html`<div><label for="${pre}_by">${t('split.by')}</label><select id="${pre}_by">${options(people.map(p => [p, p]), lastPayer(entries, people))}</select></div>
+    <div><label for="${pre}_for">${t('split.for')}</label><select id="${pre}_for">${options([['', t('split.all')], ...people.map(p => [p, t('split.only', {name: p})])])}</select></div>`;
+}
+/** Pagador y destinatario leídos del formulario. */
+export const payerOf = pre => ({by: $(`#${pre}_by`)?.value || null, forWhom: $(`#${pre}_for`)?.value || null});
+
+/** Gastos repartidos: personas del diario, cuánto ha puesto cada una, cuánto le toca y quién paga a quién. */
+function splitCard(J, all) {
+  const people = peopleOf(J), B = balances(all, people);
+  return html`<h2 id="repartir">${t('split.title')} ${hq('gastos.repartir')}</h2>
+  <div class="row"><div class="wide-field"><label for="splitPeople">${t('split.people')}</label><input id="splitPeople" data-ch="splitPeople" value="${people.join(', ')}" placeholder="${t('split.peoplePh')}"></div></div>
+  ${people.length < 2 ? html`<p class="small muted">${t('split.need')}</p>` : html`
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('split.th.who')}</th><th class="n">${t('split.th.paid')}</th><th class="n">${t('split.th.share')}</th><th class="n">${t('split.th.net')}</th></tr></thead><tbody>
+  ${people.map(p => { const x = B.per[p]; return html`<tr><td>${p}</td><td class="n">${eur(x.paid)}</td><td class="n">${eur(x.share)}</td><td class="n ${x.net < -0.005 ? 'bad' : x.net > 0.005 ? 'ok' : ''}">${eur(x.net)}</td></tr>`; })}
+  </tbody></table></div>
+  ${B.transfers.length ? html`<ul class="checks">${B.transfers.map(x => html`<li>💸 ${t('split.pay', {from: x.from, to: x.to, v: eur(x.eur, 2)})}</li>`)}</ul>` : html`<p class="small">${t('split.even')}</p>`}
+  ${B.unassigned ? html`<form class="row tight" data-sub="splitAssign"><div class="wide-field"><label for="splitTo">${t('split.unassigned', {n: B.unassigned})}</label><select id="splitTo">${options(people.map(p => [p, p]))}</select></div><div><button class="sm">${t('split.assign')}</button></div></form>` : ''}`}`;
+}
+on('change', 'splitPeople', el => { journal().people = parsePeople(el.value); return commit(); });
+on('submit', 'splitAssign', () => {
+  const J = journal(), people = peopleOf(J), to = $('#splitTo').value;
+  entriesOf(J.id).filter(e => e.kind !== 'ingreso' && !people.includes(e.by)).forEach(e => { e.by = to; });
+  return commit();
+});
 on('submit', 'expense', async () => {
   const pos = $('#e_loc').checked ? await here() : null;
   await addExpense({date: $('#e_date').value, country: $('#e_c').value, city: $('#e_city').value, cat: $('#e_cat').value, amount: +$('#e_amt').value,
     cur: $('#e_cur').value, rate: +$('#e_rate').value || null, liters: +$('#e_l').value || null, pay: $('#e_pay').value, pos,
-    odo: +$('#e_odo').value || null, sleep: $('#e_sleep').value || null, full: $('#e_full').value === '1', terrain: $('#e_ter').value, notes: $('#e_n').value}, pending);
+    odo: +$('#e_odo').value || null, sleep: $('#e_sleep').value || null, full: $('#e_full').value === '1', terrain: $('#e_ter').value, notes: $('#e_n').value, ...payerOf('e')}, pending);
   pending = null;
   const toDiary = $('#e_odo').value || $('#e_sleep').value ? ' ' + t('exp.toDiary') : '';
   toast((kindOfCat(S.settings, $('#e_cat').value) === 'ingreso' ? t('exp.incAdded') : t('exp.expAdded')) + toDiary);
