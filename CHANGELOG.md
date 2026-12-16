@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.168.2 · 2026-12-16
-- El «?» de ayuda ya no baja solo a la línea siguiente cuando un título no cabe: va siempre junto a su última palabra, también en inglés y en francés. (PR 100)
+- El «?» de ayuda ya no baja solo a la línea siguiente cuando un título o una fila de botones no cabe: va siempre junto a su última palabra o a su último botón, también en inglés y en francés. (PR 100)
 
 ## 2.168.1 · 2026-12-16
 - Ajustes › Idioma y apariencia: el idioma, el modo claro u oscuro y los colores van juntos en un recuadro, cada uno con su título y separados entre sí. (PR 99)
