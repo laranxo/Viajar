@@ -147,6 +147,12 @@ Los datos de Xeito Overland (precios, visados, fronteras, ferris, seguridad, cli
 
 En la app, este aviso sale una vez en el Panel (hasta pulsar «Entendido»), resumido arriba de Países › Fuentes y entero en Ajustes › Acerca de (texto en `app.notice` de `locales/`).
 
+## Privacidad y contador de usuarios
+
+Tus datos (viajes, gastos, diario, fotos, papeles) se guardan solo en el móvil: no hay cuentas ni servidor propio. Con conexión, la app pide datos a los servicios públicos de la tabla de arriba y de Ajustes › Conexiones.
+
+Para saber cuánta gente la usa, `js/stats.js` cuenta con [GoatCounter](https://www.goatcounter.com/help/privacy) (gratis, sin cookies, no guarda la IP): cada móvil avisa como mucho una vez al día, a la semana y al mes (`usuario-dia`, `usuario-semana`, `usuario-mes`), así que los avisos de un periodo son los usuarios de ese periodo. Con el del día van `abierta-instalada` o `abierta-navegador`, `version-x.y.z` e `idioma-xx`; al instalarla en Android, `instalada`. Nunca la ruta, los gastos, la ubicación ni un identificador; la fecha del último aviso solo queda en el móvil. No envía nada con la casilla de Ajustes › Privacidad desmarcada, si el navegador pide no rastrear (DNT o GPC), en `localhost` o si `stats.goatcounter` de `data/db.json` está vacío: se enciende o se apaga publicando la base (`tools/build_db.py`), sin versión nueva de la app. Sigue la guía de la AEPD sobre medición de audiencia (solo mide, sin cruzar datos, informa y conserva como mucho 25 meses).
+
 ## Licencia
 
 © 2026 laranxo. El código se publica con la licencia [PolyForm Noncommercial 1.0.0](LICENSE.md): se puede usar, cambiar y compartir gratis sin ánimo de lucro; cualquier uso comercial necesita permiso del autor. Las librerías de `vendor/` y los datos y mapas de terceros (OpenStreetMap, Copernicus, NASA POWER, Natural Earth, Wikipedia…) siguen con su propia licencia: ver [LICENSE.md](LICENSE.md).

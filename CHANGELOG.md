@@ -12,6 +12,16 @@ Cómo se escribe (lo comprueba `npm test`):
 - En ruta › Plan de regreso («Si no vuelvo»): pon hasta qué hora esperas tener cobertura, por dónde vas y la matrícula, y «Enviar plan» se lo manda a quien elijas con tu posición, el vehículo y a quién llamar si no das señales. En ruta cuenta las horas que faltan y avisa en rojo si se pasa; «Estoy bien» lo cierra. Debajo, los teléfonos de emergencia del país donde estás (los 23 países de la app: general, policía, ambulancia, bomberos, gendarmería…) con su fuente, y qué hacer si te quedas tirado. (PR 113)
 - Las horas de «De las…» en el viento y los avisos salen bien en inglés y francés. (PR 113)
 
+## 2.181.0 · 2026-12-17
+- Versión gratis y Xeito Pro preparadas, con Pro apagada: hoy todo sigue abierto y no cambia nada al usarla. Cuando se active, la versión gratis tendrá 2 escenarios, 1 vehículo propio y 1 perfil, y exportar a Excel será de Pro. Lo que ya tengas no se quita nunca, y el uso sin conexión, los mapas, sincronizar y las copias seguirán gratis. (PR 111)
+- Ajustes › ☕ Apoya: sale el código anónimo de este móvil, con «Copiar». Un código Pro vale en un solo móvil; si cambias de móvil, el autor te hace uno nuevo y el anterior deja de valer la próxima vez que se abra con conexión. (PR 111)
+- Ajustes › 🔑 Administrador, solo en el móvil del autor (con su clave): ver la app como usuario gratis o Pro, crear códigos de apoyo, regalar Pro a un móvil y anular el anterior. (PR 111)
+- Ajustes › Privacidad: dice que el código anónimo del móvil no sale de él salvo que lo mandes tú. (PR 111)
+
+## 2.180.0 · 2026-12-17
+- Ajustes › Privacidad, nuevo: qué sale de tu móvil (tus datos de viaje se quedan en él) y a qué servicios públicos pide datos la app. (PR 109)
+- La app cuenta de forma anónima cuántos móviles la usan cada día, semana y mes, con GoatCounter (sin cookies, sin guardar la IP): un aviso como mucho por periodo, con la versión, el idioma y si está instalada. Nunca tu ruta, tus gastos ni dónde estás. Se apaga con la casilla «Enviar estadísticas anónimas», y no envía nada si el navegador pide no rastrear. (PR 109)
+
 ## 2.179.0 · 2026-12-17
 - En ruta, en EE. UU. y Canadá: debajo del viento salen los avisos oficiales en vigor donde estás y hasta 150 km por delante (bandera roja por riesgo de incendio, crecidas, nieve, calor, tormentas…) del NWS y de Environment Canada, y los incendios forestales activos a menos de 50 km de los próximos 300 km de ruta (NIFC), con su tamaño y cuánto está contenido. En rojo, un aviso grave o un incendio a menos de 10 km. Se renuevan solos con conexión y quedan guardados. (PR 108)
 - Ajustes › Conexiones prueba también estas tres fuentes. (PR 108)
