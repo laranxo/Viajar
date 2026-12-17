@@ -39,14 +39,24 @@ export const DEFAULT_SITE_CATS = ['pernocta', 'agua', 'vaciado'];
 /** Km a cada lado de la ruta que se descargan (lo que se ve se elige después, hasta este máximo). */
 export const SITE_CORRIDOR = 20;
 export const SITE_KM_OPTIONS = [2, 5, 10, 20];
-/** Formato de la descarga: si sube (2: con puertos de montaña), las guardadas se renuevan solas al abrir con conexión. */
-export const SITES_FORMAT = 2;
+/**
+ * Formato de la descarga: si sube, las guardadas se renuevan solas al abrir con conexión (2: con puertos de montaña;
+ * 3: con quién lo gestiona, reserva y web, para los campings públicos).
+ */
+export const SITES_FORMAT = 3;
 /** Días que vale la descarga antes de renovarla al abrir con conexión. */
 export const SITE_MAX_DAYS = 30;
 /** Largo de cada trozo de ruta que se consulta: así el rectángulo de búsqueda se ciña al trazado. */
 const CHUNK_KM = 80;
 
 const yes = v => v === 'yes' || v === 'designated';
+/**
+ * Gestores públicos en las etiquetas operator u owner de OpenStreetMap, en los idiomas de los países de la app: parques
+ * y bosques nacionales, organismos de tierras públicas, parques estatales o provinciales y ayuntamientos.
+ */
+const AGENCY = /national park|forest service|bureau of land management|\bblm\b|usace|corps of engineers|fish and wildlife|state park|state forest|provincial park|parks canada|parcs canada|county|city of|parque nacional|parque natural|parc national|parc naturel|parco nazionale|parco naturale|nationalpark|naturpark|ayuntamiento|concello|ajuntament|udala|c[aâ]mara municipal|munic[ií]pi|commune|mairie|comune|gemeinde|općina|opcina|opština|opstina|bashkia|belediyesi|onf\b|office national des for[eê]ts|forestal|xunta|junta de|generalitat|gobierno|governo|gouvernement/i; // i18n: no (nombres de organismos en OSM)
+/** ¿Lo gestiona un organismo público? operator:type (o owner:type) público, o el gestor o dueño es uno de AGENCY. */
+export const isPublicOp = g => /^(public|government|state|municipal|national|federal|regional|local_authority)$/.test(g['operator:type'] || g['owner:type'] || '') || AGENCY.test(`${g.operator || ''} ${g.owner || ''}`);
 /** Categoría principal de un elemento de OpenStreetMap según sus etiquetas, o null. */
 export const mainCat = g => Object.entries(SITE_CATS).find(([, c]) => c.tags.some(([k, v]) => g[k] === v))?.[0] ?? null;
 /** Servicios que ofrece además un camping o área (agua, vaciado, duchas, lavandería). */
@@ -91,7 +101,11 @@ export function parseOsmSites(json) {
       open: g.opening_hours, phone: g.phone || g['contact:phone'], maxh: osmMeters(g.maxheight), maxl: osmMeters(g.maxlength), ele: osmMeters(g.ele),
       motorhome: g.motorhome || g.caravans, hgv: g.hgv, potable: g.drinking_water === 'no' || g.potable === 'no' ? 'no' : '',
       // cuándo lo revisó alguien sobre el terreno (check_date) y cuándo se editó por última vez en OpenStreetMap (AAAA-MM)
-      chk: (g.check_date || g['survey:date'] || '').slice(0, 7), ed: (e.timestamp || '').slice(0, 7)};
+      chk: (g.check_date || g['survey:date'] || '').slice(0, 7), ed: (e.timestamp || '').slice(0, 7),
+      // campings públicos (idea de los campings oficiales de EE. UU. para todos los países): gestor, reserva y web
+      pub: cat === 'pernocta' && isPublicOp(g) ? 1 : null, op: cat === 'pernocta' ? g.operator : null,
+      res: cat === 'pernocta' && ['required', 'recommended', 'yes', 'no'].includes(g.reservation) ? g.reservation : null,
+      web: cat === 'pernocta' ? g['reservation:website'] || g.website || g['contact:website'] || g.url : null};
     return [Object.fromEntries(Object.entries(s).filter(([, v]) => v != null && v !== ''))];
   });
 }

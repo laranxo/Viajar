@@ -164,3 +164,18 @@ test('Overpass: si un servidor falla (502) prueba el siguiente y la próxima vez
     assert.deepEqual(hosts, ['maps.vk.com'], 'empieza por el último que contestó');
   } finally { globalThis.fetch = keep; }
 });
+
+test('campings públicos: gestor público por operator:type o por nombre del organismo (varios idiomas), reserva y web', () => {
+  const s = parseOsmSites({elements: [
+    {type: 'node', id: 1, lat: 38.5, lon: -110.5, tags: {tourism: 'camp_site', name: 'Goblin Valley', operator: 'Utah State Parks', reservation: 'required', website: 'https://example.org/goblin'}},
+    {type: 'node', id: 2, lat: 42.1, lon: -8.6, tags: {tourism: 'camp_site', name: 'Área municipal', operator: 'Concello de Tui', fee: 'no'}},
+    {type: 'node', id: 3, lat: 43.1, lon: 1.6, tags: {tourism: 'caravan_site', 'operator:type': 'public', reservation: 'no'}},
+    {type: 'node', id: 4, lat: 43.2, lon: 1.7, tags: {tourism: 'camp_site', name: 'Camping Les Pins', operator: 'Huttopia', 'contact:website': 'https://example.org/pins'}},
+    {type: 'node', id: 5, lat: 43.3, lon: 1.8, tags: {amenity: 'drinking_water', operator: 'Mairie de Albi', website: 'https://example.org/agua'}}]});
+  const by = Object.fromEntries(s.map(x => [x.id, x]));
+  assert.equal(by.OSM_node_1.pub, 1); assert.equal(by.OSM_node_1.op, 'Utah State Parks'); assert.equal(by.OSM_node_1.res, 'required'); assert.equal(by.OSM_node_1.web, 'https://example.org/goblin');
+  assert.equal(by.OSM_node_2.pub, 1); assert.equal(by.OSM_node_2.fee, 'no');
+  assert.equal(by.OSM_node_3.pub, 1); assert.equal(by.OSM_node_3.res, 'no');
+  assert.equal(by.OSM_node_4.pub, undefined, 'una empresa no es pública'); assert.equal(by.OSM_node_4.web, 'https://example.org/pins');
+  assert.equal(by.OSM_node_5.pub, undefined, 'solo los sitios para dormir'); assert.equal(by.OSM_node_5.web, undefined);
+});
