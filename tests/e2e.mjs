@@ -973,6 +973,25 @@ try {
     await page.unroute('https://api.open-meteo.com/**'); await page.unroute('https://api.weather.gov/**'); await page.unroute('https://services3.arcgis.com/**');
   });
 
+  await ok('plan de regreso: se manda con zona, matrícula, posición y hora; cuenta las horas y «Estoy bien» lo cierra', async () => {
+    await go('enruta');
+    await page.evaluate(() => { navigator.share = async d => { window.__ret = d.text; }; navigator.geolocation.getCurrentPosition = ok => ok({coords: {latitude: 31.1, longitude: -4.01}}); });
+    const due = new Date(Date.now() + 5 * 36e5 + 6e4), pad = n => String(n).padStart(2, '0');
+    await page.fill('#ret_due', `${due.getFullYear()}-${pad(due.getMonth() + 1)}-${pad(due.getDate())}T${pad(due.getHours())}:${pad(due.getMinutes())}`);
+    await page.dispatchEvent('#ret_due', 'change');
+    await page.fill('#ret_via', 'Pista de Merzouga'); await page.dispatchEvent('#ret_via', 'change');
+    await page.fill('#ret_plate', '1234 ABC'); await page.dispatchEvent('#ret_plate', 'change'); await page.waitForTimeout(300);
+    await page.click('[data-act=retSend]'); await page.waitForTimeout(500);
+    const txt = await page.evaluate(() => window.__ret);
+    assert.match(txt, /Plan de regreso[\s\S]*Por: Pista de Merzouga[\s\S]*1234 ABC[\s\S]*31\.1, -4\.01[\s\S]*Espero tener cobertura antes de/);
+    assert.match(await page.textContent('main'), /Plan enviado: cobertura antes de .*\(faltan 5 h\)/);
+    assert.ok(await page.locator('main [data-hq="enruta.regreso"]').count() === 1);
+    await page.click('[data-act=retOk]'); await page.waitForTimeout(400);
+    assert.match(await page.evaluate(() => window.__ret), /Ya tengo cobertura, todo bien\. 31\.1, -4\.01/);
+    assert.doesNotMatch(await page.textContent('main'), /Plan enviado/);
+    assert.equal(await page.inputValue('#ret_plate'), '1234 ABC', 'la matrícula se queda');
+  });
+
   await ok('tipo de vehículo: moto nueva de gasolina, perfil de ruta, noches, clases, mantenimiento, talleres, 4x4 y valores típicos', async () => {
     await go('vehiculo');
     const n = await page.locator('#vehSel option').count();
