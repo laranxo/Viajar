@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.182.0 · 2026-12-17
-- Mapa › Mapa propio sin conexión: las zonas van agrupadas por país, que se pliega y despliega tocando su nombre (los de tu ruta salen primero y abiertos), con cuántas zonas tiene, lo que ocupan y cuántas has descargado. En cada zona los botones van uno encima de otro y lo que abarca va debajo, a todo el ancho, para que no se amontone en pantallas pequeñas. (PR 109)
+- Mapa › Mapa propio sin conexión: las zonas van agrupadas por país, que se pliega y despliega tocando su nombre (los de tu ruta salen primero y abiertos), con cuántas zonas tiene, lo que ocupan y cuántas has descargado. En cada zona los botones van uno encima de otro y lo que abarca va debajo, a todo el ancho, para que no se amontone en pantallas pequeñas. (PR 110)
 
 ## 2.178.0 · 2026-12-17
 - Estados Unidos, país nuevo: ESTA (40 USD, 90 días), importación temporal del vehículo hasta un año, seguro (la Carta Verde no vale), gasóleo y gasolina por litro, peajes por matrícula, camping y acampada libre gratis en tierras del BLM, comida, seguridad del MAEC, pase de parques nacionales (250 USD), aviso de huracanes y clima de 18 ciudades, cada dato con su fuente. (PR 107)
