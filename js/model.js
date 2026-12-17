@@ -38,7 +38,7 @@ export const defaultSettings = () => ({
 const emptyState = () => ({
   v: STATE_VERSION, vehicles: [], vehicleId: null, settings: defaultSettings(), scenarios: [], active: null, expenses: [],
   overrides: {}, edit: {ferries: {}, borders: {}, places: {}, safety: {}, workshops: {}}, safetySeen: {}, customData: [], customCountries: {}, customFerries: [], customBorders: [], customPlaces: [], customWorkshops: [],
-  layers: [], checks: {}, trip: {}, siteMarks: {}, siteFavs: {}, ioSites: null, journals: [], journalId: null, days: [], docs: null, packing: null, live: {fx: {}, fxHistory: [], osrm: {}, track: {}, lastUpdate: null}, dbHistory: []
+  layers: [], checks: {}, trip: {}, ret: {}, siteMarks: {}, siteFavs: {}, ioSites: null, journals: [], journalId: null, days: [], docs: null, packing: null, live: {fx: {}, fxHistory: [], osrm: {}, track: {}, lastUpdate: null}, dbHistory: []
 });
 
 /** Base de datos efectiva (base + ediciones del usuario). */
