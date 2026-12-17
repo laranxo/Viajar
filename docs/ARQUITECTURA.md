@@ -283,6 +283,7 @@ cada PR y en cada push a `main`.
 | `relieve.yml` | A mano o al cambiar `tools/relieve.json`, `tools/relieve.py` o `tools/mapas.json` | Sombreado de relieve por zona con Copernicus DEM, a Hugging Face |
 | `clima.yml` | A mano o al cambiar `tools/clima.py` o `tools/estaciones.py` | Descarga las normales de NASA POWER en `tools/clima_power.json` |
 | `mapa-ligero.yml` | A mano o al cambiar `tools/mapa_ligero_osm.py` | Saca de OpenStreetMap (Overpass) el mapa ligero de los países sin carreteras en Natural Earth (Andorra) y lo sube a `data/offline/` en la misma rama |
+| `incendios.yml` | Cada 3 horas y a mano | Incendios de los últimos 7 días de EFFIS (Copernicus, sin CORS) en `incendios.json` del dataset de Hugging Face `Laranxo/viajar-avisos` (secreto `HF_TOKEN`) |
 
 GitHub Pages publica la rama `main` tal cual (no hay paso de compilación).
 
