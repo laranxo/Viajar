@@ -1068,6 +1068,30 @@ try {
     await page.unroute('https://api.open-meteo.com/**'); await page.unroute('https://api.weather.gov/**'); await page.unroute('https://api.weather.gc.ca/**'); await page.unroute('https://services3.arcgis.com/**');
   });
 
+  await ok('Europa y África: incendios recientes de EFFIS en ámbar con fecha, sin pedir avisos al NWS ni al NIFC, y «ninguno»', async () => {
+    const one = {current: {time: '2027-07-01T10:00', wind_speed_10m: 10, wind_gusts_10m: 20, wind_direction_10m: 270, weather_code: 0},
+      hourly: {time: ['2027-07-01T10:00'], wind_speed_10m: [10], wind_gusts_10m: [20], wind_direction_10m: [270], weather_code: [0], cape: [0]}};
+    const day = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+    let us = 0, fires = [[36.2, -5.4, 320, day, 'ES', 'San Roque, Cádiz']];
+    await page.route('https://api.open-meteo.com/**', r => { const n = new URL(r.request().url()).searchParams.get('latitude').split(',').length; return r.fulfill({contentType: 'application/json', body: JSON.stringify(n > 1 ? Array(n).fill(one) : one)}); });
+    await page.route(/api\.weather\.(gov|gc\.ca)|services3\.arcgis\.com/, r => { us++; return r.fulfill({contentType: 'application/json', body: '{"features":[]}'}); });
+    await page.route('https://huggingface.co/datasets/Laranxo/viajar-avisos/**', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({at: new Date().toISOString(), days: 7, fires})}));
+    await go('enruta');
+    await page.evaluate(() => { navigator.geolocation.getCurrentPosition = ok => ok({coords: {latitude: 36.18, longitude: -5.42}}); });
+    await page.click('[data-act=windGet]'); await page.waitForTimeout(600);
+    const strip = () => page.locator('main .warn', {hasText: 'Incendios recientes'}).textContent();
+    const txt = await strip();
+    assert.match(txt, /🟡 Incendios recientes: 🔥 San Roque, Cádiz: incendio del .+ a \d+ km de la ruta, aquí · 320 ha/);
+    assert.match(txt, /EFFIS \(Copernicus\)/);
+    assert.doesNotMatch(txt, /NWS|NIFC/, 'solo cita la fuente que se usó');
+    assert.equal(us, 0, 'fuera de Norteamérica no se pregunta al NWS, a Environment Canada ni al NIFC');
+    assert.ok(await page.locator('main .warn.bad', {hasText: 'Incendios recientes'}).count() === 0, 'un área quemada no sale en rojo');
+    fires = [];
+    await page.click('[data-act=windGet]'); await page.waitForTimeout(600);
+    assert.match(await strip(), /🟢 Incendios recientes: ninguno en los últimos 7 días a menos de 50 km/);
+    await page.unroute('https://api.open-meteo.com/**'); await page.unroute(/api\.weather\.(gov|gc\.ca)|services3\.arcgis\.com/); await page.unroute('https://huggingface.co/datasets/Laranxo/viajar-avisos/**');
+  });
+
   await ok('plan de regreso: se manda con zona, matrícula, posición y hora; cuenta las horas y «Estoy bien» lo cierra', async () => {
     await go('enruta');
     await page.evaluate(() => { navigator.share = async d => { window.__ret = d.text; }; navigator.geolocation.getCurrentPosition = ok => ok({coords: {latitude: 31.1, longitude: -4.01}}); });

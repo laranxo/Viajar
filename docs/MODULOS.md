@@ -80,7 +80,7 @@ aquí** en su grupo.
 | `js/sites.js` | Sitios útiles de OpenStreetMap a lo largo de la ruta (consulta y filtrado). |
 | `js/ioverlander.js` | Sitios de iOverlander importados por el usuario (solo en su móvil). |
 | `js/meteo.js` | Previsión y viento en ruta con Open-Meteo (URL y lectura de respuestas). |
-| `js/alerts.js` | Avisos oficiales e incendios en EE. UU. y Canadá (URL y lectura de respuestas). |
+| `js/alerts.js` | Avisos oficiales (NWS, Environment Canada) e incendios (NIFC en EE. UU., EFFIS en el resto) (URL y lectura de respuestas). |
 | `js/retplan.js` | Plan de regreso «Si no vuelvo» (`S.ret`: texto para compartir, estado y horas que faltan) y teléfonos de emergencia de los 25 países con su fuente (`EMERGENCY`, `emergency()`). |
 | `js/apoyo.js` | Códigos de apoyo y Pro firmados y comprobados en el móvil, sin servidor: qué funciones da cada uno, código del móvil, códigos anulados (`data/pro.json`) y modo administrador. |
 | `js/admin.js` | Herramientas del administrador sin servidor: usuarios (GoatCounter), códigos regalados, `data/pro.json` listo para publicar y peticiones de contenido a GitHub. |
