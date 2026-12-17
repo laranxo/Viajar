@@ -10899,6 +10899,12 @@
    "type": "B",
    "consulted": "2026-12-17"
   },
+  "nps_fees": {
+   "name": "National Park Service – Nonresident fees (act. 08-12-2026)",
+   "url": "https://www.nps.gov/aboutus/nonresident-fees.htm",
+   "type": "A",
+   "consulted": "2026-12-17"
+  },
   "noaa_hur": {
    "name": "NOAA – Temporada de huracanes del Atlántico 2026 (1 de junio a 30 de noviembre)",
    "url": "https://www.noaa.gov/news-release/noaa-predicts-below-normal-2026-atlantic-hurricane-season",
@@ -18015,6 +18021,27 @@
    "reliability": "alta",
    "status": "confirmado",
    "notes": "A menos de 45 m de caminos existentes, a 60 m del agua y a más de 1,6 km de campings y áreas de picnic. Cada oficina puede tener sus normas: mira la del sitio.",
+   "history": []
+  },
+  {
+   "id": "US.vida.parques",
+   "country": "US",
+   "category": "vida",
+   "key": "parques",
+   "label": "Pase anual de parques nacionales (no residentes)",
+   "value": 250,
+   "unit": "/año",
+   "currency": "USD",
+   "nationality": "",
+   "source": "nps_fees",
+   "source_name": "National Park Service – Nonresident fees (act. 08-12-2026)",
+   "url": "https://www.nps.gov/aboutus/nonresident-fees.htm",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "Desde el 01-01-2026 (80 USD para residentes): cubre el vehículo entero. En 11 parques (Acadia, Bryce Canyon, Everglades, Glacier, Gran Cañón, Grand Teton, Rocky Mountain, Sequoia y Kings Canyon, Yellowstone, Yosemite y Zion) los no residentes pagan además 100 USD por persona de 16 años o más; la página no aclara si el pase de 250 USD lo cubre: pregúntalo al comprarlo. Los días de entrada gratis son solo para residentes.",
    "history": []
   },
   {

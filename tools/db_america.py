@@ -19,6 +19,7 @@ SRC = {
  "blm_camp": ("Bureau of Land Management – Camping on Public Lands", "https://www.blm.gov/camping", "A"),
  "wp_ezpass": ("Wikipedia – E-ZPass (telepeaje del este de EE. UU.)", "https://en.wikipedia.org/wiki/E-ZPass", "B"),
  "wp_iveco": ("Wikipedia – Iveco (salida del mercado de camiones de Norteamérica en 1991)", "https://en.wikipedia.org/wiki/Iveco", "B"),
+ "nps_fees": ("National Park Service – Nonresident fees (act. 08-12-2026)", "https://www.nps.gov/aboutus/nonresident-fees.htm", "A"),
  "noaa_hur": ("NOAA – Temporada de huracanes del Atlántico 2026 (1 de junio a 30 de noviembre)", "https://www.noaa.gov/news-release/noaa-predicts-below-normal-2026-atlantic-hurricane-season", "A"),
 }
 HOY = "2026-12-17"
@@ -89,6 +90,11 @@ def add(g):
       "Gratis: acampada libre en tierras del BLM y bosques nacionales, hasta 14 días en 28 en el mismo sitio (BLM).", on=on)
     d(US, "vida", "libre", "Acampada libre (dispersed camping)", "Gratis en tierras públicas del BLM y bosques nacionales: 14 días en 28 y luego a 40-50 km", "", "", "blm_camp", "confirmado", "alta",
       "A menos de 45 m de caminos existentes, a 60 m del agua y a más de 1,6 km de campings y áreas de picnic. Cada oficina puede tener sus normas: mira la del sitio.", on=on)
+
+    d(US, "vida", "parques", "Pase anual de parques nacionales (no residentes)", 250, "/año", "USD", "nps_fees", "confirmado", "alta",
+      "Desde el 01-01-2026 (80 USD para residentes): cubre el vehículo entero. En 11 parques (Acadia, Bryce Canyon, Everglades, Glacier, Gran Cañón, Grand Teton, "
+      "Rocky Mountain, Sequoia y Kings Canyon, Yellowstone, Yosemite y Zion) los no residentes pagan además 100 USD por persona de 16 años o más; "
+      "la página no aclara si el pase de 250 USD lo cubre: pregúntalo al comprarlo. Los días de entrada gratis son solo para residentes.", on=on)
 
     # ---------- Mantenimiento ----------
     d(US, "mantenimiento", "iveco", "Recambios Iveco y talleres de camión", "Sin red Iveco: dejó de vender camiones en Norteamérica en 1991", "", "", "wp_iveco", "estimado", "baja",
