@@ -56,7 +56,6 @@ STATIONS = [
     ("C_HAL", "Halifax", "CA", 44.65, -63.58, "Halifax, Nova Scotia"),
     ("C_YQB", "Quebec", "CA", 46.81, -71.21, "Template:Quebec City weatherbox"),
     ("C_YUL", "Montreal", "CA", 45.50, -73.57, "Montreal"),
-    ("C_YOW", "Ottawa", "CA", 45.42, -75.70, "Climate of Ottawa"),
     ("C_YYZ", "Toronto", "CA", 43.65, -79.38, "Toronto"),
     ("C_YQT", "Thunder Bay", "CA", 48.38, -89.25, "Thunder Bay"),
     ("C_YWG", "Winnipeg", "CA", 49.90, -97.14, "Winnipeg"),

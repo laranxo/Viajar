@@ -497,7 +497,7 @@ seasons = [
   "source":"brit_harm","source_name":"Encyclopaedia Britannica – Harmattan","url":"https://www.britannica.com/science/harmattan","consulted":HOY,"source_type":"B","status":"confirmado"},
 ]
 
-# ---------- Seguridad (MAEC), países de Europa (Italia, Balcanes, Turquía) y Estados Unidos ----------
+# ---------- Seguridad (MAEC), países de Europa (Italia, Balcanes, Turquía) y Norteamérica ----------
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from seguridad import SAFETY
 import db_europa, db_america
@@ -517,12 +517,13 @@ if os.path.exists(_pw_path):
     def _where(loc):
         """Lugar de la tabla, sin marcas de Wikipedia ni el periodo (que ya va aparte): «Seville Airport»."""
         loc = re.sub(r"\{\{.*?\}\}|<[^>]*>", " ", loc.replace("&nbsp;", " "))
+        loc = re.sub(r"\bClimate ID\b.*", "", loc)  # tablas de Canadá: «Banff Climate ID: 3050519»
         loc = re.split(r"[,;]|\s\d{4}|\s(?:at|in|WMO)\s", loc)[0]  # sin periodo, altura, coordenadas ni «at …»
         loc = re.sub(r"\([^()]*(?:\d|º)[^()]*\)?", " ", loc)
-        loc = re.sub(r"\s+", " ", loc).strip(" ,(")
+        loc = re.sub(r"\s+", " ", loc).strip(" ,(")[:60]
         while loc.count("(") > loc.count(")"):  # paréntesis sin cerrar tras cortar: «New York (Belvedere Castle» → «New York»
             loc = loc[:loc.rfind("(")].strip()
-        return loc[:60]
+        return loc
     for id_, name, c, lat, lon, _page in STATIONS:
         w = _pw["stations"].get(id_, {}).get("wiki")
         if w and not any(s["id"] == id_ for s in climate):
@@ -563,7 +564,7 @@ feedback = {"email":"viajar.overland@gmail.com"}
 # Código del sitio en GoatCounter (código.goatcounter.com, cuenta gratuita de Manu). Vacío = la app no envía nada.
 stats = {"goatcounter":"xeito-overland"}
 
-db = {"meta":{"version":"2026-12-17.1","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía y Estados Unidos","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-17.2","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"forum":forum,"feedback":feedback,"stats":stats}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida

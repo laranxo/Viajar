@@ -883,7 +883,7 @@
         48.1
       ],
       "maxzoom": 12,
-      "maxMB": 90
+      "maxMB": 80
     },
     "CA-BCK": {
       "name": "Columbia Británica interior (Okanagan, Kootenay)",
@@ -895,7 +895,7 @@
         52.0
       ],
       "maxzoom": 12,
-      "maxMB": 90
+      "maxMB": 50
     },
     "CA-BCN": {
       "name": "Columbia Británica norte (Prince George, Cassiar, Alaska Highway)",
@@ -919,7 +919,7 @@
         52.0
       ],
       "maxzoom": 12,
-      "maxMB": 90
+      "maxMB": 60
     },
     "CA-LAB": {
       "name": "Labrador y Quebec norte (Trans-Labrador Highway, Côte-Nord)",
@@ -931,7 +931,7 @@
         55.5
       ],
       "maxzoom": 10,
-      "maxMB": 90
+      "maxMB": 35
     },
     "CA-NL": {
       "name": "Terranova (isla)",
@@ -943,7 +943,7 @@
         51.7
       ],
       "maxzoom": 12,
-      "maxMB": 90
+      "maxMB": 50
     },
     "CA-NT": {
       "name": "Territorios del Noroeste sur (Yellowknife, Hay River)",
@@ -955,7 +955,7 @@
         63.0
       ],
       "maxzoom": 10,
-      "maxMB": 90
+      "maxMB": 10
     },
     "CA-ONE": {
       "name": "Ontario nordeste (Sault Ste. Marie, Sudbury)",
@@ -967,7 +967,7 @@
         52.0
       ],
       "maxzoom": 11,
-      "maxMB": 90
+      "maxMB": 65
     },
     "CA-ONS": {
       "name": "Ontario sur (Toronto, Ottawa, Niágara)",
@@ -979,7 +979,7 @@
         46.0
       ],
       "maxzoom": 11,
-      "maxMB": 90
+      "maxMB": 70
     },
     "CA-ONW": {
       "name": "Ontario noroeste (Thunder Bay, lago de los Bosques)",
@@ -991,7 +991,7 @@
         52.0
       ],
       "maxzoom": 11,
-      "maxMB": 90
+      "maxMB": 55
     },
     "CA-PR": {
       "name": "Saskatchewan y Manitoba (praderas)",
@@ -1003,7 +1003,7 @@
         56.0
       ],
       "maxzoom": 11,
-      "maxMB": 90
+      "maxMB": 75
     },
     "CA-QCE": {
       "name": "Quebec este (Saguenay, Gaspesia, Côte-Nord)",
@@ -1015,7 +1015,7 @@
         50.5
       ],
       "maxzoom": 11,
-      "maxMB": 90
+      "maxMB": 50
     },
     "CA-QCO": {
       "name": "Quebec oeste (Montreal, Laurentides, Quebec)",
@@ -1027,7 +1027,7 @@
         50.5
       ],
       "maxzoom": 11,
-      "maxMB": 90
+      "maxMB": 85
     },
     "CA-YT": {
       "name": "Yukón y Dempster (Whitehorse, Dawson, Inuvik)",
@@ -1039,7 +1039,7 @@
         69.7
       ],
       "maxzoom": 10,
-      "maxMB": 90
+      "maxMB": 30
     },
     "MX-BC": {
       "name": "Baja California (Tijuana, Ensenada, San Felipe)",
@@ -1051,7 +1051,7 @@
         32.8
       ],
       "maxzoom": 13,
-      "maxMB": 90
+      "maxMB": 20
     },
     "MX-BCS": {
       "name": "Baja California Sur (La Paz, Los Cabos, Mulegé)",
@@ -1063,7 +1063,7 @@
         28.0
       ],
       "maxzoom": 13,
-      "maxMB": 90
+      "maxMB": 15
     },
     "MX-NO": {
       "name": "Sonora y Chihuahua (Barranca del Cobre)",
@@ -1075,7 +1075,7 @@
         32.8
       ],
       "maxzoom": 12,
-      "maxMB": 90
+      "maxMB": 40
     },
     "MX-NE": {
       "name": "Coahuila, Nuevo León y Tamaulipas (Monterrey)",
@@ -1087,7 +1087,7 @@
         29.9
       ],
       "maxzoom": 12,
-      "maxMB": 90
+      "maxMB": 40
     },
     "MX-PAC": {
       "name": "Sinaloa, Durango y Nayarit (Mazatlán)",
@@ -1099,7 +1099,7 @@
         26.0
       ],
       "maxzoom": 12,
-      "maxMB": 90
+      "maxMB": 20
     },
     "MX-CEN": {
       "name": "Centro (Ciudad de México, Guadalajara, Guanajuato, Puebla)",
@@ -1111,7 +1111,7 @@
         22.0
       ],
       "maxzoom": 12,
-      "maxMB": 90
+      "maxMB": 65
     },
     "MX-SUR": {
       "name": "Guerrero, Oaxaca y Chiapas",
@@ -1123,7 +1123,7 @@
         17.9
       ],
       "maxzoom": 12,
-      "maxMB": 90
+      "maxMB": 30
     },
     "MX-GOL": {
       "name": "Veracruz y Tabasco (golfo de México)",
@@ -1135,7 +1135,7 @@
         22.5
       ],
       "maxzoom": 12,
-      "maxMB": 90
+      "maxMB": 35
     },
     "MX-YUC": {
       "name": "Península de Yucatán (Mérida, Cancún, Bacalar)",
@@ -1147,7 +1147,7 @@
         21.7
       ],
       "maxzoom": 13,
-      "maxMB": 90
+      "maxMB": 30
     }
   }
 }
