@@ -16,6 +16,7 @@ export const EMERGENCY = {
   ...Object.fromEntries(['ES', 'FR', 'PT', 'IT', 'SI', 'HR', 'BG', 'GR'].map(c => [c, {g: '112', src: EU}])),
   US: {g: '911', src: {name: 'FCC, The Nation’s 911 System', url: 'https://www.fcc.gov/node/25869'}}, // i18n: no
   CA: {g: '911', src: {name: 'CRTC, 9-1-1 services', url: 'https://crtc.gc.ca/eng/phone/911/'}}, // i18n: no
+  MX: {g: '911', gd: '088', src: MAEC('Mexico')}, // i18n: no (nombre del país en la URL del MAEC)
   AD: {p: '110', a: '116', f: '118', m: '112', src: MAEC('Andorra')}, // i18n: no (nombre del país en la URL del MAEC)
   MA: {p: '190', f: '150', gd: '177', src: MAEC('Marruecos')}, // i18n: no (nombre del país en la URL del MAEC)
   MR: {p: '117', a: '101', f: '118', gd: '116', src: MAEC('Mauritania')}, // i18n: no (nombre del país en la URL del MAEC)
