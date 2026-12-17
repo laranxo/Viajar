@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {emergency, retText, okText, retStatus, hoursLeft, TIPS} from '../js/retplan.js';
 import {t, has} from '../js/i18n.js';
 
-test('teléfonos de emergencia con fuente en los 23 países: 911 en EE. UU. y Canadá, 112 en la UE, los de cada país en el resto', () => {
+test('teléfonos de emergencia con fuente en los 26 países: 911 en EE. UU. y Canadá, 112 en la UE, 999 en el Reino Unido, los de cada país en el resto', () => {
   assert.equal(emergency('US').num, '911');
   assert.match(emergency('CA').src.url, /crtc\.gc\.ca/);
   assert.equal(emergency('ES').num, '112');
@@ -16,6 +16,9 @@ test('teléfonos de emergencia con fuente en los 23 países: 911 en EE. UU. y Ca
   assert.match(ma.src.url, /exteriores\.gob\.es.*Marruecos/);
   assert.equal(emergency('RS').num, '112');
   assert.equal(emergency('TR').list.length, 1);
+  assert.equal(emergency('GB').num, '999');
+  assert.equal(emergency('AT').num, '112');
+  assert.deepEqual(emergency('CH').list.map(x => x.num), ['112', '117', '144', '118']);
   assert.equal(emergency('ZZ'), null);
   const db = JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url)));
   for (const cc of Object.keys(db.countries)) {

@@ -405,13 +405,18 @@ try {
     assert.match(await page.textContent('main'), /755 XOF/);
   });
 
-  await ok('Países agrupados por región: Turquía con aviso de antigüedad, HGS y MAEC', async () => {
+  await ok('Países agrupados por región: Turquía con aviso de antigüedad, HGS y MAEC; Reino Unido por la izquierda y con ETA; tasa suiza de pesados', async () => {
     await go('paises');
     const groups = await page.$$eval('select[data-ch=country] optgroup', g => g.map(x => x.label));
-    assert.deepEqual(groups.slice(0, 5), ['Salida (España, Francia, Portugal, Andorra)', 'Norte de África', 'Unión Europea', 'Balcanes (fuera de la UE)', 'Turquía']);
+    assert.deepEqual(groups.slice(0, 6), ['Salida (España, Francia, Portugal, Andorra)', 'Norte de África', 'Unión Europea', 'Resto de Europa (Reino Unido y Suiza)', 'Balcanes (fuera de la UE)', 'Turquía']);
     await page.selectOption('select[data-ch=country]', 'TR'); await page.waitForTimeout(300);
     const t = await page.textContent('main');
     assert.match(t, /Antigüedad máxima/); assert.match(t, /HGS/); assert.match(t, /MAEC/);
+    await page.selectOption('select[data-ch=country]', 'GB'); await page.waitForTimeout(300);
+    const gb = await page.textContent('main');
+    assert.match(gb, /IZQUIERDA/); assert.match(gb, /ETA/); assert.match(gb, /el DNI ya no vale/);
+    await page.selectOption('select[data-ch=country]', 'CH'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /PSVA/, 'Suiza: tasa de pesados');
   });
 
   await ok('seguridad MAEC en Países con fecha y enlace', async () => {
@@ -687,7 +692,7 @@ try {
     await page.click('[data-act=mapDel][data-set=relief][data-c=MA-N]'); await page.waitForTimeout(500);
     // mapa ligero: misma fila, por orden alfabético del idioma y con «en tu ruta»
     const zs = await page.$$eval('#zones li.mz > b', b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
-    assert.deepEqual(zs.slice(0, 3), ['Albania', 'Argelia', 'Bosnia y Herzegovina']); assert.ok(zs.includes('Marruecos en tu ruta'));
+    assert.deepEqual(zs.slice(0, 3), ['Albania', 'Argelia', 'Austria']); assert.ok(zs.includes('Marruecos en tu ruta'));
     assert.deepEqual(await page.$$eval('main h2', h => h.map(x => x.textContent.match(/Mapa \S+ sin conexión/)?.[0]).filter(Boolean)), ['Mapa detallado sin conexión', 'Mapa ligero sin conexión']);
     // en inglés, otro orden (en un móvil aparte, para no tocar el idioma del resto de pruebas)
     const ctx = await browser.newContext({viewport: {width: 360, height: 740}, serviceWorkers: 'block', locale: 'en-GB'}), p = await ctx.newPage();
@@ -697,7 +702,7 @@ try {
     await p.evaluate(async url => { const {S, save} = await import('./js/model.js'); S.settings.mapsUrl = url + 'resolve/main'; await save(); }, HF0);
     await p.goto(URL0 + '#mapa'); await p.waitForSelector('#ownmaps details.grp', {state: 'attached'});
     assert.deepEqual(await p.$$eval('#ownmaps details.grp summary b', b => b.map(x => x.textContent)), ['Algeria', 'Andorra', 'Morocco']);
-    assert.deepEqual((await p.$$eval('#zones li.mz > b', b => b.map(x => x.firstChild.textContent.trim()))).slice(0, 3), ['Albania', 'Algeria', 'Bosnia & Herzegovina'], 'el mapa ligero, también');
+    assert.deepEqual((await p.$$eval('#zones li.mz > b', b => b.map(x => x.firstChild.textContent.trim()))).slice(0, 3), ['Albania', 'Algeria', 'Austria'], 'el mapa ligero, también');
     await ctx.close();
     assert.deepEqual(errors, []);
   });
