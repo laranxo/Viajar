@@ -38,7 +38,7 @@ const MAPS = {'MA-N': await readFile(join(ROOT, 'tests/fixtures/MA-N.pmtiles'))}
 // el relieve va en otro repositorio de datos (/relieve/…), con el mismo formato de índice
 const SHADE = {'MA-N': await readFile(join(ROOT, 'tests/fixtures/relieve-MA-N.pmtiles'))};
 const SHADE_INDEX = JSON.stringify({generated: '2026-01-01', source: 'Prueba', license: 'Copernicus DEM (prueba)', countries: {'MA-N': {name: 'Marruecos norte (prueba)', country: 'MA', file: 'MA-N.pmtiles', bytes: SHADE['MA-N'].length, maxzoom: 6, bbox: [-10, 30.9, -0.9, 36]}}});
-const MAP_INDEX = JSON.stringify({build: '20260101', generated: '2026-01-01', source: 'Prueba', license: 'ODbL', countries: {'MA-N': {name: 'Marruecos norte (prueba)', country: 'MA', file: 'MA-N.pmtiles', bytes: MAPS['MA-N'].length, maxzoom: 6, bbox: [-10, 30.9, -0.9, 36]}, AD: {name: 'Andorra (prueba)', country: 'AD', file: 'AD.pmtiles', bytes: 6655494, maxzoom: 14, bbox: [1.4, 42.4, 1.8, 42.7]}}});
+const MAP_INDEX = JSON.stringify({build: '20260101', generated: '2026-01-01', source: 'Prueba', license: 'ODbL', countries: {'MA-N': {name: 'Marruecos norte (prueba)', country: 'MA', file: 'MA-N.pmtiles', bytes: MAPS['MA-N'].length, maxzoom: 6, bbox: [-10, 30.9, -0.9, 36]}, AD: {name: 'Andorra (prueba)', country: 'AD', file: 'AD.pmtiles', bytes: 6655494, maxzoom: 14, bbox: [1.4, 42.4, 1.8, 42.7]}, 'DZ-HO': {name: 'Hoggar (prueba)', country: 'DZ', file: 'DZ-HO.pmtiles', bytes: 2e6, maxzoom: 8, bbox: [0.9, 18.9, 12, 26.2]}}});
 const HITS = {resolve: 0, cdn: 0};
 const hf = createServer((req, res) => {
   const cors = {'Access-Control-Allow-Origin': '*'}, path = new URL(req.url, 'http://x').pathname;
@@ -653,13 +653,14 @@ try {
     assert.deepEqual(errors, []);
   });
 
-  await ok('mapa propio por países: los de tu ruta primero y abiertos, se pliegan, se recuerda y la fila no se amontona', async () => {
+  await ok('mapa propio por países: por orden alfabético del idioma, los de tu ruta abiertos, se pliegan, se recuerda y la fila no se amontona', async () => {
     await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url + 'resolve/main'; S.settings.reliefUrl = url + 'relieve/resolve/main'; }, HF0);
     await go('panel'); await go('mapa'); await page.waitForTimeout(1500);
     const sums = () => page.$$eval('#ownmaps .mcty', g => g.map(d => [d.querySelector('summary').textContent.replace(/\s+/g, ' ').trim(), d.querySelector('details').open]));
     let g = await sums();
-    assert.match(g[0][0], /^Marruecos en tu ruta/, 'el país de la ruta sale primero'); assert.equal(g[0][1], true, 'y abierto');
-    assert.match(g[1][0], /^Andorra 7 MB$/, 'con una sola zona no dice «1 zonas»'); assert.equal(g[1][1], false, 'el que no está en la ruta, plegado');
+    assert.deepEqual(g.map(x => x[0].split(' ')[0]), ['Andorra', 'Argelia', 'Marruecos'], 'por orden alfabético en el idioma de la app');
+    assert.match(g[0][0], /^Andorra 7 MB$/, 'con una sola zona no dice «1 zonas»'); assert.equal(g[0][1], false, 'el que no está en la ruta, plegado');
+    assert.match(g[2][0], /^Marruecos en tu ruta/, 'el país de la ruta, marcado'); assert.equal(g[2][1], true, 'y abierto');
     assert.ok(await page.isVisible('[data-set=maps][data-c=MA-N]')); assert.ok(!await page.isVisible('[data-act=mapGet][data-set=maps][data-c=AD]'));
     // fila: botones apilados a la derecha y lo que abarca debajo, a todo el ancho
     const box = s => page.locator(`#ownmaps li.mz:has([data-c=MA-N]) ${s}`).boundingBox();
@@ -670,9 +671,18 @@ try {
     await page.click('#ownmaps summary[data-k=MA]'); await page.click('#ownmaps summary[data-k=AD]');
     await go('panel'); await go('mapa'); await page.waitForTimeout(1500);
     g = await sums();
-    assert.deepEqual(g.map(x => x[1]), [false, true], 'al volver a la pantalla, cada país sigue como lo dejaste');
+    assert.deepEqual(g.map(x => x[1]), [true, false, false], 'al volver a la pantalla, cada país sigue como lo dejaste');
     assert.ok(await page.isVisible('[data-act=mapGet][data-set=maps][data-c=AD]'));
     await page.click('#ownmaps summary[data-k=MA]'); await page.waitForTimeout(200);
+    // en inglés, otro orden (en un móvil aparte, para no tocar el idioma del resto de pruebas)
+    const ctx = await browser.newContext({viewport: {width: 360, height: 740}, serviceWorkers: 'block', locale: 'en-GB'}), p = await ctx.newPage();
+    await p.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0), r => r.abort());
+    p.on('pageerror', e => errors.push(e.message));
+    await p.goto(URL0 + '#panel'); await p.waitForTimeout(500);
+    await p.evaluate(async url => { const {S, save} = await import('./js/model.js'); S.settings.mapsUrl = url + 'resolve/main'; await save(); }, HF0);
+    await p.goto(URL0 + '#mapa'); await p.waitForSelector('#ownmaps .mcty', {state: 'attached'});
+    assert.deepEqual(await p.$$eval('#ownmaps .mcty summary b', b => b.map(x => x.textContent)), ['Algeria', 'Andorra', 'Morocco']);
+    await ctx.close();
     assert.deepEqual(errors, []);
   });
 

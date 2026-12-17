@@ -1,7 +1,7 @@
 // Mapa con capas a elegir, buscador de lugares, planificador por paradas y GPX para OsmAnd.
 // Fondos, búsqueda y rutas necesitan conexión; lo demás funciona sin ella.
 import {html} from '../html.js';
-import {t, has} from '../i18n.js';
+import {t, has, locale} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, DB, scn, journal, cname, allPlaces, place, save} from '../model.js';
@@ -290,8 +290,9 @@ async function fillMaps() {
   const mine = await savedMaps(), shaded = rel ? await savedMaps('relief') : [], visited = compute(scn()).visited;
   const groups = {};
   for (const [c, m] of Object.entries(idx.countries)) (groups[m.country || c] ||= []).push([c, m]);
-  const ctys = Object.keys(groups).map(k => ({k, name: cname(k), route: visited.includes(k), zones: groups[k].sort((a, b) => a[1].name.localeCompare(b[1].name))}))
-    .sort((a, b) => b.route - a.route || a.name.localeCompare(b.name)); // primero los de tu ruta
+  const abc = new Intl.Collator(locale()).compare; // países y zonas por orden alfabético en el idioma de la app
+  const ctys = Object.keys(groups).map(k => ({k, name: cname(k), route: visited.includes(k), zones: groups[k].sort((a, b) => abc(a[1].name, b[1].name))}))
+    .sort((a, b) => abc(a.name, b.name));
   box.innerHTML = String(html`${ctys.map(({k, name, route, zones}) => {
     const open = S.settings.folds?.[foldKey(k)] ?? route, got = zones.filter(([c]) => mine.includes(c)).length;
     const info = [zones.length > 1 ? t('map.own.zones', {n: zones.length}) : '', t('map.own.mb', {mb: fmt(zones.reduce((s, [, m]) => s + m.bytes, 0) / 1e6)}), got ? t('map.own.got', {n: got}) : ''].filter(Boolean).join(' · ');

@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.182.0 · 2026-12-17
-- Mapa › Mapa propio sin conexión: las zonas van agrupadas por país, que se pliega y despliega tocando su nombre (los de tu ruta salen primero y abiertos), con cuántas zonas tiene, lo que ocupan y cuántas has descargado. En cada zona los botones van uno encima de otro y lo que abarca va debajo, a todo el ancho, para que no se amontone en pantallas pequeñas. (PR 110)
+- Mapa › Mapa propio sin conexión: las zonas van agrupadas por país, que se pliega y despliega tocando su nombre (por orden alfabético en el idioma de la app; los de tu ruta salen abiertos), con cuántas zonas tiene, lo que ocupan y cuántas has descargado. En cada zona los botones van uno encima de otro y lo que abarca va debajo, a todo el ancho, para que no se amontone en pantallas pequeñas. (PR 110)
 
 ## 2.179.0 · 2026-12-17
 - En ruta, en EE. UU. y Canadá: debajo del viento salen los avisos oficiales en vigor donde estás y hasta 150 km por delante (bandera roja por riesgo de incendio, crecidas, nieve, calor, tormentas…) del NWS y de Environment Canada, y los incendios forestales activos a menos de 50 km de los próximos 300 km de ruta (NIFC), con su tamaño y cuánto está contenido. En rojo, un aviso grave o un incendio a menos de 10 km. Se renuevan solos con conexión y quedan guardados. (PR 108)
