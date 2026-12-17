@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.181.0 · 2026-12-17
+- Versión gratis y Xeito Pro preparadas, con Pro apagada: hoy todo sigue abierto y no cambia nada al usarla. Cuando se active, la versión gratis tendrá 2 escenarios, 1 vehículo propio y 1 perfil, y exportar a Excel será de Pro. Lo que ya tengas no se quita nunca, y el uso sin conexión, los mapas, sincronizar y las copias seguirán gratis. (PR 109)
+- Ajustes › ☕ Apoya: sale el código anónimo de este móvil, con «Copiar». Un código Pro vale en un solo móvil; si cambias de móvil, el autor te hace uno nuevo y el anterior deja de valer la próxima vez que se abra con conexión. (PR 109)
+- Ajustes › 🔑 Administrador, solo en el móvil del autor (con su clave): ver la app como usuario gratis o Pro, crear códigos de apoyo, regalar Pro a un móvil y anular el anterior. (PR 109)
+
 ## 2.178.0 · 2026-12-17
 - Estados Unidos, país nuevo: ESTA (40 USD, 90 días), importación temporal del vehículo hasta un año, seguro (la Carta Verde no vale), gasóleo y gasolina por litro, peajes por matrícula, camping y acampada libre gratis en tierras del BLM, comida, seguridad del MAEC, pase de parques nacionales (250 USD), aviso de huracanes y clima de 18 ciudades, cada dato con su fuente. (PR 107)
 - Se llega en barco Ro-Ro desde el norte de Europa: la ficha del país dice lo que cuesta (unos 59 € por m³ hasta Baltimore) y hay una ruta base de costa a costa que empieza y acaba en Baltimore. (PR 107)
