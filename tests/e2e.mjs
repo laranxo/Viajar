@@ -461,6 +461,9 @@ try {
       await p.route(u => !u.href.startsWith(URL0), r => r.abort());
       p.on('pageerror', e => errors.push(e.message));
       await p.addInitScript(() => new MutationObserver(() => document.querySelectorAll('main .fold-h:not(.fold-open) > .fold-b').forEach(b => b.click())).observe(document, {childList: true, subtree: true}));
+      // Medidas con una letra como la de los móviles (Roboto en Android): Inter si está o, en GitHub, Liberation Sans, que
+      // instala Playwright; sin esto, Chromium de Ubuntu cae en DejaVu Sans, bastante más ancha que la de cualquier móvil
+      await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), {textContent: 'html,body{font-family:Inter,Roboto,"Liberation Sans",Arial,sans-serif!important}'}))));
       await p.goto(URL0 + '#ajustes'); await p.waitForTimeout(400);
       // el peor caso: con acierto y fallo (fechas en las dos celdas) y los cuatro estados: funciona, aviso, falla y sin probar
       await p.evaluate(async () => {
