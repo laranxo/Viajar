@@ -12,6 +12,10 @@ on:
         description: 'Subir a Hugging Face (desmárcalo para solo medir cuánto ocupa cada zona)'
         type: boolean
         default: true
+      zonas:
+        description: 'Solo estas zonas, separadas por comas; vale el principio del nombre («US-» = todas las de EE. UU.). Solo para medir: publicar borra las que falten'
+        type: string
+        default: ''
   push:
     branches: [main]
     paths: ['tools/mapas.json', 'tools/relieve.json', 'tools/relieve.py', '.github/workflows/relieve.yml']
@@ -33,7 +37,13 @@ jobs:
         run: python -m pip install --quiet pmtiles 'huggingface_hub[hf_xet]'
       - name: Sombreado por zona
         # las hojas de 1° se guardan en el disco temporal y se reutilizan entre zonas que se solapan
-        run: python tools/relieve.py --out relieve --cache "$RUNNER_TEMP/dem" && cat relieve/index.json
+        env:
+          ZONAS: ${{ inputs.zonas }}
+          PUBLICAR: ${{ github.event_name != 'workflow_dispatch' || inputs.publicar }}
+        run: |
+          # publicar con solo unas zonas borraría en Hugging Face todas las demás
+          [ -z "$ZONAS" ] || [ "$PUBLICAR" != true ] || { echo "Con «zonas» hay que desmarcar «publicar»"; exit 1; }
+          python tools/relieve.py --out relieve --cache "$RUNNER_TEMP/dem" ${ZONAS:+--zones "$ZONAS"} && cat relieve/index.json
       - name: Publicar en Hugging Face
         # en un push no hay inputs: publica siempre (en las expresiones de Actions null == false, ver mapas.yml)
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.publicar }}

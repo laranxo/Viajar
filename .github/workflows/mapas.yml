@@ -12,6 +12,10 @@ on:
         description: 'Subir a Hugging Face (desmárcalo para solo medir cuánto ocupa cada zona)'
         type: boolean
         default: true
+      zonas:
+        description: 'Solo estas zonas, separadas por comas; vale el principio del nombre («US-» = todas las de EE. UU.). Solo para medir: publicar borra las que falten'
+        type: string
+        default: ''
   push:
     branches: [main]
     paths: ['tools/mapas.json', '.github/workflows/mapas.yml']
@@ -39,12 +43,17 @@ jobs:
           done
           echo "No hay copias recientes del mapa base"; exit 1
       - name: Recortar por país
+        env:
+          ZONAS: ${{ inputs.zonas }}
+          PUBLICAR: ${{ github.event_name != 'workflow_dispatch' || inputs.publicar }}
         run: |
+          # publicar con solo unas zonas borraría en Hugging Face todas las demás
+          [ -z "$ZONAS" ] || [ "$PUBLICAR" != true ] || { echo "Con «zonas» hay que desmarcar «publicar»"; exit 1; }
           mkdir -p maps && rm -f maps/*.pmtiles
           cfg=tools/mapas.json
           maxz=$(jq .maxzoom $cfg); minz=$(jq .minzoom $cfg)
           echo '{}' > /tmp/out.json
-          for c in $(jq -r '.countries | keys[]' $cfg); do
+          for c in $(jq -r --arg z "$ZONAS" '.countries | keys[] | select(. as $k | $z == "" or ($z | split(",") | any(. as $p | $k | startswith($p))))' $cfg); do
             bbox=$(jq -r --arg c "$c" '.countries[$c].bbox | join(",")' $cfg)
             top=$(jq -r --arg c "$c" --argjson d "$maxz" '.countries[$c].maxzoom // $d' $cfg)
             lim=$(( $(jq -r --arg c "$c" --argjson d "$(jq .maxMB $cfg)" '.countries[$c].maxMB // $d' $cfg) * 1000000 ))

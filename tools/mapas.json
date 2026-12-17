@@ -548,6 +548,258 @@
       ],
       "maxzoom": 10,
       "maxMB": 55
+    },
+    "US-PNO": {
+      "name": "EE. UU. Pacífico noroeste (Washington, Oregón; Seattle, Portland)",
+      "country": "US",
+      "bbox": [
+        -124.9,
+        41.9,
+        -116.4,
+        49.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-CAN": {
+      "name": "California norte (San Francisco, Sacramento, Sierra Nevada, Tahoe, Yosemite)",
+      "country": "US",
+      "bbox": [
+        -124.5,
+        36.5,
+        -119.5,
+        42.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-CAS": {
+      "name": "California sur (Los Ángeles, San Diego, Mojave, Death Valley)",
+      "country": "US",
+      "bbox": [
+        -121.0,
+        32.5,
+        -114.1,
+        36.6
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-NV": {
+      "name": "Nevada y Utah (Reno, Las Vegas, Salt Lake City, Moab, Zion)",
+      "country": "US",
+      "bbox": [
+        -120.1,
+        35.0,
+        -109.0,
+        42.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-AZ": {
+      "name": "Arizona y Nuevo México (Gran Cañón, Phoenix, Tucson, Albuquerque, Santa Fe)",
+      "country": "US",
+      "bbox": [
+        -114.9,
+        31.3,
+        -103.0,
+        37.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-RM": {
+      "name": "Montañas Rocosas norte (Idaho, Montana, Wyoming; Yellowstone, Glacier)",
+      "country": "US",
+      "bbox": [
+        -117.3,
+        41.0,
+        -104.0,
+        49.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-CO": {
+      "name": "Colorado (Denver, Rocosas del sur)",
+      "country": "US",
+      "bbox": [
+        -109.1,
+        36.9,
+        -102.0,
+        41.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-GPN": {
+      "name": "Grandes Llanuras norte (Dakotas, Nebraska; Black Hills)",
+      "country": "US",
+      "bbox": [
+        -104.1,
+        40.0,
+        -95.3,
+        49.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-GPS": {
+      "name": "Grandes Llanuras sur (Kansas, Oklahoma)",
+      "country": "US",
+      "bbox": [
+        -102.1,
+        33.6,
+        -94.4,
+        40.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-TXO": {
+      "name": "Texas oeste (El Paso, Big Bend, Amarillo)",
+      "country": "US",
+      "bbox": [
+        -106.7,
+        28.9,
+        -99.0,
+        36.6
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-TXE": {
+      "name": "Texas este (Dallas, Houston, San Antonio, Austin, Laredo)",
+      "country": "US",
+      "bbox": [
+        -100.0,
+        25.8,
+        -93.5,
+        33.9
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-SC": {
+      "name": "Sur central (Luisiana, Arkansas, Misisipi; Nueva Orleans, Memphis)",
+      "country": "US",
+      "bbox": [
+        -94.7,
+        28.9,
+        -88.0,
+        36.6
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-MWN": {
+      "name": "Medio Oeste norte (Minnesota, Wisconsin, Iowa)",
+      "country": "US",
+      "bbox": [
+        -97.3,
+        40.3,
+        -86.2,
+        49.4
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-MWS": {
+      "name": "Medio Oeste sur (Misuri, Illinois, Indiana, Kentucky; Chicago, San Luis)",
+      "country": "US",
+      "bbox": [
+        -95.8,
+        35.9,
+        -84.7,
+        42.6
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-GL": {
+      "name": "Grandes Lagos (Míchigan, Ohio; Detroit, Cleveland)",
+      "country": "US",
+      "bbox": [
+        -90.5,
+        38.3,
+        -80.5,
+        48.3
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-SE": {
+      "name": "Sureste (Tennessee, Alabama, Georgia, Carolinas; Atlanta, Nashville)",
+      "country": "US",
+      "bbox": [
+        -88.5,
+        30.2,
+        -75.4,
+        36.7
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-FL": {
+      "name": "Florida (Miami, Orlando, Cayos)",
+      "country": "US",
+      "bbox": [
+        -87.7,
+        24.4,
+        -79.9,
+        31.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-ATM": {
+      "name": "Atlántico medio (Virginia, Maryland, Washington D. C., Pensilvania, Nueva Jersey; puerto de Baltimore)",
+      "country": "US",
+      "bbox": [
+        -83.7,
+        36.5,
+        -73.9,
+        42.3
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-NE": {
+      "name": "Nueva York y Nueva Inglaterra (Nueva York, Boston, Maine)",
+      "country": "US",
+      "bbox": [
+        -80.0,
+        40.4,
+        -66.9,
+        47.5
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-AK": {
+      "name": "Alaska (Anchorage, Fairbanks, Dalton Highway, Prudhoe Bay)",
+      "country": "US",
+      "bbox": [
+        -169.0,
+        51.2,
+        -129.9,
+        71.5
+      ],
+      "maxzoom": 11,
+      "maxMB": 90
+    },
+    "US-HI": {
+      "name": "Hawái",
+      "country": "US",
+      "bbox": [
+        -160.3,
+        18.8,
+        -154.7,
+        22.3
+      ],
+      "maxzoom": 13,
+      "maxMB": 90
     }
   }
 }
