@@ -656,10 +656,10 @@ try {
     assert.deepEqual(errors, []);
   });
 
-  await ok('mapa propio por países: por orden alfabético del idioma, los de tu ruta abiertos, se pliegan, se recuerda y la fila no se amontona', async () => {
+  await ok('mapas sin conexión: el detallado por países (orden del idioma, los de tu ruta abiertos, se pliegan y se recuerda), «Descargar las de mi ruta», la misma fila en el ligero y nombres paralelos', async () => {
     await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url + 'resolve/main'; S.settings.reliefUrl = url + 'relieve/resolve/main'; }, HF0);
     await go('panel'); await go('mapa'); await page.waitForTimeout(1500);
-    const sums = () => page.$$eval('#ownmaps .mcty', g => g.map(d => [d.querySelector('summary').textContent.replace(/\s+/g, ' ').trim(), d.querySelector('details').open]));
+    const sums = () => page.$$eval('#ownmaps details.grp', g => g.map(d => [d.querySelector('summary').textContent.replace(/\s+/g, ' ').trim(), d.open]));
     let g = await sums();
     assert.deepEqual(g.map(x => x[0].split(' ')[0]), ['Andorra', 'Argelia', 'Marruecos'], 'por orden alfabético en el idioma de la app');
     assert.match(g[0][0], /^Andorra 7 MB$/, 'con una sola zona no dice «1 zonas»'); assert.equal(g[0][1], false, 'el que no está en la ruta, plegado');
@@ -671,21 +671,55 @@ try {
     assert.ok(btns.x > name.x + name.width - 1, 'botones a la derecha del nombre');
     assert.ok(rel.y >= maps.y + maps.height - 1 && Math.abs(rel.x - maps.x) < 2, 'Relieve debajo de Descargar');
     assert.ok(where.y >= btns.y + btns.height - 1 && where.width > name.width, 'lo que abarca va debajo y más ancho que el nombre');
-    await page.click('#ownmaps summary[data-k=MA]'); await page.click('#ownmaps summary[data-k=AD]');
+    await page.click('#ownmaps summary[data-k="mapa.propio.MA"]'); await page.click('#ownmaps summary[data-k="mapa.propio.AD"]');
     await go('panel'); await go('mapa'); await page.waitForTimeout(1500);
     g = await sums();
     assert.deepEqual(g.map(x => x[1]), [true, false, false], 'al volver a la pantalla, cada país sigue como lo dejaste');
     assert.ok(await page.isVisible('[data-act=mapGet][data-set=maps][data-c=AD]'));
-    await page.click('#ownmaps summary[data-k=MA]'); await page.waitForTimeout(200);
+    await page.click('#ownmaps summary[data-k="mapa.propio.MA"]'); await page.waitForTimeout(200);
+    // «Descargar las de mi ruta»: baja de una vez el mapa y el relieve que faltan de los países de la ruta (aquí, el relieve de Marruecos norte)
+    assert.match(await page.textContent('[data-act=mapsRoute]'), /^Descargar las de mi ruta · [\d,]+ MB$/);
+    await page.click('[data-act=mapsRoute]');
+    await page.waitForSelector('[data-act=mapDel][data-set=relief][data-c=MA-N]', {timeout: 30000});
+    assert.match(await page.textContent('#toast'), /Descargado: Marruecos norte/);
+    await page.waitForFunction(() => document.querySelector('[data-act=mapsRoute]').textContent === 'Las zonas de tu ruta ya están descargadas'); assert.ok(await page.isDisabled('[data-act=mapsRoute]'));
+    assert.match(await page.textContent('#ownmaps summary[data-k="mapa.propio.MA"]'), /✓ 1 descargadas/);
+    await page.click('[data-act=mapDel][data-set=relief][data-c=MA-N]'); await page.waitForTimeout(500);
+    // mapa ligero: misma fila, por orden alfabético del idioma y con «en tu ruta»
+    const zs = await page.$$eval('#zones li.mz > b', b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
+    assert.deepEqual(zs.slice(0, 3), ['Albania', 'Argelia', 'Bosnia y Herzegovina']); assert.ok(zs.includes('Marruecos en tu ruta'));
+    assert.deepEqual(await page.$$eval('main h2', h => h.map(x => x.textContent.match(/Mapa \S+ sin conexión/)?.[0]).filter(Boolean)), ['Mapa detallado sin conexión', 'Mapa ligero sin conexión']);
     // en inglés, otro orden (en un móvil aparte, para no tocar el idioma del resto de pruebas)
     const ctx = await browser.newContext({viewport: {width: 360, height: 740}, serviceWorkers: 'block', locale: 'en-GB'}), p = await ctx.newPage();
     await p.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0), r => r.abort());
     p.on('pageerror', e => errors.push(e.message));
     await p.goto(URL0 + '#panel'); await p.waitForTimeout(500);
     await p.evaluate(async url => { const {S, save} = await import('./js/model.js'); S.settings.mapsUrl = url + 'resolve/main'; await save(); }, HF0);
-    await p.goto(URL0 + '#mapa'); await p.waitForSelector('#ownmaps .mcty', {state: 'attached'});
-    assert.deepEqual(await p.$$eval('#ownmaps .mcty summary b', b => b.map(x => x.textContent)), ['Algeria', 'Andorra', 'Morocco']);
+    await p.goto(URL0 + '#mapa'); await p.waitForSelector('#ownmaps details.grp', {state: 'attached'});
+    assert.deepEqual(await p.$$eval('#ownmaps details.grp summary b', b => b.map(x => x.textContent)), ['Algeria', 'Andorra', 'Morocco']);
+    assert.deepEqual((await p.$$eval('#zones li.mz > b', b => b.map(x => x.firstChild.textContent.trim()))).slice(0, 3), ['Albania', 'Algeria', 'Bosnia & Herzegovina'], 'el mapa ligero, también');
     await ctx.close();
+    assert.deepEqual(errors, []);
+  });
+
+  await ok('listas por país plegables: pendientes y desactualizados en Fuentes y datos, y las fuentes del presupuesto', async () => {
+    await go('datos');
+    const groups = sel => page.$$eval(sel, g => g.map(d => d.querySelector('summary b').textContent));
+    for (const id of ['datos.pendientes', 'datos.viejos']) {
+      const names = await groups(`main details.grp:has(summary[data-k^="${id}."])`);
+      if (!names.length) continue; // sin datos de ese tipo, «Ninguno»
+      const rest = names[0] === 'General' ? names.slice(1) : names;
+      assert.deepEqual(rest, [...rest].sort(new Intl.Collator('es').compare), `${id}: países por orden alfabético`);
+      assert.equal(await page.$$eval(`main summary[data-k^="${id}."]`, s => s.filter(x => x.parentElement.open).length), 0, 'empiezan plegados');
+    }
+    await go('presupuesto');
+    const src = await groups('main details.grp:has(summary[data-k^="fuentes.presupuesto.fuentes."])');
+    assert.ok(src.includes('Marruecos'), `fuentes por país: ${src}`);
+    const first = 'main summary[data-k="fuentes.presupuesto.fuentes.MA"]';
+    await page.$eval(first, el => el.click()); await page.waitForTimeout(200);
+    assert.ok(await page.$eval(first, el => el.parentElement.open), 'se despliega');
+    assert.ok(await page.$eval(first, el => el.parentElement.querySelectorAll('tbody tr').length > 0), 'con sus datos');
+    await page.$eval(first, el => el.click()); await page.waitForTimeout(200);
     assert.deepEqual(errors, []);
   });
 
@@ -830,6 +864,8 @@ try {
     // al abrir con conexión se descargan solos; el servidor falla en la segunda parte: lo descargado se queda y se puede seguir
     failAfter = 1;
     await go('mapa');
+    // lo que hace la actualización al abrir con conexión (updateAll), sin depender de cuándo acabe la que empezó otra prueba al volver la red
+    await page.evaluate(async () => { const [{updateOsmSites}, {scn}, {render}] = await Promise.all(['online', 'model', 'events'].map(m => import(`./js/${m}.js`))); updateOsmSites(scn()).then(render); });
     assert.match(await page.textContent('main'), /Sitios útiles en la ruta/);
     await page.waitForSelector('[data-act=sitesGet]:has-text("Seguir descargando")', {timeout: 60000});
     assert.match(await page.textContent('main'), /Descarga a medias: 1 de \d+ partes \(OpenStreetMap: /);
