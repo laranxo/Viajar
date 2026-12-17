@@ -31,5 +31,5 @@ export async function loadZone(file) {
   if (hasCache()) { const r = await caches.match(file); if (r) return r.json(); }
   return null;
 }
-/** Zonas que toca la ruta (por países visitados; el Sáhara Occidental va con Marruecos). */
-export const routeZones = (index, visited) => index.filter(z => visited.includes(z.zone));
+/** Zonas que toca la ruta, por los países visitados; country(z) da el país de cada zona (mapa ligero: z.zone; mapa detallado: su country). */
+export const routeZones = (index, visited, country = z => z.zone) => index.filter(z => visited.includes(country(z)));

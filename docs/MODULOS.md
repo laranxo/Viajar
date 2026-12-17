@@ -82,6 +82,7 @@ aquí** en su grupo.
 | `js/meteo.js` | Previsión y viento en ruta con Open-Meteo (URL y lectura de respuestas). |
 | `js/alerts.js` | Avisos oficiales e incendios en EE. UU. y Canadá (URL y lectura de respuestas). |
 | `js/apoyo.js` | Códigos de apoyo y Pro firmados y comprobados en el móvil, sin servidor: qué funciones da cada uno, código del móvil, códigos anulados (`data/pro.json`) y modo administrador. |
+| `js/admin.js` | Herramientas del administrador sin servidor: usuarios (GoatCounter), códigos regalados, `data/pro.json` listo para publicar y peticiones de contenido a GitHub. |
 
 ## Red y mapas
 
@@ -108,6 +109,7 @@ aquí** en su grupo.
 | `js/sitesui.js` | Filtros, fichas y descarga de los sitios útiles (Mapa y En ruta). |
 | `js/catsui.js` | Ajustes › Partidas. |
 | `js/apoyoui.js` | Línea ☕ al pie, bloque de apoyo en Ajustes y gamas de colores. |
+| `js/adminui.js` | Bloque «🔑 Administrador» de Ajustes (solo en el móvil con la clave del autor). |
 | `js/fxcalc.js` | Calculadora de cambio y conversión al apuntar un gasto. |
 | `js/workshops.js` | Recambios y talleres por país: fichas de la base, propias y de OpenStreetMap. |
 

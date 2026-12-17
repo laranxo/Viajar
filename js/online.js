@@ -433,8 +433,15 @@ export async function fixExpenseRates(expenses = S.expenses) {
   return n;
 }
 
-/** Actualiza todo lo que necesita conexión al abrir la app o al pedirlo (manual): base, divisas, km de la ruta, gasolineras, sitios, cambio de los gastos y traza recorrida. Avisa de lo hecho, guarda y llama a done. */
-export async function updateAll(manual, done) {
+let updating = null;
+/** Actualiza todo con conexión (al abrir, al volver la red o con «Actualizar ahora»); si ya hay una en marcha, se espera a esa en vez de lanzar otra. */
+export function updateAll(manual, done) {
+  return (updating ??= runUpdate(manual, done).finally(() => { updating = null; }));
+}
+/** Promesa que se cumple cuando acaba la actualización en marcha (o al momento si no hay ninguna). */
+export const updateDone = () => updating || Promise.resolve();
+
+async function runUpdate(manual, done) {
   if (!navigator.onLine) { if (manual) toast(t('upd.offline')); return; }
   toast(t('upd.running'));
   await loadDB(true);

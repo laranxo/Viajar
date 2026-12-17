@@ -104,9 +104,10 @@ sale en español.
 
 ## `data/pro.json`
 
-Lista de códigos Pro anulados (`anulados`), por ejemplo al cambiar de móvil: el autor crea un código nuevo para el
-móvil nuevo y pone aquí el identificador del viejo (lo da Ajustes › Apoya en modo autor o `tools/apoyo.mjs`). La app
-la lee al abrir con conexión (`js/apoyo.js`). Como `data/` va por red primero, basta con publicarla, sin versión nueva.
+Configuración del administrador que la app lee al abrir con conexión (`js/apoyo.js`): `pro` (Pro para todos),
+`anulados` (códigos Pro anulados, por ejemplo al cambiar de móvil) y `aviso` (mensaje en el Panel, o `null`). Se
+prepara en Ajustes › Administrador (`js/admin.js`) o con `tools/apoyo.mjs --anula` y se publica editándolo en GitHub.
+Como `data/` va por red primero, llega sin versión nueva de la app.
 
 ## Mapas y relieve
 

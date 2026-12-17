@@ -8,6 +8,17 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.186.0 · 2026-12-17
+- Mapa: las dos secciones de mapas sin conexión se llaman ahora «Mapa detallado sin conexión» y «Mapa ligero sin conexión», y sus listas se ven igual: país por orden alfabético en el idioma de la app, «en tu ruta» y el botón a la derecha. (PR 116)
+- Mapa detallado sin conexión: «Descargar las de mi ruta», arriba de la lista, baja de una vez el mapa y el relieve que faltan de los países de tu ruta y dice cuánto ocupa. (PR 116)
+- Fuentes y datos (pendientes y desactualizados) y «¿De dónde sale cada dato?» en Presupuesto y Combustible: los datos van en bloques plegables por país, por orden alfabético; lo general (ferris, cambios y km) sigue arriba. (PR 116)
+- Si la actualización de datos ya está en marcha (al abrir o al volver la cobertura), no se lanza otra a la vez. (PR 116)
+
+## 2.185.0 · 2026-12-17
+- Ajustes › 🔑 Administrador, más herramientas (solo en el móvil del autor): usuarios de hoy, esta semana y este mes con GoatCounter; lista de los códigos regalados para copiarlos o anularlos; encender Xeito Pro para todos y poner un aviso en el Panel de todos sin publicar versión nueva (data/pro.json); pedir un país nuevo, una corrección o marcar un dato dudoso con una incidencia de GitHub ya rellena; fecha de los datos y los mapas, actualizar todo, conexiones y registro de errores. (PR 115)
+- Panel: si el administrador publica un aviso para todos (por ejemplo, una frontera cerrada), sale arriba del todo, en rojo si es grave, hasta su fecha. (PR 115)
+- Los enlaces que llevan a un bloque plegado de Ajustes, como Conexiones, ahora lo abren. (PR 115)
+
 ## 2.184.0 · 2026-12-17
 - La app, en alemán (Deutsch): elígelo en Ajustes › Idioma y apariencia, o sale solo si el móvil está en alemán. También van en alemán los datos de los 23 países (precios, normas, fronteras, fuentes, talleres…), la ayuda y la guía, y al importar gastos se reconocen las columnas en alemán (Datum, Betrag, Währung…). (PR 114)
 

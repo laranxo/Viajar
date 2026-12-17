@@ -12,6 +12,7 @@ import {planText} from '../share.js';
 import {on} from '../events.js';
 import {eur} from '../money.js';
 import {hasEngine} from '../vehicles.js';
+import {noticeBox} from '../apoyoui.js';
 
 /** «Con <vehículo> · consumo · depósito» (en bici, la velocidad media), con enlace a Vehículo. */
 function vehLine(V) {
@@ -24,7 +25,7 @@ export function view() {
   const sc = scn(); if (!sc) return html`<p>${t('sc.none')}</p>`;
   const R = compute(sc), lo = compute(sc, 'opt').total, hi = compute(sc, 'des').total;
   const budget = +S.settings.budget || 0, J = journal(), M = money(entriesOf(J.id), budget);
-  return html`<h1>${sc.name}</h1>
+  return html`${noticeBox()}<h1>${sc.name}</h1>
   <p class="small muted">${vehLine(S.vehicle)} ${hq('panel.cifras')}</p>
   ${S.vehicle.example ? html`<div class="warn info">${th('panel.example', {link: html`<a href="#vehiculo">${t('nav.tab.vehiculo')}</a>`})}</div>` : ''}
   <div class="kpis">
