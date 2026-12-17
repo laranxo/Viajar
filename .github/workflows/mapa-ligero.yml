@@ -1,0 +1,25 @@
+# Mapa ligero sin conexión de Andorra (y de cualquier país sin carreteras en Natural Earth), de OpenStreetMap por
+# Overpass (tools/mapa_ligero_osm.py). El contenedor de Claude no siempre llega a Overpass, así que corre aquí y sube
+# data/offline/ a la misma rama. Se lanza a mano (Actions › Mapa ligero › Run workflow) o al cambiar el script.
+name: Mapa ligero
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tools/mapa_ligero_osm.py', '.github/workflows/mapa-ligero.yml']
+permissions:
+  contents: write
+concurrency: mapa-ligero-${{ github.ref }}
+jobs:
+  osm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar de Overpass
+        run: python3 tools/mapa_ligero_osm.py data/offline
+      - name: Subir el resultado a la rama
+        run: |
+          git add data/offline
+          git diff --cached --quiet && { echo "Sin cambios"; exit 0; }
+          git -c user.name='github-actions[bot]' -c user.email='41898699+github-actions[bot]@users.noreply.github.com' commit -m 'Mapa ligero: zonas de OpenStreetMap'
+          git push

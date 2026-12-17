@@ -8,11 +8,14 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.190.0 · 2026-12-17
+## 2.192.0 · 2026-12-17
 - Países: Canadá y México, con su ficha completa y fuente en cada dato: entrada con pasaporte español (eTA de Canadá; en México hasta 180 días y derecho de no inmigrante), importación temporal del vehículo (en México, el permiso de Banjercito con su depósito; si pasa de 3,5 t solo en la frontera), seguro (la Carta Verde no vale; en México, seguro mexicano), gasóleo y gasolina, peajes, comida, camping, acampada libre, pase de parques de Canadá y seguridad del Ministerio de Exteriores. Sin red Iveco confirmada: sale con «Dato dudoso». (PR 121)
 - Dos rutas base nuevas: Canadá de costa a costa desde Halifax (adonde llega el barco Ro-Ro) hasta Vancouver por el Yukón, y México desde Los Ángeles por Baja California, el ferri La Paz–Mazatlán (con precio de 2026), las ciudades coloniales y el Yucatán, sin pasar por las zonas que Exteriores pide evitar. (PR 121)
 - 13 pasos fronterizos con Estados Unidos, temporada de invierno en Canadá y de huracanes en México, clima de 29 ciudades, teléfonos de emergencia de México (911 y 088) y enlace a los avisos del Servicio Meteorológico Nacional en En ruta. (PR 121)
 - Mapa detallado sin conexión: 15 zonas de Canadá y 9 de México (unos 1.000 MB en total, de 8 a 85 MB cada una), con relieve. Mapa ligero sin conexión: Canadá y México. (PR 121)
+
+## 2.190.0 · 2026-12-17
+- Mapa ligero sin conexión: ya está Andorra, con sus carreteras principales y poblaciones de OpenStreetMap (Natural Earth no tiene ninguna carretera suya). La lista y el mapa dicen su fuente y licencia (ODbL). (PR 118)
 
 ## 2.189.0 · 2026-12-17
 - Ajustes › Unidades: métricas o imperiales de EE. UU. Con imperiales, la app enseña millas, galones, libras, pies, °F, mph y millas por galón en todas las pantallas, la ayuda y el mapa (también la escala). Los campos para escribir siguen en km, litros, metros y kg, como dicen sus etiquetas. (PR 120)

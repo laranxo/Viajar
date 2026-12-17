@@ -334,5 +334,20 @@
   "bytes": 152299,
   "roads": 894,
   "towns": 187
+ },
+ {
+  "zone": "AD",
+  "name": "Andorra",
+  "bbox": [
+   1.42,
+   42.44,
+   1.74,
+   42.63
+  ],
+  "file": "data/offline/AD.json",
+  "bytes": 59531,
+  "roads": 1620,
+  "towns": 41,
+  "license": "ODbL · © colaboradores de OpenStreetMap"
  }
 ]
