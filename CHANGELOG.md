@@ -8,9 +8,12 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.183.0 · 2026-12-17
+## 2.185.0 · 2026-12-17
 - En ruta › Plan de regreso («Si no vuelvo»): pon hasta qué hora esperas tener cobertura, por dónde vas y la matrícula, y «Enviar plan» se lo manda a quien elijas con tu posición, el vehículo y a quién llamar si no das señales. En ruta cuenta las horas que faltan y avisa en rojo si se pasa; «Estoy bien» lo cierra. Debajo, los teléfonos de emergencia del país donde estás (los 23 países de la app: general, policía, ambulancia, bomberos, gendarmería…) con su fuente, y qué hacer si te quedas tirado. (PR 113)
 - Las horas de «De las…» en el viento y los avisos salen bien en inglés y francés. (PR 113)
+
+## 2.184.0 · 2026-12-17
+- La app, en alemán (Deutsch): elígelo en Ajustes › Idioma y apariencia, o sale solo si el móvil está en alemán. También van en alemán los datos de los 23 países (precios, normas, fronteras, fuentes, talleres…), la ayuda y la guía, y al importar gastos se reconocen las columnas en alemán (Datum, Betrag, Währung…). (PR 114)
 
 ## 2.182.0 · 2026-12-17
 - Mapa › Mapa propio sin conexión: las zonas van agrupadas por país, que se pliega y despliega tocando su nombre (por orden alfabético en el idioma de la app; los de tu ruta salen abiertos), con cuántas zonas tiene, lo que ocupan y cuántas has descargado. En cada zona los botones van uno encima de otro y lo que abarca va debajo, a todo el ancho, para que no se amontone en pantallas pequeñas. (PR 110)
