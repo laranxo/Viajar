@@ -292,5 +292,19 @@
   "bytes": 134394,
   "roads": 941,
   "towns": 80
+ },
+ {
+  "zone": "US",
+  "name": "Estados Unidos",
+  "bbox": [
+   -178.19,
+   18.96,
+   -66.99,
+   71.41
+  ],
+  "file": "data/offline/US.json",
+  "bytes": 1109823,
+  "roads": 7320,
+  "towns": 736
  }
 ]

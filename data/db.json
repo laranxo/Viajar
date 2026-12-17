@@ -1,8 +1,8 @@
 {
  "meta": {
-  "version": "2026-12-16.2",
+  "version": "2026-12-17.1",
   "generated": "2026-12-12",
-  "region": "Península ibérica, Francia, Norte de África, Italia, Balcanes y Turquía",
+  "region": "Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía y Estados Unidos",
   "notes": [
    "Libia: solo con agencia, visado con invitación y escoltas; no apta para ir por libre (Sahara Overland, nov-2026).",
    "Egipto: sin conexión terrestre posible desde Libia ni Sudán para extranjeros; solo por barco (Ro-Ro desde Grecia) o vía Jordania (Áqaba–Nuweiba) (Sahara Overland, oct-2026).",
@@ -108,6 +108,16 @@
    "consulted": "2026-12-12",
    "worst": "alto",
    "summary": "«Viajar con precaución». El riesgo alto que marca es por actividad sísmica en todo el país, no por inseguridad. Conducción agresiva y carreteras secundarias sin arcén; permiso internacional obligatorio.",
+   "status": "confirmado"
+  },
+  "US": {
+   "source_name": "MAEC – Recomendaciones de viaje",
+   "url": "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Estados+Unidos",
+   "source_type": "A",
+   "updated": "2026-07-24",
+   "consulted": "2026-12-17",
+   "worst": "alto",
+   "summary": "Sin restricciones para viajar por el país. Riesgo alto solo en algunos barrios de grandes ciudades, sobre todo de noche (Bronx sur y Harlem en Nueva York, sur y oeste de Chicago, South L.A. y Compton, Tenderloin en San Francisco, partes de Boston y Houston). Sanidad carísima: seguro de viaje con repatriación.",
    "status": "confirmado"
   }
  },
@@ -7321,6 +7331,31 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "status": "estimado"
+  },
+  {
+   "id": "S_US_HUR",
+   "name": "Huracanes del Atlántico",
+   "months": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ],
+   "countries": [
+    "US"
+   ],
+   "max_lat": 37.0,
+   "region": "",
+   "level": "warn",
+   "text": "Temporada de huracanes del Atlántico (1 de junio a 30 de noviembre, lo peor de mediados de septiembre a octubre): Florida, golfo de México y costa sureste. Sigue los avisos del Centro Nacional de Huracanes y, si mandan evacuar, sal pronto: las autopistas se colapsan.",
+   "source": "noaa_hur",
+   "source_name": "NOAA – Temporada de huracanes del Atlántico 2026 (1 de junio a 30 de noviembre)",
+   "url": "https://www.noaa.gov/news-release/noaa-predicts-below-normal-2026-atlantic-hurricane-season",
+   "consulted": "2026-12-17",
+   "source_type": "A",
+   "status": "confirmado"
   }
  ],
  "sources": {
@@ -8355,6 +8390,90 @@
    "url": "https://preciosmundi.com/comparacion/espana_vs_andorra",
    "type": "F",
    "consulted": "2026-12-16"
+  },
+  "maec_us": {
+   "name": "MAEC – Recomendaciones de viaje Estados Unidos (vigentes a 14-12-2026, act. 24-07-2026)",
+   "url": "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Estados+Unidos",
+   "type": "A",
+   "consulted": "2026-12-17"
+  },
+  "esta_fee": {
+   "name": "Federal Register – Tasa del ESTA de 21 a 40 USD desde el 30-09-2025 (vía VisasNews)",
+   "url": "https://visasnews.com/en/the-us-formalizes-the-increase-in-the-esta-fee-to-40/",
+   "type": "C",
+   "consulted": "2026-12-17"
+  },
+  "nhtsa_temp": {
+   "name": "NHTSA – Guidelines for temporary importations (exención de no residentes, formulario HS-7)",
+   "url": "https://www.nhtsa.gov/document/guidelines-temporary-importations",
+   "type": "A",
+   "consulted": "2026-12-17"
+  },
+  "sb_us": {
+   "name": "SeaBridge – Motorhome shipping USA & Canada (tarifas 2026, modificado 02-01-2026)",
+   "url": "https://www.seabridge-tours.de/en/motorhome-shipping/usa-canada/",
+   "type": "E",
+   "consulted": "2026-12-17"
+  },
+  "sb_ins": {
+   "name": "SeaBridge – Road insurance USA y Canadá (precios orientativos, modificado 21-04-2026)",
+   "url": "https://www.seabridge-tours.de/en/motorhome-shipping/road-insurance/",
+   "type": "E",
+   "consulted": "2026-12-17"
+  },
+  "ecb_usd": {
+   "name": "Banco Central Europeo – Tipo de cambio de referencia del dólar (17-12-2026)",
+   "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html",
+   "type": "A",
+   "consulted": "2026-12-17"
+  },
+  "agt_diesel": {
+   "name": "USDA AgTransport – Gasóleo de carretera, semana del 14-12-2026 (vía IndexBox)",
+   "url": "https://www.indexbox.io/blog/us-diesel-averages-5015-per-gallon-for-week-ended-dec-14/",
+   "type": "C",
+   "consulted": "2026-12-17"
+  },
+  "eia_gas": {
+   "name": "EIA – Gasoline and Diesel Fuel Update, semana del 07-12-2026 (vía Autonoción)",
+   "url": "https://www.autonocion.com/us/gas-prices-today/",
+   "type": "C",
+   "consulted": "2026-12-17"
+  },
+  "bls_food": {
+   "name": "BLS – Consumer Expenditures 2025: 6.491 USD por hogar en comida en casa (29-10-2026)",
+   "url": "https://www.bls.gov/news.release/cesan.htm",
+   "type": "A",
+   "consulted": "2026-12-17"
+  },
+  "ohpi_rv": {
+   "name": "Insider Perks – Outdoor Hospitality Pricing Index, mayo de 2026 (vía Modern Campground)",
+   "url": "https://moderncampground.com/usa/campground-prices-rise-2-7-in-may-but-rv-segment-lags-behind-surging-demand/",
+   "type": "C",
+   "consulted": "2026-12-17"
+  },
+  "blm_camp": {
+   "name": "Bureau of Land Management – Camping on Public Lands",
+   "url": "https://www.blm.gov/camping",
+   "type": "A",
+   "consulted": "2026-12-17"
+  },
+  "wp_ezpass": {
+   "name": "Wikipedia – E-ZPass (telepeaje del este de EE. UU.)",
+   "url": "https://en.wikipedia.org/wiki/E-ZPass",
+   "type": "B",
+   "consulted": "2026-12-17"
+  },
+  "wp_iveco": {
+   "name": "Wikipedia – Iveco (salida del mercado de camiones de Norteamérica en 1991)",
+   "url": "https://en.wikipedia.org/wiki/Iveco",
+   "type": "B",
+   "consulted": "2026-12-17"
+  },
+  "noaa_hur": {
+   "name": "NOAA – Temporada de huracanes del Atlántico 2026 (1 de junio a 30 de noviembre)",
+   "url": "https://www.noaa.gov/news-release/noaa-predicts-below-normal-2026-atlantic-hurricane-season",
+   "type": "A",
+   "consulted": "2026-12-17"
   }
  },
  "countries": {
@@ -8467,6 +8586,11 @@
    "name": "Turquía",
    "cur": "TRY",
    "region": "turquia"
+  },
+  "US": {
+   "name": "Estados Unidos",
+   "cur": "USD",
+   "region": "america"
   }
  },
  "data": [
@@ -15084,6 +15208,405 @@
    "status": "confirmado",
    "notes": "Tabaco: 300 cigarrillos o 400 g de picadura. Alcohol: 1,5 l de más de 22°, 3 l de menos de 22°, 5 l de vino y 16 l de cerveza (menores de 15 años: 450 €, sin tabaco ni alcohol).",
    "history": []
+  },
+  {
+   "id": "US.economia.fx_eur",
+   "country": "US",
+   "category": "economia",
+   "key": "fx_eur",
+   "label": "Tipo de cambio oficial (USD por 1 EUR)",
+   "value": 1.0711,
+   "unit": "USD/EUR",
+   "currency": "USD",
+   "nationality": "",
+   "source": "ecb_usd",
+   "source_name": "Banco Central Europeo – Tipo de cambio de referencia del dólar (17-12-2026)",
+   "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "Se actualiza automáticamente al abrir la app con conexión. Se paga con tarjeta casi en todas partes; en gasolineras el surtidor puede pedir un código postal de EE. UU.: paga dentro.",
+   "history": []
+  },
+  {
+   "id": "US.economia.divisas",
+   "country": "US",
+   "category": "economia",
+   "key": "divisas",
+   "label": "Dinero en frontera",
+   "value": "Declarar más de 10.000 USD (o su valor en otras monedas) al entrar o salir",
+   "unit": "",
+   "currency": "",
+   "nationality": "",
+   "source": "maec_us",
+   "source_name": "MAEC – Recomendaciones de viaje Estados Unidos (vigentes a 14-12-2026, act. 24-07-2026)",
+   "url": "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Estados+Unidos",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "",
+   "history": []
+  },
+  {
+   "id": "US.combustible.gasoleo",
+   "country": "US",
+   "category": "combustible",
+   "key": "gasoleo",
+   "label": "Gasóleo (precio por litro)",
+   "value": 1.325,
+   "unit": "/l",
+   "currency": "USD",
+   "nationality": "",
+   "source": "agt_diesel",
+   "source_name": "USDA AgTransport – Gasóleo de carretera, semana del 14-12-2026 (vía IndexBox)",
+   "url": "https://www.indexbox.io/blog/us-diesel-averages-5015-per-gallon-for-week-ended-dec-14/",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "C",
+   "reliability": "media",
+   "status": "estimado",
+   "notes": "Media nacional de 5,015 USD el galón, semana del 14-12-2026 (la EIA daba 5,286 la semana anterior). Por zonas: golfo de México 4,71, Rocosas 4,89, Medio Oeste 4,83, costa este 5,16 y California 6,52 USD el galón, un 30 % más que la media.",
+   "history": []
+  },
+  {
+   "id": "US.combustible.gasolina",
+   "country": "US",
+   "category": "combustible",
+   "key": "gasolina",
+   "label": "Gasolina normal (precio por litro)",
+   "value": 0.915,
+   "unit": "/l",
+   "currency": "USD",
+   "nationality": "",
+   "source": "eia_gas",
+   "source_name": "EIA – Gasoline and Diesel Fuel Update, semana del 07-12-2026 (vía Autonoción)",
+   "url": "https://www.autonocion.com/us/gas-prices-today/",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "C",
+   "reliability": "media",
+   "status": "estimado",
+   "notes": "Media nacional de 3,464 USD el galón de gasolina normal (87 octanos), semana del 07-12-2026. En California, bastante más.",
+   "history": []
+  },
+  {
+   "id": "US.visados.visado.ES",
+   "country": "US",
+   "category": "visados",
+   "key": "visado",
+   "label": "Visado",
+   "value": "No, con ESTA (permiso de viaje por internet) para turismo hasta 90 días",
+   "unit": "",
+   "currency": "",
+   "nationality": "ES",
+   "source": "maec_us",
+   "source_name": "MAEC – Recomendaciones de viaje Estados Unidos (vigentes a 14-12-2026, act. 24-07-2026)",
+   "url": "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Estados+Unidos",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "Pídelo al menos 72 h antes en la web oficial (esta.cbp.dhs.gov); vale 2 años o hasta que caduque el pasaporte, que debe tener chip. Si has estado en Irán, Irak, Corea del Norte, Sudán, Siria, Libia, Somalia, Yemen o Cuba en los plazos que fija EE. UU., necesitas visado de turista en el consulado.",
+   "history": []
+  },
+  {
+   "id": "US.visados.coste.ES",
+   "country": "US",
+   "category": "visados",
+   "key": "coste",
+   "label": "Coste del ESTA",
+   "value": 40,
+   "unit": "",
+   "currency": "USD",
+   "nationality": "ES",
+   "source": "esta_fee",
+   "source_name": "Federal Register – Tasa del ESTA de 21 a 40 USD desde el 30-09-2025 (vía VisasNews)",
+   "url": "https://visasnews.com/en/the-us-formalizes-the-increase-in-the-esta-fee-to-40/",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "C",
+   "reliability": "media",
+   "status": "confirmado",
+   "notes": "Desde el 30-09-2025 (antes 21 USD).",
+   "history": []
+  },
+  {
+   "id": "US.visados.dias_max.ES",
+   "country": "US",
+   "category": "visados",
+   "key": "dias_max",
+   "label": "Estancia máxima",
+   "value": 90,
+   "unit": "días",
+   "currency": "",
+   "nationality": "ES",
+   "source": "maec_us",
+   "source_name": "MAEC – Recomendaciones de viaje Estados Unidos (vigentes a 14-12-2026, act. 24-07-2026)",
+   "url": "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Estados+Unidos",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "El formulario I-94 marca la fecha límite: no la pases. Para quedarte más hace falta visado de turista en el consulado.",
+   "history": []
+  },
+  {
+   "id": "US.aduanas.importacion",
+   "country": "US",
+   "category": "aduanas",
+   "key": "importacion",
+   "label": "Importación temporal del vehículo",
+   "value": "Hasta 1 año para no residentes, sin aranceles ni CPD; no se puede vender",
+   "unit": "",
+   "currency": "",
+   "nationality": "",
+   "source": "nhtsa_temp",
+   "source_name": "NHTSA – Guidelines for temporary importations (exención de no residentes, formulario HS-7)",
+   "url": "https://www.nhtsa.gov/document/guidelines-temporary-importations",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "En la aduana del puerto se rellenan el HS-7 de NHTSA (tu número de pasaporte en la casilla 5) y el 3520-1 de la EPA: el agente de la naviera suele hacerlo. El vehículo no tiene que cumplir las normas de EE. UU. si sale antes de un año; el plazo no se prorroga.",
+   "history": []
+  },
+  {
+   "id": "US.aduanas.cpd",
+   "country": "US",
+   "category": "aduanas",
+   "key": "cpd",
+   "label": "Carnet de Passage en Douane (CPD)",
+   "value": "No necesario",
+   "unit": "",
+   "currency": "",
+   "nationality": "",
+   "source": "sb_us",
+   "source_name": "SeaBridge – Motorhome shipping USA & Canada (tarifas 2026, modificado 02-01-2026)",
+   "url": "https://www.seabridge-tours.de/en/motorhome-shipping/usa-canada/",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "E",
+   "reliability": "media",
+   "status": "estimado",
+   "notes": "",
+   "history": []
+  },
+  {
+   "id": "US.aduanas.coste",
+   "country": "US",
+   "category": "aduanas",
+   "key": "coste",
+   "label": "Coste de importación temporal",
+   "value": 0,
+   "unit": "",
+   "currency": "USD",
+   "nationality": "",
+   "source": "nhtsa_temp",
+   "source_name": "NHTSA – Guidelines for temporary importations (exención de no residentes, formulario HS-7)",
+   "url": "https://www.nhtsa.gov/document/guidelines-temporary-importations",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "A",
+   "reliability": "media",
+   "status": "estimado",
+   "notes": "Sin aranceles; el puerto y el agente cobran aparte (va en el envío).",
+   "history": []
+  },
+  {
+   "id": "US.aduanas.dias_max",
+   "country": "US",
+   "category": "aduanas",
+   "key": "dias_max",
+   "label": "Días máximos del vehículo",
+   "value": 365,
+   "unit": "días",
+   "currency": "",
+   "nationality": "",
+   "source": "nhtsa_temp",
+   "source_name": "NHTSA – Guidelines for temporary importations (exención de no residentes, formulario HS-7)",
+   "url": "https://www.nhtsa.gov/document/guidelines-temporary-importations",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "Ojo: tú solo puedes estar 90 días con ESTA. Si quieres dejar el vehículo y volver, pregunta a la aduana o a la naviera antes.",
+   "history": []
+  },
+  {
+   "id": "US.aduanas.envio",
+   "country": "US",
+   "category": "aduanas",
+   "key": "envio",
+   "label": "Envío del vehículo desde Europa (barco Ro-Ro a Baltimore o Halifax)",
+   "value": 59,
+   "unit": "/m³",
+   "currency": "EUR",
+   "nationality": "",
+   "source": "sb_us",
+   "source_name": "SeaBridge – Motorhome shipping USA & Canada (tarifas 2026, modificado 02-01-2026)",
+   "url": "https://www.seabridge-tours.de/en/motorhome-shipping/usa-canada/",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "E",
+   "reliability": "baja",
+   "status": "estimado",
+   "notes": "Tarifa 2026 de un agente: 59 € por m³ hacia la costa este (Halifax en Canadá o Baltimore) desde Hamburgo, Bremerhaven, Amberes, Zeebrugge o Liverpool, más unos 400 € de puerto y manipulación y quizá recargo de combustible. Se cobra por largo × ancho × alto: el Xeito (7,5 × 2,5 × 3,5 m = 65,6 m³) saldría por unos 3.870 € + 400 € por trayecto. Hacia la costa oeste (Los Ángeles, Seattle) por Panamá, 104-119 USD por m³. Un barco a la semana; no viajas a bordo. No se suma solo al presupuesto: añádelo como gasto. Pide cotización: el precio cambia cada año.",
+   "history": []
+  },
+  {
+   "id": "US.seguros.carta_verde",
+   "country": "US",
+   "category": "seguros",
+   "key": "carta_verde",
+   "label": "¿Vale la Carta Verde?",
+   "value": false,
+   "unit": "",
+   "currency": "",
+   "nationality": "",
+   "source": "sb_ins",
+   "source_name": "SeaBridge – Road insurance USA y Canadá (precios orientativos, modificado 21-04-2026)",
+   "url": "https://www.seabridge-tours.de/en/motorhome-shipping/road-insurance/",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "E",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "El seguro europeo no vale en Norteamérica: hace falta un seguro de responsabilidad civil de EE. UU. y Canadá desde el día que recoges el vehículo en el puerto.",
+   "history": []
+  },
+  {
+   "id": "US.seguros.coste",
+   "country": "US",
+   "category": "seguros",
+   "key": "coste",
+   "label": "Seguro de responsabilidad civil para vehículo extranjero (30 días)",
+   "value": 283.33,
+   "unit": "/30 días",
+   "currency": "USD",
+   "nationality": "",
+   "source": "sb_ins",
+   "source_name": "SeaBridge – Road insurance USA y Canadá (precios orientativos, modificado 21-04-2026)",
+   "url": "https://www.seabridge-tours.de/en/motorhome-shipping/road-insurance/",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "E",
+   "reliability": "baja",
+   "status": "estimado",
+   "notes": "Precio orientativo de 2026 de un agente para 6 meses en EE. UU. y Canadá: camper de más de 6,70 m, 1.700 USD con 200.000 USD de cobertura (2.475 con 500.000); hasta 6,70 m, 1.125 USD (1.900). Pólizas de 3, 6, 9 o 12 meses. Con un camión de 10 t pide precio: puede cambiar.",
+   "history": []
+  },
+  {
+   "id": "US.carreteras.peajes",
+   "country": "US",
+   "category": "carreteras",
+   "key": "peajes",
+   "label": "Peajes y normas",
+   "value": "Peajes sobre todo en el este, Florida, Texas y California; muchos sin cabina, cobro por matrícula",
+   "unit": "",
+   "currency": "",
+   "nationality": "",
+   "source": "wp_ezpass",
+   "source_name": "Wikipedia – E-ZPass (telepeaje del este de EE. UU.)",
+   "url": "https://en.wikipedia.org/wiki/E-ZPass",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "B",
+   "reliability": "media",
+   "status": "estimado",
+   "notes": "La matrícula española no está en sus registros: busca cada autopista de peaje en la web de su operador para pagar por matrícula en pocos días o evítalas. Permiso internacional de conducción obligatorio, y algunos estados piden también el español; límites de alcohol muy bajos (MAEC). Las señales van en millas (1 milla = 1,6 km).",
+   "history": []
+  },
+  {
+   "id": "US.vida.comida_pp_dia",
+   "country": "US",
+   "category": "vida",
+   "key": "comida_pp_dia",
+   "label": "Comida por persona y día (comprando en tiendas)",
+   "value": 7.41,
+   "unit": "/persona/día",
+   "currency": "USD",
+   "nationality": "",
+   "source": "bls_food",
+   "source_name": "BLS – Consumer Expenditures 2025: 6.491 USD por hogar en comida en casa (29-10-2026)",
+   "url": "https://www.bls.gov/news.release/cesan.htm",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "A",
+   "reliability": "media",
+   "status": "estimado",
+   "notes": "Gasto medio en comida en casa: 6.491 USD por hogar en 2025 (BLS) entre 2,4 personas por hogar, la media de esa encuesta en 2024.",
+   "history": []
+  },
+  {
+   "id": "US.vida.camping_noche",
+   "country": "US",
+   "category": "vida",
+   "key": "camping_noche",
+   "label": "Camping por noche",
+   "value": 72.79,
+   "unit": "/noche",
+   "currency": "USD",
+   "nationality": "",
+   "source": "ohpi_rv",
+   "source_name": "Insider Perks – Outdoor Hospitality Pricing Index, mayo de 2026 (vía Modern Campground)",
+   "url": "https://moderncampground.com/usa/campground-prices-rise-2-7-in-may-but-rv-segment-lags-behind-surging-demand/",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "C",
+   "reliability": "media",
+   "status": "estimado",
+   "notes": "Media nacional de una parcela de autocaravana en mayo de 2026. Los campings de parques estatales y nacionales suelen costar menos (y se reservan con meses). Gratis: acampada libre en tierras del BLM y bosques nacionales, hasta 14 días en 28 en el mismo sitio (BLM).",
+   "history": []
+  },
+  {
+   "id": "US.vida.libre",
+   "country": "US",
+   "category": "vida",
+   "key": "libre",
+   "label": "Acampada libre (dispersed camping)",
+   "value": "Gratis en tierras públicas del BLM y bosques nacionales: 14 días en 28 y luego a 40-50 km",
+   "unit": "",
+   "currency": "",
+   "nationality": "",
+   "source": "blm_camp",
+   "source_name": "Bureau of Land Management – Camping on Public Lands",
+   "url": "https://www.blm.gov/camping",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "A menos de 45 m de caminos existentes, a 60 m del agua y a más de 1,6 km de campings y áreas de picnic. Cada oficina puede tener sus normas: mira la del sitio.",
+   "history": []
+  },
+  {
+   "id": "US.mantenimiento.iveco",
+   "country": "US",
+   "category": "mantenimiento",
+   "key": "iveco",
+   "label": "Recambios Iveco y talleres de camión",
+   "value": "Sin red Iveco: dejó de vender camiones en Norteamérica en 1991",
+   "unit": "",
+   "currency": "",
+   "nationality": "",
+   "source": "wp_iveco",
+   "source_name": "Wikipedia – Iveco (salida del mercado de camiones de Norteamérica en 1991)",
+   "url": "https://en.wikipedia.org/wiki/Iveco",
+   "consulted": "2026-12-17",
+   "valid_until": "",
+   "source_type": "B",
+   "reliability": "baja",
+   "status": "estimado",
+   "notes": "Lleva filtros, correas y juntas de repuesto y pide lo demás a un concesionario de Europa con envío urgente. Para talleres de camión, usa «Buscar talleres en OpenStreetMap».",
+   "history": []
   }
  ],
  "places": [
@@ -16060,6 +16583,204 @@
    "country": "TR",
    "lat": 38.42,
    "lon": 27.14,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "BWI",
+   "name": "Baltimore",
+   "country": "US",
+   "lat": 39.27,
+   "lon": -76.58,
+   "type": "puerto",
+   "region": ""
+  },
+  {
+   "id": "WDC",
+   "name": "Washington D. C.",
+   "country": "US",
+   "lat": 38.9,
+   "lon": -77.04,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "NYC",
+   "name": "Nueva York",
+   "country": "US",
+   "lat": 40.71,
+   "lon": -74.01,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "CHI",
+   "name": "Chicago",
+   "country": "US",
+   "lat": 41.88,
+   "lon": -87.63,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "BNA",
+   "name": "Nashville",
+   "country": "US",
+   "lat": 36.16,
+   "lon": -86.78,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "MSY",
+   "name": "Nueva Orleans",
+   "country": "US",
+   "lat": 29.95,
+   "lon": -90.07,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "SAT",
+   "name": "San Antonio",
+   "country": "US",
+   "lat": 29.42,
+   "lon": -98.49,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "ELP",
+   "name": "El Paso",
+   "country": "US",
+   "lat": 31.76,
+   "lon": -106.49,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "ABQ",
+   "name": "Albuquerque",
+   "country": "US",
+   "lat": 35.08,
+   "lon": -106.65,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "GCN",
+   "name": "Gran Cañón (Grand Canyon Village)",
+   "country": "US",
+   "lat": 36.05,
+   "lon": -112.14,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "LAS",
+   "name": "Las Vegas",
+   "country": "US",
+   "lat": 36.17,
+   "lon": -115.14,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "LAX",
+   "name": "Los Ángeles",
+   "country": "US",
+   "lat": 34.05,
+   "lon": -118.24,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "SFO",
+   "name": "San Francisco",
+   "country": "US",
+   "lat": 37.77,
+   "lon": -122.42,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "SLC",
+   "name": "Salt Lake City",
+   "country": "US",
+   "lat": 40.76,
+   "lon": -111.89,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "YEL",
+   "name": "Yellowstone (West Yellowstone)",
+   "country": "US",
+   "lat": 44.66,
+   "lon": -111.1,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "RAP",
+   "name": "Rapid City (Black Hills)",
+   "country": "US",
+   "lat": 44.08,
+   "lon": -103.23,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "DEN",
+   "name": "Denver",
+   "country": "US",
+   "lat": 39.74,
+   "lon": -104.99,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "MOA",
+   "name": "Moab",
+   "country": "US",
+   "lat": 38.57,
+   "lon": -109.55,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "SEA",
+   "name": "Seattle",
+   "country": "US",
+   "lat": 47.61,
+   "lon": -122.33,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "MIA",
+   "name": "Miami",
+   "country": "US",
+   "lat": 25.76,
+   "lon": -80.19,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "ANH",
+   "name": "Anchorage",
+   "country": "US",
+   "lat": 61.22,
+   "lon": -149.9,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "FAI",
+   "name": "Fairbanks",
+   "country": "US",
+   "lat": 64.84,
+   "lon": -147.72,
    "type": "ciudad",
    "region": ""
   }
@@ -17757,6 +18478,90 @@
     "TR": 30,
     "GR": 8,
     "IT": 4
+   }
+  },
+  {
+   "id": "R_US",
+   "name": "Estados Unidos de costa a costa (Baltimore … Gran Cañón … San Francisco … Yellowstone … Baltimore)",
+   "legs": [
+    [
+     "BWI",
+     "WDC",
+     "autopista"
+    ],
+    [
+     "WDC",
+     "BNA",
+     "autopista"
+    ],
+    [
+     "BNA",
+     "MSY",
+     "autopista"
+    ],
+    [
+     "MSY",
+     "SAT",
+     "autopista"
+    ],
+    [
+     "SAT",
+     "ELP",
+     "autopista"
+    ],
+    [
+     "ELP",
+     "ABQ",
+     "autopista"
+    ],
+    [
+     "ABQ",
+     "GCN",
+     "convencional"
+    ],
+    [
+     "GCN",
+     "LAS",
+     "convencional"
+    ],
+    [
+     "LAS",
+     "LAX",
+     "autopista"
+    ],
+    [
+     "LAX",
+     "SFO",
+     "autopista"
+    ],
+    [
+     "SFO",
+     "SLC",
+     "autopista"
+    ],
+    [
+     "SLC",
+     "YEL",
+     "montana"
+    ],
+    [
+     "YEL",
+     "RAP",
+     "convencional"
+    ],
+    [
+     "RAP",
+     "CHI",
+     "autopista"
+    ],
+    [
+     "CHI",
+     "BWI",
+     "autopista"
+    ]
+   ],
+   "days": {
+    "US": 80
    }
   }
  ],

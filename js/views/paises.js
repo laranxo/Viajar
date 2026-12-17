@@ -18,7 +18,7 @@ import {FERRY_CLASSES, FERRY_CLASS_SRC} from '../vehicles.js';
 
 const CATEGORIES = labels('pc.cat', ['economia', 'combustible', 'visados', 'aduanas', 'seguros', 'carreteras', 'vida', 'mantenimiento']); // i18n: claves pc.cat.*
 /** Grupos del selector de país, en orden (nombre en pc.reg.*); los que no encajan van a «Añadidos por ti». */
-const REGIONS = ['europa', 'norte_africa', 'ue', 'balcanes', 'turquia', 'usuario'];
+const REGIONS = ['europa', 'norte_africa', 'ue', 'balcanes', 'turquia', 'america', 'usuario'];
 const regionOf = c => REGIONS.includes(DB.countries[c]?.region) ? DB.countries[c].region : 'usuario';
 const countrySelect = (list, sel) => html`<select data-ch="country" aria-label="${t('hoy.country')}">${REGIONS.map(r => {
   const xs = list.filter(x => regionOf(x) === r);
