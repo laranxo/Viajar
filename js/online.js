@@ -11,6 +11,7 @@ import {mapsUrl, reliefUrl} from './basemap.js';
 import {routeProfile, shopKind, SHOP_LABELS} from './vehicles.js';
 import {sampleLine, needsRelief, stepFor, TERRAIN, tileOf, terrarium} from './relief.js';
 import {meteoUrl, parseMeteo, windUrl, dustUrl, parseWind, METEO_DAYS} from './meteo.js';
+import {inNorthAmerica, nwsPoint, nwsUrl, ecccUrl, firesUrl, parseNws, parseEccc, parseFires, mergeAlerts} from './alerts.js';
 
 const net = (key, url, opts) => tracked(S.live, key, url, opts);
 
@@ -378,6 +379,29 @@ export async function updateWind(pts, gps = false) {
   return !!points;
 }
 
+const jsonOf = r => r.ok ? r.json() : null;
+/**
+ * Avisos oficiales (NWS en EE. UU., Environment Canada) en los puntos del viento y incendios del NIFC cerca de la ruta
+ * (firePts, más densos y más lejos). Solo los puntos de Norteamérica; fuera, no se pide nada y se borra lo guardado.
+ * Cada fuente va por su lado: si una falla, las otras valen. Devuelve true si llegó al menos una.
+ */
+export async function updateAlerts(pts, firePts = pts) {
+  const na = pts.filter(inNorthAmerica), nf = firePts.filter(inNorthAmerica);
+  if (!na.length && !nf.length) { delete S.live.alerts; return false; }
+  const get = (key, url) => net(key, url, {headers: {Accept: 'application/geo+json, application/json'}}).then(jsonOf).catch(() => null); // i18n: no (cabecera)
+  const [nws, eccc, fires] = await Promise.all([
+    Promise.all(na.filter(nwsPoint).map(p => get('alerts', nwsUrl(p)).then(j => j && parseNws(j, p)))),
+    na.length ? get('alertsCa', ecccUrl(na)).then(j => j && parseEccc(j, na)) : null,
+    nf.length ? get('fires', firesUrl(nf)).then(j => j && !j.error ? parseFires(j, nf) : null) : null
+  ]);
+  const okNws = nws.some(Boolean);
+  // un punto del sur de Canadá o del mar contesta con error en el NWS: si otro punto respondió, el servicio funciona
+  if (okNws) logNet(S.live, 'alerts', true);
+  if (!okNws && !eccc && !fires) return false;
+  S.live.alerts = {at: new Date().toISOString(), pos: pts[0] && {lat: pts[0].lat, lon: pts[0].lon}, alerts: mergeAlerts([...nws.filter(Boolean), eccc || []]), fires: fires || [], ok: {nws: okNws, eccc: !!eccc, fires: !!fires}};
+  return true;
+}
+
 /** Tipos de cambio de un día concreto (EUR → moneda), de currency-api (jsDelivr o Cloudflare). null si no hay. */
 export async function dayRates(date) {
   const urls = [`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@${date}/v1/currencies/eur.json`, `https://${date}.currency-api.pages.dev/v1/currencies/eur.json`];
@@ -466,6 +490,9 @@ export async function probeAll() {
     relief: () => net('relief', ELEVATION[0].url([{lat: 35.78, lon: -5.81}])),
     reliefAlt: () => { const T = tileOf({lat: 35.78, lon: -5.81}); return net('reliefAlt', TERRAIN.url(TERRAIN.z, T.x, T.y)); },
     dust: () => net('dust', dustUrl([{lat: 35.78, lon: -5.81}])),
+    alerts: () => net('alerts', nwsUrl({lat: 39.74, lon: -104.99})),
+    alertsCa: () => net('alertsCa', ecccUrl([{lat: 51.05, lon: -114.07}])),
+    fires: () => net('fires', firesUrl([{lat: 39.74, lon: -104.99}])),
     search: () => net('search', `${NOMINATIM}search?format=jsonv2&limit=1&q=Rabat`),
     maps: () => fetch(mapsUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'maps', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? t('net.notYetMaps') : '')); return r; }),
     shade: () => fetch(reliefUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'shade', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? t('net.notYetShade') : '')); return r; }),

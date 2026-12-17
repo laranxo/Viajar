@@ -19,7 +19,8 @@ import {hasEngine} from '../vehicles.js';
 import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow} from '../trip.js';
 import {sitesAhead, SITE_CATS} from '../sites.js';
 import {sitesOnRoute, siteFilters, siteRow, siteCats, siteKm, allSites, favAlerts} from '../sitesui.js';
-import {updateMeteo, updateWind} from '../online.js';
+import {updateMeteo, updateWind, updateAlerts} from '../online.js';
+import {ALERT_SRC, ALERTS_STALE, FIRE_KM, FIRE_STEPS, inNorthAmerica, alertsSummary} from '../alerts.js';
 import {METEO_SRC, DUST_SRC, GUST_SRC, METEO_DAYS, WIND_HOURS, WIND_STALE, WIND_STEPS, DUST_LIMITS, meteoIcon, meteoWarnings,
   windSummary, windSide, sideName, compass, officialWarnings} from '../meteo.js';
 
@@ -73,6 +74,7 @@ export function view() {
     <div class="btns"><button class="sm" data-act="tripMove" data-d="-1" ${i ? '' : 'disabled'}>◀ ${t('er.prev')}</button><button class="sm pri" data-act="tripMove" data-d="1" ${i < R.legs.length - 1 ? '' : 'disabled'}>${t('er.arrived')} ▶</button>${hq('enruta.donde')}</div>
   </div>
   ${windStrip(L.A.country)}
+  ${alertsStrip()}
   ${odoNote(R, W)}
   ${favAlerts(R.legs, i, W.km - kmBefore(R.legs, i))}
   <div class="kpis">
@@ -140,34 +142,63 @@ function windStrip(cc) {
     ${btns}</div>`;
 }
 
+/**
+ * Avisos oficiales e incendios (solo en EE. UU. y Canadá): una línea con lo peor por delante y, plegada, la lista entera.
+ * Fuera de Norteamérica no sale nada.
+ */
+function alertsStrip() {
+  const A = S.live.alerts;
+  if (!A || !(inNorthAmerica(A.pos) || aheadPoints().some(inNorthAmerica))) return ''; // donde se pidieron (GPS) o la ruta por delante
+  const sum = alertsSummary(A), [cls, dot] = LEVEL[sum.lvl], age = hoursAgo(A.at), S_ = ALERT_SRC;
+  const src = html`<span class="muted">${age >= ALERTS_STALE ? html`<b>${t('er.wind.ago', {h: fmt(age)})}</b>` : t('er.wind.at', {h: when(A.at).slice(-5)})} · ${link(S_.nws.url, 'NWS')}, ${link(S_.eccc.url, 'Environment Canada')}, ${link(S_.fires.url, 'NIFC')}${hq('enruta.avisos')}</span>`; // i18n: no (nombres propios)
+  if (!sum.items.length) return html`<div class="warn info small"><b>🟢 ${t('al.title')}:</b> ${t('al.none', {km: FIRE_STEPS.at(-1), fkm: FIRE_KM})}. ${src}</div>`;
+  const [first, ...rest] = sum.items;
+  return html`<div class="warn ${cls} small"><b>${dot} ${t('al.title')}:</b> ${first.text}${rest.length ? html`<details><summary>${t('al.more', {n: rest.length})}</summary><ul class="dense">${rest.map(x => html`<li>${x.text}</li>`)}</ul></details>` : ''} ${src}</div>`;
+}
+
 /** Puntos donde mirar el viento según el cuentakilómetros: donde estás y cada 50 km por delante. */
 function aheadPoints() {
   const R = compute(scn()), W = where(R, saved());
   return R.legs.length ? routeAhead(R.legs, W.i, W.km - kmBefore(R.legs, W.i), WIND_STEPS) : [];
 }
 
-/** Descarga el viento de ahora; gps: el primer punto es la posición del móvil (pide permiso si hace falta). */
+/** Puntos donde mirar los incendios: cada 25 km de los próximos 300 km. */
+function firePoints() {
+  const R = compute(scn()), W = where(R, saved());
+  return R.legs.length ? routeAhead(R.legs, W.i, W.km - kmBefore(R.legs, W.i), FIRE_STEPS) : [];
+}
+
+/**
+ * Descarga el viento de ahora y, en EE. UU. y Canadá, los avisos oficiales y los incendios; gps: el primer punto es la
+ * posición del móvil (pide permiso si hace falta). Devuelve si llegó el viento.
+ */
 async function getWind(gps) {
   const pts = aheadPoints(), pos = gps && await here();
   if (pos) pts[0] = {...pts[0] || {km: 0, to: ''}, ...pos};
-  return updateWind(pts, !!pos);
+  const fire = firePoints();
+  if (pos && fire.length) fire[0] = {...fire[0], ...pos};
+  const [ok] = await Promise.all([updateWind(pts, !!pos), updateAlerts(pts, fire)]);
+  return ok;
 }
 
 const geoGranted = () => navigator.permissions?.query({name: 'geolocation'}).then(p => p.state === 'granted').catch(() => false) ?? Promise.resolve(false);
 let lastTry = 0;
 /**
  * Al abrir En ruta con conexión: renueva el viento si tiene más de 1 hora, si ya hay permiso de GPS y no se usó
- * o, sin GPS, si el cuentakilómetros dice que te has movido más de 25 km. Un intento cada 5 min como mucho.
+ * o, sin GPS, si el cuentakilómetros dice que te has movido más de 25 km. En EE. UU. y Canadá renueva también los
+ * avisos oficiales y los incendios si tienen más de 1 hora. Un intento cada 5 min como mucho.
  */
 export async function after() {
-  const M = S.live.wind;
+  const M = S.live.wind, A = S.live.alerts;
   if (!navigator.onLine || Date.now() - lastTry < 3e5) return;
-  const fresh = M?.points?.length && hoursAgo(M.at) < WIND_STALE;
-  if (fresh && M.gps) return;
+  const fresh = M?.points?.length && hoursAgo(M.at) < WIND_STALE, ahead = aheadPoints();
+  const alertsDue = ahead.some(inNorthAmerica) && !(A && hoursAgo(A.at) < ALERTS_STALE);
   const gps = await geoGranted();
-  if (fresh && !gps && haversine(M.points[0], aheadPoints()[0] || M.points[0]) <= 25) return;
+  const windDue = !(fresh && (M.gps || (!gps && haversine(M.points[0], ahead[0] || M.points[0]) <= 25)));
+  if (!windDue && !alertsDue) return;
   lastTry = Date.now();
-  if (await getWind(gps) && location.hash === '#enruta') await commit();
+  if (windDue) await getWind(gps); else await updateAlerts(ahead, firePoints());
+  if (location.hash === '#enruta') await commit();
 }
 
 /** Los siguientes sitios útiles de OpenStreetMap por delante, con sus filtros plegados. */
