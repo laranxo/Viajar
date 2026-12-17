@@ -1,5 +1,5 @@
 """Estaciones climáticas añadidas para planificar desde casa (pedido por Manu 2026-12-13): Península, Francia y Andorra,
-más puntos del Magreb, Libia y Egipto donde la estación más cercana quedaba lejos, y Estados Unidos (2026-12-17).
+más puntos del Magreb, Libia y Egipto donde la estación más cercana quedaba lejos, Estados Unidos, Reino Unido, Suiza y Austria (2026-12-17).
 
 Máximas y mínimas: tabla «Climate data» de Wikipedia de cada ciudad (tools/clima.py las lee en GitHub Actions, porque
 el contenedor de Claude no llega a Wikipedia). Lluvia, viento, sol y punto de rocío: NASA POWER, como el resto.
@@ -53,4 +53,12 @@ STATIONS = [
     ("C_RAP", "Rapid City (Black Hills)", "US", 44.08, -103.23, "Rapid City, South Dakota"),
     ("C_ANC", "Anchorage", "US", 61.22, -149.90, "Anchorage, Alaska"),
     ("C_FAI", "Fairbanks", "US", 64.84, -147.72, "Fairbanks, Alaska"),
+    ("C_LON", "Londres", "GB", 51.48, -0.45, "London"),
+    ("C_EDI", "Edimburgo", "GB", 55.95, -3.19, "Edinburgh"),
+    ("C_INV", "Inverness", "GB", 57.48, -4.22, "Inverness"),
+    ("C_GVA", "Ginebra", "CH", 46.20, 6.15, "Geneva"),
+    ("C_ZRH", "Zúrich", "CH", 47.38, 8.54, "Zürich"),
+    ("C_LUG", "Lugano", "CH", 46.00, 8.95, "Lugano"),
+    ("C_VIE", "Viena", "AT", 48.21, 16.37, "Vienna"),
+    ("C_INN", "Innsbruck", "AT", 47.27, 11.39, "Innsbruck"),
 ]

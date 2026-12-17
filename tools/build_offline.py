@@ -35,6 +35,9 @@ ZONES = {  # zona: (nombre, países de map.json que incluye)
     "GR": ("Grecia", ["GR"]),
     "TR": ("Turquía", ["TR"]),
     "US": ("Estados Unidos", ["US"]),
+    "GB": ("Reino Unido", ["GB"]),
+    "CH": ("Suiza", ["CH"]),
+    "AT": ("Austria", ["AT"]),
 }
 CLASS = {"Major Highway": 1, "Road": 2, "Secondary Highway": 2, "Unknown": 3}
 TOL = 0.004  # grados (~400 m) para simplificar líneas

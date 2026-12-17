@@ -860,6 +860,113 @@
       ],
       "maxzoom": 13,
       "maxMB": 90
+    },
+    "GB-S": {
+      "name": "Inglaterra sur (Londres, Kent, Sussex, Hampshire, Cornualles; puertos de Portsmouth y Dover)",
+      "country": "GB",
+      "bbox": [
+        -6.0,
+        49.9,
+        1.8,
+        52.0
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "GB-C": {
+      "name": "Inglaterra centro y Gales (Midlands, Bristol, Cardiff, Birmingham, Norfolk)",
+      "country": "GB",
+      "bbox": [
+        -5.4,
+        51.3,
+        1.8,
+        53.4
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "GB-N": {
+      "name": "Inglaterra norte (Mánchester, Liverpool, York, Distrito de los Lagos, Newcastle)",
+      "country": "GB",
+      "bbox": [
+        -3.7,
+        53.3,
+        0.2,
+        55.9
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "GB-ESC": {
+      "name": "Escocia sur (Edimburgo, Glasgow, Fort William)",
+      "country": "GB",
+      "bbox": [
+        -6.4,
+        54.6,
+        -1.7,
+        57.0
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "GB-HI": {
+      "name": "Highlands e islas de Escocia (Inverness, Skye, Orcadas, Shetland)",
+      "country": "GB",
+      "bbox": [
+        -7.8,
+        56.6,
+        -0.7,
+        60.9
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "GB-NI": {
+      "name": "Irlanda del Norte (Belfast)",
+      "country": "GB",
+      "bbox": [
+        -8.2,
+        54.0,
+        -5.4,
+        55.4
+      ],
+      "maxzoom": 13,
+      "maxMB": 50
+    },
+    "CH": {
+      "name": "Suiza",
+      "bbox": [
+        5.9,
+        45.8,
+        10.5,
+        47.9
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "AT-O": {
+      "name": "Austria oeste (Vorarlberg, Tirol, Salzburgo, Carintia; Innsbruck)",
+      "country": "AT",
+      "bbox": [
+        9.5,
+        46.3,
+        14.0,
+        48.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "AT-E": {
+      "name": "Austria este (Viena, Graz, Linz, Estiria)",
+      "country": "AT",
+      "bbox": [
+        13.0,
+        46.3,
+        17.2,
+        49.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
     }
   }
 }

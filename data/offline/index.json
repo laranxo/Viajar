@@ -306,5 +306,47 @@
   "bytes": 1109823,
   "roads": 7320,
   "towns": 736
+ },
+ {
+  "zone": "GB",
+  "name": "Reino Unido",
+  "bbox": [
+   -8.14,
+   50.02,
+   1.75,
+   60.83
+  ],
+  "file": "data/offline/GB.json",
+  "bytes": 56809,
+  "roads": 460,
+  "towns": 52
+ },
+ {
+  "zone": "CH",
+  "name": "Suiza",
+  "bbox": [
+   5.97,
+   45.83,
+   10.45,
+   47.78
+  ],
+  "file": "data/offline/CH.json",
+  "bytes": 10020,
+  "roads": 85,
+  "towns": 28
+ },
+ {
+  "zone": "AT",
+  "name": "Austria",
+  "bbox": [
+   9.52,
+   46.4,
+   17.15,
+   49.0
+  ],
+  "file": "data/offline/AT.json",
+  "bytes": 12065,
+  "roads": 84,
+  "towns": 9
  }
 ]

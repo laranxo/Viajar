@@ -124,8 +124,9 @@ const OFFICIAL = {
   ES: ['AEMET', 'https://www.aemet.es/es/eltiempo/prediccion/avisos'], PT: ['IPMA', 'https://www.ipma.pt/pt/otempo/prev-sam/'],
   FR: ['Météo-France', 'https://vigilance.meteofrance.fr/'], MA: ['Maroc Météo (DGM)', 'https://www.marocmeteo.ma/'], // i18n: no (nombres propios)
   TR: ['MGM', 'https://www.mgm.gov.tr/meteouyari/turkiye.aspx'], US: ['NWS', 'https://www.weather.gov/'],
+  GB: ['Met Office', 'https://www.metoffice.gov.uk/weather/warnings-and-advice/uk-warnings'], // i18n: no (nombre propio)
   CA: ['Environment Canada', 'https://weather.gc.ca/'] // i18n: no (nombre propio)
 };
 /** [nombre, url] de los avisos oficiales de un país: su servicio, Meteoalarm en Europa o el centro de la OMM en el resto. */
-export const officialWarnings = (cc, region) => OFFICIAL[cc] || (['europa', 'ue', 'balcanes'].includes(region)
+export const officialWarnings = (cc, region) => OFFICIAL[cc] || (['europa', 'ue', 'resto_europa', 'balcanes'].includes(region)
   ? ['Meteoalarm', 'https://www.meteoalarm.org/'] : [t('wx.wmo'), 'https://severeweather.wmo.int/']); // i18n: no (nombre propio)

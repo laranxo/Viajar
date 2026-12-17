@@ -1,6 +1,6 @@
 // Normas que dependen del vehículo: permiso de conducir, viñetas, zonas de bajas emisiones, coche de alquiler
 // y gasóleo con mucho azufre. No toca el DOM: lo usa calc.js y se prueba con node --test.
-import {datum, val, cname, isEurope} from './model.js';
+import {datum, val, cname, isEurope, toEur} from './model.js';
 import {fmt} from './util.js';
 import {t} from './i18n.js';
 import {HGV_KG, isTruck, hasEngine} from './vehicles.js';
@@ -30,17 +30,24 @@ export function licenceWarnings(V) {
   return [['warn', mma <= 7500 ? t('rule.licenceC1', v) : t('rule.licenceC', v)]];
 }
 
+/** Pases de viñeta y su duración en días: en db.json, <país>.carreteras.vineta_<pase> (vineta_moto_… y vineta_pesado_… para motos y pesados). */
+export const VIGNETTE_PASSES = [['dia', 1], ['semana', 7], ['10dias', 10], ['mes', 30], ['2meses', 60], ['anual', 365]];
+
 /**
- * Viñeta de un país para los días de estancia (al menos uno si solo pasas): la combinación más barata de semanas
- * o meses. null si el país no tiene viñeta o el vehículo no la necesita (bici); {eur: null, heavy: true} si el vehículo pesa demasiado para ella.
+ * Viñeta de un país para los días de estancia (al menos uno si solo pasas), en euros: la combinación más barata de
+ * un mismo pase (días, semanas, meses o años). null si el país no tiene viñeta o el vehículo no la necesita (bici).
+ * Por encima del peso máximo de la viñeta (vineta_max_kg) cuenta la tasa de pesados por tiempo si la hay
+ * (vineta_pesado_…, con un mínimo por pago vineta_pesado_min): {eur, heavy: 'time'}; si se paga por km, {eur: null, heavy: true}.
  */
 export function vignette(c, days, V) {
   if (!hasEngine(V)) return null;
-  const moto = V.type === 'moto', week = val(`${c}.carreteras.${moto ? 'vineta_moto_semana' : 'vineta_semana'}`);
-  if (week == null) return null;
-  if (!moto && heavy(V) && val(`${c}.carreteras.vineta_max_kg`)) return {eur: null, heavy: true};
-  const month = moto ? null : val(`${c}.carreteras.vineta_mes`), d = Math.max(1, +days || 0);
-  return {eur: Math.min(Math.ceil(d / 7) * week, month != null ? Math.ceil(d / 30) * month : Infinity)};
+  const moto = V.type === 'moto', big = !moto && heavy(V) && val(`${c}.carreteras.vineta_max_kg`) != null;
+  const kind = moto ? 'moto_' : big ? 'pesado_' : '', d = Math.max(1, +days || 0);
+  const passes = VIGNETTE_PASSES.map(([p, n]) => [datum(`${c}.carreteras.vineta_${kind}${p}`), n]).filter(([x]) => x && val(x.id) != null);
+  if (!passes.length) return big ? {eur: null, heavy: true} : null;
+  const local = Math.max(big ? val(`${c}.carreteras.vineta_pesado_min`) || 0 : 0, Math.min(...passes.map(([x, n]) => Math.ceil(d / n) * val(x.id))));
+  const eur = toEur(local, passes[0][0].currency || 'EUR', c);
+  return big ? {eur, heavy: 'time'} : {eur};
 }
 
 /**
@@ -53,7 +60,9 @@ export function ruleWarnings(V, seq, hasFerry) {
   for (const c of hasEngine(V) ? seq : []) {
     const zbe = datum(`${c}.carreteras.zbe`);
     if (zbe && zbe.status !== 'pendiente') w.push(['warn', `${cname(c)}: ${zbe.value}. ${zbe.notes} (${zbe.source_name}).`]);
-    if (vignette(c, 1, V)?.heavy) w.push(['warn', t('rule.noVignette', {c: cname(c), kg: fmt(val(`${c}.carreteras.vineta_max_kg`))})]);
+    const vg = vignette(c, 1, V);
+    const v = {c: cname(c), kg: fmt(val(`${c}.carreteras.vineta_max_kg`))};
+    if (vg?.heavy) w.push(['warn', vg.heavy === 'time' ? t('rule.heavyCharge', v) : t('rule.noVignette', v)]);
     const s = datum(`${c}.combustible.azufre`);
     if (s && V.fuel === 'gasoleo' && +V.year >= MODERN_DIESEL_YEAR)
       w.push(['warn', t('rule.sulphur', {c: cname(c), v: s.value, year: V.year, notes: s.notes, src: s.source_name})]);
