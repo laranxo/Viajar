@@ -220,7 +220,7 @@ function retView(L) {
     <div class="wide"><label for="ret_via">${t('ret.via')}</label><input id="ret_via" data-ch="retSet" data-k="via" value="${P.via || ''}" placeholder="${t('ret.via.ph')}"></div>
     <div class="btns wide"><button class="sm pri" data-act="retSend">📨 ${t('ret.send')}</button>${P.sent ? html`<button class="sm" data-act="retOk">✅ ${t('ret.ok')}</button>` : ''}</div>
   </div>
-  <p class="small">${E ? html`☎ ${th('ret.sos', {num: html`<a href="tel:${E.num}"><b>${E.num}</b></a>`, country: cname(L.A.country)})} <span class="muted">(${link(E.src.url, E.src.name)})</span>` : html`<span class="muted">${t('ret.sos.none', {country: cname(L.A.country)})}</span>`}</p>
+  <p class="small">${E ? html`☎ ${th('ret.sos', {num: html`${E.list.map((x, k) => html`${k ? ' · ' : ''}${x.k === 'g' ? '' : t(`ret.k.${x.k}`) + ' '}<a href="tel:${x.num}"><b>${x.num}</b></a>`)}`, country: cname(L.A.country)})} <span class="muted">(${link(E.src.url, E.src.name)})</span>` : html`<span class="muted">${t('ret.sos.none', {country: cname(L.A.country)})}</span>`}</p>
   <details><summary class="small">${t('ret.tips')}</summary><ul class="dense small">${Array.from({length: TIPS}, (_, k) => html`<li>${t(`ret.tip.${k + 1}`)}</li>`)}</ul>
   <p class="small muted">${TIPS_SRC.map((x, k) => html`${k ? ' · ' : ''}${link(x.url, x.name)}`)}</p></details>`;
 }

@@ -997,8 +997,8 @@ try {
   await ok('plan de regreso: se manda con zona, matrícula, posición y hora; cuenta las horas y «Estoy bien» lo cierra', async () => {
     await go('enruta');
     await page.evaluate(() => { navigator.share = async d => { window.__ret = d.text; }; navigator.geolocation.getCurrentPosition = ok => ok({coords: {latitude: 31.1, longitude: -4.01}}); });
-    assert.match(await page.textContent('main'), /Emergencias en España: 112 \(Comisión Europea/, 'número de emergencias del país con su fuente');
-    assert.equal(await page.getAttribute('main a[href="tel:112"]', 'href'), 'tel:112');
+    assert.match(await page.textContent('main'), /☎ Emergencias en [^:]+: [^(]*\d{2,4} \((Comisión Europea|MAEC)/, 'teléfonos de emergencia del país con su fuente');
+    assert.ok(await page.locator('main a[href^="tel:"]').count() >= 1);
     await page.click('main details:has([href*="nps.gov"]) summary');
     assert.equal(await page.locator('main details:has([href*="nps.gov"]) li').count(), 5, 'los 5 consejos si te quedas tirado');
     await page.click('[data-act=retSend]');

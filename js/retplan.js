@@ -4,18 +4,40 @@
 import {t} from './i18n.js';
 import {fmt, fdate} from './util.js';
 
-/** Número de emergencias: 112 en toda la UE (Comisión Europea) y 911 en EE. UU. (FCC) y Canadá (CRTC). */
-const EU112 = ['ES', 'FR', 'PT', 'IT', 'SI', 'HR', 'BG', 'GR'];
-export const EMERGENCY_SRC = { // i18n: no (nombres propios)
-  eu: {name: 'Comisión Europea, 112', url: 'https://digital-strategy.ec.europa.eu/en/policies/112'}, // i18n: no
-  US: {name: 'FCC, The Nation’s 911 System', url: 'https://www.fcc.gov/node/25869'}, // i18n: no
-  CA: {name: 'CRTC, 9-1-1 services', url: 'https://crtc.gc.ca/eng/phone/911/'} // i18n: no
+/**
+ * Teléfonos de emergencia de cada país, con su fuente: g general (112, 911), p policía, a ambulancia, f bomberos,
+ * gd gendarmería o guardia nacional, pc protección civil, tp policía turística, m rescate de montaña.
+ * 112 en toda la UE (Comisión Europea), 911 en EE. UU. (FCC) y Canadá (CRTC); el resto, de las recomendaciones de viaje
+ * del Ministerio de Asuntos Exteriores (MAEC), salvo Kosovo (GOV.UK, el MAEC no tiene ficha propia).
+ */
+const MAEC = c => ({name: 'MAEC, recomendaciones de viaje', url: `https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=${c}`}); // i18n: no
+const EU = {name: 'Comisión Europea, 112', url: 'https://digital-strategy.ec.europa.eu/en/policies/112'}; // i18n: no
+export const EMERGENCY = {
+  ...Object.fromEntries(['ES', 'FR', 'PT', 'IT', 'SI', 'HR', 'BG', 'GR'].map(c => [c, {g: '112', src: EU}])),
+  US: {g: '911', src: {name: 'FCC, The Nation’s 911 System', url: 'https://www.fcc.gov/node/25869'}}, // i18n: no
+  CA: {g: '911', src: {name: 'CRTC, 9-1-1 services', url: 'https://crtc.gc.ca/eng/phone/911/'}}, // i18n: no
+  AD: {p: '110', a: '116', f: '118', m: '112', src: MAEC('Andorra')}, // i18n: no (nombre del país en la URL del MAEC)
+  MA: {p: '190', f: '150', gd: '177', src: MAEC('Marruecos')}, // i18n: no (nombre del país en la URL del MAEC)
+  MR: {p: '117', a: '101', f: '118', gd: '116', src: MAEC('Mauritania')}, // i18n: no (nombre del país en la URL del MAEC)
+  DZ: {p: '17', a: '115', f: '14', gd: '1055', src: MAEC('Argelia')}, // i18n: no (nombre del país en la URL del MAEC)
+  TN: {p: '197', a: '190', pc: '198', gd: '193', src: MAEC('Tunez')}, // i18n: no (nombre del país en la URL del MAEC)
+  LY: {p: '193', src: MAEC('Libia')}, // i18n: no (nombre del país en la URL del MAEC)
+  EG: {p: '122', a: '123', f: '180', tp: '126', src: MAEC('Egipto')}, // i18n: no (nombre del país en la URL del MAEC)
+  BA: {p: '122', a: '124', f: '123', src: {name: 'Embajada de España en Sarajevo', url: 'https://www.exteriores.gob.es/Embajadas/Sarajevo/es/ViajarA/Paginas/Recomendaciones-de-viaje.aspx'}}, // i18n: no
+  RS: {g: '112', p: '192', f: '193', a: '194', src: MAEC('Serbia')}, // i18n: no (nombre del país en la URL del MAEC)
+  ME: {g: '112', p: '122', f: '123', a: '124', src: MAEC('Montenegro')}, // i18n: no (nombre del país en la URL del MAEC)
+  XK: {g: '112', p: '192', f: '193', a: '194', src: {name: 'GOV.UK, Kosovo: getting help', url: 'https://www.gov.uk/foreign-travel-advice/kosovo/getting-help'}}, // i18n: no
+  AL: {g: '112', a: '127', f: '128', src: MAEC('Albania')}, // i18n: no (nombre del país en la URL del MAEC)
+  MK: {g: '112', p: '192', f: '193', a: '194', src: MAEC('Macedonia-del-Norte')}, // i18n: no (nombre del país en la URL del MAEC)
+  TR: {g: '112', src: MAEC('Turquia')} // i18n: no (nombre del país en la URL del MAEC)
 };
-/** {num, src} del país, o null si la app no lo sabe con fuente (mira la ficha del país o el consulado). */
+const KINDS = ['g', 'p', 'a', 'f', 'gd', 'pc', 'tp', 'm'];
+/** {num (el general o, si no hay, la policía), list: [{k, num}], src} del país, o null si la app no lo sabe. */
 export function emergency(cc) {
-  if (cc === 'US' || cc === 'CA') return {num: '911', src: EMERGENCY_SRC[cc]};
-  if (EU112.includes(cc)) return {num: '112', src: EMERGENCY_SRC.eu};
-  return null;
+  const E = EMERGENCY[cc];
+  if (!E) return null;
+  const list = KINDS.filter(k => E[k]).map(k => ({k, num: E[k]}));
+  return {num: E.g || E.p, list, src: E.src};
 }
 
 /** Consejos si te quedas tirado, con su fuente (claves ret.tip.N en locales/). */

@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.183.0 · 2026-12-17
+- En ruta › Plan de regreso («Si no vuelvo»): pon hasta qué hora esperas tener cobertura, por dónde vas y la matrícula, y «Enviar plan» se lo manda a quien elijas con tu posición, el vehículo y a quién llamar si no das señales. En ruta cuenta las horas que faltan y avisa en rojo si se pasa; «Estoy bien» lo cierra. Debajo, los teléfonos de emergencia del país donde estás (los 23 países de la app: general, policía, ambulancia, bomberos, gendarmería…) con su fuente, y qué hacer si te quedas tirado. (PR 110)
+- Las horas de «De las…» en el viento y los avisos salen bien en inglés y francés. (PR 110)
+
 ## 2.179.0 · 2026-12-17
 - En ruta, en EE. UU. y Canadá: debajo del viento salen los avisos oficiales en vigor donde estás y hasta 150 km por delante (bandera roja por riesgo de incendio, crecidas, nieve, calor, tormentas…) del NWS y de Environment Canada, y los incendios forestales activos a menos de 50 km de los próximos 300 km de ruta (NIFC), con su tamaño y cuánto está contenido. En rojo, un aviso grave o un incendio a menos de 10 km. Se renuevan solos con conexión y quedan guardados. (PR 108)
 - Ajustes › Conexiones prueba también estas tres fuentes. (PR 108)

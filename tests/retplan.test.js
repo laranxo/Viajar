@@ -1,16 +1,28 @@
 // Plan de regreso (js/retplan.js). Ejecutar: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {emergency, retText, okText, retStatus, hoursLeft, TIPS} from '../js/retplan.js';
 import {t, has} from '../js/i18n.js';
 
-test('número de emergencias con fuente: 911 en EE. UU. y Canadá, 112 en la UE, nada si no se sabe', () => {
+test('teléfonos de emergencia con fuente en los 23 países: 911 en EE. UU. y Canadá, 112 en la UE, los de cada país en el resto', () => {
   assert.equal(emergency('US').num, '911');
   assert.match(emergency('CA').src.url, /crtc\.gc\.ca/);
   assert.equal(emergency('ES').num, '112');
-  assert.equal(emergency('GR').num, '112');
-  assert.equal(emergency('MA'), null);
-  assert.equal(emergency('TR'), null);
+  assert.deepEqual(emergency('GR').list, [{k: 'g', num: '112'}]);
+  const ma = emergency('MA');
+  assert.equal(ma.num, '190', 'sin número general, el de la policía');
+  assert.deepEqual(ma.list.map(x => x.k), ['p', 'f', 'gd']);
+  assert.match(ma.src.url, /exteriores\.gob\.es.*Marruecos/);
+  assert.equal(emergency('RS').num, '112');
+  assert.equal(emergency('TR').list.length, 1);
+  assert.equal(emergency('ZZ'), null);
+  const db = JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url)));
+  for (const cc of Object.keys(db.countries)) {
+    const E = emergency(cc);
+    assert.ok(E && /^\d{2,4}$/.test(E.num) && E.list.every(x => has(`ret.k.${x.k}`) || x.k === 'g'), `teléfonos de ${cc}`);
+    assert.match(E.src.url, /^https:\/\//, `fuente de ${cc}`);
+  }
 });
 
 test('el mensaje lleva tramo, zona, vehículo, posición, hora y a quién llamar', () => {
@@ -20,9 +32,9 @@ test('el mensaje lleva tramo, zona, vehículo, posición, hora y a quién llamar
   assert.match(txt, /Por: Shafer Trail/);
   assert.match(txt, /Vehículo: Xeito · 1234 ABC, blanco\. Vamos 2/);
   assert.match(txt, /38\.47, -109\.8 https:\/\/www\.openstreetmap\.org\/\?mlat=38\.47&mlon=-109\.8/);
-  assert.match(txt, /llama al 911 \(Estados Unidos\)/);
-  const noSos = retText(P, {veh: 'X', occ: 1, cc: 'MA'});
-  assert.match(noSos, /llama al número de emergencias/);
+  assert.match(txt, /emergencia consular de la embajada de mi país en Estados Unidos \(o, desde allí, al 911\)/);
+  assert.match(retText(P, {veh: 'X', occ: 1, cc: 'MA'}), /desde allí, al 190\)/, 'sin general, la policía');
+  assert.match(retText(P, {veh: 'X', occ: 1, cc: 'ZZ'}), /desde allí, al número de emergencias\)/, 'país sin datos');
   assert.doesNotMatch(retText({}, {veh: 'X', occ: 1}), /llama/, 'sin hora no se dice a quién llamar');
   assert.match(okText({place: '1, 2'}), /^✅ Ya tengo cobertura, todo bien\. 1, 2$/);
 });
