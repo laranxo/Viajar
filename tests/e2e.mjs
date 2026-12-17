@@ -1270,6 +1270,11 @@ try {
       assert.match(main, /Entrar en .+: cada país tiene sus propios requisitos/);
     }
     assert.ok(await page.locator('main a[href*="europa.eu/youreurope"]').count() >= 1);
+    // walkies: una línea por grupo de países de la ruta, con su fuente cuando la hay
+    assert.ok(await page.locator('main [data-hq="papeles.radio"]').count() === 1);
+    const radio = await page.evaluate(async v => (await import('./js/radio.js')).radioPlan(v), visited);
+    assert.ok(radio.length > 0);
+    for (const x of radio) assert.equal(await page.locator('main .warn', {hasText: x.k === 'ask' ? 'no hay una norma pública clara' : x.k === 'eu' ? 'PMR446 (446 MHz, 0,5 W) sin licencia' : x.k === 'cept' ? 'según la decisión de la CEPT' : 'FRS sin licencia'}).count(), 1, x.k);
     await page.uncheck('[data-ch=petSet]'); await page.waitForTimeout(300);
     assert.doesNotMatch(await page.textContent('main'), /pasaporte europeo para animales/);
   });

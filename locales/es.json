@@ -2422,6 +2422,9 @@
   "hq.papeles.mascotas.t": "Con perro, gato o hurón",
   "hq.papeles.mascotas.what": "Si viajas con un animal, dice lo que piden los países de tu ruta: en la UE, microchip, vacuna de la rabia y pasaporte europeo; para volver a la UE, si hace falta el análisis de anticuerpos de la rabia (desde Marruecos, Túnez, Turquía y otros, sí: se hace meses antes de salir) o basta el certificado sanitario; en EE. UU., las normas de los CDC (Centros para el Control de Enfermedades). Con la fuente oficial de cada norma.",
   "hq.papeles.mascotas.use": "Marca «Viajo con perro, gato o hurón». Los avisos en rojo hay que hacerlos antes de salir. Los países salen de la ruta del escenario activo. Confirma siempre con tu veterinario.",
+  "hq.papeles.radio.t": "Walkies y emisoras",
+  "hq.papeles.radio.what": "Qué radio puedes llevar y usar sin licencia en los países de tu ruta, para hablar entre vehículos de un convoy o con quien se aleja: en la UE y la CEPT (Conferencia Europea de Administraciones de Correos y Telecomunicaciones), el PMR446; en EE. UU., FRS sin licencia y GMRS con licencia de la FCC (Comisión Federal de Comunicaciones). Con la fuente de cada norma.",
+  "hq.papeles.radio.use": "Los países salen de la ruta del escenario activo. En ámbar, confírmalo antes de usar la radio; donde no hay norma clara, declara los walkies en la aduana.",
   "hq.presupuesto.cifras.t": "Totales y categorías",
   "hq.presupuesto.cifras.what": "Arriba, el presupuesto probable, por persona, por día y por km, separado en recurrente (combustible, peajes, vida, mantenimiento, generales) y puntual. Debajo, el coste de cada categoría en tres hipótesis (optimista, probable y desfavorable) y el total.",
   "hq.presupuesto.cifras.use": "Cambia con el escenario, el vehículo y los parámetros de abajo; las hipótesis se ajustan justo debajo de la tabla.",
@@ -2816,6 +2819,7 @@
   "help.papeles.tip.1": "Muchos países piden pasaporte con 6 meses de validez al entrar: el margen se cuenta desde el final del viaje.",
   "help.papeles.tip.2": "Las fotos de documentos entran en la copia de seguridad «con fotos».",
   "help.papeles.tip.3": "Con mascota: marca «Viajo con perro, gato o hurón» en Papeles y verás qué pide cada país de la ruta y, sobre todo, si para volver a la UE hace falta el análisis de anticuerpos de la rabia, que se hace meses antes de salir.",
+  "help.papeles.tip.4": "Walkies: en Papeles ves si en cada país de la ruta puedes usar un PMR446 sin licencia (UE y CEPT), qué vale en EE. UU. (FRS, GMRS) y dónde conviene declararlos en la aduana.",
   "help.mantenimiento.what": "Avisos de mantenimiento por kilómetros del vehículo activo, con el plan del manual Iveco y los recambios de cada tarea. Te dice qué toca antes de salir y en qué km del viaje. Abajo, «Recambios y talleres»: concesionarios Iveco, talleres de camión y tiendas de recambios de cada país, con su fuente.",
   "help.mantenimiento.step.1": "Apunta los kilómetros del cuentakilómetros de hoy.",
   "help.mantenimiento.step.2": "En cada tarea pon a qué km (y fecha) se hizo por última vez.",
@@ -2980,5 +2984,10 @@
   "pet.titer": "Para volver a la UE desde {list}: certificado sanitario de la UE de un veterinario oficial (como mucho 10 días antes de llegar) y análisis de anticuerpos de la rabia: la muestra, 30 días o más tras la vacuna, y luego 3 meses de espera antes de viajar. Hazlo antes de salir de casa.",
   "pet.listed": "Desde {list} se vuelve a la UE sin análisis de anticuerpos, con el certificado sanitario de la UE.",
   "pet.us": "Perros a EE. UU.: 6 meses o más, microchip y el recibo del formulario CDC Dog Import Form (gratis, uno por perro). Si el perro estuvo en un país de riesgo alto de rabia, piden más.",
-  "pet.entry": "Entrar en {list}: cada país tiene sus propios requisitos para animales; confírmalos con su embajada o servicio veterinario oficial antes de salir."
+  "pet.entry": "Entrar en {list}: cada país tiene sus propios requisitos para animales; confírmalos con su embajada o servicio veterinario oficial antes de salir.",
+  "radio.title": "Walkies y emisoras",
+  "radio.eu": "walkies PMR446 (446 MHz, 0,5 W) sin licencia: se pueden llevar y usar libremente.",
+  "radio.cept": "el PMR446 es de uso libre según la decisión de la CEPT, pero cada país decide si la aplica: confírmalo antes de usarlo.",
+  "radio.us": "FRS sin licencia (radios certificadas por la FCC, hasta 2 W). GMRS necesita licencia de la FCC (10 años, a partir de 18 años). Un walkie PMR446 europeo no está certificado por la FCC: allí no vale.",
+  "radio.ask": "no hay una norma pública clara para viajeros: pregunta antes en la embajada o declara los walkies en la aduana, porque pueden pedir autorización."
 }

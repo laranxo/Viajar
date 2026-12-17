@@ -2422,6 +2422,9 @@
   "hq.papeles.mascotas.t": "Reisen mit Hund, Katze oder Frettchen",
   "hq.papeles.mascotas.what": "Wenn du mit einem Tier reist, zeigt es, was die Länder deiner Route verlangen: in der EU Mikrochip, Tollwutimpfung und EU-Heimtierausweis; für die Rückkehr in die EU, ob der Tollwut-Antikörpertest nötig ist (aus Marokko, Tunesien, der Türkei und anderen ja: er wird Monate vor der Abreise gemacht) oder die Gesundheitsbescheinigung reicht; in den USA die Regeln der CDC (Zentren für Krankheitskontrolle). Mit der amtlichen Quelle jeder Regel.",
   "hq.papeles.mascotas.use": "Hake „Ich reise mit Hund, Katze oder Frettchen“ an. Rote Hinweise musst du vor der Abreise erledigen. Die Länder kommen aus der Route des aktiven Szenarios. Frag immer auch deinen Tierarzt.",
+  "hq.papeles.radio.t": "Funkgeräte",
+  "hq.papeles.radio.what": "Welches Funkgerät du in den Ländern deiner Route ohne Lizenz mitnehmen und nutzen darfst, um zwischen Fahrzeugen eines Konvois oder mit jemandem zu sprechen, der sich entfernt: in der EU und der CEPT (Europäische Konferenz der Verwaltungen für Post und Telekommunikation) PMR446; in den USA FRS ohne Lizenz und GMRS mit Lizenz der FCC (Bundeskommission für Kommunikation). Mit der Quelle jeder Regel.",
+  "hq.papeles.radio.use": "Die Länder kommen aus der Route des aktiven Szenarios. Bei Gelb vor der Nutzung bestätigen; wo es keine klare Regel gibt, melde die Funkgeräte beim Zoll an.",
   "hq.presupuesto.cifras.t": "Summen und Kategorien",
   "hq.presupuesto.cifras.what": "Oben das voraussichtliche Budget, pro Person, pro Tag und pro km, aufgeteilt in laufend (Kraftstoff, Maut, Lebenshaltung, Wartung, Allgemeines) und einmalig. Darunter die Kosten jeder Kategorie in drei Annahmen (optimistisch, wahrscheinlich und ungünstig) und die Summe.",
   "hq.presupuesto.cifras.use": "Ändert sich mit dem Szenario, dem Fahrzeug und den Parametern weiter unten; die Annahmen werden direkt unter der Tabelle eingestellt.",
@@ -2816,6 +2819,7 @@
   "help.papeles.tip.1": "Viele Länder verlangen bei der Einreise einen Reisepass, der noch 6 Monate gültig ist: Der Puffer wird ab dem Ende der Reise gerechnet.",
   "help.papeles.tip.2": "Die Fotos der Dokumente sind in der Sicherung „mit Fotos“ enthalten.",
   "help.papeles.tip.3": "Mit Haustier: Hake unter Papiere „Ich reise mit Hund, Katze oder Frettchen“ an, um zu sehen, was jedes Land der Route verlangt und vor allem, ob die Rückkehr in die EU den Tollwut-Antikörpertest braucht, der Monate vor der Abreise gemacht wird.",
+  "help.papeles.tip.4": "Funkgeräte: Unter Papiere siehst du, ob du in jedem Land der Route ein PMR446 ohne Lizenz nutzen darfst (EU und CEPT), was in den USA erlaubt ist (FRS, GMRS) und wo du sie besser beim Zoll anmeldest.",
   "help.mantenimiento.what": "Wartungshinweise nach Kilometern für das aktive Fahrzeug, mit dem Plan aus dem Iveco-Handbuch und den Ersatzteilen jeder Aufgabe. Sagt dir, was vor der Abfahrt und bei welchen km der Reise ansteht. Unten „Ersatzteile und Werkstätten“: Iveco-Vertragshändler, Lkw-Werkstätten und Ersatzteilläden jedes Landes, mit Quelle.",
   "help.mantenimiento.step.1": "Trag den heutigen Kilometerstand ein.",
   "help.mantenimiento.step.2": "Gib bei jeder Aufgabe an, bei welchem km-Stand (und Datum) sie zuletzt gemacht wurde.",
@@ -2980,5 +2984,10 @@
   "pet.titer": "Für die Rückkehr in die EU aus {list}: EU-Tiergesundheitsbescheinigung eines Amtstierarztes (höchstens 10 Tage vor der Ankunft) und Tollwut-Antikörpertest: Blutprobe 30 Tage oder mehr nach der Impfung, danach 3 Monate Wartezeit vor der Reise. Erledige das vor der Abreise.",
   "pet.listed": "Aus {list} kehrst du ohne Antikörpertest in die EU zurück, mit der EU-Tiergesundheitsbescheinigung.",
   "pet.us": "Hunde in die USA: 6 Monate oder älter, Mikrochip und die Bestätigung des CDC Dog Import Form (kostenlos, eine pro Hund). War der Hund in einem Land mit hohem Tollwutrisiko, gilt mehr.",
-  "pet.entry": "Einreise nach {list}: Jedes Land hat eigene Vorschriften für Tiere; bestätige sie vor der Abreise bei seiner Botschaft oder seinem amtlichen Veterinärdienst."
+  "pet.entry": "Einreise nach {list}: Jedes Land hat eigene Vorschriften für Tiere; bestätige sie vor der Abreise bei seiner Botschaft oder seinem amtlichen Veterinärdienst.",
+  "radio.title": "Funkgeräte",
+  "radio.eu": "PMR446-Funkgeräte (446 MHz, 0,5 W) ohne Lizenz: Mitnahme und Nutzung sind frei.",
+  "radio.cept": "PMR446 ist nach der CEPT-Entscheidung frei nutzbar, aber jedes Land entscheidet, ob es sie anwendet: vor der Nutzung bestätigen.",
+  "radio.us": "FRS ohne Lizenz (von der FCC zertifizierte Geräte, bis 2 W). GMRS braucht eine FCC-Lizenz (10 Jahre, ab 18 Jahren). Ein europäisches PMR446-Gerät ist nicht FCC-zertifiziert: dort nicht erlaubt.",
+  "radio.ask": "es gibt keine klare öffentliche Regel für Reisende: frag vorher bei der Botschaft oder melde die Funkgeräte beim Zoll an, da eine Genehmigung verlangt werden kann."
 }

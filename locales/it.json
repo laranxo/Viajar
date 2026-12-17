@@ -2422,6 +2422,9 @@
   "hq.papeles.mascotas.t": "Con cane, gatto o furetto",
   "hq.papeles.mascotas.what": "Se viaggi con un animale, dice cosa chiedono i paesi del tuo percorso: nell'UE, microchip, vaccino antirabbico e passaporto europeo; per rientrare nell'UE, se serve il test degli anticorpi della rabbia (da Marocco, Tunisia, Turchia e altri sì: si fa mesi prima di partire) o basta il certificato sanitario; negli Stati Uniti, le regole dei CDC (Centri per il controllo delle malattie). Con la fonte ufficiale di ogni regola.",
   "hq.papeles.mascotas.use": "Spunta «Viaggio con cane, gatto o furetto». Gli avvisi in rosso vanno fatti prima di partire. I paesi vengono dal percorso dello scenario attivo. Conferma sempre con il tuo veterinario.",
+  "hq.papeles.radio.t": "Walkie-talkie e radio",
+  "hq.papeles.radio.what": "Quale radio puoi portare e usare senza licenza nei paesi del tuo percorso, per parlare tra veicoli di un convoglio o con chi si allontana: nell'UE e nella CEPT (Conferenza europea delle amministrazioni delle poste e delle telecomunicazioni), il PMR446; negli Stati Uniti, FRS senza licenza e GMRS con licenza della FCC (Commissione federale delle comunicazioni). Con la fonte di ogni regola.",
+  "hq.papeles.radio.use": "I paesi vengono dal percorso dello scenario attivo. In ambra, conferma prima di usare la radio; dove non c'è una regola chiara, dichiara i walkie-talkie in dogana.",
   "hq.presupuesto.cifras.t": "Totali e categorie",
   "hq.presupuesto.cifras.what": "In alto, il budget probabile, a persona, al giorno e al km, diviso in ricorrente (carburante, pedaggi, vita, manutenzione, generali) e una tantum. Sotto, il costo di ogni categoria in tre ipotesi (ottimista, probabile e sfavorevole) e il totale.",
   "hq.presupuesto.cifras.use": "Cambia con lo scenario, il veicolo e i parametri qui sotto; le ipotesi si regolano subito sotto la tabella.",
@@ -2816,6 +2819,7 @@
   "help.papeles.tip.1": "Molti paesi chiedono il passaporto con 6 mesi di validità all’ingresso: il margine si conta dalla fine del viaggio.",
   "help.papeles.tip.2": "Le foto dei documenti entrano nel backup «con foto».",
   "help.papeles.tip.3": "Con un animale: spunta «Viaggio con cane, gatto o furetto» in Documenti e vedrai cosa chiede ogni paese del percorso e soprattutto se per rientrare nell'UE serve il test degli anticorpi della rabbia, che si fa mesi prima di partire.",
+  "help.papeles.tip.4": "Walkie-talkie: in Documenti vedi se in ogni paese del percorso puoi usare un PMR446 senza licenza (UE e CEPT), cosa vale negli Stati Uniti (FRS, GMRS) e dove conviene dichiararli in dogana.",
   "help.mantenimiento.what": "Avvisi di manutenzione per chilometri del veicolo attivo, con il piano del manuale Iveco e i ricambi di ogni operazione. Ti dice cosa tocca prima di partire e a che km del viaggio. In basso, «Ricambi e officine»: concessionari Iveco, officine per camion e negozi di ricambi di ogni paese, con la loro fonte.",
   "help.mantenimiento.step.1": "Inserisci i chilometri del contachilometri di oggi.",
   "help.mantenimiento.step.2": "In ogni operazione inserisci a che km (e data) è stata fatta l’ultima volta.",
@@ -2980,5 +2984,10 @@
   "pet.titer": "Per rientrare nell'UE da {list}: certificato sanitario dell'UE di un veterinario ufficiale (al massimo 10 giorni prima dell'arrivo) e test degli anticorpi della rabbia: il prelievo, 30 giorni o più dopo il vaccino, e poi 3 mesi di attesa prima di viaggiare. Fallo prima di partire.",
   "pet.listed": "Da {list} si rientra nell'UE senza test degli anticorpi, con il certificato sanitario dell'UE.",
   "pet.us": "Cani negli Stati Uniti: 6 mesi o più, microchip e la ricevuta del modulo CDC Dog Import Form (gratuito, uno per cane). Se il cane è stato in un paese ad alto rischio di rabbia, chiedono di più.",
-  "pet.entry": "Entrare in {list}: ogni paese ha i propri requisiti per gli animali; confermali con la sua ambasciata o il servizio veterinario ufficiale prima di partire."
+  "pet.entry": "Entrare in {list}: ogni paese ha i propri requisiti per gli animali; confermali con la sua ambasciata o il servizio veterinario ufficiale prima di partire.",
+  "radio.title": "Walkie-talkie e radio",
+  "radio.eu": "walkie-talkie PMR446 (446 MHz, 0,5 W) senza licenza: si possono portare e usare liberamente.",
+  "radio.cept": "il PMR446 è di uso libero secondo la decisione della CEPT, ma ogni paese decide se applicarla: conferma prima di usarlo.",
+  "radio.us": "FRS senza licenza (radio certificate dalla FCC, fino a 2 W). Il GMRS richiede una licenza della FCC (10 anni, dai 18 anni). Un walkie-talkie PMR446 europeo non è certificato dalla FCC: lì non vale.",
+  "radio.ask": "non c'è una regola pubblica chiara per i viaggiatori: chiedi prima all'ambasciata o dichiara i walkie-talkie in dogana, perché possono chiedere un'autorizzazione."
 }

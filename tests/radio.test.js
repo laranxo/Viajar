@@ -1,0 +1,33 @@
+// Walkies y emisoras por país (js/radio.js). Ejecutar: npm test
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {radioRule, radioPlan, RADIO_SRC} from '../js/radio.js';
+
+test('UE en verde, CEPT fuera de la UE en ámbar, EE. UU. con FCC y el resto a preguntar', () => {
+  assert.deepEqual(radioRule('ES'), {k: 'eu', lvl: 0, src: 'cept'});
+  assert.deepEqual(radioRule('TR'), {k: 'cept', lvl: 1, src: 'cept'});
+  assert.deepEqual(radioRule('US'), {k: 'us', lvl: 1, src: 'frs'});
+  assert.deepEqual(radioRule('MA'), {k: 'ask', lvl: 1, src: ''});
+  assert.deepEqual(radioRule('XK'), {k: 'ask', lvl: 1, src: ''}, 'Kosovo no es de la CEPT');
+});
+
+test('plan de la ruta: agrupa países y pone primero lo que pide cuidado', () => {
+  const p = radioPlan(['ES', 'FR', 'MA', 'ES', 'AL']);
+  assert.deepEqual(p.map(x => [x.k, x.cc]), [['ask', ['MA']], ['cept', ['AL']], ['eu', ['ES', 'FR']]]);
+  assert.deepEqual(radioPlan([]), []);
+});
+
+test('cada país de la app en su grupo; fuentes con URL y textos en los cinco idiomas', () => {
+  const db = JSON.parse(fs.readFileSync(new URL('../data/db.json', import.meta.url)));
+  const by = k => Object.keys(db.countries).filter(c => radioRule(c).k === k).sort();
+  assert.deepEqual(by('eu'), ['AT', 'BG', 'ES', 'FR', 'GR', 'HR', 'IT', 'PT', 'SI']);
+  assert.deepEqual(by('cept'), ['AD', 'AL', 'BA', 'CH', 'GB', 'ME', 'MK', 'RS', 'TR']);
+  assert.deepEqual(by('us'), ['US']);
+  assert.deepEqual(by('ask'), ['CA', 'DZ', 'EG', 'LY', 'MA', 'MR', 'MX', 'TN', 'XK'], 'sin norma pública clara para viajeros: preguntar');
+  for (const s of Object.values(RADIO_SRC)) assert.match(s.url, /^https:\/\//);
+  for (const l of ['es', 'en', 'fr', 'de', 'it']) {
+    const L = JSON.parse(fs.readFileSync(new URL(`../locales/${l}.json`, import.meta.url)));
+    for (const k of ['eu', 'cept', 'us', 'ask']) assert.ok(L[`radio.${k}`], `${l} radio.${k}`);
+  }
+});
