@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.199.0 · 2026-12-18
+- Presupuesto: si la ruta pasa por un país con pase de parques nacionales en los datos (hoy EE. UU., pase anual para no residentes de 250 USD, y Canadá, Discovery Pass de familia o grupo de 167,50 CAD; por vehículo), se suma a Generales una vez por año de estancia. En Parámetros generales, «Pase de parques nacionales» › «No lo compraré» lo quita. (PR 128)
+
 ## 2.198.0 · 2026-12-18
 - Papeles › Con perro, gato o hurón: marca la casilla y verás lo que pide la UE (microchip, vacuna de la rabia y pasaporte europeo), si para volver a la UE desde los países de tu ruta hace falta el análisis de anticuerpos de la rabia (en rojo: se hace meses antes de salir; desde Marruecos, Túnez, Turquía, Albania…) o basta el certificado sanitario (Andorra, Suiza, Reino Unido, Balcanes de la lista, EE. UU., Canadá, México), las normas de los CDC para perros en EE. UU. y que confirmes la entrada en cada país. Con la fuente oficial de cada norma. (PR 127)
 
