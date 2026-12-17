@@ -519,7 +519,10 @@ if os.path.exists(_pw_path):
         loc = re.sub(r"\{\{.*?\}\}|<[^>]*>", " ", loc.replace("&nbsp;", " "))
         loc = re.split(r"[,;]|\s\d{4}|\s(?:at|in|WMO)\s", loc)[0]  # sin periodo, altura, coordenadas ni «at …»
         loc = re.sub(r"\([^()]*(?:\d|º)[^()]*\)?", " ", loc)
-        return re.sub(r"\s+", " ", loc).strip(" ,(")[:60]
+        loc = re.sub(r"\s+", " ", loc).strip(" ,(")
+        while loc.count("(") > loc.count(")"):  # paréntesis sin cerrar tras cortar: «New York (Belvedere Castle» → «New York»
+            loc = loc[:loc.rfind("(")].strip()
+        return loc[:60]
     for id_, name, c, lat, lon, _page in STATIONS:
         w = _pw["stations"].get(id_, {}).get("wiki")
         if w and not any(s["id"] == id_ for s in climate):
