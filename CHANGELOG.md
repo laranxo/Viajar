@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.190.0 · 2026-12-17
+- Ruta › Restricciones para tu vehículo, en todos los países: «🔎 Comprobar la ruta» busca en OpenStreetMap, en las calles y pistas por las que pasa la ruta, gálibos de puentes y túneles, anchos, largos y pesos máximos, prohibido a camiones o a vehículos de motor y pistas solo 4x4, y dice cuáles no valen para tu vehículo (o el más grande del convoy), con el tramo y el km. En ruta avisa en rojo de lo que viene en los próximos 150 km. Si cambias de vehículo no hay que volver a comprobar. (PR 122)
+
 ## 2.189.0 · 2026-12-17
 - Ajustes › Unidades: métricas o imperiales de EE. UU. Con imperiales, la app enseña millas, galones, libras, pies, °F, mph y millas por galón en todas las pantallas, la ayuda y el mapa (también la escala). Los campos para escribir siguen en km, litros, metros y kg, como dicen sus etiquetas. (PR 120)
 
