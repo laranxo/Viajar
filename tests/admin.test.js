@@ -85,3 +85,8 @@ test('lista de códigos regalados: lo nuevo arriba, sin repetir, y se puede quit
   assert.deepEqual(gifts().map(g => g.id), ['b']);
   removeGift('b');
 });
+
+test('data/pro.json y los módulos del administrador se guardan para usar la app sin conexión', () => {
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  for (const f of ['data/pro.json', 'js/admin.js', 'js/adminui.js']) assert.ok(sw.includes(`'${f}'`), f);
+});

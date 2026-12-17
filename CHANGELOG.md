@@ -13,6 +13,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Panel: si el administrador publica un aviso para todos (por ejemplo, una frontera cerrada), sale arriba del todo, en rojo si es grave, hasta su fecha. (PR 115)
 - Los enlaces que llevan a un bloque plegado de Ajustes, como Conexiones, ahora lo abren. (PR 115)
 
+## 2.182.0 · 2026-12-17
+- Mapa › Mapa propio sin conexión: las zonas van agrupadas por país, que se pliega y despliega tocando su nombre (por orden alfabético en el idioma de la app; los de tu ruta salen abiertos), con cuántas zonas tiene, lo que ocupan y cuántas has descargado. En cada zona los botones van uno encima de otro y lo que abarca va debajo, a todo el ancho, para que no se amontone en pantallas pequeñas. (PR 110)
+
 ## 2.181.0 · 2026-12-17
 - Versión gratis y Xeito Pro preparadas, con Pro apagada: hoy todo sigue abierto y no cambia nada al usarla. Cuando se active, la versión gratis tendrá 2 escenarios, 1 vehículo propio y 1 perfil, y exportar a Excel será de Pro. Lo que ya tengas no se quita nunca, y el uso sin conexión, los mapas, sincronizar y las copias seguirán gratis. (PR 111)
 - Ajustes › ☕ Apoya: sale el código anónimo de este móvil, con «Copiar». Un código Pro vale en un solo móvil; si cambias de móvil, el autor te hace uno nuevo y el anterior deja de valer la próxima vez que se abra con conexión. (PR 111)
