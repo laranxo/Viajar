@@ -72,6 +72,7 @@ E experiencia verificable de viajeros · F estimación estadística · U dato de
 | `talleres.py` | Talleres y recambios (`workshops`) | Lo importa `build_db.py` |
 | `estaciones.py` | Estaciones climáticas añadidas para planificar | Workflow Clima + `build_db.py` |
 | `clima.py` | `tools/clima_power.json` con NASA POWER (1991-2020) | Workflow Clima (`.github/workflows/clima.yml`) |
+| `incendios.py` | `incendios.json` (EFFIS, últimos 7 días) para Hugging Face | Workflow Incendios (`.github/workflows/incendios.yml`) |
 | `build_offline.py` | `data/map.json` y `data/offline/<país>.json` (Natural Earth) | A mano, ver el README |
 | `mapas.json` | Zonas del mapa propio (PMTiles de Protomaps) | Workflow Mapas |
 | `relieve.json`, `relieve.py` | Sombreado de relieve por zona (Copernicus DEM) | Workflow Relieve |

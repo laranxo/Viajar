@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.188.0 · 2026-12-17
+- En ruta, en todos los países: debajo del viento salen los incendios forestales a menos de 50 km de los próximos 300 km de ruta. En Europa, el norte de África y Turquía son los de los últimos 7 días de EFFIS (Copernicus), con fecha, lugar y hectáreas, en ámbar porque pueden estar apagados; en EE. UU. siguen los activos del NIFC. La franja solo cita las fuentes que usó. (PR 119)
+- Ajustes › Conexiones prueba también los incendios de EFFIS. (PR 119)
+
 ## 2.187.0 · 2026-12-17
 - En ruta › Plan de regreso («Si no vuelvo»): pon hasta qué hora esperas tener cobertura, por dónde vas y la matrícula, y «Enviar plan» se lo manda a quien elijas con tu posición, el vehículo y a quién llamar si no das señales. En ruta cuenta las horas que faltan y avisa en rojo si se pasa; «Estoy bien» lo cierra. Debajo, los teléfonos de emergencia del país donde estás (los 23 países de la app: general, policía, ambulancia, bomberos, gendarmería…) con su fuente, y qué hacer si te quedas tirado. (PR 113)
 - Las horas de «De las…» en el viento y los avisos salen bien en inglés y francés. (PR 113)
