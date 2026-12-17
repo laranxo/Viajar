@@ -50,7 +50,7 @@ No hay paso de compilación ni dependencias en tiempo de ejecución: lo que hay 
 1. Pon el «?» junto a su título: `<h2>${t('…')} ${hq('<pantalla>.<clave>')}</h2>` (o `hq(id, true)` como hijo directo
    de una `.card` o `.kpis`).
 2. Añade `<clave>` a `KEYS[<pantalla>]` de `js/helpitems.js`, en el orden en que sale.
-3. Escribe `hq.<pantalla>.<clave>.t`, `.what` y `.use` en los tres idiomas.
+3. Escribe `hq.<pantalla>.<clave>.t`, `.what` y `.use` en todos los idiomas.
 4. Si es de consulta y se puede ocultar, añádelo a `BLOCKS` de `js/menu.js`.
 
 `tests/help.test.js` falla si falta el texto de un «?» o el «?» de un texto; `tests/views.test.js`, si quedan dos
@@ -80,7 +80,7 @@ función que pasa de la versión anterior y su prueba en `tests/migrate.test.js`
 
 ### Un texto nuevo
 
-Clave en `locales/es.json` y su traducción en `en.json` y `fr.json` con los mismos `{valores}`. Para HTML con
+Clave en `locales/es.json` y su traducción en los demás (`en.json`, `fr.json`, `de.json`) con los mismos `{valores}`. Para HTML con
 negritas o enlaces, `th()` o `tmd()` de `js/html.js`.
 
 ### Un servicio en línea nuevo
@@ -108,7 +108,7 @@ documentación o pruebas no sube versión.
 - [ ] `npm test`, `npm run check` y `npm run e2e` en verde (Actions pasa también WebKit).
 - [ ] Pruebas para todo lo nuevo: escenarios, opciones y pantallas.
 - [ ] Revisado el propio diff: sin código muerto, sin duplicados, nombres claros.
-- [ ] Textos en `locales/` en los tres idiomas; «?» y Ayuda completa al día.
+- [ ] Textos en `locales/` en todos los idiomas; «?» y Ayuda completa al día.
 - [ ] Archivos nuevos en `CORE` de `sw.js` y en `docs/MODULOS.md`.
 - [ ] Versión y `CHANGELOG.md`, si cambia la app.
 - [ ] `docs/` al día si cambia la arquitectura, los datos o el diseño.

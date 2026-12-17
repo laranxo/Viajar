@@ -239,7 +239,7 @@ normas prohíben el uso sin conexión.
 
 ## Idiomas
 
-- Textos de la app: `locales/<idioma>.json` (es, en, fr) por clave; el español es el original y el de reserva. En el
+- Textos de la app: `locales/<idioma>.json` (es, en, fr y de) por clave; el español es el original y el de reserva. En el
   código se escribe `t('clave', {valores})`; en HTML, `th()` y `tmd()` (`html.js`).
 - Textos de la base: `data/db.<idioma>.json` = diccionario {texto en español: traducción}; `dbtext.js` traduce la
   copia en uso de la base, nunca identificadores, cifras, unidades ni URL. `node tools/db_textos.mjs` dice qué falta.
@@ -249,7 +249,7 @@ normas prohíben el uso sin conexión.
 
 ## Ayuda dentro de la app
 
-Es la documentación del usuario y vive en `locales/` para estar en los tres idiomas:
+Es la documentación del usuario y vive en `locales/` para estar en todos los idiomas:
 
 | Pieza | Dónde | Qué |
 |---|---|---|

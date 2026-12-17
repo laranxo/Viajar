@@ -84,7 +84,7 @@ E experiencia verificable de viajeros · F estimación estadística · U dato de
    `source_type`, `reliability`, `status`). Si dos fuentes no cuadran: `status: "contradictorio"` y el motivo en
    `notes` o `warning`.
 2. Sube `meta.version` en `tools/build_db.py` (fecha del día + número) y regenera: `python3 tools/build_db.py data/db.json`.
-3. Si hay textos nuevos, tradúcelos en `data/db.en.json` y `data/db.fr.json` (`node tools/db_textos.mjs faltan`).
+3. Si hay textos nuevos, tradúcelos en `data/db.<idioma>.json` (en, fr, de) (`node tools/db_textos.mjs faltan`).
 4. `npm test` pasa el cálculo y las pantallas con la base nueva (sin `NaN` ni `undefined`) y comprueba sus traducciones.
 
 Un país nuevo necesita al menos su entrada en `countries` y los datos que usa el cálculo (moneda, combustible, visado,
@@ -98,7 +98,7 @@ publica una base nueva si algo cambió.
 
 ## Traducciones de la base
 
-`data/db.en.json` y `data/db.fr.json` son diccionarios `{"texto en español": "traducción"}`. `js/dbtext.js` traduce
+`data/db.<idioma>.json` (en, fr, de) son diccionarios `{"texto en español": "traducción"}`. `js/dbtext.js` traduce
 solo textos: nunca identificadores, cifras, unidades ni URL. Un texto que cambia en español y aún no tiene traducción
 sale en español.
 

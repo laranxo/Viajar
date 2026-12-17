@@ -148,7 +148,7 @@ Cada una exporta `view()` y, si los necesita, `after()`, `leave()` y `enabled()`
 | `app.css` | Todos los estilos (ver [DISENO.md](DISENO.md)). |
 | `sw.js` | *Service worker*: caché sin conexión y actualización con pregunta. |
 | `manifest.webmanifest` | Nombre, iconos y acceso directo «Apuntar hoy» de la app instalada. |
-| `locales/*.json` | Textos de la app en es, en y fr, ayuda incluida. |
+| `locales/*.json` | Textos de la app en es, en, fr y de, ayuda incluida. |
 | `data/` | Base de datos, sus traducciones, fronteras del mapa y paquetes sin conexión (ver [DATOS.md](DATOS.md)). |
 | `vendor/` | Leaflet, pmtiles y protomaps-leaflet copiados con su licencia. |
 | `tools/` | Scripts que generan los datos (ver [DATOS.md](DATOS.md)). |

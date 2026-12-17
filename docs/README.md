@@ -4,7 +4,7 @@ Qué documentación hay, para quién es y dónde vive cada una.
 
 ## Para quien usa la app
 
-Vive **dentro de la app**, en los tres idiomas (textos en `locales/`), porque es donde se consulta sin conexión:
+Vive **dentro de la app**, en todos sus idiomas (español, inglés, francés y alemán; textos en `locales/`), porque es donde se consulta sin conexión:
 
 | Qué | Dónde |
 |---|---|
@@ -41,7 +41,7 @@ Vive **en el repositorio**, junto al código, para que cada PR la cambie a la ve
   documentos apunta a un archivo que no existe. También falla si una función exportada de `js/` no lleva encima su
   comentario `/** … */`.
 - `tests/help.test.js` obliga a que cada «?» tenga su texto y cada texto su «?»; `tests/i18n.test.js`, a que estén en
-  los tres idiomas.
+  todos los idiomas.
 - `tests/version.test.js` obliga a que cada versión tenga su apartado en `CHANGELOG.md`.
 
 GitHub enseña estos archivos ya formateados (con los diagramas) en

@@ -89,7 +89,7 @@ en `.kpi b` (24 px; 17 px en el móvil en oscuro). Números alineados a la derec
 - Cabecera en una línea; la conexión pasa a ser un punto verde o rojo.
 - Tablas `.stack` en fichas de 4 columnas por debajo de 600 px.
 - El «?» nunca se queda solo en una línea (`glueHelp` lo pega a la última palabra o al último botón).
-- Las pruebas de pantalla (`tests/e2e.mjs`) usan un móvil de 412 × 915 px y comprueban la cabecera a 320 px y el «?» a 412, 360 y 320 px en es, en y fr.
+- Las pruebas de pantalla (`tests/e2e.mjs`) usan un móvil de 412 × 915 px y comprueban la cabecera a 320 px y el «?» a 412, 360 y 320 px en es, en, fr y de.
 
 ## Iconos e imágenes
 
