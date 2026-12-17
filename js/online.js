@@ -205,12 +205,12 @@ export async function updateLegs(sc, onProgress, {retry = false, onWait} = {}) {
   return n;
 }
 
+let tracing = false; // una sola tanda a la vez (al abrir la app y con el botón)
 /**
  * Traza por carretera (OSRM) los tramos de la ruta recorrida que aún no lo están y los guarda en S.live.track.
  * Un tramo que OSRM no sabe trazar se apunta como fallido y no se repite hasta pasados unos días (o si retry).
  * max limita las peticiones de una vez (al abrir la app). Devuelve {done, failed, left}.
  */
-let tracing = false; // una sola tanda a la vez (al abrir la app y con el botón)
 export async function traceTrack(points, {retry = false, max = Infinity, onProgress} = {}) {
   if (tracing) return {done: 0, failed: 0, left: 0, busy: true};
   tracing = true;
@@ -313,6 +313,9 @@ export async function updateOsmShops(country) {
   return items.length;
 }
 
+let sitesRun = null;
+/** Progreso de la descarga en marcha ({i, total}) o null, para enseñarlo en pantalla. */
+export const sitesProgress = {now: null, listeners: new Set()};
 /**
  * Sitios útiles (pernocta, agua, vaciado…) a menos de SITE_CORRIDOR km de la ruta del escenario, de OpenStreetMap.
  * Se piden por partes y cada parte se guarda en S.live.osmSites al llegar: si una falla, lo descargado se queda
@@ -320,9 +323,6 @@ export async function updateOsmShops(country) {
  * o pasaron SITE_MAX_DAYS. Si ya hay una descarga en marcha (p. ej. la de al abrir la app), se espera a esa.
  * Devuelve {n, error}: sitios guardados y, si no se completó, el motivo.
  */
-let sitesRun = null;
-/** Progreso de la descarga en marcha ({i, total}) o null, para enseñarlo en pantalla. */
-export const sitesProgress = {now: null, listeners: new Set()};
 export function updateOsmSites(sc, opts = {}) {
   return (sitesRun ??= fetchSites(sc, opts).finally(() => { sitesRun = null; sitesProgress.now = null; }));
 }
@@ -433,7 +433,15 @@ export async function fixExpenseRates(expenses = S.expenses) {
   return n;
 }
 
-export async function updateAll(manual, done) {
+let updating = null;
+/** Actualiza todo con conexión (al abrir, al volver la red o con «Actualizar ahora»); si ya hay una en marcha, se espera a esa en vez de lanzar otra. */
+export function updateAll(manual, done) {
+  return (updating ??= runUpdate(manual, done).finally(() => { updating = null; }));
+}
+/** Promesa que se cumple cuando acaba la actualización en marcha (o al momento si no hay ninguna). */
+export const updateDone = () => updating || Promise.resolve();
+
+async function runUpdate(manual, done) {
   if (!navigator.onLine) { if (manual) toast(t('upd.offline')); return; }
   toast(t('upd.running'));
   await loadDB(true);
@@ -451,6 +459,7 @@ export async function updateAll(manual, done) {
   done?.();
 }
 
+/** Busca lugares en Nominatim: hasta 8 resultados {name, short, lat, lon, country}. Lanza un error si el servicio falla. */
 export async function searchPlaces(q) {
   const r = await net('search', `${NOMINATIM}search?format=jsonv2&addressdetails=1&limit=8&accept-language=${getLang()}&q=${encodeURIComponent(q)}`);
   if (!r.ok) throw new Error('Nominatim ' + r.status); // i18n: no (marca)
@@ -466,6 +475,7 @@ export async function findPlaces(q) {
   if (!results.length) { const k = q.toLowerCase(); results = allPlaces().filter(p => p.name.toLowerCase().includes(k)).map(p => ({name: `${p.name}, ${cname(p.country)}`, short: p.name, lat: p.lat, lon: p.lon, country: p.country})); }
   return {results, offline};
 }
+/** País y nombre del sitio en esas coordenadas (Nominatim): {cc, name}. */
 export async function reverseGeocode(lat, lon) {
   const r = await net('search', `${NOMINATIM}reverse?format=jsonv2&zoom=10&accept-language=${getLang()}&lat=${lat}&lon=${lon}`);
   const j = await r.json(); const a = j.address || {};

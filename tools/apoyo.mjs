@@ -6,6 +6,7 @@
 // Escribe el enlace que se manda. Lo mismo se hace en la app: Ajustes › Apoya Xeito Overland, con la clave pegada.
 import {readFileSync, writeFileSync} from 'node:fs';
 import {signCode, verifyCode, codeLink, codeId, readCode, cleanDevice} from '../js/apoyo.js';
+import {configDraft, configText} from '../js/admin.js';
 
 const args = process.argv.slice(2), at = args.indexOf('--anula');
 const old = at >= 0 ? decodeURIComponent(args.splice(at, 2)[1] || '').replace(/^.*#apoyo=/, '') : '';
@@ -17,8 +18,8 @@ if (old && !readCode(old)) fail('El código a anular no es válido');
 const code = await signCode({name, perks: [pro ? 'pro' : 'apoyo'], until: pro ? until || '' : '', device}, JSON.parse(readFileSync(file, 'utf8')));
 if (!await verifyCode(code)) fail('La clave no corresponde a la clave pública de js/apoyo.js');
 if (old) {
-  const url = new URL('../data/pro.json', import.meta.url), j = JSON.parse(readFileSync(url, 'utf8')), id = codeId(old);
-  if (!j.anulados.includes(id)) { j.anulados.push(id); writeFileSync(url, JSON.stringify(j, null, 2) + '\n'); }
+  const url = new URL('../data/pro.json', import.meta.url), id = codeId(old);
+  writeFileSync(url, configText(configDraft({anular: [id]}, JSON.parse(readFileSync(url, 'utf8')))));
   console.error(`Anulado en data/pro.json: ${id} (súbelo al repositorio)`);
 }
 console.log(codeLink(code, 'https://laranxo.github.io/Viajar/'));

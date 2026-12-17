@@ -54,6 +54,7 @@ export async function getPhoto(id) {
   if (await store.native()) await store.set(key(id), await binary(b)).catch(() => { /* sin espacio: sigue en base64, se lee igual */ });
   return b;
 }
+/** Borra la foto guardada con ese id. */
 export const delPhoto = id => store.del(key(id));
 
 /** Id de la foto de un documento de Papeles (los de los apuntes usan el id del apunte). */

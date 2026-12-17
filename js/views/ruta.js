@@ -97,6 +97,7 @@ function stagesView(R) {
       : have ? html`<br><span class="small bad">${t('ruta.noSleep')}</span>` : ''}</li>`)}</ol></details>`;
 }
 
+/** Pinta Ruta: nombre del escenario, paradas y tramos, relieve, etapas por días y días por país. */
 export function view() {
   const sc = scn(), R = compute(sc);
   return html`<h1>${t('nav.tab.ruta')}</h1>

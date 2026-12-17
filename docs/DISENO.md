@@ -1,0 +1,97 @@
+# Sistema de diseño
+
+Cómo se ve la app y las reglas que mantienen su aspecto igual en todas las pantallas. Todo está en `app.css` (sin
+preprocesador) y en las piezas de `js/components.js`.
+
+## Principios
+
+1. **El móvil primero, la pantalla al máximo.** Nada de huecos: márgenes, títulos y tarjetas compactos en pantallas de
+   hasta 600 px, campos que llenan la fila y botones que se reparten el ancho y bajan de línea antes que salirse.
+2. **Toques cómodos.** Botones de 44 px de alto (`.sm`, 34 px, solo en listas densas); el «?» y el plegado amplían
+   su zona de toque a 40 px aunque se dibujen pequeños.
+3. **Ayuda solo en «?».** Las pantallas no llevan párrafos de instrucciones: cada bloque tiene un «?» que abre su
+   explicación, y las notas largas se pliegan en una línea con «más» (`foldNotes`).
+4. **Menos que desplazar.** Los bloques de consulta salen plegados (`js/fold.js`); nunca se pliegan avisos, fuentes ni
+   lo que se apunta a diario.
+5. **Accesible.** Contraste suficiente en los dos modos, foco visible (`outline` de 3 px del acento), animaciones
+   apagadas con `prefers-reduced-motion` y zona segura del iPhone respetada (`env(safe-area-inset-*)`).
+
+## Temas y colores
+
+| Modo | Nombre | Acento de serie |
+|---|---|---|
+| Claro | «Expedición moderna» | `#0e7c86` (verde azulado) |
+| Oscuro | «Salpicadero nocturno» | `#ffb020` (ámbar) |
+
+`js/theme.js` pone en `<html>`: `data-tema` (lo elegido; sin atributo = como el sistema), `data-modo` (`claro` u
+`oscuro`, el que se ve) y `data-colores` (gama: sin atributo = «Mar»; `desierto`, `bosque`, `atlas`). Los colores se
+declaran una vez con `light-dark()` y variables:
+
+| Variable | Uso |
+|---|---|
+| `--bg`, `--card`, `--line` | Fondo de página, de tarjeta y bordes |
+| `--ink`, `--mut` | Texto y texto secundario |
+| `--acc`, `--on-acc` | Acento (botón principal, enlaces, foco) y texto sobre él |
+| `--acc-l`, `--acc-d`, `--acc-deep`, `--acc-hi`, `--acc-soft`, `--acc-pale` | Acento de cada gama en claro y oscuro y sus variantes |
+| `--acc2` | Segundo color (datos del usuario, avisos informativos) |
+| `--ok`, `--warn`, `--bad` | Bien, aviso y error |
+| `--sea`, `--land`, `--vis` | Mapa esquemático (mar, tierra, países visitados) |
+| `--hdr-*` | Cabecera |
+
+**Regla:** nunca un color suelto en un estilo nuevo; usa las variables para que funcione en los dos modos y en
+todas las gamas.
+
+## Tipografía
+
+Fuente del sistema (`system-ui`), 16 px y línea 1,5. Texto secundario `.small` (13 px) con `.muted`. Cifras grandes
+en `.kpi b` (24 px; 17 px en el móvil en oscuro). Números alineados a la derecha y sin partir con `.n`.
+
+## Estructura de la pantalla
+
+```
+┌ header#top ─────────────────────────────────────┐  se pega arriba y se esconde al bajar (autoHideHeader)
+│ .bar: marca · escenario ··· 💬 Foro · ⚙ Ajustes · ? │  la ayuda siempre la última, a la derecha
+│ nav#tabs: pantallas de la sección (una línea)    │
+└──────────────────────────────────────────────────┘
+  main#main: la pantalla (view())
+  ↑ ↓ y «Plegar todo» abajo a la derecha (scrollnav, fold)
+┌ nav#secs ────────────────────────────────────────┐  fijo abajo
+│ Ruta · Viaje · Dinero · Vehículo · Países         │
+└──────────────────────────────────────────────────┘
+  #toast (mensajes breves) · #upd (aviso de versión nueva)
+```
+
+## Piezas
+
+| Pieza | Clase o función | Cuándo |
+|---|---|---|
+| Tarjeta | `.card` | Agrupar un bloque con su título. `.card.welcome` para avisos de primera vez. |
+| Cifras clave | `kpi(valor, etiqueta)` dentro de `.kpis` | Resumen arriba de una pantalla (rejilla que se adapta). |
+| Botón principal | `button.pri` | Una acción principal por bloque. |
+| Botón pequeño | `button.sm` | Acciones dentro de tablas y listas. |
+| Fila de botones | `.btns` | Botones que se reparten el ancho; el último se agrupa con el «?». |
+| Fila de campos | `.row` (`.row.tight`) | Campos y botones en línea que bajan si no caben. |
+| Barra de acciones | `actionBar(info, botones)` | Texto breve a la izquierda y botones a la derecha. |
+| Campo | `field(clave, etiqueta, valor, tipo)`, `segField` | Campos con su etiqueta; los numéricos con su regla de `valid.js`. |
+| Aviso | `.warn`, `.warn.bad`, `.warn.info`; `warnings(R)` | Avisos del cálculo; borde a la izquierda con el color. |
+| Estado de un dato | `badge(estado)` → `.st.st-<estado>` | Confirmado, estimado, pendiente, contradictorio, usuario. |
+| Dato dudoso | `doubtNote(x)` | Motivo de duda junto al dato, con «💡 Avisar». |
+| Fuentes | `sourcesTable(R)`, `aboutData(x)`, `.src` | De dónde sale cada cifra; las líneas `.src` nunca se pliegan. |
+| Barras | `bars(filas)`, `costBars(coste)` | Comparar cantidades (desglose del presupuesto). |
+| Gráfico | `chart(filas, tiempo, unidad)` | Gráficos del diario. |
+| Tabla | `table.stack` dentro de `.scroll` | En el móvil se apila en **fichas de 4 columnas** (etiqueta, valor, etiqueta, valor); la primera celda hace de título y `.wide` ocupa la fila. `main.js` pone a cada celda su `data-l`. |
+| Ayuda | `hq('pantalla.clave')` | El «?» de un bloque: junto al título o, con `hq(id, true)`, en la esquina de `.card` o `.kpis`. Nunca dos juntos. |
+| Sugerir | `feedbackBtn()` (`data-fb`) | «💡 Sugerir o avisar» en ayudas, avisos y Ajustes. |
+
+## Reglas del móvil
+
+- Pestañas de la sección siempre en **una línea**, repartiendo el ancho.
+- Cabecera en una línea; la conexión pasa a ser un punto verde o rojo.
+- Tablas `.stack` en fichas de 4 columnas por debajo de 600 px.
+- El «?» nunca se queda solo en una línea (`glueHelp` lo pega a la última palabra o al último botón).
+- Las pruebas de pantalla (`tests/e2e.mjs`) usan un móvil de 412 × 915 px y comprueban la cabecera a 320 px y el «?» a 412, 360 y 320 px en es, en, fr y de.
+
+## Iconos e imágenes
+
+Iconos de la app en `icon.svg`, `icon-192.png`, `icon-512.png` y `apple-touch-icon.png`. En la interfaz se usan
+emojis (🗺️ 🧭 💶 🚚 🌍 en el menú) para no cargar una fuente de iconos.

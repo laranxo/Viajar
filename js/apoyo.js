@@ -24,16 +24,17 @@ export const PUBLIC_KEY = {kty: 'EC', crv: 'P-256', x: 'YGZMIk8sC0CtKVIJuVmpXjhd
 export const FEATURES = {colores: 'apoyo', escenarios: 'pro', vehiculos: 'pro', perfiles: 'pro', excel: 'pro'};
 /** Cuántos se pueden crear gratis de lo que Pro deja tener sin límite. Lo que ya existe nunca se quita ni se bloquea. */
 export const LIMITS = {escenarios: 2, vehiculos: 1, perfiles: 1};
-/** Pro encendida. Apagada (Manu, 2026-12-17): nadie ve límites ni ofertas de Pro hasta que haya muchos usuarios. */
+/** Pro encendida de serie. Apagada (Manu, 2026-12-17): nadie ve límites ni ofertas de Pro hasta que haya muchos usuarios.
+ *  El administrador la enciende para todos con «pro»: true en data/pro.json, sin versión nueva (proOn). */
 export let PRO_ON = false;
-/** Solo para las pruebas: enciende o apaga Pro. */
+/** Solo para las pruebas: enciende o apaga Pro de serie. */
 export const setProOn = on => { PRO_ON = !!on; };
 /** Ventajas que da cada tipo de código: el de pago incluye lo de apoyo. */
 const GRANTS = {apoyo: ['apoyo'], pro: ['apoyo', 'pro']};
 /** Personas que apoyan y aceptaron salir en Ajustes › Acerca de › «Gracias a». Solo con su permiso. */
 export const SUPPORTERS = [];
 
-const KEY = {code: 'xo.apoyo', author: 'xo.apoyo.autor', device: 'xo.movil', revoked: 'xo.apoyo.anulados', view: 'xo.apoyo.vista'}; // i18n: no (claves de almacenamiento)
+const KEY = {code: 'xo.apoyo', author: 'xo.apoyo.autor', device: 'xo.movil', remote: 'xo.apoyo.remoto', view: 'xo.apoyo.vista'}; // i18n: no (claves de almacenamiento)
 /** La ✕ de la línea ☕ guardaba aquí que se quitó; ya no se puede quitar (Manu, 2026-12-14) y se borra al abrir. */
 const OLD_FOOT = 'xo.apoyo.pie'; // i18n: no (clave de almacenamiento)
 const ALG = {name: 'ECDSA', namedCurve: 'P-256'}, SIG = {name: 'ECDSA', hash: 'SHA-256'}; // i18n: no (algoritmo)
@@ -47,6 +48,7 @@ const fromB64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/'
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** Código del móvil: 8 letras y cifras sin las que se confunden (I, O, 0, 1), como ABCD-2345. */
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', DEVICE = /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/; // i18n: no (alfabeto)
+/** true si s tiene la forma del código del móvil (ABCD-2345). */
 export const isDevice = s => DEVICE.test(s);
 /** Pasa lo escrito a la forma del código del móvil (mayúsculas y guion), o '' si no lo es. */
 export const cleanDevice = s => { const c = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); const d = `${c.slice(0, 4)}-${c.slice(4)}`; return c.length === 8 && isDevice(d) ? d : ''; };
@@ -91,9 +93,9 @@ export const expired = (p, day = today()) => !!p?.x && p.x < day;
 /** Ventajas que da un código en vigor. */
 export const grants = p => new Set(p && !expired(p) ? p.p.flatMap(x => GRANTS[x]) : []);
 
+let device = '';
 /** Código anónimo de este móvil: se crea al azar la primera vez y solo vive en este navegador (no va en copias ni al
  *  sincronizar). No sale del móvil salvo que el usuario lo copie y se lo mande al autor. Si se borran los datos, cambia. */
-let device = '';
 export function deviceId() {
   let d = device || get(KEY.device);
   if (!isDevice(d)) {
@@ -102,11 +104,28 @@ export function deviceId() {
   }
   return (device = d);
 }
-/** Códigos anulados (data/pro.json, lo último leído). */
-let revokedMem = null;
-const revoked = () => { try { return revokedMem ?? JSON.parse(get(KEY.revoked) || '[]'); } catch { return []; } };
-/** Guarda la lista de anulados (la leída de data/pro.json; también para las pruebas). */
-export const setRevoked = list => { revokedMem = list; put(KEY.revoked, JSON.stringify(list)); };
+/**
+ * Configuración que publica el administrador en data/pro.json (se edita en GitHub, sin versión nueva de la app):
+ * {pro: encender Pro para todos, anulados: [identificadores de códigos], aviso: {texto, hasta, grave} para el Panel}.
+ * Lo último leído se guarda para cuando no haya conexión.
+ */
+export const CONFIG_FILE = 'data/pro.json'; // i18n: no (ruta)
+let remoteMem = null;
+/** Deja solo lo que la app entiende, con su tipo. */
+export function cleanConfig(j) {
+  const a = j?.aviso, txt = typeof a?.texto === 'string' ? a.texto.trim().slice(0, 300) : '';
+  return {pro: j?.pro === true, anulados: Array.isArray(j?.anulados) ? j.anulados.filter(x => typeof x === 'string') : [],
+    aviso: txt ? {texto: txt, hasta: DAY.test(a.hasta) ? a.hasta : '', grave: a.grave === true} : null};
+}
+/** Configuración publicada (lo último leído). */
+export const remote = () => { try { return remoteMem ??= cleanConfig(JSON.parse(get(KEY.remote) || '{}')); } catch { return cleanConfig({}); } };
+/** Guarda la configuración leída (también para las pruebas). */
+export const setRemote = j => { remoteMem = cleanConfig(j); put(KEY.remote, JSON.stringify(remoteMem)); };
+/** Atajo para las pruebas: solo la lista de anulados. */
+export const setRevoked = list => setRemote({...remote(), anulados: list});
+const revoked = () => remote().anulados;
+/** Aviso para todos en vigor (hasta su fecha incluida), o null. */
+export const notice = (day = today()) => { const a = remote().aviso; return a && (!a.hasta || a.hasta >= day) ? a : null; };
 /** Por qué no vale un código bien firmado en este móvil: 'expired', 'device', 'revoked' o '' si vale. */
 export function problem(c, p, day = today()) {
   if (expired(p, day)) return 'expired';
@@ -114,14 +133,12 @@ export function problem(c, p, day = today()) {
   if (revoked().includes(codeId(c))) return 'revoked';
   return '';
 }
-/** Lee data/pro.json (lista de códigos anulados) si hay conexión y la guarda para cuando no la haya. */
-async function loadRevoked() {
+/** Lee data/pro.json si hay conexión y lo guarda para cuando no la haya. */
+export async function loadRemote() {
   try {
-    const r = await fetch('data/pro.json', {cache: 'no-cache'});
-    if (!r.ok) return;
-    const j = await r.json();
-    if (Array.isArray(j.anulados)) setRevoked(j.anulados.filter(x => typeof x === 'string'));
-  } catch { /* sin conexión: vale la lista de la última vez */ }
+    const r = await fetch(CONFIG_FILE, {cache: 'no-cache'});
+    if (r.ok) setRemote(await r.json());
+  } catch { /* sin conexión: vale lo de la última vez */ }
 }
 
 // Estado: lo guardado se da por bueno al abrir (para pintar ya con sus colores) y initApoyo() lo comprueba enseguida.
@@ -131,16 +148,19 @@ let code = readCode(get(KEY.code)) ? get(KEY.code) : '', author = get(KEY.author
 export const supporter = () => code ? readCode(code) : null;
 /** Si este móvil tiene la clave del autor (crea códigos y tiene todo). */
 export const isAuthor = () => !!author;
+/** Si Pro está encendida: de serie o porque el administrador la encendió en data/pro.json. */
+export const proOn = () => PRO_ON || remote().pro;
 /** Vistas del administrador para probar la app como la verá cada usuario (con Pro encendida): '' (todo), 'gratis' o 'pro'. */
 export const VIEWS = ['', 'gratis', 'pro'];
 /** Cómo ve la app el administrador ahora; quien no lo es, siempre ''. */
 export const adminView = () => isAuthor() && VIEWS.includes(get(KEY.view)) ? get(KEY.view) : '';
+/** Elige cómo ve la app el administrador ('', 'gratis' o 'pro'); un valor desconocido vuelve a '' (todo). */
 export const setAdminView = v => put(KEY.view, VIEWS.includes(v) ? v : '');
 /** Si la función se puede usar: las gratis siempre; con Pro apagada, también las de Pro; las demás, con un código en vigor
  *  que las dé. El administrador lo tiene todo, salvo que esté viendo la app como un usuario gratis o Pro. */
 export function has(feature) {
   const need = FEATURES[feature], view = adminView();
-  if (!need || (need === 'pro' && !PRO_ON && !view)) return true;
+  if (!need || (need === 'pro' && !proOn() && !view)) return true;
   if (view) return view === 'pro';
   return isAuthor() || grants(supporter()).has(need);
 }
@@ -163,7 +183,8 @@ async function authorKey(text) {
 export async function initApoyo() {
   put(OLD_FOOT, '');
   let changed = false;
-  await loadRevoked();
+  put('xo.apoyo.anulados', ''); // i18n: no (clave antigua, de antes de data/pro.json con más campos)
+  await loadRemote();
   if (code) { // un código caducado se queda (sale «Vale hasta»); uno falso, de otro móvil o anulado se quita
     const p = await verifyCode(code), why = p ? problem(code, p) : 'bad';
     if (why && why !== 'expired') { code = ''; put(KEY.code, ''); changed = true; }

@@ -656,10 +656,10 @@ try {
     assert.deepEqual(errors, []);
   });
 
-  await ok('mapa propio por países: por orden alfabético del idioma, los de tu ruta abiertos, se pliegan, se recuerda y la fila no se amontona', async () => {
+  await ok('mapas sin conexión: el detallado por países (orden del idioma, los de tu ruta abiertos, se pliegan y se recuerda), «Descargar las de mi ruta», la misma fila en el ligero y nombres paralelos', async () => {
     await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url + 'resolve/main'; S.settings.reliefUrl = url + 'relieve/resolve/main'; }, HF0);
     await go('panel'); await go('mapa'); await page.waitForTimeout(1500);
-    const sums = () => page.$$eval('#ownmaps .mcty', g => g.map(d => [d.querySelector('summary').textContent.replace(/\s+/g, ' ').trim(), d.querySelector('details').open]));
+    const sums = () => page.$$eval('#ownmaps details.grp', g => g.map(d => [d.querySelector('summary').textContent.replace(/\s+/g, ' ').trim(), d.open]));
     let g = await sums();
     assert.deepEqual(g.map(x => x[0].split(' ')[0]), ['Andorra', 'Argelia', 'Marruecos'], 'por orden alfabético en el idioma de la app');
     assert.match(g[0][0], /^Andorra 7 MB$/, 'con una sola zona no dice «1 zonas»'); assert.equal(g[0][1], false, 'el que no está en la ruta, plegado');
@@ -671,21 +671,55 @@ try {
     assert.ok(btns.x > name.x + name.width - 1, 'botones a la derecha del nombre');
     assert.ok(rel.y >= maps.y + maps.height - 1 && Math.abs(rel.x - maps.x) < 2, 'Relieve debajo de Descargar');
     assert.ok(where.y >= btns.y + btns.height - 1 && where.width > name.width, 'lo que abarca va debajo y más ancho que el nombre');
-    await page.click('#ownmaps summary[data-k=MA]'); await page.click('#ownmaps summary[data-k=AD]');
+    await page.click('#ownmaps summary[data-k="mapa.propio.MA"]'); await page.click('#ownmaps summary[data-k="mapa.propio.AD"]');
     await go('panel'); await go('mapa'); await page.waitForTimeout(1500);
     g = await sums();
     assert.deepEqual(g.map(x => x[1]), [true, false, false], 'al volver a la pantalla, cada país sigue como lo dejaste');
     assert.ok(await page.isVisible('[data-act=mapGet][data-set=maps][data-c=AD]'));
-    await page.click('#ownmaps summary[data-k=MA]'); await page.waitForTimeout(200);
+    await page.click('#ownmaps summary[data-k="mapa.propio.MA"]'); await page.waitForTimeout(200);
+    // «Descargar las de mi ruta»: baja de una vez el mapa y el relieve que faltan de los países de la ruta (aquí, el relieve de Marruecos norte)
+    assert.match(await page.textContent('[data-act=mapsRoute]'), /^Descargar las de mi ruta · [\d,]+ MB$/);
+    await page.click('[data-act=mapsRoute]');
+    await page.waitForSelector('[data-act=mapDel][data-set=relief][data-c=MA-N]', {timeout: 30000});
+    assert.match(await page.textContent('#toast'), /Descargado: Marruecos norte/);
+    await page.waitForFunction(() => document.querySelector('[data-act=mapsRoute]').textContent === 'Las zonas de tu ruta ya están descargadas'); assert.ok(await page.isDisabled('[data-act=mapsRoute]'));
+    assert.match(await page.textContent('#ownmaps summary[data-k="mapa.propio.MA"]'), /✓ 1 descargadas/);
+    await page.click('[data-act=mapDel][data-set=relief][data-c=MA-N]'); await page.waitForTimeout(500);
+    // mapa ligero: misma fila, por orden alfabético del idioma y con «en tu ruta»
+    const zs = await page.$$eval('#zones li.mz > b', b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
+    assert.deepEqual(zs.slice(0, 3), ['Albania', 'Argelia', 'Bosnia y Herzegovina']); assert.ok(zs.includes('Marruecos en tu ruta'));
+    assert.deepEqual(await page.$$eval('main h2', h => h.map(x => x.textContent.match(/Mapa \S+ sin conexión/)?.[0]).filter(Boolean)), ['Mapa detallado sin conexión', 'Mapa ligero sin conexión']);
     // en inglés, otro orden (en un móvil aparte, para no tocar el idioma del resto de pruebas)
     const ctx = await browser.newContext({viewport: {width: 360, height: 740}, serviceWorkers: 'block', locale: 'en-GB'}), p = await ctx.newPage();
     await p.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0), r => r.abort());
     p.on('pageerror', e => errors.push(e.message));
     await p.goto(URL0 + '#panel'); await p.waitForTimeout(500);
     await p.evaluate(async url => { const {S, save} = await import('./js/model.js'); S.settings.mapsUrl = url + 'resolve/main'; await save(); }, HF0);
-    await p.goto(URL0 + '#mapa'); await p.waitForSelector('#ownmaps .mcty', {state: 'attached'});
-    assert.deepEqual(await p.$$eval('#ownmaps .mcty summary b', b => b.map(x => x.textContent)), ['Algeria', 'Andorra', 'Morocco']);
+    await p.goto(URL0 + '#mapa'); await p.waitForSelector('#ownmaps details.grp', {state: 'attached'});
+    assert.deepEqual(await p.$$eval('#ownmaps details.grp summary b', b => b.map(x => x.textContent)), ['Algeria', 'Andorra', 'Morocco']);
+    assert.deepEqual((await p.$$eval('#zones li.mz > b', b => b.map(x => x.firstChild.textContent.trim()))).slice(0, 3), ['Albania', 'Algeria', 'Bosnia & Herzegovina'], 'el mapa ligero, también');
     await ctx.close();
+    assert.deepEqual(errors, []);
+  });
+
+  await ok('listas por país plegables: pendientes y desactualizados en Fuentes y datos, y las fuentes del presupuesto', async () => {
+    await go('datos');
+    const groups = sel => page.$$eval(sel, g => g.map(d => d.querySelector('summary b').textContent));
+    for (const id of ['datos.pendientes', 'datos.viejos']) {
+      const names = await groups(`main details.grp:has(summary[data-k^="${id}."])`);
+      if (!names.length) continue; // sin datos de ese tipo, «Ninguno»
+      const rest = names[0] === 'General' ? names.slice(1) : names;
+      assert.deepEqual(rest, [...rest].sort(new Intl.Collator('es').compare), `${id}: países por orden alfabético`);
+      assert.equal(await page.$$eval(`main summary[data-k^="${id}."]`, s => s.filter(x => x.parentElement.open).length), 0, 'empiezan plegados');
+    }
+    await go('presupuesto');
+    const src = await groups('main details.grp:has(summary[data-k^="fuentes.presupuesto.fuentes."])');
+    assert.ok(src.includes('Marruecos'), `fuentes por país: ${src}`);
+    const first = 'main summary[data-k="fuentes.presupuesto.fuentes.MA"]';
+    await page.$eval(first, el => el.click()); await page.waitForTimeout(200);
+    assert.ok(await page.$eval(first, el => el.parentElement.open), 'se despliega');
+    assert.ok(await page.$eval(first, el => el.parentElement.querySelectorAll('tbody tr').length > 0), 'con sus datos');
+    await page.$eval(first, el => el.click()); await page.waitForTimeout(200);
     assert.deepEqual(errors, []);
   });
 
@@ -800,6 +834,8 @@ try {
 
   await ok('recambios y talleres: fichas del país con fuente, corregir y añadir uno propio', async () => {
     await go('mantenimiento');
+    // la actualización que lanzó otra prueba al volver la red repinta al acabar y borraría lo que se está escribiendo
+    await page.evaluate(async () => (await import('./js/online.js')).updateDone());
     assert.ok(await page.isVisible('#talleres'));
     await page.selectOption('select[data-ch=wsCountry]', 'TN'); await page.waitForTimeout(250);
     assert.match(await page.textContent('main'), /Ital Car SA/);
@@ -830,6 +866,8 @@ try {
     // al abrir con conexión se descargan solos; el servidor falla en la segunda parte: lo descargado se queda y se puede seguir
     failAfter = 1;
     await go('mapa');
+    // lo que hace la actualización al abrir con conexión (updateAll), sin depender de cuándo acabe la que empezó otra prueba al volver la red
+    await page.evaluate(async () => { const [{updateOsmSites}, {scn}, {render}] = await Promise.all(['online', 'model', 'events'].map(m => import(`./js/${m}.js`))); updateOsmSites(scn()).then(render); });
     assert.match(await page.textContent('main'), /Sitios útiles en la ruta/);
     await page.waitForSelector('[data-act=sitesGet]:has-text("Seguir descargando")', {timeout: 60000});
     assert.match(await page.textContent('main'), /Descarga a medias: 1 de \d+ partes \(OpenStreetMap: /);
@@ -1706,7 +1744,7 @@ try {
     await page.evaluate(async () => { (await import('./js/apoyo.js')).setProOn(false); const m = await import('./js/model.js'); m.S.scenarios.splice(-2); m.S.active = m.S.scenarios[0].id; });
   });
 
-  await ok('🔑 administrador: con la clave entra, ve la app como gratis o Pro, regala Pro a este móvil, anula el anterior y sale', async () => {
+  await ok('🔑 administrador: entra con la clave, ve la app como gratis o Pro, regala y anula códigos, Pro y aviso para todos, incidencias de GitHub, usuarios, técnico y sale', async () => {
     // clave de prueba: la pública de la app se cambia solo en esta página para no usar la de verdad
     await page.evaluate(async () => {
       const a = await import('./js/apoyo.js'), pair = await crypto.subtle.generateKey({name: 'ECDSA', namedCurve: 'P-256'}, true, ['sign', 'verify']);
@@ -1726,20 +1764,86 @@ try {
     await page.click('[data-act=adminView][data-v=pro]'); await page.waitForTimeout(200);
     assert.deepEqual(await apoyo(), {excel: true, esc: true, colores: true}, 'como usuario Pro');
     await page.click('[data-act=adminView][data-v=""]'); await page.waitForTimeout(200);
-    // regalar Pro: sin código de móvil avisa; con el de este móvil da el enlace, y pegando el anterior, la línea para anularlo
+    // regalar Pro: sin código de móvil avisa; con el de este móvil queda en la lista, y pegando el anterior, ese se anulará
+    await page.evaluate(async () => { const A = await import('./js/admin.js'); for (const g of A.gifts()) A.removeGift(g.id);
+      window.__opened = []; window.open = u => { window.__opened.push(u); }; navigator.clipboard.writeText = async x => { window.__clip = x; }; });
+    const gifts = () => page.evaluate(async () => (await import('./js/admin.js')).gifts());
     const dev = await page.evaluate(async () => (await import('./js/apoyo.js')).deviceId());
     await page.fill('#apoyo_name', 'Ana'); await page.selectOption('#apoyo_kind', 'pro');
     await page.click('[data-sub=apoyoMake] button:not([type=button])'); await page.waitForTimeout(300);
     assert.match(await page.textContent('#toast'), /código del móvil/);
+    assert.equal((await gifts()).length, 0);
     await page.fill('#apoyo_name', 'Ana'); await page.selectOption('#apoyo_kind', 'pro'); await page.fill('#apoyo_dev', dev.toLowerCase().replace('-', ''));
     await page.click('[data-sub=apoyoMake] button:not([type=button])'); await page.waitForTimeout(500);
-    const link = (await page.textContent('#admin ~ .card code')).trim();
-    assert.match(link, /#apoyo=/);
-    const old = link.split('#apoyo=')[1];
-    await page.fill('#apoyo_name', 'Ana'); await page.selectOption('#apoyo_kind', 'pro'); await page.fill('#apoyo_dev', dev); await page.fill('#apoyo_old', link);
+    const [first] = await gifts();
+    assert.equal(first.n, 'Ana'); assert.equal(first.d, dev); assert.deepEqual(first.p, ['pro']);
+    assert.match(first.link, /#apoyo=/);
+    assert.match(await page.textContent('.admin-gifts'), /Ana.*Pro/);
+    assert.match(await page.textContent('#admin ~ .card'), /Nada pendiente/);
+    const old = first.link.split('#apoyo=')[1];
+    await page.fill('#apoyo_name', 'Ana'); await page.selectOption('#apoyo_kind', 'pro'); await page.fill('#apoyo_dev', dev); await page.fill('#apoyo_old', first.link);
     await page.click('[data-sub=apoyoMake] button:not([type=button])'); await page.waitForTimeout(500);
     const id = await page.evaluate(async c => (await import('./js/apoyo.js')).codeId(c), old);
-    assert.ok((await page.textContent('#admin ~ .card')).includes(id), 'línea para data/pro.json');
+    assert.equal((await gifts()).length, 2);
+    assert.match(await page.textContent('.admin-gifts'), /se anulará al publicar/);
+    assert.match(await page.textContent('#admin ~ .card'), /cambios sin publicar/);
+    // lista: copiar el enlace, anular y quitar
+    await page.click(`[data-act=adminGiftCopy][data-id="${(await gifts())[0].id}"]`); await page.waitForTimeout(200);
+    await page.click(`[data-act=adminGiftRevoke][data-id="${(await gifts())[0].id}"]`); await page.waitForTimeout(200);
+    assert.equal(await page.locator('[data-act=adminGiftRevoke]').count(), 0, 'los dos se anularán');
+    await page.click(`[data-act=adminGiftDel][data-id="${id}"]`); await page.waitForTimeout(200);
+    assert.equal((await gifts()).length, 1);
+    // para todos: Pro encendida y aviso; publicar copia el archivo entero y abre el editor de GitHub; descartar lo deja como estaba
+    await page.click('[data-act=adminPro][data-v=true]'); await page.waitForTimeout(200);
+    await page.fill('#admin_aviso', 'Frontera de prueba cerrada'); await page.check('#admin_grave');
+    await page.click('[data-sub=adminNotice] button:not([type=button])'); await page.waitForTimeout(200);
+    await page.click('[data-act=adminPublish]'); await page.waitForTimeout(300);
+    const pub = await page.evaluate(() => ({clip: JSON.parse(window.__clip), opened: window.__opened.at(-1)}));
+    assert.equal(pub.clip.pro, true);
+    assert.deepEqual(pub.clip.aviso, {texto: 'Frontera de prueba cerrada', hasta: '', grave: true});
+    assert.ok(pub.clip.anulados.includes(id));
+    assert.match(pub.opened, /github\.com\/laranxo\/viajar\/edit\/main\/data\/pro\.json/);
+    await page.click('[data-act=adminNoticeOff]'); await page.waitForTimeout(200);
+    assert.equal(await page.inputValue('#admin_aviso'), '');
+    await page.click('[data-act=adminDiscard]'); await page.waitForTimeout(200);
+    assert.match(await page.textContent('#admin ~ .card'), /Nada pendiente/);
+    // el aviso publicado sale arriba del Panel (en rojo si es grave) y no después de su fecha
+    await page.evaluate(async () => (await import('./js/apoyo.js')).setRemote({aviso: {texto: 'Aviso para todos de prueba', grave: true}}));
+    await go('panel');
+    assert.match(await page.textContent('.aviso-todos.bad'), /Aviso para todos de prueba/);
+    await page.evaluate(async () => (await import('./js/apoyo.js')).setRemote({aviso: {texto: 'Viejo', hasta: '2020-01-01'}}));
+    await go('ajustes'); await go('panel');
+    assert.equal(await page.locator('.aviso-todos').count(), 0);
+    await page.evaluate(async () => (await import('./js/apoyo.js')).setRemote({}));
+    await go('ajustes');
+    // contenido: incidencia ya rellena (vacía avisa); y desde «Sugerir o avisar», también a GitHub
+    await page.click('[data-sub=adminIssue] button'); await page.waitForTimeout(200);
+    assert.match(await page.textContent('#toast'), /país o el detalle/);
+    await page.selectOption('#admin_ikind', 'pais'); await page.fill('#admin_ititle', 'Mauritania'); await page.fill('#admin_ibody', 'Fuente: prueba');
+    await page.click('[data-sub=adminIssue] button'); await page.waitForTimeout(200);
+    const issue = new URL(await page.evaluate(() => window.__opened.at(-1)));
+    assert.equal(issue.pathname, '/laranxo/viajar/issues/new');
+    assert.equal(issue.searchParams.get('title'), '[país nuevo] Mauritania');
+    assert.ok(await page.locator('#admin ~ .card a[href$="/issues"]').count());
+    await page.evaluate(async () => (await import('./js/feedback.js')).openFeedback('dato', 'Gasóleo en Marruecos'));
+    await page.fill('#fb_text', 'Precio viejo'); await page.click('[data-fbsend=github]'); await page.waitForTimeout(200);
+    const fbIssue = new URL(await page.evaluate(() => window.__opened.at(-1)));
+    assert.equal(fbIssue.searchParams.get('labels'), 'dato dudoso');
+    assert.match(fbIssue.searchParams.get('body'), /Gasóleo en Marruecos[\s\S]*Precio viejo/);
+    // usuarios: con el contador de GoatCounter (simulado) salen las cifras; si no responde, la nota para activarlo
+    if (await page.evaluate(async () => (await import('./js/stats.js')).statsCode())) {
+      await page.route(/goatcounter\.com\/counter\//, r => r.request().url().includes('usuario-mes') ? r.abort() : r.fulfill({json: {count: r.request().url().includes('usuario-dia') ? '3' : '1,204'}}));
+      await page.click('[data-act=adminCounts]'); await page.waitForTimeout(500);
+      assert.match(await page.textContent('#admin ~ .card'), /Hoy 3 · esta semana 1204 · este mes —/);
+      assert.match(await page.textContent('#admin ~ .card'), /Allow adding visitor counts/);
+      await page.unroute(/goatcounter\.com\/counter\//);
+    } else assert.match(await page.textContent('#admin ~ .card'), /no está activado/);
+    // técnico: lleva a Conexiones (desplegado) y al registro de errores
+    assert.match(await page.textContent('#admin ~ .card'), /Datos \d{4}-\d{2}-\d{2}/);
+    await page.click('[data-act=adminGo][data-v=conexiones]'); await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => document.getElementById('conexiones').open), true);
+    await page.click('[data-act=adminGo][data-v=movil]'); await page.waitForTimeout(300);
+    await page.evaluate(async () => { const A = await import('./js/admin.js'); for (const g of A.gifts()) A.removeGift(g.id); });
     // el código Pro vale en este móvil y, anulado, ya no
     const r = await page.evaluate(async c => { const a = await import('./js/apoyo.js'); const ok = await a.useCode(c); a.setRevoked([a.codeId(c)]); const no = await a.useCode(c); a.setRevoked([]); a.forget(); return [ok.pro, no.error]; }, old);
     assert.deepEqual(r, [true, 'revoked']);

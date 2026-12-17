@@ -50,6 +50,7 @@ function bestTime(R) {
 
 on('click', 'bestStart', el => { S.settings.start = el.dataset.d; return commit(); });
 
+/** Pinta Calendario: fecha de salida, entradas y salidas por país con sus límites, clima, mejor época y temporadas. */
 export function view() {
   const R = compute(scn()), nat = S.settings.nationality;
   return html`<h1>${t('cal.title')}</h1>

@@ -4,7 +4,7 @@ import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, DB, datum, cname} from '../model.js';
 import {updateAll} from '../online.js';
-import {kpi, badge} from '../components.js';
+import {kpi, badge, foldGroups} from '../components.js';
 import {on, render} from '../events.js';
 import {goTo} from '../nav.js';
 import {fmt, fdate} from '../util.js';
@@ -14,6 +14,12 @@ const MAX_AGE = {economia: 7, combustible: 30};
 const DEFAULT_MAX_AGE = 180;
 const ageDays = d => (Date.now() - new Date(d)) / 864e5;
 
+/** Lista de datos partida por país en bloques plegables, con cuántos tiene cada uno. */
+const byCountry = (id, list, line) => list.length ? foldGroups(id, list, x => x.country || '', {name: c => c ? cname(c) : t('dat.general'), first: [''],
+  info: (k, xs) => html`<span class="small muted">${xs.length}</span>`, body: xs => html`<ul class="dense">${xs.map(x => html`<li>${line(x)}</li>`)}</ul>`})
+  : html`<p class="muted">${t('dat.none')}</p>`;
+
+/** Pinta Datos: estado de la base, tipos de fuente, pendientes, desactualizados e histórico de cambios. */
 export function view() {
   const all = DB.data.map(x => datum(x.id)), count = {};
   all.forEach(d => { count[d.status] = (count[d.status] || 0) + 1; });
@@ -33,8 +39,8 @@ export function view() {
   </div>
   <h2>${t('dat.types')} ${hq('datos.tipos')}</h2>
   <p class="small">${t('dat.types.list')}</p>
-  <h2>${t('dat.pending')} ${hq('datos.pendientes')}</h2>${pending.length ? html`<ul>${pending.map(x => html`<li>${cname(x.country)}: ${x.label}</li>`)}</ul>` : html`<p class="muted">${t('dat.none')}</p>`}
-  <h2>${t('dat.oldTitle')} ${hq('datos.viejos')}</h2>${old.length ? html`<ul>${old.map(x => html`<li>${cname(x.country)}: ${x.label} (${fdate(x.consulted, 'num')})</li>`)}</ul>` : html`<p class="muted">${t('dat.none')}</p>`}
+  <h2>${t('dat.pending')} ${hq('datos.pendientes')}</h2>${byCountry('datos.pendientes', pending, x => x.label)}
+  <h2>${t('dat.oldTitle')} ${hq('datos.viejos')}</h2>${byCountry('datos.viejos', old, x => `${x.label} (${fdate(x.consulted, 'num')})`)}
   <h2>${t('dat.history')} ${hq('datos.historico')}</h2>
   ${history.length ? html`<div class="scroll"><table><thead><tr><th>${t('hoy.date')}</th><th>${t('src.datum')}</th><th class="n">${t('dat.before')}</th><th class="n">${t('dat.now')}</th></tr></thead><tbody>${history.map(h => html`<tr><td>${fdate(h.date, 'num')}</td><td>${h.what}</td><td class="n">${h.from}</td><td class="n">${h.to}</td></tr>`)}</tbody></table></div>` : html`<p class="muted">${t('dat.noHistory')}</p>`}
   <h2>${t('dat.notes')} ${hq('datos.notas')}</h2><ul>${DB.meta.notes.map(n => html`<li>${n}</li>`)}</ul>`;

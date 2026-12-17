@@ -8,7 +8,7 @@ Zonas: España, Portugal, Andorra y Francia (gasóleo, moneda y mapas sin conexi
 
 1. Abre https://laranxo.github.io/Viajar/ en Chrome y espera unos segundos.
 2. Toca el botón naranja **«Instalar app»** de la cabecera (o menú ⋮ → «Instalar aplicación» / «Instalar y crear acceso directo» → **Instalar**).
-3. Aparece como «Overland» en el cajón de aplicaciones. Ábrela una vez con conexión para que guarde todo; a partir de ahí funciona sin cobertura.
+3. Aparece como «Xeito Overland» en el cajón de aplicaciones. Ábrela una vez con conexión para que guarde todo; a partir de ahí funciona sin cobertura.
 
 ## Instalar en iPhone o iPad
 
@@ -19,11 +19,14 @@ Necesita iOS 17.5 o posterior (iPhone XS / XR de 2018 en adelante).
 3. Ábrela una vez con conexión. Instálala siempre: en Safari sin instalar, iOS borra los datos de la web si pasa 7 días sin abrirse. El acceso directo «Apuntar hoy» del icono no existe en iPhone.
 
 ## Ayuda dentro de la app
-- Toda la ayuda está en el botón **?** de la cabecera: ayuda de la pantalla actual (qué es, pasos y trucos), su tutorial y la **guía completa** (de la instalación a la vuelta, glosario y 8 tutoriales guiados que resaltan cada control).
+- Cada bloque de cada pantalla tiene su **?** con qué es y cómo se usa.
+- El botón **?** de la cabecera abre la ayuda de la pantalla actual (qué es, pasos y trucos), su tutorial, la **Ayuda completa** (todos los «?» juntos, con buscador, glosario e impresión) y la **guía** (de la instalación a la vuelta, con tutoriales guiados que resaltan cada control).
 - La primera vez, el Panel ofrece el tutorial de primeros pasos.
 - Cuando hay una versión nueva de la app, la descarga con conexión pero **pregunta antes de instalarla** («Actualizar» o «Más tarde»). La versión, «Buscar actualizaciones» y las **Novedades** de cada versión están en Ajustes › Acerca de; el aviso de versión nueva tiene «Qué trae». La lista sale de [`CHANGELOG.md`](CHANGELOG.md), que cada cambio de versión actualiza (lo exige `npm test`).
 
 ## Arquitectura
+
+La documentación técnica completa está en [`docs/`](docs/README.md): [arquitectura](docs/ARQUITECTURA.md), [mapa de módulos](docs/MODULOS.md), [datos](docs/DATOS.md), [sistema de diseño](docs/DISENO.md) y [cómo contribuir](CONTRIBUTING.md). Aquí, el resumen.
 
 | Pieza | Qué es | Por qué |
 |---|---|---|
@@ -106,7 +109,7 @@ Pensada para el móvil: aprovechar al máximo la pantalla sin perder comodidad (
 
 ## Código y mantenimiento
 
-Sin dependencias ni paso de compilación: módulos ES nativos que el navegador carga tal cual.
+Sin dependencias ni paso de compilación: módulos ES nativos que el navegador carga tal cual. Los principales, abajo; todos en [docs/MODULOS.md](docs/MODULOS.md), y las reglas y recetas para cambiar algo en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Archivo | Qué hace |
 |---|---|

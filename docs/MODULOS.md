@@ -1,0 +1,158 @@
+# Mapa de módulos
+
+Todos los archivos de `js/` agrupados por capa (ver [ARQUITECTURA.md](ARQUITECTURA.md)). Cada módulo empieza con un
+comentario que explica para qué sirve; aquí va el resumen para encontrar dónde está cada cosa.
+
+«Sin DOM» quiere decir que el módulo no toca la página ni la red y tiene su prueba en `tests/` con `node --test`.
+
+`npm test` (`tests/docs.test.js`) falla si un archivo de `js/` no aparece en esta página: **al crear un módulo, añádelo
+aquí** en su grupo.
+
+## Arranque, navegación y marco de la app
+
+| Módulo | Qué hace |
+|---|---|
+| `js/main.js` | Arranque, `draw()` (pinta la pantalla del `#hash`), delegación de eventos y aviso de versión nueva. |
+| `js/events.js` | Registro de manejadores `on()` para `data-act`, `data-ch`, `data-in` y `data-sub`; `commit()`, `commitData()` y `setNum()`. |
+| `js/nav.js` | Menú: 5 secciones fijas abajo (`SECTIONS`), pantallas de la sección arriba y botones de la cabecera (`HEADER`); la cabecera se esconde al bajar. |
+| `js/menu.js` | Menú a medida: perfiles de uso y pantallas o bloques ocultos (Ajustes › Menú). |
+| `js/fold.js` | Bloques plegables por su título, recordados en `S.settings.folds`; «Plegar o desplegar todo». |
+| `js/scrollnav.js` | Flechas ↑ ↓ de las pantallas largas. |
+| `js/panel.js` | Ventana sobre la pantalla (`#helpPanel`) que usan la ayuda y las sugerencias. |
+| `js/install.js` | Registro del *service worker*, botón «Instalar», `VERSION` y actualización con pregunta. |
+| `js/errors.js` | Errores visibles en pantalla y registro local para diagnosticar sin consola. |
+| `js/theme.js` | Modo claro u oscuro y gama de colores (`data-tema`, `data-modo`, `data-colores` en `<html>`). |
+| `js/twofinger.js` | Mapas dentro de una página que se desplaza: un dedo mueve la página, dos el mapa. |
+
+## Modelo, guardado y perfiles
+
+| Módulo | Qué hace |
+|---|---|
+| `js/model.js` | `DB` (base + ediciones del usuario) y `S` (estado), carga y guardado, consultas (`datum`, `val`, `place`, `scn`, `fxRate`…) y registro de los datos usados. |
+| `js/migrate.js` | `STATE_VERSION` y migraciones del estado guardado. |
+| `js/valid.js` | Reglas de los campos numéricos (sin DOM) y reparación de valores imposibles. |
+| `js/store.js` | IndexedDB con respaldo en localStorage; los fallos al guardar no se callan. |
+| `js/profiles.js` | Varios perfiles (juegos de datos completos) en el mismo móvil. |
+| `js/sync.js` | Sincronizar un perfil entre móviles por archivo, con fusión a tres bandas (sin DOM). |
+| `js/photos.js` | Fotos de tickets y documentos, reducidas y guardadas en binario aparte del estado. |
+| `js/netlog.js` | Último acierto y fallo de cada servicio en línea. |
+
+## Textos, formatos y plantillas
+
+| Módulo | Qué hace |
+|---|---|
+| `js/i18n.js` | Idiomas: `t()`, carga de `locales/`, formatos con `Intl` y textos que faltan. |
+| `js/dbtext.js` | Traduce los textos de `data/db.json` con `data/db.<idioma>.json`. |
+| `js/util.js` | Utilidades: `$`, `fmt`, fechas, `toast`, descargas, distancias, `APP_NAME`. |
+| `js/html.js` | Plantilla `html` con escapado automático, `raw()`, `th()` y `tmd()`. |
+| `js/money.js` | Cifras de dinero en la moneda del sitio y la tuya. |
+| `js/xlsx.js` | Excel `.xlsx` mínimo sin librerías. |
+| `js/gpx.js` | Exportar e importar GPX/KML (OsmAnd y otras apps). |
+
+## Motor de cálculo y lógica (sin DOM)
+
+| Módulo | Qué hace |
+|---|---|
+| `js/calc.js` | Motor de cálculo: consumo, repostajes (`simulateFuel`), presupuesto (`compute`), calendario y avisos. |
+| `js/geo.js` | Tramos, distancias, ferris, peajes, fronteras y gasolineras a lo largo de la ruta. |
+| `js/route.js` | La ruta como lista de paradas; rehace los tramos conservando sus datos. |
+| `js/vehicles.js` | Tipos de vehículo, valores típicos, combustible y clase en ferris y peajes. |
+| `js/rules.js` | Normas según el vehículo: permiso, viñetas, zonas de bajas emisiones, azufre. |
+| `js/consumo.js` | Consumo real de lleno a lleno a partir de los repostajes. |
+| `js/climate.js` | Clima normal según las fechas (máx/mín, lluvia, viento, sol, bochorno) y mejor época. |
+| `js/relief.js` | Perfil de altura, desnivel, pendientes y su efecto en litros y horas. |
+| `js/stages.js` | Etapas por días con dónde dormir y sol. |
+| `js/supplies.js` | Agua y víveres para el tramo más largo sin reponer. |
+| `js/convoy.js` | Viaje en grupo: avisos con el vehículo más limitante. |
+| `js/maint.js` | Mantenimiento por km: plan del fabricante y qué toca durante el viaje. |
+| `js/docs.js` | Caducidad de documentos frente a la fecha de vuelta. |
+| `js/formalities.js` | Trámites ordenados de cada frontera. |
+| `js/safety.js` | Seguridad por país (MAEC). |
+| `js/trip.js` | En ruta: dónde estás del viaje y qué viene después. |
+| `js/journal.js` | Diario: viajes, días, gastos e ingresos y análisis. |
+| `js/cats.js` | Partidas de gasto e ingreso: de serie y propias. |
+| `js/split.js` | Gastos repartidos entre personas y transferencias para quedar en paz. |
+| `js/track.js` | Ruta realmente recorrida a partir de las ubicaciones guardadas. |
+| `js/packing.js` | Lista de equipaje según el vehículo y la ruta. |
+| `js/share.js` | Resumen del plan en texto para compartir. |
+| `js/newcountry.js` | Ficha estándar de un país nuevo creado desde la app. |
+| `js/importer.js` | Importar gastos de Excel o CSV. |
+| `js/sites.js` | Sitios útiles de OpenStreetMap a lo largo de la ruta (consulta y filtrado). |
+| `js/ioverlander.js` | Sitios de iOverlander importados por el usuario (solo en su móvil). |
+| `js/meteo.js` | Previsión y viento en ruta con Open-Meteo (URL y lectura de respuestas). |
+| `js/alerts.js` | Avisos oficiales e incendios en EE. UU. y Canadá (URL y lectura de respuestas). |
+| `js/retplan.js` | Plan de regreso «Si no vuelvo» (`S.ret`: texto para compartir, estado y horas que faltan) y teléfonos de emergencia de los 23 países con su fuente (`EMERGENCY`, `emergency()`). |
+| `js/apoyo.js` | Códigos de apoyo y Pro firmados y comprobados en el móvil, sin servidor: qué funciones da cada uno, código del móvil, códigos anulados (`data/pro.json`) y modo administrador. |
+| `js/admin.js` | Herramientas del administrador sin servidor: usuarios (GoatCounter), códigos regalados, `data/pro.json` listo para publicar y peticiones de contenido a GitHub. |
+
+## Red y mapas
+
+| Módulo | Qué hace |
+|---|---|
+| `js/online.js` | Todo lo que necesita conexión: divisas, km (OSRM/ORS), alturas, Overpass, Nominatim, tiempo, avisos y `updateAll()`. |
+| `js/basemap.js` | Mapa propio y relieve en PMTiles desde Hugging Face, por rangos o descargados. |
+| `js/offline.js` | Paquetes de carreteras y poblaciones por zona (Natural Earth). |
+| `js/mapsvg.js` | Mapa esquemático en SVG que funciona sin conexión. |
+| `js/forum.js` | Enlaces al foro (Discourse) según `DB.forum`. |
+| `js/stats.js` | Contador anónimo de usuarios con GoatCounter (sin cookies ni IP), con Ajustes › Privacidad para apagarlo. |
+
+## Piezas de interfaz
+
+| Módulo | Qué hace |
+|---|---|
+| `js/components.js` | Piezas reutilizables: `kpi`, `field`, `segField`, `badge`, `warnings`, `sourcesTable`, `chart`, `foldNotes`… |
+| `js/help.js` | Ventana de ayuda de cada pantalla y de cada «?». |
+| `js/helpitems.js` | `hq()` (el «?» de cada bloque), sus claves (`KEYS`) y `glueHelp`. |
+| `js/tour.js` | Tutoriales guiados que resaltan cada control. |
+| `js/feedback.js` | «💡 Sugerir o avisar» por correo o en el foro. |
+| `js/changelog.js` | Novedades: lee `CHANGELOG.md`. |
+| `js/stopsui.js` | Paradas de la ruta (Ruta y Mapa): añadir, ordenar, barra de la ruta. |
+| `js/sitesui.js` | Filtros, fichas y descarga de los sitios útiles (Mapa y En ruta). |
+| `js/catsui.js` | Ajustes › Partidas. |
+| `js/apoyoui.js` | Línea ☕ al pie, bloque de apoyo en Ajustes y gamas de colores. |
+| `js/adminui.js` | Bloque «🔑 Administrador» de Ajustes (solo en el móvil con la clave del autor). |
+| `js/fxcalc.js` | Calculadora de cambio y conversión al apuntar un gasto. |
+| `js/workshops.js` | Recambios y talleres por país: fichas de la base, propias y de OpenStreetMap. |
+
+## Pantallas (`js/views/`)
+
+Cada una exporta `view()` y, si los necesita, `after()`, `leave()` y `enabled()`. Sección del menú entre paréntesis
+(`SECTIONS` en `js/nav.js`).
+
+| Pantalla | Qué es |
+|---|---|
+| `js/views/panel.js` | (Ruta) Resumen del escenario activo, mapa esquemático y avisos. |
+| `js/views/mapa.js` | (Ruta) Mapa con capas, buscador, paradas y GPX. |
+| `js/views/ruta.js` | (Ruta) Paradas y tramos, relieve, etapas por días y días por país. |
+| `js/views/calendario.js` | (Ruta) Entradas y salidas por país con límites, y mejor época para salir. |
+| `js/views/escenarios.js` | (Ruta) Comparación de escenarios y variables con más impacto. |
+| `js/views/hoy.js` | (Viaje) Apuntar el gasto, el repostaje y el día. |
+| `js/views/enruta.js` | (Viaje) La pantalla del día: dónde estás y qué viene. |
+| `js/views/diario.js` | (Viaje) Diarios, días, resumen, gráficos y exportación. |
+| `js/views/fronteras.js` | (Viaje) Trámites de cada cruce para marcar en el puesto. |
+| `js/views/papeles.js` | (Viaje) Documentos con caducidad y foto, y equipaje. |
+| `js/views/presupuesto.js` | (Dinero) Optimista, probable y desfavorable, hipótesis y desglose. |
+| `js/views/gastos.js` | (Dinero) Apuntes reales frente a lo previsto y previsión al ritmo real. |
+| `js/views/vehiculo.js` | (Vehículo) Datos del vehículo y factores de consumo. |
+| `js/views/combustible.js` | (Vehículo) Repostajes simulados, ahorro y autonomía. |
+| `js/views/mantenimiento.js` | (Vehículo) Plan de mantenimiento, recambios y talleres. |
+| `js/views/paises.js` | (Países) Ficha de cada país con sus fuentes y edición. |
+| `js/views/datos.js` | (Países) Fuentes y fiabilidad de la base, pendientes e histórico. |
+| `js/views/foro.js` | (Cabecera) Foro de la comunidad. |
+| `js/views/ajustes.js` | (Cabecera) Ajustes de la app. |
+| `js/views/ayuda.js` | (Cabecera) Ayuda completa con buscador e impresión. |
+| `js/views/guia.js` | (Cabecera, desde la ayuda) Guía y tutoriales. |
+
+## Fuera de `js/`
+
+| Archivo | Qué es |
+|---|---|
+| `index.html` | Esqueleto: cabecera, `#main`, menú de secciones, `#toast` y `#upd`. |
+| `app.css` | Todos los estilos (ver [DISENO.md](DISENO.md)). |
+| `sw.js` | *Service worker*: caché sin conexión y actualización con pregunta. |
+| `manifest.webmanifest` | Nombre, iconos y acceso directo «Apuntar hoy» de la app instalada. |
+| `locales/*.json` | Textos de la app en es, en, fr y de, ayuda incluida. |
+| `data/` | Base de datos, sus traducciones, fronteras del mapa y paquetes sin conexión (ver [DATOS.md](DATOS.md)). |
+| `vendor/` | Leaflet, pmtiles y protomaps-leaflet copiados con su licencia. |
+| `tools/` | Scripts que generan los datos (ver [DATOS.md](DATOS.md)). |
+| `tests/` | Pruebas (ver [ARQUITECTURA.md](ARQUITECTURA.md#pruebas)). |

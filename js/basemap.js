@@ -19,7 +19,9 @@ const SETS = {maps: {url: () => S.settings.mapsUrl || MAPS_URL, local: 'maps/', 
 const CACHE = 'xeito-maps-v1';
 /** Dirección en uso de un juego (ajuste del usuario o la de por defecto), absoluta y terminada en «/». */
 const setUrl = set => new URL(SETS[set].url(), location.href).href.replace(/\/*$/, '/');
+/** Dirección en uso del mapa propio (la de Ajustes o MAPS_URL), absoluta y terminada en «/». */
 export const mapsUrl = () => setUrl('maps');
+/** Dirección en uso del sombreado de relieve (la de Ajustes o RELIEF_URL), absoluta y terminada en «/». */
 export const reliefUrl = () => setUrl('relief');
 /** Créditos que pide la licencia de cada capa, en el idioma de la app (Leaflet los pinta como HTML). */
 const attribution = () => String(th('bm.attrib', {osm: html`<a href="https://www.openstreetmap.org/copyright">${t('bm.osm')}</a>`, pm: html`<a href="https://protomaps.com">Protomaps</a>`})); // i18n: no (marca)
@@ -57,6 +59,7 @@ export async function downloadMap(info, onProgress = () => {}, set = 'maps') {
   const idx = await mapIndex(set); // el índice va con los mapas, para encontrarlos sin red
   if (idx) await cache.put(local + 'index.json', new Response(JSON.stringify(idx), {headers: {'content-type': 'application/json'}}));
 }
+/** Borra del móvil una zona descargada del mapa propio (set 'maps') o del relieve ('relief'). */
 export const removeMap = async (info, set = 'maps') => (await caches.open(CACHE)).delete(SETS[set].local + info.file);
 
 /**

@@ -88,6 +88,7 @@ export function startTour(name) {
   show();
 }
 
+/** true mientras hay un tutorial en marcha. */
 export const tourActive = () => !!state;
 
 /** Recoloca la burbuja en el siguiente fotograma (una vez aunque se pida varias): tras dibujar, girar o cambiar el contenido. */

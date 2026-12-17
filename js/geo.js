@@ -4,6 +4,7 @@ import {haversine, bearing} from './util.js';
 
 /** Factor para estimar km por carretera desde la distancia en línea recta, mientras no hay km reales. */
 export const ROAD_FACTOR = 1.25;
+/** Clave de un tramo «origen>destino», con la que se guardan sus km y su trazado. */
 export const legKey = l => `${l.a}>${l.b}`;
 /**
  * Corrige las coordenadas de un lugar (tuyo o de la base) y olvida las rutas calculadas que salen o llegan a él,
@@ -28,7 +29,9 @@ export function legKm(l) {
   return {km: Math.round(haversine(a, b) * ROAD_FACTOR), src: 'estimado'};
 }
 const pair = (x, y, a, b) => (x === a && y === b) || (x === b && y === a);
+/** Ferri entre dos lugares, en cualquier sentido, o undefined. */
 export const findFerry = (a, b) => DB.ferries.find(f => pair(f.from, f.to, a, b));
+/** Peaje del tramo entre dos lugares, en cualquier sentido, o undefined. */
 export const findToll = (a, b) => DB.tolls.find(t => pair(t.a, t.b, a, b));
 /** Estado de la frontera entre dos países: abierta si hay al menos un paso abierto. */
 export function borderStatus(c1, c2) {

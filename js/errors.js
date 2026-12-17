@@ -10,6 +10,7 @@ const KEY = 'xo.errores', MAX = 30;
 export function errorLog() {
   try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; }
 }
+/** Vacía el registro de errores de este móvil. */
 export function clearErrors() { try { localStorage.removeItem(KEY); } catch { /* sin almacenamiento */ } }
 
 /** Apunta el error y, salvo show = false, lo avisa con el texto dado o uno genérico. */

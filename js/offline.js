@@ -13,11 +13,13 @@ export async function zoneIndex() {
 /** Zonas guardadas en el móvil. */
 export const savedZones = () => S.settings.offlineZones || [];
 
+/** Guarda en el móvil el paquete de una zona y la apunta como guardada. */
 export async function saveZone(z) {
   if (hasCache()) await (await caches.open(OFFLINE_CACHE)).add(z.file);
   S.settings.offlineZones = [...new Set([...savedZones(), z.zone])];
   await save();
 }
+/** Borra del móvil el paquete de una zona y la quita de las guardadas. */
 export async function removeZone(z) {
   if (hasCache()) await (await caches.open(OFFLINE_CACHE)).delete(z.file);
   S.settings.offlineZones = savedZones().filter(x => x !== z.zone);
@@ -29,5 +31,5 @@ export async function loadZone(file) {
   if (hasCache()) { const r = await caches.match(file); if (r) return r.json(); }
   return null;
 }
-/** Zonas que toca la ruta (por países visitados; el Sáhara Occidental va con Marruecos). */
-export const routeZones = (index, visited) => index.filter(z => visited.includes(z.zone));
+/** Zonas que toca la ruta, por los países visitados; country(z) da el país de cada zona (mapa ligero: z.zone; mapa detallado: su country). */
+export const routeZones = (index, visited, country = z => z.zone) => index.filter(z => visited.includes(country(z)));

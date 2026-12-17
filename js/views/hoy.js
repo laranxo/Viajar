@@ -27,6 +27,7 @@ function catsByUse(st) {
   return Object.entries(expenseCats(st, {pick: true})).map(([k, name], i) => ({k, name, n: n[k] || 0, i})).sort((a, b) => b.n - a.n || a.i - b.i);
 }
 
+/** Pinta Hoy: apuntar un gasto o repostaje, el día (km, noche, nota), parte, calculadora y lo apuntado hoy. */
 export function view() {
   const J = journal(), st = S.settings, d0 = date ||= today(), sc = journalScn(J);
   const E = entriesOf(J.id), D = daysOf(J.id), last = lastUsed(E, D);

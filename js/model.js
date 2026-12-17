@@ -16,6 +16,7 @@ export const TERRAINS = labels('terrain', ['autopista', 'convencional', 'montana
 export const CATS = labels('cat', ['combustible', 'peajes', 'ferris', 'visados', 'aduanas', 'seguros', 'vida', 'mantenimiento', 'generales', 'imprevistos']); // i18n: claves cat.*
 export const RECURRENT = ['combustible', 'peajes', 'vida', 'mantenimiento', 'generales'];
 
+/** Vehículo de ejemplo (el Xeito): valores con los que empieza quien aún no ha creado el suyo. */
 export const defaultVehicle = () => ({ // i18n: no (vehículo de ejemplo: datos del usuario, que los cambia)
   id: 'v1', type: 'camion', awd: null, name: 'Iveco Xeito', make: 'Iveco Eurocargo 95E21W 4x4', year: 1999, engine: 'Diésel mecánico 5,88 l (8060.45)', power: 207, // i18n: no
   length: 7.5, width: 2.5, height: 3.5, weight: 9000, scale: null, mma: 10000, axles: 2, fuel: 'gasoleo',
@@ -26,6 +27,7 @@ export const defaultVehicle = () => ({ // i18n: no (vehículo de ejemplo: datos 
   load: 1.0,
   maint: defaultMaint()
 });
+/** Ajustes de serie: lo que falte en un estado guardado se completa con esto (normalize). */
 export const defaultSettings = () => ({
   nationality: 'ES', homeCur: 'EUR', start: today(), fxMode: 'oficial', initialFuel: 500, budget: null,
   defFood: 12, defCamp: 10, defHotel: 50, defOther: 5, defFuelEur: 1.4, maintKm: 0, healthDay: 0, bankPct: 0, contingency: 0,
@@ -57,6 +59,7 @@ export function ensureScenario() {
   S.active = S.scenarios[0].id;
   return true;
 }
+/** Pone en uso otra base de datos (la descargada o la guardada) y rehace la base efectiva con tus correcciones. */
 export function setBaseDB(db) { baseDB = db; applyUserEdits(); }
 
 /** Estado listo para usar: migrado a la versión actual y con los valores por defecto que falten. */
@@ -90,6 +93,7 @@ function normalize(s) {
   if (!st.journals.some(j => j.id === st.journalId)) st.journalId = st.journals[0].id;
   return st;
 }
+/** Lee el estado guardado en el móvil, lo migra a la versión actual y completa lo que falte. */
 export async function loadState() { S = normalize(await store.get('state')); }
 /** Guarda el estado. Nunca rechaza: si falla, lo avisa en pantalla y devuelve false. */
 export async function save() {
@@ -140,15 +144,18 @@ export function applyUserEdits() {
 }
 // Al cambiar de idioma, la base en uso se rehace con sus textos en el nuevo idioma.
 onLang(() => applyUserEdits());
+/** Valor original de la base para un dato, sin tus correcciones (para enseñar «base: …»). */
 export const baseValue = id => (baseDB?.data.find(x => x.id === id) || {}).value;
 
 /* ---------- Consultas ---------- */
-/** Dato efectivo: la corrección del usuario si existe, si no el de la base. */
 /** Registro de los datos consultados durante un cálculo, para enseñar de dónde sale cada cifra. */
 let trace = null;
+/** Empieza a anotar qué datos de la base consulta un cálculo. */
 export const startTrace = () => { trace = new Set(); };
+/** Termina la anotación y devuelve los ids de los datos consultados. */
 export const endTrace = () => { const t = [...(trace || [])]; trace = null; return t; };
 
+/** Dato efectivo: la corrección del usuario si existe, si no el de la base (lo anota si hay un registro en marcha). */
 export function datum(id) {
   trace?.add(id);
   const base = index[id], ov = S.overrides[id];
@@ -166,7 +173,9 @@ export function doubt(d) {
 }
 /** Valor utilizable de un dato (null si está pendiente o no existe). */
 export const val = id => { const d = datum(id); return d && d.status !== 'pendiente' ? d.value : null; };
+/** Todos los lugares: los de la base y los que has añadido tú. */
 export const allPlaces = () => DB.places.concat(S.customPlaces);
+/** Lugar por su id (de la base o tuyo), o undefined. */
 export const place = id => allPlaces().find(p => p.id === id);
 /**
  * Lugar en esas coordenadas (a menos de tol grados: 0,01 ≈ 1 km) o, si no hay, uno tuyo nuevo con ese nombre y país.
@@ -182,9 +191,9 @@ export const cname = c => {
   const own = getLang() !== 'es' && regionName(c);
   return own && own !== c ? own : DB?.countries[c]?.name || regionName(c);
 };
-/** Monedas de todos los países (incluidos los añadidos por ti), más USD. */
 /** Monedas de los selectores y de la actualización de cambios: el euro, las de los países, el dólar y la tuya (Ajustes). */
 export const currencies = () => [...new Set(['EUR', ...Object.values(DB?.countries || {}).map(x => x.cur).filter(Boolean), 'USD', S?.settings?.homeCur].filter(Boolean))];
+/** Moneda de un país (EUR si no la sabe). */
 export const ccur = c => DB?.countries[c]?.cur || 'EUR';
 /** País sin trámites de frontera para pasaporte y matrícula españoles: origen (España, Francia) o país de la UE. */
 export const isEurope = c => ['europa', 'ue'].includes(DB.countries[c]?.region);
@@ -200,10 +209,12 @@ export const NATIONALITIES = ['ES', 'PT', 'FR', 'IT', 'DE', 'BE', 'NL', 'AT', 'C
 export const natsWithData = () => [...new Set(DB.data.map(x => x.nationality).filter(Boolean))];
 /** Diario de viaje activo. */
 export const journal = () => S.journals.find(j => j.id === S.journalId) || S.journals[0];
+/** Escenario activo (o el primero, si el activo ya no existe). */
 export const scn = () => S.scenarios.find(x => x.id === S.active) || S.scenarios[0];
 /** Escenario de un diario: el que tiene asociado o, si no, el activo. */
 export const journalScn = (J = journal()) => S.scenarios.find(x => x.id === J.scenario) || scn();
 
+/** Escenario nuevo a partir de una ruta de ejemplo de la base (o vacío sin ruta), con sus tramos sin km ni costes. */
 export function newScenario(route = DB.routes[0]) {
   return {
     id: uid(), name: route ? route.name : t('scn.untitled'), notes: '',
@@ -224,4 +235,5 @@ export function fxRate(cur, country) {
   if (v) return v;
   return cur === 'USD' ? USD_FALLBACK : null;
 }
+/** Pasa un importe en moneda local a euros con el cambio en uso (fxRate); null si no hay cambio para esa moneda. */
 export const toEur = (amount, cur, country) => { const r = fxRate(cur, country); return r ? amount / r : null; };

@@ -13,7 +13,9 @@ export const SLEEP = labels('sleep', ['camping', 'libre', 'area', 'parking', 'al
 
 /** Apuntes y días de un diario. */
 export const entriesOf = id => S.expenses.filter(e => e.journal === id);
+/** Días registrados de un diario. */
 export const daysOf = id => S.days.filter(d => d.journal === id);
+/** Diario nuevo, sin días ni apuntes, opcionalmente unido a un escenario. */
 export const newJournal = (name, scenario = null) => ({id: uid(), name, scenario, created: today()});
 
 /** Días registrados de un diario, por fecha, con los km recorridos desde el día anterior con cuentakilómetros. */

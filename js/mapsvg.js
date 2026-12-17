@@ -5,11 +5,13 @@ import {esc} from './util.js';
 import {t} from './i18n.js';
 
 let world = null;
+/** Carga una vez las fronteras de data/map.json (lista vacía si no se pueden leer). */
 export async function loadWorld() {
   if (world) return world;
   try { world = await (await fetch('data/map.json')).json(); } catch { world = []; }
   return world;
 }
+/** Fronteras ya cargadas (lista vacía si aún no). */
 export const getWorld = () => world || [];
 /** País (código ISO) en el que cae un punto según las fronteras de Natural Earth, o null (mar, fuera del mapa, sin cargar). */
 export function countryAt(lat, lon) {

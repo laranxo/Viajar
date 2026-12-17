@@ -56,17 +56,23 @@ export function insertStop(ids, id, where = 'end', legs = []) {
   const i = where === 'start' ? 0 : where === 'end' ? ids.length : where === 'best' ? bestIndex(ids, id, legs) : Math.max(0, Math.min(ids.length, +where));
   return [...ids.slice(0, i), id, ...ids.slice(i)];
 }
+/** Quita la parada i. */
 export const removeStop = (ids, i) => ids.filter((_, j) => j !== i);
+/** Cambia la parada i por otro lugar. */
 export const replaceStop = (ids, i, id) => ids.map((x, j) => j === i ? id : x);
+/** Mueve la parada de la posición from a la posición to (acotada a la lista). */
 export function moveStop(ids, from, to) {
   const out = [...ids], [x] = out.splice(from, 1);
   out.splice(Math.max(0, Math.min(out.length, to)), 0, x);
   return out;
 }
+/** Invierte el orden de las paradas. */
 export const reverseStops = ids => [...ids].reverse();
 /** Ida y vuelta: vuelve a la salida por el mismo camino (si ya acaba en la salida, no cambia). */
 export const roundTrip = ids => ids.length < 2 || ids.at(-1) === ids[0] ? ids : [...ids, ...ids.slice(0, -1).reverse()];
+/** Quita las paradas anteriores a la i (la i pasa a ser la salida). */
 export const trimBefore = (ids, i) => ids.slice(i);
+/** Quita las paradas posteriores a la i (la i pasa a ser la llegada). */
 export const trimAfter = (ids, i) => ids.slice(0, i + 1);
 
 /**
@@ -133,9 +139,13 @@ const swap = (from, to, sc) => {
   Object.assign(sc, {legs: s.legs, origin: s.origin});
   return true;
 };
+/** Deshace el último cambio de tramos de este escenario; false si no hay nada que deshacer. */
 export const undo = sc => swap(undoStack, redoStack, sc);
+/** Rehace lo último deshecho en este escenario; false si no hay nada. */
 export const redo = sc => swap(redoStack, undoStack, sc);
+/** true si este escenario tiene algo que deshacer. */
 export const canUndo = sc => undoStack.some(x => x.id === sc.id);
+/** true si este escenario tiene algo que rehacer. */
 export const canRedo = sc => redoStack.some(x => x.id === sc.id);
 /** Para las pruebas. */
 export const clearHistory = () => { undoStack.length = 0; redoStack.length = 0; };

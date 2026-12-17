@@ -1,12 +1,33 @@
 // Piezas de interfaz reutilizables.
 import {html, raw} from './html.js';
-import {t, has, dbText} from './i18n.js';
-import {CATS, DB, S, allPlaces, cname, doubt} from './model.js';
+import {t, has, dbText, locale} from './i18n.js';
+import {CATS, DB, S, allPlaces, cname, doubt, save} from './model.js';
+import {on} from './events.js';
 import {expenseCats} from './cats.js';
 import {fmt, uid} from './util.js';
 import {eur} from './money.js';
 import {hq} from './helpitems.js';
 import {feedbackBtn} from './feedback.js';
+
+/** Orden alfabético en el idioma de la app. */
+export const abc = (a, b) => new Intl.Collator(locale()).compare(a, b);
+
+/**
+ * Lista larga partida en bloques plegables por país (o por lo que devuelva key), en orden alfabético del idioma.
+ * name(k): título del grupo (por defecto, el país); info(k, xs): lo que va al lado (cuenta, tamaño…);
+ * open(k, xs): si empieza abierto; body(xs, k): su contenido. Lo que abras o pliegues se recuerda en
+ * S.settings.folds[id + '.' + k] (también al repintar). first: claves que van antes que el resto.
+ */
+export function foldGroups(id, items, key, {name = cname, info = () => '', open = () => false, body, first = []}) {
+  const by = new Map();
+  for (const x of items) { const k = key(x); by.has(k) ? by.get(k).push(x) : by.set(k, [x]); }
+  const rank = k => first.includes(k) ? first.indexOf(k) - first.length : 0;
+  return [...by].map(([k, xs]) => ({k, xs, n: name(k)})).sort((a, b) => rank(a.k) - rank(b.k) || abc(a.n, b.n)).map(({k, xs, n}) => {
+    const fk = `${id}.${k}`, isOpen = S.settings.folds?.[fk] ?? open(k, xs);
+    return html`<details class="grp"${isOpen ? ' open' : ''}><summary data-act="grpFold" data-k="${fk}"><b>${n}</b> ${info(k, xs)}</summary>${body(xs, k)}</details>`;
+  });
+}
+on('click', 'grpFold', el => { (S.settings.folds ||= {})[el.dataset.k] = !el.parentElement.open; return save(); });
 
 /** Estado de un dato (confirmado, estimado…), en el idioma actual si es uno conocido. */
 export const badge = s => html`<span class="st st-${s}">${has(`st.${s}`) ? t(`st.${s}`) : s}</span>`;
@@ -22,6 +43,7 @@ export const kpi = (value, label) => {
  * con listas largas no hay que bajar hasta abajo para pulsarlos. info = texto corto a la izquierda (estado, cuenta).
  */
 export const actionBar = (info, btns) => html`<div class="row actbar">${info ? html`<span class="small muted">${info}</span>` : ''}${btns}</div>`;
+/** Enlace externo en otra pestaña si la URL es https://; si no, solo el texto (nunca un enlace inseguro). */
 export const link = (url, text) => /^https:\/\//.test(url || '') ? html`<a href="${url}" target="_blank" rel="noopener">${text}</a>` : html`${text}`;
 
 /**
@@ -41,18 +63,24 @@ export function aboutData(x) {
   return [x.country && cname(x.country), (x.label || x.name || x.id || '') + v, x.source_name && `fuente ${x.source_name}`].filter(Boolean).join(' · '); // i18n: no (para los administradores)
 }
 
+/** Avisos del cálculo (R.warn: [nivel, texto]) y avisos informativos (R.flags), cada uno en su recuadro .warn. */
 export const warnings = R => html`${R.warn.map(([k, t]) => html`<div class="warn ${k === 'bad' ? 'bad' : ''}">${t}</div>`)}${[...R.flags].map(f => html`<div class="warn info">${t(`flag.${f}`)}</div>`)}`;
 
+/** Barras horizontales comparables: rows = [{label, v, text?}]; la más larga ocupa todo el ancho y text sustituye al importe. */
 export function bars(rows) {
   const max = Math.max(...rows.map(r => r.v), 1e-9);
   return html`<div class="bars">${rows.map(r => html`<div class="b"><span>${r.label}</span><span class="t"><i style="width:${(r.v / max * 100).toFixed(1)}%"></i></span><span class="n">${r.text ?? eur(r.v)}</span></div>`)}</div>`;
 }
+/** Barras del coste por partida (solo las de más de 0,5 €), de mayor a menor, con el nombre que les da el usuario. */
 export const costBars = cost => { const names = expenseCats(S.settings); return bars(Object.keys(CATS).filter(k => cost[k] > 0.5).sort((a, b) => cost[b] - cost[a]).map(k => ({label: names[k], v: cost[k]}))); };
 
+/** Opciones de un <select>: list = [[valor, texto]], con selected marcada. */
 export const options = (list, selected) => list.map(([v, t]) => html`<option value="${v}" ${v === selected ? 'selected' : ''}>${t}</option>`);
 /** ¿Depósito lleno? «No» de serie: un parcial marcado lleno estropea su tramo; un lleno marcado parcial solo une dos tramos. */
 export const fullOptions = () => options([['0', t('hoy.full.no')], ['1', t('hoy.full.yes')]], '0');
+/** Opciones de lugares (base y tuyos) ordenadas por país y nombre; filter deja fuera los que no valgan. */
 export const placeOptions = (sel, filter = () => true) => options(allPlaces().filter(filter).sort((a, b) => (a.country + a.name).localeCompare(b.country + b.name)).map(p => [p.id, `${cname(p.country)} · ${p.name}`]), sel);
+/** Opciones de países de la base, más los códigos de extra, con su nombre en el idioma de la app. */
 export const countryOptions = (sel, extra = []) => options(Object.keys(DB.countries).concat(extra).map(c => [c, cname(c)]), sel);
 
 /**
@@ -91,15 +119,19 @@ export function sourcesTable(R, only, help) {
   const curs = [...new Set(R.visited.map(c => DB.countries[c]?.cur).filter(c => c && c !== 'EUR' && S.live.fx[c]))];
   const kmSrc = {};
   R.legs.forEach(r => { if (r.kmSrc !== 'ferri') kmSrc[r.kmSrc] = (kmSrc[r.kmSrc] || 0) + 1; });
+  const row = d => html`<tr><td>${d.label || d.id}</td><td class="n">${d.value === true ? t('u.yes') : d.value === false ? t('u.no') : d.value ?? '—'} ${dbText(d.unit || '')}</td><td>${badge(d.status)}</td><td class="small wide">${src(d)}</td></tr>`;
+  const table = rows => html`<div class="scroll"><table class="stack"><thead><tr><th>${t('src.datum')}</th><th class="n">${t('src.value')}</th><th>${t('src.status')}</th><th>${t('src.source')}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   const src = x => html`${x.source_type ? html`<b>${x.source_type}</b> · ` : ''}${link(x.url, x.source_name || '—')}${x.consulted ? html` · ${x.consulted}` : ''}${x.reliability ? html` · ${t('u.reliability', {r: rel(x.reliability)})}` : ''}`;
+  // lo general (datos sin país, ferris, cambios de moneda y km) arriba; lo de cada país, en su bloque plegable
+  const ferryRows = ferries.map(r => html`<tr><td>${t('src.ferry', {a: r.A.name, b: r.B.name})}</td><td class="n">${eur(r.ferryEur)}</td><td>${badge(r.ferryHow === 'usuario' ? 'usuario' : 'estimado')}</td><td class="small wide">${r.ferry ? src(r.ferry) : t('src.noFerry')}</td></tr>`);
+  const fxRows = curs.map(c => html`<tr><td>${t('src.fx', {cur: c})}</td><td class="n">${S.live.fx[c].rate}</td><td>${badge('confirmado')}</td><td class="small wide">${link(S.live.fx[c].url, S.live.fx[c].src)} · ${t('src.fxAuto', {date: S.live.fx[c].date})}</td></tr>`);
+  const kmRow = html`<tr><td>${t('src.km')}</td><td class="n">${R.legs.length}</td><td>${badge(kmSrc.estimado ? 'estimado' : 'confirmado')}</td><td class="small wide">${Object.entries(kmSrc).map(([k, n]) => `${n} × ${has(`km.${k}`) ? t(`km.${k}`) : k}`).join(' · ')}</td></tr>`;
+  const general = [...used.filter(d => !d.country).map(row), ...ferryRows, ...fxRows, ...(only ? [] : [kmRow])];
   return html`<details class="card"><summary>${t('src.title', {n: used.length + ferries.length + curs.length})} ${help ? hq(help) : ''}</summary>
   <p class="small muted">${t('src.types')}</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>${t('src.datum')}</th><th class="n">${t('src.value')}</th><th>${t('src.status')}</th><th>${t('src.source')}</th></tr></thead><tbody>
-  ${used.map(d => html`<tr><td>${d.country ? cname(d.country) + ' · ' : ''}${d.label || d.id}</td><td class="n">${d.value === true ? t('u.yes') : d.value === false ? t('u.no') : d.value ?? '—'} ${dbText(d.unit || '')}</td><td>${badge(d.status)}</td><td class="small wide">${src(d)}</td></tr>`)}
-  ${ferries.map(r => html`<tr><td>${t('src.ferry', {a: r.A.name, b: r.B.name})}</td><td class="n">${eur(r.ferryEur)}</td><td>${badge(r.ferryHow === 'usuario' ? 'usuario' : 'estimado')}</td><td class="small wide">${r.ferry ? src(r.ferry) : t('src.noFerry')}</td></tr>`)}
-  ${curs.map(c => html`<tr><td>${t('src.fx', {cur: c})}</td><td class="n">${S.live.fx[c].rate}</td><td>${badge('confirmado')}</td><td class="small wide">${link(S.live.fx[c].url, S.live.fx[c].src)} · ${t('src.fxAuto', {date: S.live.fx[c].date})}</td></tr>`)}
-  ${only ? '' : html`<tr><td>${t('src.km')}</td><td class="n">${R.legs.length}</td><td>${badge(kmSrc.estimado ? 'estimado' : 'confirmado')}</td><td class="small wide">${Object.entries(kmSrc).map(([k, n]) => `${n} × ${has(`km.${k}`) ? t(`km.${k}`) : k}`).join(' · ')}</td></tr>`}
-  </tbody></table></div><p class="small">${feedbackBtn(t('src.report'), 'dato')}</p></details>`;
+  ${general.length ? table(general) : ''}
+  ${foldGroups(`fuentes.${help}`, used.filter(d => d.country), d => d.country, {info: (k, ds) => html`<span class="small muted">${ds.length}</span>`, body: ds => table(ds.map(row))})}
+  <p class="small">${feedbackBtn(t('src.report'), 'dato')}</p></details>`;
 }
 
 /**

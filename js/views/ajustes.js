@@ -24,7 +24,8 @@ import {MAPS_URL, RELIEF_URL} from '../basemap.js';
 import {catsSection} from '../catsui.js';
 import {menuCard} from '../menu.js';
 import {openChangelog} from '../changelog.js';
-import {colorsSeg, supportCard, adminCard, thanksLine, allowAdd} from '../apoyoui.js';
+import {colorsSeg, supportCard, thanksLine, allowAdd} from '../apoyoui.js';
+import {adminCard} from '../adminui.js';
 import {statsCode, statsOn, setStatsOn, privacySignal, counting, noteSeen, markNoteSeen, lastSent, sendStats} from '../stats.js';
 import {goTo} from '../nav.js';
 
@@ -46,6 +47,7 @@ const langOptions = () => [['', t('set.langAuto', {lang: LANGS[systemLang()]})],
 const b = s => html`<b>${s}</b>`;
 const SAFARI = 'Safari'; // i18n: no (nombre propio)
 
+/** Pinta Ajustes: apariencia, menú, cálculos, partidas, servicios en línea, perfiles, copias, el móvil, instalación, apoyo y Acerca de. */
 export function view() {
   const st = S.settings;
   return html`<h1>${t('set.title')}</h1>
@@ -71,7 +73,7 @@ export function view() {
   <div class="card row">${field('orsKey', t('set.ors'), st.orsKey, 'text', [], `data-ch="orsKey" placeholder="${t('set.orsPh')}"`)}
     ${field('mapsUrl', t('set.mapsUrl'), st.mapsUrl, 'url', [], `data-ch="mapsUrl" placeholder="${MAPS_URL}"`)}
     ${field('reliefUrl', t('set.reliefUrl'), st.reliefUrl, 'url', [], `data-ch="reliefUrl" placeholder="${RELIEF_URL}"`)}</div>
-  <details class="card"><summary>${t('set.net')} · ${netSummary()} ${hq('ajustes.conexiones')}</summary>
+  <details class="card" id="conexiones"><summary>${t('set.net')} · ${netSummary()} ${hq('ajustes.conexiones')}</summary>
     ${actionBar('', html`<button class="pri" data-act="probe">${t('set.probe')}</button>`)}${netTable()}</details>
   ${profilesBox()}
   ${syncBox()}
@@ -81,7 +83,7 @@ export function view() {
     ${S.live.restoredAt ? html`<button data-act="backupUndo">${t('sync.undo', {date: fdate(S.live.restoredAt)})}</button>` : ''}</div>
   <p class="small muted">${t('set.bkNote')}</p>
   ${privacyBox()}
-  <h2>${t('set.device')} ${hq('ajustes.movil')}</h2>
+  <h2 id="movil">${t('set.device')} ${hq('ajustes.movil')}</h2>
   <div class="card"><p id="stInfo" class="small">${t('set.checking')}</p>${errorsBox()}</div>
   <h2 id="instalar">${t('set.install')} ${hq('ajustes.instalar')}</h2>
   <div class="card">${isInstalled() ? html`<p>${t('set.installed')}</p>`

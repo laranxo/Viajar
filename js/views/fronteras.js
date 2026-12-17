@@ -9,6 +9,7 @@ import {checklist} from '../formalities.js';
 import {link, badge} from '../components.js';
 import {on, commit} from '../events.js';
 
+/** Pinta Fronteras: los trámites de cada cruce de la ruta, para ir marcando. */
 export function view() {
   const sc = scn(), R = compute(sc), list = checklist(R.legs);
   if (!list.length) return html`<h1>${t('nav.tab.fronteras')}</h1><p class="muted">${t('fr.none')}</p>${askForum('fronteras')}`;

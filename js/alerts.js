@@ -47,6 +47,7 @@ export const firesUrl = pts => {
 const KINDS = [['fire', /red flag|fire|feu/i], ['flood', /flood|inond|crue/i], ['winter', /winter|snow|blizzard|ice|freez|frost|neige|glace|gel|poudrerie|froid|cold|wind ?chill/i],
   ['heat', /heat|chaleur/i], ['storm', /thunder|tornado|hurricane|tropical|orage|ouragan/i], ['wind', /wind|dust|vent|poussi/i], ['smoke', /smoke|air quality|fum|qualit/i]];
 export const ALERT_ICON = {fire: '🔥', flood: '🌊', winter: '❄', heat: '🥵', storm: '⛈', wind: '💨', smoke: '🌫', other: '⚠'};
+/** Clase de un aviso por su nombre (inglés o francés), para elegir su icono en ALERT_ICON; 'other' si no la reconoce. */
 export const alertKind = name => (KINDS.find(([, re]) => re.test(name || '')) || ['other'])[0];
 
 const norm = s => String(s || '').replace(/\s+/g, ' ').trim();
