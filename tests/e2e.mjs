@@ -1048,6 +1048,59 @@ try {
     await page.unroute('https://api.open-meteo.com/**'); await page.unroute('https://api.weather.gov/**'); await page.unroute('https://services3.arcgis.com/**');
   });
 
+  await ok('Canadá: avisos de Environment Canada en la zona (sin pedir al NWS) y «ninguno» cuando no hay', async () => {
+    const one = {current: {time: '2027-07-01T10:00', wind_speed_10m: 10, wind_gusts_10m: 20, wind_direction_10m: 270, weather_code: 0},
+      hourly: {time: ['2027-07-01T10:00'], wind_speed_10m: [10], wind_gusts_10m: [20], wind_direction_10m: [270], weather_code: [0], cape: [0]}};
+    let nws = 0, eccc = [{type: 'Feature', geometry: {type: 'Polygon', coordinates: [[[-117, 50], [-114, 50], [-114, 52.5], [-117, 52.5], [-117, 50]]]},
+      properties: {alert_name_en: 'heat warning', alert_name_fr: 'avertissement de chaleur', alert_type: 'warning', feature_name_en: 'Banff National Park', status_en: 'in effect', alert_code: 'HW'}}];
+    await page.route('https://api.open-meteo.com/**', r => { const n = new URL(r.request().url()).searchParams.get('latitude').split(',').length; return r.fulfill({contentType: 'application/json', body: JSON.stringify(n > 1 ? Array(n).fill(one) : one)}); });
+    await page.route('https://api.weather.gov/**', r => { nws++; return r.fulfill({contentType: 'application/geo+json', body: '{"features":[]}'}); });
+    await page.route('https://api.weather.gc.ca/**', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({type: 'FeatureCollection', features: eccc})}));
+    await page.route('https://services3.arcgis.com/**', r => r.fulfill({contentType: 'application/json', body: '{"features":[]}'}));
+    await go('enruta');
+    await page.evaluate(() => { navigator.geolocation.getCurrentPosition = ok => ok({coords: {latitude: 51.18, longitude: -115.57}}); });
+    await page.click('[data-act=windGet]'); await page.waitForTimeout(600);
+    const strip = () => page.locator('main .warn', {hasText: 'Avisos oficiales e incendios'}).textContent();
+    assert.match(await strip(), /🔴[^]*heat warning \(aquí\)[^]*Environment Canada/);
+    assert.equal(nws, 0, 'en Canadá no se pregunta al NWS');
+    eccc = [];
+    await page.click('[data-act=windGet]'); await page.waitForTimeout(600);
+    assert.match(await strip(), /ninguno en vigor por delante ni incendios a menos de 50 km/);
+    await page.unroute('https://api.open-meteo.com/**'); await page.unroute('https://api.weather.gov/**'); await page.unroute('https://api.weather.gc.ca/**'); await page.unroute('https://services3.arcgis.com/**');
+  });
+
+  await ok('plan de regreso: se manda con zona, matrícula, posición y hora; cuenta las horas y «Estoy bien» lo cierra', async () => {
+    await go('enruta');
+    await page.evaluate(() => { navigator.share = async d => { window.__ret = d.text; }; navigator.geolocation.getCurrentPosition = ok => ok({coords: {latitude: 31.1, longitude: -4.01}}); });
+    assert.match(await page.textContent('main'), /☎ Emergencias en [^:]+: [^(]*\d{2,4} \((Comisión Europea|MAEC)/, 'teléfonos de emergencia del país con su fuente');
+    assert.ok(await page.locator('main a[href^="tel:"]').count() >= 1);
+    await page.click('main details:has([href*="nps.gov"]) summary');
+    assert.equal(await page.locator('main details:has([href*="nps.gov"]) li').count(), 5, 'los 5 consejos si te quedas tirado');
+    await page.click('[data-act=retSend]');
+    await page.waitForFunction(() => /Pon antes la hora/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
+    const due = new Date(Date.now() + 5 * 36e5 + 6e4), pad = n => String(n).padStart(2, '0');
+    await page.fill('#ret_due', `${due.getFullYear()}-${pad(due.getMonth() + 1)}-${pad(due.getDate())}T${pad(due.getHours())}:${pad(due.getMinutes())}`);
+    await page.dispatchEvent('#ret_due', 'change'); await page.waitForTimeout(250); // cada cambio vuelve a pintar la pantalla
+    await page.fill('#ret_via', 'Pista de Merzouga'); await page.dispatchEvent('#ret_via', 'change'); await page.waitForTimeout(250);
+    await page.fill('#ret_plate', '1234 ABC'); await page.dispatchEvent('#ret_plate', 'change'); await page.waitForTimeout(300);
+    assert.equal(await page.inputValue('#ret_via'), 'Pista de Merzouga');
+    await page.evaluate(() => { window.__share = navigator.share; navigator.share = async () => { throw Object.assign(new Error('x'), {name: 'AbortError'}); }; });
+    await page.click('[data-act=retSend]'); await page.waitForTimeout(400);
+    assert.doesNotMatch(await page.textContent('main'), /Plan enviado/, 'si se cancela compartir no queda enviado');
+    await page.evaluate(() => { navigator.share = window.__share; });
+    await page.click('[data-act=retSend]'); await page.waitForTimeout(500);
+    const txt = await page.evaluate(() => window.__ret);
+    assert.match(txt, /Plan de regreso[\s\S]*Por: Pista de Merzouga[\s\S]*1234 ABC[\s\S]*31\.1, -4\.01[\s\S]*Espero tener cobertura antes de/);
+    assert.match(await page.textContent('main'), /Plan enviado: cobertura antes de .*\(faltan 5 h\)/);
+    assert.ok(await page.locator('main [data-hq="enruta.regreso"]').count() === 1);
+    await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.ret.due = '2020-01-01T10:00'; await e.commit(); });
+    assert.match(await page.textContent('main .warn.bad'), /Pasó la hora de tu plan/, 'plan vencido en rojo');
+    await page.click('[data-act=retOk]'); await page.waitForTimeout(400);
+    assert.match(await page.evaluate(() => window.__ret), /Ya tengo cobertura, todo bien\. 31\.1, -4\.01/);
+    assert.doesNotMatch(await page.textContent('main'), /Plan enviado/);
+    assert.equal(await page.inputValue('#ret_plate'), '1234 ABC', 'la matrícula se queda');
+  });
+
   await ok('tipo de vehículo: moto nueva de gasolina, perfil de ruta, noches, clases, mantenimiento, talleres, 4x4 y valores típicos', async () => {
     await go('vehiculo');
     const n = await page.locator('#vehSel option').count();

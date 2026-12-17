@@ -11,6 +11,10 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.188.0 · 2026-12-17
 - Mapa ligero sin conexión: ya está Andorra, con sus carreteras principales y poblaciones de OpenStreetMap (Natural Earth no tiene ninguna carretera suya). La lista y el mapa dicen su fuente y licencia (ODbL). (PR 118)
 
+## 2.187.0 · 2026-12-17
+- En ruta › Plan de regreso («Si no vuelvo»): pon hasta qué hora esperas tener cobertura, por dónde vas y la matrícula, y «Enviar plan» se lo manda a quien elijas con tu posición, el vehículo y a quién llamar si no das señales. En ruta cuenta las horas que faltan y avisa en rojo si se pasa; «Estoy bien» lo cierra. Debajo, los teléfonos de emergencia del país donde estás (los 23 países de la app: general, policía, ambulancia, bomberos, gendarmería…) con su fuente, y qué hacer si te quedas tirado. (PR 113)
+- Las horas de «De las…» en el viento y los avisos salen bien en inglés y francés. (PR 113)
+
 ## 2.186.0 · 2026-12-17
 - Mapa: las dos secciones de mapas sin conexión se llaman ahora «Mapa detallado sin conexión» y «Mapa ligero sin conexión», y sus listas se ven igual: país por orden alfabético en el idioma de la app, «en tu ruta» y el botón a la derecha. (PR 116)
 - Mapa detallado sin conexión: «Descargar las de mi ruta», arriba de la lista, baja de una vez el mapa y el relieve que faltan de los países de tu ruta y dice cuánto ocupa. (PR 116)
