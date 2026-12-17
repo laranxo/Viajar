@@ -76,7 +76,7 @@ E experiencia verificable de viajeros · F estimación estadística · U dato de
 | `mapas.json` | Zonas del mapa propio (PMTiles de Protomaps) | Workflow Mapas |
 | `relieve.json`, `relieve.py` | Sombreado de relieve por zona (Copernicus DEM) | Workflow Relieve |
 | `db_textos.mjs` | Qué textos de la base faltan por traducir | `node tools/db_textos.mjs` |
-| `apoyo.mjs` | Un código de apoyo firmado | `node tools/apoyo.mjs <clave privada> "Nombre"` |
+| `apoyo.mjs` | Un código de apoyo o Pro firmado (Pro: para un móvil y, si se quiere, hasta una fecha; `--anula` añade el móvil viejo a `data/pro.json`) | `node tools/apoyo.mjs <clave privada> "Nombre"` |
 
 ### Añadir o corregir un dato
 
@@ -101,6 +101,12 @@ publica una base nueva si algo cambió.
 `data/db.en.json` y `data/db.fr.json` son diccionarios `{"texto en español": "traducción"}`. `js/dbtext.js` traduce
 solo textos: nunca identificadores, cifras, unidades ni URL. Un texto que cambia en español y aún no tiene traducción
 sale en español.
+
+## `data/pro.json`
+
+Lista de códigos Pro anulados (`anulados`), por ejemplo al cambiar de móvil: el autor crea un código nuevo para el
+móvil nuevo y pone aquí el identificador del viejo (lo da Ajustes › Apoya en modo autor o `tools/apoyo.mjs`). La app
+la lee al abrir con conexión (`js/apoyo.js`). Como `data/` va por red primero, basta con publicarla, sin versión nueva.
 
 ## Mapas y relieve
 

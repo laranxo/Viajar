@@ -81,7 +81,7 @@ aquí** en su grupo.
 | `js/ioverlander.js` | Sitios de iOverlander importados por el usuario (solo en su móvil). |
 | `js/meteo.js` | Previsión y viento en ruta con Open-Meteo (URL y lectura de respuestas). |
 | `js/alerts.js` | Avisos oficiales e incendios en EE. UU. y Canadá (URL y lectura de respuestas). |
-| `js/apoyo.js` | Códigos de apoyo firmados y comprobados en el móvil, sin servidor. |
+| `js/apoyo.js` | Códigos de apoyo y Pro firmados y comprobados en el móvil, sin servidor: qué funciones da cada uno, código del móvil, códigos anulados (`data/pro.json`) y modo administrador. |
 
 ## Red y mapas
 

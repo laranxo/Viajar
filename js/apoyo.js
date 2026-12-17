@@ -47,6 +47,7 @@ const fromB64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/'
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** Código del móvil: 8 letras y cifras sin las que se confunden (I, O, 0, 1), como ABCD-2345. */
 const ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', DEVICE = /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/; // i18n: no (alfabeto)
+/** true si s tiene la forma del código del móvil (ABCD-2345). */
 export const isDevice = s => DEVICE.test(s);
 /** Pasa lo escrito a la forma del código del móvil (mayúsculas y guion), o '' si no lo es. */
 export const cleanDevice = s => { const c = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); const d = `${c.slice(0, 4)}-${c.slice(4)}`; return c.length === 8 && isDevice(d) ? d : ''; };
@@ -91,9 +92,9 @@ export const expired = (p, day = today()) => !!p?.x && p.x < day;
 /** Ventajas que da un código en vigor. */
 export const grants = p => new Set(p && !expired(p) ? p.p.flatMap(x => GRANTS[x]) : []);
 
+let device = '';
 /** Código anónimo de este móvil: se crea al azar la primera vez y solo vive en este navegador (no va en copias ni al
  *  sincronizar). No sale del móvil salvo que el usuario lo copie y se lo mande al autor. Si se borran los datos, cambia. */
-let device = '';
 export function deviceId() {
   let d = device || get(KEY.device);
   if (!isDevice(d)) {
@@ -135,6 +136,7 @@ export const isAuthor = () => !!author;
 export const VIEWS = ['', 'gratis', 'pro'];
 /** Cómo ve la app el administrador ahora; quien no lo es, siempre ''. */
 export const adminView = () => isAuthor() && VIEWS.includes(get(KEY.view)) ? get(KEY.view) : '';
+/** Elige cómo ve la app el administrador ('', 'gratis' o 'pro'); un valor desconocido vuelve a '' (todo). */
 export const setAdminView = v => put(KEY.view, VIEWS.includes(v) ? v : '');
 /** Si la función se puede usar: las gratis siempre; con Pro apagada, también las de Pro; las demás, con un código en vigor
  *  que las dé. El administrador lo tiene todo, salvo que esté viendo la app como un usuario gratis o Pro. */
