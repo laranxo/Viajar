@@ -73,6 +73,7 @@ E experiencia verificable de viajeros · F estimación estadística · U dato de
 | `estaciones.py` | Estaciones climáticas añadidas para planificar | Workflow Clima + `build_db.py` |
 | `clima.py` | `tools/clima_power.json` con NASA POWER (1991-2020) | Workflow Clima (`.github/workflows/clima.yml`) |
 | `build_offline.py` | `data/map.json` y `data/offline/<país>.json` (Natural Earth) | A mano, ver el README |
+| `mapa_ligero_osm.py` | `data/offline/AD.json` y su entrada en `data/offline/index.json` (OpenStreetMap, ODbL) | Workflow Mapa ligero (`.github/workflows/mapa-ligero.yml`) |
 | `mapas.json` | Zonas del mapa propio (PMTiles de Protomaps) | Workflow Mapas |
 | `relieve.json`, `relieve.py` | Sombreado de relieve por zona (Copernicus DEM) | Workflow Relieve |
 | `db_textos.mjs` | Qué textos de la base faltan por traducir | `node tools/db_textos.mjs` |
@@ -114,7 +115,7 @@ Como `data/` va por red primero, llega sin versión nueva de la app.
 | Qué | Dónde vive | Cómo se genera |
 |---|---|---|
 | Fronteras del mapa sin conexión | `data/map.json` (Natural Earth 1:50 m) | `tools/build_offline.py` |
-| Carreteras y poblaciones por zona | `data/offline/<país>.json` (Natural Earth 1:10 m) | `tools/build_offline.py` |
+| Carreteras y poblaciones por zona | `data/offline/<país>.json` (Natural Earth 1:10 m; Andorra, OpenStreetMap ODbL) | `tools/build_offline.py`, `tools/mapa_ligero_osm.py` |
 | Mapa propio por zona | Hugging Face [`Laranxo/viajar-mapas`](https://huggingface.co/datasets/Laranxo/viajar-mapas), fuera de git | Workflow Mapas desde `tools/mapas.json` |
 | Sombreado de relieve por zona | Hugging Face [`Laranxo/viajar-relieve`](https://huggingface.co/datasets/Laranxo/viajar-relieve) | Workflow Relieve desde `tools/relieve.json` |
 
