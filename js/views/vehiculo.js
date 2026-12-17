@@ -5,6 +5,7 @@ import {hq} from '../helpitems.js';
 import {S, TERRAINS, defaultVehicle} from '../model.js';
 import {field, options} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
+import {allowAdd} from '../apoyoui.js';
 import {VEHICLE, FACTOR} from '../valid.js';
 import {fmt, sum, uid, toast, toNum, list} from '../util.js';
 import {genericMaint} from '../maint.js';
@@ -84,7 +85,8 @@ on('change', 'nights', el => { S.vehicle.nights[el.dataset.k] = Math.max(0, +el.
 on('change', 'vehToll', el => { S.vehicle.tollClass = +el.value || null; return commit(); });
 on('change', 'factor', el => setNum(el, FACTOR, v => { S.vehicle.factors[el.dataset.k] = v; }));
 
-const addVehicle = v => { delete v.example; v.id = uid(); S.vehicles.push(v); S.vehicleId = v.id; picking = false; return commit(); };
+/** Vehículo nuevo (de un tipo o copia). Gratis hasta LIMITS.vehiculos propios; el de ejemplo no cuenta. */
+const addVehicle = v => { if (!allowAdd('vehiculos', S.vehicles.filter(x => !x.example).length)) return; delete v.example; v.id = uid(); S.vehicles.push(v); S.vehicleId = v.id; picking = false; return commit(); };
 /** Tocar cualquier dato del vehículo de ejemplo lo hace del usuario: deja de avisar. */
 const mine = () => { delete S.vehicle.example; };
 on('change', 'vehSel', el => { S.vehicleId = el.value; return commit(); });

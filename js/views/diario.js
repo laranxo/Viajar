@@ -7,6 +7,7 @@ import {S, journal, cname, save} from '../model.js';
 import {kpi, options, chart, actionBar} from '../components.js';
 import {openDay} from './hoy.js';
 import {on, commit, render} from '../events.js';
+import {allowPro} from '../apoyoui.js';
 import {$, fmt, fdate, today, uid, toast, download, geoUrl, shareFile} from '../util.js';
 import {eur} from '../money.js';
 import {GROUPS, METRICS, KINDS, SLEEP, PAY, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, daily, averages} from '../journal.js';
@@ -149,6 +150,7 @@ on('click', 'chDel', el => { S.settings.charts = S.settings.charts.filter(c => c
 /* ---------- Exportar ---------- */
 const fileName = (J, ext) => `${t('j.file')}_${J.name.replace(/[^\p{L}\p{N}]+/gu, '_')}_${today()}.${ext}`;
 on('click', 'jXlsx', () => {
+  if (!allowPro('excel')) return;
   const J = journal(), E = entriesOf(J.id), D = daysOf(J.id), M = summary(E, D), st = S.settings;
   const book = xlsx([
     {name: t('j.x.days'), rows: [[t('hoy.date'), t('hoy.odo'), t('j.th.kmDay'), t('hoy.country'), t('j.x.night'), t('hoy.site'), t('j.x.lat'), t('j.x.lon'), t('j.th.note')],

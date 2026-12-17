@@ -8,6 +8,12 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.181.0 · 2026-12-17
+- Versión gratis y Xeito Pro preparadas, con Pro apagada: hoy todo sigue abierto y no cambia nada al usarla. Cuando se active, la versión gratis tendrá 2 escenarios, 1 vehículo propio y 1 perfil, y exportar a Excel será de Pro. Lo que ya tengas no se quita nunca, y el uso sin conexión, los mapas, sincronizar y las copias seguirán gratis. (PR 111)
+- Ajustes › ☕ Apoya: sale el código anónimo de este móvil, con «Copiar». Un código Pro vale en un solo móvil; si cambias de móvil, el autor te hace uno nuevo y el anterior deja de valer la próxima vez que se abra con conexión. (PR 111)
+- Ajustes › 🔑 Administrador, solo en el móvil del autor (con su clave): ver la app como usuario gratis o Pro, crear códigos de apoyo, regalar Pro a un móvil y anular el anterior. (PR 111)
+- Ajustes › Privacidad: dice que el código anónimo del móvil no sale de él salvo que lo mandes tú. (PR 111)
+
 ## 2.180.0 · 2026-12-17
 - Ajustes › Privacidad, nuevo: qué sale de tu móvil (tus datos de viaje se quedan en él) y a qué servicios públicos pide datos la app. (PR 109)
 - La app cuenta de forma anónima cuántos móviles la usan cada día, semana y mes, con GoatCounter (sin cookies, sin guardar la IP): un aviso como mucho por periodo, con la versión, el idioma y si está instalada. Nunca tu ruta, tus gastos ni dónde estás. Se apaga con la casilla «Enviar estadísticas anónimas», y no envía nada si el navegador pide no rastrear. (PR 109)
