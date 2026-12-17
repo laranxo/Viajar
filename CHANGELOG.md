@@ -8,6 +8,17 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.189.0 · 2026-12-17
+- Ajustes › Unidades: métricas o imperiales de EE. UU. Con imperiales, la app enseña millas, galones, libras, pies, °F, mph y millas por galón en todas las pantallas, la ayuda y el mapa (también la escala). Los campos para escribir siguen en km, litros, metros y kg, como dicen sus etiquetas. (PR 120)
+
+## 2.188.0 · 2026-12-17
+- En ruta, en todos los países: debajo del viento salen los incendios forestales a menos de 50 km de los próximos 300 km de ruta. En Europa, el norte de África y Turquía son los de los últimos 7 días de EFFIS (Copernicus), con fecha, lugar y hectáreas, en ámbar porque pueden estar apagados; en EE. UU. siguen los activos del NIFC. La franja solo cita las fuentes que usó. (PR 119)
+- Ajustes › Conexiones prueba también los incendios de EFFIS. (PR 119)
+
+## 2.187.0 · 2026-12-17
+- En ruta › Plan de regreso («Si no vuelvo»): pon hasta qué hora esperas tener cobertura, por dónde vas y la matrícula, y «Enviar plan» se lo manda a quien elijas con tu posición, el vehículo y a quién llamar si no das señales. En ruta cuenta las horas que faltan y avisa en rojo si se pasa; «Estoy bien» lo cierra. Debajo, los teléfonos de emergencia del país donde estás (los 23 países de la app: general, policía, ambulancia, bomberos, gendarmería…) con su fuente, y qué hacer si te quedas tirado. (PR 113)
+- Las horas de «De las…» en el viento y los avisos salen bien en inglés y francés. (PR 113)
+
 ## 2.186.0 · 2026-12-17
 - Mapa: las dos secciones de mapas sin conexión se llaman ahora «Mapa detallado sin conexión» y «Mapa ligero sin conexión», y sus listas se ven igual: país por orden alfabético en el idioma de la app, «en tu ruta» y el botón a la derecha. (PR 116)
 - Mapa detallado sin conexión: «Descargar las de mi ruta», arriba de la lista, baja de una vez el mapa y el relieve que faltan de los países de tu ruta y dice cuánto ocupa. (PR 116)

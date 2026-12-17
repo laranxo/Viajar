@@ -11,7 +11,7 @@ import {stationFor, monthPower, muggy} from '../climate.js';
 import {daysOf, entriesOf, FUEL_CAT} from '../journal.js';
 import {kpi, options, link, actionBar, passTag} from '../components.js';
 import {on, commit} from '../events.js';
-import {fmt, toast, here, haversine, fdate, month, list, days} from '../util.js';
+import {fmt, toast, here, haversine, fdate, month, list, days, shareText} from '../util.js';
 import {routeAhead} from '../geo.js';
 import {reliefAhead} from '../relief.js';
 import {eur} from '../money.js';
@@ -20,7 +20,8 @@ import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow} from '../trip.j
 import {sitesAhead, SITE_CATS} from '../sites.js';
 import {sitesOnRoute, siteFilters, siteRow, siteCats, siteKm, allSites, favAlerts} from '../sitesui.js';
 import {updateMeteo, updateWind, updateAlerts} from '../online.js';
-import {ALERT_SRC, ALERTS_STALE, FIRE_KM, FIRE_STEPS, inNorthAmerica, alertsSummary} from '../alerts.js';
+import {emergency, retText, okText, retStatus, TIPS, TIPS_SRC} from '../retplan.js';
+import {ALERT_SRC, ALERTS_STALE, EFFIS_DAYS, FIRE_KM, FIRE_STEPS, alertsSummary} from '../alerts.js';
 import {METEO_SRC, DUST_SRC, GUST_SRC, METEO_DAYS, WIND_HOURS, WIND_STALE, WIND_STEPS, DUST_LIMITS, meteoIcon, meteoWarnings,
   windSummary, windSide, sideName, compass, officialWarnings} from '../meteo.js';
 
@@ -92,6 +93,7 @@ export function view() {
   ${nearSites(R, i, W.km - kmBefore(R.legs, i))}
   <h2>${t('er.border')} ${hq('enruta.frontera')}</h2>
   ${T.nextBorder ? html`<p>${T.nextBorder.via === 'ferri' ? '⛴' : '🛂'} ${cname(T.nextBorder.from)} → ${cname(T.nextBorder.to)} · ${T.nextBorder.A.name} → ${T.nextBorder.B.name} · ${t('er.border.at', {km: fmt(Math.max(0, kmBefore(R.legs, T.nextBorder.i) - T.km)), done: T.nextBorder.done, n: T.nextBorder.steps.length})} <a href="#fronteras">${t('er.see')}</a></p>` : html`<p class="muted">${t('er.border.none')}</p>`}
+  ${retView(L)}
   <h2>${t('nav.tab.mantenimiento')} ${hq('enruta.mantenimiento')}</h2>
   ${!V.maint?.tasks?.length || V.maint.odo == null ? html`<p class="muted">${th('er.maint.setup', {link: html`<a href="#mantenimiento">${t('nav.tab.mantenimiento')}</a>`})}</p>`
     : T.maint.length || T.overdue.length ? html`<ul class="dense">${T.overdue.map(x => html`<li class="bad">${t('er.maint.over', {task: x.t.name.split(':')[0]})}</li>`)}${T.maint.map(x => html`<li>${x.inKm <= 0 ? t('er.maint.now', {task: x.t.name.split(':')[0]}) : t('er.maint.in', {km: fmt(x.inKm), task: x.t.name.split(':')[0]})}</li>`)}</ul>` : html`<p class="muted">${t('er.maint.none')}</p>`}
@@ -139,7 +141,7 @@ function windStrip(cc) {
   return html`<div class="warn ${cls} small">
     <b>${dot} ${M.gps ? t('er.wind.now') : t('er.wind.nowLeg')}:</b> ${n ? html`${meteoIcon(n.code)} ${t('er.wind.cur', {wind: Math.round(n.wind), gust: Math.round(n.gust), dir: compass(n.dir)})}${side ? html`, <b>${sideName(side)}</b>` : ''}` : '—'}.
     <b>${t('er.wind.next', {h: WIND_HOURS})}:</b> ${sum.items.length ? sum.items.slice(0, 3).map(r => r.text).join(' · ') : t('er.wind.calm', {km: WIND_STEPS.at(-1)})}.
-    <span class="muted">${age >= WIND_STALE ? html`<b>${t('er.wind.ago', {h: fmt(age)})}</b>` : t('er.wind.at', {h: when(M.at).slice(-5)})} · ${link(METEO_SRC.url, METEO_SRC.short)}, ${link(DUST_SRC.url, 'CAMS')}, ${th('er.wind.thr', {src: link(GUST_SRC.url, 'AEMET')})}</span>
+    <span class="muted">${age >= WIND_STALE ? html`<b>${t('er.wind.ago', {h: fmt(age)})}</b>` : t('er.wind.at', {h: fdate(M.at, 'time')})} · ${link(METEO_SRC.url, METEO_SRC.short)}, ${link(DUST_SRC.url, 'CAMS')}, ${th('er.wind.thr', {src: link(GUST_SRC.url, 'AEMET')})}</span>
     ${btns}</div>`;
 }
 
@@ -149,12 +151,15 @@ function windStrip(cc) {
  */
 function alertsStrip() {
   const A = S.live.alerts;
-  if (!A || !(inNorthAmerica(A.pos) || aheadPoints().some(inNorthAmerica))) return ''; // donde se pidieron (GPS) o la ruta por delante
-  const sum = alertsSummary(A), [cls, dot] = LEVEL[sum.lvl], age = hoursAgo(A.at), S_ = ALERT_SRC;
-  const src = html`<span class="muted">${age >= ALERTS_STALE ? html`<b>${t('er.wind.ago', {h: fmt(age)})}</b>` : t('er.wind.at', {h: when(A.at).slice(-5)})} · ${link(S_.nws.url, 'NWS')}, ${link(S_.eccc.url, 'Environment Canada')}, ${link(S_.fires.url, 'NIFC')}${hq('enruta.avisos')}</span>`; // i18n: no (nombres propios)
-  if (!sum.items.length) return html`<div class="warn info small"><b>🟢 ${t('al.title')}:</b> ${t('al.none', {km: FIRE_STEPS.at(-1), fkm: FIRE_KM})}. ${src}</div>`;
+  if (!A) return '';
+  const sum = alertsSummary(A), [cls, dot] = LEVEL[sum.lvl], age = hoursAgo(A.at), used = A.src || ['nws', 'eccc', 'fires'];
+  const names = {nws: 'NWS', eccc: 'Environment Canada', fires: 'NIFC', effis: 'EFFIS (Copernicus)'}; // i18n: no (nombres propios)
+  const src = html`<span class="muted">${age >= ALERTS_STALE ? html`<b>${t('er.wind.ago', {h: fmt(age)})}</b>` : t('er.wind.at', {h: fdate(A.at, 'time')})} · ${used.map((k, i) => html`${i ? ', ' : ''}${link(ALERT_SRC[k].url, names[k])}`)}${hq('enruta.avisos')}</span>`;
+  const v = {km: FIRE_STEPS.at(-1), fkm: FIRE_KM, days: EFFIS_DAYS}, onlyFires = used.every(k => k === 'effis'); // fuera de Norteamérica no hay avisos
+  const title = onlyFires ? t('al.titleFires') : t('al.title');
+  if (!sum.items.length) return html`<div class="warn info small"><b>🟢 ${title}:</b> ${onlyFires ? t('al.noneFires', v) : t('al.none', v)}. ${src}</div>`;
   const [first, ...rest] = sum.items;
-  return html`<div class="warn ${cls} small"><b>${dot} ${t('al.title')}:</b> ${first.text}${rest.length ? html`<details><summary>${t('al.more', {n: rest.length})}</summary><ul class="dense">${rest.map(x => html`<li>${x.text}</li>`)}</ul></details>` : ''} ${src}</div>`;
+  return html`<div class="warn ${cls} small"><b>${dot} ${title}:</b> ${first.text}${rest.length ? html`<details><summary>${t('al.more', {n: rest.length})}</summary><ul class="dense">${rest.map(x => html`<li>${x.text}</li>`)}</ul></details>` : ''} ${src}</div>`;
 }
 
 /** Puntos por delante según el cuentakilómetros: los del viento (donde estás y cada 50 km) u otros (steps, km). */
@@ -164,7 +169,7 @@ function aheadPoints(steps = WIND_STEPS) {
 }
 
 /**
- * Descarga el viento de ahora y, en EE. UU. y Canadá, los avisos oficiales y los incendios; gps: el primer punto es la
+ * Descarga el viento de ahora, los incendios por delante y, en EE. UU. y Canadá, los avisos oficiales; gps: el primer punto es la
  * posición del móvil (pide permiso si hace falta). Devuelve si llegó el viento.
  */
 async function getWind(gps) {
@@ -180,14 +185,14 @@ const geoGranted = () => navigator.permissions?.query({name: 'geolocation'}).the
 let lastTry = 0;
 /**
  * Al abrir En ruta con conexión: renueva el viento si tiene más de 1 hora, si ya hay permiso de GPS y no se usó
- * o, sin GPS, si el cuentakilómetros dice que te has movido más de 25 km. En EE. UU. y Canadá renueva también los
- * avisos oficiales y los incendios si tienen más de 1 hora. Un intento cada 5 min como mucho.
+ * o, sin GPS, si el cuentakilómetros dice que te has movido más de 25 km. Renueva también los incendios (y en EE. UU.
+ * y Canadá los avisos oficiales) si tienen más de 1 hora. Un intento cada 5 min como mucho.
  */
 export async function after() {
   const M = S.live.wind, A = S.live.alerts;
   if (!navigator.onLine || Date.now() - lastTry < 3e5) return;
   const fresh = M?.points?.length && hoursAgo(M.at) < WIND_STALE, ahead = aheadPoints();
-  const alertsDue = ahead.some(inNorthAmerica) && !(A && hoursAgo(A.at) < ALERTS_STALE);
+  const alertsDue = ahead.length > 0 && !(A && hoursAgo(A.at) < ALERTS_STALE);
   const gps = await geoGranted();
   const windDue = !(fresh && (M.gps || (!gps && haversine(M.points[0], ahead[0] || M.points[0]) <= 25)));
   if (!windDue && !alertsDue) return;
@@ -203,6 +208,25 @@ function nearSites(R, i, kmIn) {
   <details class="filt"><summary class="small">${siteCats().map(k => SITE_CATS[k].icon).join(' ') || t('er.sites.none')} · ${t('er.sites.within', {km: siteKm()})}</summary>${siteFilters()}</details>
   ${!have ? html`<p class="muted small">${th('er.sites.empty', {link: html`<a href="#mapa">${t('nav.tab.mapa')}</a>`})}</p>`
     : found.length ? html`<ul class="stops dl">${found.map(x => siteRow(x, x.ahead, true))}</ul>` : html`<p class="muted small">${t('er.sites.nothing', {km: 400})}</p>`}`;
+}
+
+/**
+ * Plan de regreso: hasta cuándo esperar noticias, por dónde vas y la matrícula; «Enviar plan» lo manda con la
+ * posición del GPS y «Estoy bien» lo cierra. Debajo, el número de emergencias del país y qué hacer si te quedas tirado.
+ */
+function retView(L) {
+  const P = S.ret, st = retStatus(P), E = emergency(L.A.country), STC = ['info', '', 'bad'];
+  return html`<h2>🆘 ${t('ret.title')} ${hq('enruta.regreso')}</h2>
+  ${st ? html`<div class="warn ${STC[st.lvl]}">${st.text}</div>` : ''}
+  <div class="retgrid">
+    <div><label for="ret_due">${t('ret.due')}</label><input id="ret_due" type="datetime-local" data-ch="retSet" data-k="due" value="${P.due || ''}"></div>
+    <div><label for="ret_plate">${t('ret.plate')}</label><input id="ret_plate" data-ch="retSet" data-k="plate" value="${P.plate || ''}" placeholder="${t('ret.plate.ph')}"></div>
+    <div class="wide"><label for="ret_via">${t('ret.via')}</label><input id="ret_via" data-ch="retSet" data-k="via" value="${P.via || ''}" placeholder="${t('ret.via.ph')}"></div>
+    <div class="btns wide"><button class="sm pri" data-act="retSend">📨 ${t('ret.send')}</button>${P.sent ? html`<button class="sm" data-act="retOk">✅ ${t('ret.ok')}</button>` : ''}</div>
+  </div>
+  <p class="small">${E ? html`☎ ${th('ret.sos', {num: html`${E.list.map((x, k) => html`${k ? ' · ' : ''}${x.k === 'g' ? '' : t(`ret.k.${x.k}`) + ' '}<a href="tel:${x.num}"><b>${x.num}</b></a>`)}`, country: cname(L.A.country)})} <span class="muted">(${link(E.src.url, E.src.name)})</span>` : html`<span class="muted">${t('ret.sos.none', {country: cname(L.A.country)})}</span>`}</p>
+  <details><summary class="small">${t('ret.tips')}</summary><ul class="dense small">${Array.from({length: TIPS}, (_, k) => html`<li>${t(`ret.tip.${k + 1}`)}</li>`)}</ul>
+  <p class="small muted">${TIPS_SRC.map((x, k) => html`${k ? ' · ' : ''}${link(x.url, x.name)}`)}</p></details>`;
 }
 
 /** De dónde sale la posición: el cuentakilómetros de Hoy (con sus avisos) o el tramo elegido a mano. */
@@ -235,3 +259,24 @@ on('click', 'windGet', async () => {
 });
 on('change', 'tripFuel', el => { const P = saved(); P.fuel = el.value === '' ? null : +el.value; P.fuelOdo = odoNow()?.odo ?? null; return commit(); });
 on('click', 'tripMove', el => place(Math.max(0, where(compute(scn()), saved()).i + +el.dataset.d)));
+
+on('change', 'retSet', el => { S.ret[el.dataset.k] = el.value.trim(); if (el.dataset.k === 'due') S.ret.sent = null; return commit(); });
+/** Manda el plan (con la posición si hay GPS) y lo marca enviado: desde ahí En ruta cuenta las horas que faltan. */
+on('click', 'retSend', async () => {
+  if (!S.ret.due) return toast(t('ret.needDue'));
+  const R = compute(scn()), W = where(R, saved()), L = R.legs[W.i], pos = await here();
+  const r = await shareText(retText(S.ret, {from: L?.A.name, to: L?.B.name, veh: S.vehicle.name, occ: R.occ, pos, cc: L?.A.country, cname}), t('ret.title'));
+  if (r === 'cancel') return;
+  if (r === 'fail') return toast(t('hoy.report.fail'));
+  if (r === 'copied') toast(t('hoy.report.copied'));
+  S.ret.sent = new Date().toISOString();
+  return commit();
+});
+on('click', 'retOk', async () => {
+  const pos = await here(), place = pos ? `${pos.lat}, ${pos.lon}` : '';
+  const r = await shareText(okText({place}), t('ret.title'));
+  if (r === 'cancel') return;
+  if (r === 'fail') return toast(t('hoy.report.fail'));
+  S.ret = {via: S.ret.via, plate: S.ret.plate}; // se queda la matrícula y la zona para la próxima vez
+  return commit();
+});
