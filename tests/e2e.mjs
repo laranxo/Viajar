@@ -269,9 +269,9 @@ try {
     assert.deepEqual(errors, []);
   });
 
-  await ok('ayuda: el «?» nunca salta solo a la línea siguiente, en títulos y filas de botones (412, 360 y 320 px, en español, inglés y francés)', async () => {
+  await ok('ayuda: el «?» nunca salta solo a la línea siguiente, en títulos y filas de botones (412, 360 y 320 px, en español, inglés, francés y alemán)', async () => {
     // pedido por Manu 2026-12-16: en títulos largos solo el «?» bajaba de línea; va pegado a su última palabra (glueHelp)
-    for (const locale of ['es-ES', 'en-GB', 'fr-FR']) {
+    for (const locale of ['es-ES', 'en-GB', 'fr-FR', 'de-DE']) {
       const ctx = await browser.newContext({viewport: {width: 412, height: 915}, serviceWorkers: 'block', locale});
       const p = await ctx.newPage();
       await p.route(u => !u.href.startsWith(URL0), r => r.abort());
@@ -834,6 +834,8 @@ try {
 
   await ok('recambios y talleres: fichas del país con fuente, corregir y añadir uno propio', async () => {
     await go('mantenimiento');
+    // la actualización que lanzó otra prueba al volver la red repinta al acabar y borraría lo que se está escribiendo
+    await page.evaluate(async () => (await import('./js/online.js')).updateDone());
     assert.ok(await page.isVisible('#talleres'));
     await page.selectOption('select[data-ch=wsCountry]', 'TN'); await page.waitForTimeout(250);
     assert.match(await page.textContent('main'), /Ital Car SA/);
@@ -1792,15 +1794,23 @@ try {
     assert.match(pc, /Taux de change officiel/);
     assert.doesNotMatch(pc, /Tipo de cambio oficial|Se actualiza automáticamente|\/persona\/día/);
     await p.goto(URL0 + '#ajustes'); await p.waitForTimeout(400);
+    // alemán (pedido por Manu 2026-12-17): la app y los datos de los países (data/db.de.json)
+    await p.selectOption('[data-ch=lang]', 'de'); await p.waitForTimeout(500);
+    assert.deepEqual(await look(), {lang: 'de', h1: 'Einstellungen', secs: ['Route', 'Reise', 'Geld', 'Fahrzeug', 'Länder']});
+    await p.goto(URL0 + '#paises'); await p.waitForTimeout(500);
+    const pd = await p.textContent('main');
+    assert.match(pd, /Offizieller Wechselkurs/);
+    assert.doesNotMatch(pd, /Tipo de cambio oficial|Taux de change officiel|\/persona\/día/);
+    await p.goto(URL0 + '#ajustes'); await p.waitForTimeout(400);
     await p.selectOption('[data-ch=lang]', ''); await p.waitForTimeout(500);
     assert.equal((await look()).h1, 'Settings', '«Como el móvil» vuelve al inglés');
     await ctx.close();
   });
   await ok('móvil en vertical (360 px), en cada idioma: ninguna pantalla se sale a lo ancho, ni con todo desplegado y los menús ⋯ abiertos', async () => {
     // en el móvil, algo más ancho que la pantalla agranda la página y todo se mueve a los lados (Manu lo vio en v2.158.0 por el menú ⋯);
-    // el francés y el inglés tienen textos más largos que el español: cada idioma, con el móvil en ese idioma
+    // el francés, el inglés y el alemán tienen textos más largos que el español: cada idioma, con el móvil en ese idioma
     const bad = [];
-    for (const locale of ['es-ES', 'en-GB', 'fr-FR']) {
+    for (const locale of ['es-ES', 'en-GB', 'fr-FR', 'de-DE']) {
       const ctx = await browser.newContext({viewport: {width: 360, height: 780}, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale});
       const p = await ctx.newPage();
       await p.route(u => !u.href.startsWith(URL0), r => r.abort());
