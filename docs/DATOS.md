@@ -1,0 +1,130 @@
+# Datos: base de países, mapas y clima
+
+De dónde salen los datos que la app usa y cómo se regeneran. La regla de oro: **cada cifra con su fuente** (nombre,
+URL, fecha de consulta, tipo de fuente y fiabilidad). Si las fuentes se contradicen o el dato no es seguro, la app lo
+enseña con el aviso «Dato dudoso».
+
+## `data/db.json`
+
+La base de datos de países, lugares, fronteras, ferris y rutas. No se edita a mano: la genera
+`python3 tools/build_db.py data/db.json` a partir de los scripts de `tools/`. Se publica con la app, pero el *service
+worker* la pide **red primero**, así que una base nueva llega a todos sin versión nueva de la app.
+
+| Sección | Qué es |
+|---|---|
+| `meta` | `version` (fecha + número, p. ej. `2026-12-17.1`), fecha de generación, zona y notas generales. |
+| `countries` | Por código ISO: nombre, moneda (`cur`) y región (`europa` = origen o paso hacia los puertos, `ue`, `norte_africa`, `balcanes`, `turquia`, `america`). |
+| `data` | Datos por país con fuente (ver abajo): visados, aduanas, seguros, combustible, coste de vida, economía, carreteras y mantenimiento. |
+| `sources` | Fuentes reutilizables por id: nombre, URL, tipo y fecha. |
+| `places` | Lugares (ciudades, puertos, pasos) con coordenadas, país y tipo. |
+| `borders` | Pasos fronterizos y fronteras enteras con su estado (abierta, cerrada, restringida…) y fuente. |
+| `ferries` | Líneas de ferri: puertos, navieras, horas, temporada y precios por tipo de vehículo con su base de cálculo. |
+| `tolls` | Peajes por tramo y clase de vehículo. |
+| `routes` | Rutas de ejemplo; un perfil nuevo empieza con un escenario por cada una. |
+| `fuel_points` | Gasolineras conocidas en zonas con poco combustible (Sáhara, Mauritania). |
+| `climate` | Estaciones climáticas: máximas y mínimas de cada mes (normales 1991-2020) y lluvia, viento, sol y punto de rocío de NASA POWER. |
+| `seasons` | Fenómenos de temporada (harmattan…) con meses, países y texto. |
+| `safety` | Resumen de las recomendaciones del MAEC (Ministerio de Asuntos Exteriores) por país, con peor nivel de riesgo. |
+| `workshops` | Concesionarios, talleres de camión y tiendas de recambios por país. |
+| `forum`, `feedback` | Dirección y categorías del foro y correo de sugerencias: se cambian publicando otra base. |
+
+### Un dato de `data`
+
+```jsonc
+{
+  "id": "MA.economia.fx_eur",          // <país>.<categoría>.<clave>: lo que lee el cálculo con val()/datum()
+  "country": "MA", "category": "economia", "key": "fx_eur",
+  "label": "Tipo de cambio oficial (MAD por 1 EUR)",
+  "value": 10.946, "unit": "MAD/EUR", "currency": "MAD",
+  "nationality": "",                    // visados: para qué pasaporte vale
+  "source": "mer_fx", "source_name": "…", "url": "https://…",
+  "consulted": "2026-12-12", "valid_until": "",
+  "source_type": "F", "reliability": "media", "status": "confirmado",
+  "notes": "…", "history": []
+}
+```
+
+**Tipos de fuente:** A oficial · B organismo internacional · C empresa u operador · D asociación profesional ·
+E experiencia verificable de viajeros · F estimación estadística · U dato del usuario.
+
+**Estados:** `confirmado` (fuente fiable y reciente), `estimado`, `contradictorio` (las fuentes no cuadran: sale
+«Dato dudoso»), `pendiente` (sin fuente: el cálculo usa el valor por defecto de Ajustes y lo avisa) y `usuario`
+(corregido por el usuario; el original se conserva).
+
+**Fiabilidad:** `alta`, `media` o `baja` (la baja también sale como «Dato dudoso», salvo que el dato sea del usuario).
+
+### Cómo usa la app la base
+
+1. `model.js` carga la base (`loadDB`), guarda en `S.dbHistory` los valores que cambian entre versiones y monta `DB`
+   aplicando sobre una copia las correcciones del usuario (`applyUserEdits`).
+2. El cálculo lee los datos con `val(id)` (valor utilizable o `null` si está pendiente) y `datum(id)` (el dato entero).
+   Ambos anotan el id para que Presupuesto y Combustible enseñen de dónde sale cada cifra.
+3. `doubt(dato)` da el motivo del aviso «Dato dudoso».
+
+## Scripts de `tools/`
+
+| Script | Qué genera | Cómo se lanza |
+|---|---|---|
+| `build_db.py` | `data/db.json` entero (Norte de África y lo común) | `python3 tools/build_db.py data/db.json` |
+| `db_europa.py` | Italia, Balcanes, Turquía y combustible de la Península, Francia y Andorra | Lo importa `build_db.py` |
+| `db_america.py` | Estados Unidos | Lo importa `build_db.py` |
+| `seguridad.py` | Fichas del MAEC (`safety`) | Lo importa `build_db.py` |
+| `talleres.py` | Talleres y recambios (`workshops`) | Lo importa `build_db.py` |
+| `estaciones.py` | Estaciones climáticas añadidas para planificar | Workflow Clima + `build_db.py` |
+| `clima.py` | `tools/clima_power.json` con NASA POWER (1991-2020) | Workflow Clima (`.github/workflows/clima.yml`) |
+| `build_offline.py` | `data/map.json` y `data/offline/<país>.json` (Natural Earth) | A mano, ver el README |
+| `mapas.json` | Zonas del mapa propio (PMTiles de Protomaps) | Workflow Mapas |
+| `relieve.json`, `relieve.py` | Sombreado de relieve por zona (Copernicus DEM) | Workflow Relieve |
+| `db_textos.mjs` | Qué textos de la base faltan por traducir | `node tools/db_textos.mjs` |
+| `apoyo.mjs` | Un código de apoyo firmado | `node tools/apoyo.mjs <clave privada> "Nombre"` |
+
+### Añadir o corregir un dato
+
+1. Cambia el script de `tools/` que lo contiene, con su fuente (`source`/`source_name`, `url`, `consulted`,
+   `source_type`, `reliability`, `status`). Si dos fuentes no cuadran: `status: "contradictorio"` y el motivo en
+   `notes` o `warning`.
+2. Sube `meta.version` en `tools/build_db.py` (fecha del día + número) y regenera: `python3 tools/build_db.py data/db.json`.
+3. Si hay textos nuevos, tradúcelos en `data/db.en.json` y `data/db.fr.json` (`node tools/db_textos.mjs faltan`).
+4. `npm test` pasa el cálculo y las pantallas con la base nueva (sin `NaN` ni `undefined`) y comprueba sus traducciones.
+
+Un país nuevo necesita al menos su entrada en `countries` y los datos que usa el cálculo (moneda, combustible, visado,
+días, importación del vehículo, seguro, Carta Verde, comida y camping): es la misma ficha que crea «＋ País» en la app
+(`js/newcountry.js`).
+
+### Revisión mensual
+
+El día 1 de cada mes una tarea programada revisa gasóleo, visados, ferris, fichas del MAEC y pendientes, con fuente, y
+publica una base nueva si algo cambió.
+
+## Traducciones de la base
+
+`data/db.en.json` y `data/db.fr.json` son diccionarios `{"texto en español": "traducción"}`. `js/dbtext.js` traduce
+solo textos: nunca identificadores, cifras, unidades ni URL. Un texto que cambia en español y aún no tiene traducción
+sale en español.
+
+## Mapas y relieve
+
+| Qué | Dónde vive | Cómo se genera |
+|---|---|---|
+| Fronteras del mapa sin conexión | `data/map.json` (Natural Earth 1:50 m) | `tools/build_offline.py` |
+| Carreteras y poblaciones por zona | `data/offline/<país>.json` (Natural Earth 1:10 m) | `tools/build_offline.py` |
+| Mapa propio por zona | Hugging Face [`Laranxo/viajar-mapas`](https://huggingface.co/datasets/Laranxo/viajar-mapas), fuera de git | Workflow Mapas desde `tools/mapas.json` |
+| Sombreado de relieve por zona | Hugging Face [`Laranxo/viajar-relieve`](https://huggingface.co/datasets/Laranxo/viajar-relieve) | Workflow Relieve desde `tools/relieve.json` |
+
+Los mapas no van en git ni en GitHub Pages (límite de 1 GB). Los workflows necesitan el secreto `HF_TOKEN` (token de
+Hugging Face con permiso de escritura) y dejan solo la última copia. Con «publicar» desmarcado solo miden las zonas.
+
+## Datos que el usuario trae o descarga
+
+| Dato | Dónde queda | Nota |
+|---|---|---|
+| Km reales y trazado | `S.live.osrm` | Al abrir con conexión, para la ruta activa |
+| Gasolineras, sitios útiles y talleres de OpenStreetMap | `S.live.osmFuel`, `S.live.osmSites`, `S.live.osmShops` | Por partes; se renuevan si cambia la ruta o pasan 30 días |
+| Sitios de iOverlander | `S.ioSites` | CSV que el usuario baja de su web (uso personal); nunca en `db.json` |
+| Tipos de cambio | `S.live.fx`, `S.live.fxHistory` | Diarios, con histórico |
+| Correcciones y datos propios | `S.overrides`, `S.edit`, `S.custom*` | Se aplican sobre la base; el original se conserva |
+
+## Licencias de los datos
+
+Cada fuente de terceros sigue con su licencia (OpenStreetMap ODbL, Copernicus, NASA POWER dominio público, Natural
+Earth dominio público, Wikipedia CC BY-SA…). La tabla completa está en [LICENSE.md](../LICENSE.md).

@@ -1,0 +1,293 @@
+# Arquitectura de Xeito Overland
+
+Cómo está hecha la app por dentro: las piezas, cómo se arranca, dónde se guardan los datos, cómo se actualiza y qué
+reglas mantienen el código ordenado. Para la lista de todos los módulos, ver [MODULOS.md](MODULOS.md); para la base de
+datos de países, [DATOS.md](DATOS.md); para el aspecto, [DISENO.md](DISENO.md); para cambiar algo,
+[CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## En una frase
+
+Es una PWA (aplicación web progresiva: una web que se instala como app y funciona sin conexión) hecha con HTML, CSS y
+JavaScript **sin dependencias ni paso de compilación**. El navegador carga los módulos ES de `js/` tal cual, un
+*service worker* (`sw.js`) los guarda en el móvil y los datos del usuario viven en IndexedDB (la base de datos del
+navegador). GitHub Pages la publica con cada push a `main`.
+
+## Principios que deciden el diseño
+
+| Principio | Consecuencia en el código |
+|---|---|
+| Funciona sin conexión | Todo lo de la app va en la lista `CORE` de `sw.js`; los cálculos nunca esperan a la red; lo que se baja (km, sitios, divisas, mapas) se guarda y sirve después sin cobertura. |
+| Legal y gratis | Solo servicios gratuitos y sin cuenta de pago (ver [Servicios en línea](#servicios-en-línea)); nada se descarga si sus condiciones lo prohíben (teselas de OpenStreetMap, datos de iOverlander). |
+| Cada cifra con su fuente | Los datos de la base llevan fuente, URL, fecha, tipo A-F, fiabilidad y estado; el cálculo registra qué datos usa (`startTrace`/`endTrace` en `model.js`) para enseñarlos. Si las fuentes se contradicen: aviso «Dato dudoso» (`doubt()`). |
+| Todo editable | La base original nunca se toca: las correcciones del usuario se guardan aparte (`S.overrides`, `S.edit`, `S.custom*`) y se aplican sobre una copia (`applyUserEdits`). |
+| El usuario manda | La app pregunta antes de actualizarse; los datos (base, divisas, km) sí se actualizan solos. |
+| Lógica sin DOM | Los cálculos están en módulos que no tocan la página y se prueban con `node --test`. |
+
+## Capas
+
+```mermaid
+flowchart TB
+  subgraph Arranque
+    index["index.html"] --> main["js/main.js"]
+    sw["sw.js<br/>caché sin conexión"]
+  end
+  subgraph Pantallas["Pantallas (js/views/*.js)"]
+    views["view() · after() · leave()<br/>+ manejadores on()"]
+  end
+  subgraph UI["Piezas de interfaz"]
+    ui["components · html · nav · menu · fold<br/>help · helpitems · tour · panel · feedback<br/>stopsui · sitesui · catsui · apoyoui"]
+  end
+  subgraph Logica["Lógica sin DOM (se prueba con node --test)"]
+    calc["calc.js: motor de cálculo"]
+    dom["geo · route · trip · journal · cats · consumo<br/>climate · relief · stages · sites · rules · maint<br/>supplies · convoy · split · formalities · valid …"]
+  end
+  subgraph Modelo
+    model["model.js<br/>DB y S"]
+    migrate["migrate.js"]
+    i18n["i18n.js + locales/"]
+  end
+  subgraph Persistencia
+    store["store.js<br/>IndexedDB"]
+    profiles["profiles.js · sync.js · photos.js"]
+  end
+  subgraph Red
+    online["online.js<br/>divisas, OSRM, Overpass, Nominatim…"]
+    basemap["basemap.js<br/>PMTiles en Hugging Face"]
+  end
+  main --> views
+  views --> ui
+  views --> calc
+  calc --> dom
+  dom --> model
+  ui --> model
+  model --> store
+  model --> migrate
+  online --> model
+  views --> online
+  main --> online
+```
+
+Reglas de dependencia:
+
+- `i18n.js` no depende de nada de la app; `util.js` solo de `i18n.js`. Los dos se pueden importar desde cualquier sitio.
+- `model.js` es el único que guarda el estado (`save()`) y lee la base; los módulos de lógica lo leen, no escriben en
+  IndexedDB.
+- Los módulos de lógica (`calc.js`, `geo.js`, `route.js`, `journal.js`, `sites.js`, `relief.js`, `alerts.js`,
+  `meteo.js`…) **no tocan el DOM ni la red**: arman la consulta y leen la respuesta, pero la descarga está en
+  `online.js`. Así se prueban sin navegador.
+- Las pantallas (`js/views/`) solo pintan y responden a eventos; el cálculo lo piden a `calc.js` y compañía.
+
+## Arranque y pintado
+
+```mermaid
+sequenceDiagram
+  participant H as index.html
+  participant M as main.js
+  participant Mo as model.js
+  participant St as store.js (IndexedDB)
+  participant V as views/pantalla.js
+  participant O as online.js
+  H->>M: carga js/main.js (módulo ES)
+  M->>M: catchGlobal, initTheme, autoHideHeader, initScrollNav, initFold, initInstall
+  M->>Mo: startLang + loadState + loadProfiles (a la vez)
+  Mo->>St: get('state') → migrate() → normalize()
+  M->>Mo: loadDB(false): data/db.json (caché) → applyUserEdits()
+  M->>M: setRenderer(draw), delegación de eventos en #main
+  M->>V: render() → draw()
+  M->>O: con conexión: updateAll() (base, divisas, km, gasolineras, sitios, cambios de gastos, traza)
+  O->>Mo: save() y render()
+```
+
+`draw()` (en `main.js`) es el único sitio que pinta una pantalla:
+
+1. Elige la pantalla por el `#hash` (`panel` si no existe) y llama a `leave()` de la anterior si cambia.
+2. Pinta el menú (`drawNav`, solo las pantallas que no ocultó el usuario) y el selector de escenario.
+3. Pone en `#main` los avisos de primera vez y el HTML de `view()`.
+4. Pasa los retoques comunes, en este orden: `foldNotes` (notas largas con «más»), `glueHelp` (el «?» nunca solo en
+   una línea), `hideBlocks` (bloques ocultos en Ajustes › Menú), `foldBlocks` (bloques plegables) y el pie de apoyo.
+5. Llama a `after()` de la pantalla (mapas, gráficos y lo que necesite el DOM ya pintado).
+
+Una pantalla es un módulo de `js/views/` que exporta:
+
+| Export | Obligatorio | Para qué |
+|---|---|---|
+| `view()` | sí | Devuelve el HTML (con la plantilla `html`) de la pantalla entera. |
+| `after()` | no | Se llama tras pintar: Leaflet, gráficos, foco. |
+| `leave()` | no | Se llama al salir: parar temporizadores, GPS, mapas. |
+| `enabled()` | no | `false` quita la pantalla del menú (p. ej. Foro sin dirección). |
+
+### Eventos declarativos
+
+No hay `addEventListener` por botón. En el HTML se marca la acción y la pantalla registra su manejador con `on()`
+(`js/events.js`); `main.js` delega todos los eventos de `#main`:
+
+| Atributo | Evento | Ejemplo |
+|---|---|---|
+| `data-act="nombre"` | clic | `<button data-act="scnDup">` → `on('click', 'scnDup', fn)` |
+| `data-ch="nombre"` | cambio | selectores, casillas, campos al salir |
+| `data-in="nombre"` | cada tecla | buscadores, calculadora |
+| `data-sub="nombre"` | envío de formulario | `preventDefault` automático |
+| `data-hq="pantalla.clave"` | clic en un «?» | abre la ayuda del bloque (`help.js`) |
+| `data-fb="tipo"` | clic | abre «💡 Sugerir o avisar» (`feedback.js`) |
+
+Un nombre repetido lanza un error al cargar. Tras cambiar el estado, el manejador llama a `commit()` (guarda y repinta)
+o `commitData()` (además rehace la base efectiva). Los campos numéricos pasan por `setNum()`, que valida con las reglas
+de `js/valid.js` y no guarda nada absurdo. Cualquier fallo de un manejador, síncrono o no, acaba en `logError`
+(`js/errors.js`): se avisa en pantalla y queda en Ajustes › Datos en el móvil.
+
+## Modelo: `DB` y `S`
+
+`model.js` exporta dos enlaces vivos que todos los módulos leen:
+
+- **`DB`**: la base efectiva = `data/db.json` traducida al idioma (`dbtext.js`) + lo que el usuario corrigió o añadió.
+  Se rehace con `applyUserEdits()` al cargar la base, al cambiar de idioma y tras `commitData()`.
+- **`S`**: el estado del usuario, lo único que se guarda. Campos principales:
+
+| Campo | Qué guarda |
+|---|---|
+| `v` | Versión de la forma del estado (`STATE_VERSION` en `migrate.js`). |
+| `vehicles`, `vehicleId` | Vehículos y el activo (`S.vehicle` es un *getter*). |
+| `scenarios`, `active` | Escenarios (ruta como tramos `legs`, días por país) y el activo (`scn()`). |
+| `settings` | Ajustes: moneda, valores por defecto, hipótesis del presupuesto, pantallas y bloques ocultos, plegados… |
+| `journals`, `journalId`, `days`, `expenses` | Diarios de viaje, días registrados y apuntes de gastos e ingresos. |
+| `overrides`, `edit`, `custom*` | Correcciones y añadidos del usuario sobre la base (nunca se escribe en `db.json`). |
+| `live` | Lo que viene de la red: divisas, km OSRM, sitios de OpenStreetMap, traza, registro de conexiones. |
+| `dbHistory` | Valores de la base que cambiaron entre versiones (no se sobrescribe en silencio). |
+| `docs`, `packing`, `checks`, `trip`, `siteMarks`, `siteFavs`, `ioSites` | Papeles, equipaje, trámites marcados, estado de En ruta, sitios marcados, iOverlander importado. |
+
+`normalize()` completa lo que falte con los valores por defecto y repara números imposibles; por eso **un campo nuevo
+con valor por defecto no necesita migración**. Si cambia la forma de algo ya guardado (renombrar, mover, partir), se
+sube `STATE_VERSION` y se añade la migración en `migrate.js` con su prueba en `tests/migrate.test.js` usando un
+estado antiguo real.
+
+## Dónde se guarda cada cosa
+
+| Dónde | Clave | Qué | Módulo |
+|---|---|---|---|
+| IndexedDB `xeito-overland`, almacén `kv` | `state` | Estado `S` del perfil activo | `model.js`, `store.js` |
+| | `state:antes` | Copia previa a restaurar o cambiar de perfil («Deshacer») | `profiles.js` |
+| | `state@<id>` | Estado de los demás perfiles | `profiles.js` |
+| | `profiles` | Lista de perfiles y el activo | `profiles.js` |
+| | `db` | Última `data/db.json` recibida (para comparar versiones) | `model.js` |
+| | `img:<id>` | Fotos de tickets y documentos, en binario `{type, buf}` | `photos.js` |
+| | `sync:sent` | Últimos envíos para sincronizar por archivo | `sync.js` |
+| localStorage | `xo.<clave>` | Respaldo de todo lo anterior si no hay IndexedDB | `store.js` |
+| | tema, idioma, registro de errores, borrador de sugerencia, código de apoyo | Cosas pequeñas del móvil, que no van en la copia de seguridad | `theme.js`, `i18n.js`, `errors.js`, `feedback.js`, `apoyo.js` |
+| Cache Storage | `xeito-overland-vNNN` | Archivos de la app de esta versión (`CORE`) y `data/` | `sw.js` |
+| | `xeito-offline-v1` | Paquetes de carreteras y poblaciones por zona | `offline.js` |
+| | `xeito-maps-v1` | Mapas propios y relieve descargados (`.pmtiles`) | `basemap.js` |
+
+`store.set()` y `store.del()` **rechazan** si falla la escritura (p. ej. almacenamiento lleno) y `save()` lo enseña en
+pantalla: nunca se pierde un dato en silencio. `persist()` pide al navegador que no borre los datos si falta espacio.
+
+Perfiles, copias y sincronización:
+
+- **Perfiles** (`profiles.js`): varios juegos completos de datos en el mismo móvil. Cambiar = guardar el activo en
+  `state@<id>` y traer el otro a `state`; lo que describe el móvil (clave ORS, mapas descargados) se queda.
+- **Copias de seguridad** (Ajustes): el estado en JSON, con o sin fotos; restaurar guarda antes `state:antes`.
+- **Sincronizar por archivo** (`sync.js`): sin servidor. Cada envío lleva el perfil entero; quien lo recibe lo
+  junta comparando con la última versión común (fusión a tres bandas por registro con `id`).
+
+## Service worker y actualizaciones
+
+`sw.js` decide de dónde sale cada petición:
+
+| Petición | Estrategia |
+|---|---|
+| Archivos de la app (`CORE`) | De la caché de **esta** versión; red solo si falta algo. |
+| `data/` y `maps/` | Red primero (`no-cache`) para estar al día; sin red, la copia guardada, marcada con `x-sw-cache: 1`. |
+| `.pmtiles` y otros orígenes (APIs, Hugging Face) | No pasan por la caché del *service worker*. |
+
+Flujo de una versión nueva:
+
+1. Un push a `main` publica la app en Pages con `VERSION` y el nombre de caché nuevos en `sw.js`.
+2. `install.js` comprueba si hay versión nueva al abrir, al volver a la app y al recuperar la conexión (como mucho una
+   vez por hora). El *service worker* nuevo descarga todo `CORE` y **espera**.
+3. La app enseña «Hay una versión nueva» con «Actualizar», «Más tarde» y «Qué trae» (lee `CHANGELOG.md` de la caché
+   nueva, `changelog.js`).
+4. Solo con «Actualizar» se manda `skipWaiting` y se recarga; `activate` borra las cachés viejas (no las de mapas).
+
+Para que esto no se rompa, `npm test` comprueba que `package.json`, `js/install.js` y `sw.js` tienen la misma versión,
+que solo hay un `skipWaiting()` (el del mensaje del usuario), que todos los módulos de `js/` y todo lo que carga
+`index.html` están en `CORE`, y que `CHANGELOG.md` tiene la versión.
+
+Lo que **sí** se actualiza solo al abrir con conexión (`updateAll` en `online.js`): la base `data/db.json` (los cambios
+quedan en `S.dbHistory`), los tipos de cambio, los km reales de la ruta activa, las gasolineras y sitios de
+OpenStreetMap, el cambio del día de los gastos y la traza de la ruta recorrida.
+
+## Servicios en línea
+
+Todos gratuitos y sin cuenta de pago. Cada uno anota su último acierto y fallo (`netlog.js`), que Ajustes › Servicios
+en línea enseña y comprueba con «Probar conexiones ahora».
+
+| Servicio | Para qué | Módulo |
+|---|---|---|
+| open.er-api.com y currency-api (jsDelivr) | Tipos de cambio del día y por fecha | `online.js` |
+| OSRM (router.project-osrm.org; bici: routing.openstreetmap.de) | Km reales y trazado | `online.js`, `track.js` |
+| OpenRouteService (clave gratuita del usuario) | Ruta de camión con medidas y peso, o bici | `online.js` |
+| Nominatim | Buscar lugares y dirección inversa | `online.js` |
+| Overpass (tres servidores públicos) | Gasolineras, sitios útiles y talleres de OpenStreetMap | `online.js`, `sites.js` |
+| AWS Terrain Tiles; respaldo Open-Meteo (Copernicus DEM) | Perfil de altura de cada tramo | `online.js`, `relief.js` |
+| Open-Meteo | Previsión, viento, rachas, tormentas y polvo | `meteo.js` |
+| NWS, Environment Canada, NIFC | Avisos oficiales e incendios en EE. UU. y Canadá | `alerts.js` |
+| Hugging Face (`Laranxo/viajar-mapas`, `Laranxo/viajar-relieve`) | Mapa propio y relieve en PMTiles, por rangos o descargados | `basemap.js` |
+| Discourse (overlanders.discourse.group) | Foro de la comunidad | `forum.js`, `views/foro.js` |
+
+Los fondos de mapa de terceros (OpenStreetMap, OpenTopoMap, Esri) se ven con conexión pero **no se guardan**: sus
+normas prohíben el uso sin conexión.
+
+## Idiomas
+
+- Textos de la app: `locales/<idioma>.json` (es, en, fr) por clave; el español es el original y el de reserva. En el
+  código se escribe `t('clave', {valores})`; en HTML, `th()` y `tmd()` (`html.js`).
+- Textos de la base: `data/db.<idioma>.json` = diccionario {texto en español: traducción}; `dbtext.js` traduce la
+  copia en uso de la base, nunca identificadores, cifras, unidades ni URL. `node tools/db_textos.mjs` dice qué falta.
+- Formatos (números, fechas, plurales, listas) con `Intl` del navegador.
+- `tests/i18n.test.js` prohíbe textos en español escritos en el código (salvo líneas marcadas `// i18n: no`), exige
+  que cada clave usada exista y que los demás idiomas tengan las mismas claves y `{valores}`.
+
+## Ayuda dentro de la app
+
+Es la documentación del usuario y vive en `locales/` para estar en los tres idiomas:
+
+| Pieza | Dónde | Qué |
+|---|---|---|
+| «?» de cada bloque | `hq('pantalla.clave')` en la pantalla, `KEYS` en `helpitems.js`, textos `hq.<pantalla>.<clave>.t/.what/.use` | Qué es y cómo se usa cada bloque |
+| Ayuda de pantalla | `help.js`, textos `help.<pantalla>.*` | Qué es, pasos y trucos |
+| Ayuda completa | `views/ayuda.js` | Todo lo anterior junto, con índice, buscador, glosario e impresión |
+| Guía y tutoriales | `views/guia.js`, `tour.js` | Del primer arranque a la vuelta; tutoriales que resaltan cada control |
+| Novedades | `changelog.js` lee `CHANGELOG.md` | Qué trae cada versión |
+
+`tests/help.test.js` obliga a que cada «?» tenga texto y cada texto su «?»; `tests/views.test.js`, a que nunca salgan
+dos «?» juntos.
+
+## Pruebas
+
+| Orden | Qué comprueba | Dónde |
+|---|---|---|
+| `npm test` | Lógica sin navegador (`node --test`): cálculo, rutas, diario, sincronizar, idiomas, ayuda, versiones… También pinta todas las pantallas con un DOM mínimo (`tests/helpers.mjs`) y comprueba que no salen `NaN` ni `undefined`, que cada `data-act` tiene manejador y cada número su regla. | `tests/*.test.js` |
+| `npm run e2e` | Navegador real (Playwright, Chromium) a tamaño de móvil, sin red exterior: todas las pantallas, flujos principales, tutoriales, actualización, mapas con un `.pmtiles` de prueba. | `tests/e2e.mjs` |
+| `npm run e2e:webkit` | Lo mismo en WebKit, el motor de Safari en iPhone. | `tests/e2e.mjs` |
+| `npm run check` | Sintaxis de todos los módulos. | `package.json` |
+
+GitHub Actions (`.github/workflows/pruebas.yml`) pasa `npm test`, `npm run check` y la e2e en Chromium y WebKit en
+cada PR y en cada push a `main`.
+
+## Flujos de GitHub Actions
+
+| Workflow | Cuándo | Qué hace |
+|---|---|---|
+| `pruebas.yml` | Cada PR y push a `main` | Todas las pruebas |
+| `mapas.yml` | A mano o al cambiar `tools/mapas.json` | Recorta el mapa base de Protomaps por zona y lo sube a Hugging Face (secreto `HF_TOKEN`) |
+| `relieve.yml` | A mano o al cambiar `tools/relieve.json`, `tools/relieve.py` o `tools/mapas.json` | Sombreado de relieve por zona con Copernicus DEM, a Hugging Face |
+| `clima.yml` | A mano o al cambiar `tools/clima.py` o `tools/estaciones.py` | Descarga las normales de NASA POWER en `tools/clima_power.json` |
+
+GitHub Pages publica la rama `main` tal cual (no hay paso de compilación).
+
+## Seguridad del código
+
+- Nunca se inserta texto sin escapar: la plantilla `` html`…${x}…` `` escapa todo; solo `raw()` y otros `html` se
+  insertan tal cual. Los enlaces externos pasan por `safeUrl`/`link` (solo `https://`).
+- Sin `eval`, sin librerías remotas: lo de terceros está copiado en `vendor/` con su licencia (`vendor/LICENSES.md`).
+- La clave de OpenRouteService no va en las copias de seguridad ni en la sincronización.
+- La clave privada que firma los códigos de apoyo nunca va al repositorio (`tools/apoyo.mjs` recibe su ruta).
