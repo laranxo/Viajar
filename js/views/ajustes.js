@@ -24,7 +24,7 @@ import {MAPS_URL, RELIEF_URL} from '../basemap.js';
 import {catsSection} from '../catsui.js';
 import {menuCard} from '../menu.js';
 import {openChangelog} from '../changelog.js';
-import {colorsSeg, supportCard, thanksLine} from '../apoyoui.js';
+import {colorsSeg, supportCard, adminCard, thanksLine, allowAdd} from '../apoyoui.js';
 import {statsCode, statsOn, setStatsOn, privacySignal, counting, noteSeen, markNoteSeen, lastSent, sendStats} from '../stats.js';
 import {goTo} from '../nav.js';
 
@@ -92,6 +92,7 @@ export function view() {
     : html`<p>${th('set.android', {app: b(t('set.andApp')), short: b(t('set.andShort')), inst: b(t('set.andInstall'))})}</p>
       <p class="small muted">${t('set.andNote')}</p>`}</div>
   ${supportCard()}
+  ${adminCard()}
   <h2 id="acerca">${t('set.about')} ${hq('ajustes.acerca')}</h2>
   <div class="card"><p>${APP_NAME} <b>${VERSION}</b>${updateReady() ? th('set.newVer', {v: html`<b>${pendingVersion() || t('set.ready')}</b>`}) : ''}.</p>
     <div class="row">${updateReady() ? html`<button class="pri" data-act="appUpdate">${t('set.appUpdate')}</button>` : ''}<button data-act="appCheck">${t('set.appCheck')}</button><button data-act="appNews">${t('news.title')}</button></div>
@@ -231,6 +232,7 @@ on('click', 'profForm', el => { profForm = profForm === el.dataset.v ? '' : el.d
 on('submit', 'profSave', async () => {
   const name = document.querySelector('#prof_name').value.trim();
   if (profForm === 'rename') { await rename(name); profForm = ''; return render(); }
+  if (!allowAdd('perfiles', profiles().list.length)) return;
   if (!await save()) return; // sin guardar lo de ahora no se cambia de perfil
   return useProfile(await create(name, S), t('prof.created', {name: profName(activeProfile())}));
 });

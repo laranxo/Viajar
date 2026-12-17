@@ -26,7 +26,7 @@ const KEYS = {
   mantenimiento: ['km', 'plan', 'viaje', 'tareas', 'talleres'],
   paises: ['pais', 'seguridad', 'datos', 'fronteras', 'ferris', 'lugares', 'nuevo'],
   datos: ['estados', 'base', 'tipos', 'pendientes', 'viejos', 'historico', 'notas'],
-  ajustes: ['apariencia', 'menu', 'calculos', 'partidas', 'servicios', 'conexiones', 'perfiles', 'sincronizar', 'copia', 'privacidad', 'movil', 'instalar', 'apoyo', 'acerca'],
+  ajustes: ['apariencia', 'menu', 'calculos', 'partidas', 'servicios', 'conexiones', 'perfiles', 'sincronizar', 'copia', 'privacidad', 'movil', 'instalar', 'apoyo', 'admin', 'acerca'],
   foro: ['foro', 'temas'],
   guia: ['tutoriales', 'capitulos', 'glosario'],
   ayuda: ['buscar']
