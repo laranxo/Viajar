@@ -7,14 +7,18 @@ import {toast} from './util.js';
 import {t} from './i18n.js';
 
 const handlers = {click: {}, change: {}, input: {}, submit: {}};
+/** Registra el manejador de la acción name para un tipo de evento (click, change, input, submit). Un nombre repetido es un fallo de programación y lanza un error. */
 export function on(type, name, fn) {
   if (handlers[type][name]) throw new Error(`Manejador duplicado: ${type}/${name}`); // i18n: no (fallo de programación)
   handlers[type][name] = fn;
 }
+/** Manejador registrado para ese tipo y nombre, o undefined. */
 export const handler = (type, name) => handlers[type][name];
 
 let renderFn = () => {};
+/** Fija la función que repinta la pantalla (main.js le pasa draw). */
 export const setRenderer = fn => { renderFn = fn; };
+/** Repinta la pantalla actual sin guardar. */
 export const render = () => renderFn();
 /** Guarda el estado y repinta. */
 export async function commit() { await save(); render(); }

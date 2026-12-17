@@ -16,6 +16,7 @@ export function arrows(y, view, total) {
 const smooth = () => !matchMedia('(prefers-reduced-motion: reduce)').matches; // i18n: no (consulta CSS)
 const jump = top => scrollTo({top, behavior: smooth() ? 'smooth' : 'auto'});
 
+/** Crea las flechas ↑ ↓ y las enseña u oculta según lo que queda por encima y por debajo de main. */
 export function initScrollNav(main = document.getElementById('main')) {
   const box = document.createElement('div');
   box.id = 'jump';

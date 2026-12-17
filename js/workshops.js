@@ -51,6 +51,7 @@ function current() {
   return {route, others, c: all.includes(sel) ? sel : all[0]};
 }
 
+/** Bloque de recambios y talleres del país elegido (Mantenimiento): fichas de la base, tuyas y de OpenStreetMap. */
 export function workshopsView() {
   const {route, others, c} = current();
   if (!c) return '';

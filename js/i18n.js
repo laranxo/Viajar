@@ -16,6 +16,7 @@ const missed = new Set();
 
 /** Idioma actual («es», «en»…) y su etiqueta para Intl (con región: formatos de España para el español). */
 export const getLang = () => lang;
+/** Configuración regional para Intl: el idioma de la app o es-ES para el español. */
 export const locale = () => lang !== 'es' && LANGS[lang] ? lang : 'es-ES';
 /** Dirección de escritura del idioma actual: 'rtl' en árabe, 'ltr' en el resto. */
 export const dir = () => ['ar', 'he', 'fa'].includes(lang) ? 'rtl' : 'ltr';

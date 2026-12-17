@@ -27,6 +27,7 @@ function forecastLine({life, fuel, oneOff}) {
   return html`<p class="small muted">${t('exp.fc', {life: eur(life.forecast), fuel: eur(fuel.forecast), how, oneOff: eur(oneOff.forecast)})}</p>`;
 }
 
+/** Pinta Gastos: cifras, apuntar, repostaje, partidas, real frente a previsto, repartir, apuntes e importar. */
 export function view() {
   const J = journal(), st = S.settings, sc = journalScn(J), R = compute(sc);
   const all = entriesOf(J.id).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -128,13 +129,12 @@ const RATE_KEY = {propio: 'own', 'del día': 'day', paralelo: 'parallel', pendie
 /** Foto elegida para el próximo gasto. */
 let pending = null;
 
+const dayCache = {};
+const cachedDayRates = date => (dayCache[date] ??= dayRates(date));
 /**
  * Cambio para un gasto: el tuyo si lo pones; el paralelo si usas ese modo y el país lo tiene;
  * si hay conexión, el del día de la fecha del gasto; si no, el guardado (y se corrige luego).
  */
-const dayCache = {};
-const cachedDayRates = date => (dayCache[date] ??= dayRates(date));
-
 export async function rateFor({date, country, cur, rate}, online = navigator.onLine, fetchDay = cachedDayRates) {
   if (cur === 'EUR') return {rate: 1, rateKind: 'propio'};
   if (rate) return {rate, rateKind: 'propio'};

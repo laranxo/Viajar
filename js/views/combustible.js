@@ -13,6 +13,7 @@ import {on, commit} from '../events.js';
 import {fmt, fdate, sum, toast, days} from '../util.js';
 import {eur, two} from '../money.js';
 
+/** Pinta Combustible: repostajes simulados, ahorro, autonomía por tramo, agua y consumo real. */
 export function view() {
   const R = compute(scn()), V = S.vehicle, f = R.fuelCompare;
   // en bici no hay combustible: solo el agua y los víveres del tramo más largo sin dónde reponer

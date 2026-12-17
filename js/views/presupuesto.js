@@ -18,6 +18,7 @@ const HYP = ['fuel', 'life', 'km', 'extra'];
 /** Países del viaje donde la Carta Verde puede valer (fuera de la UE): el usuario marca si su póliza los cubre. */
 export const greenCardCountries = visited => visited.filter(c => !isEurope(c) && val(`${c}.seguros.carta_verde`) === true);
 
+/** Pinta Presupuesto: optimista, probable y desfavorable, hipótesis, parámetros, desglose por país, garantías, avisos y fuentes. */
 export function view() {
   const sc = scn(), st = S.settings, names = expenseCats(st);
   const Rs = {opt: compute(sc, 'opt'), pro: compute(sc, 'pro'), des: compute(sc, 'des')}, R = Rs.pro;

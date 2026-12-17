@@ -18,6 +18,7 @@ const sysDark = matchMedia('(prefers-color-scheme: dark)'); // i18n: no (consult
 const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const put = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* sin almacenamiento: vale para esta sesión */ } };
 
+/** Apariencia elegida en este móvil: 'claro', 'oscuro' o 'sistema'. */
 export function getTheme() {
   const v = get(THEME_KEY);
   return THEMES.some(x => x.id === v) ? v : 'sistema';
@@ -31,6 +32,7 @@ export const getColors = () => has('colores') ? chosenColors() : 'mar';
 /** Modo que se ve con lo elegido. */
 export const resolveMode = (v = getTheme()) => v === 'sistema' ? (sysDark.matches ? 'oscuro' : 'claro') : v;
 
+/** Aplica en <html> la apariencia y la gama (data-tema, data-modo, data-colores) y el color de la barra del sistema. */
 export function applyTheme(v = getTheme()) {
   const root = document.documentElement, mode = resolveMode(v), c = getColors();
   if (v === 'sistema') delete root.dataset.tema; else root.dataset.tema = v;
@@ -39,6 +41,7 @@ export function applyTheme(v = getTheme()) {
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', mode === 'oscuro' ? DARK_BAR : COLORS.find(x => x.id === c).claro);
 }
 
+/** Elige la apariencia ('claro', 'oscuro' o 'sistema'), la guarda en este móvil y la aplica. */
 export function setTheme(v) {
   if (!THEMES.some(x => x.id === v)) return;
   put(THEME_KEY, v === 'sistema' ? '' : v);

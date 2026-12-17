@@ -59,7 +59,8 @@ No hay paso de compilación ni dependencias en tiempo de ejecución: lo que hay 
 ### Un módulo nuevo
 
 1. Empieza el archivo con un comentario que diga para qué sirve y por qué está hecho así.
-2. Cada función exportada lleva encima un comentario `/** … */` con lo que hace, lo que recibe y lo que devuelve.
+2. Cada función exportada lleva encima un comentario `/** … */` con lo que hace, lo que recibe y lo que devuelve
+   (`tests/docs.test.js` lo exige).
 3. Si es lógica, sin DOM ni red, con su `tests/<módulo>.test.js`.
 4. Añádelo a `CORE` de `sw.js` y a [docs/MODULOS.md](docs/MODULOS.md) (lo exigen `tests/version.test.js` y
    `tests/docs.test.js`).

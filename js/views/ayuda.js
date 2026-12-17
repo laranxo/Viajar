@@ -22,6 +22,7 @@ const ASK_ABOUT = 'Ayuda completa: falta explicar algo'; // i18n: no (para los a
 /** «↑ Índice» al final de cada apartado: subir por partes, sin ir al principio del todo (las flechas ↑ ↓ son de scrollnav.js). */
 const upIndex = () => html`<a class="ay-up small" href="#ayuda" data-act="ayGo" data-to="ay-indice">${t('ay.up')}</a>`;
 
+/** Pinta la Ayuda completa: la de cada pantalla y la de cada «?», con índice, buscador, glosario e impresión. */
 export function view() {
   const ORDER = order();
   return html`<h1>${t('ay.title')}</h1>
@@ -60,6 +61,7 @@ function filter(q) {
 
 const goTo = id => { const el = document.getElementById(id); if (el) { el.scrollIntoView(); el.classList.add('ay-hit'); setTimeout(() => el.classList.remove('ay-hit'), 1600); } };
 
+/** Activa el buscador y, si se llegó desde un «?», salta a ese apartado. */
 export function after() {
   document.getElementById('ay_q')?.addEventListener('input', e => filter(e.target.value));
   if (helpTarget.id) { const id = helpTarget.id; helpTarget.id = null; requestAnimationFrame(() => goTo(id)); }

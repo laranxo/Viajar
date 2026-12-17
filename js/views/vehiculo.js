@@ -34,6 +34,7 @@ function group(g, V, engine) {
     g === GROUPS[2] && engine ? field('tanks', t('veh.f.tanks'), V.tanks.join(' + '), 'text', [], 'data-ch="tanks"') : ''}</div>`;
 }
 
+/** Pinta Vehículo: vehículo activo, tipo, datos, noches, factores de consumo y convoy. */
 export function view() {
   const V = S.vehicle, engine = hasEngine(V), cls = FERRY_CLASSES[ferryClass(V)].label;
   const TYPE_OPTS = typeOpts();

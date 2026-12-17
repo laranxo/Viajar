@@ -15,6 +15,7 @@ import {workshopsView} from '../workshops.js';
 /** Clase de color de cada estado; su nombre en locales/ (maint.st.*). */
 const ST = {vencido: 'bad', pronto: 'warn', ok: 'ok', sindato: 'mut'};
 
+/** Pinta Mantenimiento: cuentakilómetros, plan, qué toca en el viaje, tareas y talleres. */
 export function view() {
   const V = S.vehicle, m = V.maint;
   const R = compute(scn()), end = R.cal.at(-1)?.to;

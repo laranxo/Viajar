@@ -35,6 +35,7 @@ export const VTYPES = {
 /** Terrenos que un vehículo sin tracción 4x4 no debería pisar. */
 export const AWD_TERRAINS = ['pista', 'arena', 'barro'];
 
+/** Tipo del vehículo (VTYPES), o camión si no tiene uno válido. */
 export const vtype = V => VTYPES[V?.type] || VTYPES.camion;
 /** Nombre del combustible del vehículo para usarlo dentro de una frase («gasóleo»). */
 export const fuelName = V => t(`fuel.in.${FUELS[V?.fuel] ? V.fuel : 'gasoleo'}`);
@@ -95,6 +96,7 @@ const FC = (id, k) => ({k, get label() { return t(`ferryCls.${id}`); }}); // i18
 export const FERRY_CLASSES = {bici: FC('bici', 15 / 55), moto: FC('moto', 28 / 55), coche: FC('coche', 1), cocheLargo: FC('cocheLargo', 60 / 55), cocheAlto: FC('cocheAlto', 61 / 55),
   cocheAltoLargo: FC('cocheAltoLargo', 66 / 55), camper: FC('camper', 98 / 55), alto: FC('alto', 146 / 55)};
 export const FERRY_CLASS_SRC = {get name() { return t('ferryCls.src'); }, url: 'https://www.lameridionale.fr/sites/default/files/media/document/2026-03/2603_laMeridionale_grille_tarifaire-Maroc.pdf'};
+/** Clase del vehículo en las tarifas de ferri (FERRY_CLASSES), por motor, tipo, altura y largo. */
 export function ferryClass(V) {
   const h = +V.height || 0, long = (+V.length || 0) > 4.5;
   if (!hasEngine(V)) return 'bici';
@@ -107,4 +109,5 @@ export function ferryClass(V) {
 
 /** Talleres que se buscan en OpenStreetMap: de camión, de moto, de bici o de coche (también furgonetas y autocaravanas de hasta 3,5 t). */
 export const SHOP_LABELS = labels('shop', ['camion', 'coche', 'moto', 'bici']); // i18n: claves shop.*
+/** Qué talleres buscar en OpenStreetMap para el vehículo: 'bici', 'moto', 'camion' (camión o más de 3,5 t) o 'coche'. */
 export const shopKind = V => !hasEngine(V) ? 'bici' : V.type === 'moto' ? 'moto' : isTruck(V) || +V.mma > HGV_KG ? 'camion' : 'coche';

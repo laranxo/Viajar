@@ -17,12 +17,13 @@ export const savedSites = () => S.live.osmSites || null;
 export const ioSites = () => S.ioSites?.items?.length ? S.ioSites : null;
 /** Mis sitios (★): {id: {s: copia del sitio, note, date}}. La copia hace que sigan aunque cambie la descarga. */
 export const favs = () => S.siteFavs || {};
+/** true si has marcado ese sitio como favorito. */
 export const isFav = id => !!favs()[id];
+let both = null;
 /**
  * Todos los sitios: los de OpenStreetMap, los importados y los míos que ya no estén en ninguno de los dos
  * (la misma lista mientras no cambie nada).
  */
-let both = null;
 export function allSites() {
   const a = savedSites()?.items || [], b = ioSites()?.items || [], f = favs(), fk = Object.keys(f).join();
   if (both?.a !== a || both.b !== b || both.fk !== fk) {
@@ -31,11 +32,13 @@ export function allSites() {
   }
   return both.out;
 }
+/** Categorías de sitios elegidas en los filtros. */
 export const siteCats = () => S.settings.siteCats || [];
+/** Distancia máxima a la ruta elegida en los filtros (km), sin pasar del pasillo descargado. */
 export const siteKm = () => Math.min(+S.settings.siteKm || 10, SITE_CORRIDOR);
 
-/** Sitios por tramo con los filtros elegidos. Se recuerda el último cálculo: cruzar miles de puntos con la ruta cuesta. */
 let memo = null;
+/** Sitios por tramo con los filtros elegidos. Se recuerda el último cálculo: cruzar miles de puntos con la ruta cuesta. */
 export function sitesOnRoute(legs, cats = siteCats(), km = siteKm()) {
   const all = allSites(), closed = Object.keys(S.siteMarks || {}).join();
   const sig = legs.map(r => r.l.terrain).join() + routeKey(legs.map(r => r.l), S.live.osrm) + cats.join() + km + closed;

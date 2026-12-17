@@ -14,6 +14,7 @@ import {PACK_GROUPS, packContext, packTemplate, missingItems, packProgress} from
 const ST = {vencido: 'bad', viaje: 'bad', pronto: 'warn', ok: 'ok', sinfecha: 'mut'};
 const docs = () => (S.docs ??= docTemplates().map(([name, who]) => ({id: uid(), name, who, expires: '', margin: 0, number: '', notes: '', photo: false})));
 
+/** Pinta Papeles: documentos con su caducidad y foto, margen antes de vencer y lista de equipaje. */
 export function view() {
   const list = docs(), R = compute(scn()), end = R.cal.at(-1)?.to;
   const order = {vencido: 0, viaje: 1, pronto: 2, ok: 3, sinfecha: 4};

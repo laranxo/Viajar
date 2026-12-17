@@ -38,7 +38,8 @@ Vive **en el repositorio**, junto al código, para que cada PR la cambie a la ve
 
 - `npm test` (`tests/docs.test.js`) falla si un módulo de `js/` no está en [MODULOS.md](MODULOS.md), si un workflow
   de `.github/workflows/` o una sección de `data/db.json` no aparecen en la documentación, o si un enlace entre
-  documentos apunta a un archivo que no existe.
+  documentos apunta a un archivo que no existe. También falla si una función exportada de `js/` no lleva encima su
+  comentario `/** … */`.
 - `tests/help.test.js` obliga a que cada «?» tenga su texto y cada texto su «?»; `tests/i18n.test.js`, a que estén en
   los tres idiomas.
 - `tests/version.test.js` obliga a que cada versión tenga su apartado en `CHANGELOG.md`.

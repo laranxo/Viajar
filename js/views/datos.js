@@ -14,6 +14,7 @@ const MAX_AGE = {economia: 7, combustible: 30};
 const DEFAULT_MAX_AGE = 180;
 const ageDays = d => (Date.now() - new Date(d)) / 864e5;
 
+/** Pinta Datos: estado de la base, tipos de fuente, pendientes, desactualizados e histórico de cambios. */
 export function view() {
   const all = DB.data.map(x => datum(x.id)), count = {};
   all.forEach(d => { count[d.status] = (count[d.status] || 0) + 1; });

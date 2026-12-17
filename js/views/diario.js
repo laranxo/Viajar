@@ -20,6 +20,7 @@ import {traceTrack} from '../online.js';
 const UNIT = {total: () => '€', perDay: () => t('j.unit.perDay'), pct: () => '%'};
 let newName = false;
 
+/** Pinta Diario: diario activo, cifras, gráficos, países, días, ruta recorrida, exportar y compartir. */
 export function view() {
   const J = journal(), E = entriesOf(J.id), D = daysOf(J.id), M = summary(E, D), st = S.settings;
   const charts = st.charts ??= defaultCharts();

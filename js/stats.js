@@ -27,12 +27,14 @@ export const statsCode = () => /^[a-z0-9][a-z0-9-]{1,48}$/.test(DB?.stats?.goatc
 export const privacySignal = () => globalThis.navigator?.doNotTrack === '1' || globalThis.doNotTrack === '1' || globalThis.navigator?.globalPrivacyControl === true;
 /** Interruptor «Enviar estadísticas anónimas» de este móvil (encendido de serie). */
 export const statsOn = () => read().off !== true;
+/** Enciende o apaga el interruptor de las estadísticas anónimas en este móvil. */
 export const setStatsOn = on => change(o => { if (on) delete o.off; else o.off = true; });
 /** true si este móvil cuenta: interruptor encendido, sin DNT/GPC, con código y fuera de pruebas (host: el de la página). */
 export const counting = (host = globalThis.location?.hostname ?? '') => statsOn() && !privacySignal() && !!statsCode() && !LOCAL.test(host);
 
 /** Aviso de la primera vez («la app cuenta de forma anónima…»): si ya se vio. */
 export const noteSeen = () => !!read().seen;
+/** Apunta que ya se vio el aviso de la primera vez. */
 export const markNoteSeen = () => change(o => { o.seen = true; });
 /** Fecha (AAAA-MM-DD) del último aviso enviado desde este móvil, o ''. */
 export const lastSent = () => read().sent?.dia || '';

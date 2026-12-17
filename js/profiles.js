@@ -40,7 +40,9 @@ let R = null;
 export async function loadProfiles() { const r = await store.get(REG); R = r?.list?.length ? r : firstOnly(); return R; }
 /** Lista de perfiles y el activo ({active, list: [{id, name, created}]}). */
 export const profiles = () => (R ??= firstOnly());
+/** Perfil en uso (o el primero, si el activo ya no existe). */
 export const activeProfile = () => profiles().list.find(p => p.id === R.active) || R.list[0];
+/** Nombre que se enseña de un perfil (el primero, sin nombre, tiene uno de serie). */
 export const profName = p => p.name || t('prof.first');
 const saveList = () => store.set(REG, R);
 
@@ -79,6 +81,7 @@ export async function create(name, current) {
   return keepDevice(current, await swap(p.id, current) || {});
 }
 
+/** Cambia el nombre del perfil activo (un nombre vacío no cambia nada). */
 export async function rename(name) {
   if (!name) return;
   activeProfile().name = name;
