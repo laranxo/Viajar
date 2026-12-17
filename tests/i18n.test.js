@@ -154,8 +154,15 @@ test('formatos con Intl según el idioma: números, fechas, meses y números esc
     assert.equal(toNum('1.5'), 1.5);
     assert.equal(systemLang(['en-GB', 'es-ES']), 'en');
     assert.equal(systemLang(['fr-CA', 'en-GB']), 'fr');
+    useDict('de', {});
+    assert.equal(fmt(1234.5, 1), '1.234,5', 'en alemán, punto de miles también con 4 cifras');
+    assert.equal(fdate('2026-12-13'), '13. Dez. 2026');
+    assert.equal(fdate('2026-12-13', 'num'), '13.12.2026');
+    assert.equal(month(0), 'Jan');
+    assert.equal(toNum('1,5'), 1.5, 'en alemán la coma es decimal');
+    assert.equal(systemLang(['de-AT', 'en-GB']), 'de');
   } finally { useDict('es', ES); }
-  assert.equal(systemLang(['de-DE']), 'es', 'sin ese idioma, español');
+  assert.equal(systemLang(['it-IT']), 'es', 'sin ese idioma, español');
 });
 
 test('findKeys: encuentra qué texto quiere corregir quien sugiere una traducción', () => {
