@@ -955,6 +955,27 @@ try {
     await page.context().clearPermissions();
   });
 
+  await ok('EE. UU.: avisos oficiales del NWS e incendios del NIFC bajo el viento, en rojo con un incendio cerca', async () => {
+    const one = {current: {time: '2027-07-01T10:00', wind_speed_10m: 10, wind_gusts_10m: 20, wind_direction_10m: 270, weather_code: 0},
+      hourly: {time: ['2027-07-01T10:00'], wind_speed_10m: [10], wind_gusts_10m: [20], wind_direction_10m: [270], weather_code: [0], cape: [0]}};
+    await page.route('https://api.open-meteo.com/**', r => { const n = new URL(r.request().url()).searchParams.get('latitude').split(',').length; return r.fulfill({contentType: 'application/json', body: JSON.stringify(n > 1 ? Array(n).fill(one) : one)}); });
+    await page.route('https://api.weather.gov/**', r => r.fulfill({contentType: 'application/geo+json', body: JSON.stringify({features: [
+      {properties: {id: 'rf', event: 'Red Flag Warning', severity: 'Severe', areaDesc: 'Denver Metro'}}, {properties: {id: 'ha', event: 'Heat Advisory', severity: 'Moderate', areaDesc: 'Denver'}}]})}));
+    await page.route('https://services3.arcgis.com/**', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({features: [
+      {attributes: {IncidentName: 'Pine Gulch', IncidentSize: 2000, PercentContained: 10}, geometry: {x: -105.05, y: 39.78}}]})}));
+    await go('enruta');
+    // el GPS guarda la última posición 1 min (maximumAge): se fija aquí para no heredar la de la prueba anterior
+    await page.evaluate(() => { navigator.geolocation.getCurrentPosition = ok => ok({coords: {latitude: 39.74, longitude: -104.99}}); });
+    await page.click('[data-act=windGet]'); await page.waitForTimeout(600);
+    const strip = await page.locator('main .warn', {hasText: 'Avisos oficiales e incendios'}).textContent();
+    assert.match(strip, /🔴/);
+    assert.match(strip, /Pine Gulch: incendio a \d km de la ruta, aquí · 809 ha · contenido al 10 %|Red Flag Warning/);
+    assert.match(strip, /2 más/);
+    assert.ok(await page.locator('main [data-hq="enruta.avisos"]').count() === 1);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
+    await page.unroute('https://api.open-meteo.com/**'); await page.unroute('https://api.weather.gov/**'); await page.unroute('https://services3.arcgis.com/**');
+  });
+
   await ok('tipo de vehículo: moto nueva de gasolina, perfil de ruta, noches, clases, mantenimiento, talleres, 4x4 y valores típicos', async () => {
     await go('vehiculo');
     const n = await page.locator('#vehSel option').count();

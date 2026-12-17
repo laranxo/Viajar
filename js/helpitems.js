@@ -15,7 +15,7 @@ const KEYS = {
   calendario: ['salida', 'fechas', 'clima', 'epoca', 'temporadas'],
   escenarios: ['botones', 'tabla', 'variables'],
   hoy: ['dia', 'gasto', 'mas', 'eldia', 'parte', 'calc', 'lista', 'medias'],
-  enruta: ['viento', 'donde', 'cifras', 'siguiente', 'combustible', 'sitios', 'frontera', 'mantenimiento', 'tiempo', 'clima'],
+  enruta: ['viento', 'avisos', 'donde', 'cifras', 'siguiente', 'combustible', 'sitios', 'frontera', 'mantenimiento', 'tiempo', 'clima'],
   diario: ['diario', 'cifras', 'graficos', 'paises', 'dias', 'recorrida', 'exportar', 'compartir'],
   fronteras: ['lista'],
   papeles: ['lista', 'margen', 'equipaje'],
