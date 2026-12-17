@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.188.0 · 2026-12-17
-- Mapa ligero sin conexión: ya está Andorra, con sus carreteras principales y poblaciones de OpenStreetMap (Natural Earth no tiene ninguna carretera suya). La lista y el mapa dicen su fuente y licencia (ODbL). (PR 117)
+- Mapa ligero sin conexión: ya está Andorra, con sus carreteras principales y poblaciones de OpenStreetMap (Natural Earth no tiene ninguna carretera suya). La lista y el mapa dicen su fuente y licencia (ODbL). (PR 118)
 
 ## 2.186.0 · 2026-12-17
 - Mapa: las dos secciones de mapas sin conexión se llaman ahora «Mapa detallado sin conexión» y «Mapa ligero sin conexión», y sus listas se ven igual: país por orden alfabético en el idioma de la app, «en tu ruta» y el botón a la derecha. (PR 116)
