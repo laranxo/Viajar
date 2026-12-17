@@ -20,6 +20,7 @@ import {logNet} from '../netlog.js';
 import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer} from '../basemap.js';
 import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from '../offline.js';
 import {SITE_CATS} from '../sites.js';
+import {imperial, localizeDom} from '../units.js';
 import {fuelName} from '../vehicles.js';
 import {sitesOnRoute, siteFilters, siteRow, sitesStatus, sitePopup, mapSites, favList, isFav} from '../sitesui.js';
 import {$, esc, fmt, fdate, list, toast, download, shortName, geoUrl} from '../util.js';
@@ -220,7 +221,8 @@ export async function after() {
   // el control de capas enseña los nombres en el idioma actual; lo guardado son los identificadores
   const named = (o, name) => Object.fromEntries(Object.entries(o).map(([id, l]) => [name(id), l]));
   L.control.layers(named(bases, baseName), named(layers, layerName)).addTo(map);
-  L.control.scale({imperial: false}).addTo(map);
+  L.control.scale({metric: !imperial(S.settings), imperial: imperial(S.settings)}).addTo(map);
+  map.on('popupopen tooltipopen', e => localizeDom((e.popup || e.tooltip).getElement(), S.settings)); // i18n: no (eventos) · millas, galones…
   map.on('baselayerchange', e => { S.settings.mapBase = Object.keys(bases).find(id => bases[id] === e.layer) || null; save(); });
   map.on('overlayadd overlayremove', () => { S.settings.mapLayers = LAYERS.filter(n => map.hasLayer(layers[n])); S.settings.mapLayersAll = LAYERS; save(); }); // i18n: no (eventos)
   const group = (...names) => L.featureGroup(names.flatMap(n => layers[n].getLayers())).getBounds();
