@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.184.0 · 2026-12-17
+- La app, en alemán (Deutsch): elígelo en Ajustes › Idioma y apariencia, o sale solo si el móvil está en alemán. También van en alemán los datos de los 23 países (precios, normas, fronteras, fuentes, talleres…), la ayuda y la guía, y al importar gastos se reconocen las columnas en alemán (Datum, Betrag, Währung…). (PR 114)
+
 ## 2.181.0 · 2026-12-17
 - Versión gratis y Xeito Pro preparadas, con Pro apagada: hoy todo sigue abierto y no cambia nada al usarla. Cuando se active, la versión gratis tendrá 2 escenarios, 1 vehículo propio y 1 perfil, y exportar a Excel será de Pro. Lo que ya tengas no se quita nunca, y el uso sin conexión, los mapas, sincronizar y las copias seguirán gratis. (PR 111)
 - Ajustes › ☕ Apoya: sale el código anónimo de este móvil, con «Copiar». Un código Pro vale en un solo móvil; si cambias de móvil, el autor te hace uno nuevo y el anterior deja de valer la próxima vez que se abra con conexión. (PR 111)
