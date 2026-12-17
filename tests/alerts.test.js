@@ -1,7 +1,7 @@
-// Avisos oficiales e incendios en EE. UU. y Canadá (js/alerts.js). Ejecutar: npm test
+// Avisos oficiales e incendios (js/alerts.js): EE. UU. y Canadá, y EFFIS en el resto. Ejecutar: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {nwsUrl, nwsPoint, ecccUrl, firesUrl, bboxOf, inNorthAmerica, parseNws, parseEccc, parseFires, mergeAlerts, alertsSummary,
+import {nwsUrl, nwsPoint, ecccUrl, firesUrl, bboxOf, inNorthAmerica, parseNws, parseEccc, parseFires, parseEffis, mergeAlerts, alertsSummary, ALERT_SRC, EFFIS_DAYS,
   inGeometry, alertKind, FIRE_KM, FIRE_STEPS} from '../js/alerts.js';
 import {officialWarnings} from '../js/meteo.js';
 
@@ -81,4 +81,20 @@ test('resumen: sin repetir avisos (el más cercano) y lo grave primero; incendio
 test('los avisos oficiales de EE. UU. y Canadá enlazan a su servicio', () => {
   assert.equal(officialWarnings('US')[0], 'NWS');
   assert.equal(officialWarnings('CA')[1], 'https://weather.gc.ca/');
+});
+
+test('EFFIS: incendios de los últimos 7 días a menos de 50 km, con fecha y siempre en ámbar (pueden estar apagados)', () => {
+  const now = new Date('2027-07-10T12:00:00Z'), CUENCA = {lat: 40.07, lon: -2.13, km: 0, to: 'Teruel'}, TERUEL = {lat: 40.34, lon: -1.1, km: 100, to: 'Teruel'};
+  const json = {fires: [[40.1, -2.1, 320, '2027-07-09', 'ES', 'Cuenca, Cuenca'], [40.35, -1.12, 12, '2027-07-08', 'ES', ''],
+    [40.1, -2.1, 50, '2027-07-01', 'ES', 'Viejo'], [43.3, -8.4, 5, '2027-07-09', 'ES', 'Lejos'], [null, 1, 1, '2027-07-09', 'ES', 'Roto']]};
+  const f = parseEffis(json, [CUENCA, TERUEL], now);
+  assert.deepEqual(f.map(x => x.name), ['Cuenca, Cuenca', '—'], 'sin el de hace más de 7 días, el lejano ni el roto');
+  assert.equal(f[0].ha, 320); assert.equal(f[0].date, '2027-07-09'); assert.equal(f[0].pct, null); assert.ok(f[0].off <= 10);
+  assert.equal(f[1].km, 100);
+  const sum = alertsSummary({alerts: [], fires: f});
+  assert.equal(sum.lvl, 1, 'un área quemada cerca no es peligro rojo: puede estar apagada');
+  assert.match(sum.items[0].text, /^🔥 Cuenca, Cuenca: incendio del .*9.* a \d+ km de la ruta, aquí · 320 ha$/);
+  assert.equal(EFFIS_DAYS, 7);
+  assert.match(ALERT_SRC.effis.api, /^https:\/\/huggingface\.co\/datasets\/Laranxo\/viajar-avisos\/resolve\/main\/incendios\.json$/);
+  assert.deepEqual(parseEffis({}, [CUENCA], now), []);
 });

@@ -1,17 +1,22 @@
-// Avisos oficiales e incendios activos por delante en EE. UU. y Canadá, de fuentes públicas gratuitas y sin clave:
-// NWS (servicio meteorológico de EE. UU., dominio público), Environment Canada (MSC GeoMet, licencia abierta del Gobierno
-// de Canadá) e incendios del NIFC (centro interagencias de incendios de EE. UU., WFIGS, dominio público).
+// Avisos oficiales e incendios por delante, de fuentes públicas gratuitas y sin clave. En EE. UU. y Canadá: NWS
+// (servicio meteorológico de EE. UU., dominio público), Environment Canada (MSC GeoMet, licencia abierta del Gobierno
+// de Canadá) e incendios en curso del NIFC (centro interagencias de incendios de EE. UU., WFIGS, dominio público).
+// En el resto (Europa, norte de África, Turquía): incendios de los últimos días de EFFIS (Copernicus, CC BY 4.0), que el
+// workflow Incendios deja cada 3 horas en Hugging Face porque EFFIS no se deja leer desde el navegador.
 // Aquí solo las URL, la lectura de las respuestas y el resumen: la descarga está en online.js. Sin DOM: se prueba con node --test.
 import {t, getLang} from './i18n.js';
-import {haversine} from './util.js';
+import {haversine, fdate} from './util.js';
 
 const FIRES_API = 'https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations_Current/FeatureServer/0/query';
 /** Fuentes (nombres propios: sin traducir). */
 export const ALERT_SRC = {
   nws: {name: 'NWS (weather.gov)', url: 'https://www.weather.gov/', api: 'https://api.weather.gov/alerts/active'}, // i18n: no
   eccc: {name: 'Environment Canada', url: 'https://weather.gc.ca/', api: 'https://api.weather.gc.ca/collections/weather-alerts/items'}, // i18n: no
-  fires: {name: 'NIFC WFIGS', url: 'https://data-nifc.opendata.arcgis.com/', api: FIRES_API} // i18n: no
+  fires: {name: 'NIFC WFIGS', url: 'https://data-nifc.opendata.arcgis.com/', api: FIRES_API}, // i18n: no
+  effis: {name: 'EFFIS (Copernicus)', url: 'https://forest-fire.emergency.copernicus.eu/', api: 'https://huggingface.co/datasets/Laranxo/viajar-avisos/resolve/main/incendios.json'} // i18n: no
 };
+/** Días hacia atrás de los incendios de EFFIS (el archivo trae 7; se vuelve a filtrar por si está viejo). */
+export const EFFIS_DAYS = 7;
 /** Incendios a menos de estos km de la ruta, mirando cada 25 km de los próximos 300 km (los avisos, en los puntos del viento). */
 export const FIRE_KM = 50;
 export const FIRE_STEPS = Array.from({length: 13}, (_, i) => i * 25);
@@ -116,6 +121,20 @@ export function parseFires(json, pts) {
   }).sort((x, y) => x.km - y.km || x.off - y.off);
 }
 
+/**
+ * incendios.json de EFFIS (tools/incendios.py: [[lat, lon, ha, fecha, país, lugar]]) → los de los últimos EFFIS_DAYS
+ * días a menos de FIRE_KM de algún punto, como parseFires y con su fecha (date). Son áreas ya quemadas: pueden estar apagados.
+ */
+export function parseEffis(json, pts, now = new Date()) {
+  const since = new Date(now - EFFIS_DAYS * 864e5).toISOString().slice(0, 10);
+  return (json?.fires || []).flatMap(([lat, lon, ha, date, , place]) => {
+    if (!Number.isFinite(+lat) || !Number.isFinite(+lon) || !(date >= since)) return [];
+    const at = {lat: +lat, lon: +lon}, near = pts.map(p => ({p, d: haversine(p, at)})).sort((x, y) => x.d - y.d)[0];
+    if (!near || near.d > FIRE_KM) return [];
+    return [{name: norm(place) || '—', ha: +ha || null, pct: null, date, ...at, km: near.p.km ?? 0, off: Math.round(near.d), to: near.p.to || ''}];
+  }).sort((x, y) => x.km - y.km || x.off - y.off);
+}
+
 /** Junta los avisos de todos los puntos sin repetir (el mismo aviso sale en varios puntos: se queda el más cercano). */
 export function mergeAlerts(lists) {
   const m = new Map();
@@ -123,10 +142,13 @@ export function mergeAlerts(lists) {
   return [...m.values()].sort((a, b) => b.lvl - a.lvl || a.km - b.km);
 }
 
+/** Línea de un incendio: el de EFFIS (con fecha) ya ardió; el del NIFC está activo. */
+const fireText = (f, where) => f.date ? t('al.burnt', {name: f.name, off: f.off, where, date: fdate(`${f.date}T12:00`, 'weekday')}) : t('al.fire', {name: f.name, off: f.off, where});
+
 /** Resumen para la franja de En ruta: nivel peor (0 nada, 1 aviso, 2 peligro) y una línea por aviso o incendio. */
 export function alertsSummary(A) {
   const where = x => x.km ? t('wx.ahead', {km: x.km, to: x.to}) : t('wx.here');
   const items = [...(A?.alerts || []).map(a => ({lvl: a.lvl, text: `${ALERT_ICON[a.kind]} ${a.name} (${where(a)})`})),
-    ...(A?.fires || []).map(f => ({lvl: f.off <= 10 ? 2 : 1, text: `🔥 ${t('al.fire', {name: f.name, off: f.off, where: where(f)})}${f.ha ? ` · ${t('al.ha', {n: f.ha})}` : ''}${f.pct != null ? ` · ${t('al.pct', {n: f.pct})}` : ''}`}))];
+    ...(A?.fires || []).map(f => ({lvl: f.off <= 10 && !f.date ? 2 : 1, text: `🔥 ${fireText(f, where(f))}${f.ha ? ` · ${t('al.ha', {n: f.ha})}` : ''}${f.pct != null ? ` · ${t('al.pct', {n: f.pct})}` : ''}`}))];
   return {lvl: Math.max(0, ...items.map(x => x.lvl)), items: items.sort((a, b) => b.lvl - a.lvl)};
 }
