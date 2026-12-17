@@ -1,4 +1,6 @@
 {
-  "nota": "Códigos Pro anulados (por cambio de móvil). Cada línea es el identificador que da Ajustes › Apoya (modo autor) o tools/apoyo.mjs. La app lo lee al abrir con conexión.",
-  "anulados": []
+  "nota": "Configuración del administrador (Ajustes › Administrador): Pro para todos, códigos anulados y aviso en el Panel. La app lo lee al abrir con conexión.",
+  "pro": false,
+  "anulados": [],
+  "aviso": null
 }

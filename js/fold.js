@@ -124,6 +124,7 @@ export function toggleAll() {
 /** Abre, sin recordarlo, el bloque plegado donde está un elemento (enlaces y tutoriales); sigue abierto al repintar
  *  la misma pantalla, para que lo que se toque dentro no lo vuelva a plegar y mande arriba. */
 export function reveal(el) {
+  for (let d = el.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true; // también <details> propios
   for (let n = el; n && n !== document.body; n = n.parentElement) {
     const b = blocks.get(n) || (n.classList.contains('fold-off') && blocks.get(headOf(n)));
     if (b && !opened(b)) { show(b, true); revealed.add(b.key); syncAll(); return true; }

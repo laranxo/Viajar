@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.185.0 · 2026-12-17
+- Ajustes › 🔑 Administrador, más herramientas (solo en el móvil del autor): usuarios de hoy, esta semana y este mes con GoatCounter; lista de los códigos regalados para copiarlos o anularlos; encender Xeito Pro para todos y poner un aviso en el Panel de todos sin publicar versión nueva (data/pro.json); pedir un país nuevo, una corrección o marcar un dato dudoso con una incidencia de GitHub ya rellena; fecha de los datos y los mapas, actualizar todo, conexiones y registro de errores. (PR 115)
+- Panel: si el administrador publica un aviso para todos (por ejemplo, una frontera cerrada), sale arriba del todo, en rojo si es grave, hasta su fecha. (PR 115)
+- Los enlaces que llevan a un bloque plegado de Ajustes, como Conexiones, ahora lo abren. (PR 115)
+
 ## 2.184.0 · 2026-12-17
 - La app, en alemán (Deutsch): elígelo en Ajustes › Idioma y apariencia, o sale solo si el móvil está en alemán. También van en alemán los datos de los 23 países (precios, normas, fronteras, fuentes, talleres…), la ayuda y la guía, y al importar gastos se reconocen las columnas en alemán (Datum, Betrag, Währung…). (PR 114)
 

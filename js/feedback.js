@@ -13,6 +13,8 @@ import {forumUrl} from './forum.js';
 import {showPanel} from './panel.js';
 import {toast, APP_NAME} from './util.js';
 import {t, getLang, LANGS, findKeys} from './i18n.js';
+import {isAuthor} from './apoyo.js';
+import {issueUrl} from './admin.js';
 
 /** Tipos de mensaje; su nombre en pantalla es fb.kind.<tipo>. */
 export const KINDS = ['idea', 'fallo', 'dato', 'traduccion'];
@@ -104,6 +106,7 @@ export function feedbackContent(kind, about) {
   <details class="small"><summary>${t('fb.tech.see')}</summary><pre id="fb_techtxt" class="fb-tech">${techInfo(kind)}</pre></details>
   <div class="row">${mail ? html`<button class="sm pri" data-fbsend="mail">${t('fb.send.mail')}</button>` : ''}
     ${forum ? html`<button class="sm${mail ? '' : ' pri'}" data-fbsend="foro"${online ? '' : ' disabled'}>${t('fb.send.forum')}</button>` : ''}
+    ${isAuthor() ? html`<button class="sm" data-fbsend="github">${t('fb.send.github')}</button>` : ''}
     <button class="sm" data-help="close">${t('u.cancel')}</button></div>
   <p class="small muted">${mail ? t('fb.mailNote') + ' ' : ''}${forum ? t('fb.forumNote') + ' ' : ''}${t('fb.privacy')}</p>`;
 }
@@ -111,7 +114,7 @@ export function feedbackContent(kind, about) {
 /** Abre la hoja. */
 export function openFeedback(kind = 'idea', about = '') {
   if (!KINDS.includes(kind)) kind = 'idea';
-  if (!feedbackEmail() && !ideasSlug()) return toast(t('fb.none'));
+  if (!feedbackEmail() && !ideasSlug() && !isAuthor()) return toast(t('fb.none'));
   const close = showPanel(String(feedbackContent(kind, about)));
   const box = document.getElementById('helpPanel'), q = s => box.querySelector(s);
   const text = q('#fb_text');
@@ -134,6 +137,10 @@ export function openFeedback(kind = 'idea', about = '') {
     if (!text.value.trim() && !about && !seen.trim()) { toast(t('fb.empty')); text.focus(); return; }
     const full = kind === 'traduccion' ? [aboutTranslation(seen), about].filter(Boolean).join(' · ') : about;
     const m = compose({kind, about: full, text: text.value, tech: q('#fb_tech').checked ? techInfo(kind) : ''});
+    if (s.dataset.fbsend === 'github') { // administrador: incidencia ya rellena para que Claude lo haga (js/admin.js)
+      open(issueUrl({kind: kind === 'dato' ? 'dudoso' : 'otro', title: m.subject.replace(TAG, ''), body: m.body}), '_blank', 'noopener');
+      draft.set(''); close(); return;
+    }
     if (s.dataset.fbsend === 'mail') location.href = mailUrl(m);
     // como los enlaces del foro (forum.js): instalada, en la misma ventana (se abre encima de la app); si no, en otra pestaña
     else if (isInstalled()) location.href = forumTopicUrl(m);
