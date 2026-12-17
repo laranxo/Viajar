@@ -11,6 +11,9 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.193.0 · 2026-12-17
 - La app en italiano: elígelo en Ajustes › Idioma y apariencia (o sale solo si el móvil está en italiano). Toda la app, la ayuda y los datos de los países (notas, trámites, fuentes, talleres y ferris) están traducidos; el importador de gastos reconoce también las columnas en italiano. (PR 123)
 
+## 2.191.0 · 2026-12-17
+- Ajustes › Estado de las conexiones: en el móvil, el título con su resumen de colores y el estado y las fechas de cada servicio caben en una sola línea, con puntos de color más pequeños, fechas en números y etiquetas cortas («Bien» y «Fallo»). (PR 117)
+
 ## 2.190.0 · 2026-12-17
 - Mapa ligero sin conexión: ya está Andorra, con sus carreteras principales y poblaciones de OpenStreetMap (Natural Earth no tiene ninguna carretera suya). La lista y el mapa dicen su fuente y licencia (ODbL). (PR 118)
 
