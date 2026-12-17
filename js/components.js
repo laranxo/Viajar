@@ -43,6 +43,7 @@ export const kpi = (value, label) => {
  * con listas largas no hay que bajar hasta abajo para pulsarlos. info = texto corto a la izquierda (estado, cuenta).
  */
 export const actionBar = (info, btns) => html`<div class="row actbar">${info ? html`<span class="small muted">${info}</span>` : ''}${btns}</div>`;
+/** Enlace externo en otra pestaña si la URL es https://; si no, solo el texto (nunca un enlace inseguro). */
 export const link = (url, text) => /^https:\/\//.test(url || '') ? html`<a href="${url}" target="_blank" rel="noopener">${text}</a>` : html`${text}`;
 
 /**
@@ -62,18 +63,24 @@ export function aboutData(x) {
   return [x.country && cname(x.country), (x.label || x.name || x.id || '') + v, x.source_name && `fuente ${x.source_name}`].filter(Boolean).join(' · '); // i18n: no (para los administradores)
 }
 
+/** Avisos del cálculo (R.warn: [nivel, texto]) y avisos informativos (R.flags), cada uno en su recuadro .warn. */
 export const warnings = R => html`${R.warn.map(([k, t]) => html`<div class="warn ${k === 'bad' ? 'bad' : ''}">${t}</div>`)}${[...R.flags].map(f => html`<div class="warn info">${t(`flag.${f}`)}</div>`)}`;
 
+/** Barras horizontales comparables: rows = [{label, v, text?}]; la más larga ocupa todo el ancho y text sustituye al importe. */
 export function bars(rows) {
   const max = Math.max(...rows.map(r => r.v), 1e-9);
   return html`<div class="bars">${rows.map(r => html`<div class="b"><span>${r.label}</span><span class="t"><i style="width:${(r.v / max * 100).toFixed(1)}%"></i></span><span class="n">${r.text ?? eur(r.v)}</span></div>`)}</div>`;
 }
+/** Barras del coste por partida (solo las de más de 0,5 €), de mayor a menor, con el nombre que les da el usuario. */
 export const costBars = cost => { const names = expenseCats(S.settings); return bars(Object.keys(CATS).filter(k => cost[k] > 0.5).sort((a, b) => cost[b] - cost[a]).map(k => ({label: names[k], v: cost[k]}))); };
 
+/** Opciones de un <select>: list = [[valor, texto]], con selected marcada. */
 export const options = (list, selected) => list.map(([v, t]) => html`<option value="${v}" ${v === selected ? 'selected' : ''}>${t}</option>`);
 /** ¿Depósito lleno? «No» de serie: un parcial marcado lleno estropea su tramo; un lleno marcado parcial solo une dos tramos. */
 export const fullOptions = () => options([['0', t('hoy.full.no')], ['1', t('hoy.full.yes')]], '0');
+/** Opciones de lugares (base y tuyos) ordenadas por país y nombre; filter deja fuera los que no valgan. */
 export const placeOptions = (sel, filter = () => true) => options(allPlaces().filter(filter).sort((a, b) => (a.country + a.name).localeCompare(b.country + b.name)).map(p => [p.id, `${cname(p.country)} · ${p.name}`]), sel);
+/** Opciones de países de la base, más los códigos de extra, con su nombre en el idioma de la app. */
 export const countryOptions = (sel, extra = []) => options(Object.keys(DB.countries).concat(extra).map(c => [c, cname(c)]), sel);
 
 /**

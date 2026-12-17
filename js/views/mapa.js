@@ -50,6 +50,7 @@ const moveBar = () => moving == null ? '' : html`<div class="movebar">${t('stops
 const fullView = () => html`<div class="mapfull"><div id="lmap"></div>${moveBar()}
   <details class="sheet" ${stopsOf(scn()).length ? '' : 'open'}><summary>${t('stops.title')} (${stopsOf(scn()).length})</summary>${addStopForm()}${routeBar()}${stopsList()}</details></div>`;
 
+/** Pinta el esqueleto del Mapa (buscador, contenedor, sitios, paradas, mapas sin conexión y GPX); el mapa se crea en after(). */
 export function view() {
   if (full) return fullView();
   return html`<h1>${t('map.title')}</h1>
@@ -176,6 +177,7 @@ function drawTrack(L, group) {
     group.addLayer(dot(L, p.lat, p.lon, COLORS.real, p.kind === 'noche' ? 7 : 4).bindPopup(`<b>${esc(t.name)}</b>${t.desc ? `<br>${esc(t.desc)}` : ''}`)); });
 }
 
+/** Crea el mapa Leaflet con sus capas (mapa propio, relieve, ruta, lugares, sitios, GPX) y rellena las listas de zonas y mapas. */
 export async function after() {
   const el = $('#lmap'), L = window.L;
   if (!el) return;
@@ -320,6 +322,7 @@ async function fillZones() {
       btns: html`<button class="sm ${on ? '' : 'pri'}" data-act="${on ? 'zoneDel' : 'zoneSave'}" data-z="${z.zone}">${on ? t('map.zone.remove') : t('map.zone.save')}</button>`}); })}`);
 }
 
+/** Quita el mapa y sale de pantalla completa al cambiar de pantalla. */
 export function leave() { map?.remove(); map = null; full = false; moving = null; lastView = null; document.body.classList.remove('mapfull-on'); }
 
 /* ---------- Acciones ---------- */

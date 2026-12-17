@@ -136,8 +136,8 @@ export async function movePoint(i, lat, lon) {
   return commit();
 }
 
-/** Puntos de un GPX o KML importado como paradas al final de la ruta: sus puntos o, si solo trae trazas, su inicio y su final. */
 export const MAX_LAYER_STOPS = 100;
+/** Puntos de un GPX o KML importado como paradas al final de la ruta: sus puntos o, si solo trae trazas, su inicio y su final. */
 export async function layerStops(ly) {
   await loadWorld();
   const pts = (ly.pts.length ? ly.pts : [ly.lines[0]?.[0], ly.lines.at(-1)?.at(-1)].filter(Boolean).map(([lon, lat]) => ({lat, lon}))).slice(0, MAX_LAYER_STOPS);

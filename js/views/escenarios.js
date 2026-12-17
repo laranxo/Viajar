@@ -20,6 +20,7 @@ const ROWS = [
 ];
 const pct = (a, b) => b ? fmt((a - b) / b * 100, 1) + ' %' : '—';
 
+/** Pinta Escenarios: comparación lado a lado y variables que más pesan en el total. */
 export function view() {
   const list = S.scenarios.map(s => ({s, R: compute(s)}));
   const base = list.find(x => x.s.id === S.active) || list[0];

@@ -6,6 +6,7 @@ import {t} from './i18n.js';
  *  del idioma de ese momento y luego son del usuario: todos editables, se pueden quitar y añadir otros. */
 const TEMPLATES = [['passport', 'person'], ['license', 'person'], ['idp', 'person'], ['health', 'person'], ['vaccines', 'person'],
   ['vehInsurance', 'vehicle'], ['greenCard', 'vehicle'], ['inspection', 'vehicle'], ['registration', 'vehicle']];
+/** Documentos que se proponen al empezar, en el idioma actual: [[nombre, de quién]]. */
 export const docTemplates = () => TEMPLATES.map(([k, w]) => [t(`doc.tpl.${k}`), t(`doc.who.${w}`)]);
 
 const DAY = 864e5;

@@ -98,6 +98,7 @@ export function applyUpdate() {
 /** Comprobación discreta en segundo plano; si encuentra algo, avisa con onInstallChange. */
 const quietCheck = () => { if (reg && navigator.onLine && Date.now() - lastCheck > CHECK_EVERY) { lastCheck = Date.now(); reg.update().catch(() => {}); } };
 
+/** Prepara la instalación y las actualizaciones: atiende a Chrome para el botón «Instalar», registra el service worker y vigila si hay versión nueva. */
 export function initInstall() {
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; notify(); });
   addEventListener('appinstalled', () => { deferred = null; notify(); });

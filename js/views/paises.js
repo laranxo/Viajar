@@ -88,6 +88,7 @@ function safetyCard(c) {
     ${edit}</div>`;
 }
 
+/** Pinta Países: ficha del país elegido con sus datos y fuentes, seguridad, fronteras, ferris, lugares y alta de países. */
 export function view() {
   const order = REGIONS, list = Object.keys(DB.countries).sort((a, b) => order.indexOf(regionOf(a)) - order.indexOf(regionOf(b)));
   // sin elegir, el primer país de destino: los de salida también se ven y se corrigen, pero no son el destino

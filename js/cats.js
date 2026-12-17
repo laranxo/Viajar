@@ -18,6 +18,7 @@ export const FIXED = [FUEL_CAT];
 
 /** ¿Es de serie (no tuya)? */
 export const isBase = (kind, k) => k in BASE[kind];
+/** Tipo de un apunte: 'ingreso' o 'gasto' (los antiguos, sin tipo, son gastos). */
 export const kindOfEntry = e => e.kind === 'ingreso' ? 'ingreso' : 'gasto';
 const own = (st, kind) => st[OWN[kind]] || {};
 const norm = s => String(s || '').trim().toLocaleLowerCase();
@@ -33,7 +34,9 @@ export function catsOf(st, kind = 'gasto', {pick = false, keep = null} = {}) {
   if (pick) for (const k of st.hiddenCats || []) if (k !== keep) delete out[k];
   return out;
 }
+/** Partidas de gasto ({clave: nombre}); o: las opciones de catsOf (pick, keep). */
 export const expenseCats = (st, o) => catsOf(st, 'gasto', o);
+/** Partidas de ingreso ({clave: nombre}); o: las opciones de catsOf (pick, keep). */
 export const incomeCats = (st, o) => catsOf(st, 'ingreso', o);
 /** Tipo de una partida por su clave (las claves no se repiten entre gastos e ingresos). */
 export const kindOfCat = (st, k) => k in incomeCats(st) ? 'ingreso' : 'gasto';

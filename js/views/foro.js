@@ -22,6 +22,7 @@ function vehicleTagsLine() {
   return a ? html`<p class="small">${a} <span class="muted">${t('foro.byVehicle')}</span></p>` : '';
 }
 
+/** Pinta Foro: enlaces a las categorías y, con conexión, los últimos temas en el marco de Discourse. */
 export function view() {
   const url = forumUrl();
   if (!url) return html`<h1>${t('nav.tab.foro')}</h1><p class="muted">${t('foro.notYet')}</p>`;
@@ -49,5 +50,7 @@ function onResize(e) {
   const f = document.getElementById(EMBED_ID);
   if (f && +e.data.height > 0) f.style.height = Math.ceil(+e.data.height) + 'px';
 }
+/** Empieza a escuchar la altura del listado de Discourse para ajustar el marco. */
 export function after() { addEventListener('message', onResize); }
+/** Deja de escuchar al salir de la pantalla. */
 export function leave() { removeEventListener('message', onResize); }

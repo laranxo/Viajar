@@ -20,6 +20,7 @@ function vehLine(V) {
   return hasEngine(V) ? th('panel.with', {veh, cons: fmt(V.cons, 1), tank: fmt(sum(V.tanks))}) : th('panel.withBike', {veh, speed: fmt(V.speed)});
 }
 
+/** Pinta el Panel: cifras del escenario activo, compartir, mapa esquemático, dinero y avisos. */
 export function view() {
   const sc = scn(); if (!sc) return html`<p>${t('sc.none')}</p>`;
   const R = compute(sc), lo = compute(sc, 'opt').total, hi = compute(sc, 'des').total;
@@ -52,6 +53,7 @@ on('click', 'sharePlan', async () => {
 });
 
 let observer;
+/** Dibuja la ruta en el mapa esquemático y la redibuja si cambia su tamaño. */
 export async function after() {
   await loadWorld();
   const svg = $('#map'); if (!svg) return;

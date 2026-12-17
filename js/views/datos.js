@@ -19,6 +19,7 @@ const byCountry = (id, list, line) => list.length ? foldGroups(id, list, x => x.
   info: (k, xs) => html`<span class="small muted">${xs.length}</span>`, body: xs => html`<ul class="dense">${xs.map(x => html`<li>${line(x)}</li>`)}</ul>`})
   : html`<p class="muted">${t('dat.none')}</p>`;
 
+/** Pinta Datos: estado de la base, tipos de fuente, pendientes, desactualizados e histórico de cambios. */
 export function view() {
   const all = DB.data.map(x => datum(x.id)), count = {};
   all.forEach(d => { count[d.status] = (count[d.status] || 0) + 1; });

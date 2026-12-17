@@ -47,6 +47,7 @@ const langOptions = () => [['', t('set.langAuto', {lang: LANGS[systemLang()]})],
 const b = s => html`<b>${s}</b>`;
 const SAFARI = 'Safari'; // i18n: no (nombre propio)
 
+/** Pinta Ajustes: apariencia, menú, cálculos, partidas, servicios en línea, perfiles, copias, el móvil, instalación, apoyo y Acerca de. */
 export function view() {
   const st = S.settings;
   return html`<h1>${t('set.title')}</h1>

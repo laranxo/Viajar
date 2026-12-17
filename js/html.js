@@ -4,8 +4,10 @@ import {esc} from './util.js';
 import {t} from './i18n.js';
 
 class Safe { constructor(s) { this.s = s; } toString() { return this.s; } }
+/** Marca un texto como HTML seguro para que html lo inserte sin escapar. Solo para HTML que controlas tú. */
 export const raw = s => new Safe(String(s));
 const part = v => v == null || v === false ? '' : v instanceof Safe ? v.s : Array.isArray(v) ? v.map(part).join('') : esc(v);
+/** Plantilla HTML: escapa cada valor salvo los creados con html o raw(); las listas se unen y null, undefined y false no pintan nada. Devuelve un HTML seguro. */
 export function html(strings, ...values) {
   let out = strings[0];
   values.forEach((v, i) => { out += part(v) + strings[i + 1]; });

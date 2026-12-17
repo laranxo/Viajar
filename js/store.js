@@ -21,6 +21,7 @@ const write = (d, op) => new Promise((resolve, reject) => {
 });
 /** true si se guarda en IndexedDB (admite Blob); false con el respaldo de localStorage (solo texto). */
 export const native = async () => !!(await open());
+/** Lee un valor guardado (null si no existe o no se puede leer). */
 export async function get(key) {
   try {
     const d = await open();
@@ -28,11 +29,13 @@ export async function get(key) {
   } catch { /* sigue con localStorage */ }
   try { return JSON.parse(localStorage.getItem('xo.' + key)); } catch { return null; }
 }
+/** Guarda un valor; rechaza si no se puede (almacenamiento lleno, transacción abortada). */
 export async function set(key, value) {
   const d = await open();
   if (d) return write(d, s => s.put(value, key));
   localStorage.setItem('xo.' + key, JSON.stringify(value));
 }
+/** Borra un valor; rechaza si no se puede. */
 export async function del(key) {
   const d = await open();
   if (d) return write(d, s => s.delete(key));

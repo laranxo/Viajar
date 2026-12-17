@@ -55,6 +55,7 @@ function climateNow(st, m) {
     <span class="small muted">(${link(st.power.url, st.power.source_name)}, ${t('st.estimado')})</span>` : ''}</p>`;
 }
 
+/** Pinta En ruta: avisos, dónde estás, siguiente parada, combustible, sitios, frontera, mantenimiento, tiempo y clima. */
 export function view() {
   const R = compute(scn()), V = S.vehicle, P = saved();
   if (!R.legs.length) return html`<h1>${t('nav.tab.enruta')}</h1><p class="muted">${t('er.noLegs')}</p>`;

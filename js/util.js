@@ -91,8 +91,11 @@ export const today = () => {
   const t = new Date();
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 };
+/** Identificador corto al azar (7 caracteres) para registros nuevos. */
 export const uid = () => Math.random().toString(36).slice(2, 9);
+/** Suma de una lista; lo que no sea número cuenta como 0. */
 export const sum = arr => arr.reduce((a, b) => a + (+b || 0), 0);
+/** Espera ms milisegundos. */
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 /** Convierte texto con coma decimal en número; si no es número, devuelve el texto. */
 export const parseValue = v => {
@@ -112,6 +115,7 @@ export function toast(msg, fb) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = 'none'; }, fb ? 8000 : 3500);
 }
 
+/** Descarga un texto como archivo con ese nombre y tipo MIME. */
 export function download(name, text, type) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([text], {type}));

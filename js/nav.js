@@ -24,9 +24,12 @@ export function goTo(tab, id) {
   location.hash = tab;
 }
 
+/** Nombre de una pantalla en el idioma de la app. */
 export const tabLabel = tab => t(`nav.tab.${tab}`);
+/** Nombre de una sección del menú en el idioma de la app. */
 export const secLabel = s => t(`nav.sec.${s.id}`);
 
+/** Sección (o cabecera) a la que pertenece una pantalla; la primera si no está en ninguna. */
 export const sectionOf = tab => [...SECTIONS, HEADER].find(s => s.tabs.includes(tab)) || SECTIONS[0];
 
 /** Última pantalla abierta en cada sección, para volver a ella al tocar la sección. */

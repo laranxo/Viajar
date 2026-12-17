@@ -31,8 +31,10 @@ const CHAPTERS = [
 
 /** Glosario: siglas y términos, con su explicación en locales/ (gloss.<id>.k y .v). */
 const GLOSS = ['pwa',  'gpx',  'osrm',  'osm',  'maec',  'esfera',  'cv',  'tvip',  'cpd',  'mma',  'cap',  'sync',  'perfil',  'estados',  'fuentes'];
+/** Glosario en el idioma de la app: [[término, explicación]]. */
 export const glossary = () => GLOSS.map(id => [t(`gloss.${id}.k`), t(`gloss.${id}.v`)]);
 
+/** Pinta la Guía: pasos del primer arranque a la vuelta, tutoriales y glosario. */
 export function view() {
   return html`<h1>${t('guide.title')}</h1>
   <p>${th('guide.intro', {q: html`<b>?</b>`, full: html`<a href="#ayuda">${t('ay.title')}</a>`})} ${hq('guia.capitulos')}</p>
@@ -44,6 +46,7 @@ export function view() {
   ${feedbackLine()}`;
 }
 
+/** Apunta que la Guía ya se vio. */
 export function after() {
   if (!S.settings.guideSeen) { S.settings.guideSeen = true; save(); }
 }

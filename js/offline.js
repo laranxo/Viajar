@@ -13,11 +13,13 @@ export async function zoneIndex() {
 /** Zonas guardadas en el móvil. */
 export const savedZones = () => S.settings.offlineZones || [];
 
+/** Guarda en el móvil el paquete de una zona y la apunta como guardada. */
 export async function saveZone(z) {
   if (hasCache()) await (await caches.open(OFFLINE_CACHE)).add(z.file);
   S.settings.offlineZones = [...new Set([...savedZones(), z.zone])];
   await save();
 }
+/** Borra del móvil el paquete de una zona y la quita de las guardadas. */
 export async function removeZone(z) {
   if (hasCache()) await (await caches.open(OFFLINE_CACHE)).delete(z.file);
   S.settings.offlineZones = savedZones().filter(x => x !== z.zone);
