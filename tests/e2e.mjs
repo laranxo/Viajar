@@ -61,6 +61,9 @@ console.log('Navegador:', ENGINE, browser.version());
 const page = await browser.newPage({viewport: {width: 400, height: 850}, serviceWorkers: 'block', locale: 'es-ES'});
 // sin red exterior: las pruebas no dependen de servicios de terceros (WebKit también pasa por aquí las blob: de las fotos)
 await page.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0) && u.protocol !== 'blob:', r => r.abort());
+// contador anónimo (js/stats.js): sus avisos se apuntan aquí y no salen (en localhost no debe enviarse ninguno)
+const gc = [];
+await page.route('https://*.goatcounter.com/**', r => { gc.push(r.request()); return r.fulfill({status: 200, contentType: 'image/gif', body: ''}); });
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 const go = async hash => { await page.goto(URL0 + '#' + hash); await page.waitForTimeout(500); };
@@ -1593,6 +1596,75 @@ try {
     await page.evaluate(() => { localStorage.removeItem('xo.colores'); });
   });
 
+  await ok('Xeito Pro apagada: código anónimo del móvil en Ajustes; un Pro de otro móvil no vale; encendida, la versión gratis limita los escenarios', async () => {
+    await go('ajustes');
+    const dev = await page.evaluate(async () => (await import('./js/apoyo.js')).deviceId());
+    assert.match(dev, /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
+    assert.ok((await page.textContent('#apoyo ~ .card')).includes(dev), 'el código del móvil se ve para mandarlo al autor');
+    await page.reload(); await page.waitForTimeout(800);
+    assert.equal(await page.evaluate(async () => (await import('./js/apoyo.js')).deviceId()), dev, 'el mismo al volver a abrir');
+    // Pro para otro móvil (firmado con una clave de prueba: aquí basta con que se rechace por el móvil antes que por la firma no)
+    const why = await page.evaluate(async d => { const a = await import('./js/apoyo.js'); return a.problem('x.y', {v: 1, n: 'A', p: ['pro'], i: '2026-12-17', d}); }, dev === 'ABCD-2345' ? 'WXYZ-6789' : 'ABCD-2345');
+    assert.equal(why, 'device');
+    // apagada: crear escenarios no tiene límite
+    await go('escenarios');
+    const n0 = await page.evaluate(async () => (await import('./js/model.js')).S.scenarios.length);
+    await page.click('[data-act=scnDup]'); await page.waitForTimeout(200); await go('escenarios');
+    await page.click('[data-act=scnDup]'); await page.waitForTimeout(200); await go('escenarios');
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.scenarios.length), n0 + 2);
+    // encendida (solo en la prueba): no deja pasar de 2 y avisa, sin borrar los que ya hay
+    await page.evaluate(async () => (await import('./js/apoyo.js')).setProOn(true));
+    await page.click('[data-act=scnDup]'); await page.waitForTimeout(200);
+    assert.match(await page.textContent('#toast'), /versión gratis permite 2 escenarios/);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.scenarios.length), n0 + 2, 'no se quita ninguno');
+    await page.evaluate(async () => { (await import('./js/apoyo.js')).setProOn(false); const m = await import('./js/model.js'); m.S.scenarios.splice(-2); m.S.active = m.S.scenarios[0].id; });
+  });
+
+  await ok('🔑 administrador: con la clave entra, ve la app como gratis o Pro, regala Pro a este móvil, anula el anterior y sale', async () => {
+    // clave de prueba: la pública de la app se cambia solo en esta página para no usar la de verdad
+    await page.evaluate(async () => {
+      const a = await import('./js/apoyo.js'), pair = await crypto.subtle.generateKey({name: 'ECDSA', namedCurve: 'P-256'}, true, ['sign', 'verify']);
+      const priv = await crypto.subtle.exportKey('jwk', pair.privateKey);
+      Object.assign(a.PUBLIC_KEY, {x: priv.x, y: priv.y}); a.forget(); a.leaveAdmin(); window.__priv = JSON.stringify(priv);
+    });
+    await go('ajustes');
+    assert.equal(await page.locator('#admin').count(), 0, 'sin clave no sale');
+    await page.evaluate(() => { const el = document.querySelector('[data-ch=apoyoCode]'); el.value = window.__priv; el.dispatchEvent(new Event('change', {bubbles: true})); });
+    await page.waitForSelector('#admin', {timeout: 5000});
+    assert.match(await page.textContent('#toast'), /Modo administrador/);
+    const apoyo = () => page.evaluate(async () => { const a = await import('./js/apoyo.js'); a.setProOn(true); const r = {excel: a.has('excel'), esc: a.canAdd('escenarios', 5), colores: a.has('colores')}; a.setProOn(false); return r; });
+    assert.deepEqual(await apoyo(), {excel: true, esc: true, colores: true}, 'administrador: todo');
+    await page.click('[data-act=adminView][data-v=gratis]'); await page.waitForTimeout(200);
+    assert.deepEqual(await apoyo(), {excel: false, esc: false, colores: false}, 'como usuario gratis');
+    assert.equal(await page.locator('[data-act=adminView][data-v=gratis][aria-pressed=true]').count(), 1);
+    await page.click('[data-act=adminView][data-v=pro]'); await page.waitForTimeout(200);
+    assert.deepEqual(await apoyo(), {excel: true, esc: true, colores: true}, 'como usuario Pro');
+    await page.click('[data-act=adminView][data-v=""]'); await page.waitForTimeout(200);
+    // regalar Pro: sin código de móvil avisa; con el de este móvil da el enlace, y pegando el anterior, la línea para anularlo
+    const dev = await page.evaluate(async () => (await import('./js/apoyo.js')).deviceId());
+    await page.fill('#apoyo_name', 'Ana'); await page.selectOption('#apoyo_kind', 'pro');
+    await page.click('[data-sub=apoyoMake] button:not([type=button])'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('#toast'), /código del móvil/);
+    await page.fill('#apoyo_name', 'Ana'); await page.selectOption('#apoyo_kind', 'pro'); await page.fill('#apoyo_dev', dev.toLowerCase().replace('-', ''));
+    await page.click('[data-sub=apoyoMake] button:not([type=button])'); await page.waitForTimeout(500);
+    const link = (await page.textContent('#admin ~ .card code')).trim();
+    assert.match(link, /#apoyo=/);
+    const old = link.split('#apoyo=')[1];
+    await page.fill('#apoyo_name', 'Ana'); await page.selectOption('#apoyo_kind', 'pro'); await page.fill('#apoyo_dev', dev); await page.fill('#apoyo_old', link);
+    await page.click('[data-sub=apoyoMake] button:not([type=button])'); await page.waitForTimeout(500);
+    const id = await page.evaluate(async c => (await import('./js/apoyo.js')).codeId(c), old);
+    assert.ok((await page.textContent('#admin ~ .card')).includes(id), 'línea para data/pro.json');
+    // el código Pro vale en este móvil y, anulado, ya no
+    const r = await page.evaluate(async c => { const a = await import('./js/apoyo.js'); const ok = await a.useCode(c); a.setRevoked([a.codeId(c)]); const no = await a.useCode(c); a.setRevoked([]); a.forget(); return [ok.pro, no.error]; }, old);
+    assert.deepEqual(r, [true, 'revoked']);
+    // salir del modo administrador (con confirmación)
+    page.once('dialog', d => d.accept());
+    await page.click('[data-act=adminLeave]'); await page.waitForTimeout(300);
+    assert.equal(await page.locator('#admin').count(), 0);
+    assert.equal(await page.evaluate(async () => (await import('./js/apoyo.js')).isAuthor()), false);
+    await page.evaluate(async k => Object.assign((await import('./js/apoyo.js')).PUBLIC_KEY, k), {x: 'YGZMIk8sC0CtKVIJuVmpXjhdoE7lwBK4Db6TEsexOc4', y: 'hqYsNX6IdkJptWIasogCinfZlZwO-b8oPBqFCjEYg1U'});
+  });
+
   await ok('fotos en binario: las nuevas se guardan sin base64, las antiguas en base64 se pasan al leerlas y la copia sigue en base64', async () => {
     await go('gastos');
     const r = await page.evaluate(async () => {
@@ -1690,6 +1762,41 @@ try {
       await ctx.close();
     }
     assert.deepEqual(bad, []);
+  });
+  await ok('privacidad: el contador anónimo avisa una vez por periodo, sin cookies; la casilla lo apaga y en pruebas no envía nada', async () => {
+    assert.equal(gc.length, 0, 'en localhost, nada en todo el recorrido');
+    await go('ajustes');
+    assert.ok(await page.isVisible('#privacidad'));
+    assert.ok(await page.isChecked('[data-ch=statsOn]'), 'encendido de serie');
+    await page.click('main .hq[data-hq="ajustes.privacidad"]');
+    assert.match(await page.textContent('#helpPanel'), /GoatCounter/);
+    await page.keyboard.press('Escape');
+    const V = await page.evaluate(async () => (await import('./js/install.js')).VERSION);
+    const send = () => page.evaluate(async () => (await import('./js/stats.js')).sendStats('laranxo.github.io')); // como en la web publicada
+    const sent = () => gc.map(r => new URL(r.url()));
+    await page.evaluate(() => localStorage.removeItem('xo.stats'));
+    await send();
+    assert.deepEqual(sent().map(u => u.searchParams.get('p')), ['usuario-dia', 'abierta-navegador', `version-${V}`, 'idioma-es', 'usuario-semana', 'usuario-mes']);
+    assert.ok(sent().every(u => u.host === 'xeito-overland.goatcounter.com' && u.searchParams.get('e') === 'true'), 'código de la base, como evento');
+    for (const r of gc) assert.equal((await r.allHeaders()).cookie, undefined, 'sin cookies');
+    gc.length = 0; await send();
+    assert.equal(gc.length, 0, 'el mismo día no repite');
+    // la primera vez, el Panel lo cuenta en una línea (en la web publicada: aquí se simula con la misma función)
+    assert.match(await page.evaluate(async () => String((await import('./js/views/ajustes.js')).statsNote('panel', 'laranxo.github.io'))), /cuenta de forma anónima/);
+    assert.doesNotMatch(await page.textContent('#main'), /cuenta de forma anónima/, 'en localhost no sale');
+    // la casilla lo apaga: nada aunque toque avisar, y se recuerda al volver a abrir
+    await go('ajustes'); await page.uncheck('[data-ch=statsOn]'); await page.waitForTimeout(200);
+    await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('xo.stats')); delete o.sent; localStorage.setItem('xo.stats', JSON.stringify(o)); });
+    await send();
+    assert.equal(gc.length, 0);
+    await page.reload(); await page.waitForTimeout(800); await go('ajustes');
+    assert.equal(await page.isChecked('[data-ch=statsOn]'), false);
+    await page.check('[data-ch=statsOn]'); await page.waitForTimeout(300);
+    assert.equal(gc.length, 0, 'en localhost, ni al volver a encenderla');
+    await send();
+    assert.equal(gc.length, 6, 'encendida, vuelve a contar');
+    gc.length = 0;
+    await page.evaluate(() => localStorage.removeItem('xo.stats'));
   });
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {
