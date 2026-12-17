@@ -559,9 +559,13 @@ forum = {"url":"https://overlanders.discourse.group","name":"Foro Overlanders","
 # Correo al que la app manda ideas, fallos y datos erróneos (además de la categoría «ideas» del foro). Vacío = solo foro.
 feedback = {"email":"viajar.overland@gmail.com"}
 
+# ---------- Contador de usuarios anónimo (js/stats.js, Ajustes › Privacidad) ----------
+# Código del sitio en GoatCounter (código.goatcounter.com, cuenta gratuita de Manu). Vacío = la app no envía nada.
+stats = {"goatcounter":"xeito-overland"}
+
 db = {"meta":{"version":"2026-12-17.1","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía y Estados Unidos","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
-      "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"forum":forum,"feedback":feedback}
+      "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"forum":forum,"feedback":feedback,"stats":stats}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
 if os.path.exists(OUT):
     prev = json.load(open(OUT))

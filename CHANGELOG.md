@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.179.0 · 2026-12-17
+- Ajustes › Privacidad, nuevo: qué sale de tu móvil (tus datos de viaje se quedan en él) y a qué servicios públicos pide datos la app. (PR 108)
+- La app cuenta de forma anónima cuántos móviles la usan cada día, semana y mes, con GoatCounter (sin cookies, sin guardar la IP): un aviso como mucho por periodo, con la versión, el idioma y si está instalada. Nunca tu ruta, tus gastos ni dónde estás. Se apaga con la casilla «Enviar estadísticas anónimas», y no envía nada si el navegador pide no rastrear. (PR 108)
+
 ## 2.178.0 · 2026-12-17
 - Estados Unidos, país nuevo: ESTA (40 USD, 90 días), importación temporal del vehículo hasta un año, seguro (la Carta Verde no vale), gasóleo y gasolina por litro, peajes por matrícula, camping y acampada libre gratis en tierras del BLM, comida, seguridad del MAEC, pase de parques nacionales (250 USD), aviso de huracanes y clima de 18 ciudades, cada dato con su fuente. (PR 107)
 - Se llega en barco Ro-Ro desde el norte de Europa: la ficha del país dice lo que cuesta (unos 59 € por m³ hasta Baltimore) y hay una ruta base de costa a costa que empieza y acaba en Baltimore. (PR 107)
