@@ -40,6 +40,7 @@ import {refreshTour, tourActive, startTour} from './tour.js';
 import {html} from './html.js';
 import {t, translateDom, startLang} from './i18n.js';
 import {initTheme, applyTheme} from './theme.js';
+import {localizeHtml} from './units.js';
 import {initApoyo} from './apoyo.js';
 import {supportFoot, linkCode} from './apoyoui.js';
 import {catchGlobal, logError} from './errors.js';
@@ -63,7 +64,7 @@ function draw() {
   $('#net').textContent = navigator.onLine ? t('app.online') : t('app.offline');
   $('#net').classList.toggle('off', !navigator.onLine);
   const first = String(notice(name)) + String(welcome(name)); // de uno en uno: el del contador, cuando se cierran estos
-  $('#main').innerHTML = first + String(first || tourActive() ? '' : ajustes.statsNote(name)) + String(hiddenNote(name)) + String(v.view());
+  $('#main').innerHTML = localizeHtml(first + String(first || tourActive() ? '' : ajustes.statsNote(name)) + String(hiddenNote(name)) + String(v.view()), S.settings); // millas, galones… si se eligen
   foldNotes($('#main'));
   glueHelp($('#main')); // después de plegar las notas: el «?» ya está en su sitio
   hideBlocks($('#main'), name); // después de plegar las notas: pliegue y nota son un solo elemento
