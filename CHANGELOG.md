@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.190.0 · 2026-12-17
+- La app en italiano: elígelo en Ajustes › Idioma y apariencia (o sale solo si el móvil está en italiano). Toda la app, la ayuda y los datos de los países (notas, trámites, fuentes, talleres y ferris) están traducidos; el importador de gastos reconoce también las columnas en italiano. (PR 123)
+
 ## 2.189.0 · 2026-12-17
 - Ajustes › Unidades: métricas o imperiales de EE. UU. Con imperiales, la app enseña millas, galones, libras, pies, °F, mph y millas por galón en todas las pantallas, la ayuda y el mapa (también la escala). Los campos para escribir siguen en km, litros, metros y kg, como dicen sus etiquetas. (PR 120)
 
