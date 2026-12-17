@@ -78,9 +78,10 @@ test('resumen: sin repetir avisos (el más cercano) y lo grave primero; incendio
   assert.deepEqual(alertsSummary(undefined), {lvl: 0, items: []});
 });
 
-test('los avisos oficiales de EE. UU. y Canadá enlazan a su servicio', () => {
+test('los avisos oficiales de EE. UU., Canadá y México enlazan a su servicio', () => {
   assert.equal(officialWarnings('US')[0], 'NWS');
   assert.equal(officialWarnings('CA')[1], 'https://weather.gc.ca/');
+  assert.equal(officialWarnings('MX')[1], 'https://smn.conagua.gob.mx/');
 });
 
 test('EFFIS: incendios de los últimos 7 días a menos de 50 km, con fecha y siempre en ámbar (pueden estar apagados)', () => {

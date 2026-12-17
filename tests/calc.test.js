@@ -616,9 +616,10 @@ test('mapas: cada zona cabe en el móvil, tiene país conocido y la suma cabe en
     assert.ok(w < e && s < n && w >= -180 && e <= 180 && s >= -90 && n <= 90, `${k}: bbox mal ordenado (oeste,sur,este,norte)`);
   }
   // Los mapas van a Hugging Face (desde PR 17), no a GitHub Pages: el límite real es el tiempo del workflow (timeout-minutes).
-  // Medido el 17-12-2026: las 21 primeras zonas de EE. UU. (hasta 90 MB, unos 1.600 MB) se recortaron en 5 minutos de 120.
+  // Medido el 17-12-2026: las 21 primeras zonas de EE. UU. (hasta 90 MB, unos 1.600 MB) se recortaron en 5 minutos de 120,
+  // y las 24 de Canadá y México (unos 1.000 MB) en otros pocos minutos: 7.000 MB de tope deja mucho margen.
   const total = zones.reduce((a, [, z]) => a + (z.maxMB ?? cfg.maxMB), 0);
-  assert.ok(total <= 6000, `${total} MB de mapas`);
+  assert.ok(total <= 7000, `${total} MB de mapas`);
 });
 
 test('Balcanes y Turquía: los datos dudosos avisan con «Dato dudoso»', () => {
@@ -688,4 +689,17 @@ test('gasóleo: todos los países de las rutas base tienen precio (ninguno supue
     const R = compute(newScenario(route));
     R.refuels.forEach(x => assert.notEqual(x.flag, 'supuesto', `${route.id}: ${x.place.name} sin precio de gasóleo`));
   }
+});
+
+test('Canadá y México: región de Norteamérica, rutas base con sus fronteras y el ferri de Baja', () => {
+  for (const c of ['CA', 'MX']) assert.equal(DB.countries[c].region, 'america', c);
+  const ids = r => DB.routes.find(x => x.id === r).legs.flat();
+  assert.ok(!ids('R_MX').some(p => ['SCC', 'PAL'].includes(p)), 'la ruta de México no pasa por Chiapas (el MAEC pide no ir por ahora)');
+  assert.ok(DB.borders.filter(b => b.a === 'US' && b.b === 'MX').length >= 4 && DB.borders.some(b => b.a === 'US' && b.b === 'CA'));
+  const f = DB.ferries.find(x => x.id === 'F_LPZ_MZT');
+  assert.ok(ferryPrice(f, S.vehicle).eur > 0 && f.price_car_eur > 0);
+  const R = compute(newScenario(DB.routes.find(r => r.id === 'R_MX')));
+  assert.ok(R.cost.ferris > 0, 'el ferri La Paz–Mazatlán entra en el presupuesto');
+  assert.ok(insuranceCost('MX', 90).eur > 0 && insuranceCost('CA', 75).eur > 0, 'ni la Carta Verde ni la matrícula de la UE valen allí');
+  assert.ok(doubt(DB.data.find(d => d.id === 'MX.mantenimiento.iveco')), 'sin red Iveco confirmada: Dato dudoso');
 });
