@@ -92,6 +92,7 @@ aquí** en su grupo.
 | `js/offline.js` | Paquetes de carreteras y poblaciones por zona (Natural Earth). |
 | `js/mapsvg.js` | Mapa esquemático en SVG que funciona sin conexión. |
 | `js/forum.js` | Enlaces al foro (Discourse) según `DB.forum`. |
+| `js/stats.js` | Contador anónimo de usuarios con GoatCounter (sin cookies ni IP), con Ajustes › Privacidad para apagarlo. |
 
 ## Piezas de interfaz
 

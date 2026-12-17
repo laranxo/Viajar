@@ -232,6 +232,7 @@ en línea enseña y comprueba con «Probar conexiones ahora».
 | NWS, Environment Canada, NIFC | Avisos oficiales e incendios en EE. UU. y Canadá | `alerts.js` |
 | Hugging Face (`Laranxo/viajar-mapas`, `Laranxo/viajar-relieve`) | Mapa propio y relieve en PMTiles, por rangos o descargados | `basemap.js` |
 | Discourse (overlanders.discourse.group) | Foro de la comunidad | `forum.js`, `views/foro.js` |
+| GoatCounter | Contador anónimo de usuarios (un aviso por día, semana y mes; se apaga en Ajustes › Privacidad) | `stats.js` |
 
 Los fondos de mapa de terceros (OpenStreetMap, OpenTopoMap, Esri) se ven con conexión pero **no se guardan**: sus
 normas prohíben el uso sin conexión.

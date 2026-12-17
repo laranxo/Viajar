@@ -26,7 +26,7 @@ worker* la pide **red primero**, así que una base nueva llega a todos sin versi
 | `seasons` | Fenómenos de temporada (harmattan…) con meses, países y texto. |
 | `safety` | Resumen de las recomendaciones del MAEC (Ministerio de Asuntos Exteriores) por país, con peor nivel de riesgo. |
 | `workshops` | Concesionarios, talleres de camión y tiendas de recambios por país. |
-| `forum`, `feedback` | Dirección y categorías del foro y correo de sugerencias: se cambian publicando otra base. |
+| `forum`, `feedback`, `stats` | Dirección y categorías del foro, correo de sugerencias y código de GoatCounter del contador anónimo: se cambian publicando otra base. |
 
 ### Un dato de `data`
 
