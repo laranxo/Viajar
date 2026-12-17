@@ -14,6 +14,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - 13 pasos fronterizos con Estados Unidos, temporada de invierno en Canadá y de huracanes en México, clima de 29 ciudades, teléfonos de emergencia de México (911 y 088) y enlace a los avisos del Servicio Meteorológico Nacional en En ruta. (PR 121)
 - Mapa detallado sin conexión: 15 zonas de Canadá y 9 de México (unos 1.000 MB en total, de 8 a 85 MB cada una), con relieve. Mapa ligero sin conexión: Canadá y México. (PR 121)
 
+## 2.191.0 · 2026-12-17
+- Ajustes › Estado de las conexiones: en el móvil, el título con su resumen de colores y el estado y las fechas de cada servicio caben en una sola línea, con puntos de color más pequeños, fechas en números y etiquetas cortas («Bien» y «Fallo»). (PR 117)
+
 ## 2.190.0 · 2026-12-17
 - Mapa ligero sin conexión: ya está Andorra, con sus carreteras principales y poblaciones de OpenStreetMap (Natural Earth no tiene ninguna carretera suya). La lista y el mapa dicen su fuente y licencia (ODbL). (PR 118)
 
