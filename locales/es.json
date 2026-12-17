@@ -2476,7 +2476,7 @@
   "hq.datos.notas.what": "Advertencias de la base de datos sobre los datos.",
   "hq.datos.notas.use": "Léelas una vez.",
   "hq.ajustes.apariencia.t": "Idioma y apariencia",
-  "hq.ajustes.apariencia.what": "Idioma de la app (español, inglés o francés; de serie, el del móvil). Modo claro, oscuro o como el sistema del móvil. Con un código de apoyo salen también otras gamas de colores.",
+  "hq.ajustes.apariencia.what": "Idioma de la app (español, inglés, francés o alemán; de serie, el del móvil). Modo claro, oscuro o como el sistema del móvil. Con un código de apoyo salen también otras gamas de colores.",
   "hq.ajustes.apariencia.use": "Elige el idioma en la lista y toca un modo; se guarda en este móvil. Los datos de los países (notas, trámites, fuentes, talleres, ferris) también salen en el idioma elegido; las cifras y los enlaces son los originales. Un dato que acaba de cambiar sale en español hasta que se traduzca. Si una traducción no está bien, avísalo con «Sugerir o avisar» › 🌐 Traducción.",
   "hq.ajustes.menu.t": "Menú",
   "hq.ajustes.menu.what": "Qué pantallas salen en el menú. Los perfiles marcan las casillas de una vez: Ver todo (todas las pantallas y todos los bloques), Planificar desde casa (ruta, presupuesto, vehículo y países), De viaje (mapa, Hoy, En ruta, diario, fronteras, papeles, gastos y mantenimiento) y Solo gastos (Hoy, Gastos, Diario y Presupuesto). Panel, Ajustes, Guía y Ayuda siempre están.",

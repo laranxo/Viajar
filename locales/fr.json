@@ -2476,7 +2476,7 @@
   "hq.datos.notas.what": "Avertissements de la base de données sur les données.",
   "hq.datos.notas.use": "Lisez-les une fois.",
   "hq.ajustes.apariencia.t": "Langue et apparence",
-  "hq.ajustes.apariencia.what": "Langue de l’appli (espagnol, anglais ou français ; par défaut, celle du téléphone). Mode clair, sombre ou comme le système du téléphone. Avec un code de soutien, d’autres gammes de couleurs apparaissent aussi.",
+  "hq.ajustes.apariencia.what": "Langue de l’appli (espagnol, anglais, français ou allemand ; par défaut, celle du téléphone). Mode clair, sombre ou comme le système du téléphone. Avec un code de soutien, d’autres gammes de couleurs apparaissent aussi.",
   "hq.ajustes.apariencia.use": "Choisissez la langue dans la liste et touchez un mode ; c’est enregistré sur ce téléphone. Les données des pays (notes, formalités, sources, ateliers, ferrys) sont aussi traduites ; les chiffres et les liens sont ceux d’origine. Une donnée qui vient de changer reste en espagnol jusqu’à sa traduction. Si une traduction ne va pas, signalez-le avec « Suggérer ou signaler » › 🌐 Traduction.",
   "hq.ajustes.menu.t": "Menu",
   "hq.ajustes.menu.what": "Quels écrans apparaissent dans le menu. Les profils cochent les cases d’un coup : Tout voir (tous les écrans et tous les blocs), Préparer depuis chez soi (itinéraire, budget, véhicule et pays), En voyage (carte, Aujourd’hui, En route, journal, frontières, papiers, dépenses et entretien) et Dépenses seulement (Aujourd’hui, Dépenses, Journal et Budget). Résumé, Réglages, Guide et Aide sont toujours là.",
