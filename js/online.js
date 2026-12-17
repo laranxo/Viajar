@@ -13,6 +13,7 @@ import {sampleLine, needsRelief, stepFor, TERRAIN, tileOf, terrarium} from './re
 import {meteoUrl, parseMeteo, windUrl, dustUrl, parseWind, METEO_DAYS} from './meteo.js';
 import {ALERT_SRC, inNorthAmerica, nwsPoint, nwsUrl, ecccUrl, firesUrl, parseNws, parseEccc, parseFires, parseEffis, mergeAlerts} from './alerts.js';
 import {limitsQuery, parseLimits, NODES_PER_QUERY, LIMITS_FORMAT, LIMITS_SOURCE} from './limits.js';
+import {landQuery, parseLand, padusUrl, parsePadus, landVerdict} from './land.js';
 
 const net = (key, url, opts) => tracked(S.live, key, url, opts);
 
@@ -398,6 +399,23 @@ async function fetchLimits(sc) {
 }
 const countLimits = () => Object.values(S.live.limits?.legs || {}).reduce((n, w) => n + w.length, 0);
 
+/**
+ * «¿Puedo dormir aquí?» para un punto: zonas de OpenStreetMap (todos los países) y, en EE. UU., de PAD-US, a la vez.
+ * Guarda el último resultado en S.live.land para verlo sin conexión. Devuelve {error, land}: land es null si no llegó
+ * ninguna de las dos; error, lo que falló (con land, OSM falló y solo llegó PAD-US).
+ */
+export async function updateLand(p) {
+  const us = nearestCountry(p.lat, p.lon) === 'US';
+  const [o, pd] = await Promise.all([overpass('land', landQuery(p), [0, 8000]),
+    us ? net('padus', padusUrl(p)).then(r => r.ok ? r.json() : null).catch(() => null) : null]);
+  const padus = pd && !pd.error ? parsePadus(pd) : null;
+  if (!o.json && !padus) return {error: o.error, land: null};
+  S.live.land = {at: new Date().toISOString(), lat: +p.lat, lon: +p.lon, name: p.name || '', us, padus: !!padus, osm: !!o.json,
+    ...landVerdict(o.json ? parseLand(o.json) : [], padus || [])};
+  await save();
+  return {error: o.json ? '' : o.error, land: S.live.land};
+}
+
 /** Pide a la vez el tiempo y el polvo; el polvo es un extra: si falla, el tiempo vale igual. null si el tiempo no llegó. */
 async function weather(pts, url, dust, parse) {
   if (!pts.length) return null;
@@ -542,7 +560,8 @@ export async function probeAll() {
     fxday: () => net('fxday', `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json`),
     km: () => net('km', `${OSRM}-5.60,35.89;-5.50,35.78?overview=false`),
     // Overpass: la consulta más pequeña posible, por los mismos servidores y en el mismo orden que las descargas de verdad
-    fuel: () => overpassProbe('fuel'), shops: () => overpassProbe('shops'), sites: () => overpassProbe('sites'), limits: () => overpassProbe('limits'),
+    fuel: () => overpassProbe('fuel'), shops: () => overpassProbe('shops'), sites: () => overpassProbe('sites'), limits: () => overpassProbe('limits'), land: () => overpassProbe('land'),
+    padus: () => net('padus', padusUrl({lat: 38.5, lon: -110.5})),
     meteo: () => net('meteo', windUrl([{lat: 35.78, lon: -5.81}])),
     relief: () => net('relief', ELEVATION[0].url([{lat: 35.78, lon: -5.81}])),
     reliefAlt: () => { const T = tileOf({lat: 35.78, lon: -5.81}); return net('reliefAlt', TERRAIN.url(TERRAIN.z, T.x, T.y)); },

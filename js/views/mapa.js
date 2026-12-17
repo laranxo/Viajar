@@ -14,6 +14,7 @@ import {getWorld, loadWorld} from '../mapsvg.js';
 import {twoFingerOptions, twoFingerHint} from '../twofinger.js';
 import {actionBar, foldGroups, abc} from '../components.js';
 import {on, commit, commitData, render} from '../events.js';
+import {landButton} from '../landui.js';
 import {addStopForm, routeBar, stopsList, addButton, addButtons, legSummary, legFields, movePoint, insertPoint, layerStops} from '../stopsui.js';
 import {stopsOf} from '../route.js';
 import {logNet} from '../netlog.js';
@@ -238,7 +239,7 @@ export async function after() {
   // tocar (o mantener pulsado) el mapa: salir, parada o llegar aquí
   map.on('click contextmenu', e => { // i18n: no (eventos de Leaflet)
     const lat = +e.latlng.lat.toFixed(5), lon = +e.latlng.lng.toFixed(5);
-    L.popup().setLatLng(e.latlng).setContent(`<b>${lat}, ${lon}</b><br>${addButtons({lat, lon})}<br><a href="${geoUrl({lat, lon})}">${esc(t('map.openOsmAnd'))}</a>`).openOn(map);
+    L.popup().setLatLng(e.latlng).setContent(`<b>${lat}, ${lon}</b><br>${addButtons({lat, lon})}<br><a href="${geoUrl({lat, lon})}">${esc(t('map.openOsmAnd'))}</a><br>${landButton({lat, lon})}`).openOn(map);
   });
   // pantalla completa
   const Full = L.Control.extend({onAdd: () => { const b = L.DomUtil.create('button', 'leaflet-bar mapfull-btn'); b.type = 'button'; b.dataset.act = 'mapFull'; // i18n: no (clases CSS)

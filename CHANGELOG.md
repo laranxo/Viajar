@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.196.0 · 2026-12-17
+- En ruta y Mapa, en todos los países: «🏕 ¿Puedo dormir aquí?» dice de quién es el terreno donde estás o en el punto que toques del mapa (espacio protegido, parque nacional, zona militar o tierra indígena, de OpenStreetMap; en EE. UU., además, tierras públicas BLM, bosques y parques nacionales y zonas vírgenes del inventario PAD-US) y la norma general para pernoctar, en verde, ámbar o rojo y con su fuente. Ajustes › Conexiones prueba también los dos servicios. (PR 125)
+
 ## 2.195.0 · 2026-12-17
 - Ruta › Restricciones para tu vehículo, en todos los países: «🔎 Comprobar la ruta» busca en OpenStreetMap, en las calles y pistas por las que pasa la ruta, gálibos de puentes y túneles, anchos, largos y pesos máximos, prohibido a camiones o a vehículos de motor y pistas solo 4x4, y dice cuáles no valen para tu vehículo (o el más grande del convoy), con el tramo y el km. En ruta avisa en rojo de lo que viene en los próximos 150 km. Si cambias de vehículo no hay que volver a comprobar. (PR 122)
 

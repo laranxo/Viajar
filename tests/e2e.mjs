@@ -1194,6 +1194,50 @@ try {
     await page.unroute(/router\.project-osrm\.org\/.*annotations=nodes/); await page.unroute(/\/api\/interpreter$/);
   });
 
+  await ok('¿puedo dormir aquí?: en EE. UU. junta PAD-US y OpenStreetMap (BLM en verde, con su norma y fuente), sin PAD-US lo dice, y en el Mapa un punto en zona militar sale en rojo en su ficha', async () => {
+    let padus = 0, ovp = 0, padusFail = false, military = false;
+    await page.route(/services\.arcgis\.com\/.*Manager_Name.*\/query/, r => { padus++; return padusFail ? r.fulfill({status: 500, body: ''}) : r.fulfill({contentType: 'application/json', body: JSON.stringify({features: [{attributes: {Mang_Name: 'BLM', Mang_Type: 'FED', Des_Tp: 'PUB', Unit_Nm: 'Richfield Field Office', Pub_Access: 'OA'}}]})}); });
+    await page.route(/\/api\/interpreter$/, r => { if (!/is_in/.test(decodeURIComponent(r.request().postData() || ''))) return r.fulfill({contentType: 'application/json', body: '{"elements":[]}'}); ovp++;
+      return r.fulfill({contentType: 'application/json', body: JSON.stringify({elements: military ? [{type: 'area', id: 2400000077, tags: {landuse: 'military', name: 'Campo de maniobras'}}] : []})}); });
+    await page.evaluate(() => { window.__geo = navigator.geolocation.getCurrentPosition; navigator.geolocation.getCurrentPosition = ok => ok({coords: {latitude: 38.5, longitude: -110.5}}); });
+    await go('enruta');
+    assert.ok(await page.locator('main [data-hq="enruta.terreno"]').count() === 1);
+    await page.click('[data-act=landHere]');
+    await page.waitForFunction(() => /Tierras públicas BLM/.test(document.querySelector('main').textContent), null, {timeout: 15000});
+    let warn = page.locator('main .warn.info', {hasText: 'Tierras públicas BLM'});
+    assert.match(await warn.textContent(), /🟢 Tierras públicas BLM\. .*14 días cada 28.*\(BLM, Camping on Public Lands\)/);
+    assert.ok(await warn.locator('a[href*="blm.gov"]').count() === 1, 'norma con su fuente');
+    let main = await page.textContent('main');
+    assert.match(main, /Richfield Field Office \(BLM\)/);
+    assert.match(main, /38\.5, -110\.5 · .*OpenStreetMap \(ODbL\).*USGS PAD-US 3\.0/);
+    assert.equal(padus, 1); assert.equal(ovp, 1);
+    // PAD-US no responde: queda OpenStreetMap, sin espacio protegido, y lo dice
+    padusFail = true;
+    await page.click('[data-act=landHere]');
+    await page.waitForFunction(() => /PAD-US no respondió/.test(document.querySelector('main').textContent), null, {timeout: 15000});
+    main = await page.textContent('main');
+    assert.match(main, /🟡 Sin espacio protegido marcado\. .*puede ser privado/);
+    assert.doesNotMatch(main, /Tierras públicas BLM/);
+    // en el Mapa, un punto fuera de EE. UU.: solo OpenStreetMap (sin PAD-US) y la zona militar en rojo en la ficha
+    military = true; const before = padus;
+    await go('mapa'); await page.waitForTimeout(1200);
+    const l = page.locator('#lmap'); await l.evaluate(e => e.scrollIntoView({block: 'center'}));
+    const m = await l.boundingBox();
+    await page.mouse.click(m.x + m.width / 2, m.y + m.height / 2); await page.waitForTimeout(300);
+    await page.click('.leaflet-popup [data-act=landAt]');
+    await page.waitForFunction(() => /Zona militar/.test(document.querySelector('.leaflet-popup .landres')?.textContent || ''), null, {timeout: 15000});
+    const pop = await page.textContent('.leaflet-popup .landres');
+    assert.match(pop, /🔴 Zona militar\. Prohibido entrar o quedarse\./);
+    assert.match(pop, /Campo de maniobras · OSM/);
+    assert.equal(padus, before, 'fuera de EE. UU. no se pregunta a PAD-US');
+    // el último resultado queda guardado para verlo sin conexión en En ruta
+    await page.keyboard.press('Escape');
+    await go('enruta');
+    assert.match(await page.textContent('main'), /🔴 Zona militar/);
+    await page.evaluate(async () => { navigator.geolocation.getCurrentPosition = window.__geo; const m = await import('./js/model.js'), e = await import('./js/events.js'); delete m.S.live.land; await e.commit(); });
+    await page.unroute(/services\.arcgis\.com\/.*Manager_Name.*\/query/); await page.unroute(/\/api\/interpreter$/);
+  });
+
   await ok('plan de regreso: se manda con zona, matrícula, posición y hora; cuenta las horas y «Estoy bien» lo cierra', async () => {
     await go('enruta');
     await page.evaluate(() => { navigator.share = async d => { window.__ret = d.text; }; navigator.geolocation.getCurrentPosition = ok => ok({coords: {latitude: 31.1, longitude: -4.01}}); });

@@ -80,6 +80,7 @@ aquí** en su grupo.
 | `js/importer.js` | Importar gastos de Excel o CSV. |
 | `js/sites.js` | Sitios útiles de OpenStreetMap a lo largo de la ruta (consulta y filtrado). |
 | `js/limits.js` | Restricciones de la ruta para el vehículo (gálibos, anchos, largos, pesos, prohibido a camiones o motor, solo 4x4): consulta de Overpass por los nodos de OSRM, lectura y comparación con el vehículo. |
+| `js/land.js` | «¿Puedo dormir aquí?»: zonas de OpenStreetMap que contienen un punto (Overpass `is_in`) y, en EE. UU., gestor de PAD-US; tipo de terreno, norma general y fuente (`LAND_RULES`, `landVerdict`). |
 | `js/ioverlander.js` | Sitios de iOverlander importados por el usuario (solo en su móvil). |
 | `js/meteo.js` | Previsión y viento en ruta con Open-Meteo (URL y lectura de respuestas). |
 | `js/alerts.js` | Avisos oficiales (NWS, Environment Canada) e incendios (NIFC en EE. UU., EFFIS en el resto) (URL y lectura de respuestas). |
@@ -111,6 +112,7 @@ aquí** en su grupo.
 | `js/stopsui.js` | Paradas de la ruta (Ruta y Mapa): añadir, ordenar, barra de la ruta. |
 | `js/sitesui.js` | Filtros, fichas y descarga de los sitios útiles (Mapa y En ruta). |
 | `js/limitsui.js` | Bloque «Restricciones para tu vehículo» en Ruta (botón y lista por tramo) y aviso de En ruta en los próximos 150 km. |
+| `js/landui.js` | Bloque «¿Puedo dormir aquí?» de En ruta (GPS) y botón en la ficha de cualquier punto del Mapa. |
 | `js/catsui.js` | Ajustes › Partidas. |
 | `js/apoyoui.js` | Línea ☕ al pie, bloque de apoyo en Ajustes y gamas de colores. |
 | `js/adminui.js` | Bloque «🔑 Administrador» de Ajustes (solo en el móvil con la clave del autor). |
