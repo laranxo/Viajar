@@ -38,7 +38,7 @@ const MAPS = {'MA-N': await readFile(join(ROOT, 'tests/fixtures/MA-N.pmtiles'))}
 // el relieve va en otro repositorio de datos (/relieve/…), con el mismo formato de índice
 const SHADE = {'MA-N': await readFile(join(ROOT, 'tests/fixtures/relieve-MA-N.pmtiles'))};
 const SHADE_INDEX = JSON.stringify({generated: '2026-01-01', source: 'Prueba', license: 'Copernicus DEM (prueba)', countries: {'MA-N': {name: 'Marruecos norte (prueba)', country: 'MA', file: 'MA-N.pmtiles', bytes: SHADE['MA-N'].length, maxzoom: 6, bbox: [-10, 30.9, -0.9, 36]}}});
-const MAP_INDEX = JSON.stringify({build: '20260101', generated: '2026-01-01', source: 'Prueba', license: 'ODbL', countries: {'MA-N': {name: 'Marruecos norte (prueba)', country: 'MA', file: 'MA-N.pmtiles', bytes: MAPS['MA-N'].length, maxzoom: 6, bbox: [-10, 30.9, -0.9, 36]}}});
+const MAP_INDEX = JSON.stringify({build: '20260101', generated: '2026-01-01', source: 'Prueba', license: 'ODbL', countries: {'MA-N': {name: 'Marruecos norte (prueba)', country: 'MA', file: 'MA-N.pmtiles', bytes: MAPS['MA-N'].length, maxzoom: 6, bbox: [-10, 30.9, -0.9, 36]}, AD: {name: 'Andorra (prueba)', country: 'AD', file: 'AD.pmtiles', bytes: 6655494, maxzoom: 14, bbox: [1.4, 42.4, 1.8, 42.7]}}});
 const HITS = {resolve: 0, cdn: 0};
 const hf = createServer((req, res) => {
   const cors = {'Access-Control-Allow-Origin': '*'}, path = new URL(req.url, 'http://x').pathname;
@@ -650,6 +650,29 @@ try {
     await page.context().setOffline(false);
     await page.click('[data-act=mapDel][data-set=relief][data-c=MA-N]'); await page.waitForTimeout(500);
     assert.ok(await page.$('[data-act=mapGet][data-set=relief][data-c=MA-N]'), 'se puede quitar');
+    assert.deepEqual(errors, []);
+  });
+
+  await ok('mapa propio por países: los de tu ruta primero y abiertos, se pliegan, se recuerda y la fila no se amontona', async () => {
+    await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url + 'resolve/main'; S.settings.reliefUrl = url + 'relieve/resolve/main'; }, HF0);
+    await go('panel'); await go('mapa'); await page.waitForTimeout(1500);
+    const sums = () => page.$$eval('#ownmaps .mcty', g => g.map(d => [d.querySelector('summary').textContent.replace(/\s+/g, ' ').trim(), d.querySelector('details').open]));
+    let g = await sums();
+    assert.match(g[0][0], /^Marruecos en tu ruta/, 'el país de la ruta sale primero'); assert.equal(g[0][1], true, 'y abierto');
+    assert.match(g[1][0], /^Andorra 7 MB$/, 'con una sola zona no dice «1 zonas»'); assert.equal(g[1][1], false, 'el que no está en la ruta, plegado');
+    assert.ok(await page.isVisible('[data-set=maps][data-c=MA-N]')); assert.ok(!await page.isVisible('[data-act=mapGet][data-set=maps][data-c=AD]'));
+    // fila: botones apilados a la derecha y lo que abarca debajo, a todo el ancho
+    const box = s => page.locator(`#ownmaps li.mz:has([data-c=MA-N]) ${s}`).boundingBox();
+    const [name, btns, where, maps, rel] = [await box('b'), await box('.btns'), await box('.mzw'), await box('[data-set=maps]'), await box('[data-set=relief]')];
+    assert.ok(btns.x > name.x + name.width - 1, 'botones a la derecha del nombre');
+    assert.ok(rel.y >= maps.y + maps.height - 1 && Math.abs(rel.x - maps.x) < 2, 'Relieve debajo de Descargar');
+    assert.ok(where.y >= btns.y + btns.height - 1 && where.width > name.width, 'lo que abarca va debajo y más ancho que el nombre');
+    await page.click('#ownmaps summary[data-k=MA]'); await page.click('#ownmaps summary[data-k=AD]');
+    await go('panel'); await go('mapa'); await page.waitForTimeout(1500);
+    g = await sums();
+    assert.deepEqual(g.map(x => x[1]), [false, true], 'al volver a la pantalla, cada país sigue como lo dejaste');
+    assert.ok(await page.isVisible('[data-act=mapGet][data-set=maps][data-c=AD]'));
+    await page.click('#ownmaps summary[data-k=MA]'); await page.waitForTimeout(200);
     assert.deepEqual(errors, []);
   });
 
