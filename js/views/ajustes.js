@@ -1,5 +1,5 @@
 // Ajustes: lo que configura la app y no es un dato de viaje. Apariencia, menú a medida (js/menu.js), valores por defecto,
-// servicios en línea, copias de seguridad, instalación y versión.
+// servicios en línea, copias de seguridad, privacidad (contador anónimo, js/stats.js), instalación y versión.
 import {html, th} from '../html.js';
 import {hq} from '../helpitems.js';
 import {feedbackBtn} from '../feedback.js';
@@ -25,6 +25,8 @@ import {catsSection} from '../catsui.js';
 import {menuCard} from '../menu.js';
 import {openChangelog} from '../changelog.js';
 import {colorsSeg, supportCard, adminCard, thanksLine, allowAdd} from '../apoyoui.js';
+import {statsCode, statsOn, setStatsOn, privacySignal, counting, noteSeen, markNoteSeen, lastSent, sendStats} from '../stats.js';
+import {goTo} from '../nav.js';
 
 /** Licencia del código (LICENSE.md del repositorio). */
 const LICENSE = {url: 'https://github.com/laranxo/viajar/blob/main/LICENSE.md', name: 'PolyForm Noncommercial 1.0.0'}; // i18n: no (nombre propio)
@@ -78,6 +80,7 @@ export function view() {
     <label class="btn" for="imp">${t('set.bkRestore')}</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden>
     ${S.live.restoredAt ? html`<button data-act="backupUndo">${t('sync.undo', {date: fdate(S.live.restoredAt)})}</button>` : ''}</div>
   <p class="small muted">${t('set.bkNote')}</p>
+  ${privacyBox()}
   <h2>${t('set.device')} ${hq('ajustes.movil')}</h2>
   <div class="card"><p id="stInfo" class="small">${t('set.checking')}</p>${errorsBox()}</div>
   <h2 id="instalar">${t('set.install')} ${hq('ajustes.instalar')}</h2>
@@ -179,6 +182,33 @@ on('click', 'backupUndo', async () => {
   await store.del(PREV);
   toast(t('set.undone'));
 });
+
+/* ---------- Privacidad ---------- */
+/** Política de privacidad de GoatCounter, el contador de usuarios. */
+const GC_PRIVACY = 'https://www.goatcounter.com/help/privacy';
+function privacyBox() {
+  const code = statsCode(), dnt = privacySignal(), last = lastSent();
+  return html`<h2 id="privacidad">${t('set.privacy')} ${hq('ajustes.privacidad')}</h2>
+  <div class="card">
+    <p>${t('set.privacyData')}</p>
+    <p class="small muted">${t('set.privacyNet', {list: list(Object.values(SERVICES))})}</p>
+    <label class="btn"><input type="checkbox" data-ch="statsOn" ${statsOn() ? 'checked' : ''} ${dnt ? 'disabled' : ''}> ${t('set.stats')}</label>
+    <p class="small">${t('set.statsWhat')} ${link(GC_PRIVACY, t('set.statsPolicy'))}</p>
+    ${dnt ? html`<p class="small muted">${t('set.statsDnt')}</p>` : !code ? html`<p class="small muted">${t('set.statsIdle')}</p>`
+      : counting() && last ? html`<p class="small muted">${t('set.statsLast', {date: fdate(last)})}</p>` : ''}
+  </div>`;
+}
+on('change', 'statsOn', el => { setStatsOn(el.checked); markNoteSeen(); if (el.checked) sendStats(); render(); });
+
+/** Línea de la primera vez en el Panel: la app cuenta de forma anónima. Solo si el contador está en marcha en este móvil
+ *  (host: el de la página, como en sendStats). */
+export function statsNote(name, host) {
+  if (name !== 'panel' || noteSeen() || !counting(host)) return '';
+  return html`<div class="card welcome"><p>📊 ${t('set.statsNote')}</p>
+    <div class="row"><button class="pri sm" data-act="statsSeen">${t('app.notice.ok')}</button><button class="sm" data-act="statsMore">${t('set.privacy')}</button></div></div>`;
+}
+on('click', 'statsSeen', () => { markNoteSeen(); render(); });
+on('click', 'statsMore', () => { markNoteSeen(); goTo('ajustes', 'privacidad'); });
 
 /* ---------- Perfiles ---------- */
 let profForm = ''; // '' | 'new' | 'rename': formulario de nombre abierto

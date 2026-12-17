@@ -30,6 +30,7 @@ import * as papeles from './views/papeles.js';
 import * as datos from './views/datos.js';
 import * as guia from './views/guia.js';
 import * as ajustes from './views/ajustes.js';
+import {initStats} from './stats.js';
 import * as foro from './views/foro.js';
 import * as fronteras from './views/fronteras.js';
 import * as ayuda from './views/ayuda.js';
@@ -61,7 +62,8 @@ function draw() {
   [...$('#scnSel').options].forEach((o, i) => { o.textContent = shortName(S.scenarios[i].name); o.title = S.scenarios[i].name; });
   $('#net').textContent = navigator.onLine ? t('app.online') : t('app.offline');
   $('#net').classList.toggle('off', !navigator.onLine);
-  $('#main').innerHTML = String(notice(name)) + String(welcome(name)) + String(hiddenNote(name)) + String(v.view());
+  const first = String(notice(name)) + String(welcome(name)); // de uno en uno: el del contador, cuando se cierran estos
+  $('#main').innerHTML = first + String(first || tourActive() ? '' : ajustes.statsNote(name)) + String(hiddenNote(name)) + String(v.view());
   foldNotes($('#main'));
   glueHelp($('#main')); // después de plegar las notas: el «?» ya está en su sitio
   hideBlocks($('#main'), name); // después de plegar las notas: pliegue y nota son un solo elemento
@@ -175,6 +177,7 @@ async function start() {
   if (await initApoyo()) applyTheme(); // el código de apoyo guardado, comprobado en el móvil (sin conexión)
   if (!await linkCode()) render();
   if (navigator.onLine) updateAll(false, render);
+  initStats(); // contador anónimo (js/stats.js): como mucho un aviso por día, semana y mes
 }
 catchGlobal();
 initTheme();
