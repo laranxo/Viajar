@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.198.0 · 2026-12-18
+- Papeles › Con perro, gato o hurón: marca la casilla y verás lo que pide la UE (microchip, vacuna de la rabia y pasaporte europeo), si para volver a la UE desde los países de tu ruta hace falta el análisis de anticuerpos de la rabia (en rojo: se hace meses antes de salir; desde Marruecos, Túnez, Turquía, Albania…) o basta el certificado sanitario (Andorra, Suiza, Reino Unido, Balcanes de la lista, EE. UU., Canadá, México), las normas de los CDC para perros en EE. UU. y que confirmes la entrada en cada país. Con la fuente oficial de cada norma. (PR 127)
+
 ## 2.197.0 · 2026-12-18
 - Sitios útiles, en todos los países: los campings que gestiona un organismo público (parques y bosques nacionales, BLM, parques estatales, ayuntamientos…) llevan 🏛 «público» con su gestor, si hay que reservar y el enlace a su web; en EE. UU., si no tiene web, a la búsqueda de Recreation.gov. Nuevo filtro «Para dormir › Solo públicos o gratis». Los sitios guardados se renuevan solos al abrir con conexión para traer estos datos. (PR 126)
 

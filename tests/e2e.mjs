@@ -1255,6 +1255,25 @@ try {
     await page.unroute(/services\.arcgis\.com\/.*Manager_Name.*\/query/); await page.unroute(/\/api\/interpreter$/);
   });
 
+  await ok('con perro, gato o hurón: en Papeles, la casilla enseña lo de la UE, el análisis para volver de fuera de la lista en rojo y la entrada en cada país, con fuentes', async () => {
+    await go('papeles');
+    assert.ok(await page.locator('main [data-hq="papeles.mascotas"]').count() === 1);
+    assert.doesNotMatch(await page.textContent('main'), /pasaporte europeo para animales/, 'sin marcar, nada');
+    await page.check('[data-ch=petSet]'); await page.waitForTimeout(300);
+    const visited = await page.evaluate(async () => (await import('./js/calc.js')).compute((await import('./js/model.js')).scn()).visited);
+    const main = await page.textContent('main');
+    assert.match(main, /En la UE: microchip, vacuna de la rabia .*pasaporte europeo para animales de compañía\. \(Your Europe \(European Commission\)\)/);
+    if (visited.some(c => !['ES', 'FR', 'PT', 'IT', 'SI', 'HR', 'BG', 'GR', 'AD', 'BA', 'ME', 'MK', 'RS', 'US', 'CA'].includes(c))) {
+      const red = page.locator('main .warn.bad', {hasText: 'Para volver a la UE desde'});
+      assert.equal(await red.count(), 1, 'análisis de anticuerpos en rojo');
+      assert.match(await red.textContent(), /30 días o más tras la vacuna.*3 meses de espera/);
+      assert.match(main, /Entrar en .+: cada país tiene sus propios requisitos/);
+    }
+    assert.ok(await page.locator('main a[href*="europa.eu/youreurope"]').count() >= 1);
+    await page.uncheck('[data-ch=petSet]'); await page.waitForTimeout(300);
+    assert.doesNotMatch(await page.textContent('main'), /pasaporte europeo para animales/);
+  });
+
   await ok('plan de regreso: se manda con zona, matrícula, posición y hora; cuenta las horas y «Estoy bien» lo cierra', async () => {
     await go('enruta');
     await page.evaluate(() => { navigator.share = async d => { window.__ret = d.text; }; navigator.geolocation.getCurrentPosition = ok => ok({coords: {latitude: 31.1, longitude: -4.01}}); });

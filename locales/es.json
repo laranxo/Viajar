@@ -2416,6 +2416,9 @@
   "hq.papeles.equipaje.t": "Equipaje",
   "hq.papeles.equipaje.what": "Lista de lo que llevar, por grupos (papeles y dinero, vehículo y herramientas, recambios, agua y cocina, dormir, ropa, salud y electrónica). La primera vez se rellena con sugerencias según tu vehículo y tu ruta: en bici o en moto, parches y cámaras; con 4x4 o pistas en la ruta, eslinga y pala; con arena, planchas; fuera de Europa, bidón de combustible, potabilizadora, mosquitera, repelente, sales de rehidratación y adaptador de enchufe; si duermes en el vehículo o en tienda, hornillo y saco. No es la lista de lo obligatorio en cada país: eso depende de sus normas.",
   "hq.papeles.equipaje.use": "Toca un grupo para abrirlo y marca lo que ya tienes preparado: el número de cada grupo dice cuántos van. ✕ quita una cosa y «Otra cosa…» añade la tuya al grupo. «Desmarcar todo» la deja lista para el siguiente viaje. Si cambias de vehículo o de ruta, «Añadir sugerencias que faltan» trae las nuevas (las que quitaste a mano también vuelven). Se guarda en el móvil, va en la copia de seguridad y se sincroniza con otro móvil.",
+  "hq.papeles.mascotas.t": "Con perro, gato o hurón",
+  "hq.papeles.mascotas.what": "Si viajas con un animal, dice lo que piden los países de tu ruta: en la UE, microchip, vacuna de la rabia y pasaporte europeo; para volver a la UE, si hace falta el análisis de anticuerpos de la rabia (desde Marruecos, Túnez, Turquía y otros, sí: se hace meses antes de salir) o basta el certificado sanitario; en EE. UU., las normas de los CDC (Centros para el Control de Enfermedades). Con la fuente oficial de cada norma.",
+  "hq.papeles.mascotas.use": "Marca «Viajo con perro, gato o hurón». Los avisos en rojo hay que hacerlos antes de salir. Los países salen de la ruta del escenario activo. Confirma siempre con tu veterinario.",
   "hq.presupuesto.cifras.t": "Totales y categorías",
   "hq.presupuesto.cifras.what": "Arriba, el presupuesto probable, por persona, por día y por km, separado en recurrente (combustible, peajes, vida, mantenimiento, generales) y puntual. Debajo, el coste de cada categoría en tres hipótesis (optimista, probable y desfavorable) y el total.",
   "hq.presupuesto.cifras.use": "Cambia con el escenario, el vehículo y los parámetros de abajo; las hipótesis se ajustan justo debajo de la tabla.",
@@ -2809,6 +2812,7 @@
   "help.papeles.step.4": "Abajo, en «Equipaje», marca lo que ya llevas: la lista empieza con sugerencias para tu vehículo y tu ruta, y quitas o añades lo que quieras.",
   "help.papeles.tip.1": "Muchos países piden pasaporte con 6 meses de validez al entrar: el margen se cuenta desde el final del viaje.",
   "help.papeles.tip.2": "Las fotos de documentos entran en la copia de seguridad «con fotos».",
+  "help.papeles.tip.3": "Con mascota: marca «Viajo con perro, gato o hurón» en Papeles y verás qué pide cada país de la ruta y, sobre todo, si para volver a la UE hace falta el análisis de anticuerpos de la rabia, que se hace meses antes de salir.",
   "help.mantenimiento.what": "Avisos de mantenimiento por kilómetros del vehículo activo, con el plan del manual Iveco y los recambios de cada tarea. Te dice qué toca antes de salir y en qué km del viaje. Abajo, «Recambios y talleres»: concesionarios Iveco, talleres de camión y tiendas de recambios de cada país, con su fuente.",
   "help.mantenimiento.step.1": "Apunta los kilómetros del cuentakilómetros de hoy.",
   "help.mantenimiento.step.2": "En cada tarea pon a qué km (y fecha) se hizo por última vez.",
@@ -2966,5 +2970,12 @@
   "land.rule.ask": "Lo gestiona un estado, un municipio u otra entidad con sus propias normas: pregunta o mira sus normas.",
   "land.rule.closed": "No está abierto al público: no entres ni duermas.",
   "land.rule.mil": "Prohibido entrar o quedarse.",
-  "land.rule.none": "OpenStreetMap no marca aquí ningún espacio protegido: rigen las normas generales del país y del municipio, y el terreno puede ser privado."
+  "land.rule.none": "OpenStreetMap no marca aquí ningún espacio protegido: rigen las normas generales del país y del municipio, y el terreno puede ser privado.",
+  "pet.title": "Con perro, gato o hurón",
+  "pet.with": "Viajo con perro, gato o hurón",
+  "pet.eu": "En la UE: microchip, vacuna de la rabia (la primera con 12 semanas o más y 21 días de espera antes de viajar) y pasaporte europeo para animales de compañía.",
+  "pet.titer": "Para volver a la UE desde {list}: certificado sanitario de la UE de un veterinario oficial (como mucho 10 días antes de llegar) y análisis de anticuerpos de la rabia: la muestra, 30 días o más tras la vacuna, y luego 3 meses de espera antes de viajar. Hazlo antes de salir de casa.",
+  "pet.listed": "Desde {list} se vuelve a la UE sin análisis de anticuerpos, con el certificado sanitario de la UE.",
+  "pet.us": "Perros a EE. UU.: 6 meses o más, microchip y el recibo del formulario CDC Dog Import Form (gratis, uno por perro). Si el perro estuvo en un país de riesgo alto de rabia, piden más.",
+  "pet.entry": "Entrar en {list}: cada país tiene sus propios requisitos para animales; confírmalos con su embajada o servicio veterinario oficial antes de salir."
 }

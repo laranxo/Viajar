@@ -2416,6 +2416,9 @@
   "hq.papeles.equipaje.t": "Bagaglio",
   "hq.papeles.equipaje.what": "Elenco di cosa portare, per gruppi (documenti e denaro, veicolo e attrezzi, ricambi, acqua e cucina, dormire, abbigliamento, salute ed elettronica). La prima volta si riempie con suggerimenti secondo il tuo veicolo e il tuo percorso: in bici o in moto, toppe e camere d’aria; con 4x4 o piste sul percorso, cinghia di traino e pala; con sabbia, piastre; fuori dall’Europa, tanica di carburante, potabilizzatore, zanzariera, repellente, sali reidratanti e adattatore per prese; se dormi nel veicolo o in tenda, fornello e sacco a pelo. Non è l’elenco di ciò che è obbligatorio in ogni paese: quello dipende dalle sue norme.",
   "hq.papeles.equipaje.use": "Tocca un gruppo per aprirlo e spunta quello che hai già pronto: il numero di ogni gruppo dice quanti ne mancano. ✕ toglie una cosa e «Altro…» aggiunge la tua al gruppo. «Togli tutte le spunte» la lascia pronta per il prossimo viaggio. Se cambi veicolo o percorso, «Aggiungi suggerimenti mancanti» porta quelli nuovi (tornano anche quelli che hai tolto a mano). Si salva sul telefono, va nel backup e si sincronizza con un altro telefono.",
+  "hq.papeles.mascotas.t": "Con cane, gatto o furetto",
+  "hq.papeles.mascotas.what": "Se viaggi con un animale, dice cosa chiedono i paesi del tuo percorso: nell'UE, microchip, vaccino antirabbico e passaporto europeo; per rientrare nell'UE, se serve il test degli anticorpi della rabbia (da Marocco, Tunisia, Turchia e altri sì: si fa mesi prima di partire) o basta il certificato sanitario; negli Stati Uniti, le regole dei CDC (Centri per il controllo delle malattie). Con la fonte ufficiale di ogni regola.",
+  "hq.papeles.mascotas.use": "Spunta «Viaggio con cane, gatto o furetto». Gli avvisi in rosso vanno fatti prima di partire. I paesi vengono dal percorso dello scenario attivo. Conferma sempre con il tuo veterinario.",
   "hq.presupuesto.cifras.t": "Totali e categorie",
   "hq.presupuesto.cifras.what": "In alto, il budget probabile, a persona, al giorno e al km, diviso in ricorrente (carburante, pedaggi, vita, manutenzione, generali) e una tantum. Sotto, il costo di ogni categoria in tre ipotesi (ottimista, probabile e sfavorevole) e il totale.",
   "hq.presupuesto.cifras.use": "Cambia con lo scenario, il veicolo e i parametri qui sotto; le ipotesi si regolano subito sotto la tabella.",
@@ -2809,6 +2812,7 @@
   "help.papeles.step.4": "In basso, in «Bagaglio», spunta ciò che hai già: l’elenco parte con suggerimenti per il tuo veicolo e il tuo percorso, e togli o aggiungi quello che vuoi.",
   "help.papeles.tip.1": "Molti paesi chiedono il passaporto con 6 mesi di validità all’ingresso: il margine si conta dalla fine del viaggio.",
   "help.papeles.tip.2": "Le foto dei documenti entrano nel backup «con foto».",
+  "help.papeles.tip.3": "Con un animale: spunta «Viaggio con cane, gatto o furetto» in Documenti e vedrai cosa chiede ogni paese del percorso e soprattutto se per rientrare nell'UE serve il test degli anticorpi della rabbia, che si fa mesi prima di partire.",
   "help.mantenimiento.what": "Avvisi di manutenzione per chilometri del veicolo attivo, con il piano del manuale Iveco e i ricambi di ogni operazione. Ti dice cosa tocca prima di partire e a che km del viaggio. In basso, «Ricambi e officine»: concessionari Iveco, officine per camion e negozi di ricambi di ogni paese, con la loro fonte.",
   "help.mantenimiento.step.1": "Inserisci i chilometri del contachilometri di oggi.",
   "help.mantenimiento.step.2": "In ogni operazione inserisci a che km (e data) è stata fatta l’ultima volta.",
@@ -2966,5 +2970,12 @@
   "land.rule.ask": "Lo gestisce uno stato, un comune o un altro ente con regole proprie: chiedi o guarda le sue regole.",
   "land.rule.closed": "Non è aperto al pubblico: non entrare né dormire.",
   "land.rule.mil": "Vietato entrare o fermarsi.",
-  "land.rule.none": "OpenStreetMap non segna qui nessuna area protetta: valgono le regole generali del paese e del comune, e il terreno può essere privato."
+  "land.rule.none": "OpenStreetMap non segna qui nessuna area protetta: valgono le regole generali del paese e del comune, e il terreno può essere privato.",
+  "pet.title": "Con cane, gatto o furetto",
+  "pet.with": "Viaggio con cane, gatto o furetto",
+  "pet.eu": "Nell'UE: microchip, vaccino antirabbico (il primo a 12 settimane o più e 21 giorni di attesa prima di viaggiare) e passaporto europeo per animali da compagnia.",
+  "pet.titer": "Per rientrare nell'UE da {list}: certificato sanitario dell'UE di un veterinario ufficiale (al massimo 10 giorni prima dell'arrivo) e test degli anticorpi della rabbia: il prelievo, 30 giorni o più dopo il vaccino, e poi 3 mesi di attesa prima di viaggiare. Fallo prima di partire.",
+  "pet.listed": "Da {list} si rientra nell'UE senza test degli anticorpi, con il certificato sanitario dell'UE.",
+  "pet.us": "Cani negli Stati Uniti: 6 mesi o più, microchip e la ricevuta del modulo CDC Dog Import Form (gratuito, uno per cane). Se il cane è stato in un paese ad alto rischio di rabbia, chiedono di più.",
+  "pet.entry": "Entrare in {list}: ogni paese ha i propri requisiti per gli animali; confermali con la sua ambasciata o il servizio veterinario ufficiale prima di partire."
 }

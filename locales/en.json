@@ -2416,6 +2416,9 @@
   "hq.papeles.equipaje.t": "Packing",
   "hq.papeles.equipaje.what": "A list of what to take, by group (papers and money, vehicle and tools, spares, water and cooking, sleeping, clothes, health and electronics). The first time it's filled with suggestions based on your vehicle and your route: by bike or motorbike, patches and inner tubes; with 4x4 or tracks on the route, recovery strap and shovel; with sand, sand ladders; outside Europe, fuel jerrycan, water purifier, mosquito net, repellent, rehydration salts and plug adapter; if you sleep in the vehicle or a tent, stove and sleeping bag. It isn't the list of what's compulsory in each country: that depends on its rules.",
   "hq.papeles.equipaje.use": "Tap a group to open it and tick what you've already got ready: each group's number says how many are done. ✕ removes an item and “Something else…” adds your own to the group. “Untick everything” leaves it ready for the next trip. If you change vehicle or route, “Add missing suggestions” brings in the new ones (those you removed by hand come back too). It's saved on the phone, goes in the backup and syncs with another phone.",
+  "hq.papeles.mascotas.t": "Travelling with a dog, cat or ferret",
+  "hq.papeles.mascotas.what": "If you travel with an animal, it tells you what the countries on your route require: in the EU, microchip, rabies vaccination and European passport; to return to the EU, whether the rabies antibody test is needed (from Morocco, Tunisia, Turkey and others, yes: it is done months before leaving) or the health certificate is enough; in the US, the CDC (Centers for Disease Control) rules. With the official source of each rule.",
+  "hq.papeles.mascotas.use": "Tick «I travel with a dog, cat or ferret». Red notices must be done before leaving. The countries come from the active scenario's route. Always confirm with your vet.",
   "hq.presupuesto.cifras.t": "Totals and categories",
   "hq.presupuesto.cifras.what": "At the top, the likely budget, per person, per day and per km, split into recurring (fuel, tolls, living, maintenance, general) and one-off. Below, the cost of each category under three scenarios (optimistic, likely and unfavourable) and the total.",
   "hq.presupuesto.cifras.use": "It changes with the scenario, the vehicle and the parameters below; the assumptions are adjusted just below the table.",
@@ -2809,6 +2812,7 @@
   "help.papeles.step.4": "Below, in “Packing”, tick what you already have: the list starts with suggestions for your vehicle and your route, and you remove or add whatever you like.",
   "help.papeles.tip.1": "Many countries require a passport valid for 6 months on entry: the margin is counted from the end of the trip.",
   "help.papeles.tip.2": "Document photos go into the backup “with photos”.",
+  "help.papeles.tip.3": "With a pet: tick «I travel with a dog, cat or ferret» in Paperwork to see what each country on the route requires and, above all, whether returning to the EU needs the rabies antibody test, which is done months before leaving.",
   "help.mantenimiento.what": "Maintenance reminders by kilometres for the active vehicle, with the Iveco manual's schedule and the spare parts for each task. It tells you what's due before leaving and at what km of the trip. Below, “Spares and workshops”: Iveco dealers, truck workshops and spare parts shops in each country, with their source.",
   "help.mantenimiento.step.1": "Log today's odometer reading.",
   "help.mantenimiento.step.2": "For each task, enter at what km (and date) it was last done.",
@@ -2966,5 +2970,12 @@
   "land.rule.ask": "Managed by a state, a municipality or another body with its own rules: ask or check its rules.",
   "land.rule.closed": "Not open to the public: do not enter or sleep there.",
   "land.rule.mil": "No entry or stay.",
-  "land.rule.none": "OpenStreetMap marks no protected area here: the general rules of the country and municipality apply, and the land may be private."
+  "land.rule.none": "OpenStreetMap marks no protected area here: the general rules of the country and municipality apply, and the land may be private.",
+  "pet.title": "Travelling with a dog, cat or ferret",
+  "pet.with": "I travel with a dog, cat or ferret",
+  "pet.eu": "In the EU: microchip, rabies vaccination (the first at 12 weeks or older and a 21-day wait before travelling) and European pet passport.",
+  "pet.titer": "To return to the EU from {list}: EU animal health certificate from an official vet (no more than 10 days before arrival) and rabies antibody test: the sample 30 days or more after the vaccination, then a 3-month wait before travelling. Do it before leaving home.",
+  "pet.listed": "From {list} you return to the EU without an antibody test, with the EU animal health certificate.",
+  "pet.us": "Dogs to the US: 6 months or older, microchip and the CDC Dog Import Form receipt (free, one per dog). If the dog has been in a high-risk rabies country, more is required.",
+  "pet.entry": "Entering {list}: each country has its own rules for animals; confirm them with its embassy or official veterinary service before leaving."
 }
