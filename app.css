@@ -160,6 +160,8 @@ ul.dense{padding-left:18px;margin:4px 0}ul.dense li{margin:3px 0}
 .mgrid{display:grid;grid-template-columns:7.5em 1fr;gap:4px 8px;align-items:end}
 .mgrid>div:nth-child(2){grid-column:1/-1;grid-row:2}
 .mgrid input,.mgrid select{width:100%}
+.retgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;align-items:end}
+.retgrid input{width:100%;min-width:0}.retgrid .wide{grid-column:1/-1}
 .svc{font-size:11px;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:0 4px;flex:none}
 /* Móvil: cabecera en una sola línea (la conexión pasa a ser un punto verde o rojo) y campos que llenan la fila */
 @media(max-width:600px){
