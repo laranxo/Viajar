@@ -73,7 +73,7 @@ export function view() {
   <div class="card row">${field('orsKey', t('set.ors'), st.orsKey, 'text', [], `data-ch="orsKey" placeholder="${t('set.orsPh')}"`)}
     ${field('mapsUrl', t('set.mapsUrl'), st.mapsUrl, 'url', [], `data-ch="mapsUrl" placeholder="${MAPS_URL}"`)}
     ${field('reliefUrl', t('set.reliefUrl'), st.reliefUrl, 'url', [], `data-ch="reliefUrl" placeholder="${RELIEF_URL}"`)}</div>
-  <details class="card" id="conexiones"><summary>${t('set.net')} · ${netSummary()} ${hq('ajustes.conexiones')}</summary>
+  <details class="card" id="conexiones"><summary>${t('set.net')} <span class="nobr">${netSummary()} ${hq('ajustes.conexiones')}</span></summary>
     ${actionBar('', html`<button class="pri" data-act="probe">${t('set.probe')}</button>`)}${netTable()}</details>
   ${profilesBox()}
   ${syncBox()}
@@ -304,20 +304,26 @@ export async function after() {
   el.textContent = (kept ? t('set.kept') : t('set.notKept')) + (sp ? ' ' + t('set.space', {used: mb(sp.usage), free: mb(sp.free)}) : '');
 }
 
-/** Resumen para la cabecera plegada: cuántos servicios funcionan, cuántos van en ámbar (no afecta o límite) y cuántos fallan. */
+/**
+ * Resumen para la cabecera plegada: cuántos servicios funcionan, cuántos van en ámbar (no afecta o límite) y cuántos fallan,
+ * con puntos de color pequeños y sin el total (va en su title) para que quepa en la misma línea que el título en el móvil.
+ */
 function netSummary() {
   const keys = Object.keys(SERVICES), n = s => keys.filter(k => netState(S.live.net, k).state === s).length;
-  const ok = n('ok'), warn = n('warn'), bad = n('fail'), total = keys.length;
-  if (!ok && !warn && !bad) return t('set.netUntested');
-  return [`🟢 ${ok}`, warn && `🟡 ${warn}`, bad && `🔴 ${bad}`].filter(Boolean).join(' · ') + ' ' + t('set.netOf', {total});
+  const counts = {ok: n('ok'), warn: n('warn'), fail: n('fail')}, total = keys.length;
+  if (!counts.ok && !counts.warn && !counts.fail) return html`<span class="netsum">${t('set.netUntested')}</span>`;
+  return html`<span class="netsum" title="${t('set.netOf', {total})}">${Object.entries(counts).filter(([s, c]) => s === 'ok' || c).map(([s, c]) => html`<span><span class="dot ${s}"></span>${c}</span>`)}</span>`;
 }
 
-/** Último acierto y último fallo de cada servicio en línea, para saber qué funciona en este móvil. */
+/**
+ * Último acierto y último fallo de cada servicio en línea, para saber qué funciona en este móvil.
+ * En el móvil cada servicio ocupa su título y una sola línea: punto de color y estado, y las dos fechas, en números, con etiqueta corta.
+ */
 function netTable() {
-  const N = S.live.net || {}, when = t => t ? fdate(t, 'when') : '—';
-  return html`<div class="scroll"><table class="stack"><thead><tr><th>${t('set.nt.service')}</th><th>${t('set.nt.state')}</th><th>${t('set.nt.okAt')}</th><th>${t('set.nt.failAt')}</th><th>${t('set.nt.why')}</th></tr></thead><tbody>
+  const N = S.live.net || {}, when = t => t ? fdate(t, 'whenNum') : '—', okL = t('set.nt.okShort'), failL = t('set.nt.failShort');
+  return html`<div class="scroll"><table class="stack net"><thead><tr><th>${t('set.nt.service')}</th><th>${t('set.nt.state')}</th><th>${t('set.nt.okAt')}</th><th>${t('set.nt.failAt')}</th><th>${t('set.nt.why')}</th></tr></thead><tbody>
   ${Object.entries(SERVICES).map(([k, name]) => { const o = N[k], {state, why} = netState(N, k);
-    return html`<tr><td>${name}</td><td>${{none: t('set.ns.none'), ok: t('set.ns.ok'), warn: t('set.ns.warn'), fail: t('set.ns.fail')}[state]}</td><td>${when(o?.okAt)}</td><td>${when(o?.failAt)}</td><td class="wide small">${why}</td></tr>`; })}
+    return html`<tr><td>${name}</td><td class="nst"><span class="dot ${state}"></span>${{none: t('set.ns.none'), ok: t('set.ns.ok'), warn: t('set.ns.warn'), fail: t('set.ns.fail')}[state]}</td><td data-l="${okL}">${when(o?.okAt)}</td><td data-l="${failL}">${when(o?.failAt)}</td><td class="wide small">${why}</td></tr>`; })}
   </tbody></table></div>`;
 }
 

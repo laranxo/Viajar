@@ -136,7 +136,8 @@ details.task.bad .tl{color:var(--bad);font-weight:600}details.task.warn .tl{colo
 details.task[open]{padding-bottom:8px}
 ul.checks li.pk{display:flex;align-items:center;gap:8px;padding:4px 0}ul.checks li.pk label{flex:1;color:var(--ink);font-size:14px;margin:0}details.task.ok .tl{color:var(--ok);font-weight:600}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--mut)}
-.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}.dot.ok{background:var(--ok)}
+/* .dot.warn sin el recuadro de los avisos .warn */
+.dot.bad,.dot.fail{background:var(--bad)}.dot.warn{background:var(--warn);padding:0;margin:0;border:0;box-shadow:none}.dot.ok{background:var(--ok)}
 ul.dense{padding-left:18px;margin:4px 0}ul.dense li{margin:3px 0}
 /* Móvil: aprovechar la pantalla (márgenes, títulos y tarjetas más compactos sin bajar de 40 px los toques) */
 @media(max-width:600px){
@@ -184,6 +185,17 @@ table.cmp .btns{justify-content:flex-end}table.cmp .btns>button{flex:0 0 auto}
   .stack td:first-child,.stack td.wide{grid-column:1/-1}
   .stack td:first-child{padding-inline-start:0;font-weight:600}
   .stack td:first-child::before{content:none}
+}
+/* Ajustes › Estado de las conexiones: punto de color pequeño en la tabla y en el resumen del título; en el móvil, estado y fechas de cada servicio en una sola línea */
+.net .dot{display:inline-block;width:8px;height:8px;margin-inline-end:5px}
+.netsum{display:inline-flex;align-items:center;gap:6px;margin-inline-start:4px;font-size:13px;white-space:nowrap}.netsum .dot{display:inline-block;width:7px;height:7px;margin-inline-end:3px}
+@media(max-width:600px){
+  .stack.net tr{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}
+  .stack.net td{padding-inline-start:0;white-space:nowrap;font-size:12px}
+  .stack.net td::before{float:none;width:auto;margin:0;margin-inline-end:4px;font-size:11px}
+  .stack.net td:first-child,.stack.net td.wide{flex-basis:100%;white-space:normal}
+  .stack.net td:first-child{font-size:13px}
+  .stack.net td.nst::before{content:none}
 }
 @media(max-width:600px){.stack td:first-child:has(>.tt){display:flex;align-items:center;justify-content:space-between;gap:8px}}
 .tt{margin-right:8px}

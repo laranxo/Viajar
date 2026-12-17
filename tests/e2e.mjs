@@ -453,6 +453,43 @@ try {
     }
   });
 
+  await ok('ajustes: en el móvil, el estado y las dos fechas de cada conexión caben en una línea, y el título con su resumen (412 y 360 px, en los 4 idiomas)', async () => {
+    // pedido por Manu 2026-12-17: «Estado», «Último bien» y «Último fallo» ocupaban dos líneas por servicio, y el resumen 🟢🟡🔴 del título bajaba de línea
+    for (const locale of ['es-ES', 'en-GB', 'fr-FR', 'de-DE']) {
+      const ctx = await browser.newContext({viewport: {width: 412, height: 915}, serviceWorkers: 'block', locale});
+      const p = await ctx.newPage();
+      await p.route(u => !u.href.startsWith(URL0), r => r.abort());
+      p.on('pageerror', e => errors.push(e.message));
+      await p.addInitScript(() => new MutationObserver(() => document.querySelectorAll('main .fold-h:not(.fold-open) > .fold-b').forEach(b => b.click())).observe(document, {childList: true, subtree: true}));
+      await p.goto(URL0 + '#ajustes'); await p.waitForTimeout(400);
+      // el peor caso: con acierto y fallo (fechas en las dos celdas) y los cuatro estados: funciona, aviso, falla y sin probar
+      await p.evaluate(async () => {
+        const [{S}, {logNet, SERVICES}, {render}] = await Promise.all([import('./js/model.js'), import('./js/netlog.js'), import('./js/events.js')]);
+        Object.keys(SERVICES).slice(0, -1).forEach((k, i) => { logNet(S.live, k, true); logNet(S.live, k, false, i % 2 ? 'HTTP 500 (x.org)' : 'HTTP 429 (x.org)'); if (i % 3 === 0) logNet(S.live, k, true); });
+        render();
+      });
+      await p.waitForTimeout(300);
+      const states = await p.$$eval('table.net td.nst .dot', d => [...new Set(d.map(x => x.className))].sort());
+      assert.deepEqual(states, ['dot fail', 'dot none', 'dot ok', 'dot warn'], locale);
+      for (const width of [412, 360]) {
+        await p.setViewportSize({width, height: 915}); await p.waitForTimeout(150);
+        const broken = await p.$$eval('table.net tbody tr', rows => rows.map(r => {
+          const tops = [...r.cells].slice(1, 4).map(c => { const b = c.getBoundingClientRect(); return Math.round((b.top + b.bottom) / 2); });
+          return Math.max(...tops) - Math.min(...tops) > 3 ? r.cells[0].textContent : '';
+        }).filter(Boolean));
+        assert.deepEqual(broken, [], `${locale} ${width} px`);
+        // el título del bloque, con el resumen de puntos de color y el «?», también en una línea
+        const sum = await p.$eval('#conexiones > summary', x => ({h: x.getBoundingClientRect().height, lh: parseFloat(getComputedStyle(x).lineHeight) || 24, dots: x.querySelectorAll('.netsum .dot').length}));
+        assert.equal(sum.dots, 3, `${locale}: tres puntos`);
+        assert.ok(sum.h < sum.lh * 1.6, `${locale} ${width} px: título en ${sum.h} px`);
+        const dot = await p.$eval('table.net td.nst .dot', d => d.getBoundingClientRect().width);
+        assert.ok(dot <= 8, `punto de ${dot} px`);
+      }
+      await ctx.close();
+    }
+    assert.deepEqual(errors, []);
+  });
+
   await ok('novedades: Acerca de enseña CHANGELOG.md de la versión en uso, sin «(PR n)»', async () => {
     await go('ajustes');
     await page.click('[data-act=appNews]');
