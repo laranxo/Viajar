@@ -49,7 +49,6 @@ STATIONS = [
     ("C_LAX", "Los Ángeles", "US", 34.05, -118.24, "Los Angeles"),
     ("C_SFO", "San Francisco", "US", 37.77, -122.42, "San Francisco"),
     ("C_SEA", "Seattle", "US", 47.61, -122.33, "Seattle"),
-    ("C_SLC", "Salt Lake City", "US", 40.76, -111.89, "Climate of Salt Lake City"),
     ("C_DEN", "Denver", "US", 39.74, -104.99, "Denver"),
     ("C_RAP", "Rapid City (Black Hills)", "US", 44.08, -103.23, "Rapid City, South Dakota"),
     ("C_ANC", "Anchorage", "US", 61.22, -149.90, "Anchorage, Alaska"),
