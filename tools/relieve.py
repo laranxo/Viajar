@@ -111,7 +111,7 @@ def zone(code, info, cfg, sheets, cache, out, work):
 def main():
     maps, cfg = (json.loads((ROOT / f'tools/{f}.json').read_text()) for f in ('mapas', 'relieve'))
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--zones', help='zonas separadas por comas (por defecto, todas)')
+    ap.add_argument('--zones', help='zonas separadas por comas; vale el principio del nombre (US- = todas las de EE. UU.; por defecto, todas)')
     ap.add_argument('--out', default='relieve')
     ap.add_argument('--cache', default='/tmp/dem')
     a = ap.parse_args()
@@ -122,7 +122,10 @@ def main():
     if not lst.exists():
         fetch(DEM + 'tileList.txt', lst)
     sheets = set(lst.read_text().split())
-    zones = maps['countries'] if not a.zones else {k: maps['countries'][k] for k in a.zones.split(',')}
+    pre = tuple(a.zones.split(',')) if a.zones else ('',)
+    zones = {k: v for k, v in maps['countries'].items() if k.startswith(pre)}
+    if not zones:
+        sys.exit(f'Ninguna zona empieza por {a.zones}')
     index = {}
     for code, info in zones.items():
         item = zone(code, info, cfg, sheets, cache, out, work)

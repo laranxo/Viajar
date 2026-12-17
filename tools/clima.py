@@ -92,6 +92,9 @@ def weather_box(title, depth=0):
     box = box[:j] if j > 0 else box
     num = lambda k: (m := re.search(r'\|\s*' + k + r'\s*=\s*([−-]?[\d.]+)', box)) and float(m.group(1).replace('−', '-'))
     tmax, tmin = [num(f'{m} high C') for m in MONTHS], [num(f'{m} low C') for m in MONTHS]
+    if None in tmax or None in tmin:  # las tablas de EE. UU. van en °F (la plantilla calcula los °C al mostrarla)
+        f2c = lambda f: None if f is None else round((f - 32) * 5 / 9, 1)
+        tmax, tmin = [f2c(num(f'{m} high F')) for m in MONTHS], [f2c(num(f'{m} low F')) for m in MONTHS]
     if None in tmax or None in tmin:
         return None
     loc = (re.search(r'\|\s*location\s*=\s*(.*)', box) or [None, ''])[1].strip()

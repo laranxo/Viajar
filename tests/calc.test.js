@@ -591,9 +591,10 @@ test('mapas: cada zona cabe en el móvil, tiene país conocido y la suma cabe en
     const [w, s, e, n] = z.bbox;
     assert.ok(w < e && s < n && w >= -180 && e <= 180 && s >= -90 && n <= 90, `${k}: bbox mal ordenado (oeste,sur,este,norte)`);
   }
-  // Los mapas van a Hugging Face (desde PR 17), no a GitHub Pages: el límite real es el tiempo del workflow (timeout-minutes)
+  // Los mapas van a Hugging Face (desde PR 17), no a GitHub Pages: el límite real es el tiempo del workflow (timeout-minutes).
+  // Medido el 17-12-2026: las 21 primeras zonas de EE. UU. (hasta 90 MB, unos 1.600 MB) se recortaron en 5 minutos de 120.
   const total = zones.reduce((a, [, z]) => a + (z.maxMB ?? cfg.maxMB), 0);
-  assert.ok(total <= 3000, `${total} MB de mapas`);
+  assert.ok(total <= 6000, `${total} MB de mapas`);
 });
 
 test('Balcanes y Turquía: los datos dudosos avisan con «Dato dudoso»', () => {

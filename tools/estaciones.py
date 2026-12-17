@@ -1,5 +1,5 @@
 """Estaciones climáticas añadidas para planificar desde casa (pedido por Manu 2026-12-13): Península, Francia y Andorra,
-y más puntos del Magreb, Libia y Egipto donde la estación más cercana quedaba lejos.
+más puntos del Magreb, Libia y Egipto donde la estación más cercana quedaba lejos, y Estados Unidos (2026-12-17).
 
 Máximas y mínimas: tabla «Climate data» de Wikipedia de cada ciudad (tools/clima.py las lee en GitHub Actions, porque
 el contenedor de Claude no llega a Wikipedia). Lluvia, viento, sol y punto de rocío: NASA POWER, como el resto.
@@ -35,4 +35,22 @@ STATIONS = [
     ("C_BEN", "Bengasi", "LY", 32.12, 20.07, "Benghazi"),
     ("C_CAI", "El Cairo", "EG", 30.04, 31.24, "Cairo"),
     ("C_ASW", "Asuán", "EG", 24.09, 32.90, "Aswan"),
+    ("C_BWI", "Baltimore", "US", 39.29, -76.61, "Baltimore"),
+    ("C_NYC", "Nueva York", "US", 40.78, -73.97, "Template:New York City weatherbox"),
+    ("C_CHI", "Chicago", "US", 41.88, -87.63, "Chicago"),
+    ("C_BNA", "Nashville", "US", 36.16, -86.78, "Nashville, Tennessee"),
+    ("C_MIA", "Miami", "US", 25.76, -80.19, "Miami"),
+    ("C_MSY", "Nueva Orleans", "US", 29.95, -90.07, "New Orleans"),
+    ("C_SAT", "San Antonio", "US", 29.42, -98.49, "San Antonio"),
+    ("C_ELP", "El Paso", "US", 31.76, -106.49, "El Paso, Texas"),
+    ("C_ABQ", "Albuquerque", "US", 35.08, -106.65, "Albuquerque, New Mexico"),
+    ("C_FLG", "Flagstaff (Gran Cañón)", "US", 35.20, -111.65, "Flagstaff, Arizona"),
+    ("C_LAS", "Las Vegas", "US", 36.17, -115.14, "Las Vegas"),
+    ("C_LAX", "Los Ángeles", "US", 34.05, -118.24, "Los Angeles"),
+    ("C_SFO", "San Francisco", "US", 37.77, -122.42, "San Francisco"),
+    ("C_SEA", "Seattle", "US", 47.61, -122.33, "Seattle"),
+    ("C_DEN", "Denver", "US", 39.74, -104.99, "Denver"),
+    ("C_RAP", "Rapid City (Black Hills)", "US", 44.08, -103.23, "Rapid City, South Dakota"),
+    ("C_ANC", "Anchorage", "US", 61.22, -149.90, "Anchorage, Alaska"),
+    ("C_FAI", "Fairbanks", "US", 64.84, -147.72, "Fairbanks, Alaska"),
 ]
