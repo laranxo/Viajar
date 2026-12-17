@@ -2,7 +2,7 @@
 // No importa model.js (lo usa model.js): recibe el objeto donde guardar (S.live).
 import {t, labels} from './i18n.js';
 
-export const SERVICES = labels('net', ['db', 'fx', 'fxday', 'km', 'fuel', 'shops', 'sites', 'meteo', 'reliefAlt', 'relief', 'dust', 'search', 'tiles', 'maps', 'shade']); // i18n: claves net.*
+export const SERVICES = labels('net', ['db', 'fx', 'fxday', 'km', 'fuel', 'shops', 'sites', 'meteo', 'reliefAlt', 'relief', 'dust', 'alerts', 'alertsCa', 'fires', 'search', 'tiles', 'maps', 'shade']); // i18n: claves net.*
 
 /** Servicios que solo son el respaldo de otro: respaldo → principal. */
 export const BACKUP = {relief: 'reliefAlt'};
