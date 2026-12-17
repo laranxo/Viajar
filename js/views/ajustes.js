@@ -199,9 +199,10 @@ function privacyBox() {
 }
 on('change', 'statsOn', el => { setStatsOn(el.checked); markNoteSeen(); if (el.checked) sendStats(); render(); });
 
-/** Línea de la primera vez en el Panel: la app cuenta de forma anónima. Solo si el contador está en marcha en este móvil. */
-export function statsNote(name) {
-  if (name !== 'panel' || noteSeen() || !counting()) return '';
+/** Línea de la primera vez en el Panel: la app cuenta de forma anónima. Solo si el contador está en marcha en este móvil
+ *  (host: el de la página, como en sendStats). */
+export function statsNote(name, host) {
+  if (name !== 'panel' || noteSeen() || !counting(host)) return '';
   return html`<div class="card welcome"><p>📊 ${t('set.statsNote')}</p>
     <div class="row"><button class="pri sm" data-act="statsSeen">${t('app.notice.ok')}</button><button class="sm" data-act="statsMore">${t('set.privacy')}</button></div></div>`;
 }

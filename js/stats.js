@@ -28,8 +28,8 @@ export const privacySignal = () => globalThis.navigator?.doNotTrack === '1' || g
 /** Interruptor «Enviar estadísticas anónimas» de este móvil (encendido de serie). */
 export const statsOn = () => read().off !== true;
 export const setStatsOn = on => change(o => { if (on) delete o.off; else o.off = true; });
-/** true si este móvil cuenta: interruptor encendido, sin DNT/GPC, con código y fuera de pruebas. */
-export const counting = () => statsOn() && !privacySignal() && !!statsCode() && !LOCAL.test(globalThis.location?.hostname ?? '');
+/** true si este móvil cuenta: interruptor encendido, sin DNT/GPC, con código y fuera de pruebas (host: el de la página). */
+export const counting = (host = globalThis.location?.hostname ?? '') => statsOn() && !privacySignal() && !!statsCode() && !LOCAL.test(host);
 
 /** Aviso de la primera vez («la app cuenta de forma anónima…»): si ya se vio. */
 export const noteSeen = () => !!read().seen;
@@ -68,9 +68,10 @@ async function ping(event) {
 }
 
 let busy = false;
-/** Envía los avisos que toquen (al abrir la app, al volver a ella y al recuperar la conexión). Nunca falla. */
-export async function sendStats() {
-  if (busy || !counting() || globalThis.navigator?.onLine === false) return;
+/** Envía los avisos que toquen (al abrir la app, al volver a ella y al recuperar la conexión). Nunca falla.
+ *  host: el de la página; las pruebas en el navegador (localhost) pasan el de la web publicada. */
+export async function sendStats(host) {
+  if (busy || !counting(host) || globalThis.navigator?.onLine === false) return;
   busy = true;
   try {
     const now = periods(), ctx = {installed: isInstalled(), version: VERSION, lang: getLang()};
@@ -83,8 +84,9 @@ export async function sendStats() {
 
 /** Empieza a contar: ahora, al volver a la app y al recuperar la conexión; y avisa una vez al instalarla (Android). */
 export function initStats() {
-  sendStats();
-  addEventListener('online', sendStats);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sendStats(); });
+  const send = () => sendStats();
+  send();
+  addEventListener('online', send);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') send(); });
   addEventListener('appinstalled', () => { if (counting()) ping('instalada'); });
 }

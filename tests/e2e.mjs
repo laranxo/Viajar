@@ -61,6 +61,9 @@ console.log('Navegador:', ENGINE, browser.version());
 const page = await browser.newPage({viewport: {width: 400, height: 850}, serviceWorkers: 'block', locale: 'es-ES'});
 // sin red exterior: las pruebas no dependen de servicios de terceros (WebKit también pasa por aquí las blob: de las fotos)
 await page.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0) && u.protocol !== 'blob:', r => r.abort());
+// contador anónimo (js/stats.js): sus avisos se apuntan aquí y no salen (en localhost no debe enviarse ninguno)
+const gc = [];
+await page.route('https://*.goatcounter.com/**', r => { gc.push(r.request()); return r.fulfill({status: 200, contentType: 'image/gif', body: ''}); });
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 const go = async hash => { await page.goto(URL0 + '#' + hash); await page.waitForTimeout(500); };
@@ -1661,6 +1664,41 @@ try {
       await ctx.close();
     }
     assert.deepEqual(bad, []);
+  });
+  await ok('privacidad: el contador anónimo avisa una vez por periodo, sin cookies; la casilla lo apaga y en pruebas no envía nada', async () => {
+    assert.equal(gc.length, 0, 'en localhost, nada en todo el recorrido');
+    await go('ajustes');
+    assert.ok(await page.isVisible('#privacidad'));
+    assert.ok(await page.isChecked('[data-ch=statsOn]'), 'encendido de serie');
+    await page.click('main .hq[data-hq="ajustes.privacidad"]');
+    assert.match(await page.textContent('#helpPanel'), /GoatCounter/);
+    await page.keyboard.press('Escape');
+    const V = await page.evaluate(async () => (await import('./js/install.js')).VERSION);
+    const send = () => page.evaluate(async () => (await import('./js/stats.js')).sendStats('laranxo.github.io')); // como en la web publicada
+    const sent = () => gc.map(r => new URL(r.url()));
+    await page.evaluate(() => localStorage.removeItem('xo.stats'));
+    await send();
+    assert.deepEqual(sent().map(u => u.searchParams.get('p')), ['usuario-dia', 'abierta-navegador', `version-${V}`, 'idioma-es', 'usuario-semana', 'usuario-mes']);
+    assert.ok(sent().every(u => u.host === 'xeito-overland.goatcounter.com' && u.searchParams.get('e') === 'true'), 'código de la base, como evento');
+    for (const r of gc) assert.equal((await r.allHeaders()).cookie, undefined, 'sin cookies');
+    gc.length = 0; await send();
+    assert.equal(gc.length, 0, 'el mismo día no repite');
+    // la primera vez, el Panel lo cuenta en una línea (en la web publicada: aquí se simula con la misma función)
+    assert.match(await page.evaluate(async () => String((await import('./js/views/ajustes.js')).statsNote('panel', 'laranxo.github.io'))), /cuenta de forma anónima/);
+    assert.doesNotMatch(await page.textContent('#main'), /cuenta de forma anónima/, 'en localhost no sale');
+    // la casilla lo apaga: nada aunque toque avisar, y se recuerda al volver a abrir
+    await go('ajustes'); await page.uncheck('[data-ch=statsOn]'); await page.waitForTimeout(200);
+    await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('xo.stats')); delete o.sent; localStorage.setItem('xo.stats', JSON.stringify(o)); });
+    await send();
+    assert.equal(gc.length, 0);
+    await page.reload(); await page.waitForTimeout(800); await go('ajustes');
+    assert.equal(await page.isChecked('[data-ch=statsOn]'), false);
+    await page.check('[data-ch=statsOn]'); await page.waitForTimeout(300);
+    assert.equal(gc.length, 0, 'en localhost, ni al volver a encenderla');
+    await send();
+    assert.equal(gc.length, 6, 'encendida, vuelve a contar');
+    gc.length = 0;
+    await page.evaluate(() => localStorage.removeItem('xo.stats'));
   });
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {
