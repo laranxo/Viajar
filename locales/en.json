@@ -2432,7 +2432,7 @@
   "hq.datos.notas.what": "Warnings from the database about the data.",
   "hq.datos.notas.use": "Read them once.",
   "hq.ajustes.apariencia.t": "Language and appearance",
-  "hq.ajustes.apariencia.what": "The app's language (Spanish, English or French; by default, the phone's). Light mode, dark mode or same as the phone's system. With a supporter code, other colour schemes also appear.",
+  "hq.ajustes.apariencia.what": "The app's language (Spanish, English, French or German; by default, the phone's). Light mode, dark mode or same as the phone's system. With a supporter code, other colour schemes also appear.",
   "hq.ajustes.apariencia.use": "Choose the language from the list and tap a mode; it's saved on this phone. Country data (notes, formalities, sources, workshops, ferries) is translated too; figures and links are the originals. A data item that has just changed shows in Spanish until it's translated. If a translation isn't right, report it with “Suggest or report” › 🌐 Translation.",
   "hq.ajustes.menu.t": "Menu",
   "hq.ajustes.menu.what": "Which screens appear in the menu. The profiles tick the boxes all at once: Show everything (all screens and all blocks), Planning at home (route, budget, vehicle and countries), On a trip (map, Today, On the road, log, borders, paperwork, expenses and maintenance) and Expenses only (Today, Expenses, Log and Budget). Dashboard, Settings, Guide and Help are always there.",
