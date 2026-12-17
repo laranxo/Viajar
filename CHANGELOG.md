@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.193.0 · 2026-12-17
+- La app en italiano: elígelo en Ajustes › Idioma y apariencia (o sale solo si el móvil está en italiano). Toda la app, la ayuda y los datos de los países (notas, trámites, fuentes, talleres y ferris) están traducidos; el importador de gastos reconoce también las columnas en italiano. (PR 123)
+
 ## 2.192.0 · 2026-12-17
 - Países: Canadá y México, con su ficha completa y fuente en cada dato: entrada con pasaporte español (eTA de Canadá; en México hasta 180 días y derecho de no inmigrante), importación temporal del vehículo (en México, el permiso de Banjercito con su depósito; si pasa de 3,5 t solo en la frontera), seguro (la Carta Verde no vale; en México, seguro mexicano), gasóleo y gasolina, peajes, comida, camping, acampada libre, pase de parques de Canadá y seguridad del Ministerio de Exteriores. Sin red Iveco confirmada: sale con «Dato dudoso». (PR 121)
 - Dos rutas base nuevas: Canadá de costa a costa desde Halifax (adonde llega el barco Ro-Ro) hasta Vancouver por el Yukón, y México desde Los Ángeles por Baja California, el ferri La Paz–Mazatlán (con precio de 2026), las ciudades coloniales y el Yucatán, sin pasar por las zonas que Exteriores pide evitar. (PR 121)

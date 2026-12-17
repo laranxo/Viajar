@@ -529,6 +529,18 @@ test('importar: cabeceras en alemán y forma de pago en alemán', () => {
   assert.equal(toEntries(K.rows, K.map, ctx).entries[0].kind, 'ingreso', '«Art: Einnahme» es ingreso');
 });
 
+test('importar: cabeceras en italiano y forma de pago en italiano', () => {
+  const P = prepare(parseCsv('Data;Importo;Valuta;Categoria;Paese;Città;Nota;Metodo di pagamento\n01/03/2025;12,50;EUR;Cibo;Marocco;Fès;Pane;Contanti\n02/03/2025;30;EUR;Cibo;;;;Carta\n03/03/2025;5;EUR;Cibo;;;;Bonifico\n04/03/2025;5;EUR;Cibo;;;;Satispay\n'));
+  assert.deepEqual(P.map, {date: 0, amount: 1, cur: 2, cat: 3, country: 4, city: 5, notes: 6, pay: 7});
+  const ctx = {countries: db.countries, cats: {}, income: {}, defCur: 'EUR'};
+  const {entries} = toEntries(P.rows, P.map, ctx);
+  assert.deepEqual(entries.map(e => e.pay), ['efectivo', 'tarjeta', 'transferencia', 'otro']);
+  assert.equal(entries[0].date, '2025-03-01');
+  assert.equal(entries[0].amount, 12.5);
+  const K = prepare(parseCsv('Data;Spesa;Tipo\n2025-03-05;900;Entrata\n'));
+  assert.equal(toEntries(K.rows, K.map, ctx).entries[0].kind, 'ingreso', '«Tipo: Entrata» es ingreso');
+});
+
 test('importar: lee un .xlsx (el que escribe la propia app) con textos y números', async () => {
   const zip = xlsx([{name: 'Gastos', rows: [['Fecha', 'Importe', 'País'], ['2025-02-01', 12.5, 'Túnez & co']]}]);
   const rows = await readXlsx(zip);
