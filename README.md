@@ -2,7 +2,7 @@
 
 App web instalable (PWA) para planificar viajes overland con el Xeito (Iveco Eurocargo 4x4) u otro vehículo: rutas, combustible y repostajes, presupuesto completo, escenarios comparados y gastos reales. Funciona sin conexión en Android y en iPhone una vez instalada.
 
-Zonas: España, Portugal, Andorra y Francia (gasóleo, moneda y mapas sin conexión), Norte de África (Marruecos, Mauritania, Argelia, Túnez, Libia, Egipto), Italia, los Balcanes (Eslovenia, Croacia, Bosnia y Herzegovina, Serbia, Montenegro, Kosovo, Albania, Macedonia del Norte, Bulgaria, Grecia) y Turquía, con ferris desde España, Francia e Italia.
+Zonas: España, Portugal, Andorra y Francia (gasóleo, moneda y mapas sin conexión), Norte de África (Marruecos, Mauritania, Argelia, Túnez, Libia, Egipto), Italia, los Balcanes (Eslovenia, Croacia, Bosnia y Herzegovina, Serbia, Montenegro, Kosovo, Albania, Macedonia del Norte, Bulgaria, Grecia) y Turquía, con ferris desde España, Francia e Italia, y Estados Unidos (se llega en barco Ro-Ro desde el norte de Europa).
 
 ## Instalar en Android
 
