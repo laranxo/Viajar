@@ -31,6 +31,7 @@ export const DATE = {
   weekday: {weekday: 'short', day: 'numeric', month: 'short'}, // sáb, 13 dic
   month: {month: 'short', year: 'numeric'}, // dic 2026
   when: {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}, // 13 dic, 18:30
+  whenNum: {day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}, // 13/12, 18:30, sin a. m./p. m. (tablas estrechas)
   stamp: {dateStyle: 'short', timeStyle: 'short'}, // 13/12/26, 18:30
   full: {day: 'numeric', month: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit'}, // 13/12/2026, 18:30:05
   time: {hour: '2-digit', minute: '2-digit'}, // 18:30

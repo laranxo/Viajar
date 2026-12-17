@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.191.0 · 2026-12-17
+- Ajustes › Estado de las conexiones: en el móvil, el título con su resumen de colores y el estado y las fechas de cada servicio caben en una sola línea, con puntos de color más pequeños, fechas en números y etiquetas cortas («Bien» y «Fallo»). (PR 117)
+
 ## 2.190.0 · 2026-12-17
 - Mapa ligero sin conexión: ya está Andorra, con sus carreteras principales y poblaciones de OpenStreetMap (Natural Earth no tiene ninguna carretera suya). La lista y el mapa dicen su fuente y licencia (ODbL). (PR 118)
 
