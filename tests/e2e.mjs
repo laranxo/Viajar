@@ -1136,6 +1136,29 @@ try {
     await page.unroute('https://api.open-meteo.com/**'); await page.unroute(/api\.weather\.(gov|gc\.ca)|services3\.arcgis\.com/); await page.unroute('https://huggingface.co/datasets/Laranxo/viajar-avisos/**');
   });
 
+  await ok('unidades imperiales: Ajustes › Unidades cambia lo que se ve (mi, gal, ft, °F) en pantallas, ayuda y escala del mapa; los campos siguen en métrico', async () => {
+    await go('ajustes');
+    await page.selectOption('select[data-s=units]', 'imperial'); await page.waitForTimeout(400);
+    await go('enruta');
+    const main = await page.textContent('main');
+    assert.match(main, /\d mi\b/); assert.match(main, /autonomía con \d+ gal/);
+    assert.doesNotMatch(main, /\d km\b/, 'ninguna distancia en km');
+    await page.click('main [data-hq="enruta.viento"]'); await page.waitForTimeout(300);
+    const help = await page.textContent('#helpPanel');
+    assert.match(help, /más de 16 mi/); assert.doesNotMatch(help, /\d km\b/, 'la ayuda también');
+    await page.keyboard.press('Escape');
+    await go('panel');
+    assert.match(await page.textContent('main'), /\d+(,\d)? mpg/);
+    await go('vehiculo');
+    assert.match(await page.textContent('main'), /\d+(,\d)? ft/);
+    assert.equal(await page.inputValue('input[data-ch=tanks]'), '300 + 100 + 100', 'los depósitos se escriben en litros');
+    await go('mapa'); await page.waitForTimeout(800);
+    assert.match(await page.textContent('.leaflet-control-scale'), /mi|ft/);
+    await go('ajustes'); await page.selectOption('select[data-s=units]', 'metric'); await page.waitForTimeout(400);
+    await go('enruta');
+    assert.match(await page.textContent('main'), /\d km\b/);
+  });
+
   await ok('plan de regreso: se manda con zona, matrícula, posición y hora; cuenta las horas y «Estoy bien» lo cierra', async () => {
     await go('enruta');
     await page.evaluate(() => { navigator.share = async d => { window.__ret = d.text; }; navigator.geolocation.getCurrentPosition = ok => ok({coords: {latitude: 31.1, longitude: -4.01}}); });

@@ -53,7 +53,8 @@ export function view() {
   return html`<h1>${t('set.title')}</h1>
   <h2>${t('set.look')} ${hq('ajustes.apariencia')}</h2>
   <div class="card look">
-    <div class="row">${field('lang', t('set.lang'), chosenLang(), 'select', langOptions(), 'data-ch="lang"')}</div>
+    <div class="row">${field('lang', t('set.lang'), chosenLang(), 'select', langOptions(), 'data-ch="lang"')}
+      ${field('units', t('set.units'), st.units || 'metric', 'select', [['metric', t('set.unitsMetric')], ['imperial', t('set.unitsImperial')]], 'data-s="units" data-ch="setting"')}</div>
     ${segField(t('set.mode'), THEMES.map(x => html`<button data-act="theme" data-v="${x.id}" aria-pressed="${x.id === getTheme()}">${x.label}</button>`))}
     ${colorsSeg()}
   </div>
