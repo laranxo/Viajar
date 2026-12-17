@@ -8,6 +8,12 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.189.0 · 2026-12-17
+- Países: Canadá y México, con su ficha completa y fuente en cada dato: entrada con pasaporte español (eTA de Canadá; en México hasta 180 días y derecho de no inmigrante), importación temporal del vehículo (en México, el permiso de Banjercito con su depósito; si pasa de 3,5 t solo en la frontera), seguro (la Carta Verde no vale; en México, seguro mexicano), gasóleo y gasolina, peajes, comida, camping, acampada libre, pase de parques de Canadá y seguridad del Ministerio de Exteriores. Sin red Iveco confirmada: sale con «Dato dudoso». (PR 121)
+- Dos rutas base nuevas: Canadá de costa a costa desde Halifax (adonde llega el barco Ro-Ro) hasta Vancouver por el Yukón, y México desde Los Ángeles por Baja California, el ferri La Paz–Mazatlán (con precio de 2026), las ciudades coloniales y el Yucatán, sin pasar por las zonas que Exteriores pide evitar. (PR 121)
+- 13 pasos fronterizos con Estados Unidos, temporada de invierno en Canadá y de huracanes en México, clima de 29 ciudades, teléfonos de emergencia de México (911 y 088) y enlace a los avisos del Servicio Meteorológico Nacional en En ruta. (PR 121)
+- Mapa detallado sin conexión: 15 zonas de Canadá y 9 de México (unos 1.000 MB en total, de 8 a 85 MB cada una), con relieve. Mapa ligero sin conexión: Canadá y México. (PR 121)
+
 ## 2.188.0 · 2026-12-17
 - En ruta, en todos los países: debajo del viento salen los incendios forestales a menos de 50 km de los próximos 300 km de ruta. En Europa, el norte de África y Turquía son los de los últimos 7 días de EFFIS (Copernicus), con fecha, lugar y hectáreas, en ámbar porque pueden estar apagados; en EE. UU. siguen los activos del NIFC. La franja solo cita las fuentes que usó. (PR 119)
 - Ajustes › Conexiones prueba también los incendios de EFFIS. (PR 119)
