@@ -9,9 +9,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.190.0 · 2026-12-17
-- Tres países nuevos: Reino Unido, Suiza y Austria, con sus datos y fuentes (combustible, ETA y pasaporte para el Reino Unido, aduana, seguro, viñetas, peajes, zonas de bajas emisiones de Londres, comida, camping, seguridad del MAEC, teléfonos de emergencia y talleres Iveco), pasos de frontera, mapa ligero sin conexión y mapas detallados y relieve por zonas. (PR 123)
-- Ferris al Reino Unido desde Santander, Bilbao, Caen y Calais, y el tren por el túnel del canal (LeShuttle, que lleva autocaravanas de hasta 4,2 m y 25 t). Dos rutas base nuevas: Reino Unido de Portsmouth a las Highlands, y Suiza y Austria de Barcelona a Viena. (PR 123)
-- Viñetas por días, 10 días, meses o año: el presupuesto elige la más barata para tu estancia (Austria, Suiza…). En Suiza, por encima de 3,5 t, suma la tasa de pesados por días; en Austria avisa de que se paga por km con la GO-Box. (PR 123)
+- Tres países nuevos: Reino Unido, Suiza y Austria, con sus datos y fuentes (combustible, ETA y pasaporte para el Reino Unido, aduana, seguro, viñetas, peajes, zonas de bajas emisiones de Londres, comida, camping, seguridad del MAEC, teléfonos de emergencia y talleres Iveco), pasos de frontera, mapa ligero sin conexión y mapas detallados y relieve por zonas. (PR 124)
+- Ferris al Reino Unido desde Santander, Bilbao, Caen y Calais, y el tren por el túnel del canal (LeShuttle, que lleva autocaravanas de hasta 4,2 m y 25 t). Dos rutas base nuevas: Reino Unido de Portsmouth a las Highlands, y Suiza y Austria de Barcelona a Viena. (PR 124)
+- Viñetas por días, 10 días, meses o año: el presupuesto elige la más barata para tu estancia (Austria, Suiza…). En Suiza, por encima de 3,5 t, suma la tasa de pesados por días; en Austria avisa de que se paga por km con la GO-Box. (PR 124)
 
 ## 2.189.0 · 2026-12-17
 - Ajustes › Unidades: métricas o imperiales de EE. UU. Con imperiales, la app enseña millas, galones, libras, pies, °F, mph y millas por galón en todas las pantallas, la ayuda y el mapa (también la escala). Los campos para escribir siguen en km, litros, metros y kg, como dicen sus etiquetas. (PR 120)
