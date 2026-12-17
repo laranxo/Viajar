@@ -549,14 +549,26 @@
       "maxzoom": 10,
       "maxMB": 55
     },
-    "US-PNO": {
-      "name": "EE. UU. Pacífico noroeste (Washington, Oregón; Seattle, Portland)",
+    "US-WA": {
+      "name": "Washington (Seattle, Olympic, Cascadas del norte)",
       "country": "US",
       "bbox": [
         -124.9,
+        45.5,
+        -116.9,
+        49.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-OR": {
+      "name": "Oregón (Portland, costa de Oregón, Crater Lake)",
+      "country": "US",
+      "bbox": [
+        -124.7,
         41.9,
         -116.4,
-        49.1
+        46.3
       ],
       "maxzoom": 12,
       "maxMB": 90
@@ -619,7 +631,7 @@
         49.1
       ],
       "maxzoom": 12,
-      "maxMB": 90
+      "maxMB": 93
     },
     "US-CO": {
       "name": "Colorado (Denver, Rocosas del sur)",
@@ -693,14 +705,26 @@
       "maxzoom": 12,
       "maxMB": 90
     },
-    "US-MWN": {
-      "name": "Medio Oeste norte (Minnesota, Wisconsin, Iowa)",
+    "US-MN": {
+      "name": "Minnesota y norte de Wisconsin (Mineápolis, lago Superior)",
       "country": "US",
       "bbox": [
         -97.3,
-        40.3,
+        43.4,
         -86.2,
         49.4
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-IA": {
+      "name": "Iowa y sur de Wisconsin (Des Moines, Madison, Milwaukee)",
+      "country": "US",
+      "bbox": [
+        -96.7,
+        40.3,
+        -87.0,
+        43.6
       ],
       "maxzoom": 12,
       "maxMB": 90
@@ -717,14 +741,26 @@
       "maxzoom": 12,
       "maxMB": 90
     },
-    "US-GL": {
-      "name": "Grandes Lagos (Míchigan, Ohio; Detroit, Cleveland)",
+    "US-MI": {
+      "name": "Míchigan (Detroit, Grand Rapids, península superior)",
       "country": "US",
       "bbox": [
         -90.5,
-        38.3,
-        -80.5,
+        41.6,
+        -82.1,
         48.3
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-OH": {
+      "name": "Ohio y oeste de Pensilvania (Cleveland, Columbus, Pittsburgh)",
+      "country": "US",
+      "bbox": [
+        -85.0,
+        38.3,
+        -79.5,
+        42.4
       ],
       "maxzoom": 12,
       "maxMB": 90
@@ -739,7 +775,7 @@
         36.7
       ],
       "maxzoom": 12,
-      "maxMB": 90
+      "maxMB": 93
     },
     "US-FL": {
       "name": "Florida (Miami, Orlando, Cayos)",
@@ -753,24 +789,48 @@
       "maxzoom": 12,
       "maxMB": 90
     },
-    "US-ATM": {
-      "name": "Atlántico medio (Virginia, Maryland, Washington D. C., Pensilvania, Nueva Jersey; puerto de Baltimore)",
+    "US-VA": {
+      "name": "Virginia, Maryland y Washington D. C. (puerto de Baltimore)",
       "country": "US",
       "bbox": [
         -83.7,
         36.5,
+        -75.2,
+        39.8
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-PA": {
+      "name": "Pensilvania y Nueva Jersey (Filadelfia)",
+      "country": "US",
+      "bbox": [
+        -80.6,
+        39.6,
         -73.9,
         42.3
       ],
       "maxzoom": 12,
       "maxMB": 90
     },
-    "US-NE": {
-      "name": "Nueva York y Nueva Inglaterra (Nueva York, Boston, Maine)",
+    "US-NY": {
+      "name": "Nueva York (estado y ciudad, cataratas del Niágara)",
       "country": "US",
       "bbox": [
-        -80.0,
+        -79.8,
         40.4,
+        -71.8,
+        45.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "US-NEN": {
+      "name": "Nueva Inglaterra (Boston, Vermont, New Hampshire, Maine)",
+      "country": "US",
+      "bbox": [
+        -73.8,
+        41.0,
         -66.9,
         47.5
       ],
@@ -787,7 +847,7 @@
         71.5
       ],
       "maxzoom": 11,
-      "maxMB": 90
+      "maxMB": 91
     },
     "US-HI": {
       "name": "Hawái",
