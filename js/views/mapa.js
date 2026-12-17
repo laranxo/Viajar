@@ -1,7 +1,7 @@
 // Mapa con capas a elegir, buscador de lugares, planificador por paradas y GPX para OsmAnd.
 // Fondos, búsqueda y rutas necesitan conexión; lo demás funciona sin ella.
 import {html} from '../html.js';
-import {t, has} from '../i18n.js';
+import {t, has, locale} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, DB, scn, journal, cname, allPlaces, place, save} from '../model.js';
@@ -266,7 +266,20 @@ async function drawSavedZones(L, group) {
 /** Botón para descargar o quitar el mapa (set 'maps') o el relieve ('relief') de una zona. */
 const setButton = (set, c, on, label) => html`<button class="sm ${on ? '' : 'pri'}" data-act="${on ? 'mapDel' : 'mapGet'}" data-set="${set}" data-c="${c}">${label}</button>`;
 
-/** Lista de mapas propios por país, con su relieve, y su estado (se rellena tras dibujar). */
+/** Clave con la que se recuerda (en S.settings.folds) si un país de la lista de mapas propios está abierto; sin tocar, abiertos los de tu ruta. */
+const foldKey = k => 'mapa.propio.' + k;
+
+/** Fila de una zona: nombre y tamaño a la izquierda, botones apilados a la derecha y lo que abarca debajo, a todo el ancho. */
+function mapRow(c, m, mine, shaded, rel) {
+  const on = mine.includes(c), where = m.name.match(/\((.*)\)/)?.[1];
+  return html`<li class="mz"><b>${shortName(m.name)}</b>
+    <span class="small muted">${t('map.own.size', {mb: fmt(m.bytes / 1e6), z: m.maxzoom})}<span id="mp_${c}"></span></span>
+    <span class="btns">${setButton('maps', c, on, on ? t('map.own.remove') : t('map.own.get'))}${rel?.countries[c] ? setButton('relief', c, shaded.includes(c),
+      shaded.includes(c) ? t('map.relief.remove') : t('map.relief.get', {mb: fmt(rel.countries[c].bytes / 1e6, 1)})) : ''}</span>
+    ${where ? html`<span class="small muted mzw">${where}</span>` : ''}</li>`;
+}
+
+/** Lista de mapas propios agrupada por país (plegable), con su relieve, y su estado (se rellena tras dibujar). */
 async function fillMaps() {
   const box = $('#ownmaps');
   if (!box) return;
@@ -274,14 +287,17 @@ async function fillMaps() {
   if (!idx) { box.innerHTML = String(html`<li class="muted">${navigator.onLine ? t('map.own.none') : t('map.own.noneOffline')}</li>`); return; }
   // archivos guardados que ya no se publican (p. ej. un país que ahora va en zonas): se liberan
   for (const [set, I] of [['maps', idx], ['relief', rel]]) for (const c of I ? await savedMaps(set) : []) if (!I.countries[c]) await removeMap({file: c + '.pmtiles'}, set);
-  const mine = await savedMaps(), shaded = rel ? await savedMaps('relief') : [], R = compute(scn());
-  const inRoute = ([c, m]) => R.visited.includes(m.country || c);
-  const countries = Object.entries(idx.countries).sort((a, b) => inRoute(b) - inRoute(a)); // primero los de tu ruta
-  box.innerHTML = String(html`${countries.map(([c, m]) => { const on = mine.includes(c), where = m.name.match(/\((.*)\)/)?.[1];
-    return html`<li><span><b>${shortName(m.name)}</b>${inRoute([c, m]) ? html` <span class="st">${t('map.inRoute')}</span>` : ''}<br>
-      <span class="small muted">${t('map.own.size', {mb: fmt(m.bytes / 1e6), z: m.maxzoom})}${where ? ` · ${where}` : ''}</span><span class="small" id="mp_${c}"></span></span>
-      <span class="btns">${setButton('maps', c, on, on ? t('map.own.remove') : t('map.own.get'))}${rel?.countries[c] ? setButton('relief', c, shaded.includes(c),
-        shaded.includes(c) ? t('map.relief.remove') : t('map.relief.get', {mb: fmt(rel.countries[c].bytes / 1e6, 1)})) : ''}</span></li>`; })}
+  const mine = await savedMaps(), shaded = rel ? await savedMaps('relief') : [], visited = compute(scn()).visited;
+  const groups = {};
+  for (const [c, m] of Object.entries(idx.countries)) (groups[m.country || c] ||= []).push([c, m]);
+  const abc = new Intl.Collator(locale()).compare; // países y zonas por orden alfabético en el idioma de la app
+  const ctys = Object.keys(groups).map(k => ({k, name: cname(k), route: visited.includes(k), zones: groups[k].sort((a, b) => abc(a[1].name, b[1].name))}))
+    .sort((a, b) => abc(a.name, b.name));
+  box.innerHTML = String(html`${ctys.map(({k, name, route, zones}) => {
+    const open = S.settings.folds?.[foldKey(k)] ?? route, got = zones.filter(([c]) => mine.includes(c)).length;
+    const info = [zones.length > 1 ? t('map.own.zones', {n: zones.length}) : '', t('map.own.mb', {mb: fmt(zones.reduce((s, [, m]) => s + m.bytes, 0) / 1e6)}), got ? t('map.own.got', {n: got}) : ''].filter(Boolean).join(' · ');
+    return html`<li class="mcty"><details ${open ? 'open' : ''}><summary data-act="mapFold" data-k="${k}"><b>${name}</b>${route ? html` <span class="st">${t('map.inRoute')}</span>` : ''} <span class="small muted">${info}</span></summary>
+      <ul class="stops dl">${zones.map(([c, m]) => mapRow(c, m, mine, shaded, rel))}</ul></details></li>`; })}
     <li class="small muted">${t('map.own.copy', {date: fdate(idx.build.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'), 'num')})} · ${idx.source} · ${idx.license}</li>
     ${rel ? html`<li class="small muted">${t('map.relief.copy', {date: fdate(rel.generated, 'num')})} · ${rel.license}</li>` : ''}`);
 }
@@ -334,6 +350,7 @@ on('click', 'zonesRoute', async () => {
 });
 
 /* ---------- Mapa propio y relieve ---------- */
+on('click', 'mapFold', el => { (S.settings.folds ||= {})[foldKey(el.dataset.k)] = !el.parentElement.open; return save(); }); // se recuerda al repintar y al volver
 const mapInfo = async (c, set) => (await mapIndex(set))?.countries[c];
 on('click', 'mapGet', async el => {
   const {c, set} = el.dataset, info = await mapInfo(c, set), out = $('#mp_' + c);

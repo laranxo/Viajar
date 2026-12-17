@@ -12,6 +12,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - En ruta › Plan de regreso («Si no vuelvo»): pon hasta qué hora esperas tener cobertura, por dónde vas y la matrícula, y «Enviar plan» se lo manda a quien elijas con tu posición, el vehículo y a quién llamar si no das señales. En ruta cuenta las horas que faltan y avisa en rojo si se pasa; «Estoy bien» lo cierra. Debajo, los teléfonos de emergencia del país donde estás (los 23 países de la app: general, policía, ambulancia, bomberos, gendarmería…) con su fuente, y qué hacer si te quedas tirado. (PR 113)
 - Las horas de «De las…» en el viento y los avisos salen bien en inglés y francés. (PR 113)
 
+## 2.182.0 · 2026-12-17
+- Mapa › Mapa propio sin conexión: las zonas van agrupadas por país, que se pliega y despliega tocando su nombre (por orden alfabético en el idioma de la app; los de tu ruta salen abiertos), con cuántas zonas tiene, lo que ocupan y cuántas has descargado. En cada zona los botones van uno encima de otro y lo que abarca va debajo, a todo el ancho, para que no se amontone en pantallas pequeñas. (PR 110)
+
 ## 2.181.0 · 2026-12-17
 - Versión gratis y Xeito Pro preparadas, con Pro apagada: hoy todo sigue abierto y no cambia nada al usarla. Cuando se active, la versión gratis tendrá 2 escenarios, 1 vehículo propio y 1 perfil, y exportar a Excel será de Pro. Lo que ya tengas no se quita nunca, y el uso sin conexión, los mapas, sincronizar y las copias seguirán gratis. (PR 111)
 - Ajustes › ☕ Apoya: sale el código anónimo de este móvil, con «Copiar». Un código Pro vale en un solo móvil; si cambias de móvil, el autor te hace uno nuevo y el anterior deja de valer la próxima vez que se abra con conexión. (PR 111)
