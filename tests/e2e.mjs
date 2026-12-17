@@ -479,9 +479,13 @@ try {
         }).filter(Boolean));
         assert.deepEqual(broken, [], `${locale} ${width} px`);
         // el título del bloque, con el resumen de puntos de color y el «?», también en una línea
-        const sum = await p.$eval('#conexiones > summary', x => ({h: x.getBoundingClientRect().height, lh: parseFloat(getComputedStyle(x).lineHeight) || 24, dots: x.querySelectorAll('.netsum .dot').length}));
+        const sum = await p.$eval('#conexiones > summary', x => ({h: x.getBoundingClientRect().height, lh: parseFloat(getComputedStyle(x).lineHeight) || 24, dots: x.querySelectorAll('.netsum .dot').length,
+          together: Math.abs(x.querySelector('.netsum').getBoundingClientRect().top - x.querySelector('.hq').getBoundingClientRect().top) < 12}));
         assert.equal(sum.dots, 3, `${locale}: tres puntos`);
-        assert.ok(sum.h < sum.lh * 1.6, `${locale} ${width} px: título en ${sum.h} px`);
+        // en 412 px (el móvil de Manu) en una línea; más estrecho, si la fuente es ancha (la de GitHub lo es más que Roboto
+        // o Inter) puede bajar el texto del título, pero los puntos y el «?» siguen juntos en la misma línea
+        if (width === 412) assert.ok(sum.h < sum.lh * 1.6, `${locale} ${width} px: título en ${sum.h} px`);
+        assert.ok(sum.together, `${locale} ${width} px: puntos y «?» en líneas distintas`);
         const dot = await p.$eval('table.net td.nst .dot', d => d.getBoundingClientRect().width);
         assert.ok(dot <= 8, `punto de ${dot} px`);
       }

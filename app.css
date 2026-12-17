@@ -190,7 +190,7 @@ table.cmp .btns{justify-content:flex-end}table.cmp .btns>button{flex:0 0 auto}
 }
 /* Ajustes › Estado de las conexiones: punto de color pequeño en la tabla y en el resumen del título; en el móvil, estado y fechas de cada servicio en una sola línea */
 .net .dot{display:inline-block;width:8px;height:8px;margin-inline-end:5px}
-.netsum{display:inline-flex;align-items:center;gap:6px;margin-inline-start:4px;font-size:13px;white-space:nowrap}.netsum .dot{display:inline-block;width:7px;height:7px;margin-inline-end:3px}
+.netsum{display:inline-flex;align-items:center;gap:5px;margin-inline-start:2px;font-size:12px;white-space:nowrap}.netsum .dot{display:inline-block;width:6px;height:6px;margin-inline-end:2px}
 @media(max-width:600px){
   .stack.net tr{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}
   .stack.net td{padding-inline-start:0;white-space:nowrap;font-size:12px}
