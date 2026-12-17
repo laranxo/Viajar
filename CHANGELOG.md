@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.180.0 · 2026-12-17
+- Ajustes › Privacidad, nuevo: qué sale de tu móvil (tus datos de viaje se quedan en él) y a qué servicios públicos pide datos la app. (PR 109)
+- La app cuenta de forma anónima cuántos móviles la usan cada día, semana y mes, con GoatCounter (sin cookies, sin guardar la IP): un aviso como mucho por periodo, con la versión, el idioma y si está instalada. Nunca tu ruta, tus gastos ni dónde estás. Se apaga con la casilla «Enviar estadísticas anónimas», y no envía nada si el navegador pide no rastrear. (PR 109)
+
 ## 2.179.0 · 2026-12-17
 - En ruta, en EE. UU. y Canadá: debajo del viento salen los avisos oficiales en vigor donde estás y hasta 150 km por delante (bandera roja por riesgo de incendio, crecidas, nieve, calor, tormentas…) del NWS y de Environment Canada, y los incendios forestales activos a menos de 50 km de los próximos 300 km de ruta (NIFC), con su tamaño y cuánto está contenido. En rojo, un aviso grave o un incendio a menos de 10 km. Se renuevan solos con conexión y quedan guardados. (PR 108)
 - Ajustes › Conexiones prueba también estas tres fuentes. (PR 108)
