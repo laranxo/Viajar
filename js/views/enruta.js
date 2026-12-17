@@ -156,16 +156,10 @@ function alertsStrip() {
   return html`<div class="warn ${cls} small"><b>${dot} ${t('al.title')}:</b> ${first.text}${rest.length ? html`<details><summary>${t('al.more', {n: rest.length})}</summary><ul class="dense">${rest.map(x => html`<li>${x.text}</li>`)}</ul></details>` : ''} ${src}</div>`;
 }
 
-/** Puntos donde mirar el viento según el cuentakilómetros: donde estás y cada 50 km por delante. */
-function aheadPoints() {
+/** Puntos por delante según el cuentakilómetros: los del viento (donde estás y cada 50 km) u otros (steps, km). */
+function aheadPoints(steps = WIND_STEPS) {
   const R = compute(scn()), W = where(R, saved());
-  return R.legs.length ? routeAhead(R.legs, W.i, W.km - kmBefore(R.legs, W.i), WIND_STEPS) : [];
-}
-
-/** Puntos donde mirar los incendios: cada 25 km de los próximos 300 km. */
-function firePoints() {
-  const R = compute(scn()), W = where(R, saved());
-  return R.legs.length ? routeAhead(R.legs, W.i, W.km - kmBefore(R.legs, W.i), FIRE_STEPS) : [];
+  return R.legs.length ? routeAhead(R.legs, W.i, W.km - kmBefore(R.legs, W.i), steps) : [];
 }
 
 /**
@@ -175,7 +169,7 @@ function firePoints() {
 async function getWind(gps) {
   const pts = aheadPoints(), pos = gps && await here();
   if (pos) pts[0] = {...pts[0] || {km: 0, to: ''}, ...pos};
-  const fire = firePoints();
+  const fire = aheadPoints(FIRE_STEPS);
   if (pos && fire.length) fire[0] = {...fire[0], ...pos};
   const [ok] = await Promise.all([updateWind(pts, !!pos), updateAlerts(pts, fire)]);
   return ok;
@@ -197,7 +191,7 @@ export async function after() {
   const windDue = !(fresh && (M.gps || (!gps && haversine(M.points[0], ahead[0] || M.points[0]) <= 25)));
   if (!windDue && !alertsDue) return;
   lastTry = Date.now();
-  if (windDue) await getWind(gps); else await updateAlerts(ahead, firePoints());
+  if (windDue) await getWind(gps); else await updateAlerts(ahead, aheadPoints(FIRE_STEPS));
   if (location.hash === '#enruta') await commit();
 }
 
