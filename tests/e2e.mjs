@@ -525,6 +525,7 @@ try {
     await go('ajustes');
     await page.fill('[data-ch=orsKey]', 'clave-secreta'); await page.dispatchEvent('[data-ch=orsKey]', 'change'); await page.waitForTimeout(200);
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=backupDownload]')]);
+    await page.waitForFunction(() => /Última copia: /.test(document.querySelector('main').textContent)); // guarda la fecha y repinta Ajustes
     const text = await readFile(await dl.path(), 'utf8'), copy = JSON.parse(text);
     assert.ok(!text.includes('clave-secreta'), 'la clave no va en la copia');
     const count = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.length), before = await count();
