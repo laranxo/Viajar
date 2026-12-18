@@ -121,6 +121,7 @@ aquí** en su grupo.
 | `js/sitesui.js` | Filtros, fichas y descarga de los sitios útiles (Mapa y En ruta). |
 | `js/limitsui.js` | Bloque «Restricciones para tu vehículo» en Ruta (botón y lista por tramo) y aviso de En ruta en los próximos 150 km. |
 | `js/ready.js` | «¿Listo para desconectar?» en En ruta (D-01): comprueba mapas, relieve, sitios, restricciones, tiempo, cambio, copia, plan de regreso y papeles con foto, y descarga lo que falta. |
+| `js/ics.js` | Recordatorios en el calendario del móvil (D-10): archivo .ics con caducidades, último día de visado e importación por país, plan de regreso y mantenimiento con fecha, cada uno con su alarma. |
 | `js/landui.js` | Bloque «¿Puedo dormir aquí?» de En ruta (GPS) y botón en la ficha de cualquier punto del Mapa. |
 | `js/catsui.js` | Ajustes › Partidas. |
 | `js/apoyoui.js` | Línea ☕ al pie, bloque de apoyo en Ajustes y gamas de colores. |

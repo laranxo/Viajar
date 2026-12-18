@@ -12,7 +12,7 @@ const KEYS = {
   panel: ['cifras', 'compartir', 'mapa', 'dinero', 'avisos'],
   mapa: ['buscar', 'mapa', 'sitios', 'paradas', 'propio', 'zonas', 'gpx'],
   ruta: ['nombre', 'ficha', 'paradas', 'relieve', 'restricciones', 'etapas', 'dias'],
-  calendario: ['salida', 'fechas', 'clima', 'epoca', 'temporadas'],
+  calendario: ['salida', 'fechas', 'recordatorios', 'clima', 'epoca', 'temporadas'],
   escenarios: ['botones', 'tabla', 'variables'],
   hoy: ['dia', 'gasto', 'mas', 'eldia', 'fotos', 'parte', 'calc', 'lista', 'medias'],
   enruta: ['viento', 'avisos', 'donde', 'cifras', 'siguiente', 'combustible', 'sitios', 'terreno', 'frontera', 'listo', 'regreso', 'mantenimiento', 'tiempo', 'clima'],

@@ -18,7 +18,7 @@ import {landButton} from '../landui.js';
 import {addStopForm, routeBar, stopsList, addButton, addButtons, legSummary, legFields, movePoint, insertPoint, layerStops} from '../stopsui.js';
 import {stopsOf} from '../route.js';
 import {logNet} from '../netlog.js';
-import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer, routeMapsTodo, staleMaps} from '../basemap.js';
+import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer, routeMapsTodo, staleMaps, partialMaps} from '../basemap.js';
 import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from '../offline.js';
 import {SITE_CATS} from '../sites.js';
 import {imperial, localizeDom} from '../units.js';
@@ -284,14 +284,14 @@ async function orphanMaps() {
   const out = [];
   for (const set of ['maps', 'relief']) {
     const I = await mapIndex(set);
-    if (I) for (const c of await savedMaps(set)) if (!I.countries[c]) out.push([set, c]);
+    if (I) for (const c of [...await savedMaps(set), ...await partialMaps(set)]) if (!I.countries[c]) out.push([set, c]); // también descargas a medias
   }
   return out;
 }
 /** Fila de una zona del mapa detallado, con su relieve. */
 const mapRow = (c, m, mine, shaded, rel, stale) => zoneRow({name: shortName(m.name), where: m.name.match(/\((.*)\)/)?.[1],
   info: html`${t('map.own.size', {mb: fmt(m.bytes / 1e6), z: m.maxzoom})}<span id="mp_${c}"></span>`,
-  btns: html`${['maps', 'relief'].filter(s => stale[s].includes(c)).map(s => updButton(s, c, s === 'maps' ? m : rel.countries[c]))}${setButton('maps', c, mine.includes(c), mine.includes(c) ? t('map.own.remove') : t('map.own.get'))}${rel?.countries[c] ? setButton('relief', c, shaded.includes(c),
+  btns: html`${['maps', 'relief'].filter(s => stale[s].includes(c)).map(s => updButton(s, c, s === 'maps' ? m : rel.countries[c]))}${setButton('maps', c, mine.includes(c), mine.includes(c) ? t('map.own.remove') : stale.partial.includes(c) ? t('map.own.resume') : t('map.own.get'))}${stale.partial.includes(c) ? html`<button class="sm" data-act="mapDel" data-set="maps" data-c="${c}">${t('map.own.discard')}</button>` : ''}${rel?.countries[c] ? setButton('relief', c, shaded.includes(c),
     shaded.includes(c) ? t('map.relief.remove') : t('map.relief.get', {mb: fmt(rel.countries[c].bytes / 1e6, 1)})) : ''}`});
 
 /** Lo que falta por descargar de tu ruta en el mapa detallado (mapa y relieve de cada zona). */
@@ -305,7 +305,7 @@ async function fillMaps() {
   if (!idx) { box.innerHTML = String(html`<p class="muted">${navigator.onLine ? t('map.own.none') : t('map.own.noneOffline')}</p>`); return; }
   const mine = await savedMaps(), shaded = rel ? await savedMaps('relief') : [], visited = compute(scn()).crossed;
   // guardados que ya no se publican (p. ej. un país que ahora va en zonas): se avisa y se borran solo si lo pides (B-16)
-  const orphans = (await orphanMaps()).map(([, c]) => c), stale = {maps: await staleMaps(idx), relief: await staleMaps(rel, 'relief')};
+  const orphans = (await orphanMaps()).map(([, c]) => c), stale = {maps: await staleMaps(idx), relief: await staleMaps(rel, 'relief'), partial: await partialMaps()};
   const mb = zs => fmt(zs.reduce((s, [, m]) => s + m.bytes, 0) / 1e6);
   box.innerHTML = String(html`${foldGroups('mapa.propio', Object.entries(idx.countries).sort((a, b) => abc(a[1].name, b[1].name)), ([c, m]) => m.country || c, {
     open: k => visited.includes(k), // sin tocar, abiertos los de tu ruta

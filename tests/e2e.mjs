@@ -48,6 +48,9 @@ const MAP_INDEX = JSON.stringify({build: '20260101', generated: '2026-01-01', so
 const HITS = {resolve: 0, cdn: 0};
 // HF_INDEX.maps: otro índice de mapas (simular una versión nueva o un mapa que deja de publicarse)
 const HF_INDEX = {maps: null};
+// CDN_FAIL: cuántas lecturas más de size bytes (los trozos de la descarga, no las teselas que lee el mapa) contesta la red
+// de distribución antes de cortarse (descarga a medias); DL: cuántas de esas pidió
+const CDN_FAIL = {after: Infinity, size: 0}, DL_HITS = {n: 0};
 const hf = createServer((req, res) => {
   const cors = {'Access-Control-Allow-Origin': '*'}, path = new URL(req.url, 'http://x').pathname;
   let m;
@@ -55,7 +58,7 @@ const hf = createServer((req, res) => {
   if (path === '/relieve/resolve/main/index.json') return send(req, res, Buffer.from(SHADE_INDEX), 'application/json', cors);
   if ((m = /^\/relieve\/resolve\/main\/(.+)\.pmtiles$/.exec(path)) && SHADE[m[1]]) return send(req, res, SHADE[m[1]], 'application/octet-stream', cors);
   if ((m = /^\/resolve\/main\/(.+)\.pmtiles$/.exec(path)) && MAPS[m[1]]) { HITS.resolve++; res.writeHead(302, {...cors, Location: `/cdn/${m[1]}.pmtiles?firma=1`}); return res.end(); }
-  if ((m = /^\/cdn\/(.+)\.pmtiles$/.exec(path)) && MAPS[m[1]]) { HITS.cdn++; return send(req, res, MAPS[m[1]], 'application/octet-stream', cors); }
+  if ((m = /^\/cdn\/(.+)\.pmtiles$/.exec(path)) && MAPS[m[1]]) { HITS.cdn++; const rg = /bytes=(\d+)-(\d+)/.exec(req.headers.range || ''); if (rg && CDN_FAIL.size && (+rg[2] - +rg[1] + 1 === CDN_FAIL.size || +rg[1] > 0 && +rg[1] % CDN_FAIL.size === 0)) { /* un trozo (el último, más corto) */ DL_HITS.n++; if (CDN_FAIL.after-- <= 0) { res.writeHead(503, cors); return res.end(); } } return send(req, res, MAPS[m[1]], 'application/octet-stream', cors); }
   res.writeHead(404, cors); res.end();
 }).listen(0);
 const HF0 = `http://127.0.0.1:${hf.address().port}/`;
@@ -495,6 +498,21 @@ try {
     assert.match(t, /Dato dudoso: las fuentes se contradicen/); assert.match(t, /Dato dudoso: fiabilidad baja/);
   });
 
+  await ok('recordatorios en el calendario del móvil: archivo .ics con caducidades y plan de regreso, con alarmas (D-10)', async () => {
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.docs = [{id: 'e2e', name: 'Pasaporte', who: '', expires: '2099-06-30', margin: 0, photo: false}]; S.ret = {due: '2099-01-12T18:30'}; }); // i18n: no
+    await go('panel'); await go('calendario');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=icsGet]')]);
+    assert.match(dl.suggestedFilename(), /\.ics$/);
+    const txt = await readFile(await dl.path(), 'utf8');
+    assert.match(txt, /^BEGIN:VCALENDAR\r\n/);
+    assert.match(txt, /UID:[\w-]*-doc-e2e@xeito-overland/);
+    assert.match(txt, /DTSTART:20990630T090000/);
+    assert.match(txt, /UID:[\w-]*-ret@xeito-overland[\s\S]*DTSTART:20990112T183000/);
+    assert.match(txt, /BEGIN:VALARM/);
+    assert.match(await page.textContent('#toast'), /recordatorios/);
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.docs = null; S.ret = {}; });
+  });
+
   await ok('papeles: poner caducidad y aviso en el Panel', async () => {
     await go('papeles');
     await page.locator('details summary').first().click();
@@ -582,7 +600,7 @@ try {
     // archivo se elige después en la pantalla ya repintada (en la vieja, el cambio no llegaría a la app)
     await page.evaluate(async () => { (await import('./js/model.js')).S.live.backup = null; }); await go('panel'); await go('ajustes');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=backupDownload]')]);
-    await page.waitForFunction(() => /Última copia: /.test(document.querySelector('main').textContent)); // guarda la fecha y repinta Ajustes
+    await page.waitForFunction(() => /Última copia: /.test(document.querySelector('main').textContent)).catch(async e => { throw new Error(`${e.message} · sin «Última copia» · aviso: ${await page.textContent('#toast')}`); }); // guarda la fecha y repinta Ajustes
     const text = await readFile(await dl.path(), 'utf8'), copy = JSON.parse(text);
     assert.ok(!text.includes('clave-secreta'), 'la clave no va en la copia');
     const count = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.length), before = await count();
@@ -768,6 +786,29 @@ try {
       assert.ok((await page.evaluate(async () => (await import('./js/basemap.js')).savedMaps())).includes('MA-N'), 'no se borra sin preguntar'); // i18n: no
     } finally { HF_INDEX.maps = null; }
     assert.deepEqual(errors, []);
+  });
+
+  await ok('mapa propio: una descarga cortada sigue por donde iba (A-16)', async () => {
+    await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url; }, HF0 + 'resolve/main');
+    await page.evaluate(async n => { const B = await import('./js/basemap.js'); B.DL.part = Math.ceil(n / 4); await B.removeMap({file: 'MA-N.pmtiles'}); }, MAPS['MA-N'].length);
+    await go('panel'); await go('mapa');
+    await page.waitForSelector('[data-act=mapGet][data-set=maps][data-c=MA-N]', {timeout: 10000});
+    try {
+      CDN_FAIL.size = Math.ceil(MAPS['MA-N'].length / 4); CDN_FAIL.after = 2;
+      await page.click('[data-act=mapGet][data-set=maps][data-c=MA-N]');
+      await page.waitForFunction(() => /No se pudo|HTTP 503/.test(document.querySelector('#toast').textContent), null, {timeout: 30000});
+      await page.waitForFunction(() => /Seguir descarga/.test(document.querySelector('[data-act=mapGet][data-set=maps][data-c=MA-N]')?.textContent || ''), null, {timeout: 10000});
+      assert.match(await page.textContent('#ownmaps li.mz:has([data-c=MA-N])'), /Descartar lo bajado/, 'una descarga a medias se puede descartar'); // i18n: no
+      assert.doesNotMatch(await page.textContent('#ownmaps li.mz:has([data-c=MA-N]) .btns'), /}/, 'sin restos de la plantilla'); // i18n: no
+      CDN_FAIL.after = Infinity; const before = DL_HITS.n;
+      await page.click('[data-act=mapGet][data-set=maps][data-c=MA-N]');
+      // terminada: sin «Seguir descarga» ni «Descartar lo bajado», con «Quitar»
+      await page.waitForFunction(() => !document.querySelector('[data-act=mapGet][data-set=maps][data-c=MA-N]') && document.querySelector('[data-act=mapDel][data-set=maps][data-c=MA-N]'), null, {timeout: 30000});
+      assert.equal(DL_HITS.n - before, 2, `solo pide los 2 trozos que faltaban (pidió ${DL_HITS.n - before}, tamaño ${MAPS['MA-N'].length})`); // i18n: no
+      const ok = await page.evaluate(async n => { const c = await caches.open('xeito-maps-v1'); const keys = (await c.keys()).map(k => k.url); const f = keys.find(u => u.endsWith('/MA-N.pmtiles'));
+        return {size: f ? (await (await c.match(f)).blob()).size : 0, parts: keys.filter(u => /\.part\d+$/.test(u)).length}; }, MAPS['MA-N'].length);
+      assert.deepEqual(ok, {size: MAPS['MA-N'].length, parts: 0});
+    } finally { CDN_FAIL.after = Infinity; CDN_FAIL.size = 0; await page.evaluate(async () => { (await import('./js/basemap.js')).DL.part = 8 * 2 ** 20; }); }
   });
 
   await ok('relieve sin conexión: capa de sombreado sobre el fondo, se descarga por zona y se ve sin conexión', async () => {
@@ -2437,17 +2478,28 @@ try {
     }
     assert.deepEqual(bad, []);
   });
+  await ok('privacidad: el Panel avisa una vez, sin ventanas, de lo que la app hace sola al abrir', async () => {
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.settings.privacyNoted = false; delete S.settings.autoUpdate; delete S.settings.autoTrace; });
+    await go('ajustes'); await go('panel');
+    await page.waitForSelector('[data-act=privacyOk]');
+    assert.match(await page.textContent('main'), /no descarga nada sola al abrir[\s\S]*Actualizar ahora[\s\S]*Ajustes › Privacidad/);
+    await page.click('[data-act=privacyOk]'); await page.waitForTimeout(300);
+    assert.equal(await page.$('[data-act=privacyOk]'), null);
+    await go('ajustes'); await go('panel');
+    assert.equal(await page.$('[data-act=privacyOk]'), null, 'no vuelve a salir'); // i18n: no
+  });
+
   await ok('privacidad: el contador anónimo avisa una vez por periodo, sin cookies; la casilla lo apaga y en pruebas no envía nada', async () => {
     assert.equal(gc.length, 0, 'en localhost, nada en todo el recorrido');
     await go('ajustes');
     assert.ok(await page.isVisible('#privacidad'));
     assert.ok(await page.isChecked('[data-ch=statsOn]'), 'encendido de serie');
-    // «Actualizar al abrir» y el recorrido real: encendidos de serie; apagado, al volver la conexión no pide nada (A-18)
-    assert.ok(await page.isChecked('[data-s=autoUpdate]')); assert.ok(await page.isChecked('[data-s=autoTrace]'));
-    await page.click('[data-s=autoUpdate]'); await page.waitForTimeout(200);
-    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.autoUpdate), false);
+    // «Actualizar al abrir» y el recorrido real: APAGADOS de serie (Manu 2026-12-18); al volver la conexión no pide nada (A-18)
+    assert.ok(!(await page.isChecked('[data-s=autoUpdate]'))); assert.ok(!(await page.isChecked('[data-s=autoTrace]')));
     await page.evaluate(async () => { await (await import('./js/online.js')).updateDone(); document.querySelector('#toast').textContent = ''; dispatchEvent(new Event('online')); }); await page.waitForTimeout(300);
     assert.doesNotMatch(await page.textContent('#toast'), /Actualizando/, 'sin actualizar sola');
+    await page.click('[data-s=autoUpdate]'); await page.waitForTimeout(200);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.autoUpdate), true, 'se enciende en Ajustes'); // i18n: no
     await page.click('[data-s=autoUpdate]'); await page.waitForTimeout(200);
     await page.click('main .hq[data-hq="ajustes.privacidad"]');
     assert.match(await page.textContent('#helpPanel'), /GoatCounter/);

@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.217.0 · 2026-12-18
+- «Actualizar al abrir» y «Dibujar mi recorrido real» vienen apagados: la app no descarga nada sola al abrir ni manda tus puntos a OSRM. Se encienden en Ajustes › Privacidad; mientras tanto, «Actualizar ahora» en Fuentes lo pone al día. El Panel lo avisa una vez, en una línea. (PR 148)
+- Recordatorios en el calendario del móvil: en Calendario, «📅 Recordatorios al calendario del móvil» crea un archivo con la caducidad de tus papeles, el último día de visado e importación del vehículo por país, la hora límite del plan de regreso y el mantenimiento con fecha, cada uno con su alarma. Suenan aunque la app esté cerrada y sin conexión. (PR 148)
+- Mapas: si una descarga se corta (sin cobertura o con el móvil bloqueado), lo bajado se guarda y «Seguir descarga» continúa por donde iba; «Descartar lo bajado» la borra. (PR 148)
+
 ## 2.216.0 · 2026-12-18
 - Diario con fotos: en Hoy › El día puedes añadir de 1 a 6 fotos de cada día y escribir un texto largo. Se guardan en el móvil, van en la copia «con fotos» y debajo ves cuánto ocupa la app. (PR 147)
 - Al abrir, la app borra las fotos de días que ya no existen (por ejemplo, borrados en otro móvil y llegados al sincronizar), para que no ocupen sitio. (PR 147)
