@@ -141,11 +141,11 @@ on('click', 'appUpdate', el => { el.disabled = true; el.textContent = t('set.upd
 
 on('click', 'backupCopy', async () => {
   try { await navigator.clipboard.writeText(backupJson()); } catch { return toast(t('set.bkCopyFail')); }
-  toast(t('set.bkCopied')); await markBackup(); render();
+  toast(t('set.bkCopied')); return markBackup();
 });
 on('click', 'backupPhotos', async () => {
   const photos = await photosOf(photoItems(S));
-  download(backupName(true), backupJson({photos}), 'application/json'); await markBackup(); render();
+  download(backupName(true), backupJson({photos}), 'application/json'); return markBackup();
 });
 
 /** Motivo por el que un archivo no es una copia de la app, o '' si lo es. */

@@ -4,7 +4,7 @@ import {S, save} from './model.js';
 import {t} from './i18n.js';
 import {html} from './html.js';
 import {today, download, shareFile, fdate} from './util.js';
-import {on, render} from './events.js';
+import {on, commit} from './events.js';
 
 /** Días sin copia a partir de los que se recuerda, si hay algo nuevo apuntado. */
 export const BACKUP_DAYS = 14;
@@ -39,7 +39,7 @@ export function backupDue(s, now = today()) {
 /** Marca de copia de lo que hay ahora: va dentro del propio archivo, así que restaurarlo lo deja al día. */
 const stamp = () => ({date: today(), items: items(S)});
 /** Apunta en el móvil que ya hay copia (solo cuando el archivo ha salido de verdad: descargado, compartido o copiado). */
-export async function markBackup() { S.live.backup = stamp(); await save(); }
+export function markBackup() { S.live.backup = stamp(); return commit(); }
 
 /** Estado para la copia de seguridad: sin la clave de OpenRouteService, que es personal y no debe ir en un archivo. */
 export function backupJson(extra) {
@@ -49,11 +49,11 @@ export function backupJson(extra) {
 export const backupName = photos => `xeito-overland-${photos ? 'fotos-' : ''}${today()}.json`;
 
 // Hacer copia (descarga), compartirla (hoja del móvil: correo, Drive, WhatsApp…; si no puede, descarga) y «Más tarde»
-const now = async () => { download(backupName(), backupJson(), 'application/json'); await markBackup(); render(); };
+const now = () => { download(backupName(), backupJson(), 'application/json'); return markBackup(); };
 on('click', 'bkNow', now); // aviso de Panel y Hoy
 on('click', 'backupDownload', now); // Ajustes › Copia de seguridad
-on('click', 'bkShare', async () => { if (await shareFile(backupName(), backupJson(), t('bk.title')) !== 'cancel') { await markBackup(); render(); } }); // cerrar la hoja sin mandarla no cuenta
-on('click', 'bkLater', async () => { S.live.backup = {...S.live.backup, snooze: today()}; await save(); render(); });
+on('click', 'bkShare', async () => { if (await shareFile(backupName(), backupJson(), t('bk.title')) !== 'cancel') return markBackup(); }); // cerrar la hoja sin mandarla no cuenta
+on('click', 'bkLater', () => { S.live.backup = {...S.live.backup, snooze: today()}; return commit(); });
 
 /** Línea «Última copia: …» para Ajustes. */
 export const lastBackupLine = () => S.live.backup?.date ? t('bk.last', {date: fdate(S.live.backup.date)}) : t('bk.never');

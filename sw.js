@@ -26,7 +26,9 @@ self.addEventListener('fetch', e => {
   if (u.pathname.endsWith('.pmtiles')) return; // mapas propios: se leen por rangos o desde su caché (basemap.js)
   e.respondWith(DATA.some(d => u.href.startsWith(d)) ? fromNetwork(e) : fromApp(e.request));
 });
-const put = (req, r) => { if (r.ok) { const cp = r.clone(); caches.open(C).then(c => c.put(req, cp)); } return r; };
+/** Guarda en la caché de esta versión una respuesta buena; devuelve la promesa del guardado (o null). */
+const keep = (req, r) => r.ok ? caches.open(C).then(c => c.put(req, r.clone())) : null;
+const put = (req, r) => { keep(req, r); return r; };
 // Datos: red primero; sin red, la copia guardada (aquí o en la caché de datos sin conexión). Con la red muy lenta
 // (una raya de cobertura, el wifi de un camping), a los SLOW ms se usa la copia guardada para que la app arranque;
 // la descarga sigue y la deja guardada para la próxima vez. Las actualizaciones pedidas a propósito (cache
@@ -36,13 +38,14 @@ const SLOW = 3000;
 const fromNetwork = e => new Promise(resolve => {
   const req = e.request;
   let done = false;
-  const end = r => { if (!done && r) { done = true; resolve(r); } };
+  let timer;
+  const end = r => { if (!done && r) { done = true; clearTimeout(timer); resolve(r); } };
   const saved = () => caches.match(req, {ignoreSearch: true}).then(r => r && fromCache(r));
   let saving = null;
-  const net = fetch(req, {cache: 'no-cache'}).then(r => { if (r.ok) { const cp = r.clone(); saving = caches.open(C).then(c => c.put(req, cp)); } return r; });
+  const net = fetch(req, {cache: 'no-cache'}).then(r => { saving = keep(req, r); return r; });
   e.waitUntil(net.then(() => saving).catch(() => {})); // que el service worker siga vivo hasta guardar la descarga entera
   net.then(end, () => saved().then(r => end(r || Response.error())));
-  if (req.cache !== 'no-store') setTimeout(() => saved().then(end), SLOW);
+  if (req.cache !== 'no-store') timer = setTimeout(() => done || saved().then(end), SLOW);
 });
 // App: solo de la caché de ESTA versión (no de la de una versión nueva que espera), red si falta algo.
 const fromApp = req => caches.open(C).then(c => c.match(req, {ignoreSearch: true}))
