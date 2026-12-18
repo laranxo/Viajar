@@ -18,6 +18,7 @@ import {LEVELS} from '../safety.js';
 import {hasEngine} from '../vehicles.js';
 import {routeMap} from '../mapsvg.js';
 import {datesLine} from '../share.js';
+import {routeSheet} from '../routeinfo.js';
 import {openForPrint} from '../fold.js';
 import {on} from '../events.js';
 
@@ -78,6 +79,7 @@ export function view() {
     ${hasEngine(V) ? kpi(fmt(R.litersTotal) + ' l', t('cdn.liters')) : ''}
   </div>
   <div class="blk"><svg id="map" role="img" aria-label="${t('panel.map')}"></svg></div>
+  ${routeSheet(sc, R, hq('cuaderno.ruta'))}
   <h2>${t('cdn.notes')} ${hq('cuaderno.notas')}</h2>
   <textarea id="cdnNotes" class="cdn-notes" data-ch="cdnNotes" rows="4" placeholder="${t('cdn.notes.ph')}">${sc.notes || ''}</textarea>
   <p class="cdn-notes-print">${sc.notes || ''}</p>

@@ -144,6 +144,9 @@ export function departureMonths(cal, places, from, cname) {
   });
 }
 
+/** Lo malo de salir en un mes (departureMonths): un aviso rojo pesa como diez naranjas. El más bajo, el mejor mes. */
+export const monthScore = x => x.bad * 10 + x.warn;
+
 const n1 = v => fmt(v, 1);
 const top = (list, f) => list.filter(f.ok).sort((a, b) => f.by(b) - f.by(a))[0];
 

@@ -181,6 +181,8 @@ export function applyUserEdits() {
 }
 // Al cambiar de idioma, la base en uso se rehace con sus textos en el nuevo idioma.
 onLang(() => applyUserEdits());
+/** Rutas base con su nombre en español, tal como vienen en la base (un escenario guarda el nombre del idioma en que se creó). */
+export const baseRoutes = () => baseDB?.routes || [];
 /** Valor original de la base para un dato, sin tus correcciones (para enseñar «base: …»). */
 export const baseValue = id => (baseDB?.data.find(x => x.id === id) || {}).value;
 
