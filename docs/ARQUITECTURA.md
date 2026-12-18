@@ -281,6 +281,7 @@ cada PR y en cada push a `main`.
 | `pruebas.yml` | Cada PR y push a `main` | Todas las pruebas |
 | `mapas.yml` | A mano o al cambiar `tools/mapas.json` | Recorta el mapa base de Protomaps por zona y lo sube a Hugging Face (secreto `HF_TOKEN`) |
 | `relieve.yml` | A mano o al cambiar `tools/relieve.json`, `tools/relieve.py` o `tools/mapas.json` | Sombreado de relieve por zona con Copernicus DEM, a Hugging Face |
+| `fichas-hf.yml` | A mano o al cambiar `tools/mapas.json`, `tools/relieve.json`, `tools/hf_fichas.py` o `data/db.json` | Sube a Hugging Face la descripción (README) de los mapas y del relieve con la lista real de países y zonas |
 | `clima.yml` | A mano o al cambiar `tools/clima.py` o `tools/estaciones.py` | Descarga las normales de NASA POWER en `tools/clima_power.json` |
 | `mapa-ligero.yml` | A mano o al cambiar `tools/mapa_ligero_osm.py` | Saca de OpenStreetMap (Overpass) el mapa ligero de los países sin carreteras en Natural Earth (Andorra) y lo sube a `data/offline/` en la misma rama |
 | `incendios.yml` | Cada 3 horas y a mano | Incendios de los últimos 7 días de EFFIS (Copernicus, sin CORS) en `incendios.json` del dataset de Hugging Face `Laranxo/viajar-avisos` (secreto `HF_TOKEN`) |
