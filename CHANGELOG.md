@@ -8,6 +8,13 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.205.0 · 2026-12-18
+- Con la app abierta en dos sitios a la vez (instalada y en una pestaña del navegador, o dos pestañas), ya no se borra lo apuntado en una al guardar en la otra: la de antes deja de guardar y lo dice, con «Usar aquí» para volver a ella con todo al día. (PR 136)
+- Con cobertura muy mala o el wifi lento de un camping, la app arranca en unos segundos con los datos guardados en vez de quedarse en «Cargando…» esperando a la red; la descarga sigue y queda para la próxima vez. (PR 136)
+- Ninguna conexión se queda colgada: si un servicio no empieza a contestar en 30 s (2 minutos para los sitios de OpenStreetMap), se deja y se reintenta luego. (PR 136)
+- Una base de datos descargada a medias o rota ya no sustituye a la buena. (PR 136)
+- Si la app no termina de arrancar, al rato lo dice con «Reintentar» y «Descargar mis datos» (se restauran en Ajustes › Copia de seguridad), en vez de quedarse en «Cargando…». Antes de pasar tus datos a una versión nueva, se guarda una copia tal cual. (PR 136)
+
 ## 2.204.0 · 2026-12-18
 - Tus datos, más a salvo: si al abrir la app el móvil no deja leerlos (un fallo puntual del almacenamiento, sobre todo en iPhone al volver de segundo plano), la app ya no arranca vacía ni guarda encima de ellos: avisa y ofrece «Reintentar». Antes, un solo fallo de lectura podía borrar todo. (PR 135)
 - Si el iPhone cierra la conexión con el almacenamiento mientras la app está en segundo plano, la app abre otra sola y guarda igual, sin el aviso «No se ha guardado». (PR 135)

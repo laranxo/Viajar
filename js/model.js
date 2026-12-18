@@ -5,9 +5,10 @@ import {getLang, labels, t, dbDict, onLang} from './i18n.js';
 import {translateDb} from './dbtext.js';
 import {today, uid, regionName} from './util.js';
 import {defaultMaint} from './maint.js';
-import {logNet} from './netlog.js';
+import {logNet, fetchWithin} from './netlog.js';
 import {saveFailed} from './errors.js';
-import {STATE_VERSION, migrate} from './migrate.js';
+import {savingLock, lostWindow} from './onewin.js';
+import {STATE_VERSION, migrate, versionOf} from './migrate.js';
 import {VEHICLE, FACTOR, HYP, SETTINGS, repair} from './valid.js';
 import {VTYPES, typePreset} from './vehicles.js';
 
@@ -95,31 +96,54 @@ function normalize(s) {
 }
 /** true si al abrir no se pudieron leer los datos: entonces no se guarda nada, para no pisar los de verdad. */
 let readFailed = false;
+/** true si la app se ha abierto en otra ventana: esta deja de guardar (js/onewin.js). */
+let otherWindow = false;
+/** Deja de guardar: la app se ha abierto en otra ventana, que es la que manda ahora. */
+export function stopSaving() { otherWindow = true; }
 /**
  * Lee el estado guardado en el móvil, lo migra a la versión actual y completa lo que falte.
- * Si no se puede leer, rechaza y deja bloqueado el guardado: nunca se empieza vacío encima de los datos.
+ * Si no se puede leer (o falla la migración), rechaza y deja bloqueado el guardado: nunca se empieza vacío encima
+ * de los datos.
  */
 export async function loadState() {
-  let raw;
-  try { raw = await store.get('state'); } catch (e) { readFailed = true; throw e; }
-  readFailed = false;
+  readFailed = true; // hasta que se lea y se prepare entero, no se guarda nada
+  const raw = await store.get('state');
+  // antes de migrar a la versión nueva, una copia tal cual: si la migración fallara, los datos siguen ahí
+  if (raw && versionOf(raw) < STATE_VERSION) await store.set(`state:v${versionOf(raw)}`, raw).catch(() => { /* sin espacio: se migra igual */ });
   S = normalize(raw);
+  readFailed = false;
 }
 /** Guarda el estado. Nunca rechaza: si falla (o si al abrir no se pudo leer lo guardado), lo avisa y devuelve false. */
-export async function save() {
-  if (readFailed) { saveFailed(new Error(t('store.readFail'))); return false; }
-  try { await store.set('state', S); return true; } catch (e) { saveFailed(e); return false; }
+export function save() {
+  return savingLock(async () => {
+    if (otherWindow || lostWindow()) return false; // lo dice el aviso que tapa esta ventana
+    if (readFailed) { saveFailed(new Error(t('store.readFail'))); return false; }
+    try { await store.set('state', S); return true; } catch (e) { saveFailed(e); return false; }
+  });
 }
 
 /* ---------- Base de datos ---------- */
+/**
+ * true si parece una base de la app: lo mínimo para calcular. Una descarga rota, a medias o de otra cosa (un
+ * portal de wifi que contesta con su página) no sustituye a la buena.
+ */
+export const validDb = d => !!d && typeof d === 'object' && typeof d.meta?.version === 'string' && d.countries && typeof d.countries === 'object'
+  && ['data', 'places', 'borders', 'ferries'].every(k => Array.isArray(d[k]));
+/**
+ * Carga la base: la descargada si vale; si no, la guardada en el móvil. Con network = true pide la última a la red
+ * (con tiempo máximo); con false, la que dé el service worker, que no hace esperar a una red lenta.
+ */
 export async function loadDB(network) {
   let fresh = null;
   try {
-    const r = await fetch('data/db.json', {cache: network ? 'no-cache' : 'default'}); if (r.ok) fresh = await r.json();
+    const r = await fetchWithin('data/db.json', {cache: network ? 'no-cache' : 'default'});
+    if (r.ok) fresh = await r.json();
+    if (!validDb(fresh)) fresh = null;
     const cached = r.headers.get('x-sw-cache');
-    if (network) logNet(S.live, 'db', r.ok && !cached, cached ? t('net.cached') : r.ok ? '' : 'HTTP ' + r.status);
+    if (network) logNet(S.live, 'db', !!fresh && !cached, cached ? t('net.cached') : !r.ok ? 'HTTP ' + r.status : fresh ? '' : t('net.incomplete'));
   } catch (e) { if (network) logNet(S.live, 'db', false, e.message); }
-  const cached = await store.get('db').catch(() => null); // la base guardada solo es el respaldo de la descargada
+  let cached = await store.get('db').catch(() => null); // la base guardada solo es el respaldo de la descargada
+  if (!validDb(cached)) cached = null;
   if (fresh && cached && fresh.meta.version !== cached.meta.version) recordDbChanges(cached, fresh);
   if (fresh) await store.set('db', fresh).catch(() => { /* sin espacio: se usa la base recién descargada igualmente */ });
   setBaseDB(fresh || cached);

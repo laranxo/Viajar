@@ -89,6 +89,7 @@ sequenceDiagram
   participant O as online.js
   H->>M: carga js/main.js (módulo ES)
   M->>M: catchGlobal, initTheme, autoHideHeader, initScrollNav, initFold, initInstall
+  M->>M: await claimWindow (js/onewin.js): las otras ventanas dejan de guardar (y acaban lo que guardaban)
   M->>Mo: startLang, y después loadState + loadProfiles (los nombres de serie salen ya en su idioma)
   Mo->>St: get('state') → migrate() → normalize()
   Note over M,St: si get() no puede leer, aviso «Reintentar» y no se arranca ni se guarda (A-01)
@@ -196,7 +197,7 @@ Perfiles, copias y sincronización:
 | Petición | Estrategia |
 |---|---|
 | Archivos de la app (`CORE`) | De la caché de **esta** versión; red solo si falta algo. |
-| `data/` y `maps/` | Red primero (`no-cache`) para estar al día; sin red, la copia guardada, marcada con `x-sw-cache: 1`. |
+| `data/` y `maps/` | Red primero (`no-cache`) para estar al día; sin red, o si a los 3 s no ha contestado, la copia guardada, marcada con `x-sw-cache: 1` (la descarga sigue y se guarda para la próxima vez). Las peticiones `no-cache`/`no-store` de la app («Actualizar ahora») esperan a la red. |
 | `.pmtiles` y otros orígenes (APIs, Hugging Face) | No pasan por la caché del *service worker*. |
 
 Flujo de una versión nueva:
