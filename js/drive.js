@@ -3,15 +3,21 @@
 // donde el navegador lo deja y con la pantalla siempre encendida (Wake Lock: Android y iPhone desde iOS 16.4).
 // Al volver a la app desde otra (el navegador suelta el bloqueo al ocultarse) se pide otra vez. Sin red.
 
-let on = false, lock = null;
+let on = false, lock = null, asking = null;
 /** ¿Está en marcha el modo conducción? */
 export const driving = () => on;
 /** ¿Mantiene la pantalla encendida? false si el navegador no lo admite o lo ha negado (p. ej. con poca batería). */
 export const awake = () => !!lock && !lock.released;
 
 async function keepAwake() {
-  if (!on || awake()) return;
-  try { lock = await navigator.wakeLock?.request('screen') ?? null; } catch { lock = null; } // sin permiso o batería baja
+  if (!on || awake() || asking) return asking;
+  asking = (async () => {
+    let l = null;
+    try { l = await navigator.wakeLock?.request('screen') ?? null; } catch { /* sin permiso o batería baja */ }
+    if (on) lock = l; else await l?.release().catch(() => {}); // se salió mientras se pedía: se suelta en seguida
+    asking = null;
+  })();
+  await asking;
   onChange();
 }
 const again = () => { if (document.visibilityState === 'visible') keepAwake(); };

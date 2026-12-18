@@ -527,7 +527,7 @@ body.maxi-on #jump{display:none}
 }
 
 /* Modo guantes (C-10, Ajustes › Apariencia): todo lo que se toca, más grande (≥48 px) y más separado */
-:root[data-guantes] :is(button,.btn):not(.hq,.fold-b,.maxb){min-height:52px;padding:10px 16px;font-size:17px}
+:root[data-guantes] :is(button,.btn):where(:not(.hq,.fold-b,.maxb,.mapfull-btn,#jump button,.drive button)){min-height:52px;padding:10px 16px;font-size:17px}
 :root[data-guantes] button.sm:not(.hq){min-height:48px;padding:8px 14px;font-size:16px}
 :root[data-guantes] :is(input:not([type=checkbox],[type=radio]),select,textarea){min-height:48px;font-size:17px}
 :root[data-guantes] input:is([type=checkbox],[type=radio]){width:26px;height:26px}
@@ -545,8 +545,8 @@ html.drive-on body{overflow:hidden}
 .drive-top button{min-height:56px;padding:0 22px;font-size:20px;white-space:nowrap;flex:none}
 .drive-next,.drive-kpis{display:grid;gap:10px}.drive-kpis{grid-template-columns:1fr 1fr}
 .drive-next>div,.drive-kpis>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;min-width:0}
-.drive small{font-size:15px;color:var(--mut)}.drive b{font-size:clamp(28px,9vw,56px);line-height:1.1;overflow-wrap:anywhere}.drive-kpis b{font-size:clamp(24px,7.5vw,48px);white-space:nowrap}.drive-next span,.drive-kpis span{font-size:18px}
+.drive small{font-size:15px;color:var(--mut)}.drive :is(.drive-next,.drive-kpis)>div>b{font-size:clamp(28px,9vw,56px);line-height:1.1;overflow-wrap:anywhere}.drive .drive-kpis>div>b{font-size:clamp(24px,7.5vw,48px);white-space:nowrap}.drive-next span,.drive-kpis span{font-size:18px}
 .fuel-justo>div:last-child,.fuel-no>div:last-child{border:3px solid var(--warn)}.fuel-no>div:last-child{border-color:var(--bad)}
 .drive .warn{font-size:18px}
 .drive-btns{display:grid;grid-template-columns:2fr 3fr;gap:10px;margin-top:auto}.drive-btns button{min-height:72px;font-size:21px;white-space:nowrap}
-@media (orientation:landscape) and (max-height:500px){.drive{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:8px}.drive-top,.drive-btns{grid-column:1/-1}.drive b{font-size:clamp(24px,7vh,40px)}.drive-btns button{min-height:56px}}
+@media (orientation:landscape) and (max-height:500px){.drive{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:8px}.drive-top,.drive-btns{grid-column:1/-1}.drive :is(.drive-next,.drive-kpis)>div>b{font-size:clamp(24px,7vh,40px)}.drive-btns button{min-height:56px}}
