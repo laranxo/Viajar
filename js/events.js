@@ -2,6 +2,7 @@
 // y data-sub="nombre" (formulario).
 // Cada pantalla registra sus manejadores con on(); main.js los despacha.
 import {save, applyUserEdits} from './model.js';
+import {fitAll} from './fitdays.js';
 import {checkNum} from './valid.js';
 import {toast} from './util.js';
 import {t} from './i18n.js';
@@ -20,10 +21,10 @@ let renderFn = () => {};
 export const setRenderer = fn => { renderFn = fn; };
 /** Repinta la pantalla actual sin guardar. */
 export const render = () => renderFn();
-/** Guarda el estado y repinta. */
-export async function commit() { await save(); render(); }
+/** Guarda el estado y repinta. Antes cuadra los escenarios de ruta base sin tocar (js/fitdays.js). */
+export async function commit() { fitAll(); await save(); render(); }
 /** Igual, pero tras cambiar datos de la base (ferris, fronteras, lugares, datos añadidos). */
-export async function commitData() { applyUserEdits(); await save(); render(); }
+export async function commitData() { applyUserEdits(); fitAll(); await save(); render(); }
 
 /**
  * Cambio de un campo numérico con su regla (js/valid.js). Si el valor vale, lo guarda con apply(v) y repinta;

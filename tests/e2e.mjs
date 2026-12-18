@@ -2552,6 +2552,21 @@ try {
     await page.locator('input[data-k=cons]').fill(old); await page.locator('input[data-k=cons]').dispatchEvent('change'); await page.waitForTimeout(300);
     await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.expenses.splice(-2); await m.save(); });
   });
+  await ok('cargar cada ruta base en Ruta: las etapas con sus noches cuadran con los días por país, sin aviso', async () => {
+    await go('ruta');
+    const ids = await page.locator('#preset option').evaluateAll(o => o.map(x => x.value).filter(Boolean));
+    assert.ok(ids.length >= 15);
+    for (const id of ids) {
+      await page.selectOption('#preset', id); await page.waitForTimeout(250);
+      assert.equal(await page.locator('[data-act=daysFromStages]').count(), 0, `${id}: sale «Usar los días de las etapas»`);
+    }
+    // si cambias tú los días, sí avisa, y el botón lo arregla
+    const d = page.locator('input[data-ch=days]').first();
+    await d.fill('40'); await d.dispatchEvent('change'); await page.waitForTimeout(300);
+    assert.equal(await page.locator('[data-act=daysFromStages]').count(), 1, 'tus días no cuadran: avisa');
+    await page.click('[data-act=daysFromStages]'); await page.waitForTimeout(300);
+    assert.equal(await page.locator('[data-act=daysFromStages]').count(), 0);
+  });
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {
   await browser.close();

@@ -147,3 +147,49 @@ export function stages(legs, kmDay, start, byLeg = []) {
   }
   return out;
 }
+
+/** Días de cada país según las etapas (donde acaba cada día; un día de descanso cuenta en su lugar). */
+export const stageDays = stg => stg.reduce((a, s) => { const c = s.at?.country; if (c) a[c] = (a[c] || 0) + 1; return a; }, {});
+
+/** Los elementos de a en un orden que los reparte: el del medio, luego el medio de cada mitad, y así. */
+const spread = a => {
+  const out = [], q = [[0, a.length - 1]];
+  while (q.length) { const [l, h] = q.shift(); if (l > h) continue; const m = (l + h) >> 1; out.push(a[m]); q.push([l, m - 1], [m + 1, h]); }
+  return out;
+};
+
+/**
+ * Noches en las paradas para que las etapas duren lo que dicen los días por país (want: {país: días}).
+ * Una noche en una parada hace dormir allí, y eso puede partir un día de conducción: por eso se abre una parada
+ * (repartidas a lo largo de la ruta) solo si con ella no se pasa de los días del país, y los días que aún falten se reparten,
+ * uno a uno, entre las paradas ya abiertas, que suman justo un día cada uno. Un país que no se puede cuadrar (hay que
+ * conducir más días de los que tiene, o no tiene paradas) y uno de paso que no está en want se quedan con los de las etapas.
+ * Devuelve {nights: [noches de cada tramo], days: {país: días}}, que siempre cuadran con las etapas.
+ */
+export function fitNights(legs, kmDay, start, want) {
+  const nights = legs.map(() => 0);
+  if (!(kmDay > 0)) return {nights, days: {...want}};
+  const count = () => stageDays(stages(legs.map((r, i) => ({...r, l: {...r.l, nights: nights[i]}})), kmDay, start));
+  let D = count();
+  // abrir paradas en un país puede mover un final de etapa al de al lado: una segunda vuelta lo corrige
+  for (let pass = 0; pass < 3 && Object.entries(want).some(([c, w]) => (D[c] || 0) !== w); pass++) {
+    for (const [c, w] of Object.entries(want)) {
+      const stops = legs.map((r, i) => r.B?.country === c ? i : -1).filter(i => i >= 0);
+      for (const i of spread(stops)) {
+        if ((D[c] || 0) >= w) break;
+        if (nights[i]) continue;
+        nights[i] = 1;
+        const N = count();
+        if ((N[c] || 0) > w) nights[i] = 0; else D = N;
+      }
+      // con la parada ya abierta, cada noche de más o de menos es justo un día
+      const open = stops.filter(i => nights[i]);
+      let gap = w - (D[c] || 0);
+      for (let k = 0; gap > 0 && open.length; gap--, k++) nights[open[k % open.length]]++;
+      for (let k = 0; gap < 0 && open.some(i => nights[i] > 1); k++) { const i = open[k % open.length]; if (nights[i] > 1) { nights[i]--; gap++; } }
+      D = count();
+    }
+  }
+  const days = Object.fromEntries([...new Set([...Object.keys(want), ...Object.keys(D)])].map(c => [c, D[c] || 0]));
+  return {nights, days};
+}

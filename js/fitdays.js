@@ -1,0 +1,52 @@
+// Rutas base que cuadran: un escenario cargado de una ruta base (sc.base) que aún no has tocado (sc.fit) pasa sus días
+// por país a noches en las paradas, para que las etapas duren lo mismo que los días por país (sin el aviso de Ruta).
+// Se rehace solo si cambian los km de los tramos (km reales), tus km al día o el vehículo; deja de hacerse en cuanto
+// cambias tú paradas, noches o días (unfit). Sin DOM: se prueba con node --test.
+import {S, DB, place, newScenario} from './model.js';
+import {compute} from './calc.js';
+import {legKm, findFerry} from './geo.js';
+import {fitNights} from './stages.js';
+
+/** Máximo de km al día de las etapas: el tuyo o 5 horas a la velocidad de crucero del vehículo. */
+export const stageKm = () => +S.settings.stageKm > 0 ? +S.settings.stageKm : Math.round((+S.vehicle.speed || 70) * 5 / 10) * 10;
+
+/**
+ * Lo que decide el reparto: km al día, días de la ruta base, factor de km de la hipótesis y, de cada tramo, sus km,
+ * el país de llegada y las horas del ferri (uno de noche es una etapa). Si no cambia, no se rehace.
+ */
+const sig = (sc, r) => [stageKm(), S.settings.hyp?.pro?.km ?? 1, JSON.stringify(r.days),
+  ...sc.legs.map(l => `${legKm(l).km}/${place(l.b)?.country}/${findFerry(l.a, l.b)?.hours ?? ''}`)].join('|');
+
+/** Cuadra un escenario de ruta base sin tocar; devuelve si ha cambiado algo. */
+export function fitDays(sc) {
+  const r = sc.fit != null && DB.routes.find(x => x.id === sc.base);
+  if (!r) return false;
+  const key = sig(sc, r);
+  if (sc.fit === key) return false;
+  const R = compute(sc), {nights, days} = fitNights(R.legs, stageKm(), S.settings.start, r.days);
+  sc.legs.forEach(l => { delete l.nights; });
+  R.legs.forEach((x, k) => { if (nights[k]) sc.legs[x.i].nights = nights[k]; }); // compute se salta los tramos con un lugar que ya no existe
+  Object.assign(sc, {days, fit: key});
+  return true;
+}
+
+/** Cuadra todos los escenarios de ruta base sin tocar; devuelve cuántos ha cambiado. */
+export const fitAll = () => S.scenarios.reduce((n, sc) => n + fitDays(sc), 0);
+
+/** El escenario ya es tuyo: sus noches y días no se vuelven a repartir solos. */
+export const unfit = sc => { delete sc.fit; };
+
+/**
+ * Escenarios de antes (sin sc.base) que siguen tal cual se cargaron de una ruta base: los mismos tramos, sin km, peajes,
+ * ferris ni noches tuyos, y los mismos días. Se marcan para cuadrarlos como uno recién cargado. Devuelve cuántos.
+ */
+export function adoptBase() {
+  const legs = x => JSON.stringify(x.legs), days = x => JSON.stringify(Object.entries(x.days || {}).sort());
+  let n = 0;
+  for (const sc of S.scenarios) {
+    if (sc.base || sc.origin) continue;
+    const r = DB.routes.find(x => { const b = newScenario(x); return legs(b) === legs(sc) && days(b) === days(sc); });
+    if (r) { Object.assign(sc, {base: r.id, fit: ''}); n++; }
+  }
+  return n;
+}

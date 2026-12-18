@@ -1,6 +1,7 @@
 // Todo lo que necesita conexión: divisas, km reales, búsqueda de lugares y cálculo de rutas.
 import {S, DB, place, loadDB, save, scn, currencies, journal, allPlaces, cname} from './model.js';
 import {entriesOf, daysOf} from './journal.js';
+import {fitAll} from './fitdays.js';
 import {legKey, legLine, cachedRoute, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
 import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, BOXES_PER_QUERY, SITE_CORRIDOR, SITE_MAX_DAYS, SITES_SOURCE, SITES_FORMAT, routeKey} from './sites.js';
 import {today, toast, sleep, thin} from './util.js';
@@ -533,6 +534,7 @@ async function runUpdate(manual, done) {
   const nex = await fixExpenseRates();
   const J = journal(), nt = (await traceTrack(trackPoints(entriesOf(J.id), daysOf(J.id)), {max: AUTO_TRACE})).done;
   S.live.lastUpdate = new Date().toISOString();
+  fitAll(); // con los km reales, las rutas base sin tocar vuelven a cuadrar sus días
   await save();
   const parts = [t('upd.fx', {n: nf}), t('upd.legs', {n: nl}), nfp && t('upd.fuel', {n: nfp}), nsi && t('upd.sites', {n: nsi}), nex && t('upd.exp', {n: nex}), nt && t('upd.track', {n: nt})];
   toast(t('upd.done', {list: parts.filter(Boolean).join(', ')}));

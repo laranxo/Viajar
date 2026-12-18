@@ -124,19 +124,21 @@ const snap = sc => ({id: sc.id, legs: structuredClone(sc.legs || []), origin: sc
 export function editStops(sc, fn) {
   const before = snap(sc), ids = fn(stopsOf(sc), sc.legs || []);
   if (ids.join('|') === stopsOf(sc).join('|')) return false;
+  delete sc.fit; // ya es tu ruta: sus noches y días no se reparten solos (js/fitdays.js)
   undoStack.push(before); if (undoStack.length > MAX_UNDO) undoStack.shift();
   redoStack.length = 0;
   setStops(sc, ids);
   return true;
 }
 /** Guarda lo anterior antes de un cambio en un tramo (tipo, km, noches…) para poder deshacerlo. */
-export function rememberLegs(sc) { undoStack.push(snap(sc)); if (undoStack.length > MAX_UNDO) undoStack.shift(); redoStack.length = 0; }
+export function rememberLegs(sc) { delete sc.fit; undoStack.push(snap(sc)); if (undoStack.length > MAX_UNDO) undoStack.shift(); redoStack.length = 0; }
 const swap = (from, to, sc) => {
   const i = from.findLastIndex(x => x.id === sc.id);
   if (i < 0) return false;
   to.push(snap(sc));
   const [s] = from.splice(i, 1);
   Object.assign(sc, {legs: s.legs, origin: s.origin});
+  delete sc.fit;
   return true;
 };
 /** Deshace el último cambio de tramos de este escenario; false si no hay nada que deshacer. */
