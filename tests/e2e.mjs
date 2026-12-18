@@ -368,6 +368,21 @@ try {
     assert.match(await page.textContent('main'), /Próxima gasolinera segura|No hay más gasolineras/);
   });
 
+  await ok('¿Listo para desconectar?: lista que se comprueba sola, descargar lo que falta y copia', async () => {
+    await go('enruta');
+    await page.waitForFunction(() => document.querySelector('#ready li'), null, {timeout: 10000});
+    const txt = await page.textContent('#ready');
+    assert.match(txt, /copia de seguridad/i);
+    assert.match(txt, /tiempo/i);
+    assert.ok(await page.isVisible('#ready [data-act=readyGet]'), 'botón «Descargar lo que falta»'); // i18n: no
+    assert.equal(await page.getAttribute('#ready a.btn', 'href'), '#ajustes');
+    // con la copia y el tiempo al día, sus casillas pasan a ✅ al repintar
+    await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.live.backup = {date: new Date().toISOString().slice(0, 10)}; M.S.live.meteo = {at: new Date().toISOString(), points: [{}]}; });
+    await go('panel'); await go('enruta');
+    await page.waitForFunction(() => /✅ [^\n]*(Copia de seguridad del)/.test(document.querySelector('#ready')?.textContent || ''), null, {timeout: 10000});
+    assert.ok(!(await page.isVisible('#ready a.btn')), 'sin botón de copia con la copia al día'); // i18n: no
+  });
+
   await ok('consumo real desde los repostajes de Gastos', async () => {
     // al abrir, la app se actualiza sola (sin red exterior aquí) y repinta al acabar: si acaba a mitad de rellenar el
     // formulario, se pierde lo escrito. Se espera a que termine (fallaba a veces con el ordenador cargado).

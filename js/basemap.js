@@ -5,6 +5,7 @@
 // Nada de teselas de terceros guardadas. Cada juego («set»: 'maps' o 'relief') tiene su dirección y su índice.
 import {logNet} from './netlog.js';
 import {S} from './model.js';
+import {routeZones} from './offline.js';
 import {space} from './store.js';
 import {t, getLang} from './i18n.js';
 import {html, th} from './html.js';
@@ -59,6 +60,19 @@ export async function downloadMap(info, onProgress = () => {}, set = 'maps') {
   const idx = await mapIndex(set); // el índice va con los mapas, para encontrarlos sin red
   if (idx) await cache.put(local + 'index.json', new Response(JSON.stringify(idx), {headers: {'content-type': 'application/json'}}));
 }
+/** Mapa detallado y relieve de cada zona de los países visited: [[set, código, info, guardado]] ([] sin índice publicado). */
+export async function routeMapsState(visited) {
+  const idx = await mapIndex(), rel = await mapIndex('relief'), out = [];
+  if (!idx) return out;
+  const have = {maps: await savedMaps(), relief: rel ? await savedMaps('relief') : []};
+  for (const [c, m] of routeZones(Object.entries(idx.countries), visited, ([c, m]) => m.country || c)) {
+    out.push(['maps', c, m, have.maps.includes(c)]);
+    if (rel?.countries[c]) out.push(['relief', c, rel.countries[c], have.relief.includes(c)]);
+  }
+  return out;
+}
+/** Lo que falta por descargar del mapa detallado de los países visited: [[set, código, info]]. */
+export const routeMapsTodo = async visited => (await routeMapsState(visited)).filter(x => !x[3]);
 /** Borra del móvil una zona descargada del mapa propio (set 'maps') o del relieve ('relief'). */
 export const removeMap = async (info, set = 'maps') => (await caches.open(CACHE)).delete(SETS[set].local + info.file);
 

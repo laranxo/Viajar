@@ -18,7 +18,7 @@ import {landButton} from '../landui.js';
 import {addStopForm, routeBar, stopsList, addButton, addButtons, legSummary, legFields, movePoint, insertPoint, layerStops} from '../stopsui.js';
 import {stopsOf} from '../route.js';
 import {logNet} from '../netlog.js';
-import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer} from '../basemap.js';
+import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer, routeMapsTodo} from '../basemap.js';
 import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from '../offline.js';
 import {SITE_CATS} from '../sites.js';
 import {imperial, localizeDom} from '../units.js';
@@ -283,17 +283,8 @@ const mapRow = (c, m, mine, shaded, rel) => zoneRow({name: shortName(m.name), wh
   btns: html`${setButton('maps', c, mine.includes(c), mine.includes(c) ? t('map.own.remove') : t('map.own.get'))}${rel?.countries[c] ? setButton('relief', c, shaded.includes(c),
     shaded.includes(c) ? t('map.relief.remove') : t('map.relief.get', {mb: fmt(rel.countries[c].bytes / 1e6, 1)})) : ''}`});
 
-/** Lo que falta por descargar de tu ruta en el mapa detallado: [[set, código, info]] (mapa y relieve de cada zona). */
-async function routeMaps() {
-  const idx = await mapIndex(), rel = await mapIndex('relief'), visited = compute(scn()).visited, out = [];
-  if (!idx) return out;
-  const have = {maps: await savedMaps(), relief: rel ? await savedMaps('relief') : []};
-  for (const [c, m] of routeZones(Object.entries(idx.countries), visited, ([c, m]) => m.country || c)) {
-    if (!have.maps.includes(c)) out.push(['maps', c, m]);
-    if (rel?.countries[c] && !have.relief.includes(c)) out.push(['relief', c, rel.countries[c]]);
-  }
-  return out;
-}
+/** Lo que falta por descargar de tu ruta en el mapa detallado (mapa y relieve de cada zona). */
+const routeMaps = () => routeMapsTodo(compute(scn()).visited);
 
 /** Lista de mapas propios agrupada por país (plegable), con su relieve, y su estado (se rellena tras dibujar). */
 async function fillMaps() {

@@ -23,6 +23,7 @@ import {updateMeteo, updateWind, updateAlerts} from '../online.js';
 import {emergency, retText, okText, retStatus, TIPS, TIPS_SRC} from '../retplan.js';
 import {limitsAhead, issueText} from '../limitsui.js';
 import {landView} from '../landui.js';
+import {readyItems, readyData, readyList, getMissing} from '../ready.js';
 import {ALERT_SRC, ALERTS_STALE, EFFIS_DAYS, FIRE_KM, FIRE_STEPS, alertsSummary} from '../alerts.js';
 import {METEO_SRC, DUST_SRC, GUST_SRC, METEO_DAYS, WIND_HOURS, WIND_STALE, WIND_STEPS, DUST_LIMITS, meteoIcon, meteoWarnings,
   windSummary, windSide, sideName, compass, officialWarnings} from '../meteo.js';
@@ -99,6 +100,8 @@ export function view() {
   ${landView()}
   <h2>${t('er.border')} ${hq('enruta.frontera')}</h2>
   ${T.nextBorder ? html`<p>${T.nextBorder.via === 'ferri' ? '⛴' : '🛂'} ${cname(T.nextBorder.from)} → ${cname(T.nextBorder.to)} · ${T.nextBorder.A.name} → ${T.nextBorder.B.name} · ${t('er.border.at', {km: fmt(Math.max(0, kmBefore(R.legs, T.nextBorder.i) - T.km)), done: T.nextBorder.done, n: T.nextBorder.steps.length})} <a href="#fronteras">${t('er.see')}</a></p>` : html`<p class="muted">${t('er.border.none')}</p>`}
+  <h2>${t('ready.title')} ${hq('enruta.listo')}</h2>
+  <div id="ready" aria-live="polite"><p class="small muted">${t('ready.checking')}</p></div>
   ${retView(L)}
   <h2>${t('nav.tab.mantenimiento')} ${hq('enruta.mantenimiento')}</h2>
   ${!V.maint?.tasks?.length || V.maint.odo == null ? html`<p class="muted">${th('er.maint.setup', {link: html`<a href="#mantenimiento">${t('nav.tab.mantenimiento')}</a>`})}</p>`
@@ -203,6 +206,7 @@ let lastTry = 0;
  * y Canadá los avisos oficiales) si tienen más de 1 hora. Un intento cada 5 min como mucho.
  */
 export async function after() {
+  fillReady();
   const M = S.live.wind, A = S.live.alerts;
   if (!navigator.onLine || Date.now() - lastTry < 3e5) return;
   const fresh = M?.points?.length && hoursAgo(M.at) < WIND_STALE, ahead = aheadPoints();
@@ -260,6 +264,19 @@ function place(i) { const P = saved(); P.i = i; P.odo = odoNow()?.odo ?? null; P
 on('change', 'tripLeg', el => place(+el.value));
 /** Por qué no llegó el tiempo: el cupo gratuito agotado (429) no es un fallo y se renueva solo. */
 const wxFail = () => /\b429\b/.test(S.live.net?.meteo?.err || '') ? t('er.wx.limit') : t('er.wx.fail');
+/** Rellena «¿Listo para desconectar?» (los mapas guardados se leen de la caché, sin repintar la pantalla). */
+async function fillReady() {
+  const R = compute(scn()), data = await readyData(R), box = document.getElementById('ready');
+  if (box) box.innerHTML = String(readyList(readyItems(R, data)));
+}
+on('click', 'readyGet', async el => {
+  if (!navigator.onLine) return toast(t('er.wx.needNet'));
+  const sc = scn(), R = compute(sc), W = where(R, saved());
+  el.disabled = true;
+  const fails = await getMissing(R, sc, nextStops(R, W.i), txt => { el.textContent = txt; });
+  toast(fails.length ? t('ready.fail', {list: list(fails.map(k => t(`ready.step.${k}`)))}) : t('ready.done'));
+  return commit();
+});
 on('click', 'meteoGet', async () => {
   if (!navigator.onLine) return toast(t('er.wx.needNet'));
   const R = compute(scn()), W = where(R, saved());
