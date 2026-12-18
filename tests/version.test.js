@@ -70,3 +70,10 @@ test('novedades: ordena versiones como números, quita «(PR n)» y filtra lo qu
   assert.match(box, /<h3>2\.131\.0 .*<li>Uno\.<\/li><li>Dos<\/li>/s);
   assert.doesNotMatch(box, /PR 7/);
 });
+
+test('las huellas de sw.js están al día (una versión nueva solo descarga lo que cambia; A-07): npm run huellas', async () => {
+  const {withHashes, hashes} = await import('../tools/huellas.mjs');
+  const sw = read('sw.js');
+  assert.ok(Object.keys(hashes(sw)).length > 100 && !Object.keys(hashes(sw)).some(u => u.startsWith('data/')), 'huellas de todo menos data/');
+  assert.ok(withHashes(sw) === sw, 'huellas desactualizadas: ejecuta npm run huellas');
+});

@@ -29,8 +29,11 @@ function send(req, res, body, type, extra = {}) {
 const OVERRIDE = new Map();
 // DELAY: archivo → ms que tarda en contestar (red muy lenta); FAIL: archivos que contestan 500 (no llegan)
 const DELAY = new Map(), FAIL = new Set();
+// SEEN: archivos pedidos al servidor (si no es null), para ver qué descarga una versión nueva
+let SEEN = null;
 const server = createServer(async (req, res) => {
   const file = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '') || 'index.html';
+  SEEN?.add(file);
   if (DELAY.has(file)) await new Promise(r => setTimeout(r, DELAY.get(file)));
   if (FAIL.has(file)) { res.writeHead(500); return res.end(); }
   try {
@@ -1957,9 +1960,14 @@ try {
       assert.ok(Date.now() - t0 < 8000, `arranca en ${Date.now() - t0} ms con la red lenta`);
       DELAY.clear();
       // se publica una versión nueva: se descarga pero no se usa hasta aceptar
-      OVERRIDE.set('sw.js', (await readFile(join(ROOT, 'sw.js'), 'utf8')).replace(/const VERSION = '[^']+'/, "const VERSION = '9.9.9'").replace(/const C = '[^']+'/, "const C = 'xeito-overland-e2e'"));
+      // solo cambia app.css: lo demás se copia de la versión anterior, sin descargarlo otra vez (A-07)
+      OVERRIDE.set('sw.js', (await readFile(join(ROOT, 'sw.js'), 'utf8')).replace(/const VERSION = '[^']+'/, "const VERSION = '9.9.9'").replace(/const C = '[^']+'/, "const C = 'xeito-overland-e2e'")
+        .replace(/"app.css": "[^"]+"/, '"app.css": "cambiado"'));
+      SEEN = new Set();
       await check();
       await p.waitForSelector('#upd:not([hidden])', {timeout: 15000});
+      const got = [...SEEN].filter(f => f !== 'sw.js' && !f.startsWith('data/')); SEEN = null;
+      assert.deepEqual(got, ['app.css'], 'la versión nueva solo descarga lo que cambió');
       await p.waitForFunction(() => /9\.9\.9/.test(document.querySelector('#upd').textContent), null, {timeout: 5000});
       assert.equal(await swVersion(), v, 'sigue funcionando la versión anterior');
       assert.match(await p.textContent('main'), /9\.9\.9.*descargada, sin instalar/);
