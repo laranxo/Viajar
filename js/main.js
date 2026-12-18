@@ -5,13 +5,13 @@ import {adoptBase, fitAll} from './fitdays.js';
 import {loadProfiles} from './profiles.js';
 import {updateAll} from './online.js';
 import {setRenderer, handler, render, commit} from './events.js';
-import {$, toast, shortName} from './util.js';
+import {$, toast, shortName, esc} from './util.js';
 import {drawNav, autoHideHeader, goTo} from './nav.js';
 import {hiddenTabs, hiddenNote, hideBlocks} from './menu.js';
 import {initScrollNav} from './scrollnav.js';
 import {foldNotes} from './components.js';
 import {glueHelp} from './helpitems.js';
-import {foldBlocks, initFold} from './fold.js';
+import {foldBlocks, initFold, openForPrint} from './fold.js';
 import {maxify} from './maxi.js';
 import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate, VERSION} from './install.js';
 import {openChangelog} from './changelog.js';
@@ -37,6 +37,7 @@ import {initStats} from './stats.js';
 import * as foro from './views/foro.js';
 import * as fronteras from './views/fronteras.js';
 import * as ayuda from './views/ayuda.js';
+import * as cuaderno from './views/cuaderno.js';
 import {openHelp, openItem} from './help.js';
 import {openFeedback} from './feedback.js';
 import {refreshTour, tourActive, startTour} from './tour.js';
@@ -49,7 +50,7 @@ import {supportFoot, linkCode} from './apoyoui.js';
 import {catchGlobal, logError} from './errors.js';
 import {persist} from './store.js';
 
-const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, ayuda, foro, ajustes};
+const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, ayuda, foro, ajustes, cuaderno};
 let current = null;
 
 /** Pantallas que salen en el menú: las que no ocultó el usuario (Ajustes › Menú) y que tienen lo que necesitan
@@ -62,7 +63,7 @@ function draw() {
   if (current && changed) current.leave?.();
   current = v;
   drawNav(name, shown(name));
-  $('#scnSel').innerHTML = S.scenarios.map(s => `<option value="${s.id}" ${s.id === S.active ? 'selected' : ''}></option>`).join('');
+  $('#scnSel').innerHTML = S.scenarios.map(s => `<option value="${esc(s.id)}" ${s.id === S.active ? 'selected' : ''}></option>`).join(''); // el id llega de copias y envíos: escapado
   [...$('#scnSel').options].forEach((o, i) => { o.textContent = shortName(S.scenarios[i].name); o.title = S.scenarios[i].name; });
   $('#net').textContent = navigator.onLine ? t('app.online') : t('app.offline');
   $('#net').classList.toggle('off', !navigator.onLine);
@@ -176,6 +177,8 @@ async function start() {
   window.addEventListener('hashchange', async () => { if (!await linkCode()) render(); }); // #apoyo=código lleva a Ajustes
   window.addEventListener('online', () => updateAll(false, render));
   window.addEventListener('offline', render);
+  // imprimir desde el menú del navegador también: la pantalla se prepara (beforePrint) y se despliega lo plegado
+  window.addEventListener('beforeprint', () => { current?.beforePrint?.(); openForPrint(); });
   labelStackedTables();
   $('#helpBtn').addEventListener('click', () => openHelp(location.hash.slice(1) || 'panel', startTour));
   // «?» de cada bloque: en captura y sin la acción por defecto, para que dentro de un <summary> no pliegue ni despliegue

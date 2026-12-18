@@ -122,6 +122,10 @@ export function toggleAll() {
   syncAll();
 }
 
+/** Antes de imprimir (o guardar en PDF): abre los <details> de la pantalla para que salgan en el papel. Los bloques
+ *  plegados salen solos por la hoja de impresión (app.css); nada de esto se recuerda. */
+export const openForPrint = () => document.querySelectorAll('#main details').forEach(d => { d.open = true; }); // i18n: no (selector)
+
 /** Abre, sin recordarlo, el bloque plegado donde está un elemento (enlaces y tutoriales); sigue abierto al repintar
  *  la misma pantalla, para que lo que se toque dentro no lo vuelva a plegar y mande arriba. */
 export function reveal(el) {

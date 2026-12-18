@@ -68,6 +68,11 @@ function stageClimate(s) {
   return html` <span class="small">🌡 ${fmt(c.tmax)}/${fmt(c.tmin)} °C${risks.length ? html` ${risks}` : ''} <span class="muted">(${link(c.s.url, c.s.name)})</span></span>`;
 }
 
+/** Una etapa en una línea: fecha, km (o noche en el ferri, o descanso), de dónde a dónde, luz del día y clima.
+ *  La usan Ruta (con dónde dormir debajo) y el Cuaderno de ruta. */
+export const stageLine = s => html`<b>${fdate(s.date, 'weekday', 'UTC')}</b> · ${s.rest ? t('ruta.restDay', {at: s.to}) : html`${s.ferry ? t('ruta.ferryNight') : `${fmt(s.km)} km`} · ${s.from} → ${s.to}${s.ferries ? ' ' + t('ruta.withFerry') : ''}`}
+    ${s.sun?.rise ? html` <span class="small muted">☀ ${s.sun.rise}–${s.sun.set}</span>` : ''}${stageClimate(s)}`;
+
 /** Aviso si las etapas (con sus noches) y los días por país no cuadran, con el botón para pasar los de las etapas. */
 function daysCheck(R, stg) {
   if (!stg.length) return '';
@@ -89,8 +94,7 @@ function stagesView(R) {
   ${daysCheck(R, stg)}
   <p class="small muted">${t('ruta.stages.note', {n: stg.length, where})}${!have ? ' ' + t('ruta.stages.noSites') : ''}${cats.includes('hotel') && !(S.settings.siteCats || []).includes('hotel') ? ' ' + t('ruta.stages.hotels') : ''}</p>
   <details class="card" ${stg.length <= 12 ? 'open' : ''}><summary>${stg.length ? t('ruta.stages.span', {n: stg.length, from: day(stg[0].date), to: day(stg.at(-1).date)}) : t('ruta.stages.none')}</summary>
-  <ol class="dense">${stg.map(s => html`<li><b>${day(s.date)}</b> · ${s.rest ? t('ruta.restDay', {at: s.to}) : html`${s.ferry ? t('ruta.ferryNight') : `${fmt(s.km)} km`} · ${s.from} → ${s.to}${s.ferries ? ' ' + t('ruta.withFerry') : ''}`}
-    ${s.sun?.rise ? html` <span class="small muted">☀ ${s.sun.rise}–${s.sun.set}</span>` : ''}${stageClimate(s)}
+  <ol class="dense">${stg.map(s => html`<li>${stageLine(s)}
     ${s.ferry ? '' : s.sleep.length ? html`<br><span class="small">${t('ruta.sleep', {list: s.sleep.map(x => `${SITE_CATS[x.p.cat].icon} ${siteName(x.p)} (${sleepWhere(x)})`).join(' · ')})}</span>`
       : have ? html`<br><span class="small bad">${t('ruta.noSleep')}</span>` : ''}</li>`)}</ol></details>`;
 }

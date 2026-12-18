@@ -28,6 +28,7 @@ const KEYS = {
   datos: ['estados', 'base', 'tipos', 'pendientes', 'viejos', 'historico', 'notas'],
   ajustes: ['apariencia', 'menu', 'calculos', 'partidas', 'servicios', 'conexiones', 'perfiles', 'sincronizar', 'copia', 'privacidad', 'movil', 'instalar', 'apoyo', 'admin', 'acerca'],
   foro: ['foro', 'temas'],
+  cuaderno: ['portada', 'notas', 'etapas', 'paises', 'fronteras', 'avisos', 'dinero', 'papeles', 'fuentes'],
   guia: ['tutoriales', 'capitulos', 'glosario'],
   ayuda: ['buscar']
 };

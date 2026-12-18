@@ -295,6 +295,12 @@ GitHub Pages publica la rama `main` tal cual (no hay paso de compilación).
 
 - Nunca se inserta texto sin escapar: la plantilla `` html`…${x}…` `` escapa todo; solo `raw()` y otros `html` se
   insertan tal cual. Los enlaces externos pasan por `safeUrl`/`link` (solo `https://`).
+- Leaflet pinta como HTML lo de `bindTooltip`/`bindPopup`: va siempre con `esc()`, `html` o una ficha que escapa
+  (`popupPlace`, `sitePopup`). Lo vigila `tests/xss.test.js`.
+- Los ids que llegan de fuera (copia, sincronización, perfil, diario recibido) pasan por `safeIds` (`js/valid.js`) al
+  cargarlos: pierden `` < > " ' ` & ``, así que un `data-id="${x.id}"` no puede romper el atributo.
+- Política de seguridad (CSP, Content Security Policy) en `index.html`: solo se ejecuta el código de la app; los dos
+  scripts de la página van por su huella sha256. Si cambias uno, pon su huella nueva (`tests/csp.test.js` dice cuál).
 - Sin `eval`, sin librerías remotas: lo de terceros está copiado en `vendor/` con su licencia (`vendor/LICENSES.md`).
 - La clave de OpenRouteService no va en las copias de seguridad ni en la sincronización.
 - La clave privada que firma los códigos de apoyo nunca va al repositorio (`tools/apoyo.mjs` recibe su ruta).

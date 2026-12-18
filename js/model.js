@@ -9,7 +9,7 @@ import {logNet, fetchWithin} from './netlog.js';
 import {saveFailed} from './errors.js';
 import {savingLock, lostWindow} from './onewin.js';
 import {STATE_VERSION, migrate, versionOf} from './migrate.js';
-import {VEHICLE, FACTOR, HYP, SETTINGS, repair} from './valid.js';
+import {VEHICLE, FACTOR, HYP, SETTINGS, repair, safeIds} from './valid.js';
 import {VTYPES, typePreset} from './vehicles.js';
 
 // Nombres en locales/ («terrain.*», «cat.*»); las claves de los objetos son los identificadores que se guardan.
@@ -65,7 +65,7 @@ export function setBaseDB(db) { baseDB = db; applyUserEdits(); }
 
 /** Estado listo para usar: migrado a la versión actual y con los valores por defecto que falten. */
 function normalize(s) {
-  const st = Object.assign(emptyState(), migrate(s) || {});
+  const st = Object.assign(emptyState(), safeIds(migrate(s) || {})); // ids sin caracteres de HTML (A-05)
   st.settings = Object.assign(defaultSettings(), st.settings);
   const DS = defaultSettings();
   st.settings.hyp = {...DS.hyp, ...st.settings.hyp};
