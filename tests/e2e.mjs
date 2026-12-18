@@ -108,6 +108,19 @@ try {
     assert.deepEqual(errors, []);
   });
 
+  await ok('tablas en fichas en el móvil: en 320 px no hay que desplazarlas de lado (C-07); Escenarios, con la 1.ª columna fija', async () => {
+    await page.setViewportSize({width: 320, height: 640});
+    try {
+      for (const h of ['presupuesto', 'combustible', 'calendario', 'gastos']) {
+        await go(h);
+        const wide = await page.evaluate(() => [...document.querySelectorAll('main .scroll')].filter(e => e.scrollWidth > e.clientWidth + 1 && !e.querySelector('table.cmp')).map(e => e.querySelector('th,td')?.textContent));
+        assert.deepEqual(wide, [], `${h}: tablas que se salen`);
+      }
+      await go('escenarios');
+      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('table.cmp tbody td')).position), 'sticky');
+    } finally { await page.setViewportSize({width: 400, height: 850}); }
+  });
+
   await ok('menú: 5 secciones y las pantallas de cada una', async () => {
     assert.equal(await page.locator('#secs a').count(), 5);
     await page.click('#secs a:nth-child(4)'); await page.waitForTimeout(300);

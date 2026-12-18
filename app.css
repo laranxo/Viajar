@@ -136,7 +136,7 @@ ul.checks{list-style:none;padding:0;margin:6px 0}ul.checks li{padding:8px 0;bord
 table.cmp th,table.cmp td{padding:5px 6px}
 table.cmp thead th{white-space:normal;line-height:1.2;min-width:4.5em;max-width:7em;vertical-align:bottom}
 table.cmp td.n{white-space:nowrap}
-table.cmp tbody td:first-child,table.cmp thead th:first-child{position:sticky;left:0;background:var(--bg);font-size:12px;max-width:6.5em;white-space:normal}
+table.cmp tbody td:first-child,table.cmp thead th:first-child{position:sticky;left:0;background:var(--bg);font-size:12px;max-width:6.5em;white-space:normal;box-shadow:6px 0 6px -4px rgb(0 0 0/.25)} /* la sombra dice que hay más a la derecha (C-07) */
 table.cmp button.sm{padding:4px 7px;min-height:34px}
 /* Mantenimiento: lista compacta de tareas */
 .row.tight{gap:6px}
@@ -201,6 +201,8 @@ table.cmp .btns{justify-content:flex-end}table.cmp .btns>button{flex:0 0 auto}
   .stack td:first-child,.stack td.wide{grid-column:1/-1}
   .stack td:first-child{padding-inline-start:0;font-weight:600}
   .stack td:first-child::before{content:none}
+  /* una etiqueta de estado («confirmado») no cabe al lado de su nombre en 320 px: va debajo (C-07) */
+  .stack td.n{white-space:normal}.stack td:has(>.st){padding-inline-start:0}.stack td:has(>.st)::before{float:none;display:block;width:auto;margin:0}
 }
 /* Ajustes › Estado de las conexiones: punto de color pequeño en la tabla y en el resumen del título; en el móvil, estado y fechas de cada servicio en una sola línea */
 .net .dot{display:inline-block;width:8px;height:8px;margin-inline-end:5px}

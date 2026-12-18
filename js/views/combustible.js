@@ -45,7 +45,7 @@ export function view() {
   ${fuelAlong(R, V)}
   ${convoyBlock(R)}
   <h2>${t('j.byCountry')} ${hq('combustible.paises')}</h2>
-  <div class="scroll"><table><thead><tr><th>${t('hoy.country')}</th><th class="n">km</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('fuel.th.cost')}</th></tr></thead><tbody>
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.country')}</th><th class="n">km</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('fuel.th.cost')}</th></tr></thead><tbody>
   ${Object.keys(R.kmC).map(c => html`<tr><td>${cname(c)}</td><td class="n">${fmt(R.kmC[c])}</td><td class="n">${fmt(R.litC[c])}</td><td class="n">${eur(R.byCountry[c]?.combustible || 0, 0, c)}</td></tr>`)}
   </tbody></table></div>
   <h2>${t('fuel.range')} ${hq('combustible.autonomia')}</h2>
