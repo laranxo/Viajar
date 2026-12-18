@@ -6,7 +6,7 @@
 // Sin IndexedDB (respaldo en localStorage, que solo guarda texto) siguen en base64.
 import * as store from './store.js';
 import {t} from './i18n.js';
-import {uid, download} from './util.js';
+import {uid, download, shareFile, slug} from './util.js';
 
 const MAX_PX = 1280, QUALITY = 0.7;
 const key = id => 'img:' + id;
@@ -117,9 +117,15 @@ export async function photosOf(expenses) {
   return out;
 }
 
-/** Abre un PDF guardado en el visor del móvil. Siempre como PDF: un archivo de una copia manipulada no se abre como página. */
-export function openPdf(blob) {
-  download('', blob, 'application/pdf', true);
+/**
+ * Abre un PDF guardado en el visor del móvil. Siempre como PDF: un archivo de una copia manipulada no se abre como
+ * página. En el iPhone con la app instalada una pestaña nueva con el PDF sale en blanco: va a la hoja de compartir, que
+ * lo enseña y deja abrirlo en Archivos o Libros.
+ */
+export function openPdf(blob, caption = '') {
+  const pdf = new Blob([blob], {type: 'application/pdf'});
+  if (navigator.standalone) return shareFile(`${slug(caption) || 'doc'}.pdf`, pdf, caption, pdf.type); // i18n: no (nombre de archivo)
+  download('', pdf, pdf.type, true);
 }
 /**
  * Muestra fotos (Blobs) a pantalla completa, una debajo de otra (anverso y reverso para enseñarlas en un control), con
@@ -130,7 +136,7 @@ export function showPhotos(blobs, caption = '', pdfs = []) {
   o.className = 'photo-view';
   const p = document.createElement('p'); p.textContent = t('photo.close', {caption});
   o.append(p, ...srcs.map(src => Object.assign(document.createElement('img'), {src, alt: caption})),
-    ...pdfs.map((b, i) => Object.assign(document.createElement('button'), {className: 'pri', textContent: t('doc.file.open', {n: i + 1}), onclick: e => { e.stopPropagation(); openPdf(b); }})));
+    ...pdfs.map((b, i) => Object.assign(document.createElement('button'), {className: 'pri', textContent: t('doc.file.open', {n: i + 1}), onclick: e => { e.stopPropagation(); openPdf(b, caption); }})));
   o.addEventListener('click', () => { o.remove(); srcs.forEach(u => URL.revokeObjectURL(u)); });
   document.body.appendChild(o);
 }

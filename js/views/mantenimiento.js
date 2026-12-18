@@ -67,7 +67,7 @@ let editing = null; // id del apunte que se edita, o el tipo (LOG_KINDS) de uno 
 const kind = k => t(`maint.log.kind.${k}`);
 /** Historial del vehículo y registro de averías (D-05): cada «Hecho», avería y arreglo con fecha, km, taller y coste. */
 function logView(m) {
-  const rows = logRows(m);
+  const rows = logRows(m, S.expenses);
   return html`<h2>${t('maint.log')} ${hq('mantenimiento.historial')}</h2>
   ${actionBar('', html`<button data-act="mLogNew" data-k="averia">${LOG_ICON.averia} ${t('maint.log.newFault')}</button><button data-act="mLogNew" data-k="arreglo">${LOG_ICON.arreglo} ${t('maint.log.newFix')}</button>${rows.length ? html`<button data-act="mLogXlsx">${t('maint.log.xlsx')}</button>` : ''}`)}
   ${LOG_KINDS.includes(editing) ? logForm({kind: editing, date: today(), km: m.odo ?? null}, true) : ''}
@@ -130,6 +130,7 @@ on('click', 'mLogDel', el => {
 on('click', 'mLogSave', async el => {
   const box = $('#mLogForm'), f = readFields(box), m = S.vehicle.maint, old = (m.log || []).find(x => x.id === box.dataset.id);
   if (!f.title && !f.fix) return toast(t('maint.log.empty'));
+  if (old?.expense && !S.expenses.some(e => e.id === old.expense)) delete old.expense; // su gasto se borró en Gastos
   if (old?.expense) { delete f.cost; delete f.cur; } // enlazado: el coste se cambia en Gastos
   el.disabled = true; // el cambio del día puede tardar unos segundos: un segundo toque no lo apunta dos veces
   const x = Object.assign(old || {id: uid()}, f);
@@ -144,7 +145,7 @@ on('click', 'mLogXlsx', () => {
   const m = S.vehicle.maint;
   download(`${t('maint.log.file')}_${slug(S.vehicle.name)}_${today()}.xlsx`, xlsx([{name: t('maint.log'), rows: [
     [t('hoy.date'), t('maint.f.km'), t('maint.log.kind'), t('maint.log.title'), t('maint.log.place'), t('maint.log.fix'), t('maint.log.parts'), t('maint.log.shop'), t('maint.log.cost'), t('hoy.cur'), t('j.th.note')],
-    ...logRows(m).map(x => [x.date, x.km, kind(x.kind), x.title || '', x.place || '', x.fix || '', x.parts || '', x.shop || '', x.cost, x.cur || '', x.note || ''])]}]),
+    ...logRows(m, S.expenses).map(x => [x.date, x.km, kind(x.kind), x.title || '', x.place || '', x.fix || '', x.parts || '', x.shop || '', x.cost, x.cur || '', x.note || ''])]}]),
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 });
 on('click', 'mGeneric', () => { const m = S.vehicle.maint; Object.assign(m, genericMaint(S.vehicle.type), {odo: m.odo, odoDate: m.odoDate}); return commit(); });

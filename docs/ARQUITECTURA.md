@@ -205,7 +205,7 @@ Flujo de una versión nueva:
 
 1. Un push a `main` publica la app en Pages con `VERSION` y el nombre de caché nuevos en `sw.js`.
 2. `install.js` comprueba si hay versión nueva al abrir, al volver a la app y al recuperar la conexión (como mucho una
-   vez por hora). El *service worker* nuevo descarga todo `CORE` y **espera**.
+   vez por hora). El *service worker* nuevo copia de la caché anterior los archivos con la misma huella (`H`, `npm run huellas`) y los datos, descarga solo los que cambiaron y **espera**.
 3. La app enseña «Hay una versión nueva» con «Actualizar», «Más tarde» y «Qué trae» (lee `CHANGELOG.md` de la caché
    nueva, `changelog.js`).
 4. Solo con «Actualizar» se manda `skipWaiting` y se recarga; `activate` borra las cachés viejas (no las de mapas).

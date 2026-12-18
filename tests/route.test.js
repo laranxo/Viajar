@@ -5,6 +5,8 @@ import {fresh, scenario} from './helpers.mjs';
 import {stopsOf, setStops, insertStop, bestIndex, removeStop, moveStop, reverseStops, roundTrip, trimBefore, trimAfter, optimizeStops, closeGaps,
   editStops, undo, redo, canUndo, clearHistory, newLeg} from '../js/route.js';
 import {parseLocation} from '../js/geo.js';
+import {allPlaces} from '../js/model.js';
+import {haversine} from '../js/util.js';
 
 test('las paradas salen de los tramos y los tramos de las paradas, conservando los datos de los que no cambian', () => {
   fresh();
@@ -60,6 +62,18 @@ test('ordenar solas: salida y llegada fijas, menos km y el ferri junto y en su s
   const withFerry = optimizeStops(['FEZ', 'RBA', 'ALG', 'TNM', 'RAK'], [{}, {}, {terrain: 'ferry'}, {}]);
   const i = withFerry.indexOf('ALG');
   assert.equal(withFerry[i + 1], 'TNM');
+});
+
+test('ordenar solas con muchas paradas: no congela, no alarga y conserva todas (B-14)', () => {
+  fresh();
+  const ids = allPlaces().slice(0, 150).map(p => p.id);
+  const km = list => list.slice(1).reduce((s, id, i) => { const [A, B] = [list[i], id].map(x => allPlaces().find(p => p.id === x)); return s + haversine(A, B); }, 0);
+  const t0 = Date.now(), out = optimizeStops(ids);
+  assert.ok(Date.now() - t0 < 3000, `tardó ${Date.now() - t0} ms`);
+  assert.equal(out[0], ids[0]); assert.equal(out.at(-1), ids.at(-1));
+  assert.deepEqual([...out].sort(), [...ids].sort());
+  assert.ok(km(out) <= km(ids), 'no alarga la ruta');
+  assert.deepEqual(optimizeStops(ids, [], 0).length, ids.length, 'sin tiempo para mejorar, sigue valiendo el vecino más cercano');
 });
 
 test('cerrar huecos entre tramos (migración de escenarios antiguos)', () => {

@@ -145,3 +145,15 @@ test('la ficha de emergencia no viaja al sincronizar: es de quien lleva el móvi
   assert.equal('ice' in o, false);
   assert.deepEqual(o.docs, []);
 });
+
+test('los archivos de los papeles no viajan, ni sus ids: un envío no puede nombrar fotos de aquí (D-03)', () => {
+  const A = phone('Ana'), B = phone('Bea');
+  A.st.docs = [{id: 'd1', name: 'Pasaporte', files: ['docf_a.pdf']}];
+  B.st.docs = [{id: 'd1', name: 'Pasaporte', files: ['docf_b']}, {id: 'd2', name: 'Carta verde'}];
+  assert.equal('files' in payload(A.st).docs[0], false);
+  send(A, B);
+  assert.deepEqual(B.st.docs.find(d => d.id === 'd1').files, ['docf_b'], 'se quedan los de este móvil');
+  const {pkg} = pack(A.st, A.sent); pkg.data.docs = [{id: 'd2', name: 'Carta verde', files: ['img_gasto_de_aqui']}];
+  mergeSync(B.st, pkg, B.sent);
+  assert.equal(B.st.docs.find(d => d.id === 'd2').files, undefined, 'un envío manipulado no mete ids de fotos de aquí');
+});

@@ -30,12 +30,14 @@ const canon = x => JSON.stringify(x, (k, v) => isObj(v) ? Object.fromEntries(Obj
 const same = (a, b) => canon(a) === canon(b);
 const sameButId = (a, b) => same({...a, id: 0}, {...b, id: 0});
 
+// Listas con ids de fotos o archivos guardados solo en este móvil: [lista, campo] (fotos del día, archivos de papeles)
+const LOCAL_FILES = [['days', 'photos'], ['docs', 'files']];
 /** Lo que viaja de un estado: copia sin lo que es de cada móvil ni las fotos. */
 export function payload(st) {
   const o = {};
   for (const [k, v] of Object.entries(st)) if (!SKIP_TOP.has(k)) o[k] = structuredClone(v);
   o.settings = Object.fromEntries(Object.entries(o.settings || {}).filter(([k]) => !SKIP_SETTINGS.has(k)));
-  if (Array.isArray(o.days)) o.days = o.days.map(({photos, ...d}) => d); // las fotos del día no viajan: sus ids, tampoco
+  for (const [k, f] of LOCAL_FILES) if (Array.isArray(o[k])) o[k] = o[k].map(({[f]: _, ...x}) => x); // las fotos no viajan: sus ids, tampoco
   return o;
 }
 
@@ -128,9 +130,12 @@ export function mergeSync(st, pkg, sent = {}) {
   const id = x => n.ids[x] ?? x;
   state.active = id(state.active); state.vehicleId = id(state.vehicleId);
   state.journals = (state.journals || []).map(j => j.scenario ? {...j, scenario: id(j.scenario)} : j);
-  const photos = new Map((st.days || []).filter(d => d.photos?.length).map(d => [d.id, d.photos])); // las de este móvil
-  // las de otro móvil no llegan (un envío manipulado podría nombrar fotos de aquí y borrarlas al borrar el día)
-  if (Array.isArray(state.days)) state.days = state.days.map(({photos: _, ...d}) => photos.has(d.id) ? {...d, photos: photos.get(d.id)} : d);
+  // fotos y archivos: los de este móvil; los de otro no llegan (un envío manipulado podría nombrar fotos de aquí y
+  // borrarlas al borrar el día o el documento)
+  for (const [k, f] of LOCAL_FILES) {
+    const mineF = new Map((st[k] || []).filter(x => x[f]?.length).map(x => [x.id, x[f]]));
+    if (Array.isArray(state[k])) state[k] = state[k].map(({[f]: _, ...x}) => mineF.has(x.id) ? {...x, [f]: mineF.get(x.id)} : x);
+  }
   delete n.ids;
   const me = syncInfo(st);
   state.sync = {...me, peers: {...me.peers, [pkg.from]: {name: pkg.name, lastIn: pkg.id, inDate: today()}}};

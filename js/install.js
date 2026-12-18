@@ -3,7 +3,7 @@
 // la deja descargada pero no la usa hasta que el usuario dice que sí (applyUpdate).
 
 /** Versión de la app. Debe coincidir con package.json y con VERSION de sw.js (lo comprueba npm test). */
-export const VERSION = '2.219.0';
+export const VERSION = '2.220.0';
 
 let deferred = null;
 const listeners = new Set();
@@ -82,7 +82,12 @@ const installed = sw => sw.state === 'installing' ? new Promise(r => sw.addEvent
 function watch(r) {
   reg = r;
   if (r.waiting) found(r.waiting);
-  r.addEventListener('updatefound', () => { const sw = r.installing; if (sw) installed(sw).then(() => sw.state === 'installed' && found(sw)); });
+  // sin versión funcionando al empezar la descarga es la primera instalación: no se pregunta aunque, al acabar, ya
+  // haya tomado el control (WebKit avisa a veces de 'installed' tarde)
+  r.addEventListener('updatefound', () => {
+    const sw = r.installing, first = !navigator.serviceWorker.controller;
+    if (sw && !first) installed(sw).then(() => sw.state === 'installed' && found(sw));
+  });
 }
 
 /**
