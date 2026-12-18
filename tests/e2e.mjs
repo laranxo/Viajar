@@ -2472,6 +2472,7 @@ try {
     await p.route(u => !u.href.startsWith(URL0), r => r.abort());
     p.on('pageerror', e => errors.push(e.message));
     await p.goto(URL0 + '#panel'); await p.waitForTimeout(500);
+    await p.evaluate(async () => (await import('./js/maplibs.js')).loadMapLibs());
     await p.evaluate(() => window.L.Map.addInitHook(function () { window.__map = this; })); // para leer el centro del mapa
     await p.evaluate(() => { location.hash = '#mapa'; }); await p.waitForFunction(() => window.__map); await p.waitForTimeout(800);
     const cdp = await ctx.newCDPSession(p);

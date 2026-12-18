@@ -43,9 +43,6 @@ var c=(localStorage.getItem('xo.idioma')||navigator.language||'es').slice(0,2),x
 p.className='bad';p.textContent=x[0];a.className='pri';a.textContent=x[1];a.onclick=function(){location.reload()};b.textContent=x[2];
 b.onclick=function(){var q=indexedDB.open('xeito-overland');q.onupgradeneeded=function(){q.transaction.abort()};q.onerror=function(){b.disabled=true};q.onsuccess=function(){var db=q.result;if(!db.objectStoreNames.contains('kv')){db.close();b.disabled=true;return}var g=db.transaction('kv').objectStore('kv').get('state');g.onsuccess=function(){var s=g.result||null;if(s&&s.settings)s.settings.orsKey='';var u=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'})),d=document.createElement('a');d.href=u;d.download='xeito-overland-datos.json';document.body.appendChild(d);d.click();d.remove()}}};
 m.replaceChildren(p,a,document.createTextNode(" "),b)},window.xoWatchMs||45000);</script>
-<script src="vendor/leaflet.js"></script>
-<script src="vendor/pmtiles.js"></script>
-<script src="vendor/protomaps-leaflet.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
