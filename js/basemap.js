@@ -5,6 +5,7 @@
 // Nada de teselas de terceros guardadas. Cada juego («set»: 'maps' o 'relief') tiene su dirección y su índice.
 import {logNet} from './netlog.js';
 import {S} from './model.js';
+import {routeZones} from './offline.js';
 import {space} from './store.js';
 import {t, getLang} from './i18n.js';
 import {html, th} from './html.js';
@@ -27,10 +28,11 @@ export const reliefUrl = () => setUrl('relief');
 const attribution = () => String(th('bm.attrib', {osm: html`<a href="https://www.openstreetmap.org/copyright">${t('bm.osm')}</a>`, pm: html`<a href="https://protomaps.com">Protomaps</a>`})); // i18n: no (marca)
 const reliefAttribution = () => t('bm.reliefAttrib');
 
-/** Índice publicado ({generated, countries: {MA: {name, file, bytes, maxzoom, bbox}}}) o null si aún no hay. */
-export async function mapIndex(set = 'maps') {
+/** Índice publicado ({generated, countries: {MA: {name, file, bytes, maxzoom, bbox}}}) o null si aún no hay. wait: ms
+ * como mucho esperando a la red (0: sin límite) antes de usar la copia guardada al descargar. */
+export async function mapIndex(set = 'maps', wait = 0) {
   try {
-    const r = await fetch(setUrl(set) + 'index.json', {cache: 'no-cache'});
+    const r = await fetch(setUrl(set) + 'index.json', {cache: 'no-cache', ...wait && {signal: AbortSignal.timeout(wait)}});
     if (r.ok) return await r.json();
   } catch { /* sin red: la copia guardada al descargar */ }
   const hit = await (await caches.open(CACHE)).match(SETS[set].local + 'index.json');
@@ -55,10 +57,33 @@ export async function downloadMap(info, onProgress = () => {}, set = 'maps') {
   let got = 0;
   const body = r.body.pipeThrough(new TransformStream({transform(chunk, out) { got += chunk.length; onProgress(Math.min(1, got / total)); out.enqueue(chunk); }}));
   const cache = await caches.open(CACHE), local = SETS[set].local;
-  await cache.put(local + info.file, new Response(body, {headers: {'content-type': 'application/octet-stream'}}));
+  await cache.put(local + info.file, new Response(body, {headers: {'content-type': 'application/octet-stream', 'x-bytes': String(info.bytes)}})); // tamaño publicado: si cambia, hay versión nueva
   const idx = await mapIndex(set); // el índice va con los mapas, para encontrarlos sin red
   if (idx) await cache.put(local + 'index.json', new Response(JSON.stringify(idx), {headers: {'content-type': 'application/json'}}));
 }
+/** Mapa detallado y relieve de cada zona de los países visited: [[set, código, info, guardado]] ([] sin índice publicado). */
+export async function routeMapsState(visited, wait = 0) {
+  const [idx, rel] = await Promise.all([mapIndex('maps', wait), mapIndex('relief', wait)]), out = [];
+  if (!idx) return out;
+  const have = {maps: await savedMaps(), relief: rel ? await savedMaps('relief') : []};
+  for (const [c, m] of routeZones(Object.entries(idx.countries), visited, ([c, m]) => m.country || c)) {
+    out.push(['maps', c, m, have.maps.includes(c)]);
+    if (rel?.countries[c]) out.push(['relief', c, rel.countries[c], have.relief.includes(c)]);
+  }
+  return out;
+}
+/** Códigos guardados cuyo archivo publicado ha cambiado (otro tamaño en el índice): hay versión nueva. Los guardados antes de apuntar el tamaño no cuentan. */
+export async function staleMaps(index, set = 'maps') {
+  if (!index) return [];
+  const cache = await caches.open(CACHE), out = [];
+  for (const c of await savedMaps(set)) {
+    const info = index.countries[c], bytes = info && (await cache.match(SETS[set].local + info.file))?.headers.get('x-bytes');
+    if (bytes && +bytes !== info.bytes) out.push(c);
+  }
+  return out;
+}
+/** Lo que falta por descargar del mapa detallado de los países visited: [[set, código, info]]. */
+export const routeMapsTodo = async visited => (await routeMapsState(visited)).filter(x => !x[3]);
 /** Borra del móvil una zona descargada del mapa propio (set 'maps') o del relieve ('relief'). */
 export const removeMap = async (info, set = 'maps') => (await caches.open(CACHE)).delete(SETS[set].local + info.file);
 

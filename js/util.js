@@ -95,6 +95,9 @@ export const toNum = v => {
   return +s;
 };
 
+/** Número de un campo con toNum, o null si está vacío o no es un número (nunca NaN). */
+export const numOrNull = v => { const n = toNum(v); return Number.isFinite(n) ? n : null; };
+
 /** Fecha local de hoy en formato AAAA-MM-DD. */
 export const today = () => {
   const t = new Date();

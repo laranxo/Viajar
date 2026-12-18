@@ -8,9 +8,9 @@ import {compute} from './calc.js';
 import {legKm, legKey, parseLocation, nearestCountry, GUESS_KM, cachedRoute} from './geo.js';
 import {routeProfile} from './vehicles.js';
 import {updateLegs, findPlaces, reverseGeocode, AVOID} from './online.js';
-import {options, actionBar} from './components.js';
+import {options, actionBar, NUM_INPUT} from './components.js';
 import {on, commit, render} from './events.js';
-import {$, esc, toast, fmt, fmtDec, days, sleep, toNum} from './util.js';
+import {$, esc, toast, fmt, fmtDec, days, sleep, numOrNull} from './util.js';
 import {stopsOf, editStops, rememberLegs, insertStop, removeStop, replaceStop, moveStop, reverseStops, roundTrip, trimBefore, trimAfter, optimizeStops,
   undo, redo, canUndo, canRedo} from './route.js';
 import {mapFocus} from './track.js';
@@ -56,7 +56,7 @@ export function routeBar(sc = scn()) {
 export function carRouteNote(sc) {
   const V = S.vehicle;
   if (!sc || routeProfile(V) !== 'hgv') return '';
-  const n = sc.legs.filter(l => l.terrain !== 'ferry' && (l.km == null || l.km === '') && cachedRoute(l)?.engine === 'OSRM coche').length; // i18n: no (nombre guardado)
+  const n = sc.legs.filter(l => legKm(l).src === 'osrm' && cachedRoute(l).engine === 'OSRM coche').length; // i18n: no (nombre guardado)
   const tn = (+V.mma || +V.weight || 0) / 1000;
   return n ? html`<div class="warn small">🚚 ${t('ruta.carRoute', {n, h: fmtDec(+V.height || 0), tn: fmtDec(Math.round(tn * 10) / 10), settings: t('nav.tab.ajustes')})}</div>` : '';
 }
@@ -74,9 +74,9 @@ export function legFields(l, r) {
   const k = legKm(l), ferry = l.terrain === 'ferry';
   return html`<div class="row">
     <div><label>${t('ruta.type')}<select data-f="terrain" data-ch="leg">${options(Object.entries(TERRAINS), l.terrain)}</select></label></div>
-    ${ferry ? '' : html`<div><label>km<input type="text" inputmode="decimal" autocomplete="off" data-f="km" data-ch="leg" placeholder="${k.km}" value="${l.km ?? ''}"></label>
+    ${ferry ? '' : html`<div><label>km<input ${NUM_INPUT} data-f="km" data-ch="leg" placeholder="${k.km}" value="${l.km ?? ''}"></label>
       <span class="small muted">${k.src === 'osrm' ? t('ruta.kmReal', {date: k.date}) : has(`st.${k.src}`) ? t(`st.${k.src}`) : k.src}</span></div>`}
-    <div><label>${ferry ? t('ruta.ferryEur') : t('ruta.tollEur')}<input type="text" inputmode="decimal" autocomplete="off" data-f="${ferry ? 'ferryEur' : 'toll'}" data-ch="leg" placeholder="${ferry ? (r.ferryEur ? Math.round(r.ferryEur) : '?') : (r.toll ? Math.round(r.toll) : 0)}" value="${(ferry ? l.ferryEur : l.toll) ?? ''}"></label></div>
+    <div><label>${ferry ? t('ruta.ferryEur') : t('ruta.tollEur')}<input ${NUM_INPUT} data-f="${ferry ? 'ferryEur' : 'toll'}" data-ch="leg" placeholder="${ferry ? (r.ferryEur ? Math.round(r.ferryEur) : '?') : (r.toll ? Math.round(r.toll) : 0)}" value="${(ferry ? l.ferryEur : l.toll) ?? ''}"></label></div>
     <div><label>${t('ruta.nights')}<input type="number" min="0" inputmode="numeric" data-f="nights" data-ch="leg" placeholder="0" value="${l.nights ?? ''}"></label></div>
   </div>`;
 }
@@ -208,7 +208,7 @@ const NUM_FIELDS = ['km', 'toll', 'ferryEur', 'nights'];
 on('change', 'leg', el => {
   const sc = scn(), l = sc.legs[+el.closest('[data-i]').dataset.i], f = el.dataset.f;
   rememberLegs(sc);
-  l[f] = NUM_FIELDS.includes(f) ? (el.value.trim() === '' || isNaN(toNum(el.value)) ? null : toNum(el.value)) : el.value;
+  l[f] = NUM_FIELDS.includes(f) ? numOrNull(el.value) : el.value;
   return commit();
 });
 

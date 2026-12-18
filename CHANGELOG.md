@@ -12,6 +12,13 @@ Cómo se escribe (lo comprueba `npm test`):
 - Diario con fotos: en Hoy › El día puedes añadir de 1 a 6 fotos de cada día y escribir un texto largo. Se guardan en el móvil, van en la copia «con fotos» y debajo ves cuánto ocupa la app. (PR 147)
 - Al abrir, la app borra las fotos de días que ya no existen (por ejemplo, borrados en otro móvil y llegados al sincronizar), para que no ocupen sitio. (PR 147)
 
+## 2.215.0 · 2026-12-18
+- «¿Listo para desconectar?» en En ruta: antes de un tramo sin cobertura, una lista que se comprueba sola con lo que necesitas guardado para tu ruta (mapa detallado, relieve y mapa ligero, sitios, restricciones, tiempo, cambio de moneda, copia, plan de regreso y papeles con foto) y «Descargar lo que falta» para bajarlo de una vez. (PR 146)
+- Mapas sin conexión: «Descargar las de mi ruta» incluye también los países de paso (por ejemplo Francia camino de los Balcanes). (PR 146)
+- Si se publica una versión nueva de un mapa o relieve que tienes, sale «Actualizar (N MB)»; los mapas guardados que ya no se publican ya no se borran solos: se avisa y los borras tú. (PR 146)
+- Las tareas de mantenimiento del ejemplo también salen en tu idioma en En ruta. (PR 146)
+- Por dentro: código de los campos de números y de las cifras más sencillo. (PR 146)
+
 ## 2.214.0 · 2026-12-18
 - Fichas de las 15 rutas base: al cargar una en Ruta (y en el Cuaderno de ruta) sale de qué va, qué ver (con enlace a Wikivoyage en tu idioma) y sus fuentes, más lo que calcula la app con tu ruta: km por tipo de vía, fronteras por tierra, ferris y el mejor mes para salir según el clima. Funcionan sin conexión. (PR 142)
 

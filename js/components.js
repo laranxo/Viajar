@@ -4,7 +4,7 @@ import {t, has, dbText, locale} from './i18n.js';
 import {CATS, DB, S, allPlaces, cname, doubt, save} from './model.js';
 import {on} from './events.js';
 import {expenseCats} from './cats.js';
-import {fmt, uid, toNum} from './util.js';
+import {fmt, uid, numOrNull} from './util.js';
 import {eur} from './money.js';
 import {hq} from './helpitems.js';
 import {feedbackBtn} from './feedback.js';
@@ -92,17 +92,19 @@ export const placeOptions = (sel, filter = () => true) => options(allPlaces().fi
 /** Opciones de países de la base, más los códigos de extra, con su nombre en el idioma de la app. */
 export const countryOptions = (sel, extra = []) => options(Object.keys(DB.countries).concat(extra).map(c => [c, cname(c)]), sel);
 
+/** Atributos de un campo de números: texto con teclado decimal (un type=number pierde «12,5» en muchos móviles), leído con toNum (C-02, C-03). */
+export const NUM_INPUT = raw('type="text" inputmode="decimal" autocomplete="off" data-num'); // i18n: no
+
 /**
  * Campo de formulario con etiqueta. type: text, number, date, select (opts = [[valor, texto]]).
  * attrs: atributos extra ya preparados, p. ej. data-ch.
  */
 export function field(key, label, value, type = 'number', opts = [], attrs = '') {
   const id = 'f_' + uid();
-  // números como texto con teclado decimal: un type=number pierde «12,5» en muchos móviles (C-02, C-03); se leen con toNum
   const input = type === 'select'
     ? html`<select id="${id}" data-k="${key}" ${raw(attrs)}>${options(opts, value)}</select>`
     : type === 'number'
-      ? html`<input id="${id}" data-k="${key}" type="text" inputmode="decimal" autocomplete="off" data-num value="${value ?? ''}" ${raw(attrs)}>` // i18n: no
+      ? html`<input id="${id}" data-k="${key}" ${NUM_INPUT} value="${value ?? ''}" ${raw(attrs)}>` // i18n: no
       : html`<input id="${id}" data-k="${key}" type="${type}" step="any" value="${value ?? ''}" ${raw(attrs)}>`;
   return html`<div><label for="${id}">${label}</label>${input}</div>`;
 }
@@ -119,7 +121,7 @@ export const isNum = el => el.type === 'number' || el.dataset?.num != null;
 /** Lee los campos data-k de un contenedor (los de números con toNum: admiten coma decimal). */
 export function readFields(el) {
   const o = {};
-  el.querySelectorAll('[data-k]').forEach(i => { o[i.dataset.k] = isNum(i) ? (Number.isFinite(toNum(i.value)) ? toNum(i.value) : null) : i.value; }); // vacío o «aprox 300»: sin dato, nunca NaN
+  el.querySelectorAll('[data-k]').forEach(i => { o[i.dataset.k] = isNum(i) ? numOrNull(i.value) : i.value; }); // vacío o «aprox 300»: sin dato, nunca NaN
   return o;
 }
 
