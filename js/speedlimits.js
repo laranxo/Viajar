@@ -1,0 +1,63 @@
+// Límites de velocidad genéricos de cada país según el tipo de vehículo (pedido por Manu 2026-12-18 para el modo
+// conducción). Solo de fuentes oficiales: la Comisión Europea (Your Europe) en los países de la UE y Suiza y GOV.UK
+// en el Reino Unido. En el resto no hay una fuente oficial que la app pueda citar: se dice y no se inventa.
+// Sin DOM: se prueba con node --test.
+import {hasEngine, vtype} from './vehicles.js';
+
+const YE = (c, date) => ({name: 'Comisión Europea, Your Europe: normas de tráfico', url: `https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/${c}/index_en.htm`, date}); // i18n: no (nombre de la fuente y URL)
+/**
+ * Por país: [ciudad, carretera, autopista o vía rápida] en km/h (mph en el Reino Unido) de cada clase: car (turismo y
+ * furgoneta de hasta 3,5 t), moto, trailer (con remolque, hasta 3,5 t), heavy (más de 3,5 t; heavy12 más de 12 t si la
+ * fuente lo separa) y motorhome (autocaravana pesada, solo si la fuente la da). «a/b»: la fuente da dos límites
+ * (por ejemplo autopista y vía rápida, o según la señal) sin decir cuál es cuál: se enseñan los dos como dato dudoso.
+ */
+export const SPEED = {
+  // España: 30 en calles de un carril por sentido y 50 con dos o más (lo dice la fuente: no es dudoso)
+  ES: {src: YE('spain', '2026-10-01'), sure: true, car: ['30/50', 90, 120], moto: ['30/50', 90, 120], trailer: ['30/50', 80, 90], heavy: ['30/50', 80, 90]},
+  FR: {src: YE('france', '2024-09-18'), car: [50, '80/90', '130/110'], moto: [50, '80/90', '130/110'], heavy: [50, 80, '90/80']},
+  PT: {src: YE('portugal', '2024-09-18'), car: [50, 90, '120/100'], moto: [50, 90, '120/100'], trailer: [50, 70, '100/80'], heavy: [50, 80, '90/80']},
+  IT: {src: YE('italy', '2024-09-18'), car: [50, 90, 130], moto: [50, 90, 130], trailer: [50, 70, 80], heavy: [50, 80, 100], heavy12: [50, 70, 80]},
+  SI: {src: YE('slovenia', '2024-09-18'), car: [50, 90, '130/110'], moto: [50, 90, '130/110'], trailer: [50, 90, 100], heavy: [50, 80, '90/80']},
+  HR: {src: YE('croatia', '2024-09-18'), car: [50, 90, 130], moto: [50, 90, 130], trailer: [50, 80, 90], heavy: [50, 80, 90]},
+  BG: {src: YE('bulgaria', '2024-09-18'), car: [50, 90, '140/120'], moto: [50, 80, '100/90'], trailer: [50, 70, '100/90'], heavy: [50, 80, '100/90']},
+  GR: {src: YE('greece', '2026-10-01'), car: [50, 90, '130/110'], moto: [50, 90, '130/110'], trailer: [50, 80, '100/90'], heavy: [50, 80, '85/80']},
+  AT: {src: YE('austria', '2024-10-29'), car: [50, 100, 130], moto: [50, 100, 130], trailer: [50, '70/80', '80/100'], heavy: [50, 70, 80]},
+  CH: {src: YE('switzerland', '2024-09-18'), car: [50, 80, '120/100'], moto: [50, 80, '120/100'], trailer: [50, 80, 80], heavy: [50, 80, 80]},
+  // GOV.UK: carretera de un carril por sentido / de dos (60/70 mph); camiones de más de 7,5 t en Inglaterra y Gales
+  GB: {src: {name: 'GOV.UK, Speed limits', url: 'https://www.gov.uk/speed-limits', date: '2026-12-18'}, unit: 'mph', sure: true, // i18n: no
+    car: [30, '60/70', 70], moto: [30, '60/70', 70], trailer: [30, '50/60', 60], heavy: [30, '50/60', 70], heavy7: [30, '50/60', 60], motorhome: [30, '50/60', 70]}
+};
+/** Países donde los límites los pone cada estado o provincia: no hay uno del país. */
+export const BY_STATE = ['US', 'CA', 'MX'];
+
+/** Clase del vehículo para los límites: null en bici; moto; trailer (con remolque); heavy (más de 3,5 t de MMA); car. */
+export function speedClass(V) {
+  if (!hasEngine(V)) return null;
+  if (V.type === 'moto') return 'moto';
+  if (+V.mma > 3500) return 'heavy';
+  if (V.type === 'caravana' || +V.trailer > 0) return 'trailer';
+  return 'car';
+}
+
+/**
+ * Límites del país cc para el vehículo V: {vals: [ciudad, carretera, autopista], unit, src, doubt, row} o
+ * {none: 'bike' | 'state' | 'class' | 'country'} si no hay dato. doubt: lista de motivos ('pair': dos valores sin decir
+ * cuál es cuál; 'motorhome': la fuente da el de camiones y tu vehículo es una autocaravana o camper pesado).
+ */
+export function speedLimits(cc, V) {
+  const k = speedClass(V);
+  if (!k) return {none: 'bike'};
+  if (BY_STATE.includes(cc)) return {none: 'state'};
+  const C = SPEED[cc];
+  if (!C) return {none: 'country'};
+  const mma = +V.mma || 0, truck = vtype(V).kind === 'truck' && V.type !== 'camper';
+  const row = k !== 'heavy' ? k
+    : !truck && C.motorhome ? 'motorhome'
+      : mma > 12000 && C.heavy12 ? 'heavy12' : mma > 7500 && C.heavy7 ? 'heavy7' : 'heavy';
+  const vals = C[row];
+  if (!vals) return {none: 'class'};
+  const doubt = [];
+  if (!C.sure && vals.some(v => typeof v === 'string')) doubt.push('pair');
+  if (row === 'heavy' && !truck) doubt.push('motorhome');
+  return {vals, unit: C.unit || 'km/h', src: C.src, doubt, row}; // i18n: no (unidad)
+}

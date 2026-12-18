@@ -111,13 +111,15 @@ export function tripNow(R, i, fuel, usable, border = [], due = [], km = kmBefore
   const toFuel = fuelNext ? fuelNext.km - km : null;
   // litros que el plan gasta hasta aquí: los tramos completos más la parte hecha del actual
   const inLeg = leg && leg.km && !isFerry(leg) ? (km - kmBefore(legs, i)) * leg.liters / leg.km : 0;
-  const need = fuelNext ? fuelNext.liters - sum(legs.slice(0, i).map(r => r.liters)) - inLeg : null;
+  const spent = sum(legs.slice(0, i).map(r => r.liters)) + inLeg, need = fuelNext ? fuelNext.liters - spent : null;
+  // la última gasolinera segura a la que llegas sin tocar la reserva (con el consumo del plan de cada tramo)
+  const fuelLast = fuel == null ? null : R.fuelGap.along.filter(x => x.sure && x.km > km + 1 && x.liters - spent <= fuel - (R.cap - usable)).at(-1) || null;
   // margen al llegar por encima de la reserva: holgado (≥ 15 % de la capacidad útil), justo o no llegas
   const margin = need == null || fuel == null ? null : fuel - need - (R.cap - usable);
   const fuelState = margin == null ? null : margin >= usable * 0.15 ? 'ok' : margin >= 0 ? 'justo' : 'no';
   const nextBorder = border.find(x => x.i >= i) || null;
   const maint = due.filter(x => x.atKm != null && x.atKm >= km - 1).slice(0, 3).map(x => ({...x, inKm: x.atKm - km}));
   const overdue = due.filter(x => x.atKm != null && x.atKm < km - 1);
-  return {i, leg, km, left: Math.max(0, R.kmTotal - km), rate, fuelNext, toFuel, need, margin, fuelState, nextBorder, maint, overdue,
+  return {i, leg, km, left: Math.max(0, R.kmTotal - km), rate, fuelNext, toFuel, need, fuelLast, toLast: fuelLast ? fuelLast.km - km : null, margin, fuelState, nextBorder, maint, overdue,
     range: fuel != null && rate ? rangeFrom(legs, km, fuel - (R.cap - usable), rate) : null};
 }
