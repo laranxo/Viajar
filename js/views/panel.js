@@ -5,7 +5,7 @@ import {hq} from '../helpitems.js';
 import {S, scn, cname, journal, place} from '../model.js';
 import {money, entriesOf} from '../journal.js';
 import {compute} from '../calc.js';
-import {kpi, costBars, warnings} from '../components.js';
+import {kpi, costBars, warnings, cols2} from '../components.js';
 import {drawRoute, loadWorld} from '../mapsvg.js';
 import {fmt, sum, $, days, shareText, toast} from '../util.js';
 import {planText} from '../share.js';
@@ -25,7 +25,7 @@ export function view() {
   const sc = scn(); if (!sc) return html`<p>${t('sc.none')}</p>`;
   const R = compute(sc), lo = compute(sc, 'opt').total, hi = compute(sc, 'des').total;
   const budget = +S.settings.budget || 0, J = journal(), M = money(entriesOf(J.id), budget);
-  return html`${noticeBox()}<h1>${sc.name}</h1>
+  return html`${noticeBox()}${cols2(html`<h1>${sc.name}</h1>
   <p class="small muted">${vehLine(S.vehicle)} ${hq('panel.cifras')}</p>
   ${S.vehicle.example ? html`<div class="warn info">${th('panel.example', {link: html`<a href="#vehiculo">${t('nav.tab.vehiculo')}</a>`})}</div>` : ''}
   <div class="kpis">
@@ -38,11 +38,11 @@ export function view() {
     ${kpi(`${eur(lo)} – ${eur(hi)}`, t('panel.range'))}
     ${budget ? kpi(eur(M.left), M.earned ? t('panel.leftEarned', {j: J.name, budget: eur(budget), earned: eur(M.earned), spent: eur(M.spent)}) : t('panel.left', {j: J.name, budget: eur(budget), spent: eur(M.spent)})) : ''}
   </div>
-  <div class="btns"><button class="sm" data-act="sharePlan">📤 ${t('share.btn')}</button>${hq('panel.compartir')}</div>
-  <div class="blk"><svg id="map" role="img" aria-label="${t('panel.map')}"></svg>
+  <div class="btns"><button class="sm" data-act="sharePlan">📤 ${t('share.btn')}</button>${hq('panel.compartir')}</div>`,
+  html`<div class="blk"><svg id="map" role="img" aria-label="${t('panel.map')}"></svg>
   <p class="small muted">${t('panel.map.legend')} ${hq('panel.mapa')}</p></div>
-  <h2>${t('panel.money')} ${hq('panel.dinero')}</h2>${costBars(R.cost)}
-  <h2>${t('panel.warnings')} ${hq('panel.avisos')}</h2>${R.warn.length || R.flags.size ? warnings(R) : html`<p class="muted">${t('panel.noWarnings')}</p>`}`;
+  <h2>${t('panel.money')} ${hq('panel.dinero')}</h2>${costBars(R.cost)}`,
+  html`<h2>${t('panel.warnings')} ${hq('panel.avisos')}</h2>${R.warn.length || R.flags.size ? warnings(R) : html`<p class="muted">${t('panel.noWarnings')}</p>`}`)}`;
 }
 
 // «Compartir el plan»: hoja de compartir del móvil (WhatsApp, correo, SMS…); sin ella, se copia

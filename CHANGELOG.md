@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.201.0 · 2026-12-18
+- Tablet y ordenador: el menú de secciones pasa a una columna a la izquierda, las pestañas dejan de estirarse y el mapa ocupa el alto de la ventana. En el móvil no cambia nada. (PR 132)
+- Tablet en horizontal y ordenador: Panel, Mapa y Presupuesto a dos columnas; el mapa o el resumen sigue a la vista mientras bajas por lo demás. (PR 132)
+- ⛶ en las tablas, el mapa del Panel y los gráficos para verlos a pantalla completa; ✕ o Esc los devuelve a su sitio. (PR 132)
+
 ## 2.200.0 · 2026-12-18
 - Papeles › Walkies y emisoras: para cada país de la ruta, qué radio se puede llevar y usar sin licencia (PMR446 en la UE; en el resto de la CEPT, como Suiza, Reino Unido, Andorra o Turquía, a confirmar; en EE. UU., FRS sin licencia y GMRS con licencia de la FCC, y el PMR446 europeo no vale) y dónde conviene declararlos en la aduana. Con la fuente de cada norma. (PR 129)
 

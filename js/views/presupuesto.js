@@ -5,7 +5,7 @@ import {hq} from '../helpitems.js';
 import {S, CATS, RECURRENT, scn, cname, val, isEurope} from '../model.js';
 import {expenseCats} from '../cats.js';
 import {compute, parkPass} from '../calc.js';
-import {kpi, warnings, field, sourcesTable} from '../components.js';
+import {kpi, warnings, field, sourcesTable, cols2} from '../components.js';
 import {on, commit, setNum} from '../events.js';
 import {HYP as HYP_RULES} from '../valid.js';
 import {sum} from '../util.js';
@@ -23,7 +23,7 @@ export function view() {
   const sc = scn(), st = S.settings, names = expenseCats(st);
   const Rs = {opt: compute(sc, 'opt'), pro: compute(sc, 'pro'), des: compute(sc, 'des')}, R = Rs.pro;
   return html`<h1>${t('nav.tab.presupuesto')}</h1>
-  <div class="kpis">
+  ${cols2(html`<div class="kpis">
     ${kpi(eur(R.total), t('bud.k.pro'))}${kpi(eur(R.total / R.occ), t('bud.k.person'))}${kpi(eur(R.total / R.totalDays), t('hoy.avg.perDay'))}
     ${kpi(eur(R.kmTotal ? R.total / R.kmTotal : 0, 2), t('bud.k.km'))}${kpi(eur(R.recurrent), t('bud.k.rec'))}${kpi(eur(R.punctual), t('bud.k.punct'))}
   </div>
@@ -31,8 +31,7 @@ export function view() {
   <div class="scroll"><table><thead><tr><th>${t('bud.th.cat')}</th><th class="n">${t('bud.opt')}</th><th class="n">${t('bud.pro')}</th><th class="n">${t('bud.des')}</th></tr></thead><tbody>
   ${Object.keys(CATS).map(k => html`<tr><td>${names[k]}${RECURRENT.includes(k) ? '' : html` <span class="small muted">(${t('bud.punct')})</span>`}</td><td class="n">${eur(Rs.opt.cost[k])}</td><td class="n"><b>${eur(R.cost[k])}</b></td><td class="n">${eur(Rs.des.cost[k])}</td></tr>`)}
   <tr><td><b>${t('bud.total')}</b></td><td class="n"><b>${eur(Rs.opt.total)}</b></td><td class="n"><b>${eur(R.total)}</b></td><td class="n"><b>${eur(Rs.des.total)}</b></td></tr>
-  </tbody></table></div>
-  <h2>${t('bud.hyp')} ${hq('presupuesto.hipotesis')}</h2>
+  </tbody></table></div>`, '', html`<h2>${t('bud.hyp')} ${hq('presupuesto.hipotesis')}</h2>
   <p class="small muted">${t('bud.hyp.note')}</p>
   ${['opt', 'des'].map(h => html`<div class="card"><h3>${t(`bud.${h}`)}</h3><div class="row">${HYP.map(k => field(k, t(`bud.h.${k}`), st.hyp[h][k], 'number', [], `data-h="${h}" data-ch="hyp"`))}</div></div>`)}
   <h2>${t('bud.params')} ${hq('presupuesto.parametros')}</h2>
@@ -50,7 +49,7 @@ export function view() {
   <h2>${t('bud.bonds')} ${hq('presupuesto.garantias')}</h2>
   <p>${R.visited.includes('EG') ? t('bud.bonds.eg') : t('bud.bonds.none')}</p>
   <h2>${t('bud.warn')} ${hq('presupuesto.avisos')}</h2>${warnings(R)}
-  ${sourcesTable(R, null, 'presupuesto.fuentes')}`;
+  ${sourcesTable(R, null, 'presupuesto.fuentes')}`, 'side-rest')}`;
 }
 
 on('change', 'hyp', el => setNum(el, HYP_RULES[el.dataset.k], v => { S.settings.hyp[el.dataset.h][el.dataset.k] = v; }));

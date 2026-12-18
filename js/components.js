@@ -39,6 +39,15 @@ export const kpi = (value, label) => {
   return html`<div class="kpi"><b>${main}${ref ? html`<small class="ref">${ref}</small>` : ''}</b><span>${label}</span></div>`;
 };
 /**
+ * Pantalla a dos columnas en tablet horizontal y ordenador (app.css, .cols2): `top` y `rest` a un lado y `side`
+ * (mapa o resumen) al otro, a la vista al desplazar. En el móvil y la tablet vertical no cambia nada: van una tras
+ * otra en este mismo orden (top, side, rest). Los trozos no son tarjetas: sus títulos se pliegan uno a uno
+ * (js/fold.js). kind: 'map' pone `side` a la izquierda y más ancho (el mapa del planificador); 'side-rest', sin
+ * `side`, pone `rest` a la derecha sin pegarse (Presupuesto).
+ */
+export const cols2 = (top, side, rest, kind = '') =>
+  html`<div class="cols2 ${kind}"><div class="c-top">${top}</div><div class="c-side">${side}</div><div class="c-rest">${rest}</div></div>`;
+/**
  * Botones que actúan sobre todo un bloque (calcular, probar, actualizar…), justo debajo de su título y no al final:
  * con listas largas no hay que bajar hasta abajo para pulsarlos. info = texto corto a la izquierda (estado, cuenta).
  */
@@ -143,10 +152,10 @@ export function chart(rows, time, unit) {
   const max = Math.max(...rows.map(r => Math.abs(r.v)), 1e-9), val = v => `${fmt(v, Math.abs(v) >= 100 ? 0 : 1)} ${unit}`;
   if (!time) return html`<div class="bars">${rows.map(r => html`<div class="b"><span>${r.label}</span><span class="t"><i class="${r.v < 0 ? 'neg' : ''}" style="width:${(Math.abs(r.v) / max * 100).toFixed(1)}%"></i></span><span class="n">${val(r.v)}</span></div>`)}</div>`;
   const W = 100 / rows.length;
-  return html`<svg class="cols" viewBox="0 0 100 50" preserveAspectRatio="none" role="img" aria-label="${t('chart.byDate')}">${rows.map((r, i) => {
+  return html`<div class="chartbox"><svg class="cols" viewBox="0 0 100 50" preserveAspectRatio="none" role="img" aria-label="${t('chart.byDate')}">${rows.map((r, i) => {
     const h = Math.abs(r.v) / max * 46;
     return html`<rect x="${(i * W + W * 0.1).toFixed(2)}" y="${(48 - h).toFixed(2)}" width="${(W * 0.8).toFixed(2)}" height="${h.toFixed(2)}" class="${r.v < 0 ? 'neg' : ''}"><title>${r.label}: ${val(r.v)}</title></rect>`;
-  })}</svg><div class="cols-x small muted"><span>${rows[0].label}</span><span>${t('chart.max', {v: val(rows.reduce((a, b) => Math.abs(b.v) > Math.abs(a.v) ? b : a).v)})}</span><span>${rows.at(-1).label}</span></div>`;
+  })}</svg><div class="cols-x small muted"><span>${rows[0].label}</span><span>${t('chart.max', {v: val(rows.reduce((a, b) => Math.abs(b.v) > Math.abs(a.v) ? b : a).v)})}</span><span>${rows.at(-1).label}</span></div></div>`;
 }
 
 /**

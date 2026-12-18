@@ -143,14 +143,15 @@ const GAP = 10; // separación entre la burbuja, el control y los bordes
 
 /**
  * Franja libre de la pantalla: entre lo fijo de arriba (zona segura y, si la cabecera va pegada, lo que muestra al
- * subir; se reserva aunque ahora esté escondida, porque al desplazar puede volver) y el menú de abajo.
+ * subir; se reserva aunque ahora esté escondida, porque al desplazar puede volver) y el menú de abajo (si va abajo).
  */
 function freeBand() {
   const css = getComputedStyle(document.documentElement), hdr = document.querySelector('header'), hcs = hdr && getComputedStyle(hdr);
   const head = hcs && /fixed|sticky/.test(hcs.position) ? (parseFloat(hcs.top) || 0) + hdr.offsetHeight : 0;
   const secs = document.getElementById('secs')?.getBoundingClientRect();
   return {top: Math.max(parseFloat(css.scrollPaddingTop) || 0, head) + GAP,
-    bottom: (secs?.height && secs.top < innerHeight ? secs.top : innerHeight) - GAP};
+    // el menú solo resta abajo; en tablet y ordenador va a la izquierda, de arriba abajo (app.css)
+    bottom: (secs?.height && secs.top > innerHeight / 2 && secs.top < innerHeight ? secs.top : innerHeight) - GAP};
 }
 
 /**
