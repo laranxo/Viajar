@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.205.0 · 2026-12-18
+- Cinco rutas base de invierno por Albania, Montenegro y Croacia para viajar en Navidad, por costa y valles: Albania del sur (Berat, Gjirokastër, Sarandë y el túnel de Llogara), Albania interior (Tirana, lago de Ohrid y Korçë), Montenegro (Ulcinj, bocas de Kotor, Cetinje y lago Skadar), Croacia del sur (Dubrovnik, Pelješac, Split y Šibenik) y las tres juntas en unas tres semanas, de Durrës a Durrës. Se cargan en Ruta › «Cargar ruta base». (PR 136)
+- Avisos de invierno con su fuente si el viaje cae de noviembre a marzo: en Albania, carreteras de montaña cortadas (Theth, Valbona), el ferri de Koman y el puerto de Llogara; en Croacia, la bura, que cierra tramos de la A1, la costa y los puentes a caravanas, remolques y vehículos altos. (PR 136)
+
 ## 2.204.0 · 2026-12-18
 - Tus datos, más a salvo: si al abrir la app el móvil no deja leerlos (un fallo puntual del almacenamiento, sobre todo en iPhone al volver de segundo plano), la app ya no arranca vacía ni guarda encima de ellos: avisa y ofrece «Reintentar». Antes, un solo fallo de lectura podía borrar todo. (PR 135)
 - Si el iPhone cierra la conexión con el almacenamiento mientras la app está en segundo plano, la app abre otra sola y guarda igual, sin el aviso «No se ha guardado». (PR 135)

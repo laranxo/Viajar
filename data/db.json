@@ -1,6 +1,6 @@
 {
  "meta": {
-  "version": "2026-12-18.2",
+  "version": "2026-12-18.3",
   "generated": "2026-12-12",
   "region": "Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)",
   "notes": [
@@ -14673,6 +14673,54 @@
    "status": "estimado"
   },
   {
+   "id": "S_AL_INV",
+   "name": "Invierno en las montañas de Albania",
+   "months": [
+    11,
+    12,
+    1,
+    2,
+    3
+   ],
+   "countries": [
+    "AL"
+   ],
+   "max_lat": null,
+   "region": "",
+   "level": "warn",
+   "text": "Albania en invierno: la carretera de Theth suele estar cortada a vehículos normales de mediados de noviembre a finales de marzo, la de Valbona pide 4×4 y el ferri del lago Koman baja a 3-4 días por semana. El puerto de Llogara cierra de 1 a 7 días con nieve entre diciembre y febrero: el túnel de Llogara (de peaje) lo evita. Deja uno o dos días de margen y pregunta en el alojamiento si abre.",
+   "source": "as_al_inv",
+   "source_name": "Albania Spirit – Seasonal road closures in Albania (2026)",
+   "url": "https://www.albania-spirit.com/guides/seasonal-road-closures-albania/",
+   "consulted": "2026-12-18",
+   "source_type": "E",
+   "status": "estimado"
+  },
+  {
+   "id": "S_HR_BURA",
+   "name": "Bura en la costa de Croacia",
+   "months": [
+    11,
+    12,
+    1,
+    2,
+    3
+   ],
+   "countries": [
+    "HR"
+   ],
+   "max_lat": null,
+   "region": "",
+   "level": "warn",
+   "text": "Bura (viento fuerte del nordeste, sobre todo en invierno): HAK cierra tramos de la autopista A1 (Sveti Rok–Posedarje), de la Jadranska magistrala (D8) y puentes como el de Krk, a veces a todo el tráfico y a menudo al grupo I (motos, caravanas, remolques y furgonetas de más de 1,9 m de alto). Mira hak.hr antes de cada etapa por la costa.",
+   "source": "tp_bura",
+   "source_name": "tportal.hr – Olujni vjetar zatvorio dionicu autoceste i Jadranske magistrale (HAK, 08-01-2024)",
+   "url": "https://www.tportal.hr/vijesti/clanak/vozaci-oprez-olujni-vjetar-zatvorio-dionicu-autoceste-i-jadranske-magistrale-20240108",
+   "consulted": "2026-12-18",
+   "source_type": "C",
+   "status": "confirmado"
+  },
+  {
    "id": "S_US_HUR",
    "name": "Huracanes del Atlántico",
    "months": [
@@ -15954,6 +16002,18 @@
    "url": "https://preciosmundi.com/comparacion/espana_vs_andorra",
    "type": "F",
    "consulted": "2026-12-16"
+  },
+  "as_al_inv": {
+   "name": "Albania Spirit – Seasonal road closures in Albania (2026)",
+   "url": "https://www.albania-spirit.com/guides/seasonal-road-closures-albania/",
+   "type": "E",
+   "consulted": "2026-12-18"
+  },
+  "tp_bura": {
+   "name": "tportal.hr – Olujni vjetar zatvorio dionicu autoceste i Jadranske magistrale (HAK, 08-01-2024)",
+   "url": "https://www.tportal.hr/vijesti/clanak/vozaci-oprez-olujni-vjetar-zatvorio-dionicu-autoceste-i-jadranske-magistrale-20240108",
+   "type": "C",
+   "consulted": "2026-12-18"
   },
   "maec_us": {
    "name": "MAEC – Recomendaciones de viaje Estados Unidos (vigentes a 14-12-2026, act. 24-07-2026)",
@@ -26429,6 +26489,150 @@
    "region": ""
   },
   {
+   "id": "BER",
+   "name": "Berat",
+   "country": "AL",
+   "lat": 40.71,
+   "lon": 19.95,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "PRM",
+   "name": "Përmet",
+   "country": "AL",
+   "lat": 40.24,
+   "lon": 20.35,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "KRC",
+   "name": "Korçë",
+   "country": "AL",
+   "lat": 40.62,
+   "lon": 20.78,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "POG",
+   "name": "Pogradec",
+   "country": "AL",
+   "lat": 40.9,
+   "lon": 20.65,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "SHK",
+   "name": "Shkodër",
+   "country": "AL",
+   "lat": 42.07,
+   "lon": 19.51,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "VLO",
+   "name": "Vlorë",
+   "country": "AL",
+   "lat": 40.47,
+   "lon": 19.49,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "HIM",
+   "name": "Himarë",
+   "country": "AL",
+   "lat": 40.1,
+   "lon": 19.75,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "ULC",
+   "name": "Ulcinj",
+   "country": "ME",
+   "lat": 41.93,
+   "lon": 19.22,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "BUD",
+   "name": "Budva",
+   "country": "ME",
+   "lat": 42.29,
+   "lon": 18.84,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "CET",
+   "name": "Cetinje",
+   "country": "ME",
+   "lat": 42.39,
+   "lon": 18.92,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "VIR",
+   "name": "Virpazar (lago Skadar)",
+   "country": "ME",
+   "lat": 42.25,
+   "lon": 19.09,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "HNO",
+   "name": "Herceg Novi",
+   "country": "ME",
+   "lat": 42.45,
+   "lon": 18.53,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "STO",
+   "name": "Ston",
+   "country": "HR",
+   "lat": 42.84,
+   "lon": 17.7,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "MAK",
+   "name": "Makarska",
+   "country": "HR",
+   "lat": 43.3,
+   "lon": 17.02,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "TRO",
+   "name": "Trogir",
+   "country": "HR",
+   "lat": 43.52,
+   "lon": 16.25,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
+   "id": "SIB",
+   "name": "Šibenik",
+   "country": "HR",
+   "lat": 43.73,
+   "lon": 15.89,
+   "type": "ciudad",
+   "region": ""
+  },
+  {
    "id": "SKP",
    "name": "Skopie",
    "country": "MK",
@@ -29508,6 +29712,315 @@
     "TR": 30,
     "GR": 8,
     "IT": 4
+   }
+  },
+  {
+   "id": "R_AL_SUR",
+   "name": "Albania del sur en invierno (Durrës … Berat … Gjirokastër … Sarandë … Vlorë … Durrës)",
+   "legs": [
+    [
+     "DUR",
+     "BER",
+     "convencional"
+    ],
+    [
+     "BER",
+     "PRM",
+     "montana"
+    ],
+    [
+     "PRM",
+     "GJI",
+     "convencional"
+    ],
+    [
+     "GJI",
+     "SAR",
+     "convencional"
+    ],
+    [
+     "SAR",
+     "HIM",
+     "convencional"
+    ],
+    [
+     "HIM",
+     "VLO",
+     "convencional"
+    ],
+    [
+     "VLO",
+     "DUR",
+     "convencional"
+    ]
+   ],
+   "days": {
+    "AL": 7
+   }
+  },
+  {
+   "id": "R_AL_KOR",
+   "name": "Albania interior en Navidad (Durrës … Tirana … Pogradec … Korçë … Përmet … Berat … Durrës)",
+   "legs": [
+    [
+     "DUR",
+     "TIA",
+     "autopista"
+    ],
+    [
+     "TIA",
+     "POG",
+     "convencional"
+    ],
+    [
+     "POG",
+     "KRC",
+     "convencional"
+    ],
+    [
+     "KRC",
+     "PRM",
+     "montana"
+    ],
+    [
+     "PRM",
+     "BER",
+     "montana"
+    ],
+    [
+     "BER",
+     "DUR",
+     "convencional"
+    ]
+   ],
+   "days": {
+    "AL": 7
+   }
+  },
+  {
+   "id": "R_ME_INV",
+   "name": "Montenegro en invierno (Durrës … Ulcinj … Kotor … Herceg Novi … Cetinje … lago Skadar … Durrës)",
+   "legs": [
+    [
+     "DUR",
+     "SHK",
+     "convencional"
+    ],
+    [
+     "SHK",
+     "ULC",
+     "convencional"
+    ],
+    [
+     "ULC",
+     "BUD",
+     "convencional"
+    ],
+    [
+     "BUD",
+     "KOT",
+     "convencional"
+    ],
+    [
+     "KOT",
+     "HNO",
+     "convencional"
+    ],
+    [
+     "HNO",
+     "CET",
+     "convencional"
+    ],
+    [
+     "CET",
+     "VIR",
+     "montana"
+    ],
+    [
+     "VIR",
+     "SHK",
+     "convencional"
+    ],
+    [
+     "SHK",
+     "DUR",
+     "convencional"
+    ]
+   ],
+   "days": {
+    "AL": 2,
+    "ME": 6
+   }
+  },
+  {
+   "id": "R_HR_SUR",
+   "name": "Croacia del sur en invierno (Kotor … Dubrovnik … Split … Šibenik … Dubrovnik … Kotor)",
+   "legs": [
+    [
+     "KOT",
+     "DBV",
+     "convencional"
+    ],
+    [
+     "DBV",
+     "STO",
+     "convencional"
+    ],
+    [
+     "STO",
+     "MAK",
+     "convencional"
+    ],
+    [
+     "MAK",
+     "SPU",
+     "convencional"
+    ],
+    [
+     "SPU",
+     "TRO",
+     "convencional"
+    ],
+    [
+     "TRO",
+     "SIB",
+     "convencional"
+    ],
+    [
+     "SIB",
+     "DBV",
+     "autopista"
+    ],
+    [
+     "DBV",
+     "KOT",
+     "convencional"
+    ]
+   ],
+   "days": {
+    "HR": 7,
+    "ME": 1
+   }
+  },
+  {
+   "id": "R_ADR_NAV",
+   "name": "Navidad en Albania, Montenegro y Croacia, 3 semanas (Durrës … Sarandë … Kotor … Split … Cetinje … Durrës)",
+   "legs": [
+    [
+     "DUR",
+     "BER",
+     "convencional"
+    ],
+    [
+     "BER",
+     "PRM",
+     "montana"
+    ],
+    [
+     "PRM",
+     "GJI",
+     "convencional"
+    ],
+    [
+     "GJI",
+     "SAR",
+     "convencional"
+    ],
+    [
+     "SAR",
+     "HIM",
+     "convencional"
+    ],
+    [
+     "HIM",
+     "VLO",
+     "convencional"
+    ],
+    [
+     "VLO",
+     "SHK",
+     "convencional"
+    ],
+    [
+     "SHK",
+     "ULC",
+     "convencional"
+    ],
+    [
+     "ULC",
+     "BUD",
+     "convencional"
+    ],
+    [
+     "BUD",
+     "KOT",
+     "convencional"
+    ],
+    [
+     "KOT",
+     "DBV",
+     "convencional"
+    ],
+    [
+     "DBV",
+     "STO",
+     "convencional"
+    ],
+    [
+     "STO",
+     "MAK",
+     "convencional"
+    ],
+    [
+     "MAK",
+     "SPU",
+     "convencional"
+    ],
+    [
+     "SPU",
+     "TRO",
+     "convencional"
+    ],
+    [
+     "TRO",
+     "SIB",
+     "convencional"
+    ],
+    [
+     "SIB",
+     "DBV",
+     "autopista"
+    ],
+    [
+     "DBV",
+     "HNO",
+     "convencional"
+    ],
+    [
+     "HNO",
+     "CET",
+     "convencional"
+    ],
+    [
+     "CET",
+     "VIR",
+     "montana"
+    ],
+    [
+     "VIR",
+     "SHK",
+     "convencional"
+    ],
+    [
+     "SHK",
+     "DUR",
+     "convencional"
+    ]
+   ],
+   "days": {
+    "AL": 10,
+    "ME": 4,
+    "HR": 7
    }
   },
   {
