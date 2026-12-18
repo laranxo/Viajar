@@ -77,3 +77,28 @@ export function checkLatLon(lat, lon) {
   if (!b.ok) return {ok: false, msg: `${t('u.lon')}: ${b.msg}`};
   return {ok: true, lat: a.v, lon: b.v};
 }
+
+/** Claves que guardan un id o apuntan a uno (escenario activo, diario de un apunte…). */
+const ID_KEYS = new Set(['id', 'active', 'vehicleId', 'journalId', 'journal', 'scenario', 'vehicle', 'place', 'stops', 'a', 'b', 'from', 'to']);
+/** Partes del estado sin ids que limpiar: cachés con claves «a>b» (rutas, trazado) e historial de cambios de la base. */
+const SKIP = new Set(['live', 'dbHistory']);
+const clean = v => v.replace(/[<>"'`&]/g, '_');
+/**
+ * Quita de los ids los caracteres que cambian el sentido de un HTML (< > " ' ` &), en todo el objeto.
+ * Los ids salen sin escapar en atributos (data-id="…"): una copia, una sincronización o un diario recibido
+ * preparados con mala intención podrían colar código. Un id de la app nunca lleva esos caracteres, así que a uno
+ * normal no le cambia nada y, como se limpia igual el id que quien lo nombra (paradas, tramos, ferris), las
+ * referencias siguen casando. Las claves de los objetos no se tocan: las cachés usan «a>b» y lo que se pinta
+ * con ellas va escapado.
+ */
+export function safeIds(o, depth = 0) {
+  if (depth > 12 || !o || typeof o !== 'object' || (Object.getPrototypeOf(o) !== Object.prototype && !Array.isArray(o))) return o;
+  for (const k of Object.keys(o)) {
+    const v = o[k];
+    if (!Array.isArray(o) && SKIP.has(k)) continue;
+    if (typeof v === 'string' && ID_KEYS.has(k)) o[k] = clean(v);
+    else if (Array.isArray(v) && ID_KEYS.has(k)) o[k] = v.map(x => typeof x === 'string' ? clean(x) : safeIds(x, depth + 1)); // lista de ids (paradas…)
+    else safeIds(v, depth + 1);
+  }
+  return o;
+}

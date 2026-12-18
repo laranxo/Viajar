@@ -149,7 +149,7 @@ function buildLayers(L) {
   DB.ferries.forEach(f => {
     const a = place(f.from), b = place(f.to); if (!a || !b) return;
     ferries.addLayer(L.polyline([[a.lat, a.lon], [b.lat, b.lon]], {color: COLORS.ferry, weight: 2, dashArray: '4 6'})
-      .bindPopup(`<b>${esc(a.name)} ⇄ ${esc(b.name)}</b><br>${esc(f.operators)}<br>${f.hours ? fmt(f.hours, 1) + ' h · ' : ''}${esc(f.frequency)}<br>${esc(t('map.camper', {v: f.price_camper_from_eur ? t('map.from', {v: eur(f.price_camper_from_eur)}) : t('st.pendiente')}))}`));
+      .bindPopup(`<b>${esc(a.name)} ⇄ ${esc(b.name)}</b><br>${esc(f.operators)}<br>${esc(f.hours ? fmt(f.hours, 1) + ' h · ' : '')}${esc(f.frequency)}<br>${esc(t('map.camper', {v: f.price_camper_from_eur ? t('map.from', {v: eur(f.price_camper_from_eur)}) : t('st.pendiente')}))}`));
   });
   DB.borders.forEach(b => {
     const p = allPlaces().find(x => x.type === 'frontera' && (x.country === b.a || x.country === b.b) && b.name.toLowerCase().includes(x.name.split(' ')[0].toLowerCase()));
@@ -158,10 +158,10 @@ function buildLayers(L) {
   const prices = {};
   Object.keys(DB.countries).forEach(c => { const pl = allPlaces().find(p => p.country === c && p.region !== 'sahara'); if (pl) { const d = fuelEur(pl); if (d.flag !== 'supuesto') prices[c] = d.eur; } });
   const max = Math.max(...Object.values(prices), 0.01);
-  Object.entries(prices).forEach(([c, e]) => polygons(c, ll => fuel.addLayer(L.polygon(ll, {weight: 0, fillColor: `hsl(${120 - 120 * e / max},65%,45%)`, fillOpacity: .4}).bindTooltip(t('map.fuelTip', {c: cname(c), fuel: fuelName(S.vehicle), v: eur(e, 2, c)}), {sticky: true}))));
-  R.refuels.forEach(x => refuels.addLayer(dot(L, x.place.lat, x.place.lon, COLORS.refuel, 7).bindTooltip(t('map.refuelTip', {l: fmt(x.liters), place: x.place.name, v: eur(x.eur, 0, x.country)}))));
+  Object.entries(prices).forEach(([c, e]) => polygons(c, ll => fuel.addLayer(L.polygon(ll, {weight: 0, fillColor: `hsl(${120 - 120 * e / max},65%,45%)`, fillOpacity: .4}).bindTooltip(esc(t('map.fuelTip', {c: cname(c), fuel: fuelName(S.vehicle), v: eur(e, 2, c)})), {sticky: true}))));
+  R.refuels.forEach(x => refuels.addLayer(dot(L, x.place.lat, x.place.lon, COLORS.refuel, 7).bindTooltip(esc(t('map.refuelTip', {l: fmt(x.liters), place: x.place.name, v: eur(x.eur, 0, x.country)})))));
   S.layers.forEach(ly => {
-    ly.lines.forEach(l => user.addLayer(L.polyline(toLatLng(l), {color: COLORS.user, weight: 3}).bindTooltip(ly.name)));
+    ly.lines.forEach(l => user.addLayer(L.polyline(toLatLng(l), {color: COLORS.user, weight: 3}).bindTooltip(esc(ly.name)))); // nombre del archivo: texto, no HTML
     ly.pts.forEach(p => user.addLayer(dot(L, p.lat, p.lon, COLORS.user).bindPopup(popupPlace({name: p.name || ly.name, lat: p.lat, lon: p.lon, country: nearestCountry(p.lat, p.lon), type: 'importado'}))));
   });
   return g;
@@ -174,7 +174,7 @@ function drawTrack(L, group) {
   const J = journal(), pts = trackPoints(entriesOf(J.id), daysOf(J.id));
   trackSegments(pts, S.live.track).forEach(s => group.addLayer(
     L.polyline(s.how === 'carretera' ? toLatLng(s.road.geom) : [[s.a.lat, s.a.lon], [s.b.lat, s.b.lon]], {color: COLORS.real, weight: 4, opacity: .85, dashArray: s.how === 'carretera' ? null : '6 6'})
-      .bindTooltip(`${s.a.date} → ${s.b.date} · ${fmt(s.km)} km ${how(s.how)}`)));
+      .bindTooltip(esc(`${s.a.date} → ${s.b.date} · ${fmt(s.km)} km ${how(s.how)}`))));
   pts.forEach(p => { const t = pointText(p, S.settings);
     group.addLayer(dot(L, p.lat, p.lon, COLORS.real, p.kind === 'noche' ? 7 : 4).bindPopup(`<b>${esc(t.name)}</b>${t.desc ? `<br>${esc(t.desc)}` : ''}`)); });
 }
@@ -266,7 +266,7 @@ async function drawSavedZones(L, group) {
     if (!pack) continue;
     const attribution = pack.license || undefined; // las zonas de OpenStreetMap (ODbL) llevan su atribución en el mapa
     pack.roads.forEach(([cls, pts]) => group.addLayer(L.polyline(pts.map(([x, y]) => [y, x]), {color: cls === 1 ? '#b5651d' : cls === 2 ? '#8a6d3b' : '#a99f8a', weight: cls === 1 ? 2.5 : 1.5, dashArray: cls === 3 ? '3 4' : null, interactive: false, attribution})));
-    pack.towns.forEach(([n, x, y, pop]) => group.addLayer(L.circleMarker([y, x], {radius: pop > 500000 ? 5 : 3, color: '#2b2a26', weight: 1, fillOpacity: .9}).bindTooltip(n, {permanent: pop > 200000, direction: 'right', className: 'town'})));
+    pack.towns.forEach(([n, x, y, pop]) => group.addLayer(L.circleMarker([y, x], {radius: pop > 500000 ? 5 : 3, color: '#2b2a26', weight: 1, fillOpacity: .9}).bindTooltip(esc(n), {permanent: pop > 200000, direction: 'right', className: 'town'})));
   }
 }
 

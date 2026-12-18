@@ -58,11 +58,12 @@ export async function shareText(text, title = '') {
   }
   try { await navigator.clipboard.writeText(text); return 'copied'; } catch { return 'fail'; }
 }
-/** Comparte un archivo de texto (WhatsApp, Quick Share, correo…); si el móvil no puede, lo descarga. */
+/** Comparte un archivo de texto (WhatsApp, Quick Share, correo…); si el móvil no puede, lo descarga. Devuelve 'shared', 'cancel' o 'downloaded'. */
 export async function shareFile(name, text, title = '', type = 'application/json') {
   const file = new File([text], name, {type});
-  if (navigator.canShare?.({files: [file]})) { try { await navigator.share({files: [file], title}); return; } catch (e) { if (e.name === 'AbortError') return; } } // i18n: no (nombre del error)
+  if (navigator.canShare?.({files: [file]})) { try { await navigator.share({files: [file], title}); return 'shared'; } catch (e) { if (e.name === 'AbortError') return 'cancel'; } } // i18n: no (nombre del error)
   download(name, text, type);
+  return 'downloaded';
 }
 /** Nombre de una moneda en el idioma actual («dírham marroquí»), del navegador; si no lo sabe, el código. */
 export function curName(c) {
