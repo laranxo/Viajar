@@ -1803,6 +1803,7 @@
   "set.bad.file": "The file is not a valid backup: {why}.",
   "set.bad.unreadable": "it cannot be read",
   "set.restored": "Backup restored. What was there before can be recovered with “Undo”.",
+  "set.restoreAsk": "Backup from {date}: {expenses} entries, {days} journal days, {scen} scenarios and {ph} photos. It replaces what you have now in this profile ({now} entries); you can undo it once afterwards. Restore?",
   "set.restoredPh": {
     "one": "Backup restored with {n} photo. What was there before can be recovered with “Undo”.",
     "other": "Backup restored with {n} photos. What was there before can be recovered with “Undo”."

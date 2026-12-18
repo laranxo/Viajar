@@ -574,8 +574,16 @@ try {
     await page.waitForFunction(() => /versión más nueva/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
     assert.equal(await count(), before);
     // copia válida sin apuntes: se restaura, se conserva la clave del móvil y «Deshacer» recupera lo anterior
+    // antes de sustituir, dice qué trae la copia; «Cancelar» no toca nada (A-09)
+    page.once('dialog', d => d.dismiss());
+    await page.setInputFiles('#imp', {name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({...copy, expenses: []}))});
+    await page.waitForTimeout(500); assert.equal(await count(), before, 'cancelada, nada cambia');
+    let asked = '';
+    page.once('dialog', d => { asked = d.message(); d.accept(); });
     await page.setInputFiles('#imp', {name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({...copy, expenses: []}))});
     await page.waitForSelector('[data-act=backupUndo]', {timeout: 5000});
+    assert.match(asked, /0 apuntes, .* \(\d+ apuntes\).*¿Restaurar\?/);
+    assert.ok(!('sync' in copy), 'la copia no lleva la identidad de sincronización (A-10)');
     assert.equal(await count(), 0);
     assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.orsKey), 'clave-secreta');
     await page.click('[data-act=backupUndo]'); await page.waitForTimeout(400);

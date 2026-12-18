@@ -1803,6 +1803,7 @@
   "set.bad.file": "Die Datei ist keine gültige Sicherung: {why}.",
   "set.bad.unreadable": "kann nicht gelesen werden",
   "set.restored": "Sicherung wiederhergestellt. Der vorherige Stand lässt sich mit „Rückgängig“ zurückholen.",
+  "set.restoreAsk": "Sicherung vom {date}: {expenses} Einträge, {days} Tagebuchtage, {scen} Szenarien und {ph} Fotos. Sie ersetzt, was du jetzt in diesem Profil hast ({now} Einträge); du kannst es danach einmal rückgängig machen. Wiederherstellen?",
   "set.restoredPh": {
     "one": "Sicherung mit {n} Foto wiederhergestellt. Der vorherige Stand lässt sich mit „Rückgängig“ zurückholen.",
     "other": "Sicherung mit {n} Fotos wiederhergestellt. Der vorherige Stand lässt sich mit „Rückgängig“ zurückholen."

@@ -1803,6 +1803,7 @@
   "set.bad.file": "El archivo no es una copia válida: {why}.",
   "set.bad.unreadable": "no se puede leer",
   "set.restored": "Copia restaurada. Lo anterior se puede recuperar con «Deshacer».",
+  "set.restoreAsk": "Copia del {date}: {expenses} apuntes, {days} días del diario, {scen} escenarios y {ph} fotos. Sustituye lo que tienes ahora en este perfil ({now} apuntes); luego podrás deshacerlo una vez. ¿Restaurar?",
   "set.restoredPh": {
     "one": "Copia restaurada con {n} foto. Lo anterior se puede recuperar con «Deshacer».",
     "other": "Copia restaurada con {n} fotos. Lo anterior se puede recuperar con «Deshacer»."

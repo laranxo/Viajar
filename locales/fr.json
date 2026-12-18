@@ -1803,6 +1803,7 @@
   "set.bad.file": "Le fichier n’est pas une sauvegarde valide : {why}.",
   "set.bad.unreadable": "il est illisible",
   "set.restored": "Sauvegarde restaurée. Ce qu’il y avait avant peut être récupéré avec « Annuler ».",
+  "set.restoreAsk": "Sauvegarde du {date} : {expenses} écritures, {days} jours de carnet, {scen} scénarios et {ph} photos. Elle remplace ce que vous avez maintenant dans ce profil ({now} écritures) ; vous pourrez l’annuler une fois. Restaurer ?",
   "set.restoredPh": {
     "one": "Sauvegarde restaurée avec {n} photo. Ce qu’il y avait avant peut être récupéré avec « Annuler ».",
     "other": "Sauvegarde restaurée avec {n} photos. Ce qu’il y avait avant peut être récupéré avec « Annuler »."

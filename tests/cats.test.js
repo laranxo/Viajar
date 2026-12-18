@@ -125,3 +125,15 @@ test('Ajustes › Partidas: lista y botones; Hoy y Gastos sin las ocultas y con 
   assert.match(toasts.at(-1), /Autopistas/);
   assert.equal(catsOf(st, 'gasto').peajes, 'Autopistas');
 });
+
+test('CSV de gastos: comillas para «;», comillas y saltos de línea, y sin fórmulas de Excel (A-21)', async () => {
+  const {csvCell} = await import('../js/views/gastos.js');
+  const {parseCsv} = await import('../js/importer.js');
+  assert.equal(csvCell('pan; fruta'), '"pan; fruta"');
+  assert.equal(csvCell('dijo "hola"\nadiós'), '"dijo ""hola""\nadiós"');
+  assert.equal(csvCell('=HYPERLINK("x")'), `"'=HYPERLINK(""x"")"`);
+  assert.equal(csvCell('-5 de propina'), "'-5 de propina");
+  assert.equal(csvCell(-12.5), '-12.5'); assert.equal(csvCell(null), '');
+  const row = ['2027-01-01', 'pan; fruta', 'dijo "hola"\nadiós'].map(csvCell).join(';');
+  assert.deepEqual(parseCsv('a;b;c\n' + row + '\n')[1], ['2027-01-01', 'pan; fruta', 'dijo "hola"\nadiós']);
+});
