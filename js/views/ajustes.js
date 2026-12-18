@@ -15,10 +15,10 @@ import * as store from '../store.js';
 import {errorLog, clearErrors} from '../errors.js';
 import {STATE_VERSION, versionOf} from '../migrate.js';
 import {VERSION, isInstalled, isIOS, canInstall, promptInstall, checkUpdate, updateReady, pendingVersion, applyUpdate, offlineState} from '../install.js';
-import {photosOf, putPhoto, photoItems} from '../photos.js';
+import {photoParts, putPhoto, photoItems} from '../photos.js';
 import {profiles, activeProfile, profName, switchTo, create, rename, removeActive, keepDevice, records, PREV} from '../profiles.js';
 import {t, labels, translateDom, LANGS, chosenLang, chooseLang, systemLang} from '../i18n.js';
-import {backupJson, backupName, lastBackupLine, markBackup, backupCounts} from '../backup.js';
+import {backupJson, backupBlob, backupName, lastBackupLine, markBackup, backupCounts} from '../backup.js';
 import {pack, mergeSync, syncProblem, syncInfo, SENT} from '../sync.js';
 import {THEMES, getTheme, setTheme} from '../theme.js';
 import {MAPS_URL, RELIEF_URL} from '../basemap.js';
@@ -151,8 +151,7 @@ on('click', 'backupCopy', async () => {
   toast(t('set.bkCopied')); return markBackup();
 });
 on('click', 'backupPhotos', async () => {
-  const photos = await photosOf(photoItems(S));
-  download(backupName(true), backupJson({photos}), 'application/json'); return markBackup();
+  download(backupName(true), backupBlob(await photoParts(photoItems(S))), 'application/json'); return markBackup();
 });
 
 /** Motivo por el que un archivo no es una copia de la app, o '' si lo es. */
