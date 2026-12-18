@@ -90,7 +90,9 @@ function normalize(s) {
   st.edit = Object.assign({ferries: {}, borders: {}, places: {}, safety: {}, workshops: {}}, st.edit);
   st.live = Object.assign({fx: {}, fxHistory: [], osrm: {}, track: {}, lastUpdate: null}, st.live);
   // diario de viaje: siempre hay al menos uno, y uno activo
-  if (!st.journals.length) st.journals.push({id: 'j1', name: t('j.default'), scenario: null, created: today()});
+  // sin nombre = «Mi viaje» en el idioma de cada momento (jName); los creados con el nombre ya escrito, igual (C-05)
+  st.journals.forEach(j => { j.name = ownName(j.name); });
+  if (!st.journals.length) st.journals.push({id: 'j1', name: '', scenario: null, created: today()});
   if (!st.journals.some(j => j.id === st.journalId)) st.journalId = st.journals[0].id;
   return st;
 }
@@ -253,6 +255,12 @@ export const NATIONALITIES = ['ES', 'PT', 'FR', 'IT', 'DE', 'BE', 'NL', 'AT', 'C
 export const natsWithData = () => [...new Set(DB.data.map(x => x.nationality).filter(Boolean))];
 /** Diario de viaje activo. */
 export const journal = () => S.journals.find(j => j.id === S.journalId) || S.journals[0];
+/** Nombres del diario por defecto en los 5 idiomas: versiones anteriores lo guardaban escrito (y a veces en español). */
+const DEFAULT_JOURNAL = ['Mi viaje', 'My trip', 'Mon voyage', 'Meine Reise', 'Il mio viaggio']; // i18n: no (solo para reconocerlos)
+/** Nombre de diario para guardar: '' si es el nombre por defecto (en cualquier idioma), para que se traduzca al mostrarlo. */
+export const ownName = n => DEFAULT_JOURNAL.includes(n) ? '' : n;
+/** Nombre de un diario para mostrar: el suyo o, si no tiene, «Mi viaje» en el idioma de la app. */
+export const jName = j => j?.name || t('j.default');
 /** Escenario activo (o el primero, si el activo ya no existe). */
 export const scn = () => S.scenarios.find(x => x.id === S.active) || S.scenarios[0];
 /** Escenario de un diario: el que tiene asociado o, si no, el activo. */

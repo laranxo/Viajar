@@ -1,6 +1,6 @@
 // Diario de viaje: varios viajes, registro diario (km y pernocta), gastos e ingresos, y análisis.
 // Sin DOM: todo lo que hay aquí se prueba con node --test.
-import {S, cname} from './model.js';
+import {S, cname, jName, ownName} from './model.js';
 import {t, labels} from './i18n.js';
 import {sum, today, uid, fdate, fmt, mapLink} from './util.js';
 import {realConsumption, FUEL_CAT} from './consumo.js';
@@ -261,14 +261,14 @@ export function packJournal(id) {
 export function mergeJournal(pkg) {
   if (pkg?.type !== 'xeito-diario' || !pkg.journal?.id) throw new Error(t('j.notJournal'));
   safeIds(pkg); // viene de otro móvil: ids sin caracteres de HTML
-  if (!S.journals.some(j => j.id === pkg.journal.id)) S.journals.push({...pkg.journal});
+  if (!S.journals.some(j => j.id === pkg.journal.id)) S.journals.push({...pkg.journal, name: ownName(pkg.journal.name)}); // «Mi viaje» de otra versión: en tu idioma
   const haveE = new Set(S.expenses.map(e => e.id)), haveD = new Set(S.days.map(d => d.id));
   const E = (pkg.entries || []).filter(e => !haveE.has(e.id)), D = (pkg.days || []).filter(d => !haveD.has(d.id));
   S.expenses.push(...E.map(e => ({...e, journal: pkg.journal.id})));
   S.days.push(...D.map(d => ({...d, journal: pkg.journal.id})));
   addOwn(S.settings, 'gasto', pkg.cats);
   addOwn(S.settings, 'ingreso', pkg.inc);
-  return {entries: E.length, days: D.length, journal: pkg.journal.name};
+  return {entries: E.length, days: D.length, journal: jName({name: ownName(pkg.journal.name)})};
 }
 
 /**
@@ -279,7 +279,7 @@ export function mergeJournal(pkg) {
 export function dayReport(day, J, spot = null) {
   const p = {...day?.place, ...spot}, where = [[p.name, SLEEP[p.kind]].filter(Boolean).join(' · '), day?.country && cname(day.country)].filter(Boolean).join(', ');
   return [
-    t('rep.head', {date: fdate(day?.date || today(), 'day'), trip: J.name}),
+    t('rep.head', {date: fdate(day?.date || today(), 'day'), trip: jName(J)}),
     where ? t('rep.sleep', {where}) : '',
     p.lat != null ? mapLink(p) : t('rep.noLoc'),
     day?.km != null ? t('rep.km', {n: fmt(day.km), odo: fmt(day.odo)}) : day?.odo ? t('rep.odo', {odo: fmt(day.odo)}) : '',

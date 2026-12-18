@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:light-dark(#eef3f6,#0f1113);--card:light-dark(#fff,#181b1f);--ink:light-dark(#14212b,#e9ecef);--mut:light-dark(#62717d,#8b939c);--line:light-dark(#e3e9ee,#2a2f35);--acc:light-dark(var(--acc-l),var(--acc-d));--on-acc:light-dark(#fff,#111);--acc2:light-dark(#c0611f,#4fd1a5);--bad:light-dark(#b3261e,#ff5a4f);--warn:light-dark(#b7791f,#ffb020);--ok:light-dark(#2e7d4f,#3ddc84);--sea:light-dark(#d6ecf2,#0e1a22);--land:light-dark(#f3efe6,#1b1e22);--vis:light-dark(#f2c99e,#6b4a2c);--hdr-ink:light-dark(#fff,#e9ecef);--hdr-mut:light-dark(var(--acc-pale),#8b939c);--hdr-on-bg:light-dark(#fff,var(--acc-d));--hdr-on:light-dark(var(--acc-deep),#111);--soft:light-dark(#eef3f6,#1f2328)}
+:root{color-scheme:light dark;--bg:light-dark(#eef3f6,#0f1113);--card:light-dark(#fff,#181b1f);--ink:light-dark(#14212b,#e9ecef);--mut:light-dark(#55636e,#8b939c);--line:light-dark(#e3e9ee,#2a2f35);--acc:light-dark(var(--acc-l),var(--acc-d));--on-acc:light-dark(#fff,#111);--acc2:light-dark(#a5521a,#4fd1a5);--bad:light-dark(#b3261e,#ff5a4f);--warn:light-dark(#8f5c0a,#ffb020);--ok:light-dark(#2e7d4f,#3ddc84);--sea:light-dark(#d6ecf2,#0e1a22);--land:light-dark(#f3efe6,#1b1e22);--vis:light-dark(#f2c99e,#6b4a2c);--hdr-ink:light-dark(#fff,#e9ecef);--hdr-mut:light-dark(#fff,#8b939c);--hdr-on-bg:light-dark(#fff,var(--acc-d));--hdr-on:light-dark(var(--acc-deep),#111);--soft:light-dark(#eef3f6,#1f2328);--field:light-dark(#7d8b97,#666f7a)} /* --field: borde de los campos, que se vea dónde escribir a pleno sol (≥3:1, C-09) */
 /* Gamas de colores (Ajustes › Apariencia; data-colores lo pone js/theme.js, mismos colores que COLORS). acc-l y acc-d: acento
    en claro y en oscuro; deep, hi, soft y pale: más oscuro, más vivo, fondo suave y texto claro sobre la cabecera (modo claro). */
 :root{--acc-l:#0e7c86;--acc-d:#ffb020;--acc-deep:#0b5563;--acc-hi:#11a3a0;--acc-soft:#e3f3f4;--acc-pale:#cfe9ec}
@@ -25,6 +25,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .brand{font-size:19px;letter-spacing:.2px}
 .bar select{margin-left:auto;flex:1 1 auto;min-width:0;max-width:420px}
 #tabs{display:flex;gap:4px;overflow-x:auto;padding:0 8px 8px}
+#tabs:empty{min-height:44px}:root[data-modo=oscuro] #tabs:empty{min-height:37px} /* su sitio desde el principio: el contenido no salta al rellenarse (C-11) */
 #tabs a{flex:none;color:var(--hdr-mut);text-decoration:none;padding:8px 12px;border-radius:20px;white-space:nowrap;font-size:15px}
 #tabs a.on{background:var(--hdr-on-bg);color:var(--hdr-on);font-weight:700}
 #top .help-btn.on{background:var(--hdr-on-bg);color:var(--hdr-on)} /* Foro, Ajustes o Guía abiertos */
@@ -49,7 +50,7 @@ button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-
 button.pri,a.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 button.sm{min-height:34px;padding:4px 10px;font-size:14px}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,select,textarea{font:inherit;font-size:16px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+input,select,textarea{font:inherit;font-size:16px;padding:8px;border-radius:8px;border:1px solid var(--field);background:var(--card);color:var(--ink);max-width:100%}
 input[type=number]{width:110px}
 label{display:block;font-size:14px;color:var(--mut);margin:6px 0 2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
@@ -65,6 +66,7 @@ label{display:block;font-size:14px;color:var(--mut);margin:6px 0 2px}
 .legs td{font-size:13px}
 .legs select{font-size:14px;padding:4px}
 details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+summary.small{padding-block:8px} /* p. ej. «Corregir con dato propio»: fácil de tocar con guantes (C-10) */
 /* Bloques plegables por su título (js/fold.js): ▸ plegado, ▾ abierto; el «?» sigue a la vista */
 .fold-h{cursor:pointer;-webkit-tap-highlight-color:transparent}
 button.fold-b{position:relative;border:0;background:none;box-shadow:none;padding:0;margin:0 .3em 0 0;width:.9em;min-width:0;min-height:0;font:inherit;color:var(--acc);cursor:pointer;display:inline-block;text-align:center}
@@ -74,7 +76,7 @@ button.fold-b{position:relative;border:0;background:none;box-shadow:none;padding
 #upd{position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;z-index:1500;background:#2b2a26;color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #upd p{margin:2px 0 8px}
 #upd button:not(.pri){color:#2b2a26}
-#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2b2a26;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:9;max-width:90vw}
+#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2b2a26;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:1001;max-width:90vw} /* encima de ↑ ↓ y «Plegar todo» (C-14) */
 #otherWin{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--bg) 94%,transparent);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}#otherWin p{max-width:32em;font-size:1.05rem}#otherWin button{min-height:48px;padding:0 24px}
 a{color:var(--acc)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:12px}.stack td:empty{display:none}.bars .b{grid-template-columns:7em 1fr 5em}}
@@ -91,11 +93,23 @@ td.bad,span.bad{color:var(--bad);font-weight:600}
 label.btn{margin:0;display:inline-flex;align-items:center;color:var(--ink)}
 .hdr-r{display:flex;gap:6px;align-items:center;min-width:0}
 .hdr-r select{min-width:0}
-#instBtn{flex:none;padding:6px 10px}
+#instBtn{flex:none;padding:6px 10px;display:inline-flex;gap:6px;align-items:center}
+#instBtn[hidden]{display:none}
+/* Móvil: «Instalar» es un botón redondo como ⚙ y ?, para que no empuje fuera la ayuda (C-01);
+   por debajo de 430 px (o con el zoom al 200 %), escenario y botones en su propia línea, el escenario legible (C-04, C-19) */
+@media(max-width:600px){
+  #instBtn{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%}
+  #instBtn .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@media(max-width:430px){
+  .bar{flex-wrap:wrap;row-gap:4px;padding-top:6px;padding-bottom:6px}
+  .hdr-r{flex:1 1 100%}
+  .hdr-r select{flex:1 1 auto;max-width:none}
+}
 details.help{background:var(--card,#fff);border:1px dashed var(--line);border-radius:10px;padding:6px 12px;margin:0 0 10px}
 details.help summary{font-weight:600;font-size:.95em}
 details.help ol,details.help ul{padding-left:20px;margin:6px 0}
-.help-btn{flex:none;width:34px;height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:700;text-decoration:none}
+.help-btn{flex:none;width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:700;text-decoration:none}
 .welcome{border:2px solid var(--acc)}
 #tour{position:fixed;top:30%;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));max-width:460px;overflow-y:auto;overscroll-behavior:contain;margin:0 auto;z-index:2000;background:#2b2a26;color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:top .2s}
 #tour p{margin:6px 0 10px}
@@ -123,7 +137,7 @@ ul.checks{list-style:none;padding:0;margin:6px 0}ul.checks li{padding:8px 0;bord
 table.cmp th,table.cmp td{padding:5px 6px}
 table.cmp thead th{white-space:normal;line-height:1.2;min-width:4.5em;max-width:7em;vertical-align:bottom}
 table.cmp td.n{white-space:nowrap}
-table.cmp tbody td:first-child,table.cmp thead th:first-child{position:sticky;left:0;background:var(--bg);font-size:12px;max-width:6.5em;white-space:normal}
+table.cmp tbody td:first-child,table.cmp thead th:first-child{position:sticky;left:0;background:var(--bg);font-size:12px;max-width:6.5em;white-space:normal;box-shadow:6px 0 6px -4px rgb(0 0 0/.25)} /* la sombra dice que hay más a la derecha (C-07) */
 table.cmp button.sm{padding:4px 7px;min-height:34px}
 /* Mantenimiento: lista compacta de tareas */
 .row.tight{gap:6px}
@@ -188,6 +202,8 @@ table.cmp .btns{justify-content:flex-end}table.cmp .btns>button{flex:0 0 auto}
   .stack td:first-child,.stack td.wide{grid-column:1/-1}
   .stack td:first-child{padding-inline-start:0;font-weight:600}
   .stack td:first-child::before{content:none}
+  /* una etiqueta de estado («confirmado») no cabe al lado de su nombre en 320 px: va debajo (C-07) */
+  .stack td.n{white-space:normal}.stack td:has(>.st){padding-inline-start:0}.stack td:has(>.st)::before{float:none;display:block;width:auto;margin:0}
 }
 /* Ajustes › Estado de las conexiones: punto de color pequeño en la tabla y en el resumen del título; en el móvil, estado y fechas de cada servicio en una sola línea */
 .net .dot{display:inline-block;width:8px;height:8px;margin-inline-end:5px}
@@ -285,7 +301,7 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
   #tabs a{border-radius:999px}
   .card,.kpi{border:0;border-radius:16px;box-shadow:0 1px 2px rgb(20 33 43/.06),0 4px 14px rgb(20 33 43/.06)}
   .kpi b{color:var(--acc-deep);font-weight:800;letter-spacing:-.5px}
-  .kpis>.kpi:first-child{background:linear-gradient(135deg,var(--acc-l),var(--acc-hi))}
+  .kpis>.kpi:first-child{background:linear-gradient(135deg,var(--acc-deep),var(--acc-l))} /* blanco legible en todo el degradado (C-09) */
   .kpis>.kpi:first-child b,.kpis>.kpi:first-child span{color:#fff}
   button,.btn{border:0;border-radius:12px;background:var(--soft)}
   button.pri,a.btn.pri{box-shadow:0 3px 10px color-mix(in srgb,var(--acc-l) 35%,transparent)}
@@ -409,6 +425,7 @@ details.smenu .menu{position:absolute;inset-inline-end:0;top:100%;width:max-cont
 .stoplist .leg label{display:grid;gap:2px;font-size:12px;color:var(--mut)}.stoplist .leg .row{gap:8px;align-items:flex-start}
 /* Mapa: paradas que se arrastran, «+» de cada tramo, mover con el centro y pantalla completa con la hoja de paradas */
 .mapbox{position:relative}
+.legplus::after{content:'';position:absolute;inset:-8px} /* «+» del tramo: 44 px para el dedo (C-10) */
 .legplus{display:grid!important;place-items:center;border-radius:10px;background:var(--card);color:var(--acc);border:2px solid var(--acc);font-weight:700;line-height:1;box-shadow:0 1px 3px #0005}
 .stopnum{cursor:grab}
 .xhair{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;z-index:500;pointer-events:none;
@@ -480,4 +497,19 @@ body.maxi-on #jump{display:none}
   .cols2.side-rest{grid-template-rows:auto}
   .cols2.side-rest>.c-side{display:none}
   .cols2.side-rest>.c-rest{grid-column:2;grid-row:1}
+}
+/* Móvil en horizontal (en el soporte del salpicadero): cabecera en una sola línea (marca, pestañas, escenario e iconos)
+   y menú de abajo más bajo, con el icono al lado del nombre, para que quede pantalla para el contenido (C-13) */
+@media(max-height:500px) and (min-width:601px){
+  header{display:flex;align-items:center;gap:8px}
+  header .bar{display:contents}
+  header .tit{flex-direction:row;align-items:center;gap:6px;order:0;padding-inline-start:14px}
+  header #tabs{order:1;flex:1 1 auto;padding:6px 0}
+  header .hdr-r{order:2;flex:0 1 auto;padding-inline-end:14px}
+  header .hdr-r select{max-width:12em}
+  #net{font-size:0;width:10px;height:10px;padding:0;background:light-dark(#7dffb6,var(--ok))}#net.off{background:var(--bad)}
+  :root #secs a{min-height:40px;flex-direction:row;gap:6px;padding:2px 6px;margin-block:2px}
+  :root body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  :root body.larga,:root body.pliegues{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  :root #jump{bottom:calc(60px + env(safe-area-inset-bottom))}
 }

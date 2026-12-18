@@ -451,6 +451,9 @@ test('compartir diario: juntar dos veces no duplica y no borra lo propio', () =>
   const back = packJournal('jx');
   assert.equal(back.entries.length, 2); assert.equal(back.days.length, 1);
   assert.throws(() => mergeJournal({type: 'otra-cosa'}));
+  // el diario por defecto de un móvil con otra versión («My trip»): se guarda sin nombre y sale en tu idioma (C-05)
+  assert.deepEqual(mergeJournal({type: 'xeito-diario', journal: {id: 'jy', name: 'My trip'}}), {entries: 0, days: 0, journal: 'Mi viaje'});
+  assert.equal(S.journals.find(x => x.id === 'jy').name, '');
 });
 
 test('agua y víveres: días del tramo largo + 1 de margen, y aviso solo si pones lo que llevas', () => {

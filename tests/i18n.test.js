@@ -144,13 +144,17 @@ test('formatos con Intl según el idioma: números, fechas, meses y números esc
   assert.equal(toNum('1,5'), 1.5);
   assert.equal(toNum('1.5'), 1.5, 'también con punto');
   assert.ok(Number.isNaN(toNum('')));
+  assert.equal(toNum('1.200,50'), 1200.5, 'con los dos, el último es el decimal'); assert.equal(toNum('1.500.000'), 1500000);
+  assert.ok(Number.isNaN(toNum('aprox 300')));
   assert.equal(parseValue('sí'), true);
   try {
     useDict('en', {});
     assert.equal(fmt(1234.5, 1), '1,234.5');
     assert.equal(fdate('2026-12-13'), 'Dec 13, 2026');
     assert.equal(month(0), 'Jan');
-    assert.equal(toNum('1,500'), 1500, 'en inglés la coma es de miles');
+    assert.equal(toNum('1,500'), 1500, 'en inglés la coma seguida de 3 cifras es de miles');
+    assert.equal(toNum('12,5'), 12.5, 'con el teclado en español y la app en inglés, «12,5» no es 125');
+    assert.equal(toNum('12,50'), 12.5); assert.equal(toNum('1,200.50'), 1200.5); assert.ok(Number.isNaN(toNum('1,2,3')));
     assert.equal(toNum('1.5'), 1.5);
     assert.equal(systemLang(['en-GB', 'es-ES']), 'en');
     assert.equal(systemLang(['fr-CA', 'en-GB']), 'fr');
@@ -175,4 +179,32 @@ test('findKeys: encuentra qué texto quiere corregir quien sugiere una traducci�
   assert.deepEqual(findKeys('Fecha de salida'), ['cal.start', 'hq.calendario.salida.t'], 'todas las claves con ese texto');
   assert.deepEqual(findKeys('x'), []);
   assert.ok(findKeys('bochorno').includes('cal.muggy'));
+});
+
+test('el diario por defecto sale en el idioma de la app, aunque se guardara en español (C-05)', async () => {
+  const M = await import('../js/model.js'), {jName, journal} = M;
+  const old = JSON.parse(JSON.stringify(fresh())); // un estado guardado por una versión anterior
+  old.journals = [{id: 'j1', name: 'Mi viaje', scenario: null, created: '2026-01-01'}, {id: 'j2', name: 'Cabo Norte', scenario: null, created: '2026-01-01'}]; old.journalId = 'j1';
+  fresh(old);
+  assert.deepEqual(M.S.journals.map(j => j.name), ['', 'Cabo Norte'], 'el nombre por defecto no se guarda escrito');
+  const EN = JSON.parse(readFileSync(new URL('../locales/en.json', import.meta.url)));
+  try {
+    useDict('en', EN);
+    assert.equal(jName(journal()), 'My trip'); assert.equal(jName(M.S.journals[1]), 'Cabo Norte');
+  } finally { useDict('es', ES); }
+  assert.equal(jName(journal()), 'Mi viaje');
+  fresh(); assert.equal(journal().name, '', 'uno nuevo nace sin nombre');
+});
+
+test('las tareas de mantenimiento del ejemplo guardadas en español salen traducidas; las tuyas, tal cual (C-06)', async () => {
+  const {defaultMaint, genericMaint, shownTask} = await import('../js/maint.js');
+  const iveco = defaultMaint().tasks[0], coche = genericMaint('coche').tasks[0], mine = {...iveco, name: 'Aceite Motul', parts: 'filtro X'};
+  const EN = JSON.parse(readFileSync(new URL('../locales/en.json', import.meta.url)));
+  try {
+    useDict('en', EN);
+    const a = shownTask(iveco), b = shownTask(coche), c = shownTask(mine);
+    assert.equal(a.name, EN[`maint.task.${iveco.id}`]); assert.equal(a.src, t('maint.src', {page: iveco.page}));
+    assert.equal(b.name, EN[`maint.gen.${coche.id}`]); assert.equal(b.src, EN['maint.genSrc']);
+    assert.deepEqual([c.name, c.parts], ['Aceite Motul', 'filtro X']);
+  } finally { useDict('es', ES); }
 });

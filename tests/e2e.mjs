@@ -108,6 +108,29 @@ try {
     assert.deepEqual(errors, []);
   });
 
+  await ok('tablas en fichas en el móvil: en 320 px no hay que desplazarlas de lado (C-07); Escenarios, con la 1.ª columna fija', async () => {
+    await page.setViewportSize({width: 320, height: 640});
+    try {
+      for (const h of ['presupuesto', 'combustible', 'calendario', 'gastos']) {
+        await go(h);
+        const wide = await page.evaluate(() => [...document.querySelectorAll('main .scroll')].filter(e => e.scrollWidth > e.clientWidth + 1 && !e.querySelector('table.cmp')).map(e => e.querySelector('th,td')?.textContent));
+        assert.deepEqual(wide, [], `${h}: tablas que se salen`);
+      }
+      await go('escenarios');
+      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('table.cmp tbody td')).position), 'sticky');
+    } finally { await page.setViewportSize({width: 400, height: 850}); }
+  });
+
+  await ok('móvil en horizontal: cabecera en una línea y menú bajo, con sitio para el contenido (C-13)', async () => {
+    await page.setViewportSize({width: 915, height: 412});
+    try {
+      await go('hoy');
+      const m = await page.evaluate(() => ({hdr: document.querySelector('header').offsetHeight, secs: document.querySelector('#secs').offsetHeight,
+        help: document.querySelector('#helpBtn').getBoundingClientRect().right <= innerWidth, tabs: document.querySelectorAll('#tabs a').length}));
+      assert.ok(m.hdr <= 60 && m.secs <= 50 && m.help && m.tabs >= 3, JSON.stringify(m));
+    } finally { await page.setViewportSize({width: 400, height: 850}); }
+  });
+
   await ok('menú: 5 secciones y las pantallas de cada una', async () => {
     assert.equal(await page.locator('#secs a').count(), 5);
     await page.click('#secs a:nth-child(4)'); await page.waitForTimeout(300);
@@ -1595,6 +1618,17 @@ try {
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     try {
       await p.goto(URL0 + '#panel'); await p.waitForTimeout(500);
+      // sin instalar, «Instalar» no empuja fuera ⚙ ni «?» y el escenario se lee: a 390 y 320 px, en español y en alemán (C-01, C-04)
+      const fits = () => p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect();
+        return {inst: r('#instBtn').width, help: r('#helpBtn').right <= innerWidth, set: r('#setBtn').right <= innerWidth, scn: r('#scnSel').width}; });
+      for (const [w, lang] of [[390, 'es'], [320, 'es'], [320, 'de']]) {
+        await p.setViewportSize({width: w, height: 700});
+        if (lang !== 'es') { await p.evaluate(async l => { await (await import('./js/i18n.js')).chooseLang(l); }, lang); await p.reload(); await p.waitForTimeout(500); }
+        const f = await fits();
+        assert.ok(f.inst > 0 && f.inst <= 40 && f.help && f.set && f.scn >= 100, `cabecera a ${w} px en ${lang}: ${JSON.stringify(f)}`);
+      }
+      await p.evaluate(async () => { await (await import('./js/i18n.js')).chooseLang(''); }); await p.reload(); await p.waitForTimeout(500);
+      await p.setViewportSize({width: 390, height: 844});
       await p.click('#instBtn'); await p.waitForTimeout(300);
       assert.equal(await p.evaluate(() => location.hash), '#ajustes');
       const card = await p.textContent('#instalar + .card');
@@ -2500,6 +2534,23 @@ try {
       await p.click('.bk-due [data-act=bkLater]'); await p.waitForTimeout(300);
       assert.equal(await p.locator('.bk-due').count(), 0);
     } finally { await ctx.close(); }
+  });
+  await ok('coma decimal: «12,5» € y «55,3» l en Hoy, y «22,5» l/100 km en Vehículo se guardan tal cual, con teclado decimal', async () => {
+    await go('hoy');
+    assert.equal(await page.getAttribute('#q_amt', 'inputmode'), 'decimal');
+    await page.fill('#q_amt', '12,5'); await page.click('.chip[value=vida]'); await page.waitForTimeout(400);
+    await page.fill('#q_amt', '70,40'); await page.click('.chip[data-fuel]'); await page.waitForTimeout(200);
+    await page.fill('#q_l', '55,3'); await page.click('.chip[data-fuel]'); await page.waitForTimeout(400);
+    const last = await page.evaluate(async () => (await import('./js/model.js')).S.expenses.slice(-2).map(e => [e.amount, e.liters ?? null]));
+    assert.deepEqual(last, [[12.5, null], [70.4, 55.3]], 'antes se guardaban 125 y 553');
+    await go('vehiculo');
+    const cons = page.locator('input[data-k=cons]');
+    assert.equal(await cons.getAttribute('inputmode'), 'decimal', 'teclado numérico también en Vehículo (C-03)');
+    const old = await cons.inputValue();
+    await cons.fill('22,5'); await cons.dispatchEvent('change'); await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.vehicle.cons), 22.5);
+    await page.locator('input[data-k=cons]').fill(old); await page.locator('input[data-k=cons]').dispatchEvent('change'); await page.waitForTimeout(300);
+    await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.expenses.splice(-2); await m.save(); });
   });
   await ok('cargar cada ruta base en Ruta: las etapas con sus noches cuadran con los días por país, sin aviso', async () => {
     await go('ruta');

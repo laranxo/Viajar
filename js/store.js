@@ -65,10 +65,7 @@ export async function get(key) {
   return (await run(d => d ? read(d, key) : lsGet(key))) ?? null;
 }
 /** Guarda un valor; rechaza si no se puede (almacenamiento lleno, transacción abortada). */
-export async function set(key, value) {
-  await run(d => d ? write(d, s => s.put(value, key)) : localStorage.setItem(LS(key), JSON.stringify(value)));
-  if (hasIdb()) lsDrop(key);
-}
+export const set = (key, value) => batch([[key, value]]);
 /**
  * Varias escrituras en UNA sola transacción: o se guardan todas o ninguna (p. ej. cambiar de perfil, que mueve
  * varias claves; si la app se cierra a mitad, no queda nada a medias). ops = [[clave, valor]]; valor undefined = borrar.
@@ -80,10 +77,7 @@ export async function batch(ops) {
   if (hasIdb()) ops.forEach(([k]) => lsDrop(k));
 }
 /** Borra un valor; rechaza si no se puede. */
-export async function del(key) {
-  await run(d => d ? write(d, s => s.delete(key)) : localStorage.removeItem(LS(key)));
-  if (hasIdb()) lsDrop(key);
-}
+export const del = key => batch([[key, undefined]]);
 
 /** Pide al navegador que no borre los datos de la app cuando falte espacio. Devuelve true si quedan protegidos. */
 export async function persist() {

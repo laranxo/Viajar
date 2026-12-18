@@ -2,7 +2,7 @@
 import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, DB, TERRAINS, currencies, journal, journalScn, startCountry, cname, ccur, fxRate, val} from '../model.js';
+import {S, DB, TERRAINS, currencies, journal, jName, journalScn, startCountry, cname, ccur, fxRate, val} from '../model.js';
 import {readTable, prepare, toEntries, FIELD_NAMES, OWN_COLUMNS} from '../importer.js';
 import {colName} from '../xlsx.js';
 import {PAY, SLEEP, money, entriesOf, daysOf, dayFromExpense, bumpOdo, daily, forecast, planLifePerDay, FUEL_CAT} from '../journal.js';
@@ -15,7 +15,7 @@ import {compress, putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
 import {kpi, countryOptions, options, fullOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {$, fmt, fdate, list, today, uid, toast, here, shortName, geoUrl} from '../util.js';
+import {$, fmt, fdate, list, today, uid, toast, here, shortName, geoUrl, toNum} from '../util.js';
 import {eur, paid} from '../money.js';
 import {peopleOf, parsePeople, balances, lastPayer} from '../split.js';
 
@@ -36,7 +36,7 @@ export function view() {
   ex.forEach(e => { byCat[e.cat] = (byCat[e.cat] || 0) + (+e.eur || 0); });
   const ECATS = expenseCats(st);
   const country = all[0]?.country || daysOf(J.id).at(-1)?.country || startCountry(sc);
-  return html`<h1>${t('exp.title')} <span class="small muted">· ${J.name}</span></h1>
+  return html`<h1>${t('exp.title')} <span class="small muted">· ${jName(J)}</span></h1>
   <div class="kpis">
     ${kpi(eur(g.spent), t('exp.k.spent', {n: ex.length}))}${kpi(eur(g.lifePerDay), t('exp.k.perDay', {n: g.days}))}
     ${kpi(eur(planLifePerDay(R)), t('hoy.avg.plan'))}${kpi(eur(g.total), t('exp.k.forecast'))}
@@ -48,12 +48,12 @@ export function view() {
   <form id="exf" class="card" data-sub="expense">${hq('gastos.apuntar', true)}<div class="row">
     <div><label for="e_date">${t('hoy.date')}</label><input type="date" id="e_date" value="${today()}" required></div>
     <div><label for="e_cat">${t('hoy.th.cat')}</label><select id="e_cat"><optgroup label="${t('kind.gasto')}">${options(Object.entries(expenseCats(st, {pick: true})))}</optgroup><optgroup label="${t('kind.ingreso')}">${options(Object.entries(incomeCats(st, {pick: true})))}</optgroup></select></div>
-    <div><label for="e_amt">${t('hoy.amount')}</label><input type="number" step="0.01" inputmode="decimal" id="e_amt" required data-in="conv" data-conv="amt"></div>
+    <div><label for="e_amt">${t('hoy.amount')}</label><input type="text" inputmode="decimal" autocomplete="off" id="e_amt" required data-in="conv" data-conv="amt"></div>
     <div><label for="e_cur">${t('hoy.cur')}</label><select id="e_cur" data-ch="conv" data-conv="cur">${options(currencies().map(c => [c, c]), ccur(country))}</select></div>
     <div><label for="e_c">${t('hoy.country')}</label><select id="e_c" data-ch="conv" data-conv="country">${countryOptions(country)}</select></div>
     <div><label for="e_pay">${t('hoy.pay')}</label><select id="e_pay">${options(Object.entries(PAY))}</select></div>
     <div><label for="e_city">${t('hoy.city')}</label><input id="e_city"></div>
-    <div><label for="e_rate">${t('hoy.rate')}</label><input type="number" step="0.0001" id="e_rate" placeholder="${t('hoy.auto')}" data-in="conv" data-conv="rate"></div>
+    <div><label for="e_rate">${t('hoy.rate')}</label><input type="text" inputmode="decimal" autocomplete="off" id="e_rate" placeholder="${t('hoy.auto')}" data-in="conv" data-conv="rate"></div>
     <div><label for="e_odo">${t('exp.odo')}</label><input type="number" inputmode="numeric" id="e_odo" placeholder="${t('exp.optional')}"></div>
     <div><label for="e_sleep">${t('exp.sleep')}</label><select id="e_sleep">${options([['', t('u.no')], ...Object.entries(SLEEP)])}</select></div>
     ${payerFields('e', peopleOf(J), all)}
@@ -61,7 +61,7 @@ export function view() {
   </div>
   <div class="convline"><span class="small" data-conv="out" aria-live="polite"></span><button type="button" class="sm" data-act="calcFrom">🧮 ${t('hoy.calcBtn')}</button></div>
   <details class="fx"><summary class="small">⛽ ${t('exp.refuel')} ${hq('gastos.repostaje')}</summary><div class="row">
-    <div><label for="e_l">${t('j.x.liters')}</label><input type="number" step="0.1" inputmode="decimal" id="e_l"></div>
+    <div><label for="e_l">${t('j.x.liters')}</label><input type="text" inputmode="decimal" autocomplete="off" id="e_l"></div>
     <div><label for="e_full">${t('hoy.full')}</label><select id="e_full">${fullOptions()}</select></div>
     <div><label for="e_ter">${t('hoy.terrain')}</label><select id="e_ter">${options([['', t('hoy.terrain.mix')], ...Object.entries(TERRAINS).filter(([k]) => k !== 'ferry')])}</select></div>
   </div></details>
@@ -115,7 +115,7 @@ on('change', 'expCat', el => {
 function importCard(st) {
   const {entries, newCats, skipped} = toEntries(imp.rows, imp.map, impCtx(st));
   const cols = [['', '—'], ...imp.header.map((h, i) => [String(i), `${colName(i)} · ${h}`])];
-  return html`<div class="card"><h3>${t('exp.imp.title', {file: imp.name, j: journal().name})}</h3>
+  return html`<div class="card"><h3>${t('exp.imp.title', {file: imp.name, j: jName(journal())})}</h3>
     <div class="mgrid">${Object.entries(FIELD_NAMES).map(([k, n]) => html`<div><label for="imp_${k}">${n}</label><select id="imp_${k}" data-ch="impMap" data-k="${k}">${options(cols, imp.map[k] != null ? String(imp.map[k]) : '')}</select></div>`)}</div>
     <p class="small">${t('exp.imp.ready', {n: entries.length})}${skipped ? t('exp.imp.skipped', {n: skipped}) : ''}${newCats.length ? t('exp.imp.newCats', {list: list(newCats)}) : ''}.</p>
     <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th>${t('hoy.th.cat')}</th><th class="n">${t('hoy.amount')}</th><th>${t('hoy.country')}</th><th>${t('j.th.note')}</th></tr></thead><tbody>
@@ -195,9 +195,11 @@ on('submit', 'splitAssign', () => {
   return commit();
 });
 on('submit', 'expense', async () => {
+  const amount = toNum($('#e_amt').value); // admite «12,5» y «12.5» (C-02)
+  if (!(amount > 0)) return toast(t('hoy.needAmount'));
   const pos = $('#e_loc').checked ? await here() : null;
-  await addExpense({date: $('#e_date').value, country: $('#e_c').value, city: $('#e_city').value, cat: $('#e_cat').value, amount: +$('#e_amt').value,
-    cur: $('#e_cur').value, rate: +$('#e_rate').value || null, liters: +$('#e_l').value || null, pay: $('#e_pay').value, pos,
+  await addExpense({date: $('#e_date').value, country: $('#e_c').value, city: $('#e_city').value, cat: $('#e_cat').value, amount,
+    cur: $('#e_cur').value, rate: toNum($('#e_rate').value) || null, liters: toNum($('#e_l').value) || null, pay: $('#e_pay').value, pos,
     odo: +$('#e_odo').value || null, sleep: $('#e_sleep').value || null, full: $('#e_full').value === '1', terrain: $('#e_ter').value, notes: $('#e_n').value, ...payerOf('e')}, pending);
   pending = null;
   const toDiary = $('#e_odo').value || $('#e_sleep').value ? ' ' + t('exp.toDiary') : '';
@@ -236,7 +238,7 @@ on('click', 'impGo', async () => {
     const cat = keys[e.cat] || e.cat;
     await addExpense({...e, cat, notes: e.kind === 'ingreso' && !cat && e.catName ? `${e.catName}. ${e.notes}` : e.notes});
   }
-  toast(t('exp.imp.done', {n: entries.length, j: journal().name}));
+  toast(t('exp.imp.done', {n: entries.length, j: jName(journal())}));
   imp = null;
   return commit();
 });

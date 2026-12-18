@@ -4,7 +4,7 @@ import {html} from './html.js';
 import {t} from './i18n.js';
 import {hq} from './helpitems.js';
 import {currencies, ccur} from './model.js';
-import {list} from './util.js';
+import {list, toNum} from './util.js';
 import {options} from './components.js';
 import {on} from './events.js';
 import {homeCur, convert, cash, rateSource} from './money.js';
@@ -24,7 +24,7 @@ function quickAmounts(from) {
 
 /** Resultado, tabla rápida y fuente de cada cambio. */
 function result() {
-  const {from, to} = st, n = Number(String(st.amt).replace(',', '.')), v = convert(n, from, to, st.country);
+  const {from, to} = st, n = toNum(st.amt), v = convert(n, from, to, st.country);
   const missing = [from, to].filter(c => convert(1, c, 'EUR', st.country) == null);
   if (missing.length) return html`<p class="warn">${t('fx.calc.missing', {cur: list(missing)})}</p>`;
   const src = [from, to].map(c => rateSource(c, st.country)).filter(Boolean);
@@ -45,7 +45,7 @@ export function calcCard(country, key) {
   const curs = [...new Set([...currencies(), st.from, st.to])].map(c => [c, c]);
   return html`<details class="card" id="fxcalc" ${st.open ? 'open' : ''}><summary data-act="calcOpen">🧮 ${t('fx.calc')} ${hq(key)}</summary>
     <div class="row fxrow">
-      <div><label for="cx_amt">${t('fx.calc.amt')}</label><input type="number" step="any" inputmode="decimal" id="cx_amt" value="${st.amt}" data-in="calc"></div>
+      <div><label for="cx_amt">${t('fx.calc.amt')}</label><input type="text" inputmode="decimal" autocomplete="off" id="cx_amt" value="${st.amt}" data-in="calc"></div>
       <div><label for="cx_from">${t('fx.calc.from')}</label><select id="cx_from" data-ch="calc">${options(curs, st.from)}</select></div>
       <button type="button" class="sm" data-act="calcSwap" aria-label="${t('fx.calc.swap')}">⇄</button>
       <div><label for="cx_to">${t('fx.calc.to')}</label><select id="cx_to" data-ch="calc">${options(curs, st.to)}</select></div>
@@ -83,7 +83,7 @@ export function convText({amount, cur, rate, country}) {
 const convForm = form => Object.fromEntries(['amt', 'cur', 'rate', 'country', 'out'].map(k => [k, form?.querySelector(`[data-conv=${k}]`)]));
 function updateConv(el) {
   const f = convForm(el.form);
-  if (f.out) f.out.textContent = convText({amount: +f.amt?.value, cur: f.cur?.value, rate: +f.rate?.value, country: f.country?.value});
+  if (f.out) f.out.textContent = convText({amount: toNum(f.amt?.value), cur: f.cur?.value, rate: toNum(f.rate?.value), country: f.country?.value});
 }
 on('input', 'conv', updateConv);
 on('change', 'conv', updateConv);

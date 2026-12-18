@@ -130,7 +130,7 @@ function buildLayers(L) {
     if (ferry) return;
     // «+» en mitad del tramo: se arrastra para meter una parada ahí
     const mid = line.length > 2 ? line[Math.floor(line.length / 2)] : [(r.A.lat + r.B.lat) / 2, (r.A.lon + r.B.lon) / 2];
-    route.addLayer(L.marker(mid, {draggable: true, title: t('stops.plus'), icon: L.divIcon({className: 'legplus', html: '+', iconSize: [20, 20]})})
+    route.addLayer(L.marker(mid, {draggable: true, title: t('stops.plus'), icon: L.divIcon({className: 'legplus', html: '+', iconSize: [28, 28]})})
       .on('dragend', e => { const {lat, lng} = e.target.getLatLng(); return insertPoint(r.i + 1, lat, lng); })); // i18n: no (evento de Leaflet)
   });
   // paradas numeradas: se arrastran para moverlas; su ficha permite moverlas con el centro del mapa o quitarlas. Un lugar
