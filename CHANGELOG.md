@@ -8,6 +8,18 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.224.0 · 2026-12-18
+- 🎒 Equipo obligatorio por país en Equipaje (Papeles): chaleco, triángulos, botiquín, extintor (más de 3,5 t en España) o bombillas se añaden solos según los países de tu ruta, con «obligatorio en FR, ES», la fuente oficial de cada país (Comisión Europea) con su fecha y lo de invierno; donde no hay fuente oficial, lo dice. (PR 155)
+- 💸 Gastos repartidos con peso por persona (una familia de 3 y una pareja: 3 y 2), «✓ Hecho» para apuntar una transferencia ya pagada y «📤 Compartir resumen» por WhatsApp o correo. (PR 155)
+- ⚑ Avisar a OpenStreetMap desde un sitio: cerrado, prohibido pernoctar, sin agua u otra cosa, como nota anónima en el punto del sitio; sin conexión sale sola al volver la red. (PR 155)
+- 📨 En Países, «Mandarlos al autor» envía de una vez todos los datos que has corregido, con tu nota. (PR 155)
+- Restricciones para tu vehículo: también el peso para camiones, el peso por eje, el acceso prohibido y los gálibos en pies; con una ruta de OpenRouteService se comprueban sus calles, no las de la ruta de coche. (PR 155)
+- Importar CSV: «1.200» y «1,200» bien según el resto de la columna (también la de euros), «(25,00)» como negativo y fechas que no existen fuera. (PR 155)
+- Tipos de cambio: solo números válidos; un salto de más del 50 % se aparta como posible error y se acepta si se repite otro día. (PR 155)
+- Consumo real sin tramos imposibles por una errata, y pregunta antes de cambiar tu consumo más de un 30 %. (PR 155)
+- Km estimados × 1,4 en pista, arena o barro; alturas y anchuras en pies y pulgadas; «Dato dudoso» en precios de hace más de 2 años, con su fecha. (PR 155)
+- Si el servicio de rutas llega a su límite o no acepta la clave, el cálculo para y lo dice. (PR 155)
+
 ## 2.223.0 · 2026-12-18
 - Diario más ágil con viajes largos: enseña los 100 días más recientes y «Ver más» los siguientes, como Gastos. (PR 153)
 - Las pantallas con muchos bloques (Panel, Presupuesto, Escenarios…) calculan la ruta una vez por pintado en vez de una por bloque. (PR 153)
