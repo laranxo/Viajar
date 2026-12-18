@@ -26516,7 +26516,7 @@
    "consulted": "2026-12-18",
    "valid_until": "",
    "source_type": "E",
-   "reliability": "media",
+   "reliability": "baja",
    "status": "estimado",
    "notes": "",
    "history": []
@@ -26632,17 +26632,17 @@
    "category": "visados",
    "key": "dias_max",
    "label": "Estancia máxima",
-   "value": 30,
+   "value": 90,
    "unit": "días",
    "currency": "",
    "nationality": "PT",
-   "source": "so_ly",
-   "source_name": "Sahara Overland – Libya, act. nov-2026",
-   "url": "https://sahara-overland.com/libya-2/",
+   "source": "bdv_ly",
+   "source_name": "buch-dein-visum.de – Libya e-Visa (gestoría privada, 2026)",
+   "url": "https://www.buch-dein-visum.de/en/libyen/visum/e-visum",
    "consulted": "2026-12-18",
    "valid_until": "",
    "source_type": "E",
-   "reliability": "media",
+   "reliability": "baja",
    "status": "estimado",
    "notes": "",
    "history": []
@@ -26875,7 +26875,7 @@
    "source_type": "B",
    "reliability": "media",
    "status": "confirmado",
-   "notes": "",
+   "notes": "Registro en la policía en 24 h si no duermes en hotel o camping que lo haga por ti.",
    "history": []
   },
   {
@@ -26938,7 +26938,7 @@
    "source_type": "B",
    "reliability": "media",
    "status": "confirmado",
-   "notes": "Con DNI solo 30 días: lleva pasaporte.",
+   "notes": "Con DNI solo 30 días: lleva pasaporte. Registro en la policía en 24 h si no duermes en hotel o camping que lo haga por ti.",
    "history": []
   },
   {
@@ -28049,7 +28049,7 @@
    "consulted": "2026-12-18",
    "valid_until": "",
    "source_type": "E",
-   "reliability": "media",
+   "reliability": "baja",
    "status": "estimado",
    "notes": "",
    "history": []
@@ -28165,17 +28165,17 @@
    "category": "visados",
    "key": "dias_max",
    "label": "Estancia máxima",
-   "value": 30,
+   "value": 90,
    "unit": "días",
    "currency": "",
    "nationality": "FR",
-   "source": "so_ly",
-   "source_name": "Sahara Overland – Libya, act. nov-2026",
-   "url": "https://sahara-overland.com/libya-2/",
+   "source": "bdv_ly",
+   "source_name": "buch-dein-visum.de – Libya e-Visa (gestoría privada, 2026)",
+   "url": "https://www.buch-dein-visum.de/en/libyen/visum/e-visum",
    "consulted": "2026-12-18",
    "valid_until": "",
    "source_type": "E",
-   "reliability": "media",
+   "reliability": "baja",
    "status": "estimado",
    "notes": "",
    "history": []
@@ -28408,7 +28408,7 @@
    "source_type": "B",
    "reliability": "media",
    "status": "confirmado",
-   "notes": "",
+   "notes": "Registro en la policía en 24 h si no duermes en hotel o camping que lo haga por ti.",
    "history": []
   },
   {
@@ -28471,7 +28471,7 @@
    "source_type": "B",
    "reliability": "media",
    "status": "confirmado",
-   "notes": "Con DNI solo 30 días: lleva pasaporte.",
+   "notes": "Con DNI solo 30 días: lleva pasaporte. Registro en la policía en 24 h si no duermes en hotel o camping que lo haga por ti.",
    "history": []
   },
   {
@@ -29582,7 +29582,7 @@
    "consulted": "2026-12-18",
    "valid_until": "",
    "source_type": "E",
-   "reliability": "media",
+   "reliability": "baja",
    "status": "estimado",
    "notes": "",
    "history": []
@@ -29698,17 +29698,17 @@
    "category": "visados",
    "key": "dias_max",
    "label": "Estancia máxima",
-   "value": 30,
+   "value": 90,
    "unit": "días",
    "currency": "",
    "nationality": "IT",
-   "source": "so_ly",
-   "source_name": "Sahara Overland – Libya, act. nov-2026",
-   "url": "https://sahara-overland.com/libya-2/",
+   "source": "bdv_ly",
+   "source_name": "buch-dein-visum.de – Libya e-Visa (gestoría privada, 2026)",
+   "url": "https://www.buch-dein-visum.de/en/libyen/visum/e-visum",
    "consulted": "2026-12-18",
    "valid_until": "",
    "source_type": "E",
-   "reliability": "media",
+   "reliability": "baja",
    "status": "estimado",
    "notes": "",
    "history": []
@@ -29941,7 +29941,7 @@
    "source_type": "B",
    "reliability": "media",
    "status": "confirmado",
-   "notes": "",
+   "notes": "Registro en la policía en 24 h si no duermes en hotel o camping que lo haga por ti.",
    "history": []
   },
   {
@@ -30004,7 +30004,7 @@
    "source_type": "B",
    "reliability": "media",
    "status": "confirmado",
-   "notes": "Con DNI solo 30 días: lleva pasaporte.",
+   "notes": "Con DNI solo 30 días: lleva pasaporte. Registro en la policía en 24 h si no duermes en hotel o camping que lo haga por ti.",
    "history": []
   },
   {
@@ -31157,7 +31157,7 @@
    "consulted": "2026-12-18",
    "valid_until": "",
    "source_type": "E",
-   "reliability": "media",
+   "reliability": "baja",
    "status": "estimado",
    "notes": "",
    "history": []
@@ -31273,17 +31273,17 @@
    "category": "visados",
    "key": "dias_max",
    "label": "Estancia máxima",
-   "value": 30,
+   "value": 90,
    "unit": "días",
    "currency": "",
    "nationality": "DE",
-   "source": "so_ly",
-   "source_name": "Sahara Overland – Libya, act. nov-2026",
-   "url": "https://sahara-overland.com/libya-2/",
+   "source": "bdv_ly",
+   "source_name": "buch-dein-visum.de – Libya e-Visa (gestoría privada, 2026)",
+   "url": "https://www.buch-dein-visum.de/en/libyen/visum/e-visum",
    "consulted": "2026-12-18",
    "valid_until": "",
    "source_type": "E",
-   "reliability": "media",
+   "reliability": "baja",
    "status": "estimado",
    "notes": "",
    "history": []
@@ -31516,7 +31516,7 @@
    "source_type": "B",
    "reliability": "media",
    "status": "confirmado",
-   "notes": "",
+   "notes": "Registro en la policía en 24 h si no duermes en hotel o camping que lo haga por ti.",
    "history": []
   },
   {
@@ -31579,7 +31579,7 @@
    "source_type": "B",
    "reliability": "media",
    "status": "confirmado",
-   "notes": "Con DNI solo 30 días: lleva pasaporte.",
+   "notes": "Con DNI solo 30 días: lleva pasaporte. Registro en la policía en 24 h si no duermes en hotel o camping que lo haga por ti.",
    "history": []
   },
   {
@@ -32816,7 +32816,7 @@
    "consulted": "2026-12-18",
    "valid_until": "",
    "source_type": "E",
-   "reliability": "media",
+   "reliability": "baja",
    "status": "estimado",
    "notes": "",
    "history": []
@@ -33217,7 +33217,7 @@
    "source_type": "B",
    "reliability": "media",
    "status": "confirmado",
-   "notes": "",
+   "notes": "Registro en la policía en 24 h si no duermes en hotel o camping que lo haga por ti.",
    "history": []
   },
   {
@@ -34538,7 +34538,7 @@
    "consulted": "2026-12-18",
    "valid_until": "",
    "source_type": "E",
-   "reliability": "media",
+   "reliability": "baja",
    "status": "estimado",
    "notes": "",
    "history": []
@@ -34654,17 +34654,17 @@
    "category": "visados",
    "key": "dias_max",
    "label": "Estancia máxima",
-   "value": 30,
+   "value": 90,
    "unit": "días",
    "currency": "",
    "nationality": "US",
-   "source": "so_ly",
-   "source_name": "Sahara Overland – Libya, act. nov-2026",
-   "url": "https://sahara-overland.com/libya-2/",
+   "source": "bdv_ly",
+   "source_name": "buch-dein-visum.de – Libya e-Visa (gestoría privada, 2026)",
+   "url": "https://www.buch-dein-visum.de/en/libyen/visum/e-visum",
    "consulted": "2026-12-18",
    "valid_until": "",
    "source_type": "E",
-   "reliability": "media",
+   "reliability": "baja",
    "status": "estimado",
    "notes": "",
    "history": []
@@ -34939,7 +34939,7 @@
    "source_type": "B",
    "reliability": "media",
    "status": "confirmado",
-   "notes": "",
+   "notes": "Registro en la policía en 24 h si no duermes en hotel o camping que lo haga por ti.",
    "history": []
   },
   {

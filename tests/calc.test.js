@@ -147,6 +147,17 @@ test('datos: visados para pasaporte español, portugués, francés, italiano, al
   assert.equal(v('CA.visados.coste.US').value, 0, 'EE. UU. a Canadá: sin eTA');
   assert.ok(!v('GB.visados.coste.GB') && !v('US.visados.coste.US'), 'en su propio país, nada');
   assert.equal(v('TR.visados.ventana.PT').value, 180);
+  assert.equal(v('LY.visados.dias_max.FR').value, v('LY.visados.dias_max.ES').value, 'Libia: los días del mismo e-visa');
+  for (const n of ['DE', 'GB', 'US']) assert.match(v(`RS.visados.visado.${n}`).notes, /policía/, `Serbia: registro, ${n}`);
+  // en su propio país: ni coste ni aviso de visado pendiente
+  const sc = newScenario(null), nat = S.settings.nationality;
+  sc.legs = [{a: 'NYC', b: 'WDC', terrain: 'convencional', km: null, toll: null, ferryEur: null}]; sc.days = {US: 10};
+  S.settings.nationality = 'US';
+  try { assert.ok(!compute(sc).warn.some(([, m]) => /visado/i.test(m)), 'EE. UU. con pasaporte de EE. UU.'); }
+  finally { S.settings.nationality = nat; }
+  S.settings.nationality = 'DE';
+  try { assert.ok(compute(sc).warn.every(([, m]) => !/coste de visado/.test(m)), 'con ESTA para el alemán: sin pendientes'); }
+  finally { S.settings.nationality = nat; }
 });
 
 test('datos: todos los ferris tienen precio para el Xeito salvo los sin salidas, y cada cifra con fuente', () => {

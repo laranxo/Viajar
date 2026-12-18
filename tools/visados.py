@@ -19,6 +19,8 @@ SRC["ircc_eta"] = ("Gobierno de Canadá – Electronic Travel Authorization (eTA
 # Días que da Wikipedia donde cambian según el pasaporte (el resto, los de REGLAS)
 DIAS = {("TN", "DE"): 120, ("LY", "GB"): 90, ("AL", "US"): 365}
 ID_UE = "DNI o pasaporte"
+# Fuente de los días donde Wikipedia no los da: la misma que el pasaporte español
+DIAS_TRAMITE = {"DZ": "so_dz", "LY": "bdv_ly"}
 # Costes que en el pasaporte español ya son estimados
 DUDOSOS = {"so_dz", "so_ly", "uno_dni"}
 
@@ -46,11 +48,12 @@ def reglas(c, n):
         return ("Obligatorio: consulado con circuito reservado, o visado a la llegada con agencia", 335, "EUR", "so_dz", 30,
                 "Precio del visado a la llegada con agencia (Sahara Overland); en el consulado depende del pasaporte.")
     if c == "LY":
-        return ("E-visa con invitación de agencia; circuito o escolta obligatorios", 63, "USD", "so_ly", 30, "Más el coste de la agencia.")
+        return ("E-visa con invitación de agencia; circuito o escolta obligatorios", 63, "USD", "so_ly", 90, "Más el coste de la agencia.")
     if c == "EG":
         return ("Visado a la llegada o e-visa" + (" (vale el DNI con 2 fotos)" if ue else ""), 30, "USD", "wego_eg", 30, "")
     if c in BALCANES:
-        nota = "Con DNI solo 30 días: lleva pasaporte." if c == "ME" and ue else "Registro en la policía en 24 h si no duermes en hotel o camping que lo haga por ti." if c in ("ME", "MK") else ""
+        reg = "Registro en la policía en 24 h si no duermes en hotel o camping que lo haga por ti."
+        nota = "Con DNI solo 30 días: lleva pasaporte. " + reg if c == "ME" and ue else reg if c in ("RS", "ME", "MK") else ""
         if (c, n) == ("AL", "US"):
             nota = "Hasta un año; luego hay que salir 90 días."
         return ("No necesario" + doc, 0, "EUR", None, 90, nota)
@@ -86,8 +89,8 @@ def add(g):
             d(c, "visados", "coste", "Coste del visado", eur, "", cur, src or base, "estimado" if src in DUDOSOS else "confirmado", "alta" if libre else "media", "", nat=n, on=ON)
             if days:
                 days = DIAS.get((c, n), days)
-                tramite = c in ("DZ", "LY") and (c, n) not in DIAS  # Wikipedia no da los días: los del visado (Sahara Overland)
-                d(c, "visados", "dias_max", "Estancia máxima", days, "días", "", src if tramite else wiki, "estimado" if tramite else "confirmado", "media", "", nat=n, on=ON)
+                tramite = DIAS_TRAMITE.get(c) if (c, n) not in DIAS else None  # Wikipedia no da los días: los del visado, como el español
+                d(c, "visados", "dias_max", "Estancia máxima", days, "días", "", tramite or wiki, "estimado" if tramite else "confirmado", "baja" if tramite else "media", "", nat=n, on=ON)
             if c == "TR":
                 d(c, "visados", "ventana", "Periodo en el que se suman las estancias", 180, "días", "", wiki, "confirmado", "media", "", nat=n, on=ON)
     # Pasaporte español en Francia y Portugal (en ruta suelen ser solo de paso, pero si te quedas, que no falte)
