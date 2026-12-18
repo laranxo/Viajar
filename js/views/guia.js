@@ -5,7 +5,7 @@ import {tabLabel} from '../nav.js';
 import {hq} from '../helpitems.js';
 import {S, save} from '../model.js';
 import {TUTORIALS, startTour} from '../tour.js';
-import {on, commit} from '../events.js';
+import {on} from '../events.js';
 import {feedbackLine} from '../feedback.js';
 import {tourMark} from '../menu.js';
 
@@ -52,6 +52,3 @@ export function after() {
 }
 
 on('click', 'tour', el => startTour(el.dataset.t));
-on('click', 'welcomeTour', () => { S.settings.welcomed = true; save(); startTour('inicio'); });
-on('click', 'noticeOk', () => { S.settings.noticeOk = true; return commit(); });
-on('click', 'welcomeClose', () => { S.settings.welcomed = true; return commit(); });
