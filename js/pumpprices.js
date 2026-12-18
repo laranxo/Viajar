@@ -1,7 +1,6 @@
 // Precio de cada gasolinera de España, Francia e Italia (D-11): datos abiertos oficiales que el workflow Gasolineras
 // sube cada día a Hugging Face (tools/gasolineras.py). Se bajan solo los países de la ruta al actualizar y se guardan
 // en el móvil (IndexedDB, aparte del estado: son miles de puntos), así que sirven también sin conexión.
-import {S} from './model.js';
 import * as store from './store.js';
 import {net} from './net.js';
 import {haversine, today} from './util.js';
@@ -19,6 +18,8 @@ export const PRICE_SRC = {
 };
 /** Radio (km) en el que se busca la gasolinera más barata alrededor de un repostaje. */
 export const NEAR_KM = 15;
+/** Margen (grados) del rectángulo de un tramo en el que se buscan gasolineras: la carretera se aparta de la recta. */
+const BOX_PAD = 0.3;
 const KEY = c => `prices:${c}`;
 const mem = {};
 
@@ -43,18 +44,19 @@ export async function updatePrices(countries) {
   if (!await store.native()) return 0;
   const todo = [...new Set(countries)].filter(c => PRICE_COUNTRIES.includes(c));
   await loadPrices(todo);
-  let n = 0;
-  for (const c of todo) {
-    if (S.live.pumpPrices?.[c] === today() && mem[c]) continue; // ya bajado hoy y guardado en este móvil
+  // a la vez (Hugging Face no pide pausas); el día de la descarga va con los datos, así que no se separan
+  const got = await Promise.all(todo.filter(c => mem[c]?.got !== today()).map(async c => {
     try {
       const r = await net('prices', `${PRICES_URL}${c}.json`);
       const j = r.ok ? clean(await r.json()) : null;
-      if (!j?.s.length) continue;
+      if (!j?.s.length) return 0;
+      j.got = today();
       await store.set(KEY(c), j);
-      mem[c] = j; (S.live.pumpPrices ??= {})[c] = today(); n++;
-    } catch { /* sin red o sin archivo: se queda el guardado */ }
-  }
-  return n;
+      mem[c] = j;
+      return 1;
+    } catch { return 0; } // sin red o sin archivo: se queda el guardado
+  }));
+  return got.reduce((a, b) => a + b, 0);
 }
 
 /** Fuentes de los precios guardados de esos países, para citarlas (las licencias lo piden). */
@@ -82,10 +84,11 @@ export function pricesAlong(legs, fuel, km = 3) {
     // un tramo que cruza la frontera pasa por los dos países
     const data = [...new Set([r.A.country, r.B.country])].map(pricesOf).filter(Boolean);
     if (!data.length) continue;
-    const pad = 0.05 + km / 111, lat = [r.A.lat, r.B.lat], lon = [r.A.lon, r.B.lon];
-    const box = data.flatMap(d => d.s.map(x => [...x, d.src])).filter(x => x[i] != null && x[0] > Math.min(...lat) - pad - 1 && x[0] < Math.max(...lat) + pad + 1 &&
-      x[1] > Math.min(...lon) - pad - 1 && x[1] < Math.max(...lon) + pad + 1);
-    pointsAlongLeg(r.l, box.map(x => ({lat: x[0], lon: x[1], x})), km).forEach(({p}) => out.push({lat: p.lat, lon: p.lon, name: p.x[4], eur: p.x[i], date: p.x[5], src: p.x[6]}));
+    // rectángulo del tramo con margen para las curvas de la carretera; solo lo de dentro se mide contra el trazado
+    const lat = [r.A.lat, r.B.lat], lon = [r.A.lon, r.B.lon], s = Math.min(...lat) - BOX_PAD, n = Math.max(...lat) + BOX_PAD;
+    const w = Math.min(...lon) - BOX_PAD, e = Math.max(...lon) + BOX_PAD;
+    const box = data.flatMap(d => d.s.filter(x => x[i] != null && x[0] > s && x[0] < n && x[1] > w && x[1] < e).map(x => ({lat: x[0], lon: x[1], x, src: d.src})));
+    pointsAlongLeg(r.l, box, km).forEach(({p}) => out.push({lat: p.lat, lon: p.lon, name: p.x[4], eur: p.x[i], date: p.x[5], src: p.src}));
   }
   return out;
 }

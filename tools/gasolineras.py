@@ -14,7 +14,7 @@ Formato de cada archivo: {"date": "AAAA-MM-DD", "src": clave de fuente, "s": [[l
 Portugal (DGEG) no permite reutilizar sus precios fuera de uso personal y Austria (E-Control) solo da las 5 más baratas
 por consulta: no se incluyen.
 """
-import argparse, csv, io, json, os, sys, urllib.request, zipfile, datetime
+import argparse, csv, io, json, os, sys, time, urllib.request, zipfile, datetime
 import xml.etree.ElementTree as ET
 
 MAX_AGE_DAYS = 14
@@ -25,9 +25,16 @@ IT_ANAG = "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.
 IT_PREZZI = "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv"
 
 
-def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=180) as r:
-        return r.read()
+def get(url, tries=3):
+    """Descarga con reintentos: un corte suelto no deja al país sin precios ese día."""
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=180) as r:
+                return r.read()
+        except Exception:
+            if i == tries - 1:
+                raise
+            time.sleep(10 * (i + 1))
 
 
 def num(s):
@@ -68,8 +75,8 @@ def france():
         prices = {}
         for pr in p.iter("prix"):
             nom, maj = pr.get("nom"), (pr.get("maj") or "")[:10]
-            if nom in ("Gazole", "SP95", "E10") and num(pr.get("valeur")):
-                prices.setdefault(nom, (num(pr.get("valeur")), maj))
+            if nom in ("Gazole", "SP95", "E10") and (v := num(pr.get("valeur"))):
+                prices.setdefault(nom, (v, maj))
         if not prices:
             continue
         diesel, petrol = prices.get("Gazole"), prices.get("SP95") or prices.get("E10")
@@ -96,11 +103,11 @@ def italy():
     for p in italian_csv(get(IT_PREZZI)):
         a = anag.get(p.get("idImpianto"))
         v, desc = num(p.get("prezzo")), (p.get("descCarburante") or "").lower()
-        kind = 2 if desc == "gasolio" else 3 if desc == "benzina" else None
-        if not a or not v or not kind:
+        k = {"gasolio": 1, "benzina": 2}.get(desc)  # columna de [anagrafica, gasóleo, gasolina, fecha]
+        if not a or not v or not k:
             continue
         r = best.setdefault(p["idImpianto"], [a, None, None, ""])
-        r[kind - 1] = v if r[kind - 1] is None else min(r[kind - 1], v)  # el autoservicio suele ser el más barato
+        r[k] = v if r[k] is None else min(r[k], v)  # el autoservicio suele ser el más barato
         dt = p.get("dtComu", "")[:10]  # «18/12/2026 08:00:00»
         if "/" in dt:
             dd, mm, yy = dt.split("/")

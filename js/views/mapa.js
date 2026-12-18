@@ -4,7 +4,7 @@ import {html, tmd} from '../html.js';
 import {t, has} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
-import {S, DB, scn, journal, cname, allPlaces, place, save} from '../model.js';
+import {S, DB, scn, journal, cname, allPlaces, place, save, routeCountries} from '../model.js';
 import {daysOf, entriesOf} from '../journal.js';
 import {trackPoints, trackSegments, pointText, TRACK_LAYER, mapFocus} from '../track.js';
 import {compute, fuelEur} from '../calc.js';
@@ -192,8 +192,7 @@ export async function after() {
   if (!el) return;
   fillZones(); // las listas de zonas y mapas para guardar no necesitan Leaflet: salen aunque tarde o falle
   fillMaps();
-  const countries = scn()?.legs.flatMap(l => [place(l.a)?.country, place(l.b)?.country]) || [];
-  const [L, , [idx, rel]] = await Promise.all([loadMapLibs(), loadWorld(), mapIndexes(), loadPrices(countries)]); // librerías solo al abrir Mapa (A-15), a la vez que lo demás
+  const [L, , [idx, rel]] = await Promise.all([loadMapLibs(), loadWorld(), mapIndexes(), loadPrices(routeCountries(scn()))]); // librerías solo al abrir Mapa (A-15), a la vez que lo demás
   if (!el.isConnected) return;
   if (!L) { el.innerHTML = String(html`<p class="muted" style="padding:12px">${t('map.none')}</p>`); return; }
   const mine = idx ? await savedMaps() : [], own = idx ? await ownBaseLayer(L, idx) : null;

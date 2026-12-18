@@ -32,13 +32,11 @@ test('solo baja los países de la ruta que tienen precio oficial, una vez al dí
   const es = pricesOf('ES');
   assert.equal(es.s.length, 4, 'fuera las filas sin sitio o sin ningún precio');
   assert.deepEqual(es.s.at(-1), [40.41, -3.7, null, 1.5, '<img src=x>', '2026-12-17'], 'precio que no es número → sin precio; el nombre se escapa al pintarlo');
-  assert.ok(S.live.pumpPrices.ES, 'apuntado el día de la descarga');
+  assert.ok(pricesOf('ES').got, 'el día de la descarga va con los datos');
   const again = await withFetch(async () => { assert.equal(await updatePrices(['ES']), 0); });
   assert.equal(again.length, 0, 'el mismo día no se vuelve a bajar');
   assert.equal(await loadPrices(['ES']), false, 'ya leído: no hace falta repintar');
   assert.deepEqual(priceSources(['ES', 'MA']), [PRICE_SRC.miteco_eess], 'la fuente oficial, para citarla');
-  // restaurada una copia del mismo día en otro móvil: la marca dice «hoy», pero aquí no está guardado → se baja
-  data.delete('prices:FR'); S.live.pumpPrices.FR = S.live.pumpPrices.ES;
   const fr = await withFetch(async () => { assert.equal(await updatePrices(['FR']), 1); }, {...FILE, src: 'prix_carb'});
   assert.equal(fr.length, 1);
   // sin IndexedDB no se guardan miles de puntos en el localStorage del viaje

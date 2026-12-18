@@ -1,7 +1,7 @@
 // Lo que necesita conexión y no tiene módulo propio: divisas, km reales (OSRM/ORS), ruta recorrida, búsqueda de
 // lugares, «Actualizar ahora» y la comprobación de conexiones. Alturas en elevnet.js, Overpass en osmnet.js y tiempo
 // y avisos en weathernet.js.
-import {S, place, loadDB, save, scn, currencies, journal, allPlaces, cname, optIn} from './model.js';
+import {S, place, routeCountries, loadDB, save, scn, currencies, journal, allPlaces, cname, optIn} from './model.js';
 import {entriesOf, daysOf} from './journal.js';
 import {fitAll} from './fitdays.js';
 import {legKey, cachedRoute} from './geo.js';
@@ -208,7 +208,7 @@ async function runUpdate(manual, done) {
   let stop = '';
   const nl = sc ? await updateLegs(sc, (i, n) => toast(t('upd.km', {i, n})), {onStop: m => { stop = m; }}) : 0;
   const nfp = sc ? await updateOsmFuel(sc) : 0;
-  const npp = sc ? await updatePrices(sc.legs.flatMap(l => [place(l.a)?.country, place(l.b)?.country])) : 0; // precio por gasolinera (D-11)
+  const npp = sc ? await updatePrices(routeCountries(sc)) : 0; // precio por gasolinera (D-11)
   const nsi = sc ? (await updateOsmSites(sc)).n : 0;
   const nex = await fixExpenseRates();
   const J = journal(), nt = !optIn('autoTrace') ? 0 : (await traceTrack(trackPoints(entriesOf(J.id), daysOf(J.id)), {max: AUTO_TRACE})).done; // tus puntos reales, solo si lo permites (A-18)

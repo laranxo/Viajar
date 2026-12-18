@@ -256,6 +256,8 @@ export const val = id => { const d = datum(id); return d && d.status !== 'pendie
 export const allPlaces = () => DB.places.concat(S.customPlaces);
 /** Lugar por su id (de la base o tuyo), o undefined. */
 export const place = id => allPlaces().find(p => p.id === id);
+/** Países de las paradas de un escenario (con repeticiones). */
+export const routeCountries = sc => sc?.legs.flatMap(l => [place(l.a)?.country, place(l.b)?.country]) || [];
 /**
  * Lugar en esas coordenadas (a menos de tol grados: 0,01 ≈ 1 km) o, si no hay, uno tuyo nuevo con ese nombre y país.
  * Devuelve el lugar.
