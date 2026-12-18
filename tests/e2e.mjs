@@ -389,6 +389,60 @@ try {
     assert.ok(!(await page.isVisible('#ready a.btn')), 'sin botón de copia con la copia al día'); // i18n: no
   });
 
+  await ok('modo conducción: En ruta en grande, pantalla encendida, avanza de tramo y sale con ✕, Esc o al cambiar de pantalla (D-15)', async () => {
+    await page.evaluate(() => { globalThis.__wake = []; Object.defineProperty(navigator, 'wakeLock', {configurable: true, value: {request: async type => { const l = {type, released: false, release: async () => { l.released = true; globalThis.__wake.push('suelta'); }}; globalThis.__wake.push(type); return l; }}}); }); // i18n: no
+    await go('enruta');
+    await page.click('[data-act=driveOn]');
+    await page.waitForSelector('.drive');
+    const box = await page.evaluate(() => { const r = document.querySelector('.drive').getBoundingClientRect(); return {w: r.width, h: r.height, vw: innerWidth, vh: innerHeight}; });
+    assert.ok(box.w >= box.vw - 1 && box.h >= box.vh - 1, `ocupa toda la pantalla ${JSON.stringify(box)}`); // i18n: no
+    const txt = (await page.textContent('.drive')).replace(/\s+/g, ' ');
+    assert.match(txt, /Siguiente parada/); assert.match(txt, /Autonomía/); assert.match(txt, /Próxima gasolinera/); // i18n: no
+    assert.match(txt, /Pantalla siempre encendida/, 'pidió la pantalla encendida'); // i18n: no
+    assert.deepEqual(await page.evaluate(() => globalThis.__wake), ['screen']);
+    assert.ok(await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.drive b')).fontSize) >= 28), 'letra grande'); // i18n: no
+    // avanzar de tramo sin salir del modo
+    const next = await page.textContent('.drive-next b');
+    await page.click('.drive-btns [data-act=tripMove][data-d="1"]');
+    await page.waitForFunction(n => document.querySelector('.drive-next b')?.textContent !== n, next);
+    await page.click('.drive-btns [data-act=tripMove][data-d="-1"]');
+    await page.waitForFunction(n => document.querySelector('.drive-next b')?.textContent === n, next);
+    await page.click('[data-act=driveOff]');
+    await page.waitForSelector('.drive', {state: 'detached'});
+    assert.deepEqual(await page.evaluate(() => globalThis.__wake), ['screen', 'suelta'], 'suelta la pantalla al salir'); // i18n: no
+    assert.ok(await page.isVisible('#ready'), 'vuelve En ruta completa'); // i18n: no
+    // Esc y cambiar de pantalla también lo cierran
+    await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    await page.keyboard.press('Escape'); await page.waitForSelector('.drive', {state: 'detached'});
+    await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    await go('panel');
+    assert.equal(await page.evaluate(() => document.documentElement.classList.contains('drive-on')), false);
+    await go('enruta');
+    assert.equal(await page.$('.drive'), null, 'al volver, En ruta normal'); // i18n: no
+    // sin Wake Lock (navegador antiguo) avisa y funciona igual
+    await page.evaluate(() => Object.defineProperty(navigator, 'wakeLock', {configurable: true, value: undefined}));
+    await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    assert.match(await page.textContent('.drive-top'), /no deja mantener la pantalla encendida/); // i18n: no
+    await page.click('[data-act=driveOff]'); await page.waitForSelector('.drive', {state: 'detached'});
+  });
+
+  await ok('modo guantes: en Ajustes, botones y casillas de al menos 48 px en todas partes; se mantiene al recargar (C-10)', async () => {
+    await go('ajustes');
+    const h = sel => page.evaluate(s => Math.round(document.querySelector(s).getBoundingClientRect().height), sel);
+    const before = await h('button.sm');
+    await page.check('[data-ch=gloves]');
+    await page.waitForFunction(() => document.documentElement.hasAttribute('data-guantes'));
+    assert.ok(await h('button.sm') >= 48 && await h('button.sm') > before, 'botones pequeños más grandes'); // i18n: no
+    assert.ok(await h('main button:not(.hq):not(.fold-b):not(.maxb)') >= 48);
+    assert.ok(await h('[data-ch=gloves]') >= 26, 'casilla grande'); // i18n: no
+    await page.reload(); await page.waitForTimeout(500);
+    assert.ok(await page.evaluate(() => document.documentElement.hasAttribute('data-guantes')), 'se mantiene al recargar'); // i18n: no
+    await go('enruta');
+    assert.ok(await h('[data-act=driveOn]') >= 48);
+    await go('ajustes'); await page.uncheck('[data-ch=gloves]');
+    await page.waitForFunction(() => !document.documentElement.hasAttribute('data-guantes'));
+  });
+
   await ok('consumo real desde los repostajes de Gastos', async () => {
     // al abrir, la app se actualiza sola (sin red exterior aquí) y repinta al acabar: si acaba a mitad de rellenar el
     // formulario, se pierde lo escrito. Se espera a que termine (fallaba a veces con el ordenador cargado).

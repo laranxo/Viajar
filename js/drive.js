@@ -1,0 +1,39 @@
+// Modo conducción de En ruta (D-15, Manu 2026-12-18): con el móvil en el soporte del salpicadero, solo lo que hace
+// falta al volante (siguiente parada, autonomía, gasolinera, viento y avisos) en letra grande, a pantalla completa
+// donde el navegador lo deja y con la pantalla siempre encendida (Wake Lock: Android y iPhone desde iOS 16.4).
+// Al volver a la app desde otra (el navegador suelta el bloqueo al ocultarse) se pide otra vez. Sin red.
+
+let on = false, lock = null;
+/** ¿Está en marcha el modo conducción? */
+export const driving = () => on;
+/** ¿Mantiene la pantalla encendida? false si el navegador no lo admite o lo ha negado (p. ej. con poca batería). */
+export const awake = () => !!lock && !lock.released;
+
+async function keepAwake() {
+  if (!on || awake()) return;
+  try { lock = await navigator.wakeLock?.request('screen') ?? null; } catch { lock = null; } // sin permiso o batería baja
+  onChange();
+}
+const again = () => { if (document.visibilityState === 'visible') keepAwake(); };
+let onChange = () => {};
+
+/** Entra en el modo: pantalla completa si se puede (no en iPhone) y pantalla encendida. changed(): repintar el estado. */
+export async function startDrive(changed = () => {}) {
+  if (on) return;
+  on = true; onChange = changed;
+  document.documentElement.classList.add('drive-on');
+  document.addEventListener('visibilitychange', again);
+  try { await document.documentElement.requestFullscreen?.({navigationUI: 'hide'}); } catch { /* el navegador no deja: se queda en la ventana */ }
+  await keepAwake();
+}
+
+/** Sale del modo: suelta la pantalla y la pantalla completa. */
+export async function stopDrive() {
+  if (!on) return;
+  on = false;
+  document.documentElement.classList.remove('drive-on');
+  document.removeEventListener('visibilitychange', again);
+  const l = lock; lock = null;
+  try { await l?.release(); } catch { /* ya suelta */ }
+  if (document.fullscreenElement) try { await document.exitFullscreen(); } catch { /* ya fuera */ }
+}

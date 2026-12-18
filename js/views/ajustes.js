@@ -20,7 +20,7 @@ import {profiles, activeProfile, profName, switchTo, create, rename, removeActiv
 import {t, labels, translateDom, LANGS, chosenLang, chooseLang, systemLang} from '../i18n.js';
 import {backupJson, backupBlob, backupName, lastBackupLine, markBackup, backupCounts} from '../backup.js';
 import {pack, mergeSync, syncProblem, syncInfo, SENT} from '../sync.js';
-import {THEMES, getTheme, setTheme} from '../theme.js';
+import {THEMES, getTheme, setTheme, getGloves, setGloves} from '../theme.js';
 import {MAPS_URL, RELIEF_URL} from '../basemap.js';
 import {catsSection} from '../catsui.js';
 import {menuCard} from '../menu.js';
@@ -58,6 +58,8 @@ export function view() {
       ${field('units', t('set.units'), st.units || 'metric', 'select', [['metric', t('set.unitsMetric')], ['imperial', t('set.unitsImperial')]], 'data-s="units" data-ch="setting"')}</div>
     ${segField(t('set.mode'), THEMES.map(x => html`<button data-act="theme" data-v="${x.id}" aria-pressed="${x.id === getTheme()}">${x.label}</button>`))}
     ${colorsSeg()}
+    <label class="btn"><input type="checkbox" data-ch="gloves" ${getGloves() ? 'checked' : ''}> 🧤 ${t('set.gloves')}</label>
+    <p class="small muted">${t('set.glovesWhat')}</p>
   </div>
   ${menuCard()}
   <h2>${t('set.calc')} ${hq('ajustes.calculos')}</h2>
@@ -126,6 +128,7 @@ on('change', 'mapsUrl', el => { S.settings.mapsUrl = el.value.trim(); return sav
 on('change', 'reliefUrl', el => { S.settings.reliefUrl = el.value.trim(); return save(); });
 on('change', 'lang', async el => { await chooseLang(el.value); translateDom(); render(); });
 on('click', 'theme', el => { setTheme(el.dataset.v); render(); });
+on('change', 'gloves', el => { setGloves(el.checked); render(); });
 on('click', 'install', async () => { if (await promptInstall() === 'accepted') toast(t('set.installing')); });
 
 /** «✓ Lista sin conexión (vX)» o cuántos archivos le faltan por guardar (A-13); nada mientras no se sabe. */
