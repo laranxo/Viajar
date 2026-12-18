@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh, entry, els} from './helpers.mjs';
-import {parsePeople, balances, settle, lastPayer, peopleOf} from '../js/split.js';
+import {parsePeople, balances, settle, lastPayer, peopleOf, splitSummary} from '../js/split.js';
 import {S, journal} from '../js/model.js';
 import {handler} from '../js/events.js';
 import * as gastos from '../js/views/gastos.js';
@@ -51,4 +51,40 @@ test('Gastos: personas del diario, cuentas y asignar los antiguos', async () => 
   await handler('submit', 'splitAssign')();
   assert.equal(S.expenses[0].by, 'Manu');
   assert.match(String(gastos.view()), /Ana paga 15,00 € a Manu/);
+});
+
+test('repartos con peso por persona y transferencias ya hechas (D-12)', () => {
+  const P = ['Pérez', 'Luis'], G = [{kind: 'gasto', eur: 100, by: 'Luis'}];
+  // una familia de 3 y una pareja: 60 y 40
+  const B = balances(G, P, {weights: {Pérez: 3, Luis: 2}});
+  assert.deepEqual(P.map(p => Math.round(B.per[p].share)), [60, 40]);
+  assert.deepEqual(B.transfers, [{from: 'Pérez', to: 'Luis', eur: 60}]);
+  // pagada a medias: queda lo que falta; pagada entera: en paz
+  assert.deepEqual(balances(G, P, {weights: {Pérez: 3, Luis: 2}, settled: [{from: 'Pérez', to: 'Luis', eur: 20}]}).transfers, [{from: 'Pérez', to: 'Luis', eur: 40}]);
+  assert.deepEqual(balances(G, P, {weights: {Pérez: 3, Luis: 2}, settled: [{from: 'Pérez', to: 'Luis', eur: 60}]}).transfers, []);
+  // un peso raro cuenta como 1; una transferencia de alguien que ya no está, no cuenta
+  assert.deepEqual(balances(G, P, {weights: {Pérez: -2}, settled: [{from: 'X', to: 'Luis', eur: 50}]}).transfers, [{from: 'Pérez', to: 'Luis', eur: 50}]);
+  const txt = splitSummary('Cuentas', B, P, v => v.toFixed(2), (k, o) => `${k} ${JSON.stringify(o)}`);
+  assert.match(txt, /^Cuentas\n• Pérez: .*"net":"-60.00"/);
+  assert.match(txt, /💸 split.pay .*"from":"Pérez"/);
+});
+
+test('Gastos: peso, «Hecho», quitarla y compartir el resumen', async () => {
+  fresh();
+  S.expenses.push(entry({eur: 100, amount: 100, by: 'Luis'}));
+  journal().people = ['Ana', 'Luis'];
+  await handler('change', 'splitW')({value: '3', dataset: {p: 'Ana'}});
+  assert.deepEqual(journal().weights, {Ana: 3});
+  assert.match(String(gastos.view()), /Ana paga 75,00 € a Luis/);
+  await handler('click', 'splitDone')({dataset: {i: '0'}});
+  assert.equal(journal().settled.length, 1);
+  assert.match(String(gastos.view()), /Estáis en paz/);
+  assert.match(String(gastos.view()), /Transferencias hechas \(1\)/);
+  await handler('click', 'splitUndo')({dataset: {i: '0'}});
+  assert.deepEqual(journal().settled, []);
+  let sent = '';
+  const nav = globalThis.navigator;
+  Object.defineProperty(globalThis, 'navigator', {value: {share: async x => { sent = x.text; }}, configurable: true});
+  try { await handler('click', 'splitShare')(); } finally { Object.defineProperty(globalThis, 'navigator', {value: nav, configurable: true}); }
+  assert.match(sent, /Ana: ha pagado 0,00 €, le toca 75,00 €, saldo -75,00 €/);
 });

@@ -15,9 +15,9 @@ import {compress, putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
 import {kpi, countryOptions, options, fullOptions, NUM_INPUT, paged} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {$, fmt, fdate, list, today, uid, toast, here, shortName, geoUrl, toNum} from '../util.js';
+import {$, fmt, fdate, list, today, uid, toast, here, shortName, geoUrl, toNum, shareText} from '../util.js';
 import {eur, paid} from '../money.js';
-import {peopleOf, parsePeople, balances, lastPayer} from '../split.js';
+import {peopleOf, parsePeople, balances, lastPayer, weightOf, splitSummary} from '../split.js';
 
 
 /** De qué sale la previsión: cada parte con su cifra y su fuente. */
@@ -171,19 +171,40 @@ export function payerFields(pre, people, entries) {
 /** Pagador y destinatario leídos del formulario. */
 export const payerOf = pre => ({by: $(`#${pre}_by`)?.value || null, forWhom: $(`#${pre}_for`)?.value || null});
 
-/** Gastos repartidos: personas del diario, cuánto ha puesto cada una, cuánto le toca y quién paga a quién. */
+/** Cuentas del diario: con el peso de cada uno y las transferencias ya hechas. */
+const splitOf = (J, all) => balances(all, peopleOf(J), {weights: J.weights, settled: J.settled});
+/** Gastos repartidos: personas del diario y su peso, cuánto ha puesto cada una, cuánto le toca y quién paga a quién. */
 function splitCard(J, all) {
-  const people = peopleOf(J), B = balances(all, people);
+  const people = peopleOf(J), B = splitOf(J, all);
   return html`<h2 id="repartir">${t('split.title')} ${hq('gastos.repartir')}</h2>
   <div class="row"><div class="wide-field"><label for="splitPeople">${t('split.people')}</label><input id="splitPeople" data-ch="splitPeople" value="${people.join(', ')}" placeholder="${t('split.peoplePh')}"></div></div>
   ${people.length < 2 ? html`<p class="small muted">${t('split.need')}</p>` : html`
-  <div class="scroll"><table class="stack"><thead><tr><th>${t('split.th.who')}</th><th class="n">${t('split.th.paid')}</th><th class="n">${t('split.th.share')}</th><th class="n">${t('split.th.net')}</th></tr></thead><tbody>
-  ${people.map(p => { const x = B.per[p]; return html`<tr><td>${p}</td><td class="n">${eur(x.paid)}</td><td class="n">${eur(x.share)}</td><td class="n ${x.net < -0.005 ? 'bad' : x.net > 0.005 ? 'ok' : ''}">${eur(x.net)}</td></tr>`; })}
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('split.th.who')}</th><th class="n">${t('split.th.weight')}</th><th class="n">${t('split.th.paid')}</th><th class="n">${t('split.th.share')}</th><th class="n">${t('split.th.net')}</th></tr></thead><tbody>
+  ${people.map(p => { const x = B.per[p]; return html`<tr><td>${p}</td>
+    <td class="n"><input class="w-num" ${NUM_INPUT} data-ch="splitW" data-p="${p}" value="${fmt(weightOf(J.weights, p), 1)}" aria-label="${t('split.weightOf', {p})}"></td>
+    <td class="n">${eur(x.paid)}</td><td class="n">${eur(x.share)}</td><td class="n ${x.net < -0.005 ? 'bad' : x.net > 0.005 ? 'ok' : ''}">${eur(x.net)}</td></tr>`; })}
   </tbody></table></div>
-  ${B.transfers.length ? html`<ul class="checks">${B.transfers.map(x => html`<li>💸 ${t('split.pay', {from: x.from, to: x.to, v: eur(x.eur, 2)})}</li>`)}</ul>` : html`<p class="small">${t('split.even')}</p>`}
+  ${B.transfers.length ? html`<ul class="checks">${B.transfers.map((x, i) => html`<li>💸 ${t('split.pay', {from: x.from, to: x.to, v: eur(x.eur, 2)})}
+    <button class="sm" data-act="splitDone" data-i="${i}">✓ ${t('split.done')}</button></li>`)}</ul>` : html`<p class="small">${t('split.even')}</p>`}
+  ${(J.settled || []).length ? html`<details class="small"><summary>${t('split.settled', {n: J.settled.length})}</summary><ul class="checks">${J.settled.map((x, i) => html`<li>✓ ${fdate(x.date, 'num')} · ${t('split.pay', {from: x.from, to: x.to, v: eur(x.eur, 2)})}
+    <button class="sm" data-act="splitUndo" data-i="${i}" aria-label="${t('split.undo')}">✕</button></li>`)}</ul></details>` : ''}
+  <div class="row"><button class="sm" data-act="splitShare">📤 ${t('split.share')}</button></div>
   ${B.unassigned ? html`<form class="row tight" data-sub="splitAssign"><div class="wide-field"><label for="splitTo">${t('split.unassigned', {n: B.unassigned})}</label><select id="splitTo">${options(people.map(p => [p, p]))}</select></div><div><button class="sm">${t('split.assign')}</button></div></form>` : ''}`}`;
 }
 on('change', 'splitPeople', el => { journal().people = parsePeople(el.value); return commit(); });
+on('change', 'splitW', el => { const J = journal(), w = toNum(el.value); J.weights = {...J.weights, [el.dataset.p]: w > 0 ? w : 1}; return commit(); });
+// una transferencia hecha queda apuntada con su fecha y cuenta como pagada; ✕ la quita
+on('click', 'splitDone', el => {
+  const J = journal(), x = splitOf(J, entriesOf(J.id)).transfers[+el.dataset.i]; if (!x) return;
+  J.settled = [...J.settled || [], {...x, date: today()}];
+  return commit();
+});
+on('click', 'splitUndo', el => { const J = journal(); J.settled = (J.settled || []).filter((_, i) => i !== +el.dataset.i); return commit(); });
+on('click', 'splitShare', async () => {
+  const J = journal(), people = peopleOf(J);
+  const text = splitSummary(`${t('split.title')} · ${jName(J)}`, splitOf(J, entriesOf(J.id)), people, v => eur(v, 2), t);
+  if (await shareText(text, t('split.title')) === 'copied') toast(t('split.copied'));
+});
 on('submit', 'splitAssign', () => {
   const J = journal(), people = peopleOf(J), to = $('#splitTo').value;
   entriesOf(J.id).filter(e => e.kind !== 'ingreso' && !people.includes(e.by)).forEach(e => { e.by = to; });

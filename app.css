@@ -52,6 +52,7 @@ button.sm{min-height:34px;padding:4px 10px;font-size:14px}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 input,select,textarea{font:inherit;font-size:16px;padding:8px;border-radius:8px;border:1px solid var(--field);background:var(--card);color:var(--ink);max-width:100%}
 input[type=number]{width:110px}
+input.w-num{width:4.5em;text-align:right}
 label{display:block;font-size:14px;color:var(--mut);margin:6px 0 2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
 .pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:12px;background:rgb(255 255 255/.18);color:var(--hdr-ink)}

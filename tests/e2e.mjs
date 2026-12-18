@@ -1542,7 +1542,18 @@ try {
     assert.match(main, /pagó Ana/);
     if (/sin quién pagó/.test(main)) { await page.click('form[data-sub=splitAssign] button'); await page.waitForTimeout(300); }
     assert.doesNotMatch(await page.textContent('main'), /sin quién pagó/);
+    // D-12: peso por persona, transferencia hecha y quitarla
+    const pay = async () => (await page.textContent('main')).match(/(Manu|Ana) paga ([\d.,]+) €/)?.slice(1).join(' ');
+    const before = await pay();
+    await page.fill('input[data-ch=splitW][data-p=Ana]', '3'); await page.dispatchEvent('input[data-ch=splitW][data-p=Ana]', 'change'); await page.waitForTimeout(300);
+    assert.notEqual(await pay(), before, 'con peso 3 cambian las cuentas');
+    await page.click('[data-act=splitDone]'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /Estáis en paz/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
+    await page.locator('main details:has-text("Transferencias hechas") summary').click();
+    await page.click('[data-act=splitUndo]'); await page.waitForTimeout(300);
+    assert.ok(await pay());
+    await page.evaluate(async () => { const m = await import('./js/model.js'); delete m.journal().weights; delete m.journal().settled; m.save(); });
     await page.fill('#splitPeople', ''); await page.dispatchEvent('#splitPeople', 'change'); await page.waitForTimeout(300);
   });
 
