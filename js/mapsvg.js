@@ -21,6 +21,17 @@ export function countryAt(lat, lon) {
   return getWorld().find(c => c.p.some(inside))?.iso || null;
 }
 
+let watched = null;
+/** Dibuja la ruta del cálculo R en el <svg> de la pantalla (Panel, Cuaderno de ruta) y la redibuja cuando cambia de
+ *  tamaño, con el mismo R (sin rehacer el cálculo). Solo un mapa a la vez: el de la pantalla anterior deja de vigilarse. */
+export async function routeMap(svg, R) {
+  watched?.disconnect(); watched = null;
+  await loadWorld();
+  if (!svg?.isConnected) return;
+  watched = new ResizeObserver(() => drawRoute(svg, R)); // al empezar a vigilar ya pinta una vez
+  watched.observe(svg);
+}
+
 /** Dibuja la ruta del cálculo R en el <svg>, encuadrada en sus puntos (proyección Mercator). */
 export function drawRoute(svg, R) {
   const W = svg.clientWidth || 600, H = svg.clientHeight || 400;

@@ -345,10 +345,20 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 .ay-item{border-top:1px solid var(--line);padding:2px 0}.ay-item h3{margin:10px 0 2px}.ay-item p{margin:4px 0}
 .ay-screen{margin-bottom:18px}.ay-index p{margin:4px 0 0;line-height:1.9}
 .ay-hit{outline:3px solid var(--acc);outline-offset:4px;border-radius:6px}
+/* Imprimir o guardar en PDF (Ayuda completa, Cuaderno de ruta): sin menús ni botones flotantes, lo plegado a la vista
+   y tinta negra sobre blanco en los dos temas (el navegador no imprime los fondos de serie) */
 @media print{
-  header,#secs,#upd,#jump,.ay-tools,.ay-index,.ay-up,.hq,#helpPanel{display:none!important}
+  header,#secs,#upd,#jump,.ay-tools,.ay-index,.ay-up,.hq,#helpPanel,.maxb,#toast,.apoyo-pie{display:none!important}
   body{background:#fff;color:#000}.ay-screen{break-inside:auto}.ay-item{break-inside:avoid}
+  #main .fold-off:not(.blk-off):not(.cdn-notes){display:revert!important} /* lo plegado sí; lo oculto en Ajustes › Menú, no */
+  #main,#main *{color:#000!important;background:none!important;box-shadow:none!important;text-shadow:none!important}
+  #main .bad,#main .bad *{color:#b00020!important}
+  #main .warn{border:1px solid #999!important}
+  #main h2,#main h3{break-after:avoid}#main li,#main tr,#main .warn{break-inside:avoid}
 }
+/* Cuaderno de ruta (js/views/cuaderno.js): en pantalla las notas se escriben; en papel o PDF salen como texto */
+.cdn-notes{width:100%;box-sizing:border-box}.cdn-notes-print{display:none;white-space:pre-wrap}
+@media print{.cdn-tools,.cdn-notes{display:none!important}.cdn-notes-print:not(:empty){display:block}}
 /* «💡 Sugerir o avisar» (js/feedback.js) */
 .help-box textarea{width:100%;box-sizing:border-box;margin:4px 0 6px}
 .fb-tech{white-space:pre-wrap;word-break:break-word;font-size:12px;max-height:9em;overflow:auto;margin:4px 0}
