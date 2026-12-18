@@ -93,10 +93,21 @@ function normalize(s) {
   if (!st.journals.some(j => j.id === st.journalId)) st.journalId = st.journals[0].id;
   return st;
 }
-/** Lee el estado guardado en el móvil, lo migra a la versión actual y completa lo que falte. */
-export async function loadState() { S = normalize(await store.get('state')); }
-/** Guarda el estado. Nunca rechaza: si falla, lo avisa en pantalla y devuelve false. */
+/** true si al abrir no se pudieron leer los datos: entonces no se guarda nada, para no pisar los de verdad. */
+let readFailed = false;
+/**
+ * Lee el estado guardado en el móvil, lo migra a la versión actual y completa lo que falte.
+ * Si no se puede leer, rechaza y deja bloqueado el guardado: nunca se empieza vacío encima de los datos.
+ */
+export async function loadState() {
+  let raw;
+  try { raw = await store.get('state'); } catch (e) { readFailed = true; throw e; }
+  readFailed = false;
+  S = normalize(raw);
+}
+/** Guarda el estado. Nunca rechaza: si falla (o si al abrir no se pudo leer lo guardado), lo avisa y devuelve false. */
 export async function save() {
+  if (readFailed) { saveFailed(new Error(t('store.readFail'))); return false; }
   try { await store.set('state', S); return true; } catch (e) { saveFailed(e); return false; }
 }
 
@@ -108,7 +119,7 @@ export async function loadDB(network) {
     const cached = r.headers.get('x-sw-cache');
     if (network) logNet(S.live, 'db', r.ok && !cached, cached ? t('net.cached') : r.ok ? '' : 'HTTP ' + r.status);
   } catch (e) { if (network) logNet(S.live, 'db', false, e.message); }
-  const cached = await store.get('db');
+  const cached = await store.get('db').catch(() => null); // la base guardada solo es el respaldo de la descargada
   if (fresh && cached && fresh.meta.version !== cached.meta.version) recordDbChanges(cached, fresh);
   if (fresh) await store.set('db', fresh).catch(() => { /* sin espacio: se usa la base recién descargada igualmente */ });
   setBaseDB(fresh || cached);

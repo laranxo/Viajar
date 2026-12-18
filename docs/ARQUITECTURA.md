@@ -89,8 +89,9 @@ sequenceDiagram
   participant O as online.js
   H->>M: carga js/main.js (módulo ES)
   M->>M: catchGlobal, initTheme, autoHideHeader, initScrollNav, initFold, initInstall
-  M->>Mo: startLang + loadState + loadProfiles (a la vez)
+  M->>Mo: startLang, y después loadState + loadProfiles (los nombres de serie salen ya en su idioma)
   Mo->>St: get('state') → migrate() → normalize()
+  Note over M,St: si get() no puede leer, aviso «Reintentar» y no se arranca ni se guarda (A-01)
   M->>Mo: loadDB(false): data/db.json (caché) → applyUserEdits()
   M->>M: setRenderer(draw), delegación de eventos en #main
   M->>V: render() → draw()
@@ -171,7 +172,7 @@ estado antiguo real.
 | | `db` | Última `data/db.json` recibida (para comparar versiones) | `model.js` |
 | | `img:<id>` | Fotos de tickets y documentos, en binario `{type, buf}` | `photos.js` |
 | | `sync:sent` | Últimos envíos para sincronizar por archivo | `sync.js` |
-| localStorage | `xo.<clave>` | Respaldo de todo lo anterior si no hay IndexedDB | `store.js` |
+| localStorage | `xo.<clave>` | Respaldo de todo lo anterior solo si el navegador no tiene IndexedDB (si lo tiene pero no abre, se rechaza: nunca se guarda aparte) | `store.js` |
 | | tema, idioma, registro de errores, borrador de sugerencia, código de apoyo | Cosas pequeñas del móvil, que no van en la copia de seguridad | `theme.js`, `i18n.js`, `errors.js`, `feedback.js`, `apoyo.js` |
 | Cache Storage | `xeito-overland-vNNN` | Archivos de la app de esta versión (`CORE`) y `data/` | `sw.js` |
 | | `xeito-offline-v1` | Paquetes de carreteras y poblaciones por zona | `offline.js` |

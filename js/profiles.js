@@ -46,39 +46,43 @@ export const activeProfile = () => profiles().list.find(p => p.id === R.active) 
 export const profName = p => p.name || t('prof.first');
 const saveList = () => store.set(REG, R);
 
-/** Guarda aparte las claves del perfil activo (`current` = su estado en memoria, el más reciente). */
-async function stashActive(current) {
-  for (const k of KEYS) {
-    const v = k === 'state' ? current : await store.get(k);
-    if (v != null) await store.set(stash(k, R.active), v);
-  }
-}
-/** Trae el perfil guardado `id` a las claves activas y lo marca como activo. Devuelve su estado (null si es nuevo). */
-async function bring(id) {
+/**
+ * Pasa al perfil `id` en UNA sola transacción: guarda aparte las claves del activo (`current` = su estado en
+ * memoria, el más reciente; con keep = false se descartan, al borrarlo), trae las de `id` a las claves activas y
+ * guarda la lista con `list` y el nuevo activo. Si la app se cierra o falla a mitad, no se guarda nada y el perfil
+ * activo sigue entero (antes eran escrituras sueltas y se podía perder un perfil). Devuelve el estado de `id`
+ * (null si es nuevo).
+ */
+async function move(id, current, {keep = true, list = R.list} = {}) {
+  const ops = [];
   let next = null;
   for (const k of KEYS) {
+    if (keep) {
+      const mine = k === 'state' ? current : await store.get(k);
+      if (mine != null) ops.push([stash(k, R.active), mine]);
+    }
     const v = await store.get(stash(k, id));
     if (k === 'state') next = v;
-    if (v != null) { await store.set(k, v); await store.del(stash(k, id)); } else await store.del(k);
+    ops.push([k, v ?? undefined]); // sin valor guardado: la clave activa queda vacía
+    if (v != null) ops.push([stash(k, id), undefined]);
   }
-  R.active = id;
-  await saveList();
+  const reg = {...R, list, active: id};
+  await store.batch([...ops, [REG, reg]]);
+  R = reg; // solo cuando ya está guardado
   return next;
 }
-const swap = async (id, current) => { await stashActive(current); return bring(id); };
 
 /** Cambia al perfil `id`. Devuelve el estado que hay que usar (sin normalizar), con lo del móvil puesto. */
 export async function switchTo(id, current) {
   profiles();
   if (id === R.active || !R.list.some(p => p.id === id)) return current;
-  return keepDevice(current, await swap(id, current) || {});
+  return keepDevice(current, await move(id, current) || {});
 }
 
 /** «Empezar de cero»: crea un perfil vacío y cambia a él. El anterior queda guardado tal cual. */
 export async function create(name, current) {
   const p = {id: 'p' + uid(), name: name || t('prof.newName', {date: today()}), created: today()};
-  profiles().list.push(p);
-  return keepDevice(current, await swap(p.id, current) || {});
+  return keepDevice(current, await move(p.id, current, {list: [...profiles().list, p]}) || {});
 }
 
 /** Cambia el nombre del perfil activo (un nombre vacío no cambia nada). */
@@ -97,12 +101,12 @@ export async function removeActive(current) {
   const rest = profiles().list.filter(p => p.id !== R.active);
   const others = await Promise.all(rest.map(p => store.get(stash('state', p.id))));
   const shared = new Set(others.flatMap(s => s ? photoItems(s).map(x => x.id) : []));
+  let next = {};
+  if (rest.length) next = await move(rest[0].id, current, {keep: false, list: rest}) || {};
+  else { const reg = firstOnly(); await store.batch([...KEYS.map(k => [k, undefined]), [REG, reg]]); R = reg; }
+  // las fotos, cuando el borrado del perfil ya está guardado: si fallara antes, no se pierden
   for (const x of photoItems(current)) if (!shared.has(x.id)) await delPhoto(x.id);
-  for (const k of KEYS) await store.del(k);
-  if (rest.length) { R.list = rest; return keepDevice(current, await bring(rest[0].id) || {}); }
-  R = firstOnly();
-  await saveList();
-  return keepDevice(current, {});
+  return keepDevice(current, next);
 }
 
 /** Apuntes y días de un estado, para el aviso de borrar. */
