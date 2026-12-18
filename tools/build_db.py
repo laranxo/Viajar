@@ -570,8 +570,45 @@ feedback = {"email":"viajar.overland@gmail.com"}
 # Código del sitio en GoatCounter (código.goatcounter.com, cuenta gratuita de Manu). Vacío = la app no envía nada.
 stats = {"goatcounter":"xeito-overland"}
 
-db = {"meta":{"version":"2026-12-18.3","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+# ---------- Espacio Schengen (consultado el 18-12-2026) ----------
+# Año en que cada país entró de pleno (sin controles en sus fronteras interiores). Fuera: Andorra, el Reino Unido,
+# los Balcanes no UE, Turquía, el Norte de África y América. Las fronteras con «schengen» = interior o exterior las
+# usan Fronteras (trámites) y Países; «tmp_control» = controles temporales notificados a la Comisión (la app deja de
+# enseñarlos pasada la fecha). Revisar en cada revisión mensual: https://home-affairs.ec.europa.eu (lista de notificaciones).
+# Los 29 miembros, también los que aún no están en la app (un país que añade el usuario, p. ej. Alemania, se reconoce).
+SCHENGEN = {"BE": 1995, "DE": 1995, "ES": 1995, "FR": 1995, "LU": 1995, "NL": 1995, "PT": 1995, "AT": 1997, "IT": 1997,
+            "GR": 2000, "DK": 2001, "FI": 2001, "IS": 2001, "NO": 2001, "SE": 2001, "CZ": 2007, "EE": 2007, "HU": 2007,
+            "LT": 2007, "LV": 2007, "MT": 2007, "PL": 2007, "SI": 2007, "SK": 2007, "CH": 2008, "LI": 2011, "HR": 2023,
+            "BG": 2025, "RO": 2025}
+EU = {"AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IT", "LT", "LU", "LV",
+      "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK"}
+for c in countries:
+    if c in SCHENGEN: countries[c]["schengen"] = SCHENGEN[c]
+    if c in EU: countries[c]["eu"] = True
+SCH_DAY = "2026-12-18"
+sch = "Frontera interior Schengen: sin controles fijos."
+ad = "Andorra no está en Schengen ni en la unión aduanera de la UE: control de documentos (DNI o pasaporte) y aduana al salir de Andorra, con registros frecuentes y colas en fines de semana y festivos."
+new_b = [
+ b("ES","FR","La Jonquera – Le Perthus, Irún – Hendaya y otros","abierta","ec_ctrl",sch,rel="alta"),
+ b("ES","PT","Badajoz – Elvas, Tui – Valença y otros","abierta","ec_schengen",sch,rel="alta"),
+ b("FR","IT","Ventimiglia – Menton, túneles del Fréjus y del Mont-Blanc","abierta","ec_ctrl",sch+" Los túneles tienen peaje aparte y límites de peso y de mercancías peligrosas.",rel="alta"),
+ b("ES","AD","La Farga de Moles","abierta","aeat_ad",ad,rel="alta"),
+ b("FR","AD","Pas de la Casa","abierta","aeat_ad",ad+" Puerto de Envalira (2.408 m): cadenas en invierno.",rel="alta"),
+]
+for x in new_b: x["consulted"] = SCH_DAY
+borders += new_b
+# Controles temporales en fronteras interiores vigentes (lista de la Comisión, consultada el 18-12-2026)
+TMP = [("FR", {"ES", "IT", "CH"}, "2027-04-30"), ("IT", {"SI"}, "2027-06-18"), ("AT", {"SI"}, "2027-03-15")]
+for x in borders:
+    a, bb = x["a"] in SCHENGEN, x["b"] in SCHENGEN
+    x["schengen"] = "interior" if a and bb else "exterior" if a or bb else ""
+    for by, with_, until in TMP:
+        if {x["a"], x["b"]} & {by} and {x["a"], x["b"]} - {by} <= with_:
+            x["tmp_control"] = {"by": by, "until": until, "source": "ec_ctrl"}
+
+db = {"meta":{"version":"2026-12-18.4","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
+      "schengen":{"since":SCHENGEN,"eu":sorted(EU),"source":"ec_schengen","consulted":SCH_DAY},
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"brands":brands,"forum":forum,"feedback":feedback,"stats":stats}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
 if os.path.exists(OUT):
