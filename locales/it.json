@@ -3378,6 +3378,7 @@
   "drv.lim.country": "Nessuna fonte ufficiale nell'app per questo paese: segui i cartelli",
   "drv.lim.why.pair": "La fonte dà due limiti senza dire a quale strada va ciascuno.",
   "drv.lim.why.motorhome": "È quello dei camion oltre 3,5 t; per i camper pesanti può essere diverso.",
+  "drv.lim.why.gb": "Oltre 7,5 t: in Scozia i camion hanno limiti più bassi e GOV.UK non dà valori per camper così pesanti.",
   "drv.lim.signs": "Valgono i cartelli",
   "drv.sos.none": "Nessun numero di emergenza per {c} nell'app",
   "drv.sleep": "Prossimo posto per dormire",

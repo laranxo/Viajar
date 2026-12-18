@@ -46,6 +46,8 @@ export function rangeFrom(legs, km, liters, avg) {
 
 /** Pasado el puerto, cuántos km por carretera hacen falta para dar el ferri por cruzado sin pulsar «Llegué». */
 export const FERRY_SLACK = 30;
+/** Sitios de fuelGaps().along que venden combustible: gasolineras con gasóleo y lugares con gasolinera. */
+const FUEL_KINDS = ['gasolinera', 'lugar'];
 
 /**
  * Último cuentakilómetros apuntado en el diario (en Hoy, Diario o un repostaje): {odo, date} o null.
@@ -112,8 +114,9 @@ export function tripNow(R, i, fuel, usable, border = [], due = [], km = kmBefore
   // litros que el plan gasta hasta aquí: los tramos completos más la parte hecha del actual
   const inLeg = leg && leg.km && !isFerry(leg) ? (km - kmBefore(legs, i)) * leg.liters / leg.km : 0;
   const spent = sum(legs.slice(0, i).map(r => r.liters)) + inLeg, need = fuelNext ? fuelNext.liters - spent : null;
-  // la última gasolinera segura a la que llegas sin tocar la reserva (con el consumo del plan de cada tramo)
-  const fuelLast = fuel == null ? null : R.fuelGap.along.filter(x => x.sure && x.km > km + 1 && x.liters - spent <= fuel - (R.cap - usable)).at(-1) || null;
+  // la última gasolinera segura a la que llegas sin tocar la reserva (con el consumo del plan de cada tramo);
+  // los puertos y la llegada cuentan en fuelGaps como sitios seguros, pero no se sabe si venden combustible
+  const fuelLast = fuel == null ? null : R.fuelGap.along.filter(x => x.sure && FUEL_KINDS.includes(x.kind) && x.km > km + 1 && x.liters - spent <= fuel - (R.cap - usable)).at(-1) || null;
   // margen al llegar por encima de la reserva: holgado (≥ 15 % de la capacidad útil), justo o no llegas
   const margin = need == null || fuel == null ? null : fuel - need - (R.cap - usable);
   const fuelState = margin == null ? null : margin >= usable * 0.15 ? 'ok' : margin >= 0 ? 'justo' : 'no';

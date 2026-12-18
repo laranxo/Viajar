@@ -46,13 +46,14 @@ export function placeNow(L, kmIn, now = Date.now(), F = fix) {
  * Devuelve {eta, set, rise, night, polar, dark, reach: {name, km} | null} (instantes en ms).
  */
 export function lightPlan(legs, i, kmIn, toNext, speed, at, now = Date.now()) {
-  const sun = sunAt(new Date(now), at.lat, at.lon);
+  // el día solar de donde estás (no el de UTC: en América o Asia la fecha UTC ya puede ser otra)
+  const day = ms => new Date(ms + at.lon * 240e3), sun = sunAt(day(now), at.lat, at.lon);
   if (sun.polar) return {polar: true};
   const v = +speed > 0 ? +speed : null, ferry = legs[i]?.l.terrain === 'ferry';
   const eta = v && !ferry ? now + toNext / v * 36e5 : null;
   // ya de noche: cuándo amanece (hoy si aún no ha salido el sol; si no, mañana)
   const night = now >= sun.set || now < sun.rise;
-  const rise = now < sun.rise ? sun.rise : sunAt(new Date(now + 864e5), at.lat, at.lon).rise;
+  const rise = now < sun.rise ? sun.rise : sunAt(day(now + 864e5), at.lat, at.lon).rise;
   // con la luz que queda, la parada más lejana de las siguientes a la que llegas
   let reach = null;
   if (v && !night) {
@@ -91,15 +92,16 @@ const ITEMS = {
   border: C => {
     const B = C.T.nextBorder;
     if (!B) return grid(big(t('er.border'), '—', t('er.border.none')));
-    const km = Math.max(0, kmBefore(C.R.legs, B.i) - C.T.km), left = B.steps.length - B.done;
-    return grid(big(t('er.border'), `${B.via === 'ferri' ? '⛴' : '🛂'} ${fmt(km)} km`, `${cname(B.from)} → ${cname(B.to)}`),
+    // en el tramo que cruza la frontera no se sabe dónde está exactamente: como mucho, al final del tramo
+    const here = B.i === C.i, km = here ? C.toNext : Math.max(0, kmBefore(C.R.legs, B.i) - C.T.km), left = B.steps.length - B.done;
+    return grid(big(t('er.border'), `${B.via === 'ferri' ? '⛴' : '🛂'} ${here ? '≤ ' : ''}${fmt(km)} km`, `${cname(B.from)} → ${cname(B.to)}`),
       big(t('drv.papers'), `${B.done}/${B.steps.length}`, left ? t('drv.papers.left', {n: left}) : t('drv.papers.ok'), left ? 'alarm' : ''));
   },
   climb: C => {
     const x = reliefAhead(C.R.legs, C.i, C.kmIn)[0];
     if (!x) return grid(big(t('drv.climb'), '—', t('drv.climb.none')));
     const v = {km: fmt(x.km), m: fmt(x.dh), pct: fmt(x.grade * 100, 1)};
-    return grid(big(x.kind === 'up' ? t('drv.climb') : t('drv.descent'), t('drv.in', {km: fmt(x.in)}), x.name || ''),
+    return grid(big(x.kind === 'up' ? t('drv.climb') : t('drv.descent'), t('drv.in', {km: fmt(x.in)}), x.pass ? `⛰ ${x.pass.name}${x.pass.ele ? ` (${fmt(x.pass.ele)} m)` : ''}` : ''),
       big(x.kind === 'up' ? `+${v.m} m` : `−${v.m} m`, `${v.pct} %`, t('drv.climb.len', v), x.kind === 'up' ? '' : 'alarm'));
   },
   speed: () => grid(big(t('drv.speed'), html`<span id="drv-spd">${gpsSpeed()}</span>`, html`<span id="drv-gps">${gpsLine()}</span>`)),
@@ -163,7 +165,7 @@ export const shownItems = () => driveItems(S.settings.drive).filter(x => x.on).m
 /** Pinta el modo conducción con los datos elegidos. C: el contexto de En ruta (ver ITEMS). */
 export function driveView(C) {
   const ids = shownItems();
-  if (ids.includes('speed')) startGps(paintGps);
+  if (ids.includes('speed')) startGps(paintGps, paintGps); // también cada poco: sin lecturas (túnel) pasa a «—»
   return html`<section class="drive" aria-label="${t('er.drive')}">
   <div class="drive-top"><span class="small">${awake() ? t('er.drive.awake') : t('er.drive.sleep')}</span><button data-act="driveSet" aria-label="${t('drv.set.title')}">⚙</button><button class="pri" data-act="driveOff">✕ ${t('er.drive.exit')}</button></div>
   ${ids.map(id => ITEMS[id](C))}

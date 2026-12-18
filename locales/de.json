@@ -3378,6 +3378,7 @@
   "drv.lim.country": "Keine amtliche Quelle in der App für dieses Land: beachte die Schilder",
   "drv.lim.why.pair": "Die Quelle nennt zwei Werte, ohne zu sagen, welcher für welche Straße gilt.",
   "drv.lim.why.motorhome": "Das ist das Limit für Lkw über 3,5 t; für schwere Wohnmobile kann es anders sein.",
+  "drv.lim.why.gb": "Über 7,5 t: In Schottland gelten für Lkw niedrigere Limits und GOV.UK nennt nichts für so schwere Wohnmobile.",
   "drv.lim.signs": "Schilder haben Vorrang",
   "drv.sos.none": "Keine Notrufnummer für {c} in der App",
   "drv.sleep": "Nächster Schlafplatz",

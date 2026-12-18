@@ -3378,6 +3378,7 @@
   "drv.lim.country": "Pas de source officielle dans l'app pour ce pays : suis les panneaux",
   "drv.lim.why.pair": "La source donne deux limites sans dire à quelle route va chacune.",
   "drv.lim.why.motorhome": "C'est celle des camions de plus de 3,5 t ; pour les camping-cars lourds elle peut différer.",
+  "drv.lim.why.gb": "Au-delà de 7,5 t : l'Écosse a des limites plus basses pour les camions et GOV.UK ne donne rien pour des camping-cars aussi lourds.",
   "drv.lim.signs": "Les panneaux priment",
   "drv.sos.none": "Pas de numéro d'urgence pour {c} dans l'app",
   "drv.sleep": "Prochain lieu pour dormir",

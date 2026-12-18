@@ -42,7 +42,8 @@ export function speedClass(V) {
 /**
  * Límites del país cc para el vehículo V: {vals: [ciudad, carretera, autopista], unit, src, doubt, row} o
  * {none: 'bike' | 'state' | 'class' | 'country'} si no hay dato. doubt: lista de motivos ('pair': dos valores sin decir
- * cuál es cuál; 'motorhome': la fuente da el de camiones y tu vehículo es una autocaravana o camper pesado).
+ * cuál es cuál; 'motorhome': la fuente da el de camiones y tu vehículo es una autocaravana o camper pesado;
+ * 'gb': más de 7,5 t en el Reino Unido, donde Escocia tiene otros límites de camión y GOV.UK no da autocaravanas tan pesadas).
  */
 export function speedLimits(cc, V) {
   const k = speedClass(V);
@@ -59,5 +60,6 @@ export function speedLimits(cc, V) {
   const doubt = [];
   if (!C.sure && vals.some(v => typeof v === 'string')) doubt.push('pair');
   if (row === 'heavy' && !truck) doubt.push('motorhome');
+  if (cc === 'GB' && mma > 7500) doubt.push('gb'); // Escocia: camiones más lentos; autocaravanas de más de 7,5 t sin fila propia
   return {vals, unit: C.unit || 'km/h', src: C.src, doubt, row}; // i18n: no (unidad)
 }

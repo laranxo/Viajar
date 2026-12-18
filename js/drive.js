@@ -34,11 +34,17 @@ export function moveItem(list, id, d) {
 
 /** Última lectura del GPS: {lat, lon, speed (km/h o null), heading (grados o null), alt (m o null), acc, at}. */
 export let fix = null;
-let watch = null, onFix = () => {};
-/** Empieza a escuchar el GPS (si no lo hacía ya); cada lectura llama a cb. Sin permiso o sin GPS, no hace nada. */
-export function startGps(cb) {
+let watch = null, tick = null, onFix = () => {};
+/** Cada cuánto se repinta lo del GPS aunque no lleguen lecturas (para que una velocidad vieja pase a «—»). */
+export const GPS_TICK_MS = 15000;
+/**
+ * Empieza a escuchar el GPS (si no lo hacía ya); cada lectura llama a cb y, cada GPS_TICK_MS, también every
+ * (aunque no haya lecturas nuevas). Sin permiso o sin GPS, no hace nada.
+ */
+export function startGps(cb, every = null) {
   onFix = cb;
   if (watch != null || !on || !navigator.geolocation?.watchPosition) return;
+  if (every) tick = setInterval(every, GPS_TICK_MS);
   watch = navigator.geolocation.watchPosition(p => {
     const c = p.coords;
     fix = {lat: c.latitude, lon: c.longitude, speed: c.speed != null && c.speed >= 0 ? c.speed * 3.6 : null,
@@ -49,7 +55,8 @@ export function startGps(cb) {
 /** Deja de escuchar el GPS. */
 export function stopGps() {
   if (watch != null) navigator.geolocation.clearWatch(watch);
-  watch = null; onFix = () => {};
+  clearInterval(tick);
+  watch = null; tick = null; onFix = () => {};
 }
 
 let on = false, lock = null, asking = null;

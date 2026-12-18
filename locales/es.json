@@ -3378,6 +3378,7 @@
   "drv.lim.country": "Sin fuente oficial en la app para este país: mira las señales",
   "drv.lim.why.pair": "La fuente da dos límites sin decir cuál es de cada vía.",
   "drv.lim.why.motorhome": "Es el de camiones de más de 3,5 t; para autocaravanas pesadas puede ser otro.",
+  "drv.lim.why.gb": "Por encima de 7,5 t: en Escocia los camiones tienen límites más bajos y GOV.UK no da fila para autocaravanas tan pesadas.",
   "drv.lim.signs": "Mandan las señales",
   "drv.sos.none": "Sin número de emergencias de {c} en la app",
   "drv.sleep": "Siguiente sitio para dormir",

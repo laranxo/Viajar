@@ -3378,6 +3378,7 @@
   "drv.lim.country": "No official source in the app for this country: follow the signs",
   "drv.lim.why.pair": "The source gives two limits without saying which road each is for.",
   "drv.lim.why.motorhome": "This is the limit for lorries over 3.5 t; heavy motorhomes may differ.",
+  "drv.lim.why.gb": "Over 7.5 t: Scotland has lower lorry limits and GOV.UK has no row for motorhomes that heavy.",
   "drv.lim.signs": "Signs take precedence",
   "drv.sos.none": "No emergency number for {c} in the app",
   "drv.sleep": "Next place to sleep",

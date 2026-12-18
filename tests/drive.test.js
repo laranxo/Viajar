@@ -63,6 +63,12 @@ test('llegar con luz: hora de llegada con tu media, luz que queda, aviso de noch
   assert.equal(lightPlan(legs, 0, 0, 100, 0, at, now).eta, null);
   assert.equal(lightPlan(legs, 3, 0, 0, 50, at, now).eta, null);
   assert.deepEqual(lightPlan(legs, 0, 0, 100, 50, {lat: 89, lon: 0}, now), {polar: true});
+  // California a las 17:30 de julio (00:30 UTC del día siguiente): aún es de día, con el sol del día solar de allí
+  const ca = {lat: 34, lon: -118}, eve = Date.parse('2026-07-02T00:30:00Z'), C = lightPlan(legs, 0, 0, 50, 50, ca, eve);
+  assert.equal(C.night, false, 'no es de noche en California a media tarde');
+  assert.ok(C.set > eve && C.set - eve < 4 * 36e5, 'se pone en menos de 4 h');
+  // Japón a las 8 de la mañana (23:00 UTC del día anterior): de día
+  assert.equal(lightPlan(legs, 0, 0, 50, 50, {lat: 35.7, lon: 139.7}, Date.parse('2026-12-17T23:00:00Z')).night, false);
 });
 
 test('dónde estás: el GPS si es reciente; si no, el punto del tramo; el país, el de la mitad en la que vas', () => {
@@ -94,7 +100,9 @@ test('límites de velocidad: clase según tu vehículo, con fuente oficial; sin 
   assert.deepEqual(speedLimits('HR', {type: 'camper', mma: 7490}).doubt, ['motorhome'], 'camper pesado: es el de camiones, dudoso');
   const gb = speedLimits('GB', {type: 'autocaravana', mma: 4200});
   assert.deepEqual([gb.unit, gb.row, gb.vals, gb.doubt], ['mph', 'motorhome', [30, '50/60', 70], []]);
-  assert.equal(speedLimits('GB', {type: 'camion', mma: 12000}).row, 'heavy7', 'Reino Unido: más de 7,5 t');
+  const gbT = speedLimits('GB', {type: 'camion', mma: 12000});
+  assert.deepEqual([gbT.row, gbT.doubt], ['heavy7', ['gb']], 'Reino Unido, más de 7,5 t: dudoso por Escocia');
+  assert.deepEqual(speedLimits('GB', {type: 'camper', mma: 8000}).doubt, ['gb'], 'autocaravana de más de 7,5 t: sin fila en GOV.UK');
   assert.deepEqual(speedLimits('FR', {type: 'caravana', mma: 3500, trailer: 1300}), {none: 'class'}, 'Francia: la fuente no da remolque');
   assert.deepEqual(speedLimits('US', {type: 'coche'}), {none: 'state'});
   assert.deepEqual(speedLimits('MA', {type: 'coche'}), {none: 'country'});
@@ -104,7 +112,7 @@ test('límites de velocidad: clase según tu vehículo, con fuente oficial; sin 
     assert.match(C.src.url, /^https:\/\//); assert.match(C.src.date, /^\d{4}-\d\d-\d\d$/);
     for (const k of ['car', 'moto', 'heavy']) assert.equal(C[k]?.length, 3, `${cc} ${k}`);
   }
-  for (const k of ['bike', 'state', 'class', 'country']) assert.ok(has(`drv.lim.${k}`));
+  for (const k of ['bike', 'state', 'class', 'country', 'why.pair', 'why.motorhome', 'why.gb']) assert.ok(has(`drv.lim.${k}`));
 });
 
 test('la última gasolinera con margen: la más lejana a la que llegas sin tocar la reserva', () => {
@@ -114,4 +122,8 @@ test('la última gasolinera con margen: la más lejana a la que llegas sin tocar
   assert.ok(full.fuelLast.liters <= R.cap - S.vehicle.reserve + 1e-6);
   assert.ok(!low.fuelLast || low.toLast < full.toLast, 'con poco, más cerca o ninguna');
   assert.equal(tripNow(R, 0, null, usable).fuelLast, null);
+  assert.ok(['gasolinera', 'lugar'].includes(full.fuelLast.kind), 'ni un puerto ni la llegada: no se sabe si venden combustible');
+  // con combustible de sobra para toda la ruta, la última gasolinera de verdad, no la llegada
+  const all = tripNow(R, 0, 1e6, usable);
+  assert.ok(all.fuelLast.kind !== 'llegada' && all.fuelLast.kind !== 'puerto');
 });
