@@ -126,4 +126,7 @@ test('restaurar una copia conserva los mapas y la clave de este móvil', () => {
   assert.deepEqual(r.settings.offlineZones, ['MA', 'DZ']);
   assert.equal(r.settings.mapsUrl, 'https://otro/', 'sin dirección propia en el móvil vale la de la copia');
   assert.equal(r.live.fx.MAD, 11);
+  // los interruptores de privacidad son de este móvil: apagados aquí, una copia o un perfil no los vuelven a encender (A-18)
+  const off = P.keepDevice({settings: {autoUpdate: false, autoTrace: false}}, {settings: {autoUpdate: true}});
+  assert.deepEqual([off.settings.autoUpdate, off.settings.autoTrace], [false, false]);
 });

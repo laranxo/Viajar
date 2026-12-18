@@ -181,7 +181,7 @@ async function start() {
   $('#scnSel').addEventListener('change', e => { S.active = e.target.value; commit(); });
   history.scrollRestoration = 'manual'; // también con «atrás»: cada pantalla se abre arriba
   window.addEventListener('hashchange', async () => { if (!await linkCode()) render(); }); // #apoyo=código lleva a Ajustes
-  window.addEventListener('online', () => { if (autoUpdate()) updateAll(false, render); });
+  window.addEventListener('online', () => { if (autoUpdate()) updateAll(false, render); else render(); }); // y el aviso de conexión al día
   window.addEventListener('offline', render);
   // imprimir desde el menú del navegador también: la pantalla se prepara (beforePrint) y se despliega lo plegado
   window.addEventListener('beforeprint', () => { current?.beforePrint?.(); openForPrint(); });

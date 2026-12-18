@@ -177,7 +177,10 @@ on('change', 'backupRestore', async el => {
   // qué trae antes de sustituir nada: una copia casi vacía no pisa tus datos sin que lo veas (A-09)
   const c = backupCounts(o), np = Object.keys(photos).length;
   if (!confirm(t('set.restoreAsk', {date: o.live?.backup?.date ? fdate(o.live.backup.date, 'num') : '?', ...c, ph: np, now: backupCounts(S).expenses}))) return;
-  o.sync = S.sync; // la sincronización es de este móvil: la de una copia de otro haría dos móviles iguales (A-10)
+  // la sincronización es de este móvil: la de una copia de otro haría dos móviles iguales (A-10). Sin base de envíos
+  // anteriores, el siguiente intercambio solo añade: lo que falta en la copia no se toma por borrado en el otro móvil
+  o.sync = S.sync && {...S.sync, peers: Object.fromEntries(Object.entries(S.sync.peers || {}).map(([k, p]) => [k, {...p, lastIn: null}]))};
+  await store.del(SENT);
   await store.set(PREV, {date: today(), state: S}); // si esto falla, no se restaura: no se pierde nada
   for (const [id, p] of Object.entries(photos)) await putPhoto(id, p);
   useState(keepDevice(S, o)); // la copia no lleva la clave ORS ni los mapas de este móvil: se conservan los de aquí
