@@ -18,6 +18,7 @@ import {padusUrl} from './land.js';
 import {net, POLITE_DELAY, OSRM} from './net.js';
 import {elevations, meteoElevUrl} from './elevnet.js';
 import {updateOsmFuel, updateOsmSites, overpass} from './osmnet.js';
+import {updatePrices, PRICES_URL} from './pumpprices.js';
 
 /** Salto máximo creíble del cambio de una divisa entre dos descargas (0,5 = 50 %). */
 const FX_JUMP = 0.5;
@@ -207,13 +208,14 @@ async function runUpdate(manual, done) {
   let stop = '';
   const nl = sc ? await updateLegs(sc, (i, n) => toast(t('upd.km', {i, n})), {onStop: m => { stop = m; }}) : 0;
   const nfp = sc ? await updateOsmFuel(sc) : 0;
+  const npp = sc ? await updatePrices(sc.legs.flatMap(l => [place(l.a)?.country, place(l.b)?.country])) : 0; // precio por gasolinera (D-11)
   const nsi = sc ? (await updateOsmSites(sc)).n : 0;
   const nex = await fixExpenseRates();
   const J = journal(), nt = !optIn('autoTrace') ? 0 : (await traceTrack(trackPoints(entriesOf(J.id), daysOf(J.id)), {max: AUTO_TRACE})).done; // tus puntos reales, solo si lo permites (A-18)
   S.live.lastUpdate = new Date().toISOString();
   fitAll(); // con los km reales, las rutas base sin tocar vuelven a cuadrar sus días
   await save();
-  const parts = [t('upd.fx', {n: nf}), t('upd.legs', {n: nl}), nfp && t('upd.fuel', {n: nfp}), nsi && t('upd.sites', {n: nsi}),
+  const parts = [t('upd.fx', {n: nf}), t('upd.legs', {n: nl}), nfp && t('upd.fuel', {n: nfp}), npp && t('upd.prices', {n: npp}), nsi && t('upd.sites', {n: nsi}),
     nex && t('upd.exp', {n: nex}), nt && t('upd.track', {n: nt}), stop && t('ruta.quota', {error: stop})];
   toast(t('upd.done', {list: parts.filter(Boolean).join(', ')}));
   done?.();
@@ -265,6 +267,7 @@ export async function probeAll() {
     alertsCa: () => net('alertsCa', ecccUrl([{lat: 51.05, lon: -114.07}])),
     fires: () => net('fires', firesUrl([{lat: 39.74, lon: -104.99}])),
     firesEu: () => net('firesEu', ALERT_SRC.effis.api),
+    prices: () => net('prices', `${PRICES_URL}ES.json`, {method: 'HEAD'}),
     search: () => net('search', `${NOMINATIM}search?format=jsonv2&limit=1&q=Rabat`),
     maps: () => fetch(mapsUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'maps', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? t('net.notYetMaps') : '')); return r; }),
     shade: () => fetch(reliefUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'shade', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? t('net.notYetShade') : '')); return r; }),
