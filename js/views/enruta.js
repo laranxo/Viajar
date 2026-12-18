@@ -24,7 +24,8 @@ import {emergency, retText, okText, retStatus, TIPS, TIPS_SRC} from '../retplan.
 import {limitsAhead, issueText} from '../limitsui.js';
 import {landView} from '../landui.js';
 import {readyItems, readyData, readyList, getMissing} from '../ready.js';
-import {driving, awake, startDrive, stopDrive} from '../drive.js';
+import {driving, startDrive, stopDrive} from '../drive.js';
+import {driveView, placeNow} from '../driveui.js';
 import {ALERT_SRC, ALERTS_STALE, EFFIS_DAYS, FIRE_KM, FIRE_STEPS, alertsSummary} from '../alerts.js';
 import {METEO_SRC, DUST_SRC, GUST_SRC, METEO_DAYS, WIND_HOURS, WIND_STALE, WIND_STEPS, DUST_LIMITS, meteoIcon, meteoWarnings,
   windSummary, windSide, sideName, compass, officialWarnings} from '../meteo.js';
@@ -76,7 +77,10 @@ export function view() {
   const FS = {ok: 'info', justo: '', no: 'bad'}; // clase del aviso; texto en er.fuel.*
   const engine = hasEngine(V); // en bici no hay litros, autonomía ni gasolineras
   const kmIn = W.km - kmBefore(R.legs, i), toNext = W.auto ? Math.max(0, kmBefore(R.legs, i + 1) - T.km) : L.km;
-  if (driving()) return driveView(R, T, i, kmIn, toNext, engine);
+  if (driving()) {
+    const strips = {wind: windStrip(L.A.country), alerts: alertsStrip(), limits: limitsStrip(R, i, kmIn)};
+    return driveView({R, T, i, kmIn, toNext, engine, fuel, real, L, at: placeNow(L, kmIn), strips});
+  }
   return html`<h1>${t('nav.tab.enruta')}</h1>
   <div class="card mgrid">
     ${engine ? html`<div><label for="tr_l">${t('er.litersNow')}</label><input id="tr_l" ${NUM_INPUT} data-ch="tripFuel" value="${real?.from === 'manual' && !real.used ? P.fuel : ''}" placeholder="${fmt(fuel)}"></div>` : ''}
@@ -112,22 +116,6 @@ export function view() {
     : T.maint.length || T.overdue.length ? html`<ul class="dense">${T.overdue.map(x => html`<li class="bad">${t('er.maint.over', {task: x.t.name.split(':')[0]})}</li>`)}${T.maint.map(x => html`<li>${x.inKm <= 0 ? t('er.maint.now', {task: x.t.name.split(':')[0]}) : t('er.maint.in', {km: fmt(x.inKm), task: x.t.name.split(':')[0]})}</li>`)}</ul>` : html`<p class="muted">${t('er.maint.none')}</p>`}
   ${meteoView(R, i)}
   ${st ? climateNow(st, month) : ''}`;
-}
-
-/**
- * Modo conducción (D-15): solo lo de ir al volante, en grande (siguiente parada y km que faltan, autonomía, próxima
- * gasolinera, viento, avisos y restricciones de la ruta) y los botones de avanzar tramo y salir.
- */
-function driveView(R, T, i, kmIn, toNext, engine) {
-  const L = T.leg, big = (label, value, sub = '') => html`<div><small>${label}</small><b>${value}</b>${sub ? html`<span>${sub}</span>` : ''}</div>`;
-  return html`<section class="drive" aria-label="${t('er.drive')}">
-  <div class="drive-top"><span class="small">${awake() ? t('er.drive.awake') : t('er.drive.sleep')}</span><button class="pri" data-act="driveOff">✕ ${t('er.drive.exit')}</button></div>
-  <div class="drive-next">${big(t('er.drive.next'), L.B.name, `${L.l.terrain === 'ferry' ? '⛴ ' + TERRAINS.ferry : fmt(toNext) + ' km'} · ${cname(L.B.country)}`)}</div>
-  ${engine ? html`<div class="drive-kpis fuel-${T.fuelState}">${big(t('er.drive.range'), T.range != null ? fmt(T.range) + ' km' : '—')}
-    ${big(t('er.drive.fuel'), T.fuelNext ? fmt(T.toFuel) + ' km' : '—', T.fuelNext?.name || '')}</div>` : ''}
-  ${windStrip(L.A.country)}${alertsStrip()}${limitsStrip(R, i, kmIn)}
-  <div class="drive-btns"><button data-act="tripMove" data-d="-1" ${i ? '' : 'disabled'}>◀ ${t('er.prev')}</button><button class="pri" data-act="tripMove" data-d="1" ${i < R.legs.length - 1 ? '' : 'disabled'}>${t('er.arrived')} ▶</button></div>
-  </section>`;
 }
 
 /** Al salir de En ruta, fuera el modo conducción (y la pantalla vuelve a apagarse sola). */

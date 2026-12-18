@@ -8,11 +8,20 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.222.0 · 2026-12-18
+## 2.223.0 · 2026-12-18
 - Diario más ágil con viajes largos: enseña los 100 días más recientes y «Ver más» los siguientes, como Gastos. (PR 153)
 - Las pantallas con muchos bloques (Panel, Presupuesto, Escenarios…) calculan la ruta una vez por pintado en vez de una por bloque. (PR 153)
 - El comprobador de conexiones de Ajustes vuelve a probar las alturas de Open-Meteo. (PR 153)
 - El histórico de cambios de datos guarda los 500 últimos (antes crecía sin límite). (PR 153)
+
+## 2.222.0 · 2026-12-18
+- 🚐 Modo conducción a tu medida: en Ajustes › «Modo conducción: datos» eliges qué datos salen y en qué orden (⚙ lo abre desde el propio modo). (PR 154)
+- Llegada con luz: hora estimada de llegada a la siguiente parada, horas de luz que quedan y aviso si llegas de noche, con la última parada a la que llegas con luz. (PR 154)
+- Litros que quedan (desde el último lleno o lo apuntado, con el consumo de cada terreno), autonomía, próxima gasolinera y la última a la que llegas sin tocar la reserva. (PR 154)
+- Próxima frontera con los trámites que faltan, próximo puerto o bajada fuerte con su desnivel y su %, y velocidad, rumbo y altitud del GPS. (PR 154)
+- Límites de velocidad del país para tu tipo de vehículo, con su fuente oficial (Comisión Europea en la UE y Suiza, GOV.UK en el Reino Unido); donde no hay fuente oficial lo dice. (PR 154)
+- Botón grande para llamar a emergencias del país y, si los quieres, siguiente sitio para dormir, punto de agua, hora local con el cambio de hora de la próxima frontera y «Enviar mi posición». (PR 154)
+
 ## 2.221.0 · 2026-12-18
 - 📋 La ayuda se lee mejor: en el «?» de cada bloque, la ayuda de cada pantalla, la Ayuda completa, la Guía y las notas largas (aviso de datos, privacidad, sincronizar, perfiles, mapas, combustible…), los textos largos van en viñetas, una idea por línea, en los 5 idiomas. (PR 152)
 
