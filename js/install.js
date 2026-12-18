@@ -30,6 +30,24 @@ export async function promptInstall() {
   return outcome;
 }
 
+/* ---------- Lista sin conexión ---------- */
+let offline = null;
+/** Lo que dijo el service worker de la copia sin conexión: {v, missing} (missing 0 = lista), o null si aún no se sabe. */
+export const offlineState = () => offline;
+/** Pregunta al service worker que funciona si tiene guardados todos los archivos de su versión (A-13). */
+export async function checkOffline() {
+  const sw = navigator.serviceWorker?.controller;
+  if (!sw) return null;
+  offline = await new Promise(res => {
+    const ch = new MessageChannel();
+    ch.port1.onmessage = e => res(e.data || null);
+    sw.postMessage('offline', [ch.port2]);
+    setTimeout(() => res(null), 3000);
+  });
+  notify();
+  return offline;
+}
+
 /* ---------- Actualizaciones ---------- */
 let reg = null, waiting = null, newVersion = '', later = false, lastCheck = 0;
 const CHECK_EVERY = 3600e3; // al volver a la app o recuperar la conexión, como mucho una vez por hora
@@ -107,7 +125,8 @@ export function initInstall() {
   // Cambio de versión aceptado (aquí o en otra ventana de la app): recargar para no mezclar archivos viejos y nuevos.
   // La primera instalación también cambia de controlador (de ninguno a sw.js) y esa no recarga.
   const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) location.reload(); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) location.reload(); else checkOffline(); });
+  navigator.serviceWorker.ready.then(() => checkOffline()).catch(() => {}); // «✓ Lista sin conexión» en Ajustes
   navigator.serviceWorker.register('sw.js', {scope: './'}).then(r => { lastCheck = Date.now(); watch(r); }).catch(() => {});
   addEventListener('online', quietCheck);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') quietCheck(); });

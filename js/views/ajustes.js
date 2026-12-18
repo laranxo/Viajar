@@ -14,7 +14,7 @@ import {today, toast, download, shareFile, fmt, fdate, curName, regionName, list
 import * as store from '../store.js';
 import {errorLog, clearErrors} from '../errors.js';
 import {STATE_VERSION, versionOf} from '../migrate.js';
-import {VERSION, isInstalled, isIOS, canInstall, promptInstall, checkUpdate, updateReady, pendingVersion, applyUpdate} from '../install.js';
+import {VERSION, isInstalled, isIOS, canInstall, promptInstall, checkUpdate, updateReady, pendingVersion, applyUpdate, offlineState} from '../install.js';
 import {photosOf, putPhoto, photoItems} from '../photos.js';
 import {profiles, activeProfile, profName, switchTo, create, rename, removeActive, keepDevice, records, PREV} from '../profiles.js';
 import {t, labels, translateDom, LANGS, chosenLang, chooseLang, systemLang} from '../i18n.js';
@@ -99,7 +99,7 @@ export function view() {
   ${supportCard()}
   ${adminCard()}
   <h2 id="acerca">${t('set.about')} ${hq('ajustes.acerca')}</h2>
-  <div class="card"><p>${APP_NAME} <b>${VERSION}</b>${updateReady() ? th('set.newVer', {v: html`<b>${pendingVersion() || t('set.ready')}</b>`}) : ''}.</p>
+  <div class="card"><p>${APP_NAME} <b>${VERSION}</b>${updateReady() ? th('set.newVer', {v: html`<b>${pendingVersion() || t('set.ready')}</b>`}) : ''}.</p>${offlineLine()}
     <div class="row">${updateReady() ? html`<button class="pri" data-act="appUpdate">${t('set.appUpdate')}</button>` : ''}<button data-act="appCheck">${t('set.appCheck')}</button><button data-act="appNews">${t('news.title')}</button></div>
     <p class="small" id="aviso">${t('app.notice')}</p>
     <p class="small muted">${t('set.aboutNote')}</p>
@@ -127,6 +127,12 @@ on('change', 'lang', async el => { await chooseLang(el.value); translateDom(); r
 on('click', 'theme', el => { setTheme(el.dataset.v); render(); });
 on('click', 'install', async () => { if (await promptInstall() === 'accepted') toast(t('set.installing')); });
 
+/** «✓ Lista sin conexión (vX)» o cuántos archivos le faltan por guardar (A-13); nada mientras no se sabe. */
+function offlineLine() {
+  const o = offlineState();
+  if (!o) return '';
+  return o.missing ? html`<p class="warn">${t('set.offMissing', {n: o.missing, v: o.v})}</p>` : html`<p class="small"><span class="st st-confirmado">${t('set.offReady', {v: o.v})}</span></p>`;
+}
 on('click', 'appNews', () => openChangelog({upTo: VERSION}));
 
 /** Resultado de «Buscar actualizaciones» que se avisa con un mensaje (con versión nueva sale el aviso «¿Actualizar?»). */

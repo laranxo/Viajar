@@ -1803,6 +1803,8 @@
   "set.bad.file": "The file is not a valid backup: {why}.",
   "set.bad.unreadable": "it cannot be read",
   "set.restored": "Backup restored. What was there before can be recovered with “Undo”.",
+  "set.offReady": "✓ Ready to use offline (v{v})",
+  "set.offMissing": "{n} files of version {v} are not saved on the phone yet: it might not open offline. Open it for a moment with a good connection and check here again.",
   "set.restoreAsk": "Backup from {date}: {expenses} entries, {days} journal days, {scen} scenarios and {ph} photos. It replaces what you have now in this profile ({now} entries); you can undo it once afterwards. Restore?",
   "set.restoredPh": {
     "one": "Backup restored with {n} photo. What was there before can be recovered with “Undo”.",

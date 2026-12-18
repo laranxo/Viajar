@@ -1803,6 +1803,8 @@
   "set.bad.file": "Die Datei ist keine gültige Sicherung: {why}.",
   "set.bad.unreadable": "kann nicht gelesen werden",
   "set.restored": "Sicherung wiederhergestellt. Der vorherige Stand lässt sich mit „Rückgängig“ zurückholen.",
+  "set.offReady": "✓ Bereit für die Nutzung ohne Verbindung (v{v})",
+  "set.offMissing": "{n} Dateien der Version {v} sind noch nicht auf dem Handy gespeichert: ohne Verbindung öffnet sie sich vielleicht nicht. Öffne sie kurz mit guter Verbindung und schau hier noch einmal nach.",
   "set.restoreAsk": "Sicherung vom {date}: {expenses} Einträge, {days} Tagebuchtage, {scen} Szenarien und {ph} Fotos. Sie ersetzt, was du jetzt in diesem Profil hast ({now} Einträge); du kannst es danach einmal rückgängig machen. Wiederherstellen?",
   "set.restoredPh": {
     "one": "Sicherung mit {n} Foto wiederhergestellt. Der vorherige Stand lässt sich mit „Rückgängig“ zurückholen.",

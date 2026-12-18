@@ -1803,6 +1803,8 @@
   "set.bad.file": "Il file non è un backup valido: {why}.",
   "set.bad.unreadable": "non si può leggere",
   "set.restored": "Backup ripristinato. Quello di prima si può recuperare con «Annulla».",
+  "set.offReady": "✓ Pronta per l’uso offline (v{v})",
+  "set.offMissing": "Mancano {n} file della versione {v} da salvare sul telefono: offline potrebbe non aprirsi. Aprila un momento con una buona connessione e ricontrolla qui.",
   "set.restoreAsk": "Backup del {date}: {expenses} voci, {days} giorni di diario, {scen} scenari e {ph} foto. Sostituisce quello che hai ora in questo profilo ({now} voci); dopo potrai annullare una volta. Ripristinare?",
   "set.restoredPh": {
     "one": "Backup ripristinato con {n} foto. Quello di prima si può recuperare con «Annulla».",

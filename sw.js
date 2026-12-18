@@ -13,6 +13,9 @@ self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.a
 self.addEventListener('message', e => {
   if (e.data === 'skipWaiting') self.skipWaiting(); // el usuario aceptó la actualización
   else if (e.data === 'version') e.ports[0]?.postMessage(VERSION);
+  // ¿Está guardado todo para abrirla sin conexión? (Ajustes: «✓ Lista sin conexión»; A-13)
+  else if (e.data === 'offline') e.waitUntil(caches.open(C).then(c => Promise.all(CORE.map(u => c.match(u, {ignoreSearch: true}))))
+    .then(r => e.ports[0]?.postMessage({v: VERSION, missing: r.filter(x => !x).length})));
 });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== 'xeito-offline-v1' && x !== 'xeito-maps-v1').map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 // copia guardada marcada con x-sw-cache, para que la app sepa que no vino de la red (comprobador de conexiones)

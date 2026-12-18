@@ -1584,6 +1584,8 @@ try {
       const v = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8')).version;
       assert.equal(await swVersion(), v);
       assert.ok(await p.locator('#upd').isHidden(), 'la primera instalación no pregunta');
+      // Ajustes dice que está lista sin conexión, con su versión (A-13)
+      await p.waitForFunction(v => document.querySelector('main').textContent.includes(`Lista para usar sin conexión (v${v})`), v, {timeout: 10000});
       // sin versión nueva
       await check();
       await p.waitForFunction(() => /última versión/.test(document.querySelector('#toast').textContent), null, {timeout: 10000});
