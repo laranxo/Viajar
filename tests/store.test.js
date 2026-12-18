@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 
 // IndexedDB mínimo en memoria. fail.read = n hace fallar las n lecturas siguientes; fail.tx = n, las n
 // transacciones siguientes (como una conexión que Safari cerró). opens cuenta las conexiones abiertas.
-const data = new Map(), fail = {read: 0, tx: 0};
+const data = new Map(), fail = {read: 0, tx: 0, open: 0};
 let opens = 0;
 const later = fn => setTimeout(fn, 0);
 function conn() {
@@ -22,7 +22,7 @@ function conn() {
     }
   };
 }
-globalThis.indexedDB = {open() { opens++; const q = {}; later(() => { q.result = Object.assign(conn(), {createObjectStore() {}}); q.onupgradeneeded?.(); q.onsuccess?.(); }); return q; }};
+globalThis.indexedDB = {open() { opens++; const q = {}; later(() => { if (fail.open > 0) { fail.open--; q.error = new Error('no abre'); return q.onerror?.(); } q.result = Object.assign(conn(), {createObjectStore() {}}); q.onupgradeneeded?.(); q.onsuccess?.(); }); return q; }};
 
 const {fresh, entry} = await import('./helpers.mjs');
 const store = await import('../js/store.js');
@@ -67,10 +67,25 @@ test('al abrir la app, un fallo de lectura NO arranca vacía ni guarda encima de
   assert.equal(await M.save(), true);
 });
 
-test('lo que quedó en localStorage (IndexedDB no abrió en otra sesión) es lo más reciente: se lee y se pasa a IndexedDB', async () => {
-  await store.set('k', 'viejo');
-  localStorage.setItem('xo.k', JSON.stringify('nuevo'));
-  assert.equal(await store.get('k'), 'nuevo');
-  assert.equal(data.get('k'), 'nuevo');
-  assert.equal(localStorage.getItem('xo.k'), null);
+test('si IndexedDB no abre, ni se lee ni se guarda en otro sitio: se rechaza (lo de verdad sigue en IndexedDB)', async () => {
+  await store.set('k', 'bueno');
+  // conexión perdida y la nueva no abre (dos veces: también el reintento)
+  fail.tx = 1; fail.open = 2;
+  await assert.rejects(store.get('k'));
+  fail.tx = 1; fail.open = 2;
+  await assert.rejects(store.set('k', 'vacío'));
+  assert.equal(localStorage.getItem('xo.k'), null, 'nada en localStorage');
+  assert.equal(await store.get('k'), 'bueno', 'el fallo no se recuerda: ya abre y está todo');
+});
+
+test('localStorage solo se usa si IndexedDB no tiene la clave (resto de un navegador sin IndexedDB); si la tiene, manda IndexedDB', async () => {
+  await store.set('k', 'actual');
+  localStorage.setItem('xo.k', JSON.stringify('resto antiguo'));
+  assert.equal(await store.get('k'), 'actual');
+  await store.del('k');
+  assert.equal(await store.get('k'), null, 'lo borrado no reaparece desde localStorage');
+  localStorage.setItem('xo.solo', JSON.stringify('de antes'));
+  assert.equal(await store.get('solo'), 'de antes');
+  assert.equal(data.get('solo'), 'de antes', 'pasado a IndexedDB');
+  assert.equal(localStorage.getItem('xo.solo'), null);
 });

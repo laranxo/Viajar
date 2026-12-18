@@ -11,7 +11,7 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.204.0 · 2026-12-18
 - Tus datos, más a salvo: si al abrir la app el móvil no deja leerlos (un fallo puntual del almacenamiento, sobre todo en iPhone al volver de segundo plano), la app ya no arranca vacía ni guarda encima de ellos: avisa y ofrece «Reintentar». Antes, un solo fallo de lectura podía borrar todo. (PR 135)
 - Si el iPhone cierra la conexión con el almacenamiento mientras la app está en segundo plano, la app abre otra sola y guarda igual, sin el aviso «No se ha guardado». (PR 135)
-- Lo que se guardó sin la base de datos del navegador (si un día no abrió) se recupera la próxima vez que abra. (PR 135)
+- Si la base de datos del navegador no abre, la app ya no guarda en otro sitio a escondidas (lo que luego podía sustituir a tus datos de verdad): lo dice y espera a que abra. (PR 135)
 - «Mi viaje» y los demás nombres de serie salen ya en tu idioma al crear el primer diario. (PR 135)
 
 ## 2.203.0 · 2026-12-18

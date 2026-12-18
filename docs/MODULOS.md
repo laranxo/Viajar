@@ -32,7 +32,7 @@ aquí** en su grupo.
 | `js/model.js` | `DB` (base + ediciones del usuario) y `S` (estado), carga y guardado, consultas (`datum`, `val`, `place`, `scn`, `fxRate`…) y registro de los datos usados. |
 | `js/migrate.js` | `STATE_VERSION` y migraciones del estado guardado. |
 | `js/valid.js` | Reglas de los campos numéricos (sin DOM) y reparación de valores imposibles. |
-| `js/store.js` | IndexedDB con respaldo en localStorage; los fallos al guardar no se callan, un fallo al leer rechaza (nunca es «no hay datos») y la conexión perdida se reabre. |
+| `js/store.js` | IndexedDB (localStorage solo sin IndexedDB); los fallos al guardar no se callan, un fallo al leer o al abrir rechaza (nunca es «no hay datos») y la conexión perdida se reabre. |
 | `js/profiles.js` | Varios perfiles (juegos de datos completos) en el mismo móvil. |
 | `js/sync.js` | Sincronizar un perfil entre móviles por archivo, con fusión a tres bandas (sin DOM). |
 | `js/photos.js` | Fotos de tickets y documentos, reducidas y guardadas en binario aparte del estado. |
