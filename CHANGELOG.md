@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.195.0 · 2026-12-17
+- Ruta › Restricciones para tu vehículo, en todos los países: «🔎 Comprobar la ruta» busca en OpenStreetMap, en las calles y pistas por las que pasa la ruta, gálibos de puentes y túneles, anchos, largos y pesos máximos, prohibido a camiones o a vehículos de motor y pistas solo 4x4, y dice cuáles no valen para tu vehículo (o el más grande del convoy), con el tramo y el km. En ruta avisa en rojo de lo que viene en los próximos 150 km. Si cambias de vehículo no hay que volver a comprobar. (PR 122)
+
 ## 2.194.0 · 2026-12-17
 - Tres países nuevos: Reino Unido, Suiza y Austria, con sus datos y fuentes (combustible, ETA y pasaporte para el Reino Unido, aduana, seguro, viñetas, peajes, zonas de bajas emisiones de Londres, comida, camping, seguridad del MAEC, teléfonos de emergencia y talleres Iveco), pasos de frontera, mapa ligero sin conexión y mapas detallados y relieve por zonas. (PR 124)
 - Ferris al Reino Unido desde Santander, Bilbao, Caen y Calais, y el tren por el túnel del canal (LeShuttle, que lleva autocaravanas de hasta 4,2 m y 25 t). Dos rutas base nuevas: Reino Unido de Portsmouth a las Highlands, y Suiza y Austria de Barcelona a Viena. (PR 124)

@@ -2,7 +2,7 @@
 import {S, place, loadDB, save, scn, currencies, journal, allPlaces, cname} from './model.js';
 import {entriesOf, daysOf} from './journal.js';
 import {legKey, legLine, cachedRoute, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
-import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, BOXES_PER_QUERY, SITE_CORRIDOR, SITE_MAX_DAYS, SITES_SOURCE, SITES_FORMAT} from './sites.js';
+import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, BOXES_PER_QUERY, SITE_CORRIDOR, SITE_MAX_DAYS, SITES_SOURCE, SITES_FORMAT, routeKey} from './sites.js';
 import {today, toast, sleep, thin} from './util.js';
 import {t, getLang} from './i18n.js';
 import {tracked, logNet} from './netlog.js';
@@ -12,6 +12,7 @@ import {routeProfile, shopKind, SHOP_LABELS} from './vehicles.js';
 import {sampleLine, needsRelief, stepFor, TERRAIN, tileOf, terrarium} from './relief.js';
 import {meteoUrl, parseMeteo, windUrl, dustUrl, parseWind, METEO_DAYS} from './meteo.js';
 import {ALERT_SRC, inNorthAmerica, nwsPoint, nwsUrl, ecccUrl, firesUrl, parseNws, parseEccc, parseFires, parseEffis, mergeAlerts} from './alerts.js';
+import {limitsQuery, parseLimits, NODES_PER_QUERY, LIMITS_FORMAT, LIMITS_SOURCE} from './limits.js';
 
 const net = (key, url, opts) => tracked(S.live, key, url, opts);
 
@@ -356,6 +357,47 @@ async function fetchSites(sc, {force = false} = {}) {
   return {n: items.length};
 }
 
+/** Nodos de OpenStreetMap por los que pasa la ruta de a a b según OSRM (annotations=nodes), en orden. */
+async function osrmNodes(a, b) {
+  const r = await net('limits', `${OSRM}${a.lon},${a.lat};${b.lon},${b.lat}?overview=false&annotations=nodes`);
+  if (!r.ok) throw new Error('OSRM ' + r.status); // i18n: no (marca)
+  return (await r.json()).routes?.[0]?.legs?.flatMap(l => l.annotation?.nodes || []) || [];
+}
+/** Progreso de la comprobación de restricciones en marcha ({i, total}) o null. */
+export const limitsProgress = {now: null, listeners: new Set()};
+let limitsRun = null;
+/**
+ * Comprueba las restricciones de la ruta (js/limits.js): por cada tramo, los nodos de OSRM y las vías con restricción
+ * de Overpass. Cada tramo queda guardado al llegar; si se corta, la siguiente vez sigue por donde iba.
+ * Devuelve {n (vías con alguna restricción), error}.
+ */
+export function updateLimits(sc) {
+  return (limitsRun ??= fetchLimits(sc).finally(() => { limitsRun = null; limitsProgress.now = null; limitsProgress.listeners.forEach(f => f()); }));
+}
+async function fetchLimits(sc) {
+  const legs = sc?.legs.filter(l => l.terrain !== 'ferry' && place(l.a) && place(l.b)) || [];
+  const key = routeKey(sc?.legs || [], S.live.osrm), old = S.live.limits;
+  const keep = old?.key === key && old.fmt === LIMITS_FORMAT ? old.legs : {};
+  S.live.limits = {key, fmt: LIMITS_FORMAT, date: today(), ...LIMITS_SOURCE, legs: keep, total: legs.length};
+  const todo = legs.filter(l => !keep[legKey(l)]);
+  for (const [i, l] of todo.entries()) {
+    limitsProgress.now = {i: legs.length - todo.length + i + 1, total: legs.length}; limitsProgress.listeners.forEach(f => f());
+    if (i) await sleep(POLITE_DELAY);
+    let ids;
+    try { ids = await osrmNodes(place(l.a), place(l.b)); } catch (e) { return {n: countLimits(), error: e.message}; }
+    const ways = new Map();
+    for (let k = 0; k < ids.length; k += NODES_PER_QUERY - 1) { // con un nodo de solape: no se pierde la vía entre dos trozos
+      const {json, error} = await overpass('limits', limitsQuery(ids.slice(k, k + NODES_PER_QUERY)));
+      if (!json) return {n: countLimits(), error};
+      parseLimits(json, ids).forEach(w => ways.set(w.id, w));
+    }
+    S.live.limits.legs[legKey(l)] = [...ways.values()].sort((a, b) => a.at - b.at);
+    await save();
+  }
+  return {n: countLimits()};
+}
+const countLimits = () => Object.values(S.live.limits?.legs || {}).reduce((n, w) => n + w.length, 0);
+
 /** Pide a la vez el tiempo y el polvo; el polvo es un extra: si falla, el tiempo vale igual. null si el tiempo no llegó. */
 async function weather(pts, url, dust, parse) {
   if (!pts.length) return null;
@@ -500,7 +542,7 @@ export async function probeAll() {
     fxday: () => net('fxday', `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json`),
     km: () => net('km', `${OSRM}-5.60,35.89;-5.50,35.78?overview=false`),
     // Overpass: la consulta más pequeña posible, por los mismos servidores y en el mismo orden que las descargas de verdad
-    fuel: () => overpassProbe('fuel'), shops: () => overpassProbe('shops'), sites: () => overpassProbe('sites'),
+    fuel: () => overpassProbe('fuel'), shops: () => overpassProbe('shops'), sites: () => overpassProbe('sites'), limits: () => overpassProbe('limits'),
     meteo: () => net('meteo', windUrl([{lat: 35.78, lon: -5.81}])),
     relief: () => net('relief', ELEVATION[0].url([{lat: 35.78, lon: -5.81}])),
     reliefAlt: () => { const T = tileOf({lat: 35.78, lon: -5.81}); return net('reliefAlt', TERRAIN.url(TERRAIN.z, T.x, T.y)); },

@@ -1165,6 +1165,35 @@ try {
     assert.match(await page.textContent('main'), /\d km\b/);
   });
 
+  await ok('restricciones para tu vehículo: Ruta comprueba tramo a tramo (OSRM + Overpass), avisa del gálibo bajo para el camión, no para un coche, y En ruta lo anuncia', async () => {
+    let osrm = 0, ovp = 0;
+    await page.route(/router\.project-osrm\.org\/.*annotations=nodes/, r => { osrm++; return r.fulfill({contentType: 'application/json', body: JSON.stringify({routes: [{legs: [{annotation: {nodes: [1, 2, 3, 4, 5, 6]}}]}]})}); });
+    await page.route(/\/api\/interpreter$/, r => { if (!/way\(bn\)/.test(decodeURIComponent(r.request().postData() || ''))) return r.fulfill({contentType: 'application/json', body: '{"elements":[]}'}); ovp++; return r.fulfill({contentType: 'application/json', body: JSON.stringify({elements: [
+      {type: 'way', id: 77, nodes: [2, 3], tags: {maxheight: '3.2', name: 'Puente del tren'}, geometry: [{lat: 36.1, lon: -5.4}, {lat: 36.11, lon: -5.41}]},
+      {type: 'way', id: 78, nodes: [9, 4], tags: {hgv: 'no'}, geometry: [{lat: 36.1, lon: -5.4}, {lat: 36.11, lon: -5.41}]}]})}); });
+    await go('ruta');
+    assert.match(await page.textContent('main'), /Se compara con tu vehículo .*3,5 m de alto/);
+    await page.click('[data-act=limitsGet]');
+    await page.waitForFunction(() => /restricciones para tu vehículo en la ruta/.test(document.querySelector('#toast').textContent), null, {timeout: 15000});
+    await page.waitForTimeout(300);
+    const main = await page.textContent('main');
+    assert.match(main, /↕️ gálibo 3,2 m \(tú 3,5 m\) — Puente del tren, .+ → .+, km \d+ · OSM/);
+    assert.doesNotMatch(main, /prohibido a camiones/, 'la vía que solo cruza la ruta no cuenta');
+    assert.match(main, /\d+ de \d+ tramos comprobados/);
+    assert.ok(osrm > 0 && ovp === osrm, 'una consulta de Overpass por tramo');
+    const before = ovp;
+    assert.ok(await page.locator('main [data-hq="ruta.restricciones"]').count() === 1);
+    await go('enruta');
+    assert.match(await page.locator('main .warn.bad', {hasText: 'para tu vehículo'}).textContent(), /A \d+ km, para tu vehículo: ↕️ gálibo 3,2 m/);
+    // otro vehículo: se compara sin descargar de nuevo
+    await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.vehicle.height = 2; await e.commit(); });
+    await go('ruta');
+    assert.match(await page.textContent('main'), /Nada en la ruta prohibido o limitado/);
+    assert.equal(ovp, before, 'sin consultas nuevas');
+    await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.vehicle.height = 3.5; delete m.S.live.limits; await e.commit(); });
+    await page.unroute(/router\.project-osrm\.org\/.*annotations=nodes/); await page.unroute(/\/api\/interpreter$/);
+  });
+
   await ok('plan de regreso: se manda con zona, matrícula, posición y hora; cuenta las horas y «Estoy bien» lo cierra', async () => {
     await go('enruta');
     await page.evaluate(() => { navigator.share = async d => { window.__ret = d.text; }; navigator.geolocation.getCurrentPosition = ok => ok({coords: {latitude: 31.1, longitude: -4.01}}); });
@@ -1190,7 +1219,7 @@ try {
     assert.match(await page.textContent('main'), /Plan enviado: cobertura antes de .*\(faltan 5 h\)/);
     assert.ok(await page.locator('main [data-hq="enruta.regreso"]').count() === 1);
     await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.ret.due = '2020-01-01T10:00'; await e.commit(); });
-    assert.match(await page.textContent('main .warn.bad'), /Pasó la hora de tu plan/, 'plan vencido en rojo');
+    assert.ok(await page.locator('main .warn.bad', {hasText: 'Pasó la hora de tu plan'}).count() === 1, 'plan vencido en rojo');
     await page.click('[data-act=retOk]'); await page.waitForTimeout(400);
     assert.match(await page.evaluate(() => window.__ret), /Ya tengo cobertura, todo bien\. 31\.1, -4\.01/);
     assert.doesNotMatch(await page.textContent('main'), /Plan enviado/);

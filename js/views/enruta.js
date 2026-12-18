@@ -21,6 +21,7 @@ import {sitesAhead, SITE_CATS} from '../sites.js';
 import {sitesOnRoute, siteFilters, siteRow, siteCats, siteKm, allSites, favAlerts} from '../sitesui.js';
 import {updateMeteo, updateWind, updateAlerts} from '../online.js';
 import {emergency, retText, okText, retStatus, TIPS, TIPS_SRC} from '../retplan.js';
+import {limitsAhead, issueText} from '../limitsui.js';
 import {ALERT_SRC, ALERTS_STALE, EFFIS_DAYS, FIRE_KM, FIRE_STEPS, alertsSummary} from '../alerts.js';
 import {METEO_SRC, DUST_SRC, GUST_SRC, METEO_DAYS, WIND_HOURS, WIND_STALE, WIND_STEPS, DUST_LIMITS, meteoIcon, meteoWarnings,
   windSummary, windSide, sideName, compass, officialWarnings} from '../meteo.js';
@@ -79,6 +80,7 @@ export function view() {
   ${alertsStrip()}
   ${odoNote(R, W)}
   ${favAlerts(R.legs, i, W.km - kmBefore(R.legs, i))}
+  ${limitsStrip(R, i, W.km - kmBefore(R.legs, i))}
   <div class="kpis">
     ${kpi(fmt(T.km) + ' km', t('er.done', {km: fmt(T.left)}))}
     ${engine ? kpi(T.range != null ? fmt(T.range) + ' km' : '—', t('er.range', {l: fmt(fuel)})) : ''}
@@ -149,6 +151,14 @@ function windStrip(cc) {
  * Avisos oficiales e incendios (solo en EE. UU. y Canadá): una línea con lo peor por delante y, plegada, la lista entera.
  * Fuera de Norteamérica no sale nada.
  */
+/** Lo que no vale para tu vehículo en los próximos 150 km (Ruta › Restricciones), en rojo. */
+function limitsStrip(R, i, kmIn) {
+  const list = limitsAhead(R, i, kmIn);
+  if (!list.length) return '';
+  const [x, ...rest] = list, cls = list.some(y => y.issues.some(k => k.lvl > 1)) ? 'bad' : '';
+  return html`<div class="warn ${cls} small"><b>${t('lim.ahead', {km: fmt(x.ahead)})}</b> ${x.issues.map(issueText).join(' · ')}${x.name ? ` — ${x.name}` : ''}${rest.length ? ` · ${t('al.more', {n: rest.length})}` : ''} · <a href="#ruta">${t('lim.title')}</a> ${hq('ruta.restricciones')}</div>`;
+}
+
 function alertsStrip() {
   const A = S.live.alerts;
   if (!A) return '';

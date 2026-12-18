@@ -13,6 +13,7 @@ import {stages} from '../stages.js';
 import {rememberLegs} from '../route.js';
 import {askForum} from '../forum.js';
 import {sitesOnRoute, allSites} from '../sitesui.js';
+import {limitsView} from '../limitsui.js';
 import {SITE_CATS, siteName} from '../sites.js';
 import {nightMix} from '../vehicles.js';
 import {profileSvg} from '../mapsvg.js';
@@ -111,6 +112,7 @@ export function view() {
   ${routeBar(sc)}
   ${stopsList(sc)}
   ${reliefView(R)}
+  ${limitsView(R)}
   ${stagesView(R)}
   <h2>${t('ruta.days')} ${hq('ruta.dias')}</h2>
   <div class="row">${R.visited.map(c => html`<div><label for="d_${c}">${cname(c)}</label><input type="number" id="d_${c}" data-c="${c}" data-ch="days" value="${sc.days[c] || 0}"></div>`)}</div>

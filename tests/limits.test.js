@@ -1,0 +1,57 @@
+// Restricciones de la ruta para el vehículo (js/limits.js). Ejecutar: npm test
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {limitsQuery, parseLimits, wayIssues, routeLimits, osmKg, LIMIT_KEYS} from '../js/limits.js';
+
+const XEITO = {type: 'camion', height: 3.5, width: 2.5, length: 7.5, mma: 10000, weight: 9000};
+const COCHE = {type: 'coche', height: 1.5, width: 1.8, length: 4.5, mma: 1900};
+
+test('consulta: los nodos de la ruta y las vías con restricción que pasan por ellos, con sus nodos y coordenadas', () => {
+  const q = limitsQuery([11, 12, 13]);
+  assert.match(q, /node\(id:11,12,13\);way\(bn\)\[~"\^\(maxheight\|/);
+  assert.match(q, /4wd_only\)\$"~"\."\];out body geom;$/);
+  assert.ok(LIMIT_KEYS.includes('hgv') && LIMIT_KEYS.includes('maxweight'));
+});
+
+test('pesos de OpenStreetMap en kg', () => {
+  assert.equal(osmKg('7.5'), 7500); assert.equal(osmKg('7,5 t'), 7500); assert.equal(osmKg('12000 kg'), 12000);
+  assert.equal(osmKg('10 st'), 9072); assert.equal(osmKg('20000 lbs'), 9072); assert.equal(osmKg('none'), null); assert.equal(osmKg(''), null);
+});
+
+test('solo las vías por las que va la ruta (dos nodos seguidos), no las que la cruzan, en orden y con su posición', () => {
+  const route = [1, 2, 3, 4, 5];
+  const json = {elements: [
+    {type: 'way', id: 100, nodes: [9, 4, 3], tags: {maxheight: '3.2', name: 'Puente', highway: 'primary'}, geometry: [{lat: 1, lon: 1}, {lat: 40.123456, lon: -3.5}, {lat: 3, lon: 3}]},
+    {type: 'way', id: 200, nodes: [8, 2, 7], tags: {hgv: 'no'}, geometry: [{}, {}, {}]}, // cruza en el nodo 2: no cuenta
+    {type: 'node', id: 3}]};
+  const w = parseLimits(json, route);
+  assert.equal(w.length, 1);
+  assert.deepEqual(w[0], {id: 100, tags: {maxheight: '3.2', name: 'Puente'}, at: 0.5, lat: 3, lon: 3});
+  assert.deepEqual(parseLimits({}, route), []);
+});
+
+test('qué no vale para cada vehículo: medidas, peso, camiones, motor y 4x4', () => {
+  assert.deepEqual(wayIssues({maxheight: '3.2'}, XEITO), [{kind: 'height', limit: 3.2, mine: 3.5, lvl: 2}]);
+  assert.deepEqual(wayIssues({maxheight: '3.2'}, COCHE), []);
+  assert.deepEqual(wayIssues({maxheight: "11'6\""}, XEITO), [], '3,5 m de gálibo en pies: pasa');
+  assert.equal(wayIssues({'maxheight:physical': '3.0', maxheight: 'default'}, XEITO)[0].limit, 3);
+  assert.deepEqual(wayIssues({maxweight: '7.5'}, XEITO), [{kind: 'weight', limit: 7500, mine: 9000, lvl: 2}], 'con el peso en orden de marcha');
+  assert.equal(wayIssues({maxweight: '7.5'}, {...XEITO, weight: null})[0].mine, 10000, 'sin él, la MMA');
+  assert.deepEqual(wayIssues({maxwidth: '2.2', maxlength: '6'}, XEITO).map(x => x.kind), ['width', 'length']);
+  assert.deepEqual(wayIssues({hgv: 'no'}, XEITO), [{kind: 'hgv', lvl: 2}]);
+  assert.deepEqual(wayIssues({hgv: 'destination'}, XEITO), [{kind: 'hgv', lvl: 1}]);
+  assert.deepEqual(wayIssues({hgv: 'no'}, COCHE), []);
+  assert.deepEqual(wayIssues({motor_vehicle: 'forestry'}, COCHE), [{kind: 'motor', lvl: 2}]);
+  assert.deepEqual(wayIssues({motor_vehicle: 'no'}, {type: 'bici'}), [], 'la bici no es de motor');
+  assert.deepEqual(wayIssues({'4wd_only': 'yes'}, COCHE), [{kind: '4wd', lvl: 2}]);
+  assert.deepEqual(wayIssues({'4wd_only': 'recommended'}, COCHE), [{kind: '4wd', lvl: 1}]);
+  assert.deepEqual(wayIssues({'4wd_only': 'yes'}, XEITO), [], 'el camión es 4x4');
+});
+
+test('restricciones de la ruta: tramo, km desde su inicio y nombre', () => {
+  const legs = [{l: {a: 'A', b: 'B'}, km: 200}, {l: {a: 'B', b: 'C'}, km: 100}];
+  const saved = {'B>C': [{id: 5, tags: {maxheight: '3.0', ref: 'N-340'}, at: 0.25, lat: 1, lon: 2}, {id: 6, tags: {maxheight: '4'}, at: 0.5, lat: 1, lon: 2}]};
+  assert.deepEqual(routeLimits(legs, saved, XEITO, l => `${l.a}>${l.b}`), [{i: 1, km: 25, lat: 1, lon: 2, id: 5, name: 'N-340', issues: [{kind: 'height', limit: 3, mine: 3.5, lvl: 2}]}]);
+  assert.deepEqual(routeLimits(legs, saved, COCHE, l => `${l.a}>${l.b}`), []);
+  assert.deepEqual(routeLimits(legs, undefined, XEITO, l => l.a), []);
+});
