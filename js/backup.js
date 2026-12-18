@@ -43,8 +43,17 @@ export function markBackup() { S.live.backup = stamp(); return commit(); }
 
 /** Estado para la copia de seguridad: sin la clave de OpenRouteService, que es personal y no debe ir en un archivo. */
 export function backupJson(extra) {
-  return JSON.stringify({...S, settings: {...S.settings, orsKey: ''}, live: {...S.live, backup: stamp()}, ...extra}, null, extra ? 0 : 1);
+  const {sync, ...rest} = S; // sin la identidad de sincronización de este móvil: restaurada en otro, los dos se clonarían (A-10)
+  return JSON.stringify({...rest, settings: {...S.settings, orsKey: ''}, live: {...S.live, backup: stamp()}, ...extra}, null, extra ? 0 : 1);
 }
+/** Copia con fotos como archivo por partes (Blob): el estado y, en «photos», cada foto en su trozo (photos.photoParts). */
+export function backupBlob(parts) {
+  const head = backupJson({}); // sin sangría, como la copia con fotos de antes
+  const list = parts.flatMap((p, i) => i ? [',', p] : [p]);
+  return new Blob([head.slice(0, -1), head.length > 2 ? ',' : '', '"photos":{', ...list, '}}'], {type: 'application/json'}); // i18n: no (JSON)
+}
+/** Recuento de lo que lleva un estado o una copia, para decirlo antes de restaurarla. */
+export const backupCounts = o => ({expenses: o.expenses?.length || 0, days: o.days?.length || 0, scen: o.scenarios?.length || 0});
 /** Nombre del archivo de copia, con la fecha («-fotos» si lleva las fotos). */
 export const backupName = photos => `xeito-overland-${photos ? 'fotos-' : ''}${today()}.json`;
 

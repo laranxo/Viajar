@@ -17,7 +17,7 @@ const KEYS = ['state', PREV, SENT];
 const stash = (k, id) => `${k}@${id}`;
 
 /** Ajustes y datos en línea que son del móvil, no del viaje (también las pantallas ocultas del menú). */
-const DEVICE_SETTINGS = ['orsKey', 'mapsUrl', 'reliefUrl', 'offlineZones', 'hiddenTabs'];
+const DEVICE_SETTINGS = ['orsKey', 'mapsUrl', 'reliefUrl', 'offlineZones', 'hiddenTabs', 'autoUpdate', 'autoTrace']; // los interruptores de privacidad, de este móvil
 const DEVICE_LIVE = ['fx', 'fxHistory', 'osrm', 'net', 'lastUpdate'];
 
 /**
@@ -28,7 +28,7 @@ const DEVICE_LIVE = ['fx', 'fxHistory', 'osrm', 'net', 'lastUpdate'];
 export function keepDevice(from, to) {
   if (!from || !to) return to;
   to.settings ||= {}; to.live ||= {};
-  for (const k of DEVICE_SETTINGS) if (k === 'offlineZones' || from.settings?.[k]) to.settings[k] = from.settings?.[k] ?? to.settings[k];
+  for (const k of DEVICE_SETTINGS) if (k === 'offlineZones' || from.settings?.[k] || typeof from.settings?.[k] === 'boolean') to.settings[k] = from.settings?.[k] ?? to.settings[k];
   for (const k of DEVICE_LIVE) if (from.live?.[k] != null) to.live[k] = from.live[k];
   return to;
 }

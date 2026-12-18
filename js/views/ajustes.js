@@ -14,11 +14,11 @@ import {today, toast, download, shareFile, fmt, fdate, curName, regionName, list
 import * as store from '../store.js';
 import {errorLog, clearErrors} from '../errors.js';
 import {STATE_VERSION, versionOf} from '../migrate.js';
-import {VERSION, isInstalled, isIOS, canInstall, promptInstall, checkUpdate, updateReady, pendingVersion, applyUpdate} from '../install.js';
-import {photosOf, putPhoto, photoItems} from '../photos.js';
+import {VERSION, isInstalled, isIOS, canInstall, promptInstall, checkUpdate, updateReady, pendingVersion, applyUpdate, offlineState} from '../install.js';
+import {photoParts, putPhoto, photoItems} from '../photos.js';
 import {profiles, activeProfile, profName, switchTo, create, rename, removeActive, keepDevice, records, PREV} from '../profiles.js';
 import {t, labels, translateDom, LANGS, chosenLang, chooseLang, systemLang} from '../i18n.js';
-import {backupJson, backupName, lastBackupLine, markBackup} from '../backup.js';
+import {backupJson, backupBlob, backupName, lastBackupLine, markBackup, backupCounts} from '../backup.js';
 import {pack, mergeSync, syncProblem, syncInfo, SENT} from '../sync.js';
 import {THEMES, getTheme, setTheme} from '../theme.js';
 import {MAPS_URL, RELIEF_URL} from '../basemap.js';
@@ -85,6 +85,7 @@ export function view() {
     <label class="btn" for="imp">${t('set.bkRestore')}</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden>
     ${S.live.restoredAt ? html`<button data-act="backupUndo">${t('sync.undo', {date: fdate(S.live.restoredAt)})}</button>` : ''}</div>
   <p class="small muted">${t('set.bkNote')}</p>
+  ${profiles().list.length > 1 ? html`<p class="warn info">${t('set.bkProfile', {name: profName(activeProfile()), n: profiles().list.length})}</p>` : ''}
   ${privacyBox()}
   <h2 id="movil">${t('set.device')} ${hq('ajustes.movil')}</h2>
   <div class="card"><p id="stInfo" class="small">${t('set.checking')}</p>${errorsBox()}</div>
@@ -99,7 +100,7 @@ export function view() {
   ${supportCard()}
   ${adminCard()}
   <h2 id="acerca">${t('set.about')} ${hq('ajustes.acerca')}</h2>
-  <div class="card"><p>${APP_NAME} <b>${VERSION}</b>${updateReady() ? th('set.newVer', {v: html`<b>${pendingVersion() || t('set.ready')}</b>`}) : ''}.</p>
+  <div class="card"><p>${APP_NAME} <b>${VERSION}</b>${updateReady() ? th('set.newVer', {v: html`<b>${pendingVersion() || t('set.ready')}</b>`}) : ''}.</p>${offlineLine()}
     <div class="row">${updateReady() ? html`<button class="pri" data-act="appUpdate">${t('set.appUpdate')}</button>` : ''}<button data-act="appCheck">${t('set.appCheck')}</button><button data-act="appNews">${t('news.title')}</button></div>
     <p class="small" id="aviso">${t('app.notice')}</p>
     <p class="small muted">${t('set.aboutNote')}</p>
@@ -127,6 +128,12 @@ on('change', 'lang', async el => { await chooseLang(el.value); translateDom(); r
 on('click', 'theme', el => { setTheme(el.dataset.v); render(); });
 on('click', 'install', async () => { if (await promptInstall() === 'accepted') toast(t('set.installing')); });
 
+/** «✓ Lista sin conexión (vX)» o cuántos archivos le faltan por guardar (A-13); nada mientras no se sabe. */
+function offlineLine() {
+  const o = offlineState();
+  if (!o) return '';
+  return o.missing ? html`<p class="warn">${t('set.offMissing', {n: o.missing, v: o.v})}</p>` : html`<p class="small"><span class="st st-confirmado">${t('set.offReady', {v: o.v})}</span></p>`;
+}
 on('click', 'appNews', () => openChangelog({upTo: VERSION}));
 
 /** Resultado de «Buscar actualizaciones» que se avisa con un mensaje (con versión nueva sale el aviso «¿Actualizar?»). */
@@ -144,8 +151,7 @@ on('click', 'backupCopy', async () => {
   toast(t('set.bkCopied')); return markBackup();
 });
 on('click', 'backupPhotos', async () => {
-  const photos = await photosOf(photoItems(S));
-  download(backupName(true), backupJson({photos}), 'application/json'); return markBackup();
+  download(backupName(true), backupBlob(await photoParts(photoItems(S))), 'application/json'); return markBackup();
 });
 
 /** Motivo por el que un archivo no es una copia de la app, o '' si lo es. */
@@ -168,6 +174,13 @@ on('change', 'backupRestore', async el => {
   if (why) return toast(t('set.bad.file', {why}));
   const photos = o.photos || {};
   delete o.photos;
+  // qué trae antes de sustituir nada: una copia casi vacía no pisa tus datos sin que lo veas (A-09)
+  const c = backupCounts(o), np = Object.keys(photos).length;
+  if (!confirm(t('set.restoreAsk', {date: o.live?.backup?.date ? fdate(o.live.backup.date, 'num') : '?', ...c, ph: np, now: backupCounts(S).expenses}))) return;
+  // la sincronización es de este móvil: la de una copia de otro haría dos móviles iguales (A-10). Sin base de envíos
+  // anteriores, el siguiente intercambio solo añade: lo que falta en la copia no se toma por borrado en el otro móvil
+  o.sync = S.sync && {...S.sync, peers: Object.fromEntries(Object.entries(S.sync.peers || {}).map(([k, p]) => [k, {...p, lastIn: null}]))};
+  await store.del(SENT);
   await store.set(PREV, {date: today(), state: S}); // si esto falla, no se restaura: no se pierde nada
   for (const [id, p] of Object.entries(photos)) await putPhoto(id, p);
   useState(keepDevice(S, o)); // la copia no lleva la clave ORS ni los mapas de este móvil: se conservan los de aquí
@@ -195,12 +208,16 @@ function privacyBox() {
   <div class="card">
     <p>${t('set.privacyData')}</p>
     <p class="small muted">${t('set.privacyNet', {list: list(Object.values(SERVICES))})}</p>
+    <label class="btn"><input type="checkbox" data-ch="setFlag" data-s="autoUpdate" ${S.settings.autoUpdate !== false ? 'checked' : ''}> ${t('set.autoUpdate')}</label>
+    <p class="small muted">${t('set.autoUpdateWhat')}</p>
+    <label class="btn"><input type="checkbox" data-ch="setFlag" data-s="autoTrace" ${S.settings.autoTrace !== false ? 'checked' : ''}> ${t('set.autoTrace')}</label>
     <label class="btn"><input type="checkbox" data-ch="statsOn" ${statsOn() ? 'checked' : ''} ${dnt ? 'disabled' : ''}> ${t('set.stats')}</label>
     <p class="small">${t('set.statsWhat')} ${link(GC_PRIVACY, t('set.statsPolicy'))}</p>
     ${dnt ? html`<p class="small muted">${t('set.statsDnt')}</p>` : !code ? html`<p class="small muted">${t('set.statsIdle')}</p>`
       : counting() && last ? html`<p class="small muted">${t('set.statsLast', {date: fdate(last)})}</p>` : ''}
   </div>`;
 }
+on('change', 'setFlag', el => { S.settings[el.dataset.s] = el.checked; return commit(); });
 on('change', 'statsOn', el => { setStatsOn(el.checked); markNoteSeen(); if (el.checked) sendStats(); render(); });
 
 /** Línea de la primera vez en el Panel: la app cuenta de forma anónima. Solo si el contador está en marcha en este móvil

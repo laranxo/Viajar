@@ -8,8 +8,18 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.213.0 · 2026-12-18
+## 2.214.0 · 2026-12-18
 - Fichas de las 15 rutas base: al cargar una en Ruta (y en el Cuaderno de ruta) sale de qué va, qué ver (con enlace a Wikivoyage en tu idioma) y sus fuentes, más lo que calcula la app con tu ruta: km por tipo de vía, fronteras por tierra, ferris y el mejor mes para salir según el clima. Funcionan sin conexión. (PR 142)
+
+## 2.213.0 · 2026-12-18
+- Visados que suman estancias: en Turquía (90 días en cualquier periodo de 180) dos visitas en pocos meses avisan si juntas pasan de 90, también en rojo en el Calendario. Con un pasaporte de fuera de la UE, el Panel avisa si pasas de 90 días en 180 en el espacio Schengen. (PR 145)
+- Antes de restaurar una copia, la app dice qué trae (fecha, apuntes, días del diario, escenarios y fotos) y lo que tienes ahora, y pregunta. (PR 145)
+- La copia ya no lleva la identidad de sincronización de tu móvil: restaurada en otro, los dos siguen pudiendo sincronizarse. Tras restaurar, el siguiente intercambio solo añade y no borra nada en el otro móvil. (PR 145)
+- Ajustes dice «✓ Lista para usar sin conexión (vX)» cuando el móvil tiene guardada toda la app, o cuántos archivos le faltan. (PR 145)
+- Con varios perfiles, Ajustes avisa de que la copia es solo del perfil que tienes abierto. (PR 145)
+- La copia con fotos se arma por partes: con cientos de fotos el iPhone ya no se queda sin memoria al hacerla. (PR 145)
+- Nuevos interruptores en Ajustes › Privacidad: «Actualizar al abrir con conexión» y «Dibujar mi recorrido real por carretera». Con el ahorro de datos del móvil puesto, la app no actualiza sola. Son de cada móvil: una copia o un perfil no los vuelven a encender. (PR 145)
+- El CSV de gastos pone entre comillas las notas con «;», comillas o saltos de línea, y una nota que empieza por «=» ya no se abre como fórmula en Excel. (PR 145)
 
 ## 2.212.0 · 2026-12-18
 - En el móvil sin instalar, «Instalar app» es un botón redondo ⤓ y ya no empuja fuera de la pantalla ⚙ ni «?». En pantallas estrechas (o con la letra al 200 %) el escenario va en su propia línea y se lee entero. (PR 144)

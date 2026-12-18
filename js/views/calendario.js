@@ -56,9 +56,9 @@ export function view() {
   return html`<h1>${t('cal.title')}</h1>
   <div class="card row"><div><label for="start">${t('cal.start')}</label><input type="date" id="start" data-s="start" data-ch="setting" value="${S.settings.start}"></div>${hq('calendario.salida', true)}</div>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('cal.country')}</th><th>${t('cal.in')}</th><th>${t('cal.out')}</th><th class="n">${t('cal.days')}</th><th>${t('cal.visa')}</th><th>${t('cal.vehicle')}</th></tr></thead><tbody>
-  ${R.cal.map(x => { const L = stayLimits(x.c, nat, R.days, [x]);
+  ${R.cal.map(x => { const L = stayLimits(x.c, nat, R.days, [x], R.cal);
     return html`<tr><td>${cname(x.c)}</td><td>${fdate(x.from)}</td><td>${fdate(x.to)}</td><td class="n">${x.n}</td>
-      <td class="${L.visaOver ? 'bad' : ''}">${L.vmax ? t('u.maxDays', {n: L.vmax}) : '—'}</td><td class="${L.vehOver ? 'bad' : ''}">${!L.imax ? '—' : L.vehOver ? t('cal.total', {max: t('u.maxDays', {n: L.imax}), n: R.days[x.c]}) : t('u.maxDays', {n: L.imax})}</td></tr>`; })}
+      <td class="${L.visaOver || L.winOver ? 'bad' : ''}">${L.vmax ? (L.win ? t('cal.window', {n: L.vmax, win: L.win}) : t('u.maxDays', {n: L.vmax})) : '—'}</td><td class="${L.vehOver ? 'bad' : ''}">${!L.imax ? '—' : L.vehOver ? t('cal.total', {max: t('u.maxDays', {n: L.imax}), n: R.days[x.c]}) : t('u.maxDays', {n: L.imax})}</td></tr>`; })}
   </tbody></table></div>
   <p class="small muted">${t('cal.split')} ${hq('calendario.fechas')}</p>
   <h2>${t('cal.climate')} ${hq('calendario.clima')}</h2>

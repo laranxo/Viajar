@@ -16,7 +16,7 @@ export const TYPE = 'xeito-sync';
 const SKIP_TOP = new Set(['live', 'sync', 'active', 'vehicleId', 'journalId']);
 /** Clave del almacén con los envíos guardados (es de cada perfil). */
 export const SENT = 'sync:sent';
-const SKIP_SETTINGS = new Set(['orsKey', 'mapsUrl', 'offlineZones', 'mapBase', 'mapLayers', 'mapLayersAll', 'charts', 'hiddenTabs']);
+const SKIP_SETTINGS = new Set(['orsKey', 'mapsUrl', 'offlineZones', 'mapBase', 'mapLayers', 'mapLayersAll', 'charts', 'hiddenTabs', 'autoUpdate', 'autoTrace']);
 /** Envíos de este móvil que se guardan para usarlos de base (los más recientes). */
 const KEEP_SENT = 5;
 /** Listas en las que un registro igual salvo el id es el mismo (los escenarios y el vehículo de ejemplo de cada móvil). */

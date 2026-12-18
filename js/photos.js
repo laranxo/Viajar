@@ -62,7 +62,19 @@ export const docPhotoId = id => 'doc_' + id;
 /** Apuntes y documentos de un estado que pueden tener foto, con el id de su foto. */
 export const photoItems = st => [...(st.expenses || []), ...(st.docs || []).map(d => ({...d, id: docPhotoId(d.id)}))].filter(x => x.photo);
 
-/** Todas las fotos de una lista de apuntes o documentos ({id, photo}), para la copia de seguridad: {id: dataUrl}. */
+/**
+ * Las fotos para la copia, cada una en su propio trozo de archivo («"id":"data:…"», Blob): la copia se arma por
+ * partes y el móvil no tiene que juntar cientos de MB de texto en memoria (A-08). Se saltan las que faltan.
+ */
+export async function photoParts(expenses) {
+  const out = [];
+  for (const e of expenses.filter(x => x.photo)) {
+    const p = await getPhoto(e.id);
+    if (p) out.push(new Blob([`${JSON.stringify(e.id)}:${JSON.stringify(await blobToDataUrl(p))}`]));
+  }
+  return out;
+}
+/** Todas las fotos de una lista de apuntes o documentos ({id, photo}) como {id: dataUrl} (para leerlas o probar). */
 export async function photosOf(expenses) {
   const out = {};
   for (const e of expenses.filter(x => x.photo)) { const p = await getPhoto(e.id); if (p) out[e.id] = await blobToDataUrl(p); }

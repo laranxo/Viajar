@@ -51,6 +51,9 @@ import {supportFoot, linkCode} from './apoyoui.js';
 import {catchGlobal, logError} from './errors.js';
 import {persist} from './store.js';
 
+/** Actualizar solo al abrir o al volver la conexión: si no lo has quitado en Ajustes › Privacidad ni el móvil está en ahorro de datos (A-18). */
+const autoUpdate = () => S.settings.autoUpdate !== false && !navigator.connection?.saveData;
+
 const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, ayuda, foro, ajustes, cuaderno};
 let current = null;
 
@@ -179,7 +182,7 @@ async function start() {
   $('#scnSel').addEventListener('change', e => { S.active = e.target.value; commit(); });
   history.scrollRestoration = 'manual'; // también con «atrás»: cada pantalla se abre arriba
   window.addEventListener('hashchange', async () => { if (!await linkCode()) render(); }); // #apoyo=código lleva a Ajustes
-  window.addEventListener('online', () => updateAll(false, render));
+  window.addEventListener('online', () => { if (autoUpdate()) updateAll(false, render); else render(); }); // y el aviso de conexión al día
   window.addEventListener('offline', render);
   // imprimir desde el menú del navegador también: la pantalla se prepara (beforePrint) y se despliega lo plegado
   window.addEventListener('beforeprint', () => { current?.beforePrint?.(); openForPrint(); });
@@ -216,7 +219,7 @@ async function start() {
   if (await initApoyo()) applyTheme(); // el código de apoyo guardado, comprobado en el móvil (sin conexión)
   if (!await linkCode()) render();
   window.xoStarted = true; // ya se ve la app: el vigilante de arranque de index.html no salta
-  if (navigator.onLine) updateAll(false, render);
+  if (navigator.onLine && autoUpdate()) updateAll(false, render);
   // fichas de las rutas base (sin conexión, la copia del service worker): repinta solo las pantallas que las enseñan,
   // para no borrar lo que se esté escribiendo en otra
   loadRouteInfo().then(ok => { if (ok && ['ruta', 'cuaderno'].includes(location.hash.slice(1))) render(); }); // i18n: no (pantallas)
