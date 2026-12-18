@@ -2203,8 +2203,8 @@ try {
 
   await ok('nacionalidad: se cambia en Ajustes y avisa si no hay datos de visado', async () => {
     await go('ajustes');
-    await page.selectOption('select[data-s=nationality]', 'DE'); await page.waitForTimeout(300);
-    assert.match(await page.textContent('main'), /No hay datos de visado para pasaporte de Alemania/);
+    await page.selectOption('select[data-s=nationality]', 'BE'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /No hay datos de visado para pasaporte de Bélgica/);
     await page.selectOption('select[data-s=nationality]', 'ES'); await page.waitForTimeout(300);
     assert.doesNotMatch(await page.textContent('main'), /No hay datos de visado/);
   });

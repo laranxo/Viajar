@@ -136,6 +136,19 @@ test('datos: precio de hotel con fuente oficial en España y el resto de Europa 
   assert.ok(hotel('CH').value > hotel('FR').value && hotel('FR').value > hotel('ES').value && hotel('ES').value > hotel('MK').value, 'orden de los niveles de precios');
 });
 
+test('datos: visados para pasaporte español, portugués, francés, italiano, alemán, británico y estadounidense (B-19)', () => {
+  const v = id => db.data.find(x => x.id === id);
+  for (const n of ['ES', 'PT', 'FR', 'IT', 'DE', 'GB', 'US']) {
+    for (const c of ['MA', 'MR', 'DZ', 'TN', 'EG', 'AL', 'TR', 'MX']) assert.ok(v(`${c}.visados.coste.${n}`)?.source, `${c} ${n}`);
+  }
+  assert.equal(v('FR.visados.coste.DE').source, 'ue_libre', 'UE: libre circulación');
+  assert.equal(v('FR.visados.dias_max.GB').value, 90, 'británicos: 90 días en Schengen');
+  assert.equal(v('US.visados.coste.GB').value, 40, 'ESTA');
+  assert.equal(v('CA.visados.coste.US').value, 0, 'EE. UU. a Canadá: sin eTA');
+  assert.ok(!v('GB.visados.coste.GB') && !v('US.visados.coste.US'), 'en su propio país, nada');
+  assert.equal(v('TR.visados.ventana.PT').value, 180);
+});
+
 test('datos: todos los ferris tienen precio para el Xeito salvo los sin salidas, y cada cifra con fuente', () => {
   const xeito = {length: 7.5, height: 3.5};
   const sin = db.ferries.filter(f => ferryPrice(f, xeito).eur == null).map(f => f.id);

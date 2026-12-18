@@ -506,11 +506,12 @@ seasons = [
 # ---------- Seguridad (MAEC), países de Europa (Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria) y Norteamérica ----------
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from seguridad import SAFETY
-import db_europa, db_america, db_gb_alpes
+import db_europa, db_america, db_gb_alpes, visados
 safety = dict(SAFETY)
 db_europa.add(globals())
 db_america.add(globals())
 db_gb_alpes.add(globals())
+visados.add(globals())  # pasaportes de PT, FR, IT, DE, GB y US (B-19)
 
 # Lluvia, viento, sol y punto de rocío de NASA POWER (tools/clima.py, lo descarga el workflow «Clima»).
 # Es un modelo de cuadrícula, no la estación: fiabilidad media, y la app lo dice.
