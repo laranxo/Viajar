@@ -133,8 +133,9 @@ export function compute(sc, hk = 'pro') {
     const parts = A.country === B.country ? [[A.country, 1]] : [[A.country, .5], [B.country, .5]];
     parts.forEach(([c, p]) => { kmC[c] = (kmC[c] || 0) + km * p; litC[c] = (litC[c] || 0) + r.liters * p; });
     borderWarnings(A.country, B.country, warn);
-    const t = l.toll != null && l.toll !== '' ? {cost: +l.toll, cur: 'EUR'} : findToll(l.a, l.b);
-    if (t && engine) { r.toll = toEur(t.classes?.[tollClass(V) - 1] ?? t.cost, t.cur, A.country); add(A.country, 'peajes', r.toll); }
+    // «toll», no «t»: un const t aquí taparía la t() de los textos en todo el bloque (con un lugar desconocido, fallaba el cálculo entero: B-06)
+    const toll = l.toll != null && l.toll !== '' ? {cost: +l.toll, cur: 'EUR'} : findToll(l.a, l.b);
+    if (toll && engine) { r.toll = toEur(toll.classes?.[tollClass(V) - 1] ?? toll.cost, toll.cur, A.country); add(A.country, 'peajes', r.toll); }
     return r;
   }).filter(Boolean);
 

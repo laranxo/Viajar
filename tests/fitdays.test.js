@@ -148,3 +148,12 @@ test('revisión: tramo con lugar desconocido, ferri cambiado, km al día negativ
   S.scenarios = [old];
   assert.equal(adoptBase(), 0);
 });
+
+test('B-06: un tramo con un lugar que ya no existe no rompe el cálculo: avisa y sigue con los demás', () => {
+  fresh();
+  const sc = newScenario(DB.routes.find(r => r.id === 'R_AL_SUR'));
+  sc.legs[2].b = 'NO_EXISTE';
+  const R = compute(sc);
+  assert.equal(R.legs.length, sc.legs.length - 1);
+  assert.ok(R.warn.some(([, m]) => /3/.test(m)), 'avisa del tramo 3');
+});
