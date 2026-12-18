@@ -7,7 +7,7 @@ import {updateOsmSites, sitesProgress} from './online.js';
 import {addButton} from './stopsui.js';
 import {options, link, rel} from './components.js';
 import {on, commit, render} from './events.js';
-import {esc, fmt, fmtDec, toast, today, geoUrl, safeUrl} from './util.js';
+import {esc, fmt, fmtDec, toast, today, geoUrl, safeUrl, telOf} from './util.js';
 import {nearestCountry} from './geo.js';
 import {t} from './i18n.js';
 import {envelope} from './convoy.js';
@@ -105,7 +105,7 @@ export function sitePopup(s) {
   const c = SITE_CATS[s.cat], {lim, text} = siteFacts(s);
   return `<b>${c.icon} ${esc(siteName(s))}</b>${text ? `<br>${esc(text)}` : ''}${lim.length ? `<br><b>${esc(t('site.noFit', {why: lim.join(', ')}))}</b>` : ''}` +
     siteLinks(s).map(x => `<br><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join('') +
-    `${s.phone ? `<br>☎ <a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${esc(s.phone)}</a>` : ''}` +
+    `${s.phone ? `<br>☎ <a href="tel:${esc(telOf(s.phone))}">${esc(s.phone)}</a>` : ''}` +
     (favs()[s.id]?.note ? `<br>★ ${esc(favs()[s.id].note)}` : '') +
     `<br><a href="${geoUrl(s)}">${esc(t('map.openApp'))}</a> · <a href="#" data-act="siteClosed" data-id="${esc(s.id)}">${esc(t('site.markClosedShort'))}</a>` +
     ` · <a href="#" data-act="siteFav" data-id="${esc(s.id)}">${esc(isFav(s.id) ? '★ ' + t('fav.remove') : '☆ ' + t('fav.add'))}</a>` +

@@ -2,7 +2,7 @@
 // Sin DOM: todo lo que hay aquí se prueba con node --test.
 import {S, cname, jName, ownName} from './model.js';
 import {t, labels} from './i18n.js';
-import {sum, today, uid, fdate, fmt, mapLink} from './util.js';
+import {sum, today, uid, fdate, fmt, mapLink, slug} from './util.js';
 import {realConsumption, FUEL_CAT} from './consumo.js';
 import {catName, ownUsed, addOwn} from './cats.js';
 import {safeIds} from './valid.js';
@@ -241,7 +241,7 @@ export function summary(entries, days) {
 }
 
 /** Nombre de un archivo exportado de un diario (Excel, GPX, envío, libro): Diario_<nombre>_<fecha>.<ext>. */
-export const fileName = (J, ext) => `${t('j.file')}_${jName(J).replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '')}_${today()}.${ext}`;
+export const fileName = (J, ext) => `${t('j.file')}_${slug(jName(J))}_${today()}.${ext}`;
 /** Dónde se durmió: tipo de noche y sitio («Camping · Atlas»). */
 export const nightLabel = p => [SLEEP[p?.kind], p?.name].filter(Boolean).join(' · ');
 

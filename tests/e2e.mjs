@@ -77,6 +77,8 @@ const gc = [];
 await page.route('https://*.goatcounter.com/**', r => { gc.push(r.request()); return r.fulfill({status: 200, contentType: 'image/gif', body: ''}); });
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
+/** Espera a que fn (que puede ser asíncrona, p. ej. con import()) devuelva algo verdadero en la página. */
+const until = async (fn, arg, ms = 15000) => { for (const end = Date.now() + ms; Date.now() < end; await page.waitForTimeout(100)) if (await page.evaluate(fn, arg)) return; throw new Error('until: ' + fn); };
 const go = async hash => { await page.goto(URL0 + '#' + hash); await page.waitForTimeout(500); };
 // Las pruebas tocan lo que hay dentro de los bloques: se despliegan solos al pintarse (queda recordado, como si el
 // usuario los abriera). La prueba de los bloques plegables (js/fold.js) lo apaga con keepOpen(false) para verlos como salen.
@@ -553,6 +555,57 @@ try {
     assert.match(t, /Dato dudoso: las fuentes se contradicen/); assert.match(t, /Dato dudoso: fiabilidad baja/);
   });
 
+  await ok('ruta a GPX (OsmAnd) y KML (Organic Maps): paradas, ferris, repostajes, noches, ★ Mis sitios con nota y fronteras, por grupos (D-07)', async () => {
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.siteFavs = {OSM_node_1: {s: {id: 'OSM_node_1', lat: 35.1, lon: -5.2, name: 'Área E2E', cat: 'pernocta'}, note: 'Agua & sombra <ok>', date: '2026-12-18'}}; }); // i18n: no
+    await go('panel'); await go('mapa');
+    const get = async k => { const [dl] = await Promise.all([page.waitForEvent('download'), page.click(`[data-act=tripExport][data-k=${k}]`)]); return {name: dl.suggestedFilename(), txt: await readFile(await dl.path(), 'utf8')}; };
+    const gpx = await get('gpx');
+    assert.match(gpx.name, /\.gpx$/);
+    for (const g of ['Paradas', 'Ferris', 'Noches', 'Mis sitios', 'Fronteras']) assert.match(gpx.txt, new RegExp(`<type>${g}</type>`), `grupo ${g}`); // i18n: no
+    assert.match(gpx.txt, /<name>★ Área E2E<\/name><desc>Agua &amp; sombra &lt;ok&gt;<\/desc>/, '★ Mis sitios con su nota, escapada'); // i18n: no
+    assert.match(gpx.txt, /<name>Noche 1: [^<]+<\/name>/);
+    assert.match(gpx.txt, /<name>Frontera España → Marruecos<\/name>/); // i18n: no
+    assert.match(gpx.txt, /<trkseg><trkpt /);
+    const kml = await get('kml');
+    assert.match(kml.name, /\.kml$/);
+    assert.match(kml.txt, /<kml xmlns="http:\/\/www\.opengis\.net\/kml\/2\.2">/);
+    assert.match(kml.txt, /<Folder><name>Mis sitios<\/name><Placemark><name>★ Área E2E<\/name><description>Agua &amp; sombra &lt;ok&gt;<\/description><styleUrl>#placemark-yellow<\/styleUrl><Point><coordinates>-5\.2,35\.1<\/coordinates>/); // i18n: no
+    assert.match(kml.txt, /<Style id="placemark-yellow">/);
+    assert.match(kml.txt, /<LineString><coordinates>-?\d/);
+    // y la app vuelve a leer los dos: los mismos puntos
+    const back = await page.evaluate(async ([a, b]) => { const {parseGeo} = await import('./js/gpx.js'); return [parseGeo(a), parseGeo(b)].map(x => [x.pts.length, x.lines.length]); }, [gpx.txt, kml.txt]);
+    assert.equal(back[0][0], back[1][0], 'mismos puntos en GPX y KML'); // i18n: no
+    assert.ok(back[0][0] > 3 && back[1][1] > 0);
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.siteFavs = {}; });
+  });
+
+  await ok('importar la traza de OsmAnd u Organic Maps al Diario: km por día y por país, en el mapa y se quita (D-09)', async () => {
+    const pt = (lat, lon, time) => `<trkpt lat="${lat}" lon="${lon}"><time>${time}</time></trkpt>`;
+    const gpx = `<?xml version="1.0"?><gpx version="1.1" creator="OsmAnd"><trk><name>Rec</name><trkseg>${[ // i18n: no
+      pt(37.39, -5.99, '2026-03-01T09:00:00Z'), pt(36.72, -4.42, '2026-03-01T12:00:00Z'), pt(36.14, -5.35, '2026-03-01T16:00:00Z'),
+      pt(35.76, -5.83, '2026-03-02T10:00:00Z'), pt(34.03, -5.00, '2026-03-02T15:00:00Z')].join('')}</trkseg></trk></gpx>`;
+    await go('diario');
+    await page.setInputFiles('#jTraceIn', {name: 'osmand-rec.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(gpx)});
+    await page.waitForFunction(() => /Traza importada: osmand-rec\.gpx/.test(document.querySelector('main')?.textContent || ''));
+    const txt = (await page.textContent('main')).replace(/\s+/g, ' ');
+    assert.match(txt, /España \d+ km/); assert.match(txt, /Marruecos \d+ km/); // i18n: no
+    assert.match(txt, /\b1\/3\/2026/);
+    const T = await page.evaluate(async () => (await import('./js/model.js')).journal().trace);
+    assert.equal(T.days.length, 2); assert.ok(T.km > 450 && T.km < 650, `km ${T.km}`);
+    assert.equal(T.line.length, 5);
+    // archivo sin traza: aviso, sin tocar la importada
+    await page.setInputFiles('#jTraceIn', {name: 'vacio.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from('<gpx><wpt lat="1" lon="2"/></gpx>')});
+    await page.waitForFunction(() => /traza grabada/.test(document.querySelector('#toast')?.textContent || ''));
+    // en el mapa, en la capa de la ruta recorrida
+    await page.click('[data-act=jTrackMap]');
+    await page.waitForFunction(() => location.hash === '#mapa' && document.querySelector('#lmap .leaflet-interactive'));
+    await go('diario');
+    page.once('dialog', d => d.accept());
+    await page.click('[data-act=jTraceDel]');
+    await page.waitForFunction(() => !/Traza importada/.test(document.querySelector('main')?.textContent || ''));
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).journal().trace), undefined);
+  });
+
   await ok('recordatorios en el calendario del móvil: archivo .ics con caducidades y plan de regreso, con alarmas (D-10)', async () => {
     await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.docs = [{id: 'e2e', name: 'Pasaporte', who: '', expires: '2099-06-30', margin: 0, photo: false}]; S.ret = {due: '2099-01-12T18:30'}; }); // i18n: no
     await go('panel'); await go('calendario');
@@ -758,6 +811,92 @@ try {
     await go('mantenimiento');
     const sinEtiqueta = await page.$$eval('main input:not([type=hidden]):not([hidden]), main select, main textarea', l => l.filter(e => !e.labels?.length && !e.getAttribute('aria-label') && !e.title).length);
     assert.equal(sinEtiqueta, 0);
+  });
+
+  await ok('papeles completos: teléfono de asistencia con «Llamar», fotos de la galería y PDF tal cual, «Enseñar» a pantalla completa y en la copia (D-03)', async () => {
+    await go('papeles');
+    const id = await page.$eval('details.task [data-act=docDel]', b => b.dataset.id);
+    await page.$eval('details.task', d => { d.open = true; });
+    await page.fill(`details.task [data-k=phone][data-id="${id}"]`, '+34 915 55 55 55'); await page.press(`details.task [data-k=phone][data-id="${id}"]`, 'Tab');
+    await page.waitForSelector('a[href="tel:+34915555555"]', {state: 'attached'});
+    const png = Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 400; c.height = 300; c.getContext('2d').fillRect(0, 0, 400, 300);
+      const u = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer()); let x = ''; u.forEach(b => { x += String.fromCharCode(b); }); return btoa(x); }), 'base64');
+    const pdf = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF'); // i18n: no
+    await page.$eval('details.task', d => { d.open = true; });
+    await page.setInputFiles(`#df_${id}`, [{name: 'reverso.png', mimeType: 'image/png', buffer: png}, {name: 'poliza.pdf', mimeType: 'application/pdf', buffer: pdf}]); // i18n: no
+    await until(async id => ((await import('./js/model.js')).S.docs.find(d => d.id === id).files || []).length === 2, id);
+    const files = await page.evaluate(async id => (await import('./js/model.js')).S.docs.find(d => d.id === id).files, id);
+    assert.ok(files[1].endsWith('.pdf'));
+    const saved = await page.evaluate(async f => { const P = await import('./js/photos.js'); return [(await P.getPhoto(f[0])).type, (await P.getPhoto(f[1])).type]; }, files);
+    assert.deepEqual(saved, ['image/jpeg', 'application/pdf'], 'la foto reducida a JPEG y el PDF tal cual'); // i18n: no
+    assert.ok(await page.evaluate(async f => { const [{S}, P] = await Promise.all([import('./js/model.js'), import('./js/photos.js')]); const ids = P.photoItems(S).map(x => x.id); return f.every(x => ids.includes(x)); }, files), 'van en la copia con fotos'); // i18n: no
+    await page.$eval('details.task', d => { d.open = true; });
+    await page.click(`[data-act=docSee][data-id="${id}"]`);
+    await page.waitForSelector('.photo-view img');
+    assert.match(await page.textContent('.photo-view'), /Abrir PDF 1/); // i18n: no
+    await page.click('.photo-view p'); await page.waitForSelector('.photo-view', {state: 'detached'});
+    await page.$eval('details.task', d => { d.open = true; });
+    await page.click(`[data-act=docFileDel][data-f="${files[1]}"]`);
+    await until(async id => (await import('./js/model.js')).S.docs.find(d => d.id === id).files.length === 1, id);
+    assert.equal(await page.evaluate(async f => (await import('./js/photos.js')).getPhoto(f), files[1]), null, 'borrado también del móvil'); // i18n: no
+    await page.evaluate(async id => { const d = (await import('./js/model.js')).S.docs.find(d => d.id === id); d.files = []; d.phone = ''; }, id);
+  });
+
+  await ok('ficha de emergencia: datos médicos, contactos con «Llamar», «Enseñar», imagen para la pantalla de bloqueo y embajadas de la ruta (D-04)', async () => {
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.ice = null; S.settings.nationality = 'ES'; });
+    await go('panel'); await go('papeles');
+    assert.match(await page.textContent('#iceBox summary'), /Sin rellenar/); // i18n: no
+    const fillIce = async (sel, v) => { for (let k = 0; k < 5; k++) { await page.$eval('#iceBox', d => { d.open = true; }); try { await page.fill(sel, v, {timeout: 2000}); await page.press(sel, 'Tab'); return; } catch { /* se repintó: otra vez */ } } throw new Error('sin escribir en ' + sel); }; // i18n: no
+    await fillIce('#iceBox [data-ch=iceSet][data-k=blood]', 'A+');
+    await page.waitForTimeout(300);
+    assert.ok(await page.$eval('#iceBox', d => d.open), 'la ficha sigue abierta al escribir (se repinta sin cerrarla)'); // i18n: no
+    await fillIce('#iceBox [data-ch=iceC][data-i="0"][data-k=phone]', '+34 600 11 22 33');
+    await page.waitForSelector('#iceBox a[href="tel:+34600112233"]', {state: 'attached'});
+    assert.deepEqual(await page.evaluate(async () => { const I = (await import('./js/model.js')).S.ice; return [I.blood, I.contacts[0].phone]; }), ['A+', '+34 600 11 22 33']);
+    await page.click('[data-act=iceShow]'); await page.waitForSelector('.photo-view img');
+    await page.click('.photo-view p'); await page.waitForSelector('.photo-view', {state: 'detached'});
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=iceImg]')]);
+    assert.match(dl.suggestedFilename(), /^ficha-emergencia\.png$/);
+    assert.equal((await readFile(await dl.path())).subarray(1, 4).toString(), 'PNG');
+    // la embajada y los consulados de cada país de la ruta: la ficha oficial del MAEC
+    const links = await page.$$eval('main a[href*="exteriores.gob.es"]', l => l.length);
+    assert.ok(links >= 1, `enlaces del MAEC ${links}`); // i18n: no
+    assert.match(await page.textContent('main'), /Marruecos: dirección y teléfonos \(MAEC\)/); // i18n: no
+    await page.evaluate(async () => { (await import('./js/model.js')).S.ice = null; });
+  });
+
+  await ok('historial del vehículo y averías: «Hecho hoy» queda apuntado cada vez, avería con coste en Gastos, editar, borrar y Excel (D-05)', async () => {
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); const m = S.vehicle.maint; m.odo = 120000; m.log = []; if (!m.tasks.length) m.tasks.push({id: 'e2e', name: 'Aceite', every: 10000, lastKm: null, lastDate: ''}); }); // i18n: no
+    await go('panel'); await go('mantenimiento');
+    assert.match(await page.textContent('main'), /Aún no hay nada/); // i18n: no
+    for (let k = 0; k < 2; k++) { await page.$eval('details.task', d => { d.open = true; }); await page.click('details.task [data-act=mDone]'); await page.waitForTimeout(300); }
+    const log = () => page.evaluate(async () => (await import('./js/model.js')).S.vehicle.maint.log);
+    assert.equal((await log()).filter(x => x.kind === 'revision').length, 2, 'dos «Hecho hoy», dos apuntes'); // i18n: no
+    const nExp = await page.evaluate(async () => (await import('./js/model.js')).S.expenses.length);
+    await page.click('[data-act=mLogNew][data-k=averia]');
+    await page.fill('#mLogForm [data-k=title]', 'Pierde aire rueda trasera'); // i18n: no
+    await page.fill('#mLogForm [data-k=fix]', 'Parche'); await page.fill('#mLogForm [data-k=shop]', 'Gomería Tiznit'); // i18n: no
+    await page.fill('#mLogForm [data-k=cost]', '150,5'); await page.selectOption('#mLogForm [data-k=cur]', 'MAD'); await page.selectOption('#mLogC', 'MA');
+    await page.click('[data-act=mLogSave]');
+    await page.waitForFunction(() => /Gomería Tiznit/.test(document.querySelector('main .mlog')?.textContent || '')); // i18n: no
+    const E = await page.evaluate(async () => (await import('./js/model.js')).S.expenses.at(-1));
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.expenses.length), nExp + 1);
+    assert.deepEqual([E.cat, E.amount, E.cur, E.country], ['mantenimiento', 150.5, 'MAD', 'MA']);
+    const F = (await log()).find(x => x.kind === 'averia');
+    assert.equal(F.expense, E.id); assert.equal(F.km, 120000);
+    // editar sin duplicar el gasto
+    await page.click(`[data-act=mLogEdit][data-id="${F.id}"]`);
+    assert.ok(await page.isDisabled('#mLogForm [data-k=cost]'), 'con el gasto enlazado, el coste se cambia en Gastos'); // i18n: no
+    await page.fill('#mLogForm [data-k=parts]', 'Parche y válvula'); await page.click('[data-act=mLogSave]'); // i18n: no
+    await page.waitForFunction(() => /válvula/.test(document.querySelector('main .mlog')?.textContent || '')); // i18n: no
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.expenses.length), nExp + 1, 'editar no apunta otro gasto'); // i18n: no
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=mLogXlsx]')]);
+    assert.match(dl.suggestedFilename(), /^historial_.*\.xlsx$/);
+    page.once('dialog', d => d.accept());
+    await page.click(`[data-act=mLogEdit][data-id="${F.id}"]`); await page.click('[data-act=mLogDel]');
+    await page.waitForFunction(() => !/Gomería/.test(document.querySelector('main')?.textContent || '')); // i18n: no
+    assert.equal((await log()).length, 2);
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.vehicle.maint.log = []; S.expenses = S.expenses.filter(e => e.cat !== 'mantenimiento' || e.cur !== 'MAD'); });
   });
 
   await ok('apariencia: claro, oscuro y como el sistema; se mantiene al recargar', async () => {
@@ -1351,7 +1490,7 @@ try {
     assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.ioSites.items.length), 1, 'guardado en el estado del móvil');
     page.once('dialog', d => d.accept());
     await go('mapa');
-    await page.click('#ioverlander summary'); await page.click('[data-act=ioDel]'); await page.waitForTimeout(300);
+    await page.$eval('#ioverlander', d => { d.open = true; }); await page.click('[data-act=ioDel]'); await page.waitForTimeout(300);
     assert.doesNotMatch(await page.textContent('main'), /Playa IO/);
   });
 
@@ -1366,9 +1505,9 @@ try {
     await page.fill('#missitios [data-ch=siteFavNote]', 'grifo detrás'); await page.dispatchEvent('#missitios [data-ch=siteFavNote]', 'change'); await page.waitForTimeout(300);
     assert.match(await page.textContent('main'), /★ grifo detrás/);
     page.once('dialog', d => d.accept());
-    await page.click('#ioverlander summary'); await page.click('[data-act=ioDel]'); await page.waitForTimeout(300);
+    await page.$eval('#ioverlander', d => { d.open = true; }); await page.click('[data-act=ioDel]'); await page.waitForTimeout(300);
     assert.match(await page.textContent('main'), /Fuente Fav/, 'sigue en la lista aunque ya no esté importado');
-    await page.click('#missitios summary').catch(() => {});
+    await page.$eval('#missitios', d => { d.open = true; }); // sigue abierta tras repintar
     await page.locator('#missitios [data-act=siteFav]').first().click(); await page.waitForTimeout(300);
     assert.doesNotMatch(await page.textContent('main'), /Fuente Fav/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');

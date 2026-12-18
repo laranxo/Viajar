@@ -61,7 +61,7 @@ export function readyItems(R, {maps = [], zones = []} = {}, now = new Date()) {
   // plan de regreso: solo vale si se envió (cambiar la hora lo deja sin enviar) y la hora no ha pasado
   const P = S.ret, due = P?.due && new Date(P.due) > now;
   add('ret', due && P.sent ? 'ok' : due ? 'warn' : 'info', due && P.sent ? t('ready.ret.ok', {date: fdate(P.due, 'when')}) : due ? t('ready.ret.unsent') : t('ready.ret.miss'));
-  const docs = (S.docs || []).filter(d => d.name), photos = docs.filter(d => d.photo).length;
+  const docs = (S.docs || []).filter(d => d.name), photos = docs.filter(d => d.photo || d.files?.length).length;
   if (docs.length) add('docs', photos ? 'ok' : 'info', photos ? t('ready.docs.ok', {n: photos, total: docs.length}) : t('ready.docs.miss'));
   return out;
 }

@@ -6,7 +6,7 @@ import {t, labels} from './i18n.js';
 import {S, DB, datum, cname, scn, place} from './model.js';
 import {badge, link, field, readFields, doubtNote, rel} from './components.js';
 import {on, commit, commitData, render} from './events.js';
-import {uid, today, toast, fdate} from './util.js';
+import {uid, today, toast, fdate, telOf} from './util.js';
 import {updateOsmShops} from './online.js';
 import {shopKind, SHOP_LABELS} from './vehicles.js';
 import {brandOf, webSearchUrl} from './brands.js';
@@ -56,7 +56,7 @@ function brandCard(b, c) {
     <p class="small muted">${x ? src(x) : t('ws.brand.noInfo', {b: b.name})}</p></div>`;
 }
 
-const tel = p => { const n = (p || '').split('/')[0].replace(/[^\d+]/g, ''); return n ? html`<a href="tel:${n}">${p}</a>` : p || '—'; };
+const tel = p => { const n = telOf((p || '').split('/')[0]); return n ? html`<a href="tel:${n}">${p}</a>` : p || '—'; };
 const src = w => w.source === 'usuario' ? t('ws.mine') : html`${link(w.url, w.source_name)} · ${w.consulted} · ${t('u.reliability', {r: rel(w.reliability)})}`;
 
 function form(w = {}) {

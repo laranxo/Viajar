@@ -11,14 +11,15 @@ import {allowPro} from '../apoyoui.js';
 import {dayPhotoIds} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
 import {screenOn} from '../nav.js';
-import {$, fmt, fdate, today, uid, toast, download, geoUrl, shareFile} from '../util.js';
+import {$, fmt, fdate, today, uid, toast, download, geoUrl, shareFile, thin} from '../util.js';
 import {eur} from '../money.js';
 import {GROUPS, METRICS, KINDS, SLEEP, PAY, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, daily, averages, fileName, nightLabel} from '../journal.js';
 import {catsOf, catName} from '../cats.js';
 import {realConsumption} from '../consumo.js';
 import {xlsx} from '../xlsx.js';
-import {toGpx} from '../gpx.js';
-import {trackPoints, trackSegments, trackSummary, trackLines, pointText, TRACK_LAYER, mapFocus} from '../track.js';
+import {toGpx, parseTrack} from '../gpx.js';
+import {loadWorld, countryAt} from '../mapsvg.js';
+import {trackPoints, trackSegments, trackSummary, trackLines, pointText, traceDays, TRACK_LAYER, TRACE_MAX, mapFocus} from '../track.js';
 import {traceTrack} from '../online.js';
 
 const UNIT = {total: () => '€', perDay: () => t('j.unit.perDay'), pct: () => '%'};
@@ -74,17 +75,32 @@ export function view() {
 
 /** Ruta realmente recorrida: une las ubicaciones guardadas (pernoctas y apuntes con 📍) y la traza por carretera. */
 function trackCard(E, D) {
-  const pts = trackPoints(E, D);
-  if (pts.length < 2) return html`<h2>${t('map.layer.real')} ${hq('diario.recorrida')}</h2><p class="small muted">${t('j.track.none')}</p>`;
-  const T = trackSummary(pts, E, D, S.live.track);
+  const pts = trackPoints(E, D), T = pts.length > 1 ? trackSummary(pts, E, D, S.live.track) : null, X = journal().trace;
   return html`<h2>${t('map.layer.real')} ${hq('diario.recorrida')}</h2>
-  ${actionBar('', html`<button class="pri" data-act="jTrace">${t('j.track.trace')}</button><a class="btn" href="#mapa" data-act="jTrackMap">${t('j.track.map')}</a>`)}
-  <div class="kpis">
+  ${actionBar('', html`${T ? html`<button class="pri" data-act="jTrace">${t('j.track.trace')}</button>` : ''}${T || X ? html`<a class="btn" href="#mapa" data-act="jTrackMap">${t('j.track.map')}</a>` : ''}
+    <label class="btn" for="jTraceIn">${t('j.gpxin.import')}</label><input type="file" id="jTraceIn" data-ch="jTraceImport" accept=".gpx,application/gpx+xml" hidden>`)}
+  ${T ? html`<div class="kpis">
     ${kpi(fmt(T.km) + ' km', t('j.track.points', {n: T.points}))}${kpi(fmt(T.roadKm) + ' km', t('j.track.road'))}
     ${kpi(T.odo ? fmt(T.odo) + ' km' : '—', t('j.track.odo'))}
   </div>
   ${T.warnings.map(w => html`<div class="warn">${t('doubt.why', {why: w.replace(/\.$/, '')})}</div>`)}
-  <p class="small muted">${t('j.track.src', {from: fdate(T.from, 'num'), to: fdate(T.to, 'num')})}${T.consulted ? t('j.track.consulted', {date: fdate(T.consulted, 'num')}) : ''}${t('j.track.how')}</p>`;
+  <p class="small muted">${t('j.track.src', {from: fdate(T.from, 'num'), to: fdate(T.to, 'num')})}${T.consulted ? t('j.track.consulted', {date: fdate(T.consulted, 'num')}) : ''}${t('j.track.how')}</p>`
+    : html`<p class="small muted">${t('j.track.none')}</p>`}
+  ${X ? traceView(X) : ''}`;
+}
+
+/** Traza importada de otra app (D-09): km en total, por día y por país. */
+function traceView(X) {
+  const byC = {};
+  X.days.forEach(d => Object.entries(d.countries).forEach(([c, k]) => { byC[c] = (byC[c] || 0) + k; }));
+  const cs = o => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([c, k]) => `${cname(c)} ${fmt(k)} km`).join(' · ');
+  return html`<p><b>📥 ${t('j.gpxin.title', {name: X.name})}</b></p>
+  <div class="kpis">${kpi(fmt(X.km) + ' km', t('j.gpxin.km'))}${kpi(fmt(X.days.filter(d => d.date).length), t('j.gpxin.days'))}${kpi(fmt(Object.keys(byC).length), t('j.gpxin.countries'))}</div>
+  <p class="small">${cs(byC)}</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th class="n">km</th><th>${t('hoy.country')}</th></tr></thead><tbody>
+  ${X.days.map(d => html`<tr><td data-l="${t('hoy.date')}">${d.date ? fdate(d.date, 'num') : t('j.gpxin.noTime')}</td><td class="n" data-l="km">${fmt(d.km)}</td><td data-l="${t('hoy.country')}">${cs(d.countries)}</td></tr>`)}
+  </tbody></table></div>
+  <p class="small muted">${t('j.gpxin.src', {date: fdate(X.imported, 'num'), n: fmt(X.points)})} <button class="sm" data-act="jTraceDel">✕ ${t('j.gpxin.del')}</button></p>`;
 }
 
 /** Día a día: gasto, combustible, km y l/100 km de cada día, con las medias de todo el viaje y de la última semana. */
@@ -186,6 +202,21 @@ on('click', 'jTrace', async el => {
   toast(r.done + r.failed ? t('j.trace.done', {n: r.done}) + (r.failed ? t('j.trace.failed', {n: r.failed}) : '') + '.' : t('j.trace.already'));
   return commit();
 });
+/** Tamaño máximo de una traza GPX importada (una de varios meses grabando cada segundo ronda los 50 MB). */
+const TRACE_FILE_MAX = 60e6;
+on('change', 'jTraceImport', async el => {
+  const f = el.files[0]; el.value = '';
+  if (!f) return;
+  if (f.size > TRACE_FILE_MAX) return toast(t('j.gpxin.big', {mb: fmt(TRACE_FILE_MAX / 1e6)}));
+  const pts = parseTrack(await f.text());
+  if (pts.length < 2) return toast(t('j.gpxin.empty'));
+  await loadWorld();
+  const {km, days} = traceDays(pts, countryAt);
+  journal().trace = {name: f.name.slice(0, 80), imported: today(), points: pts.length, km, days, line: thin(pts.map(p => [p.lon, p.lat]), TRACE_MAX)};
+  toast(t('j.gpxin.done', {km: fmt(km), n: days.filter(d => d.date).length}));
+  return commit();
+});
+on('click', 'jTraceDel', () => { if (!confirm(t('j.gpxin.delAsk'))) return; delete journal().trace; return commit(); });
 // el enlace lleva al mapa centrado en la ruta recorrida; antes se enciende la capa por si la habías apagado
 on('click', 'jTrackMap', () => {
   mapFocus.track = true;

@@ -146,7 +146,7 @@ export async function rateFor({date, country, cur, rate}, online = navigator.onL
   return {rate: fxRate(cur, country), rateKind: 'pendiente'};
 }
 
-/** Apunte nuevo (gasto o ingreso, según la partida) en el diario activo. */
+/** Apunte nuevo (gasto o ingreso, según la partida) en el diario activo. Devuelve el apunte. */
 export async function addExpense({date, country, city, cat, amount, cur, rate, liters, odo, full, terrain, notes, pay, pos, kind, sleep, by, forWhom}, photo = null) {
   const r = await rateFor({date, country, cur, rate});
   const income = kind === 'ingreso' || kindOfCat(S.settings, cat) === 'ingreso';
@@ -166,6 +166,7 @@ export async function addExpense({date, country, city, cat, amount, cur, rate, l
   bumpOdo(odo, date);
   if (photo) await putPhoto(e.id, photo);
   S.expenses.push(e);
+  return e;
 }
 /** «Pagó» y «Para» del formulario (pre: e en Gastos, q en Hoy), solo si el diario tiene dos personas o más. */
 export function payerFields(pre, people, entries) {

@@ -6,7 +6,7 @@
 // Sin IndexedDB (respaldo en localStorage, que solo guarda texto) siguen en base64.
 import * as store from './store.js';
 import {t} from './i18n.js';
-import {uid} from './util.js';
+import {uid, download} from './util.js';
 
 const MAX_PX = 1280, QUALITY = 0.7;
 const key = id => 'img:' + id;
@@ -68,11 +68,22 @@ export const DAY_PREFIX = 'dia_'; // i18n: no (prefijo de id)
 export const dayPhotoId = () => DAY_PREFIX + uid();
 /** Clave del almacén de una foto (img:<id>) y su id al revés. */
 export const photoKey = key;
+const idsIn = (list, k) => (list || []).flatMap(x => Array.isArray(x[k]) ? x[k].filter(i => typeof i === 'string') : []);
 /** Ids de las fotos de una lista de días del diario. */
-export const dayPhotoIds = days => (days || []).flatMap(d => Array.isArray(d.photos) ? d.photos.filter(x => typeof x === 'string') : []);
+export const dayPhotoIds = days => idsIn(days, 'photos');
+/** Archivos de más de un documento de Papeles (D-03): reverso, otras páginas o el PDF tal cual, como mucho DOC_FILES. */
+export const DOC_FILES = 6;
+/** Tamaño máximo de un PDF (se guarda sin reducir). */
+export const PDF_MAX = 15e6;
+/** Id nuevo para un archivo de un documento; los PDF acaban en «.pdf» (así se sabe sin leerlos). */
+export const docFileId = pdf => `docf_${uid()}${pdf ? '.pdf' : ''}`; // i18n: no (id)
+/** ¿Es un PDF ese id de archivo de documento? */
+export const isPdfId = id => id.endsWith('.pdf');
+/** Ids de los archivos de más de una lista de documentos. */
+const docFileIds = docs => idsIn(docs, 'files');
 /** Apuntes, documentos y fotos de los días de un estado que tienen foto, con el id de su foto (copias y perfiles). */
 export const photoItems = st => [...(st.expenses || []), ...(st.docs || []).map(d => ({...d, id: docPhotoId(d.id)}))].filter(x => x.photo)
-  .concat(dayPhotoIds(st.days).map(id => ({id, photo: true})));
+  .concat([...dayPhotoIds(st.days), ...docFileIds(st.docs)].map(id => ({id, photo: true})));
 
 /** Tipos de imagen que se muestran o se meten en el libro: una copia manipulada podría traer otro tipo en su data URL. */
 export const isImage = b => /^image\/(jpeg|png|webp)$/.test(b?.type || '');
@@ -106,13 +117,22 @@ export async function photosOf(expenses) {
   return out;
 }
 
-/** Muestra una foto (Blob) a pantalla completa; se cierra tocándola y libera la memoria de la imagen. */
-export function showPhoto(blob, caption = '') {
-  const o = document.createElement('div'), src = URL.createObjectURL(blob);
+/** Abre un PDF guardado en el visor del móvil. Siempre como PDF: un archivo de una copia manipulada no se abre como página. */
+export function openPdf(blob) {
+  download('', blob, 'application/pdf', true);
+}
+/**
+ * Muestra fotos (Blobs) a pantalla completa, una debajo de otra (anverso y reverso para enseñarlas en un control), con
+ * un botón por PDF; se cierra tocando fuera de los botones y libera la memoria de las imágenes.
+ */
+export function showPhotos(blobs, caption = '', pdfs = []) {
+  const o = document.createElement('div'), srcs = blobs.filter(isImage).map(b => URL.createObjectURL(b));
   o.className = 'photo-view';
-  const img = document.createElement('img'); img.src = src; img.alt = caption;
   const p = document.createElement('p'); p.textContent = t('photo.close', {caption});
-  o.append(img, p);
-  o.addEventListener('click', () => { o.remove(); URL.revokeObjectURL(src); });
+  o.append(p, ...srcs.map(src => Object.assign(document.createElement('img'), {src, alt: caption})),
+    ...pdfs.map((b, i) => Object.assign(document.createElement('button'), {className: 'pri', textContent: t('doc.file.open', {n: i + 1}), onclick: e => { e.stopPropagation(); openPdf(b); }})));
+  o.addEventListener('click', () => { o.remove(); srcs.forEach(u => URL.revokeObjectURL(u)); });
   document.body.appendChild(o);
 }
+/** Muestra una foto (Blob) a pantalla completa; se cierra tocándola. */
+export const showPhoto = (blob, caption = '') => showPhotos([blob], caption);

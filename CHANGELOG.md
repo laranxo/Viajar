@@ -8,6 +8,14 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.219.0 · 2026-12-18
+- 🗺 En Mapa, «GPX (OsmAnd)» y «KML (Organic Maps)» llevan toda la ruta en grupos: paradas, ferris, repostajes, noches, ★ Mis sitios con tu nota, restricciones y fronteras, con colores en Organic Maps. (PR 150)
+- 🛰 En Diario › Ruta recorrida, «Importar traza (GPX)» lee la grabación de OsmAnd u Organic Maps: km de verdad por día y por país, y la línea en el mapa. Los saltos imposibles del GPS no cuentan. (PR 150)
+- 🔧 Historial del vehículo en Mantenimiento: cada «Hecho» queda apuntado, y puedes añadir averías y arreglos con km, taller, piezas y coste (que pasa a Gastos), editarlos y bajarlos en Excel. (PR 150)
+- 📄 Papeles completos: varias fotos o páginas por documento (desde la galería), el PDF tal cual, el teléfono de asistencia con «Llamar» y «🛂 Enseñar» para mostrarlo a pantalla completa en un control. (PR 150)
+- 🆘 Ficha de emergencia en Papeles: grupo sanguíneo, alergias, medicación, seguro y tres contactos con «Llamar»; imagen para la pantalla de bloqueo y la ficha del Ministerio de Exteriores de cada país de la ruta. Se queda en este móvil, no viaja al sincronizar. (PR 150)
+- Las fichas abiertas (papeles, tareas, emergencia, sitios) siguen abiertas mientras escribes en ellas. (PR 150)
+
 ## 2.218.0 · 2026-12-18
 - 🚐 Modo conducción en En ruta: con el móvil en el soporte del salpicadero, solo la siguiente parada y los km que faltan, la autonomía, la próxima gasolinera, el viento y los avisos de la ruta, en letra grande y a pantalla completa, con «Llegué ▶» grande. La pantalla se queda encendida mientras lo usas (si el móvil lo permite; lo dice arriba). «✕ Salir», Esc o cambiar de pantalla lo cierran. (PR 149)
 - 🧤 Modo guantes en Ajustes › Idioma y apariencia: botones, casillas, campos y menú más grandes y separados, para tocarlos con guantes, con frío o en marcha. Se guarda en este móvil. (PR 149)

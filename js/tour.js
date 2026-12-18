@@ -30,7 +30,7 @@ export const TUTORIALS = {
     ['mapa', 'form[data-sub=stopSearch]'],
     ['mapa', '.stoplist'],
     ['mapa', '[data-act=legsReal]'],
-    ['mapa', '[data-act=gpxScenario]']
+    ['mapa', '[data-act=tripExport]']
   ]),
   ruta: tour('ruta', [
     ['ruta', 'input[data-ch=scnName]'],
