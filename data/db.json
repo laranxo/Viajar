@@ -1,6 +1,6 @@
 {
  "meta": {
-  "version": "2026-12-18.4",
+  "version": "2026-12-18.5",
   "generated": "2026-12-12",
   "region": "Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)",
   "notes": [
@@ -20901,6 +20901,27 @@
    "key": "dias_max",
    "label": "Estancia máxima",
    "value": 90,
+   "unit": "días",
+   "currency": "",
+   "nationality": "ES",
+   "source": "wiki_visa_es",
+   "source_name": "Wikipedia – Visa requirements for Spanish citizens",
+   "url": "https://www.wikiwand.com/en/Visa_requirements_for_Spanish_citizens",
+   "consulted": "2026-12-12",
+   "valid_until": "",
+   "source_type": "B",
+   "reliability": "media",
+   "status": "confirmado",
+   "notes": "90 días en cualquier periodo de 180 (Vansloth).",
+   "history": []
+  },
+  {
+   "id": "TR.visados.ventana.ES",
+   "country": "TR",
+   "category": "visados",
+   "key": "ventana",
+   "label": "Periodo en el que se suman las estancias",
+   "value": 180,
    "unit": "días",
    "currency": "",
    "nationality": "ES",
