@@ -2327,6 +2327,7 @@
   "lim.width.tight": "ancho máx. {limit} m: justo (tú {mine} m)",
   "lim.length.tight": "largo máx. {limit} m: justo (tú {mine} m)",
   "lim.weight.load": "peso máx. {limit} t: depende de la carga (tu MMA {mine} t)",
+  "lim.axle.load": "peso máx. por eje {limit} t: comprueba el de tus ejes (tu MMA {mine} t)",
   "lim.noRoad": {"one": "{n} tramo sin comprobar: OSRM no encuentra carretera (pista o desierto). Las restricciones de ahí no se conocen: míralas tú.", "other": "{n} tramos sin comprobar: OSRM no encuentra carretera (pistas o desierto). Las restricciones de ahí no se conocen: míralas tú."},
   "lim.hgv": "prohibido a camiones",
   "lim.hgv.soft": "camiones solo con destino ahí",

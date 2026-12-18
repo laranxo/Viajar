@@ -66,3 +66,12 @@ test('convoy: el peso es el del vehículo más pesado, con su MMA si no puso el 
   const E = envelope({type: 'furgoneta', mma: 3500, weight: 2800, height: 2.6}, [{type: 'camion', mma: 12000, weight: null, height: 3.5}]);
   assert.deepEqual(wayIssues({maxweight: '7.5'}, E).map(x => x.lvl), [2], 'el camión de 12 t no pasa');
 });
+
+test('más restricciones de OSM: peso para camiones, por eje, access y gálibo en pies (B-10)', () => {
+  assert.deepEqual(wayIssues({'maxweight:hgv': '7.5'}, XEITO).map(x => [x.kind, x.lvl]), [['weight', 2]], 'el peso para camiones cuenta en un camión');
+  assert.deepEqual(wayIssues({'maxweight:hgv': '7.5'}, COCHE), [], 'y no en un coche');
+  assert.deepEqual(wayIssues({maxaxleload: '6'}, XEITO).map(x => [x.kind, x.lvl, x.limit]), [['axle', 1, 6000]], 'por eje: aviso para mirarlo');
+  assert.deepEqual(wayIssues({access: 'private'}, XEITO).map(x => x.kind), ['motor']);
+  assert.deepEqual(wayIssues({maxheight: '11 ft'}, XEITO).map(x => [x.kind, x.lvl]), [['height', 2]], '11 ft = 3,35 m');
+  assert.ok(LIMIT_KEYS.includes('maxaxleload') && LIMIT_KEYS.includes('maxweight:hgv'));
+});

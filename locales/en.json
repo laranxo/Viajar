@@ -2327,6 +2327,7 @@
   "lim.width.tight": "max. width {limit} m: tight (you {mine} m)",
   "lim.length.tight": "max. length {limit} m: tight (you {mine} m)",
   "lim.weight.load": "max. weight {limit} t: depends on the load (your GVWR {mine} t)",
+  "lim.axle.load": "max axle load {limit} t: check your axles (your GVWR {mine} t)",
   "lim.noRoad": {"one": "{n} leg not checked: OSRM finds no road (track or desert). Restrictions there are unknown: check them yourself.", "other": "{n} legs not checked: OSRM finds no road (tracks or desert). Restrictions there are unknown: check them yourself."},
   "lim.hgv": "no trucks",
   "lim.hgv.soft": "trucks for local access only",

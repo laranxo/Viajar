@@ -2327,6 +2327,7 @@
   "lim.width.tight": "largeur max. {limit} m : juste (vous {mine} m)",
   "lim.length.tight": "longueur max. {limit} m : juste (vous {mine} m)",
   "lim.weight.load": "poids max. {limit} t : dépend de la charge (votre PTAC {mine} t)",
+  "lim.axle.load": "charge max. par essieu {limit} t : vérifiez vos essieux (votre PTAC {mine} t)",
   "lim.noRoad": {"one": "{n} étape non vérifiée : OSRM ne trouve pas de route (piste ou désert). Les restrictions y sont inconnues : vérifiez-les vous-même.", "other": "{n} étapes non vérifiées : OSRM ne trouve pas de route (pistes ou désert). Les restrictions y sont inconnues : vérifiez-les vous-même."},
   "lim.hgv": "interdit aux poids lourds",
   "lim.hgv.soft": "poids lourds : desserte locale",

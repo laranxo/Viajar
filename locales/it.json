@@ -2327,6 +2327,7 @@
   "lim.width.tight": "larghezza max. {limit} m: al limite (tu {mine} m)",
   "lim.length.tight": "lunghezza max. {limit} m: al limite (tu {mine} m)",
   "lim.weight.load": "peso max. {limit} t: dipende dal carico (la tua MTT {mine} t)",
+  "lim.axle.load": "peso max. per asse {limit} t: controlla i tuoi assi (la tua MTT {mine} t)",
   "lim.noRoad": {"one": "{n} tappa non verificata: OSRM non trova strada (pista o deserto). Le restrizioni lì non si conoscono: controllale tu.", "other": "{n} tappe non verificate: OSRM non trova strada (piste o deserto). Le restrizioni lì non si conoscono: controllale tu."},
   "lim.hgv": "vietato ai camion",
   "lim.hgv.soft": "camion solo per destinazione",

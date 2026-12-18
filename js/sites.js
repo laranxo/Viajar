@@ -78,8 +78,8 @@ export function osmMeters(v) {
   const s = String(v).trim().replace(',', '.');
   const ft = /^(\d+(?:\.\d+)?)\s*'\s*(?:(\d+(?:\.\d+)?)\s*")?$/.exec(s);
   if (ft) return +((+ft[1] * 0.3048) + (+(ft[2] || 0) * 0.0254)).toFixed(2);
-  const m = /^(\d+(?:\.\d+)?)\s*(m)?$/.exec(s);
-  return m ? +m[1] : null;
+  const m = /^(\d+(?:\.\d+)?)\s*(m|ft)?$/.exec(s); // «3.5», «3.5 m» o «11 ft» (B-10)
+  return m ? (m[2] === 'ft' ? +(+m[1] * 0.3048).toFixed(2) : +m[1]) : null;
 }
 
 /** Posición (los polígonos y relaciones vienen con su centro) y enlace a OpenStreetMap de un elemento de Overpass. */

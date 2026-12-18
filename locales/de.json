@@ -2327,6 +2327,7 @@
   "lim.width.tight": "max. Breite {limit} m: knapp (du {mine} m)",
   "lim.length.tight": "max. Länge {limit} m: knapp (du {mine} m)",
   "lim.weight.load": "max. Gewicht {limit} t: hängt von der Beladung ab (dein zGG {mine} t)",
+  "lim.axle.load": "max. Achslast {limit} t: prüfe deine Achsen (dein zGG {mine} t)",
   "lim.noRoad": {"one": "{n} Etappe nicht geprüft: OSRM findet keine Straße (Piste oder Wüste). Die Beschränkungen dort sind unbekannt: prüfe sie selbst.", "other": "{n} Etappen nicht geprüft: OSRM findet keine Straße (Pisten oder Wüste). Die Beschränkungen dort sind unbekannt: prüfe sie selbst."},
   "lim.hgv": "Lkw verboten",
   "lim.hgv.soft": "Lkw nur für Anlieger",

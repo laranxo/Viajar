@@ -9,9 +9,9 @@ import {osmMeters} from './sites.js';
 import {hasEngine, isAwd, isTruck, HGV_KG} from './vehicles.js';
 
 /** Etiquetas de OpenStreetMap que se miran. */
-export const LIMIT_KEYS = ['maxheight', 'maxheight:physical', 'maxwidth', 'maxwidth:physical', 'maxlength', 'maxweight', 'maxweightrating', 'hgv', 'motor_vehicle', '4wd_only']; // i18n: no (etiquetas de OSM)
+export const LIMIT_KEYS = ['maxheight', 'maxheight:physical', 'maxwidth', 'maxwidth:physical', 'maxlength', 'maxweight', 'maxweightrating', 'maxweight:hgv', 'maxaxleload', 'hgv', 'motor_vehicle', 'access', '4wd_only']; // i18n: no (etiquetas de OSM)
 /** Formato de lo guardado: si sube, se descarga otra vez. */
-export const LIMITS_FORMAT = 1;
+export const LIMITS_FORMAT = 2; // 2: con peso para camiones, por eje y access (B-10)
 /** Nodos por consulta: una consulta por tramo, partida si el tramo es muy largo. */
 export const NODES_PER_QUERY = 6000;
 export const LIMITS_SOURCE = {source: 'OpenStreetMap (ODbL) · OSRM', url: 'https://www.openstreetmap.org/copyright'}; // i18n: no
@@ -70,16 +70,19 @@ export function wayIssues(tags, V) {
   dim('height', ['maxheight', 'maxheight:physical'], num(V.height));
   dim('width', ['maxwidth', 'maxwidth:physical'], num(V.width));
   dim('length', ['maxlength'], num(V.length));
-  const kg = Math.min(...['maxweight', 'maxweightrating'].map(k => osmKg(tags[k])).filter(x => x != null));
+  const heavy = isTruck(V) || num(V.mma) > HGV_KG;
+  const kg = Math.min(...['maxweight', 'maxweightrating', ...heavy ? ['maxweight:hgv'] : []].map(k => osmKg(tags[k])).filter(x => x != null));
   const run = num(V.weight), mma = num(V.mma), low = Math.min(...[run, mma].filter(x => x > 0)), high = Math.max(run, mma);
   if (Number.isFinite(kg) && high > 0) {
     if (kg < low) out.push({kind: 'weight', limit: kg, mine: low, lvl: 2});
     else if (kg < high) out.push({kind: 'weight', limit: kg, mine: high, lvl: 1, load: true});
   }
-  const heavy = isTruck(V) || num(V.mma) > HGV_KG;
+  // peso por eje: la app no sabe el de cada eje; si todo el vehículo pesa más que el límite, se avisa para que lo mires
+  const axle = osmKg(tags.maxaxleload);
+  if (axle != null && high > axle) out.push({kind: 'axle', limit: axle, mine: high, lvl: 1, load: true});
   if (heavy && tags.hgv === 'no') out.push({kind: 'hgv', lvl: 2});
   else if (heavy && tags.hgv === 'destination') out.push({kind: 'hgv', lvl: 1});
-  if (hasEngine(V) && NO_MOTOR.includes(tags.motor_vehicle)) out.push({kind: 'motor', lvl: 2});
+  if (hasEngine(V) && (NO_MOTOR.includes(tags.motor_vehicle) || NO_MOTOR.includes(tags.access))) out.push({kind: 'motor', lvl: 2});
   if (!isAwd(V) && hasEngine(V) && ['yes', 'recommended'].includes(tags['4wd_only'])) out.push({kind: '4wd', lvl: tags['4wd_only'] === 'yes' ? 2 : 1});
   return out;
 }
