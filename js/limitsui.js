@@ -24,7 +24,8 @@ const ICON = {height: '↕️', width: '↔️', length: '📏', weight: '⚖️
 /** Una restricción en una línea: qué limita, el límite y lo tuyo. */
 export function issueText(x) {
   const m = x.kind === 'weight' ? {limit: fmtDec(x.limit / 1000), mine: fmtDec(x.mine / 1000)} : {limit: fmtDec(x.limit), mine: fmtDec(x.mine)};
-  return `${ICON[x.kind]} ${t(`lim.${x.kind}${x.lvl < 2 && ['hgv', '4wd'].includes(x.kind) ? '.soft' : ''}`, m)}`;
+  const soft = x.lvl < 2 && ['hgv', '4wd'].includes(x.kind) ? '.soft' : x.tight ? '.tight' : x.load ? '.load' : '';
+  return `${ICON[x.kind]} ${t(`lim.${x.kind}${soft}`, m)}`;
 }
 const osm = id => `https://www.openstreetmap.org/way/${id}`;
 const btnText = L => limitsProgress.now ? t('lim.checking', {i: limitsProgress.now.i, n: limitsProgress.now.total}) : L ? t('lim.again') : t('lim.check');
@@ -38,10 +39,11 @@ export function limitsView(R) {
   const done = L ? legs.filter(r => L.legs[legKey(r.l)]).length : 0;
   return html`<h2>${t('lim.title')} ${hq('ruta.restricciones')}</h2>
   ${!hasEngine(V) ? html`<p class="small muted">${t('lim.bike')}</p>` : html`
-  <p class="small muted">${t('lim.yours', {h: fmtDec(+V.height || 0), w: fmtDec(+V.width || 0), l: fmtDec(+V.length || 0), tn: fmtDec(((+V.weight || +V.mma) || 0) / 1000)})}</p>
+  <p class="small muted">${t('lim.yours', {h: fmtDec(+V.height || 0), w: fmtDec(+V.width || 0), l: fmtDec(+V.length || 0), tn: fmtDec(((+V.mma || +V.weight) || 0) / 1000)})}</p>
   <div class="btns"><button class="sm" data-act="limitsGet" ${limitsProgress.now ? 'disabled' : ''}>${btnText(L)}</button></div>
   ${L ? html`<p class="small muted">${t('lim.checked', {n: done, total: legs.length, date: fdate(L.date)})} · ${link(L.url, L.source)}</p>` : ''}
-  ${L && done && !list.length ? html`<div class="warn info small">🟢 ${t('lim.none')}</div>` : ''}
+  ${L?.noRoad?.length ? html`<div class="warn small">⚠️ ${t('lim.noRoad', {n: L.noRoad.length})}</div>` : ''}
+  ${L && done === legs.length && !list.length ? html`<div class="warn info small">🟢 ${t('lim.none')}</div>` : ''}
   ${list.length ? html`<ul class="dense small">${list.map(x => html`<li class="${x.issues.some(i => i.lvl > 1) ? 'bad' : ''}">${x.issues.map(issueText).join(' · ')} — ${x.name ? html`<b>${x.name}</b>, ` : ''}${t('lim.where', {from: R.legs[x.i].A.name, to: R.legs[x.i].B.name, km: fmt(x.km)})} · ${link(osm(x.id), 'OSM')}</li>`)}</ul>
   <p class="small muted">${t('lim.note')}</p>` : ''}`}`;
 }
@@ -60,6 +62,6 @@ on('click', 'limitsGet', async () => {
   const run = updateLimits(scn());
   render(); // el botón pasa a «Comprobando…»
   const {error} = await run, n = limitsOf(compute(scn()).legs).length;
-  toast(error ? t('lim.error', {error}) : n ? t('lim.done', {n: fmt(n)}) : t('lim.none'));
+  toast(error ? t('lim.error', {error}) : n ? t('lim.done', {n: fmt(n)}) : S.live.limits?.noRoad?.length ? t('lim.noRoad', {n: S.live.limits.noRoad.length}) : t('lim.none'));
   return commit();
 });

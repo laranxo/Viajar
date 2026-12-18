@@ -5,11 +5,12 @@ import {html, th} from './html.js';
 import {t, has} from './i18n.js';
 import {S, DB, TERRAINS, scn, cname, place, ensurePlace, isEurope} from './model.js';
 import {compute} from './calc.js';
-import {legKm, legKey, parseLocation, nearestCountry, GUESS_KM} from './geo.js';
+import {legKm, legKey, parseLocation, nearestCountry, GUESS_KM, cachedRoute} from './geo.js';
+import {routeProfile} from './vehicles.js';
 import {updateLegs, findPlaces, reverseGeocode, AVOID} from './online.js';
 import {options, actionBar} from './components.js';
 import {on, commit, render} from './events.js';
-import {$, esc, toast, fmt, days, sleep} from './util.js';
+import {$, esc, toast, fmt, fmtDec, days, sleep} from './util.js';
 import {stopsOf, editStops, rememberLegs, insertStop, removeStop, replaceStop, moveStop, reverseStops, roundTrip, trimBefore, trimAfter, optimizeStops,
   undo, redo, canUndo, canRedo} from './route.js';
 import {mapFocus} from './track.js';
@@ -44,7 +45,20 @@ export function routeBar(sc = scn()) {
     <div><label for="avd">${t('map.avoid')}</label><select id="avd" data-ch="routeAvoid">${options(AVOID.map(k => [k, t(`map.avoid.${k || 'none'}`)]), sc.avoid || '')}</select></div>
     <div class="btns">${btn('routeUndo', '↶', t('stops.undo'), !canUndo(sc))}${btn('routeRedo', '↷', t('stops.redo'), !canRedo(sc))}${btn('routeReverse', '⇅', t('stops.reverse'), many < 2)}${btn('routeRound', '↺', t('stops.round'), many < 2)}${btn('routeOptimize', '⚡', t('stops.optimize'), many < 4)}</div>
   </div>
-  ${sc.engine === 'ors' && !S.settings.orsKey ? html`<div class="warn small">${th('map.orsKey', {settings: html`<a href="#ajustes">${t('nav.tab.ajustes')}</a>`})}</div>` : ''}`;
+  ${sc.engine === 'ors' && !S.settings.orsKey ? html`<div class="warn small">${th('map.orsKey', {settings: html`<a href="#ajustes">${t('nav.tab.ajustes')}</a>`})}</div>` : ''}
+  ${carRouteNote(sc)}`;
+}
+
+/**
+ * Aviso de Panel y Ruta (B-03): el vehículo cuenta como camión pero tramos de la ruta salieron de OSRM coche, que no
+ * mira sus medidas ni su peso (las del vehículo activo del usuario: con las que se pide la ruta, routePair). '' si no pasa.
+ */
+export function carRouteNote(sc) {
+  const V = S.vehicle;
+  if (!sc || routeProfile(V) !== 'hgv') return '';
+  const n = sc.legs.filter(l => l.terrain !== 'ferry' && (l.km == null || l.km === '') && cachedRoute(l)?.engine === 'OSRM coche').length; // i18n: no (nombre guardado)
+  const tn = (+V.mma || +V.weight || 0) / 1000;
+  return n ? html`<div class="warn small">🚚 ${t('ruta.carRoute', {n, h: fmtDec(+V.height || 0), tn: fmtDec(Math.round(tn * 10) / 10), settings: t('nav.tab.ajustes')})}</div>` : '';
 }
 
 /** Resumen de un tramo para su línea plegada: km, tipo de vía, peaje o ferri, noches. */
