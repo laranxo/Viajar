@@ -22,7 +22,7 @@ export const ODO_TOLERANCE = 0.2;
 /** Puntos que se guardan de una traza importada (la línea se adelgaza; los km se cuentan con todos). */
 export const TRACE_MAX = 4000;
 /** Km entre comprobaciones del país en una traza importada, y salto máximo creíble entre dos puntos seguidos (km/h). */
-const TRACE_STEP_KM = 5, TRACE_MAX_KMH = 250;
+const TRACE_STEP_KM = 5, TRACE_MAX_KMH = 250, TRACE_RESYNC = 3;
 
 /**
  * Traza grabada en otra app (D-09: GPX de OsmAnd, Organic Maps, Wikiloc…) por días y países. pts: [{lat, lon, time}]
@@ -31,11 +31,17 @@ const TRACE_STEP_KM = 5, TRACE_MAX_KMH = 250;
  */
 export function traceDays(pts, countryAt) {
   const days = new Map();
-  let km = 0, c = null, since = Infinity, a = pts[0]; // a: último punto bueno (un punto loco no cuenta ni a la ida ni a la vuelta)
+  let km = 0, c = null, since = Infinity, a = pts[0], bad = 0; // a: último punto bueno (un punto loco no cuenta ni a la ida ni a la vuelta)
   for (let i = 1; i < pts.length; i++) {
     const b = pts[i], d = haversine(a, b), h = a.time && b.time ? (new Date(b.time) - new Date(a.time)) / 36e5 : null;
-    if (!(d > 0) || (h != null && d > TRACE_MAX_KMH * Math.max(h, 1 / 60))) continue;
-    a = b;
+    if (!(d > 0)) continue;
+    if (h != null && d > TRACE_MAX_KMH * Math.max(h, 1 / 60)) {
+      // varios seguidos lejos del último bueno: el loco era él (primer punto del GPS en frío, trazas en otro orden);
+      // se sigue desde aquí sin contar el salto
+      if (++bad >= TRACE_RESYNC) { a = b; bad = 0; since = Infinity; }
+      continue;
+    }
+    a = b; bad = 0;
     if ((since += d) >= TRACE_STEP_KM) { c = countryAt(b.lat, b.lon) || c; since = 0; }
     const date = b.time ? localDay(b.time) : null, D = days.get(date) || days.set(date, {date, km: 0, countries: {}}).get(date);
     D.km += d; km += d;

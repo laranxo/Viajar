@@ -77,34 +77,43 @@ export const trimAfter = (ids, i) => ids.slice(0, i + 1);
 
 /**
  * Ordena las paradas intermedias para hacer menos km (en línea recta), con la salida y la llegada fijas. Las dos paradas
- * de un ferri van juntas y en su sentido. Vecino más cercano y luego mejora 2-opt.
+ * de un ferri van juntas y en su sentido. Vecino más cercano y luego mejora 2-opt: cada cambio se mide solo por los dos
+ * tramos que toca, con las distancias calculadas una vez, y como mucho OPT_MS (con cientos de paradas no congela la app).
  */
-export function optimizeStops(ids, legs = []) {
+export function optimizeStops(ids, legs = [], ms = OPT_MS) {
   if (ids.length < 4) return ids;
   const blocks = [];
   for (let i = 1; i < ids.length - 1; i++) {
     if (legs[i]?.terrain === 'ferry' && i + 1 < ids.length - 1) { blocks.push([ids[i], ids[i + 1]]); i++; } else blocks.push([ids[i]]);
   }
-  const first = ids[0], last = ids.at(-1);
+  const first = ids[0], last = ids.at(-1), memo = new Map();
+  const d = (a, b) => { const k = a < b ? a + '|' + b : b + '|' + a; let v = memo.get(k); if (v === undefined) memo.set(k, v = dist(a, b)); return v; };
   const route = [], left = [...blocks];
   let at = first;
   while (left.length) {
     let k = 0;
-    left.forEach((b, j) => { if (dist(at, b[0]) < dist(at, left[k][0])) k = j; });
+    left.forEach((b, j) => { if (d(at, b[0]) < d(at, left[k][0])) k = j; });
     const [b] = left.splice(k, 1); route.push(b); at = b.at(-1);
   }
-  const total = r => { let s = 0, p = first; r.forEach(b => { s += dist(p, b[0]) + (b.length > 1 ? dist(b[0], b[1]) : 0); p = b.at(-1); }); return s + dist(p, last); };
-  for (let better = true; better;) {
+  const end = Date.now() + ms, n = route.length;
+  for (let better = true; better && Date.now() < end;) {
     better = false;
-    for (let i = 0; i < route.length - 1; i++) for (let j = i + 1; j < route.length; j++) {
-      // un bloque de ferri no se da la vuelta: solo se invierte el tramo si no lleva ninguno
-      if (route.slice(i, j + 1).some(b => b.length > 1)) continue;
-      const r = [...route.slice(0, i), ...route.slice(i, j + 1).reverse(), ...route.slice(j + 1)];
-      if (total(r) < total(route) - 1e-9) { route.splice(0, route.length, ...r); better = true; }
+    for (let i = 0; i < n - 1; i++) {
+      if (route[i].length > 1) continue; // un bloque de ferri no se da la vuelta
+      const p = i ? route[i - 1].at(-1) : first, a = route[i][0];
+      for (let j = i + 1; j < n && route[j].length === 1; j++) {
+        const z = route[j][0], q = j + 1 < n ? route[j + 1][0] : last;
+        if (d(p, z) + d(a, q) < d(p, a) + d(z, q) - 1e-9) {
+          route.splice(i, j - i + 1, ...route.slice(i, j + 1).reverse()); better = true;
+          break;
+        }
+      }
     }
   }
   return [first, ...route.flat(), last];
 }
+/** Tiempo máximo de la mejora 2-opt de «Optimizar orden» (ms). */
+const OPT_MS = 400;
 
 /** Cierra los huecos entre tramos (llegada de uno ≠ salida del siguiente) con un tramo que los une. Devuelve cuántos. */
 export function closeGaps(sc) {

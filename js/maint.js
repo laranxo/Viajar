@@ -157,7 +157,17 @@ export function maintWarnings(m, legs, start, end) {
 export const LOG_KINDS = ['averia', 'arreglo', 'revision']; // i18n: claves maint.log.kind.*
 /** Icono de cada tipo de apunte del historial. */
 export const LOG_ICON = {averia: '⚠️', arreglo: '🔧', revision: '✅'};
-/** Historial del vehículo del más reciente al más antiguo (por fecha y, el mismo día, por km). */
-export const logRows = m => [...(m.log || [])].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.km ?? 0) - (a.km ?? 0));
+/** Historial del vehículo del más reciente al más antiguo (por fecha y, el mismo día, por km), con el coste de su gasto. */
+export const logRows = (m, expenses = []) => (m.log || []).map(x => linkedCost(x, expenses)).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.km ?? 0) - (a.km ?? 0));
+/**
+ * Apunte con el coste de su gasto enlazado (se cambia en Gastos: un solo sitio); si ese gasto ya no está, sin enlace y
+ * con el coste que guardó.
+ */
+const linkedCost = (x, expenses) => {
+  if (!x.expense) return x;
+  const e = expenses.find(g => g.id === x.expense);
+  if (!e) { const {expense: _, ...rest} = x; return rest; }
+  return {...x, cost: e.amount, cur: e.cur};
+};
 /** Apunte del historial al pulsar «Hecho» en una tarea: queda la fecha y los km aunque la tarea se vuelva a hacer. */
 export const doneLog = (x, km, date, id) => ({id, kind: 'revision', date, km, title: x.name.split(':')[0], task: x.id});
