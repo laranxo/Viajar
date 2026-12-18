@@ -10,7 +10,7 @@ import {hiddenTabs, hiddenNote, hideBlocks} from './menu.js';
 import {initScrollNav} from './scrollnav.js';
 import {foldNotes} from './components.js';
 import {glueHelp} from './helpitems.js';
-import {foldBlocks, initFold} from './fold.js';
+import {foldBlocks, initFold, openForPrint} from './fold.js';
 import {maxify} from './maxi.js';
 import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate, VERSION} from './install.js';
 import {openChangelog} from './changelog.js';
@@ -36,6 +36,7 @@ import {initStats} from './stats.js';
 import * as foro from './views/foro.js';
 import * as fronteras from './views/fronteras.js';
 import * as ayuda from './views/ayuda.js';
+import * as cuaderno from './views/cuaderno.js';
 import {openHelp, openItem} from './help.js';
 import {openFeedback} from './feedback.js';
 import {refreshTour, tourActive, startTour} from './tour.js';
@@ -48,7 +49,7 @@ import {supportFoot, linkCode} from './apoyoui.js';
 import {catchGlobal, logError} from './errors.js';
 import {persist} from './store.js';
 
-const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, ayuda, foro, ajustes};
+const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, ayuda, foro, ajustes, cuaderno};
 let current = null;
 
 /** Pantallas que salen en el menú: las que no ocultó el usuario (Ajustes › Menú) y que tienen lo que necesitan
@@ -175,6 +176,8 @@ async function start() {
   window.addEventListener('hashchange', async () => { if (!await linkCode()) render(); }); // #apoyo=código lleva a Ajustes
   window.addEventListener('online', () => updateAll(false, render));
   window.addEventListener('offline', render);
+  // imprimir desde el menú del navegador también: la pantalla se prepara (beforePrint) y se despliega lo plegado
+  window.addEventListener('beforeprint', () => { current?.beforePrint?.(); openForPrint(); });
   labelStackedTables();
   $('#helpBtn').addEventListener('click', () => openHelp(location.hash.slice(1) || 'panel', startTour));
   // «?» de cada bloque: en captura y sin la acción por defecto, para que dentro de un <summary> no pliegue ni despliegue

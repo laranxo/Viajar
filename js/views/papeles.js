@@ -7,14 +7,12 @@ import {compute} from '../calc.js';
 import {on, commit} from '../events.js';
 import {uid, toast, fdate} from '../util.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhoto, docPhotoId as photoKey} from '../photos.js';
-import {docTemplates, docStatus} from '../docs.js';
+import {docTemplates, docStatus, DOC_CLASS} from '../docs.js';
 import {petPlan, PET_SRC} from '../pets.js';
 import {radioPlan, RADIO_SRC} from '../radio.js';
 import {link} from '../components.js';
 import {PACK_GROUPS, packContext, packTemplate, missingItems, packProgress} from '../packing.js';
 
-/** Clase de color de cada estado; su nombre, en locales/ (doc.st.*). */
-const ST = {vencido: 'bad', viaje: 'bad', pronto: 'warn', ok: 'ok', sinfecha: 'mut'};
 const docs = () => (S.docs ??= docTemplates().map(([name, who]) => ({id: uid(), name, who, expires: '', margin: 0, number: '', notes: '', photo: false})));
 
 /** Pinta Papeles: documentos con su caducidad y foto, margen antes de vencer y lista de equipaje. */
@@ -24,7 +22,7 @@ export function view() {
   const rows = list.map(d => ({d, s: docStatus(d, end)})).sort((a, b) => order[a.s.st] - order[b.s.st]);
   return html`<h1>${t('nav.tab.papeles')}</h1>
   <p class="small muted">${t('doc.back', {date: fdate(end, 'num')})} ${hq('papeles.lista')}</p>
-  ${rows.map(({d, s}) => { const cls = ST[s.st], txt = t(`doc.st.${s.st}`); return html`<details class="task ${cls}">
+  ${rows.map(({d, s}) => { const cls = DOC_CLASS[s.st], txt = t(`doc.st.${s.st}`); return html`<details class="task ${cls}">
     <summary><span class="dot ${cls}" title="${txt}"></span><span class="tn">${d.name}${d.who ? html` <span class="small muted">· ${d.who}</span>` : ''}</span><span class="tl">${d.expires ? fdate(d.expires, 'month') : txt}</span></summary>
     <div class="row tight">
       <div><label>${t('doc.f.name')}</label><input data-ch="docSet" data-id="${d.id}" data-k="name" value="${d.name}"></div>

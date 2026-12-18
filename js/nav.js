@@ -7,7 +7,9 @@ import {reveal} from './fold.js';
 
 /** Secciones del menú de abajo y sus pantallas, en orden de uso: lo menos usado al final. Nombre: nav.sec.<id>. */
 export const SECTIONS = [
-  {id: 'ruta', icon: '🗺️', tabs: ['panel', 'mapa', 'ruta', 'calendario', 'escenarios']},
+  // sub: pantallas de la sección sin pestaña propia (para que la línea de pestañas quepa): se abren con un botón.
+  // El Cuaderno de ruta, desde el Panel.
+  {id: 'ruta', icon: '🗺️', tabs: ['panel', 'mapa', 'ruta', 'calendario', 'escenarios'], sub: ['cuaderno']},
   {id: 'viaje', icon: '🧭', tabs: ['hoy', 'enruta', 'diario', 'fronteras', 'papeles']},
   {id: 'dinero', icon: '💶', tabs: ['presupuesto', 'gastos']},
   {id: 'veh', icon: '🚚', tabs: ['vehiculo', 'combustible', 'mantenimiento']},
@@ -30,7 +32,9 @@ export const tabLabel = tab => t(`nav.tab.${tab}`);
 export const secLabel = s => t(`nav.sec.${s.id}`);
 
 /** Sección (o cabecera) a la que pertenece una pantalla; la primera si no está en ninguna. */
-export const sectionOf = tab => [...SECTIONS, HEADER].find(s => s.tabs.includes(tab)) || SECTIONS[0];
+export const sectionOf = tab => [...SECTIONS, HEADER].find(s => s.tabs.includes(tab) || s.sub?.includes(tab)) || SECTIONS[0];
+/** Pantallas de una sección en orden: sus pestañas y luego las que no tienen pestaña (Ayuda completa, pruebas). */
+export const screensOf = s => [...s.tabs, ...s.sub || []];
 
 /** Última pantalla abierta en cada sección, para volver a ella al tocar la sección. */
 const lastTab = {};
@@ -48,7 +52,8 @@ export function renderNav(tab, available) {
 
 /** Pinta las pantallas de la sección (arriba) y marca la sección activa (abajo) o el botón de la cabecera. */
 export function drawNav(tab, available) {
-  lastTab[sectionOf(tab).id] = tab;
+  const sec = sectionOf(tab);
+  if (!sec.sub?.includes(tab)) lastTab[sec.id] = tab; // al tocar la sección se vuelve a su pestaña, no a la que abrió un botón
   const {tabs, secs} = renderNav(tab, available);
   document.getElementById('tabs').innerHTML = tabs;
   document.getElementById('secs').innerHTML = secs;
