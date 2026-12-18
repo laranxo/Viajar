@@ -4,6 +4,7 @@ import json, os, sys, datetime
 import talleres  # recambios Iveco y talleres por país (tools/talleres.py)
 import marcas  # buscador de concesionarios y asistencia 24 h por marca (tools/marcas.py)
 import concesionarios  # concesionarios de otras marcas donde escasean (tools/concesionarios.py)
+from equipo import EQUIPMENT  # equipo obligatorio por país (tools/equipo.py, D-16)
 HOY = "2026-12-12"
 OUT = sys.argv[1]
 
@@ -614,10 +615,10 @@ DATA_DATES = {"LY.aduanas.coste": "2010-09", "LY.seguros.coste": "2010-09", "EG.
 for x in data:
     if x["id"] in DATA_DATES: x["data_date"] = DATA_DATES[x["id"]]
 assert set(DATA_DATES) <= {x["id"] for x in data}, "DATA_DATES nombra datos que no existen"
-db = {"meta":{"version":"2026-12-18.6","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-18.7","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "schengen":{"since":SCHENGEN,"eu":sorted(EU),"source":"ec_schengen","consulted":SCH_DAY},
-      "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"brands":brands,"forum":forum,"feedback":feedback,"stats":stats}
+      "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"brands":brands,"forum":forum,"feedback":feedback,"stats":stats,"equipment":EQUIPMENT}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
 if os.path.exists(OUT):
     prev = json.load(open(OUT))

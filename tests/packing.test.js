@@ -2,8 +2,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh, scenario} from './helpers.mjs';
-import {packContext, packTemplate, missingItems, packProgress, PACK_GROUPS} from '../js/packing.js';
-import {S, isEurope} from '../js/model.js';
+import {packContext, packTemplate, missingItems, packProgress, PACK_GROUPS, requiredGear} from '../js/packing.js';
+import {S, DB, isEurope} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {handler} from '../js/events.js';
 import * as papeles from '../js/views/papeles.js';
@@ -60,4 +60,26 @@ test('Papeles: la lista se crea la primera vez y se marca, se añade y se quita'
   await handler('click', 'packDel')({dataset: {id: x.id}});
   assert.equal(S.packing.length, n - 1);
   assert.match(String(papeles.view()), /Añadir 1 sugerencia que falta/);
+});
+
+test('equipo obligatorio por país: lo de la ruta, lo de más de 3,5 t solo con un vehículo pesado y la fuente (D-16)', () => {
+  fresh();
+  const E = DB.equipment;
+  assert.ok(E.FR && E.ES && E.SI, 'la base trae el equipo de los países de Your Europe');
+  for (const [c, e] of Object.entries(E)) assert.ok(e.url.startsWith('https://europa.eu/youreurope/') && e.checked && e.items.length, c);
+  const truck = {type: 'camion', mma: 10000}, car = {type: 'coche', mma: 1500};
+  assert.deepEqual(requiredGear(truck, ['ES', 'MA'], E).extinguisher, ['ES'], 'extintor en España para más de 3,5 t');
+  assert.equal(requiredGear(car, ['ES'], E).extinguisher, undefined);
+  assert.deepEqual(requiredGear({type: 'bici'}, ['FR'], E), {}, 'en bici, nada');
+  assert.deepEqual(requiredGear(car, ['SI', 'HR'], E).bulbs, ['SI', 'HR']);
+  // las bombillas solo se proponen si algún país de la ruta las pide
+  assert.ok(!packTemplate({car: true, engine: true, required: {}}).some(x => x.k === 'bulbs'));
+  assert.ok(packTemplate({car: true, engine: true, required: {bulbs: ['SI']}}).some(x => x.k === 'bulbs'));
+  // en Papeles: «obligatorio en …», invierno y la fuente; los que no tienen fuente oficial, dicho
+  scenario([['ALG', 'LJU'], ['LJU', 'TNM', 'ferry']], {SI: 3, MA: 5});
+  const out = String(papeles.view());
+  assert.match(out, /obligatorio en [A-Z, ]*SI/);
+  assert.match(out, /❄️ <b>Eslovenia<\/b>: neumáticos de invierno o cadenas del 15 nov\.? al 15 mar/);
+  assert.match(out, /href="https:\/\/europa\.eu\/youreurope\/[^"]+slovenia/);
+  assert.match(out, /Sin fuente oficial del equipo obligatorio en [^<]*Marruecos/);
 });

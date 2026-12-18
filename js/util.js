@@ -28,6 +28,7 @@ export const fmtDec = n => fmt(n, (String(n).split('.')[1] || '').length);
 export const DATE = {
   num: {day: 'numeric', month: 'numeric', year: 'numeric'}, // 13/12/2026
   day: {day: 'numeric', month: 'short', year: 'numeric'}, // 13 dic 2026
+  dm: {day: 'numeric', month: 'short'}, // 13 dic
   weekday: {weekday: 'short', day: 'numeric', month: 'short'}, // sáb, 13 dic
   month: {month: 'short', year: 'numeric'}, // dic 2026
   when: {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}, // 13 dic, 18:30

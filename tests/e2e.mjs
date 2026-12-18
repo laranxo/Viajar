@@ -1564,6 +1564,7 @@ try {
   await ok('lista de equipaje en Papeles: sugerencias, marcar, añadir y quitar', async () => {
     await go('papeles');
     assert.match(await page.textContent('main'), /Equipaje/);
+    assert.match(await page.textContent('main'), /Equipo obligatorio según la Comisión Europea/, 'equipo obligatorio de la ruta con su fuente (D-16)');
     const grp = page.locator('main details.task:has-text("Ropa")');
     await grp.locator('summary').click();
     await grp.locator('input[type=checkbox]').first().check(); await page.waitForTimeout(300);

@@ -1,6 +1,6 @@
 {
  "meta": {
-  "version": "2026-12-18.6",
+  "version": "2026-12-18.7",
   "generated": "2026-12-12",
   "region": "Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)",
   "notes": [
@@ -32765,5 +32765,142 @@
  },
  "stats": {
   "goatcounter": "xeito-overland"
+ },
+ "equipment": {
+  "ES": {
+   "items": [
+    "spare",
+    "triangles",
+    "vest"
+   ],
+   "heavy": [
+    "extinguisher"
+   ],
+   "winter": {
+    "snow": true
+   },
+   "source": "Comisión Europea, Your Europe: normas de tráfico",
+   "url": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/spain/index_en.htm",
+   "checked": "2026-10-01",
+   "consulted": "2026-12-18"
+  },
+  "FR": {
+   "items": [
+    "triangles",
+    "vest"
+   ],
+   "heavy": [],
+   "winter": {
+    "from": "11-01",
+    "to": "03-31",
+    "sign": true
+   },
+   "source": "Comisión Europea, Your Europe: normas de tráfico",
+   "url": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/france/index_en.htm",
+   "checked": "2024-09-18",
+   "consulted": "2026-12-18"
+  },
+  "PT": {
+   "items": [
+    "triangles",
+    "vest"
+   ],
+   "heavy": [],
+   "source": "Comisión Europea, Your Europe: normas de tráfico",
+   "url": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/portugal/index_en.htm",
+   "checked": "2024-09-18",
+   "consulted": "2026-12-18"
+  },
+  "IT": {
+   "items": [
+    "triangles",
+    "vest"
+   ],
+   "heavy": [],
+   "winter": {
+    "sign": true
+   },
+   "source": "Comisión Europea, Your Europe: normas de tráfico",
+   "url": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/italy/index_en.htm",
+   "checked": "2024-09-18",
+   "consulted": "2026-12-18"
+  },
+  "SI": {
+   "items": [
+    "spare",
+    "triangles",
+    "firstAid",
+    "bulbs",
+    "vest"
+   ],
+   "heavy": [],
+   "winter": {
+    "from": "11-15",
+    "to": "03-15"
+   },
+   "source": "Comisión Europea, Your Europe: normas de tráfico",
+   "url": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/slovenia/index_en.htm",
+   "checked": "2024-09-18",
+   "consulted": "2026-12-18"
+  },
+  "HR": {
+   "items": [
+    "firstAid",
+    "triangles",
+    "vest",
+    "bulbs"
+   ],
+   "heavy": [],
+   "winter": {
+    "from": "11-15",
+    "to": "04-15"
+   },
+   "source": "Comisión Europea, Your Europe: normas de tráfico",
+   "url": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/croatia/index_en.htm",
+   "checked": "2024-09-18",
+   "consulted": "2026-12-18"
+  },
+  "BG": {
+   "items": [
+    "vest",
+    "triangles",
+    "firstAid",
+    "extinguisher"
+   ],
+   "heavy": [],
+   "source": "Comisión Europea, Your Europe: normas de tráfico",
+   "url": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/bulgaria/index_en.htm",
+   "checked": "2024-09-18",
+   "consulted": "2026-12-18"
+  },
+  "GR": {
+   "items": [
+    "triangles",
+    "firstAid",
+    "extinguisher"
+   ],
+   "heavy": [],
+   "source": "Comisión Europea, Your Europe: normas de tráfico",
+   "url": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/greece/index_en.htm",
+   "checked": "2026-10-01",
+   "consulted": "2026-12-18"
+  },
+  "AT": {
+   "items": [
+    "firstAid",
+    "triangles",
+    "vest"
+   ],
+   "heavy": [],
+   "winter": {
+    "from": "11-01",
+    "to": "04-15",
+    "heavy": true
+   },
+   "source": "Comisión Europea, Your Europe: normas de tráfico",
+   "url": "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/austria/index_en.htm",
+   "checked": "2024-10-29",
+   "consulted": "2026-12-18"
+  }
  }
 }
