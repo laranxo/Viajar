@@ -258,12 +258,15 @@ export const scn = () => S.scenarios.find(x => x.id === S.active) || S.scenarios
 /** Escenario de un diario: el que tiene asociado o, si no, el activo. */
 export const journalScn = (J = journal()) => S.scenarios.find(x => x.id === J.scenario) || scn();
 
-/** Escenario nuevo a partir de una ruta de ejemplo de la base (o vacío sin ruta), con sus tramos sin km ni costes. */
+/**
+ * Escenario nuevo a partir de una ruta de ejemplo de la base (o vacío sin ruta), con sus tramos sin km ni costes.
+ * El de una ruta base lleva base (su id) y fit: sus días se reparten en noches por parada (js/fitdays.js).
+ */
 export function newScenario(route = DB.routes[0]) {
   return {
     id: uid(), name: route ? route.name : t('scn.untitled'), notes: '',
     legs: (route ? route.legs : []).map(([a, b, terrain]) => ({a, b, terrain, km: null, toll: null, ferryEur: null})),
-    days: {...(route ? route.days : {})}
+    days: {...(route ? route.days : {})}, ...route && {base: route.id, fit: ''}
   };
 }
 

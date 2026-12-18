@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.211.0 · 2026-12-18
+- Al cargar una ruta base ya no sale el aviso de que las etapas y los días por país no cuadran: sus días por país se reparten en noches de descanso en las paradas, según tus km al día y tu vehículo, y los días de paso por otros países (al salir de España, por ejemplo) se suman a esos países. Si después llegan los km reales o cambias tus km al día o de vehículo, se vuelven a cuadrar solos; en cuanto cambias tú paradas, noches o días, la ruta es tuya y no se toca. (PR 143)
+
 ## 2.210.0 · 2026-12-18
 - Las fronteras del espacio Schengen, como son: entre dos países Schengen (España, Francia, Portugal, Italia, Austria, Suiza, Eslovenia, Croacia, Grecia, Bulgaria…) Fronteras dice que no hay control fijo y que basta con llevar el DNI o el pasaporte. España–Francia, España–Portugal y Francia–Italia ya no salen como frontera «sin datos». (PR 141)
 - Al entrar o salir de Schengen (por ejemplo, Croacia–Montenegro, Grecia–Albania o el ferri desde Marruecos) Fronteras pone el control de documentos y, al entrar en la UE, la aduana. Con pasaporte de fuera de la UE, del EEE y de Suiza, recuerda el registro en el EES (huellas y foto) y el límite de 90 días en 180. (PR 141)
