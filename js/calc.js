@@ -336,6 +336,18 @@ function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   const night = N.camping * (camp ?? st.defCamp) + N.hotel * (hotel ?? st.defHotel) * rooms;
   add(c, 'vida', ((food ?? st.defFood) * occ + night + st.defOther * occ) * days[c] * H.life);
   add(c, 'generales', (+st.healthDay || 0) * occ * days[c]);
+  const park = parkPass(c, days[c], st);
+  if (park) add(c, 'generales', park);
+}
+
+/**
+ * Pase de parques nacionales del país en € (por vehículo; si su unidad es «/año», uno por cada año de estancia), o 0
+ * si el país no tiene el dato o lo quitas en Presupuesto (S.settings.parks === false). Hoy: EE. UU. (NPS) y Canadá (Parks Canada).
+ */
+export function parkPass(c, days, st = S.settings) {
+  const d = st.parks === false ? null : datum(`${c}.vida.parques`);
+  if (!d || d.status === 'pendiente' || !d.value) return 0;
+  return toEur(+d.value, d.currency || ccur(c), c) * (/año/.test(d.unit || '') ? Math.max(1, Math.ceil((days || 1) / 365)) : 1); // unidad de la base, en español
 }
 
 /** Valor de un dato en €, usando la moneda del propio dato (o la del país si no la indica). */

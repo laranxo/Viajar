@@ -4,7 +4,7 @@ import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, CATS, RECURRENT, scn, cname, val, isEurope} from '../model.js';
 import {expenseCats} from '../cats.js';
-import {compute} from '../calc.js';
+import {compute, parkPass} from '../calc.js';
 import {kpi, warnings, field, sourcesTable} from '../components.js';
 import {on, commit, setNum} from '../events.js';
 import {HYP as HYP_RULES} from '../valid.js';
@@ -39,6 +39,7 @@ export function view() {
   <div class="card row">
     ${PARAMS.map(k => field(k, t(`bud.p.${k}`), st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}
     ${greenCardCountries(R.visited).map(c => field('gc' + c, t('bud.gc', {c: cname(c), code: c}), (st.greenCard || []).includes(c) ? '1' : '0', 'select', [['1', t('u.yes')], ['0', t('bud.gc.no')]], `data-c="${c}" data-ch="greenCard"`))}
+    ${parkCountries(R.visited).length ? field('parks', t('bud.parks', {list: parkCountries(R.visited).map(cname).join(', ')}), st.parks === false ? '0' : '1', 'select', [['1', t('bud.parks.yes')], ['0', t('bud.parks.no')]], 'data-ch="parks"') : ''}
     ${field('dzEscort', t('bud.escort'), st.dzEscort ? '1' : '0', 'select', [['1', t('bud.escort.yes')], ['0', t('bud.escort.no')]], 'data-ch="escort"')}
   </div>
   <h2>${t('bud.byCountry')} ${hq('presupuesto.paises')}</h2>
@@ -59,4 +60,7 @@ on('change', 'greenCard', el => {
   S.settings.greenCard = [...set];
   return commit();
 });
+/** Países de la ruta con pase de parques nacionales en la base (con la casilla quitada, también). */
+const parkCountries = visited => visited.filter(c => parkPass(c, 1, {}) > 0);
+on('change', 'parks', el => { S.settings.parks = el.value === '1'; return commit(); });
 on('change', 'escort', el => { S.settings.dzEscort = el.value === '1'; return commit(); });

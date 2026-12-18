@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S, doubt} from '../js/model.js';
-import {simulateFuel, compute, MIN_REFUEL_L, ferryPrice, insuranceCost} from '../js/calc.js';
+import {simulateFuel, compute, MIN_REFUEL_L, ferryPrice, insuranceCost, parkPass} from '../js/calc.js';
 import {legKm} from '../js/geo.js';
 
 const db = JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url)));
@@ -732,4 +732,14 @@ test('Canadá y México: región de Norteamérica, rutas base con sus fronteras 
   assert.ok(R.cost.ferris > 0, 'el ferri La Paz–Mazatlán entra en el presupuesto');
   assert.ok(insuranceCost('MX', 90).eur > 0 && insuranceCost('CA', 75).eur > 0, 'ni la Carta Verde ni la matrícula de la UE valen allí');
   assert.ok(doubt(DB.data.find(d => d.id === 'MX.mantenimiento.iveco')), 'sin red Iveco confirmada: Dato dudoso');
+});
+
+test('pase de parques nacionales: EE. UU. y Canadá una vez por año de estancia, por vehículo; se quita en Presupuesto; sin dato, 0', () => {
+  const one = parkPass('US', 30, {}), two = parkPass('US', 400, {});
+  assert.ok(one > 150 && one < 350, `250 USD en €: ${one}`);
+  assert.equal(Math.round(two), Math.round(one * 2), 'dos años, dos pases');
+  assert.equal(parkPass('US', 30, {parks: false}), 0);
+  assert.equal(parkPass('MA', 30, {}), 0);
+  const ca = parkPass('CA', 30, {});
+  assert.ok(ca > 80 && ca < 150, `Discovery Pass de Canadá (167,50 CAD) en €: ${ca}`);
 });

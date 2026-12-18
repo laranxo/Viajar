@@ -1274,6 +1274,22 @@ try {
     assert.doesNotMatch(await page.textContent('main'), /pasaporte europeo para animales/);
   });
 
+  await ok('pase de parques nacionales: con una ruta por EE. UU., Presupuesto lo suma a Generales una vez y «No lo compraré» lo quita', async () => {
+    const saved = await page.evaluate(async () => { const M = await import('./js/model.js'), sc = M.scn(), old = structuredClone({legs: sc.legs, days: sc.days});
+      sc.legs = [{a: 'NYC', b: 'CHI', terrain: 'convencional', km: 1270, toll: null, ferryEur: null}]; sc.days = {...sc.days, US: 30}; await M.save(); return old; });
+    const gen = () => page.evaluate(async () => { const m = await import('./js/model.js'), c = await import('./js/calc.js'); return c.compute(m.scn()).byCountry.US?.generales || 0; });
+    await go('presupuesto');
+    assert.ok(await page.locator('select[data-ch=parks]').count() === 1, 'casilla del pase');
+    assert.match(await page.textContent('main'), /Pase de parques nacionales \(Estados Unidos\)/);
+    const withPass = await gen();
+    await page.selectOption('select[data-ch=parks]', '0'); await page.waitForTimeout(300);
+    const without = await gen();
+    assert.ok(withPass - without > 150 && withPass - without < 350, `250 USD en €: ${withPass - without}`);
+    await page.selectOption('select[data-ch=parks]', '1'); await page.waitForTimeout(300);
+    assert.equal(Math.round(await gen()), Math.round(withPass));
+    await page.evaluate(async o => { const M = await import('./js/model.js'); Object.assign(M.scn(), o); delete M.S.settings.parks; await M.save(); }, saved);
+  });
+
   await ok('plan de regreso: se manda con zona, matrícula, posición y hora; cuenta las horas y «Estoy bien» lo cierra', async () => {
     await go('enruta');
     await page.evaluate(() => { navigator.share = async d => { window.__ret = d.text; }; navigator.geolocation.getCurrentPosition = ok => ok({coords: {latitude: 31.1, longitude: -4.01}}); });
