@@ -1,0 +1,67 @@
+// Copia de seguridad: el archivo, cuándo se hizo la última y el recordatorio (hallazgo A-06 de la auditoría).
+// Sin servidor, la copia es la única defensa si el móvil se pierde, se rompe o lo roban.
+import {S, save} from './model.js';
+import {t} from './i18n.js';
+import {html} from './html.js';
+import {today, download, shareFile, fdate} from './util.js';
+import {on, render} from './events.js';
+
+/** Días sin copia a partir de los que se recuerda, si hay algo nuevo apuntado. */
+export const BACKUP_DAYS = 14;
+/** Apuntes nuevos (gastos y días del diario) a partir de los que se recuerda aunque no hayan pasado esos días. */
+export const BACKUP_ITEMS = 30;
+/** Sin ninguna copia: se recuerda en cuanto hay este número de apuntes (no al minuto de instalar). */
+export const FIRST_ITEMS = 5;
+/** Días que calla el recordatorio tras «Más tarde». */
+export const SNOOZE_DAYS = 3;
+
+/**
+ * Apuntes que cuentan para el recordatorio, solo lo que escribe el viajero: gastos e ingresos, días del diario con
+ * algo propio (km, nota o sitio; no los que se crean solos con un gasto) y papeles rellenos (no las plantillas).
+ */
+export const items = s => (s.expenses?.length || 0)
+  + (s.days || []).filter(d => d.odo != null || d.notes || d.place?.name).length
+  + (s.docs || []).filter(d => d.expires || d.number || d.notes || d.photo).length;
+const daysSince = (d, now) => d ? Math.floor((Date.parse(now) - Date.parse(d)) / 864e5) : Infinity;
+
+/**
+ * ¿Toca recordar la copia? Devuelve null o {days, fresh}: días desde la última (Infinity si nunca) y apuntes nuevos.
+ * Toca con algo nuevo y BACKUP_DAYS días, con BACKUP_ITEMS apuntes nuevos, o sin ninguna copia y FIRST_ITEMS apuntes;
+ * nunca durante SNOOZE_DAYS tras «Más tarde».
+ */
+export function backupDue(s, now = today()) {
+  const b = s.live?.backup || {}, fresh = items(s) - (b.items || 0), days = daysSince(b.date, now);
+  if (daysSince(b.snooze, now) < SNOOZE_DAYS || fresh <= 0) return null;
+  const due = b.date ? days >= BACKUP_DAYS || fresh >= BACKUP_ITEMS : fresh >= FIRST_ITEMS;
+  return due ? {days, fresh} : null;
+}
+
+/** Marca de copia de lo que hay ahora: va dentro del propio archivo, así que restaurarlo lo deja al día. */
+const stamp = () => ({date: today(), items: items(S)});
+/** Apunta en el móvil que ya hay copia (solo cuando el archivo ha salido de verdad: descargado, compartido o copiado). */
+export async function markBackup() { S.live.backup = stamp(); await save(); }
+
+/** Estado para la copia de seguridad: sin la clave de OpenRouteService, que es personal y no debe ir en un archivo. */
+export function backupJson(extra) {
+  return JSON.stringify({...S, settings: {...S.settings, orsKey: ''}, live: {...S.live, backup: stamp()}, ...extra}, null, extra ? 0 : 1);
+}
+/** Nombre del archivo de copia, con la fecha («-fotos» si lleva las fotos). */
+export const backupName = photos => `xeito-overland-${photos ? 'fotos-' : ''}${today()}.json`;
+
+// Hacer copia (descarga), compartirla (hoja del móvil: correo, Drive, WhatsApp…; si no puede, descarga) y «Más tarde»
+const now = async () => { download(backupName(), backupJson(), 'application/json'); await markBackup(); render(); };
+on('click', 'bkNow', now); // aviso de Panel y Hoy
+on('click', 'backupDownload', now); // Ajustes › Copia de seguridad
+on('click', 'bkShare', async () => { if (await shareFile(backupName(), backupJson(), t('bk.title')) !== 'cancel') { await markBackup(); render(); } }); // cerrar la hoja sin mandarla no cuenta
+on('click', 'bkLater', async () => { S.live.backup = {...S.live.backup, snooze: today()}; await save(); render(); });
+
+/** Línea «Última copia: …» para Ajustes. */
+export const lastBackupLine = () => S.live.backup?.date ? t('bk.last', {date: fdate(S.live.backup.date)}) : t('bk.never');
+
+/** Aviso para Panel y Hoy cuando toca hacer copia, con «Hacer copia», «Compartir copia» y «Más tarde». */
+export function backupReminder() {
+  const due = backupDue(S); if (!due) return '';
+  const text = due.days === Infinity ? t('bk.dueNever', {n: due.fresh}) : t('bk.due', {days: due.days, n: due.fresh});
+  return html`<div class="warn info bk-due" role="status">💾 ${text}
+    <div class="row"><button class="sm pri" data-act="bkNow">${t('bk.now')}</button>${navigator.canShare ? html`<button class="sm" data-act="bkShare">${t('bk.share')}</button>` : ''}<button class="sm" data-act="bkLater">${t('bk.later')}</button></div></div>`;
+}

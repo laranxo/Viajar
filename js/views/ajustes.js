@@ -18,6 +18,7 @@ import {VERSION, isInstalled, isIOS, canInstall, promptInstall, checkUpdate, upd
 import {photosOf, putPhoto, photoItems} from '../photos.js';
 import {profiles, activeProfile, profName, switchTo, create, rename, removeActive, keepDevice, records, PREV} from '../profiles.js';
 import {t, labels, translateDom, LANGS, chosenLang, chooseLang, systemLang} from '../i18n.js';
+import {backupJson, backupName, lastBackupLine, markBackup} from '../backup.js';
 import {pack, mergeSync, syncProblem, syncInfo, SENT} from '../sync.js';
 import {THEMES, getTheme, setTheme} from '../theme.js';
 import {MAPS_URL, RELIEF_URL} from '../basemap.js';
@@ -79,7 +80,8 @@ export function view() {
   ${profilesBox()}
   ${syncBox()}
   <h2>${t('set.backup')} ${hq('ajustes.copia')}</h2>
-  <div class="card row"><button class="pri" data-act="backupDownload">${t('set.bkDown')}</button><button data-act="backupPhotos">${t('set.bkPhotos')}</button><button data-act="backupCopy">${t('set.bkCopy')}</button>
+  <p class="small">${lastBackupLine()}</p>
+  <div class="card row"><button class="pri" data-act="backupDownload">${t('set.bkDown')}</button>${navigator.canShare ? html`<button data-act="bkShare">${t('bk.share')}</button>` : ''}<button data-act="backupPhotos">${t('set.bkPhotos')}</button><button data-act="backupCopy">${t('set.bkCopy')}</button>
     <label class="btn" for="imp">${t('set.bkRestore')}</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden>
     ${S.live.restoredAt ? html`<button data-act="backupUndo">${t('sync.undo', {date: fdate(S.live.restoredAt)})}</button>` : ''}</div>
   <p class="small muted">${t('set.bkNote')}</p>
@@ -137,15 +139,13 @@ on('click', 'appCheck', async el => {
 });
 on('click', 'appUpdate', el => { el.disabled = true; el.textContent = t('set.updating'); applyUpdate(); });
 
-/** Estado para la copia de seguridad: sin la clave de OpenRouteService, que es personal y no debe ir en un archivo. */
-const backupState = extra => JSON.stringify({...S, settings: {...S.settings, orsKey: ''}, ...extra}, null, extra ? 0 : 1);
 on('click', 'backupCopy', async () => {
-  try { await navigator.clipboard.writeText(backupState()); toast(t('set.bkCopied')); } catch { toast(t('set.bkCopyFail')); }
+  try { await navigator.clipboard.writeText(backupJson()); } catch { return toast(t('set.bkCopyFail')); }
+  toast(t('set.bkCopied')); await markBackup(); render();
 });
-on('click', 'backupDownload', () => download(`xeito-overland-${today()}.json`, backupState(), 'application/json'));
 on('click', 'backupPhotos', async () => {
   const photos = await photosOf(photoItems(S));
-  download(`xeito-overland-fotos-${today()}.json`, backupState({photos}), 'application/json');
+  download(backupName(true), backupJson({photos}), 'application/json'); await markBackup(); render();
 });
 
 /** Motivo por el que un archivo no es una copia de la app, o '' si lo es. */

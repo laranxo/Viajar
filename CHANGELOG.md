@@ -8,11 +8,15 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.209.0 · 2026-12-18
+- Las fronteras del espacio Schengen, como son: entre dos países Schengen (España, Francia, Portugal, Italia, Austria, Suiza, Eslovenia, Croacia, Grecia, Bulgaria…) Fronteras dice que no hay control fijo y que basta con llevar el DNI o el pasaporte. España–Francia, España–Portugal y Francia–Italia ya no salen como frontera «sin datos». (PR 141)
+- Al entrar o salir de Schengen (por ejemplo, Croacia–Montenegro, Grecia–Albania o el ferri desde Marruecos) Fronteras pone el control de documentos y, al entrar en la UE, la aduana. Con pasaporte de fuera de la UE, del EEE y de Suiza, recuerda el registro en el EES (huellas y foto) y el límite de 90 días en 180. (PR 141)
+- Controles temporales vigentes con su fecha y la fuente de la Comisión Europea: Francia en sus fronteras con España, Italia y Suiza (hasta el 30-04-2027), Italia con Eslovenia (hasta el 18-06-2027) y Austria con Eslovenia (hasta el 15-03-2027). Pasada la fecha dejan de salir. Eslovenia quitó los suyos con Croacia en junio de 2026. (PR 141)
+- Países dice si el país está en Schengen y desde cuándo (Croacia desde 2023, Bulgaria desde 2025), y hay pasos nuevos con Andorra, que no está en Schengen ni en la unión aduanera. (PR 141)
+
 ## 2.207.0 · 2026-12-18
-- Las fronteras del espacio Schengen, como son: entre dos países Schengen (España, Francia, Portugal, Italia, Austria, Suiza, Eslovenia, Croacia, Grecia, Bulgaria…) Fronteras dice que no hay control fijo y que basta con llevar el DNI o el pasaporte. España–Francia, España–Portugal y Francia–Italia ya no salen como frontera «sin datos». (PR 138)
-- Al entrar o salir de Schengen (por ejemplo, Croacia–Montenegro, Grecia–Albania o el ferri desde Marruecos) Fronteras pone el control de documentos y, al entrar en la UE, la aduana. Con pasaporte de fuera de la UE, del EEE y de Suiza, recuerda el registro en el EES (huellas y foto) y el límite de 90 días en 180. (PR 138)
-- Controles temporales vigentes con su fecha y la fuente de la Comisión Europea: Francia en sus fronteras con España, Italia y Suiza (hasta el 30-04-2027), Italia con Eslovenia (hasta el 18-06-2027) y Austria con Eslovenia (hasta el 15-03-2027). Pasada la fecha dejan de salir. Eslovenia quitó los suyos con Croacia en junio de 2026. (PR 138)
-- Países dice si el país está en Schengen y desde cuándo (Croacia desde 2023, Bulgaria desde 2025), y hay pasos nuevos con Andorra, que no está en Schengen ni en la unión aduanera. (PR 138)
+- Más seguridad: una copia, un archivo de sincronización, un diario recibido o un GPX preparados con mala intención ya no pueden meter código en la app. Los nombres de capas y escenarios y los ids se tratan siempre como texto, y la app solo ejecuta su propio código. (PR 141)
+- Recordatorio de copia de seguridad: si llevas 14 días con apuntes nuevos sin copia (o 30 apuntes nuevos), Panel y Hoy te lo recuerdan con «Hacer copia», «Compartir copia» (al correo, a la nube o a otro móvil) y «Más tarde». Ajustes dice la fecha de la última copia. (PR 141)
 
 ## 2.206.0 · 2026-12-18
 - Con la app abierta en dos sitios a la vez (instalada y en una pestaña del navegador, o dos pestañas), ya no se borra lo apuntado en una al guardar en la otra: la de antes deja de guardar y lo dice, con «Usar aquí» para volver a ella con todo al día. (PR 136)

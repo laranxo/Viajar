@@ -33,7 +33,9 @@ const server = createServer(async (req, res) => {
   const file = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '') || 'index.html';
   if (DELAY.has(file)) await new Promise(r => setTimeout(r, DELAY.get(file)));
   if (FAIL.has(file)) { res.writeHead(500); return res.end(); }
-  try { send(req, res, OVERRIDE.has(file) ? Buffer.from(OVERRIDE.get(file)) : await readFile(join(ROOT, file)), TYPES[extname(file)] || 'application/octet-stream'); }
+  try {
+    send(req, res, OVERRIDE.has(file) ? Buffer.from(OVERRIDE.get(file)) : await readFile(join(ROOT, file)), TYPES[extname(file)] || 'application/octet-stream');
+  }
   catch { res.writeHead(404); res.end(); }
 }).listen(0);
 // imitación del repositorio de mapas de Hugging Face, en otro origen: index.json directo y cada .pmtiles con una
@@ -536,6 +538,7 @@ try {
     await go('ajustes');
     await page.fill('[data-ch=orsKey]', 'clave-secreta'); await page.dispatchEvent('[data-ch=orsKey]', 'change'); await page.waitForTimeout(200);
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=backupDownload]')]);
+    await page.waitForFunction(() => /Última copia: /.test(document.querySelector('main').textContent)); // guarda la fecha y repinta Ajustes
     const text = await readFile(await dl.path(), 'utf8'), copy = JSON.parse(text);
     assert.ok(!text.includes('clave-secreta'), 'la clave no va en la copia');
     const count = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.length), before = await count();
@@ -2388,6 +2391,69 @@ try {
       FAIL.clear();
       await p.click('main button.pri'); await p.waitForSelector('main h1', {timeout: 10000}); // «Reintentar»
     } finally { FAIL.clear(); await ctx.close(); }
+  });
+  await ok('una copia o un GPX con código escondido no lo ejecutan (ids, nombres de capas y escenarios)', async () => {
+    const ctx = await browser.newContext({viewport: {width: 400, height: 850}, serviceWorkers: 'block', locale: 'es-ES'});
+    const p = await ctx.newPage(), bad = [];
+    p.on('pageerror', e => bad.push(e.message));
+    await p.addInitScript(() => { let v; Object.defineProperty(window, 'L', {configurable: true, get: () => v, set(x) { v = x; x.Map.addInitHook(function () { window.__map = this; }); }}); });
+    await p.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0) && u.protocol !== 'blob:', r => r.abort());
+    try {
+      await p.goto(URL0 + '#panel'); await p.waitForTimeout(500);
+      const evil = '"><img class=xss src=x onerror="window.__xss=1">';
+      await p.evaluate(async evil => { // como si llegara en una copia: pasa por la misma puerta (useState)
+        const m = await import('./js/model.js'), o = JSON.parse(JSON.stringify(m.S));
+        const a = m.place((await import('./js/route.js')).stopsOf(m.scn())[0]); // junto a la primera parada: dentro del mapa
+        o.scenarios[0].id = evil; o.active = evil; o.scenarios[0].name = evil;
+        o.layers = [{name: evil, pts: [{lat: a.lat, lon: a.lon, name: evil}], lines: [[[a.lon, a.lat], [a.lon + .5, a.lat + .5]]]}];
+        m.useState(o); await m.save();
+      }, evil);
+      await p.reload(); await p.waitForTimeout(800);
+      await p.goto(URL0 + '#mapa'); await p.waitForTimeout(1500);
+      // el mapa pinta en canvas: se abren a mano todas las etiquetas y, de una en una, todas las fichas
+      const seen = await p.evaluate(() => { let n = 0, x = 0; window.__map.eachLayer(l => {
+        const at = l.getCenter?.() || l.getLatLng?.(); if (!at) return;
+        if (l.getTooltip?.()) { l.openTooltip(at); n++; }
+        if (l.getPopup?.()) { l.openPopup(at); x += document.querySelectorAll('img.xss').length; }
+      }); return [n, x, [...document.querySelectorAll('.leaflet-tooltip')].some(e => e.textContent.includes('img class=xss'))]; });
+      assert.ok(seen[0] > 0 && seen[2], 'el nombre de la capa sale como texto en su etiqueta');
+      assert.equal(seen[1], 0, 'ninguna ficha lo mete como HTML');
+      for (const h of ['escenarios', 'panel', 'hoy']) { await p.goto(URL0 + '#' + h); await p.waitForTimeout(500); }
+      assert.equal(await p.evaluate(() => window.__xss), undefined, 'no se ejecutó nada');
+      assert.equal(await p.locator('img.xss').count(), 0, 'ni se coló como HTML');
+      assert.deepEqual(bad, []);
+    } finally { await ctx.close(); }
+  });
+  await ok('recordatorio de copia: sale en Panel y Hoy con apuntes sin copia, «Hacer copia» descarga y lo quita, y Ajustes dice la fecha', async () => {
+    const ctx = await browser.newContext({viewport: {width: 400, height: 850}, serviceWorkers: 'block', locale: 'es-ES', acceptDownloads: true});
+    const p = await ctx.newPage();
+    await p.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0) && u.protocol !== 'blob:', r => r.abort());
+    try {
+      await p.goto(URL0 + '#panel'); await p.waitForTimeout(500);
+      assert.equal(await p.locator('.bk-due').count(), 0, 'recién instalada, sin aviso');
+      await p.evaluate(async () => {
+        const m = await import('./js/model.js');
+        for (let i = 0; i < 6; i++) m.S.expenses.push({id: 'copia' + i, journal: m.S.journalId, kind: 'gasto', date: '2027-01-10', country: 'MA', cat: 'vida', amount: 10, cur: 'EUR', eur: 10});
+        await m.save();
+      });
+      await p.reload(); await p.waitForTimeout(600);
+      assert.match(await p.textContent('.bk-due'), /Aún no tienes copia de seguridad de tus 6 apuntes/);
+      await p.goto(URL0 + '#hoy'); await p.waitForTimeout(500);
+      assert.equal(await p.locator('.bk-due').count(), 1, 'también en Hoy');
+      const [d] = await Promise.all([p.waitForEvent('download'), p.click('.bk-due [data-act=bkNow]')]);
+      assert.match(d.suggestedFilename(), /^xeito-overland-\d{4}-\d\d-\d\d\.json$/);
+      const file = JSON.parse(await readFile(await d.path(), 'utf8'));
+      assert.equal(file.expenses.filter(e => e.id.startsWith('copia')).length, 6);
+      await p.waitForTimeout(300);
+      assert.equal(await p.locator('.bk-due').count(), 0, 'hecha la copia, el aviso se va');
+      await p.goto(URL0 + '#ajustes'); await p.waitForTimeout(500);
+      assert.match(await p.textContent('main'), /Última copia: /);
+      // «Más tarde» calla el aviso
+      await p.evaluate(async () => { const m = await import('./js/model.js'); m.S.live.backup = null; await m.save(); });
+      await p.goto(URL0 + '#panel'); await p.waitForTimeout(500);
+      await p.click('.bk-due [data-act=bkLater]'); await p.waitForTimeout(300);
+      assert.equal(await p.locator('.bk-due').count(), 0);
+    } finally { await ctx.close(); }
   });
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {
