@@ -5,7 +5,7 @@
 # Viñetas: pases por días, meses o año (vineta_dia, _10dias, _2meses, _anual; js/rules.js elige el más barato).
 # Suiza cobra a los pesados de más de 3,5 t una tasa por día de estancia (PSVA, vineta_pesado_…); Austria, por km (GO-Box).
 
-from db_europa import ES_FOOD_DAY, ES_PLI
+from db_europa import ES_FOOD_DAY, ES_PLI, ES_HOTEL, ES_PLI_HOT, hotel_note
 
 SRC = {
  "maec_gb": ("MAEC – Recomendaciones de viaje Reino Unido (vigentes a 16-12-2026, act. 06-05-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Reino-Unido", "A"),
@@ -47,6 +47,8 @@ COUNTRIES = {
 }
 # Nivel de precios de los alimentos (UE = 100), Eurostat-OCDE 2025 (fuente pli_2025 de db_europa.py). El Reino Unido no sale.
 PLI_FOOD = {CH: 156, AT: 110}
+# Restaurantes y hoteles (tabla 3, misma fuente).
+PLI_HOTEL = {CH: 163, AT: 117}
 
 
 def add(g):
@@ -154,6 +156,9 @@ def add(g):
     for c, pli in PLI_FOOD.items():
         d(c, "vida", "comida_pp_dia", "Comida por persona y día (comprando en tiendas)", round(ES_FOOD_DAY * pli / ES_PLI, 2), "/persona/día", "EUR", "pli_2025", "estimado", "media",
           f"Gasto medio en comida en casa en España, 6,18 €/persona/día (INE 2025), por el nivel de precios de alimentos de {c} ({pli}) frente a España (95), Eurostat-OCDE 2025.")
+    for c, pli in PLI_HOTEL.items():
+        d(c, "vida", "hotel_noche", "Hotel, habitación por noche (precio medio de todos los hoteles)", round(ES_HOTEL * pli / ES_PLI_HOT), "/noche", "EUR",
+          "pli_2025_hot", "estimado", "media", hotel_note(c, pli), on="2026-12-18")
     pc = "Media de PiNCAMP de 2026 en temporada alta para 2 adultos y 1 niño con parcela de autocaravana: para 2 adultos y fuera de temporada será menos."
     d(GB, "vida", "camping_noche", "Camping por noche", 53, "/noche", "EUR", "pincamp", "estimado", "media",
       pc + " Otra fuente británica da 30-45 £ la parcela de autocaravana con luz (Swift Group, 2026). La acampada libre con vehículo no está permitida en general en Inglaterra y Gales.")

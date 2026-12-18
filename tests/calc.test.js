@@ -127,6 +127,15 @@ test('ferri: vehículo alto usa la tarifa de vehículo alto si cabe por longitud
   assert.equal(ferryPrice({price_camper_from_eur: null, price_high_eur: 400, high_max_len: 10}, small).eur, null);
 });
 
+test('datos: precio de hotel con fuente oficial en España y el resto de Europa por su nivel de precios (B-19)', () => {
+  const hotel = c => db.data.find(x => x.id === `${c}.vida.hotel_noche`);
+  for (const c of ['ES', 'FR', 'PT', 'IT', 'SI', 'HR', 'BG', 'GR', 'ME', 'AL', 'BA', 'MK', 'RS', 'TR', 'CH', 'AT', 'DZ', 'TN', 'LY', 'EG']) {
+    assert.ok(hotel(c)?.value > 0 && hotel(c).source, c);
+  }
+  assert.equal(hotel('ES').source, 'ine_cth');
+  assert.ok(hotel('CH').value > hotel('FR').value && hotel('FR').value > hotel('ES').value && hotel('ES').value > hotel('MK').value, 'orden de los niveles de precios');
+});
+
 test('datos: todos los ferris tienen precio para el Xeito salvo los sin salidas, y cada cifra con fuente', () => {
   const xeito = {length: 7.5, height: 3.5};
   const sin = db.ferries.filter(f => ferryPrice(f, xeito).eur == null).map(f => f.id);
