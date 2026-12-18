@@ -8,6 +8,15 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.220.0 · 2026-12-18
+- ⚡ Las versiones nuevas solo descargan lo que cambió: el resto se copia de la que ya tienes (antes, unos 5 MB cada vez, también en itinerancia). (PR 151)
+- «⚡ Optimizar orden» ya no congela la app con muchas paradas: con cientos tarda menos de medio segundo. (PR 151)
+- La primera vez que se instala la app ya no pregunta «¿Actualizar?». (PR 151)
+- Al sincronizar dos móviles, las fotos y los PDF de los papeles se quedan en el suyo (antes viajaba su lista sin los archivos). (PR 151)
+- Traza importada: si el GPS empieza con un punto muy lejos, el resto del viaje cuenta igual. (PR 151)
+- Historial del vehículo: el coste de una avería apuntada en Gastos sale del gasto, también si lo corriges allí; si lo borras, se puede volver a editar. (PR 151)
+- iPhone con la app instalada: «Abrir PDF» lo enseña con la hoja de compartir (antes salía una página en blanco). (PR 151)
+
 ## 2.219.0 · 2026-12-18
 - 🗺 En Mapa, «GPX (OsmAnd)» y «KML (Organic Maps)» llevan toda la ruta en grupos: paradas, ferris, repostajes, noches, ★ Mis sitios con tu nota, restricciones y fronteras, con colores en Organic Maps. (PR 150)
 - 🛰 En Diario › Ruta recorrida, «Importar traza (GPX)» lee la grabación de OsmAnd u Organic Maps: km de verdad por día y por país, y la línea en el mapa. Los saltos imposibles del GPS no cuentan. (PR 150)
