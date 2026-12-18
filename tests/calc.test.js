@@ -691,6 +691,36 @@ test('gasóleo: todos los países de las rutas base tienen precio (ninguno supue
   }
 });
 
+test('Reino Unido, Suiza y Austria: ficha completa con fuente, ferris y túnel, rutas base, mapas y seguro con la matrícula', async () => {
+  const {isEurope} = await import('../js/model.js');
+  const val = id => DB.data.find(d => d.id === id);
+  const keys = ['economia.fx_eur', 'combustible.gasoleo', 'combustible.gasolina', 'visados.visado.ES', 'aduanas.importacion', 'seguros.carta_verde',
+    'carreteras.peajes', 'vida.comida_pp_dia', 'vida.camping_noche', 'mantenimiento.iveco'];
+  for (const c of ['GB', 'CH', 'AT']) {
+    for (const k of keys) { const x = val(`${c}.${k}`); assert.ok(x && x.value != null && /^https:\/\//.test(x.url), `${c}.${k}`); }
+    assert.ok(DB.safety[c]?.summary && DB.safety[c].url, `seguridad de ${c}`);
+    assert.ok(isEurope(c), `${c}: la matrícula de la UE vale como seguro`);
+    assert.equal(insuranceCost(c, 30).eur, 0, `${c}: seguro sin coste extra`);
+  }
+  assert.equal(DB.countries.GB.region, 'resto_europa');
+  assert.equal(DB.countries.AT.region, 'ue');
+  assert.match(val('GB.visados.visado.ES').value, /pasaporte/, 'el DNI no vale en el Reino Unido');
+  assert.equal(val('GB.visados.coste.ES').currency, 'GBP');
+  // al Reino Unido solo se llega por mar o por el túnel, desde España y Francia
+  const toGB = DB.ferries.filter(f => DB.places.find(p => p.id === f.to)?.country === 'GB').map(f => f.id).sort();
+  assert.deepEqual(toGB, ['F_BIO_PME', 'F_CFR_PME', 'F_CQF_DVR', 'F_CQF_FOL', 'F_SDR_PME']);
+  for (const id of ['R_GB', 'R_ALPES']) {
+    const r = DB.routes.find(x => x.id === id);
+    for (const [a, b] of r.legs) assert.ok(DB.places.find(p => p.id === a) && DB.places.find(p => p.id === b), `${id}: ${a}–${b}`);
+  }
+  const maps = JSON.parse(readFileSync(new URL('../tools/mapas.json', import.meta.url))).countries;
+  const off = JSON.parse(readFileSync(new URL('../data/offline/index.json', import.meta.url)));
+  for (const c of ['GB', 'CH', 'AT']) {
+    assert.ok(Object.entries(maps).some(([k, z]) => (z.country || k) === c), `mapa detallado de ${c}`);
+    assert.ok(off.some(z => z.zone === c), `mapa ligero de ${c}`);
+  }
+});
+
 test('Canadá y México: región de Norteamérica, rutas base con sus fronteras y el ferri de Baja', () => {
   for (const c of ['CA', 'MX']) assert.equal(DB.countries[c].region, 'america', c);
   const ids = r => DB.routes.find(x => x.id === r).legs.flat();

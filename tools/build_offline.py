@@ -35,6 +35,9 @@ ZONES = {  # zona: (nombre, países de map.json que incluye)
     "GR": ("Grecia", ["GR"]),
     "TR": ("Turquía", ["TR"]),
     "US": ("Estados Unidos", ["US"]),
+    "GB": ("Reino Unido", ["GB"]),
+    "CH": ("Suiza", ["CH"]),
+    "AT": ("Austria", ["AT"]),
     "CA": ("Canadá", ["CA"]),
     "MX": ("México", ["MX"]),
 }

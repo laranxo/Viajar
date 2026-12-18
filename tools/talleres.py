@@ -184,8 +184,8 @@ WARN = {
  "W_BA_EUROMODUS": "Lo dice la propia empresa en un directorio; no consta en una fuente de Iveco.",
 }
 
-# Asistencia Iveco 24 h en Europa (número gratuito único). Países de Europa y de la ruta de los Balcanes y Turquía.
-IANS_COUNTRIES = ["ES","FR","IT","SI","HR","BA","RS","ME","XK","AL","MK","BG","GR","TR"]
+# Asistencia Iveco 24 h en Europa (número gratuito único). Países de Europa, de la ruta de los Balcanes y Turquía, Reino Unido y los Alpes.
+IANS_COUNTRIES = ["ES","FR","IT","SI","HR","BA","RS","ME","XK","AL","MK","BG","GR","TR","GB","CH","AT"]
 
 # Resumen por país para la ficha de país (categoría mantenimiento, clave iveco): valor, fuente, estado, fiabilidad, notas
 SUMMARY = {
@@ -216,6 +216,9 @@ SUMMARY = {
         "No hemos encontrado concesionario Iveco en Montenegro en fuentes abiertas y el localizador de Iveco no se pudo consultar desde aquí: míralo en dealerlocator.iveco.com antes de ir."),
  "XK": ("Sin concesionario Iveco publicado. El más cercano: Cargomax (Skopje, a unos 90 km de Pristina)","cmx_mk","estimado","baja",
         "No hemos encontrado concesionario Iveco en Kosovo en fuentes abiertas y el localizador de Iveco no se pudo consultar desde aquí: míralo en dealerlocator.iveco.com antes de ir."),
+ **{c: ("Red oficial Iveco en todo el país (sin concesionario concreto verificado). Asistencia 24 h gratis 00800 48326 000","ti_eu","estimado","media",
+          "Iveco cita más de 1.800 puntos de asistencia en Europa (2022). El localizador de Iveco no se pudo consultar desde aquí: "
+          "busca el más cercano en dealerlocator.iveco.com o con «Buscar en OpenStreetMap» en Mantenimiento.") for c in ("GB", "CH", "AT")},
 }
 # Países sin concesionario verificado: quedan pendientes con esta nota (ahora ninguno)
 PENDING = []
@@ -230,7 +233,7 @@ CONSULTADO_16 = "2026-12-16"
 def consultado(src):
     """Fecha de consulta de una fuente de este módulo."""
     return CONSULTADO_16 if src in SRC_16 else CONSULTADO
-NON_EU = ("BA", "RS", "ME", "XK", "AL", "MK", "TR")
+NON_EU = ("BA", "RS", "ME", "XK", "AL", "MK", "TR", "GB", "CH")
 
 
 def sources():

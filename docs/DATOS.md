@@ -68,6 +68,7 @@ E experiencia verificable de viajeros · F estimación estadística · U dato de
 | `build_db.py` | `data/db.json` entero (Norte de África y lo común) | `python3 tools/build_db.py data/db.json` |
 | `db_europa.py` | Italia, Balcanes, Turquía y combustible de la Península, Francia y Andorra | Lo importa `build_db.py` |
 | `db_america.py` | Norteamérica: Estados Unidos, Canadá y México | Lo importa `build_db.py` |
+| `db_gb_alpes.py` | Reino Unido, Suiza y Austria (viñetas por pases `vineta_dia`, `_10dias`, `_2meses`, `_anual` y tasa suiza de pesados `vineta_pesado_*`) | Lo importa `build_db.py` |
 | `seguridad.py` | Fichas del MAEC (`safety`) | Lo importa `build_db.py` |
 | `talleres.py` | Talleres y recambios (`workshops`) | Lo importa `build_db.py` |
 | `estaciones.py` | Estaciones climáticas añadidas para planificar | Workflow Clima + `build_db.py` |

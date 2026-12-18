@@ -195,8 +195,8 @@ export const cname = c => {
 export const currencies = () => [...new Set(['EUR', ...Object.values(DB?.countries || {}).map(x => x.cur).filter(Boolean), 'USD', S?.settings?.homeCur].filter(Boolean))];
 /** Moneda de un país (EUR si no la sabe). */
 export const ccur = c => DB?.countries[c]?.cur || 'EUR';
-/** País sin trámites de frontera para pasaporte y matrícula españoles: origen (España, Francia) o país de la UE. */
-export const isEurope = c => ['europa', 'ue'].includes(DB.countries[c]?.region);
+/** País de Europa donde la matrícula de la UE vale como seguro (Carta Verde): origen (España, Francia…), UE, Reino Unido y Suiza. */
+export const isEurope = c => ['europa', 'ue', 'resto_europa'].includes(DB.countries[c]?.region);
 /** País de origen o de paso hacia los puertos (España, Francia, Portugal, Andorra): no se le cuentan días ni gastos de estancia. */
 export const isHome = c => DB.countries[c]?.region === 'europa';
 /** País que usa el euro: no hay cambio de moneda, así que tampoco comisión de cambio. */
