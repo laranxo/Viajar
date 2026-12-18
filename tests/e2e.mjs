@@ -432,6 +432,19 @@ try {
     assert.match(t, /Seguridad/); assert.match(t, /MAEC/); assert.match(t, /ficha del \d{1,2}\/\d{1,2}\/\d{4}/);
   });
 
+  await ok('Schengen: Países dice quién está y desde cuándo, con controles temporales; Fronteras, la salida de Schengen', async () => {
+    await go('paises');
+    await page.selectOption('select[data-ch=country]', 'HR'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /Croacia está en el espacio Schengen desde 2023/);
+    await page.selectOption('select[data-ch=country]', 'ME'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /Montenegro no está en el espacio Schengen/);
+    await page.selectOption('select[data-ch=country]', 'FR'); await page.waitForTimeout(300);
+    const fr = await page.textContent('main');
+    assert.match(fr, /La Jonquera/); assert.match(fr, /Control temporal de Francia hasta el/);
+    await go('fronteras');
+    assert.match(await page.textContent('main'), /Salida del espacio Schengen/, 'primer cruce de la ruta de ejemplo: España → Marruecos');
+  });
+
   await ok('dato dudoso: aviso visible en Países', async () => {
     await go('paises');
     await page.selectOption('select[data-ch=country]', 'MR'); await page.waitForTimeout(300);
