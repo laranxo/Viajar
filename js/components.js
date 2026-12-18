@@ -4,7 +4,7 @@ import {t, has, dbText, locale} from './i18n.js';
 import {CATS, DB, S, allPlaces, cname, doubt, save} from './model.js';
 import {on} from './events.js';
 import {expenseCats} from './cats.js';
-import {fmt, uid} from './util.js';
+import {fmt, uid, toNum} from './util.js';
 import {eur} from './money.js';
 import {hq} from './helpitems.js';
 import {feedbackBtn} from './feedback.js';
@@ -98,9 +98,12 @@ export const countryOptions = (sel, extra = []) => options(Object.keys(DB.countr
  */
 export function field(key, label, value, type = 'number', opts = [], attrs = '') {
   const id = 'f_' + uid();
+  // números como texto con teclado decimal: un type=number pierde «12,5» en muchos móviles (C-02, C-03); se leen con toNum
   const input = type === 'select'
     ? html`<select id="${id}" data-k="${key}" ${raw(attrs)}>${options(opts, value)}</select>`
-    : html`<input id="${id}" data-k="${key}" type="${type}" step="any" value="${value ?? ''}" ${raw(attrs)}>`;
+    : type === 'number'
+      ? html`<input id="${id}" data-k="${key}" type="text" inputmode="decimal" autocomplete="off" data-num value="${value ?? ''}" ${raw(attrs)}>` // i18n: no
+      : html`<input id="${id}" data-k="${key}" type="${type}" step="any" value="${value ?? ''}" ${raw(attrs)}>`;
   return html`<div><label for="${id}">${label}</label>${input}</div>`;
 }
 /**
@@ -111,10 +114,12 @@ export function segField(label, buttons) {
   const id = 'g_' + uid();
   return html`<div class="segf"><span class="lbl" id="${id}">${label}</span><div class="seg" role="group" aria-labelledby="${id}">${buttons}</div></div>`;
 }
-/** Lee los campos data-k de un contenedor. */
+/** true si el campo es de números (type=number o de field(): texto con teclado decimal, data-num). */
+export const isNum = el => el.type === 'number' || el.dataset?.num != null;
+/** Lee los campos data-k de un contenedor (los de números con toNum: admiten coma decimal). */
 export function readFields(el) {
   const o = {};
-  el.querySelectorAll('[data-k]').forEach(i => { o[i.dataset.k] = i.type === 'number' ? (i.value === '' ? null : +i.value) : i.value; });
+  el.querySelectorAll('[data-k]').forEach(i => { o[i.dataset.k] = isNum(i) ? (Number.isFinite(toNum(i.value)) ? toNum(i.value) : null) : i.value; }); // vacío o «aprox 300»: sin dato, nunca NaN
   return o;
 }
 

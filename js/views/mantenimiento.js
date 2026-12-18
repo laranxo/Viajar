@@ -8,7 +8,7 @@ import {compute} from '../calc.js';
 import {options} from '../components.js';
 import {on, commit} from '../events.js';
 import {fmt, today, uid, toast, shortName, fdate, days} from '../util.js';
-import {PLANS, GENERIC, defaultMaint, genericMaint, applyPlan, interval, taskStatus, tripDue} from '../maint.js';
+import {PLANS, GENERIC, defaultMaint, genericMaint, applyPlan, interval, taskStatus, tripDue, shownTask} from '../maint.js';
 import {vtype} from '../vehicles.js';
 import {workshopsView} from '../workshops.js';
 import {brandOf} from '../brands.js';
@@ -21,7 +21,7 @@ export function view() {
   const V = S.vehicle, m = V.maint, iveco = brandOf(V, DB.brands)?.id === 'iveco'; // el plan del manual es de un Iveco Eurocargo 4x4
   const R = compute(scn()), end = R.cal.at(-1)?.to;
   const due = m.tasks.length && m.odo != null && m.odo !== '' ? tripDue(m, R.legs, S.settings.start, end) : [];
-  const rows = m.tasks.map(task => ({task, s: taskStatus(task, m)}));
+  const rows = m.tasks.map(task => ({task: shownTask(task), s: taskStatus(task, m)}));
   const order = {vencido: 0, pronto: 1, ok: 2, sindato: 3};
   rows.sort((a, b) => order[a.s.st] - order[b.s.st] || (a.s.left ?? 1e9) - (b.s.left ?? 1e9));
   return html`<h1>${t('nav.tab.mantenimiento')} <span class="small muted">· ${V.name}</span></h1>
@@ -34,7 +34,7 @@ export function view() {
   ${!m.tasks.length ? html`<div class="card"><p>${t('maint.none')}</p>${GENERIC[V.type] ? html`<button class="pri" data-act="mGeneric">${t('maint.loadGeneric', {type: vtype(V).label.toLowerCase()})}</button> ` : ''}${iveco ? html`<button class="${GENERIC[V.type] ? '' : 'pri'}" data-act="mLoad">${t('maint.loadIveco')}</button> ` : ''}<button data-act="mAdd">${t('maint.add')}</button> ${hq('mantenimiento.plan')}</div>` : ''}
   ${m.tasks.length && (m.odo == null || m.odo === '') ? html`<div class="warn">${t('maint.needOdo')}</div>` : ''}
   ${due.length ? html`<h2>${t('maint.trip')} <span class="small muted">· ${shortName(scn().name)}</span> ${hq('mantenimiento.viaje')}</h2>
-    <ul class="dense">${due.map(x => html`<li><b>${x.atKm === 0 ? t('maint.due.before') : x.atKm != null ? `km ${fmt(x.atKm)}` : t('maint.due.date')}</b> · ${x.t.name.split(':')[0]}${x.where && x.atKm ? html` <span class="muted">(${x.where})</span>` : ''}${x.t.parts ? html`<div class="small">${t('maint.take', {parts: x.t.parts})}</div>` : ''}</li>`)}</ul>` : ''}
+    <ul class="dense">${due.map(x => html`<li><b>${x.atKm === 0 ? t('maint.due.before') : x.atKm != null ? `km ${fmt(x.atKm)}` : t('maint.due.date')}</b> · ${shownTask(x.t).name.split(':')[0]}${x.where && x.atKm ? html` <span class="muted">(${x.where})</span>` : ''}${x.t.parts ? html`<div class="small">${t('maint.take', {parts: shownTask(x.t).parts})}</div>` : ''}</li>`)}</ul>` : ''}
   ${m.tasks.length ? html`<h2>${t('maint.tasks')} ${hq('mantenimiento.tareas')}</h2>
   ${rows.map(({task: x, s}) => { const cls = ST[s.st], txt = t(`maint.st.${s.st}`); return html`<details class="task ${cls}">
     <summary><span class="dot ${cls}" title="${txt}"></span>${x.svc ? html`<span class="svc">${x.svc}</span>` : ''}<span class="tn">${x.name.split(':')[0]}</span><span class="tl">${s.left != null ? (s.left <= 0 ? t('maint.past', {km: fmt(-s.left)}) : `${fmt(s.left)} km`) : s.daysLeft != null ? days(s.daysLeft) : txt}</span></summary>

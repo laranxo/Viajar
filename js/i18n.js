@@ -73,6 +73,11 @@ export const missing = () => [...missed];
 /** Pone los {valores} en un texto. Un valor que falta se deja a la vista, para que se note en las pruebas. */
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m);
 
+/** Texto de una clave en español (el original), con sus {valores}: para reconocer textos guardados en español. */
+export function esText(key, v = {}) {
+  const s = ES[key];
+  return typeof s === 'string' ? fill(s, v) : null;
+}
 /** Texto de una clave con sus {valores}. Si el texto es un objeto de plurales ({one, other…}), elige con v.n. */
 export function t(key, v = {}) {
   let s = dict[key];

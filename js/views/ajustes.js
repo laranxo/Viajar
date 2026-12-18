@@ -7,7 +7,7 @@ import {S, save, useState, currencies, NATIONALITIES, natsWithData} from '../mod
 import {probeAll, updateFx} from '../online.js';
 import {homeCur, rateSource, HOME_CURS} from '../money.js';
 import {SERVICES, netState} from '../netlog.js';
-import {field, link, actionBar, segField} from '../components.js';
+import {field, link, actionBar, segField, isNum} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {SETTINGS} from '../valid.js';
 import {today, toast, download, shareFile, fmt, fdate, curName, regionName, list, APP_NAME} from '../util.js';
@@ -111,7 +111,7 @@ export function view() {
 /** Ajustes sueltos (data-s = clave en S.settings). También los usan Calendario, Combustible y Presupuesto. */
 on('change', 'setting', el => {
   const k = el.dataset.s;
-  if (el.type === 'number') return setNum(el, SETTINGS[k] || {}, v => { S.settings[k] = v; });
+  if (isNum(el)) return setNum(el, SETTINGS[k] || {}, v => { S.settings[k] = v; });
   S.settings[k] = el.value; return commit();
 });
 /** Tu moneda: con conexión trae su cambio en el momento (si no, al abrir la app con conexión). */
@@ -141,11 +141,11 @@ on('click', 'appUpdate', el => { el.disabled = true; el.textContent = t('set.upd
 
 on('click', 'backupCopy', async () => {
   try { await navigator.clipboard.writeText(backupJson()); } catch { return toast(t('set.bkCopyFail')); }
-  toast(t('set.bkCopied')); await markBackup(); render();
+  toast(t('set.bkCopied')); return markBackup();
 });
 on('click', 'backupPhotos', async () => {
   const photos = await photosOf(photoItems(S));
-  download(backupName(true), backupJson({photos}), 'application/json'); await markBackup(); render();
+  download(backupName(true), backupJson({photos}), 'application/json'); return markBackup();
 });
 
 /** Motivo por el que un archivo no es una copia de la app, o '' si lo es. */

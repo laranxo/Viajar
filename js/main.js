@@ -68,7 +68,7 @@ function draw() {
   [...$('#scnSel').options].forEach((o, i) => { o.textContent = shortName(S.scenarios[i].name); o.title = S.scenarios[i].name; });
   $('#net').textContent = navigator.onLine ? t('app.online') : t('app.offline');
   $('#net').classList.toggle('off', !navigator.onLine);
-  const first = String(notice(name)) + String(welcome(name)); // de uno en uno: el del contador, cuando se cierran estos
+  const first = String(notice(name) || welcome(name)); // de una en una, para que el plan se vea (C-18): primero el aviso, luego la bienvenida y luego la del contador
   $('#main').innerHTML = localizeHtml(first + String(first || tourActive() ? '' : ajustes.statsNote(name)) + String(hiddenNote(name)) + String(v.view()), S.settings); // millas, galones… si se eligen
   foldNotes($('#main'));
   glueHelp($('#main')); // después de plegar las notas: el «?» ya está en su sitio
@@ -140,27 +140,30 @@ function labelStackedTables() {
 function readFailScreen(err) {
   window.xoStarted = true; // el vigilante de index.html no tiene que decir nada: esto ya lo explica
   logError(err, 'leer', false); // i18n: no (dónde, para el registro)
-  const m = $('#main');
-  m.replaceChildren();
+  const [p, b] = reloadBox(t('app.readFail'), t('app.retry'));
+  p.className = 'bad';
+  $('#main').replaceChildren(p, b);
+}
+/** Aviso con un botón principal que vuelve a abrir la app (recarga): [<p>, <button>]. */
+function reloadBox(msg, btn) {
   const p = document.createElement('p'), b = document.createElement('button');
-  p.className = 'bad'; p.textContent = t('app.readFail');
-  b.className = 'pri'; b.textContent = t('app.retry'); b.onclick = () => location.reload();
-  m.append(p, b);
+  p.textContent = msg;
+  b.className = 'pri'; b.textContent = btn; b.onclick = () => location.reload();
+  return [p, b];
 }
 
 /** La app se ha abierto en otra ventana: esta deja de guardar y lo tapa todo con el aviso y «Usar aquí». */
 function otherWindowScreen() {
   stopSaving();
-  const d = document.createElement('div'), p = document.createElement('p'), b = document.createElement('button');
+  const d = document.createElement('div'), [p, b] = reloadBox(t('app.otherWindow'), t('app.useHere'));
   d.id = 'otherWin'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true');
-  p.textContent = t('app.otherWindow');
-  b.className = 'pri'; b.textContent = t('app.useHere'); b.onclick = () => location.reload();
   d.append(p, b); document.body.append(d); b.focus();
 }
 
 async function start() {
+  const lang = startLang(); // a la vez que el candado: no depende de la ventana
   await claimWindow(otherWindowScreen); // antes de leer: la ventana que ya estaba abierta deja de guardar
-  await startLang();
+  await lang; // antes de leer: los nombres de serie («Mi viaje») salen ya en tu idioma (C-05)
   try { await Promise.all([loadState(), loadProfiles()]); } catch (e) { translateDom(); return readFailScreen(e); }
   translateDom(); // lo fijo de index.html (en español ya viene escrito: así se ve bien antes de cargar)
   persist(); // que Android no borre el diario si el móvil se queda sin espacio
