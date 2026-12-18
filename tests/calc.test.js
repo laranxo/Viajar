@@ -145,7 +145,8 @@ test('datos: visados para pasaporte español, portugués, francés, italiano, al
   assert.equal(v('FR.visados.dias_max.GB').value, 90, 'británicos: 90 días en Schengen');
   assert.equal(v('US.visados.coste.GB').value, 40, 'ESTA');
   assert.equal(v('CA.visados.coste.US').value, 0, 'EE. UU. a Canadá: sin eTA');
-  assert.ok(!v('GB.visados.coste.GB') && !v('US.visados.coste.US'), 'en su propio país, nada');
+  assert.equal(v('US.visados.coste.US').value, 0, 'en su propio país: sin visado');
+  assert.equal(v('ES.visados.visado.ES').value, 'No: es tu país');
   assert.equal(v('TR.visados.ventana.PT').value, 180);
   assert.equal(v('LY.visados.dias_max.FR').value, v('LY.visados.dias_max.ES').value, 'Libia: los días del mismo e-visa');
   for (const n of ['DE', 'GB', 'US']) assert.match(v(`RS.visados.visado.${n}`).notes, /policía/, `Serbia: registro, ${n}`);

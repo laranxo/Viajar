@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.227.0 · 2026-12-18
+- ⛽ Precio de cada gasolinera en España, Francia e Italia (datos oficiales del día): en Combustible, debajo de cada repostaje, la más barata a menos de 15 km; en el Mapa, la capa «Precio por gasolinera» con las de tu ruta. Se baja con «Actualizar ahora» y sirve sin conexión. (PR 158)
+- En tu propio país el visado sale como «No: es tu país» también en Fronteras. (PR 158)
+
 ## 2.226.0 · 2026-12-18
 - 🛂 Visados también para pasaporte portugués, francés, italiano, alemán, británico y estadounidense, en los 28 países: si hace falta, cuántos días y cuánto cuesta (ESTA, eTA, ETA, visado electrónico…), cada uno con su fuente. Con pasaporte británico o estadounidense, 90 días en 180 en todo Schengen. (PR 157)
 - 🏨 Precio de hotel en 16 países más: España con el dato del INE (127,7 € por habitación en 2025) y el resto de Europa por su nivel de precios de restaurantes y hoteles (Eurostat-OCDE 2025). (PR 157)

@@ -104,6 +104,7 @@ aquí** en su grupo.
 | `js/net.js` | Lo común a las conexiones: `net()` (anotada en el registro), `POLITE_DELAY` y OSRM. |
 | `js/elevnet.js` | Alturas por la red: teselas Terrarium y Open-Meteo, al ritmo que piden. |
 | `js/osmnet.js` | Overpass: gasolineras, tiendas y talleres, sitios por la ruta, restricciones y «¿Puedo dormir aquí?». |
+| `js/pumpprices.js` | Precio de cada gasolinera de España, Francia e Italia (D-11): baja el archivo del país de Hugging Face, lo guarda en IndexedDB y da la más barata cerca de un punto o las de la ruta. |
 | `js/weathernet.js` | Tiempo, viento, polvo y avisos oficiales (Open-Meteo, NWS, Environment Canada, NIFC, EFFIS). |
 | `js/basemap.js` | Mapa propio y relieve en PMTiles desde Hugging Face, por rangos o descargados. |
 | `js/offline.js` | Paquetes de carreteras y poblaciones por zona (Natural Earth). |

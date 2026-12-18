@@ -4,7 +4,7 @@ import {html, tmd} from '../html.js';
 import {t, has} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
-import {S, DB, scn, journal, cname, allPlaces, place, save} from '../model.js';
+import {S, DB, scn, journal, cname, allPlaces, place, save, routeCountries} from '../model.js';
 import {daysOf, entriesOf} from '../journal.js';
 import {trackPoints, trackSegments, pointText, TRACK_LAYER, mapFocus} from '../track.js';
 import {compute, fuelEur} from '../calc.js';
@@ -27,6 +27,7 @@ import {fuelName} from '../vehicles.js';
 import {sitesOnRoute, siteFilters, siteRow, sitesStatus, sitePopup, mapSites, favList, isFav} from '../sitesui.js';
 import {$, esc, fmt, fdate, list, toast, download, shortName, geoUrl} from '../util.js';
 import {eur} from '../money.js';
+import {loadPrices, pricesAlong, PRICE_SRC} from '../pumpprices.js';
 import {loadMapLibs} from '../maplibs.js';
 
 // Fondos y capas van por identificador (es lo que se guarda en Ajustes); su nombre, en locales/: map.base.* y map.layer.*.
@@ -37,7 +38,7 @@ const BASES = {
   sat: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', 'Imágenes © Esri, Maxar, Earthstar Geographics', 19] // i18n: no
 };
 const SITES_LAYER = 'sites', OFFLINE_BASE = 'offline', OWN_BASE = 'own', RELIEF_LAYER = 'relief';
-const LAYERS = ['route', 'places', 'ferries', 'borders', 'fuel', 'refuels', 'imported', 'stations', 'zones', TRACK_LAYER, SITES_LAYER, RELIEF_LAYER];
+const LAYERS = ['route', 'places', 'ferries', 'borders', 'fuel', 'refuels', 'imported', 'stations', 'prices', 'zones', TRACK_LAYER, SITES_LAYER, RELIEF_LAYER];
 const DEFAULT_LAYERS = LAYERS.filter(n => !['ferries', 'fuel'].includes(n));
 const baseName = id => t(`map.base.${id}`), layerName = id => t(`map.layer.${id}`);
 const COLORS = {real: '#b5179e', route: '#c4621d', ferry: '#2b6cb0', open: '#2e7d4f', closed: '#b3261e', refuel: '#e8a23a', user: '#0f766e', city: '#2b2a26'};
@@ -117,12 +118,14 @@ const polygons = (iso, fn) => getWorld().filter(c => c.iso === iso || !iso).forE
 function buildLayers(L) {
   const R = compute(scn());
   const g = Object.fromEntries(LAYERS.map(n => [n, L.layerGroup()]));
-  const {route, places, ferries, borders, fuel, refuels, imported: user, stations, zones: offline, [TRACK_LAYER]: real, [SITES_LAYER]: sites} = g;
+  const {route, places, ferries, borders, fuel, refuels, imported: user, stations, prices: pumps, zones: offline, [TRACK_LAYER]: real, [SITES_LAYER]: sites} = g;
   mapSites(R.legs).forEach(s => sites.addLayer(dot(L, s.lat, s.lon, SITE_CATS[s.cat].color, isFav(s.id) ? 8 : 5).bindPopup(sitePopup(s)))); // ★: más grandes
   drawTrack(L, real);
   drawSavedZones(L, offline);
   fuelPoints().forEach(p => stations.addLayer(dot(L, p.lat, p.lon, p.diesel === 'sí' ? COLORS.refuel : '#8a8577', 5) // i18n: no (dato de la base)
     .bindPopup(html`<b>⛽ ${p.name}</b><br>${t('map.diesel', {v: p.diesel})}${p.approx ? ' · ' + t('map.approx') : ''}<br>${p.notes}<br><span class="small">${p.source_name} (${p.consulted})</span>`.toString())));
+  pricesAlong(R.legs, S.vehicle.fuel).forEach(p => pumps.addLayer(dot(L, p.lat, p.lon, COLORS.refuel, 4) // precio por gasolinera (D-11)
+    .bindTooltip(esc(t('map.priceTip', {name: p.name, v: eur(p.eur, 3), date: fdate(p.date)}) + ' · ' + (PRICE_SRC[p.src]?.name || '')))));
   const sc = scn();
   R.legs.forEach(r => {
     const o = cachedRoute(r.l), ferry = r.l.terrain === 'ferry', line = o?.geom ? toLatLng(o.geom) : [[r.A.lat, r.A.lon], [r.B.lat, r.B.lon]];
@@ -189,7 +192,7 @@ export async function after() {
   if (!el) return;
   fillZones(); // las listas de zonas y mapas para guardar no necesitan Leaflet: salen aunque tarde o falle
   fillMaps();
-  const [L, , [idx, rel]] = await Promise.all([loadMapLibs(), loadWorld(), mapIndexes()]); // librerías solo al abrir Mapa (A-15), a la vez que lo demás
+  const [L, , [idx, rel]] = await Promise.all([loadMapLibs(), loadWorld(), mapIndexes(), loadPrices(routeCountries(scn()))]); // librerías solo al abrir Mapa (A-15), a la vez que lo demás
   if (!el.isConnected) return;
   if (!L) { el.innerHTML = String(html`<p class="muted" style="padding:12px">${t('map.none')}</p>`); return; }
   const mine = idx ? await savedMaps() : [], own = idx ? await ownBaseLayer(L, idx) : null;

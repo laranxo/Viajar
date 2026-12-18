@@ -1,0 +1,44 @@
+# Precio de cada gasolinera de España, Francia e Italia (D-11) por tools/gasolineras.py, de sus datos abiertos
+# oficiales. Cada día se bajan aquí (las fuentes no dejan leerlas desde el navegador o son muy grandes) y se sube un
+# archivo por país a Hugging Face Laranxo/viajar-avisos (gasolineras/XX.json; se aplasta el historial para que no
+# crezca). En un PR que toque el script solo se prueba, sin subir. Necesita el secreto HF_TOKEN (el de Mapas).
+name: Gasolineras
+on:
+  schedule:
+    - cron: '41 9 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/gasolineras.py', '.github/workflows/gasolineras.yml']
+  pull_request:
+    paths: ['tools/gasolineras.py', '.github/workflows/gasolineras.yml']
+permissions:
+  contents: read
+concurrency: gasolineras-${{ github.event_name }}
+jobs:
+  gasolineras:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Precios oficiales por gasolinera
+        run: python tools/gasolineras.py --out gasolineras && ls -l gasolineras
+      - name: Publicar en Hugging Face
+        if: github.event_name != 'pull_request'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          [ -n "$HF_TOKEN" ] || { echo "Falta el secreto HF_TOKEN (Settings › Secrets and variables › Actions)"; exit 1; }
+          python -m pip install --quiet huggingface_hub
+          python - <<'PY'
+          from huggingface_hub import HfApi
+          repo, api = 'Laranxo/viajar-avisos', HfApi()
+          api.create_repo(repo, repo_type='dataset', exist_ok=True)
+          api.upload_folder(folder_path='gasolineras', path_in_repo='gasolineras', repo_id=repo, repo_type='dataset',
+                            commit_message='Precio por gasolinera (MITECO, prix-carburants, MIMIT)')
+          api.super_squash_history(repo_id=repo, repo_type='dataset')  # un solo commit: los archivos cambian cada día
+          print('Publicado en https://huggingface.co/datasets/' + repo)
+          PY

@@ -1288,6 +1288,30 @@ try {
     assert.deepEqual(errors, []);
   });
 
+  await ok('precio por gasolinera (D-11): la más barata cerca de cada repostaje en España, Francia e Italia y su capa del Mapa', async () => {
+    const prev = await page.evaluate(async () => {
+      const {compute} = await import('./js/calc.js'), {newScenario, save, S} = await import('./js/model.js'), store = await import('./js/store.js');
+      const prev = S.active, fuel = S.settings.initialFuel, sc = newScenario(null); // Almería → Barcelona con el depósito vacío: reposta en España
+      sc.name = 'Gasolineras'; sc.legs = [{a: 'ALM', b: 'BCN', terrain: 'convencional', km: null, toll: null, ferryEur: null}]; sc.days = {ES: 3};
+      S.scenarios.push(sc); S.active = sc.id; S.settings.initialFuel = 0; await save();
+      const s = compute(sc).refuels.filter(x => x.country === 'ES').map(x => [x.place.lat + 0.01, x.place.lon, 1.234, 1.345, 'Gasolinera de prueba', '2026-12-18']);
+      await store.set('prices:ES', {date: '2026-12-18', src: 'miteco_eess', s});
+      return {prev, fuel, id: sc.id, n: s.length};
+    });
+    try {
+      assert.ok(prev.n > 0, 'reposta en España');
+      await go('combustible'); await page.waitForTimeout(300);
+      assert.match(await page.textContent('main'), /Más barata a 1(,1)? km: Gasolinera de prueba, 1,234/);
+      await go('mapa'); await page.waitForSelector('.leaflet-control-layers', {timeout: 15000});
+      assert.match(await page.textContent('.leaflet-control-layers'), /Precio por gasolinera/);
+    } finally {
+      await page.evaluate(async ({prev, fuel, id}) => {
+        const {S, save} = await import('./js/model.js');
+        S.scenarios = S.scenarios.filter(x => x.id !== id); S.active = prev; S.settings.initialFuel = fuel; await save();
+      }, prev);
+    }
+  });
+
   await ok('textos largos plegados y sin desbordar a lo ancho', async () => {
     await go('combustible');
     assert.ok(await page.locator('details.more').count() > 0);

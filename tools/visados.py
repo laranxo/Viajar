@@ -9,6 +9,8 @@
 ON = "2026-12-18"
 UE_NATS = {"ES", "PT", "FR", "IT", "DE"}
 NATS = ["PT", "FR", "IT", "DE", "GB", "US"]
+# El español está en los demás scripts; aquí, solo lo que le faltaba (su país, Francia y Portugal)
+ES_EXTRA = ["ES", "FR", "PT"]
 # Países de la UE y de Schengen de la base (Suiza va aparte: Schengen, pero no UE)
 SCHENGEN_UE = ["ES", "FR", "PT", "IT", "SI", "HR", "BG", "GR", "AT"]
 BALCANES = ["BA", "RS", "ME", "XK", "AL", "MK"]
@@ -26,11 +28,11 @@ DUDOSOS = {"so_dz", "so_ly", "uno_dni"}
 
 
 def reglas(c, n):
-    """(texto, coste, moneda, fuente del coste, días, nota) del pasaporte n en el país c; None si es su país."""
+    """(texto, coste, moneda, fuente del coste, días, nota) del pasaporte n en el país c."""
     ue = n in UE_NATS
     doc = f" ({ID_UE})" if ue else " (pasaporte)"
     if c == n:
-        return None
+        return ("No: es tu país", 0, "EUR", None, None, "")
     if c in SCHENGEN_UE or c == "CH":
         if ue:
             return ("No: ciudadano de la UE" + doc, 0, "EUR", None, None, "")
@@ -79,10 +81,7 @@ def add(g):
     for n in NATS:
         wiki = f"wiki_visa_{n.lower()}"
         for c in g["countries"]:
-            r = reglas(c, n)
-            if not r:
-                continue
-            txt, eur, cur, src, days, note = r
+            txt, eur, cur, src, days, note = reglas(c, n)
             libre = n in UE_NATS and (c in SCHENGEN_UE or c == "CH")
             base = "ue_libre" if libre else wiki
             d(c, "visados", "visado", "Visado", txt, "", "", base, "confirmado", "alta" if libre else "media", note, nat=n, on=ON)
@@ -93,7 +92,8 @@ def add(g):
                 d(c, "visados", "dias_max", "Estancia máxima", days, "días", "", tramite or wiki, "estimado" if tramite else "confirmado", "baja" if tramite else "media", "", nat=n, on=ON)
             if c == "TR":
                 d(c, "visados", "ventana", "Periodo en el que se suman las estancias", 180, "días", "", wiki, "confirmado", "media", "", nat=n, on=ON)
-    # Pasaporte español en Francia y Portugal (en ruta suelen ser solo de paso, pero si te quedas, que no falte)
-    for c in ("FR", "PT"):
-        d(c, "visados", "visado", "Visado", "No: ciudadano de la UE (DNI o pasaporte)", "", "", "ue_libre", "confirmado", "alta", "", nat="ES", on=ON)
-        d(c, "visados", "coste", "Coste del visado", 0, "", "EUR", "ue_libre", "confirmado", "alta", "", nat="ES", on=ON)
+    for c in ES_EXTRA:  # mismas reglas que los demás pasaportes de la UE
+        txt, eur, cur, *_ = reglas(c, "ES")
+        base = "wiki_visa_es" if c == "ES" else "ue_libre"
+        d(c, "visados", "visado", "Visado", txt, "", "", base, "confirmado", "alta", "", nat="ES", on=ON)
+        d(c, "visados", "coste", "Coste del visado", eur, "", cur, base, "confirmado", "alta", "", nat="ES", on=ON)

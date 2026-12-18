@@ -2,16 +2,32 @@
 import {html, th, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, TERRAINS, scn, cname, journal, jName} from '../model.js';
+import {S, TERRAINS, scn, cname, journal, jName, routeCountries} from '../model.js';
 import {entriesOf, daysOf} from '../journal.js';
 import {realConsumption} from '../consumo.js';
 import {WATER_SRC, WATER_KM} from '../supplies.js';
 import {compute, MIN_REFUEL_L} from '../calc.js';
 import {hasEngine} from '../vehicles.js';
 import {kpi, badge, link, sourcesTable} from '../components.js';
-import {on, commit} from '../events.js';
+import {on, commit, render} from '../events.js';
+import {pricesOf, loadPrices, cheapestNear, priceSources} from '../pumpprices.js';
 import {fmt, fdate, sum, toast, days} from '../util.js';
 import {eur, two} from '../money.js';
+
+/** La gasolinera más barata cerca de un repostaje, con su precio oficial del día (España, Francia e Italia; D-11). */
+function nearLine(x, V) {
+  const n = cheapestNear(pricesOf(x.country), x.place, V.fuel);
+  return n ? html`<br><span class="small">${t('fuel.near', {km: fmt(n.km), name: n.name, v: eur(n.eur, 3), date: fdate(n.date)})}</span>` : '';
+}
+
+/** Nota del precio por gasolinera con sus fuentes oficiales (cada licencia pide citarla), si hay alguno guardado. */
+function pricesNote(countries) {
+  const src = priceSources(countries);
+  return src.length ? html`<div class="small muted note">${t('fuel.prices.note')} ${src.map((s, i) => html`${i ? ' · ' : ''}${link(s.url, s.name)}`)}</div>` : '';
+}
+
+/** Lee del móvil los precios por gasolinera de los países donde se reposta y repinta si había alguno. */
+export function after() { loadPrices(routeCountries(scn())).then(n => n && render()); }
 
 /** Pinta Combustible: repostajes simulados, ahorro, autonomía por tramo, agua y consumo real. */
 export function view() {
@@ -40,8 +56,9 @@ export function view() {
   <h2>${t('fuel.sim')} ${hq('combustible.repostajes')}</h2>
   <div class="small muted note">${tmd('fuel.sim.note', {min: MIN_REFUEL_L})}</div>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.th.where')}</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('fuel.th.price')}</th><th class="n">${t('fuel.th.cost')}</th><th>${t('fuel.th.datum')}</th></tr></thead><tbody>
-  ${R.refuels.map(x => html`<tr><td>${x.place.name} (${cname(x.country)})</td><td class="n">${fmt(x.liters)}</td><td class="n">${x.local != null ? two(x.local, x.cur, 2, x.country) : eur(x.eurL, 3)}</td><td class="n">${eur(x.eur, 0, x.country)}</td><td>${badge(x.flag)}</td></tr>`)}
+  ${R.refuels.map(x => html`<tr><td>${x.place.name} (${cname(x.country)})${nearLine(x, V)}</td><td class="n">${fmt(x.liters)}</td><td class="n">${x.local != null ? two(x.local, x.cur, 2, x.country) : eur(x.eurL, 3)}</td><td class="n">${eur(x.eur, 0, x.country)}</td><td>${badge(x.flag)}</td></tr>`)}
   </tbody></table></div>
+  ${pricesNote(R.refuels.map(x => x.country))}
   ${fuelAlong(R, V)}
   ${convoyBlock(R)}
   <h2>${t('j.byCountry')} ${hq('combustible.paises')}</h2>
