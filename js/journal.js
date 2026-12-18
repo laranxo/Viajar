@@ -5,6 +5,7 @@ import {t, labels} from './i18n.js';
 import {sum, today, uid, fdate, fmt, mapLink} from './util.js';
 import {realConsumption, FUEL_CAT} from './consumo.js';
 import {catName, ownUsed, addOwn} from './cats.js';
+import {safeIds} from './valid.js';
 
 export {FUEL_CAT};
 
@@ -259,6 +260,7 @@ export function packJournal(id) {
  */
 export function mergeJournal(pkg) {
   if (pkg?.type !== 'xeito-diario' || !pkg.journal?.id) throw new Error(t('j.notJournal'));
+  safeIds(pkg); // viene de otro móvil: ids sin caracteres de HTML
   if (!S.journals.some(j => j.id === pkg.journal.id)) S.journals.push({...pkg.journal});
   const haveE = new Set(S.expenses.map(e => e.id)), haveD = new Set(S.days.map(d => d.id));
   const E = (pkg.entries || []).filter(e => !haveE.has(e.id)), D = (pkg.days || []).filter(d => !haveD.has(d.id));
