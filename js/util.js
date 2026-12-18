@@ -81,11 +81,18 @@ export const list = (items, type = 'conjunction') => (DF['list' + type] ??= new 
 export const month = m => fdate(new Date(2001, m, 15), 'mon');
 /** Separador decimal del idioma actual («,» en español, «.» en inglés). */
 const decSep = () => NF.dec ??= new Intl.NumberFormat(locale()).formatToParts(1.5).find(p => p.type === 'decimal').value;
-/** Número escrito por el usuario en el idioma actual (NaN si está vacío o no es número). Con coma decimal se admite
- *  también el punto («1,5» y «1.5»); con punto decimal, la coma es de miles («1,500» = 1500). */
+/** Número escrito por el usuario (NaN si está vacío o no es número). Se admiten coma y punto decimales, porque el
+ *  teclado del móvil va con el idioma del móvil y no con el de la app: «12,5» y «12.5» son 12,5 en cualquier idioma.
+ *  Con los dos, el último es el decimal («1.200,50» y «1,200.50»). Una coma seguida de grupos de 3 cifras, con la app
+ *  en un idioma de punto decimal, es de miles («1,500» = 1500); en uno de coma decimal, «1.500.000» es un millón. */
 export const toNum = v => {
-  const s = String(v ?? '').trim();
-  return s === '' ? NaN : +(decSep() === ',' ? s.replace(',', '.') : s.replace(/,/g, ''));
+  let s = String(v ?? '').trim().replace(/\s/g, '');
+  if (s === '') return NaN;
+  const c = s.lastIndexOf(','), d = s.lastIndexOf('.');
+  if (c >= 0 && d >= 0) s = c > d ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  else if (c >= 0) s = decSep() === '.' && /^-?\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, '') : s.replace(',', '.');
+  else if (decSep() === ',' && /^-?\d{1,3}(\.\d{3}){2,}$/.test(s)) s = s.replace(/\./g, '');
+  return +s;
 };
 
 /** Fecha local de hoy en formato AAAA-MM-DD. */

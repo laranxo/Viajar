@@ -144,13 +144,17 @@ test('formatos con Intl según el idioma: números, fechas, meses y números esc
   assert.equal(toNum('1,5'), 1.5);
   assert.equal(toNum('1.5'), 1.5, 'también con punto');
   assert.ok(Number.isNaN(toNum('')));
+  assert.equal(toNum('1.200,50'), 1200.5, 'con los dos, el último es el decimal'); assert.equal(toNum('1.500.000'), 1500000);
+  assert.ok(Number.isNaN(toNum('aprox 300')));
   assert.equal(parseValue('sí'), true);
   try {
     useDict('en', {});
     assert.equal(fmt(1234.5, 1), '1,234.5');
     assert.equal(fdate('2026-12-13'), 'Dec 13, 2026');
     assert.equal(month(0), 'Jan');
-    assert.equal(toNum('1,500'), 1500, 'en inglés la coma es de miles');
+    assert.equal(toNum('1,500'), 1500, 'en inglés la coma seguida de 3 cifras es de miles');
+    assert.equal(toNum('12,5'), 12.5, 'con el teclado en español y la app en inglés, «12,5» no es 125');
+    assert.equal(toNum('12,50'), 12.5); assert.equal(toNum('1,200.50'), 1200.5); assert.ok(Number.isNaN(toNum('1,2,3')));
     assert.equal(toNum('1.5'), 1.5);
     assert.equal(systemLang(['en-GB', 'es-ES']), 'en');
     assert.equal(systemLang(['fr-CA', 'en-GB']), 'fr');

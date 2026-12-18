@@ -119,7 +119,7 @@ export const isNum = el => el.type === 'number' || el.dataset?.num != null;
 /** Lee los campos data-k de un contenedor (los de números con toNum: admiten coma decimal). */
 export function readFields(el) {
   const o = {};
-  el.querySelectorAll('[data-k]').forEach(i => { o[i.dataset.k] = isNum(i) ? (i.value.trim() === '' ? null : toNum(i.value)) : i.value; });
+  el.querySelectorAll('[data-k]').forEach(i => { o[i.dataset.k] = isNum(i) ? (Number.isFinite(toNum(i.value)) ? toNum(i.value) : null) : i.value; }); // vacío o «aprox 300»: sin dato, nunca NaN
   return o;
 }
 

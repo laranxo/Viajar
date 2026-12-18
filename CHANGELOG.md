@@ -8,6 +8,17 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.210.0 · 2026-12-18
+- En el móvil sin instalar, «Instalar app» es un botón redondo ⤓ y ya no empuja fuera de la pantalla ⚙ ni «?». En pantallas estrechas (o con la letra al 200 %) el escenario va en su propia línea y se lee entero. (PR 144)
+- Importes, cambio y litros admiten coma o punto («12,5» o «12.5») sea cual sea el idioma de la app, y abren el teclado numérico; «1.200,50» también vale. Antes, con la app en inglés y el teclado en español, «12,5» se apuntaba como 125. (PR 144)
+- Tema claro más legible al sol: gris, ámbar y naranja más oscuros, pestañas en blanco y campos con un borde que se ve. (PR 144)
+- Toques más fáciles con guantes: ⚙, «?» y 💬 más grandes, el «+» de cada tramo del mapa con más zona para el dedo y «Corregir con dato propio» más alto. (PR 144)
+- «Mi viaje» y las tareas de mantenimiento del ejemplo salen en tu idioma, también si se crearon en español. (PR 144)
+- Presupuesto y Combustible se ven en fichas en el móvil, sin desplazarlas de lado; en Escenarios, una sombra avisa de que hay más columnas. (PR 144)
+- La primera vez, el aviso sobre los datos y la bienvenida salen de uno en uno; las pestañas ya no hacen saltar la pantalla al cargar y ↑ ↓ se apartan mientras escribes en un campo. (PR 144)
+- Con el móvil en horizontal, la cabecera va en una sola línea y el menú de abajo es más bajo: queda más pantalla para la ruta. (PR 144)
+- Por dentro: guardado y caché sin conexión más sencillos y fiables. (PR 144)
+
 ## 2.209.0 · 2026-12-18
 - La autonomía de En ruta y los litros gastados desde tu último lleno se calculan con lo que gasta cada tramo (terreno, relieve y carga), no con el consumo medio del viaje: en arena o subiendo un puerto ya no promete más kilómetros de los reales. (PR 140)
 - «Comprobar la ruta» compara los límites de peso con la MMA de tu vehículo, no solo con el peso en marcha. Un puente entre los dos avisa de que depende de la carga, y en convoy cuenta el más pesado. (PR 140)
