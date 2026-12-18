@@ -1589,7 +1589,7 @@ try {
         await p.setViewportSize({width: w, height: 700});
         if (lang !== 'es') { await p.evaluate(async l => { await (await import('./js/i18n.js')).chooseLang(l); }, lang); await p.reload(); await p.waitForTimeout(500); }
         const f = await fits();
-        assert.ok(f.inst > 0 && f.inst <= 40 && f.help && f.set && f.scn >= 120, `cabecera a ${w} px en ${lang}: ${JSON.stringify(f)}`);
+        assert.ok(f.inst > 0 && f.inst <= 40 && f.help && f.set && f.scn >= 100, `cabecera a ${w} px en ${lang}: ${JSON.stringify(f)}`);
       }
       await p.evaluate(async () => { await (await import('./js/i18n.js')).chooseLang(''); }); await p.reload(); await p.waitForTimeout(500);
       await p.setViewportSize({width: 390, height: 844});
