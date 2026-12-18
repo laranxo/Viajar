@@ -2,7 +2,7 @@
 // Con IndexedDB (fotos en binario, las antiguas pasadas al leerlas) lo prueba tests/e2e.mjs en Chromium y WebKit.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import './helpers.mjs';
+import {fresh} from './helpers.mjs';
 import * as store from '../js/store.js';
 import {dataUrlToBlob, blobToDataUrl, putPhoto, getPhoto, delPhoto, photosOf} from '../js/photos.js';
 
@@ -33,4 +33,16 @@ test('una foto guardada dañada se trata como si no hubiera', async () => {
   await store.set('img:mala', 'data:image/jpeg;base64,%%%');
   assert.equal(await getPhoto('mala'), null);
   await store.del('img:mala');
+});
+
+test('copia con fotos por partes: el archivo es el mismo JSON de siempre, con cada foto en su trozo (A-08)', async () => {
+  const {photoParts} = await import('../js/photos.js');
+  const {backupBlob} = await import('../js/backup.js');
+  fresh();
+  await putPhoto('p1', dataUrlToBlob(URL1));
+  const parts = await photoParts([{id: 'p1', photo: true}, {id: 'falta', photo: true}, {id: 'p2', photo: false}]);
+  assert.equal(parts.length, 1);
+  const o = JSON.parse(await backupBlob(parts).text());
+  assert.deepEqual(o.photos, {p1: URL1}); assert.ok(Array.isArray(o.scenarios)); assert.equal(o.settings.orsKey, '');
+  assert.deepEqual(JSON.parse(await backupBlob([]).text()).photos, {}, 'sin fotos, también vale');
 });

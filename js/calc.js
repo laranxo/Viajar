@@ -1,6 +1,6 @@
 // Motor de cálculo: consumo, repostajes, presupuesto por categorías y países, calendario y avisos.
 // No toca el DOM: se puede probar con node --test.
-import {S, DB, CATS, RECURRENT, datum, val, place, startTrace, endTrace, cname, ccur, toEur, isEurope, usesEuro, doubt} from './model.js';
+import {S, DB, CATS, RECURRENT, datum, val, place, startTrace, endTrace, cname, ccur, toEur, isEurope, usesEuro, doubt, isEU, isSchengen} from './model.js';
 import {legKm, findFerry, findToll, borderStatus, fuelPoints, pointsAlongLeg, isScarceZone} from './geo.js';
 import {fmt, fmtDec, sum} from './util.js';
 import {t} from './i18n.js';
@@ -189,6 +189,7 @@ export function compute(sc, hk = 'pro') {
 
   /* Administrativos, seguros y vida */
   visited.forEach(c => countryCosts(c, {days, cal, occ, H, st, add, warn, flags}));
+  warn.push(...schengenWarnings(cal, st.nationality));
   const kmTotal = sum(legs.map(r => r.km));
   cost.mantenimiento += kmTotal * (+st.maintKm || 0);
   // comisión de cambio: solo lo que se paga en otra moneda (en la zona euro no hay cambio)
@@ -322,9 +323,31 @@ function ageWarnings(visited, year, cal) {
  * Límites de estancia de un país: días del visado (por cada estancia del calendario) y de importación temporal
  * del vehículo (días totales en el país). Única definición para los avisos del Panel y el rojo del Calendario.
  */
-export function stayLimits(c, nat, days, cal) {
-  const vmax = val(`${c}.visados.dias_max.${nat}`), imax = val(`${c}.aduanas.dias_max`);
-  return {vmax, imax, visaOver: !!vmax && cal.some(x => x.c === c && x.n > vmax), vehOver: !!imax && days[c] > imax};
+export function stayLimits(c, nat, days, cal, all = cal) {
+  const vmax = val(`${c}.visados.dias_max.${nat}`), imax = val(`${c}.aduanas.dias_max`), win = val(`${c}.visados.ventana.${nat}`);
+  // con «ventana» (p. ej. Turquía, 90 en 180) las estancias se suman: dos visitas de 70 días en 4 meses pasan de 90 (B-07)
+  const winDays = win && vmax ? windowDays(all, x => x === c, win) : 0;
+  return {vmax, imax, win, winDays, visaOver: !!vmax && cal.some(x => x.c === c && x.n > vmax), winOver: !!vmax && winDays > vmax, vehOver: !!imax && days[c] > imax};
+}
+
+/**
+ * Máximo de días de estancia dentro de cualquier periodo de win días seguidos, sumando las estancias del calendario
+ * de los países que cumplen pick (un país, o todos los Schengen). Cada estancia cuenta sus n días desde su entrada.
+ */
+export function windowDays(cal, pick, win = 180) {
+  const ds = cal.filter(x => pick(x.c)).flatMap(x => Array.from({length: x.n}, (_, i) => Math.round(x.from.getTime() / 864e5) + i)).sort((a, b) => a - b);
+  let best = 0, j = 0;
+  ds.forEach((d, i) => { while (d - ds[j] >= win) j++; best = Math.max(best, i - j + 1); });
+  return best;
+}
+
+/** Días en el espacio Schengen para un pasaporte de fuera (90 en cualquier periodo de 180; db.json «schengen»). */
+export const SCHENGEN_DAYS = 90, SCHENGEN_WINDOW = 180;
+/** Aviso si con ese pasaporte se pasan los 90 días en 180 del espacio Schengen (UE y Schengen circulan libres). */
+export function schengenWarnings(cal, nat) {
+  if (!nat || isEU(nat) || isSchengen(nat)) return [];
+  const n = windowDays(cal, isSchengen, SCHENGEN_WINDOW);
+  return n > SCHENGEN_DAYS ? [['bad', t('w.schengen', {n, max: SCHENGEN_DAYS, win: SCHENGEN_WINDOW})]] : [];
 }
 
 function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
@@ -334,6 +357,7 @@ function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   else add(c, 'visados', toEur(visa.value, visa.currency || 'EUR', c) * occ);
   const lim = stayLimits(c, nat, days, cal);
   if (lim.visaOver) warn.push(['bad', t('w.visaOver', {c: cname(c), n: lim.vmax})]);
+  else if (lim.winOver) warn.push(['bad', t('w.visaWindow', {c: cname(c), n: lim.winDays, max: lim.vmax, win: lim.win})]);
   const imp = datum(`${c}.aduanas.coste`);
   if (imp && imp.status !== 'pendiente' && imp.value) add(c, 'aduanas', toEur(imp.value, imp.currency || 'EUR', c));
   if (lim.vehOver) warn.push(['bad', t('w.vehOver', {c: cname(c), n: fmt(days[c]), max: lim.imax})]);

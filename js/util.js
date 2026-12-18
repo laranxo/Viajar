@@ -124,11 +124,12 @@ export function toast(msg, fb) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = 'none'; }, fb ? 8000 : 3500);
 }
 
-/** Descarga un texto como archivo con ese nombre y tipo MIME. */
+/** Descarga un texto (o un Blob) como archivo con ese nombre y tipo MIME; luego libera su memoria. */
 export function download(name, text, type) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.href = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], {type}));
   a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60e3); // el navegador ya tiene el archivo
 }
 
 /** Distancia en línea recta (km) entre dos puntos {lat, lon}. */

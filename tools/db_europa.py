@@ -167,6 +167,9 @@ def add(g):
         d(c, "visados", "coste", "Coste del visado", 0, "", "EUR", "wiki_visa_es", "confirmado", "media", "", nat="ES")
         d(c, "visados", "dias_max", "Estancia máxima", days, "días", "", "wiki_visa_es", "confirmado", "media",
           "90 días en cualquier periodo de 180 (Vansloth)." if c == "TR" else "", nat="ES")
+    # Turquía suma las estancias: 90 días dentro de cualquier periodo de 180 (calc.js, visaWindows; B-07)
+    d("TR", "visados", "ventana", "Periodo en el que se suman las estancias", 180, "días", "", "wiki_visa_es", "confirmado", "media",
+      "90 días en cualquier periodo de 180 (Vansloth).", nat="ES")
 
     # ---------- Aduanas / importación temporal ----------
     for c in UE:

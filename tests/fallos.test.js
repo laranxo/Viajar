@@ -215,6 +215,25 @@ test('7 · el visado se mide por estancia y la importación por días totales', 
   assert.deepEqual([L.vmax, L.imax, L.visaOver, L.vehOver], [90, 90, false, true]);
 });
 
+test('7 · visados que suman estancias: Turquía 90 en 180 y el espacio Schengen con pasaporte de fuera (B-07)', async () => {
+  const {windowDays, schengenWarnings} = await import('../js/calc.js');
+  fresh();
+  const d = s => new Date(s + 'T12:00:00');
+  // dos estancias de 60 días en Turquía con 30 en Grecia en medio: 120 en 150 días
+  const cal = [{c: 'TR', n: 60, from: d('2027-01-01')}, {c: 'GR', n: 30, from: d('2027-03-02')}, {c: 'TR', n: 60, from: d('2027-04-01')}];
+  assert.equal(windowDays(cal, c => c === 'TR'), 120);
+  assert.equal(windowDays(cal, c => c === 'TR', 60), 60, 'en una ventana corta no se juntan');
+  const L = stayLimits('TR', 'ES', {TR: 120}, [cal[0]], cal);
+  assert.deepEqual([L.vmax, L.win, L.visaOver, L.winOver, L.winDays], [90, 180, false, true, 120]);
+  assert.equal(stayLimits('TN', 'ES', {TN: 100}, cal).winOver, false, 'sin «ventana» en la base, cada estancia por separado');
+  // Schengen: Grecia e Italia suman; con pasaporte español no hay límite
+  const sch = [{c: 'GR', n: 50, from: d('2027-01-01')}, {c: 'AL', n: 20, from: d('2027-02-20')}, {c: 'IT', n: 50, from: d('2027-03-12')}];
+  assert.deepEqual(schengenWarnings(sch, 'ES'), []);
+  const [w] = schengenWarnings(sch, 'US');
+  assert.equal(w[0], 'bad'); assert.match(w[1], /100 días en 180/);
+  assert.deepEqual(schengenWarnings(sch.slice(0, 2), 'US'), [], '50 días no pasan de 90');
+});
+
 /* 8. Presupuesto: la Carta Verde solo se pregunta por países de la ruta donde puede valer. */
 test('8 · Presupuesto no pregunta por Marruecos ni Túnez si la ruta no pasa por ellos', () => {
   fresh();

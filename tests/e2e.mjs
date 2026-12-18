@@ -574,8 +574,16 @@ try {
     await page.waitForFunction(() => /versión más nueva/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
     assert.equal(await count(), before);
     // copia válida sin apuntes: se restaura, se conserva la clave del móvil y «Deshacer» recupera lo anterior
+    // antes de sustituir, dice qué trae la copia; «Cancelar» no toca nada (A-09)
+    page.once('dialog', d => d.dismiss());
+    await page.setInputFiles('#imp', {name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({...copy, expenses: []}))});
+    await page.waitForTimeout(500); assert.equal(await count(), before, 'cancelada, nada cambia');
+    let asked = '';
+    page.once('dialog', d => { asked = d.message(); d.accept(); });
     await page.setInputFiles('#imp', {name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({...copy, expenses: []}))});
     await page.waitForSelector('[data-act=backupUndo]', {timeout: 5000});
+    assert.match(asked, /0 apuntes, .* \(\d+ apuntes\).*¿Restaurar\?/);
+    assert.ok(!('sync' in copy), 'la copia no lleva la identidad de sincronización (A-10)');
     assert.equal(await count(), 0);
     assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.orsKey), 'clave-secreta');
     await page.click('[data-act=backupUndo]'); await page.waitForTimeout(400);
@@ -592,6 +600,7 @@ try {
     await page.fill('#prof_name', 'Prueba e2e'); await page.click('[data-sub=profSave] button');
     await page.waitForFunction(() => /Prueba e2e/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
     assert.equal(await count(), 0, 'el perfil nuevo empieza vacío');
+    assert.match(await page.textContent('main'), /La copia es solo del perfil «Prueba e2e»\. Tienes 2 perfiles/, 'avisa de que la copia es de un perfil (A-11)');
     await page.reload(); await page.waitForTimeout(800); // al volver a abrir sigue en el perfil nuevo
     assert.equal(await page.locator('[data-ch=profSel] option:checked').textContent(), 'Prueba e2e');
     assert.equal(await count(), 0);
@@ -1576,6 +1585,8 @@ try {
       const v = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8')).version;
       assert.equal(await swVersion(), v);
       assert.ok(await p.locator('#upd').isHidden(), 'la primera instalación no pregunta');
+      // Ajustes dice que está lista sin conexión, con su versión (A-13)
+      await p.waitForFunction(v => document.querySelector('main').textContent.includes(`Lista para usar sin conexión (v${v})`), v, {timeout: 10000});
       // sin versión nueva
       await check();
       await p.waitForFunction(() => /última versión/.test(document.querySelector('#toast').textContent), null, {timeout: 10000});
@@ -2312,6 +2323,13 @@ try {
     await go('ajustes');
     assert.ok(await page.isVisible('#privacidad'));
     assert.ok(await page.isChecked('[data-ch=statsOn]'), 'encendido de serie');
+    // «Actualizar al abrir» y el recorrido real: encendidos de serie; apagado, al volver la conexión no pide nada (A-18)
+    assert.ok(await page.isChecked('[data-s=autoUpdate]')); assert.ok(await page.isChecked('[data-s=autoTrace]'));
+    await page.click('[data-s=autoUpdate]'); await page.waitForTimeout(200);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.autoUpdate), false);
+    await page.evaluate(async () => { await (await import('./js/online.js')).updateDone(); document.querySelector('#toast').textContent = ''; dispatchEvent(new Event('online')); }); await page.waitForTimeout(300);
+    assert.doesNotMatch(await page.textContent('#toast'), /Actualizando/, 'sin actualizar sola');
+    await page.click('[data-s=autoUpdate]'); await page.waitForTimeout(200);
     await page.click('main .hq[data-hq="ajustes.privacidad"]');
     assert.match(await page.textContent('#helpPanel'), /GoatCounter/);
     await page.keyboard.press('Escape');
