@@ -46,10 +46,12 @@ const SHADE = {'MA-N': await readFile(join(ROOT, 'tests/fixtures/relieve-MA-N.pm
 const SHADE_INDEX = JSON.stringify({generated: '2026-01-01', source: 'Prueba', license: 'Copernicus DEM (prueba)', countries: {'MA-N': {name: 'Marruecos norte (prueba)', country: 'MA', file: 'MA-N.pmtiles', bytes: SHADE['MA-N'].length, maxzoom: 6, bbox: [-10, 30.9, -0.9, 36]}}});
 const MAP_INDEX = JSON.stringify({build: '20260101', generated: '2026-01-01', source: 'Prueba', license: 'ODbL', countries: {'MA-N': {name: 'Marruecos norte (prueba)', country: 'MA', file: 'MA-N.pmtiles', bytes: MAPS['MA-N'].length, maxzoom: 6, bbox: [-10, 30.9, -0.9, 36]}, AD: {name: 'Andorra (prueba)', country: 'AD', file: 'AD.pmtiles', bytes: 6655494, maxzoom: 14, bbox: [1.4, 42.4, 1.8, 42.7]}, 'DZ-HO': {name: 'Hoggar (prueba)', country: 'DZ', file: 'DZ-HO.pmtiles', bytes: 2e6, maxzoom: 8, bbox: [0.9, 18.9, 12, 26.2]}}});
 const HITS = {resolve: 0, cdn: 0};
+// HF_INDEX.maps: otro índice de mapas (simular una versión nueva o un mapa que deja de publicarse)
+const HF_INDEX = {maps: null};
 const hf = createServer((req, res) => {
   const cors = {'Access-Control-Allow-Origin': '*'}, path = new URL(req.url, 'http://x').pathname;
   let m;
-  if (path === '/resolve/main/index.json') return send(req, res, Buffer.from(MAP_INDEX), 'application/json', cors);
+  if (path === '/resolve/main/index.json') return send(req, res, Buffer.from(HF_INDEX.maps ?? MAP_INDEX), 'application/json', cors);
   if (path === '/relieve/resolve/main/index.json') return send(req, res, Buffer.from(SHADE_INDEX), 'application/json', cors);
   if ((m = /^\/relieve\/resolve\/main\/(.+)\.pmtiles$/.exec(path)) && SHADE[m[1]]) return send(req, res, SHADE[m[1]], 'application/octet-stream', cors);
   if ((m = /^\/resolve\/main\/(.+)\.pmtiles$/.exec(path)) && MAPS[m[1]]) { HITS.resolve++; res.writeHead(302, {...cors, Location: `/cdn/${m[1]}.pmtiles?firma=1`}); return res.end(); }
@@ -750,6 +752,17 @@ try {
     assert.ok(await tiles() > 0, 'sin conexión pinta el mapa descargado');
     assert.match(await page.textContent('#ownmaps'), /Marruecos norte/, 'sin conexión la lista sale de la copia guardada');
     await page.context().setOffline(false);
+    // versión nueva publicada (otro tamaño): «Actualizar (N MB)»; y un mapa que deja de publicarse no se borra solo (B-16)
+    const reopen = async () => { await go('panel'); await go('mapa'); await page.waitForSelector('#ownmaps details, #ownmaps .warn', {timeout: 10000}); await page.waitForTimeout(500); };
+    try {
+      HF_INDEX.maps = MAP_INDEX.replace(`"bytes":${MAPS['MA-N'].length}`, `"bytes":${MAPS['MA-N'].length + 1}`);
+      await reopen();
+      assert.match(await page.textContent('#ownmaps'), /Actualizar \(/, 'botón «Actualizar» con la versión nueva'); // i18n: no
+      HF_INDEX.maps = JSON.stringify({...JSON.parse(MAP_INDEX), countries: {}});
+      await reopen();
+      assert.ok(await page.$('[data-act=mapsOrphans]'), 'aviso de mapas que ya no se publican'); // i18n: no
+      assert.ok((await page.evaluate(async () => (await import('./js/basemap.js')).savedMaps())).includes('MA-N'), 'no se borra sin preguntar'); // i18n: no
+    } finally { HF_INDEX.maps = null; }
     assert.deepEqual(errors, []);
   });
 

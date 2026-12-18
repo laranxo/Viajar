@@ -18,7 +18,7 @@ import {landButton} from '../landui.js';
 import {addStopForm, routeBar, stopsList, addButton, addButtons, legSummary, legFields, movePoint, insertPoint, layerStops} from '../stopsui.js';
 import {stopsOf} from '../route.js';
 import {logNet} from '../netlog.js';
-import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer, routeMapsTodo} from '../basemap.js';
+import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer, routeMapsTodo, staleMaps} from '../basemap.js';
 import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from '../offline.js';
 import {SITE_CATS} from '../sites.js';
 import {imperial, localizeDom} from '../units.js';
@@ -277,14 +277,25 @@ const setButton = (set, c, on, label) => html`<button class="sm ${on ? '' : 'pri
 const zoneRow = ({name, route, info, btns, where}) => html`<li class="mz"><b>${name}${route ? html` <span class="st">${t('map.inRoute')}</span>` : ''}</b>
     <span class="small muted">${info}</span><span class="btns">${btns}</span>${where ? html`<span class="small muted mzw">${where}</span>` : ''}</li>`;
 
+/** «Actualizar (N MB)»: el archivo publicado cambió desde que lo descargaste (B-16). */
+const updButton = (set, c, info) => html`<button class="sm pri" data-act="mapGet" data-set="${set}" data-c="${c}">${set === 'relief' ? t('map.relief.update', {mb: fmt(info.bytes / 1e6, 1)}) : t('map.own.update', {mb: fmt(info.bytes / 1e6)})}</button>`;
+/** Mapas y relieve guardados que ya no están en el índice publicado: [[set, código]]. */
+async function orphanMaps() {
+  const out = [];
+  for (const set of ['maps', 'relief']) {
+    const I = await mapIndex(set);
+    if (I) for (const c of await savedMaps(set)) if (!I.countries[c]) out.push([set, c]);
+  }
+  return out;
+}
 /** Fila de una zona del mapa detallado, con su relieve. */
-const mapRow = (c, m, mine, shaded, rel) => zoneRow({name: shortName(m.name), where: m.name.match(/\((.*)\)/)?.[1],
+const mapRow = (c, m, mine, shaded, rel, stale) => zoneRow({name: shortName(m.name), where: m.name.match(/\((.*)\)/)?.[1],
   info: html`${t('map.own.size', {mb: fmt(m.bytes / 1e6), z: m.maxzoom})}<span id="mp_${c}"></span>`,
-  btns: html`${setButton('maps', c, mine.includes(c), mine.includes(c) ? t('map.own.remove') : t('map.own.get'))}${rel?.countries[c] ? setButton('relief', c, shaded.includes(c),
+  btns: html`${['maps', 'relief'].filter(s => stale[s].includes(c)).map(s => updButton(s, c, s === 'maps' ? m : rel.countries[c]))}${setButton('maps', c, mine.includes(c), mine.includes(c) ? t('map.own.remove') : t('map.own.get'))}${rel?.countries[c] ? setButton('relief', c, shaded.includes(c),
     shaded.includes(c) ? t('map.relief.remove') : t('map.relief.get', {mb: fmt(rel.countries[c].bytes / 1e6, 1)})) : ''}`});
 
 /** Lo que falta por descargar de tu ruta en el mapa detallado (mapa y relieve de cada zona). */
-const routeMaps = () => routeMapsTodo(compute(scn()).visited);
+const routeMaps = () => routeMapsTodo(compute(scn()).crossed);
 
 /** Lista de mapas propios agrupada por país (plegable), con su relieve, y su estado (se rellena tras dibujar). */
 async function fillMaps() {
@@ -292,15 +303,16 @@ async function fillMaps() {
   if (!box) return;
   const idx = await mapIndex(), rel = await mapIndex('relief');
   if (!idx) { box.innerHTML = String(html`<p class="muted">${navigator.onLine ? t('map.own.none') : t('map.own.noneOffline')}</p>`); return; }
-  // archivos guardados que ya no se publican (p. ej. un país que ahora va en zonas): se liberan
-  for (const [set, I] of [['maps', idx], ['relief', rel]]) for (const c of I ? await savedMaps(set) : []) if (!I.countries[c]) await removeMap({file: c + '.pmtiles'}, set);
-  const mine = await savedMaps(), shaded = rel ? await savedMaps('relief') : [], visited = compute(scn()).visited;
+  const mine = await savedMaps(), shaded = rel ? await savedMaps('relief') : [], visited = compute(scn()).crossed;
+  // guardados que ya no se publican (p. ej. un país que ahora va en zonas): se avisa y se borran solo si lo pides (B-16)
+  const orphans = (await orphanMaps()).map(([, c]) => c), stale = {maps: await staleMaps(idx), relief: await staleMaps(rel, 'relief')};
   const mb = zs => fmt(zs.reduce((s, [, m]) => s + m.bytes, 0) / 1e6);
   box.innerHTML = String(html`${foldGroups('mapa.propio', Object.entries(idx.countries).sort((a, b) => abc(a[1].name, b[1].name)), ([c, m]) => m.country || c, {
     open: k => visited.includes(k), // sin tocar, abiertos los de tu ruta
     info: (k, zs) => { const got = zs.filter(([c]) => mine.includes(c)).length;
       return html`${visited.includes(k) ? html`<span class="st">${t('map.inRoute')}</span> ` : ''}<span class="small muted">${[zs.length > 1 ? t('map.own.zones', {n: zs.length}) : '', t('map.own.mb', {mb: mb(zs)}), got ? t('map.own.got', {n: got}) : ''].filter(Boolean).join(' · ')}</span>`; },
-    body: zs => html`<ul class="stops dl">${zs.map(([c, m]) => mapRow(c, m, mine, shaded, rel))}</ul>`})}
+    body: zs => html`<ul class="stops dl">${zs.map(([c, m]) => mapRow(c, m, mine, shaded, rel, stale))}</ul>`})}
+    ${orphans.length ? html`<div class="warn small">${t('map.own.orphans', {n: orphans.length, list: [...new Set(orphans)].join(', ')})} <button class="sm" data-act="mapsOrphans">${t('map.own.orphansDel')}</button></div>` : ''}
     <p class="small muted">${t('map.own.copy', {date: fdate(idx.build.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'), 'num')})} · ${idx.source} · ${idx.license}</p>
     ${rel ? html`<p class="small muted">${t('map.relief.copy', {date: fdate(rel.generated, 'num')})} · ${rel.license}</p>` : ''}`);
   const btn = $('[data-act=mapsRoute]'), todo = await routeMaps();
@@ -311,7 +323,7 @@ async function fillMaps() {
 async function fillZones() {
   const box = $('#zones');
   if (!box) return;
-  const index = await zoneIndex(), R = compute(scn()), mine = routeZones(index, R.visited).map(z => z.zone);
+  const index = await zoneIndex(), R = compute(scn()), mine = routeZones(index, R.crossed).map(z => z.zone);
   box.innerHTML = String(html`${index.map(z => ({z, name: cname(z.zone)})).sort((a, b) => abc(a.name, b.name)).map(({z, name}) => { const on = savedZones().includes(z.zone);
     return zoneRow({name, route: mine.includes(z.zone), info: t('map.zone.size', {kb: fmt(z.bytes / 1024), roads: z.roads, towns: z.towns}), where: z.license,
       btns: html`<button class="sm ${on ? '' : 'pri'}" data-act="${on ? 'zoneDel' : 'zoneSave'}" data-z="${z.zone}">${on ? t('map.zone.remove') : t('map.zone.save')}</button>`}); })}`);
@@ -350,7 +362,7 @@ const zoneByCode = async c => (await zoneIndex()).find(z => z.zone === c);
 on('click', 'zoneSave', async el => { const z = await zoneByCode(el.dataset.z); try { await saveZone(z); toast(t('map.zone.saved', {name: z.name})); } catch { toast(t('map.zone.fail')); } render(); });
 on('click', 'zoneDel', async el => { await removeZone(await zoneByCode(el.dataset.z)); render(); });
 on('click', 'zonesRoute', async () => {
-  const zs = routeZones(await zoneIndex(), compute(scn()).visited).filter(z => !savedZones().includes(z.zone));
+  const zs = routeZones(await zoneIndex(), compute(scn()).crossed).filter(z => !savedZones().includes(z.zone));
   try { for (const z of zs) await saveZone(z); toast(zs.length ? t('map.zone.savedAll', {list: list(zs.map(z => z.name))}) : t('map.zone.already')); } catch { toast(t('map.zone.fail')); }
   render();
 });
@@ -366,6 +378,12 @@ on('click', 'mapsRoute', async el => {
     }
     toast(t('map.own.savedAll', {list: list([...new Set(todo.map(([, , i]) => shortName(i.name)))])}));
   } catch (e) { toast(t('map.own.fail', {msg: e.message})); }
+  render();
+});
+on('click', 'mapsOrphans', async () => {
+  const list = await orphanMaps();
+  if (!list.length || !confirm(t('map.own.orphansAsk', {list: [...new Set(list.map(([, c]) => c))].join(', ')}))) return;
+  for (const [set, c] of list) await removeMap({file: c + '.pmtiles'}, set);
   render();
 });
 const mapInfo = async (c, set) => (await mapIndex(set))?.countries[c];

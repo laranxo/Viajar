@@ -10,6 +10,7 @@ import {zoneIndex, savedZones, saveZone, routeZones} from './offline.js';
 import {sitesKey, SITES_FORMAT, SITE_MAX_DAYS} from './sites.js';
 import {savedSites, siteCats} from './sitesui.js';
 import {savedLimits} from './limitsui.js';
+import {legKey} from './geo.js';
 import {hasEngine} from './vehicles.js';
 import {BACKUP_DAYS} from './backup.js';
 import {updateOsmSites, updateLimits, updateMeteo, updateFx} from './online.js';
@@ -22,12 +23,13 @@ export const METEO_HOURS = 24;
 const hoursAgo = (iso, now) => (now - new Date(iso)) / 36e5;
 const daysAgo = (d, now) => Math.floor((now - new Date(/^\d{4}-\d\d-\d\d$/.test(d) ? d + 'T00:00:00' : d)) / 864e5); // AAAA-MM-DD, hora local
 /** Monedas de los países de la ruta (sin el euro, que es la base del cambio). */
-const routeCurs = visited => [...new Set(visited.map(c => DB.countries[c]?.cur).filter(c => c && c !== 'EUR'))];
+const routeCurs = crossed => [...new Set(crossed.map(c => DB.countries[c]?.cur).filter(c => c && c !== 'EUR'))];
 const names = cs => list([...new Set(cs)].map(cname));
 
 /**
  * Estado de lo que hace falta sin conexión para la ruta R (compute()): [{k, st, text}], st 'ok', 'warn', 'bad' o
- * 'info' (no imprescindible). maps: routeMapsState(R.visited); zones: [{zone, saved}] del mapa ligero de la ruta.
+ * 'info' (no imprescindible). maps: routeMapsState(R.crossed); zones: [{zone, saved}] del mapa ligero de la ruta.
+ * Cuenta todos los países por los que pasa la ruta, también los de paso sin días (B-15).
  */
 export function readyItems(R, {maps = [], zones = []} = {}, now = new Date()) {
   const out = [], add = (k, st, text) => out.push({k, st, text});
@@ -47,17 +49,20 @@ export function readyItems(R, {maps = [], zones = []} = {}, now = new Date()) {
   if (legs.some(l => l.terrain !== 'ferry')) {
     const fresh = D && !D.partial && D.fmt === SITES_FORMAT && D.key === sitesKey(legs, S.live.osrm, siteCats()) && daysAgo(D.date, now) < SITE_MAX_DAYS;
     add('sites', fresh ? 'ok' : D ? 'warn' : 'bad', fresh ? t('ready.sites.ok', {n: fmt(D.items.length), date: fdate(D.date)}) : D ? t('ready.sites.old') : t('ready.sites.miss'));
-    if (hasEngine(S.vehicle)) add('limits', savedLimits(R.legs) ? 'ok' : 'warn', savedLimits(R.legs) ? t('ready.limits.ok') : t('ready.limits.miss'));
+    // restricciones: todos los tramos comprobados (una comprobación cortada guarda solo los que llegaron)
+    const L = savedLimits(R.legs), done = L && R.legs.every(r => r.l.terrain === 'ferry' || L.legs[legKey(r.l)]);
+    if (hasEngine(S.vehicle)) add('limits', done ? 'ok' : 'warn', done ? t('ready.limits.ok') : t('ready.limits.miss'));
   }
   const M = S.live.meteo;
   add('meteo', !M?.points?.length ? 'warn' : hoursAgo(M.at, now) < METEO_HOURS ? 'ok' : 'warn', !M?.points?.length ? t('ready.meteo.miss')
     : hoursAgo(M.at, now) < METEO_HOURS ? t('ready.meteo.ok', {date: fdate(M.at, 'when')}) : t('ready.meteo.old', {h: fmt(hoursAgo(M.at, now))}));
-  const curs = routeCurs(R.visited), old = curs.filter(c => !S.live.fx[c]?.date || daysAgo(S.live.fx[c].date, now) >= FX_DAYS);
+  const curs = routeCurs(R.crossed), old = curs.filter(c => !S.live.fx[c]?.date || daysAgo(S.live.fx[c].date, now) >= FX_DAYS);
   if (curs.length) add('fx', old.length ? 'warn' : 'ok', old.length ? t('ready.fx.old', {list: list(old), d: FX_DAYS}) : t('ready.fx.ok', {list: list(curs)}));
   const B = S.live.backup?.date;
   add('backup', !B ? 'bad' : daysAgo(B, now) < BACKUP_DAYS ? 'ok' : 'warn', B ? t(daysAgo(B, now) < BACKUP_DAYS ? 'ready.backup.ok' : 'ready.backup.old', {date: fdate(B)}) : t('ready.backup.never'));
-  const P = S.ret;
-  add('ret', P?.due && new Date(P.due) > now ? 'ok' : 'info', P?.due && new Date(P.due) > now ? t('ready.ret.ok', {date: fdate(P.due, 'when')}) : t('ready.ret.miss'));
+  // plan de regreso: solo vale si se envió (cambiar la hora lo deja sin enviar) y la hora no ha pasado
+  const P = S.ret, due = P?.due && new Date(P.due) > now;
+  add('ret', due && P.sent ? 'ok' : due ? 'warn' : 'info', due && P.sent ? t('ready.ret.ok', {date: fdate(P.due, 'when')}) : due ? t('ready.ret.unsent') : t('ready.ret.miss'));
   const docs = (S.docs || []).filter(d => d.name), photos = docs.filter(d => d.photo).length;
   if (docs.length) add('docs', photos ? 'ok' : 'info', photos ? t('ready.docs.ok', {n: photos, total: docs.length}) : t('ready.docs.miss'));
   return out;
@@ -66,10 +71,12 @@ export function readyItems(R, {maps = [], zones = []} = {}, now = new Date()) {
 /** Lo que el botón puede descargar: true si alguna casilla de las que se bajan solas no está al día. */
 export const canGet = items => items.some(x => x.st !== 'ok' && x.st !== 'info' && x.k !== 'backup');
 
+/** Lo que se espera al índice de mapas publicado; con poca cobertura, el guardado en el móvil (si hay). */
+const INDEX_WAIT = 4000;
 /** Datos que readyItems necesita y se leen de forma asíncrona: mapas y zonas del mapa ligero de la ruta. */
 export async function readyData(R) {
-  const [maps, index] = await Promise.all([routeMapsState(R.visited).catch(() => []), zoneIndex()]);
-  return {maps, zones: routeZones(index, R.visited).map(z => ({...z, saved: savedZones().includes(z.zone)}))};
+  const [maps, index] = await Promise.all([routeMapsState(R.crossed, INDEX_WAIT).catch(() => []), zoneIndex()]);
+  return {maps, zones: routeZones(index, R.crossed).map(z => ({...z, saved: savedZones().includes(z.zone)}))};
 }
 
 const ICON = {ok: '✅', warn: '⚠️', bad: '❌', info: 'ℹ️'};

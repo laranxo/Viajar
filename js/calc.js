@@ -170,7 +170,8 @@ export function compute(sc, hk = 'pro') {
   const seq = [];
   legs.forEach(r => [r.A.country, r.B.country].forEach(c => { if (seq.at(-1) !== c) seq.push(c); }));
   // países de la UE solo si les das días (p. ej. Italia o Grecia como destino, no como paso al puerto)
-  const visited = [...new Set(seq)].filter(c => DB.countries[c] && (!isEurope(c) || +(sc.days[c] || 0) > 0));
+  const crossed = [...new Set(seq)].filter(c => DB.countries[c]); // todos los de la ruta, también los de paso (mapas sin conexión, B-15)
+  const visited = crossed.filter(c => !isEurope(c) || +(sc.days[c] || 0) > 0);
   const days = Object.fromEntries(visited.map(c => [c, +(sc.days[c] || 0)]));
   const totalDays = sum(Object.values(days)) || 1;
   const cal = calendar(seq, days, st.start);
@@ -208,7 +209,7 @@ export function compute(sc, hk = 'pro') {
   warn.push(...doubtWarnings(used));
   const recurrent = sum(RECURRENT.map(k => cost[k]));
   return {legs, refuels: sim.refuels, cost, byCountry, kmC, litC, kmTotal, litersTotal: sum(legs.map(r => r.liters)),
-    total, recurrent, punctual: total - recurrent, days, totalDays, visited, seq, cal, warn, flags,
+    total, recurrent, punctual: total - recurrent, days, totalDays, visited, crossed, seq, cal, warn, flags,
     fuel0, fuelEnd: sim.fuelEnd, cap, occ, fuelCompare, fuelGap, convoy: convoyFuel(V, fuelGap), supplies, climate, used, relief: reliefTotals(legs)};
 }
 
