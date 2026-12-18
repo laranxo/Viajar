@@ -9,7 +9,8 @@ import {options, kpi, link, passTag} from '../components.js';
 import {addStopForm, routeBar, stopsList} from '../stopsui.js';
 import {on, commit} from '../events.js';
 import {fmt, fdate, list, days} from '../util.js';
-import {stages} from '../stages.js';
+import {stages, stageDays} from '../stages.js';
+import {stageKm, unfit} from '../fitdays.js';
 import {rememberLegs} from '../route.js';
 import {askForum} from '../forum.js';
 import {sitesOnRoute, allSites} from '../sitesui.js';
@@ -21,7 +22,6 @@ import {RELIEF_SRC, vehicleMass, climbSpeed, pct} from '../relief.js';
 import {dayClimate, RISK_ICON, RISK_NAME} from '../climate.js';
 
 /** Km al día de las etapas: los tuyos o, si no, 5 horas a tu velocidad media. */
-export const stageKm = () => +S.settings.stageKm || Math.round((+S.vehicle.speed || 70) * 5 / 10) * 10;
 /** Dónde se busca dormir: camping o área si duermes en el vehículo, hotel si duermes fuera. */
 const sleepCats = () => { const N = nightMix(S.vehicle); return [...(N.camping + N.libre > 0 ? ['pernocta'] : []), ...(N.hotel > 0 ? ['hotel'] : [])]; };
 
@@ -67,9 +67,6 @@ function stageClimate(s) {
   const risks = c.risks.map(([k, l]) => html`<span class="${l > 1 ? 'bad' : ''}" title="${RISK_NAME[k]}">${RISK_ICON[k]}</span>`);
   return html` <span class="small">🌡 ${fmt(c.tmax)}/${fmt(c.tmin)} °C${risks.length ? html` ${risks}` : ''} <span class="muted">(${link(c.s.url, c.s.name)})</span></span>`;
 }
-
-/** Días de cada país según las etapas (donde acaba cada día; un día de descanso cuenta en su lugar). */
-export const stageDays = stg => stg.reduce((a, s) => { const c = s.at?.country; if (c) a[c] = (a[c] || 0) + 1; return a; }, {});
 
 /** Aviso si las etapas (con sus noches) y los días por país no cuadran, con el botón para pasar los de las etapas. */
 function daysCheck(R, stg) {
@@ -124,12 +121,14 @@ on('change', 'scnName', el => { scn().name = el.value; return commit(); });
 on('change', 'preset', el => {
   const r = DB.routes.find(x => x.id === el.value); if (!r) return;
   rememberLegs(scn());
-  Object.assign(scn(), {legs: newScenario(r).legs, origin: null, days: {...r.days}, name: r.name});
-  return commit();
+  const {legs, days, base, fit} = newScenario(r);
+  Object.assign(scn(), {legs, origin: null, days, name: r.name, base, fit});
+  return commit(); // commit reparte los días de la ruta en noches por parada (js/fitdays.js)
 });
 on('click', 'daysFromStages', () => {
   const R = compute(scn()), stg = stages(R.legs, stageKm(), S.settings.start), D = stageDays(stg);
   scn().days = Object.fromEntries([...new Set([...Object.keys(scn().days), ...Object.keys(D)])].map(c => [c, D[c] || 0]));
+  unfit(scn());
   return commit();
 });
-on('change', 'days', el => { scn().days[el.dataset.c] = +el.value || 0; return commit(); });
+on('change', 'days', el => { const sc = scn(); sc.days[el.dataset.c] = +el.value || 0; unfit(sc); return commit(); });

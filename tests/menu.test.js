@@ -3,6 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh} from './helpers.mjs';
 import {S, setState} from '../js/model.js';
+import {fitAll} from '../js/fitdays.js';
 import {handler} from '../js/events.js';
 import {SECTIONS, HEADER, renderNav} from '../js/nav.js';
 import {FIXED, OPTIONAL, PROFILES, profileHidden, profileOf, hiddenTabs, menuWarnings, hiddenNote, menuCard, BLOCKS, hiddenBlocks, toggleBlock} from '../js/menu.js';
@@ -64,7 +65,7 @@ test('avisa al ocultar pantallas donde se apuntan datos que usan otras', async (
 });
 
 test('ocultar no toca los datos, y una copia antigua o rota lo deja todo a la vista', async () => {
-  fresh();
+  fresh(); fitAll(); // la ruta base ya cuadrada, como al abrir la app
   const before = JSON.stringify({...S, settings: null});
   await click('menuProfile', {p: 'casa'});
   assert.equal(JSON.stringify({...S, settings: null}), before);

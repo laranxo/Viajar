@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.207.0 · 2026-12-18
+- Al cargar una ruta base ya no sale el aviso de que las etapas y los días por país no cuadran: sus días por país se reparten en noches de descanso en las paradas, según tus km al día y tu vehículo, y los días de paso por otros países (al salir de España, por ejemplo) se suman a esos países. Si después llegan los km reales o cambias tus km al día o de vehículo, se vuelven a cuadrar solos; en cuanto cambias tú paradas, noches o días, la ruta es tuya y no se toca. (PR ?)
+
 ## 2.206.0 · 2026-12-18
 - Con la app abierta en dos sitios a la vez (instalada y en una pestaña del navegador, o dos pestañas), ya no se borra lo apuntado en una al guardar en la otra: la de antes deja de guardar y lo dice, con «Usar aquí» para volver a ella con todo al día. (PR 136)
 - Con cobertura muy mala o el wifi lento de un camping, la app arranca en unos segundos con los datos guardados en vez de quedarse en «Cargando…» esperando a la red; la descarga sigue y queda para la próxima vez. (PR 136)
