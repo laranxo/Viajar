@@ -13,7 +13,7 @@ import {dayRates} from '../online.js';
 import {calcCard} from '../fxcalc.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
-import {kpi, countryOptions, options, fullOptions} from '../components.js';
+import {kpi, countryOptions, options, fullOptions, NUM_INPUT} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, fmt, fdate, list, today, uid, toast, here, shortName, geoUrl, toNum} from '../util.js';
 import {eur, paid} from '../money.js';
@@ -48,12 +48,12 @@ export function view() {
   <form id="exf" class="card" data-sub="expense">${hq('gastos.apuntar', true)}<div class="row">
     <div><label for="e_date">${t('hoy.date')}</label><input type="date" id="e_date" value="${today()}" required></div>
     <div><label for="e_cat">${t('hoy.th.cat')}</label><select id="e_cat"><optgroup label="${t('kind.gasto')}">${options(Object.entries(expenseCats(st, {pick: true})))}</optgroup><optgroup label="${t('kind.ingreso')}">${options(Object.entries(incomeCats(st, {pick: true})))}</optgroup></select></div>
-    <div><label for="e_amt">${t('hoy.amount')}</label><input type="text" inputmode="decimal" autocomplete="off" id="e_amt" required data-in="conv" data-conv="amt"></div>
+    <div><label for="e_amt">${t('hoy.amount')}</label><input ${NUM_INPUT} id="e_amt" required data-in="conv" data-conv="amt"></div>
     <div><label for="e_cur">${t('hoy.cur')}</label><select id="e_cur" data-ch="conv" data-conv="cur">${options(currencies().map(c => [c, c]), ccur(country))}</select></div>
     <div><label for="e_c">${t('hoy.country')}</label><select id="e_c" data-ch="conv" data-conv="country">${countryOptions(country)}</select></div>
     <div><label for="e_pay">${t('hoy.pay')}</label><select id="e_pay">${options(Object.entries(PAY))}</select></div>
     <div><label for="e_city">${t('hoy.city')}</label><input id="e_city"></div>
-    <div><label for="e_rate">${t('hoy.rate')}</label><input type="text" inputmode="decimal" autocomplete="off" id="e_rate" placeholder="${t('hoy.auto')}" data-in="conv" data-conv="rate"></div>
+    <div><label for="e_rate">${t('hoy.rate')}</label><input ${NUM_INPUT} id="e_rate" placeholder="${t('hoy.auto')}" data-in="conv" data-conv="rate"></div>
     <div><label for="e_odo">${t('exp.odo')}</label><input type="number" inputmode="numeric" id="e_odo" placeholder="${t('exp.optional')}"></div>
     <div><label for="e_sleep">${t('exp.sleep')}</label><select id="e_sleep">${options([['', t('u.no')], ...Object.entries(SLEEP)])}</select></div>
     ${payerFields('e', peopleOf(J), all)}
@@ -61,7 +61,7 @@ export function view() {
   </div>
   <div class="convline"><span class="small" data-conv="out" aria-live="polite"></span><button type="button" class="sm" data-act="calcFrom">🧮 ${t('hoy.calcBtn')}</button></div>
   <details class="fx"><summary class="small">⛽ ${t('exp.refuel')} ${hq('gastos.repostaje')}</summary><div class="row">
-    <div><label for="e_l">${t('j.x.liters')}</label><input type="text" inputmode="decimal" autocomplete="off" id="e_l"></div>
+    <div><label for="e_l">${t('j.x.liters')}</label><input ${NUM_INPUT} id="e_l"></div>
     <div><label for="e_full">${t('hoy.full')}</label><select id="e_full">${fullOptions()}</select></div>
     <div><label for="e_ter">${t('hoy.terrain')}</label><select id="e_ter">${options([['', t('hoy.terrain.mix')], ...Object.entries(TERRAINS).filter(([k]) => k !== 'ferry')])}</select></div>
   </div></details>

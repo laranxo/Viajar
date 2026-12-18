@@ -863,7 +863,7 @@ test('autonomía y litros gastados con el consumo de cada tramo, no el medio del
 test('salir con poco desde un lugar sin gasolinera avisa en vez de quedarse en 0 l sin decir nada (B-09)', () => {
   const L = legs([150, 100]);
   const r = simulateFuel(L, [null, null], 500, 50, 120, 'opt');
-  assert.deepEqual(r.low.map(x => [x.i, Math.round(x.left), Math.round(x.short)]), [[0, -30, 80], [1, -100, 150]]);
+  assert.deepEqual(r.low.map(x => [x.i, Math.round(x.left)]), [[0, -30], [1, -100]]);
   assert.deepEqual(simulateFuel(L, [null, null], 500, 50, 400, 'opt').low, [], 'con el depósito lleno, nada');
   assert.equal(simulateFuel(L, [st(1), null], 500, 50, 120, 'opt').low.length, 0, 'con gasolinera al salir, reposta');
   // en la app: salida en un lugar sin gasolinera con 20 l

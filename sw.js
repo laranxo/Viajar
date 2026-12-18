@@ -52,7 +52,7 @@ const fromNetwork = e => new Promise(resolve => {
   const net = fetch(req, {cache: 'no-cache'}).then(r => { saving = keep(req, r); return r; });
   e.waitUntil(net.then(() => saving).catch(() => {})); // que el service worker siga vivo hasta guardar la descarga entera
   net.then(end, () => saved().then(r => end(r || Response.error())));
-  if (req.cache !== 'no-store') timer = setTimeout(() => done || saved().then(end), SLOW);
+  if (req.cache !== 'no-store') timer = setTimeout(() => saved().then(end), SLOW);
 });
 // App: solo de la caché de ESTA versión (no de la de una versión nueva que espera), red si falta algo.
 const fromApp = req => caches.open(C).then(c => c.match(req, {ignoreSearch: true}))

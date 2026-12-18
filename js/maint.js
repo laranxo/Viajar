@@ -126,7 +126,7 @@ export function tripDue(m, legs, start, end) {
   const out = [], total = legs.reduce((a, r) => a + (r.l?.terrain === 'ferry' ? 0 : r.km), 0);
   for (const task of m.tasks) {
     const s = taskStatus(task, m, start ? new Date(start + 'T12:00:00') : new Date());
-    if (s.st === 'vencido') { out.push({t: task, s, atKm: 0, where: t('maint.where.before')}); continue; }
+    if (s.st === 'vencido') { out.push({t: shownTask(task), s, atKm: 0, where: t('maint.where.before')}); continue; }
     if (s.left != null && s.left <= total) {
       let acc = 0, where = '';
       for (const r of legs) {
@@ -134,8 +134,8 @@ export function tripDue(m, legs, start, end) {
         if (acc + r.km >= s.left) { where = `${r.A.name} → ${r.B.name}`; break; }
         acc += r.km;
       }
-      out.push({t: task, s, atKm: s.left, where});
-    } else if (s.due && end && s.due <= end) out.push({t: task, s, atKm: null, where: t('maint.where.date', {date: fdate(s.due, 'num')})});
+      out.push({t: shownTask(task), s, atKm: s.left, where});
+    } else if (s.due && end && s.due <= end) out.push({t: shownTask(task), s, atKm: null, where: t('maint.where.date', {date: fdate(s.due, 'num')})});
   }
   return out.sort((a, b) => (a.atKm ?? 1e9) - (b.atKm ?? 1e9));
 }

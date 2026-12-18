@@ -5,7 +5,7 @@ import {t} from './i18n.js';
 import {hq} from './helpitems.js';
 import {currencies, ccur} from './model.js';
 import {list, toNum} from './util.js';
-import {options} from './components.js';
+import {options, NUM_INPUT} from './components.js';
 import {on} from './events.js';
 import {homeCur, convert, cash, rateSource} from './money.js';
 
@@ -45,7 +45,7 @@ export function calcCard(country, key) {
   const curs = [...new Set([...currencies(), st.from, st.to])].map(c => [c, c]);
   return html`<details class="card" id="fxcalc" ${st.open ? 'open' : ''}><summary data-act="calcOpen">🧮 ${t('fx.calc')} ${hq(key)}</summary>
     <div class="row fxrow">
-      <div><label for="cx_amt">${t('fx.calc.amt')}</label><input type="text" inputmode="decimal" autocomplete="off" id="cx_amt" value="${st.amt}" data-in="calc"></div>
+      <div><label for="cx_amt">${t('fx.calc.amt')}</label><input ${NUM_INPUT} id="cx_amt" value="${st.amt}" data-in="calc"></div>
       <div><label for="cx_from">${t('fx.calc.from')}</label><select id="cx_from" data-ch="calc">${options(curs, st.from)}</select></div>
       <button type="button" class="sm" data-act="calcSwap" aria-label="${t('fx.calc.swap')}">⇄</button>
       <div><label for="cx_to">${t('fx.calc.to')}</label><select id="cx_to" data-ch="calc">${options(curs, st.to)}</select></div>

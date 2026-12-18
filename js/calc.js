@@ -36,8 +36,8 @@ export function fuelEur(pl, mult = 1, fuel = S.vehicle.fuel) {
  * legs[i] = {liters, A}; stops[i] = precio en el inicio del tramo i, o null si allí no se puede repostar.
  * mode 'opt': si hay una parada más barata al alcance, compra lo justo para llegar; si no, llena sin pasar de lo que queda de viaje.
  * mode 'llenar': llena del todo cuando el siguiente tramo dejaría el depósito por debajo de la reserva.
- * Devuelve {refuels, cost, fuelEnd, track (litros al final de cada tramo), low: [{i, left, short}] tramos que acaban
- * bajo la reserva (left < 0: te quedas seco; short: litros que faltan para llegar con la reserva; bought: repostajes antes)}.
+ * Devuelve {refuels, cost, fuelEnd, track (litros al final de cada tramo), low: [{i, left, bought}] tramos que acaban
+ * bajo la reserva (left < 0: te quedas seco; bought: repostajes antes)}.
  */
 export function simulateFuel(legs, stops, cap, reserve, fuel, mode = 'opt') {
   const refuels = [], track = [], low = [];
@@ -71,7 +71,7 @@ export function simulateFuel(legs, stops, cap, reserve, fuel, mode = 'opt') {
       }
     }
     // por debajo de la reserva o sin combustible (no había dónde repostar): se guarda para avisar, no se esconde (B-09)
-    if (need > 0 && fuel - need < reserve - 1e-6) low.push({i, left: fuel - need, short: reserve - (fuel - need), bought: refuels.length});
+    if (need > 0 && fuel - need < reserve - 1e-6) low.push({i, left: fuel - need, bought: refuels.length});
     fuel = Math.max(0, fuel - need);
     track.push(fuel);
   }
@@ -160,7 +160,7 @@ export function compute(sc, hk = 'pro') {
   // salir lleno (un tramo más largo que el depósito ya lo avisa w.gapShort, y ahí salir con más no sirve)
   const lo = engine && fuel0 < cap - 1 && sim.low.find(x => !x.bought);
   if (lo) {
-    const r = legs[lo.i], v = {from: r.A.name, to: r.B.name, l: fmt(Math.ceil(lo.short)), fuel: fmt(fuel0)};
+    const r = legs[lo.i], v = {from: r.A.name, to: r.B.name, l: fmt(Math.ceil(reserve - lo.left)), fuel: fmt(fuel0)};
     warn.push(lo.left < 0 ? ['bad', t('w.fuelDry', v)] : ['warn', t('w.fuelLow', v)]);
   }
   sim.refuels.forEach(x => { add(x.country, 'combustible', x.eur); if (x.flag === 'supuesto') flags.add('fuel'); });

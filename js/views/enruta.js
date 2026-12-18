@@ -9,9 +9,9 @@ import {checklist} from '../formalities.js';
 import {tripDue} from '../maint.js';
 import {stationFor, monthPower, muggy} from '../climate.js';
 import {daysOf, entriesOf, FUEL_CAT} from '../journal.js';
-import {kpi, options, link, actionBar, passTag} from '../components.js';
+import {kpi, options, link, actionBar, passTag, NUM_INPUT} from '../components.js';
 import {on, commit} from '../events.js';
-import {fmt, toast, here, haversine, fdate, month, list, days, shareText, toNum} from '../util.js';
+import {fmt, toast, here, haversine, fdate, month, list, days, shareText, numOrNull} from '../util.js';
 import {routeAhead} from '../geo.js';
 import {reliefAhead} from '../relief.js';
 import {eur} from '../money.js';
@@ -75,7 +75,7 @@ export function view() {
   const engine = hasEngine(V); // en bici no hay litros, autonomía ni gasolineras
   return html`<h1>${t('nav.tab.enruta')}</h1>
   <div class="card mgrid">
-    ${engine ? html`<div><label for="tr_l">${t('er.litersNow')}</label><input id="tr_l" type="text" inputmode="decimal" autocomplete="off" data-ch="tripFuel" value="${real?.from === 'manual' && !real.used ? P.fuel : ''}" placeholder="${fmt(fuel)}"></div>` : ''}
+    ${engine ? html`<div><label for="tr_l">${t('er.litersNow')}</label><input id="tr_l" ${NUM_INPUT} data-ch="tripFuel" value="${real?.from === 'manual' && !real.used ? P.fuel : ''}" placeholder="${fmt(fuel)}"></div>` : ''}
     <div><label for="tr_i">${t('er.iAm')}</label><select id="tr_i" data-ch="tripLeg">${options(R.legs.map((r, k) => [String(k), `${k + 1}. ${r.A.name}`]), String(i))}</select></div>
     <div class="btns"><button class="sm" data-act="tripMove" data-d="-1" ${i ? '' : 'disabled'}>◀ ${t('er.prev')}</button><button class="sm pri" data-act="tripMove" data-d="1" ${i < R.legs.length - 1 ? '' : 'disabled'}>${t('er.arrived')} ▶</button>${hq('enruta.donde')}</div>
   </div>
@@ -271,7 +271,7 @@ on('click', 'windGet', async () => {
   toast(await getWind(true) ? t('er.wind.updated') : wxFail());
   return commit();
 });
-on('change', 'tripFuel', el => { const P = saved(); P.fuel = el.value.trim() === '' || isNaN(toNum(el.value)) ? null : toNum(el.value); P.fuelOdo = odoNow()?.odo ?? null; return commit(); });
+on('change', 'tripFuel', el => { const P = saved(); P.fuel = numOrNull(el.value); P.fuelOdo = odoNow()?.odo ?? null; return commit(); });
 on('click', 'tripMove', el => place(Math.max(0, where(compute(scn()), saved()).i + +el.dataset.d)));
 
 on('change', 'retSet', el => { S.ret[el.dataset.k] = el.value.trim(); if (el.dataset.k === 'due') S.ret.sent = null; return commit(); });
