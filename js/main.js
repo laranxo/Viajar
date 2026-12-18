@@ -66,7 +66,7 @@ function draw() {
   [...$('#scnSel').options].forEach((o, i) => { o.textContent = shortName(S.scenarios[i].name); o.title = S.scenarios[i].name; });
   $('#net').textContent = navigator.onLine ? t('app.online') : t('app.offline');
   $('#net').classList.toggle('off', !navigator.onLine);
-  const first = String(notice(name)) + String(welcome(name)); // de uno en uno: el del contador, cuando se cierran estos
+  const first = String(notice(name) || welcome(name)); // de una en una, para que el plan se vea (C-18): primero el aviso, luego la bienvenida y luego la del contador
   $('#main').innerHTML = localizeHtml(first + String(first || tourActive() ? '' : ajustes.statsNote(name)) + String(hiddenNote(name)) + String(v.view()), S.settings); // millas, galones… si se eligen
   foldNotes($('#main'));
   glueHelp($('#main')); // después de plegar las notas: el «?» ya está en su sitio
