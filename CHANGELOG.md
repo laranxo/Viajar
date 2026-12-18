@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.214.0 · 2026-12-18
+- Fichas de las 15 rutas base: al cargar una en Ruta (y en el Cuaderno de ruta) sale de qué va, qué ver (con enlace a Wikivoyage en tu idioma) y sus fuentes, más lo que calcula la app con tu ruta: km por tipo de vía, fronteras por tierra, ferris y el mejor mes para salir según el clima. Funcionan sin conexión. (PR 142)
+
 ## 2.213.0 · 2026-12-18
 - Visados que suman estancias: en Turquía (90 días en cualquier periodo de 180) dos visitas en pocos meses avisan si juntas pasan de 90, también en rojo en el Calendario. Con un pasaporte de fuera de la UE, el Panel avisa si pasas de 90 días en 180 en el espacio Schengen. (PR 145)
 - Antes de restaurar una copia, la app dice qué trae (fecha, apuntes, días del diario, escenarios y fotos) y lo que tienes ahora, y pregunta. (PR 145)
