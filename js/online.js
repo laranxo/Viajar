@@ -1,5 +1,5 @@
 // Todo lo que necesita conexión: divisas, km reales, búsqueda de lugares y cálculo de rutas.
-import {S, place, loadDB, save, scn, currencies, journal, allPlaces, cname} from './model.js';
+import {S, DB, place, loadDB, save, scn, currencies, journal, allPlaces, cname} from './model.js';
 import {entriesOf, daysOf} from './journal.js';
 import {legKey, legLine, cachedRoute, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
 import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, BOXES_PER_QUERY, SITE_CORRIDOR, SITE_MAX_DAYS, SITES_SOURCE, SITES_FORMAT, routeKey} from './sites.js';
@@ -9,6 +9,7 @@ import {tracked, logNet} from './netlog.js';
 import {pendingSegments, trackPoints} from './track.js';
 import {mapsUrl, reliefUrl} from './basemap.js';
 import {routeProfile, shopKind, SHOP_LABELS} from './vehicles.js';
+import {brandOf, brandRegex, hasBrand} from './brands.js';
 import {sampleLine, needsRelief, stepFor, TERRAIN, tileOf, terrarium} from './relief.js';
 import {meteoUrl, parseMeteo, windUrl, dustUrl, parseWind, METEO_DAYS} from './meteo.js';
 import {ALERT_SRC, inNorthAmerica, nwsPoint, nwsUrl, ecccUrl, firesUrl, parseNws, parseEccc, parseFires, parseEffis, mergeAlerts} from './alerts.js';
@@ -282,36 +283,44 @@ export async function updateOsmFuel(sc) {
   return points.length;
 }
 
-/** Convierte la respuesta de Overpass en talleres y tiendas de recambios (formato de DB.workshops). kind: SHOP_LABELS. */
-export function parseOsmShops(json, country, date = today(), kind = 'camion') {
+/**
+ * Convierte la respuesta de Overpass en talleres y tiendas de recambios (formato de DB.workshops). kind: SHOP_LABELS;
+ * brand: marca del vehículo (brands.brandOf): los que la llevan en el nombre quedan marcados con mark y una nota.
+ */
+export function parseOsmShops(json, country, date = today(), kind = 'camion', brand = null) {
   return (json.elements || []).map(e => {
     const g = e.tags || {}, {lat, lon, url} = osmPoint(e);
-    const iveco = /iveco/i.test([g.name, g.brand, g.operator].join(' '));
+    const mark = brand && hasBrand(g, brand) ? brand.name : '';
     const type = ['car_parts', 'motorcycle', 'tyres'].includes(g.shop) ? 'recambios' : 'taller';
     const street = [g['addr:street'], g['addr:housenumber']].filter(Boolean).join(' ');
     return {id: `OSM_${e.type}_${e.id}`, country, city: g['addr:city'] || '', name: g.name || g.brand || g.operator || (type === 'taller' ? t('osm.workshop', {kind: SHOP_LABELS[kind]}) : t('osm.parts')),
-      kind: type, iveco, address: street, phone: g.phone || g['contact:phone'] || '', lat, lon, approx: false,
-      notes: [iveco ? t('osm.iveco') : '', g.opening_hours ? t('osm.hours', {h: g.opening_hours}) : ''].filter(Boolean).join(' '),
+      kind: type, mark, address: street, phone: g.phone || g['contact:phone'] || '', lat, lon, approx: false,
+      notes: [mark ? t('osm.brand', {b: mark}) : '', g.opening_hours ? t('osm.hours', {h: g.opening_hours}) : ''].filter(Boolean).join(' '),
       source: 'osm', source_name: 'OpenStreetMap', url, consulted: date, source_type: 'E', reliability: 'baja', status: 'estimado'}; // i18n: no (marca)
   }).filter(w => w.lat != null);
 }
 
 /** Qué se busca en OpenStreetMap según el tipo de taller (shopKind del vehículo). */
 const SHOP_QUERIES = { // i18n: no (consultas de Overpass)
-  camion: 'nwr(area.a)["shop"="truck_repair"];nwr(area.a)["shop"="truck"];nwr(area.a)[~"^(name|brand|operator)$"~"iveco",i];' + // i18n: no
+  camion: 'nwr(area.a)["shop"="truck_repair"];nwr(area.a)["shop"="truck"];' + // i18n: no
     'nwr(area.a)["shop"="car_parts"]["name"~"truck|camion|poids|kamion|tır|φορτηγ|شاحن",i];', // i18n: no
   coche: 'nwr(area.a)["shop"="car_repair"];nwr(area.a)["shop"="car_parts"];nwr(area.a)["shop"="tyres"];', // i18n: no
   moto: 'nwr(area.a)["shop"="motorcycle_repair"];nwr(area.a)["shop"="motorcycle"];', // i18n: no
   bici: 'nwr(area.a)["shop"="bicycle"];nwr(area.a)["service:bicycle:repair"="yes"];' // i18n: no
 };
-/** Talleres y tiendas de recambios para el vehículo activo (de camión, coche, moto o bici) en OpenStreetMap, en un país. */
+/** Concesionarios, talleres y tiendas que llevan la marca del vehículo en el nombre (brands.brandRegex), en el área a. */
+export const brandQuery = b => { const re = brandRegex(b); return re ? `nwr(area.a)["shop"][~"^(name|brand|operator)$"~"${re}",i];` : ''; }; // i18n: no
+/**
+ * Talleres y tiendas de recambios para el vehículo activo (de camión, coche, moto o bici) en OpenStreetMap, en un país,
+ * más los concesionarios y talleres de su marca. Se guardan con el tipo y la marca para no mezclar búsquedas.
+ */
 export async function updateOsmShops(country) {
-  const kind = shopKind(S.vehicle);
-  const q = `[out:json][timeout:120];area["ISO3166-1"="${country}"][admin_level=2]->.a;(${SHOP_QUERIES[kind]});out center tags 400;`; // i18n: no
+  const kind = shopKind(S.vehicle), brand = brandOf(S.vehicle, DB.brands);
+  const q = `[out:json][timeout:120];area["ISO3166-1"="${country}"][admin_level=2]->.a;(${SHOP_QUERIES[kind]}${brandQuery(brand)});out center tags 400;`; // i18n: no
   const {json} = await overpass('shops', q);
   if (!json) return null;
-  const items = parseOsmShops(json, country, today(), kind);
-  (S.live.osmShops ||= {})[country] = {date: today(), items, kind};
+  const items = parseOsmShops(json, country, today(), kind, brand);
+  (S.live.osmShops ||= {})[country] = {date: today(), items, kind, brand: brand?.id || ''};
   return items.length;
 }
 

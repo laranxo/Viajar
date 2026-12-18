@@ -653,24 +653,38 @@ test('datos: comida, camping, seguro fronterizo y Iveco sin huecos en los 22 pa�
   for (const c of ['BA', 'RS', 'ME', 'MK', 'AL', 'TR', 'XK']) assert.ok(val(`${c}.seguros.coste`).value > 0, c);
   // fuentes viejas, de intermediarios o que no cuadran: «Dato dudoso»
   for (const id of ['RS.seguros.coste', 'ME.seguros.coste', 'TR.seguros.coste', 'LY.vida.camping_noche',
-    'AD.vida.comida_pp_dia', 'ME.mantenimiento.iveco', 'XK.mantenimiento.iveco']) assert.ok(doubt(val(id)), id);
+    'AD.vida.comida_pp_dia']) assert.ok(doubt(val(id)), id);
   // confirmados con fuente oficial el 16-12-2026: ya sin aviso
   for (const id of ['BA.seguros.coste', 'XK.vida.comida_pp_dia', 'DZ.aduanas.importacion']) {
     const x = val(id);
     assert.ok(!doubt(x) && x.value != null && x.url && x.status !== 'pendiente', id);
   }
-  for (const c of ['SI', 'HR', 'BA', 'AL', 'MK']) assert.ok(DB.workshops.some(w => w.country === c && w.kind === 'oficial'), c);
+  for (const c of ['SI', 'HR', 'BA', 'AL', 'MK', 'ME', 'XK']) assert.ok(DB.workshops.some(w => w.country === c && w.kind === 'oficial'), c);
+  // Montenegro y Kosovo: concesionarios del buscador oficial de Iveco (Manu, 18-12-2026), ya sin «Dato dudoso»
+  for (const c of ['ME', 'XK']) assert.ok(!doubt(val(`${c}.mantenimiento.iveco`)) && val(`${c}.mantenimiento.iveco`).url === 'https://dealerlocator.iveco.com', c);
+  assert.deepEqual(DB.workshops.filter(w => w.country === 'ME').map(w => w.city).filter(x => x !== 'Todo el país'), ['Danilovgrad', 'Tivat']);
 });
 
-test('talleres de OpenStreetMap: tipo, Iveco y enlace', async () => {
-  const {parseOsmShops} = await import('../js/online.js');
-  const w = parseOsmShops({elements: [
+test('talleres de OpenStreetMap: tipo, marca del vehículo y enlace', async () => {
+  const {parseOsmShops, brandQuery} = await import('../js/online.js');
+  const {brandOf} = await import('../js/brands.js');
+  const json = {elements: [
     {type: 'node', id: 1, lat: 33, lon: -7, tags: {name: 'Garage Iveco Atlas', shop: 'truck_repair', phone: '+212 5'}},
     {type: 'way', id: 2, center: {lat: 34, lon: -6}, tags: {shop: 'car_parts', name: 'Pièces Poids Lourds'}},
-    {type: 'node', id: 3, tags: {shop: 'truck_repair'}}
-  ]}, 'MA', '2026-12-12');
-  assert.deepEqual(w.map(x => [x.kind, x.iveco, x.country]), [['taller', true, 'MA'], ['recambios', false, 'MA']]);
+    {type: 'node', id: 3, tags: {shop: 'truck_repair'}},
+    {type: 'node', id: 4, lat: 35, lon: -5, tags: {shop: 'car', brand: 'Toyota', name: 'Auto Hall'}}
+  ]};
+  const iveco = brandOf({type: 'camion', make: 'Iveco Eurocargo'}, DB.brands);
+  const w = parseOsmShops(json, 'MA', '2026-12-12', 'camion', iveco);
+  assert.deepEqual(w.map(x => [x.kind, x.mark, x.country]), [['taller', 'Iveco', 'MA'], ['recambios', '', 'MA'], ['taller', '', 'MA']]);
+  assert.match(w[0].notes, /nombre Iveco/);
   assert.equal(w[1].url, 'https://www.openstreetmap.org/way/2');
+  // cualquier marca, también sin ficha: Toyota se reconoce por la etiqueta brand
+  const toyota = brandOf({type: 'coche', make: 'Toyota Land Cruiser'}, DB.brands);
+  assert.deepEqual(parseOsmShops(json, 'MA', '2026-12-12', 'coche', toyota).map(x => x.mark), ['', '', 'Toyota']);
+  assert.match(brandQuery(toyota), /\["shop"\]\[~"\^\(name\|brand\|operator\)\$"~"\(\^\|\[ -\]\)\(toyota\)/);
+  assert.equal(brandQuery(null), '');
+  assert.deepEqual(parseOsmShops(json, 'MA').map(x => x.mark), ['', '', '']); // sin marca: nada marcado
 });
 
 test('talleres: aviso «Dato dudoso» con el motivo y el aviso concreto', async () => {

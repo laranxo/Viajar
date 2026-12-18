@@ -3,7 +3,7 @@ import {html, th} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
-import {S, scn} from '../model.js';
+import {S, DB, scn} from '../model.js';
 import {compute} from '../calc.js';
 import {options} from '../components.js';
 import {on, commit} from '../events.js';
@@ -11,13 +11,14 @@ import {fmt, today, uid, toast, shortName, fdate, days} from '../util.js';
 import {PLANS, GENERIC, defaultMaint, genericMaint, applyPlan, interval, taskStatus, tripDue} from '../maint.js';
 import {vtype} from '../vehicles.js';
 import {workshopsView} from '../workshops.js';
+import {brandOf} from '../brands.js';
 
 /** Clase de color de cada estado; su nombre en locales/ (maint.st.*). */
 const ST = {vencido: 'bad', pronto: 'warn', ok: 'ok', sindato: 'mut'};
 
 /** Pinta Mantenimiento: cuentakilómetros, plan, qué toca en el viaje, tareas y talleres. */
 export function view() {
-  const V = S.vehicle, m = V.maint;
+  const V = S.vehicle, m = V.maint, iveco = brandOf(V, DB.brands)?.id === 'iveco'; // el plan del manual es de un Iveco Eurocargo 4x4
   const R = compute(scn()), end = R.cal.at(-1)?.to;
   const due = m.tasks.length && m.odo != null && m.odo !== '' ? tripDue(m, R.legs, S.settings.start, end) : [];
   const rows = m.tasks.map(task => ({task, s: taskStatus(task, m)}));
@@ -30,7 +31,7 @@ export function view() {
     <div><label for="m_s">${t('maint.sulphur')}</label><select id="m_s" data-ch="mSulphur">${options([['0', t('u.no')], ['1', t('maint.sulphur.yes')]], m.sulphur ? '1' : '0')}</select></div>` : ''}
     ${hq('mantenimiento.km', true)}
   </div>
-  ${!m.tasks.length ? html`<div class="card"><p>${t('maint.none')}</p>${GENERIC[V.type] ? html`<button class="pri" data-act="mGeneric">${t('maint.loadGeneric', {type: vtype(V).label.toLowerCase()})}</button> ` : ''}<button class="${GENERIC[V.type] ? '' : 'pri'}" data-act="mLoad">${t('maint.loadIveco')}</button> <button data-act="mAdd">${t('maint.add')}</button> ${hq('mantenimiento.plan')}</div>` : ''}
+  ${!m.tasks.length ? html`<div class="card"><p>${t('maint.none')}</p>${GENERIC[V.type] ? html`<button class="pri" data-act="mGeneric">${t('maint.loadGeneric', {type: vtype(V).label.toLowerCase()})}</button> ` : ''}${iveco ? html`<button class="${GENERIC[V.type] ? '' : 'pri'}" data-act="mLoad">${t('maint.loadIveco')}</button> ` : ''}<button data-act="mAdd">${t('maint.add')}</button> ${hq('mantenimiento.plan')}</div>` : ''}
   ${m.tasks.length && (m.odo == null || m.odo === '') ? html`<div class="warn">${t('maint.needOdo')}</div>` : ''}
   ${due.length ? html`<h2>${t('maint.trip')} <span class="small muted">· ${shortName(scn().name)}</span> ${hq('mantenimiento.viaje')}</h2>
     <ul class="dense">${due.map(x => html`<li><b>${x.atKm === 0 ? t('maint.due.before') : x.atKm != null ? `km ${fmt(x.atKm)}` : t('maint.due.date')}</b> · ${x.t.name.split(':')[0]}${x.where && x.atKm ? html` <span class="muted">(${x.where})</span>` : ''}${x.t.parts ? html`<div class="small">${t('maint.take', {parts: x.t.parts})}</div>` : ''}</li>`)}</ul>` : ''}

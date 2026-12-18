@@ -120,7 +120,8 @@ aquí** en su grupo.
 | `js/apoyoui.js` | Línea ☕ al pie, bloque de apoyo en Ajustes y gamas de colores. |
 | `js/adminui.js` | Bloque «🔑 Administrador» de Ajustes (solo en el móvil con la clave del autor). |
 | `js/fxcalc.js` | Calculadora de cambio y conversión al apuntar un gasto. |
-| `js/workshops.js` | Recambios y talleres por país: fichas de la base, propias y de OpenStreetMap. |
+| `js/workshops.js` | Recambios y talleres por país para la marca del vehículo: ficha de marca, fichas de la base, propias y de OpenStreetMap. |
+| `js/brands.js` | Marca del vehículo (de «Marca y modelo») y su ficha de `DB.brands`; búsqueda por marca en OpenStreetMap y en la web (sin DOM). |
 
 ## Pantallas (`js/views/`)
 

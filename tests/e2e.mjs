@@ -889,6 +889,8 @@ try {
     assert.ok(await page.isVisible('#talleres'));
     await page.selectOption('select[data-ch=wsCountry]', 'TN'); await page.waitForTimeout(250);
     assert.match(await page.textContent('main'), /Ital Car SA/);
+    assert.match(await page.textContent('main'), /Tu marca: Iveco[^]*00800 48326 000/, 'el Xeito es Iveco: su asistencia 24 h');
+    assert.ok(await page.locator('#talleres ~ .card a[href="https://dealerlocator.iveco.com"]').count() > 0);
     assert.ok(await page.locator('#talleres ~ .scroll a[href^="https://"]').count() > 0);
     await page.click('[data-act=wsNew]'); await page.fill('#wsf [data-k=name]', 'Taller Mohamed'); await page.fill('#wsf [data-k=phone]', '+216 1');
     await page.click('[data-act=wsAdd]'); await page.waitForTimeout(300);
@@ -1343,6 +1345,15 @@ try {
     assert.match(await page.textContent('main'), /Cadena[^]*limpiar, engrasar y tensar/);
     assert.match(await page.textContent('main'), /Plan orientativo/);
     assert.match(await page.textContent('[data-act=wsOsm]'), /talleres de moto/);
+    assert.match(await page.textContent('#talleres ~ .warn'), /Escribe la marca/, 'moto nueva sin marca: pide escribirla');
+    await go('vehiculo');
+    await page.fill('input[data-k=make]', 'Honda Africa Twin'); await page.press('input[data-k=make]', 'Tab'); await page.waitForTimeout(300);
+    await go('mantenimiento');
+    const ws = await page.textContent('main');
+    assert.match(ws, /Tu marca: Honda/);
+    assert.doesNotMatch(ws, /IVECO|Iveco oficial|00800 48326/, 'nada de Iveco en una Honda');
+    assert.match(await page.textContent('[data-act=wsOsm]'), /Buscar Honda y talleres de moto/);
+    assert.ok(await page.locator('#talleres ~ .card a[href^="https://duckduckgo.com/?q=Honda"]').count() > 0);
     await go('vehiculo');
     await page.selectOption('#vehType', 'camion'); await page.waitForTimeout(300);
     assert.match(await page.textContent('main'), /Ruta calculada como camión/);
