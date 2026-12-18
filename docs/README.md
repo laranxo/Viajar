@@ -28,6 +28,7 @@ Vive **en el repositorio**, junto al código, para que cada PR la cambie a la ve
 | [DATOS.md](DATOS.md) | `data/db.json` (secciones, formato de un dato, fuentes, estados), scripts de `tools/`, traducciones, mapas y relieve |
 | [DISENO.md](DISENO.md) | Sistema de diseño: temas, colores, tipografía, estructura de pantalla, piezas y reglas del móvil |
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | Reglas y recetas: pantalla, bloque, módulo, ajuste, migración, texto, servicio, versión y lista antes del PR |
+| [auditoria/](auditoria/README.md) | Auditoría integral del 18-12-2026: hallazgos P0-P3 con evidencia, matriz de funciones, backlog y hoja de ruta, riesgos y pruebas en el móvil |
 | [CHANGELOG.md](../CHANGELOG.md) | Cambios de cada versión |
 | [LICENSE.md](../LICENSE.md) | Licencia del código y de cada fuente de datos |
 | Comentario al principio de cada módulo de `js/` | Para qué sirve y por qué está hecho así |
