@@ -2,7 +2,10 @@
 import {sleep} from './util.js';
 import {t} from './i18n.js';
 import {TERRAIN, tileOf, terrarium} from './relief.js';
-import {net, httpError} from './net.js';
+import {net} from './net.js';
+
+/** Error de una respuesta HTTP que no vale, con su código (429 = demasiadas peticiones). */
+const httpError = status => Object.assign(new Error('HTTP ' + status), {status});
 
 /** Lee un PNG a píxeles RGBA sin tocar el color (en el navegador; las pruebas con node lo cambian). */
 export const png = {

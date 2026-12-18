@@ -191,11 +191,12 @@ export const passTag = x => x.pass ? html`<b>⛰ ${x.pass.name}</b>${x.pass.ele 
 /* Listas largas (apuntes de Gastos, días del Diario) de LIST_PAGE en LIST_PAGE: pintar miles de filas a la vez tardaba
    segundos en un móvil medio (sobre todo la maquetación); los totales siempre cuentan todas (A-14). */
 const LIST_PAGE = 100, listShown = {};
-/** Filas de la lista key que se pintan ahora: las primeras; «Ver más» añade otras LIST_PAGE. */
-export const pageOf = (key, rows) => rows.slice(0, listShown[key] ||= LIST_PAGE);
-/** Botón «Ver N más (quedan M)» de la lista key, o nada si ya se ven todas. */
-export function moreBtn(key, rows) {
-  const left = rows.length - (listShown[key] ||= LIST_PAGE);
-  return left > 0 ? html`<div class="btns"><button class="sm" data-act="listMore" data-k="${key}">${t('exp.more', {n: Math.min(LIST_PAGE, left), left})}</button></div>` : '';
+/** Lista larga key por páginas: {rows} que se pintan ahora (las primeras) y {more}, el botón «Ver N más (quedan M)» o nada. */
+export function paged(key, all) {
+  const n = listShown[key] ||= LIST_PAGE, left = all.length - n;
+  return {rows: all.slice(0, n), more: left > 0
+    ? html`<div class="btns"><button class="sm" data-act="listMore" data-k="${key}">${t('exp.more', {n: Math.min(LIST_PAGE, left), left})}</button></div>` : ''};
 }
+/** Al cambiar de pantalla, las listas largas vuelven a su primera página. */
+export const resetPages = () => { for (const k in listShown) delete listShown[k]; };
 on('click', 'listMore', el => { listShown[el.dataset.k] += LIST_PAGE; render(); });

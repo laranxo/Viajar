@@ -19,7 +19,7 @@ const OVERPASS_MS = 120000;
  * el último: pide que las apps no lo usen de diario y a menudo da 502/504. kumi.systems es hoy private.coffee.
  */
 const OVERPASS = ['https://overpass.private.coffee/api/interpreter', 'https://maps.vk.com/osm/tools/overpass/api/interpreter', 'https://overpass-api.de/api/interpreter'];
-/** Zonas de suministro escaso donde se buscan gasolineras en OpenStreetMap. */
+/** Días que vale la descarga de gasolineras de OpenStreetMap en las zonas de suministro escaso. */
 const OSM_FUEL_MAX_DAYS = 30;
 
 const BUSY_WAIT = [0, 8000, 20000]; // esperas antes de cada ronda por los servidores (ms)

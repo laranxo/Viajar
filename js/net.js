@@ -9,5 +9,3 @@ export const net = (key, url, opts, ms) => tracked(S.live, key, url, opts, ms);
 export const POLITE_DELAY = 1100;
 /** Servidor de demostración de OSRM (coche), sin clave. */
 export const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
-/** Error de una respuesta HTTP que no vale, con su código (429 = demasiadas peticiones). */
-export const httpError = status => Object.assign(new Error('HTTP ' + status), {status});

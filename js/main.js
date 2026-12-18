@@ -10,7 +10,7 @@ import {$, toast, shortName, esc} from './util.js';
 import {drawNav, autoHideHeader, goTo} from './nav.js';
 import {hiddenTabs, hiddenNote, hideBlocks} from './menu.js';
 import {initScrollNav} from './scrollnav.js';
-import {foldNotes} from './components.js';
+import {foldNotes, resetPages} from './components.js';
 import {glueHelp} from './helpitems.js';
 import {foldBlocks, initFold, openForPrint} from './fold.js';
 import {maxify} from './maxi.js';
@@ -66,7 +66,7 @@ const shown = name => { const off = hiddenTabs(); return Object.fromEntries(Obje
 function draw() {
   const name = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'panel';
   const v = VIEWS[name], changed = current !== v;
-  if (current && changed) current.leave?.();
+  if (current && changed) { current.leave?.(); resetPages(); }
   current = v;
   drawNav(name, shown(name));
   $('#scnSel').innerHTML = S.scenarios.map(s => `<option value="${esc(s.id)}" ${s.id === S.active ? 'selected' : ''}></option>`).join(''); // el id llega de copias y envíos: escapado

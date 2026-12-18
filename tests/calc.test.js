@@ -909,3 +909,10 @@ test('el histórico de cambios de datos no crece sin límite (A-17)', async () =
   assert.equal(S.dbHistory[0].id, 'x20', 'se olvidan los más antiguos');
   assert.equal(S.dbHistory.at(-1).id, 'x519');
 });
+
+test('la sensibilidad se calcula de verdad también al pintar (cada prueba cambia el vehículo o las hipótesis)', async () => {
+  const {sensitivity} = await import('../js/calc.js');
+  const sc = newScenario(DB.routes.at(-1));
+  paintPass(true);
+  try { assert.ok(sensitivity(sc).some(x => Math.abs(x.d) > 1), 'no salen todas a +0 €'); } finally { paintPass(false); }
+});

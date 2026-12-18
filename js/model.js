@@ -113,6 +113,7 @@ export async function loadState() {
   // antes de migrar a la versión nueva, una copia tal cual: si la migración fallara, los datos siguen ahí
   if (raw && versionOf(raw) < STATE_VERSION) await store.set(`state:v${versionOf(raw)}`, raw).catch(() => { /* sin espacio: se migra igual */ });
   S = normalize(raw);
+  S.dbHistory = (S.dbHistory || []).slice(-DB_HISTORY_MAX); // los guardados antes del límite (A-17)
   readFailed = false;
 }
 /** Guarda el estado. Nunca rechaza: si falla (o si al abrir no se pudo leer lo guardado), lo avisa y devuelve false. */
