@@ -209,6 +209,8 @@ export function datum(id) {
   if (!ov) return base || null;
   return {...(base || {id}), value: ov.value, status: 'usuario', notes: (ov.note || '') + (base ? ` (base: ${base.value})` : ''), consulted: ov.date};
 }
+/** Años tras los que un precio con fecha (data_date) sale como dudoso. */
+const OLD_PRICE_YEARS = 2;
 /**
  * Por qué un dato no es seguro: fuentes que se contradicen o fiabilidad baja. Cadena vacía si es fiable
  * o si es tuyo (lo corregiste tú). Sirve para datos, ferris (tarifa de vehículo alto) y cualquier objeto con fuente.
@@ -216,7 +218,9 @@ export function datum(id) {
 export function doubt(d) {
   if (!d || d.status === 'usuario' || d.status === 'pendiente') return '';
   if (d.status === 'contradictorio') return t('doubt.contra');
-  return d.reliability === 'baja' ? t('doubt.low') : ''; // i18n: no (valor guardado «baja»)
+  if (d.reliability === 'baja') return t('doubt.low'); // i18n: no (valor guardado «baja»)
+  // un precio de hace más de OLD_PRICE_YEARS (la fecha de la cifra, no la de consulta: B-30)
+  return d.currency && d.data_date && +today().slice(0, 4) - +d.data_date.slice(0, 4) > OLD_PRICE_YEARS ? t('doubt.old', {date: d.data_date}) : '';
 }
 /** Valor utilizable de un dato (null si está pendiente o no existe). */
 export const val = id => { const d = datum(id); return d && d.status !== 'pendiente' ? d.value : null; };

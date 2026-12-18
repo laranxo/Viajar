@@ -680,7 +680,9 @@ test('datos: comida, camping, seguro fronterizo y Iveco sin huecos en los 22 pa�
   // confirmados con fuente oficial el 16-12-2026: ya sin aviso
   for (const id of ['BA.seguros.coste', 'XK.vida.comida_pp_dia', 'DZ.aduanas.importacion']) {
     const x = val(id);
-    assert.ok(!doubt(x) && x.value != null && x.url && x.status !== 'pendiente', id);
+    assert.ok(x.value != null && x.url && x.status !== 'pendiente', id);
+    // la cifra oficial de Kosovo es de 2022: avisa solo por antigua (B-30), no por la fuente
+    assert.equal(!!doubt(x), !!x.data_date, id);
   }
   for (const c of ['SI', 'HR', 'BA', 'AL', 'MK', 'ME', 'XK']) assert.ok(DB.workshops.some(w => w.country === c && w.kind === 'oficial'), c);
   // Montenegro y Kosovo: concesionarios del buscador oficial de Iveco (Manu, 18-12-2026), ya sin «Dato dudoso»
@@ -938,4 +940,10 @@ test('km estimados: × 1,4 en pista, arena o barro y × 1,25 por carretera (B-20
   const {legKm} = await import('../js/geo.js');
   const base = legKm({a: 'FEZ', b: 'RAK', terrain: 'convencional'}).km, pista = legKm({a: 'FEZ', b: 'RAK', terrain: 'pista'}).km;
   assert.ok(Math.abs(pista / base - 1.4 / 1.25) < 0.01, `${pista} / ${base}`);
+});
+
+test('un precio con fecha de hace más de 2 años sale como dudoso; una ley vigente, no (B-30)', () => {
+  assert.match(doubt(DB.data.find(x => x.id === 'MK.seguros.coste')), /2018/);
+  assert.equal(doubt({status: 'confirmado', reliability: 'alta', currency: 'EUR', data_date: String(new Date().getFullYear())}), '');
+  assert.equal(doubt({status: 'confirmado', reliability: 'alta', data_date: '2004'}), '', 'sin moneda no es un precio');
 });

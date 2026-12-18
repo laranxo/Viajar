@@ -1,6 +1,6 @@
 {
  "meta": {
-  "version": "2026-12-18.5",
+  "version": "2026-12-18.6",
   "generated": "2026-12-12",
   "region": "Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)",
   "notes": [
@@ -17910,7 +17910,8 @@
    "reliability": "baja",
    "status": "estimado",
    "notes": "351 LYD de camión (hipótesis desfavorable para el Xeito; como minibús serían 250) + 15 LYD de matrícula. Tarifas de 2010: confirmar con la agencia.",
-   "history": []
+   "history": [],
+   "data_date": "2010-09"
   },
   {
    "id": "LY.aduanas.paso",
@@ -18183,7 +18184,8 @@
    "reliability": "baja",
    "status": "estimado",
    "notes": "Tarifas 2023: 3 días 964, 10 días 1259, 20 días 1850, 30 días 2146 MRU. Un viajero de 2026 cita ~40 € por 30 días (visapourmauritanie.fr). El Xeito pasa de 3,5 t: puede ser más caro.",
-   "history": []
+   "history": [],
+   "data_date": "2023-03-10"
   },
   {
    "id": "DZ.seguros.carta_verde",
@@ -18309,7 +18311,8 @@
    "reliability": "baja",
    "status": "estimado",
    "notes": "Temehu: entre 10 y 30 LYD por vehículo y 15 días según aseguradora y tipo de vehículo. Tarifas de 2010: tómalo como mínimo; la agencia que te invita suele tramitarlo.",
-   "history": []
+   "history": [],
+   "data_date": "2010-09"
   },
   {
    "id": "EG.seguros.carta_verde",
@@ -18372,7 +18375,8 @@
    "reliability": "baja",
    "status": "estimado",
    "notes": "En 2011 unos viajeros pagaron 160 EGP por 1 mes (500 EGP por 3 meses), unos 27 USD de entonces. La libra se ha devaluado mucho: se guarda en dólares como orden de magnitud. No hay cifra reciente publicada.",
-   "history": []
+   "history": [],
+   "data_date": "2011-12"
   },
   {
    "id": "MA.carreteras.peaje_clase",
@@ -22068,7 +22072,8 @@
    "reliability": "media",
    "status": "confirmado",
    "notes": "Tarifa del Buró Nacional de Seguros (2018), la misma que publica un corredor hoy: turismo 50 € 15 días, 70 € 30 días y 110 € 60 días; camión de más de 1 t 230 €, 320 € y 520 €. Se paga en euros.",
-   "history": []
+   "history": [],
+   "data_date": "2018-10-15"
   },
   {
    "id": "AL.seguros.coste",
@@ -22866,7 +22871,8 @@
    "reliability": "media",
    "status": "estimado",
    "notes": "Gasto medio en comida en casa en España, 6,18 €/persona/día (INE 2025), por el nivel de precios de alimentos de Kosovo (83,7) frente a España (99,0), Eurostat 2022, el último año con dato de Kosovo: con la subida de precios desde entonces puede ser algo más. Una comida en restaurante barato ronda los 5 € (Vansloth, sep-2026).",
-   "history": []
+   "history": [],
+   "data_date": "2022"
   },
   {
    "id": "ES.vida.camping_noche",
@@ -24063,7 +24069,8 @@
    "reliability": "media",
    "status": "estimado",
    "notes": "Gasto en comida por hogar en 2023: 12.046 CAD, de ellos 3.351 en restaurantes; queda 8.695 en tiendas, entre 2,4 personas por hogar (censo de 2021).",
-   "history": []
+   "history": [],
+   "data_date": "2023"
   },
   {
    "id": "CA.vida.camping_noche",
@@ -24462,7 +24469,8 @@
    "reliability": "media",
    "status": "estimado",
    "notes": "Gasto en alimentos dentro del hogar en 2024: 14.004 pesos por trimestre y hogar, entre 3,35 personas por hogar. En zonas turísticas cuesta más.",
-   "history": []
+   "history": [],
+   "data_date": "2024"
   },
   {
    "id": "MX.vida.camping_noche",
