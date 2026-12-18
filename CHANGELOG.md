@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.226.0 · 2026-12-18
+- 🛂 Visados también para pasaporte portugués, francés, italiano, alemán, británico y estadounidense, en los 28 países: si hace falta, cuántos días y cuánto cuesta (ESTA, eTA, ETA, visado electrónico…), cada uno con su fuente. Con pasaporte británico o estadounidense, 90 días en 180 en todo Schengen. (PR 157)
+- 🏨 Precio de hotel en 16 países más: España con el dato del INE (127,7 € por habitación en 2025) y el resto de Europa por su nivel de precios de restaurantes y hoteles (Eurostat-OCDE 2025). (PR 157)
+- En tu propio país ya no sale «coste de visado pendiente». (PR 157)
+
 ## 2.225.0 · 2026-12-18
 - ⚡ La app abre antes: las librerías del mapa (unos 300 KB) y las pantallas que no son de cada día (Mapa, Diario, Papeles, Países, Ayuda…) se cargan la primera vez que las abres; sin conexión también, porque siguen guardadas en el móvil. (PR 156)
 - Guardar es más ligero con viajes largos: lo que llega de la red (sitios, rutas, la traza) va aparte y solo se reescribe cuando cambia, no con cada apunte. (PR 156)
