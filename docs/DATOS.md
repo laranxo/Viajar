@@ -71,6 +71,7 @@ E experiencia verificable de viajeros · F estimación estadística · U dato de
 | `db_europa.py` | Italia, Balcanes, Turquía y combustible de la Península, Francia y Andorra | Lo importa `build_db.py` |
 | `db_america.py` | Norteamérica: Estados Unidos, Canadá y México | Lo importa `build_db.py` |
 | `db_gb_alpes.py` | Reino Unido, Suiza y Austria (viñetas por pases `vineta_dia`, `_10dias`, `_2meses`, `_anual` y tasa suiza de pesados `vineta_pesado_*`) | Lo importa `build_db.py` |
+| `visados.py` | Visados para pasaporte portugués, francés, italiano, alemán, británico y estadounidense (requisito y días de Wikipedia; coste del trámite, igual para todos) | Lo importa `build_db.py` |
 | `seguridad.py` | Fichas del MAEC (`safety`) | Lo importa `build_db.py` |
 | `talleres.py` | Talleres y recambios Iveco (`workshops`, con `brand: "iveco"`) | Lo importa `build_db.py` |
 | `concesionarios.py` | Concesionarios de Mercedes-Benz, MAN, Renault, Ford, Toyota y Land Rover donde escasean o hay poca cobertura (se suman a `workshops`) | Lo importa `build_db.py` |

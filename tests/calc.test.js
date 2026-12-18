@@ -127,6 +127,39 @@ test('ferri: vehículo alto usa la tarifa de vehículo alto si cabe por longitud
   assert.equal(ferryPrice({price_camper_from_eur: null, price_high_eur: 400, high_max_len: 10}, small).eur, null);
 });
 
+test('datos: precio de hotel con fuente oficial en España y el resto de Europa por su nivel de precios (B-19)', () => {
+  const hotel = c => db.data.find(x => x.id === `${c}.vida.hotel_noche`);
+  for (const c of ['ES', 'FR', 'PT', 'IT', 'SI', 'HR', 'BG', 'GR', 'ME', 'AL', 'BA', 'MK', 'RS', 'TR', 'CH', 'AT', 'DZ', 'TN', 'LY', 'EG']) {
+    assert.ok(hotel(c)?.value > 0 && hotel(c).source, c);
+  }
+  assert.equal(hotel('ES').source, 'ine_cth');
+  assert.ok(hotel('CH').value > hotel('FR').value && hotel('FR').value > hotel('ES').value && hotel('ES').value > hotel('MK').value, 'orden de los niveles de precios');
+});
+
+test('datos: visados para pasaporte español, portugués, francés, italiano, alemán, británico y estadounidense (B-19)', () => {
+  const v = id => db.data.find(x => x.id === id);
+  for (const n of ['ES', 'PT', 'FR', 'IT', 'DE', 'GB', 'US']) {
+    for (const c of ['MA', 'MR', 'DZ', 'TN', 'EG', 'AL', 'TR', 'MX']) assert.ok(v(`${c}.visados.coste.${n}`)?.source, `${c} ${n}`);
+  }
+  assert.equal(v('FR.visados.coste.DE').source, 'ue_libre', 'UE: libre circulación');
+  assert.equal(v('FR.visados.dias_max.GB').value, 90, 'británicos: 90 días en Schengen');
+  assert.equal(v('US.visados.coste.GB').value, 40, 'ESTA');
+  assert.equal(v('CA.visados.coste.US').value, 0, 'EE. UU. a Canadá: sin eTA');
+  assert.ok(!v('GB.visados.coste.GB') && !v('US.visados.coste.US'), 'en su propio país, nada');
+  assert.equal(v('TR.visados.ventana.PT').value, 180);
+  assert.equal(v('LY.visados.dias_max.FR').value, v('LY.visados.dias_max.ES').value, 'Libia: los días del mismo e-visa');
+  for (const n of ['DE', 'GB', 'US']) assert.match(v(`RS.visados.visado.${n}`).notes, /policía/, `Serbia: registro, ${n}`);
+  // en su propio país: ni coste ni aviso de visado pendiente
+  const sc = newScenario(null), nat = S.settings.nationality;
+  sc.legs = [{a: 'NYC', b: 'WDC', terrain: 'convencional', km: null, toll: null, ferryEur: null}]; sc.days = {US: 10};
+  S.settings.nationality = 'US';
+  try { assert.ok(!compute(sc).warn.some(([, m]) => /visado/i.test(m)), 'EE. UU. con pasaporte de EE. UU.'); }
+  finally { S.settings.nationality = nat; }
+  S.settings.nationality = 'DE';
+  try { assert.ok(compute(sc).warn.every(([, m]) => !/coste de visado/.test(m)), 'con ESTA para el alemán: sin pendientes'); }
+  finally { S.settings.nationality = nat; }
+});
+
 test('datos: todos los ferris tienen precio para el Xeito salvo los sin salidas, y cada cifra con fuente', () => {
   const xeito = {length: 7.5, height: 3.5};
   const sin = db.ferries.filter(f => ferryPrice(f, xeito).eur == null).map(f => f.id);

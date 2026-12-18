@@ -1,0 +1,99 @@
+# Visados para pasaportes de Portugal, Francia, Italia, Alemania, Reino Unido y Estados Unidos (B-19), además del
+# español (que está en build_db.py, db_europa.py, db_america.py y db_gb_alpes.py). Lo importa build_db.py.
+# - Requisito y estancia: la tabla de Wikipedia «Visa requirements for … citizens» de cada pasaporte (consultada el 18-12-2026).
+# - Coste: el del propio trámite, que no depende del pasaporte (ESTA, eTA, ETA, visado electrónico de Mauritania, a la
+#   llegada en Egipto…), con la misma fuente que el del pasaporte español.
+# - En la UE y Schengen, los ciudadanos de la UE circulan libres (Directiva 2004/38/CE); británicos y estadounidenses,
+#   90 días en 180 en todo Schengen (la app suma las estancias: calc.js schengenWarnings).
+
+ON = "2026-12-18"
+UE_NATS = {"ES", "PT", "FR", "IT", "DE"}
+NATS = ["PT", "FR", "IT", "DE", "GB", "US"]
+# Países de la UE y de Schengen de la base (Suiza va aparte: Schengen, pero no UE)
+SCHENGEN_UE = ["ES", "FR", "PT", "IT", "SI", "HR", "BG", "GR", "AT"]
+BALCANES = ["BA", "RS", "ME", "XK", "AL", "MK"]
+NAME = {"PT": "Portuguese", "FR": "French", "IT": "Italian", "DE": "German", "GB": "British", "US": "United_States"}
+SRC = {f"wiki_visa_{n.lower()}": (f"Wikipedia – Visa requirements for {NAME[n].replace('_', ' ')} citizens",
+                                  f"https://en.wikipedia.org/wiki/Visa_requirements_for_{NAME[n]}_citizens", "B") for n in NATS}
+SRC["ircc_eta"] = ("Gobierno de Canadá – Electronic Travel Authorization (eTA): 7 CAD", "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta.html", "A")
+# Días que da Wikipedia donde cambian según el pasaporte (el resto, los de REGLAS)
+DIAS = {("TN", "DE"): 120, ("LY", "GB"): 90, ("AL", "US"): 365}
+ID_UE = "DNI o pasaporte"
+# Fuente de los días donde Wikipedia no los da: la misma que el pasaporte español
+DIAS_TRAMITE = {"DZ": "so_dz", "LY": "bdv_ly"}
+# Costes que en el pasaporte español ya son estimados
+DUDOSOS = {"so_dz", "so_ly", "uno_dni"}
+
+
+def reglas(c, n):
+    """(texto, coste, moneda, fuente del coste, días, nota) del pasaporte n en el país c; None si es su país."""
+    ue = n in UE_NATS
+    doc = f" ({ID_UE})" if ue else " (pasaporte)"
+    if c == n:
+        return None
+    if c in SCHENGEN_UE or c == "CH":
+        if ue:
+            return ("No: ciudadano de la UE" + doc, 0, "EUR", None, None, "")
+        return ("No; 90 días en 180 contando todo Schengen (pasaporte)", 0, "EUR", None, 90,
+                "Los días de todos los países Schengen se suman. Cuando empiece ETIAS hará falta pedirlo por internet antes de viajar.")
+    if c == "AD":
+        return ("No; se entra por España o Francia" + doc, 0, "EUR", None, 90, "")
+    if c == "MA":
+        return ("No necesario; 90 días (pasaporte)", 0, "EUR", None, 90, "")
+    if c == "TN":
+        return ("No necesario" + (" (DNI solo en viaje organizado)" if ue else " (pasaporte)"), 0, "EUR", None, 90, "")
+    if c == "MR":
+        return ("Visado electrónico obligatorio antes de viajar", 55, "EUR", "so_mr", 30, "Precio del visado en la frontera, el mismo para todos los pasaportes (Sahara Overland).")
+    if c == "DZ":
+        return ("Obligatorio: consulado con circuito reservado, o visado a la llegada con agencia", 335, "EUR", "so_dz", 30,
+                "Precio del visado a la llegada con agencia (Sahara Overland); en el consulado depende del pasaporte.")
+    if c == "LY":
+        return ("E-visa con invitación de agencia; circuito o escolta obligatorios", 63, "USD", "so_ly", 90, "Más el coste de la agencia.")
+    if c == "EG":
+        return ("Visado a la llegada o e-visa" + (" (vale el DNI con 2 fotos)" if ue else ""), 30, "USD", "wego_eg", 30, "")
+    if c in BALCANES:
+        reg = "Registro en la policía en 24 h si no duermes en hotel o camping que lo haga por ti."
+        nota = "Con DNI solo 30 días: lleva pasaporte. " + reg if c == "ME" and ue else reg if c in ("RS", "ME", "MK") else ""
+        if (c, n) == ("AL", "US"):
+            nota = "Hasta un año; luego hay que salir 90 días."
+        return ("No necesario" + doc, 0, "EUR", None, 90, nota)
+    if c == "TR":
+        return ("No necesario; 90 días en 180" + doc, 0, "EUR", None, 90, "")
+    if c == "US":
+        return ("No, con ESTA (permiso de viaje por internet) para turismo hasta 90 días", 40, "USD", "esta_fee", 90, "")
+    if c == "CA":
+        if n == "US":
+            return ("No, y sin eTA", 0, "CAD", None, 180, "")
+        return ("No para turismo de menos de 6 meses; en avión hace falta la eTA (autorización electrónica)", 7, "CAD", "ircc_eta", 180, "Solo si llegas en avión.")
+    if c == "MX":
+        return ("No para turismo; te dan de 1 a 180 días a criterio del agente", 983, "MXN", "uno_dni", 180, "Derecho de no inmigrante, el mismo para todos los pasaportes.")
+    if c == "GB":
+        return ("No, pero hace falta ETA (permiso de viaje por internet) y pasaporte", 20, "GBP", "ho_eta", 180, "")
+    raise KeyError(c)
+
+
+def add(g):
+    d = g["d"]
+    for k, v in SRC.items():
+        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": ON}
+    for n in NATS:
+        wiki = f"wiki_visa_{n.lower()}"
+        for c in g["countries"]:
+            r = reglas(c, n)
+            if not r:
+                continue
+            txt, eur, cur, src, days, note = r
+            libre = n in UE_NATS and (c in SCHENGEN_UE or c == "CH")
+            base = "ue_libre" if libre else wiki
+            d(c, "visados", "visado", "Visado", txt, "", "", base, "confirmado", "alta" if libre else "media", note, nat=n, on=ON)
+            d(c, "visados", "coste", "Coste del visado", eur, "", cur, src or base, "estimado" if src in DUDOSOS else "confirmado", "alta" if libre else "media", "", nat=n, on=ON)
+            if days:
+                days = DIAS.get((c, n), days)
+                tramite = DIAS_TRAMITE.get(c) if (c, n) not in DIAS else None  # Wikipedia no da los días: los del visado, como el español
+                d(c, "visados", "dias_max", "Estancia máxima", days, "días", "", tramite or wiki, "estimado" if tramite else "confirmado", "baja" if tramite else "media", "", nat=n, on=ON)
+            if c == "TR":
+                d(c, "visados", "ventana", "Periodo en el que se suman las estancias", 180, "días", "", wiki, "confirmado", "media", "", nat=n, on=ON)
+    # Pasaporte español en Francia y Portugal (en ruta suelen ser solo de paso, pero si te quedas, que no falte)
+    for c in ("FR", "PT"):
+        d(c, "visados", "visado", "Visado", "No: ciudadano de la UE (DNI o pasaporte)", "", "", "ue_libre", "confirmado", "alta", "", nat="ES", on=ON)
+        d(c, "visados", "coste", "Coste del visado", 0, "", "EUR", "ue_libre", "confirmado", "alta", "", nat="ES", on=ON)

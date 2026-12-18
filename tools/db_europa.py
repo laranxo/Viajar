@@ -49,6 +49,8 @@ SRC = {
  "ue_cash": ("Reglamento (UE) 2018/1672 – control del efectivo que entra o sale de la UE", "https://eur-lex.europa.eu/eli/reg/2018/1672/oj", "A"),
  "schengen": ("Wikipedia – Schengen Area (Croacia desde 2023, Bulgaria desde 2025)", "https://en.wikipedia.org/wiki/Schengen_Area", "B"),
  "ine_epf": ("INE – Encuesta de Presupuestos Familiares 2025 (5.626 € por hogar en alimentos; vía Vinetur 29-06-2026)", "https://www.vinetur.com/20260629103437/la-cesta-de-la-compra-en-espana-escala-hasta-5626-euros-por-hogar-en-2025.html", "A"),
+ "ine_cth": ("INE – Coyuntura Turística Hotelera, diciembre y año 2025: ADR (ingreso medio por habitación ocupada) 127,7 € en 2025 (nota de prensa 26-01-2026)", "https://www.ine.es/dyngs/Prensa/CTH1225.pdf", "A"),
+ "pli_2025_hot": ("Eurostat-OCDE – Niveles de precios comparados 2025, restaurantes y hoteles, tabla 3 (MONSTAT, nota 81/2026)", "https://monstat.org/uploads/files/cijene/Komparativne/2025/Comparative%20price%20levels%20in%202025.pdf", "A"),
  "pli_2025": ("Eurostat-OCDE – Niveles de precios comparados 2025, alimentos (MONSTAT, nota 81/2026)", "https://monstat.org/uploads/files/cijene/Komparativne/2025/Comparative%20price%20levels%20in%202025.pdf", "A"),
  "igf": ("ItalyGreeceFerry – Camper & motorhome ferry prices Italy to Greece 2026", "https://www.italygreeceferry.com/en/camper/vehicle-prices.php", "C"),
  "fh_bari_dur": ("Ferryhopper – Bari–Durrës", "https://www.ferryhopper.com/en/ferry-routes/direct/bari-durres", "C"),
@@ -76,7 +78,7 @@ SRC = {
  "tp_bura": ("tportal.hr – Olujni vjetar zatvorio dionicu autoceste i Jadranske magistrale (HAK, 08-01-2024)", "https://www.tportal.hr/vijesti/clanak/vozaci-oprez-olujni-vjetar-zatvorio-dionicu-autoceste-i-jadranske-magistrale-20240108", "C"),
 }
 SRC_16 = {"ano_ba", "es_pli_xk", "rv_rs", "bi_me", "nbo_mk", "sigma_al", "hsb_tr", "vs_es", "vs_fr", "vs_pt", "cc_ad", "pm_ad"}
-SRC_18 = {"as_al_inv", "tp_bura", "ec_schengen", "ec_ctrl", "gov_si_ctrl", "ec_ees"}  # invierno en Albania y bura en Croacia, para las rutas de Navidad
+SRC_18 = {"as_al_inv", "tp_bura", "ec_schengen", "ec_ctrl", "gov_si_ctrl", "ec_ees", "ine_cth", "pli_2025_hot"}  # invierno en Albania y bura en Croacia, para las rutas de Navidad
 
 COUNTRIES = {
  "SI": {"name": "Eslovenia", "cur": "EUR", "region": "ue"},
@@ -92,11 +94,23 @@ COUNTRIES = {
  "TR": {"name": "Turquía", "cur": "TRY", "region": "turquia"},
 }
 UE = ["IT", "SI", "HR", "BG", "GR"]
+def hotel_note(c, pli):
+    """Nota del precio de hotel: de dónde sale (INE para España; para los demás, por su nivel de precios)."""
+    if c == "ES":
+        return "Ingreso medio por habitación ocupada (ADR) de los hoteles en 2025, de todas las categorías: en uno de 1-2 estrellas o un hostal, menos."
+    return (f"Precio medio de hotel en España, 127,7 € (INE 2025), por el nivel de precios de restaurantes y hoteles de {c} ({pli}) frente a "
+            "España (85), Eurostat-OCDE 2025. Media de todas las categorías: en uno sencillo, menos.")
+
+
 FUERA = ["BA", "RS", "ME", "XK", "AL", "MK", "TR"]
 
 # Gasto en comida en casa en España: 5.626 € por hogar y año (INE EPF 2025) / 2,5 personas por hogar (35.101 € por hogar
 # entre 14.066 € por persona) / 365 = 6,18 € por persona y día, con un nivel de precios de alimentos 95 (UE = 100).
 ES_FOOD_DAY, ES_PLI = 5626 / (35101 / 14066) / 365, 95
+# Hotel: ingreso medio por habitación ocupada en España, 127,7 € en 2025 (INE), con un nivel de precios de restaurantes y
+# hoteles 85 (UE = 100); en el resto, por su nivel (tabla 3 de la misma comparación de Eurostat-OCDE).
+ES_HOTEL, ES_PLI_HOT = 127.7, 85
+PLI_HOTEL = {"ES": 85, "FR": 116, "PT": 74, "IT": 111, "SI": 87, "HR": 90, "BG": 56, "GR": 86, "ME": 67, "AL": 53, "BA": 59, "MK": 48, "RS": 66, "TR": 78}
 PLI_FOOD = {"ES": 95, "FR": 107, "PT": 102, "IT": 101, "SI": 101, "HR": 106, "BG": 93, "GR": 105, "ME": 87, "AL": 104, "BA": 86, "MK": 75, "RS": 97, "TR": 77}
 
 
@@ -266,6 +280,9 @@ def add(g):
           "Gasto medio en comida en casa: 5.626 € por hogar y año, 2,5 personas por hogar (INE 2025)." if c == "ES" else
           f"Gasto medio en comida en casa en España, 6,18 €/persona/día (INE 2025), por el nivel de precios de alimentos de {c} ({pli}) frente a España (95), Eurostat-OCDE 2025.",
           on="2026-12-16" if c in ("ES", "FR", "PT") else "")
+    for c, pli in PLI_HOTEL.items():
+        d(c, "vida", "hotel_noche", "Hotel, habitación por noche (precio medio de todos los hoteles)", round(ES_HOTEL * pli / ES_PLI_HOT), "/noche", "EUR",
+          "ine_cth" if c == "ES" else "pli_2025_hot", "estimado", "media", hotel_note(c, pli), on="2026-12-18")
     d("AD", "vida", "comida_pp_dia", "Comida por persona y día (comprando en tiendas)", round(ES_FOOD_DAY * 1.21, 2), "/persona/día", "EUR", "pm_ad", "estimado", "baja",
       "Andorra no está en la comparación de Eurostat. Gasto de España (6,18 €, INE 2025) más un 21 %: PreciosMundi da el supermercado un 21 % más caro que en España (sin fecha de los precios).", on="2026-12-16")
     d("XK", "vida", "comida_pp_dia", "Comida por persona y día (comprando en tiendas)", round(ES_FOOD_DAY * 83.7 / 99.0, 2), "/persona/día", "EUR", "es_pli_xk", "estimado", "media",

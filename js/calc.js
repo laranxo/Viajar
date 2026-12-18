@@ -365,7 +365,7 @@ export function schengenWarnings(cal, nat) {
 function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   const nat = st.nationality, cur = ccur(c);
   const visa = datum(`${c}.visados.coste.${nat}`);
-  if (!visa || visa.status === 'pendiente') { warn.push(['warn', t('w.visaCost', {c: cname(c), nat})]); flags.add('visa'); }
+  if (c === nat) { /* en tu propio país no hay visado */ } else if (!visa || visa.status === 'pendiente') { warn.push(['warn', t('w.visaCost', {c: cname(c), nat})]); flags.add('visa'); }
   else add(c, 'visados', toEur(visa.value, visa.currency || 'EUR', c) * occ);
   const lim = stayLimits(c, nat, days, cal);
   if (lim.visaOver) warn.push(['bad', t('w.visaOver', {c: cname(c), n: lim.vmax})]);

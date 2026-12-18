@@ -166,7 +166,7 @@ export function view() {
  */
 export function countryItems(c, nat) {
   const own = DB.data.filter(x => x.country === c && (!x.nationality || x.nationality === nat));
-  if (own.some(x => x.nationality === nat)) return own;
+  if (c === nat || own.some(x => x.nationality === nat)) return own; // en tu propio país no hay visado que apuntar
   const keys = new Map();
   DB.data.filter(x => x.country === c && x.nationality).forEach(x => keys.has(x.key) || keys.set(x.key, x));
   const pending = [...keys.values()].map(x => ({...x, id: `${c}.${x.category}.${x.key}.${nat}`, nationality: nat, value: null, status: 'pendiente',

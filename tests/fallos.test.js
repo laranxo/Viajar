@@ -170,7 +170,7 @@ test('5 · Países deja elegir y corregir los países de salida', async () => {
   await handler('change', 'country')({value: 'PT'});
   const pt = text(paises.view());
   assert.ok(DB.data.some(x => x.country === 'PT'), 'la base tiene datos de Portugal');
-  for (const x of DB.data.filter(x => x.country === 'PT')) assert.ok(pt.includes(x.label), x.label);
+  for (const x of DB.data.filter(x => x.country === 'PT' && (!x.nationality || x.nationality === 'ES'))) assert.ok(pt.includes(x.label), x.label);
   await handler('change', 'country')({value: 'MA'});
 });
 
@@ -180,18 +180,18 @@ test('6 · la nacionalidad se cambia en Ajustes y decide los visados', async () 
   let h = String(ajustes.view());
   assert.match(h, /data-s="nationality"/);
   assert.doesNotMatch(h, /No hay datos de visado/);
-  await handler('change', 'setting')(input('DE', {s: 'nationality', type: 'select-one'}));
-  assert.equal(S.settings.nationality, 'DE');
+  await handler('change', 'setting')(input('BE', {s: 'nationality', type: 'select-one'}));
+  assert.equal(S.settings.nationality, 'BE');
   h = text(ajustes.view());
-  assert.match(h, /No hay datos de visado para pasaporte de Alemania/);
+  assert.match(h, /No hay datos de visado para pasaporte de Bélgica/);
   const R = compute(S.scenarios[0]);
-  assert.ok(R.warn.some(([, t]) => /pasaporte DE pendiente/.test(t)), 'el visado queda pendiente, no a 0 sin avisar');
+  assert.ok(R.warn.some(([, t]) => /pasaporte BE pendiente/.test(t)), 'el visado queda pendiente, no a 0 sin avisar');
   // en Países salen como pendientes para poder apuntarlos, y el dato propio entra en el cálculo
-  const items = paises.countryItems('MA', 'DE').filter(x => x.category === 'visados');
-  assert.deepEqual(items.map(x => x.id).sort(), ['MA.visados.coste.DE', 'MA.visados.dias_max.DE', 'MA.visados.visado.DE']);
+  const items = paises.countryItems('MA', 'BE').filter(x => x.category === 'visados');
+  assert.deepEqual(items.map(x => x.id).sort(), ['MA.visados.coste.BE', 'MA.visados.dias_max.BE', 'MA.visados.visado.BE']);
   assert.ok(items.every(x => x.status === 'pendiente' && x.value == null));
-  assert.match(text(paises.view()), /Visados \(pasaporte DE\).*Pendiente de verificar/);
-  S.overrides['MA.visados.coste.DE'] = {value: 0, note: 'consulado', date: '2026-12-13'};
+  assert.match(text(paises.view()), /Visados \(pasaporte BE\).*Pendiente de verificar/);
+  S.overrides['MA.visados.coste.BE'] = {value: 0, note: 'consulado', date: '2026-12-13'};
   assert.ok(!compute(S.scenarios[0]).warn.some(([, t]) => /Marruecos: coste de visado/.test(t)));
 });
 
