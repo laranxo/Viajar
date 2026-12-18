@@ -140,7 +140,7 @@ const H = {
   "js/drive.js": "cf47260fadf9",
   "js/tripexport.js": "a1a314781c9d",
   "js/ice.js": "78cda442b1be",
-  "js/units.js": "f1eb23628bc6",
+  "js/units.js": "b233e7f18719",
   "js/maint.js": "76c946992336",
   "js/views/mantenimiento.js": "f8e36493461b",
   "js/workshops.js": "1d0adc014421",

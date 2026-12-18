@@ -48,6 +48,8 @@ function seps() {
 const parse = (s, {D, G}) => +s.split(G).join('').replace(/[\u00a0\u202f]/g, '').replace(D, '.');
 const show = (v, d) => new Intl.NumberFormat(locale(), {maximumFractionDigits: d, minimumFractionDigits: 0}).format(v);
 
+/** Altura o anchura en pies y pulgadas, a la pulgada más cercana: «11 ft 5 in» (con decimales, 3,49 m y 3,5 m salían iguales). */
+const feetInches = m => { const n = Math.round(Math.abs(m) * FT * 12), s = m < 0 ? '-' : ''; return `${s}${Math.floor(n / 12)} ft${n % 12 ? ` ${n % 12} in` : ''}`; }; // i18n: no (unidades)
 /** Cambia a imperial cada «número + unidad» de un texto sin etiquetas. */
 export function toImperial(text) {
   const S = seps();
@@ -60,6 +62,7 @@ export function toImperial(text) {
       if (!U) return m;
       // en l/100 km el rango se da la vuelta: más litros son menos millas por galón
       const [x, y] = U[1] === 'mpg' && b ? [b, a] : [a, b];
+      if (U[0] === 'm' && !b && Math.abs(parse(a, S)) < 10) return feetInches(parse(a, S)); // gálibos: 3,49 m y 3,5 m se distinguen (B-17)
       return `${conv(x, U)}${b ? dash + conv(y, U) : ''} ${U[1]}`;
     });
 }
