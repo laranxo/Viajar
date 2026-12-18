@@ -205,12 +205,16 @@ function privacyBox() {
   <div class="card">
     <p>${t('set.privacyData')}</p>
     <p class="small muted">${t('set.privacyNet', {list: list(Object.values(SERVICES))})}</p>
+    <label class="btn"><input type="checkbox" data-ch="setFlag" data-s="autoUpdate" ${S.settings.autoUpdate !== false ? 'checked' : ''}> ${t('set.autoUpdate')}</label>
+    <p class="small muted">${t('set.autoUpdateWhat')}</p>
+    <label class="btn"><input type="checkbox" data-ch="setFlag" data-s="autoTrace" ${S.settings.autoTrace !== false ? 'checked' : ''}> ${t('set.autoTrace')}</label>
     <label class="btn"><input type="checkbox" data-ch="statsOn" ${statsOn() ? 'checked' : ''} ${dnt ? 'disabled' : ''}> ${t('set.stats')}</label>
     <p class="small">${t('set.statsWhat')} ${link(GC_PRIVACY, t('set.statsPolicy'))}</p>
     ${dnt ? html`<p class="small muted">${t('set.statsDnt')}</p>` : !code ? html`<p class="small muted">${t('set.statsIdle')}</p>`
       : counting() && last ? html`<p class="small muted">${t('set.statsLast', {date: fdate(last)})}</p>` : ''}
   </div>`;
 }
+on('change', 'setFlag', el => { S.settings[el.dataset.s] = el.checked; return commit(); });
 on('change', 'statsOn', el => { setStatsOn(el.checked); markNoteSeen(); if (el.checked) sendStats(); render(); });
 
 /** Línea de la primera vez en el Panel: la app cuenta de forma anónima. Solo si el contador está en marcha en este móvil

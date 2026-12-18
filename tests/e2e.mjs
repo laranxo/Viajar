@@ -2323,6 +2323,13 @@ try {
     await go('ajustes');
     assert.ok(await page.isVisible('#privacidad'));
     assert.ok(await page.isChecked('[data-ch=statsOn]'), 'encendido de serie');
+    // «Actualizar al abrir» y el recorrido real: encendidos de serie; apagado, al volver la conexión no pide nada (A-18)
+    assert.ok(await page.isChecked('[data-s=autoUpdate]')); assert.ok(await page.isChecked('[data-s=autoTrace]'));
+    await page.click('[data-s=autoUpdate]'); await page.waitForTimeout(200);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.autoUpdate), false);
+    await page.evaluate(async () => { await (await import('./js/online.js')).updateDone(); document.querySelector('#toast').textContent = ''; dispatchEvent(new Event('online')); }); await page.waitForTimeout(300);
+    assert.doesNotMatch(await page.textContent('#toast'), /Actualizando/, 'sin actualizar sola');
+    await page.click('[data-s=autoUpdate]'); await page.waitForTimeout(200);
     await page.click('main .hq[data-hq="ajustes.privacidad"]');
     assert.match(await page.textContent('#helpPanel'), /GoatCounter/);
     await page.keyboard.press('Escape');
