@@ -32,10 +32,8 @@ export async function routeMap(svg, R) {
   watched.observe(svg);
 }
 
-/** Dibuja la ruta del cálculo R en el <svg>, encuadrada en sus puntos (proyección Mercator). */
-export function drawRoute(svg, R) {
-  const W = svg.clientWidth || 600, H = svg.clientHeight || 400;
-  const pts = R.legs.flatMap(r => [r.A, r.B]);
+/** Encuadre Mercator de unos puntos {lat, lon} en W×H px, con margen: P(lon, lat) → [x, y] y path(coords) → «d» de SVG. */
+function frame(pts, W, H) {
   let [x0, y0, x1, y1] = pts.length
     ? [Math.min(...pts.map(p => p.lon)), Math.min(...pts.map(p => p.lat)), Math.max(...pts.map(p => p.lon)), Math.max(...pts.map(p => p.lat))]
     : [-18, 15, 36, 45];
@@ -45,13 +43,25 @@ export function drawRoute(svg, R) {
   const top = merc(y1), s = Math.min(W / (x1 - x0), H / (top - merc(y0)));
   const ox = (W - (x1 - x0) * s) / 2, oy = (H - (top - merc(y0)) * s) / 2;
   const P = (lon, lat) => [(ox + (lon - x0) * s).toFixed(1), (oy + (top - merc(lat)) * s).toFixed(1)];
-  const path = coords => coords.map(([lon, lat], i) => (i ? 'L' : 'M') + P(lon, lat).join(',')).join('');
-  const visited = new Set(R.visited);
+  return {P, path: coords => coords.map(([lon, lat], i) => (i ? 'L' : 'M') + P(lon, lat).join(',')).join('')};
+}
+
+/** Países de Natural Earth como <path>, los visitados resaltados. */
+function land(path, visited) {
   const out = [];
   getWorld().forEach(c => c.p.forEach(poly => {
     const coords = []; for (let i = 0; i < poly.length; i += 2) coords.push([poly[i], poly[i + 1]]);
     out.push(`<path d="${path(coords)}Z" fill="var(${visited.has(c.iso) ? '--vis' : '--land'})" stroke="var(--line)" stroke-width="0.7"><title>${esc(c.n)}</title></path>`);
   }));
+  return out;
+}
+
+/** Dibuja la ruta del cálculo R en el <svg>, encuadrada en sus puntos (proyección Mercator). */
+export function drawRoute(svg, R) {
+  const W = svg.clientWidth || 600, H = svg.clientHeight || 400;
+  const pts = R.legs.flatMap(r => [r.A, r.B]);
+  const {P, path} = frame(pts, W, H);
+  const out = land(path, new Set(R.visited));
   R.legs.forEach(r => {
     const o = cachedRoute(r.l), ferry = r.l.terrain === 'ferry';
     const d = o?.geom ? path(o.geom) : path([[r.A.lon, r.A.lat], [r.B.lon, r.B.lat]]);
@@ -65,6 +75,20 @@ export function drawRoute(svg, R) {
   });
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = out.join('');
+}
+
+/**
+ * Recorrido real del diario (Libro del viaje) como <svg> en texto, sin conexión: los países visitados, las líneas
+ * recorridas (lines = [[[lon, lat], …], …], de track.trackLines) y un punto en cada noche con ubicación (nights =
+ * [{lat, lon, name}]). Las fronteras tienen que estar cargadas (loadWorld). label: texto para lectores de pantalla.
+ */
+export function trackSvg(lines, nights, visited, label, W = 800, H = 520) {
+  const pts = [...lines.flat().map(([lon, lat]) => ({lon, lat})), ...nights].filter(p => Number.isFinite(+p.lat) && Number.isFinite(+p.lon));
+  const {P, path} = frame(pts, W, H);
+  const out = land(path, new Set(visited));
+  lines.forEach(l => out.push(`<path d="${path(l)}" fill="none" stroke="#c4621d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`));
+  nights.forEach(p => { const [x, y] = P(+p.lon, +p.lat); out.push(`<circle cx="${x}" cy="${y}" r="3.5" fill="#2b2a26" stroke="#fff" stroke-width="1.2"><title>${esc(p.name || '')}</title></circle>`); });
+  return `<svg class="lb-map" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${out.join('')}</svg>`;
 }
 
 /**

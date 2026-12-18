@@ -8,6 +8,8 @@ import {kpi, options, chart, actionBar} from '../components.js';
 import {openDay} from './hoy.js';
 import {on, commit, render} from '../events.js';
 import {allowPro} from '../apoyoui.js';
+import {delDayPhotos} from '../photos.js';
+import {screenOn} from '../nav.js';
 import {$, fmt, fdate, today, uid, toast, download, geoUrl, shareFile} from '../util.js';
 import {eur} from '../money.js';
 import {GROUPS, METRICS, KINDS, SLEEP, PAY, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, daily, averages} from '../journal.js';
@@ -53,10 +55,10 @@ export function view() {
   </tbody></table></div>` : ''}
 
   <h2>${t('j.days', {n: D.length})} ${hq('diario.dias')}</h2>
-  <div class="btns"><a class="btn sm pri" href="#hoy" data-act="dayEdit" data-date="${today()}">${t('j.today')}</a></div>
+  <div class="btns"><a class="btn sm pri" href="#hoy" data-act="dayEdit" data-date="${today()}">${t('j.today')}</a>${screenOn('libro') ? html`<a class="btn sm" href="#libro">📕 ${t('nav.tab.libro')}</a>` : ''}</div>
   ${D.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th class="n">${t('j.th.kmDay')}</th><th class="n">${t('j.th.odo')}</th><th>${t('hoy.country')}</th><th>${t('track.night')}</th><th>${t('j.th.note')}</th></tr></thead><tbody>
   ${daysWithKm(D).reverse().map(d => html`<tr><td><span class="tt">${fdate(d.date, 'num')}</span><a class="btn sm" href="#hoy" data-act="dayEdit" data-date="${d.date}" aria-label="${t('j.fixDay', {date: fdate(d.date, 'num')})}">✎</a><button class="sm" data-act="dayDel" data-id="${d.id}" aria-label="${t('j.delDay')}">✕</button></td><td class="n">${d.km != null ? fmt(d.km) : '—'}</td><td class="n">${d.odo ? fmt(d.odo) : '—'}</td><td>${cname(d.country)}</td>
-    <td>${SLEEP[d.place?.kind] || ''}${d.place?.name ? ` · ${d.place.name}` : ''}${d.place?.lat != null ? html` <a href="${geoUrl(d.place)}">📍</a>` : ''}</td><td class="wide">${d.notes || ''}</td></tr>`)}
+    <td>${SLEEP[d.place?.kind] || ''}${d.place?.name ? ` · ${d.place.name}` : ''}${d.place?.lat != null ? html` <a href="${geoUrl(d.place)}">📍</a>` : ''}</td><td class="wide">${d.photos?.length ? html`<a href="#hoy" data-act="dayEdit" data-date="${d.date}" aria-label="${t('j.photos', {n: d.photos.length})}">📷${d.photos.length}</a> ` : ''}${d.notes || ''}</td></tr>`)}
   </tbody></table></div>` : html`<p class="small muted">${t('j.days.none')}</p>`}
 
   ${trackCard(E, D)}
@@ -127,6 +129,7 @@ on('click', 'jDel', () => {
   const J = journal(), n = entriesOf(J.id).length + daysOf(J.id).length;
   if (!confirm(t('j.confirmDel', {name: jName(J), n}))) return;
   S.expenses = S.expenses.filter(e => e.journal !== J.id);
+  delDayPhotos(daysOf(J.id));
   S.days = S.days.filter(d => d.journal !== J.id);
   S.journals = S.journals.filter(j => j !== J); S.journalId = S.journals[0].id;
   return commit();
@@ -135,7 +138,13 @@ on('click', 'jDel', () => {
 /* ---------- Días ---------- */
 // los días se apuntan y se corrigen en Hoy: ✎ lo abre con la fecha de ese día
 on('click', 'dayEdit', el => openDay(el.dataset.date));
-on('click', 'dayDel', el => { if (!confirm(t('j.confirmDelDay'))) return; S.days = S.days.filter(d => d.id !== el.dataset.id); return commit(); });
+on('click', 'dayDel', el => {
+  const d = S.days.find(x => x.id === el.dataset.id);
+  if (!d || !confirm(d.photos?.length ? t('j.confirmDelDayPh', {n: d.photos.length}) : t('j.confirmDelDay'))) return;
+  delDayPhotos([d]);
+  S.days = S.days.filter(x => x !== d);
+  return commit();
+});
 
 /* ---------- Gráficos ---------- */
 const chartOf = id => S.settings.charts.find(c => c.id === id);

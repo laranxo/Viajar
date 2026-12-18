@@ -247,11 +247,11 @@ export const defaultCharts = () => [
   {id: uid(), by: 'country', kind: 'gasto', metric: 'perDay', cat: ''}
 ];
 
-/** Paquete de un diario para pasarlo a otro móvil (sin fotos). */
+/** Paquete de un diario para pasarlo a otro móvil (sin fotos: ni las de los tickets ni las de los días). */
 export function packJournal(id) {
   const j = S.journals.find(x => x.id === id);
   const E = entriesOf(id), mine = ownUsed(S.settings, E);
-  return {type: 'xeito-diario', v: 1, journal: j, days: daysOf(id), entries: E.map(e => ({...e, photo: false})), cats: mine.gasto, inc: mine.ingreso};
+  return {type: 'xeito-diario', v: 1, journal: j, days: daysOf(id).map(d => ({...d, photos: []})), entries: E.map(e => ({...e, photo: false})), cats: mine.gasto, inc: mine.ingreso};
 }
 
 /**
@@ -265,7 +265,7 @@ export function mergeJournal(pkg) {
   const haveE = new Set(S.expenses.map(e => e.id)), haveD = new Set(S.days.map(d => d.id));
   const E = (pkg.entries || []).filter(e => !haveE.has(e.id)), D = (pkg.days || []).filter(d => !haveD.has(d.id));
   S.expenses.push(...E.map(e => ({...e, journal: pkg.journal.id})));
-  S.days.push(...D.map(d => ({...d, journal: pkg.journal.id})));
+  S.days.push(...D.map(d => ({...d, photos: [], journal: pkg.journal.id}))); // las fotos no viajan en el paquete
   addOwn(S.settings, 'gasto', pkg.cats);
   addOwn(S.settings, 'ingreso', pkg.inc);
   return {entries: E.length, days: D.length, journal: jName({name: ownName(pkg.journal.name)})};

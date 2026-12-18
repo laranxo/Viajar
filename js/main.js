@@ -38,6 +38,7 @@ import * as foro from './views/foro.js';
 import * as fronteras from './views/fronteras.js';
 import * as ayuda from './views/ayuda.js';
 import * as cuaderno from './views/cuaderno.js';
+import * as libro from './views/libro.js';
 import {loadRouteInfo} from './routeinfo.js';
 import {openHelp, openItem} from './help.js';
 import {openFeedback} from './feedback.js';
@@ -54,7 +55,7 @@ import {persist} from './store.js';
 /** Actualizar solo al abrir o al volver la conexión: si no lo has quitado en Ajustes › Privacidad ni el móvil está en ahorro de datos (A-18). */
 const autoUpdate = () => S.settings.autoUpdate !== false && !navigator.connection?.saveData;
 
-const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, ayuda, foro, ajustes, cuaderno};
+const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, ayuda, foro, ajustes, cuaderno, libro};
 let current = null;
 
 /** Pantallas que salen en el menú: las que no ocultó el usuario (Ajustes › Menú) y que tienen lo que necesitan

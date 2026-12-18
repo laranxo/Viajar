@@ -375,6 +375,18 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 /* Cuaderno de ruta (js/views/cuaderno.js): en pantalla las notas se escriben; en papel o PDF salen como texto */
 .cdn-notes{width:100%;box-sizing:border-box}.cdn-notes-print{display:none;white-space:pre-wrap}
 @media print{.cdn-tools,.cdn-notes{display:none!important}.cdn-notes-print:not(:empty){display:block}}
+/* Fotos del día en Hoy (D-06): miniaturas con su ✕ y «Añadir fotos» */
+.day-ph .ph-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.day-ph .ph{display:inline-flex;align-items:flex-start;gap:2px}
+.ph-see{padding:0;border:0;background:none;min-height:0}.ph-see img{width:64px;height:64px;object-fit:cover;border-radius:6px;display:block;background:var(--line)}
+img.ph-none{display:none}
+#h_n{width:100%;box-sizing:border-box;resize:vertical}
+/* Libro del viaje (js/views/libro.js, js/book.js): en papel o PDF, sin botones y con las fotos enteras */
+.lb-kpis{display:flex;flex-wrap:wrap;gap:6px 16px;padding:0;list-style:none}.lb-kpis b{font-size:1.15em}
+.lb-map-box .lb-map{width:100%;height:auto;display:block}
+.lb-tab{border-collapse:collapse;width:100%}.lb-tab td,.lb-tab th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}.lb-tab .n{text-align:right}
+.lb-note{white-space:pre-wrap}.lb-ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.lb-ph img{width:100%;height:auto;border-radius:6px;display:block}
+@media print{.lb-tools{display:none!important}.lb-day{break-inside:avoid-page}.lb-ph{grid-template-columns:repeat(3,1fr)}}
 /* «💡 Sugerir o avisar» (js/feedback.js) */
 .help-box textarea{width:100%;box-sizing:border-box;margin:4px 0 6px}
 .fb-tech{white-space:pre-wrap;word-break:break-word;font-size:12px;max-height:9em;overflow:auto;margin:4px 0}

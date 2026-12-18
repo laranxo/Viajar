@@ -4,13 +4,14 @@ import {html} from './html.js';
 import {t} from './i18n.js';
 import {tourActive} from './tour.js';
 import {reveal} from './fold.js';
+import {has} from './apoyo.js';
 
 /** Secciones del menú de abajo y sus pantallas, en orden de uso: lo menos usado al final. Nombre: nav.sec.<id>. */
 export const SECTIONS = [
   // sub: pantallas de la sección sin pestaña propia (para que la línea de pestañas quepa): se abren con un botón.
   // El Cuaderno de ruta, desde el Panel.
   {id: 'ruta', icon: '🗺️', tabs: ['panel', 'mapa', 'ruta', 'calendario', 'escenarios'], sub: ['cuaderno']},
-  {id: 'viaje', icon: '🧭', tabs: ['hoy', 'enruta', 'diario', 'fronteras', 'papeles']},
+  {id: 'viaje', icon: '🧭', tabs: ['hoy', 'enruta', 'diario', 'fronteras', 'papeles'], sub: ['libro']}, // el Libro del viaje, desde Diario
   {id: 'dinero', icon: '💶', tabs: ['presupuesto', 'gastos']},
   {id: 'veh', icon: '🚚', tabs: ['vehiculo', 'combustible', 'mantenimiento']},
   {id: 'paises', icon: '🌍', tabs: ['paises', 'datos']}
@@ -30,6 +31,11 @@ export function goTo(tab, id) {
 export const tabLabel = tab => t(`nav.tab.${tab}`);
 /** Nombre de una sección del menú en el idioma de la app. */
 export const secLabel = s => t(`nav.sec.${s.id}`);
+
+/** Pantallas que dependen de una función de pago (js/apoyo.js FEATURES): sin ella no salen en el menú ni en la Ayuda. */
+const FEATURE_OF = {libro: 'libro'};
+/** Si la pantalla se puede usar en este móvil (el Libro del viaje, de Pro y aún sin estrenar: solo el administrador). */
+export const screenOn = tab => !FEATURE_OF[tab] || has(FEATURE_OF[tab]);
 
 /** Sección (o cabecera) a la que pertenece una pantalla; la primera si no está en ninguna. */
 export const sectionOf = tab => [...SECTIONS, HEADER].find(s => s.tabs.includes(tab) || s.sub?.includes(tab)) || SECTIONS[0];

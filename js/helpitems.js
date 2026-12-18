@@ -14,7 +14,7 @@ const KEYS = {
   ruta: ['nombre', 'ficha', 'paradas', 'relieve', 'restricciones', 'etapas', 'dias'],
   calendario: ['salida', 'fechas', 'clima', 'epoca', 'temporadas'],
   escenarios: ['botones', 'tabla', 'variables'],
-  hoy: ['dia', 'gasto', 'mas', 'eldia', 'parte', 'calc', 'lista', 'medias'],
+  hoy: ['dia', 'gasto', 'mas', 'eldia', 'fotos', 'parte', 'calc', 'lista', 'medias'],
   enruta: ['viento', 'avisos', 'donde', 'cifras', 'siguiente', 'combustible', 'sitios', 'terreno', 'frontera', 'regreso', 'mantenimiento', 'tiempo', 'clima'],
   diario: ['diario', 'cifras', 'graficos', 'paises', 'dias', 'recorrida', 'exportar', 'compartir'],
   fronteras: ['lista'],
@@ -28,6 +28,7 @@ const KEYS = {
   datos: ['estados', 'base', 'tipos', 'pendientes', 'viejos', 'historico', 'notas'],
   ajustes: ['apariencia', 'menu', 'calculos', 'partidas', 'servicios', 'conexiones', 'perfiles', 'sincronizar', 'copia', 'privacidad', 'movil', 'instalar', 'apoyo', 'admin', 'acerca'],
   foro: ['foro', 'temas'],
+  libro: ['portada', 'mapa', 'paises', 'dias', 'archivo'],
   cuaderno: ['portada', 'ruta', 'notas', 'etapas', 'paises', 'fronteras', 'avisos', 'dinero', 'papeles', 'fuentes'],
   guia: ['tutoriales', 'capitulos', 'glosario'],
   ayuda: ['buscar']
