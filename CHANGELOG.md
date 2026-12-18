@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.217.0 · 2026-12-18
+- «Actualizar al abrir» y «Dibujar mi recorrido real» vienen apagados: la app no descarga nada sola al abrir ni manda tus puntos a OSRM. Se encienden en Ajustes › Privacidad; mientras tanto, «Actualizar ahora» en Fuentes lo pone al día. El Panel lo avisa una vez, en una línea. (PR 148)
+- Recordatorios en el calendario del móvil: en Calendario, «📅 Recordatorios al calendario del móvil» crea un archivo con la caducidad de tus papeles, el último día de visado e importación del vehículo por país, la hora límite del plan de regreso y el mantenimiento con fecha, cada uno con su alarma. Suenan aunque la app esté cerrada y sin conexión. (PR 148)
+- Mapas: si una descarga se corta (sin cobertura o con el móvil bloqueado), lo bajado se guarda y «Seguir descarga» continúa por donde iba; «Descartar lo bajado» la borra. (PR 148)
+
 ## 2.215.0 · 2026-12-18
 - «¿Listo para desconectar?» en En ruta: antes de un tramo sin cobertura, una lista que se comprueba sola con lo que necesitas guardado para tu ruta (mapa detallado, relieve y mapa ligero, sitios, restricciones, tiempo, cambio de moneda, copia, plan de regreso y papeles con foto) y «Descargar lo que falta» para bajarlo de una vez. (PR 146)
 - Mapas sin conexión: «Descargar las de mi ruta» incluye también los países de paso (por ejemplo Francia camino de los Balcanes). (PR 146)
