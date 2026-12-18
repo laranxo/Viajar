@@ -8,6 +8,13 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.215.0 · 2026-12-18
+- «¿Listo para desconectar?» en En ruta: antes de un tramo sin cobertura, una lista que se comprueba sola con lo que necesitas guardado para tu ruta (mapa detallado, relieve y mapa ligero, sitios, restricciones, tiempo, cambio de moneda, copia, plan de regreso y papeles con foto) y «Descargar lo que falta» para bajarlo de una vez. (PR 146)
+- Mapas sin conexión: «Descargar las de mi ruta» incluye también los países de paso (por ejemplo Francia camino de los Balcanes). (PR 146)
+- Si se publica una versión nueva de un mapa o relieve que tienes, sale «Actualizar (N MB)»; los mapas guardados que ya no se publican ya no se borran solos: se avisa y los borras tú. (PR 146)
+- Las tareas de mantenimiento del ejemplo también salen en tu idioma en En ruta. (PR 146)
+- Por dentro: código de los campos de números y de las cifras más sencillo. (PR 146)
+
 ## 2.214.0 · 2026-12-18
 - Fichas de las 15 rutas base: al cargar una en Ruta (y en el Cuaderno de ruta) sale de qué va, qué ver (con enlace a Wikivoyage en tu idioma) y sus fuentes, más lo que calcula la app con tu ruta: km por tipo de vía, fronteras por tierra, ferris y el mejor mes para salir según el clima. Funcionan sin conexión. (PR 142)
 

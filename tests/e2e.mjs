@@ -46,10 +46,12 @@ const SHADE = {'MA-N': await readFile(join(ROOT, 'tests/fixtures/relieve-MA-N.pm
 const SHADE_INDEX = JSON.stringify({generated: '2026-01-01', source: 'Prueba', license: 'Copernicus DEM (prueba)', countries: {'MA-N': {name: 'Marruecos norte (prueba)', country: 'MA', file: 'MA-N.pmtiles', bytes: SHADE['MA-N'].length, maxzoom: 6, bbox: [-10, 30.9, -0.9, 36]}}});
 const MAP_INDEX = JSON.stringify({build: '20260101', generated: '2026-01-01', source: 'Prueba', license: 'ODbL', countries: {'MA-N': {name: 'Marruecos norte (prueba)', country: 'MA', file: 'MA-N.pmtiles', bytes: MAPS['MA-N'].length, maxzoom: 6, bbox: [-10, 30.9, -0.9, 36]}, AD: {name: 'Andorra (prueba)', country: 'AD', file: 'AD.pmtiles', bytes: 6655494, maxzoom: 14, bbox: [1.4, 42.4, 1.8, 42.7]}, 'DZ-HO': {name: 'Hoggar (prueba)', country: 'DZ', file: 'DZ-HO.pmtiles', bytes: 2e6, maxzoom: 8, bbox: [0.9, 18.9, 12, 26.2]}}});
 const HITS = {resolve: 0, cdn: 0};
+// HF_INDEX.maps: otro índice de mapas (simular una versión nueva o un mapa que deja de publicarse)
+const HF_INDEX = {maps: null};
 const hf = createServer((req, res) => {
   const cors = {'Access-Control-Allow-Origin': '*'}, path = new URL(req.url, 'http://x').pathname;
   let m;
-  if (path === '/resolve/main/index.json') return send(req, res, Buffer.from(MAP_INDEX), 'application/json', cors);
+  if (path === '/resolve/main/index.json') return send(req, res, Buffer.from(HF_INDEX.maps ?? MAP_INDEX), 'application/json', cors);
   if (path === '/relieve/resolve/main/index.json') return send(req, res, Buffer.from(SHADE_INDEX), 'application/json', cors);
   if ((m = /^\/relieve\/resolve\/main\/(.+)\.pmtiles$/.exec(path)) && SHADE[m[1]]) return send(req, res, SHADE[m[1]], 'application/octet-stream', cors);
   if ((m = /^\/resolve\/main\/(.+)\.pmtiles$/.exec(path)) && MAPS[m[1]]) { HITS.resolve++; res.writeHead(302, {...cors, Location: `/cdn/${m[1]}.pmtiles?firma=1`}); return res.end(); }
@@ -368,6 +370,21 @@ try {
     assert.match(await page.textContent('main'), /Próxima gasolinera segura|No hay más gasolineras/);
   });
 
+  await ok('¿Listo para desconectar?: lista que se comprueba sola, descargar lo que falta y copia', async () => {
+    await go('enruta');
+    await page.waitForFunction(() => document.querySelector('#ready li'), null, {timeout: 10000});
+    const txt = await page.textContent('#ready');
+    assert.match(txt, /copia de seguridad/i);
+    assert.match(txt, /tiempo/i);
+    assert.ok(await page.isVisible('#ready [data-act=readyGet]'), 'botón «Descargar lo que falta»'); // i18n: no
+    assert.equal(await page.getAttribute('#ready a.btn', 'href'), '#ajustes');
+    // con la copia y el tiempo al día, sus casillas pasan a ✅ al repintar
+    await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.live.backup = {date: new Date().toISOString().slice(0, 10)}; M.S.live.meteo = {at: new Date().toISOString(), points: [{}]}; });
+    await go('panel'); await go('enruta');
+    await page.waitForFunction(() => /✅ [^\n]*(Copia de seguridad del)/.test(document.querySelector('#ready')?.textContent || ''), null, {timeout: 10000});
+    assert.ok(!(await page.isVisible('#ready a.btn')), 'sin botón de copia con la copia al día'); // i18n: no
+  });
+
   await ok('consumo real desde los repostajes de Gastos', async () => {
     // al abrir, la app se actualiza sola (sin red exterior aquí) y repinta al acabar: si acaba a mitad de rellenar el
     // formulario, se pierde lo escrito. Se espera a que termine (fallaba a veces con el ordenador cargado).
@@ -560,6 +577,9 @@ try {
   await ok('copia de seguridad: sin clave ORS, restaurar valida el archivo y se puede deshacer', async () => {
     await go('ajustes');
     await page.fill('[data-ch=orsKey]', 'clave-secreta'); await page.dispatchEvent('[data-ch=orsKey]', 'change'); await page.waitForTimeout(200);
+    // sin copia anterior (otra prueba pudo hacer una): así «Última copia» solo sale al repintar tras esta, y el
+    // archivo se elige después en la pantalla ya repintada (en la vieja, el cambio no llegaría a la app)
+    await page.evaluate(async () => { (await import('./js/model.js')).S.live.backup = null; }); await go('panel'); await go('ajustes');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=backupDownload]')]);
     await page.waitForFunction(() => /Última copia: /.test(document.querySelector('main').textContent)); // guarda la fecha y repinta Ajustes
     const text = await readFile(await dl.path(), 'utf8'), copy = JSON.parse(text);
@@ -567,11 +587,11 @@ try {
     const count = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.length), before = await count();
     // un diario compartido no es una copia: no se toca nada
     await page.setInputFiles('#imp', {name: 'diario.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({type: 'xeito-diario', journal: {id: 'x'}}))});
-    await page.waitForFunction(() => /diario compartido/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
+    await page.waitForFunction(() => /diario compartido/.test(document.querySelector('#toast').textContent), null, {timeout: 5000}).catch(async e => { throw new Error(`${e.message} · aviso: ${await page.textContent('#toast')} · pantalla: ${await page.evaluate(() => location.hash)}`); });
     assert.equal(await count(), before);
     // una copia de una versión más nueva de la app tampoco
     await page.setInputFiles('#imp', {name: 'nueva.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({...copy, v: 99}))});
-    await page.waitForFunction(() => /versión más nueva/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
+    await page.waitForFunction(() => /versión más nueva/.test(document.querySelector('#toast').textContent), null, {timeout: 5000}).catch(async e => { throw new Error(`${e.message} · aviso: ${await page.textContent('#toast')} · pantalla: ${await page.evaluate(() => location.hash)}`); });
     assert.equal(await count(), before);
     // copia válida sin apuntes: se restaura, se conserva la clave del móvil y «Deshacer» recupera lo anterior
     // antes de sustituir, dice qué trae la copia; «Cancelar» no toca nada (A-09)
@@ -735,6 +755,17 @@ try {
     assert.ok(await tiles() > 0, 'sin conexión pinta el mapa descargado');
     assert.match(await page.textContent('#ownmaps'), /Marruecos norte/, 'sin conexión la lista sale de la copia guardada');
     await page.context().setOffline(false);
+    // versión nueva publicada (otro tamaño): «Actualizar (N MB)»; y un mapa que deja de publicarse no se borra solo (B-16)
+    const reopen = async () => { await go('panel'); await go('mapa'); await page.waitForSelector('#ownmaps details, #ownmaps .warn', {timeout: 10000}); await page.waitForTimeout(500); };
+    try {
+      HF_INDEX.maps = MAP_INDEX.replace(`"bytes":${MAPS['MA-N'].length}`, `"bytes":${MAPS['MA-N'].length + 1}`);
+      await reopen();
+      assert.match(await page.textContent('#ownmaps'), /Actualizar \(/, 'botón «Actualizar» con la versión nueva'); // i18n: no
+      HF_INDEX.maps = JSON.stringify({...JSON.parse(MAP_INDEX), countries: {}});
+      await reopen();
+      assert.ok(await page.$('[data-act=mapsOrphans]'), 'aviso de mapas que ya no se publican'); // i18n: no
+      assert.ok((await page.evaluate(async () => (await import('./js/basemap.js')).savedMaps())).includes('MA-N'), 'no se borra sin preguntar'); // i18n: no
+    } finally { HF_INDEX.maps = null; }
     assert.deepEqual(errors, []);
   });
 

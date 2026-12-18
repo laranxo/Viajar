@@ -208,3 +208,11 @@ test('las tareas de mantenimiento del ejemplo guardadas en español salen traduc
     assert.deepEqual([c.name, c.parts], ['Aceite Motul', 'filtro X']);
   } finally { useDict('es', ES); }
 });
+
+test('«Mi viaje» por defecto se reconoce en todos los idiomas de la app (ownName)', async () => {
+  const {ownName} = await import('../js/model.js');
+  for (const l of Object.keys(LANGS)) {
+    const d = JSON.parse(read(`locales/${l}.json`))['j.default'];
+    assert.equal(ownName(d), '', `${l}: «${d}» debe estar en DEFAULT_JOURNAL de js/model.js`); // i18n: no
+  }
+});

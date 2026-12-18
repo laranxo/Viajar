@@ -14,11 +14,11 @@ import {fmt, fmtDec, fdate, toast} from './util.js';
 import {link} from './components.js';
 import {on, commit, render} from './events.js';
 import {compute} from './calc.js';
-
 /** Lo guardado si es de esta ruta (null si no hay o cambió la ruta). */
-const saved = legs => { const L = S.live.limits; return L?.fmt === LIMITS_FORMAT && L.key === routeKey(legs.map(r => r.l), S.live.osrm) ? L : null; };
+/** Restricciones guardadas si son de esta ruta (null si no hay o cambió la ruta). */
+export const savedLimits = legs => { const L = S.live.limits; return L?.fmt === LIMITS_FORMAT && L.key === routeKey(legs.map(r => r.l), S.live.osrm) ? L : null; };
 /** Restricciones de la ruta para el vehículo activo (con convoy, las medidas del más grande). */
-export const limitsOf = legs => routeLimits(legs, saved(legs)?.legs, envelope(S.vehicle), legKey);
+export const limitsOf = legs => routeLimits(legs, savedLimits(legs)?.legs, envelope(S.vehicle), legKey);
 
 const ICON = {height: '↕️', width: '↔️', length: '📏', weight: '⚖️', hgv: '🚚', motor: '⛔', '4wd': '🛻'};
 /** Una restricción en una línea: qué limita, el límite y lo tuyo. */
@@ -35,7 +35,7 @@ limitsProgress.listeners.add(() => { const b = document.querySelector('[data-act
 export function limitsView(R) {
   const legs = R.legs.filter(r => r.l.terrain !== 'ferry');
   if (!legs.length) return '';
-  const L = saved(R.legs), V = envelope(S.vehicle), list = L ? limitsOf(R.legs) : [];
+  const L = savedLimits(R.legs), V = envelope(S.vehicle), list = L ? limitsOf(R.legs) : [];
   const done = L ? legs.filter(r => L.legs[legKey(r.l)]).length : 0;
   return html`<h2>${t('lim.title')} ${hq('ruta.restricciones')}</h2>
   ${!hasEngine(V) ? html`<p class="small muted">${t('lim.bike')}</p>` : html`
@@ -50,7 +50,7 @@ export function limitsView(R) {
 
 /** Línea de En ruta: lo que no vale para el vehículo en los próximos km (ahead: km desde donde estás al inicio de cada tramo). */
 export function limitsAhead(R, W, kmIn, max = 150) {
-  if (!saved(R.legs)) return [];
+  if (!savedLimits(R.legs)) return [];
   let base = -kmIn;
   const start = {};
   R.legs.forEach((r, j) => { if (j >= W) { start[j] = base; base += r.km || 0; } });

@@ -9,9 +9,9 @@ import {checklist} from '../formalities.js';
 import {tripDue} from '../maint.js';
 import {stationFor, monthPower, muggy} from '../climate.js';
 import {daysOf, entriesOf, FUEL_CAT} from '../journal.js';
-import {kpi, options, link, actionBar, passTag} from '../components.js';
+import {kpi, options, link, actionBar, passTag, NUM_INPUT} from '../components.js';
 import {on, commit} from '../events.js';
-import {fmt, toast, here, haversine, fdate, month, list, days, shareText, toNum} from '../util.js';
+import {fmt, toast, here, haversine, fdate, month, list, days, shareText, numOrNull} from '../util.js';
 import {routeAhead} from '../geo.js';
 import {reliefAhead} from '../relief.js';
 import {eur} from '../money.js';
@@ -23,6 +23,7 @@ import {updateMeteo, updateWind, updateAlerts} from '../online.js';
 import {emergency, retText, okText, retStatus, TIPS, TIPS_SRC} from '../retplan.js';
 import {limitsAhead, issueText} from '../limitsui.js';
 import {landView} from '../landui.js';
+import {readyItems, readyData, readyList, getMissing} from '../ready.js';
 import {ALERT_SRC, ALERTS_STALE, EFFIS_DAYS, FIRE_KM, FIRE_STEPS, alertsSummary} from '../alerts.js';
 import {METEO_SRC, DUST_SRC, GUST_SRC, METEO_DAYS, WIND_HOURS, WIND_STALE, WIND_STEPS, DUST_LIMITS, meteoIcon, meteoWarnings,
   windSummary, windSide, sideName, compass, officialWarnings} from '../meteo.js';
@@ -75,7 +76,7 @@ export function view() {
   const engine = hasEngine(V); // en bici no hay litros, autonomía ni gasolineras
   return html`<h1>${t('nav.tab.enruta')}</h1>
   <div class="card mgrid">
-    ${engine ? html`<div><label for="tr_l">${t('er.litersNow')}</label><input id="tr_l" type="text" inputmode="decimal" autocomplete="off" data-ch="tripFuel" value="${real?.from === 'manual' && !real.used ? P.fuel : ''}" placeholder="${fmt(fuel)}"></div>` : ''}
+    ${engine ? html`<div><label for="tr_l">${t('er.litersNow')}</label><input id="tr_l" ${NUM_INPUT} data-ch="tripFuel" value="${real?.from === 'manual' && !real.used ? P.fuel : ''}" placeholder="${fmt(fuel)}"></div>` : ''}
     <div><label for="tr_i">${t('er.iAm')}</label><select id="tr_i" data-ch="tripLeg">${options(R.legs.map((r, k) => [String(k), `${k + 1}. ${r.A.name}`]), String(i))}</select></div>
     <div class="btns"><button class="sm" data-act="tripMove" data-d="-1" ${i ? '' : 'disabled'}>◀ ${t('er.prev')}</button><button class="sm pri" data-act="tripMove" data-d="1" ${i < R.legs.length - 1 ? '' : 'disabled'}>${t('er.arrived')} ▶</button>${hq('enruta.donde')}</div>
   </div>
@@ -99,6 +100,8 @@ export function view() {
   ${landView()}
   <h2>${t('er.border')} ${hq('enruta.frontera')}</h2>
   ${T.nextBorder ? html`<p>${T.nextBorder.via === 'ferri' ? '⛴' : '🛂'} ${cname(T.nextBorder.from)} → ${cname(T.nextBorder.to)} · ${T.nextBorder.A.name} → ${T.nextBorder.B.name} · ${t('er.border.at', {km: fmt(Math.max(0, kmBefore(R.legs, T.nextBorder.i) - T.km)), done: T.nextBorder.done, n: T.nextBorder.steps.length})} <a href="#fronteras">${t('er.see')}</a></p>` : html`<p class="muted">${t('er.border.none')}</p>`}
+  <h2>${t('ready.title')} ${hq('enruta.listo')}</h2>
+  <div id="ready" aria-live="polite"><p class="small muted">${t('ready.checking')}</p></div>
   ${retView(L)}
   <h2>${t('nav.tab.mantenimiento')} ${hq('enruta.mantenimiento')}</h2>
   ${!V.maint?.tasks?.length || V.maint.odo == null ? html`<p class="muted">${th('er.maint.setup', {link: html`<a href="#mantenimiento">${t('nav.tab.mantenimiento')}</a>`})}</p>`
@@ -203,6 +206,7 @@ let lastTry = 0;
  * y Canadá los avisos oficiales) si tienen más de 1 hora. Un intento cada 5 min como mucho.
  */
 export async function after() {
+  fillReady();
   const M = S.live.wind, A = S.live.alerts;
   if (!navigator.onLine || Date.now() - lastTry < 3e5) return;
   const fresh = M?.points?.length && hoursAgo(M.at) < WIND_STALE, ahead = aheadPoints();
@@ -260,6 +264,19 @@ function place(i) { const P = saved(); P.i = i; P.odo = odoNow()?.odo ?? null; P
 on('change', 'tripLeg', el => place(+el.value));
 /** Por qué no llegó el tiempo: el cupo gratuito agotado (429) no es un fallo y se renueva solo. */
 const wxFail = () => /\b429\b/.test(S.live.net?.meteo?.err || '') ? t('er.wx.limit') : t('er.wx.fail');
+/** Rellena «¿Listo para desconectar?» (los mapas guardados se leen de la caché, sin repintar la pantalla). */
+async function fillReady() {
+  const R = compute(scn()), data = await readyData(R), box = document.getElementById('ready');
+  if (box) box.innerHTML = String(readyList(readyItems(R, data)));
+}
+on('click', 'readyGet', async el => {
+  if (!navigator.onLine) return toast(t('er.wx.needNet'));
+  const sc = scn(), R = compute(sc), W = where(R, saved());
+  el.disabled = true;
+  const fails = await getMissing(R, sc, nextStops(R, W.i), txt => { el.textContent = txt; });
+  toast(fails.length ? t('ready.fail', {list: list(fails.map(k => t(`ready.step.${k}`)))}) : t('ready.done'));
+  return commit();
+});
 on('click', 'meteoGet', async () => {
   if (!navigator.onLine) return toast(t('er.wx.needNet'));
   const R = compute(scn()), W = where(R, saved());
@@ -271,7 +288,7 @@ on('click', 'windGet', async () => {
   toast(await getWind(true) ? t('er.wind.updated') : wxFail());
   return commit();
 });
-on('change', 'tripFuel', el => { const P = saved(); P.fuel = el.value.trim() === '' || isNaN(toNum(el.value)) ? null : toNum(el.value); P.fuelOdo = odoNow()?.odo ?? null; return commit(); });
+on('change', 'tripFuel', el => { const P = saved(); P.fuel = numOrNull(el.value); P.fuelOdo = odoNow()?.odo ?? null; return commit(); });
 on('click', 'tripMove', el => place(Math.max(0, where(compute(scn()), saved()).i + +el.dataset.d)));
 
 on('change', 'retSet', el => { S.ret[el.dataset.k] = el.value.trim(); if (el.dataset.k === 'due') S.ret.sent = null; return commit(); });

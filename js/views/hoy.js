@@ -13,7 +13,7 @@ import {addExpense, payerFields, payerOf} from './gastos.js';
 import {peopleOf} from '../split.js';
 import {calcCard} from '../fxcalc.js';
 import {compress} from '../photos.js';
-import {kpi, options, countryOptions, fullOptions} from '../components.js';
+import {kpi, options, countryOptions, fullOptions, NUM_INPUT} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, fmt, sum, today, toast, here, days, shareText, toNum} from '../util.js';
 import {eur, paid} from '../money.js';
@@ -49,7 +49,7 @@ export function view() {
   <h2>${t('hoy.add')} ${hq('hoy.gasto')}</h2>
   <form id="qf" class="card" data-sub="quick"><button hidden disabled aria-hidden="true"></button>
     <div class="row qamt">
-      <div><label for="q_amt">${t('hoy.amount')}</label><input type="text" inputmode="decimal" autocomplete="off" id="q_amt" required data-in="conv" data-conv="amt"></div>
+      <div><label for="q_amt">${t('hoy.amount')}</label><input ${NUM_INPUT} id="q_amt" required data-in="conv" data-conv="amt"></div>
       <div><label for="q_cur">${t('hoy.cur')}</label><select id="q_cur" data-ch="conv" data-conv="cur">${options(currencies().map(c => [c, c]), cur)}</select></div>
     </div>
     <div class="convline"><span class="small" data-conv="out" aria-live="polite"></span><button type="button" class="sm" data-act="calcFrom">🧮 ${t('hoy.calcBtn')}</button></div>
@@ -61,7 +61,7 @@ export function view() {
     <div id="q_fuel" class="fuelbox" hidden>
       <p class="small">${t('hoy.fuelHint')}</p>
       <div class="row">
-        <div><label for="q_l">${t('hoy.liters')}</label><input type="text" inputmode="decimal" autocomplete="off" id="q_l"></div>
+        <div><label for="q_l">${t('hoy.liters')}</label><input ${NUM_INPUT} id="q_l"></div>
         <div><label for="q_odo">${t('hoy.odo')}</label><input type="number" inputmode="numeric" id="q_odo" placeholder="${day?.odo || prev?.odo || ''}"></div>
         <div><label for="q_full">${t('hoy.full')}</label><select id="q_full">${fullOptions()}</select></div>
         <div><label for="q_ter">${t('hoy.terrain')}</label><select id="q_ter">${options([['', t('hoy.terrain.mix')], ...Object.entries(TERRAINS).filter(([k]) => k !== 'ferry')])}</select></div>
@@ -75,7 +75,7 @@ export function view() {
       <div><label for="q_c">${t('hoy.country')}</label><select id="q_c" data-ch="conv" data-conv="country">${countryOptions(country)}</select></div>
       <div><label for="q_pay">${t('hoy.pay')}</label><select id="q_pay">${options(Object.entries(PAY), last.pay || 'efectivo')}</select></div>
       <div><label for="q_city">${t('hoy.city')}</label><input id="q_city" value="${day?.place?.name || ''}"></div>
-      <div><label for="q_rate">${t('hoy.rate')}</label><input type="text" inputmode="decimal" autocomplete="off" id="q_rate" placeholder="${t('hoy.auto')}" data-in="conv" data-conv="rate"></div>
+      <div><label for="q_rate">${t('hoy.rate')}</label><input ${NUM_INPUT} id="q_rate" placeholder="${t('hoy.auto')}" data-in="conv" data-conv="rate"></div>
     </div>
     <p class="small">${t('hoy.income')}</p>
     <div class="chips">${Object.entries(incomeCats(st, {pick: true})).map(([k, name]) => html`<button class="chip inc" name="cat" value="${k}">＋ ${name}</button>`)}</div>
