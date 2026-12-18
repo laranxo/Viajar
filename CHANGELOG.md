@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.209.0 · 2026-12-18
-- Al cargar una ruta base ya no sale el aviso de que las etapas y los días por país no cuadran: sus días por país se reparten en noches de descanso en las paradas, según tus km al día y tu vehículo, y los días de paso por otros países (al salir de España, por ejemplo) se suman a esos países. Si después llegan los km reales o cambias tus km al día o de vehículo, se vuelven a cuadrar solos; en cuanto cambias tú paradas, noches o días, la ruta es tuya y no se toca. (PR ?)
+- Al cargar una ruta base ya no sale el aviso de que las etapas y los días por país no cuadran: sus días por país se reparten en noches de descanso en las paradas, según tus km al día y tu vehículo, y los días de paso por otros países (al salir de España, por ejemplo) se suman a esos países. Si después llegan los km reales o cambias tus km al día o de vehículo, se vuelven a cuadrar solos; en cuanto cambias tú paradas, noches o días, la ruta es tuya y no se toca. (PR 143)
 
 ## 2.208.0 · 2026-12-18
 - Nuevo «📖 Cuaderno de ruta», en el Panel: el viaje entero en un solo documento (fechas, tu vehículo con sus medidas, mapa, etapas por días con su clima, países y seguridad, fronteras paso a paso, avisos, dinero, papeles y fuentes) para leerlo, imprimirlo o guardarlo en PDF, también sin conexión. (PR 139)
