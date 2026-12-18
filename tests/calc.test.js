@@ -382,7 +382,7 @@ import {docStatus, docWarnings} from '../js/docs.js';
 import {packJournal, mergeJournal, dayFromExpense} from '../js/journal.js';
 import {supplyNeeds, supplyWarnings, waterGaps, isWater, WATER_PP_DAY} from '../js/supplies.js';
 import {safetyWarnings, LEVELS} from '../js/safety.js';
-import {parseCsv, prepare, toEntries, parseDate, parseAmount, readXlsx} from '../js/importer.js';
+import {parseCsv, prepare, toEntries, parseDate, parseAmount, decimalSep, readXlsx} from '../js/importer.js';
 
 test('diario: km por día, resumen por país y gráficos configurables', () => {
   const days = [{date: '2027-01-02', odo: 1300, country: 'MA', place: {kind: 'libre'}}, {date: '2027-01-01', odo: 1000, country: 'MA', place: {kind: 'camping'}}, {date: '2027-01-03', odo: 1500, country: 'MR', place: {kind: 'camping'}}];
@@ -526,6 +526,15 @@ test('importar: CSV de otra app, columnas adivinadas, fechas, importes y pago', 
   assert.equal(parseDate(45415), '2024-05-03', 'número de serie de Excel');
   assert.equal(parseDate('3/25/2025'), '2025-03-25', 'mes/día cuando no cabe duda');
   assert.equal(parseAmount('1,234.56'), 1234.56);
+  // B-11: separador por mayoría de la columna, paréntesis negativos y fechas que no existen
+  assert.equal(decimalSep(['12,50', '1.200', '3,1']), ',');
+  assert.equal(parseAmount('1.200', ','), 1200, 'mil doscientos en una hoja con coma decimal');
+  assert.equal(parseAmount('1,200', '.'), 1200);
+  assert.equal(parseAmount('(25,00)'), -25, 'entre paréntesis es negativo');
+  assert.equal(decimalSep(['10', '20']), null);
+  assert.equal(parseDate('31/04/2026'), null, 'el 31 de abril no existe');
+  assert.equal(parseDate('2026-13-01'), null);
+  assert.equal(parseDate('29/02/2028'), '2028-02-29');
   const own = prepare(parseCsv('2025-01-02;MA;Fez;combustible;50;MAD;10.9;nota;gasto;efectivo'));
   assert.equal(own.rows.length, 1, 'CSV antiguo de la app sin cabecera');
   assert.equal(toEntries(own.rows, own.map, ctx).entries[0].cat, 'combustible');

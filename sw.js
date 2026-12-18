@@ -70,7 +70,7 @@ const H = {
   "js/supplies.js": "c76276f31171",
   "js/convoy.js": "cedef4535f6a",
   "js/safety.js": "57cdf5919964",
-  "js/importer.js": "bc31f78dd390",
+  "js/importer.js": "cc977c4087b9",
   "js/views/papeles.js": "69c1144ebe70",
   "js/views/diario.js": "bde4758be962",
   "js/views/hoy.js": "b828389e5954",
