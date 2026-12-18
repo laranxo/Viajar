@@ -4,7 +4,8 @@
 // Sin DOM: se prueba con node --test.
 import {hasEngine, vtype} from './vehicles.js';
 
-const YE = (c, date) => ({name: 'Comisión Europea, Your Europe: normas de tráfico', url: `https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/${c}/index_en.htm`, date}); // i18n: no (nombre de la fuente y URL)
+const YE = (c, date) => ({name: 'Comisión Europea, Your Europe: normas de tráfico', // i18n: no (nombre de la fuente)
+  url: `https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/${c}/index_en.htm`, date});
 /**
  * Por país: [ciudad, carretera, autopista o vía rápida] en km/h (mph en el Reino Unido) de cada clase: car (turismo y
  * furgoneta de hasta 3,5 t), moto, trailer (con remolque, hasta 3,5 t), heavy (más de 3,5 t; heavy12 más de 12 t si la

@@ -109,8 +109,19 @@ export function fuelGaps(legs, stops) {
   return {along, max};
 }
 
+/* Mientras se pinta una pantalla (view(), síncrono: nada cambia el estado) el mismo escenario e hipótesis se calcula
+   una vez aunque lo pidan varios bloques (A-14). Fuera de ahí (acciones, after()) siempre se calcula de nuevo. */
+let pass = null;
+/** Empieza (true) o acaba (false) el pintado de una pantalla: dentro, compute() recuerda lo ya calculado. */
+export const paintPass = on => { pass = on ? new WeakMap() : null; };
+
 /** Cálculo completo de un escenario con las hipótesis 'opt', 'pro' o 'des'. */
 export function compute(sc, hk = 'pro') {
+  if (!pass) return calc(sc, hk);
+  const m = pass.get(sc) || pass.set(sc, {}).get(sc);
+  return m[hk] ??= calc(sc, hk);
+}
+function calc(sc, hk) {
   startTrace();
   const H = S.settings.hyp[hk] || {fuel: 1, life: 1, km: 1, extra: 0};
   const V = S.vehicle, st = S.settings, occ = +V.occupants || 1, engine = hasEngine(V);
@@ -414,9 +425,9 @@ export function insuranceCost(c, days, st = S.settings) {
 
 /** Cuánto sube el total al subir un 10 % cada variable (escenario y vehículo actuales). */
 export function sensitivity(sc) {
-  const t0 = compute(sc).total, out = [];
+  const t0 = calc(sc, 'pro').total, out = []; // sin la memoria del pintado: cada prueba cambia el vehículo o las hipótesis
   const V = S.vehicle, H = S.settings.hyp.pro;
-  const probe = (lab, apply) => { const undo = apply(); out.push({lab, d: compute(sc).total - t0}); undo(); };
+  const probe = (lab, apply) => { const undo = apply(); out.push({lab, d: calc(sc, 'pro').total - t0}); undo(); };
   const scale = (obj, k) => () => { const v = obj[k]; obj[k] = v * 1.1; return () => { obj[k] = v; }; };
   probe(t('sens.cons'), scale(V, 'cons'));
   probe(t('sens.fuel'), scale(H, 'fuel'));

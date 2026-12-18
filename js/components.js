@@ -2,7 +2,7 @@
 import {html, raw} from './html.js';
 import {t, has, dbText, locale} from './i18n.js';
 import {CATS, DB, S, allPlaces, cname, doubt, save} from './model.js';
-import {on} from './events.js';
+import {on, render} from './events.js';
 import {expenseCats} from './cats.js';
 import {fmt, uid, numOrNull} from './util.js';
 import {eur} from './money.js';
@@ -187,3 +187,16 @@ export function foldNotes(root, min = 140) {
 
 /** Nombre del puerto de montaña de una subida o bajada del relieve (x.pass, de OpenStreetMap), delante de su línea. */
 export const passTag = x => x.pass ? html`<b>⛰ ${x.pass.name}</b>${x.pass.ele ? ` (${fmt(x.pass.ele)} m)` : ''}: ` : '';
+
+/* Listas largas (apuntes de Gastos, días del Diario) de LIST_PAGE en LIST_PAGE: pintar miles de filas a la vez tardaba
+   segundos en un móvil medio (sobre todo la maquetación); los totales siempre cuentan todas (A-14). */
+const LIST_PAGE = 100, listShown = {};
+/** Lista larga key por páginas: {rows} que se pintan ahora (las primeras) y {more}, el botón «Ver N más (quedan M)» o nada. */
+export function paged(key, all) {
+  const n = listShown[key] ||= LIST_PAGE, left = all.length - n;
+  return {rows: all.slice(0, n), more: left > 0
+    ? html`<div class="btns"><button class="sm" data-act="listMore" data-k="${key}">${t('exp.more', {n: Math.min(LIST_PAGE, left), left})}</button></div>` : ''};
+}
+/** Al cambiar de pantalla, las listas largas vuelven a su primera página. */
+export const resetPages = () => { for (const k in listShown) delete listShown[k]; };
+on('click', 'listMore', el => { listShown[el.dataset.k] += LIST_PAGE; render(); });

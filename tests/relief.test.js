@@ -6,7 +6,8 @@ import {fresh, scenario} from './helpers.mjs';
 import {S} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {tileOf, terrarium, TERRAIN, sampleLine, profileStats, reliefEffect, vehicleMass, climbSpeed, legRelief, reliefWarnings, reliefAhead, needsRelief, BIKE_W, stepFor, MAX_POINTS, STEP_KM, BASE_M_KM} from '../js/relief.js';
-import {elevations, updateLegs, ELEVATION_LIMIT, png} from '../js/online.js';
+import {updateLegs} from '../js/online.js';
+import {elevations, ELEVATION_LIMIT, png} from '../js/elevnet.js';
 import {passTag} from '../js/components.js';
 
 /** Perfil sintético: llano 10 km, sube 1.000 m en 10 km (10 %), baja 1.000 m en 12 km. Una altura cada 250 m. */

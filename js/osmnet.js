@@ -1,0 +1,222 @@
+// OpenStreetMap por Overpass: gasolineras de zonas escasas, tiendas y talleres, sitios por la ruta, restricciones
+// (con los nodos de OSRM) y «¿Puedo dormir aquí?» (con PAD-US en EE. UU.).
+import {S, DB, place, save} from './model.js';
+import {legKey, legLine, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
+import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, sitesFresh, BOXES_PER_QUERY, SITE_CORRIDOR, SITES_SOURCE, SITES_FORMAT, routeKey} from './sites.js';
+import {today, sleep} from './util.js';
+import {t} from './i18n.js';
+import {logNet} from './netlog.js';
+import {shopKind, SHOP_LABELS} from './vehicles.js';
+import {brandOf, brandRegex, hasBrand} from './brands.js';
+import {limitsQuery, parseLimits, NODES_PER_QUERY, LIMITS_FORMAT, LIMITS_SOURCE} from './limits.js';
+import {landQuery, parseLand, padusUrl, parsePadus, landVerdict} from './land.js';
+import {net, POLITE_DELAY, OSRM} from './net.js';
+
+/** Overpass trabaja hasta 90 s ([timeout:90] en las consultas): se le da algo más antes de cortar. */
+const OVERPASS_MS = 120000;
+/**
+ * Servidores públicos de Overpass sin clave (wiki de OSM, «Overpass API», consultada el 2026-12-14). overpass-api.de va
+ * el último: pide que las apps no lo usen de diario y a menudo da 502/504. kumi.systems es hoy private.coffee.
+ */
+const OVERPASS = ['https://overpass.private.coffee/api/interpreter', 'https://maps.vk.com/osm/tools/overpass/api/interpreter', 'https://overpass-api.de/api/interpreter'];
+/** Días que vale la descarga de gasolineras de OpenStreetMap en las zonas de suministro escaso. */
+const OSM_FUEL_MAX_DAYS = 30;
+
+const BUSY_WAIT = [0, 8000, 20000]; // esperas antes de cada ronda por los servidores (ms)
+let overpassFirst = 0; // índice en OVERPASS del último servidor que contestó bien
+/**
+ * Consulta a Overpass (el buscador de datos de OpenStreetMap), probando cada servidor público y empezando por el
+ * último que contestó. Si todos fallan (429, 502, 504…), se espera y se da otra ronda. Una respuesta cortada por tiempo
+ * llega con código 200 pero con «remark» de error: no vale, porque faltarían datos.
+ * Devuelve {json} o {error} con el motivo del último fallo (y el servidor).
+ */
+export async function overpass(key, q, waits = BUSY_WAIT) {
+  let error = t('net.noResp');
+  for (const wait of waits) {
+    if (wait) await sleep(wait);
+    for (const url of [...OVERPASS.slice(overpassFirst), ...OVERPASS.slice(0, overpassFirst)]) {
+      const host = new URL(url).host;
+      try {
+        const r = await net(key, url, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}}, OVERPASS_MS); // i18n: no
+        if (!r.ok) { error = `${r.status === 429 ? t('net.busy429') : r.status === 504 ? t('net.busy504') : 'HTTP ' + r.status} (${host})`; continue; }
+        const json = await r.json();
+        if (/error/i.test(json.remark || '')) { error = `${t('net.incomplete')} (${host}): ${json.remark.slice(0, 80)}`; logNet(S.live, key, false, error); continue; }
+        overpassFirst = OVERPASS.indexOf(url);
+        return {json};
+      } catch (e) { error = `${e.message || t('net.noResp')} (${host})`; }
+    }
+  }
+  return {error};
+}
+
+/** Convierte la respuesta de Overpass en gasolineras de la app. */
+export function parseOsmFuel(json, date = today()) {
+  return (json.elements || []).map(e => {
+    const g = e.tags || {}, {lat, lon, url} = osmPoint(e), dz = g['fuel:diesel'];
+    // se guardan con los textos del idioma de ese momento, como los datos que escribe el usuario
+    return {id: `OSM_${e.type}_${e.id}`, name: g.name || g.brand || g.operator || t('osm.station'), country: nearestCountry(lat, lon), lat, lon,
+      diesel: dz === 'yes' ? 'sí' : dz === 'no' ? 'no' : '?', approx: false, source: 'osm', source_name: 'OpenStreetMap', // i18n: no (valor de la base y marca)
+      url, consulted: date, source_type: 'E', status: 'estimado',
+      notes: dz ? '' : t('osm.noDiesel')};
+  }).filter(p => p.lat != null && p.diesel !== 'no');
+}
+
+/** Gasolineras de OpenStreetMap en las zonas de suministro escaso de la ruta (una vez al mes o si cambia la zona). */
+export async function updateOsmFuel(sc) {
+  const pts = sc.legs.flatMap(l => [place(l.a), place(l.b)]).filter(isScarceZone);
+  if (!pts.length) return 0;
+  const pad = 0.3, bbox = [Math.min(...pts.map(p => p.lat)) - pad, Math.min(...pts.map(p => p.lon)) - pad, Math.max(...pts.map(p => p.lat)) + pad, Math.max(...pts.map(p => p.lon)) + pad].map(x => +x.toFixed(2));
+  const key = bbox.join(','), old = S.live.osmFuel;
+  if (old?.key === key && (Date.now() - new Date(old.date)) / 864e5 < OSM_FUEL_MAX_DAYS) return 0;
+  const {json} = await overpass('fuel', `[out:json][timeout:90];nwr["amenity"="fuel"](${key});out center tags;`); // i18n: no (consulta)
+  if (!json) return 0;
+  const points = parseOsmFuel(json);
+  S.live.osmFuel = {key, date: today(), points};
+  return points.length;
+}
+
+/**
+ * Convierte la respuesta de Overpass en talleres y tiendas de recambios (formato de DB.workshops). kind: SHOP_LABELS;
+ * brand: marca del vehículo (brands.brandOf): los que la llevan en el nombre quedan marcados con mark y una nota.
+ */
+export function parseOsmShops(json, country, date = today(), kind = 'camion', brand = null) {
+  return (json.elements || []).map(e => {
+    const g = e.tags || {}, {lat, lon, url} = osmPoint(e);
+    const mark = brand && hasBrand(g, brand) ? brand.name : '';
+    const type = ['car_parts', 'motorcycle', 'tyres'].includes(g.shop) ? 'recambios' : 'taller';
+    const street = [g['addr:street'], g['addr:housenumber']].filter(Boolean).join(' ');
+    return {id: `OSM_${e.type}_${e.id}`, country, city: g['addr:city'] || '', name: g.name || g.brand || g.operator || (type === 'taller' ? t('osm.workshop', {kind: SHOP_LABELS[kind]}) : t('osm.parts')),
+      kind: type, mark, address: street, phone: g.phone || g['contact:phone'] || '', lat, lon, approx: false,
+      notes: [mark ? t('osm.brand', {b: mark}) : '', g.opening_hours ? t('osm.hours', {h: g.opening_hours}) : ''].filter(Boolean).join(' '),
+      source: 'osm', source_name: 'OpenStreetMap', url, consulted: date, source_type: 'E', reliability: 'baja', status: 'estimado'}; // i18n: no (marca)
+  }).filter(w => w.lat != null);
+}
+
+/** Qué se busca en OpenStreetMap según el tipo de taller (shopKind del vehículo). */
+const SHOP_QUERIES = { // i18n: no (consultas de Overpass)
+  camion: 'nwr(area.a)["shop"="truck_repair"];nwr(area.a)["shop"="truck"];' + // i18n: no
+    'nwr(area.a)["shop"="car_parts"]["name"~"truck|camion|poids|kamion|tır|φορτηγ|شاحن",i];', // i18n: no
+  coche: 'nwr(area.a)["shop"="car_repair"];nwr(area.a)["shop"="car_parts"];nwr(area.a)["shop"="tyres"];', // i18n: no
+  moto: 'nwr(area.a)["shop"="motorcycle_repair"];nwr(area.a)["shop"="motorcycle"];', // i18n: no
+  bici: 'nwr(area.a)["shop"="bicycle"];nwr(area.a)["service:bicycle:repair"="yes"];' // i18n: no
+};
+/** Concesionarios, talleres y tiendas que llevan la marca del vehículo en el nombre (brands.brandRegex), en el área a. */
+export const brandQuery = b => { const re = brandRegex(b); return re ? `nwr(area.a)["shop"][~"^(name|brand|operator)$"~"${re}",i];` : ''; }; // i18n: no
+/**
+ * Talleres y tiendas de recambios para el vehículo activo (de camión, coche, moto o bici) en OpenStreetMap, en un país,
+ * más los concesionarios y talleres de su marca. Se guardan con el tipo y la marca para no mezclar búsquedas.
+ */
+export async function updateOsmShops(country) {
+  const kind = shopKind(S.vehicle), brand = brandOf(S.vehicle, DB.brands);
+  const q = `[out:json][timeout:120];area["ISO3166-1"="${country}"][admin_level=2]->.a;(${SHOP_QUERIES[kind]}${brandQuery(brand)});out center tags 400;`; // i18n: no
+  const {json} = await overpass('shops', q);
+  if (!json) return null;
+  const items = parseOsmShops(json, country, today(), kind, brand);
+  (S.live.osmShops ||= {})[country] = {date: today(), items, kind, brand: brand?.id || ''};
+  return items.length;
+}
+
+let sitesRun = null;
+/** Progreso de la descarga en marcha ({i, total}) o null, para enseñarlo en pantalla. */
+export const sitesProgress = {now: null, listeners: new Set()};
+/**
+ * Sitios útiles (pernocta, agua, vaciado…) a menos de SITE_CORRIDOR km de la ruta del escenario, de OpenStreetMap.
+ * Se piden por partes y cada parte se guarda en S.live.osmSites al llegar: si una falla, lo descargado se queda
+ * (sirve sin conexión) y la próxima vez se sigue desde ahí. Sin force, solo si cambió la ruta, quedó a medias
+ * o pasaron SITE_MAX_DAYS. Si ya hay una descarga en marcha (p. ej. la de al abrir la app), se espera a esa.
+ * Devuelve {n, error}: sitios guardados y, si no se completó, el motivo.
+ */
+export function updateOsmSites(sc, opts = {}) {
+  return (sitesRun ??= fetchSites(sc, opts).finally(() => { sitesRun = null; sitesProgress.now = null; }));
+}
+async function fetchSites(sc, {force = false} = {}) {
+  const legs = sc?.legs.filter(l => l.terrain !== 'ferry') || [];
+  if (!legs.length) return {n: 0};
+  const cats = S.settings.siteCats || [], key = sitesKey(sc.legs, S.live.osrm, cats), old = S.live.osmSites;
+  const fresh = sitesFresh(old, sc.legs, S.live.osrm, cats);
+  if (!force && fresh && !old.partial) return {n: 0};
+  const boxes = routeBoxes(legs.map(legLine).filter(l => l.length)), total = Math.ceil(boxes.length / BOXES_PER_QUERY);
+  // se sigue una descarga a medias de esta misma ruta; si no, se empieza de cero (lo de antes se conserva hasta que llegue algo)
+  const resume = old?.key === key && old.fmt === SITES_FORMAT && old.partial && old.total === total;
+  let part = resume ? old.next : 0, items = resume ? old.items : null;
+  const prog = i => { sitesProgress.now = {i, total}; sitesProgress.listeners.forEach(f => f()); };
+  for (; part < total; part++) {
+    if (part) await sleep(POLITE_DELAY);
+    prog(part + 1);
+    const {json, error} = await overpass('sites', sitesQuery(boxes.slice(part * BOXES_PER_QUERY, (part + 1) * BOXES_PER_QUERY), cats));
+    if (!json) {
+      if (items) S.live.osmSites = {...S.live.osmSites, partial: true, next: part, total, error};
+      return {n: items?.length || 0, error};
+    }
+    // los rectángulos cogen de más: se queda lo que está de verdad a menos de SITE_CORRIDOR km de algún tramo
+    const found = parseOsmSites(json), near = new Set(legs.flatMap(l => pointsAlongLeg(l, found, SITE_CORRIDOR).map(x => x.p.id)));
+    const map = new Map((items || []).map(s => [s.id, s]));
+    found.forEach(s => { if (near.has(s.id)) map.set(s.id, s); });
+    items = [...map.values()];
+    S.live.osmSites = {key, fmt: SITES_FORMAT, date: today(), ...SITES_SOURCE, items, partial: part + 1 < total, next: part + 1, total};
+    await save(); // cada parte queda guardada aunque se cierre la app
+  }
+  return {n: items.length};
+}
+
+/** Nodos de OpenStreetMap por los que pasa la ruta de a a b según OSRM (annotations=nodes), en orden. */
+async function osrmNodes(a, b) {
+  const r = await net('limits', `${OSRM}${a.lon},${a.lat};${b.lon},${b.lat}?overview=false&annotations=nodes`);
+  // sin carretera, OSRM contesta 400 con NoRoute o NoSegment: no es un fallo, es un tramo que no se puede comprobar
+  if (r.status === 400 && ['NoRoute', 'NoSegment'].includes((await r.json().catch(() => ({}))).code)) return []; // i18n: no (códigos de OSRM)
+  if (!r.ok) throw new Error('OSRM ' + r.status); // i18n: no (marca)
+  return (await r.json()).routes?.[0]?.legs?.flatMap(l => l.annotation?.nodes || []) || [];
+}
+/** Progreso de la comprobación de restricciones en marcha ({i, total}) o null. */
+export const limitsProgress = {now: null, listeners: new Set()};
+let limitsRun = null;
+/**
+ * Comprueba las restricciones de la ruta (js/limits.js): por cada tramo, los nodos de OSRM y las vías con restricción
+ * de Overpass. Cada tramo queda guardado al llegar; si se corta, la siguiente vez sigue por donde iba.
+ * Devuelve {n (vías con alguna restricción), error}.
+ */
+export function updateLimits(sc) {
+  return (limitsRun ??= fetchLimits(sc).finally(() => { limitsRun = null; limitsProgress.now = null; limitsProgress.listeners.forEach(f => f()); }));
+}
+async function fetchLimits(sc) {
+  const legs = sc?.legs.filter(l => l.terrain !== 'ferry' && place(l.a) && place(l.b)) || [];
+  const key = routeKey(sc?.legs || [], S.live.osrm), old = S.live.limits;
+  const keep = old?.key === key && old.fmt === LIMITS_FORMAT ? old.legs : {};
+  S.live.limits = {key, fmt: LIMITS_FORMAT, date: today(), ...LIMITS_SOURCE, legs: keep, total: legs.length, noRoad: []};
+  const todo = legs.filter(l => !keep[legKey(l)]);
+  for (const [i, l] of todo.entries()) {
+    limitsProgress.now = {i: legs.length - todo.length + i + 1, total: legs.length}; limitsProgress.listeners.forEach(f => f());
+    if (i) await sleep(POLITE_DELAY);
+    let ids;
+    try { ids = await osrmNodes(place(l.a), place(l.b)); } catch (e) { return {n: countLimits(), error: e.message}; }
+    // sin carretera (pista, desierto): sin comprobar, no «nada prohibido» (B-05); se vuelve a intentar la próxima vez
+    if (!ids.length) { S.live.limits.noRoad.push(legKey(l)); await save(); continue; }
+    const ways = new Map();
+    for (let k = 0; k < ids.length; k += NODES_PER_QUERY - 1) { // con un nodo de solape: no se pierde la vía entre dos trozos
+      const {json, error} = await overpass('limits', limitsQuery(ids.slice(k, k + NODES_PER_QUERY)));
+      if (!json) return {n: countLimits(), error};
+      parseLimits(json, ids).forEach(w => ways.set(w.id, w));
+    }
+    S.live.limits.legs[legKey(l)] = [...ways.values()].sort((a, b) => a.at - b.at);
+    await save();
+  }
+  return {n: countLimits()};
+}
+const countLimits = () => Object.values(S.live.limits?.legs || {}).reduce((n, w) => n + w.length, 0);
+
+/**
+ * «¿Puedo dormir aquí?» para un punto: zonas de OpenStreetMap (todos los países) y, en EE. UU., de PAD-US, a la vez.
+ * Guarda el último resultado en S.live.land para verlo sin conexión. Devuelve {error, land}: land es null si no llegó
+ * ninguna de las dos; error, lo que falló (con land, OSM falló y solo llegó PAD-US).
+ */
+export async function updateLand(p) {
+  const us = nearestCountry(p.lat, p.lon) === 'US';
+  const [o, pd] = await Promise.all([overpass('land', landQuery(p), [0, 8000]),
+    us ? net('padus', padusUrl(p)).then(r => r.ok ? r.json() : null).catch(() => null) : null]);
+  const padus = pd && !pd.error ? parsePadus(pd) : null;
+  if (!o.json && !padus) return {error: o.error, land: null};
+  S.live.land = {at: new Date().toISOString(), lat: +p.lat, lon: +p.lon, name: p.name || '', us, padus: !!padus, osm: !!o.json,
+    ...landVerdict(o.json ? parseLand(o.json) : [], padus || [])};
+  await save();
+  return {error: o.json ? '' : o.error, land: S.live.land};
+}

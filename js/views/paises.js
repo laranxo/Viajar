@@ -3,7 +3,7 @@ import {html, th} from '../html.js';
 import {t, labels, has, dbText} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
-import {S, DB, datum, cname, ccur, place, allPlaces, isHome, baseValue, doubt, schengenSince} from '../model.js';
+import {S, DB, datum, cname, ccur, place, allPlaces, isHome, baseValue, doubt, schengenSince, logDbChange} from '../model.js';
 import {movePlace} from '../geo.js';
 import {badge, link, field, readFields, placeOptions, options, doubtNote, aboutData, rel} from '../components.js';
 import {feedbackBtn} from '../feedback.js';
@@ -174,7 +174,7 @@ on('click', 'ovSave', el => {
   const r = row(el, 'data-id'), id = r.dataset.id, {value, note} = readFields(r);
   if (value === '') return toast(t('pc.ov.empty'));
   S.overrides[id] = {value: parseValue(value), note, date: today()};
-  S.dbHistory.push({id, date: today(), from: baseValue(id), to: S.overrides[id].value});
+  logDbChange({id, date: today(), from: baseValue(id), to: S.overrides[id].value});
   return commit();
 });
 on('click', 'ovReset', el => { delete S.overrides[row(el, 'data-id').dataset.id]; return commit(); });

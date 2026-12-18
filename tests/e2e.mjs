@@ -552,6 +552,42 @@ try {
     assert.match(await page.textContent('main'), /755 XOF/);
   });
 
+  await ok('corregir un dato en Países: se usa el tuyo, queda en el histórico y «Volver al de la base» lo quita (5.11)', async () => {
+    await go('paises');
+    const r = page.locator('main [data-act=ovSave]').first().locator('xpath=..');
+    const id = await r.getAttribute('data-id');
+    await r.evaluate(el => { el.closest('details').open = true; });
+    await r.locator('[data-k=value]').fill('123'); await r.locator('[data-k=note]').fill('lo pagué yo');
+    await r.locator('[data-act=ovSave]').click(); await page.waitForTimeout(300);
+    const st = await page.evaluate(async id => { const {S} = await import('./js/model.js'); return {ov: S.overrides[id], h: S.dbHistory.at(-1)}; }, id);
+    assert.equal(st.ov.value, 123); assert.equal(st.ov.note, 'lo pagué yo');
+    assert.equal(st.h.id, id, 'queda en el histórico de cambios');
+    await page.locator(`main [data-id="${id}"] [data-act=ovReset]`).evaluate(b => b.click()); await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(async id => (await import('./js/model.js')).S.overrides[id], id), undefined);
+  });
+
+  await ok('borrar escenario (con confirmación, nunca el último) y borrar un diario con sus días (5.11)', async () => {
+    await go('escenarios');
+    const n0 = await page.evaluate(async () => (await import('./js/model.js')).S.scenarios.length);
+    await page.click('[data-act=scnDup]'); await page.waitForTimeout(300);
+    const dup = await page.evaluate(async () => { const {S} = await import('./js/model.js'); return {n: S.scenarios.length, id: S.scenarios.at(-1).id}; });
+    assert.equal(dup.n, n0 + 1);
+    await go('escenarios');
+    const del = page.locator(`[data-act=scnDel][data-id="${dup.id}"]`);
+    await del.click(); assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.scenarios.length), n0 + 1, 'el primer toque solo pide confirmar');
+    await del.click(); await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(async id => (await import('./js/model.js')).S.scenarios.some(s => s.id === id), dup.id), false);
+    // diario: uno nuevo con un día, se borra con sus días y vuelve al primero
+    await go('diario');
+    await page.click('[data-act=jNew]'); await page.fill('#j_name', 'Diario E2E'); await page.click('[data-sub=jAdd] button.pri'); await page.waitForTimeout(300);
+    const jid = await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.days.push({id: 'jdE2E', journal: S.journalId, date: '2031-05-01', country: 'ES'}); return S.journalId; });
+    page.once('dialog', d => d.accept());
+    await page.click('[data-act=jDel]'); await page.waitForTimeout(300);
+    const after = await page.evaluate(async () => { const {S} = await import('./js/model.js'); return {j: S.journalId, has: S.journals.length, day: S.days.some(d => d.id === 'jdE2E')}; });
+    assert.notEqual(after.j, jid); assert.equal(after.day, false, 'sus días se van con él');
+    assert.ok(after.has >= 1);
+  });
+
   await ok('Países agrupados por región: Turquía con aviso de antigüedad, HGS y MAEC; Reino Unido por la izquierda y con ETA; tasa suiza de pesados', async () => {
     await go('paises');
     const groups = await page.$$eval('select[data-ch=country] optgroup', g => g.map(x => x.label));
@@ -840,9 +876,22 @@ try {
     const rows = () => page.locator('[data-act=expDel]').count(), total = await page.evaluate(async () => (await import('./js/journal.js')).entriesOf((await import('./js/model.js')).journal().id).length);
     assert.equal(await rows(), 100);
     assert.match(await page.textContent('main'), new RegExp(`Apuntes \\(${total}\\)`), 'el título cuenta todos');
-    await page.click('[data-act=expMore]'); await page.waitForTimeout(300);
+    await page.click('[data-act=listMore]'); await page.waitForTimeout(300);
     assert.equal(await rows(), 200);
     await page.evaluate(async ids => { const m = await import('./js/model.js'); m.S.expenses = m.S.expenses.filter(e => !ids.includes(e.id)); await m.save(); }, ids);
+  });
+
+  await ok('diario: con muchos días pinta los 100 más recientes y «Ver más» el resto (A-14)', async () => {
+    await page.evaluate(async () => {
+      const {S, journal} = await import('./js/model.js'), j = journal().id;
+      for (let i = 0; i < 150; i++) S.days.push({id: 'pd' + i, journal: j, date: new Date(Date.UTC(2031, 0, 1 + i)).toISOString().slice(0, 10), country: 'ES'});
+    });
+    await go('panel'); await go('diario');
+    const rows = () => page.locator('[data-act=dayDel]').count(), all = await page.evaluate(async () => (await import('./js/journal.js')).daysOf((await import('./js/model.js')).journal().id).length);
+    assert.equal(await rows(), 100);
+    await page.click('[data-act=listMore][data-k=days]'); await page.waitForTimeout(300);
+    assert.equal(await rows(), all);
+    await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.days = m.S.days.filter(d => !d.id.startsWith('pd')); await m.save(); });
   });
 
   await ok('mantenimiento: cada campo de las tareas tiene su etiqueta', async () => {
@@ -1279,7 +1328,7 @@ try {
     failAfter = 1;
     await go('mapa');
     // lo que hace la actualización al abrir con conexión (updateAll), sin depender de cuándo acabe la que empezó otra prueba al volver la red
-    await page.evaluate(async () => { const [{updateOsmSites}, {scn}, {render}] = await Promise.all(['online', 'model', 'events'].map(m => import(`./js/${m}.js`))); updateOsmSites(scn()).then(render); });
+    await page.evaluate(async () => { const [{updateOsmSites}, {scn}, {render}] = await Promise.all(['osmnet', 'model', 'events'].map(m => import(`./js/${m}.js`))); updateOsmSites(scn()).then(render); });
     assert.match(await page.textContent('main'), /Sitios útiles en la ruta/);
     await page.waitForSelector('[data-act=sitesGet]:has-text("Seguir descargando")', {timeout: 60000});
     assert.match(await page.textContent('main'), /Descarga a medias: 1 de \d+ partes \(OpenStreetMap: /);
@@ -2166,7 +2215,7 @@ try {
     const before = await page.evaluate(async () => { const M = await import('./js/model.js'), sc = M.scn(); const old = structuredClone(sc.legs);
       sc.legs = [{a: 'RAK', b: 'OZZ', terrain: 'montana', km: null, toll: null, ferryEur: null}]; delete M.S.live.osrm['RAK>OZZ']; delete M.S.live.osrm['OZZ>RAK']; return old; });
     // las descargas de alturas de las pruebas anteriores (sin red) cuentan para el límite por minuto: aquí no se espera
-    await page.evaluate(async () => { (await import('./js/online.js')).ELEVATION_LIMIT.perMin = 1e6; });
+    await page.evaluate(async () => { (await import('./js/elevnet.js')).ELEVATION_LIMIT.perMin = 1e6; });
     await go('ruta');
     assert.match(await page.textContent('main'), /Aún no hay perfil de altura/);
     // el botón va encima de las paradas, con la cuenta, para no tener que bajar al final con muchas
@@ -2200,7 +2249,7 @@ try {
         const u = new Uint8Array(await (await c.convertToBlob({type: 'image/png'})).arrayBuffer()); let s = ''; u.forEach(b => { s += String.fromCharCode(b); }); return btoa(s); });
       return r.fulfill({contentType: 'image/png', body: Buffer.from(b64, 'base64'), headers: {'Access-Control-Allow-Origin': '*'}});
     });
-    const res = await page.evaluate(async () => (await import('./js/online.js')).elevations([{lat: 12.5, lon: 40.1}, {lat: 12.501, lon: 40.1}]));
+    const res = await page.evaluate(async () => (await import('./js/elevnet.js')).elevations([{lat: 12.5, lon: 40.1}, {lat: 12.501, lon: 40.1}]));
     assert.deepEqual(res, {z: [700, 700], src: 'terrain'}); assert.equal(metered, 0);
     await page.unroute('https://api.open-meteo.com/v1/elevation**'); await page.unroute('https://s3.amazonaws.com/elevation-tiles-prod/**');
   });

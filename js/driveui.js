@@ -151,7 +151,8 @@ function siteCell(C, cat, label) {
 const units = s => imperial(S.settings) ? toImperial(s) : s;
 const fresh = () => fix && Date.now() - fix.at < FIX_MIN * 6e4;
 const gpsSpeed = () => units(fresh() && fix.speed != null ? `${fmt(fix.speed)} km/h` : '— km/h'); // i18n: no (unidad)
-const gpsLine = () => !fresh() ? t('drv.gps.wait') : [fix.heading != null && fix.speed > 3 ? `🧭 ${compass(fix.heading)}` : '', fix.alt != null ? units(`⛰ ${fmt(fix.alt)} m`) : ''].filter(Boolean).join(' · ') || t('drv.gps.ok');
+const gpsLine = () => !fresh() ? t('drv.gps.wait') : [fix.heading != null && fix.speed > 3 ? `🧭 ${compass(fix.heading)}` : '',
+  fix.alt != null ? units(`⛰ ${fmt(fix.alt)} m`) : ''].filter(Boolean).join(' · ') || t('drv.gps.ok');
 /** Con cada lectura del GPS, solo se cambian la velocidad y su línea (sin repintar toda la pantalla). */
 function paintGps() {
   const a = document.getElementById('drv-spd'), b = document.getElementById('drv-gps');
@@ -167,9 +168,11 @@ export function driveView(C) {
   const ids = shownItems();
   if (ids.includes('speed')) startGps(paintGps, paintGps); // también cada poco: sin lecturas (túnel) pasa a «—»
   return html`<section class="drive" aria-label="${t('er.drive')}">
-  <div class="drive-top"><span class="small">${awake() ? t('er.drive.awake') : t('er.drive.sleep')}</span><button data-act="driveSet" aria-label="${t('drv.set.title')}">⚙</button><button class="pri" data-act="driveOff">✕ ${t('er.drive.exit')}</button></div>
+  <div class="drive-top"><span class="small">${awake() ? t('er.drive.awake') : t('er.drive.sleep')}</span>
+    <button data-act="driveSet" aria-label="${t('drv.set.title')}">⚙</button><button class="pri" data-act="driveOff">✕ ${t('er.drive.exit')}</button></div>
   ${ids.map(id => ITEMS[id](C))}
-  <div class="drive-btns"><button data-act="tripMove" data-d="-1" ${C.i ? '' : 'disabled'}>◀ ${t('er.prev')}</button><button class="pri" data-act="tripMove" data-d="1" ${C.i < C.R.legs.length - 1 ? '' : 'disabled'}>${t('er.arrived')} ▶</button></div>
+  <div class="drive-btns"><button data-act="tripMove" data-d="-1" ${C.i ? '' : 'disabled'}>◀ ${t('er.prev')}</button>
+    <button class="pri" data-act="tripMove" data-d="1" ${C.i < C.R.legs.length - 1 ? '' : 'disabled'}>${t('er.arrived')} ▶</button></div>
   </section>`;
 }
 

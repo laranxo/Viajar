@@ -100,7 +100,11 @@ aquí** en su grupo.
 
 | Módulo | Qué hace |
 |---|---|
-| `js/online.js` | Todo lo que necesita conexión: divisas, km (OSRM/ORS), alturas, Overpass, Nominatim, tiempo, avisos y `updateAll()`. |
+| `js/online.js` | Divisas, km (OSRM/ORS), ruta recorrida, Nominatim, `updateAll()` y la comprobación de conexiones. |
+| `js/net.js` | Lo común a las conexiones: `net()` (anotada en el registro), `POLITE_DELAY` y OSRM. |
+| `js/elevnet.js` | Alturas por la red: teselas Terrarium y Open-Meteo, al ritmo que piden. |
+| `js/osmnet.js` | Overpass: gasolineras, tiendas y talleres, sitios por la ruta, restricciones y «¿Puedo dormir aquí?». |
+| `js/weathernet.js` | Tiempo, viento, polvo y avisos oficiales (Open-Meteo, NWS, Environment Canada, NIFC, EFFIS). |
 | `js/basemap.js` | Mapa propio y relieve en PMTiles desde Hugging Face, por rangos o descargados. |
 | `js/offline.js` | Paquetes de carreteras y poblaciones por zona (Natural Earth). |
 | `js/mapsvg.js` | Mapa esquemático en SVG que funciona sin conexión. |

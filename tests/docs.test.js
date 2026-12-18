@@ -57,3 +57,11 @@ test('cada función exportada de js/ lleva encima un comentario que dice qué ha
   }
   assert.deepEqual(missing, [], 'añade /** … */ encima de estas funciones');
 });
+
+// Líneas de más de LINE_MAX caracteres en js/: no se añaden más (A-23). Había LONG_LINES; al partir alguna, bájalo.
+const LINE_MAX = 200, LONG_LINES = 297;
+test(`no hay más líneas de ${LINE_MAX} caracteres en js/ que las que ya había`, () => {
+  const long = [...list('js/', '.js'), ...list('js/views/', '.js')]
+    .flatMap(f => read(f).split('\n').map((l, i) => [...l].length > LINE_MAX ? `${f}:${i + 1}` : null).filter(Boolean));
+  assert.ok(long.length <= LONG_LINES, `${long.length} líneas largas (máximo ${LONG_LINES}): parte las nuevas en varias líneas`);
+});

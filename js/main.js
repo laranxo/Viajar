@@ -1,5 +1,6 @@
 // Arranque, navegación por pestañas (#hash) y despacho de eventos.
 import {S, DB, loadState, loadDB, save, ensureScenario, stopSaving, optIn} from './model.js';
+import {paintPass} from './calc.js';
 import {claimWindow} from './onewin.js';
 import {adoptBase, fitAll} from './fitdays.js';
 import {loadProfiles, prunePhotos} from './profiles.js';
@@ -9,7 +10,7 @@ import {$, toast, shortName, esc} from './util.js';
 import {drawNav, autoHideHeader, goTo} from './nav.js';
 import {hiddenTabs, hiddenNote, hideBlocks} from './menu.js';
 import {initScrollNav} from './scrollnav.js';
-import {foldNotes} from './components.js';
+import {foldNotes, resetPages} from './components.js';
 import {glueHelp} from './helpitems.js';
 import {foldBlocks, initFold, openForPrint} from './fold.js';
 import {maxify} from './maxi.js';
@@ -65,7 +66,7 @@ const shown = name => { const off = hiddenTabs(); return Object.fromEntries(Obje
 function draw() {
   const name = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'panel';
   const v = VIEWS[name], changed = current !== v;
-  if (current && changed) current.leave?.();
+  if (current && changed) { current.leave?.(); resetPages(); }
   current = v;
   drawNav(name, shown(name));
   $('#scnSel').innerHTML = S.scenarios.map(s => `<option value="${esc(s.id)}" ${s.id === S.active ? 'selected' : ''}></option>`).join(''); // el id llega de copias y envíos: escapado
@@ -75,7 +76,9 @@ function draw() {
   const first = String(notice(name) || welcome(name)); // de una en una, para que el plan se vea (C-18): primero el aviso, luego la bienvenida y luego la del contador
   // al repintar la misma pantalla, las fichas abiertas (<details id>) siguen abiertas: escribir en una no la cierra
   const keep = changed ? [] : [...document.querySelectorAll('#main details[open][id]')].map(d => d.id); // i18n: no (selector)
-  $('#main').innerHTML = localizeHtml(first + String(first || tourActive() ? '' : ajustes.statsNote(name)) + String(hiddenNote(name)) + String(v.view()), S.settings); // millas, galones… si se eligen
+  paintPass(true);
+  try { $('#main').innerHTML = localizeHtml(first + String(first || tourActive() ? '' : ajustes.statsNote(name)) + String(hiddenNote(name)) + String(v.view()), S.settings); } // millas, galones… si se eligen
+  finally { paintPass(false); }
   foldNotes($('#main'));
   glueHelp($('#main')); // después de plegar las notas: el «?» ya está en su sitio
   hideBlocks($('#main'), name); // después de plegar las notas: pliegue y nota son un solo elemento

@@ -2677,7 +2677,7 @@
   "hq.diario.paises.use": "Comparez-le avec le budget par pays.",
   "hq.diario.dias.t": "Jours",
   "hq.diario.dias.what": "Les jours enregistrés : km du jour (compteur d’aujourd’hui − celui du dernier jour noté), compteur, pays, nuit et note.",
-  "hq.diario.dias.use": "Les jours se notent dans Aujourd’hui. ✎ ouvre Aujourd’hui à cette date pour le corriger ; ✕ supprime le jour. 📍 ouvre la position dans votre appli de cartes.",
+  "hq.diario.dias.use": "- Les jours se notent dans Aujourd’hui.\n- ✎ ouvre Aujourd’hui à cette date pour le corriger ; ✕ supprime le jour.\n- 📍 ouvre la position dans votre appli de cartes.\n- Avec beaucoup de jours, les 100 plus récents s’affichent : « Voir de plus » montre les suivants.",
   "hq.diario.recorrida.t": "Trajet parcouru",
   "hq.diario.recorrida.what": "Relie dans l’ordre les positions enregistrées (📍 des dépenses et des nuits) et, avec une connexion, les trace par la route avec OSRM. Compare leurs km avec le compteur et signale s’ils ne concordent pas.",
   "hq.diario.recorrida.use": "- « Tracer par la route », sous le titre, trace ce qui manque (à l’ouverture en ligne, jusqu’à 30 étapes sont tracées automatiquement si vous activez « Tracer mon parcours réel par la route » dans Réglages › Confidentialité).\n- « Voir sur la carte » l’affiche dans le calque « Trajet parcouru ».\n- « 📥 Importer une trace (GPX) » reprend ce que vous avez enregistré avec OsmAnd, Organic Maps, Wikiloc ou une autre appli (une appli web ne peut pas enregistrer écran éteint) : km au total, par jour et par pays, et la ligne dans le calque « Trajet parcouru ».\n- Elle reste dans ce carnet et va dans la sauvegarde.",

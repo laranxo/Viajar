@@ -4,7 +4,7 @@ import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, journal, jName, cname, save} from '../model.js';
-import {kpi, options, chart, actionBar} from '../components.js';
+import {kpi, options, chart, actionBar, paged} from '../components.js';
 import {openDay} from './hoy.js';
 import {on, commit, render} from '../events.js';
 import {allowPro} from '../apoyoui.js';
@@ -27,7 +27,7 @@ let newName = false;
 
 /** Pinta Diario: diario activo, cifras, gráficos, países, días, ruta recorrida, exportar y compartir. */
 export function view() {
-  const J = journal(), E = entriesOf(J.id), D = daysOf(J.id), M = summary(E, D), st = S.settings;
+  const J = journal(), E = entriesOf(J.id), D = daysOf(J.id), M = summary(E, D), st = S.settings, pg = paged('days', daysWithKm(D).reverse());
   const charts = st.charts ??= defaultCharts();
   return html`<h1>${t('nav.tab.diario')} <span class="small muted">· ${jName(J)}</span></h1>
   <div class="card mgrid">
@@ -59,9 +59,9 @@ export function view() {
   <h2>${t('j.days', {n: D.length})} ${hq('diario.dias')}</h2>
   <div class="btns"><a class="btn sm pri" href="#hoy" data-act="dayEdit" data-date="${today()}">${t('j.today')}</a>${screenOn('libro') ? html`<a class="btn sm" href="#libro">📕 ${t('nav.tab.libro')}</a>` : ''}</div>
   ${D.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th class="n">${t('j.th.kmDay')}</th><th class="n">${t('j.th.odo')}</th><th>${t('hoy.country')}</th><th>${t('track.night')}</th><th>${t('j.th.note')}</th></tr></thead><tbody>
-  ${daysWithKm(D).reverse().map(d => html`<tr><td><span class="tt">${fdate(d.date, 'num')}</span><a class="btn sm" href="#hoy" data-act="dayEdit" data-date="${d.date}" aria-label="${t('j.fixDay', {date: fdate(d.date, 'num')})}">✎</a><button class="sm" data-act="dayDel" data-id="${d.id}" aria-label="${t('j.delDay')}">✕</button></td><td class="n">${d.km != null ? fmt(d.km) : '—'}</td><td class="n">${d.odo ? fmt(d.odo) : '—'}</td><td>${cname(d.country)}</td>
+  ${pg.rows.map(d => html`<tr><td><span class="tt">${fdate(d.date, 'num')}</span><a class="btn sm" href="#hoy" data-act="dayEdit" data-date="${d.date}" aria-label="${t('j.fixDay', {date: fdate(d.date, 'num')})}">✎</a><button class="sm" data-act="dayDel" data-id="${d.id}" aria-label="${t('j.delDay')}">✕</button></td><td class="n">${d.km != null ? fmt(d.km) : '—'}</td><td class="n">${d.odo ? fmt(d.odo) : '—'}</td><td>${cname(d.country)}</td>
     <td>${nightLabel(d.place)}${d.place?.lat != null ? html` <a href="${geoUrl(d.place)}">📍</a>` : ''}</td><td class="wide">${d.photos?.length ? html`<a href="#hoy" data-act="dayEdit" data-date="${d.date}" aria-label="${t('j.photos', {n: d.photos.length})}">📷${d.photos.length}</a> ` : ''}${d.notes || ''}</td></tr>`)}
-  </tbody></table></div>` : html`<p class="small muted">${t('j.days.none')}</p>`}
+  </tbody></table></div>${pg.more}` : html`<p class="small muted">${t('j.days.none')}</p>`}
 
   ${trackCard(E, D)}
 

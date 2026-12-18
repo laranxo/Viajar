@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S, doubt, place} from '../js/model.js';
-import {simulateFuel, compute, MIN_REFUEL_L, ferryPrice, insuranceCost, parkPass} from '../js/calc.js';
+import {simulateFuel, compute, paintPass, MIN_REFUEL_L, ferryPrice, insuranceCost, parkPass} from '../js/calc.js';
 import {legKm} from '../js/geo.js';
 
 const db = JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url)));
@@ -68,6 +68,17 @@ test('todas las rutas base: presupuesto coherente y sin NaN', () => {
     assert.ok(o.total <= p.total + 1e-6 && p.total <= d.total + 1e-6, `${route.name}: optimista ≤ probable ≤ desfavorable`);
     assert.ok(p.fuelCompare.savingPct >= -1e-9, `${route.name}: el ahorro no puede ser negativo`);
   }
+});
+
+test('al pintar una pantalla el mismo escenario se calcula una vez; fuera, siempre de nuevo (A-14)', () => {
+  const sc = newScenario(DB.routes.at(-1));
+  assert.notEqual(compute(sc), compute(sc), 'fuera del pintado no recuerda');
+  paintPass(true);
+  try {
+    assert.equal(compute(sc), compute(sc));
+    assert.notEqual(compute(sc, 'opt'), compute(sc), 'cada hipótesis aparte');
+  } finally { paintPass(false); }
+  assert.notEqual(compute(sc), compute(sc));
 });
 
 test('el consumo del vehículo cambia el coste de combustible', () => {
@@ -151,7 +162,7 @@ test('seguro: por periodos y gratis si la Carta Verde cubre el país', () => {
 });
 
 test('gasolineras de OSM: gasóleo sí/no/desconocido', async () => {
-  const {parseOsmFuel} = await import('../js/online.js');
+  const {parseOsmFuel} = await import('../js/osmnet.js');
   const pts = parseOsmFuel({elements: [
     {type: 'node', id: 1, lat: 20, lon: -16, tags: {name: 'A', 'fuel:diesel': 'yes'}},
     {type: 'way', id: 2, center: {lat: 21, lon: -16}, tags: {}},
@@ -669,7 +680,7 @@ test('datos: comida, camping, seguro fronterizo y Iveco sin huecos en los 22 pa�
 });
 
 test('talleres de OpenStreetMap: tipo, marca del vehículo y enlace', async () => {
-  const {parseOsmShops, brandQuery} = await import('../js/online.js');
+  const {parseOsmShops, brandQuery} = await import('../js/osmnet.js');
   const {brandOf} = await import('../js/brands.js');
   const json = {elements: [
     {type: 'node', id: 1, lat: 33, lon: -7, tags: {name: 'Garage Iveco Atlas', shop: 'truck_repair', phone: '+212 5'}},
@@ -888,4 +899,20 @@ test('el aviso de salir con poco no culpa a la salida si ya se repostó antes de
   const r = simulateFuel(legs([100, 600]), [st(1), null], 500, 50, 300, 'opt');
   assert.ok(r.refuels.length && r.low.length, 'llena al salir y aun así el tramo largo acaba bajo la reserva');
   assert.equal(r.low.find(x => !x.bought), undefined, 'eso lo avisa el tramo sin gasolinera, no «sal con más»');
+});
+
+test('el histórico de cambios de datos no crece sin límite (A-17)', async () => {
+  const {logDbChange} = await import('../js/model.js');
+  S.dbHistory = [];
+  for (let i = 0; i < 520; i++) logDbChange({id: 'x' + i, date: '2026-12-18', from: 1, to: 2});
+  assert.equal(S.dbHistory.length, 500);
+  assert.equal(S.dbHistory[0].id, 'x20', 'se olvidan los más antiguos');
+  assert.equal(S.dbHistory.at(-1).id, 'x519');
+});
+
+test('la sensibilidad se calcula de verdad también al pintar (cada prueba cambia el vehículo o las hipótesis)', async () => {
+  const {sensitivity} = await import('../js/calc.js');
+  const sc = newScenario(DB.routes.at(-1));
+  paintPass(true);
+  try { assert.ok(sensitivity(sc).some(x => Math.abs(x.d) > 1), 'no salen todas a +0 €'); } finally { paintPass(false); }
 });

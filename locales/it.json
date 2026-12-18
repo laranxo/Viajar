@@ -2677,7 +2677,7 @@
   "hq.diario.paises.use": "Confrontalo con il budget per paese.",
   "hq.diario.dias.t": "Giorni",
   "hq.diario.dias.what": "Le giornate salvate: km del giorno (contachilometri di oggi − quello dell’ultimo giorno registrato), contachilometri, paese, notte e nota.",
-  "hq.diario.dias.use": "Le giornate si registrano in Oggi. ✎ apre Oggi con quella data per correggerla; ✕ elimina la giornata. 📍 apre la posizione nella tua app di mappe.",
+  "hq.diario.dias.use": "- Le giornate si registrano in Oggi.\n- ✎ apre Oggi con quella data per correggerla; ✕ elimina la giornata.\n- 📍 apre la posizione nella tua app di mappe.\n- Con molti giorni vedi i 100 più recenti: «Vedi altri» mostra i successivi.",
   "hq.diario.recorrida.t": "Percorso fatto",
   "hq.diario.recorrida.what": "Unisce in ordine le posizioni salvate (📍 delle spese e delle notti) e, con la connessione, le traccia su strada con OSRM. Confronta i suoi km con il contachilometri e avvisa se non tornano.",
   "hq.diario.recorrida.use": "- «Traccia su strada», sotto il titolo, traccia quello che manca (aprendo con la connessione si tracciano da sole fino a 30 tratte se attivi «Disegna il mio percorso reale su strada» in Impostazioni › Privacy).\n- «Vedi sulla mappa» lo mostra nel livello «Percorso fatto».\n- «📥 Importa traccia (GPX)» porta ciò che hai registrato con OsmAnd, Organic Maps, Wikiloc o un'altra app (una web app non può registrare a schermo spento): km in totale, per giorno e per paese, e la linea nel livello «Percorso fatto».\n- Resta in questo diario e va nel backup.",

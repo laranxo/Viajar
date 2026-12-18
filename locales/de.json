@@ -2677,7 +2677,7 @@
   "hq.diario.paises.use": "Vergleiche es mit dem Budget pro Land.",
   "hq.diario.dias.t": "Tage",
   "hq.diario.dias.what": "Die gespeicherten Tage: km des Tages (heutiger Kilometerstand − der des zuletzt notierten Tages), Kilometerzähler, Land, Nacht und Notiz.",
-  "hq.diario.dias.use": "Die Tage werden unter Heute notiert. ✎ öffnet Heute mit diesem Datum, um ihn zu korrigieren; ✕ löscht den Tag. 📍 öffnet den Standort in deiner Karten-App.",
+  "hq.diario.dias.use": "- Die Tage werden unter Heute notiert.\n- ✎ öffnet Heute mit diesem Datum, um ihn zu korrigieren; ✕ löscht den Tag.\n- 📍 öffnet den Standort in deiner Karten-App.\n- Bei vielen Tagen siehst du die 100 neuesten: „Weitere ansehen“ zeigt die nächsten.",
   "hq.diario.recorrida.t": "Gefahrene Route",
   "hq.diario.recorrida.what": "Verbindet die gespeicherten Standorte der Reihe nach (📍 der Ausgaben und der Nächte) und berechnet sie mit Internet über OSRM auf der Straße. Vergleicht ihre km mit dem Kilometerzähler und weist darauf hin, wenn sie nicht passen.",
   "hq.diario.recorrida.use": "- „Auf der Straße berechnen“ unter dem Titel berechnet, was fehlt (beim Öffnen mit Internet werden bis zu 30 Abschnitte automatisch berechnet, wenn du „Meine echte Strecke auf der Straße zeichnen“ unter Einstellungen › Datenschutz einschaltest).\n- „Auf der Karte ansehen“ zeigt sie in der Ebene „Gefahrene Route“.\n- „📥 Track importieren (GPX)“ übernimmt, was du mit OsmAnd, Organic Maps, Wikiloc oder einer anderen App aufgezeichnet hast (eine Web-App kann bei ausgeschaltetem Bildschirm nicht aufzeichnen): km insgesamt, pro Tag und pro Land, und die Linie in der Ebene „Gefahrene Route“.\n- Er bleibt in diesem Tagebuch und kommt in die Sicherung.",

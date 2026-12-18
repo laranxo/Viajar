@@ -26,6 +26,7 @@ No hay paso de compilación ni dependencias en tiempo de ejecución: lo que hay 
 3. **Nunca texto sin escapar.** Todo HTML con la plantilla `html`; `raw()` solo para HTML que tú controlas.
 4. **Ningún texto en el código.** Cada texto visible es una clave en `locales/es.json` (y su traducción en `en.json` y
    `fr.json`) que se usa con `t()`. Las líneas que deben llevar un literal se marcan `// i18n: no`.
+   Las líneas nuevas no pasan de 200 caracteres (`npm test` no deja que haya más largas de las que ya había).
 5. **Cada dato con su fuente.** Ver [docs/DATOS.md](docs/DATOS.md). Si no es seguro: «Dato dudoso».
 6. **Legal y gratis.** Nada de servicios de pago ni cuentas con tarjeta; respeta las condiciones de cada fuente.
 7. **Sin conexión.** Cada archivo nuevo de la app va en `CORE` de `sw.js`.
@@ -88,8 +89,8 @@ negritas o enlaces, `th()` o `tmd()` de `js/html.js`.
 ### Un servicio en línea nuevo
 
 Solo si es gratis, sin cuenta de pago y sus condiciones lo permiten. La consulta y la lectura de la respuesta en un
-módulo sin DOM (como `js/meteo.js`), la descarga en `js/online.js` con `net()` para que quede en el comprobador de
-conexiones, y una fila en la tabla de servicios de [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+módulo sin DOM (como `js/meteo.js`), la descarga en el módulo de red que le toque (`js/osmnet.js`, `js/weathernet.js`,
+`js/elevnet.js` o `js/online.js`) con `net()` de `js/net.js` para que quede en el comprobador de conexiones, y una fila en la tabla de servicios de [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 ## Versión y novedades
 

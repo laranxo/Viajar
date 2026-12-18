@@ -2677,7 +2677,7 @@
   "hq.diario.paises.use": "Compáralo con el presupuesto por país.",
   "hq.diario.dias.t": "Días",
   "hq.diario.dias.what": "Los días guardados: km del día (cuentakilómetros de hoy − el del último día apuntado), cuentakilómetros, país, noche y nota.",
-  "hq.diario.dias.use": "Los días se apuntan en Hoy. ✎ abre Hoy con esa fecha para corregirlo; ✕ borra el día. 📍 abre la ubicación en tu app de mapas.",
+  "hq.diario.dias.use": "Los días se apuntan en Hoy. ✎ abre Hoy con esa fecha para corregirlo; ✕ borra el día. 📍 abre la ubicación en tu app de mapas. Con muchos días se ven los 100 más recientes: «Ver más» enseña los siguientes.",
   "hq.diario.recorrida.t": "Ruta recorrida",
   "hq.diario.recorrida.what": "Une en orden las ubicaciones guardadas (📍 de los gastos y de las noches) y, con conexión, las traza por carretera con OSRM. Compara sus km con el cuentakilómetros y avisa si no cuadran.",
   "hq.diario.recorrida.use": "- «Trazar por carretera», debajo del título, traza lo que falte (al abrir con conexión se trazan solos hasta 30 tramos si activas «Dibujar mi recorrido real por carretera» en Ajustes › Privacidad).\n- «Ver en el mapa» la enseña en la capa «Ruta recorrida».\n- «📥 Importar traza (GPX)» trae lo que grabaste con OsmAnd, Organic Maps, Wikiloc u otra app (una PWA no puede grabar con la pantalla apagada): km en total, por día y por país, y la línea en la capa «Ruta recorrida».\n- Se guarda en este diario y va en la copia.",

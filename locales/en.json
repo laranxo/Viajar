@@ -2677,7 +2677,7 @@
   "hq.diario.paises.use": "Compare it with the budget per country.",
   "hq.diario.dias.t": "Days",
   "hq.diario.dias.what": "The saved days: km of the day (today's odometer − that of the last day logged), odometer, country, night and note.",
-  "hq.diario.dias.use": "Days are entered in Today. ✎ opens Today on that date to correct it; ✕ deletes the day. 📍 opens the location in your maps app.",
+  "hq.diario.dias.use": "Days are entered in Today. ✎ opens Today on that date to correct it; ✕ deletes the day. 📍 opens the location in your maps app. With many days you see the 100 most recent: “See more” shows the next ones.",
   "hq.diario.recorrida.t": "Route travelled",
   "hq.diario.recorrida.what": "Joins the saved locations in order (📍 from expenses and nights) and, with a connection, traces them by road with OSRM. It compares their km with the odometer and warns if they don't match.",
   "hq.diario.recorrida.use": "- “Trace by road”, below the title, traces whatever is missing (when opened online, up to 30 legs are traced automatically if you turn on «Draw my real route by road» in Settings › Privacy).\n- “See on the map” shows it in the “Route travelled” layer.\n- “📥 Import track (GPX)” brings in what you recorded with OsmAnd, Organic Maps, Wikiloc or another app (a web app can't record with the screen off): km in total, per day and per country, and the line in the “Route travelled” layer.\n- It's kept in this journal and goes in the backup.",

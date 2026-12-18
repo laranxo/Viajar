@@ -7,7 +7,7 @@ import {S, DB, datum, cname, scn, place} from './model.js';
 import {badge, link, field, readFields, doubtNote, rel} from './components.js';
 import {on, commit, commitData, render} from './events.js';
 import {uid, today, toast, fdate, telOf} from './util.js';
-import {updateOsmShops} from './online.js';
+import {updateOsmShops} from './osmnet.js';
 import {shopKind, SHOP_LABELS} from './vehicles.js';
 import {brandOf, webSearchUrl} from './brands.js';
 

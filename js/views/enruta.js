@@ -19,7 +19,7 @@ import {hasEngine} from '../vehicles.js';
 import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow, litersBetween} from '../trip.js';
 import {sitesAhead, SITE_CATS} from '../sites.js';
 import {sitesOnRoute, siteFilters, siteRow, siteCats, siteKm, allSites, favAlerts} from '../sitesui.js';
-import {updateMeteo, updateWind, updateAlerts} from '../online.js';
+import {updateMeteo, updateWind, updateAlerts} from '../weathernet.js';
 import {emergency, retText, okText, retStatus, TIPS, TIPS_SRC} from '../retplan.js';
 import {limitsAhead, issueText} from '../limitsui.js';
 import {landView} from '../landui.js';
