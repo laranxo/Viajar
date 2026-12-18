@@ -2416,6 +2416,9 @@
   "hq.papeles.equipaje.t": "Gepäck",
   "hq.papeles.equipaje.what": "Liste dessen, was mitkommt, nach Gruppen (Papiere und Geld, Fahrzeug und Werkzeug, Ersatzteile, Wasser und Küche, Schlafen, Kleidung, Gesundheit und Elektronik). Beim ersten Mal wird sie mit Vorschlägen passend zu deinem Fahrzeug und deiner Route gefüllt: mit Fahrrad oder Motorrad Flicken und Schläuche; mit 4x4 oder Pisten auf der Route Bergegurt und Schaufel; mit Sand Sandbleche; außerhalb Europas Kraftstoffkanister, Wasserfilter, Moskitonetz, Mückenschutz, Elektrolytpulver und Reisestecker-Adapter; wenn du im Fahrzeug oder im Zelt schläfst, Kocher und Schlafsack. Es ist keine Liste der Pflichtausrüstung jedes Landes: Die hängt von dessen Vorschriften ab.",
   "hq.papeles.equipaje.use": "Tippe auf eine Gruppe, um sie zu öffnen, und hak ab, was du schon bereit hast: Die Zahl jeder Gruppe zeigt, wie viele es sind. ✕ entfernt ein Ding, und „Etwas anderes…“ fügt deins zur Gruppe hinzu. „Alle Häkchen entfernen“ macht sie bereit für die nächste Reise. Wenn du Fahrzeug oder Route änderst, holt „Fehlende Vorschläge hinzufügen“ die neuen (auch die, die du von Hand entfernt hast, kommen zurück). Sie wird auf dem Handy gespeichert, ist in der Sicherung enthalten und wird mit einem anderen Handy abgeglichen.",
+  "hq.papeles.mascotas.t": "Reisen mit Hund, Katze oder Frettchen",
+  "hq.papeles.mascotas.what": "Wenn du mit einem Tier reist, zeigt es, was die Länder deiner Route verlangen: in der EU Mikrochip, Tollwutimpfung und EU-Heimtierausweis; für die Rückkehr in die EU, ob der Tollwut-Antikörpertest nötig ist (aus Marokko, Tunesien, der Türkei und anderen ja: er wird Monate vor der Abreise gemacht) oder die Gesundheitsbescheinigung reicht; in den USA die Regeln der CDC (Zentren für Krankheitskontrolle). Mit der amtlichen Quelle jeder Regel.",
+  "hq.papeles.mascotas.use": "Hake „Ich reise mit Hund, Katze oder Frettchen“ an. Rote Hinweise musst du vor der Abreise erledigen. Die Länder kommen aus der Route des aktiven Szenarios. Frag immer auch deinen Tierarzt.",
   "hq.presupuesto.cifras.t": "Summen und Kategorien",
   "hq.presupuesto.cifras.what": "Oben das voraussichtliche Budget, pro Person, pro Tag und pro km, aufgeteilt in laufend (Kraftstoff, Maut, Lebenshaltung, Wartung, Allgemeines) und einmalig. Darunter die Kosten jeder Kategorie in drei Annahmen (optimistisch, wahrscheinlich und ungünstig) und die Summe.",
   "hq.presupuesto.cifras.use": "Ändert sich mit dem Szenario, dem Fahrzeug und den Parametern weiter unten; die Annahmen werden direkt unter der Tabelle eingestellt.",
@@ -2809,6 +2812,7 @@
   "help.papeles.step.4": "Unten unter „Gepäck“ hak ab, was du schon dabeihast: Die Liste beginnt mit Vorschlägen für dein Fahrzeug und deine Route, und du entfernst oder ergänzt, was du willst.",
   "help.papeles.tip.1": "Viele Länder verlangen bei der Einreise einen Reisepass, der noch 6 Monate gültig ist: Der Puffer wird ab dem Ende der Reise gerechnet.",
   "help.papeles.tip.2": "Die Fotos der Dokumente sind in der Sicherung „mit Fotos“ enthalten.",
+  "help.papeles.tip.3": "Mit Haustier: Hake unter Papiere „Ich reise mit Hund, Katze oder Frettchen“ an, um zu sehen, was jedes Land der Route verlangt und vor allem, ob die Rückkehr in die EU den Tollwut-Antikörpertest braucht, der Monate vor der Abreise gemacht wird.",
   "help.mantenimiento.what": "Wartungshinweise nach Kilometern für das aktive Fahrzeug, mit dem Plan aus dem Iveco-Handbuch und den Ersatzteilen jeder Aufgabe. Sagt dir, was vor der Abfahrt und bei welchen km der Reise ansteht. Unten „Ersatzteile und Werkstätten“: Iveco-Vertragshändler, Lkw-Werkstätten und Ersatzteilläden jedes Landes, mit Quelle.",
   "help.mantenimiento.step.1": "Trag den heutigen Kilometerstand ein.",
   "help.mantenimiento.step.2": "Gib bei jeder Aufgabe an, bei welchem km-Stand (und Datum) sie zuletzt gemacht wurde.",
@@ -2966,5 +2970,12 @@
   "land.rule.ask": "Verwaltet von einem Bundesstaat, einer Gemeinde oder einer anderen Stelle mit eigenen Regeln: frag nach oder lies sie.",
   "land.rule.closed": "Nicht öffentlich zugänglich: nicht betreten und nicht dort schlafen.",
   "land.rule.mil": "Betreten und Aufenthalt verboten.",
-  "land.rule.none": "OpenStreetMap verzeichnet hier kein Schutzgebiet: Es gelten die allgemeinen Regeln des Landes und der Gemeinde, und das Gelände kann privat sein."
+  "land.rule.none": "OpenStreetMap verzeichnet hier kein Schutzgebiet: Es gelten die allgemeinen Regeln des Landes und der Gemeinde, und das Gelände kann privat sein.",
+  "pet.title": "Reisen mit Hund, Katze oder Frettchen",
+  "pet.with": "Ich reise mit Hund, Katze oder Frettchen",
+  "pet.eu": "In der EU: Mikrochip, Tollwutimpfung (die erste mit 12 Wochen oder älter und 21 Tage Wartezeit vor der Reise) und EU-Heimtierausweis.",
+  "pet.titer": "Für die Rückkehr in die EU aus {list}: EU-Tiergesundheitsbescheinigung eines Amtstierarztes (höchstens 10 Tage vor der Ankunft) und Tollwut-Antikörpertest: Blutprobe 30 Tage oder mehr nach der Impfung, danach 3 Monate Wartezeit vor der Reise. Erledige das vor der Abreise.",
+  "pet.listed": "Aus {list} kehrst du ohne Antikörpertest in die EU zurück, mit der EU-Tiergesundheitsbescheinigung.",
+  "pet.us": "Hunde in die USA: 6 Monate oder älter, Mikrochip und die Bestätigung des CDC Dog Import Form (kostenlos, eine pro Hund). War der Hund in einem Land mit hohem Tollwutrisiko, gilt mehr.",
+  "pet.entry": "Einreise nach {list}: Jedes Land hat eigene Vorschriften für Tiere; bestätige sie vor der Abreise bei seiner Botschaft oder seinem amtlichen Veterinärdienst."
 }

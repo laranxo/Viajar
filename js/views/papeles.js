@@ -2,12 +2,14 @@
 import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, scn, isEurope} from '../model.js';
+import {S, scn, isEurope, cname} from '../model.js';
 import {compute} from '../calc.js';
 import {on, commit} from '../events.js';
 import {uid, toast, fdate} from '../util.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhoto, docPhotoId as photoKey} from '../photos.js';
 import {docTemplates, docStatus} from '../docs.js';
+import {petPlan, PET_SRC} from '../pets.js';
+import {link} from '../components.js';
 import {PACK_GROUPS, packContext, packTemplate, missingItems, packProgress} from '../packing.js';
 
 /** Clase de color de cada estado; su nombre, en locales/ (doc.st.*). */
@@ -40,6 +42,7 @@ export function view() {
   </details>`; })}
   <div class="btns"><button class="sm" data-act="docAdd">${t('doc.add')}</button></div>
   <p class="small muted">${t('doc.margin.note')} ${hq('papeles.margen')}</p>
+  ${petView(R)}
   ${packView(R)}`;
 }
 
@@ -47,6 +50,16 @@ export function view() {
 const ctx = R => packContext(S.vehicle, R, isEurope);
 /** La lista del usuario; la primera vez, las sugerencias para su vehículo y su ruta. */
 const packing = R => (S.packing ??= packTemplate(ctx(R)));
+const PET_LVL = ['info', '', 'bad'];
+/** Viajar con perro, gato o hurón: casilla y, si la marcas, lo que piden los países de la ruta y la vuelta a la UE. */
+function petView(R) {
+  const on = !!S.settings.pet;
+  return html`<h2>🐾 ${t('pet.title')} ${hq('papeles.mascotas')}</h2>
+  <label class="small"><input type="checkbox" data-ch="petSet" ${on ? 'checked' : ''}> ${t('pet.with')}</label>
+  ${on ? petPlan(R.visited).map(x => html`<div class="warn ${PET_LVL[x.lvl]} small">${t(`pet.${x.k}`, {list: (x.cc || []).map(cname).join(', ')})}${x.src ? html` <span class="muted">(${link(PET_SRC[x.src].url, PET_SRC[x.src].name)})</span>` : ''}</div>`) : ''}`;
+}
+on('change', 'petSet', el => { S.settings.pet = el.checked; return commit(); });
+
 /** Grupos abiertos: siguen abiertos al marcar, añadir o quitar (cada cambio repinta la pantalla). */
 const openGroups = new Set();
 

@@ -2416,6 +2416,9 @@
   "hq.papeles.equipaje.t": "Bagages",
   "hq.papeles.equipaje.what": "Liste de ce qu’il faut emporter, par groupe (papiers et argent, véhicule et outils, pièces de rechange, eau et cuisine, couchage, vêtements, santé et électronique). La première fois, elle se remplit de suggestions selon votre véhicule et votre itinéraire : à vélo ou à moto, rustines et chambres à air ; en 4x4 ou avec des pistes sur l’itinéraire, sangle et pelle ; avec du sable, plaques de désensablage ; hors d’Europe, jerrican, purificateur d’eau, moustiquaire, répulsif, sels de réhydratation et adaptateur de prise ; si vous dormez dans le véhicule ou sous tente, réchaud et sac de couchage. Ce n’est pas la liste de ce qui est obligatoire dans chaque pays : cela dépend de ses règles.",
   "hq.papeles.equipaje.use": "Touchez un groupe pour l’ouvrir et cochez ce que vous avez déjà préparé : le nombre de chaque groupe indique combien sont prêts. ✕ retire un objet et « Autre chose… » ajoute le vôtre au groupe. « Tout décocher » la remet à zéro pour le prochain voyage. Si vous changez de véhicule ou d’itinéraire, « Ajouter les suggestions manquantes » apporte les nouvelles (celles retirées à la main reviennent aussi). C’est enregistré sur le téléphone, inclus dans la sauvegarde et synchronisé avec un autre téléphone.",
+  "hq.papeles.mascotas.t": "Voyager avec un chien, un chat ou un furet",
+  "hq.papeles.mascotas.what": "Si vous voyagez avec un animal, indique ce que demandent les pays de votre itinéraire : dans l'UE, puce, vaccin antirabique et passeport européen ; pour revenir dans l'UE, s'il faut le titrage des anticorps antirabiques (depuis le Maroc, la Tunisie, la Turquie et d'autres, oui : il se fait des mois avant de partir) ou si le certificat sanitaire suffit ; aux États-Unis, les règles des CDC (Centres pour le contrôle des maladies). Avec la source officielle de chaque règle.",
+  "hq.papeles.mascotas.use": "Cochez « Je voyage avec un chien, un chat ou un furet ». Les avis en rouge sont à faire avant de partir. Les pays viennent de l'itinéraire du scénario actif. Confirmez toujours avec votre vétérinaire.",
   "hq.presupuesto.cifras.t": "Totaux et catégories",
   "hq.presupuesto.cifras.what": "En haut, le budget probable, par personne, par jour et par km, séparé en récurrent (carburant, péages, vie courante, entretien, frais généraux) et ponctuel. En dessous, le coût de chaque catégorie selon trois hypothèses (optimiste, probable et défavorable) et le total.",
   "hq.presupuesto.cifras.use": "Change avec le scénario, le véhicule et les paramètres plus bas ; les hypothèses se règlent juste sous le tableau.",
@@ -2809,6 +2812,7 @@
   "help.papeles.step.4": "En bas, dans « Bagages », cochez ce que vous avez déjà : la liste commence avec des suggestions pour votre véhicule et votre itinéraire, et vous retirez ou ajoutez ce que vous voulez.",
   "help.papeles.tip.1": "Beaucoup de pays exigent un passeport valable 6 mois à l’entrée : la marge se compte à partir de la fin du voyage.",
   "help.papeles.tip.2": "Les photos des documents entrent dans la sauvegarde « avec photos ».",
+  "help.papeles.tip.3": "Avec un animal : cochez « Je voyage avec un chien, un chat ou un furet » dans Papiers pour voir ce que demande chaque pays de l'itinéraire et surtout si le retour dans l'UE exige le titrage des anticorps antirabiques, à faire des mois avant de partir.",
   "help.mantenimiento.what": "Rappels d’entretien par kilomètres du véhicule actif, avec le plan du manuel Iveco et les pièces de chaque tâche. Il vous dit ce qui est à faire avant de partir et à quel km du voyage. En bas, « Pièces et garages » : concessionnaires Iveco, garages poids lourd et magasins de pièces de chaque pays, avec leur source.",
   "help.mantenimiento.step.1": "Notez les kilomètres du compteur d’aujourd’hui.",
   "help.mantenimiento.step.2": "Pour chaque tâche, indiquez à quel km (et à quelle date) elle a été faite pour la dernière fois.",
@@ -2966,5 +2970,12 @@
   "land.rule.ask": "Géré par un État, une commune ou un autre organisme avec ses propres règles : demandez ou consultez-les.",
   "land.rule.closed": "Non ouvert au public : n'y entrez pas et n'y dormez pas.",
   "land.rule.mil": "Entrée et séjour interdits.",
-  "land.rule.none": "OpenStreetMap n'indique ici aucun espace protégé : les règles générales du pays et de la commune s'appliquent, et le terrain peut être privé."
+  "land.rule.none": "OpenStreetMap n'indique ici aucun espace protégé : les règles générales du pays et de la commune s'appliquent, et le terrain peut être privé.",
+  "pet.title": "Voyager avec un chien, un chat ou un furet",
+  "pet.with": "Je voyage avec un chien, un chat ou un furet",
+  "pet.eu": "Dans l'UE : puce électronique, vaccin antirabique (le premier à 12 semaines ou plus et 21 jours d'attente avant de voyager) et passeport européen pour animal de compagnie.",
+  "pet.titer": "Pour revenir dans l'UE depuis {list} : certificat sanitaire de l'UE d'un vétérinaire officiel (au plus 10 jours avant l'arrivée) et titrage des anticorps antirabiques : prélèvement 30 jours ou plus après le vaccin, puis 3 mois d'attente avant de voyager. Faites-le avant de partir.",
+  "pet.listed": "Depuis {list}, on revient dans l'UE sans titrage des anticorps, avec le certificat sanitaire de l'UE.",
+  "pet.us": "Chiens vers les États-Unis : 6 mois ou plus, puce et le reçu du formulaire CDC Dog Import Form (gratuit, un par chien). Si le chien a séjourné dans un pays à risque élevé de rage, il faut davantage.",
+  "pet.entry": "Entrer en/au {list} : chaque pays a ses propres exigences pour les animaux ; confirmez-les auprès de son ambassade ou de son service vétérinaire officiel avant de partir."
 }
