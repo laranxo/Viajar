@@ -5,7 +5,7 @@ import {S, place, loadDB, save, scn, currencies, journal, allPlaces, cname, optI
 import {entriesOf, daysOf} from './journal.js';
 import {fitAll} from './fitdays.js';
 import {legKey, cachedRoute} from './geo.js';
-import {today, toast, sleep, thin} from './util.js';
+import {today, toast, sleep, thin, validRate} from './util.js';
 import {t, getLang} from './i18n.js';
 import {logNet} from './netlog.js';
 import {pendingSegments, trackPoints} from './track.js';
@@ -19,6 +19,8 @@ import {net, POLITE_DELAY, OSRM} from './net.js';
 import {elevations, meteoElevUrl} from './elevnet.js';
 import {updateOsmFuel, updateOsmSites, overpass} from './osmnet.js';
 
+/** Salto máximo creíble del cambio de una divisa entre dos descargas (0,5 = 50 %). */
+const FX_JUMP = 0.5;
 const FX_SOURCES = [ // i18n: no (nombres de los servicios)
   {name: 'ExchangeRate-API (open.er-api.com)', url: 'https://open.er-api.com/v6/latest/EUR', pick: j => j.rates}, // i18n: no
   {name: 'fawazahmed0 currency-api (jsDelivr)', // i18n: no
@@ -45,10 +47,12 @@ export async function updateFx() {
       const r = await net('fx', src.url, {cache: 'no-store'}); if (!r.ok) continue;
       const rates = src.pick(await r.json()); let n = 0;
       currencies().filter(c => c !== 'EUR').forEach(c => {
-        if (!rates[c]) return;
-        const old = S.live.fx[c];
-        if (old && Math.abs(old.rate - rates[c]) / old.rate > 1e-4) S.live.fxHistory.push({cur: c, date: today(), from: old.rate, to: rates[c]});
-        S.live.fx[c] = {rate: rates[c], date: today(), src: src.name, url: src.url}; n++;
+        const v = +rates[c], old = S.live.fx[c], prev = validRate(old?.rate) ? old.rate : null;
+        if (!validRate(v)) return; // solo números mayores que 0: uno raro haría desaparecer gastos del total (B-12)
+        // un salto de más del 50 % de un día para otro es casi siempre un error de la fuente: se apunta y se sigue con el anterior
+        if (prev && Math.abs(v / prev - 1) > FX_JUMP) { S.live.fxHistory.push({cur: c, date: today(), from: prev, to: v, held: true}); return; }
+        if (prev && Math.abs(prev - v) / prev > 1e-4) S.live.fxHistory.push({cur: c, date: today(), from: prev, to: v});
+        S.live.fx[c] = {rate: v, date: today(), src: src.name, url: src.url}; n++;
       });
       S.live.fxHistory = S.live.fxHistory.slice(-500);
       return n;

@@ -1869,6 +1869,7 @@
   "pc.nc.added": "{c} aggiunto",
   "pc.del.confirm": "Togliere {c} e i suoi dati?",
   "dat.fx": "Cambio {cur}",
+  "dat.fx.held": "Cambio {cur}: salto di oltre il 50 %, non usato (resta il precedente)",
   "dat.title": "Fonti e affidabilità",
   "dat.notice": "Dati dalle fonti citate, indicativi e senza garanzia. Verificali prima di viaggiare.",
   "dat.old": "non aggiornati",

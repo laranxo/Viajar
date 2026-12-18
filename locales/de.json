@@ -1869,6 +1869,7 @@
   "pc.nc.added": "{c} hinzugefügt",
   "pc.del.confirm": "{c} und seine Daten entfernen?",
   "dat.fx": "Kurs {cur}",
+  "dat.fx.held": "Kurs {cur}: Sprung von mehr als 50 %, nicht verwendet (der vorige bleibt)",
   "dat.title": "Quellen und Zuverlässigkeit",
   "dat.notice": "Daten aus den genannten Quellen, zur Orientierung und ohne Gewähr. Prüfe sie vor der Reise.",
   "dat.old": "veraltet",

@@ -139,6 +139,9 @@ export function download(name, text, type, open = false) {
   setTimeout(() => URL.revokeObjectURL(a.href), 60e3); // el navegador ya tiene el archivo
 }
 
+/** true si es un tipo de cambio usable: número finito mayor que 0 (B-12). */
+export const validRate = v => typeof v === 'number' && Number.isFinite(v) && v > 0;
+
 /** Teléfono para un enlace tel: (solo cifras y +). */
 export const telOf = p => String(p || '').replace(/[^\d+]/g, '');
 

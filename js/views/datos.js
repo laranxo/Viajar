@@ -27,7 +27,7 @@ export function view() {
   const pending = DB.data.filter(x => datum(x.id).status === 'pendiente');
   const history = [
     ...S.dbHistory.slice(-60).map(h => ({date: h.date, what: h.id, from: h.from, to: h.to})),
-    ...S.live.fxHistory.slice(-60).map(h => ({date: h.date, what: t('dat.fx', {cur: h.cur}), from: fmt(h.from, 4), to: fmt(h.to, 4)}))
+    ...S.live.fxHistory.slice(-60).map(h => ({date: h.date, what: h.held ? t('dat.fx.held', {cur: h.cur}) : t('dat.fx', {cur: h.cur}), from: fmt(h.from, 4), to: fmt(h.to, 4)}))
   ].sort((a, b) => b.date.localeCompare(a.date));
   return html`<h1>${t('dat.title')}</h1>
   <p class="small">${t('dat.notice')} <a href="#ajustes" data-act="goNotice">${t('app.notice.more')}</a></p>

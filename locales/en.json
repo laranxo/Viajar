@@ -1869,6 +1869,7 @@
   "pc.nc.added": "{c} added",
   "pc.del.confirm": "Remove {c} and its data?",
   "dat.fx": "Rate {cur}",
+  "dat.fx.held": "Rate {cur}: jump of more than 50%, not used (the previous one stays)",
   "dat.title": "Sources and reliability",
   "dat.notice": "Data from the cited sources, for guidance only and without guarantee. Check it before travelling.",
   "dat.old": "out of date",

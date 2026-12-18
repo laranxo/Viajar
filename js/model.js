@@ -3,7 +3,7 @@
 import * as store from './store.js';
 import {getLang, labels, t, dbDict, onLang} from './i18n.js';
 import {translateDb} from './dbtext.js';
-import {today, uid, regionName} from './util.js';
+import {today, uid, regionName, validRate} from './util.js';
 import {defaultMaint} from './maint.js';
 import {logNet, fetchWithin} from './netlog.js';
 import {saveFailed} from './errors.js';
@@ -296,7 +296,7 @@ const USD_FALLBACK = 1.0762; // EUR→USD de la base (11-12-2026) si no hay dato
 export function fxRate(cur, country) {
   if (cur === 'EUR') return 1;
   if (S.settings.fxMode === 'paralelo' && country) { const p = val(country + '.economia.fx_paralelo'); if (p) return p; }
-  if (S.live.fx[cur]) return S.live.fx[cur].rate;
+  if (validRate(S.live.fx[cur]?.rate)) return S.live.fx[cur].rate; // uno guardado raro (0, texto) no vale: el de la base
   const c = Object.keys(DB.countries).find(k => DB.countries[k].cur === cur);
   const v = c && val(c + '.economia.fx_eur');
   if (v) return v;
