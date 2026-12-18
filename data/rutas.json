@@ -1,0 +1,836 @@
+{
+ "note": "Fichas de las rutas base (Ruta › Cargar ruta base y Cuaderno de ruta): texto, qué ver y fuentes. Km, días, terreno, fronteras y mejor época los calcula la app con sus propios datos y fuentes. Se edita aquí; la app lo lee al abrir con conexión.",
+ "updated": "2026-12-18",
+ "routes": {
+  "R_MA": {
+   "summary": {
+    "es": "Vuelta clásica por Marruecos desde Algeciras: ciudades imperiales, el Atlas y el borde del Sáhara en Merzouga, y regreso por la costa atlántica. Casi todo por asfalto; los puertos del Atlas son de montaña.",
+    "en": "Classic loop of Morocco from Algeciras: imperial cities, the Atlas and the edge of the Sahara at Merzouga, returning along the Atlantic coast. Almost all on tarmac; the Atlas passes are mountain roads.",
+    "fr": "Boucle classique au Maroc depuis Algésiras : villes impériales, l’Atlas et la lisière du Sahara à Merzouga, retour par la côte atlantique. Presque tout sur goudron ; les cols de l’Atlas sont des routes de montagne.",
+    "de": "Klassische Marokko-Runde ab Algeciras: Königsstädte, der Atlas und der Rand der Sahara bei Merzouga, zurück an der Atlantikküste. Fast alles auf Asphalt; die Atlaspässe sind Bergstraßen.",
+    "it": "Giro classico del Marocco da Algeciras: città imperiali, l’Atlante e il bordo del Sahara a Merzouga, ritorno lungo la costa atlantica. Quasi tutto su asfalto; i passi dell’Atlante sono strade di montagna."
+   },
+   "see": [
+    {
+     "place": "FEZ",
+     "what": {
+      "es": "medina medieval",
+      "en": "medieval medina",
+      "fr": "médina médiévale",
+      "de": "mittelalterliche Medina",
+      "it": "medina medievale"
+     }
+    },
+    {
+     "place": "MRZ",
+     "what": {
+      "es": "dunas del Erg Chebbi",
+      "en": "Erg Chebbi dunes",
+      "fr": "dunes de l’Erg Chebbi",
+      "de": "Dünen des Erg Chebbi",
+      "it": "dune dell’Erg Chebbi"
+     }
+    },
+    {
+     "place": "RAK",
+     "what": {
+      "es": "medina y plaza Jemaa el-Fna",
+      "en": "medina and Jemaa el-Fna square",
+      "fr": "médina et place Jemaa el-Fna",
+      "de": "Medina und Platz Djemaa el-Fna",
+      "it": "medina e piazza Jemaa el-Fna"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Morocco",
+     "url": "https://en.wikivoyage.org/wiki/Morocco",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    }
+   ]
+  },
+  "R_MA_MR": {
+   "summary": {
+    "es": "De Algeciras a Nuakchot por la costa atlántica de Marruecos y el Sáhara Occidental, con escapada al Adrar (Atar) en Mauritania, y vuelta por el mismo camino. Largos tramos de desierto con pocas gasolineras; un tramo de pista.",
+    "en": "From Algeciras to Nouakchott along Morocco’s Atlantic coast and Western Sahara, with a detour to the Adrar (Atar) in Mauritania, and back the same way. Long desert stretches with few fuel stations; one stretch of track.",
+    "fr": "D’Algésiras à Nouakchott par la côte atlantique du Maroc et le Sahara occidental, avec un détour par l’Adrar (Atar) en Mauritanie, et retour par le même chemin. Longs tronçons de désert avec peu de stations ; un tronçon de piste.",
+    "de": "Von Algeciras nach Nouakchott entlang der marokkanischen Atlantikküste und durch die Westsahara, mit Abstecher in den Adrar (Atar) in Mauretanien, und auf demselben Weg zurück. Lange Wüstenstrecken mit wenigen Tankstellen; ein Pistenabschnitt.",
+    "it": "Da Algeciras a Nouakchott lungo la costa atlantica del Marocco e il Sahara Occidentale, con deviazione nell’Adrar (Atar) in Mauritania, e ritorno per la stessa strada. Lunghi tratti di deserto con pochi distributori; un tratto di pista."
+   },
+   "see": [
+    {
+     "place": "VIL",
+     "what": {
+      "es": "laguna de Dajla",
+      "en": "Dakhla lagoon",
+      "fr": "lagune de Dakhla",
+      "de": "Lagune von Dakhla",
+      "it": "laguna di Dakhla"
+     }
+    },
+    {
+     "place": "ATR",
+     "what": {
+      "es": "puerta al Adrar",
+      "en": "gateway to the Adrar",
+      "fr": "porte de l’Adrar",
+      "de": "Tor zum Adrar",
+      "it": "porta dell’Adrar"
+     }
+    },
+    {
+     "place": "NDB",
+     "what": {
+      "es": "primera ciudad de Mauritania",
+      "en": "first town in Mauritania",
+      "fr": "première ville de Mauritanie",
+      "de": "erste Stadt Mauretaniens",
+      "it": "prima città della Mauritania"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Morocco",
+     "url": "https://en.wikivoyage.org/wiki/Morocco",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    },
+    {
+     "source_name": "Wikivoyage – Western Sahara",
+     "url": "https://en.wikivoyage.org/wiki/Western_Sahara",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    },
+    {
+     "source_name": "Wikivoyage – Mauritania",
+     "url": "https://en.wikivoyage.org/wiki/Mauritania",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    }
+   ]
+  },
+  "R_TN": {
+   "summary": {
+    "es": "Ferri de Génova a Túnez y vuelta por el sur: costa de Sfax y Gabès, ksour de Tataouine, el oasis de Ksar Ghilane, Douz y los oasis de Tozeur. Asfalto salvo las pistas de arena de entrada y salida de Ksar Ghilane.",
+    "en": "Ferry from Genoa to Tunis and a loop through the south: the Sfax and Gabès coast, the ksour of Tataouine, the Ksar Ghilane oasis, Douz and the oases of Tozeur. Tarmac except the sand tracks in and out of Ksar Ghilane.",
+    "fr": "Ferry de Gênes à Tunis et boucle dans le sud : côte de Sfax et Gabès, ksour de Tataouine, oasis de Ksar Ghilane, Douz et les oasis de Tozeur. Goudron sauf les pistes de sable pour entrer et sortir de Ksar Ghilane.",
+    "de": "Fähre von Genua nach Tunis und Runde durch den Süden: Küste bei Sfax und Gabès, die Ksour von Tataouine, die Oase Ksar Ghilane, Douz und die Oasen von Tozeur. Asphalt bis auf die Sandpisten nach und ab Ksar Ghilane.",
+    "it": "Traghetto da Genova a Tunisi e giro nel sud: costa di Sfax e Gabès, ksour di Tataouine, oasi di Ksar Ghilane, Douz e le oasi di Tozeur. Asfalto tranne le piste di sabbia per entrare e uscire da Ksar Ghilane."
+   },
+   "see": [
+    {
+     "place": "TAT",
+     "what": {
+      "es": "ksour (graneros fortificados)",
+      "en": "ksour (fortified granaries)",
+      "fr": "ksour (greniers fortifiés)",
+      "de": "Ksour (befestigte Speicher)",
+      "it": "ksour (granai fortificati)"
+     }
+    },
+    {
+     "place": "KSG",
+     "what": {
+      "es": "oasis en las dunas",
+      "en": "oasis in the dunes",
+      "fr": "oasis dans les dunes",
+      "de": "Oase in den Dünen",
+      "it": "oasi tra le dune"
+     }
+    },
+    {
+     "place": "TOZ",
+     "what": {
+      "es": "palmeral y Chott el Djerid",
+      "en": "palm grove and Chott el Djerid",
+      "fr": "palmeraie et Chott el Djérid",
+      "de": "Palmenhain und Chott el Djerid",
+      "it": "palmeto e Chott el Djerid"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Tunisia",
+     "url": "https://en.wikivoyage.org/wiki/Tunisia",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    }
+   ]
+  },
+  "R_TRANS": {
+   "summary": {
+    "es": "Travesía de expedición: Marruecos y Mauritania por la costa, entrada en Argelia por Tinduf, oasis del Sáhara argelino (Timimoun, Ghardaia, El Oued) y salida por Túnez hasta el ferri de Génova. Depende de fronteras y permisos que cambian: lee antes Fronteras y los avisos.",
+    "en": "Expedition crossing: Morocco and Mauritania along the coast, into Algeria via Tindouf, the oases of the Algerian Sahara (Timimoun, Ghardaïa, El Oued) and out through Tunisia to the Genoa ferry. It depends on borders and permits that change: read Borders and the warnings first.",
+    "fr": "Traversée d’expédition : Maroc et Mauritanie par la côte, entrée en Algérie par Tindouf, oasis du Sahara algérien (Timimoun, Ghardaïa, El Oued) et sortie par la Tunisie jusqu’au ferry de Gênes. Dépend de frontières et de permis qui changent : lisez d’abord Frontières et les alertes.",
+    "de": "Expeditionsdurchquerung: Marokko und Mauretanien entlang der Küste, Einreise nach Algerien über Tindouf, Oasen der algerischen Sahara (Timimoun, Ghardaïa, El Oued) und über Tunesien zur Fähre nach Genua. Hängt von Grenzen und Genehmigungen ab, die sich ändern: lies zuerst Grenzen und die Hinweise.",
+    "it": "Traversata da spedizione: Marocco e Mauritania lungo la costa, ingresso in Algeria da Tindouf, oasi del Sahara algerino (Timimoun, Ghardaïa, El Oued) e uscita dalla Tunisia fino al traghetto di Genova. Dipende da frontiere e permessi che cambiano: leggi prima Frontiere e gli avvisi."
+   },
+   "see": [
+    {
+     "place": "TIM",
+     "what": {
+      "es": "ksar de adobe rojo",
+      "en": "red mud-brick ksar",
+      "fr": "ksar en terre rouge",
+      "de": "Ksar aus rotem Lehm",
+      "it": "ksar di fango rosso"
+     }
+    },
+    {
+     "place": "GHA",
+     "what": {
+      "es": "valle del M’Zab",
+      "en": "M’Zab valley",
+      "fr": "vallée du M’Zab",
+      "de": "M’Zab-Tal",
+      "it": "valle del M’Zab"
+     }
+    },
+    {
+     "place": "EOU",
+     "what": {
+      "es": "la ciudad de las mil cúpulas",
+      "en": "the town of a thousand domes",
+      "fr": "la ville aux mille coupoles",
+      "de": "die Stadt der tausend Kuppeln",
+      "it": "la città dalle mille cupole"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Sahara Overland – Trans Sahara: Tindouf Route (act. 02-09-2026)",
+     "url": "https://sahara-overland.com/routes/trans-sahara-tindouf-route/",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-11"
+    },
+    {
+     "source_name": "Wikivoyage – Algeria",
+     "url": "https://en.wikivoyage.org/wiki/Algeria",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    }
+   ]
+  },
+  "R_BALC_TR": {
+   "summary": {
+    "es": "Gran vuelta de unos dos meses: ferri de Ancona a Split, costa dálmata y de Montenegro, Albania, Macedonia del Norte y Bulgaria hasta Estambul, Capadocia y la costa turca, y vuelta por Grecia (Meteora) y el ferri de Igoumenitsa a Bari.",
+    "en": "Big loop of about two months: ferry from Ancona to Split, the Dalmatian and Montenegrin coast, Albania, North Macedonia and Bulgaria to Istanbul, Cappadocia and the Turkish coast, and back through Greece (Meteora) and the Igoumenitsa–Bari ferry.",
+    "fr": "Grande boucle d’environ deux mois : ferry d’Ancône à Split, côte dalmate et monténégrine, Albanie, Macédoine du Nord et Bulgarie jusqu’à Istanbul, Cappadoce et côte turque, retour par la Grèce (Météores) et le ferry Igoumenitsa–Bari.",
+    "de": "Große Runde von etwa zwei Monaten: Fähre von Ancona nach Split, dalmatinische und montenegrinische Küste, Albanien, Nordmazedonien und Bulgarien bis Istanbul, Kappadokien und die türkische Küste, zurück über Griechenland (Meteora) und die Fähre Igoumenitsa–Bari.",
+    "it": "Grande giro di circa due mesi: traghetto da Ancona a Spalato, costa dalmata e montenegrina, Albania, Macedonia del Nord e Bulgaria fino a Istanbul, Cappadocia e costa turca, ritorno dalla Grecia (Meteore) e traghetto Igoumenitsa–Bari."
+   },
+   "see": [
+    {
+     "place": "KOT",
+     "what": {
+      "es": "bocas de Kotor",
+      "en": "Bay of Kotor",
+      "fr": "bouches de Kotor",
+      "de": "Bucht von Kotor",
+      "it": "Bocche di Cattaro"
+     }
+    },
+    {
+     "place": "OHD",
+     "what": {
+      "es": "lago de Ohrid",
+      "en": "Lake Ohrid",
+      "fr": "lac d’Ohrid",
+      "de": "Ohridsee",
+      "it": "lago di Ocrida"
+     }
+    },
+    {
+     "place": "CAP",
+     "what": {
+      "es": "chimeneas de hadas",
+      "en": "fairy chimneys",
+      "fr": "cheminées de fées",
+      "de": "Feenkamine",
+      "it": "camini delle fate"
+     }
+    },
+    {
+     "place": "MET",
+     "what": {
+      "es": "monasterios sobre las rocas",
+      "en": "monasteries on the rocks",
+      "fr": "monastères sur les rochers",
+      "de": "Klöster auf den Felsen",
+      "it": "monasteri sulle rocce"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Balkans",
+     "url": "https://en.wikivoyage.org/wiki/Balkans",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    },
+    {
+     "source_name": "Wikivoyage – Turkey",
+     "url": "https://en.wikivoyage.org/wiki/Turkey",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    }
+   ]
+  },
+  "R_AL_SUR": {
+   "summary": {
+    "es": "Una semana de invierno por el sur de Albania desde Durrës: Berat y Gjirokastër, el valle de Përmet, la costa de Sarandë y Himarë y vuelta por Vlorë. Por costa y valles; el puerto de Llogara puede tener nieve.",
+    "en": "A winter week in southern Albania from Durrës: Berat and Gjirokastër, the Përmet valley, the Sarandë and Himarë coast and back via Vlorë. Along coast and valleys; the Llogara pass can have snow.",
+    "fr": "Une semaine d’hiver dans le sud de l’Albanie depuis Durrës : Berat et Gjirokastër, la vallée de Përmet, la côte de Sarandë et Himarë et retour par Vlorë. Par la côte et les vallées ; le col de Llogara peut être enneigé.",
+    "de": "Eine Winterwoche im Süden Albaniens ab Durrës: Berat und Gjirokastër, das Tal von Përmet, die Küste bei Sarandë und Himarë und zurück über Vlorë. Entlang Küste und Tälern; am Llogara-Pass kann Schnee liegen.",
+    "it": "Una settimana d’inverno nel sud dell’Albania da Durazzo: Berat e Argirocastro, la valle di Përmet, la costa di Saranda e Himara e ritorno da Valona. Per coste e valli; il passo di Llogara può avere neve."
+   },
+   "see": [
+    {
+     "place": "BER",
+     "what": {
+      "es": "ciudad de las mil ventanas",
+      "en": "city of a thousand windows",
+      "fr": "ville aux mille fenêtres",
+      "de": "Stadt der tausend Fenster",
+      "it": "città dalle mille finestre"
+     }
+    },
+    {
+     "place": "GJI",
+     "what": {
+      "es": "ciudad de piedra y castillo",
+      "en": "stone town and castle",
+      "fr": "ville de pierre et château",
+      "de": "Steinstadt und Burg",
+      "it": "città di pietra e castello"
+     }
+    },
+    {
+     "place": "SAR",
+     "what": {
+      "es": "cerca de Butrinto",
+      "en": "near Butrint",
+      "fr": "près de Butrint",
+      "de": "nahe Butrint",
+      "it": "vicino a Butrinto"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Albania",
+     "url": "https://en.wikivoyage.org/wiki/Albania",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    }
+   ]
+  },
+  "R_AL_KOR": {
+   "summary": {
+    "es": "Navidad en el interior de Albania: Tirana, el lago de Ohrid en Pogradec, Korçë y vuelta por Përmet y Berat. Carreteras de montaña: mira el tiempo antes de cada puerto.",
+    "en": "Christmas in inland Albania: Tirana, Lake Ohrid at Pogradec, Korçë and back via Përmet and Berat. Mountain roads: check the weather before each pass.",
+    "fr": "Noël dans l’intérieur de l’Albanie : Tirana, le lac d’Ohrid à Pogradec, Korçë, retour par Përmet et Berat. Routes de montagne : regardez la météo avant chaque col.",
+    "de": "Weihnachten im Landesinneren Albaniens: Tirana, der Ohridsee bei Pogradec, Korçë und zurück über Përmet und Berat. Bergstraßen: vor jedem Pass das Wetter prüfen.",
+    "it": "Natale nell’interno dell’Albania: Tirana, il lago di Ocrida a Pogradec, Coriza e ritorno da Përmet e Berat. Strade di montagna: guarda il meteo prima di ogni passo."
+   },
+   "see": [
+    {
+     "place": "TIA",
+     "what": {
+      "es": "capital y bulevares",
+      "en": "capital and boulevards",
+      "fr": "capitale et boulevards",
+      "de": "Hauptstadt und Boulevards",
+      "it": "capitale e viali"
+     }
+    },
+    {
+     "place": "POG",
+     "what": {
+      "es": "orilla del lago de Ohrid",
+      "en": "shore of Lake Ohrid",
+      "fr": "rive du lac d’Ohrid",
+      "de": "Ufer des Ohridsees",
+      "it": "riva del lago di Ocrida"
+     }
+    },
+    {
+     "place": "KRC",
+     "what": {
+      "es": "casco antiguo y bazar",
+      "en": "old town and bazaar",
+      "fr": "vieille ville et bazar",
+      "de": "Altstadt und Basar",
+      "it": "città vecchia e bazar"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Albania",
+     "url": "https://en.wikivoyage.org/wiki/Albania",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    }
+   ]
+  },
+  "R_ME_INV": {
+   "summary": {
+    "es": "Montenegro en invierno desde Durrës: Shkodër, la costa de Ulcinj, Budva y las bocas de Kotor, Herceg Novi, la antigua capital Cetinje y el lago Skadar en Virpazar. Costa suave; la subida a Cetinje es de montaña.",
+    "en": "Montenegro in winter from Durrës: Shkodër, the coast at Ulcinj, Budva and the Bay of Kotor, Herceg Novi, the old capital Cetinje and Lake Skadar at Virpazar. Mild coast; the climb to Cetinje is a mountain road.",
+    "fr": "Le Monténégro en hiver depuis Durrës : Shkodër, la côte d’Ulcinj, Budva et les bouches de Kotor, Herceg Novi, l’ancienne capitale Cetinje et le lac de Skadar à Virpazar. Côte douce ; la montée à Cetinje est une route de montagne.",
+    "de": "Montenegro im Winter ab Durrës: Shkodër, die Küste bei Ulcinj, Budva und die Bucht von Kotor, Herceg Novi, die alte Hauptstadt Cetinje und der Skutarisee bei Virpazar. Milde Küste; der Anstieg nach Cetinje ist eine Bergstraße.",
+    "it": "Il Montenegro in inverno da Durazzo: Scutari, la costa di Ulcinj, Budua e le Bocche di Cattaro, Castelnuovo, l’antica capitale Cettigne e il lago di Scutari a Virpazar. Costa mite; la salita a Cettigne è una strada di montagna."
+   },
+   "see": [
+    {
+     "place": "KOT",
+     "what": {
+      "es": "bocas de Kotor",
+      "en": "Bay of Kotor",
+      "fr": "bouches de Kotor",
+      "de": "Bucht von Kotor",
+      "it": "Bocche di Cattaro"
+     }
+    },
+    {
+     "place": "CET",
+     "what": {
+      "es": "antigua capital real",
+      "en": "old royal capital",
+      "fr": "ancienne capitale royale",
+      "de": "alte Königshauptstadt",
+      "it": "antica capitale reale"
+     }
+    },
+    {
+     "place": "VIR",
+     "what": {
+      "es": "lago Skadar",
+      "en": "Lake Skadar",
+      "fr": "lac de Skadar",
+      "de": "Skutarisee",
+      "it": "lago di Scutari"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Montenegro",
+     "url": "https://en.wikivoyage.org/wiki/Montenegro",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    }
+   ]
+  },
+  "R_HR_SUR": {
+   "summary": {
+    "es": "Croacia del sur en invierno desde Kotor: Dubrovnik, las murallas de Ston, la costa de Makarska, Split, Trogir y Šibenik. Por costa; con bura, la A1 y los puentes pueden cerrarse a vehículos altos.",
+    "en": "Southern Croatia in winter from Kotor: Dubrovnik, the walls of Ston, the Makarska coast, Split, Trogir and Šibenik. Along the coast; with the bora, the A1 and bridges can close to high vehicles.",
+    "fr": "Le sud de la Croatie en hiver depuis Kotor : Dubrovnik, les remparts de Ston, la côte de Makarska, Split, Trogir et Šibenik. Par la côte ; avec la bora, l’A1 et les ponts peuvent fermer aux véhicules hauts.",
+    "de": "Südkroatien im Winter ab Kotor: Dubrovnik, die Mauern von Ston, die Küste bei Makarska, Split, Trogir und Šibenik. Entlang der Küste; bei Bora können die A1 und Brücken für hohe Fahrzeuge gesperrt werden.",
+    "it": "La Croazia meridionale in inverno da Cattaro: Dubrovnik, le mura di Stagno, la costa di Makarska, Spalato, Traù e Sebenico. Lungo la costa; con la bora, la A1 e i ponti possono chiudere ai veicoli alti."
+   },
+   "see": [
+    {
+     "place": "DBV",
+     "what": {
+      "es": "ciudad amurallada",
+      "en": "walled city",
+      "fr": "ville fortifiée",
+      "de": "ummauerte Altstadt",
+      "it": "città murata"
+     }
+    },
+    {
+     "place": "SPU",
+     "what": {
+      "es": "palacio de Diocleciano",
+      "en": "Diocletian’s Palace",
+      "fr": "palais de Dioclétien",
+      "de": "Diokletianpalast",
+      "it": "palazzo di Diocleziano"
+     }
+    },
+    {
+     "place": "TRO",
+     "what": {
+      "es": "casco antiguo en una isla",
+      "en": "old town on an island",
+      "fr": "vieille ville sur une île",
+      "de": "Altstadt auf einer Insel",
+      "it": "centro storico su un’isola"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Dalmatia",
+     "url": "https://en.wikivoyage.org/wiki/Dalmatia",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    }
+   ]
+  },
+  "R_ADR_NAV": {
+   "summary": {
+    "es": "Las tres rutas de invierno juntas en unas tres semanas, de Durrës a Durrës: sur de Albania, costa de Montenegro y Dalmacia hasta Šibenik, y vuelta por Cetinje y el lago Skadar.",
+    "en": "The three winter routes together in about three weeks, from Durrës back to Durrës: southern Albania, the Montenegrin coast and Dalmatia up to Šibenik, and back via Cetinje and Lake Skadar.",
+    "fr": "Les trois routes d’hiver réunies en environ trois semaines, de Durrës à Durrës : sud de l’Albanie, côte monténégrine et Dalmatie jusqu’à Šibenik, retour par Cetinje et le lac de Skadar.",
+    "de": "Die drei Winterrouten zusammen in etwa drei Wochen, von Durrës nach Durrës: Südalbanien, die montenegrinische Küste und Dalmatien bis Šibenik, zurück über Cetinje und den Skutarisee.",
+    "it": "Le tre rotte invernali insieme in circa tre settimane, da Durazzo a Durazzo: sud dell’Albania, costa montenegrina e Dalmazia fino a Sebenico, ritorno da Cettigne e dal lago di Scutari."
+   },
+   "see": [
+    {
+     "place": "GJI",
+     "what": {
+      "es": "ciudad de piedra y castillo",
+      "en": "stone town and castle",
+      "fr": "ville de pierre et château",
+      "de": "Steinstadt und Burg",
+      "it": "città di pietra e castello"
+     }
+    },
+    {
+     "place": "KOT",
+     "what": {
+      "es": "bocas de Kotor",
+      "en": "Bay of Kotor",
+      "fr": "bouches de Kotor",
+      "de": "Bucht von Kotor",
+      "it": "Bocche di Cattaro"
+     }
+    },
+    {
+     "place": "DBV",
+     "what": {
+      "es": "ciudad amurallada",
+      "en": "walled city",
+      "fr": "ville fortifiée",
+      "de": "ummauerte Altstadt",
+      "it": "città murata"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Albania",
+     "url": "https://en.wikivoyage.org/wiki/Albania",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    },
+    {
+     "source_name": "Wikivoyage – Montenegro",
+     "url": "https://en.wikivoyage.org/wiki/Montenegro",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    },
+    {
+     "source_name": "Wikivoyage – Dalmatia",
+     "url": "https://en.wikivoyage.org/wiki/Dalmatia",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    }
+   ]
+  },
+  "R_US": {
+   "summary": {
+    "es": "Estados Unidos de costa a costa y vuelta desde Baltimore (puerto de llegada del vehículo): el sur por Nashville y Nueva Orleans, Texas, el Gran Cañón, California y vuelta por Yellowstone, las Black Hills y Chicago. Unos 80 días, casi todo por autopista.",
+    "en": "The United States coast to coast and back from Baltimore (where the vehicle arrives by ship): the South via Nashville and New Orleans, Texas, the Grand Canyon, California and back via Yellowstone, the Black Hills and Chicago. About 80 days, mostly on highways.",
+    "fr": "Les États-Unis d’une côte à l’autre et retour depuis Baltimore (port d’arrivée du véhicule) : le Sud par Nashville et La Nouvelle-Orléans, le Texas, le Grand Canyon, la Californie et retour par Yellowstone, les Black Hills et Chicago. Environ 80 jours, surtout sur autoroute.",
+    "de": "Die USA von Küste zu Küste und zurück ab Baltimore (Ankunftshafen des Fahrzeugs): der Süden über Nashville und New Orleans, Texas, der Grand Canyon, Kalifornien und zurück über Yellowstone, die Black Hills und Chicago. Etwa 80 Tage, meist auf Highways.",
+    "it": "Gli Stati Uniti da costa a costa e ritorno da Baltimora (porto d’arrivo del veicolo): il Sud per Nashville e New Orleans, il Texas, il Grand Canyon, la California e ritorno da Yellowstone, le Black Hills e Chicago. Circa 80 giorni, quasi tutto in autostrada."
+   },
+   "see": [
+    {
+     "place": "GCN",
+     "what": {
+      "es": "Parque Nacional del Gran Cañón",
+      "en": "Grand Canyon National Park",
+      "fr": "parc national du Grand Canyon",
+      "de": "Grand-Canyon-Nationalpark",
+      "it": "Parco nazionale del Grand Canyon"
+     }
+    },
+    {
+     "place": "YEL",
+     "what": {
+      "es": "géiseres de Yellowstone",
+      "en": "Yellowstone geysers",
+      "fr": "geysers de Yellowstone",
+      "de": "Geysire von Yellowstone",
+      "it": "geyser di Yellowstone"
+     }
+    },
+    {
+     "place": "MSY",
+     "what": {
+      "es": "Barrio Francés y jazz",
+      "en": "French Quarter and jazz",
+      "fr": "Quartier français et jazz",
+      "de": "French Quarter und Jazz",
+      "it": "Quartiere francese e jazz"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – United States of America",
+     "url": "https://en.wikivoyage.org/wiki/United_States_of_America",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    }
+   ]
+  },
+  "R_CA": {
+   "summary": {
+    "es": "Canadá de costa a costa desde Halifax: Quebec, Montreal, Ottawa y Toronto, las praderas, las Rocosas de Banff y Jasper y subida al Yukón hasta Dawson City, para acabar en Vancouver. Unos 75 días; en el norte, distancias largas entre gasolineras.",
+    "en": "Canada coast to coast from Halifax: Quebec City, Montreal, Ottawa and Toronto, the prairies, the Rockies at Banff and Jasper and up to the Yukon as far as Dawson City, ending in Vancouver. About 75 days; in the north, long distances between fuel stops.",
+    "fr": "Le Canada d’un océan à l’autre depuis Halifax : Québec, Montréal, Ottawa et Toronto, les Prairies, les Rocheuses à Banff et Jasper, montée au Yukon jusqu’à Dawson City, fin à Vancouver. Environ 75 jours ; dans le Nord, longues distances entre stations.",
+    "de": "Kanada von Küste zu Küste ab Halifax: Québec, Montreal, Ottawa und Toronto, die Prärie, die Rocky Mountains bei Banff und Jasper und hinauf in den Yukon bis Dawson City, Ziel Vancouver. Etwa 75 Tage; im Norden weite Strecken zwischen Tankstellen.",
+    "it": "Il Canada da costa a costa da Halifax: Québec, Montréal, Ottawa e Toronto, le praterie, le Rocciose a Banff e Jasper e salita nello Yukon fino a Dawson City, arrivo a Vancouver. Circa 75 giorni; al nord, lunghe distanze tra i distributori."
+   },
+   "see": [
+    {
+     "place": "YQB",
+     "what": {
+      "es": "ciudad amurallada",
+      "en": "walled old town",
+      "fr": "vieille ville fortifiée",
+      "de": "ummauerte Altstadt",
+      "it": "città vecchia murata"
+     }
+    },
+    {
+     "place": "BAN",
+     "what": {
+      "es": "Rocosas y lagos glaciares",
+      "en": "Rockies and glacial lakes",
+      "fr": "Rocheuses et lacs glaciaires",
+      "de": "Rocky Mountains und Gletscherseen",
+      "it": "Rocciose e laghi glaciali"
+     }
+    },
+    {
+     "place": "DAW",
+     "what": {
+      "es": "pueblo de la fiebre del oro",
+      "en": "gold rush town",
+      "fr": "ville de la ruée vers l’or",
+      "de": "Goldrauschstadt",
+      "it": "città della corsa all’oro"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Trans-Canada Highway",
+     "url": "https://en.wikivoyage.org/wiki/Trans-Canada_Highway",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    },
+    {
+     "source_name": "Wikivoyage – Canada",
+     "url": "https://en.wikivoyage.org/wiki/Canada",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    }
+   ]
+  },
+  "R_MX": {
+   "summary": {
+    "es": "México en unos tres meses desde Los Ángeles: Baja California hasta La Paz, ferri a Mazatlán, ciudades coloniales (Guadalajara, Guanajuato, Ciudad de México, Oaxaca) y la península de Yucatán hasta Cancún y Bacalar, y vuelta por el mismo camino.",
+    "en": "Mexico in about three months from Los Angeles: Baja California down to La Paz, ferry to Mazatlán, colonial cities (Guadalajara, Guanajuato, Mexico City, Oaxaca) and the Yucatán Peninsula to Cancún and Bacalar, and back the same way.",
+    "fr": "Le Mexique en environ trois mois depuis Los Angeles : la Basse-Californie jusqu’à La Paz, ferry vers Mazatlán, villes coloniales (Guadalajara, Guanajuato, Mexico, Oaxaca) et la péninsule du Yucatán jusqu’à Cancún et Bacalar, retour par le même chemin.",
+    "de": "Mexiko in etwa drei Monaten ab Los Angeles: Baja California bis La Paz, Fähre nach Mazatlán, Kolonialstädte (Guadalajara, Guanajuato, Mexiko-Stadt, Oaxaca) und die Halbinsel Yucatán bis Cancún und Bacalar, zurück auf demselben Weg.",
+    "it": "Il Messico in circa tre mesi da Los Angeles: la Bassa California fino a La Paz, traghetto per Mazatlán, città coloniali (Guadalajara, Guanajuato, Città del Messico, Oaxaca) e la penisola dello Yucatán fino a Cancún e Bacalar, ritorno per la stessa strada."
+   },
+   "see": [
+    {
+     "place": "GTO",
+     "what": {
+      "es": "ciudad colonial y callejones",
+      "en": "colonial town and alleys",
+      "fr": "ville coloniale et ruelles",
+      "de": "Kolonialstadt und Gassen",
+      "it": "città coloniale e vicoli"
+     }
+    },
+    {
+     "place": "OAX",
+     "what": {
+      "es": "cocina y Monte Albán",
+      "en": "food and Monte Albán",
+      "fr": "cuisine et Monte Albán",
+      "de": "Küche und Monte Albán",
+      "it": "cucina e Monte Albán"
+     }
+    },
+    {
+     "place": "BAC",
+     "what": {
+      "es": "laguna de los siete colores",
+      "en": "lagoon of seven colours",
+      "fr": "lagune aux sept couleurs",
+      "de": "Lagune der sieben Farben",
+      "it": "laguna dei sette colori"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Mexico",
+     "url": "https://en.wikivoyage.org/wiki/Mexico",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    },
+    {
+     "source_name": "Wikivoyage – Baja California Sur",
+     "url": "https://en.wikivoyage.org/wiki/Baja_California_Sur",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    },
+    {
+     "source_name": "Wikivoyage – Yucatán Peninsula",
+     "url": "https://en.wikivoyage.org/wiki/Yucat%C3%A1n_Peninsula",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    }
+   ]
+  },
+  "R_GB": {
+   "summary": {
+    "es": "Reino Unido en tres semanas con el ferri Santander–Portsmouth: Londres, York, Edimburgo, las Highlands por Inverness y Fort William, el Distrito de los Lagos y Bath. Carreteras estrechas en las Highlands y conducción por la izquierda.",
+    "en": "The United Kingdom in three weeks with the Santander–Portsmouth ferry: London, York, Edinburgh, the Highlands via Inverness and Fort William, the Lake District and Bath. Narrow roads in the Highlands and driving on the left.",
+    "fr": "Le Royaume-Uni en trois semaines avec le ferry Santander–Portsmouth : Londres, York, Édimbourg, les Highlands par Inverness et Fort William, le Lake District et Bath. Routes étroites dans les Highlands et conduite à gauche.",
+    "de": "Großbritannien in drei Wochen mit der Fähre Santander–Portsmouth: London, York, Edinburgh, die Highlands über Inverness und Fort William, der Lake District und Bath. Enge Straßen in den Highlands und Linksverkehr.",
+    "it": "Il Regno Unito in tre settimane con il traghetto Santander–Portsmouth: Londra, York, Edimburgo, le Highlands da Inverness e Fort William, il Lake District e Bath. Strade strette nelle Highlands e guida a sinistra."
+   },
+   "see": [
+    {
+     "place": "EDI",
+     "what": {
+      "es": "casco antiguo y castillo",
+      "en": "old town and castle",
+      "fr": "vieille ville et château",
+      "de": "Altstadt und Burg",
+      "it": "città vecchia e castello"
+     }
+    },
+    {
+     "place": "FTW",
+     "what": {
+      "es": "Ben Nevis y Glencoe",
+      "en": "Ben Nevis and Glencoe",
+      "fr": "Ben Nevis et Glencoe",
+      "de": "Ben Nevis und Glencoe",
+      "it": "Ben Nevis e Glencoe"
+     }
+    },
+    {
+     "place": "BTH",
+     "what": {
+      "es": "termas romanas",
+      "en": "Roman baths",
+      "fr": "thermes romains",
+      "de": "römische Thermen",
+      "it": "terme romane"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – United Kingdom",
+     "url": "https://en.wikivoyage.org/wiki/United_Kingdom",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    },
+    {
+     "source_name": "Wikivoyage – Scottish Highlands",
+     "url": "https://en.wikivoyage.org/wiki/Scottish_Highlands",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    }
+   ]
+  },
+  "R_ALPES": {
+   "summary": {
+    "es": "Los Alpes en unas tres semanas desde Barcelona: Ginebra, Berna, Interlaken, Lucerna y Zúrich en Suiza, Innsbruck, Salzburgo, Viena y Graz en Austria, Liubliana y vuelta por Trieste y Génova. Puertos de montaña; Suiza y Austria cobran viñeta o tasa según el peso (la app la suma).",
+    "en": "The Alps in about three weeks from Barcelona: Geneva, Bern, Interlaken, Lucerne and Zurich in Switzerland, Innsbruck, Salzburg, Vienna and Graz in Austria, Ljubljana and back via Trieste and Genoa. Mountain passes; Switzerland and Austria charge a vignette or a weight-based fee (the app adds it).",
+    "fr": "Les Alpes en environ trois semaines depuis Barcelone : Genève, Berne, Interlaken, Lucerne et Zurich en Suisse, Innsbruck, Salzbourg, Vienne et Graz en Autriche, Ljubljana et retour par Trieste et Gênes. Cols de montagne ; la Suisse et l’Autriche font payer une vignette ou une taxe selon le poids (l’appli l’ajoute).",
+    "de": "Die Alpen in etwa drei Wochen ab Barcelona: Genf, Bern, Interlaken, Luzern und Zürich in der Schweiz, Innsbruck, Salzburg, Wien und Graz in Österreich, Ljubljana und zurück über Triest und Genua. Bergpässe; die Schweiz und Österreich verlangen Vignette oder gewichtsabhängige Abgabe (die App rechnet sie ein).",
+    "it": "Le Alpi in circa tre settimane da Barcellona: Ginevra, Berna, Interlaken, Lucerna e Zurigo in Svizzera, Innsbruck, Salisburgo, Vienna e Graz in Austria, Lubiana e ritorno da Trieste e Genova. Passi di montagna; Svizzera e Austria fanno pagare vignetta o tassa in base al peso (l’app la somma)."
+   },
+   "see": [
+    {
+     "place": "INT",
+     "what": {
+      "es": "entre dos lagos, al pie del Jungfrau",
+      "en": "between two lakes, below the Jungfrau",
+      "fr": "entre deux lacs, au pied de la Jungfrau",
+      "de": "zwischen zwei Seen, unter der Jungfrau",
+      "it": "tra due laghi, ai piedi della Jungfrau"
+     }
+    },
+    {
+     "place": "LUZ",
+     "what": {
+      "es": "puente de la Capilla",
+      "en": "Chapel Bridge",
+      "fr": "pont de la Chapelle",
+      "de": "Kapellbrücke",
+      "it": "ponte della Cappella"
+     }
+    },
+    {
+     "place": "SZG",
+     "what": {
+      "es": "casco antiguo barroco",
+      "en": "baroque old town",
+      "fr": "vieille ville baroque",
+      "de": "barocke Altstadt",
+      "it": "centro storico barocco"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Alps",
+     "url": "https://en.wikivoyage.org/wiki/Alps",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-18"
+    }
+   ]
+  }
+ }
+}

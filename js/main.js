@@ -37,6 +37,7 @@ import * as foro from './views/foro.js';
 import * as fronteras from './views/fronteras.js';
 import * as ayuda from './views/ayuda.js';
 import * as cuaderno from './views/cuaderno.js';
+import {loadRouteInfo} from './routeinfo.js';
 import {openHelp, openItem} from './help.js';
 import {openFeedback} from './feedback.js';
 import {refreshTour, tourActive, startTour} from './tour.js';
@@ -212,6 +213,9 @@ async function start() {
   if (!await linkCode()) render();
   window.xoStarted = true; // ya se ve la app: el vigilante de arranque de index.html no salta
   if (navigator.onLine) updateAll(false, render);
+  // fichas de las rutas base (sin conexión, la copia del service worker): repinta solo las pantallas que las enseñan,
+  // para no borrar lo que se esté escribiendo en otra
+  loadRouteInfo().then(ok => { if (ok && ['ruta', 'cuaderno'].includes(location.hash.slice(1))) render(); }); // i18n: no (pantallas)
   initStats(); // contador anónimo (js/stats.js): como mucho un aviso por día, semana y mes
 }
 catchGlobal();

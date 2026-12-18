@@ -1044,6 +1044,21 @@ try {
     assert.deepEqual(errors, []);
   });
 
+  await ok('fichas de las rutas base: al cargar una en Ruta sale su ficha (texto, vías, mejor mes, qué ver y fuentes), también en el Cuaderno', async () => {
+    await go('ruta');
+    await page.selectOption('#preset', 'R_TN'); await page.waitForTimeout(500);
+    const sheet = page.locator('main .sheet');
+    assert.match(await sheet.textContent(), /Sobre la ruta: Túnez desde Génova/);
+    assert.match(await sheet.textContent(), /Pista de tierra \d+ %/);
+    assert.match(await sheet.textContent(), /Mejor mes para salir: /);
+    assert.match(await sheet.locator('a[href*="es.wikivoyage.org/w/index.php?search="]').first().getAttribute('href'), /search=/);
+    assert.equal(await sheet.locator('a[href="https://en.wikivoyage.org/wiki/Tunisia"]').count(), 1, 'fuente');
+    await go('cuaderno');
+    assert.match(await page.textContent('main .sheet'), /Sobre la ruta: Túnez desde Génova/);
+    await go('ruta'); await page.selectOption('#preset', 'R_MA'); await page.waitForTimeout(400); // deja la ruta de siempre
+    assert.deepEqual(errors, []);
+  });
+
   await ok('gastos repartidos: personas, quién pagó en Hoy y quién debe a quién en Gastos', async () => {
     await go('gastos');
     await page.fill('#splitPeople', 'Manu, Ana'); await page.dispatchEvent('#splitPeople', 'change'); await page.waitForTimeout(300);

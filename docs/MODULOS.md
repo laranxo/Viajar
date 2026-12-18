@@ -79,6 +79,7 @@ aquí** en su grupo.
 | `js/track.js` | Ruta realmente recorrida a partir de las ubicaciones guardadas. |
 | `js/packing.js` | Lista de equipaje según el vehículo y la ruta. |
 | `js/share.js` | Resumen del plan en texto para compartir. |
+| `js/routeinfo.js` | Fichas de las rutas base (`data/rutas.json`): de qué va cada ruta, qué ver y fuentes, más km por vía, fronteras y mejor mes calculados. |
 | `js/newcountry.js` | Ficha estándar de un país nuevo creado desde la app. |
 | `js/importer.js` | Importar gastos de Excel o CSV. |
 | `js/sites.js` | Sitios útiles de OpenStreetMap a lo largo de la ruta (consulta y filtrado). |

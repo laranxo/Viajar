@@ -115,6 +115,15 @@ Configuración del administrador que la app lee al abrir con conexión (`js/apoy
 prepara en Ajustes › Administrador (`js/admin.js`) o con `tools/apoyo.mjs --anula` y se publica editándolo en GitHub.
 Como `data/` va por red primero, llega sin versión nueva de la app.
 
+## `data/rutas.json`
+
+Fichas de las rutas base de `db.json` › `routes` (`js/routeinfo.js`), por su id: `summary` (de qué va la ruta), `see`
+(lugares de la ruta que merece la pena ver, con una frase) y `sources` (de dónde sale, con tipo, fiabilidad y fecha). Los
+textos van en los cinco idiomas dentro del propio archivo (`{"es": …, "en": …}`), sin pasar por `db.<idioma>.json`. No
+lleva cifras: km por tipo de vía, fronteras, ferris y mejor mes para salir los calcula la app con sus datos y fuentes.
+Toda ruta base nueva necesita su ficha (lo comprueba `npm test`). Como `data/` va por red primero, una ficha corregida
+llega sin versión nueva de la app.
+
 ## Mapas y relieve
 
 | Qué | Dónde vive | Cómo se genera |

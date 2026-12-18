@@ -4,7 +4,7 @@ import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, scn, cname} from '../model.js';
 import {compute, stayLimits} from '../calc.js';
-import {HOT, VERY_HOT, COLD, VERY_MUGGY, muggy, stationFor, monthRisks, riskLevel, departureMonths, RISK_ICON, RISK_NAME} from '../climate.js';
+import {HOT, VERY_HOT, COLD, VERY_MUGGY, muggy, stationFor, monthRisks, riskLevel, departureMonths, monthScore, RISK_ICON, RISK_NAME} from '../climate.js';
 import {link, rel} from '../components.js';
 import {fmt, fdate, month, days, today} from '../util.js';
 import {on, commit} from '../events.js';
@@ -34,7 +34,7 @@ const LEVEL = ['r0', 'r1', 'r2']; // clases propias: «warn» y «bad» ya pinta
 function bestTime(R) {
   const places = R.legs.filter(r => r.l.terrain !== 'ferry').flatMap(r => [r.A, r.B]);
   const months = departureMonths(R.cal, places, today(), cname), now = R.cal[0]?.from.getMonth();
-  const score = x => x.bad * 10 + x.warn, best = Math.min(...months.map(score));
+  const score = monthScore, best = Math.min(...months.map(score));
   const seen = new Map();
   places.forEach(p => { const s = stationFor(p); if (s && !seen.has(s.id)) seen.set(s.id, s); });
   if (!months.length) return '';

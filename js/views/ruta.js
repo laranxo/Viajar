@@ -10,6 +10,7 @@ import {addStopForm, routeBar, stopsList} from '../stopsui.js';
 import {on, commit} from '../events.js';
 import {fmt, fdate, list, days} from '../util.js';
 import {stages} from '../stages.js';
+import {routeSheet} from '../routeinfo.js';
 import {rememberLegs} from '../route.js';
 import {askForum} from '../forum.js';
 import {sitesOnRoute, allSites} from '../sitesui.js';
@@ -111,6 +112,7 @@ export function view() {
     <div><label for="preset">${t('ruta.preset')}</label><select id="preset" data-ch="preset"><option value="">—</option>${options(DB.routes.map(r => [r.id, r.name]))}</select></div>
     ${hq('ruta.nombre', true)}
   </div>
+  ${routeSheet(sc, R, hq('ruta.ficha'))}
   <h2>${t('stops.title')} ${hq('ruta.paradas')}</h2>
   ${addStopForm(sc)}
   ${routeBar(sc)}
