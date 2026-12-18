@@ -1,5 +1,5 @@
 // Arranque, navegación por pestañas (#hash) y despacho de eventos.
-import {S, DB, loadState, loadDB, save, ensureScenario, stopSaving} from './model.js';
+import {S, DB, loadState, loadDB, save, ensureScenario, stopSaving, optIn} from './model.js';
 import {claimWindow} from './onewin.js';
 import {adoptBase, fitAll} from './fitdays.js';
 import {loadProfiles, prunePhotos} from './profiles.js';
@@ -53,7 +53,7 @@ import {catchGlobal, logError} from './errors.js';
 import {persist} from './store.js';
 
 /** Actualizar solo al abrir o al volver la conexión: si no lo has quitado en Ajustes › Privacidad ni el móvil está en ahorro de datos (A-18). */
-const autoUpdate = () => S.settings.autoUpdate === true && !navigator.connection?.saveData; // apagado de serie (Manu 2026-12-18)
+const autoUpdate = () => optIn('autoUpdate') && !navigator.connection?.saveData;
 
 const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, ayuda, foro, ajustes, cuaderno, libro};
 let current = null;

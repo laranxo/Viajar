@@ -232,6 +232,8 @@ export const cname = c => {
 };
 /** Monedas de los selectores y de la actualización de cambios: el euro, las de los países, el dólar y la tuya (Ajustes). */
 export const currencies = () => [...new Set(['EUR', ...Object.values(DB?.countries || {}).map(x => x.cur).filter(Boolean), 'USD', S?.settings?.homeCur].filter(Boolean))];
+/** Interruptor de privacidad k (autoUpdate, autoTrace): encendido solo si el usuario lo activó; apagado de serie (Manu 2026-12-18). */
+export const optIn = k => S.settings[k] === true;
 /** Moneda de un país (EUR si no la sabe). */
 export const ccur = c => DB?.countries[c]?.cur || 'EUR';
 /** País de Europa donde la matrícula de la UE vale como seguro (Carta Verde): origen (España, Francia…), UE, Reino Unido y Suiza. */

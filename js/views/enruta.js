@@ -11,7 +11,7 @@ import {stationFor, monthPower, muggy} from '../climate.js';
 import {daysOf, entriesOf, FUEL_CAT} from '../journal.js';
 import {kpi, options, link, actionBar, passTag, NUM_INPUT} from '../components.js';
 import {on, commit} from '../events.js';
-import {fmt, toast, here, haversine, fdate, month, list, days, shareText, numOrNull} from '../util.js';
+import {fmt, toast, here, haversine, fdate, month, list, days, shareText, numOrNull, hoursAgo} from '../util.js';
 import {routeAhead} from '../geo.js';
 import {reliefAhead} from '../relief.js';
 import {eur} from '../money.js';
@@ -134,7 +134,6 @@ function dayCell(x) {
 }
 
 const when = at => fdate(at, 'stamp');
-const hoursAgo = at => (Date.now() - new Date(at)) / 36e5;
 const LEVEL = [['info', '🟢'], ['', '🟡'], ['bad', '🔴']];
 
 /**

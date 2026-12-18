@@ -3,11 +3,11 @@
 // de moneda, copia, plan de regreso y papeles con foto) y un botón que descarga lo que falta. Sin servidor.
 import {html} from './html.js';
 import {t} from './i18n.js';
-import {S, DB, cname} from './model.js';
-import {fmt, fdate, list} from './util.js';
+import {S, ccur, cname} from './model.js';
+import {fmt, fdate, list, hoursAgo, daysSince} from './util.js';
 import {routeMapsState, downloadMap} from './basemap.js';
 import {zoneIndex, savedZones, saveZone, routeZones} from './offline.js';
-import {sitesKey, SITES_FORMAT, SITE_MAX_DAYS} from './sites.js';
+import {sitesFresh} from './sites.js';
 import {savedSites, siteCats} from './sitesui.js';
 import {savedLimits} from './limitsui.js';
 import {legKey} from './geo.js';
@@ -20,10 +20,8 @@ export const FX_DAYS = 7;
 /** Horas que vale el tiempo guardado (la previsión es de 5 días, pero a más de un día pierde mucho). */
 export const METEO_HOURS = 24;
 
-const hoursAgo = (iso, now) => (now - new Date(iso)) / 36e5;
-const daysAgo = (d, now) => Math.floor((now - new Date(/^\d{4}-\d\d-\d\d$/.test(d) ? d + 'T00:00:00' : d)) / 864e5); // AAAA-MM-DD, hora local
 /** Monedas de los países de la ruta (sin el euro, que es la base del cambio). */
-const routeCurs = crossed => [...new Set(crossed.map(c => DB.countries[c]?.cur).filter(c => c && c !== 'EUR'))];
+const routeCurs = crossed => [...new Set(crossed.map(ccur))].filter(c => c !== 'EUR');
 const names = cs => list([...new Set(cs)].map(cname));
 
 /**
@@ -47,19 +45,19 @@ export function readyItems(R, {maps = [], zones = []} = {}, now = new Date()) {
   }
   const legs = R.legs.map(r => r.l), D = savedSites();
   if (legs.some(l => l.terrain !== 'ferry')) {
-    const fresh = D && !D.partial && D.fmt === SITES_FORMAT && D.key === sitesKey(legs, S.live.osrm, siteCats()) && daysAgo(D.date, now) < SITE_MAX_DAYS;
+    const fresh = !D?.partial && sitesFresh(D, legs, S.live.osrm, siteCats(), now);
     add('sites', fresh ? 'ok' : D ? 'warn' : 'bad', fresh ? t('ready.sites.ok', {n: fmt(D.items.length), date: fdate(D.date)}) : D ? t('ready.sites.old') : t('ready.sites.miss'));
     // restricciones: todos los tramos comprobados (una comprobación cortada guarda solo los que llegaron)
     const L = savedLimits(R.legs), done = L && R.legs.every(r => r.l.terrain === 'ferry' || L.legs[legKey(r.l)]);
     if (hasEngine(S.vehicle)) add('limits', done ? 'ok' : 'warn', done ? t('ready.limits.ok') : t('ready.limits.miss'));
   }
-  const M = S.live.meteo;
-  add('meteo', !M?.points?.length ? 'warn' : hoursAgo(M.at, now) < METEO_HOURS ? 'ok' : 'warn', !M?.points?.length ? t('ready.meteo.miss')
-    : hoursAgo(M.at, now) < METEO_HOURS ? t('ready.meteo.ok', {date: fdate(M.at, 'when')}) : t('ready.meteo.old', {h: fmt(hoursAgo(M.at, now))}));
-  const curs = routeCurs(R.crossed), old = curs.filter(c => !S.live.fx[c]?.date || daysAgo(S.live.fx[c].date, now) >= FX_DAYS);
+  const M = S.live.meteo, mh = M?.points?.length ? hoursAgo(M.at, now) : null;
+  add('meteo', mh !== null && mh < METEO_HOURS ? 'ok' : 'warn', mh === null ? t('ready.meteo.miss')
+    : mh < METEO_HOURS ? t('ready.meteo.ok', {date: fdate(M.at, 'when')}) : t('ready.meteo.old', {h: fmt(mh)}));
+  const curs = routeCurs(R.crossed), old = curs.filter(c => !S.live.fx[c]?.date || daysSince(S.live.fx[c].date, now) >= FX_DAYS);
   if (curs.length) add('fx', old.length ? 'warn' : 'ok', old.length ? t('ready.fx.old', {list: list(old), d: FX_DAYS}) : t('ready.fx.ok', {list: list(curs)}));
-  const B = S.live.backup?.date;
-  add('backup', !B ? 'bad' : daysAgo(B, now) < BACKUP_DAYS ? 'ok' : 'warn', B ? t(daysAgo(B, now) < BACKUP_DAYS ? 'ready.backup.ok' : 'ready.backup.old', {date: fdate(B)}) : t('ready.backup.never'));
+  const B = S.live.backup?.date, bst = !B ? 'bad' : daysSince(B, now) < BACKUP_DAYS ? 'ok' : 'warn';
+  add('backup', bst, B ? t(bst === 'ok' ? 'ready.backup.ok' : 'ready.backup.old', {date: fdate(B)}) : t('ready.backup.never'));
   // plan de regreso: solo vale si se envió (cambiar la hora lo deja sin enviar) y la hora no ha pasado
   const P = S.ret, due = P?.due && new Date(P.due) > now;
   add('ret', due && P.sent ? 'ok' : due ? 'warn' : 'info', due && P.sent ? t('ready.ret.ok', {date: fdate(P.due, 'when')}) : due ? t('ready.ret.unsent') : t('ready.ret.miss'));

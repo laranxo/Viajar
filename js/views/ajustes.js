@@ -3,7 +3,7 @@
 import {html, th} from '../html.js';
 import {hq} from '../helpitems.js';
 import {feedbackBtn} from '../feedback.js';
-import {S, save, useState, currencies, NATIONALITIES, natsWithData} from '../model.js';
+import {S, save, useState, currencies, NATIONALITIES, natsWithData, optIn} from '../model.js';
 import {probeAll, updateFx} from '../online.js';
 import {homeCur, rateSource, HOME_CURS} from '../money.js';
 import {SERVICES, netState} from '../netlog.js';
@@ -202,15 +202,17 @@ on('click', 'backupUndo', async () => {
 /* ---------- Privacidad ---------- */
 /** Política de privacidad de GoatCounter, el contador de usuarios. */
 const GC_PRIVACY = 'https://www.goatcounter.com/help/privacy';
+/** Interruptor de privacidad de este móvil (apagado de serie). */
+const optSwitch = k => html`<label class="btn"><input type="checkbox" data-ch="setFlag" data-s="${k}" ${optIn(k) ? 'checked' : ''}> ${t(`set.${k}`)}</label>`;
 function privacyBox() {
   const code = statsCode(), dnt = privacySignal(), last = lastSent();
   return html`<h2 id="privacidad">${t('set.privacy')} ${hq('ajustes.privacidad')}</h2>
   <div class="card">
     <p>${t('set.privacyData')}</p>
     <p class="small muted">${t('set.privacyNet', {list: list(Object.values(SERVICES))})}</p>
-    <label class="btn"><input type="checkbox" data-ch="setFlag" data-s="autoUpdate" ${S.settings.autoUpdate === true ? 'checked' : ''}> ${t('set.autoUpdate')}</label>
+    ${optSwitch('autoUpdate')}
     <p class="small muted">${t('set.autoUpdateWhat')}</p>
-    <label class="btn"><input type="checkbox" data-ch="setFlag" data-s="autoTrace" ${S.settings.autoTrace === true ? 'checked' : ''}> ${t('set.autoTrace')}</label>
+    ${optSwitch('autoTrace')}
     <label class="btn"><input type="checkbox" data-ch="statsOn" ${statsOn() ? 'checked' : ''} ${dnt ? 'disabled' : ''}> ${t('set.stats')}</label>
     <p class="small">${t('set.statsWhat')} ${link(GC_PRIVACY, t('set.statsPolicy'))}</p>
     ${dnt ? html`<p class="small muted">${t('set.statsDnt')}</p>` : !code ? html`<p class="small muted">${t('set.statsIdle')}</p>`

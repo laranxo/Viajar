@@ -2,7 +2,7 @@
 import {html, th} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, scn, cname, journal, jName, place} from '../model.js';
+import {S, scn, cname, journal, jName, place, optIn} from '../model.js';
 import {money, entriesOf} from '../journal.js';
 import {compute} from '../calc.js';
 import {kpi, costBars, warnings, cols2} from '../components.js';
@@ -28,7 +28,7 @@ const INFO = 'ℹ️'; // i18n: no (icono)
  * al día cambio, km y sitios, y dónde se activa. Si ya activaste «Actualizar al abrir», no sale.
  */
 function privacyNote() {
-  if (S.settings.privacyNoted || S.settings.autoUpdate === true) return '';
+  if (S.settings.privacyNoted || optIn('autoUpdate')) return '';
   return html`<div class="warn info small" role="status">${INFO} ${th('panel.privacy.off', {src: html`<a href="#datos">${t('nav.tab.datos')}</a>`, where: html`<a href="#ajustes">${t('nav.tab.ajustes')} › ${t('set.privacy')}</a>`})}
     <button class="sm" data-act="privacyOk">${t('panel.privacy.ok')}</button></div>`;
 }

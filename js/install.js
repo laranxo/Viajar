@@ -38,12 +38,7 @@ export const offlineState = () => offline;
 export async function checkOffline() {
   const sw = navigator.serviceWorker?.controller;
   if (!sw) return null;
-  offline = await new Promise(res => {
-    const ch = new MessageChannel();
-    ch.port1.onmessage = e => res(e.data || null);
-    sw.postMessage('offline', [ch.port2]);
-    setTimeout(() => res(null), 3000);
-  });
+  offline = await askSw(sw, 'offline', null);
   notify();
   return offline;
 }
@@ -62,12 +57,14 @@ export const postponeUpdate = () => { later = true; notify(); };
 export const pendingVersion = () => newVersion;
 
 /** Pregunta su versión a un service worker (sw.js responde al mensaje 'version'). */
-const askVersion = sw => new Promise(res => {
+/** Pregunta msg a un service worker y devuelve su respuesta (o none si no contesta en 3 s). */
+const askSw = (sw, msg, none) => new Promise(res => {
   const ch = new MessageChannel();
-  ch.port1.onmessage = e => res(String(e.data || ''));
-  sw.postMessage('version', [ch.port2]);
-  setTimeout(() => res(''), 3000);
+  ch.port1.onmessage = e => res(e.data || none);
+  sw.postMessage(msg, [ch.port2]);
+  setTimeout(() => res(none), 3000);
 });
+const askVersion = async sw => String(await askSw(sw, 'version', ''));
 
 async function found(sw) {
   // Sin versión funcionando todavía es la primera instalación: no hay nada que preguntar.
