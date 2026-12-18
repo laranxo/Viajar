@@ -7,7 +7,7 @@
 const VERSION = '2.223.0'; // igual que package.json y js/install.js
 const C = 'xeito-overland-v265';
 const CORE = ['./', 'index.html', 'app.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'data/db.json', 'data/pro.json', 'data/db.en.json', 'data/db.fr.json', 'data/db.de.json', 'data/db.it.json', 'data/map.json', 'data/offline/index.json', 'js/offline.js', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/images/layers.png', 'vendor/images/layers-2x.png', 'vendor/images/marker-icon.png', 'vendor/images/marker-icon-2x.png', 'vendor/images/marker-shadow.png',
-  'js/main.js', 'js/route.js', 'js/stopsui.js', 'js/i18n.js', 'js/dbtext.js', 'js/brands.js', 'locales/es.json', 'locales/en.json', 'locales/fr.json', 'locales/de.json', 'locales/it.json', 'js/money.js', 'js/fxcalc.js', 'js/theme.js', 'js/apoyo.js', 'js/apoyoui.js', 'js/admin.js', 'js/adminui.js', 'js/stats.js', 'js/nav.js', 'js/menu.js', 'js/fold.js', 'js/maxi.js', 'js/scrollnav.js', 'js/trip.js', 'js/views/enruta.js', 'js/consumo.js', 'js/newcountry.js', 'js/journal.js', 'js/cats.js', 'js/catsui.js', 'js/track.js', 'js/xlsx.js', 'js/netlog.js', 'js/docs.js', 'js/packing.js', 'js/share.js', 'js/split.js', 'js/basemap.js', 'vendor/pmtiles.js', 'vendor/protomaps-leaflet.js', 'js/supplies.js', 'js/convoy.js', 'js/safety.js', 'js/importer.js', 'js/views/papeles.js', 'js/views/diario.js', 'js/views/hoy.js', 'js/install.js', 'js/photos.js', 'js/profiles.js', 'js/sync.js', 'js/formalities.js', 'js/views/fronteras.js', 'js/climate.js', 'js/help.js', 'js/helpitems.js', 'js/panel.js', 'js/feedback.js', 'js/views/ayuda.js', 'js/views/cuaderno.js', 'js/views/libro.js', 'js/book.js', 'js/routeinfo.js', 'data/rutas.json', 'js/tour.js', 'js/views/guia.js', 'js/util.js', 'js/errors.js', 'js/onewin.js', 'js/backup.js', 'js/migrate.js', 'js/html.js', 'js/store.js', 'js/model.js', 'js/geo.js', 'js/calc.js', 'js/online.js', 'js/net.js', 'js/elevnet.js', 'js/osmnet.js', 'js/weathernet.js', 'js/gpx.js', 'js/events.js', 'js/components.js', 'js/mapsvg.js', 'js/twofinger.js', 'js/views/panel.js', 'js/views/mapa.js', 'js/views/ruta.js', 'js/views/combustible.js', 'js/views/presupuesto.js', 'js/views/calendario.js', 'js/views/escenarios.js', 'js/views/gastos.js', 'js/views/paises.js', 'js/views/vehiculo.js', 'js/vehicles.js', 'js/rules.js', 'js/stages.js', 'js/fitdays.js', 'js/meteo.js', 'js/alerts.js', 'js/retplan.js', 'js/radio.js', 'js/pets.js', 'js/landui.js', 'js/land.js', 'js/limitsui.js', 'js/limits.js', 'js/ready.js', 'js/ics.js', 'js/drive.js', 'js/driveui.js', 'js/speedlimits.js', 'js/tripexport.js', 'js/ice.js', 'js/units.js', 'js/maint.js', 'js/views/mantenimiento.js', 'js/workshops.js', 'js/sites.js', 'js/sitesui.js', 'js/ioverlander.js', 'js/views/datos.js', 'js/views/ajustes.js', 'js/views/foro.js', 'js/forum.js', 'js/valid.js', 'js/relief.js', 'js/changelog.js', 'CHANGELOG.md'];
+  'js/main.js', 'js/route.js', 'js/stopsui.js', 'js/i18n.js', 'js/dbtext.js', 'js/brands.js', 'locales/es.json', 'locales/en.json', 'locales/fr.json', 'locales/de.json', 'locales/it.json', 'js/money.js', 'js/fxcalc.js', 'js/theme.js', 'js/apoyo.js', 'js/apoyoui.js', 'js/admin.js', 'js/adminui.js', 'js/stats.js', 'js/nav.js', 'js/menu.js', 'js/fold.js', 'js/maxi.js', 'js/scrollnav.js', 'js/trip.js', 'js/views/enruta.js', 'js/consumo.js', 'js/newcountry.js', 'js/journal.js', 'js/cats.js', 'js/catsui.js', 'js/track.js', 'js/xlsx.js', 'js/netlog.js', 'js/docs.js', 'js/packing.js', 'js/share.js', 'js/split.js', 'js/basemap.js', 'vendor/pmtiles.js', 'vendor/protomaps-leaflet.js', 'js/supplies.js', 'js/convoy.js', 'js/safety.js', 'js/importer.js', 'js/views/papeles.js', 'js/views/diario.js', 'js/views/hoy.js', 'js/install.js', 'js/photos.js', 'js/profiles.js', 'js/sync.js', 'js/formalities.js', 'js/views/fronteras.js', 'js/climate.js', 'js/help.js', 'js/helpitems.js', 'js/panel.js', 'js/feedback.js', 'js/views/ayuda.js', 'js/views/cuaderno.js', 'js/views/libro.js', 'js/book.js', 'js/routeinfo.js', 'data/rutas.json', 'js/tour.js', 'js/views/guia.js', 'js/util.js', 'js/errors.js', 'js/onewin.js', 'js/backup.js', 'js/migrate.js', 'js/html.js', 'js/store.js', 'js/model.js', 'js/geo.js', 'js/calc.js', 'js/online.js', 'js/net.js', 'js/elevnet.js', 'js/osmnet.js', 'js/weathernet.js', 'js/gpx.js', 'js/events.js', 'js/components.js', 'js/mapsvg.js', 'js/twofinger.js', 'js/views/panel.js', 'js/views/mapa.js', 'js/views/ruta.js', 'js/views/combustible.js', 'js/views/presupuesto.js', 'js/views/calendario.js', 'js/views/escenarios.js', 'js/views/gastos.js', 'js/views/paises.js', 'js/views/vehiculo.js', 'js/vehicles.js', 'js/rules.js', 'js/stages.js', 'js/fitdays.js', 'js/meteo.js', 'js/alerts.js', 'js/retplan.js', 'js/radio.js', 'js/pets.js', 'js/landui.js', 'js/land.js', 'js/limitsui.js', 'js/limits.js', 'js/ready.js', 'js/ics.js', 'js/drive.js', 'js/driveui.js', 'js/speedlimits.js', 'js/tripexport.js', 'js/ice.js', 'js/units.js', 'js/maint.js', 'js/views/mantenimiento.js', 'js/workshops.js', 'js/sites.js', 'js/sitesui.js', 'js/osmnote.js', 'js/ioverlander.js', 'js/views/datos.js', 'js/views/ajustes.js', 'js/views/foro.js', 'js/forum.js', 'js/valid.js', 'js/relief.js', 'js/changelog.js', 'CHANGELOG.md'];
 // Huella de cada archivo de la app (npm run huellas; lo comprueba npm test). Los datos (data/) no llevan.
 const H = {
   "./": "a63e77be5e14",
@@ -26,17 +26,17 @@ const H = {
   "vendor/images/marker-icon.png": "574c3a5cca85",
   "vendor/images/marker-icon-2x.png": "00179c4c1ee8",
   "vendor/images/marker-shadow.png": "264f5c640339",
-  "js/main.js": "9a4e741803fb",
+  "js/main.js": "ab2a6173ad6b",
   "js/route.js": "3d388323ea30",
   "js/stopsui.js": "c2bc9de853b6",
   "js/i18n.js": "825162f1ed59",
   "js/dbtext.js": "ef8b99194757",
   "js/brands.js": "1384dc4b5360",
-  "locales/es.json": "160bce5bc0d4",
-  "locales/en.json": "58e887f07dd0",
-  "locales/fr.json": "89dda849261d",
-  "locales/de.json": "e2475fff8fb7",
-  "locales/it.json": "bf6918d1801b",
+  "locales/es.json": "1549ca4f34aa",
+  "locales/en.json": "841c557a5b42",
+  "locales/fr.json": "227754a50cc7",
+  "locales/de.json": "753ff2174b9d",
+  "locales/it.json": "7cba13110e4d",
   "js/money.js": "bb9bc197a969",
   "js/fxcalc.js": "0e1aec265de5",
   "js/theme.js": "7f4b15670c90",
@@ -77,7 +77,7 @@ const H = {
   "js/install.js": "964f6c8039d0",
   "js/photos.js": "8a1d55ac5686",
   "js/profiles.js": "edeff0dacffa",
-  "js/sync.js": "4c83835446ea",
+  "js/sync.js": "d942f0c9c803",
   "js/formalities.js": "b4aa06a7bb6a",
   "js/views/fronteras.js": "45a5a798767a",
   "js/climate.js": "b1894e7708dd",
@@ -147,7 +147,8 @@ const H = {
   "js/views/mantenimiento.js": "f8e36493461b",
   "js/workshops.js": "1d0adc014421",
   "js/sites.js": "e6a7061f0810",
-  "js/sitesui.js": "2f090fcd1920",
+  "js/sitesui.js": "a0efeb453477",
+  "js/osmnote.js": "a9c01524df91",
   "js/ioverlander.js": "17e39aabe8d2",
   "js/views/datos.js": "c0e1ca83cd51",
   "js/views/ajustes.js": "cc19a6153921",

@@ -1379,6 +1379,17 @@ try {
     assert.equal(await page.locator('main details ul.stops li').count(), camps - 1);
     await page.click('[data-act=siteUnmark]'); await page.waitForTimeout(300);
     assert.equal(await page.locator('main details ul.stops li').count(), camps);
+    // ⚑ avisar a OpenStreetMap (D-13): la nota lleva el punto del sitio y el motivo, y queda con su enlace
+    let posted = null;
+    await page.route('https://api.openstreetmap.org/**', r => { posted = r.request().postData(); r.fulfill({status: 200, contentType: 'application/json', body: '{"properties":{"id":4242}}'}); });
+    await page.locator('main details ul.stops li [data-act=siteNote]').first().dispatchEvent('click'); await page.waitForTimeout(200);
+    await page.click('#helpPanel [data-nk=nowater]'); await page.fill('#osmn_text', 'grifo seco');
+    await page.click('#helpPanel [data-nsend]'); await page.waitForTimeout(500);
+    assert.match(posted, /^lat=[-\d.]+&lon=[-\d.]+&text=No\+water\+available/);
+    assert.match(posted, /grifo\+seco/);
+    assert.ok(await page.locator('main a[href="https://www.openstreetmap.org/note/4242"]').count() > 0, 'enlace a la nota enviada');
+    await page.unroute('https://api.openstreetmap.org/**');
+    await page.evaluate(async () => { const m = await import('./js/model.js'); delete m.S.osmNotes; m.save(); });
     // etapas por días con dónde dormir entre los sitios descargados
     await go('ruta');
     assert.match(await page.textContent('main'), /Etapas por días/);
