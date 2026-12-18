@@ -227,8 +227,9 @@ on('click', 'legsReal', async () => {
   if (sc.engine === 'ors' && !S.settings.orsKey) return toast(t('map.needKey'));
   toast(t('u.computing'));
   // el botón reintenta también los tramos cuyas alturas fallaron hoy
-  const n = await updateLegs(sc, (i, total) => toast(t('ruta.legOf', {i, total})), {retry: true, onWait: s => toast(t('ruta.reliefWait', {s}))});
-  toast(t('ruta.updated', {n}));
+  let stop = '';
+  const n = await updateLegs(sc, (i, total) => toast(t('ruta.legOf', {i, total})), {retry: true, onWait: s => toast(t('ruta.reliefWait', {s})), onStop: m => { stop = m; }});
+  toast(stop ? t('ruta.quota', {error: stop}) : t('ruta.updated', {n}));
   return commit();
 });
 

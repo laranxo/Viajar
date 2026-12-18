@@ -532,6 +532,12 @@ test('importar: CSV de otra app, columnas adivinadas, fechas, importes y pago', 
   assert.equal(parseAmount('1,200', '.'), 1200);
   assert.equal(parseAmount('(25,00)'), -25, 'entre paréntesis es negativo');
   assert.equal(decimalSep(['10', '20']), null);
+  assert.equal(parseAmount('3.5', ','), 3.5, 'la columna solo decide en los dudosos: «3.5» es tres y medio');
+  assert.equal(parseAmount('1.200.000', ','), 1200000);
+  assert.equal(parseAmount('1.200', '.'), 1.2);
+  // cada columna de cifras con su separador: «1.200» en la de euros es mil doscientos si la hoja usa coma
+  const es = prepare(parseCsv('fecha;importe;moneda;eur\n2025-01-02;12,50;MAD;1.200\n2025-01-03;3,10;MAD;2,5\n'));
+  assert.deepEqual(toEntries(es.rows, es.map, ctx).entries.map(e => +(e.amount / e.rate).toFixed(2)), [1200, 2.5]);
   assert.equal(parseDate('31/04/2026'), null, 'el 31 de abril no existe');
   assert.equal(parseDate('2026-13-01'), null);
   assert.equal(parseDate('29/02/2028'), '2028-02-29');

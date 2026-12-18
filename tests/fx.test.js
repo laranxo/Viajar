@@ -29,3 +29,15 @@ test('un salto de más del 50 % no sustituye al anterior: queda apuntado en el h
   await withRates({MAD: 11.2}, updateFx);
   assert.equal(S.live.fx.MAD.rate, 11.2, 'un cambio normal sí entra');
 });
+
+test('si el salto se repite otro día (una devaluación de verdad), se acepta; el mismo día se apunta una vez', async () => {
+  fresh();
+  S.live.fx.EGP = {rate: 33, date: '2026-01-01'};
+  await withRates({EGP: 51}, updateFx);
+  await withRates({EGP: 51}, updateFx);
+  assert.equal(S.live.fx.EGP.rate, 33);
+  assert.equal(S.live.fxHistory.filter(h => h.cur === 'EGP' && h.held).length, 1, 'una vez por día');
+  S.live.fxHistory.find(h => h.cur === 'EGP').date = '2026-01-02'; // apartado otro día
+  await withRates({EGP: 52}, updateFx);
+  assert.equal(S.live.fx.EGP.rate, 52, 'al día siguiente sigue igual: entra');
+});

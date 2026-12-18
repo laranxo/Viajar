@@ -1871,7 +1871,7 @@
   "pc.nc.added": "{c} añadido",
   "pc.del.confirm": "¿Quitar {c} y sus datos?",
   "dat.fx": "Cambio {cur}",
-  "dat.fx.held": "Cambio {cur}: salto de más del 50 %, no se usa (sigue el anterior)",
+  "dat.fx.held": "Cambio {cur}: salto de más del 50 %, no se usa (sigue el anterior; si se repite otro día, se acepta)",
   "dat.title": "Fuentes y fiabilidad",
   "dat.notice": "Datos de las fuentes citadas, orientativos y sin garantía. Compruébalos antes de viajar.",
   "dat.old": "desactualizados",

@@ -40,6 +40,8 @@ const ORS_NAME = {hgv: 'ORS camión', car: 'ORS turismo', bike: 'ORS bici'}; // 
 const NOMINATIM = 'https://nominatim.openstreetmap.org/';
 const AUTO_TRACE = 30; // tramos de la ruta recorrida que se trazan solos al abrir (el resto, con «Trazar por carretera»)
 
+/** ¿El salto a v ya se vio (±10 %) un día anterior y quedó apartado? Entonces es un cambio real, no un error de la fuente. */
+const confirmedJump = (c, v) => S.live.fxHistory.some(h => h.cur === c && h.held && h.date < today() && Math.abs(v / h.to - 1) < 0.1);
 /** Actualiza los tipos de cambio y guarda el histórico. Devuelve cuántas divisas se actualizaron. */
 export async function updateFx() {
   for (const src of FX_SOURCES) {
@@ -50,7 +52,11 @@ export async function updateFx() {
         const v = +rates[c], old = S.live.fx[c], prev = validRate(old?.rate) ? old.rate : null;
         if (!validRate(v)) return; // solo números mayores que 0: uno raro haría desaparecer gastos del total (B-12)
         // un salto de más del 50 % de un día para otro es casi siempre un error de la fuente: se apunta y se sigue con el anterior
-        if (prev && Math.abs(v / prev - 1) > FX_JUMP) { S.live.fxHistory.push({cur: c, date: today(), from: prev, to: v, held: true}); return; }
+        // si el salto sigue otro día (una devaluación de verdad), se acepta: no se queda el cambio viejo para siempre
+        if (prev && Math.abs(v / prev - 1) > FX_JUMP && !confirmedJump(c, v)) {
+          if (!S.live.fxHistory.some(h => h.cur === c && h.held && h.date === today())) S.live.fxHistory.push({cur: c, date: today(), from: prev, to: v, held: true});
+          return;
+        }
         if (prev && Math.abs(prev - v) / prev > 1e-4) S.live.fxHistory.push({cur: c, date: today(), from: prev, to: v});
         S.live.fx[c] = {rate: v, date: today(), src: src.name, url: src.url}; n++;
       });
@@ -97,7 +103,7 @@ export async function routePair(a, b, engine = 'osrm', avoid = '', full = false)
  * el perfil siga la misma carretera). Si fallan las alturas, el tramo queda con sus km y se reintenta otro día (con retry, en seguida: el botón «Calcular km reales»).
  * Devuelve cuántos tramos tienen km reales nuevos.
  */
-export async function updateLegs(sc, onProgress, {retry = false, onWait} = {}) {
+export async function updateLegs(sc, onProgress, {retry = false, onWait, onStop} = {}) {
   const day = today(), bike = routeProfile(S.vehicle) === 'bike';
   // un trazado de coche no vale para la bici ni al revés: se vuelve a pedir entero
   const otherMode = r => !!r && /bici/.test(r.engine || '') !== bike;
@@ -121,7 +127,7 @@ export async function updateLegs(sc, onProgress, {retry = false, onWait} = {}) {
       onProgress?.(++k, todo.length);
     } catch (e) {
       // cupo agotado o clave rechazada (ORS 429/403, OSRM 429): se para y se avisa, no se sigue tramo a tramo (B-21)
-      if (/ (429|403)$/.test(e.message)) { toast(t('ruta.quota', {error: e.message})); break; }
+      if (/ (429|403)$/.test(e.message)) { onStop?.(e.message); break; }
       /* si no, tramo sin ruta (p. ej. pista) */
     }
     await sleep(POLITE_DELAY);
@@ -198,7 +204,8 @@ async function runUpdate(manual, done) {
   await loadDB(true);
   const nf = await updateFx();
   const sc = scn();
-  const nl = sc ? await updateLegs(sc, (i, n) => toast(t('upd.km', {i, n}))) : 0;
+  let stop = '';
+  const nl = sc ? await updateLegs(sc, (i, n) => toast(t('upd.km', {i, n})), {onStop: m => { stop = m; }}) : 0;
   const nfp = sc ? await updateOsmFuel(sc) : 0;
   const nsi = sc ? (await updateOsmSites(sc)).n : 0;
   const nex = await fixExpenseRates();
@@ -206,7 +213,7 @@ async function runUpdate(manual, done) {
   S.live.lastUpdate = new Date().toISOString();
   fitAll(); // con los km reales, las rutas base sin tocar vuelven a cuadrar sus días
   await save();
-  const parts = [t('upd.fx', {n: nf}), t('upd.legs', {n: nl}), nfp && t('upd.fuel', {n: nfp}), nsi && t('upd.sites', {n: nsi}), nex && t('upd.exp', {n: nex}), nt && t('upd.track', {n: nt})];
+  const parts = [t('upd.fx', {n: nf}), t('upd.legs', {n: nl}), nfp && t('upd.fuel', {n: nfp}), nsi && t('upd.sites', {n: nsi}), nex && t('upd.exp', {n: nex}), nt && t('upd.track', {n: nt}), stop && t('ruta.quota', {error: stop})];
   toast(t('upd.done', {list: parts.filter(Boolean).join(', ')}));
   done?.();
 }

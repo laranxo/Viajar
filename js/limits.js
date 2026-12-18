@@ -9,7 +9,7 @@ import {osmMeters} from './sites.js';
 import {hasEngine, isAwd, isTruck, HGV_KG} from './vehicles.js';
 
 /** Etiquetas de OpenStreetMap que se miran. */
-export const LIMIT_KEYS = ['maxheight', 'maxheight:physical', 'maxwidth', 'maxwidth:physical', 'maxlength', 'maxweight', 'maxweightrating', 'maxweight:hgv', 'maxaxleload', 'hgv', 'motor_vehicle', 'access', '4wd_only']; // i18n: no (etiquetas de OSM)
+export const LIMIT_KEYS = ['maxheight', 'maxheight:physical', 'maxwidth', 'maxwidth:physical', 'maxlength', 'maxweight', 'maxweightrating', 'maxweight:hgv', 'maxaxleload', 'hgv', 'motor_vehicle', 'vehicle', 'access', '4wd_only']; // i18n: no (etiquetas de OSM)
 /** Formato de lo guardado: si sube, se descarga otra vez. */
 export const LIMITS_FORMAT = 2; // 2: con peso para camiones, por eje y access (B-10)
 /** Nodos por consulta: una consulta por tramo, partida si el tramo es muy largo. */
@@ -61,12 +61,18 @@ export function parseLimits(json, routeIds) {
     }
     if (hit < 0) return [];
     const tags = Object.fromEntries(Object.entries(w.tags || {}).filter(([k]) => LIMIT_KEYS.includes(k) || k === 'name' || k === 'ref'));
+    if (!restrictive(tags)) return [];
     const g = w.geometry?.[hit] || {};
     return [{id: w.id, tags, at: +(pos.get(w.nodes[hit]) / n).toFixed(4), lat: +(+g.lat).toFixed(5), lon: +(+g.lon).toFixed(5)}];
   }).sort((a, b) => a.at - b.at);
 }
 
-const NO_MOTOR = ['no', 'private', 'agricultural', 'forestry', 'agricultural;forestry']; // i18n: no (valores de OSM)
+const NO_MOTOR = ['no', 'private', 'agricultural', 'forestry', 'agricultural;forestry'], OPEN = ['yes', 'designated']; // i18n: no (valores de OSM)
+// acceso para vehículos de motor: manda la etiqueta más concreta (motor_vehicle, luego vehicle, luego access), como en OSM
+const motorAccess = tags => tags.motor_vehicle ?? tags.vehicle ?? tags.access;
+/** ¿La vía tiene alguna restricción para algún vehículo? Las que solo dicen «se puede pasar» (access=yes…) no se guardan. */
+export const restrictive = tags => LIMIT_KEYS.some(k => tags[k] != null && !['hgv', 'motor_vehicle', 'vehicle', 'access', '4wd_only'].includes(k)) ||
+  NO_MOTOR.includes(motorAccess(tags)) || ['no', 'destination'].includes(tags.hgv) || ['yes', 'recommended'].includes(tags['4wd_only']);
 /** Margen en metros por debajo del cual un gálibo, un ancho o un largo se avisa como «justo» (B-04). */
 export const TIGHT_M = 0.10;
 /**
@@ -99,7 +105,7 @@ export function wayIssues(tags, V) {
   if (axle != null && high > axle) out.push({kind: 'axle', limit: axle, mine: high, lvl: 1, load: true});
   if (heavy && tags.hgv === 'no') out.push({kind: 'hgv', lvl: 2});
   else if (heavy && tags.hgv === 'destination') out.push({kind: 'hgv', lvl: 1});
-  if (hasEngine(V) && (NO_MOTOR.includes(tags.motor_vehicle) || NO_MOTOR.includes(tags.access))) out.push({kind: 'motor', lvl: 2});
+  if (hasEngine(V) && NO_MOTOR.includes(motorAccess(tags)) && !(heavy && OPEN.includes(tags.hgv))) out.push({kind: 'motor', lvl: 2});
   if (!isAwd(V) && hasEngine(V) && ['yes', 'recommended'].includes(tags['4wd_only'])) out.push({kind: '4wd', lvl: tags['4wd_only'] === 'yes' ? 2 : 1});
   return out;
 }

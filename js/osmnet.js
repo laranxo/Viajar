@@ -161,7 +161,7 @@ async function fetchSites(sc, {force = false} = {}) {
 
 /** Nodos de OpenStreetMap por los que pasa la ruta por los puntos pts ([lon, lat]) según OSRM (annotations=nodes), en orden. */
 async function osrmNodes(pts) {
-  const r = await net('limits', `${OSRM}${pts.map(p => p.join(',')).join(';')}?overview=false&annotations=nodes`);
+  const r = await net('limits', `${OSRM}${pts.map(p => p.join(',')).join(';')}?overview=false&annotations=nodes${pts.length > 2 ? '&continue_straight=false' : ''}`);
   // sin carretera, OSRM contesta 400 con NoRoute o NoSegment: no es un fallo, es un tramo que no se puede comprobar
   if (r.status === 400 && ['NoRoute', 'NoSegment'].includes((await r.json().catch(() => ({}))).code)) return []; // i18n: no (códigos de OSRM)
   if (!r.ok) throw new Error('OSRM ' + r.status); // i18n: no (marca)

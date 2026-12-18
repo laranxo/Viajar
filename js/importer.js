@@ -142,13 +142,19 @@ export function decimalSep(values) {
   for (const v of values) { const m = typeof v === 'string' && v.match(/\d([.,])\d{1,2}(?!\d)/); if (m) m[1] === '.' ? dot++ : comma++; }
   return dot === comma ? null : comma > dot ? ',' : '.';
 }
-/** Número desde «1.234,56», «1,234.56», «-12,5 €», «(25,00)» (negativo, como en contabilidad); dec: separador decimal de su columna. */
+/**
+ * Número desde «1.234,56», «1,234.56», «-12,5 €», «(25,00)» (negativo, como en contabilidad). dec: separador decimal
+ * de su columna, que solo decide en los dudosos («1.200»).
+ */
 export function parseAmount(v, dec = null) {
   if (typeof v === 'number') return v;
   const neg = /^\s*\(.*\)\s*$/.test(String(v));
   let s = String(v).replace(/[^\d,.\-]/g, '');
-  if (dec) s = s.split(dec === ',' ? '.' : ',').join('').replace(dec, '.');
-  else if (s.includes(',') && s.includes('.')) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  const seps = s.match(/[.,]/g) || [];
+  // con los dos, el último es el decimal; uno repetido son miles; uno solo con 3 cifras detrás («1.200») es dudoso:
+  // decide el separador de su columna (dec); si no, es el decimal
+  if (new Set(seps).size === 2) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  else if (seps.length > 1 || (dec && dec !== seps[0] && /[.,]\d{3}$/.test(s))) s = s.replace(/[.,]/g, '');
   else s = s.replace(',', '.');
   return s === '' || isNaN(+s) ? null : neg ? -Math.abs(+s) : +s;
 }
@@ -160,7 +166,9 @@ export function parseAmount(v, dec = null) {
 export function toEntries(rows, map, ctx) {
   const get = (r, k) => map[k] == null ? '' : r[map[k]] ?? '';
   const byName = (dict, s) => Object.keys(dict).find(k => norm(k) === norm(s) || norm(dict[k]?.name ?? dict[k]) === norm(s));
-  const dec = decimalSep(rows.map(r => get(r, 'amount'))), num = (r, k) => parseAmount(get(r, k), k === 'amount' ? dec : null);
+  // separador decimal de cada columna de cifras; si una no lo deja claro, el de los importes
+  const decs = Object.fromEntries(['amount', 'eur', 'rate'].map(k => [k, decimalSep(rows.map(r => get(r, k)))]));
+  const num = (r, k) => parseAmount(get(r, k), decs[k] || decs.amount);
   const anyNeg = rows.some(r => num(r, 'amount') < 0);
   const out = [], newCats = new Set(); let skipped = 0;
   for (const r of rows) {

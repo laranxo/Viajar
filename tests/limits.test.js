@@ -1,7 +1,7 @@
 // Restricciones de la ruta para el vehículo (js/limits.js). Ejecutar: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {limitsQuery, parseLimits, wayIssues, routeLimits, osmKg, LIMIT_KEYS, routeVias, ORS_VIAS} from '../js/limits.js';
+import {limitsQuery, parseLimits, wayIssues, routeLimits, osmKg, LIMIT_KEYS, routeVias, ORS_VIAS, restrictive} from '../js/limits.js';
 
 const XEITO = {type: 'camion', height: 3.5, width: 2.5, length: 7.5, mma: 10000, weight: 9000};
 const COCHE = {type: 'coche', height: 1.5, width: 1.8, length: 4.5, mma: 1900};
@@ -72,6 +72,15 @@ test('más restricciones de OSM: peso para camiones, por eje, access y gálibo e
   assert.deepEqual(wayIssues({'maxweight:hgv': '7.5'}, COCHE), [], 'y no en un coche');
   assert.deepEqual(wayIssues({maxaxleload: '6'}, XEITO).map(x => [x.kind, x.lvl, x.limit]), [['axle', 1, 6000]], 'por eje: aviso para mirarlo');
   assert.deepEqual(wayIssues({access: 'private'}, XEITO).map(x => x.kind), ['motor']);
+  // manda la etiqueta más concreta: motor_vehicle, luego vehicle, luego access; hgv=designated abre la vía a camiones
+  assert.deepEqual(wayIssues({access: 'no', motor_vehicle: 'yes'}, COCHE), []);
+  assert.deepEqual(wayIssues({access: 'no', hgv: 'designated'}, XEITO), []);
+  assert.deepEqual(wayIssues({vehicle: 'no'}, COCHE).map(x => x.kind), ['motor']);
+  // solo se guardan las vías con alguna restricción: «access=yes» o «destination» no cuentan
+  const way = (id, tags) => ({type: 'way', id, nodes: [1, 2], tags, geometry: [{lat: 0, lon: 0}, {lat: 0, lon: 0}]});
+  const got = parseLimits({elements: [way(1, {access: 'yes'}), way(2, {access: 'destination'}), way(3, {access: 'no'}), way(4, {maxheight: '3'})]}, [1, 2]);
+  assert.deepEqual(got.map(w => w.id), [3, 4]);
+  assert.ok(!restrictive({hgv: 'yes'}) && restrictive({hgv: 'no'}));
   assert.deepEqual(wayIssues({maxheight: '11 ft'}, XEITO).map(x => [x.kind, x.lvl]), [['height', 2]], '11 ft = 3,35 m');
   assert.ok(LIMIT_KEYS.includes('maxaxleload') && LIMIT_KEYS.includes('maxweight:hgv'));
 });
