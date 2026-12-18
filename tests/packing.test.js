@@ -71,6 +71,7 @@ test('equipo obligatorio por país: lo de la ruta, lo de más de 3,5 t solo con 
   assert.deepEqual(requiredGear(truck, ['ES', 'MA'], E).extinguisher, ['ES'], 'extintor en España para más de 3,5 t');
   assert.equal(requiredGear(car, ['ES'], E).extinguisher, undefined);
   assert.deepEqual(requiredGear({type: 'bici'}, ['FR'], E), {}, 'en bici, nada');
+  assert.deepEqual(Object.keys(requiredGear({type: 'moto'}, ['FR', 'SI'], E)), ['vest'], 'en moto, solo el chaleco (lo demás es de coche)');
   assert.deepEqual(requiredGear(car, ['SI', 'HR'], E).bulbs, ['SI', 'HR']);
   // las bombillas solo se proponen si algún país de la ruta las pide
   assert.ok(!packTemplate({car: true, engine: true, required: {}}).some(x => x.k === 'bulbs'));

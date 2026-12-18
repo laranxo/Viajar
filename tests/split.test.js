@@ -76,7 +76,8 @@ test('Gastos: peso, «Hecho», quitarla y compartir el resumen', async () => {
   await handler('change', 'splitW')({value: '3', dataset: {p: 'Ana'}});
   assert.deepEqual(journal().weights, {Ana: 3});
   assert.match(String(gastos.view()), /Ana paga 75,00 € a Luis/);
-  await handler('click', 'splitDone')({dataset: {i: '0'}});
+  await handler('click', 'splitDone')({dataset: {from: 'Ana', to: 'Luis', eur: '75'}});
+  await handler('click', 'splitDone')({dataset: {from: 'X', to: 'Luis', eur: '5'}}); // alguien que no está: nada
   assert.equal(journal().settled.length, 1);
   assert.match(String(gastos.view()), /Estáis en paz/);
   assert.match(String(gastos.view()), /Transferencias hechas \(1\)/);

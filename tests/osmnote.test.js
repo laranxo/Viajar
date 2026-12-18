@@ -6,10 +6,11 @@ import {S} from '../js/model.js';
 import {noteText, queueNote, flushNotes, noteUrl, NOTES_MAX} from '../js/osmnote.js';
 import {mergeSync} from '../js/sync.js';
 
+globalThis.location ??= {href: 'http://localhost/'}; // net() anota el servidor de los fallos con location
 const site = {id: 'OSM_node_123', lat: 35.123456789, lon: -5.5, name: 'Área de Tánger'};
-const withFetch = async (fn, ok = true) => {
+const withFetch = async (fn, ok = true, status = ok ? 200 : 503) => {
   const real = globalThis.fetch, calls = [];
-  globalThis.fetch = async (url, o) => { calls.push({url, o}); return {ok, status: ok ? 200 : 503, headers: new Headers(), json: async () => ({properties: {id: 777}})}; };
+  globalThis.fetch = async (url, o) => { calls.push({url, o}); await new Promise(r => setTimeout(r, 5)); return {ok, status, headers: new Headers(), json: async () => ({properties: {id: 777}})}; };
   try { await fn(); } finally { globalThis.fetch = real; }
   return calls;
 };
@@ -53,4 +54,21 @@ test('la cola de avisos no viaja al sincronizar (si no, el otro móvil los manda
   const st = structuredClone(S), other = {...structuredClone(S), osmNotes: [{id: 'b', lat: 2, lon: 2, text: 'y'}]};
   const {state} = mergeSync(st, {from: 'otro', id: 'p1', data: other});
   assert.deepEqual(state.osmNotes.map(n => n.id), ['a']);
+});
+
+test('una nota rechazada (4xx) no bloquea las demás, dos envíos a la vez no la repiten y sin coordenadas no se pone en cola', async () => {
+  fresh();
+  const nav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', {value: {onLine: true}, configurable: true});
+  try {
+    assert.equal(await queueNote('closed', {id: 'OSM_node_1', name: 'X'}), 0);
+    assert.equal(S.osmNotes, undefined, 'sin lat/lon, nada');
+    S.osmNotes = [{id: 'a', lat: 1, lon: 1, text: 'a'}, {id: 'b', lat: 2, lon: 2, text: 'b'}];
+    await withFetch(async () => assert.equal(await flushNotes(), 0), false, 400);
+    assert.deepEqual(S.osmNotes.map(n => n.failed), [400, 400], 'las dos se intentan');
+    assert.equal((await withFetch(flushNotes)).length, 0, 'una fallida no se reintenta');
+    S.osmNotes.push({id: 'c', lat: 3, lon: 3, text: 'c'});
+    const calls = await withFetch(() => Promise.all([flushNotes(), flushNotes(), flushNotes()]));
+    assert.equal(calls.length, 1, 'tres envíos a la vez: la nota sale una vez');
+  } finally { if (nav) Object.defineProperty(globalThis, 'navigator', nav); else delete globalThis.navigator; }
 });

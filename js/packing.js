@@ -19,6 +19,7 @@ export function packContext(V, R, isEurope, equipment = {}) {
     away: (R?.visited || []).some(c => !isEurope(c)), camp: (+V.nights?.camping || 0) + (+V.nights?.libre || 0) > 0};
 }
 
+const MOTO_GEAR = ['vest'];
 /**
  * Equipo obligatorio en los países de la ruta (db.json equipment, D-16): {clave de pack.i.*: [países]}. Solo con motor;
  * lo de más de 3,5 t (heavy), si el vehículo es un camión o su MMA pasa de 3,5 t (siempre la del vehículo del usuario).
@@ -26,10 +27,11 @@ export function packContext(V, R, isEurope, equipment = {}) {
 export function requiredGear(V, countries, equipment) {
   const out = {};
   if (!hasEngine(V)) return out;
-  const heavy = isTruck(V) || +V.mma > HGV_KG;
+  const heavy = isTruck(V) || +V.mma > HGV_KG, moto = V.type === 'moto';
   for (const c of countries) {
     const e = equipment?.[c]; if (!e) continue;
-    for (const k of [...e.items || [], ...heavy ? e.heavy || [] : []]) (out[k] ||= []).includes(c) || out[k].push(c);
+    // la fuente da el equipo de los coches (y lo de >3,5 t): a una moto solo se le aplica el chaleco
+    for (const k of [...e.items || [], ...heavy ? e.heavy || [] : []]) if (!moto || MOTO_GEAR.includes(k)) (out[k] ||= []).includes(c) || out[k].push(c);
   }
   return out;
 }

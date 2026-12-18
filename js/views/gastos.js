@@ -184,8 +184,8 @@ function splitCard(J, all) {
     <td class="n"><input class="w-num" ${NUM_INPUT} data-ch="splitW" data-p="${p}" value="${fmt(weightOf(J.weights, p), 1)}" aria-label="${t('split.weightOf', {p})}"></td>
     <td class="n">${eur(x.paid)}</td><td class="n">${eur(x.share)}</td><td class="n ${x.net < -0.005 ? 'bad' : x.net > 0.005 ? 'ok' : ''}">${eur(x.net)}</td></tr>`; })}
   </tbody></table></div>
-  ${B.transfers.length ? html`<ul class="checks">${B.transfers.map((x, i) => html`<li>💸 ${t('split.pay', {from: x.from, to: x.to, v: eur(x.eur, 2)})}
-    <button class="sm" data-act="splitDone" data-i="${i}">✓ ${t('split.done')}</button></li>`)}</ul>` : html`<p class="small">${t('split.even')}</p>`}
+  ${B.transfers.length ? html`<ul class="checks">${B.transfers.map(x => html`<li>💸 ${t('split.pay', {from: x.from, to: x.to, v: eur(x.eur, 2)})}
+    <button class="sm" data-act="splitDone" data-from="${x.from}" data-to="${x.to}" data-eur="${x.eur}">✓ ${t('split.done')}</button></li>`)}</ul>` : html`<p class="small">${t('split.even')}</p>`}
   ${(J.settled || []).length ? html`<details class="small"><summary>${t('split.settled', {n: J.settled.length})}</summary><ul class="checks">${J.settled.map((x, i) => html`<li>✓ ${fdate(x.date, 'num')} · ${t('split.pay', {from: x.from, to: x.to, v: eur(x.eur, 2)})}
     <button class="sm" data-act="splitUndo" data-i="${i}" aria-label="${t('split.undo')}">✕</button></li>`)}</ul></details>` : ''}
   <div class="row"><button class="sm" data-act="splitShare">📤 ${t('split.share')}</button></div>
@@ -195,8 +195,9 @@ on('change', 'splitPeople', el => { journal().people = parsePeople(el.value); re
 on('change', 'splitW', el => { const J = journal(), w = toNum(el.value); J.weights = {...J.weights, [el.dataset.p]: w > 0 ? w : 1}; return commit(); });
 // una transferencia hecha queda apuntada con su fecha y cuenta como pagada; ✕ la quita
 on('click', 'splitDone', el => {
-  const J = journal(), x = splitOf(J, entriesOf(J.id)).transfers[+el.dataset.i]; if (!x) return;
-  J.settled = [...J.settled || [], {...x, date: today()}];
+  const J = journal(), {from, to} = el.dataset, eur = +el.dataset.eur, people = peopleOf(J);
+  if (!people.includes(from) || !people.includes(to) || !(eur > 0)) return;
+  J.settled = [...J.settled || [], {from, to, eur, date: today()}];
   return commit();
 });
 on('click', 'splitUndo', el => { const J = journal(); J.settled = (J.settled || []).filter((_, i) => i !== +el.dataset.i); return commit(); });

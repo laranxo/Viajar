@@ -101,7 +101,7 @@ export function siteRow({p: s, off}, km, ahead = false) {
 
 /** Avisos a OpenStreetMap: los enviados, con enlace a su nota, y los que esperan conexión (D-13). */
 function notesLine() {
-  const N = S.osmNotes || [], wait = N.filter(n => !n.sent).length, sent = N.filter(n => n.sent);
+  const N = S.osmNotes || [], wait = N.filter(n => !n.sent && !n.failed).length, sent = N.filter(n => n.sent);
   if (!N.length) return '';
   return html`<p class="small muted">⚑ ${t('osmn.list', {n: sent.length})}${sent.slice(-5).map(x => html` · ${link(noteUrl(x), fdate(x.date, 'num'))}`)}${wait ? ` · ${t('osmn.wait', {n: wait})}` : ''}</p>`;
 }

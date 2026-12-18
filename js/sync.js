@@ -125,6 +125,7 @@ export function mergeSync(st, pkg, sent = {}) {
   const sentBase = sent[pkg.ack?.[syncInfo(st).me]]?.data, base = sentBase && migrate(structuredClone(sentBase)), n = {added: 0, changed: 0, removed: 0, kept: 0, ids: {}};
   // de lo recibido, solo lo que viaja: un envío viejo o manipulado no pisa lo de este móvil (ajustes, ficha, cola de avisos…)
   const theirs = migrate(structuredClone(pkg.data)); for (const k of SKIP_TOP) delete theirs[k];
+  if (isObj(theirs.settings)) for (const k of SKIP_SETTINGS) delete theirs.settings[k];
   const mine = payload(st), merged = mergeObj(mine, theirs, base || {}, n, !!base);
   const state = {...st, ...merged, settings: {...st.settings, ...merged.settings}};
   for (const k of Object.keys(mine)) if (!(k in merged)) delete state[k];

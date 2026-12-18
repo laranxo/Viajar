@@ -229,7 +229,7 @@ async function start() {
   if (!await linkCode()) render();
   window.xoStarted = true; // ya se ve la app: el vigilante de arranque de index.html no salta
   if (navigator.onLine && autoUpdate()) updateAll(false, render);
-  if (S.osmNotes?.some(n => !n.sent)) flushNotes(); // avisos a OSM que quedaron en cola sin conexión (D-13)
+  if (S.osmNotes?.some(n => !n.sent && !n.failed)) flushNotes(); // avisos a OSM que quedaron en cola sin conexión (D-13)
   // fichas de las rutas base (sin conexión, la copia del service worker): repinta solo las pantallas que las enseñan,
   // para no borrar lo que se esté escribiendo en otra
   loadRouteInfo().then(ok => { if (ok && ['ruta', 'cuaderno'].includes(location.hash.slice(1))) render(); }); // i18n: no (pantallas)

@@ -27,25 +27,36 @@ export function noteText(kind, site, text = '') {
 
 /** Pone una nota en la cola y la intenta mandar. */
 export async function queueNote(kind, site, text) {
+  if (!Number.isFinite(+site.lat) || !Number.isFinite(+site.lon) || site.lat === '' || site.lon === '') return 0;
   (S.osmNotes ||= []).push({id: uid(), lat: +(+site.lat).toFixed(6), lon: +(+site.lon).toFixed(6), text: noteText(kind, site, text), date: today()});
   S.osmNotes = S.osmNotes.slice(-NOTES_MAX);
   await save();
   return flushNotes();
 }
 
-/** Manda las notas pendientes (sin conexión, nada). Devuelve cuántas salieron; cada una guarda su número de nota. */
+let flushing = null;
+/**
+ * Manda las notas pendientes (sin conexión, nada). Devuelve cuántas salieron; cada una guarda su número de nota.
+ * Una sola tanda a la vez (al abrir, al volver la red y al avisar pueden coincidir): nunca se manda dos veces.
+ * Un rechazo que no se arregla reintentando (4xx salvo 429) deja la nota como fallida y sigue con las demás.
+ */
 export async function flushNotes() {
-  const todo = (S.osmNotes || []).filter(n => !n.sent);
+  if (flushing) { await flushing; }
+  return (flushing = sendNotes().finally(() => { flushing = null; }));
+}
+async function sendNotes() {
+  const todo = (S.osmNotes || []).filter(n => !n.sent && !n.failed);
   if (!todo.length || globalThis.navigator?.onLine === false) return 0;
-  let n = 0;
+  let n = 0, changed = false;
   for (const x of todo) {
     try {
       const r = await net('osmnote', API, {method: 'POST', body: new URLSearchParams({lat: x.lat, lon: x.lon, text: x.text})});
+      if (r.status >= 400 && r.status < 500 && r.status !== 429) { x.failed = r.status; changed = true; continue; }
       if (!r.ok) break;
-      x.sent = (await r.json())?.properties?.id || true; n++;
+      x.sent = (await r.json())?.properties?.id || true; n++; changed = true;
     } catch { break; }
   }
-  if (n) await save();
+  if (changed) await save();
   return n;
 }
 
