@@ -9,6 +9,41 @@ const roadKm = r => isFerry(r) ? 0 : r.km;
 /** Kilómetros por carretera (sin ferris) desde la salida hasta el inicio del tramo i. */
 export const kmBefore = (legs, i) => sum(legs.slice(0, i).map(roadKm));
 
+/** Litros por km de un tramo según el plan: su terreno, su relieve y la carga (calc.js); los ferris no gastan. */
+const legRate = r => !isFerry(r) && r.km ? r.liters / r.km : 0;
+
+/**
+ * Litros que el plan gasta entre los km k1 y k2 por carretera desde la salida, tramo a tramo con el consumo de cada
+ * uno (no el medio del viaje: en arena o en un puerto se gasta mucho más). Fuera del plan, al consumo medio avg.
+ */
+export function litersBetween(legs, k1, k2, avg = 0) {
+  if (!(k2 > k1)) return 0;
+  let s = 0, at = 0;
+  for (const r of legs) {
+    const len = roadKm(r), a = Math.max(k1, at), b = Math.min(k2, at + len);
+    if (b > a) s += (b - a) * legRate(r);
+    at += len;
+  }
+  return s + Math.max(0, k2 - Math.max(k1, at)) * avg + Math.max(0, Math.min(k2, 0) - k1) * avg;
+}
+
+/**
+ * Autonomía: km por carretera que se pueden hacer desde km con liters litros, gastando lo que pide cada tramo
+ * que viene (B-01: con el consumo medio, una pista de arena prometía un 50 % más). Pasado el final, al medio avg.
+ */
+export function rangeFrom(legs, km, liters, avg) {
+  let left = Math.max(0, liters), dist = 0, at = 0;
+  for (const r of legs) {
+    const len = roadKm(r), a = Math.max(km, at), b = at + len;
+    at = b;
+    if (b <= a) continue;
+    const rate = legRate(r), cost = (b - a) * rate;
+    if (rate && cost > left) return dist + left / rate;
+    left -= cost; dist += b - a;
+  }
+  return avg ? dist + left / avg : dist;
+}
+
 /** Pasado el puerto, cuántos km por carretera hacen falta para dar el ferri por cruzado sin pulsar «Llegué». */
 export const FERRY_SLACK = 30;
 
@@ -50,8 +85,8 @@ export function position(legs, from, now) {
 
 /**
  * Litros en el depósito: los que apuntaste en En ruta o el último lleno de Hoy o Gastos (el más reciente por km),
- * menos lo gastado desde entonces al consumo medio de la ruta. Sin ninguno, null (se usa la simulación).
- * manual: {fuel, odo}; fills: apuntes de combustible; now: lastOdo().
+ * menos lo gastado desde entonces. Sin ninguno, null (se usa la simulación). manual: {fuel, odo}; fills: apuntes
+ * de combustible; now: lastOdo(). rate: litros por km, o una función (km hechos → litros) que mira cada tramo.
  */
 export function fuelNow(manual, fills, now, rate, cap) {
   const full = fills.filter(e => e.full && +e.odo > 0).reduce((m, e) => +e.odo > (m?.odo || 0) ? {fuel: cap, odo: +e.odo, from: 'lleno'} : m, null);
@@ -59,7 +94,8 @@ export function fuelNow(manual, fills, now, rate, cap) {
   // con los dos, el más reciente por km (si apuntaste los litros sin ningún cuentakilómetros, cualquier lleno con km es posterior)
   const f = man && (!full || man.odo >= full.odo) ? man : full;
   if (!f) return null;
-  const used = now && f.odo && now.odo > f.odo ? (now.odo - f.odo) * rate : 0;
+  const d = now && f.odo && now.odo > f.odo ? now.odo - f.odo : 0;
+  const used = typeof rate === 'function' ? rate(d) : d * rate;
   return {...f, used, liters: Math.max(0, f.fuel - used)};
 }
 
@@ -83,5 +119,5 @@ export function tripNow(R, i, fuel, usable, border = [], due = [], km = kmBefore
   const maint = due.filter(x => x.atKm != null && x.atKm >= km - 1).slice(0, 3).map(x => ({...x, inKm: x.atKm - km}));
   const overdue = due.filter(x => x.atKm != null && x.atKm < km - 1);
   return {i, leg, km, left: Math.max(0, R.kmTotal - km), rate, fuelNext, toFuel, need, margin, fuelState, nextBorder, maint, overdue,
-    range: fuel != null && rate ? Math.max(0, fuel - (R.cap - usable)) / rate : null};
+    range: fuel != null && rate ? rangeFrom(legs, km, fuel - (R.cap - usable), rate) : null};
 }

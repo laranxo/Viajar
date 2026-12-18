@@ -372,6 +372,8 @@ async function fetchSites(sc, {force = false} = {}) {
 /** Nodos de OpenStreetMap por los que pasa la ruta de a a b según OSRM (annotations=nodes), en orden. */
 async function osrmNodes(a, b) {
   const r = await net('limits', `${OSRM}${a.lon},${a.lat};${b.lon},${b.lat}?overview=false&annotations=nodes`);
+  // sin carretera, OSRM contesta 400 con NoRoute o NoSegment: no es un fallo, es un tramo que no se puede comprobar
+  if (r.status === 400 && ['NoRoute', 'NoSegment'].includes((await r.json().catch(() => ({}))).code)) return []; // i18n: no (códigos de OSRM)
   if (!r.ok) throw new Error('OSRM ' + r.status); // i18n: no (marca)
   return (await r.json()).routes?.[0]?.legs?.flatMap(l => l.annotation?.nodes || []) || [];
 }
@@ -390,13 +392,15 @@ async function fetchLimits(sc) {
   const legs = sc?.legs.filter(l => l.terrain !== 'ferry' && place(l.a) && place(l.b)) || [];
   const key = routeKey(sc?.legs || [], S.live.osrm), old = S.live.limits;
   const keep = old?.key === key && old.fmt === LIMITS_FORMAT ? old.legs : {};
-  S.live.limits = {key, fmt: LIMITS_FORMAT, date: today(), ...LIMITS_SOURCE, legs: keep, total: legs.length};
+  S.live.limits = {key, fmt: LIMITS_FORMAT, date: today(), ...LIMITS_SOURCE, legs: keep, total: legs.length, noRoad: []};
   const todo = legs.filter(l => !keep[legKey(l)]);
   for (const [i, l] of todo.entries()) {
     limitsProgress.now = {i: legs.length - todo.length + i + 1, total: legs.length}; limitsProgress.listeners.forEach(f => f());
     if (i) await sleep(POLITE_DELAY);
     let ids;
     try { ids = await osrmNodes(place(l.a), place(l.b)); } catch (e) { return {n: countLimits(), error: e.message}; }
+    // sin carretera (pista, desierto): sin comprobar, no «nada prohibido» (B-05); se vuelve a intentar la próxima vez
+    if (!ids.length) { S.live.limits.noRoad.push(legKey(l)); await save(); continue; }
     const ways = new Map();
     for (let k = 0; k < ids.length; k += NODES_PER_QUERY - 1) { // con un nodo de solape: no se pierde la vía entre dos trozos
       const {json, error} = await overpass('limits', limitsQuery(ids.slice(k, k + NODES_PER_QUERY)));

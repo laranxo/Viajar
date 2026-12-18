@@ -33,10 +33,15 @@ test('solo las vías por las que va la ruta (dos nodos seguidos), no las que la 
 test('qué no vale para cada vehículo: medidas, peso, camiones, motor y 4x4', () => {
   assert.deepEqual(wayIssues({maxheight: '3.2'}, XEITO), [{kind: 'height', limit: 3.2, mine: 3.5, lvl: 2}]);
   assert.deepEqual(wayIssues({maxheight: '3.2'}, COCHE), []);
-  assert.deepEqual(wayIssues({maxheight: "11'6\""}, XEITO), [], '3,5 m de gálibo en pies: pasa');
+  assert.deepEqual(wayIssues({maxheight: "11'6\""}, XEITO).map(x => [x.lvl, x.tight]), [[1, true]], '3,51 m de gálibo en pies: pasa, pero justo');
+  assert.deepEqual(wayIssues({maxheight: '3.5'}, XEITO), [{kind: 'height', limit: 3.5, mine: 3.5, lvl: 1, tight: true}], 'igual que tu altura: justo (B-04)');
+  assert.deepEqual(wayIssues({maxheight: '3.6'}, XEITO), [], 'con 10 cm de margen, nada');
   assert.equal(wayIssues({'maxheight:physical': '3.0', maxheight: 'default'}, XEITO)[0].limit, 3);
-  assert.deepEqual(wayIssues({maxweight: '7.5'}, XEITO), [{kind: 'weight', limit: 7500, mine: 9000, lvl: 2}], 'con el peso en orden de marcha');
-  assert.equal(wayIssues({maxweight: '7.5'}, {...XEITO, weight: null})[0].mine, 10000, 'sin él, la MMA');
+  assert.deepEqual(wayIssues({maxweight: '7.5'}, XEITO), [{kind: 'weight', limit: 7500, mine: 9000, lvl: 2}], 'por debajo del peso en marcha: no pasas');
+  assert.deepEqual(wayIssues({maxweight: '9.5'}, XEITO), [{kind: 'weight', limit: 9500, mine: 10000, lvl: 1, load: true}], 'entre el peso en marcha y la MMA: depende de la carga (B-02)');
+  assert.deepEqual(wayIssues({maxweight: '10'}, XEITO), [], 'tu MMA cabe');
+  assert.deepEqual(wayIssues({maxweight: '9.5'}, {...XEITO, weight: null}), [{kind: 'weight', limit: 9500, mine: 10000, lvl: 2}], 'sin peso en marcha, la MMA');
+  assert.deepEqual(wayIssues({maxweight: '12'}, {...XEITO, mma: 14000, weight: 11000}).map(x => x.mine), [14000], 'siempre la MMA que pone el usuario, no la del ejemplo');
   assert.deepEqual(wayIssues({maxwidth: '2.2', maxlength: '6'}, XEITO).map(x => x.kind), ['width', 'length']);
   assert.deepEqual(wayIssues({hgv: 'no'}, XEITO), [{kind: 'hgv', lvl: 2}]);
   assert.deepEqual(wayIssues({hgv: 'destination'}, XEITO), [{kind: 'hgv', lvl: 1}]);
@@ -54,4 +59,10 @@ test('restricciones de la ruta: tramo, km desde su inicio y nombre', () => {
   assert.deepEqual(routeLimits(legs, saved, XEITO, l => `${l.a}>${l.b}`), [{i: 1, km: 25, lat: 1, lon: 2, id: 5, name: 'N-340', issues: [{kind: 'height', limit: 3, mine: 3.5, lvl: 2}]}]);
   assert.deepEqual(routeLimits(legs, saved, COCHE, l => `${l.a}>${l.b}`), []);
   assert.deepEqual(routeLimits(legs, undefined, XEITO, l => l.a), []);
+});
+
+test('convoy: el peso es el del vehículo más pesado, con su MMA si no puso el peso en marcha', async () => {
+  const {envelope} = await import('../js/convoy.js');
+  const E = envelope({type: 'furgoneta', mma: 3500, weight: 2800, height: 2.6}, [{type: 'camion', mma: 12000, weight: null, height: 3.5}]);
+  assert.deepEqual(wayIssues({maxweight: '7.5'}, E).map(x => x.lvl), [2], 'el camión de 12 t no pasa');
 });

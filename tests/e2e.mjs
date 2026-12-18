@@ -1265,6 +1265,16 @@ try {
     await go('ruta');
     assert.match(await page.textContent('main'), /Nada en la ruta prohibido o limitado/);
     assert.equal(ovp, before, 'sin consultas nuevas');
+    // OSRM no encuentra carretera (pistas del desierto): «sin comprobar», nunca «nada prohibido» (B-05)
+    await page.unroute(/router\.project-osrm\.org\/.*annotations=nodes/);
+    await page.route(/router\.project-osrm\.org\/.*annotations=nodes/, r => r.fulfill({status: 400, contentType: 'application/json', body: '{"code":"NoRoute","message":"Impossible route between points"}'})); // como el OSRM real
+    await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); delete m.S.live.limits; await e.commit(); });
+    await page.click('[data-act=limitsGet]');
+    await page.waitForFunction(() => /sin comprobar/.test(document.querySelector('#toast').textContent), null, {timeout: 15000});
+    await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /\d+ tramos? sin comprobar: OSRM no encuentra carretera/);
+    assert.doesNotMatch(await page.textContent('main'), /Nada en la ruta prohibido/);
+    await go('panel'); // la siguiente prueba abre Ruta: que no esté ya en ella
     await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.vehicle.height = 3.5; delete m.S.live.limits; await e.commit(); });
     await page.unroute(/router\.project-osrm\.org\/.*annotations=nodes/); await page.unroute(/\/api\/interpreter$/);
   });
@@ -1412,7 +1422,7 @@ try {
     assert.ok(await page.locator('#talleres ~ .card a[href^="https://duckduckgo.com/?q=Honda"]').count() > 0);
     await go('vehiculo');
     await page.selectOption('#vehType', 'camion'); await page.waitForTimeout(300);
-    assert.match(await page.textContent('main'), /Ruta calculada como camión/);
+    assert.match(await page.textContent('main'), /Tu vehículo cuenta como camión/);
     page.once('dialog', d => d.accept());
     await page.click('[data-act=vehPreset]'); await page.waitForTimeout(300);
     assert.equal(await page.inputValue('input[data-ch=tanks]'), '300', 'valores típicos del camión');
@@ -1445,7 +1455,7 @@ try {
     await page.click('[data-act=vehAdd]'); await page.click('[data-act=vehNew][data-k=camper]'); await page.waitForTimeout(300);
     assert.equal(await page.inputValue('#vehType'), 'camper');
     assert.match(await page.textContent('label[for=vehAwd]'), /no según el tipo/, 'el camión camper no es 4x4 salvo que lo elijas');
-    assert.match(await page.textContent('main'), /Ruta calculada como camión/);
+    assert.match(await page.textContent('main'), /Tu vehículo cuenta como camión/);
     assert.equal(await page.inputValue('input[data-ch=tanks]'), '200');
     await page.selectOption('#vehSel', 'v1'); await page.waitForTimeout(300);
   });
@@ -1731,8 +1741,10 @@ try {
     assert.equal(await page.locator('main svg.profile').count(), 1);
     if (SHOTS) await page.locator('main h2:has-text("Relieve")').evaluate(h => h.scrollIntoView());
     if (SHOTS) await page.screenshot({path: SHOTS + '/relieve-ruta.png'});
-    await go('panel');
+    assert.match(await page.textContent('main'), /1 tramo calculado como coche \(OSRM\): no tiene en cuenta tus 3,5 m de alto ni tus 10 t/, 'el camión, avisado de que OSRM es de coche (B-03), en Ruta');
+    await go('panel'); // la siguiente prueba abre Ruta: que no esté ya en ella
     assert.match(await page.textContent('main'), /subida acumulada · techo 21\d\d m/);
+    assert.match(await page.textContent('main'), /1 tramo calculado como coche/, 'y en el Panel');
     await page.unroute('https://router.project-osrm.org/**'); await page.unroute('https://api.open-meteo.com/v1/elevation**'); await page.unroute('https://s3.amazonaws.com/elevation-tiles-prod/**');
     await page.evaluate(async legs => { (await import('./js/model.js')).scn().legs = legs; }, before);
   });

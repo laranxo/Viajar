@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {setBaseDB, setState, newScenario, DB, S, doubt} from '../js/model.js';
+import {setBaseDB, setState, newScenario, DB, S, doubt, place} from '../js/model.js';
 import {simulateFuel, compute, MIN_REFUEL_L, ferryPrice, insuranceCost, parkPass} from '../js/calc.js';
 import {legKm} from '../js/geo.js';
 
@@ -834,4 +834,55 @@ test('fronteras Schengen: interiores sin control fijo, exteriores con control, E
   assert.ok(!keys('ES', 'FR').some(k => k.startsWith('tmp_')), 'control caducado');
   esfr.tmp_control.until = until;
   assert.ok(!DB.borders.find(b => b.a === 'SI' && b.b === 'HR').tmp_control, 'Eslovenia quitó sus controles el 11-06-2026');
+});
+
+test('un tramo a un lugar que ya no existe avisa y no rompe el cálculo (B-06)', () => {
+  const sc = newScenario(DB.routes[0]);
+  sc.legs = [{...sc.legs[0]}, {...sc.legs[1], a: 'NO_EXISTE'}];
+  const R = compute(sc);
+  assert.equal(R.legs.length, 1, 'el tramo roto se salta');
+  assert.ok(R.warn.some(([, w]) => /2/.test(w)), 'y se avisa de cuál es');
+  assert.ok(Number.isFinite(R.total));
+});
+
+test('autonomía y litros gastados con el consumo de cada tramo, no el medio del viaje (B-01)', async () => {
+  const {rangeFrom, litersBetween} = await import('../js/trip.js');
+  // 100 km de carretera a 0,2 l/km y 100 km de arena a 0,6 l/km, más un ferri que no gasta
+  const L = [{km: 100, liters: 20, l: {terrain: 'convencional'}}, {km: 20, liters: 0, l: {terrain: 'ferry'}}, {km: 100, liters: 60, l: {terrain: 'arena'}}];
+  const avg = 80 / 200;
+  assert.equal(rangeFrom(L, 100, 30, avg), 50, 'en la arena 30 l dan 50 km (al medio, 75)');
+  assert.equal(rangeFrom(L, 50, 40, avg), 50 + 50, '10 l de carretera y 30 de arena');
+  assert.equal(rangeFrom(L, 0, 100, avg), 200 + 20 / avg, 'pasado el final, al medio');
+  assert.equal(litersBetween(L, 50, 150, avg), 10 + 30);
+  assert.equal(litersBetween(L, 0, 0, avg), 0);
+});
+
+test('salir con poco desde un lugar sin gasolinera avisa en vez de quedarse en 0 l sin decir nada (B-09)', () => {
+  const L = legs([150, 100]);
+  const r = simulateFuel(L, [null, null], 500, 50, 120, 'opt');
+  assert.deepEqual(r.low.map(x => [x.i, Math.round(x.left), Math.round(x.short)]), [[0, -30, 80], [1, -100, 150]]);
+  assert.deepEqual(simulateFuel(L, [null, null], 500, 50, 400, 'opt').low, [], 'con el depósito lleno, nada');
+  assert.equal(simulateFuel(L, [st(1), null], 500, 50, 120, 'opt').low.length, 0, 'con gasolinera al salir, reposta');
+  // en la app: salida en un lugar sin gasolinera con 20 l
+  const sc = newScenario(DB.routes[0]), road = sc.legs.find(l => l.terrain !== 'ferry'), fuel0 = S.settings.initialFuel;
+  S.customPlaces.push({...place(road.a), id: 'U_seco', fuel: false});
+  sc.legs = [{...road, a: 'U_seco'}];
+  S.settings.initialFuel = 20;
+  const R = compute(sc);
+  S.settings.initialFuel = fuel0; S.customPlaces.pop();
+  assert.ok(R.legs[0].liters > 20);
+  assert.ok(R.warn.some(([lvl, w]) => lvl === 'bad' && w.includes(`Con 20 l al salir te quedas sin combustible antes de llegar a ${R.legs[0].B.name}`)), 'aviso rojo con el tramo');
+});
+
+test('el calendario reparte los días de un país entre sus visitas sin redondear de más (B-23)', () => {
+  const sc = newScenario(DB.routes[0]), R = compute(sc);
+  const byC = {};
+  R.cal.forEach(x => { byC[x.c] = (byC[x.c] || 0) + x.n; });
+  for (const [c, n] of Object.entries(byC)) assert.equal(n, Math.round(R.days[c]), `${c}: la suma de sus estancias son sus días`);
+});
+
+test('el aviso de salir con poco no culpa a la salida si ya se repostó antes del tramo largo (B-09)', () => {
+  const r = simulateFuel(legs([100, 600]), [st(1), null], 500, 50, 300, 'opt');
+  assert.ok(r.refuels.length && r.low.length, 'llena al salir y aun así el tramo largo acaba bajo la reserva');
+  assert.equal(r.low.find(x => !x.bought), undefined, 'eso lo avisa el tramo sin gasolinera, no «sal con más»');
 });
