@@ -1,17 +1,19 @@
 // Almacén del móvil (js/store.js) con un IndexedDB falso: un fallo al leer nunca se toma por «no hay datos»,
-// la conexión perdida se reabre y lo que quedó en localStorage (sin IndexedDB) se recupera.
+// la conexión perdida se reabre, IndexedDB que no abre no desvía nada a localStorage y cambiar de perfil es una sola transacción.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
 // IndexedDB mínimo en memoria. fail.read = n hace fallar las n lecturas siguientes; fail.tx = n, las n
-// transacciones siguientes (como una conexión que Safari cerró). opens cuenta las conexiones abiertas.
-const data = new Map(), fail = {read: 0, tx: 0, open: 0};
-let opens = 0;
+// transacciones siguientes (como una conexión que Safari cerró); fail.write = n, las n escrituras siguientes;
+// fail.open = n, las n aperturas siguientes. opens cuenta las conexiones abiertas y writes las transacciones de escritura.
+const data = new Map(), fail = {read: 0, tx: 0, write: 0, open: 0};
+let opens = 0, writes = 0;
 const later = fn => setTimeout(fn, 0);
 function conn() {
   return {
     close() {},
-    transaction() {
+    transaction(s, mode) {
+      if (mode === 'readwrite') { writes++; if (fail.write > 0) { fail.write--; throw new Error('escritura'); } }
       if (fail.tx > 0) { fail.tx--; throw Object.assign(new Error('The database connection is closing.'), {name: 'InvalidStateError'}); }
       const tx = {objectStore: () => ({
         get(k) { const q = {}; later(() => { if (fail.read > 0) { fail.read--; q.error = new Error('lectura'); q.onerror?.(); } else { q.result = structuredClone(data.get(k)); q.onsuccess?.(); } }); return q; },
@@ -87,4 +89,24 @@ test('con IndexedDB, los restos de localStorage no se leen (ni pisan ni resucita
   assert.equal(localStorage.getItem('xo.k'), null, 'el resto se ha quitado');
   localStorage.setItem('xo.solo', JSON.stringify('resto'));
   assert.equal(await store.get('solo'), null);
+});
+
+test('cambiar de perfil va en una sola transacción: si falla, ni el perfil activo ni el otro se pierden', async () => {
+  const P = await import('../js/profiles.js');
+  for (const k of ['state', 'state:antes', 'profiles']) await store.del(k);
+  await P.loadProfiles();
+  fresh();
+  M.S.expenses.push(entry({id: 'A1'}));
+  await M.save();
+  const b = await P.create('B', M.S); // pasa a B (vacío) y A queda guardado aparte
+  M.setState(b); M.S.expenses.push(entry({id: 'B1'})); await M.save();
+  const before = new Map(data), w = writes;
+  fail.write = 2; // la escritura del cambio falla (también el reintento): como cerrar la app a mitad
+  await assert.rejects(P.switchTo('p1', M.S));
+  assert.equal(writes - w, 2, 'todo el cambio es UNA transacción (y su reintento)');
+  assert.deepEqual(new Map(data), before, 'no se ha escrito nada');
+  assert.equal(P.profName(P.activeProfile()), 'B', 'sigue en B');
+  const a = await P.switchTo('p1', M.S); // ya sin fallos: todo en su sitio
+  assert.deepEqual(a.expenses.map(e => e.id), ['A1']);
+  assert.deepEqual(data.get('state@' + P.profiles().list[1].id).expenses.map(e => e.id), ['B1']);
 });

@@ -69,6 +69,16 @@ export async function set(key, value) {
   await run(d => d ? write(d, s => s.put(value, key)) : localStorage.setItem(LS(key), JSON.stringify(value)));
   if (hasIdb()) lsDrop(key);
 }
+/**
+ * Varias escrituras en UNA sola transacción: o se guardan todas o ninguna (p. ej. cambiar de perfil, que mueve
+ * varias claves; si la app se cierra a mitad, no queda nada a medias). ops = [[clave, valor]]; valor undefined = borrar.
+ */
+export async function batch(ops) {
+  const apply = (put, rm) => ops.forEach(([k, v]) => v === undefined ? rm(k) : put(k, v));
+  await run(d => d ? write(d, s => apply((k, v) => s.put(v, k), k => s.delete(k)))
+    : apply((k, v) => localStorage.setItem(LS(k), JSON.stringify(v)), k => localStorage.removeItem(LS(k))));
+  if (hasIdb()) ops.forEach(([k]) => lsDrop(k));
+}
 /** Borra un valor; rechaza si no se puede. */
 export async function del(key) {
   await run(d => d ? write(d, s => s.delete(key)) : localStorage.removeItem(LS(key)));
