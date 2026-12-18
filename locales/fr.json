@@ -1568,6 +1568,7 @@
   "fuel.st.scarce": "approvisionnement rare",
   "fuel.where.none": "Cet itinéraire ne passe par aucune station enregistrée en dehors des lieux de l’itinéraire.",
   "fuel.real.set": "Ajusté : {ter}",
+  "fuel.real.ask": "La consommation réelle ({v}) change la vôtre ({old}) de plus de 30 %. L’utiliser quand même ? Si ça ne colle pas, il y a peut-être une erreur dans le compteur ou les litres.",
   "maint.task.aceite": "Huile moteur et filtres à huile",
   "maint.parts.aceite": "Huile 15W-40 ACEA E3/E5 (Iveco 18-1804), 10,5 l avec filtres · 2 filtres à huile 1903628 → 2994057 (Mann WP 1144, Knecht OC 248)",
   "maint.task.gasoil": "Filtres à gazole",

@@ -925,3 +925,11 @@ test('la sensibilidad se calcula de verdad también al pintar (cada prueba cambi
   paintPass(true);
   try { assert.ok(sensitivity(sc).some(x => Math.abs(x.d) > 1), 'no salen todas a +0 €'); } finally { paintPass(false); }
 });
+
+test('consumo real: un tramo con un consumo imposible (errata) no cuenta (B-18)', () => {
+  const f = (odo, liters, d) => ({cat: 'combustible', date: '2026-03-0' + d, odo, liters, full: true});
+  const C = realConsumption([f(10000, 50, 1), f(10500, 60, 2), f(16500, 61.2, 3)]); // el segundo tramo: 1,02 l/100 por una errata en el cuentakilómetros
+  assert.equal(C.segments.length, 1);
+  assert.equal(C.skipped, 1);
+  assert.ok(Math.abs(C.overall.l100 - 12) < 0.01);
+});

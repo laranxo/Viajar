@@ -1568,6 +1568,7 @@
   "fuel.st.scarce": "rifornimento scarso",
   "fuel.where.none": "Questo percorso non passa da stazioni registrate fuori dai luoghi del percorso.",
   "fuel.real.set": "Regolato: {ter}",
+  "fuel.real.ask": "Il consumo reale ({v}) cambia il tuo ({old}) di oltre il 30 %. Usarlo comunque? Se non torna, forse c’è un errore nel contachilometri o nei litri.",
   "maint.task.aceite": "Olio motore e filtri dell’olio",
   "maint.parts.aceite": "Olio 15W-40 ACEA E3/E5 (Iveco 18-1804), 10,5 l con filtri · 2 filtri dell’olio 1903628 → 2994057 (Mann WP 1144, Knecht OC 248)",
   "maint.task.gasoil": "Filtri del gasolio",

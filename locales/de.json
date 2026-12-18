@@ -1568,6 +1568,7 @@
   "fuel.st.scarce": "knappe Versorgung",
   "fuel.where.none": "Diese Route führt an keinen erfassten Tankstellen außerhalb der Orte der Route vorbei.",
   "fuel.real.set": "Angepasst: {ter}",
+  "fuel.real.ask": "Der echte Verbrauch ({v}) weicht um mehr als 30 % von deinem ({old}) ab. Trotzdem verwenden? Wenn es nicht passt, steckt vielleicht ein Tippfehler im Kilometerstand oder bei den Litern.",
   "maint.task.aceite": "Motoröl und Ölfilter",
   "maint.parts.aceite": "Öl 15W-40 ACEA E3/E5 (Iveco 18-1804), 10,5 l mit Filtern · 2 Ölfilter 1903628 → 2994057 (Mann WP 1144, Knecht OC 248)",
   "maint.task.gasoil": "Dieselfilter",

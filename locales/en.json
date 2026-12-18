@@ -1568,6 +1568,7 @@
   "fuel.st.scarce": "scarce supply",
   "fuel.where.none": "This route doesn't pass any recorded stations outside the places on the route.",
   "fuel.real.set": "Adjusted: {ter}",
+  "fuel.real.ask": "The real consumption ({v}) changes yours ({old}) by more than 30%. Use it anyway? If it doesn't add up, there may be a typo in the odometer or the litres.",
   "maint.task.aceite": "Engine oil and oil filters",
   "maint.parts.aceite": "Oil 15W-40 ACEA E3/E5 (Iveco 18-1804), 10.5 l with filters · 2 oil filters 1903628 → 2994057 (Mann WP 1144, Knecht OC 248)",
   "maint.task.gasoil": "Diesel filters",
