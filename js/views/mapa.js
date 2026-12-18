@@ -1,6 +1,6 @@
 // Mapa con capas a elegir, buscador de lugares, planificador por paradas y GPX para OsmAnd.
 // Fondos, búsqueda y rutas necesitan conexión; lo demás funciona sin ella.
-import {html} from '../html.js';
+import {html, tmd} from '../html.js';
 import {t, has} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
@@ -67,7 +67,7 @@ export function view() {
   ${stopsList()}
   <h2>${t('map.own')} ${hq('mapa.propio')}</h2>
   <div class="card">
-    <p class="small">${t('map.own.note', {layer: baseName(OWN_BASE), relief: layerName(RELIEF_LAYER)})}</p>
+    <div class="small">${tmd('map.own.note', {layer: baseName(OWN_BASE), relief: layerName(RELIEF_LAYER)})}</div>
     ${actionBar('', html`<button class="pri" data-act="mapsRoute" hidden></button>`)}
     <div id="ownmaps"><p class="muted">${t('map.own.loading')}</p></div>
   </div>
@@ -76,13 +76,13 @@ export function view() {
     <p class="small">${t('map.zones.note', {layer: layerName('zones')})}</p>
     ${actionBar('', html`<button class="pri" data-act="zonesRoute">${t('map.zones.route')}</button>`)}
     <ul class="stops dl" id="zones"><li class="muted">${t('map.zones.loading')}</li></ul>
-    <p class="small muted">${t('map.zones.osmand')}</p>
+    <div class="small muted note">${tmd('map.zones.osmand')}</div>
   </div>
   <h2>${t('map.gpx')} ${hq('mapa.gpx')}</h2>
   <div class="card">
     <div class="row"><button data-act="tripExport" data-k="gpx">${t('map.gpx.scenario')}</button><button data-act="tripExport" data-k="kml">${t('map.kml.scenario')}</button>
       <label class="btn" for="gpxIn">${t('map.gpx.import')}</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden></div>
-    <p class="small muted">${t('map.gpx.note')}</p>
+    <div class="small muted note">${tmd('map.gpx.note')}</div>
     ${S.layers.length ? html`<p class="small">${t('map.imported')} ${S.layers.map((l, i) => html`${l.name} (${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}) <button class="sm" data-act="layerStops" data-i="${i}">${t('map.gpx.toStops')}</button> <button class="sm" data-act="layerDel" data-i="${i}" aria-label="${t('map.layerDel')}">✕</button> `)}</p>` : ''}
   </div>`, 'map')}`;
 }
@@ -100,7 +100,7 @@ function sitesCard() {
     ${favList()}
     ${n ? R.legs.map((r, k) => byLeg[k].length ? html`<details><summary>${r.A.name} → ${r.B.name} <span class="small muted">· ${byLeg[k].length}</span></summary>
       <ul class="stops dl">${byLeg[k].map(x => siteRow(x, x.along))}</ul></details>` : '') : ''}
-    <p class="small muted">${t('map.sites.note', {layer: layerName(SITES_LAYER)})}</p>
+    <div class="small muted note">${tmd('map.sites.note', {layer: layerName(SITES_LAYER)})}</div>
   </div>`;
 }
 

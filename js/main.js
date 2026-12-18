@@ -43,7 +43,7 @@ import {loadRouteInfo} from './routeinfo.js';
 import {openHelp, openItem} from './help.js';
 import {openFeedback} from './feedback.js';
 import {refreshTour, tourActive, startTour} from './tour.js';
-import {html} from './html.js';
+import {html, tmd} from './html.js';
 import {t, translateDom, startLang} from './i18n.js';
 import {initTheme, applyTheme} from './theme.js';
 import {localizeHtml} from './units.js';
@@ -92,7 +92,7 @@ function draw() {
  *  Lo ven también quienes ya usaban la app. El texto completo sigue en Ajustes › Acerca de. */
 function notice(name) {
   if (S.settings.noticeOk || name !== 'panel' || tourActive()) return '';
-  return html`<div class="card welcome"><h3>${t('app.notice.title')}</h3><p>${t('app.notice')}</p>
+  return html`<div class="card welcome"><h3>${t('app.notice.title')}</h3>${tmd('app.notice')}
     <div class="row"><button class="pri" data-act="noticeOk">${t('app.notice.ok')}</button></div></div>`;
 }
 

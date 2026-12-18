@@ -1,6 +1,6 @@
 // Ajustes: lo que configura la app y no es un dato de viaje. Apariencia, menú a medida (js/menu.js), valores por defecto,
 // servicios en línea, copias de seguridad, privacidad (contador anónimo, js/stats.js), instalación y versión.
-import {html, th} from '../html.js';
+import {html, th, tmd} from '../html.js';
 import {hq} from '../helpitems.js';
 import {feedbackBtn} from '../feedback.js';
 import {S, save, useState, currencies, NATIONALITIES, natsWithData, optIn} from '../model.js';
@@ -96,17 +96,17 @@ export function view() {
   <h2 id="instalar">${t('set.install')} ${hq('ajustes.instalar')}</h2>
   <div class="card">${isInstalled() ? html`<p>${t('set.installed')}</p>`
     : isIOS() ? html`<p>${th('set.ios', {safari: b(SAFARI), share: b(t('set.iosShare')), more: b('⋯'), home: b(t('set.iosHome')), webapp: b(t('set.iosWebApp')), add: b(t('u.add'))})}</p>
-      <p class="warn">${t('set.iosWarn')}</p>
+      <div class="warn">${tmd('set.iosWarn')}</div>
       <p class="small muted">${t('set.iosNote')}</p>`
     : canInstall() ? html`<p>${t('set.canInstall')}</p><button class="pri" data-act="install">${t('set.installBtn')}</button>`
     : html`<p>${th('set.android', {app: b(t('set.andApp')), short: b(t('set.andShort')), inst: b(t('set.andInstall'))})}</p>
-      <p class="small muted">${t('set.andNote')}</p>`}</div>
+      <div class="small muted note">${tmd('set.andNote')}</div>`}</div>
   ${supportCard()}
   ${adminCard()}
   <h2 id="acerca">${t('set.about')} ${hq('ajustes.acerca')}</h2>
   <div class="card"><p>${APP_NAME} <b>${VERSION}</b>${updateReady() ? th('set.newVer', {v: html`<b>${pendingVersion() || t('set.ready')}</b>`}) : ''}.</p>${offlineLine()}
     <div class="row">${updateReady() ? html`<button class="pri" data-act="appUpdate">${t('set.appUpdate')}</button>` : ''}<button data-act="appCheck">${t('set.appCheck')}</button><button data-act="appNews">${t('news.title')}</button></div>
-    <p class="small" id="aviso">${t('app.notice')}</p>
+    <div class="small" id="aviso">${tmd('app.notice')}</div>
     <p class="small muted">${t('set.aboutNote')}</p>
     ${thanksLine()}
     <p class="small muted">${th('set.license', {lic: link(LICENSE.url, LICENSE.name)})}</p>
@@ -213,10 +213,10 @@ function privacyBox() {
   const code = statsCode(), dnt = privacySignal(), last = lastSent();
   return html`<h2 id="privacidad">${t('set.privacy')} ${hq('ajustes.privacidad')}</h2>
   <div class="card">
-    <p>${t('set.privacyData')}</p>
-    <p class="small muted">${t('set.privacyNet', {list: list(Object.values(SERVICES))})}</p>
+    ${tmd('set.privacyData')}
+    <div class="small muted note">${tmd('set.privacyNet', {list: list(Object.values(SERVICES))})}</div>
     ${optSwitch('autoUpdate')}
-    <p class="small muted">${t('set.autoUpdateWhat')}</p>
+    <div class="small muted note">${tmd('set.autoUpdateWhat')}</div>
     ${optSwitch('autoTrace')}
     <label class="btn"><input type="checkbox" data-ch="statsOn" ${statsOn() ? 'checked' : ''} ${dnt ? 'disabled' : ''}> ${t('set.stats')}</label>
     <p class="small">${t('set.statsWhat')} ${link(GC_PRIVACY, t('set.statsPolicy'))}</p>
@@ -246,7 +246,7 @@ function profilesBox() {
     <div class="row">${field('prof', t('prof.active'), P.id, 'select', R.list.map(p => [p.id, profName(p)]), 'data-ch="profSel"')}</div>
     <div class="btns"><button class="pri sm" data-act="profForm" data-v="new">${t('prof.new')}</button><button class="sm" data-act="profForm" data-v="rename">${t('prof.rename')}</button><button class="sm" data-act="profDel">${t('prof.del')}</button></div>
     ${profForm ? html`<form class="btns" data-sub="profSave"><input id="prof_name" aria-label="${t('prof.name')}" placeholder="${t('prof.nameEg')}" value="${profForm === 'rename' ? P.name : ''}" required><button class="pri sm">${profForm === 'new' ? t('prof.create') : t('prof.save')}</button></form>` : ''}
-    <p class="small muted">${t('prof.note')}</p>
+    <div class="small muted note">${tmd('prof.note')}</div>
   </div>`;
 }
 /** Pone en uso el estado de otro perfil y avisa. */
@@ -281,7 +281,7 @@ function syncBox() {
     <div class="row"><div><label for="sync_name">${t('sync.name')}</label><input id="sync_name" value="${me.name || ''}" placeholder="${t('sync.nameEg')}" data-ch="syncName"></div></div>
     <div class="btns"><button class="pri sm" data-act="syncSend">📤 ${t('sync.send')}</button><label class="btn sm" for="sync_in">📥 ${t('sync.receive')}</label><input type="file" id="sync_in" data-ch="syncRecv" accept=".json,application/json" hidden></div>
     ${peers.length ? html`<ul class="dense small">${peers.map(p => html`<li>${t('sync.peer', {name: p.name || t('sync.anon'), date: fdate(p.inDate)})}</li>`)}</ul>` : ''}
-    <p class="small muted">${t('sync.note')}</p>
+    <div class="small muted note">${tmd('sync.note')}</div>
   </div>`;
 }
 on('change', 'syncName', el => { syncInfo(S).name = el.value.trim(); return save(); });

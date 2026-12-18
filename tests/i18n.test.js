@@ -54,8 +54,8 @@ function usedKeys() {
   const keys = new Set(), prefixes = new Set();
   for (const f of [...JS, 'index.html']) {
     const src = read(f);
-    for (const m of src.matchAll(/\bth?\(\s*'([\w.-]+)'/g)) keys.add(m[1]);
-    for (const m of src.matchAll(/\bth?\(\s*`([\w.-]+)\$\{/g)) prefixes.add(m[1]);
+    for (const m of src.matchAll(/\b(?:th?|tmd)\(\s*'([\w.-]+)'/g)) keys.add(m[1]);
+    for (const m of src.matchAll(/\b(?:th?|tmd)\(\s*`([\w.-]+)\$\{/g)) prefixes.add(m[1]);
     for (const m of src.matchAll(/data-i18n[\w-]*="([\w.-]+)"/g)) keys.add(m[1]);
     for (const m of src.matchAll(/\/\/ i18n: claves ([\w.-]+)\*/g)) prefixes.add(m[1]); // claves que se arman en el código
   }

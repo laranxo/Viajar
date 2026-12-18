@@ -16,6 +16,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Límites de velocidad del país para tu tipo de vehículo, con su fuente oficial (Comisión Europea en la UE y Suiza, GOV.UK en el Reino Unido); donde no hay fuente oficial lo dice. (PR 154)
 - Botón grande para llamar a emergencias del país y, si los quieres, siguiente sitio para dormir, punto de agua, hora local con el cambio de hora de la próxima frontera y «Enviar mi posición». (PR 154)
 
+## 2.221.0 · 2026-12-18
+- 📋 La ayuda se lee mejor: en el «?» de cada bloque, la ayuda de cada pantalla, la Ayuda completa, la Guía y las notas largas (aviso de datos, privacidad, sincronizar, perfiles, mapas, combustible…), los textos largos van en viñetas, una idea por línea, en los 5 idiomas. (PR 152)
+
 ## 2.220.0 · 2026-12-18
 - ⚡ Las versiones nuevas solo descargan lo que cambió: el resto se copia de la que ya tienes (antes, unos 5 MB cada vez, también en itinerancia). (PR 151)
 - «⚡ Optimizar orden» ya no congela la app con muchas paradas: con cientos tarda menos de medio segundo. (PR 151)

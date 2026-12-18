@@ -91,7 +91,7 @@ export function t(key, v = {}) {
  *  más ajustadas que lo contienen; si no, las que caben dentro de lo copiado. Para que una sugerencia de traducción
  *  («Sugerir o avisar» › Traducción) diga qué texto hay que cambiar. */
 export function findKeys(seen) {
-  const norm = x => String(x).toLowerCase().replace(/\{\w+\}/g, ' ').replace(/\s+/g, ' ').trim(), q = norm(seen);
+  const norm = x => String(x).toLowerCase().replace(/^\s*(?:-|\d+\.)\s+/gm, ' ').replace(/\*\*/g, '').replace(/\{\w+\}/g, ' ').replace(/\s+/g, ' ').trim(), q = norm(seen);
   if (q.length < 2) return [];
   const all = Object.keys(ES).map(k => { const v = dict[k] ?? ES[k]; return [k, norm(typeof v === 'object' ? Object.values(v).join(' ') : v)]; });
   const best = list => list.sort((a, b) => a[1].length - b[1].length).slice(0, 3).map(([k]) => k);
