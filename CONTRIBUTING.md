@@ -31,6 +31,8 @@ No hay paso de compilación ni dependencias en tiempo de ejecución: lo que hay 
 6. **Legal y gratis.** Nada de servicios de pago ni cuentas con tarjeta; respeta las condiciones de cada fuente.
 7. **Sin conexión.** Cada archivo nuevo de la app va en `CORE` de `sw.js`.
 8. **La ayuda al día.** Si cambias lo que hace un bloque, cambia su «?» (y la Ayuda completa sale sola de ahí).
+   Los textos largos (ayuda, Guía, notas y avisos largos) van en viñetas, una idea por línea empezando por `- `, y se
+   pintan con `tmd()` o `md()`; `node tools/listas.mjs aplicar` los pasa solo y `npm test` no deja ninguno en párrafo largo.
 9. **La documentación al día.** Si cambias cómo funciona algo de lo que cuenta `docs/`, cámbialo en el mismo PR.
 
 ## Recetas

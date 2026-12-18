@@ -1,7 +1,7 @@
 // Ayuda de cada elemento: el «?» que sale junto a cada bloque de cada pantalla (qué es y cómo se usa).
 // Los textos (en locales/) se han sacado del código de cada pantalla; si cambias lo que hace un bloque, cambia su texto.
 // Juntos forman la «Ayuda completa» (js/views/ayuda.js). npm test comprueba que cada «?» tiene texto y cada texto, su «?».
-import {html} from './html.js';
+import {html, md, hasList} from './html.js';
 import {t} from './i18n.js';
 import {feedbackLine} from './feedback.js';
 
@@ -81,8 +81,9 @@ export function glueHelp(root) {
   }
 }
 
-/** Qué es y cómo se usa un bloque (ventana de su «?» y Ayuda completa). */
-export const itemBody = x => html`<p>${x.what}</p><p><b>${t('hq.how')}</b> ${x.use}</p>`;
+/** Qué es y cómo se usa un bloque (ventana de su «?» y Ayuda completa). Los textos largos van en viñetas (html.md):
+ *  «Cómo se usa:» va delante de su texto o, si es una lista, encima. */
+export const itemBody = x => html`${md(x.what)}${md(`**${t('hq.how')}**${hasList(x.use) ? '\n' : ' '}${x.use}`)}`;
 
 /** Contenido de la ventana de un «?». */
 export const itemContent = x => html`<h3>${x.t}</h3>${itemBody(x)}

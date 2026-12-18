@@ -1,5 +1,5 @@
 // Ayuda de cada pantalla (qué es, cómo se usa y trucos), en la ventana del «?» de la cabecera, y ventana del «?» de cada bloque.
-import {html, th} from './html.js';
+import {html, th, md} from './html.js';
 import {t, seq} from './i18n.js';
 import {item, itemContent} from './helpitems.js';
 import {showPanel} from './panel.js';
@@ -42,7 +42,7 @@ export const HELP = {
 };
 
 /** Para qué sirve una pantalla, sus pasos y sus trucos (ventana del «?» de la cabecera y Ayuda completa). */
-export const screenHelp = h => h ? html`<p>${h.what}</p><ol>${h.steps.map(x => html`<li>${x}</li>`)}</ol>
+export const screenHelp = h => h ? html`${md(h.what)}<ol>${h.steps.map(x => html`<li>${x}</li>`)}</ol>
   ${h.tips.length ? html`<p class="small"><b>${t('help.tips')}</b></p><ul class="small">${h.tips.map(x => html`<li>${x}</li>`)}</ul>` : ''}` : '';
 
 /** Contenido de la ayuda de una pestaña (se muestra en el panel del botón «?» de la cabecera). */

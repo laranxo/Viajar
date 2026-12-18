@@ -1,5 +1,5 @@
 // Fuentes y fiabilidad de los datos: estado de la base, actualización, pendientes, desactualizados e histórico.
-import {html, th} from '../html.js';
+import {html, th, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, DB, datum, cname} from '../model.js';
@@ -35,7 +35,7 @@ export function view() {
   <div class="card">
     <p>${th('dat.db', {v: html`<b>${DB.meta.version}</b>`, region: DB.meta.region, last: html`<b>${S.live.lastUpdate ? fdate(S.live.lastUpdate, 'full') : t('dat.never')}</b>`})}</p>
     <div class="row"><button class="pri" data-act="updateNow">${t('dat.update')}</button>${hq('datos.base')}</div>
-    <p class="small muted">${t('dat.update.note')}</p>
+    <div class="small muted note">${tmd('dat.update.note')}</div>
   </div>
   <h2>${t('dat.types')} ${hq('datos.tipos')}</h2>
   <p class="small">${t('dat.types.list')}</p>
