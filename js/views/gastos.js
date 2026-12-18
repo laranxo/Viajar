@@ -13,7 +13,7 @@ import {dayRates} from '../online.js';
 import {calcCard} from '../fxcalc.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
-import {kpi, countryOptions, options, fullOptions, NUM_INPUT} from '../components.js';
+import {kpi, countryOptions, options, fullOptions, NUM_INPUT, pageOf, moreBtn} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, fmt, fdate, list, today, uid, toast, here, shortName, geoUrl, toNum} from '../util.js';
 import {eur, paid} from '../money.js';
@@ -80,19 +80,14 @@ export function view() {
   ${splitCard(J, all)}
   <h2>${t('exp.entries', {n: all.length})} ${hq('gastos.apuntes')}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th>${t('hoy.th.cat')}</th><th class="n">${t('hoy.amount')}</th><th>${t('hoy.country')}</th><th>${t('hoy.pay')}</th><th>${t('exp.th.notes')}</th></tr></thead><tbody>
-  ${all.slice(0, shown).map(e => html`<tr class="${e.kind === 'ingreso' ? 'inc' : ''}"><td><span class="tt">${fdate(e.date, 'num')}</span><button class="sm" data-act="expDel" data-id="${e.id}" aria-label="${t('hoy.del')}">✕</button></td><td>${catCell(e, st)}</td><td class="n">${paid(e)}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${PAY[e.pay] || ''}</td>
+  ${pageOf('exp', all).map(e => html`<tr class="${e.kind === 'ingreso' ? 'inc' : ''}"><td><span class="tt">${fdate(e.date, 'num')}</span><button class="sm" data-act="expDel" data-id="${e.id}" aria-label="${t('hoy.del')}">✕</button></td><td>${catCell(e, st)}</td><td class="n">${paid(e)}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${PAY[e.pay] || ''}</td>
     <td class="wide">${e.by ? html`<span class="small">${e.for?.length ? t('split.paidFor', {by: e.by, for: list(e.for)}) : t('split.paid', {by: e.by})}</span> ` : ''}${e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}" aria-label="${t('exp.seePhoto')}">📷</button> ` : ''}${e.lat != null ? html`<a href="${geoUrl(e)}">📍</a> ` : ''}${e.notes || ''}${e.cur !== 'EUR' ? html`<span class="small muted"> · ${t('exp.rate', {v: fmt(e.rate, 4)})} ${RATE_KEY[e.rateKind] ? t(`exp.rk.${RATE_KEY[e.rateKind]}`) : ''}</span>` : ''}${e.liters ? ` · ${fmt(e.liters, 1)} l` : ''}${e.odo ? ` · ${fmt(e.odo)} km${e.full === false ? ' ' + t('exp.notFull') : ''}` : ''}</td></tr>`)}
   </tbody></table></div>
-  ${all.length > shown ? html`<div class="btns"><button class="sm" data-act="expMore">${t('exp.more', {n: Math.min(PAGE, all.length - shown), left: all.length - shown})}</button></div>` : ''}
+  ${moreBtn('exp', all)}
   <div class="blk"><div class="btns"><button class="sm" data-act="csvCopy">${t('exp.csv')}</button><label class="btn" for="csvin">${t('exp.import')}</label><input type="file" id="csvin" data-ch="impFile" accept=".csv,.xlsx,text/csv" hidden>${hq('gastos.importar')}</div>
   ${imp ? importCard(st) : html`<p class="small muted">${t('exp.import.note')}</p>`}</div>`;
 }
 
-/** Apuntes que se pintan: los más recientes primero, de PAGE en PAGE. Pintar miles de filas a la vez
- * tardaba segundos en un móvil medio (sobre todo la maquetación); los totales siempre cuentan todos. */
-const PAGE = 100;
-let shown = PAGE;
-on('click', 'expMore', () => { shown += PAGE; render(); });
 
 /** Archivo leído y pendiente de confirmar: {name, header, rows, map}. */
 let imp = null;

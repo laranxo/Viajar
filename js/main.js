@@ -1,5 +1,6 @@
 // Arranque, navegación por pestañas (#hash) y despacho de eventos.
 import {S, DB, loadState, loadDB, save, ensureScenario, stopSaving, optIn} from './model.js';
+import {paintPass} from './calc.js';
 import {claimWindow} from './onewin.js';
 import {adoptBase, fitAll} from './fitdays.js';
 import {loadProfiles, prunePhotos} from './profiles.js';
@@ -75,7 +76,9 @@ function draw() {
   const first = String(notice(name) || welcome(name)); // de una en una, para que el plan se vea (C-18): primero el aviso, luego la bienvenida y luego la del contador
   // al repintar la misma pantalla, las fichas abiertas (<details id>) siguen abiertas: escribir en una no la cierra
   const keep = changed ? [] : [...document.querySelectorAll('#main details[open][id]')].map(d => d.id); // i18n: no (selector)
-  $('#main').innerHTML = localizeHtml(first + String(first || tourActive() ? '' : ajustes.statsNote(name)) + String(hiddenNote(name)) + String(v.view()), S.settings); // millas, galones… si se eligen
+  paintPass(true);
+  try { $('#main').innerHTML = localizeHtml(first + String(first || tourActive() ? '' : ajustes.statsNote(name)) + String(hiddenNote(name)) + String(v.view()), S.settings); } // millas, galones… si se eligen
+  finally { paintPass(false); }
   foldNotes($('#main'));
   glueHelp($('#main')); // después de plegar las notas: el «?» ya está en su sitio
   hideBlocks($('#main'), name); // después de plegar las notas: pliegue y nota son un solo elemento

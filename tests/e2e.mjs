@@ -805,9 +805,22 @@ try {
     const rows = () => page.locator('[data-act=expDel]').count(), total = await page.evaluate(async () => (await import('./js/journal.js')).entriesOf((await import('./js/model.js')).journal().id).length);
     assert.equal(await rows(), 100);
     assert.match(await page.textContent('main'), new RegExp(`Apuntes \\(${total}\\)`), 'el título cuenta todos');
-    await page.click('[data-act=expMore]'); await page.waitForTimeout(300);
+    await page.click('[data-act=listMore]'); await page.waitForTimeout(300);
     assert.equal(await rows(), 200);
     await page.evaluate(async ids => { const m = await import('./js/model.js'); m.S.expenses = m.S.expenses.filter(e => !ids.includes(e.id)); await m.save(); }, ids);
+  });
+
+  await ok('diario: con muchos días pinta los 100 más recientes y «Ver más» el resto (A-14)', async () => {
+    await page.evaluate(async () => {
+      const {S, journal} = await import('./js/model.js'), j = journal().id;
+      for (let i = 0; i < 150; i++) S.days.push({id: 'pd' + i, journal: j, date: new Date(Date.UTC(2031, 0, 1 + i)).toISOString().slice(0, 10), country: 'ES'});
+    });
+    await go('panel'); await go('diario');
+    const rows = () => page.locator('[data-act=dayDel]').count(), all = await page.evaluate(async () => (await import('./js/journal.js')).daysOf((await import('./js/model.js')).journal().id).length);
+    assert.equal(await rows(), 100);
+    await page.click('[data-act=listMore][data-k=days]'); await page.waitForTimeout(300);
+    assert.equal(await rows(), all);
+    await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.days = m.S.days.filter(d => !d.id.startsWith('pd')); await m.save(); });
   });
 
   await ok('mantenimiento: cada campo de las tareas tiene su etiqueta', async () => {

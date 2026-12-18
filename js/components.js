@@ -2,7 +2,7 @@
 import {html, raw} from './html.js';
 import {t, has, dbText, locale} from './i18n.js';
 import {CATS, DB, S, allPlaces, cname, doubt, save} from './model.js';
-import {on} from './events.js';
+import {on, render} from './events.js';
 import {expenseCats} from './cats.js';
 import {fmt, uid, numOrNull} from './util.js';
 import {eur} from './money.js';
@@ -187,3 +187,15 @@ export function foldNotes(root, min = 140) {
 
 /** Nombre del puerto de montaña de una subida o bajada del relieve (x.pass, de OpenStreetMap), delante de su línea. */
 export const passTag = x => x.pass ? html`<b>⛰ ${x.pass.name}</b>${x.pass.ele ? ` (${fmt(x.pass.ele)} m)` : ''}: ` : '';
+
+/* Listas largas (apuntes de Gastos, días del Diario) de LIST_PAGE en LIST_PAGE: pintar miles de filas a la vez tardaba
+   segundos en un móvil medio (sobre todo la maquetación); los totales siempre cuentan todas (A-14). */
+const LIST_PAGE = 100, listShown = {};
+/** Filas de la lista key que se pintan ahora: las primeras; «Ver más» añade otras LIST_PAGE. */
+export const pageOf = (key, rows) => rows.slice(0, listShown[key] ||= LIST_PAGE);
+/** Botón «Ver N más (quedan M)» de la lista key, o nada si ya se ven todas. */
+export function moreBtn(key, rows) {
+  const left = rows.length - (listShown[key] ||= LIST_PAGE);
+  return left > 0 ? html`<div class="btns"><button class="sm" data-act="listMore" data-k="${key}">${t('exp.more', {n: Math.min(LIST_PAGE, left), left})}</button></div>` : '';
+}
+on('click', 'listMore', el => { listShown[el.dataset.k] += LIST_PAGE; render(); });

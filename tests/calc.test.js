@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S, doubt, place} from '../js/model.js';
-import {simulateFuel, compute, MIN_REFUEL_L, ferryPrice, insuranceCost, parkPass} from '../js/calc.js';
+import {simulateFuel, compute, paintPass, MIN_REFUEL_L, ferryPrice, insuranceCost, parkPass} from '../js/calc.js';
 import {legKm} from '../js/geo.js';
 
 const db = JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url)));
@@ -68,6 +68,17 @@ test('todas las rutas base: presupuesto coherente y sin NaN', () => {
     assert.ok(o.total <= p.total + 1e-6 && p.total <= d.total + 1e-6, `${route.name}: optimista ≤ probable ≤ desfavorable`);
     assert.ok(p.fuelCompare.savingPct >= -1e-9, `${route.name}: el ahorro no puede ser negativo`);
   }
+});
+
+test('al pintar una pantalla el mismo escenario se calcula una vez; fuera, siempre de nuevo (A-14)', () => {
+  const sc = newScenario(DB.routes.at(-1));
+  assert.notEqual(compute(sc), compute(sc), 'fuera del pintado no recuerda');
+  paintPass(true);
+  try {
+    assert.equal(compute(sc), compute(sc));
+    assert.notEqual(compute(sc, 'opt'), compute(sc), 'cada hipótesis aparte');
+  } finally { paintPass(false); }
+  assert.notEqual(compute(sc), compute(sc));
 });
 
 test('el consumo del vehículo cambia el coste de combustible', () => {
