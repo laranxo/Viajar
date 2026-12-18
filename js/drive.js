@@ -24,7 +24,7 @@ const again = () => { if (document.visibilityState === 'visible') keepAwake(); }
 let onChange = () => {};
 
 /** Al salir de pantalla completa con el gesto atrás o Esc (el navegador se queda la tecla), se sale también del modo. */
-const fsOut = () => { if (!document.fullscreenElement && on) { stopDrive(); onChange(); } };
+const fsOut = () => { if (!document.fullscreenElement && on && document.visibilityState === 'visible') { stopDrive(); onChange(); } }; // al irse a otra app también sale de pantalla completa: eso no cuenta
 
 /** Entra en el modo: pantalla completa si se puede (no en iPhone) y pantalla encendida. changed(): repintar el estado. */
 export async function startDrive(changed = () => {}) {
