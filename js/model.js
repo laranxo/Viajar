@@ -136,7 +136,7 @@ export const validDb = d => !!d && typeof d === 'object' && typeof d.meta?.versi
 export async function loadDB(network) {
   let fresh = null;
   try {
-    const r = await fetchWithin('data/db.json', {cache: network ? 'no-cache' : 'default'});
+    const r = await fetchWithin('data/db.json', {cache: network ? 'no-store' : 'default'}) // no-store: el service worker espera a la red (sw.js);
     if (r.ok) fresh = await r.json();
     if (!validDb(fresh)) fresh = null;
     const cached = r.headers.get('x-sw-cache');

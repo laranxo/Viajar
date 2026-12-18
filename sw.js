@@ -30,7 +30,8 @@ const put = (req, r) => { if (r.ok) { const cp = r.clone(); caches.open(C).then(
 // Datos: red primero; sin red, la copia guardada (aquí o en la caché de datos sin conexión). Con la red muy lenta
 // (una raya de cobertura, el wifi de un camping), a los SLOW ms se usa la copia guardada para que la app arranque;
 // la descarga sigue y la deja guardada para la próxima vez. Las actualizaciones pedidas a propósito (cache
-// 'no-cache' o 'no-store', p. ej. «Actualizar ahora») esperan a la red: la app ya está abierta y ellas ponen su límite.
+// 'no-store', p. ej. «Actualizar ahora») esperan a la red: la app ya está abierta y ellas ponen su límite. No vale
+// 'no-cache': Safari lo pone en todo lo que pide la página al recargarla, y entonces no arrancaría con la red lenta.
 const SLOW = 3000;
 const fromNetwork = e => new Promise(resolve => {
   const req = e.request;
@@ -41,7 +42,7 @@ const fromNetwork = e => new Promise(resolve => {
   const net = fetch(req, {cache: 'no-cache'}).then(r => { if (r.ok) { const cp = r.clone(); saving = caches.open(C).then(c => c.put(req, cp)); } return r; });
   e.waitUntil(net.then(() => saving).catch(() => {})); // que el service worker siga vivo hasta guardar la descarga entera
   net.then(end, () => saved().then(r => end(r || Response.error())));
-  if (req.cache !== 'no-cache' && req.cache !== 'no-store') setTimeout(() => saved().then(end), SLOW);
+  if (req.cache !== 'no-store') setTimeout(() => saved().then(end), SLOW);
 });
 // App: solo de la caché de ESTA versión (no de la de una versión nueva que espera), red si falta algo.
 const fromApp = req => caches.open(C).then(c => c.match(req, {ignoreSearch: true}))

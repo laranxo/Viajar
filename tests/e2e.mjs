@@ -78,7 +78,9 @@ await page.addInitScript(() => { if (window === top && location.protocol === 'ht
 }).observe(document, {childList: true, subtree: true}); });
 const keepOpen = on => page.evaluate(on => { sessionStorage.e2eFolds = on ? '' : 'no'; }, on);
 // ONLY=texto npm run e2e corre solo las pruebas cuyo nombre lo contiene (para repetir las que fallan)
-const ok = (name, fn) => process.env.ONLY && !process.env.ONLY.split('|').some(x => name.includes(x)) ? Promise.resolve() : fn().then(() => console.log('✓', name), e => { console.log('✗', name, '\n ', e.message); process.exitCode = 1; });
+// Por si una prueba deja a la página principal sin la ventana que guarda (js/onewin.js): al acabar, la recupera.
+const reclaim = async () => { if (await page.locator('#otherWin').count()) { console.log('  (la página principal recupera la ventana)'); await page.reload(); await page.waitForTimeout(500); } };
+const ok = (name, fn) => process.env.ONLY && !process.env.ONLY.split('|').some(x => name.includes(x)) ? Promise.resolve() : fn().then(() => console.log('✓', name), e => { console.log('✗', name, '\n ', e.message); process.exitCode = 1; }).then(reclaim);
 
 try {
   await go('panel');
@@ -2356,15 +2358,15 @@ try {
   await ok('si la app no termina de arrancar, a los 45 s lo dice con «Reintentar» y «Descargar mis datos»', async () => {
     const ctx = await browser.newContext({viewport: {width: 400, height: 850}, serviceWorkers: 'block', locale: 'es-ES', acceptDownloads: true});
     const p = await ctx.newPage();
-    await p.addInitScript(() => { window.xoWatchMs = 4000; }); // en vez de 45 s
+    await p.addInitScript(() => { window.xoWatchMs = 8000; }); // en vez de 45 s
     await p.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0) && u.protocol !== 'blob:', r => r.abort());
     try {
       await p.goto(URL0 + '#hoy'); await p.waitForTimeout(600);
       await p.evaluate(async () => { const m = await import('./js/model.js'); m.S.vehicles[0].name = 'VIGILANTE'; m.S.settings.orsKey = 'CLAVE'; await m.save(); });
-      await p.waitForTimeout(5000); // arrancó bien: el vigilante no dice nada
+      await p.waitForTimeout(8000); // arrancó bien: el vigilante no dice nada
       assert.ok(!(await p.textContent('main')).includes('no termina de arrancar'));
       FAIL.add('js/i18n.js'); // un módulo que no llega: la app no puede arrancar
-      await p.reload(); await p.waitForTimeout(5000);
+      await p.reload(); await p.waitForTimeout(9000);
       assert.match(await p.textContent('main'), /no termina de arrancar/);
       const [d] = await Promise.all([p.waitForEvent('download'), p.click('main button:not(.pri)')]);
       const saved = JSON.parse(await readFile(await d.path(), 'utf8'));

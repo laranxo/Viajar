@@ -6,7 +6,20 @@
 // Sin Web Locks (navegadores antiguos), un aviso por BroadcastChannel; sin ninguno de los dos, no hace nada.
 
 const locks = globalThis.navigator?.locks;
-const WINDOW = 'xeito-overland-ventana', SAVING = 'xeito-overland-guardar'; // i18n: no (nombres de candado)
+/**
+ * Marca de este almacenamiento, en el nombre de los candados: solo compiten las ventanas que comparten los datos.
+ * En iPhone la app instalada y Safari guardan cada una los suyos, pero Safari (WebKit) puede compartir los
+ * candados entre ellas: sin la marca, abrir la web en Safari dejaría sin guardar a la app instalada.
+ */
+function storeTag() {
+  try {
+    let x = localStorage.getItem('xo.ventana');
+    if (!x) localStorage.setItem('xo.ventana', x = Math.random().toString(36).slice(2, 10));
+    return x;
+  } catch { return ''; }
+}
+const TAG = storeTag();
+const WINDOW = `xeito-overland-ventana-${TAG}`, SAVING = `xeito-overland-guardar-${TAG}`; // i18n: no (nombres de candado)
 let lost = false;
 
 /**
