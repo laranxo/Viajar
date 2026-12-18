@@ -111,6 +111,34 @@ test('cambiar de perfil va en una sola transacción: si falla, ni el perfil acti
   assert.deepEqual(data.get('state@' + P.profiles().list[1].id).expenses.map(e => e.id), ['B1']);
 });
 
+test('lo de la red (S.live) va en su propia clave y solo se reescribe si cambia (A-17)', async () => {
+  fresh();
+  M.S.live.osmSites = {items: [{id: 'OSM_node_1'}]};
+  assert.equal(await M.save(), true);
+  assert.equal(data.get('state').live, undefined, 'el estado no lleva lo de la red');
+  const L = data.get(M.LIVE_KEY);
+  assert.equal(L.rev, data.get('state').liveRev);
+  // un apunte nuevo: se guarda el estado, no lo de la red
+  const sets = [];
+  const put = data.set.bind(data); data.set = (k, v) => { sets.push(k); return put(k, v); };
+  try {
+    M.S.expenses.push(entry({id: 'g9'}));
+    await M.save();
+    assert.deepEqual(sets, ['state']);
+    sets.length = 0; M.S.live.lastUpdate = 'x'; await M.save();
+    assert.deepEqual(sets.sort(), [M.LIVE_KEY, 'state'].sort(), 'si cambia, las dos juntas');
+  } finally { data.set = put; }
+  await M.loadState();
+  assert.deepEqual(M.S.live.osmSites, {items: [{id: 'OSM_node_1'}]});
+  assert.equal(M.S.liveRev, undefined);
+  // un estado con lo de la red dentro (de antes, o traído de otro perfil) no toma la clave aparte de otro
+  data.set('state', {...data.get('state'), liveRev: undefined, live: {lastUpdate: 'viejo'}});
+  await M.loadState();
+  assert.equal(M.S.live.lastUpdate, 'viejo');
+  assert.equal(M.S.live.osmSites, undefined);
+});
+
+
 test('abierta en otra ventana: esta deja de guardar y no pisa lo que guarde la otra', async () => {
   fresh(); assert.equal(await M.save(), true);
   const saved = data.get('state');

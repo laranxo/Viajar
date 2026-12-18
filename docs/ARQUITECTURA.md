@@ -166,7 +166,8 @@ estado antiguo real.
 
 | Dónde | Clave | Qué | Módulo |
 |---|---|---|---|
-| IndexedDB `xeito-overland`, almacén `kv` | `state` | Estado `S` del perfil activo | `model.js`, `store.js` |
+| IndexedDB `xeito-overland`, almacén `kv` | `state` | Estado `S` del perfil activo, sin `S.live`; lleva `liveRev`, la marca de su `state:live` | `model.js`, `store.js` |
+| | `state:live` | `S.live` (lo que llega de la red: sitios, rutas, traza…) con su marca `rev`; solo se reescribe si cambia y solo se usa si su marca es la del estado (A-17) | `model.js` |
 | | `state:antes` | Copia previa a restaurar o cambiar de perfil («Deshacer») | `profiles.js` |
 | | `state@<id>` | Estado de los demás perfiles | `profiles.js` |
 | | `profiles` | Lista de perfiles y el activo | `profiles.js` |

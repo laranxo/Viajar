@@ -99,7 +99,7 @@ const H = {
   "js/migrate.js": "ff4c472c9afc",
   "js/html.js": "7fa1b7fe8220",
   "js/store.js": "d1a064ac9232",
-  "js/model.js": "aadb3b46aceb",
+  "js/model.js": "dd1f50af66f2",
   "js/geo.js": "044a467515ed",
   "js/calc.js": "c85dc3bbc0ca",
   "js/online.js": "676d5719b313",

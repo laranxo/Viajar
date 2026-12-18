@@ -99,6 +99,9 @@ function normalize(s) {
 }
 /** true si al abrir no se pudieron leer los datos: entonces no se guarda nada, para no pisar los de verdad. */
 let readFailed = false;
+/** Clave de lo que llega de la red (S.live: sitios, rutas, traza…), aparte del estado del usuario (A-17). */
+export const LIVE_KEY = 'state:live';
+let lastLive = null, liveRev = '';
 /** true si la app se ha abierto en otra ventana: esta deja de guardar (js/onewin.js). */
 let otherWindow = false;
 /** Deja de guardar: la app se ha abierto en otra ventana, que es la que manda ahora. */
@@ -111,18 +114,36 @@ export function stopSaving() { otherWindow = true; }
 export async function loadState() {
   readFailed = true; // hasta que se lea y se prepare entero, no se guarda nada
   const raw = await store.get('state');
+  lastLive = null; liveRev = '';
+  if (raw?.liveRev) { // lo de la red va en su propia clave (A-17): solo si es la que se guardó con este estado
+    const L = await store.get(LIVE_KEY);
+    if (L?.rev === raw.liveRev) { raw.live = L.live; lastLive = JSON.stringify(L.live); liveRev = L.rev; }
+    delete raw.liveRev;
+  }
   // antes de migrar a la versión nueva, una copia tal cual: si la migración fallara, los datos siguen ahí
   if (raw && versionOf(raw) < STATE_VERSION) await store.set(`state:v${versionOf(raw)}`, raw).catch(() => { /* sin espacio: se migra igual */ });
   S = normalize(raw);
   S.dbHistory = (S.dbHistory || []).slice(-DB_HISTORY_MAX); // los guardados antes del límite (A-17)
   readFailed = false;
 }
-/** Guarda el estado. Nunca rechaza: si falla (o si al abrir no se pudo leer lo guardado), lo avisa y devuelve false. */
+/**
+ * Guarda el estado. Nunca rechaza: si falla (o si al abrir no se pudo leer lo guardado), lo avisa y devuelve false.
+ * S.live va en su propia clave y solo se reescribe si cambió: lo grande (sitios, geometrías) no se copia en cada
+ * apunte. Las dos claves se guardan juntas y el estado lleva la marca (liveRev) de la suya, así que nunca se mezclan
+ * con las de otro perfil o de un guardado a medias.
+ */
 export function save() {
   return savingLock(async () => {
     if (otherWindow || lostWindow()) return false; // lo dice el aviso que tapa esta ventana
     if (readFailed) { saveFailed(new Error(t('store.readFail'))); return false; }
-    try { await store.set('state', S); return true; } catch (e) { saveFailed(e); return false; }
+    try {
+      const {live, ...rest} = S, L = JSON.stringify(live ?? {}), ops = [];
+      const rev = L === lastLive && liveRev ? liveRev : uid();
+      if (rev !== liveRev) ops.push([LIVE_KEY, {rev, live}]);
+      await store.batch([...ops, ['state', {...rest, liveRev: rev}]]);
+      lastLive = L; liveRev = rev;
+      return true;
+    } catch (e) { saveFailed(e); return false; }
   });
 }
 
