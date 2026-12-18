@@ -48,8 +48,9 @@ const MAP_INDEX = JSON.stringify({build: '20260101', generated: '2026-01-01', so
 const HITS = {resolve: 0, cdn: 0};
 // HF_INDEX.maps: otro índice de mapas (simular una versión nueva o un mapa que deja de publicarse)
 const HF_INDEX = {maps: null};
-// CDN_FAIL.after: cuántas lecturas más del mapa contesta la red de distribución antes de cortarse (descarga a medias)
-const CDN_FAIL = {after: Infinity};
+// CDN_FAIL: cuántas lecturas más de size bytes (los trozos de la descarga, no las teselas que lee el mapa) contesta la red
+// de distribución antes de cortarse (descarga a medias); DL: cuántas de esas pidió
+const CDN_FAIL = {after: Infinity, size: 0}, DL_HITS = {n: 0};
 const hf = createServer((req, res) => {
   const cors = {'Access-Control-Allow-Origin': '*'}, path = new URL(req.url, 'http://x').pathname;
   let m;
@@ -57,7 +58,7 @@ const hf = createServer((req, res) => {
   if (path === '/relieve/resolve/main/index.json') return send(req, res, Buffer.from(SHADE_INDEX), 'application/json', cors);
   if ((m = /^\/relieve\/resolve\/main\/(.+)\.pmtiles$/.exec(path)) && SHADE[m[1]]) return send(req, res, SHADE[m[1]], 'application/octet-stream', cors);
   if ((m = /^\/resolve\/main\/(.+)\.pmtiles$/.exec(path)) && MAPS[m[1]]) { HITS.resolve++; res.writeHead(302, {...cors, Location: `/cdn/${m[1]}.pmtiles?firma=1`}); return res.end(); }
-  if ((m = /^\/cdn\/(.+)\.pmtiles$/.exec(path)) && MAPS[m[1]]) { HITS.cdn++; if (CDN_FAIL.after-- <= 0) { res.writeHead(503, cors); return res.end(); } return send(req, res, MAPS[m[1]], 'application/octet-stream', cors); }
+  if ((m = /^\/cdn\/(.+)\.pmtiles$/.exec(path)) && MAPS[m[1]]) { HITS.cdn++; const rg = /bytes=(\d+)-(\d+)/.exec(req.headers.range || ''); if (rg && CDN_FAIL.size && (+rg[2] - +rg[1] + 1 === CDN_FAIL.size || +rg[1] > 0 && +rg[1] % CDN_FAIL.size === 0)) { /* un trozo (el último, más corto) */ DL_HITS.n++; if (CDN_FAIL.after-- <= 0) { res.writeHead(503, cors); return res.end(); } } return send(req, res, MAPS[m[1]], 'application/octet-stream', cors); }
   res.writeHead(404, cors); res.end();
 }).listen(0);
 const HF0 = `http://127.0.0.1:${hf.address().port}/`;
@@ -503,9 +504,9 @@ try {
     assert.match(dl.suggestedFilename(), /\.ics$/);
     const txt = await readFile(await dl.path(), 'utf8');
     assert.match(txt, /^BEGIN:VCALENDAR\r\n/);
-    assert.match(txt, /UID:doc-e2e@xeito-overland/);
+    assert.match(txt, /UID:[\w-]*-doc-e2e@xeito-overland/);
     assert.match(txt, /DTSTART:20990630T090000/);
-    assert.match(txt, /UID:ret@xeito-overland[\s\S]*DTSTART:20990112T183000/);
+    assert.match(txt, /UID:[\w-]*-ret@xeito-overland[\s\S]*DTSTART:20990112T183000/);
     assert.match(txt, /BEGIN:VALARM/);
     assert.match(await page.textContent('#toast'), /recordatorios/);
     await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.docs = null; S.ret = {}; });
@@ -792,18 +793,20 @@ try {
     await go('panel'); await go('mapa');
     await page.waitForSelector('[data-act=mapGet][data-set=maps][data-c=MA-N]', {timeout: 10000});
     try {
-      CDN_FAIL.after = 2;
+      CDN_FAIL.size = Math.ceil(MAPS['MA-N'].length / 4); CDN_FAIL.after = 2;
       await page.click('[data-act=mapGet][data-set=maps][data-c=MA-N]');
       await page.waitForFunction(() => /No se pudo|HTTP 503/.test(document.querySelector('#toast').textContent), null, {timeout: 30000});
       await page.waitForFunction(() => /Seguir descarga/.test(document.querySelector('[data-act=mapGet][data-set=maps][data-c=MA-N]')?.textContent || ''), null, {timeout: 10000});
-      CDN_FAIL.after = Infinity; const before = HITS.cdn;
+      assert.match(await page.textContent('#ownmaps li.mz:has([data-c=MA-N])'), /Descartar lo bajado/, 'una descarga a medias se puede descartar'); // i18n: no
+      CDN_FAIL.after = Infinity; const before = DL_HITS.n;
       await page.click('[data-act=mapGet][data-set=maps][data-c=MA-N]');
-      await page.waitForSelector('[data-act=mapDel][data-c=MA-N]', {timeout: 30000});
-      assert.equal(HITS.cdn - before, 2, 'solo pide los 2 trozos que faltaban'); // i18n: no
+      // terminada: sin «Seguir descarga» ni «Descartar lo bajado», con «Quitar»
+      await page.waitForFunction(() => !document.querySelector('[data-act=mapGet][data-set=maps][data-c=MA-N]') && document.querySelector('[data-act=mapDel][data-set=maps][data-c=MA-N]'), null, {timeout: 30000});
+      assert.equal(DL_HITS.n - before, 2, `solo pide los 2 trozos que faltaban (pidió ${DL_HITS.n - before}, tamaño ${MAPS['MA-N'].length})`); // i18n: no
       const ok = await page.evaluate(async n => { const c = await caches.open('xeito-maps-v1'); const keys = (await c.keys()).map(k => k.url); const f = keys.find(u => u.endsWith('/MA-N.pmtiles'));
         return {size: f ? (await (await c.match(f)).blob()).size : 0, parts: keys.filter(u => /\.part\d+$/.test(u)).length}; }, MAPS['MA-N'].length);
       assert.deepEqual(ok, {size: MAPS['MA-N'].length, parts: 0});
-    } finally { CDN_FAIL.after = Infinity; await page.evaluate(async () => { (await import('./js/basemap.js')).DL.part = 8 * 2 ** 20; }); }
+    } finally { CDN_FAIL.after = Infinity; CDN_FAIL.size = 0; await page.evaluate(async () => { (await import('./js/basemap.js')).DL.part = 8 * 2 ** 20; }); }
   });
 
   await ok('relieve sin conexión: capa de sombreado sobre el fondo, se descarga por zona y se ve sin conexión', async () => {

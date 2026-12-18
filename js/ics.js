@@ -16,31 +16,62 @@ export const ICS_LEAD = {doc: 60, visa: 7, veh: 7, maint: 7};
 const pad = n => String(n).padStart(2, '0');
 /** AAAAMMDD de una fecha (Date o AAAA-MM-DD), en hora local. */
 const ymd = d => typeof d === 'string' ? d.slice(0, 10).replace(/-/g, '') : `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
-const addDays = (d, n) => new Date(d.getTime() + n * 864e5);
+
+/** Días que se avisa del límite de un visado o del vehículo aunque el plan salga antes: por si se alarga la estancia. */
+export const ICS_SLACK = 30;
+const dayN = d => Math.round(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 864e5);
+const fromN = n => { const d = new Date(n * 864e5); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); };
+
+/**
+ * Último día permitido en cada estancia de un país (cal: estancias del calendario de ese país, en orden). Sin ventana,
+ * cada estancia tiene sus max días desde la entrada; con ventana (p. ej. 90 en 180), cuentan los días de las estancias
+ * anteriores dentro de los win días (B-07); total = true (vehículo), cuentan todas las anteriores. Devuelve [Date|null]:
+ * null si en esa estancia ya no queda ningún día.
+ */
+export function lastDays(cal, max, {win = 0, total = false} = {}) {
+  const used = [];
+  return cal.map(x => {
+    const from = dayN(x.from);
+    let last = null;
+    for (let d = from; d < from + max; d++) {
+      const before = total ? used.length : win ? used.filter(u => d - u < win).length : 0;
+      if (before + d - from + 1 > max) break;
+      last = d;
+    }
+    for (let i = 0; i < x.n; i++) used.push(from + i);
+    return last == null ? null : fromN(last);
+  });
+}
 
 /**
  * Avisos de la ruta R (compute()): [{uid, start (AAAAMMDDTHHMMSS, hora local), title, desc, lead (días antes; 0 = solo
- * a la hora)}], ordenados por fecha. Solo los que aún no han pasado (now).
+ * a la hora)}], ordenados por fecha. Solo los que aún no han pasado (now). Los límites de visado y vehículo se avisan si
+ * caen durante la estancia o hasta ICS_SLACK días después. ids: {profile, scenario} para que cada viaje tenga los suyos
+ * (el calendario trata un mismo identificador como el mismo aviso y lo pone al día).
  */
-export function icsEvents(R, now = new Date()) {
-  const out = [], at = (d, time = ICS_HOUR) => `${ymd(d)}T${time}`;
+export function icsEvents(R, now = new Date(), ids = {}) {
+  const out = [], at = (d, time = ICS_HOUR) => `${ymd(d)}T${time}`, p = ids.profile || 'p', sc = `${p}-${ids.scenario || 's'}`;
   for (const d of S.docs || []) {
     if (!d.expires) continue;
     const who = d.who ? ` (${d.who})` : '';
-    out.push({uid: `doc-${d.id}`, start: at(d.expires), title: t('ics.doc', {doc: d.name + who}), desc: +d.margin ? t('ics.docMargin', {n: d.margin}) : '', lead: ICS_LEAD.doc});
+    out.push({uid: `${p}-doc-${d.id}`, start: at(d.expires), title: t('ics.doc', {doc: d.name + who}), desc: +d.margin ? t('ics.docMargin', {n: d.margin}) : '', lead: ICS_LEAD.doc});
   }
-  const nat = S.settings.nationality, seen = new Set();
-  R.cal.forEach((x, i) => {
-    const L = stayLimits(x.c, nat, R.days, [x], R.cal), c = cname(x.c);
-    // el día de salida (x.to) aún cuenta; el último día permitido es la entrada más vmax - 1
-    if (L.vmax) out.push({uid: `visa-${x.c}-${i}`, start: at(addDays(x.from, L.vmax - 1)), title: t('ics.visa', {c, n: L.vmax}), desc: L.win ? t('ics.window', {n: L.vmax, win: L.win}) : '', lead: ICS_LEAD.visa});
-    if (L.imax && !seen.has(x.c)) { seen.add(x.c); out.push({uid: `veh-${x.c}`, start: at(addDays(x.from, L.imax - 1)), title: t('ics.veh', {c, n: L.imax}), desc: '', lead: ICS_LEAD.veh}); }
-  });
-  if (S.ret?.due) out.push({uid: 'ret', start: S.ret.due.replace(/[-:]/g, '').slice(0, 13).padEnd(15, '0'), title: t('ics.ret'), desc: t('ics.retDesc'), lead: 0});
+  const nat = S.settings.nationality;
+  for (const c of [...new Set(R.cal.map(x => x.c))]) {
+    const stays = R.cal.filter(x => x.c === c), L = stayLimits(c, nat, R.days, stays, R.cal), name = cname(c);
+    const near = (last, x) => last && dayN(last) <= dayN(x.to) - 1 + ICS_SLACK;
+    if (L.vmax) lastDays(stays, L.vmax, {win: L.win}).forEach((last, k) => near(last, stays[k]) && out.push({uid: `${sc}-visa-${c}-${k + 1}`, start: at(last),
+      title: t('ics.visa', {c: name, n: L.vmax}), desc: L.win ? t('ics.window', {n: L.vmax, win: L.win}) : '', lead: ICS_LEAD.visa}));
+    if (L.imax) {
+      const ls = lastDays(stays, L.imax, {total: true}), last = ls.find((d, j) => near(d, stays[j]));
+      if (last) out.push({uid: `${sc}-veh-${c}`, start: at(last), title: t('ics.veh', {c: name, n: L.imax}), desc: '', lead: ICS_LEAD.veh});
+    }
+  }
+  if (S.ret?.due) out.push({uid: `${p}-ret`, start: S.ret.due.replace(/[-:]/g, '').slice(0, 13).padEnd(15, '0'), title: t('ics.ret'), desc: t('ics.retDesc'), lead: 0});
   const V = S.vehicle;
   if (V.maint?.tasks?.length && V.maint.odo != null) {
     for (const x of tripDue(V.maint, R.legs, S.settings.start, R.cal.at(-1)?.to)) {
-      if (x.atKm == null && x.s.due) out.push({uid: `maint-${String(x.t.id || x.t.name).replace(/[^\w-]+/g, '_')}`, start: at(x.s.due), title: t('ics.maint', {task: x.t.name.split(':')[0]}), desc: '', lead: ICS_LEAD.maint});
+      if (x.atKm == null && x.s.due) out.push({uid: `${p}-maint-${String(x.t.id || x.t.name).replace(/[^\w-]+/g, '_')}`, start: at(x.s.due), title: t('ics.maint', {task: x.t.name.split(':')[0]}), desc: '', lead: ICS_LEAD.maint});
     }
   }
   const today = at(now, '000000');

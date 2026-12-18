@@ -8,6 +8,7 @@ import {HOT, VERY_HOT, COLD, VERY_MUGGY, muggy, stationFor, monthRisks, riskLeve
 import {link, rel} from '../components.js';
 import {fmt, fdate, month, days, today, download, toast, APP_NAME} from '../util.js';
 import {icsEvents, toIcs} from '../ics.js';
+import {activeProfile} from '../profiles.js';
 import {on, commit} from '../events.js';
 
 /** «v en ago» cuando la estancia toca varios meses y el dato es de uno de ellos; si no, v. */
@@ -50,7 +51,7 @@ function bestTime(R) {
 }
 
 on('click', 'icsGet', () => {
-  const ev = icsEvents(compute(scn()));
+  const ev = icsEvents(compute(scn()), new Date(), {profile: activeProfile()?.id, scenario: scn().id});
   if (!ev.length) return toast(t('cal.icsNone'));
   download(`${APP_NAME.toLowerCase().replace(/\s+/g, '-')}-${today()}.ics`, toIcs(ev), 'text/calendar');
   toast(t('cal.icsDone', {n: ev.length}));

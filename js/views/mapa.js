@@ -284,14 +284,14 @@ async function orphanMaps() {
   const out = [];
   for (const set of ['maps', 'relief']) {
     const I = await mapIndex(set);
-    if (I) for (const c of await savedMaps(set)) if (!I.countries[c]) out.push([set, c]);
+    if (I) for (const c of [...await savedMaps(set), ...await partialMaps(set)]) if (!I.countries[c]) out.push([set, c]); // también descargas a medias
   }
   return out;
 }
 /** Fila de una zona del mapa detallado, con su relieve. */
 const mapRow = (c, m, mine, shaded, rel, stale) => zoneRow({name: shortName(m.name), where: m.name.match(/\((.*)\)/)?.[1],
   info: html`${t('map.own.size', {mb: fmt(m.bytes / 1e6), z: m.maxzoom})}<span id="mp_${c}"></span>`,
-  btns: html`${['maps', 'relief'].filter(s => stale[s].includes(c)).map(s => updButton(s, c, s === 'maps' ? m : rel.countries[c]))}${setButton('maps', c, mine.includes(c), mine.includes(c) ? t('map.own.remove') : stale.partial.includes(c) ? t('map.own.resume') : t('map.own.get'))}${rel?.countries[c] ? setButton('relief', c, shaded.includes(c),
+  btns: html`${['maps', 'relief'].filter(s => stale[s].includes(c)).map(s => updButton(s, c, s === 'maps' ? m : rel.countries[c]))}${setButton('maps', c, mine.includes(c), mine.includes(c) ? t('map.own.remove') : stale.partial.includes(c) ? t('map.own.resume') : t('map.own.get'))}${stale.partial.includes(c) ? html`<button class="sm" data-act="mapDel" data-set="maps" data-c="${c}">${t('map.own.discard')}</button>` : ''}}${rel?.countries[c] ? setButton('relief', c, shaded.includes(c),
     shaded.includes(c) ? t('map.relief.remove') : t('map.relief.get', {mb: fmt(rel.countries[c].bytes / 1e6, 1)})) : ''}`});
 
 /** Lo que falta por descargar de tu ruta en el mapa detallado (mapa y relieve de cada zona). */
