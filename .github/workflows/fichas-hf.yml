@@ -1,0 +1,47 @@
+# Sube la descripción (README.md, la «dataset card») de los repositorios de datos de Hugging Face de los mapas y
+# del relieve, escrita por tools/hf_fichas.py con la lista real de países y zonas de tools/mapas.json. Así no se
+# queda vieja al añadir países. Solo sube el README: no toca los .pmtiles ni regenera nada (es cosa de mapas.yml
+# y relieve.yml). Necesita el secreto HF_TOKEN (el mismo de Mapas, con permiso de escritura).
+name: Fichas HF
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/mapas.json', 'tools/relieve.json', 'tools/hf_fichas.py', 'data/db.json', '.github/workflows/fichas-hf.yml']
+permissions:
+  contents: read
+concurrency: fichas-hf
+jobs:
+  fichas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Escribir y subir las descripciones
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          [ -n "$HF_TOKEN" ] || { echo "Falta el secreto HF_TOKEN (Settings › Secrets and variables › Actions)"; exit 1; }
+          python -m pip install --quiet huggingface_hub
+          python tools/hf_fichas.py --out fichas
+          python - <<'PY'
+          import json
+          from huggingface_hub import HfApi
+          api = HfApi()
+          for name, cfg in (('mapas', 'tools/mapas.json'), ('relieve', 'tools/relieve.json')):
+              repo = json.load(open(cfg))['repo']
+              path = f'fichas/{name}/README.md'
+              # sin cambios no se crea un commit vacío
+              try:
+                  old = open(api.hf_hub_download(repo, 'README.md', repo_type='dataset'), encoding='utf-8').read()
+              except Exception:
+                  old = None
+              if old == open(path, encoding='utf-8').read():
+                  print(repo + ': sin cambios'); continue
+              api.upload_file(path_or_fileobj=path, path_in_repo='README.md', repo_id=repo, repo_type='dataset',
+                              commit_message='Descripción con las zonas de tools/mapas.json')
+              print('Subida a https://huggingface.co/datasets/' + repo)
+          PY
