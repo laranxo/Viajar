@@ -119,7 +119,11 @@ export async function updateLegs(sc, onProgress, {retry = false, onWait} = {}) {
       if (old) old.relief = relief; else S.live.osrm[legKey(l)] = {...route, date: day, relief, ...avoid && {avoid}};
       if (!old) n++;
       onProgress?.(++k, todo.length);
-    } catch { /* tramo sin ruta (p. ej. pista) */ }
+    } catch (e) {
+      // cupo agotado o clave rechazada (ORS 429/403, OSRM 429): se para y se avisa, no se sigue tramo a tramo (B-21)
+      if (/ (429|403)$/.test(e.message)) { toast(t('ruta.quota', {error: e.message})); break; }
+      /* si no, tramo sin ruta (p. ej. pista) */
+    }
     await sleep(POLITE_DELAY);
   }
   return n;

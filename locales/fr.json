@@ -411,6 +411,7 @@
   "u.offline": "Hors ligne.",
   "u.computing": "Calcul en cours…",
   "ruta.legOf": "Étape {i} sur {total}",
+  "ruta.quota": "{error} : le service d’itinéraires a atteint sa limite d’utilisation ou refuse la clé. Arrêt ici ; réessayez plus tard (les tronçons déjà calculés sont gardés).",
   "ruta.reliefWait": "En attente du service d’altitudes, qui accepte peu de requêtes par minute ({s} s)…",
   "ruta.updated": {
     "one": "{n} étape mise à jour.",

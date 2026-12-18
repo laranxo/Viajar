@@ -411,6 +411,7 @@
   "u.offline": "Offline.",
   "u.computing": "Wird berechnet…",
   "ruta.legOf": "Abschnitt {i} von {total}",
+  "ruta.quota": "{error}: Der Routendienst hat sein Nutzungslimit erreicht oder nimmt den Schlüssel nicht an. Hier wird angehalten; versuche es später (bereits berechnete Abschnitte bleiben gespeichert).",
   "ruta.reliefWait": "Warte auf den Höhendienst, der nur wenige Anfragen pro Minute erlaubt ({s} s)…",
   "ruta.updated": {
     "one": "{n} Abschnitt aktualisiert.",

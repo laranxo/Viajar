@@ -411,6 +411,7 @@
   "u.offline": "Offline.",
   "u.computing": "Calculating…",
   "ruta.legOf": "Leg {i} of {total}",
+  "ruta.quota": "{error}: the routing service has reached its usage limit or does not accept the key. Stopping here; try later (legs already calculated are saved).",
   "ruta.reliefWait": "Waiting for the elevation service, which allows few requests per minute ({s} s)…",
   "ruta.updated": {
     "one": "{n} leg updated.",

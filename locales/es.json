@@ -411,6 +411,7 @@
   "u.offline": "Sin conexión.",
   "u.computing": "Calculando…",
   "ruta.legOf": "Tramo {i} de {total}",
+  "ruta.quota": "{error}: el servicio de rutas ha llegado a su límite de uso o no acepta la clave. Se para aquí; prueba más tarde (los tramos ya calculados quedan guardados).",
   "ruta.reliefWait": "Esperando al servicio de alturas, que admite pocas peticiones por minuto ({s} s)…",
   "ruta.updated": {
     "one": "{n} tramo actualizado.",

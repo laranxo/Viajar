@@ -411,6 +411,7 @@
   "u.offline": "Offline.",
   "u.computing": "Calcolo…",
   "ruta.legOf": "Tratta {i} di {total}",
+  "ruta.quota": "{error}: il servizio di percorsi ha raggiunto il limite d’uso o non accetta la chiave. Si ferma qui; riprova più tardi (i tratti già calcolati restano salvati).",
   "ruta.reliefWait": "In attesa del servizio delle altitudini, che accetta poche richieste al minuto ({s} s)…",
   "ruta.updated": {
     "one": "{n} tratta aggiornata.",
