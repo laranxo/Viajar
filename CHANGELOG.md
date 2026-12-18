@@ -8,7 +8,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.223.0 · 2026-12-18
+## 2.222.0 · 2026-12-18
 - 🚐 Modo conducción a tu medida: en Ajustes › «Modo conducción: datos» eliges qué datos salen y en qué orden (⚙ lo abre desde el propio modo). (PR 154)
 - Llegada con luz: hora estimada de llegada a la siguiente parada, horas de luz que quedan y aviso si llegas de noche, con la última parada a la que llegas con luz. (PR 154)
 - Litros que quedan (desde el último lleno o lo apuntado, con el consumo de cada terreno), autonomía, próxima gasolinera y la última a la que llegas sin tocar la reserva. (PR 154)
