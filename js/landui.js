@@ -5,7 +5,7 @@ import {t} from './i18n.js';
 import {hq} from './helpitems.js';
 import {S} from './model.js';
 import {LAND_RULES, LAND_SRC} from './land.js';
-import {updateLand} from './online.js';
+import {updateLand} from './osmnet.js';
 import {fdate, toast, here, esc} from './util.js';
 import {link} from './components.js';
 import {on, commit} from './events.js';

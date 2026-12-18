@@ -148,7 +148,7 @@ test('antigüedad del sitio: la fecha más reciente entre revisión y edición; 
 });
 
 test('Overpass: si un servidor falla (502) prueba el siguiente y la próxima vez empieza por el que contestó', async () => {
-  const {updateOsmShops} = await import('../js/online.js');
+  const {updateOsmShops} = await import('../js/osmnet.js');
   globalThis.location ??= {href: 'http://localhost/'}; // netlog anota el servidor de los fallos
   const keep = globalThis.fetch, hosts = [];
   globalThis.fetch = async url => {

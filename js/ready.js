@@ -13,7 +13,9 @@ import {savedLimits} from './limitsui.js';
 import {legKey} from './geo.js';
 import {hasEngine} from './vehicles.js';
 import {BACKUP_DAYS} from './backup.js';
-import {updateOsmSites, updateLimits, updateMeteo, updateFx} from './online.js';
+import {updateFx} from './online.js';
+import {updateOsmSites, updateLimits} from './osmnet.js';
+import {updateMeteo} from './weathernet.js';
 
 /** Días que vale el cambio de moneda guardado. */
 export const FX_DAYS = 7;

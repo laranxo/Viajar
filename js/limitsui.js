@@ -7,7 +7,7 @@ import {S, scn} from './model.js';
 import {legKey} from './geo.js';
 import {routeKey} from './sites.js';
 import {routeLimits, LIMITS_FORMAT} from './limits.js';
-import {updateLimits, limitsProgress} from './online.js';
+import {updateLimits, limitsProgress} from './osmnet.js';
 import {envelope} from './convoy.js';
 import {hasEngine} from './vehicles.js';
 import {fmt, fmtDec, fdate, toast} from './util.js';

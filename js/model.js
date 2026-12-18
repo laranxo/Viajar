@@ -152,12 +152,19 @@ export async function loadDB(network) {
   // La primera ficha de seguridad que llega cuenta como vista; desde ahí se avisa de cada cambio.
   for (const [c, x] of Object.entries((fresh || cached)?.safety || {})) S.safetySeen[c] ||= x.updated;
 }
+/** Cambios de datos que se guardan (Fuentes y datos enseña los últimos 60): sin límite, el estado crecía siempre (A-17). */
+const DB_HISTORY_MAX = 500;
+/** Apunta un cambio de un dato (versión nueva de la base o corrección tuya) y olvida los más antiguos de DB_HISTORY_MAX. */
+export function logDbChange(h) {
+  S.dbHistory.push(h);
+  if (S.dbHistory.length > DB_HISTORY_MAX) S.dbHistory.splice(0, S.dbHistory.length - DB_HISTORY_MAX);
+}
 /** No sobrescribir en silencio: guarda en el histórico los valores que cambian entre versiones. */
 function recordDbChanges(oldDb, newDb) {
   const old = Object.fromEntries(oldDb.data.map(x => [x.id, x]));
   newDb.data.forEach(x => {
     const o = old[x.id];
-    if (o && JSON.stringify(o.value) !== JSON.stringify(x.value)) S.dbHistory.push({id: x.id, date: today(), from: o.value, to: x.value, fromVersion: oldDb.meta.version, toVersion: newDb.meta.version});
+    if (o && JSON.stringify(o.value) !== JSON.stringify(x.value)) logDbChange({id: x.id, date: today(), from: o.value, to: x.value, fromVersion: oldDb.meta.version, toVersion: newDb.meta.version});
   });
 }
 /** Aplica sobre una copia de la base todo lo que el usuario ha editado o añadido; el original no se toca. */

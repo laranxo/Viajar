@@ -3,7 +3,7 @@ import {html, raw, th} from './html.js';
 import {S, scn} from './model.js';
 import {readIo, mergeIo, isIo} from './ioverlander.js';
 import {SITE_CATS, OPT_CATS, SITE_KM_OPTIONS, SITE_CORRIDOR, SITES_SOURCE, siteLimits, siteName, sitesByLeg, sitesAhead, routeKey, sitesKey, siteUrl, siteAge} from './sites.js';
-import {updateOsmSites, sitesProgress} from './online.js';
+import {updateOsmSites, sitesProgress} from './osmnet.js';
 import {addButton} from './stopsui.js';
 import {options, link, rel} from './components.js';
 import {on, commit, render} from './events.js';

@@ -2144,7 +2144,7 @@ try {
     const before = await page.evaluate(async () => { const M = await import('./js/model.js'), sc = M.scn(); const old = structuredClone(sc.legs);
       sc.legs = [{a: 'RAK', b: 'OZZ', terrain: 'montana', km: null, toll: null, ferryEur: null}]; delete M.S.live.osrm['RAK>OZZ']; delete M.S.live.osrm['OZZ>RAK']; return old; });
     // las descargas de alturas de las pruebas anteriores (sin red) cuentan para el límite por minuto: aquí no se espera
-    await page.evaluate(async () => { (await import('./js/online.js')).ELEVATION_LIMIT.perMin = 1e6; });
+    await page.evaluate(async () => { (await import('./js/elevnet.js')).ELEVATION_LIMIT.perMin = 1e6; });
     await go('ruta');
     assert.match(await page.textContent('main'), /Aún no hay perfil de altura/);
     // el botón va encima de las paradas, con la cuenta, para no tener que bajar al final con muchas
@@ -2178,7 +2178,7 @@ try {
         const u = new Uint8Array(await (await c.convertToBlob({type: 'image/png'})).arrayBuffer()); let s = ''; u.forEach(b => { s += String.fromCharCode(b); }); return btoa(s); });
       return r.fulfill({contentType: 'image/png', body: Buffer.from(b64, 'base64'), headers: {'Access-Control-Allow-Origin': '*'}});
     });
-    const res = await page.evaluate(async () => (await import('./js/online.js')).elevations([{lat: 12.5, lon: 40.1}, {lat: 12.501, lon: 40.1}]));
+    const res = await page.evaluate(async () => (await import('./js/elevnet.js')).elevations([{lat: 12.5, lon: 40.1}, {lat: 12.501, lon: 40.1}]));
     assert.deepEqual(res, {z: [700, 700], src: 'terrain'}); assert.equal(metered, 0);
     await page.unroute('https://api.open-meteo.com/v1/elevation**'); await page.unroute('https://s3.amazonaws.com/elevation-tiles-prod/**');
   });
