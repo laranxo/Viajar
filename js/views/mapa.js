@@ -27,7 +27,7 @@ import {fuelName} from '../vehicles.js';
 import {sitesOnRoute, siteFilters, siteRow, sitesStatus, sitePopup, mapSites, favList, isFav} from '../sitesui.js';
 import {$, esc, fmt, fdate, list, toast, download, shortName, geoUrl} from '../util.js';
 import {eur} from '../money.js';
-import {loadPrices, pricesAlong} from '../pumpprices.js';
+import {loadPrices, pricesAlong, PRICE_SRC} from '../pumpprices.js';
 import {loadMapLibs} from '../maplibs.js';
 
 // Fondos y capas van por identificador (es lo que se guarda en Ajustes); su nombre, en locales/: map.base.* y map.layer.*.
@@ -125,7 +125,7 @@ function buildLayers(L) {
   fuelPoints().forEach(p => stations.addLayer(dot(L, p.lat, p.lon, p.diesel === 'sí' ? COLORS.refuel : '#8a8577', 5) // i18n: no (dato de la base)
     .bindPopup(html`<b>⛽ ${p.name}</b><br>${t('map.diesel', {v: p.diesel})}${p.approx ? ' · ' + t('map.approx') : ''}<br>${p.notes}<br><span class="small">${p.source_name} (${p.consulted})</span>`.toString())));
   pricesAlong(R.legs, S.vehicle.fuel).forEach(p => pumps.addLayer(dot(L, p.lat, p.lon, COLORS.refuel, 4) // precio por gasolinera (D-11)
-    .bindTooltip(esc(t('map.priceTip', {name: p.name, v: eur(p.eur, 3), date: fdate(p.date)})))));
+    .bindTooltip(esc(t('map.priceTip', {name: p.name, v: eur(p.eur, 3), date: fdate(p.date)}) + ' · ' + (PRICE_SRC[p.src]?.name || '')))));
   const sc = scn();
   R.legs.forEach(r => {
     const o = cachedRoute(r.l), ferry = r.l.terrain === 'ferry', line = o?.geom ? toLatLng(o.geom) : [[r.A.lat, r.A.lon], [r.B.lat, r.B.lon]];

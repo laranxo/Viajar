@@ -2,9 +2,11 @@
 // cerca de un repostaje y las de la ruta.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import './fakeidb.mjs'; // los precios solo se guardan con IndexedDB
 import {fresh} from './helpers.mjs';
 import {S, place} from '../js/model.js';
-import {updatePrices, loadPrices, pricesOf, cheapestNear, pricesAlong, PRICES_URL, PRICE_COUNTRIES} from '../js/pumpprices.js';
+import {updatePrices, loadPrices, pricesOf, cheapestNear, pricesAlong, priceSources, PRICES_URL, PRICE_COUNTRIES, PRICE_SRC} from '../js/pumpprices.js';
+import {data} from './fakeidb.mjs';
 
 globalThis.location ??= {href: 'http://localhost/'}; // net() anota el servidor de los fallos con location
 const FILE = {date: '2026-12-18', src: 'miteco_eess', s: [
@@ -34,6 +36,15 @@ test('solo baja los países de la ruta que tienen precio oficial, una vez al dí
   const again = await withFetch(async () => { assert.equal(await updatePrices(['ES']), 0); });
   assert.equal(again.length, 0, 'el mismo día no se vuelve a bajar');
   assert.equal(await loadPrices(['ES']), false, 'ya leído: no hace falta repintar');
+  assert.deepEqual(priceSources(['ES', 'MA']), [PRICE_SRC.miteco_eess], 'la fuente oficial, para citarla');
+  // restaurada una copia del mismo día en otro móvil: la marca dice «hoy», pero aquí no está guardado → se baja
+  data.delete('prices:FR'); S.live.pumpPrices.FR = S.live.pumpPrices.ES;
+  const fr = await withFetch(async () => { assert.equal(await updatePrices(['FR']), 1); }, {...FILE, src: 'prix_carb'});
+  assert.equal(fr.length, 1);
+  // sin IndexedDB no se guardan miles de puntos en el localStorage del viaje
+  const idb = globalThis.indexedDB; delete globalThis.indexedDB;
+  try { assert.equal(await withFetch(async () => { assert.equal(await updatePrices(['IT']), 0); }).then(c => c.length), 0); }
+  finally { globalThis.indexedDB = idb; }
 });
 
 test('la más barata cerca de un repostaje, para el combustible del vehículo', async () => {
@@ -53,5 +64,8 @@ test('las de la ruta: a menos de 3 km del tramo', () => {
     [mid.lat, mid.lon + 0.01, null, 1.4, 'Solo gasolina', '2026-12-18']);
   assert.deepEqual(pricesAlong([{A, B, l}], 'gasoleo').map(p => p.name), ['En la ruta']);
   assert.deepEqual(pricesAlong([{A, B, l}], 'gasolina').map(p => p.name), ['Solo gasolina']);
+  // un tramo que cruza la frontera mira los dos países
+  const fr = pricesOf('FR'); fr.s.push([mid.lat, mid.lon - 0.01, 1.2, null, 'Francesa en la ruta', '2026-12-18']);
+  assert.deepEqual(pricesAlong([{A, B: {...B, country: 'FR'}, l}], 'gasoleo').map(p => p.name).sort(), ['En la ruta', 'Francesa en la ruta']);
   assert.equal(pricesAlong([{A: {...A, country: 'MA'}, B: {...B, country: 'MA'}, l}], 'gasoleo').length, 0, 'sin precio oficial en el país');
 });

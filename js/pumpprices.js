@@ -30,18 +30,22 @@ const clean = j => Array.isArray(j?.s) ? {date: String(j.date || '').slice(0, 10
 /** Precios guardados de un país ya leídos ({date, src, s}), o undefined si aún no se han leído del móvil. */
 export const pricesOf = c => mem[c];
 
-/** Lee del móvil los precios de los países que falten. Devuelve true si ha leído alguno nuevo (para repintar). */
+/** Lee del móvil los precios de los países que falten (también si otra pestaña los bajó). true si ha leído alguno (para repintar). */
 export async function loadPrices(countries) {
-  const todo = [...new Set(countries)].filter(c => PRICE_COUNTRIES.includes(c) && !(c in mem));
+  const todo = [...new Set(countries)].filter(c => PRICE_COUNTRIES.includes(c) && !mem[c]);
   await Promise.all(todo.map(async c => { mem[c] = await store.get(KEY(c)).catch(() => null) ?? null; }));
   return todo.some(c => mem[c]);
 }
 
 /** Baja los precios de los países de la ruta que los tengan (uno por país y día). Devuelve cuántos países bajó. */
 export async function updatePrices(countries) {
+  // miles de puntos por país: sin IndexedDB llenarían el localStorage y no se podría guardar el viaje
+  if (!await store.native()) return 0;
+  const todo = [...new Set(countries)].filter(c => PRICE_COUNTRIES.includes(c));
+  await loadPrices(todo);
   let n = 0;
-  for (const c of [...new Set(countries)].filter(c => PRICE_COUNTRIES.includes(c))) {
-    if (S.live.pumpPrices?.[c] === today()) continue;
+  for (const c of todo) {
+    if (S.live.pumpPrices?.[c] === today() && mem[c]) continue; // ya bajado hoy y guardado en este móvil
     try {
       const r = await net('prices', `${PRICES_URL}${c}.json`);
       const j = r.ok ? clean(await r.json()) : null;
@@ -52,6 +56,9 @@ export async function updatePrices(countries) {
   }
   return n;
 }
+
+/** Fuentes de los precios guardados de esos países, para citarlas (las licencias lo piden). */
+export const priceSources = countries => [...new Set(countries.map(c => pricesOf(c)?.src).filter(Boolean))].map(k => PRICE_SRC[k]);
 
 /** Índice del precio en cada fila para el combustible del vehículo. */
 const col = fuel => fuel === 'gasolina' ? 3 : 2;
@@ -72,12 +79,13 @@ export function cheapestNear(data, at, fuel, km = NEAR_KM) {
 export function pricesAlong(legs, fuel, km = 3) {
   const i = col(fuel), out = [];
   for (const r of legs) {
-    const data = pricesOf(r.A.country) || pricesOf(r.B.country);
-    if (!data) continue;
+    // un tramo que cruza la frontera pasa por los dos países
+    const data = [...new Set([r.A.country, r.B.country])].map(pricesOf).filter(Boolean);
+    if (!data.length) continue;
     const pad = 0.05 + km / 111, lat = [r.A.lat, r.B.lat], lon = [r.A.lon, r.B.lon];
-    const box = data.s.filter(x => x[i] != null && x[0] > Math.min(...lat) - pad - 1 && x[0] < Math.max(...lat) + pad + 1 &&
+    const box = data.flatMap(d => d.s.map(x => [...x, d.src])).filter(x => x[i] != null && x[0] > Math.min(...lat) - pad - 1 && x[0] < Math.max(...lat) + pad + 1 &&
       x[1] > Math.min(...lon) - pad - 1 && x[1] < Math.max(...lon) + pad + 1);
-    pointsAlongLeg(r.l, box.map(x => ({lat: x[0], lon: x[1], x})), km).forEach(({p}) => out.push({lat: p.lat, lon: p.lon, name: p.x[4], eur: p.x[i], date: p.x[5], src: data.src}));
+    pointsAlongLeg(r.l, box.map(x => ({lat: x[0], lon: x[1], x})), km).forEach(({p}) => out.push({lat: p.lat, lon: p.lon, name: p.x[4], eur: p.x[i], date: p.x[5], src: p.x[6]}));
   }
   return out;
 }

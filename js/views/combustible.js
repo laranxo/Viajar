@@ -10,7 +10,7 @@ import {compute, MIN_REFUEL_L} from '../calc.js';
 import {hasEngine} from '../vehicles.js';
 import {kpi, badge, link, sourcesTable} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {pricesOf, loadPrices, cheapestNear} from '../pumpprices.js';
+import {pricesOf, loadPrices, cheapestNear, priceSources} from '../pumpprices.js';
 import {fmt, fdate, sum, toast, days} from '../util.js';
 import {eur, two} from '../money.js';
 
@@ -18,6 +18,12 @@ import {eur, two} from '../money.js';
 function nearLine(x, V) {
   const n = cheapestNear(pricesOf(x.country), x.place, V.fuel);
   return n ? html`<br><span class="small">${t('fuel.near', {km: fmt(n.km), name: n.name, v: eur(n.eur, 3), date: fdate(n.date)})}</span>` : '';
+}
+
+/** Nota del precio por gasolinera con sus fuentes oficiales (cada licencia pide citarla), si hay alguno guardado. */
+function pricesNote(countries) {
+  const src = priceSources(countries);
+  return src.length ? html`<div class="small muted note">${t('fuel.prices.note')} ${src.map((s, i) => html`${i ? ' · ' : ''}${link(s.url, s.name)}`)}</div>` : '';
 }
 
 /** Lee del móvil los precios por gasolinera de los países donde se reposta y repinta si había alguno. */
@@ -54,7 +60,7 @@ export function view() {
   <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.th.where')}</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('fuel.th.price')}</th><th class="n">${t('fuel.th.cost')}</th><th>${t('fuel.th.datum')}</th></tr></thead><tbody>
   ${R.refuels.map(x => html`<tr><td>${x.place.name} (${cname(x.country)})${nearLine(x, V)}</td><td class="n">${fmt(x.liters)}</td><td class="n">${x.local != null ? two(x.local, x.cur, 2, x.country) : eur(x.eurL, 3)}</td><td class="n">${eur(x.eur, 0, x.country)}</td><td>${badge(x.flag)}</td></tr>`)}
   </tbody></table></div>
-  ${R.refuels.some(x => pricesOf(x.country) !== undefined) ? html`<div class="small muted note">${t('fuel.prices.note')}</div>` : ''}
+  ${pricesNote(refuelCountries)}
   ${fuelAlong(R, V)}
   ${convoyBlock(R)}
   <h2>${t('j.byCountry')} ${hq('combustible.paises')}</h2>

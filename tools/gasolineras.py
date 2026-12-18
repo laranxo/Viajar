@@ -17,6 +17,7 @@ por consulta: no se incluyen.
 import argparse, csv, io, json, os, sys, urllib.request, zipfile, datetime
 import xml.etree.ElementTree as ET
 
+MAX_AGE_DAYS = 14
 UA = {"User-Agent": "Mozilla/5.0 (compatible; xeito-overland-datos)"}
 ES_URL = "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
 FR_URL = "https://donnees.roulez-eco.fr/opendata/instantane"
@@ -119,7 +120,9 @@ def main():
     for c, fn, src in (("ES", spain, "miteco_eess"), ("FR", france, "prix_carb"), ("IT", italy, "mimit_carb")):
         try:
             date, rows = fn()
-            rows = [r for r in rows if r]
+            # precios sin actualizar en semanas (gasolineras cerradas o que dejaron de informar) no cuentan
+            old = (datetime.date.fromisoformat(date) - datetime.timedelta(days=MAX_AGE_DAYS)).isoformat()
+            rows = [r for r in rows if r and r[5] >= old]
             if len(rows) < 1000:
                 raise ValueError(f"solo {len(rows)} gasolineras")
         except Exception as e:  # un país que falla no impide los demás; su archivo anterior sigue publicado
