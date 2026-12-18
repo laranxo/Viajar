@@ -33,9 +33,11 @@ function terrainTile(x, y) {
  * tiempo en ruta, que sale del mismo sitio, se quedaba en «429». OpenTopoData no vale: no manda CORS y el navegador la bloquea.
  * get(puntos) devuelve una altura por punto o lanza un error (con status si es HTTP).
  */
+/** Consulta de alturas de Open-Meteo para los puntos [{lat, lon}] (también la usa el comprobador de conexiones). */
+export const meteoElevUrl = p => `https://api.open-meteo.com/v1/elevation?latitude=${p.map(x => x.lat).join(',')}&longitude=${p.map(x => x.lon).join(',')}`;
 const ELEVATION = [
   {src: 'terrain', get: p => Promise.all(p.map(async q => { const T = tileOf(q); return terrarium(await terrainTile(T.x, T.y), T.px, T.py); }))},
-  {src: 'open-meteo', paced: true, url: p => `https://api.open-meteo.com/v1/elevation?latitude=${p.map(x => x.lat).join(',')}&longitude=${p.map(x => x.lon).join(',')}`,
+  {src: 'open-meteo', paced: true, url: meteoElevUrl,
     async get(p) { const r = await net('relief', this.url(p)); if (!r.ok) throw httpError(r.status); return (await r.json()).elevation; }}
 ];
 /** Límite propio de puntos por minuto con Open-Meteo, y cuánto se deja descansar tras un 429 (las pruebas lo acortan). */

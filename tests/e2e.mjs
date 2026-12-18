@@ -1293,7 +1293,7 @@ try {
     failAfter = 1;
     await go('mapa');
     // lo que hace la actualización al abrir con conexión (updateAll), sin depender de cuándo acabe la que empezó otra prueba al volver la red
-    await page.evaluate(async () => { const [{updateOsmSites}, {scn}, {render}] = await Promise.all(['online', 'model', 'events'].map(m => import(`./js/${m}.js`))); updateOsmSites(scn()).then(render); });
+    await page.evaluate(async () => { const [{updateOsmSites}, {scn}, {render}] = await Promise.all(['osmnet', 'model', 'events'].map(m => import(`./js/${m}.js`))); updateOsmSites(scn()).then(render); });
     assert.match(await page.textContent('main'), /Sitios útiles en la ruta/);
     await page.waitForSelector('[data-act=sitesGet]:has-text("Seguir descargando")', {timeout: 60000});
     assert.match(await page.textContent('main'), /Descarga a medias: 1 de \d+ partes \(OpenStreetMap: /);

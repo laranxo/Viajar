@@ -16,7 +16,7 @@ import {windUrl, dustUrl} from './meteo.js';
 import {ALERT_SRC, nwsUrl, ecccUrl, firesUrl} from './alerts.js';
 import {padusUrl} from './land.js';
 import {net, POLITE_DELAY, OSRM} from './net.js';
-import {elevations} from './elevnet.js';
+import {elevations, meteoElevUrl} from './elevnet.js';
 import {updateOsmFuel, updateOsmSites, overpass} from './osmnet.js';
 
 const FX_SOURCES = [ // i18n: no (nombres de los servicios)
@@ -242,7 +242,7 @@ export async function probeAll() {
     fuel: () => overpassProbe('fuel'), shops: () => overpassProbe('shops'), sites: () => overpassProbe('sites'), limits: () => overpassProbe('limits'), land: () => overpassProbe('land'),
     padus: () => net('padus', padusUrl({lat: 38.5, lon: -110.5})),
     meteo: () => net('meteo', windUrl([{lat: 35.78, lon: -5.81}])),
-    relief: () => net('relief', ELEVATION[0].url([{lat: 35.78, lon: -5.81}])),
+    relief: () => net('relief', meteoElevUrl([{lat: 35.78, lon: -5.81}])),
     reliefAlt: () => { const T = tileOf({lat: 35.78, lon: -5.81}); return net('reliefAlt', TERRAIN.url(TERRAIN.z, T.x, T.y)); },
     dust: () => net('dust', dustUrl([{lat: 35.78, lon: -5.81}])),
     alerts: () => net('alerts', nwsUrl({lat: 39.74, lon: -104.99})),
