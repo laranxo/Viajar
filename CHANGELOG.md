@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.225.0 · 2026-12-18
+- ⚡ La app abre antes: las librerías del mapa (unos 300 KB) y las pantallas que no son de cada día (Mapa, Diario, Papeles, Países, Ayuda…) se cargan la primera vez que las abres; sin conexión también, porque siguen guardadas en el móvil. (PR 156)
+- Guardar es más ligero con viajes largos: lo que llega de la red (sitios, rutas, la traza) va aparte y solo se reescribe cuando cambia, no con cada apunte. (PR 156)
+- Si una pantalla no se puede cargar, lo dice y te devuelve al Panel. «Descargar mis datos» del aviso de arranque incluye también lo que llegó de la red. (PR 156)
+
 ## 2.224.0 · 2026-12-18
 - 🎒 Equipo obligatorio por país en Equipaje (Papeles): chaleco, triángulos, botiquín, extintor (más de 3,5 t en España) o bombillas se añaden solos según los países de tu ruta, con «obligatorio en FR, ES», la fuente oficial de cada país (Comisión Europea) con su fecha y lo de invierno; donde no hay fuente oficial, lo dice. (PR 155)
 - 💸 Gastos repartidos con peso por persona (una familia de 3 y una pareja: 3 y 2), «✓ Hecho» para apuntar una transferencia ya pagada y «📤 Compartir resumen» por WhatsApp o correo. (PR 155)
