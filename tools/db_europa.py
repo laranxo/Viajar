@@ -381,7 +381,8 @@ def add(g):
         {"id": "S_AL_INV", "name": "Invierno en las montañas de Albania", "months": [11, 12, 1, 2, 3], "countries": ["AL"], "max_lat": None, "region": "", "level": "warn",
          "text": "Albania en invierno: la carretera de Theth suele estar cortada a vehículos normales de mediados de noviembre a finales de marzo, la de Valbona pide 4×4 "
                  "y el ferri del lago Koman baja a 3-4 días por semana. El puerto de Llogara cierra de 1 a 7 días con nieve entre diciembre y febrero: "
-                 "el túnel de Llogara (de peaje) lo evita. Deja uno o dos días de margen y pregunta en el alojamiento si abre.",
+                 "el túnel de Llogara (de peaje) lo evita. La subida a Dardha y la carretera de Korçë a Përmet por Ersekë (a unos 1.000 m) pueden pedir cadenas: "
+                 "con nieve, ve por Pogradec, Elbasan y Berat. Deja uno o dos días de margen y pregunta en el alojamiento si abre.",
          "source": "as_al_inv", "source_name": SRC["as_al_inv"][0], "url": SRC["as_al_inv"][1], "consulted": "2026-12-18", "source_type": "E", "status": "estimado"},
         {"id": "S_HR_BURA", "name": "Bura en la costa de Croacia", "months": [11, 12, 1, 2, 3], "countries": ["HR"], "max_lat": None, "region": "", "level": "warn",
          "text": "Bura (viento fuerte del nordeste, sobre todo en invierno): HAK cierra tramos de la autopista A1 (Sveti Rok–Posedarje), de la Jadranska magistrala (D8) "
