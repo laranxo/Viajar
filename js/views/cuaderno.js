@@ -96,7 +96,7 @@ export function view() {
   <h2>${t('nav.tab.papeles')} ${hq('cuaderno.papeles')}</h2>
   ${papers(R.cal.at(-1)?.to)}
   ${sourcesTable(R, null, 'cuaderno.fuentes')}
-  <div class="small muted">${tmd('app.notice')}</div>
+  <div class="small muted note">${tmd('app.notice')}</div>
   <p class="small muted">${t('cdn.foot', {app: t('app.name'), date: fdate(new Date(), 'num'), url: globalThis.location ? location.origin + location.pathname : ''})}</p>
   </div>`;
 }

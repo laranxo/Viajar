@@ -54,7 +54,7 @@ test('hq() pinta un botón accesible y falla con una clave sin texto', () => {
 // Textos largos en viñetas, no en párrafos largos (pedido por Manu 2026-12-18)
 test('md() pinta párrafos, viñetas, listas numeradas y negritas, y lo escapa todo', () => {
   assert.equal(String(md('Entrada:\n- uno **dos**\n- <b>tres</b>\n\n1. a\n2. b\n\nFin.')),
-    '<p>Entrada:</p><ul class="md"><li>uno <b>dos</b></li><li>&lt;b&gt;tres&lt;/b&gt;</li></ul><ol class="md"><li>a</li><li>b</li></ol><p>Fin.</p>');
+    '<p>Entrada:</p>\n<ul class="md"><li>uno <b>dos</b></li>\n<li>&lt;b&gt;tres&lt;/b&gt;</li></ul>\n<ol class="md"><li>a</li>\n<li>b</li></ol>\n<p>Fin.</p>');
   assert.equal(String(md('Una frase. Otra.')), '<p>Una frase. Otra.</p>');
   assert.ok(hasList('a\n- b') && !hasList('a - b'));
 });
@@ -62,7 +62,7 @@ test('md() pinta párrafos, viñetas, listas numeradas y negritas, y lo escapa t
 test('«Cómo se usa:» va delante de su texto o encima de su lista', () => {
   const one = String(itemBody({what: 'Qué es.', use: 'Toca aquí.'})), many = String(itemBody({what: 'Qué es.', use: '- Uno.\n- Dos.'}));
   assert.match(one, /<p><b>[^<]+<\/b> Toca aquí\.<\/p>/);
-  assert.match(many, /<p><b>[^<]+<\/b><\/p><ul class="md"><li>Uno\.<\/li><li>Dos\.<\/li><\/ul>/);
+  assert.match(many, /<p><b>[^<]+<\/b><\/p>\n<ul class="md"><li>Uno\.<\/li>\n<li>Dos\.<\/li><\/ul>/);
 });
 
 test('las frases se parten bien (abreviaturas, comillas y paréntesis no cortan)', () => {

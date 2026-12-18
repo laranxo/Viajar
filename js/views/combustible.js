@@ -36,9 +36,9 @@ export function view() {
     ${kpi(eur(f.opt), t('fuel.k.opt', {n: f.stopsOpt, l: fmt(f.endOpt)}))}
     ${kpi(eur(f.base), t('fuel.k.base', {n: f.stopsBase, l: fmt(f.endBase)}))}
   </div>
-  <div class="small muted">${tmd('fuel.saving.note', {cap: fmt(R.cap), price: fmt(f.lastPrice, 3), l: fmt(R.fuel0)})}</div>
+  <div class="small muted note">${tmd('fuel.saving.note', {cap: fmt(R.cap), price: fmt(f.lastPrice, 3), l: fmt(R.fuel0)})}</div>
   <h2>${t('fuel.sim')} ${hq('combustible.repostajes')}</h2>
-  <div class="small muted">${tmd('fuel.sim.note', {min: MIN_REFUEL_L})}</div>
+  <div class="small muted note">${tmd('fuel.sim.note', {min: MIN_REFUEL_L})}</div>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.th.where')}</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('fuel.th.price')}</th><th class="n">${t('fuel.th.cost')}</th><th>${t('fuel.th.datum')}</th></tr></thead><tbody>
   ${R.refuels.map(x => html`<tr><td>${x.place.name} (${cname(x.country)})</td><td class="n">${fmt(x.liters)}</td><td class="n">${x.local != null ? two(x.local, x.cur, 2, x.country) : eur(x.eurL, 3)}</td><td class="n">${eur(x.eur, 0, x.country)}</td><td>${badge(x.flag)}</td></tr>`)}
   </tbody></table></div>
@@ -123,7 +123,7 @@ function fuelAlong(R, V) {
   if (!extra.length && !long.length && !along.some(x => x.scarce)) return '';
   return html`<h2>${t('fuel.where')} ${hq('combustible.donde')}</h2>
   ${max ? html`<div class="kpis">${kpi(fmt(max.km) + ' km', t('fuel.where.max', {from: max.from, to: max.to}))}${kpi(fmt(max.liters) + ' l', t('fuel.where.need', {l: fmt(usable)}))}</div>` : ''}
-  <div class="small muted">${tmd('fuel.where.note')}</div>
+  <div class="small muted note">${tmd('fuel.where.note')}</div>
   ${long.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.th.long')}</th><th class="n">km</th><th class="n">${t('j.x.liters')}</th></tr></thead><tbody>
     ${long.map(g => html`<tr><td>${g.from} → ${g.to}</td><td class="n">${fmt(g.km)}</td><td class="n ${g.l > usable ? 'bad' : ''}">${fmt(g.l)}</td></tr>`)}</tbody></table></div>` : ''}
   ${extra.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.th.station')}</th><th class="n">km</th><th>${t('fuel.sup.state')}</th><th>${t('fuel.th.src')}</th></tr></thead><tbody>

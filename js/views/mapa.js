@@ -76,13 +76,13 @@ export function view() {
     <p class="small">${t('map.zones.note', {layer: layerName('zones')})}</p>
     ${actionBar('', html`<button class="pri" data-act="zonesRoute">${t('map.zones.route')}</button>`)}
     <ul class="stops dl" id="zones"><li class="muted">${t('map.zones.loading')}</li></ul>
-    <div class="small muted">${tmd('map.zones.osmand')}</div>
+    <div class="small muted note">${tmd('map.zones.osmand')}</div>
   </div>
   <h2>${t('map.gpx')} ${hq('mapa.gpx')}</h2>
   <div class="card">
     <div class="row"><button data-act="tripExport" data-k="gpx">${t('map.gpx.scenario')}</button><button data-act="tripExport" data-k="kml">${t('map.kml.scenario')}</button>
       <label class="btn" for="gpxIn">${t('map.gpx.import')}</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden></div>
-    <div class="small muted">${tmd('map.gpx.note')}</div>
+    <div class="small muted note">${tmd('map.gpx.note')}</div>
     ${S.layers.length ? html`<p class="small">${t('map.imported')} ${S.layers.map((l, i) => html`${l.name} (${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}) <button class="sm" data-act="layerStops" data-i="${i}">${t('map.gpx.toStops')}</button> <button class="sm" data-act="layerDel" data-i="${i}" aria-label="${t('map.layerDel')}">✕</button> `)}</p>` : ''}
   </div>`, 'map')}`;
 }
@@ -100,7 +100,7 @@ function sitesCard() {
     ${favList()}
     ${n ? R.legs.map((r, k) => byLeg[k].length ? html`<details><summary>${r.A.name} → ${r.B.name} <span class="small muted">· ${byLeg[k].length}</span></summary>
       <ul class="stops dl">${byLeg[k].map(x => siteRow(x, x.along))}</ul></details>` : '') : ''}
-    <div class="small muted">${tmd('map.sites.note', {layer: layerName(SITES_LAYER)})}</div>
+    <div class="small muted note">${tmd('map.sites.note', {layer: layerName(SITES_LAYER)})}</div>
   </div>`;
 }
 

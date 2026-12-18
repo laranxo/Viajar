@@ -31,7 +31,7 @@ function blocks(s) {
   for (const b of s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n\s*\n/)) {
     let list = null, para = [];
     const endPara = () => { if (para.length) out.push(`<p>${para.join(' ')}</p>`); para = []; };
-    const endList = () => { if (list) out.push(`<${list.tag} class="md">${list.items.map(x => `<li>${x}</li>`).join('')}</${list.tag}>`); list = null; };
+    const endList = () => { if (list) out.push(`<${list.tag} class="md">${list.items.map(x => `<li>${x}</li>`).join('\n')}</${list.tag}>`); list = null; };
     for (const line of b.trim().split('\n').map(l => l.trim()).filter(Boolean)) {
       const m = LI.exec(line);
       if (!m) { endList(); para.push(line); continue; }
@@ -41,7 +41,7 @@ function blocks(s) {
     }
     endPara(); endList();
   }
-  return out.join('');
+  return out.join('\n'); // con saltos: textContent separa las frases (foldNotes, buscador)
 }
 
 /** ¿Lleva el texto alguna línea de lista? (para no pegarle delante un título en la misma línea). */
