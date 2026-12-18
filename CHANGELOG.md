@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.215.0 · 2026-12-18
-- Diario con fotos: en Hoy › El día puedes añadir de 1 a 6 fotos de cada día y escribir un texto largo. Se guardan en el móvil, van en la copia «con fotos» y debajo ves cuánto ocupa la app. (PR 146)
+- Diario con fotos: en Hoy › El día puedes añadir de 1 a 6 fotos de cada día y escribir un texto largo. Se guardan en el móvil, van en la copia «con fotos» y debajo ves cuánto ocupa la app. (PR 147)
 
 ## 2.214.0 · 2026-12-18
 - Fichas de las 15 rutas base: al cargar una en Ruta (y en el Cuaderno de ruta) sale de qué va, qué ver (con enlace a Wikivoyage en tu idioma) y sus fuentes, más lo que calcula la app con tu ruta: km por tipo de vía, fronteras por tierra, ferris y el mejor mes para salir según el clima. Funcionan sin conexión. (PR 142)

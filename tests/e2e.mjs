@@ -287,7 +287,8 @@ try {
     assert.equal(await page.evaluate(() => location.hash), '#ayuda');
     assert.ok(await page.evaluate(() => { const r = document.getElementById('ay-hoy-mas').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }), 'va al bloque');
     // documento completo: todos los bloques de todas las pantallas, y el buscador filtra
-    const total = await page.evaluate(async () => Object.values((await import('./js/helpitems.js')).ITEMS).flat().length);
+    // sin las pantallas que este móvil no puede abrir (el Libro del viaje, de Pro)
+    const total = await page.evaluate(async () => { const {screenOn} = await import('./js/nav.js'); return Object.entries((await import('./js/helpitems.js')).ITEMS).filter(([k]) => screenOn(k)).flatMap(([, v]) => v).length; });
     assert.equal(await page.locator('.ay-item').count(), total);
     await page.fill('#ay_q', 'carta verde');
     const shown = await page.$$eval('.ay-item', a => a.filter(x => x.offsetParent).map(x => x.id));
