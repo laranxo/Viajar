@@ -28,7 +28,7 @@ const DEVICE_LIVE = ['fx', 'fxHistory', 'osrm', 'net', 'lastUpdate'];
 export function keepDevice(from, to) {
   if (!from || !to) return to;
   to.settings ||= {}; to.live ||= {};
-  for (const k of DEVICE_SETTINGS) if (k === 'offlineZones' || from.settings?.[k] || typeof from.settings?.[k] === 'boolean') to.settings[k] = from.settings?.[k] ?? to.settings[k];
+  for (const k of DEVICE_SETTINGS) { const v = from.settings?.[k]; if (v != null && v !== '') to.settings[k] = v; }
   for (const k of DEVICE_LIVE) if (from.live?.[k] != null) to.live[k] = from.live[k];
   return to;
 }

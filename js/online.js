@@ -1,9 +1,9 @@
 // Todo lo que necesita conexión: divisas, km reales, búsqueda de lugares y cálculo de rutas.
-import {S, DB, place, loadDB, save, scn, currencies, journal, allPlaces, cname} from './model.js';
+import {S, DB, place, loadDB, save, scn, currencies, journal, allPlaces, cname, optIn} from './model.js';
 import {entriesOf, daysOf} from './journal.js';
 import {fitAll} from './fitdays.js';
 import {legKey, legLine, cachedRoute, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
-import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, BOXES_PER_QUERY, SITE_CORRIDOR, SITE_MAX_DAYS, SITES_SOURCE, SITES_FORMAT, routeKey} from './sites.js';
+import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, sitesFresh, BOXES_PER_QUERY, SITE_CORRIDOR, SITES_SOURCE, SITES_FORMAT, routeKey} from './sites.js';
 import {today, toast, sleep, thin} from './util.js';
 import {t, getLang} from './i18n.js';
 import {tracked, logNet} from './netlog.js';
@@ -344,7 +344,7 @@ async function fetchSites(sc, {force = false} = {}) {
   const legs = sc?.legs.filter(l => l.terrain !== 'ferry') || [];
   if (!legs.length) return {n: 0};
   const cats = S.settings.siteCats || [], key = sitesKey(sc.legs, S.live.osrm, cats), old = S.live.osmSites;
-  const fresh = old?.key === key && old.fmt === SITES_FORMAT && (Date.now() - new Date(old.date)) / 864e5 < SITE_MAX_DAYS;
+  const fresh = sitesFresh(old, sc.legs, S.live.osrm, cats);
   if (!force && fresh && !old.partial) return {n: 0};
   const boxes = routeBoxes(legs.map(legLine).filter(l => l.length)), total = Math.ceil(boxes.length / BOXES_PER_QUERY);
   // se sigue una descarga a medias de esta misma ruta; si no, se empieza de cero (lo de antes se conserva hasta que llegue algo)
@@ -532,7 +532,7 @@ async function runUpdate(manual, done) {
   const nfp = sc ? await updateOsmFuel(sc) : 0;
   const nsi = sc ? (await updateOsmSites(sc)).n : 0;
   const nex = await fixExpenseRates();
-  const J = journal(), nt = S.settings.autoTrace !== true ? 0 : (await traceTrack(trackPoints(entriesOf(J.id), daysOf(J.id)), {max: AUTO_TRACE})).done; // tus puntos reales, solo si lo permites (A-18)
+  const J = journal(), nt = !optIn('autoTrace') ? 0 : (await traceTrack(trackPoints(entriesOf(J.id), daysOf(J.id)), {max: AUTO_TRACE})).done; // tus puntos reales, solo si lo permites (A-18)
   S.live.lastUpdate = new Date().toISOString();
   fitAll(); // con los km reales, las rutas base sin tocar vuelven a cuadrar sus días
   await save();

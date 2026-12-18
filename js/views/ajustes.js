@@ -3,7 +3,7 @@
 import {html, th} from '../html.js';
 import {hq} from '../helpitems.js';
 import {feedbackBtn} from '../feedback.js';
-import {S, save, useState, currencies, NATIONALITIES, natsWithData} from '../model.js';
+import {S, save, useState, currencies, NATIONALITIES, natsWithData, optIn} from '../model.js';
 import {probeAll, updateFx} from '../online.js';
 import {homeCur, rateSource, HOME_CURS} from '../money.js';
 import {SERVICES, netState} from '../netlog.js';
@@ -20,7 +20,7 @@ import {profiles, activeProfile, profName, switchTo, create, rename, removeActiv
 import {t, labels, translateDom, LANGS, chosenLang, chooseLang, systemLang} from '../i18n.js';
 import {backupJson, backupBlob, backupName, lastBackupLine, markBackup, backupCounts} from '../backup.js';
 import {pack, mergeSync, syncProblem, syncInfo, SENT} from '../sync.js';
-import {THEMES, getTheme, setTheme} from '../theme.js';
+import {THEMES, getTheme, setTheme, getGloves, setGloves} from '../theme.js';
 import {MAPS_URL, RELIEF_URL} from '../basemap.js';
 import {catsSection} from '../catsui.js';
 import {menuCard} from '../menu.js';
@@ -58,6 +58,8 @@ export function view() {
       ${field('units', t('set.units'), st.units || 'metric', 'select', [['metric', t('set.unitsMetric')], ['imperial', t('set.unitsImperial')]], 'data-s="units" data-ch="setting"')}</div>
     ${segField(t('set.mode'), THEMES.map(x => html`<button data-act="theme" data-v="${x.id}" aria-pressed="${x.id === getTheme()}">${x.label}</button>`))}
     ${colorsSeg()}
+    <label class="btn"><input type="checkbox" data-ch="gloves" ${getGloves() ? 'checked' : ''}> 🧤 ${t('set.gloves')}</label>
+    <p class="small muted">${t('set.glovesWhat')}</p>
   </div>
   ${menuCard()}
   <h2>${t('set.calc')} ${hq('ajustes.calculos')}</h2>
@@ -126,6 +128,7 @@ on('change', 'mapsUrl', el => { S.settings.mapsUrl = el.value.trim(); return sav
 on('change', 'reliefUrl', el => { S.settings.reliefUrl = el.value.trim(); return save(); });
 on('change', 'lang', async el => { await chooseLang(el.value); translateDom(); render(); });
 on('click', 'theme', el => { setTheme(el.dataset.v); render(); });
+on('change', 'gloves', el => { setGloves(el.checked); render(); });
 on('click', 'install', async () => { if (await promptInstall() === 'accepted') toast(t('set.installing')); });
 
 /** «✓ Lista sin conexión (vX)» o cuántos archivos le faltan por guardar (A-13); nada mientras no se sabe. */
@@ -202,15 +205,17 @@ on('click', 'backupUndo', async () => {
 /* ---------- Privacidad ---------- */
 /** Política de privacidad de GoatCounter, el contador de usuarios. */
 const GC_PRIVACY = 'https://www.goatcounter.com/help/privacy';
+/** Interruptor de privacidad de este móvil (apagado de serie). */
+const optSwitch = k => html`<label class="btn"><input type="checkbox" data-ch="setFlag" data-s="${k}" ${optIn(k) ? 'checked' : ''}> ${t(`set.${k}`)}</label>`;
 function privacyBox() {
   const code = statsCode(), dnt = privacySignal(), last = lastSent();
   return html`<h2 id="privacidad">${t('set.privacy')} ${hq('ajustes.privacidad')}</h2>
   <div class="card">
     <p>${t('set.privacyData')}</p>
     <p class="small muted">${t('set.privacyNet', {list: list(Object.values(SERVICES))})}</p>
-    <label class="btn"><input type="checkbox" data-ch="setFlag" data-s="autoUpdate" ${S.settings.autoUpdate === true ? 'checked' : ''}> ${t('set.autoUpdate')}</label>
+    ${optSwitch('autoUpdate')}
     <p class="small muted">${t('set.autoUpdateWhat')}</p>
-    <label class="btn"><input type="checkbox" data-ch="setFlag" data-s="autoTrace" ${S.settings.autoTrace === true ? 'checked' : ''}> ${t('set.autoTrace')}</label>
+    ${optSwitch('autoTrace')}
     <label class="btn"><input type="checkbox" data-ch="statsOn" ${statsOn() ? 'checked' : ''} ${dnt ? 'disabled' : ''}> ${t('set.stats')}</label>
     <p class="small">${t('set.statsWhat')} ${link(GC_PRIVACY, t('set.statsPolicy'))}</p>
     ${dnt ? html`<p class="small muted">${t('set.statsDnt')}</p>` : !code ? html`<p class="small muted">${t('set.statsIdle')}</p>`

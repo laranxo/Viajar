@@ -7,7 +7,7 @@
 import {t} from './i18n.js';
 import {has} from './apoyo.js';
 
-export const THEME_KEY = 'xo.tema', COLORS_KEY = 'xo.colores';
+export const THEME_KEY = 'xo.tema', COLORS_KEY = 'xo.colores', GLOVES_KEY = 'xo.guantes';
 export const THEMES = ['sistema', 'claro', 'oscuro'].map(id => ({id, get label() { return t(`theme.${id}`); }}));
 /** Gamas de colores: color de acento en claro y en oscuro (el de la barra del sistema en claro y la muestra del botón). */
 export const COLORS = [['mar', '#0e7c86', '#ffb020'], ['desierto', '#b4532a', '#ff8a4c'], ['bosque', '#2f6f4e', '#5ad48f'], ['atlas', '#3949ab', '#8fa8ff']] // i18n: no (ids y colores)
@@ -29,14 +29,20 @@ export const chosenColors = () => COLORS.find(c => c.id === get(COLORS_KEY))?.id
 /** Gama que se ve: la elegida si se puede usar; si no, la de serie (sin borrar la elección). */
 export const getColors = () => has('colores') ? chosenColors() : 'mar';
 
+/** Modo guantes (C-10) en este móvil: botones, casillas y menús más grandes para tocarlos con guantes o en marcha. */
+export const getGloves = () => get(GLOVES_KEY) === '1';
+/** Enciende o apaga el modo guantes en este móvil y lo aplica. */
+export function setGloves(on) { put(GLOVES_KEY, on ? '1' : ''); applyTheme(); }
+
 /** Modo que se ve con lo elegido. */
 export const resolveMode = (v = getTheme()) => v === 'sistema' ? (sysDark.matches ? 'oscuro' : 'claro') : v;
 
-/** Aplica en <html> la apariencia y la gama (data-tema, data-modo, data-colores) y el color de la barra del sistema. */
+/** Aplica en <html> la apariencia, la gama y el modo guantes (data-tema, data-modo, data-colores, data-guantes) y el color de la barra del sistema. */
 export function applyTheme(v = getTheme()) {
   const root = document.documentElement, mode = resolveMode(v), c = getColors();
   if (v === 'sistema') delete root.dataset.tema; else root.dataset.tema = v;
   if (c === 'mar') delete root.dataset.colores; else root.dataset.colores = c;
+  root.toggleAttribute('data-guantes', getGloves());
   root.dataset.modo = mode;
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', mode === 'oscuro' ? DARK_BAR : COLORS.find(x => x.id === c).claro);
 }

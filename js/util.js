@@ -103,6 +103,10 @@ export const today = () => {
   const t = new Date();
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 };
+/** Horas desde la fecha y hora iso hasta now. */
+export const hoursAgo = (iso, now = new Date()) => (now - new Date(iso)) / 36e5;
+/** Días enteros desde d (AAAA-MM-DD, a la hora local, o fecha y hora) hasta now. */
+export const daysSince = (d, now = new Date()) => Math.floor((now - new Date(/^\d{4}-\d\d-\d\d$/.test(d) ? d + 'T00:00:00' : d)) / 864e5);
 /** Identificador corto al azar (7 caracteres) para registros nuevos. */
 export const uid = () => Math.random().toString(36).slice(2, 9);
 /** Suma de una lista; lo que no sea número cuenta como 0. */

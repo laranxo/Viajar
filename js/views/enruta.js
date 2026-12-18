@@ -10,8 +10,8 @@ import {tripDue} from '../maint.js';
 import {stationFor, monthPower, muggy} from '../climate.js';
 import {daysOf, entriesOf, FUEL_CAT} from '../journal.js';
 import {kpi, options, link, actionBar, passTag, NUM_INPUT} from '../components.js';
-import {on, commit} from '../events.js';
-import {fmt, toast, here, haversine, fdate, month, list, days, shareText, numOrNull} from '../util.js';
+import {on, commit, render} from '../events.js';
+import {fmt, toast, here, haversine, fdate, month, list, days, shareText, numOrNull, hoursAgo} from '../util.js';
 import {routeAhead} from '../geo.js';
 import {reliefAhead} from '../relief.js';
 import {eur} from '../money.js';
@@ -24,6 +24,7 @@ import {emergency, retText, okText, retStatus, TIPS, TIPS_SRC} from '../retplan.
 import {limitsAhead, issueText} from '../limitsui.js';
 import {landView} from '../landui.js';
 import {readyItems, readyData, readyList, getMissing} from '../ready.js';
+import {driving, awake, startDrive, stopDrive} from '../drive.js';
 import {ALERT_SRC, ALERTS_STALE, EFFIS_DAYS, FIRE_KM, FIRE_STEPS, alertsSummary} from '../alerts.js';
 import {METEO_SRC, DUST_SRC, GUST_SRC, METEO_DAYS, WIND_HOURS, WIND_STALE, WIND_STEPS, DUST_LIMITS, meteoIcon, meteoWarnings,
   windSummary, windSide, sideName, compass, officialWarnings} from '../meteo.js';
@@ -74,17 +75,20 @@ export function view() {
   const st = stationFor(L.A), month = new Date().getMonth();
   const FS = {ok: 'info', justo: '', no: 'bad'}; // clase del aviso; texto en er.fuel.*
   const engine = hasEngine(V); // en bici no hay litros, autonomía ni gasolineras
+  const kmIn = W.km - kmBefore(R.legs, i), toNext = W.auto ? Math.max(0, kmBefore(R.legs, i + 1) - T.km) : L.km;
+  if (driving()) return driveView(R, T, i, kmIn, toNext, engine);
   return html`<h1>${t('nav.tab.enruta')}</h1>
   <div class="card mgrid">
     ${engine ? html`<div><label for="tr_l">${t('er.litersNow')}</label><input id="tr_l" ${NUM_INPUT} data-ch="tripFuel" value="${real?.from === 'manual' && !real.used ? P.fuel : ''}" placeholder="${fmt(fuel)}"></div>` : ''}
     <div><label for="tr_i">${t('er.iAm')}</label><select id="tr_i" data-ch="tripLeg">${options(R.legs.map((r, k) => [String(k), `${k + 1}. ${r.A.name}`]), String(i))}</select></div>
     <div class="btns"><button class="sm" data-act="tripMove" data-d="-1" ${i ? '' : 'disabled'}>◀ ${t('er.prev')}</button><button class="sm pri" data-act="tripMove" data-d="1" ${i < R.legs.length - 1 ? '' : 'disabled'}>${t('er.arrived')} ▶</button>${hq('enruta.donde')}</div>
   </div>
+  ${actionBar('', html`<button data-act="driveOn">🚐 ${t('er.drive')}</button>${hq('enruta.conduccion')}`)}
   ${windStrip(L.A.country)}
   ${alertsStrip()}
   ${odoNote(R, W)}
-  ${favAlerts(R.legs, i, W.km - kmBefore(R.legs, i))}
-  ${limitsStrip(R, i, W.km - kmBefore(R.legs, i))}
+  ${favAlerts(R.legs, i, kmIn)}
+  ${limitsStrip(R, i, kmIn)}
   <div class="kpis">
     ${kpi(fmt(T.km) + ' km', t('er.done', {km: fmt(T.left)}))}
     ${engine ? kpi(T.range != null ? fmt(T.range) + ' km' : '—', t('er.range', {l: fmt(fuel)})) : ''}
@@ -92,11 +96,11 @@ export function view() {
   </div>
   ${engine ? html`<p class="small muted">${real ? real.from === 'lleno' ? t('er.l.full', {odo: fmt(real.odo)}) : t('er.l.manual') : t('er.l.plan')}${real?.used ? t('er.l.used', {l: fmt(real.used)}) : ''}.</p>` : ''}
   <h2>${t('er.next', {name: L.B.name})} <span class="small muted">· ${cname(L.B.country)}</span> ${hq('enruta.siguiente')}</h2>
-  <p>${L.l.terrain === 'ferry' ? html`⛴ ${TERRAINS.ferry}${L.ferryEur ? ` · ${eur(L.ferryEur)}` : ''}` : html`${fmt(L.km)} km · ${TERRAINS[L.l.terrain]}${engine ? ` · ${fmt(L.liters)} l` : ''}${L.toll ? ` · ${t('er.toll', {v: eur(L.toll, 2, L.A.country)})}` : ''}${W.auto ? ` · ${t('er.left', {km: fmt(Math.max(0, kmBefore(R.legs, i + 1) - T.km))})}` : ''}`}</p>
-  ${reliefNext(R, i, W.km - kmBefore(R.legs, i))}
+  <p>${L.l.terrain === 'ferry' ? html`⛴ ${TERRAINS.ferry}${L.ferryEur ? ` · ${eur(L.ferryEur)}` : ''}` : html`${fmt(L.km)} km · ${TERRAINS[L.l.terrain]}${engine ? ` · ${fmt(L.liters)} l` : ''}${L.toll ? ` · ${t('er.toll', {v: eur(L.toll, 2, L.A.country)})}` : ''}${W.auto ? ` · ${t('er.left', {km: fmt(toNext)})}` : ''}`}</p>
+  ${reliefNext(R, i, kmIn)}
   ${!engine ? '' : html`<h2>${t('er.fuel')} ${hq('enruta.combustible')}</h2>
   ${T.fuelNext ? html`<div class="warn ${FS[T.fuelState] ?? ''}"><b>${FS[T.fuelState] != null ? t(`er.fuel.${T.fuelState}`) : ''}</b>. ${th('er.fuel.next', {name: html`<b>${T.fuelNext.name}</b>`, km: fmt(T.toFuel), l: fmt(T.need)})}</div>` : html`<p class="muted">${t('er.fuel.none')}</p>`}`}
-  ${nearSites(R, i, W.km - kmBefore(R.legs, i))}
+  ${nearSites(R, i, kmIn)}
   ${landView()}
   <h2>${t('er.border')} ${hq('enruta.frontera')}</h2>
   ${T.nextBorder ? html`<p>${T.nextBorder.via === 'ferri' ? '⛴' : '🛂'} ${cname(T.nextBorder.from)} → ${cname(T.nextBorder.to)} · ${T.nextBorder.A.name} → ${T.nextBorder.B.name} · ${t('er.border.at', {km: fmt(Math.max(0, kmBefore(R.legs, T.nextBorder.i) - T.km)), done: T.nextBorder.done, n: T.nextBorder.steps.length})} <a href="#fronteras">${t('er.see')}</a></p>` : html`<p class="muted">${t('er.border.none')}</p>`}
@@ -109,6 +113,25 @@ export function view() {
   ${meteoView(R, i)}
   ${st ? climateNow(st, month) : ''}`;
 }
+
+/**
+ * Modo conducción (D-15): solo lo de ir al volante, en grande (siguiente parada y km que faltan, autonomía, próxima
+ * gasolinera, viento, avisos y restricciones de la ruta) y los botones de avanzar tramo y salir.
+ */
+function driveView(R, T, i, kmIn, toNext, engine) {
+  const L = T.leg, big = (label, value, sub = '') => html`<div><small>${label}</small><b>${value}</b>${sub ? html`<span>${sub}</span>` : ''}</div>`;
+  return html`<section class="drive" aria-label="${t('er.drive')}">
+  <div class="drive-top"><span class="small">${awake() ? t('er.drive.awake') : t('er.drive.sleep')}</span><button class="pri" data-act="driveOff">✕ ${t('er.drive.exit')}</button></div>
+  <div class="drive-next">${big(t('er.drive.next'), L.B.name, `${L.l.terrain === 'ferry' ? '⛴ ' + TERRAINS.ferry : fmt(toNext) + ' km'} · ${cname(L.B.country)}`)}</div>
+  ${engine ? html`<div class="drive-kpis fuel-${T.fuelState}">${big(t('er.drive.range'), T.range != null ? fmt(T.range) + ' km' : '—')}
+    ${big(t('er.drive.fuel'), T.fuelNext ? fmt(T.toFuel) + ' km' : '—', T.fuelNext?.name || '')}</div>` : ''}
+  ${windStrip(L.A.country)}${alertsStrip()}${limitsStrip(R, i, kmIn)}
+  <div class="drive-btns"><button data-act="tripMove" data-d="-1" ${i ? '' : 'disabled'}>◀ ${t('er.prev')}</button><button class="pri" data-act="tripMove" data-d="1" ${i < R.legs.length - 1 ? '' : 'disabled'}>${t('er.arrived')} ▶</button></div>
+  </section>`;
+}
+
+/** Al salir de En ruta, fuera el modo conducción (y la pantalla vuelve a apagarse sola). */
+export function leave() { stopDrive(); }
 
 /** Las próximas paradas (lugares de llegada de los tramos desde el actual), sin repetir. */
 const nextStops = (R, i, n = 4) => [...new Map(R.legs.slice(i).map(r => [r.B.id || r.B.name, r.B])).values()].slice(0, n);
@@ -134,7 +157,6 @@ function dayCell(x) {
 }
 
 const when = at => fdate(at, 'stamp');
-const hoursAgo = at => (Date.now() - new Date(at)) / 36e5;
 const LEVEL = [['info', '🟢'], ['', '🟡'], ['bad', '🔴']];
 
 /**
@@ -206,7 +228,7 @@ let lastTry = 0;
  * y Canadá los avisos oficiales) si tienen más de 1 hora. Un intento cada 5 min como mucho.
  */
 export async function after() {
-  fillReady();
+  if (!driving()) fillReady();
   const M = S.live.wind, A = S.live.alerts;
   if (!navigator.onLine || Date.now() - lastTry < 3e5) return;
   const fresh = M?.points?.length && hoursAgo(M.at) < WIND_STALE, ahead = aheadPoints();
@@ -289,6 +311,9 @@ on('click', 'windGet', async () => {
   return commit();
 });
 on('change', 'tripFuel', el => { const P = saved(); P.fuel = numOrNull(el.value); P.fuelOdo = odoNow()?.odo ?? null; return commit(); });
+on('click', 'driveOn', () => startDrive(render).then(render));
+on('click', 'driveOff', () => { stopDrive(); render(); });
+globalThis.addEventListener?.('keydown', e => { if (e.key === 'Escape' && driving()) { stopDrive(); render(); } }); // i18n: no (tecla)
 on('click', 'tripMove', el => place(Math.max(0, where(compute(scn()), saved()).i + +el.dataset.d)));
 
 on('change', 'retSet', el => { S.ret[el.dataset.k] = el.value.trim(); if (el.dataset.k === 'due') S.ret.sent = null; return commit(); });

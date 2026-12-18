@@ -1,6 +1,6 @@
 // Sitios útiles a lo largo de la ruta (OpenStreetMap): dónde dormir, coger agua, vaciar, ducharse, lavar, gas, dinero y, si se eligen, hoteles, talleres, GLP y parques infantiles.
 // Sin DOM ni red: aquí se arma la consulta, se leen los resultados y se cruzan con la ruta. Se prueba con node --test.
-import {haversine, fmtDec} from './util.js';
+import {haversine, fmtDec, daysSince} from './util.js';
 import {t, has} from './i18n.js';
 import {pointsAlongLeg, legKey} from './geo.js';
 
@@ -212,6 +212,8 @@ export function sitesAhead(byLeg, legs, i, kmIn, n = 8, maxKm = 400) {
 export const routeKey = (legs, osrm) => legs.filter(l => l.terrain !== 'ferry').map(l => legKey(l) + (osrm[legKey(l)] ? '' : '~')).join('|');
 /** Huella de una descarga: la ruta y las categorías opcionales elegidas (si cambian, hay que descargar otra vez). */
 export const sitesKey = (legs, osrm, cats) => [routeKey(legs, osrm), ...OPT_CATS.filter(k => cats.includes(k))].join('#');
+/** Sitios guardados D al día para estos tramos y categorías: misma ruta y formato, de menos de SITE_MAX_DAYS días (puede ser una descarga a medias). */
+export const sitesFresh = (D, legs, osrm, cats, now = new Date()) => !!D && D.key === sitesKey(legs, osrm, cats) && D.fmt === SITES_FORMAT && daysSince(D.date, now) < SITE_MAX_DAYS;
 
 /** Rectángulos por consulta: pocas peticiones, pero ninguna tan grande que el servidor la rechace o la corte. */
 export const BOXES_PER_QUERY = 10;

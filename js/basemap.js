@@ -39,11 +39,24 @@ export async function mapIndex(set = 'maps', wait = 0) {
   return hit ? hit.json() : null;
 }
 
-/** Zonas o países con el archivo guardado en el móvil. */
-export async function savedMaps(set = 'maps') {
-  const keys = await (await caches.open(CACHE)).keys(), dir = '/' + SETS[set].local;
-  return keys.map(k => new URL(k.url).pathname).filter(p => p.includes(dir) && p.endsWith('.pmtiles')).map(p => p.split('/').pop().replace('.pmtiles', ''));
+/** Código de zona de una ruta guardada (archivo entero o trozo de una descarga a medias). */
+const codeOf = p => p.split('/').pop().replace(/\.pmtiles(\..*)?$/, '');
+/**
+ * Lo que hay en el móvil de un juego, leyendo la caché una sola vez: saved (archivo entero), partial (descarga a
+ * medias), stale (guardados con otro tamaño que el del índice: hay versión nueva; los de antes de apuntarlo no
+ * cuentan) y orphans (guardados o a medias que el índice ya no publica). Sin índice, stale y orphans van vacíos.
+ */
+export async function mapsState(index, set = 'maps') {
+  const cache = await caches.open(CACHE), dir = '/' + SETS[set].local;
+  const paths = (await cache.keys()).map(k => new URL(k.url).pathname).filter(p => p.includes(dir));
+  const saved = paths.filter(p => p.endsWith('.pmtiles')).map(codeOf);
+  const partial = [...new Set(paths.filter(p => /\.pmtiles\.\d+\.part\d+$/.test(p)).map(codeOf))].filter(c => !saved.includes(c));
+  if (!index) return {saved, partial, stale: [], orphans: []};
+  const sizes = await Promise.all(saved.map(c => index.countries[c] && cache.match(SETS[set].local + index.countries[c].file).then(r => r?.headers.get('x-bytes'))));
+  return {saved, partial, stale: saved.filter((c, i) => sizes[i] && +sizes[i] !== index.countries[c].bytes), orphans: [...saved, ...partial].filter(c => !index.countries[c])};
 }
+/** Zonas o países con el archivo guardado en el móvil. */
+export const savedMaps = async (set = 'maps') => (await mapsState(null, set)).saved;
 
 /** Tamaño de cada trozo de la descarga (objeto para poder cambiarlo en las pruebas). */
 export const DL = {part: 8 * 2 ** 20};
@@ -88,7 +101,7 @@ async function fetchMap(info, onProgress, set) {
     const len = +r.headers.get('content-length') || total || 0;
     await cache.put(local + info.file, new Response(counted(r, n => len && onProgress(Math.min(1, n / len))), {headers: savedHeaders(total)}));
   };
-  if (!(total > 0)) { const r = await get(url, set); return finish(cache, local, info, set, await whole(r)); }
+  if (!(total > 0)) { await whole(await get(url, set)); return finish(cache, local, info, set); }
   const n = Math.ceil(total / DL.part), size = i => Math.min(total, (i + 1) * DL.part) - i * DL.part, keys = Array.from({length: n}, (_, i) => partKey(local, info, i));
   const have = await Promise.all(keys.map(k => cache.match(k).then(Boolean)));
   let got = have.reduce((s, h, i) => s + (h ? size(i) : 0), 0);
@@ -139,36 +152,22 @@ async function dropParts(cache, local, file, keep) {
 }
 /** Borra del móvil una zona descargada del mapa propio (set 'maps') o del relieve ('relief'), y los trozos de una descarga a medias. */
 export const removeMap = async (info, set = 'maps') => { const cache = await caches.open(CACHE); await dropParts(cache, SETS[set].local, info.file); return cache.delete(SETS[set].local + info.file); };
-/** Descargas a medias: códigos con algún trozo guardado y sin el archivo entero. */
-export async function partialMaps(set = 'maps') {
-  const keys = (await (await caches.open(CACHE)).keys()).map(k => new URL(k.url).pathname), dir = '/' + SETS[set].local;
-  const done = new Set(await savedMaps(set));
-  return [...new Set(keys.filter(p => p.includes(dir) && /\.pmtiles\.\d+\.part\d+$/.test(p)).map(p => p.split('/').pop().replace(/\.pmtiles\..*$/, '')))].filter(c => !done.has(c));
-}
-
-/** Mapa detallado y relieve de cada zona de los países visited: [[set, código, info, guardado]] ([] sin índice publicado). */
-export async function routeMapsState(visited, wait = 0) {
-  const [idx, rel] = await Promise.all([mapIndex('maps', wait), mapIndex('relief', wait)]), out = [];
+/** Índices publicados del mapa detallado y del relieve, pedidos a la vez: [idx, rel]. */
+export const mapIndexes = (wait = 0) => Promise.all([mapIndex('maps', wait), mapIndex('relief', wait)]);
+/** Mapa detallado y relieve de cada zona de los países visited: [[set, código, info, guardado]] ([] sin índice
+ * publicado). indexes: [idx, rel] ya leídos (si no, se piden con wait). */
+export async function routeMapsState(visited, wait = 0, indexes) {
+  const [idx, rel] = indexes || await mapIndexes(wait), out = [];
   if (!idx) return out;
-  const have = {maps: await savedMaps(), relief: rel ? await savedMaps('relief') : []};
+  const [maps, relief] = await Promise.all([savedMaps(), rel ? savedMaps('relief') : []]), have = {maps, relief};
   for (const [c, m] of routeZones(Object.entries(idx.countries), visited, ([c, m]) => m.country || c)) {
     out.push(['maps', c, m, have.maps.includes(c)]);
     if (rel?.countries[c]) out.push(['relief', c, rel.countries[c], have.relief.includes(c)]);
   }
   return out;
 }
-/** Códigos guardados cuyo archivo publicado ha cambiado (otro tamaño en el índice): hay versión nueva. Los guardados antes de apuntar el tamaño no cuentan. */
-export async function staleMaps(index, set = 'maps') {
-  if (!index) return [];
-  const cache = await caches.open(CACHE), out = [];
-  for (const c of await savedMaps(set)) {
-    const info = index.countries[c], bytes = info && (await cache.match(SETS[set].local + info.file))?.headers.get('x-bytes');
-    if (bytes && +bytes !== info.bytes) out.push(c);
-  }
-  return out;
-}
-/** Lo que falta por descargar del mapa detallado de los países visited: [[set, código, info]]. */
-export const routeMapsTodo = async visited => (await routeMapsState(visited)).filter(x => !x[3]);
+/** Lo que falta por descargar del mapa detallado de los países visited: [[set, código, info]] (indexes como en routeMapsState). */
+export const routeMapsTodo = async (visited, indexes) => (await routeMapsState(visited, 0, indexes)).filter(x => !x[3]);
 
 /**
  * Lectura por rangos que sigue la redirección una sola vez: Hugging Face manda cada archivo a una dirección

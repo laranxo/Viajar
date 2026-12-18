@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.218.0 · 2026-12-18
+- 🚐 Modo conducción en En ruta: con el móvil en el soporte del salpicadero, solo la siguiente parada y los km que faltan, la autonomía, la próxima gasolinera, el viento y los avisos de la ruta, en letra grande y a pantalla completa, con «Llegué ▶» grande. La pantalla se queda encendida mientras lo usas (si el móvil lo permite; lo dice arriba). «✕ Salir», Esc o cambiar de pantalla lo cierran. (PR 149)
+- 🧤 Modo guantes en Ajustes › Idioma y apariencia: botones, casillas, campos y menú más grandes y separados, para tocarlos con guantes, con frío o en marcha. Se guarda en este móvil. (PR 149)
+- Mapas, «¿Listo para desconectar?» y la descarga de sitios leen lo guardado de una vez y comparten la misma comprobación: la lista de mapas sale antes. (PR 149)
+
 ## 2.217.0 · 2026-12-18
 - «Actualizar al abrir» y «Dibujar mi recorrido real» vienen apagados: la app no descarga nada sola al abrir ni manda tus puntos a OSRM. Se encienden en Ajustes › Privacidad; mientras tanto, «Actualizar ahora» en Fuentes lo pone al día. El Panel lo avisa una vez, en una línea. (PR 148)
 - Recordatorios en el calendario del móvil: en Calendario, «📅 Recordatorios al calendario del móvil» crea un archivo con la caducidad de tus papeles, el último día de visado e importación del vehículo por país, la hora límite del plan de regreso y el mantenimiento con fecha, cada uno con su alarma. Suenan aunque la app esté cerrada y sin conexión. (PR 148)

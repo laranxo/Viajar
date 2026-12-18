@@ -50,7 +50,7 @@ export function backupJson(extra) {
 export function backupBlob(parts) {
   const head = backupJson({}); // sin sangría, como la copia con fotos de antes
   const list = parts.flatMap((p, i) => i ? [',', p] : [p]);
-  return new Blob([head.slice(0, -1), head.length > 2 ? ',' : '', '"photos":{', ...list, '}}'], {type: 'application/json'}); // i18n: no (JSON)
+  return new Blob([head.slice(0, -1), ',"photos":{', ...list, '}}'], {type: 'application/json'}); // i18n: no (JSON)
 }
 /** Recuento de lo que lleva un estado o una copia, para decirlo antes de restaurarla. */
 export const backupCounts = o => ({expenses: o.expenses?.length || 0, days: o.days?.length || 0, scen: o.scenarios?.length || 0});

@@ -18,7 +18,7 @@ import {landButton} from '../landui.js';
 import {addStopForm, routeBar, stopsList, addButton, addButtons, legSummary, legFields, movePoint, insertPoint, layerStops} from '../stopsui.js';
 import {stopsOf} from '../route.js';
 import {logNet} from '../netlog.js';
-import {mapIndex, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer, routeMapsTodo, staleMaps, partialMaps} from '../basemap.js';
+import {mapIndex, mapIndexes, mapsState, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer, routeMapsTodo} from '../basemap.js';
 import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from '../offline.js';
 import {SITE_CATS} from '../sites.js';
 import {imperial, localizeDom} from '../units.js';
@@ -187,8 +187,8 @@ export async function after() {
   fillZones();
   fillMaps();
   await loadWorld();
-  const idx = await mapIndex(), mine = idx ? await savedMaps() : [], own = idx ? await ownBaseLayer(L, idx) : null;
-  const shade = await reliefLayer(L, await mapIndex('relief'), RELIEF_LAYER);
+  const [idx, rel] = await mapIndexes(), mine = idx ? await savedMaps() : [], own = idx ? await ownBaseLayer(L, idx) : null;
+  const shade = await reliefLayer(L, rel, RELIEF_LAYER);
   if (!el.isConnected) return; // se cambió de pantalla mientras se preparaba
   map?.remove();
   map = L.map(el, {preferCanvas: true, ...twoFingerOptions()});
@@ -279,43 +279,42 @@ const zoneRow = ({name, route, info, btns, where}) => html`<li class="mz"><b>${n
 
 /** «Actualizar (N MB)»: el archivo publicado cambió desde que lo descargaste (B-16). */
 const updButton = (set, c, info) => html`<button class="sm pri" data-act="mapGet" data-set="${set}" data-c="${c}">${set === 'relief' ? t('map.relief.update', {mb: fmt(info.bytes / 1e6, 1)}) : t('map.own.update', {mb: fmt(info.bytes / 1e6)})}</button>`;
-/** Mapas y relieve guardados que ya no están en el índice publicado: [[set, código]]. */
-async function orphanMaps() {
-  const out = [];
-  for (const set of ['maps', 'relief']) {
-    const I = await mapIndex(set);
-    if (I) for (const c of [...await savedMaps(set), ...await partialMaps(set)]) if (!I.countries[c]) out.push([set, c]); // también descargas a medias
-  }
-  return out;
-}
+const SETS = ['maps', 'relief'];
+/** Estado en el móvil del mapa detallado y del relieve frente a sus índices: {maps, relief} (basemap.mapsState). */
+const bothStates = async indexes => { const [maps, relief] = await Promise.all(SETS.map((s, i) => mapsState(indexes[i], s))); return {maps, relief}; };
+/** Mapas y relieve guardados (o a medias) que ya no están en el índice publicado: [[set, código]]. */
+const orphanList = st => SETS.flatMap(s => st[s].orphans.map(c => [s, c]));
 /** Fila de una zona del mapa detallado, con su relieve. */
-const mapRow = (c, m, mine, shaded, rel, stale) => zoneRow({name: shortName(m.name), where: m.name.match(/\((.*)\)/)?.[1],
-  info: html`${t('map.own.size', {mb: fmt(m.bytes / 1e6), z: m.maxzoom})}<span id="mp_${c}"></span>`,
-  btns: html`${['maps', 'relief'].filter(s => stale[s].includes(c)).map(s => updButton(s, c, s === 'maps' ? m : rel.countries[c]))}${setButton('maps', c, mine.includes(c), mine.includes(c) ? t('map.own.remove') : stale.partial.includes(c) ? t('map.own.resume') : t('map.own.get'))}${stale.partial.includes(c) ? html`<button class="sm" data-act="mapDel" data-set="maps" data-c="${c}">${t('map.own.discard')}</button>` : ''}${rel?.countries[c] ? setButton('relief', c, shaded.includes(c),
-    shaded.includes(c) ? t('map.relief.remove') : t('map.relief.get', {mb: fmt(rel.countries[c].bytes / 1e6, 1)})) : ''}`});
+function mapRow(c, m, rel, {maps, relief}) {
+  const got = maps.saved.includes(c), part = maps.partial.includes(c), shaded = relief.saved.includes(c);
+  return zoneRow({name: shortName(m.name), where: m.name.match(/\((.*)\)/)?.[1],
+    info: html`${t('map.own.size', {mb: fmt(m.bytes / 1e6), z: m.maxzoom})}<span id="mp_${c}"></span>`,
+    btns: html`${maps.stale.includes(c) ? updButton('maps', c, m) : ''}${relief.stale.includes(c) ? updButton('relief', c, rel.countries[c]) : ''}${setButton('maps', c, got, got ? t('map.own.remove') : part ? t('map.own.resume') : t('map.own.get'))}${part ? html`<button class="sm" data-act="mapDel" data-set="maps" data-c="${c}">${t('map.own.discard')}</button>` : ''}${rel?.countries[c] ? setButton('relief', c, shaded,
+      shaded ? t('map.relief.remove') : t('map.relief.get', {mb: fmt(rel.countries[c].bytes / 1e6, 1)})) : ''}`});
+}
 
 /** Lo que falta por descargar de tu ruta en el mapa detallado (mapa y relieve de cada zona). */
-const routeMaps = () => routeMapsTodo(compute(scn()).crossed);
+const routeMaps = indexes => routeMapsTodo(compute(scn()).crossed, indexes);
 
 /** Lista de mapas propios agrupada por país (plegable), con su relieve, y su estado (se rellena tras dibujar). */
 async function fillMaps() {
   const box = $('#ownmaps');
   if (!box) return;
-  const idx = await mapIndex(), rel = await mapIndex('relief');
+  const indexes = await mapIndexes(), [idx, rel] = indexes;
   if (!idx) { box.innerHTML = String(html`<p class="muted">${navigator.onLine ? t('map.own.none') : t('map.own.noneOffline')}</p>`); return; }
-  const mine = await savedMaps(), shaded = rel ? await savedMaps('relief') : [], visited = compute(scn()).crossed;
+  const visited = compute(scn()).crossed, [st, todo] = await Promise.all([bothStates(indexes), routeMaps(indexes)]), mine = st.maps.saved;
   // guardados que ya no se publican (p. ej. un país que ahora va en zonas): se avisa y se borran solo si lo pides (B-16)
-  const orphans = (await orphanMaps()).map(([, c]) => c), stale = {maps: await staleMaps(idx), relief: await staleMaps(rel, 'relief'), partial: await partialMaps()};
+  const orphans = orphanList(st).map(([, c]) => c);
   const mb = zs => fmt(zs.reduce((s, [, m]) => s + m.bytes, 0) / 1e6);
   box.innerHTML = String(html`${foldGroups('mapa.propio', Object.entries(idx.countries).sort((a, b) => abc(a[1].name, b[1].name)), ([c, m]) => m.country || c, {
     open: k => visited.includes(k), // sin tocar, abiertos los de tu ruta
     info: (k, zs) => { const got = zs.filter(([c]) => mine.includes(c)).length;
       return html`${visited.includes(k) ? html`<span class="st">${t('map.inRoute')}</span> ` : ''}<span class="small muted">${[zs.length > 1 ? t('map.own.zones', {n: zs.length}) : '', t('map.own.mb', {mb: mb(zs)}), got ? t('map.own.got', {n: got}) : ''].filter(Boolean).join(' · ')}</span>`; },
-    body: zs => html`<ul class="stops dl">${zs.map(([c, m]) => mapRow(c, m, mine, shaded, rel, stale))}</ul>`})}
+    body: zs => html`<ul class="stops dl">${zs.map(([c, m]) => mapRow(c, m, rel, st))}</ul>`})}
     ${orphans.length ? html`<div class="warn small">${t('map.own.orphans', {n: orphans.length, list: [...new Set(orphans)].join(', ')})} <button class="sm" data-act="mapsOrphans">${t('map.own.orphansDel')}</button></div>` : ''}
     <p class="small muted">${t('map.own.copy', {date: fdate(idx.build.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'), 'num')})} · ${idx.source} · ${idx.license}</p>
     ${rel ? html`<p class="small muted">${t('map.relief.copy', {date: fdate(rel.generated, 'num')})} · ${rel.license}</p>` : ''}`);
-  const btn = $('[data-act=mapsRoute]'), todo = await routeMaps();
+  const btn = $('[data-act=mapsRoute]');
   if (btn) { btn.hidden = false; btn.disabled = !todo.length; btn.textContent = todo.length ? t('map.own.route', {mb: fmt(todo.reduce((s, [, , m]) => s + m.bytes, 0) / 1e6)}) : t('map.own.routeDone'); }
 }
 
@@ -381,7 +380,7 @@ on('click', 'mapsRoute', async el => {
   render();
 });
 on('click', 'mapsOrphans', async () => {
-  const list = await orphanMaps();
+  const list = orphanList(await bothStates(await mapIndexes()));
   if (!list.length || !confirm(t('map.own.orphansAsk', {list: [...new Set(list.map(([, c]) => c))].join(', ')}))) return;
   for (const [set, c] of list) await removeMap({file: c + '.pmtiles'}, set);
   render();
