@@ -58,17 +58,11 @@ const lsGet = key => { try { return JSON.parse(localStorage.getItem(LS(key))); }
 export const native = async () => hasIdb();
 /**
  * Lee un valor guardado: null si no existe. RECHAZA si no se puede leer (o IndexedDB no abre), para que nadie tome
- * un fallo por «no hay datos» y guarde encima (así se perdían los datos al abrir la app).
- * Si IndexedDB no tiene la clave pero quedó en localStorage (de cuando el navegador no tenía IndexedDB), se usa esa
- * y se pasa a IndexedDB. Si IndexedDB sí la tiene, manda IndexedDB: lo de localStorage sería un resto antiguo.
+ * un fallo por «no hay datos» y guarde encima (así se perdían los datos al abrir la app). Con IndexedDB no se mira
+ * localStorage: lo que hubiera ahí sería un resto antiguo, que las versiones anteriores tampoco leían.
  */
 export async function get(key) {
-  const v = await run(d => d ? read(d, key) : lsGet(key));
-  if (v != null || !hasIdb()) return v ?? null;
-  const old = lsGet(key);
-  if (old == null) return null;
-  await set(key, old).catch(() => { /* se queda en localStorage y se lee igual */ });
-  return old;
+  return (await run(d => d ? read(d, key) : lsGet(key))) ?? null;
 }
 /** Guarda un valor; rechaza si no se puede (almacenamiento lleno, transacción abortada). */
 export async function set(key, value) {

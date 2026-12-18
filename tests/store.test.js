@@ -78,14 +78,13 @@ test('si IndexedDB no abre, ni se lee ni se guarda en otro sitio: se rechaza (lo
   assert.equal(await store.get('k'), 'bueno', 'el fallo no se recuerda: ya abre y está todo');
 });
 
-test('localStorage solo se usa si IndexedDB no tiene la clave (resto de un navegador sin IndexedDB); si la tiene, manda IndexedDB', async () => {
+test('con IndexedDB, los restos de localStorage no se leen (ni pisan ni resucitan datos) y guardar o borrar los quita', async () => {
   await store.set('k', 'actual');
   localStorage.setItem('xo.k', JSON.stringify('resto antiguo'));
   assert.equal(await store.get('k'), 'actual');
   await store.del('k');
   assert.equal(await store.get('k'), null, 'lo borrado no reaparece desde localStorage');
-  localStorage.setItem('xo.solo', JSON.stringify('de antes'));
-  assert.equal(await store.get('solo'), 'de antes');
-  assert.equal(data.get('solo'), 'de antes', 'pasado a IndexedDB');
-  assert.equal(localStorage.getItem('xo.solo'), null);
+  assert.equal(localStorage.getItem('xo.k'), null, 'el resto se ha quitado');
+  localStorage.setItem('xo.solo', JSON.stringify('resto'));
+  assert.equal(await store.get('solo'), null);
 });
