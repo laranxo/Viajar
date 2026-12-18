@@ -15,6 +15,7 @@ import {checkLatLon} from '../valid.js';
 import {STD_FIELDS, fieldId, countryData} from '../newcountry.js';
 import {LEVELS} from '../safety.js';
 import {FERRY_CLASSES, FERRY_CLASS_SRC} from '../vehicles.js';
+import {brandOf, otherBrandDatum} from '../brands.js';
 
 const CATEGORIES = labels('pc.cat', ['economia', 'combustible', 'visados', 'aduanas', 'seguros', 'carreteras', 'vida', 'mantenimiento']); // i18n: claves pc.cat.*
 /** Grupos del selector de país, en orden (nombre en pc.reg.*); los que no encajan van a «Añadidos por ti». */
@@ -94,7 +95,7 @@ export function view() {
   // sin elegir, el primer país de destino: los de salida también se ven y se corrigen, pero no son el destino
   const c = selected && list.includes(selected) ? selected : list.find(x => !isHome(x)) || list[0];
   const nat = S.settings.nationality;
-  const items = countryItems(c, nat);
+  const b = brandOf(S.vehicle, DB.brands), items = countryItems(c, nat).filter(x => !otherBrandDatum(x, DB.brands, b));
   const borders = DB.borders.filter(b => b.a === c || b.b === c);
   const ferries = DB.ferries.filter(f => [place(f.from), place(f.to)].some(p => p?.country === c));
   const live = S.live.fx[ccur(c)];

@@ -1,6 +1,6 @@
 {
  "meta": {
-  "version": "2026-12-17.3",
+  "version": "2026-12-18.1",
   "generated": "2026-12-12",
   "region": "Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)",
   "notes": [
@@ -15427,11 +15427,65 @@
    "type": "C",
    "consulted": "2026-12-16"
   },
+  "iv_dl": {
+   "name": "IVECO – Dealer Locator (buscador oficial de concesionarios; consultado por Manu)",
+   "url": "https://dealerlocator.iveco.com",
+   "type": "A",
+   "consulted": "2026-12-18"
+  },
   "cmx_mk": {
    "name": "Cargomax – «the sole official dealer of Iveco vehicles for Macedonia» (desde 2007)",
    "url": "https://cargomax.com.mk/en/company/about-us/",
    "type": "C",
    "consulted": "2026-12-16"
+  },
+  "man_m24": {
+   "name": "MAN – MAN Mobile24 (asistencia 24 h en Europa)",
+   "url": "https://www.man.eu/uk/en/service/man-mobile24.html",
+   "type": "A",
+   "consulted": "2026-12-18"
+  },
+  "mb_s24": {
+   "name": "Mercedes-Benz Trucks – Breakdown assistance / Service24h",
+   "url": "https://mercedes-benz-trucks.com/gb/en/business-and-services/maintenance-and-repairs/roadside-assistance.html",
+   "type": "A",
+   "consulted": "2026-12-18"
+  },
+  "daf_its": {
+   "name": "DAF – International Truck Service (ITS)",
+   "url": "https://www.daf.com/en/products-and-services/daf-services/its",
+   "type": "A",
+   "consulted": "2026-12-18"
+  },
+  "volvo_ra": {
+   "name": "Volvo Trucks – Roadside assistance",
+   "url": "https://volvotrucks.com/en-en/services/vehicle-service/roadside-assistance.html",
+   "type": "A",
+   "consulted": "2026-12-18"
+  },
+  "scania_ie": {
+   "name": "Scania Irlanda – Scania Assistance",
+   "url": "https://scania.com/ie/en/home/services/repair-and-maintenance/scania-assistance.html",
+   "type": "A",
+   "consulted": "2026-12-18"
+  },
+  "rt_afr": {
+   "name": "Renault Trucks Afrique – Find a dealer",
+   "url": "https://www.renault-trucks.africa/en-afr/find-a-dealer",
+   "type": "A",
+   "consulted": "2026-12-18"
+  },
+  "fiat_camper": {
+   "name": "Fiat Reino Unido – Fiat Camper Assistance",
+   "url": "https://www.fiat.co.uk/camper",
+   "type": "A",
+   "consulted": "2026-12-18"
+  },
+  "vw_vans": {
+   "name": "Volkswagen Commercial Vehicles Reino Unido – Roadside assistance",
+   "url": "https://volkswagen-vans.co.uk/en/service/roadside-assistance.html",
+   "type": "A",
+   "consulted": "2026-12-18"
   },
   "wob": {
    "name": "Comisión Europea – Weekly Oil Bulletin, semana del 07-12-2026 (vía RouteCalc)",
@@ -18757,19 +18811,19 @@
    "category": "mantenimiento",
    "key": "iveco",
    "label": "Recambios Iveco y talleres de camión",
-   "value": "Importador y taller: Slodes (Belgrado); recambios en Slovis (Belgrado, Novi Sad)",
+   "value": "Importador y taller: Slodes (Belgrado); concesionarios en Niš, Čačak y Kragujevac; recambios en Slovis (Belgrado, Novi Sad)",
    "unit": "",
    "currency": "",
    "nationality": "",
-   "source": "yell_slodes",
-   "source_name": "Yell.rs (Páginas Amarillas de Serbia) – Slodes",
-   "url": "https://yell.rs/profil/slodes/",
-   "consulted": "2026-12-12",
+   "source": "iv_dl",
+   "source_name": "IVECO – Dealer Locator (buscador oficial de concesionarios; consultado por Manu)",
+   "url": "https://dealerlocator.iveco.com",
+   "consulted": "2026-12-18",
    "valid_until": "",
-   "source_type": "D",
-   "reliability": "media",
-   "status": "estimado",
-   "notes": "",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "Niš, Čačak y Kragujevac salen en el buscador oficial de Iveco (18-12-2026); Slodes, solo en un directorio de empresas.",
    "history": []
   },
   {
@@ -18904,19 +18958,19 @@
    "category": "mantenimiento",
    "key": "iveco",
    "label": "Recambios Iveco y talleres de camión",
-   "value": "Sin concesionario Iveco publicado. Los más cercanos: Autovision (Durrës, AL), Auto Centar Italy (Sarajevo) y Slodes (Belgrado)",
+   "value": "Concesionario y taller Iveco: BEN-KOV (Danilovgrad, junto a Podgorica, y Tivat, en la costa)",
    "unit": "",
    "currency": "",
    "nationality": "",
-   "source": "av_al",
-   "source_name": "Autovision – «official Dealer of IVECO S.p.A in Albania» y servicio autorizado",
-   "url": "https://autovision.com.al/en/company/about-us/",
-   "consulted": "2026-12-16",
+   "source": "iv_dl",
+   "source_name": "IVECO – Dealer Locator (buscador oficial de concesionarios; consultado por Manu)",
+   "url": "https://dealerlocator.iveco.com",
+   "consulted": "2026-12-18",
    "valid_until": "",
-   "source_type": "C",
-   "reliability": "baja",
-   "status": "estimado",
-   "notes": "No hemos encontrado concesionario Iveco en Montenegro en fuentes abiertas y el localizador de Iveco no se pudo consultar desde aquí: míralo en dealerlocator.iveco.com antes de ir.",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "",
    "history": []
   },
   {
@@ -18925,19 +18979,19 @@
    "category": "mantenimiento",
    "key": "iveco",
    "label": "Recambios Iveco y talleres de camión",
-   "value": "Sin concesionario Iveco publicado. El más cercano: Cargomax (Skopje, a unos 90 km de Pristina)",
+   "value": "Concesionario y taller Iveco: Cargomax Prishtina (Glogovac / Komoran)",
    "unit": "",
    "currency": "",
    "nationality": "",
-   "source": "cmx_mk",
-   "source_name": "Cargomax – «the sole official dealer of Iveco vehicles for Macedonia» (desde 2007)",
-   "url": "https://cargomax.com.mk/en/company/about-us/",
-   "consulted": "2026-12-16",
+   "source": "iv_dl",
+   "source_name": "IVECO – Dealer Locator (buscador oficial de concesionarios; consultado por Manu)",
+   "url": "https://dealerlocator.iveco.com",
+   "consulted": "2026-12-18",
    "valid_until": "",
-   "source_type": "C",
-   "reliability": "baja",
-   "status": "estimado",
-   "notes": "No hemos encontrado concesionario Iveco en Kosovo en fuentes abiertas y el localizador de Iveco no se pudo consultar desde aquí: míralo en dealerlocator.iveco.com antes de ir.",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado",
+   "notes": "",
    "history": []
   },
   {
@@ -29849,6 +29903,7 @@
   {
    "id": "W_MA_AVI",
    "country": "MA",
+   "brand": "iveco",
    "city": "Casablanca (Aïn Sebaâ)",
    "name": "Atlas Véhicules Industriels (AVI) – sede",
    "kind": "oficial",
@@ -29870,6 +29925,7 @@
   {
    "id": "W_MA_AVI_AGA",
    "country": "MA",
+   "brand": "iveco",
    "city": "Agadir",
    "name": "Atlas Véhicules Industriels (AVI) – sucursal de Agadir",
    "kind": "oficial",
@@ -29891,6 +29947,7 @@
   {
    "id": "W_MA_CPAR",
    "country": "MA",
+   "brand": "iveco",
    "city": "Casablanca (Sidi Moumen)",
    "name": "Comptoir Pièces Rechange Alougm (CPAR)",
    "kind": "recambios",
@@ -29912,6 +29969,7 @@
   {
    "id": "W_MA_GAF",
    "country": "MA",
+   "brand": "iveco",
    "city": "Casablanca (Sidi Bernoussi)",
    "name": "GAF Distribution",
    "kind": "recambios",
@@ -29933,6 +29991,7 @@
   {
    "id": "W_MR_EMOS",
    "country": "MR",
+   "brand": "iveco",
    "city": "Nuakchot",
    "name": "EMOS (recambios)",
    "kind": "recambios",
@@ -29954,6 +30013,7 @@
   {
    "id": "W_MR_BOUYA",
    "country": "MR",
+   "brand": "iveco",
    "city": "Nuadibú",
    "name": "Bouya Frères (recambios)",
    "kind": "recambios",
@@ -29975,6 +30035,7 @@
   {
    "id": "W_DZ_IVAL",
    "country": "DZ",
+   "brand": "iveco",
    "city": "Argel (red nacional)",
    "name": "IVAL – representante de Iveco en Argelia",
    "kind": "oficial",
@@ -29996,6 +30057,7 @@
   {
    "id": "W_DZ_OUA",
    "country": "DZ",
+   "brand": "iveco",
    "city": "Uargla",
    "name": "IVAL – El Hoggar Motors (Uargla)",
    "kind": "oficial",
@@ -30017,6 +30079,7 @@
   {
    "id": "W_DZ_EOU",
    "country": "DZ",
+   "brand": "iveco",
    "city": "El Oued",
    "name": "IVAL – El Hoggar Motors (El Oued)",
    "kind": "oficial",
@@ -30038,6 +30101,7 @@
   {
    "id": "W_TN_ITAL",
    "country": "TN",
+   "brand": "iveco",
    "city": "Mégrine (Túnez)",
    "name": "Ital Car SA – sede",
    "kind": "oficial",
@@ -30059,6 +30123,7 @@
   {
    "id": "W_TN_MSK",
    "country": "TN",
+   "brand": "iveco",
    "city": "M'saken (Susa)",
    "name": "Italcar M'saken",
    "kind": "oficial",
@@ -30080,6 +30145,7 @@
   {
    "id": "W_TN_SFX",
    "country": "TN",
+   "brand": "iveco",
    "city": "Sfax",
    "name": "Le Moteur House (agencia Italcar Fiat-Iveco)",
    "kind": "oficial",
@@ -30101,6 +30167,7 @@
   {
    "id": "W_TN_DJB",
    "country": "TN",
+   "brand": "iveco",
    "city": "Yerba (Djerba)",
    "name": "Ulysse Auto Service (agencia Italcar)",
    "kind": "oficial",
@@ -30122,6 +30189,7 @@
   {
    "id": "W_LY_IMT",
    "country": "LY",
+   "brand": "iveco",
    "city": "Libia (sede sin publicar)",
    "name": "Al Imtiyaz Group – concesionario Iveco",
    "kind": "oficial",
@@ -30143,6 +30211,7 @@
   {
    "id": "W_LY_EDRI",
    "country": "LY",
+   "brand": "iveco",
    "city": "Libia (sede sin publicar)",
    "name": "EDRI – agente autorizado Iveco",
    "kind": "oficial",
@@ -30164,6 +30233,7 @@
   {
    "id": "W_EG_ARM",
    "country": "EG",
+   "brand": "iveco",
    "city": "El Cairo (red nacional)",
    "name": "Armada Egypt Co. (grupo Kasrawy) – concesionario oficial",
    "kind": "oficial",
@@ -30185,6 +30255,7 @@
   {
    "id": "W_EG_SHUB",
    "country": "EG",
+   "brand": "iveco",
    "city": "El Cairo (Shubra, El Khalafawy)",
    "name": "Calle Shubra: tiendas de recambios Iveco",
    "kind": "recambios",
@@ -30206,6 +30277,7 @@
   {
    "id": "W_EG_FDS",
    "country": "EG",
+   "brand": "iveco",
    "city": "El Cairo (Salam City)",
    "name": "Foresight Diesel Services",
    "kind": "taller",
@@ -30227,6 +30299,7 @@
   {
    "id": "W_EG_NADA",
    "country": "EG",
+   "brand": "iveco",
    "city": "Alejandría (Borg El Arab)",
    "name": "El Nada For Heavy Transport Spare Parts",
    "kind": "recambios",
@@ -30248,6 +30321,7 @@
   {
    "id": "W_BG_SOF",
    "country": "BG",
+   "brand": "iveco",
    "city": "Sofía",
    "name": "Bulauto – Sofía (Iveco)",
    "kind": "oficial",
@@ -30256,7 +30330,7 @@
    "lat": 42.69,
    "lon": 23.24,
    "approx": true,
-   "notes": "Importador Iveco: venta, taller y recambios. Recambios +359 884 708 596; recepción de taller +359 887 200 430; office_sofia@bulauto.com.",
+   "notes": "Importador Iveco: venta, taller y recambios. Recambios +359 884 708 596; recepción de taller +359 887 200 430; office_sofia@bulauto.com. El buscador oficial de Iveco (18-12-2026) la da con el teléfono +359 2 810 0200.",
    "reliability": "alta",
    "status": "confirmado",
    "warning": "",
@@ -30269,6 +30343,7 @@
   {
    "id": "W_BG_VAR",
    "country": "BG",
+   "brand": "iveco",
    "city": "Varna",
    "name": "Bulauto – Varna (Iveco)",
    "kind": "oficial",
@@ -30290,6 +30365,7 @@
   {
    "id": "W_BG_BUR",
    "country": "BG",
+   "brand": "iveco",
    "city": "Burgas",
    "name": "Bulauto – Burgas (Iveco)",
    "kind": "oficial",
@@ -30311,6 +30387,7 @@
   {
    "id": "W_GR_TCI",
    "country": "GR",
+   "brand": "iveco",
    "city": "Salónica (Ionia)",
    "name": "Truck Center Iveco Parts (Kastanopoulos)",
    "kind": "recambios",
@@ -30332,6 +30409,7 @@
   {
    "id": "W_RS_SLODES",
    "country": "RS",
+   "brand": "iveco",
    "city": "Belgrado",
    "name": "Slodes – importador, concesionario y taller Iveco",
    "kind": "oficial",
@@ -30351,8 +30429,75 @@
    "source_type": "D"
   },
   {
+   "id": "W_RS_CACAK",
+   "country": "RS",
+   "brand": "iveco",
+   "city": "Čačak",
+   "name": "Auto Čačak Komerc – concesionario y taller Iveco",
+   "kind": "oficial",
+   "address": "Braće Stanić 45, 32000 Čačak",
+   "phone": "+381 32 376 224",
+   "lat": 43.89,
+   "lon": 20.35,
+   "approx": true,
+   "notes": "Aparece en el buscador oficial de concesionarios de Iveco (consultado el 18-12-2026).",
+   "reliability": "alta",
+   "status": "confirmado",
+   "warning": "",
+   "source": "iv_dl",
+   "source_name": "IVECO – Dealer Locator (buscador oficial de concesionarios; consultado por Manu)",
+   "url": "https://dealerlocator.iveco.com",
+   "consulted": "2026-12-18",
+   "source_type": "A"
+  },
+  {
+   "id": "W_RS_PRESTIGE",
+   "country": "RS",
+   "brand": "iveco",
+   "city": "Kragujevac",
+   "name": "Prestige Plus – concesionario y taller Iveco",
+   "kind": "oficial",
+   "address": "Slobode 5/A, 34000 Kragujevac",
+   "phone": "+381 34 6340 504",
+   "lat": 44.01,
+   "lon": 20.91,
+   "approx": true,
+   "notes": "Aparece en el buscador oficial de concesionarios de Iveco (consultado el 18-12-2026).",
+   "reliability": "alta",
+   "status": "confirmado",
+   "warning": "",
+   "source": "iv_dl",
+   "source_name": "IVECO – Dealer Locator (buscador oficial de concesionarios; consultado por Manu)",
+   "url": "https://dealerlocator.iveco.com",
+   "consulted": "2026-12-18",
+   "source_type": "A"
+  },
+  {
+   "id": "W_RS_NIS",
+   "country": "RS",
+   "brand": "iveco",
+   "city": "Niš",
+   "name": "Auto M.G. Commerce – concesionario y taller Iveco",
+   "kind": "oficial",
+   "address": "Stari put Beograd–Niš bb, 18000 Niš",
+   "phone": "+381 18 4583 640",
+   "lat": 43.33,
+   "lon": 21.87,
+   "approx": true,
+   "notes": "Aparece en el buscador oficial de concesionarios de Iveco (consultado el 18-12-2026). En la carretera vieja Belgrado–Niš.",
+   "reliability": "alta",
+   "status": "confirmado",
+   "warning": "",
+   "source": "iv_dl",
+   "source_name": "IVECO – Dealer Locator (buscador oficial de concesionarios; consultado por Manu)",
+   "url": "https://dealerlocator.iveco.com",
+   "consulted": "2026-12-18",
+   "source_type": "A"
+  },
+  {
    "id": "W_RS_SLOVIS",
    "country": "RS",
+   "brand": "iveco",
    "city": "Belgrado",
    "name": "Slovis – recambios Iveco",
    "kind": "recambios",
@@ -30374,6 +30519,7 @@
   {
    "id": "W_SI_BENUSSI",
    "country": "SI",
+   "brand": "iveco",
    "city": "Liubliana (Moste)",
    "name": "Benussi – venta y taller Iveco",
    "kind": "oficial",
@@ -30395,6 +30541,7 @@
   {
    "id": "W_HR_AMAG",
    "country": "HR",
+   "brand": "iveco",
    "city": "Osijek",
    "name": "Automagister – venta y taller Iveco",
    "kind": "oficial",
@@ -30416,6 +30563,7 @@
   {
    "id": "W_HR_BENUSSI",
    "country": "HR",
+   "brand": "iveco",
    "city": "Vodnjan (Istria)",
    "name": "Benussi – representante y taller Iveco",
    "kind": "oficial",
@@ -30437,6 +30585,7 @@
   {
    "id": "W_BA_ACI",
    "country": "BA",
+   "brand": "iveco",
    "city": "Sarajevo",
    "name": "Auto Centar Italy (A.C.I.) – venta y taller Iveco",
    "kind": "oficial",
@@ -30458,6 +30607,7 @@
   {
    "id": "W_BA_EUROMODUS",
    "country": "BA",
+   "brand": "iveco",
    "city": "Laktaši (cerca de Banja Luka)",
    "name": "Euromodus – venta y taller Iveco",
    "kind": "oficial",
@@ -30477,8 +30627,97 @@
    "source_type": "D"
   },
   {
+   "id": "W_ME_BENKOV_DAN",
+   "country": "ME",
+   "brand": "iveco",
+   "city": "Danilovgrad",
+   "name": "BEN-KOV – concesionario y taller Iveco",
+   "kind": "oficial",
+   "address": "Nikšićki put b.b., 81410 Danilovgrad",
+   "phone": "+382 77 200 050",
+   "lat": 42.55,
+   "lon": 19.1,
+   "approx": true,
+   "notes": "Aparece en el buscador oficial de concesionarios de Iveco (consultado el 18-12-2026). A unos 20 km de Podgorica, en la carretera de Nikšić.",
+   "reliability": "alta",
+   "status": "confirmado",
+   "warning": "",
+   "source": "iv_dl",
+   "source_name": "IVECO – Dealer Locator (buscador oficial de concesionarios; consultado por Manu)",
+   "url": "https://dealerlocator.iveco.com",
+   "consulted": "2026-12-18",
+   "source_type": "A"
+  },
+  {
+   "id": "W_ME_BENKOV_TIV",
+   "country": "ME",
+   "brand": "iveco",
+   "city": "Tivat",
+   "name": "BEN-KOV – concesionario y taller Iveco",
+   "kind": "oficial",
+   "address": "Kukoljina b.b., 85320 Tivat",
+   "phone": "+382 32 363 049",
+   "lat": 42.43,
+   "lon": 18.7,
+   "approx": true,
+   "notes": "Aparece en el buscador oficial de concesionarios de Iveco (consultado el 18-12-2026). En la costa, cerca de Kotor.",
+   "reliability": "alta",
+   "status": "confirmado",
+   "warning": "",
+   "source": "iv_dl",
+   "source_name": "IVECO – Dealer Locator (buscador oficial de concesionarios; consultado por Manu)",
+   "url": "https://dealerlocator.iveco.com",
+   "consulted": "2026-12-18",
+   "source_type": "A"
+  },
+  {
+   "id": "W_XK_CARGOMAX",
+   "country": "XK",
+   "brand": "iveco",
+   "city": "Glogovac / Komoran (Drenas)",
+   "name": "Cargomax Prishtina – concesionario y taller Iveco",
+   "kind": "oficial",
+   "address": "Magjistralja Komoran–Carralevë NN, 13050 Glogovac",
+   "phone": "+381 38 587 700",
+   "lat": 42.62,
+   "lon": 20.93,
+   "approx": true,
+   "notes": "Aparece en el buscador oficial de concesionarios de Iveco (consultado el 18-12-2026). El buscador da el teléfono con el prefijo antiguo +381; el actual de Kosovo es +383.",
+   "reliability": "alta",
+   "status": "confirmado",
+   "warning": "",
+   "source": "iv_dl",
+   "source_name": "IVECO – Dealer Locator (buscador oficial de concesionarios; consultado por Manu)",
+   "url": "https://dealerlocator.iveco.com",
+   "consulted": "2026-12-18",
+   "source_type": "A"
+  },
+  {
+   "id": "W_BA_ANIMO",
+   "country": "BA",
+   "brand": "iveco",
+   "city": "Mostar",
+   "name": "Auto Animo – concesionario y taller Iveco",
+   "kind": "oficial",
+   "address": "Put za Aluminij bb, 88000 Mostar",
+   "phone": "+387 36 351 566",
+   "lat": 43.32,
+   "lon": 17.8,
+   "approx": true,
+   "notes": "Aparece en el buscador oficial de concesionarios de Iveco (consultado el 18-12-2026).",
+   "reliability": "alta",
+   "status": "confirmado",
+   "warning": "",
+   "source": "iv_dl",
+   "source_name": "IVECO – Dealer Locator (buscador oficial de concesionarios; consultado por Manu)",
+   "url": "https://dealerlocator.iveco.com",
+   "consulted": "2026-12-18",
+   "source_type": "A"
+  },
+  {
    "id": "W_AL_AUTOVISION",
    "country": "AL",
+   "brand": "iveco",
    "city": "Durrës (autopista de Tirana)",
    "name": "Autovision – concesionario y taller oficial Iveco",
    "kind": "oficial",
@@ -30487,7 +30726,7 @@
    "lat": 41.37,
    "lon": 19.589,
    "approx": true,
-   "notes": "Concesionario oficial de IVECO en Albania con taller autorizado para toda la gama (Eurocargo incluido). Taller: service.iveco@autovision.com.al. Dirección y teléfono en su página de contacto.",
+   "notes": "Concesionario oficial de IVECO en Albania con taller autorizado para toda la gama (Eurocargo incluido). Taller: service.iveco@autovision.com.al. El buscador oficial de Iveco (18-12-2026) la da con el teléfono +355 4 240 8090.",
    "reliability": "alta",
    "status": "confirmado",
    "warning": "",
@@ -30500,6 +30739,7 @@
   {
    "id": "W_MK_CARGOMAX",
    "country": "MK",
+   "brand": "iveco",
    "city": "Skopje (Miladinovci)",
    "name": "Cargomax – concesionario y taller oficial Iveco",
    "kind": "oficial",
@@ -30508,7 +30748,7 @@
    "lat": 41.99,
    "lon": 21.65,
    "approx": true,
-   "notes": "Único concesionario oficial de Iveco en el país desde 2007; taller de 14 puestos y lavado de camiones. L-V 8-16; service@cargomax.com.mk.",
+   "notes": "Único concesionario oficial de Iveco en el país desde 2007; taller de 14 puestos y lavado de camiones. L-V 8-16; service@cargomax.com.mk. Confirmado en el buscador oficial de Iveco (18-12-2026), como «Kargomaks».",
    "reliability": "alta",
    "status": "confirmado",
    "warning": "",
@@ -30521,6 +30761,7 @@
   {
    "id": "W_TR_NET",
    "country": "TR",
+   "brand": "iveco",
    "city": "Turquía (red nacional)",
    "name": "Red oficial IVECO Türkiye",
    "kind": "oficial",
@@ -30542,6 +30783,7 @@
   {
    "id": "W_TR_HASER",
    "country": "TR",
+   "brand": "iveco",
    "city": "Estambul (lado asiático)",
    "name": "Haser Motorlu Taşıtlar – venta y taller Iveco",
    "kind": "oficial",
@@ -30563,6 +30805,7 @@
   {
    "id": "W_ES_IANS",
    "country": "ES",
+   "brand": "iveco",
    "city": "Todo el país",
    "name": "IVECO Assistance Non-Stop (asistencia 24 h)",
    "kind": "asistencia",
@@ -30584,6 +30827,7 @@
   {
    "id": "W_FR_IANS",
    "country": "FR",
+   "brand": "iveco",
    "city": "Todo el país",
    "name": "IVECO Assistance Non-Stop (asistencia 24 h)",
    "kind": "asistencia",
@@ -30605,6 +30849,7 @@
   {
    "id": "W_IT_IANS",
    "country": "IT",
+   "brand": "iveco",
    "city": "Todo el país",
    "name": "IVECO Assistance Non-Stop (asistencia 24 h)",
    "kind": "asistencia",
@@ -30626,6 +30871,7 @@
   {
    "id": "W_SI_IANS",
    "country": "SI",
+   "brand": "iveco",
    "city": "Todo el país",
    "name": "IVECO Assistance Non-Stop (asistencia 24 h)",
    "kind": "asistencia",
@@ -30647,6 +30893,7 @@
   {
    "id": "W_HR_IANS",
    "country": "HR",
+   "brand": "iveco",
    "city": "Todo el país",
    "name": "IVECO Assistance Non-Stop (asistencia 24 h)",
    "kind": "asistencia",
@@ -30668,6 +30915,7 @@
   {
    "id": "W_BA_IANS",
    "country": "BA",
+   "brand": "iveco",
    "city": "Todo el país",
    "name": "IVECO Assistance Non-Stop (asistencia 24 h)",
    "kind": "asistencia",
@@ -30689,6 +30937,7 @@
   {
    "id": "W_RS_IANS",
    "country": "RS",
+   "brand": "iveco",
    "city": "Todo el país",
    "name": "IVECO Assistance Non-Stop (asistencia 24 h)",
    "kind": "asistencia",
@@ -30710,6 +30959,7 @@
   {
    "id": "W_ME_IANS",
    "country": "ME",
+   "brand": "iveco",
    "city": "Todo el país",
    "name": "IVECO Assistance Non-Stop (asistencia 24 h)",
    "kind": "asistencia",
@@ -30731,6 +30981,7 @@
   {
    "id": "W_XK_IANS",
    "country": "XK",
+   "brand": "iveco",
    "city": "Todo el país",
    "name": "IVECO Assistance Non-Stop (asistencia 24 h)",
    "kind": "asistencia",
@@ -30752,6 +31003,7 @@
   {
    "id": "W_AL_IANS",
    "country": "AL",
+   "brand": "iveco",
    "city": "Todo el país",
    "name": "IVECO Assistance Non-Stop (asistencia 24 h)",
    "kind": "asistencia",
@@ -30773,6 +31025,7 @@
   {
    "id": "W_MK_IANS",
    "country": "MK",
+   "brand": "iveco",
    "city": "Todo el país",
    "name": "IVECO Assistance Non-Stop (asistencia 24 h)",
    "kind": "asistencia",
@@ -30794,6 +31047,7 @@
   {
    "id": "W_BG_IANS",
    "country": "BG",
+   "brand": "iveco",
    "city": "Todo el país",
    "name": "IVECO Assistance Non-Stop (asistencia 24 h)",
    "kind": "asistencia",
@@ -30815,6 +31069,7 @@
   {
    "id": "W_GR_IANS",
    "country": "GR",
+   "brand": "iveco",
    "city": "Todo el país",
    "name": "IVECO Assistance Non-Stop (asistencia 24 h)",
    "kind": "asistencia",
@@ -30836,6 +31091,7 @@
   {
    "id": "W_TR_IANS",
    "country": "TR",
+   "brand": "iveco",
    "city": "Todo el país",
    "name": "IVECO Assistance Non-Stop (asistencia 24 h)",
    "kind": "asistencia",
@@ -30857,6 +31113,7 @@
   {
    "id": "W_GB_IANS",
    "country": "GB",
+   "brand": "iveco",
    "city": "Todo el país",
    "name": "IVECO Assistance Non-Stop (asistencia 24 h)",
    "kind": "asistencia",
@@ -30878,6 +31135,7 @@
   {
    "id": "W_CH_IANS",
    "country": "CH",
+   "brand": "iveco",
    "city": "Todo el país",
    "name": "IVECO Assistance Non-Stop (asistencia 24 h)",
    "kind": "asistencia",
@@ -30899,6 +31157,7 @@
   {
    "id": "W_AT_IANS",
    "country": "AT",
+   "brand": "iveco",
    "city": "Todo el país",
    "name": "IVECO Assistance Non-Stop (asistencia 24 h)",
    "kind": "asistencia",
@@ -30916,6 +31175,198 @@
    "url": "https://www.iveco.com/global/Press/PressReleases/2008/New-single-number-for-Iveco-Assistance-NonStop",
    "consulted": "2026-12-12",
    "source_type": "A"
+  }
+ ],
+ "brands": [
+  {
+   "id": "iveco",
+   "name": "Iveco",
+   "match": [
+    "iveco"
+   ],
+   "truck": null,
+   "group": false,
+   "locator": "https://dealerlocator.iveco.com",
+   "phone": "00800 48326 000",
+   "phone2": "",
+   "notes": "IVECO Assistance Non-Stop, 24 h: gratis desde Europa (48326 = IVECO en el teclado). Da un número de expediente y busca el taller Iveco más cercano. Fuera de la UE, lleva también el teléfono del importador.",
+   "source": "iv_ians",
+   "source_name": "IVECO – Número único de Iveco Assistance Non-Stop (2008)",
+   "url": "https://www.iveco.com/global/Press/PressReleases/2008/New-single-number-for-Iveco-Assistance-NonStop",
+   "consulted": "2026-12-12",
+   "source_type": "A",
+   "reliability": "media",
+   "status": "estimado"
+  },
+  {
+   "id": "man",
+   "name": "MAN",
+   "match": [
+    "man"
+   ],
+   "truck": null,
+   "group": false,
+   "locator": "https://settlement.man.eu/settlement/public/client/index.html?lang=en",
+   "phone": "00800 66 24 53 24",
+   "phone2": "+49 180 53 53 53 330",
+   "notes": "MAN Mobile24, 24 h: más de 2.000 talleres MAN y asociados en Europa. Si tu operador no deja llamar a los 00800, usa el otro número.",
+   "source": "man_m24",
+   "source_name": "MAN – MAN Mobile24 (asistencia 24 h en Europa)",
+   "url": "https://www.man.eu/uk/en/service/man-mobile24.html",
+   "consulted": "2026-12-18",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado"
+  },
+  {
+   "id": "mercedes",
+   "name": "Mercedes-Benz",
+   "match": [
+    "mercedes",
+    "benz",
+    "unimog"
+   ],
+   "truck": true,
+   "group": false,
+   "locator": "https://www.mercedes-benz-trucks.com/gb/en/dealer-locator.html",
+   "phone": "00800 5 777 7777",
+   "phone2": "",
+   "notes": "Service24h de camiones Mercedes-Benz (también Unimog), gratis y 24 h en 34 países. En Rumanía +40 800672393, en Serbia 0800 191053 y en Turquía +90 4446284.",
+   "source": "mb_s24",
+   "source_name": "Mercedes-Benz Trucks – Breakdown assistance / Service24h",
+   "url": "https://mercedes-benz-trucks.com/gb/en/business-and-services/maintenance-and-repairs/roadside-assistance.html",
+   "consulted": "2026-12-18",
+   "source_type": "A",
+   "reliability": "alta",
+   "status": "confirmado"
+  },
+  {
+   "id": "daf",
+   "name": "DAF",
+   "match": [
+    "daf"
+   ],
+   "truck": null,
+   "group": false,
+   "locator": "https://www.daf.com/en/dealer-locator-page",
+   "phone": "",
+   "phone2": "",
+   "notes": "DAF International Truck Service (ITS): ayuda gratis las 24 h en toda Europa. El teléfono de cada país está en la página de ITS.",
+   "source": "daf_its",
+   "source_name": "DAF – International Truck Service (ITS)",
+   "url": "https://www.daf.com/en/products-and-services/daf-services/its",
+   "consulted": "2026-12-18",
+   "source_type": "A",
+   "reliability": "media",
+   "status": "estimado"
+  },
+  {
+   "id": "volvo",
+   "name": "Volvo Trucks",
+   "match": [
+    "volvo"
+   ],
+   "truck": true,
+   "group": false,
+   "locator": "https://www.volvotrucks.com/en-en/dealer-locator.html",
+   "phone": "",
+   "phone2": "",
+   "notes": "Volvo Action Service: centro internacional 24 h que manda la grúa al taller Volvo más cercano. La página no publica el teléfono.",
+   "source": "volvo_ra",
+   "source_name": "Volvo Trucks – Roadside assistance",
+   "url": "https://volvotrucks.com/en-en/services/vehicle-service/roadside-assistance.html",
+   "consulted": "2026-12-18",
+   "source_type": "A",
+   "reliability": "media",
+   "status": "estimado"
+  },
+  {
+   "id": "scania",
+   "name": "Scania",
+   "match": [
+    "scania"
+   ],
+   "truck": null,
+   "group": false,
+   "locator": "https://www.scania.com/ie/en/home/admin/misc/dealer/contact-locator.html",
+   "phone": "",
+   "phone2": "",
+   "notes": "Scania Assistance atiende las 24 h, todo el año. Cada web de país de Scania da su teléfono.",
+   "source": "scania_ie",
+   "source_name": "Scania Irlanda – Scania Assistance",
+   "url": "https://scania.com/ie/en/home/services/repair-and-maintenance/scania-assistance.html",
+   "consulted": "2026-12-18",
+   "source_type": "A",
+   "reliability": "media",
+   "status": "estimado"
+  },
+  {
+   "id": "renault_trucks",
+   "name": "Renault Trucks",
+   "match": [
+    "renault"
+   ],
+   "truck": true,
+   "group": false,
+   "locator": "https://www.renault-trucks.africa/en-afr/find-a-dealer",
+   "phone": "",
+   "phone2": "",
+   "notes": "Buscador oficial de Renault Trucks para África y Oriente Medio (Marruecos, Argelia…). Para Europa, mira la web de Renault Trucks de tu país.",
+   "source": "rt_afr",
+   "source_name": "Renault Trucks Afrique – Find a dealer",
+   "url": "https://www.renault-trucks.africa/en-afr/find-a-dealer",
+   "consulted": "2026-12-18",
+   "source_type": "A",
+   "reliability": "media",
+   "status": "estimado"
+  },
+  {
+   "id": "stellantis",
+   "name": "Stellantis",
+   "match": [
+    "fiat",
+    "peugeot",
+    "citroen",
+    "opel",
+    "vauxhall",
+    "jeep",
+    "alfa",
+    "lancia"
+   ],
+   "truck": null,
+   "group": true,
+   "locator": "",
+   "phone": "00800 3428 1111",
+   "phone2": "+44 20 3450 8702",
+   "notes": "Número único y gratuito de asistencia de todas las marcas de Stellantis (Fiat, Peugeot, Citroën, Opel, Jeep…); para autocaravanas sobre Ducato es Fiat Camper Assistance. La fuente es la página británica: confirma la cobertura en tu libro de garantía.",
+   "source": "fiat_camper",
+   "source_name": "Fiat Reino Unido – Fiat Camper Assistance",
+   "url": "https://www.fiat.co.uk/camper",
+   "consulted": "2026-12-18",
+   "source_type": "A",
+   "reliability": "media",
+   "status": "estimado"
+  },
+  {
+   "id": "volkswagen",
+   "name": "Volkswagen",
+   "match": [
+    "volkswagen",
+    "vw"
+   ],
+   "truck": null,
+   "group": false,
+   "locator": "",
+   "phone": "00800 1330 3939",
+   "phone2": "+33 472 171 258",
+   "notes": "Asistencia de Volkswagen Vehículos Comerciales desde el extranjero (Europa). La fuente es la página británica: confirma la cobertura en tu libro de garantía.",
+   "source": "vw_vans",
+   "source_name": "Volkswagen Commercial Vehicles Reino Unido – Roadside assistance",
+   "url": "https://volkswagen-vans.co.uk/en/service/roadside-assistance.html",
+   "consulted": "2026-12-18",
+   "source_type": "A",
+   "reliability": "media",
+   "status": "estimado"
   }
  ],
  "forum": {

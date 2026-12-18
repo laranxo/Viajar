@@ -19,7 +19,8 @@ export const DB_FIELDS = {
   ferries: ['frequency', 'season', 'price_basis', 'notes', 'source_name', 'car_source', 'high_source', 'high_basis', 'freight.note'],
   tolls: ['notes'],
   routes: ['name'],
-  workshops: ['name', 'city', 'notes', 'warning']
+  workshops: ['name', 'city', 'notes', 'warning'],
+  brands: ['notes']
 };
 
 /** Campos que se traducen solo al enseñarlos (i18n.dbText), porque el código los usa en español: las unidades (calc.js
