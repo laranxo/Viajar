@@ -2,6 +2,7 @@
 # Cada dato lleva fuente, URL, fecha de consulta, tipo de fuente (A-F), fiabilidad y estado.
 import json, os, sys, datetime
 import talleres  # recambios Iveco y talleres por país (tools/talleres.py)
+import marcas  # buscador de concesionarios y asistencia 24 h por marca (tools/marcas.py)
 HOY = "2026-12-12"
 OUT = sys.argv[1]
 
@@ -290,6 +291,8 @@ d("EG","vida","hotel_noche","Hotel, habitación doble por noche",3081,"/noche","
 # Recambios Iveco y talleres: fichas en tools/talleres.py; aquí el resumen por país para la ficha de país
 sources.update(talleres.sources())
 workshops = talleres.workshops()
+sources.update(marcas.sources())
+brands = marcas.brands()
 for c, (v, src, st, rel, nt) in talleres.SUMMARY.items():
     d(c,"mantenimiento","iveco","Recambios Iveco y talleres de camión",v,"","",src,st,rel,nt)
     data[-1]["consulted"] = talleres.consultado(src)
@@ -565,9 +568,9 @@ feedback = {"email":"viajar.overland@gmail.com"}
 # Código del sitio en GoatCounter (código.goatcounter.com, cuenta gratuita de Manu). Vacío = la app no envía nada.
 stats = {"goatcounter":"xeito-overland"}
 
-db = {"meta":{"version":"2026-12-17.3","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-18.1","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
-      "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"forum":forum,"feedback":feedback,"stats":stats}
+      "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"brands":brands,"forum":forum,"feedback":feedback,"stats":stats}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
 if os.path.exists(OUT):
     prev = json.load(open(OUT))
