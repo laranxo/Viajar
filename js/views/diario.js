@@ -1,5 +1,5 @@
 // Diario de viaje: diarios separados, días registrados (se apuntan y corrigen en Hoy), resumen, gráficos configurables y exportación.
-import {html} from '../html.js';
+import {html, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
@@ -70,7 +70,7 @@ export function view() {
   <div class="btns"><button class="sm" data-act="jXlsx">${t('j.xlsx')}</button><button class="sm" data-act="jGpx">${t('j.gpx')}</button></div>
   <h2>${t('j.share')} ${hq('diario.compartir')}</h2>
   <div class="btns"><button class="sm" data-act="jShare">${t('j.send')}</button><label class="btn sm" for="j_in">${t('j.receive')}</label><input type="file" id="j_in" data-ch="jMerge" accept=".json,application/json" hidden></div>
-  <p class="small muted">${t('j.share.note', {btn: t('j.receive')})}</p>`;
+  <div class="small muted note">${tmd('j.share.note', {btn: t('j.receive')})}</div>`;
 }
 
 /** Ruta realmente recorrida: une las ubicaciones guardadas (pernoctas y apuntes con 📍) y la traza por carretera. */

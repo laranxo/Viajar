@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.221.0 · 2026-12-18
+- 📋 La ayuda se lee mejor: en el «?» de cada bloque, la ayuda de cada pantalla, la Ayuda completa, la Guía y las notas largas (aviso de datos, privacidad, sincronizar, perfiles, mapas, combustible…), los textos largos van en viñetas, una idea por línea, en los 5 idiomas. (PR 152)
+
 ## 2.220.0 · 2026-12-18
 - ⚡ Las versiones nuevas solo descargan lo que cambió: el resto se copia de la que ya tienes (antes, unos 5 MB cada vez, también en itinerancia). (PR 151)
 - «⚡ Optimizar orden» ya no congela la app con muchas paradas: con cientos tarda menos de medio segundo. (PR 151)
