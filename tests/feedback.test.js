@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh, toasts, input} from './helpers.mjs';
 import {handler} from '../js/events.js';
-import {DB} from '../js/model.js';
+import {DB, S, correctionsText} from '../js/model.js';
 import {feedbackBtn, feedbackEmail, compose, mailUrl, forumTopicUrl, techInfo, feedbackContent} from '../js/feedback.js';
 import {aboutData, doubtNote} from '../js/components.js';
 import {logError} from '../js/errors.js';
@@ -110,4 +110,17 @@ test('traducción: el mensaje lleva idioma, texto que se ve y su clave; la hoja 
   assert.match(tr, /Cómo debería decir/);
   assert.match(idea, /<div id="fb_tr" hidden>/);
   assert.match(idea, /data-fbk="traduccion"/, 'se puede elegir desde cualquier mensaje');
+});
+
+test('mandar mis correcciones al autor: todas de una vez, con el dato base, el mío y la nota (D-14)', () => {
+  fresh();
+  assert.doesNotMatch(String(paises.view()), /Mandarlos al autor/, 'sin correcciones, no sale');
+  S.overrides['MA.aduanas.dias_max'] = {value: 20, note: 'en la frontera', date: '2026-12-13'};
+  S.overrides['MA.visados.coste.DE'] = {value: 0, date: '2026-12-14'};
+  const txt = correctionsText();
+  assert.match(txt, /^MA\.aduanas\.dias_max: \S+ → 20 \(en la frontera\) · 2026-12-13$/m);
+  assert.match(txt, /^MA\.visados\.coste\.DE: .* → 0 · 2026-12-14$/m);
+  const out = String(paises.view());
+  assert.match(out, /Tienes 2 datos corregidos por ti/);
+  assert.match(out, /data-fb="dato" data-about="MA\.aduanas\.dias_max/);
 });

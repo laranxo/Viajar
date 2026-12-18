@@ -194,6 +194,11 @@ onLang(() => applyUserEdits());
 export const baseRoutes = () => baseDB?.routes || [];
 /** Valor original de la base para un dato, sin tus correcciones (para enseñar «base: …»). */
 export const baseValue = id => (baseDB?.data.find(x => x.id === id) || {}).value;
+/** Tus correcciones de datos (S.overrides) en texto, una por línea, para mandarlas al autor de una vez (D-14). */
+export function correctionsText() {
+  const show = v => v == null ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+  return Object.entries(S.overrides).map(([id, o]) => `${id}: ${show(baseValue(id))} → ${show(o.value)}${o.note ? ` (${o.note})` : ''} · ${o.date || ''}`).join('\n');
+}
 
 /* ---------- Consultas ---------- */
 /** Registro de los datos consultados durante un cálculo, para enseñar de dónde sale cada cifra. */

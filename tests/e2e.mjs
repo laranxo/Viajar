@@ -562,6 +562,10 @@ try {
     const st = await page.evaluate(async id => { const {S} = await import('./js/model.js'); return {ov: S.overrides[id], h: S.dbHistory.at(-1)}; }, id);
     assert.equal(st.ov.value, 123); assert.equal(st.ov.note, 'lo pagué yo');
     assert.equal(st.h.id, id, 'queda en el histórico de cambios');
+    // D-14: mandar las correcciones al autor abre la hoja de sugerencias con el dato dentro
+    await page.click('main [data-fb=dato]:has-text("Mandarlos al autor")'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('#helpPanel'), new RegExp(id.replace(/\./g, '\\.') + '.*123 \\(lo pagué yo\\)'));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200);
     await page.locator(`main [data-id="${id}"] [data-act=ovReset]`).evaluate(b => b.click()); await page.waitForTimeout(300);
     assert.equal(await page.evaluate(async id => (await import('./js/model.js')).S.overrides[id], id), undefined);
   });
