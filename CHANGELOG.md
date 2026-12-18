@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.197.0 · 2026-12-18
+- Sitios útiles, en todos los países: los campings que gestiona un organismo público (parques y bosques nacionales, BLM, parques estatales, ayuntamientos…) llevan 🏛 «público» con su gestor, si hay que reservar y el enlace a su web; en EE. UU., si no tiene web, a la búsqueda de Recreation.gov. Nuevo filtro «Para dormir › Solo públicos o gratis». Los sitios guardados se renuevan solos al abrir con conexión para traer estos datos. (PR 126)
+
 ## 2.196.0 · 2026-12-17
 - En ruta y Mapa, en todos los países: «🏕 ¿Puedo dormir aquí?» dice de quién es el terreno donde estás o en el punto que toques del mapa (espacio protegido, parque nacional, zona militar o tierra indígena, de OpenStreetMap; en EE. UU., además, tierras públicas BLM, bosques y parques nacionales y zonas vírgenes del inventario PAD-US) y la norma general para pernoctar, en verde, ámbar o rojo y con su fuente. Ajustes › Conexiones prueba también los dos servicios. (PR 125)
 

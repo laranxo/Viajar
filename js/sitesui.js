@@ -7,7 +7,8 @@ import {updateOsmSites, sitesProgress} from './online.js';
 import {addButton} from './stopsui.js';
 import {options, link, rel} from './components.js';
 import {on, commit, render} from './events.js';
-import {esc, fmt, fmtDec, toast, today, geoUrl} from './util.js';
+import {esc, fmt, fmtDec, toast, today, geoUrl, safeUrl} from './util.js';
+import {nearestCountry} from './geo.js';
 import {t} from './i18n.js';
 import {envelope} from './convoy.js';
 
@@ -40,22 +41,36 @@ export const siteKm = () => Math.min(+S.settings.siteKm || 10, SITE_CORRIDOR);
 let memo = null;
 /** Sitios por tramo con los filtros elegidos. Se recuerda el último cálculo: cruzar miles de puntos con la ruta cuesta. */
 export function sitesOnRoute(legs, cats = siteCats(), km = siteKm()) {
-  const all = allSites(), closed = Object.keys(S.siteMarks || {}).join();
-  const sig = legs.map(r => r.l.terrain).join() + routeKey(legs.map(r => r.l), S.live.osrm) + cats.join() + km + closed;
-  if (memo?.all !== all || memo.sig !== sig) memo = {all, sig, out: sitesByLeg(legs, all.filter(s => !S.siteMarks?.[s.id]), cats, km)};
+  const all = allSites(), closed = Object.keys(S.siteMarks || {}).join(), pub = !!S.settings.sitePub;
+  const sig = legs.map(r => r.l.terrain).join() + routeKey(legs.map(r => r.l), S.live.osrm) + cats.join() + km + closed + pub;
+  if (memo?.all !== all || memo.sig !== sig) memo = {all, sig, out: sitesByLeg(legs, all.filter(s => !S.siteMarks?.[s.id] && (!pub || pubOk(s))), cats, km)};
   return memo.out;
 }
 
+/** Con «Para dormir: solo públicos o gratis», los de pernocta que valen: gestionados por un organismo público o gratis. */
+export const pubOk = s => s.cat !== 'pernocta' || !!s.pub || s.fee === 'no';
 /** Filtros: categorías (botones que se encienden) y distancia máxima a la ruta. */
 export const siteFilters = () => html`<div class="chips sm" role="group" aria-label="${t('site.what')}">${Object.entries(SITE_CATS).filter(([k, c]) => !c.local || ioSites()?.items.some(s => s.cat === k)).map(([k, c]) =>
   html`<button class="chip" data-act="siteCat" data-k="${k}" aria-pressed="${siteCats().includes(k)}">${c.icon} ${c.label}</button>`)}</div>
-  <div class="row tight"><div><label for="siteKm">${t('site.within')}</label><select id="siteKm" data-ch="siteKm">${options(SITE_KM_OPTIONS.map(k => [String(k), t('site.kmRoute', {km: fmt(k)})]), String(siteKm()))}</select></div></div>`;
+  <div class="row tight"><div><label for="siteKm">${t('site.within')}</label><select id="siteKm" data-ch="siteKm">${options(SITE_KM_OPTIONS.map(k => [String(k), t('site.kmRoute', {km: fmt(k)})]), String(siteKm()))}</select></div>
+  <div><label for="sitePub">${t('site.pubFilter')}</label><select id="sitePub" data-ch="sitePub">${options([['', t('site.pubAll')], ['1', t('site.pubOnly')]], S.settings.sitePub ? '1' : '')}</select></div></div>`;
 
 /** Descripción corta: icono, tipo, precio, servicios y avisos (texto plano, también sirve para el mapa). */
 export function siteFacts(s, V = envelope(S.vehicle)) { // con convoy, las medidas del más grande
   const lim = siteLimits(s, V);
-  return {lim, text: [isIo(s) ? t('io.kind', {k: s.kind}) : '', fee(s), s.svc?.length ? t('site.also', {list: s.svc.map(x => SITE_CATS[x].label.toLowerCase()).join(', ')}) : '',
+  return {lim, text: [isIo(s) ? t('io.kind', {k: s.kind}) : '', s.pub ? s.op ? t('site.pubOp', {op: s.op}) : t('site.pub') : '', fee(s),
+    s.res === 'required' ? t('site.resReq') : s.res === 'recommended' ? t('site.resRec') : s.res === 'no' ? t('site.resNo') : '', s.svc?.length ? t('site.also', {list: s.svc.map(x => SITE_CATS[x].label.toLowerCase()).join(', ')}) : '',
     s.potable === 'no' ? t('site.notPotable') : '', s.open ? t('site.hours', {h: s.open}) : '', s.maxh && !lim.length ? t('site.maxhShort', {m: fmtDec(s.maxh)}) : '', age(s)].filter(Boolean).join(' · ')};
+}
+/**
+ * Dónde reservar o ver sus normas: la web del sitio en OpenStreetMap o, en un camping público de EE. UU. sin web,
+ * la búsqueda de Recreation.gov (la web oficial de reservas de los campings federales). [{url, label}]
+ */
+export function siteLinks(s) {
+  const web = safeUrl(s.web);
+  if (web) return [{url: web, label: s.res && s.res !== 'no' ? t('site.book') : t('site.web')}];
+  if (s.pub && nearestCountry(s.lat, s.lon) === 'US') return [{url: `https://www.recreation.gov/search?q=${encodeURIComponent(siteName(s))}`, label: 'Recreation.gov'}]; // i18n: no (marca)
+  return [];
 }
 /** Precio: gratis, de pago y cuánto (texto de OpenStreetMap). Las copias antiguas guardaban ya la frase. */
 function fee(s) {
@@ -77,7 +92,8 @@ export function siteRow({p: s, off}, km, ahead = false) {
   return html`<li><span>${c.icon} <b>${siteName(s)}</b> <span class="small muted">· ${!ahead ? `km ${fmt(km)}` : km > 0.5 ? t('site.ahead', {km: fmt(km)}) : t('site.here')}${off >= 1 ? t('site.detour', {km: fmt(off)}) : ''}</span>
     ${text ? html`<br><span class="small">${text}</span>` : ''}
     ${note ? html`<br><span class="small">★ ${note}</span>` : ''}
-    ${lim.length ? html`<br><span class="small bad">${t('site.noFit', {why: lim.join(', ')})}</span>` : ''}</span>
+    ${lim.length ? html`<br><span class="small bad">${t('site.noFit', {why: lim.join(', ')})}</span>` : ''}
+    ${siteLinks(s).map(x => html`<br><span class="small">${link(x.url, x.label)}</span>`)}</span>
     <span class="btns">${favBtn(s)}<a class="btn sm" href="${geoUrl(s)}" aria-label="${t('site.openApp')}">📍</a>${siteUrl(s) ? link(siteUrl(s), raw('<span class="small">OSM</span>')) : ''}<button class="sm" data-act="siteClosed" data-id="${s.id}" aria-label="${t('site.markClosed')}">✕</button></span></li>`;
 }
 
@@ -88,6 +104,7 @@ const favBtn = s => html`<button class="sm${isFav(s.id) ? ' on' : ''}" data-act=
 export function sitePopup(s) {
   const c = SITE_CATS[s.cat], {lim, text} = siteFacts(s);
   return `<b>${c.icon} ${esc(siteName(s))}</b>${text ? `<br>${esc(text)}` : ''}${lim.length ? `<br><b>${esc(t('site.noFit', {why: lim.join(', ')}))}</b>` : ''}` +
+    siteLinks(s).map(x => `<br><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join('') +
     `${s.phone ? `<br>☎ <a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${esc(s.phone)}</a>` : ''}` +
     (favs()[s.id]?.note ? `<br>★ ${esc(favs()[s.id].note)}` : '') +
     `<br><a href="${geoUrl(s)}">${esc(t('map.openApp'))}</a> · <a href="#" data-act="siteClosed" data-id="${esc(s.id)}">${esc(t('site.markClosedShort'))}</a>` +
@@ -189,6 +206,7 @@ const closedCount = () => Object.keys(S.siteMarks || {}).length;
 on('click', 'siteClosed', (el, e) => { e?.preventDefault(); (S.siteMarks ||= {})[el.dataset.id] = today(); toast(t('site.marked')); return commit(); });
 on('click', 'siteUnmark', () => { S.siteMarks = {}; return commit(); });
 on('change', 'siteKm', el => { S.settings.siteKm = +el.value; return commit(); });
+on('change', 'sitePub', el => { S.settings.sitePub = el.value === '1'; return commit(); });
 on('click', 'sitesGet', async () => {
   if (!navigator.onLine) return toast(t('site.offline'));
   const run = updateOsmSites(scn(), {force: true});

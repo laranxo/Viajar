@@ -909,7 +909,8 @@ try {
       if (calls > failAfter) return r.fulfill({status: 504, body: 'ocupado'});
       const q = decodeURIComponent(r.request().postData().slice(5)), boxes = new Set(q.match(/\([-\d.]+,[-\d.]+,[-\d.]+,[-\d.]+\)/g));
       const elements = [...boxes].flatMap(b => { const [s, w, n, e] = b.slice(1, -1).split(',').map(Number), lat = (s + n) / 2, lon = (w + e) / 2;
-        return [{type: 'node', id: ++id, lat, lon, tags: {tourism: 'camp_site', name: 'Camping ' + id, drinking_water: 'yes', ...(id === 1 ? {maxheight: '3'} : {})}},
+        return [{type: 'node', id: ++id, lat, lon, tags: {tourism: 'camp_site', name: 'Camping ' + id, drinking_water: 'yes', ...(id === 1 ? {maxheight: '3'} : {}),
+          ...(id % 4 === 1 ? {operator: 'Parque Nacional de Prueba', reservation: 'required', website: 'https://example.org/reservas'} : {})}},
           {type: 'node', id: ++id, lat, lon: lon + 0.01, tags: {amenity: 'atm'}}]; });
       await r.fulfill({contentType: 'application/json', body: JSON.stringify({elements})});
     });
@@ -942,6 +943,22 @@ try {
     await page.click('[data-act=siteCat][data-k=pernocta]'); await page.waitForTimeout(300);
     assert.equal(await page.locator('main details ul.stops li').count(), camps);
     await page.click('[data-act=siteCat][data-k=pernocta]'); await page.waitForTimeout(300);
+    // campings públicos: 🏛 con su gestor, reserva y web; «Solo públicos o gratis» deja solo esos para dormir
+    const main0 = await page.textContent('main');
+    assert.match(main0, /🏛 público \(Parque Nacional de Prueba\) · .*reserva obligatoria/);
+    assert.ok(await page.locator('main details ul.stops li a[href="https://example.org/reservas"]', {hasText: 'Reservar o ver normas'}).count() > 0);
+    await page.selectOption('#sitePub', '1');
+    await page.waitForFunction(n => document.querySelectorAll('main details ul.stops li').length < n, camps, {timeout: 5000}).catch(() => {});
+    const pubs = await page.locator('main details ul.stops li').count();
+    assert.ok(pubs > 0 && pubs < camps, 'solo los públicos');
+    assert.equal(await page.locator('main details ul.stops li', {hasText: '🏛 público'}).count(), pubs);
+    // en EE. UU., un camping público sin web enlaza a la búsqueda de Recreation.gov; fuera, nada
+    const links = await page.evaluate(async () => { const u = await import('./js/sitesui.js'), s = {id: 'OSM_node_9', cat: 'pernocta', pub: 1, name: 'Goblin Valley'};
+      return [u.siteLinks({...s, lat: 38.5, lon: -110.5}), u.siteLinks({...s, lat: 40.4, lon: -3.7})]; });
+    assert.match(links[0][0].url, /^https:\/\/www\.recreation\.gov\/search\?q=Goblin%20Valley$/); assert.deepEqual(links[1], []);
+    await page.selectOption('#sitePub', '');
+    await page.waitForFunction(n => document.querySelectorAll('main details ul.stops li').length === n, camps, {timeout: 5000}).catch(() => {});
+    assert.equal(await page.locator('main details ul.stops li').count(), camps);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
     // marcar un sitio como cerrado: deja de salir y se puede deshacer
     await page.locator('main details ul.stops li [data-act=siteClosed]').first().dispatchEvent('click'); await page.waitForTimeout(300);
