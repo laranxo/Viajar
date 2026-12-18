@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.220.0 · 2026-12-18
+- 📋 La ayuda se lee mejor: en el «?» de cada bloque, la ayuda de cada pantalla, la Ayuda completa, la Guía y las notas largas (aviso de datos, privacidad, sincronizar, perfiles, mapas, combustible…), los textos largos van en viñetas, una idea por línea, en los 5 idiomas. (PR 151)
+
 ## 2.219.0 · 2026-12-18
 - 🗺 En Mapa, «GPX (OsmAnd)» y «KML (Organic Maps)» llevan toda la ruta en grupos: paradas, ferris, repostajes, noches, ★ Mis sitios con tu nota, restricciones y fronteras, con colores en Organic Maps. (PR 150)
 - 🛰 En Diario › Ruta recorrida, «Importar traza (GPX)» lee la grabación de OsmAnd u Organic Maps: km de verdad por día y por país, y la línea en el mapa. Los saltos imposibles del GPS no cuentan. (PR 150)

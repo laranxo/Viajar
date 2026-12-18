@@ -21,13 +21,36 @@ export function th(key, v = {}) {
   return new Safe(esc(t(key, {...v, ...marks})).replace(/\u0000(\d+)\u0000/g, (m, i) => part(vals[i])));
 }
 
-/** Texto largo traducido con un formato mínimo que cualquiera puede escribir en locales/ sin HTML: párrafos separados
- *  por una línea en blanco, listas con «- » o «1. » al principio de cada línea y **negritas**. Valores como en th(). */
-export function tmd(key, v = {}) {
-  const block = b => {
-    const lines = b.split('\n'), list = re => lines.every(l => re.test(l)) && lines.map(l => `<li>${l.replace(re, '')}</li>`).join('');
-    const ol = list(/^\d+\.\s+/), ul = !ol && list(/^-\s+/);
-    return ol ? `<ol>${ol}</ol>` : ul ? `<ul>${ul}</ul>` : `<p>${b}</p>`;
-  };
-  return raw(String(th(key, v)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n\s*\n/).map(b => block(b.trim())).join(''));
+/** Línea de lista: «- » (viñeta) o «1. » (numerada) al principio. */
+const LI = /^(?:(-)|\d+\.)\s+/;
+/** HTML ya escapado con el formato mínimo de los textos largos de locales/ → bloques: párrafos separados por una línea en
+ *  blanco, líneas con «- » (viñetas) o «1. » (lista numerada) y **negritas**. Una línea normal seguida de viñetas queda
+ *  como entrada de la lista («Qué es…:» + puntos). */
+function blocks(s) {
+  const out = [];
+  for (const b of s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n\s*\n/)) {
+    let list = null, para = [];
+    const endPara = () => { if (para.length) out.push(`<p>${para.join(' ')}</p>`); para = []; };
+    const endList = () => { if (list) out.push(`<${list.tag} class="md">${list.items.map(x => `<li>${x}</li>`).join('')}</${list.tag}>`); list = null; };
+    for (const line of b.trim().split('\n').map(l => l.trim()).filter(Boolean)) {
+      const m = LI.exec(line);
+      if (!m) { endList(); para.push(line); continue; }
+      const tag = m[1] ? 'ul' : 'ol';
+      if (list?.tag !== tag) { endPara(); endList(); list = {tag, items: []}; }
+      list.items.push(line.slice(m[0].length));
+    }
+    endPara(); endList();
+  }
+  return out.join('');
 }
+
+/** ¿Lleva el texto alguna línea de lista? (para no pegarle delante un título en la misma línea). */
+export const hasList = s => String(s).split('\n').some(l => LI.test(l.trim()));
+
+/** Texto largo ya traducido (p. ej. los de la ayuda) con el formato mínimo de tmd(): párrafos y viñetas. Se escapa todo. */
+export const md = text => raw(blocks(esc(text)));
+
+/** Texto largo traducido con un formato mínimo que cualquiera puede escribir en locales/ sin HTML: párrafos separados
+ *  por una línea en blanco, listas con «- » o «1. » al principio de cada línea y **negritas**. Valores como en th().
+ *  Los textos largos van en viñetas, una idea por línea (Manu 2026-12-18; tools/listas.mjs los pasa). */
+export const tmd = (key, v = {}) => raw(blocks(String(th(key, v))));

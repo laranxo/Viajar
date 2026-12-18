@@ -551,3 +551,4 @@ html.drive-on body{overflow:hidden}
 .drive-btns{display:grid;grid-template-columns:2fr 3fr;gap:10px;margin-top:auto}.drive-btns button{min-height:72px;font-size:21px;white-space:nowrap}
 @media (orientation:landscape) and (max-height:500px){.drive{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:8px}.drive-top,.drive-btns{grid-column:1/-1}.drive :is(.drive-next,.drive-kpis)>div>b{font-size:clamp(24px,7vh,40px)}.drive-btns button{min-height:56px}}
 .docf{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:2px 2px 2px 8px;margin:2px 0}
+ul.md,ol.md{padding-left:20px;margin:4px 0}ul.md li,ol.md li{margin:2px 0}

@@ -1,7 +1,7 @@
 // Cuaderno de ruta: el escenario activo entero en un solo documento para leer, imprimir o guardar en PDF (con la
 // impresión del propio navegador: gratis y sin conexión). No tiene datos propios: junta lo que ya calcula la app
 // (etapas, países, fronteras, avisos, dinero, papeles y fuentes) y las notas del escenario. Se abre desde el Panel.
-import {html} from '../html.js';
+import {html, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, scn, cname, DB, save} from '../model.js';
@@ -96,7 +96,7 @@ export function view() {
   <h2>${t('nav.tab.papeles')} ${hq('cuaderno.papeles')}</h2>
   ${papers(R.cal.at(-1)?.to)}
   ${sourcesTable(R, null, 'cuaderno.fuentes')}
-  <p class="small muted">${t('app.notice')}</p>
+  <div class="small muted">${tmd('app.notice')}</div>
   <p class="small muted">${t('cdn.foot', {app: t('app.name'), date: fdate(new Date(), 'num'), url: globalThis.location ? location.origin + location.pathname : ''})}</p>
   </div>`;
 }
