@@ -5,6 +5,8 @@ import {shopKind} from './vehicles.js';
 
 /** Minúsculas y sin tildes, para comparar marcas («Citroën» = «citroen»). */
 const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/** Marcas de dos palabras sin ficha propia (sus concesionarios en la base llevan este id). */
+const TWO_WORDS = {'land rover': 'land_rover', 'range rover': 'land_rover'}; // i18n: no (marcas)
 /** Palabras de «Marca y modelo» tal como las escribió el usuario. */
 const words = make => String(make || '').split(/[\s,/()–-]+/).filter(Boolean);
 
@@ -22,7 +24,8 @@ export function brandOf(V, brands = []) {
     const w = ws.find(x => info.match.includes(fold(x)));
     if (w) return {id: info.id, name: info.group ? w : info.name, info};
   }
-  return {id: fold(ws[0]), name: ws[0], info: null};
+  const two = fold(ws.slice(0, 2).join(' '));
+  return TWO_WORDS[two] ? {id: TWO_WORDS[two], name: ws.slice(0, 2).join(' '), info: null} : {id: fold(ws[0]), name: ws[0], info: null};
 }
 
 /** ¿Es un dato de país de mantenimiento de otra marca (p. ej. «mantenimiento.iveco» con un vehículo que no es Iveco)? */

@@ -96,3 +96,23 @@ test('Recambios y talleres: fichas, ficha de marca y botón según la marca del 
   assert.match(h, /Escribe la marca en «Marca y modelo»/);
   assert.match(h, /Buscar talleres de coche en OpenStreetMap/);
 });
+
+test('concesionarios de otras marcas donde escasean: solo los de tu marca', async () => {
+  await import('./helpers.mjs');
+  const W = await import('../js/workshops.js');
+  setState(null); applyUserEdits();
+  const at = (make, type, c) => { Object.assign(S.vehicle, {...typePreset(type), make}); return W.workshopsOf(c).map(w => w.name); };
+  assert.deepEqual(brandOf(V('coche', 'Land Rover Defender 110'), DB.brands)?.id, 'land_rover');
+  assert.deepEqual(brandOf(V('coche', 'Range Rover Sport'), DB.brands)?.id, 'land_rover');
+  assert.equal(brandOf(V('coche', 'Toyota Land Cruiser'), DB.brands)?.id, 'toyota', '«Land Cruiser» es Toyota');
+  assert.deepEqual(at('Toyota Land Cruiser', 'coche', 'TN'), ['BSB Toyota']);
+  assert.deepEqual(at('Land Rover Defender', 'coche', 'TN'), ['Alpha International – Land Rover']);
+  assert.deepEqual(at('Renault Master', 'furgoneta', 'TN'), ['ARTES – Renault']);
+  assert.ok(at('MAN TGM', 'camion', 'EG').includes('Global Auto Group – MAN'));
+  assert.ok(at('Mercedes-Benz Sprinter', 'furgoneta', 'MA').includes('Auto Nejma – Mercedes-Benz'));
+  assert.ok(!at('Iveco Daily', 'camion', 'TN').some(n => /Toyota|Ford|Renault/.test(n)), 'nada de otras marcas a un Iveco');
+  for (const w of DB.workshops.filter(x => x.id.startsWith('C_'))) {
+    assert.ok(w.brand && w.kind === 'oficial' && /^https:\/\//.test(w.url) && w.consulted, w.id);
+    if (w.reliability === 'baja') assert.ok(w.warning, `${w.id}: lo dudoso avisa`);
+  }
+});
