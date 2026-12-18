@@ -770,7 +770,7 @@
   "hoy.photo.confirmDel": "Retirer cette photo de la journée ? Elle est effacée du téléphone.",
   "hoy.photo.added": "Photos enregistrées dans la journée : {n}.",
   "hoy.photo.max": "{max} photos par jour au maximum.",
-  "hoy.photo.space": "L’appli occupe {used} Mo sur les {quota} Mo que permet ce navigateur ({pct} %).",
+  "hoy.photo.space": "L’appli occupe {used} sur les {quota} que permet ce navigateur ({pct} %).",
   "hoy.dayUpdate": "Mettre à jour la journée",
   "hoy.daySave": "Enregistrer la journée",
   "hoy.listToday": "Noté aujourd’hui ({n})",

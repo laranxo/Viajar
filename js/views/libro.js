@@ -16,22 +16,23 @@ import {$, toast, download} from '../util.js';
 /** Solo sale en el menú y la Ayuda a quien puede usarlo. */
 export const enabled = () => screenOn('libro');
 
+let B = null; // el libro que se pintó, para dibujar su mapa en after() sin recalcularlo
+
 /** Pinta el Libro del viaje del diario activo (o, sin acceso, de quién es). */
 export function view() {
   const back = html`<a class="btn sm" href="#diario">${t('lb.back')}</a>`;
   if (!enabled()) return html`<h1>📕 ${t('nav.tab.libro')}</h1><p>${t('pro.only.libro')}</p><div class="btns">${back}</div>`;
   return html`<div class="lb">
   <div class="btns lb-tools"><button class="sm pri" data-act="lbPrint">🖨️ ${t('cdn.print')}</button><button class="sm" data-act="lbFile">⬇️ ${t('lb.file')}</button>${hq('libro.archivo')}${back}</div>
-  ${bookBody(bookData(journal()), raw('<div id="lbMap" class="blk lb-map-box"></div>'), hq)}
+  ${bookBody(B = bookData(journal()), raw('<div id="lbMap" class="blk lb-map-box"></div>'), hq)}
   </div>`;
 }
 
 /** Dibuja el mapa y pone las fotos. */
 export async function after() {
-  if (!enabled()) return;
+  if (!enabled() || !B) return;
   const box = $('#lbMap');
-  if (box) box.innerHTML = await bookMap(bookData(journal())); // SVG hecho aquí, con los nombres escapados
-  await fillPhotos($('#main'));
+  await Promise.all([bookMap(B).then(svg => { if (box) box.innerHTML = svg; }), fillPhotos($('#main'))]); // SVG hecho aquí, con los nombres escapados
 }
 
 on('click', 'lbPrint', () => { openForPrint(); print(); });

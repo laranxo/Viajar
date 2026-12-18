@@ -1134,7 +1134,7 @@ try {
     await page.emulateMedia({media: 'screen'});
     assert.equal(tools, false, 'en papel, sin botones');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=lbFile]')]);
-    assert.match(dl.suggestedFilename(), /^libro-.+\.html$/);
+    assert.match(dl.suggestedFilename(), /^diario_.+\.html$/);
     const file = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
     assert.equal((file.match(/<img src="data:image\/jpeg;base64,/g) || []).length, 2, 'las dos fotos dentro');
     assert.match(file, /Content-Security-Policy/);

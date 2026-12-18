@@ -35,8 +35,9 @@ export async function routeMap(svg, R) {
 /** Encuadre Mercator de unos puntos {lat, lon} en W×H px, con margen: P(lon, lat) → [x, y] y path(coords) → «d» de SVG. */
 function frame(pts, W, H) {
   // con un bucle: un viaje largo trazado por carretera tiene decenas de miles de puntos (Math.min(...x) desborda en Safari)
-  let [x0, y0, x1, y1] = pts.length ? pts.reduce(([a, b, c, d], p) => [Math.min(a, p.lon), Math.min(b, p.lat), Math.max(c, p.lon), Math.max(d, p.lat)], [Infinity, Infinity, -Infinity, -Infinity])
-    : [-18, 15, 36, 45];
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of pts) { x0 = Math.min(x0, p.lon); y0 = Math.min(y0, p.lat); x1 = Math.max(x1, p.lon); y1 = Math.max(y1, p.lat); }
+  if (!pts.length) [x0, y0, x1, y1] = [-18, 15, 36, 45];
   const px = Math.max(1.5, (x1 - x0) * .12), py = Math.max(1.5, (y1 - y0) * .12);
   x0 -= px; x1 += px; y0 -= py; y1 += py;
   const merc = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI;

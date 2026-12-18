@@ -127,7 +127,7 @@ test('archivo HTML: un solo archivo con las fotos dentro, sin nada de fuera ni c
   assert.doesNotMatch(page, /data-ph=|<script|data-act|data-hq|https?:\/\//, 'sin huecos, código, botones ni enlaces de fuera');
   assert.match(page, /<svg class="lb-map"/);
   assert.match(page, /Camping &lt;Atlas&gt;/);
-  assert.match(bookName({name: 'Marruecos: invierno 2027!'}), /^libro-marruecos-invierno-2027-\d{4}-\d{2}-\d{2}\.html$/);
+  assert.match(bookName({name: 'Marruecos: invierno 2027!'}), /^diario_Marruecos_invierno_2027_\d{4}-\d{2}-\d{2}\.html$/, 'como los demás archivos del diario');
 });
 
 test('archivo HTML: una foto que no es imagen (copia manipulada) no entra; una que falta, tampoco', async () => {
@@ -145,7 +145,7 @@ test('fotos del día: van en la copia y en los perfiles; no viajan al enviar el 
   assert.deepEqual(dayPhotoIds(S.days), ['dia_a']);
   assert.ok(photoItems(S).some(x => x.id === 'dia_a' && x.photo), 'la copia «con fotos» las lleva');
   const pkg = packJournal(J.id);
-  assert.deepEqual(pkg.days.map(d => d.photos), [[], []], 'el paquete no lleva ids de fotos que no viajan');
+  assert.ok(pkg.days.every(d => !('photos' in d)), 'el paquete no lleva ids de fotos que no viajan');
   assert.deepEqual(S.days[0].photos, ['dia_a'], 'el diario propio no cambia');
   fresh();
   mergeJournal({...pkg, days: pkg.days.map(d => ({...d, photos: ['x']}))});

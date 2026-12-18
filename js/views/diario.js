@@ -13,7 +13,7 @@ import {dropPhotos} from '../profiles.js';
 import {screenOn} from '../nav.js';
 import {$, fmt, fdate, today, uid, toast, download, geoUrl, shareFile} from '../util.js';
 import {eur} from '../money.js';
-import {GROUPS, METRICS, KINDS, SLEEP, PAY, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, daily, averages} from '../journal.js';
+import {GROUPS, METRICS, KINDS, SLEEP, PAY, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, daily, averages, fileName, nightLabel} from '../journal.js';
 import {catsOf, catName} from '../cats.js';
 import {realConsumption} from '../consumo.js';
 import {xlsx} from '../xlsx.js';
@@ -59,7 +59,7 @@ export function view() {
   <div class="btns"><a class="btn sm pri" href="#hoy" data-act="dayEdit" data-date="${today()}">${t('j.today')}</a>${screenOn('libro') ? html`<a class="btn sm" href="#libro">📕 ${t('nav.tab.libro')}</a>` : ''}</div>
   ${D.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th class="n">${t('j.th.kmDay')}</th><th class="n">${t('j.th.odo')}</th><th>${t('hoy.country')}</th><th>${t('track.night')}</th><th>${t('j.th.note')}</th></tr></thead><tbody>
   ${daysWithKm(D).reverse().map(d => html`<tr><td><span class="tt">${fdate(d.date, 'num')}</span><a class="btn sm" href="#hoy" data-act="dayEdit" data-date="${d.date}" aria-label="${t('j.fixDay', {date: fdate(d.date, 'num')})}">✎</a><button class="sm" data-act="dayDel" data-id="${d.id}" aria-label="${t('j.delDay')}">✕</button></td><td class="n">${d.km != null ? fmt(d.km) : '—'}</td><td class="n">${d.odo ? fmt(d.odo) : '—'}</td><td>${cname(d.country)}</td>
-    <td>${SLEEP[d.place?.kind] || ''}${d.place?.name ? ` · ${d.place.name}` : ''}${d.place?.lat != null ? html` <a href="${geoUrl(d.place)}">📍</a>` : ''}</td><td class="wide">${d.photos?.length ? html`<a href="#hoy" data-act="dayEdit" data-date="${d.date}" aria-label="${t('j.photos', {n: d.photos.length})}">📷${d.photos.length}</a> ` : ''}${d.notes || ''}</td></tr>`)}
+    <td>${nightLabel(d.place)}${d.place?.lat != null ? html` <a href="${geoUrl(d.place)}">📍</a>` : ''}</td><td class="wide">${d.photos?.length ? html`<a href="#hoy" data-act="dayEdit" data-date="${d.date}" aria-label="${t('j.photos', {n: d.photos.length})}">📷${d.photos.length}</a> ` : ''}${d.notes || ''}</td></tr>`)}
   </tbody></table></div>` : html`<p class="small muted">${t('j.days.none')}</p>`}
 
   ${trackCard(E, D)}
@@ -158,7 +158,6 @@ on('click', 'chAdd', () => { S.settings.charts.push({id: uid(), by: 'month', kin
 on('click', 'chDel', el => { S.settings.charts = S.settings.charts.filter(c => c.id !== el.dataset.id); return commit(); });
 
 /* ---------- Exportar ---------- */
-const fileName = (J, ext) => `${t('j.file')}_${jName(J).replace(/[^\p{L}\p{N}]+/gu, '_')}_${today()}.${ext}`;
 on('click', 'jXlsx', () => {
   if (!allowPro('excel')) return;
   const J = journal(), E = entriesOf(J.id), D = daysOf(J.id), M = summary(E, D), st = S.settings;

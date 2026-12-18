@@ -240,6 +240,11 @@ export function summary(entries, days) {
     cash: sum(gastos.filter(e => e.pay === 'efectivo').map(e => e.eur))};
 }
 
+/** Nombre de un archivo exportado de un diario (Excel, GPX, envío, libro): Diario_<nombre>_<fecha>.<ext>. */
+export const fileName = (J, ext) => `${t('j.file')}_${jName(J).replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '')}_${today()}.${ext}`;
+/** Dónde se durmió: tipo de noche y sitio («Camping · Atlas»). */
+export const nightLabel = p => [SLEEP[p?.kind], p?.name].filter(Boolean).join(' · ');
+
 /** Gráficos por defecto de un diario. */
 export const defaultCharts = () => [
   {id: uid(), by: 'cat', kind: 'gasto', metric: 'pct', cat: ''},
@@ -251,7 +256,7 @@ export const defaultCharts = () => [
 export function packJournal(id) {
   const j = S.journals.find(x => x.id === id);
   const E = entriesOf(id), mine = ownUsed(S.settings, E);
-  return {type: 'xeito-diario', v: 1, journal: j, days: daysOf(id).map(d => ({...d, photos: []})), entries: E.map(e => ({...e, photo: false})), cats: mine.gasto, inc: mine.ingreso};
+  return {type: 'xeito-diario', v: 1, journal: j, days: daysOf(id).map(({photos, ...d}) => d), entries: E.map(e => ({...e, photo: false})), cats: mine.gasto, inc: mine.ingreso};
 }
 
 /**

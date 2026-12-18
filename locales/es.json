@@ -770,7 +770,7 @@
   "hoy.photo.confirmDel": "¿Quitar esta foto del día? Se borra del móvil.",
   "hoy.photo.added": "Fotos guardadas en el día: {n}.",
   "hoy.photo.max": "Como mucho {max} fotos por día.",
-  "hoy.photo.space": "La app ocupa {used} MB de {quota} MB que deja este navegador ({pct} %).",
+  "hoy.photo.space": "La app ocupa {used} de {quota} que deja este navegador ({pct} %).",
   "hoy.dayUpdate": "Actualizar día",
   "hoy.daySave": "Guardar día",
   "hoy.listToday": "Apuntado hoy ({n})",

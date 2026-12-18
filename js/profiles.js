@@ -116,7 +116,7 @@ async function othersPhotos(rest = profiles().list.filter(p => p.id !== R.active
  *  solo ocupa sitio. */
 export async function dropPhotos(ids) {
   if (!ids.length) return;
-  const shared = await othersPhotos().catch(() => null);
+  const shared = profiles().list.length > 1 ? await othersPhotos().catch(() => null) : new Set();
   if (shared) for (const id of ids) if (!shared.has(id)) await delPhoto(id).catch(() => {});
 }
 

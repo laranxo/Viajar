@@ -770,7 +770,7 @@
   "hoy.photo.confirmDel": "Remove this photo from the day? It is deleted from the phone.",
   "hoy.photo.added": "Photos saved to the day: {n}.",
   "hoy.photo.max": "At most {max} photos per day.",
-  "hoy.photo.space": "The app uses {used} MB of the {quota} MB this browser allows ({pct} %).",
+  "hoy.photo.space": "The app uses {used} of the {quota} this browser allows ({pct} %).",
   "hoy.dayUpdate": "Update day",
   "hoy.daySave": "Save day",
   "hoy.listToday": "Logged today ({n})",

@@ -770,7 +770,7 @@
   "hoy.photo.confirmDel": "Dieses Foto vom Tag entfernen? Es wird vom Handy gelöscht.",
   "hoy.photo.added": "Fotos im Tag gespeichert: {n}.",
   "hoy.photo.max": "Höchstens {max} Fotos pro Tag.",
-  "hoy.photo.space": "Die App belegt {used} MB von {quota} MB, die dieser Browser erlaubt ({pct} %).",
+  "hoy.photo.space": "Die App belegt {used} von {quota}, die dieser Browser erlaubt ({pct} %).",
   "hoy.dayUpdate": "Tag aktualisieren",
   "hoy.daySave": "Tag speichern",
   "hoy.listToday": "Heute notiert ({n})",

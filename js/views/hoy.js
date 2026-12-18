@@ -19,7 +19,7 @@ import {canAdd} from '../apoyo.js';
 import {allowAdd} from '../apoyoui.js';
 import {kpi, options, countryOptions, fullOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {$, fmt, fdate, sum, today, toast, here, days, shareText, toNum} from '../util.js';
+import {$, fmt, fdate, megas, sum, today, toast, here, days, shareText, toNum} from '../util.js';
 import {eur, paid} from '../money.js';
 
 /** Fecha que se está apuntando (hoy salvo que la cambies), ubicación del día y foto del próximo ticket. */
@@ -114,7 +114,7 @@ export const NOTE_MAX = 4000;
 
 /** Fotos del día (D-06): miniaturas (se llenan en after), ✕ para quitar una y «Añadir fotos» hasta DAY_MAX. */
 function dayPhotos(day) {
-  const ids = day?.photos || [], room = ids.length < DAY_MAX && canAdd('fotos', ids.length);
+  const ids = day?.photos || [], room = canAdd('fotos', ids.length);
   return html`<div class="wide-field day-ph"><span class="lbl">${t('hoy.photos', {n: ids.length, max: DAY_MAX})}</span>
     ${hq('hoy.fotos')}<div class="ph-row">${ids.map((id, i) => html`<span class="ph"><button type="button" class="ph-see" data-act="dayPhotoSee" data-id="${id}" aria-label="${t('hoy.photo.see', {n: i + 1})}"><img data-ph="${id}" alt=""></button><button type="button" class="sm" data-act="dayPhotoDel" data-id="${id}" aria-label="${t('hoy.photo.del', {n: i + 1})}">✕</button></span>`)}
     ${ids.length < DAY_MAX ? room ? html`<label class="btn sm" for="h_photo">📷 ${t('hoy.photo.add')}</label><input type="file" id="h_photo" accept="image/*" multiple data-ch="dayPhoto" hidden>`
@@ -145,8 +145,8 @@ export async function after() {
   await fillPhotos($('#hf'));
   const sp = $('#hf img[data-ph]') && await space(), el = $('#h_space'); // i18n: no (selector)
   if (!sp || !el?.isConnected) return;
-  const mb = b => fmt(b / 1048576), pct = sp.quota ? Math.round(sp.usage / sp.quota * 100) : 0;
-  el.textContent = t('hoy.photo.space', {used: mb(sp.usage), quota: mb(sp.quota), pct});
+  const pct = sp.quota ? Math.round(sp.usage / sp.quota * 100) : 0;
+  el.textContent = t('hoy.photo.space', {used: megas(sp.usage), quota: megas(sp.quota), pct});
   el.classList.toggle('bad', pct >= 80 || sp.free < 200 * 1048576);
 }
 

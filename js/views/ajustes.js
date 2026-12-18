@@ -10,7 +10,7 @@ import {SERVICES, netState} from '../netlog.js';
 import {field, link, actionBar, segField, isNum} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {SETTINGS} from '../valid.js';
-import {today, toast, download, shareFile, fmt, fdate, curName, regionName, list, APP_NAME} from '../util.js';
+import {today, toast, download, shareFile, fdate, megas, curName, regionName, list, APP_NAME} from '../util.js';
 import * as store from '../store.js';
 import {errorLog, clearErrors} from '../errors.js';
 import {STATE_VERSION, versionOf} from '../migrate.js';
@@ -318,8 +318,7 @@ on('click', 'errClear', () => { clearErrors(); render(); });
 export async function after() {
   const [kept, sp] = await Promise.all([store.persist(), store.space()]), el = document.getElementById('stInfo');
   if (!el) return;
-  const mb = b => fmt(b / 1e6, b < 1e8 ? 1 : 0) + ' MB';
-  el.textContent = (kept ? t('set.kept') : t('set.notKept')) + (sp ? ' ' + t('set.space', {used: mb(sp.usage), free: mb(sp.free)}) : '');
+  el.textContent = (kept ? t('set.kept') : t('set.notKept')) + (sp ? ' ' + t('set.space', {used: megas(sp.usage), free: megas(sp.free)}) : '');
 }
 
 /**

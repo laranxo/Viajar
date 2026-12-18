@@ -76,11 +76,11 @@ let urls = [];
 /** Pone su foto en cada <img data-ph="id"> de root (miniaturas de Hoy, Libro del viaje) y libera las de la vez anterior. */
 export async function fillPhotos(root = document) {
   urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
-  for (const img of root.querySelectorAll('img[data-ph]')) { // i18n: no (selector)
+  await Promise.all([...root.querySelectorAll('img[data-ph]')].map(async img => { // i18n: no (selector)
     const b = await getPhoto(img.dataset.ph).catch(() => null);
-    if (!isImage(b) || !img.isConnected) { img.classList.add('ph-none'); continue; }
+    if (!isImage(b) || !img.isConnected) return img.classList.add('ph-none');
     const u = URL.createObjectURL(b); urls.push(u); img.src = u;
-  }
+  }));
 }
 
 /**

@@ -770,7 +770,7 @@
   "hoy.photo.confirmDel": "Togliere questa foto dalla giornata? Viene cancellata dal telefono.",
   "hoy.photo.added": "Foto salvate nella giornata: {n}.",
   "hoy.photo.max": "Al massimo {max} foto al giorno.",
-  "hoy.photo.space": "L’app occupa {used} MB dei {quota} MB che concede questo browser ({pct} %).",
+  "hoy.photo.space": "L’app occupa {used} dei {quota} che concede questo browser ({pct} %).",
   "hoy.dayUpdate": "Aggiorna giornata",
   "hoy.daySave": "Salva giornata",
   "hoy.listToday": "Registrato oggi ({n})",

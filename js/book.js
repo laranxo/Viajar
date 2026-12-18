@@ -5,11 +5,11 @@
 import {html, raw} from './html.js';
 import {t, getLang} from './i18n.js';
 import {S, cname, jName} from './model.js';
-import {SLEEP, entriesOf, daysOf, daysWithKm, daily, summary} from './journal.js';
+import {entriesOf, daysOf, daysWithKm, daily, summary, nightLabel, fileName} from './journal.js';
 import {trackPoints, trackSegments, trackLines} from './track.js';
 import {loadWorld, trackSvg} from './mapsvg.js';
 import {getPhoto, blobToDataUrl, isImage} from './photos.js';
-import {fmt, fdate, esc, today} from './util.js';
+import {fmt, fdate, esc} from './util.js';
 import {eur} from './money.js';
 
 /** Datos del libro de un diario: resumen, días con algo que contar (en orden) y noches con ubicación. */
@@ -27,14 +27,12 @@ export async function bookMap({E, D, M}) {
   return trackSvg(trackLines(trackSegments(trackPoints(E, D), S.live.track)), nights, M.byCountry.map(x => x.c), t('lb.map'));
 }
 
-/** Dónde se durmió: tipo de noche y sitio. */
-const where = d => [SLEEP[d?.place?.kind], d?.place?.name].filter(Boolean).join(' · ');
-
 /** Un día del libro: fecha, país y noche, km, gasto, el texto del día y sus fotos (<img data-ph>, se llenan luego). */
 function chapter(c) {
-  const d = c.day, bits = [c.km != null ? `${fmt(c.km)} km` : '', d?.odo ? t('lb.odo', {n: fmt(d.odo)}) : '', c.eur ? eur(c.eur) : ''].filter(Boolean);
+  const d = c.day, night = nightLabel(d?.place);
+  const bits = [night && `🌙 ${night}`, c.km != null && `${fmt(c.km)} km`, d?.odo && t('lb.odo', {n: fmt(d.odo)}), c.eur && eur(c.eur)].filter(Boolean);
   return html`<article class="lb-day"><h3>${fdate(c.date, 'day')}${d?.country ? html` <span class="small muted">· ${cname(d.country)}</span>` : ''}</h3>
-    ${where(d) || bits.length ? html`<p class="small">${[where(d) && `🌙 ${where(d)}`, ...bits].filter(Boolean).join(' · ')}</p>` : ''}
+    ${bits.length ? html`<p class="small">${bits.join(' · ')}</p>` : ''}
     ${d?.notes ? html`<p class="lb-note">${d.notes}</p>` : ''}
     ${d?.photos?.length ? html`<div class="lb-ph">${d.photos.map(id => html`<img data-ph="${id}" alt="${t('lb.photoOf', {date: fdate(c.date, 'num')})}">`)}</div>` : ''}
   </article>`;
@@ -77,8 +75,8 @@ h1{font-size:1.8em;margin:.2em 0}h2{margin:1.4em 0 .4em;border-bottom:1px solid 
 .lb-ph img{width:100%;height:auto;border-radius:4px}.lb-day{break-inside:avoid-page}
 @media print{body{padding:0}h2,h3{break-after:avoid}.lb-ph img{break-inside:avoid}}`;
 
-/** Nombre del archivo del libro: libro-<diario>-<fecha>.html, sin caracteres raros. */
-export const bookName = J => `libro-${jName(J).normalize('NFD').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase().slice(0, 40) || 'viaje'}-${today()}.html`; // i18n: no (nombre de archivo)
+/** Nombre del archivo del libro: el de los demás archivos del diario. */
+export const bookName = J => fileName(J, 'html');
 
 /**
  * El libro en un solo archivo HTML (Blob), con las fotos dentro como data URL y el mapa en SVG. Se arma por partes,
@@ -86,7 +84,8 @@ export const bookName = J => `libro-${jName(J).normalize('NFD').replace(/[^\w-]+
  * cargar nada de fuera ni ejecutar código; solo pasan fotos JPEG, PNG o WebP (una copia manipulada podría traer otra cosa).
  */
 export async function bookFile(J) {
-  const B = bookData(J), body = String(bookBody(B, raw(await bookMap(B))));
+  const B = bookData(J), map = bookMap(B); // el mapa se prepara mientras se leen las fotos
+  const body = String(bookBody(B, raw(await map)));
   const parts = [`<!DOCTYPE html><html lang="${esc(getLang())}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
     + `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">`
     + `<title>${esc(jName(J))}</title><style>${FILE_CSS}</style></head><body>`]; // i18n: no (HTML)
