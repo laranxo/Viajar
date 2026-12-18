@@ -80,6 +80,7 @@ E experiencia verificable de viajeros · F estimación estadística · U dato de
 | `estaciones.py` | Estaciones climáticas añadidas para planificar | Workflow Clima + `build_db.py` |
 | `clima.py` | `tools/clima_power.json` con NASA POWER (1991-2020) | Workflow Clima (`.github/workflows/clima.yml`) |
 | `incendios.py` | `incendios.json` (EFFIS, últimos 7 días) para Hugging Face | Workflow Incendios (`.github/workflows/incendios.yml`) |
+| `gasolineras.py` | `gasolineras/ES.json`, `FR.json` e `IT.json` (precio por gasolinera: MITECO, prix-carburants, MIMIT) para Hugging Face | Workflow Gasolineras (`.github/workflows/gasolineras.yml`) |
 | `build_offline.py` | `data/map.json` y `data/offline/<país>.json` (Natural Earth) | A mano, ver el README |
 | `mapa_ligero_osm.py` | `data/offline/AD.json` y su entrada en `data/offline/index.json` (OpenStreetMap, ODbL) | Workflow Mapa ligero (`.github/workflows/mapa-ligero.yml`) |
 | `mapas.json` | Zonas del mapa propio (PMTiles de Protomaps) | Workflow Mapas |
