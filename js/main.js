@@ -35,6 +35,7 @@ import {initStats} from './stats.js';
 import * as foro from './views/foro.js';
 import * as fronteras from './views/fronteras.js';
 import * as ayuda from './views/ayuda.js';
+import * as cuaderno from './views/cuaderno.js';
 import {openHelp, openItem} from './help.js';
 import {openFeedback} from './feedback.js';
 import {refreshTour, tourActive, startTour} from './tour.js';
@@ -47,7 +48,7 @@ import {supportFoot, linkCode} from './apoyoui.js';
 import {catchGlobal, logError} from './errors.js';
 import {persist} from './store.js';
 
-const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, ayuda, foro, ajustes};
+const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, ayuda, foro, ajustes, cuaderno};
 let current = null;
 
 /** Pantallas que salen en el menú: las que no ocultó el usuario (Ajustes › Menú) y que tienen lo que necesitan

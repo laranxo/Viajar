@@ -348,6 +348,14 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
   header,#secs,#upd,#jump,.ay-tools,.ay-index,.ay-up,.hq,#helpPanel{display:none!important}
   body{background:#fff;color:#000}.ay-screen{break-inside:auto}.ay-item{break-inside:avoid}
 }
+/* Cuaderno de ruta (js/views/cuaderno.js): en pantalla las notas se escriben; en papel o PDF salen como texto */
+.cdn-notes{width:100%;box-sizing:border-box}.cdn-notes-print{display:none;white-space:pre-wrap}
+@media print{
+  .cdn-tools,.cdn-notes,.apoyo-pie,#tabs,.maxb,#toast{display:none!important}
+  .cdn-notes-print:not(:empty){display:block}
+  .cdn h2{break-after:avoid}.cdn li,.cdn tr,.cdn .warn{break-inside:avoid}
+  .cdn a[href^="http"]{color:inherit}
+}
 /* «💡 Sugerir o avisar» (js/feedback.js) */
 .help-box textarea{width:100%;box-sizing:border-box;margin:4px 0 6px}
 .fb-tech{white-space:pre-wrap;word-break:break-word;font-size:12px;max-height:9em;overflow:auto;margin:4px 0}

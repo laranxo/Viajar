@@ -135,6 +135,7 @@ Cada una exporta `view()` y, si los necesita, `after()`, `leave()` y `enabled()`
 | `js/views/ruta.js` | (Ruta) Paradas y tramos, relieve, etapas por días y días por país. |
 | `js/views/calendario.js` | (Ruta) Entradas y salidas por país con límites, y mejor época para salir. |
 | `js/views/escenarios.js` | (Ruta) Comparación de escenarios y variables con más impacto. |
+| `js/views/cuaderno.js` | (Ruta, sin pestaña: botón del Panel) Cuaderno de ruta: el escenario entero para leer, imprimir o guardar en PDF. |
 | `js/views/hoy.js` | (Viaje) Apuntar el gasto, el repostaje y el día. |
 | `js/views/enruta.js` | (Viaje) La pantalla del día: dónde estás y qué viene. |
 | `js/views/diario.js` | (Viaje) Diarios, días, resumen, gráficos y exportación. |

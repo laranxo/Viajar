@@ -4,14 +4,14 @@ import {html, th} from '../html.js';
 import {t} from '../i18n.js';
 import {HELP, helpTarget, screenHelp} from '../help.js';
 import {ITEMS, hq, itemBody} from '../helpitems.js';
-import {SECTIONS, HEADER, tabLabel, secLabel} from '../nav.js';
+import {SECTIONS, HEADER, SUB, tabLabel, secLabel} from '../nav.js';
 import {glossary} from './guia.js';
 import {on} from '../events.js';
 import {feedbackLine, feedbackBtn} from '../feedback.js';
 import {hiddenMark, blockMark} from '../menu.js';
 
 /** Pantallas en el orden del menú (secciones de abajo y luego la cabecera), con el nombre de su sección en el idioma actual. */
-const order = () => [...SECTIONS.flatMap(s => s.tabs.map(x => [x, secLabel(s)])), ...HEADER.tabs.map(x => [x, t('ay.header')])];
+const order = () => [...SECTIONS.flatMap(s => [...s.tabs, ...Object.keys(SUB).filter(x => SUB[x] === s.id)].map(x => [x, secLabel(s)])), ...HEADER.tabs.map(x => [x, t('ay.header')])];
 
 const items = screen => (ITEMS[screen] || []).map(x => html`<div class="ay-item" id="ay-${screen}-${x.key}">
   <h3>${x.t}<span class="small muted">${blockMark(`${screen}.${x.key}`)}</span></h3>${itemBody(x)}</div>`);

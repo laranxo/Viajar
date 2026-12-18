@@ -13,6 +13,9 @@ export const SECTIONS = [
   {id: 'veh', icon: '🚚', tabs: ['vehiculo', 'combustible', 'mantenimiento']},
   {id: 'paises', icon: '🌍', tabs: ['paises', 'datos']}
 ];
+/** Pantallas sin pestaña propia (para que la línea de pestañas quepa en una línea): se abren con un botón y cuentan como
+ *  de su sección. El Cuaderno de ruta se abre desde el Panel. */
+export const SUB = {cuaderno: 'ruta'};
 /** Pantallas de la cabecera (botones de arriba a la derecha, en este orden; la ayuda, la última, como en casi todas
  *  las apps). No ocupan sección abajo; al abrir una, la línea de pestañas muestra esas pantallas y la Ayuda completa (decidido por Manu el 2026-12-13). */
 export const HEADER = {id: 'app', tabs: ['foro', 'ajustes', 'guia', 'ayuda'], btn: {foro: 'forumBtn', ajustes: 'setBtn', guia: 'helpBtn'}};
@@ -30,7 +33,7 @@ export const tabLabel = tab => t(`nav.tab.${tab}`);
 export const secLabel = s => t(`nav.sec.${s.id}`);
 
 /** Sección (o cabecera) a la que pertenece una pantalla; la primera si no está en ninguna. */
-export const sectionOf = tab => [...SECTIONS, HEADER].find(s => s.tabs.includes(tab)) || SECTIONS[0];
+export const sectionOf = tab => SECTIONS.find(s => s.id === SUB[tab]) || [...SECTIONS, HEADER].find(s => s.tabs.includes(tab)) || SECTIONS[0];
 
 /** Última pantalla abierta en cada sección, para volver a ella al tocar la sección. */
 const lastTab = {};
@@ -48,7 +51,7 @@ export function renderNav(tab, available) {
 
 /** Pinta las pantallas de la sección (arriba) y marca la sección activa (abajo) o el botón de la cabecera. */
 export function drawNav(tab, available) {
-  lastTab[sectionOf(tab).id] = tab;
+  if (!SUB[tab]) lastTab[sectionOf(tab).id] = tab; // al tocar la sección se vuelve a su pestaña, no al botón que abrió esta
   const {tabs, secs} = renderNav(tab, available);
   document.getElementById('tabs').innerHTML = tabs;
   document.getElementById('secs').innerHTML = secs;

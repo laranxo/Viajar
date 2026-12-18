@@ -78,7 +78,7 @@ const ok = (name, fn) => process.env.ONLY && !process.env.ONLY.split('|').some(x
 
 try {
   await go('panel');
-  const tabs = await page.evaluate(async () => { const n = await import('./js/nav.js'); return [...n.SECTIONS, n.HEADER].flatMap(s => s.tabs); });
+  const tabs = await page.evaluate(async () => { const n = await import('./js/nav.js'); return [...[...n.SECTIONS, n.HEADER].flatMap(s => s.tabs), ...Object.keys(n.SUB)]; });
 
   await ok('todas las pantallas se pintan sin errores', async () => {
     for (const t of tabs) { await go(t); assert.ok((await page.textContent('main')).length > 50, t); }
@@ -999,6 +999,29 @@ try {
     assert.match(d.text, /Paradas:\n1\. /);
     assert.match(d.text, /Presupuesto probable: /);
     assert.match(d.text, /Plan hecho con Xeito Overland: http/);
+  });
+
+  await ok('cuaderno de ruta: se abre desde el Panel, guarda las notas, dibuja el mapa y al imprimir despliega las fuentes', async () => {
+    await go('panel');
+    await page.click('main a[href="#cuaderno"]'); await page.waitForTimeout(600);
+    assert.equal(await page.evaluate(() => location.hash), '#cuaderno');
+    assert.equal(await page.$eval('#secs a.on', a => a.getAttribute('href')), '#panel', 'en la sección Ruta, que vuelve al Panel');
+    assert.equal(await page.locator('#tabs a.on').count(), 0, 'sin pestaña propia');
+    const txt = await page.textContent('main');
+    for (const h of ['El viaje', 'Etapas por días', 'Países y seguridad', 'Fronteras', 'Dónde se va el dinero', 'Papeles']) assert.ok(txt.includes(h), h);
+    assert.ok(await page.locator('#map path').count() > 0, 'mapa de la ruta dibujado');
+    await page.fill('#cdnNotes', 'Llamar al camping'); await page.dispatchEvent('#cdnNotes', 'change'); await page.waitForTimeout(300);
+    await go('panel'); await go('cuaderno');
+    assert.equal(await page.inputValue('#cdnNotes'), 'Llamar al camping', 'las notas se guardan con el escenario');
+    await page.evaluate(() => { window.print = () => { window.__printed = [...document.querySelectorAll('#main details')].every(d => d.open); }; });
+    await page.click('[data-act=cdnPrint]');
+    assert.equal(await page.evaluate(() => window.__printed), true, 'todo desplegado antes de imprimir');
+    await page.emulateMedia({media: 'print'});
+    const shown = await page.evaluate(() => ({tools: !!document.querySelector('.cdn-tools').offsetParent, notes: !!document.querySelector('.cdn-notes-print').offsetParent, area: !!document.querySelector('#cdnNotes').offsetParent}));
+    await page.emulateMedia({media: 'screen'});
+    assert.deepEqual(shown, {tools: false, notes: true, area: false}, 'en papel, sin botones y con las notas como texto');
+    await page.fill('#cdnNotes', ''); await page.dispatchEvent('#cdnNotes', 'change'); await page.waitForTimeout(200);
+    assert.deepEqual(errors, []);
   });
 
   await ok('gastos repartidos: personas, quién pagó en Hoy y quién debe a quién en Gastos', async () => {

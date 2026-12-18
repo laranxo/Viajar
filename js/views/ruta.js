@@ -61,7 +61,7 @@ function reliefView(R) {
 }
 
 /** Clima normal del final de la etapa en su fecha: máxima y mínima del mes de la estación más cercana y sus riesgos. */
-function stageClimate(s) {
+export function stageClimate(s) {
   const c = dayClimate(s.at, s.date);
   if (!c) return '';
   const risks = c.risks.map(([k, l]) => html`<span class="${l > 1 ? 'bad' : ''}" title="${RISK_NAME[k]}">${RISK_ICON[k]}</span>`);

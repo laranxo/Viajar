@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.205.0 · 2026-12-18
+- Nuevo «📖 Cuaderno de ruta», en el Panel: el viaje entero en un solo documento (fechas, tu vehículo con sus medidas, mapa, etapas por días con su clima, países y seguridad, fronteras paso a paso, avisos, dinero, papeles y fuentes) para leerlo, imprimirlo o guardarlo en PDF, también sin conexión. (PR 136)
+- Cada escenario tiene ahora sus notas (contactos, reservas, ideas…), que se escriben en el Cuaderno de ruta y salen en el papel y en el PDF. (PR 136)
+
 ## 2.204.0 · 2026-12-18
 - Tus datos, más a salvo: si al abrir la app el móvil no deja leerlos (un fallo puntual del almacenamiento, sobre todo en iPhone al volver de segundo plano), la app ya no arranca vacía ni guarda encima de ellos: avisa y ofrece «Reintentar». Antes, un solo fallo de lectura podía borrar todo. (PR 135)
 - Si el iPhone cierra la conexión con el almacenamiento mientras la app está en segundo plano, la app abre otra sola y guarda igual, sin el aviso «No se ha guardado». (PR 135)

@@ -38,7 +38,7 @@ export function view() {
     ${kpi(`${eur(lo)} – ${eur(hi)}`, t('panel.range'))}
     ${budget ? kpi(eur(M.left), M.earned ? t('panel.leftEarned', {j: J.name, budget: eur(budget), earned: eur(M.earned), spent: eur(M.spent)}) : t('panel.left', {j: J.name, budget: eur(budget), spent: eur(M.spent)})) : ''}
   </div>
-  <div class="btns"><button class="sm" data-act="sharePlan">📤 ${t('share.btn')}</button>${hq('panel.compartir')}</div>`,
+  <div class="btns"><a class="btn sm" href="#cuaderno">📖 ${t('nav.tab.cuaderno')}</a><button class="sm" data-act="sharePlan">📤 ${t('share.btn')}</button>${hq('panel.compartir')}</div>`,
   html`<div class="blk"><svg id="map" role="img" aria-label="${t('panel.map')}"></svg>
   <p class="small muted">${t('panel.map.legend')} ${hq('panel.mapa')}</p></div>
   <h2>${t('panel.money')} ${hq('panel.dinero')}</h2>${costBars(R.cost)}`,
