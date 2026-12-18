@@ -3,7 +3,7 @@ import {backupReminder} from '../backup.js';
 import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, TERRAINS, currencies, journal, journalScn, ccur, startCountry} from '../model.js';
+import {S, TERRAINS, currencies, journal, jName, journalScn, ccur, startCountry} from '../model.js';
 import {PAY, SLEEP, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed, daily, averages, planLifePerDay, FUEL_CAT, dayReport} from '../journal.js';
 import {expenseCats, incomeCats, kindOfCat, catName} from '../cats.js';
 import {catsLink} from '../catsui.js';
@@ -37,7 +37,7 @@ export function view() {
   const country = day?.country || last.country || startCountry(sc), cur = last.country === country && last.cur ? last.cur : ccur(country);
   const list = E.filter(e => e.date === d0), ex = list.filter(e => e.kind !== 'ingreso');
   const isToday = d0 === today();
-  return html`<h1>${isToday ? t('nav.tab.hoy') : t('hoy.day')} <span class="small muted">· ${J.name}</span></h1>
+  return html`<h1>${isToday ? t('nav.tab.hoy') : t('hoy.day')} <span class="small muted">· ${jName(J)}</span></h1>
   ${backupReminder()}
   <div class="kpis hoy-top">
     <div><label for="h_date">${t('hoy.date')}</label><input type="date" id="h_date" value="${d0}" data-ch="hoyDate" required></div>

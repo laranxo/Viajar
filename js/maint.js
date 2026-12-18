@@ -2,7 +2,7 @@
 // Plan por defecto: Iveco Eurocargo 4x4, «Programa de mantenimiento» (manual Mantenimiento.pdf, págs. 3-6).
 // Recambios: Repuestos_overland_Xeito.xlsx (referencias del anexo de despieces del Xeito).
 import {fmt, fdate} from './util.js';
-import {t, has} from './i18n.js';
+import {t, has, esText} from './i18n.js';
 
 /** Intervalos de cada servicio en km (manual, pág. 3). «R» carretera, «H» uso gravoso (todo terreno). */
 /** name y note, en locales/ (maint.plan.<id>, maint.plan.<id>.note). */
@@ -72,6 +72,20 @@ GENERIC.bici = [['engrase', 300, null], ['cadenaBici', 3000, null], ['pastillas'
 /** Plan orientativo de un tipo de vehículo (vacío si no hay, como el camión, que tiene el plan del manual Iveco). */
 export const genericMaint = type => ({...emptyMaint(), plan: GENERIC[type] ? 'generico' : '',
   tasks: (GENERIC[type] || []).map(([id, every, months, key = id]) => ({id, name: t(`maint.gen.${key}`), every, months, lastKm: null, lastDate: '', parts: '', src: t('maint.genSrc')}))}); // i18n: claves maint.gen.*
+
+/**
+ * Tarea tal como se ve: los textos del ejemplo que se guardaron en español (al crear el vehículo, a veces antes de cargar
+ * el idioma) salen en el idioma de la app; lo que cambiaste sale tal cual (C-06). No cambia lo guardado.
+ */
+export function shownTask(x) {
+  const out = {...x}, v = {page: x.page};
+  const keys = {name: [`maint.task.${x.id}`, `maint.gen.${x.id}`, `maint.gen.${x.id}2`], parts: [`maint.parts.${x.id}`], src: ['maint.src', 'maint.genSrc']}; // i18n: claves maint.*
+  for (const [f, ks] of Object.entries(keys)) {
+    const k = x[f] && ks.find(k => esText(k, v) === x[f]);
+    if (k) out[f] = t(k, v);
+  }
+  return out;
+}
 
 /** Cambia el plan: recalcula los intervalos de las tareas del manual (las tuyas no se tocan). */
 export function applyPlan(m, plan) {

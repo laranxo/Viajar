@@ -2,7 +2,7 @@
 import {html, th} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, scn, cname, journal, place} from '../model.js';
+import {S, scn, cname, journal, jName, place} from '../model.js';
 import {money, entriesOf} from '../journal.js';
 import {compute} from '../calc.js';
 import {kpi, costBars, warnings, cols2} from '../components.js';
@@ -39,7 +39,7 @@ export function view() {
     ${kpi(eur(R.total / R.occ), t('panel.perPerson', {n: R.occ}))}
     ${kpi(eur(R.kmTotal ? R.total / R.kmTotal : 0, 2), t('panel.perKm'))}
     ${kpi(`${eur(lo)} – ${eur(hi)}`, t('panel.range'))}
-    ${budget ? kpi(eur(M.left), M.earned ? t('panel.leftEarned', {j: J.name, budget: eur(budget), earned: eur(M.earned), spent: eur(M.spent)}) : t('panel.left', {j: J.name, budget: eur(budget), spent: eur(M.spent)})) : ''}
+    ${budget ? kpi(eur(M.left), M.earned ? t('panel.leftEarned', {j: jName(J), budget: eur(budget), earned: eur(M.earned), spent: eur(M.spent)}) : t('panel.left', {j: jName(J), budget: eur(budget), spent: eur(M.spent)})) : ''}
   </div>
   <div class="btns"><a class="btn sm" href="#cuaderno">📖 ${t('nav.tab.cuaderno')}</a><button class="sm" data-act="sharePlan">📤 ${t('share.btn')}</button>${hq('panel.compartir')}</div>`,
   html`<div class="blk"><svg id="map" role="img" aria-label="${t('panel.map')}"></svg>

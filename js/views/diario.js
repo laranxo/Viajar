@@ -3,7 +3,7 @@ import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
-import {S, journal, cname, save} from '../model.js';
+import {S, journal, jName, cname, save} from '../model.js';
 import {kpi, options, chart, actionBar} from '../components.js';
 import {openDay} from './hoy.js';
 import {on, commit, render} from '../events.js';
@@ -25,9 +25,9 @@ let newName = false;
 export function view() {
   const J = journal(), E = entriesOf(J.id), D = daysOf(J.id), M = summary(E, D), st = S.settings;
   const charts = st.charts ??= defaultCharts();
-  return html`<h1>${t('nav.tab.diario')} <span class="small muted">· ${J.name}</span></h1>
+  return html`<h1>${t('nav.tab.diario')} <span class="small muted">· ${jName(J)}</span></h1>
   <div class="card mgrid">
-    <div><label for="j_sel">${t('j.journal')}</label><select id="j_sel" data-ch="jSel">${options(S.journals.map(j => [j.id, j.name]), J.id)}</select></div>
+    <div><label for="j_sel">${t('j.journal')}</label><select id="j_sel" data-ch="jSel">${options(S.journals.map(j => [j.id, jName(j)]), J.id)}</select></div>
     <div><label for="j_sc">${t('j.compare')}</label><select id="j_sc" data-ch="jScn">${options([['', t('j.active')], ...S.scenarios.map(s => [s.id, s.name])], J.scenario || '')}</select></div>
     <div class="btns"><button class="sm" data-act="jNew">＋ ${t('j.journal')}</button>${S.journals.length > 1 ? html`<button class="sm" data-act="jDel" aria-label="${t('j.del')}">✕</button>` : ''}${hq('diario.diario')}</div>
   </div>
@@ -125,7 +125,7 @@ on('submit', 'jAdd', () => {
 });
 on('click', 'jDel', () => {
   const J = journal(), n = entriesOf(J.id).length + daysOf(J.id).length;
-  if (!confirm(t('j.confirmDel', {name: J.name, n}))) return;
+  if (!confirm(t('j.confirmDel', {name: jName(J), n}))) return;
   S.expenses = S.expenses.filter(e => e.journal !== J.id);
   S.days = S.days.filter(d => d.journal !== J.id);
   S.journals = S.journals.filter(j => j !== J); S.journalId = S.journals[0].id;
@@ -148,7 +148,7 @@ on('click', 'chAdd', () => { S.settings.charts.push({id: uid(), by: 'month', kin
 on('click', 'chDel', el => { S.settings.charts = S.settings.charts.filter(c => c.id !== el.dataset.id); return commit(); });
 
 /* ---------- Exportar ---------- */
-const fileName = (J, ext) => `${t('j.file')}_${J.name.replace(/[^\p{L}\p{N}]+/gu, '_')}_${today()}.${ext}`;
+const fileName = (J, ext) => `${t('j.file')}_${jName(J).replace(/[^\p{L}\p{N}]+/gu, '_')}_${today()}.${ext}`;
 on('click', 'jXlsx', () => {
   if (!allowPro('excel')) return;
   const J = journal(), E = entriesOf(J.id), D = daysOf(J.id), M = summary(E, D), st = S.settings;
@@ -166,7 +166,7 @@ on('click', 'jGpx', () => {
   const J = journal(), pts = trackPoints(entriesOf(J.id), daysOf(J.id));
   if (!pts.length) return toast(t('j.gpx.none'));
   const lines = pts.length > 1 ? trackLines(trackSegments(pts, S.live.track)) : [];
-  download(fileName(J, 'gpx'), toGpx(J.name, lines, pts.map(p => ({lat: p.lat, lon: p.lon, ...pointText(p, S.settings)}))), 'application/gpx+xml');
+  download(fileName(J, 'gpx'), toGpx(jName(J), lines, pts.map(p => ({lat: p.lat, lon: p.lon, ...pointText(p, S.settings)}))), 'application/gpx+xml');
 });
 on('click', 'jTrace', async el => {
   if (!navigator.onLine) return toast(t('j.trace.net'));
@@ -187,7 +187,7 @@ on('click', 'jTrackMap', () => {
 /* ---------- Compartir entre móviles ---------- */
 on('click', 'jShare', async () => {
   const J = journal();
-  await shareFile(fileName(J, 'json'), JSON.stringify(packJournal(J.id)), J.name);
+  await shareFile(fileName(J, 'json'), JSON.stringify(packJournal(J.id)), jName(J));
 });
 on('change', 'jMerge', async el => {
   const f = el.files[0]; if (!f) return;

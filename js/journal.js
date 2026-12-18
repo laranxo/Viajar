@@ -1,6 +1,6 @@
 // Diario de viaje: varios viajes, registro diario (km y pernocta), gastos e ingresos, y análisis.
 // Sin DOM: todo lo que hay aquí se prueba con node --test.
-import {S, cname} from './model.js';
+import {S, cname, jName} from './model.js';
 import {t, labels} from './i18n.js';
 import {sum, today, uid, fdate, fmt, mapLink} from './util.js';
 import {realConsumption, FUEL_CAT} from './consumo.js';
@@ -279,7 +279,7 @@ export function mergeJournal(pkg) {
 export function dayReport(day, J, spot = null) {
   const p = {...day?.place, ...spot}, where = [[p.name, SLEEP[p.kind]].filter(Boolean).join(' · '), day?.country && cname(day.country)].filter(Boolean).join(', ');
   return [
-    t('rep.head', {date: fdate(day?.date || today(), 'day'), trip: J.name}),
+    t('rep.head', {date: fdate(day?.date || today(), 'day'), trip: jName(J)}),
     where ? t('rep.sleep', {where}) : '',
     p.lat != null ? mapLink(p) : t('rep.noLoc'),
     day?.km != null ? t('rep.km', {n: fmt(day.km), odo: fmt(day.odo)}) : day?.odo ? t('rep.odo', {odo: fmt(day.odo)}) : '',

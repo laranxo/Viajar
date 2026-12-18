@@ -2,7 +2,7 @@
 import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, DB, TERRAINS, currencies, journal, journalScn, startCountry, cname, ccur, fxRate, val} from '../model.js';
+import {S, DB, TERRAINS, currencies, journal, jName, journalScn, startCountry, cname, ccur, fxRate, val} from '../model.js';
 import {readTable, prepare, toEntries, FIELD_NAMES, OWN_COLUMNS} from '../importer.js';
 import {colName} from '../xlsx.js';
 import {PAY, SLEEP, money, entriesOf, daysOf, dayFromExpense, bumpOdo, daily, forecast, planLifePerDay, FUEL_CAT} from '../journal.js';
@@ -36,7 +36,7 @@ export function view() {
   ex.forEach(e => { byCat[e.cat] = (byCat[e.cat] || 0) + (+e.eur || 0); });
   const ECATS = expenseCats(st);
   const country = all[0]?.country || daysOf(J.id).at(-1)?.country || startCountry(sc);
-  return html`<h1>${t('exp.title')} <span class="small muted">· ${J.name}</span></h1>
+  return html`<h1>${t('exp.title')} <span class="small muted">· ${jName(J)}</span></h1>
   <div class="kpis">
     ${kpi(eur(g.spent), t('exp.k.spent', {n: ex.length}))}${kpi(eur(g.lifePerDay), t('exp.k.perDay', {n: g.days}))}
     ${kpi(eur(planLifePerDay(R)), t('hoy.avg.plan'))}${kpi(eur(g.total), t('exp.k.forecast'))}
@@ -115,7 +115,7 @@ on('change', 'expCat', el => {
 function importCard(st) {
   const {entries, newCats, skipped} = toEntries(imp.rows, imp.map, impCtx(st));
   const cols = [['', '—'], ...imp.header.map((h, i) => [String(i), `${colName(i)} · ${h}`])];
-  return html`<div class="card"><h3>${t('exp.imp.title', {file: imp.name, j: journal().name})}</h3>
+  return html`<div class="card"><h3>${t('exp.imp.title', {file: imp.name, j: jName(journal())})}</h3>
     <div class="mgrid">${Object.entries(FIELD_NAMES).map(([k, n]) => html`<div><label for="imp_${k}">${n}</label><select id="imp_${k}" data-ch="impMap" data-k="${k}">${options(cols, imp.map[k] != null ? String(imp.map[k]) : '')}</select></div>`)}</div>
     <p class="small">${t('exp.imp.ready', {n: entries.length})}${skipped ? t('exp.imp.skipped', {n: skipped}) : ''}${newCats.length ? t('exp.imp.newCats', {list: list(newCats)}) : ''}.</p>
     <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th>${t('hoy.th.cat')}</th><th class="n">${t('hoy.amount')}</th><th>${t('hoy.country')}</th><th>${t('j.th.note')}</th></tr></thead><tbody>
@@ -238,7 +238,7 @@ on('click', 'impGo', async () => {
     const cat = keys[e.cat] || e.cat;
     await addExpense({...e, cat, notes: e.kind === 'ingreso' && !cat && e.catName ? `${e.catName}. ${e.notes}` : e.notes});
   }
-  toast(t('exp.imp.done', {n: entries.length, j: journal().name}));
+  toast(t('exp.imp.done', {n: entries.length, j: jName(journal())}));
   imp = null;
   return commit();
 });

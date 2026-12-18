@@ -6,7 +6,6 @@
 
 import {fuelKey} from './vehicles.js';
 import {uid, today} from './util.js';
-import {t} from './i18n.js';
 
 /** Versión del estado que escribe esta versión de la app. */
 export const STATE_VERSION = 5;
@@ -17,7 +16,7 @@ const MIGRATIONS = {
     if (!s.vehicles?.length && s.vehicle) s.vehicles = [s.vehicle];
     delete s.vehicle;
     if (s.expenses?.length) {
-      if (!s.journals?.length) s.journals = [{id: 'j1', name: t('j.default'), scenario: null, created: s.expenses[0].date || null}];
+      if (!s.journals?.length) s.journals = [{id: 'j1', name: '', scenario: null, created: s.expenses[0].date || null}];
       s.expenses.forEach(e => { e.journal ??= s.journals[0].id; e.kind ??= 'gasto'; });
     }
   },
