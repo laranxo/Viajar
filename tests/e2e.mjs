@@ -1582,6 +1582,17 @@ try {
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     try {
       await p.goto(URL0 + '#panel'); await p.waitForTimeout(500);
+      // sin instalar, «Instalar» no empuja fuera ⚙ ni «?» y el escenario se lee: a 390 y 320 px, en español y en alemán (C-01, C-04)
+      const fits = () => p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect();
+        return {inst: r('#instBtn').width, help: r('#helpBtn').right <= innerWidth, set: r('#setBtn').right <= innerWidth, scn: r('#scnSel').width}; });
+      for (const [w, lang] of [[390, 'es'], [320, 'es'], [320, 'de']]) {
+        await p.setViewportSize({width: w, height: 700});
+        if (lang !== 'es') { await p.evaluate(async l => { await (await import('./js/i18n.js')).chooseLang(l); }, lang); await p.reload(); await p.waitForTimeout(500); }
+        const f = await fits();
+        assert.ok(f.inst > 0 && f.inst <= 40 && f.help && f.set && f.scn >= 120, `cabecera a ${w} px en ${lang}: ${JSON.stringify(f)}`);
+      }
+      await p.evaluate(async () => { await (await import('./js/i18n.js')).chooseLang(''); }); await p.reload(); await p.waitForTimeout(500);
+      await p.setViewportSize({width: 390, height: 844});
       await p.click('#instBtn'); await p.waitForTimeout(300);
       assert.equal(await p.evaluate(() => location.hash), '#ajustes');
       const card = await p.textContent('#instalar + .card');
