@@ -48,6 +48,8 @@ const MAP_INDEX = JSON.stringify({build: '20260101', generated: '2026-01-01', so
 const HITS = {resolve: 0, cdn: 0};
 // HF_INDEX.maps: otro índice de mapas (simular una versión nueva o un mapa que deja de publicarse)
 const HF_INDEX = {maps: null};
+// CDN_FAIL.after: cuántas lecturas más del mapa contesta la red de distribución antes de cortarse (descarga a medias)
+const CDN_FAIL = {after: Infinity};
 const hf = createServer((req, res) => {
   const cors = {'Access-Control-Allow-Origin': '*'}, path = new URL(req.url, 'http://x').pathname;
   let m;
@@ -55,7 +57,7 @@ const hf = createServer((req, res) => {
   if (path === '/relieve/resolve/main/index.json') return send(req, res, Buffer.from(SHADE_INDEX), 'application/json', cors);
   if ((m = /^\/relieve\/resolve\/main\/(.+)\.pmtiles$/.exec(path)) && SHADE[m[1]]) return send(req, res, SHADE[m[1]], 'application/octet-stream', cors);
   if ((m = /^\/resolve\/main\/(.+)\.pmtiles$/.exec(path)) && MAPS[m[1]]) { HITS.resolve++; res.writeHead(302, {...cors, Location: `/cdn/${m[1]}.pmtiles?firma=1`}); return res.end(); }
-  if ((m = /^\/cdn\/(.+)\.pmtiles$/.exec(path)) && MAPS[m[1]]) { HITS.cdn++; return send(req, res, MAPS[m[1]], 'application/octet-stream', cors); }
+  if ((m = /^\/cdn\/(.+)\.pmtiles$/.exec(path)) && MAPS[m[1]]) { HITS.cdn++; if (CDN_FAIL.after-- <= 0) { res.writeHead(503, cors); return res.end(); } return send(req, res, MAPS[m[1]], 'application/octet-stream', cors); }
   res.writeHead(404, cors); res.end();
 }).listen(0);
 const HF0 = `http://127.0.0.1:${hf.address().port}/`;
@@ -767,6 +769,26 @@ try {
       assert.ok((await page.evaluate(async () => (await import('./js/basemap.js')).savedMaps())).includes('MA-N'), 'no se borra sin preguntar'); // i18n: no
     } finally { HF_INDEX.maps = null; }
     assert.deepEqual(errors, []);
+  });
+
+  await ok('mapa propio: una descarga cortada sigue por donde iba (A-16)', async () => {
+    await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url; }, HF0 + 'resolve/main');
+    await page.evaluate(async n => { const B = await import('./js/basemap.js'); B.DL.part = Math.ceil(n / 4); await B.removeMap({file: 'MA-N.pmtiles'}); }, MAPS['MA-N'].length);
+    await go('panel'); await go('mapa');
+    await page.waitForSelector('[data-act=mapGet][data-set=maps][data-c=MA-N]', {timeout: 10000});
+    try {
+      CDN_FAIL.after = 2;
+      await page.click('[data-act=mapGet][data-set=maps][data-c=MA-N]');
+      await page.waitForFunction(() => /No se pudo|HTTP 503/.test(document.querySelector('#toast').textContent), null, {timeout: 30000});
+      await page.waitForFunction(() => /Seguir descarga/.test(document.querySelector('[data-act=mapGet][data-set=maps][data-c=MA-N]')?.textContent || ''), null, {timeout: 10000});
+      CDN_FAIL.after = Infinity; const before = HITS.cdn;
+      await page.click('[data-act=mapGet][data-set=maps][data-c=MA-N]');
+      await page.waitForSelector('[data-act=mapDel][data-c=MA-N]', {timeout: 30000});
+      assert.equal(HITS.cdn - before, 2, 'solo pide los 2 trozos que faltaban'); // i18n: no
+      const ok = await page.evaluate(async n => { const c = await caches.open('xeito-maps-v1'); const keys = (await c.keys()).map(k => k.url); const f = keys.find(u => u.endsWith('/MA-N.pmtiles'));
+        return {size: f ? (await (await c.match(f)).blob()).size : 0, parts: keys.filter(u => /\.part\d+$/.test(u)).length}; }, MAPS['MA-N'].length);
+      assert.deepEqual(ok, {size: MAPS['MA-N'].length, parts: 0});
+    } finally { CDN_FAIL.after = Infinity; await page.evaluate(async () => { (await import('./js/basemap.js')).DL.part = 8 * 2 ** 20; }); }
   });
 
   await ok('relieve sin conexión: capa de sombreado sobre el fondo, se descarga por zona y se ve sin conexión', async () => {

@@ -45,22 +45,59 @@ export async function savedMaps(set = 'maps') {
   return keys.map(k => new URL(k.url).pathname).filter(p => p.includes(dir) && p.endsWith('.pmtiles')).map(p => p.split('/').pop().replace('.pmtiles', ''));
 }
 
-/** Descarga entera del mapa (o del relieve) de una zona; onProgress(0..1). Comprueba antes que quepa y guarda el
- * archivo a medida que llega (sin juntarlo en memoria: los mapas pasan de 80 MB y en móviles modestos cerrarían la app). */
+/** Tamaño de cada trozo de la descarga (objeto para poder cambiarlo en las pruebas). */
+export const DL = {part: 8 * 2 ** 20};
+/** Nombre en la caché del trozo n de un archivo (con su tamaño publicado: los de otra versión no se mezclan). */
+const partKey = (local, info, n) => `${local}${info.file}.${info.bytes}.part${n}`;
+
+/**
+ * Descarga entera del mapa (o del relieve) de una zona; onProgress(0..1). Comprueba antes que quepa y baja el archivo
+ * por trozos de DL.part bytes (peticiones con rango) que se guardan al llegar: si se corta (móvil bloqueado, sin
+ * cobertura), la siguiente vez sigue por el primer trozo que falte (A-16). Al final los junta en un solo archivo sin
+ * pasarlo por la memoria (los mapas pasan de 80 MB y en móviles modestos cerrarían la app) y borra los trozos.
+ */
 export async function downloadMap(info, onProgress = () => {}, set = 'maps') {
-  const sp = await space();
-  if (sp && sp.free < info.bytes * 1.1) throw new Error(t('bm.noRoom', {need: Math.ceil(info.bytes / 1e6), free: Math.floor(sp.free / 1e6)}));
-  const r = await fetch(setUrl(set) + info.file, {cache: 'no-store'});
-  logNet(S.live, SETS[set].net, r.ok, r.ok ? '' : 'HTTP ' + r.status);
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  const total = +r.headers.get('content-length') || info.bytes;
-  let got = 0;
-  const body = r.body.pipeThrough(new TransformStream({transform(chunk, out) { got += chunk.length; onProgress(Math.min(1, got / total)); out.enqueue(chunk); }}));
-  const cache = await caches.open(CACHE), local = SETS[set].local;
-  await cache.put(local + info.file, new Response(body, {headers: {'content-type': 'application/octet-stream', 'x-bytes': String(info.bytes)}})); // tamaño publicado: si cambia, hay versión nueva
+  const cache = await caches.open(CACHE), local = SETS[set].local, url = setUrl(set) + info.file, total = info.bytes;
+  const n = Math.max(1, Math.ceil(total / DL.part)), size = i => Math.min(total, (i + 1) * DL.part) - i * DL.part;
+  const have = await Promise.all(Array.from({length: n}, (_, i) => cache.match(partKey(local, info, i)).then(Boolean)));
+  let got = have.reduce((s, h, i) => s + (h ? size(i) : 0), 0);
+  // hace falta sitio para lo que queda y, al juntar, otra copia entera mientras se borran los trozos
+  const sp = await space(), need = (total - got) + total * 1.1;
+  if (sp && sp.free < need) throw new Error(t('bm.noRoom', {need: Math.ceil(need / 1e6), free: Math.floor(sp.free / 1e6)}));
+  onProgress(got / total);
+  for (let i = 0; i < n; i++) {
+    if (have[i]) continue;
+    const a = i * DL.part, r = await fetch(url, {cache: 'no-store', headers: {Range: `bytes=${a}-${a + size(i) - 1}`}});
+    logNet(S.live, SETS[set].net, r.ok, r.ok ? '' : 'HTTP ' + r.status);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    if (r.status !== 206) throw new Error(t('bm.noRange'));
+    let part = 0;
+    const body = r.body.pipeThrough(new TransformStream({transform(chunk, out) { part += chunk.length; onProgress(Math.min(1, (got + part) / total)); out.enqueue(chunk); }}));
+    const blob = await new Response(body).blob();
+    if (blob.size !== size(i)) throw new Error(t('bm.cut'));
+    await cache.put(partKey(local, info, i), new Response(blob));
+    got += blob.size;
+  }
+  const parts = await Promise.all(Array.from({length: n}, async (_, i) => (await cache.match(partKey(local, info, i))).blob()));
+  await cache.put(local + info.file, new Response(new Blob(parts), {headers: {'content-type': 'application/octet-stream', 'x-bytes': String(total)}})); // tamaño publicado: si cambia, hay versión nueva
+  await dropParts(cache, local, info.file);
   const idx = await mapIndex(set); // el índice va con los mapas, para encontrarlos sin red
   if (idx) await cache.put(local + 'index.json', new Response(JSON.stringify(idx), {headers: {'content-type': 'application/json'}}));
 }
+/** Borra los trozos guardados de un archivo (de cualquier versión). */
+async function dropParts(cache, local, file) {
+  const pre = new URL(local + file + '.', location.href).pathname;
+  for (const k of await cache.keys()) if (new URL(k.url).pathname.startsWith(pre) && /\.part\d+$/.test(k.url)) await cache.delete(k);
+}
+/** Borra del móvil una zona descargada del mapa propio (set 'maps') o del relieve ('relief'), y los trozos de una descarga a medias. */
+export const removeMap = async (info, set = 'maps') => { const cache = await caches.open(CACHE); await dropParts(cache, SETS[set].local, info.file); return cache.delete(SETS[set].local + info.file); };
+/** Descargas a medias: códigos con algún trozo guardado y sin el archivo entero. */
+export async function partialMaps(set = 'maps') {
+  const keys = (await (await caches.open(CACHE)).keys()).map(k => new URL(k.url).pathname), dir = '/' + SETS[set].local;
+  const done = new Set(await savedMaps(set));
+  return [...new Set(keys.filter(p => p.includes(dir) && /\.pmtiles\.\d+\.part\d+$/.test(p)).map(p => p.split('/').pop().replace(/\.pmtiles\..*$/, '')))].filter(c => !done.has(c));
+}
+
 /** Mapa detallado y relieve de cada zona de los países visited: [[set, código, info, guardado]] ([] sin índice publicado). */
 export async function routeMapsState(visited, wait = 0) {
   const [idx, rel] = await Promise.all([mapIndex('maps', wait), mapIndex('relief', wait)]), out = [];
@@ -84,8 +121,6 @@ export async function staleMaps(index, set = 'maps') {
 }
 /** Lo que falta por descargar del mapa detallado de los países visited: [[set, código, info]]. */
 export const routeMapsTodo = async visited => (await routeMapsState(visited)).filter(x => !x[3]);
-/** Borra del móvil una zona descargada del mapa propio (set 'maps') o del relieve ('relief'). */
-export const removeMap = async (info, set = 'maps') => (await caches.open(CACHE)).delete(SETS[set].local + info.file);
 
 /**
  * Lectura por rangos que sigue la redirección una sola vez: Hugging Face manda cada archivo a una dirección
