@@ -306,5 +306,48 @@
   "bytes": 1109823,
   "roads": 7320,
   "towns": 736
+ },
+ {
+  "zone": "CA",
+  "name": "Canadá",
+  "bbox": [
+   -141.0,
+   41.67,
+   -52.67,
+   83.12
+  ],
+  "file": "data/offline/CA.json",
+  "bytes": 203256,
+  "roads": 811,
+  "towns": 224
+ },
+ {
+  "zone": "MX",
+  "name": "México",
+  "bbox": [
+   -118.4,
+   14.55,
+   -86.7,
+   32.72
+  ],
+  "file": "data/offline/MX.json",
+  "bytes": 152299,
+  "roads": 894,
+  "towns": 187
+ },
+ {
+  "zone": "AD",
+  "name": "Andorra",
+  "bbox": [
+   1.42,
+   42.44,
+   1.74,
+   42.63
+  ],
+  "file": "data/offline/AD.json",
+  "bytes": 59531,
+  "roads": 1620,
+  "towns": 41,
+  "license": "ODbL · © colaboradores de OpenStreetMap"
  }
 ]

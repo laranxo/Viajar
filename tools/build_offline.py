@@ -18,7 +18,7 @@ ZONES = {  # zona: (nombre, países de map.json que incluye)
     "TN": ("Túnez", ["TN"]),
     "LY": ("Libia", ["LY"]),
     "EG": ("Egipto", ["EG"]),
-    # Andorra no va: Natural Earth 1:10m no tiene ninguna carretera suya (su mapa sin conexión es el de tools/mapas.json)
+    # Andorra no va: Natural Earth 1:10m no tiene ninguna carretera suya; su paquete sale de OpenStreetMap (tools/mapa_ligero_osm.py)
     "ES": ("España", ["ES"]),
     "PT": ("Portugal", ["PT"]),
     "FR": ("Francia y Mónaco", ["FR", "MC"]),
@@ -35,6 +35,8 @@ ZONES = {  # zona: (nombre, países de map.json que incluye)
     "GR": ("Grecia", ["GR"]),
     "TR": ("Turquía", ["TR"]),
     "US": ("Estados Unidos", ["US"]),
+    "CA": ("Canadá", ["CA"]),
+    "MX": ("México", ["MX"]),
 }
 CLASS = {"Major Highway": 1, "Road": 2, "Secondary Highway": 2, "Unknown": 3}
 TOL = 0.004  # grados (~400 m) para simplificar líneas
@@ -117,7 +119,11 @@ def main(roads_path, towns_path, map_path, out_dir):
         index.append({"zone": zone, "name": name, "bbox": pack["bbox"], "file": f"data/offline/{zone}.json", "bytes": size,
                       "roads": len(out_roads), "towns": len(out_towns)})
         print(zone, len(out_roads), "carreteras", len(out_towns), "poblaciones", size // 1024, "KB")
-    json.dump(index, open(os.path.join(out_dir, "index.json"), "w"), ensure_ascii=False, indent=1)
+    # se conservan las zonas hechas con OpenStreetMap (tools/mapa_ligero_osm.py), que llevan su licencia
+    path_index = os.path.join(out_dir, "index.json")
+    if os.path.exists(path_index):
+        index += [z for z in json.load(open(path_index)) if z.get("license") and z["zone"] not in ZONES]
+    json.dump(index, open(path_index, "w"), ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":

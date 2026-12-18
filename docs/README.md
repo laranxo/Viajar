@@ -4,7 +4,7 @@ Qué documentación hay, para quién es y dónde vive cada una.
 
 ## Para quien usa la app
 
-Vive **dentro de la app**, en todos sus idiomas (español, inglés, francés y alemán; textos en `locales/`), porque es donde se consulta sin conexión:
+Vive **dentro de la app**, en todos sus idiomas (español, inglés, francés, alemán e italiano; textos en `locales/`), porque es donde se consulta sin conexión:
 
 | Qué | Dónde |
 |---|---|
