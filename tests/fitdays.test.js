@@ -122,3 +122,29 @@ test('fitNights: reparte por la ruta, cuadra siempre y no pierde los países de 
   const empty = fitNights([], 300, '2027-01-10', {AL: 7});
   assert.deepEqual(empty, {nights: [], days: {AL: 0}});
 });
+
+test('revisión: tramo con lugar desconocido, ferri cambiado, km al día negativos y escenarios viejos con datos tuyos', async () => {
+  fresh();
+  await load('R_ME_INV');
+  const sc = scn();
+  // un lugar que ya no existe: las noches siguen en sus paradas (compute se salta ese tramo)
+  sc.legs[2] = {...sc.legs[2], b: 'NO_EXISTE'}; sc.legs[3] = {...sc.legs[3], a: 'NO_EXISTE'};
+  sc.fit = ''; fitAll();
+  assert.ok(!sc.legs[2].nights && !sc.legs[3].nights, 'sin noches en los tramos que no se calculan');
+  // un ferri que pasa a ser de noche cambia las etapas: se vuelve a cuadrar
+  await load('R_TN');
+  const f = DB.ferries.find(x => [x.from, x.to].includes(scn().legs[0].a) && [x.from, x.to].includes(scn().legs[0].b));
+  const was = f.hours, before = scn().fit;
+  f.hours = was >= 8 ? 4 : 12;
+  try { assert.equal(fitAll(), 1); assert.notEqual(scn().fit, before); assert.ok(!String(ruta.view()).includes(WARN)); } finally { f.hours = was; }
+  // km al día negativos: se usan los del vehículo, nunca días a 0
+  S.settings.stageKm = -100;
+  assert.ok(stageKm() > 0);
+  assert.deepEqual(fitNights([{l: {}, km: 10}], -100, '2027-01-10', {AL: 7}).days, {AL: 7});
+  S.settings.stageKm = null;
+  // un escenario viejo con km tuyos en un tramo no se adopta
+  const old = newScenario(DB.routes.find(r => r.id === 'R_AL_KOR'));
+  delete old.base; delete old.fit; old.legs[1].km = 123;
+  S.scenarios = [old];
+  assert.equal(adoptBase(), 0);
+});

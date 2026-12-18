@@ -136,6 +136,7 @@ const spread = a => {
  */
 export function fitNights(legs, kmDay, start, want) {
   const nights = legs.map(() => 0);
+  if (!(kmDay > 0)) return {nights, days: {...want}};
   const count = () => stageDays(stages(legs.map((r, i) => ({...r, l: {...r.l, nights: nights[i]}})), kmDay, start));
   let D = count();
   // abrir paradas en un país puede mover un final de etapa al de al lado: una segunda vuelta lo corrige
