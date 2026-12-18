@@ -9,12 +9,30 @@ import {osmMeters} from './sites.js';
 import {hasEngine, isAwd, isTruck, HGV_KG} from './vehicles.js';
 
 /** Etiquetas de OpenStreetMap que se miran. */
-export const LIMIT_KEYS = ['maxheight', 'maxheight:physical', 'maxwidth', 'maxwidth:physical', 'maxlength', 'maxweight', 'maxweightrating', 'hgv', 'motor_vehicle', '4wd_only']; // i18n: no (etiquetas de OSM)
+export const LIMIT_KEYS = ['maxheight', 'maxheight:physical', 'maxwidth', 'maxwidth:physical', 'maxlength', // i18n: no (etiquetas de OSM)
+  'maxweight', 'maxweightrating', 'maxweight:hgv', 'maxaxleload', 'hgv', 'motor_vehicle', 'vehicle', 'access', '4wd_only']; // i18n: no
 /** Formato de lo guardado: si sube, se descarga otra vez. */
-export const LIMITS_FORMAT = 1;
+export const LIMITS_FORMAT = 2; // 2: con peso para camiones, por eje y access (B-10)
 /** Nodos por consulta: una consulta por tramo, partida si el tramo es muy largo. */
 export const NODES_PER_QUERY = 6000;
 export const LIMITS_SOURCE = {source: 'OpenStreetMap (ODbL) · OSRM', url: 'https://www.openstreetmap.org/copyright'}; // i18n: no
+
+/** Puntos de paso como mucho al pedir a OSRM los nodos de una ruta de ORS (la demo de OSRM admite pocos más). */
+export const ORS_VIAS = 40;
+/**
+ * Puntos [lon, lat] por los que pedir a OSRM los nodos de un tramo de a a b: los dos extremos y, si la ruta guardada
+ * es de ORS (camión, coche o bici), hasta ORS_VIAS puntos de su trazado, para comprobar las vías por las que va ORS y
+ * no la ruta de coche de OSRM (B-10). route.geom puede estar guardado en el otro sentido (de b a a).
+ */
+export function routeVias(route, a, b) {
+  const ends = [[+a.lon, +a.lat], [+b.lon, +b.lat]], g = route?.engine?.startsWith('ORS') && route.geom; // i18n: no (marca)
+  if (!g || g.length < 3) return ends;
+  const near = (p, q) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]);
+  const pts = near(g[0], ends[0]) <= near(g[g.length - 1], ends[0]) ? g : [...g].reverse();
+  const n = Math.min(ORS_VIAS, pts.length - 2);
+  const mid = Array.from({length: n}, (_, i) => pts[Math.round((i + 1) * (pts.length - 1) / (n + 1))]);
+  return [ends[0], ...mid, ends[1]];
+}
 
 /** Consulta de Overpass: las vías con alguna de esas etiquetas que pasan por los nodos (con sus nodos y coordenadas). */
 export const limitsQuery = ids => `[out:json][timeout:120];node(id:${ids.join(',')});way(bn)[~"^(${LIMIT_KEYS.join('|')})$"~"."];out body geom;`; // i18n: no (consulta)
@@ -44,12 +62,18 @@ export function parseLimits(json, routeIds) {
     }
     if (hit < 0) return [];
     const tags = Object.fromEntries(Object.entries(w.tags || {}).filter(([k]) => LIMIT_KEYS.includes(k) || k === 'name' || k === 'ref'));
+    if (!restrictive(tags)) return [];
     const g = w.geometry?.[hit] || {};
     return [{id: w.id, tags, at: +(pos.get(w.nodes[hit]) / n).toFixed(4), lat: +(+g.lat).toFixed(5), lon: +(+g.lon).toFixed(5)}];
   }).sort((a, b) => a.at - b.at);
 }
 
-const NO_MOTOR = ['no', 'private', 'agricultural', 'forestry', 'agricultural;forestry']; // i18n: no (valores de OSM)
+const NO_MOTOR = ['no', 'private', 'agricultural', 'forestry', 'agricultural;forestry'], OPEN = ['yes', 'designated']; // i18n: no (valores de OSM)
+// acceso para vehículos de motor: manda la etiqueta más concreta (motor_vehicle, luego vehicle, luego access), como en OSM
+const motorAccess = tags => tags.motor_vehicle ?? tags.vehicle ?? tags.access;
+/** ¿La vía tiene alguna restricción para algún vehículo? Las que solo dicen «se puede pasar» (access=yes…) no se guardan. */
+export const restrictive = tags => LIMIT_KEYS.some(k => tags[k] != null && !['hgv', 'motor_vehicle', 'vehicle', 'access', '4wd_only'].includes(k)) ||
+  NO_MOTOR.includes(motorAccess(tags)) || ['no', 'destination'].includes(tags.hgv) || ['yes', 'recommended'].includes(tags['4wd_only']);
 /** Margen en metros por debajo del cual un gálibo, un ancho o un largo se avisa como «justo» (B-04). */
 export const TIGHT_M = 0.10;
 /**
@@ -70,16 +94,19 @@ export function wayIssues(tags, V) {
   dim('height', ['maxheight', 'maxheight:physical'], num(V.height));
   dim('width', ['maxwidth', 'maxwidth:physical'], num(V.width));
   dim('length', ['maxlength'], num(V.length));
-  const kg = Math.min(...['maxweight', 'maxweightrating'].map(k => osmKg(tags[k])).filter(x => x != null));
+  const heavy = isTruck(V) || num(V.mma) > HGV_KG;
+  const kg = Math.min(...['maxweight', 'maxweightrating', ...heavy ? ['maxweight:hgv'] : []].map(k => osmKg(tags[k])).filter(x => x != null));
   const run = num(V.weight), mma = num(V.mma), low = Math.min(...[run, mma].filter(x => x > 0)), high = Math.max(run, mma);
   if (Number.isFinite(kg) && high > 0) {
     if (kg < low) out.push({kind: 'weight', limit: kg, mine: low, lvl: 2});
     else if (kg < high) out.push({kind: 'weight', limit: kg, mine: high, lvl: 1, load: true});
   }
-  const heavy = isTruck(V) || num(V.mma) > HGV_KG;
+  // peso por eje: la app no sabe el de cada eje; si todo el vehículo pesa más que el límite, se avisa para que lo mires
+  const axle = osmKg(tags.maxaxleload);
+  if (axle != null && high > axle) out.push({kind: 'axle', limit: axle, mine: high, lvl: 1, load: true});
   if (heavy && tags.hgv === 'no') out.push({kind: 'hgv', lvl: 2});
   else if (heavy && tags.hgv === 'destination') out.push({kind: 'hgv', lvl: 1});
-  if (hasEngine(V) && NO_MOTOR.includes(tags.motor_vehicle)) out.push({kind: 'motor', lvl: 2});
+  if (hasEngine(V) && NO_MOTOR.includes(motorAccess(tags)) && !(heavy && OPEN.includes(tags.hgv))) out.push({kind: 'motor', lvl: 2});
   if (!isAwd(V) && hasEngine(V) && ['yes', 'recommended'].includes(tags['4wd_only'])) out.push({kind: '4wd', lvl: tags['4wd_only'] === 'yes' ? 2 : 1});
   return out;
 }

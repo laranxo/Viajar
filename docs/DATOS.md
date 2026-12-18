@@ -27,6 +27,7 @@ worker* la pide **red primero**, así que una base nueva llega a todos sin versi
 | `seasons` | Fenómenos de temporada (harmattan…) con meses, países y texto. |
 | `safety` | Resumen de las recomendaciones del MAEC (Ministerio de Asuntos Exteriores) por país, con peor nivel de riesgo. |
 | `workshops` | Concesionarios, talleres de camión y tiendas de recambios por país. |
+| `equipment` | Equipo obligatorio en el vehículo por país (`items` para todos, `heavy` además para más de 3,5 t, `winter` con fechas o «donde lo marca la señal»), de Your Europe (Comisión Europea) con su fecha de revisión (`checked`). Solo países con fuente oficial; lo genera `tools/equipo.py`. Lo usan Equipaje (Papeles) y Países (D-16). |
 | `forum`, `feedback`, `stats` | Dirección y categorías del foro, correo de sugerencias y código de GoatCounter del contador anónimo: se cambian publicando otra base. |
 
 ### Un dato de `data`
@@ -73,6 +74,7 @@ E experiencia verificable de viajeros · F estimación estadística · U dato de
 | `seguridad.py` | Fichas del MAEC (`safety`) | Lo importa `build_db.py` |
 | `talleres.py` | Talleres y recambios Iveco (`workshops`, con `brand: "iveco"`) | Lo importa `build_db.py` |
 | `concesionarios.py` | Concesionarios de Mercedes-Benz, MAN, Renault, Ford, Toyota y Land Rover donde escasean o hay poca cobertura (se suman a `workshops`) | Lo importa `build_db.py` |
+| `equipo.py` | Equipo obligatorio por país (`equipment`) | Lo importa `build_db.py` |
 | `marcas.py` | Marcas: buscador oficial de concesionarios y asistencia 24 h (`brands`) | Lo importa `build_db.py` |
 | `estaciones.py` | Estaciones climáticas añadidas para planificar | Workflow Clima + `build_db.py` |
 | `clima.py` | `tools/clima_power.json` con NASA POWER (1991-2020) | Workflow Clima (`.github/workflows/clima.yml`) |

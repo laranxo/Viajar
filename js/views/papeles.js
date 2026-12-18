@@ -3,6 +3,7 @@ import {html, raw} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, DB, scn, isEurope, cname} from '../model.js';
+import {hasEngine} from '../vehicles.js';
 import {compute} from '../calc.js';
 import {on, commit} from '../events.js';
 import {uid, toast, fdate, shareFile, telOf} from '../util.js';
@@ -83,7 +84,7 @@ on('click', 'iceImg', async () => {
 });
 
 /* ---------- Lista de equipaje ---------- */
-const ctx = R => packContext(S.vehicle, R, isEurope);
+const ctx = R => packContext(S.vehicle, R, isEurope, DB.equipment);
 /** La lista del usuario; la primera vez, las sugerencias para su vehículo y su ruta. */
 const packing = R => (S.packing ??= packTemplate(ctx(R)));
 const PET_LVL = ['info', '', 'bad'];
@@ -102,16 +103,35 @@ on('change', 'petSet', el => { S.settings.pet = el.checked; return commit(); });
 /** Grupos abiertos: siguen abiertos al marcar, añadir o quitar (cada cambio repinta la pantalla). */
 const openGroups = new Set();
 
+/** Invierno en un país (db.json equipment.winter): qué se exige y cuándo, en una línea. */
+function winterText(w) {
+  const md = s => fdate(`2026-${s}`, 'dm');
+  const what = w.snow ? t('pack.w.snow') : w.from ? t('pack.w.dates', {from: md(w.from), to: md(w.to)}) : t('pack.w.tyres');
+  return [what, w.sign && t('pack.w.sign'), w.heavy && t('pack.w.heavy')].filter(Boolean).join(' ');
+}
+/** Equipo obligatorio de los países de la ruta (D-16): invierno, fuente de cada país y los que no tienen fuente oficial. */
+function gearNote(R) {
+  if (!hasEngine(S.vehicle)) return '';
+  const cc = R.crossed || R.visited, E = DB.equipment || {}, known = cc.filter(c => E[c]), unknown = cc.filter(c => !E[c]);
+  if (!cc.length) return '';
+  return html`<div class="small">
+    ${known.filter(c => E[c].winter).map(c => html`<p>❄️ <b>${cname(c)}</b>: ${winterText(E[c].winter)}</p>`)}
+    ${known.length ? html`<p class="muted">⚖ ${t('pack.src')} ${known.map((c, i) => html`${i ? ' · ' : ''}${link(E[c].url, cname(c))} (${fdate(E[c].checked, 'num')})`)}</p>` : ''}
+    ${unknown.length ? html`<p class="muted">${t('pack.noSrc', {list: unknown.map(cname).join(', ')})}</p>` : ''}</div>`;
+}
+
 function packView(R) {
-  const list = packing(R), p = packProgress(list), missing = missingItems(list, ctx(R)).length;
+  const list = packing(R), p = packProgress(list), C = ctx(R), missing = missingItems(list, C).length, req = C.required;
   return html`<h2 id="equipaje">${t('pack.title')} ${hq('papeles.equipaje')}</h2>
   <p class="small muted">${t('pack.progress', {done: p.done, n: p.n})}</p>
   ${PACK_GROUPS.map(g => { const b = p.by[g], items = list.filter(x => x.g === g); return html`<details class="task${b.n && b.done === b.n ? ' ok' : ''}"${openGroups.has(g) ? ' open' : ''}>
     <summary data-act="packOpen" data-g="${g}"><span class="tn">${t(`pack.g.${g}`)}</span><span class="tl">${b.done}/${b.n}</span></summary>
     <ul class="checks">${items.map(x => html`<li class="pk"><label><input type="checkbox" data-ch="packCheck" data-id="${x.id}" ${x.done ? 'checked' : ''}> ${x.name}</label>
+      ${req[x.k] ? html`<span class="small muted">⚖ ${t('pack.req', {list: req[x.k].join(', ')})}</span>` : ''}
       <button class="sm" data-act="packDel" data-id="${x.id}" aria-label="${t('pack.del', {name: x.name})}">✕</button></li>`)}</ul>
     <form class="row tight" data-sub="packAdd" data-g="${g}"><div><input name="name" aria-label="${t('pack.addTo', {group: t(`pack.g.${g}`)})}" placeholder="${t('pack.addPh')}"></div><div><button class="sm">${t('u.add')}</button></div></form>
   </details>`; })}
+  ${gearNote(R)}
   <div class="btns">${p.done ? html`<button class="sm" data-act="packReset">${t('pack.reset')}</button>` : ''}${missing ? html`<button class="sm" data-act="packMissing">${t('pack.missing', {n: missing})}</button>` : ''}</div>`;
 }
 

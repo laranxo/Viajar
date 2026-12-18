@@ -7,10 +7,11 @@ import {updateOsmSites, sitesProgress} from './osmnet.js';
 import {addButton} from './stopsui.js';
 import {options, link, rel} from './components.js';
 import {on, commit, render} from './events.js';
-import {esc, fmt, fmtDec, toast, today, geoUrl, safeUrl, telOf} from './util.js';
+import {esc, fmt, fmtDec, toast, today, geoUrl, safeUrl, telOf, fdate} from './util.js';
 import {nearestCountry} from './geo.js';
 import {t} from './i18n.js';
 import {envelope} from './convoy.js';
+import {openNote, noteUrl} from './osmnote.js';
 
 /** Sitios guardados ({key, date, items}) o null. */
 export const savedSites = () => S.live.osmSites || null;
@@ -94,9 +95,16 @@ export function siteRow({p: s, off}, km, ahead = false) {
     ${note ? html`<br><span class="small">★ ${note}</span>` : ''}
     ${lim.length ? html`<br><span class="small bad">${t('site.noFit', {why: lim.join(', ')})}</span>` : ''}
     ${siteLinks(s).map(x => html`<br><span class="small">${link(x.url, x.label)}</span>`)}</span>
-    <span class="btns">${favBtn(s)}<a class="btn sm" href="${geoUrl(s)}" aria-label="${t('site.openApp')}">📍</a>${siteUrl(s) ? link(siteUrl(s), raw('<span class="small">OSM</span>')) : ''}<button class="sm" data-act="siteClosed" data-id="${s.id}" aria-label="${t('site.markClosed')}">✕</button></span></li>`;
+    <span class="btns">${favBtn(s)}<a class="btn sm" href="${geoUrl(s)}" aria-label="${t('site.openApp')}">📍</a>${siteUrl(s) ? link(siteUrl(s), raw('<span class="small">OSM</span>')) : ''}<button class="sm" data-act="siteClosed" data-id="${s.id}" aria-label="${t('site.markClosed')}">✕</button>
+    ${isIo(s) ? '' : html`<button class="sm" data-act="siteNote" data-id="${s.id}" aria-label="${t('osmn.title')}">⚑</button>`}</span></li>`;
 }
 
+/** Avisos a OpenStreetMap: los enviados, con enlace a su nota, y los que esperan conexión (D-13). */
+function notesLine() {
+  const N = S.osmNotes || [], wait = N.filter(n => !n.sent && !n.failed).length, sent = N.filter(n => n.sent);
+  if (!N.length) return '';
+  return html`<p class="small muted">⚑ ${t('osmn.list', {n: sent.length})}${sent.slice(-5).map(x => html` · ${link(noteUrl(x), fdate(x.date, 'num'))}`)}${wait ? ` · ${t('osmn.wait', {n: wait})}` : ''}</p>`;
+}
 /** ★ para guardar el sitio en «Mis sitios» o quitarlo. */
 const favBtn = s => html`<button class="sm${isFav(s.id) ? ' on' : ''}" data-act="siteFav" data-id="${s.id}" aria-pressed="${String(isFav(s.id))}" aria-label="${t(isFav(s.id) ? 'fav.remove' : 'fav.add')}">${isFav(s.id) ? '★' : '☆'}</button>`;
 
@@ -109,6 +117,7 @@ export function sitePopup(s) {
     (favs()[s.id]?.note ? `<br>★ ${esc(favs()[s.id].note)}` : '') +
     `<br><a href="${geoUrl(s)}">${esc(t('map.openApp'))}</a> · <a href="#" data-act="siteClosed" data-id="${esc(s.id)}">${esc(t('site.markClosedShort'))}</a>` +
     ` · <a href="#" data-act="siteFav" data-id="${esc(s.id)}">${esc(isFav(s.id) ? '★ ' + t('fav.remove') : '☆ ' + t('fav.add'))}</a>` +
+    (isIo(s) ? '' : ` · <a href="#" data-act="siteNote" data-id="${esc(s.id)}">⚑ ${esc(t('osmn.short'))}</a>`) +
     `<br>${addButton({lat: s.lat, lon: s.lon, name: siteName(s), country: ''})}` +
     (s.desc ? `<br><span class="small">${esc(s.desc)}</span>` : '') +
     (isIo(s) ? `<br><span class="small">${esc(t('io.source'))}</span>`
@@ -127,6 +136,7 @@ export function sitesStatus() {
     : t('site.none')}</p>
   ${d?.partial ? html`<div class="warn">${t('site.partial', {i: d.next, n: d.total, err: d.error ? ` (OpenStreetMap: ${d.error})` : ''})}</div>` : ''}
   <div class="btns"><button class="sm" data-act="sitesGet" ${sitesProgress.now ? 'disabled' : ''}>${btnText(d)}</button>${closedCount() ? html`<button class="sm" data-act="siteUnmark">${t('site.unmark', {n: closedCount()})}</button>` : ''}</div>
+  ${notesLine()}
   ${ioStatus()}`;
 }
 /** Sitios de iOverlander: los importados (por archivo) y el botón para importar el CSV que descargas en su web. */
@@ -195,6 +205,8 @@ on('click', 'siteFav', (el, e) => {
   else { const s = allSites().find(x => x.id === id); if (!s) return; f[id] = {s, note: '', date: today()}; toast(t('fav.saved')); }
   return commit();
 });
+// avisar a OpenStreetMap (D-13): nota anónima en el punto del sitio, en cola si no hay red
+on('click', 'siteNote', (el, e) => { e?.preventDefault(); const s = allSites().find(x => x.id === el.dataset.id); if (s) openNote({...s, name: siteName(s)}); });
 on('change', 'siteFavNote', el => { const f = favs()[el.dataset.id]; if (f) f.note = el.value.trim(); return commit(); });
 on('click', 'siteCat', el => {
   const k = el.dataset.k, cats = siteCats();

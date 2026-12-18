@@ -3,7 +3,7 @@
 import * as store from './store.js';
 import {getLang, labels, t, dbDict, onLang} from './i18n.js';
 import {translateDb} from './dbtext.js';
-import {today, uid, regionName} from './util.js';
+import {today, uid, regionName, validRate} from './util.js';
 import {defaultMaint} from './maint.js';
 import {logNet, fetchWithin} from './netlog.js';
 import {saveFailed} from './errors.js';
@@ -194,6 +194,11 @@ onLang(() => applyUserEdits());
 export const baseRoutes = () => baseDB?.routes || [];
 /** Valor original de la base para un dato, sin tus correcciones (para enseñar «base: …»). */
 export const baseValue = id => (baseDB?.data.find(x => x.id === id) || {}).value;
+/** Tus correcciones de datos (S.overrides) en texto, una por línea, para mandarlas al autor de una vez (D-14). */
+export function correctionsText() {
+  const show = v => v == null ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+  return Object.entries(S.overrides).map(([id, o]) => `${id}: ${show(baseValue(id))} → ${show(o.value)}${o.note ? ` (${o.note})` : ''} · ${o.date || ''}`).join('\n');
+}
 
 /* ---------- Consultas ---------- */
 /** Registro de los datos consultados durante un cálculo, para enseñar de dónde sale cada cifra. */
@@ -210,6 +215,8 @@ export function datum(id) {
   if (!ov) return base || null;
   return {...(base || {id}), value: ov.value, status: 'usuario', notes: (ov.note || '') + (base ? ` (base: ${base.value})` : ''), consulted: ov.date};
 }
+/** Años tras los que un precio con fecha (data_date) sale como dudoso. */
+const OLD_PRICE_YEARS = 2;
 /**
  * Por qué un dato no es seguro: fuentes que se contradicen o fiabilidad baja. Cadena vacía si es fiable
  * o si es tuyo (lo corregiste tú). Sirve para datos, ferris (tarifa de vehículo alto) y cualquier objeto con fuente.
@@ -217,7 +224,9 @@ export function datum(id) {
 export function doubt(d) {
   if (!d || d.status === 'usuario' || d.status === 'pendiente') return '';
   if (d.status === 'contradictorio') return t('doubt.contra');
-  return d.reliability === 'baja' ? t('doubt.low') : ''; // i18n: no (valor guardado «baja»)
+  if (d.reliability === 'baja') return t('doubt.low'); // i18n: no (valor guardado «baja»)
+  // un precio de hace más de OLD_PRICE_YEARS (la fecha de la cifra, no la de consulta: B-30)
+  return d.currency && d.data_date && +today().slice(0, 4) - +d.data_date.slice(0, 4) > OLD_PRICE_YEARS ? t('doubt.old', {date: d.data_date}) : '';
 }
 /** Valor utilizable de un dato (null si está pendiente o no existe). */
 export const val = id => { const d = datum(id); return d && d.status !== 'pendiente' ? d.value : null; };
@@ -297,7 +306,7 @@ const USD_FALLBACK = 1.0762; // EUR→USD de la base (11-12-2026) si no hay dato
 export function fxRate(cur, country) {
   if (cur === 'EUR') return 1;
   if (S.settings.fxMode === 'paralelo' && country) { const p = val(country + '.economia.fx_paralelo'); if (p) return p; }
-  if (S.live.fx[cur]) return S.live.fx[cur].rate;
+  if (validRate(S.live.fx[cur]?.rate)) return S.live.fx[cur].rate; // uno guardado raro (0, texto) no vale: el de la base
   const c = Object.keys(DB.countries).find(k => DB.countries[k].cur === cur);
   const v = c && val(c + '.economia.fx_eur');
   if (v) return v;

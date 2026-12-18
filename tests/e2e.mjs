@@ -562,6 +562,10 @@ try {
     const st = await page.evaluate(async id => { const {S} = await import('./js/model.js'); return {ov: S.overrides[id], h: S.dbHistory.at(-1)}; }, id);
     assert.equal(st.ov.value, 123); assert.equal(st.ov.note, 'lo pagué yo');
     assert.equal(st.h.id, id, 'queda en el histórico de cambios');
+    // D-14: mandar las correcciones al autor abre la hoja de sugerencias con el dato dentro
+    await page.click('main [data-fb=dato]:has-text("Mandarlos al autor")'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('#helpPanel'), new RegExp(id.replace(/\./g, '\\.') + '.*123 \\(lo pagué yo\\)'));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200);
     await page.locator(`main [data-id="${id}"] [data-act=ovReset]`).evaluate(b => b.click()); await page.waitForTimeout(300);
     assert.equal(await page.evaluate(async id => (await import('./js/model.js')).S.overrides[id], id), undefined);
   });
@@ -1375,6 +1379,17 @@ try {
     assert.equal(await page.locator('main details ul.stops li').count(), camps - 1);
     await page.click('[data-act=siteUnmark]'); await page.waitForTimeout(300);
     assert.equal(await page.locator('main details ul.stops li').count(), camps);
+    // ⚑ avisar a OpenStreetMap (D-13): la nota lleva el punto del sitio y el motivo, y queda con su enlace
+    let posted = null;
+    await page.route('https://api.openstreetmap.org/**', r => { posted = r.request().postData(); r.fulfill({status: 200, contentType: 'application/json', body: '{"properties":{"id":4242}}'}); });
+    await page.locator('main details ul.stops li [data-act=siteNote]').first().dispatchEvent('click'); await page.waitForTimeout(200);
+    await page.click('#helpPanel [data-nk=nowater]'); await page.fill('#osmn_text', 'grifo seco');
+    await page.click('#helpPanel [data-nsend]'); await page.waitForTimeout(500);
+    assert.match(posted, /^lat=[-\d.]+&lon=[-\d.]+&text=No\+water\+available/);
+    assert.match(posted, /grifo\+seco/);
+    assert.ok(await page.locator('main a[href="https://www.openstreetmap.org/note/4242"]').count() > 0, 'enlace a la nota enviada');
+    await page.unroute('https://api.openstreetmap.org/**');
+    await page.evaluate(async () => { const m = await import('./js/model.js'); delete m.S.osmNotes; m.save(); });
     // etapas por días con dónde dormir entre los sitios descargados
     await go('ruta');
     assert.match(await page.textContent('main'), /Etapas por días/);
@@ -1542,13 +1557,25 @@ try {
     assert.match(main, /pagó Ana/);
     if (/sin quién pagó/.test(main)) { await page.click('form[data-sub=splitAssign] button'); await page.waitForTimeout(300); }
     assert.doesNotMatch(await page.textContent('main'), /sin quién pagó/);
+    // D-12: peso por persona, transferencia hecha y quitarla
+    const pay = async () => (await page.textContent('main')).match(/(Manu|Ana) paga ([\d.,]+) €/)?.slice(1).join(' ');
+    const before = await pay();
+    await page.fill('input[data-ch=splitW][data-p=Ana]', '3'); await page.dispatchEvent('input[data-ch=splitW][data-p=Ana]', 'change'); await page.waitForTimeout(300);
+    assert.notEqual(await pay(), before, 'con peso 3 cambian las cuentas');
+    await page.click('[data-act=splitDone]'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /Estáis en paz/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
+    await page.locator('main details:has-text("Transferencias hechas") summary').click();
+    await page.click('[data-act=splitUndo]'); await page.waitForTimeout(300);
+    assert.ok(await pay());
+    await page.evaluate(async () => { const m = await import('./js/model.js'); delete m.journal().weights; delete m.journal().settled; m.save(); });
     await page.fill('#splitPeople', ''); await page.dispatchEvent('#splitPeople', 'change'); await page.waitForTimeout(300);
   });
 
   await ok('lista de equipaje en Papeles: sugerencias, marcar, añadir y quitar', async () => {
     await go('papeles');
     assert.match(await page.textContent('main'), /Equipaje/);
+    assert.match(await page.textContent('main'), /Equipo obligatorio según la Comisión Europea/, 'equipo obligatorio de la ruta con su fuente (D-16)');
     const grp = page.locator('main details.task:has-text("Ropa")');
     await grp.locator('summary').click();
     await grp.locator('input[type=checkbox]').first().check(); await page.waitForTimeout(300);

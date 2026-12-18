@@ -3,7 +3,7 @@ import {html, th} from '../html.js';
 import {t, labels, has, dbText} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
-import {S, DB, datum, cname, ccur, place, allPlaces, isHome, baseValue, doubt, schengenSince, logDbChange} from '../model.js';
+import {S, DB, datum, cname, ccur, place, allPlaces, isHome, baseValue, doubt, schengenSince, logDbChange, correctionsText} from '../model.js';
 import {movePlace} from '../geo.js';
 import {badge, link, field, readFields, placeOptions, options, doubtNote, aboutData, rel} from '../components.js';
 import {feedbackBtn} from '../feedback.js';
@@ -98,6 +98,11 @@ function schengenLine(c) {
 /** Control temporal vigente en un paso interior (notificado a la Comisión); pasada su fecha no se enseña. */
 const tmpControl = b => b.tmp_control?.until >= today() ? html`<b>${t('pc.sch.tmp', {c: cname(b.tmp_control.by), until: fdate(b.tmp_control.until, 'num')})}</b> ` : '';
 
+/** «Tienes N correcciones» con el botón para mandarlas todas al autor por correo o foro (D-14). */
+function correctionsLine() {
+  const n = Object.keys(S.overrides).length, b = n && feedbackBtn(t('pc.ov.send'), 'dato', correctionsText());
+  return b ? html`<p class="small">✏️ ${t('pc.ov.mine', {n})} ${b}</p>` : '';
+}
 /** Pinta Países: ficha del país elegido con sus datos y fuentes, seguridad, fronteras, ferris, lugares y alta de países. */
 export function view() {
   const order = REGIONS, list = Object.keys(DB.countries).sort((a, b) => order.indexOf(regionOf(a)) - order.indexOf(regionOf(b)));
@@ -116,6 +121,7 @@ export function view() {
   ${adding ? addForm(nat) : ''}
   ${DB.countries[c]?.custom ? html`<div class="warn info">${t('pc.custom')} <button class="sm" data-act="cDel" data-c="${c}">${t('pc.del')}</button></div>` : ''}
   ${live ? html`<p class="small">${t('pc.fx', {rate: fmt(live.rate, 3), cur: ccur(c), src: live.src, date: fdate(live.date, 'num')})}</p>` : ''}
+  ${correctionsLine()}
   ${safetyCard(c)}
   ${Object.entries(CATEGORIES).map(([cat, title]) => { const L = items.filter(x => x.category === cat);
     return L.length ? html`<h2>${cat === 'visados' ? t('pc.visas', {title, nat}) : title} ${hq('paises.datos')}</h2>${L.map(dataCard)}` : ''; })}

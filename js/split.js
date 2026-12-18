@@ -11,12 +11,17 @@ export const parsePeople = s => [...new Set(String(s || '').split(/\s*(?:[,;\n]|
 /** Para quién es un gasto: los de e.for que siguen en el diario o, si no dice, todos. */
 export const shareOf = (e, people) => { const f = (e.for || []).filter(p => people.includes(p)); return f.length ? f : people; };
 
+/** Peso de cada persona del diario en el reparto (J.weights; 1 si no dice): una familia de 3 puede contar 3 (D-12). */
+export const weightOf = (weights, p) => { const w = +weights?.[p]; return w > 0 ? w : 1; };
+
 /**
  * Cuentas del diario. Solo gastos (los ingresos no se reparten) en la moneda de casa (e.eur).
+ * opts: {weights: {nombre: peso} (cada gasto se reparte entre los suyos según su peso), settled: [{from, to, eur}]
+ * (transferencias ya hechas: cuentan como pagadas)}.
  * Devuelve {per: {nombre: {paid, share, net}}, transfers: [{from, to, eur}], unassigned: apuntes sin pagador conocido, total}.
  * net > 0: le deben; net < 0: debe.
  */
-export function balances(entries, people) {
+export function balances(entries, people, {weights = {}, settled = []} = {}) {
   const per = Object.fromEntries(people.map(p => [p, {paid: 0, share: 0, net: 0}]));
   let unassigned = 0, total = 0;
   if (people.length < 2) return {per, transfers: [], unassigned, total};
@@ -26,9 +31,11 @@ export function balances(entries, people) {
     const v = +e.eur, who = shareOf(e, people);
     total += v;
     per[e.by].paid += v;
-    for (const p of who) per[p].share += v / who.length;
+    const sum = who.reduce((a, p) => a + weightOf(weights, p), 0);
+    for (const p of who) per[p].share += v * weightOf(weights, p) / sum;
   }
   for (const p of people) per[p].net = per[p].paid - per[p].share;
+  for (const x of settled) if (per[x.from] && per[x.to]) { per[x.from].net += +x.eur || 0; per[x.to].net -= +x.eur || 0; }
   return {per, transfers: settle(per), unassigned, total};
 }
 
@@ -50,3 +57,10 @@ export function settle(per) {
 
 /** Quién pagó el último gasto con pagador del diario (para proponerlo en el siguiente). */
 export const lastPayer = (entries, people) => [...entries].filter(e => people.includes(e.by)).sort((a, b) => (a.date || '').localeCompare(b.date || '')).at(-1)?.by || people[0] || '';
+
+/** Resumen de las cuentas en texto, para mandarlo por WhatsApp o correo: saldo de cada uno y quién paga a quién (D-12). */
+export function splitSummary(title, B, people, money, t) {
+  const sign = v => (v > 0.005 ? '+' : '') + money(v);
+  return [title, ...people.map(p => `• ${p}: ${t('split.sum.line', {paid: money(B.per[p].paid), share: money(B.per[p].share), net: sign(B.per[p].net)})}`),
+    '', ...B.transfers.length ? B.transfers.map(x => `💸 ${t('split.pay', {from: x.from, to: x.to, v: money(x.eur)})}`) : [t('split.even')]].join('\n');
+}

@@ -4,6 +4,7 @@ import json, os, sys, datetime
 import talleres  # recambios Iveco y talleres por país (tools/talleres.py)
 import marcas  # buscador de concesionarios y asistencia 24 h por marca (tools/marcas.py)
 import concesionarios  # concesionarios de otras marcas donde escasean (tools/concesionarios.py)
+from equipo import EQUIPMENT  # equipo obligatorio por país (tools/equipo.py, D-16)
 HOY = "2026-12-12"
 OUT = sys.argv[1]
 
@@ -606,10 +607,18 @@ for x in borders:
         if {x["a"], x["b"]} & {by} and {x["a"], x["b"]} - {by} <= with_:
             x["tmp_control"] = {"by": by, "until": until, "source": "ec_ctrl"}
 
-db = {"meta":{"version":"2026-12-18.5","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+# Fecha a la que se refiere la cifra (B-30), aparte de cuándo se consultó la fuente: un precio de hace más de 2 años sale
+# con «Dato dudoso» en la app. Solo las que la fuente fecha; las leyes y normas vigentes no la llevan.
+DATA_DATES = {"LY.aduanas.coste": "2010-09", "LY.seguros.coste": "2010-09", "EG.seguros.coste": "2011-12",
+              "MK.seguros.coste": "2018-10-15", "XK.vida.comida_pp_dia": "2022", "MR.seguros.coste": "2023-03-10",
+              "CA.vida.comida_pp_dia": "2023", "MX.vida.comida_pp_dia": "2024"}
+for x in data:
+    if x["id"] in DATA_DATES: x["data_date"] = DATA_DATES[x["id"]]
+assert set(DATA_DATES) <= {x["id"] for x in data}, "DATA_DATES nombra datos que no existen"
+db = {"meta":{"version":"2026-12-18.7","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "schengen":{"since":SCHENGEN,"eu":sorted(EU),"source":"ec_schengen","consulted":SCH_DAY},
-      "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"brands":brands,"forum":forum,"feedback":feedback,"stats":stats}
+      "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"brands":brands,"forum":forum,"feedback":feedback,"stats":stats,"equipment":EQUIPMENT}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
 if os.path.exists(OUT):
     prev = json.load(open(OUT))

@@ -1,0 +1,22 @@
+# Equipo obligatorio en el vehículo por país (D-16), de Your Europe (Comisión Europea), «Normas de tráfico» de cada
+# país (sección de equipo de seguridad). Solo lo que dice la fuente; países sin fuente oficial publicada, fuera.
+# items: claves de la lista de equipaje (locales pack.i.*) que se exigen a todos los vehículos de motor;
+# heavy: además, para camiones y autobuses de más de 3,5 t; winter: invierno (from/to = mes-día; sign: donde lo marca
+# la señal; heavy: solo >3,5 t; snow: con nieve). checked: «Last checked» de la página.
+YE = "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/{}/index_en.htm"
+SOURCE = "Comisión Europea, Your Europe: normas de tráfico"
+CONSULTED = "2026-12-18"
+_EQ = {
+    # V16 solo para matrícula española; las extranjeras pueden llevar los triángulos de su país
+    "ES": ("spain", "2026-10-01", ["spare", "triangles", "vest"], ["extinguisher"], {"snow": True}),
+    "FR": ("france", "2024-09-18", ["triangles", "vest"], [], {"from": "11-01", "to": "03-31", "sign": True}),
+    "PT": ("portugal", "2024-09-18", ["triangles", "vest"], [], None),
+    "IT": ("italy", "2024-09-18", ["triangles", "vest"], [], {"sign": True}),
+    "SI": ("slovenia", "2024-09-18", ["spare", "triangles", "firstAid", "bulbs", "vest"], [], {"from": "11-15", "to": "03-15"}),
+    "HR": ("croatia", "2024-09-18", ["firstAid", "triangles", "vest", "bulbs"], [], {"from": "11-15", "to": "04-15"}),
+    "BG": ("bulgaria", "2024-09-18", ["vest", "triangles", "firstAid", "extinguisher"], [], None),
+    "GR": ("greece", "2026-10-01", ["triangles", "firstAid", "extinguisher"], [], None),
+    "AT": ("austria", "2024-10-29", ["firstAid", "triangles", "vest"], [], {"from": "11-01", "to": "04-15", "heavy": True}),
+}
+EQUIPMENT = {c: {"items": items, "heavy": heavy, **({"winter": w} if w else {}), "source": SOURCE, "url": YE.format(slug),
+                 "checked": checked, "consulted": CONSULTED} for c, (slug, checked, items, heavy, w) in _EQ.items()}

@@ -1,6 +1,8 @@
 // Consumo real a partir de los repostajes apuntados (método de lleno a lleno).
 import {sum} from './util.js';
 
+/** Consumos creíbles (l/100 km), de una moto a un camión en pista: fuera de ahí es una errata y el tramo no cuenta. */
+const L100_MIN = 2, L100_MAX = 100;
 /** Partida de serie del combustible: sus apuntes llevan litros, cuentakilómetros y lleno (consumo real). */
 export const FUEL_CAT = 'combustible';
 
@@ -34,8 +36,10 @@ export function realConsumption(expenses, days = []) {
     if (start && f.km > start.km) {
       // terreno del tramo: solo si todos los repostajes intermedios dicen el mismo
       const terrain = terrains.length && terrains.every(t => t === terrains[0]) ? terrains[0] : null;
-      if (unknown) skipped++;
-      else segments.push({from: start.date, to: f.date, km: f.km - start.km, liters, l100: liters / (f.km - start.km) * 100, terrain});
+      const l100 = liters / (f.km - start.km) * 100;
+      // sin litros, o un consumo imposible (errata en el cuentakilómetros o en los litros: B-18): no cuenta
+      if (unknown || !(l100 >= L100_MIN && l100 <= L100_MAX)) skipped++;
+      else segments.push({from: start.date, to: f.date, km: f.km - start.km, liters, l100, terrain});
     }
     start = f.km ? f : null; liters = 0; terrains = []; unknown = false;
   }

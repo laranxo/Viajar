@@ -7,7 +7,8 @@ import {toImperial, localizeHtml, imperial} from '../js/units.js';
 test('cada unidad métrica a la de EE. UU., en español (1.988 / 3,5)', async () => {
   await setLang('es');
   assert.equal(toImperial('1.988 km · 12345 km'), '1235 mi · 7671 mi');
-  assert.equal(toImperial('3,5 m de alto'), '11,5 ft de alto', 'los gálibos con decimal');
+  assert.equal(toImperial('3,5 m de alto'), '11 ft 6 in de alto', 'los gálibos en pies y pulgadas');
+  assert.equal(toImperial('gálibo 3,49 m (tú 3,5 m)'), 'gálibo 11 ft 5 in (tú 11 ft 6 in)', 'se distinguen (B-17)');
   assert.equal(toImperial('500 l · 7,5 l/100 km · 90 km/h'), '132 gal · 31,4 mpg · 56 mph');
   assert.equal(toImperial('1,45 €/l'), '5,49 €/gal');
   assert.equal(toImperial('35 °C · -1,0 °C'), '95 °F · 30 °F');
@@ -25,9 +26,9 @@ test('no toca lo que no es número + unidad', async () => {
 
 test('en inglés y francés, con sus separadores', async () => {
   await setLang('en');
-  assert.equal(toImperial('1,988 km · 3.5 m · 7.5 l/100 km'), '1,235 mi · 11.5 ft · 31.4 mpg');
+  assert.equal(toImperial('1,988 km · 3.5 m · 7.5 l/100 km'), '1,235 mi · 11 ft 6 in · 31.4 mpg');
   await setLang('fr');
-  assert.equal(toImperial('12\u202f345 km · 3,5 m'), '7\u202f671 mi · 11,5 ft');
+  assert.equal(toImperial('12\u202f345 km · 3,5 m'), '7\u202f671 mi · 11 ft 6 in');
   await setLang('es');
 });
 

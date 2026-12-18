@@ -14,7 +14,7 @@ import {migrate, versionOf, STATE_VERSION} from './migrate.js';
 export const TYPE = 'xeito-sync';
 /** Lo que no viaja: ajustes del móvil, datos en línea, lo que cada uno tiene elegido en pantalla, el propio registro y la
  *  ficha de emergencia (datos médicos de quien lleva el móvil, no del viaje). */
-const SKIP_TOP = new Set(['live', 'sync', 'active', 'vehicleId', 'journalId', 'ice']);
+const SKIP_TOP = new Set(['live', 'sync', 'active', 'vehicleId', 'journalId', 'ice', 'osmNotes']); // osmNotes: la cola de avisos a OSM sale de un solo móvil
 /** Clave del almacén con los envíos guardados (es de cada perfil). */
 export const SENT = 'sync:sent';
 const SKIP_SETTINGS = new Set(['orsKey', 'mapsUrl', 'offlineZones', 'mapBase', 'mapLayers', 'mapLayersAll', 'charts', 'hiddenTabs', 'autoUpdate', 'autoTrace', 'privacyNoted']);
@@ -123,7 +123,10 @@ function mergeRecords(m, s, b, n, hasBase, dedupe) {
 export function mergeSync(st, pkg, sent = {}) {
   // lo recibido y la base pueden ser de una versión anterior de la app: se ponen al día antes de comparar
   const sentBase = sent[pkg.ack?.[syncInfo(st).me]]?.data, base = sentBase && migrate(structuredClone(sentBase)), n = {added: 0, changed: 0, removed: 0, kept: 0, ids: {}};
-  const mine = payload(st), merged = mergeObj(mine, migrate(structuredClone(pkg.data)), base || {}, n, !!base);
+  // de lo recibido, solo lo que viaja: un envío viejo o manipulado no pisa lo de este móvil (ajustes, ficha, cola de avisos…)
+  const theirs = migrate(structuredClone(pkg.data)); for (const k of SKIP_TOP) delete theirs[k];
+  if (isObj(theirs.settings)) for (const k of SKIP_SETTINGS) delete theirs.settings[k];
+  const mine = payload(st), merged = mergeObj(mine, theirs, base || {}, n, !!base);
   const state = {...st, ...merged, settings: {...st.settings, ...merged.settings}};
   for (const k of Object.keys(mine)) if (!(k in merged)) delete state[k];
   // lo que apuntaba a un escenario o vehículo que ahora lleva el id del otro móvil

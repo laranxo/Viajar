@@ -382,7 +382,7 @@ import {docStatus, docWarnings} from '../js/docs.js';
 import {packJournal, mergeJournal, dayFromExpense} from '../js/journal.js';
 import {supplyNeeds, supplyWarnings, waterGaps, isWater, WATER_PP_DAY} from '../js/supplies.js';
 import {safetyWarnings, LEVELS} from '../js/safety.js';
-import {parseCsv, prepare, toEntries, parseDate, parseAmount, readXlsx} from '../js/importer.js';
+import {parseCsv, prepare, toEntries, parseDate, parseAmount, decimalSep, readXlsx} from '../js/importer.js';
 
 test('diario: km por día, resumen por país y gráficos configurables', () => {
   const days = [{date: '2027-01-02', odo: 1300, country: 'MA', place: {kind: 'libre'}}, {date: '2027-01-01', odo: 1000, country: 'MA', place: {kind: 'camping'}}, {date: '2027-01-03', odo: 1500, country: 'MR', place: {kind: 'camping'}}];
@@ -526,6 +526,21 @@ test('importar: CSV de otra app, columnas adivinadas, fechas, importes y pago', 
   assert.equal(parseDate(45415), '2024-05-03', 'número de serie de Excel');
   assert.equal(parseDate('3/25/2025'), '2025-03-25', 'mes/día cuando no cabe duda');
   assert.equal(parseAmount('1,234.56'), 1234.56);
+  // B-11: separador por mayoría de la columna, paréntesis negativos y fechas que no existen
+  assert.equal(decimalSep(['12,50', '1.200', '3,1']), ',');
+  assert.equal(parseAmount('1.200', ','), 1200, 'mil doscientos en una hoja con coma decimal');
+  assert.equal(parseAmount('1,200', '.'), 1200);
+  assert.equal(parseAmount('(25,00)'), -25, 'entre paréntesis es negativo');
+  assert.equal(decimalSep(['10', '20']), null);
+  assert.equal(parseAmount('3.5', ','), 3.5, 'la columna solo decide en los dudosos: «3.5» es tres y medio');
+  assert.equal(parseAmount('1.200.000', ','), 1200000);
+  assert.equal(parseAmount('1.200', '.'), 1.2);
+  // cada columna de cifras con su separador: «1.200» en la de euros es mil doscientos si la hoja usa coma
+  const es = prepare(parseCsv('fecha;importe;moneda;eur\n2025-01-02;12,50;MAD;1.200\n2025-01-03;3,10;MAD;2,5\n'));
+  assert.deepEqual(toEntries(es.rows, es.map, ctx).entries.map(e => +(e.amount / e.rate).toFixed(2)), [1200, 2.5]);
+  assert.equal(parseDate('31/04/2026'), null, 'el 31 de abril no existe');
+  assert.equal(parseDate('2026-13-01'), null);
+  assert.equal(parseDate('29/02/2028'), '2028-02-29');
   const own = prepare(parseCsv('2025-01-02;MA;Fez;combustible;50;MAD;10.9;nota;gasto;efectivo'));
   assert.equal(own.rows.length, 1, 'CSV antiguo de la app sin cabecera');
   assert.equal(toEntries(own.rows, own.map, ctx).entries[0].cat, 'combustible');
@@ -671,7 +686,9 @@ test('datos: comida, camping, seguro fronterizo y Iveco sin huecos en los 22 pa�
   // confirmados con fuente oficial el 16-12-2026: ya sin aviso
   for (const id of ['BA.seguros.coste', 'XK.vida.comida_pp_dia', 'DZ.aduanas.importacion']) {
     const x = val(id);
-    assert.ok(!doubt(x) && x.value != null && x.url && x.status !== 'pendiente', id);
+    assert.ok(x.value != null && x.url && x.status !== 'pendiente', id);
+    // la cifra oficial de Kosovo es de 2022: avisa solo por antigua (B-30), no por la fuente
+    assert.equal(!!doubt(x), !!x.data_date, id);
   }
   for (const c of ['SI', 'HR', 'BA', 'AL', 'MK', 'ME', 'XK']) assert.ok(DB.workshops.some(w => w.country === c && w.kind === 'oficial'), c);
   // Montenegro y Kosovo: concesionarios del buscador oficial de Iveco (Manu, 18-12-2026), ya sin «Dato dudoso»
@@ -915,4 +932,24 @@ test('la sensibilidad se calcula de verdad también al pintar (cada prueba cambi
   const sc = newScenario(DB.routes.at(-1));
   paintPass(true);
   try { assert.ok(sensitivity(sc).some(x => Math.abs(x.d) > 1), 'no salen todas a +0 €'); } finally { paintPass(false); }
+});
+
+test('consumo real: un tramo con un consumo imposible (errata) no cuenta (B-18)', () => {
+  const f = (odo, liters, d) => ({cat: 'combustible', date: '2026-03-0' + d, odo, liters, full: true});
+  const C = realConsumption([f(10000, 50, 1), f(10500, 60, 2), f(16500, 61.2, 3)]); // el segundo tramo: 1,02 l/100 por una errata en el cuentakilómetros
+  assert.equal(C.segments.length, 1);
+  assert.equal(C.skipped, 1);
+  assert.ok(Math.abs(C.overall.l100 - 12) < 0.01);
+});
+
+test('km estimados: × 1,4 en pista, arena o barro y × 1,25 por carretera (B-20)', async () => {
+  const {legKm} = await import('../js/geo.js');
+  const base = legKm({a: 'FEZ', b: 'RAK', terrain: 'convencional'}).km, pista = legKm({a: 'FEZ', b: 'RAK', terrain: 'pista'}).km;
+  assert.ok(Math.abs(pista / base - 1.4 / 1.25) < 0.01, `${pista} / ${base}`);
+});
+
+test('un precio con fecha de hace más de 2 años sale como dudoso; una ley vigente, no (B-30)', () => {
+  assert.match(doubt(DB.data.find(x => x.id === 'MK.seguros.coste')), /2018/);
+  assert.equal(doubt({status: 'confirmado', reliability: 'alta', currency: 'EUR', data_date: String(new Date().getFullYear())}), '');
+  assert.equal(doubt({status: 'confirmado', reliability: 'alta', data_date: '2004'}), '', 'sin moneda no es un precio');
 });

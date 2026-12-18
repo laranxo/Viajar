@@ -1,9 +1,14 @@
 // Tramos, distancias, ferris, peajes y fronteras.
 import {DB, S, place, allPlaces} from './model.js';
 import {haversine, bearing} from './util.js';
+import {AWD_TERRAINS} from './vehicles.js';
 
 /** Factor para estimar km por carretera desde la distancia en línea recta, mientras no hay km reales. */
 export const ROAD_FACTOR = 1.25;
+/** En pista, arena o barro el camino da más vueltas (B-20): 1,4 en vez de 1,25 (estimación a la baja de la autonomía). */
+export const OFFROAD_FACTOR = 1.4;
+/** Factor de un tramo según su terreno. */
+export const roadFactor = terrain => AWD_TERRAINS.includes(terrain) ? OFFROAD_FACTOR : ROAD_FACTOR;
 /** Clave de un tramo «origen>destino», con la que se guardan sus km y su trazado. */
 export const legKey = l => `${l.a}>${l.b}`;
 /**
@@ -26,7 +31,7 @@ export function legKm(l) {
   if (o) return {km: o.km, src: 'osrm', date: o.date};
   const a = place(l.a), b = place(l.b);
   if (!a || !b) return {km: 0, src: '?'};
-  return {km: Math.round(haversine(a, b) * ROAD_FACTOR), src: 'estimado'};
+  return {km: Math.round(haversine(a, b) * roadFactor(l.terrain)), src: 'estimado'};
 }
 const pair = (x, y, a, b) => (x === a && y === b) || (x === b && y === a);
 /** Ferri entre dos lugares, en cualquier sentido, o undefined. */

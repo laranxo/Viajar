@@ -226,12 +226,13 @@ en línea enseña y comprueba con «Probar conexiones ahora».
 | Servicio | Para qué | Módulo |
 |---|---|---|
 | open.er-api.com y currency-api (jsDelivr) | Tipos de cambio del día y por fecha | `online.js` |
-| OSRM (router.project-osrm.org; bici: routing.openstreetmap.de) | Km reales y trazado | `online.js`, `track.js` |
+| OSRM (router.project-osrm.org; bici: routing.openstreetmap.de) | Km reales, trazado y nodos para las restricciones | `online.js`, `track.js`, `osmnet.js` |
 | OpenRouteService (clave gratuita del usuario) | Ruta de camión con medidas y peso, o bici | `online.js` |
 | Nominatim | Buscar lugares y dirección inversa | `online.js` |
-| Overpass (tres servidores públicos) | Gasolineras, sitios útiles y talleres de OpenStreetMap | `online.js`, `sites.js` |
-| AWS Terrain Tiles; respaldo Open-Meteo (Copernicus DEM) | Perfil de altura de cada tramo | `online.js`, `relief.js` |
-| Open-Meteo | Previsión, viento, rachas, tormentas y polvo | `meteo.js` |
+| API de notas de OpenStreetMap | Avisar de un sitio cerrado, sin agua o donde no se puede dormir: nota anónima en el punto del sitio, solo cuando el usuario la manda | `osmnote.js` |
+| Overpass (tres servidores públicos) | Gasolineras, sitios útiles, talleres y restricciones de OpenStreetMap | `osmnet.js`, `sites.js` |
+| AWS Terrain Tiles; respaldo Open-Meteo (Copernicus DEM) | Perfil de altura de cada tramo | `elevnet.js`, `relief.js` |
+| Open-Meteo | Previsión, viento, rachas, tormentas y polvo | `meteo.js`, `weathernet.js` |
 | NWS, Environment Canada, NIFC | Avisos oficiales e incendios en EE. UU. y Canadá | `alerts.js` |
 | Hugging Face (`Laranxo/viajar-mapas`, `Laranxo/viajar-relieve`) | Mapa propio y relieve en PMTiles, por rangos o descargados | `basemap.js` |
 | Discourse (overlanders.discourse.group) | Foro de la comunidad | `forum.js`, `views/foro.js` |
@@ -239,6 +240,23 @@ en línea enseña y comprueba con «Probar conexiones ahora».
 
 Los fondos de mapa de terceros (OpenStreetMap, OpenTopoMap, Esri) se ven con conexión pero **no se guardan**: sus
 normas prohíben el uso sin conexión.
+
+### Condiciones de uso de los servidores de rutas (B-21, revisadas el 2026-12-18)
+
+- **OSRM de demostración** (`router.project-osrm.org`, que hoy lleva FOSSGIS, y `routing.openstreetmap.de` para la
+  bici): [condiciones](https://routing.openstreetmap.de/about.html) y
+  [normas del servidor de demostración](https://github.com/Project-OSRM/osrm-backend/wiki/Api-usage-policy).
+  - Como mucho una petición por segundo y sin uso intensivo: la app espera `POLITE_DELAY` (1,1 s) entre peticiones,
+    pide solo lo que falta y lo guarda.
+  - Agente de usuario válido: el del navegador, sin falsear.
+  - Atribución ODbL de OpenStreetMap y de OSRM: sale junto a los km calculados («OSRM (rutas reales de OpenStreetMap)», `km.osrm`) y en el mapa.
+  - Sin garantía y se puede retirar en cualquier momento: si falla, los km quedan estimados (`legKm`) y la app sigue.
+  - No se puede vender el acceso ni ponerlo tras un muro de pago: por eso las rutas nunca serán de Pro.
+- **OpenRouteService** (HeiGIT): cada usuario pone su propia clave gratuita, con el cupo diario y por minuto que le
+  enseña su cuenta ([planes](https://openrouteservice.org/plans/)). La app pide un tramo cada 1,1 s; si el servicio
+  contesta 429 (cupo) o 403 (clave), para y lo dice (`ruta.quota`) en vez de seguir tramo a tramo.
+- **Esri World Imagery** (fondo «Satélite»): solo se ve con conexión y no se guarda. Usarlo fuera de ArcGIS sin cuenta
+  es una decisión abierta de Manu (auditoría, B-21); no se ha tocado.
 
 ## Idiomas
 

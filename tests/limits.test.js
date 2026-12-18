@@ -1,7 +1,7 @@
 // Restricciones de la ruta para el vehículo (js/limits.js). Ejecutar: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {limitsQuery, parseLimits, wayIssues, routeLimits, osmKg, LIMIT_KEYS} from '../js/limits.js';
+import {limitsQuery, parseLimits, wayIssues, routeLimits, osmKg, LIMIT_KEYS, routeVias, ORS_VIAS, restrictive} from '../js/limits.js';
 
 const XEITO = {type: 'camion', height: 3.5, width: 2.5, length: 7.5, mma: 10000, weight: 9000};
 const COCHE = {type: 'coche', height: 1.5, width: 1.8, length: 4.5, mma: 1900};
@@ -65,4 +65,38 @@ test('convoy: el peso es el del vehículo más pesado, con su MMA si no puso el 
   const {envelope} = await import('../js/convoy.js');
   const E = envelope({type: 'furgoneta', mma: 3500, weight: 2800, height: 2.6}, [{type: 'camion', mma: 12000, weight: null, height: 3.5}]);
   assert.deepEqual(wayIssues({maxweight: '7.5'}, E).map(x => x.lvl), [2], 'el camión de 12 t no pasa');
+});
+
+test('más restricciones de OSM: peso para camiones, por eje, access y gálibo en pies (B-10)', () => {
+  assert.deepEqual(wayIssues({'maxweight:hgv': '7.5'}, XEITO).map(x => [x.kind, x.lvl]), [['weight', 2]], 'el peso para camiones cuenta en un camión');
+  assert.deepEqual(wayIssues({'maxweight:hgv': '7.5'}, COCHE), [], 'y no en un coche');
+  assert.deepEqual(wayIssues({maxaxleload: '6'}, XEITO).map(x => [x.kind, x.lvl, x.limit]), [['axle', 1, 6000]], 'por eje: aviso para mirarlo');
+  assert.deepEqual(wayIssues({access: 'private'}, XEITO).map(x => x.kind), ['motor']);
+  // manda la etiqueta más concreta: motor_vehicle, luego vehicle, luego access; hgv=designated abre la vía a camiones
+  assert.deepEqual(wayIssues({access: 'no', motor_vehicle: 'yes'}, COCHE), []);
+  assert.deepEqual(wayIssues({access: 'no', hgv: 'designated'}, XEITO), []);
+  assert.deepEqual(wayIssues({vehicle: 'no'}, COCHE).map(x => x.kind), ['motor']);
+  // solo se guardan las vías con alguna restricción: «access=yes» o «destination» no cuentan
+  const way = (id, tags) => ({type: 'way', id, nodes: [1, 2], tags, geometry: [{lat: 0, lon: 0}, {lat: 0, lon: 0}]});
+  const got = parseLimits({elements: [way(1, {access: 'yes'}), way(2, {access: 'destination'}), way(3, {access: 'no'}), way(4, {maxheight: '3'})]}, [1, 2]);
+  assert.deepEqual(got.map(w => w.id), [3, 4]);
+  assert.ok(!restrictive({hgv: 'yes'}) && restrictive({hgv: 'no'}));
+  assert.deepEqual(wayIssues({maxheight: '11 ft'}, XEITO).map(x => [x.kind, x.lvl]), [['height', 2]], '11 ft = 3,35 m');
+  assert.ok(LIMIT_KEYS.includes('maxaxleload') && LIMIT_KEYS.includes('maxweight:hgv'));
+});
+
+test('con una ruta de ORS se comprueban sus vías: OSRM pasa por puntos de su trazado, en el sentido del tramo (B-10)', () => {
+  const a = {lat: 40, lon: -3}, b = {lat: 41, lon: -2};
+  const geom = Array.from({length: 150}, (_, i) => [+(-3 + i / 149).toFixed(4), +(40 + i / 149).toFixed(4)]);
+  assert.deepEqual(routeVias({engine: 'OSRM coche', geom}, a, b), [[-3, 40], [-2, 41]], 'OSRM: solo los extremos');
+  assert.deepEqual(routeVias(null, a, b), [[-3, 40], [-2, 41]], 'sin ruta guardada');
+  const v = routeVias({engine: 'ORS camión', geom}, a, b);
+  assert.equal(v.length, ORS_VIAS + 2);
+  assert.deepEqual([v[0], v.at(-1)], [[-3, 40], [-2, 41]]);
+  assert.ok(v.every((p, i) => !i || p[0] >= v[i - 1][0]), 'de a a b');
+  // guardada en el otro sentido (de b a a): se recorre al revés
+  const r = routeVias({engine: 'ORS camión', geom: [...geom].reverse()}, a, b);
+  assert.ok(r.every((p, i) => !i || p[0] >= r[i - 1][0]));
+  // trazado corto: todos sus puntos intermedios
+  assert.equal(routeVias({engine: 'ORS turismo', geom: geom.slice(0, 5)}, a, b).length, 5);
 });

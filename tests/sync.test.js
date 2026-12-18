@@ -106,6 +106,12 @@ test('ajustes del viaje viajan; lo de cada móvil, no', () => {
   assert.deepEqual(B.st.settings.offlineZones, ['TN']);
   assert.notEqual(B.st.active, 'otro', 'el escenario que cada uno mira no cambia');
   assert.ok(!('live' in payload(A.st)) && !('orsKey' in payload(A.st).settings));
+  // un envío manipulado que trae la clave, la dirección de mapas o la ficha de emergencia no pisa las de este móvil
+  const fake = {from: 'x', id: 'f1', data: {...payload(A.st), settings: {...A.st.settings, orsKey: 'robada', mapsUrl: 'https://malo.example/'}, ice: {blood: '0-'}}};
+  const {state} = mergeSync(B.st, fake);
+  assert.equal(state.settings.orsKey, 'clave-Bea');
+  assert.notEqual(state.settings.mapsUrl, 'https://malo.example/');
+  assert.notDeepEqual(state.ice, {blood: '0-'});
 });
 
 test('archivos que no son un envío se rechazan con el motivo', () => {

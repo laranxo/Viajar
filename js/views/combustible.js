@@ -132,6 +132,8 @@ function fuelAlong(R, V) {
 
 on('click', 'consApply', el => {
   const V = S.vehicle, ter = el.dataset.t, real = +el.dataset.v, load = +V.load || 1;
+  const old = ter === 'convencional' ? V.cons * load : V.cons * load * (V.factors[ter] || 1);
+  if (old > 0 && Math.abs(real / old - 1) > 0.3 && !confirm(t('fuel.real.ask', {v: fmt(real, 1), old: fmt(old, 1)}))) return; // B-18
   if (ter === 'convencional') V.cons = Math.round(real / load * 10) / 10;
   else V.factors[ter] = Math.round(real / (V.cons * load) * 100) / 100;
   toast(t('fuel.real.set', {ter: TERRAINS[ter]}));

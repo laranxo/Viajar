@@ -123,21 +123,40 @@ export function guessMap(header) {
 export function parseDate(v) {
   if (typeof v === 'number' || /^\d{5}(\.\d+)?$/.test(v)) return new Date(Date.UTC(1899, 11, 30) + Math.floor(+v) * 864e5).toISOString().slice(0, 10);
   const s = String(v).trim(); let m;
-  if ((m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/))) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  if ((m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/))) return realDay(`${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`);
   if ((m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/))) {
     let [, d, mo, y] = m;
     if (+mo > 12 && +d <= 12) [d, mo] = [mo, d]; // formato de EE. UU. (mes/día) cuando no cabe duda
-    return `${y.length === 2 ? '20' + y : y}-${mo.padStart(2, '0')}-${d.padStart(2, '0')}`;
+    return realDay(`${y.length === 2 ? '20' + y : y}-${mo.padStart(2, '0')}-${d.padStart(2, '0')}`);
   }
   return null;
 }
-/** Número desde «1.234,56», «1,234.56», «-12,5 €»... */
-export function parseAmount(v) {
+/** La fecha ISO si existe (ni 31 de abril ni mes 13: B-11), o null. */
+const realDay = iso => { const d = new Date(iso + 'T00:00:00Z'); return !isNaN(d) && d.toISOString().startsWith(iso) ? iso : null; };
+/**
+ * Separador decimal de una columna de importes, por mayoría de los valores que lo dejan claro (1 o 2 cifras tras él):
+ * ',' o '.'; null si ninguno lo deja claro. Así «1.200» es mil doscientos en una hoja con «12,50» (B-11).
+ */
+export function decimalSep(values) {
+  let dot = 0, comma = 0;
+  for (const v of values) { const m = typeof v === 'string' && v.match(/\d([.,])\d{1,2}(?!\d)/); if (m) m[1] === '.' ? dot++ : comma++; }
+  return dot === comma ? null : comma > dot ? ',' : '.';
+}
+/**
+ * Número desde «1.234,56», «1,234.56», «-12,5 €», «(25,00)» (negativo, como en contabilidad). dec: separador decimal
+ * de su columna, que solo decide en los dudosos («1.200»).
+ */
+export function parseAmount(v, dec = null) {
   if (typeof v === 'number') return v;
+  const neg = /^\s*\(.*\)\s*$/.test(String(v));
   let s = String(v).replace(/[^\d,.\-]/g, '');
-  if (s.includes(',') && s.includes('.')) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  const seps = s.match(/[.,]/g) || [];
+  // con los dos, el último es el decimal; uno repetido son miles; uno solo con 3 cifras detrás («1.200») es dudoso:
+  // decide el separador de su columna (dec); si no, es el decimal
+  if (new Set(seps).size === 2) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  else if (seps.length > 1 || (dec && dec !== seps[0] && /[.,]\d{3}$/.test(s))) s = s.replace(/[.,]/g, '');
   else s = s.replace(',', '.');
-  return s === '' || isNaN(+s) ? null : +s;
+  return s === '' || isNaN(+s) ? null : neg ? -Math.abs(+s) : +s;
 }
 
 /**
@@ -147,16 +166,19 @@ export function parseAmount(v) {
 export function toEntries(rows, map, ctx) {
   const get = (r, k) => map[k] == null ? '' : r[map[k]] ?? '';
   const byName = (dict, s) => Object.keys(dict).find(k => norm(k) === norm(s) || norm(dict[k]?.name ?? dict[k]) === norm(s));
-  const anyNeg = rows.some(r => parseAmount(get(r, 'amount')) < 0);
+  // separador decimal de cada columna de cifras; si una no lo deja claro, el de los importes
+  const decs = Object.fromEntries(['amount', 'eur', 'rate'].map(k => [k, decimalSep(rows.map(r => get(r, k)))]));
+  const num = (r, k) => parseAmount(get(r, k), decs[k] || decs.amount);
+  const anyNeg = rows.some(r => num(r, 'amount') < 0);
   const out = [], newCats = new Set(); let skipped = 0;
   for (const r of rows) {
-    const date = parseDate(get(r, 'date')), a = parseAmount(get(r, 'amount'));
+    const date = parseDate(get(r, 'date')), a = num(r, 'amount');
     if (!date || a == null || a === 0) { skipped++; continue; }
     const t = norm(get(r, 'kind'));
     const income = /ingreso|income|revenu|entrada|einnahme|entrata/.test(t) || (!t && anyNeg && a > 0);
     const country = byName(ctx.countries, get(r, 'country')) || '';
     const cur = String(get(r, 'cur')).trim().toUpperCase().slice(0, 3) || ctx.countries[country]?.cur || ctx.defCur;
-    const eur = parseAmount(get(r, 'eur')), amount = Math.abs(a), rate = parseAmount(get(r, 'rate'));
+    const eur = num(r, 'eur'), amount = Math.abs(a), rate = num(r, 'rate');
     const catRaw = String(get(r, 'cat')).trim(), dict = income ? ctx.income : ctx.cats;
     let cat = catRaw ? byName(dict, catRaw) : null;
     if (catRaw && !cat && !income) { cat = catRaw; newCats.add(catRaw); } // ingresos desconocidos van a «Otros ingresos» con el nombre en la nota
