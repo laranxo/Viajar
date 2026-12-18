@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:light-dark(#eef3f6,#0f1113);--card:light-dark(#fff,#181b1f);--ink:light-dark(#14212b,#e9ecef);--mut:light-dark(#62717d,#8b939c);--line:light-dark(#e3e9ee,#2a2f35);--acc:light-dark(var(--acc-l),var(--acc-d));--on-acc:light-dark(#fff,#111);--acc2:light-dark(#c0611f,#4fd1a5);--bad:light-dark(#b3261e,#ff5a4f);--warn:light-dark(#b7791f,#ffb020);--ok:light-dark(#2e7d4f,#3ddc84);--sea:light-dark(#d6ecf2,#0e1a22);--land:light-dark(#f3efe6,#1b1e22);--vis:light-dark(#f2c99e,#6b4a2c);--hdr-ink:light-dark(#fff,#e9ecef);--hdr-mut:light-dark(var(--acc-pale),#8b939c);--hdr-on-bg:light-dark(#fff,var(--acc-d));--hdr-on:light-dark(var(--acc-deep),#111);--soft:light-dark(#eef3f6,#1f2328)}
+:root{color-scheme:light dark;--bg:light-dark(#eef3f6,#0f1113);--card:light-dark(#fff,#181b1f);--ink:light-dark(#14212b,#e9ecef);--mut:light-dark(#55636e,#8b939c);--line:light-dark(#e3e9ee,#2a2f35);--acc:light-dark(var(--acc-l),var(--acc-d));--on-acc:light-dark(#fff,#111);--acc2:light-dark(#a5521a,#4fd1a5);--bad:light-dark(#b3261e,#ff5a4f);--warn:light-dark(#8f5c0a,#ffb020);--ok:light-dark(#2e7d4f,#3ddc84);--sea:light-dark(#d6ecf2,#0e1a22);--land:light-dark(#f3efe6,#1b1e22);--vis:light-dark(#f2c99e,#6b4a2c);--hdr-ink:light-dark(#fff,#e9ecef);--hdr-mut:light-dark(#fff,#8b939c);--hdr-on-bg:light-dark(#fff,var(--acc-d));--hdr-on:light-dark(var(--acc-deep),#111);--soft:light-dark(#eef3f6,#1f2328);--field:light-dark(#7d8b97,#666f7a)} /* --field: borde de los campos, que se vea dónde escribir a pleno sol (≥3:1, C-09) */
 /* Gamas de colores (Ajustes › Apariencia; data-colores lo pone js/theme.js, mismos colores que COLORS). acc-l y acc-d: acento
    en claro y en oscuro; deep, hi, soft y pale: más oscuro, más vivo, fondo suave y texto claro sobre la cabecera (modo claro). */
 :root{--acc-l:#0e7c86;--acc-d:#ffb020;--acc-deep:#0b5563;--acc-hi:#11a3a0;--acc-soft:#e3f3f4;--acc-pale:#cfe9ec}
@@ -49,7 +49,7 @@ button,.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-
 button.pri,a.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
 button.sm{min-height:34px;padding:4px 10px;font-size:14px}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,select,textarea{font:inherit;font-size:16px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+input,select,textarea{font:inherit;font-size:16px;padding:8px;border-radius:8px;border:1px solid var(--field);background:var(--card);color:var(--ink);max-width:100%}
 input[type=number]{width:110px}
 label{display:block;font-size:14px;color:var(--mut);margin:6px 0 2px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
@@ -297,7 +297,7 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
   #tabs a{border-radius:999px}
   .card,.kpi{border:0;border-radius:16px;box-shadow:0 1px 2px rgb(20 33 43/.06),0 4px 14px rgb(20 33 43/.06)}
   .kpi b{color:var(--acc-deep);font-weight:800;letter-spacing:-.5px}
-  .kpis>.kpi:first-child{background:linear-gradient(135deg,var(--acc-l),var(--acc-hi))}
+  .kpis>.kpi:first-child{background:linear-gradient(135deg,var(--acc-deep),var(--acc-l))} /* blanco legible en todo el degradado (C-09) */
   .kpis>.kpi:first-child b,.kpis>.kpi:first-child span{color:#fff}
   button,.btn{border:0;border-radius:12px;background:var(--soft)}
   button.pri,a.btn.pri{box-shadow:0 3px 10px color-mix(in srgb,var(--acc-l) 35%,transparent)}
