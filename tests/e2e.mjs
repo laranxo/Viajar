@@ -1694,11 +1694,10 @@ try {
     assert.equal(await page.locator('main svg.profile').count(), 1);
     if (SHOTS) await page.locator('main h2:has-text("Relieve")').evaluate(h => h.scrollIntoView());
     if (SHOTS) await page.screenshot({path: SHOTS + '/relieve-ruta.png'});
-    await go('panel');
+    assert.match(await page.textContent('main'), /1 tramo calculado como coche \(OSRM\): no tiene en cuenta tus 3,5 m de alto ni tus 10 t/, 'el camión, avisado de que OSRM es de coche (B-03), en Ruta');
+    await go('panel'); // la siguiente prueba abre Ruta: que no esté ya en ella
     assert.match(await page.textContent('main'), /subida acumulada · techo 21\d\d m/);
-    assert.match(await page.textContent('main'), /1 tramo calculado como coche/, 'el camión, avisado de que OSRM es de coche (B-03), en el Panel');
-    await go('ruta');
-    assert.match(await page.textContent('main'), /1 tramo calculado como coche \(OSRM\): no tiene en cuenta tus 3,5 m de alto ni tus 10 t/, 'y en Ruta');
+    assert.match(await page.textContent('main'), /1 tramo calculado como coche/, 'y en el Panel');
     await page.unroute('https://router.project-osrm.org/**'); await page.unroute('https://api.open-meteo.com/v1/elevation**'); await page.unroute('https://s3.amazonaws.com/elevation-tiles-prod/**');
     await page.evaluate(async legs => { (await import('./js/model.js')).scn().legs = legs; }, before);
   });
