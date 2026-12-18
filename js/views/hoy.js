@@ -1,4 +1,5 @@
 // Hoy: todo lo del día en una pantalla. Apuntar un gasto en dos toques (importe y partida; el combustible, con sus litros) y guardar km, noche y nota.
+import {backupReminder} from '../backup.js';
 import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
@@ -37,6 +38,7 @@ export function view() {
   const list = E.filter(e => e.date === d0), ex = list.filter(e => e.kind !== 'ingreso');
   const isToday = d0 === today();
   return html`<h1>${isToday ? t('nav.tab.hoy') : t('hoy.day')} <span class="small muted">· ${J.name}</span></h1>
+  ${backupReminder()}
   <div class="kpis hoy-top">
     <div><label for="h_date">${t('hoy.date')}</label><input type="date" id="h_date" value="${d0}" data-ch="hoyDate" required></div>
     ${kpi(eur(sum(ex.map(e => e.eur))), t('hoy.spent', {n: ex.length}))}

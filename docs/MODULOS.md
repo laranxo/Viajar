@@ -23,6 +23,7 @@ aquí** en su grupo.
 | `js/install.js` | Registro del *service worker*, botón «Instalar», `VERSION` y actualización con pregunta. |
 | `js/errors.js` | Errores visibles en pantalla y registro local para diagnosticar sin consola. |
 | `js/onewin.js` | Una sola ventana guarda a la vez (candados Web Locks; si no hay, BroadcastChannel): al abrir la app en otra ventana o pestaña, las demás dejan de guardar y ofrecen «Usar aquí». |
+| `js/backup.js` | Copia de seguridad: archivo sin la clave ORS, fecha de la última copia (`S.live.backup`, va dentro del propio archivo) y recordatorio en Panel y Hoy con «Hacer copia», «Compartir copia» y «Más tarde». |
 | `js/theme.js` | Modo claro u oscuro y gama de colores (`data-tema`, `data-modo`, `data-colores` en `<html>`). |
 | `js/twofinger.js` | Mapas dentro de una página que se desplaza: un dedo mueve la página, dos el mapa. |
 
@@ -32,7 +33,7 @@ aquí** en su grupo.
 |---|---|
 | `js/model.js` | `DB` (base + ediciones del usuario) y `S` (estado), carga y guardado, consultas (`datum`, `val`, `place`, `scn`, `fxRate`…) y registro de los datos usados. |
 | `js/migrate.js` | `STATE_VERSION` y migraciones del estado guardado. |
-| `js/valid.js` | Reglas de los campos numéricos (sin DOM) y reparación de valores imposibles. |
+| `js/valid.js` | Reglas de los campos numéricos (sin DOM), reparación de valores imposibles y `safeIds` (ids que llegan de fuera, sin caracteres de HTML). |
 | `js/store.js` | IndexedDB (localStorage solo sin IndexedDB); los fallos al guardar no se callan, un fallo al leer o al abrir rechaza (nunca es «no hay datos») y la conexión perdida se reabre. |
 | `js/profiles.js` | Varios perfiles (juegos de datos completos) en el mismo móvil. |
 | `js/sync.js` | Sincronizar un perfil entre móviles por archivo, con fusión a tres bandas (sin DOM). |
