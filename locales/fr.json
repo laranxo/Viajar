@@ -13,6 +13,7 @@
   "app.sections": "Sections",
   "app.online": "en ligne",
   "app.offline": "hors ligne",
+  "app.viewFail": "Impossible d’ouvrir cet écran. Rouvrez l’appli avec une connexion pour qu’elle se télécharge entièrement.",
   "app.noDb": "Impossible de charger la base de données. Ouvrez l’appli une fois avec une connexion.",
   "app.readFail": "Impossible de lire vos données enregistrées sur ce téléphone. Pour ne pas les perdre, l’appli n’a pas démarré et n’a rien enregistré. Touchez « Réessayer » ; si cela continue, fermez complètement l’appli et rouvrez-la.",
   "app.retry": "Réessayer",

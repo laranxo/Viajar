@@ -66,7 +66,11 @@ function draw() {
   if (!VIEWS[name]) { // la primera vez que se abre: se carga y se pinta (si sigue siendo la pedida)
     if (loadingView !== name) {
       loadingView = name;
-      LAZY[name]().then(m => { VIEWS[name] = m; }, e => { logError(e, name); location.hash = '#panel'; }).finally(() => { loadingView = null; render(); });
+      LAZY[name]().then(m => { VIEWS[name] = m; }, e => {
+        // sin el archivo (sin conexión y sin caché, o un fallo): se dice y, si sigue pedida, se vuelve al Panel
+        logError(e, name, t('app.viewFail'));
+        if (location.hash === '#' + name) location.hash = '#panel';
+      }).finally(() => { loadingView = null; render(); });
     }
     return;
   }

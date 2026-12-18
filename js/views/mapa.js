@@ -187,11 +187,11 @@ function drawTrack(L, group) {
 export async function after() {
   const el = $('#lmap');
   if (!el) return;
+  fillZones(); // las listas de zonas y mapas para guardar no necesitan Leaflet: salen aunque tarde o falle
+  fillMaps();
   const L = await loadMapLibs(); // solo al abrir Mapa (A-15)
   if (!el.isConnected) return;
   if (!L) { el.innerHTML = String(html`<p class="muted" style="padding:12px">${t('map.none')}</p>`); return; }
-  fillZones();
-  fillMaps();
   await loadWorld();
   const [idx, rel] = await mapIndexes(), mine = idx ? await savedMaps() : [], own = idx ? await ownBaseLayer(L, idx) : null;
   const shade = await reliefLayer(L, rel, RELIEF_LAYER);

@@ -1,18 +1,25 @@
 // Librerías del mapa (Leaflet, PMTiles y protomaps-leaflet, unos 300 KB) cargadas solo al abrir Mapa (A-15): el
 // arranque no las lee ni las interpreta. Siguen en CORE del service worker, así que sin conexión también llegan.
-const LIBS = ['vendor/leaflet.js', 'vendor/pmtiles.js', 'vendor/protomaps-leaflet.js']; // en este orden: protomaps usa L
+// Leaflet es imprescindible; las otras dos (mapa propio y relieve), no: si fallan, el mapa sale sin ellas y se
+// vuelven a pedir la próxima vez.
+const LIBS = [['vendor/leaflet.js', () => globalThis.L?.map], ['vendor/pmtiles.js', () => globalThis.pmtiles],
+  ['vendor/protomaps-leaflet.js', () => globalThis.protomapsL]]; // en este orden: protomaps usa L
 let loading = null;
 
 const script = src => new Promise((ok, ko) => {
   const s = document.createElement('script');
-  s.src = src; s.onload = ok; s.onerror = () => ko(new Error(src));
+  s.src = src; s.onload = ok; s.onerror = () => { s.remove(); ko(new Error(src)); };
   document.head.append(s);
 });
 
-/** Carga las librerías del mapa una sola vez. Devuelve window.L, o null si no llegaron (el mapa dice que no hay mapa). */
+/** Carga lo que falte de las librerías del mapa. Devuelve window.L, o null si Leaflet no llegó (el mapa lo dice). */
 export function loadMapLibs() {
-  if (globalThis.L?.map) return Promise.resolve(globalThis.L);
   return (loading ??= (async () => {
-    try { for (const src of LIBS) await script(src); return globalThis.L || null; } catch { loading = null; return null; }
+    for (const [src, there] of LIBS) {
+      if (there()) continue;
+      try { await script(src); } catch { if (src === LIBS[0][0]) break; }
+    }
+    loading = null;
+    return globalThis.L?.map ? globalThis.L : null;
   })());
 }

@@ -131,6 +131,10 @@ test('lo de la red (S.live) va en su propia clave y solo se reescribe si cambia 
   await M.loadState();
   assert.deepEqual(M.S.live.osmSites, {items: [{id: 'OSM_node_1'}]});
   assert.equal(M.S.liveRev, undefined);
+  // un guardado a medias (sin IndexedDB no es atómico): la clave aparte, más nueva, se usa igual
+  data.set(M.LIVE_KEY, {rev: 'otra', live: {lastUpdate: 'nuevo'}});
+  await M.loadState();
+  assert.equal(M.S.live.lastUpdate, 'nuevo');
   // un estado con lo de la red dentro (de antes, o traído de otro perfil) no toma la clave aparte de otro
   data.set('state', {...data.get('state'), liveRev: undefined, live: {lastUpdate: 'viejo'}});
   await M.loadState();

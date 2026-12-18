@@ -115,9 +115,10 @@ export async function loadState() {
   readFailed = true; // hasta que se lea y se prepare entero, no se guarda nada
   const raw = await store.get('state');
   lastLive = null; liveRev = '';
-  if (raw?.liveRev) { // lo de la red va en su propia clave (A-17): solo si es la que se guardó con este estado
+  if (raw?.liveRev) { // lo de la red va en su propia clave (A-17); un estado con lo suyo dentro (de otro perfil, de antes) no la lee
     const L = await store.get(LIVE_KEY);
-    if (L?.rev === raw.liveRev) { raw.live = L.live; lastLive = JSON.stringify(L.live); liveRev = L.rev; }
+    if (L) raw.live = L.live; // con otra marca (un guardado a medias sin IndexedDB) es más nueva: mejor que perderla
+    if (L?.rev === raw.liveRev) { lastLive = JSON.stringify(L.live); liveRev = L.rev; } // si no, el próximo guardado escribe las dos
     delete raw.liveRev;
   }
   // antes de migrar a la versión nueva, una copia tal cual: si la migración fallara, los datos siguen ahí

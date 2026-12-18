@@ -13,6 +13,7 @@
   "app.sections": "Secciones",
   "app.online": "con conexión",
   "app.offline": "sin conexión",
+  "app.viewFail": "No se ha podido abrir esa pantalla. Vuelve a abrir la app con conexión para que se descargue entera.",
   "app.noDb": "No se pudo cargar la base de datos. Abre la app una vez con conexión.",
   "app.readFail": "No se han podido leer tus datos guardados en este móvil. Para no perderlos, la app no ha arrancado ni ha guardado nada. Pulsa «Reintentar»; si sigue igual, cierra la app del todo y vuelve a abrirla.",
   "app.retry": "Reintentar",

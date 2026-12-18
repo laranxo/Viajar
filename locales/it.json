@@ -13,6 +13,7 @@
   "app.sections": "Sezioni",
   "app.online": "online",
   "app.offline": "offline",
+  "app.viewFail": "Non è stato possibile aprire questa schermata. Riapri l’app con la connessione perché si scarichi per intero.",
   "app.noDb": "Impossibile caricare la banca dati. Apri l’app una volta con la connessione.",
   "app.readFail": "Non è stato possibile leggere i tuoi dati salvati su questo telefono. Per non perderli, l’app non si è avviata e non ha salvato nulla. Tocca «Riprova»; se succede ancora, chiudi del tutto l’app e riaprila.",
   "app.retry": "Riprova",
