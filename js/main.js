@@ -10,6 +10,7 @@ import {initScrollNav} from './scrollnav.js';
 import {foldNotes} from './components.js';
 import {glueHelp} from './helpitems.js';
 import {foldBlocks, initFold} from './fold.js';
+import {maxify} from './maxi.js';
 import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate, VERSION} from './install.js';
 import {openChangelog} from './changelog.js';
 import * as panel from './views/panel.js';
@@ -69,6 +70,7 @@ function draw() {
   glueHelp($('#main')); // después de plegar las notas: el «?» ya está en su sitio
   hideBlocks($('#main'), name); // después de plegar las notas: pliegue y nota son un solo elemento
   foldBlocks($('#main'), name); // bloques con título: ▸ para desplegar (los ocultos siguen ocultos)
+  maxify($('#main')); // ⛶ en tablas, mapa del Panel y gráficos
   $('#main').insertAdjacentHTML('beforeend', String(supportFoot(name))); // después de plegar: que no caiga dentro de un bloque
   v.after?.();
   if (changed) scrollTo(0, 0); // otra pantalla: se abre arriba; al repintar la misma, se queda donde estaba

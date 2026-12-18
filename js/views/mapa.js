@@ -12,7 +12,7 @@ import {cachedRoute, movePlace, nearestCountry, fuelPoints, ROAD_FACTOR} from '.
 import {toGpx, parseGeo} from '../gpx.js';
 import {getWorld, loadWorld} from '../mapsvg.js';
 import {twoFingerOptions, twoFingerHint} from '../twofinger.js';
-import {actionBar, foldGroups, abc} from '../components.js';
+import {actionBar, foldGroups, abc, cols2} from '../components.js';
 import {on, commit, commitData, render} from '../events.js';
 import {landButton} from '../landui.js';
 import {addStopForm, routeBar, stopsList, addButton, addButtons, legSummary, legFields, movePoint, insertPoint, layerStops} from '../stopsui.js';
@@ -56,11 +56,11 @@ const fullView = () => html`<div class="mapfull"><div id="lmap"></div>${moveBar(
 export function view() {
   if (full) return fullView();
   return html`<h1>${t('map.title')}</h1>
-  ${addStopForm()}
-  <p class="small muted">${t('map.search.note')} ${hq('mapa.buscar')}</p>
-  <div class="mapbox"><div id="lmap"></div>${moveBar()}</div>
-  <p class="small">${['route', 'ferry', 'open', 'closed', 'refuel', 'real'].map(k => html`<span class="lg" style="background:${COLORS[k]}"></span>${t(`map.legend.${k}`)} `)} ${hq('mapa.mapa')}</p>
-  ${sitesCard()}
+  ${cols2(html`${addStopForm()}
+  <p class="small muted">${t('map.search.note')} ${hq('mapa.buscar')}</p>`,
+  html`<div class="mapbox"><div id="lmap"></div>${moveBar()}</div>
+  <p class="small">${['route', 'ferry', 'open', 'closed', 'refuel', 'real'].map(k => html`<span class="lg" style="background:${COLORS[k]}"></span>${t(`map.legend.${k}`)} `)} ${hq('mapa.mapa')}</p>`,
+  html`${sitesCard()}
   <h2>${t('stops.title')} ${hq('mapa.paradas')}</h2>
   ${routeBar()}
   ${stopsList()}
@@ -83,7 +83,7 @@ export function view() {
       <label class="btn" for="gpxIn">${t('map.gpx.import')}</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden></div>
     <p class="small muted">${t('map.gpx.note')}</p>
     ${S.layers.length ? html`<p class="small">${t('map.imported')} ${S.layers.map((l, i) => html`${l.name} (${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}) <button class="sm" data-act="layerStops" data-i="${i}">${t('map.gpx.toStops')}</button> <button class="sm" data-act="layerDel" data-i="${i}" aria-label="${t('map.layerDel')}">✕</button> `)}</p>` : ''}
-  </div>`;
+  </div>`, 'map')}`;
 }
 
 /** Sitios útiles a lo largo de la ruta del escenario: filtros, descarga y lista por tramo. */

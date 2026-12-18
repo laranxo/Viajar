@@ -2234,6 +2234,68 @@ try {
     gc.length = 0;
     await page.evaluate(() => localStorage.removeItem('xo.stats'));
   });
+  await ok('tablet y ordenador: menú a la izquierda, Panel, Mapa y Presupuesto a dos columnas y ⛶ a pantalla completa', async () => {
+    const rect = sel => page.$eval(sel, e => { const r = e.getBoundingClientRect(); return {l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height}; });
+    const side = async (w, h) => {
+      await page.setViewportSize({width: w, height: h}); await go('panel');
+      const s = await rect('#secs'), m = await rect('#main');
+      assert.ok(s.l === 0 && s.w < 120 && s.h >= h - 1, `${w}×${h}: menú en columna a la izquierda (${JSON.stringify(s)})`);
+      assert.ok(m.l >= s.r, `${w}×${h}: la pantalla no queda debajo del menú`);
+      const ys = await page.$$eval('#secs a', a => a.map(x => x.getBoundingClientRect().top));
+      assert.ok(ys.every((y, i) => !i || y > ys[i - 1]), 'secciones una debajo de otra');
+      const tabs = await page.$$eval('#tabs a', a => a.map(x => x.getBoundingClientRect().width));
+      assert.ok(tabs.every(x => x < 200), `pestañas sin estirarse: ${tabs}`);
+      for (const t of ['panel', 'mapa', 'ruta', 'presupuesto', 'gastos', 'vehiculo', 'paises', 'ajustes', 'ayuda']) {
+        await go(t);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${w}×${h} ${t}: no se sale a lo ancho`);
+      }
+    };
+    // tablet en vertical: menú a la izquierda, pero una sola columna (no cabe otra)
+    await side(820, 1180);
+    await go('panel');
+    assert.ok((await rect('.cols2 > .c-side')).t >= (await rect('.cols2 > .c-top')).b, '820 px: el mapa va debajo, como en el móvil');
+    // ordenador: dos columnas
+    await side(1366, 768);
+    await go('panel');
+    let a = await rect('.cols2 > .c-top'), b = await rect('.cols2 > .c-side'), c = await rect('.cols2 > .c-rest');
+    assert.ok(b.l >= a.r && c.l === a.l && c.t >= a.b, 'Panel: cifras y avisos a la izquierda, mapa a la derecha');
+    await go('mapa');
+    a = await rect('.cols2 > .c-top'); b = await rect('.cols2 > .c-side');
+    assert.ok(b.r <= a.l && b.w > a.w, 'Mapa: el mapa a la izquierda y más ancho');
+    assert.ok((await rect('#lmap')).h > 500, 'Mapa: tan alto como la ventana');
+    // los títulos de la columna se pliegan uno a uno (la columna no es una tarjeta)
+    assert.ok(await page.evaluate(async () => {
+      const {foldParts} = await import('./js/fold.js'), q = document.querySelector('.hq[data-hq="mapa.sitios"]'), p = foldParts(q, document.querySelector('#main'));
+      return !p.box && !p.body.some(e => e.querySelector?.('.hq[data-hq="mapa.paradas"]') || e.matches('h2'));
+    }), 'plegar «Sitios útiles» no pliega «Paradas»');
+    await go('presupuesto');
+    a = await rect('.cols2 > .c-top'); c = await rect('.cols2 > .c-rest');
+    assert.ok(c.l >= a.r && Math.abs(c.t - a.t) < 2, 'Presupuesto: tabla a la izquierda, hipótesis y avisos a la derecha');
+    // ⛶: la tabla del presupuesto a pantalla completa; ✕ y Esc la devuelven
+    const box = '.c-top .scroll.maxable';
+    assert.equal(await page.textContent(`${box} > .maxb`), '⛶');
+    await page.click(`${box} > .maxb`); await page.waitForTimeout(200);
+    let r = await rect(box);
+    assert.ok(r.l === 0 && r.t === 0 && r.w === 1366 && r.h === 768, `tabla a pantalla completa: ${JSON.stringify(r)}`);
+    assert.equal(await page.textContent(`${box} > .maxb`), '✕');
+    assert.ok(await page.evaluate(() => document.body.classList.contains('maxi-on')));
+    await page.click(`${box} > .maxb`); await page.waitForTimeout(200);
+    assert.ok((await rect(box)).w < 1366, '✕ la devuelve a su sitio');
+    await page.click(`${box} > .maxb`); await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    assert.ok((await rect(box)).w < 1366 && !(await page.evaluate(() => document.body.classList.contains('maxi-on'))), 'Esc también');
+    // el mapa del Panel
+    await go('panel');
+    await page.click('.blk.maxable > .maxb'); await page.waitForTimeout(200);
+    assert.ok((await rect('svg#map')).h > 600, 'mapa del Panel a pantalla completa');
+    await page.keyboard.press('Escape');
+    // móvil en horizontal (poco alto): el menú sigue abajo; en vertical, una columna y nada cambia
+    await page.setViewportSize({width: 850, height: 400}); await go('panel');
+    assert.ok((await rect('#secs')).t > 300, '850×400: menú abajo');
+    await page.setViewportSize({width: 400, height: 850}); await go('panel');
+    assert.ok((await rect('#secs')).t > 700, '400 px: menú abajo');
+    assert.ok((await rect('.cols2 > .c-side')).t >= (await rect('.cols2 > .c-top')).b, '400 px: una columna');
+    assert.deepEqual(errors, []);
+  });
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {
   await browser.close();

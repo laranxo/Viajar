@@ -17,6 +17,7 @@ aquí** en su grupo.
 | `js/nav.js` | Menú: 5 secciones fijas abajo (`SECTIONS`), pantallas de la sección arriba y botones de la cabecera (`HEADER`); la cabecera se esconde al bajar. |
 | `js/menu.js` | Menú a medida: perfiles de uso y pantallas o bloques ocultos (Ajustes › Menú). |
 | `js/fold.js` | Bloques plegables por su título, recordados en `S.settings.folds`; «Plegar o desplegar todo». |
+| `js/maxi.js` | ⛶ para ampliar a pantalla completa las tablas, el mapa del Panel y los gráficos (Esc o ✕ cierra). |
 | `js/scrollnav.js` | Flechas ↑ ↓ de las pantallas largas. |
 | `js/panel.js` | Ventana sobre la pantalla (`#helpPanel`) que usan la ayuda y las sugerencias. |
 | `js/install.js` | Registro del *service worker*, botón «Instalar», `VERSION` y actualización con pregunta. |

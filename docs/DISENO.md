@@ -55,7 +55,7 @@ en `.kpi b` (24 px; 17 px en el móvil en oscuro). Números alineados a la derec
 └──────────────────────────────────────────────────┘
   main#main: la pantalla (view())
   ↑ ↓ y «Plegar todo» abajo a la derecha (scrollnav, fold)
-┌ nav#secs ────────────────────────────────────────┐  fijo abajo
+┌ nav#secs ────────────────────────────────────────┐  fijo abajo (a la izquierda en tablet y ordenador)
 │ Ruta · Viaje · Dinero · Vehículo · Países         │
 └──────────────────────────────────────────────────┘
   #toast (mensajes breves) · #upd (aviso de versión nueva)
@@ -78,7 +78,9 @@ en `.kpi b` (24 px; 17 px en el móvil en oscuro). Números alineados a la derec
 | Dato dudoso | `doubtNote(x)` | Motivo de duda junto al dato, con «💡 Avisar». |
 | Fuentes | `sourcesTable(R)`, `aboutData(x)`, `.src` | De dónde sale cada cifra; las líneas `.src` nunca se pliegan. |
 | Barras | `bars(filas)`, `costBars(coste)` | Comparar cantidades (desglose del presupuesto). |
-| Gráfico | `chart(filas, tiempo, unidad)` | Gráficos del diario. |
+| Gráfico | `chart(filas, tiempo, unidad)` | Gráficos del diario (el de fechas, en `.chartbox`, con ⛶). |
+| Dos columnas | `cols2(top, side, rest, tipo)` | Pantallas con un mapa o resumen que conviene ver mientras se baja (Panel, Mapa, Presupuesto). En el móvil, uno tras otro. |
+| Pantalla completa | `js/maxi.js` (`.maxable`, `.maxb`, `.max-on`) | Sale solo: ⛶ en tablas `.scroll` de 5 filas o más, el mapa del Panel y `.chartbox`. |
 | Tabla | `table.stack` dentro de `.scroll` | En el móvil se apila en **fichas de 4 columnas** (etiqueta, valor, etiqueta, valor); la primera celda hace de título y `.wide` ocupa la fila. `main.js` pone a cada celda su `data-l`. |
 | Ayuda | `hq('pantalla.clave')` | El «?» de un bloque: junto al título o, con `hq(id, true)`, en la esquina de `.card` o `.kpis`. Nunca dos juntos. |
 | Sugerir | `feedbackBtn()` (`data-fb`) | «💡 Sugerir o avisar» en ayudas, avisos y Ajustes. |
@@ -90,6 +92,21 @@ en `.kpi b` (24 px; 17 px en el móvil en oscuro). Números alineados a la derec
 - Tablas `.stack` en fichas de 4 columnas por debajo de 600 px.
 - El «?» nunca se queda solo en una línea (`glueHelp` lo pega a la última palabra o al último botón).
 - Las pruebas de pantalla (`tests/e2e.mjs`) usan un móvil de 412 × 915 px y comprueban la cabecera a 320 px y el «?» a 412, 360 y 320 px en es, en, fr y de.
+
+## Tablet y ordenador
+
+Todo con `min-width` y `min-height`, al final de `app.css`: el móvil (también en horizontal, poco alto) no cambia.
+
+- **Desde 760 × 600 px**: `#secs` pasa a una columna de 88 px a la izquierda (el cuerpo se aparta con
+  `padding-left`), las pestañas dejan de repartirse el ancho, el mapa del planificador ocupa el alto de la ventana y,
+  con ratón, hay efecto al pasar por encima.
+- **Desde 1100 × 600 px**: las pantallas hechas con `cols2()` van a dos columnas. `.c-side` (el mapa o el resumen) se
+  queda a la vista al bajar; `top` y `rest` van en la otra. Tipo `map`: el mapa a la izquierda y más ancho. Tipo
+  `side-rest`: sin columna fija, `rest` a la derecha (Presupuesto). Ningún trozo es una tarjeta: sus títulos se
+  pliegan uno a uno (`foldParts`).
+- Lo principal de cada pantalla se puede ampliar a pantalla completa con ⛶ (`js/maxi.js`); el mapa del planificador
+  tiene el suyo.
+- La e2e lo comprueba a 820 × 1180 y 1366 × 768, y que a 850 × 400 y 400 × 850 sigue como en el móvil.
 
 ## Iconos e imágenes
 
