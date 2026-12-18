@@ -1,0 +1,199 @@
+// Pantalla del modo conducción (D-15) con los datos que cada uno elige y ordena en Ajustes › Modo conducción
+// (Manu 2026-12-18): llegar con luz, litros reales, próxima frontera, próximo puerto, velocidad del GPS, límites del
+// país para tu vehículo, emergencias y, si los quieres, dormir, agua, hora local y mandar tu posición.
+// Todo sale de lo que la app ya tiene, sin red; lo estimado lo dice.
+import {html} from './html.js';
+import {t} from './i18n.js';
+import {hq} from './helpitems.js';
+import {S, TERRAINS, cname} from './model.js';
+import {on, commit} from './events.js';
+import {goTo} from './nav.js';
+import {fmt, fdate, here, mapLink, shareText, toast} from './util.js';
+import {imperial, toImperial} from './units.js';
+import {link} from './components.js';
+import {reliefAhead} from './relief.js';
+import {sitesAhead} from './sites.js';
+import {sitesOnRoute} from './sitesui.js';
+import {kmBefore} from './trip.js';
+import {sunAt, tzAt, pointAtKm} from './stages.js';
+import {emergency} from './retplan.js';
+import {speedLimits} from './speedlimits.js';
+import {compass} from './meteo.js';
+import {DRIVE_ITEMS, driveItems, moveItem, awake, fix, startGps} from './drive.js';
+
+/** Una lectura del GPS vale para «dónde estás» durante estos minutos. */
+const FIX_MIN = 2;
+/** Km de ruta que se miran por delante para dormir, agua y puertos. */
+const AHEAD_KM = 400;
+
+/** Casilla grande: título pequeño, valor en grande y una línea debajo. */
+const big = (label, value, sub = '', cls = '') => html`<div class="${cls}"><small>${label}</small><b>${value}</b>${sub ? html`<span>${sub}</span>` : ''}</div>`;
+const grid = (...cells) => html`<div class="drive-kpis">${cells}</div>`;
+/** Diferencia de horas «2 h 05 min». */
+const hm = ms => { const m = Math.max(0, Math.round(ms / 6e4)); return t('drv.hm', {h: Math.floor(m / 60), m: String(m % 60).padStart(2, '0')}); };
+
+/** Dónde estás: el GPS si es reciente; si no, el punto del tramo según el cuentakilómetros. Con el país. */
+export function placeNow(L, kmIn, now = Date.now(), F = fix) {
+  const cc = kmIn > (L.km || 0) / 2 ? L.B.country : L.A.country;
+  if (F && now - F.at < FIX_MIN * 6e4) return {lat: F.lat, lon: F.lon, country: cc, gps: true};
+  const p = L.l.terrain === 'ferry' ? null : pointAtKm(L.l, kmIn, L.km);
+  return {...(p || L.A), country: cc, gps: false};
+}
+
+/**
+ * Llegar con luz: hora estimada de llegada a la siguiente parada con tu velocidad media, puesta de sol donde estás
+ * y la última parada a la que llegas antes de que oscurezca. Sin DOM: se prueba con node --test.
+ * Devuelve {eta, set, rise, night, polar, dark, reach: {name, km} | null} (instantes en ms).
+ */
+export function lightPlan(legs, i, kmIn, toNext, speed, at, now = Date.now()) {
+  // el día solar de donde estás (no el de UTC: en América o Asia la fecha UTC ya puede ser otra)
+  const day = ms => new Date(ms + at.lon * 240e3), sun = sunAt(day(now), at.lat, at.lon);
+  if (sun.polar) return {polar: true};
+  const v = +speed > 0 ? +speed : null, ferry = legs[i]?.l.terrain === 'ferry';
+  const eta = v && !ferry ? now + toNext / v * 36e5 : null;
+  // ya de noche: cuándo amanece (hoy si aún no ha salido el sol; si no, mañana)
+  const night = now >= sun.set || now < sun.rise;
+  const rise = now < sun.rise ? sun.rise : sunAt(day(now + 864e5), at.lat, at.lon).rise;
+  // con la luz que queda, la parada más lejana de las siguientes a la que llegas
+  let reach = null;
+  if (v && !night) {
+    const can = (sun.set - now) / 36e5 * v, base = kmBefore(legs, i) + kmIn;
+    for (let k = i; k < legs.length; k++) {
+      if (legs[k].l.terrain === 'ferry') break; // el ferri tiene su hora: ahí se para la cuenta
+      const km = kmBefore(legs, k + 1) - base;
+      if (km > can) break;
+      reach = {name: legs[k].B.name, km};
+    }
+  }
+  return {eta, set: sun.set, rise, night, dark: eta != null && !night && eta > sun.set, reach};
+}
+
+/** Cada dato: (contexto) → HTML. C: {R, T, i, kmIn, toNext, engine, fuel, real, L, at, strips}. */
+const ITEMS = {
+  next: C => html`<div class="drive-next">${big(t('er.drive.next'), C.L.B.name, `${C.L.l.terrain === 'ferry' ? '⛴ ' + TERRAINS.ferry : fmt(C.toNext) + ' km'} · ${cname(C.L.B.country)}`)}</div>`,
+  light: C => {
+    const P = lightPlan(C.R.legs, C.i, C.kmIn, C.toNext, S.vehicle.speed, C.at), tz = tzAt(C.at.country, C.at.lat, C.at.lon), h = x => fdate(x, 'time', tz);
+    if (P.polar) return grid(big(t('drv.light'), '—', t('drv.polar')));
+    const est = t('drv.est', {v: fmt(S.vehicle.speed)});
+    return html`${grid(
+      big(t('drv.eta', {name: C.L.B.name}), P.eta ? '≈ ' + h(P.eta) : '—', P.eta ? est : C.L.l.terrain === 'ferry' ? '⛴ ' + TERRAINS.ferry : t('drv.noSpeed'), P.dark ? 'alarm' : ''),
+      P.night ? big(t('drv.light'), t('drv.night'), t('drv.rise', {h: h(P.rise)}), 'alarm')
+        : big(t('drv.light'), hm(P.set - Date.now()), t('drv.set', {h: h(P.set)}), P.dark ? 'alarm' : ''))}
+      ${P.dark ? html`<div class="warn bad">🌙 ${t('drv.dark', {name: C.L.B.name})}${P.reach ? ' ' + t('drv.reach', {name: P.reach.name, km: fmt(P.reach.km)}) : ''}</div>` : ''}`;
+  },
+  fuel: C => {
+    if (!C.engine) return '';
+    const T = C.T, src = C.real ? C.real.from === 'lleno' ? t('drv.l.full') : t('drv.l.manual') : t('drv.l.plan');
+    return html`<div class="drive-kpis fuel-${T.fuelState}">${big(t('drv.liters'), fmt(C.fuel) + ' l', src)}
+      ${big(t('er.drive.range'), T.range != null ? fmt(T.range) + ' km' : '—')}
+      ${big(t('drv.last'), T.fuelLast ? fmt(T.toLast) + ' km' : '—', T.fuelLast?.name || t('drv.last.none'), T.fuelLast ? '' : 'alarm')}
+      ${big(t('er.drive.fuel'), T.fuelNext ? fmt(T.toFuel) + ' km' : '—', T.fuelNext?.name || '')}</div>`;
+  },
+  border: C => {
+    const B = C.T.nextBorder;
+    if (!B) return grid(big(t('er.border'), '—', t('er.border.none')));
+    // en el tramo que cruza la frontera no se sabe dónde está exactamente: como mucho, al final del tramo
+    const here = B.i === C.i, km = here ? C.toNext : Math.max(0, kmBefore(C.R.legs, B.i) - C.T.km), left = B.steps.length - B.done;
+    return grid(big(t('er.border'), `${B.via === 'ferri' ? '⛴' : '🛂'} ${here ? '≤ ' : ''}${fmt(km)} km`, `${cname(B.from)} → ${cname(B.to)}`),
+      big(t('drv.papers'), `${B.done}/${B.steps.length}`, left ? t('drv.papers.left', {n: left}) : t('drv.papers.ok'), left ? 'alarm' : ''));
+  },
+  climb: C => {
+    const x = reliefAhead(C.R.legs, C.i, C.kmIn)[0];
+    if (!x) return grid(big(t('drv.climb'), '—', t('drv.climb.none')));
+    const v = {km: fmt(x.km), m: fmt(x.dh), pct: fmt(x.grade * 100, 1)};
+    return grid(big(x.kind === 'up' ? t('drv.climb') : t('drv.descent'), t('drv.in', {km: fmt(x.in)}), x.pass ? `⛰ ${x.pass.name}${x.pass.ele ? ` (${fmt(x.pass.ele)} m)` : ''}` : ''),
+      big(x.kind === 'up' ? `+${v.m} m` : `−${v.m} m`, `${v.pct} %`, t('drv.climb.len', v), x.kind === 'up' ? '' : 'alarm'));
+  },
+  speed: () => grid(big(t('drv.speed'), html`<span id="drv-spd">${gpsSpeed()}</span>`, html`<span id="drv-gps">${gpsLine()}</span>`)),
+  limits: C => {
+    const X = speedLimits(C.at.country, S.vehicle), title = t('drv.limits', {c: cname(C.at.country)});
+    if (X.none) return grid(big(title, '—', t(`drv.lim.${X.none}`)));
+    const [u, r, m] = X.vals;
+    return html`<div class="drive-lim"><small>${title} · ${X.unit}</small>
+      <div class="drive-kpis three">${big('🏘 ' + t('drv.lim.town'), u)}${big('🌲 ' + t('drv.lim.road'), r)}${big('🛣 ' + t('drv.lim.motorway'), m)}</div>
+      ${X.doubt.length ? html`<p class="warn">${t('doubt.title')} ${X.doubt.map(k => t(`drv.lim.why.${k}`)).join(' ')}</p>` : ''}
+      <p class="small muted">${link(X.src.url, X.src.name)}, ${fdate(X.src.date)} · ${t('drv.lim.signs')}</p></div>`;
+  },
+  alerts: C => html`${C.strips.wind}${C.strips.alerts}${C.strips.limits}`,
+  sos: C => {
+    const cs = [...new Set([C.at.country, C.L.A.country, C.L.B.country])].filter(c => emergency(c));
+    if (!cs.length) return html`<p class="warn">${t('drv.sos.none', {c: cname(C.at.country)})}</p>`;
+    return html`<div class="drive-sos">${cs.map(c => { const E = emergency(c); return html`<a class="btn sos" href="tel:${E.num}">🆘 ${E.num} <small>${cname(c)}</small></a>`; })}</div>`;
+  },
+  sleep: C => siteCell(C, 'pernocta', t('drv.sleep')),
+  water: C => siteCell(C, 'agua', t('drv.water')),
+  time: C => {
+    const tz = tzAt(C.at.country, C.at.lat, C.at.lon), B = C.T.nextBorder;
+    let sub = t('drv.tz.same');
+    if (B) {
+      const tz2 = tzAt(B.to, B.B.lat, B.B.lon), d = offset(tz2) - offset(tz);
+      if (d) sub = t('drv.tz.change', {c: cname(B.to), d: (d > 0 ? '+' : '−') + fmt(Math.abs(d) / 60, 1)});
+    }
+    return grid(big(t('drv.time'), fdate(Date.now(), 'time', tz), sub));
+  },
+  share: () => html`<button class="drive-wide" data-act="driveShare">📍 ${t('drv.share')}</button>`
+};
+
+/** Minutos de diferencia de una zona horaria con UTC ahora mismo (con el horario de verano que toque). */
+function offset(tz, now = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric'}) // i18n: no (solo para leer números)
+    .formatToParts(now).map(x => [x.type, +x.value]));
+  return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - now.getTime()) / 6e4);
+}
+
+/** Siguiente sitio de una categoría por delante (de los ya descargados en Mapa). */
+function siteCell(C, cat, label) {
+  const x = sitesAhead(sitesOnRoute(C.R.legs, [cat]), C.R.legs, C.i, C.kmIn, 1, AHEAD_KM)[0];
+  return grid(big(label, x ? fmt(x.ahead) + ' km' : '—', x ? x.name || t('u.unnamed') : t('drv.site.none', {km: AHEAD_KM})));
+}
+
+/** Velocidad del GPS («— km/h» sin lectura reciente), ya en millas si se usan. */
+const units = s => imperial(S.settings) ? toImperial(s) : s;
+const fresh = () => fix && Date.now() - fix.at < FIX_MIN * 6e4;
+const gpsSpeed = () => units(fresh() && fix.speed != null ? `${fmt(fix.speed)} km/h` : '— km/h'); // i18n: no (unidad)
+const gpsLine = () => !fresh() ? t('drv.gps.wait') : [fix.heading != null && fix.speed > 3 ? `🧭 ${compass(fix.heading)}` : '', fix.alt != null ? units(`⛰ ${fmt(fix.alt)} m`) : ''].filter(Boolean).join(' · ') || t('drv.gps.ok');
+/** Con cada lectura del GPS, solo se cambian la velocidad y su línea (sin repintar toda la pantalla). */
+function paintGps() {
+  const a = document.getElementById('drv-spd'), b = document.getElementById('drv-gps');
+  if (a) a.textContent = gpsSpeed();
+  if (b) b.textContent = gpsLine();
+}
+
+/** Los datos que se ven, en su orden. */
+export const shownItems = () => driveItems(S.settings.drive).filter(x => x.on).map(x => x.id);
+
+/** Pinta el modo conducción con los datos elegidos. C: el contexto de En ruta (ver ITEMS). */
+export function driveView(C) {
+  const ids = shownItems();
+  if (ids.includes('speed')) startGps(paintGps, paintGps); // también cada poco: sin lecturas (túnel) pasa a «—»
+  return html`<section class="drive" aria-label="${t('er.drive')}">
+  <div class="drive-top"><span class="small">${awake() ? t('er.drive.awake') : t('er.drive.sleep')}</span><button data-act="driveSet" aria-label="${t('drv.set.title')}">⚙</button><button class="pri" data-act="driveOff">✕ ${t('er.drive.exit')}</button></div>
+  ${ids.map(id => ITEMS[id](C))}
+  <div class="drive-btns"><button data-act="tripMove" data-d="-1" ${C.i ? '' : 'disabled'}>◀ ${t('er.prev')}</button><button class="pri" data-act="tripMove" data-d="1" ${C.i < C.R.legs.length - 1 ? '' : 'disabled'}>${t('er.arrived')} ▶</button></div>
+  </section>`;
+}
+
+/** Tarjeta de Ajustes › Modo conducción: una casilla por dato para verlo o no y ↑ ↓ para cambiar el orden. */
+export function driveCard() {
+  const list = driveItems(S.settings.drive);
+  return html`<h2 id="conduccion">🚐 ${t('drv.set.title')} ${hq('ajustes.conduccion')}</h2>
+  <div class="card"><ol class="drive-set">${list.map((x, k) => html`<li><label><input type="checkbox" data-ch="driveItem" data-id="${x.id}" ${x.on ? 'checked' : ''}> ${t(`drv.item.${x.id}`)}</label>
+    <span class="btns"><button class="sm" data-act="driveMove" data-id="${x.id}" data-d="-1" aria-label="${t('drv.up', {x: t(`drv.item.${x.id}`)})}" ${k ? '' : 'disabled'}>↑</button><button class="sm" data-act="driveMove" data-id="${x.id}" data-d="1" aria-label="${t('drv.down', {x: t(`drv.item.${x.id}`)})}" ${k < list.length - 1 ? '' : 'disabled'}>↓</button></span></li>`)}</ol>
+    <div class="row"><button class="sm" data-act="driveReset">${t('drv.set.reset')}</button></div></div>`;
+}
+
+on('change', 'driveItem', el => {
+  if (!Object.hasOwn(DRIVE_ITEMS, el.dataset.id)) return;
+  S.settings.drive = driveItems(S.settings.drive).map(x => x.id === el.dataset.id ? {...x, on: el.checked} : x);
+  return commit();
+});
+on('click', 'driveMove', el => { S.settings.drive = moveItem(driveItems(S.settings.drive), el.dataset.id, +el.dataset.d); return commit(); });
+on('click', 'driveSet', () => goTo('ajustes', 'conduccion'));
+on('click', 'driveReset', () => { S.settings.drive = null; return commit(); });
+on('click', 'driveShare', async () => {
+  const p = fresh() ? fix : await here();
+  if (!p) return toast(t('drv.share.noGps'));
+  const lat = (+p.lat).toFixed(5), lon = (+p.lon).toFixed(5);
+  await shareText(t('drv.share.text', {lat, lon, url: mapLink({lat, lon})}), t('drv.share'));
+});
+

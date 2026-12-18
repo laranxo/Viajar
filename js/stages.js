@@ -60,19 +60,26 @@ export function pointAtKm(l, km, legKmTotal) {
 }
 
 /**
- * Salida y puesta de sol (algoritmo de la NOAA simplificado, error de un par de minutos) en hora local del país.
- * Devuelve {rise, set} como «HH:MM», o {polar: true} si ese día el sol no sale o no se pone.
+ * Salida y puesta de sol del día de date (algoritmo de la NOAA simplificado, error de un par de minutos) como
+ * instantes (ms desde 1970, UTC): {rise, set}, o {polar: true} si ese día el sol no sale o no se pone.
  */
-export function sunTimes(date, lat, lon, country) {
+export function sunAt(date, lat, lon) {
   const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12));
   const n = (d - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5, g = 2 * Math.PI / 365 * (n - 1);
   const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
   const decl = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
   const r = lat * Math.PI / 180, cosH = Math.cos(90.833 * Math.PI / 180) / (Math.cos(r) * Math.cos(decl)) - Math.tan(r) * Math.tan(decl);
   if (Math.abs(cosH) > 1) return {polar: true};
-  const ha = Math.acos(cosH) * 180 / Math.PI, noon = 720 - 4 * lon - eq;
-  const fmt = min => fdate(d.getTime() - 12 * 36e5 + min * 6e4, 'time', tzAt(country, lat, lon));
-  return {rise: fmt(noon - 4 * ha), set: fmt(noon + 4 * ha)};
+  const ha = Math.acos(cosH) * 180 / Math.PI, noon = 720 - 4 * lon - eq, at = min => d.getTime() - 12 * 36e5 + min * 6e4;
+  return {rise: at(noon - 4 * ha), set: at(noon + 4 * ha)};
+}
+
+/** Salida y puesta de sol en hora local del país: {rise, set} como «HH:MM», o {polar: true}. */
+export function sunTimes(date, lat, lon, country) {
+  const s = sunAt(date, lat, lon);
+  if (s.polar) return s;
+  const tz = tzAt(country, lat, lon);
+  return {rise: fdate(s.rise, 'time', tz), set: fdate(s.set, 'time', tz)};
 }
 
 /**

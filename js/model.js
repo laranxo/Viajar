@@ -33,7 +33,7 @@ export const defaultSettings = () => ({
   nationality: 'ES', homeCur: 'EUR', start: today(), fxMode: 'oficial', initialFuel: 500, budget: null,
   defFood: 12, defCamp: 10, defHotel: 50, defOther: 5, defFuelEur: 1.4, maintKm: 0, healthDay: 0, bankPct: 0, contingency: 0,
   dzEscort: true, autoUpdate: false, autoTrace: false, customCats: {}, customInc: {}, catNames: {}, hiddenCats: [], charts: null, greenCard: [], offlineZones: [], orsKey: '', mapsUrl: '', reliefUrl: '', mapBase: null, mapLayers: null,
-  siteCats: ['pernocta', 'agua', 'vaciado'], siteKm: 10, hiddenTabs: [], hiddenBlocks: [],
+  siteCats: ['pernocta', 'agua', 'vaciado'], siteKm: 10, hiddenTabs: [], hiddenBlocks: [], drive: null,
   hyp: {opt: {fuel: 0.95, life: 0.9, km: 1.0, extra: 0}, pro: {fuel: 1, life: 1, km: 1, extra: 0}, des: {fuel: 1.15, life: 1.15, km: 1.1, extra: 1500}}
 });
 const emptyState = () => ({
@@ -73,6 +73,7 @@ function normalize(s) {
   repair(st.settings, SETTINGS, DS);
   for (const h of Object.keys(DS.hyp)) { st.settings.hyp[h] = {...DS.hyp[h], ...st.settings.hyp[h]}; repair(st.settings.hyp[h], HYP, DS.hyp[h]); }
   // pantallas y bloques ocultos (js/menu.js): listas de nombres; lo que no lo sea, todo a la vista
+  if (!Array.isArray(st.settings.drive)) st.settings.drive = null; // datos del modo conducción: drive.js driveItems() los limpia al leer
   for (const k of ['hiddenTabs', 'hiddenBlocks']) st.settings[k] = Array.isArray(st.settings[k]) ? st.settings[k].filter(x => typeof x === 'string') : [];
   // sin vehículos (primera vez): el Xeito como ejemplo, marcado para avisar de que no es el suyo
   const list = st.vehicles?.length ? st.vehicles : [{...defaultVehicle(), example: true}];
