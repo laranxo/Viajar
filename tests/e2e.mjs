@@ -798,6 +798,7 @@ try {
       await page.waitForFunction(() => /No se pudo|HTTP 503/.test(document.querySelector('#toast').textContent), null, {timeout: 30000});
       await page.waitForFunction(() => /Seguir descarga/.test(document.querySelector('[data-act=mapGet][data-set=maps][data-c=MA-N]')?.textContent || ''), null, {timeout: 10000});
       assert.match(await page.textContent('#ownmaps li.mz:has([data-c=MA-N])'), /Descartar lo bajado/, 'una descarga a medias se puede descartar'); // i18n: no
+      assert.doesNotMatch(await page.textContent('#ownmaps li.mz:has([data-c=MA-N]) .btns'), /}/, 'sin restos de la plantilla'); // i18n: no
       CDN_FAIL.after = Infinity; const before = DL_HITS.n;
       await page.click('[data-act=mapGet][data-set=maps][data-c=MA-N]');
       // terminada: sin «Seguir descarga» ni «Descartar lo bajado», con «Quitar»
