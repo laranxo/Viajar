@@ -6,7 +6,7 @@ import {S, scn, cname, journal, place} from '../model.js';
 import {money, entriesOf} from '../journal.js';
 import {compute} from '../calc.js';
 import {kpi, costBars, warnings, cols2} from '../components.js';
-import {drawRoute, loadWorld} from '../mapsvg.js';
+import {routeMap} from '../mapsvg.js';
 import {fmt, sum, $, days, shareText, toast} from '../util.js';
 import {planText} from '../share.js';
 import {on} from '../events.js';
@@ -39,7 +39,7 @@ export function view() {
     ${kpi(`${eur(lo)} – ${eur(hi)}`, t('panel.range'))}
     ${budget ? kpi(eur(M.left), M.earned ? t('panel.leftEarned', {j: J.name, budget: eur(budget), earned: eur(M.earned), spent: eur(M.spent)}) : t('panel.left', {j: J.name, budget: eur(budget), spent: eur(M.spent)})) : ''}
   </div>
-  <div class="btns"><button class="sm" data-act="sharePlan">📤 ${t('share.btn')}</button>${hq('panel.compartir')}</div>`,
+  <div class="btns"><a class="btn sm" href="#cuaderno">📖 ${t('nav.tab.cuaderno')}</a><button class="sm" data-act="sharePlan">📤 ${t('share.btn')}</button>${hq('panel.compartir')}</div>`,
   html`<div class="blk"><svg id="map" role="img" aria-label="${t('panel.map')}"></svg>
   <p class="small muted">${t('panel.map.legend')} ${hq('panel.mapa')}</p></div>
   <h2>${t('panel.money')} ${hq('panel.dinero')}</h2>${costBars(R.cost)}`,
@@ -53,12 +53,5 @@ on('click', 'sharePlan', async () => {
   if (r === 'copied') toast(t('share.copied')); else if (r === 'fail') toast(t('share.fail'));
 });
 
-let observer;
 /** Dibuja la ruta en el mapa esquemático y la redibuja si cambia su tamaño. */
-export async function after() {
-  await loadWorld();
-  const svg = $('#map'); if (!svg) return;
-  const draw = () => { const s = $('#map'); if (s) drawRoute(s, compute(scn())); };
-  draw();
-  observer?.disconnect(); observer = new ResizeObserver(draw); observer.observe(svg);
-}
+export const after = () => routeMap($('#map'), compute(scn()));

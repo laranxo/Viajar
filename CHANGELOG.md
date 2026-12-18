@@ -14,6 +14,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Controles temporales vigentes con su fecha y la fuente de la Comisión Europea: Francia en sus fronteras con España, Italia y Suiza (hasta el 30-04-2027), Italia con Eslovenia (hasta el 18-06-2027) y Austria con Eslovenia (hasta el 15-03-2027). Pasada la fecha dejan de salir. Eslovenia quitó los suyos con Croacia en junio de 2026. (PR 141)
 - Países dice si el país está en Schengen y desde cuándo (Croacia desde 2023, Bulgaria desde 2025), y hay pasos nuevos con Andorra, que no está en Schengen ni en la unión aduanera. (PR 141)
 
+## 2.208.0 · 2026-12-18
+- Nuevo «📖 Cuaderno de ruta», en el Panel: el viaje entero en un solo documento (fechas, tu vehículo con sus medidas, mapa, etapas por días con su clima, países y seguridad, fronteras paso a paso, avisos, dinero, papeles y fuentes) para leerlo, imprimirlo o guardarlo en PDF, también sin conexión. (PR 139)
+- Cada escenario tiene ahora sus notas (contactos, reservas, ideas…), que se escriben en el Cuaderno de ruta y salen en el papel y en el PDF. (PR 139)
+- Al imprimir la Ayuda completa o el Cuaderno de ruta salen también los bloques plegados, en negro sobre blanco aunque uses el tema oscuro. (PR 139)
+
 ## 2.207.0 · 2026-12-18
 - Más seguridad: una copia, un archivo de sincronización, un diario recibido o un GPX preparados con mala intención ya no pueden meter código en la app. Los nombres de capas y escenarios y los ids se tratan siempre como texto, y la app solo ejecuta su propio código. (PR 141)
 - Recordatorio de copia de seguridad: si llevas 14 días con apuntes nuevos sin copia (o 30 apuntes nuevos), Panel y Hoy te lo recuerdan con «Hacer copia», «Compartir copia» (al correo, a la nube o a otro móvil) y «Más tarde». Ajustes dice la fecha de la última copia. (PR 141)
