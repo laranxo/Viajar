@@ -218,3 +218,17 @@ test('Diario: borrar un día con fotos avisa y borra sus fotos', async () => {
   await new Promise(r => setTimeout(r, 10));
   assert.equal(await getPhoto('dia_a'), null, 'sin fotos huérfanas ocupando sitio');
 });
+
+test('al abrir, se borran las fotos de días que ya no existen (borrados en otro móvil), salvo las del «Deshacer»', async () => {
+  const {prunePhotos, PREV} = await import('../js/profiles.js'), store = await import('../js/store.js');
+  await trip();
+  for (const id of ['dia_huerfana', 'dia_antes', 'ticket1']) await putPhoto(id, dataUrlToBlob(JPG));
+  await store.set(PREV, {date: '2027-01-12', state: {days: [{id: 'dx', photos: ['dia_antes']}]}});
+  assert.ok(await prunePhotos(S) >= 1); // también las que dejaron otras pruebas
+  assert.equal(await getPhoto('dia_huerfana'), null, 'la del día borrado, fuera');
+  assert.ok(await getPhoto('dia_a'), 'la de un día que sigue, se queda');
+  assert.ok(await getPhoto('dia_antes'), 'la que nombra «Deshacer», se queda');
+  assert.ok(await getPhoto('ticket1'), 'las de tickets y papeles no se tocan');
+  assert.equal(await prunePhotos(S), 0);
+  await store.del(PREV);
+});

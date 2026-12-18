@@ -62,8 +62,12 @@ export const delPhoto = id => store.del(key(id));
 export const docPhotoId = id => 'doc_' + id;
 /** Fotos por día del diario (D-06): de 1 a 6, reducidas como las de los tickets. Las de más de 2 son de Pro (LIMITS). */
 export const DAY_MAX = 6;
-/** Id nuevo para una foto del día: va en la lista photos del día (los ids de apuntes y documentos no empiezan así). */
-export const dayPhotoId = () => 'dia_' + uid();
+/** Principio del id de las fotos de los días (los ids de apuntes y documentos no empiezan así). */
+export const DAY_PREFIX = 'dia_'; // i18n: no (prefijo de id)
+/** Id nuevo para una foto del día: va en la lista photos del día. */
+export const dayPhotoId = () => DAY_PREFIX + uid();
+/** Clave del almacén de una foto (img:<id>) y su id al revés. */
+export const photoKey = key;
 /** Ids de las fotos de una lista de días del diario. */
 export const dayPhotoIds = days => (days || []).flatMap(d => Array.isArray(d.photos) ? d.photos.filter(x => typeof x === 'string') : []);
 /** Apuntes, documentos y fotos de los días de un estado que tienen foto, con el id de su foto (copias y perfiles). */

@@ -2,7 +2,7 @@
 import {S, DB, loadState, loadDB, save, ensureScenario, stopSaving} from './model.js';
 import {claimWindow} from './onewin.js';
 import {adoptBase, fitAll} from './fitdays.js';
-import {loadProfiles} from './profiles.js';
+import {loadProfiles, prunePhotos} from './profiles.js';
 import {updateAll} from './online.js';
 import {setRenderer, handler, render, commit} from './events.js';
 import {$, toast, shortName, esc} from './util.js';
@@ -174,6 +174,7 @@ async function start() {
   await loadDB(false);
   if (!DB) { window.xoStarted = true; $('#main').textContent = t('app.noDb'); return; }
   if (ensureScenario() + adoptBase() + fitAll()) await save(); // rutas base: días en noches por parada (js/fitdays.js)
+  setTimeout(() => prunePhotos(S).catch(e => logError(e)), 20000); // fotos de días ya borrados (p. ej. en otro móvil): con la app ya abierta
   setRenderer(draw);
   const main = $('#main');
   main.addEventListener('click', dispatch('click', 'data-act'));

@@ -6,7 +6,7 @@
 import * as store from './store.js';
 import {uid, today} from './util.js';
 import {t} from './i18n.js';
-import {photoItems, delPhoto} from './photos.js';
+import {photoItems, delPhoto, photoKey, DAY_PREFIX} from './photos.js';
 import {SENT} from './sync.js';
 
 const REG = 'profiles';
@@ -118,6 +118,22 @@ export async function dropPhotos(ids) {
   if (!ids.length) return;
   const shared = profiles().list.length > 1 ? await othersPhotos().catch(() => null) : new Set();
   if (shared) for (const id of ids) if (!shared.has(id)) await delPhoto(id).catch(() => {});
+}
+
+/**
+ * Borra las fotos de días que ya no nombra nadie: ni este perfil, ni los demás, ni su «Deshacer» (lo de antes de
+ * restaurar o sincronizar). Quedan así cuando el día se borró en otro móvil y llegó al sincronizar, o si un borrado
+ * falló. Solo las fotos de días (DAY_PREFIX): las de tickets y papeles se guardan antes de su apunte. Al abrir la app.
+ */
+export async function prunePhotos(current) {
+  const stored = await store.keys(photoKey(DAY_PREFIX));
+  if (!stored.length) return 0;
+  const others = profiles().list.filter(p => p.id !== R.active);
+  const states = [current, (await store.get(PREV))?.state, ...await Promise.all(others.flatMap(p => [store.get(stash('state', p.id)), store.get(stash(PREV, p.id)).then(x => x?.state)]))];
+  const used = new Set(states.flatMap(s => s ? photoItems(s).map(x => photoKey(x.id)) : []));
+  const gone = stored.filter(k => !used.has(k));
+  if (gone.length) await store.batch(gone.map(k => [k, undefined]));
+  return gone.length;
 }
 
 /** Apuntes y días de un estado, para el aviso de borrar. */
