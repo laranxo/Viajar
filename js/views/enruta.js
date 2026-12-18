@@ -312,8 +312,8 @@ on('click', 'windGet', async () => {
 });
 on('change', 'tripFuel', el => { const P = saved(); P.fuel = numOrNull(el.value); P.fuelOdo = odoNow()?.odo ?? null; return commit(); });
 on('click', 'driveOn', () => startDrive(render).then(render));
-on('click', 'driveOff', () => stopDrive().then(render));
-globalThis.addEventListener?.('keydown', e => { if (e.key === 'Escape' && driving()) stopDrive().then(render); }); // i18n: no (tecla)
+on('click', 'driveOff', () => { stopDrive(); render(); });
+globalThis.addEventListener?.('keydown', e => { if (e.key === 'Escape' && driving()) { stopDrive(); render(); } }); // i18n: no (tecla)
 on('click', 'tripMove', el => place(Math.max(0, where(compute(scn()), saved()).i + +el.dataset.d)));
 
 on('change', 'retSet', el => { S.ret[el.dataset.k] = el.value.trim(); if (el.dataset.k === 'due') S.ret.sent = null; return commit(); });

@@ -23,23 +23,29 @@ async function keepAwake() {
 const again = () => { if (document.visibilityState === 'visible') keepAwake(); };
 let onChange = () => {};
 
+/** Al salir de pantalla completa con el gesto atrás o Esc (el navegador se queda la tecla), se sale también del modo. */
+const fsOut = () => { if (!document.fullscreenElement && on) { stopDrive(); onChange(); } };
+
 /** Entra en el modo: pantalla completa si se puede (no en iPhone) y pantalla encendida. changed(): repintar el estado. */
 export async function startDrive(changed = () => {}) {
   if (on) return;
   on = true; onChange = changed;
   document.documentElement.classList.add('drive-on');
   document.addEventListener('visibilitychange', again);
-  try { await document.documentElement.requestFullscreen?.({navigationUI: 'hide'}); } catch { /* el navegador no deja: se queda en la ventana */ }
+  try {
+    await document.documentElement.requestFullscreen?.({navigationUI: 'hide'});
+    if (on && document.fullscreenElement) document.addEventListener('fullscreenchange', fsOut);
+  } catch { /* el navegador no deja: se queda en la ventana */ }
   await keepAwake();
 }
 
-/** Sale del modo: suelta la pantalla y la pantalla completa. */
-export async function stopDrive() {
+/** Sale del modo al momento (sin esperar al navegador): suelta la pantalla y la pantalla completa. */
+export function stopDrive() {
   if (!on) return;
   on = false;
   document.documentElement.classList.remove('drive-on');
   document.removeEventListener('visibilitychange', again);
-  const l = lock; lock = null;
-  try { await l?.release(); } catch { /* ya suelta */ }
-  if (document.fullscreenElement) try { await document.exitFullscreen(); } catch { /* ya fuera */ }
+  document.removeEventListener('fullscreenchange', fsOut);
+  lock?.release().catch(() => {}); lock = null;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 }
