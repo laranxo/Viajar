@@ -85,6 +85,7 @@ export function view() {
     <label class="btn" for="imp">${t('set.bkRestore')}</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden>
     ${S.live.restoredAt ? html`<button data-act="backupUndo">${t('sync.undo', {date: fdate(S.live.restoredAt)})}</button>` : ''}</div>
   <p class="small muted">${t('set.bkNote')}</p>
+  ${profiles().list.length > 1 ? html`<p class="warn info">${t('set.bkProfile', {name: profName(activeProfile()), n: profiles().list.length})}</p>` : ''}
   ${privacyBox()}
   <h2 id="movil">${t('set.device')} ${hq('ajustes.movil')}</h2>
   <div class="card"><p id="stInfo" class="small">${t('set.checking')}</p>${errorsBox()}</div>

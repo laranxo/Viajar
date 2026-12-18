@@ -1782,6 +1782,7 @@
   "set.bkCopy": "Copiar al portapapeles",
   "set.bkRestore": "Restaurar copia",
   "set.bkNote": "La copia no lleva la clave de OpenRouteService. Al restaurar, lo que había se guarda aparte y se puede recuperar con «Deshacer».",
+  "set.bkProfile": "La copia es solo del perfil «{name}». Tienes {n} perfiles: para guardarlos todos, cambia a cada uno arriba y haz su copia.",
   "set.privacy": "Privacidad",
   "set.privacyData": "Tus viajes, gastos, diario, fotos y papeles se guardan solo en este móvil: la app no tiene cuentas ni servidor propio. El código anónimo de este móvil (en Apoya) tampoco sale de él, salvo que tú se lo mandes al autor para recibir Pro.",
   "set.privacyNet": "Con conexión, la app pide datos a servicios públicos y gratuitos: {list}. A cada uno le llega solo lo que necesita para contestar (por ejemplo, los puntos de la ruta para calcular los km), nunca tu nombre ni tus gastos; como cualquier web, ven la dirección IP de tu conexión.",

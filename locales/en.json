@@ -1782,6 +1782,7 @@
   "set.bkCopy": "Copy to clipboard",
   "set.bkRestore": "Restore backup",
   "set.bkNote": "The backup doesn't include the OpenRouteService key. When restoring, what was there is kept aside and can be recovered with “Undo”.",
+  "set.bkProfile": "The backup only covers the “{name}” profile. You have {n} profiles: to save them all, switch to each one above and back it up.",
   "set.privacy": "Privacy",
   "set.privacyData": "Your trips, expenses, journal, photos and documents are stored only on this phone: the app has no accounts and no server of its own. This phone's anonymous code (in Support) does not leave it either, unless you send it to the author to receive Pro.",
   "set.privacyNet": "When online, the app fetches data from free public services: {list}. Each one only receives what it needs to answer (for example, the route points to work out the km), never your name or your expenses; like any website, they see your connection's IP address.",

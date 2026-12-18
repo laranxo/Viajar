@@ -1782,6 +1782,7 @@
   "set.bkCopy": "In die Zwischenablage kopieren",
   "set.bkRestore": "Sicherung wiederherstellen",
   "set.bkNote": "Die Sicherung enthält den OpenRouteService-Schlüssel nicht. Beim Wiederherstellen wird der bisherige Stand separat gespeichert und lässt sich mit „Rückgängig“ zurückholen.",
+  "set.bkProfile": "Die Sicherung umfasst nur das Profil „{name}“. Du hast {n} Profile: Um alle zu sichern, wechsle oben zu jedem und sichere es.",
   "set.privacy": "Datenschutz",
   "set.privacyData": "Deine Reisen, Ausgaben, dein Tagebuch, Fotos und Papiere werden nur auf diesem Handy gespeichert: Die App hat keine Konten und keinen eigenen Server. Auch der anonyme Code dieses Handys (unter „Xeito Overland unterstützen“) verlässt es nicht, außer du schickst ihn dem Autor, um Pro zu bekommen.",
   "set.privacyNet": "Mit Verbindung holt die App Daten von öffentlichen, kostenlosen Diensten: {list}. Jeder bekommt nur, was er zum Antworten braucht (zum Beispiel die Punkte der Route, um die km zu berechnen), nie deinen Namen oder deine Ausgaben; wie jede Website sehen sie die IP-Adresse deiner Verbindung.",

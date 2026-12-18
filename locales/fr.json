@@ -1782,6 +1782,7 @@
   "set.bkCopy": "Copier dans le presse-papiers",
   "set.bkRestore": "Restaurer une sauvegarde",
   "set.bkNote": "La sauvegarde ne contient pas la clé OpenRouteService. À la restauration, ce qu’il y avait est mis de côté et peut être récupéré avec « Annuler ».",
+  "set.bkProfile": "La sauvegarde ne concerne que le profil « {name} ». Vous avez {n} profils : pour tous les garder, passez à chacun ci-dessus et faites sa sauvegarde.",
   "set.privacy": "Confidentialité",
   "set.privacyData": "Vos voyages, dépenses, journal, photos et papiers sont enregistrés uniquement sur ce téléphone : l’appli n’a ni comptes ni serveur à elle. Le code anonyme de ce téléphone (dans Soutien) ne le quitte pas non plus, sauf si vous l'envoyez à l'auteur pour recevoir Pro.",
   "set.privacyNet": "Avec une connexion, l’appli demande des données à des services publics et gratuits : {list}. Chacun ne reçoit que ce dont il a besoin pour répondre (par exemple, les points de l’itinéraire pour calculer les km), jamais votre nom ni vos dépenses ; comme tout site web, ils voient l’adresse IP de votre connexion.",

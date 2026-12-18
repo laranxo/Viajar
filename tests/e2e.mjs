@@ -600,6 +600,7 @@ try {
     await page.fill('#prof_name', 'Prueba e2e'); await page.click('[data-sub=profSave] button');
     await page.waitForFunction(() => /Prueba e2e/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
     assert.equal(await count(), 0, 'el perfil nuevo empieza vacío');
+    assert.match(await page.textContent('main'), /La copia es solo del perfil «Prueba e2e»\. Tienes 2 perfiles/, 'avisa de que la copia es de un perfil (A-11)');
     await page.reload(); await page.waitForTimeout(800); // al volver a abrir sigue en el perfil nuevo
     assert.equal(await page.locator('[data-ch=profSel] option:checked').textContent(), 'Prueba e2e');
     assert.equal(await count(), 0);
