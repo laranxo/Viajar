@@ -350,7 +350,7 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 @media print{
   header,#secs,#upd,#jump,.ay-tools,.ay-index,.ay-up,.hq,#helpPanel,.maxb,#toast,.apoyo-pie{display:none!important}
   body{background:#fff;color:#000}.ay-screen{break-inside:auto}.ay-item{break-inside:avoid}
-  #main .fold-off{display:revert!important}
+  #main .fold-off:not(.blk-off):not(.cdn-notes){display:revert!important} /* lo plegado sí; lo oculto en Ajustes › Menú, no */
   #main,#main *{color:#000!important;background:none!important;box-shadow:none!important;text-shadow:none!important}
   #main .bad,#main .bad *{color:#b00020!important}
   #main .warn{border:1px solid #999!important}

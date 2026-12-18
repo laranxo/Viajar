@@ -1029,7 +1029,7 @@ try {
     assert.deepEqual(await page.evaluate(() => window.__printed), {open: true, notes: 'Llamar al camping y al ferri'}, 'todo desplegado y las notas al día antes de imprimir');
     await page.emulateMedia({media: 'print'});
     const shown = await page.evaluate(() => ({tools: !!document.querySelector('.cdn-tools').offsetParent, notes: !!document.querySelector('.cdn-notes-print').offsetParent, area: !!document.querySelector('#cdnNotes').offsetParent,
-      hidden: [...document.querySelectorAll('main .fold-off')].filter(e => !e.offsetParent).length, kpi: getComputedStyle(document.querySelector('.cdn .kpi b')).color}));
+      hidden: [...document.querySelectorAll('main .fold-off:not(.cdn-notes)')].filter(e => !e.offsetParent).length, kpi: getComputedStyle(document.querySelector('.cdn .kpi b')).color}));
     await page.emulateMedia({media: 'screen'});
     assert.ok(folded > 0, 'el bloque se plegó');
     assert.deepEqual(shown, {tools: false, notes: true, area: false, hidden: 0, kpi: 'rgb(0, 0, 0)'}, 'en papel: sin botones, notas como texto, lo plegado a la vista y cifras en negro');
