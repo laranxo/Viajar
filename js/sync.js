@@ -128,7 +128,8 @@ export function mergeSync(st, pkg, sent = {}) {
   state.active = id(state.active); state.vehicleId = id(state.vehicleId);
   state.journals = (state.journals || []).map(j => j.scenario ? {...j, scenario: id(j.scenario)} : j);
   const photos = new Map((st.days || []).filter(d => d.photos?.length).map(d => [d.id, d.photos])); // las de este móvil
-  if (Array.isArray(state.days)) state.days = state.days.map(d => photos.has(d.id) ? {...d, photos: photos.get(d.id)} : d);
+  // las de otro móvil no llegan (un envío manipulado podría nombrar fotos de aquí y borrarlas al borrar el día)
+  if (Array.isArray(state.days)) state.days = state.days.map(({photos: _, ...d}) => photos.has(d.id) ? {...d, photos: photos.get(d.id)} : d);
   delete n.ids;
   const me = syncInfo(st);
   state.sync = {...me, peers: {...me.peers, [pkg.from]: {name: pkg.name, lastIn: pkg.id, inDate: today()}}};

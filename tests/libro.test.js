@@ -160,6 +160,8 @@ test('fotos del día: van en la copia y en los perfiles; no viajan al enviar el 
   const mine = structuredClone(S); mine.days = [{id: 'd9', journal: J.id, date: '2027-01-12', photos: ['dia_z'], notes: ''}];
   const got = mergeSync(mine, other).state.days.find(d => d.id === 'd9');
   assert.deepEqual(got.photos, ['dia_z'], 'las fotos de este móvil se quedan; las del otro no llegan');
+  const fake = mergeSync(mine, {...other, data: {...other.data, days: [{id: 'd8', journal: J.id, date: '2027-01-13', photos: ['dia_z']}]}}).state.days.find(d => d.id === 'd8');
+  assert.equal(fake.photos, undefined, 'un día nuevo de otro móvil no nombra fotos de aquí');
   const o = safeIds({days: [{photos: ['a"><img src=x onerror=1>']}]});
   assert.doesNotMatch(o.days[0].photos[0], /[<>"]/, 'ids de fotos sin caracteres de HTML');
 });
