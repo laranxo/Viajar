@@ -98,11 +98,10 @@ export const toNum = v => {
 /** Número de un campo con toNum, o null si está vacío o no es un número (nunca NaN). */
 export const numOrNull = v => { const n = toNum(v); return Number.isFinite(n) ? n : null; };
 
+/** Fecha local (AAAA-MM-DD) de un momento (Date o lo que acepte new Date). */
+export const localDay = (d = new Date()) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
 /** Fecha local de hoy en formato AAAA-MM-DD. */
-export const today = () => {
-  const t = new Date();
-  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
-};
+export const today = () => localDay();
 /** Horas desde la fecha y hora iso hasta now. */
 export const hoursAgo = (iso, now = new Date()) => (now - new Date(iso)) / 36e5;
 /** Días enteros desde d (AAAA-MM-DD, a la hora local, o fecha y hora) hasta now. */
@@ -132,12 +131,19 @@ export function toast(msg, fb) {
 }
 
 /** Descarga un texto (o un Blob) como archivo con ese nombre y tipo MIME; luego libera su memoria. */
-export function download(name, text, type) {
+export function download(name, text, type, open = false) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], {type}));
-  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  a.href = URL.createObjectURL(text instanceof Blob && !open ? text : new Blob([text], {type}));
+  if (open) { a.target = '_blank'; a.rel = 'noopener'; } else a.download = name; // abrir en otra pestaña (PDF) o guardar
+  document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60e3); // el navegador ya tiene el archivo
 }
+
+/** Teléfono para un enlace tel: (solo cifras y +). */
+export const telOf = p => String(p || '').replace(/[^\d+]/g, '');
+
+/** Texto apto para un nombre de archivo: letras sin tilde y cifras, lo demás «_» (algún navegador descarta un nombre con tildes). */
+export const slug = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '');
 
 /** Bytes en MB, para el espacio que ocupa la app (Ajustes, fotos del día en Hoy). */
 export const megas = b => fmt(b / 1e6, b < 1e8 ? 1 : 0) + ' MB'; // i18n: no (unidad)

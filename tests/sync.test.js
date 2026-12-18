@@ -139,3 +139,9 @@ test('«Recibir datos» en Ajustes junta, avisa y se puede deshacer', async () =
   assert.equal(Object.keys(await store.get(SENT)).length, 1);
   delete navigator.canShare; delete navigator.share;
 });
+
+test('la ficha de emergencia no viaja al sincronizar: es de quien lleva el móvil (D-04)', () => {
+  const o = payload({settings: {}, ice: {blood: 'O-'}, docs: []});
+  assert.equal('ice' in o, false);
+  assert.deepEqual(o.docs, []);
+});

@@ -1,12 +1,36 @@
 // Exportar e importar GPX/KML (intercambio con OsmAnd y otras apps de mapas).
 import {esc, thin, APP_NAME} from './util.js';
 
-/** GPX 1.1 con puntos (wpt) y una pista con varios segmentos. lines: [[[lon,lat],...],...] */
+/** GPX 1.1 con puntos (wpt; type: su grupo en OsmAnd) y una pista con varios segmentos. lines: [[[lon,lat],...],...] */
 export function toGpx(name, lines, points) {
-  const wpt = points.map(p => `<wpt lat="${p.lat}" lon="${p.lon}"><name>${esc(p.name)}</name>${p.desc ? `<desc>${esc(p.desc)}</desc>` : ''}</wpt>`).join('\n');
+  const wpt = points.map(p => `<wpt lat="${p.lat}" lon="${p.lon}"><name>${esc(p.name)}</name>${p.desc ? `<desc>${esc(p.desc)}</desc>` : ''}${p.type ? `<type>${esc(p.type)}</type>` : ''}</wpt>`).join('\n');
   const segs = lines.map(l => '<trkseg>' + l.map(([lon, lat]) => `<trkpt lat="${lat}" lon="${lon}"/>`).join('') + '</trkseg>').join('');
   return ['<?xml version="1.0" encoding="UTF-8"?>', `<gpx version="1.1" creator="${esc(APP_NAME)}" xmlns="http://www.topografix.com/GPX/1/1">`, // i18n: no (formato GPX)
     `<metadata><name>${esc(name)}</name></metadata>`, wpt, `<trk><name>${esc(name)}</name>${segs}</trk>`, '</gpx>'].join('\n');
+}
+
+/**
+ * KML 2.2 para Organic Maps (y Google Earth): la ruta como líneas y los puntos en carpetas por tipo, cada uno con el
+ * color de Organic Maps que traiga (p.color: estilo placemark-<color>, que la app reconoce por su nombre).
+ */
+export function toKml(name, lines, points) {
+  const colors = [...new Set(points.map(p => p.color).filter(Boolean))], types = [...new Set(points.map(p => p.type || ''))];
+  const pm = p => `<Placemark><name>${esc(p.name)}</name>${p.desc ? `<description>${esc(p.desc)}</description>` : ''}${p.color ? `<styleUrl>#placemark-${p.color}</styleUrl>` : ''}<Point><coordinates>${p.lon},${p.lat}</coordinates></Point></Placemark>`; // i18n: no (formato KML)
+  return ['<?xml version="1.0" encoding="UTF-8"?>', '<kml xmlns="http://www.opengis.net/kml/2.2"><Document>', `<name>${esc(name)}</name>`, // i18n: no (formato KML)
+    ...colors.map(c => `<Style id="placemark-${c}"><IconStyle><Icon><href>https://omaps.app/placemarks/placemark-${c}.png</href></Icon></IconStyle></Style>`), // i18n: no
+    `<Style id="route"><LineStyle><color>ff2e8bff</color><width>5</width></LineStyle></Style>`, // i18n: no
+    ...lines.map(l => `<Placemark><name>${esc(name)}</name><styleUrl>#route</styleUrl><LineString><coordinates>${l.map(([lon, lat]) => `${lon},${lat}`).join(' ')}</coordinates></LineString></Placemark>`), // i18n: no
+    ...types.map(ty => `<Folder><name>${esc(ty)}</name>${points.filter(p => (p.type || '') === ty).map(pm).join('')}</Folder>`), // i18n: no
+    '</Document></kml>'].join('\n');
+}
+
+/** Puntos de la traza grabada de un GPX (trkpt, o rtept si no hay) en orden: [{lat, lon, time}] (time ISO o ''). */
+export function parseTrack(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  let els = doc.querySelectorAll('trkpt'); // i18n: no (etiqueta GPX)
+  if (!els.length) els = doc.querySelectorAll('rtept'); // i18n: no
+  return [...els].map(p => ({lat: +p.getAttribute('lat'), lon: +p.getAttribute('lon'), time: p.querySelector('time')?.textContent.trim() || ''}))
+    .filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon) && !(p.lat === 0 && p.lon === 0));
 }
 
 /** Lee puntos y líneas de un GPX o KML. */

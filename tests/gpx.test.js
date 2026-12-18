@@ -1,0 +1,44 @@
+// GPX y KML de la ruta (js/gpx.js): formato, grupos, colores de Organic Maps y escapado.
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {toGpx, toKml} from '../js/gpx.js';
+
+const lines = [[[-5.6, 36.1], [-5.5, 35.9]]];
+const pts = [{lat: 36.1, lon: -5.6, name: 'A & B', desc: '<nota>', type: 'Paradas', color: 'blue'}, {lat: 35.9, lon: -5.5, name: 'Noche 1', type: 'Noches', color: 'purple'}];
+
+test('GPX: puntos con su grupo (type) y escapados, y la pista en segmentos', () => {
+  const g = toGpx('Viaje', lines, pts);
+  assert.match(g, /^<\?xml version="1\.0" encoding="UTF-8"\?>\n<gpx version="1\.1"/);
+  assert.match(g, /<wpt lat="36\.1" lon="-5\.6"><name>A &amp; B<\/name><desc>&lt;nota&gt;<\/desc><type>Paradas<\/type><\/wpt>/);
+  assert.match(g, /<trkseg><trkpt lat="36\.1" lon="-5\.6"\/><trkpt lat="35\.9" lon="-5\.5"\/><\/trkseg>/);
+  assert.doesNotMatch(toGpx('x', [], [{lat: 1, lon: 2, name: 'n'}]), /<type>/, 'sin grupo, sin <type>');
+});
+
+test('KML: carpetas por grupo, estilos placemark-<color> de Organic Maps y la ruta como línea (lon,lat)', () => {
+  const k = toKml('Viaje', lines, pts);
+  assert.match(k, /<kml xmlns="http:\/\/www\.opengis\.net\/kml\/2\.2"><Document>/);
+  assert.match(k, /<Style id="placemark-blue"><IconStyle><Icon><href>https:\/\/omaps\.app\/placemarks\/placemark-blue\.png<\/href>/);
+  assert.match(k, /<Style id="placemark-purple">/);
+  assert.match(k, /<Folder><name>Paradas<\/name><Placemark><name>A &amp; B<\/name><description>&lt;nota&gt;<\/description><styleUrl>#placemark-blue<\/styleUrl><Point><coordinates>-5\.6,36\.1<\/coordinates><\/Point><\/Placemark><\/Folder>/);
+  assert.match(k, /<Folder><name>Noches<\/name><Placemark><name>Noche 1<\/name><styleUrl>#placemark-purple<\/styleUrl>/);
+  assert.match(k, /<LineString><coordinates>-5\.6,36\.1 -5\.5,35\.9<\/coordinates><\/LineString>/);
+  assert.match(k, /<\/Document><\/kml>$/);
+});
+
+test('traza importada por días y países (D-09): km por día local, saltos imposibles fuera, país cada pocos km', async () => {
+  const {traceDays} = await import('../js/track.js');
+  const at = (lat, lon) => lon < -5.4 ? 'ES' : 'MA'; // raya de mentira en la longitud -5,4
+  const P = (lat, lon, time) => ({lat, lon, time});
+  const pts = [P(36, -5.6, '2026-03-01T10:00:00'), P(36, -5.5, '2026-03-01T11:00:00'), P(36, -5.3, '2026-03-01T12:00:00'),
+    P(40, 3, '2026-03-01T12:01:00'), // salto imposible (≈ 900 km en un minuto): no cuenta
+    P(36, -5.2, '2026-03-02T09:00:00'), P(36, -5.1, '2026-03-02T10:00:00')];
+  const r = traceDays(pts, at);
+  assert.deepEqual(r.days.map(d => d.date), ['2026-03-01', '2026-03-02']);
+  const d1 = r.days[0];
+  assert.ok(Math.abs(d1.km - 27) < 1, `día 1 ≈ 27 km (${d1.km})`);
+  assert.deepEqual(Object.keys(d1.countries).sort(), ['ES', 'MA']);
+  assert.ok(r.days[1].km < 20, `día 2 sin la vuelta del punto loco (${r.days[1].km})`);
+  assert.ok(Math.abs(r.km - r.days.reduce((s, d) => s + d.km, 0)) < 1e-9);
+  // sin hora: un solo grupo con date null
+  assert.deepEqual(traceDays([P(36, -5.6, ''), P(36, -5.5, '')], at).days.map(d => d.date), [null]);
+});

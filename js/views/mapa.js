@@ -9,7 +9,8 @@ import {daysOf, entriesOf} from '../journal.js';
 import {trackPoints, trackSegments, pointText, TRACK_LAYER, mapFocus} from '../track.js';
 import {compute, fuelEur} from '../calc.js';
 import {cachedRoute, movePlace, nearestCountry, fuelPoints, ROAD_FACTOR} from '../geo.js';
-import {toGpx, parseGeo} from '../gpx.js';
+import {parseGeo} from '../gpx.js';
+import {tripFile} from '../tripexport.js';
 import {getWorld, loadWorld} from '../mapsvg.js';
 import {twoFingerOptions, twoFingerHint} from '../twofinger.js';
 import {actionBar, foldGroups, abc, cols2} from '../components.js';
@@ -79,7 +80,7 @@ export function view() {
   </div>
   <h2>${t('map.gpx')} ${hq('mapa.gpx')}</h2>
   <div class="card">
-    <div class="row"><button data-act="gpxScenario">${t('map.gpx.scenario')}</button>
+    <div class="row"><button data-act="tripExport" data-k="gpx">${t('map.gpx.scenario')}</button><button data-act="tripExport" data-k="kml">${t('map.kml.scenario')}</button>
       <label class="btn" for="gpxIn">${t('map.gpx.import')}</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden></div>
     <p class="small muted">${t('map.gpx.note')}</p>
     ${S.layers.length ? html`<p class="small">${t('map.imported')} ${S.layers.map((l, i) => html`${l.name} (${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}) <button class="sm" data-act="layerStops" data-i="${i}">${t('map.gpx.toStops')}</button> <button class="sm" data-act="layerDel" data-i="${i}" aria-label="${t('map.layerDel')}">✕</button> `)}</p>` : ''}
@@ -175,6 +176,8 @@ function drawTrack(L, group) {
   trackSegments(pts, S.live.track).forEach(s => group.addLayer(
     L.polyline(s.how === 'carretera' ? toLatLng(s.road.geom) : [[s.a.lat, s.a.lon], [s.b.lat, s.b.lon]], {color: COLORS.real, weight: 4, opacity: .85, dashArray: s.how === 'carretera' ? null : '6 6'})
       .bindTooltip(esc(`${s.a.date} → ${s.b.date} · ${fmt(s.km)} km ${how(s.how)}`))));
+  // traza grabada en otra app e importada en el Diario (D-09): línea continua, más fina
+  if (J.trace?.line?.length > 1) group.addLayer(L.polyline(toLatLng(J.trace.line), {color: COLORS.real, weight: 3, opacity: .7}).bindTooltip(esc(`${J.trace.name} · ${fmt(J.trace.km)} km`)));
   pts.forEach(p => { const t = pointText(p, S.settings);
     group.addLayer(dot(L, p.lat, p.lon, COLORS.real, p.kind === 'noche' ? 7 : 4).bindPopup(`<b>${esc(t.name)}</b>${t.desc ? `<br>${esc(t.desc)}` : ''}`)); });
 }
@@ -336,16 +339,7 @@ on('click', 'mapFull', () => { full = !full; document.body.classList.toggle('map
 on('click', 'moveStart', el => { moving = el.closest('[data-all]').dataset.all.split(',').map(Number); map?.closePopup(); render(); });
 on('click', 'moveCancel', () => { moving = null; render(); });
 on('click', 'moveHere', () => { const i = moving, c = map.getCenter(); moving = null; return movePoint(i, c.lat, c.lng); });
-on('click', 'gpxScenario', () => {
-  const sc = scn(), R = compute(sc), lines = [], pts = [], seen = new Set();
-  R.legs.forEach(r => {
-    if (r.l.terrain === 'ferry') { pts.push({lat: r.A.lat, lon: r.A.lon, name: t('map.gpx.ferry', {to: r.B.name}), desc: r.ferry?.operators || ''}); return; }
-    const o = cachedRoute(r.l); lines.push(o?.geom || [[r.A.lon, r.A.lat], [r.B.lon, r.B.lat]]);
-    [r.A, r.B].forEach(p => { if (!seen.has(p.id)) { seen.add(p.id); pts.push({lat: p.lat, lon: p.lon, name: p.name, desc: p.type}); } });
-  });
-  R.refuels.forEach(x => pts.push({lat: x.place.lat, lon: x.place.lon, name: t('map.gpx.refuel', {l: Math.round(x.liters)}), desc: x.place.name}));
-  download(sc.name.replace(/[^\w\- ]+/g, '').slice(0, 60) + '.gpx', toGpx(sc.name, lines, pts), 'application/gpx+xml');
-});
+on('click', 'tripExport', async el => { const f = await tripFile(scn(), el.dataset.k); download(f.name, f.text, f.mime); });
 on('change', 'gpxImport', async el => {
   const f = el.files[0]; if (!f) return;
   const {pts, lines} = parseGeo(await f.text());

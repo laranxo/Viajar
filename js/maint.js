@@ -152,3 +152,12 @@ export function maintWarnings(m, legs, start, end) {
   if (road.length) w.push(['warn', t('maint.w.road', {list: road.map(x => `${x.t.name.split(':')[0]} (${x.atKm != null ? t('maint.w.at', {km: fmt(x.atKm), where: x.where}) : x.where})`).join('; ')})]);
   return w;
 }
+
+/** Tipos de apunte del historial del vehículo (D-05): avería, arreglo o revisión (las de «Hecho» son revisiones). */
+export const LOG_KINDS = ['averia', 'arreglo', 'revision']; // i18n: claves maint.log.kind.*
+/** Icono de cada tipo de apunte del historial. */
+export const LOG_ICON = {averia: '⚠️', arreglo: '🔧', revision: '✅'};
+/** Historial del vehículo del más reciente al más antiguo (por fecha y, el mismo día, por km). */
+export const logRows = m => [...(m.log || [])].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.km ?? 0) - (a.km ?? 0));
+/** Apunte del historial al pulsar «Hecho» en una tarea: queda la fecha y los km aunque la tarea se vuelva a hacer. */
+export const doneLog = (x, km, date, id) => ({id, kind: 'revision', date, km, title: x.name.split(':')[0], task: x.id});

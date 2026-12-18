@@ -3,12 +3,16 @@ import {html, th} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
-import {S, DB, scn} from '../model.js';
+import {S, DB, scn, journal, cname, currencies, ccur} from '../model.js';
 import {compute} from '../calc.js';
-import {options} from '../components.js';
-import {on, commit} from '../events.js';
-import {fmt, today, uid, toast, shortName, fdate, days} from '../util.js';
-import {PLANS, GENERIC, defaultMaint, genericMaint, applyPlan, interval, taskStatus, tripDue, shownTask} from '../maint.js';
+import {options, field, readFields, actionBar, countryOptions} from '../components.js';
+import {on, commit, render} from '../events.js';
+import {$, fmt, today, uid, toast, shortName, fdate, days, download, slug} from '../util.js';
+import {cash} from '../money.js';
+import {PLANS, GENERIC, defaultMaint, genericMaint, applyPlan, interval, taskStatus, tripDue, shownTask, LOG_KINDS, LOG_ICON, logRows, doneLog} from '../maint.js';
+import {entriesOf, daysOf, lastUsed} from '../journal.js';
+import {addExpense} from './gastos.js';
+import {xlsx} from '../xlsx.js';
 import {vtype} from '../vehicles.js';
 import {workshopsView} from '../workshops.js';
 import {brandOf} from '../brands.js';
@@ -36,7 +40,7 @@ export function view() {
   ${due.length ? html`<h2>${t('maint.trip')} <span class="small muted">· ${shortName(scn().name)}</span> ${hq('mantenimiento.viaje')}</h2>
     <ul class="dense">${due.map(x => html`<li><b>${x.atKm === 0 ? t('maint.due.before') : x.atKm != null ? `km ${fmt(x.atKm)}` : t('maint.due.date')}</b> · ${x.t.name.split(':')[0]}${x.where && x.atKm ? html` <span class="muted">(${x.where})</span>` : ''}${x.t.parts ? html`<div class="small">${t('maint.take', {parts: x.t.parts})}</div>` : ''}</li>`)}</ul>` : ''}
   ${m.tasks.length ? html`<h2>${t('maint.tasks')} ${hq('mantenimiento.tareas')}</h2>
-  ${rows.map(({task: x, s}) => { const cls = ST[s.st], txt = t(`maint.st.${s.st}`); return html`<details class="task ${cls}">
+  ${rows.map(({task: x, s}) => { const cls = ST[s.st], txt = t(`maint.st.${s.st}`); return html`<details class="task ${cls}" id="mtask_${x.id}">
     <summary><span class="dot ${cls}" title="${txt}"></span>${x.svc ? html`<span class="svc">${x.svc}</span>` : ''}<span class="tn">${x.name.split(':')[0]}</span><span class="tl">${s.left != null ? (s.left <= 0 ? t('maint.past', {km: fmt(-s.left)}) : `${fmt(s.left)} km`) : s.daysLeft != null ? days(s.daysLeft) : txt}</span></summary>
     ${x.name.includes(':') ? html`<p class="small">${x.name.split(':').slice(1).join(':').trim()}</p>` : ''}
     <div class="row tight">
@@ -53,8 +57,43 @@ export function view() {
   <div class="row tight"><button class="sm" data-act="mAdd">${t('maint.add')}</button></div>
   ${PLANS[m.plan] ? html`<p class="small muted">${t('maint.manual', {note: PLANS[m.plan].note, km: fmt(PLANS[m.plan].first || 0)})}</p>` : ''}
   ${m.plan === 'generico' ? html`<div class="warn info">${t('maint.generic')}</div>` : ''}` : ''}
+  ${logView(m)}
   ${workshopsView()}
   ${askForum('vehiculo')}`;
+}
+
+/** Apunte del historial que se está editando: su id, 'averia' o 'arreglo' para uno nuevo, o null. */
+let editing = null; // id del apunte que se edita, o el tipo (LOG_KINDS) de uno nuevo
+const kind = k => t(`maint.log.kind.${k}`);
+/** Historial del vehículo y registro de averías (D-05): cada «Hecho», avería y arreglo con fecha, km, taller y coste. */
+function logView(m) {
+  const rows = logRows(m);
+  return html`<h2>${t('maint.log')} ${hq('mantenimiento.historial')}</h2>
+  ${actionBar('', html`<button data-act="mLogNew" data-k="averia">${LOG_ICON.averia} ${t('maint.log.newFault')}</button><button data-act="mLogNew" data-k="arreglo">${LOG_ICON.arreglo} ${t('maint.log.newFix')}</button>${rows.length ? html`<button data-act="mLogXlsx">${t('maint.log.xlsx')}</button>` : ''}`)}
+  ${LOG_KINDS.includes(editing) ? logForm({kind: editing, date: today(), km: m.odo ?? null}, true) : ''}
+  ${rows.length ? html`<ul class="dense mlog">${rows.map(x => x.id === editing ? html`<li>${logForm(x)}</li>` : html`<li>
+    <b>${LOG_ICON[x.kind]} ${x.title || kind(x.kind)}</b> <span class="small muted">· ${fdate(x.date, 'num')}${x.km != null ? ` · ${fmt(x.km)} km` : ''}${x.place ? ` · ${x.place}` : ''}</span>
+    ${x.fix || x.parts || x.shop || x.cost ? html`<div class="small">${[x.fix, x.parts && t('maint.log.partsIs', {p: x.parts}), x.shop, x.cost ? cash(x.cost, x.cur || 'EUR', 2) : ''].filter(Boolean).join(' · ')}</div>` : ''}
+    ${x.note ? html`<div class="small muted">${x.note}</div>` : ''}
+    <button class="sm" data-act="mLogEdit" data-id="${x.id}">${t('u.edit')}</button></li>`)}</ul>` : html`<p class="small muted">${t('maint.log.none')}</p>`}`;
+}
+
+/** Formulario de un apunte del historial (nuevo: también «Apuntar el coste en Gastos»). */
+function logForm(x, isNew = false) {
+  const L = lastUsed(entriesOf(journal().id), daysOf(journal().id));
+  const linked = x.expense ? 'disabled' : ''; // el coste ya está en Gastos: se cambia allí (un solo sitio)
+  return html`<div class="card" id="mLogForm" data-id="${isNew ? '' : x.id}">
+    <div class="row">${field('kind', t('maint.log.kind'), x.kind, 'select', LOG_KINDS.map(k => [k, `${LOG_ICON[k]} ${kind(k)}`]))}
+      ${field('date', t('hoy.date'), x.date, 'date')}${field('km', t('maint.f.km'), x.km)}</div>
+    <div class="row">${field('title', t('maint.log.title'), x.title || '', 'text')}${field('place', t('maint.log.place'), x.place || '', 'text')}</div>
+    <div class="row">${field('fix', t('maint.log.fix'), x.fix || '', 'text')}${field('parts', t('maint.log.parts'), x.parts || '', 'text')}</div>
+    <div class="row">${field('shop', t('maint.log.shop'), x.shop || '', 'text')}${field('cost', t('maint.log.cost'), x.cost, 'number', [], linked)}
+      ${field('cur', t('hoy.cur'), x.cur || L.cur || ccur(L.country), 'select', currencies().map(c => [c, c]), linked)}</div>
+    ${field('note', t('j.th.note'), x.note || '', 'text')}
+    ${!x.expense ? html`<div class="row"><label class="btn"><input type="checkbox" id="mLogExp" checked> ${t('maint.log.toExpense')}</label>
+      <div><label for="mLogC">${t('hoy.country')}</label><select id="mLogC">${countryOptions(L.country)}</select></div></div>` : html`<p class="small muted">${t('maint.log.inExpenses')}</p>`}
+    <div class="btns"><button class="pri" data-act="mLogSave">${t('u.save')}</button><button data-act="mLogCancel">${t('u.cancel')}</button>${isNew ? '' : html`<button data-act="mLogDel" data-id="${x.id}">${t('u.delete')}</button>`}</div>
+  </div>`;
 }
 
 const task = id => S.vehicle.maint.tasks.find(x => x.id === id);
@@ -67,6 +106,7 @@ on('click', 'mDone', el => {
   const m = S.vehicle.maint, x = task(el.dataset.id);
   if (m.odo == null) return toast(t('maint.odoFirst'));
   x.lastKm = m.odo; x.lastDate = today();
+  (m.log ||= []).push(doneLog(x, m.odo, today(), uid())); // queda en el historial aunque la tarea se vuelva a hacer
   toast(t('maint.noted'));
   return commit();
 });
@@ -78,6 +118,34 @@ on('click', 'mDel', el => {
 on('click', 'mAdd', () => {
   S.vehicle.maint.tasks.push({id: uid(), name: t('maint.new'), every: 10000, months: null, lastKm: null, lastDate: '', parts: '', src: ''});
   return commit();
+});
+on('click', 'mLogNew', el => { editing = el.dataset.k; render(); $('#mLogForm input')?.focus(); }); // i18n: no (selector)
+on('click', 'mLogEdit', el => { editing = el.dataset.id; render(); });
+on('click', 'mLogCancel', () => { editing = null; render(); });
+on('click', 'mLogDel', el => {
+  if (!confirm(t('maint.log.delAsk'))) return;
+  const m = S.vehicle.maint; m.log = (m.log || []).filter(x => x.id !== el.dataset.id); editing = null;
+  return commit();
+});
+on('click', 'mLogSave', async el => {
+  const box = $('#mLogForm'), f = readFields(box), m = S.vehicle.maint, old = (m.log || []).find(x => x.id === box.dataset.id);
+  if (!f.title && !f.fix) return toast(t('maint.log.empty'));
+  if (old?.expense) { delete f.cost; delete f.cur; } // enlazado: el coste se cambia en Gastos
+  el.disabled = true; // el cambio del día puede tardar unos segundos: un segundo toque no lo apunta dos veces
+  const x = Object.assign(old || {id: uid()}, f);
+  if (!old) (m.log ||= []).push(x);
+  editing = null;
+  // sin km: el gasto no toca los días del diario ni el cuentakilómetros (puede ser un arreglo de antes del viaje)
+  if (!x.expense && f.cost > 0 && $('#mLogExp')?.checked) x.expense = (await addExpense({date: f.date || today(), country: $('#mLogC').value, cat: 'mantenimiento', amount: f.cost, cur: f.cur, notes: [LOG_ICON[f.kind], f.title, f.fix, f.shop].filter(Boolean).join(' · ')})).id;
+  toast(t('maint.log.saved'));
+  return commit();
+});
+on('click', 'mLogXlsx', () => {
+  const m = S.vehicle.maint;
+  download(`${t('maint.log.file')}_${slug(S.vehicle.name)}_${today()}.xlsx`, xlsx([{name: t('maint.log'), rows: [
+    [t('hoy.date'), t('maint.f.km'), t('maint.log.kind'), t('maint.log.title'), t('maint.log.place'), t('maint.log.fix'), t('maint.log.parts'), t('maint.log.shop'), t('maint.log.cost'), t('hoy.cur'), t('j.th.note')],
+    ...logRows(m).map(x => [x.date, x.km, kind(x.kind), x.title || '', x.place || '', x.fix || '', x.parts || '', x.shop || '', x.cost, x.cur || '', x.note || ''])]}]),
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 });
 on('click', 'mGeneric', () => { const m = S.vehicle.maint; Object.assign(m, genericMaint(S.vehicle.type), {odo: m.odo, odoDate: m.odoDate}); return commit(); });
 on('click', 'mLoad', () => { const m = S.vehicle.maint; Object.assign(m, defaultMaint(), {odo: m.odo, odoDate: m.odoDate}); return commit(); });

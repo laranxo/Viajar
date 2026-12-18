@@ -1,18 +1,23 @@
 // Papeles: documentos personales y del vehículo con su caducidad y una foto guardada solo en el móvil, y la lista de equipaje.
-import {html} from '../html.js';
+import {html, raw} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, scn, isEurope, cname} from '../model.js';
+import {S, DB, scn, isEurope, cname} from '../model.js';
 import {compute} from '../calc.js';
 import {on, commit} from '../events.js';
-import {uid, toast, fdate} from '../util.js';
-import {compress, putPhoto, getPhoto, delPhoto, showPhoto, docPhotoId as photoKey} from '../photos.js';
+import {uid, toast, fdate, shareFile, telOf} from '../util.js';
+import {ICE_FIELDS, normIce, iceFilled, iceImage} from '../ice.js';
+import {compress, putPhoto, getPhoto, delPhoto, showPhotos, docPhotoId as photoKey, docFileId, isPdfId, DOC_FILES, PDF_MAX} from '../photos.js';
+import {dropPhotos} from '../profiles.js';
 import {docTemplates, docStatus, DOC_CLASS} from '../docs.js';
 import {petPlan, PET_SRC} from '../pets.js';
 import {radioPlan, RADIO_SRC} from '../radio.js';
-import {link} from '../components.js';
+import {link, field} from '../components.js';
 import {PACK_GROUPS, packContext, packTemplate, missingItems, packProgress} from '../packing.js';
 
+/** Botón «📞 Llamar» a un teléfono (en su propio párrafo con p), o nada si no hay número. */
+const callBtn = (phone, p) => { const n = telOf(phone); if (!n) return ''; const a = html`<a class="btn sm pri" href="tel:${n}">📞 ${t('doc.call', {phone})}</a>`; return p ? html`<p>${a}</p>` : a; };
+const PDF_TAG = '📄 PDF', MANY = raw('multiple'); // i18n: no (marca y atributo)
 const docs = () => (S.docs ??= docTemplates().map(([name, who]) => ({id: uid(), name, who, expires: '', margin: 0, number: '', notes: '', photo: false})));
 
 /** Pinta Papeles: documentos con su caducidad y foto, margen antes de vencer y lista de equipaje. */
@@ -22,7 +27,7 @@ export function view() {
   const rows = list.map(d => ({d, s: docStatus(d, end)})).sort((a, b) => order[a.s.st] - order[b.s.st]);
   return html`<h1>${t('nav.tab.papeles')}</h1>
   <p class="small muted">${t('doc.back', {date: fdate(end, 'num')})} ${hq('papeles.lista')}</p>
-  ${rows.map(({d, s}) => { const cls = DOC_CLASS[s.st], txt = t(`doc.st.${s.st}`); return html`<details class="task ${cls}">
+  ${rows.map(({d, s}) => { const cls = DOC_CLASS[s.st], txt = t(`doc.st.${s.st}`); return html`<details class="task ${cls}" id="doc_${d.id}">
     <summary><span class="dot ${cls}" title="${txt}"></span><span class="tn">${d.name}${d.who ? html` <span class="small muted">· ${d.who}</span>` : ''}</span><span class="tl">${d.expires ? fdate(d.expires, 'month') : txt}</span></summary>
     <div class="row tight">
       <div><label>${t('doc.f.name')}</label><input data-ch="docSet" data-id="${d.id}" data-k="name" value="${d.name}"></div>
@@ -30,21 +35,52 @@ export function view() {
       <div><label>${t('doc.f.expires')}</label><input type="date" data-ch="docSet" data-id="${d.id}" data-k="expires" value="${d.expires || ''}"></div>
       <div><label>${t('doc.f.margin')}</label><input type="number" inputmode="numeric" data-ch="docSet" data-id="${d.id}" data-k="margin" value="${d.margin || ''}"></div>
       <div><label>${t('doc.f.number')}</label><input data-ch="docSet" data-id="${d.id}" data-k="number" value="${d.number || ''}"></div>
+      <div><label>${t('doc.f.phone')}</label><input type="tel" data-ch="docSet" data-id="${d.id}" data-k="phone" value="${d.phone || ''}"></div>
       <div class="wide-field"><label>${t('doc.f.notes')}</label><input data-ch="docSet" data-id="${d.id}" data-k="notes" value="${d.notes || ''}"></div>
     </div>
+    ${callBtn(d.phone, true)}
+    ${d.files?.length ? html`<p class="small">${d.files.map((f, i) => html`<span class="docf">${isPdfId(f) ? PDF_TAG : '🖼'} ${i + 2} <button class="sm" data-act="docFileDel" data-id="${d.id}" data-f="${f}" aria-label="${t('u.remove')}">✕</button></span> `)}</p>` : ''}
     ${s.st === 'viaje' || s.st === 'vencido' ? html`<div class="warn bad">${t('doc.renew', {st: txt})}</div>` : ''}
     <div class="btns">
       <label class="btn sm" for="dp_${d.id}">📷 ${d.photo ? t('doc.photo.change') : t('doc.photo')}</label><input type="file" id="dp_${d.id}" accept="image/*" capture="environment" data-ch="docPhoto" data-id="${d.id}" hidden>
-      ${d.photo ? html`<button class="sm" data-act="docSee" data-id="${d.id}">${t('map.see')}</button>` : ''}
+      ${(d.files?.length || 0) < DOC_FILES ? html`<label class="btn sm" for="df_${d.id}">🖼 ${t('doc.file.add')}</label><input type="file" id="df_${d.id}" accept="image/*,application/pdf" ${MANY} data-ch="docFiles" data-id="${d.id}" hidden>` : ''}
+      ${d.photo || d.files?.length ? html`<button class="sm pri" data-act="docSee" data-id="${d.id}">🛂 ${t('doc.show')}</button>` : ''}
       <button class="sm" data-act="docDel" data-id="${d.id}">${t('u.remove')}</button>
     </div>
   </details>`; })}
   <div class="btns"><button class="sm" data-act="docAdd">${t('doc.add')}</button></div>
   <p class="small muted">${t('doc.margin.note')} ${hq('papeles.margen')}</p>
+  ${iceView(R)}
   ${petView(R)}
   ${radioView(R)}
   ${packView(R)}`;
 }
+
+/* ---------- Ficha de emergencia (D-04) ---------- */
+const ice = () => (S.ice = normIce(S.ice));
+/** Ficha de emergencia: datos médicos y contactos (con «Llamar»), imagen para la pantalla de bloqueo y la ficha oficial de la embajada en cada país de la ruta. */
+function iceView(R) {
+  const I = ice(), es = S.settings.nationality === 'ES', cs = R.crossed.filter(c => DB.safety?.[c]?.url); // i18n: no (código de país)
+  return html`<h2>🆘 ${t('ice.title')} ${hq('papeles.emergencia')}</h2>
+  <details class="task${iceFilled(I) ? '' : ' warn'}" id="iceBox"><summary><span class="tn">${iceFilled(I) ? t('ice.filled') : t('ice.empty')}</span></summary>
+    <div class="row tight">${ICE_FIELDS.map(k => field(k, t(`ice.f.${k}`), I[k], k === 'birth' ? 'date' : k === 'insPhone' ? 'tel' : 'text', [], 'data-ch="iceSet"'))}</div>
+    ${I.contacts.map((c, i) => html`<div class="row tight">${['name', 'rel', 'phone'].map(k => field(k, t(`ice.c.${k}`, {n: i + 1}), c[k], k === 'phone' ? 'tel' : 'text', [], `data-ch="iceC" data-i="${i}"`))}
+      ${callBtn(c.phone)}</div>`)}
+    ${callBtn(I.insPhone, true)}
+  </details>
+  ${iceFilled(I) ? html`<div class="btns"><button class="sm pri" data-act="iceShow">🛂 ${t('doc.show')}</button><button class="sm" data-act="iceImg">🖼 ${t('ice.img')}</button></div>` : ''}
+  <h3 class="small">${t('ice.embassy')}</h3>
+  ${es ? html`<ul class="dense small">${cs.map(c => html`<li>${cname(c)}: ${link(DB.safety[c].url, t('ice.embassyLink'))} <span class="muted">(${DB.safety[c].source_name}, ${fdate(DB.safety[c].consulted || DB.safety[c].updated, 'num')})</span></li>`)}</ul>
+    <p class="small muted">${t('ice.embassyNote')}</p>` : html`<p class="small muted">${t('ice.embassyOther')}</p>`}`;
+}
+on('change', 'iceSet', el => { ice()[el.dataset.k] = el.value.trim(); return commit(); });
+on('change', 'iceC', el => { ice().contacts[+el.dataset.i][el.dataset.k] = el.value.trim(); return commit(); });
+on('click', 'iceShow', async () => showPhotos([await iceImage(ice(), innerWidth, innerHeight, 0)], t('ice.title')));
+on('click', 'iceImg', async () => {
+  const b = await iceImage(ice()), name = `${t('ice.file')}.png`;
+  if (await shareFile(name, b, t('ice.title'), 'image/png') === 'cancel') return;
+  toast(t('ice.imgDone'));
+});
 
 /* ---------- Lista de equipaje ---------- */
 const ctx = R => packContext(S.vehicle, R, isEurope);
@@ -98,10 +134,31 @@ on('change', 'docPhoto', async el => {
   const f = el.files[0]; if (!f) return;
   try { await putPhoto(photoKey(el.dataset.id), await compress(f)); doc(el.dataset.id).photo = true; toast(t('doc.photo.saved')); return commit(); } catch { toast(t('doc.photo.fail')); }
 });
-on('click', 'docSee', async el => { const p = await getPhoto(photoKey(el.dataset.id)), d = doc(el.dataset.id); if (p) showPhoto(p, d.name); else toast(t('doc.photo.none')); });
+on('change', 'docFiles', async el => {
+  const d = doc(el.dataset.id), files = [...el.files].slice(0, DOC_FILES - (d.files?.length || 0));
+  el.value = '';
+  let bad = 0;
+  for (const f of files) {
+    const pdf = f.type === 'application/pdf';
+    if (pdf && f.size > PDF_MAX) { bad++; continue; }
+    try { const id = docFileId(pdf); await putPhoto(id, pdf ? f : await compress(f)); (d.files ||= []).push(id); } catch { bad++; }
+  }
+  toast(bad ? t('doc.file.fail', {n: bad, mb: PDF_MAX / 1e6}) : t('doc.photo.saved'));
+  return commit();
+});
+on('click', 'docFileDel', async el => { const d = doc(el.dataset.id), f = el.dataset.f; d.files = (d.files || []).filter(x => x !== f); await dropPhotos([f]); return commit(); });
+/** «Enseñar»: todas las fotos del documento a pantalla completa (para un control) y sus PDF, sin conexión. */
+on('click', 'docSee', async el => {
+  const d = doc(el.dataset.id), ids = [...(d.photo ? [photoKey(d.id)] : []), ...(d.files || [])];
+  const got = await Promise.all(ids.map(id => getPhoto(id).catch(() => null)));
+  const imgs = got.filter((b, i) => b && !isPdfId(ids[i])), pdfs = got.filter((b, i) => b && isPdfId(ids[i]));
+  if (!imgs.length && !pdfs.length) return toast(t('doc.photo.none'));
+  showPhotos(imgs, [d.name, d.number].filter(Boolean).join(' · '), pdfs);
+});
 on('click', 'docAdd', () => { docs().push({id: uid(), name: t('doc.new'), who: '', expires: '', margin: 0, number: '', notes: '', photo: false}); return commit(); });
 on('click', 'docDel', async el => {
   if (!confirm(t('doc.confirmDel'))) return;
-  S.docs = docs().filter(d => d.id !== el.dataset.id); await delPhoto(photoKey(el.dataset.id));
+  const d = doc(el.dataset.id);
+  S.docs = docs().filter(x => x !== d); await Promise.all([delPhoto(photoKey(d.id)), dropPhotos(d.files || [])]);
   return commit();
 });

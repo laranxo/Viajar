@@ -12,8 +12,9 @@ import {t} from './i18n.js';
 import {migrate, versionOf, STATE_VERSION} from './migrate.js';
 
 export const TYPE = 'xeito-sync';
-/** Lo que no viaja: ajustes del móvil, datos en línea, lo que cada uno tiene elegido en pantalla y el propio registro. */
-const SKIP_TOP = new Set(['live', 'sync', 'active', 'vehicleId', 'journalId']);
+/** Lo que no viaja: ajustes del móvil, datos en línea, lo que cada uno tiene elegido en pantalla, el propio registro y la
+ *  ficha de emergencia (datos médicos de quien lleva el móvil, no del viaje). */
+const SKIP_TOP = new Set(['live', 'sync', 'active', 'vehicleId', 'journalId', 'ice']);
 /** Clave del almacén con los envíos guardados (es de cada perfil). */
 export const SENT = 'sync:sent';
 const SKIP_SETTINGS = new Set(['orsKey', 'mapsUrl', 'offlineZones', 'mapBase', 'mapLayers', 'mapLayersAll', 'charts', 'hiddenTabs', 'autoUpdate', 'autoTrace', 'privacyNoted']);
