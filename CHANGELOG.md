@@ -8,6 +8,12 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.222.0 · 2026-12-18
+- Diario más ágil con viajes largos: enseña los 100 días más recientes y «Ver más» los siguientes, como Gastos. (PR 153)
+- Las pantallas con muchos bloques (Panel, Presupuesto, Escenarios…) calculan la ruta una vez por pintado en vez de una por bloque. (PR 153)
+- El comprobador de conexiones de Ajustes vuelve a probar las alturas de Open-Meteo. (PR 153)
+- El histórico de cambios de datos guarda los 500 últimos (antes crecía sin límite). (PR 153)
+
 ## 2.220.0 · 2026-12-18
 - ⚡ Las versiones nuevas solo descargan lo que cambió: el resto se copia de la que ya tienes (antes, unos 5 MB cada vez, también en itinerancia). (PR 151)
 - «⚡ Optimizar orden» ya no congela la app con muchas paradas: con cientos tarda menos de medio segundo. (PR 151)
