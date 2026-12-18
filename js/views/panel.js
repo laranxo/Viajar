@@ -6,7 +6,7 @@ import {S, scn, cname, journal, place} from '../model.js';
 import {money, entriesOf} from '../journal.js';
 import {compute} from '../calc.js';
 import {kpi, costBars, warnings, cols2} from '../components.js';
-import {drawRoute, loadWorld} from '../mapsvg.js';
+import {routeMap} from '../mapsvg.js';
 import {fmt, sum, $, days, shareText, toast} from '../util.js';
 import {planText} from '../share.js';
 import {on} from '../events.js';
@@ -52,12 +52,5 @@ on('click', 'sharePlan', async () => {
   if (r === 'copied') toast(t('share.copied')); else if (r === 'fail') toast(t('share.fail'));
 });
 
-let observer;
 /** Dibuja la ruta en el mapa esquemático y la redibuja si cambia su tamaño. */
-export async function after() {
-  await loadWorld();
-  const svg = $('#map'); if (!svg) return;
-  const draw = () => { const s = $('#map'); if (s) drawRoute(s, compute(scn())); };
-  draw();
-  observer?.disconnect(); observer = new ResizeObserver(draw); observer.observe(svg);
-}
+export const after = () => routeMap($('#map'), compute(scn()));

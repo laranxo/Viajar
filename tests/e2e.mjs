@@ -78,7 +78,7 @@ const ok = (name, fn) => process.env.ONLY && !process.env.ONLY.split('|').some(x
 
 try {
   await go('panel');
-  const tabs = await page.evaluate(async () => { const n = await import('./js/nav.js'); return [...[...n.SECTIONS, n.HEADER].flatMap(s => s.tabs), ...Object.keys(n.SUB)]; });
+  const tabs = await page.evaluate(async () => { const n = await import('./js/nav.js'); return [...[...n.SECTIONS, n.HEADER].flatMap(s => s.tabs), ...n.SECTIONS.flatMap(s => s.sub || [])]; });
 
   await ok('todas las pantallas se pintan sin errores', async () => {
     for (const t of tabs) { await go(t); assert.ok((await page.textContent('main')).length > 50, t); }
@@ -1013,13 +1013,24 @@ try {
     await page.fill('#cdnNotes', 'Llamar al camping'); await page.dispatchEvent('#cdnNotes', 'change'); await page.waitForTimeout(300);
     await go('panel'); await go('cuaderno');
     assert.equal(await page.inputValue('#cdnNotes'), 'Llamar al camping', 'las notas se guardan con el escenario');
-    await page.evaluate(() => { window.print = () => { window.__printed = [...document.querySelectorAll('#main details')].every(d => d.open); }; });
+    // notas escritas sin salir del cuadro y un bloque plegado por el usuario: las dos cosas salen en el papel
+    await page.fill('#cdnNotes', 'Llamar al camping y al ferri');
+    await keepOpen(false); // las pruebas despliegan solas lo plegado: aquí no
+    await page.click('main .fold-h:has([data-hq="cuaderno.fronteras"]) > .fold-b'); await page.waitForTimeout(200);
+    const folded = await page.locator('main .fold-off').count();
+    await page.evaluate(() => { window.print = () => { window.__printed = {open: [...document.querySelectorAll('#main details')].every(d => d.open), notes: document.querySelector('.cdn-notes-print').textContent}; }; });
     await page.click('[data-act=cdnPrint]');
-    assert.equal(await page.evaluate(() => window.__printed), true, 'todo desplegado antes de imprimir');
+    assert.deepEqual(await page.evaluate(() => window.__printed), {open: true, notes: 'Llamar al camping y al ferri'}, 'todo desplegado y las notas al día antes de imprimir');
     await page.emulateMedia({media: 'print'});
-    const shown = await page.evaluate(() => ({tools: !!document.querySelector('.cdn-tools').offsetParent, notes: !!document.querySelector('.cdn-notes-print').offsetParent, area: !!document.querySelector('#cdnNotes').offsetParent}));
+    const shown = await page.evaluate(() => ({tools: !!document.querySelector('.cdn-tools').offsetParent, notes: !!document.querySelector('.cdn-notes-print').offsetParent, area: !!document.querySelector('#cdnNotes').offsetParent,
+      hidden: [...document.querySelectorAll('main .fold-off')].filter(e => !e.offsetParent).length, kpi: getComputedStyle(document.querySelector('.cdn .kpi b')).color}));
     await page.emulateMedia({media: 'screen'});
-    assert.deepEqual(shown, {tools: false, notes: true, area: false}, 'en papel, sin botones y con las notas como texto');
+    assert.ok(folded > 0, 'el bloque se plegó');
+    assert.deepEqual(shown, {tools: false, notes: true, area: false, hidden: 0, kpi: 'rgb(0, 0, 0)'}, 'en papel: sin botones, notas como texto, lo plegado a la vista y cifras en negro');
+    await page.click('main .fold-h:has([data-hq="cuaderno.fronteras"]) > .fold-b'); await page.waitForTimeout(200);
+    await keepOpen(true);
+    await go('panel'); await go('cuaderno');
+    assert.equal(await page.inputValue('#cdnNotes'), 'Llamar al camping y al ferri', 'guardadas al imprimir');
     await page.fill('#cdnNotes', ''); await page.dispatchEvent('#cdnNotes', 'change'); await page.waitForTimeout(200);
     assert.deepEqual(errors, []);
   });

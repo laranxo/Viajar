@@ -9,7 +9,7 @@ import {hiddenTabs, hiddenNote, hideBlocks} from './menu.js';
 import {initScrollNav} from './scrollnav.js';
 import {foldNotes} from './components.js';
 import {glueHelp} from './helpitems.js';
-import {foldBlocks, initFold} from './fold.js';
+import {foldBlocks, initFold, openForPrint} from './fold.js';
 import {maxify} from './maxi.js';
 import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate, VERSION} from './install.js';
 import {openChangelog} from './changelog.js';
@@ -163,6 +163,8 @@ async function start() {
   window.addEventListener('hashchange', async () => { if (!await linkCode()) render(); }); // #apoyo=código lleva a Ajustes
   window.addEventListener('online', () => updateAll(false, render));
   window.addEventListener('offline', render);
+  // imprimir desde el menú del navegador también: la pantalla se prepara (beforePrint) y se despliega lo plegado
+  window.addEventListener('beforeprint', () => { current?.beforePrint?.(); openForPrint(); });
   labelStackedTables();
   $('#helpBtn').addEventListener('click', () => openHelp(location.hash.slice(1) || 'panel', startTour));
   // «?» de cada bloque: en captura y sin la acción por defecto, para que dentro de un <summary> no pliegue ni despliegue

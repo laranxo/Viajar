@@ -4,19 +4,21 @@
 import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, scn, cname, DB} from '../model.js';
+import {S, scn, cname, DB, save} from '../model.js';
 import {compute} from '../calc.js';
 import {kpi, costBars, warnings, sourcesTable, link} from '../components.js';
-import {fmt, fdate, days, $} from '../util.js';
+import {fmt, fdate, $} from '../util.js';
 import {eur} from '../money.js';
 import {stages} from '../stages.js';
-import {stageKm, stageClimate} from './ruta.js';
+import {stageKm, stageLine} from './ruta.js';
 import {checklist} from '../formalities.js';
-import {docStatus} from '../docs.js';
+import {docStatus, DOC_CLASS} from '../docs.js';
 import {LEVELS} from '../safety.js';
 import {hasEngine} from '../vehicles.js';
-import {drawRoute, loadWorld} from '../mapsvg.js';
-import {on, commit} from '../events.js';
+import {routeMap} from '../mapsvg.js';
+import {datesLine} from '../share.js';
+import {openForPrint} from '../fold.js';
+import {on} from '../events.js';
 
 /** Medidas del vehículo del usuario (nunca las del ejemplo) que importan en fronteras, ferris y pistas. */
 function vehicleLine(V) {
@@ -27,12 +29,10 @@ function vehicleLine(V) {
 
 /** Días del viaje, uno por línea: fecha, km y de dónde a dónde, con la luz del día y el clima normal de ese mes. */
 function stagesList(R) {
-  const stg = stages(R.legs, stageKm(), S.settings.start);
+  const km = stageKm(), stg = stages(R.legs, km, S.settings.start);
   if (!stg.length) return html`<p class="muted">${t('ruta.stages.none')}</p>`;
-  const day = d => fdate(d, 'weekday', 'UTC');
-  return html`<p class="small muted">${t('cdn.stages.note', {km: fmt(stageKm())})}</p>
-  <ol class="dense">${stg.map(s => html`<li><b>${day(s.date)}</b> · ${s.rest ? t('ruta.restDay', {at: s.to}) : html`${s.ferry ? t('ruta.ferryNight') : `${fmt(s.km)} km`} · ${s.from} → ${s.to}${s.ferries ? ' ' + t('ruta.withFerry') : ''}`}
-    ${s.sun?.rise ? html` <span class="small muted">☀ ${s.sun.rise}–${s.sun.set}</span>` : ''}${stageClimate(s)}</li>`)}</ol>`;
+  return html`<p class="small muted">${t('cdn.stages.note', {km: fmt(km)})}</p>
+  <ol class="dense">${stg.map(s => html`<li>${stageLine(s)}</li>`)}</ol>`;
 }
 
 /** Países con sus fechas, días y la peor zona de riesgo según el MAEC (con su fecha y enlace). */
@@ -53,23 +53,23 @@ function borders(R) {
 }
 
 /** Papeles con su caducidad frente a la vuelta del viaje. Sin números de documento: el cuaderno se imprime y se comparte. */
-function papers(R) {
-  const end = R.cal.at(-1)?.to, list = S.docs || [];
+function papers(end) {
+  const list = S.docs || [];
   if (!list.length) return html`<p class="muted">${t('cdn.docs.none')}</p>`;
   return html`<ul class="small">${list.map(d => { const s = docStatus(d, end);
-    return html`<li><b>${d.name}</b>${d.who ? ` (${d.who})` : ''}: ${d.expires ? fdate(d.expires) : '—'} · <span class="${s.st === 'vencido' || s.st === 'viaje' ? 'bad' : ''}">${t(`doc.st.${s.st}`)}</span></li>`; })}</ul>`;
+    return html`<li><b>${d.name}</b>${d.who ? ` (${d.who})` : ''}: ${d.expires ? fdate(d.expires) : '—'} · <span class="${DOC_CLASS[s.st]}">${t(`doc.st.${s.st}`)}</span></li>`; })}</ul>`;
 }
 
 /** Pinta el Cuaderno de ruta del escenario activo. */
 export function view() {
   const sc = scn(); if (!sc) return html`<p>${t('sc.none')}</p>`;
-  const R = compute(sc), V = S.vehicle, start = R.cal[0]?.from, end = R.cal.at(-1)?.to;
+  const R = compute(sc), V = S.vehicle;
   return html`<div class="cdn">
   <div class="btns cdn-tools"><button class="sm pri" data-act="cdnPrint">🖨️ ${t('cdn.print')}</button><button class="sm" data-act="sharePlan">📤 ${t('share.btn')}</button><a class="btn sm" href="#panel">${t('cdn.back')}</a></div>
   <h1>📖 ${sc.name}</h1>
   <h2>${t('cdn.cover')} ${hq('cuaderno.portada')}</h2>
-  <p>${start ? t('share.dates', {from: fdate(start, 'day'), to: fdate(end, 'day'), days: days(R.totalDays)}) : days(R.totalDays)}</p>
-  <p class="small">${vehicleLine(V)}${S.vehicle.example ? html` <span class="bad">${t('cdn.v.example')}</span>` : ''}</p>
+  <p>${datesLine(R)}</p>
+  <p class="small">${vehicleLine(V)}${V.example ? html` <span class="bad">${t('cdn.v.example')}</span>` : ''}</p>
   <div class="kpis">
     ${kpi(eur(R.total), t('panel.total'))}
     ${kpi(eur(R.total / R.occ), t('panel.perPerson', {n: R.occ}))}
@@ -91,28 +91,27 @@ export function view() {
   <h2>${t('panel.money')} ${hq('cuaderno.dinero')}</h2>
   ${costBars(R.cost)}
   <h2>${t('nav.tab.papeles')} ${hq('cuaderno.papeles')}</h2>
-  ${papers(R)}
+  ${papers(R.cal.at(-1)?.to)}
   ${sourcesTable(R, null, 'cuaderno.fuentes')}
   <p class="small muted">${t('app.notice')}</p>
   <p class="small muted">${t('cdn.foot', {app: t('app.name'), date: fdate(new Date(), 'num'), url: globalThis.location ? location.origin + location.pathname : ''})}</p>
   </div>`;
 }
 
-/** Antes de imprimir: abre lo plegado (fuentes por país) para que salga en el papel o el PDF. */
-const openAll = () => document.querySelectorAll('#main details').forEach(d => { d.open = true; }); // i18n: no (selector)
-
-let observer;
-/** Dibuja el mapa de la ruta y prepara la impresión. */
-export async function after() {
-  addEventListener('beforeprint', openAll);
-  await loadWorld();
-  const svg = $('#map'); if (!svg) return;
-  const draw = () => { const s = $('#map'); if (s) drawRoute(s, compute(scn())); };
-  draw();
-  observer?.disconnect(); observer = new ResizeObserver(draw); observer.observe(svg);
+/** Notas escritas y aún sin guardar (se imprime con el foco en el cuadro, sin «change»): se guardan y pasan al texto
+ *  que sale en el papel. Sin repintar: al tocar «Imprimir» con el cuadro enfocado, el botón no cambia bajo el dedo. */
+function syncNotes() {
+  const el = $('#cdnNotes'), sc = scn();
+  if (!el || !sc) return;
+  const v = el.value.trim();
+  $('.cdn-notes-print').textContent = v; // i18n: no (selector)
+  if (v !== (sc.notes || '')) { sc.notes = v; save(); }
 }
-/** Al salir: deja de escuchar la impresión y los cambios de tamaño del mapa. */
-export function leave() { removeEventListener('beforeprint', openAll); observer?.disconnect(); observer = null; }
+/** Antes de imprimir (también desde el menú del navegador, js/main.js): las notas, al día. */
+export const beforePrint = syncNotes;
 
-on('click', 'cdnPrint', () => { openAll(); print(); });
-on('change', 'cdnNotes', el => { scn().notes = el.value.trim(); return commit(); });
+/** Dibuja el mapa de la ruta. */
+export const after = () => routeMap($('#map'), compute(scn()));
+
+on('click', 'cdnPrint', () => { syncNotes(); openForPrint(); print(); });
+on('change', 'cdnNotes', syncNotes);

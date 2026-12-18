@@ -3,10 +3,10 @@
 // Ejecutar: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {fresh, scenario} from './helpers.mjs';
+import {fresh, scenario, els} from './helpers.mjs';
 import {S, scn} from '../js/model.js';
 import {handler} from '../js/events.js';
-import {sectionOf, renderNav, SUB} from '../js/nav.js';
+import {sectionOf, renderNav, SECTIONS} from '../js/nav.js';
 import * as cuaderno from '../js/views/cuaderno.js';
 import * as ayuda from '../js/views/ayuda.js';
 import * as panel from '../js/views/panel.js';
@@ -45,8 +45,11 @@ test('con el vehículo de ejemplo lo avisa; sin fronteras ni papeles lo dice', (
 test('las notas se guardan en el escenario, escapadas, y salen en el texto para imprimir', async () => {
   fresh();
   scenario([['TNM', 'FEZ']], {MA: 3});
-  await handler('change', 'cdnNotes')({value: '  Reserva camping <b>Fez</b>\nTel. 600  '});
+  const print = {textContent: ''};
+  els.set('#cdnNotes', {value: '  Reserva camping <b>Fez</b>\nTel. 600  '}); els.set('.cdn-notes-print', print);
+  await handler('change', 'cdnNotes')(els.get('#cdnNotes'));
   assert.equal(scn().notes, 'Reserva camping <b>Fez</b>\nTel. 600');
+  assert.equal(print.textContent, 'Reserva camping <b>Fez</b>\nTel. 600', 'el texto para imprimir, al día sin repintar (textContent: sin HTML)');
   const v = String(cuaderno.view());
   assert.match(v, /<textarea id="cdnNotes"[^>]*>Reserva camping &lt;b&gt;Fez&lt;\/b&gt;\nTel\. 600<\/textarea>/);
   assert.match(v, /<p class="cdn-notes-print">Reserva camping &lt;b&gt;Fez/);
@@ -65,7 +68,7 @@ test('los papeles salen con caducidad y estado, sin número de documento', () =>
 
 test('es de la sección Ruta sin pestaña propia: se abre desde el Panel y está en la Ayuda completa', () => {
   fresh();
-  assert.equal(SUB.cuaderno, 'ruta');
+  assert.deepEqual(SECTIONS.find(s => s.id === 'ruta').sub, ['cuaderno']);
   assert.equal(sectionOf('cuaderno').id, 'ruta');
   const nav = renderNav('cuaderno', {panel: 1, mapa: 1, ruta: 1, cuaderno: 1});
   assert.doesNotMatch(nav.tabs, /#cuaderno/, 'no ocupa sitio en la línea de pestañas');

@@ -27,6 +27,9 @@ export function docStatus(d, end, now = new Date()) {
   return {st: 'ok', days};
 }
 
+/** Clase de color de cada estado de un documento; su nombre, en locales/ (doc.st.*). Papeles y Cuaderno de ruta. */
+export const DOC_CLASS = {vencido: 'bad', viaje: 'bad', pronto: 'warn', ok: 'ok', sinfecha: 'mut'};
+
 /** Avisos para el panel con la fecha de vuelta del escenario. */
 export function docWarnings(docs, end, now = new Date()) {
   const w = [];
