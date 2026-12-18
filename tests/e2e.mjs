@@ -405,6 +405,11 @@ try {
     const txt = (await page.textContent('.drive')).replace(/\s+/g, ' ');
     assert.match(txt, /Siguiente parada/); assert.match(txt, /Autonomía/); assert.match(txt, /Próxima gasolinera/); // i18n: no
     assert.match(txt, /Pantalla siempre encendida/, 'pidió la pantalla encendida'); // i18n: no
+    // los datos recomendados, de serie: llegada y luz, litros, frontera, puerto, velocidad, límites y emergencias
+    assert.match(txt, /Llegada a /); assert.match(txt, /Luz que queda|De noche/); assert.match(txt, /Litros que quedan/); assert.match(txt, /Última gasolinera con margen/); // i18n: no
+    assert.match(txt, /Próxima frontera/); assert.match(txt, /Velocidad \(GPS\)/); assert.match(txt, /Límites en /); // i18n: no
+    assert.match(await page.getAttribute('.drive a.sos', 'href'), /^tel:\d{2,4}$/, 'botón de emergencias del país'); // i18n: no
+    assert.equal(await page.$('[data-act=driveShare]'), null, 'enviar posición: opcional, apagado de serie'); // i18n: no
     assert.deepEqual(await page.evaluate(() => globalThis.__wake), ['screen']);
     assert.ok(await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.drive b')).fontSize) >= 28), 'letra grande'); // i18n: no
     // avanzar de tramo sin salir del modo
@@ -430,6 +435,36 @@ try {
     await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
     assert.match(await page.textContent('.drive-top'), /no deja mantener la pantalla encendida/); // i18n: no
     await page.click('[data-act=driveOff]'); await page.waitForSelector('.drive', {state: 'detached'});
+  });
+
+  await ok('modo conducción a medida: en Ajustes se eligen los datos y su orden; ⚙ lleva allí; el GPS pinta la velocidad', async () => {
+    await go('enruta');
+    // GPS de pega: una lectura a 72 km/h rumbo este a 650 m
+    await page.evaluate(() => { globalThis.__gps = 0; Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+      watchPosition: ok => { globalThis.__gps++; setTimeout(() => ok({timestamp: Date.now(), coords: {latitude: 40.4, longitude: -3.7, speed: 20, heading: 90, altitude: 650, accuracy: 5}}), 50); return 7; },
+      clearWatch: () => { globalThis.__gps = -1; }, getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+    await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    await page.waitForFunction(() => /72/.test(document.getElementById('drv-spd')?.textContent || ''));
+    assert.match(await page.textContent('#drv-gps'), /650/);
+    await page.click('.drive-top [data-act=driveSet]');
+    await page.waitForSelector('#conduccion');
+    assert.equal(await page.evaluate(() => document.documentElement.classList.contains('drive-on')), false, 'al ir a Ajustes sale del modo');
+    assert.equal(await page.evaluate(() => globalThis.__gps), -1, 'y deja de escuchar el GPS'); // i18n: no
+    // quita la velocidad, enciende «Enviar mi posición» y sube emergencias al principio
+    await page.uncheck('[data-ch=driveItem][data-id=speed]');
+    await page.check('[data-ch=driveItem][data-id=share]');
+    for (let k = 8; k > 0; k--) { // repinta tras cada clic: se espera a que suba antes del siguiente
+      await page.click('[data-act=driveMove][data-id=sos][data-d="-1"]');
+      await page.waitForFunction(n => [...document.querySelectorAll('.drive-set li')].findIndex(li => li.querySelector('[data-id=sos]')) === n, k - 1);
+    }
+    assert.ok(await page.isDisabled('[data-act=driveMove][data-id=sos][data-d="-1"]'), 'ya es el primero');
+    await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    assert.equal(await page.$('#drv-spd'), null, 'sin velocidad');
+    assert.ok(await page.$('.drive [data-act=driveShare]'), 'con «Enviar mi posición»'); // i18n: no
+    assert.ok(await page.evaluate(() => document.querySelector('.drive-top').nextElementSibling.classList.contains('drive-sos')), 'emergencias, lo primero');
+    await page.click('[data-act=driveOff]');
+    await go('ajustes'); await page.click('[data-act=driveReset]');
+    await page.waitForFunction(() => document.querySelector('[data-ch=driveItem][data-id=speed]')?.checked);
   });
 
   await ok('modo guantes: en Ajustes, botones y casillas de al menos 48 px en todas partes; se mantiene al recargar (C-10)', async () => {

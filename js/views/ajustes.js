@@ -24,6 +24,7 @@ import {THEMES, getTheme, setTheme, getGloves, setGloves} from '../theme.js';
 import {MAPS_URL, RELIEF_URL} from '../basemap.js';
 import {catsSection} from '../catsui.js';
 import {menuCard} from '../menu.js';
+import {driveCard} from '../driveui.js';
 import {openChangelog} from '../changelog.js';
 import {colorsSeg, supportCard, thanksLine, allowAdd} from '../apoyoui.js';
 import {adminCard} from '../adminui.js';
@@ -62,6 +63,7 @@ export function view() {
     <p class="small muted">${t('set.glovesWhat')}</p>
   </div>
   ${menuCard()}
+  ${driveCard()}
   <h2>${t('set.calc')} ${hq('ajustes.calculos')}</h2>
   <div class="card row">
     ${field('fxMode', t('set.fx'), st.fxMode, 'select', [['oficial', t('set.fxOfficial')], ['paralelo', t('set.fxParallel')]], 'data-s="fxMode" data-ch="setting"')}
