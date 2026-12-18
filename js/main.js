@@ -1,5 +1,6 @@
 // Arranque, navegación por pestañas (#hash) y despacho de eventos.
-import {S, DB, loadState, loadDB, save, ensureScenario} from './model.js';
+import {S, DB, loadState, loadDB, save, ensureScenario, stopSaving} from './model.js';
+import {claimWindow} from './onewin.js';
 import {loadProfiles} from './profiles.js';
 import {updateAll} from './online.js';
 import {setRenderer, handler, render, commit} from './events.js';
@@ -134,6 +135,7 @@ function labelStackedTables() {
  * empezar vacía y guardar encima. «Reintentar» vuelve a abrirla; casi siempre basta.
  */
 function readFailScreen(err) {
+  window.xoStarted = true; // el vigilante de index.html no tiene que decir nada: esto ya lo explica
   logError(err, 'leer', false); // i18n: no (dónde, para el registro)
   const m = $('#main');
   m.replaceChildren();
@@ -143,13 +145,24 @@ function readFailScreen(err) {
   m.append(p, b);
 }
 
+/** La app se ha abierto en otra ventana: esta deja de guardar y lo tapa todo con el aviso y «Usar aquí». */
+function otherWindowScreen() {
+  stopSaving();
+  const d = document.createElement('div'), p = document.createElement('p'), b = document.createElement('button');
+  d.id = 'otherWin'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-modal', 'true');
+  p.textContent = t('app.otherWindow');
+  b.className = 'pri'; b.textContent = t('app.useHere'); b.onclick = () => location.reload();
+  d.append(p, b); document.body.append(d); b.focus();
+}
+
 async function start() {
+  await claimWindow(otherWindowScreen); // antes de leer: la ventana que ya estaba abierta deja de guardar
   await startLang();
   try { await Promise.all([loadState(), loadProfiles()]); } catch (e) { translateDom(); return readFailScreen(e); }
   translateDom(); // lo fijo de index.html (en español ya viene escrito: así se ve bien antes de cargar)
   persist(); // que Android no borre el diario si el móvil se queda sin espacio
   await loadDB(false);
-  if (!DB) { $('#main').textContent = t('app.noDb'); return; }
+  if (!DB) { window.xoStarted = true; $('#main').textContent = t('app.noDb'); return; }
   if (ensureScenario()) await save();
   setRenderer(draw);
   const main = $('#main');
@@ -194,6 +207,7 @@ async function start() {
   });
   if (await initApoyo()) applyTheme(); // el código de apoyo guardado, comprobado en el móvil (sin conexión)
   if (!await linkCode()) render();
+  window.xoStarted = true; // ya se ve la app: el vigilante de arranque de index.html no salta
   if (navigator.onLine) updateAll(false, render);
   initStats(); // contador anónimo (js/stats.js): como mucho un aviso por día, semana y mes
 }

@@ -22,6 +22,7 @@ aquí** en su grupo.
 | `js/panel.js` | Ventana sobre la pantalla (`#helpPanel`) que usan la ayuda y las sugerencias. |
 | `js/install.js` | Registro del *service worker*, botón «Instalar», `VERSION` y actualización con pregunta. |
 | `js/errors.js` | Errores visibles en pantalla y registro local para diagnosticar sin consola. |
+| `js/onewin.js` | Una sola ventana guarda a la vez (candados Web Locks; si no hay, BroadcastChannel): al abrir la app en otra ventana o pestaña, las demás dejan de guardar y ofrecen «Usar aquí». |
 | `js/theme.js` | Modo claro u oscuro y gama de colores (`data-tema`, `data-modo`, `data-colores` en `<html>`). |
 | `js/twofinger.js` | Mapas dentro de una página que se desplaza: un dedo mueve la página, dos el mapa. |
 

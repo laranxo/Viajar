@@ -12,7 +12,7 @@
 // no vale. Para cambiar de móvil, el autor crea otro código para el nuevo y anula el viejo en data/pro.json, que la app
 // lee al abrir con conexión (sin conexión sigue con lo último que leyó).
 // La interfaz está en js/apoyoui.js; los códigos se crean en la propia app (modo autor) o con tools/apoyo.mjs.
-import {today} from './util.js';
+import {today, sleep} from './util.js';
 import {html} from './html.js';
 import {t} from './i18n.js';
 
@@ -184,7 +184,8 @@ export async function initApoyo() {
   put(OLD_FOOT, '');
   let changed = false;
   put('xo.apoyo.anulados', ''); // i18n: no (clave antigua, de antes de data/pro.json con más campos)
-  await loadRemote();
+  // con la red muy lenta no se espera más de 3 s: vale lo de la última vez y la descarga queda para la próxima
+  await Promise.race([loadRemote(), sleep(3000)]);
   if (code) { // un código caducado se queda (sale «Vale hasta»); uno falso, de otro móvil o anulado se quita
     const p = await verifyCode(code), why = p ? problem(code, p) : 'bad';
     if (why && why !== 'expired') { code = ''; put(KEY.code, ''); changed = true; }
