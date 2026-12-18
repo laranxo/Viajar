@@ -9,7 +9,8 @@ import {osmMeters} from './sites.js';
 import {hasEngine, isAwd, isTruck, HGV_KG} from './vehicles.js';
 
 /** Etiquetas de OpenStreetMap que se miran. */
-export const LIMIT_KEYS = ['maxheight', 'maxheight:physical', 'maxwidth', 'maxwidth:physical', 'maxlength', 'maxweight', 'maxweightrating', 'maxweight:hgv', 'maxaxleload', 'hgv', 'motor_vehicle', 'vehicle', 'access', '4wd_only']; // i18n: no (etiquetas de OSM)
+export const LIMIT_KEYS = ['maxheight', 'maxheight:physical', 'maxwidth', 'maxwidth:physical', 'maxlength', // i18n: no (etiquetas de OSM)
+  'maxweight', 'maxweightrating', 'maxweight:hgv', 'maxaxleload', 'hgv', 'motor_vehicle', 'vehicle', 'access', '4wd_only']; // i18n: no
 /** Formato de lo guardado: si sube, se descarga otra vez. */
 export const LIMITS_FORMAT = 2; // 2: con peso para camiones, por eje y access (B-10)
 /** Nodos por consulta: una consulta por tramo, partida si el tramo es muy largo. */

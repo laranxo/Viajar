@@ -213,7 +213,8 @@ async function runUpdate(manual, done) {
   S.live.lastUpdate = new Date().toISOString();
   fitAll(); // con los km reales, las rutas base sin tocar vuelven a cuadrar sus días
   await save();
-  const parts = [t('upd.fx', {n: nf}), t('upd.legs', {n: nl}), nfp && t('upd.fuel', {n: nfp}), nsi && t('upd.sites', {n: nsi}), nex && t('upd.exp', {n: nex}), nt && t('upd.track', {n: nt}), stop && t('ruta.quota', {error: stop})];
+  const parts = [t('upd.fx', {n: nf}), t('upd.legs', {n: nl}), nfp && t('upd.fuel', {n: nfp}), nsi && t('upd.sites', {n: nsi}),
+    nex && t('upd.exp', {n: nex}), nt && t('upd.track', {n: nt}), stop && t('ruta.quota', {error: stop})];
   toast(t('upd.done', {list: parts.filter(Boolean).join(', ')}));
   done?.();
 }
