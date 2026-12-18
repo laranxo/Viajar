@@ -13,6 +13,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Recordatorios en el calendario del móvil: en Calendario, «📅 Recordatorios al calendario del móvil» crea un archivo con la caducidad de tus papeles, el último día de visado e importación del vehículo por país, la hora límite del plan de regreso y el mantenimiento con fecha, cada uno con su alarma. Suenan aunque la app esté cerrada y sin conexión. (PR 148)
 - Mapas: si una descarga se corta (sin cobertura o con el móvil bloqueado), lo bajado se guarda y «Seguir descarga» continúa por donde iba; «Descartar lo bajado» la borra. (PR 148)
 
+## 2.216.0 · 2026-12-18
+- Diario con fotos: en Hoy › El día puedes añadir de 1 a 6 fotos de cada día y escribir un texto largo. Se guardan en el móvil, van en la copia «con fotos» y debajo ves cuánto ocupa la app. (PR 147)
+- Al abrir, la app borra las fotos de días que ya no existen (por ejemplo, borrados en otro móvil y llegados al sincronizar), para que no ocupen sitio. (PR 147)
+
 ## 2.215.0 · 2026-12-18
 - «¿Listo para desconectar?» en En ruta: antes de un tramo sin cobertura, una lista que se comprueba sola con lo que necesitas guardado para tu ruta (mapa detallado, relieve y mapa ligero, sitios, restricciones, tiempo, cambio de moneda, copia, plan de regreso y papeles con foto) y «Descargar lo que falta» para bajarlo de una vez. (PR 146)
 - Mapas sin conexión: «Descargar las de mi ruta» incluye también los países de paso (por ejemplo Francia camino de los Balcanes). (PR 146)

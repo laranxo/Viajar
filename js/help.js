@@ -36,6 +36,7 @@ export const HELP = {
   ajustes: screen('ajustes', 'datos'),
   foro: screen('foro'),
   cuaderno: screen('cuaderno'),
+  libro: screen('libro'),
   guia: null,
   ayuda: null
 };

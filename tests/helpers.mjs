@@ -7,7 +7,7 @@ export const els = new Map();
 export const toasts = [];
 const toastEl = {style: {}, set textContent(t) { toasts.push(t); }, get textContent() { return toasts.at(-1) || ''; }};
 const mem = new Map();
-globalThis.localStorage ??= {getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k)};
+globalThis.localStorage ??= {getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k), key: i => [...mem.keys()][i] ?? null, get length() { return mem.size; }};
 globalThis.matchMedia ??= () => ({matches: false, addEventListener() {}, removeEventListener() {}});
 globalThis.document ??= {querySelector: s => s === '#toast' ? toastEl : els.get(s) || null, getElementById: id => els.get('#' + id) || null, documentElement: {dataset: {}}};
 

@@ -6,6 +6,7 @@
 // Sin IndexedDB (respaldo en localStorage, que solo guarda texto) siguen en base64.
 import * as store from './store.js';
 import {t} from './i18n.js';
+import {uid} from './util.js';
 
 const MAX_PX = 1280, QUALITY = 0.7;
 const key = id => 'img:' + id;
@@ -59,8 +60,32 @@ export const delPhoto = id => store.del(key(id));
 
 /** Id de la foto de un documento de Papeles (los de los apuntes usan el id del apunte). */
 export const docPhotoId = id => 'doc_' + id;
-/** Apuntes y documentos de un estado que pueden tener foto, con el id de su foto. */
-export const photoItems = st => [...(st.expenses || []), ...(st.docs || []).map(d => ({...d, id: docPhotoId(d.id)}))].filter(x => x.photo);
+/** Fotos por día del diario (D-06): de 1 a 6, reducidas como las de los tickets. Las de más de 2 son de Pro (LIMITS). */
+export const DAY_MAX = 6;
+/** Principio del id de las fotos de los días (los ids de apuntes y documentos no empiezan así). */
+export const DAY_PREFIX = 'dia_'; // i18n: no (prefijo de id)
+/** Id nuevo para una foto del día: va en la lista photos del día. */
+export const dayPhotoId = () => DAY_PREFIX + uid();
+/** Clave del almacén de una foto (img:<id>) y su id al revés. */
+export const photoKey = key;
+/** Ids de las fotos de una lista de días del diario. */
+export const dayPhotoIds = days => (days || []).flatMap(d => Array.isArray(d.photos) ? d.photos.filter(x => typeof x === 'string') : []);
+/** Apuntes, documentos y fotos de los días de un estado que tienen foto, con el id de su foto (copias y perfiles). */
+export const photoItems = st => [...(st.expenses || []), ...(st.docs || []).map(d => ({...d, id: docPhotoId(d.id)}))].filter(x => x.photo)
+  .concat(dayPhotoIds(st.days).map(id => ({id, photo: true})));
+
+/** Tipos de imagen que se muestran o se meten en el libro: una copia manipulada podría traer otro tipo en su data URL. */
+export const isImage = b => /^image\/(jpeg|png|webp)$/.test(b?.type || '');
+let urls = [];
+/** Pone su foto en cada <img data-ph="id"> de root (miniaturas de Hoy, Libro del viaje) y libera las de la vez anterior. */
+export async function fillPhotos(root = document) {
+  urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
+  await Promise.all([...root.querySelectorAll('img[data-ph]')].map(async img => { // i18n: no (selector)
+    const b = await getPhoto(img.dataset.ph).catch(() => null);
+    if (!isImage(b) || !img.isConnected) return img.classList.add('ph-none');
+    const u = URL.createObjectURL(b); urls.push(u); img.src = u;
+  }));
+}
 
 /**
  * Las fotos para la copia, cada una en su propio trozo de archivo («"id":"data:…"», Blob): la copia se arma por
