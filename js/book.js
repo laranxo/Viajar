@@ -36,7 +36,7 @@ function chapter(c) {
   return html`<article class="lb-day"><h3>${fdate(c.date, 'day')}${d?.country ? html` <span class="small muted">· ${cname(d.country)}</span>` : ''}</h3>
     ${where(d) || bits.length ? html`<p class="small">${[where(d) && `🌙 ${where(d)}`, ...bits].filter(Boolean).join(' · ')}</p>` : ''}
     ${d?.notes ? html`<p class="lb-note">${d.notes}</p>` : ''}
-    ${d?.photos?.length ? html`<div class="lb-ph">${d.photos.map(id => html`<img data-ph="${id}" alt="${t('lb.photoOf', {date: fdate(c.date, 'num')})}" loading="lazy">`)}</div>` : ''}
+    ${d?.photos?.length ? html`<div class="lb-ph">${d.photos.map(id => html`<img data-ph="${id}" alt="${t('lb.photoOf', {date: fdate(c.date, 'num')})}">`)}</div>` : ''}
   </article>`;
 }
 

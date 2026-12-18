@@ -69,8 +69,6 @@ export const dayPhotoIds = days => (days || []).flatMap(d => Array.isArray(d.pho
 /** Apuntes, documentos y fotos de los días de un estado que tienen foto, con el id de su foto (copias y perfiles). */
 export const photoItems = st => [...(st.expenses || []), ...(st.docs || []).map(d => ({...d, id: docPhotoId(d.id)}))].filter(x => x.photo)
   .concat(dayPhotoIds(st.days).map(id => ({id, photo: true})));
-/** Borra las fotos de unos días (al borrar el día o su diario). Lo que falle se queda: solo ocupa sitio. */
-export const delDayPhotos = days => Promise.all(dayPhotoIds(days).map(id => delPhoto(id).catch(() => {})));
 
 /** Tipos de imagen que se muestran o se meten en el libro: una copia manipulada podría traer otro tipo en su data URL. */
 export const isImage = b => /^image\/(jpeg|png|webp)$/.test(b?.type || '');

@@ -12,7 +12,8 @@ import {compute} from '../calc.js';
 import {addExpense, payerFields, payerOf} from './gastos.js';
 import {peopleOf} from '../split.js';
 import {calcCard} from '../fxcalc.js';
-import {compress, putPhoto, getPhoto, delPhoto, showPhoto, fillPhotos, dayPhotoId, DAY_MAX} from '../photos.js';
+import {compress, putPhoto, getPhoto, showPhoto, fillPhotos, dayPhotoId, DAY_MAX} from '../photos.js';
+import {dropPhotos} from '../profiles.js';
 import {space} from '../store.js';
 import {canAdd} from '../apoyo.js';
 import {allowAdd} from '../apoyoui.js';
@@ -149,14 +150,13 @@ export async function after() {
   el.classList.toggle('bad', pct >= 80 || sp.free < 200 * 1048576);
 }
 
-/** Día del diario que se está apuntando; lo crea (solo con su país) si aún no existe. */
-const theDay = () => saveDay(S.days, {journal: journal().id, date, country: $('#h_c').value});
+// al añadir o quitar una foto se repinta Hoy: antes, lo escrito en «El día» (texto, noche…) pasa al día para no perderlo
 const dayPhotoOf = id => S.days.find(d => d.photos?.includes(id));
 
 on('change', 'dayPhoto', async el => {
   const files = [...el.files]; el.value = '';
   if (!files.length) return;
-  const d = theDay(), ids = d.photos ||= [];
+  const d = formDay(), ids = d.photos ||= [];
   let n = 0;
   for (const f of files) {
     if (ids.length >= DAY_MAX || !allowAdd('fotos', ids.length)) break;
@@ -171,8 +171,9 @@ on('click', 'dayPhotoSee', async el => { const p = await getPhoto(el.dataset.id)
 on('click', 'dayPhotoDel', async el => {
   const d = dayPhotoOf(el.dataset.id);
   if (!d || !confirm(t('hoy.photo.confirmDel'))) return;
+  if ($('#hf')) formDay(); // i18n: no (selector)
   d.photos = d.photos.filter(x => x !== el.dataset.id);
-  await delPhoto(el.dataset.id).catch(() => {});
+  await dropPhotos([el.dataset.id]);
   return commit();
 });
 on('change', 'hoyDate', el => { date = el.value || today(); spot = null; render(); });
@@ -203,14 +204,19 @@ on('click', 'hoySpot', async el => {
   if (!spot) toast(t('hoy.locFail'));
   render();
 });
+/** Pasa al día lo que hay en el formulario de «El día» (lo crea si no existe) y lo devuelve. */
+function formDay() {
+  const d = saveDay(S.days, {journal: journal().id, date, odo: +$('#h_odo').value || null, country: $('#h_c').value,
+    place: {name: $('#h_name').value.trim(), kind: $('#h_kind').value, ...(spot || {})}});
+  d.notes = $('#h_n').value.trim().slice(0, NOTE_MAX); // el cuadro manda: también se puede dejar vacío
+  spot = null;
+  return d;
+}
 /** Guarda «El día» con lo que hay en el formulario. Devuelve el cuentakilómetros puesto (o null). */
 function storeDay() {
   const odo = +$('#h_odo').value || null;
-  const d = saveDay(S.days, {journal: journal().id, date, odo, country: $('#h_c').value,
-    place: {name: $('#h_name').value.trim(), kind: $('#h_kind').value, ...(spot || {})}});
-  d.notes = $('#h_n').value.trim().slice(0, NOTE_MAX); // el cuadro manda: también se puede dejar vacío
+  formDay();
   bumpOdo(odo, date);
-  spot = null;
   return odo;
 }
 on('submit', 'hoyDay', () => {

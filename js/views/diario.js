@@ -8,7 +8,8 @@ import {kpi, options, chart, actionBar} from '../components.js';
 import {openDay} from './hoy.js';
 import {on, commit, render} from '../events.js';
 import {allowPro} from '../apoyoui.js';
-import {delDayPhotos} from '../photos.js';
+import {dayPhotoIds} from '../photos.js';
+import {dropPhotos} from '../profiles.js';
 import {screenOn} from '../nav.js';
 import {$, fmt, fdate, today, uid, toast, download, geoUrl, shareFile} from '../util.js';
 import {eur} from '../money.js';
@@ -129,7 +130,7 @@ on('click', 'jDel', () => {
   const J = journal(), n = entriesOf(J.id).length + daysOf(J.id).length;
   if (!confirm(t('j.confirmDel', {name: jName(J), n}))) return;
   S.expenses = S.expenses.filter(e => e.journal !== J.id);
-  delDayPhotos(daysOf(J.id));
+  dropPhotos(dayPhotoIds(daysOf(J.id)));
   S.days = S.days.filter(d => d.journal !== J.id);
   S.journals = S.journals.filter(j => j !== J); S.journalId = S.journals[0].id;
   return commit();
@@ -141,7 +142,7 @@ on('click', 'dayEdit', el => openDay(el.dataset.date));
 on('click', 'dayDel', el => {
   const d = S.days.find(x => x.id === el.dataset.id);
   if (!d || !confirm(d.photos?.length ? t('j.confirmDelDayPh', {n: d.photos.length}) : t('j.confirmDelDay'))) return;
-  delDayPhotos([d]);
+  dropPhotos(dayPhotoIds([d]));
   S.days = S.days.filter(x => x !== d);
   return commit();
 });

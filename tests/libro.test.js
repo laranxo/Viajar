@@ -94,7 +94,7 @@ test('el libro: portada con cifras, países, días con noche, km, gasto, texto y
     assert.match(v, /<td>Marruecos<\/td><td class="n">2<\/td><td class="n">250<\/td>/);
     assert.match(v, /🌙 Camping · Camping &lt;Atlas&gt; · cuentakilómetros 100\.000/, 'noche escapada y cuentakilómetros');
     assert.match(v, /<p class="lb-note">Llegada a Tánger\.\nCena en el puerto\.<\/p>/);
-    assert.match(v, /<img data-ph="dia_a" alt="Foto del 10\/1\/2027" loading="lazy">/);
+    assert.match(v, /<img data-ph="dia_a" alt="Foto del 10\/1\/2027">/, 'sin carga diferida: al imprimir salen todas');
     assert.match(v, /250 km · cuentakilómetros 100\.250 · 40/, 'segundo día: km, cuentakilómetros y gasto');
     for (const k of ['portada', 'mapa', 'paises', 'dias', 'archivo']) assert.match(v, new RegExp(`data-hq="libro\\.${k}"`), `«?» de ${k}`);
     assert.match(v, /data-act="lbPrint"/);
@@ -150,6 +150,16 @@ test('fotos del día: van en la copia y en los perfiles; no viajan al enviar el 
   fresh();
   mergeJournal({...pkg, days: pkg.days.map(d => ({...d, photos: ['x']}))});
   assert.ok(S.days.every(d => d.photos.length === 0), 'lo recibido no trae fotos colgando');
+  // sincronizar con otro móvil: los ids no viajan y se conservan los de aquí
+  const {pack, mergeSync} = await import('../js/sync.js');
+  const st = structuredClone(S);
+  st.days = [{id: 'd9', journal: J.id, date: '2027-01-12', photos: ['dia_z']}];
+  const sent = pack(st).pkg;
+  assert.ok(sent.data.days.every(d => !('photos' in d)), 'el envío no lleva ids de fotos');
+  const other = {...sent, from: 'otro', data: {...sent.data, days: [{id: 'd9', journal: J.id, date: '2027-01-12', photos: ['ajena'], notes: 'del otro'}]}};
+  const mine = structuredClone(S); mine.days = [{id: 'd9', journal: J.id, date: '2027-01-12', photos: ['dia_z'], notes: ''}];
+  const got = mergeSync(mine, other).state.days.find(d => d.id === 'd9');
+  assert.deepEqual(got.photos, ['dia_z'], 'las fotos de este móvil se quedan; las del otro no llegan');
   const o = safeIds({days: [{photos: ['a"><img src=x onerror=1>']}]});
   assert.doesNotMatch(o.days[0].photos[0], /[<>"]/, 'ids de fotos sin caracteres de HTML');
 });

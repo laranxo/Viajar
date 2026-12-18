@@ -98,15 +98,26 @@ export async function rename(name) {
  * Las fotos que también use otro perfil (por ejemplo, la misma copia restaurada en dos) no se borran.
  */
 export async function removeActive(current) {
-  const rest = profiles().list.filter(p => p.id !== R.active);
-  const others = await Promise.all(rest.map(p => store.get(stash('state', p.id))));
-  const shared = new Set(others.flatMap(s => s ? photoItems(s).map(x => x.id) : []));
+  const rest = profiles().list.filter(p => p.id !== R.active), shared = await othersPhotos(rest);
   let next = {};
   if (rest.length) next = await move(rest[0].id, current, {keep: false, list: rest}) || {};
   else { const reg = firstOnly(); await store.batch([...KEYS.map(k => [k, undefined]), [REG, reg]]); R = reg; }
   // las fotos, cuando el borrado del perfil ya está guardado: si fallara antes, no se pierden
   for (const x of photoItems(current)) if (!shared.has(x.id)) await delPhoto(x.id);
   return keepDevice(current, next);
+}
+
+/** Ids de las fotos que usan los otros perfiles de este móvil (rest: los perfiles que no son el activo). */
+async function othersPhotos(rest = profiles().list.filter(p => p.id !== R.active)) {
+  const others = await Promise.all(rest.map(p => store.get(stash('state', p.id))));
+  return new Set(others.flatMap(s => s ? photoItems(s).map(x => x.id) : []));
+}
+/** Borra unas fotos (las de un día o un diario que se borra) salvo las que use otro perfil. Lo que falle se queda:
+ *  solo ocupa sitio. */
+export async function dropPhotos(ids) {
+  if (!ids.length) return;
+  const shared = await othersPhotos().catch(() => null);
+  if (shared) for (const id of ids) if (!shared.has(id)) await delPhoto(id).catch(() => {});
 }
 
 /** Apuntes y días de un estado, para el aviso de borrar. */

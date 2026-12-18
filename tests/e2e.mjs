@@ -267,7 +267,7 @@ try {
     for (const t of tabs) {
       await go(t);
       const n = await page.locator('main .hq').count();
-      assert.ok(n > 0 || t === 'foro', `${t} sin «?»`); // el Foro sin dirección no pinta bloques
+      assert.ok(n > 0 || ['foro', 'libro'].includes(t), `${t} sin «?»`); // el Foro sin dirección no pinta bloques; el Libro sin Pro solo dice de quién es
       // los «?» se ven (también dentro de las notas plegadas) y no desbordan la pantalla
       const bad = await page.$$eval('main .hq', b => b.filter(x => x.closest('details:not([open])') ? false : !x.getClientRects().length || x.getBoundingClientRect().right > innerWidth + 1).map(x => x.dataset.hq));
       assert.deepEqual(bad, [], t);
@@ -1106,13 +1106,14 @@ try {
       const u = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer()); let s = ''; u.forEach(b => { s += String.fromCharCode(b); }); return btoa(s);
     }, [color, w, h]), 'base64');
     await go('hoy');
-    await page.fill('#h_n', 'Primer día\nCena en el puerto'); await page.fill('#h_name', 'Camping Libro'); await page.click('#hf button.pri'); await page.waitForTimeout(300);
+    await page.fill('#h_name', 'Camping Libro'); await page.click('#hf button.pri'); await page.waitForTimeout(300);
+    await page.fill('#h_n', 'Primer día\nCena en el puerto'); // sin guardar: al añadir las fotos no se pierde
     await page.setInputFiles('#h_photo', [{name: 'a.png', mimeType: 'image/png', buffer: await shot('#c4621d', 2000, 1500)}, {name: 'b.png', mimeType: 'image/png', buffer: await shot('#0e7c86', 800, 600)}]);
     await page.waitForFunction(() => document.querySelectorAll('#hf img[data-ph]').length === 2 && [...document.querySelectorAll('#hf img[data-ph]')].every(i => i.complete && i.naturalWidth > 0), null, {timeout: 8000});
     assert.match(await page.textContent('main'), /Fotos del día \(2 de 6\)/);
     assert.equal(await page.$eval('#hf img[data-ph]', i => i.naturalWidth), 1280, 'reducida como las de los tickets');
     await page.waitForFunction(() => /MB/.test(document.querySelector('#h_space')?.textContent || ''), null, {timeout: 5000});
-    assert.equal(await page.inputValue('#h_n'), 'Primer día\nCena en el puerto', 'texto largo de varias líneas');
+    assert.equal(await page.inputValue('#h_n'), 'Primer día\nCena en el puerto', 'texto largo de varias líneas, guardado al añadir las fotos');
     await page.click('[data-act=dayPhotoSee]'); await page.waitForSelector('.photo-view img');
     await page.click('.photo-view');
     // el libro, desde Diario
