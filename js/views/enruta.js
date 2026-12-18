@@ -16,7 +16,7 @@ import {routeAhead} from '../geo.js';
 import {reliefAhead} from '../relief.js';
 import {eur} from '../money.js';
 import {hasEngine} from '../vehicles.js';
-import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow} from '../trip.js';
+import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow, litersBetween} from '../trip.js';
 import {sitesAhead, SITE_CATS} from '../sites.js';
 import {sitesOnRoute, siteFilters, siteRow, siteCats, siteKm, allSites, favAlerts} from '../sitesui.js';
 import {updateMeteo, updateWind, updateAlerts} from '../online.js';
@@ -63,8 +63,10 @@ export function view() {
   const R = compute(scn()), V = S.vehicle, P = saved();
   if (!R.legs.length) return html`<h1>${t('nav.tab.enruta')}</h1><p class="muted">${t('er.noLegs')}</p>`;
   const W = where(R, P), i = W.i, usable = R.cap - (+V.reserve || 0), rate = R.kmTotal ? R.litersTotal / R.kmTotal : 0;
-  const real = fuelNow({fuel: P.fuel, odo: P.fuelOdo}, entriesOf(journal().id).filter(e => e.cat === FUEL_CAT), W.now, rate, R.cap);
-  const plan = Math.max(0, (i ? R.legs[i - 1].fuelEnd : R.fuel0) - (W.km - kmBefore(R.legs, i)) * rate);
+  // lo gastado, con el consumo de cada tramo recorrido (terreno y relieve), no con el medio del viaje (B-01)
+  const spent = d => litersBetween(R.legs, W.km - d, W.km, rate);
+  const real = fuelNow({fuel: P.fuel, odo: P.fuelOdo}, entriesOf(journal().id).filter(e => e.cat === FUEL_CAT), W.now, spent, R.cap);
+  const plan = Math.max(0, (i ? R.legs[i - 1].fuelEnd : R.fuel0) - litersBetween(R.legs, kmBefore(R.legs, i), W.km, rate));
   const fuel = real ? real.liters : plan;
   const due = V.maint?.tasks?.length && V.maint.odo != null ? tripDue(V.maint, R.legs, S.settings.start, R.cal.at(-1)?.to) : [];
   const T = tripNow(R, i, fuel, usable, checklist(R.legs), due, W.km), L = T.leg;

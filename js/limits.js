@@ -50,21 +50,32 @@ export function parseLimits(json, routeIds) {
 }
 
 const NO_MOTOR = ['no', 'private', 'agricultural', 'forestry', 'agricultural;forestry']; // i18n: no (valores de OSM)
+/** Margen en metros por debajo del cual un gálibo, un ancho o un largo se avisa como «justo» (B-04). */
+export const TIGHT_M = 0.10;
 /**
- * Lo que no vale para este vehículo en una vía: [{kind, limit, mine, lvl}] (lvl 2: no pasas; 1: ojo).
+ * Lo que no vale para este vehículo en una vía: [{kind, limit, mine, lvl, tight?, load?}] (lvl 2: no pasas; 1: ojo).
  * kind: height, width, length, weight (limit y mine en m o kg), hgv, motor, 4wd.
+ * Medidas: por debajo de lo tuyo, no pasas; igual o con menos de TIGHT_M de margen, «justo» (tight).
+ * Peso: se compara con la MMA que pusiste y con el peso en orden de marcha (B-02): por debajo de los dos, no pasas;
+ * entre uno y otro, depende de la carga (load). Las medidas son siempre las del vehículo del usuario.
  */
 export function wayIssues(tags, V) {
   const out = [], num = x => +x || 0;
   const dim = (kind, keys, mine) => {
     const lim = Math.min(...keys.map(k => osmMeters(tags[k])).filter(x => x != null));
-    if (Number.isFinite(lim) && mine > 0 && lim < mine) out.push({kind, limit: lim, mine, lvl: 2});
+    if (!Number.isFinite(lim) || !(mine > 0)) return;
+    if (lim < mine) out.push({kind, limit: lim, mine, lvl: 2});
+    else if (lim - mine < TIGHT_M) out.push({kind, limit: lim, mine, lvl: 1, tight: true});
   };
   dim('height', ['maxheight', 'maxheight:physical'], num(V.height));
   dim('width', ['maxwidth', 'maxwidth:physical'], num(V.width));
   dim('length', ['maxlength'], num(V.length));
-  const kg = Math.min(...['maxweight', 'maxweightrating'].map(k => osmKg(tags[k])).filter(x => x != null)), mine = num(V.weight) || num(V.mma);
-  if (Number.isFinite(kg) && mine > 0 && kg < mine) out.push({kind: 'weight', limit: kg, mine, lvl: 2});
+  const kg = Math.min(...['maxweight', 'maxweightrating'].map(k => osmKg(tags[k])).filter(x => x != null));
+  const run = num(V.weight), mma = num(V.mma), low = Math.min(...[run, mma].filter(x => x > 0)), high = Math.max(run, mma);
+  if (Number.isFinite(kg) && high > 0) {
+    if (kg < low) out.push({kind: 'weight', limit: kg, mine: low, lvl: 2});
+    else if (kg < high) out.push({kind: 'weight', limit: kg, mine: high, lvl: 1, load: true});
+  }
   const heavy = isTruck(V) || num(V.mma) > HGV_KG;
   if (heavy && tags.hgv === 'no') out.push({kind: 'hgv', lvl: 2});
   else if (heavy && tags.hgv === 'destination') out.push({kind: 'hgv', lvl: 1});
