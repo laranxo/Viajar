@@ -577,6 +577,9 @@ try {
   await ok('copia de seguridad: sin clave ORS, restaurar valida el archivo y se puede deshacer', async () => {
     await go('ajustes');
     await page.fill('[data-ch=orsKey]', 'clave-secreta'); await page.dispatchEvent('[data-ch=orsKey]', 'change'); await page.waitForTimeout(200);
+    // sin copia anterior (otra prueba pudo hacer una): así «Última copia» solo sale al repintar tras esta, y el
+    // archivo se elige después en la pantalla ya repintada (en la vieja, el cambio no llegaría a la app)
+    await page.evaluate(async () => { (await import('./js/model.js')).S.live.backup = null; }); await go('panel'); await go('ajustes');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=backupDownload]')]);
     await page.waitForFunction(() => /Última copia: /.test(document.querySelector('main').textContent)); // guarda la fecha y repinta Ajustes
     const text = await readFile(await dl.path(), 'utf8'), copy = JSON.parse(text);
@@ -584,11 +587,11 @@ try {
     const count = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.length), before = await count();
     // un diario compartido no es una copia: no se toca nada
     await page.setInputFiles('#imp', {name: 'diario.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({type: 'xeito-diario', journal: {id: 'x'}}))});
-    await page.waitForFunction(() => /diario compartido/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
+    await page.waitForFunction(() => /diario compartido/.test(document.querySelector('#toast').textContent), null, {timeout: 5000}).catch(async e => { throw new Error(`${e.message} · aviso: ${await page.textContent('#toast')} · pantalla: ${await page.evaluate(() => location.hash)}`); });
     assert.equal(await count(), before);
     // una copia de una versión más nueva de la app tampoco
     await page.setInputFiles('#imp', {name: 'nueva.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({...copy, v: 99}))});
-    await page.waitForFunction(() => /versión más nueva/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
+    await page.waitForFunction(() => /versión más nueva/.test(document.querySelector('#toast').textContent), null, {timeout: 5000}).catch(async e => { throw new Error(`${e.message} · aviso: ${await page.textContent('#toast')} · pantalla: ${await page.evaluate(() => location.hash)}`); });
     assert.equal(await count(), before);
     // copia válida sin apuntes: se restaura, se conserva la clave del móvil y «Deshacer» recupera lo anterior
     // antes de sustituir, dice qué trae la copia; «Cancelar» no toca nada (A-09)
