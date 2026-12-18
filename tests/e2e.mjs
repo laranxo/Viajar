@@ -27,8 +27,12 @@ function send(req, res, body, type, extra = {}) {
 }
 // servidor estático mínimo (sin dependencias); OVERRIDE sirve otro contenido para un archivo (simular una versión nueva)
 const OVERRIDE = new Map();
+// DELAY: archivo → ms que tarda en contestar (red muy lenta); FAIL: archivos que contestan 500 (no llegan)
+const DELAY = new Map(), FAIL = new Set();
 const server = createServer(async (req, res) => {
   const file = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^([/\\])+/, '') || 'index.html';
+  if (DELAY.has(file)) await new Promise(r => setTimeout(r, DELAY.get(file)));
+  if (FAIL.has(file)) { res.writeHead(500); return res.end(); }
   try { send(req, res, OVERRIDE.has(file) ? Buffer.from(OVERRIDE.get(file)) : await readFile(join(ROOT, file)), TYPES[extname(file)] || 'application/octet-stream'); }
   catch { res.writeHead(404); res.end(); }
 }).listen(0);
@@ -74,7 +78,9 @@ await page.addInitScript(() => { if (window === top && location.protocol === 'ht
 }).observe(document, {childList: true, subtree: true}); });
 const keepOpen = on => page.evaluate(on => { sessionStorage.e2eFolds = on ? '' : 'no'; }, on);
 // ONLY=texto npm run e2e corre solo las pruebas cuyo nombre lo contiene (para repetir las que fallan)
-const ok = (name, fn) => process.env.ONLY && !process.env.ONLY.split('|').some(x => name.includes(x)) ? Promise.resolve() : fn().then(() => console.log('✓', name), e => { console.log('✗', name, '\n ', e.message); process.exitCode = 1; });
+// Por si una prueba deja a la página principal sin la ventana que guarda (js/onewin.js): al acabar, la recupera.
+const reclaim = async () => { if (await page.locator('#otherWin').count()) { console.log('  (la página principal recupera la ventana)'); await page.reload(); await page.waitForTimeout(500); } };
+const ok = (name, fn) => process.env.ONLY && !process.env.ONLY.split('|').some(x => name.includes(x)) ? Promise.resolve() : fn().then(() => console.log('✓', name), e => { console.log('✗', name, '\n ', e.message); process.exitCode = 1; }).then(reclaim);
 
 try {
   await go('panel');
@@ -1496,6 +1502,12 @@ try {
       await check();
       await p.waitForFunction(() => /Sin conexión/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
       await ctx.setOffline(false);
+      // con la red muy lenta (una raya, el wifi de un camping) arranca con la copia guardada, sin esperar a la red
+      for (const f of ['data/db.json', 'data/map.json', 'data/pro.json']) DELAY.set(f, 15000);
+      const t0 = Date.now();
+      await p.reload(); await p.waitForSelector('main h1', {timeout: 10000});
+      assert.ok(Date.now() - t0 < 8000, `arranca en ${Date.now() - t0} ms con la red lenta`);
+      DELAY.clear();
       // se publica una versión nueva: se descarga pero no se usa hasta aceptar
       OVERRIDE.set('sw.js', (await readFile(join(ROOT, 'sw.js'), 'utf8')).replace(/const VERSION = '[^']+'/, "const VERSION = '9.9.9'").replace(/const C = '[^']+'/, "const C = 'xeito-overland-e2e'"));
       await check();
@@ -2320,6 +2332,49 @@ try {
     await p.click('main button'); await p.waitForTimeout(800); // «Reintentar»
     assert.deepEqual((await ids()).filter(x => x.startsWith('lect')), ['lect0', 'lect1', 'lect2', 'lect3', 'lect4'], 'los datos siguen ahí');
     await ctx.close();
+  });
+  await ok('abierta en dos ventanas: la de antes deja de guardar y avisa, y «Usar aquí» vuelve a ella con todo al día', async () => {
+    const ctx = await browser.newContext({viewport: {width: 400, height: 850}, serviceWorkers: 'block', locale: 'es-ES'});
+    await ctx.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0) && u.protocol !== 'blob:', r => r.abort());
+    const a = await ctx.newPage(), b = await ctx.newPage();
+    const add = (p, id) => p.evaluate(async id => {
+      const m = await import('./js/model.js');
+      m.S.expenses.push({id, journal: m.S.journalId, kind: 'gasto', date: '2027-01-10', country: 'MA', cat: 'vida', amount: 10, cur: 'EUR', eur: 10});
+      return m.save();
+    }, id);
+    const ids = p => p.evaluate(async () => (await import('./js/model.js')).S.expenses.map(e => e.id).filter(x => x.startsWith('VENT')));
+    await a.goto(URL0 + '#hoy'); await a.waitForTimeout(500);
+    assert.equal(await add(a, 'VENT_A'), true);
+    await b.goto(URL0 + '#hoy'); await b.waitForTimeout(500); // se abre otra: A deja de guardar
+    assert.ok(await a.locator('#otherWin').isVisible(), 'aviso en la ventana de antes');
+    assert.ok(!(await b.locator('#otherWin').count()), 'la nueva funciona');
+    assert.equal(await add(b, 'VENT_B'), true);
+    assert.equal(await add(a, 'VENT_A2'), false, 'la de antes ya no guarda (antes borraba lo de la otra)');
+    await a.click('#otherWin button'); await a.waitForTimeout(800); // «Usar aquí»
+    assert.deepEqual(await ids(a), ['VENT_A', 'VENT_B'], 'con lo apuntado en la otra');
+    assert.ok(await b.locator('#otherWin').isVisible(), 'y ahora la otra es la que avisa');
+    await ctx.close();
+  });
+  await ok('si la app no termina de arrancar, a los 45 s lo dice con «Reintentar» y «Descargar mis datos»', async () => {
+    const ctx = await browser.newContext({viewport: {width: 400, height: 850}, serviceWorkers: 'block', locale: 'es-ES', acceptDownloads: true});
+    const p = await ctx.newPage();
+    await p.addInitScript(() => { window.xoWatchMs = 8000; }); // en vez de 45 s
+    await p.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0) && u.protocol !== 'blob:', r => r.abort());
+    try {
+      await p.goto(URL0 + '#hoy'); await p.waitForTimeout(600);
+      await p.evaluate(async () => { const m = await import('./js/model.js'); m.S.vehicles[0].name = 'VIGILANTE'; m.S.settings.orsKey = 'CLAVE'; await m.save(); });
+      await p.waitForTimeout(8000); // arrancó bien: el vigilante no dice nada
+      assert.ok(!(await p.textContent('main')).includes('no termina de arrancar'));
+      FAIL.add('js/i18n.js'); // un módulo que no llega: la app no puede arrancar
+      await p.reload(); await p.waitForTimeout(9000);
+      assert.match(await p.textContent('main'), /no termina de arrancar/);
+      const [d] = await Promise.all([p.waitForEvent('download'), p.click('main button:not(.pri)')]);
+      const saved = JSON.parse(await readFile(await d.path(), 'utf8'));
+      assert.equal(saved.vehicles[0].name, 'VIGILANTE', 'descarga lo guardado, tal cual');
+      assert.equal(saved.settings.orsKey, '', 'sin la clave personal de OpenRouteService');
+      FAIL.clear();
+      await p.click('main button.pri'); await p.waitForSelector('main h1', {timeout: 10000}); // «Reintentar»
+    } finally { FAIL.clear(); await ctx.close(); }
   });
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {

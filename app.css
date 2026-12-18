@@ -75,6 +75,7 @@ button.fold-b{position:relative;border:0;background:none;box-shadow:none;padding
 #upd p{margin:2px 0 8px}
 #upd button:not(.pri){color:#2b2a26}
 #toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2b2a26;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:9;max-width:90vw}
+#otherWin{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--bg) 94%,transparent);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}#otherWin p{max-width:32em;font-size:1.05rem}#otherWin button{min-height:48px;padding:0 24px}
 a{color:var(--acc)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:12px}.stack td:empty{display:none}.bars .b{grid-template-columns:7em 1fr 5em}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

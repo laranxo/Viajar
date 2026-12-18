@@ -110,3 +110,12 @@ test('cambiar de perfil va en una sola transacción: si falla, ni el perfil acti
   assert.deepEqual(a.expenses.map(e => e.id), ['A1']);
   assert.deepEqual(data.get('state@' + P.profiles().list[1].id).expenses.map(e => e.id), ['B1']);
 });
+
+test('abierta en otra ventana: esta deja de guardar y no pisa lo que guarde la otra', async () => {
+  fresh(); assert.equal(await M.save(), true);
+  const saved = data.get('state');
+  M.stopSaving();
+  M.S.expenses.push(entry({id: 'tarde'}));
+  assert.equal(await M.save(), false);
+  assert.deepEqual(data.get('state'), saved);
+});

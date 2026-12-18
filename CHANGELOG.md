@@ -8,6 +8,13 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.206.0 · 2026-12-18
+- Con la app abierta en dos sitios a la vez (instalada y en una pestaña del navegador, o dos pestañas), ya no se borra lo apuntado en una al guardar en la otra: la de antes deja de guardar y lo dice, con «Usar aquí» para volver a ella con todo al día. (PR 136)
+- Con cobertura muy mala o el wifi lento de un camping, la app arranca en unos segundos con los datos guardados en vez de quedarse en «Cargando…» esperando a la red; la descarga sigue y queda para la próxima vez. (PR 136)
+- Ninguna conexión se queda colgada: si un servicio no empieza a contestar en 30 s (2 minutos para los sitios de OpenStreetMap), se deja y se reintenta luego. (PR 136)
+- Una base de datos descargada a medias o rota ya no sustituye a la buena. (PR 136)
+- Si la app no termina de arrancar, al rato lo dice con «Reintentar» y «Descargar mis datos» (se restauran en Ajustes › Copia de seguridad), en vez de quedarse en «Cargando…». Antes de pasar tus datos a una versión nueva, se guarda una copia tal cual. (PR 136)
+
 ## 2.205.0 · 2026-12-18
 - Cinco rutas base de invierno por Albania, Montenegro y Croacia para viajar en Navidad, por costa y valles: Albania del sur (Berat, Gjirokastër, Sarandë y el túnel de Llogara), Albania interior (Tirana, lago de Ohrid y Korçë), Montenegro (Ulcinj, bocas de Kotor, Cetinje y lago Skadar), Croacia del sur (Dubrovnik, Pelješac, Split y Šibenik) y las tres juntas en unas tres semanas, de Durrës a Durrës. Se cargan en Ruta › «Cargar ruta base». (PR 137)
 - Avisos de invierno con su fuente si el viaje cae de noviembre a marzo: en Albania, carreteras de montaña cortadas (Theth, Valbona), el ferri de Koman y el puerto de Llogara; en Croacia, la bura, que cierra tramos de la A1, la costa y los puentes a caravanas, remolques y vehículos altos. (PR 137)
