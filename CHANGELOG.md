@@ -8,6 +8,16 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.209.0 · 2026-12-18
+- La autonomía de En ruta y los litros gastados desde tu último lleno se calculan con lo que gasta cada tramo (terreno, relieve y carga), no con el consumo medio del viaje: en arena o subiendo un puerto ya no promete más kilómetros de los reales. (PR 140)
+- «Comprobar la ruta» compara los límites de peso con la MMA de tu vehículo, no solo con el peso en marcha. Un puente entre los dos avisa de que depende de la carga, y en convoy cuenta el más pesado. (PR 140)
+- Un gálibo, un ancho o un largo iguales a los de tu vehículo (o con menos de 10 cm de margen) avisan como «justo». (PR 140)
+- Si OSRM no encuentra carretera en un tramo (pistas, desierto), ese tramo sale como «sin comprobar» en vez de «nada prohibido». (PR 140)
+- Si tu vehículo cuenta como camión y la ruta salió de OSRM, que es de coche, Panel y Ruta te avisan de que no tiene en cuenta tu altura ni tu peso, y te dicen cómo pedirla como camión con OpenRouteService. (PR 140)
+- Salir con poco combustible desde un lugar sin gasolinera avisa en rojo con los litros que faltan, en vez de quedarse en 0 l sin decir nada. (PR 140)
+- La salida y la puesta de sol salen en la hora del país en Reino Unido, Suiza, Austria, EE. UU., Canadá y México (en estos tres últimos, según la zona horaria del punto). (PR 140)
+- Un tramo que apunta a un lugar que ya no existe ya no rompe Panel ni Presupuesto: se salta y se avisa. El calendario reparte bien los días de un país que visitas varias veces. (PR 140)
+
 ## 2.208.0 · 2026-12-18
 - Nuevo «📖 Cuaderno de ruta», en el Panel: el viaje entero en un solo documento (fechas, tu vehículo con sus medidas, mapa, etapas por días con su clima, países y seguridad, fronteras paso a paso, avisos, dinero, papeles y fuentes) para leerlo, imprimirlo o guardarlo en PDF, también sin conexión. (PR 139)
 - Cada escenario tiene ahora sus notas (contactos, reservas, ideas…), que se escriben en el Cuaderno de ruta y salen en el papel y en el PDF. (PR 139)

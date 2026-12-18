@@ -13,7 +13,39 @@ export const STAGE_BACK = 40, STAGE_AHEAD = 15;
 /** Zona horaria de cada país (para la hora del sol, con el horario de verano del navegador). */
 const TZ = {ES: 'Europe/Madrid', FR: 'Europe/Paris', IT: 'Europe/Rome', PT: 'Europe/Lisbon', AD: 'Europe/Andorra', MA: 'Africa/Casablanca', MR: 'Africa/Nouakchott', // i18n: no (zonas horarias IANA)
   DZ: 'Africa/Algiers', TN: 'Africa/Tunis', LY: 'Africa/Tripoli', EG: 'Africa/Cairo', SI: 'Europe/Ljubljana', HR: 'Europe/Zagreb', BA: 'Europe/Sarajevo', // i18n: no
-  RS: 'Europe/Belgrade', ME: 'Europe/Podgorica', XK: 'Europe/Belgrade', AL: 'Europe/Tirane', MK: 'Europe/Skopje', BG: 'Europe/Sofia', GR: 'Europe/Athens', TR: 'Europe/Istanbul'}; // i18n: no
+  RS: 'Europe/Belgrade', ME: 'Europe/Podgorica', XK: 'Europe/Belgrade', AL: 'Europe/Tirane', MK: 'Europe/Skopje', BG: 'Europe/Sofia', GR: 'Europe/Athens', TR: 'Europe/Istanbul', // i18n: no
+  GB: 'Europe/London', CH: 'Europe/Zurich', AT: 'Europe/Vienna'}; // i18n: no
+
+/**
+ * Zona horaria IANA de un punto en los países con varias (EE. UU., Canadá, México): por longitud y unas pocas cajas
+ * (Arizona sin horario de verano, Saskatchewan, Quintana Roo, Sonora, Baja California…). Aproximado cerca de las
+ * fronteras entre zonas: la hora del sol puede ir una hora desviada ahí. Los cambios de hora los pone el navegador
+ * (su copia de la base de zonas horarias IANA, tz database). Hallazgo B-08: antes salía en UTC.
+ */
+export function tzAt(country, lat, lon) {
+  const box = (la1, la2, lo1, lo2) => lat >= la1 && lat <= la2 && lon >= lo1 && lon <= lo2;
+  if (country === 'US') {
+    if (lat < 23 && lon < -154) return 'Pacific/Honolulu'; // i18n: no (zona IANA)
+    if (lon < -141) return 'America/Anchorage'; // i18n: no (zona IANA)
+    if (box(31.3, 37, -114.8, -109)) return 'America/Phoenix'; // i18n: no (zona IANA)
+    return lon < -114.5 ? 'America/Los_Angeles' : lon < -101 ? 'America/Denver' : lon < -87.5 ? 'America/Chicago' : 'America/New_York'; // i18n: no (zona IANA)
+  }
+  if (country === 'CA') {
+    if (lon > -59.5 && lat < 52) return 'America/St_Johns'; // i18n: no (zona IANA)
+    if (lon > -64.5 || (lon > -67.5 && lat < 48.1)) return 'America/Halifax'; // i18n: no (zona IANA)
+    if (lat > 60 && lon < -124) return 'America/Whitehorse'; // i18n: no (zona IANA)
+    if (box(49, 60, -110, -101.5)) return 'America/Regina'; // i18n: no (zona IANA)
+    return lon < -120 ? 'America/Vancouver' : lon < -110 ? 'America/Edmonton' : lon < -90 ? 'America/Winnipeg' : 'America/Toronto'; // i18n: no (zona IANA)
+  }
+  if (country === 'MX') {
+    if (box(17.8, 21.7, -89.3, -86)) return 'America/Cancun'; // i18n: no (zona IANA)
+    if (box(28, 33, -118, -112.6)) return 'America/Tijuana'; // i18n: no (zona IANA)
+    if (box(26.3, 32.5, -115, -108.4)) return 'America/Hermosillo'; // i18n: no (zona IANA)
+    if (lon < -105.5 && lat > 20.5 && lat < 28) return 'America/Mazatlan'; // i18n: no (zona IANA)
+    return 'America/Mexico_City'; // i18n: no (zona IANA)
+  }
+  return TZ[country] || 'UTC';
+}
 
 /** Punto a km del inicio de un tramo, sobre su trazado (o la recta entre lugares), escalado a sus km de carretera. */
 export function pointAtKm(l, km, legKmTotal) {
@@ -39,7 +71,7 @@ export function sunTimes(date, lat, lon, country) {
   const r = lat * Math.PI / 180, cosH = Math.cos(90.833 * Math.PI / 180) / (Math.cos(r) * Math.cos(decl)) - Math.tan(r) * Math.tan(decl);
   if (Math.abs(cosH) > 1) return {polar: true};
   const ha = Math.acos(cosH) * 180 / Math.PI, noon = 720 - 4 * lon - eq;
-  const fmt = min => fdate(d.getTime() - 12 * 36e5 + min * 6e4, 'time', TZ[country] || 'UTC');
+  const fmt = min => fdate(d.getTime() - 12 * 36e5 + min * 6e4, 'time', tzAt(country, lat, lon));
   return {rise: fmt(noon - 4 * ha), set: fmt(noon + 4 * ha)};
 }
 
