@@ -662,7 +662,7 @@ test('datos: comida, camping, seguro fronterizo y Iveco sin huecos en los 22 pa�
   for (const c of ['SI', 'HR', 'BA', 'AL', 'MK', 'ME', 'XK']) assert.ok(DB.workshops.some(w => w.country === c && w.kind === 'oficial'), c);
   // Montenegro y Kosovo: concesionarios del buscador oficial de Iveco (Manu, 18-12-2026), ya sin «Dato dudoso»
   for (const c of ['ME', 'XK']) assert.ok(!doubt(val(`${c}.mantenimiento.iveco`)) && val(`${c}.mantenimiento.iveco`).url === 'https://dealerlocator.iveco.com', c);
-  assert.deepEqual(DB.workshops.filter(w => w.country === 'ME').map(w => w.city).filter(x => x !== 'Todo el país'), ['Danilovgrad', 'Tivat']);
+  assert.deepEqual(DB.workshops.filter(w => w.country === 'ME' && w.brand === 'iveco').map(w => w.city).filter(x => x !== 'Todo el país'), ['Danilovgrad', 'Tivat']);
 });
 
 test('talleres de OpenStreetMap: tipo, marca del vehículo y enlace', async () => {

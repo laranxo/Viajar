@@ -13,6 +13,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Tablet en horizontal y ordenador: Panel, Mapa y Presupuesto a dos columnas; el mapa o el resumen sigue a la vista mientras bajas por lo demás. (PR 133)
 - ⛶ en las tablas, el mapa del Panel y los gráficos para verlos a pantalla completa; ✕ o Esc los devuelve a su sitio. (PR 133)
 
+## 2.202.0 · 2026-12-18
+- Recambios y talleres: concesionarios de Mercedes-Benz, MAN, Renault, Ford, Toyota y Land Rover donde escasean o hay poca cobertura, para tenerlos sin conexión: Marruecos, Mauritania, Argelia, Túnez, Egipto, Montenegro y Yukón, cada uno con su fuente (los dudosos, con su aviso). Salen solo si tu vehículo es de esa marca. (PR 132)
+
 ## 2.201.0 · 2026-12-18
 - Mantenimiento › Recambios y talleres sirve para cualquier marca: la app la toma de «Marca y modelo» en Vehículo y enseña su asistencia 24 h y su buscador oficial de concesionarios (Iveco, MAN, Mercedes-Benz, DAF, Volvo Trucks, Scania, Renault Trucks, Stellantis —Fiat, Peugeot, Citroën…— y Volkswagen, cada uno con su fuente), un botón para buscar concesionarios de tu marca en la web en ese país y, en «Buscar en OpenStreetMap», los talleres que llevan el nombre de tu marca, los primeros. Las fichas de concesionarios Iveco y el plan del manual Iveco solo salen si tu vehículo es Iveco. (PR 131)
 
