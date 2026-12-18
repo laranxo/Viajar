@@ -189,14 +189,13 @@ export async function after() {
   if (!el) return;
   fillZones(); // las listas de zonas y mapas para guardar no necesitan Leaflet: salen aunque tarde o falle
   fillMaps();
-  const L = await loadMapLibs(); // solo al abrir Mapa (A-15)
+  const [L, , [idx, rel]] = await Promise.all([loadMapLibs(), loadWorld(), mapIndexes()]); // librerías solo al abrir Mapa (A-15), a la vez que lo demás
   if (!el.isConnected) return;
   if (!L) { el.innerHTML = String(html`<p class="muted" style="padding:12px">${t('map.none')}</p>`); return; }
-  await loadWorld();
-  const [idx, rel] = await mapIndexes(), mine = idx ? await savedMaps() : [], own = idx ? await ownBaseLayer(L, idx) : null;
+  const mine = idx ? await savedMaps() : [], own = idx ? await ownBaseLayer(L, idx) : null;
   const shade = await reliefLayer(L, rel, RELIEF_LAYER);
   if (!el.isConnected) return; // se cambió de pantalla mientras se preparaba
-  map?.remove();
+  if (map) { lastView = {c: map.getCenter(), z: map.getZoom()}; map.remove(); } // repintado tras un cambio: el mismo encuadre
   map = L.map(el, {preferCanvas: true, ...twoFingerOptions()});
   twoFingerHint(map);
   // sombreado de relieve encima del fondo y debajo de las capas, multiplicando: el blanco del llano no tapa nada
@@ -241,8 +240,6 @@ export async function after() {
   else if (lastView) map.setView(lastView.c, lastView.z); // repintado tras un cambio: el mismo encuadre
   else if (bounds.isValid()) map.fitBounds(bounds, {padding: [20, 20]}); else map.setView([30, 2], 4);
   if (focus) placeMarker(L, focus);
-  const m = map; // un movimiento que acaba tras salir de Mapa (map ya es null o es otro) no cuenta
-  map.on('moveend', () => { if (map === m) lastView = {c: m.getCenter(), z: m.getZoom()}; }); // i18n: no (evento de Leaflet)
   // tocar (o mantener pulsado) el mapa: salir, parada o llegar aquí
   map.on('click contextmenu', e => { // i18n: no (eventos de Leaflet)
     const lat = +e.latlng.lat.toFixed(5), lon = +e.latlng.lng.toFixed(5);

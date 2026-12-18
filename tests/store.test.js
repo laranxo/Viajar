@@ -60,7 +60,7 @@ test('al abrir la app, un fallo de lectura NO arranca vacía ni guarda encima de
   M.S.expenses.push(entry({id: 'g1'}), entry({id: 'g2'}));
   assert.equal(await M.save(), true);
   const saved = data.get('state');
-  fail.read = 2;
+  fail.read = 4; // las dos claves (estado y lo de la red) y su reintento
   await assert.rejects(M.loadState());
   assert.equal(await M.save(), false, 'guardar queda bloqueado');
   assert.deepEqual(data.get('state'), saved, 'lo guardado sigue intacto');

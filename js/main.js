@@ -7,8 +7,7 @@ import {loadProfiles, prunePhotos} from './profiles.js';
 import {updateAll} from './online.js';
 import {setRenderer, handler, render, commit, on} from './events.js';
 import {$, toast, shortName, esc} from './util.js';
-import {drawNav, autoHideHeader, goTo, screenOn} from './nav.js';
-import {forumUrl} from './forum.js';
+import {drawNav, autoHideHeader, goTo, screenOn, SECTIONS, HEADER, screensOf} from './nav.js';
 import {hiddenTabs, hiddenNote, hideBlocks} from './menu.js';
 import {initScrollNav} from './scrollnav.js';
 import {foldNotes, resetPages} from './components.js';
@@ -41,37 +40,25 @@ import {flushNotes} from './osmnote.js';
 /** Actualizar solo al abrir o al volver la conexión: si no lo has quitado en Ajustes › Privacidad ni el móvil está en ahorro de datos (A-18). */
 const autoUpdate = () => optIn('autoUpdate') && !navigator.connection?.saveData;
 
-/** Pantallas en el orden del menú. */
-const NAMES = ['hoy', 'enruta', 'diario', 'papeles', 'panel', 'mapa', 'ruta', 'combustible', 'presupuesto', 'calendario', 'fronteras', 'escenarios',
-  'gastos', 'paises', 'vehiculo', 'mantenimiento', 'datos', 'guia', 'ayuda', 'foro', 'ajustes', 'cuaderno', 'libro'];
 // Las de cada día van con la app; las demás se cargan al abrirlas (A-15), del service worker también sin conexión
 const VIEWS = {hoy, enruta, panel, ruta, gastos, ajustes};
-const LAZY = {diario: () => import('./views/diario.js'), papeles: () => import('./views/papeles.js'), mapa: () => import('./views/mapa.js'),
-  combustible: () => import('./views/combustible.js'), presupuesto: () => import('./views/presupuesto.js'), calendario: () => import('./views/calendario.js'),
-  fronteras: () => import('./views/fronteras.js'), escenarios: () => import('./views/escenarios.js'), paises: () => import('./views/paises.js'),
-  vehiculo: () => import('./views/vehiculo.js'), mantenimiento: () => import('./views/mantenimiento.js'), datos: () => import('./views/datos.js'),
-  guia: () => import('./views/guia.js'), ayuda: () => import('./views/ayuda.js'), foro: () => import('./views/foro.js'),
-  cuaderno: () => import('./views/cuaderno.js'), libro: () => import('./views/libro.js')};
-/** Pantallas que solo salen si tienen lo que necesitan (sin cargarlas): el Foro con su dirección, el Libro con Pro. */
-const ENABLED = {foro: () => !!forumUrl(), libro: () => screenOn('libro')};
-let loadingView = null;
+/** Todas las pantallas, sacadas del menú (nav.js): una pantalla nueva solo se añade allí y en views/. */
+const NAMES = [...SECTIONS, HEADER].flatMap(screensOf);
+const loading = {};
 let current = null;
 
 /** Pantallas que salen en el menú: las que no ocultó el usuario (Ajustes › Menú) y que tienen lo que necesitan
  *  (Foro, solo si la base trae su dirección). La abierta sale siempre, aunque se llegue a ella por un enlace. */
-const shown = name => { const off = hiddenTabs(); return Object.fromEntries(NAMES.filter(k => (k === name || !off.has(k)) && (ENABLED[k]?.() ?? true)).map(k => [k, true])); };
+const shown = name => { const off = hiddenTabs(); return Object.fromEntries(NAMES.filter(k => (k === name || !off.has(k)) && screenOn(k)).map(k => [k, true])); };
 
 function draw() {
   const name = NAMES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'panel';
   if (!VIEWS[name]) { // la primera vez que se abre: se carga y se pinta (si sigue siendo la pedida)
-    if (loadingView !== name) {
-      loadingView = name;
-      LAZY[name]().then(m => { VIEWS[name] = m; }, e => {
-        // sin el archivo (sin conexión y sin caché, o un fallo): se dice y, si sigue pedida, se vuelve al Panel
-        logError(e, name, t('app.viewFail'));
-        if (location.hash === '#' + name) location.hash = '#panel';
-      }).finally(() => { loadingView = null; render(); });
-    }
+    loading[name] ??= import(`./views/${name}.js`).then(m => { VIEWS[name] = m; }, e => {
+      // sin el archivo (sin conexión y sin caché, o un fallo): se dice y, si sigue pedida, se vuelve al Panel
+      logError(e, name, t('app.viewFail'));
+      if (location.hash === '#' + name) location.hash = '#panel';
+    }).finally(() => { delete loading[name]; render(); });
     return;
   }
   const v = VIEWS[name], changed = current !== v;

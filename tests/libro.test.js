@@ -46,7 +46,6 @@ test('Pro apagada: el libro solo lo ve el administrador; las fotos del día, tod
   assert.equal(apoyo.has('fotos'), true, 'fotos del día: abiertas a todos con Pro apagada');
   assert.equal(apoyo.has('excel'), true, 'lo demás de Pro sigue abierto');
   assert.equal(screenOn('libro'), false);
-  assert.equal(libro.enabled(), false);
   const out = await asAdmin();
   try {
     assert.equal(apoyo.has('libro'), true, 'el administrador lo prueba');

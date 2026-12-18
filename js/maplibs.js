@@ -8,18 +8,13 @@ let loading = null;
 
 const script = src => new Promise((ok, ko) => {
   const s = document.createElement('script');
+  s.async = false; // se descargan a la vez y se ejecutan en orden
   s.src = src; s.onload = ok; s.onerror = () => { s.remove(); ko(new Error(src)); };
   document.head.append(s);
 });
 
 /** Carga lo que falte de las librerías del mapa. Devuelve window.L, o null si Leaflet no llegó (el mapa lo dice). */
 export function loadMapLibs() {
-  return (loading ??= (async () => {
-    for (const [src, there] of LIBS) {
-      if (there()) continue;
-      try { await script(src); } catch { if (src === LIBS[0][0]) break; }
-    }
-    loading = null;
-    return globalThis.L?.map ? globalThis.L : null;
-  })());
+  return (loading ??= Promise.all(LIBS.filter(([, there]) => !there()).map(([src]) => script(src).catch(() => { /* se reintenta la próxima vez */ })))
+    .then(() => { loading = null; return globalThis.L?.map ? globalThis.L : null; }));
 }

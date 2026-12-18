@@ -101,7 +101,8 @@ function normalize(s) {
 let readFailed = false;
 /** Clave de lo que llega de la red (S.live: sitios, rutas, traza…), aparte del estado del usuario (A-17). */
 export const LIVE_KEY = 'state:live';
-let lastLive = null, liveRev = '';
+/** Lo último guardado en LIVE_KEY: su marca y su JSON, para no reescribirlo si no cambió. */
+let saved = null;
 /** true si la app se ha abierto en otra ventana: esta deja de guardar (js/onewin.js). */
 let otherWindow = false;
 /** Deja de guardar: la app se ha abierto en otra ventana, que es la que manda ahora. */
@@ -113,12 +114,11 @@ export function stopSaving() { otherWindow = true; }
  */
 export async function loadState() {
   readFailed = true; // hasta que se lea y se prepare entero, no se guarda nada
-  const raw = await store.get('state');
-  lastLive = null; liveRev = '';
+  const [raw, L] = await Promise.all([store.get('state'), store.get(LIVE_KEY)]); // las dos a la vez: una espera menos al abrir
+  saved = null;
   if (raw?.liveRev) { // lo de la red va en su propia clave (A-17); un estado con lo suyo dentro (de otro perfil, de antes) no la lee
-    const L = await store.get(LIVE_KEY);
     if (L) raw.live = L.live; // con otra marca (un guardado a medias sin IndexedDB) es más nueva: mejor que perderla
-    if (L?.rev === raw.liveRev) { lastLive = JSON.stringify(L.live); liveRev = L.rev; } // si no, el próximo guardado escribe las dos
+    if (L?.rev === raw.liveRev) saved = {rev: L.rev, json: JSON.stringify(L.live)}; // si no, el próximo guardado escribe las dos
     delete raw.liveRev;
   }
   // antes de migrar a la versión nueva, una copia tal cual: si la migración fallara, los datos siguen ahí
@@ -139,10 +139,10 @@ export function save() {
     if (readFailed) { saveFailed(new Error(t('store.readFail'))); return false; }
     try {
       const {live, ...rest} = S, L = JSON.stringify(live ?? {}), ops = [];
-      const rev = L === lastLive && liveRev ? liveRev : uid();
-      if (rev !== liveRev) ops.push([LIVE_KEY, {rev, live}]);
+      const rev = saved?.json === L ? saved.rev : uid();
+      if (rev !== saved?.rev) ops.push([LIVE_KEY, {rev, live}]);
       await store.batch([...ops, ['state', {...rest, liveRev: rev}]]);
-      lastLive = L; liveRev = rev;
+      saved = {rev, json: L};
       return true;
     } catch (e) { saveFailed(e); return false; }
   });
