@@ -9,6 +9,7 @@ import {uid, toast, fdate} from '../util.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhoto, docPhotoId as photoKey} from '../photos.js';
 import {docTemplates, docStatus} from '../docs.js';
 import {petPlan, PET_SRC} from '../pets.js';
+import {radioPlan, RADIO_SRC} from '../radio.js';
 import {link} from '../components.js';
 import {PACK_GROUPS, packContext, packTemplate, missingItems, packProgress} from '../packing.js';
 
@@ -43,6 +44,7 @@ export function view() {
   <div class="btns"><button class="sm" data-act="docAdd">${t('doc.add')}</button></div>
   <p class="small muted">${t('doc.margin.note')} ${hq('papeles.margen')}</p>
   ${petView(R)}
+  ${radioView(R)}
   ${packView(R)}`;
 }
 
@@ -58,6 +60,9 @@ function petView(R) {
   <label class="small"><input type="checkbox" data-ch="petSet" ${on ? 'checked' : ''}> ${t('pet.with')}</label>
   ${on ? petPlan(R.visited).map(x => html`<div class="warn ${PET_LVL[x.lvl]} small">${t(`pet.${x.k}`, {list: (x.cc || []).map(cname).join(', ')})}${x.src ? html` <span class="muted">(${link(PET_SRC[x.src].url, PET_SRC[x.src].name)})</span>` : ''}</div>`) : ''}`;
 }
+/** Walkies y emisoras: qué se puede usar sin licencia en los países de la ruta, con su fuente. */
+const radioView = R => html`<h2>📻 ${t('radio.title')} ${hq('papeles.radio')}</h2>
+  ${radioPlan(R.visited).map(x => html`<div class="warn ${PET_LVL[x.lvl]} small"><b>${x.cc.map(cname).join(', ')}</b>: ${t(`radio.${x.k}`)}${x.src ? html` <span class="muted">(${link(RADIO_SRC[x.src].url, RADIO_SRC[x.src].name)}${x.k === 'us' ? html` · ${link(RADIO_SRC.gmrs.url, RADIO_SRC.gmrs.name)}` : ''})</span>` : ''}</div>`)}`;
 on('change', 'petSet', el => { S.settings.pet = el.checked; return commit(); });
 
 /** Grupos abiertos: siguen abiertos al marcar, añadir o quitar (cada cambio repinta la pantalla). */

@@ -2422,6 +2422,9 @@
   "hq.papeles.mascotas.t": "Travelling with a dog, cat or ferret",
   "hq.papeles.mascotas.what": "If you travel with an animal, it tells you what the countries on your route require: in the EU, microchip, rabies vaccination and European passport; to return to the EU, whether the rabies antibody test is needed (from Morocco, Tunisia, Turkey and others, yes: it is done months before leaving) or the health certificate is enough; in the US, the CDC (Centers for Disease Control) rules. With the official source of each rule.",
   "hq.papeles.mascotas.use": "Tick «I travel with a dog, cat or ferret». Red notices must be done before leaving. The countries come from the active scenario's route. Always confirm with your vet.",
+  "hq.papeles.radio.t": "Walkie-talkies and radios",
+  "hq.papeles.radio.what": "Which radio you can carry and use without a licence in the countries on your route, to talk between vehicles in a convoy or with someone who wanders off: in the EU and the CEPT (European Conference of Postal and Telecommunications Administrations), PMR446; in the US, licence-free FRS and GMRS with an FCC (Federal Communications Commission) licence. With the source of each rule.",
+  "hq.papeles.radio.use": "The countries come from the active scenario's route. In amber, confirm before using the radio; where there is no clear rule, declare the walkie-talkies at customs.",
   "hq.presupuesto.cifras.t": "Totals and categories",
   "hq.presupuesto.cifras.what": "At the top, the likely budget, per person, per day and per km, split into recurring (fuel, tolls, living, maintenance, general) and one-off. Below, the cost of each category under three scenarios (optimistic, likely and unfavourable) and the total.",
   "hq.presupuesto.cifras.use": "It changes with the scenario, the vehicle and the parameters below; the assumptions are adjusted just below the table.",
@@ -2816,6 +2819,7 @@
   "help.papeles.tip.1": "Many countries require a passport valid for 6 months on entry: the margin is counted from the end of the trip.",
   "help.papeles.tip.2": "Document photos go into the backup “with photos”.",
   "help.papeles.tip.3": "With a pet: tick «I travel with a dog, cat or ferret» in Paperwork to see what each country on the route requires and, above all, whether returning to the EU needs the rabies antibody test, which is done months before leaving.",
+  "help.papeles.tip.4": "Walkie-talkies: in Paperwork you see whether you can use a PMR446 without a licence in each country on the route (EU and CEPT), what is allowed in the US (FRS, GMRS) and where it is wise to declare them at customs.",
   "help.mantenimiento.what": "Maintenance reminders by kilometres for the active vehicle, with the Iveco manual's schedule and the spare parts for each task. It tells you what's due before leaving and at what km of the trip. Below, “Spares and workshops”: Iveco dealers, truck workshops and spare parts shops in each country, with their source.",
   "help.mantenimiento.step.1": "Log today's odometer reading.",
   "help.mantenimiento.step.2": "For each task, enter at what km (and date) it was last done.",
@@ -2980,5 +2984,10 @@
   "pet.titer": "To return to the EU from {list}: EU animal health certificate from an official vet (no more than 10 days before arrival) and rabies antibody test: the sample 30 days or more after the vaccination, then a 3-month wait before travelling. Do it before leaving home.",
   "pet.listed": "From {list} you return to the EU without an antibody test, with the EU animal health certificate.",
   "pet.us": "Dogs to the US: 6 months or older, microchip and the CDC Dog Import Form receipt (free, one per dog). If the dog has been in a high-risk rabies country, more is required.",
-  "pet.entry": "Entering {list}: each country has its own rules for animals; confirm them with its embassy or official veterinary service before leaving."
+  "pet.entry": "Entering {list}: each country has its own rules for animals; confirm them with its embassy or official veterinary service before leaving.",
+  "radio.title": "Walkie-talkies and radios",
+  "radio.eu": "PMR446 walkie-talkies (446 MHz, 0.5 W) without a licence: you may carry and use them freely.",
+  "radio.cept": "PMR446 is free to use under the CEPT decision, but each country decides whether it applies it: confirm before using it.",
+  "radio.us": "FRS without a licence (FCC-certified radios, up to 2 W). GMRS needs an FCC licence (10 years, from age 18). A European PMR446 walkie-talkie is not FCC-certified: it is not allowed there.",
+  "radio.ask": "there is no clear public rule for travellers: ask the embassy beforehand or declare the walkie-talkies at customs, as they may require an authorisation."
 }

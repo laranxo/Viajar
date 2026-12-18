@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.200.0 · 2026-12-18
+- Papeles › Walkies y emisoras: para cada país de la ruta, qué radio se puede llevar y usar sin licencia (PMR446 en la UE; en el resto de la CEPT, como Suiza, Reino Unido, Andorra o Turquía, a confirmar; en EE. UU., FRS sin licencia y GMRS con licencia de la FCC, y el PMR446 europeo no vale) y dónde conviene declararlos en la aduana. Con la fuente de cada norma. (PR 129)
+
 ## 2.199.0 · 2026-12-18
 - Presupuesto: si la ruta pasa por un país con pase de parques nacionales en los datos (hoy EE. UU., pase anual para no residentes de 250 USD, y Canadá, Discovery Pass de familia o grupo de 167,50 CAD; por vehículo), se suma a Generales una vez por año de estancia. En Parámetros generales, «Pase de parques nacionales» › «No lo compraré» lo quita. (PR 128)
 
