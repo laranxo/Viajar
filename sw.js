@@ -106,7 +106,7 @@ const H = {
   "js/net.js": "f625e0f07e6f",
   "js/elevnet.js": "82769344d62c",
   "js/osmnet.js": "b3a1cf96e696",
-  "js/pumpprices.js": "a0aa114a7ae4",
+  "js/pumpprices.js": "7c8c45b2bf38",
   "js/weathernet.js": "0ffd14409c8e",
   "js/gpx.js": "933419438eae",
   "js/events.js": "10b9d46369c7",

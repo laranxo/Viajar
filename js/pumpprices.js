@@ -23,7 +23,7 @@ const KEY = c => `prices:${c}`;
 const mem = {};
 
 /** Solo filas con sitio y precios de verdad: el archivo llega de fuera. */
-const clean = j => Array.isArray(j?.s) ? {date: String(j.date || '').slice(0, 10), src: PRICE_SRC[j.src] ? j.src : '',
+const clean = j => Array.isArray(j?.s) ? {date: String(j.date || '').slice(0, 10), src: Object.hasOwn(PRICE_SRC, j.src) ? j.src : '',
   s: j.s.filter(r => Array.isArray(r) && Number.isFinite(r[0]) && Number.isFinite(r[1]) && [r[2], r[3]].some(Number.isFinite))
     .map(([lat, lon, d, p, name, date]) => [lat, lon, Number.isFinite(d) ? d : null, Number.isFinite(p) ? p : null, String(name || '').slice(0, 60), String(date || '').slice(0, 10)])} : null;
 
