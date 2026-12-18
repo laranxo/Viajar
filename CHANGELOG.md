@@ -8,7 +8,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.213.0 · 2026-12-18
+## 2.212.0 · 2026-12-18
 - En el móvil sin instalar, «Instalar app» es un botón redondo ⤓ y ya no empuja fuera de la pantalla ⚙ ni «?». En pantallas estrechas (o con la letra al 200 %) el escenario va en su propia línea y se lee entero. (PR 144)
 - Importes, cambio y litros admiten coma o punto («12,5» o «12.5») sea cual sea el idioma de la app, y abren el teclado numérico; «1.200,50» también vale. Antes, con la app en inglés y el teclado en español, «12,5» se apuntaba como 125. (PR 144)
 - Tema claro más legible al sol: gris, ámbar y naranja más oscuros, pestañas en blanco y campos con un borde que se ve. (PR 144)
