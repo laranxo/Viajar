@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.216.0 · 2026-12-18
+- Diario con fotos: en Hoy › El día puedes añadir de 1 a 6 fotos de cada día y escribir un texto largo. Se guardan en el móvil, van en la copia «con fotos» y debajo ves cuánto ocupa la app. (PR 147)
+- Al abrir, la app borra las fotos de días que ya no existen (por ejemplo, borrados en otro móvil y llegados al sincronizar), para que no ocupen sitio. (PR 147)
+
 ## 2.215.0 · 2026-12-18
 - «¿Listo para desconectar?» en En ruta: antes de un tramo sin cobertura, una lista que se comprueba sola con lo que necesitas guardado para tu ruta (mapa detallado, relieve y mapa ligero, sitios, restricciones, tiempo, cambio de moneda, copia, plan de regreso y papeles con foto) y «Descargar lo que falta» para bajarlo de una vez. (PR 146)
 - Mapas sin conexión: «Descargar las de mi ruta» incluye también los países de paso (por ejemplo Francia camino de los Balcanes). (PR 146)

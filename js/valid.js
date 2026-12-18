@@ -79,7 +79,7 @@ export function checkLatLon(lat, lon) {
 }
 
 /** Claves que guardan un id o apuntan a uno (escenario activo, diario de un apunte…). */
-const ID_KEYS = new Set(['id', 'active', 'vehicleId', 'journalId', 'journal', 'scenario', 'vehicle', 'place', 'stops', 'a', 'b', 'from', 'to']);
+const ID_KEYS = new Set(['id', 'active', 'vehicleId', 'journalId', 'journal', 'scenario', 'vehicle', 'place', 'stops', 'a', 'b', 'from', 'to', 'photos']);
 /** Partes del estado sin ids que limpiar: cachés con claves «a>b» (rutas, trazado) e historial de cambios de la base. */
 const SKIP = new Set(['live', 'dbHistory']);
 const clean = v => v.replace(/[<>"'`&]/g, '_');

@@ -21,9 +21,12 @@ export const DONATE = {url: 'https://ko-fi.com/viajarapp', name: 'Ko-fi'}; // i1
 /** Clave pública que comprueba los códigos. La privada solo la tiene el autor. */
 export const PUBLIC_KEY = {kty: 'EC', crv: 'P-256', x: 'YGZMIk8sC0CtKVIJuVmpXjhdoE7lwBK4Db6TEsexOc4', y: 'hqYsNX6IdkJptWIasogCinfZlZwO-b8oPBqFCjEYg1U'}; // i18n: no (clave)
 /** Lo que pide cada función que no es gratis: 'apoyo' (quien dona) o 'pro' (de pago, futuro). Lo que no está aquí es gratis. */
-export const FEATURES = {colores: 'apoyo', escenarios: 'pro', vehiculos: 'pro', perfiles: 'pro', excel: 'pro'};
+export const FEATURES = {colores: 'apoyo', escenarios: 'pro', vehiculos: 'pro', perfiles: 'pro', excel: 'pro', libro: 'pro', fotos: 'pro'};
+/** Funciones de Pro aún sin estrenar: con Pro apagada no se abren para todos como las demás, solo para el administrador
+ *  (y quien tenga un código Pro), para probarlas antes de encender Pro. El Libro del viaje, pedido por Manu el 2026-12-18. */
+export const PREVIEW = new Set(['libro']);
 /** Cuántos se pueden crear gratis de lo que Pro deja tener sin límite. Lo que ya existe nunca se quita ni se bloquea. */
-export const LIMITS = {escenarios: 2, vehiculos: 1, perfiles: 1};
+export const LIMITS = {escenarios: 2, vehiculos: 1, perfiles: 1, fotos: 2}; // fotos: por día del diario
 /** Pro encendida de serie. Apagada (Manu, 2026-12-17): nadie ve límites ni ofertas de Pro hasta que haya muchos usuarios.
  *  El administrador la enciende para todos con «pro»: true en data/pro.json, sin versión nueva (proOn). */
 export let PRO_ON = false;
@@ -156,11 +159,12 @@ export const VIEWS = ['', 'gratis', 'pro'];
 export const adminView = () => isAuthor() && VIEWS.includes(get(KEY.view)) ? get(KEY.view) : '';
 /** Elige cómo ve la app el administrador ('', 'gratis' o 'pro'); un valor desconocido vuelve a '' (todo). */
 export const setAdminView = v => put(KEY.view, VIEWS.includes(v) ? v : '');
-/** Si la función se puede usar: las gratis siempre; con Pro apagada, también las de Pro; las demás, con un código en vigor
- *  que las dé. El administrador lo tiene todo, salvo que esté viendo la app como un usuario gratis o Pro. */
+/** Si la función se puede usar: las gratis siempre; con Pro apagada, también las de Pro (salvo las aún sin estrenar,
+ *  PREVIEW); las demás, con un código en vigor que las dé. El administrador lo tiene todo, salvo que esté viendo la app
+ *  como un usuario gratis o Pro. */
 export function has(feature) {
   const need = FEATURES[feature], view = adminView();
-  if (!need || (need === 'pro' && !proOn() && !view)) return true;
+  if (!need || (need === 'pro' && !proOn() && !view && !PREVIEW.has(feature))) return true;
   if (view) return view === 'pro';
   return isAuthor() || grants(supporter()).has(need);
 }

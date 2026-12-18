@@ -269,7 +269,7 @@ try {
     for (const t of tabs) {
       await go(t);
       const n = await page.locator('main .hq').count();
-      assert.ok(n > 0 || t === 'foro', `${t} sin «?»`); // el Foro sin dirección no pinta bloques
+      assert.ok(n > 0 || ['foro', 'libro'].includes(t), `${t} sin «?»`); // el Foro sin dirección no pinta bloques; el Libro sin Pro solo dice de quién es
       // los «?» se ven (también dentro de las notas plegadas) y no desbordan la pantalla
       const bad = await page.$$eval('main .hq', b => b.filter(x => x.closest('details:not([open])') ? false : !x.getClientRects().length || x.getBoundingClientRect().right > innerWidth + 1).map(x => x.dataset.hq));
       assert.deepEqual(bad, [], t);
@@ -289,7 +289,8 @@ try {
     assert.equal(await page.evaluate(() => location.hash), '#ayuda');
     assert.ok(await page.evaluate(() => { const r = document.getElementById('ay-hoy-mas').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }), 'va al bloque');
     // documento completo: todos los bloques de todas las pantallas, y el buscador filtra
-    const total = await page.evaluate(async () => Object.values((await import('./js/helpitems.js')).ITEMS).flat().length);
+    // sin las pantallas que este móvil no puede abrir (el Libro del viaje, de Pro)
+    const total = await page.evaluate(async () => { const {screenOn} = await import('./js/nav.js'); return Object.entries((await import('./js/helpitems.js')).ITEMS).filter(([k]) => screenOn(k)).flatMap(([, v]) => v).length; });
     assert.equal(await page.locator('.ay-item').count(), total);
     await page.fill('#ay_q', 'carta verde');
     const shown = await page.$$eval('.ay-item', a => a.filter(x => x.offsetParent).map(x => x.id));
@@ -1117,6 +1118,78 @@ try {
     await go('panel'); await go('cuaderno');
     assert.equal(await page.inputValue('#cdnNotes'), 'Llamar al camping y al ferri', 'guardadas al imprimir');
     await page.fill('#cdnNotes', ''); await page.dispatchEvent('#cdnNotes', 'change'); await page.waitForTimeout(200);
+    assert.deepEqual(errors, []);
+  });
+
+  await ok('diario con fotos y libro del viaje (Pro): fotos del día en Hoy, solo el administrador abre el libro, imprime y descarga un HTML con las fotos dentro', async () => {
+    await go('diario');
+    assert.equal(await page.locator('main a[href="#libro"]').count(), 0, 'usuario normal con Pro apagada: sin libro');
+    await go('libro');
+    assert.match(await page.textContent('main'), /es de Xeito Pro/);
+    // administrador con una clave de prueba (la pública de la app se cambia solo en esta página)
+    await page.evaluate(async () => {
+      const a = await import('./js/apoyo.js'), pair = await crypto.subtle.generateKey({name: 'ECDSA', namedCurve: 'P-256'}, true, ['sign', 'verify']);
+      const priv = await crypto.subtle.exportKey('jwk', pair.privateKey);
+      window.__pub = {...a.PUBLIC_KEY}; Object.assign(a.PUBLIC_KEY, {x: priv.x, y: priv.y});
+      if ((await a.useCode(JSON.stringify(priv))).kind !== 'author') throw new Error('sin modo administrador');
+    });
+    const shot = async (color, w, h) => Buffer.from(await page.evaluate(async ([color, w, h]) => {
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = color; g.fillRect(0, 0, w, h);
+      const u = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer()); let s = ''; u.forEach(b => { s += String.fromCharCode(b); }); return btoa(s);
+    }, [color, w, h]), 'base64');
+    await go('hoy');
+    await page.fill('#h_name', 'Camping Libro'); await page.click('#hf button.pri'); await page.waitForTimeout(300);
+    await page.fill('#h_n', 'Primer día\nCena en el puerto'); // sin guardar: al añadir las fotos no se pierde
+    await page.setInputFiles('#h_photo', [{name: 'a.png', mimeType: 'image/png', buffer: await shot('#c4621d', 2000, 1500)}, {name: 'b.png', mimeType: 'image/png', buffer: await shot('#0e7c86', 800, 600)}]);
+    await page.waitForFunction(() => document.querySelectorAll('#hf img[data-ph]').length === 2 && [...document.querySelectorAll('#hf img[data-ph]')].every(i => i.complete && i.naturalWidth > 0), null, {timeout: 8000});
+    assert.match(await page.textContent('main'), /Fotos del día \(2 de 6\)/);
+    assert.equal(await page.$eval('#hf img[data-ph]', i => i.naturalWidth), 1280, 'reducida como las de los tickets');
+    await page.waitForFunction(() => /MB/.test(document.querySelector('#h_space')?.textContent || ''), null, {timeout: 5000});
+    assert.equal(await page.inputValue('#h_n'), 'Primer día\nCena en el puerto', 'texto largo de varias líneas, guardado al añadir las fotos');
+    await page.click('[data-act=dayPhotoSee]'); await page.waitForSelector('.photo-view img');
+    await page.click('.photo-view');
+    // el libro, desde Diario
+    await go('diario');
+    await page.click('main a[href="#libro"]'); await page.waitForTimeout(800);
+    assert.equal(await page.evaluate(() => location.hash), '#libro');
+    assert.equal(await page.$eval('#secs a.on', a => a.getAttribute('href')), '#diario', 'en la sección Viaje, que vuelve a Diario');
+    assert.equal(await page.locator('#tabs a.on').count(), 0, 'sin pestaña propia');
+    await page.waitForFunction(() => document.querySelectorAll('.lb-ph img').length === 2 && [...document.querySelectorAll('.lb-ph img')].every(i => i.complete && i.naturalWidth > 0), null, {timeout: 8000});
+    assert.ok(await page.locator('#lbMap svg path').count() > 0, 'mapa del recorrido');
+    const txt = await page.textContent('main');
+    for (const x of ['El viaje', 'Recorrido', 'Día a día', 'Camping Libro', 'Cena en el puerto']) assert.ok(txt.includes(x), x);
+    await page.evaluate(() => { window.print = () => { window.__printed = true; }; });
+    await page.click('[data-act=lbPrint]');
+    assert.equal(await page.evaluate(() => window.__printed), true);
+    await page.emulateMedia({media: 'print'});
+    const tools = await page.evaluate(() => !!document.querySelector('.lb-tools').offsetParent);
+    await page.emulateMedia({media: 'screen'});
+    assert.equal(tools, false, 'en papel, sin botones');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=lbFile]')]);
+    assert.match(dl.suggestedFilename(), /^diario_.+\.html$/);
+    const file = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
+    assert.equal((file.match(/<img src="data:image\/jpeg;base64,/g) || []).length, 2, 'las dos fotos dentro');
+    assert.match(file, /Content-Security-Policy/);
+    assert.doesNotMatch(file, /<script|data-ph=/);
+    // el archivo se abre solo, sin la app ni conexión
+    const ctx = await page.context().browser().newContext(), other = await ctx.newPage();
+    await other.setContent(file);
+    assert.deepEqual(await other.evaluate(() => Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().then(() => i.naturalWidth > 0, () => false); }))), [true, true], 'las fotos se ven');
+    await ctx.close();
+    // vista de usuario gratis: sin libro
+    await page.evaluate(async () => (await import('./js/apoyo.js')).setAdminView('gratis'));
+    await go('diario');
+    assert.equal(await page.locator('main a[href="#libro"]').count(), 0);
+    await page.evaluate(async () => (await import('./js/apoyo.js')).setAdminView(''));
+    // quitar las fotos y el día de la prueba
+    await go('hoy');
+    for (let i = 0; i < 2; i++) { page.once('dialog', d => d.accept()); await page.click('[data-act=dayPhotoDel]'); await page.waitForTimeout(300); }
+    assert.equal(await page.locator('#hf img[data-ph]').count(), 0);
+    await page.evaluate(async () => {
+      const a = await import('./js/apoyo.js'), m = await import('./js/model.js');
+      a.leaveAdmin(); Object.assign(a.PUBLIC_KEY, window.__pub);
+      m.S.days = m.S.days.filter(d => d.place?.name !== 'Camping Libro'); m.save();
+    });
     assert.deepEqual(errors, []);
   });
 

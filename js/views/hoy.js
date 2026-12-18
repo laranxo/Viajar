@@ -12,10 +12,14 @@ import {compute} from '../calc.js';
 import {addExpense, payerFields, payerOf} from './gastos.js';
 import {peopleOf} from '../split.js';
 import {calcCard} from '../fxcalc.js';
-import {compress} from '../photos.js';
+import {compress, putPhoto, getPhoto, showPhoto, fillPhotos, dayPhotoId, DAY_MAX} from '../photos.js';
+import {dropPhotos} from '../profiles.js';
+import {space} from '../store.js';
+import {canAdd} from '../apoyo.js';
+import {allowAdd} from '../apoyoui.js';
 import {kpi, options, countryOptions, fullOptions, NUM_INPUT} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {$, fmt, sum, today, toast, here, days, shareText, toNum} from '../util.js';
+import {$, fmt, fdate, megas, sum, today, toast, here, days, shareText, toNum} from '../util.js';
 import {eur, paid} from '../money.js';
 
 /** Fecha que se está apuntando (hoy salvo que la cambies), ubicación del día y foto del próximo ticket. */
@@ -90,7 +94,8 @@ export function view() {
     <div><label for="h_kind">${t('hoy.sleep')}</label><select id="h_kind">${options([['', '—'], ...Object.entries(SLEEP)], day?.place?.kind || '')}</select></div>
     <div><label for="h_name">${t('hoy.site')}</label><input id="h_name" value="${day?.place?.name || ''}" placeholder="${t('hoy.siteEg')}"></div>
     <div><label>${t('hoy.loc')}</label><button type="button" class="sm" data-act="hoySpot">📍 ${spot ? `${spot.lat}, ${spot.lon}` : day?.place?.lat != null ? t('hoy.loc.saved') : t('hoy.loc.take')}</button></div>
-    <div class="wide-field"><label for="h_n">${t('hoy.dayNote')}</label><input id="h_n" value="${day?.notes || ''}"></div>
+    <div class="wide-field"><label for="h_n">${t('hoy.dayNote')}</label><textarea id="h_n" rows="3" maxlength="${NOTE_MAX}">${day?.notes || ''}</textarea></div>
+    ${dayPhotos(day)}
     <div class="btns"><button class="pri">${day ? t('hoy.dayUpdate') : t('hoy.daySave')}</button><button type="button" data-act="hoyReport">📨 ${t('hoy.report')}</button>${hq('hoy.parte')}</div>
   </div></form>
 
@@ -102,6 +107,19 @@ export function view() {
     : html`<p class="small muted">${t('hoy.none')}</p>`}
   ${pace(J, E, D, d0, st)}
   <div class="btns"><a class="btn" href="#gastos">${t('hoy.allExp')}</a><a class="btn" href="#diario">${t('hoy.diary')}</a></div>`;
+}
+
+/** Largo máximo del texto del día: da para una página del diario (D-06) sin hacer pesado el estado. */
+export const NOTE_MAX = 4000;
+
+/** Fotos del día (D-06): miniaturas (se llenan en after), ✕ para quitar una y «Añadir fotos» hasta DAY_MAX. */
+function dayPhotos(day) {
+  const ids = day?.photos || [], room = canAdd('fotos', ids.length);
+  return html`<div class="wide-field day-ph"><span class="lbl">${t('hoy.photos', {n: ids.length, max: DAY_MAX})}</span>
+    ${hq('hoy.fotos')}<div class="ph-row">${ids.map((id, i) => html`<span class="ph"><button type="button" class="ph-see" data-act="dayPhotoSee" data-id="${id}" aria-label="${t('hoy.photo.see', {n: i + 1})}"><img data-ph="${id}" alt=""></button><button type="button" class="sm" data-act="dayPhotoDel" data-id="${id}" aria-label="${t('hoy.photo.del', {n: i + 1})}">✕</button></span>`)}
+    ${ids.length < DAY_MAX ? room ? html`<label class="btn sm" for="h_photo">📷 ${t('hoy.photo.add')}</label><input type="file" id="h_photo" accept="image/*" multiple data-ch="dayPhoto" hidden>`
+    : html`<button type="button" class="sm" data-act="dayPhotoPro">📷 ${t('hoy.photo.add')}</button>` : ''}</div>
+    <span id="h_space" class="small muted" aria-live="polite"></span></div>`;
 }
 
 /** Medias del viaje frente al día que se mira: €, litros, km, l/100 km y cada partida (real y previsto). */
@@ -122,6 +140,42 @@ function pace(J, E, D, d0, st) {
   </tbody></table></div>` : ''}`;
 }
 
+/** Miniaturas del día y espacio que ocupa la app en el móvil (las fotos son lo que más pesa). */
+export async function after() {
+  await fillPhotos($('#hf'));
+  const sp = $('#hf img[data-ph]') && await space(), el = $('#h_space'); // i18n: no (selector)
+  if (!sp || !el?.isConnected) return;
+  const pct = sp.quota ? Math.round(sp.usage / sp.quota * 100) : 0;
+  el.textContent = t('hoy.photo.space', {used: megas(sp.usage), quota: megas(sp.quota), pct});
+  el.classList.toggle('bad', pct >= 80 || sp.free < 200 * 1048576);
+}
+
+// al añadir o quitar una foto se repinta Hoy: antes, lo escrito en «El día» (texto, noche…) pasa al día para no perderlo
+const dayPhotoOf = id => S.days.find(d => d.photos?.includes(id));
+
+on('change', 'dayPhoto', async el => {
+  const files = [...el.files]; el.value = '';
+  if (!files.length) return;
+  const d = formDay(), ids = d.photos ||= [];
+  let n = 0;
+  for (const f of files) {
+    if (ids.length >= DAY_MAX || !allowAdd('fotos', ids.length)) break;
+    try { const id = dayPhotoId(); await putPhoto(id, await compress(f)); ids.push(id); n++; } catch { toast(t('doc.photo.fail')); break; }
+  }
+  if (n) toast(t('hoy.photo.added', {n}));
+  if (files.length > n && ids.length >= DAY_MAX) toast(t('hoy.photo.max', {max: DAY_MAX}));
+  return commit();
+});
+on('click', 'dayPhotoPro', () => allowAdd('fotos', DAY_MAX));
+on('click', 'dayPhotoSee', async el => { const p = await getPhoto(el.dataset.id); if (p) showPhoto(p, fdate(date)); else toast(t('doc.photo.none')); });
+on('click', 'dayPhotoDel', async el => {
+  const d = dayPhotoOf(el.dataset.id);
+  if (!d || !confirm(t('hoy.photo.confirmDel'))) return;
+  if ($('#hf')) formDay(); // i18n: no (selector)
+  d.photos = d.photos.filter(x => x !== el.dataset.id);
+  await dropPhotos([el.dataset.id]);
+  return commit();
+});
 on('change', 'hoyDate', el => { date = el.value || today(); spot = null; render(); });
 on('change', 'hoyPhoto', async el => {
   const f = el.files[0]; if (!f) return;
@@ -150,13 +204,19 @@ on('click', 'hoySpot', async el => {
   if (!spot) toast(t('hoy.locFail'));
   render();
 });
+/** Pasa al día lo que hay en el formulario de «El día» (lo crea si no existe) y lo devuelve. */
+function formDay() {
+  const d = saveDay(S.days, {journal: journal().id, date, odo: +$('#h_odo').value || null, country: $('#h_c').value,
+    place: {name: $('#h_name').value.trim(), kind: $('#h_kind').value, ...(spot || {})}});
+  d.notes = $('#h_n').value.trim().slice(0, NOTE_MAX); // el cuadro manda: también se puede dejar vacío
+  spot = null;
+  return d;
+}
 /** Guarda «El día» con lo que hay en el formulario. Devuelve el cuentakilómetros puesto (o null). */
 function storeDay() {
   const odo = +$('#h_odo').value || null;
-  saveDay(S.days, {journal: journal().id, date, odo, country: $('#h_c').value,
-    place: {name: $('#h_name').value.trim(), kind: $('#h_kind').value, ...(spot || {})}, notes: $('#h_n').value.trim()});
+  formDay();
   bumpOdo(odo, date);
-  spot = null;
   return odo;
 }
 on('submit', 'hoyDay', () => {

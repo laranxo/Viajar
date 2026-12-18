@@ -76,6 +76,14 @@ export async function batch(ops) {
     : apply((k, v) => localStorage.setItem(LS(k), JSON.stringify(v)), k => localStorage.removeItem(LS(k))));
   if (hasIdb()) ops.forEach(([k]) => lsDrop(k));
 }
+/** Claves guardadas que empiezan por prefix (p. ej. las fotos, «img:»); rechaza si no se puede leer. */
+export async function keys(prefix) {
+  return run(d => d ? new Promise((resolve, reject) => {
+    const q = d.transaction('kv').objectStore('kv').getAllKeys(IDBKeyRange.bound(prefix, prefix + '\uffff'));
+    q.onsuccess = () => resolve(q.result.filter(k => typeof k === 'string'));
+    q.onerror = () => reject(q.error || new Error(t('store.readFail')));
+  }) : Array.from({length: localStorage.length}, (_, i) => localStorage.key(i)).filter(k => k?.startsWith(LS(prefix))).map(k => k.slice(LS('').length)));
+}
 /** Borra un valor; rechaza si no se puede. */
 export const del = key => batch([[key, undefined]]);
 

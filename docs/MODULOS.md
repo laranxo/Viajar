@@ -37,7 +37,8 @@ aquí** en su grupo.
 | `js/store.js` | IndexedDB (localStorage solo sin IndexedDB); los fallos al guardar no se callan, un fallo al leer o al abrir rechaza (nunca es «no hay datos») y la conexión perdida se reabre. |
 | `js/profiles.js` | Varios perfiles (juegos de datos completos) en el mismo móvil. |
 | `js/sync.js` | Sincronizar un perfil entre móviles por archivo, con fusión a tres bandas (sin DOM). |
-| `js/photos.js` | Fotos de tickets y documentos, reducidas y guardadas en binario aparte del estado. |
+| `js/photos.js` | Fotos de tickets, documentos y días del diario (de 1 a 6 por día), reducidas y guardadas en binario aparte del estado. |
+| `js/book.js` | Libro del viaje (Pro): el diario con sus fotos, mapa del recorrido, km y gasto, en pantalla o en un solo archivo HTML. |
 | `js/netlog.js` | Último acierto y fallo de cada servicio en línea. |
 
 ## Textos, formatos y plantillas
@@ -141,6 +142,7 @@ Cada una exporta `view()` y, si los necesita, `after()`, `leave()` y `enabled()`
 | `js/views/calendario.js` | (Ruta) Entradas y salidas por país con límites, y mejor época para salir. |
 | `js/views/escenarios.js` | (Ruta) Comparación de escenarios y variables con más impacto. |
 | `js/views/cuaderno.js` | (Ruta, sin pestaña: botón del Panel) Cuaderno de ruta: el escenario entero para leer, imprimir o guardar en PDF. |
+| `js/views/libro.js` | (Viaje, sin pestaña: botón de Diario; Pro, solo administrador con Pro apagada) Libro del viaje para imprimir, guardar en PDF o descargar. |
 | `js/views/hoy.js` | (Viaje) Apuntar el gasto, el repostaje y el día. |
 | `js/views/enruta.js` | (Viaje) La pantalla del día: dónde estás y qué viene. |
 | `js/views/diario.js` | (Viaje) Diarios, días, resumen, gráficos y exportación. |
