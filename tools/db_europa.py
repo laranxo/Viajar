@@ -67,8 +67,11 @@ SRC = {
  "vs_pt": ("Vansloth – Portugal by campervan, money (revisado 21-09-2026)", "https://www.vansloth.com/country-guides/portugal/money/", "E"),
  "cc_ad": ("Campercontact – Camping Casal (Canillo, Andorra)", "https://www.campercontact.com/en/andorra/canillo/canillo/76972/camping-casal", "E"),
  "pm_ad": ("PreciosMundi – Comparación de precios España vs Andorra", "https://preciosmundi.com/comparacion/espana_vs_andorra", "F"),
+ "as_al_inv": ("Albania Spirit – Seasonal road closures in Albania (2026)", "https://www.albania-spirit.com/guides/seasonal-road-closures-albania/", "E"),
+ "tp_bura": ("tportal.hr – Olujni vjetar zatvorio dionicu autoceste i Jadranske magistrale (HAK, 08-01-2024)", "https://www.tportal.hr/vijesti/clanak/vozaci-oprez-olujni-vjetar-zatvorio-dionicu-autoceste-i-jadranske-magistrale-20240108", "C"),
 }
 SRC_16 = {"ano_ba", "es_pli_xk", "rv_rs", "bi_me", "nbo_mk", "sigma_al", "hsb_tr", "vs_es", "vs_fr", "vs_pt", "cc_ad", "pm_ad"}
+SRC_18 = {"as_al_inv", "tp_bura"}  # invierno en Albania y bura en Croacia, para las rutas de Navidad
 
 COUNTRIES = {
  "SI": {"name": "Eslovenia", "cur": "EUR", "region": "ue"},
@@ -96,7 +99,7 @@ def add(g):
     d, P, b, f, cl, XEITO_NOTE = g["d"], g["P"], g["b"], g["f"], g["cl"], g["XEITO_NOTE"]
     HOY = g["HOY"] = "2026-12-12"  # fecha de consulta de estos datos (d() lee HOY de build_db)
     for k, v in SRC.items():
-        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": "2026-12-16" if k in SRC_16 else HOY}
+        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": "2026-12-18" if k in SRC_18 else "2026-12-16" if k in SRC_16 else HOY}
     g["countries"]["IT"]["region"] = "ue"
     g["countries"].update(COUNTRIES)
 
@@ -291,6 +294,13 @@ def add(g):
         ("KOT", "Kotor", "ME", 42.42, 18.77, "ciudad"), ("BAR", "Bar", "ME", 42.09, 19.09, "puerto"), ("TGD", "Podgorica", "ME", 42.44, 19.26, "ciudad"),
         ("TIA", "Tirana", "AL", 41.33, 19.82, "ciudad"), ("DUR", "Durrës", "AL", 41.31, 19.45, "puerto"), ("SAR", "Sarandë", "AL", 39.88, 20.01, "ciudad"),
         ("GJI", "Gjirokastër", "AL", 40.08, 20.14, "ciudad"),
+        ("BER", "Berat", "AL", 40.71, 19.95, "ciudad"), ("PRM", "Përmet", "AL", 40.24, 20.35, "ciudad"), ("KRC", "Korçë", "AL", 40.62, 20.78, "ciudad"),
+        ("POG", "Pogradec", "AL", 40.90, 20.65, "ciudad"), ("SHK", "Shkodër", "AL", 42.07, 19.51, "ciudad"), ("VLO", "Vlorë", "AL", 40.47, 19.49, "ciudad"),
+        ("HIM", "Himarë", "AL", 40.10, 19.75, "ciudad"),
+        ("ULC", "Ulcinj", "ME", 41.93, 19.22, "ciudad"), ("BUD", "Budva", "ME", 42.29, 18.84, "ciudad"), ("CET", "Cetinje", "ME", 42.39, 18.92, "ciudad"),
+        ("VIR", "Virpazar (lago Skadar)", "ME", 42.25, 19.09, "ciudad"), ("HNO", "Herceg Novi", "ME", 42.45, 18.53, "ciudad"),
+        ("STO", "Ston", "HR", 42.84, 17.70, "ciudad"), ("MAK", "Makarska", "HR", 43.30, 17.02, "ciudad"), ("TRO", "Trogir", "HR", 43.52, 16.25, "ciudad"),
+        ("SIB", "Šibenik", "HR", 43.73, 15.89, "ciudad"),
         ("SKP", "Skopie", "MK", 42.00, 21.43, "ciudad"), ("OHD", "Ohrid", "MK", 41.12, 20.80, "ciudad"),
         ("PRN", "Pristina", "XK", 42.66, 21.17, "ciudad"), ("PRZ", "Prizren", "XK", 42.21, 20.74, "ciudad"),
         ("BEG", "Belgrado", "RS", 44.82, 20.46, "ciudad"), ("INI", "Niš", "RS", 43.32, 21.90, "ciudad"),
@@ -367,6 +377,20 @@ def add(g):
         "text": "Invierno: nieve y heladas en el interior (Sarajevo, Sofía, Skopie, Capadocia bajan de 0 °C de noche). En Kosovo el equipo de invierno es obligatorio del 15-11 al 15-03 y sin él no puedes circular; otros países de la zona tienen normas parecidas: lleva neumáticos de invierno y cadenas.",
         "source": "vs_xk", "source_name": g["sources"]["vs_xk"]["name"], "url": "https://www.vansloth.com/country-guides/kosovo/driving/", "consulted": HOY, "source_type": "E", "status": "estimado"})
 
+    g["seasons"] += [
+        {"id": "S_AL_INV", "name": "Invierno en las montañas de Albania", "months": [11, 12, 1, 2, 3], "countries": ["AL"], "max_lat": None, "region": "", "level": "warn",
+         "text": "Albania en invierno: la carretera de Theth suele estar cortada a vehículos normales de mediados de noviembre a finales de marzo, la de Valbona pide 4×4 "
+                 "y el ferri del lago Koman baja a 3-4 días por semana. El puerto de Llogara cierra de 1 a 7 días con nieve entre diciembre y febrero: "
+                 "el túnel de Llogara (de peaje) lo evita. La subida a Dardha y la carretera de Korçë a Përmet por Ersekë (a unos 1.000 m) pueden pedir cadenas: "
+                 "con nieve, ve por Pogradec, Elbasan y Berat. Deja uno o dos días de margen y pregunta en el alojamiento si abre.",
+         "source": "as_al_inv", "source_name": SRC["as_al_inv"][0], "url": SRC["as_al_inv"][1], "consulted": "2026-12-18", "source_type": "E", "status": "estimado"},
+        {"id": "S_HR_BURA", "name": "Bura en la costa de Croacia", "months": [11, 12, 1, 2, 3], "countries": ["HR"], "max_lat": None, "region": "", "level": "warn",
+         "text": "Bura (viento fuerte del nordeste, sobre todo en invierno): HAK cierra tramos de la autopista A1 (Sveti Rok–Posedarje), de la Jadranska magistrala (D8) "
+                 "y puentes como el de Krk, a veces a todo el tráfico y a menudo al grupo I (motos, caravanas, remolques y furgonetas de más de 1,9 m de alto). "
+                 "Mira hak.hr antes de cada etapa por la costa.",
+         "source": "tp_bura", "source_name": SRC["tp_bura"][0], "url": SRC["tp_bura"][1], "consulted": "2026-12-18", "source_type": "C", "status": "confirmado"},
+    ]
+
     # ---------- Ruta predefinida ----------
     g["routes"].append({"id": "R_BALC_TR", "name": "Balcanes y Turquía (Barcelona–Ancona–Split … Estambul … Bari)", "legs": [
         ["BCN", "MRS", "autopista"], ["MRS", "GOA", "autopista"], ["GOA", "ANC", "autopista"], ["ANC", "SPU", "ferry"], ["SPU", "DBV", "convencional"],
@@ -375,6 +399,26 @@ def add(g):
         ["CAP", "ANT", "montana"], ["ANT", "IZM", "convencional"], ["IZM", "EDR", "autopista"], ["EDR", "SKG", "autopista"], ["SKG", "MET", "convencional"],
         ["MET", "IGO", "montana"], ["IGO", "BRI", "ferry"], ["BRI", "ROM", "autopista"], ["ROM", "GOA", "autopista"], ["GOA", "MRS", "autopista"], ["MRS", "BCN", "autopista"]],
         "days": {"HR": 5, "ME": 4, "AL": 6, "MK": 3, "BG": 3, "TR": 30, "GR": 8, "IT": 4}})
+
+    # Rutas de invierno por Albania, Montenegro y Croacia (Navidad 2026): costa y valles; sin Theth, Valbona ni Durmitor,
+    # que en invierno se cortan. La de 3 semanas enlaza las otras con los mismos tramos.
+    c, m = "convencional", "montana"
+    al_sur = [["DUR", "BER", c], ["BER", "PRM", m], ["PRM", "GJI", c], ["GJI", "SAR", c], ["SAR", "HIM", c], ["HIM", "VLO", c]]
+    me_costa = [["SHK", "ULC", c], ["ULC", "BUD", c], ["BUD", "KOT", c]]
+    hr_sur = [["KOT", "DBV", c], ["DBV", "STO", c], ["STO", "MAK", c], ["MAK", "SPU", c], ["SPU", "TRO", c], ["TRO", "SIB", c], ["SIB", "DBV", "autopista"]]
+    me_vuelta = [["HNO", "CET", c], ["CET", "VIR", m], ["VIR", "SHK", c], ["SHK", "DUR", c]]
+    g["routes"] += [
+        {"id": "R_AL_SUR", "name": "Albania del sur en invierno (Durrës … Berat … Gjirokastër … Sarandë … Vlorë … Durrës)",
+         "legs": al_sur + [["VLO", "DUR", c]], "days": {"AL": 7}},
+        {"id": "R_AL_KOR", "name": "Albania interior en Navidad (Durrës … Tirana … Pogradec … Korçë … Përmet … Berat … Durrës)", "legs": [
+            ["DUR", "TIA", "autopista"], ["TIA", "POG", c], ["POG", "KRC", c], ["KRC", "PRM", m], ["PRM", "BER", m], ["BER", "DUR", c]], "days": {"AL": 7}},
+        {"id": "R_ME_INV", "name": "Montenegro en invierno (Durrës … Ulcinj … Kotor … Herceg Novi … Cetinje … lago Skadar … Durrës)",
+         "legs": [["DUR", "SHK", c]] + me_costa + [["KOT", "HNO", c]] + me_vuelta, "days": {"AL": 2, "ME": 6}},
+        {"id": "R_HR_SUR", "name": "Croacia del sur en invierno (Kotor … Dubrovnik … Split … Šibenik … Dubrovnik … Kotor)",
+         "legs": hr_sur + [["DBV", "KOT", c]], "days": {"HR": 7, "ME": 1}},
+        {"id": "R_ADR_NAV", "name": "Navidad en Albania, Montenegro y Croacia, 3 semanas (Durrës … Sarandë … Kotor … Split … Cetinje … Durrës)",
+         "legs": al_sur + [["VLO", "SHK", c]] + me_costa + hr_sur + [["DBV", "HNO", c]] + me_vuelta, "days": {"AL": 10, "ME": 4, "HR": 7}},
+    ]
 
     # ---------- Seguridad (MAEC) ----------
     g["safety"].update({

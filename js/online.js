@@ -16,7 +16,9 @@ import {ALERT_SRC, inNorthAmerica, nwsPoint, nwsUrl, ecccUrl, firesUrl, parseNws
 import {limitsQuery, parseLimits, NODES_PER_QUERY, LIMITS_FORMAT, LIMITS_SOURCE} from './limits.js';
 import {landQuery, parseLand, padusUrl, parsePadus, landVerdict} from './land.js';
 
-const net = (key, url, opts) => tracked(S.live, key, url, opts);
+const net = (key, url, opts, ms) => tracked(S.live, key, url, opts, ms);
+/** Overpass trabaja hasta 90 s ([timeout:90] en las consultas): se le da algo más antes de cortar. */
+const OVERPASS_MS = 120000;
 
 const FX_SOURCES = [ // i18n: no (nombres de los servicios)
   {name: 'ExchangeRate-API (open.er-api.com)', url: 'https://open.er-api.com/v6/latest/EUR', pick: j => j.rates}, // i18n: no
@@ -245,7 +247,7 @@ async function overpass(key, q, waits = BUSY_WAIT) {
     for (const url of [...OVERPASS.slice(overpassFirst), ...OVERPASS.slice(0, overpassFirst)]) {
       const host = new URL(url).host;
       try {
-        const r = await net(key, url, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}}); // i18n: no
+        const r = await net(key, url, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}}, OVERPASS_MS); // i18n: no
         if (!r.ok) { error = `${r.status === 429 ? t('net.busy429') : r.status === 504 ? t('net.busy504') : 'HTTP ' + r.status} (${host})`; continue; }
         const json = await r.json();
         if (/error/i.test(json.remark || '')) { error = `${t('net.incomplete')} (${host}): ${json.remark.slice(0, 80)}`; logNet(S.live, key, false, error); continue; }

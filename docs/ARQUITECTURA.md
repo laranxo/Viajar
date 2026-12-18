@@ -89,6 +89,7 @@ sequenceDiagram
   participant O as online.js
   H->>M: carga js/main.js (módulo ES)
   M->>M: catchGlobal, initTheme, autoHideHeader, initScrollNav, initFold, initInstall
+  M->>M: await claimWindow (js/onewin.js): las otras ventanas dejan de guardar (y acaban lo que guardaban)
   M->>Mo: startLang, y después loadState + loadProfiles (los nombres de serie salen ya en su idioma)
   Mo->>St: get('state') → migrate() → normalize()
   Note over M,St: si get() no puede leer, aviso «Reintentar» y no se arranca ni se guarda (A-01)
@@ -173,6 +174,7 @@ estado antiguo real.
 | | `img:<id>` | Fotos de tickets y documentos, en binario `{type, buf}` | `photos.js` |
 | | `sync:sent` | Últimos envíos para sincronizar por archivo | `sync.js` |
 | localStorage | `xo.<clave>` | Respaldo de todo lo anterior solo si el navegador no tiene IndexedDB (si lo tiene pero no abre, se rechaza: nunca se guarda aparte) | `store.js` |
+| | `xo.ventana` | Marca de este almacenamiento en el nombre de los candados de ventana (solo compiten las ventanas con los mismos datos) | `onewin.js` |
 | | tema, idioma, registro de errores, borrador de sugerencia, código de apoyo | Cosas pequeñas del móvil, que no van en la copia de seguridad | `theme.js`, `i18n.js`, `errors.js`, `feedback.js`, `apoyo.js` |
 | Cache Storage | `xeito-overland-vNNN` | Archivos de la app de esta versión (`CORE`) y `data/` | `sw.js` |
 | | `xeito-offline-v1` | Paquetes de carreteras y poblaciones por zona | `offline.js` |
@@ -196,7 +198,7 @@ Perfiles, copias y sincronización:
 | Petición | Estrategia |
 |---|---|
 | Archivos de la app (`CORE`) | De la caché de **esta** versión; red solo si falta algo. |
-| `data/` y `maps/` | Red primero (`no-cache`) para estar al día; sin red, la copia guardada, marcada con `x-sw-cache: 1`. |
+| `data/` y `maps/` | Red primero (`no-cache`) para estar al día; sin red, o si a los 3 s no ha contestado, la copia guardada, marcada con `x-sw-cache: 1` (la descarga sigue y se guarda para la próxima vez). Las peticiones `no-cache`/`no-store` de la app («Actualizar ahora») esperan a la red. |
 | `.pmtiles` y otros orígenes (APIs, Hugging Face) | No pasan por la caché del *service worker*. |
 
 Flujo de una versión nueva:

@@ -27,14 +27,26 @@ export function logNet(live, key, ok, detail = '') {
   if (ok) Object.assign(o, {ok: true, okAt: now}); else Object.assign(o, {ok: false, failAt: now, err: String(detail).slice(0, 120)});
 }
 
-/** fetch que anota el resultado en el comprobador. Devuelve la respuesta (o lanza el error, como fetch). */
-export async function tracked(live, key, url, opts) {
+/** Tiempo máximo para que una llamada a la red empiece a contestar (ms). */
+export const NET_TIMEOUT = 30000;
+/**
+ * fetch que se corta si a los `ms` no ha empezado a contestar: con una raya de cobertura, mejor fallar y reintentar
+ * luego que dejar la actualización colgada para siempre. Una vez que contesta, la descarga sigue lo que haga falta
+ * (en un enlace lento, la base entera puede tardar más que eso). Rechaza con un error de nombre TimeoutError.
+ */
+export function fetchWithin(url, opts = {}, ms = NET_TIMEOUT) {
+  const c = new AbortController(), timer = setTimeout(() => c.abort(new DOMException('timeout', 'TimeoutError')), ms); // i18n: no
+  return fetch(url, {...opts, signal: c.signal}).finally(() => clearTimeout(timer));
+}
+/** fetch que anota el resultado en el comprobador, con fetchWithin. Devuelve la respuesta (o lanza el error, como fetch). */
+export async function tracked(live, key, url, opts = {}, ms = NET_TIMEOUT) {
   try {
-    const r = await fetch(url, opts);
+    const r = await fetchWithin(url, opts, ms);
     logNet(live, key, r.ok, r.ok ? '' : `HTTP ${r.status} (${new URL(url, location.href).host})`);
     return r;
   } catch (e) {
-    logNet(live, key, false, `${e.message || t('net.noResp')} (${new URL(url, location.href).host})`);
+    const msg = e?.name === 'TimeoutError' ? t('net.timeout', {s: Math.round(ms / 1000)}) : e.message || t('net.noResp'); // i18n: no (nombre del error)
+    logNet(live, key, false, `${msg} (${new URL(url, location.href).host})`);
     throw e;
   }
 }

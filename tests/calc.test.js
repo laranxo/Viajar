@@ -757,3 +757,33 @@ test('pase de parques nacionales: EE. UU. y Canadá una vez por año de estancia
   const ca = parkPass('CA', 30, {});
   assert.ok(ca > 80 && ca < 150, `Discovery Pass de Canadá (167,50 CAD) en €: ${ca}`);
 });
+
+test('rutas de invierno por Albania, Montenegro y Croacia: solo esos países, enlazadas y con los avisos de invierno', () => {
+  const ids = ['R_AL_SUR', 'R_AL_KOR', 'R_ME_INV', 'R_HR_SUR', 'R_ADR_NAV'], R0 = id => DB.routes.find(r => r.id === id);
+  const place = id => DB.places.find(p => p.id === id);
+  for (const id of ids) {
+    const r = R0(id);
+    assert.ok(r, id);
+    r.legs.forEach(([a, b], i) => {
+      assert.ok(['AL', 'ME', 'HR'].includes(place(a).country) && ['AL', 'ME', 'HR'].includes(place(b).country), `${id}: ${a}–${b} fuera de AL, ME y HR (Neum se evita por Pelješac)`);
+      if (i) assert.equal(r.legs[i - 1][1], a, `${id}: tramos seguidos`);
+    });
+    assert.equal(r.legs[0][0], r.legs.at(-1)[1], `${id}: vuelve a donde empieza`);
+  }
+  for (const id of ids.slice(0, 4)) { const d = Object.values(R0(id).days).reduce((a, b) => a + b, 0); assert.ok(d >= 7 && d <= 8, `${id}: una semana (${d} días)`); }
+  // la de 3 semanas reutiliza los tramos de las otras, salvo los dos enlaces
+  const others = new Set(ids.slice(0, 4).flatMap(id => R0(id).legs.map(l => l.join())));
+  assert.deepEqual(R0('R_ADR_NAV').legs.filter(l => !others.has(l.join())).map(l => `${l[0]}-${l[1]}`), ['VLO-SHK', 'DBV-HNO']);
+  const start = S.settings.start;
+  try {
+    S.settings.start = '2026-12-20';
+    const R = compute(newScenario(R0('R_ADR_NAV')));
+    assert.deepEqual([...R.visited].sort(), ['AL', 'HR', 'ME']);
+    assert.ok(R.totalDays >= 20 && R.totalDays <= 22, `unas tres semanas: ${R.totalDays}`);
+    const txt = R.warn.map(([, t]) => t).join('\n');
+    assert.match(txt, /Theth/, 'aviso de carreteras de montaña de Albania en diciembre');
+    assert.match(txt, /Bura/, 'aviso de bura en Croacia en invierno');
+    S.settings.start = '2027-07-01';
+    assert.doesNotMatch(compute(newScenario(R0('R_ADR_NAV'))).warn.map(([, t]) => t).join('\n'), /Theth|Bura/, 'en verano no hay avisos de invierno');
+  } finally { S.settings.start = start; }
+});
