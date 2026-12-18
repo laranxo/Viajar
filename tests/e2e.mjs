@@ -2296,6 +2296,31 @@ try {
     assert.ok((await rect('.cols2 > .c-side')).t >= (await rect('.cols2 > .c-top')).b, '400 px: una columna');
     assert.deepEqual(errors, []);
   });
+  await ok('si el móvil no puede leer los datos al abrir, la app no arranca vacía ni guarda encima, y «Reintentar» los trae', async () => {
+    const ctx = await browser.newContext({viewport: {width: 400, height: 850}, serviceWorkers: 'block', locale: 'es-ES'});
+    const p = await ctx.newPage();
+    await p.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0) && u.protocol !== 'blob:', r => r.abort());
+    // con la marca, toda lectura de IndexedDB falla (como cuando Safari pierde la conexión); escribir sí funciona
+    await p.addInitScript(() => {
+      if (!sessionStorage.e2eReadFail) return;
+      const tx = IDBDatabase.prototype.transaction;
+      IDBDatabase.prototype.transaction = function (s, mode) { if (mode !== 'readwrite') throw new DOMException('lectura', 'UnknownError'); return tx.call(this, s, mode); };
+    });
+    await p.goto(URL0 + '#hoy'); await p.waitForTimeout(500);
+    const ids = () => p.evaluate(async () => (await import('./js/model.js')).S.expenses.map(e => e.id));
+    await p.evaluate(async () => {
+      const m = await import('./js/model.js');
+      for (let i = 0; i < 5; i++) m.S.expenses.push({id: 'lect' + i, journal: m.S.journalId, kind: 'gasto', date: '2027-01-10', country: 'MA', cat: 'vida', amount: 10, cur: 'EUR', eur: 10});
+      await m.save();
+    });
+    await p.evaluate(() => { sessionStorage.e2eReadFail = '1'; }); await p.reload(); await p.waitForTimeout(800);
+    assert.ok((await p.textContent('main')).includes('No se han podido leer tus datos'), 'aviso en lugar de la app');
+    assert.equal(await p.locator('main button').count(), 1);
+    await p.evaluate(() => { delete sessionStorage.e2eReadFail; });
+    await p.click('main button'); await p.waitForTimeout(800); // «Reintentar»
+    assert.deepEqual((await ids()).filter(x => x.startsWith('lect')), ['lect0', 'lect1', 'lect2', 'lect3', 'lect4'], 'los datos siguen ahí');
+    await ctx.close();
+  });
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {
   await browser.close();

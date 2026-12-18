@@ -129,8 +129,23 @@ function labelStackedTables() {
   }).observe(document.documentElement, {childList: true, subtree: true});
 }
 
+/**
+ * No se pudieron leer los datos guardados (fallo del almacenamiento del móvil): la app no arranca, para no
+ * empezar vacía y guardar encima. «Reintentar» vuelve a abrirla; casi siempre basta.
+ */
+function readFailScreen(err) {
+  logError(err, 'leer', false); // i18n: no (dónde, para el registro)
+  const m = $('#main');
+  m.replaceChildren();
+  const p = document.createElement('p'), b = document.createElement('button');
+  p.className = 'bad'; p.textContent = t('app.readFail');
+  b.className = 'pri'; b.textContent = t('app.retry'); b.onclick = () => location.reload();
+  m.append(p, b);
+}
+
 async function start() {
-  await Promise.all([startLang(), loadState(), loadProfiles()]);
+  await startLang();
+  try { await Promise.all([loadState(), loadProfiles()]); } catch (e) { translateDom(); return readFailScreen(e); }
   translateDom(); // lo fijo de index.html (en español ya viene escrito: así se ve bien antes de cargar)
   persist(); // que Android no borre el diario si el móvil se queda sin espacio
   await loadDB(false);

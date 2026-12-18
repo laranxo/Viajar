@@ -8,6 +8,12 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.204.0 · 2026-12-18
+- Tus datos, más a salvo: si al abrir la app el móvil no deja leerlos (un fallo puntual del almacenamiento, sobre todo en iPhone al volver de segundo plano), la app ya no arranca vacía ni guarda encima de ellos: avisa y ofrece «Reintentar». Antes, un solo fallo de lectura podía borrar todo. (PR 135)
+- Si el iPhone cierra la conexión con el almacenamiento mientras la app está en segundo plano, la app abre otra sola y guarda igual, sin el aviso «No se ha guardado». (PR 135)
+- Lo que se guardó sin la base de datos del navegador (si un día no abrió) se recupera la próxima vez que abra. (PR 135)
+- «Mi viaje» y los demás nombres de serie salen ya en tu idioma al crear el primer diario. (PR 135)
+
 ## 2.203.0 · 2026-12-18
 - Tablet y ordenador: el menú de secciones pasa a una columna a la izquierda, las pestañas dejan de estirarse y el mapa ocupa el alto de la ventana. En el móvil no cambia nada. (PR 133)
 - Tablet en horizontal y ordenador: Panel, Mapa y Presupuesto a dos columnas; el mapa o el resumen sigue a la vista mientras bajas por lo demás. (PR 133)
