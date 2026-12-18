@@ -9,9 +9,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.207.0 · 2026-12-18
-- Nuevo «📖 Cuaderno de ruta», en el Panel: el viaje entero en un solo documento (fechas, tu vehículo con sus medidas, mapa, etapas por días con su clima, países y seguridad, fronteras paso a paso, avisos, dinero, papeles y fuentes) para leerlo, imprimirlo o guardarlo en PDF, también sin conexión. (PR 138)
-- Cada escenario tiene ahora sus notas (contactos, reservas, ideas…), que se escriben en el Cuaderno de ruta y salen en el papel y en el PDF. (PR 138)
-- Al imprimir la Ayuda completa o el Cuaderno de ruta salen también los bloques plegados, en negro sobre blanco aunque uses el tema oscuro. (PR 138)
+- Nuevo «📖 Cuaderno de ruta», en el Panel: el viaje entero en un solo documento (fechas, tu vehículo con sus medidas, mapa, etapas por días con su clima, países y seguridad, fronteras paso a paso, avisos, dinero, papeles y fuentes) para leerlo, imprimirlo o guardarlo en PDF, también sin conexión. (PR 139)
+- Cada escenario tiene ahora sus notas (contactos, reservas, ideas…), que se escriben en el Cuaderno de ruta y salen en el papel y en el PDF. (PR 139)
+- Al imprimir la Ayuda completa o el Cuaderno de ruta salen también los bloques plegados, en negro sobre blanco aunque uses el tema oscuro. (PR 139)
 
 ## 2.206.0 · 2026-12-18
 - Con la app abierta en dos sitios a la vez (instalada y en una pestaña del navegador, o dos pestañas), ya no se borra lo apuntado en una al guardar en la otra: la de antes deja de guardar y lo dice, con «Usar aquí» para volver a ella con todo al día. (PR 136)
