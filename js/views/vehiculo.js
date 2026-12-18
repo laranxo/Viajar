@@ -3,7 +3,7 @@ import {html, th} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, TERRAINS, defaultVehicle} from '../model.js';
-import {field, options} from '../components.js';
+import {field, options, isNum} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {allowAdd} from '../apoyoui.js';
 import {VEHICLE, FACTOR} from '../valid.js';
@@ -73,7 +73,7 @@ export function view() {
 
 on('change', 'vehicle', el => {
   const k = el.dataset.k;
-  if (el.type === 'number') return setNum(el, VEHICLE[k] || {}, v => { mine(); S.vehicle[k] = v; });
+  if (isNum(el)) return setNum(el, VEHICLE[k] || {}, v => { mine(); S.vehicle[k] = v; });
   mine(); S.vehicle[k] = el.value; return commit();
 });
 on('change', 'tanks', el => {
@@ -81,7 +81,7 @@ on('change', 'tanks', el => {
   if (!tanks.length) { toast(t('veh.tanks.bad')); return render(); }
   mine(); S.vehicle.tanks = tanks; return commit();
 });
-on('change', 'nights', el => { S.vehicle.nights[el.dataset.k] = Math.max(0, +el.value || 0); return commit(); });
+on('change', 'nights', el => { S.vehicle.nights[el.dataset.k] = Math.max(0, toNum(el.value) || 0); return commit(); });
 on('change', 'vehToll', el => { S.vehicle.tollClass = +el.value || null; return commit(); });
 on('change', 'factor', el => setNum(el, FACTOR, v => { S.vehicle.factors[el.dataset.k] = v; }));
 

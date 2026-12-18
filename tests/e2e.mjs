@@ -2488,6 +2488,23 @@ try {
       assert.equal(await p.locator('.bk-due').count(), 0);
     } finally { await ctx.close(); }
   });
+  await ok('coma decimal: «12,5» € y «55,3» l en Hoy, y «22,5» l/100 km en Vehículo se guardan tal cual, con teclado decimal', async () => {
+    await go('hoy');
+    assert.equal(await page.getAttribute('#q_amt', 'inputmode'), 'decimal');
+    await page.fill('#q_amt', '12,5'); await page.click('.chip[value=vida]'); await page.waitForTimeout(400);
+    await page.fill('#q_amt', '70,40'); await page.click('.chip[data-fuel]'); await page.waitForTimeout(200);
+    await page.fill('#q_l', '55,3'); await page.click('.chip[data-fuel]'); await page.waitForTimeout(400);
+    const last = await page.evaluate(async () => (await import('./js/model.js')).S.expenses.slice(-2).map(e => [e.amount, e.liters ?? null]));
+    assert.deepEqual(last, [[12.5, null], [70.4, 55.3]], 'antes se guardaban 125 y 553');
+    await go('vehiculo');
+    const cons = page.locator('input[data-k=cons]');
+    assert.equal(await cons.getAttribute('inputmode'), 'decimal', 'teclado numérico también en Vehículo (C-03)');
+    const old = await cons.inputValue();
+    await cons.fill('22,5'); await cons.dispatchEvent('change'); await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.vehicle.cons), 22.5);
+    await page.locator('input[data-k=cons]').fill(old); await page.locator('input[data-k=cons]').dispatchEvent('change'); await page.waitForTimeout(300);
+    await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.expenses.splice(-2); await m.save(); });
+  });
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {
   await browser.close();

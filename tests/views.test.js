@@ -91,7 +91,7 @@ test('cada campo numérico que se guarda tiene su regla de validación', () => {
   const miss = [];
   let seen = 0;
   for (const [n, h] of renderAll())
-    for (const tag of h.match(/<input[^>]*type="number"[^>]*>/g) || []) {
+    for (const tag of h.match(/<input[^>]*(type="number"|data-num)[^>]*>/g) || []) { // data-num: campos de field() (texto con coma decimal)
       const ch = /data-ch="(\w+)"/.exec(tag)?.[1];
       if (!RULES[ch]) continue;
       const [rules, attr] = RULES[ch], key = new RegExp(`data-${attr}="(\\w+)"`).exec(tag)?.[1];
