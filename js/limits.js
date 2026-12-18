@@ -16,6 +16,23 @@ export const LIMITS_FORMAT = 2; // 2: con peso para camiones, por eje y access (
 export const NODES_PER_QUERY = 6000;
 export const LIMITS_SOURCE = {source: 'OpenStreetMap (ODbL) · OSRM', url: 'https://www.openstreetmap.org/copyright'}; // i18n: no
 
+/** Puntos de paso como mucho al pedir a OSRM los nodos de una ruta de ORS (la demo de OSRM admite pocos más). */
+export const ORS_VIAS = 40;
+/**
+ * Puntos [lon, lat] por los que pedir a OSRM los nodos de un tramo de a a b: los dos extremos y, si la ruta guardada
+ * es de ORS (camión, coche o bici), hasta ORS_VIAS puntos de su trazado, para comprobar las vías por las que va ORS y
+ * no la ruta de coche de OSRM (B-10). route.geom puede estar guardado en el otro sentido (de b a a).
+ */
+export function routeVias(route, a, b) {
+  const ends = [[+a.lon, +a.lat], [+b.lon, +b.lat]], g = route?.engine?.startsWith('ORS') && route.geom; // i18n: no (marca)
+  if (!g || g.length < 3) return ends;
+  const near = (p, q) => Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]);
+  const pts = near(g[0], ends[0]) <= near(g[g.length - 1], ends[0]) ? g : [...g].reverse();
+  const n = Math.min(ORS_VIAS, pts.length - 2);
+  const mid = Array.from({length: n}, (_, i) => pts[Math.round((i + 1) * (pts.length - 1) / (n + 1))]);
+  return [ends[0], ...mid, ends[1]];
+}
+
 /** Consulta de Overpass: las vías con alguna de esas etiquetas que pasan por los nodos (con sus nodos y coordenadas). */
 export const limitsQuery = ids => `[out:json][timeout:120];node(id:${ids.join(',')});way(bn)[~"^(${LIMIT_KEYS.join('|')})$"~"."];out body geom;`; // i18n: no (consulta)
 

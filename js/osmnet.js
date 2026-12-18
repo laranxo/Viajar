@@ -1,14 +1,14 @@
 // OpenStreetMap por Overpass: gasolineras de zonas escasas, tiendas y talleres, sitios por la ruta, restricciones
 // (con los nodos de OSRM) y «¿Puedo dormir aquí?» (con PAD-US en EE. UU.).
 import {S, DB, place, save} from './model.js';
-import {legKey, legLine, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
+import {legKey, legLine, cachedRoute, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
 import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, sitesFresh, BOXES_PER_QUERY, SITE_CORRIDOR, SITES_SOURCE, SITES_FORMAT, routeKey} from './sites.js';
 import {today, sleep} from './util.js';
 import {t} from './i18n.js';
 import {logNet} from './netlog.js';
 import {shopKind, SHOP_LABELS} from './vehicles.js';
 import {brandOf, brandRegex, hasBrand} from './brands.js';
-import {limitsQuery, parseLimits, NODES_PER_QUERY, LIMITS_FORMAT, LIMITS_SOURCE} from './limits.js';
+import {limitsQuery, parseLimits, routeVias, NODES_PER_QUERY, LIMITS_FORMAT, LIMITS_SOURCE} from './limits.js';
 import {landQuery, parseLand, padusUrl, parsePadus, landVerdict} from './land.js';
 import {net, POLITE_DELAY, OSRM} from './net.js';
 
@@ -159,9 +159,9 @@ async function fetchSites(sc, {force = false} = {}) {
   return {n: items.length};
 }
 
-/** Nodos de OpenStreetMap por los que pasa la ruta de a a b según OSRM (annotations=nodes), en orden. */
-async function osrmNodes(a, b) {
-  const r = await net('limits', `${OSRM}${a.lon},${a.lat};${b.lon},${b.lat}?overview=false&annotations=nodes`);
+/** Nodos de OpenStreetMap por los que pasa la ruta por los puntos pts ([lon, lat]) según OSRM (annotations=nodes), en orden. */
+async function osrmNodes(pts) {
+  const r = await net('limits', `${OSRM}${pts.map(p => p.join(',')).join(';')}?overview=false&annotations=nodes`);
   // sin carretera, OSRM contesta 400 con NoRoute o NoSegment: no es un fallo, es un tramo que no se puede comprobar
   if (r.status === 400 && ['NoRoute', 'NoSegment'].includes((await r.json().catch(() => ({}))).code)) return []; // i18n: no (códigos de OSRM)
   if (!r.ok) throw new Error('OSRM ' + r.status); // i18n: no (marca)
@@ -188,7 +188,7 @@ async function fetchLimits(sc) {
     limitsProgress.now = {i: legs.length - todo.length + i + 1, total: legs.length}; limitsProgress.listeners.forEach(f => f());
     if (i) await sleep(POLITE_DELAY);
     let ids;
-    try { ids = await osrmNodes(place(l.a), place(l.b)); } catch (e) { return {n: countLimits(), error: e.message}; }
+    try { ids = await osrmNodes(routeVias(cachedRoute(l), place(l.a), place(l.b))); } catch (e) { return {n: countLimits(), error: e.message}; }
     // sin carretera (pista, desierto): sin comprobar, no «nada prohibido» (B-05); se vuelve a intentar la próxima vez
     if (!ids.length) { S.live.limits.noRoad.push(legKey(l)); await save(); continue; }
     const ways = new Map();

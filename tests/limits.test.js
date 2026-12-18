@@ -1,7 +1,7 @@
 // Restricciones de la ruta para el vehículo (js/limits.js). Ejecutar: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {limitsQuery, parseLimits, wayIssues, routeLimits, osmKg, LIMIT_KEYS} from '../js/limits.js';
+import {limitsQuery, parseLimits, wayIssues, routeLimits, osmKg, LIMIT_KEYS, routeVias, ORS_VIAS} from '../js/limits.js';
 
 const XEITO = {type: 'camion', height: 3.5, width: 2.5, length: 7.5, mma: 10000, weight: 9000};
 const COCHE = {type: 'coche', height: 1.5, width: 1.8, length: 4.5, mma: 1900};
@@ -74,4 +74,20 @@ test('más restricciones de OSM: peso para camiones, por eje, access y gálibo e
   assert.deepEqual(wayIssues({access: 'private'}, XEITO).map(x => x.kind), ['motor']);
   assert.deepEqual(wayIssues({maxheight: '11 ft'}, XEITO).map(x => [x.kind, x.lvl]), [['height', 2]], '11 ft = 3,35 m');
   assert.ok(LIMIT_KEYS.includes('maxaxleload') && LIMIT_KEYS.includes('maxweight:hgv'));
+});
+
+test('con una ruta de ORS se comprueban sus vías: OSRM pasa por puntos de su trazado, en el sentido del tramo (B-10)', () => {
+  const a = {lat: 40, lon: -3}, b = {lat: 41, lon: -2};
+  const geom = Array.from({length: 150}, (_, i) => [+(-3 + i / 149).toFixed(4), +(40 + i / 149).toFixed(4)]);
+  assert.deepEqual(routeVias({engine: 'OSRM coche', geom}, a, b), [[-3, 40], [-2, 41]], 'OSRM: solo los extremos');
+  assert.deepEqual(routeVias(null, a, b), [[-3, 40], [-2, 41]], 'sin ruta guardada');
+  const v = routeVias({engine: 'ORS camión', geom}, a, b);
+  assert.equal(v.length, ORS_VIAS + 2);
+  assert.deepEqual([v[0], v.at(-1)], [[-3, 40], [-2, 41]]);
+  assert.ok(v.every((p, i) => !i || p[0] >= v[i - 1][0]), 'de a a b');
+  // guardada en el otro sentido (de b a a): se recorre al revés
+  const r = routeVias({engine: 'ORS camión', geom: [...geom].reverse()}, a, b);
+  assert.ok(r.every((p, i) => !i || p[0] >= r[i - 1][0]));
+  // trazado corto: todos sus puntos intermedios
+  assert.equal(routeVias({engine: 'ORS turismo', geom: geom.slice(0, 5)}, a, b).length, 5);
 });
