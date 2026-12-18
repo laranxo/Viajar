@@ -6,7 +6,8 @@ import {S, scn, cname} from '../model.js';
 import {compute, stayLimits} from '../calc.js';
 import {HOT, VERY_HOT, COLD, VERY_MUGGY, muggy, stationFor, monthRisks, riskLevel, departureMonths, monthScore, RISK_ICON, RISK_NAME} from '../climate.js';
 import {link, rel} from '../components.js';
-import {fmt, fdate, month, days, today} from '../util.js';
+import {fmt, fdate, month, days, today, download, toast, APP_NAME} from '../util.js';
+import {icsEvents, toIcs} from '../ics.js';
 import {on, commit} from '../events.js';
 
 /** «v en ago» cuando la estancia toca varios meses y el dato es de uno de ellos; si no, v. */
@@ -48,6 +49,12 @@ function bestTime(R) {
     return html`<span class="mc l${riskLevel(r)}" title="${month(m)}: ${fmt(s.tmax[m])}/${fmt(s.tmin[m])} °C${r.map(([k]) => ' · ' + RISK_NAME[k]).join('')}"><b>${month(m).slice(0, 1).toUpperCase()}</b>${r.length ? r.map(([k]) => RISK_ICON[k]).join('') : '·'}</span>`; })}</div></div>`)}`;
 }
 
+on('click', 'icsGet', () => {
+  const ev = icsEvents(compute(scn()));
+  if (!ev.length) return toast(t('cal.icsNone'));
+  download(`${APP_NAME.toLowerCase().replace(/\s+/g, '-')}-${today()}.ics`, toIcs(ev), 'text/calendar');
+  toast(t('cal.icsDone', {n: ev.length}));
+});
 on('click', 'bestStart', el => { S.settings.start = el.dataset.d; return commit(); });
 
 /** Pinta Calendario: fecha de salida, entradas y salidas por país con sus límites, clima, mejor época y temporadas. */
@@ -61,6 +68,7 @@ export function view() {
       <td class="${L.visaOver || L.winOver ? 'bad' : ''}">${L.vmax ? (L.win ? t('cal.window', {n: L.vmax, win: L.win}) : t('u.maxDays', {n: L.vmax})) : '—'}</td><td class="${L.vehOver ? 'bad' : ''}">${!L.imax ? '—' : L.vehOver ? t('cal.total', {max: t('u.maxDays', {n: L.imax}), n: R.days[x.c]}) : t('u.maxDays', {n: L.imax})}</td></tr>`; })}
   </tbody></table></div>
   <p class="small muted">${t('cal.split')} ${hq('calendario.fechas')}</p>
+  <div class="btns"><button class="sm" data-act="icsGet">📅 ${t('cal.ics')}</button>${hq('calendario.recordatorios')}</div>
   <h2>${t('cal.climate')} ${hq('calendario.clima')}</h2>
   <p class="small muted">${t('cal.climate.note')}</p>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('cal.station')}</th><th>${t('cal.months')}</th><th class="n">${t('cal.max')}</th><th class="n">${t('cal.min')}</th><th class="n">${t('cal.muggy')}</th><th class="n">${t('cal.rain')}</th><th class="n">${t('cal.wind')}</th><th class="n">${t('cal.sun')}</th><th>${t('cal.source')}</th></tr></thead><tbody>

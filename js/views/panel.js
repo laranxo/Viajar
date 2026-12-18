@@ -9,7 +9,7 @@ import {kpi, costBars, warnings, cols2} from '../components.js';
 import {routeMap} from '../mapsvg.js';
 import {fmt, sum, $, days, shareText, toast} from '../util.js';
 import {planText} from '../share.js';
-import {on} from '../events.js';
+import {on, commit} from '../events.js';
 import {eur} from '../money.js';
 import {hasEngine} from '../vehicles.js';
 import {noticeBox} from '../apoyoui.js';
@@ -22,12 +22,24 @@ function vehLine(V) {
   return hasEngine(V) ? th('panel.with', {veh, cons: fmt(V.cons, 1), tank: fmt(sum(V.tanks))}) : th('panel.withBike', {veh, speed: fmt(V.speed)});
 }
 
+const INFO = 'ℹ️'; // i18n: no (icono)
+/**
+ * Línea discreta, una sola vez: la app no descarga nada sola al abrir (de serie, por privacidad y datos), cómo poner
+ * al día cambio, km y sitios, y dónde se activa. Si ya activaste «Actualizar al abrir», no sale.
+ */
+function privacyNote() {
+  if (S.settings.privacyNoted || S.settings.autoUpdate === true) return '';
+  return html`<div class="warn info small" role="status">${INFO} ${th('panel.privacy.off', {src: html`<a href="#datos">${t('nav.tab.datos')}</a>`, where: html`<a href="#ajustes">${t('nav.tab.ajustes')} › ${t('set.privacy')}</a>`})}
+    <button class="sm" data-act="privacyOk">${t('panel.privacy.ok')}</button></div>`;
+}
+on('click', 'privacyOk', () => { S.settings.privacyNoted = true; return commit(); });
+
 /** Pinta el Panel: cifras del escenario activo, compartir, mapa esquemático, dinero y avisos. */
 export function view() {
   const sc = scn(); if (!sc) return html`<p>${t('sc.none')}</p>`;
   const R = compute(sc), lo = compute(sc, 'opt').total, hi = compute(sc, 'des').total;
   const budget = +S.settings.budget || 0, J = journal(), M = money(entriesOf(J.id), budget);
-  return html`${noticeBox()}${backupReminder()}${cols2(html`<h1>${sc.name}</h1>
+  return html`${noticeBox()}${backupReminder() || privacyNote()}${cols2(html`<h1>${sc.name}</h1>
   ${carRouteNote(sc)}
   <p class="small muted">${vehLine(S.vehicle)} ${hq('panel.cifras')}</p>
   ${S.vehicle.example ? html`<div class="warn info">${th('panel.example', {link: html`<a href="#vehiculo">${t('nav.tab.vehiculo')}</a>`})}</div>` : ''}

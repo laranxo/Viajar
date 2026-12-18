@@ -80,3 +80,11 @@ test('4 → 5: la ruta planificada del Mapa pasa a un escenario y los tramos que
   assert.ok(!('plan' in s));
   assert.deepEqual(s.settings.mapLayers, ['route', 'places']);
 });
+
+test('5 → 6: «Actualizar al abrir» y el recorrido real guardados encendidos de serie pasan a apagados; un apagado elegido se respeta', () => {
+  const s = migrate({v: 5, settings: {autoUpdate: true, autoTrace: false, budget: 3}});
+  assert.equal(s.v, STATE_VERSION);
+  assert.equal(s.settings.autoUpdate, undefined);
+  assert.equal(s.settings.autoTrace, false);
+  assert.equal(s.settings.budget, 3);
+});

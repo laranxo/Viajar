@@ -496,6 +496,21 @@ try {
     assert.match(t, /Dato dudoso: las fuentes se contradicen/); assert.match(t, /Dato dudoso: fiabilidad baja/);
   });
 
+  await ok('recordatorios en el calendario del móvil: archivo .ics con caducidades y plan de regreso, con alarmas (D-10)', async () => {
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.docs = [{id: 'e2e', name: 'Pasaporte', who: '', expires: '2099-06-30', margin: 0, photo: false}]; S.ret = {due: '2099-01-12T18:30'}; }); // i18n: no
+    await go('panel'); await go('calendario');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=icsGet]')]);
+    assert.match(dl.suggestedFilename(), /\.ics$/);
+    const txt = await readFile(await dl.path(), 'utf8');
+    assert.match(txt, /^BEGIN:VCALENDAR\r\n/);
+    assert.match(txt, /UID:doc-e2e@xeito-overland/);
+    assert.match(txt, /DTSTART:20990630T090000/);
+    assert.match(txt, /UID:ret@xeito-overland[\s\S]*DTSTART:20990112T183000/);
+    assert.match(txt, /BEGIN:VALARM/);
+    assert.match(await page.textContent('#toast'), /recordatorios/);
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.docs = null; S.ret = {}; });
+  });
+
   await ok('papeles: poner caducidad y aviso en el Panel', async () => {
     await go('papeles');
     await page.locator('details summary').first().click();
@@ -583,7 +598,7 @@ try {
     // archivo se elige después en la pantalla ya repintada (en la vieja, el cambio no llegaría a la app)
     await page.evaluate(async () => { (await import('./js/model.js')).S.live.backup = null; }); await go('panel'); await go('ajustes');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=backupDownload]')]);
-    await page.waitForFunction(() => /Última copia: /.test(document.querySelector('main').textContent)); // guarda la fecha y repinta Ajustes
+    await page.waitForFunction(() => /Última copia: /.test(document.querySelector('main').textContent)).catch(async e => { throw new Error(`${e.message} · sin «Última copia» · aviso: ${await page.textContent('#toast')}`); }); // guarda la fecha y repinta Ajustes
     const text = await readFile(await dl.path(), 'utf8'), copy = JSON.parse(text);
     assert.ok(!text.includes('clave-secreta'), 'la clave no va en la copia');
     const count = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.length), before = await count();
@@ -2386,17 +2401,28 @@ try {
     }
     assert.deepEqual(bad, []);
   });
+  await ok('privacidad: el Panel avisa una vez, sin ventanas, de lo que la app hace sola al abrir', async () => {
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.settings.privacyNoted = false; delete S.settings.autoUpdate; delete S.settings.autoTrace; });
+    await go('ajustes'); await go('panel');
+    await page.waitForSelector('[data-act=privacyOk]');
+    assert.match(await page.textContent('main'), /no descarga nada sola al abrir[\s\S]*Actualizar ahora[\s\S]*Ajustes › Privacidad/);
+    await page.click('[data-act=privacyOk]'); await page.waitForTimeout(300);
+    assert.equal(await page.$('[data-act=privacyOk]'), null);
+    await go('ajustes'); await go('panel');
+    assert.equal(await page.$('[data-act=privacyOk]'), null, 'no vuelve a salir'); // i18n: no
+  });
+
   await ok('privacidad: el contador anónimo avisa una vez por periodo, sin cookies; la casilla lo apaga y en pruebas no envía nada', async () => {
     assert.equal(gc.length, 0, 'en localhost, nada en todo el recorrido');
     await go('ajustes');
     assert.ok(await page.isVisible('#privacidad'));
     assert.ok(await page.isChecked('[data-ch=statsOn]'), 'encendido de serie');
-    // «Actualizar al abrir» y el recorrido real: encendidos de serie; apagado, al volver la conexión no pide nada (A-18)
-    assert.ok(await page.isChecked('[data-s=autoUpdate]')); assert.ok(await page.isChecked('[data-s=autoTrace]'));
-    await page.click('[data-s=autoUpdate]'); await page.waitForTimeout(200);
-    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.autoUpdate), false);
+    // «Actualizar al abrir» y el recorrido real: APAGADOS de serie (Manu 2026-12-18); al volver la conexión no pide nada (A-18)
+    assert.ok(!(await page.isChecked('[data-s=autoUpdate]'))); assert.ok(!(await page.isChecked('[data-s=autoTrace]')));
     await page.evaluate(async () => { await (await import('./js/online.js')).updateDone(); document.querySelector('#toast').textContent = ''; dispatchEvent(new Event('online')); }); await page.waitForTimeout(300);
     assert.doesNotMatch(await page.textContent('#toast'), /Actualizando/, 'sin actualizar sola');
+    await page.click('[data-s=autoUpdate]'); await page.waitForTimeout(200);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.autoUpdate), true, 'se enciende en Ajustes'); // i18n: no
     await page.click('[data-s=autoUpdate]'); await page.waitForTimeout(200);
     await page.click('main .hq[data-hq="ajustes.privacidad"]');
     assert.match(await page.textContent('#helpPanel'), /GoatCounter/);

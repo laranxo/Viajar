@@ -8,7 +8,7 @@ import {fuelKey} from './vehicles.js';
 import {uid, today} from './util.js';
 
 /** Versión del estado que escribe esta versión de la app. */
-export const STATE_VERSION = 5;
+export const STATE_VERSION = 6;
 
 const MIGRATIONS = {
   /** 1 → 2: un único vehículo en «vehicle» pasa a la lista «vehicles»; cada apunte con diario y tipo. */
@@ -68,6 +68,14 @@ const MIGRATIONS = {
     delete s.plan;
     const st = s.settings;
     if (st) for (const k of ['mapLayers', 'mapLayersAll']) if (Array.isArray(st[k])) st[k] = st[k].filter(n => n !== 'plan');
+  },
+  /**
+   * 5 → 6: «Actualizar al abrir» y «Dibujar mi recorrido real» pasan a venir apagados (Manu, 2026-12-18). Hasta ahora
+   * se guardaban encendidos de serie: un true guardado era el valor por defecto, no una elección, y se quita (queda
+   * apagado). Un false que eligió alguien se respeta.
+   */
+  6(s) {
+    for (const k of ['autoUpdate', 'autoTrace']) if (s.settings?.[k] === true) delete s.settings[k];
   }
 };
 

@@ -17,7 +17,7 @@ const KEYS = ['state', PREV, SENT];
 const stash = (k, id) => `${k}@${id}`;
 
 /** Ajustes y datos en línea que son del móvil, no del viaje (también las pantallas ocultas del menú). */
-const DEVICE_SETTINGS = ['orsKey', 'mapsUrl', 'reliefUrl', 'offlineZones', 'hiddenTabs', 'autoUpdate', 'autoTrace']; // los interruptores de privacidad, de este móvil
+const DEVICE_SETTINGS = ['orsKey', 'mapsUrl', 'reliefUrl', 'offlineZones', 'hiddenTabs', 'autoUpdate', 'autoTrace', 'privacyNoted']; // los interruptores de privacidad (y su aviso), de este móvil
 const DEVICE_LIVE = ['fx', 'fxHistory', 'osrm', 'net', 'lastUpdate'];
 
 /**

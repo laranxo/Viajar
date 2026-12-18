@@ -532,7 +532,7 @@ async function runUpdate(manual, done) {
   const nfp = sc ? await updateOsmFuel(sc) : 0;
   const nsi = sc ? (await updateOsmSites(sc)).n : 0;
   const nex = await fixExpenseRates();
-  const J = journal(), nt = S.settings.autoTrace === false ? 0 : (await traceTrack(trackPoints(entriesOf(J.id), daysOf(J.id)), {max: AUTO_TRACE})).done; // tus puntos reales, solo si lo permites (A-18)
+  const J = journal(), nt = S.settings.autoTrace !== true ? 0 : (await traceTrack(trackPoints(entriesOf(J.id), daysOf(J.id)), {max: AUTO_TRACE})).done; // tus puntos reales, solo si lo permites (A-18)
   S.live.lastUpdate = new Date().toISOString();
   fitAll(); // con los km reales, las rutas base sin tocar vuelven a cuadrar sus días
   await save();

@@ -52,7 +52,7 @@ import {catchGlobal, logError} from './errors.js';
 import {persist} from './store.js';
 
 /** Actualizar solo al abrir o al volver la conexión: si no lo has quitado en Ajustes › Privacidad ni el móvil está en ahorro de datos (A-18). */
-const autoUpdate = () => S.settings.autoUpdate !== false && !navigator.connection?.saveData;
+const autoUpdate = () => S.settings.autoUpdate === true && !navigator.connection?.saveData; // apagado de serie (Manu 2026-12-18)
 
 const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, ayuda, foro, ajustes, cuaderno};
 let current = null;
