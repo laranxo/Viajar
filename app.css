@@ -234,8 +234,6 @@ body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
 #jump button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;font-size:22px;line-height:1;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 3px 12px rgb(0 0 0/.22);opacity:.92}
 #jump button.fold-all{width:auto;border-radius:22px;padding:0 14px;font-size:15px;font-weight:600;color:var(--acc);white-space:nowrap}
 #jump button[hidden]{display:none}
-/* escribiendo en un campo, ↑ ↓ y «Plegar todo» se apartan: no tapan el campo de al lado ni el botón de guardar (C-14) */
-body:has(main :is(input:not([type=checkbox],[type=radio]),select,textarea):focus) #jump{display:none}
 body.larga,body.pliegues{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 /* Gráficos del diario */
 .bars .t i.neg{background:var(--bad)}

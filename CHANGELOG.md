@@ -15,7 +15,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Toques más fáciles con guantes: ⚙, «?» y 💬 más grandes, el «+» de cada tramo del mapa con más zona para el dedo y «Corregir con dato propio» más alto. (PR 144)
 - «Mi viaje» y las tareas de mantenimiento del ejemplo salen en tu idioma, también si se crearon en español. (PR 144)
 - Presupuesto y Combustible se ven en fichas en el móvil, sin desplazarlas de lado; en Escenarios, una sombra avisa de que hay más columnas. (PR 144)
-- La primera vez, el aviso sobre los datos y la bienvenida salen de uno en uno; las pestañas ya no hacen saltar la pantalla al cargar y ↑ ↓ se apartan mientras escribes en un campo. (PR 144)
+- La primera vez, el aviso sobre los datos y la bienvenida salen de uno en uno, las pestañas ya no hacen saltar la pantalla al cargar y los avisos salen por encima de ↑ ↓. (PR 144)
 - Con el móvil en horizontal, la cabecera va en una sola línea y el menú de abajo es más bajo: queda más pantalla para la ruta. (PR 144)
 - Por dentro: guardado y caché sin conexión más sencillos y fiables. (PR 144)
 
