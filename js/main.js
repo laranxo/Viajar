@@ -1,6 +1,7 @@
 // Arranque, navegación por pestañas (#hash) y despacho de eventos.
 import {S, DB, loadState, loadDB, save, ensureScenario, stopSaving} from './model.js';
 import {claimWindow} from './onewin.js';
+import {adoptBase, fitAll} from './fitdays.js';
 import {loadProfiles} from './profiles.js';
 import {updateAll} from './online.js';
 import {setRenderer, handler, render, commit} from './events.js';
@@ -165,7 +166,7 @@ async function start() {
   persist(); // que Android no borre el diario si el móvil se queda sin espacio
   await loadDB(false);
   if (!DB) { window.xoStarted = true; $('#main').textContent = t('app.noDb'); return; }
-  if (ensureScenario()) await save();
+  if (ensureScenario() + adoptBase() + fitAll()) await save(); // rutas base: días en noches por parada (js/fitdays.js)
   setRenderer(draw);
   const main = $('#main');
   main.addEventListener('click', dispatch('click', 'data-act'));

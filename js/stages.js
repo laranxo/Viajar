@@ -13,7 +13,39 @@ export const STAGE_BACK = 40, STAGE_AHEAD = 15;
 /** Zona horaria de cada país (para la hora del sol, con el horario de verano del navegador). */
 const TZ = {ES: 'Europe/Madrid', FR: 'Europe/Paris', IT: 'Europe/Rome', PT: 'Europe/Lisbon', AD: 'Europe/Andorra', MA: 'Africa/Casablanca', MR: 'Africa/Nouakchott', // i18n: no (zonas horarias IANA)
   DZ: 'Africa/Algiers', TN: 'Africa/Tunis', LY: 'Africa/Tripoli', EG: 'Africa/Cairo', SI: 'Europe/Ljubljana', HR: 'Europe/Zagreb', BA: 'Europe/Sarajevo', // i18n: no
-  RS: 'Europe/Belgrade', ME: 'Europe/Podgorica', XK: 'Europe/Belgrade', AL: 'Europe/Tirane', MK: 'Europe/Skopje', BG: 'Europe/Sofia', GR: 'Europe/Athens', TR: 'Europe/Istanbul'}; // i18n: no
+  RS: 'Europe/Belgrade', ME: 'Europe/Podgorica', XK: 'Europe/Belgrade', AL: 'Europe/Tirane', MK: 'Europe/Skopje', BG: 'Europe/Sofia', GR: 'Europe/Athens', TR: 'Europe/Istanbul', // i18n: no
+  GB: 'Europe/London', CH: 'Europe/Zurich', AT: 'Europe/Vienna'}; // i18n: no
+
+/**
+ * Zona horaria IANA de un punto en los países con varias (EE. UU., Canadá, México): por longitud y unas pocas cajas
+ * (Arizona sin horario de verano, Saskatchewan, Quintana Roo, Sonora, Baja California…). Aproximado cerca de las
+ * fronteras entre zonas: la hora del sol puede ir una hora desviada ahí. Los cambios de hora los pone el navegador
+ * (su copia de la base de zonas horarias IANA, tz database). Hallazgo B-08: antes salía en UTC.
+ */
+export function tzAt(country, lat, lon) {
+  const box = (la1, la2, lo1, lo2) => lat >= la1 && lat <= la2 && lon >= lo1 && lon <= lo2;
+  if (country === 'US') {
+    if (lat < 23 && lon < -154) return 'Pacific/Honolulu'; // i18n: no (zona IANA)
+    if (lon < -141) return 'America/Anchorage'; // i18n: no (zona IANA)
+    if (box(31.3, 37, -114.8, -109)) return 'America/Phoenix'; // i18n: no (zona IANA)
+    return lon < -114.5 ? 'America/Los_Angeles' : lon < -101 ? 'America/Denver' : lon < -87.5 ? 'America/Chicago' : 'America/New_York'; // i18n: no (zona IANA)
+  }
+  if (country === 'CA') {
+    if (lon > -59.5 && lat < 52) return 'America/St_Johns'; // i18n: no (zona IANA)
+    if (lon > -64.5 || (lon > -67.5 && lat < 48.1)) return 'America/Halifax'; // i18n: no (zona IANA)
+    if (lat > 60 && lon < -124) return 'America/Whitehorse'; // i18n: no (zona IANA)
+    if (box(49, 60, -110, -101.5)) return 'America/Regina'; // i18n: no (zona IANA)
+    return lon < -120 ? 'America/Vancouver' : lon < -110 ? 'America/Edmonton' : lon < -90 ? 'America/Winnipeg' : 'America/Toronto'; // i18n: no (zona IANA)
+  }
+  if (country === 'MX') {
+    if (box(17.8, 21.7, -89.3, -86)) return 'America/Cancun'; // i18n: no (zona IANA)
+    if (box(28, 33, -118, -112.6)) return 'America/Tijuana'; // i18n: no (zona IANA)
+    if (box(26.3, 32.5, -115, -108.4)) return 'America/Hermosillo'; // i18n: no (zona IANA)
+    if (lon < -105.5 && lat > 20.5 && lat < 28) return 'America/Mazatlan'; // i18n: no (zona IANA)
+    return 'America/Mexico_City'; // i18n: no (zona IANA)
+  }
+  return TZ[country] || 'UTC';
+}
 
 /** Punto a km del inicio de un tramo, sobre su trazado (o la recta entre lugares), escalado a sus km de carretera. */
 export function pointAtKm(l, km, legKmTotal) {
@@ -39,7 +71,7 @@ export function sunTimes(date, lat, lon, country) {
   const r = lat * Math.PI / 180, cosH = Math.cos(90.833 * Math.PI / 180) / (Math.cos(r) * Math.cos(decl)) - Math.tan(r) * Math.tan(decl);
   if (Math.abs(cosH) > 1) return {polar: true};
   const ha = Math.acos(cosH) * 180 / Math.PI, noon = 720 - 4 * lon - eq;
-  const fmt = min => fdate(d.getTime() - 12 * 36e5 + min * 6e4, 'time', TZ[country] || 'UTC');
+  const fmt = min => fdate(d.getTime() - 12 * 36e5 + min * 6e4, 'time', tzAt(country, lat, lon));
   return {rise: fmt(noon - 4 * ha), set: fmt(noon + 4 * ha)};
 }
 
@@ -114,4 +146,50 @@ export function stages(legs, kmDay, start, byLeg = []) {
     close(r.B.name, place(r.B), i === legs.length - 1 ? near(i, legs[i].km) : []);
   }
   return out;
+}
+
+/** Días de cada país según las etapas (donde acaba cada día; un día de descanso cuenta en su lugar). */
+export const stageDays = stg => stg.reduce((a, s) => { const c = s.at?.country; if (c) a[c] = (a[c] || 0) + 1; return a; }, {});
+
+/** Los elementos de a en un orden que los reparte: el del medio, luego el medio de cada mitad, y así. */
+const spread = a => {
+  const out = [], q = [[0, a.length - 1]];
+  while (q.length) { const [l, h] = q.shift(); if (l > h) continue; const m = (l + h) >> 1; out.push(a[m]); q.push([l, m - 1], [m + 1, h]); }
+  return out;
+};
+
+/**
+ * Noches en las paradas para que las etapas duren lo que dicen los días por país (want: {país: días}).
+ * Una noche en una parada hace dormir allí, y eso puede partir un día de conducción: por eso se abre una parada
+ * (repartidas a lo largo de la ruta) solo si con ella no se pasa de los días del país, y los días que aún falten se reparten,
+ * uno a uno, entre las paradas ya abiertas, que suman justo un día cada uno. Un país que no se puede cuadrar (hay que
+ * conducir más días de los que tiene, o no tiene paradas) y uno de paso que no está en want se quedan con los de las etapas.
+ * Devuelve {nights: [noches de cada tramo], days: {país: días}}, que siempre cuadran con las etapas.
+ */
+export function fitNights(legs, kmDay, start, want) {
+  const nights = legs.map(() => 0);
+  if (!(kmDay > 0)) return {nights, days: {...want}};
+  const count = () => stageDays(stages(legs.map((r, i) => ({...r, l: {...r.l, nights: nights[i]}})), kmDay, start));
+  let D = count();
+  // abrir paradas en un país puede mover un final de etapa al de al lado: una segunda vuelta lo corrige
+  for (let pass = 0; pass < 3 && Object.entries(want).some(([c, w]) => (D[c] || 0) !== w); pass++) {
+    for (const [c, w] of Object.entries(want)) {
+      const stops = legs.map((r, i) => r.B?.country === c ? i : -1).filter(i => i >= 0);
+      for (const i of spread(stops)) {
+        if ((D[c] || 0) >= w) break;
+        if (nights[i]) continue;
+        nights[i] = 1;
+        const N = count();
+        if ((N[c] || 0) > w) nights[i] = 0; else D = N;
+      }
+      // con la parada ya abierta, cada noche de más o de menos es justo un día
+      const open = stops.filter(i => nights[i]);
+      let gap = w - (D[c] || 0);
+      for (let k = 0; gap > 0 && open.length; gap--, k++) nights[open[k % open.length]]++;
+      for (let k = 0; gap < 0 && open.some(i => nights[i] > 1); k++) { const i = open[k % open.length]; if (nights[i] > 1) { nights[i]--; gap++; } }
+      D = count();
+    }
+  }
+  const days = Object.fromEntries([...new Set([...Object.keys(want), ...Object.keys(D)])].map(c => [c, D[c] || 0]));
+  return {nights, days};
 }

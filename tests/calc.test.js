@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {setBaseDB, setState, newScenario, DB, S, doubt} from '../js/model.js';
+import {setBaseDB, setState, newScenario, DB, S, doubt, place} from '../js/model.js';
 import {simulateFuel, compute, MIN_REFUEL_L, ferryPrice, insuranceCost, parkPass} from '../js/calc.js';
 import {legKm} from '../js/geo.js';
 
@@ -786,4 +786,103 @@ test('rutas de invierno por Albania, Montenegro y Croacia: solo esos países, en
     S.settings.start = '2027-07-01';
     assert.doesNotMatch(compute(newScenario(R0('R_ADR_NAV'))).warn.map(([, t]) => t).join('\n'), /Theth|Bura/, 'en verano no hay avisos de invierno');
   } finally { S.settings.start = start; }
+});
+
+test('fronteras Schengen: interiores sin control fijo, exteriores con control, EES y controles temporales con fecha', async () => {
+  const {steps} = await import('../js/formalities.js');
+  const {borderStatus} = await import('../js/geo.js');
+  const {isSchengen, isEU, schengenSince} = await import('../js/model.js');
+  const x = (from, to) => ({i: 0, from, to, via: 'tierra', A: {}, B: {}});
+  const es = {nationality: 'ES', greenCard: []}, us = {nationality: 'US', greenCard: []};
+  const keys = (a, b, st = es) => steps(x(a, b), st).map(s => s.key.split(':').pop());
+  // lista de países con su año y fuente
+  assert.equal(schengenSince('HR'), 2023);
+  assert.equal(schengenSince('BG'), 2025);
+  for (const c of ['AL', 'ME', 'BA', 'RS', 'XK', 'MK', 'TR', 'GB', 'AD', 'MA']) assert.ok(!isSchengen(c), `${c} no está en Schengen`);
+  assert.ok(isSchengen('CH') && !isEU('CH'), 'Suiza: Schengen, pero no unión aduanera');
+  assert.ok(DB.sources[DB.schengen.source].url.startsWith('https://'));
+  // interior: sin sello ni policía de entrada, con el aviso de frontera interior
+  const hr = keys('SI', 'HR');
+  assert.ok(hr.includes('sch_inner') && !hr.some(k => ['sch_in', 'sch_out', 'pol_in', 'pol_out', 'eu_adu'].includes(k)), hr.join());
+  assert.equal(DB.borders.find(b => b.a === 'SI' && b.b === 'HR').schengen, 'interior');
+  // España–Francia ya no sale como frontera «sin datos»; dos países Schengen que no son vecinos, sí (Croacia → Grecia
+  // cruza los Balcanes, con fronteras exteriores), y no se dice que no haya control
+  assert.equal(borderStatus('ES', 'FR').status, 'abierta');
+  assert.equal(borderStatus('HR', 'GR').status, 'desconocida');
+  assert.ok(!keys('HR', 'GR').includes('sch_inner'));
+  // la lista tiene los 29 miembros: un país que añada el usuario (Alemania, Rumanía) se reconoce
+  assert.equal(Object.keys(DB.schengen.since).length, 29);
+  assert.ok(isSchengen('DE') && isEU('RO') && !isEU('NO'));
+  // Reino Unido: el visado dice que el DNI ya no vale; de la UE a Suiza o Andorra, su aduana
+  assert.match(steps(x('FR', 'GB'), es).find(s => s.key.endsWith('pol_in')).what, /DNI ya no vale/);
+  assert.ok(keys('AT', 'CH').includes('adu_in') && keys('ES', 'AD').includes('adu_in'));
+  // exterior: salida y entrada de Schengen, aduana de la UE al entrar
+  assert.ok(keys('HR', 'ME').includes('sch_out'));
+  const back = keys('ME', 'HR');
+  assert.ok(back.includes('sch_in') && back.includes('eu_adu') && back.includes('pol_out'), back.join());
+  assert.ok(keys('CH', 'AT').includes('eu_adu'), 'de Suiza a Austria hay aduana de la UE');
+  assert.ok(keys('AD', 'ES').includes('sch_in') && keys('ES', 'AD').includes('pol_in'), 'Andorra está fuera de Schengen');
+  // EES y 90/180 solo para pasaportes de fuera de la UE, el EEE y Suiza
+  assert.equal(steps(x('ME', 'HR'), es).find(s => s.key.endsWith('sch_in')).detail, '');
+  assert.ok(steps(x('ME', 'HR'), us).find(s => s.key.endsWith('sch_in')).detail.includes('EES'));
+  // control temporal vigente (Francia con España) y que deja de salir pasada la fecha
+  const esfr = DB.borders.find(b => b.a === 'ES' && b.b === 'FR'), until = esfr.tmp_control.until;
+  assert.equal(esfr.tmp_control.by, 'FR');
+  const today = new Date().toISOString().slice(0, 10);
+  assert.equal(keys('ES', 'FR').some(k => k.startsWith('tmp_')), until >= today);
+  esfr.tmp_control.until = '2020-01-01';
+  assert.ok(!keys('ES', 'FR').some(k => k.startsWith('tmp_')), 'control caducado');
+  esfr.tmp_control.until = until;
+  assert.ok(!DB.borders.find(b => b.a === 'SI' && b.b === 'HR').tmp_control, 'Eslovenia quitó sus controles el 11-06-2026');
+});
+
+test('un tramo a un lugar que ya no existe avisa y no rompe el cálculo (B-06)', () => {
+  const sc = newScenario(DB.routes[0]);
+  sc.legs = [{...sc.legs[0]}, {...sc.legs[1], a: 'NO_EXISTE'}];
+  const R = compute(sc);
+  assert.equal(R.legs.length, 1, 'el tramo roto se salta');
+  assert.ok(R.warn.some(([, w]) => /2/.test(w)), 'y se avisa de cuál es');
+  assert.ok(Number.isFinite(R.total));
+});
+
+test('autonomía y litros gastados con el consumo de cada tramo, no el medio del viaje (B-01)', async () => {
+  const {rangeFrom, litersBetween} = await import('../js/trip.js');
+  // 100 km de carretera a 0,2 l/km y 100 km de arena a 0,6 l/km, más un ferri que no gasta
+  const L = [{km: 100, liters: 20, l: {terrain: 'convencional'}}, {km: 20, liters: 0, l: {terrain: 'ferry'}}, {km: 100, liters: 60, l: {terrain: 'arena'}}];
+  const avg = 80 / 200;
+  assert.equal(rangeFrom(L, 100, 30, avg), 50, 'en la arena 30 l dan 50 km (al medio, 75)');
+  assert.equal(rangeFrom(L, 50, 40, avg), 50 + 50, '10 l de carretera y 30 de arena');
+  assert.equal(rangeFrom(L, 0, 100, avg), 200 + 20 / avg, 'pasado el final, al medio');
+  assert.equal(litersBetween(L, 50, 150, avg), 10 + 30);
+  assert.equal(litersBetween(L, 0, 0, avg), 0);
+});
+
+test('salir con poco desde un lugar sin gasolinera avisa en vez de quedarse en 0 l sin decir nada (B-09)', () => {
+  const L = legs([150, 100]);
+  const r = simulateFuel(L, [null, null], 500, 50, 120, 'opt');
+  assert.deepEqual(r.low.map(x => [x.i, Math.round(x.left), Math.round(x.short)]), [[0, -30, 80], [1, -100, 150]]);
+  assert.deepEqual(simulateFuel(L, [null, null], 500, 50, 400, 'opt').low, [], 'con el depósito lleno, nada');
+  assert.equal(simulateFuel(L, [st(1), null], 500, 50, 120, 'opt').low.length, 0, 'con gasolinera al salir, reposta');
+  // en la app: salida en un lugar sin gasolinera con 20 l
+  const sc = newScenario(DB.routes[0]), road = sc.legs.find(l => l.terrain !== 'ferry'), fuel0 = S.settings.initialFuel;
+  S.customPlaces.push({...place(road.a), id: 'U_seco', fuel: false});
+  sc.legs = [{...road, a: 'U_seco'}];
+  S.settings.initialFuel = 20;
+  const R = compute(sc);
+  S.settings.initialFuel = fuel0; S.customPlaces.pop();
+  assert.ok(R.legs[0].liters > 20);
+  assert.ok(R.warn.some(([lvl, w]) => lvl === 'bad' && w.includes(`Con 20 l al salir te quedas sin combustible antes de llegar a ${R.legs[0].B.name}`)), 'aviso rojo con el tramo');
+});
+
+test('el calendario reparte los días de un país entre sus visitas sin redondear de más (B-23)', () => {
+  const sc = newScenario(DB.routes[0]), R = compute(sc);
+  const byC = {};
+  R.cal.forEach(x => { byC[x.c] = (byC[x.c] || 0) + x.n; });
+  for (const [c, n] of Object.entries(byC)) assert.equal(n, Math.round(R.days[c]), `${c}: la suma de sus estancias son sus días`);
+});
+
+test('el aviso de salir con poco no culpa a la salida si ya se repostó antes del tramo largo (B-09)', () => {
+  const r = simulateFuel(legs([100, 600]), [st(1), null], 500, 50, 300, 'opt');
+  assert.ok(r.refuels.length && r.low.length, 'llena al salir y aun así el tramo largo acaba bajo la reserva');
+  assert.equal(r.low.find(x => !x.bought), undefined, 'eso lo avisa el tramo sin gasolinera, no «sal con más»');
 });

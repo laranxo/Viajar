@@ -1,6 +1,7 @@
 // Todo lo que necesita conexión: divisas, km reales, búsqueda de lugares y cálculo de rutas.
 import {S, DB, place, loadDB, save, scn, currencies, journal, allPlaces, cname} from './model.js';
 import {entriesOf, daysOf} from './journal.js';
+import {fitAll} from './fitdays.js';
 import {legKey, legLine, cachedRoute, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
 import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, BOXES_PER_QUERY, SITE_CORRIDOR, SITE_MAX_DAYS, SITES_SOURCE, SITES_FORMAT, routeKey} from './sites.js';
 import {today, toast, sleep, thin} from './util.js';
@@ -372,6 +373,8 @@ async function fetchSites(sc, {force = false} = {}) {
 /** Nodos de OpenStreetMap por los que pasa la ruta de a a b según OSRM (annotations=nodes), en orden. */
 async function osrmNodes(a, b) {
   const r = await net('limits', `${OSRM}${a.lon},${a.lat};${b.lon},${b.lat}?overview=false&annotations=nodes`);
+  // sin carretera, OSRM contesta 400 con NoRoute o NoSegment: no es un fallo, es un tramo que no se puede comprobar
+  if (r.status === 400 && ['NoRoute', 'NoSegment'].includes((await r.json().catch(() => ({}))).code)) return []; // i18n: no (códigos de OSRM)
   if (!r.ok) throw new Error('OSRM ' + r.status); // i18n: no (marca)
   return (await r.json()).routes?.[0]?.legs?.flatMap(l => l.annotation?.nodes || []) || [];
 }
@@ -390,13 +393,15 @@ async function fetchLimits(sc) {
   const legs = sc?.legs.filter(l => l.terrain !== 'ferry' && place(l.a) && place(l.b)) || [];
   const key = routeKey(sc?.legs || [], S.live.osrm), old = S.live.limits;
   const keep = old?.key === key && old.fmt === LIMITS_FORMAT ? old.legs : {};
-  S.live.limits = {key, fmt: LIMITS_FORMAT, date: today(), ...LIMITS_SOURCE, legs: keep, total: legs.length};
+  S.live.limits = {key, fmt: LIMITS_FORMAT, date: today(), ...LIMITS_SOURCE, legs: keep, total: legs.length, noRoad: []};
   const todo = legs.filter(l => !keep[legKey(l)]);
   for (const [i, l] of todo.entries()) {
     limitsProgress.now = {i: legs.length - todo.length + i + 1, total: legs.length}; limitsProgress.listeners.forEach(f => f());
     if (i) await sleep(POLITE_DELAY);
     let ids;
     try { ids = await osrmNodes(place(l.a), place(l.b)); } catch (e) { return {n: countLimits(), error: e.message}; }
+    // sin carretera (pista, desierto): sin comprobar, no «nada prohibido» (B-05); se vuelve a intentar la próxima vez
+    if (!ids.length) { S.live.limits.noRoad.push(legKey(l)); await save(); continue; }
     const ways = new Map();
     for (let k = 0; k < ids.length; k += NODES_PER_QUERY - 1) { // con un nodo de solape: no se pierde la vía entre dos trozos
       const {json, error} = await overpass('limits', limitsQuery(ids.slice(k, k + NODES_PER_QUERY)));
@@ -529,6 +534,7 @@ async function runUpdate(manual, done) {
   const nex = await fixExpenseRates();
   const J = journal(), nt = (await traceTrack(trackPoints(entriesOf(J.id), daysOf(J.id)), {max: AUTO_TRACE})).done;
   S.live.lastUpdate = new Date().toISOString();
+  fitAll(); // con los km reales, las rutas base sin tocar vuelven a cuadrar sus días
   await save();
   const parts = [t('upd.fx', {n: nf}), t('upd.legs', {n: nl}), nfp && t('upd.fuel', {n: nfp}), nsi && t('upd.sites', {n: nsi}), nex && t('upd.exp', {n: nex}), nt && t('upd.track', {n: nt})];
   toast(t('upd.done', {list: parts.filter(Boolean).join(', ')}));

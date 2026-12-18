@@ -65,7 +65,8 @@ aquí** en su grupo.
 | `js/consumo.js` | Consumo real de lleno a lleno a partir de los repostajes. |
 | `js/climate.js` | Clima normal según las fechas (máx/mín, lluvia, viento, sol, bochorno) y mejor época. |
 | `js/relief.js` | Perfil de altura, desnivel, pendientes y su efecto en litros y horas. |
-| `js/stages.js` | Etapas por días con dónde dormir y sol. |
+| `js/stages.js` | Etapas por días con dónde dormir y sol; noches por parada que cuadran con los días por país. |
+| `js/fitdays.js` | Rutas base sin tocar: reparte sus días por país en noches por parada para que cuadren con las etapas. |
 | `js/supplies.js` | Agua y víveres para el tramo más largo sin reponer. |
 | `js/convoy.js` | Viaje en grupo: avisos con el vehículo más limitante. |
 | `js/maint.js` | Mantenimiento por km: plan del fabricante y qué toca durante el viaje. |

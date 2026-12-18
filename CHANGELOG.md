@@ -8,8 +8,27 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.209.0 · 2026-12-18
+## 2.212.0 · 2026-12-18
 - Fichas de las 15 rutas base: al cargar una en Ruta (y en el Cuaderno de ruta) sale de qué va, qué ver (con enlace a Wikivoyage en tu idioma) y sus fuentes, más lo que calcula la app con tu ruta: km por tipo de vía, fronteras por tierra, ferris y el mejor mes para salir según el clima. Funcionan sin conexión. (PR 142)
+
+## 2.211.0 · 2026-12-18
+- Al cargar una ruta base ya no sale el aviso de que las etapas y los días por país no cuadran: sus días por país se reparten en noches de descanso en las paradas, según tus km al día y tu vehículo, y los días de paso por otros países (al salir de España, por ejemplo) se suman a esos países. Si después llegan los km reales o cambias tus km al día o de vehículo, se vuelven a cuadrar solos; en cuanto cambias tú paradas, noches o días, la ruta es tuya y no se toca. (PR 143)
+
+## 2.210.0 · 2026-12-18
+- Las fronteras del espacio Schengen, como son: entre dos países Schengen (España, Francia, Portugal, Italia, Austria, Suiza, Eslovenia, Croacia, Grecia, Bulgaria…) Fronteras dice que no hay control fijo y que basta con llevar el DNI o el pasaporte. España–Francia, España–Portugal y Francia–Italia ya no salen como frontera «sin datos». (PR 141)
+- Al entrar o salir de Schengen (por ejemplo, Croacia–Montenegro, Grecia–Albania o el ferri desde Marruecos) Fronteras pone el control de documentos y, al entrar en la UE, la aduana. Con pasaporte de fuera de la UE, del EEE y de Suiza, recuerda el registro en el EES (huellas y foto) y el límite de 90 días en 180. (PR 141)
+- Controles temporales vigentes con su fecha y la fuente de la Comisión Europea: Francia en sus fronteras con España, Italia y Suiza (hasta el 30-04-2027), Italia con Eslovenia (hasta el 18-06-2027) y Austria con Eslovenia (hasta el 15-03-2027). Pasada la fecha dejan de salir. Eslovenia quitó los suyos con Croacia en junio de 2026. (PR 141)
+- Países dice si el país está en Schengen y desde cuándo (Croacia desde 2023, Bulgaria desde 2025), y hay pasos nuevos con Andorra, que no está en Schengen ni en la unión aduanera. (PR 141)
+
+## 2.209.0 · 2026-12-18
+- La autonomía de En ruta y los litros gastados desde tu último lleno se calculan con lo que gasta cada tramo (terreno, relieve y carga), no con el consumo medio del viaje: en arena o subiendo un puerto ya no promete más kilómetros de los reales. (PR 140)
+- «Comprobar la ruta» compara los límites de peso con la MMA de tu vehículo, no solo con el peso en marcha. Un puente entre los dos avisa de que depende de la carga, y en convoy cuenta el más pesado. (PR 140)
+- Un gálibo, un ancho o un largo iguales a los de tu vehículo (o con menos de 10 cm de margen) avisan como «justo». (PR 140)
+- Si OSRM no encuentra carretera en un tramo (pistas, desierto), ese tramo sale como «sin comprobar» en vez de «nada prohibido». (PR 140)
+- Si tu vehículo cuenta como camión y la ruta salió de OSRM, que es de coche, Panel y Ruta te avisan de que no tiene en cuenta tu altura ni tu peso, y te dicen cómo pedirla como camión con OpenRouteService. (PR 140)
+- Salir con poco combustible desde un lugar sin gasolinera avisa en rojo con los litros que faltan, en vez de quedarse en 0 l sin decir nada. (PR 140)
+- La salida y la puesta de sol salen en la hora del país en Reino Unido, Suiza, Austria, EE. UU., Canadá y México (en estos tres últimos, según la zona horaria del punto). (PR 140)
+- Un tramo que apunta a un lugar que ya no existe ya no rompe Panel ni Presupuesto: se salta y se avisa. El calendario reparte bien los días de un país que visitas varias veces. (PR 140)
 
 ## 2.208.0 · 2026-12-18
 - Nuevo «📖 Cuaderno de ruta», en el Panel: el viaje entero en un solo documento (fechas, tu vehículo con sus medidas, mapa, etapas por días con su clima, países y seguridad, fronteras paso a paso, avisos, dinero, papeles y fuentes) para leerlo, imprimirlo o guardarlo en PDF, también sin conexión. (PR 139)
@@ -17,8 +36,8 @@ Cómo se escribe (lo comprueba `npm test`):
 - Al imprimir la Ayuda completa o el Cuaderno de ruta salen también los bloques plegados, en negro sobre blanco aunque uses el tema oscuro. (PR 139)
 
 ## 2.207.0 · 2026-12-18
-- Más seguridad: una copia, un archivo de sincronización, un diario recibido o un GPX preparados con mala intención ya no pueden meter código en la app. Los nombres de capas y escenarios y los ids se tratan siempre como texto, y la app solo ejecuta su propio código. (PR 138)
-- Recordatorio de copia de seguridad: si llevas 14 días con apuntes nuevos sin copia (o 30 apuntes nuevos), Panel y Hoy te lo recuerdan con «Hacer copia», «Compartir copia» (al correo, a la nube o a otro móvil) y «Más tarde». Ajustes dice la fecha de la última copia. (PR 138)
+- Más seguridad: una copia, un archivo de sincronización, un diario recibido o un GPX preparados con mala intención ya no pueden meter código en la app. Los nombres de capas y escenarios y los ids se tratan siempre como texto, y la app solo ejecuta su propio código. (PR 141)
+- Recordatorio de copia de seguridad: si llevas 14 días con apuntes nuevos sin copia (o 30 apuntes nuevos), Panel y Hoy te lo recuerdan con «Hacer copia», «Compartir copia» (al correo, a la nube o a otro móvil) y «Más tarde». Ajustes dice la fecha de la última copia. (PR 141)
 
 ## 2.206.0 · 2026-12-18
 - Con la app abierta en dos sitios a la vez (instalada y en una pestaña del navegador, o dos pestañas), ya no se borra lo apuntado en una al guardar en la otra: la de antes deja de guardar y lo dice, con «Usar aquí» para volver a ella con todo al día. (PR 136)

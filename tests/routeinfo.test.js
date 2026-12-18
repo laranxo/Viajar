@@ -36,11 +36,11 @@ test('cada ruta base tiene su ficha, y cada ficha su ruta, con textos en los 5 i
   }
 });
 
-test('la ruta base de un escenario sale de su nombre, en el idioma de la app o en español, sin cambiar el escenario', async () => {
+test('la ruta base de un escenario sale de sc.base (js/fitdays.js) o, en los de antes, de su nombre en el idioma de la app o en español', async () => {
   fresh(); setRouteInfo(INFO);
   const sc = use(db.routes.find(r => r.id === 'R_TN'));
   assert.equal(baseRoute(sc).id, 'R_TN');
-  assert.ok(!('route' in sc), 'sin campos nuevos: sincronizar con un móvil de antes no duplica escenarios');
+  assert.equal(baseRoute({name: sc.name}).id, 'R_TN', 'un escenario de antes, sin sc.base, por su nombre');
   assert.equal(baseRoute({name: 'Mi viaje'}), null);
   await handler('change', 'preset')({value: 'R_GB'});
   assert.equal(sheetOf(scn()).r.id, 'R_GB', 'cargar otra ruta base cambia la ficha');
@@ -50,9 +50,11 @@ test('la ruta base de un escenario sale de su nombre, en el idioma de la app o e
     assert.equal(baseRoute(scn()).id, 'R_GB', 'creado en español, sigue con su ficha en inglés');
   } finally { await setLang('es'); }
   scn().name = 'Mi Reino Unido';
-  assert.equal(sheetOf(scn()), null, 'con otro nombre, sin ficha');
+  assert.equal(sheetOf(scn()).r.id, 'R_GB', 'con otro nombre sigue su ficha (sc.base)');
+  assert.equal(sheetOf({name: 'Mi Reino Unido'}), null, 'sin sc.base y con otro nombre, sin ficha');
   setRouteInfo(null);
   assert.equal(sheetOf(scn()), null, 'sin fichas leídas, no hay ficha');
+  assert.equal(baseRoute({base: 'R_NO'}), null, 'una base que ya no existe, sin ficha');
 });
 
 test('lo calculado: km por tipo de vía, fronteras por tierra, ferris y meses con menos avisos de clima', () => {

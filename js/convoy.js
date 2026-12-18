@@ -19,7 +19,9 @@ const vname = v => v.name || t('u.unnamed');
 export function envelope(V, others = convoyOthers()) {
   if (!others.length) return V;
   const max = k => Math.max(...[V, ...others].map(v => +v[k] || 0)) || V[k];
-  return {...V, height: max('height'), length: max('length'), width: max('width'), mma: max('mma')};
+  // peso: de cada vehículo, el que seguro lleva (en marcha o, sin él, la MMA) y su MMA; del convoy, el mayor de cada uno
+  const all = [V, ...others], run = Math.max(...all.map(v => +v.weight || +v.mma || 0)), mma = Math.max(...all.map(v => +v.mma || +v.weight || 0));
+  return {...V, height: max('height'), length: max('length'), width: max('width'), mma: mma || V.mma, weight: run || V.weight};
 }
 
 /**

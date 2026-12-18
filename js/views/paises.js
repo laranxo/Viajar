@@ -3,7 +3,7 @@ import {html, th} from '../html.js';
 import {t, labels, has, dbText} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
-import {S, DB, datum, cname, ccur, place, allPlaces, isHome, baseValue, doubt} from '../model.js';
+import {S, DB, datum, cname, ccur, place, allPlaces, isHome, baseValue, doubt, schengenSince} from '../model.js';
 import {movePlace} from '../geo.js';
 import {badge, link, field, readFields, placeOptions, options, doubtNote, aboutData, rel} from '../components.js';
 import {feedbackBtn} from '../feedback.js';
@@ -89,6 +89,15 @@ function safetyCard(c) {
     ${edit}</div>`;
 }
 
+/** Si el país está en el espacio Schengen (y desde cuándo), con su fuente. Nada en América ni en los países añadidos. */
+function schengenLine(c) {
+  const y = schengenSince(c), s = DB.sources?.[DB.schengen?.source], r = DB.countries[c]?.region;
+  if (!y && (!r || ['america', 'usuario'].includes(r))) return '';
+  return html`<p class="small">${y ? t('pc.sch.in', {c: cname(c), y}) : t('pc.sch.out', {c: cname(c)})}${s ? html` <span class="muted">(${link(s.url, s.name)})</span>` : ''}</p>`;
+}
+/** Control temporal vigente en un paso interior (notificado a la Comisión); pasada su fecha no se enseña. */
+const tmpControl = b => b.tmp_control?.until >= today() ? html`<b>${t('pc.sch.tmp', {c: cname(b.tmp_control.by), until: fdate(b.tmp_control.until, 'num')})}</b> ` : '';
+
 /** Pinta Países: ficha del país elegido con sus datos y fuentes, seguridad, fronteras, ferris, lugares y alta de países. */
 export function view() {
   const order = REGIONS, list = Object.keys(DB.countries).sort((a, b) => order.indexOf(regionOf(a)) - order.indexOf(regionOf(b)));
@@ -112,7 +121,8 @@ export function view() {
     return L.length ? html`<h2>${cat === 'visados' ? t('pc.visas', {title, nat}) : title} ${hq('paises.datos')}</h2>${L.map(dataCard)}` : ''; })}
 
   <h2>${t('nav.tab.fronteras')} ${hq('paises.fronteras')}</h2>
-  ${borders.length ? borders.map(b => html`<div class="warn ${b.status === 'cerrada' ? 'bad' : 'info'}"><b>${b.name}</b>: ${borderState(b.status)}. ${b.notes} <span class="small muted">(${link(b.url, b.source_name)})</span>
+  ${schengenLine(c)}
+  ${borders.length ? borders.map(b => html`<div class="warn ${b.status === 'cerrada' ? 'bad' : 'info'}"><b>${b.name}</b>: ${borderState(b.status)}. ${b.notes} ${tmpControl(b)}<span class="small muted">(${link(b.url, b.source_name)})</span>
     <details><summary class="small">${t('pc.edit')}</summary><div class="row" data-border="${b.id}">${field('status', t('fuel.sup.state'), b.status, 'select', borderStates())}${field('notes', t('exp.th.notes'), b.notes, 'text')}
     <button class="sm" data-act="borderSave">${t('ws.save')}</button>${S.edit.borders[b.id] ? html`<button class="sm" data-act="borderReset">${t('ws.reset')}</button>` : ''}</div></details></div>`) : html`<p class="muted">${t('pc.noData')}</p>`}
   <details class="card"><summary>${t('pc.b.add')}</summary><div class="row" id="nb">

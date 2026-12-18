@@ -19,12 +19,11 @@ export async function loadRouteInfo() {
   return !!info;
 }
 
-/** Ruta base de la que salió un escenario: la de su nombre (al crearlo o cargar una ruta base toma el de la ruta), en el
- *  idioma de la app o en español. Sin campo propio en el escenario: así los de antes y los sincronizados no cambian.
- *  Si el usuario le cambia el nombre, deja de tener ficha. */
+/** Ruta base de la que salió un escenario: sc.base (lo pone js/fitdays.js y sigue aunque le cambies el nombre) o, en los
+ *  de antes que no lo tienen, la de su nombre en el idioma de la app o en español. */
 export function baseRoute(sc) {
-  const id = DB.routes.find(r => r.name === sc?.name)?.id || baseRoutes().find(r => r.name === sc?.name)?.id;
-  return id ? DB.routes.find(r => r.id === id) : null;
+  const id = sc?.base || DB.routes.find(r => r.name === sc?.name)?.id || baseRoutes().find(r => r.name === sc?.name)?.id;
+  return DB.routes.find(r => r.id === id) || null;
 }
 /** Texto en el idioma de la app ({es, en, …}), en español si falta. */
 const pick = o => o?.[getLang()] || o?.es || '';

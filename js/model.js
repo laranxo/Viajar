@@ -234,6 +234,15 @@ export const currencies = () => [...new Set(['EUR', ...Object.values(DB?.countri
 export const ccur = c => DB?.countries[c]?.cur || 'EUR';
 /** País de Europa donde la matrícula de la UE vale como seguro (Carta Verde): origen (España, Francia…), UE, Reino Unido y Suiza. */
 export const isEurope = c => ['europa', 'ue', 'resto_europa'].includes(DB.countries[c]?.region);
+/** Año en que el país entró de pleno en el espacio Schengen (db.json «schengen.since»), o 0 si no está. */
+export const schengenSince = c => DB?.schengen?.since?.[c] || DB?.countries[c]?.schengen || 0;
+/** País del espacio Schengen: sin control fijo en la frontera con otro país Schengen. */
+export const isSchengen = c => !!schengenSince(c);
+/** País de la UE (unión aduanera): al entrar desde fuera hay aduana de la UE. */
+export const isEU = c => !!(DB?.schengen?.eu?.includes(c) || DB?.countries[c]?.eu);
+/** Pasaportes con libre circulación en Schengen (UE, EEE y Suiza): sin EES ni límite de 90 días en 180. */
+export const FREE_MOVEMENT = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT',
+  'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK', 'IS', 'LI', 'NO', 'CH'];
 /** País de origen o de paso hacia los puertos (España, Francia, Portugal, Andorra): no se le cuentan días ni gastos de estancia. */
 export const isHome = c => DB.countries[c]?.region === 'europa';
 /** País que usa el euro: no hay cambio de moneda, así que tampoco comisión de cambio. */
@@ -251,12 +260,15 @@ export const scn = () => S.scenarios.find(x => x.id === S.active) || S.scenarios
 /** Escenario de un diario: el que tiene asociado o, si no, el activo. */
 export const journalScn = (J = journal()) => S.scenarios.find(x => x.id === J.scenario) || scn();
 
-/** Escenario nuevo a partir de una ruta de ejemplo de la base (o vacío sin ruta), con sus tramos sin km ni costes. */
+/**
+ * Escenario nuevo a partir de una ruta de ejemplo de la base (o vacío sin ruta), con sus tramos sin km ni costes.
+ * El de una ruta base lleva base (su id) y fit: sus días se reparten en noches por parada (js/fitdays.js).
+ */
 export function newScenario(route = DB.routes[0]) {
   return {
     id: uid(), name: route ? route.name : t('scn.untitled'), notes: '',
     legs: (route ? route.legs : []).map(([a, b, terrain]) => ({a, b, terrain, km: null, toll: null, ferryEur: null})),
-    days: {...(route ? route.days : {})}
+    days: {...(route ? route.days : {})}, ...route && {base: route.id, fit: ''}
   };
 }
 

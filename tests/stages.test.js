@@ -70,3 +70,18 @@ test('las noches de un tramo son días de descanso en su destino, sin km', () =>
   assert.equal(list[k - 1].to, R.legs[i].B.name, 'se llega al destino antes de descansar');
   assert.equal((rest[1].date - rest[0].date) / 864e5, 1, 'un día por noche');
 });
+
+test('hora del sol en la zona horaria del país o del punto, no en UTC (B-08)', async () => {
+  const {tzAt} = await import('../js/stages.js');
+  const s = sunTimes(new Date('2027-06-21T12:00:00Z'), 38.57, -109.55, 'US'); // Moab (Utah)
+  assert.match(s.rise, /^0?5:5\d|^0?6:0\d/, `Moab sale ≈ 6:00 hora local, no ${s.rise}`);
+  assert.match(s.set, /^20:[45]\d|^21:0\d/, `y se pone ≈ 20:45, no ${s.set}`);
+  assert.equal(tzAt('US', 33.45, -112.07), 'America/Phoenix', 'Arizona, sin horario de verano');
+  assert.equal(tzAt('US', 40.71, -74.0), 'America/New_York');
+  assert.equal(tzAt('CA', 49.28, -123.12), 'America/Vancouver');
+  assert.equal(tzAt('CA', 50.45, -104.6), 'America/Regina');
+  assert.equal(tzAt('MX', 21.16, -86.85), 'America/Cancun');
+  assert.equal(tzAt('MX', 19.43, -99.13), 'America/Mexico_City');
+  assert.equal(tzAt('GB', 51.5, -0.12), 'Europe/London');
+  assert.equal(tzAt('CH', 46.9, 7.4), 'Europe/Zurich');
+});
