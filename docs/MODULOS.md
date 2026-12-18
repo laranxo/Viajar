@@ -49,7 +49,7 @@ aquí** en su grupo.
 | `js/dbtext.js` | Traduce los textos de `data/db.json` con `data/db.<idioma>.json`. |
 | `js/units.js` | Unidades imperiales de EE. UU. (Ajustes › Unidades): convierte al pintar las cifras métricas del HTML (`localizeHtml`, `localizeDom`); los cálculos y los campos siguen en métrico. |
 | `js/util.js` | Utilidades: `$`, `fmt`, fechas, `toast`, descargas, distancias, `APP_NAME`. |
-| `js/html.js` | Plantilla `html` con escapado automático, `raw()`, `th()` y `tmd()`. |
+| `js/html.js` | Plantilla `html` con escapado automático, `raw()`, `th()`, y `tmd()`/`md()` para textos largos con párrafos y viñetas. |
 | `js/money.js` | Cifras de dinero en la moneda del sitio y la tuya. |
 | `js/xlsx.js` | Excel `.xlsx` mínimo sin librerías. |
 | `js/gpx.js` | Exportar e importar GPX/KML (OsmAnd y otras apps). |

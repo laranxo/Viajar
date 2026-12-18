@@ -13,6 +13,8 @@ Cómo se escribe (lo comprueba `npm test`):
 - Las pantallas con muchos bloques (Panel, Presupuesto, Escenarios…) calculan la ruta una vez por pintado en vez de una por bloque. (PR 153)
 - El comprobador de conexiones de Ajustes vuelve a probar las alturas de Open-Meteo. (PR 153)
 - El histórico de cambios de datos guarda los 500 últimos (antes crecía sin límite). (PR 153)
+## 2.221.0 · 2026-12-18
+- 📋 La ayuda se lee mejor: en el «?» de cada bloque, la ayuda de cada pantalla, la Ayuda completa, la Guía y las notas largas (aviso de datos, privacidad, sincronizar, perfiles, mapas, combustible…), los textos largos van en viñetas, una idea por línea, en los 5 idiomas. (PR 152)
 
 ## 2.220.0 · 2026-12-18
 - ⚡ Las versiones nuevas solo descargan lo que cambió: el resto se copia de la que ya tienes (antes, unos 5 MB cada vez, también en itinerancia). (PR 151)

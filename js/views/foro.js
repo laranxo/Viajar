@@ -3,7 +3,7 @@
 // de la app. Sin dirección la pestaña no sale en el menú. Leer y escribir necesita conexión.
 // Los últimos temas se ven con el listado incrustable oficial de Discourse (/embed/topics). El marco se crea aquí y no
 // con su embed-topics.js para no ejecutar código de otro sitio dentro de la app (tiene acceso a los datos del viaje).
-import {html, th} from '../html.js';
+import {html, th, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {DB} from '../model.js';
@@ -29,7 +29,7 @@ export function view() {
   const name = DB.forum.name || t('app.forum');
   return html`<h1>${name}</h1>
   <div class="card">
-    <p>${t('foro.intro')}</p>
+    ${tmd('foro.intro')}
     <div class="row">${forumLink('', t('foro.open'), 'btn pri')}${forumLink(newTopicPath(), t('foro.new'), 'btn')}${forumLink('/latest', t('foro.latest'), 'btn')}${hq('foro.foro')}</div> // i18n: no (clases)
     ${vehicleTagsLine()}
     <p class="small muted">${th('foro.legal', {rules: forumLink('/guidelines', t('foro.rules')), privacy: forumLink('/privacy', t('foro.privacy')), terms: forumLink('/tos', t('foro.terms')), platform: DB.forum.platform || 'Discourse'})}</p> // i18n: no (marca)

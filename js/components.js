@@ -170,7 +170,7 @@ export function chart(rows, time, unit) {
  * se ve la primera frase y el resto queda en «más». Las fuentes (.src) no se pliegan: cada cifra enseña de dónde sale.
  */
 export function foldNotes(root, min = 140) {
-  for (const p of root.querySelectorAll('p.small.muted')) {
+  for (const p of root.querySelectorAll('p.small.muted, div.note.small.muted')) { // i18n: no (selector) — div.note: notas con viñetas (tmd)
     if (p.closest('details') || p.classList.contains('src') || p.textContent.length <= min) continue;
     const d = document.createElement('details'), s = document.createElement('summary');
     d.className = 'more';
