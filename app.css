@@ -500,3 +500,18 @@ body.maxi-on #jump{display:none}
   .cols2.side-rest>.c-side{display:none}
   .cols2.side-rest>.c-rest{grid-column:2;grid-row:1}
 }
+/* Móvil en horizontal (en el soporte del salpicadero): cabecera en una sola línea (marca, pestañas, escenario e iconos)
+   y menú de abajo más bajo, con el icono al lado del nombre, para que quede pantalla para el contenido (C-13) */
+@media(max-height:500px) and (min-width:601px){
+  header{display:flex;align-items:center;gap:8px}
+  header .bar{display:contents}
+  header .tit{flex-direction:row;align-items:center;gap:6px;order:0;padding-inline-start:14px}
+  header #tabs{order:1;flex:1 1 auto;padding:6px 0}
+  header .hdr-r{order:2;flex:0 1 auto;padding-inline-end:14px}
+  header .hdr-r select{max-width:12em}
+  #net{font-size:0;width:10px;height:10px;padding:0;background:light-dark(#7dffb6,var(--ok))}#net.off{background:var(--bad)}
+  :root #secs a{min-height:40px;flex-direction:row;gap:6px;padding:2px 6px;margin-block:2px}
+  :root body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  :root body.larga,:root body.pliegues{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  :root #jump{bottom:calc(60px + env(safe-area-inset-bottom))}
+}

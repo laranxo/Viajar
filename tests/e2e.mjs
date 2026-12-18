@@ -121,6 +121,16 @@ try {
     } finally { await page.setViewportSize({width: 400, height: 850}); }
   });
 
+  await ok('móvil en horizontal: cabecera en una línea y menú bajo, con sitio para el contenido (C-13)', async () => {
+    await page.setViewportSize({width: 915, height: 412});
+    try {
+      await go('hoy');
+      const m = await page.evaluate(() => ({hdr: document.querySelector('header').offsetHeight, secs: document.querySelector('#secs').offsetHeight,
+        help: document.querySelector('#helpBtn').getBoundingClientRect().right <= innerWidth, tabs: document.querySelectorAll('#tabs a').length}));
+      assert.ok(m.hdr <= 60 && m.secs <= 50 && m.help && m.tabs >= 3, JSON.stringify(m));
+    } finally { await page.setViewportSize({width: 400, height: 850}); }
+  });
+
   await ok('menú: 5 secciones y las pantallas de cada una', async () => {
     assert.equal(await page.locator('#secs a').count(), 5);
     await page.click('#secs a:nth-child(4)'); await page.waitForTimeout(300);
