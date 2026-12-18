@@ -933,3 +933,9 @@ test('consumo real: un tramo con un consumo imposible (errata) no cuenta (B-18)'
   assert.equal(C.skipped, 1);
   assert.ok(Math.abs(C.overall.l100 - 12) < 0.01);
 });
+
+test('km estimados: × 1,4 en pista, arena o barro y × 1,25 por carretera (B-20)', async () => {
+  const {legKm} = await import('../js/geo.js');
+  const base = legKm({a: 'FEZ', b: 'RAK', terrain: 'convencional'}).km, pista = legKm({a: 'FEZ', b: 'RAK', terrain: 'pista'}).km;
+  assert.ok(Math.abs(pista / base - 1.4 / 1.25) < 0.01, `${pista} / ${base}`);
+});
