@@ -18,7 +18,7 @@ worker* la pide **red primero**, así que una base nueva llega a todos sin versi
 | `sources` | Fuentes reutilizables por id: nombre, URL, tipo y fecha. |
 | `places` | Lugares (ciudades, puertos, pasos) con coordenadas, país y tipo. |
 | `borders` | Pasos fronterizos y fronteras enteras con su estado (abierta, cerrada, restringida…) y fuente. `schengen`: `interior` (entre dos países Schengen), `exterior` o vacío; `tmp_control`: control temporal notificado a la Comisión Europea (`by`, `until`, `source`), que la app deja de enseñar pasada la fecha. |
-| `schengen` | Países del espacio Schengen con el año en que entraron de pleno (`since`, p. ej. `HR: 2023`), países de la UE (`eu`, unión aduanera) y fuente. Lo usan Fronteras, Países y `model.isSchengen` / `schengenSince` / `isEU` (también como `countries.XX.schengen` y `countries.XX.eu`). |
+| `schengen` | Los 29 países del espacio Schengen con el año en que entraron de pleno (`since`, p. ej. `HR: 2023`), los 27 de la UE (`eu`, unión aduanera) y fuente; también los que no están en la app, para reconocer los que añade el usuario. Lo usan Fronteras, Países y `model.isSchengen` / `schengenSince` / `isEU` (también como `countries.XX.schengen` y `countries.XX.eu`). |
 | `ferries` | Líneas de ferri: puertos, navieras, horas, temporada y precios por tipo de vehículo con su base de cálculo. |
 | `tolls` | Peajes por tramo y clase de vehículo. |
 | `routes` | Rutas de ejemplo; un perfil nuevo empieza con un escenario por cada una. |

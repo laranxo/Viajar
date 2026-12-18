@@ -668,6 +668,7 @@
   "fr.s.tmpControl": "{c} kontrolliert an dieser Grenze vorübergehend bis {until}: Ausweiskontrolle und etwas Wartezeit möglich",
   "fr.s.docsIn": "Einreise nach {c}: Dokumentenkontrolle (Personalausweis oder Reisepass)",
   "fr.s.euCustoms": "EU-Zoll: Bargeld und alles über den Freimengen anmelden",
+  "fr.s.customsAllow": "Zoll von {c} (außerhalb der EU-Zollunion): alles über den Freimengen anmelden",
   "fr.s.ees": "Mit einem Pass von außerhalb der EU, des EWR und der Schweiz: Erfassung im EES (Einreise-/Ausreisesystem: Fingerabdrücke und Foto) und höchstens 90 Tage in jedem Zeitraum von 180 Tagen, alle Schengen-Länder zusammen.",
   "terrain.autopista": "Autobahn",
   "terrain.convencional": "Landstraße",

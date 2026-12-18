@@ -805,10 +805,17 @@ test('fronteras Schengen: interiores sin control fijo, exteriores con control, E
   const hr = keys('SI', 'HR');
   assert.ok(hr.includes('sch_inner') && !hr.some(k => ['sch_in', 'sch_out', 'pol_in', 'pol_out', 'eu_adu'].includes(k)), hr.join());
   assert.equal(DB.borders.find(b => b.a === 'SI' && b.b === 'HR').schengen, 'interior');
-  // España–Francia ya no sale como frontera «sin datos», y dos países Schengen sin paso en la base tampoco
+  // España–Francia ya no sale como frontera «sin datos»; dos países Schengen que no son vecinos, sí (Croacia → Grecia
+  // cruza los Balcanes, con fronteras exteriores), y no se dice que no haya control
   assert.equal(borderStatus('ES', 'FR').status, 'abierta');
-  assert.equal(borderStatus('ES', 'IT').status, 'abierta');
-  assert.equal(borderStatus('ES', 'TR').status, 'desconocida');
+  assert.equal(borderStatus('HR', 'GR').status, 'desconocida');
+  assert.ok(!keys('HR', 'GR').includes('sch_inner'));
+  // la lista tiene los 29 miembros: un país que añada el usuario (Alemania, Rumanía) se reconoce
+  assert.equal(Object.keys(DB.schengen.since).length, 29);
+  assert.ok(isSchengen('DE') && isEU('RO') && !isEU('NO'));
+  // Reino Unido: el visado dice que el DNI ya no vale; de la UE a Suiza o Andorra, su aduana
+  assert.match(steps(x('FR', 'GB'), es).find(s => s.key.endsWith('pol_in')).what, /DNI ya no vale/);
+  assert.ok(keys('AT', 'CH').includes('adu_in') && keys('ES', 'AD').includes('adu_in'));
   // exterior: salida y entrada de Schengen, aduana de la UE al entrar
   assert.ok(keys('HR', 'ME').includes('sch_out'));
   const back = keys('ME', 'HR');

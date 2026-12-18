@@ -668,6 +668,7 @@
   "fr.s.tmpControl": "{c} tiene controles temporales en esta frontera hasta el {until}: puede haber control de identidad y algo de espera",
   "fr.s.docsIn": "Entrada en {c}: control de documentos (DNI o pasaporte)",
   "fr.s.euCustoms": "Aduana de la UE: declarar el efectivo y lo que pase de las franquicias",
+  "fr.s.customsAllow": "Aduana de {c} (fuera de la unión aduanera de la UE): declarar lo que pase de las franquicias",
   "fr.s.ees": "Con pasaporte de fuera de la UE, del EEE y de Suiza: registro en el EES (Sistema de Entradas y Salidas: huellas y foto) y como mucho 90 días en cualquier periodo de 180 sumando todos los países Schengen.",
   "terrain.autopista": "Autopista",
   "terrain.convencional": "Carretera convencional",

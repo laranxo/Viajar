@@ -668,6 +668,7 @@
   "fr.s.tmpControl": "{c} ha controlli temporanei a questa frontiera fino al {until}: possibile controllo d’identità e un po’ di attesa",
   "fr.s.docsIn": "Ingresso in {c}: controllo dei documenti (carta d’identità o passaporto)",
   "fr.s.euCustoms": "Dogana UE: dichiarare il contante e ciò che supera le franchigie",
+  "fr.s.customsAllow": "Dogana di {c} (fuori dall’unione doganale UE): dichiarare ciò che supera le franchigie",
   "fr.s.ees": "Con un passaporto di fuori UE, SEE e Svizzera: registrazione nell’EES (sistema di ingressi/uscite: impronte e foto) e al massimo 90 giorni in qualsiasi periodo di 180, sommando tutti i paesi Schengen.",
   "terrain.autopista": "Autostrada",
   "terrain.convencional": "Strada ordinaria",

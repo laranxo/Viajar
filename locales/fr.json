@@ -668,6 +668,7 @@
   "fr.s.tmpControl": "{c} effectue des contrôles temporaires à cette frontière jusqu’au {until} : contrôle d’identité et un peu d’attente possibles",
   "fr.s.docsIn": "Entrée en {c} : contrôle des documents (carte d’identité ou passeport)",
   "fr.s.euCustoms": "Douane de l’UE : déclarer l’argent liquide et ce qui dépasse les franchises",
+  "fr.s.customsAllow": "Douane de {c} (hors de l’union douanière de l’UE) : déclarer ce qui dépasse les franchises",
   "fr.s.ees": "Avec un passeport hors UE, EEE et Suisse : enregistrement dans l’EES (système d’entrée/sortie : empreintes et photo) et 90 jours au plus sur toute période de 180, tous les pays Schengen confondus.",
   "terrain.autopista": "Autoroute",
   "terrain.convencional": "Route ordinaire",

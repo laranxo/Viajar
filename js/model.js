@@ -237,7 +237,7 @@ export const schengenSince = c => DB?.schengen?.since?.[c] || DB?.countries[c]?.
 /** País del espacio Schengen: sin control fijo en la frontera con otro país Schengen. */
 export const isSchengen = c => !!schengenSince(c);
 /** País de la UE (unión aduanera): al entrar desde fuera hay aduana de la UE. */
-export const isEU = c => !!DB?.countries[c]?.eu;
+export const isEU = c => !!(DB?.schengen?.eu?.includes(c) || DB?.countries[c]?.eu);
 /** Pasaportes con libre circulación en Schengen (UE, EEE y Suiza): sin EES ni límite de 90 días en 180. */
 export const FREE_MOVEMENT = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT',
   'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK', 'IS', 'LI', 'NO', 'CH'];

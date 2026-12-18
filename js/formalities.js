@@ -37,7 +37,8 @@ export function steps(x, st = S.settings) {
   }
   const b = DB.borders.filter(o => (o.a === x.from && o.b === x.to) || (o.a === x.to && o.b === x.from));
   b.forEach(o => push('paso_' + o.id, 'post', `${o.name}: ${o.status}`, o.notes, o));
-  if (sFrom && sTo) {
+  // interior solo si son vecinos (hay paso en la base): un tramo que se salta países (Croacia → Grecia) cruza fronteras exteriores
+  if (sFrom && sTo && b.length) {
     push('sch_inner', 'police', t('fr.s.schInner'), '', base('ec_schengen'));
     // controles temporales notificados a la Comisión: se dejan de enseñar pasada su fecha
     const now = today();
@@ -46,10 +47,18 @@ export function steps(x, st = S.settings) {
   }
   // entrada
   if (sTo && !sFrom) push('sch_in', 'police', t('fr.s.schIn'), ees, base(ees ? 'ec_ees' : 'ec_schengen'));
-  else if (isEurope(x.to) && !sTo && DB.countries[x.to]) push('pol_in', 'police', t('fr.s.docsIn', {c: cname(x.to)}));
+  else if (isEurope(x.to) && !sTo && DB.countries[x.to]) {
+    // fuera de Schengen en Europa (Reino Unido, Andorra): el visado del país dice qué documento vale (en el Reino Unido, no el DNI)
+    const visa = text(`${x.to}.visados.visado.${nat}`);
+    push('pol_in', 'police', visa ? t('fr.s.polIn', {c: cname(x.to)}) + ' · ' + visa.value : t('fr.s.docsIn', {c: cname(x.to)}), '', visa);
+  }
   if (isEU(x.to) && !isEU(x.from) && DB.countries[x.from]) {
     const cash = text(`${x.to}.economia.divisas`);
     push('eu_adu', 'customs', t('fr.s.euCustoms'), cash?.value || '', cash);
+  } else if (isEU(x.from) && !isEU(x.to) && isEurope(x.to)) {
+    // de la UE a Suiza, Andorra o el Reino Unido: otra aduana, aunque sea frontera interior Schengen
+    const imp = text(`${x.to}.aduanas.importacion`), cash = text(`${x.to}.economia.divisas`);
+    push('adu_in', 'customs', t('fr.s.customsAllow', {c: cname(x.to)}), [imp?.notes, cash?.value].filter(Boolean).join(' '), imp || cash);
   }
   if (!isEurope(x.to) && DB.countries[x.to]) {
     const visa = text(`${x.to}.visados.visado.${nat}`), cost = text(`${x.to}.visados.coste.${nat}`);

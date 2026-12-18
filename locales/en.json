@@ -668,6 +668,7 @@
   "fr.s.tmpControl": "{c} has temporary checks on this border until {until}: there may be an ID check and some waiting",
   "fr.s.docsIn": "Entering {c}: document check (ID card or passport)",
   "fr.s.euCustoms": "EU customs: declare cash and anything over the duty-free allowances",
+  "fr.s.customsAllow": "{c} customs (outside the EU customs union): declare anything over the allowances",
   "fr.s.ees": "With a passport from outside the EU, the EEA and Switzerland: registration in the EES (Entry/Exit System: fingerprints and photo) and at most 90 days in any 180-day period, counting all Schengen countries together.",
   "terrain.autopista": "Motorway",
   "terrain.convencional": "Ordinary road",
