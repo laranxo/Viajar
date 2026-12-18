@@ -263,7 +263,8 @@ async function drawSavedZones(L, group) {
   for (const z of index.filter(z => savedZones().includes(z.zone))) {
     const pack = await loadZone(z.file);
     if (!pack) continue;
-    pack.roads.forEach(([cls, pts]) => group.addLayer(L.polyline(pts.map(([x, y]) => [y, x]), {color: cls === 1 ? '#b5651d' : cls === 2 ? '#8a6d3b' : '#a99f8a', weight: cls === 1 ? 2.5 : 1.5, dashArray: cls === 3 ? '3 4' : null, interactive: false})));
+    const attribution = pack.license || undefined; // las zonas de OpenStreetMap (ODbL) llevan su atribución en el mapa
+    pack.roads.forEach(([cls, pts]) => group.addLayer(L.polyline(pts.map(([x, y]) => [y, x]), {color: cls === 1 ? '#b5651d' : cls === 2 ? '#8a6d3b' : '#a99f8a', weight: cls === 1 ? 2.5 : 1.5, dashArray: cls === 3 ? '3 4' : null, interactive: false, attribution})));
     pack.towns.forEach(([n, x, y, pop]) => group.addLayer(L.circleMarker([y, x], {radius: pop > 500000 ? 5 : 3, color: '#2b2a26', weight: 1, fillOpacity: .9}).bindTooltip(n, {permanent: pop > 200000, direction: 'right', className: 'town'})));
   }
 }
@@ -320,7 +321,7 @@ async function fillZones() {
   if (!box) return;
   const index = await zoneIndex(), R = compute(scn()), mine = routeZones(index, R.visited).map(z => z.zone);
   box.innerHTML = String(html`${index.map(z => ({z, name: cname(z.zone)})).sort((a, b) => abc(a.name, b.name)).map(({z, name}) => { const on = savedZones().includes(z.zone);
-    return zoneRow({name, route: mine.includes(z.zone), info: t('map.zone.size', {kb: fmt(z.bytes / 1024), roads: z.roads, towns: z.towns}),
+    return zoneRow({name, route: mine.includes(z.zone), info: t('map.zone.size', {kb: fmt(z.bytes / 1024), roads: z.roads, towns: z.towns}), where: z.license,
       btns: html`<button class="sm ${on ? '' : 'pri'}" data-act="${on ? 'zoneDel' : 'zoneSave'}" data-z="${z.zone}">${on ? t('map.zone.remove') : t('map.zone.save')}</button>`}); })}`);
 }
 

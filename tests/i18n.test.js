@@ -161,8 +161,13 @@ test('formatos con Intl según el idioma: números, fechas, meses y números esc
     assert.equal(month(0), 'Jan');
     assert.equal(toNum('1,5'), 1.5, 'en alemán la coma es decimal');
     assert.equal(systemLang(['de-AT', 'en-GB']), 'de');
+    useDict('it', {});
+    assert.equal(fmt(12345.5, 1), '12.345,5', 'en italiano, punto de miles y coma decimal');
+    assert.equal(fdate('2026-12-13', 'num'), '13/12/2026');
+    assert.equal(toNum('1,5'), 1.5, 'en italiano la coma es decimal');
+    assert.equal(systemLang(['it-CH', 'en-GB']), 'it');
   } finally { useDict('es', ES); }
-  assert.equal(systemLang(['it-IT']), 'es', 'sin ese idioma, español');
+  assert.equal(systemLang(['pt-PT']), 'es', 'sin ese idioma, español');
 });
 
 test('findKeys: encuentra qué texto quiere corregir quien sugiere una traducción', () => {

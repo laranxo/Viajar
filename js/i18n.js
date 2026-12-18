@@ -5,7 +5,7 @@
 import ES from '../locales/es.json' with {type: 'json'};
 
 /** Idiomas con archivo de textos. Código → nombre en su propio idioma (para el selector). */
-export const LANGS = {es: 'Español', en: 'English', fr: 'Français', de: 'Deutsch'}; // i18n: no (cada idioma, en el suyo)
+export const LANGS = {es: 'Español', en: 'English', fr: 'Français', de: 'Deutsch', it: 'Italiano'}; // i18n: no (cada idioma, en el suyo)
 /** Idioma elegido en Ajustes, guardado en este móvil (localStorage, como el tema; no va en la copia). Sin él, el del móvil. */
 const LANG_KEY = 'xo.idioma'; // i18n: no (clave guardada)
 

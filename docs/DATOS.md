@@ -67,7 +67,7 @@ E experiencia verificable de viajeros · F estimación estadística · U dato de
 |---|---|---|
 | `build_db.py` | `data/db.json` entero (Norte de África y lo común) | `python3 tools/build_db.py data/db.json` |
 | `db_europa.py` | Italia, Balcanes, Turquía y combustible de la Península, Francia y Andorra | Lo importa `build_db.py` |
-| `db_america.py` | Estados Unidos | Lo importa `build_db.py` |
+| `db_america.py` | Norteamérica: Estados Unidos, Canadá y México | Lo importa `build_db.py` |
 | `db_gb_alpes.py` | Reino Unido, Suiza y Austria (viñetas por pases `vineta_dia`, `_10dias`, `_2meses`, `_anual` y tasa suiza de pesados `vineta_pesado_*`) | Lo importa `build_db.py` |
 | `seguridad.py` | Fichas del MAEC (`safety`) | Lo importa `build_db.py` |
 | `talleres.py` | Talleres y recambios (`workshops`) | Lo importa `build_db.py` |
@@ -75,6 +75,7 @@ E experiencia verificable de viajeros · F estimación estadística · U dato de
 | `clima.py` | `tools/clima_power.json` con NASA POWER (1991-2020) | Workflow Clima (`.github/workflows/clima.yml`) |
 | `incendios.py` | `incendios.json` (EFFIS, últimos 7 días) para Hugging Face | Workflow Incendios (`.github/workflows/incendios.yml`) |
 | `build_offline.py` | `data/map.json` y `data/offline/<país>.json` (Natural Earth) | A mano, ver el README |
+| `mapa_ligero_osm.py` | `data/offline/AD.json` y su entrada en `data/offline/index.json` (OpenStreetMap, ODbL) | Workflow Mapa ligero (`.github/workflows/mapa-ligero.yml`) |
 | `mapas.json` | Zonas del mapa propio (PMTiles de Protomaps) | Workflow Mapas |
 | `relieve.json`, `relieve.py` | Sombreado de relieve por zona (Copernicus DEM) | Workflow Relieve |
 | `db_textos.mjs` | Qué textos de la base faltan por traducir | `node tools/db_textos.mjs` |
@@ -86,7 +87,7 @@ E experiencia verificable de viajeros · F estimación estadística · U dato de
    `source_type`, `reliability`, `status`). Si dos fuentes no cuadran: `status: "contradictorio"` y el motivo en
    `notes` o `warning`.
 2. Sube `meta.version` en `tools/build_db.py` (fecha del día + número) y regenera: `python3 tools/build_db.py data/db.json`.
-3. Si hay textos nuevos, tradúcelos en `data/db.<idioma>.json` (en, fr, de) (`node tools/db_textos.mjs faltan`).
+3. Si hay textos nuevos, tradúcelos en `data/db.<idioma>.json` (en, fr, de, it) (`node tools/db_textos.mjs faltan`).
 4. `npm test` pasa el cálculo y las pantallas con la base nueva (sin `NaN` ni `undefined`) y comprueba sus traducciones.
 
 Un país nuevo necesita al menos su entrada en `countries` y los datos que usa el cálculo (moneda, combustible, visado,
@@ -100,7 +101,7 @@ publica una base nueva si algo cambió.
 
 ## Traducciones de la base
 
-`data/db.<idioma>.json` (en, fr, de) son diccionarios `{"texto en español": "traducción"}`. `js/dbtext.js` traduce
+`data/db.<idioma>.json` (en, fr, de, it) son diccionarios `{"texto en español": "traducción"}`. `js/dbtext.js` traduce
 solo textos: nunca identificadores, cifras, unidades ni URL. Un texto que cambia en español y aún no tiene traducción
 sale en español.
 
@@ -116,7 +117,7 @@ Como `data/` va por red primero, llega sin versión nueva de la app.
 | Qué | Dónde vive | Cómo se genera |
 |---|---|---|
 | Fronteras del mapa sin conexión | `data/map.json` (Natural Earth 1:50 m) | `tools/build_offline.py` |
-| Carreteras y poblaciones por zona | `data/offline/<país>.json` (Natural Earth 1:10 m) | `tools/build_offline.py` |
+| Carreteras y poblaciones por zona | `data/offline/<país>.json` (Natural Earth 1:10 m; Andorra, OpenStreetMap ODbL) | `tools/build_offline.py`, `tools/mapa_ligero_osm.py` |
 | Mapa propio por zona | Hugging Face [`Laranxo/viajar-mapas`](https://huggingface.co/datasets/Laranxo/viajar-mapas), fuera de git | Workflow Mapas desde `tools/mapas.json` |
 | Sombreado de relieve por zona | Hugging Face [`Laranxo/viajar-relieve`](https://huggingface.co/datasets/Laranxo/viajar-relieve) | Workflow Relieve desde `tools/relieve.json` |
 

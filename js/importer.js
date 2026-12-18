@@ -2,25 +2,25 @@
 // Sin DOM: se prueba con node --test. Las columnas se adivinan por su cabecera y el usuario puede corregirlas.
 import {t, labels} from './i18n.js';
 
-/** Campos de un apunte y palabras de cabecera que los delatan (español, inglés, francés y alemán). */
+/** Campos de un apunte y palabras de cabecera que los delatan (español, inglés, francés, alemán e italiano). */
 export const FIELDS = { // i18n: no (palabras que se buscan en las cabeceras)
-  date: ['fecha', 'date', 'día', 'dia', 'jour', 'datum'], // i18n: no
-  amount: ['importe', 'cantidad', 'amount', 'monto', 'valor', 'value', 'montant', 'precio', 'price', 'gasto', 'expense', 'betrag', 'ausgabe'], // i18n: no
-  cur: ['moneda', 'divisa', 'currency', 'devise', 'curr', 'währung'], // i18n: no
-  rate: ['cambio', 'tipo de cambio', 'exchange rate', 'rate', 'taux', 'wechselkurs', 'kurs'], // i18n: no
+  date: ['fecha', 'date', 'día', 'dia', 'jour', 'datum', 'data'], // i18n: no
+  amount: ['importe', 'cantidad', 'amount', 'monto', 'valor', 'value', 'montant', 'precio', 'price', 'gasto', 'expense', 'betrag', 'ausgabe', 'importo', 'spesa'], // i18n: no
+  cur: ['moneda', 'divisa', 'currency', 'devise', 'curr', 'währung', 'valuta'], // i18n: no
+  rate: ['cambio', 'tipo de cambio', 'exchange rate', 'rate', 'taux', 'wechselkurs', 'kurs', 'tasso di cambio', 'tasso'], // i18n: no
   eur: ['eur', 'euros', 'en euros', 'amount in home currency', 'home currency', 'converted'], // i18n: no
-  cat: ['categoría', 'categoria', 'category', 'partida', 'tipo de gasto', 'catégorie', 'kategorie', 'posten'], // i18n: no
-  kind: ['tipo', 'type', 'ingreso/gasto', 'income/expense', 'art'], // i18n: no
-  country: ['país', 'pais', 'country', 'pays', 'land'], // i18n: no
-  city: ['ciudad', 'lugar', 'city', 'place', 'location', 'ville', 'ort', 'stadt'], // i18n: no
-  notes: ['nota', 'notas', 'note', 'notes', 'descripción', 'descripcion', 'description', 'concepto', 'observaciones', 'comment', 'memo', 'notiz', 'bemerkung', 'beschreibung'], // i18n: no
-  pay: ['pago', 'forma de pago', 'payment', 'payment method', 'método', 'metodo', 'cuenta', 'account', 'wallet', 'zahlung', 'zahlungsart'], // i18n: no
+  cat: ['categoría', 'categoria', 'category', 'partida', 'tipo de gasto', 'catégorie', 'kategorie', 'posten', 'voce'], // i18n: no
+  kind: ['tipo', 'type', 'ingreso/gasto', 'income/expense', 'art', 'entrata/uscita'], // i18n: no
+  country: ['país', 'pais', 'country', 'pays', 'land', 'paese'], // i18n: no
+  city: ['ciudad', 'lugar', 'city', 'place', 'location', 'ville', 'ort', 'stadt', 'città', 'luogo'], // i18n: no
+  notes: ['nota', 'notas', 'note', 'notes', 'descripción', 'descripcion', 'description', 'concepto', 'observaciones', 'comment', 'memo', 'notiz', 'bemerkung', 'beschreibung', 'descrizione'], // i18n: no
+  pay: ['pago', 'forma de pago', 'payment', 'payment method', 'método', 'metodo', 'cuenta', 'account', 'wallet', 'zahlung', 'zahlungsart', 'pagamento', 'metodo di pagamento'], // i18n: no
 };
 /** Campos que se pueden leer de un archivo, con su nombre en locales/ (imp.f.*). */
 export const FIELD_NAMES = labels('imp.f', ['date', 'amount', 'cur', 'rate', 'eur', 'cat', 'kind', 'country', 'city', 'notes', 'pay']); // i18n: claves imp.f.*
 
 /** Forma de pago reconocida en el texto (efectivo, tarjeta...). */
-const PAY_WORDS = [['efectivo', /efect|cash|liquide|metal|^bar(geld|zahlung)?$/], ['tarjeta', /tarj|card|carte|karte|visa|master/], ['transferencia', /transf|bank|banco|wire|uberweis/]];
+const PAY_WORDS = [['efectivo', /efect|cash|liquide|metal|contant|^bar(geld|zahlung)?$/], ['tarjeta', /tarj|card|cart[ae]|karte|visa|master/], ['transferencia', /transf|bank|banco|wire|uberweis|bonific/]];
 const payOf = s => !s ? null : PAY_WORDS.find(([, re]) => re.test(norm(s)))?.[0] || 'otro';
 
 const norm = s => String(s ?? '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -153,7 +153,7 @@ export function toEntries(rows, map, ctx) {
     const date = parseDate(get(r, 'date')), a = parseAmount(get(r, 'amount'));
     if (!date || a == null || a === 0) { skipped++; continue; }
     const t = norm(get(r, 'kind'));
-    const income = /ingreso|income|revenu|entrada|einnahme/.test(t) || (!t && anyNeg && a > 0);
+    const income = /ingreso|income|revenu|entrada|einnahme|entrata/.test(t) || (!t && anyNeg && a > 0);
     const country = byName(ctx.countries, get(r, 'country')) || '';
     const cur = String(get(r, 'cur')).trim().toUpperCase().slice(0, 3) || ctx.countries[country]?.cur || ctx.defCur;
     const eur = parseAmount(get(r, 'eur')), amount = Math.abs(a), rate = parseAmount(get(r, 'rate'));

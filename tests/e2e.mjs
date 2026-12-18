@@ -269,9 +269,9 @@ try {
     assert.deepEqual(errors, []);
   });
 
-  await ok('ayuda: el «?» nunca salta solo a la línea siguiente, en títulos y filas de botones (412, 360 y 320 px, en español, inglés, francés y alemán)', async () => {
+  await ok('ayuda: el «?» nunca salta solo a la línea siguiente, en títulos y filas de botones (412, 360 y 320 px, en español, inglés, francés, alemán e italiano)', async () => {
     // pedido por Manu 2026-12-16: en títulos largos solo el «?» bajaba de línea; va pegado a su última palabra (glueHelp)
-    for (const locale of ['es-ES', 'en-GB', 'fr-FR', 'de-DE']) {
+    for (const locale of ['es-ES', 'en-GB', 'fr-FR', 'de-DE', 'it-IT']) {
       const ctx = await browser.newContext({viewport: {width: 412, height: 915}, serviceWorkers: 'block', locale});
       const p = await ctx.newPage();
       await p.route(u => !u.href.startsWith(URL0), r => r.abort());
@@ -456,6 +456,50 @@ try {
       await go(t);
       assert.equal(await page.locator('[data-act=backupDownload], [data-act=theme], [data-ch=orsKey], [data-s=fxMode], [data-s=defFuelEur]').count(), 0, `sin duplicar en ${t}`);
     }
+  });
+
+  await ok('ajustes: en el móvil, el estado y las dos fechas de cada conexión caben en una línea, y el título con su resumen (412 y 360 px, en los 4 idiomas)', async () => {
+    // pedido por Manu 2026-12-17: «Estado», «Último bien» y «Último fallo» ocupaban dos líneas por servicio, y el resumen 🟢🟡🔴 del título bajaba de línea
+    for (const locale of ['es-ES', 'en-GB', 'fr-FR', 'de-DE']) {
+      const ctx = await browser.newContext({viewport: {width: 412, height: 915}, serviceWorkers: 'block', locale});
+      const p = await ctx.newPage();
+      await p.route(u => !u.href.startsWith(URL0), r => r.abort());
+      p.on('pageerror', e => errors.push(e.message));
+      await p.addInitScript(() => new MutationObserver(() => document.querySelectorAll('main .fold-h:not(.fold-open) > .fold-b').forEach(b => b.click())).observe(document, {childList: true, subtree: true}));
+      // Medidas con una letra como la de los móviles (Roboto en Android): Inter si está o, en GitHub, Liberation Sans, que
+      // instala Playwright; sin esto, Chromium de Ubuntu cae en DejaVu Sans, bastante más ancha que la de cualquier móvil
+      await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => document.head.append(Object.assign(document.createElement('style'), {textContent: 'html,body{font-family:Inter,Roboto,"Liberation Sans",Arial,sans-serif!important}'}))));
+      await p.goto(URL0 + '#ajustes'); await p.waitForTimeout(400);
+      // el peor caso: con acierto y fallo (fechas en las dos celdas) y los cuatro estados: funciona, aviso, falla y sin probar
+      await p.evaluate(async () => {
+        const [{S}, {logNet, SERVICES}, {render}] = await Promise.all([import('./js/model.js'), import('./js/netlog.js'), import('./js/events.js')]);
+        Object.keys(SERVICES).slice(0, -1).forEach((k, i) => { logNet(S.live, k, true); logNet(S.live, k, false, i % 2 ? 'HTTP 500 (x.org)' : 'HTTP 429 (x.org)'); if (i % 3 === 0) logNet(S.live, k, true); });
+        render();
+      });
+      await p.waitForTimeout(300);
+      const states = await p.$$eval('table.net td.nst .dot', d => [...new Set(d.map(x => x.className))].sort());
+      assert.deepEqual(states, ['dot fail', 'dot none', 'dot ok', 'dot warn'], locale);
+      for (const width of [412, 360]) {
+        await p.setViewportSize({width, height: 915}); await p.waitForTimeout(150);
+        const broken = await p.$$eval('table.net tbody tr', rows => rows.map(r => {
+          const tops = [...r.cells].slice(1, 4).map(c => { const b = c.getBoundingClientRect(); return Math.round((b.top + b.bottom) / 2); });
+          return Math.max(...tops) - Math.min(...tops) > 3 ? r.cells[0].textContent : '';
+        }).filter(Boolean));
+        assert.deepEqual(broken, [], `${locale} ${width} px`);
+        // el título del bloque, con el resumen de puntos de color y el «?», también en una línea
+        const sum = await p.$eval('#conexiones > summary', x => ({h: x.getBoundingClientRect().height, lh: parseFloat(getComputedStyle(x).lineHeight) || 24, dots: x.querySelectorAll('.netsum .dot').length,
+          together: Math.abs(x.querySelector('.netsum').getBoundingClientRect().top - x.querySelector('.hq').getBoundingClientRect().top) < 12}));
+        assert.equal(sum.dots, 3, `${locale}: tres puntos`);
+        // en 412 px (el móvil de Manu) en una línea; más estrecho, si la fuente es ancha (la de GitHub lo es más que Roboto
+        // o Inter) puede bajar el texto del título, pero los puntos y el «?» siguen juntos en la misma línea
+        if (width === 412) assert.ok(sum.h < sum.lh * 1.6, `${locale} ${width} px: título en ${sum.h} px`);
+        assert.ok(sum.together, `${locale} ${width} px: puntos y «?» en líneas distintas`);
+        const dot = await p.$eval('table.net td.nst .dot', d => d.getBoundingClientRect().width);
+        assert.ok(dot <= 8, `punto de ${dot} px`);
+      }
+      await ctx.close();
+    }
+    assert.deepEqual(errors, []);
   });
 
   await ok('novedades: Acerca de enseña CHANGELOG.md de la versión en uso, sin «(PR n)»', async () => {
@@ -692,7 +736,8 @@ try {
     await page.click('[data-act=mapDel][data-set=relief][data-c=MA-N]'); await page.waitForTimeout(500);
     // mapa ligero: misma fila, por orden alfabético del idioma y con «en tu ruta»
     const zs = await page.$$eval('#zones li.mz > b', b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
-    assert.deepEqual(zs.slice(0, 3), ['Albania', 'Argelia', 'Austria']); assert.ok(zs.includes('Marruecos en tu ruta'));
+    assert.deepEqual(zs.slice(0, 3), ['Albania', 'Andorra', 'Argelia']); assert.ok(zs.includes('Marruecos en tu ruta'));
+    assert.match(await page.textContent('#zones li.mz:has([data-z=AD])'), /OpenStreetMap/, 'Andorra dice su fuente (ODbL)');
     assert.deepEqual(await page.$$eval('main h2', h => h.map(x => x.textContent.match(/Mapa \S+ sin conexión/)?.[0]).filter(Boolean)), ['Mapa detallado sin conexión', 'Mapa ligero sin conexión']);
     // en inglés, otro orden (en un móvil aparte, para no tocar el idioma del resto de pruebas)
     const ctx = await browser.newContext({viewport: {width: 360, height: 740}, serviceWorkers: 'block', locale: 'en-GB'}), p = await ctx.newPage();
@@ -702,7 +747,7 @@ try {
     await p.evaluate(async url => { const {S, save} = await import('./js/model.js'); S.settings.mapsUrl = url + 'resolve/main'; await save(); }, HF0);
     await p.goto(URL0 + '#mapa'); await p.waitForSelector('#ownmaps details.grp', {state: 'attached'});
     assert.deepEqual(await p.$$eval('#ownmaps details.grp summary b', b => b.map(x => x.textContent)), ['Algeria', 'Andorra', 'Morocco']);
-    assert.deepEqual((await p.$$eval('#zones li.mz > b', b => b.map(x => x.firstChild.textContent.trim()))).slice(0, 3), ['Albania', 'Algeria', 'Austria'], 'el mapa ligero, también');
+    assert.deepEqual((await p.$$eval('#zones li.mz > b', b => b.map(x => x.firstChild.textContent.trim()))).slice(0, 3), ['Albania', 'Algeria', 'Andorra'], 'el mapa ligero, también (con Andorra)');
     await ctx.close();
     assert.deepEqual(errors, []);
   });
@@ -1973,15 +2018,23 @@ try {
     assert.match(pd, /Offizieller Wechselkurs/);
     assert.doesNotMatch(pd, /Tipo de cambio oficial|Taux de change officiel|\/persona\/día/);
     await p.goto(URL0 + '#ajustes'); await p.waitForTimeout(400);
+    // italiano (pedido por Manu 2026-12-17): la app y los datos de los países (data/db.it.json)
+    await p.selectOption('[data-ch=lang]', 'it'); await p.waitForTimeout(500);
+    assert.deepEqual(await look(), {lang: 'it', h1: 'Impostazioni', secs: ['Percorso', 'Viaggio', 'Denaro', 'Veicolo', 'Paesi']});
+    await p.goto(URL0 + '#paises'); await p.waitForTimeout(500);
+    const pi = await p.textContent('main');
+    assert.match(pi, /Tasso di cambio ufficiale/);
+    assert.doesNotMatch(pi, /Tipo de cambio oficial|Offizieller Wechselkurs|\/persona\/día/);
+    await p.goto(URL0 + '#ajustes'); await p.waitForTimeout(400);
     await p.selectOption('[data-ch=lang]', ''); await p.waitForTimeout(500);
     assert.equal((await look()).h1, 'Settings', '«Como el móvil» vuelve al inglés');
     await ctx.close();
   });
   await ok('móvil en vertical (360 px), en cada idioma: ninguna pantalla se sale a lo ancho, ni con todo desplegado y los menús ⋯ abiertos', async () => {
     // en el móvil, algo más ancho que la pantalla agranda la página y todo se mueve a los lados (Manu lo vio en v2.158.0 por el menú ⋯);
-    // el francés, el inglés y el alemán tienen textos más largos que el español: cada idioma, con el móvil en ese idioma
+    // el francés, el inglés, el alemán y el italiano tienen textos más largos que el español: cada idioma, con el móvil en ese idioma
     const bad = [];
-    for (const locale of ['es-ES', 'en-GB', 'fr-FR', 'de-DE']) {
+    for (const locale of ['es-ES', 'en-GB', 'fr-FR', 'de-DE', 'it-IT']) {
       const ctx = await browser.newContext({viewport: {width: 360, height: 780}, isMobile: true, hasTouch: true, serviceWorkers: 'block', locale});
       const p = await ctx.newPage();
       await p.route(u => !u.href.startsWith(URL0), r => r.abort());

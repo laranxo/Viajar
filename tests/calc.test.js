@@ -529,6 +529,18 @@ test('importar: cabeceras en alemán y forma de pago en alemán', () => {
   assert.equal(toEntries(K.rows, K.map, ctx).entries[0].kind, 'ingreso', '«Art: Einnahme» es ingreso');
 });
 
+test('importar: cabeceras en italiano y forma de pago en italiano', () => {
+  const P = prepare(parseCsv('Data;Importo;Valuta;Categoria;Paese;Città;Nota;Metodo di pagamento\n01/03/2025;12,50;EUR;Cibo;Marocco;Fès;Pane;Contanti\n02/03/2025;30;EUR;Cibo;;;;Carta\n03/03/2025;5;EUR;Cibo;;;;Bonifico\n04/03/2025;5;EUR;Cibo;;;;Satispay\n'));
+  assert.deepEqual(P.map, {date: 0, amount: 1, cur: 2, cat: 3, country: 4, city: 5, notes: 6, pay: 7});
+  const ctx = {countries: db.countries, cats: {}, income: {}, defCur: 'EUR'};
+  const {entries} = toEntries(P.rows, P.map, ctx);
+  assert.deepEqual(entries.map(e => e.pay), ['efectivo', 'tarjeta', 'transferencia', 'otro']);
+  assert.equal(entries[0].date, '2025-03-01');
+  assert.equal(entries[0].amount, 12.5);
+  const K = prepare(parseCsv('Data;Spesa;Tipo\n2025-03-05;900;Entrata\n'));
+  assert.equal(toEntries(K.rows, K.map, ctx).entries[0].kind, 'ingreso', '«Tipo: Entrata» es ingreso');
+});
+
 test('importar: lee un .xlsx (el que escribe la propia app) con textos y números', async () => {
   const zip = xlsx([{name: 'Gastos', rows: [['Fecha', 'Importe', 'País'], ['2025-02-01', 12.5, 'Túnez & co']]}]);
   const rows = await readXlsx(zip);
@@ -604,9 +616,10 @@ test('mapas: cada zona cabe en el móvil, tiene país conocido y la suma cabe en
     assert.ok(w < e && s < n && w >= -180 && e <= 180 && s >= -90 && n <= 90, `${k}: bbox mal ordenado (oeste,sur,este,norte)`);
   }
   // Los mapas van a Hugging Face (desde PR 17), no a GitHub Pages: el límite real es el tiempo del workflow (timeout-minutes).
-  // Medido el 17-12-2026: las 21 primeras zonas de EE. UU. (hasta 90 MB, unos 1.600 MB) se recortaron en 5 minutos de 120.
+  // Medido el 17-12-2026: las 21 primeras zonas de EE. UU. (hasta 90 MB, unos 1.600 MB) se recortaron en 5 minutos de 120,
+  // y las 24 de Canadá y México (unos 1.000 MB) en otros pocos minutos: 7.000 MB de tope deja mucho margen.
   const total = zones.reduce((a, [, z]) => a + (z.maxMB ?? cfg.maxMB), 0);
-  assert.ok(total <= 6000, `${total} MB de mapas`);
+  assert.ok(total <= 7000, `${total} MB de mapas`);
 });
 
 test('Balcanes y Turquía: los datos dudosos avisan con «Dato dudoso»', () => {
@@ -706,4 +719,17 @@ test('Reino Unido, Suiza y Austria: ficha completa con fuente, ferris y túnel, 
     assert.ok(Object.entries(maps).some(([k, z]) => (z.country || k) === c), `mapa detallado de ${c}`);
     assert.ok(off.some(z => z.zone === c), `mapa ligero de ${c}`);
   }
+});
+
+test('Canadá y México: región de Norteamérica, rutas base con sus fronteras y el ferri de Baja', () => {
+  for (const c of ['CA', 'MX']) assert.equal(DB.countries[c].region, 'america', c);
+  const ids = r => DB.routes.find(x => x.id === r).legs.flat();
+  assert.ok(!ids('R_MX').some(p => ['SCC', 'PAL'].includes(p)), 'la ruta de México no pasa por Chiapas (el MAEC pide no ir por ahora)');
+  assert.ok(DB.borders.filter(b => b.a === 'US' && b.b === 'MX').length >= 4 && DB.borders.some(b => b.a === 'US' && b.b === 'CA'));
+  const f = DB.ferries.find(x => x.id === 'F_LPZ_MZT');
+  assert.ok(ferryPrice(f, S.vehicle).eur > 0 && f.price_car_eur > 0);
+  const R = compute(newScenario(DB.routes.find(r => r.id === 'R_MX')));
+  assert.ok(R.cost.ferris > 0, 'el ferri La Paz–Mazatlán entra en el presupuesto');
+  assert.ok(insuranceCost('MX', 90).eur > 0 && insuranceCost('CA', 75).eur > 0, 'ni la Carta Verde ni la matrícula de la UE valen allí');
+  assert.ok(doubt(DB.data.find(d => d.id === 'MX.mantenimiento.iveco')), 'sin red Iveco confirmada: Dato dudoso');
 });
