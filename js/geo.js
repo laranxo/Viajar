@@ -1,5 +1,5 @@
 // Tramos, distancias, ferris, peajes y fronteras.
-import {DB, S, place, allPlaces} from './model.js';
+import {DB, S, place, allPlaces, isSchengen} from './model.js';
 import {haversine, bearing} from './util.js';
 
 /** Factor para estimar km por carretera desde la distancia en línea recta, mientras no hay km reales. */
@@ -37,7 +37,8 @@ export const findToll = (a, b) => DB.tolls.find(t => pair(t.a, t.b, a, b));
 export function borderStatus(c1, c2) {
   if (c1 === c2) return null;
   const list = DB.borders.filter(x => pair(x.a, x.b, c1, c2));
-  if (!list.length) return {status: 'desconocida', list};
+  // entre dos países Schengen sin paso en la base (p. ej. un tramo que se salta un país) no hay frontera que mirar
+  if (!list.length) return {status: isSchengen(c1) && isSchengen(c2) ? 'abierta' : 'desconocida', list};
   return {status: list.some(x => x.status === 'abierta') ? 'abierta' : 'cerrada', list};
 }
 /** País del lugar conocido más cercano (respaldo sin conexión). Más allá de maxKm no se sabe: devuelve null. */

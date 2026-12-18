@@ -1,6 +1,6 @@
 {
  "meta": {
-  "version": "2026-12-18.3",
+  "version": "2026-12-18.4",
   "generated": "2026-12-12",
   "region": "Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)",
   "notes": [
@@ -16009,6 +16009,30 @@
    "type": "E",
    "consulted": "2026-12-18"
   },
+  "ec_schengen": {
+   "name": "Comisión Europea – Schengen Area (29 países; Bulgaria y Rumanía desde el 01-01-2025)",
+   "url": "https://home-affairs.ec.europa.eu/policies/schengen/schengen-area_en",
+   "type": "A",
+   "consulted": "2026-12-18"
+  },
+  "ec_ctrl": {
+   "name": "Comisión Europea – Notificaciones de reintroducción temporal de controles en fronteras interiores (lista vigente a 18-12-2026)",
+   "url": "https://home-affairs.ec.europa.eu/policies/schengen/schengen-area/temporary-reintroduction-border-control_en",
+   "type": "A",
+   "consulted": "2026-12-18"
+  },
+  "gov_si_ctrl": {
+   "name": "Gobierno de Eslovenia – Control temporal en la frontera interior (terminado el 11-06-2026)",
+   "url": "https://www.gov.si/en/registries/projects/zacasni-nadzor-na-notranji-meji/",
+   "type": "A",
+   "consulted": "2026-12-18"
+  },
+  "ec_ees": {
+   "name": "Comisión Europea – El Sistema de Entradas y Salidas (EES), plenamente operativo desde el 10-04-2026",
+   "url": "https://home-affairs.ec.europa.eu/news/entryexit-system-ees-fully-operational-2026-04-10_en",
+   "type": "A",
+   "consulted": "2026-12-18"
+  },
   "tp_bura": {
    "name": "tportal.hr – Olujni vjetar zatvorio dionicu autoceste i Jadranske magistrale (HAK, 08-01-2024)",
    "url": "https://www.tportal.hr/vijesti/clanak/vozaci-oprez-olujni-vjetar-zatvorio-dionicu-autoceste-i-jadranske-magistrale-20240108",
@@ -16428,17 +16452,23 @@
   "ES": {
    "name": "España",
    "cur": "EUR",
-   "region": "europa"
+   "region": "europa",
+   "schengen": 1995,
+   "eu": true
   },
   "FR": {
    "name": "Francia",
    "cur": "EUR",
-   "region": "europa"
+   "region": "europa",
+   "schengen": 1995,
+   "eu": true
   },
   "PT": {
    "name": "Portugal",
    "cur": "EUR",
-   "region": "europa"
+   "region": "europa",
+   "schengen": 1995,
+   "eu": true
   },
   "AD": {
    "name": "Andorra",
@@ -16448,7 +16478,9 @@
   "IT": {
    "name": "Italia",
    "cur": "EUR",
-   "region": "ue"
+   "region": "ue",
+   "schengen": 1997,
+   "eu": true
   },
   "MA": {
    "name": "Marruecos",
@@ -16483,12 +16515,16 @@
   "SI": {
    "name": "Eslovenia",
    "cur": "EUR",
-   "region": "ue"
+   "region": "ue",
+   "schengen": 2007,
+   "eu": true
   },
   "HR": {
    "name": "Croacia",
    "cur": "EUR",
-   "region": "ue"
+   "region": "ue",
+   "schengen": 2023,
+   "eu": true
   },
   "BA": {
    "name": "Bosnia y Herzegovina",
@@ -16523,12 +16559,16 @@
   "BG": {
    "name": "Bulgaria",
    "cur": "EUR",
-   "region": "ue"
+   "region": "ue",
+   "schengen": 2025,
+   "eu": true
   },
   "GR": {
    "name": "Grecia",
    "cur": "EUR",
-   "region": "ue"
+   "region": "ue",
+   "schengen": 2000,
+   "eu": true
   },
   "TR": {
    "name": "Turquía",
@@ -16558,12 +16598,15 @@
   "CH": {
    "name": "Suiza",
    "cur": "CHF",
-   "region": "resto_europa"
+   "region": "resto_europa",
+   "schengen": 2008
   },
   "AT": {
    "name": "Austria",
    "cur": "EUR",
-   "region": "ue"
+   "region": "ue",
+   "schengen": 1997,
+   "eu": true
   }
  },
  "data": [
@@ -27600,7 +27643,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Cerrada desde 1994; improbable que reabra."
+   "notes": "Cerrada desde 1994; improbable que reabra.",
+   "schengen": ""
   },
   {
    "id": "B_MA_MR_Guerguerat",
@@ -27614,7 +27658,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Abierta aprox. 9:00-19:00; cuenta ~4 h; ~1 km de tierra en tierra de nadie."
+   "notes": "Abierta aprox. 9:00-19:00; cuenta ~4 h; ~1 km de tierra en tierra de nadie.",
+   "schengen": ""
   },
   {
    "id": "B_MR_DZ_Zouerat",
@@ -27628,7 +27673,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Abierta desde 2024; ~900 km de pista Tinduf–Zouerat. Escolta entre Tinduf y Hassi 75; pocos turistas al mes."
+   "notes": "Abierta desde 2024; ~900 km de pista Tinduf–Zouerat. Escolta entre Tinduf y Hassi 75; pocos turistas al mes.",
+   "schengen": ""
   },
   {
    "id": "B_DZ_TN_Taleb",
@@ -27642,7 +27688,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Puede requerir escolta."
+   "notes": "Puede requerir escolta.",
+   "schengen": ""
   },
   {
    "id": "B_DZ_TN_Bou",
@@ -27656,7 +27703,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": ""
+   "notes": "",
+   "schengen": ""
   },
   {
    "id": "B_DZ_TN_El",
@@ -27670,7 +27718,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Menos exigencia de escolta; ~1,5 h."
+   "notes": "Menos exigencia de escolta; ~1,5 h.",
+   "schengen": ""
   },
   {
    "id": "B_TN_LY_Ras",
@@ -27684,7 +27733,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Abierta a extranjeros; escoltas posibles de forma permanente."
+   "notes": "Abierta a extranjeros; escoltas posibles de forma permanente.",
+   "schengen": ""
   },
   {
    "id": "B_LY_EG_Salloum",
@@ -27698,7 +27748,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Cerrada a extranjeros desde hace años (último turista en 2014 según Sahara Overland Egypt)."
+   "notes": "Cerrada a extranjeros desde hace años (último turista en 2014 según Sahara Overland Egypt).",
+   "schengen": ""
   },
   {
    "id": "B_DZ_LY_Argelia–Libi",
@@ -27712,7 +27763,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "«Nunca realmente abierta»."
+   "notes": "«Nunca realmente abierta».",
+   "schengen": ""
   },
   {
    "id": "B_EG_SD_Egipto–Sudán",
@@ -27726,7 +27778,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Cerrada a extranjeros."
+   "notes": "Cerrada a extranjeros.",
+   "schengen": ""
   },
   {
    "id": "B_DZ_NE_Argelia–Níge",
@@ -27740,7 +27793,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Ningún overlander desde 2011."
+   "notes": "Ningún overlander desde 2011.",
+   "schengen": ""
   },
   {
    "id": "B_IT_SI_Trieste",
@@ -27754,7 +27808,13 @@
    "consulted": "2026-12-12",
    "source_type": "B",
    "reliability": "media",
-   "notes": "Frontera interior Schengen: sin controles fijos."
+   "notes": "Frontera interior Schengen: sin controles fijos.",
+   "schengen": "interior",
+   "tmp_control": {
+    "by": "IT",
+    "until": "2027-06-18",
+    "source": "ec_ctrl"
+   }
   },
   {
    "id": "B_SI_HR_Obrežje",
@@ -27762,13 +27822,14 @@
    "b": "HR",
    "name": "Obrežje – Bregana",
    "status": "abierta",
-   "source": "schengen",
-   "source_name": "Wikipedia – Schengen Area (Croacia desde 2023, Bulgaria desde 2025)",
-   "url": "https://en.wikipedia.org/wiki/Schengen_Area",
+   "source": "gov_si_ctrl",
+   "source_name": "Gobierno de Eslovenia – Control temporal en la frontera interior (terminado el 11-06-2026)",
+   "url": "https://www.gov.si/en/registries/projects/zacasni-nadzor-na-notranji-meji/",
    "consulted": "2026-12-12",
-   "source_type": "B",
-   "reliability": "media",
-   "notes": "Frontera interior Schengen: sin controles fijos. Croacia está en Schengen desde 2023."
+   "source_type": "A",
+   "reliability": "alta",
+   "notes": "Frontera interior Schengen: sin controles fijos. Croacia está en Schengen desde 2023. Eslovenia quitó sus controles temporales el 11-06-2026.",
+   "schengen": "interior"
   },
   {
    "id": "B_GR_BG_Promachonas",
@@ -27782,7 +27843,8 @@
    "consulted": "2026-12-12",
    "source_type": "B",
    "reliability": "media",
-   "notes": "Frontera interior Schengen: sin controles fijos. Bulgaria está en Schengen desde 2025."
+   "notes": "Frontera interior Schengen: sin controles fijos. Bulgaria está en Schengen desde 2025.",
+   "schengen": "interior"
   },
   {
    "id": "B_BG_TR_Kapitan",
@@ -27796,7 +27858,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Paso principal hacia Estambul; mucho tráfico de camiones. Abre la HGS aquí (PTT)."
+   "notes": "Paso principal hacia Estambul; mucho tráfico de camiones. Abre la HGS aquí (PTT).",
+   "schengen": "exterior"
   },
   {
    "id": "B_GR_TR_Kipoi",
@@ -27810,7 +27873,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Alternativa a Kapıkule."
+   "notes": "Alternativa a Kapıkule.",
+   "schengen": "exterior"
   },
   {
    "id": "B_HR_BA_Bijača",
@@ -27824,7 +27888,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Salida del espacio Schengen: control de pasaportes."
+   "notes": "Salida del espacio Schengen: control de pasaportes.",
+   "schengen": "exterior"
   },
   {
    "id": "B_HR_ME_Karasovići",
@@ -27838,7 +27903,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Dubrovnik–Kotor."
+   "notes": "Dubrovnik–Kotor.",
+   "schengen": "exterior"
   },
   {
    "id": "B_HR_RS_Bajakovo",
@@ -27852,7 +27918,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Autopista Zagreb–Belgrado."
+   "notes": "Autopista Zagreb–Belgrado.",
+   "schengen": "exterior"
   },
   {
    "id": "B_BA_ME_Klobuk",
@@ -27866,7 +27933,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Pasos de montaña; Šćepan Polje es estrecho para un camión."
+   "notes": "Pasos de montaña; Šćepan Polje es estrecho para un camión.",
+   "schengen": ""
   },
   {
    "id": "B_BA_RS_Rača",
@@ -27880,7 +27948,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": ""
+   "notes": "",
+   "schengen": ""
   },
   {
    "id": "B_ME_AL_Božaj",
@@ -27894,7 +27963,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Podgorica–Shkodër."
+   "notes": "Podgorica–Shkodër.",
+   "schengen": ""
   },
   {
    "id": "B_ME_RS_Dobrakovo",
@@ -27908,7 +27978,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": ""
+   "notes": "",
+   "schengen": ""
   },
   {
    "id": "B_ME_XK_Kulla",
@@ -27922,7 +27993,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Oficina de seguros de Kosovo abierta 24 h."
+   "notes": "Oficina de seguros de Kosovo abierta 24 h.",
+   "schengen": ""
   },
   {
    "id": "B_AL_XK_Morinë",
@@ -27936,7 +28008,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Autopista Tirana–Prizren–Pristina. Seguro de Kosovo 24 h."
+   "notes": "Autopista Tirana–Prizren–Pristina. Seguro de Kosovo 24 h.",
+   "schengen": ""
   },
   {
    "id": "B_AL_MK_Qafë",
@@ -27950,7 +28023,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Lago de Ohrid."
+   "notes": "Lago de Ohrid.",
+   "schengen": ""
   },
   {
    "id": "B_AL_GR_Kakavia",
@@ -27964,7 +28038,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Gjirokastër–Ioánina; salida a Igoumenitsa."
+   "notes": "Gjirokastër–Ioánina; salida a Igoumenitsa.",
+   "schengen": "exterior"
   },
   {
    "id": "B_MK_GR_Bogorodica",
@@ -27978,7 +28053,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Autopista Skopie–Tesalónica."
+   "notes": "Autopista Skopie–Tesalónica.",
+   "schengen": "exterior"
   },
   {
    "id": "B_MK_BG_Deve",
@@ -27992,7 +28068,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": ""
+   "notes": "",
+   "schengen": "exterior"
   },
   {
    "id": "B_MK_RS_Tabanovce",
@@ -28006,7 +28083,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": ""
+   "notes": "",
+   "schengen": ""
   },
   {
    "id": "B_MK_XK_Blace",
@@ -28020,7 +28098,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Seguro de Kosovo 24 h."
+   "notes": "Seguro de Kosovo 24 h.",
+   "schengen": ""
   },
   {
    "id": "B_RS_BG_Gradina",
@@ -28034,7 +28113,8 @@
    "consulted": "2026-12-12",
    "source_type": "E",
    "reliability": "media",
-   "notes": "Niš–Sofía."
+   "notes": "Niš–Sofía.",
+   "schengen": "exterior"
   },
   {
    "id": "B_RS_XK_Merdare",
@@ -28048,7 +28128,8 @@
    "consulted": "2026-12-12",
    "source_type": "A",
    "reliability": "alta",
-   "notes": "Solo puedes salir de Kosovo a Serbia si entraste en Kosovo desde Serbia: Serbia no reconoce los pasos con Kosovo como frontera y te puede negar la entrada sin sello serbio previo. Si entraste por Albania, Macedonia o Montenegro, sal por un tercer país."
+   "notes": "Solo puedes salir de Kosovo a Serbia si entraste en Kosovo desde Serbia: Serbia no reconoce los pasos con Kosovo como frontera y te puede negar la entrada sin sello serbio previo. Si entraste por Albania, Macedonia o Montenegro, sal por un tercer país.",
+   "schengen": ""
   },
   {
    "id": "B_US_CA_Blaine",
@@ -28062,7 +28143,8 @@
    "consulted": "2026-12-12",
    "source_type": "A",
    "reliability": "media",
-   "notes": "Pacific Highway es el paso de camiones. Mira la espera en directo en la web de la CBSA."
+   "notes": "Pacific Highway es el paso de camiones. Mira la espera en directo en la web de la CBSA.",
+   "schengen": ""
   },
   {
    "id": "B_US_CA_Sweetgrass",
@@ -28076,7 +28158,8 @@
    "consulted": "2026-12-12",
    "source_type": "A",
    "reliability": "media",
-   "notes": "Autopista I-15 hacia Calgary."
+   "notes": "Autopista I-15 hacia Calgary.",
+   "schengen": ""
   },
   {
    "id": "B_US_CA_Detroit",
@@ -28090,7 +28173,8 @@
    "consulted": "2026-12-12",
    "source_type": "A",
    "reliability": "media",
-   "notes": ""
+   "notes": "",
+   "schengen": ""
   },
   {
    "id": "B_US_CA_Buffalo",
@@ -28104,7 +28188,8 @@
    "consulted": "2026-12-12",
    "source_type": "A",
    "reliability": "media",
-   "notes": ""
+   "notes": "",
+   "schengen": ""
   },
   {
    "id": "B_US_CA_Champlain",
@@ -28118,7 +28203,8 @@
    "consulted": "2026-12-12",
    "source_type": "A",
    "reliability": "media",
-   "notes": "Autopista I-87."
+   "notes": "Autopista I-87.",
+   "schengen": ""
   },
   {
    "id": "B_US_CA_Alcan",
@@ -28132,7 +28218,8 @@
    "consulted": "2026-12-12",
    "source_type": "A",
    "reliability": "media",
-   "notes": "Alaska–Yukón; muy lejos de todo: llena el depósito antes."
+   "notes": "Alaska–Yukón; muy lejos de todo: llena el depósito antes.",
+   "schengen": ""
   },
   {
    "id": "B_US_CA_Poker",
@@ -28146,7 +28233,8 @@
    "consulted": "2026-12-12",
    "source_type": "A",
    "reliability": "baja",
-   "notes": "Solo en verano y de día; pista de grava entre Dawson City y Alaska."
+   "notes": "Solo en verano y de día; pista de grava entre Dawson City y Alaska.",
+   "schengen": ""
   },
   {
    "id": "B_US_MX_Tecate",
@@ -28160,7 +28248,8 @@
    "consulted": "2026-12-12",
    "source_type": "A",
    "reliability": "media",
-   "notes": "Paso pequeño, más tranquilo que Tijuana, hacia Ensenada; no abre de noche. En Baja no hace falta el permiso del vehículo."
+   "notes": "Paso pequeño, más tranquilo que Tijuana, hacia Ensenada; no abre de noche. En Baja no hace falta el permiso del vehículo.",
+   "schengen": ""
   },
   {
    "id": "B_US_MX_San",
@@ -28174,7 +28263,8 @@
    "consulted": "2026-12-12",
    "source_type": "A",
    "reliability": "media",
-   "notes": "Mucho tráfico. Las afueras y zonas no turísticas de Tijuana son zona a evitar (MAEC)."
+   "notes": "Mucho tráfico. Las afueras y zonas no turísticas de Tijuana son zona a evitar (MAEC).",
+   "schengen": ""
   },
   {
    "id": "B_US_MX_Nogales",
@@ -28188,7 +28278,8 @@
    "consulted": "2026-12-12",
    "source_type": "A",
    "reliability": "media",
-   "notes": "Hacia Hermosillo (riesgo medio, MAEC). Permiso del vehículo y forma migratoria en el control del km 21."
+   "notes": "Hacia Hermosillo (riesgo medio, MAEC). Permiso del vehículo y forma migratoria en el control del km 21.",
+   "schengen": ""
   },
   {
    "id": "B_US_MX_Lukeville",
@@ -28202,7 +28293,8 @@
    "consulted": "2026-12-12",
    "source_type": "A",
    "reliability": "media",
-   "notes": "Hacia Puerto Peñasco (riesgo medio, MAEC)."
+   "notes": "Hacia Puerto Peñasco (riesgo medio, MAEC).",
+   "schengen": ""
   },
   {
    "id": "B_US_MX_El",
@@ -28216,7 +28308,8 @@
    "consulted": "2026-12-12",
    "source_type": "A",
    "reliability": "alta",
-   "notes": "Ciudad Juárez y alrededores: zona a evitar; si hace falta, alójate en El Paso (MAEC)."
+   "notes": "Ciudad Juárez y alrededores: zona a evitar; si hace falta, alójate en El Paso (MAEC).",
+   "schengen": ""
   },
   {
    "id": "B_US_MX_Laredo",
@@ -28230,7 +28323,8 @@
    "consulted": "2026-12-12",
    "source_type": "A",
    "reliability": "alta",
-   "notes": "Norte de Tamaulipas y autopista Monterrey–Nuevo Laredo: zona a evitar (MAEC)."
+   "notes": "Norte de Tamaulipas y autopista Monterrey–Nuevo Laredo: zona a evitar (MAEC).",
+   "schengen": ""
   },
   {
    "id": "B_FR_CH_Bardonnex",
@@ -28244,7 +28338,13 @@
    "consulted": "2026-12-17",
    "source_type": "A",
    "reliability": "media",
-   "notes": "Frontera Schengen, pero Suiza no está en la unión aduanera de la UE: puede haber control de aduana (viñeta, tasa de pesados y mercancías)."
+   "notes": "Frontera Schengen, pero Suiza no está en la unión aduanera de la UE: puede haber control de aduana (viñeta, tasa de pesados y mercancías).",
+   "schengen": "interior",
+   "tmp_control": {
+    "by": "FR",
+    "until": "2027-04-30",
+    "source": "ec_ctrl"
+   }
   },
   {
    "id": "B_IT_CH_Chiasso",
@@ -28258,7 +28358,8 @@
    "consulted": "2026-12-17",
    "source_type": "A",
    "reliability": "media",
-   "notes": "Frontera Schengen, pero Suiza no está en la unión aduanera de la UE: puede haber control de aduana (viñeta, tasa de pesados y mercancías). Autopista Milán–Lugano."
+   "notes": "Frontera Schengen, pero Suiza no está en la unión aduanera de la UE: puede haber control de aduana (viñeta, tasa de pesados y mercancías). Autopista Milán–Lugano.",
+   "schengen": "interior"
   },
   {
    "id": "B_CH_AT_Sankt",
@@ -28272,7 +28373,8 @@
    "consulted": "2026-12-17",
    "source_type": "A",
    "reliability": "media",
-   "notes": "Frontera Schengen, pero Suiza no está en la unión aduanera de la UE: puede haber control de aduana (viñeta, tasa de pesados y mercancías). Hacia el Arlberg e Innsbruck."
+   "notes": "Frontera Schengen, pero Suiza no está en la unión aduanera de la UE: puede haber control de aduana (viñeta, tasa de pesados y mercancías). Hacia el Arlberg e Innsbruck.",
+   "schengen": "interior"
   },
   {
    "id": "B_AT_IT_Brennero",
@@ -28286,7 +28388,8 @@
    "consulted": "2026-12-17",
    "source_type": "A",
    "reliability": "media",
-   "notes": "Frontera interior Schengen: sin controles fijos. Peaje especial de la autopista del Brennero aparte de la viñeta."
+   "notes": "Frontera interior Schengen: sin controles fijos. Peaje especial de la autopista del Brennero aparte de la viñeta.",
+   "schengen": "interior"
   },
   {
    "id": "B_AT_SI_Túnel",
@@ -28300,9 +28403,127 @@
    "consulted": "2026-12-17",
    "source_type": "A",
    "reliability": "media",
-   "notes": "Frontera interior Schengen: sin controles fijos. Peaje especial del túnel aparte de la viñeta."
+   "notes": "Frontera interior Schengen: sin controles fijos. Peaje especial del túnel aparte de la viñeta.",
+   "schengen": "interior",
+   "tmp_control": {
+    "by": "AT",
+    "until": "2027-03-15",
+    "source": "ec_ctrl"
+   }
+  },
+  {
+   "id": "B_ES_FR_La",
+   "a": "ES",
+   "b": "FR",
+   "name": "La Jonquera – Le Perthus, Irún – Hendaya y otros",
+   "status": "abierta",
+   "source": "ec_ctrl",
+   "source_name": "Comisión Europea – Notificaciones de reintroducción temporal de controles en fronteras interiores (lista vigente a 18-12-2026)",
+   "url": "https://home-affairs.ec.europa.eu/policies/schengen/schengen-area/temporary-reintroduction-border-control_en",
+   "consulted": "2026-12-18",
+   "source_type": "A",
+   "reliability": "alta",
+   "notes": "Frontera interior Schengen: sin controles fijos.",
+   "schengen": "interior",
+   "tmp_control": {
+    "by": "FR",
+    "until": "2027-04-30",
+    "source": "ec_ctrl"
+   }
+  },
+  {
+   "id": "B_ES_PT_Badajoz",
+   "a": "ES",
+   "b": "PT",
+   "name": "Badajoz – Elvas, Tui – Valença y otros",
+   "status": "abierta",
+   "source": "ec_schengen",
+   "source_name": "Comisión Europea – Schengen Area (29 países; Bulgaria y Rumanía desde el 01-01-2025)",
+   "url": "https://home-affairs.ec.europa.eu/policies/schengen/schengen-area_en",
+   "consulted": "2026-12-18",
+   "source_type": "A",
+   "reliability": "alta",
+   "notes": "Frontera interior Schengen: sin controles fijos.",
+   "schengen": "interior"
+  },
+  {
+   "id": "B_FR_IT_Ventimiglia",
+   "a": "FR",
+   "b": "IT",
+   "name": "Ventimiglia – Menton, túneles del Fréjus y del Mont-Blanc",
+   "status": "abierta",
+   "source": "ec_ctrl",
+   "source_name": "Comisión Europea – Notificaciones de reintroducción temporal de controles en fronteras interiores (lista vigente a 18-12-2026)",
+   "url": "https://home-affairs.ec.europa.eu/policies/schengen/schengen-area/temporary-reintroduction-border-control_en",
+   "consulted": "2026-12-18",
+   "source_type": "A",
+   "reliability": "alta",
+   "notes": "Frontera interior Schengen: sin controles fijos. Los túneles tienen peaje aparte y límites de peso y de mercancías peligrosas.",
+   "schengen": "interior",
+   "tmp_control": {
+    "by": "FR",
+    "until": "2027-04-30",
+    "source": "ec_ctrl"
+   }
+  },
+  {
+   "id": "B_ES_AD_La",
+   "a": "ES",
+   "b": "AD",
+   "name": "La Farga de Moles",
+   "status": "abierta",
+   "source": "aeat_ad",
+   "source_name": "Agencia Tributaria – Viajeros procedentes de Andorra (franquicias)",
+   "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Tema/Viajeros_Desplazados/Viajeros/Dinero/foll_info/Foll_Andorra.pdf",
+   "consulted": "2026-12-18",
+   "source_type": "A",
+   "reliability": "alta",
+   "notes": "Andorra no está en Schengen ni en la unión aduanera de la UE: control de documentos (DNI o pasaporte) y aduana al salir de Andorra, con registros frecuentes y colas en fines de semana y festivos.",
+   "schengen": "exterior"
+  },
+  {
+   "id": "B_FR_AD_Pas",
+   "a": "FR",
+   "b": "AD",
+   "name": "Pas de la Casa",
+   "status": "abierta",
+   "source": "aeat_ad",
+   "source_name": "Agencia Tributaria – Viajeros procedentes de Andorra (franquicias)",
+   "url": "https://sede.agenciatributaria.gob.es/static_files/Sede/Tema/Viajeros_Desplazados/Viajeros/Dinero/foll_info/Foll_Andorra.pdf",
+   "consulted": "2026-12-18",
+   "source_type": "A",
+   "reliability": "alta",
+   "notes": "Andorra no está en Schengen ni en la unión aduanera de la UE: control de documentos (DNI o pasaporte) y aduana al salir de Andorra, con registros frecuentes y colas en fines de semana y festivos. Puerto de Envalira (2.408 m): cadenas en invierno.",
+   "schengen": "exterior"
   }
  ],
+ "schengen": {
+  "since": {
+   "ES": 1995,
+   "FR": 1995,
+   "PT": 1995,
+   "IT": 1997,
+   "AT": 1997,
+   "GR": 2000,
+   "SI": 2007,
+   "CH": 2008,
+   "HR": 2023,
+   "BG": 2025
+  },
+  "eu": [
+   "AT",
+   "BG",
+   "ES",
+   "FR",
+   "GR",
+   "HR",
+   "IT",
+   "PT",
+   "SI"
+  ],
+  "source": "ec_schengen",
+  "consulted": "2026-12-18"
+ },
  "ferries": [
   {
    "id": "F_ALG_TNM",

@@ -787,3 +787,44 @@ test('rutas de invierno por Albania, Montenegro y Croacia: solo esos países, en
     assert.doesNotMatch(compute(newScenario(R0('R_ADR_NAV'))).warn.map(([, t]) => t).join('\n'), /Theth|Bura/, 'en verano no hay avisos de invierno');
   } finally { S.settings.start = start; }
 });
+
+test('fronteras Schengen: interiores sin control fijo, exteriores con control, EES y controles temporales con fecha', async () => {
+  const {steps} = await import('../js/formalities.js');
+  const {borderStatus} = await import('../js/geo.js');
+  const {isSchengen, isEU, schengenSince} = await import('../js/model.js');
+  const x = (from, to) => ({i: 0, from, to, via: 'tierra', A: {}, B: {}});
+  const es = {nationality: 'ES', greenCard: []}, us = {nationality: 'US', greenCard: []};
+  const keys = (a, b, st = es) => steps(x(a, b), st).map(s => s.key.split(':').pop());
+  // lista de países con su año y fuente
+  assert.equal(schengenSince('HR'), 2023);
+  assert.equal(schengenSince('BG'), 2025);
+  for (const c of ['AL', 'ME', 'BA', 'RS', 'XK', 'MK', 'TR', 'GB', 'AD', 'MA']) assert.ok(!isSchengen(c), `${c} no está en Schengen`);
+  assert.ok(isSchengen('CH') && !isEU('CH'), 'Suiza: Schengen, pero no unión aduanera');
+  assert.ok(DB.sources[DB.schengen.source].url.startsWith('https://'));
+  // interior: sin sello ni policía de entrada, con el aviso de frontera interior
+  const hr = keys('SI', 'HR');
+  assert.ok(hr.includes('sch_inner') && !hr.some(k => ['sch_in', 'sch_out', 'pol_in', 'pol_out', 'eu_adu'].includes(k)), hr.join());
+  assert.equal(DB.borders.find(b => b.a === 'SI' && b.b === 'HR').schengen, 'interior');
+  // España–Francia ya no sale como frontera «sin datos», y dos países Schengen sin paso en la base tampoco
+  assert.equal(borderStatus('ES', 'FR').status, 'abierta');
+  assert.equal(borderStatus('ES', 'IT').status, 'abierta');
+  assert.equal(borderStatus('ES', 'TR').status, 'desconocida');
+  // exterior: salida y entrada de Schengen, aduana de la UE al entrar
+  assert.ok(keys('HR', 'ME').includes('sch_out'));
+  const back = keys('ME', 'HR');
+  assert.ok(back.includes('sch_in') && back.includes('eu_adu') && back.includes('pol_out'), back.join());
+  assert.ok(keys('CH', 'AT').includes('eu_adu'), 'de Suiza a Austria hay aduana de la UE');
+  assert.ok(keys('AD', 'ES').includes('sch_in') && keys('ES', 'AD').includes('pol_in'), 'Andorra está fuera de Schengen');
+  // EES y 90/180 solo para pasaportes de fuera de la UE, el EEE y Suiza
+  assert.equal(steps(x('ME', 'HR'), es).find(s => s.key.endsWith('sch_in')).detail, '');
+  assert.ok(steps(x('ME', 'HR'), us).find(s => s.key.endsWith('sch_in')).detail.includes('EES'));
+  // control temporal vigente (Francia con España) y que deja de salir pasada la fecha
+  const esfr = DB.borders.find(b => b.a === 'ES' && b.b === 'FR'), until = esfr.tmp_control.until;
+  assert.equal(esfr.tmp_control.by, 'FR');
+  const today = new Date().toISOString().slice(0, 10);
+  assert.equal(keys('ES', 'FR').some(k => k.startsWith('tmp_')), until >= today);
+  esfr.tmp_control.until = '2020-01-01';
+  assert.ok(!keys('ES', 'FR').some(k => k.startsWith('tmp_')), 'control caducado');
+  esfr.tmp_control.until = until;
+  assert.ok(!DB.borders.find(b => b.a === 'SI' && b.b === 'HR').tmp_control, 'Eslovenia quitó sus controles el 11-06-2026');
+});

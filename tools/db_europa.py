@@ -68,10 +68,15 @@ SRC = {
  "cc_ad": ("Campercontact – Camping Casal (Canillo, Andorra)", "https://www.campercontact.com/en/andorra/canillo/canillo/76972/camping-casal", "E"),
  "pm_ad": ("PreciosMundi – Comparación de precios España vs Andorra", "https://preciosmundi.com/comparacion/espana_vs_andorra", "F"),
  "as_al_inv": ("Albania Spirit – Seasonal road closures in Albania (2026)", "https://www.albania-spirit.com/guides/seasonal-road-closures-albania/", "E"),
+ # Espacio Schengen (consultadas el 18-12-2026): miembros, controles temporales vigentes y EES
+ "ec_schengen": ("Comisión Europea – Schengen Area (29 países; Bulgaria y Rumanía desde el 01-01-2025)", "https://home-affairs.ec.europa.eu/policies/schengen/schengen-area_en", "A"),
+ "ec_ctrl": ("Comisión Europea – Notificaciones de reintroducción temporal de controles en fronteras interiores (lista vigente a 18-12-2026)", "https://home-affairs.ec.europa.eu/policies/schengen/schengen-area/temporary-reintroduction-border-control_en", "A"),
+ "gov_si_ctrl": ("Gobierno de Eslovenia – Control temporal en la frontera interior (terminado el 11-06-2026)", "https://www.gov.si/en/registries/projects/zacasni-nadzor-na-notranji-meji/", "A"),
+ "ec_ees": ("Comisión Europea – El Sistema de Entradas y Salidas (EES), plenamente operativo desde el 10-04-2026", "https://home-affairs.ec.europa.eu/news/entryexit-system-ees-fully-operational-2026-04-10_en", "A"),
  "tp_bura": ("tportal.hr – Olujni vjetar zatvorio dionicu autoceste i Jadranske magistrale (HAK, 08-01-2024)", "https://www.tportal.hr/vijesti/clanak/vozaci-oprez-olujni-vjetar-zatvorio-dionicu-autoceste-i-jadranske-magistrale-20240108", "C"),
 }
 SRC_16 = {"ano_ba", "es_pli_xk", "rv_rs", "bi_me", "nbo_mk", "sigma_al", "hsb_tr", "vs_es", "vs_fr", "vs_pt", "cc_ad", "pm_ad"}
-SRC_18 = {"as_al_inv", "tp_bura"}  # invierno en Albania y bura en Croacia, para las rutas de Navidad
+SRC_18 = {"as_al_inv", "tp_bura", "ec_schengen", "ec_ctrl", "gov_si_ctrl", "ec_ees"}  # invierno en Albania y bura en Croacia, para las rutas de Navidad
 
 COUNTRIES = {
  "SI": {"name": "Eslovenia", "cur": "EUR", "region": "ue"},
@@ -315,7 +320,7 @@ def add(g):
     sch = "Frontera interior Schengen: sin controles fijos."
     g["borders"] += [
         b("IT", "SI", "Trieste – Fernetti/Sežana", "abierta", "schengen", sch),
-        b("SI", "HR", "Obrežje – Bregana", "abierta", "schengen", sch + " Croacia está en Schengen desde 2023."),
+        b("SI", "HR", "Obrežje – Bregana", "abierta", "gov_si_ctrl", sch + " Croacia está en Schengen desde 2023. Eslovenia quitó sus controles temporales el 11-06-2026.", rel="alta"),
         b("GR", "BG", "Promachonas – Kulata", "abierta", "schengen", sch + " Bulgaria está en Schengen desde 2025."),
         b("BG", "TR", "Kapitan Andreevo – Kapıkule", "abierta", "vs_tr", "Paso principal hacia Estambul; mucho tráfico de camiones. Abre la HGS aquí (PTT)."),
         b("GR", "TR", "Kipoi – İpsala", "abierta", "vs_tr", "Alternativa a Kapıkule."),

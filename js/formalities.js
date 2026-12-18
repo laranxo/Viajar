@@ -1,12 +1,15 @@
 // Trámites por frontera: lista ordenada de pasos al salir de un país y al entrar en el siguiente.
 // Se genera con los datos de cada país (visado, importación del vehículo, seguro, divisas) y del paso fronterizo.
-import {S, DB, datum, val, cname, isEurope, scn} from './model.js';
+import {S, DB, datum, val, cname, isEurope, isSchengen, isEU, FREE_MOVEMENT, scn} from './model.js';
 import {insuranceCost} from './calc.js';
 import {eur, two} from './money.js';
 import {t} from './i18n.js';
+import {today, fdate} from './util.js';
 
 const text = id => { const d = datum(id); return d && d.status !== 'pendiente' && d.value != null && d.value !== '' ? d : null; };
 const src = d => d ? {name: d.source_name, url: d.url, status: d.status} : null;
+/** Fuente de la base (DB.sources) con la forma de un dato, para los pasos que no salen de un dato del país. */
+const base = id => { const s = DB.sources?.[id]; return s ? {source_name: s.name, url: s.url, status: 'confirmado'} : null; };
 
 /** Cruces de frontera de un escenario, en orden: [{i, from, to, via, place}] (via: 'tierra' o 'ferri'). */
 export function crossings(legs) {
@@ -22,8 +25,10 @@ export function crossings(legs) {
 export function steps(x, st = S.settings) {
   const nat = st.nationality, out = [], k = (s) => `${x.i}:${x.from}>${x.to}:${s}`;
   const push = (key, who, what, detail = '', d = null) => out.push({key: k(key), who: t(`fr.who.${who}`), what, detail, src: src(d)});
+  const sFrom = isSchengen(x.from), sTo = isSchengen(x.to), ees = FREE_MOVEMENT.includes(nat) ? '' : t('fr.s.ees');
   // salida
-  if (!isEurope(x.from) && DB.countries[x.from]) {
+  if (sFrom && !sTo) push('sch_out', 'police', t('fr.s.schOut'), ees, base(ees ? 'ec_ees' : 'ec_schengen'));
+  else if (!isEurope(x.from) && DB.countries[x.from]) {
     push('pol_out', 'police', t('fr.s.polOut', {c: cname(x.from)}));
     const imp = text(`${x.from}.aduanas.importacion`);
     if (imp) push('adu_out', 'customs', t('fr.s.customsOut'), '', imp);
@@ -32,7 +37,20 @@ export function steps(x, st = S.settings) {
   }
   const b = DB.borders.filter(o => (o.a === x.from && o.b === x.to) || (o.a === x.to && o.b === x.from));
   b.forEach(o => push('paso_' + o.id, 'post', `${o.name}: ${o.status}`, o.notes, o));
+  if (sFrom && sTo) {
+    push('sch_inner', 'police', t('fr.s.schInner'), '', base('ec_schengen'));
+    // controles temporales notificados a la Comisión: se dejan de enseñar pasada su fecha
+    const now = today();
+    b.filter(o => o.tmp_control?.until >= now).forEach(o => push('tmp_' + o.id, 'police',
+      t('fr.s.tmpControl', {c: cname(o.tmp_control.by), until: fdate(o.tmp_control.until, 'num')}), '', base(o.tmp_control.source)));
+  }
   // entrada
+  if (sTo && !sFrom) push('sch_in', 'police', t('fr.s.schIn'), ees, base(ees ? 'ec_ees' : 'ec_schengen'));
+  else if (isEurope(x.to) && !sTo && DB.countries[x.to]) push('pol_in', 'police', t('fr.s.docsIn', {c: cname(x.to)}));
+  if (isEU(x.to) && !isEU(x.from) && DB.countries[x.from]) {
+    const cash = text(`${x.to}.economia.divisas`);
+    push('eu_adu', 'customs', t('fr.s.euCustoms'), cash?.value || '', cash);
+  }
   if (!isEurope(x.to) && DB.countries[x.to]) {
     const visa = text(`${x.to}.visados.visado.${nat}`), cost = text(`${x.to}.visados.coste.${nat}`);
     push('pol_in', 'police', t('fr.s.polIn', {c: cname(x.to)}) + (visa ? ' · ' + visa.value : ''), cost && cost.value ? t('fr.s.visaCost', {v: two(cost.value, cost.currency || 'EUR', 0, x.to)}) : '', visa);

@@ -570,8 +570,39 @@ feedback = {"email":"viajar.overland@gmail.com"}
 # Código del sitio en GoatCounter (código.goatcounter.com, cuenta gratuita de Manu). Vacío = la app no envía nada.
 stats = {"goatcounter":"xeito-overland"}
 
-db = {"meta":{"version":"2026-12-18.3","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+# ---------- Espacio Schengen (consultado el 18-12-2026) ----------
+# Año en que cada país entró de pleno (sin controles en sus fronteras interiores). Fuera: Andorra, el Reino Unido,
+# los Balcanes no UE, Turquía, el Norte de África y América. Las fronteras con «schengen» = interior o exterior las
+# usan Fronteras (trámites) y Países; «tmp_control» = controles temporales notificados a la Comisión (la app deja de
+# enseñarlos pasada la fecha). Revisar en cada revisión mensual: https://home-affairs.ec.europa.eu (lista de notificaciones).
+SCHENGEN = {"ES": 1995, "FR": 1995, "PT": 1995, "IT": 1997, "AT": 1997, "GR": 2000, "SI": 2007, "CH": 2008, "HR": 2023, "BG": 2025}
+EU = {"ES", "FR", "PT", "IT", "AT", "GR", "SI", "HR", "BG"}
+for c, y in SCHENGEN.items(): countries[c]["schengen"] = y
+for c in EU: countries[c]["eu"] = True
+SCH_DAY = "2026-12-18"
+sch = "Frontera interior Schengen: sin controles fijos."
+ad = "Andorra no está en Schengen ni en la unión aduanera de la UE: control de documentos (DNI o pasaporte) y aduana al salir de Andorra, con registros frecuentes y colas en fines de semana y festivos."
+new_b = [
+ b("ES","FR","La Jonquera – Le Perthus, Irún – Hendaya y otros","abierta","ec_ctrl",sch,rel="alta"),
+ b("ES","PT","Badajoz – Elvas, Tui – Valença y otros","abierta","ec_schengen",sch,rel="alta"),
+ b("FR","IT","Ventimiglia – Menton, túneles del Fréjus y del Mont-Blanc","abierta","ec_ctrl",sch+" Los túneles tienen peaje aparte y límites de peso y de mercancías peligrosas.",rel="alta"),
+ b("ES","AD","La Farga de Moles","abierta","aeat_ad",ad,rel="alta"),
+ b("FR","AD","Pas de la Casa","abierta","aeat_ad",ad+" Puerto de Envalira (2.408 m): cadenas en invierno.",rel="alta"),
+]
+for x in new_b: x["consulted"] = SCH_DAY
+borders += new_b
+# Controles temporales en fronteras interiores vigentes (lista de la Comisión, consultada el 18-12-2026)
+TMP = [("FR", {"ES", "IT", "CH"}, "2027-04-30"), ("IT", {"SI"}, "2027-06-18"), ("AT", {"SI"}, "2027-03-15")]
+for x in borders:
+    a, bb = x["a"] in SCHENGEN, x["b"] in SCHENGEN
+    x["schengen"] = "interior" if a and bb else "exterior" if a or bb else ""
+    for by, with_, until in TMP:
+        if {x["a"], x["b"]} & {by} and {x["a"], x["b"]} - {by} <= with_:
+            x["tmp_control"] = {"by": by, "until": until, "source": "ec_ctrl"}
+
+db = {"meta":{"version":"2026-12-18.4","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
+      "schengen":{"since":SCHENGEN,"eu":sorted(EU),"source":"ec_schengen","consulted":SCH_DAY},
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"brands":brands,"forum":forum,"feedback":feedback,"stats":stats}
 # Conserva los bloques que este script no genera (p. ej. «safety», que se actualiza aparte) si ya existen en la salida
 if os.path.exists(OUT):

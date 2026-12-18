@@ -17,7 +17,8 @@ worker* la pide **red primero**, así que una base nueva llega a todos sin versi
 | `data` | Datos por país con fuente (ver abajo): visados, aduanas, seguros, combustible, coste de vida, economía, carreteras y mantenimiento. |
 | `sources` | Fuentes reutilizables por id: nombre, URL, tipo y fecha. |
 | `places` | Lugares (ciudades, puertos, pasos) con coordenadas, país y tipo. |
-| `borders` | Pasos fronterizos y fronteras enteras con su estado (abierta, cerrada, restringida…) y fuente. |
+| `borders` | Pasos fronterizos y fronteras enteras con su estado (abierta, cerrada, restringida…) y fuente. `schengen`: `interior` (entre dos países Schengen), `exterior` o vacío; `tmp_control`: control temporal notificado a la Comisión Europea (`by`, `until`, `source`), que la app deja de enseñar pasada la fecha. |
+| `schengen` | Países del espacio Schengen con el año en que entraron de pleno (`since`, p. ej. `HR: 2023`), países de la UE (`eu`, unión aduanera) y fuente. Lo usan Fronteras, Países y `model.isSchengen` / `schengenSince` / `isEU` (también como `countries.XX.schengen` y `countries.XX.eu`). |
 | `ferries` | Líneas de ferri: puertos, navieras, horas, temporada y precios por tipo de vehículo con su base de cálculo. |
 | `tolls` | Peajes por tramo y clase de vehículo. |
 | `routes` | Rutas de ejemplo; un perfil nuevo empieza con un escenario por cada una. |
@@ -100,7 +101,8 @@ días, importación del vehículo, seguro, Carta Verde, comida y camping): es la
 ### Revisión mensual
 
 El día 1 de cada mes una tarea programada revisa gasóleo, visados, ferris, fichas del MAEC y pendientes, con fuente, y
-publica una base nueva si algo cambió.
+publica una base nueva si algo cambió. Incluye los controles temporales en fronteras interiores Schengen (`TMP` en
+`tools/build_db.py`): se comprueban en la lista de notificaciones de la Comisión Europea y se cambian las fechas.
 
 ## Traducciones de la base
 
