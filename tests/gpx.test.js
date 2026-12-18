@@ -39,6 +39,9 @@ test('traza importada por días y países (D-09): km por día local, saltos impo
   assert.deepEqual(Object.keys(d1.countries).sort(), ['ES', 'MA']);
   assert.ok(r.days[1].km < 20, `día 2 sin la vuelta del punto loco (${r.days[1].km})`);
   assert.ok(Math.abs(r.km - r.days.reduce((s, d) => s + d.km, 0)) < 1e-9);
+  // primer punto loco (GPS en frío a 500 km): tras unos puntos seguidos lejos de él, se cuenta el resto
+  const cold = [P(40, 3, '2026-03-01T09:59:00'), ...[0, 1, 2, 3, 4, 5].map(i => P(36, -5.6 + i * 0.05, `2026-03-01T1${i}:00:00`))];
+  assert.ok(traceDays(cold, at).km > 10, `cuenta tras el primer punto loco (${traceDays(cold, at).km})`);
   // sin hora: un solo grupo con date null
   assert.deepEqual(traceDays([P(36, -5.6, ''), P(36, -5.5, '')], at).days.map(d => d.date), [null]);
 });
