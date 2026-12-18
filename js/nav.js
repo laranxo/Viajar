@@ -5,6 +5,7 @@ import {t} from './i18n.js';
 import {tourActive} from './tour.js';
 import {reveal} from './fold.js';
 import {has} from './apoyo.js';
+import {forumUrl} from './forum.js';
 
 /** Secciones del menú de abajo y sus pantallas, en orden de uso: lo menos usado al final. Nombre: nav.sec.<id>. */
 export const SECTIONS = [
@@ -34,8 +35,10 @@ export const secLabel = s => t(`nav.sec.${s.id}`);
 
 /** Pantallas que dependen de una función de pago (js/apoyo.js FEATURES): sin ella no salen en el menú ni en la Ayuda. */
 const FEATURE_OF = {libro: 'libro'};
-/** Si la pantalla se puede usar en este móvil (el Libro del viaje, de Pro y aún sin estrenar: solo el administrador). */
-export const screenOn = tab => !FEATURE_OF[tab] || has(FEATURE_OF[tab]);
+const NEEDS = {foro: () => !!forumUrl()};
+/** Si la pantalla se puede usar en este móvil: el Foro, si la base trae su dirección; el Libro del viaje, de Pro y aún sin estrenar
+ *  (solo el administrador). Lo usan el menú, la Ayuda y los enlaces, sin cargar la pantalla. */
+export const screenOn = tab => (NEEDS[tab]?.() ?? true) && (!FEATURE_OF[tab] || has(FEATURE_OF[tab]));
 
 /** Sección (o cabecera) a la que pertenece una pantalla; la primera si no está en ninguna. */
 export const sectionOf = tab => [...SECTIONS, HEADER].find(s => s.tabs.includes(tab) || s.sub?.includes(tab)) || SECTIONS[0];

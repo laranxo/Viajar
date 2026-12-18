@@ -5,9 +5,9 @@ import {claimWindow} from './onewin.js';
 import {adoptBase, fitAll} from './fitdays.js';
 import {loadProfiles, prunePhotos} from './profiles.js';
 import {updateAll} from './online.js';
-import {setRenderer, handler, render, commit} from './events.js';
+import {setRenderer, handler, render, commit, on} from './events.js';
 import {$, toast, shortName, esc} from './util.js';
-import {drawNav, autoHideHeader, goTo} from './nav.js';
+import {drawNav, autoHideHeader, goTo, screenOn, SECTIONS, HEADER, screensOf} from './nav.js';
 import {hiddenTabs, hiddenNote, hideBlocks} from './menu.js';
 import {initScrollNav} from './scrollnav.js';
 import {foldNotes, resetPages} from './components.js';
@@ -17,29 +17,12 @@ import {maxify} from './maxi.js';
 import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate, VERSION} from './install.js';
 import {openChangelog} from './changelog.js';
 import * as panel from './views/panel.js';
-import * as mapa from './views/mapa.js';
 import * as ruta from './views/ruta.js';
-import * as combustible from './views/combustible.js';
-import * as presupuesto from './views/presupuesto.js';
-import * as calendario from './views/calendario.js';
-import * as escenarios from './views/escenarios.js';
 import * as gastos from './views/gastos.js';
-import * as paises from './views/paises.js';
-import * as vehiculo from './views/vehiculo.js';
-import * as mantenimiento from './views/mantenimiento.js';
 import * as enruta from './views/enruta.js';
-import * as diario from './views/diario.js';
 import * as hoy from './views/hoy.js';
-import * as papeles from './views/papeles.js';
-import * as datos from './views/datos.js';
-import * as guia from './views/guia.js';
 import * as ajustes from './views/ajustes.js';
 import {initStats} from './stats.js';
-import * as foro from './views/foro.js';
-import * as fronteras from './views/fronteras.js';
-import * as ayuda from './views/ayuda.js';
-import * as cuaderno from './views/cuaderno.js';
-import * as libro from './views/libro.js';
 import {loadRouteInfo} from './routeinfo.js';
 import {openHelp, openItem} from './help.js';
 import {openFeedback} from './feedback.js';
@@ -57,15 +40,27 @@ import {flushNotes} from './osmnote.js';
 /** Actualizar solo al abrir o al volver la conexión: si no lo has quitado en Ajustes › Privacidad ni el móvil está en ahorro de datos (A-18). */
 const autoUpdate = () => optIn('autoUpdate') && !navigator.connection?.saveData;
 
-const VIEWS = {hoy, enruta, diario, papeles, panel, mapa, ruta, combustible, presupuesto, calendario, fronteras, escenarios, gastos, paises, vehiculo, mantenimiento, datos, guia, ayuda, foro, ajustes, cuaderno, libro};
+// Las de cada día van con la app; las demás se cargan al abrirlas (A-15), del service worker también sin conexión
+const VIEWS = {hoy, enruta, panel, ruta, gastos, ajustes};
+/** Todas las pantallas, sacadas del menú (nav.js): una pantalla nueva solo se añade allí y en views/. */
+const NAMES = [...SECTIONS, HEADER].flatMap(screensOf);
+const loading = {};
 let current = null;
 
 /** Pantallas que salen en el menú: las que no ocultó el usuario (Ajustes › Menú) y que tienen lo que necesitan
  *  (Foro, solo si la base trae su dirección). La abierta sale siempre, aunque se llegue a ella por un enlace. */
-const shown = name => { const off = hiddenTabs(); return Object.fromEntries(Object.entries(VIEWS).filter(([k, v]) => (k === name || !off.has(k)) && (v.enabled?.() ?? true))); };
+const shown = name => { const off = hiddenTabs(); return Object.fromEntries(NAMES.filter(k => (k === name || !off.has(k)) && screenOn(k)).map(k => [k, true])); };
 
 function draw() {
-  const name = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'panel';
+  const name = NAMES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'panel';
+  if (!VIEWS[name]) { // la primera vez que se abre: se carga y se pinta (si sigue siendo la pedida)
+    loading[name] ??= import(`./views/${name}.js`).then(m => { VIEWS[name] = m; }, e => {
+      // sin el archivo (sin conexión y sin caché, o un fallo): se dice y, si sigue pedida, se vuelve al Panel
+      logError(e, name, t('app.viewFail'));
+      if (location.hash === '#' + name) location.hash = '#panel';
+    }).finally(() => { delete loading[name]; render(); });
+    return;
+  }
   const v = VIEWS[name], changed = current !== v;
   if (current && changed) { current.leave?.(); resetPages(); }
   current = v;
@@ -107,6 +102,9 @@ function welcome(name) {
     <p>${t('app.welcome.text')}</p>
     <div class="row"><button class="pri" data-act="welcomeTour">${t('app.welcome.tour')}</button><a class="btn" href="#guia">${t('app.welcome.guide')}</a><button data-act="welcomeClose">${t('app.welcome.later')}</button></div></div>`;
 }
+on('click', 'welcomeTour', () => { S.settings.welcomed = true; save(); startTour('inicio'); });
+on('click', 'noticeOk', () => { S.settings.noticeOk = true; return commit(); });
+on('click', 'welcomeClose', () => { S.settings.welcomed = true; return commit(); });
 
 /** Aviso de versión nueva: no se usa hasta que el usuario pulsa «Actualizar». */
 function drawUpdate() {

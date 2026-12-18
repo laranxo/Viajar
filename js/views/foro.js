@@ -13,9 +13,6 @@ import {feedbackBtn} from '../feedback.js';
 /** Identificador del listado: Discourse solo acepta «de-» seguido de letras y números. */
 const EMBED_ID = 'de-viajar';
 
-/** La pestaña solo sale en el menú cuando hay foro. */
-export const enabled = () => !!forumUrl();
-
 /** Atajo a los temas del tipo del vehículo activo: en el foro, el vehículo es una etiqueta obligatoria de cada tema. */
 function vehicleTagsLine() {
   const a = vehicleForumLink(null, t('foro.topicsOf'));

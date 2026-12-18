@@ -13,6 +13,7 @@
   "app.sections": "Bereiche",
   "app.online": "online",
   "app.offline": "offline",
+  "app.viewFail": "Dieser Bildschirm ließ sich nicht öffnen. Öffne die App erneut mit Internet, damit sie vollständig geladen wird.",
   "app.noDb": "Die Datenbank konnte nicht geladen werden. Öffne die App einmal mit Internetverbindung.",
   "app.readFail": "Deine auf diesem Handy gespeicherten Daten konnten nicht gelesen werden. Damit sie nicht verloren gehen, ist die App nicht gestartet und hat nichts gespeichert. Tippe auf „Erneut versuchen“; passiert es wieder, schließe die App ganz und öffne sie neu.",
   "app.retry": "Erneut versuchen",

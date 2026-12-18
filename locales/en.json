@@ -13,6 +13,7 @@
   "app.sections": "Sections",
   "app.online": "online",
   "app.offline": "offline",
+  "app.viewFail": "That screen could not be opened. Open the app again with a connection so it downloads completely.",
   "app.noDb": "The database could not be loaded. Open the app once with a connection.",
   "app.readFail": "Your data saved on this phone could not be read. To keep it safe, the app has not started or saved anything. Tap “Retry”; if it happens again, close the app completely and open it again.",
   "app.retry": "Retry",

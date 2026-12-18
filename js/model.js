@@ -99,6 +99,10 @@ function normalize(s) {
 }
 /** true si al abrir no se pudieron leer los datos: entonces no se guarda nada, para no pisar los de verdad. */
 let readFailed = false;
+/** Clave de lo que llega de la red (S.live: sitios, rutas, traza…), aparte del estado del usuario (A-17). */
+export const LIVE_KEY = 'state:live';
+/** Lo último guardado en LIVE_KEY: su marca y su JSON, para no reescribirlo si no cambió. */
+let saved = null;
 /** true si la app se ha abierto en otra ventana: esta deja de guardar (js/onewin.js). */
 let otherWindow = false;
 /** Deja de guardar: la app se ha abierto en otra ventana, que es la que manda ahora. */
@@ -110,19 +114,37 @@ export function stopSaving() { otherWindow = true; }
  */
 export async function loadState() {
   readFailed = true; // hasta que se lea y se prepare entero, no se guarda nada
-  const raw = await store.get('state');
+  const [raw, L] = await Promise.all([store.get('state'), store.get(LIVE_KEY)]); // las dos a la vez: una espera menos al abrir
+  saved = null;
+  if (raw?.liveRev) { // lo de la red va en su propia clave (A-17); un estado con lo suyo dentro (de otro perfil, de antes) no la lee
+    if (L) raw.live = L.live; // con otra marca (un guardado a medias sin IndexedDB) es más nueva: mejor que perderla
+    if (L?.rev === raw.liveRev) saved = {rev: L.rev, json: JSON.stringify(L.live)}; // si no, el próximo guardado escribe las dos
+    delete raw.liveRev;
+  }
   // antes de migrar a la versión nueva, una copia tal cual: si la migración fallara, los datos siguen ahí
   if (raw && versionOf(raw) < STATE_VERSION) await store.set(`state:v${versionOf(raw)}`, raw).catch(() => { /* sin espacio: se migra igual */ });
   S = normalize(raw);
   S.dbHistory = (S.dbHistory || []).slice(-DB_HISTORY_MAX); // los guardados antes del límite (A-17)
   readFailed = false;
 }
-/** Guarda el estado. Nunca rechaza: si falla (o si al abrir no se pudo leer lo guardado), lo avisa y devuelve false. */
+/**
+ * Guarda el estado. Nunca rechaza: si falla (o si al abrir no se pudo leer lo guardado), lo avisa y devuelve false.
+ * S.live va en su propia clave y solo se reescribe si cambió: lo grande (sitios, geometrías) no se copia en cada
+ * apunte. Las dos claves se guardan juntas y el estado lleva la marca (liveRev) de la suya, así que nunca se mezclan
+ * con las de otro perfil o de un guardado a medias.
+ */
 export function save() {
   return savingLock(async () => {
     if (otherWindow || lostWindow()) return false; // lo dice el aviso que tapa esta ventana
     if (readFailed) { saveFailed(new Error(t('store.readFail'))); return false; }
-    try { await store.set('state', S); return true; } catch (e) { saveFailed(e); return false; }
+    try {
+      const {live, ...rest} = S, L = JSON.stringify(live ?? {}), ops = [];
+      const rev = saved?.json === L ? saved.rev : uid();
+      if (rev !== saved?.rev) ops.push([LIVE_KEY, {rev, live}]);
+      await store.batch([...ops, ['state', {...rest, liveRev: rev}]]);
+      saved = {rev, json: L};
+      return true;
+    } catch (e) { saveFailed(e); return false; }
   });
 }
 

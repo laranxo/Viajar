@@ -2472,6 +2472,7 @@ try {
     await p.route(u => !u.href.startsWith(URL0), r => r.abort());
     p.on('pageerror', e => errors.push(e.message));
     await p.goto(URL0 + '#panel'); await p.waitForTimeout(500);
+    await p.evaluate(async () => (await import('./js/maplibs.js')).loadMapLibs());
     await p.evaluate(() => window.L.Map.addInitHook(function () { window.__map = this; })); // para leer el centro del mapa
     await p.evaluate(() => { location.hash = '#mapa'; }); await p.waitForFunction(() => window.__map); await p.waitForTimeout(800);
     const cdp = await ctx.newCDPSession(p);
@@ -2960,7 +2961,7 @@ try {
     await p.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0) && u.protocol !== 'blob:', r => r.abort());
     try {
       await p.goto(URL0 + '#hoy'); await p.waitForTimeout(600);
-      await p.evaluate(async () => { const m = await import('./js/model.js'); m.S.vehicles[0].name = 'VIGILANTE'; m.S.settings.orsKey = 'CLAVE'; await m.save(); });
+      await p.evaluate(async () => { const m = await import('./js/model.js'); m.S.vehicles[0].name = 'VIGILANTE'; m.S.settings.orsKey = 'CLAVE'; m.S.live.lastUpdate = 'VIG'; await m.save(); });
       await p.waitForTimeout(8000); // arrancó bien: el vigilante no dice nada
       assert.ok(!(await p.textContent('main')).includes('no termina de arrancar'));
       FAIL.add('js/i18n.js'); // un módulo que no llega: la app no puede arrancar
@@ -2970,6 +2971,8 @@ try {
       const saved = JSON.parse(await readFile(await d.path(), 'utf8'));
       assert.equal(saved.vehicles[0].name, 'VIGILANTE', 'descarga lo guardado, tal cual');
       assert.equal(saved.settings.orsKey, '', 'sin la clave personal de OpenRouteService');
+      assert.equal(saved.live?.lastUpdate, 'VIG', 'con lo de la red, que se guarda aparte (A-17)');
+      assert.equal(saved.liveRev, undefined);
       FAIL.clear();
       await p.click('main button.pri'); await p.waitForSelector('main h1', {timeout: 10000}); // «Reintentar»
     } finally { FAIL.clear(); await ctx.close(); }
