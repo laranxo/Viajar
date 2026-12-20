@@ -5,7 +5,7 @@
 // workflow Incendios deja cada 3 horas en Hugging Face porque EFFIS no se deja leer desde el navegador.
 // Aquí solo las URL, la lectura de las respuestas y el resumen: la descarga está en online.js. Sin DOM: se prueba con node --test.
 import {t, getLang} from './i18n.js';
-import {haversine, fdate} from './util.js';
+import {haversine, fdate, KM_LAT, kmLon} from './util.js';
 
 const FIRES_API = 'https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations_Current/FeatureServer/0/query';
 /** Fuentes (nombres propios: sin traducir). */
@@ -33,8 +33,8 @@ export const nwsUrl = p => `${ALERT_SRC.nws.api}?status=actual&point=${(+p.lat).
 
 /** Rectángulo [oeste, sur, este, norte] que cubre los puntos con un margen de km. */
 export function bboxOf(pts, km = 0) {
-  const lat = pts.map(p => +p.lat), lon = pts.map(p => +p.lon), dLat = km / 110.57;
-  const dLon = km / (111.32 * Math.cos(Math.max(...lat.map(Math.abs)) * Math.PI / 180) || 1);
+  const lat = pts.map(p => +p.lat), lon = pts.map(p => +p.lon), dLat = km / KM_LAT;
+  const dLon = km / (kmLon(Math.max(...lat.map(Math.abs))) || 1);
   const r = x => +x.toFixed(3);
   return [r(Math.min(...lon) - dLon), r(Math.min(...lat) - dLat), r(Math.max(...lon) + dLon), r(Math.max(...lat) + dLat)];
 }

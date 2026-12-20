@@ -15,6 +15,7 @@ import {toast, APP_NAME} from './util.js';
 import {t, getLang, LANGS, findKeys} from './i18n.js';
 import {isAuthor} from './apoyo.js';
 import {issueUrl} from './admin.js';
+import {localGet, localPut} from './local.js';
 
 /** Tipos de mensaje; su nombre en pantalla es fb.kind.<tipo>. */
 export const KINDS = ['idea', 'fallo', 'dato', 'traduccion'];
@@ -80,8 +81,8 @@ export function forumTopicUrl(m) {
 }
 
 const draft = {
-  get: () => { try { return localStorage.getItem(DRAFT) || ''; } catch { return ''; } },
-  set: v => { try { v ? localStorage.setItem(DRAFT, v) : localStorage.removeItem(DRAFT); } catch { /* sin almacenamiento */ } }
+  get: () => localGet(DRAFT),
+  set: v => localPut(DRAFT, v)
 };
 
 /** «Sobre» de una sugerencia de traducción: idioma, texto que se ve y, si se encuentra, su clave en locales/. */

@@ -69,13 +69,20 @@ flowchart TB
 
 Reglas de dependencia:
 
-- `i18n.js` no depende de nada de la app; `util.js` solo de `i18n.js`. Los dos se pueden importar desde cualquier sitio.
+- `local.js` (ajustes de este móvil en localStorage) no depende de nada; `i18n.js` solo de `local.js`; `util.js` solo de
+  `i18n.js`. Los tres se pueden importar desde cualquier sitio.
 - `model.js` es el único que guarda el estado (`save()`) y lee la base; los módulos de lógica lo leen, no escriben en
   IndexedDB.
 - Los módulos de lógica (`calc.js`, `geo.js`, `route.js`, `journal.js`, `sites.js`, `relief.js`, `alerts.js`,
   `meteo.js`…) **no tocan el DOM ni la red**: arman la consulta y leen la respuesta, pero la descarga está en
   `online.js`. Así se prueban sin navegador.
-- Las pantallas (`js/views/`) solo pintan y responden a eventos; el cálculo lo piden a `calc.js` y compañía.
+- Las pantallas (`js/views/`) solo pintan y responden a eventos; el cálculo lo piden a `calc.js` y compañía. No
+  importan `store.js` y solo las carga `main.js` (u otra pantalla).
+- No hay importaciones en círculo.
+
+`npm test` lo comprueba (`tests/arquitectura.test.js`): qué módulos son «lógica sin DOM» lo dice su sección de
+[MODULOS.md](MODULOS.md), así que un módulo nuevo se apunta allí en su grupo y la prueba lo vigila. Lo que aún incumple
+alguna regla está en su lista `PENDIENTE`, con el motivo; no se añade nada nuevo a esa lista: se arregla en el PR.
 
 ## Arranque y pintado
 
