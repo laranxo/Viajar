@@ -73,7 +73,7 @@ assert s.maec_parse(page('Manifestaciones en Tirana').replace('20 de diciembre',
 assert s.maec_parse(page('Otra cosa'))[1] != h
 assert s.maec_parse(page('x').replace('Notas importantes', 'Otro título')) == ('2026-12-01', None)  # sin sus apartados, sin huella
 assert s.maec_parse('<p>nada</p>') == (None, None)
-rss = '<rss><channel>' + ''.join(f'<item><title>{t} - Level {l}: x</title><link>{u}</link><pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>{c}</item>' for t, l, u, c in [
+rss = '<rss><channel>' + ''.join(f'<item><title>{t} - Level {l}: x</title><link>{u}</link><pubDate>Fri, 18 Dec 2026</pubDate>{c}</item>' for t, l, u, c in [
   ('Albania', 2, 'https://travel.state.gov/x/destination.alb.html', ''), ('Libya', 4, 'https://travel.state.gov/x/libya.html', '<category domain="Country-Tag">LY</category>'),
   ('Kosovo', 2, 'https://travel.state.gov/x/kosovo-advisory.html', ''), ('Narnia', 1, 'https://travel.state.gov/x/n.html', '')]) + '</channel></rss>'
 L = s.us_levels(rss)

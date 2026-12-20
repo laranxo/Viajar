@@ -43,20 +43,20 @@ FCDO_API = 'https://www.gov.uk/api/content/foreign-travel-advice/'
 US_RSS = 'https://travel.state.gov/_res/rss/TAsTWs.xml'
 MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
-# país: (nombre en el MAEC, ruta en GOV.UK, códigos ISO3 que usa travel.state.gov)
+# país: (nombre en la dirección de la ficha del MAEC, «trc=», sin tildes como las suyas; ruta en GOV.UK; códigos ISO3 de travel.state.gov)
 # Sin ficha propia: España en el MAEC, el Reino Unido en GOV.UK y EE. UU. en el Departamento de Estado. Kosovo va en la
 # ficha de Serbia del MAEC.
 COUNTRIES = {
     'ES': (None, 'spain', ['esp']), 'FR': ('Francia', 'france', ['fra']), 'PT': ('Portugal', 'portugal', ['prt']),
     'AD': ('Andorra', 'andorra', ['and']), 'IT': ('Italia', 'italy', ['ita']), 'MA': ('Marruecos', 'morocco', ['mar']),
-    'MR': ('Mauritania', 'mauritania', ['mrt']), 'DZ': ('Argelia', 'algeria', ['dza']), 'TN': ('Túnez', 'tunisia', ['tun']),
+    'MR': ('Mauritania', 'mauritania', ['mrt']), 'DZ': ('Argelia', 'algeria', ['dza']), 'TN': ('Tunez', 'tunisia', ['tun']),
     'LY': ('Libia', 'libya', ['lby']), 'EG': ('Egipto', 'egypt', ['egy']), 'SI': ('Eslovenia', 'slovenia', ['svn']),
     'HR': ('Croacia', 'croatia', ['hrv']), 'BA': ('Bosnia y Herzegovina', 'bosnia-and-herzegovina', ['bih']),
     'RS': ('Serbia', 'serbia', ['srb']), 'ME': ('Montenegro', 'montenegro', ['mne']), 'XK': ('Serbia', 'kosovo', ['xkx', 'xks', 'kos']),
     'AL': ('Albania', 'albania', ['alb']), 'MK': ('Macedonia del Norte', 'north-macedonia', ['mkd']),
-    'BG': ('Bulgaria', 'bulgaria', ['bgr']), 'GR': ('Grecia', 'greece', ['grc']), 'TR': ('Turquía', 'turkey', ['tur']),
-    'US': ('Estados Unidos', 'usa', []), 'CA': ('Canadá', 'canada', ['can']), 'MX': ('México', 'mexico', ['mex']),
-    'GB': ('Reino Unido', None, ['gbr']), 'CH': ('Suiza', 'switzerland', ['che']), 'AT': ('Austria', 'austria', ['aut']),
+    'BG': ('Bulgaria', 'bulgaria', ['bgr']), 'GR': ('Grecia', 'greece', ['grc']), 'TR': ('Turquia', 'turkey', ['tur']),
+    'US': ('Estados Unidos', 'usa', []), 'CA': ('Canada', 'canada', ['can']), 'MX': ('Mexico', 'mexico', ['mex']),
+    'GB': ('Reino-Unido', None, ['gbr']), 'CH': ('Suiza', 'switzerland', ['che']), 'AT': ('Austria', 'austria', ['aut']),
 }
 
 
@@ -127,6 +127,19 @@ def fcdo(slug, fetch=get):
     return {'d': d, 'n': note, 'u': 'https://www.gov.uk/foreign-travel-advice/' + slug}
 
 
+def rss_date(s):
+    """AAAA-MM-DD de la fecha de un RSS, con hora («Fri, 18 Dec 2026 10:00:00 GMT») o sin ella, como travel.state.gov."""
+    s = (s or '').strip()
+    try:
+        return email.utils.parsedate_to_datetime(s).date().isoformat()
+    except (TypeError, ValueError):
+        pass
+    try:
+        return dt.datetime.strptime(re.sub(r'^\w+,\s*', '', s), '%d %b %Y').date().isoformat()
+    except ValueError:
+        return None
+
+
 def rss_items(raw):
     """[(título, enlace, fecha AAAA-MM-DD, {dominio: categoría})] de un RSS; None si no es un RSS (p. ej. una página de error)."""
     try:
@@ -137,9 +150,8 @@ def rss_items(raw):
         return None
     out = []
     for it in root.iter('item'):
-        try:
-            d = email.utils.parsedate_to_datetime((it.findtext('pubDate') or '').strip()).date().isoformat()
-        except (TypeError, ValueError):
+        d = rss_date(it.findtext('pubDate'))
+        if not d:
             continue
         out.append(((it.findtext('title') or '').strip(), (it.findtext('link') or '').strip(), d, {c.get('domain', ''): (c.text or '').strip() for c in it.findall('category')}))
     return out
