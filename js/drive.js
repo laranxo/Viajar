@@ -6,7 +6,7 @@
 // (velocidad, rumbo y altitud) solo se escucha mientras el modo está en marcha y el dato «Velocidad» se ve.
 
 /** Todos los datos del modo conducción, en el orden en que se ofrecen los que no salen de serie. */
-export const DRIVE_IDS = ['next', 'mark', 'track', 'trip', 'light', 'fuel', 'border', 'climb', 'wind', 'speed', 'limits', 'alerts', 'group', 'sos',
+export const DRIVE_IDS = ['next', 'mark', 'track', 'trip', 'light', 'fuel', 'border', 'climb', 'gauge', 'wind', 'speed', 'limits', 'alerts', 'group', 'sos',
   'compass', 'roadbook', 'sleep', 'water', 'time', 'share'];
 
 /**
@@ -18,20 +18,21 @@ const GROUP = {camion: 'truck', camper: 'home', autocaravana: 'home', furgoneta:
 export const driveGroup = type => GROUP[type] || 'truck';
 const START = ['next', 'mark', 'track'], END = ['alerts', 'group', 'sos'];
 /**
- * Datos de serie de cada grupo, en su orden. Camión: lo que puede pararlo (pendientes, límites, última gasolinera) y el parcial.
+ * Datos de serie de cada grupo, en su orden. Camión: lo que puede pararlo (gálibos y pesos, pendientes, límites, última
+ * gasolinera) y el parcial.
  * Autocaravana: dormir y agua. Coche: lo mínimo. 4x4: parcial y agua. Moto: pocos y grandes (depósito pequeño y luz).
  * Bici: subidas, agua y dormir; sin combustible ni límites. El viento según tu rumbo, donde más pesa (todos menos coche y 4x4).
  */
 export const DRIVE_PRESETS = {
-  truck: [...START, 'trip', 'climb', 'limits', 'fuel', 'border', 'wind', 'light', 'sleep', 'speed', ...END], // parcial: muchos son 4x4
-  home: [...START, 'light', 'fuel', 'sleep', 'water', 'wind', 'climb', 'border', 'limits', ...END],
+  truck: [...START, 'trip', 'gauge', 'climb', 'limits', 'fuel', 'border', 'wind', 'light', 'sleep', 'speed', ...END], // parcial: muchos son 4x4
+  home: [...START, 'light', 'fuel', 'sleep', 'water', 'wind', 'gauge', 'climb', 'border', 'limits', ...END],
   car: [...START, 'light', 'fuel', 'limits', 'border', 'speed', ...END],
   awd: [...START, 'trip', 'light', 'fuel', 'water', 'border', 'limits', 'speed', ...END],
   moto: [...START, 'fuel', 'light', 'wind', 'limits', ...END],
   bike: [...START, 'climb', 'wind', 'water', 'sleep', 'light', 'trip', ...END]
 };
 /** Datos que no tienen sentido en un grupo: ni salen ni se ofrecen en Ajustes. */
-const NA = {bike: ['fuel', 'limits']};
+const NA = {bike: ['fuel', 'limits', 'gauge']};
 /** Grupos con fichas grandes en dos columnas (se miran de reojo, con guantes). */
 export const BIG = new Set(['moto']);
 

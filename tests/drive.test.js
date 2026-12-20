@@ -32,7 +32,8 @@ test('datos del modo conducción: de serie según el vehículo; lo guardado se l
   // la bici: ni combustible ni límites, tampoco si estaban guardados
   const bike = driveItems([{id: 'fuel', on: true}, {id: 'limits', on: true}], 'bike').map(x => x.id);
   assert.ok(!bike.includes('fuel') && !bike.includes('limits'));
-  assert.equal(bike.length, DRIVE_IDS.length - 2);
+  assert.ok(!bike.includes('gauge'), 'ni gálibos');
+  assert.equal(bike.length, DRIVE_IDS.length - 3);
   // lo guardado: orden guardado, sin repetidos ni desconocidos; los de serie que falten, encendidos detrás
   const saved = [{id: 'sos', on: true}, {id: 'nada', on: true}, {id: 'next', on: false}, {id: 'sos', on: false}, null, 'x'];
   const L = driveItems({car: saved}, 'car');

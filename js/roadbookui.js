@@ -10,6 +10,9 @@ import {pointsAlongLeg, fuelPoints} from './geo.js';
 import {prepare} from './follow.js';
 import {routeRows, trackRows, reliefRows, mergeRows, nextRow} from './roadbook.js';
 import {driveGroup} from './drive.js';
+import {savedLimits, limitsOf, issueText} from './limitsui.js';
+import {kmBefore} from './trip.js';
+import {hasEngine} from './vehicles.js';
 
 /** Gasolineras a menos de estos km del trazado de un tramo. */
 export const RB_FUEL_KM = 2;
@@ -35,7 +38,13 @@ export function rbRows(legs, T = null) {
   const ly = T ? null : followed();
   if (T || ly) return trackRows(T || prepare(ly, fuelPoints()));
   const rows = routeRows(legs, l => pointsAlongLeg(l, fuelPoints(), RB_FUEL_KM)), kinds = RELIEF[driveGroup(S.vehicle?.type)];
-  return kinds && rows.length ? mergeRows(rows, reliefRows(legs, kinds)) : rows;
+  if (!rows.length) return rows;
+  return mergeRows(rows, kinds ? reliefRows(legs, kinds) : [], limitRows(legs));
+}
+/** Casillas ⚠ de lo que no vale para tu vehículo (gálibo, ancho, largo o peso; Ruta › Restricciones), si lo comprobaste. */
+function limitRows(legs) {
+  if (!hasEngine(S.vehicle) || !savedLimits(legs)) return [];
+  return limitsOf(legs).map(x => ({km: kmBefore(legs, x.i) + x.km, icon: '⚠', kind: 'limit', name: [x.issues.map(issueText).join(' · '), x.name].filter(Boolean).join(' · ')}));
 }
 
 /** Km con un decimal por debajo de 10 (como en un roadbook). */

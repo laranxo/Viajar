@@ -22,6 +22,7 @@ import {kmBefore} from './trip.js';
 import {sunAt, tzAt, pointAtKm} from './stages.js';
 import {emergency} from './retplan.js';
 import {speedLimits} from './speedlimits.js';
+import {savedLimits, limitsAhead, issueText} from './limitsui.js';
 import {compass, windSide, sideName, gustLimits} from './meteo.js';
 import {vtype, isAwd, hasEngine, AWD_TERRAINS} from './vehicles.js';
 import {DRIVE_IDS, BIG, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem, awake, fix, FIX_MIN, fresh, startGps, startDrive, stopDrive, driving, onDriveStop} from './drive.js';
@@ -115,6 +116,12 @@ const ITEMS = {
     const v = {km: fmt(x.km), m: fmt(x.dh), pct: fmt(x.grade * 100, 1)};
     return grid(big(x.kind === 'up' ? t('drv.climb') : t('drv.descent'), t('drv.in', {km: fmt(x.in)}), x.pass ? `⛰ ${x.pass.name}${x.pass.ele ? ` (${fmt(x.pass.ele)} m)` : ''}` : ''),
       big(x.kind === 'up' ? `+${v.m} m` : `−${v.m} m`, `${v.pct} %`, t('drv.climb.len', v), x.kind === 'up' ? '' : 'alarm'));
+  },
+  gauge: C => { // gálibo, ancho, largo y peso por delante: las restricciones de OpenStreetMap que comprobaste en Ruta
+    if (!savedLimits(C.R.legs)) return grid(big(t('drv.gauge'), '—', t('drv.gauge.none')));
+    const x = limitsAhead(C.R, C.i, C.kmIn)[0];
+    if (!x) return grid(big(t('drv.gauge'), '✓', t('drv.gauge.ok')));
+    return grid(big(t('drv.gauge'), t('drv.in', {km: fmt(x.ahead)}), x.issues.map(issueText).join(' · '), x.issues.some(i => i.lvl > 1) ? 'alarm' : ''));
   },
   wind: () => {
     const p = S.live.wind?.points?.[0], n = p?.now, age = (Date.now() - (S.live.wind?.at || 0)) / 36e5;
