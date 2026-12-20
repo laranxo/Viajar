@@ -453,8 +453,8 @@ def add(g):
                "summary": "País seguro y de baja criminalidad; hurtos en Belgrado. Registro en la policía en 24 h («beli karton»). Riesgo elevado en Kosovo (ver Kosovo).", "status": "confirmado"},
         "XK": {"source_name": "MAEC – Recomendaciones de viaje (ficha de Serbia)", "url": g["sources"]["maec_rs"]["url"], "source_type": "A", "updated": "2024-05-10", "consulted": HOY, "worst": "alto",
                "summary": "España no reconoce Kosovo y la embajada en Belgrado no puede ayudarte allí. Bloqueos de carreteras y manifestaciones frecuentes, a veces violentas, sobre todo en el norte. Serbia puede negar la entrada con sellos de Kosovo.", "status": "confirmado"},
-        "AL": {"source_name": "MAEC – Recomendaciones de viaje", "url": g["sources"]["maec_al"]["url"], "source_type": "A", "updated": "2026-12-01", "consulted": HOY, "worst": "alto",
-               "summary": "«Viajar con precaución». El riesgo alto que marca es por actividad sísmica en todo el país, no por inseguridad. Conducción agresiva y carreteras secundarias sin arcén; permiso internacional obligatorio.", "status": "confirmado"},
+        "AL": {"source_name": "MAEC – Recomendaciones de viaje", "url": g["sources"]["maec_al"]["url"], "source_type": "A", "updated": "2026-12-01", "consulted": "2026-12-20", "worst": "alto",
+               "summary": "«Viajar con precaución». Tirana: desde el 13-10-2026 hay manifestaciones con actos vandálicos que cortan varias avenidas principales; evita las concentraciones de gente (el resto de la ciudad, normal). El riesgo alto que marca es por actividad sísmica en todo el país. Conducción agresiva y carreteras secundarias sin arcén; permiso internacional obligatorio.", "status": "confirmado"},
     })
 
     # ---------- Portugal y Andorra (consultado el 13-12-2026; su gasóleo y la gasolina de Portugal van arriba) ----------
