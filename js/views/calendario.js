@@ -2,7 +2,8 @@
 import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, scn, cname} from '../model.js';
+import {S, scn} from '../model.js';
+import {cname} from '../countries.js';
 import {compute, stayLimits} from '../calc.js';
 import {HOT, VERY_HOT, COLD, VERY_MUGGY, muggy, stationFor, monthRisks, riskLevel, departureMonths, monthScore, RISK_ICON, RISK_NAME} from '../climate.js';
 import {link, rel} from '../components.js';

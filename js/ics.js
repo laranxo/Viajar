@@ -3,7 +3,8 @@
 // visado e importación del vehículo por país, la hora límite del plan de regreso y el mantenimiento con fecha.
 // Cada aviso tiene su alarma. Las horas van «flotantes» (sin zona): suenan a esa hora donde esté el móvil.
 import {t} from './i18n.js';
-import {S, cname} from './model.js';
+import {S} from './model.js';
+import {cname} from './countries.js';
 import {stayLimits} from './calc.js';
 import {tripDue} from './maint.js';
 import {APP_NAME} from './util.js';

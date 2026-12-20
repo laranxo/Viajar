@@ -2,7 +2,9 @@
 import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, CATS, RECURRENT, scn, cname, val, isEurope} from '../model.js';
+import {S, scn, val} from '../model.js';
+import {CATS, RECURRENT} from '../defaults.js';
+import {cname, isEurope} from '../countries.js';
 import {expenseCats} from '../cats.js';
 import {compute, parkPass} from '../calc.js';
 import {kpi, warnings, warnList, field, sourcesTable, cols2} from '../components.js';

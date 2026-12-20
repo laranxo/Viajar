@@ -5,7 +5,9 @@
 import {html} from './html.js';
 import {t} from './i18n.js';
 import {hq} from './helpitems.js';
-import {S, TERRAINS, cname, save, saveSoon, flushSoon} from './model.js';
+import {S, save, saveSoon, flushSoon} from './model.js';
+import {TERRAINS} from './defaults.js';
+import {cname} from './countries.js';
 import {on, commit, render} from './events.js';
 import {goTo} from './nav.js';
 import {fmt, fdate, here, mapLink, shareText, toast} from './util.js';

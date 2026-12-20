@@ -4,7 +4,8 @@
 import {html, th, tmd} from '../html.js';
 import {hq, item} from '../helpitems.js';
 import {feedbackBtn} from '../feedback.js';
-import {S, save, useState, currencies, NATIONALITIES, natsWithData, optIn} from '../model.js';
+import {S, save, useState, optIn} from '../model.js';
+import {currencies, NATIONALITIES, natsWithData} from '../countries.js';
 import {probeAll, updateFx} from '../online.js';
 import {homeCur, rateSource, HOME_CURS} from '../money.js';
 import {SERVICES, netState} from '../netlog.js';

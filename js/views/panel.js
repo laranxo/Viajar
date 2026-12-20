@@ -2,7 +2,8 @@
 import {html, th} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, scn, cname, journal, jName, place, optIn} from '../model.js';
+import {S, scn, journal, jName, place, optIn} from '../model.js';
+import {cname} from '../countries.js';
 import {money, entriesOf, daysOf, summary, expensesOnly, planLifePerDay} from '../journal.js';
 import {screenOn} from '../nav.js';
 import {onboardStep} from '../onboard.js';

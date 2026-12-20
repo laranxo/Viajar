@@ -1,49 +1,17 @@
-// Modelo: base de datos (data/db.json), estado del usuario y consultas sobre ambos.
-// DB y S se exportan como enlaces vivos: los demás módulos siempre ven el valor actual.
+// Modelo: base de datos (data/db.json), estado del usuario, su carga y guardado, y consultas sobre ambos (datos con
+// fuente, lugares, diarios y escenarios). Los valores de serie están en js/defaults.js y lo de los países en
+// js/countries.js. DB y S se exportan como enlaces vivos: los demás módulos siempre ven el valor actual.
 import * as store from './store.js';
-import {getLang, labels, t, dbDict, onLang} from './i18n.js';
+import {t, dbDict, onLang} from './i18n.js';
 import {translateDb} from './dbtext.js';
-import {today, uid, regionName, validRate} from './util.js';
-import {defaultMaint, genericMaint} from './maint.js';
+import {today, uid} from './util.js';
 import {logNet, fetchWithin} from './netlog.js';
 import {saveFailed} from './errors.js';
 import {savingLock, lostWindow} from './onewin.js';
 import {STATE_VERSION, migrate, versionOf} from './migrate.js';
 import {VEHICLE, FACTOR, HYP, SETTINGS, repair, safeIds} from './valid.js';
 import {VTYPES, typePreset} from './vehicles.js';
-
-// Nombres en locales/ («terrain.*», «cat.*»); las claves de los objetos son los identificadores que se guardan.
-export const TERRAINS = labels('terrain', ['autopista', 'convencional', 'montana', 'pista', 'arena', 'barro', 'ferry']); // i18n: claves terrain.*
-export const CATS = labels('cat', ['combustible', 'peajes', 'ferris', 'visados', 'aduanas', 'seguros', 'vida', 'mantenimiento', 'generales', 'imprevistos']); // i18n: claves cat.*
-export const RECURRENT = ['combustible', 'peajes', 'vida', 'mantenimiento', 'generales'];
-
-/** Vehículo nuevo de un tipo (js/vehicles.js) con sus valores típicos, sin marca ni datos del de ejemplo, y su plan de mantenimiento genérico. */
-export const typedVehicle = (k, name) => ({...defaultVehicle(), make: '', year: null, engine: '', power: null, tyres: '', weight: null, scale: null,
-  maint: genericMaint(k), ...typePreset(k), name});
-/** Vehículo de ejemplo (el Xeito): valores con los que empieza quien aún no ha creado el suyo. */
-export const defaultVehicle = () => ({ // i18n: no (vehículo de ejemplo: datos del usuario, que los cambia)
-  id: 'v1', type: 'camion', awd: null, name: 'Iveco Xeito', make: 'Iveco Eurocargo 95E21W 4x4', year: 1999, engine: 'Diésel mecánico 5,88 l (8060.45)', power: 207, // i18n: no
-  length: 7.5, width: 2.5, height: 3.5, weight: 9000, scale: null, mma: 10000, axles: 2, fuel: 'gasoleo',
-  cons: 22, tanks: [300, 100, 100], reserve: 50, speed: 60, occupants: 2, tyres: '365/80R20 / 13R20', // i18n: no
-  water: null, waterPP: null, foodDays: null, nights: {camping: 100, libre: 0, hotel: 0}, tollClass: null, rental: false, trailer: null,
-  // multiplicadores del consumo de referencia: supuestos iniciales para ajustar con consumos reales
-  factors: {autopista: 1.0, convencional: 1.0, montana: 1.15, pista: 1.25, arena: 1.6, barro: 1.5},
-  load: 1.0,
-  maint: defaultMaint()
-});
-/** Ajustes de serie: lo que falte en un estado guardado se completa con esto (normalize). */
-export const defaultSettings = () => ({
-  nationality: 'ES', homeCur: 'EUR', start: today(), fxMode: 'oficial', initialFuel: 500, budget: null,
-  defFood: 12, defCamp: 10, defHotel: 50, defOther: 5, defFuelEur: 1.4, maintKm: 0, healthDay: 0, bankPct: 0, contingency: 0,
-  dzEscort: true, usAlerts: true, autoUpdate: false, autoTrace: false, customCats: {}, customInc: {}, catNames: {}, hiddenCats: [], charts: null, greenCard: [], offlineZones: [], orsKey: '', mapsUrl: '', reliefUrl: '', mapBase: null, mapLayers: null, mapFull: false, driveMap: true, phase: null,
-  siteCats: ['pernocta', 'agua', 'vaciado'], siteKm: 10, hiddenTabs: [], hiddenBlocks: [], drive: null,
-  hyp: {opt: {fuel: 0.95, life: 0.9, km: 1.0, extra: 0}, pro: {fuel: 1, life: 1, km: 1, extra: 0}, des: {fuel: 1.15, life: 1.15, km: 1.1, extra: 1500}}
-});
-const emptyState = () => ({
-  v: STATE_VERSION, vehicles: [], vehicleId: null, settings: defaultSettings(), scenarios: [], active: null, expenses: [],
-  overrides: {}, edit: {ferries: {}, borders: {}, places: {}, safety: {}, workshops: {}}, safetySeen: {}, secSeen: {}, customData: [], customCountries: {}, customFerries: [], customBorders: [], customPlaces: [], customWorkshops: [],
-  layers: [], checks: {}, trip: {}, ret: {}, siteMarks: {}, siteFavs: {}, ioSites: null, journals: [], journalId: null, days: [], docs: null, packing: null, live: {fx: {}, fxHistory: [], osrm: {}, track: {}, lastUpdate: null}, dbHistory: []
-});
+import {defaultVehicle, defaultSettings, emptyState} from './defaults.js';
 
 /** Base de datos efectiva (base + ediciones del usuario). */
 export let DB = null;
@@ -279,38 +247,8 @@ export function ensurePlace({name, country, lat, lon}, tol = 0.01) {
   if (!p) { p = {id: 'U_' + uid(), name, country, lat, lon, type: 'usuario', region: ''}; S.customPlaces.push(p); }
   return p;
 }
-/** Nombre del país: en español, el de la base de datos; en otro idioma, el del navegador (Intl) si lo sabe. */
-export const cname = c => {
-  const own = getLang() !== 'es' && regionName(c);
-  return own && own !== c ? own : DB?.countries[c]?.name || regionName(c);
-};
-/** Monedas de los selectores y de la actualización de cambios: el euro, las de los países, el dólar y la tuya (Ajustes). */
-export const currencies = () => [...new Set(['EUR', ...Object.values(DB?.countries || {}).map(x => x.cur).filter(Boolean), 'USD', S?.settings?.homeCur].filter(Boolean))];
 /** Interruptor de privacidad k (autoUpdate, autoTrace): encendido solo si el usuario lo activó; apagado de serie (Manu 2026-12-18). */
 export const optIn = k => S.settings[k] === true;
-/** Moneda de un país (EUR si no la sabe). */
-export const ccur = c => DB?.countries[c]?.cur || 'EUR';
-/** País de Europa donde la matrícula de la UE vale como seguro (Carta Verde): origen (España, Francia…), UE, Reino Unido y Suiza. */
-export const isEurope = c => ['europa', 'ue', 'resto_europa'].includes(DB.countries[c]?.region);
-/** Año en que el país entró de pleno en el espacio Schengen (db.json «schengen.since»), o 0 si no está. */
-export const schengenSince = c => DB?.schengen?.since?.[c] || DB?.countries[c]?.schengen || 0;
-/** País del espacio Schengen: sin control fijo en la frontera con otro país Schengen. */
-export const isSchengen = c => !!schengenSince(c);
-/** País de la UE (unión aduanera): al entrar desde fuera hay aduana de la UE. */
-export const isEU = c => !!(DB?.schengen?.eu?.includes(c) || DB?.countries[c]?.eu);
-/** Pasaportes con libre circulación en Schengen (UE, EEE y Suiza): sin EES ni límite de 90 días en 180. */
-export const FREE_MOVEMENT = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT',
-  'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK', 'IS', 'LI', 'NO', 'CH'];
-/** País de origen o de paso hacia los puertos (España, Francia, Portugal, Andorra): no se le cuentan días ni gastos de estancia. */
-export const isHome = c => DB.countries[c]?.region === 'europa';
-/** País que usa el euro: no hay cambio de moneda, así que tampoco comisión de cambio. */
-export const usesEuro = c => ccur(c) === 'EUR';
-/** País de salida de un escenario (primer lugar de su ruta), o el de tu nacionalidad si la ruta está vacía. */
-export const startCountry = sc => place(sc?.legs?.[0]?.a)?.country || (DB?.countries[S.settings.nationality] ? S.settings.nationality : 'ES');
-/** Pasaportes habituales del selector de Ajustes (códigos ISO; el nombre lo da util.regionName en el idioma de la app). */
-export const NATIONALITIES = ['ES', 'PT', 'FR', 'IT', 'DE', 'BE', 'NL', 'AT', 'CH', 'GB', 'IE', 'US', 'AR', 'MX'];
-/** Nacionalidades que tienen datos de visado en la base (las demás salen como pendientes). */
-export const natsWithData = () => [...new Set(DB.data.map(x => x.nationality).filter(Boolean))];
 /** Diario de viaje activo. */
 export const journal = () => S.journals.find(j => j.id === S.journalId) || S.journals[0];
 /** Nombres del diario por defecto en los 5 idiomas: versiones anteriores lo guardaban escrito (y a veces en español). */
@@ -336,17 +274,3 @@ export function newScenario(route = DB.routes[0]) {
   };
 }
 
-/* ---------- Divisas ---------- */
-const USD_FALLBACK = 1.0762; // EUR→USD de la base (11-12-2026) si no hay dato en vivo
-/** Unidades de moneda local por 1 EUR. Con «paralelo», usa el cambio de mercado paralelo del país si existe. */
-export function fxRate(cur, country) {
-  if (cur === 'EUR') return 1;
-  if (S.settings.fxMode === 'paralelo' && country) { const p = val(country + '.economia.fx_paralelo'); if (p) return p; }
-  if (validRate(S.live.fx[cur]?.rate)) return S.live.fx[cur].rate; // uno guardado raro (0, texto) no vale: el de la base
-  const c = Object.keys(DB.countries).find(k => DB.countries[k].cur === cur);
-  const v = c && val(c + '.economia.fx_eur');
-  if (v) return v;
-  return cur === 'USD' ? USD_FALLBACK : null;
-}
-/** Pasa un importe en moneda local a euros con el cambio en uso (fxRate); null si no hay cambio para esa moneda. */
-export const toEur = (amount, cur, country) => { const r = fxRate(cur, country); return r ? amount / r : null; };

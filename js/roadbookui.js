@@ -2,7 +2,8 @@
 // para mirarla o imprimirla. Las casillas salen de js/roadbook.js.
 import {html} from './html.js';
 import {t} from './i18n.js';
-import {S, TERRAINS} from './model.js';
+import {S} from './model.js';
+import {TERRAINS} from './defaults.js';
 import {on, render} from './events.js';
 import {fmt} from './util.js';
 import {pointsAlongLeg, fuelPoints} from './geo.js';

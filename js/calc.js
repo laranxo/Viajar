@@ -1,6 +1,8 @@
 // Motor de cálculo: consumo, repostajes, presupuesto por categorías y países, calendario y avisos.
 // No toca el DOM: se puede probar con node --test.
-import {S, DB, CATS, RECURRENT, datum, val, place, startTrace, endTrace, cname, ccur, toEur, isEurope, usesEuro, doubt, isEU, isSchengen} from './model.js';
+import {S, DB, datum, val, place, startTrace, endTrace, doubt} from './model.js';
+import {CATS, RECURRENT} from './defaults.js';
+import {cname, ccur, toEur, isEurope, usesEuro, isEU, isSchengen} from './countries.js';
 import {legKm, findFerry, findToll, borderStatus, fuelPoints, pointsAlongLeg, isScarceZone} from './geo.js';
 import {fmt, fmtDec, sum} from './util.js';
 import {t} from './i18n.js';

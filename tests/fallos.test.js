@@ -3,7 +3,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh, entry, input, scenario, toasts, els} from './helpers.mjs';
-import {S, DB, isHome, usesEuro, startCountry, journal} from '../js/model.js';
+import {S, DB, journal} from '../js/model.js';
+import {isHome, usesEuro, startCountry} from '../js/countries.js';
 import {compute, stayLimits} from '../js/calc.js';
 import {money, entriesOf} from '../js/journal.js';
 import {realConsumption} from '../js/consumo.js';

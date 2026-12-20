@@ -2,7 +2,8 @@
 import {html, th, raw} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, DB, scn, cname} from '../model.js';
+import {S, DB, scn} from '../model.js';
+import {cname} from '../countries.js';
 import {compute} from '../calc.js';
 import {cachedRoute} from '../geo.js';
 import {options, kpi, link, passTag} from '../components.js';

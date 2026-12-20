@@ -1,7 +1,9 @@
 // Piezas de interfaz reutilizables.
 import {html, raw} from './html.js';
 import {t, has, dbText, locale} from './i18n.js';
-import {CATS, DB, S, allPlaces, cname, doubt, save} from './model.js';
+import {DB, S, allPlaces, doubt, save} from './model.js';
+import {CATS} from './defaults.js';
+import {cname} from './countries.js';
 import {on, render} from './events.js';
 import {expenseCats} from './cats.js';
 import {fmt, uid, numOrNull} from './util.js';

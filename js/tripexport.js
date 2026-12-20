@@ -1,7 +1,8 @@
 // Ruta del escenario para otras apps de mapas (D-07): GPX para OsmAnd y KML para Organic Maps, con el trazado de
 // los tramos y, como puntos por tipo, las paradas, ferris, repostajes, noches de las etapas, ★ Mis sitios con su nota,
 // lo que no vale para tu vehículo (gálibo, peso…) y las fronteras. Todo sale de lo guardado: funciona sin conexión.
-import {S, cname} from './model.js';
+import {S} from './model.js';
+import {cname} from './countries.js';
 import {t} from './i18n.js';
 import {slug} from './util.js';
 import {compute} from './calc.js';

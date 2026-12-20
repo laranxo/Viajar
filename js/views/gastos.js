@@ -2,7 +2,8 @@
 import {html, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, DB, journal, jName, journalScn, startCountry, cname, ccur} from '../model.js';
+import {S, DB, journal, jName, journalScn} from '../model.js';
+import {startCountry, cname, ccur} from '../countries.js';
 import {readTable, prepare, toEntries, FIELD_NAMES, OWN_COLUMNS} from '../importer.js';
 import {colName} from '../xlsx.js';
 import {PAY, money, entriesOf, daysOf, daily, forecast, planLifePerDay, lastUsed} from '../journal.js';

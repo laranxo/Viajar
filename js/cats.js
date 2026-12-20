@@ -1,7 +1,7 @@
 // Partidas de gasto e ingreso: las de serie (traducidas) y las tuyas; crear, renombrar, ocultar y fusionar.
 // Los apuntes guardan la clave de la partida, nunca el nombre: renombrar no toca ningún apunte.
 // Sin DOM: todo lo que hay aquí se prueba con node --test.
-import {CATS} from './model.js';
+import {CATS} from './defaults.js';
 import {labels} from './i18n.js';
 import {uid} from './util.js';
 import {FUEL_CAT} from './consumo.js';
