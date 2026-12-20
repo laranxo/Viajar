@@ -79,7 +79,7 @@ await page.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0) && u.p
 const gc = [];
 await page.route('https://*.goatcounter.com/**', r => { gc.push(r.request()); return r.fulfill({status: 200, contentType: 'image/gif', body: ''}); });
 const errors = [];
-page.on('pageerror', e => errors.push(e.message));
+page.on('pageerror', e => { errors.push(e.message); console.log('  ⚠ pageerror:', e.stack || e.message); }); // en el registro, con la prueba en curso y la pila
 /** Espera a que fn (que puede ser asíncrona, p. ej. con import()) devuelva algo verdadero en la página. */
 const until = async (fn, arg, ms = 15000) => { for (const end = Date.now() + ms; Date.now() < end; await page.waitForTimeout(100)) if (await page.evaluate(fn, arg)) return; throw new Error('until: ' + fn); };
 const go = async hash => { await page.goto(URL0 + '#' + hash); await page.waitForTimeout(500); };
