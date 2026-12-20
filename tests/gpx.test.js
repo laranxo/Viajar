@@ -45,3 +45,12 @@ test('traza importada por días y países (D-09): km por día local, saltos impo
   // sin hora: un solo grupo con date null
   assert.deepEqual(traceDays([P(36, -5.6, ''), P(36, -5.5, '')], at).days.map(d => d.date), [null]);
 });
+
+test('pista al revés: el orden de las líneas y el de sus puntos, sin tocar la original', async () => {
+  const {flipLines} = await import('../js/gpx.js');
+  const lines = [[[1, 1], [2, 2]], [[3, 3], [4, 4], [5, 5]]];
+  assert.deepEqual(flipLines(lines), [[[5, 5], [4, 4], [3, 3]], [[2, 2], [1, 1]]]);
+  assert.deepEqual(lines[0], [[1, 1], [2, 2]], 'la entrada no cambia');
+  assert.deepEqual(flipLines(flipLines(lines)), lines, 'dos vueltas: como estaba');
+  assert.deepEqual(flipLines([]), []);
+});
