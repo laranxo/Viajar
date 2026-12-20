@@ -30,7 +30,7 @@ const SIZES = ['length', 'height', 'mma'];
 /** Tarjeta del paso en que vas, solo en el Panel y hasta terminar (welcomed); '' si no toca. */
 export function onboard(name) {
   if (S.settings.welcomed || name !== 'panel' || tourActive()) return '';
-  const n = step(), dots = html`<p class="ob-dots" aria-label="${t('ob.step', {n: Math.min(n, 3)})}">${[1, 2, 3].map(i => html`<span class="${i <= n ? 'on' : ''}"></span>`)}</p>`;
+  const n = step(), dots = html`<p class="ob-dots" role="img" aria-label="${t('ob.step', {n: Math.min(n, 3)})}">${[1, 2, 3].map(i => html`<span class="${i <= n ? 'on' : ''}"></span>`)}</p>`;
   const card = (title, body) => html`<div class="card welcome ob">${n <= 3 ? dots : ''}<h3>${title}</h3>${body}</div>`;
   if (n === 1) return card(t('app.welcome.title'), html`${tmd('ob.1')}
     <div class="row"><button class="pri" data-act="obNotice">${t('ob.1.ok')}</button><button data-act="goTo" data-tab="ajustes" data-id="aviso">${t('ob.1.full')}</button></div>`);

@@ -4,6 +4,7 @@
 // A su izquierda, abajo, el botón de plegar o desplegar todos los bloques (js/fold.js).
 // Mientras bajas se apartan (no tapan el texto) y vuelven al parar o al subir.
 import {t} from './i18n.js';
+import {smoothOk} from './a11y.js';
 
 /** Una pantalla es larga si mide más de LONG alturas de ventana; cada flecha sale si hay más de EDGE alturas hacia su lado. */
 const LONG = 2, EDGE = 0.5;
@@ -17,8 +18,7 @@ export function arrows(y, view, total) {
   return {long, up: long && y > EDGE * view, down: long && total - view - y > EDGE * view};
 }
 
-const smooth = () => !matchMedia('(prefers-reduced-motion: reduce)').matches; // i18n: no (consulta CSS)
-const jump = top => scrollTo({top, behavior: smooth() ? 'smooth' : 'auto'});
+const jump = top => scrollTo({top, behavior: smoothOk() ? 'smooth' : 'auto'});
 
 /** Crea las flechas ↑ ↓ y las enseña u oculta según lo que queda por encima y por debajo de main. */
 export function initScrollNav(main = document.getElementById('main')) {
