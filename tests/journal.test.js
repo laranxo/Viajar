@@ -1,7 +1,7 @@
 // Pruebas del registro diario (sin DOM). Ejecutar: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {saveDay, lastUsed, bumpOdo, tripDates, daily, averages, forecast, planLifePerDay} from '../js/journal.js';
+import {saveDay, lastUsed, bumpOdo, tripDates, daily, averages, forecast, planLifePerDay, FORECAST_MIN_DAYS} from '../js/journal.js';
 import {realConsumption, isFull} from '../js/consumo.js';
 
 let n = 0;
@@ -122,4 +122,19 @@ test('previsión del combustible: nunca menos de lo pagado y, sin datos, lo prev
   const g = forecast(daily(E, []), R, E, realConsumption(E));
   assert.equal(g.fuel.forecast, 500);
   assert.equal(forecast(daily([{date: '2027-01-01', cat: 'vida', eur: 1}], []), R, [], {overall: null}).fuel.forecast, 300);
+});
+
+test('previsión final: solo con FORECAST_MIN_DAYS días con apuntes (sin apuntes no hay desviación que dar)', () => {
+  const R = {totalDays: 30, litersTotal: 0, legs: [], cost: {vida: 1500}};
+  const vida = n => Array.from({length: n}, (_, i) => ({date: `2027-01-0${i + 1}`, kind: 'gasto', cat: 'vida', eur: 40}));
+  assert.equal(forecast(daily([], []), R, [], {overall: null}).ready, false);
+  assert.equal(forecast(daily(vida(FORECAST_MIN_DAYS - 1), []), R, [], {overall: null}).ready, false);
+  assert.equal(forecast(daily(vida(FORECAST_MIN_DAYS), []), R, [], {overall: null}).ready, true);
+  // días del Diario sin gastos, huecos entre fechas e ingresos no cuentan
+  const diario = [1, 2, 3, 4].map(i => ({date: `2027-01-0${i}`, odo: 1000 * i}));
+  assert.equal(forecast(daily([], diario), R, [], {overall: null}).ready, false, 'solo km y noches');
+  const gap = [{date: '2027-01-01', kind: 'gasto', cat: 'ferris', eur: 300}, {date: '2027-01-05', kind: 'gasto', cat: 'vida', eur: 20}];
+  assert.equal(forecast(daily(gap, []), R, gap, {overall: null}).ready, false, '2 días con gasto aunque haya 5 fechas');
+  const inc = [...gap, {date: '2027-01-03', kind: 'ingreso', cat: 'trabajo', eur: 200}];
+  assert.equal(forecast(daily(inc, []), R, inc, {overall: null}).ready, false, 'un ingreso no es un día con gasto');
 });

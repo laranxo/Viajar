@@ -28,8 +28,8 @@ export function view() {
   <div class="btns"><button class="pri" data-act="scnDup">${t('scn.dup')}</button><button data-act="scnNew">${t('scn.new')}</button>${hq('escenarios.botones')}</div>
   <p class="small muted">${t('scn.legend')} ${hq('escenarios.tabla')}</p>
   <div class="scroll"><table class="cmp"><thead><tr><th></th>${list.map(x => html`<th class="n" title="${x.s.name}">${shortName(x.s.name)}${x === base ? ' ★' : ''}</th>`)}</tr></thead><tbody>
+  <tr class="acts"><td></td>${list.map(x => html`<td class="n"><span class="btns">${x === base ? html`<span class="small muted">${t('scn.isActive')}</span>` : html`<button class="sm" data-act="scnUse" data-id="${x.s.id}">${t('scn.use')}</button>`}<button class="sm" data-act="scnDel" data-id="${x.s.id}" aria-label="${t('u.delete')}" title="${t('u.delete')}">✕</button></span></td>`)}</tr>
   ${ROWS.map(([k, fn, show = v => eur(v)]) => html`<tr><td>${t(`scn.row.${k}`)}</td>${list.map(x => html`<td class="n">${show(fn(x.R))}${x !== base ? html`<br><span class="small muted">${pct(fn(x.R), fn(base.R))}</span>` : ''}</td>`)}</tr>`)}
-  <tr><td></td>${list.map(x => html`<td class="n"><span class="btns"><button class="sm" data-act="scnUse" data-id="${x.s.id}">${t('scn.use')}</button><button class="sm" data-act="scnDel" data-id="${x.s.id}" aria-label="${t('u.delete')}" title="${t('u.delete')}">✕</button></span></td>`)}</tr>
   </tbody></table></div>
   <h2>${t('scn.weights')} ${hq('escenarios.variables')}</h2>
   <p class="small muted">${t('scn.weights.note')}</p>

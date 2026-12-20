@@ -4,15 +4,15 @@
 // - Datos (data/, y maps/ si los mapas propios se sirven desde la propia web): red primero para que estén al día,
 //   copia guardada si no hay red. Los mapas propios vienen de Hugging Face (otro origen: no pasan por aquí) y
 //   los descargados se guardan aparte, en xeito-maps-v1 (js/basemap.js).
-const VERSION = '2.229.0'; // igual que package.json y js/install.js
-const C = 'xeito-overland-v271';
+const VERSION = '2.230.0'; // igual que package.json y js/install.js
+const C = 'xeito-overland-v272';
 const CORE = ['./', 'index.html', 'app.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'data/db.json', 'data/pro.json', 'data/db.en.json', 'data/db.fr.json', 'data/db.de.json', 'data/db.it.json', 'data/map.json', 'data/offline/index.json', 'js/offline.js', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/images/layers.png', 'vendor/images/layers-2x.png', 'vendor/images/marker-icon.png', 'vendor/images/marker-icon-2x.png', 'vendor/images/marker-shadow.png',
   'js/main.js', 'js/route.js', 'js/stopsui.js', 'js/i18n.js', 'js/dbtext.js', 'js/brands.js', 'locales/es.json', 'locales/en.json', 'locales/fr.json', 'locales/de.json', 'locales/it.json', 'js/money.js', 'js/fxcalc.js', 'js/theme.js', 'js/apoyo.js', 'js/apoyoui.js', 'js/admin.js', 'js/adminui.js', 'js/stats.js', 'js/nav.js', 'js/menu.js', 'js/fold.js', 'js/maxi.js', 'js/scrollnav.js', 'js/trip.js', 'js/views/enruta.js', 'js/consumo.js', 'js/newcountry.js', 'js/journal.js', 'js/cats.js', 'js/catsui.js', 'js/track.js', 'js/xlsx.js', 'js/netlog.js', 'js/docs.js', 'js/packing.js', 'js/share.js', 'js/split.js', 'js/basemap.js', 'vendor/pmtiles.js', 'vendor/protomaps-leaflet.js', 'js/supplies.js', 'js/convoy.js', 'js/safety.js', 'js/safetyui.js', 'js/importer.js', 'js/views/papeles.js', 'js/views/diario.js', 'js/views/hoy.js', 'js/install.js', 'js/photos.js', 'js/profiles.js', 'js/sync.js', 'js/formalities.js', 'js/views/fronteras.js', 'js/climate.js', 'js/help.js', 'js/helpitems.js', 'js/panel.js', 'js/feedback.js', 'js/views/ayuda.js', 'js/views/cuaderno.js', 'js/views/libro.js', 'js/book.js', 'js/routeinfo.js', 'data/rutas.json', 'js/tour.js', 'js/views/guia.js', 'js/util.js', 'js/errors.js', 'js/onewin.js', 'js/backup.js', 'js/migrate.js', 'js/html.js', 'js/store.js', 'js/model.js', 'js/geo.js', 'js/calc.js', 'js/online.js', 'js/net.js', 'js/elevnet.js', 'js/osmnet.js', 'js/pumpprices.js', 'js/weathernet.js', 'js/gpx.js', 'js/events.js', 'js/components.js', 'js/mapsvg.js', 'js/twofinger.js', 'js/views/panel.js', 'js/views/mapa.js', 'js/views/ruta.js', 'js/views/combustible.js', 'js/views/presupuesto.js', 'js/views/calendario.js', 'js/views/escenarios.js', 'js/views/gastos.js', 'js/views/paises.js', 'js/views/vehiculo.js', 'js/vehicles.js', 'js/rules.js', 'js/stages.js', 'js/fitdays.js', 'js/meteo.js', 'js/alerts.js', 'js/retplan.js', 'js/radio.js', 'js/pets.js', 'js/landui.js', 'js/land.js', 'js/limitsui.js', 'js/limits.js', 'js/ready.js', 'js/ics.js', 'js/drive.js', 'js/driveui.js', 'js/speedlimits.js', 'js/tripexport.js', 'js/ice.js', 'js/units.js', 'js/maint.js', 'js/views/mantenimiento.js', 'js/workshops.js', 'js/sites.js', 'js/sitesui.js', 'js/maplibs.js', 'js/osmnote.js', 'js/ioverlander.js', 'js/views/datos.js', 'js/views/ajustes.js', 'js/views/foro.js', 'js/forum.js', 'js/valid.js', 'js/relief.js', 'js/changelog.js', 'CHANGELOG.md'];
 // Huella de cada archivo de la app (npm run huellas; lo comprueba npm test). Los datos (data/) no llevan.
 const H = {
   "./": "a0d5dc3a0dad",
   "index.html": "a0d5dc3a0dad",
-  "app.css": "64c21c09229a",
+  "app.css": "50db1536f800",
   "manifest.webmanifest": "c419652fb094",
   "icon.svg": "7878f1b4a618",
   "icon-192.png": "871780badf75",
@@ -32,11 +32,11 @@ const H = {
   "js/i18n.js": "825162f1ed59",
   "js/dbtext.js": "ef8b99194757",
   "js/brands.js": "1384dc4b5360",
-  "locales/es.json": "871588962454",
-  "locales/en.json": "488ccacf261f",
-  "locales/fr.json": "a38a2f236c80",
-  "locales/de.json": "aa9e1637cbf7",
-  "locales/it.json": "db848ff76ea4",
+  "locales/es.json": "c91501a7df27",
+  "locales/en.json": "bed0d12886c3",
+  "locales/fr.json": "8a1106689c7b",
+  "locales/de.json": "9c0a388e9c71",
+  "locales/it.json": "187573f6fb2a",
   "js/money.js": "bb9bc197a969",
   "js/fxcalc.js": "0e1aec265de5",
   "js/theme.js": "7f4b15670c90",
@@ -54,7 +54,7 @@ const H = {
   "js/views/enruta.js": "600b870e7d8e",
   "js/consumo.js": "765b740f91ad",
   "js/newcountry.js": "0a712d9ef130",
-  "js/journal.js": "8fc777b1a991",
+  "js/journal.js": "47368813556c",
   "js/cats.js": "b7feca679bcb",
   "js/catsui.js": "830b89a6309a",
   "js/track.js": "5152f11fd807",
@@ -75,7 +75,7 @@ const H = {
   "js/views/papeles.js": "30ed677efc4a",
   "js/views/diario.js": "6161b8c74bf0",
   "js/views/hoy.js": "b828389e5954",
-  "js/install.js": "9a6c53f725ec",
+  "js/install.js": "48aba90f88d7",
   "js/photos.js": "8a1d55ac5686",
   "js/profiles.js": "edeff0dacffa",
   "js/sync.js": "733a43ffca1f",
@@ -118,10 +118,10 @@ const H = {
   "js/views/mapa.js": "29285ee7a562",
   "js/views/ruta.js": "f36ac5f3600f",
   "js/views/combustible.js": "4d7807c0a2fd",
-  "js/views/presupuesto.js": "7dd23ea37b77",
+  "js/views/presupuesto.js": "45a068dd5f4c",
   "js/views/calendario.js": "69e764d98595",
-  "js/views/escenarios.js": "dcfed597ff1b",
-  "js/views/gastos.js": "c2946548daed",
+  "js/views/escenarios.js": "89db34917649",
+  "js/views/gastos.js": "77a9ef8b0952",
   "js/views/paises.js": "eab95c83c40b",
   "js/views/vehiculo.js": "c610c4e6d158",
   "js/vehicles.js": "62aea26de0bd",
@@ -155,12 +155,12 @@ const H = {
   "js/ioverlander.js": "17e39aabe8d2",
   "js/views/datos.js": "c0e1ca83cd51",
   "js/views/ajustes.js": "11c57e3c68fc",
-  "js/views/foro.js": "9e6a3e3a7642",
+  "js/views/foro.js": "db0549510389",
   "js/forum.js": "3992a3a78c2e",
   "js/valid.js": "7dc82e3d2353",
   "js/relief.js": "b4968d16cb71",
   "js/changelog.js": "c9b7b932928e",
-  "CHANGELOG.md": "83c9b3218321"
+  "CHANGELOG.md": "647e2262a141"
 };
 const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v';
 // Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día
