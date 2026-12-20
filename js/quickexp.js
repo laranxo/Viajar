@@ -39,8 +39,9 @@ export function quickForm({J, date, country, cur, last = {}, odo = '', city = ''
       ${dated ? html`<div><label for="q_date">${t('hoy.date')}</label><input type="date" id="q_date" value="${date}" required></div>` : ''}
       <div><label for="q_amt">${t('hoy.amount')}</label><input ${NUM_INPUT} id="q_amt" required data-in="conv" data-conv="amt"></div>
       <div><label for="q_cur">${t('hoy.cur')}</label><select id="q_cur" data-ch="conv" data-conv="cur">${options(currencies().map(c => [c, c]), cur)}</select></div>
+      <button type="button" class="calc-in" data-act="calcFrom" aria-label="${t('hoy.calcBtn')}" title="${t('hoy.calcBtn')}">🧮</button>
     </div>
-    <div class="convline"><span class="small" data-conv="out" aria-live="polite"></span><button type="button" class="sm" data-act="calcFrom">🧮 ${t('hoy.calcBtn')}</button></div>
+    <div class="convline"><span class="small" data-conv="out" aria-live="polite"></span></div>
     ${people.length > 1 ? html`<div class="row">${payerFields('q', people, entriesOf(J.id))}</div>` : ''}
     <div class="wide-field"><label for="q_n">${t('hoy.noteOpt')}</label><input id="q_n" placeholder="${t('hoy.noteEg')}"></div>
     <div class="btns"><label class="btn" for="q_photo">📷 ${t('hoy.ticket')}${myPhoto() ? ' ✓' : ''}</label><input type="file" id="q_photo" accept="image/*" capture="environment" data-ch="hoyPhoto" hidden>
