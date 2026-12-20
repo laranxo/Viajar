@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.234.0 · 2026-12-20
+- La Guía y la ayuda de Ajustes › Servicios en línea explican «Cambios en la seguridad», la página pública de avisos y el interruptor de EE. UU. (PR 165)
+
 ## 2.233.0 · 2026-12-20
 - 🧭 Navegar va más fluido y gasta menos batería: el mapa ya no se vuelve a crear con cada aviso o tramo nuevo, y parado no se repinta con cada lectura del GPS. (PR 164)
 - Las pistas importadas nuevas llevan colores distintos de los de la ruta, para no confundirlas. (PR 164)
