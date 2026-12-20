@@ -2299,6 +2299,8 @@ try {
       assert.match(main, /Toda la ruta: 🛣️ \d+ km de asfalto · 🥾 \d+ km de sendero · dificultad hasta T2 \(escala SAC\)/);
       assert.doesNotMatch(main, /km de tierra/, 'la pista que solo cruza la ruta no cuenta');
       assert.ok(osrm > 0, 'nodos del OSRM de bici');
+      await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.vehicle.type = 'pie'; await e.commit(); });
+      assert.doesNotMatch(await page.textContent('main'), /Toda la ruta:/, 'lo de la bici no vale a pie: va por otras vías');
     } finally {
       await go('panel');
       await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.vehicle.type = 'camion'; delete m.S.live.paths; await e.commit(); });

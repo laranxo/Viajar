@@ -6,20 +6,25 @@ const PAVED = new Set(['paved', 'asphalt', 'chipseal', 'concrete', 'concrete:pla
   'sett', 'unhewn_cobblestone', 'cobblestone', 'metal', 'wood', 'bricks']); // i18n: no
 const UNPAVED = new Set(['unpaved', 'compacted', 'fine_gravel', 'gravel', 'shells', 'rock', 'pebblestone', 'ground', 'dirt', 'earth', // i18n: no (etiquetas OSM)
   'grass', 'grass_paver', 'mud', 'sand', 'woodchips', 'snow', 'ice', 'salt']); // i18n: no
-/** Vías de OSM que son senderos o caminos estrechos (clave highway). */
-const TRAILS = new Set(['path', 'footway', 'bridleway', 'steps', 'via_ferrata']); // i18n: no (etiquetas OSM)
+/** Vías de OSM que son senderos de verdad (clave highway); path solo si no es un carril señalizado para bicis o peatones. */
+const TRAILS = new Set(['bridleway', 'via_ferrata']); // i18n: no (etiquetas OSM)
+/** Aceras, escaleras y carriles bici o peatonales: sin firme apuntado, se suponen asfaltados (casi siempre en ciudad). */
+const WALKWAYS = new Set(['footway', 'steps', 'cycleway', 'pedestrian']); // i18n: no (etiquetas OSM)
 export const SURFACE_SRC = {name: 'OpenStreetMap, Key:surface', url: 'https://wiki.openstreetmap.org/wiki/Key:surface'}; // i18n: no
 
 /**
- * Firme de una vía por sus etiquetas de OSM: {cls: 'asfalto' | 'tierra' | 'sendero', guess}. guess = true cuando no
- * tiene firme apuntado y se deduce del tipo de vía (pista → tierra salvo grade1; carretera → asfalto).
+ * Firme de una vía por sus etiquetas de OSM: {cls: 'asfalto' | 'tierra' | 'sendero', guess}. Un sendero (path sin
+ * firme asfaltado, con escala SAC, de herradura o vía ferrata) es sendero. guess = true cuando no tiene firme apuntado y
+ * se deduce del tipo de vía (pista → tierra salvo grade1; path → sendero salvo carril señalizado; acera o carretera → asfalto).
  */
 export function surfaceOf(tags = {}) {
-  const s = tags.surface, hw = tags.highway;
-  if (TRAILS.has(hw) && !PAVED.has(s)) return {cls: 'sendero', guess: false};
+  const s = tags.surface, hw = tags.highway, lane = [tags.bicycle, tags.foot].includes('designated');
   if (PAVED.has(s)) return {cls: 'asfalto', guess: false};
+  if (TRAILS.has(hw) || (hw === 'path' || WALKWAYS.has(hw)) && tags.sac_scale) return {cls: 'sendero', guess: false};
+  if (hw === 'path' && UNPAVED.has(s)) return {cls: lane ? 'tierra' : 'sendero', guess: false};
   if (UNPAVED.has(s)) return {cls: 'tierra', guess: false};
   if (hw === 'track') return {cls: tags.tracktype === 'grade1' ? 'asfalto' : 'tierra', guess: true};
+  if (hw === 'path') return {cls: lane ? 'asfalto' : 'sendero', guess: true};
   return {cls: 'asfalto', guess: true};
 }
 

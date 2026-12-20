@@ -178,8 +178,8 @@ let limitsRun = null;
  * corta, la siguiente vez sigue por donde iba. Devuelve {n (vías con alguna restricción; 0 sin motor), error}.
  */
 export function updateLimits(sc) {
-  const run = hasEngine(S.vehicle) ? fetchLegs(sc, 'limits', LIMITS_FORMAT, LIMITS_SOURCE, limitWays) : fetchLegs(sc, 'paths', PATHS_FORMAT, LIMITS_SOURCE, pathKm);
-  return (limitsRun ??= run.then(r => ({n: countLimits(), ...r})).finally(() => { limitsRun = null; limitsProgress.now = null; limitsProgress.listeners.forEach(f => f()); }));
+  const run = () => hasEngine(S.vehicle) ? fetchLegs(sc, 'limits', LIMITS_FORMAT, LIMITS_SOURCE, limitWays) : fetchLegs(sc, 'paths', PATHS_FORMAT, LIMITS_SOURCE, pathKm);
+  return (limitsRun ??= run().then(r => ({n: countLimits(), ...r})).finally(() => { limitsRun = null; limitsProgress.now = null; limitsProgress.listeners.forEach(f => f()); }));
 }
 /** Vías con restricción de los nodos ids (en trozos de NODES_PER_QUERY con un nodo de solape: no se pierde la vía entre dos). */
 async function limitWays(ids) {
@@ -201,12 +201,15 @@ async function pathKm(ids) {
   }
   return {value: addPaths(parts)};
 }
-/** Recorre los tramos de la ruta que faltan, guarda lo de cada uno en S.live[slot].legs y devuelve {error} si se corta. */
+/**
+ * Recorre los tramos de la ruta que faltan, guarda lo de cada uno en S.live[slot].legs y devuelve {error} si se corta.
+ * Se guarda con el perfil de ruta (prof): el tipo de camino en bici no vale a pie, que va por otras vías.
+ */
 async function fetchLegs(sc, slot, fmt, src, work) {
   const legs = sc?.legs.filter(l => l.terrain !== 'ferry' && place(l.a) && place(l.b)) || [];
   const key = routeKey(sc?.legs || [], S.live.osrm), old = S.live[slot], prof = routeProfile(S.vehicle);
-  const keep = old?.key === key && old.fmt === fmt ? old.legs : {};
-  S.live[slot] = {key, fmt, date: today(), ...src, legs: keep, total: legs.length, noRoad: []};
+  const keep = old?.key === key && old.fmt === fmt && (slot === 'limits' || old.prof === prof) ? old.legs : {};
+  S.live[slot] = {key, fmt, prof, date: today(), ...src, legs: keep, total: legs.length, noRoad: []};
   const todo = legs.filter(l => !keep[legKey(l)]);
   for (const [i, l] of todo.entries()) {
     limitsProgress.now = {i: legs.length - todo.length + i + 1, total: legs.length}; limitsProgress.listeners.forEach(f => f());

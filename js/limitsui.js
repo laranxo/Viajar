@@ -11,7 +11,7 @@ import {routeLimits, LIMITS_FORMAT} from './limits.js';
 import {addPaths, PATHS_FORMAT} from './paths.js';
 import {updateLimits, limitsProgress} from './osmnet.js';
 import {envelope} from './convoy.js';
-import {hasEngine} from './vehicles.js';
+import {hasEngine, routeProfile} from './vehicles.js';
 import {fmt, fmtDec, fdate, toast} from './util.js';
 import {link} from './components.js';
 import {on, commit, render} from './events.js';
@@ -20,8 +20,9 @@ import {compute} from './calc.js';
 const saved = (slot, fmt) => legs => { const L = S.live[slot]; return L?.fmt === fmt && L.key === routeKey(legs.map(r => r.l), S.live.osrm) ? L : null; };
 /** Restricciones guardadas si son de esta ruta. */
 export const savedLimits = saved('limits', LIMITS_FORMAT);
-/** Tipo de camino guardado si es de esta ruta. */
-export const savedPaths = saved('paths', PATHS_FORMAT);
+const sameRoute = saved('paths', PATHS_FORMAT);
+/** Tipo de camino guardado si es de esta ruta y de esta forma de viajar (en bici y a pie se va por vías distintas). */
+export const savedPaths = legs => { const L = sameRoute(legs); return L?.prof === routeProfile(S.vehicle) ? L : null; };
 /** Restricciones de la ruta para el vehículo activo (con convoy, las medidas del más grande). */
 export const limitsOf = legs => routeLimits(legs, savedLimits(legs)?.legs, envelope(S.vehicle), legKey);
 

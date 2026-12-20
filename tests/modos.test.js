@@ -42,10 +42,15 @@ test('firme por etiquetas de OSM', () => {
   assert.deepEqual(surfaceOf({highway: 'track'}), {cls: 'tierra', guess: true});
   assert.deepEqual(surfaceOf({highway: 'track', tracktype: 'grade1'}), {cls: 'asfalto', guess: true});
   assert.deepEqual(surfaceOf({highway: 'path', surface: 'ground'}), {cls: 'sendero', guess: false});
+  assert.deepEqual(surfaceOf({highway: 'path', sac_scale: 'hiking'}), {cls: 'sendero', guess: false});
+  assert.deepEqual(surfaceOf({highway: 'path'}), {cls: 'sendero', guess: true});
+  assert.deepEqual(surfaceOf({highway: 'path', bicycle: 'designated'}), {cls: 'asfalto', guess: true}, 'vía verde o carril bici');
+  assert.deepEqual(surfaceOf({highway: 'path', bicycle: 'designated', surface: 'compacted'}), {cls: 'tierra', guess: false});
+  assert.deepEqual(surfaceOf({highway: 'footway'}), {cls: 'asfalto', guess: true}, 'una acera no es un sendero');
   assert.deepEqual(surfaceOf({highway: 'footway', surface: 'paving_stones'}), {cls: 'asfalto', guess: false});
   assert.deepEqual(surfaceOf({highway: 'residential'}), {cls: 'asfalto', guess: true});
   const k = surfaceKm([{km: 10, tags: {highway: 'primary'}}, {km: 3, tags: {highway: 'track', surface: 'dirt'}}, {km: 1, tags: {highway: 'path'}}]);
-  assert.deepEqual(k, {asfalto: 10, tierra: 3, sendero: 1, guess: 10});
+  assert.deepEqual(k, {asfalto: 10, tierra: 3, sendero: 1, guess: 11});
 });
 
 test('escala SAC y regla de Naismith', () => {

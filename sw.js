@@ -115,7 +115,7 @@ const H = {
   "js/online.js": "e363ea4f521c",
   "js/net.js": "aa0f746ddc2c",
   "js/elevnet.js": "82769344d62c",
-  "js/osmnet.js": "4e0bf9b82845",
+  "js/osmnet.js": "3ca9588cba91",
   "js/pumpprices.js": "48a5f6212007",
   "js/weathernet.js": "52074445e30e",
   "js/gpx.js": "c972b36f1155",
@@ -146,7 +146,7 @@ const H = {
   "js/pets.js": "bb57aa05a920",
   "js/landui.js": "21b98d87484e",
   "js/land.js": "91f725a1950d",
-  "js/limitsui.js": "d2930aab4dc9",
+  "js/limitsui.js": "d25b6b237f21",
   "js/limits.js": "3d825e6a0007",
   "js/ready.js": "965d1bab0467",
   "js/ics.js": "74179312a3fb",
@@ -181,7 +181,7 @@ const H = {
   "js/valid.js": "7dc82e3d2353",
   "js/relief.js": "b8ba79501840",
   "js/curves.js": "095e9cef87bf",
-  "js/paths.js": "f4d30a8706dd",
+  "js/paths.js": "a0e01b9f10c6",
   "js/changelog.js": "b2b346081cfa",
   "CHANGELOG.md": "5d29a864a742"
 };
