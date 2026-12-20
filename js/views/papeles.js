@@ -7,7 +7,7 @@ import {isEurope, cname} from '../countries.js';
 import {hasEngine} from '../vehicles.js';
 import {compute} from '../calc.js';
 import {on, commit} from '../events.js';
-import {uid, toast, fdate, shareFile, telOf} from '../util.js';
+import {uid, toast, fdate, shareFile, telOf, sure} from '../util.js';
 import {ICE_FIELDS, normIce, iceFilled, iceImage} from '../ice.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhotos, docPhotoId as photoKey, docFileId, isPdfId, DOC_FILES, PDF_MAX} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
@@ -139,7 +139,7 @@ function packView(R) {
 const packItem = id => S.packing?.find(x => x.id === id);
 on('click', 'packOpen', el => { const g = el.dataset.g; if (openGroups.has(g)) openGroups.delete(g); else openGroups.add(g); }); // el navegador abre y cierra; sin repintar
 on('change', 'packCheck', el => { const x = packItem(el.dataset.id); if (x) x.done = el.checked; return commit(); });
-on('click', 'packDel', el => { S.packing = S.packing.filter(x => x.id !== el.dataset.id); return commit(); });
+on('click', 'packDel', el => { if (!sure(S.packing.find(x => x.id === el.dataset.id)?.name)) return; S.packing = S.packing.filter(x => x.id !== el.dataset.id); return commit(); });
 on('submit', 'packAdd', el => {
   const name = el.elements.name.value.trim();
   if (!name) return;
@@ -167,7 +167,7 @@ on('change', 'docFiles', async el => {
   toast(bad ? t('doc.file.fail', {n: bad, mb: PDF_MAX / 1e6}) : t('doc.photo.saved'));
   return commit();
 });
-on('click', 'docFileDel', async el => { const d = doc(el.dataset.id), f = el.dataset.f; d.files = (d.files || []).filter(x => x !== f); await dropPhotos([f]); return commit(); });
+on('click', 'docFileDel', async el => { if (!sure()) return; const d = doc(el.dataset.id), f = el.dataset.f; d.files = (d.files || []).filter(x => x !== f); await dropPhotos([f]); return commit(); });
 /** «Enseñar»: todas las fotos del documento a pantalla completa (para un control) y sus PDF, sin conexión. */
 on('click', 'docSee', async el => {
   const d = doc(el.dataset.id), ids = [...(d.photo ? [photoKey(d.id)] : []), ...(d.files || [])];
