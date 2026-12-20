@@ -16,7 +16,7 @@ setBaseDB(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))))
 
 test('datos del modo conducción: de serie los recomendados; lo guardado se limpia y los nuevos se añaden al final', () => {
   const def = driveItems(null);
-  assert.deepEqual(def.filter(x => x.on).map(x => x.id), ['next', 'mark', 'track', 'trip', 'light', 'fuel', 'border', 'climb', 'speed', 'limits', 'alerts', 'sos']);
+  assert.deepEqual(def.filter(x => x.on).map(x => x.id), ['next', 'mark', 'track', 'trip', 'light', 'fuel', 'border', 'climb', 'speed', 'limits', 'alerts', 'group', 'sos']);
   assert.deepEqual(def.filter(x => !x.on).map(x => x.id), ['compass', 'roadbook', 'sleep', 'water', 'time', 'share']);
   for (const id of Object.keys(DRIVE_ITEMS)) assert.ok(has(`drv.item.${id}`), `nombre de ${id}`);
   const saved = [{id: 'sos', on: true}, {id: 'nada', on: true}, {id: 'next', on: false}, {id: 'sos', on: false}, null, 'x'];
