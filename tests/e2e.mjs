@@ -1208,6 +1208,18 @@ try {
     assert.ok(d, 'día creado o completado'); assert.equal(d.odo, 200000); assert.equal(d.place.kind, 'camping');
     await go('diario');
     assert.match(await page.textContent('main'), /Camping Prueba/);
+     // repostaje con el cuentakilómetros puesto en «Más» (no en el de los litros): también llega al Diario
+    await go('gastos');
+    await page.fill('#q_amt', '60'); await page.$eval('#qf details.fx', d => { d.open = true; }); await page.fill('#q_dodo', '200300');
+    await page.click('#qf button[data-fuel]'); await page.fill('#q_l', '40'); await page.click('#q_fuel button.pri'); await page.waitForTimeout(400);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.expenses.find(e => e.liters === 40)?.odo), 200300);
+    // elegir la foto del ticket no borra lo ya escrito (fecha pasada, importe)
+    await page.fill('#q_date', '2026-01-05'); await page.fill('#q_amt', '12');
+    const png = Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = c.height = 4;
+      const u = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer()); let x = ''; u.forEach(b => { x += String.fromCharCode(b); }); return btoa(x); }), 'base64');
+    await page.setInputFiles('#q_photo', {name: 'ticket.png', mimeType: 'image/png', buffer: png}); await page.waitForTimeout(600);
+    assert.deepEqual([await page.inputValue('#q_date'), await page.inputValue('#q_amt')], ['2026-01-05', '12']);
+    assert.match(await page.textContent('label[for=q_photo]'), /✓/);
   });
 
   await ok('ruta recorrida: ubicaciones guardadas en el diario, el mapa y el GPX', async () => {

@@ -12,11 +12,13 @@ import {addExpense, payerFields, payerOf} from './views/gastos.js';
 import {peopleOf} from './split.js';
 import {compress} from './photos.js';
 import {options, countryOptions, fullOptions, NUM_INPUT} from './components.js';
-import {on, commit, render} from './events.js';
+import {on, commit} from './events.js';
 import {$, fmt, today, toast, here, toNum} from './util.js';
 
-/** Foto del próximo ticket (se guarda con el apunte). */
-let photo = null;
+/** Foto del próximo ticket (se guarda con el apunte) y pantalla donde se eligió: la de Hoy no pasa a un apunte de Gastos. */
+let photo = null, photoAt = '';
+const screenHash = () => globalThis.location?.hash || '';
+const myPhoto = () => photoAt === screenHash() ? photo : null;
 
 /** Partidas de gasto, las que más usas primero. */
 function catsByUse(st) {
@@ -41,7 +43,7 @@ export function quickForm({J, date, country, cur, last = {}, odo = '', city = ''
     <div class="convline"><span class="small" data-conv="out" aria-live="polite"></span><button type="button" class="sm" data-act="calcFrom">🧮 ${t('hoy.calcBtn')}</button></div>
     ${people.length > 1 ? html`<div class="row">${payerFields('q', people, entriesOf(J.id))}</div>` : ''}
     <div class="wide-field"><label for="q_n">${t('hoy.noteOpt')}</label><input id="q_n" placeholder="${t('hoy.noteEg')}"></div>
-    <div class="btns"><label class="btn" for="q_photo">📷 ${t('hoy.ticket')}${photo ? ' ✓' : ''}</label><input type="file" id="q_photo" accept="image/*" capture="environment" data-ch="hoyPhoto" hidden>
+    <div class="btns"><label class="btn" for="q_photo">📷 ${t('hoy.ticket')}${myPhoto() ? ' ✓' : ''}</label><input type="file" id="q_photo" accept="image/*" capture="environment" data-ch="hoyPhoto" hidden>
       <label class="btn"><input type="checkbox" id="q_loc"> 📍 ${t('hoy.locHere')}</label></div>
     <p class="small muted">${t('hoy.tapCat')}</p>
     <div id="q_fuel" class="fuelbox" hidden>
@@ -57,7 +59,7 @@ export function quickForm({J, date, country, cur, last = {}, odo = '', city = ''
     <div class="chips">${catsByUse(st).map(c => c.k === FUEL_CAT
       ? html`<button class="chip" name="cat" value="${c.k}" data-fuel aria-controls="q_fuel" aria-expanded="false">⛽ ${c.name}</button>`
       : html`<button class="chip" name="cat" value="${c.k}">${c.name}</button>`)}${catsLink('chip')}</div>
-    <details class="fx"><summary class="small">${dated ? t('exp.more') : t('hoy.more')} ${hq(more)}</summary><div class="row">
+    <details class="fx"><summary class="small">${dated ? t('exp.moreFields') : t('hoy.more')} ${hq(more)}</summary><div class="row">
       <div><label for="q_c">${t('hoy.country')}</label><select id="q_c" data-ch="conv" data-conv="country">${countryOptions(country)}</select></div>
       <div><label for="q_pay">${t('hoy.pay')}</label><select id="q_pay">${options(Object.entries(PAY), last.pay || 'efectivo')}</select></div>
       <div><label for="q_city">${t('hoy.city')}</label><input id="q_city" value="${city}"></div>
@@ -71,9 +73,10 @@ export function quickForm({J, date, country, cur, last = {}, odo = '', city = ''
   </form>`;
 }
 
+// sin repintar: se perdería lo ya escrito (importe, nota, la fecha de Gastos…); solo se marca el botón con ✓
 on('change', 'hoyPhoto', async el => {
   const f = el.files[0]; if (!f) return;
-  try { photo = await compress(f); toast(t('hoy.photoOk')); render(); } catch { toast(t('doc.photo.fail')); }
+  try { photo = await compress(f); photoAt = screenHash(); toast(t('hoy.photoOk')); const lb = $('label[for=q_photo]'); if (lb) lb.textContent = `📷 ${t('hoy.ticket')} ✓`; } catch { toast(t('doc.photo.fail')); }
 });
 on('submit', 'quick', async (form, e) => {
   const cat = e.submitter?.value, box = $('#q_fuel');
@@ -85,13 +88,13 @@ on('submit', 'quick', async (form, e) => {
   const fuel = cat === FUEL_CAT, pos = $('#q_loc').checked ? await here() : null, cur = $('#q_cur').value;
   if ($('#q_loc').checked && !pos) toast(t('hoy.locFail'));
   // cuentakilómetros: el del repostaje o, en Gastos, el de «Más»; con él o con la noche, el día del Diario se rellena solo
-  const odo = +(fuel ? $('#q_odo').value : $('#q_dodo')?.value) || null, sleep = $('#q_sleep')?.value || null;
+  const odo = +((fuel && $('#q_odo').value) || $('#q_dodo')?.value) || null, sleep = $('#q_sleep')?.value || null;
   await addExpense({date: $('#q_date')?.value || form.dataset.date || today(), country: $('#q_c').value, city: $('#q_city').value.trim(), cat, amount, cur,
     rate: toNum($('#q_rate').value) || null, odo, sleep,
     ...(fuel ? {liters: toNum($('#q_l').value) || null, full: $('#q_full').value === '1', terrain: $('#q_ter').value} : {}),
-    pay: $('#q_pay').value, notes: $('#q_n').value.trim(), pos, ...payerOf('q')}, photo);
+    pay: $('#q_pay').value, notes: $('#q_n').value.trim(), pos, ...payerOf('q')}, myPhoto());
   photo = null;
   const kind = kindOfCat(S.settings, cat), v = {v: `${fmt(amount, 2)} ${cur}`, cat: catName({cat, kind}, S.settings)};
-  toast((kind === 'ingreso' ? t('hoy.addedInc', v) : t('hoy.addedExp', v)) + ($('#q_dodo')?.value || sleep ? ' ' + t('exp.toDiary') : ''));
+  toast((kind === 'ingreso' ? t('hoy.addedInc', v) : t('hoy.addedExp', v)) + ($('#q_dodo') && (odo || sleep) ? ' ' + t('exp.toDiary') : ''));
   return commit();
 });
