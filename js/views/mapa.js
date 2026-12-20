@@ -10,29 +10,27 @@ import {daysOf, entriesOf} from '../journal.js';
 import {trackPoints, trackSegments, pointText, TRACK_LAYER, mapFocus} from '../track.js';
 import {compute, fuelEur} from '../calc.js';
 import {cachedRoute, movePlace, nearestCountry, fuelPoints, ROAD_FACTOR} from '../geo.js';
-import {parseGeo, flipLines, toGpx} from '../gpx.js';
-import {recording, linesKm, markMedia} from '../rec.js';
-import {LAYERS_EVENT, stopVoice, newLayer} from '../markui.js';
+import {recording, markMedia} from '../rec.js';
+import {LAYERS_EVENT, stopVoice} from '../markui.js';
 import {POWER, powerOpts, fewer, measurePaint, lowBattery} from '../power.js';
 import {fillPhotos} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
-import {tripFile} from '../tripexport.js';
 import {getWorld, loadWorld} from '../mapsvg.js';
 import {twoFingerOptions, twoFingerHint} from '../twofinger.js';
-import {actionBar, foldGroups, abc, cols2} from '../components.js';
+import {actionBar, cols2} from '../components.js';
 import {on, commit, commitData, render} from '../events.js';
 import {landButton} from '../landui.js';
-import {addStopForm, routeBar, stopsList, addButton, addButtons, legSummary, legFields, movePoint, insertPoint, layerStops} from '../stopsui.js';
+import {addStopForm, routeBar, stopsList, addButton, addButtons, legSummary, legFields, movePoint, insertPoint} from '../stopsui.js';
 import {stopsOf} from '../route.js';
 import {logNet} from '../netlog.js';
-import {mapIndex, mapIndexes, quickIndexes, mapsState, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer, routeMapsTodo} from '../basemap.js';
-import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from '../offline.js';
+import {quickIndexes, savedMaps, ownBaseLayer, reliefLayer} from '../basemap.js';
+import {zoneIndex, savedZones, loadZone} from '../offline.js';
 import {SITE_CATS} from '../sites.js';
 import {GROUP_KINDS} from '../groupalerts.js';
 import {imperial, localizeDom} from '../units.js';
 import {fuelName} from '../vehicles.js';
 import {sitesOnRoute, siteFilters, siteRow, sitesStatus, sitePopup, mapSites, favList, isFav} from '../sitesui.js';
-import {$, esc, fmt, fdate, list, toast, download, shortName, geoUrl, slug, sure} from '../util.js';
+import {$, esc, fmt, fdate, toast, geoUrl, sure} from '../util.js';
 import {eur} from '../money.js';
 import {loadPrices, pricesAlong, PRICE_SRC} from '../pumpprices.js';
 import {loadMapLibs} from '../maplibs.js';
@@ -41,19 +39,8 @@ import {driveView, driveEmpty, driveTop, driveMap, paintGps, fresh, heading, fol
 import {rbRows, rbTable, RB_FUEL_KM} from '../roadbookui.js';
 import {groupCard, gaLink, gaAtSite, gaPopup, mapAlerts} from '../groupui.js';
 import {tripContext, refreshAhead} from './enruta.js';
-
-// Fondos y capas van por identificador (es lo que se guarda en Ajustes); su nombre, en locales/: map.base.* y map.layer.*.
-/** Fondos con teselas en línea: [dirección, atribución, zoom máximo]. Las atribuciones van tal cual (son legales). */
-const BASES = {
-  osm: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png', '© colaboradores de OpenStreetMap', 19], // i18n: no (atribución)
-  topo: ['https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', '© OpenStreetMap, SRTM · estilo © OpenTopoMap (CC-BY-SA)', 17], // i18n: no
-  sat: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', 'Imágenes © Esri, Maxar, Earthstar Geographics', 19] // i18n: no
-};
-const SITES_LAYER = 'sites', GROUP_LAYER = 'group', OFFLINE_BASE = 'offline', OWN_BASE = 'own', RELIEF_LAYER = 'relief';
-const LAYERS = ['route', 'places', 'ferries', 'borders', 'fuel', 'refuels', 'imported', 'stations', 'prices', 'zones', TRACK_LAYER, SITES_LAYER, GROUP_LAYER, RELIEF_LAYER];
-const DEFAULT_LAYERS = LAYERS.filter(n => !['ferries', 'fuel'].includes(n));
-const baseName = id => t(`map.base.${id}`), layerName = id => t(`map.layer.${id}`);
-const COLORS = {real: '#b5179e', route: '#c4621d', ferry: '#2b6cb0', open: '#2e7d4f', closed: '#b3261e', refuel: '#e8a23a', user: '#0f766e', city: '#2b2a26'};
+import {BASES, SITES_LAYER, GROUP_LAYER, OFFLINE_BASE, OWN_BASE, RELIEF_LAYER, LAYERS, DEFAULT_LAYERS, baseName, layerName, COLORS} from '../mapdefs.js';
+import {mapsBlocks, fillMaps, fillZones} from '../mapsui.js';
 
 let map = null;
 /** Pestaña de la hoja, si la hoja está abierta, parada que se mueve con el centro del mapa y último encuadre. */
@@ -129,39 +116,6 @@ export function view() {
   ${stopsList()}
   ${mapsBlocks()}`, 'map')}`;
 }
-
-/** Mapas sin conexión (detallado y ligero) y pistas (GPX y KML): en la página, debajo del mapa, y en la pestaña «Mapas y pistas». */
-const mapsBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h2>
-  <div class="card">
-    <div class="small">${tmd('map.own.note', {layer: baseName(OWN_BASE), relief: layerName(RELIEF_LAYER)})}</div>
-    ${actionBar('', html`<button class="pri" data-act="mapsRoute" hidden></button>`)}
-    <div id="ownmaps"><p class="muted">${t('map.own.loading')}</p></div>
-  </div>
-  <h2>${t('map.zones')} ${hq('mapa.zonas')}</h2>
-  <div class="card">
-    <p class="small">${t('map.zones.note', {layer: layerName('zones')})}</p>
-    ${actionBar('', html`<button class="pri" data-act="zonesRoute">${t('map.zones.route')}</button>`)}
-    <ul class="stops dl" id="zones"><li class="muted">${t('map.zones.loading')}</li></ul>
-    <div class="small muted note">${tmd('map.zones.osmand')}</div>
-  </div>
-  <h2>${t('map.gpx')} ${hq('mapa.gpx')}</h2>
-  <div class="card">
-    <div class="row"><button data-act="tripExport" data-k="gpx">${t('map.gpx.scenario')}</button><button data-act="tripExport" data-k="kml">${t('map.kml.scenario')}</button>
-      <label class="btn" for="gpxIn">${t('map.gpx.import')}</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden></div>
-    <div class="small muted note">${tmd('map.gpx.note')}</div>
-    ${S.layers.length ? html`<h3>${t('map.imported')}</h3><ul class="stops dl tracks">${S.layers.map(trackRow)}</ul>` : ''}
-  </div>`;
-
-/** Una pista importada: su color, nombre y tamaño, y 👁 verla o no, ⇄ darle la vuelta, → Paradas y ✕ quitarla. */
-const trackRow = (l, i) => html`<li class="trk${l.hide ? ' off' : ''}"><span class="lg" style="background:${l.color || COLORS.user}"></span>
-  <b>${l.name}</b> <span class="small muted">${l.recOn ? '⏺ ' + t('rec.on') + ' · ' : ''}${l.lines.length ? fmt(linesKm(l.lines), 1) + ' km · ' : ''}
-    ${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}${l.hide ? ' · ' + t('map.trk.hidden') : ''}</span>
-  <span class="btns"><button class="sm" data-act="layerHide" data-i="${i}" aria-pressed="${!l.hide}">${l.hide ? '🚫 ' + t('map.trk.show') : '👁 ' + t('map.trk.hide')}</button>
-  <button class="sm" data-act="layerFollow" data-i="${i}" aria-pressed="${!!l.follow}" ${l.lines.length && !l.recOn ? '' : 'disabled'}>🧭 ${l.follow ? t('map.trk.following') : t('map.trk.follow')}</button>
-  <button class="sm" data-act="layerFlip" data-i="${i}" ${l.recOn ? 'disabled' : ''}>⇄ ${t('map.trk.flip')}</button>
-  <button class="sm" data-act="layerStops" data-i="${i}">${t('map.gpx.toStops')}</button>
-  <button class="sm" data-act="layerGpx" data-i="${i}">⬇ GPX</button>
-  <button class="sm" data-act="layerDel" data-i="${i}" aria-label="${t('map.layerDel')}">✕</button></span></li>`;
 
 /** Sitios útiles a lo largo de la ruta del escenario: filtros, descarga y lista por tramo. */
 function sitesCard() {
@@ -444,64 +398,6 @@ async function drawSavedZones(L, group) {
   }
 }
 
-/** Botón para descargar o quitar el mapa (set 'maps') o el relieve ('relief') de una zona. */
-const setButton = (set, c, on, label) => html`<button class="sm ${on ? '' : 'pri'}" data-act="${on ? 'mapDel' : 'mapGet'}" data-set="${set}" data-c="${c}">${label}</button>`;
-
-/** Fila de una zona (mapa detallado o ligero): nombre y tamaño a la izquierda, botones apilados a la derecha y, si hay, lo que abarca debajo, a todo el ancho. */
-const zoneRow = ({name, route, info, btns, where}) => html`<li class="mz"><b>${name}${route ? html` <span class="st">${t('map.inRoute')}</span>` : ''}</b>
-    <span class="small muted">${info}</span><span class="btns">${btns}</span>${where ? html`<span class="small muted mzw">${where}</span>` : ''}</li>`;
-
-/** «Actualizar (N MB)»: el archivo publicado cambió desde que lo descargaste (B-16). */
-const updButton = (set, c, info) => html`<button class="sm pri" data-act="mapGet" data-set="${set}" data-c="${c}">${set === 'relief' ? t('map.relief.update', {mb: fmt(info.bytes / 1e6, 1)}) : t('map.own.update', {mb: fmt(info.bytes / 1e6)})}</button>`;
-const SETS = ['maps', 'relief'];
-/** Estado en el móvil del mapa detallado y del relieve frente a sus índices: {maps, relief} (basemap.mapsState). */
-const bothStates = async indexes => { const [maps, relief] = await Promise.all(SETS.map((s, i) => mapsState(indexes[i], s))); return {maps, relief}; };
-/** Mapas y relieve guardados (o a medias) que ya no están en el índice publicado: [[set, código]]. */
-const orphanList = st => SETS.flatMap(s => st[s].orphans.map(c => [s, c]));
-/** Fila de una zona del mapa detallado, con su relieve. */
-function mapRow(c, m, rel, {maps, relief}) {
-  const got = maps.saved.includes(c), part = maps.partial.includes(c), shaded = relief.saved.includes(c);
-  return zoneRow({name: shortName(m.name), where: m.name.match(/\((.*)\)/)?.[1],
-    info: html`${t('map.own.size', {mb: fmt(m.bytes / 1e6), z: m.maxzoom})}<span id="mp_${c}"></span>`,
-    btns: html`${maps.stale.includes(c) ? updButton('maps', c, m) : ''}${relief.stale.includes(c) ? updButton('relief', c, rel.countries[c]) : ''}${setButton('maps', c, got, got ? t('map.own.remove') : part ? t('map.own.resume') : t('map.own.get'))}${part ? html`<button class="sm" data-act="mapDel" data-set="maps" data-c="${c}">${t('map.own.discard')}</button>` : ''}${rel?.countries[c] ? setButton('relief', c, shaded,
-      shaded ? t('map.relief.remove') : t('map.relief.get', {mb: fmt(rel.countries[c].bytes / 1e6, 1)})) : ''}`});
-}
-
-/** Lo que falta por descargar de tu ruta en el mapa detallado (mapa y relieve de cada zona). */
-const routeMaps = indexes => routeMapsTodo(compute(scn()).crossed, indexes);
-
-/** Lista de mapas propios agrupada por país (plegable), con su relieve, y su estado (se rellena tras dibujar). */
-async function fillMaps() {
-  const box = $('#ownmaps');
-  if (!box) return;
-  const indexes = await mapIndexes(), [idx, rel] = indexes;
-  if (!idx) { box.innerHTML = String(html`<p class="muted">${navigator.onLine ? t('map.own.none') : t('map.own.noneOffline')}</p>`); return; }
-  const visited = compute(scn()).crossed, [st, todo] = await Promise.all([bothStates(indexes), routeMaps(indexes)]), mine = st.maps.saved;
-  // guardados que ya no se publican (p. ej. un país que ahora va en zonas): se avisa y se borran solo si lo pides (B-16)
-  const orphans = orphanList(st).map(([, c]) => c);
-  const mb = zs => fmt(zs.reduce((s, [, m]) => s + m.bytes, 0) / 1e6);
-  box.innerHTML = String(html`${foldGroups('mapa.propio', Object.entries(idx.countries).sort((a, b) => abc(a[1].name, b[1].name)), ([c, m]) => m.country || c, {
-    open: k => visited.includes(k), // sin tocar, abiertos los de tu ruta
-    info: (k, zs) => { const got = zs.filter(([c]) => mine.includes(c)).length;
-      return html`${visited.includes(k) ? html`<span class="st">${t('map.inRoute')}</span> ` : ''}<span class="small muted">${[zs.length > 1 ? t('map.own.zones', {n: zs.length}) : '', t('map.own.mb', {mb: mb(zs)}), got ? t('map.own.got', {n: got}) : ''].filter(Boolean).join(' · ')}</span>`; },
-    body: zs => html`<ul class="stops dl">${zs.map(([c, m]) => mapRow(c, m, rel, st))}</ul>`})}
-    ${orphans.length ? html`<div class="warn small">${t('map.own.orphans', {n: orphans.length, list: [...new Set(orphans)].join(', ')})} <button class="sm" data-act="mapsOrphans">${t('map.own.orphansDel')}</button></div>` : ''}
-    <p class="small muted">${t('map.own.copy', {date: fdate(idx.build.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'), 'num')})} · ${idx.source} · ${idx.license}</p>
-    ${rel ? html`<p class="small muted">${t('map.relief.copy', {date: fdate(rel.generated, 'num')})} · ${rel.license}</p>` : ''}`);
-  const btn = $('[data-act=mapsRoute]');
-  if (btn) { btn.hidden = false; btn.disabled = !todo.length; btn.textContent = todo.length ? t('map.own.route', {mb: fmt(todo.reduce((s, [, , m]) => s + m.bytes, 0) / 1e6)}) : t('map.own.routeDone'); }
-}
-
-/** Sección de zonas sin conexión (se rellena tras dibujar). */
-async function fillZones() {
-  const box = $('#zones');
-  if (!box) return;
-  const index = await zoneIndex(), R = compute(scn()), mine = routeZones(index, R.crossed).map(z => z.zone);
-  box.innerHTML = String(html`${index.map(z => ({z, name: cname(z.zone)})).sort((a, b) => abc(a.name, b.name)).map(({z, name}) => { const on = savedZones().includes(z.zone);
-    return zoneRow({name, route: mine.includes(z.zone), info: t('map.zone.size', {kb: fmt(z.bytes / 1024), roads: z.roads, towns: z.towns}), where: z.license,
-      btns: html`<button class="sm ${on ? '' : 'pri'}" data-act="${on ? 'zoneDel' : 'zoneSave'}" data-z="${z.zone}">${on ? t('map.zone.remove') : t('map.zone.save')}</button>`}); })}`);
-}
-
 /** Quita el mapa y sale de pantalla completa al cambiar de pantalla. */
 export function leave() {
   stopDrive(); stopVoice(); // Navegar no sigue en otra pantalla (y la pantalla vuelve a apagarse sola); la nota de voz se guarda
@@ -519,69 +415,6 @@ on('click', 'navFollow', () => { follow = true; centered = false; if (fresh()) d
 on('click', 'moveStart', el => { moving = el.closest('[data-all]').dataset.all.split(',').map(Number); map?.closePopup(); render(); });
 on('click', 'moveCancel', () => { moving = null; render(); });
 on('click', 'moveHere', () => { const i = moving, c = map.getCenter(); moving = null; return movePoint(i, c.lat, c.lng); });
-on('click', 'tripExport', async el => { const f = await tripFile(scn(), el.dataset.k); download(f.name, f.text, f.mime); });
-on('change', 'gpxImport', async el => {
-  const f = el.files[0]; if (!f) return;
-  const {pts, lines} = parseGeo(await f.text());
-  if (!pts.length && !lines.length) return toast(t('map.gpx.empty'));
-  S.layers.push(newLayer(f.name, {pts, lines}));
-  toast(t('map.gpx.done', {pts: pts.length, lines: lines.length}));
-  return commit();
-});
-on('click', 'layerDel', async el => { if (!S.layers[+el.dataset.i] || !sure(S.layers[+el.dataset.i].name)) return;
-  const [ly] = S.layers.splice(+el.dataset.i, 1); await dropPhotos(markMedia([ly])); return commit(); });
-on('click', 'layerGpx', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return;
-  download(`${slug(ly.name) || 'pista'}.gpx`, toGpx(ly.name, ly.lines, ly.pts.map(p => ({lat: p.lat, lon: p.lon, name: p.name || ly.name}))), 'application/gpx+xml'); });
 on('click', 'markDel', async el => { // el punto por su hora (no solo su posición en la lista, que cambia al quitar otro)
   const ly = S.layers[+el.dataset.i], k = ly?.pts.findIndex(p => p.at === +el.dataset.at) ?? -1, p = ly?.pts[k]; if (!p || !sure(p.name)) return;
   ly.pts.splice(k, 1); await dropPhotos(markMedia([{pts: [p]}])); map?.closePopup(); drawMe = null; return commit(); }); // el mapa se rehace sin él
-on('click', 'layerHide', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return; ly.hide = !ly.hide; return commit(); });
-// grabando no se le da la vuelta: lo siguiente se uniría al principio
-on('click', 'layerFlip', el => { const ly = S.layers[+el.dataset.i]; if (!ly || ly.recOn) return; ly.lines = flipLines(ly.lines); ly.pts = [...ly.pts].reverse(); toast(t('map.trk.flipped')); return commit(); });
-on('click', 'layerFollow', el => { // una sola a la vez: la que sigues en Navegar (y se ve, aunque estuviera oculta)
-  const ly = S.layers[+el.dataset.i]; if (!ly || ly.recOn) return;
-  const go = !ly.follow; S.layers.forEach(l => { delete l.follow; }); if (go) { ly.follow = true; ly.hide = false; toast(t('map.trk.followOn')); }
-  return commit();
-});
-on('click', 'layerStops', el => { const ly = S.layers[+el.dataset.i]; return ly && layerStops(ly); });
-
-const zoneByCode = async c => (await zoneIndex()).find(z => z.zone === c);
-on('click', 'zoneSave', async el => { const z = await zoneByCode(el.dataset.z); try { await saveZone(z); toast(t('map.zone.saved', {name: z.name})); } catch { toast(t('map.zone.fail')); } render(); });
-on('click', 'zoneDel', async el => { if (!sure()) return; await removeZone(await zoneByCode(el.dataset.z)); render(); });
-on('click', 'zonesRoute', async () => {
-  const zs = routeZones(await zoneIndex(), compute(scn()).crossed).filter(z => !savedZones().includes(z.zone));
-  try { for (const z of zs) await saveZone(z); toast(zs.length ? t('map.zone.savedAll', {list: list(zs.map(z => z.name))}) : t('map.zone.already')); } catch { toast(t('map.zone.fail')); }
-  render();
-});
-
-/* ---------- Mapa propio y relieve ---------- */
-on('click', 'mapsRoute', async el => {
-  const todo = await routeMaps();
-  el.disabled = true;
-  try {
-    for (const [set, c, info] of todo) {
-      const out = $('#mp_' + c);
-      await downloadMap(info, p => { if (out) out.textContent = ` · ${set === 'relief' ? '⛰ ' : ''}${Math.round(p * 100)} %`; }, set);
-    }
-    toast(t('map.own.savedAll', {list: list([...new Set(todo.map(([, , i]) => shortName(i.name)))])}));
-  } catch (e) { toast(t('map.own.fail', {msg: e.message})); }
-  render();
-});
-on('click', 'mapsOrphans', async () => {
-  const list = orphanList(await bothStates(await mapIndexes()));
-  if (!list.length || !confirm(t('map.own.orphansAsk', {list: [...new Set(list.map(([, c]) => c))].join(', ')}))) return;
-  for (const [set, c] of list) await removeMap({file: c + '.pmtiles'}, set);
-  render();
-});
-const mapInfo = async (c, set) => (await mapIndex(set))?.countries[c];
-on('click', 'mapGet', async el => {
-  const {c, set} = el.dataset, info = await mapInfo(c, set), out = $('#mp_' + c);
-  if (!info) return toast(t('map.none'));
-  el.disabled = true;
-  try {
-    await downloadMap(info, p => { if (out) out.textContent = ` · ${Math.round(p * 100)} %`; }, set);
-    toast(set === 'relief' ? t('map.relief.saved', {name: info.name}) : t('map.own.saved', {name: info.name}));
-  } catch (e) { toast(t('map.own.fail', {msg: e.message})); }
-  render();
-});
-on('click', 'mapDel', async el => { const {c, set} = el.dataset, info = await mapInfo(c, set); if (info && sure(info.name)) await removeMap(info, set); render(); });

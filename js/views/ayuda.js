@@ -12,10 +12,11 @@ import {on} from '../events.js';
 import {feedbackLine, feedbackBtn} from '../feedback.js';
 import {hiddenMark, blockMark, tourMark} from '../menu.js';
 import {openForPrint} from '../fold.js';
+import {loadVideos, videoBtn, addVideoBtns} from '../videos.js';
 
 const go = (tab, text = t('guide.goTo', {tab: tabLabel(tab)})) => html`<a class="btn sm" href="#${tab}">${text} →</a>`;
 /** Botón de un tutorial; si pasa por pantallas que quitaste del menú, lo dice (las abre igual). */
-const tut = name => html`<button class="sm pri" data-act="tour" data-t="${name}">${t('guide.tour', {name: TUTORIALS[name].title})}${tourMark(TUTORIALS[name].steps)}</button>`;
+const tut = name => html`<button class="sm pri" data-act="tour" data-t="${name}">${t('guide.tour', {name: TUTORIALS[name].title})}${tourMark(TUTORIALS[name].steps)}</button>${videoBtn(name)}`;
 
 /** Primeros pasos: número (textos guide.<n>.t y guide.<n>.body en locales/, con **negritas** y listas), pantallas a las que
  *  llevan sus botones («Ir a …» o [pantalla, clave del texto]) y tutoriales relacionados. */
@@ -106,11 +107,12 @@ function filter(q) {
 
 const goTo = id => { const el = document.getElementById(id); if (el) { el.scrollIntoView(); el.classList.add('ay-hit'); setTimeout(() => el.classList.remove('ay-hit'), 1600); } };
 
-/** Activa el buscador, apunta que ya se vieron los primeros pasos y, si se llegó desde un «?», salta a ese apartado. */
+/** Activa el buscador, apunta que ya se vieron los primeros pasos, si se llegó desde un «?» salta a ese apartado y pide la lista de vídeos. */
 export function after() {
   if (!S.settings.guideSeen) { S.settings.guideSeen = true; save(); }
   document.getElementById('ay_q')?.addEventListener('input', e => filter(e.target.value));
   if (helpTarget.id) { const id = helpTarget.id; helpTarget.id = null; requestAnimationFrame(() => goTo(id)); }
+  loadVideos(() => { const main = document.getElementById('main'); if (main && location.hash === '#ayuda') addVideoBtns(main); }); // con conexión: 🎬 junto a cada tutorial con vídeo
 }
 
 on('click', 'ayGo', (el, e) => { e.preventDefault(); goTo(el.dataset.to); });

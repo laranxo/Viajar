@@ -1,0 +1,78 @@
+# Vídeos de los tutoriales: tools/videos.mjs abre la app de este commit, sigue cada tutorial, lo graba con voz (Piper,
+# voces libres) y subtítulos, y los publica en Hugging Face (Laranxo/viajar-videos), de donde los enseña la Ayuda. Cada
+# idioma se graba en su propia máquina a la vez; al final se sube todo en un solo commit (sin historial que crezca).
+# Los vídeos y los títulos y descripciones para YouTube quedan también como artefacto de la ejecución («videos-<idioma>»)
+# para bajarlos y subirlos a mano. Se lanza a mano tras cambiar tutoriales o pantallas. Necesita el secreto HF_TOKEN.
+name: Vídeos
+on:
+  workflow_dispatch:
+    inputs:
+      langs:
+        description: 'Idiomas (JSON)'
+        default: '["es", "en", "fr", "de", "it"]'
+      only:
+        description: 'Solo estos tutoriales (separados por comas; vacío = todos)'
+        default: ''
+permissions:
+  contents: read
+concurrency: videos
+jobs:
+  grabar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: ${{ fromJSON(inputs.langs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Herramientas (Playwright con Chromium, Piper y ffmpeg)
+        run: |
+          npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
+          python -m pip install --quiet piper-tts
+          sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Grabar (${{ matrix.lang }})
+        env:
+          VLANG: ${{ matrix.lang }}
+          ONLY: ${{ inputs.only }}
+        run: node tools/videos.mjs --lang "$VLANG" --out videos ${ONLY:+--only "$ONLY"}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: videos-${{ matrix.lang }}
+          path: videos
+          retention-days: 30
+  publicar:
+    needs: grabar
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: videos-*
+          path: videos
+          merge-multiple: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Publicar en Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          [ -n "$HF_TOKEN" ] || { echo "Falta el secreto HF_TOKEN (Settings › Secrets and variables › Actions)"; exit 1; }
+          python -m pip install --quiet huggingface_hub
+          python - <<'PY'
+          from huggingface_hub import HfApi
+          repo, api = 'Laranxo/viajar-videos', HfApi()
+          api.create_repo(repo, repo_type='dataset', exist_ok=True)
+          # solo los idiomas grabados: los demás se quedan como estaban
+          api.upload_folder(folder_path='videos', repo_id=repo, repo_type='dataset', commit_message='Vídeos de los tutoriales')
+          api.super_squash_history(repo_id=repo, repo_type='dataset')  # un solo commit: los vídeos se rehacen enteros
+          print('Publicado en https://huggingface.co/datasets/' + repo)
+          PY

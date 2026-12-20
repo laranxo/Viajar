@@ -8,6 +8,17 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.261.0 · 2026-12-20
+- 📢 Avisos del grupo: marca en un punto lo que veas (gasolinera sin combustible, cola, solo efectivo, límite de litros, cerrado, carretera cortada, frontera lenta, peligro, agua, buen sitio para dormir u otra cosa) y mándalo a tu grupo por WhatsApp, SMS o correo, sin servidor ni cuentas. Caducan solos.
+- Al abrir el enlace del mensaje (o pegarlo en Mapa › Sitios), los avisos salen en el mapa, en la ficha de la gasolinera o el sitio y en Navegar, que avisa al acercarte a 2 km.
+- 🔊 Avisos por voz en Navegar (apagados de serie): dice los avisos de la pista y del grupo, la llegada a la parada, la última gasolinera antes de la reserva, la frontera y si no llegas con luz. Usa la voz del móvil, gratis y sin conexión.
+
+## 2.260.0 · 2026-12-20
+- Por dentro: el Mapa se reparte en piezas más pequeñas («Mapas y pistas» y los fondos y capas, aparte). No cambia nada de lo que ves. (PR 186)
+
+## 2.259.0 · 2026-12-20
+- 🎬 Vídeos de los tutoriales: con conexión, en Ayuda sale 🎬 junto a cada tutorial que tiene vídeo; lo abre con voz, en el idioma de la app (o en español si aún no está en el tuyo). No se guardan en el móvil. (PR 185)
+
 ## 2.258.0 · 2026-12-20
 - 🗺️ En Ruta › Mapa, los créditos del mapa ocupan una sola línea pequeña, igual que en Navegar (sin «Leaflet»). (PR 187)
 - En modo claro, los botones que están sobre el fondo de la pantalla (fuera de una tarjeta) se ven como botones, igual que los de dentro: antes parecían texto suelto. (PR 187)
