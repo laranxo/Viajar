@@ -22,7 +22,7 @@ export function getSize() {
   const n = +get(KEYS.size);
   return SIZES.includes(n) ? n : 100;
 }
-/** ¿Está marcado este ajuste (contrast, calm o read) en este móvil? */
+/** ¿Está marcado este ajuste (contrast, calm o read: botón «Leer en voz alta» en las ventanas de ayuda) en este móvil? */
 export const getOpt = k => get(KEYS[k]) === '1';
 /** ¿Lo pide el sistema (contrast o calm)? */
 export const sysWants = k => !!SYS[k]?.matches;

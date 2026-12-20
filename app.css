@@ -800,3 +800,4 @@ button.hq{width:24px;height:24px} /* mínimo de WCAG 2.2 (2.5.8): 24 px */
 :root[data-grande] input:is([type=checkbox],[type=radio]){width:1em;height:1em}
 :root[data-grande] .row>.nobr{flex:1 1 auto}:root[data-grande] :is(h1,h2,h3,h4) .nobr{white-space:normal}:root[data-grande] :is(h1,h2,h3,h4){hyphens:auto}
 :root[data-grande] .set-find .set-jump{flex-wrap:wrap}
+.panel-read{margin:0 0 8px}

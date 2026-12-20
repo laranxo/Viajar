@@ -95,6 +95,30 @@ export async function a11yTests({page, go, ok, tabs, errors}) {
     assert.deepEqual(errors, []);
   });
 
+  await ok('accesibilidad: «Leer en voz alta» pone un botón en las ventanas de ayuda que las lee y para', async () => {
+    // voz de mentira: apunta lo que se dice y si se corta (js/voice.js usa speechSynthesis)
+    const fake = () => page.evaluate(() => { window.said = []; window.cut = 0;
+      window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+      Object.defineProperty(window, 'speechSynthesis', {configurable: true, value: {speak: u => said.push(u.text), cancel: () => cut++, getVoices: () => [], resume() {}}}); });
+    try {
+      await go('panel'); await fake(); await go('ajustes');
+      await page.locator('input[data-ch=a11y][data-k=read]').check(); await page.waitForTimeout(200);
+      await page.click('#helpBtn'); await page.waitForSelector('#helpPanel .panel-read');
+      await page.click('#helpPanel .panel-read');
+      assert.match((await page.evaluate(() => said)).join(' '), /Ayuda|ajustes/i, 'lee la ventana');
+      assert.equal(await page.getAttribute('#helpPanel .panel-read', 'aria-pressed'), 'true');
+      const cut = await page.evaluate(() => cut);
+      await page.click('#helpPanel .panel-read');
+      assert.ok(await page.evaluate(() => cut) > cut, 'para');
+      await page.keyboard.press('Escape');
+      await page.locator('input[data-ch=a11y][data-k=read]').uncheck(); await page.waitForTimeout(200);
+      await page.click('#helpBtn'); await page.waitForSelector('#helpPanel');
+      assert.equal(await page.locator('#helpPanel .panel-read').count(), 0, 'sin el ajuste, sin botón');
+      await page.keyboard.press('Escape');
+    } finally { await page.reload(); await page.waitForTimeout(300); }
+    assert.deepEqual(errors, []);
+  });
+
   await ok('accesibilidad: teclado y lector de pantalla (pestaña actual, pliegues con nombre, ayuda que retiene el foco, archivos)', async () => {
     await go('presupuesto');
     assert.equal(await page.getAttribute('#tabs a.on', 'aria-current'), 'page');

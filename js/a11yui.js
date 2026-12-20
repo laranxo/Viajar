@@ -7,6 +7,7 @@ import {field} from './components.js';
 import {feedbackBtn} from './feedback.js';
 import {on, render} from './events.js';
 import {SIZES, getSize, setSize, getOpt, setOpt, sysWants} from './a11y.js';
+import {canSpeak} from './voice.js';
 import {getGloves, setGloves} from './theme.js';
 import {fmt} from './util.js';
 
@@ -21,6 +22,7 @@ export const a11yBox = () => html`<h2 id="accesibilidad">${t('a11y.title')} ${hq
     <p class="small muted">${t('a11y.sizeWhat')}</p>
     ${check('contrast', getOpt('contrast'), t('a11y.contrast'), t('a11y.contrastWhat'), sysWants('contrast'))}
     ${check('calm', getOpt('calm'), t('a11y.calm'), t('a11y.calmWhat'), sysWants('calm'))}
+    ${canSpeak() ? check('read', getOpt('read'), `🔊 ${t('a11y.read')}`, t('a11y.readWhat')) : ''}
     ${check('gloves', getGloves(), `🧤 ${t('set.gloves')}`, t('set.glovesWhat'))}
     <div class="small note">${tmd('a11y.reader')}</div>
     <details id="a11yDecl"><summary>${t('a11y.decl')}</summary><div class="small note">${tmd('a11y.declBody')}</div>
