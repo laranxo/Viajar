@@ -9,6 +9,7 @@ import {extname, join, normalize} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import {jpeg} from './jpegexif.mjs';
 
 const ENGINE = process.env.BROWSER || 'chromium';
 const engine = createRequire(import.meta.url)('playwright')[ENGINE];
@@ -735,6 +736,32 @@ try {
     await page.click('[data-act=driveOff]');
     await go('ajustes'); await page.click('[data-act=driveReset]');
     await page.waitForFunction(() => !document.querySelector('[data-ch=driveItem][data-id=roadbook]')?.checked);
+  });
+
+  await ok('fotos del día en el mapa: por el GPS de la foto o, sin él, por la hora en lo grabado (fase 7)', async () => {
+    await go('hoy');
+    // la hora de la foto, en la del navegador: hoy a las 10:00 y 10:05
+    const [d1, d2, t2] = await page.evaluate(() => { const x = new Date(); x.setHours(10, 0, 0, 0); const f = d => `${d.getFullYear()}:${String(d.getMonth() + 1).padStart(2, '0')}:${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:00`;
+      const y = new Date(x.getTime() + 3e5); return [f(x), f(y), y.getTime()]; });
+    const img = new Uint8Array(Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 64; c.height = 48; c.getContext('2d').fillRect(0, 0, 64, 48);
+      const u = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg'))).arrayBuffer()); let x = ''; u.forEach(b => { x += String.fromCharCode(b); }); return btoa(x); }), 'base64'));
+    // grabado a la hora de la segunda foto (sin GPS en ella)
+    await page.evaluate(async t => { const {S} = await import('./js/model.js'); S.layers.push({id: 'ly_ph', name: '⏺ prueba', pts: [], lines: [[[-5.5, 35.7, Math.round(t / 1000) - 30], [-5.51, 35.71, Math.round(t / 1000) + 30]]], fine: true}); }, t2);
+    await page.setInputFiles('#h_photo', [{name: 'gps.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(jpeg({date: d1, gps: [[36, 30, 0], 'N', [5, 30, 0], 'W'], image: img}))},
+      {name: 'sin-gps.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(jpeg({date: d2, image: img}))}]);
+    await page.waitForFunction(() => document.querySelectorAll('#hf img[data-ph]').length >= 2, null, {timeout: 8000});
+    const at = await page.evaluate(async () => { const {S} = await import('./js/model.js'); const {today} = await import('./js/util.js'); const d = S.days.find(x => x.date === today()); return Object.values(d.photoAt || {}); });
+    assert.deepEqual(at.map(a => [a.by, a.lat, a.lon]).sort(), [['exif', 36.5, -5.5], ['track', 35.71, -5.51]]);
+    // en el mapa, con su foto
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.settings.mapLayers = [...new Set([...(S.settings.mapLayers || ['route']), 'real'])]; });
+    await go('mapa'); await page.waitForSelector('.leaflet-container .mark-ic');
+    await page.locator('.leaflet-container .mark-ic', {hasText: '📷'}).first().click({force: true});
+    await page.waitForFunction(() => document.querySelector('.leaflet-popup img.mark-ph')?.src.startsWith('blob:'));
+    assert.match(await page.textContent('.leaflet-popup'), /Lugar: (el GPS de la foto|tu recorrido grabado)/);
+    // dejarlo como estaba
+    await go('hoy');
+    for (let i = 0; i < 2; i++) { page.once('dialog', d => d.accept()); await page.click('[data-act=dayPhotoDel]'); await page.waitForTimeout(300); }
+    await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.layers = S.layers.filter(l => l.id !== 'ly_ph'); await save(); });
   });
 
   await ok('modo guantes: en Ajustes, botones y casillas de al menos 48 px en todas partes; se mantiene al recargar (C-10)', async () => {

@@ -12,12 +12,13 @@ import {quickForm} from '../quickexp.js';
 import {calcCard} from '../fxcalc.js';
 import {compress, putPhoto, getPhoto, showPhoto, fillPhotos, dayPhotoId, DAY_MAX} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
+import {readExif, placeByTime} from '../exif.js';
 import {space} from '../store.js';
 import {canAdd} from '../apoyo.js';
 import {allowAdd} from '../apoyoui.js';
 import {kpi, options, countryOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {$, fmt, fdate, megas, sum, today, toast, here, days, shareText} from '../util.js';
+import {$, fmt, fdate, megas, sum, today, toast, here, days, shareText, localDay} from '../util.js';
 import {eur, paid} from '../money.js';
 
 /** Fecha que se está apuntando (hoy salvo que la cambies) y ubicación del día. */
@@ -114,13 +115,24 @@ const dayPhotoOf = id => S.days.find(d => d.photos?.includes(id));
 on('change', 'dayPhoto', async el => {
   const files = [...el.files]; el.value = '';
   if (!files.length) return;
-  const d = formDay(), ids = d.photos ||= [];
-  let n = 0;
+  const d = formDay(), ids = d.photos ||= [], J = journal().id;
+  let n = 0, moved = 0;
   for (const f of files) {
-    if (ids.length >= DAY_MAX || !allowAdd('fotos', ids.length)) break;
-    try { const id = dayPhotoId(); await putPhoto(id, await compress(f)); ids.push(id); n++; } catch { toast(t('doc.photo.fail')); break; }
+    // fase 7: la hora en que se hizo y dónde (de la foto o, si no lo trae, de lo grabado a esa hora)
+    // solo la hora de la propia foto: la del archivo suele ser la de elegirla o recibirla (iPhone, WhatsApp)
+    const ex = await f.arrayBuffer().then(readExif).catch(() => ({})), time = ex.time ?? null;
+    const pos = ex.lat != null ? {lat: ex.lat, lon: ex.lon, by: 'exif'} : (p => p && {...p, by: 'track'})(placeByTime(time, S.layers));
+    // de otro día del diario que ya existe (y con sitio): va a ese día
+    const other = time && localDay(time) !== d.date ? S.days.find(x => x.journal === J && x.date === localDay(time)) : null;
+    const to = other && (other.photos?.length || 0) < DAY_MAX && canAdd('fotos', other.photos?.length || 0) ? other : d, list = to.photos ||= [];
+    if (list.length >= DAY_MAX || !allowAdd('fotos', list.length)) break;
+    try {
+      const id = dayPhotoId(); await putPhoto(id, await compress(f)); list.push(id); n++;
+      if (pos) (to.photoAt ||= {})[id] = {lat: pos.lat, lon: pos.lon, by: pos.by, ...time && {t: time}};
+      if (to !== d) moved++;
+    } catch { toast(t('doc.photo.fail')); break; }
   }
-  if (n) toast(t('hoy.photo.added', {n}));
+  if (n) toast(t('hoy.photo.added', {n}) + (moved ? ' ' + t('hoy.photo.moved', {n: moved}) : ''));
   if (files.length > n && ids.length >= DAY_MAX) toast(t('hoy.photo.max', {max: DAY_MAX}));
   return commit();
 });
@@ -131,6 +143,7 @@ on('click', 'dayPhotoDel', async el => {
   if (!d || !confirm(t('hoy.photo.confirmDel'))) return;
   if ($('#hf')) formDay(); // i18n: no (selector)
   d.photos = d.photos.filter(x => x !== el.dataset.id);
+  if (d.photoAt) delete d.photoAt[el.dataset.id];
   await dropPhotos([el.dataset.id]);
   return commit();
 });
