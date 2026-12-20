@@ -489,6 +489,9 @@ try {
     assert.ok(await page.locator('.navi .drive .drive-next').isVisible());
     // sigue tu posición: el mapa se centra en la lectura nueva
     await page.waitForFunction(() => Math.abs(window.__nmap.getCenter().lat - 33.9) < 0.01, null, {timeout: 5000});
+    // un repintado en Navegar (avisos nuevos, otro tramo) no rehace el mapa: el mismo, con tu posición
+    const before = await page.evaluate(async () => { const m = window.__nmap; await (await import('./js/events.js')).commit(); await new Promise(r => setTimeout(r, 800)); return m === window.__nmap; });
+    assert.ok(before && await page.locator('.navi #lmap .me').count() === 1, 'el mismo mapa tras repintar'); // i18n: no
     await page.click('[data-act=driveOff]'); await page.waitForSelector('.mapfull .mapmodes');
     await page.click('.mapfull-btn');
     await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.layers.pop(); await M.save(); });

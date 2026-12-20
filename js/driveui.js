@@ -149,9 +149,12 @@ function siteCell(C, cat, label) {
 
 /** Velocidad del GPS («— km/h» sin lectura reciente), ya en millas si se usan. */
 const units = s => imperial(S.settings) ? toImperial(s) : s;
-const fresh = () => fix && Date.now() - fix.at < FIX_MIN * 6e4;
+/** Si hay una lectura del GPS reciente (de los últimos FIX_MIN minutos). */
+export const fresh = () => fix && Date.now() - fix.at < FIX_MIN * 6e4;
+/** El rumbo de una lectura, solo si te mueves (parado, el GPS da rumbos al azar); si no, null. */
+export const heading = f => f.heading != null && f.speed > 3 ? f.heading : null;
 const gpsSpeed = () => units(fresh() && fix.speed != null ? `${fmt(fix.speed)} km/h` : '— km/h'); // i18n: no (unidad)
-const gpsLine = () => !fresh() ? t('drv.gps.wait') : [fix.heading != null && fix.speed > 3 ? `🧭 ${compass(fix.heading)}` : '',
+const gpsLine = () => !fresh() ? t('drv.gps.wait') : [heading(fix) != null ? `🧭 ${compass(fix.heading)}` : '',
   fix.alt != null ? units(`⛰ ${fmt(fix.alt)} m`) : ''].filter(Boolean).join(' · ') || t('drv.gps.ok');
 /** Con cada lectura del GPS, solo se cambian la velocidad y su línea (sin repintar toda la pantalla). Lo usa también Mapa › Navegar. */
 export function paintGps() {
@@ -209,7 +212,9 @@ on('click', 'driveReset', () => { S.settings.drive = null; return commit(); });
 on('click', 'driveMap', () => { S.settings.driveMap = !driveMap(); return commit(); });
 // Entrar y salir del modo conducción (aquí y no en Mapa, que se carga al abrirlo: el botón de En ruta funciona desde el arranque).
 // Se abre en Mapa › Navegar, con la pantalla encendida y, si se puede, a pantalla completa (lo pide el mismo toque).
-on('click', 'driveOn', () => { const p = startDrive(render); if (location.hash !== '#mapa') location.hash = 'mapa'; return p.then(render); });
+on('click', 'driveOn', () => { // un solo pintado: el del cambio de pantalla o, ya en Mapa, este (startDrive repinta al tener la pantalla encendida)
+  const p = startDrive(render); if (location.hash !== '#mapa') location.hash = 'mapa'; else render(); return p;
+});
 on('click', 'driveOff', () => { stopDrive(); render(); });
 globalThis.addEventListener?.('keydown', e => { if (e.key === 'Escape' && driving()) { stopDrive(); render(); } }); // i18n: no (tecla)
 on('click', 'driveShare', async () => {
