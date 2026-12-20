@@ -12,6 +12,7 @@ import {STATE_VERSION, migrate, versionOf} from './migrate.js';
 import {VEHICLE, FACTOR, HYP, SETTINGS, repair, safeIds} from './valid.js';
 import {VTYPES, typePreset} from './vehicles.js';
 import {defaultVehicle, defaultSettings, emptyState} from './defaults.js';
+import {cleanAlert, purge} from './groupalerts.js';
 
 /** Base de datos efectiva (base + ediciones del usuario). */
 export let DB = null;
@@ -59,6 +60,8 @@ function normalize(s) {
   if (!st.vehicles.some(v => v.id === st.vehicleId)) st.vehicleId = st.vehicles[0].id;
   // S.vehicle = vehículo activo; no enumerable para que no se guarde duplicado
   Object.defineProperty(st, 'vehicle', {get() { return this.vehicles.find(v => v.id === this.vehicleId) || this.vehicles[0]; }, enumerable: false, configurable: true});
+  // avisos del grupo (js/groupalerts.js): de fuera o de copias viejas, se validan uno a uno; los caducados hace mucho se van
+  st.groupAlerts = purge((Array.isArray(st.groupAlerts) ? st.groupAlerts : []).map(a => cleanAlert(a)).filter(Boolean));
   st.edit = Object.assign({ferries: {}, borders: {}, places: {}, safety: {}, workshops: {}}, st.edit);
   st.live = Object.assign({fx: {}, fxHistory: [], osrm: {}, track: {}, lastUpdate: null}, st.live);
   // diario de viaje: siempre hay al menos uno, y uno activo
