@@ -1,7 +1,8 @@
 // Seguir una pista GPX (js/follow.js): simplificar, dónde caes, fuera de pista, al revés, lo que queda y los avisos.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {simplify, prepare, snap, followState, newNear, angle, OFF_M, OFF_M_COARSE} from '../js/follow.js';
+import {simplify, prepare, snap, followState, newNear, angle, offM, nearKm, FOLLOW_BY, OFF_M, OFF_M_COARSE} from '../js/follow.js';
+import {DRIVE_PRESETS} from '../js/drive.js';
 
 // pista recta hacia el este por el paralelo 40 (de -4.0 a -3.8: ≈ 17 km) con un punto a mitad y una gasolinera al lado
 const ly = {name: 'Pista', fine: true, lines: [[[-4, 40], [-3.9, 40], [-3.8, 40]]], pts: [{lat: 40.0005, lon: -3.9, name: 'Mitad'}, {lat: 41, lon: -3.9, name: 'Lejos'}]};
@@ -78,4 +79,20 @@ test('varias líneas: el salto entre ellas no cuenta ni como km ni como pista', 
 test('GPS impreciso: no dice fuera de pista si no se sabe', () => {
   assert.equal(followState(T, {lat: 40.002, lon: -3.95, heading: 90, acc: 300}).out, false);
   assert.equal(followState(T, {lat: 40.002, lon: -3.95, heading: 90, acc: 20}).out, true);
+});
+
+test('avisos según el vehículo: fuera de pista y margen antes de un punto', () => {
+  for (const g of Object.keys(DRIVE_PRESETS)) assert.ok(FOLLOW_BY[g], `margen de ${g}`);
+  assert.equal(offM('car'), OFF_M);
+  assert.equal(offM('bike'), 80, 'en bici, más cerca');
+  assert.equal(offM('awd'), 150, 'en pista, más holgura');
+  assert.equal(offM('truck', 300), 300, 'lo de Ajustes manda');
+  assert.equal(offM('raro'), OFF_M, 'grupo desconocido: el coche');
+  assert.equal(nearKm('truck', 0), 2, 'parado: el mínimo');
+  assert.equal(nearKm('truck', null), 2, 'sin GPS: el mínimo');
+  assert.equal(nearKm('truck', 120), 3, 'a 120 km/h, 90 s son 3 km');
+  assert.equal(nearKm('car', 30), 1, 'despacio, el mínimo');
+  assert.ok(Math.abs(nearKm('bike', 36) - 0.45) < 1e-9, 'en bici a 36 km/h, 45 s');
+  assert.equal(nearKm('moto', 120, 0.5), 0.5, 'lo de Ajustes manda, aunque vayas rápido');
+  assert.ok(nearKm('truck', 80) > nearKm('car', 80), 'el camión avisa antes que el coche');
 });
