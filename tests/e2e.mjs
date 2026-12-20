@@ -793,10 +793,11 @@ try {
     if (!/Siguientes pasos/.test(await card.textContent())) { await page.click('[data-act=phaseSet][data-p=antes]'); await page.waitForTimeout(200); }
     assert.match(await card.textContent(), /Siguientes pasos \(\d de 6 hechos\)/);
     assert.doesNotMatch(await card.textContent(), /Apunta cuándo caducan tus papeles/, 'la caducidad puesta en Papeles cuenta como hecha y sale de la lista');
-    await page.click('[data-act=stepGo][data-id=copia]');
-    await page.waitForFunction(() => location.hash === '#ajustes');
+    // «sin conexión» siempre está (no se marca); la copia puede estar ya hecha por pruebas anteriores
+    await page.click('[data-act=stepGo][data-id=ready]');
+    await page.waitForFunction(() => location.hash === '#enruta');
     await page.waitForTimeout(300);
-    assert.ok(await page.evaluate(() => { const r = document.getElementById('copia').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }), 'baja hasta Copia de seguridad');
+    assert.ok(await page.evaluate(() => { const r = document.getElementById('ready').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }), 'baja hasta «¿Listo para desconectar?»');
     await go('panel');
     await page.click('[data-act=phaseSet][data-p=viaje]');
     await page.waitForTimeout(200);
