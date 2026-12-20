@@ -12,7 +12,7 @@ import {cachedRoute, movePlace, nearestCountry, fuelPoints, ROAD_FACTOR} from '.
 import {parseGeo, flipLines, toGpx, TRACK_COLORS} from '../gpx.js';
 import {recording, linesKm, markMedia} from '../rec.js';
 import {LAYERS_EVENT, stopVoice} from '../markui.js';
-import {powerOpts, fewer, measurePaint, lowBattery} from '../power.js';
+import {POWER, powerOpts, fewer, measurePaint, lowBattery} from '../power.js';
 import {layerId} from '../migrate.js';
 import {fillPhotos, getPhoto} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
@@ -300,10 +300,10 @@ export async function after() {
   const [L, , [idx, rel]] = await Promise.all([loadMapLibs(), loadWorld(), quickIndexes(), loadPrices(routeCountries(scn()))]);
   if (!el.isConnected) return;
   if (!L) { el.innerHTML = String(html`<p class="muted" style="padding:12px">${t('map.none')}</p>`); return; }
-  const P = powerOpts();
+  const P = pw = powerOpts();
   const [mine, own, shade] = await Promise.all([idx ? savedMaps() : [], idx ? ownBaseLayer(L, idx) : null, P.relief ? reliefLayer(L, rel, RELIEF_LAYER) : null]);
   if (!el.isConnected) return; // se cambió de pantalla mientras se preparaba
-  if (map) { lastView = {c: map.getCenter(), z: map.getZoom()}; map.remove(); drawMe = null; } // repintado tras un cambio: el mismo encuadre
+  if (map) { lastView = {c: map.getCenter(), z: map.getZoom()}; stopPaint(); map.remove(); drawMe = null; } // repintado tras un cambio: el mismo encuadre
   recDraw = null;
   // en la página, un dedo la desplaza y dos mueven el mapa; a pantalla completa y en Navegar no hay página: un dedo basta
   const alone = full || nav, anim = P.anim;
@@ -367,7 +367,7 @@ export async function after() {
   new B({position: 'topleft'}).addTo(map);
   if (nav) gpsMark(L);
   // automático: si el mapa va a tirones, pasa a Ligero y se rehace (con el mismo encuadre)
-  measurePaint(() => { S.settings.powerSlow = true; save(); toast(t('power.slow')); drawMe = null; render(); });
+  stopPaint = measurePaint(() => { S.settings.powerSlow = true; save(); toast(t('power.slow')); drawMe = null; render(); });
 }
 
 /** Márgenes al encuadrar la ruta: que no quede debajo de los modos ni de la hoja (abajo en el móvil, a la derecha en pantalla ancha). */
@@ -409,11 +409,17 @@ function recGrow() {
   });
 }
 /** Con cada lectura del GPS: la velocidad y su línea (sin repintar la pantalla) y tu posición en el mapa. */
-let drawn = 0;
-const listenGps = () => startGps(f => {
-  paintGps(f);
-  if (drawMe && Date.now() - drawn >= powerOpts().gapMs) { drawn = Date.now(); drawMe(f); } // en Ligero, el mapa se mueve cada 3 s como mucho
-}, paintGps);
+const listenGps = () => startGps(f => { paintGps(f); drawGps(f); }, paintGps);
+/** Potencia con la que se hizo el mapa (js/power.js); cancela su medida de tirones; cuándo se movió por última vez y el movimiento que espera. */
+let pw = POWER.normal, stopPaint = () => {}, drawn = 0, drawLater = null;
+/** Tu posición en el mapa: en Ligero, cada pw.gapMs como mucho, y la última lectura al acabar la espera (no se queda atrás). */
+function drawGps(f) {
+  clearTimeout(drawLater);
+  if (!drawMe) return;
+  const wait = pw.gapMs - (performance.now() - drawn);
+  if (!pw.gapMs || wait <= 0) { drawn = performance.now(); return drawMe(f); }
+  drawLater = setTimeout(() => drawGps(f), wait);
+}
 
 /** Marcador del lugar de «Ver en el mapa»: se arrastra para corregir sus coordenadas, que se guardan al soltarlo. */
 function placeMarker(L, p) {
@@ -500,7 +506,7 @@ async function fillZones() {
 /** Quita el mapa y sale de pantalla completa al cambiar de pantalla. */
 export function leave() {
   stopDrive(); stopVoice(); // Navegar no sigue en otra pantalla (y la pantalla vuelve a apagarse sola); la nota de voz se guarda
-  map?.remove(); map = null; drawMe = null; sheetOpen = null; moving = null; lastView = null; keep = false; wasNav = false; rbOpen = false;
+  stopPaint(); clearTimeout(drawLater); map?.remove(); map = null; drawMe = null; sheetOpen = null; moving = null; lastView = null; keep = false; wasNav = false; rbOpen = false;
   document.body.classList.remove('mapfull-on');
 }
 

@@ -73,16 +73,21 @@ export function powerOpts(st = S.settings) {
   return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? {...o, anim: false} : o; // i18n: no (consulta CSS)
 }
 
-/** Mide durante ms milisegundos lo que tarda en pintar (solo en automático, sin medir ya, con la página a la vista) y llama a slow() si va a tirones. */
+/**
+ * Mide durante ms milisegundos lo que tarda en pintar (solo en automático, sin medir ya, con la página a la vista) y
+ * llama a slow() si va a tirones y sigue en automático. Devuelve con qué cancelarlo (al quitar el mapa o salir).
+ */
 export function measurePaint(slow, ms = 2000, st = S.settings) {
-  if (POWER_LEVELS.includes(st.power) || st.powerSlow || globalThis.xoPaintCheck === false || document.hidden || !globalThis.requestAnimationFrame) return;
+  const auto = () => !POWER_LEVELS.includes(st.power) && !st.powerSlow;
+  if (!auto() || globalThis.xoPaintCheck === false || document.hidden || !globalThis.requestAnimationFrame) return () => {};
   const gaps = [], end = performance.now() + ms;
-  let last = null;
+  let last = null, off = false;
   const step = now => {
-    if (document.hidden) return; // en otra app no pinta: no cuenta
+    if (off || document.hidden) return; // cancelado, o en otra app (no pinta): no cuenta
     if (last != null) gaps.push(now - last);
     last = now;
-    if (now < end) requestAnimationFrame(step); else if (slowFrames(gaps)) slow();
+    if (now < end) requestAnimationFrame(step); else if (slowFrames(gaps) && auto()) slow();
   };
   requestAnimationFrame(step);
+  return () => { off = true; };
 }

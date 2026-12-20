@@ -744,11 +744,12 @@ try {
     // en Automático, si el mapa va a tirones (fotogramas de 100 ms), pasa a Ligero y lo dice
     await go('ajustes'); await page.selectOption(sel, '');
     await go('mapa'); await page.waitForSelector('#lmap.leaflet-container');
-    await page.evaluate(async () => { let n = performance.now(); window.xoPaintCheck = true;
+    await page.evaluate(async () => { let n = performance.now(); window.xoPaintCheck = true; window.__raf = window.requestAnimationFrame;
       window.requestAnimationFrame = f => setTimeout(() => f(n += 100), 0); (await import('./js/events.js')).render(); });
     await page.waitForFunction(() => /Ligero/.test(document.getElementById('toast').textContent));
     assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.powerSlow), true);
     await page.waitForFunction(() => !document.querySelector('#lmap')?.classList.contains('leaflet-fade-anim'));
+    await page.evaluate(() => { window.requestAnimationFrame = window.__raf; window.xoPaintCheck = false; }); // lo de antes, para las pruebas siguientes
     // volver a Automático olvida los tirones medidos y no se sincroniza
     await go('ajustes'); await page.selectOption(sel, 'normal'); await page.selectOption(sel, '');
     await page.waitForFunction(async () => { const st = (await import('./js/model.js')).S.settings; return !('power' in st) && !st.powerSlow; });
