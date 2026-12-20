@@ -22,7 +22,7 @@ import {compass} from './meteo.js';
 import {DRIVE_ITEMS, driveItems, moveItem, awake, fix, startGps, startDrive, stopDrive, driving} from './drive.js';
 import {prepare, followState, newNear, OFF_M, NEAR_KM} from './follow.js';
 import {fuelPoints} from './geo.js';
-import {markItem, recFix, recFlush, recNeedsGps} from './markui.js';
+import {markItem, recFix, recFlush, recNeedsGps, stopVoice} from './markui.js';
 import {odoNew, odoStep, odoAdjust, odoReset, chronoMs, chronoToggle, chronoReset, clock, toward} from './odo.js';
 
 /** Una lectura del GPS vale para «dónde estás» durante estos minutos. */
@@ -370,7 +370,7 @@ on('click', 'driveOn', () => { // un solo pintado: el del cambio de pantalla o, 
 /** Guarda el parcial si ha sumado desde el último guardado (al salir o al irse a otra app). */
 const odoFlush = () => { if (odoDirty) { odoDirty = false; odoSaved = Date.now(); save(); } };
 globalThis.document?.addEventListener?.('visibilitychange', () => { if (document.visibilityState === 'hidden') odoFlush(); });
-on('click', 'driveOff', () => { odoFlush(); recFlush(); stopDrive(); render(); });
+on('click', 'driveOff', () => { odoFlush(); recFlush(); stopVoice(); stopDrive(); render(); });
 /** Cambia el parcial o el crono y lo guarda. */
 const odoSet = fn => { S.settings.odo = fn(odo()); return commit(); };
 on('click', 'odoAdj', el => odoSet(o => odoAdjust(o, +el.dataset.d)));

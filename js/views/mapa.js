@@ -11,7 +11,7 @@ import {compute, fuelEur} from '../calc.js';
 import {cachedRoute, movePlace, nearestCountry, fuelPoints, ROAD_FACTOR} from '../geo.js';
 import {parseGeo, flipLines, toGpx, TRACK_COLORS} from '../gpx.js';
 import {recording, linesKm, markMedia} from '../rec.js';
-import {LAYERS_EVENT} from '../markui.js';
+import {LAYERS_EVENT, stopVoice} from '../markui.js';
 import {layerId} from '../migrate.js';
 import {fillPhotos, getPhoto} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
@@ -235,7 +235,7 @@ function buildLayers(L) {
 
 /** Lo de un punto marcado en Navegar: su foto, su nota de voz y quitarlo. */
 const markExtra = (p, i, k) => p.at ? `${p.photo ? `<br><img class="mark-ph" data-ph="${esc(p.photo)}" alt="">` : ''}${p.audio ? `<br><audio controls data-au="${esc(p.audio)}"></audio>` : ''}`
-  + `<br><button class="sm" data-act="markDel" data-i="${i}" data-k="${k}">${esc(t('mark.del'))}</button>` : '';
+  + `<br><button class="sm" data-act="markDel" data-i="${i}" data-k="${k}" data-at="${+p.at}">${esc(t('mark.del'))}</button>` : '';
 /** La pista que se graba: lo necesario para alargar su última línea con cada lectura sin rehacer el mapa. */
 let recDraw = null;
 /** Pone su nota de voz en cada <audio data-au> de root (solo si lo guardado es audio). */
@@ -468,7 +468,7 @@ async function fillZones() {
 
 /** Quita el mapa y sale de pantalla completa al cambiar de pantalla. */
 export function leave() {
-  stopDrive(); // Navegar no sigue en otra pantalla (y la pantalla vuelve a apagarse sola)
+  stopDrive(); stopVoice(); // Navegar no sigue en otra pantalla (y la pantalla vuelve a apagarse sola); la nota de voz se guarda
   map?.remove(); map = null; drawMe = null; sheetOpen = null; moving = null; lastView = null; keep = false; wasNav = false;
   document.body.classList.remove('mapfull-on');
 }
@@ -492,8 +492,9 @@ on('change', 'gpxImport', async el => {
 on('click', 'layerDel', async el => { const [ly] = S.layers.splice(+el.dataset.i, 1); if (!ly) return; await dropPhotos(markMedia([ly])); return commit(); });
 on('click', 'layerGpx', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return;
   download(`${slug(ly.name) || 'pista'}.gpx`, toGpx(ly.name, ly.lines, ly.pts.map(p => ({lat: p.lat, lon: p.lon, name: p.name || ly.name}))), 'application/gpx+xml'); });
-on('click', 'markDel', async el => { const ly = S.layers[+el.dataset.i], p = ly?.pts[+el.dataset.k]; if (!p) return;
-  ly.pts.splice(+el.dataset.k, 1); await dropPhotos(markMedia([{pts: [p]}])); map?.closePopup(); return commit(); });
+on('click', 'markDel', async el => { // el punto por su hora (no solo su posición en la lista, que cambia al quitar otro)
+  const ly = S.layers[+el.dataset.i], k = ly?.pts.findIndex(p => p.at === +el.dataset.at) ?? -1, p = ly?.pts[k]; if (!p) return;
+  ly.pts.splice(k, 1); await dropPhotos(markMedia([{pts: [p]}])); map?.closePopup(); drawMe = null; return commit(); }); // el mapa se rehace sin él
 on('click', 'layerHide', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return; ly.hide = !ly.hide; return commit(); });
 // grabando no se le da la vuelta: lo siguiente se uniría al principio
 on('click', 'layerFlip', el => { const ly = S.layers[+el.dataset.i]; if (!ly || ly.recOn) return; ly.lines = flipLines(ly.lines); ly.pts = [...ly.pts].reverse(); toast(t('map.trk.flipped')); return commit(); });

@@ -73,7 +73,7 @@ on('click', 'markHere', async () => {
   if (!f) return toast(t('mark.noGps'));
   let ly = recording(S.layers) || marksLayer();
   if (!ly) { ly = newLayer(t('mark.layer'), {marks: true}); S.layers.push(ly); }
-  const at = Date.now(), p = {lat: +(+f.lat).toFixed(5), lon: +(+f.lon).toFixed(5), name: `${MARK_ICONS[0]} ${fdate(at, 'time')}`, icon: MARK_ICONS[0], at};
+  const at = Date.now(), p = {id: 'pt_' + uid(), lat: +(+f.lat).toFixed(5), lon: +(+f.lon).toFixed(5), name: `${MARK_ICONS[0]} ${fdate(at, 'time')}`, icon: MARK_ICONS[0], at};
   ly.pts.push(p); last = {ly, p}; changed();
   navigator.vibrate?.(80);
   toast(t('mark.saved', {name: ly.name}));
@@ -84,7 +84,7 @@ on('click', 'markIcon', el => {
   L.p.name = `${el.dataset.i} ${fdate(L.p.at, 'time')}`; L.p.icon = el.dataset.i; changed();
   return commit();
 });
-on('click', 'markDone', () => { last = null; render(); });
+on('click', 'markDone', () => { stopVoice(); last = null; render(); });
 on('change', 'markPhoto', async el => {
   const L = lastPt(), f = el.files[0]; if (!L || !f) return;
   try {
@@ -100,12 +100,17 @@ on('change', 'markPhoto', async el => {
 /** Segundos de una nota de voz como mucho (más, al volante, no hace falta y ocupa). */
 export const VOICE_S = 60;
 const canVoice = () => typeof MediaRecorder !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
-let voice = null;
+let voice = null, asking = false;
+/** Para la nota de voz que se graba (al cerrar el punto o salir de Navegar se guarda igual). */
+export const stopVoice = () => { if (voice?.state === 'recording') voice.stop(); };
+/** ¿Sigue el punto en su capa? (aunque se haya cerrado su panel). */
+const alive = L => S.layers.includes(L.ly) && L.ly.pts.includes(L.p);
 on('click', 'markVoice', async () => {
-  if (voice) { voice.stop(); return; }
-  const L = lastPt(); if (!L) return;
+  if (voice) return stopVoice();
+  const L = lastPt(); if (!L || asking) return; // el permiso del micrófono aún sin contestar: un solo intento
   let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch { return toast(t('mark.voice.no')); }
+  asking = true;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch { return toast(t('mark.voice.no')); } finally { asking = false; }
   const rec = new MediaRecorder(stream), parts = [];
   voice = rec;
   const stopAll = setTimeout(() => rec.state !== 'inactive' && rec.stop(), VOICE_S * 1000);
@@ -113,7 +118,7 @@ on('click', 'markVoice', async () => {
   rec.onstop = async () => {
     clearTimeout(stopAll); stream.getTracks().forEach(x => x.stop()); voice = null;
     const b = new Blob(parts, {type: rec.mimeType || 'audio/webm'}); // i18n: no (tipo)
-    if (b.size && lastPt() === L) {
+    if (b.size && alive(L)) {
       const id = MARK_PREFIX + uid();
       try { await putPhoto(id, b); if (L.p.audio?.startsWith(MARK_PREFIX)) await dropPhotos([L.p.audio]); L.p.audio = id; } catch { toast(t('mark.voice.no')); }
     }

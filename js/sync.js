@@ -61,7 +61,9 @@ function localLayers(mine, merged) {
     // cada foto a un solo punto (el primero con esa hora): uno repetido no comparte la de aquí y no la borra al quitarlo
     const pts = Array.isArray(l.pts) ? l.pts.map(p => { const q = media.get(p?.at); if (!q) return p; media.delete(p.at);
       return {...p, ...q.photo && {photo: q.photo}, ...q.audio && {audio: q.audio}}; }) : l.pts;
-    return {...l, pts, ...m.recOn && {recOn: true, last: m.last}};
+    if (!m.recOn) return {...l, pts};
+    const {follow: _f, ...x} = l; // la que se graba sigue aquí como está (ni invertida ni seguida desde otro móvil)
+    return {...x, pts, lines: m.lines, recOn: true, last: m.last};
   });
 }
 

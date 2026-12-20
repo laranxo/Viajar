@@ -8,6 +8,7 @@ import {uid, today} from './util.js';
 import {t} from './i18n.js';
 import {photoItems, delPhoto, photoKey, DAY_PREFIX} from './photos.js';
 import {SENT} from './sync.js';
+import {MARK_PREFIX} from './rec.js';
 
 const REG = 'profiles';
 /** Lo que había antes de restaurar la última copia («Deshacer»); es de cada perfil. */
@@ -126,7 +127,7 @@ export async function dropPhotos(ids) {
  * falló. Solo las fotos de días (DAY_PREFIX): las de tickets y papeles se guardan antes de su apunte. Al abrir la app.
  */
 export async function prunePhotos(current) {
-  const stored = await store.keys(photoKey(DAY_PREFIX));
+  const stored = [...await store.keys(photoKey(DAY_PREFIX)), ...await store.keys(photoKey(MARK_PREFIX))]; // fotos de días y de puntos marcados
   if (!stored.length) return 0;
   const others = profiles().list.filter(p => p.id !== R.active);
   const states = [current, (await store.get(PREV))?.state, ...await Promise.all(others.flatMap(p => [store.get(stash('state', p.id)), store.get(stash(PREV, p.id)).then(x => x?.state)]))];
