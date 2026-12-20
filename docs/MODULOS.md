@@ -63,6 +63,9 @@ aquí** en su grupo.
 | `js/odo.js` | Cuentakilómetros parcial con − y +, cronómetro y brújula hacia el siguiente punto del modo conducción (fase 4 de Navegar; sin conexión). |
 | `js/power.js` | Potencia del móvil para el mapa: Ligero, Normal o Completo (automático por núcleos, memoria, ahorro de datos, batería y tirones al pintar; se puede forzar en Ajustes). |
 | `js/rec.js` | Grabar el recorrido en Navegar (puntos del GPS sin saltos ni ruido, líneas nuevas tras un hueco) y las fotos y notas de voz de los puntos marcados. Sin DOM. |
+| `js/voice.js` | Voz del móvil (Web Speech) para los avisos por voz de Navegar y leer en voz alta: parte los textos largos en frases, quita emojis, elige la voz del idioma y no repite un aviso (`key`). |
+| `js/groupalerts.js` | Avisos del grupo (idea de Yandex Maps): tipos con su caducidad, validación de lo recibido, enlace `#avisos=` en base64, mensaje que se entiende sin la app y cercanos a un punto. Sin DOM. |
+| `js/groupui.js` | Pantallas de los avisos del grupo: crear uno en un punto, lista en Mapa › Sitios con enviar y pegar, capa y fichas del mapa, dato de Navegar y aviso al acercarte (con voz si está puesta). |
 | `js/markui.js` | Navegar: 📍 marcar un punto con un toque (luego icono, foto y nota de voz) y ⏺ grabar el recorrido como una pista más de Mapas y pistas. |
 | `js/roadbook.js` | Roadbook: la ruta o la pista que sigues como casillas (km totales y parciales, icono, nombre) y cuál viene. Sin DOM. |
 | `js/roadbookui.js` | Roadbook en pantalla: las siguientes casillas en Navegar y la lista entera en Mapa › 📋 Roadbook (para imprimir). |

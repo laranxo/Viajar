@@ -740,6 +740,72 @@ try {
     await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); await save(); }, before);
   } catch (e) { e.message = `paso ${S}: ${e.message}`; throw e; } }); // i18n: no
 
+  await ok('avisos del grupo: crear y mandar uno, recibirlo por enlace o pegado, verlo en el mapa y en Navegar, que lo dice por voz', async () => { let S = 0; try {
+    // GPS de pega quieto en Marrakech, la hoja de compartir y la voz del móvil de pega (guardan lo que reciben)
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+        watchPosition: ok => { clearInterval(globalThis.__gaT); globalThis.__gaT = setInterval(() => ok({timestamp: Date.now(), coords: {latitude: 31.6295, longitude: -7.9811, speed: 0, heading: null, altitude: 450, accuracy: 5}}), 300); return 7; },
+        clearWatch: () => clearInterval(globalThis.__gaT),
+        getCurrentPosition: ok => ok({timestamp: Date.now(), coords: {latitude: 31.6295, longitude: -7.9811, accuracy: 5}})}}); // i18n: no
+      globalThis.__shared = []; navigator.share = async d => { globalThis.__shared.push(d.text); };
+      globalThis.__said = []; globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+      Object.defineProperty(window, 'speechSynthesis', {configurable: true, value: {speak: u => globalThis.__said.push(u.text), cancel: () => {}, resume: () => {}, getVoices: () => []}});
+    });
+    const alerts = () => page.evaluate(async () => structuredClone((await import('./js/model.js')).S.groupAlerts));
+    const reset = () => page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.groupAlerts = []; S.settings.voice = false; await save(); });
+    await reset();
+    // crear: «Avisar donde estoy» en Mapa › Sitios, elegir «Cola larga» (propone 1 día), nota, Guardar y enviar
+    S = 1; await go('mapa'); await page.click('[data-act=gaHere]'); await page.waitForSelector('#helpPanel .ga-kinds');
+    S = 2; await page.click('#helpPanel [data-gk=queue]');
+    assert.equal(await page.inputValue('#ga_days'), '1');
+    await page.fill('#ga_note', 'Una hora <b>de espera</b>');
+    S = 3; await page.click('#helpPanel [data-gsave=send]'); await page.waitForSelector('#helpPanel', {state: 'detached'});
+    const msg = await page.evaluate(() => globalThis.__shared[0]);
+    assert.match(msg, /⏳ Cola larga · .+\n«Una hora <b>de espera<\/b>»\nhttps:\/\/www\.openstreetmap\.org\/\?mlat=31\.6295&mlon=-7\.9811/);
+    assert.match(msg, /#avisos=[A-Za-z0-9_-]+$/);
+    let A = await alerts();
+    assert.equal(A.length, 1); assert.equal(A[0].kind, 'queue');
+    S = 4; await page.waitForSelector('.ga-list li');
+    assert.match(await page.textContent('.ga-list'), /Cola larga · Una hora <b>de espera<\/b>/, 'la nota, como texto');
+    assert.equal(await page.$('.ga-list b b'), null, 'sin HTML de la nota');
+    // recibir por enlace: lo quito y abro el enlace del mensaje
+    await reset();
+    S = 5; await page.evaluate(m => { location.hash = m.slice(m.indexOf('#avisos=')); }, msg);
+    await page.waitForFunction(() => location.hash === '#mapa');
+    assert.match(await page.textContent('#toast'), /1 aviso nuevo del grupo/);
+    assert.deepEqual((await alerts()).map(x => x.id), [A[0].id]);
+    // otra vez el mismo: no se repite
+    S = 6; await page.click('[data-act=gaPaste]'); await page.fill('#ga_in', 'Mira esto:\n' + msg); await page.click('#helpPanel [data-gin]');
+    assert.match(await page.textContent('#toast'), /Ya tenías esos avisos/);
+    assert.equal((await alerts()).length, 1);
+    // pegado algo que no es: lo dice y no cierra
+    await page.click('[data-act=gaPaste]'); await page.fill('#ga_in', 'hola'); await page.click('#helpPanel [data-gin]');
+    assert.match(await page.textContent('#toast'), /No hay avisos en ese texto/);
+    await page.click('#helpPanel [data-help=close]');
+    // en el mapa: su icono y su ficha, con «Ya no está»
+    S = 7; await page.waitForSelector('.leaflet-container .ga-ic');
+    await page.locator('.leaflet-container .ga-ic').first().dispatchEvent('click');
+    await page.waitForSelector('.leaflet-popup [data-act=gaDel]');
+    assert.match(await page.textContent('.leaflet-popup'), /Cola larga[\s\S]*Una hora <b>de espera<\/b>/);
+    // Navegar con voz: el dato «Avisos del grupo» lo lista y, a menos de 2 km, vibra, lo escribe y lo dice
+    S = 8; await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.voice = true; await save(); });
+    await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('#drv-ga');
+    S = 9; await page.waitForFunction(() => globalThis.__said.some(x => x === 'Aviso del grupo: Cola larga a 50 metros (Una hora <b>de espera</b>)'), null, {timeout: 8000});
+    assert.match(await page.textContent('#drv-ga'), /0 km.+Cola larga · Una hora <b>de espera<\/b>/);
+    const n = await page.evaluate(() => globalThis.__said.length); await page.waitForTimeout(900);
+    assert.equal(await page.evaluate(() => globalThis.__said.filter(x => x.startsWith('Aviso del grupo')).length), 1, 'una vez');
+    assert.ok(n >= 1);
+    // 🔊 arriba lo apaga; en Ajustes, la casilla
+    S = 10; await page.click('[data-act=driveVoice]'); await page.waitForFunction(async () => !(await import('./js/model.js')).S.settings.voice);
+    await page.click('[data-act=driveOff]');
+    S = 11; await go('ajustes'); await page.check('[data-ch=voiceSet]');
+    await page.waitForFunction(() => globalThis.__said.includes('Avisos por voz activados.'));
+    // quitar desde la lista
+    S = 12; await go('mapa'); await page.click('.ga-list [data-act=gaDel]');
+    await page.waitForFunction(async () => !(await import('./js/model.js')).S.groupAlerts.length);
+    await reset();
+  } catch (e) { e.message = `paso ${S}: ${e.message}`; throw e; } }); // i18n: no
+
   await ok('roadbook: Mapa › 📋 Roadbook lista la ruta en casillas (km, parcial, icono) y en Navegar enseña la siguiente', async () => {
     await go('mapa');
     await page.click('.mapmodes [data-act=mapRoadbook]');

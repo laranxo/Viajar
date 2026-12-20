@@ -9,7 +9,7 @@
  * Datos del modo conducción, en su orden de serie: id → si se ve de serie. Los recomendados (llegar con luz, litros,
  * frontera, puerto, velocidad, límites y emergencias) más la siguiente parada y los avisos de la ruta, que ya estaban.
  */
-export const DRIVE_ITEMS = {next: true, mark: true, track: true, trip: true, light: true, fuel: true, border: true, climb: true, speed: true, limits: true, alerts: true, sos: true,
+export const DRIVE_ITEMS = {next: true, mark: true, track: true, trip: true, light: true, fuel: true, border: true, climb: true, speed: true, limits: true, alerts: true, group: true, sos: true,
   compass: false, roadbook: false, sleep: false, water: false, time: false, share: false};
 
 /**

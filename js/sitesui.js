@@ -12,6 +12,7 @@ import {nearestCountry} from './geo.js';
 import {t} from './i18n.js';
 import {envelope} from './convoy.js';
 import {openNote, noteUrl} from './osmnote.js';
+import {gaLink, gaAtSite} from './groupui.js';
 
 /** Sitios guardados ({key, date, items}) o null. */
 export const savedSites = () => S.live.osmSites || null;
@@ -118,7 +119,7 @@ export function sitePopup(s) {
     `<br><a href="${geoUrl(s)}">${esc(t('map.openApp'))}</a> · <a href="#" data-act="siteClosed" data-id="${esc(s.id)}">${esc(t('site.markClosedShort'))}</a>` +
     ` · <a href="#" data-act="siteFav" data-id="${esc(s.id)}">${esc(isFav(s.id) ? '★ ' + t('fav.remove') : '☆ ' + t('fav.add'))}</a>` +
     (isIo(s) ? '' : ` · <a href="#" data-act="siteNote" data-id="${esc(s.id)}">⚑ ${esc(t('osmn.short'))}</a>`) +
-    `<br>${addButton({lat: s.lat, lon: s.lon, name: siteName(s), country: ''})}` +
+    gaAtSite(s) + `<br>${addButton({lat: s.lat, lon: s.lon, name: siteName(s), country: ''})} ${gaLink({lat: s.lat, lon: s.lon, name: `${c.icon} ${siteName(s)}`})}` +
     (s.desc ? `<br><span class="small">${esc(s.desc)}</span>` : '') +
     (isIo(s) ? `<br><span class="small">${esc(t('io.source'))}</span>`
       : `<br><span class="small"><a href="${esc(siteUrl(s))}" target="_blank" rel="noopener">OpenStreetMap</a> (${esc(savedSites()?.date || '')}, ${esc(t('u.reliability', {r: rel(SITES_SOURCE.reliability)}))})</span>`); // i18n: no (marca)
