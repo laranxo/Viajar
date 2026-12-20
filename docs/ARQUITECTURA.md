@@ -235,6 +235,7 @@ en línea enseña y comprueba con «Probar conexiones ahora».
 | AWS Terrain Tiles; respaldo Open-Meteo (Copernicus DEM) | Perfil de altura de cada tramo | `elevnet.js`, `relief.js` |
 | Open-Meteo | Previsión, viento, rachas, tormentas y polvo | `meteo.js`, `weathernet.js` |
 | NWS, Environment Canada, NIFC | Avisos oficiales e incendios en EE. UU. y Canadá | `alerts.js` |
+| `seguridad.json` en Hugging Face (MAEC, GOV.UK, travel.state.gov y embajadas de EE. UU.) | Cambios recientes en las fichas de seguridad de los países del viaje | `safety.js`, `weathernet.js` |
 | Hugging Face (`Laranxo/viajar-mapas`, `Laranxo/viajar-relieve`) | Mapa propio y relieve en PMTiles, por rangos o descargados | `basemap.js` |
 | Discourse (overlanders.discourse.group) | Foro de la comunidad | `forum.js`, `views/foro.js` |
 | GoatCounter | Contador anónimo de usuarios (un aviso por día, semana y mes; se apaga en Ajustes › Privacidad) | `stats.js` |
@@ -307,6 +308,7 @@ cada PR y en cada push a `main`.
 | `clima.yml` | A mano o al cambiar `tools/clima.py` o `tools/estaciones.py` | Descarga las normales de NASA POWER en `tools/clima_power.json` |
 | `mapa-ligero.yml` | A mano o al cambiar `tools/mapa_ligero_osm.py` | Saca de OpenStreetMap (Overpass) el mapa ligero de los países sin carreteras en Natural Earth (Andorra) y lo sube a `data/offline/` en la misma rama |
 | `incendios.yml` | Cada 3 horas y a mano | Incendios de los últimos 7 días de EFFIS (Copernicus, sin CORS) en `incendios.json` del dataset de Hugging Face `Laranxo/viajar-avisos` (secreto `HF_TOKEN`) |
+| `seguridad.yml` | Cada 6 horas y a mano | Cambios en las fichas de seguridad del MAEC, GOV.UK (OGL v3.0) y EE. UU. (dominio público) en `seguridad.json` del dataset `Laranxo/viajar-avisos`; si cambia una ficha del MAEC, abre una incidencia para revisar su resumen |
 | `gasolineras.yml` | Cada día, a mano y de prueba en los PR | Precio de cada gasolinera de España, Francia e Italia (datos abiertos oficiales, sin CORS) en `gasolineras/XX.json` del dataset de Hugging Face `Laranxo/viajar-avisos` (secreto `HF_TOKEN`) |
 
 GitHub Pages publica la rama `main` tal cual (no hay paso de compilación).

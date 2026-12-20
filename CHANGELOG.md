@@ -14,6 +14,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Escenarios: «Activar» y ✕ van justo debajo del nombre de cada escenario, y el activo pone «Activo» en vez de un botón que no hacía nada. (PR 161)
 - Gastos: la previsión final y la desviación salen cuando hay 3 días con algún gasto apuntado; antes, sin apuntar nada, ya decía «desviación −1062 €». (PR 161)
 
+## 2.229.0 · 2026-12-20
+- 🛡 «Cambios en la seguridad», en En ruta y en el Panel: avisa cuando cambian las recomendaciones de viaje oficiales de los países de tu viaje (MAEC, Reino Unido y EE. UU.), con enlace a la ficha y «Visto» para quitarlo. Se revisan solas cada 6 horas. (PR 160)
+- La de EE. UU. se puede apagar en Ajustes › Servicios en línea. (PR 160)
+- Página pública con los avisos recientes de todos los países, para consultarla sin la app: laranxo.github.io/Viajar/avisos/. (PR 160)
+
 ## 2.228.0 · 2026-12-20
 - 🇦🇱 Albania, en Seguridad: aviso de las manifestaciones en Tirana con actos vandálicos que cortan avenidas principales (MAEC); evita las concentraciones de gente. (PR 159)
 
