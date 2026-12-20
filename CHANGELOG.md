@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.274.0 · 2026-12-20
+- 🚲 En bici y a pie, «Comprobar la ruta» dice cuántos km de cada tramo van por asfalto, tierra o sendero y la dificultad más alta (escala SAC de senderismo, T1 a T6), con datos de OpenStreetMap. (PR 195)
+- 🛒 Nueva categoría de sitios «Tienda de comida» (supermercados y tiendas de barrio), encendida de serie en bici y a pie. (PR 195)
+- ↗ Las etapas dicen cuántos metros se sube cada día. (PR 195)
+
 ## 2.273.0 · 2026-12-20
 - 🥾 Nuevo tipo «A pie» en Vehículo y en el primer uso: la ruta va por caminos, senderos y calles peatonales; sin combustible, peajes, viñetas ni medidas del vehículo; unos 20 km al día de serie (a 4 km/h de media). (PR 194)
 - A pie, el relieve suma una hora por cada 600 m de subida (regla de Naismith) y solo avisa de la altitud; el ferri se calcula como billete de pasajero. (PR 194)
