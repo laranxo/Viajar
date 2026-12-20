@@ -9,10 +9,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.245.0 · 2026-12-20
-- ⚡ Potencia del mapa (Ajustes › Idioma y apariencia): Ligero, Normal o Completo. En Automático (de serie) la app lo elige con el móvil: memoria, núcleos, ahorro de datos, batería y, sobre todo en iPhone, si el mapa va a tirones al abrirlo (entonces pasa a Ligero y lo dice). (PR N)
-- Ligero quita el relieve sombreado y las animaciones, pinta como mucho 150 sitios a la vez (más tus ★) y en Navegar mueve el mapa cada 3 s; Completo dibuja las líneas con más detalle. (PR N)
-- En Navegar, con poca batería fuera del cargador, el mapa va en Ligero y te recuerda que 🗺️ (solo los datos) gasta mucho menos. (PR N)
-- Navegar gasta menos por dentro: el roadbook de la pista no se rehace con cada lectura del GPS, la brújula no vuelve a buscar dónde vas en la pista, las fotos del diario solo leen el principio del archivo para el EXIF y el parcial y la grabación se guardan juntos cada 20 s. (PR N)
+- ⚡ Potencia del mapa (Ajustes › Idioma y apariencia): Ligero, Normal o Completo. En Automático (de serie) la app lo elige con el móvil: memoria, núcleos, ahorro de datos, batería y, sobre todo en iPhone, si el mapa va a tirones al abrirlo (entonces pasa a Ligero y lo dice). (PR 175)
+- Ligero quita el relieve sombreado y las animaciones, pinta como mucho 150 sitios a la vez (más tus ★) y en Navegar mueve el mapa cada 3 s; Completo dibuja las líneas con más detalle. (PR 175)
+- En Navegar, con poca batería fuera del cargador, el mapa va en Ligero y te recuerda que 🗺️ (solo los datos) gasta mucho menos. (PR 175)
+- Navegar gasta menos por dentro: el roadbook de la pista no se rehace con cada lectura del GPS, la brújula no vuelve a buscar dónde vas en la pista, las fotos del diario solo leen el principio del archivo para el EXIF y el parcial y la grabación se guardan juntos cada 20 s. (PR 175)
 
 ## 2.244.0 · 2026-12-20
 - 📷 Fotos del Diario en su sitio (fase 7 de Navegar): al añadir una foto en Hoy, si trae el GPS de la cámara sale en Mapa, en la capa del recorrido real; si no lo trae (iPhone y el selector de fotos de Android suelen quitarlo), se coloca por su hora en lo que grabaste con ⏺. (PR 173)
