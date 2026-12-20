@@ -89,6 +89,8 @@ const go = async hash => { await page.goto(URL0 + '#' + hash); await page.waitFo
 await page.addInitScript(() => { if (window === top && location.protocol === 'http:') new MutationObserver(() => {
   if (sessionStorage.e2eFolds !== 'no') document.querySelectorAll('main .fold-h:not(.fold-open) > .fold-b').forEach(b => b.click());
 }).observe(document, {childList: true, subtree: true}); });
+// sin medir los tirones del mapa (js/power.js): en el servidor de pruebas pinta a ratos lento y lo pasaría a Ligero
+await page.addInitScript(() => { window.xoPaintCheck = false; });
 const keepOpen = on => page.evaluate(on => { sessionStorage.e2eFolds = on ? '' : 'no'; }, on);
 // ONLY=texto npm run e2e corre solo las pruebas cuyo nombre lo contiene (para repetir las que fallan)
 // Por si una prueba deja a la página principal sin la ventana que guarda (js/onewin.js): al acabar, la recupera.
@@ -725,6 +727,32 @@ try {
     await page.click('[data-act=driveOff]');
     await go('ajustes'); await page.click('[data-act=driveReset]');
     await page.waitForFunction(() => !document.querySelector('[data-ch=driveItem][data-id=roadbook]')?.checked);
+  });
+
+  await ok('potencia del mapa: Ajustes elige Ligero (sin animaciones ni relieve) o Completo, y Automático dice el nivel de ahora', async () => {
+    await go('ajustes');
+    const sel = '[data-ch=power]'; // i18n: no
+    assert.match(await page.textContent(`${sel} option[value=""]`), /Automático \(ahora: (Ligero|Normal|Completo)\)/);
+    await page.selectOption(sel, 'lite');
+    await page.waitForFunction(async () => (await import('./js/model.js')).S.settings.power === 'lite');
+    await go('mapa'); await page.waitForSelector('#lmap.leaflet-container');
+    assert.equal(await page.$eval('#lmap', e => e.classList.contains('leaflet-fade-anim')), false, 'Ligero: sin animaciones');
+    assert.equal(await page.evaluate(async () => (await import('./js/power.js')).powerOpts().relief), false);
+    await go('ajustes'); await page.selectOption(sel, 'full');
+    await go('mapa'); await page.waitForSelector('#lmap.leaflet-container');
+    assert.equal(await page.$eval('#lmap', e => e.classList.contains('leaflet-fade-anim')), true, 'Completo: con animaciones');
+    // en Automático, si el mapa va a tirones (fotogramas de 100 ms), pasa a Ligero y lo dice
+    await go('ajustes'); await page.selectOption(sel, '');
+    await go('mapa'); await page.waitForSelector('#lmap.leaflet-container');
+    await page.evaluate(async () => { let n = performance.now(); window.xoPaintCheck = true; window.__raf = window.requestAnimationFrame;
+      window.requestAnimationFrame = f => setTimeout(() => f(n += 100), 0); (await import('./js/events.js')).render(); });
+    await page.waitForFunction(() => /Ligero/.test(document.getElementById('toast').textContent));
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.powerSlow), true);
+    await page.waitForFunction(() => !document.querySelector('#lmap')?.classList.contains('leaflet-fade-anim'));
+    await page.evaluate(() => { window.requestAnimationFrame = window.__raf; window.xoPaintCheck = false; }); // lo de antes, para las pruebas siguientes
+    // volver a Automático olvida los tirones medidos y no se sincroniza
+    await go('ajustes'); await page.selectOption(sel, 'normal'); await page.selectOption(sel, '');
+    await page.waitForFunction(async () => { const st = (await import('./js/model.js')).S.settings; return !('power' in st) && !st.powerSlow; });
   });
 
   await ok('fotos del día en el mapa: por el GPS de la foto o, sin él, por la hora en lo grabado (fase 7)', async () => {

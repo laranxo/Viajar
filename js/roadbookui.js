@@ -15,15 +15,17 @@ export const RB_FUEL_KM = 2;
 const RB_SHOW = 3;
 
 /** La pista que sigues (como en Navegar), o null. */
-const followedLayer = () => S.layers.find(l => l.follow && !l.hide && l.lines?.length) || null;
+/** La pista que sigues en Navegar (🧭 Seguir), si se ve y tiene línea. */
+export const followed = () => S.layers.find(l => l.follow && !l.hide && l.lines?.length) || null;
 /** Casillas: de la pista que sigues (T ya preparada, si la hay) o de las paradas de la ruta (legs). */
 export function rbRows(legs, T = null) {
-  const ly = T ? null : followedLayer();
+  const ly = T ? null : followed();
   if (T || ly) return trackRows(T || prepare(ly, fuelPoints()));
   return routeRows(legs, l => pointsAlongLeg(l, fuelPoints(), RB_FUEL_KM));
 }
 
-const km = v => `${fmt(v, v < 10 ? 1 : 0)} km`; // i18n: no (unidad)
+/** Km con un decimal por debajo de 10 (como en un roadbook). */
+export const km = v => `${fmt(v, v < 10 ? 1 : 0)} km`; // i18n: no (unidad)
 /** Una casilla: km totales, km desde la anterior, icono, nombre y el terreno que sigue. */
 const row = (r, cls = '') => html`<tr class="${cls}"><td class="num">${fmt(r.km, 1)}</td><td class="num">${r.d ? '+' + fmt(r.d, 1) : ''}</td>
   <td class="ic">${r.icon}</td><td>${r.name || t('u.unnamed')}${r.terrain && r.terrain !== 'convencional' ? html` <small class="muted">→ ${TERRAINS[r.terrain]}</small>` : ''}</td></tr>`;

@@ -89,13 +89,19 @@ export const photoItems = st => [...(st.expenses || []), ...(st.docs || []).map(
 /** Tipos de imagen que se muestran o se meten en el libro: una copia manipulada podría traer otro tipo en su data URL. */
 export const isImage = b => /^image\/(jpeg|png|webp)$/.test(b?.type || '');
 let urls = [];
-/** Pone su foto en cada <img data-ph="id"> de root (miniaturas de Hoy, Libro del viaje) y libera las de la vez anterior. */
+/**
+ * Pone su foto en cada <img data-ph="id"> de root (miniaturas de Hoy, Libro del viaje, puntos del mapa) y su nota de voz
+ * en cada <audio data-au="id">, solo si lo guardado es de ese tipo; libera las de la vez anterior.
+ */
 export async function fillPhotos(root = document) {
   urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
-  await Promise.all([...root.querySelectorAll('img[data-ph]')].map(async img => { // i18n: no (selector)
-    const b = await getPhoto(img.dataset.ph).catch(() => null);
-    if (!isImage(b) || !img.isConnected) return img.classList.add('ph-none');
-    const u = URL.createObjectURL(b); urls.push(u); img.src = u;
+  const put = (el, b) => { const u = URL.createObjectURL(b); urls.push(u); el.src = u; };
+  await Promise.all([...root.querySelectorAll('img[data-ph],audio[data-au]')].map(async el => { // i18n: no (selector)
+    const img = el.tagName === 'IMG', b = await getPhoto(img ? el.dataset.ph : el.dataset.au).catch(() => null);
+    if (!el.isConnected) return;
+    if (!img) return /^audio\//.test(b?.type || '') && put(el, b);
+    if (!isImage(b)) return el.classList.add('ph-none');
+    put(el, b);
   }));
 }
 

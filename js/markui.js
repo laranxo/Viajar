@@ -2,22 +2,22 @@
 // recorrido mientras la pantalla está encendida. Todo va a Mapa › Mapas y pistas (S.layers), sin conexión.
 import {html} from './html.js';
 import {t} from './i18n.js';
-import {S, save} from './model.js';
+import {S, saveSoon} from './model.js';
 import {on, commit, render} from './events.js';
 import {fmt, fdate, here, toast, uid} from './util.js';
-import {fix, driving} from './drive.js';
+import {fix, fresh, driving} from './drive.js';
 import {MAX_TRACK_PTS, TRACK_COLORS} from './gpx.js';
 import {recording, recStep, linesKm, MARK_ICONS, MARK_PREFIX} from './rec.js';
 import {compress, putPhoto} from './photos.js';
 import {dropPhotos} from './profiles.js';
 import {layerId} from './migrate.js';
 
-/** Lectura del GPS que vale para marcar (de los últimos 2 minutos). */
-const recent = () => fix && Date.now() - fix.at < 12e4 ? fix : null;
+/** Lectura del GPS que vale para marcar (reciente, drive.js). */
+const recent = () => fresh() ? fix : null;
 /** Capa de los puntos marcados sin grabar (se crea con el primero). */
 const marksLayer = () => S.layers.find(l => l.marks) || null;
-/** Capa nueva con el siguiente color de pista. */
-const newLayer = (name, extra) => ({id: layerId(), name, pts: [], lines: [], fine: true, color: TRACK_COLORS[S.layers.length % TRACK_COLORS.length], ...extra});
+/** Capa nueva de Mapas y pistas (con su id y el siguiente color de pista); extra: puntos, líneas, marks… */
+export const newLayer = (name, extra) => ({id: layerId(), name, pts: [], lines: [], fine: true, color: TRACK_COLORS[S.layers.length % TRACK_COLORS.length], ...extra});
 
 /** Avisa al Mapa de que cambiaron las pistas (punto nuevo, grabación que empieza o acaba): en Navegar se rehace al repintar. */
 export const LAYERS_EVENT = 'xeito-layers'; // i18n: no (nombre de evento)
@@ -25,12 +25,11 @@ const changed = () => globalThis.dispatchEvent?.(new Event(LAYERS_EVENT));
 
 /** El último punto marcado en esta sesión ({ly, p}), para ponerle icono, foto o voz; null si no hay o se cerró. */
 let last = null;
+/** ¿Sigue el punto en su capa? (aunque se haya cerrado su panel). */
+const alive = L => S.layers.includes(L.ly) && L.ly.pts.includes(L.p);
 /** El punto marcado en las capas actuales (tras sincronizar o borrar puede no estar). */
-const lastPt = () => last && S.layers.includes(last.ly) && last.ly.pts.includes(last.p) ? last : null;
+const lastPt = () => last && alive(last) ? last : null;
 
-/** Cada cuánto, como mucho, se guarda la grabación mientras crece. */
-const REC_SAVE_MS = 20000;
-let recSaved = 0, recDirty = false;
 /** Suma una lectura a la grabación (si hay una en marcha) y cambia solo su línea de km. */
 export function recFix(f) {
   const ly = recording(S.layers); if (!ly) return false;
@@ -38,14 +37,11 @@ export function recFix(f) {
   const grew = r.lines !== ly.lines;
   ly.lines = r.lines; ly.last = r.last;
   if (!grew) return false;
-  recDirty = true;
   const el = document.getElementById('drv-rec');
   if (el) el.textContent = recLabel(ly);
-  if (Date.now() - recSaved > REC_SAVE_MS) recFlush();
+  saveSoon();
   return true;
 }
-/** Guarda la grabación si creció desde el último guardado (también al salir o al irse a otra app). */
-export function recFlush() { if (recDirty) { recDirty = false; recSaved = Date.now(); save(); } }
 const recLabel = ly => `⏹ ${t('rec.stop')} · ${fmt(linesKm(ly.lines), 1)} km`; // i18n: no (unidad)
 
 /** ¿Hace falta el GPS? (grabando). */
@@ -103,8 +99,6 @@ const canVoice = () => typeof MediaRecorder !== 'undefined' && !!navigator.media
 let voice = null, asking = false;
 /** Para la nota de voz que se graba (al cerrar el punto o salir de Navegar se guarda igual). */
 export const stopVoice = () => { if (voice?.state === 'recording') voice.stop(); };
-/** ¿Sigue el punto en su capa? (aunque se haya cerrado su panel). */
-const alive = L => S.layers.includes(L.ly) && L.ly.pts.includes(L.p);
 on('click', 'markVoice', async () => {
   if (voice) return stopVoice();
   const L = lastPt(); if (!L || asking) return; // el permiso del micrófono aún sin contestar: un solo intento
@@ -136,11 +130,10 @@ on('click', 'recToggle', () => {
     delete ly.recOn; delete ly.last; ly.lines = ly.lines.filter(l => l.length > 1);
     if (!ly.lines.length && !ly.pts.length) S.layers.splice(S.layers.indexOf(ly), 1);
     else toast(t('rec.saved', {name: ly.name, km: fmt(linesKm(ly.lines), 1)}));
-    recDirty = false; changed();
+    changed();
     return commit();
   }
   S.layers.push(newLayer(t('rec.name', {date: fdate(Date.now()), h: fdate(Date.now(), 'time')}), {recOn: true}));
   toast(t('rec.started')); changed();
   return commit();
 });
-globalThis.document?.addEventListener?.('visibilitychange', () => { if (document.visibilityState === 'hidden') recFlush(); });
