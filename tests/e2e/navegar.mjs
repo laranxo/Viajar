@@ -277,6 +277,22 @@ export default async () => {
     await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.drive = null; await save(); });
   });
 
+  await ok('viento en Navegar según tu rumbo: de costado y en rojo si pasa del umbral; viejo, no se enseña', async () => {
+    const put = at => page.evaluate(async x => { const {S} = await import('./js/model.js'); const {render} = await import('./js/events.js');
+      S.live.wind = {at: x, gps: true, points: [{lat: 40, lon: -3, km: 0, bearing: 0, to: 'X', now: {t: '2026-12-20T10:00', wind: 40, gust: 80, dir: 270, code: 1}, hours: []}]}; render(); }, at);
+    await put(Date.now());
+    await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    await page.waitForFunction(() => [...document.querySelectorAll('.drive .drive-kpis > div')].some(d => /Viento/.test(d.textContent) && /80 km\/h/.test(d.textContent)));
+    const txt = await page.evaluate(() => [...document.querySelectorAll('.drive .drive-kpis > div')].find(d => /Viento/.test(d.textContent)).outerHTML);
+    assert.match(txt, /de costado/); assert.match(txt, /class="alarm"/, 'el camión, alto, con rachas de 80 de costado: en rojo');
+    await page.click('[data-act=driveOff]');
+    await put(Date.now() - 5 * 36e5);
+    await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    assert.doesNotMatch(await page.textContent('.drive'), /80 km\/h/, 'una previsión de hace 5 h no se enseña');
+    await page.click('[data-act=driveOff]');
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); delete S.live.wind; });
+  });
+
   await ok('parcial, crono y brújula: el GPS suma km, − y + corrigen, 0 lo pone a cero; la brújula apunta a la siguiente parada', async () => {
     await go('enruta');
     // GPS de pega que avanza 25 m al norte por lectura (cada 200 ms): 450 km/h sería un salto, así que la hora va de 2 en 2 s
