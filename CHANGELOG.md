@@ -8,7 +8,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.245.0 · 2026-12-20
+## 2.246.0 · 2026-12-20
 - ✕ Las ventanas de ayuda «?», Novedades y sugerencias se cierran con una ✕ arriba a la derecha que sigue a la vista aunque bajes por una ayuda larga; ya no hace falta llegar al final para encontrar «Cerrar». (PR 174)
 
 ## 2.244.0 · 2026-12-20
