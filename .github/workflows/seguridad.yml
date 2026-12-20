@@ -27,7 +27,7 @@ jobs:
       - name: Lo publicado la última vez
         run: curl -sfL https://huggingface.co/datasets/Laranxo/viajar-avisos/resolve/main/seguridad.json -o previo.json || echo "Aún no hay seguridad.json publicado"
       - name: Fichas del MAEC, GOV.UK y EE. UU.
-        run: python tools/seguridad_cambios.py --out avisos/seguridad.json --prev previo.json --issue cambios-maec.md
+        run: python -u tools/seguridad_cambios.py --out avisos/seguridad.json --prev previo.json --issue cambios-maec.md
       - name: Publicar en Hugging Face
         if: github.ref == 'refs/heads/main'
         env:

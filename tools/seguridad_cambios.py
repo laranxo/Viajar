@@ -63,11 +63,11 @@ COUNTRIES = {
 }
 
 
-def get(url, tries=3):
+def get(url, tries=3, timeout=45):
     """Texto de una URL (None si no llega tras varios intentos: esa fuente se queda como estaba)."""
     for k in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'es'}), timeout=60) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'es'}), timeout=timeout) as r:
                 return r.read().decode('utf-8', 'replace')
         except Exception as e:  # noqa: BLE001 (red: se reintenta)
             if k == tries - 1:
@@ -151,7 +151,12 @@ def us_levels(raw):
     return out
 
 
-def us_alerts(sub, today, fetch=get):
+def quick(url):
+    """Un solo intento corto: las embajadas son muchas y, si una no contesta, no debe frenar a las demás."""
+    return get(url, tries=1, timeout=20)
+
+
+def us_alerts(sub, today, fetch=quick):
     """Alertas de la embajada de EE. UU. de los últimos US_DAYS días: [{"d", "t", "u"}] (None si no llega)."""
     raw = fetch(f'https://{sub}.usembassy.gov/category/alert/feed/') or fetch(f'https://{sub}.usembassy.gov/feed/')
     if raw is None:
@@ -170,8 +175,8 @@ def maec_date(prev, upd, h, today):
     return today if prev.get('h') != h else prev['d']
 
 
-def build(prev, today, fetch=get, pause=time.sleep):
-    """Junta las tres fuentes; prev = lo publicado la vez anterior. Devuelve (países, fichas del MAEC que cambiaron, aviso)."""
+def build(prev, today, fetch=get, pause=time.sleep, fast=quick):
+    """Junta las tres fuentes (fast: la descarga de las embajadas); prev = lo publicado la vez anterior. Devuelve (países, fichas del MAEC que cambiaron, aviso)."""
     old = (prev or {}).get('c', {})
     out = {c: {k: v for k, v in old.get(c, {}).items()} for c in COUNTRIES}
     links = maec_links(fetch(MAEC_INDEX))
@@ -208,12 +213,13 @@ def build(prev, today, fetch=get, pause=time.sleep):
             if f:
                 out[c]['fcdo'] = f
             pause(0.3)
+    print('MAEC:', sum('maec' in v for v in out.values()), 'fichas')
     levels = us_levels(fetch(US_RSS))
     for c, v in levels.items():
         out[c]['us'] = v
     for c, (_, _, _, sub) in COUNTRIES.items():
         if sub:
-            a = us_alerts(sub, today, fetch)
+            a = us_alerts(sub, today, fast)
             if a is not None:
                 out[c]['usa'] = a
             pause(0.3)

@@ -1,0 +1,18 @@
+/* Página pública de avisos (avisos/index.html): los colores de la app, claro «Expedición moderna» y oscuro «Salpicadero nocturno». */
+:root { --bg: #f6f8f8; --fg: #1d2b2c; --card: #fff; --mut: #5b6b6c; --acc: #0e7c86; --bad: #b3261e; --line: #d8e1e2; }
+@media (prefers-color-scheme: dark) { :root { --bg: #14171a; --fg: #e8e6e1; --card: #1e2226; --mut: #a7a39a; --acc: #ffb020; --bad: #ff6b5e; --line: #33383d; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--fg); }
+header { padding: .6rem 1rem; border-bottom: 1px solid var(--line); background: var(--card); }
+.brand { display: inline-flex; gap: .5rem; align-items: center; font-weight: 700; color: var(--fg); text-decoration: none; }
+main { max-width: 52rem; margin: 0 auto; padding: .5rem 1rem 2rem; }
+h1 { font-size: 1.4rem; margin: .8rem 0 .4rem; }
+h2 { font-size: 1.1rem; margin: 1.2rem 0 .4rem; }
+a { color: var(--acc); }
+.intro { padding-left: 1.2rem; margin: .3rem 0; }
+.muted { color: var(--mut); }
+.small { font-size: .88rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--acc); border-radius: 8px; padding: .5rem .8rem; margin: .4rem 0; }
+.card.bad { border-left-color: var(--bad); }
+.card ul { margin: .2rem 0; padding-left: 1.1rem; }
+.card li { margin: .15rem 0; }
