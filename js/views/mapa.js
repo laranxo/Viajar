@@ -31,7 +31,7 @@ import {SITE_CATS} from '../sites.js';
 import {imperial, localizeDom} from '../units.js';
 import {fuelName} from '../vehicles.js';
 import {sitesOnRoute, siteFilters, siteRow, sitesStatus, sitePopup, mapSites, favList, isFav} from '../sitesui.js';
-import {$, esc, fmt, fdate, list, toast, download, shortName, geoUrl, slug} from '../util.js';
+import {$, esc, fmt, fdate, list, toast, download, shortName, geoUrl, slug, sure} from '../util.js';
 import {eur} from '../money.js';
 import {loadPrices, pricesAlong, PRICE_SRC} from '../pumpprices.js';
 import {loadMapLibs} from '../maplibs.js';
@@ -301,7 +301,7 @@ export async function after() {
   const alone = full || nav, anim = P.anim;
   L.Polyline.mergeOptions({smoothFactor: P.smooth}); // cuánto se simplifican las líneas al pintarlas, según la potencia
   map = L.map(el, {preferCanvas: true, zoomAnimation: anim, fadeAnimation: anim, markerZoomAnimation: anim, ...alone ? {} : twoFingerOptions()});
-  if (nav) map.attributionControl.setPrefix(false); // en Navegar, solo los créditos de los datos (la licencia de OpenStreetMap los pide; los de Leaflet no)
+  map.attributionControl.setPrefix(false); // solo los créditos de los datos, como en Navegar (OpenStreetMap los pide; Leaflet no)
   if (!alone) twoFingerHint(map);
   // sombreado de relieve encima del fondo y debajo de las capas, multiplicando: el blanco del llano no tapa nada
   Object.assign(map.createPane(RELIEF_LAYER).style, {zIndex: 250, mixBlendMode: 'multiply', pointerEvents: 'none'});
@@ -521,11 +521,12 @@ on('change', 'gpxImport', async el => {
   toast(t('map.gpx.done', {pts: pts.length, lines: lines.length}));
   return commit();
 });
-on('click', 'layerDel', async el => { const [ly] = S.layers.splice(+el.dataset.i, 1); if (!ly) return; await dropPhotos(markMedia([ly])); return commit(); });
+on('click', 'layerDel', async el => { if (!S.layers[+el.dataset.i] || !sure(S.layers[+el.dataset.i].name)) return;
+  const [ly] = S.layers.splice(+el.dataset.i, 1); await dropPhotos(markMedia([ly])); return commit(); });
 on('click', 'layerGpx', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return;
   download(`${slug(ly.name) || 'pista'}.gpx`, toGpx(ly.name, ly.lines, ly.pts.map(p => ({lat: p.lat, lon: p.lon, name: p.name || ly.name}))), 'application/gpx+xml'); });
 on('click', 'markDel', async el => { // el punto por su hora (no solo su posición en la lista, que cambia al quitar otro)
-  const ly = S.layers[+el.dataset.i], k = ly?.pts.findIndex(p => p.at === +el.dataset.at) ?? -1, p = ly?.pts[k]; if (!p) return;
+  const ly = S.layers[+el.dataset.i], k = ly?.pts.findIndex(p => p.at === +el.dataset.at) ?? -1, p = ly?.pts[k]; if (!p || !sure(p.name)) return;
   ly.pts.splice(k, 1); await dropPhotos(markMedia([{pts: [p]}])); map?.closePopup(); drawMe = null; return commit(); }); // el mapa se rehace sin él
 on('click', 'layerHide', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return; ly.hide = !ly.hide; return commit(); });
 // grabando no se le da la vuelta: lo siguiente se uniría al principio
@@ -539,7 +540,7 @@ on('click', 'layerStops', el => { const ly = S.layers[+el.dataset.i]; return ly 
 
 const zoneByCode = async c => (await zoneIndex()).find(z => z.zone === c);
 on('click', 'zoneSave', async el => { const z = await zoneByCode(el.dataset.z); try { await saveZone(z); toast(t('map.zone.saved', {name: z.name})); } catch { toast(t('map.zone.fail')); } render(); });
-on('click', 'zoneDel', async el => { await removeZone(await zoneByCode(el.dataset.z)); render(); });
+on('click', 'zoneDel', async el => { if (!sure()) return; await removeZone(await zoneByCode(el.dataset.z)); render(); });
 on('click', 'zonesRoute', async () => {
   const zs = routeZones(await zoneIndex(), compute(scn()).crossed).filter(z => !savedZones().includes(z.zone));
   try { for (const z of zs) await saveZone(z); toast(zs.length ? t('map.zone.savedAll', {list: list(zs.map(z => z.name))}) : t('map.zone.already')); } catch { toast(t('map.zone.fail')); }
@@ -576,4 +577,4 @@ on('click', 'mapGet', async el => {
   } catch (e) { toast(t('map.own.fail', {msg: e.message})); }
   render();
 });
-on('click', 'mapDel', async el => { const {c, set} = el.dataset, info = await mapInfo(c, set); if (info) await removeMap(info, set); render(); });
+on('click', 'mapDel', async el => { const {c, set} = el.dataset, info = await mapInfo(c, set); if (info && sure(info.name)) await removeMap(info, set); render(); });

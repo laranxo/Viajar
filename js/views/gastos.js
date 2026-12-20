@@ -17,7 +17,7 @@ import {getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
 import {kpi, options, NUM_INPUT, paged} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {$, fmt, fdate, list, today, toast, shortName, geoUrl, toNum, shareText} from '../util.js';
+import {$, fmt, fdate, list, today, toast, shortName, geoUrl, toNum, shareText, sure} from '../util.js';
 import {eur, paid} from '../money.js';
 import {peopleOf, parsePeople, balances, weightOf, splitSummary} from '../split.js';
 
@@ -143,7 +143,7 @@ on('click', 'photoSee', async el => {
   const p = await getPhoto(el.dataset.id), e = S.expenses.find(x => x.id === el.dataset.id);
   if (p) showPhoto(p, `${e?.date || ''} · ${fmt(e?.amount, 2)} ${e?.cur || ''}`); else toast(t('doc.photo.none'));
 });
-on('click', 'expDel', async el => { S.expenses = S.expenses.filter(x => x.id !== el.dataset.id); await delPhoto(el.dataset.id); return commit(); });
+on('click', 'expDel', async el => { if (!sure()) return; S.expenses = S.expenses.filter(x => x.id !== el.dataset.id); await delPhoto(el.dataset.id); return commit(); });
 /**
  * Celda de CSV (RFC 4180): entre comillas si lleva «;», comillas o saltos de línea; un texto que empieza por = + - @
  * lleva delante «'» para que Excel no lo abra como fórmula (A-21). Los números van tal cual.

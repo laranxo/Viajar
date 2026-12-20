@@ -9,7 +9,7 @@ import {movePlace} from '../geo.js';
 import {badge, link, field, readFields, placeOptions, options, doubtNote, aboutData, rel} from '../components.js';
 import {feedbackBtn} from '../feedback.js';
 import {on, commit, commitData, render} from '../events.js';
-import {fmt, fdate, today, uid, toast, parseValue} from '../util.js';
+import {fmt, fdate, today, uid, toast, parseValue, sure} from '../util.js';
 import {eur, homeParen} from '../money.js';
 import {ferryPrice, FERRY_HIGH_M} from '../calc.js';
 import {checkLatLon} from '../valid.js';
@@ -219,7 +219,7 @@ on('click', 'dataAdd', el => {
     nationality: '', source: 'usuario', source_name: t('ws.mine'), url: '', consulted: today(), valid_until: '', source_type: 'U', reliability: '', status: 'usuario', notes: o.notes, history: []});
   return commitData();
 });
-on('click', 'dataDel', el => { S.customData = S.customData.filter(x => x.id !== el.dataset.id); return commitData(); });
+on('click', 'dataDel', el => { if (!sure(S.customData.find(x => x.id === el.dataset.id)?.label)) return; S.customData = S.customData.filter(x => x.id !== el.dataset.id); return commitData(); });
 
 /** Precio estimado del ferri para el vehículo activo, en hipótesis probable y desfavorable. */
 function ferryForVehicle(f) {

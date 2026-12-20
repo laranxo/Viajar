@@ -122,6 +122,12 @@ export const parseValue = v => {
   return !isNaN(n) ? n : v;
 };
 
+/**
+ * Pregunta antes de borrar algo con datos (Manu 2026-12-20: en toda la app igual, con la ventana del móvil).
+ * what: su nombre, si lo tiene; sin él, «¿Borrarlo?». Devuelve true si se confirma.
+ */
+export const sure = what => confirm(what ? t('u.delAsk', {what}) : t('u.delAskThis'));
+
 let toastTimer;
 /** Aviso breve abajo. fb = {kind, about, label}: añade un botón que abre «Sugerir o avisar» (feedback.js) y dura más. */
 export function toast(msg, fb) {
