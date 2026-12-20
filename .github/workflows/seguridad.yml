@@ -48,7 +48,8 @@ jobs:
         if: github.ref == 'refs/heads/main' && hashFiles('cambios-maec.md') != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh issue create --title "Seguridad: revisar fichas del MAEC ($(date -u +%F))" --body-file cambios-maec.md
+        run: |
+          gh issue create --title "Seguridad: revisar fichas del MAEC ($(date -u +%F))" --body-file cambios-maec.md
       - name: Resumen
         if: always()
         run: |
