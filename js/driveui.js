@@ -21,7 +21,8 @@ import {sunAt, tzAt, pointAtKm} from './stages.js';
 import {emergency} from './retplan.js';
 import {speedLimits} from './speedlimits.js';
 import {compass} from './meteo.js';
-import {DRIVE_ITEMS, driveItems, moveItem, awake, fix, FIX_MIN, fresh, startGps, startDrive, stopDrive, driving} from './drive.js';
+import {vtype} from './vehicles.js';
+import {DRIVE_IDS, BIG, driveGroup, driveItems, saveItems, resetItems, moveItem, awake, fix, FIX_MIN, fresh, startGps, startDrive, stopDrive, driving} from './drive.js';
 import {prepare, followState, newNear, OFF_M, NEAR_KM} from './follow.js';
 import {fuelPoints} from './geo.js';
 import {markItem, recFix, recNeedsGps, stopVoice} from './markui.js';
@@ -295,8 +296,16 @@ function trackBody(F) {
 /** Dato «Pista que sigues»: vacío si no sigues ninguna. */
 const trackItem = () => { const F = following(); return F ? html`<div id="drv-trk" class="drive-trk">${trackBody(F)}</div>` : ''; };
 
+/** Grupo del vehículo de ahora (sus datos de serie y lo que elijas en Ajustes van con él). */
+const group = () => driveGroup(S.vehicle?.type);
+/** Lista del vehículo de ahora ({id, on} en orden). */
+const items = () => driveItems(S.settings.drive, group());
+/** Guarda la lista del vehículo de ahora. */
+const setItems = list => { S.settings.drive = saveItems(S.settings.drive, group(), list); return commit(); };
 /** Los datos que se ven, en su orden. */
-export const shownItems = () => driveItems(S.settings.drive).filter(x => x.on).map(x => x.id);
+export const shownItems = () => items().filter(x => x.on).map(x => x.id);
+/** Clase del modo conducción: fichas grandes en dos columnas para la moto. */
+const sizeCls = () => BIG.has(group()) ? ' big' : '';
 
 /** ¿Se ve el mapa en el modo conducción? (Ajustes del móvil; de serie, sí). */
 export const driveMap = () => S.settings.driveMap !== false;
@@ -322,7 +331,7 @@ export function driveEmpty(top = true) {
   const more = ids.filter(id => id === 'mark' || id === 'trip' || ['compass', 'roadbook'].includes(id) && followed())
     .map(id => ITEMS[id]());
   if (tr || more.length || recNeedsGps()) startGps(paintGps, paintGps);
-  return html`<section class="drive" aria-label="${t('er.drive')}">${top ? driveTop() : ''}${tr || html`<p class="muted">${t('er.noLegs')}</p>`}${more}</section>`;
+  return html`<section class="drive${sizeCls()}" aria-label="${t('er.drive')}">${top ? driveTop() : ''}${tr || html`<p class="muted">${t('er.noLegs')}</p>`}${more}</section>`;
 }
 
 /** Pinta el modo conducción con los datos elegidos. C: el contexto de En ruta (tripContext; ver ITEMS). top: con la barra (sin mapa). */
@@ -330,7 +339,7 @@ export function driveView(C, top = true) {
   const ids = shownItems();
   const gps = ['speed', 'trip', 'compass', 'mark'].some(x => ids.includes(x)) || ['track', 'roadbook'].some(x => ids.includes(x)) && followed() || recNeedsGps();
   if (gps) startGps(paintGps, paintGps); // también cada poco: sin lecturas (túnel) pasa a «—»
-  return html`<section class="drive" aria-label="${t('er.drive')}">
+  return html`<section class="drive${sizeCls()}" aria-label="${t('er.drive')}">
   ${top ? driveTop() : ''}
   ${ids.map(id => ITEMS[id](C))}
   <div class="drive-btns"><button data-act="tripMove" data-d="-1" ${C.i ? '' : 'disabled'}>◀ ${t('er.prev')}</button>
@@ -340,9 +349,10 @@ export function driveView(C, top = true) {
 
 /** Tarjeta de Ajustes › Modo conducción: una casilla por dato para verlo o no y ↑ ↓ para cambiar el orden. */
 export function driveCard() {
-  const list = driveItems(S.settings.drive);
+  const list = items();
   return html`<h2 id="conduccion">🚐 ${t('drv.set.title')} ${hq('ajustes.conduccion')}</h2>
-  <div class="card"><ol class="drive-set">${list.map((x, k) => html`<li><label><input type="checkbox" data-ch="driveItem" data-id="${x.id}" ${x.on ? 'checked' : ''}> ${t(`drv.item.${x.id}`)}</label>
+  <div class="card"><p class="small muted">${t('drv.set.for', {v: `${vtype(S.vehicle).icon} ${vtype(S.vehicle).label}`})}</p>
+    <ol class="drive-set">${list.map((x, k) => html`<li><label><input type="checkbox" data-ch="driveItem" data-id="${x.id}" ${x.on ? 'checked' : ''}> ${t(`drv.item.${x.id}`)}</label>
     <span class="btns"><button class="sm" data-act="driveMove" data-id="${x.id}" data-d="-1" aria-label="${t('drv.up', {x: t(`drv.item.${x.id}`)})}" ${k ? '' : 'disabled'}>↑</button><button class="sm" data-act="driveMove" data-id="${x.id}" data-d="1" aria-label="${t('drv.down', {x: t(`drv.item.${x.id}`)})}" ${k < list.length - 1 ? '' : 'disabled'}>↓</button></span></li>`)}</ol>
     <div class="row"><button class="sm" data-act="driveReset">${t('drv.set.reset')}</button></div>
     <h3>${t('fol.set')}</h3>
@@ -356,13 +366,12 @@ on('change', 'folSet', el => { const [a, b] = FOL_SET[el.dataset.k] || []; const
 on('change', 'folSound', el => { S.settings.folSound = el.checked; return commit(); });
 
 on('change', 'driveItem', el => {
-  if (!Object.hasOwn(DRIVE_ITEMS, el.dataset.id)) return;
-  S.settings.drive = driveItems(S.settings.drive).map(x => x.id === el.dataset.id ? {...x, on: el.checked} : x);
-  return commit();
+  if (!DRIVE_IDS.includes(el.dataset.id)) return;
+  return setItems(items().map(x => x.id === el.dataset.id ? {...x, on: el.checked} : x));
 });
-on('click', 'driveMove', el => { S.settings.drive = moveItem(driveItems(S.settings.drive), el.dataset.id, +el.dataset.d); return commit(); });
+on('click', 'driveMove', el => setItems(moveItem(items(), el.dataset.id, +el.dataset.d)));
 on('click', 'driveSet', () => goTo('ajustes', 'conduccion'));
-on('click', 'driveReset', () => { S.settings.drive = null; return commit(); });
+on('click', 'driveReset', () => { S.settings.drive = resetItems(S.settings.drive, group()); return commit(); });
 on('click', 'driveMap', () => { S.settings.driveMap = !driveMap(); return commit(); });
 // Entrar y salir del modo conducción (aquí y no en Mapa, que se carga al abrirlo: el botón de En ruta funciona desde el arranque).
 // Se abre en Mapa › Navegar, con la pantalla encendida y, si se puede, a pantalla completa (lo pide el mismo toque).
