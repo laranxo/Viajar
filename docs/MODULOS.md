@@ -36,6 +36,7 @@ aquí** en su grupo.
 | `js/migrate.js` | `STATE_VERSION` y migraciones del estado guardado. |
 | `js/valid.js` | Reglas de los campos numéricos (sin DOM), reparación de valores imposibles y `safeIds` (ids que llegan de fuera, sin caracteres de HTML). |
 | `js/store.js` | IndexedDB (localStorage solo sin IndexedDB); los fallos al guardar no se callan, un fallo al leer o al abrir rechaza (nunca es «no hay datos») y la conexión perdida se reabre. |
+| `js/local.js` | Ajustes de este móvil en localStorage (tema, idioma, borrador, registro de errores, códigos): `localGet`, `localPut`, `localJson`, `localPutJson`; sin almacenamiento no falla. |
 | `js/profiles.js` | Varios perfiles (juegos de datos completos) en el mismo móvil. |
 | `js/sync.js` | Sincronizar un perfil entre móviles por archivo, con fusión a tres bandas (sin DOM). |
 | `js/photos.js` | Fotos de tickets, documentos y días del diario (de 1 a 6 por día), reducidas y guardadas en binario aparte del estado. |
@@ -83,7 +84,6 @@ aquí** en su grupo.
 | `js/docs.js` | Caducidad de documentos frente a la fecha de vuelta. |
 | `js/formalities.js` | Trámites ordenados de cada frontera. |
 | `js/safety.js` | Seguridad por país (MAEC) y cambios recientes en las fichas oficiales (MAEC, Reino Unido y EE. UU.). |
-| `js/safetyui.js` | Franja «Cambios en la seguridad» de En ruta y del Panel, con «Visto». |
 | `js/trip.js` | En ruta: dónde estás del viaje y qué viene después. |
 | `js/journal.js` | Diario: viajes, días, gastos e ingresos y análisis. |
 | `js/cats.js` | Partidas de gasto e ingreso: de serie y propias. |
@@ -151,6 +151,7 @@ aquí** en su grupo.
 | `js/fxcalc.js` | Calculadora de cambio y conversión al apuntar un gasto. |
 | `js/workshops.js` | Recambios y talleres por país para la marca del vehículo: ficha de marca, fichas de la base, propias y de OpenStreetMap. |
 | `js/brands.js` | Marca del vehículo (de «Marca y modelo») y su ficha de `DB.brands`; búsqueda por marca en OpenStreetMap y en la web (sin DOM). |
+| `js/safetyui.js` | Franja «Cambios en la seguridad» de En ruta y del Panel, con «Visto». |
 
 ## Pantallas (`js/views/`)
 

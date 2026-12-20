@@ -1,6 +1,6 @@
 // Tramos, distancias, ferris, peajes y fronteras.
 import {DB, S, place, allPlaces} from './model.js';
-import {haversine, bearing} from './util.js';
+import {haversine, bearing, segDist} from './util.js';
 import {AWD_TERRAINS} from './vehicles.js';
 
 /** Factor para estimar km por carretera desde la distancia en línea recta, mientras no hay km reales. */
@@ -90,15 +90,6 @@ export function routeAhead(legs, i, kmIn, steps, lineOf = r => legLine(r.l)) {
     base += r.km;
   }
   return out;
-}
-
-/** Distancia (km) de p al segmento a-b y fracción del segmento donde cae, con proyección plana local. */
-function segDist(p, a, b) {
-  const k = Math.cos(p.lat * Math.PI / 180) * 111.32, m = 110.57;
-  const ax = (a.lon - p.lon) * k, ay = (a.lat - p.lat) * m, bx = (b.lon - p.lon) * k, by = (b.lat - p.lat) * m;
-  const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
-  const t = len2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
-  return {d: Math.hypot(ax + t * dx, ay + t * dy), t};
 }
 
 /**

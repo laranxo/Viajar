@@ -12,6 +12,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - ▶ 7 tutoriales guiados nuevos en Ayuda: Navegar (GPS, pistas GPX, marcar, grabar y roadbook), sitios para dormir y mapas sin conexión, Hoy, Fronteras y Papeles, Calendario con Escenarios y Cuaderno de ruta, Mantenimiento y Ajustes. (PR 178)
 - El tutorial de Países enseña también la ficha de seguridad, y los Primeros pasos tienen un capítulo nuevo de Navegar y cada uno lleva sus tutoriales. (PR 178)
 
+## 2.247.0 · 2026-12-20
+- Por dentro: código más ordenado y una prueba que vigila que siga así (cálculos separados de las pantallas, sin importaciones en círculo). No cambia nada de lo que ves. (PR 176)
+
 ## 2.246.0 · 2026-12-20
 - ✕ Las ventanas de ayuda «?», Novedades y sugerencias se cierran con una ✕ arriba a la derecha que sigue a la vista aunque bajes por una ayuda larga; ya no hace falta llegar al final para encontrar «Cerrar». (PR 174)
 
