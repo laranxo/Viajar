@@ -440,7 +440,7 @@ try {
     const box = await page.evaluate(() => { const r = document.querySelector('.navi').getBoundingClientRect(); return {w: r.width, h: r.height, vw: innerWidth, vh: innerHeight}; });
     assert.ok(box.w >= box.vw - 1 && box.h >= box.vh - 1, `ocupa toda la pantalla ${JSON.stringify(box)}`); // i18n: no
     const txt = (await page.textContent('.drive')).replace(/\s+/g, ' ');
-    assert.match(txt, /Siguiente parada/); assert.match(txt, /Autonomía/); assert.match(txt, /Próxima gasolinera/); // i18n: no
+    assert.match(txt, /Siguiente parada/); assert.match(txt, /Autonomía/); assert.match(txt, /Gasolinera/); // i18n: no
     // más mapa: casi dos tercios de la pantalla; encima, una línea corta (con ? a la ayuda) y los botones de icono
     const share = await page.evaluate(() => document.querySelector('.navmap').getBoundingClientRect().height / innerHeight);
     assert.ok(share > 0.6, `el mapa ocupa ${share}`); // i18n: no
@@ -449,8 +449,17 @@ try {
     // el aviso entero, la primera vez
     await page.waitForFunction(() => /Con la pantalla apagada o en otra app, el GPS se para/.test(document.querySelector('#toast')?.textContent || ''));
     // los datos recomendados, de serie: llegada y luz, litros, frontera, puerto, velocidad, límites y emergencias
-    assert.match(txt, /Llegada a /); assert.match(txt, /Luz que queda|De noche/); assert.match(txt, /Litros que quedan/); assert.match(txt, /Última gasolinera con margen/); // i18n: no
-    assert.match(txt, /Próxima frontera/); assert.match(txt, /Velocidad \(GPS\)/); assert.match(txt, /Límites en /); // i18n: no
+    assert.match(txt, /Llegada/); assert.match(txt, /Luz|De noche/); assert.match(txt, /Litros/); assert.match(txt, /Repostar antes/); // i18n: no
+    assert.match(txt, /Frontera/); assert.match(txt, /Velocidad/); assert.match(txt, /Límites en /); // i18n: no
+    // tablero (aprovechar el espacio): la siguiente parada y Marcar/Grabar, encima del mapa; los datos, 3 fichas por fila
+    const lay = await page.evaluate(() => { const m = document.querySelector('.navmap').getBoundingClientRect(), r = s => document.querySelector(s)?.getBoundingClientRect();
+      const inMap = b => !!b && b.top >= m.top && b.bottom <= m.bottom && b.left >= m.left && b.right <= m.right + 1;
+      const tiles = [...document.querySelectorAll('.drive .drive-kpis>div')].map(d => d.getBoundingClientRect()).filter(b => b.width);
+      const row = Math.max(...tiles.map(t => tiles.filter(b => Math.abs(b.top - t.top) < 2).length)); // la fila más llena
+      return {cols: getComputedStyle(document.querySelector('.navi .drive')).gridTemplateColumns.split(' ').length, next: inMap(r('.drive-next')), mark: inMap(r('.drive-mark')), row, oneLine: [...document.querySelectorAll('.drive .drive-kpis>div>small')].every(s => s.getBoundingClientRect().height < 20),
+        why: tiles.map(b => `${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.width)}`).join(' ')}; });
+    const why = lay.why; delete lay.why;
+    assert.deepEqual(lay, {cols: 3, next: true, mark: true, row: 3, oneLine: true}, `tablero: ${why}`); // i18n: no
     assert.match(await page.getAttribute('.drive a.sos', 'href'), /^tel:\d{2,4}$/, 'botón de emergencias del país'); // i18n: no
     assert.equal(await page.$('[data-act=driveShare]'), null, 'enviar posición: opcional, apagado de serie'); // i18n: no
     assert.deepEqual(await page.evaluate(() => globalThis.__wake), ['screen']);
@@ -470,6 +479,9 @@ try {
     await page.click('[data-act=driveMap]'); await page.waitForFunction(() => !document.querySelector('.navi') && document.querySelector('.drive'));
     const big = await page.evaluate(() => { const r = document.querySelector('.drive').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; });
     assert.ok(big, 'sin mapa, ocupa toda la pantalla');
+    // sin mapa, la misma barra corta de arriba y 2 fichas por fila
+    assert.ok(await page.$('.drive > .drive-top .chip .hq') && await page.$('.drive > .drive-top [data-act=driveOff][aria-label]'), 'barra corta sin mapa');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.drive')).gridTemplateColumns.split(' ').length), 2, 'sin mapa, 2 columnas'); // i18n: no
     await page.click('[data-act=driveMap]'); await page.waitForSelector('.navi #lmap');
     await page.click('[data-act=driveOff]'); await page.waitForSelector('.drive', {state: 'detached'});
     // Esc y cambiar de pantalla también lo cierran

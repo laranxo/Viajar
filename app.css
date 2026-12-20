@@ -493,17 +493,18 @@ details.smenu .menu{position:absolute;inset-inline-end:0;top:100%;width:max-cont
   .navi{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(340px,42%)}
   .navi .drive{box-shadow:-4px 0 16px #0003;padding-top:calc(8px + env(safe-area-inset-top))}
 }
-/* más mapa (Manu 2026-12-20): la barra, una línea encima del mapa con botones de icono; los datos, compactos */
-.navmap .drive-top{position:absolute;z-index:900;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;flex-wrap:nowrap;gap:6px;pointer-events:none}
+/* más mapa (Manu 2026-12-20): la barra, una línea con aviso corto y botones de icono; con mapa, encima del mapa */
+.drive-top.mini{flex-wrap:nowrap;gap:6px}
+.navmap .drive-top{position:absolute;z-index:900;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;pointer-events:none}
 .navmap .drive-top>*{pointer-events:auto}
-.navmap .drive-top .chip{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px;padding:4px 6px 4px 12px;border-radius:999px;
+.drive-top.mini .chip{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px;padding:4px 6px 4px 12px;border-radius:999px;
   font-size:13px;background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--ink);box-shadow:0 2px 6px #0003}
-.navmap .drive-top .chip>span{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.navmap .drive-top .chip>.hq{position:relative;top:auto;right:auto;margin:0;flex:none;width:24px;height:24px;min-height:0;padding:0;font-size:13px;box-shadow:none}
-.navmap .drive-top .chip.warn{border:2px solid var(--warn)}
-.navmap .drive-top .btns{gap:6px;flex-wrap:nowrap}
-.navmap .drive-top :is(button,.btn):not(.hq){min-height:44px;min-width:44px;padding:0 10px;font-size:18px;border-radius:12px;background:var(--card);box-shadow:0 2px 6px #0003}
-.navmap .drive-top button.pri:not(.hq){background:var(--acc);color:var(--on-acc)}
+.drive-top.mini .chip>span{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drive-top.mini .chip>.hq{position:relative;top:auto;right:auto;margin:0;flex:none;width:24px;height:24px;min-height:0;padding:0;font-size:13px;box-shadow:none}
+.drive-top.mini .chip.warn{border:2px solid var(--warn)}
+.drive-top.mini .btns{gap:6px;flex-wrap:nowrap;flex:none}
+.drive-top.mini :is(button,.btn):not(.hq){min-height:44px;min-width:44px;padding:0 10px;font-size:18px;border-radius:12px;background:var(--card);box-shadow:0 2px 6px #0003}
+.drive-top.mini button.pri:not(.hq){background:var(--acc);color:var(--on-acc)}
 .navi .leaflet-top{top:calc(60px + env(safe-area-inset-top))}
 .navi .leaflet-control-attribution{font-size:10px}
 .navi .drive small{font-size:12px}
@@ -629,8 +630,6 @@ html.drive-on body{overflow:hidden}
 .drive-btns{display:grid;grid-template-columns:2fr 3fr;gap:10px;margin-top:auto}.drive-btns button{min-height:72px;font-size:21px;white-space:nowrap}
 .drive-odo .btns{display:flex;gap:6px;margin-top:6px}.drive-odo .btns>button{flex:1;min-height:52px;padding:0;font-size:24px;font-weight:700}.navi .drive-odo .btns>button{min-height:44px;font-size:20px}
 .drive-arrow{display:inline-block;color:var(--acc);transition:transform .3s}
-@media (orientation:landscape) and (max-height:500px){.drive{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:8px}.drive-top,.drive-btns{grid-column:1/-1}.drive :is(.drive-next,.drive-kpis)>div>b{font-size:clamp(24px,7vh,40px)}.drive-btns button{min-height:56px}}
-@media (orientation:landscape) and (max-height:500px){.navi .drive{display:flex;font-size:17px}.navi .drive :is(.drive-next,.drive-kpis)>div>b{font-size:clamp(20px,6vh,32px)}}
 .docf{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:2px 2px 2px 8px;margin:2px 0}
 ul.md,ol.md{padding-left:20px;margin:4px 0}ul.md li,ol.md li{margin:2px 0}
 /* Navegar, fase 5: marcar un punto y grabar el recorrido */
@@ -656,4 +655,54 @@ table.roadbook tr.done{opacity:.45}table.roadbook tr.next{background:var(--soft)
 .drive-rb .rb-more b{display:block;font-size:20px}
 .drive-rb .rb-all>summary{cursor:pointer;padding:8px 4px;font-weight:600}
 .navi .drive-rb .rb-next>b{font-size:clamp(22px,7vw,30px)}
+/* Tablero (Manu 2026-12-20, aprovechar el espacio): fichas en 3 columnas con el mapa y 2 sin él, etiqueta corta de una línea;
+   con el mapa, la siguiente parada y Marcar/Grabar van encima del mapa (el mapa sigue con el 64 % de la pantalla) */
+.drive{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:8px}
+.navi .drive{--cols:3;position:static;overflow-y:auto;padding:6px 8px 0;gap:6px}
+.drive>*{grid-column:1/-1}
+.drive .drive-kpis{display:contents}
+.drive .drive-kpis>div{grid-column:auto;padding:5px 8px;border-radius:10px;justify-content:center}
+.drive .drive-kpis>div>small{font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase;letter-spacing:.02em}
+.drive .drive-kpis>div>b{font-size:clamp(26px,8.5vw,38px);line-height:1.15}
+.drive .drive-kpis>div>span:not(.btns){font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut)}
+.navi .drive .drive-kpis>div>small{font-size:12px;letter-spacing:0;text-transform:none}
+.navi .drive .drive-kpis>div>b{font-size:clamp(19px,5.6vw,24px)}
+.navi .drive .drive-kpis>div>span:not(.btns){font-size:12px}
+.drive .drive-odo>div:first-child{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
+.navi .drive .drive-odo>div:first-child{grid-column:span 2}
+.drive .drive-odo>div:first-child>b{grid-row:2}
+.drive .drive-odo>div:first-child>.btns{grid-column:2;grid-row:1/3;margin:0}
+.drive .drive-odo>div:first-child>.btns>button{min-height:42px;font-size:20px}
+.drive .drive-odo>div:nth-child(2)>.btns{margin-top:2px}
+.drive .drive-odo>div:nth-child(2)>.btns>button{min-height:34px;font-size:16px}
+.drive .drive-lim{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:4px;align-items:center}
+.drive .drive-lim>small{font-size:11px;max-width:72px;line-height:1.1;margin:0}
+.drive .drive-lim .drive-kpis>div{padding:3px 6px;text-align:center}
+.drive .drive-lim .drive-kpis>div>b{font-size:18px}
+.drive .drive-lim .drive-kpis>div>small{font-size:10px;text-transform:none}
+.drive .drive-lim>p{display:none}
+.navi .drive .warn{font-size:13px;padding:4px 8px}
+.drive .drive-sos{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.drive .drive-sos .sos{min-height:48px;font-size:20px;margin:0}
+.drive .drive-next>div{padding:6px 12px}
+.drive:not(.navi .drive) .drive-next>div>b{font-size:clamp(28px,9vw,40px)}
+.drive:not(.navi .drive) .drive-mark>.btns>button{min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:12px}
+/* con el mapa: lo de arriba, sobre el mapa (.navi es su caja: la de los datos no se mueve) */
+.navi .drive-next{position:absolute;left:8px;right:8px;top:calc(60px + env(safe-area-inset-top));z-index:900}
+.navi .drive-next>div{background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:0 2px 10px #0004;border-radius:14px;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:10px}
+.navi .drive-next>div>small{width:100%;font-size:11px;text-transform:uppercase}
+.navi .drive .drive-next>div>b{font-size:26px}
+.navi .drive-next>div>span{font-size:14px;color:var(--mut)}
+.navi .leaflet-top{top:calc(130px + env(safe-area-inset-top))}
+.navi .drive-mark{position:absolute;right:8px;bottom:calc(36% + 24px);z-index:900}
+.navi .drive-mark>.btns{display:flex;flex-direction:column;gap:8px}
+.navi .drive-mark>.btns>button{min-height:56px;min-width:56px;border-radius:28px;box-shadow:0 2px 10px #0004;background:var(--card);font-size:15px;padding:0 14px}
+.navi .drive-mark>.btns>button.rec-on{background:var(--bad);color:#fff}
+.navi .drive-mark .mark-edit{position:absolute;right:0;bottom:calc(100% + 8px);width:min(300px,calc(100vw - 16px));box-shadow:0 2px 10px #0004}
+.navi .drive-mark .mark-edit>.btns:first-of-type{display:grid;grid-template-columns:repeat(4,1fr)}
+@media(orientation:landscape),(min-width:760px) and (min-height:600px){
+  .navi .drive-next{right:calc(max(340px,42%) + 8px)}
+  .navi .drive-mark{right:calc(max(340px,42%) + 8px);bottom:24px}
+}
+@media (orientation:landscape) and (max-height:500px){.drive:not(.navi .drive){--cols:4}.drive .drive-kpis>div>b{font-size:clamp(22px,7vh,34px)}.navi .drive .drive-kpis>div>b{font-size:clamp(18px,5vh,24px)}}
 .mapmodes{grid-auto-columns:1fr}

@@ -12,7 +12,7 @@ const CORE = ['./', 'index.html', 'app.css', 'manifest.webmanifest', 'icon.svg',
 const H = {
   "./": "a0d5dc3a0dad",
   "index.html": "a0d5dc3a0dad",
-  "app.css": "0f6d946a5f87",
+  "app.css": "4cac29ac3eae",
   "manifest.webmanifest": "c419652fb094",
   "icon.svg": "7878f1b4a618",
   "icon-192.png": "871780badf75",
@@ -32,11 +32,11 @@ const H = {
   "js/i18n.js": "5cce3a004eb2",
   "js/dbtext.js": "ef8b99194757",
   "js/brands.js": "1384dc4b5360",
-  "locales/es.json": "f8fb6e09eac3",
-  "locales/en.json": "d9e3bf9ada86",
-  "locales/fr.json": "dbb67fd12982",
-  "locales/de.json": "8c3f6ac7369a",
-  "locales/it.json": "7b5b2922fb56",
+  "locales/es.json": "c1f155d57504",
+  "locales/en.json": "a2b378aa698e",
+  "locales/fr.json": "3ac8ac4377f4",
+  "locales/de.json": "a7b829a1d41e",
+  "locales/it.json": "9aa36c296fb3",
   "js/money.js": "bb9bc197a969",
   "js/fxcalc.js": "0e1aec265de5",
   "js/theme.js": "4be14c12f79d",
@@ -142,7 +142,7 @@ const H = {
   "js/ready.js": "77316aec1a5c",
   "js/ics.js": "58e8c3303a24",
   "js/drive.js": "e1aa5d579332",
-  "js/driveui.js": "540db28f1549",
+  "js/driveui.js": "146d4bfa778e",
   "js/follow.js": "b6f1921bf55b",
   "js/odo.js": "c622c4219cad",
   "js/rec.js": "d61b20fc92be",
@@ -170,7 +170,7 @@ const H = {
   "js/valid.js": "7dc82e3d2353",
   "js/relief.js": "b4968d16cb71",
   "js/changelog.js": "c9b7b932928e",
-  "CHANGELOG.md": "3a870d544601"
+  "CHANGELOG.md": "84df2721d5b5"
 };
 const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v';
 // Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día
