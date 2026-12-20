@@ -3098,10 +3098,13 @@ try {
   });
   await ok('cambios en las fichas de seguridad: franja en En ruta y en el Panel, «Visto» y página pública de avisos', async () => {
     const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+    // los países de la ruta que dejaron las pruebas anteriores: el primero (sale en el Panel) y el del último tramo (siempre queda en En ruta)
+    const [first, last] = await page.evaluate(async () => { const m = await import('./js/model.js'), c = await import('./js/calc.js'), R = c.compute(m.scn()); return [R.crossed[0], R.legs.at(-1).B.country]; });
+    assert.ok(first !== 'AL' && last !== 'AL', 'Albania se usa solo para la página pública');
     const feed = {v: 1, at: new Date().toISOString(), c: {
-      MA: {maec: {d: day(2), h: 'a', u: 'https://www.exteriores.gob.es/m'}, fcdo: {d: day(1), n: 'New information about demonstrations in Rabat.', u: 'https://www.gov.uk/foreign-travel-advice/morocco'}},
-      ES: {us: {d: day(0), l: 2, u: 'https://travel.state.gov/es'}},
+      [first]: {maec: {d: day(2), h: 'a', u: 'https://www.exteriores.gob.es/m'}, fcdo: {d: day(1), n: 'New information about demonstrations in Rabat.', u: 'https://www.gov.uk/foreign-travel-advice/x'}},
       AL: {us: {d: day(3), l: 3, u: 'https://travel.state.gov/al'}}}};
+    feed.c[last] = {...feed.c[last], us: {d: day(0), l: 2, u: 'https://travel.state.gov/x'}};
     const url = 'https://huggingface.co/datasets/Laranxo/viajar-avisos/resolve/main/seguridad.json';
     await page.route(url, r => r.fulfill({contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify(feed)}));
     await go('enruta');
@@ -3127,9 +3130,11 @@ try {
     await pub.route(u => !u.href.startsWith(URL0) && u.href !== url, r => r.abort());
     await pub.route(url, r => r.fulfill({contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify(feed)}));
     await pub.goto(URL0 + 'avisos/index.html'); await pub.waitForSelector('#lista section');
-    assert.deepEqual(await pub.locator('#lista h2').allTextContents(), ['Albania', 'España', 'Marruecos']);
+    const nc = Object.keys(feed.c).length, names = await pub.locator('#lista h2').allTextContents();
+    assert.equal(names.length, nc);
+    assert.equal(names[0], 'Albania', 'lo más grave (nivel 3) arriba');
     assert.match(await pub.textContent('#lista'), /nivel 3 de 4, reconsiderar el viaje/);
-    assert.match(await pub.textContent('#estado'), /3 países con cambios recientes/);
+    assert.match(await pub.textContent('#estado'), new RegExp(`${nc} países con cambios recientes`));
     await pub.close();
     await page.unroute(url);
   });
