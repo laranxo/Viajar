@@ -52,9 +52,9 @@ export const TUTORIALS = {
     ['presupuesto', 'input[data-ch=hyp]']
   ]),
   gastos: tour('gastos', [
-    ['gastos', '#e_amt'],
-    ['gastos', 'details.fx summary'], // i18n: no (selectores)
-    ['gastos', '#exf button.pri'] // i18n: no
+    ['gastos', '#q_amt'],
+    ['gastos', '#qf button[data-fuel]'], // i18n: no (selectores)
+    ['gastos', '#qf .chips'] // i18n: no
   ]),
   enruta: tour('enruta', [
     ['enruta', '#secs'],

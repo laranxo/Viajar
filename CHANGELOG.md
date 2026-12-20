@@ -13,6 +13,13 @@ Cómo se escribe (lo comprueba `npm test`):
 - Las pistas importadas nuevas llevan colores distintos de los de la ruta, para no confundirlas. (PR 164)
 - La pestaña elegida de la hoja del Mapa se ve igual que el modo elegido encima. (PR 164)
 
+## 2.232.0 · 2026-12-20
+- 📝 Un solo «Apuntar gasto»: Gastos usa el mismo apunte rápido que Hoy (importe y tocar la partida; ⛽ Combustible abre litros y km), con la fecha a la vista y, en «Más», el cuentakilómetros y la noche para el Diario. (PR 163)
+- ⚠️ Avisos más claros: arriba y a la vista los graves y los de seguridad y papeles; el resto, plegado por tema (ruta, vehículo, combustible y agua, clima, dinero, datos por completar) con cuántos hay. Presupuesto ya no repite todos: solo los de dinero, con un enlace a los demás en el Panel. (PR 163)
+- Ruta: los botones de la lista dicen lo que hacen (↶ Deshacer, ↷ Rehacer, ⇅ Invertir, ↺ Ida y vuelta, ⚡ Menos km) y el cálculo por carretera se elige como «Como coche» o «Según tu vehículo», sin siglas. (PR 163)
+- Mantenimiento: cada tarea dice cada cuántos km toca (por ejemplo «10.000 km») en vez de «MI», «M2» o «M3». (PR 163)
+- Los botones flotantes (↑ ↓ y «Desplegar todo») se apartan mientras bajas para no tapar lo que lees, y vuelven al parar o al subir. (PR 163)
+
 ## 2.231.0 · 2026-12-20
 - 🗺️ Un solo Mapa con dos modos: ✏️ Planificar y 🧭 Navegar. A pantalla completa (⛶), una hoja con pestañas «Ruta», «Sitios» y «Mapas y pistas» (a la derecha en tablet y ordenador); se abre como lo dejaste. (PR 162)
 - 🧭 El modo conducción se abre ahora en el Mapa, con tu posición (una flecha que gira con el rumbo) y el mapa siguiéndote; ◎ vuelve a seguirte si lo mueves. «🗺️ Sin mapa» deja solo los datos en grande. En horizontal, el mapa a la izquierda. (PR 162)

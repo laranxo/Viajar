@@ -44,7 +44,7 @@ test('Gastos: personas del diario, cuentas y asignar los antiguos', async () => 
   await handler('change', 'splitPeople')({value: 'Manu, Ana'});
   assert.deepEqual(journal().people, ['Manu', 'Ana']);
   const out = String(gastos.view());
-  assert.match(out, /id="e_by"/);
+  assert.match(out, /id="q_by"/);
   assert.match(out, /1 gasto sin quién pagó/);
   assert.match(out, /Manu paga 10,00 € a Ana/);
   els.set('#splitTo', {value: 'Manu'});

@@ -3,34 +3,25 @@ import {backupReminder} from '../backup.js';
 import {html} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, TERRAINS, currencies, journal, jName, journalScn, ccur, startCountry} from '../model.js';
-import {PAY, SLEEP, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed, daily, averages, planLifePerDay, FUEL_CAT, dayReport} from '../journal.js';
-import {expenseCats, incomeCats, kindOfCat, catName} from '../cats.js';
-import {catsLink} from '../catsui.js';
+import {S, journal, jName, journalScn, ccur, startCountry} from '../model.js';
+import {SLEEP, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed, daily, averages, planLifePerDay, dayReport} from '../journal.js';
+import {expenseCats, catName} from '../cats.js';
 import {realConsumption} from '../consumo.js';
 import {compute} from '../calc.js';
-import {addExpense, payerFields, payerOf} from './gastos.js';
-import {peopleOf} from '../split.js';
+import {quickForm} from '../quickexp.js';
 import {calcCard} from '../fxcalc.js';
 import {compress, putPhoto, getPhoto, showPhoto, fillPhotos, dayPhotoId, DAY_MAX} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
 import {space} from '../store.js';
 import {canAdd} from '../apoyo.js';
 import {allowAdd} from '../apoyoui.js';
-import {kpi, options, countryOptions, fullOptions, NUM_INPUT} from '../components.js';
+import {kpi, options, countryOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {$, fmt, fdate, megas, sum, today, toast, here, days, shareText, toNum} from '../util.js';
+import {$, fmt, fdate, megas, sum, today, toast, here, days, shareText} from '../util.js';
 import {eur, paid} from '../money.js';
 
-/** Fecha que se está apuntando (hoy salvo que la cambies), ubicación del día y foto del próximo ticket. */
-let date = null, spot = null, photo = null;
-
-/** Partidas de gasto, las que más usas primero. */
-function catsByUse(st) {
-  const n = {};
-  S.expenses.forEach(e => { if (e.kind !== 'ingreso') n[e.cat] = (n[e.cat] || 0) + 1; });
-  return Object.entries(expenseCats(st, {pick: true})).map(([k, name], i) => ({k, name, n: n[k] || 0, i})).sort((a, b) => b.n - a.n || a.i - b.i);
-}
+/** Fecha que se está apuntando (hoy salvo que la cambies) y ubicación del día. */
+let date = null, spot = null;
 
 /** Pinta Hoy: apuntar un gasto o repostaje, el día (km, noche, nota), parte, calculadora y lo apuntado hoy. */
 export function view() {
@@ -51,40 +42,7 @@ export function view() {
   </div>
 
   <h2>${t('hoy.add')} ${hq('hoy.gasto')}</h2>
-  <form id="qf" class="card" data-sub="quick"><button hidden disabled aria-hidden="true"></button>
-    <div class="row qamt">
-      <div><label for="q_amt">${t('hoy.amount')}</label><input ${NUM_INPUT} id="q_amt" required data-in="conv" data-conv="amt"></div>
-      <div><label for="q_cur">${t('hoy.cur')}</label><select id="q_cur" data-ch="conv" data-conv="cur">${options(currencies().map(c => [c, c]), cur)}</select></div>
-    </div>
-    <div class="convline"><span class="small" data-conv="out" aria-live="polite"></span><button type="button" class="sm" data-act="calcFrom">🧮 ${t('hoy.calcBtn')}</button></div>
-    ${peopleOf(J).length > 1 ? html`<div class="row">${payerFields('q', peopleOf(J), entriesOf(J.id))}</div>` : ''}
-    <div class="wide-field"><label for="q_n">${t('hoy.noteOpt')}</label><input id="q_n" placeholder="${t('hoy.noteEg')}"></div>
-    <div class="btns"><label class="btn" for="q_photo">📷 ${t('hoy.ticket')}${photo ? ' ✓' : ''}</label><input type="file" id="q_photo" accept="image/*" capture="environment" data-ch="hoyPhoto" hidden>
-      <label class="btn"><input type="checkbox" id="q_loc"> 📍 ${t('hoy.locHere')}</label></div>
-    <p class="small muted">${t('hoy.tapCat')}</p>
-    <div id="q_fuel" class="fuelbox" hidden>
-      <p class="small">${t('hoy.fuelHint')}</p>
-      <div class="row">
-        <div><label for="q_l">${t('hoy.liters')}</label><input ${NUM_INPUT} id="q_l"></div>
-        <div><label for="q_odo">${t('hoy.odo')}</label><input type="number" inputmode="numeric" id="q_odo" placeholder="${day?.odo || prev?.odo || ''}"></div>
-        <div><label for="q_full">${t('hoy.full')}</label><select id="q_full">${fullOptions()}</select></div>
-        <div><label for="q_ter">${t('hoy.terrain')}</label><select id="q_ter">${options([['', t('hoy.terrain.mix')], ...Object.entries(TERRAINS).filter(([k]) => k !== 'ferry')])}</select></div>
-      </div>
-      <button class="pri" name="cat" value="${FUEL_CAT}">⛽ ${t('hoy.fuelSave')}</button>
-    </div>
-    <div class="chips">${catsByUse(st).map(c => c.k === FUEL_CAT
-      ? html`<button class="chip" name="cat" value="${c.k}" data-fuel aria-controls="q_fuel" aria-expanded="false">⛽ ${c.name}</button>`
-      : html`<button class="chip" name="cat" value="${c.k}">${c.name}</button>`)}${catsLink('chip')}</div>
-    <details class="fx"><summary class="small">${t('hoy.more')} ${hq('hoy.mas')}</summary><div class="row">
-      <div><label for="q_c">${t('hoy.country')}</label><select id="q_c" data-ch="conv" data-conv="country">${countryOptions(country)}</select></div>
-      <div><label for="q_pay">${t('hoy.pay')}</label><select id="q_pay">${options(Object.entries(PAY), last.pay || 'efectivo')}</select></div>
-      <div><label for="q_city">${t('hoy.city')}</label><input id="q_city" value="${day?.place?.name || ''}"></div>
-      <div><label for="q_rate">${t('hoy.rate')}</label><input ${NUM_INPUT} id="q_rate" placeholder="${t('hoy.auto')}" data-in="conv" data-conv="rate"></div>
-    </div>
-    <p class="small">${t('hoy.income')}</p>
-    <div class="chips">${Object.entries(incomeCats(st, {pick: true})).map(([k, name]) => html`<button class="chip inc" name="cat" value="${k}">＋ ${name}</button>`)}</div>
-    </details>
-  </form>
+  ${quickForm({J, date: d0, country, cur, last, odo: day?.odo || prev?.odo || '', city: day?.place?.name || '', more: 'hoy.mas'})}
   ${calcCard(country, 'hoy.calc')}
 
   <h2>${t('hoy.theDay')} ${hq('hoy.eldia')}</h2>
@@ -177,27 +135,6 @@ on('click', 'dayPhotoDel', async el => {
   return commit();
 });
 on('change', 'hoyDate', el => { date = el.value || today(); spot = null; render(); });
-on('change', 'hoyPhoto', async el => {
-  const f = el.files[0]; if (!f) return;
-  try { photo = await compress(f); toast(t('hoy.photoOk')); render(); } catch { toast(t('doc.photo.fail')); }
-});
-on('submit', 'quick', async (form, e) => {
-  const cat = e.submitter?.value, box = $('#q_fuel');
-  if (!cat) return toast(t('hoy.needCat'));
-  const amount = toNum($('#q_amt').value); // admite «12,5» y «12.5» (C-02)
-  if (!(amount > 0)) return toast(t('hoy.needAmount'));
-  // la partida Combustible no apunta al momento: abre litros, cuentakilómetros y lleno, y se apunta con su botón
-  if (e.submitter.hasAttribute('data-fuel') && box.hidden) { box.hidden = false; e.submitter.setAttribute('aria-expanded', 'true'); box.scrollIntoView({block: 'nearest'}); $('#q_l').focus(); return; }
-  const fuel = cat === FUEL_CAT, pos = $('#q_loc').checked ? await here() : null, cur = $('#q_cur').value;
-  if ($('#q_loc').checked && !pos) toast(t('hoy.locFail'));
-  await addExpense({date, country: $('#q_c').value, city: $('#q_city').value.trim(), cat, amount, cur, rate: toNum($('#q_rate').value) || null,
-    ...(fuel ? {liters: toNum($('#q_l').value) || null, odo: +$('#q_odo').value || null, full: $('#q_full').value === '1', terrain: $('#q_ter').value} : {}),
-    pay: $('#q_pay').value, notes: $('#q_n').value.trim(), pos, ...payerOf('q')}, photo);
-  photo = null;
-  const kind = kindOfCat(S.settings, cat), v = {v: `${fmt(amount, 2)} ${cur}`, cat: catName({cat, kind}, S.settings)};
-  toast(kind === 'ingreso' ? t('hoy.addedInc', v) : t('hoy.addedExp', v));
-  return commit();
-});
 on('click', 'hoySpot', async el => {
   el.textContent = '📍 ' + t('hoy.locating');
   spot = await here();

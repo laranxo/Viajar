@@ -5,7 +5,7 @@ import {hq} from '../helpitems.js';
 import {S, CATS, RECURRENT, scn, cname, val, isEurope} from '../model.js';
 import {expenseCats} from '../cats.js';
 import {compute, parkPass} from '../calc.js';
-import {kpi, warnings, field, sourcesTable, cols2} from '../components.js';
+import {kpi, warnings, warnList, field, sourcesTable, cols2} from '../components.js';
 import {on, commit, setNum} from '../events.js';
 import {HYP as HYP_RULES} from '../valid.js';
 import {sum} from '../util.js';
@@ -18,10 +18,14 @@ const HYP = ['fuel', 'life', 'km', 'extra'];
 /** Países del viaje donde la Carta Verde puede valer (fuera de la UE): el usuario marca si su póliza los cubre. */
 export const greenCardCountries = visited => visited.filter(c => !isEurope(c) && val(`${c}.seguros.carta_verde`) === true);
 
+/** En Presupuesto, solo los avisos de dinero y de datos por completar; los demás, en el Panel (sin repetirlos). */
+const MONEY_TOPICS = ['dinero', 'datos'];
+
 /** Pinta Presupuesto: optimista, probable y desfavorable, hipótesis, parámetros, desglose por país, garantías, avisos y fuentes. */
 export function view() {
   const sc = scn(), st = S.settings, names = expenseCats(st);
   const Rs = {opt: compute(sc, 'opt'), pro: compute(sc, 'pro'), des: compute(sc, 'des')}, R = Rs.pro;
+  const money = warnList(R, MONEY_TOPICS), allW = warnList(R).length;
   return html`<h1>${t('nav.tab.presupuesto')}</h1>
   ${cols2(html`<div class="kpis">
     ${kpi(eur(R.total), t('bud.k.pro'))}${kpi(eur(R.total / R.occ), t('bud.k.person'))}${kpi(eur(R.total / R.totalDays), t('hoy.avg.perDay'))}
@@ -48,7 +52,8 @@ export function view() {
   </tbody></table></div>
   <h2>${t('bud.bonds')} ${hq('presupuesto.garantias')}</h2>
   <p>${R.visited.includes('EG') ? t('bud.bonds.eg') : t('bud.bonds.none')}</p>
-  <h2>${t('bud.warn')} ${hq('presupuesto.avisos')}</h2>${warnings(R)}
+  <h2>${t('bud.warn')} ${hq('presupuesto.avisos')}</h2>${money.length ? warnings(R, {topics: MONEY_TOPICS, id: 'avisos.presupuesto'}) : html`<p class="muted">${t('panel.noWarnings')}</p>`}
+  ${allW > money.length ? html`<p class="small"><a href="#panel">${t('bud.warn.all', {n: allW})}</a></p>` : ''}
   ${sourcesTable(R, null, 'presupuesto.fuentes')}`, 'side-rest')}`;
 }
 
