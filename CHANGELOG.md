@@ -8,10 +8,16 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.235.0 · 2026-12-20
+## 2.237.0 · 2026-12-20
 - 🧭 El Panel enseña arriba lo que toca según el momento del viaje: antes de salir, los siguientes pasos que faltan (vehículo, km reales, avisos graves, ferris, papeles, copia y sin conexión), cada uno lleva a su sitio; de viaje, el día, lo gastado hoy frente a lo previsto y la siguiente parada; de vuelta, días, km y gasto. La app elige el momento sola y se puede cambiar a mano. (PR 166)
 - ❓ La ayuda en un solo sitio: la Guía (primeros pasos y tutoriales) pasa a la Ayuda, con el mismo buscador; arriba quedan 💬 Foro, ⚙️ Ajustes y ? Ayuda. Los enlaces viejos a la Guía abren la Ayuda. (PR 166)
 - ⚙️ Ajustes en 4 grupos (Apariencia y menú, Mis datos, Cálculos y conducción, Conexión y privacidad), con un buscador que deja solo lo que coincide (también en su «?») y botones para saltar a cada grupo; instalar, apoyo y Acerca de, al final. (PR 166)
+
+## 2.236.0 · 2026-12-20
+- ⚡ Navegar (y el Mapa) se abre en menos de un segundo aunque la cobertura sea mala: ya no espera cada vez al índice de mapas de Hugging Face; usa el que ya tiene y lo pone al día por detrás. (PR 167)
+- 🧭 Seguir una pista GPX en Navegar: en Mapa › Mapas y pistas, «🧭 Seguir» elige la pista; verás los km que quedan y el siguiente punto, también sin ruta planificada. (PR 167)
+- 🔔 Avisos al seguir la pista, con mensaje, vibración y pitido: al salirte (de serie a 100 m), al ir al revés, al acercarte a sus puntos y a las gasolineras junto a ella (de serie a 1 km) y al llegar al final. Se ajustan en Ajustes › Modo conducción. (PR 167)
+- Las pistas importadas guardan más detalle en las curvas (y menos en las rectas), para avisar con precisión. Las importadas antes avisan con más margen: vuelve a importarlas para afinar. (PR 167)
 
 ## 2.234.0 · 2026-12-20
 - La Guía y la ayuda de Ajustes › Servicios en línea explican «Cambios en la seguridad», la página pública de avisos y el interruptor de EE. UU. (PR 165)

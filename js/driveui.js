@@ -20,6 +20,8 @@ import {emergency} from './retplan.js';
 import {speedLimits} from './speedlimits.js';
 import {compass} from './meteo.js';
 import {DRIVE_ITEMS, driveItems, moveItem, awake, fix, startGps, startDrive, stopDrive, driving} from './drive.js';
+import {prepare, followState, newNear, OFF_M, NEAR_KM} from './follow.js';
+import {fuelPoints} from './geo.js';
 
 /** Una lectura del GPS vale para «dónde estás» durante estos minutos. */
 const FIX_MIN = 2;
@@ -131,7 +133,8 @@ const ITEMS = {
     }
     return grid(big(t('drv.time'), fdate(Date.now(), 'time', tz), sub));
   },
-  share: () => html`<button class="drive-wide" data-act="driveShare">📍 ${t('drv.share')}</button>`
+  share: () => html`<button class="drive-wide" data-act="driveShare">📍 ${t('drv.share')}</button>`,
+  track: () => trackItem()
 };
 
 /** Minutos de diferencia de una zona horaria con UTC ahora mismo (con el horario de verano que toque). */
@@ -157,11 +160,70 @@ const gpsSpeed = () => units(fresh() && fix.speed != null ? `${fmt(fix.speed)} k
 const gpsLine = () => !fresh() ? t('drv.gps.wait') : [heading(fix) != null ? `🧭 ${compass(fix.heading)}` : '',
   fix.alt != null ? units(`⛰ ${fmt(fix.alt)} m`) : ''].filter(Boolean).join(' · ') || t('drv.gps.ok');
 /** Con cada lectura del GPS, solo se cambian la velocidad y su línea (sin repintar toda la pantalla). Lo usa también Mapa › Navegar. */
-export function paintGps() {
-  const a = document.getElementById('drv-spd'), b = document.getElementById('drv-gps');
+export function paintGps(f) {
+  const a = document.getElementById('drv-spd'), b = document.getElementById('drv-gps'), c = document.getElementById('drv-trk');
   if (a) a.textContent = gpsSpeed();
   if (b) b.textContent = gpsLine();
+  const F = following();
+  if (F && f && shownItems().includes('track')) alarms(F); // sin el dato «Pista que sigues», tampoco sus avisos
+  if (c) c.innerHTML = String(trackBody(F));
 }
+
+/* ---------- Seguir una pista (fase 3) ---------- */
+/** Pista que sigues ya preparada, km por donde ibas, puntos ya avisados y cuántas lecturas seguidas lleva cada aviso. */
+let prep = null, prev = null, done = new Set(), was = {};
+/** La pista que sigues: visible y marcada con «🧭 Seguir» en Mapa › Mapas y pistas; null si ninguna. */
+export const followed = () => S.layers.find(l => l.follow && !l.hide && l.lines?.length) || null;
+/** La pista que sigues ({T: preparada, st: dónde estás en ella o null sin GPS}); null si no sigues ninguna. */
+function following() {
+  const ly = followed();
+  if (!ly) return (prep = null);
+  if (prep?.src !== ly.lines) { prep = prepare(ly, fuelPoints()); prep.src = ly.lines; prev = null; done = new Set(); was = {}; } // otra pista o invertida: de cero
+  const st = fresh() ? followState(prep, {...fix, heading: heading(fix)}, prev, (S.settings.folOff || OFF_M) / 1000 * (prep.coarse ? 5 : 1)) : null;
+  if (st && !st.out) prev = st.along;
+  return {T: prep, st};
+}
+/** Aviso con sonido y vibración: al acercarte a un punto, al salirte de la pista y al ir al revés (una vez por cada vez). */
+function alarms({T, st}) {
+  if (!st) return;
+  const near = newNear(T, st, S.settings.folNear || NEAR_KM, done);
+  const msgs = near.map(x => { const v = {name: x.name || t('u.unnamed'), km: fmt(Math.max(0, x.along - st.along), 1)}; return x.kind === 'fuel' ? t('fol.near.fuel', v) : t('fol.near', v); });
+  // fuera de pista y al revés, a la segunda lectura seguida (un salto del GPS no pita); el final, a la primera
+  const n = k => (was[k] = st[k] ? (was[k] || 0) + 1 : 0);
+  if (n('out') === 2) msgs.push(t('fol.out', {m: fmt(st.off * 1000)}));
+  if (n('wrong') === 2) msgs.push(t('fol.wrong'));
+  if (n('end') === 1) msgs.push(t('fol.end'));
+  if (!msgs.length) return;
+  toast(msgs.join(' · '));
+  navigator.vibrate?.([200, 100, 200]);
+  if (S.settings.folSound !== false) beep();
+}
+/** Sonido de los avisos: se crea (o se reanuda) con un toque, porque iPhone y otros navegadores no dejan sonar sin uno antes. */
+let audio = null;
+const unlockAudio = () => { try { audio ??= new AudioContext(); if (audio.state !== 'running') audio.resume(); } catch { audio = null; } };
+/** Dos pitidos cortos (sin archivos de sonido: los hace el navegador). */
+function beep() {
+  try {
+    unlockAudio();
+    const A = audio, o = A.createOscillator(), g = A.createGain(), t0 = A.currentTime;
+    o.frequency.value = 880; g.gain.setValueAtTime(0, t0);
+    [0, 0.25].forEach(d => { g.gain.setValueAtTime(0.3, t0 + d); g.gain.setValueAtTime(0, t0 + d + 0.15); });
+    o.connect(g).connect(A.destination); o.start(t0); o.stop(t0 + 0.45);
+  } catch { /* sin audio (navegador antiguo o bloqueado): queda la vibración y el aviso escrito */ }
+}
+/** Lo que se ve de la pista: km que quedan, el siguiente punto y, en rojo, fuera de pista o al revés. */
+function trackBody(F) {
+  if (!F) return '';
+  const {T, st} = F, n = st?.next;
+  return html`${grid(big(t('fol.left'), st ? fmt(st.left, st.left < 10 ? 1 : 0) + ' km' : fmt(T.total) + ' km', T.name),
+    big(n ? (n.kind === 'fuel' ? '⛽ ' : '📍 ') + (n.name || t('u.unnamed')) : t('fol.next'), n ? fmt(n.km, n.km < 10 ? 1 : 0) + ' km' : '—', st ? '' : t('drv.gps.wait')))}
+    ${st?.out ? html`<div class="warn bad">⚠ ${t('fol.out', {m: fmt(st.off * 1000)})}</div>` : ''}
+    ${st?.wrong ? html`<div class="warn bad">↩ ${t('fol.wrong')}</div>` : ''}
+    ${st?.end ? html`<div class="warn">🏁 ${t('fol.end')}</div>` : ''}
+    ${T.coarse ? html`<p class="small muted">${t('fol.coarse')}</p>` : ''}`;
+}
+/** Dato «Pista que sigues»: vacío si no sigues ninguna. */
+const trackItem = () => { const F = following(); return F ? html`<div id="drv-trk" class="drive-trk">${trackBody(F)}</div>` : ''; };
 
 /** Los datos que se ven, en su orden. */
 export const shownItems = () => driveItems(S.settings.drive).filter(x => x.on).map(x => x.id);
@@ -178,12 +240,16 @@ const driveTop = () => html`<div class="drive-top"><span class="small">${awake()
     <button data-act="driveSet" aria-label="${t('drv.set.title')}">⚙</button><button class="pri" data-act="driveOff">✕ ${t('er.drive.exit')}</button></span></div>`;
 
 /** El modo conducción sin ruta (no hay tramos): solo la barra de arriba y cómo empezar. */
-export const driveEmpty = () => html`<section class="drive" aria-label="${t('er.drive')}">${driveTop()}<p class="muted">${t('er.noLegs')}</p></section>`;
+export function driveEmpty() {
+  const tr = shownItems().includes('track') && trackItem();
+  if (tr) startGps(paintGps, paintGps);
+  return html`<section class="drive" aria-label="${t('er.drive')}">${driveTop()}${tr || html`<p class="muted">${t('er.noLegs')}</p>`}</section>`;
+}
 
 /** Pinta el modo conducción con los datos elegidos. C: el contexto de En ruta (tripContext; ver ITEMS). */
 export function driveView(C) {
   const ids = shownItems();
-  if (ids.includes('speed')) startGps(paintGps, paintGps); // también cada poco: sin lecturas (túnel) pasa a «—»
+  if (ids.includes('speed') || ids.includes('track') && followed()) startGps(paintGps, paintGps); // también cada poco: sin lecturas (túnel) pasa a «—»
   return html`<section class="drive" aria-label="${t('er.drive')}">
   ${driveTop()}
   ${ids.map(id => ITEMS[id](C))}
@@ -198,8 +264,16 @@ export function driveCard() {
   return html`<h2 id="conduccion">🚐 ${t('drv.set.title')} ${hq('ajustes.conduccion')}</h2>
   <div class="card"><ol class="drive-set">${list.map((x, k) => html`<li><label><input type="checkbox" data-ch="driveItem" data-id="${x.id}" ${x.on ? 'checked' : ''}> ${t(`drv.item.${x.id}`)}</label>
     <span class="btns"><button class="sm" data-act="driveMove" data-id="${x.id}" data-d="-1" aria-label="${t('drv.up', {x: t(`drv.item.${x.id}`)})}" ${k ? '' : 'disabled'}>↑</button><button class="sm" data-act="driveMove" data-id="${x.id}" data-d="1" aria-label="${t('drv.down', {x: t(`drv.item.${x.id}`)})}" ${k < list.length - 1 ? '' : 'disabled'}>↓</button></span></li>`)}</ol>
-    <div class="row"><button class="sm" data-act="driveReset">${t('drv.set.reset')}</button></div></div>`;
+    <div class="row"><button class="sm" data-act="driveReset">${t('drv.set.reset')}</button></div>
+    <h3>${t('fol.set')}</h3>
+    <div class="row"><label>${t('fol.set.off')} <input type="number" inputmode="numeric" min="20" max="2000" step="10" data-ch="folSet" data-k="folOff" value="${S.settings.folOff || OFF_M}"></label>
+      <label>${t('fol.set.near')} <input type="number" inputmode="decimal" min="0.1" max="20" step="0.1" data-ch="folSet" data-k="folNear" value="${S.settings.folNear || NEAR_KM}"></label></div>
+    <label><input type="checkbox" data-ch="folSound" ${S.settings.folSound !== false ? 'checked' : ''}> ${t('fol.set.sound')}</label></div>`;
 }
+/** Límites de los ajustes de seguir una pista (lo de fuera se ajusta al borde). */
+const FOL_SET = {folOff: [20, 2000], folNear: [0.1, 20]};
+on('change', 'folSet', el => { const [a, b] = FOL_SET[el.dataset.k] || []; const v = +el.value; if (!a || !(v > 0)) return; S.settings[el.dataset.k] = Math.min(b, Math.max(a, v)); return commit(); });
+on('change', 'folSound', el => { S.settings.folSound = el.checked; return commit(); });
 
 on('change', 'driveItem', el => {
   if (!Object.hasOwn(DRIVE_ITEMS, el.dataset.id)) return;
@@ -213,6 +287,7 @@ on('click', 'driveMap', () => { S.settings.driveMap = !driveMap(); return commit
 // Entrar y salir del modo conducción (aquí y no en Mapa, que se carga al abrirlo: el botón de En ruta funciona desde el arranque).
 // Se abre en Mapa › Navegar, con la pantalla encendida y, si se puede, a pantalla completa (lo pide el mismo toque).
 on('click', 'driveOn', () => { // un solo pintado: el del cambio de pantalla o, ya en Mapa, este (startDrive repinta al tener la pantalla encendida)
+  if (followed() && S.settings.folSound !== false) unlockAudio(); // el pitido de los avisos necesita este toque
   const p = startDrive(render); if (location.hash !== '#mapa') location.hash = 'mapa'; else render(); return p;
 });
 on('click', 'driveOff', () => { stopDrive(); render(); });

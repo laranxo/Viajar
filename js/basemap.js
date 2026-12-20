@@ -32,12 +32,33 @@ const reliefAttribution = () => t('bm.reliefAttrib');
  * como mucho esperando a la red (0: sin límite) antes de usar la copia guardada al descargar. */
 export async function mapIndex(set = 'maps', wait = 0) {
   try {
-    const r = await fetch(setUrl(set) + 'index.json', {cache: 'no-cache', ...wait && {signal: AbortSignal.timeout(wait)}});
-    if (r.ok) return await r.json();
+    const url = setUrl(set), r = await fetch(url + 'index.json', {cache: 'no-cache', ...wait && {signal: AbortSignal.timeout(wait)}});
+    if (r.ok) return (last[url] = {idx: await r.json(), at: Date.now()}).idx;
   } catch { /* sin red: la copia guardada al descargar */ }
-  const hit = await (await caches.open(CACHE)).match(SETS[set].local + 'index.json');
-  return hit ? hit.json() : null;
+  return savedIndex(set);
 }
+/** La copia del índice guardada al descargar un mapa (null si nunca se bajó ninguno). */
+const savedIndex = async set => { const hit = await (await caches.open(CACHE)).match(SETS[set].local + 'index.json'); return hit ? hit.json() : null; };
+/** Último índice leído de la red en esta sesión, por dirección: {idx, at}. */
+const last = {};
+/** Cada cuánto (ms) se vuelve a mirar el índice en la red al abrir el mapa (en segundo plano: el mapa no espera). */
+const INDEX_FRESH_MS = 10 * 6e4;
+/**
+ * Índice para pintar el mapa sin esperar a la red (Manu 2026-12-20: Navegar tardaba segundos con mala cobertura porque
+ * cada apertura del mapa esperaba a Hugging Face): el de esta sesión o la copia guardada al descargar, y se refresca
+ * por detrás; solo la primera vez sin ninguno espera a la red, como mucho wait ms.
+ */
+export async function quickIndex(set = 'maps', wait = 1500) {
+  const url = setUrl(set), L = last[url];
+  if (L && Date.now() - L.at < INDEX_FRESH_MS) return L.idx;
+  const have = L?.idx || await savedIndex(set);
+  if (!have && !tried[url]) { tried[url] = Date.now(); return mapIndex(set, wait); } // la primera vez, un poco
+  // por detrás: la próxima vez, al día
+  if (have || Date.now() - (tried[url] || 0) > INDEX_FRESH_MS) { tried[url] = Date.now(); mapIndex(set).catch(() => {}); }
+  return have;
+}
+/** Cuándo se intentó leer el índice de la red en esta sesión, por dirección (sin red, no se espera cada vez). */
+const tried = {};
 
 /** Código de zona de una ruta guardada (archivo entero o trozo de una descarga a medias). */
 const codeOf = p => p.split('/').pop().replace(/\.pmtiles(\..*)?$/, '');
@@ -154,6 +175,8 @@ async function dropParts(cache, local, file, keep) {
 export const removeMap = async (info, set = 'maps') => { const cache = await caches.open(CACHE); await dropParts(cache, SETS[set].local, info.file); return cache.delete(SETS[set].local + info.file); };
 /** Índices publicados del mapa detallado y del relieve, pedidos a la vez: [idx, rel]. */
 export const mapIndexes = (wait = 0) => Promise.all([mapIndex('maps', wait), mapIndex('relief', wait)]);
+/** Los dos índices sin esperar a la red (ver quickIndex): para pintar el mapa. */
+export const quickIndexes = () => Promise.all([quickIndex('maps'), quickIndex('relief')]);
 /** Mapa detallado y relieve de cada zona de los países visited: [[set, código, info, guardado]] ([] sin índice
  * publicado). indexes: [idx, rel] ya leídos (si no, se piden con wait). */
 export async function routeMapsState(visited, wait = 0, indexes) {

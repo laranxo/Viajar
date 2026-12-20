@@ -1,7 +1,7 @@
 // GPX y KML de la ruta (js/gpx.js): formato, grupos, colores de Organic Maps y escapado.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {toGpx, toKml} from '../js/gpx.js';
+import {toGpx, toKml, budget} from '../js/gpx.js';
 
 const lines = [[[-5.6, 36.1], [-5.5, 35.9]]];
 const pts = [{lat: 36.1, lon: -5.6, name: 'A & B', desc: '<nota>', type: 'Paradas', color: 'blue'}, {lat: 35.9, lon: -5.5, name: 'Noche 1', type: 'Noches', color: 'purple'}];
@@ -53,4 +53,13 @@ test('pista al revés: el orden de las líneas y el de sus puntos, sin tocar la 
   assert.deepEqual(lines[0], [[1, 1], [2, 2]], 'la entrada no cambia');
   assert.deepEqual(flipLines(flipLines(lines)), lines, 'dos vueltas: como estaba');
   assert.deepEqual(flipLines([]), []);
+});
+
+test('budget: una pista con muchos puntos se aclara por igual en todas sus líneas, con su principio y su final', () => {
+  const l = n => Array.from({length: n}, (_, i) => [i, 0]);
+  const out = budget([l(30000), l(10000)], 20000);
+  assert.ok(out.reduce((s, x) => s + x.length, 0) <= 20002);
+  assert.deepEqual(out[0].at(-1), [29999, 0]); assert.deepEqual(out[1][0], [0, 0]);
+  const small = [l(5)];
+  assert.equal(budget(small), small, 'por debajo del tope, igual');
 });

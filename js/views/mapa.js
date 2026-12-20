@@ -19,7 +19,7 @@ import {landButton} from '../landui.js';
 import {addStopForm, routeBar, stopsList, addButton, addButtons, legSummary, legFields, movePoint, insertPoint, layerStops} from '../stopsui.js';
 import {stopsOf} from '../route.js';
 import {logNet} from '../netlog.js';
-import {mapIndex, mapIndexes, mapsState, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer, routeMapsTodo} from '../basemap.js';
+import {mapIndex, mapIndexes, quickIndexes, mapsState, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer, routeMapsTodo} from '../basemap.js';
 import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from '../offline.js';
 import {SITE_CATS} from '../sites.js';
 import {imperial, localizeDom} from '../units.js';
@@ -135,6 +135,7 @@ const mapsBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h2>
 const trackRow = (l, i) => html`<li class="trk${l.hide ? ' off' : ''}"><span class="lg" style="background:${l.color || COLORS.user}"></span>
   <b>${l.name}</b> <span class="small muted">${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}${l.hide ? ' · ' + t('map.trk.hidden') : ''}</span>
   <span class="btns"><button class="sm" data-act="layerHide" data-i="${i}" aria-pressed="${!l.hide}">${l.hide ? '🚫 ' + t('map.trk.show') : '👁 ' + t('map.trk.hide')}</button>
+  <button class="sm" data-act="layerFollow" data-i="${i}" aria-pressed="${!!l.follow}" ${l.lines.length ? '' : 'disabled'}>🧭 ${l.follow ? t('map.trk.following') : t('map.trk.follow')}</button>
   <button class="sm" data-act="layerFlip" data-i="${i}">⇄ ${t('map.trk.flip')}</button>
   <button class="sm" data-act="layerStops" data-i="${i}">${t('map.gpx.toStops')}</button>
   <button class="sm" data-act="layerDel" data-i="${i}" aria-label="${t('map.layerDel')}">✕</button></span></li>`;
@@ -217,7 +218,7 @@ function buildLayers(L) {
   R.refuels.forEach(x => refuels.addLayer(dot(L, x.place.lat, x.place.lon, COLORS.refuel, 7).bindTooltip(esc(t('map.refuelTip', {l: fmt(x.liters), place: x.place.name, v: eur(x.eur, 0, x.country)})))));
   S.layers.filter(ly => !ly.hide).forEach(ly => {
     const color = ly.color || COLORS.user;
-    ly.lines.forEach(l => user.addLayer(L.polyline(toLatLng(l), {color, weight: 4}).bindTooltip(esc(ly.name)))); // nombre del archivo: texto, no HTML
+    ly.lines.forEach(l => user.addLayer(L.polyline(toLatLng(l), {color, weight: ly.follow ? 7 : 4, opacity: ly.follow ? .9 : 1}).bindTooltip(esc(ly.name)))); // la que sigues, más gruesa · el nombre del archivo: texto, no HTML
     ly.pts.forEach(p => user.addLayer(dot(L, p.lat, p.lon, color).bindPopup(popupPlace({name: p.name || ly.name, lat: p.lat, lon: p.lon, country: nearestCountry(p.lat, p.lon), type: 'importado'}))));
   });
   return g;
@@ -250,11 +251,11 @@ export async function after() {
   if (reuse) { el.replaceWith(map.getContainer()); map.invalidateSize(); if (nav) listenGps(); else { fillZones(); fillMaps(); } return; }
   fillZones(); // las listas de zonas y mapas para guardar no necesitan Leaflet: salen aunque tarde o falle
   fillMaps();
-  const [L, , [idx, rel]] = await Promise.all([loadMapLibs(), loadWorld(), mapIndexes(), loadPrices(routeCountries(scn()))]); // librerías solo al abrir Mapa (A-15), a la vez que lo demás
+  // librerías solo al abrir Mapa (A-15), a la vez que lo demás; el índice de mapas sin esperar a la red
+  const [L, , [idx, rel]] = await Promise.all([loadMapLibs(), loadWorld(), quickIndexes(), loadPrices(routeCountries(scn()))]);
   if (!el.isConnected) return;
   if (!L) { el.innerHTML = String(html`<p class="muted" style="padding:12px">${t('map.none')}</p>`); return; }
-  const mine = idx ? await savedMaps() : [], own = idx ? await ownBaseLayer(L, idx) : null;
-  const shade = await reliefLayer(L, rel, RELIEF_LAYER);
+  const [mine, own, shade] = await Promise.all([idx ? savedMaps() : [], idx ? ownBaseLayer(L, idx) : null, reliefLayer(L, rel, RELIEF_LAYER)]);
   if (!el.isConnected) return; // se cambió de pantalla mientras se preparaba
   if (map) { lastView = {c: map.getCenter(), z: map.getZoom()}; map.remove(); drawMe = null; } // repintado tras un cambio: el mismo encuadre
   // en la página, un dedo la desplaza y dos mueven el mapa; a pantalla completa y en Navegar no hay página: un dedo basta
@@ -343,7 +344,7 @@ function gpsMark(L) {
   if (fresh()) drawMe(fix);
 }
 /** Con cada lectura del GPS: la velocidad y su línea (sin repintar la pantalla) y tu posición en el mapa. */
-const listenGps = () => startGps(f => { paintGps(); drawMe?.(f); }, paintGps);
+const listenGps = () => startGps(f => { paintGps(f); drawMe?.(f); }, paintGps);
 
 /** Marcador del lugar de «Ver en el mapa»: se arrastra para corregir sus coordenadas, que se guardan al soltarlo. */
 function placeMarker(L, p) {
@@ -446,13 +447,18 @@ on('change', 'gpxImport', async el => {
   const f = el.files[0]; if (!f) return;
   const {pts, lines} = parseGeo(await f.text());
   if (!pts.length && !lines.length) return toast(t('map.gpx.empty'));
-  S.layers.push({name: f.name, pts, lines, color: TRACK_COLORS[S.layers.length % TRACK_COLORS.length]});
+  S.layers.push({name: f.name, pts, lines, fine: true, color: TRACK_COLORS[S.layers.length % TRACK_COLORS.length]});
   toast(t('map.gpx.done', {pts: pts.length, lines: lines.length}));
   return commit();
 });
 on('click', 'layerDel', el => { S.layers.splice(+el.dataset.i, 1); return commit(); });
 on('click', 'layerHide', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return; ly.hide = !ly.hide; return commit(); });
 on('click', 'layerFlip', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return; ly.lines = flipLines(ly.lines); ly.pts = [...ly.pts].reverse(); toast(t('map.trk.flipped')); return commit(); });
+on('click', 'layerFollow', el => { // una sola a la vez: la que sigues en Navegar (y se ve, aunque estuviera oculta)
+  const ly = S.layers[+el.dataset.i]; if (!ly) return;
+  const go = !ly.follow; S.layers.forEach(l => { delete l.follow; }); if (go) { ly.follow = true; ly.hide = false; toast(t('map.trk.followOn')); }
+  return commit();
+});
 on('click', 'layerStops', el => { const ly = S.layers[+el.dataset.i]; return ly && layerStops(ly); });
 
 const zoneByCode = async c => (await zoneIndex()).find(z => z.zone === c);
