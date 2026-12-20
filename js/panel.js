@@ -1,7 +1,9 @@
 // Ventana sobre la pantalla (#helpPanel): la usan la ayuda (help.js) y la hoja de sugerencias (feedback.js).
-// Se cierra tocando fuera, con un botón data-help o con Esc; abrir otra cierra la anterior.
+// Se cierra tocando fuera, con un botón data-help, con la ✕ fija arriba a la derecha (se ve aunque se baje en una
+// ayuda larga) o con Esc; abrir otra cierra la anterior.
 
 import {S} from './model.js';
+import {t} from './i18n.js';
 import {localizeHtml} from './units.js';
 
 let current = null;
@@ -13,7 +15,8 @@ export function showPanel(content, onTour) {
   o.id = 'helpPanel';
   o.setAttribute('role', 'dialog');
   o.setAttribute('aria-modal', 'true');
-  o.innerHTML = `<div class="help-box" tabindex="-1">${localizeHtml(content, S?.settings)}</div>`;
+  const x = t('u.close');
+  o.innerHTML = `<div class="help-box" tabindex="-1"><button class="panel-x" data-help="close" aria-label="${x}" title="${x}">✕</button>${localizeHtml(content, S?.settings)}</div>`;
   const close = () => { if (current !== close) return; current = null; o.remove(); removeEventListener('keydown', esc); back?.focus?.(); };
   const esc = e => { if (e.key === 'Escape') close(); }; // i18n: no (tecla)
   o.addEventListener('click', e => {

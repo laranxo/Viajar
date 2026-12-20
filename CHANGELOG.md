@@ -11,6 +11,9 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.247.0 · 2026-12-20
 - Por dentro: código más ordenado y una prueba que vigila que siga así (cálculos separados de las pantallas, sin importaciones en círculo). No cambia nada de lo que ves. (PR 176)
 
+## 2.246.0 · 2026-12-20
+- ✕ Las ventanas de ayuda «?», Novedades y sugerencias se cierran con una ✕ arriba a la derecha que sigue a la vista aunque bajes por una ayuda larga; ya no hace falta llegar al final para encontrar «Cerrar». (PR 174)
+
 ## 2.245.0 · 2026-12-20
 - ⚡ Potencia del mapa (Ajustes › Idioma y apariencia): Ligero, Normal o Completo. En Automático (de serie) la app lo elige con el móvil: memoria, núcleos, ahorro de datos, batería y, sobre todo en iPhone, si el mapa va a tirones al abrirlo (entonces pasa a Ligero y lo dice). (PR 175)
 - Ligero quita el relieve sombreado y las animaciones, pinta como mucho 150 sitios a la vez (más tus ★) y en Navegar mueve el mapa cada 3 s; Completo dibuja las líneas con más detalle. (PR 175)

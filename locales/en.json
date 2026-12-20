@@ -2654,7 +2654,7 @@
   "max.close": "Back (Esc)",
   "hq.app.hq.t": "“?” buttons on each block",
   "hq.app.hq.what": "Each block on each screen has its “?” with what it is and how to use it. All of them together make up this Help.",
-  "hq.app.hq.use": "- Tap the “?” to read the explanation; “See in the full help” brings you here, to the same point.\n- Reference blocks (weather, charts, calculator, workshops…) can only be hidden from Settings › Menu, without deleting anything; at the bottom of the screen, “Show all” brings them back.\n- Warnings and blocks where data is entered cannot be hidden.",
+  "hq.app.hq.use": "- Tap the “?” to read the explanation; “See in the full help” brings you here, to the same point.\n- Close the window with the ✕ at the top right (it stays in view as you scroll), with “Close” at the end, by tapping outside or with Esc.\n- Reference blocks (weather, charts, calculator, workshops…) can only be hidden from Settings › Menu, without deleting anything; at the bottom of the screen, “Show all” brings them back.\n- Warnings and blocks where data is entered cannot be hidden.",
   "hq.app.aviso.t": "“A new version is available” notice",
   "hq.app.aviso.what": "The app doesn't update by itself: when it downloads a new version, it asks.",
   "hq.app.aviso.use": "“Update” installs it (your data is kept); “Later” leaves it for whenever you like, in Settings › About; “What's new” shows its changes before you decide. Data (database, exchange rates and km) updates with «Update now» in Sources, or by itself if you turn on «Update when opening with a connection» in Settings › Privacy.",

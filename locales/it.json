@@ -2654,7 +2654,7 @@
   "max.close": "Torna (Esc)",
   "hq.app.hq.t": "Pulsanti «?» di ogni blocco",
   "hq.app.hq.what": "Ogni blocco di ogni schermata ha il suo «?» con cos’è e come si usa. Tutti insieme formano questo Aiuto.",
-  "hq.app.hq.use": "- Tocca il «?» per leggere la spiegazione; «Vedi nell’aiuto completo» ti porta qui, allo stesso punto.\n- I blocchi di consultazione (clima, grafici, calcolatrice, officine…) si nascondono solo da Impostazioni › Menu, senza cancellare nulla; in fondo alla schermata, «Mostra tutti» li fa ricomparire.\n- Gli avvisi e i blocchi dove si inseriscono dati non si possono nascondere.",
+  "hq.app.hq.use": "- Tocca il «?» per leggere la spiegazione; «Vedi nell’aiuto completo» ti porta qui, allo stesso punto.\n- La finestra si chiude con la ✕ in alto a destra (resta visibile mentre scorri), con «Chiudi» in fondo, toccando fuori o con Esc.\n- I blocchi di consultazione (clima, grafici, calcolatrice, officine…) si nascondono solo da Impostazioni › Menu, senza cancellare nulla; in fondo alla schermata, «Mostra tutti» li fa ricomparire.\n- Gli avvisi e i blocchi dove si inseriscono dati non si possono nascondere.",
   "hq.app.aviso.t": "Avviso «C’è una nuova versione»",
   "hq.app.aviso.what": "L’app non si aggiorna da sola: quando scarica una nuova versione, chiede.",
   "hq.app.aviso.use": "«Aggiorna» la installa (i tuoi dati restano); «Più tardi» la lascia per quando vuoi, in Impostazioni › Informazioni; «Novità» mostra cosa porta prima di decidere. I dati (banca dati, cambi e km) si aggiornano con «Aggiorna ora» in Fonti, o da soli se attivi «Aggiorna all’apertura con connessione» in Impostazioni › Privacy.",
