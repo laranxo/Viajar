@@ -13,7 +13,6 @@ import {on, commit, render, setNum} from '../events.js';
 import {SETTINGS} from '../valid.js';
 import {toast, curName, regionName, list, APP_NAME} from '../util.js';
 import {VERSION, isInstalled, isIOS, canInstall, promptInstall, checkUpdate, updateReady, pendingVersion, applyUpdate, offlineState} from '../install.js';
-import {profiles} from '../profiles.js';
 import {t, labels, translateDom, LANGS, chosenLang, chooseLang, systemLang} from '../i18n.js';
 import {THEMES, getTheme, setTheme, getGloves, setGloves} from '../theme.js';
 import {POWER_LEVELS, autoLevel, deviceInfo} from '../power.js';
@@ -23,13 +22,9 @@ import {driveCard} from '../driveui.js';
 import {openChangelog} from '../changelog.js';
 import {colorsSeg, supportCard, thanksLine} from '../apoyoui.js';
 import {adminCard} from '../adminui.js';
-import {goTo} from '../nav.js';
 import {reveal} from '../fold.js';
 import {backupBox, syncBox, profilesBox, deviceBox, fillDevice} from '../datosui.js';
 import {onlineBox, netBox, privacyBox} from '../netui.js';
-/** Aviso de una vez del contador en el Panel (main.js lo pinta desde aquí). */
-export {statsNote} from '../netui.js';
-
 /** Licencia del código (LICENSE.md del repositorio). */
 const LICENSE = {url: 'https://github.com/laranxo/viajar/blob/main/LICENSE.md', name: 'PolyForm Noncommercial 1.0.0'}; // i18n: no (nombre propio)
 

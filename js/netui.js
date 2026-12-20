@@ -1,6 +1,6 @@
 // Ajustes › Conexión y privacidad: servicios en línea (clave ORS, mapas, relieve, alertas de EE. UU.), estado de cada
 // conexión con «Probar conexiones» y privacidad (contador anónimo de js/stats.js), con su aviso de una vez en el Panel.
-import {html, th, tmd} from './html.js';
+import {html, tmd} from './html.js';
 import {hq} from './helpitems.js';
 import {S, save, optIn} from './model.js';
 import {probeAll} from './online.js';
@@ -8,7 +8,6 @@ import {SERVICES, netState} from './netlog.js';
 import {field, link, actionBar} from './components.js';
 import {on, commit, render} from './events.js';
 import {toast, fdate, list} from './util.js';
-import {profiles} from './profiles.js';
 import {t} from './i18n.js';
 import {MAPS_URL, RELIEF_URL} from './basemap.js';
 import {statsCode, statsOn, setStatsOn, privacySignal, counting, noteSeen, markNoteSeen, lastSent, sendStats} from './stats.js';

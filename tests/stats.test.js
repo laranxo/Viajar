@@ -8,6 +8,7 @@ import {handler} from '../js/events.js';
 import {VERSION} from '../js/install.js';
 import * as S from '../js/stats.js';
 import * as ajustes from '../js/views/ajustes.js';
+import {statsNote} from '../js/netui.js';
 
 const nav = {onLine: true};
 Object.defineProperty(globalThis, 'navigator', {value: nav, configurable: true});
@@ -75,12 +76,12 @@ test('no envía nada: interruptor apagado, DNT, GPC, sin conexión, sin código 
 test('Ajustes › Privacidad: casilla, aviso de DNT y de contador parado; el Panel avisa una vez', () => {
   reset('');
   assert.match(String(ajustes.view()), /id="privacidad"[\s\S]*data-ch="statsOn" checked[\s\S]*no está en marcha/);
-  assert.equal(String(ajustes.statsNote('panel')), '', 'sin contador no hay aviso');
+  assert.equal(String(statsNote('panel')), '', 'sin contador no hay aviso');
   reset();
-  assert.match(String(ajustes.statsNote('panel')), /data-act="statsSeen"/);
-  assert.equal(String(ajustes.statsNote('ruta')), '');
+  assert.match(String(statsNote('panel')), /data-act="statsSeen"/);
+  assert.equal(String(statsNote('ruta')), '');
   handler('click', 'statsSeen')(input(''));
-  assert.equal(String(ajustes.statsNote('panel')), '');
+  assert.equal(String(statsNote('panel')), '');
   handler('change', 'statsOn')({...input(''), checked: false});
   assert.equal(S.statsOn(), false);
   assert.match(String(ajustes.view()), /data-ch="statsOn"  >|data-ch="statsOn" (?!checked)/);

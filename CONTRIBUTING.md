@@ -72,7 +72,8 @@ No hay paso de compilación ni dependencias en tiempo de ejecución: lo que hay 
 
 1. Su valor por defecto en `defaultSettings()` (`js/model.js`): con eso no hace falta migración.
 2. Si es un número, su regla en `SETTINGS` de `js/valid.js` y el cambio con `setNum()`.
-3. El control, en su bloque de `js/views/ajustes.js` (los ajustes nuevos van siempre en Ajustes).
+3. El control, en su bloque de Ajustes (los ajustes nuevos van siempre en Ajustes): `js/views/ajustes.js`, o `js/netui.js`
+   (conexiones y privacidad) y `js/datosui.js` (copias, sincronizar y perfiles).
 4. Si describe el móvil y no el viaje (claves, mapas, lo elegido en pantalla), añádelo a `SKIP_SETTINGS` de
    `js/sync.js` para que no viaje al sincronizar.
 

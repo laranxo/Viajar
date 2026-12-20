@@ -7,10 +7,9 @@ import {feedbackBtn} from './feedback.js';
 import {S, save, useState} from './model.js';
 import {field, actionBar} from './components.js';
 import {on, commit, render} from './events.js';
-import {today, toast, download, shareFile, fdate, megas, list} from './util.js';
-import {restoreBackup, undoRestore, dropPrev, syncOut, syncIn, storageInfo} from './restore.js';
+import {today, toast, download, shareFile, fdate, megas} from './util.js';
+import {backupProblem, restoreBackup, undoRestore, dropPrev, syncOut, syncIn, storageInfo} from './restore.js';
 import {errorLog, clearErrors} from './errors.js';
-import {STATE_VERSION, versionOf} from './migrate.js';
 import {VERSION} from './install.js';
 import {photoParts, photoItems} from './photos.js';
 import {profiles, activeProfile, profName, switchTo, create, rename, removeActive, records} from './profiles.js';
@@ -40,17 +39,6 @@ on('click', 'backupPhotos', async () => {
   download(backupName(true), backupBlob(await photoParts(photoItems(S))), 'application/json'); return markBackup();
 });
 
-/** Motivo por el que un archivo no es una copia de la app, o '' si lo es. */
-export function backupProblem(o) {
-  if (!o || typeof o !== 'object' || Array.isArray(o)) return t('set.bad.notBackup');
-  if (o.type === 'xeito-diario') return t('set.bad.journal');
-  if (!Array.isArray(o.scenarios)) return t('set.bad.noScen');
-  if (versionOf(o) > STATE_VERSION) return t('set.bad.newer');
-  const notList = ['expenses', 'journals', 'days', 'vehicles', 'docs'].find(k => o[k] != null && !Array.isArray(o[k]));
-  if (notList) return t('set.bad.notList', {k: notList});
-  if (o.settings != null && (typeof o.settings !== 'object' || Array.isArray(o.settings))) return t('set.bad.settings');
-  return '';
-}
 on('change', 'backupRestore', async el => {
   const f = el.files[0]; if (!f) return;
   el.value = ''; // permite elegir otra vez el mismo archivo
