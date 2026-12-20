@@ -9,9 +9,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.262.0 · 2026-12-20
-- ♿ Nuevo en Ajustes › Accesibilidad: tamaño de letra del 100 % al 200 % (las pantallas se recolocan para que todo se siga viendo), contraste alto, menos movimiento y el modo guantes. La app también sigue lo que ya tenga puesto el móvil: letra grande, contraste alto y menos animaciones. (PR 188)
-- La app funciona mejor con TalkBack y VoiceOver (los lectores de pantalla de Android e iPhone) y con teclado: dice en qué pestaña estás, cada bloque plegable tiene su nombre, los «?» de los títulos plegables se pueden tocar aparte, las ventanas de ayuda no pierden el foco y los botones de elegir archivo se alcanzan con el tabulador. (PR 188)
-- Textos y enlaces con más contraste en modo claro, y la declaración de accesibilidad en Ajustes › Accesibilidad. (PR 188)
+- ♿ Nuevo en Ajustes › Accesibilidad: tamaño de letra del 100 % al 200 % (las pantallas se recolocan para que todo se siga viendo), contraste alto, menos movimiento y el modo guantes. La app también sigue lo que ya tenga puesto el móvil: letra grande, contraste alto y menos animaciones. (PR 189)
+- La app funciona mejor con TalkBack y VoiceOver (los lectores de pantalla de Android e iPhone) y con teclado: dice en qué pestaña estás, cada bloque plegable tiene su nombre, los «?» de los títulos plegables se pueden tocar aparte, las ventanas de ayuda no pierden el foco y los botones de elegir archivo se alcanzan con el tabulador. (PR 189)
+- Textos y enlaces con más contraste en modo claro, y la declaración de accesibilidad en Ajustes › Accesibilidad. (PR 189)
 
 ## 2.256.0 · 2026-12-20
 - Arreglado: con el cambio «paralelo», lo que se paga en otra moneda (por ejemplo, un visado de Libia en dólares) ya no se calcula al cambio paralelo de la moneda del país; el de Libia salía a unos 7 € en vez de unos 58 €. (PR 184)
