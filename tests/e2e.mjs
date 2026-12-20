@@ -3107,10 +3107,11 @@ try {
     await go('enruta');
     assert.ok(await page.evaluate(async () => (await import('./js/weathernet.js')).updateSecurity()), 'llega el archivo');
     await go('panel'); await go('enruta');
+    // En ruta: los países que quedan desde donde vas (las pruebas anteriores te dejan en un tramo u otro; España, a la vuelta, siempre queda)
     const strip = page.locator('main .warn:has-text("Cambios en la seguridad")');
-    assert.match(await strip.textContent(), /Reino Unido ha cambiado su ficha.*demonstrations in Rabat/);
     assert.match(await strip.textContent(), /EE\. UU\. ha revisado su recomendación.*nivel 2 de 4/);
-    await go('panel');
+    await go('panel'); // el Panel: todos los países del viaje
+    assert.match(await page.textContent('main'), /Reino Unido ha cambiado su ficha.*demonstrations in Rabat/);
     assert.match(await page.textContent('main'), /el MAEC ha cambiado su ficha/);
     const n = await page.locator('main [data-act=secSeen]').count();
     await page.locator('main [data-act=secSeen]').first().click(); await page.waitForTimeout(300);
