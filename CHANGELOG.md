@@ -12,6 +12,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - ♿ Nuevo en Ajustes › Accesibilidad: tamaño de letra del 100 % al 200 % (las pantallas se recolocan para que todo se siga viendo), contraste alto, menos movimiento, 🔊 leer en voz alta las ventanas de ayuda y el modo guantes. La app también sigue lo que ya tenga puesto el móvil: letra grande, contraste alto y menos animaciones. (PR 189)
 - La app funciona mejor con TalkBack y VoiceOver (los lectores de pantalla de Android e iPhone) y con teclado: dice en qué pestaña estás, cada bloque plegable tiene su nombre, los «?» de los títulos plegables se pueden tocar aparte, las ventanas de ayuda no pierden el foco y los botones de elegir archivo se alcanzan con el tabulador. (PR 189)
 - Textos y enlaces con más contraste en modo claro, y la declaración de accesibilidad en Ajustes › Accesibilidad. (PR 189)
+## 2.262.0 · 2026-12-20
+- 🧭 Al seguir una pista, el aviso de fuera de pista y el de punto cercano van según tu vehículo: en camión o autocaravana avisan antes (unos 90 o 75 segundos a tu velocidad, al menos 2 o 1,5 km), en bici o a pie de más cerca. Si escribes tus propios valores en Ajustes › Modo conducción, mandan los tuyos. (PR 188)
+- ⏺ Si estabas grabando y la pantalla se apagó, al volver Navegar te dice cuántos minutos estuvo parada la grabación. (PR 188)
+- 🗺️ Si usas mapas sin conexión y falta el de algún país de la ruta, Navegar te lo dice al entrar, para que lo descargues mientras tengas cobertura. (PR 188)
 
 ## 2.261.0 · 2026-12-20
 - 📢 Avisos del grupo: marca en un punto lo que veas (gasolinera sin combustible, cola, solo efectivo, límite de litros, cerrado, carretera cortada, frontera lenta, peligro, agua, buen sitio para dormir u otra cosa) y mándalo a tu grupo por WhatsApp, SMS o correo, sin servidor ni cuentas. Caducan solos. (PR 191)

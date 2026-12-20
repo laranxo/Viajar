@@ -7,7 +7,7 @@ import {on, commit, render} from './events.js';
 import {fmt, fdate, here, toast, uid} from './util.js';
 import {fix, fresh, driving} from './drive.js';
 import {MAX_TRACK_PTS, TRACK_COLORS} from './gpx.js';
-import {recording, recStep, linesKm, MARK_ICONS, MARK_PREFIX} from './rec.js';
+import {recording, recStep, recGap, linesKm, MARK_ICONS, MARK_PREFIX} from './rec.js';
 import {compress, putPhoto} from './photos.js';
 import {dropPhotos} from './profiles.js';
 import {layerId} from './migrate.js';
@@ -34,6 +34,8 @@ const lastPt = () => last && alive(last) ? last : null;
 export function recFix(f) {
   const ly = recording(S.layers); if (!ly) return false;
   const r = recStep(ly, f, MAX_TRACK_PTS); if (!r) return false;
+  const gap = recGap(ly, f); // como Gaia GPS: decir que la grabación se paró (con la pantalla apagada no se puede grabar)
+  if (gap) toast(t('rec.gap', {min: fmt(gap)}));
   const grew = r.lines !== ly.lines;
   ly.lines = r.lines; ly.last = r.last;
   if (!grew) return false;
