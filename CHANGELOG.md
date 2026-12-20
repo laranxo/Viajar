@@ -9,11 +9,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.258.0 · 2026-12-20
-- 🗺️ En Ruta › Mapa, los créditos del mapa ocupan una sola línea pequeña, igual que en Navegar (sin «Leaflet»). (PR NN)
-- En modo claro, los botones que están sobre el fondo de la pantalla (fuera de una tarjeta) se ven como botones, igual que los de dentro: antes parecían texto suelto. (PR NN)
-- Todos los campos de números con decimales admiten la coma (la distancia de aviso al seguir una pista y el combustible al salir), y los de números enteros sacan el teclado numérico (días por país). (PR NN)
-- 🗑️ Borrar se hace igual en toda la app: antes de borrar algo con datos (un gasto, una pista o un punto del mapa, un archivo de Papeles, un escenario, un mapa descargado…) pregunta «¿Borrar…? No se puede deshacer.» con la ventana del móvil. Antes unas cosas preguntaban, otras pedían tocar dos veces y otras se borraban sin preguntar. (PR NN)
-- Los botones que crean algo nuevo empiezan todos por «＋» (ahora también «＋ Tarea propia» en Mantenimiento), y los ejemplos de los campos dicen siempre «p. ej.». (PR NN)
+- 🗺️ En Ruta › Mapa, los créditos del mapa ocupan una sola línea pequeña, igual que en Navegar (sin «Leaflet»). (PR 187)
+- En modo claro, los botones que están sobre el fondo de la pantalla (fuera de una tarjeta) se ven como botones, igual que los de dentro: antes parecían texto suelto. (PR 187)
+- Todos los campos de números con decimales admiten la coma (la distancia de aviso al seguir una pista y el combustible al salir), y los de números enteros sacan el teclado numérico (días por país). (PR 187)
+- 🗑️ Borrar se hace igual en toda la app: antes de borrar algo con datos (un gasto, una pista o un punto del mapa, un archivo de Papeles, un escenario, un mapa descargado…) pregunta «¿Borrar…? No se puede deshacer.» con la ventana del móvil. Antes unas cosas preguntaban, otras pedían tocar dos veces y otras se borraban sin preguntar. (PR 187)
+- Los botones que crean algo nuevo empiezan todos por «＋» (ahora también «＋ Tarea propia» en Mantenimiento), y los ejemplos de los campos dicen siempre «p. ej.». (PR 187)
 
 ## 2.255.0 · 2026-12-20
 - 📱 En el móvil cabe más en cada pantalla: la cabecera va en una sola fila (la marca, corta, «XO», al lado del escenario), los títulos son más pequeños y los resúmenes de cifras van en una tira más baja. (PR 180)
