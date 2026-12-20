@@ -18,19 +18,20 @@ const go = (tab, text = t('guide.goTo', {tab: tabLabel(tab)})) => html`<a class=
 const tut = name => html`<button class="sm pri" data-act="tour" data-t="${name}">${t('guide.tour', {name: TUTORIALS[name].title})}${tourMark(TUTORIALS[name].steps)}</button>`;
 
 /** Primeros pasos: número (textos guide.<n>.t y guide.<n>.body en locales/, con **negritas** y listas), pantallas a las que
- *  llevan sus botones («Ir a …» o [pantalla, clave del texto]) y tutorial relacionado. */
+ *  llevan sus botones («Ir a …» o [pantalla, clave del texto]) y tutoriales relacionados. */
 const CHAPTERS = [
   {n: '1', links: [['ajustes', 'guide.1.link']]},
-  {n: '1b', links: ['enruta']},
-  {n: '2', links: ['vehiculo'], tour: 'inicio'},
-  {n: '3', links: ['ruta', 'mapa'], tour: 'mapa'},
-  {n: '4', links: ['combustible'], tour: 'combustible'},
-  {n: '5', links: ['presupuesto'], tour: 'presupuesto'},
-  {n: '6', links: ['calendario', 'escenarios']},
-  {n: '7', links: ['paises'], tour: 'paises'},
-  {n: '8', links: ['datos', 'ajustes', 'mapa'], tour: 'datos'},
-  {n: '9', links: ['fronteras', 'gastos', 'hoy'], tour: 'gastos'},
-  {n: '10', links: ['gastos']}
+  {n: '1b', links: ['enruta'], tours: ['ajustes']},
+  {n: '2', links: ['vehiculo'], tours: ['inicio', 'mantenimiento']},
+  {n: '3', links: ['ruta', 'mapa'], tours: ['mapa', 'ruta']},
+  {n: '4', links: ['combustible'], tours: ['combustible']},
+  {n: '5', links: ['presupuesto'], tours: ['presupuesto']},
+  {n: '6', links: ['calendario', 'escenarios'], tours: ['calendario']},
+  {n: '7', links: ['paises'], tours: ['paises']},
+  {n: '8', links: ['datos', 'ajustes', 'mapa'], tours: ['datos', 'sitios']},
+  {n: '9', links: ['fronteras', 'gastos', 'hoy'], tours: ['hoy', 'gastos', 'papeles']},
+  {n: '9b', links: ['mapa', 'enruta'], tours: ['navegar', 'enruta']},
+  {n: '10', links: ['gastos'], tours: ['diario']}
 ];
 
 /** Glosario: siglas y términos, con su explicación en locales/ (gloss.<id>.k y .v). */
@@ -42,7 +43,7 @@ export const glossary = () => GLOSS.map(id => [t(`gloss.${id}.k`), t(`gloss.${id
 const start = () => html`<details class="card" id="ay-empezar"${S.settings.guideSeen ? '' : ' open'}>
     <summary>${t('ay.start')} ${hq('ayuda.capitulos')}</summary>
     ${CHAPTERS.map(c => html`<details class="ay-ch"><summary>${t(`guide.${c.n}.t`)}</summary>${tmd(`guide.${c.n}.body`)}
-      <div class="row">${c.links.map(l => Array.isArray(l) ? go(l[0], t(l[1])) : go(l))}${c.tour ? tut(c.tour) : ''}</div></details>`)}</details>
+      <div class="row">${c.links.map(l => Array.isArray(l) ? go(l[0], t(l[1])) : go(l))}${(c.tours || []).map(tut)}</div></details>`)}</details>
   <div class="card" id="ay-tutoriales"><h3>${t('guide.tours')} ${hq('ayuda.tutoriales')}</h3><div class="row">${Object.keys(TUTORIALS).map(tut)}</div></div>`;
 
 /** Pantallas en el orden del menú (secciones de abajo y luego la cabecera), con el nombre de su sección en el idioma actual. */

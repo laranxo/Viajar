@@ -8,8 +8,12 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.250.0 · 2026-12-20
+## 2.253.0 · 2026-12-20
 - Por dentro: el modelo de datos se reparte en tres archivos más pequeños (estado y guardado, valores de serie y países). No cambia nada de lo que ves. (PR 181)
+
+## 2.252.0 · 2026-12-20
+- ▶ 7 tutoriales guiados nuevos en Ayuda: Navegar (GPS, pistas GPX, marcar, grabar y roadbook), sitios para dormir y mapas sin conexión, Hoy, Fronteras y Papeles, Calendario con Escenarios y Cuaderno de ruta, Mantenimiento y Ajustes. (PR 178)
+- El tutorial de Países enseña también la ficha de seguridad, y los Primeros pasos tienen un capítulo nuevo de Navegar y cada uno lleva sus tutoriales. (PR 178)
 
 ## 2.249.0 · 2026-12-20
 - Por dentro: las cuentas de Gastos, En ruta, copias y sincronización salen de las pantallas a sus propios módulos, con sus pruebas. No cambia nada de lo que ves. (PR 179)
