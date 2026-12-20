@@ -307,7 +307,7 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
 .bar select option{color:var(--ink);background:var(--card)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
 .seg>button{border:0;background:transparent;min-height:40px;padding:6px 4px;font-size:14px}
-.seg>button[aria-pressed=true]{background:var(--acc);color:var(--on-acc);font-weight:600}
+.seg>button:is([aria-pressed=true],[aria-selected=true]){background:var(--acc);color:var(--on-acc);font-weight:600}
 :where(:root:not([data-modo=oscuro])){
   header{border-radius:0 0 18px 18px;box-shadow:0 4px 14px color-mix(in srgb,var(--acc-deep) 25%,transparent)}
   #tabs{padding-bottom:10px}
@@ -318,7 +318,7 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
   .kpis>.kpi:first-child b,.kpis>.kpi:first-child span{color:#fff}
   button,.btn{border:0;border-radius:12px;background:var(--soft)}
   button.pri,a.btn.pri{box-shadow:0 3px 10px color-mix(in srgb,var(--acc-l) 35%,transparent)}
-  .chips .chip,.seg>button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgb(20 33 43/.12)}
+  .chips .chip,.seg>button:is([aria-pressed=true],[aria-selected=true]){background:#fff;color:var(--ink);box-shadow:0 1px 3px rgb(20 33 43/.12)}
   .chips .chip{border-radius:14px}
   input,select,textarea{border-radius:12px;background:#f5f8fa}
   .st{border:0;background:color-mix(in srgb,currentColor 14%,transparent);font-weight:600}
@@ -459,17 +459,13 @@ details.smenu .menu{position:absolute;inset-inline-end:0;top:100%;width:max-cont
 .mapfull-btn{width:34px;height:34px;padding:0;font-size:18px;background:#fff;color:#222;cursor:pointer}
 .mapfull{position:fixed;inset:0;z-index:1200;background:var(--bg)}
 .mapfull #lmap{height:100%;border-radius:0;border:0}
-.mapfull .movebar{top:calc(8px + env(safe-area-inset-top))}
-.mapfull .sheet{position:absolute;inset:auto 0 0;z-index:700;max-height:60vh;overflow:auto;background:var(--bg);border-radius:14px 14px 0 0;box-shadow:0 -4px 16px #0004;padding:0 10px calc(10px + env(safe-area-inset-bottom))}
-.mapfull .sheet>summary{position:sticky;top:0;z-index:1;padding:10px 4px;font-weight:700;cursor:pointer;background:var(--bg);text-align:center}
+.mapfull .sheet{position:absolute;inset:auto 0 0;z-index:700;max-height:60vh;overflow:auto;background:var(--bg);border-radius:14px 14px 0 0;box-shadow:0 -4px 16px #0004;padding:8px 10px calc(10px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
 /* Modos del Mapa (✏️ Planificar · 🧭 Navegar) y hoja con pestañas del mapa a pantalla completa (Ruta, Sitios, Mapas y pistas) */
 .mapmodes{margin:0 0 10px;max-width:420px}
 .mapmodes>button[disabled]{opacity:1;cursor:default}
 .mapfull .mapmodes{position:absolute;z-index:700;top:calc(8px + env(safe-area-inset-top));left:56px;right:56px;margin:0 auto;box-shadow:0 2px 8px #0003}
 .mapfull .movebar{top:calc(64px + env(safe-area-inset-top))}
-.mapfull .sheet{display:flex;flex-direction:column;padding-top:8px}
 .sheet-tabs{position:sticky;top:0;z-index:1}
-.sheet-tabs>button[aria-selected=true]{background:var(--acc);color:var(--on-acc);font-weight:600}
 .sheet-body{padding:8px 2px 0}
 .sheet-body>h2:first-child{margin-top:4px}
 /* tablet y ordenador: la hoja, a la derecha y a toda la altura */
