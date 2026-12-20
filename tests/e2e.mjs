@@ -2445,6 +2445,32 @@ try {
     assert.deepEqual(missing, []);
   });
 
+  await ok('vídeos de los tutoriales: 🎬 solo en los que tienen vídeo, abre el vídeo con su voz y avisa si no carga', async () => {
+    const V = 'https://huggingface.co/datasets/Laranxo/viajar-videos/resolve/main/', mp4 = [];
+    const open = async index => { // página nueva: la lista se pide una vez por sesión
+      const p = await browser.newPage({viewport: {width: 400, height: 850}, serviceWorkers: 'block', locale: 'es-ES'});
+      await p.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(V), r => r.abort());
+      await p.route(V + '**', r => r.request().url().endsWith('.mp4') ? mp4.push(r) // el vídeo espera hasta que la prueba lo suelte
+        : r.request().url().endsWith('/es/index.json') && index ? r.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify(index)})
+          : r.fulfill({status: 404, body: ''}));
+      await p.goto(URL0 + '#ayuda'); await p.waitForTimeout(800);
+      return p;
+    };
+    let p = await open({voice: 'Prueba (CC0)', videos: {hoy: {sec: 65}}});
+    // el de Hoy sale en Tutoriales y en su capítulo de Primeros pasos: 🎬 al lado de cada uno, y de ningún otro
+    assert.deepEqual(await p.$$eval('[data-act=tourVideo]', b => b.map(x => x.dataset.t + '/' + x.previousElementSibling.dataset.t)), ['hoy/hoy', 'hoy/hoy']);
+    await p.click('#ay-tutoriales [data-act=tourVideo]'); // el del capítulo está plegado
+    assert.equal(await p.$eval('#helpPanel video', v => v.getAttribute('src')), V + 'es/hoy.mp4');
+    assert.match(await p.textContent('#helpPanel'), /1:05[\s\S]*Voz: Piper \(Prueba \(CC0\)\)/);
+    await p.waitForTimeout(300); await Promise.all(mp4.map(r => r.fulfill({status: 404, body: ''}))); // el .mp4 no está
+    await p.waitForSelector('#helpPanel .warn', {timeout: 5000});
+    assert.match(await p.textContent('#helpPanel .warn'), /No se pudo cargar el vídeo/);
+    await p.close();
+    p = await open(null); // sin vídeos publicados: no sale ningún 🎬
+    assert.equal(await p.$$eval('[data-act=tourVideo]', b => b.length), 0);
+    await p.close();
+  });
+
   await ok('tutoriales: la burbuja cabe en la pantalla y no tapa el control (vertical y horizontal)', async () => {
     // tamaños en px CSS: Android de 1080×2340 (412×915) en vertical y horizontal y un móvil pequeño
     for (const [width, height] of [[412, 915], [915, 412], [320, 568]]) {
