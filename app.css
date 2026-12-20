@@ -198,13 +198,18 @@ table.cmp .btns{justify-content:flex-end}table.cmp .btns>button{flex:0 0 auto}
 /* Todas las tablas apiladas del móvil en 4 columnas (etiqueta, valor, etiqueta, valor); el primer dato hace de título de la ficha */
 @media(max-width:600px){
   .stack tr{grid-template-columns:1fr 1fr;column-gap:10px;padding-block:6px}
-  .stack td{padding-inline-start:5.8em}
-  .stack td::before{width:5.5em;margin-inline-start:-5.8em}
+  .stack td{padding-inline-start:6.3em}
+  /* 6 em: caben «Previsto/día» o «Desfavorable»; si aun así una palabra no cabe, se parte en vez de montarse sobre la cifra */
+  .stack td::before{width:6em;margin-inline-start:-6.3em;overflow-wrap:anywhere}
   .stack td:first-child,.stack td.wide{grid-column:1/-1}
   .stack td:first-child{padding-inline-start:0;font-weight:600}
   .stack td:first-child::before{content:none}
   /* una etiqueta de estado («confirmado») no cabe al lado de su nombre en 320 px: va debajo (C-07) */
   .stack td.n{white-space:normal}.stack td:has(>.st){padding-inline-start:0}.stack td:has(>.st)::before{float:none;display:block;width:auto;margin:0}
+  /* tablas de tres cifras (optimista, probable, desfavorable): tres columnas con la etiqueta encima, que en alemán o
+     inglés no cabe a la izquierda y se montaba sobre la cifra */
+  .stack.v3 tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stack.v3 td{padding-inline-start:0}.stack.v3 td::before{float:none;display:block;width:auto;margin:0}
 }
 /* Ajustes › Estado de las conexiones: punto de color pequeño en la tabla y en el resumen del título; en el móvil, estado y fechas de cada servicio en una sola línea */
 .net .dot{display:inline-block;width:8px;height:8px;margin-inline-end:5px}

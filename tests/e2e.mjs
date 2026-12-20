@@ -125,6 +125,15 @@ try {
         await go(h);
         const wide = await page.evaluate(() => [...document.querySelectorAll('main .scroll')].filter(e => e.scrollWidth > e.clientWidth + 1 && !e.querySelector('table.cmp')).map(e => e.querySelector('th,td')?.textContent));
         assert.deepEqual(wide, [], `${h}: tablas que se salen`);
+        // ninguna etiqueta de ficha más ancha que su sitio («Desfavorable» se montaba sobre la cifra en Presupuesto)
+        const over = await page.evaluate(() => { const c = document.createElement('canvas').getContext('2d');
+          return [...document.querySelectorAll('main .stack td[data-l]')].filter(td => td.offsetParent).filter(td => {
+            const cs = getComputedStyle(td, '::before'); if (cs.content === 'none') return false;
+            c.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+            const room = cs.float === 'none' ? td.clientWidth : parseFloat(cs.width);
+            return Math.max(...td.dataset.l.split(/\s+/).map(w => c.measureText(w).width)) > room + 0.5;
+          }).map(td => td.dataset.l); });
+        assert.deepEqual(over, [], `${h}: etiquetas que no caben`);
       }
       await go('escenarios');
       assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('table.cmp tbody td')).position), 'sticky');
@@ -632,6 +641,10 @@ try {
     const dup = await page.evaluate(async () => { const {S} = await import('./js/model.js'); return {n: S.scenarios.length, id: S.scenarios.at(-1).id}; });
     assert.equal(dup.n, n0 + 1);
     await go('escenarios');
+    // el activo (la copia) dice «Activo» en vez de un «Activar» que no hace nada; los demás, su botón bajo el nombre
+    assert.equal(await page.locator(`[data-act=scnUse][data-id="${dup.id}"]`).count(), 0);
+    assert.match(await page.textContent('table.cmp tr.acts'), /Activo/);
+    assert.equal(await page.locator('table.cmp tbody tr').first().getAttribute('class'), 'acts', 'los botones van justo debajo de los nombres');
     const del = page.locator(`[data-act=scnDel][data-id="${dup.id}"]`);
     await del.click(); assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.scenarios.length), n0 + 1, 'el primer toque solo pide confirmar');
     await del.click(); await page.waitForTimeout(300);

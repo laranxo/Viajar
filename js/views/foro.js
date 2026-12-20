@@ -24,12 +24,15 @@ export function view() {
   const url = forumUrl();
   if (!url) return html`<h1>${t('nav.tab.foro')}</h1><p class="muted">${t('foro.notYet')}</p>`;
   const name = DB.forum.name || t('app.forum');
+  // fuera de la plantilla: un comentario dentro de ella saldría en la pantalla
+  const links = [forumLink('', t('foro.open'), 'btn pri'), forumLink(newTopicPath(), t('foro.new'), 'btn'), forumLink('/latest', t('foro.latest'), 'btn')]; // i18n: no (clases)
+  const legal = th('foro.legal', {rules: forumLink('/guidelines', t('foro.rules')), privacy: forumLink('/privacy', t('foro.privacy')), terms: forumLink('/tos', t('foro.terms')), platform: DB.forum.platform || 'Discourse'}); // i18n: no (marca)
   return html`<h1>${name}</h1>
   <div class="card">
     ${tmd('foro.intro')}
-    <div class="row">${forumLink('', t('foro.open'), 'btn pri')}${forumLink(newTopicPath(), t('foro.new'), 'btn')}${forumLink('/latest', t('foro.latest'), 'btn')}${hq('foro.foro')}</div> // i18n: no (clases)
+    <div class="row">${links}${hq('foro.foro')}</div>
     ${vehicleTagsLine()}
-    <p class="small muted">${th('foro.legal', {rules: forumLink('/guidelines', t('foro.rules')), privacy: forumLink('/privacy', t('foro.privacy')), terms: forumLink('/tos', t('foro.terms')), platform: DB.forum.platform || 'Discourse'})}</p> // i18n: no (marca)
+    <p class="small muted">${legal}</p>
   </div>
   <p class="small">${feedbackBtn(t('foro.idea'))}</p>
   <h2>${t('foro.topics')} ${hq('foro.temas')}</h2>
