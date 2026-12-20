@@ -21,6 +21,7 @@ import {updateOsmFuel, updateOsmSites, overpass} from './osmnet.js';
 import {updatePrices, PRICES_URL} from './pumpprices.js';
 import {updateSecurity} from './weathernet.js';
 import {SEC_SRC} from './safety.js';
+import {ROUTES_FILE, setRouteInfo, hasRouteInfo} from './routeinfo.js';
 
 /** Salto máximo creíble del cambio de una divisa entre dos descargas (0,5 = 50 %). */
 const FX_JUMP = 0.5;
@@ -283,4 +284,10 @@ export async function probeAll() {
   }
   await save();
   return ok;
+}
+
+/** Lee las fichas de las rutas base: de la red si hay conexión y, si no, la copia que guardó el service worker. */
+export async function loadRouteInfo() {
+  try { const r = await fetch(ROUTES_FILE); if (r.ok) setRouteInfo(await r.json()); } catch { /* sin fichas: la ruta sigue igual */ }
+  return hasRouteInfo();
 }

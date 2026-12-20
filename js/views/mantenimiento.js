@@ -3,7 +3,7 @@ import {html, th} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
-import {S, DB, scn, journal, cname, currencies, ccur} from '../model.js';
+import {S, DB, scn, journal, currencies, ccur} from '../model.js';
 import {compute} from '../calc.js';
 import {options, field, readFields, actionBar, countryOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
@@ -11,7 +11,7 @@ import {$, fmt, today, uid, toast, shortName, fdate, days, download, slug} from 
 import {cash} from '../money.js';
 import {PLANS, GENERIC, defaultMaint, genericMaint, applyPlan, interval, taskStatus, tripDue, shownTask, LOG_KINDS, LOG_ICON, logRows, doneLog} from '../maint.js';
 import {entriesOf, daysOf, lastUsed} from '../journal.js';
-import {addExpense} from './gastos.js';
+import {addExpense} from '../expenses.js';
 import {xlsx} from '../xlsx.js';
 import {vtype} from '../vehicles.js';
 import {workshopsView} from '../workshops.js';

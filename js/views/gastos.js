@@ -2,23 +2,23 @@
 import {html, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, DB, journal, jName, journalScn, startCountry, cname, ccur, fxRate, val} from '../model.js';
+import {S, DB, journal, jName, journalScn, startCountry, cname, ccur} from '../model.js';
 import {readTable, prepare, toEntries, FIELD_NAMES, OWN_COLUMNS} from '../importer.js';
 import {colName} from '../xlsx.js';
-import {PAY, money, entriesOf, daysOf, dayFromExpense, bumpOdo, daily, forecast, planLifePerDay, FUEL_CAT, lastUsed} from '../journal.js';
+import {PAY, money, entriesOf, daysOf, daily, forecast, planLifePerDay, lastUsed} from '../journal.js';
 import {realConsumption} from '../consumo.js';
-import {catsOf, expenseCats, incomeCats, kindOfCat, kindOfEntry, catName, addCat} from '../cats.js';
+import {catsOf, expenseCats, incomeCats, kindOfEntry, catName, addCat} from '../cats.js';
 import {catsLink} from '../catsui.js';
-import {dayRates} from '../online.js';
 import {calcCard} from '../fxcalc.js';
 import {quickForm} from '../quickexp.js';
-import {putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
+import {addExpense} from '../expenses.js';
+import {getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
 import {kpi, options, NUM_INPUT, paged} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {$, fmt, fdate, list, today, uid, toast, shortName, geoUrl, toNum, shareText} from '../util.js';
+import {$, fmt, fdate, list, today, toast, shortName, geoUrl, toNum, shareText} from '../util.js';
 import {eur, paid} from '../money.js';
-import {peopleOf, parsePeople, balances, lastPayer, weightOf, splitSummary} from '../split.js';
+import {peopleOf, parsePeople, balances, weightOf, splitSummary} from '../split.js';
 
 
 /** De qué sale la previsión: cada parte con su cifra y su fuente. */
@@ -97,54 +97,6 @@ function importCard(st) {
 
 /** Origen del cambio de cada gasto (rateKind, guardado en los apuntes) → su texto en locales/ (exp.rk.*). */
 const RATE_KEY = {propio: 'own', 'del día': 'day', paralelo: 'parallel', pendiente: 'pending'}; // i18n: no (identificadores guardados)
-
-const dayCache = {};
-const cachedDayRates = date => (dayCache[date] ??= dayRates(date));
-/**
- * Cambio para un gasto: el tuyo si lo pones; el paralelo si usas ese modo y el país lo tiene;
- * si hay conexión, el del día de la fecha del gasto; si no, el guardado (y se corrige luego).
- */
-export async function rateFor({date, country, cur, rate}, online = navigator.onLine, fetchDay = cachedDayRates) {
-  if (cur === 'EUR') return {rate: 1, rateKind: 'propio'};
-  if (rate) return {rate, rateKind: 'propio'};
-  if (S.settings.fxMode === 'paralelo' && country && val(country + '.economia.fx_paralelo')) return {rate: fxRate(cur, country), rateKind: 'paralelo'};
-  if (online) {
-    const day = await Promise.race([fetchDay(date), new Promise(r => setTimeout(() => r(null), 6000))]);
-    if (day?.[cur]) return {rate: day[cur], rateKind: 'del día'}; // i18n: no (identificador guardado)
-  }
-  return {rate: fxRate(cur, country), rateKind: 'pendiente'};
-}
-
-/** Apunte nuevo (gasto o ingreso, según la partida) en el diario activo. Devuelve el apunte. */
-export async function addExpense({date, country, city, cat, amount, cur, rate, liters, odo, full, terrain, notes, pay, pos, kind, sleep, by, forWhom}, photo = null) {
-  const r = await rateFor({date, country, cur, rate});
-  const income = kind === 'ingreso' || kindOfCat(S.settings, cat) === 'ingreso';
-  const known = catsOf(S.settings, income ? 'ingreso' : 'gasto');
-  const e = {id: uid(), journal: journal().id, kind: income ? 'ingreso' : 'gasto', date, country, city,
-    cat: known[cat] ? cat : income ? 'otros_ing' : 'imprevistos', amount, cur, rate: r.rate, rateKind: r.rateKind,
-    eur: r.rate ? amount / r.rate : null, liters: liters || null, notes, photo: !!photo, pay: PAY[pay] ? pay : null, ...(pos || {})};
-  if (odo) e.odo = odo;
-  // «lleno» se guarda en todo repostaje, también sin km: el consumo usa entonces el km de esa noche (consumo.js)
-  if (e.cat === FUEL_CAT) Object.assign(e, {full: full === true, terrain: terrain || null});
-  if (sleep) e.sleep = sleep;
-  if (by) e.by = by; // gastos repartidos (js/split.js): quién pagó y, si no es de todos, para quién
-  if (forWhom) e.for = [forWhom];
-  // el diario recibe el cuentakilómetros y la noche (camping, área…) sin apuntarlo dos veces
-  dayFromExpense(S.days, {journal: e.journal, date, country, odo, sleep, place: city, lat: e.lat, lon: e.lon});
-  // el cuentakilómetros del repostaje alimenta el mantenimiento si es más reciente
-  bumpOdo(odo, date);
-  if (photo) await putPhoto(e.id, photo);
-  S.expenses.push(e);
-  return e;
-}
-/** «Pagó» y «Para» del formulario (pre: e en Gastos, q en Hoy), solo si el diario tiene dos personas o más. */
-export function payerFields(pre, people, entries) {
-  if (people.length < 2) return '';
-  return html`<div><label for="${pre}_by">${t('split.by')}</label><select id="${pre}_by">${options(people.map(p => [p, p]), lastPayer(entries, people))}</select></div>
-    <div><label for="${pre}_for">${t('split.for')}</label><select id="${pre}_for">${options([['', t('split.all')], ...people.map(p => [p, t('split.only', {name: p})])])}</select></div>`;
-}
-/** Pagador y destinatario leídos del formulario. */
-export const payerOf = pre => ({by: $(`#${pre}_by`)?.value || null, forWhom: $(`#${pre}_for`)?.value || null});
 
 /** Cuentas del diario: con el peso de cada uno y las transferencias ya hechas. */
 const splitOf = (J, all) => balances(all, peopleOf(J), {weights: J.weights, settled: J.settled});

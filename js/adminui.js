@@ -121,7 +121,7 @@ on('submit', 'apoyoMake', async el => {
   const raw = val('#apoyo_dev'), device = cleanDevice(raw), old = decodeURIComponent(val('#apoyo_old').replace(/^.*#apoyo=/, ''));
   if ((pro || raw) && !device) return toast(t('apoyo.err.deviceBad'));
   if (old && !readCode(old)) return toast(t('apoyo.err.bad'));
-  const code = await makeCode({name, perks: [pro ? 'pro' : 'apoyo'], until: pro ? val('#apoyo_until') : '', device}), link = codeLink(code);
+  const code = await makeCode({name, perks: [pro ? 'pro' : 'apoyo'], until: pro ? val('#apoyo_until') : '', device}), link = codeLink(code, location.origin + location.pathname);
   addGift({id: codeId(code), link, ...readCode(code)});
   if (old) revoke(codeId(old)); // cambio de móvil: el anterior queda para anular al publicar
   render();
