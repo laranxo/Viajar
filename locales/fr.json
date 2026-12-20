@@ -2613,7 +2613,7 @@
   "tour.navegar.3": "🧭 Naviguer ouvre le mode conduite avec la carte et garde l’écran allumé. La première fois, le téléphone demandera l’autorisation d’utiliser la position.",
   "tour.navegar.4": "Voici les données du mode conduite : prochaine étape, carburant, frontière, vitesse, limitations et alertes. Avec ⚙ vous choisissez lesquelles et dans quel ordre ; 🗺️ enlève la carte pour les voir en grand.",
   "tour.navegar.5": "📍 Marquer enregistre l’endroit où vous êtes avec une icône, une photo ou une note vocale : un bon bivouac, un contrôle, un passage difficile.",
-  "tour.navegar.6": "⏺ Enregistrer garde le trajet réel comme une trace de plus (Cartes et traces), exportable en GPX. Écran éteint, le GPS s’arrête.",
+  "tour.navegar.6": "⏺ Enregistrer garde votre trajet réel, exportable en GPX. Écran éteint, le GPS s’arrête.",
   "tour.navegar.7": "✕ quitte Naviguer. Si le téléphone peine, choisissez « Léger » dans Réglages › Puissance de la carte.",
   "tour.sitios.title": "Dormir, lieux utiles et cartes hors ligne",
   "tour.sitios.0": "Lieux utiles le long de l’itinéraire, issus d’OpenStreetMap : campings et aires, eau, vidange, douches, gaz, distributeurs, garages… Filtrez par type et marquez vos favoris avec ★.",

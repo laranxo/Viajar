@@ -2613,7 +2613,7 @@
   "tour.navegar.3": "🧭 Navigate opens driving mode with the map and keeps the screen on. The first time, the phone will ask permission to use your location.",
   "tour.navegar.4": "This is the driving-mode data: next stop, fuel, border, speed, limits and alerts. With ⚙ you choose which ones show and in what order; 🗺️ hides the map to see them bigger.",
   "tour.navegar.5": "📍 Mark saves the place where you are with an icon, a photo or a voice note: a good place to sleep, a checkpoint, a bad stretch.",
-  "tour.navegar.6": "⏺ Record saves the real route as one more track (Maps and tracks), which exports to GPX. With the screen off the GPS stops.",
+  "tour.navegar.6": "⏺ Record saves the route you really drive, which exports to GPX. With the screen off the GPS stops.",
   "tour.navegar.7": "✕ leaves Navigate. If the phone struggles, choose “Light” in Settings › Map power.",
   "tour.sitios.title": "Sleeping, useful places and offline maps",
   "tour.sitios.0": "Useful places along the route, from OpenStreetMap: campsites and areas, water, dump stations, showers, gas, ATMs, workshops… Filter by type and mark your favourites with ★.",

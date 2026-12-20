@@ -2613,7 +2613,7 @@
   "tour.navegar.3": "🧭 Navigieren öffnet den Fahrmodus mit der Karte und lässt den Bildschirm an. Beim ersten Mal fragt das Handy nach der Erlaubnis für den Standort.",
   "tour.navegar.4": "Das sind die Daten des Fahrmodus: nächster Stopp, Kraftstoff, Grenze, Geschwindigkeit, Tempolimits und Warnungen. Mit ⚙ wählst du, welche erscheinen und in welcher Reihenfolge; 🗺️ blendet die Karte aus, um sie groß zu sehen.",
   "tour.navegar.5": "📍 Markieren speichert den Ort, an dem du bist, mit Symbol, Foto oder Sprachnotiz: ein guter Schlafplatz, eine Kontrolle, eine schlechte Stelle.",
-  "tour.navegar.6": "⏺ Aufzeichnen speichert die gefahrene Strecke als weiteren Track (Karten und Tracks), als GPX exportierbar. Bei ausgeschaltetem Bildschirm stoppt das GPS.",
+  "tour.navegar.6": "⏺ Aufzeichnen speichert deine echte Strecke, als GPX exportierbar. Bildschirm aus = GPS aus.",
   "tour.navegar.7": "✕ beendet Navigieren. Ruckelt das Handy, wähle „Leicht“ unter Einstellungen › Kartenleistung.",
   "tour.sitios.title": "Übernachten, nützliche Orte und Offline-Karten",
   "tour.sitios.0": "Nützliche Orte entlang der Route aus OpenStreetMap: Campingplätze und Stellplätze, Wasser, Entsorgung, Duschen, Gas, Geldautomaten, Werkstätten… Nach Typ filtern und Favoriten mit ★ markieren.",

@@ -2613,7 +2613,7 @@
   "tour.navegar.3": "🧭 Navegar abre el modo conducción con el mapa y deja la pantalla encendida. La primera vez el móvil te pedirá permiso para usar la ubicación.",
   "tour.navegar.4": "Estos son los datos del modo conducción: siguiente parada, combustible, frontera, velocidad, límites y avisos. Con ⚙ eliges cuáles salen y en qué orden; 🗺️ quita el mapa para verlos en grande.",
   "tour.navegar.5": "📍 Marcar guarda el sitio donde estás con un icono, una foto o una nota de voz: un buen sitio para dormir, un control, un mal paso.",
-  "tour.navegar.6": "⏺ Grabar guarda el recorrido real como una pista más (Mapas y pistas), que se exporta en GPX. Con la pantalla apagada el GPS se para.",
+  "tour.navegar.6": "⏺ Grabar guarda tu recorrido real, que luego se exporta en GPX. Con la pantalla apagada el GPS se para.",
   "tour.navegar.7": "Con ✕ sales de Navegar. Si el móvil va justo, elige «Ligero» en Ajustes › Potencia del mapa.",
   "tour.sitios.title": "Dormir, sitios útiles y mapas sin conexión",
   "tour.sitios.0": "Sitios útiles a lo largo de la ruta, de OpenStreetMap: campings y áreas, agua, vaciado, duchas, gas, cajeros, talleres… Filtra por tipo y marca con ★ tus favoritos.",
