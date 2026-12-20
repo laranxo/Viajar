@@ -327,7 +327,7 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
   .kpis>.kpi:first-child{background:linear-gradient(135deg,var(--acc-deep),var(--acc-l))} /* blanco legible en todo el degradado (C-09) */
   .kpis>.kpi:first-child b,.kpis>.kpi:first-child span{color:#fff}
   button,.btn{border:0;border-radius:12px;background:var(--card);box-shadow:0 1px 3px rgb(20 33 43/.12)}
-  :is(.card,.kpi,.warn,details.help,.help-box,.drive) :is(button,.btn):not(.pri){background:var(--soft);box-shadow:none} /* sobre blanco, gris; sobre el fondo, blanco con sombra: un botón se ve igual de botón en todas partes */
+  :where(.card,.kpi,.warn,details.help,.help-box,.drive) :is(button,.btn):where(:not(.pri)){background:var(--soft);box-shadow:none} /* sobre blanco, gris; sobre el fondo, blanco con sombra: un botón se ve igual de botón en todas partes */
   button.pri,a.btn.pri{box-shadow:0 3px 10px color-mix(in srgb,var(--acc-l) 35%,transparent)}
   .chips .chip,.seg>button:is([aria-pressed=true],[aria-selected=true]){background:#fff;color:var(--ink);box-shadow:0 1px 3px rgb(20 33 43/.12)}
   .chips .chip{border-radius:14px}
