@@ -7,6 +7,8 @@ import {keepDevice, PREV} from './profiles.js';
 import {pack, mergeSync, SENT} from './sync.js';
 import {putPhoto} from './photos.js';
 import {today} from './util.js';
+import {t} from './i18n.js';
+import {STATE_VERSION, versionOf} from './migrate.js';
 
 /** Guarda el estado de ahora para «Deshacer» (rechaza si no puede: entonces no se sustituye nada). */
 const keepPrev = () => store.set(PREV, {date: today(), state: S});
@@ -56,3 +58,15 @@ export async function syncIn(o) {
 export const storageInfo = () => Promise.all([store.persist(), store.space()]).then(([kept, space]) => ({kept, space}));
 /** Espacio usado y cuota del navegador, o null. */
 export const storageSpace = () => store.space();
+
+/** Motivo por el que un archivo no es una copia de la app, o '' si lo es. */
+export function backupProblem(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return t('set.bad.notBackup');
+  if (o.type === 'xeito-diario') return t('set.bad.journal');
+  if (!Array.isArray(o.scenarios)) return t('set.bad.noScen');
+  if (versionOf(o) > STATE_VERSION) return t('set.bad.newer');
+  const notList = ['expenses', 'journals', 'days', 'vehicles', 'docs'].find(k => o[k] != null && !Array.isArray(o[k]));
+  if (notList) return t('set.bad.notList', {k: notList});
+  if (o.settings != null && (typeof o.settings !== 'object' || Array.isArray(o.settings))) return t('set.bad.settings');
+  return '';
+}

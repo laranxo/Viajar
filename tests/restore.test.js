@@ -7,7 +7,7 @@ import * as store from '../js/store.js';
 import {SENT, payload} from '../js/sync.js';
 import {PREV} from '../js/profiles.js';
 import {getPhoto} from '../js/photos.js';
-import {restoreBackup, undoRestore, dropPrev, syncOut, syncIn, storageInfo, storageSpace} from '../js/restore.js';
+import {backupProblem, restoreBackup, undoRestore, dropPrev, syncOut, syncIn, storageInfo, storageSpace} from '../js/restore.js';
 
 test('restaurar una copia: guarda lo de antes, pone sus fotos y conserva lo del móvil; «Deshacer» vuelve', async () => {
   const S = fresh();
@@ -51,4 +51,11 @@ test('almacenamiento: sin navegador no falla', async () => {
   const info = await storageInfo();
   assert.ok('kept' in info && 'space' in info);
   assert.equal(await storageSpace(), info.space);
+});
+
+test('backupProblem: dice por qué un archivo no es una copia de la app, o nada si lo es', () => {
+  fresh();
+  assert.equal(backupProblem(JSON.parse(JSON.stringify(M.S))), '');
+  for (const bad of [null, [], 'x', {type: 'xeito-diario'}, {}, {scenarios: [], expenses: {}}, {scenarios: [], settings: []}, {scenarios: [], v: 999}])
+    assert.notEqual(backupProblem(bad), '', JSON.stringify(bad));
 });

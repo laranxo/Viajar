@@ -23,6 +23,7 @@ import * as gastos from './views/gastos.js';
 import * as enruta from './views/enruta.js';
 import * as hoy from './views/hoy.js';
 import * as ajustes from './views/ajustes.js';
+import {statsNote} from './netui.js';
 import {initStats} from './stats.js';
 import {openHelp, openItem} from './help.js';
 import {openFeedback} from './feedback.js';
@@ -74,7 +75,7 @@ function draw() {
   // al repintar la misma pantalla, las fichas abiertas (<details id>) siguen abiertas: escribir en una no la cierra
   const keep = changed ? [] : [...document.querySelectorAll('#main details[open][id]')].map(d => d.id); // i18n: no (selector)
   paintPass(true);
-  try { $('#main').innerHTML = localizeHtml(first + String(first || tourActive() ? '' : ajustes.statsNote(name)) + String(hiddenNote(name)) + String(v.view()), S.settings); } // millas, galones… si se eligen
+  try { $('#main').innerHTML = localizeHtml(first + String(first || tourActive() ? '' : statsNote(name)) + String(hiddenNote(name)) + String(v.view()), S.settings); } // millas, galones… si se eligen
   finally { paintPass(false); }
   foldNotes($('#main'));
   glueHelp($('#main')); // después de plegar las notas: el «?» ya está en su sitio
