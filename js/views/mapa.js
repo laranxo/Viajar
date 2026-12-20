@@ -239,11 +239,12 @@ function drawTrack(L, group) {
 
 /** Crea el mapa Leaflet con sus capas (mapa propio, relieve, ruta, lugares, sitios, GPX) y rellena las listas de zonas y mapas. */
 export async function after() {
-  const nav = driving(), full = isFull(), still = nav && wasNav;
+  const nav = driving(), full = isFull();
   document.body.classList.toggle('mapfull-on', full && !nav);
   if (nav !== wasNav) { wasNav = nav; follow = true; centered = false; } // al entrar en Navegar, el mapa te sigue
   if (nav) refreshAhead(); // viento y avisos por delante, como en En ruta
-  const el = $('#lmap'), reuse = map && (keep || still); keep = false;
+  // reutilizar en Navegar solo un mapa hecho para Navegar (drawMe): al entrar, el de Planificar aún puede estar a medio cambiar
+  const el = $('#lmap'), reuse = map && (keep || nav && drawMe); keep = false;
   if (!el) return;
   // solo cambió la hoja, o Navegar sigue (otro tramo, avisos nuevos): el mismo mapa en su sitio nuevo, sin rehacer sus capas
   if (reuse) { el.replaceWith(map.getContainer()); map.invalidateSize(); if (nav) listenGps(); else { fillZones(); fillMaps(); } return; }
