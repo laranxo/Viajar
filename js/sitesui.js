@@ -11,6 +11,7 @@ import {esc, fmt, fmtDec, toast, today, geoUrl, safeUrl, telOf, fdate} from './u
 import {nearestCountry} from './geo.js';
 import {t} from './i18n.js';
 import {envelope} from './convoy.js';
+import {livesIn} from './vehicles.js';
 import {openNote, noteUrl} from './osmnote.js';
 
 /** Sitios guardados ({key, date, items}) o null. */
@@ -43,7 +44,7 @@ let memo = null;
 /** Sitios por tramo con los filtros elegidos. Se recuerda el último cálculo: cruzar miles de puntos con la ruta cuesta. */
 export function sitesOnRoute(legs, cats = siteCats(), km = siteKm()) {
   const all = allSites(), closed = Object.keys(S.siteMarks || {}).join(), pub = !!S.settings.sitePub;
-  const V = S.settings.siteFit ? envelope(S.vehicle) : null, fit = V ? [V.type, V.height, V.length, V.mma].join('/') : '';
+  const V = S.settings.siteFit ? envelope(S.vehicle) : null, fit = V ? [livesIn(V), V.height, V.length, V.mma].join('/') : '';
   const sig = legs.map(r => r.l.terrain).join() + routeKey(legs.map(r => r.l), S.live.osrm) + cats.join() + km + closed + pub + fit;
   if (memo?.all !== all || memo.sig !== sig) {
     memo = {all, sig, out: sitesByLeg(legs, all.filter(s => !S.siteMarks?.[s.id] && (!pub || pubOk(s)) && (!V || !siteLimits(s, V).length)), cats, km)};

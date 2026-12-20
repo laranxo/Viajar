@@ -3,7 +3,7 @@
 import {haversine, fmtDec, daysSince, KM_LAT, kmLon} from './util.js';
 import {t, has} from './i18n.js';
 import {pointsAlongLeg, legKey} from './geo.js';
-import {isTruck} from './vehicles.js';
+import {livesIn} from './vehicles.js';
 
 /** Categorías: icono, nombre (label, de locales/), color en el mapa y etiquetas de OpenStreetMap ([clave, valor]) que las definen. */
 export const SITE_CATS = {
@@ -115,8 +115,6 @@ export const siteUrl = s => s.id.startsWith('OSM_') ? 'https://www.openstreetmap
 export const SITES_SOURCE = {source_name: 'OpenStreetMap (ODbL)', // i18n: no (nombre de la fuente)
   url: 'https://www.openstreetmap.org/copyright', source_type: 'E', reliability: 'baja', status: 'estimado'};
 
-/** Vehículos con los que se duerme dentro (camión, autocaravana, furgoneta o caravana): los que afecta «no admite autocaravanas». */
-export const livesIn = V => isTruck(V) || ['autocaravana', 'furgoneta', 'caravana'].includes(V.type);
 /**
  * ¿Cabe el vehículo? Lee las limitaciones que haya puesto en OpenStreetMap: altura y largo máximos,
  * autocaravanas no admitidas (si duermes dentro) o pesados prohibidos (solo si tu MMA pasa de 3.500 kg).

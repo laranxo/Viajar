@@ -5,7 +5,8 @@ import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {haversine} from '../js/util.js';
-import {siteAge, osmMeters, parseOsmSites, siteLimits, livesIn, siteIn, siteName, routeBoxes, sitesQuery, sitesByLeg, sitesAhead, routeKey, sitesKey, mainCat, siteUrl, SITE_CATS} from '../js/sites.js';
+import {livesIn} from '../js/vehicles.js';
+import {siteAge, osmMeters, parseOsmSites, siteLimits, siteIn, siteName, routeBoxes, sitesQuery, sitesByLeg, sitesAhead, routeKey, sitesKey, mainCat, siteUrl, SITE_CATS} from '../js/sites.js';
 
 setState(null);
 setBaseDB(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))));
@@ -181,6 +182,8 @@ test('campings públicos: gestor público por operator:type o por nombre del org
 });
 
 test('«no admite autocaravanas» solo cuenta si duermes dentro del vehículo', () => {
+  assert.ok(livesIn({type: 'coche', livesIn: true}), 'un convoy con una autocaravana cuenta aunque el activo sea un coche');
+  assert.deepEqual(siteLimits({motorhome: 'no'}, {type: 'coche', livesIn: true}), ['no admite autocaravanas']);
   assert.ok(livesIn({type: 'autocaravana'}) && livesIn({type: 'caravana'}) && livesIn({type: 'furgoneta'}) && livesIn({type: 'camion'}));
   assert.ok(!livesIn({type: 'coche'}) && !livesIn({type: 'moto'}) && !livesIn({type: 'bici'}));
   assert.deepEqual(siteLimits({motorhome: 'no'}, {type: 'coche', height: 1.5, length: 4.5, mma: 1800}), []);
