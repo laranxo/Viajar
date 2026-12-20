@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.259.0 · 2026-12-20
-- 🎬 Vídeos de los tutoriales: con conexión, en Ayuda sale 🎬 junto a cada tutorial que tiene vídeo; lo abre con voz, en el idioma de la app (o en español si aún no está en el tuyo). No se guardan en el móvil. (PR NN)
+- 🎬 Vídeos de los tutoriales: con conexión, en Ayuda sale 🎬 junto a cada tutorial que tiene vídeo; lo abre con voz, en el idioma de la app (o en español si aún no está en el tuyo). No se guardan en el móvil. (PR 185)
 
 ## 2.255.0 · 2026-12-20
 - 📱 En el móvil cabe más en cada pantalla: la cabecera va en una sola fila (la marca, corta, «XO», al lado del escenario), los títulos son más pequeños y los resúmenes de cifras van en una tira más baja. (PR 180)
