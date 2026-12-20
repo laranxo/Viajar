@@ -555,12 +555,12 @@ try {
     await go('gastos');
     await page.waitForFunction(async t0 => (await import('./js/model.js')).S.live.lastUpdate > t0, t0, {timeout: 20000}).catch(() => {});
     for (const [odo, l, t] of [[100000, 80, ''], [100500, 110, 'pista']]) {
-      await page.selectOption('#e_cat', 'combustible'); await page.fill('#e_amt', '100');
-      await page.$eval('details.fx', d => { d.open = true; }); // abrir sin tocar el título (lleva su «?» y puede quedar debajo)
-      await page.fill('#e_l', String(l));
-      await page.fill('#e_odo', String(odo)); await page.selectOption('#e_full', '1'); await page.selectOption('#e_ter', t); await page.click('#exf button.pri');
+      // el mismo apunte rápido que en Hoy: importe, ⛽ Combustible abre litros, km, lleno y terreno
+      await page.fill('#q_amt', '100'); await page.click('#qf button[data-fuel]');
+      await page.fill('#q_l', String(l));
+      await page.fill('#q_odo', String(odo)); await page.selectOption('#q_full', '1'); await page.selectOption('#q_ter', t); await page.click('#q_fuel button.pri');
       // el apunte se guarda sin prisa (foto, cambio del día) y luego se repinta: esperar al formulario vacío, no un tiempo fijo
-      await page.waitForFunction(() => document.querySelector('#e_amt')?.value === '');
+      await page.waitForFunction(() => document.querySelector('#q_amt')?.value === '');
     }
     await go('combustible');
     assert.match((await page.textContent('main')).replace(/\s+/g, ' '), /22,0 l\/100/);
@@ -586,7 +586,8 @@ try {
     assert.equal(await page.textContent('#hf button.pri'), 'Actualizar día');
     await go('diario');
     await go('gastos');
-    await page.selectOption('#e_cat', 'trabajo'); await page.fill('#e_amt', '50'); await page.click('#exf button.pri'); await page.waitForTimeout(400);
+    await page.fill('#q_amt', '50'); await page.$eval('#qf details.fx', d => { d.open = true; });
+    await page.click('#qf button.chip.inc[value=trabajo]'); await page.waitForTimeout(400);
     assert.match(await page.textContent('main'), /balance/);
     await go('diario');
     const n = await page.locator('.chart-cfg').count();
@@ -1255,12 +1256,25 @@ try {
 
   await ok('gasto de camping con noche y km aparece en el diario', async () => {
     await go('gastos');
-    await page.fill('#e_amt', '15'); await page.fill('#e_city', 'Camping Prueba'); await page.fill('#e_odo', '200000');
-    await page.selectOption('#e_sleep', 'camping'); await page.click('#exf button.pri'); await page.waitForTimeout(400);
+    await page.fill('#q_amt', '15'); await page.$eval('#qf details.fx', d => { d.open = true; });
+    await page.fill('#q_city', 'Camping Prueba'); await page.fill('#q_dodo', '200000'); await page.selectOption('#q_sleep', 'camping');
+    await page.click('#qf .chips button.chip[value=vida]'); await page.waitForTimeout(400);
     const d = await page.evaluate(async () => (await import('./js/model.js')).S.days.find(d => d.place?.name === 'Camping Prueba'));
     assert.ok(d, 'día creado o completado'); assert.equal(d.odo, 200000); assert.equal(d.place.kind, 'camping');
     await go('diario');
     assert.match(await page.textContent('main'), /Camping Prueba/);
+     // repostaje con el cuentakilómetros puesto en «Más» (no en el de los litros): también llega al Diario
+    await go('gastos');
+    await page.fill('#q_amt', '60'); await page.$eval('#qf details.fx', d => { d.open = true; }); await page.fill('#q_dodo', '200300');
+    await page.click('#qf button[data-fuel]'); await page.fill('#q_l', '40'); await page.click('#q_fuel button.pri'); await page.waitForTimeout(400);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.expenses.find(e => e.liters === 40)?.odo), 200300);
+    // elegir la foto del ticket no borra lo ya escrito (fecha pasada, importe)
+    await page.fill('#q_date', '2026-01-05'); await page.fill('#q_amt', '12');
+    const png = Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = c.height = 4;
+      const u = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer()); let x = ''; u.forEach(b => { x += String.fromCharCode(b); }); return btoa(x); }), 'base64');
+    await page.setInputFiles('#q_photo', {name: 'ticket.png', mimeType: 'image/png', buffer: png}); await page.waitForTimeout(600);
+    assert.deepEqual([await page.inputValue('#q_date'), await page.inputValue('#q_amt')], ['2026-01-05', '12']);
+    assert.match(await page.textContent('label[for=q_photo]'), /✓/);
   });
 
   await ok('ruta recorrida: ubicaciones guardadas en el diario, el mapa y el GPX', async () => {
@@ -2498,7 +2512,7 @@ try {
     assert.ok(await page.locator(`[data-act=catHide][data-k=${k}]`).isVisible(), 'el bloque sigue abierto al repintar: no salta arriba de Ajustes');
     assert.ok(await page.evaluate(() => scrollY > 0), 'se queda en las partidas');
     await go('gastos');
-    assert.equal(await page.locator(`#e_cat option[value=${k}]`).count(), 0, 'oculta: no sale al apuntar');
+    assert.equal(await page.locator(`#qf button.chip[value=${k}]`).count(), 0, 'oculta: no sale al apuntar');
     await go('ajustes');
     page.once('dialog', d => d.accept());
     await page.selectOption(`select[data-ch=catMerge][data-k=${k}]`, 'vida'); await page.waitForTimeout(300);
@@ -2555,6 +2569,12 @@ try {
     assert.ok(j <= s, `encima del menú de abajo: ${j} > ${s}`);
     await page.click('#jump [data-to=up]');
     await page.waitForFunction(() => scrollY === 0, null, {timeout: 8000}); // sube al principio
+    // al bajar se apartan para no tapar el texto; vuelven al parar
+    await page.waitForTimeout(1000);
+    await page.mouse.wheel(0, 600);
+    await page.waitForFunction(() => document.querySelector('#jump').classList.contains('away'), null, {timeout: 2000});
+    await page.waitForFunction(() => !document.querySelector('#jump').classList.contains('away'), null, {timeout: 3000});
+    await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(200);
     // por partes: «↑ Índice» del final de un apartado sube al índice
     await page.locator('#ay-gastos .ay-up').click(); await page.waitForTimeout(300);
     assert.ok(await page.evaluate(() => Math.abs(document.getElementById('ay-indice').getBoundingClientRect().top) < 200), 'sube al índice');

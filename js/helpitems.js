@@ -20,7 +20,7 @@ const KEYS = {
   fronteras: ['lista'],
   papeles: ['lista', 'margen', 'emergencia', 'mascotas', 'radio', 'equipaje'],
   presupuesto: ['cifras', 'hipotesis', 'parametros', 'paises', 'garantias', 'avisos', 'fuentes'],
-  gastos: ['cifras', 'apuntar', 'repostaje', 'calc', 'partidas', 'real', 'repartir', 'apuntes', 'importar'],
+  gastos: ['cifras', 'apuntar', 'mas', 'calc', 'partidas', 'real', 'repartir', 'apuntes', 'importar'],
   vehiculo: ['activo', 'tipo', 'datos', 'noches', 'factores', 'convoy'],
   combustible: ['cifras', 'ahorro', 'repostajes', 'donde', 'convoy', 'paises', 'autonomia', 'agua', 'real', 'fuentes'],
   mantenimiento: ['km', 'plan', 'viaje', 'tareas', 'historial', 'talleres'],

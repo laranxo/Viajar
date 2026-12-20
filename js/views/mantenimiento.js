@@ -18,6 +18,8 @@ import {workshopsView} from '../workshops.js';
 import {brandOf} from '../brands.js';
 
 /** Clase de color de cada estado; su nombre en locales/ (maint.st.*). */
+/** Distintivo de la tarea: cada cuántos km toca (antes «MI», «M2», «M3», el nombre del servicio en el manual, que no se entendía). */
+const svcBadge = (x, m) => { const iv = interval(x, m); return iv || x.svc ? html`<span class="svc" title="${x.svc ? t('maint.svc', {svc: x.svc}) : ''}">${iv ? `${fmt(iv)} km` : x.svc}</span>` : ''; };
 const ST = {vencido: 'bad', pronto: 'warn', ok: 'ok', sindato: 'mut'};
 
 /** Pinta Mantenimiento: cuentakilómetros, plan, qué toca en el viaje, tareas y talleres. */
@@ -41,7 +43,7 @@ export function view() {
     <ul class="dense">${due.map(x => html`<li><b>${x.atKm === 0 ? t('maint.due.before') : x.atKm != null ? `km ${fmt(x.atKm)}` : t('maint.due.date')}</b> · ${x.t.name.split(':')[0]}${x.where && x.atKm ? html` <span class="muted">(${x.where})</span>` : ''}${x.t.parts ? html`<div class="small">${t('maint.take', {parts: x.t.parts})}</div>` : ''}</li>`)}</ul>` : ''}
   ${m.tasks.length ? html`<h2>${t('maint.tasks')} ${hq('mantenimiento.tareas')}</h2>
   ${rows.map(({task: x, s}) => { const cls = ST[s.st], txt = t(`maint.st.${s.st}`); return html`<details class="task ${cls}" id="mtask_${x.id}">
-    <summary><span class="dot ${cls}" title="${txt}"></span>${x.svc ? html`<span class="svc">${x.svc}</span>` : ''}<span class="tn">${x.name.split(':')[0]}</span><span class="tl">${s.left != null ? (s.left <= 0 ? t('maint.past', {km: fmt(-s.left)}) : `${fmt(s.left)} km`) : s.daysLeft != null ? days(s.daysLeft) : txt}</span></summary>
+    <summary><span class="dot ${cls}" title="${txt}"></span>${svcBadge(x, m)}<span class="tn">${x.name.split(':')[0]}</span><span class="tl">${s.left != null ? (s.left <= 0 ? t('maint.past', {km: fmt(-s.left)}) : `${fmt(s.left)} km`) : s.daysLeft != null ? days(s.daysLeft) : txt}</span></summary>
     ${x.name.includes(':') ? html`<p class="small">${x.name.split(':').slice(1).join(':').trim()}</p>` : ''}
     <div class="row tight">
       <div><label for="mt_${x.id}_lastKm">${t('maint.f.lastKm')}</label><input type="number" inputmode="numeric" data-ch="mTask" data-id="${x.id}" id="mt_${x.id}_lastKm" data-k="lastKm" value="${x.lastKm ?? ''}"></div>

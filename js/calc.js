@@ -126,6 +126,10 @@ function calc(sc, hk) {
   const H = S.settings.hyp[hk] || {fuel: 1, life: 1, km: 1, extra: 0};
   const V = S.vehicle, st = S.settings, occ = +V.occupants || 1, engine = hasEngine(V);
   const warn = [], flags = new Set();
+  // tema de cada aviso (3.er elemento, WARN_TOPICS) para ordenarlos y agruparlos en Panel y Presupuesto: topic() se lo pone a
+  // los que acaban de entrar sin tema; los que van mezclados en un mismo paso lo llevan ya puesto
+  let tagged = 0;
+  const topic = tp => { for (; tagged < warn.length; tagged++) warn[tagged][2] ??= tp; };
   const cost = Object.fromEntries(Object.keys(CATS).map(k => [k, 0]));
   const byCountry = {}, kmC = {}, litC = {};
   const add = (c, cat, v) => { if (!v) return; byCountry[c] ??= {}; byCountry[c][cat] = (byCountry[c][cat] || 0) + v; cost[cat] += v; };
@@ -135,11 +139,11 @@ function calc(sc, hk) {
   const passes = (S.live.osmSites?.items || []).filter(s => s.cat === 'paso');
   const legs = sc.legs.map((l, i) => {
     const A = place(l.a), B = place(l.b);
-    if (!A || !B) { warn.push(['bad', t('w.legUnknown', {n: i + 1})]); return null; }
+    if (!A || !B) { warn.push(['bad', t('w.legUnknown', {n: i + 1}), 'ruta']); return null; }
     const k = legKm(l), km = k.km * H.km;
     if (k.src === 'estimado') flags.add('km');
     const r = {i, l, A, B, km, kmSrc: k.src, liters: 0};
-    if (l.terrain === 'ferry') return ferryLeg(r, add, warn, flags, hk);
+    if (l.terrain === 'ferry') { const f = ferryLeg(r, add, warn, flags, hk); topic('dinero'); return f; }
     // con perfil, la subida se calcula aparte: el factor fijo «montaña» la suponía, así que se usa el de convencional
     const rel = withPasses(legRelief(l), l, passes), f = rel && l.terrain === 'montana' ? V.factors.convencional : V.factors[l.terrain];
     r.liters = engine ? km * V.cons / 100 * (f || 1) * (V.load || 1) : 0;
@@ -147,7 +151,7 @@ function calc(sc, hk) {
     // un tramo que cruza frontera se reparte a medias entre los dos países
     const parts = A.country === B.country ? [[A.country, 1]] : [[A.country, .5], [B.country, .5]];
     parts.forEach(([c, p]) => { kmC[c] = (kmC[c] || 0) + km * p; litC[c] = (litC[c] || 0) + r.liters * p; });
-    borderWarnings(A.country, B.country, warn);
+    borderWarnings(A.country, B.country, warn); topic('seguridad');
     // «toll» y no «t»: con «const t» aquí, el t() de los avisos de arriba caía en la zona muerta (B-06)
     const toll = l.toll != null && l.toll !== '' ? {cost: +l.toll, cur: 'EUR'} : findToll(l.a, l.b);
     if (toll && engine) { r.toll = toEur(toll.classes?.[tollClass(V) - 1] ?? toll.cost, toll.cur, A.country); add(A.country, 'peajes', r.toll); }
@@ -158,7 +162,7 @@ function calc(sc, hk) {
   const cap = engine ? sum(V.tanks) : 0, reserve = engine ? +V.reserve || 0 : 0, fuel0 = Math.min(+st.initialFuel || 0, cap);
   const stops = legs.map(r => !engine || r.l.terrain === 'ferry' || r.A.fuel === false ? null : fuelEur(r.A, H.fuel));
   const fuelGap = fuelGaps(legs, stops);
-  warn.push(...vehicleWarnings(V, legs, fuelGap), ...convoyWarnings(V, legs, fuelGap));
+  warn.push(...vehicleWarnings(V, legs, fuelGap), ...convoyWarnings(V, legs, fuelGap)); topic('vehiculo');
   const usable = cap - reserve;
   if (fuelGap.max) {
     const g = fuelGap.max, v = {from: g.from, to: g.to, km: fmt(g.km), l: fmt(g.liters), cap: fmt(usable)};
@@ -174,6 +178,7 @@ function calc(sc, hk) {
     const r = legs[lo.i], v = {from: r.A.name, to: r.B.name, l: fmt(Math.ceil(reserve - lo.left)), fuel: fmt(fuel0)};
     warn.push(lo.left < 0 ? ['bad', t('w.fuelDry', v)] : ['warn', t('w.fuelLow', v)]);
   }
+  topic('combustible');
   sim.refuels.forEach(x => { add(x.country, 'combustible', x.eur); if (x.flag === 'supuesto') flags.add('fuel'); });
   const fuelCompare = compareFuel(sim, simulateFuel(legs, stops, cap, reserve, fuel0, 'llenar'), stops);
 
@@ -189,19 +194,18 @@ function calc(sc, hk) {
 
   /* Clima y temporadas según las fechas */
   const climate = climateForStays(cal, legs.filter(r => r.l.terrain !== 'ferry').flatMap(r => [r.A, r.B]));
-  warn.push(...climateWarnings(climate, cname));
-  warn.push(...maintWarnings(V.maint, legs, st.start, cal.at(-1)?.to));
-  warn.push(...ageWarnings(visited, +V.year, cal));
-  warn.push(...docWarnings(S.docs, cal.at(-1)?.to));
-  warn.push(...safetyWarnings(DB.safety, visited, S.safetySeen, cname));
-  warn.push(...ruleWarnings(V, seq, legs.some(r => r.l.terrain === 'ferry')));
-  warn.push(...reliefWarnings(legs, V));
+  warn.push(...climateWarnings(climate, cname)); topic('clima');
+  warn.push(...maintWarnings(V.maint, legs, st.start, cal.at(-1)?.to)); topic('vehiculo');
+  warn.push(...ageWarnings(visited, +V.year, cal), ...docWarnings(S.docs, cal.at(-1)?.to)); topic('papeles');
+  warn.push(...safetyWarnings(DB.safety, visited, S.safetySeen, cname)); topic('seguridad');
+  warn.push(...ruleWarnings(V, seq, legs.some(r => r.l.terrain === 'ferry'))); topic('papeles');
+  warn.push(...reliefWarnings(legs, V)); topic('ruta');
   // viñetas: también en los países de paso (al menos una semana)
   new Set(seq).forEach(c => { const v = vignette(c, sc.days[c], V); if (v?.eur) add(c, 'peajes', v.eur); });
 
   /* Administrativos, seguros y vida */
   visited.forEach(c => countryCosts(c, {days, cal, occ, H, st, add, warn, flags}));
-  warn.push(...schengenWarnings(cal, st.nationality));
+  warn.push(...schengenWarnings(cal, st.nationality)); topic('papeles');
   const kmTotal = sum(legs.map(r => r.km));
   cost.mantenimiento += kmTotal * (+st.maintKm || 0);
   // comisión de cambio: solo lo que se paga en otra moneda (en la zona euro no hay cambio)
@@ -214,10 +218,10 @@ function calc(sc, hk) {
   const water = [S.live.osmSites?.items, S.ioSites?.items, Object.values(S.siteFavs || {}).map(x => x.s)].flatMap(x => x || []);
   const waterGap = waterGaps(legs, fuelGap.along, water.filter(s => !S.siteMarks?.[s.id]));
   const supplies = supplyNeeds({fuelGap, waterGap, kmTotal, totalDays}, V);
-  warn.push(...supplyWarnings(supplies));
+  warn.push(...supplyWarnings(supplies)); topic('combustible');
   const total = sum(Object.values(cost));
   const used = endTrace().map(datum).filter(Boolean);
-  warn.push(...doubtWarnings(used));
+  warn.push(...doubtWarnings(used)); topic('datos');
   const recurrent = sum(RECURRENT.map(k => cost[k]));
   return {legs, refuels: sim.refuels, cost, byCountry, kmC, litC, kmTotal, litersTotal: sum(legs.map(r => r.liters)),
     total, recurrent, punctual: total - recurrent, days, totalDays, visited, crossed, seq, cal, warn, flags,
@@ -374,11 +378,11 @@ function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   if (imp && imp.status !== 'pendiente' && imp.value) add(c, 'aduanas', toEur(imp.value, imp.currency || 'EUR', c));
   if (lim.vehOver) warn.push(['bad', t('w.vehOver', {c: cname(c), n: fmt(days[c]), max: lim.imax})]);
   if (c === 'DZ' && st.dzEscort) add(c, 'aduanas', (val('DZ.aduanas.escolta_dia') || 0) * days[c]);
-  if (c === 'LY') warn.push(['bad', t('w.ly')]);
-  if (c === 'EG') warn.push(['warn', t('w.eg')]);
+  if (c === 'LY') warn.push(['bad', t('w.ly'), 'seguridad']);
+  if (c === 'EG') warn.push(['warn', t('w.eg'), 'seguridad']);
   const ins = insuranceCost(c, days[c], st);
   if (ins.eur != null) add(c, 'seguros', ins.eur); else flags.add('seguro');
-  if (ins.cv && ins.how !== 'carta verde') warn.push(['warn', t('w.greenCard', {c: cname(c), code: c, eur: ins.eur != null ? eur(ins.eur, 0, c) : t('w.pricePending')})]); // i18n: no (ins.how es un identificador)
+  if (ins.cv && ins.how !== 'carta verde') warn.push(['warn', t('w.greenCard', {c: cname(c), code: c, eur: ins.eur != null ? eur(ins.eur, 0, c) : t('w.pricePending')}), 'dinero']); // i18n: no (ins.how es un identificador)
   const food = localEur(`${c}.vida.comida_pp_dia`, c), camp = localEur(`${c}.vida.camping_noche`, c), hotel = localEur(`${c}.vida.hotel_noche`, c);
   const N = nightMix(S.vehicle), rooms = Math.ceil(occ / 2);
   if (food == null || (N.camping && camp == null)) flags.add('vida');
