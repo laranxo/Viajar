@@ -172,8 +172,7 @@ Cada una exporta `view()` y, si los necesita, `after()`, `leave()` y `enabled()`
 | `js/views/datos.js` | (Países) Fuentes y fiabilidad de la base, pendientes e histórico. |
 | `js/views/foro.js` | (Cabecera) Foro de la comunidad. |
 | `js/views/ajustes.js` | (Cabecera) Ajustes de la app. |
-| `js/views/ayuda.js` | (Cabecera) Ayuda completa con buscador e impresión. |
-| `js/views/guia.js` | (Cabecera, desde la ayuda) Guía y tutoriales. |
+| `js/views/ayuda.js` | (Cabecera) Ayuda: primeros pasos, tutoriales, ayuda de cada pantalla y glosario, con buscador e impresión. |
 
 ## Fuera de `js/`
 

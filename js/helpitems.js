@@ -30,8 +30,7 @@ const KEYS = {
   foro: ['foro', 'temas'],
   libro: ['portada', 'mapa', 'paises', 'dias', 'archivo'],
   cuaderno: ['portada', 'ruta', 'notas', 'etapas', 'paises', 'fronteras', 'avisos', 'dinero', 'papeles', 'fuentes'],
-  guia: ['tutoriales', 'capitulos', 'glosario'],
-  ayuda: ['buscar']
+  ayuda: ['buscar', 'capitulos', 'tutoriales', 'glosario']
 };
 /** Bloques de cada pantalla: {key, t, what, use}, con los textos en el idioma de cada momento. */
 export const ITEMS = Object.fromEntries(Object.entries(KEYS).map(([screen, keys]) => [screen, keys.map(key => ({key,

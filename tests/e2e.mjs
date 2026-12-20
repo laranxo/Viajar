@@ -164,7 +164,7 @@ try {
     assert.equal(await page.evaluate(() => location.hash), '#ajustes');
     assert.ok(await page.locator('#setBtn.on').count());
     assert.equal(await page.locator('#secs a.on').count(), 0);
-    assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Foro', 'Ajustes', 'Guía', 'Ayuda']);
+    assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Foro', 'Ajustes', 'Ayuda']);
   });
 
   await ok('menú a medida: un perfil quita secciones, una pantalla oculta se abre por enlace y «Ver todo» lo devuelve', async () => {
@@ -282,7 +282,7 @@ try {
     assert.deepEqual(errors, []);
   });
 
-  await ok('ayuda: cada pantalla tiene sus «?», abren su texto sin plegar nada y llevan a la Ayuda completa', async () => {
+  await ok('ayuda: cada pantalla tiene sus «?», abren su texto sin plegar nada y llevan a la Ayuda, con primeros pasos y tutoriales', async () => {
     for (const t of tabs) {
       await go(t);
       const n = await page.locator('main .hq').count();
@@ -314,6 +314,15 @@ try {
     assert.ok(shown.length > 0 && shown.length < total && shown.includes('ay-presupuesto-parametros'), shown.join());
     await page.fill('#ay_q', 'zzzzqq');
     assert.ok(await page.isVisible('#ay_none'));
+    // la Guía va dentro de la Ayuda (n.º 6 de «más intuitiva»): primeros pasos, tutoriales y los enlaces viejos a #guia
+    await page.fill('#ay_q', '');
+    assert.ok(await page.isVisible('#ay-tutoriales') && await page.isVisible('#ay-empezar > summary'));
+    await page.fill('#ay_q', 'instalar');
+    assert.ok(await page.locator('#ay-empezar').evaluate(d => d.open && [...d.querySelectorAll('.ay-ch')].some(c => c.open && !c.hidden)), 'el buscador abre los primeros pasos que coinciden');
+    assert.ok(await page.isHidden('#ay-tutoriales'));
+    await page.fill('#ay_q', '');
+    await page.evaluate(() => { location.hash = '#guia'; }); await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => location.hash), '#ayuda');
     // desde el «?» de la cabecera también se llega a la ayuda de la pantalla
     await go('gastos'); await page.click('#helpBtn'); await page.click('#helpPanel [data-goto]'); await page.waitForTimeout(400);
     assert.ok(await page.evaluate(() => { const r = document.getElementById('ay-gastos').getBoundingClientRect(); return r.top >= -5 && r.top < innerHeight; }), 'va a la pantalla');
@@ -2269,7 +2278,7 @@ try {
     try {
       await setUrl(FORO + '/');
       await page.waitForTimeout(300);
-      assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Foro', 'Ajustes', 'Guía', 'Ayuda']);
+      assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Foro', 'Ajustes', 'Ayuda']);
       await page.setViewportSize({width: 320, height: 640});
       assert.equal(new Set(await page.$$eval('#tabs a', a => a.map(x => Math.round(x.getBoundingClientRect().top)))).size, 1, 'pestañas en una línea a 320 px');
       await page.setViewportSize({width: 400, height: 850});

@@ -14,7 +14,7 @@ const screen = (tab, tour = null) => ({
   get tips() { return seq(`help.${tab}.tip`); }
 });
 
-/** Por pestaña, su ayuda (null en la Guía y la Ayuda completa, que ya lo son). */
+/** Por pestaña, su ayuda (null en la Ayuda, que ya lo es). */
 export const HELP = {
   panel: screen('panel', 'inicio'),
   mapa: screen('mapa', 'mapa'),
@@ -37,7 +37,6 @@ export const HELP = {
   foro: screen('foro'),
   cuaderno: screen('cuaderno'),
   libro: screen('libro'),
-  guia: null,
   ayuda: null
 };
 
@@ -52,8 +51,7 @@ export function helpContent(tab) {
     ${h ? screenHelp(h) : html`<p>${t('help.guide')}</p>`}
     <p class="small muted">${th('help.blocks', {q: html`<b>?</b>`})}</p>
     <div class="row">${h?.tour ? html`<button class="sm pri" data-help="tour" data-t="${h.tour}">${t('help.tour')}</button>` : ''}
-      <a class="btn sm" href="#ayuda" data-help="close" data-goto="ay-${tab}">${t('help.full')}</a>
-      <a class="btn sm" href="#guia" data-help="close">${t('help.guideLink')}</a><button class="sm" data-help="close">${t('u.close')}</button></div>
+      <a class="btn sm" href="#ayuda" data-help="close" data-goto="ay-${tab}">${t('help.full')}</a><button class="sm" data-help="close">${t('u.close')}</button></div>
     ${feedbackLine()}`;
 }
 
