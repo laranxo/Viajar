@@ -39,15 +39,21 @@ function privacyNote() {
 }
 on('click', 'privacyOk', () => { S.settings.privacyNoted = true; return commit(); });
 
-/** Fechas del viaje (AAAA-MM-DD) y si ya hay algo apuntado desde la salida en el diario activo. */
+/**
+ * Fechas del viaje (AAAA-MM-DD; end = último día del calendario, null sin calendario) y si ya se está de viaje según lo
+ * apuntado desde la salida: un día en el diario o un gasto en otro país que el de salida (las compras de antes, en
+ * casa, no cuentan, aunque la fecha de salida de serie sea el día de instalar).
+ */
 function tripDates(R, J) {
-  const start = S.settings.start, end = R.cal.at(-1)?.to ? localDay(R.cal.at(-1).to) : start;
-  const logged = !!start && [...entriesOf(J.id), ...daysOf(J.id)].some(x => x.date >= start);
+  const start = S.settings.start, to = R.cal.at(-1)?.to;
+  const end = to ? localDay(new Date(new Date(to).getTime() - 864e5)) : null, home = R.legs[0]?.A?.country;
+  const logged = !!start && (daysOf(J.id).some(d => d.date >= start) || entriesOf(J.id).some(e => e.date >= start && e.country && e.country !== home));
   return {start, end, logged};
 }
 /** Momento del viaje: el que elegiste en el Panel o el que sale de las fechas y lo apuntado (tripPhase). */
 export function phaseOf(R, J, now = today()) {
   const {start, end, logged} = tripDates(R, J), auto = tripPhase(start, end, now, logged);
+  if (!start) return {auto, phase: auto, fixed: true}; // sin fecha de salida no hay día de viaje que contar
   return {auto, phase: PHASES.includes(S.settings.phase) ? S.settings.phase : auto};
 }
 // elegir el momento que detecta la app vuelve a automático; otro lo fija hasta que vuelvas a cambiarlo
@@ -77,12 +83,13 @@ const MARK = {false: '⬜', null: '➜'}; // i18n: no (iconos; los pasos hechos 
 
 /** Tarjeta de arriba del Panel según el momento: siguientes pasos (solo los que faltan), el día de viaje o el resumen de la vuelta. */
 function phaseCard(R, J, sc) {
-  const {auto, phase} = phaseOf(R, J), {start, end} = tripDates(R, J);
-  const chips = html`<div class="btns phase" role="group" aria-label="${t('panel.phase')}">${PHASES.map(p => html`<button type="button"
+  const {auto, phase, fixed} = phaseOf(R, J), {start, end} = tripDates(R, J);
+  const chips = fixed ? '' : html`<div class="btns phase" role="group" aria-label="${t('panel.phase')}">${PHASES.map(p => html`<button type="button"
     class="sm${p === phase ? ' on' : ''}" aria-pressed="${p === phase}" data-act="phaseSet" data-p="${p}">${t(`panel.phase.${p}`)}</button>`)}
     ${phase !== auto ? html`<button type="button" class="sm" data-act="phaseSet" data-p="${auto}">↺ ${t('panel.phase.auto')}</button>` : ''}${hq('panel.momento')}</div>`;
   if (phase === 'viaje') {
-    const C = tripContext(), n = Math.max(1, daysSince(start) + 1), total = Math.max(n, daysSince(start, new Date(`${end}T00:00:00`)) + 1);
+    const C = tripContext(), n = Math.max(1, daysSince(start) + 1);
+    const total = Math.max(n, end ? daysSince(start, new Date(`${end}T00:00:00`)) + 1 : R.totalDays);
     const plan = R.totalDays ? R.total / R.totalDays : 0;
     const spent = sum(expensesOnly(entriesOf(J.id)).filter(e => e.date === today()).map(e => +e.eur || 0));
     return html`${chips}<div class="card phase-card"><h3>${t('panel.today', {n, total})}</h3>

@@ -167,6 +167,8 @@ function find(q) {
   main.querySelector('.set-jump').hidden = !!k; // i18n: no (selector)
   document.getElementById('set_none').hidden = any;
 }
+/** Al salir de Ajustes se olvida la búsqueda: un enlace que lleve a un bloque (goTo) lo encuentra a la vista. */
+export function leave() { query = ''; }
 on('click', 'setJump', el => document.getElementById(`g-${el.dataset.g}`)?.scrollIntoView());
 
 /** Ajustes sueltos (data-s = clave en S.settings). También los usan Calendario, Combustible y Presupuesto. */

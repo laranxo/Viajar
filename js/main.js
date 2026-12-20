@@ -52,7 +52,7 @@ let current = null;
 const shown = name => { const off = hiddenTabs(); return Object.fromEntries(NAMES.filter(k => (k === name || !off.has(k)) && screenOn(k)).map(k => [k, true])); };
 
 function draw() {
-  if (location.hash === '#guia') return void (location.hash = '#ayuda'); // la Guía va dentro de la Ayuda (enlaces viejos)
+  if (location.hash === '#guia') history.replaceState(null, '', '#ayuda'); // la Guía va dentro de la Ayuda (enlaces viejos), sin dejar #guia en el historial
   const name = NAMES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'panel';
   if (!VIEWS[name]) { // la primera vez que se abre: se carga y se pinta (si sigue siendo la pedida)
     loading[name] ??= import(`./views/${name}.js`).then(m => { VIEWS[name] = m; }, e => {

@@ -27,7 +27,9 @@ test('el Panel elige el momento por las fechas y lo apuntado, y se puede fijar a
   S.settings.start = ago(2);
   const R = () => compute(scn());
   assert.equal(panel.phaseOf(R(), journal()).phase, 'antes');
-  S.expenses.push(entry({date: ago(0), eur: 25}));
+  S.expenses.push(entry({date: ago(0), eur: 25, country: 'ES'}));
+  assert.equal(panel.phaseOf(R(), journal()).phase, 'antes', 'un gasto en casa (seguro, guía…) no es estar de viaje');
+  S.expenses.push(entry({date: ago(0), eur: 0, country: 'MA'}));
   assert.equal(panel.phaseOf(R(), journal()).phase, 'viaje');
   let h = String(panel.view());
   assert.match(h, /Hoy · día 3 de \d+/);
@@ -40,6 +42,19 @@ test('el Panel elige el momento por las fechas y lo apuntado, y se puede fijar a
   await handler('click', 'phaseSet')({dataset: {p: 'viaje'}});
   assert.equal(S.settings.phase, null, 'elegir el que detecta la app vuelve a automático');
   assert.doesNotMatch(String(panel.view()), /↺/);
+  S.settings.phase = 'viaje'; S.settings.start = '';
+  h = String(panel.view());
+  assert.doesNotMatch(h, /NaN|data-act="phaseSet"/, 'sin fecha de salida: siguientes pasos y sin elegir momento');
+  assert.match(h, /Siguientes pasos/);
+});
+
+test('sin calendario no se da el viaje por terminado; con él, el total es el de los días planeados', () => {
+  fresh();
+  S.settings.start = ago(3);
+  S.days.push({id: 'd1', journal: journal().id, date: ago(1), odo: 1000, country: 'MA', place: {name: '', kind: ''}, notes: ''});
+  const R = compute(scn());
+  assert.equal(panel.phaseOf({...R, cal: []}, journal()).phase, 'viaje');
+  assert.match(String(panel.view()), new RegExp(`Hoy · día 4 de ${Math.max(4, R.totalDays)}<`));
 });
 
 test('antes de salir: siguientes pasos que faltan, cada uno lleva a su pantalla', () => {
