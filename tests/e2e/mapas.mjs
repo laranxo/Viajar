@@ -1,0 +1,156 @@
+// Pruebas de pantalla: Mapas y relieve sin conexión, y listas por país en Fuentes.
+// Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
+import {CDN_FAIL, DL_HITS, HF0, HF_INDEX, HITS, MAPS, MAP_INDEX, SHOTS, URL0, assert, browser, errors, go, ok, page} from './comun.mjs';
+
+/** Corre las pruebas del grupo en la página común. */
+export default async () => {
+  await ok('mapa propio: se ve con conexión desde Hugging Face, se descarga y se ve sin conexión', async () => {
+    await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url; S.settings.mapBase = 'own'; }, HF0 + 'resolve/main');
+    await go('mapa'); await page.waitForTimeout(2500);
+    const tiles = () => page.$$eval('.leaflet-tile-container canvas', c => c.length);
+    assert.ok(await tiles() > 0, 'pinta teselas del mapa propio');
+    assert.ok(HITS.cdn > 1, 'lee el mapa por rangos');
+    assert.equal(HITS.resolve, 1, 'sigue la redirección una sola vez y lee el resto de la dirección firmada');
+    await page.click('[data-act=mapGet][data-c=MA-N]');
+    // termina con el botón «Quitar» o con el aviso de error (que se muestra en el fallo)
+    await page.waitForFunction(() => document.querySelector('[data-act=mapDel][data-c=MA-N]') || /No se pudo/.test(document.querySelector('#toast').textContent), null, {timeout: 60000})
+      .catch(async e => { throw new Error(`${e.message} · progreso: ${await page.textContent('#mp_MA-N').catch(() => '?')}`); });
+    assert.ok(await page.$('[data-act=mapDel][data-c=MA-N]'), await page.textContent('#toast'));
+    await page.context().setOffline(true);
+    await page.evaluate(() => { location.hash = '#panel'; }); await page.waitForTimeout(300);
+    await page.evaluate(() => { location.hash = '#mapa'; }); await page.waitForTimeout(800);
+    await page.waitForTimeout(2500);
+    assert.ok(await tiles() > 0, 'sin conexión pinta el mapa descargado');
+    assert.match(await page.textContent('#ownmaps'), /Marruecos norte/, 'sin conexión la lista sale de la copia guardada');
+    await page.context().setOffline(false);
+    // versión nueva publicada (otro tamaño): «Actualizar (N MB)»; y un mapa que deja de publicarse no se borra solo (B-16)
+    const reopen = async () => { await go('panel'); await go('mapa'); await page.waitForSelector('#ownmaps details, #ownmaps .warn', {timeout: 10000}); await page.waitForTimeout(500); };
+    try {
+      HF_INDEX.maps = MAP_INDEX.replace(`"bytes":${MAPS['MA-N'].length}`, `"bytes":${MAPS['MA-N'].length + 1}`);
+      await reopen();
+      assert.match(await page.textContent('#ownmaps'), /Actualizar \(/, 'botón «Actualizar» con la versión nueva'); // i18n: no
+      HF_INDEX.maps = JSON.stringify({...JSON.parse(MAP_INDEX), countries: {}});
+      await reopen();
+      assert.ok(await page.$('[data-act=mapsOrphans]'), 'aviso de mapas que ya no se publican'); // i18n: no
+      assert.ok((await page.evaluate(async () => (await import('./js/basemap.js')).savedMaps())).includes('MA-N'), 'no se borra sin preguntar'); // i18n: no
+    } finally { HF_INDEX.maps = null; }
+    assert.deepEqual(errors, []);
+  });
+
+  await ok('mapa propio: una descarga cortada sigue por donde iba (A-16)', async () => {
+    await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url; }, HF0 + 'resolve/main');
+    await page.evaluate(async n => { const B = await import('./js/basemap.js'); B.DL.part = Math.ceil(n / 4); await B.removeMap({file: 'MA-N.pmtiles'}); }, MAPS['MA-N'].length);
+    await go('panel'); await go('mapa');
+    await page.waitForSelector('[data-act=mapGet][data-set=maps][data-c=MA-N]', {timeout: 10000});
+    try {
+      CDN_FAIL.size = Math.ceil(MAPS['MA-N'].length / 4); CDN_FAIL.after = 2;
+      await page.click('[data-act=mapGet][data-set=maps][data-c=MA-N]');
+      await page.waitForFunction(() => /No se pudo|HTTP 503/.test(document.querySelector('#toast').textContent), null, {timeout: 30000});
+      await page.waitForFunction(() => /Seguir descarga/.test(document.querySelector('[data-act=mapGet][data-set=maps][data-c=MA-N]')?.textContent || ''), null, {timeout: 10000});
+      assert.match(await page.textContent('#ownmaps li.mz:has([data-c=MA-N])'), /Descartar lo bajado/, 'una descarga a medias se puede descartar'); // i18n: no
+      assert.doesNotMatch(await page.textContent('#ownmaps li.mz:has([data-c=MA-N]) .btns'), /}/, 'sin restos de la plantilla'); // i18n: no
+      CDN_FAIL.after = Infinity; const before = DL_HITS.n;
+      await page.click('[data-act=mapGet][data-set=maps][data-c=MA-N]');
+      // terminada: sin «Seguir descarga» ni «Descartar lo bajado», con «Quitar»
+      await page.waitForFunction(() => !document.querySelector('[data-act=mapGet][data-set=maps][data-c=MA-N]') && document.querySelector('[data-act=mapDel][data-set=maps][data-c=MA-N]'), null, {timeout: 30000});
+      assert.equal(DL_HITS.n - before, 2, `solo pide los 2 trozos que faltaban (pidió ${DL_HITS.n - before}, tamaño ${MAPS['MA-N'].length})`); // i18n: no
+      const ok = await page.evaluate(async n => { const c = await caches.open('xeito-maps-v1'); const keys = (await c.keys()).map(k => k.url); const f = keys.find(u => u.endsWith('/MA-N.pmtiles'));
+        return {size: f ? (await (await c.match(f)).blob()).size : 0, parts: keys.filter(u => /\.part\d+$/.test(u)).length}; }, MAPS['MA-N'].length);
+      assert.deepEqual(ok, {size: MAPS['MA-N'].length, parts: 0});
+    } finally { CDN_FAIL.after = Infinity; CDN_FAIL.size = 0; await page.evaluate(async () => { (await import('./js/basemap.js')).DL.part = 8 * 2 ** 20; }); }
+  });
+
+  await ok('relieve sin conexión: capa de sombreado sobre el fondo, se descarga por zona y se ve sin conexión', async () => {
+    await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.reliefUrl = url; S.settings.mapLayers = null; }, HF0 + 'relieve/resolve/main');
+    await go('panel'); await go('mapa'); await page.waitForTimeout(2500);
+    const shades = () => page.$$eval('.leaflet-relief-pane img[src^="blob:"]', i => i.length);
+    assert.ok(await shades() > 0, 'pinta teselas de relieve');
+    assert.equal(await page.$eval('.leaflet-relief-pane', p => getComputedStyle(p).mixBlendMode), 'multiply');
+    if (SHOTS) await page.locator('#lmap').screenshot({path: SHOTS + '/relieve-capa.png'});
+    await page.click('[data-act=mapGet][data-set=relief][data-c=MA-N]');
+    await page.waitForSelector('[data-act=mapDel][data-set=relief][data-c=MA-N]', {timeout: 30000});
+    assert.match(await page.textContent('#ownmaps'), /Relieve del .*Copernicus DEM \(prueba\)/);
+    if (SHOTS) await page.screenshot({path: SHOTS + '/relieve-mapa.png'});
+    await page.context().setOffline(true);
+    await page.evaluate(() => { location.hash = '#panel'; }); await page.waitForTimeout(300);
+    await page.evaluate(() => { location.hash = '#mapa'; }); await page.waitForTimeout(2500);
+    assert.ok(await shades() > 0, 'sin conexión pinta el relieve descargado');
+    await page.context().setOffline(false);
+    page.once('dialog', d => d.accept()); await page.click('[data-act=mapDel][data-set=relief][data-c=MA-N]'); await page.waitForTimeout(500);
+    assert.ok(await page.$('[data-act=mapGet][data-set=relief][data-c=MA-N]'), 'se puede quitar');
+    assert.deepEqual(errors, []);
+  });
+
+  await ok('mapas sin conexión: el detallado por países (orden del idioma, los de tu ruta abiertos, se pliegan y se recuerda), «Descargar las de mi ruta», la misma fila en el ligero y nombres paralelos', async () => {
+    await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url + 'resolve/main'; S.settings.reliefUrl = url + 'relieve/resolve/main'; }, HF0);
+    await go('panel'); await go('mapa'); await page.waitForTimeout(1500);
+    const sums = () => page.$$eval('#ownmaps details.grp', g => g.map(d => [d.querySelector('summary').textContent.replace(/\s+/g, ' ').trim(), d.open]));
+    let g = await sums();
+    assert.deepEqual(g.map(x => x[0].split(' ')[0]), ['Andorra', 'Argelia', 'Marruecos'], 'por orden alfabético en el idioma de la app');
+    assert.match(g[0][0], /^Andorra 7 MB$/, 'con una sola zona no dice «1 zonas»'); assert.equal(g[0][1], false, 'el que no está en la ruta, plegado');
+    assert.match(g[2][0], /^Marruecos en tu ruta/, 'el país de la ruta, marcado'); assert.equal(g[2][1], true, 'y abierto');
+    assert.ok(await page.isVisible('[data-set=maps][data-c=MA-N]')); assert.ok(!await page.isVisible('[data-act=mapGet][data-set=maps][data-c=AD]'));
+    // fila: botones apilados a la derecha y lo que abarca debajo, a todo el ancho
+    const box = s => page.locator(`#ownmaps li.mz:has([data-c=MA-N]) ${s}`).boundingBox();
+    const [name, btns, where, maps, rel] = [await box('b'), await box('.btns'), await box('.mzw'), await box('[data-set=maps]'), await box('[data-set=relief]')];
+    assert.ok(btns.x > name.x + name.width - 1, 'botones a la derecha del nombre');
+    assert.ok(rel.y >= maps.y + maps.height - 1 && Math.abs(rel.x - maps.x) < 2, 'Relieve debajo de Descargar');
+    assert.ok(where.y >= btns.y + btns.height - 1 && where.width > name.width, 'lo que abarca va debajo y más ancho que el nombre');
+    await page.click('#ownmaps summary[data-k="mapa.propio.MA"]'); await page.click('#ownmaps summary[data-k="mapa.propio.AD"]');
+    await go('panel'); await go('mapa'); await page.waitForTimeout(1500);
+    g = await sums();
+    assert.deepEqual(g.map(x => x[1]), [true, false, false], 'al volver a la pantalla, cada país sigue como lo dejaste');
+    assert.ok(await page.isVisible('[data-act=mapGet][data-set=maps][data-c=AD]'));
+    await page.click('#ownmaps summary[data-k="mapa.propio.MA"]'); await page.waitForTimeout(200);
+    // «Descargar las de mi ruta»: baja de una vez el mapa y el relieve que faltan de los países de la ruta (aquí, el relieve de Marruecos norte)
+    assert.match(await page.textContent('[data-act=mapsRoute]'), /^Descargar las de mi ruta · [\d,]+ MB$/);
+    await page.click('[data-act=mapsRoute]');
+    await page.waitForSelector('[data-act=mapDel][data-set=relief][data-c=MA-N]', {timeout: 30000});
+    assert.match(await page.textContent('#toast'), /Descargado: Marruecos norte/);
+    await page.waitForFunction(() => document.querySelector('[data-act=mapsRoute]').textContent === 'Las zonas de tu ruta ya están descargadas'); assert.ok(await page.isDisabled('[data-act=mapsRoute]'));
+    assert.match(await page.textContent('#ownmaps summary[data-k="mapa.propio.MA"]'), /✓ 1 descargadas/);
+    page.once('dialog', d => d.accept()); await page.click('[data-act=mapDel][data-set=relief][data-c=MA-N]'); await page.waitForTimeout(500);
+    // mapa ligero: misma fila, por orden alfabético del idioma y con «en tu ruta»
+    const zs = await page.$$eval('#zones li.mz > b', b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
+    assert.deepEqual(zs.slice(0, 3), ['Albania', 'Andorra', 'Argelia']); assert.ok(zs.includes('Marruecos en tu ruta'));
+    assert.match(await page.textContent('#zones li.mz:has([data-z=AD])'), /OpenStreetMap/, 'Andorra dice su fuente (ODbL)');
+    assert.deepEqual(await page.$$eval('main h2', h => h.map(x => x.textContent.match(/Mapa \S+ sin conexión/)?.[0]).filter(Boolean)), ['Mapa detallado sin conexión', 'Mapa ligero sin conexión']);
+    // en inglés, otro orden (en un móvil aparte, para no tocar el idioma del resto de pruebas)
+    const ctx = await browser.newContext({viewport: {width: 360, height: 740}, serviceWorkers: 'block', locale: 'en-GB'}), p = await ctx.newPage();
+    await p.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0), r => r.abort());
+    p.on('pageerror', e => errors.push(e.message));
+    await p.goto(URL0 + '#panel'); await p.waitForTimeout(500);
+    await p.evaluate(async url => { const {S, save} = await import('./js/model.js'); S.settings.mapsUrl = url + 'resolve/main'; await save(); }, HF0);
+    await p.goto(URL0 + '#mapa'); await p.waitForSelector('#ownmaps details.grp', {state: 'attached'});
+    assert.deepEqual(await p.$$eval('#ownmaps details.grp summary b', b => b.map(x => x.textContent)), ['Algeria', 'Andorra', 'Morocco']);
+    assert.deepEqual((await p.$$eval('#zones li.mz > b', b => b.map(x => x.firstChild.textContent.trim()))).slice(0, 3), ['Albania', 'Algeria', 'Andorra'], 'el mapa ligero, también (con Andorra)');
+    await ctx.close();
+    assert.deepEqual(errors, []);
+  });
+
+  await ok('listas por país plegables: pendientes y desactualizados en Fuentes y datos, y las fuentes del presupuesto', async () => {
+    await go('datos');
+    const groups = sel => page.$$eval(sel, g => g.map(d => d.querySelector('summary b').textContent));
+    for (const id of ['datos.pendientes', 'datos.viejos']) {
+      const names = await groups(`main details.grp:has(summary[data-k^="${id}."])`);
+      if (!names.length) continue; // sin datos de ese tipo, «Ninguno»
+      const rest = names[0] === 'General' ? names.slice(1) : names;
+      assert.deepEqual(rest, [...rest].sort(new Intl.Collator('es').compare), `${id}: países por orden alfabético`);
+      assert.equal(await page.$$eval(`main summary[data-k^="${id}."]`, s => s.filter(x => x.parentElement.open).length), 0, 'empiezan plegados');
+      // con más de 4 países, la lista entera va plegada tras su resumen (n.º 10 de «más intuitiva»)
+      const all = await page.$$eval(`main details.grp-all:has(summary[data-k^="${id}."])`, d => d.map(x => [x.open, x.querySelector('summary').textContent]));
+      if (names.length > 4) assert.ok(all.length === 1 && !all[0][0] && new RegExp(`en ${names.length} países`).test(all[0][1]), `${id}: ${JSON.stringify(all)}`);
+      else assert.equal(all.length, 0);
+    }
+    assert.equal(await page.locator('main .actbar [data-act=updateNow]').count(), await page.locator('main summary[data-k^="datos.viejos."]').count() ? 1 : 0, 'Actualizar ahora encima de los desactualizados');
+    await go('presupuesto');
+    const src = await groups('main details.grp:has(summary[data-k^="fuentes.presupuesto.fuentes."])');
+    assert.ok(src.includes('Marruecos'), `fuentes por país: ${src}`);
+    const first = 'main summary[data-k="fuentes.presupuesto.fuentes.MA"]';
+    await page.$eval(first, el => el.click()); await page.waitForTimeout(200);
+    assert.ok(await page.$eval(first, el => el.parentElement.open), 'se despliega');
+    assert.ok(await page.$eval(first, el => el.parentElement.querySelectorAll('tbody tr').length > 0), 'con sus datos');
+    await page.$eval(first, el => el.click()); await page.waitForTimeout(200);
+    assert.deepEqual(errors, []);
+  });
+};
