@@ -56,7 +56,7 @@ export function startGps(cb, every = null) {
 export function stopGps() {
   if (watch != null) navigator.geolocation.clearWatch(watch);
   clearInterval(tick);
-  watch = null; tick = null; onFix = () => {};
+  watch = null; tick = null; fix = null; onFix = () => {}; // al volver, nada de la lectura de la vez anterior
 }
 
 let on = false, lock = null, asking = null;

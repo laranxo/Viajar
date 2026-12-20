@@ -139,7 +139,7 @@ const H = {
   "js/limits.js": "3d825e6a0007",
   "js/ready.js": "5d912694cc04",
   "js/ics.js": "58e8c3303a24",
-  "js/drive.js": "ed203cf941dc",
+  "js/drive.js": "1770bbf7256a",
   "js/driveui.js": "6a97fe017c9d",
   "js/speedlimits.js": "c7ea71221c75",
   "js/tripexport.js": "a1a314781c9d",
