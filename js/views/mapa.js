@@ -26,6 +26,7 @@ import {logNet} from '../netlog.js';
 import {quickIndexes, savedMaps, ownBaseLayer, reliefLayer} from '../basemap.js';
 import {zoneIndex, savedZones, loadZone} from '../offline.js';
 import {SITE_CATS} from '../sites.js';
+import {GROUP_KINDS} from '../groupalerts.js';
 import {imperial, localizeDom} from '../units.js';
 import {fuelName} from '../vehicles.js';
 import {sitesOnRoute, siteFilters, siteRow, sitesStatus, sitePopup, mapSites, favList, isFav} from '../sitesui.js';
@@ -36,8 +37,9 @@ import {loadMapLibs} from '../maplibs.js';
 import {driving, stopDrive, startGps, fix} from '../drive.js';
 import {driveView, driveEmpty, driveTop, driveMap, paintGps, fresh, heading, followed} from '../driveui.js';
 import {rbRows, rbTable, RB_FUEL_KM} from '../roadbookui.js';
+import {groupCard, gaLink, gaAtSite, gaPopup, mapAlerts} from '../groupui.js';
 import {tripContext, refreshAhead} from './enruta.js';
-import {BASES, SITES_LAYER, OFFLINE_BASE, OWN_BASE, RELIEF_LAYER, LAYERS, DEFAULT_LAYERS, baseName, layerName, COLORS} from '../mapdefs.js';
+import {BASES, SITES_LAYER, GROUP_LAYER, OFFLINE_BASE, OWN_BASE, RELIEF_LAYER, LAYERS, DEFAULT_LAYERS, baseName, layerName, COLORS} from '../mapdefs.js';
 import {mapsBlocks, fillMaps, fillZones} from '../mapsui.js';
 
 let map = null;
@@ -77,7 +79,8 @@ function rbView() {
 }
 
 /** Lo que va en cada pestaña de la hoja: la ruta (buscar y paradas), los sitios útiles y los mapas y pistas. */
-const TAB_BODY = {route: () => html`${addStopForm()}${routeBar()}${stopsList()}`, sites: () => sitesCard() || html`<p class="muted">${t('map.tab.noRoute')}</p>`, maps: () => mapsBlocks()};
+const TAB_BODY = {route: () => html`${addStopForm()}${routeBar()}${stopsList()}`, 
+  sites: () => html`${groupCard()}${sitesCard() || html`<p class="muted">${t('map.tab.noRoute')}</p>`}`, maps: () => mapsBlocks()};
 
 /** Pantalla completa: el mapa con los modos arriba y, abajo (a la derecha en pantallas anchas), la hoja con pestañas. */
 function fullView() {
@@ -107,7 +110,7 @@ export function view() {
   <p class="small muted">${t('map.search.note')} ${hq('mapa.buscar')}</p>`,
   html`<div class="mapbox"><div id="lmap"></div>${moveBar()}</div>
   <p class="small">${['route', 'ferry', 'open', 'closed', 'refuel', 'real'].map(k => html`<span class="lg" style="background:${COLORS[k]}"></span>${t(`map.legend.${k}`)} `)} ${hq('mapa.mapa')}</p>`,
-  html`${sitesCard()}
+  html`${groupCard()}${sitesCard()}
   <h2>${t('stops.title')} ${hq('mapa.paradas')}</h2>
   ${routeBar()}
   ${stopsList()}
@@ -143,13 +146,16 @@ const polygons = (iso, fn) => getWorld().filter(c => c.iso === iso || !iso).forE
 function buildLayers(L) {
   const R = compute(scn());
   const g = Object.fromEntries(LAYERS.map(n => [n, L.layerGroup()]));
-  const {route, places, ferries, borders, fuel, refuels, imported: user, stations, prices: pumps, zones: offline, [TRACK_LAYER]: real, [SITES_LAYER]: sites} = g;
+  const {route, places, ferries, borders, fuel, refuels, imported: user, stations, prices: pumps, zones: offline, [TRACK_LAYER]: real, [SITES_LAYER]: sites, [GROUP_LAYER]: ga} = g;
   const shown = fewer(mapSites(R.legs), s => isFav(s.id), powerOpts().sites); // en Ligero, menos a la vez (los ★ siempre)
   shown.forEach(s => sites.addLayer(dot(L, s.lat, s.lon, SITE_CATS[s.cat].color, isFav(s.id) ? 8 : 5).bindPopup(sitePopup(s)))); // ★: más grandes
+  const gaIcon = a => L.divIcon({className: 'mark-ic ga-ic', html: esc(GROUP_KINDS[a.kind].icon), iconSize: [30, 30]}); // i18n: no (clase CSS)
+  mapAlerts().forEach(a => ga.addLayer(L.marker([a.lat, a.lon], {zIndexOffset: 800, icon: gaIcon(a)}).bindPopup(gaPopup(a)))); // avisos del grupo
   drawTrack(L, real);
   drawSavedZones(L, offline);
   fuelPoints().forEach(p => stations.addLayer(dot(L, p.lat, p.lon, p.diesel === 'sí' ? COLORS.refuel : '#8a8577', 5) // i18n: no (dato de la base)
-    .bindPopup(html`<b>⛽ ${p.name}</b><br>${t('map.diesel', {v: p.diesel})}${p.approx ? ' · ' + t('map.approx') : ''}<br>${p.notes}<br><span class="small">${p.source_name} (${fdate(p.consulted)})</span>`.toString())));
+    .bindPopup(html`<b>⛽ ${p.name}</b><br>${t('map.diesel', {v: p.diesel})}${p.approx ? ' · ' + t('map.approx') : ''}<br>${p.notes}<br><span class="small">${p.source_name} (${fdate(p.consulted)})</span>`.toString()
+      + gaAtSite(p) + '<br>' + gaLink({...p, name: '⛽ ' + p.name}))));
   pricesAlong(R.legs, S.vehicle.fuel).forEach(p => pumps.addLayer(dot(L, p.lat, p.lon, COLORS.refuel, 4) // precio por gasolinera (D-11)
     .bindTooltip(esc(t('map.priceTip', {name: p.name, v: eur(p.eur, 3), date: fdate(p.date)}) + ' · ' + (PRICE_SRC[p.src]?.name || '')))));
   const sc = scn();
@@ -278,7 +284,7 @@ export async function after() {
   }
   bases[chosen].addTo(map);
   // capas que no existían cuando guardaste tu elección: se ven si van por defecto
-  const known = S.settings.mapLayersAll || LAYERS.filter(n => n !== SITES_LAYER);
+  const known = S.settings.mapLayersAll || LAYERS.filter(n => n !== SITES_LAYER && n !== GROUP_LAYER);
   const layers = buildLayers(L);
   if (shade) layers[RELIEF_LAYER].addLayer(shade);
   const visible = (S.settings.mapLayers || DEFAULT_LAYERS).concat(DEFAULT_LAYERS.filter(n => !known.includes(n)));
@@ -304,7 +310,8 @@ export async function after() {
   // tocar (o mantener pulsado) el mapa: salir, parada o llegar aquí
   map.on('click contextmenu', e => { // i18n: no (eventos de Leaflet)
     const lat = +e.latlng.lat.toFixed(5), lon = +e.latlng.lng.toFixed(5);
-    L.popup().setLatLng(e.latlng).setContent(`<b>${lat}, ${lon}</b><br>${addButtons({lat, lon})}<br><a href="${geoUrl({lat, lon})}">${esc(t('map.openOsmAnd'))}</a><br>${landButton({lat, lon})}`).openOn(map);
+    L.popup().setLatLng(e.latlng).setContent(`<b>${lat}, ${lon}</b><br>${addButtons({lat, lon})}<br><a href="${geoUrl({lat, lon})}">${esc(t('map.openOsmAnd'))}</a><br>${landButton({lat, lon})}`
+      + `<br>${gaLink({lat, lon})}`).openOn(map);
   });
   // pantalla completa; en Navegar, ◎ vuelve a seguir tu posición
   const button = (act, text, label) => L.Control.extend({onAdd: () => { const b = L.DomUtil.create('button', 'leaflet-bar mapfull-btn'); b.type = 'button'; b.dataset.act = act; // i18n: no (clase CSS)
