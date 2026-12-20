@@ -16,7 +16,7 @@ import {sampleLine, needsRelief, stepFor, TERRAIN, tileOf} from './relief.js';
 import {windUrl, dustUrl} from './meteo.js';
 import {ALERT_SRC, nwsUrl, ecccUrl, firesUrl} from './alerts.js';
 import {padusUrl} from './land.js';
-import {net, POLITE_DELAY, OSRM} from './net.js';
+import {net, POLITE_DELAY, OSRM, OSRM_BY, osrmFor} from './net.js';
 import {elevations, meteoElevUrl} from './elevnet.js';
 import {updateOsmFuel, updateOsmSites, overpass} from './osmnet.js';
 import {updatePrices, PRICES_URL} from './pumpprices.js';
@@ -32,12 +32,6 @@ const FX_SOURCES = [ // i18n: no (nombres de los servicios)
    url: 'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json',
     pick: j => Object.fromEntries(Object.entries(j.eur).map(([k, v]) => [k.toUpperCase(), v]))}
 ];
-/**
- * OSRM de bici y a pie de FOSSGIS (el que usa openstreetmap.org): gratis y sin clave, como mucho una petición por segundo,
- * con atribución a OpenStreetMap (routing.openstreetmap.de/about.html, consultado el 2026-12-20). El servidor de
- * demostración de OSRM solo tiene coche.
- */
-const OSRM_BY = {bike: 'https://routing.openstreetmap.de/routed-bike/route/v1/driving/', foot: 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/'};
 /** OpenRouteService por perfil (routeProfile): camión (con medidas y peso), turismo, bici o a pie. */
 const ORS_PROFILE = {hgv: 'driving-hgv', car: 'driving-car', bike: 'cycling-regular', foot: 'foot-hiking'};
 const ORS = p => `https://api.openrouteservice.org/v2/directions/${ORS_PROFILE[p]}/geojson`;
@@ -99,7 +93,7 @@ export async function routePair(a, b, engine = 'osrm', avoid = '', full = false)
     const f = (await r.json()).features[0];
     return out(f.properties.summary.distance, f.properties.summary.duration, f.geometry.coordinates, ORS_NAME[prof]);
   }
-  const r = await net('km', `${osrm || OSRM}${a.lon},${a.lat};${b.lon},${b.lat}?overview=${full ? 'full' : 'simplified'}&geometries=geojson${avoid ? '&exclude=' + AVOID_OSRM[avoid] : ''}`);
+  const r = await net('km', `${osrmFor(prof)}${a.lon},${a.lat};${b.lon},${b.lat}?overview=${full ? 'full' : 'simplified'}&geometries=geojson${avoid ? '&exclude=' + AVOID_OSRM[avoid] : ''}`);
   if (!r.ok) throw new Error('OSRM ' + r.status);
   const route = (await r.json()).routes?.[0];
   if (!route) throw new Error(t('net.noRoute'));

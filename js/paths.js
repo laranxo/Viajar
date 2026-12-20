@@ -41,3 +41,38 @@ export const sacGrade = (tags = {}) => SAC.indexOf(tags.sac_scale) + 1;
 export const NAISMITH = {kmh: 5, climbMh: 600, src: {name: 'Naismith (1892)', url: 'https://en.wikipedia.org/wiki/Naismith%27s_rule'}}; // i18n: no
 /** Horas de marcha a pie para km y metros de subida, a kmh en llano y climbMh metros de subida por hora. */
 export const walkHours = (km, upM = 0, kmh = NAISMITH.kmh, climbMh = NAISMITH.climbMh) => Math.max(0, km) / kmh + Math.max(0, upM) / climbMh;
+
+/**
+ * Tipo de camino de cada tramo de la ruta, con la misma idea que las restricciones (js/limits.js): OSRM da los nodos de
+ * OpenStreetMap por los que pasa y Overpass, las vías (highway) que los contienen y la posición de cada nodo.
+ */
+export const PATHS_FORMAT = 1;
+/** Consulta de Overpass: los nodos (posición) y las vías con highway que pasan por ellos. */
+export const pathsQuery = ids => `[out:json][timeout:120];node(id:${ids.join(',')})->.n;.n out skel qt;way(bn.n)["highway"];out body qt;`; // i18n: no (consulta)
+const KM_LAT = 111.195, RAD = Math.PI / 180;
+/**
+ * Respuesta de Overpass + nodos del tramo en orden → km por firme del tramo y la dificultad SAC más alta:
+ * {asfalto, tierra, sendero, guess, sac, km}. Cada par de nodos seguidos cuenta con la vía que los une (si dos vías
+ * comparten el par, la primera); los pares sin vía (huecos en la respuesta) no cuentan.
+ */
+export function parsePaths(json, ids) {
+  const at = new Map(), pair = new Map(), els = json?.elements || [];
+  for (const e of els) if (e.type === 'node') at.set(e.id, e);
+  for (const w of els) if (w.type === 'way' && w.nodes) for (let k = 1; k < w.nodes.length; k++) {
+    const key = `${Math.min(w.nodes[k - 1], w.nodes[k])}-${Math.max(w.nodes[k - 1], w.nodes[k])}`;
+    if (!pair.has(key)) pair.set(key, w.tags || {});
+  }
+  const out = {asfalto: 0, tierra: 0, sendero: 0, guess: 0, sac: 0, km: 0};
+  for (let i = 1; i < ids.length; i++) {
+    const a = at.get(ids[i - 1]), b = at.get(ids[i]), tags = pair.get(`${Math.min(ids[i - 1], ids[i])}-${Math.max(ids[i - 1], ids[i])}`);
+    if (!a || !b || !tags) continue;
+    const km = Math.hypot(b.lat - a.lat, (b.lon - a.lon) * Math.cos((a.lat + b.lat) / 2 * RAD)) * KM_LAT, s = surfaceOf(tags);
+    out[s.cls] += km; out.km += km;
+    if (s.guess) out.guess += km;
+    out.sac = Math.max(out.sac, sacGrade(tags));
+  }
+  return out;
+}
+/** Suma de varios tramos (los de surfaceKm/parsePaths) en uno. */
+export const addPaths = list => list.reduce((s, x) => Object.fromEntries(Object.keys(s).map(k => [k, k === 'sac' ? Math.max(s.sac, x.sac || 0) : s[k] + (x[k] || 0)])),
+  {asfalto: 0, tierra: 0, sendero: 0, guess: 0, sac: 0, km: 0});

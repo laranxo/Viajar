@@ -11,7 +11,7 @@ const KEYS = {
   app: ['secciones', 'pestanas', 'escenario', 'instalar', 'cabecera', 'sugerir', 'flechas', 'ampliar', 'hq', 'aviso', 'estados'],
   panel: ['momento', 'cifras', 'compartir', 'mapa', 'dinero', 'avisos'],
   mapa: ['buscar', 'mapa', 'sitios', 'paradas', 'propio', 'zonas', 'gpx', 'roadbook'],
-  ruta: ['nombre', 'ficha', 'paradas', 'relieve', 'restricciones', 'etapas', 'dias'],
+  ruta: ['nombre', 'ficha', 'paradas', 'relieve', 'restricciones', 'camino', 'etapas', 'dias'],
   calendario: ['salida', 'fechas', 'recordatorios', 'clima', 'epoca', 'temporadas'],
   escenarios: ['botones', 'tabla', 'variables'],
   hoy: ['dia', 'gasto', 'mas', 'eldia', 'fotos', 'parte', 'calc', 'lista', 'medias'],
