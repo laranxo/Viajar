@@ -8,9 +8,13 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.251.0 · 2026-12-20
+## 2.254.0 · 2026-12-20
 - 📱 En el móvil cabe más en cada pantalla: la cabecera va en una sola fila (la marca, corta, «XO», al lado del escenario), los títulos son más pequeños y los resúmenes de cifras van en una tira más baja. (PR 180)
 - Al apuntar un gasto, importe, moneda y 🧮 van en la misma fila, y las partidas en botones de 4 en 4 (3 en pantallas muy estrechas): se ven todas sin bajar. (PR 180)
+
+## 2.252.0 · 2026-12-20
+- ▶ 7 tutoriales guiados nuevos en Ayuda: Navegar (GPS, pistas GPX, marcar, grabar y roadbook), sitios para dormir y mapas sin conexión, Hoy, Fronteras y Papeles, Calendario con Escenarios y Cuaderno de ruta, Mantenimiento y Ajustes. (PR 178)
+- El tutorial de Países enseña también la ficha de seguridad, y los Primeros pasos tienen un capítulo nuevo de Navegar y cada uno lleva sus tutoriales. (PR 178)
 
 ## 2.249.0 · 2026-12-20
 - Por dentro: las cuentas de Gastos, En ruta, copias y sincronización salen de las pantallas a sus propios módulos, con sus pruebas. No cambia nada de lo que ves. (PR 179)
