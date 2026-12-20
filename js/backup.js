@@ -1,6 +1,6 @@
 // Copia de seguridad: el archivo, cuándo se hizo la última y el recordatorio (hallazgo A-06 de la auditoría).
 // Sin servidor, la copia es la única defensa si el móvil se pierde, se rompe o lo roban.
-import {S, save} from './model.js';
+import {S} from './model.js';
 import {t} from './i18n.js';
 import {html} from './html.js';
 import {today, download, shareFile, fdate} from './util.js';

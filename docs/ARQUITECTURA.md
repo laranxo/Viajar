@@ -72,7 +72,11 @@ Reglas de dependencia:
 - `local.js` (ajustes de este móvil en localStorage) no depende de nada; `i18n.js` solo de `local.js`; `util.js` solo de
   `i18n.js`. Los tres se pueden importar desde cualquier sitio.
 - `model.js` es el único que guarda el estado (`save()`) y lee la base; los módulos de lógica lo leen, no escriben en
-  IndexedDB.
+  IndexedDB. Lo que sustituye los datos con «Deshacer» (restaurar una copia, sincronizar) está en `restore.js`, y
+  apuntar un gasto en `expenses.js`.
+- Los códigos de apoyo y Pro (`apoyo.js`) y las herramientas del administrador (`admin.js`) van con el modelo y el
+  guardado: guardan en el móvil (`local.js`) y leen `data/pro.json` y GoatCounter, pero no pintan nada (eso está en
+  `apoyoui.js` y `adminui.js`).
 - Los módulos de lógica (`calc.js`, `geo.js`, `route.js`, `journal.js`, `sites.js`, `relief.js`, `alerts.js`,
   `meteo.js`…) **no tocan el DOM ni la red**: arman la consulta y leen la respuesta, pero la descarga está en
   `online.js`. Así se prueban sin navegador.
@@ -81,8 +85,8 @@ Reglas de dependencia:
 - No hay importaciones en círculo.
 
 `npm test` lo comprueba (`tests/arquitectura.test.js`): qué módulos son «lógica sin DOM» lo dice su sección de
-[MODULOS.md](MODULOS.md), así que un módulo nuevo se apunta allí en su grupo y la prueba lo vigila. Lo que aún incumple
-alguna regla está en su lista `PENDIENTE`, con el motivo; no se añade nada nuevo a esa lista: se arregla en el PR.
+[MODULOS.md](MODULOS.md), así que un módulo nuevo se apunta allí en su grupo y la prueba lo vigila. Si falla, se arregla
+el código en el mismo PR.
 
 ## Arranque y pintado
 

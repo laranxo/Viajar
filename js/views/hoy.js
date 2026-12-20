@@ -13,7 +13,7 @@ import {calcCard} from '../fxcalc.js';
 import {compress, putPhoto, getPhoto, showPhoto, fillPhotos, dayPhotoId, DAY_MAX} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
 import {readExif, placeByTime} from '../exif.js';
-import {space} from '../store.js';
+import {storageSpace} from '../restore.js';
 import {canAdd} from '../apoyo.js';
 import {allowAdd} from '../apoyoui.js';
 import {kpi, options, countryOptions} from '../components.js';
@@ -102,7 +102,7 @@ function pace(J, E, D, d0, st) {
 /** Miniaturas del día y espacio que ocupa la app en el móvil (las fotos son lo que más pesa). */
 export async function after() {
   await fillPhotos($('#hf'));
-  const sp = $('#hf img[data-ph]') && await space(), el = $('#h_space'); // i18n: no (selector)
+  const sp = $('#hf img[data-ph]') && await storageSpace(), el = $('#h_space'); // i18n: no (selector)
   if (!sp || !el?.isConnected) return;
   const pct = sp.quota ? Math.round(sp.usage / sp.quota * 100) : 0;
   el.textContent = t('hoy.photo.space', {used: megas(sp.usage), quota: megas(sp.quota), pct});

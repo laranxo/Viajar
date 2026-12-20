@@ -282,9 +282,7 @@ test('trámites: cruces en orden con salida, seguro y moneda', async () => {
 });
 
 test('gastos: cambio propio, del día con conexión y guardado sin ella', async () => {
-  globalThis.navigator ??= {onLine: false};
-  const {rateFor} = await import('../js/views/gastos.js').catch(() => ({}));
-  if (!rateFor) return; // la vista usa el DOM al importar en algunos entornos
+  const {rateFor} = await import('../js/expenses.js');
   const day = async () => ({MAD: 11.2});
   assert.deepEqual(await rateFor({date: '2026-12-01', country: 'MA', cur: 'MAD', rate: 10}, true, day), {rate: 10, rateKind: 'propio'});
   assert.deepEqual(await rateFor({date: '2026-12-01', country: 'MA', cur: 'MAD'}, true, day), {rate: 11.2, rateKind: 'del día'});

@@ -12,15 +12,15 @@ import {field, link, actionBar, segField, isNum} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {SETTINGS} from '../valid.js';
 import {today, toast, download, shareFile, fdate, megas, curName, regionName, list, APP_NAME} from '../util.js';
-import * as store from '../store.js';
+import {restoreBackup, undoRestore, dropPrev, syncOut, syncIn, storageInfo} from '../restore.js';
 import {errorLog, clearErrors} from '../errors.js';
 import {STATE_VERSION, versionOf} from '../migrate.js';
 import {VERSION, isInstalled, isIOS, canInstall, promptInstall, checkUpdate, updateReady, pendingVersion, applyUpdate, offlineState} from '../install.js';
-import {photoParts, putPhoto, photoItems} from '../photos.js';
-import {profiles, activeProfile, profName, switchTo, create, rename, removeActive, keepDevice, records, PREV} from '../profiles.js';
+import {photoParts, photoItems} from '../photos.js';
+import {profiles, activeProfile, profName, switchTo, create, rename, removeActive, records} from '../profiles.js';
 import {t, labels, translateDom, LANGS, chosenLang, chooseLang, systemLang} from '../i18n.js';
 import {backupJson, backupBlob, backupName, lastBackupLine, markBackup, backupCounts} from '../backup.js';
-import {pack, mergeSync, syncProblem, syncInfo, SENT} from '../sync.js';
+import {syncProblem, syncInfo} from '../sync.js';
 import {THEMES, getTheme, setTheme, getGloves, setGloves} from '../theme.js';
 import {MAPS_URL, RELIEF_URL} from '../basemap.js';
 import {POWER_LEVELS, autoLevel, deviceInfo} from '../power.js';
@@ -252,25 +252,14 @@ on('change', 'backupRestore', async el => {
   // qué trae antes de sustituir nada: una copia casi vacía no pisa tus datos sin que lo veas (A-09)
   const c = backupCounts(o), np = Object.keys(photos).length;
   if (!confirm(t('set.restoreAsk', {date: o.live?.backup?.date ? fdate(o.live.backup.date, 'num') : '?', ...c, ph: np, now: backupCounts(S).expenses}))) return;
-  // la sincronización es de este móvil: la de una copia de otro haría dos móviles iguales (A-10). Sin base de envíos
-  // anteriores, el siguiente intercambio solo añade: lo que falta en la copia no se toma por borrado en el otro móvil
-  o.sync = S.sync && {...S.sync, peers: Object.fromEntries(Object.entries(S.sync.peers || {}).map(([k, p]) => [k, {...p, lastIn: null}]))};
-  await store.del(SENT);
-  await store.set(PREV, {date: today(), state: S}); // si esto falla, no se restaura: no se pierde nada
-  for (const [id, p] of Object.entries(photos)) await putPhoto(id, p);
-  useState(keepDevice(S, o)); // la copia no lleva la clave ORS ni los mapas de este móvil: se conservan los de aquí
-  S.live.restoredAt = today();
-  const n = Object.keys(photos).length;
-  toast(n ? t('set.restoredPh', {n}) : t('set.restored'));
+  await restoreBackup(o, photos);
+  toast(np ? t('set.restoredPh', {n: np}) : t('set.restored'));
   return commit();
 });
 on('click', 'backupUndo', async () => {
-  const prev = await store.get(PREV);
-  if (!prev?.state) { delete S.live.restoredAt; toast(t('set.undoNone')); return commit(); }
-  useState(prev.state);
-  delete S.live.restoredAt;
+  if (!await undoRestore()) { toast(t('set.undoNone')); return commit(); }
   await commit();
-  await store.del(PREV);
+  await dropPrev();
   toast(t('set.undone'));
 });
 
@@ -356,8 +345,7 @@ function syncBox() {
 }
 on('change', 'syncName', el => { syncInfo(S).name = el.value.trim(); return save(); });
 on('click', 'syncSend', async () => {
-  const {pkg, sent} = pack(S, await store.get(SENT) || {});
-  await store.set(SENT, sent); // sin guardar el envío no hay base para el siguiente: mejor no mandarlo
+  const pkg = await syncOut();
   await save();
   await shareFile(`viajar-sync-${today()}.json`, JSON.stringify(pkg), t('sync.title'));
 });
@@ -368,10 +356,7 @@ on('change', 'syncRecv', async el => {
   try { o = JSON.parse(await f.text()); } catch { return toast(t('sync.bad', {why: t('sync.notSync')})); }
   const why = syncProblem(o, S);
   if (why) return toast(t('sync.bad', {why}));
-  const {state, n, first} = mergeSync(S, o, await store.get(SENT) || {});
-  await store.set(PREV, {date: today(), state: S}); // «Deshacer» lo deja como estaba
-  useState(state);
-  S.live.restoredAt = today();
+  const {n, first} = await syncIn(o);
   await commit();
   const v = {name: o.name || t('sync.anon'), ...n};
   toast([first ? t('sync.doneFirst', v) : t('sync.done', v), n.kept ? t('sync.kept', v) : ''].filter(Boolean).join(' '));
@@ -395,7 +380,7 @@ on('click', 'errClear', () => { clearErrors(); render(); });
 export async function after() {
   const q = document.getElementById('set_q');
   if (q) { q.value = query; q.addEventListener('input', () => find(q.value)); if (query) find(query); }
-  const [kept, sp] = await Promise.all([store.persist(), store.space()]), el = document.getElementById('stInfo');
+  const {kept, space: sp} = await storageInfo(), el = document.getElementById('stInfo');
   if (!el) return;
   el.textContent = (kept ? t('set.kept') : t('set.notKept')) + (sp ? ' ' + t('set.space', {used: megas(sp.usage), free: megas(sp.free)}) : '');
 }

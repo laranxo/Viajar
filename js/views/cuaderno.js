@@ -18,7 +18,7 @@ import {LEVELS} from '../safety.js';
 import {hasEngine} from '../vehicles.js';
 import {routeMap} from '../mapsvg.js';
 import {datesLine} from '../share.js';
-import {routeSheet} from '../routeinfo.js';
+import {routeSheet} from '../routeinfoui.js';
 import {openForPrint} from '../fold.js';
 import {on} from '../events.js';
 
