@@ -5,14 +5,19 @@ import {reveal} from './fold.js';
 import {APP_NAME} from './util.js';
 import {t} from './i18n.js';
 
-/** Tutorial: nombre y pasos [pestaña, selector CSS del control (opcional)]; títulos y textos en locales/ (tour.<nombre>.*),
- *  leídos al pintarse: salen en el idioma de cada momento. */
+/** Tutorial: nombre y pasos [pestaña, selector CSS del control (opcional), botón que se pulsa antes (opcional)]; títulos y
+ *  textos en locales/ (tour.<nombre>.*), leídos al pintarse: salen en el idioma de cada momento. */
 const tour = (name, steps) => ({
   get title() { return t(`tour.${name}.title`); },
-  steps: steps.map(([tab, sel], i) => ({tab, sel, get text() { return t(`tour.${name}.${i}`, {app: APP_NAME}); }}))
+  steps: steps.map(([tab, sel, click], i) => ({tab, sel, click, get text() { return t(`tour.${name}.${i}`, {app: APP_NAME}); }}))
 });
+/** Selector del título de un bloque por su «?» (la clave de su ayuda): no cambia aunque cambie el texto o el idioma. */
+const head = id => `:is(h2, h3):has([data-hq="${id}"])`; // i18n: no (selector)
+/** Entrar en Navegar y salir de él (el botón solo existe en el modo contrario: si ya estás, no se pulsa nada). */
+const NAV_IN = '[data-act=driveOn]', NAV_OUT = '[data-act=driveOff]';
 
-/** Cada paso: tab (pestaña), sel (selector CSS del control, opcional), text. */
+/** Cada paso: tab (pestaña), sel (selector CSS del control, opcional), click (selector de un botón que se pulsa, si está, al
+ *  llegar al paso, p. ej. para entrar o salir de Navegar), text. */
 export const TUTORIALS = {
   inicio: tour('inicio', [
     ['panel'],
@@ -71,11 +76,60 @@ export const TUTORIALS = {
   paises: tour('paises', [
     ['paises', 'select[data-ch=country]'],
     ['paises', '.st'],
-    ['paises', 'details summary'] // i18n: no
+    ['paises', 'details summary'], // i18n: no
+    ['paises', head('paises.seguridad')]
   ]),
   datos: tour('datos', [
     ['datos', '[data-act=updateNow]'],
     ['ajustes', '[data-act=backupDownload]']
+  ]),
+  navegar: tour('navegar', [
+    ['mapa', '.mapmodes', NAV_OUT],
+    ['mapa', 'label[for=gpxIn]', NAV_OUT],
+    ['mapa', '[data-act=mapRoadbook]', NAV_OUT],
+    ['mapa', NAV_IN, NAV_OUT],
+    ['mapa', '.drive', NAV_IN],
+    ['mapa', '[data-act=markHere]', NAV_IN],
+    ['mapa', '[data-act=recToggle]', NAV_IN],
+    ['mapa', NAV_OUT, NAV_IN]
+  ]),
+  sitios: tour('sitios', [
+    ['mapa', head('mapa.sitios'), NAV_OUT],
+    ['mapa', head('mapa.propio'), NAV_OUT],
+    ['mapa', head('mapa.zonas'), NAV_OUT],
+    ['mapa', head('mapa.gpx'), NAV_OUT]
+  ]),
+  hoy: tour('hoy', [
+    ['hoy', head('hoy.gasto')],
+    ['hoy', '#hf'],
+    ['hoy', 'label[for=h_photo]'],
+    ['hoy', '[data-act=hoyReport]']
+  ]),
+  papeles: tour('papeles', [
+    ['fronteras', 'input[data-ch=check]'],
+    ['papeles', '[data-act=docAdd]'],
+    ['papeles', head('papeles.emergencia')],
+    ['papeles', '#equipaje']
+  ]),
+  calendario: tour('calendario', [
+    ['calendario', '#start'],
+    ['calendario', head('calendario.epoca')],
+    ['calendario', '[data-act=icsGet]'],
+    ['escenarios', '[data-act=scnDup]'],
+    ['cuaderno', head('cuaderno.notas')]
+  ]),
+  mantenimiento: tour('mantenimiento', [
+    ['mantenimiento', '#m_odo'],
+    ['mantenimiento', head('mantenimiento.historial')],
+    ['mantenimiento', '#talleres']
+  ]),
+  ajustes: tour('ajustes', [
+    ['ajustes', '#set_q'],
+    ['ajustes', head('ajustes.apariencia')],
+    ['ajustes', head('ajustes.menu')],
+    ['ajustes', '#conduccion'],
+    ['ajustes', head('ajustes.perfiles')],
+    ['ajustes', head('ajustes.sincronizar')]
   ])
 };
 
@@ -109,6 +163,8 @@ function end() {
 function show() {
   const T = TUTORIALS[state.name], st = T.steps[state.i];
   if (location.hash !== '#' + st.tab) location.hash = st.tab; // el cambio de pestaña vuelve a dibujar y llama a refreshTour
+  // el botón del paso, después de ese pintado (hashchange va antes que este temporizador); su propio pintado recoloca la burbuja
+  if (st.click) setTimeout(() => { if (state) { document.querySelector(st.click)?.click(); refreshTour(); } }, 50);
   let box = document.getElementById('tour');
   if (!box) {
     box = document.createElement('div');
