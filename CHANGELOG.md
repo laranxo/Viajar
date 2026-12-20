@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.265.0 · 2026-12-20
+- 📅 Las fechas salen igual en toda la app, cortas y con el mes en letras en tu idioma («20 dic 2026»; con hora, «20 dic 2026, 18:30»). Antes unas pantallas ponían «20/12/2026», otras «20/12/26» y en las fuentes de algunos datos salía «2026-12-20». (PR NN)
+
 ## 2.258.0 · 2026-12-20
 - 🗺️ En Ruta › Mapa, los créditos del mapa ocupan una sola línea pequeña, igual que en Navegar (sin «Leaflet»). (PR 187)
 - En modo claro, los botones que están sobre el fondo de la pantalla (fuera de una tarjeta) se ven como botones, igual que los de dentro: antes parecían texto suelto. (PR 187)

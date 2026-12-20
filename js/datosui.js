@@ -50,7 +50,7 @@ on('change', 'backupRestore', async el => {
   delete o.photos;
   // qué trae antes de sustituir nada: una copia casi vacía no pisa tus datos sin que lo veas (A-09)
   const c = backupCounts(o), np = Object.keys(photos).length;
-  if (!confirm(t('set.restoreAsk', {date: o.live?.backup?.date ? fdate(o.live.backup.date, 'num') : '?', ...c, ph: np, now: backupCounts(S).expenses}))) return;
+  if (!confirm(t('set.restoreAsk', {date: o.live?.backup?.date ? fdate(o.live.backup.date) : '?', ...c, ph: np, now: backupCounts(S).expenses}))) return;
   await restoreBackup(o, photos);
   toast(np ? t('set.restoredPh', {n: np}) : t('set.restored'));
   return commit();

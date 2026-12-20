@@ -1007,7 +1007,7 @@ try {
     await go('paises');
     await page.selectOption('select[data-ch=country]', 'MA'); await page.waitForTimeout(300);
     const t = await page.textContent('main');
-    assert.match(t, /Seguridad/); assert.match(t, /MAEC/); assert.match(t, /ficha del \d{1,2}\/\d{1,2}\/\d{4}/);
+    assert.match(t, /Seguridad/); assert.match(t, /MAEC/); assert.match(t, /ficha del \d{1,2} \p{L}+\.? \d{4}/u);
   });
 
   await ok('Schengen: Países dice quién está y desde cuándo, con controles temporales; Fronteras, la salida de Schengen', async () => {

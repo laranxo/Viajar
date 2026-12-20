@@ -93,7 +93,7 @@ test('el libro: portada con cifras, países, días con noche, km, gasto, texto y
     assert.match(v, /<td>Marruecos<\/td><td class="n">2<\/td><td class="n">250<\/td>/);
     assert.match(v, /🌙 Camping · Camping &lt;Atlas&gt; · cuentakilómetros 100\.000/, 'noche escapada y cuentakilómetros');
     assert.match(v, /<p class="lb-note">Llegada a Tánger\.\nCena en el puerto\.<\/p>/);
-    assert.match(v, /<img data-ph="dia_a" alt="Foto del 10\/1\/2027">/, 'sin carga diferida: al imprimir salen todas');
+    assert.match(v, /<img data-ph="dia_a" alt="Foto del 10 ene 2027">/, 'sin carga diferida: al imprimir salen todas');
     assert.match(v, /250 km · cuentakilómetros 100\.250 · 40/, 'segundo día: km, cuentakilómetros y gasto');
     for (const k of ['portada', 'mapa', 'paises', 'dias', 'archivo']) assert.match(v, new RegExp(`data-hq="libro\\.${k}"`), `«?» de ${k}`);
     assert.match(v, /data-act="lbPrint"/);
@@ -122,7 +122,7 @@ test('archivo HTML: un solo archivo con las fotos dentro, sin nada de fuera ni c
   const page = await (await bookFile(J)).text();
   assert.match(page, /^<!DOCTYPE html><html lang="es">/);
   assert.match(page, /<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">/);
-  assert.match(page, new RegExp(`<img src="${JPG.replace(/[+/]/g, '\\$&')}" alt="Foto del 10/1/2027"`), 'la foto va dentro como data URL');
+  assert.match(page, new RegExp(`<img src="${JPG.replace(/[+/]/g, '\\$&')}" alt="Foto del 10 ene 2027"`), 'la foto va dentro como data URL');
   assert.doesNotMatch(page, /data-ph=|<script|data-act|data-hq|https?:\/\//, 'sin huecos, código, botones ni enlaces de fuera');
   assert.match(page, /<svg class="lb-map"/);
   assert.match(page, /Camping &lt;Atlas&gt;/);
