@@ -37,10 +37,13 @@ export const natsWithData = () => [...new Set(DB.data.map(x => x.nationality).fi
 
 /* ---------- Divisas ---------- */
 const USD_FALLBACK = 1.0762; // EUR→USD de la base (11-12-2026) si no hay dato en vivo
-/** Unidades de moneda local por 1 EUR. Con «paralelo», usa el cambio de mercado paralelo del país si existe. */
+/**
+ * Unidades de moneda local por 1 EUR. Con «paralelo», usa el cambio de mercado paralelo del país si existe y la moneda
+ * es la de ese país (63 USD de un visado en Libia van al cambio del dólar, no al del dinar).
+ */
 export function fxRate(cur, country) {
   if (cur === 'EUR') return 1;
-  if (S.settings.fxMode === 'paralelo' && country) { const p = val(country + '.economia.fx_paralelo'); if (p) return p; }
+  if (S.settings.fxMode === 'paralelo' && country && ccur(country) === cur) { const p = val(country + '.economia.fx_paralelo'); if (p) return p; }
   if (validRate(S.live.fx[cur]?.rate)) return S.live.fx[cur].rate; // uno guardado raro (0, texto) no vale: el de la base
   const c = Object.keys(DB.countries).find(k => DB.countries[k].cur === cur);
   const v = c && val(c + '.economia.fx_eur');

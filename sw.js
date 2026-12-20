@@ -37,7 +37,7 @@ const H = {
   "locales/fr.json": "4e45d14abeaf",
   "locales/de.json": "52874e602162",
   "locales/it.json": "4adc17dddcb2",
-  "js/money.js": "dd952018eae0",
+  "js/money.js": "6d8a411bf6d1",
   "js/fxcalc.js": "79e67ffe21b4",
   "js/theme.js": "4be14c12f79d",
   "js/apoyo.js": "ad2e14996742",
@@ -94,7 +94,7 @@ const H = {
   "js/routeinfo.js": "7d3c8b1cc876",
   "js/routeinfoui.js": "ecc2719c88d9",
   "js/restore.js": "5877c430f95b",
-  "js/expenses.js": "2579e9f81bc6",
+  "js/expenses.js": "4d045834cfde",
   "js/tripnow.js": "6b26d666405c",
   "js/tour.js": "c29190a612ca",
   "js/videos.js": "8253c10d9d77",
@@ -109,7 +109,7 @@ const H = {
   "js/store.js": "5a14d85d6060",
   "js/model.js": "f76abb2b05b8",
   "js/defaults.js": "b07512d51019",
-  "js/countries.js": "b937d6fb1535",
+  "js/countries.js": "7c01e75cc649",
   "js/geo.js": "fe01ebddbb73",
   "js/calc.js": "60bd1d866a17",
   "js/online.js": "6bc7ef21437f",
@@ -119,7 +119,7 @@ const H = {
   "js/pumpprices.js": "48a5f6212007",
   "js/weathernet.js": "52074445e30e",
   "js/gpx.js": "c972b36f1155",
-  "js/events.js": "10b9d46369c7",
+  "js/events.js": "d08904daac6a",
   "js/components.js": "21f6cd71ac2a",
   "js/mapsvg.js": "db67b46baa3c",
   "js/twofinger.js": "c49e61f366e8",
@@ -172,14 +172,14 @@ const H = {
   "js/ioverlander.js": "17e39aabe8d2",
   "js/views/datos.js": "ad097b579a9e",
   "js/views/ajustes.js": "7448aadeb294",
-  "js/datosui.js": "554f6aacea26",
+  "js/datosui.js": "dc11bc87828b",
   "js/netui.js": "b1cebab2bdde",
   "js/views/foro.js": "db0549510389",
   "js/forum.js": "3992a3a78c2e",
   "js/valid.js": "7dc82e3d2353",
   "js/relief.js": "b4968d16cb71",
   "js/changelog.js": "b2b346081cfa",
-  "CHANGELOG.md": "6718305435b1"
+  "CHANGELOG.md": "9d2d5d3b791e"
 };
 const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v';
 // Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día
