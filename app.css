@@ -98,6 +98,7 @@ a{color:var(--acc)}
 .stops li{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}
 .map-hint{position:absolute;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;font-weight:600;color:#fff;background:rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity .25s}.map-hint.on{opacity:1}
 .leaflet-popup-content{font-size:0.875rem}.leaflet-container{font:inherit}
+.leaflet-container .leaflet-control-attribution{font-size:0.625rem} /* la misma línea corta en Planificar y Navegar: solo los créditos de los datos */
 .lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:4px}
 .spread{justify-content:space-between}.big{font-size:1.125rem;margin:4px 0}
 td.bad,span.bad{color:var(--bad);font-weight:600}
@@ -315,6 +316,7 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
 .bar select option{color:var(--ink);background:var(--card)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
 .seg>button{border:0;background:transparent;min-height:40px;padding:6px 4px;font-size:0.875rem}
+.seg>button:not([aria-pressed=true]):not([aria-selected=true]),.steps button{box-shadow:none}
 .seg>button:is([aria-pressed=true],[aria-selected=true]){background:var(--acc);color:var(--on-acc);font-weight:600}
 :where(:root:not([data-modo=oscuro])){
   header{border-radius:0 0 18px 18px;box-shadow:0 4px 14px color-mix(in srgb,var(--acc-deep) 25%,transparent)}
@@ -324,7 +326,8 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
   .kpi b{color:var(--acc-deep);font-weight:800;letter-spacing:-.5px}
   .kpis>.kpi:first-child{background:linear-gradient(135deg,var(--acc-deep),var(--acc-l))} /* blanco legible en todo el degradado (C-09) */
   .kpis>.kpi:first-child b,.kpis>.kpi:first-child span{color:#fff}
-  button,.btn{border:0;border-radius:12px;background:var(--soft)}
+  button,.btn{border:0;border-radius:12px;background:var(--card);box-shadow:0 1px 3px rgb(20 33 43/.12)}
+  :where(.card,.kpi,.warn,details.help,.help-box,.drive) :is(button,.btn):where(:not(.pri)){background:var(--soft);box-shadow:none} /* sobre blanco, gris; sobre el fondo, blanco con sombra: un botón se ve igual de botón en todas partes */
   button.pri,a.btn.pri{box-shadow:0 3px 10px color-mix(in srgb,var(--acc-l) 35%,transparent)}
   .chips .chip,.seg>button:is([aria-pressed=true],[aria-selected=true]){background:#fff;color:var(--ink);box-shadow:0 1px 3px rgb(20 33 43/.12)}
   .chips .chip{border-radius:14px}
@@ -507,7 +510,6 @@ details.smenu .menu{position:absolute;inset-inline-end:0;top:100%;width:max-cont
 .drive-top.mini :is(button,.btn):not(.hq){min-height:44px;min-width:44px;padding:0 10px;font-size:1.125rem;border-radius:12px;background:var(--card);box-shadow:0 2px 6px #0003}
 .drive-top.mini button.pri:not(.hq){background:var(--acc);color:var(--on-acc)}
 .navi .leaflet-top{top:calc(60px + env(safe-area-inset-top))}
-.navi .leaflet-control-attribution{font-size:0.625rem}
 .navi .drive small{font-size:0.75rem}
 .navi .drive :is(.drive-next,.drive-kpis)>div{padding:4px 10px;border-radius:10px}
 .navi .drive :is(.drive-next,.drive-kpis)>div>b{font-size:clamp(24px,7.5vw,32px)}
@@ -669,6 +671,10 @@ table.roadbook tr.done{opacity:.45}table.roadbook tr.next{background:var(--soft)
 .navi .drive .drive-kpis>div>small{font-size:0.75rem;letter-spacing:0;text-transform:none}
 .navi .drive .drive-kpis>div>b{font-size:clamp(19px,5.6vw,24px)}
 .navi .drive .drive-kpis>div>span:not(.btns){font-size:0.75rem}
+/* moto (drive.js BIG): dos columnas y letra más grande, para mirar de reojo y con guantes */
+.navi .drive.big{--cols:2}
+.navi .drive.big .drive-kpis>div>small{font-size:0.875rem}
+.navi .drive.big .drive-kpis>div>b{font-size:clamp(26px,8vw,34px)}
 .drive .drive-odo>div:first-child{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
 .navi .drive .drive-odo>div:first-child{grid-column:span 2}
 .drive .drive-odo>div:first-child>b{grid-row:2}

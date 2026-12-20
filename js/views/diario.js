@@ -12,7 +12,7 @@ import {allowPro} from '../apoyoui.js';
 import {dayPhotoIds} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
 import {screenOn} from '../nav.js';
-import {$, fmt, fdate, today, uid, toast, download, geoUrl, shareFile, thin} from '../util.js';
+import {$, fmt, fdate, today, uid, toast, download, geoUrl, shareFile, thin, sure} from '../util.js';
 import {eur} from '../money.js';
 import {GROUPS, METRICS, KINDS, SLEEP, PAY, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, daily, averages, fileName, nightLabel} from '../journal.js';
 import {catsOf, catName} from '../cats.js';
@@ -172,7 +172,7 @@ on('change', 'chCfg', el => {
   return commit();
 });
 on('click', 'chAdd', () => { S.settings.charts.push({id: uid(), by: 'month', kind: 'gasto', metric: 'total', cat: ''}); return commit(); });
-on('click', 'chDel', el => { S.settings.charts = S.settings.charts.filter(c => c.id !== el.dataset.id); return commit(); });
+on('click', 'chDel', el => { if (!sure()) return; S.settings.charts = S.settings.charts.filter(c => c.id !== el.dataset.id); return commit(); });
 
 /* ---------- Exportar ---------- */
 on('click', 'jXlsx', () => {

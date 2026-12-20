@@ -7,7 +7,7 @@ import {compute, sensitivity} from '../calc.js';
 import {bars} from '../components.js';
 import {on, commit} from '../events.js';
 import {allowAdd} from '../apoyoui.js';
-import {fmt, uid, toast, shortName} from '../util.js';
+import {fmt, uid, toast, shortName, sure} from '../util.js';
 import {eur} from '../money.js';
 
 /** Filas de la comparación: [clave de su nombre (scn.row.<clave>), valor, formato]. */
@@ -41,7 +41,7 @@ on('click', 'scnNew', () => { if (!allowAdd('escenarios', S.scenarios.length)) r
 on('click', 'scnUse', el => { S.active = el.dataset.id; return commit(); });
 on('click', 'scnDel', el => {
   if (S.scenarios.length < 2) return toast(t('scn.keepOne'));
-  if (el.dataset.confirm !== '1') { el.dataset.confirm = '1'; el.textContent = t('u.confirmDelete'); return; }
+  if (!sure(S.scenarios.find(x => x.id === el.dataset.id)?.name)) return;
   S.scenarios = S.scenarios.filter(x => x.id !== el.dataset.id);
   if (S.active === el.dataset.id) S.active = S.scenarios[0].id;
   return commit();
