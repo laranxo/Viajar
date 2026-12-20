@@ -12,6 +12,7 @@ import {cachedRoute, movePlace, nearestCountry, fuelPoints, ROAD_FACTOR} from '.
 import {parseGeo, flipLines, toGpx, TRACK_COLORS} from '../gpx.js';
 import {recording, linesKm, markMedia} from '../rec.js';
 import {LAYERS_EVENT, stopVoice} from '../markui.js';
+import {powerOpts, fewer, measurePaint, lowBattery} from '../power.js';
 import {layerId} from '../migrate.js';
 import {fillPhotos, getPhoto} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
@@ -190,7 +191,8 @@ function buildLayers(L) {
   const R = compute(scn());
   const g = Object.fromEntries(LAYERS.map(n => [n, L.layerGroup()]));
   const {route, places, ferries, borders, fuel, refuels, imported: user, stations, prices: pumps, zones: offline, [TRACK_LAYER]: real, [SITES_LAYER]: sites} = g;
-  mapSites(R.legs).forEach(s => sites.addLayer(dot(L, s.lat, s.lon, SITE_CATS[s.cat].color, isFav(s.id) ? 8 : 5).bindPopup(sitePopup(s)))); // ★: más grandes
+  const shown = fewer(mapSites(R.legs), s => isFav(s.id), powerOpts().sites); // en Ligero, menos a la vez (los ★ siempre)
+  shown.forEach(s => sites.addLayer(dot(L, s.lat, s.lon, SITE_CATS[s.cat].color, isFav(s.id) ? 8 : 5).bindPopup(sitePopup(s)))); // ★: más grandes
   drawTrack(L, real);
   drawSavedZones(L, offline);
   fuelPoints().forEach(p => stations.addLayer(dot(L, p.lat, p.lon, p.diesel === 'sí' ? COLORS.refuel : '#8a8577', 5) // i18n: no (dato de la base)
@@ -283,8 +285,10 @@ function drawTrack(L, group) {
 export async function after() {
   const nav = driving(), full = isFull() && !rbOpen; // el roadbook es una página: se desplaza
   document.body.classList.toggle('mapfull-on', full && !nav);
+  const enter = nav && nav !== wasNav;
   if (nav !== wasNav) { wasNav = nav; follow = true; centered = false; } // al entrar en Navegar, el mapa te sigue
   if (nav) refreshAhead(); // viento y avisos por delante, como en En ruta
+  if (enter && lowBattery()) toast(t('power.lowBat'));
   // reutilizar en Navegar solo un mapa hecho para Navegar (drawMe): al entrar, el de Planificar aún puede estar a medio cambiar
   const el = $('#lmap'), reuse = map && (keep || nav && drawMe); keep = false;
   if (!el) return;
@@ -296,13 +300,15 @@ export async function after() {
   const [L, , [idx, rel]] = await Promise.all([loadMapLibs(), loadWorld(), quickIndexes(), loadPrices(routeCountries(scn()))]);
   if (!el.isConnected) return;
   if (!L) { el.innerHTML = String(html`<p class="muted" style="padding:12px">${t('map.none')}</p>`); return; }
-  const [mine, own, shade] = await Promise.all([idx ? savedMaps() : [], idx ? ownBaseLayer(L, idx) : null, reliefLayer(L, rel, RELIEF_LAYER)]);
+  const P = powerOpts();
+  const [mine, own, shade] = await Promise.all([idx ? savedMaps() : [], idx ? ownBaseLayer(L, idx) : null, P.relief ? reliefLayer(L, rel, RELIEF_LAYER) : null]);
   if (!el.isConnected) return; // se cambió de pantalla mientras se preparaba
   if (map) { lastView = {c: map.getCenter(), z: map.getZoom()}; map.remove(); drawMe = null; } // repintado tras un cambio: el mismo encuadre
   recDraw = null;
   // en la página, un dedo la desplaza y dos mueven el mapa; a pantalla completa y en Navegar no hay página: un dedo basta
-  const alone = full || nav;
-  map = L.map(el, {preferCanvas: true, ...alone ? {} : twoFingerOptions()});
+  const alone = full || nav, anim = P.anim;
+  L.Polyline.mergeOptions({smoothFactor: P.smooth}); // cuánto se simplifican las líneas al pintarlas, según la potencia
+  map = L.map(el, {preferCanvas: true, zoomAnimation: anim, fadeAnimation: anim, markerZoomAnimation: anim, ...alone ? {} : twoFingerOptions()});
   if (nav) map.attributionControl.setPrefix(false); // en Navegar, solo los créditos de los datos (la licencia de OpenStreetMap los pide; los de Leaflet no)
   if (!alone) twoFingerHint(map);
   // sombreado de relieve encima del fondo y debajo de las capas, multiplicando: el blanco del llano no tapa nada
@@ -328,7 +334,7 @@ export async function after() {
   // capas que no existían cuando guardaste tu elección: se ven si van por defecto
   const known = S.settings.mapLayersAll || LAYERS.filter(n => n !== SITES_LAYER);
   const layers = buildLayers(L);
-  layers[RELIEF_LAYER].addLayer(shade);
+  if (shade) layers[RELIEF_LAYER].addLayer(shade);
   const visible = (S.settings.mapLayers || DEFAULT_LAYERS).concat(DEFAULT_LAYERS.filter(n => !known.includes(n)));
   Object.entries(layers).forEach(([n, l]) => { if (visible.includes(n)) l.addTo(map); });
   // el control de capas enseña los nombres en el idioma actual; lo guardado son los identificadores
@@ -360,6 +366,8 @@ export async function after() {
   const B = nav ? button('navFollow', '◎', t('map.follow')) : button('mapFull', full ? '✕' : '⛶', full ? t('map.fullExit') : t('map.full'));
   new B({position: 'topleft'}).addTo(map);
   if (nav) gpsMark(L);
+  // automático: si el mapa va a tirones, pasa a Ligero y se rehace (con el mismo encuadre)
+  measurePaint(() => { S.settings.powerSlow = true; save(); toast(t('power.slow')); drawMe = null; render(); });
 }
 
 /** Márgenes al encuadrar la ruta: que no quede debajo de los modos ni de la hoja (abajo en el móvil, a la derecha en pantalla ancha). */
@@ -386,7 +394,7 @@ function gpsMark(L) {
     if (z !== map.getZoom() || map.latLngToContainerPoint(ll).distanceTo(map.getSize().divideBy(2)) > 3) map.setView(ll, z, {animate: false});
   };
   map.on('dragstart', () => { follow = false; }); // arrastrarlo para mirar más allá: deja de seguirte hasta ◎ (i18n: no, evento)
-  listenGps();
+  drawn = 0; listenGps();
   if (fresh()) drawMe(fix);
 }
 // un punto marcado o una grabación nueva en Navegar: el siguiente pintado rehace el mapa (con el mismo encuadre)
@@ -401,7 +409,11 @@ function recGrow() {
   });
 }
 /** Con cada lectura del GPS: la velocidad y su línea (sin repintar la pantalla) y tu posición en el mapa. */
-const listenGps = () => startGps(f => { paintGps(f); drawMe?.(f); }, paintGps);
+let drawn = 0;
+const listenGps = () => startGps(f => {
+  paintGps(f);
+  if (drawMe && Date.now() - drawn >= powerOpts().gapMs) { drawn = Date.now(); drawMe(f); } // en Ligero, el mapa se mueve cada 3 s como mucho
+}, paintGps);
 
 /** Marcador del lugar de «Ver en el mapa»: se arrastra para corregir sus coordenadas, que se guardan al soltarlo. */
 function placeMarker(L, p) {

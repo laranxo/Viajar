@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.245.0 · 2026-12-20
+- ⚡ Potencia del mapa (Ajustes › Idioma y apariencia): Ligero, Normal o Completo. En Automático (de serie) la app lo elige con el móvil: memoria, núcleos, ahorro de datos, batería y, sobre todo en iPhone, si el mapa va a tirones al abrirlo (entonces pasa a Ligero y lo dice). (PR N)
+- Ligero quita el relieve sombreado y las animaciones, pinta como mucho 150 sitios a la vez (más tus ★) y en Navegar mueve el mapa cada 3 s; Completo dibuja las líneas con más detalle. (PR N)
+- En Navegar, con poca batería fuera del cargador, el mapa va en Ligero y te recuerda que 🗺️ (solo los datos) gasta mucho menos. (PR N)
+
 ## 2.244.0 · 2026-12-20
 - 📷 Fotos del Diario en su sitio (fase 7 de Navegar): al añadir una foto en Hoy, si trae el GPS de la cámara sale en Mapa, en la capa del recorrido real; si no lo trae (iPhone y el selector de fotos de Android suelen quitarlo), se coloca por su hora en lo que grabaste con ⏺. (PR 173)
 - Si la foto es de otro día del viaje que ya tienes en el Diario, va a ese día y te lo dice. (PR 173)

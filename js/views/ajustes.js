@@ -23,6 +23,7 @@ import {backupJson, backupBlob, backupName, lastBackupLine, markBackup, backupCo
 import {pack, mergeSync, syncProblem, syncInfo, SENT} from '../sync.js';
 import {THEMES, getTheme, setTheme, getGloves, setGloves} from '../theme.js';
 import {MAPS_URL, RELIEF_URL} from '../basemap.js';
+import {POWER_LEVELS, autoLevel, deviceInfo} from '../power.js';
 import {catsSection} from '../catsui.js';
 import {menuCard} from '../menu.js';
 import {driveCard} from '../driveui.js';
@@ -63,7 +64,11 @@ const lookBox = (st = S.settings) => html`<h2>${t('set.look')} ${hq('ajustes.apa
     ${colorsSeg()}
     <label class="btn"><input type="checkbox" data-ch="gloves" ${getGloves() ? 'checked' : ''}> 🧤 ${t('set.gloves')}</label>
     <p class="small muted">${t('set.glovesWhat')}</p>
+    ${field('power', t('set.power'), POWER_LEVELS.includes(st.power) ? st.power : '', 'select', powerOptions(), 'data-ch="power"')}
+    <p class="small muted">${t('set.powerWhat')}</p>
   </div>`;
+/** Potencia del mapa: automático (con el nivel que toca ahora) o uno fijo. */
+const powerOptions = () => [['', t('set.powerAuto', {level: t(`power.${autoLevel(deviceInfo())}`)})], ...POWER_LEVELS.map(l => [l, t(`power.${l}`)])];
 
 /** Copia de seguridad: descargar, compartir, fotos, copiar y restaurar. */
 const backupBox = () => html`<h2 id="copia">${t('set.backup')} ${hq('ajustes.copia')}</h2>
@@ -194,6 +199,8 @@ on('change', 'reliefUrl', el => { S.settings.reliefUrl = el.value.trim(); return
 on('change', 'lang', async el => { await chooseLang(el.value); translateDom(); render(); });
 on('click', 'theme', el => { setTheme(el.dataset.v); render(); });
 on('change', 'gloves', el => { setGloves(el.checked); render(); });
+/** Potencia: uno fijo o automático; volver a automático lo vuelve a medir (olvida que fue a tirones). */
+on('change', 'power', el => { if (el.value) S.settings.power = el.value; else delete S.settings.power; delete S.settings.powerSlow; return commit(); });
 on('click', 'install', async () => { if (await promptInstall() === 'accepted') toast(t('set.installing')); });
 
 /** «✓ Lista sin conexión (vX)» o cuántos archivos le faltan por guardar (A-13); nada mientras no se sabe. */
