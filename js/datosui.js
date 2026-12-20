@@ -56,8 +56,10 @@ on('change', 'backupRestore', async el => {
   return commit();
 });
 on('click', 'backupUndo', async () => {
+  const restored = JSON.parse(JSON.stringify(S)); // lo que está guardado ahora, por si no se puede guardar lo deshecho
   if (!await undoRestore()) { toast(t('set.undoNone')); return commit(); }
-  await commit();
+  // sin guardar lo deshecho, vuelve a lo guardado: la copia anterior y «Deshacer» siguen ahí para volver a intentarlo
+  if (!await commit()) { useState(restored); return render(); }
   await dropPrev();
   toast(t('set.undone'));
 });

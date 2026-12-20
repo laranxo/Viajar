@@ -59,3 +59,17 @@ test('backupProblem: dice por qué un archivo no es una copia de la app, o nada 
   for (const bad of [null, [], 'x', {type: 'xeito-diario'}, {}, {scenarios: [], expenses: {}}, {scenarios: [], settings: []}, {scenarios: [], v: 999}])
     assert.notEqual(backupProblem(bad), '', JSON.stringify(bad));
 });
+
+// la última del archivo: stopSaving() deja de guardar hasta el final del proceso
+test('«Deshacer» sin poder guardar: la copia anterior se queda para volver a intentarlo', async () => {
+  fresh();
+  await store.set(PREV, {state: JSON.parse(JSON.stringify(M.S))});
+  M.S.live.restoredAt = '2026-12-20'; M.S.expenses.push(entry({id: 'restaurado'}));
+  const {handler} = await import('../js/events.js');
+  await import('../js/datosui.js');
+  M.stopSaving();
+  await handler('click', 'backupUndo')();
+  assert.ok((await store.get(PREV))?.state, 'no se borra lo de antes si no se guardó lo deshecho');
+  assert.equal(M.S.live.restoredAt, '2026-12-20', '«Deshacer» sigue a mano');
+  assert.ok(M.S.expenses.some(e => e.id === 'restaurado'), 'en pantalla, lo mismo que está guardado');
+});
