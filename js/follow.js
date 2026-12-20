@@ -4,8 +4,25 @@
 // estas distancias (metros a pocos km) se aleja de la esfera mucho menos que el propio GPS.
 import {haversine, bearing, segDist} from './util.js';
 
-/** Fuera de pista de serie (m) y aviso al acercarte a un punto (km); se cambian en Ajustes › Modo conducción. */
+/** Fuera de pista (m) y aviso al acercarte a un punto (km) con el que se prepara una pista (el coche). */
 export const OFF_M = 100, NEAR_KM = 1;
+/**
+ * Por grupo de vehículo (drive.js driveGroup): fuera de pista de serie (m), aviso mínimo antes de un punto (km) y
+ * segundos de margen a tu velocidad. Más margen cuanto más cuesta parar o girar: los usuarios de Sygic, Calimoto y
+ * Komoot se quejan de avisos que llegan tarde. A pie o en bici, el camino se sigue más de cerca. Se cambian en Ajustes.
+ */
+export const FOLLOW_BY = {
+  truck: {off: 100, near: 2, lead: 90}, home: {off: 100, near: 1.5, lead: 75}, car: {off: OFF_M, near: NEAR_KM, lead: 60},
+  awd: {off: 150, near: 1, lead: 60}, moto: {off: 100, near: 0.8, lead: 60}, bike: {off: 80, near: 0.3, lead: 45}
+};
+const by = g => FOLLOW_BY[g] || FOLLOW_BY.car;
+/** Metros para «fuera de pista»: lo que pusiste en Ajustes (mine) o lo del vehículo. */
+export const offM = (g, mine) => mine > 0 ? mine : by(g).off;
+/**
+ * Km de aviso antes de un punto: lo que pusiste en Ajustes (mine) o, si no, lo que recorres en los segundos de margen
+ * del vehículo a tu velocidad (km/h), y nunca menos que su mínimo.
+ */
+export const nearKm = (g, speed, mine) => mine > 0 ? mine : Math.max(by(g).near, (speed > 0 ? speed : 0) * by(g).lead / 3600);
 /** Con pistas importadas antes de la 2.236.0 (reducidas a 150 puntos), las rectas se alejan del camino: más margen. */
 export const OFF_M_COARSE = 500;
 /** Más de esto entre tu rumbo y el de la pista (grados): vas al revés. */
