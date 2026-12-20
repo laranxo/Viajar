@@ -8,8 +8,9 @@ import {S, save} from './model.js';
 import {on, commit, render} from './events.js';
 import {showPanel} from './panel.js';
 import {esc, fmt, fdate, days, here, toast, shareText, geoUrl} from './util.js';
-import {fix, fresh} from './drive.js';
-import {speak} from './voice.js';
+import {fix, fresh, driving} from './drive.js';
+import {speak, canSpeak} from './voice.js';
+import {imperial, localizeHtml} from './units.js';
 import {GROUP_KINDS, GROUP_DAYS, NOTE_MAX, AT_SITE_KM, LINK_KEY, newAlert, liveAlerts, isLive, purge, mergeAlerts,
   findCode, decodeAlerts, alertsText, alertsNear, kindName, untilText, distText} from './groupalerts.js';
 
@@ -25,7 +26,7 @@ const byName = () => S.vehicle?.example ? '' : S.vehicle?.name || '';
 /** La dirección de la app para el enlace (la misma que la abierta). */
 const appUrl = () => location.origin + location.pathname;
 /** ¿Hay voz en los avisos? (Ajustes del móvil). */
-export const voiceOn = () => !!S.settings.voice;
+export const voiceOn = () => !!S.settings.voice && canSpeak();
 
 /** Manda unos avisos con la hoja de compartir (o los copia) y lo dice. */
 async function send(list) {
@@ -67,6 +68,7 @@ export function openAlertForm(p) {
     const a = newAlert({kind, lat: p.lat, lon: p.lon, note, by: byName(), days: +sel.value});
     if (!a) return toast(t('ga.bad'));
     S.groupAlerts = mergeAlerts(all(), [a]).list;
+    if (driving()) told.add(a.id); // el que acabas de poner en Navegar no te lo avisa al momento
     close();
     if (s.dataset.gsave === 'send') await send([a]); else toast(t('ga.saved'));
     return commit();
@@ -91,12 +93,14 @@ export function receive(text) {
   return added;
 }
 
-/** Enlace #avisos=… (abierto desde el mensaje): los añade, guarda y lleva al Mapa. true si había uno. */
+/**
+ * Enlace #avisos=… (abierto desde el mensaje): los añade, guarda y cambia la dirección por #mapa sin dejar el enlace en
+ * el historial (con «atrás» no se vuelven a añadir). Quien llama pinta después.
+ */
 export async function linkAlerts() {
-  if (!location.hash.startsWith(`#${LINK_KEY}=`)) return false;
+  if (!location.hash.startsWith(`#${LINK_KEY}=`)) return;
   if (receive(location.hash) >= 0) await save();
-  location.hash = 'mapa';
-  return true;
+  history.replaceState(null, '', '#mapa');
 }
 
 /** Ventana para pegar el mensaje recibido (en iPhone el enlace se abre en Safari, no en la app instalada). */
@@ -173,12 +177,12 @@ export const forgetNear = () => told.clear();
  */
 export function groupNear(f) {
   const el = document.getElementById('drv-ga');
-  if (el) el.innerHTML = String(nearBody());
+  if (el) el.innerHTML = localizeHtml(String(nearBody()), S.settings); // millas si se eligen, como el resto de Navegar
   if (!f) return;
   const hit = alertsNear(all(), f, GA_NEAR_KM).filter(x => !told.has(x.a.id));
   if (!hit.length) return;
   hit.forEach(x => told.add(x.a.id));
-  const msg = hit.map(({a, km}) => t('ga.near', {kind: kindName(a.kind, false), d: distText(km), note: a.note ? ` (${a.note})` : ''})).join('. ');
+  const msg = hit.map(({a, km}) => t('ga.near', {kind: kindName(a.kind, false), d: distText(km, imperial(S.settings)), note: a.note ? ` (${a.note})` : ''})).join('. ');
   toast('📢 ' + msg);
   navigator.vibrate?.([200, 100, 200]);
   if (voiceOn()) speak(msg);

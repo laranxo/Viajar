@@ -99,10 +99,16 @@ export async function startDrive(changed = () => {}) {
   await keepAwake();
 }
 
+/** Lo que se hace al salir del modo, por donde se salga (✕, Esc, otra pantalla o el gesto atrás): p. ej. callar la voz. */
+const onStop = new Set();
+/** Registra algo que hacer al salir del modo conducción. */
+export const onDriveStop = fn => onStop.add(fn);
+
 /** Sale del modo al momento (sin esperar al navegador): suelta la pantalla y la pantalla completa. */
 export function stopDrive() {
   if (!on) return;
   on = false;
+  onStop.forEach(fn => fn());
   document.documentElement.classList.remove('drive-on');
   document.removeEventListener('visibilitychange', again);
   document.removeEventListener('fullscreenchange', fsOut);

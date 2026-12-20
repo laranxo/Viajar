@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {fresh} from './helpers.mjs';
 import {S, setState} from '../js/model.js';
 import {GROUP_KINDS, GROUP_DAYS, SEND_MAX, KEEP_MAX, NOTE_MAX, newAlert, cleanAlert, alertId, isLive, liveAlerts, purge, mergeAlerts,
-  encodeAlerts, decodeAlerts, findCode, alertsText, alertsNear, kindName, distText} from '../js/groupalerts.js';
+  encodeAlerts, decodeAlerts, findCode, CODE_MAX, alertsText, alertsNear, kindName, distText} from '../js/groupalerts.js';
 import {has} from '../js/i18n.js';
 
 const NOW = Date.UTC(2026, 11, 20, 18), DAY = 864e5;
@@ -55,6 +55,14 @@ test('el enlace lleva los avisos y se leen igual al otro lado, también con acen
   assert.equal(findCode('nada aquí'), null);
 });
 
+test('con muchas notas largas en otro alfabeto, el código no pasa del máximo que se lee: sobran los últimos', () => {
+  const list = Array.from({length: SEND_MAX}, (_, i) => at('nofuel', {lat: 31 + i / 100, note: 'АЗС «Лукойл» нет дизеля, очередь два часа, лимит двадцать литров на машину 🚫⛽'.repeat(2), by: 'Экипаж ' + 'я'.repeat(30)}));
+  const code = encodeAlerts(list), got = decodeAlerts(findCode(`x #avisos=${code} y`), NOW);
+  assert.ok(code.length <= CODE_MAX);
+  assert.ok(got.length > 5 && got.length < SEND_MAX, `caben ${got.length}`);
+  assert.deepEqual(got, list.slice(0, got.length));
+});
+
 test('un código roto, de otra versión o con basura no mete nada; los repetidos van una vez', () => {
   assert.deepEqual(decodeAlerts('%%%', NOW), []);
   assert.deepEqual(decodeAlerts(btoa('no es json'), NOW), []);
@@ -93,6 +101,8 @@ test('la distancia se dice en metros por debajo de 1 km y en km con un decimal p
   assert.equal(distText(0.33), '350 metros');
   assert.equal(distText(2.46), '2,5 kilómetros');
   assert.equal(distText(12.4), '12 kilómetros');
+  assert.equal(distText(16.09344, true), '10 millas');
+  assert.equal(distText(0.5, true), '0,3 millas');
 });
 
 test('el mensaje se entiende sin la app y acaba con el enlace que los añade', () => {

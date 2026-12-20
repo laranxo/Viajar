@@ -3744,5 +3744,6 @@
   "hq.mapa.grupo.what": "Alerts that you or your group place on a point and send each other by message, with no server or accounts.\n- Types: out of fuel, long queue, cash only, litre limit, closed, road closed or roadworks, slow border, danger, water, good place to sleep or other, with a note.\n- Each one expires on its own (by default, fuel station ones after 1 or 2 days); expired ones are greyed out and deleted after 30 days.\n- They show on the map (layer «Group alerts»), in the place or fuel station card and in Navigate, which warns you within 2 km.\n- You send them yourself: the message makes sense without the app (with a map link) and carries a link that adds them in the app.\n- They do not change the fuel calculations: check on arrival.",
   "hq.mapa.grupo.use": "- «📢 Alert where I am» uses your GPS; on the map, tap a point, place or fuel station and «📢 Alert the group».\n- Choose what is happening, add a note if you like and how long it is valid, and press «Save and send» (WhatsApp, SMS or email) or just «Save».\n- «📤 Send alerts» sends all current ones in one message; 📤 on one sends only that one.\n- When you receive it, open the link; on iPhone, if it opens in Safari instead of the app, copy the message and press «📥 Paste received alerts».\n- ✕ (or «No longer there» on the map) removes it on your phone only.",
   "vc.dist.m": "{m} metres",
-  "vc.dist.km": "{km} kilometres"
+  "vc.dist.km": "{km} kilometres",
+  "vc.dist.mi": "{mi} miles"
 }

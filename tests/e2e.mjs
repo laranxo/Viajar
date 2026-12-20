@@ -774,6 +774,10 @@ try {
     await page.waitForFunction(() => location.hash === '#mapa');
     assert.match(await page.textContent('#toast'), /1 aviso nuevo del grupo/);
     assert.deepEqual((await alerts()).map(x => x.id), [A[0].id]);
+    // con «atrás» no se vuelve a añadir (el enlace no queda en el historial)
+    await reset(); await page.goBack(); await page.waitForTimeout(400);
+    assert.equal((await alerts()).length, 0, 'atrás no lo añade otra vez');
+    await page.evaluate(m => { location.hash = m.slice(m.indexOf('#avisos=')); }, msg); await page.waitForFunction(() => location.hash === '#mapa');
     // otra vez el mismo: no se repite
     S = 6; await page.click('[data-act=gaPaste]'); await page.fill('#ga_in', 'Mira esto:\n' + msg); await page.click('#helpPanel [data-gin]');
     assert.match(await page.textContent('#toast'), /Ya tenías esos avisos/);

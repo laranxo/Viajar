@@ -3744,5 +3744,6 @@
   "hq.mapa.grupo.what": "Avisos que tú o tu grupo ponéis en un punto y os mandáis por mensaje, sin servidor ni cuentas.\n- Tipos: sin combustible, cola larga, solo efectivo, límite de litros, cerrado, carretera cortada u obras, frontera lenta, peligro, agua, buen sitio para dormir u otro, con una nota.\n- Cada uno caduca solo (de serie, lo de una gasolinera en 1 o 2 días); los caducados se ven en gris y se borran a los 30 días.\n- Salen en el mapa (capa «Avisos del grupo»), en la ficha del sitio o la gasolinera y en Navegar, que avisa al acercarte a 2 km.\n- Lo mandas tú: el mensaje se entiende sin la app (con enlace al mapa) y lleva un enlace que los añade en la app.\n- No cambian los cálculos de combustible: compruébalos al llegar.",
   "hq.mapa.grupo.use": "- «📢 Avisar donde estoy» usa tu GPS; en el mapa, toca un punto, un sitio o una gasolinera y «📢 Avisar al grupo».\n- Elige qué pasa, escribe una nota si quieres y cuánto vale, y pulsa «Guardar y enviar» (WhatsApp, SMS o correo) o solo «Guardar».\n- «📤 Enviar avisos» manda todos los vigentes en un mensaje; 📤 en uno, solo ese.\n- Al recibirlo, abre el enlace; en iPhone, si se abre en Safari y no en la app, copia el mensaje y pulsa «📥 Pegar avisos recibidos».\n- ✕ (o «Ya no está» en el mapa) lo quita solo en tu móvil.",
   "vc.dist.m": "{m} metros",
-  "vc.dist.km": "{km} kilómetros"
+  "vc.dist.km": "{km} kilómetros",
+  "vc.dist.mi": "{mi} millas"
 }

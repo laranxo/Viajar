@@ -3744,5 +3744,6 @@
   "hq.mapa.grupo.what": "Avvisi che tu o il tuo gruppo mettete su un punto e vi mandate per messaggio, senza server né account.\n- Tipi: senza carburante, coda lunga, solo contanti, limite di litri, chiuso, strada chiusa o lavori, frontiera lenta, pericolo, acqua, buon posto per dormire o altro, con una nota.\n- Ognuno scade da solo (di serie, quelli di un distributore in 1 o 2 giorni); quelli scaduti si vedono in grigio e si cancellano dopo 30 giorni.\n- Compaiono sulla mappa (livello «Avvisi del gruppo»), nella scheda del luogo o del distributore e in Naviga, che avvisa a 2 km.\n- Li invii tu: il messaggio si capisce senza l’app (con link alla mappa) e contiene un link che li aggiunge nell’app.\n- Non cambiano i calcoli del carburante: verifica sul posto.",
   "hq.mapa.grupo.use": "- «📢 Avvisa dove sono» usa il GPS; sulla mappa, tocca un punto, un luogo o un distributore e «📢 Avvisa il gruppo».\n- Scegli cosa succede, scrivi una nota se vuoi e per quanto vale, poi «Salva e invia» (WhatsApp, SMS o e-mail) o solo «Salva».\n- «📤 Invia avvisi» manda tutti quelli validi in un messaggio; 📤 su uno manda solo quello.\n- Quando lo ricevi, apri il link; su iPhone, se si apre in Safari e non nell’app, copia il messaggio e premi «📥 Incolla avvisi ricevuti».\n- ✕ (o «Non c’è più» sulla mappa) lo rimuove solo sul tuo telefono.",
   "vc.dist.m": "{m} metri",
-  "vc.dist.km": "{km} chilometri"
+  "vc.dist.km": "{km} chilometri",
+  "vc.dist.mi": "{mi} miglia"
 }

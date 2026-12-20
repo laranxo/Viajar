@@ -330,7 +330,7 @@ export async function after() {
   }
   bases[chosen].addTo(map);
   // capas que no existían cuando guardaste tu elección: se ven si van por defecto
-  const known = S.settings.mapLayersAll || LAYERS.filter(n => n !== SITES_LAYER);
+  const known = S.settings.mapLayersAll || LAYERS.filter(n => n !== SITES_LAYER && n !== GROUP_LAYER);
   const layers = buildLayers(L);
   if (shade) layers[RELIEF_LAYER].addLayer(shade);
   const visible = (S.settings.mapLayers || DEFAULT_LAYERS).concat(DEFAULT_LAYERS.filter(n => !known.includes(n)));

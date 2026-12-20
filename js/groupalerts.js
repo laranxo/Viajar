@@ -77,14 +77,16 @@ export function mergeAlerts(list, got) {
 const toB64url = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fromB64url = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)));
 
-/** Código de unos avisos para el enlace (como mucho SEND_MAX): JSON compacto en base64 sin + ni /. */
+/** Largo máximo del código del enlace (lo que findCode acepta): con notas largas en otros alfabetos no caben 30. */
+export const CODE_MAX = 12000;
+/** Código de unos avisos para el enlace (como mucho SEND_MAX y CODE_MAX caracteres; sobran los últimos): JSON en base64 sin + ni /. */
 export function encodeAlerts(list) {
   const a = list.slice(0, SEND_MAX).map(x => [x.kind, x.lat, x.lon, x.at, x.until || 0, x.note || '', x.by || '']);
-  return toB64url(JSON.stringify({v: 1, a}));
+  for (;;) { const c = toB64url(JSON.stringify({v: 1, a})); if (c.length <= CODE_MAX || a.length <= 1) return c; a.pop(); }
 }
 /** El código del enlace dentro de un texto (el mensaje entero pegado, o solo el enlace); null si no hay. */
 export function findCode(text) {
-  const m = String(text ?? '').match(new RegExp(`#${LINK_KEY}=([A-Za-z0-9_-]{8,12000})`));
+  const m = String(text ?? '').match(new RegExp(`#${LINK_KEY}=([A-Za-z0-9_-]{8,${CODE_MAX}})`));
   return m ? m[1] : null;
 }
 /** Avisos de un código (los que valgan; lo demás se descarta). [] si el código está roto. */
@@ -114,8 +116,12 @@ export function alertsText(list, url) {
     t('ga.msg.link'), `${url}#${LINK_KEY}=${encodeAlerts(L)}`].join('\n');
 }
 
-/** Distancia para decirla o escribirla en un aviso: «300 metros» por debajo de 1 km (de 50 en 50, al menos 50), si no «2,5 kilómetros». */
-export const distText = km => km < 1 ? t('vc.dist.m', {m: Math.max(50, Math.round(km * 20) * 50)}) : t('vc.dist.km', {km: fmt(km, km < 10 ? 1 : 0)});
+/**
+ * Distancia para decirla o escribirla en un aviso: «300 metros» por debajo de 1 km (de 50 en 50, al menos 50), si no
+ * «2,5 kilómetros»; con unidades imperiales (imp), en millas (con un decimal por debajo de 10).
+ */
+export const distText = (km, imp = false) => imp ? t('vc.dist.mi', {mi: fmt(km / 1.609344, km < 16 ? 1 : 0)})
+  : km < 1 ? t('vc.dist.m', {m: Math.max(50, Math.round(km * 20) * 50)}) : t('vc.dist.km', {km: fmt(km, km < 10 ? 1 : 0)});
 
 /** Avisos a menos de km de un punto, del más cercano al más lejano, con su distancia: [{a, km}]. */
 export function alertsNear(list, p, km, now = Date.now()) {

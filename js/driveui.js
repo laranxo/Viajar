@@ -21,7 +21,7 @@ import {sunAt, tzAt, pointAtKm} from './stages.js';
 import {emergency} from './retplan.js';
 import {speedLimits} from './speedlimits.js';
 import {compass} from './meteo.js';
-import {DRIVE_ITEMS, driveItems, moveItem, awake, fix, FIX_MIN, fresh, startGps, startDrive, stopDrive, driving} from './drive.js';
+import {DRIVE_ITEMS, driveItems, moveItem, awake, fix, FIX_MIN, fresh, startGps, startDrive, stopDrive, driving, onDriveStop} from './drive.js';
 import {prepare, followState, newNear, OFF_M, NEAR_KM} from './follow.js';
 import {fuelPoints} from './geo.js';
 import {markItem, recFix, recNeedsGps, stopVoice} from './markui.js';
@@ -178,7 +178,7 @@ export function paintGps(f) {
   if (F && f && shownItems().includes('track')) alarms(F); // sin el dato «Pista que sigues», tampoco sus avisos
   if (c) c.innerHTML = localizeHtml(String(trackBody(F)), S.settings); // millas si se eligen, como en el pintado entero
   if (f) { odoFix(f); recFix(f); }
-  groupNear(f); // avisos del grupo cercanos: la lista y, al acercarte, el aviso
+  if (shownItems().includes('group')) groupNear(f); // avisos del grupo cercanos: la lista y, al acercarte, el aviso
   const r = F && document.getElementById('drv-rb'); // por la pista, la siguiente casilla cambia con el GPS (por la ruta, con «Llegué»)
   if (r) r.innerHTML = localizeHtml(String(rbBody(null, 0, null, F)), S.settings);
   const k = document.getElementById('drv-cmp');
@@ -271,8 +271,8 @@ function alarms({T, st}) {
   if (!msgs.length) return;
   toast(msgs.join(' · '));
   navigator.vibrate?.([200, 100, 200]);
-  if (voiceOn()) speak(msgs.join('. '), {urgent: true}); // con voz, lo dice en vez de pitar
-  else if (S.settings.folSound !== false) beep();
+  const spoken = voiceOn() && speak(msgs.join('. '), {urgent: true}); // con voz, lo dice en vez de pitar
+  if (!spoken && S.settings.folSound !== false) beep();
 }
 /** Sonido de los avisos: se crea (o se reanuda) con un toque, porque iPhone y otros navegadores no dejan sonar sin uno antes. */
 let audio = null;
@@ -335,20 +335,21 @@ export function driveEmpty(top = true) {
 /** Km a los que Navegar lo dice por voz: llegar a la parada, la última gasolinera antes de la reserva y la frontera. */
 export const CUE_KM = {stop: 2, fuel: 25, border: 15};
 /**
- * Lo que Navegar dice por voz al pintarse (al entrar, con «Llegué» o al cambiar los litros), si está puesta: [{key, text}].
+ * Lo que Navegar dice por voz al pintarse (al entrar, con «Llegué» o al cambiar los litros), si está puesta: [{item, key, text}]
+ * (item: el dato de Navegar del que sale; si no se ve, no se dice).
  * Llegar a la parada, la última gasolinera antes de la reserva (o que no hay ninguna), la frontera y no llegar con luz.
  * Cada clave se dice una vez por salida a Navegar. C: el contexto de En ruta (ver ITEMS). Sin DOM: se prueba con node --test.
  */
 export function routeCues(C, now = Date.now()) {
   const out = [], T = C.T, B = T.nextBorder, name = C.L.B.name;
-  if (C.L.l.terrain !== 'ferry' && C.toNext <= CUE_KM.stop) out.push({key: `stop:${C.i}`, text: t('vc.stop', {name, d: distText(C.toNext)})});
-  if (C.engine && T.fuelLast && T.toLast <= CUE_KM.fuel) out.push({key: `fuel:${T.fuelLast.name}`, text: t('vc.fuel', {name: T.fuelLast.name || t('u.unnamed'), d: distText(T.toLast)})});
-  if (C.engine && !T.fuelLast) out.push({key: `fuel:none:${C.i}`, text: t('vc.fuel.none')});
+  if (C.L.l.terrain !== 'ferry' && C.toNext <= CUE_KM.stop) out.push({item: 'next', key: `stop:${C.i}`, text: t('vc.stop', {name, d: distText(C.toNext, imperial(S.settings))})});
+  if (C.engine && T.fuelLast && T.toLast <= CUE_KM.fuel) out.push({item: 'fuel', key: `fuel:${Math.round(T.fuelLast.km)}`, text: t('vc.fuel', {name: T.fuelLast.name || t('u.unnamed'), d: distText(T.toLast, imperial(S.settings))})});
+  if (C.engine && !T.fuelLast) out.push({item: 'fuel', key: `fuel:none:${C.i}`, text: t('vc.fuel.none')});
   if (B) {
     const km = B.i === C.i ? C.toNext : Math.max(0, kmBefore(C.R.legs, B.i) - T.km);
-    if (km <= CUE_KM.border) out.push({key: `border:${B.i}`, text: t('vc.border', {c: cname(B.to), d: distText(km)})});
+    if (km <= CUE_KM.border) out.push({item: 'border', key: `border:${B.i}`, text: t('vc.border', {c: cname(B.to), d: distText(km, imperial(S.settings))})});
   }
-  if (lightPlan(C.R.legs, C.i, C.kmIn, C.toNext, S.vehicle.speed, C.at, now).dark) out.push({key: `dark:${C.i}`, text: t('vc.dark', {name})});
+  if (lightPlan(C.R.legs, C.i, C.kmIn, C.toNext, S.vehicle.speed, C.at, now).dark) out.push({item: 'light', key: `dark:${C.i}`, text: t('vc.dark', {name})});
   return out;
 }
 
@@ -357,7 +358,7 @@ export function driveView(C, top = true) {
   const ids = shownItems();
   const gps = ['speed', 'trip', 'compass', 'mark', 'group'].some(x => ids.includes(x)) || ['track', 'roadbook'].some(x => ids.includes(x)) && followed() || recNeedsGps();
   if (gps) startGps(paintGps, paintGps); // también cada poco: sin lecturas (túnel) pasa a «—»
-  if (voiceOn()) routeCues(C).forEach(c => speak(c.text, {key: c.key}));
+  if (voiceOn()) routeCues(C).filter(c => ids.includes(c.item)).forEach(c => speak(c.text, {key: c.key}));
   return html`<section class="drive" aria-label="${t('er.drive')}">
   ${top ? driveTop() : ''}
   ${ids.map(id => ITEMS[id](C))}
@@ -408,16 +409,16 @@ on('click', 'driveOn', () => { // un solo pintado: el del cambio de pantalla o, 
   const p = startDrive(render); if (location.hash !== '#mapa') location.hash = 'mapa'; else render(); return p;
 });
 /** Guarda el parcial si ha sumado desde el último guardado (al salir o al irse a otra app). */
-on('click', 'driveOff', () => { flushSoon(); stopVoice(); quiet(); stopDrive(); render(); });
-/** Al salir de Navegar: calla y olvida lo dicho (al volver, lo que siga en pie se dice otra vez). */
-function quiet() { stopSpeaking(); forgetSaid(); forgetNear(); }
+on('click', 'driveOff', () => { flushSoon(); stopVoice(); stopDrive(); render(); });
+// al salir de Navegar, por donde sea: calla y olvida lo dicho (al volver, lo que siga en pie se dice otra vez)
+onDriveStop(() => { stopSpeaking(); forgetSaid(); forgetNear(); });
 /** Cambia el parcial o el crono y lo guarda. */
 const odoSet = fn => { S.settings.odo = fn(odo()); return commit(); };
 on('click', 'odoAdj', el => odoSet(o => odoAdjust(o, +el.dataset.d)));
 on('click', 'odoZero', () => odoSet(odoReset));
 on('click', 'chrGo', () => odoSet(chronoToggle));
 on('click', 'chrZero', () => odoSet(chronoReset));
-globalThis.addEventListener?.('keydown', e => { if (e.key === 'Escape' && driving()) { quiet(); stopDrive(); render(); } }); // i18n: no (tecla)
+globalThis.addEventListener?.('keydown', e => { if (e.key === 'Escape' && driving()) { stopDrive(); render(); } }); // i18n: no (tecla)
 on('click', 'driveShare', async () => {
   const p = fresh() ? fix : await here();
   if (!p) return toast(t('drv.share.noGps'));

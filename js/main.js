@@ -182,7 +182,7 @@ async function start() {
   main.addEventListener('submit', dispatch('submit', 'data-sub'));
   $('#scnSel').addEventListener('change', e => { S.active = e.target.value; commit(); });
   history.scrollRestoration = 'manual'; // también con «atrás»: cada pantalla se abre arriba
-  window.addEventListener('hashchange', async () => { if (!await linkCode() && !await linkAlerts()) render(); }); // #apoyo=código lleva a Ajustes; #avisos=… al Mapa
+  window.addEventListener('hashchange', async () => { await linkAlerts(); if (!await linkCode()) render(); }); // #apoyo=código lleva a Ajustes; #avisos=… al Mapa
   window.addEventListener('online', () => { flushNotes(); if (autoUpdate()) updateAll(false, render); else render(); }); // y el aviso de conexión al día
   window.addEventListener('offline', render);
   // imprimir desde el menú del navegador también: la pantalla se prepara (beforePrint) y se despliega lo plegado
@@ -218,7 +218,8 @@ async function start() {
     goTo('ajustes', 'instalar');
   });
   if (await initApoyo()) applyTheme(); // el código de apoyo guardado, comprobado en el móvil (sin conexión)
-  if (!await linkCode() && !await linkAlerts()) render();
+  await linkAlerts();
+  if (!await linkCode()) render();
   window.xoStarted = true; // ya se ve la app: el vigilante de arranque de index.html no salta
   if (navigator.onLine && autoUpdate()) updateAll(false, render);
   if (S.osmNotes?.some(n => !n.sent && !n.failed)) flushNotes(); // avisos a OSM que quedaron en cola sin conexión (D-13)
