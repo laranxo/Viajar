@@ -230,8 +230,11 @@ def build(prev, today, fetch=get, pause=time.sleep):
             if f:
                 out[c]['fcdo'] = f
             pause(0.3)
-    levels = us_levels(fetch(US_RSS))
-    print('EE. UU.:', len(levels), 'niveles' if levels else 'niveles (¿ha cambiado el formato del RSS de travel.state.gov?)')
+    raw = fetch(US_RSS)
+    levels = us_levels(raw)
+    print('EE. UU.:', len(levels), 'niveles')
+    if raw and not levels:  # para ver en el registro qué devolvió (¿otro formato, una página de bloqueo?)
+        print('  travel.state.gov no trae niveles:', re.sub(r'\s+', ' ', raw[:300]))
     for c, v in levels.items():
         out[c]['us'] = v
     return {c: v for c, v in out.items() if v}, changed, note
