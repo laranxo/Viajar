@@ -8,6 +8,18 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.258.0 · 2026-12-20
+- 🗺️ En Ruta › Mapa, los créditos del mapa ocupan una sola línea pequeña, igual que en Navegar (sin «Leaflet»). (PR 187)
+- En modo claro, los botones que están sobre el fondo de la pantalla (fuera de una tarjeta) se ven como botones, igual que los de dentro: antes parecían texto suelto. (PR 187)
+- Todos los campos de números con decimales admiten la coma (la distancia de aviso al seguir una pista y el combustible al salir), y los de números enteros sacan el teclado numérico (días por país). (PR 187)
+- 🗑️ Borrar se hace igual en toda la app: antes de borrar algo con datos (un gasto, una pista o un punto del mapa, un archivo de Papeles, un escenario, un mapa descargado…) pregunta «¿Borrar…? No se puede deshacer.» con la ventana del móvil. Antes unas cosas preguntaban, otras pedían tocar dos veces y otras se borraban sin preguntar. (PR 187)
+- Los botones que crean algo nuevo empiezan todos por «＋» (ahora también «＋ Tarea propia» en Mantenimiento), y los ejemplos de los campos dicen siempre «p. ej.». (PR 187)
+
+## 2.257.0 · 2026-12-20
+- 🧭 Navegar se ajusta a tu vehículo: camión, autocaravana (y furgoneta, caravana y camión camper), coche, 4x4, moto y bici traen cada uno sus datos de serie. Por ejemplo, la autocaravana enseña dónde dormir y el agua; el coche, solo lo justo; la bici, subidas y agua, sin combustible ni límites. (PR 183)
+- 🏍️ En moto, las fichas de Navegar van de 2 en fila y con letra más grande, para mirarlas de reojo. (PR 183)
+- Lo que eliges en Ajustes › Modo conducción se guarda para el tipo de vehículo de ahora: si un día vas en moto y otro en autocaravana, cada uno conserva lo suyo. Lo que ya tenías elegido sigue igual en tu vehículo. (PR 183)
+
 ## 2.256.0 · 2026-12-20
 - Arreglado: con el cambio «paralelo», lo que se paga en otra moneda (por ejemplo, un visado de Libia en dólares) ya no se calcula al cambio paralelo de la moneda del país; el de Libia salía a unos 7 € en vez de unos 58 €. (PR 184)
 - Arreglado: si al «Deshacer» una restauración no se puede guardar, la copia de antes ya no se borra y el botón sigue ahí para volver a intentarlo. (PR 184)

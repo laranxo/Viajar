@@ -5,24 +5,62 @@
 // Los datos que se ven y su orden los elige cada uno en Ajustes › Modo conducción (Manu 2026-12-18); el GPS
 // (velocidad, rumbo y altitud) solo se escucha mientras el modo está en marcha y el dato «Velocidad» se ve.
 
-/**
- * Datos del modo conducción, en su orden de serie: id → si se ve de serie. Los recomendados (llegar con luz, litros,
- * frontera, puerto, velocidad, límites y emergencias) más la siguiente parada y los avisos de la ruta, que ya estaban.
- */
-export const DRIVE_ITEMS = {next: true, mark: true, track: true, trip: true, light: true, fuel: true, border: true, climb: true, speed: true, limits: true, alerts: true, group: true, sos: true,
-  compass: false, roadbook: false, sleep: false, water: false, time: false, share: false};
+/** Todos los datos del modo conducción, en el orden en que se ofrecen los que no salen de serie. */
+export const DRIVE_IDS = ['next', 'mark', 'track', 'trip', 'light', 'fuel', 'border', 'climb', 'speed', 'limits', 'alerts', 'group', 'sos',
+  'compass', 'roadbook', 'sleep', 'water', 'time', 'share'];
 
 /**
- * Lista elegida ({id, on} en orden) a partir de lo guardado en S.settings.drive: quita lo que no existe o se repite
- * y añade al final, con su valor de serie, los datos nuevos que aún no estaban (así una versión nueva no los esconde).
+ * Cada tipo de vehículo (js/vehicles.js) en su grupo: los datos de serie cambian con lo que se lleva (Manu 2026-12-20,
+ * «Navegar y roadbook según el vehículo»). El camión camper vive dentro: va con las autocaravanas.
  */
-export function driveItems(saved) {
-  const out = [], seen = new Set();
-  for (const x of Array.isArray(saved) ? saved : []) {
-    if (x && Object.hasOwn(DRIVE_ITEMS, x.id) && !seen.has(x.id)) { seen.add(x.id); out.push({id: x.id, on: x.on !== false}); }
-  }
-  for (const [id, on] of Object.entries(DRIVE_ITEMS)) if (!seen.has(id)) out.push({id, on});
+const GROUP = {camion: 'truck', camper: 'home', autocaravana: 'home', furgoneta: 'home', caravana: 'home', todoterreno: 'awd', coche: 'car', moto: 'moto', bici: 'bike'};
+/** Grupo de un tipo de vehículo (el camión si no se conoce). */
+export const driveGroup = type => GROUP[type] || 'truck';
+const START = ['next', 'mark', 'track'], END = ['alerts', 'group', 'sos'];
+/**
+ * Datos de serie de cada grupo, en su orden. Camión: lo que puede pararlo (pendientes, límites, última gasolinera) y el parcial.
+ * Autocaravana: dormir y agua. Coche: lo mínimo. 4x4: parcial y agua. Moto: pocos y grandes (depósito pequeño y luz).
+ * Bici: subidas, agua y dormir; sin combustible ni límites.
+ */
+export const DRIVE_PRESETS = {
+  truck: [...START, 'trip', 'climb', 'limits', 'fuel', 'border', 'light', 'sleep', 'speed', ...END], // parcial: muchos son 4x4
+  home: [...START, 'light', 'fuel', 'sleep', 'water', 'climb', 'border', 'limits', ...END],
+  car: [...START, 'light', 'fuel', 'limits', 'border', 'speed', ...END],
+  awd: [...START, 'trip', 'light', 'fuel', 'water', 'border', 'limits', 'speed', ...END],
+  moto: [...START, 'fuel', 'light', 'limits', ...END],
+  bike: [...START, 'climb', 'water', 'sleep', 'light', 'trip', ...END]
+};
+/** Datos que no tienen sentido en un grupo: ni salen ni se ofrecen en Ajustes. */
+const NA = {bike: ['fuel', 'limits']};
+/** Grupos con fichas grandes en dos columnas (se miran de reojo, con guantes). */
+export const BIG = new Set(['moto']);
+
+/**
+ * Lo guardado para un grupo: S.settings.drive es {grupo: [{id, on}]}. Lo de antes (una sola lista para todos, hasta
+ * la v2.254) vale para el vehículo de ahora: es el que tenía quien lo eligió.
+ */
+const savedFor = (saved, group) => Array.isArray(saved) ? saved : saved && typeof saved === 'object' ? saved[group] : null;
+
+/**
+ * Lista ({id, on} en orden) de un grupo a partir de lo guardado: quita lo que no existe, se repite o no aplica al
+ * grupo; detrás, los de serie del grupo que falten (encendidos: así una versión nueva no los esconde) y luego el resto.
+ */
+export function driveItems(saved, group = 'truck') {
+  const na = new Set(NA[group]), preset = DRIVE_PRESETS[group] || DRIVE_PRESETS.truck, out = [], seen = new Set();
+  const add = (id, on) => { if (DRIVE_IDS.includes(id) && !na.has(id) && !seen.has(id)) { seen.add(id); out.push({id, on}); } };
+  const mine = savedFor(saved, group);
+  for (const x of Array.isArray(mine) ? mine : []) if (x) add(x.id, x.on !== false);
+  for (const id of preset) add(id, true);
+  for (const id of DRIVE_IDS) add(id, false);
   return out;
+}
+/** Guarda la lista de un grupo sin tocar la de los demás (lo de antes, una sola lista, pasa a ser la de este grupo). */
+export const saveItems = (saved, group, list) => ({...(saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}), [group]: list});
+/** Vuelve a los de serie de un grupo (los demás no cambian); null si ya no queda nada guardado. */
+export function resetItems(saved, group) {
+  if (!saved || Array.isArray(saved) || typeof saved !== 'object') return null;
+  const {[group]: _, ...rest} = saved;
+  return Object.keys(rest).length ? rest : null;
 }
 /** Sube (d = -1) o baja (d = 1) un dato en la lista; devuelve la lista nueva (la de entrada no cambia). */
 export function moveItem(list, id, d) {

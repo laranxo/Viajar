@@ -5,7 +5,8 @@ import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {tripNow} from '../js/trip.js';
-import {DRIVE_ITEMS, driveItems, moveItem} from '../js/drive.js';
+import {DRIVE_IDS, DRIVE_PRESETS, BIG, driveGroup, driveItems, saveItems, resetItems, moveItem} from '../js/drive.js';
+import {VTYPES} from '../js/vehicles.js';
 import {lightPlan, placeNow} from '../js/driveui.js';
 import {SPEED, speedClass, speedLimits} from '../js/speedlimits.js';
 import {sunAt} from '../js/stages.js';
@@ -14,17 +15,46 @@ import {has} from '../js/i18n.js';
 setState(null);
 setBaseDB(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))));
 
-test('datos del modo conducción: de serie los recomendados; lo guardado se limpia y los nuevos se añaden al final', () => {
-  const def = driveItems(null);
-  assert.deepEqual(def.filter(x => x.on).map(x => x.id), ['next', 'mark', 'track', 'trip', 'light', 'fuel', 'border', 'climb', 'speed', 'limits', 'alerts', 'group', 'sos']);
-  assert.deepEqual(def.filter(x => !x.on).map(x => x.id), ['compass', 'roadbook', 'sleep', 'water', 'time', 'share']);
-  for (const id of Object.keys(DRIVE_ITEMS)) assert.ok(has(`drv.item.${id}`), `nombre de ${id}`);
+test('datos del modo conducción: de serie según el vehículo; lo guardado se limpia y los nuevos se añaden al final', () => {
+  const on = L => L.filter(x => x.on).map(x => x.id);
+  for (const id of DRIVE_IDS) assert.ok(has(`drv.item.${id}`), `nombre de ${id}`);
+  for (const [g, ids] of Object.entries(DRIVE_PRESETS)) {
+    assert.deepEqual(on(driveItems(null, g)), ids, `de serie de ${g}`);
+    assert.ok(ids.every(id => DRIVE_IDS.includes(id)), `${g}: solo datos que existen`);
+    assert.deepEqual(['next', 'mark', 'track', 'alerts', 'sos'].filter(id => !ids.includes(id)), [], `${g}: siempre parada, marcar, pista, avisos y SOS`);
+  }
+  assert.deepEqual(on(driveItems(null)), DRIVE_PRESETS.truck, 'sin grupo, el camión');
+  assert.equal(driveItems(null, 'truck').length, DRIVE_IDS.length, 'se ofrecen todos');
+  // grupo de cada tipo de vehículo: ninguno sin grupo propio
+  for (const type of Object.keys(VTYPES)) assert.ok(DRIVE_PRESETS[driveGroup(type)], type);
+  assert.equal(driveGroup('camper'), 'home');
+  assert.equal(driveGroup('raro'), 'truck');
+  // la bici: ni combustible ni límites, tampoco si estaban guardados
+  const bike = driveItems([{id: 'fuel', on: true}, {id: 'limits', on: true}], 'bike').map(x => x.id);
+  assert.ok(!bike.includes('fuel') && !bike.includes('limits'));
+  assert.equal(bike.length, DRIVE_IDS.length - 2);
+  // lo guardado: orden guardado, sin repetidos ni desconocidos; los de serie que falten, encendidos detrás
   const saved = [{id: 'sos', on: true}, {id: 'nada', on: true}, {id: 'next', on: false}, {id: 'sos', on: false}, null, 'x'];
-  const L = driveItems(saved);
-  assert.deepEqual(L.slice(0, 2), [{id: 'sos', on: true}, {id: 'next', on: false}], 'orden guardado, sin repetidos ni desconocidos');
-  assert.equal(L.length, Object.keys(DRIVE_ITEMS).length, 'los que faltan, al final');
-  assert.deepEqual(L.slice(2).map(x => x.id), Object.keys(DRIVE_ITEMS).filter(id => !['sos', 'next'].includes(id)));
-  assert.deepEqual(driveItems({no: 'lista'}), def);
+  const L = driveItems({car: saved}, 'car');
+  assert.deepEqual(L.slice(0, 2), [{id: 'sos', on: true}, {id: 'next', on: false}]);
+  assert.equal(L.length, DRIVE_IDS.length);
+  assert.deepEqual(on(L), ['sos', ...DRIVE_PRESETS.car.filter(id => !['sos', 'next'].includes(id))], 'nuevos de serie, encendidos');
+  assert.deepEqual(driveItems({car: saved}, 'moto'), driveItems(null, 'moto'), 'lo de un grupo no cambia otro');
+  assert.deepEqual(driveItems(saved, 'moto').slice(0, 2), L.slice(0, 2), 'la lista de antes vale para el vehículo de ahora');
+  assert.deepEqual(driveItems({no: 'lista'}, 'car'), driveItems(null, 'car'));
+  assert.deepEqual(driveItems('x', 'car'), driveItems(null, 'car'));
+});
+
+test('guardar y volver a los de serie: solo el grupo del vehículo de ahora', () => {
+  const a = [{id: 'sos', on: true}], b = [{id: 'next', on: true}];
+  assert.deepEqual(saveItems(null, 'car', a), {car: a});
+  assert.deepEqual(saveItems({moto: b}, 'car', a), {moto: b, car: a});
+  assert.deepEqual(saveItems(b, 'car', a), {car: a}, 'la lista de antes pasa a ser la del grupo');
+  assert.deepEqual(resetItems({moto: b, car: a}, 'car'), {moto: b});
+  assert.equal(resetItems({car: a}, 'car'), null);
+  assert.equal(resetItems(b, 'car'), null);
+  assert.equal(resetItems(null, 'car'), null);
+  assert.ok(BIG.has('moto') && !BIG.has('truck'), 'fichas grandes solo en moto');
 });
 
 test('subir y bajar un dato: no se sale de la lista ni cambia la de entrada', () => {
@@ -32,7 +62,7 @@ test('subir y bajar un dato: no se sale de la lista ni cambia la de entrada', ()
   assert.deepEqual(up.slice(0, 2).map(x => x.id), ['mark', 'next']);
   assert.equal(L[0].id, 'next', 'la de entrada no cambia');
   assert.deepEqual(moveItem(L, 'next', -1).map(x => x.id), L.map(x => x.id), 'el primero no sube');
-  assert.deepEqual(moveItem(L, 'share', 1).map(x => x.id), L.map(x => x.id), 'el último no baja');
+  assert.deepEqual(moveItem(L, L.at(-1).id, 1).map(x => x.id), L.map(x => x.id), 'el último no baja');
   assert.deepEqual(moveItem(L, 'nada', 1).map(x => x.id), L.map(x => x.id));
 });
 

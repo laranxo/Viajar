@@ -45,7 +45,7 @@ function normalize(s) {
   repair(st.settings, SETTINGS, DS);
   for (const h of Object.keys(DS.hyp)) { st.settings.hyp[h] = {...DS.hyp[h], ...st.settings.hyp[h]}; repair(st.settings.hyp[h], HYP, DS.hyp[h]); }
   // pantallas y bloques ocultos (js/menu.js): listas de nombres; lo que no lo sea, todo a la vista
-  if (!Array.isArray(st.settings.drive)) st.settings.drive = null; // datos del modo conducción: drive.js driveItems() los limpia al leer
+  if (!st.settings.drive || typeof st.settings.drive !== 'object') st.settings.drive = null; // datos de Navegar por grupo de vehículo: drive.js los limpia al leer
   for (const k of ['hiddenTabs', 'hiddenBlocks']) st.settings[k] = Array.isArray(st.settings[k]) ? st.settings[k].filter(x => typeof x === 'string') : [];
   // sin vehículos (primera vez): el Xeito como ejemplo, marcado para avisar de que no es el suyo
   const list = st.vehicles?.length ? st.vehicles : [{...defaultVehicle(), example: true}];

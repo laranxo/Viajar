@@ -119,7 +119,8 @@ export function view() {
   ${limitsView(R)}
   ${stagesView(R)}
   <h2>${t('ruta.days')} ${hq('ruta.dias')}</h2>
-  <div class="row">${R.visited.map(c => html`<div><label for="d_${c}">${cname(c)}</label><input type="number" id="d_${c}" data-c="${c}" data-ch="days" value="${sc.days[c] || 0}"></div>`)}</div>
+  <div class="row">${R.visited.map(c => html`<div><label for="d_${c}">${cname(c)}</label>
+    <input type="number" inputmode="numeric" min="0" id="d_${c}" data-c="${c}" data-ch="days" value="${sc.days[c] || 0}"></div>`)}</div>
   ${askForum('planificar', t('ruta.ask'))}`;
 }
 
