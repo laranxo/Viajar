@@ -1,0 +1,534 @@
+// Pruebas de pantalla: En ruta, modo conducción, Mapa y Navegar (seguir GPX, parcial, puntos, roadbook, potencia) y modo guantes.
+// Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
+import {HF0, URL0, assert, browser, go, jpeg, ok, page, readFile} from './comun.mjs';
+
+/** Corre las pruebas del grupo en la página común. */
+export default async () => {
+  await ok('En ruta: avanzar de parada y aviso de gasóleo', async () => {
+    await go('enruta');
+    await page.click('[data-act=tripMove][data-d="1"]'); await page.waitForTimeout(300);
+    assert.equal(await page.inputValue('#tr_i'), '1');
+    assert.match(await page.textContent('main'), /Próxima gasolinera segura|No hay más gasolineras/);
+  });
+
+  await ok('¿Listo para desconectar?: lista que se comprueba sola, descargar lo que falta y copia', async () => {
+    await go('enruta');
+    await page.waitForFunction(() => document.querySelector('#ready li'), null, {timeout: 10000});
+    const txt = await page.textContent('#ready');
+    assert.match(txt, /copia de seguridad/i);
+    assert.match(txt, /tiempo/i);
+    assert.ok(await page.isVisible('#ready [data-act=readyGet]'), 'botón «Descargar lo que falta»'); // i18n: no
+    assert.equal(await page.getAttribute('#ready a.btn', 'href'), '#ajustes');
+    // con la copia y el tiempo al día, sus casillas pasan a ✅ al repintar
+    await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.live.backup = {date: new Date().toISOString().slice(0, 10)}; M.S.live.meteo = {at: new Date().toISOString(), points: [{}]}; });
+    await go('panel'); await go('enruta');
+    await page.waitForFunction(() => /✅ [^\n]*(Copia de seguridad del)/.test(document.querySelector('#ready')?.textContent || ''), null, {timeout: 10000});
+    assert.ok(!(await page.isVisible('#ready a.btn')), 'sin botón de copia con la copia al día'); // i18n: no
+  });
+
+  await ok('modo conducción: En ruta en grande, pantalla encendida, avanza de tramo y sale con ✕, Esc o al cambiar de pantalla (D-15)', async () => {
+    await go('enruta');
+    // después de ir a la pantalla: en WebKit, ir a otro # puede recargar la página y perder lo preparado
+    await page.evaluate(() => { globalThis.__wake = []; Object.defineProperty(navigator, 'wakeLock', {configurable: true, value: {request: async type => { const l = {type, released: false, release: async () => { l.released = true; globalThis.__wake.push('suelta'); }}; globalThis.__wake.push(type); return l; }}}); }); // i18n: no
+    await page.click('[data-act=driveOn]');
+    await page.waitForSelector('.drive');
+    assert.equal(new URL(page.url()).hash, '#mapa', 'se abre en Mapa › Navegar');
+    assert.ok(await page.locator('.navi #lmap').isVisible(), 'con el mapa encima');
+    const box = await page.evaluate(() => { const r = document.querySelector('.navi').getBoundingClientRect(); return {w: r.width, h: r.height, vw: innerWidth, vh: innerHeight}; });
+    assert.ok(box.w >= box.vw - 1 && box.h >= box.vh - 1, `ocupa toda la pantalla ${JSON.stringify(box)}`); // i18n: no
+    const txt = (await page.textContent('.drive')).replace(/\s+/g, ' ');
+    assert.match(txt, /Siguiente parada/); assert.match(txt, /Autonomía/); assert.match(txt, /Gasolinera/); // i18n: no
+    // más mapa: casi dos tercios de la pantalla; encima, una línea corta (con ? a la ayuda) y los botones de icono
+    const share = await page.evaluate(() => document.querySelector('.navmap').getBoundingClientRect().height / innerHeight);
+    assert.ok(share > 0.6, `el mapa ocupa ${share}`); // i18n: no
+    assert.match(await page.textContent('.navmap .drive-top .chip'), /Pantalla apagada = sin GPS/); // i18n: no
+    assert.ok(await page.$('.navmap .drive-top .chip .hq') && await page.$('.navmap [data-act=driveOff][aria-label]'), 'con ? y ✕');
+    // el aviso entero, la primera vez
+    await page.waitForFunction(() => /Con la pantalla apagada o en otra app, el GPS se para\. Actualmente, se está trabajando en ello/.test(document.querySelector('#toast')?.textContent || ''));
+    // los datos recomendados, de serie: llegada y luz, litros, frontera, puerto, velocidad, límites y emergencias
+    assert.match(txt, /Llegada/); assert.match(txt, /Luz|De noche/); assert.match(txt, /Litros/); assert.match(txt, /Repostar antes/); // i18n: no
+    assert.match(txt, /Frontera/); assert.match(txt, /Velocidad/); assert.match(txt, /Límites en /); // i18n: no
+    // tablero (aprovechar el espacio): la siguiente parada y Marcar/Grabar, encima del mapa; los datos, 3 fichas por fila
+    const lay = await page.evaluate(() => { const m = document.querySelector('.navmap').getBoundingClientRect(), r = s => document.querySelector(s)?.getBoundingClientRect();
+      const inMap = b => !!b && b.top >= m.top && b.bottom <= m.bottom && b.left >= m.left && b.right <= m.right + 1;
+      const tiles = [...document.querySelectorAll('.drive .drive-kpis>div')].map(d => d.getBoundingClientRect()).filter(b => b.width);
+      const row = Math.max(...tiles.map(t => tiles.filter(b => Math.abs(b.top - t.top) < 2).length)); // la fila más llena
+      return {cols: getComputedStyle(document.querySelector('.navi .drive')).gridTemplateColumns.split(' ').length, next: inMap(r('.drive-next')), mark: inMap(r('.drive-mark')), row, oneLine: [...document.querySelectorAll('.drive .drive-kpis>div>small')].every(s => s.getBoundingClientRect().height < 20),
+        why: tiles.map(b => `${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.width)}`).join(' ')}; });
+    const why = lay.why; delete lay.why;
+    assert.deepEqual(lay, {cols: 3, next: true, mark: true, row: 3, oneLine: true}, `tablero: ${why}`); // i18n: no
+    assert.match(await page.getAttribute('.drive a.sos', 'href'), /^tel:\d{2,4}$/, 'botón de emergencias del país'); // i18n: no
+    assert.equal(await page.$('[data-act=driveShare]'), null, 'enviar posición: opcional, apagado de serie'); // i18n: no
+    assert.deepEqual(await page.evaluate(() => globalThis.__wake), ['screen']);
+    assert.ok(await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.drive b')).fontSize) >= 24), 'letra grande (más pequeña que sin mapa, para dejar sitio al mapa)'); // i18n: no
+    // avanzar de tramo sin salir del modo
+    const next = await page.textContent('.drive-next b');
+    await page.click('.drive-btns [data-act=tripMove][data-d="1"]');
+    await page.waitForFunction(n => document.querySelector('.drive-next b')?.textContent !== n, next);
+    await page.click('.drive-btns [data-act=tripMove][data-d="-1"]');
+    await page.waitForFunction(n => document.querySelector('.drive-next b')?.textContent === n, next);
+    await page.click('[data-act=driveOff]');
+    await page.waitForSelector('.drive', {state: 'detached'});
+    assert.deepEqual(await page.evaluate(() => globalThis.__wake), ['screen', 'suelta'], 'suelta la pantalla al salir'); // i18n: no
+    assert.ok(await page.isVisible('.mapmodes'), 'vuelve al Mapa en Planificar'); // i18n: no
+    // «Sin mapa»: solo los datos, a toda la pantalla; se recuerda
+    await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.drive');
+    await page.click('[data-act=driveMap]'); await page.waitForFunction(() => !document.querySelector('.navi') && document.querySelector('.drive'));
+    const big = await page.evaluate(() => { const r = document.querySelector('.drive').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; });
+    assert.ok(big, 'sin mapa, ocupa toda la pantalla');
+    // sin mapa, la misma barra corta de arriba y 2 fichas por fila
+    assert.ok(await page.$('.drive > .drive-top .chip .hq') && await page.$('.drive > .drive-top [data-act=driveOff][aria-label]'), 'barra corta sin mapa');
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.drive')).gridTemplateColumns.split(' ').length), 2, 'sin mapa, 2 columnas'); // i18n: no
+    await page.click('[data-act=driveMap]'); await page.waitForSelector('.navi #lmap');
+    await page.click('[data-act=driveOff]'); await page.waitForSelector('.drive', {state: 'detached'});
+    // Esc y cambiar de pantalla también lo cierran
+    await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    await page.keyboard.press('Escape'); await page.waitForSelector('.drive', {state: 'detached'});
+    await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    await go('panel');
+    assert.equal(await page.evaluate(() => document.documentElement.classList.contains('drive-on')), false);
+    await go('enruta');
+    assert.equal(await page.$('.drive'), null, 'al volver, En ruta normal'); // i18n: no
+    // sin Wake Lock (navegador antiguo) avisa y funciona igual
+    await page.evaluate(() => Object.defineProperty(navigator, 'wakeLock', {configurable: true, value: undefined}));
+    await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    assert.match(await page.textContent('.drive-top .chip.warn'), /La pantalla se apaga: sin GPS/); // i18n: no
+    await page.click('[data-act=driveOff]'); await page.waitForSelector('.drive', {state: 'detached'});
+  });
+
+  await ok('un solo Mapa: pestañas de la hoja, pistas importadas (color, ocultar, invertir) y Navegar con tu posición que sigue el GPS', async () => {
+    await go('mapa');
+    // créditos del mapa: la misma línea corta que en Navegar (sin «Leaflet», letra pequeña)
+    await page.waitForSelector('.leaflet-control-attribution');
+    const attr = await page.$eval('.leaflet-control-attribution', e => ({txt: e.textContent, px: parseFloat(getComputedStyle(e).fontSize)}));
+    assert.ok(!/Leaflet/.test(attr.txt) && attr.px <= 10, `créditos cortos en Planificar: ${attr.txt} ${attr.px}px`); // i18n: no
+    // un botón secundario sobre el fondo de la página se ve como botón (blanco con sombra), igual que dentro de una tarjeta
+    if (!await page.evaluate(() => document.documentElement.dataset.modo === 'oscuro')) {
+      await go('escenarios');
+      const sh = await page.$eval('[data-act=scnNew]', e => getComputedStyle(e).boxShadow);
+      assert.notEqual(sh, 'none', 'botón visible sobre el fondo'); // i18n: no
+      await go('mapa'); await page.waitForSelector('.leaflet-control-attribution');
+    }
+    // GPS de pega: una lectura en marcha (rumbo 120°) y luego otra más al sur
+    await page.evaluate(() => { Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+      watchPosition: ok => { const P = (lat, t) => setTimeout(() => ok({timestamp: Date.now(), coords: {latitude: lat, longitude: -5, speed: 20, heading: 120, altitude: 400, accuracy: 5}}), t);
+        P(34.03, 50); P(33.9, 600); return 3; },
+      clearWatch: () => {}, getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+    const gpx = '<?xml version="1.0"?><gpx version="1.1"><trk><name>Pista</name><trkseg><trkpt lat="34" lon="-5"/><trkpt lat="34.1" lon="-5.1"/><trkpt lat="34.2" lon="-5.3"/></trkseg></trk></gpx>'; // i18n: no
+    await page.setInputFiles('#gpxIn', {name: 'pista.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(gpx)});
+    await page.waitForSelector('.tracks .trk');
+    const color = await page.evaluate(async () => (await import('./js/model.js')).S.layers.at(-1).color);
+    assert.match(color, /^#[0-9a-f]{6}$/, 'cada pista con su color');
+    await page.click('.tracks .trk:last-child [data-act=layerFlip]');
+    const first = await page.evaluate(async () => (await import('./js/model.js')).S.layers.at(-1).lines[0][0]);
+    assert.deepEqual(first, [-5.3, 34.2], 'invertida: empieza por el final');
+    await page.click('.tracks .trk:last-child [data-act=layerHide]');
+    await page.waitForSelector('.tracks .trk.off');
+    assert.match(await page.textContent('.tracks .trk:last-child'), /oculta/);
+    // a pantalla completa: las tres pestañas; «Mapas y pistas» tiene las mismas pistas
+    await page.click('.mapfull-btn'); await page.waitForSelector('.mapfull .sheet-tabs');
+    assert.deepEqual((await page.locator('.mapfull [data-act=mapTab]').allTextContents()).map(x => x.replace(/ \(\d+\)/, '')), ['Ruta', 'Sitios', 'Mapas y pistas']);
+    await page.click('.mapfull [data-act=mapTab][data-k=maps]');
+    await page.waitForSelector('.mapfull .sheet-body .tracks .trk.off');
+    await page.click('.mapfull [data-act=mapTab][data-k=sites]');
+    assert.ok(await page.locator('.mapfull .sheet-body').isVisible(), 'pestaña Sitios');
+    // Navegar desde los modos: mapa con tu posición (flecha que gira con el rumbo) y los datos debajo
+    await page.evaluate(() => window.L.Map.addInitHook(function () { window.__nmap = this; })); // para leer el centro del mapa
+    await page.click('.mapfull .mapmodes [data-act=driveOn]');
+    await page.waitForSelector('.navi .me .dir');
+    assert.match(await page.getAttribute('.navi .me i', 'style'), /rotate\(120deg\)/);
+    assert.ok(await page.locator('.navi .drive .drive-next').isVisible());
+    // sigue tu posición: el mapa se centra en la lectura nueva
+    await page.waitForFunction(() => Math.abs(window.__nmap.getCenter().lat - 33.9) < 0.01, null, {timeout: 5000});
+    // un repintado en Navegar (avisos nuevos, otro tramo) no rehace el mapa: el mismo, con tu posición
+    const before = await page.evaluate(async () => { const m = window.__nmap; await (await import('./js/events.js')).commit(); await new Promise(r => setTimeout(r, 800)); return m === window.__nmap; });
+    assert.ok(before && await page.locator('.navi #lmap .me').count() === 1, 'el mismo mapa tras repintar'); // i18n: no
+    await page.click('[data-act=driveOff]'); await page.waitForSelector('.mapfull .mapmodes');
+    await page.mouse.move(200, 600); // el ratón sobre el ✕ (arriba a la derecha) abriría el control de capas, que tapa ⛶
+    await page.click('.mapfull-btn');
+    await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.layers.pop(); await M.save(); });
+    // en horizontal (móvil en el soporte), el mapa a la izquierda y los datos a la derecha; el botón de En ruta va desde el arranque
+    const ctx = await browser.newContext({viewport: {width: 915, height: 412}, serviceWorkers: 'block', locale: 'es-ES'}), p = await ctx.newPage();
+    try {
+      await p.goto(URL0 + '#enruta'); await p.click('[data-act=driveOn]'); await p.waitForSelector('.navi .drive');
+      const [m, d] = await p.evaluate(() => ['.navmap', '.navi .drive'].map(q => document.querySelector(q).getBoundingClientRect().toJSON()));
+      assert.ok(m.right <= d.left + 1 && m.height > 380, `mapa a la izquierda ${JSON.stringify([m, d])}`); // i18n: no
+    } finally { await ctx.close(); }
+  });
+
+  await ok('seguir una pista GPX en Navegar: km que quedan, siguiente punto, aviso al acercarte, fuera de pista y al revés', async () => {
+    await go('mapa');
+    // GPS de pega que da la lectura cuando la prueba quiere (window.__fixAt)
+    await page.evaluate(() => { Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+      watchPosition: ok => { window.__fixAt = (lat, lon, heading) => ok({timestamp: Date.now(), coords: {latitude: lat, longitude: lon, speed: 15, heading, altitude: 600, accuracy: 5}}); return 5; },
+      clearWatch: () => {}, getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+    const gpx = '<?xml version="1.0"?><gpx version="1.1"><wpt lat="40.0005" lon="-3.9"><name>Mitad</name></wpt><trk><trkseg>' + // i18n: no
+      Array.from({length: 21}, (_, i) => `<trkpt lat="40" lon="${(-4 + i * 0.01).toFixed(2)}"/>`).join('') + '</trkseg></trk></gpx>';
+    await page.setInputFiles('#gpxIn', {name: 'seguir.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(gpx)});
+    await page.waitForSelector('.tracks .trk');
+    const n = await page.evaluate(async () => (await import('./js/model.js')).S.layers.at(-1).lines[0].length);
+    assert.equal(n, 2, 'la recta se guarda con sus dos extremos');
+    await page.click('.tracks .trk:last-child [data-act=layerFollow]');
+    await page.waitForSelector('.tracks .trk:last-child [data-act=layerFollow][aria-pressed=true]');
+    await page.click('.mapmodes [data-act=driveOn]');
+    await page.waitForSelector('.navi #drv-trk');
+    await page.waitForFunction(() => window.__fixAt);
+    const trk = () => page.textContent('#drv-trk');
+    await page.evaluate(() => window.__fixAt(40, -3.95, 90));
+    await page.waitForFunction(() => /Quedan en la pista/.test(document.getElementById('drv-trk').textContent) && /13 km/.test(document.getElementById('drv-trk').textContent));
+    assert.match(await trk(), /Mitad.*4,3 km/s);
+    await page.evaluate(() => window.__fixAt(40, -3.905, 90)); // a 400 m del punto: avisa
+    await page.waitForFunction(() => /Mitad a 0,4 km/.test(document.querySelector('#toast')?.textContent || ''));
+    await page.evaluate(() => window.__fixAt(40.004, -3.9, 90)); // 450 m al norte: fuera de pista
+    await page.waitForFunction(() => /Fuera de la pista: a 4\d\d m/.test(document.getElementById('drv-trk').textContent));
+    await page.evaluate(() => window.__fixAt(40, -3.88, 270)); // de vuelta en la pista, pero hacia el oeste
+    await page.waitForFunction(() => /al revés/.test(document.getElementById('drv-trk').textContent) && !/Fuera/.test(document.getElementById('drv-trk').textContent));
+    await page.click('[data-act=driveOff]'); await page.waitForSelector('.navi', {state: 'detached'});
+    await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.layers.pop(); await M.save(); delete window.__fixAt; });
+    // en Ajustes › Modo conducción: a cuántos metros avisa (lo de fuera de los límites se ajusta al borde) y el pitido
+    await go('ajustes'); await page.fill('[data-ch=folSet][data-k=folOff]', '5000'); await page.dispatchEvent('[data-ch=folSet][data-k=folOff]', 'change');
+    await page.uncheck('[data-ch=folSound]');
+    // la distancia con decimales admite la coma, como todos los campos de números de la app
+    await page.fill('[data-ch=folSet][data-k=folNear]', '0,5'); await page.dispatchEvent('[data-ch=folSet][data-k=folNear]', 'change');
+    const set = await page.evaluate(async () => { const s = (await import('./js/model.js')).S.settings; return [s.folOff, s.folSound, s.folNear]; });
+    assert.deepEqual(set, [2000, false, 0.5]);
+    await page.evaluate(async () => { const M = await import('./js/model.js'); delete M.S.settings.folOff; delete M.S.settings.folSound; delete M.S.settings.folNear; await M.save(); });
+  });
+
+  await ok('Navegar abre rápido aunque Hugging Face tarde: el índice de mapas no se espera cada vez', async () => {
+    // un servidor de mapas que no contesta en 4 s (mala cobertura en ruta)
+    await page.route(HF0 + 'lento/**', r => setTimeout(() => r.abort().catch(() => {}), 4000));
+    await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url; S.settings.reliefUrl = url; }, HF0 + 'lento');
+    await go('mapa');
+    const open = async () => {
+      const t0 = Date.now(); await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.navi .leaflet-container'); const ms = Date.now() - t0;
+      await page.click('[data-act=driveOff]'); await page.waitForSelector('.navi', {state: 'detached'}); return ms;
+    };
+    const first = await open(), again = await open();
+    assert.ok(first < 3000, `la primera vez espera poco: ${first} ms`); // i18n: no
+    assert.ok(again < 1200, `las siguientes, sin esperar: ${again} ms`); // i18n: no
+    await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.mapsUrl = ''; S.settings.reliefUrl = ''; await save(); });
+    await page.unroute(HF0 + 'lento/**');
+  });
+
+  await ok('modo conducción a medida: en Ajustes se eligen los datos y su orden; ⚙ lleva allí; el GPS pinta la velocidad', async () => {
+    await go('enruta');
+    // GPS de pega: una lectura a 72 km/h rumbo este a 650 m
+    await page.evaluate(() => { globalThis.__gps = 0; Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+      watchPosition: ok => { globalThis.__gps++; setTimeout(() => ok({timestamp: Date.now(), coords: {latitude: 40.4, longitude: -3.7, speed: 20, heading: 90, altitude: 650, accuracy: 5}}), 50); return 7; },
+      clearWatch: () => { globalThis.__gps = -1; }, getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+    await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    await page.waitForFunction(() => /72/.test(document.getElementById('drv-spd')?.textContent || ''));
+    assert.match(await page.textContent('#drv-gps'), /650/);
+    await page.click('.drive-top [data-act=driveSet]');
+    await page.waitForSelector('#conduccion');
+    assert.equal(await page.evaluate(() => document.documentElement.classList.contains('drive-on')), false, 'al ir a Ajustes sale del modo');
+    assert.equal(await page.evaluate(() => globalThis.__gps), -1, 'y deja de escuchar el GPS'); // i18n: no
+    // quita la velocidad, enciende «Enviar mi posición» y sube emergencias al principio
+    await page.uncheck('[data-ch=driveItem][data-id=speed]');
+    await page.check('[data-ch=driveItem][data-id=share]');
+    const sosAt = await page.evaluate(() => [...document.querySelectorAll('.drive-set li')].findIndex(li => li.querySelector('[data-id=sos]')));
+    assert.ok(sosAt > 0, 'emergencias, abajo de serie');
+    for (let k = sosAt; k > 0; k--) { // repinta tras cada clic: se espera a que suba antes del siguiente
+      await page.click('[data-act=driveMove][data-id=sos][data-d="-1"]');
+      await page.waitForFunction(n => [...document.querySelectorAll('.drive-set li')].findIndex(li => li.querySelector('[data-id=sos]')) === n, k - 1);
+    }
+    assert.ok(await page.isDisabled('[data-act=driveMove][data-id=sos][data-d="-1"]'), 'ya es el primero');
+    await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    assert.equal(await page.$('#drv-spd'), null, 'sin velocidad');
+    assert.ok(await page.$('.drive [data-act=driveShare]'), 'con «Enviar mi posición»'); // i18n: no
+    assert.ok(await page.evaluate(() => document.querySelector('.drive > :not(.drive-top)').classList.contains('drive-sos')), 'emergencias, lo primero');
+    await page.click('[data-act=driveOff]');
+    await go('ajustes'); await page.click('[data-act=driveReset]');
+    await page.waitForFunction(() => document.querySelector('[data-ch=driveItem][data-id=speed]')?.checked);
+  });
+
+  await ok('Navegar según el vehículo: la moto trae sus datos y fichas grandes; lo que se cambia en una no toca el camión', async () => {
+    const setType = type => page.evaluate(async x => { const {S, save} = await import('./js/model.js'); const {render} = await import('./js/events.js'); S.vehicle.type = x; await save(); render(); }, type);
+    const shown = () => page.evaluate(async () => (await import('./js/driveui.js')).shownItems());
+    const truck = await shown();
+    assert.ok(truck.includes('climb') && truck.includes('trip'), 'camión: pendientes y parcial');
+    await setType('moto');
+    try {
+      const moto = await shown();
+      assert.ok(!moto.includes('border') && !moto.includes('climb') && moto.includes('fuel'), 'moto: pocos datos');
+      await go('ajustes');
+      assert.match(await page.textContent('#conduccion + .card'), /Moto/);
+      await page.check('[data-ch=driveItem][data-id=time]');
+      await page.waitForFunction(async () => (await import('./js/driveui.js')).shownItems().includes('time'));
+      await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+      assert.ok(await page.evaluate(() => document.querySelector('section.drive').classList.contains('big')), 'fichas grandes');
+      await page.click('[data-act=driveOff]');
+      await setType('bici');
+      const bici = await page.evaluate(async () => { const {S} = await import('./js/model.js'); const {driveItems, driveGroup} = await import('./js/drive.js'); return driveItems(S.settings.drive, driveGroup(S.vehicle.type)).map(x => x.id); });
+      assert.ok(!bici.includes('fuel') && !bici.includes('limits'), 'bici: sin combustible ni límites');
+    } finally { await setType('camion'); }
+    assert.deepEqual(await shown(), truck, 'el camión no cambia');
+    await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.drive = null; await save(); });
+  });
+
+  await ok('parcial, crono y brújula: el GPS suma km, − y + corrigen, 0 lo pone a cero; la brújula apunta a la siguiente parada', async () => {
+    await go('enruta');
+    // GPS de pega que avanza 25 m al norte por lectura (cada 200 ms): 450 km/h sería un salto, así que la hora va de 2 en 2 s
+    await page.evaluate(() => { globalThis.__odo = 0; Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+      watchPosition: ok => { const t0 = Date.now(); globalThis.__odoT = setInterval(() => { const k = globalThis.__odo++;
+        ok({timestamp: t0 + k * 2000, coords: {latitude: 40.4 + k * 25 / 111195, longitude: -3.7, speed: 12.5, heading: 0, altitude: 650, accuracy: 5}}); }, 200); return 8; },
+      clearWatch: () => clearInterval(globalThis.__odoT), getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+    await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.odo = null; await save(); });
+    await go('ajustes'); await page.check('[data-ch=driveItem][data-id=compass]');
+    await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('#drv-odo');
+    const km = async () => +((await page.textContent('#drv-odo')).replace(',', '.').match(/[\d.]+/)[0]);
+    await page.waitForFunction(() => parseFloat((document.getElementById('drv-odo')?.textContent || '0').replace(',', '.')) >= 0.1);
+    assert.ok(await km() < 1, 'suma metros, no saltos');
+    await page.evaluate(() => clearInterval(globalThis.__odoT)); // parado
+    const k0 = await km();
+    await page.click('[data-act=odoAdj][data-d="1"]');
+    await page.waitForFunction(v => Math.abs(parseFloat(document.getElementById('drv-odo').textContent.replace(',', '.')) - v) < 0.001, k0 + 0.1);
+    await page.click('[data-act=odoAdj][data-d="-1"]'); await page.click('[data-act=odoAdj][data-d="-1"]');
+    await page.waitForFunction(v => Math.abs(parseFloat(document.getElementById('drv-odo').textContent.replace(',', '.')) - v) < 0.001, Math.max(0, k0 - 0.1));
+    await page.click('[data-act=odoZero]');
+    await page.waitForFunction(() => /^0([,.]00)? km/.test(document.getElementById('drv-odo').textContent));
+    // crono
+    assert.equal(await page.textContent('#drv-chr'), '0:00');
+    await page.click('[data-act=chrGo]');
+    await page.waitForFunction(() => document.getElementById('drv-chr').textContent >= '0:02', null, {timeout: 6000});
+    await page.click('[data-act=chrGo]');
+    const c = await page.textContent('#drv-chr'); await page.waitForTimeout(1200);
+    assert.equal(await page.textContent('#drv-chr'), c, 'parado no avanza');
+    await page.click('[data-act=chrZero]'); await page.waitForFunction(() => document.getElementById('drv-chr').textContent === '0:00');
+    // brújula: rumbo norte y hacia la siguiente parada, con km
+    assert.match(await page.textContent('#drv-cmp'), /Rumbo/);
+    assert.match(await page.textContent('#drv-cmp'), /Hacia .+\d+ km/);
+    // se queda al volver (en este móvil)
+    await page.click('[data-act=odoAdj][data-d="1"]');
+    await page.click('[data-act=driveOff]'); await page.waitForTimeout(300);
+    await page.reload(); await page.waitForSelector('#main');
+    assert.ok(await page.evaluate(async () => { const {S} = await import('./js/model.js'); return S.settings.odo.km >= 0.1; }), 'guardado al salir');
+    await go('ajustes'); await page.click('[data-act=driveReset]');
+    await page.waitForFunction(() => !document.querySelector('[data-ch=driveItem][data-id=compass]')?.checked);
+  });
+
+  await ok('marcar un punto (icono y foto) y grabar el recorrido en Navegar: quedan en Mapas y pistas, con su GPX y la hora', async () => { let S = 0; try {
+    await go('enruta');
+    // GPS de pega que avanza 25 m al norte por lectura (cada 200 ms, la hora de 2 en 2 s)
+    await page.evaluate(() => { globalThis.__rec = 0; Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+      watchPosition: ok => { const t0 = Date.now(); clearInterval(globalThis.__recT); globalThis.__recT = setInterval(() => { const k = globalThis.__rec++;
+        ok({timestamp: t0 + k * 2000, coords: {latitude: 40.4 + k * 25 / 111195, longitude: -3.7, speed: 12.5, heading: 0, altitude: 650, accuracy: 5}}); }, 200); return 9; },
+      clearWatch: () => clearInterval(globalThis.__recT), getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+    const layers = () => page.evaluate(async () => structuredClone((await import('./js/model.js')).S.layers));
+    const before = (await layers()).length;
+    S = 1; await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive [data-act=markHere]');
+    S = 2; await page.waitForFunction(() => globalThis.__rec > 1);
+    S = 3; await page.click('[data-act=markHere]');
+    S = 4; await page.waitForSelector('.mark-edit');
+    assert.match(await page.textContent('#toast'), /Punto guardado en «📍 Puntos marcados»/);
+    S = 5; await page.click('.mark-edit [data-act=markIcon][data-i="⛺"]');
+    S = 6; await page.waitForSelector('.mark-edit [data-i="⛺"][aria-pressed=true]');
+    S = 7; await page.waitForFunction(() => [...document.querySelectorAll('.navi .mark-ic')].some(x => x.textContent === '⛺'), null, {timeout: 8000}); // en el mapa de Navegar al momento
+    const png = Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = c.height = 8;
+      const u = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer()); let x = ''; u.forEach(b => { x += String.fromCharCode(b); }); return btoa(x); }), 'base64');
+    S = 8; await page.setInputFiles('#mk_photo', {name: 'sitio.png', mimeType: 'image/png', buffer: png});
+    S = 9; await page.waitForFunction(async () => (await import('./js/model.js')).S.layers.find(l => l.marks)?.pts[0]?.photo?.startsWith('pto_'));
+    let L = (await layers()).find(l => l.marks);
+    assert.match(L.pts[0].name, /^⛺ /); assert.equal(L.pts[0].icon, '⛺');
+    S = 10; await page.click('[data-act=markDone]'); await page.waitForSelector('.mark-edit', {state: 'detached'});
+    // grabar
+    S = 11; await page.click('[data-act=recToggle]'); await page.waitForSelector('#drv-rec');
+    S = 12; await page.waitForFunction(() => parseFloat((document.getElementById('drv-rec')?.textContent || '').split('·')[1]?.replace(',', '.') || '0') >= 0.2);
+    S = 13; await page.click('[data-act=markHere]'); // grabando, el punto va a la grabación
+    S = 14; await page.waitForSelector('.mark-edit');
+    S = 15; await page.click('[data-act=recToggle]'); await page.waitForSelector('#drv-rec', {state: 'detached'});
+    assert.match(await page.textContent('#toast'), /guardado \(\d+[,.]\d km\)/);
+    const R = (await layers()).find(l => l.name.startsWith('⏺'));
+    assert.ok(R && !R.recOn && R.lines[0].length > 3 && R.pts.length === 1, 'pista con su línea y su punto');
+    assert.ok(R.lines[0].every(p => p.length === 3), 'cada punto con su hora');
+    assert.equal((await layers()).length, before + 2);
+    S = 16; await page.click('[data-act=driveOff]');
+    // en Mapa › Mapas y pistas, con ⬇ GPX
+    S = 17; await go('mapa'); await page.waitForSelector('.tracks .trk');
+    assert.match(await page.textContent('.tracks'), /Puntos marcados/);
+    const i = (await layers()).findIndex(l => l.name.startsWith('⏺'));
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click(`.tracks [data-act=layerGpx][data-i="${i}"]`)]);
+    const txt = await readFile(await dl.path(), 'utf8');
+    assert.match(txt, /<time>20\d\d-\d\d-\d\dT[\d:]+Z<\/time>/); assert.match(txt, /<wpt /);
+    // el punto con su foto en el mapa y quitarlo borra la foto
+    S = 18; await page.waitForSelector('.leaflet-container .mark-ic');
+    S = 19; await page.locator('.leaflet-container .mark-ic', {hasText: '⛺'}).dispatchEvent('click'); // sin depender de qué icono queda encima
+    await page.waitForSelector('.leaflet-popup img.mark-ph');
+    S = 20; await page.waitForFunction(() => document.querySelector('.leaflet-popup img.mark-ph')?.src.startsWith('blob:'));
+    const ph = L.pts[0].photo;
+    S = 21; page.once('dialog', d => d.accept()); await page.click('.leaflet-popup [data-act=markDel]');
+    S = 22; await page.waitForFunction(async () => !(await import('./js/model.js')).S.layers.find(l => l.marks)?.pts.length);
+    assert.equal(await page.evaluate(async id => (await import('./js/photos.js')).getPhoto(id), ph), null, 'la foto se borra con el punto');
+    // dejarlo como estaba
+    await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); await save(); }, before);
+  } catch (e) { e.message = `paso ${S}: ${e.message}`; throw e; } }); // i18n: no
+
+  await ok('avisos del grupo: crear y mandar uno, recibirlo por enlace o pegado, verlo en el mapa y en Navegar, que lo dice por voz', async () => { let S = 0; try {
+    // GPS de pega quieto en Marrakech, la hoja de compartir y la voz del móvil de pega (guardan lo que reciben)
+    // en WebKit, cambiar de pantalla con go() vuelve a cargar la página: lo de pega se pone otra vez después de cada go()
+    const stub = () => page.evaluate(() => {
+      const geo = {
+        watchPosition: ok => { clearInterval(globalThis.__gaT); globalThis.__gaT = setInterval(() => ok({timestamp: Date.now(), coords: {latitude: 31.6295, longitude: -7.9811, speed: 0, heading: null, altitude: 450, accuracy: 5}}), 300); return 7; },
+        clearWatch: () => clearInterval(globalThis.__gaT),
+        getCurrentPosition: ok => ok({timestamp: Date.now(), coords: {latitude: 31.6295, longitude: -7.9811, accuracy: 5}})};
+      Object.defineProperty(navigator, 'geolocation', {configurable: true, value: geo}); // i18n: no
+      globalThis.__shared = []; navigator.share = async d => { globalThis.__shared.push(d.text); };
+      globalThis.__said = []; globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+      Object.defineProperty(window, 'speechSynthesis', {configurable: true, value: {speak: u => globalThis.__said.push(u.text), cancel: () => {}, resume: () => {}, getVoices: () => []}});
+    });
+    const goStub = async h => { await go(h); await stub(); };
+    const alerts = () => page.evaluate(async () => structuredClone((await import('./js/model.js')).S.groupAlerts));
+    const reset = () => page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.groupAlerts = []; S.settings.voice = false; await save(); });
+    await reset();
+    // crear: «Avisar donde estoy» en Mapa › Sitios, elegir «Cola larga» (propone 1 día), nota, Guardar y enviar
+    S = 1; await goStub('mapa'); await page.click('[data-act=gaHere]'); await page.waitForSelector('#helpPanel .ga-kinds');
+    S = 2; await page.click('#helpPanel [data-gk=queue]');
+    assert.equal(await page.inputValue('#ga_days'), '1');
+    await page.fill('#ga_note', 'Una hora <b>de espera</b>');
+    S = 3; await page.click('#helpPanel [data-gsave=send]'); await page.waitForSelector('#helpPanel', {state: 'detached'});
+    const msg = await page.evaluate(() => globalThis.__shared[0]);
+    assert.match(msg, /⏳ Cola larga · .+\n«Una hora <b>de espera<\/b>»\nhttps:\/\/www\.openstreetmap\.org\/\?mlat=31\.6295&mlon=-7\.9811/);
+    assert.match(msg, /#avisos=[A-Za-z0-9_-]+$/);
+    let A = await alerts();
+    assert.equal(A.length, 1); assert.equal(A[0].kind, 'queue');
+    S = 4; await page.waitForSelector('.ga-list li');
+    assert.match(await page.textContent('.ga-list'), /Cola larga · Una hora <b>de espera<\/b>/, 'la nota, como texto');
+    assert.equal(await page.$('.ga-list b b'), null, 'sin HTML de la nota');
+    // recibir por enlace: lo quito y abro el enlace del mensaje
+    await reset();
+    S = 5; await page.evaluate(m => { location.hash = m.slice(m.indexOf('#avisos=')); }, msg);
+    await page.waitForFunction(() => location.hash === '#mapa');
+    assert.match(await page.textContent('#toast'), /1 aviso nuevo del grupo/);
+    assert.deepEqual((await alerts()).map(x => x.id), [A[0].id]);
+    // con «atrás» no se vuelve a añadir (el enlace no queda en el historial)
+    await reset(); await page.goBack(); await page.waitForTimeout(400);
+    assert.equal((await alerts()).length, 0, 'atrás no lo añade otra vez');
+    await page.evaluate(m => { location.hash = m.slice(m.indexOf('#avisos=')); }, msg); await page.waitForFunction(() => location.hash === '#mapa');
+    // otra vez el mismo: no se repite
+    S = 6; await page.click('[data-act=gaPaste]'); await page.fill('#ga_in', 'Mira esto:\n' + msg); await page.click('#helpPanel [data-gin]');
+    assert.match(await page.textContent('#toast'), /Ya tenías esos avisos/);
+    assert.equal((await alerts()).length, 1);
+    // pegado algo que no es: lo dice y no cierra
+    await page.click('[data-act=gaPaste]'); await page.fill('#ga_in', 'hola'); await page.click('#helpPanel [data-gin]');
+    assert.match(await page.textContent('#toast'), /No hay avisos en ese texto/);
+    await page.click('#helpPanel [data-help=close]');
+    // en el mapa: su icono y su ficha, con «Ya no está»
+    S = 7; await page.waitForSelector('.leaflet-container .ga-ic');
+    await page.locator('.leaflet-container .ga-ic').first().dispatchEvent('click');
+    await page.waitForSelector('.leaflet-popup [data-act=gaDel]');
+    assert.match(await page.textContent('.leaflet-popup'), /Cola larga[\s\S]*Una hora <b>de espera<\/b>/);
+    // Navegar con voz: el dato «Avisos del grupo» lo lista y, a menos de 2 km, vibra, lo escribe y lo dice
+    S = 8; await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.voice = true; await save(); });
+    await goStub('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('#drv-ga');
+    S = 9; await page.waitForFunction(() => globalThis.__said.some(x => x === 'Aviso del grupo: Cola larga a 50 metros (Una hora <b>de espera</b>)'), null, {timeout: 8000});
+    assert.match(await page.textContent('#drv-ga'), /0 km.+Cola larga · Una hora <b>de espera<\/b>/);
+    const n = await page.evaluate(() => globalThis.__said.length); await page.waitForTimeout(900);
+    assert.equal(await page.evaluate(() => globalThis.__said.filter(x => x.startsWith('Aviso del grupo')).length), 1, 'una vez');
+    assert.ok(n >= 1);
+    // 🔊 arriba lo apaga; en Ajustes, la casilla
+    S = 10; await page.click('[data-act=driveVoice]'); await page.waitForFunction(async () => !(await import('./js/model.js')).S.settings.voice);
+    await page.click('[data-act=driveOff]');
+    S = 11; await goStub('ajustes'); await page.check('[data-ch=voiceSet]');
+    await page.waitForFunction(() => globalThis.__said.includes('Avisos por voz activados.'));
+    // quitar desde la lista
+    S = 12; await goStub('mapa'); await page.click('.ga-list [data-act=gaDel]');
+    await page.waitForFunction(async () => !(await import('./js/model.js')).S.groupAlerts.length);
+    await reset();
+  } catch (e) { // lo que se ve al fallar: el último aviso y si hay ventana abierta
+    const seen = await page.evaluate(() => `${document.getElementById('toast')?.textContent || ''} | ventana: ${!!document.getElementById('helpPanel')}`).catch(() => '');
+    e.message = `paso ${S}: ${e.message} (${seen})`; throw e; } }); // i18n: no
+
+  await ok('roadbook: Mapa › 📋 Roadbook lista la ruta en casillas (km, parcial, icono) y en Navegar enseña la siguiente', async () => {
+    await go('mapa');
+    await page.click('.mapmodes [data-act=mapRoadbook]');
+    await page.waitForSelector('table.roadbook');
+    const rows = await page.locator('table.roadbook tbody tr').count();
+    assert.ok(rows >= 3, `casillas: ${rows}`); // i18n: no
+    assert.match(await page.textContent('table.roadbook tbody tr:first-child'), /🏁/);
+    assert.match(await page.textContent('table.roadbook tbody tr:last-child'), /🏁/);
+    assert.ok(await page.$('[data-act=rbPrint]'));
+    await page.click('.mapmodes [data-act=mapPlan]'); await page.waitForSelector('#lmap');
+    // en Navegar, con el dato encendido
+    await go('ajustes'); await page.check('[data-ch=driveItem][data-id=roadbook]');
+    await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive-rb .rb-next');
+    assert.match(await page.textContent('.drive-rb .rb-next'), /Siguiente casilla.+\d+ km/s);
+    await page.click('.drive-rb [data-act=rbAll]'); await page.waitForSelector('.drive-rb table.roadbook tr.next');
+    const before = await page.textContent('.drive-rb .rb-next');
+    await page.click('[data-act=tripMove][data-d="1"]');
+    await page.waitForFunction(b => document.querySelector('.drive-rb .rb-next')?.textContent !== b, before);
+    await page.click('[data-act=tripMove][data-d="-1"]');
+    await page.click('[data-act=driveOff]');
+    await go('ajustes'); await page.click('[data-act=driveReset]');
+    await page.waitForFunction(() => !document.querySelector('[data-ch=driveItem][data-id=roadbook]')?.checked);
+  });
+
+  await ok('potencia del mapa: Ajustes elige Ligero (sin animaciones ni relieve) o Completo, y Automático dice el nivel de ahora', async () => {
+    await go('ajustes');
+    const sel = '[data-ch=power]'; // i18n: no
+    assert.match(await page.textContent(`${sel} option[value=""]`), /Automático \(ahora: (Ligero|Normal|Completo)\)/);
+    await page.selectOption(sel, 'lite');
+    await page.waitForFunction(async () => (await import('./js/model.js')).S.settings.power === 'lite');
+    await go('mapa'); await page.waitForSelector('#lmap.leaflet-container');
+    assert.equal(await page.$eval('#lmap', e => e.classList.contains('leaflet-fade-anim')), false, 'Ligero: sin animaciones');
+    assert.equal(await page.evaluate(async () => (await import('./js/power.js')).powerOpts().relief), false);
+    await go('ajustes'); await page.selectOption(sel, 'full');
+    await go('mapa'); await page.waitForSelector('#lmap.leaflet-container');
+    assert.equal(await page.$eval('#lmap', e => e.classList.contains('leaflet-fade-anim')), true, 'Completo: con animaciones');
+    // en Automático, si el mapa va a tirones (fotogramas de 100 ms), pasa a Ligero y lo dice
+    await go('ajustes'); await page.selectOption(sel, '');
+    await go('mapa'); await page.waitForSelector('#lmap.leaflet-container');
+    await page.evaluate(async () => { let n = performance.now(); window.xoPaintCheck = true; window.__raf = window.requestAnimationFrame;
+      window.requestAnimationFrame = f => setTimeout(() => f(n += 100), 0); (await import('./js/events.js')).render(); });
+    await page.waitForFunction(() => /Ligero/.test(document.getElementById('toast').textContent));
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.powerSlow), true);
+    await page.waitForFunction(() => !document.querySelector('#lmap')?.classList.contains('leaflet-fade-anim'));
+    await page.evaluate(() => { window.requestAnimationFrame = window.__raf; window.xoPaintCheck = false; }); // lo de antes, para las pruebas siguientes
+    // volver a Automático olvida los tirones medidos y no se sincroniza
+    await go('ajustes'); await page.selectOption(sel, 'normal'); await page.selectOption(sel, '');
+    await page.waitForFunction(async () => { const st = (await import('./js/model.js')).S.settings; return !('power' in st) && !st.powerSlow; });
+  });
+
+  await ok('fotos del día en el mapa: por el GPS de la foto o, sin él, por la hora en lo grabado (fase 7)', async () => {
+    await go('hoy');
+    // la hora de la foto, en la del navegador: hoy a las 10:00 y 10:05
+    const [d1, d2, t2] = await page.evaluate(() => { const x = new Date(); x.setHours(10, 0, 0, 0); const f = d => `${d.getFullYear()}:${String(d.getMonth() + 1).padStart(2, '0')}:${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:00`;
+      const y = new Date(x.getTime() + 3e5); return [f(x), f(y), y.getTime()]; });
+    const img = new Uint8Array(Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 64; c.height = 48; c.getContext('2d').fillRect(0, 0, 64, 48);
+      const u = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg'))).arrayBuffer()); let x = ''; u.forEach(b => { x += String.fromCharCode(b); }); return btoa(x); }), 'base64'));
+    // grabado a la hora de la segunda foto (sin GPS en ella)
+    await page.evaluate(async t => { const {S} = await import('./js/model.js'); S.layers.push({id: 'ly_ph', name: '⏺ prueba', pts: [], lines: [[[-5.5, 35.7, Math.round(t / 1000) - 30], [-5.51, 35.71, Math.round(t / 1000) + 30]]], fine: true}); }, t2);
+    await page.setInputFiles('#h_photo', [{name: 'gps.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(jpeg({date: d1, gps: [[36, 30, 0], 'N', [5, 30, 0], 'W'], image: img}))},
+      {name: 'sin-gps.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(jpeg({date: d2, image: img}))}]);
+    await page.waitForFunction(() => document.querySelectorAll('#hf img[data-ph]').length >= 2, null, {timeout: 8000});
+    const at = await page.evaluate(async () => { const {S} = await import('./js/model.js'); const {today} = await import('./js/util.js'); const d = S.days.find(x => x.date === today()); return Object.values(d.photoAt || {}); });
+    assert.deepEqual(at.map(a => [a.by, a.lat, a.lon]).sort(), [['exif', 36.5, -5.5], ['track', 35.71, -5.51]]);
+    // en el mapa, con su foto
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.settings.mapLayers = [...new Set([...(S.settings.mapLayers || ['route']), 'real'])]; });
+    await go('mapa'); await page.waitForSelector('.leaflet-container .mark-ic');
+    await page.locator('.leaflet-container .mark-ic', {hasText: '📷'}).first().click({force: true});
+    await page.waitForFunction(() => document.querySelector('.leaflet-popup img.mark-ph')?.src.startsWith('blob:'));
+    assert.match(await page.textContent('.leaflet-popup'), /Lugar: (el GPS de la foto|tu recorrido grabado)/);
+    // dejarlo como estaba
+    await go('hoy');
+    for (let i = 0; i < 2; i++) { page.once('dialog', d => d.accept()); await page.click('[data-act=dayPhotoDel]'); await page.waitForTimeout(300); }
+    await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.layers = S.layers.filter(l => l.id !== 'ly_ph'); await save(); });
+  });
+
+  await ok('modo guantes: en Ajustes, botones y casillas de al menos 48 px en todas partes; se mantiene al recargar (C-10)', async () => {
+    await go('ajustes');
+    const h = sel => page.evaluate(s => Math.round(document.querySelector(s).getBoundingClientRect().height), sel);
+    const before = await h('button.sm');
+    await page.check('[data-ch=gloves]');
+    await page.waitForFunction(() => document.documentElement.hasAttribute('data-guantes'));
+    assert.ok(await h('button.sm') >= 48 && await h('button.sm') > before, 'botones pequeños más grandes'); // i18n: no
+    assert.ok(await h('main button:not(.hq):not(.fold-b):not(.maxb)') >= 48);
+    assert.ok(await h('[data-ch=gloves]') >= 26, 'casilla grande'); // i18n: no
+    await page.reload(); await page.waitForTimeout(500);
+    assert.ok(await page.evaluate(() => document.documentElement.hasAttribute('data-guantes')), 'se mantiene al recargar'); // i18n: no
+    await go('enruta');
+    assert.ok(await h('[data-act=driveOn]') >= 48);
+    await go('ajustes'); await page.uncheck('[data-ch=gloves]');
+    await page.waitForFunction(() => !document.documentElement.hasAttribute('data-guantes'));
+  });
+};
