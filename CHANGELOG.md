@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.250.0 · 2026-12-20
-- Por dentro: el modelo de datos se reparte en tres archivos más pequeños (estado y guardado, valores de serie y países). No cambia nada de lo que ves. (PR 180)
+- Por dentro: el modelo de datos se reparte en tres archivos más pequeños (estado y guardado, valores de serie y países). No cambia nada de lo que ves. (PR 181)
 
 ## 2.249.0 · 2026-12-20
 - Por dentro: las cuentas de Gastos, En ruta, copias y sincronización salen de las pantallas a sus propios módulos, con sus pruebas. No cambia nada de lo que ves. (PR 179)
