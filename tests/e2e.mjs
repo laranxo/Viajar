@@ -847,7 +847,9 @@ try {
     S = 12; await go('mapa'); await page.click('.ga-list [data-act=gaDel]');
     await page.waitForFunction(async () => !(await import('./js/model.js')).S.groupAlerts.length);
     await reset();
-  } catch (e) { e.message = `paso ${S}: ${e.message}`; throw e; } }); // i18n: no
+  } catch (e) { // lo que se ve al fallar: el último aviso y si hay ventana abierta
+    const seen = await page.evaluate(() => `${document.getElementById('toast')?.textContent || ''} | ventana: ${!!document.getElementById('helpPanel')}`).catch(() => '');
+    e.message = `paso ${S}: ${e.message} (${seen})`; throw e; } }); // i18n: no
 
   await ok('roadbook: Mapa › 📋 Roadbook lista la ruta en casillas (km, parcial, icono) y en Navegar enseña la siguiente', async () => {
     await go('mapa');
