@@ -2,7 +2,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh, entry} from './helpers.mjs';
-import {S, fxRate} from '../js/model.js';
+import {S} from '../js/model.js';
+import {fxRate} from '../js/countries.js';
 import {eur, two, paid, convert, homeParen, rateSource, homeCur} from '../js/money.js';
 import {convText} from '../js/fxcalc.js';
 

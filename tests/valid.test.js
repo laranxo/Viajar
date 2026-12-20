@@ -3,7 +3,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh, entry} from './helpers.mjs';
 import {checkNum, validNum, repair, checkLatLon, VEHICLE, FACTOR, HYP, SETTINGS} from '../js/valid.js';
-import {S, DB, isEurope, isHome, usesEuro, startCountry, journalScn, journal, defaultSettings, defaultVehicle} from '../js/model.js';
+import {S, DB, journalScn, journal} from '../js/model.js';
+import {defaultSettings, defaultVehicle} from '../js/defaults.js';
+import {isEurope, isHome, usesEuro, startCountry} from '../js/countries.js';
 import {compute, insuranceCost} from '../js/calc.js';
 import {money} from '../js/journal.js';
 

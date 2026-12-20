@@ -1,6 +1,7 @@
 // Trámites por frontera: lista ordenada de pasos al salir de un país y al entrar en el siguiente.
 // Se genera con los datos de cada país (visado, importación del vehículo, seguro, divisas) y del paso fronterizo.
-import {S, DB, datum, cname, isEurope, isSchengen, isEU, FREE_MOVEMENT, scn} from './model.js';
+import {S, DB, datum, scn} from './model.js';
+import {cname, isEurope, isSchengen, isEU, FREE_MOVEMENT} from './countries.js';
 import {insuranceCost} from './calc.js';
 import {eur, two} from './money.js';
 import {t} from './i18n.js';

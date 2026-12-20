@@ -3,7 +3,8 @@
 // de moneda, copia, plan de regreso y papeles con foto) y un botón que descarga lo que falta. Sin servidor.
 import {html} from './html.js';
 import {t} from './i18n.js';
-import {S, ccur, cname} from './model.js';
+import {S} from './model.js';
+import {ccur, cname} from './countries.js';
 import {fmt, fdate, list, hoursAgo, daysSince} from './util.js';
 import {routeMapsState, downloadMap} from './basemap.js';
 import {zoneIndex, savedZones, saveZone, routeZones} from './offline.js';

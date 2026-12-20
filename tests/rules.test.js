@@ -2,7 +2,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {setBaseDB, setState, newScenario, DB, S, defaultVehicle} from '../js/model.js';
+import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
+import {defaultVehicle} from '../js/defaults.js';
 import {compute} from '../js/calc.js';
 import {typePreset} from '../js/vehicles.js';
 import {licenceWarnings, vignette, ruleWarnings} from '../js/rules.js';

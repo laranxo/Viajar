@@ -3,7 +3,7 @@
 import {html} from './html.js';
 import {t} from './i18n.js';
 import {hq} from './helpitems.js';
-import {currencies, ccur} from './model.js';
+import {currencies, ccur} from './countries.js';
 import {list, toNum} from './util.js';
 import {options, NUM_INPUT} from './components.js';
 import {on} from './events.js';

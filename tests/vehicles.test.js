@@ -2,7 +2,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {setBaseDB, setState, newScenario, DB, S, defaultVehicle} from '../js/model.js';
+import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
+import {defaultVehicle} from '../js/defaults.js';
 import {compute, fuelEur, ferryPrice} from '../js/calc.js';
 import {VTYPES, FUELS, typePreset, hasEngine, routeProfile, fuelKey, isAwd, vehicleWarnings, nightMix, tollClass, ferryClass, FERRY_CLASSES, shopKind} from '../js/vehicles.js';
 import {genericMaint} from '../js/maint.js';

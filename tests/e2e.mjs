@@ -3299,7 +3299,7 @@ try {
     gc.length = 0; await send();
     assert.equal(gc.length, 0, 'el mismo día no repite');
     // la primera vez, el Panel lo cuenta en una línea (en la web publicada: aquí se simula con la misma función)
-    assert.match(await page.evaluate(async () => String((await import('./js/views/ajustes.js')).statsNote('panel', 'laranxo.github.io'))), /cuenta de forma anónima/);
+    assert.match(await page.evaluate(async () => String((await import('./js/netui.js')).statsNote('panel', 'laranxo.github.io'))), /cuenta de forma anónima/);
     assert.doesNotMatch(await page.textContent('#main'), /cuenta de forma anónima/, 'en localhost no sale');
     // la casilla lo apaga: nada aunque toque avisar, y se recuerda al volver a abrir
     await go('ajustes'); await page.uncheck('[data-ch=statsOn]'); await page.waitForTimeout(200);

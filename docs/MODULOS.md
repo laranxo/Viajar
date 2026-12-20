@@ -32,14 +32,15 @@ aquí** en su grupo.
 
 | Módulo | Qué hace |
 |---|---|
-| `js/model.js` | `DB` (base + ediciones del usuario) y `S` (estado), carga y guardado, consultas (`datum`, `val`, `place`, `scn`, `fxRate`…) y registro de los datos usados. |
+| `js/model.js` | `DB` (base + ediciones del usuario) y `S` (estado): carga y guardado, datos con fuente (`datum`, `val`, `doubt`), lugares, diarios y escenarios. |
+| `js/defaults.js` | Valores de serie: `TERRAINS`, `CATS`, el vehículo de ejemplo (`defaultVehicle`, `typedVehicle`), `defaultSettings` y `emptyState`. |
 | `js/migrate.js` | `STATE_VERSION` y migraciones del estado guardado. |
 | `js/valid.js` | Reglas de los campos numéricos (sin DOM), reparación de valores imposibles y `safeIds` (ids que llegan de fuera, sin caracteres de HTML). |
 | `js/store.js` | IndexedDB (localStorage solo sin IndexedDB); los fallos al guardar no se callan, un fallo al leer o al abrir rechaza (nunca es «no hay datos») y la conexión perdida se reabre. |
 | `js/local.js` | Ajustes de este móvil en localStorage (tema, idioma, borrador, registro de errores, códigos): `localGet`, `localPut`, `localJson`, `localPutJson`; sin almacenamiento no falla. |
 | `js/profiles.js` | Varios perfiles (juegos de datos completos) en el mismo móvil. |
 | `js/sync.js` | Sincronizar un perfil entre móviles por archivo, con fusión a tres bandas (sin DOM). |
-| `js/restore.js` | Sustituir los datos con «Deshacer»: restaurar una copia (`restoreBackup`, `undoRestore`), mandar y recibir una sincronización (`syncOut`, `syncIn`) y el espacio del navegador. |
+| `js/restore.js` | Sustituir los datos con «Deshacer»: comprobar y restaurar una copia (`backupProblem`, `restoreBackup`, `undoRestore`), mandar y recibir una sincronización (`syncOut`, `syncIn`) y el espacio del navegador. |
 | `js/expenses.js` | Apuntar un gasto o ingreso (`addExpense`) con su cambio de moneda (`rateFor`), el día del diario, el mantenimiento y la foto. |
 | `js/apoyo.js` | Códigos de apoyo y Pro firmados y comprobados en el móvil, sin servidor: qué funciones da cada uno, código del móvil, códigos anulados (`data/pro.json`) y modo administrador. |
 | `js/admin.js` | Herramientas del administrador sin servidor: usuarios (GoatCounter), códigos regalados, `data/pro.json` listo para publicar y peticiones de contenido a GitHub. |
@@ -73,6 +74,7 @@ aquí** en su grupo.
 | Módulo | Qué hace |
 |---|---|
 | `js/calc.js` | Motor de cálculo: consumo, repostajes (`simulateFuel`), presupuesto (`compute`), calendario y avisos. |
+| `js/countries.js` | Países de la base en uso: nombre (`cname`), moneda y cambio (`ccur`, `fxRate`, `toEur`), Europa, UE y Schengen, país de salida y nacionalidades. |
 | `js/geo.js` | Tramos, distancias, ferris, peajes, fronteras y gasolineras a lo largo de la ruta. |
 | `js/route.js` | La ruta como lista de paradas; rehace los tramos conservando sus datos. |
 | `js/vehicles.js` | Tipos de vehículo, valores típicos, combustible y clase en ferris y peajes. |
@@ -149,6 +151,8 @@ aquí** en su grupo.
 | `js/ice.js` | Ficha de emergencia (ICE, D-04): campos, líneas con contenido e imagen para la pantalla de bloqueo. |
 | `js/ics.js` | Recordatorios en el calendario del móvil (D-10): archivo .ics con caducidades, último día de visado e importación por país, plan de regreso y mantenimiento con fecha, cada uno con su alarma. |
 | `js/landui.js` | Bloque «¿Puedo dormir aquí?» de En ruta (GPS) y botón en la ficha de cualquier punto del Mapa. |
+| `js/datosui.js` | Ajustes › Mis datos: copia de seguridad, restaurar con «Deshacer», sincronizar, perfiles y «Este móvil» (`fillDevice`). |
+| `js/netui.js` | Ajustes › Conexión y privacidad: servicios en línea, estado de las conexiones con «Probar» y privacidad (`statsNote`). |
 | `js/catsui.js` | Ajustes › Partidas. |
 | `js/apoyoui.js` | Línea ☕ al pie, bloque de apoyo en Ajustes y gamas de colores. |
 | `js/adminui.js` | Bloque «🔑 Administrador» de Ajustes (solo en el móvil con la clave del autor). |
@@ -185,7 +189,7 @@ Cada una exporta `view()` y, si los necesita, `after()`, `leave()` y `enabled()`
 | `js/views/paises.js` | (Países) Ficha de cada país con sus fuentes y edición. |
 | `js/views/datos.js` | (Países) Fuentes y fiabilidad de la base, pendientes e histórico. |
 | `js/views/foro.js` | (Cabecera) Foro de la comunidad. |
-| `js/views/ajustes.js` | (Cabecera) Ajustes de la app. |
+| `js/views/ajustes.js` | (Cabecera) Ajustes de la app. Mis datos va en `js/datosui.js` y Conexión y privacidad en `js/netui.js`. |
 | `js/views/ayuda.js` | (Cabecera) Ayuda: primeros pasos, tutoriales, ayuda de cada pantalla y glosario, con buscador e impresión. |
 
 ## Fuera de `js/`

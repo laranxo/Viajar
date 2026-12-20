@@ -1,6 +1,7 @@
 // Normas que dependen del vehículo: permiso de conducir, viñetas, zonas de bajas emisiones, coche de alquiler
 // y gasóleo con mucho azufre. No toca el DOM: lo usa calc.js y se prueba con node --test.
-import {datum, val, cname, isEurope, toEur} from './model.js';
+import {datum, val} from './model.js';
+import {cname, isEurope, toEur} from './countries.js';
 import {fmt} from './util.js';
 import {t} from './i18n.js';
 import {HGV_KG, isTruck, hasEngine} from './vehicles.js';

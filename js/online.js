@@ -1,7 +1,8 @@
 // Lo que necesita conexión y no tiene módulo propio: divisas, km reales (OSRM/ORS), ruta recorrida, búsqueda de
 // lugares, «Actualizar ahora» y la comprobación de conexiones. Alturas en elevnet.js, Overpass en osmnet.js y tiempo
 // y avisos en weathernet.js.
-import {S, place, routeCountries, loadDB, save, scn, currencies, journal, allPlaces, cname, optIn} from './model.js';
+import {S, place, routeCountries, loadDB, save, scn, journal, allPlaces, optIn} from './model.js';
+import {currencies, cname} from './countries.js';
 import {entriesOf, daysOf} from './journal.js';
 import {fitAll} from './fitdays.js';
 import {legKey, cachedRoute} from './geo.js';

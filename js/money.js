@@ -1,6 +1,7 @@
 // Cifras de dinero en dos monedas: la del sitio (o el euro, en el que calcula la app) y, entre paréntesis,
 // la tuya (Ajustes › Cálculos › Tu moneda). Todas las pantallas formatean el dinero con estas funciones.
-import {S, DB, ccur, fxRate, datum} from './model.js';
+import {S, DB, datum} from './model.js';
+import {ccur, fxRate} from './countries.js';
 import {fmt} from './util.js';
 import {t} from './i18n.js';
 

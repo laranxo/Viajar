@@ -3,7 +3,8 @@
 import {hq} from './helpitems.js';
 import {html} from './html.js';
 import {t, labels} from './i18n.js';
-import {S, DB, datum, cname, scn, place} from './model.js';
+import {S, DB, datum, scn, place} from './model.js';
+import {cname} from './countries.js';
 import {badge, link, field, readFields, doubtNote, rel} from './components.js';
 import {on, commit, commitData, render} from './events.js';
 import {uid, today, toast, fdate, telOf} from './util.js';

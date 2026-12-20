@@ -2,7 +2,8 @@
 import {html, raw} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, DB, scn, isEurope, cname} from '../model.js';
+import {S, DB, scn} from '../model.js';
+import {isEurope, cname} from '../countries.js';
 import {hasEngine} from '../vehicles.js';
 import {compute} from '../calc.js';
 import {on, commit} from '../events.js';

@@ -3,7 +3,9 @@
 // (se ordenan arrastrando ⠿) y la barra de la ruta (km reales, motor, deshacer, invertir, ida y vuelta, ordenar).
 import {html, th} from './html.js';
 import {t, has} from './i18n.js';
-import {S, DB, TERRAINS, scn, cname, place, ensurePlace, isEurope} from './model.js';
+import {S, DB, scn, place, ensurePlace} from './model.js';
+import {TERRAINS} from './defaults.js';
+import {cname, isEurope} from './countries.js';
 import {compute} from './calc.js';
 import {legKm, legKey, parseLocation, nearestCountry, GUESS_KM, cachedRoute} from './geo.js';
 import {routeProfile} from './vehicles.js';

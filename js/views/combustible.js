@@ -2,7 +2,9 @@
 import {html, th, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, TERRAINS, scn, cname, journal, jName, routeCountries} from '../model.js';
+import {S, scn, journal, jName, routeCountries} from '../model.js';
+import {TERRAINS} from '../defaults.js';
+import {cname} from '../countries.js';
 import {entriesOf, daysOf} from '../journal.js';
 import {realConsumption} from '../consumo.js';
 import {WATER_SRC, WATER_KM} from '../supplies.js';
