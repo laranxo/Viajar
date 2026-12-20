@@ -14,6 +14,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🔔 Avisos al seguir la pista, con mensaje, vibración y pitido: al salirte (de serie a 100 m), al ir al revés, al acercarte a sus puntos y a las gasolineras junto a ella (de serie a 1 km) y al llegar al final. Se ajustan en Ajustes › Modo conducción. (PR 167)
 - Las pistas importadas guardan más detalle en las curvas (y menos en las rectas), para avisar con precisión. Las importadas antes avisan con más margen: vuelve a importarlas para afinar. (PR 167)
 
+## 2.234.0 · 2026-12-20
+- La Guía y la ayuda de Ajustes › Servicios en línea explican «Cambios en la seguridad», la página pública de avisos y el interruptor de EE. UU. (PR 165)
+
 ## 2.233.0 · 2026-12-20
 - 🧭 Navegar va más fluido y gasta menos batería: el mapa ya no se vuelve a crear con cada aviso o tramo nuevo, y parado no se repinta con cada lectura del GPS. (PR 164)
 - Las pistas importadas nuevas llevan colores distintos de los de la ruta, para no confundirlas. (PR 164)
