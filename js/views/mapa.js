@@ -19,7 +19,7 @@ import {landButton} from '../landui.js';
 import {addStopForm, routeBar, stopsList, addButton, addButtons, legSummary, legFields, movePoint, insertPoint, layerStops} from '../stopsui.js';
 import {stopsOf} from '../route.js';
 import {logNet} from '../netlog.js';
-import {mapIndex, mapIndexes, mapsState, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer, routeMapsTodo} from '../basemap.js';
+import {mapIndex, mapIndexes, quickIndexes, mapsState, savedMaps, downloadMap, removeMap, ownBaseLayer, reliefLayer, routeMapsTodo} from '../basemap.js';
 import {zoneIndex, savedZones, saveZone, removeZone, loadZone, routeZones} from '../offline.js';
 import {SITE_CATS} from '../sites.js';
 import {imperial, localizeDom} from '../units.js';
@@ -251,11 +251,11 @@ export async function after() {
   if (reuse) { el.replaceWith(map.getContainer()); map.invalidateSize(); if (nav) listenGps(); else { fillZones(); fillMaps(); } return; }
   fillZones(); // las listas de zonas y mapas para guardar no necesitan Leaflet: salen aunque tarde o falle
   fillMaps();
-  const [L, , [idx, rel]] = await Promise.all([loadMapLibs(), loadWorld(), mapIndexes(), loadPrices(routeCountries(scn()))]); // librerías solo al abrir Mapa (A-15), a la vez que lo demás
+  // librerías solo al abrir Mapa (A-15), a la vez que lo demás; el índice de mapas sin esperar a la red
+  const [L, , [idx, rel]] = await Promise.all([loadMapLibs(), loadWorld(), quickIndexes(), loadPrices(routeCountries(scn()))]);
   if (!el.isConnected) return;
   if (!L) { el.innerHTML = String(html`<p class="muted" style="padding:12px">${t('map.none')}</p>`); return; }
-  const mine = idx ? await savedMaps() : [], own = idx ? await ownBaseLayer(L, idx) : null;
-  const shade = await reliefLayer(L, rel, RELIEF_LAYER);
+  const [mine, own, shade] = await Promise.all([idx ? savedMaps() : [], idx ? ownBaseLayer(L, idx) : null, reliefLayer(L, rel, RELIEF_LAYER)]);
   if (!el.isConnected) return; // se cambió de pantalla mientras se preparaba
   if (map) { lastView = {c: map.getCenter(), z: map.getZoom()}; map.remove(); drawMe = null; } // repintado tras un cambio: el mismo encuadre
   // en la página, un dedo la desplaza y dos mueven el mapa; a pantalla completa y en Navegar no hay página: un dedo basta

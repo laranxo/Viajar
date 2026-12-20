@@ -541,6 +541,22 @@ try {
     await page.evaluate(async () => { const M = await import('./js/model.js'); delete M.S.settings.folOff; delete M.S.settings.folSound; await M.save(); });
   });
 
+  await ok('Navegar abre rápido aunque Hugging Face tarde: el índice de mapas no se espera cada vez', async () => {
+    // un servidor de mapas que no contesta en 4 s (mala cobertura en ruta)
+    await page.route(HF0 + 'lento/**', r => setTimeout(() => r.abort().catch(() => {}), 4000));
+    await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url; S.settings.reliefUrl = url; }, HF0 + 'lento');
+    await go('mapa');
+    const open = async () => {
+      const t0 = Date.now(); await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.navi .leaflet-container'); const ms = Date.now() - t0;
+      await page.click('[data-act=driveOff]'); await page.waitForSelector('.navi', {state: 'detached'}); return ms;
+    };
+    const first = await open(), again = await open();
+    assert.ok(first < 3000, `la primera vez espera poco: ${first} ms`); // i18n: no
+    assert.ok(again < 1200, `las siguientes, sin esperar: ${again} ms`); // i18n: no
+    await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.mapsUrl = ''; S.settings.reliefUrl = ''; await save(); });
+    await page.unroute(HF0 + 'lento/**');
+  });
+
   await ok('modo conducción a medida: en Ajustes se eligen los datos y su orden; ⚙ lleva allí; el GPS pinta la velocidad', async () => {
     await go('enruta');
     // GPS de pega: una lectura a 72 km/h rumbo este a 650 m

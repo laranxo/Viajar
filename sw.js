@@ -64,7 +64,7 @@ const H = {
   "js/packing.js": "e0d396479d07",
   "js/share.js": "bb43b9982073",
   "js/split.js": "317e63500936",
-  "js/basemap.js": "eb9a386f6e36",
+  "js/basemap.js": "8192bc8c8149",
   "vendor/pmtiles.js": "caf981bc46f6",
   "vendor/protomaps-leaflet.js": "26af014f7b1a",
   "js/supplies.js": "c76276f31171",
@@ -116,7 +116,7 @@ const H = {
   "js/mapsvg.js": "f75412c35cfb",
   "js/twofinger.js": "c49e61f366e8",
   "js/views/panel.js": "4d2738bd7077",
-  "js/views/mapa.js": "81140766ed78",
+  "js/views/mapa.js": "580c34ee1610",
   "js/views/ruta.js": "f36ac5f3600f",
   "js/views/combustible.js": "4d7807c0a2fd",
   "js/views/presupuesto.js": "f59c71c7915d",
@@ -162,7 +162,7 @@ const H = {
   "js/valid.js": "7dc82e3d2353",
   "js/relief.js": "b4968d16cb71",
   "js/changelog.js": "c9b7b932928e",
-  "CHANGELOG.md": "3697b356c18e"
+  "CHANGELOG.md": "106231ef4c2b"
 };
 const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v';
 // Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día
