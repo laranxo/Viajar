@@ -455,9 +455,11 @@ try {
     const lay = await page.evaluate(() => { const m = document.querySelector('.navmap').getBoundingClientRect(), r = s => document.querySelector(s)?.getBoundingClientRect();
       const inMap = b => !!b && b.top >= m.top && b.bottom <= m.bottom && b.left >= m.left && b.right <= m.right + 1;
       const tiles = [...document.querySelectorAll('.drive .drive-kpis>div')].map(d => d.getBoundingClientRect()).filter(b => b.width);
-      const row = tiles.filter(b => Math.abs(b.top - tiles[2].top) < 2);
-      return {next: inMap(r('.drive-next')), mark: inMap(r('.drive-mark')), row: row.length, oneLine: [...document.querySelectorAll('.drive .drive-kpis>div>small')].every(s => s.getBoundingClientRect().height < 20)}; });
-    assert.deepEqual(lay, {next: true, mark: true, row: 3, oneLine: true}, 'tablero'); // i18n: no
+      const row = Math.max(...tiles.map(t => tiles.filter(b => Math.abs(b.top - t.top) < 2).length)); // la fila más llena
+      return {cols: getComputedStyle(document.querySelector('.navi .drive')).gridTemplateColumns.split(' ').length, next: inMap(r('.drive-next')), mark: inMap(r('.drive-mark')), row, oneLine: [...document.querySelectorAll('.drive .drive-kpis>div>small')].every(s => s.getBoundingClientRect().height < 20),
+        why: tiles.map(b => `${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.width)}`).join(' ')}; });
+    const why = lay.why; delete lay.why;
+    assert.deepEqual(lay, {cols: 3, next: true, mark: true, row: 3, oneLine: true}, `tablero: ${why}`); // i18n: no
     assert.match(await page.getAttribute('.drive a.sos', 'href'), /^tel:\d{2,4}$/, 'botón de emergencias del país'); // i18n: no
     assert.equal(await page.$('[data-act=driveShare]'), null, 'enviar posición: opcional, apagado de serie'); // i18n: no
     assert.deepEqual(await page.evaluate(() => globalThis.__wake), ['screen']);
