@@ -6,7 +6,7 @@ import {segField} from './components.js';
 import {hq} from './helpitems.js';
 import {t} from './i18n.js';
 import {on, render} from './events.js';
-import {fdate, toast, shareText} from './util.js';
+import {fdate, toast, shareText, sure} from './util.js';
 import {DB} from './model.js';
 import {goTo} from './nav.js';
 import {updateAll} from './online.js';
@@ -129,7 +129,7 @@ on('submit', 'apoyoMake', async el => {
 });
 on('click', 'adminGiftCopy', el => copy(gift(el.dataset.id)?.link || ''));
 on('click', 'adminGiftRevoke', el => { revoke(el.dataset.id); render(); });
-on('click', 'adminGiftDel', el => { removeGift(el.dataset.id); render(); });
+on('click', 'adminGiftDel', el => { if (!sure()) return; removeGift(el.dataset.id); render(); });
 on('click', 'adminPro', el => { changes = {...changes, pro: el.dataset.v === 'true'}; render(); });
 on('submit', 'adminNotice', el => {
   const texto = el.querySelector('#admin_aviso').value.trim();

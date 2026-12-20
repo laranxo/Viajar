@@ -10,9 +10,9 @@ import {TERRAINS} from './defaults.js';
 import {cname} from './countries.js';
 import {on, commit, render} from './events.js';
 import {goTo} from './nav.js';
-import {fmt, fdate, here, mapLink, shareText, toast} from './util.js';
+import {fmt, fdate, here, mapLink, shareText, toast, toNum} from './util.js';
 import {imperial, toImperial, localizeHtml} from './units.js';
-import {link} from './components.js';
+import {link, NUM_INPUT} from './components.js';
 import {reliefAhead} from './relief.js';
 import {sitesAhead} from './sites.js';
 import {sitesOnRoute} from './sitesui.js';
@@ -347,12 +347,14 @@ export function driveCard() {
     <div class="row"><button class="sm" data-act="driveReset">${t('drv.set.reset')}</button></div>
     <h3>${t('fol.set')}</h3>
     <div class="row"><label>${t('fol.set.off')} <input type="number" inputmode="numeric" min="20" max="2000" step="10" data-ch="folSet" data-k="folOff" value="${S.settings.folOff || OFF_M}"></label>
-      <label>${t('fol.set.near')} <input type="number" inputmode="decimal" min="0.1" max="20" step="0.1" data-ch="folSet" data-k="folNear" value="${S.settings.folNear || NEAR_KM}"></label></div>
+      <label>${t('fol.set.near')} <input ${NUM_INPUT} data-ch="folSet" data-k="folNear" value="${S.settings.folNear || NEAR_KM}"></label></div>
     <label><input type="checkbox" data-ch="folSound" ${S.settings.folSound !== false ? 'checked' : ''}> ${t('fol.set.sound')}</label></div>`;
 }
 /** Límites de los ajustes de seguir una pista (lo de fuera se ajusta al borde). */
 const FOL_SET = {folOff: [20, 2000], folNear: [0.1, 20]};
-on('change', 'folSet', el => { const [a, b] = FOL_SET[el.dataset.k] || []; const v = +el.value; if (!a || !(v > 0)) return; S.settings[el.dataset.k] = Math.min(b, Math.max(a, v)); return commit(); });
+on('change', 'folSet', el => { // con coma o punto decimal, como todos los campos de números
+  const [a, b] = FOL_SET[el.dataset.k] || [], v = toNum(el.value); if (!a || !(v > 0)) return;
+  S.settings[el.dataset.k] = Math.min(b, Math.max(a, v)); return commit(); });
 on('change', 'folSound', el => { S.settings.folSound = el.checked; return commit(); });
 
 on('change', 'driveItem', el => {

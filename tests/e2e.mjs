@@ -513,6 +513,17 @@ try {
 
   await ok('un solo Mapa: pestañas de la hoja, pistas importadas (color, ocultar, invertir) y Navegar con tu posición que sigue el GPS', async () => {
     await go('mapa');
+    // créditos del mapa: la misma línea corta que en Navegar (sin «Leaflet», letra pequeña)
+    await page.waitForSelector('.leaflet-control-attribution');
+    const attr = await page.$eval('.leaflet-control-attribution', e => ({txt: e.textContent, px: parseFloat(getComputedStyle(e).fontSize)}));
+    assert.ok(!/Leaflet/.test(attr.txt) && attr.px <= 10, `créditos cortos en Planificar: ${attr.txt} ${attr.px}px`); // i18n: no
+    // un botón secundario sobre el fondo de la página se ve como botón (blanco con sombra), igual que dentro de una tarjeta
+    if (!await page.evaluate(() => document.documentElement.dataset.modo === 'oscuro')) {
+      await go('escenarios');
+      const sh = await page.$eval('[data-act=scnNew]', e => getComputedStyle(e).boxShadow);
+      assert.notEqual(sh, 'none', 'botón visible sobre el fondo'); // i18n: no
+      await go('mapa'); await page.waitForSelector('.leaflet-control-attribution');
+    }
     // GPS de pega: una lectura en marcha (rumbo 120°) y luego otra más al sur
     await page.evaluate(() => { Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
       watchPosition: ok => { const P = (lat, t) => setTimeout(() => ok({timestamp: Date.now(), coords: {latitude: lat, longitude: -5, speed: 20, heading: 120, altitude: 400, accuracy: 5}}), t);
@@ -592,9 +603,11 @@ try {
     // en Ajustes › Modo conducción: a cuántos metros avisa (lo de fuera de los límites se ajusta al borde) y el pitido
     await go('ajustes'); await page.fill('[data-ch=folSet][data-k=folOff]', '5000'); await page.dispatchEvent('[data-ch=folSet][data-k=folOff]', 'change');
     await page.uncheck('[data-ch=folSound]');
-    const set = await page.evaluate(async () => { const s = (await import('./js/model.js')).S.settings; return [s.folOff, s.folSound]; });
-    assert.deepEqual(set, [2000, false]);
-    await page.evaluate(async () => { const M = await import('./js/model.js'); delete M.S.settings.folOff; delete M.S.settings.folSound; await M.save(); });
+    // la distancia con decimales admite la coma, como todos los campos de números de la app
+    await page.fill('[data-ch=folSet][data-k=folNear]', '0,5'); await page.dispatchEvent('[data-ch=folSet][data-k=folNear]', 'change');
+    const set = await page.evaluate(async () => { const s = (await import('./js/model.js')).S.settings; return [s.folOff, s.folSound, s.folNear]; });
+    assert.deepEqual(set, [2000, false, 0.5]);
+    await page.evaluate(async () => { const M = await import('./js/model.js'); delete M.S.settings.folOff; delete M.S.settings.folSound; delete M.S.settings.folNear; await M.save(); });
   });
 
   await ok('Navegar abre rápido aunque Hugging Face tarde: el índice de mapas no se espera cada vez', async () => {
@@ -733,7 +746,7 @@ try {
     await page.waitForSelector('.leaflet-popup img.mark-ph');
     S = 20; await page.waitForFunction(() => document.querySelector('.leaflet-popup img.mark-ph')?.src.startsWith('blob:'));
     const ph = L.pts[0].photo;
-    S = 21; await page.click('.leaflet-popup [data-act=markDel]');
+    S = 21; page.once('dialog', d => d.accept()); await page.click('.leaflet-popup [data-act=markDel]');
     S = 22; await page.waitForFunction(async () => !(await import('./js/model.js')).S.layers.find(l => l.marks)?.pts.length);
     assert.equal(await page.evaluate(async id => (await import('./js/photos.js')).getPhoto(id), ph), null, 'la foto se borra con el punto');
     // dejarlo como estaba
@@ -932,8 +945,12 @@ try {
     assert.match(await page.textContent('table.cmp tr.acts'), /Activo/);
     assert.equal(await page.locator('table.cmp tbody tr').first().getAttribute('class'), 'acts', 'los botones van justo debajo de los nombres');
     const del = page.locator(`[data-act=scnDel][data-id="${dup.id}"]`);
-    await del.click(); assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.scenarios.length), n0 + 1, 'el primer toque solo pide confirmar');
-    await del.click(); await page.waitForTimeout(300);
+    // como todo lo que se borra en la app: pregunta con la ventana del móvil, y sin confirmar no se borra
+    let asked = ''; page.once('dialog', d => { asked = d.message(); d.dismiss(); });
+    await del.click(); await page.waitForTimeout(200);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.scenarios.length), n0 + 1, 'sin confirmar, sigue');
+    assert.match(asked, /^¿Borrar «.+»\? No se puede deshacer\.$/); // i18n: no
+    page.once('dialog', d => d.accept()); await del.click(); await page.waitForTimeout(300);
     assert.equal(await page.evaluate(async id => (await import('./js/model.js')).S.scenarios.some(s => s.id === id), dup.id), false);
     // diario: uno nuevo con un día, se borra con sus días y vuelve al primero
     await go('diario');
@@ -1341,7 +1358,7 @@ try {
     assert.match(await page.textContent('.photo-view'), /Abrir PDF 1/); // i18n: no
     await page.click('.photo-view p'); await page.waitForSelector('.photo-view', {state: 'detached'});
     await page.$eval('details.task', d => { d.open = true; });
-    await page.click(`[data-act=docFileDel][data-f="${files[1]}"]`);
+    page.once('dialog', d => d.accept()); await page.click(`[data-act=docFileDel][data-f="${files[1]}"]`);
     await until(async id => (await import('./js/model.js')).S.docs.find(d => d.id === id).files.length === 1, id);
     assert.equal(await page.evaluate(async f => (await import('./js/photos.js')).getPhoto(f), files[1]), null, 'borrado también del móvil'); // i18n: no
     await page.evaluate(async id => { const d = (await import('./js/model.js')).S.docs.find(d => d.id === id); d.files = []; d.phone = ''; }, id);
@@ -1526,7 +1543,7 @@ try {
     await page.evaluate(() => { location.hash = '#mapa'; }); await page.waitForTimeout(2500);
     assert.ok(await shades() > 0, 'sin conexión pinta el relieve descargado');
     await page.context().setOffline(false);
-    await page.click('[data-act=mapDel][data-set=relief][data-c=MA-N]'); await page.waitForTimeout(500);
+    page.once('dialog', d => d.accept()); await page.click('[data-act=mapDel][data-set=relief][data-c=MA-N]'); await page.waitForTimeout(500);
     assert.ok(await page.$('[data-act=mapGet][data-set=relief][data-c=MA-N]'), 'se puede quitar');
     assert.deepEqual(errors, []);
   });
@@ -1559,7 +1576,7 @@ try {
     assert.match(await page.textContent('#toast'), /Descargado: Marruecos norte/);
     await page.waitForFunction(() => document.querySelector('[data-act=mapsRoute]').textContent === 'Las zonas de tu ruta ya están descargadas'); assert.ok(await page.isDisabled('[data-act=mapsRoute]'));
     assert.match(await page.textContent('#ownmaps summary[data-k="mapa.propio.MA"]'), /✓ 1 descargadas/);
-    await page.click('[data-act=mapDel][data-set=relief][data-c=MA-N]'); await page.waitForTimeout(500);
+    page.once('dialog', d => d.accept()); await page.click('[data-act=mapDel][data-set=relief][data-c=MA-N]'); await page.waitForTimeout(500);
     // mapa ligero: misma fila, por orden alfabético del idioma y con «en tu ruta»
     const zs = await page.$$eval('#zones li.mz > b', b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
     assert.deepEqual(zs.slice(0, 3), ['Albania', 'Andorra', 'Argelia']); assert.ok(zs.includes('Marruecos en tu ruta'));
@@ -2039,7 +2056,7 @@ try {
     await page.locator('main details.task:has-text("Ropa") input[name=name]').fill('Bañador');
     await page.locator('main details.task:has-text("Ropa") form button').click(); await page.waitForTimeout(300);
     assert.match(await page.textContent('main details.task:has-text("Ropa")'), /Bañador/);
-    await page.locator('main details.task:has-text("Ropa") [data-act=packDel]').last().click(); await page.waitForTimeout(300);
+    page.once('dialog', d => d.accept()); await page.locator('main details.task:has-text("Ropa") [data-act=packDel]').last().click(); await page.waitForTimeout(300);
     assert.doesNotMatch(await page.textContent('main'), /Bañador/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
   });
@@ -3092,7 +3109,7 @@ try {
     await page.click(`[data-act=adminGiftCopy][data-id="${(await gifts())[0].id}"]`); await page.waitForTimeout(200);
     await page.click(`[data-act=adminGiftRevoke][data-id="${(await gifts())[0].id}"]`); await page.waitForTimeout(200);
     assert.equal(await page.locator('[data-act=adminGiftRevoke]').count(), 0, 'los dos se anularán');
-    await page.click(`[data-act=adminGiftDel][data-id="${id}"]`); await page.waitForTimeout(200);
+    page.once('dialog', d => d.accept()); await page.click(`[data-act=adminGiftDel][data-id="${id}"]`); await page.waitForTimeout(200);
     assert.equal((await gifts()).length, 1);
     // para todos: Pro encendida y aviso; publicar copia el archivo entero y abre el editor de GitHub; descartar lo deja como estaba
     await page.click('[data-act=adminPro][data-v=true]'); await page.waitForTimeout(200);

@@ -58,6 +58,11 @@ test('Papeles: la lista se crea la primera vez y se marca, se añade y se quita'
   assert.equal(S.packing.at(-1).name, 'Bañador');
   assert.equal(S.packing.at(-1).g, 'ropa');
   const n = S.packing.length;
+  let asked = ''; globalThis.confirm = m => { asked = m; return false; }; // como en toda la app, pregunta antes de borrar
+  await handler('click', 'packDel')({dataset: {id: x.id}});
+  assert.equal(S.packing.length, n, 'si no se confirma, no se quita');
+  assert.ok(asked.startsWith(`¿Borrar «${x.name}»?`), asked);
+  globalThis.confirm = () => true;
   await handler('click', 'packDel')({dataset: {id: x.id}});
   assert.equal(S.packing.length, n - 1);
   assert.match(String(papeles.view()), /Añadir 1 sugerencia que falta/);
