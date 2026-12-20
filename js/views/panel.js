@@ -3,11 +3,15 @@ import {html, th} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, scn, cname, journal, jName, place, optIn} from '../model.js';
-import {money, entriesOf} from '../journal.js';
+import {money, entriesOf, daysOf, summary, expensesOnly} from '../journal.js';
+import {screenOn, goTo} from '../nav.js';
+import {PHASES, tripPhase} from '../trip.js';
+import {tripContext} from './enruta.js';
+import {BACKUP_DAYS} from '../backup.js';
 import {compute} from '../calc.js';
 import {kpi, costBars, warnings, cols2} from '../components.js';
 import {routeMap} from '../mapsvg.js';
-import {fmt, sum, $, days, shareText, toast} from '../util.js';
+import {fmt, sum, $, days, shareText, toast, today, localDay, daysSince} from '../util.js';
 import {planText} from '../share.js';
 import {on, commit} from '../events.js';
 import {eur} from '../money.js';
@@ -35,12 +39,78 @@ function privacyNote() {
 }
 on('click', 'privacyOk', () => { S.settings.privacyNoted = true; return commit(); });
 
+/** Fechas del viaje (AAAA-MM-DD) y si ya hay algo apuntado desde la salida en el diario activo. */
+function tripDates(R, J) {
+  const start = S.settings.start, end = R.cal.at(-1)?.to ? localDay(R.cal.at(-1).to) : start;
+  const logged = !!start && [...entriesOf(J.id), ...daysOf(J.id)].some(x => x.date >= start);
+  return {start, end, logged};
+}
+/** Momento del viaje: el que elegiste en el Panel o el que sale de las fechas y lo apuntado (tripPhase). */
+export function phaseOf(R, J, now = today()) {
+  const {start, end, logged} = tripDates(R, J), auto = tripPhase(start, end, now, logged);
+  return {auto, phase: PHASES.includes(S.settings.phase) ? S.settings.phase : auto};
+}
+// elegir el momento que detecta la app vuelve a automático; otro lo fija hasta que vuelvas a cambiarlo
+on('click', 'phaseSet', el => {
+  const {auto} = phaseOf(compute(scn()), journal());
+  S.settings.phase = el.dataset.p === auto ? null : el.dataset.p;
+  return commit();
+});
+
+/**
+ * Siguientes pasos antes de salir: [{k, ok, tab, id}] (texto en panel.step.<k>; tocarlo abre esa pantalla y ese bloque). Lo que se puede comprobar en el móvil;
+ * «sin conexión» no lleva marca: lo comprueba «¿Listo para desconectar?» en En ruta.
+ */
+export function nextSteps(R, sc = scn(), now = new Date()) {
+  const b = S.live.backup;
+  return [
+    {k: 'veh', ok: !S.vehicle.example, tab: 'vehiculo'},
+    {k: 'km', ok: !!sc.legs.length && !R.flags.has('km'), tab: 'ruta'},
+    {k: 'warn', ok: !R.warn.some(w => w[0] === 'bad'), tab: 'panel', id: 'avisos'},
+    {k: 'prices', ok: !R.flags.has('ferry'), tab: 'ruta'},
+    {k: 'docs', ok: (S.docs || []).some(d => d.expires), tab: 'papeles'},
+    {k: 'backup', ok: !!b?.date && daysSince(b.date, now) < BACKUP_DAYS, tab: 'ajustes', id: 'copia'},
+    {k: 'offline', ok: null, tab: 'enruta', id: 'ready'}
+  ];
+}
+const MARK = {false: '⬜', null: '➜'}; // i18n: no (iconos; los pasos hechos solo cuentan en el título)
+
+/** Tarjeta de arriba del Panel según el momento: siguientes pasos (solo los que faltan), el día de viaje o el resumen de la vuelta. */
+function phaseCard(R, J, sc) {
+  const {auto, phase} = phaseOf(R, J), {start, end} = tripDates(R, J);
+  const chips = html`<div class="btns phase" role="group" aria-label="${t('panel.phase')}">${PHASES.map(p => html`<button type="button"
+    class="sm${p === phase ? ' on' : ''}" aria-pressed="${p === phase}" data-act="phaseSet" data-p="${p}">${t(`panel.phase.${p}`)}</button>`)}
+    ${phase !== auto ? html`<button type="button" class="sm" data-act="phaseSet" data-p="${auto}">↺ ${t('panel.phase.auto')}</button>` : ''}${hq('panel.momento')}</div>`;
+  if (phase === 'viaje') {
+    const C = tripContext(), n = Math.max(1, daysSince(start) + 1), total = Math.max(n, daysSince(start, new Date(`${end}T00:00:00`)) + 1);
+    const plan = R.totalDays ? R.total / R.totalDays : 0;
+    const spent = sum(expensesOnly(entriesOf(J.id)).filter(e => e.date === today()).map(e => +e.eur || 0));
+    return html`${chips}<div class="card phase-card"><h3>${t('panel.today', {n, total})}</h3>
+      <p>${t('panel.todaySpent', {spent: eur(spent), plan: eur(plan)})}${C ? html`<br>${t('panel.next', {name: C.L.B.name, km: fmt(C.toNext)})}` : ''}</p>
+      <div class="btns"><a class="btn pri" href="#hoy">＋ ${t('panel.addExp')}</a><a class="btn" href="#enruta">${t('nav.tab.enruta')}</a>
+        <a class="btn" href="#mapa">🗺️ ${t('nav.tab.mapa')}</a></div></div>`;
+  }
+  if (phase === 'vuelta') {
+    const Y = summary(entriesOf(J.id), daysOf(J.id));
+    return html`${chips}<div class="card phase-card"><h3>${t('panel.back')}</h3>
+      <p>${t('panel.backSum', {spent: eur(Y.spent), plan: eur(R.total), days: days(Y.days), km: fmt(Y.km)})}</p>
+      <div class="btns"><a class="btn pri" href="#diario">${t('nav.tab.diario')}</a>
+        ${screenOn('libro') ? html`<a class="btn" href="#libro">📕 ${t('nav.tab.libro')}</a>` : ''}<a class="btn" href="#ruta">${t('panel.newTrip')}</a></div></div>`;
+  }
+  const steps = nextSteps(R, sc), done = steps.filter(x => x.ok).length, checked = steps.filter(x => x.ok !== null).length;
+  return html`${chips}<div class="card phase-card"><h3>${t('panel.steps', {n: done, total: checked})}</h3>
+    <ul class="steps">${steps.filter(x => !x.ok).map(x => html`<li><button type="button" data-act="stepGo" data-tab="${x.tab}"
+      data-id="${x.id || ''}"><span aria-hidden="true">${MARK[x.ok]}</span> ${t(`panel.step.${x.k}`, {title: t('ready.title')})}</button></li>`)}</ul></div>`;
+}
+on('click', 'stepGo', el => goTo(el.dataset.tab, el.dataset.id));
+
 /** Pinta el Panel: cifras del escenario activo, compartir, mapa esquemático, dinero y avisos. */
 export function view() {
   const sc = scn(); if (!sc) return html`<p>${t('sc.none')}</p>`;
   const R = compute(sc), lo = compute(sc, 'opt').total, hi = compute(sc, 'des').total;
   const budget = +S.settings.budget || 0, J = journal(), M = money(entriesOf(J.id), budget);
   return html`${noticeBox()}${backupReminder() || privacyNote()}${cols2(html`<h1>${sc.name}</h1>
+  ${phaseCard(R, J, sc)}
   ${carRouteNote(sc)}
   <p class="small muted">${vehLine(S.vehicle)} ${hq('panel.cifras')}</p>
   ${S.vehicle.example ? html`<div class="warn info">${th('panel.example', {link: html`<a href="#vehiculo">${t('nav.tab.vehiculo')}</a>`})}</div>` : ''}
@@ -58,7 +128,7 @@ export function view() {
   html`<div class="blk"><svg id="map" role="img" aria-label="${t('panel.map')}"></svg>
   <p class="small muted">${t('panel.map.legend')} <a href="#mapa">🗺️ ${t('panel.map.open')}</a> ${hq('panel.mapa')}</p></div>
   <h2>${t('panel.money')} ${hq('panel.dinero')}</h2>${costBars(R.cost)}`,
-  html`<h2>${t('panel.warnings')} ${hq('panel.avisos')}</h2>${securityStrip(R.crossed)}${R.warn.length || R.flags.size ? warnings(R) : html`<p class="muted">${t('panel.noWarnings')}</p>`}`)}`;
+  html`<h2 id="avisos">${t('panel.warnings')} ${hq('panel.avisos')}</h2>${securityStrip(R.crossed)}${R.warn.length || R.flags.size ? warnings(R) : html`<p class="muted">${t('panel.noWarnings')}</p>`}`)}`;
 }
 
 // «Compartir el plan»: hoja de compartir del móvil (WhatsApp, correo, SMS…); sin ella, se copia

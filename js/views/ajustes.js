@@ -85,7 +85,7 @@ export function view() {
     ${actionBar('', html`<button class="pri" data-act="probe">${t('set.probe')}</button>`)}${netTable()}</details>
   ${profilesBox()}
   ${syncBox()}
-  <h2>${t('set.backup')} ${hq('ajustes.copia')}</h2>
+  <h2 id="copia">${t('set.backup')} ${hq('ajustes.copia')}</h2>
   <p class="small">${lastBackupLine()}</p>
   <div class="card row"><button class="pri" data-act="backupDownload">${t('set.bkDown')}</button>${navigator.canShare ? html`<button data-act="bkShare">${t('bk.share')}</button>` : ''}<button data-act="backupPhotos">${t('set.bkPhotos')}</button><button data-act="backupCopy">${t('set.bkCopy')}</button>
     <label class="btn" for="imp">${t('set.bkRestore')}</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden>

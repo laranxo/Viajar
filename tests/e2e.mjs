@@ -777,6 +777,26 @@ try {
     assert.match(await page.textContent('main'), /caducado/);
   });
 
+  await ok('Panel según el momento: siguientes pasos que llevan a su sitio, De viaje con el día de hoy y vuelta a automático', async () => {
+    await go('panel');
+    const card = page.locator('.phase-card');
+    assert.match(await card.textContent(), /Siguientes pasos \(\d de 6 hechos\)/);
+    assert.doesNotMatch(await card.textContent(), /Apunta cuándo caducan tus papeles/, 'la caducidad puesta en Papeles cuenta como hecha y sale de la lista');
+    await page.click('[data-act=stepGo][data-id=copia]');
+    await page.waitForFunction(() => location.hash === '#ajustes');
+    await page.waitForTimeout(300);
+    assert.ok(await page.evaluate(() => { const r = document.getElementById('copia').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }), 'baja hasta Copia de seguridad');
+    await go('panel');
+    await page.click('[data-act=phaseSet][data-p=viaje]');
+    await page.waitForTimeout(200);
+    assert.match(await card.textContent(), /Hoy · día/);
+    assert.equal(await page.locator('.phase-card a[href="#hoy"]').count(), 1, 'Apuntar gasto a mano');
+    await page.click('.phase button:has-text("Automático")');
+    await page.waitForTimeout(200);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.phase), null);
+    assert.match(await card.textContent(), /Siguientes pasos/);
+  });
+
   await ok('ajustes: conexiones, copias, clave ORS y valores por defecto en una sola pantalla', async () => {
     await go('ajustes');
     for (const sel of ['[data-act=probe]', '[data-act=backupDownload]', '[data-ch=backupRestore]', '[data-ch=orsKey]', '[data-s=fxMode]', '[data-s=defFuelEur]', '[data-act=appCheck]', '[data-act=theme]'])
