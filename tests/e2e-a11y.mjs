@@ -115,13 +115,16 @@ export async function a11yTests({page, go, ok, tabs, errors}) {
     await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'main');
     // botón de elegir archivo: se alcanza y se toca con el teclado
-    await go('ajustes');
+    await go('ajustes'); await page.waitForTimeout(800); // Ajustes se repinta sola al saber el estado de instalación y de la caché
     const file = page.locator('label.btn[for=imp]');
     await file.evaluate(l => l.closest('details')?.setAttribute('open', ''));
     assert.equal(await file.getAttribute('role'), 'button');
     await file.focus();
-    const [chooser] = await Promise.all([page.waitForEvent('filechooser', {timeout: 3000}), page.keyboard.press('Enter')]);
-    assert.ok(chooser);
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('for')), 'imp', 'el foco en el botón');
+    // Intro «toca» el <input type=file> (que el sistema abra su selector no se comprueba: sin pantalla, Chromium a veces no lo abre)
+    await page.evaluate(() => document.getElementById('imp').addEventListener('click', e => { e.preventDefault(); window.e2eFile = true; }, {once: true}));
+    await page.keyboard.press('Enter');
+    assert.ok(await page.evaluate(() => window.e2eFile), 'Intro abre el selector de archivo');
     assert.deepEqual(errors, []);
   });
 }

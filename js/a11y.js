@@ -74,6 +74,7 @@ export function a11yPass(root) {
       w.className = 'sum-w'; // i18n: no (clase)
       d.replaceWith(w);
       w.append(d);
+      if (d.classList.contains('blk-off')) { d.classList.remove('blk-off'); w.classList.add('blk-off'); } // oculto en Ajustes › Menú: con su «?»
     }
     q.classList.add('sum-q');
     sum.classList.add('has-q');
