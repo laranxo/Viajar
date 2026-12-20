@@ -14,9 +14,10 @@ import {updateLegs, findPlaces, reverseGeocode, AVOID, curvyRoute} from './onlin
 import {options, actionBar, NUM_INPUT, link} from './components.js';
 import {on, commit, render} from './events.js';
 import {$, esc, toast, fmt, fmtDec, days, sleep, numOrNull, sum} from './util.js';
-import {stopsOf, editStops, rememberLegs, insertStop, removeStop, replaceStop, moveStop, reverseStops, roundTrip, trimBefore, trimAfter, optimizeStops,
+import {stopsOf, editStops, rememberLegs, insertStop, removeStop, replaceStop, moveStop, reverseStops, roundTrip, loopPoints, insertLoop, trimBefore, trimAfter, optimizeStops,
   undo, redo, canUndo, canRedo} from './route.js';
 import {mapFocus} from './track.js';
+import {stageKm} from './fitdays.js';
 import {loadWorld, countryAt} from './mapsvg.js';
 
 /** Dónde va la próxima parada: 'best', 'start', 'end' o el índice de la parada delante de la que va. */
@@ -109,7 +110,8 @@ export function stopsList(sc = scn()) {
       <details class="smenu"><summary class="btn sm" aria-label="${t('stops.more')}">⋯</summary><div class="menu">
         <a class="btn sm" href="#mapa" data-act="placeMap" data-id="${id}">${t('ruta.seeMap')}</a>
         ${i ? html`<button class="sm" data-act="stopTrimBefore">${t('stops.trimBefore')}</button>` : ''}
-        ${i < ids.length - 1 ? html`<button class="sm" data-act="stopTrimAfter">${t('stops.trimAfter')}</button>` : ''}</div></details></span></li>
+        ${i < ids.length - 1 ? html`<button class="sm" data-act="stopTrimAfter">${t('stops.trimAfter')}</button>` : ''}
+        <button class="sm" data-act="stopLoop">🔁 ${t('stops.loop')}</button></div></details></span></li>
     ${l ? html`<li class="leg" data-i="${i}"><details><summary>${legSummary(l, r)}</summary>${legFields(l, r)}</details></li>` : ''}`; })}</ol>`;
 }
 
@@ -213,6 +215,16 @@ on('click', 'stopUp', el => { const i = stopIndex(el); return change(ids => move
 on('click', 'stopDel', el => { const i = stopIndex(el); return change(ids => removeStop(ids, i)); });
 on('click', 'stopTrimBefore', el => { const i = stopIndex(el); return change(ids => trimBefore(ids, i)); });
 on('click', 'stopTrimAfter', el => { const i = stopIndex(el); return change(ids => trimAfter(ids, i)); });
+// 🔁 vuelta circular de un día desde la parada; si no te gusta, ↶ Deshacer y otra vez: gira 90° cada vez
+let loopTurn = 0;
+on('click', 'stopLoop', async el => {
+  const i = stopIndex(el), sc = scn(), P = place(stopsOf(sc)[i]), km = stageKm(), loop = [];
+  if (!P) return;
+  for (const q of loopPoints(P, km, loopTurn++)) { const x = await pointPlace(q.lat, q.lon, '', '', EXACT); if (!x) return commit(); loop.push(x.id); }
+  editStops(sc, ids => insertLoop(ids, i, loop));
+  toast(t('stops.loopDone', {km: fmt(km), name: P.name}));
+  return commit();
+});
 on('click', 'routeReverse', () => change(reverseStops));
 on('click', 'routeRound', () => change(roundTrip));
 on('click', 'routeOptimize', () => change(optimizeStops));

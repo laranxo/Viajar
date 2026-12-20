@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh, scenario} from './helpers.mjs';
-import {stopsOf, setStops, insertStop, bestIndex, removeStop, moveStop, reverseStops, roundTrip, trimBefore, trimAfter, optimizeStops,
+import {stopsOf, setStops, insertStop, loopPoints, insertLoop, bestIndex, removeStop, moveStop, reverseStops, roundTrip, trimBefore, trimAfter, optimizeStops,
   editStops, undo, redo, canUndo, clearHistory, newLeg} from '../js/route.js';
 import {parseLocation} from '../js/geo.js';
 import {allPlaces} from '../js/model.js';
@@ -103,4 +103,16 @@ test('coordenadas escritas y enlaces pegados', () => {
   P('https://www.openstreetmap.org/#map=14/40.5/-4.07', 40.5, -4.07);
   P('https://osmand.net/map?pin=40.5,-4.07#14/40.5/-4.07', 40.5, -4.07);
   P('Valdemorillo', null); P('95, 10', null); P('https://example.com/', null); P('2026', null);
+});
+
+test('vuelta circular: tres puntos en un círculo que pasa por la salida, del tamaño de un día y girando 90° cada vez', () => {
+  const p = {lat: 31.63, lon: -8.0}, km = 300, pts = loopPoints(p, km);
+  assert.equal(pts.length, 3);
+  const ring = [p, ...pts, p], straight = ring.slice(1).reduce((s, q, i) => s + haversine(ring[i], q), 0);
+  assert.ok(straight > km / 1.3 * 0.85 && straight < km / 1.3, `en línea recta algo menos que km / 1,3 (${straight})`);
+  assert.ok(pts[1].lat > p.lat + 0.5, 'turn 0: hacia el norte');
+  assert.ok(loopPoints(p, km, 1)[1].lon > p.lon + 0.5, 'turn 1: hacia el este');
+  assert.ok(loopPoints(p, km, 2)[1].lat < p.lat - 0.5, 'turn 2: hacia el sur');
+  assert.deepEqual(insertLoop(['a', 'b', 'c'], 1, ['x', 'y', 'z']), ['a', 'b', 'x', 'y', 'z', 'b', 'c']);
+  assert.deepEqual(insertLoop(['a'], 0, ['x', 'y', 'z']), ['a', 'x', 'y', 'z', 'a']);
 });
