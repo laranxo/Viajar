@@ -17,7 +17,7 @@ export const TYPE = 'xeito-sync';
 const SKIP_TOP = new Set(['live', 'sync', 'active', 'vehicleId', 'journalId', 'ice', 'osmNotes']); // osmNotes: la cola de avisos a OSM sale de un solo móvil
 /** Clave del almacén con los envíos guardados (es de cada perfil). */
 export const SENT = 'sync:sent';
-const SKIP_SETTINGS = new Set(['orsKey', 'mapsUrl', 'offlineZones', 'mapBase', 'mapLayers', 'mapLayersAll', 'mapFull', 'driveMap', 'drvBgSeen', 'odo',
+const SKIP_SETTINGS = new Set(['orsKey', 'mapsUrl', 'offlineZones', 'mapBase', 'mapLayers', 'mapLayersAll', 'mapFull', 'driveMap', 'drvBgSeen', 'odo', 'power', 'powerSlow',
   'charts', 'hiddenTabs', 'autoUpdate', 'autoTrace', 'privacyNoted']);
 /** Envíos de este móvil que se guardan para usarlos de base (los más recientes). */
 const KEEP_SENT = 5;

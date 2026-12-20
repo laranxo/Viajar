@@ -34,6 +34,10 @@ export function moveItem(list, id, d) {
 
 /** Última lectura del GPS: {lat, lon, speed (km/h o null), heading (grados o null), alt (m o null), acc, at}. */
 export let fix = null;
+/** Una lectura del GPS vale para «dónde estás» durante estos minutos. */
+export const FIX_MIN = 2;
+/** Si hay una lectura del GPS reciente (de los últimos FIX_MIN minutos). */
+export const fresh = () => !!fix && Date.now() - fix.at < FIX_MIN * 6e4;
 let watch = null, tick = null, onFix = () => {};
 /** Cada cuánto se repinta lo del GPS aunque no lleguen lecturas (para que una velocidad vieja pase a «—»). */
 export const GPS_TICK_MS = 15000;

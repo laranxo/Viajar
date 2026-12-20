@@ -5,7 +5,7 @@
 import {html} from './html.js';
 import {t} from './i18n.js';
 import {hq} from './helpitems.js';
-import {S, TERRAINS, cname, save} from './model.js';
+import {S, TERRAINS, cname, save, saveSoon, flushSoon} from './model.js';
 import {on, commit, render} from './events.js';
 import {goTo} from './nav.js';
 import {fmt, fdate, here, mapLink, shareText, toast} from './util.js';
@@ -19,15 +19,13 @@ import {sunAt, tzAt, pointAtKm} from './stages.js';
 import {emergency} from './retplan.js';
 import {speedLimits} from './speedlimits.js';
 import {compass} from './meteo.js';
-import {DRIVE_ITEMS, driveItems, moveItem, awake, fix, startGps, startDrive, stopDrive, driving} from './drive.js';
+import {DRIVE_ITEMS, driveItems, moveItem, awake, fix, FIX_MIN, fresh, startGps, startDrive, stopDrive, driving} from './drive.js';
 import {prepare, followState, newNear, OFF_M, NEAR_KM} from './follow.js';
 import {fuelPoints} from './geo.js';
-import {markItem, recFix, recFlush, recNeedsGps, stopVoice} from './markui.js';
-import {rbRows, rbItem} from './roadbookui.js';
+import {markItem, recFix, recNeedsGps, stopVoice} from './markui.js';
+import {rbRows, rbItem, followed, km} from './roadbookui.js';
 import {odoNew, odoStep, odoAdjust, odoReset, chronoMs, chronoToggle, chronoReset, clock, toward} from './odo.js';
 
-/** Una lectura del GPS vale para «dónde estás» durante estos minutos. */
-const FIX_MIN = 2;
 /** Km de ruta que se miran por delante para dormir, agua y puertos. */
 const AHEAD_KM = 400;
 
@@ -140,8 +138,8 @@ const ITEMS = {
   track: () => trackItem(),
   trip: () => tripItem(),
   mark: () => markItem(),
-  roadbook: C => html`<div id="drv-rb">${rbBody(C.R.legs, C.T.km, C.i)}</div>`,
-  compass: C => html`<div id="drv-cmp">${compassBody(C.L.B)}</div>`
+  roadbook: C => html`<div id="drv-rb">${C ? rbBody(C.R.legs, C.T.km, C.i) : rbBody(null, 0, null)}</div>`, // sin C: sin ruta (por la pista)
+  compass: C => html`<div id="drv-cmp">${compassBody(C?.L.B ?? null)}</div>`
 };
 
 /** Minutos de diferencia de una zona horaria con UTC ahora mismo (con el horario de verano que toque). */
@@ -159,8 +157,7 @@ function siteCell(C, cat, label) {
 
 /** Velocidad del GPS («— km/h» sin lectura reciente), ya en millas si se usan. */
 const units = s => imperial(S.settings) ? toImperial(s) : s;
-/** Si hay una lectura del GPS reciente (de los últimos FIX_MIN minutos). */
-export const fresh = () => fix && Date.now() - fix.at < FIX_MIN * 6e4;
+export {fresh}; // ¿lectura del GPS reciente? (drive.js)
 /** El rumbo de una lectura, solo si te mueves (parado, el GPS da rumbos al azar); si no, null. */
 export const heading = f => f.heading != null && f.speed > 3 ? f.heading : null;
 const gpsSpeed = () => units(fresh() && fix.speed != null ? `${fmt(fix.speed)} km/h` : '— km/h'); // i18n: no (unidad)
@@ -178,21 +175,21 @@ export function paintGps(f) {
   const r = F && document.getElementById('drv-rb'); // por la pista, la siguiente casilla cambia con el GPS (por la ruta, con «Llegué»)
   if (r) r.innerHTML = localizeHtml(String(rbBody(null, 0, null, F)), S.settings);
   const k = document.getElementById('drv-cmp');
-  if (k) k.innerHTML = localizeHtml(String(compassBody(cmpStop)), S.settings);
+  if (k) k.innerHTML = localizeHtml(String(compassBody(cmpStop, F)), S.settings);
 }
 
 /** Roadbook: por la pista que sigues (dónde vas en ella) o por la ruta (km hechos, routeKm, y el tramo, leg). */
+/** Las casillas de la pista que sigues, hechas una vez por pista preparada (no con cada lectura del GPS). */
+let rbCache = null;
+const trackRb = T => rbCache?.T === T ? rbCache.rows : (rbCache = {T, rows: rbRows(null, T)}).rows;
 function rbBody(legs, routeKm, leg, F = following()) {
   // sin lectura reciente (túnel, esperando al GPS), donde ibas; nunca vuelve al principio
-  return F ? rbItem(rbRows(null, F.T), F.st ? F.st.along : prev ?? 0) : legs ? rbItem(rbRows(legs), routeKm, leg) : '';
+  return F ? rbItem(trackRb(F.T), F.st ? F.st.along : prev ?? 0) : legs ? rbItem(rbRows(legs), routeKm, leg) : '';
 }
 
 /* ---------- Parcial, crono y brújula (fase 4) ---------- */
 /** El parcial y el crono de este móvil (S.settings.odo, no se sincroniza). */
 const odo = () => ({...odoNew(), ...S.settings.odo});
-/** Cada cuánto, como mucho, se guarda el parcial mientras suma (cada lectura sería escribir sin parar). */
-const ODO_SAVE_MS = 20000;
-let odoSaved = 0, odoDirty = false;
 /** Suma una lectura al parcial (si se ve el dato) y cambia solo su número. */
 function odoFix(f) {
   if (!shownItems().includes('trip')) return;
@@ -201,8 +198,7 @@ function odoFix(f) {
   S.settings.odo = b;
   const el = document.getElementById('drv-odo');
   if (el) el.textContent = odoKm(b);
-  odoDirty = true;
-  if (b.km !== a.km && Date.now() - odoSaved > ODO_SAVE_MS) { odoDirty = false; odoSaved = Date.now(); save(); }
+  saveSoon();
 }
 /** El parcial siempre con 2 decimales (se corrige de 100 en 100 m), en millas si se usan. */
 const odoKm = o => imperial(S.settings) ? `${fmt(o.km / 1.609344, 2)} mi` : `${fmt(o.km, 2)} km`; // i18n: no (unidad)
@@ -230,23 +226,22 @@ function tripItem() {
 /** La siguiente parada del último pintado (la brújula apunta allí si no sigues una pista). */
 let cmpStop = null;
 /** Dato «Brújula»: tu rumbo (si te mueves) y hacia dónde queda el siguiente punto, con la flecha de cuánto girar. */
-function compassBody(stop) {
+function compassBody(stop, F = following()) {
   cmpStop = stop;
-  const F = following(), n = F?.st?.next;
+  const n = F?.st?.next;
   const target = n ? {lat: n.lat, lon: n.lon, name: n.name || t('u.unnamed')} : stop ? {lat: stop.lat, lon: stop.lon, name: stop.name} : null;
   const h = fresh() ? heading(fix) : null, w = fresh() ? toward(fix, target, h) : null;
   const arrow = deg => html`<span class="drive-arrow" style="transform:rotate(${Math.round(deg)}deg)" aria-hidden="true">⬆</span>`;
   // la flecha solo con rumbo (en marcha): parado no se sabe hacia dónde mira el vehículo
   return grid(big(t('odo.heading'), h != null ? html`${compass(h)} ${fmt(h)}°` : '—', h != null ? '' : t('odo.heading.still')),
-    big(target ? t('odo.to', {name: target.name}) : t('odo.to.none'), w ? html`${w.turn != null ? arrow(w.turn) : ''} ${fmt(w.km, w.km < 10 ? 1 : 0)} km` : '—',
+    big(target ? t('odo.to', {name: target.name}) : t('odo.to.none'), w ? html`${w.turn != null ? arrow(w.turn) : ''} ${km(w.km)}` : '—',
       w ? `${compass(w.deg)} ${fmt(w.deg)}°` : t('drv.gps.wait')));
 }
 
 /* ---------- Seguir una pista (fase 3) ---------- */
 /** Pista que sigues ya preparada, km por donde ibas, puntos ya avisados y cuántas lecturas seguidas lleva cada aviso. */
 let prep = null, prev = null, done = new Set(), was = {};
-/** La pista que sigues: visible y marcada con «🧭 Seguir» en Mapa › Mapas y pistas; null si ninguna. */
-export const followed = () => S.layers.find(l => l.follow && !l.hide && l.lines?.length) || null;
+export {followed}; // la pista que sigues (roadbookui.js): «🧭 Seguir» en Mapa › Mapas y pistas
 /** La pista que sigues ({T: preparada, st: dónde estás en ella o null sin GPS}); null si no sigues ninguna. */
 function following() {
   const ly = followed();
@@ -327,7 +322,7 @@ export function driveEmpty(top = true) {
   const ids = shownItems(), tr = ids.includes('track') && trackItem();
   // sin ruta (p. ej. solo un roadbook GPX): la pista, el parcial y la brújula (hacia el siguiente punto de la pista)
   const more = ids.filter(id => id === 'mark' || id === 'trip' || ['compass', 'roadbook'].includes(id) && followed())
-    .map(id => id === 'compass' ? html`<div id="drv-cmp">${compassBody(null)}</div>` : id === 'roadbook' ? html`<div id="drv-rb">${rbBody(null, 0, null)}</div>` : ITEMS[id]());
+    .map(id => ITEMS[id]());
   if (tr || more.length || recNeedsGps()) startGps(paintGps, paintGps);
   return html`<section class="drive" aria-label="${t('er.drive')}">${top ? driveTop() : ''}${tr || html`<p class="muted">${t('er.noLegs')}</p>`}${more}</section>`;
 }
@@ -379,15 +374,13 @@ on('click', 'driveOn', () => { // un solo pintado: el del cambio de pantalla o, 
   const p = startDrive(render); if (location.hash !== '#mapa') location.hash = 'mapa'; else render(); return p;
 });
 /** Guarda el parcial si ha sumado desde el último guardado (al salir o al irse a otra app). */
-const odoFlush = () => { if (odoDirty) { odoDirty = false; odoSaved = Date.now(); save(); } };
-globalThis.document?.addEventListener?.('visibilitychange', () => { if (document.visibilityState === 'hidden') odoFlush(); });
-on('click', 'driveOff', () => { odoFlush(); recFlush(); stopVoice(); stopDrive(); render(); });
+on('click', 'driveOff', () => { flushSoon(); stopVoice(); stopDrive(); render(); });
 /** Cambia el parcial o el crono y lo guarda. */
 const odoSet = fn => { S.settings.odo = fn(odo()); return commit(); };
 on('click', 'odoAdj', el => odoSet(o => odoAdjust(o, +el.dataset.d)));
 on('click', 'odoZero', () => odoSet(odoReset));
-on('click', 'chrGo', () => odoSet(o => chronoToggle(o)));
-on('click', 'chrZero', () => odoSet(o => chronoReset(o)));
+on('click', 'chrGo', () => odoSet(chronoToggle));
+on('click', 'chrZero', () => odoSet(chronoReset));
 globalThis.addEventListener?.('keydown', e => { if (e.key === 'Escape' && driving()) { stopDrive(); render(); } }); // i18n: no (tecla)
 on('click', 'driveShare', async () => {
   const p = fresh() ? fix : await here();

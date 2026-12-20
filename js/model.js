@@ -130,6 +130,15 @@ export async function loadState() {
   S.dbHistory = (S.dbHistory || []).slice(-DB_HISTORY_MAX); // los guardados antes del límite (A-17)
   readFailed = false;
 }
+/** Cada cuánto, como mucho, se guarda lo que cambia con cada lectura del GPS (el parcial, la grabación): cada lectura sería escribir sin parar. */
+export const SOON_MS = 20000;
+let soonAt = 0, soonDirty = false;
+/** Guarda ahora si hace SOON_MS del último guardado; si no, queda pendiente (flushSoon). */
+export function saveSoon() { soonDirty = true; if (Date.now() - soonAt > SOON_MS) flushSoon(); }
+/** Guarda lo pendiente de saveSoon: al salir de Navegar o al irse a otra app. */
+export function flushSoon() { if (soonDirty) { soonDirty = false; soonAt = Date.now(); save(); } }
+globalThis.document?.addEventListener?.('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSoon(); }); // i18n: no (evento)
+
 /**
  * Guarda el estado. Nunca rechaza: si falla (o si al abrir no se pudo leer lo guardado), lo avisa y devuelve false.
  * S.live va en su propia clave y solo se reescribe si cambió: lo grande (sitios, geometrías) no se copia en cada
