@@ -1,0 +1,485 @@
+// Pruebas de pantalla: Gastos y Diario del día, Hoy, En ruta con el cuentakilómetros, gasolineras, talleres, sitios útiles, Cuaderno, Libro, rutas base, equipaje y mis sitios.
+// Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
+import {assert, errors, go, keepOpen, ok, page} from './comun.mjs';
+
+/** Corre las pruebas del grupo en la página común. */
+export default async () => {
+  await ok('gasto de camping con noche y km aparece en el diario', async () => {
+    await go('gastos');
+    await page.fill('#q_amt', '15'); await page.$eval('#qf details.fx', d => { d.open = true; });
+    await page.fill('#q_city', 'Camping Prueba'); await page.fill('#q_dodo', '200000'); await page.selectOption('#q_sleep', 'camping');
+    await page.click('#qf .chips button.chip[value=vida]'); await page.waitForTimeout(400);
+    const d = await page.evaluate(async () => (await import('./js/model.js')).S.days.find(d => d.place?.name === 'Camping Prueba'));
+    assert.ok(d, 'día creado o completado'); assert.equal(d.odo, 200000); assert.equal(d.place.kind, 'camping');
+    await go('diario');
+    assert.match(await page.textContent('main'), /Camping Prueba/);
+     // repostaje con el cuentakilómetros puesto en «Más» (no en el de los litros): también llega al Diario
+    await go('gastos');
+    await page.fill('#q_amt', '60'); await page.$eval('#qf details.fx', d => { d.open = true; }); await page.fill('#q_dodo', '200300');
+    await page.click('#qf button[data-fuel]'); await page.fill('#q_l', '40'); await page.click('#q_fuel button.pri'); await page.waitForTimeout(400);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.expenses.find(e => e.liters === 40)?.odo), 200300);
+    // elegir la foto del ticket no borra lo ya escrito (fecha pasada, importe)
+    await page.fill('#q_date', '2026-01-05'); await page.fill('#q_amt', '12');
+    const png = Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = c.height = 4;
+      const u = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer()); let x = ''; u.forEach(b => { x += String.fromCharCode(b); }); return btoa(x); }), 'base64');
+    await page.setInputFiles('#q_photo', {name: 'ticket.png', mimeType: 'image/png', buffer: png}); await page.waitForTimeout(600);
+    assert.deepEqual([await page.inputValue('#q_date'), await page.inputValue('#q_amt')], ['2026-01-05', '12']);
+    assert.match(await page.textContent('label[for=q_photo]'), /✓/);
+  });
+
+  await ok('ruta recorrida: ubicaciones guardadas en el diario, el mapa y el GPX', async () => {
+    await go('diario');
+    await page.evaluate(async () => {
+      const {S, journal, save} = await import('./js/model.js'), j = journal().id;
+      S.days.push({id: 'tr1', journal: j, date: '2030-05-01', odo: 300000, country: 'MA', place: {kind: 'camping', name: 'Camping Uno', lat: 35.0, lon: -5.0}, notes: ''},
+        {id: 'tr2', journal: j, date: '2030-05-02', odo: 300400, country: 'MA', place: {kind: 'libre', name: 'Playa Dos', lat: 34.0, lon: -6.0}, notes: ''});
+      S.expenses.push({id: 'tr3', journal: j, kind: 'gasto', date: '2030-05-02', country: 'MA', city: 'Gasolinera', cat: 'combustible', amount: 50, cur: 'EUR', rate: 1, eur: 50, lat: 34.5, lon: -5.5});
+      await save(); (await import('./js/events.js')).render();
+    });
+    await page.waitForTimeout(300);
+    const main = await page.textContent('main');
+    assert.match(main, /Ruta recorrida/); assert.match(main, /ubicaciones/);
+    assert.match(main, /Dato dudoso: .*sin trazar por carretera/, 'avisa de que los km son estimados');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=jGpx]')]);
+    const gpx = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
+    assert.match(gpx, /Playa Dos/); assert.match(gpx, /Combustible · Gasolinera/); assert.ok((gpx.match(/<trkseg>/g) || []).length >= 2, 'un segmento por tramo');
+    await page.click('[data-act=jTrackMap]'); await page.waitForTimeout(1200);
+    assert.equal(new URL(page.url()).hash, '#mapa');
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('.leaflet-control-layers-overlays label')].some(l => /Ruta recorrida/.test(l.textContent) && l.querySelector('input').checked)), 'capa encendida');
+    assert.deepEqual(errors, []);
+  });
+
+  await ok('Hoy: gasto en dos toques, día sin duplicar y lista del día', async () => {
+    await go('hoy');
+    const n = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.length);
+    const before = await n();
+    await page.fill('#q_amt', '42'); await page.fill('#q_n', 'pan'); await page.click('.chip[value=vida]'); await page.waitForTimeout(400);
+    assert.equal(await n(), before + 1);
+    await page.fill('#q_amt', '7'); await page.press('#q_amt', 'Enter'); await page.waitForTimeout(300);
+    assert.equal(await n(), before + 1, 'Intro no apunta en una partida al azar');
+    assert.match(await page.textContent('.hoy-list'), /pan/);
+    for (const name of ['Camping Uno', 'Camping Dos']) {
+      await page.fill('#h_odo', '300000'); await page.fill('#h_name', name); await page.click('#hf button.pri'); await page.waitForTimeout(300);
+    }
+    const days = await page.evaluate(async () => { const m = await import('./js/model.js'), {today} = await import('./js/util.js'); return m.S.days.filter(d => d.journal === m.journal().id && d.date === today()); });
+    assert.equal(days.length, 1); assert.equal(days[0].place.name, 'Camping Dos');
+    assert.equal(await page.textContent('#hf button.pri'), 'Actualizar día');
+    const main = await page.textContent('main');
+    assert.match(main, /Medias del viaje/); assert.match(main, /día a día por día/); assert.match(main, /Previsto\/día/);
+    await go('diario');
+    assert.match(await page.textContent('main'), /Día a día \(\d+\)/);
+    await go('gastos');
+    assert.match(await page.textContent('main'), /Real\/día/);
+  });
+
+  await ok('Hoy: repostaje con litros, cuentakilómetros y 📍 a la vista (también en iPhone)', async () => {
+    await go('hoy');
+    await page.context().grantPermissions(['geolocation']).catch(() => {}); // WebKit no siempre lo admite: se simula abajo
+    await page.evaluate(() => { navigator.geolocation.getCurrentPosition = ok => ok({coords: {latitude: 31.6295, longitude: -7.9811}}); });
+    const fuel = () => page.evaluate(async () => (await import('./js/model.js')).S.expenses.filter(e => e.cat === 'combustible'));
+    const before = (await fuel()).length;
+    assert.ok(await page.isVisible('#q_loc'), '📍 a la vista sin desplegar «Más»');
+    assert.equal(await page.isVisible('#q_l'), false, 'los litros solo salen con Combustible');
+    await page.fill('#q_amt', '120'); await page.check('#q_loc');
+    await page.click('.chip[data-fuel]'); await page.waitForTimeout(200);
+    assert.equal((await fuel()).length, before, 'tocar Combustible abre el repostaje, no apunta aún');
+    assert.ok(await page.isVisible('#q_l')); assert.equal(await page.getAttribute('.chip[data-fuel]', 'aria-expanded'), 'true');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'q_l', 'el cursor va a los litros');
+    await page.fill('#q_l', '80.5'); await page.fill('#q_odo', '301000');
+    assert.equal(await page.inputValue('#q_full'), '0', '«lleno» solo si lo marcas'); await page.selectOption('#q_full', '1');
+    await page.click('#q_fuel button.pri'); await page.waitForTimeout(400);
+    const e = (await fuel()).at(-1);
+    assert.equal((await fuel()).length, before + 1);
+    assert.deepEqual([e.amount, e.liters, e.odo, e.full, e.lat, e.lon], [120, 80.5, 301000, true, 31.6295, -7.9811]);
+    assert.equal(await page.isVisible('#q_l'), false, 'tras apuntar se vuelve a cerrar');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    assert.deepEqual(errors, []);
+  });
+
+  await ok('En ruta avanza sola con el cuentakilómetros de Hoy y se puede elegir el tramo a mano', async () => {
+    // primer tramo por carretera (el escenario puede empezar en ferri)
+    const j = await page.evaluate(async () => {
+      const m = await import('./js/model.js'), {compute} = await import('./js/calc.js');
+      return compute(m.scn()).legs.findIndex((r, k, L) => r.l.terrain !== 'ferry' && r.km > 10 && k < L.length - 1);
+    });
+    await go('enruta');
+    for (const v of [String(j + 1), String(j)]) { await page.selectOption('#tr_i', v); await page.waitForTimeout(300); }
+    const {base, delta, want} = await page.evaluate(async j => {
+      const m = await import('./js/model.js'), {compute} = await import('./js/calc.js'), t = await import('./js/trip.js');
+      const legs = compute(m.scn()).legs, base = m.S.trip[m.scn().id].odo, delta = legs[j].km + 5;
+      return {base, delta, want: t.position(legs, {i: j, odo: base}, {odo: base + delta}).i};
+    }, j);
+    assert.ok(base > 0 && want > j, 'el tramo elegido guarda el cuentakilómetros de ese momento');
+    await go('hoy');
+    await page.fill('#h_odo', String(base + delta)); await page.click('#hf button.pri'); await page.waitForTimeout(300);
+    await go('enruta');
+    assert.equal(await page.inputValue('#tr_i'), String(want));
+    assert.match(await page.textContent('main'), /Avanza sola con el cuentakilómetros/);
+    await page.selectOption('#tr_i', String(j)); await page.waitForTimeout(300);
+    assert.equal(await page.inputValue('#tr_i'), String(j), 'a mano manda, por si te desvías');
+    assert.deepEqual(errors, []);
+  });
+
+  await ok('precio por gasolinera (D-11): la más barata cerca de cada repostaje en España, Francia e Italia y su capa del Mapa', async () => {
+    const prev = await page.evaluate(async () => {
+      const {compute} = await import('./js/calc.js'), {newScenario, save, S} = await import('./js/model.js'), store = await import('./js/store.js');
+      const prev = S.active, fuel = S.settings.initialFuel, sc = newScenario(null); // Almería → Barcelona con el depósito vacío: reposta en España
+      sc.name = 'Gasolineras'; sc.legs = [{a: 'ALM', b: 'BCN', terrain: 'convencional', km: null, toll: null, ferryEur: null}]; sc.days = {ES: 3};
+      S.scenarios.push(sc); S.active = sc.id; S.settings.initialFuel = 0; await save();
+      const s = compute(sc).refuels.filter(x => x.country === 'ES').map(x => [x.place.lat + 0.01, x.place.lon, 1.234, 1.345, 'Gasolinera de prueba', '2026-12-18']);
+      await store.set('prices:ES', {date: '2026-12-18', src: 'miteco_eess', s});
+      return {prev, fuel, id: sc.id, n: s.length};
+    });
+    try {
+      assert.ok(prev.n > 0, 'reposta en España');
+      await go('combustible'); await page.waitForTimeout(300);
+      assert.match(await page.textContent('main'), /Más barata a 1(,1)? km: Gasolinera de prueba, 1,234/);
+      await go('mapa'); await page.waitForSelector('.leaflet-control-layers', {timeout: 15000});
+      assert.match(await page.textContent('.leaflet-control-layers'), /Precio por gasolinera/);
+    } finally {
+      await page.evaluate(async ({prev, fuel, id}) => {
+        const {S, save} = await import('./js/model.js');
+        S.scenarios = S.scenarios.filter(x => x.id !== id); S.active = prev; S.settings.initialFuel = fuel; await save();
+      }, prev);
+    }
+  });
+
+  await ok('textos largos plegados y sin desbordar a lo ancho', async () => {
+    await go('combustible');
+    assert.ok(await page.locator('details.more').count() > 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  });
+
+  await ok('recambios y talleres: fichas del país con fuente, corregir y añadir uno propio', async () => {
+    await go('mantenimiento');
+    // la actualización que lanzó otra prueba al volver la red repinta al acabar y borraría lo que se está escribiendo
+    await page.evaluate(async () => (await import('./js/online.js')).updateDone());
+    assert.ok(await page.isVisible('#talleres'));
+    await page.selectOption('select[data-ch=wsCountry]', 'TN'); await page.waitForTimeout(250);
+    assert.match(await page.textContent('main'), /Ital Car SA/);
+    assert.match(await page.textContent('main'), /Tu marca: Iveco[^]*00800 48326 000/, 'el Xeito es Iveco: su asistencia 24 h');
+    assert.ok(await page.locator('#talleres ~ .card a[href="https://dealerlocator.iveco.com"]').count() > 0);
+    assert.ok(await page.locator('#talleres ~ .scroll a[href^="https://"]').count() > 0);
+    await page.click('[data-act=wsNew]'); await page.fill('#wsf [data-k=name]', 'Taller Mohamed'); await page.fill('#wsf [data-k=phone]', '+216 1');
+    await page.click('[data-act=wsAdd]'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /Taller Mohamed/);
+    await page.click('[data-act=wsEdit][data-id=W_TN_SFX]'); await page.fill('#wsf [data-k=phone]', '+216 74 000 000');
+    await page.click('[data-act=wsSave]'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /\+216 74 000 000/);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+    assert.ok(wide, 'la tabla no se sale a lo ancho');
+  });
+
+  await ok('sitios útiles de OpenStreetMap: descarga por la ruta, filtros, mapa y En ruta', async () => {
+    // imitación de Overpass: un camping (con agua y altura máxima de 3 m en el primero) y un cajero en el centro de cada rectángulo pedido
+    let calls = 0, id = 0, failAfter = Infinity;
+    const overpass = /\/api\/interpreter$/; // todos los servidores de OVERPASS (js/online.js)
+    await page.route(overpass, async r => {
+      calls++;
+      if (calls > failAfter) return r.fulfill({status: 504, body: 'ocupado'});
+      const q = decodeURIComponent(r.request().postData().slice(5)), boxes = new Set(q.match(/\([-\d.]+,[-\d.]+,[-\d.]+,[-\d.]+\)/g));
+      const elements = [...boxes].flatMap(b => { const [s, w, n, e] = b.slice(1, -1).split(',').map(Number), lat = (s + n) / 2, lon = (w + e) / 2;
+        return [{type: 'node', id: ++id, lat, lon, tags: {tourism: 'camp_site', name: 'Camping ' + id, drinking_water: 'yes', ...(id === 1 ? {maxheight: '3'} : {}),
+          ...(id % 4 === 1 ? {operator: 'Parque Nacional de Prueba', reservation: 'required', website: 'https://example.org/reservas'} : {})}},
+          {type: 'node', id: ++id, lat, lon: lon + 0.01, tags: {amenity: 'atm'}}]; });
+      await r.fulfill({contentType: 'application/json', body: JSON.stringify({elements})});
+    });
+    // al abrir con conexión se descargan solos; el servidor falla en la segunda parte: lo descargado se queda y se puede seguir
+    failAfter = 1;
+    await go('mapa');
+    // lo que hace la actualización al abrir con conexión (updateAll), sin depender de cuándo acabe la que empezó otra prueba al volver la red
+    await page.evaluate(async () => { const [{updateOsmSites}, {scn}, {render}] = await Promise.all(['osmnet', 'model', 'events'].map(m => import(`./js/${m}.js`))); updateOsmSites(scn()).then(render); });
+    assert.match(await page.textContent('main'), /Sitios útiles en la ruta/);
+    await page.waitForSelector('[data-act=sitesGet]:has-text("Seguir descargando")', {timeout: 60000});
+    assert.match(await page.textContent('main'), /Descarga a medias: 1 de \d+ partes \(OpenStreetMap: /);
+    const partial = await page.locator('main details ul.stops li').count();
+    assert.ok(partial > 0, 'lo de la primera parte ya se ve');
+    failAfter = Infinity;
+    await page.click('[data-act=sitesGet]');
+    await page.waitForSelector('[data-act=sitesGet]:has-text("Actualizar sitios")', {timeout: 10000});
+    assert.match(await page.textContent('main'), /sitios de OpenStreetMap \(ODbL\) a menos de 20 km/);
+    const camps = await page.locator('main details ul.stops li').count();
+    assert.ok(camps > partial, 'sigue desde donde se quedó');
+    assert.doesNotMatch(await page.textContent('main'), /Descarga a medias/);
+    assert.ok(camps > 0, 'lista por tramo');
+    assert.match(await page.textContent('main'), /No cabe: altura máxima 3 m/);
+    // cajeros: no salen hasta elegirlos
+    assert.doesNotMatch(await page.textContent('main details'), /Cajero/);
+    await page.click('[data-act=siteCat][data-k=dinero]'); await page.waitForTimeout(300);
+    assert.equal(await page.getAttribute('[data-act=siteCat][data-k=dinero]', 'aria-pressed'), 'true');
+    assert.ok(await page.locator('main details ul.stops li').count() > camps);
+    await page.click('[data-act=siteCat][data-k=dinero]'); await page.waitForTimeout(300);
+    // un camping con agua sale también al buscar solo agua
+    await page.click('[data-act=siteCat][data-k=pernocta]'); await page.waitForTimeout(300);
+    assert.equal(await page.locator('main details ul.stops li').count(), camps);
+    await page.click('[data-act=siteCat][data-k=pernocta]'); await page.waitForTimeout(300);
+    // campings públicos: 🏛 con su gestor, reserva y web; «Solo públicos o gratis» deja solo esos para dormir
+    const main0 = await page.textContent('main');
+    assert.match(main0, /🏛 público \(Parque Nacional de Prueba\) · .*reserva obligatoria/);
+    assert.ok(await page.locator('main details ul.stops li a[href="https://example.org/reservas"]', {hasText: 'Reservar o ver normas'}).count() > 0);
+    await page.selectOption('#sitePub', '1');
+    await page.waitForFunction(n => document.querySelectorAll('main details ul.stops li').length < n, camps, {timeout: 5000}).catch(() => {});
+    const pubs = await page.locator('main details ul.stops li').count();
+    assert.ok(pubs > 0 && pubs < camps, 'solo los públicos');
+    assert.equal(await page.locator('main details ul.stops li', {hasText: '🏛 público'}).count(), pubs);
+    // en EE. UU., un camping público sin web enlaza a la búsqueda de Recreation.gov; fuera, nada
+    const links = await page.evaluate(async () => { const u = await import('./js/sitesui.js'), s = {id: 'OSM_node_9', cat: 'pernocta', pub: 1, name: 'Goblin Valley'};
+      return [u.siteLinks({...s, lat: 38.5, lon: -110.5}), u.siteLinks({...s, lat: 40.4, lon: -3.7})]; });
+    assert.match(links[0][0].url, /^https:\/\/www\.recreation\.gov\/search\?q=Goblin%20Valley$/); assert.deepEqual(links[1], []);
+    await page.selectOption('#sitePub', '');
+    await page.waitForFunction(n => document.querySelectorAll('main details ul.stops li').length === n, camps, {timeout: 5000}).catch(() => {});
+    assert.equal(await page.locator('main details ul.stops li').count(), camps);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
+    // marcar un sitio como cerrado: deja de salir y se puede deshacer
+    await page.locator('main details ul.stops li [data-act=siteClosed]').first().dispatchEvent('click'); await page.waitForTimeout(300);
+    assert.equal(await page.locator('main details ul.stops li').count(), camps - 1);
+    await page.click('[data-act=siteUnmark]'); await page.waitForTimeout(300);
+    assert.equal(await page.locator('main details ul.stops li').count(), camps);
+    // ⚑ avisar a OpenStreetMap (D-13): la nota lleva el punto del sitio y el motivo, y queda con su enlace
+    let posted = null;
+    await page.route('https://api.openstreetmap.org/**', r => { posted = r.request().postData(); r.fulfill({status: 200, contentType: 'application/json', body: '{"properties":{"id":4242}}'}); });
+    await page.locator('main details ul.stops li [data-act=siteNote]').first().dispatchEvent('click'); await page.waitForTimeout(200);
+    await page.click('#helpPanel [data-nk=nowater]'); await page.fill('#osmn_text', 'grifo seco');
+    await page.click('#helpPanel [data-nsend]'); await page.waitForTimeout(500);
+    assert.match(posted, /^lat=[-\d.]+&lon=[-\d.]+&text=No\+water\+available/);
+    assert.match(posted, /grifo\+seco/);
+    assert.ok(await page.locator('main a[href="https://www.openstreetmap.org/note/4242"]').count() > 0, 'enlace a la nota enviada');
+    await page.unroute('https://api.openstreetmap.org/**');
+    await page.evaluate(async () => { const m = await import('./js/model.js'); delete m.S.osmNotes; m.save(); });
+    // etapas por días con dónde dormir entre los sitios descargados
+    await go('ruta');
+    assert.match(await page.textContent('main'), /Etapas por días/);
+    await page.fill('#stk', '200'); await page.dispatchEvent('#stk', 'change'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /Dormir: ⛺ Camping/);
+    assert.match(await page.textContent('main'), /☀ \d\d:\d\d–\d\d:\d\d/);
+    await go('enruta');
+    assert.match(await page.textContent('main'), /Sitios por delante/);
+    assert.ok(await page.locator('main ul.stops li a[href^="geo:"]').count() > 0, 'sitios por delante con enlace a la app de mapas');
+    // ★ el primero por delante: si está a menos de 150 km, sale arriba en el aviso de Mis sitios
+    const first = page.locator('main ul.stops li').first(), [, firstName, firstKm] = /^\S+ (.+?) · (?:a ([\d.]+) km|aquí)/.exec((await first.textContent()).trim());
+    await first.locator('[data-act=siteFav]').click(); await page.waitForTimeout(300);
+    if ((firstKm ? +firstKm.replace('.', '') : 0) <= 150) assert.match(await page.textContent('#favAhead'), new RegExp(firstName));
+    await page.locator('main ul.stops li [data-act=siteFav]').first().click(); await page.waitForTimeout(300);
+    assert.equal(await page.locator('#favAhead').count(), 0, 'sin míos, sin aviso');
+    // el agua de Combustible cuenta los campings con agua junto a la ruta
+    await go('combustible');
+    const fuelTxt = await page.textContent('main');
+    assert.match(fuelTxt, /Agua: tramo [^→]+→ Camping \d+ \(/);
+    assert.match(fuelTxt, /Cuenta \d+ fuentes, puntos de agua y campings con agua a menos de 5 km/);
+    await page.unroute(overpass);
+  });
+
+  await ok('compartir el plan desde el Panel con la hoja de compartir del móvil', async () => {
+    await go('panel');
+    await page.evaluate(() => { navigator.share = async d => { window.__shared = d; }; });
+    await page.click('[data-act=sharePlan]'); await page.waitForTimeout(300);
+    const d = await page.evaluate(() => window.__shared);
+    assert.match(d.text, /^🧭 /);
+    assert.match(d.text, /Paradas:\n1\. /);
+    assert.match(d.text, /Presupuesto probable: /);
+    assert.match(d.text, /Plan hecho con Xeito Overland: http/);
+  });
+
+  await ok('cuaderno de ruta: se abre desde el Panel, guarda las notas, dibuja el mapa y al imprimir despliega las fuentes', async () => {
+    await go('panel');
+    await page.click('main a[href="#cuaderno"]'); await page.waitForTimeout(600);
+    assert.equal(await page.evaluate(() => location.hash), '#cuaderno');
+    assert.equal(await page.$eval('#secs a.on', a => a.getAttribute('href')), '#panel', 'en la sección Ruta, que vuelve al Panel');
+    assert.equal(await page.locator('#tabs a.on').count(), 0, 'sin pestaña propia');
+    const txt = await page.textContent('main');
+    for (const h of ['El viaje', 'Etapas por días', 'Países y seguridad', 'Fronteras', 'Dónde se va el dinero', 'Papeles']) assert.ok(txt.includes(h), h);
+    assert.ok(await page.locator('#map path').count() > 0, 'mapa de la ruta dibujado');
+    await page.fill('#cdnNotes', 'Llamar al camping'); await page.dispatchEvent('#cdnNotes', 'change'); await page.waitForTimeout(300);
+    await go('panel'); await go('cuaderno');
+    assert.equal(await page.inputValue('#cdnNotes'), 'Llamar al camping', 'las notas se guardan con el escenario');
+    // notas escritas sin salir del cuadro y un bloque plegado por el usuario: las dos cosas salen en el papel
+    await page.fill('#cdnNotes', 'Llamar al camping y al ferri');
+    await keepOpen(false); // las pruebas despliegan solas lo plegado: aquí no
+    await page.click('main .fold-h:has([data-hq="cuaderno.fronteras"]) > .fold-b'); await page.waitForTimeout(200);
+    const folded = await page.locator('main .fold-off').count();
+    await page.evaluate(() => { window.print = () => { window.__printed = {open: [...document.querySelectorAll('#main details')].every(d => d.open), notes: document.querySelector('.cdn-notes-print').textContent}; }; });
+    await page.click('[data-act=cdnPrint]');
+    assert.deepEqual(await page.evaluate(() => window.__printed), {open: true, notes: 'Llamar al camping y al ferri'}, 'todo desplegado y las notas al día antes de imprimir');
+    await page.emulateMedia({media: 'print'});
+    const shown = await page.evaluate(() => ({tools: !!document.querySelector('.cdn-tools').offsetParent, notes: !!document.querySelector('.cdn-notes-print').offsetParent, area: !!document.querySelector('#cdnNotes').offsetParent,
+      hidden: [...document.querySelectorAll('main .fold-off:not(.cdn-notes)')].filter(e => !e.offsetParent).length, kpi: getComputedStyle(document.querySelector('.cdn .kpi b')).color}));
+    await page.emulateMedia({media: 'screen'});
+    assert.ok(folded > 0, 'el bloque se plegó');
+    assert.deepEqual(shown, {tools: false, notes: true, area: false, hidden: 0, kpi: 'rgb(0, 0, 0)'}, 'en papel: sin botones, notas como texto, lo plegado a la vista y cifras en negro');
+    await page.click('main .fold-h:has([data-hq="cuaderno.fronteras"]) > .fold-b'); await page.waitForTimeout(200);
+    await keepOpen(true);
+    await go('panel'); await go('cuaderno');
+    assert.equal(await page.inputValue('#cdnNotes'), 'Llamar al camping y al ferri', 'guardadas al imprimir');
+    await page.fill('#cdnNotes', ''); await page.dispatchEvent('#cdnNotes', 'change'); await page.waitForTimeout(200);
+    assert.deepEqual(errors, []);
+  });
+
+  await ok('diario con fotos y libro del viaje (Pro): fotos del día en Hoy, solo el administrador abre el libro, imprime y descarga un HTML con las fotos dentro', async () => {
+    await go('diario');
+    assert.equal(await page.locator('main a[href="#libro"]').count(), 0, 'usuario normal con Pro apagada: sin libro');
+    await go('libro');
+    assert.match(await page.textContent('main'), /es de Xeito Pro/);
+    // administrador con una clave de prueba (la pública de la app se cambia solo en esta página)
+    await page.evaluate(async () => {
+      const a = await import('./js/apoyo.js'), pair = await crypto.subtle.generateKey({name: 'ECDSA', namedCurve: 'P-256'}, true, ['sign', 'verify']);
+      const priv = await crypto.subtle.exportKey('jwk', pair.privateKey);
+      window.__pub = {...a.PUBLIC_KEY}; Object.assign(a.PUBLIC_KEY, {x: priv.x, y: priv.y});
+      if ((await a.useCode(JSON.stringify(priv))).kind !== 'author') throw new Error('sin modo administrador');
+    });
+    const shot = async (color, w, h) => Buffer.from(await page.evaluate(async ([color, w, h]) => {
+      const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = color; g.fillRect(0, 0, w, h);
+      const u = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer()); let s = ''; u.forEach(b => { s += String.fromCharCode(b); }); return btoa(s);
+    }, [color, w, h]), 'base64');
+    await go('hoy');
+    await page.fill('#h_name', 'Camping Libro'); await page.click('#hf button.pri'); await page.waitForTimeout(300);
+    await page.fill('#h_n', 'Primer día\nCena en el puerto'); // sin guardar: al añadir las fotos no se pierde
+    await page.setInputFiles('#h_photo', [{name: 'a.png', mimeType: 'image/png', buffer: await shot('#c4621d', 2000, 1500)}, {name: 'b.png', mimeType: 'image/png', buffer: await shot('#0e7c86', 800, 600)}]);
+    await page.waitForFunction(() => document.querySelectorAll('#hf img[data-ph]').length === 2 && [...document.querySelectorAll('#hf img[data-ph]')].every(i => i.complete && i.naturalWidth > 0), null, {timeout: 8000});
+    assert.match(await page.textContent('main'), /Fotos del día \(2 de 6\)/);
+    assert.equal(await page.$eval('#hf img[data-ph]', i => i.naturalWidth), 1280, 'reducida como las de los tickets');
+    await page.waitForFunction(() => /MB/.test(document.querySelector('#h_space')?.textContent || ''), null, {timeout: 5000});
+    assert.equal(await page.inputValue('#h_n'), 'Primer día\nCena en el puerto', 'texto largo de varias líneas, guardado al añadir las fotos');
+    await page.click('[data-act=dayPhotoSee]'); await page.waitForSelector('.photo-view img');
+    await page.click('.photo-view');
+    // el libro, desde Diario
+    await go('diario');
+    await page.click('main a[href="#libro"]'); await page.waitForTimeout(800);
+    assert.equal(await page.evaluate(() => location.hash), '#libro');
+    assert.equal(await page.$eval('#secs a.on', a => a.getAttribute('href')), '#diario', 'en la sección Viaje, que vuelve a Diario');
+    assert.equal(await page.locator('#tabs a.on').count(), 0, 'sin pestaña propia');
+    await page.waitForFunction(() => document.querySelectorAll('.lb-ph img').length === 2 && [...document.querySelectorAll('.lb-ph img')].every(i => i.complete && i.naturalWidth > 0), null, {timeout: 8000});
+    assert.ok(await page.locator('#lbMap svg path').count() > 0, 'mapa del recorrido');
+    const txt = await page.textContent('main');
+    for (const x of ['El viaje', 'Recorrido', 'Día a día', 'Camping Libro', 'Cena en el puerto']) assert.ok(txt.includes(x), x);
+    await page.evaluate(() => { window.print = () => { window.__printed = true; }; });
+    await page.click('[data-act=lbPrint]');
+    assert.equal(await page.evaluate(() => window.__printed), true);
+    await page.emulateMedia({media: 'print'});
+    const tools = await page.evaluate(() => !!document.querySelector('.lb-tools').offsetParent);
+    await page.emulateMedia({media: 'screen'});
+    assert.equal(tools, false, 'en papel, sin botones');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=lbFile]')]);
+    assert.match(dl.suggestedFilename(), /^diario_.+\.html$/);
+    const file = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
+    assert.equal((file.match(/<img src="data:image\/jpeg;base64,/g) || []).length, 2, 'las dos fotos dentro');
+    assert.match(file, /Content-Security-Policy/);
+    assert.doesNotMatch(file, /<script|data-ph=/);
+    // el archivo se abre solo, sin la app ni conexión
+    const ctx = await page.context().browser().newContext(), other = await ctx.newPage();
+    await other.setContent(file);
+    assert.deepEqual(await other.evaluate(() => Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().then(() => i.naturalWidth > 0, () => false); }))), [true, true], 'las fotos se ven');
+    await ctx.close();
+    // vista de usuario gratis: sin libro
+    await page.evaluate(async () => (await import('./js/apoyo.js')).setAdminView('gratis'));
+    await go('diario');
+    assert.equal(await page.locator('main a[href="#libro"]').count(), 0);
+    await page.evaluate(async () => (await import('./js/apoyo.js')).setAdminView(''));
+    // quitar las fotos y el día de la prueba
+    await go('hoy');
+    for (let i = 0; i < 2; i++) { page.once('dialog', d => d.accept()); await page.click('[data-act=dayPhotoDel]'); await page.waitForTimeout(300); }
+    assert.equal(await page.locator('#hf img[data-ph]').count(), 0);
+    await page.evaluate(async () => {
+      const a = await import('./js/apoyo.js'), m = await import('./js/model.js');
+      a.leaveAdmin(); Object.assign(a.PUBLIC_KEY, window.__pub);
+      m.S.days = m.S.days.filter(d => d.place?.name !== 'Camping Libro'); m.save();
+    });
+    assert.deepEqual(errors, []);
+  });
+
+  await ok('fichas de las rutas base: al cargar una en Ruta sale su ficha (texto, vías, mejor mes, qué ver y fuentes), también en el Cuaderno', async () => {
+    await go('ruta');
+    await page.selectOption('#preset', 'R_TN'); await page.waitForTimeout(500);
+    const sheet = page.locator('main .sheet');
+    assert.match(await sheet.textContent(), /Sobre la ruta: Túnez desde Génova/);
+    assert.match(await sheet.textContent(), /Pista de tierra \d+ %/);
+    assert.match(await sheet.textContent(), /Mejor mes para salir: /);
+    assert.match(await sheet.locator('a[href*="es.wikivoyage.org/w/index.php?search="]').first().getAttribute('href'), /search=/);
+    assert.equal(await sheet.locator('a[href="https://en.wikivoyage.org/wiki/Tunisia"]').count(), 1, 'fuente');
+    await go('cuaderno');
+    assert.match(await page.textContent('main .sheet'), /Sobre la ruta: Túnez desde Génova/);
+    await go('ruta'); await page.selectOption('#preset', 'R_MA'); await page.waitForTimeout(400); // deja la ruta de siempre
+    assert.deepEqual(errors, []);
+  });
+
+  await ok('gastos repartidos: personas, quién pagó en Hoy y quién debe a quién en Gastos', async () => {
+    await go('gastos');
+    await page.fill('#splitPeople', 'Manu, Ana'); await page.dispatchEvent('#splitPeople', 'change'); await page.waitForTimeout(300);
+    await go('hoy');
+    await page.fill('#q_amt', '40'); await page.selectOption('#q_cur', 'EUR'); await page.selectOption('#q_by', 'Ana');
+    await page.locator('#qf .chips button.chip:not([data-fuel])').first().click(); await page.waitForTimeout(400);
+    await go('gastos');
+    const main = await page.textContent('main');
+    assert.match(main, /Manu paga 20,00 € a Ana/);
+    assert.match(main, /pagó Ana/);
+    if (/sin quién pagó/.test(main)) { await page.click('form[data-sub=splitAssign] button'); await page.waitForTimeout(300); }
+    assert.doesNotMatch(await page.textContent('main'), /sin quién pagó/);
+    // D-12: peso por persona, transferencia hecha y quitarla
+    const pay = async () => (await page.textContent('main')).match(/(Manu|Ana) paga ([\d.,]+) €/)?.slice(1).join(' ');
+    const before = await pay();
+    await page.fill('input[data-ch=splitW][data-p=Ana]', '3'); await page.dispatchEvent('input[data-ch=splitW][data-p=Ana]', 'change'); await page.waitForTimeout(300);
+    assert.notEqual(await pay(), before, 'con peso 3 cambian las cuentas');
+    await page.click('[data-act=splitDone]'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /Estáis en paz/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
+    await page.locator('main details:has-text("Transferencias hechas") summary').click();
+    await page.click('[data-act=splitUndo]'); await page.waitForTimeout(300);
+    assert.ok(await pay());
+    await page.evaluate(async () => { const m = await import('./js/model.js'); delete m.journal().weights; delete m.journal().settled; m.save(); });
+    await page.fill('#splitPeople', ''); await page.dispatchEvent('#splitPeople', 'change'); await page.waitForTimeout(300);
+  });
+
+  await ok('lista de equipaje en Papeles: sugerencias, marcar, añadir y quitar', async () => {
+    await go('papeles');
+    assert.match(await page.textContent('main'), /Equipaje/);
+    assert.match(await page.textContent('main'), /Equipo obligatorio según la Comisión Europea/, 'equipo obligatorio de la ruta con su fuente (D-16)');
+    const grp = page.locator('main details.task:has-text("Ropa")');
+    await grp.locator('summary').click();
+    await grp.locator('input[type=checkbox]').first().check(); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /1 de \d+ preparados/);
+    await page.locator('main details.task:has-text("Ropa") input[name=name]').fill('Bañador');
+    await page.locator('main details.task:has-text("Ropa") form button').click(); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main details.task:has-text("Ropa")'), /Bañador/);
+    page.once('dialog', d => d.accept()); await page.locator('main details.task:has-text("Ropa") [data-act=packDel]').last().click(); await page.waitForTimeout(300);
+    assert.doesNotMatch(await page.textContent('main'), /Bañador/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
+  });
+
+  await ok('importar el CSV de iOverlander: solo en el móvil, con los sitios de la ruta', async () => {
+    await go('mapa');
+    const A = await page.evaluate(async () => { const m = await import('./js/model.js'), c = await import('./js/calc.js'); return c.compute(m.scn()).legs.find(r => r.l.terrain !== 'ferry').A; });
+    const csv = `Location,Name,Category,Description,Latitude,Longitude,Date verified,Open,Big Rig Friendly\nX,Playa IO,Wild Camping,Llano y tranquilo,${A.lat + 0.01},${A.lon},2024-05-01,Yes,No\nX,Cerrado IO,Wild Camping,,${A.lat},${A.lon + 0.01},2024-05-01,No,`;
+    await page.setInputFiles('#ioIn', {name: 'pais.csv', mimeType: 'text/csv', buffer: Buffer.from(csv)});
+    await page.waitForTimeout(400);
+    assert.match(await page.textContent('#toast'), /1 sitios de iOverlander importados \(1 nuevos\)\. 1 cerrados/);
+    const main = await page.textContent('main');
+    assert.match(main, /1 sitios de iOverlander importados \(pais\.csv\)/);
+    assert.match(main, /Playa IO/);
+    assert.match(main, /iOverlander: Wild Camping/);
+    assert.match(main, /No cabe: no apto para vehículos grandes según iOverlander/);
+    assert.doesNotMatch(main, /Cerrado IO/);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.ioSites.items.length), 1, 'guardado en el estado del móvil');
+    page.once('dialog', d => d.accept());
+    await go('mapa');
+    await page.$eval('#ioverlander', d => { d.open = true; }); await page.click('[data-act=ioDel]'); await page.waitForTimeout(300);
+    assert.doesNotMatch(await page.textContent('main'), /Playa IO/);
+  });
+
+  await ok('mis sitios: ☆ guarda un sitio con nota y sigue aunque se quiten los importados', async () => {
+    await go('mapa');
+    const A = await page.evaluate(async () => { const m = await import('./js/model.js'), c = await import('./js/calc.js'); return c.compute(m.scn()).legs.find(r => r.l.terrain !== 'ferry').A; });
+    await page.setInputFiles('#ioIn', {name: 'fav.csv', mimeType: 'text/csv', buffer: Buffer.from(`Name,Category,Latitude,Longitude\nFuente Fav,Water,${A.lat},${A.lon + 0.005}`)});
+    await page.waitForTimeout(400);
+    await page.locator('main li:has-text("Fuente Fav") [data-act=siteFav]').first().dispatchEvent('click'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('#missitios summary'), /Mis sitios \(1\)/);
+    await page.click('#missitios summary');
+    await page.fill('#missitios [data-ch=siteFavNote]', 'grifo detrás'); await page.dispatchEvent('#missitios [data-ch=siteFavNote]', 'change'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /★ grifo detrás/);
+    page.once('dialog', d => d.accept());
+    await page.$eval('#ioverlander', d => { d.open = true; }); await page.click('[data-act=ioDel]'); await page.waitForTimeout(300);
+    assert.match(await page.textContent('main'), /Fuente Fav/, 'sigue en la lista aunque ya no esté importado');
+    await page.$eval('#missitios', d => { d.open = true; }); // sigue abierta tras repintar
+    await page.locator('#missitios [data-act=siteFav]').first().click(); await page.waitForTimeout(300);
+    assert.doesNotMatch(await page.textContent('main'), /Fuente Fav/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
+  });
+};

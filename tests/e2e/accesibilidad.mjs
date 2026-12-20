@@ -1,4 +1,4 @@
-// Pruebas de accesibilidad (WCAG 2.2 AA; Ajustes › Accesibilidad, js/a11y.js), llamadas desde tests/e2e.mjs.
+// Pruebas de pantalla: accesibilidad (WCAG 2.2 AA; Ajustes › Accesibilidad, js/a11y.js). Las corre tests/e2e.mjs en orden.
 // - axe-core (revisión automática de accesibilidad) en todas las pantallas: claro, oscuro, y contraste alto con la letra
 //   al 200 %; sin ningún fallo de nivel A ni AA.
 // - Letra al 200 % en un móvil de 360 px: nada se sale de la pantalla a lo ancho.
@@ -6,9 +6,9 @@
 // - Teclado y lector de pantalla: pestaña actual, pliegues con nombre, «?» fuera de los <summary>, ventana de ayuda que
 //   retiene el foco, botones de archivo alcanzables.
 // Necesita el paquete «axe-core» (como «playwright», sin guardarlo: npm install --no-save axe-core).
-import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
+import {page, go, ok, errors, allTabs, assert} from './comun.mjs';
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -34,7 +34,9 @@ const overflow = page => page.evaluate(() => {
   }).slice(0, 5).map(e => `${e.tagName}.${e.className} «${e.textContent.trim().slice(0, 30)}»`);
 });
 
-export async function a11yTests({page, go, ok, tabs, errors}) {
+/** Corre las pruebas del grupo en la página común. */
+export default async () => {
+  const tabs = await allTabs();
   const setLocal = kv => page.evaluate(kv => { for (const [k, v] of Object.entries(kv)) v ? localStorage.setItem(k, v) : localStorage.removeItem(k); }, kv);
   const reset = async () => { await setLocal({'xo.letra': '', 'xo.contraste': '', 'xo.quieto': ''}); await page.emulateMedia({colorScheme: 'light', contrast: 'no-preference', reducedMotion: 'no-preference'}); };
 
@@ -151,4 +153,4 @@ export async function a11yTests({page, go, ok, tabs, errors}) {
     assert.ok(await page.evaluate(() => window.e2eFile), 'Intro abre el selector de archivo');
     assert.deepEqual(errors, []);
   });
-}
+};
