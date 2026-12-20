@@ -2646,7 +2646,7 @@
   "max.close": "Volver (Esc)",
   "hq.app.hq.t": "Botones «?» de cada bloque",
   "hq.app.hq.what": "Cada bloque de cada pantalla lleva su «?» con qué es y cómo se usa. Todos juntos forman esta Ayuda.",
-  "hq.app.hq.use": "- Toca el «?» para leer la explicación; «Ver en la ayuda completa» te trae aquí, al mismo punto.\n- Los bloques de consulta (clima, gráficos, calculadora, talleres…) se ocultan solo desde Ajustes › Menú, sin borrar nada; al pie de la pantalla, «Mostrar todos» los devuelve.\n- Los avisos y los bloques donde se apuntan datos no se pueden ocultar.",
+  "hq.app.hq.use": "- Toca el «?» para leer la explicación; «Ver en la ayuda completa» te trae aquí, al mismo punto.\n- La ventana se cierra con la ✕ de arriba a la derecha (sigue a la vista aunque bajes), con «Cerrar» al final, tocando fuera o con Esc.\n- Los bloques de consulta (clima, gráficos, calculadora, talleres…) se ocultan solo desde Ajustes › Menú, sin borrar nada; al pie de la pantalla, «Mostrar todos» los devuelve.\n- Los avisos y los bloques donde se apuntan datos no se pueden ocultar.",
   "hq.app.aviso.t": "Aviso «Hay una versión nueva»",
   "hq.app.aviso.what": "La app no se actualiza sola: cuando descarga una versión nueva, pregunta.",
   "hq.app.aviso.use": "«Actualizar» la instala (tus datos se conservan); «Más tarde» la deja para cuando quieras, en Ajustes › Acerca de; «Qué trae» enseña sus novedades antes de decidir. Los datos (base de datos, cambio y km) se actualizan con «Actualizar ahora» en Fuentes, o solos si activas «Actualizar al abrir con conexión» en Ajustes › Privacidad.",

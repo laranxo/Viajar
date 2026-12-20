@@ -304,6 +304,17 @@ try {
     assert.equal(await det.evaluate(d => d.open), false, 'el «?» del summary no despliega');
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#helpPanel').count(), 0, 'Esc cierra');
+    // ayuda larga: la caja baja por dentro y la ✕ sigue a la vista arriba a la derecha, también al final
+    await go('ruta'); await page.click('#helpBtn');
+    const box = page.locator('#helpPanel .help-box');
+    assert.ok(await box.evaluate(b => b.scrollHeight > b.clientHeight + 50), 'la ayuda de Ruta es más alta que la pantalla');
+    await box.evaluate(b => { b.scrollTop = b.scrollHeight; });
+    const xr = await page.locator('#helpPanel .panel-x').evaluate(x => { const r = x.getBoundingClientRect(), b = x.parentElement.getBoundingClientRect(); return {top: r.top - b.top, right: b.right - r.right, h: r.height}; });
+    assert.ok(xr.top >= 0 && xr.top < 20 && xr.right < 20 && xr.h > 30, `✕ arriba a la derecha: ${JSON.stringify(xr)}`);
+    assert.equal(await page.locator('#helpPanel .panel-x').getAttribute('aria-label'), 'Cerrar');
+    await page.click('#helpPanel .panel-x');
+    assert.equal(await page.locator('#helpPanel').count(), 0, 'la ✕ cierra');
+    await go('hoy');
     await page.click('details.fx > summary .hq');
     await page.click('#helpPanel [data-goto]'); await page.waitForTimeout(400);
     assert.equal(await page.evaluate(() => location.hash), '#ayuda');

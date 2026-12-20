@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.243.0 · 2026-12-20
+- ✕ Las ventanas de ayuda «?», Novedades y sugerencias se cierran con una ✕ arriba a la derecha que sigue a la vista aunque bajes por una ayuda larga; ya no hace falta llegar al final para encontrar «Cerrar». (PR 172)
+
 ## 2.242.0 · 2026-12-20
 - 📍 Navegar, fase 5: «Marcar» guarda donde estás con un toque; luego puedes ponerle un icono (⛺ 💧 ⛽ ⚠️ 🔧 📷 ⭐), una foto o una nota de voz de hasta 1 minuto. (PR 171)
 - ⏺ «Grabar» guarda tu recorrido mientras la pantalla está encendida (con la pantalla apagada se corta y sigue en una línea nueva). Lo grabado y los puntos quedan en Mapa › Mapas y pistas, y ⬇ GPX los exporta con la hora de cada punto. (PR 171)
