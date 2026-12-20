@@ -4,7 +4,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh} from './helpers.mjs';
-import {S, DB, newScenario, defaultVehicle} from '../js/model.js';
+import {S, DB, newScenario} from '../js/model.js';
+import {defaultVehicle} from '../js/defaults.js';
 import {compute} from '../js/calc.js';
 import {warnings, warnList, WARN_TOPICS} from '../js/components.js';
 import {typePreset} from '../js/vehicles.js';

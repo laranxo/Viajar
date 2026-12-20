@@ -4,7 +4,8 @@
 import {html, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, scn, cname, DB, save} from '../model.js';
+import {S, scn, DB, save} from '../model.js';
+import {cname} from '../countries.js';
 import {compute} from '../calc.js';
 import {kpi, costBars, warnings, sourcesTable, link} from '../components.js';
 import {fmt, fdate, $} from '../util.js';

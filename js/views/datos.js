@@ -2,7 +2,8 @@
 import {html, th, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, DB, datum, cname} from '../model.js';
+import {S, DB, datum} from '../model.js';
+import {cname} from '../countries.js';
 import {updateAll} from '../online.js';
 import {kpi, badge, foldGroups, actionBar} from '../components.js';
 import {on, render} from '../events.js';

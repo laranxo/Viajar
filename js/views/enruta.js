@@ -3,7 +3,9 @@
 import {html, th} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, DB, TERRAINS, scn, cname} from '../model.js';
+import {S, DB, scn} from '../model.js';
+import {TERRAINS} from '../defaults.js';
+import {cname} from '../countries.js';
 import {compute} from '../calc.js';
 import {stationFor, monthPower, muggy} from '../climate.js';
 import {kpi, options, link, actionBar, passTag, NUM_INPUT} from '../components.js';

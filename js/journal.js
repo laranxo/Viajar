@@ -1,6 +1,7 @@
 // Diario de viaje: varios viajes, registro diario (km y pernocta), gastos e ingresos, y análisis.
 // Sin DOM: todo lo que hay aquí se prueba con node --test.
-import {S, cname, jName, ownName} from './model.js';
+import {S, jName, ownName} from './model.js';
+import {cname} from './countries.js';
 import {t, labels} from './i18n.js';
 import {sum, today, uid, fdate, fmt, mapLink, slug} from './util.js';
 import {realConsumption, FUEL_CAT} from './consumo.js';

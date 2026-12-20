@@ -2,7 +2,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh, scenario} from './helpers.mjs';
-import {S, place, cname} from '../js/model.js';
+import {S, place} from '../js/model.js';
+import {cname} from '../js/countries.js';
 import {compute} from '../js/calc.js';
 import {planText} from '../js/share.js';
 

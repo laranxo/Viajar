@@ -769,7 +769,7 @@ test('gasóleo: todos los países de las rutas base tienen precio (ninguno supue
 });
 
 test('Reino Unido, Suiza y Austria: ficha completa con fuente, ferris y túnel, rutas base, mapas y seguro con la matrícula', async () => {
-  const {isEurope} = await import('../js/model.js');
+  const {isEurope} = await import('../js/countries.js');
   const val = id => DB.data.find(d => d.id === id);
   const keys = ['economia.fx_eur', 'combustible.gasoleo', 'combustible.gasolina', 'visados.visado.ES', 'aduanas.importacion', 'seguros.carta_verde',
     'carreteras.peajes', 'vida.comida_pp_dia', 'vida.camping_noche', 'mantenimiento.iveco'];
@@ -854,7 +854,7 @@ test('rutas de invierno por Albania, Montenegro y Croacia: solo esos países, en
 test('fronteras Schengen: interiores sin control fijo, exteriores con control, EES y controles temporales con fecha', async () => {
   const {steps} = await import('../js/formalities.js');
   const {borderStatus} = await import('../js/geo.js');
-  const {isSchengen, isEU, schengenSince} = await import('../js/model.js');
+  const {isSchengen, isEU, schengenSince} = await import('../js/countries.js');
   const x = (from, to) => ({i: 0, from, to, via: 'tierra', A: {}, B: {}});
   const es = {nationality: 'ES', greenCard: []}, us = {nationality: 'US', greenCard: []};
   const keys = (a, b, st = es) => steps(x(a, b), st).map(s => s.key.split(':').pop());

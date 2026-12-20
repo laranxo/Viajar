@@ -32,7 +32,8 @@ aquí** en su grupo.
 
 | Módulo | Qué hace |
 |---|---|
-| `js/model.js` | `DB` (base + ediciones del usuario) y `S` (estado), carga y guardado, consultas (`datum`, `val`, `place`, `scn`, `fxRate`…) y registro de los datos usados. |
+| `js/model.js` | `DB` (base + ediciones del usuario) y `S` (estado): carga y guardado, datos con fuente (`datum`, `val`, `doubt`), lugares, diarios y escenarios. |
+| `js/defaults.js` | Valores de serie: `TERRAINS`, `CATS`, el vehículo de ejemplo (`defaultVehicle`, `typedVehicle`), `defaultSettings` y `emptyState`. |
 | `js/migrate.js` | `STATE_VERSION` y migraciones del estado guardado. |
 | `js/valid.js` | Reglas de los campos numéricos (sin DOM), reparación de valores imposibles y `safeIds` (ids que llegan de fuera, sin caracteres de HTML). |
 | `js/store.js` | IndexedDB (localStorage solo sin IndexedDB); los fallos al guardar no se callan, un fallo al leer o al abrir rechaza (nunca es «no hay datos») y la conexión perdida se reabre. |
@@ -73,6 +74,7 @@ aquí** en su grupo.
 | Módulo | Qué hace |
 |---|---|
 | `js/calc.js` | Motor de cálculo: consumo, repostajes (`simulateFuel`), presupuesto (`compute`), calendario y avisos. |
+| `js/countries.js` | Países de la base en uso: nombre (`cname`), moneda y cambio (`ccur`, `fxRate`, `toEur`), Europa, UE y Schengen, país de salida y nacionalidades. |
 | `js/geo.js` | Tramos, distancias, ferris, peajes, fronteras y gasolineras a lo largo de la ruta. |
 | `js/route.js` | La ruta como lista de paradas; rehace los tramos conservando sus datos. |
 | `js/vehicles.js` | Tipos de vehículo, valores típicos, combustible y clase en ferris y peajes. |

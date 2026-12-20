@@ -2,7 +2,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh} from './helpers.mjs';
-import {S, fxRate} from '../js/model.js';
+import {S} from '../js/model.js';
+import {fxRate} from '../js/countries.js';
 import {updateFx} from '../js/online.js';
 
 const withRates = async (rates, fn) => {

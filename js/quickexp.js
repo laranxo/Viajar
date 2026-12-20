@@ -4,7 +4,9 @@
 import {html} from './html.js';
 import {t} from './i18n.js';
 import {hq} from './helpitems.js';
-import {S, TERRAINS, currencies} from './model.js';
+import {S} from './model.js';
+import {TERRAINS} from './defaults.js';
+import {currencies} from './countries.js';
 import {PAY, SLEEP, FUEL_CAT, entriesOf} from './journal.js';
 import {expenseCats, incomeCats, kindOfCat, catName} from './cats.js';
 import {catsLink} from './catsui.js';

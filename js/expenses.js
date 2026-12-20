@@ -1,7 +1,8 @@
 // Apuntar un gasto o ingreso en el diario activo, desde Gastos, Hoy (formulario rápido) o Mantenimiento: el cambio de
 // moneda que le toca (el tuyo, el paralelo, el del día con conexión o el guardado), el día del diario que recibe sus km y
 // su noche, el mantenimiento y la foto del ticket. Sin DOM: las pantallas leen el formulario y llaman a addExpense().
-import {S, journal, fxRate, val} from './model.js';
+import {S, journal, val} from './model.js';
+import {fxRate} from './countries.js';
 import {PAY, FUEL_CAT, dayFromExpense, bumpOdo} from './journal.js';
 import {catsOf, kindOfCat} from './cats.js';
 import {dayRates} from './online.js';

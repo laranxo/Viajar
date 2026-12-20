@@ -2,7 +2,8 @@
 // calcular (km, días, países, terreno, fronteras, ferris y mejor época) no va en la ficha: lo saca la app de sus datos,
 // con sus fuentes, y así nunca se queda viejo. Sale en Ruta (bajo «Cargar ruta base») y en el Cuaderno de ruta.
 // La ficha pintada está en js/routeinfoui.js y la descarga en js/online.js (loadRouteInfo).
-import {DB, cname, baseRoutes} from './model.js';
+import {DB, baseRoutes} from './model.js';
+import {cname} from './countries.js';
 import {today} from './util.js';
 import {departureMonths, monthScore} from './climate.js';
 import {crossings} from './formalities.js';

@@ -3,7 +3,8 @@
 import {html} from './html.js';
 import {t} from './i18n.js';
 import {hq} from './helpitems.js';
-import {S, cname} from './model.js';
+import {S} from './model.js';
+import {cname} from './countries.js';
 import {link} from './components.js';
 import {fdate} from './util.js';
 import {on, commit} from './events.js';

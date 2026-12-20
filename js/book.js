@@ -4,7 +4,8 @@
 // cualquier móvil u ordenador. Sin servidor ni dependencias. Solo lleva lo apuntado en el diario: nada inventado.
 import {html, raw} from './html.js';
 import {t, getLang} from './i18n.js';
-import {S, cname, jName} from './model.js';
+import {S, jName} from './model.js';
+import {cname} from './countries.js';
 import {entriesOf, daysOf, daysWithKm, daily, summary, nightLabel, fileName} from './journal.js';
 import {trackPoints, trackSegments, trackLines} from './track.js';
 import {loadWorld, trackSvg} from './mapsvg.js';

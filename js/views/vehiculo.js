@@ -2,7 +2,8 @@
 import {html, th} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, TERRAINS, typedVehicle} from '../model.js';
+import {S} from '../model.js';
+import {TERRAINS, typedVehicle} from '../defaults.js';
 import {field, options, isNum} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {allowAdd} from '../apoyoui.js';

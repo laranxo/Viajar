@@ -3,7 +3,8 @@
 // o vacía). Al final, «¿Quieres un tutorial?». El aviso entero sigue en Ajustes › Acerca de y el de privacidad en Ajustes.
 import {html, tmd} from './html.js';
 import {t} from './i18n.js';
-import {S, DB, scn, save, typedVehicle, newScenario} from './model.js';
+import {S, DB, scn, save, newScenario} from './model.js';
+import {typedVehicle} from './defaults.js';
 import {VTYPES} from './vehicles.js';
 import {VEHICLE} from './valid.js';
 import {field, options} from './components.js';
