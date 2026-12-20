@@ -9,9 +9,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.248.0 · 2026-12-20
-- 🧭 Navegar aprovecha más la pantalla: la siguiente parada va arriba, sobre el mapa, y 📍 Marcar y ⏺ Grabar flotan abajo a la derecha del mapa; los datos van en fichas pequeñas de 3 en fila (2 en «solo los datos»), así se ven unos 8 a la vez en lugar de 2. (PR N)
-- Los datos de Navegar tienen nombres cortos que caben en una línea: Llegada, Luz, Litros, Repostar antes, Gasolinera, Frontera, Trámites, Subida, Velocidad. (PR N)
-- Sin mapa, arriba va la misma barra corta que con mapa (aviso con ? y botones 🗺️ ⚙ ✕), y las fichas son más grandes. (PR N)
+- 🧭 Navegar aprovecha más la pantalla: la siguiente parada va arriba, sobre el mapa, y 📍 Marcar y ⏺ Grabar flotan abajo a la derecha del mapa; los datos van en fichas pequeñas de 3 en fila (2 en «solo los datos»), así se ven unos 8 a la vez en lugar de 2. (PR 177)
+- Los datos de Navegar tienen nombres cortos que caben en una línea: Llegada, Luz, Litros, Repostar antes, Gasolinera, Frontera, Trámites, Subida, Velocidad. (PR 177)
+- Sin mapa, arriba va la misma barra corta que con mapa (aviso con ? y botones 🗺️ ⚙ ✕), y las fichas son más grandes. (PR 177)
 
 ## 2.246.0 · 2026-12-20
 - ✕ Las ventanas de ayuda «?», Novedades y sugerencias se cierran con una ✕ arriba a la derecha que sigue a la vista aunque bajes por una ayuda larga; ya no hace falta llegar al final para encontrar «Cerrar». (PR 174)
