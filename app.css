@@ -671,6 +671,10 @@ table.roadbook tr.done{opacity:.45}table.roadbook tr.next{background:var(--soft)
 .navi .drive .drive-kpis>div>small{font-size:12px;letter-spacing:0;text-transform:none}
 .navi .drive .drive-kpis>div>b{font-size:clamp(19px,5.6vw,24px)}
 .navi .drive .drive-kpis>div>span:not(.btns){font-size:12px}
+/* moto (drive.js BIG): dos columnas y letra más grande, para mirar de reojo y con guantes */
+.navi .drive.big{--cols:2}
+.navi .drive.big .drive-kpis>div>small{font-size:14px}
+.navi .drive.big .drive-kpis>div>b{font-size:clamp(26px,8vw,34px)}
 .drive .drive-odo>div:first-child{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
 .navi .drive .drive-odo>div:first-child{grid-column:span 2}
 .drive .drive-odo>div:first-child>b{grid-row:2}
