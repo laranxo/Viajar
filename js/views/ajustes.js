@@ -14,7 +14,8 @@ import {SETTINGS} from '../valid.js';
 import {toast, curName, regionName, list, APP_NAME} from '../util.js';
 import {VERSION, isInstalled, isIOS, canInstall, promptInstall, checkUpdate, updateReady, pendingVersion, applyUpdate, offlineState} from '../install.js';
 import {t, labels, translateDom, LANGS, chosenLang, chooseLang, systemLang} from '../i18n.js';
-import {THEMES, getTheme, setTheme, getGloves, setGloves} from '../theme.js';
+import {THEMES, getTheme, setTheme} from '../theme.js';
+import {a11yBox} from '../a11yui.js';
 import {POWER_LEVELS, autoLevel, deviceInfo} from '../power.js';
 import {catsSection} from '../catsui.js';
 import {menuCard} from '../menu.js';
@@ -45,15 +46,13 @@ const SAFARI = 'Safari'; // i18n: no (nombre propio)
 
 /** Bloque de Ajustes: envoltorio para el buscador, ocultar bloques y plegar (js/fold.js trata .blk como una tarjeta). */
 const blk = x => x ? html`<div class="blk">${x}</div>` : '';
-/** Apariencia: idioma, unidades, modo claro u oscuro, colores y modo guantes. */
+/** Apariencia: idioma, unidades, modo claro u oscuro, colores y potencia del mapa (letra, contraste y guantes: js/a11yui.js). */
 const lookBox = (st = S.settings) => html`<h2>${t('set.look')} ${hq('ajustes.apariencia')}</h2>
   <div class="card look">
     <div class="row">${field('lang', t('set.lang'), chosenLang(), 'select', langOptions(), 'data-ch="lang"')}
       ${field('units', t('set.units'), st.units || 'metric', 'select', [['metric', t('set.unitsMetric')], ['imperial', t('set.unitsImperial')]], 'data-s="units" data-ch="setting"')}</div>
     ${segField(t('set.mode'), THEMES.map(x => html`<button data-act="theme" data-v="${x.id}" aria-pressed="${x.id === getTheme()}">${x.label}</button>`))}
     ${colorsSeg()}
-    <label class="btn"><input type="checkbox" data-ch="gloves" ${getGloves() ? 'checked' : ''}> 🧤 ${t('set.gloves')}</label>
-    <p class="small muted">${t('set.glovesWhat')}</p>
     ${field('power', t('set.power'), POWER_LEVELS.includes(st.power) ? st.power : '', 'select', powerOptions(), 'data-ch="power"')}
     <p class="small muted">${t('set.powerWhat')}</p>
   </div>`;
@@ -94,7 +93,7 @@ const aboutBox = () => html`<h2 id="acerca">${t('set.about')} ${hq('ajustes.acer
 
 /** Grupos de Ajustes (n.º 8 de «más intuitiva», Manu 2026-12-20): id, clave del título set.grp.<id> y sus bloques. */
 const GROUPS = st => [
-  ['look', [lookBox(st), menuCard()]],
+  ['look', [lookBox(st), a11yBox(), menuCard()]],
   ['data', [backupBox(), syncBox(), profilesBox(), deviceBox()]],
   ['calc', [calcBox(st), catsSection(st), driveCard()]],
   ['net', [onlineBox(st), netBox(), privacyBox()]]
@@ -127,6 +126,8 @@ function findText(el) {
   texts.set(el, s = `${s} ${x ? `${x.what} ${x.use}` : ''}`.toLowerCase());
   return s;
 }
+/** Lo que hay que desplegar de un bloque: su <details> también si js/a11y.js lo envolvió para sacar su «?» (.sum-w). */
+const inner = el => el.classList.contains('sum-w') ? el.firstElementChild : el; // i18n: no (clase)
 /** Búsqueda en curso: se vuelve a aplicar al repintar Ajustes (al cambiar un ajuste no se pierde). */
 let query = '';
 /** Deja a la vista los bloques que contienen el texto (desplegados) y sus grupos; sin texto, todo. Sin repintar. */
@@ -136,7 +137,7 @@ function find(q) {
   let any = false;
   for (const g of main.querySelectorAll('.set-grp')) {
     const parts = [...g.querySelectorAll(':scope > .blk')]; // i18n: no (selector)
-    for (const b of parts) { b.hidden = !!k && !findText(b).includes(k); if (k && !b.hidden) reveal(b.lastElementChild); }
+    for (const b of parts) { b.hidden = !!k && !findText(b).includes(k); if (k && !b.hidden) reveal(inner(b.lastElementChild)); }
     g.hidden = parts.every(b => b.hidden);
     any ||= !g.hidden;
   }
@@ -161,7 +162,6 @@ on('change', 'homeCur', async el => {
 });
 on('change', 'lang', async el => { await chooseLang(el.value); translateDom(); render(); });
 on('click', 'theme', el => { setTheme(el.dataset.v); render(); });
-on('change', 'gloves', el => { setGloves(el.checked); render(); });
 /** Potencia: uno fijo o automático; volver a automático lo vuelve a medir (olvida que fue a tirones). */
 on('change', 'power', el => { if (el.value) S.settings.power = el.value; else delete S.settings.power; delete S.settings.powerSlow; return commit(); });
 on('click', 'install', async () => { if (await promptInstall() === 'accepted') toast(t('set.installing')); });

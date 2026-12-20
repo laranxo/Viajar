@@ -10,6 +10,7 @@ import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {jpeg} from './jpegexif.mjs';
+import {a11yTests} from './e2e-a11y.mjs';
 
 const ENGINE = process.env.BROWSER || 'chromium';
 const engine = createRequire(import.meta.url)('playwright')[ENGINE];
@@ -302,7 +303,7 @@ try {
     }
     await go('hoy');
     const det = page.locator('details.fx');
-    await page.click('details.fx > summary .hq');
+    await page.click('.sum-w:has(>details.fx) > .hq'); // el «?» del <summary>, fuera de él (js/a11y.js)
     assert.equal(await page.locator('#helpPanel h3').textContent(), 'Más: país, pago, ciudad, cambio, ingreso');
     assert.equal(await det.evaluate(d => d.open), false, 'el «?» del summary no despliega');
     await page.keyboard.press('Escape');
@@ -318,7 +319,7 @@ try {
     await page.click('#helpPanel .panel-x');
     assert.equal(await page.locator('#helpPanel').count(), 0, 'la ✕ cierra');
     await go('hoy');
-    await page.click('details.fx > summary .hq');
+    await page.click('.sum-w:has(>details.fx) > .hq'); // el «?» del <summary>, fuera de él (js/a11y.js)
     await page.click('#helpPanel [data-goto]'); await page.waitForTimeout(400);
     assert.equal(await page.evaluate(() => location.hash), '#ayuda');
     assert.ok(await page.evaluate(() => { const r = document.getElementById('ay-hoy-mas').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }), 'va al bloque');
@@ -820,16 +821,16 @@ try {
     await go('ajustes');
     const h = sel => page.evaluate(s => Math.round(document.querySelector(s).getBoundingClientRect().height), sel);
     const before = await h('button.sm');
-    await page.check('[data-ch=gloves]');
+    await page.check('input[data-ch=a11y][data-k=gloves]');
     await page.waitForFunction(() => document.documentElement.hasAttribute('data-guantes'));
     assert.ok(await h('button.sm') >= 48 && await h('button.sm') > before, 'botones pequeños más grandes'); // i18n: no
     assert.ok(await h('main button:not(.hq):not(.fold-b):not(.maxb)') >= 48);
-    assert.ok(await h('[data-ch=gloves]') >= 26, 'casilla grande'); // i18n: no
+    assert.ok(await h('input[data-ch=a11y][data-k=gloves]') >= 26, 'casilla grande'); // i18n: no
     await page.reload(); await page.waitForTimeout(500);
     assert.ok(await page.evaluate(() => document.documentElement.hasAttribute('data-guantes')), 'se mantiene al recargar'); // i18n: no
     await go('enruta');
     assert.ok(await h('[data-act=driveOn]') >= 48);
-    await go('ajustes'); await page.uncheck('[data-ch=gloves]');
+    await go('ajustes'); await page.uncheck('input[data-ch=a11y][data-k=gloves]');
     await page.waitForFunction(() => !document.documentElement.hasAttribute('data-guantes'));
   });
 
@@ -3584,6 +3585,7 @@ try {
     await pub.close();
     await page.unroute(url);
   });
+  await a11yTests({page, go, ok, tabs, errors}); // accesibilidad (tests/e2e-a11y.mjs)
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {
   await browser.close();

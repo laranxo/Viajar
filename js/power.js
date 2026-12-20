@@ -3,6 +3,7 @@
 // puede forzar. Lo elegido y lo medido son de este móvil: S.settings.power y S.settings.powerSlow no se sincronizan.
 // Ojo: Safari dice siempre 4 u 8 núcleos (WebKit, bug 233381) y no dice la memoria; por eso en iPhone manda el pintado.
 import {S} from './model.js';
+import {lessMotion} from './a11y.js';
 
 /** Niveles que se pueden forzar en Ajustes (sin ninguno, automático). */
 export const POWER_LEVELS = ['lite', 'normal', 'full']; // i18n: no (ids)
@@ -67,10 +68,10 @@ export const deviceInfo = (st = S.settings) => {
 };
 /** Nivel en uso: el forzado en Ajustes o el automático. */
 export const powerLevel = (st = S.settings) => POWER_LEVELS.includes(st.power) ? st.power : autoLevel(deviceInfo(st));
-/** Opciones del nivel en uso; sin animaciones también si el sistema pide menos movimiento. */
+/** Opciones del nivel en uso; sin animaciones también con «Menos movimiento» (Ajustes o sistema). */
 export function powerOpts(st = S.settings) {
   const o = POWER[powerLevel(st)];
-  return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? {...o, anim: false} : o; // i18n: no (consulta CSS)
+  return lessMotion() ? {...o, anim: false} : o;
 }
 
 /**

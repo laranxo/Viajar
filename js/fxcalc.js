@@ -2,6 +2,7 @@
 // Se actualiza sin repintar la pantalla para no cerrar el teclado mientras escribes.
 import {html} from './html.js';
 import {t} from './i18n.js';
+import {smoothOk} from './a11y.js';
 import {hq} from './helpitems.js';
 import {currencies, ccur} from './countries.js';
 import {list, toNum} from './util.js';
@@ -94,5 +95,5 @@ on('click', 'calcFrom', el => {
   st.amt = f.amt?.value || st.amt; st.from = f.cur?.value || st.from; st.to = otherThan(st.from);
   if (byId('cx_amt')) { byId('cx_amt').value = st.amt; byId('cx_from').value = st.from; byId('cx_to').value = st.to; }
   refresh();
-  if (box) { box.open = st.open = true; box.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+  if (box) { box.open = st.open = true; box.scrollIntoView({behavior: smoothOk() ? 'smooth' : 'auto', block: 'start'}); }
 });

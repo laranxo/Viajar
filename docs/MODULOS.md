@@ -26,6 +26,8 @@ aquí** en su grupo.
 | `js/onewin.js` | Una sola ventana guarda a la vez (candados Web Locks; si no hay, BroadcastChannel): al abrir la app en otra ventana o pestaña, las demás dejan de guardar y ofrecen «Usar aquí». |
 | `js/backup.js` | Copia de seguridad: archivo sin la clave ORS, fecha de la última copia (`S.live.backup`, va dentro del propio archivo) y recordatorio en Panel y Hoy con «Hacer copia», «Compartir copia» y «Más tarde». |
 | `js/theme.js` | Modo claro u oscuro y gama de colores (`data-tema`, `data-modo`, `data-colores` en `<html>`). |
+| `js/a11y.js` | Accesibilidad de este móvil: tamaño de letra (`SIZES`, `style.fontSize` en `<html>`), contraste alto y menos movimiento (`data-contraste`, `data-quieto`, también si los pide el sistema); `a11yPass()` saca los «?» de los `<summary>` y hace alcanzables los botones de archivo; `smoothOk()`. |
+| `js/a11yui.js` | Ajustes › Accesibilidad (`a11yBox()`) con la declaración de accesibilidad. |
 | `js/twofinger.js` | Mapas dentro de una página que se desplaza: un dedo mueve la página, dos el mapa. |
 
 ## Modelo, guardado y perfiles

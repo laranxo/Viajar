@@ -52,8 +52,15 @@ const isOpen = (key, id) => S.settings.folds?.[key] ?? (revealed.has(key) || !FO
 function show(b, open) {
   b.head.classList.toggle('fold-open', open);
   b.btn.setAttribute('aria-expanded', open);
-  b.btn.setAttribute('aria-label', t(open ? 'fold.close' : 'fold.open')); // i18n: claves fold.*
+  b.btn.setAttribute('aria-label', t(open ? 'fold.close' : 'fold.open', {t: b.name})); // i18n: claves fold.* — con el título: el lector no lee diez «Desplegar» iguales (C-16)
   b.body.forEach(e => e.classList.toggle('fold-off', !open));
+}
+
+/** Título de un bloque tal como se lee, sin su ▸ ni su «?». */
+function headName(head) {
+  const c = head.cloneNode(true);
+  c.querySelectorAll('.hq, .fold-b').forEach(x => x.remove()); // i18n: no (selector)
+  return c.textContent.replace(/\s+/g, ' ').trim();
 }
 
 /** Bloques plegables de la pantalla pintada, por título. */
@@ -77,7 +84,7 @@ export function foldBlocks(root, screen) {
     btn.className = 'fold-b'; // i18n: no (clase)
     parts.head.prepend(btn);
     parts.head.classList.add('fold-h');
-    const b = {...parts, btn, key};
+    const b = {...parts, btn, key, name: headName(parts.head)};
     blocks.set(parts.head, b);
     show(b, isOpen(key, id));
   }
