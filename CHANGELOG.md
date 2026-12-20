@@ -27,6 +27,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Sitios útiles: nueva categoría «Refugio de montaña» (de serie a pie) que también sirve para dormir en las etapas. El equipaje propone botas, bastones y mochila, y Mantenimiento trae un plan para el equipo de montaña. (PR 194)
 - Los textos que antes decían «en bici» valen ahora para cualquier viaje sin motor. (PR 194)
 
+## 2.262.0 · 2026-12-20
+- 🧭 Al seguir una pista, el aviso de fuera de pista y el de punto cercano van según tu vehículo: en camión o autocaravana avisan antes (unos 90 o 75 segundos a tu velocidad, al menos 2 o 1,5 km), en bici o a pie de más cerca. Si escribes tus propios valores en Ajustes › Modo conducción, mandan los tuyos. (PR 188)
+- ⏺ Si estabas grabando y la pantalla se apagó, al volver Navegar te dice cuántos minutos estuvo parada la grabación. (PR 188)
+- 🗺️ Si usas mapas sin conexión y falta el de algún país de la ruta, Navegar te lo dice al entrar, para que lo descargues mientras tengas cobertura. (PR 188)
+
 ## 2.261.0 · 2026-12-20
 - 📢 Avisos del grupo: marca en un punto lo que veas (gasolinera sin combustible, cola, solo efectivo, límite de litros, cerrado, carretera cortada, frontera lenta, peligro, agua, buen sitio para dormir u otra cosa) y mándalo a tu grupo por WhatsApp, SMS o correo, sin servidor ni cuentas. Caducan solos. (PR 191)
 - Al abrir el enlace del mensaje (o pegarlo en Mapa › Sitios), los avisos salen en el mapa, en la ficha de la gasolinera o el sitio y en Navegar, que avisa al acercarte a 2 km. (PR 191)
