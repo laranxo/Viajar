@@ -151,6 +151,8 @@ aquí** en su grupo.
 | `js/ice.js` | Ficha de emergencia (ICE, D-04): campos, líneas con contenido e imagen para la pantalla de bloqueo. |
 | `js/ics.js` | Recordatorios en el calendario del móvil (D-10): archivo .ics con caducidades, último día de visado e importación por país, plan de regreso y mantenimiento con fecha, cada uno con su alarma. |
 | `js/landui.js` | Bloque «¿Puedo dormir aquí?» de En ruta (GPS) y botón en la ficha de cualquier punto del Mapa. |
+| `js/datosui.js` | Ajustes › Mis datos: copia de seguridad, restaurar con «Deshacer», sincronizar, perfiles y «Este móvil» (`fillDevice`). |
+| `js/netui.js` | Ajustes › Conexión y privacidad: servicios en línea, estado de las conexiones con «Probar» y privacidad (`statsNote`). |
 | `js/catsui.js` | Ajustes › Partidas. |
 | `js/apoyoui.js` | Línea ☕ al pie, bloque de apoyo en Ajustes y gamas de colores. |
 | `js/adminui.js` | Bloque «🔑 Administrador» de Ajustes (solo en el móvil con la clave del autor). |
