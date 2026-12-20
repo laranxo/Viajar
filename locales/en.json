@@ -434,6 +434,7 @@
   "stops.trimAfter": "Remove the ones after",
   "stops.loop": "One-day loop from here",
   "stops.loopDone": "Loop of about {km} km (one day) from {name}. Another direction? ↶ Undo and tap again.",
+  "stops.loopSea": "A one-day loop from {name} doesn't fit without crossing the sea or leaving the app's countries.",
   "stops.toll": "toll {v} €",
   "stops.noGps": "Your location could not be found (location permission or GPS).",
   "stops.locating": "Finding where you are…",

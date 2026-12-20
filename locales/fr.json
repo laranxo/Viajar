@@ -434,6 +434,7 @@
   "stops.trimAfter": "Retirer ceux d’après",
   "stops.loop": "Boucle d’une journée depuis ici",
   "stops.loopDone": "Boucle d’environ {km} km (une journée) depuis {name}. Autre direction ? ↶ Annuler et appuyez à nouveau.",
+  "stops.loopSea": "Pas de boucle d’une journée depuis {name} sans passer par la mer ou sortir des pays de l’app.",
   "stops.toll": "péage {v} €",
   "stops.noGps": "Impossible de savoir où vous êtes (autorisation de localisation ou GPS).",
   "stops.locating": "Recherche de votre position…",

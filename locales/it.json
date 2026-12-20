@@ -434,6 +434,7 @@
   "stops.trimAfter": "Togli quelle dopo",
   "stops.loop": "Giro ad anello di un giorno da qui",
   "stops.loopDone": "Anello di circa {km} km (un giorno) da {name}. Altra direzione? ↶ Annulla e tocca di nuovo.",
+  "stops.loopSea": "Da {name} non ci sta un anello di un giorno senza passare dal mare o uscire dai paesi dell’app.",
   "stops.toll": "pedaggio {v} €",
   "stops.noGps": "Impossibile sapere dove ti trovi (permesso di posizione o GPS).",
   "stops.locating": "Cerco dove ti trovi…",

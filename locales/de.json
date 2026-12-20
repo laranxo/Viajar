@@ -434,6 +434,7 @@
   "stops.trimAfter": "Die danach entfernen",
   "stops.loop": "Tagesrunde von hier",
   "stops.loopDone": "Runde von etwa {km} km (ein Tag) ab {name}. Andere Richtung? ↶ Rückgängig und erneut tippen.",
+  "stops.loopSea": "Von {name} passt keine Tagesrunde, ohne übers Meer zu gehen oder die Länder der App zu verlassen.",
   "stops.toll": "Maut {v} €",
   "stops.noGps": "Dein Standort konnte nicht ermittelt werden (Standortberechtigung oder GPS).",
   "stops.locating": "Standort wird gesucht…",

@@ -434,6 +434,7 @@
   "stops.trimAfter": "Quitar las de después",
   "stops.loop": "Vuelta circular de un día desde aquí",
   "stops.loopDone": "Vuelta circular de unos {km} km (un día) desde {name}. ¿Otra dirección? ↶ Deshacer y pulsa otra vez.",
+  "stops.loopSea": "No cabe una vuelta de un día desde {name} sin pasar por el mar o salir de los países de la app.",
   "stops.toll": "peaje {v} €",
   "stops.noGps": "No se ha podido saber dónde estás (permiso de ubicación o GPS).",
   "stops.locating": "Buscando dónde estás…",

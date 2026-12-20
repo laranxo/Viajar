@@ -17,6 +17,7 @@ import {$, esc, toast, fmt, fmtDec, days, sleep, numOrNull, sum} from './util.js
 import {stopsOf, editStops, rememberLegs, insertStop, removeStop, replaceStop, moveStop, reverseStops, roundTrip, loopPoints, insertLoop, trimBefore, trimAfter, optimizeStops,
   undo, redo, canUndo, canRedo} from './route.js';
 import {mapFocus} from './track.js';
+import {POLITE_DELAY} from './net.js';
 import {stageKm} from './fitdays.js';
 import {loadWorld, countryAt} from './mapsvg.js';
 
@@ -215,15 +216,31 @@ on('click', 'stopUp', el => { const i = stopIndex(el); return change(ids => move
 on('click', 'stopDel', el => { const i = stopIndex(el); return change(ids => removeStop(ids, i)); });
 on('click', 'stopTrimBefore', el => { const i = stopIndex(el); return change(ids => trimBefore(ids, i)); });
 on('click', 'stopTrimAfter', el => { const i = stopIndex(el); return change(ids => trimAfter(ids, i)); });
-// 🔁 vuelta circular de un día desde la parada; si no te gusta, ↶ Deshacer y otra vez: gira 90° cada vez
-let loopTurn = 0;
+// 🔁 vuelta circular de un día desde la parada; si no te gusta, ↶ Deshacer y otra vez: gira 90° cada vez. Sin puntos en el
+// mar ni fuera de los países de la app (prueba los cuatro lados) y con una petición por segundo a Nominatim.
+let loopTurn = 0, looping = false;
 on('click', 'stopLoop', async el => {
+  if (looping) return;
   const i = stopIndex(el), sc = scn(), P = place(stopsOf(sc)[i]), km = stageKm(), loop = [];
   if (!P) return;
-  for (const q of loopPoints(P, km, loopTurn++)) { const x = await pointPlace(q.lat, q.lon, '', '', EXACT); if (!x) return commit(); loop.push(x.id); }
-  editStops(sc, ids => insertLoop(ids, i, loop));
-  toast(t('stops.loopDone', {km: fmt(km), name: P.name}));
-  return commit();
+  looping = true;
+  try {
+    await loadWorld();
+    const onLand = q => DB.countries[countryAt(q.lat, q.lon)];
+    let pts = null;
+    for (let k = 0; k < 4 && !pts; k++) { const c = loopPoints(P, km, loopTurn++); if (c.every(onLand)) pts = c; }
+    if (!pts) return toast(t('stops.loopSea', {name: P.name}));
+    for (const [k, q] of pts.entries()) {
+      if (k && navigator.onLine) await sleep(POLITE_DELAY); // Nominatim: una petición por segundo
+      const x = await pointPlace(q.lat, q.lon, '', '', EXACT);
+      if (!x) return commit();
+      loop.push(x.id);
+    }
+    if (scn() !== sc || stopsOf(sc)[i] !== P.id) return; // la ruta cambió mientras tanto: no se mete donde no toca
+    editStops(sc, ids => insertLoop(ids, i, loop));
+    toast(t('stops.loopDone', {km: fmt(km), name: P.name}));
+    return commit();
+  } finally { looping = false; }
 });
 on('click', 'routeReverse', () => change(reverseStops));
 on('click', 'routeRound', () => change(roundTrip));
