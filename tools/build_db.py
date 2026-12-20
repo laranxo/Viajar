@@ -562,7 +562,7 @@ forum = {"url":"https://overlanders.discourse.group","name":"Foro Overlanders","
                        "ideas":{"slug":"ideas-app-viajar","id":9,"name":"Ideas para la app y el foro"}},
          "tags":{"camion":["camiones","buses"],"autocaravana":["autocaravanas"],"furgoneta":["campers"],"caravana":["caravanas"],
                  "todoterreno":["todoterrenos-4x4"],"coche":["coches"],"moto":["motos"],
-                 "camper":["camiones"],"bici":["bicicletas"]}}
+                 "camper":["camiones"],"bici":["bicicletas"],"pie":["caminantes"]}}
 
 # ---------- Sugerencias y avisos de fallos («💡 Sugerir o avisar», js/feedback.js) ----------
 # Correo al que la app manda ideas, fallos y datos erróneos (además de la categoría «ideas» del foro). Vacío = solo foro.
@@ -616,7 +616,7 @@ DATA_DATES = {"LY.aduanas.coste": "2010-09", "LY.seguros.coste": "2010-09", "EG.
 for x in data:
     if x["id"] in DATA_DATES: x["data_date"] = DATA_DATES[x["id"]]
 assert set(DATA_DATES) <= {x["id"] for x in data}, "DATA_DATES nombra datos que no existen"
-db = {"meta":{"version":"2026-12-18.8","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-20.1","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "schengen":{"since":SCHENGEN,"eu":sorted(EU),"source":"ec_schengen","consulted":SCH_DAY},
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"brands":brands,"forum":forum,"feedback":feedback,"stats":stats,"equipment":EQUIPMENT}

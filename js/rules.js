@@ -4,7 +4,7 @@ import {datum, val} from './model.js';
 import {cname, isEurope, toEur} from './countries.js';
 import {fmt} from './util.js';
 import {t} from './i18n.js';
-import {HGV_KG, isTruck, hasEngine} from './vehicles.js';
+import {HGV_KG, isTruck, hasEngine, isFoot} from './vehicles.js';
 
 /** Fuentes de las normas que no son de un país (se citan en el texto del aviso). */
 export const RULE_SRC = { // i18n: no (títulos de las fuentes, como en db.json)
@@ -68,7 +68,7 @@ export function ruleWarnings(V, seq, hasFerry) {
     if (s && V.fuel === 'gasoleo' && +V.year >= MODERN_DIESEL_YEAR)
       w.push(['warn', t('rule.sulphur', {c: cname(c), v: s.value, year: V.year, notes: s.notes, src: s.source_name})]);
   }
-  if (V.rental && (hasFerry || seq.some(c => !isEurope(c))))
+  if (V.rental && !isFoot(V) && (hasFerry || seq.some(c => !isEurope(c))))
     w.push(['bad', t('rule.rental', {src: RULE_SRC.alquiler.name})]);
   return w;
 }

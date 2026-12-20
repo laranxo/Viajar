@@ -2441,12 +2441,12 @@ try {
     for (const sel of ['select[data-k=fuel]', '#vehAwd', '#vehToll', 'input[data-ch=tanks]', 'input[data-k=cons]', 'input[data-ch=factor]'])
       assert.equal(await page.locator(sel).count(), 0, `en bici no sale ${sel}`);
     await go('combustible');
-    assert.match(await page.textContent('main'), /La bici no gasta combustible/);
+    assert.match(await page.textContent('main'), /Sin motor no hay combustible/);
     assert.doesNotMatch(await page.textContent('main'), /Combustible al salir/);
     await go('enruta');
     assert.equal(await page.locator('#tr_l').count(), 0, 'En ruta no pide litros');
     await go('panel');
-    assert.match(await page.textContent('main'), /en bici, 15 km\/h/);
+    assert.match(await page.textContent('main'), /15 km\/h de media/);
     await go('mantenimiento');
     assert.match(await page.textContent('main'), /limpiar y engrasar/);
     assert.match(await page.textContent('[data-act=wsOsm]'), /talleres de bici/);
@@ -2458,6 +2458,29 @@ try {
     assert.equal(await page.inputValue('input[data-ch=tanks]'), '200');
     await page.selectOption('#vehSel', 'v1'); await page.waitForTimeout(300);
   });
+
+  await ok('a pie: ruta a pie, sin medidas ni combustible, 20 km al día, ferri de pasajero, refugios y equipo de montaña', async () => { try {
+    await go('vehiculo');
+    await page.click('[data-act=vehAdd]'); await page.click('[data-act=vehNew][data-k=pie]'); await page.waitForTimeout(300);
+    assert.equal(await page.inputValue('#vehType'), 'pie');
+    const main = await page.textContent('main');
+    assert.match(main, /Ruta calculada a pie/);
+    assert.match(main, /se estima como pasajero a pie/);
+    assert.match(main, /Peso total con equipaje/);
+    for (const sel of ['input[data-k=length]', 'input[data-k=height]', 'input[data-k=tyres]', '#vehRent', '#vehAwd', 'select[data-k=fuel]', 'input[data-ch=tanks]'])
+      assert.equal(await page.locator(sel).count(), 0, `a pie no sale ${sel}`);
+    assert.deepEqual(await page.evaluate(async () => (await import('./js/model.js')).S.settings.siteCats), ['pernocta', 'agua', 'refugio'], 'busca refugios de serie');
+    await go('combustible');
+    assert.match(await page.textContent('main'), /Sin motor no hay combustible/);
+    assert.equal(await page.evaluate(async () => { const {S} = await import('./js/model.js'), {stageKm} = await import('./js/fitdays.js'), k = S.settings.stageKm;
+      S.settings.stageKm = null; const n = stageKm(); S.settings.stageKm = k; return n; }), 20, '4 km/h de media: 20 km al día si no pones otro máximo');
+    await go('panel');
+    assert.match(await page.textContent('main'), /4 km\/h de media/);
+    await go('mantenimiento');
+    assert.match(await page.textContent('main'), /Impermeabilizar botas y chubasquero/);
+    assert.match(await page.textContent('[data-act=wsOsm]'), /talleres de calzado y montaña/);
+    assert.deepEqual(errors, []);
+  } finally { await go('vehiculo'); await page.selectOption('#vehSel', 'v1'); await page.waitForTimeout(300); } });
 
   await ok('viaje en grupo: el camper y la moto van con el Xeito; Combustible compara la autonomía de todos', async () => {
     await go('vehiculo');

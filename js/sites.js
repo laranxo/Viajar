@@ -1,6 +1,8 @@
-// Sitios útiles a lo largo de la ruta (OpenStreetMap): dónde dormir, coger agua, vaciar, ducharse, lavar, gas, dinero y, si se eligen, hoteles, talleres, GLP y parques infantiles.
+// Sitios útiles a lo largo de la ruta (OpenStreetMap): dónde dormir, coger agua, vaciar, ducharse, lavar, gas, dinero y, si se eligen, hoteles,
+// talleres, GLP, parques infantiles y refugios de montaña.
 // Sin DOM ni red: aquí se arma la consulta, se leen los resultados y se cruzan con la ruta. Se prueba con node --test.
 import {haversine, fmtDec, daysSince, KM_LAT, kmLon} from './util.js';
+import {hasEngine, isFoot} from './vehicles.js';
 import {t, has} from './i18n.js';
 import {pointsAlongLeg, legKey} from './geo.js';
 
@@ -20,6 +22,8 @@ export const SITE_CATS = {
   taller: {icon: '🔧', color: '#5b6b2e', opt: true, tags: [['shop', 'car_repair'], ['shop', 'motorcycle_repair'], ['shop', 'motorcycle'], ['shop', 'tyres']]},
   glp: {icon: '⛽', color: '#8a4fbf', opt: true, tags: [['fuel:lpg', 'yes']]},
   parque: {icon: '🛝', color: '#d4498b', opt: true, tags: [['leisure', 'playground']]},
+  // refugios de montaña, guardados o libres (de serie a pie)
+  refugio: {icon: '🛖', color: '#8d6e63', opt: true, tags: [['tourism', 'alpine_hut'], ['tourism', 'wilderness_hut']]},
   // solo de los CSV de iOverlander importados (js/ioverlander.js): no se pide a OpenStreetMap
   otros: {icon: '📌', color: '#6b5b95', local: true, tags: []}
 };
@@ -121,9 +125,10 @@ export const SITES_SOURCE = {source_name: 'OpenStreetMap (ODbL)', // i18n: no (n
  */
 export function siteLimits(s, V) {
   const why = [];
+  if (isFoot(V)) return why; // a pie se cabe en todas partes
   if (s.maxh && +V.height && s.maxh < +V.height) why.push(t('site.maxh', {m: fmtDec(s.maxh)}));
   if (s.maxl && +V.length && s.maxl < +V.length) why.push(t('site.maxl', {m: fmtDec(s.maxl)}));
-  if (s.motorhome === 'no') why.push(t('site.noMotorhome'));
+  if (s.motorhome === 'no' && hasEngine(V)) why.push(t('site.noMotorhome'));
   if (s.hgv === 'no' && +V.mma > 3500) why.push(t('site.noHgv'));
   if (s.bigrig === 'no' && (+V.mma > 3500 || +V.length > 7)) why.push(t('site.noBigrig'));
   return why;

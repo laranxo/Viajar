@@ -13,7 +13,7 @@ export const DRIVE_IDS = ['next', 'mark', 'track', 'trip', 'light', 'fuel', 'bor
  * Cada tipo de vehículo (js/vehicles.js) en su grupo: los datos de serie cambian con lo que se lleva (Manu 2026-12-20,
  * «Navegar y roadbook según el vehículo»). El camión camper vive dentro: va con las autocaravanas.
  */
-const GROUP = {camion: 'truck', camper: 'home', autocaravana: 'home', furgoneta: 'home', caravana: 'home', todoterreno: 'awd', coche: 'car', moto: 'moto', bici: 'bike'};
+const GROUP = {camion: 'truck', camper: 'home', autocaravana: 'home', furgoneta: 'home', caravana: 'home', todoterreno: 'awd', coche: 'car', moto: 'moto', bici: 'bike', pie: 'bike'}; // a pie, como la bici hasta tener su grupo
 /** Grupo de un tipo de vehículo (el camión si no se conoce). */
 export const driveGroup = type => GROUP[type] || 'truck';
 const START = ['next', 'mark', 'track'], END = ['alerts', 'sos'];

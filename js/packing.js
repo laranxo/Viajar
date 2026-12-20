@@ -3,18 +3,19 @@
 // Sin DOM: se prueba con node --test.
 import {t} from './i18n.js';
 import {uid} from './util.js';
-import {hasEngine, isAwd, isTruck, AWD_TERRAINS, HGV_KG} from './vehicles.js';
+import {hasEngine, isFoot, isAwd, isTruck, AWD_TERRAINS, HGV_KG} from './vehicles.js';
 
 /** Grupos en el orden en que salen; su nombre, en locales/ (pack.g.*). */
 export const PACK_GROUPS = ['papeles', 'vehiculo', 'recambios', 'agua', 'dormir', 'ropa', 'salud', 'electro'];
 
 /**
- * Situación del viaje que decide qué se propone: con motor o en bici, moto, 4x4 o pistas en la ruta, arena,
+ * Situación del viaje que decide qué se propone: con motor, en bici o a pie, moto, 4x4 o pistas en la ruta, arena,
  * fuera de Europa y si se duerme en el vehículo o en tienda (no solo en hotel).
  */
 export function packContext(V, R, isEurope, equipment = {}) {
   const terrains = new Set((R?.legs || []).map(r => r.l.terrain));
   return {required: requiredGear(V, R?.crossed || R?.visited || [], equipment), engine: hasEngine(V), moto: V.type === 'moto', car: hasEngine(V) && V.type !== 'moto',
+    foot: isFoot(V), bike: !hasEngine(V) && !isFoot(V),
     offroad: isAwd(V) || AWD_TERRAINS.some(x => terrains.has(x)), sand: terrains.has('arena'),
     away: (R?.visited || []).some(c => !isEurope(c)), camp: (+V.nights?.camping || 0) + (+V.nights?.libre || 0) > 0};
 }
@@ -42,12 +43,13 @@ const ITEMS = [
   ['vehiculo', 'vest', c => c.engine], ['vehiculo', 'triangles', c => c.car], ['vehiculo', 'extinguisher', c => c.car], ['vehiculo', 'spare', c => c.car],
   ['vehiculo', 'jack', c => c.car], ['vehiculo', 'compressor', c => c.engine], ['vehiculo', 'jumper', c => c.engine], ['vehiculo', 'tools'],
   ['vehiculo', 'strap', c => c.car && c.offroad], ['vehiculo', 'shovel', c => c.car && c.offroad], ['vehiculo', 'sandTracks', c => c.car && c.sand],
-  ['vehiculo', 'jerrycan', c => c.engine && c.away], ['vehiculo', 'bikeRepair', c => !c.engine], ['vehiculo', 'pump', c => !c.engine], ['vehiculo', 'lock'], ['vehiculo', 'bulbs', () => false],
+  ['vehiculo', 'jerrycan', c => c.engine && c.away], ['vehiculo', 'bikeRepair', c => c.bike], ['vehiculo', 'pump', c => c.bike], ['vehiculo', 'lock', c => !c.foot],
+  ['vehiculo', 'boots', c => c.foot], ['vehiculo', 'poles', c => c.foot], ['vehiculo', 'backpack', c => c.foot], ['vehiculo', 'bulbs', () => false],
   ['recambios', 'filters', c => c.engine], ['recambios', 'belts', c => c.car], ['recambios', 'fluids', c => c.engine], ['recambios', 'fuses', c => c.engine],
-  ['recambios', 'tubes', c => !c.engine || c.moto], ['recambios', 'chain', c => !c.engine || c.moto], ['recambios', 'tape'],
+  ['recambios', 'tubes', c => c.bike || c.moto], ['recambios', 'chain', c => c.bike || c.moto], ['recambios', 'tape'],
   ['agua', 'waterCans'], ['agua', 'purifier', c => c.away], ['agua', 'stove', c => c.camp], ['agua', 'cookware', c => c.camp], ['agua', 'food'],
   ['dormir', 'sleepingBag', c => c.camp], ['dormir', 'mat', c => c.camp && !c.car], ['dormir', 'tent', c => c.camp && !c.car], ['dormir', 'headlamp'], ['dormir', 'mosquitoNet', c => c.away],
-  ['ropa', 'warm'], ['ropa', 'rain'], ['ropa', 'sunHat'], ['ropa', 'sandals'], ['ropa', 'helmet', c => c.moto || !c.engine],
+  ['ropa', 'warm'], ['ropa', 'rain'], ['ropa', 'sunHat'], ['ropa', 'sandals'], ['ropa', 'helmet', c => c.moto || c.bike],
   ['salud', 'firstAid'], ['salud', 'meds'], ['salud', 'sunscreen'], ['salud', 'repellent', c => c.away], ['salud', 'rehydration', c => c.away],
   ['electro', 'chargers'], ['electro', 'powerbank'], ['electro', 'adapter', c => c.away], ['electro', 'offlineMaps']
 ];

@@ -5,7 +5,7 @@ import {html, tmd} from './html.js';
 import {t} from './i18n.js';
 import {S, DB, scn, save, newScenario} from './model.js';
 import {typedVehicle} from './defaults.js';
-import {VTYPES} from './vehicles.js';
+import {VTYPES, isFoot} from './vehicles.js';
 import {VEHICLE} from './valid.js';
 import {field, options} from './components.js';
 import {on, commit, setNum} from './events.js';
@@ -38,7 +38,7 @@ export function onboard(name) {
     const V = S.vehicle, mine = !V.example;
     return card(t('ob.2.t'), html`<div class="chips">${Object.entries(VTYPES).map(([k, x]) => html`<button class="chip" data-act="obVeh" data-k="${k}"
       aria-pressed="${String(mine && V.type === k)}">${x.icon} ${x.label}</button>`)}</div>
-      ${mine ? html`<p class="small muted">${t('ob.2.sizes')}</p><div class="row">${SIZES.map(k => field(k, t(`veh.f.${k}`), V[k], 'number', [], 'data-ch="obSize"'))}</div>` : ''}
+      ${mine ? html`<p class="small muted">${t('ob.2.sizes')}</p><div class="row">${(isFoot(V) ? ['mma'] : SIZES).map(k => field(k, t(isFoot(V) ? 'veh.f.mma.body' : `veh.f.${k}`), V[k], 'number', [], 'data-ch="obSize"'))}</div>` : ''}
       <div class="row">${mine ? html`<button class="pri" data-act="obNext">${t('ob.next')}</button>` : ''}<button data-act="obNext">${mine ? t('ob.2.later') : t('ob.2.example')}</button></div>`);
   }
   if (n === 3) return card(t('ob.3.t'), html`<p class="small muted">${t('ob.3.text')}</p>

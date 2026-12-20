@@ -5,7 +5,8 @@ import {S} from './model.js';
 import {legKey, legKm, pointsAlongLeg} from './geo.js';
 import {t} from './i18n.js';
 import {haversine, fmt} from './util.js';
-import {vtype, fuelKey, hasEngine, HGV_KG} from './vehicles.js';
+import {vtype, fuelKey, hasEngine, isFoot, HGV_KG} from './vehicles.js';
+import {walkHours} from './paths.js';
 
 /** Una altura cada 250 m del trazado. */
 export const STEP_KM = 0.25;
@@ -160,10 +161,12 @@ export function vehicleMass(V) {
  * Efecto del relieve de un tramo (st = profileStats) en el vehículo V:
  * litros = masa × g × metros de subida de más ÷ (rendimiento × energía del litro); en bajada no se ahorra (freno motor).
  * horas de más: en cada km, la velocidad que da la potencia sostenida en esa pendiente (o DOWN_KMH bajando fuerte),
- * si es menor que tu velocidad media. Sin potencia apuntada (y sin ser bici), hours = null.
+ * si es menor que tu velocidad media. Sin potencia apuntada (y sin ser bici), hours = null. A pie, la regla de Naismith:
+ * una hora más por cada 600 m de subida.
  */
 export function reliefEffect(st, V) {
   const {kg, src} = vehicleMass(V), E = ENERGY[fuelKey(V.fuel)] || ENERGY.gasoleo;
+  if (isFoot(V)) return {liters: 0, hours: walkHours(0, st.up), kg, massSrc: src};
   const liters = hasEngine(V) ? kg * G * st.excess / (E.eff * E.mj * 1e6) : 0;
   const watts = sustainedW(V), v0 = +V.speed || 60;
   let hours = null;
@@ -179,7 +182,7 @@ export function reliefEffect(st, V) {
 
 /** Velocidad sostenida (km/h) del vehículo en una pendiente (0,08 = 8 %), o null sin potencia. */
 export function climbSpeed(V, grade) {
-  const watts = sustainedW(V);
+  const watts = isFoot(V) ? 0 : sustainedW(V);
   return watts > 0 ? Math.min(+V.speed || 60, watts / (vehicleMass(V).kg * G * (grade + CRR)) * 3.6) : null;
 }
 
@@ -227,14 +230,17 @@ export const stepFor = km => Math.max(STEP_KM, Math.ceil((+km || 0) / MAX_POINTS
 
 /** Pendiente (0,083) como porcentaje redondeado («8»). */
 export const pct = g => fmt(Math.abs(g) * 100, 0);
-/** Avisos del relieve: pendiente fuerte sostenida, bajada larga y altitud alta. legs = R.legs con r.relief. */
+/**
+ * Avisos del relieve: pendiente fuerte sostenida, bajada larga y altitud alta. legs = R.legs con r.relief.
+ * A pie solo la altitud: las cuestas fuertes son lo normal en un sendero y en bajada no hay frenos que se calienten.
+ */
 export function reliefWarnings(legs, V) {
-  const out = [], steep = !hasEngine(V) ? STEEP_BIKE : vehicleMass(V).kg > HGV_KG ? STEEP_HEAVY : STEEP_LIGHT;
+  const foot = isFoot(V), out = [], steep = foot ? Infinity : !hasEngine(V) ? STEEP_BIKE : vehicleMass(V).kg > HGV_KG ? STEEP_HEAVY : STEEP_LIGHT;
   legs.forEach(r => {
     const st = r.relief; if (!st) return;
     const leg = `${r.A.name} → ${r.B.name}`;
     if (st.maxUp?.grade >= steep) out.push(['warn', t('relief.w.steep', {leg, pct: pct(st.maxUp.grade), km: fmt(st.maxUp.at)})]);
-    const d = st.descents.find(x => x.km >= LONG_DOWN_KM && x.grade >= DOWN_GRADE);
+    const d = !foot && st.descents.find(x => x.km >= LONG_DOWN_KM && x.grade >= DOWN_GRADE);
     if (d) out.push(['warn', t('relief.w.down', {leg, km: fmt(d.km), pct: pct(d.grade), m: fmt(d.dh)})]);
     if (st.top >= HIGH_M) out.push(['warn', t('relief.w.high', {leg, m: fmt(st.top)})]);
   });
@@ -257,7 +263,7 @@ export function reliefTotals(legs) {
  * (0 si ya estás en ella), km, dh, grade, top}. R.legs = legs de compute().
  */
 export function reliefAhead(legs, i, kmIn, max = 150) {
-  const out = [];
+  const out = [], downs = !isFoot(S.vehicle); // a pie las bajadas largas no son un aviso (reliefWarnings)
   let base = -kmIn;
   for (let j = i; j < legs.length && base < max; j++) {
     const r = legs[j], st = r.relief;
@@ -268,7 +274,7 @@ export function reliefAhead(legs, i, kmIn, max = 150) {
         if (to > 0 && from < max) out.push({...x, kind, in: Math.max(0, from), km: x.km * k});
       };
       st.climbs.forEach(x => add('up', x));
-      st.descents.filter(x => x.km >= LONG_DOWN_KM && x.grade >= DOWN_GRADE).forEach(x => add('down', x));
+      if (downs) st.descents.filter(x => x.km >= LONG_DOWN_KM && x.grade >= DOWN_GRADE).forEach(x => add('down', x));
     }
     base += r.km;
   }

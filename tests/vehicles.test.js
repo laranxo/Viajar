@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
 import {defaultVehicle} from '../js/defaults.js';
 import {compute, fuelEur, ferryPrice} from '../js/calc.js';
-import {VTYPES, FUELS, typePreset, hasEngine, routeProfile, fuelKey, isAwd, vehicleWarnings, nightMix, tollClass, ferryClass, FERRY_CLASSES, shopKind} from '../js/vehicles.js';
+import {VTYPES, FUELS, typePreset, hasEngine, isFoot, routeProfile, fuelKey, isAwd, vehicleWarnings, nightMix, tollClass, ferryClass, FERRY_CLASSES, shopKind} from '../js/vehicles.js';
 import {genericMaint} from '../js/maint.js';
 import {t as tr} from '../js/i18n.js';
 import {SITE_CATS} from '../js/sites.js';
@@ -191,6 +191,29 @@ test('bicicleta: sin combustible, peajes, viñetas ni permiso; ruta, talleres y 
   assert.ok(Number.isFinite(R.total) && R.total > 0);
   assert.ok(!R.warn.some(([, t]) => /4x4|permiso|gasolinera segura|ZBE|bajas emisiones/i.test(t)), 'sin avisos de motor');
   assert.ok(genericMaint('bici').tasks.some(t => t.id === 'engrase'));
+  setState(null);
+});
+
+test('a pie: sin motor, ruta a pie, ferri de pasajero, tiendas de montaña, refugios y plan del equipo', () => {
+  const P = typePreset('pie');
+  assert.ok(!hasEngine(P) && isFoot(P) && !isFoot(typePreset('bici')));
+  assert.equal(routeProfile(P), 'foot');
+  assert.equal(tollClass(P), 0);
+  assert.equal(shopKind(P), 'pie');
+  assert.equal(ferryClass(P), 'pie');
+  const f = DB.ferries.find(x => x.price_car_eur != null);
+  assert.ok(Math.abs(ferryPrice(f, P).eur / f.price_car_eur - 32 / 55) < 1e-9, 'pasajero: 32 € frente a 55 € del coche');
+  assert.ok(VTYPES.pie.sites.includes('refugio') && SITE_CATS.refugio.opt, 'los refugios se buscan de serie a pie');
+  assert.equal(Math.round(P.speed * 5 / 10) * 10, 20, 'unos 20 km al día de serie');
+  const route = DB.routes[0];
+  setState(null);
+  Object.assign(S.vehicle, P);
+  const R = compute(newScenario(route));
+  assert.equal(R.litersTotal, 0);
+  assert.equal(R.cost.combustible + R.cost.peajes, 0);
+  assert.ok(Number.isFinite(R.total) && R.total > 0);
+  assert.ok(!R.warn.some(([, t]) => /4x4|permiso|gasolinera segura|ZBE|bajas emisiones/i.test(t)), 'sin avisos de motor');
+  assert.ok(genericMaint('pie').tasks.some(t => t.id === 'botas'));
   setState(null);
 });
 

@@ -33,15 +33,21 @@ const FX_SOURCES = [ // i18n: no (nombres de los servicios)
     pick: j => Object.fromEntries(Object.entries(j.eur).map(([k, v]) => [k.toUpperCase(), v]))}
 ];
 /**
- * OSRM de bici de FOSSGIS (el que usa openstreetmap.org): gratis y sin clave, como mucho una petición por segundo,
- * con atribución a OpenStreetMap (routing.openstreetmap.de/about.html, consultado el 2026-12-15). El servidor de
+ * OSRM de bici y a pie de FOSSGIS (el que usa openstreetmap.org): gratis y sin clave, como mucho una petición por segundo,
+ * con atribución a OpenStreetMap (routing.openstreetmap.de/about.html, consultado el 2026-12-20). El servidor de
  * demostración de OSRM solo tiene coche.
  */
-const OSRM_BIKE = 'https://routing.openstreetmap.de/routed-bike/route/v1/driving/';
-/** OpenRouteService por perfil (routeProfile): camión (con medidas y peso), turismo o bici. */
-const ORS = p => `https://api.openrouteservice.org/v2/directions/${p === 'bike' ? 'cycling-regular' : 'driving-' + p}/geojson`;
-// Motor con el que se calculó cada tramo: identificadores guardados en S.live.osrm (se mira si llevan «bici»)
-const ORS_NAME = {hgv: 'ORS camión', car: 'ORS turismo', bike: 'ORS bici'}; // i18n: no
+const OSRM_BY = {bike: 'https://routing.openstreetmap.de/routed-bike/route/v1/driving/', foot: 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/'};
+/** OpenRouteService por perfil (routeProfile): camión (con medidas y peso), turismo, bici o a pie. */
+const ORS_PROFILE = {hgv: 'driving-hgv', car: 'driving-car', bike: 'cycling-regular', foot: 'foot-hiking'};
+const ORS = p => `https://api.openrouteservice.org/v2/directions/${ORS_PROFILE[p]}/geojson`;
+// Motor con el que se calculó cada tramo: identificadores guardados en S.live.osrm (engineMode los lee)
+const ORS_NAME = {hgv: 'ORS camión', car: 'ORS turismo', bike: 'ORS bici', foot: 'ORS a pie'}; // i18n: no
+const OSRM_NAME = {bike: 'OSRM bici', foot: 'OSRM a pie'}; // i18n: no
+/** Forma de viajar con la que se calculó un trazado, por el nombre de su motor: 'bike', 'foot' o 'motor'. */
+export const engineMode = name => /bici/.test(name || '') ? 'bike' : /a pie/.test(name || '') ? 'foot' : 'motor';
+/** Forma de viajar de un perfil de ruta (routeProfile): la de coche y la de camión valen igual. */
+const profileMode = prof => OSRM_BY[prof] ? prof : 'motor';
 const NOMINATIM = 'https://nominatim.openstreetmap.org/';
 const AUTO_TRACE = 30; // tramos de la ruta recorrida que se trazan solos al abrir (el resto, con «Trazar por carretera»)
 
@@ -81,8 +87,8 @@ const AVOID_ORS = {autopistas: 'highways', peajes: 'tollways'}, AVOID_OSRM = {au
  * guardar) para el perfil de altura: la que se guarda (geom) va reducida a 150 puntos.
  */
 export async function routePair(a, b, engine = 'osrm', avoid = '', full = false) {
-  const V = S.vehicle, prof = routeProfile(V), hgv = prof === 'hgv', bike = prof === 'bike';
-  if (bike) avoid = ''; // la ruta en bici ya no va por autopistas; los servicios de bici no admiten «evitar»
+  const V = S.vehicle, prof = routeProfile(V), hgv = prof === 'hgv', osrm = OSRM_BY[prof];
+  if (osrm) avoid = ''; // en bici o a pie ya no se va por autopistas; esos servicios no admiten «evitar»
   const out = (km, s, coords, name) => ({km: Math.round(km / 1000), hours: +(s / 3600).toFixed(1), geom: thin(coords), engine: name, ...full && {full: coords}});
   if (engine === 'ors' && S.settings.orsKey) {
     const options = {...hgv && {vehicle_type: 'hgv', profile_params: {restrictions: {
@@ -93,11 +99,11 @@ export async function routePair(a, b, engine = 'osrm', avoid = '', full = false)
     const f = (await r.json()).features[0];
     return out(f.properties.summary.distance, f.properties.summary.duration, f.geometry.coordinates, ORS_NAME[prof]);
   }
-  const r = await net('km', `${bike ? OSRM_BIKE : OSRM}${a.lon},${a.lat};${b.lon},${b.lat}?overview=${full ? 'full' : 'simplified'}&geometries=geojson${avoid ? '&exclude=' + AVOID_OSRM[avoid] : ''}`);
+  const r = await net('km', `${osrm || OSRM}${a.lon},${a.lat};${b.lon},${b.lat}?overview=${full ? 'full' : 'simplified'}&geometries=geojson${avoid ? '&exclude=' + AVOID_OSRM[avoid] : ''}`);
   if (!r.ok) throw new Error('OSRM ' + r.status);
   const route = (await r.json()).routes?.[0];
   if (!route) throw new Error(t('net.noRoute'));
-  return out(route.distance, route.duration, route.geometry.coordinates, bike ? 'OSRM bici' : 'OSRM coche'); // i18n: no
+  return out(route.distance, route.duration, route.geometry.coordinates, OSRM_NAME[prof] || 'OSRM coche'); // i18n: no
 }
 
 
@@ -109,9 +115,9 @@ export async function routePair(a, b, engine = 'osrm', avoid = '', full = false)
  * Devuelve cuántos tramos tienen km reales nuevos.
  */
 export async function updateLegs(sc, onProgress, {retry = false, onWait, onStop} = {}) {
-  const day = today(), bike = routeProfile(S.vehicle) === 'bike';
-  // un trazado de coche no vale para la bici ni al revés: se vuelve a pedir entero
-  const otherMode = r => !!r && /bici/.test(r.engine || '') !== bike;
+  const day = today(), mode = profileMode(routeProfile(S.vehicle));
+  // un trazado de coche no vale para la bici ni a pie, ni al revés: se vuelve a pedir entero
+  const otherMode = r => !!r && engineMode(r.engine) !== mode;
   const todo = sc.legs.filter(l => otherMode(cachedRoute(l)) || needsRelief(l, cachedRoute(l), day, retry));
   let n = 0, k = 0;
   for (const l of todo) {

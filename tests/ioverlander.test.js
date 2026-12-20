@@ -59,6 +59,10 @@ test('«no apto para vehículos grandes» solo cuenta con más de 3,5 t o 7 m', 
   const s = {bigrig: 'no'};
   assert.equal(siteLimits(s, {mma: 10000, length: 7.5}).length, 1);
   assert.deepEqual(siteLimits(s, {mma: 3500, length: 6}), []);
+  const tent = {maxh: 1, motorhome: 'no'};
+  assert.deepEqual(siteLimits(tent, {type: 'pie', height: 1.8}), [], 'a pie se cabe en todas partes');
+  assert.deepEqual(siteLimits(tent, {type: 'bici', height: 0.9}), [], 'sin autocaravanas no va con la bici');
+  assert.equal(siteLimits(tent, {type: 'autocaravana', height: 3}).length, 2);
 });
 
 test('volver a importar un país pone al día sus sitios sin repetirlos', () => {
