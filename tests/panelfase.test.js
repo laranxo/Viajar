@@ -34,12 +34,12 @@ test('el Panel elige el momento por las fechas y lo apuntado, y se puede fijar a
   let h = String(panel.view());
   assert.match(h, /Hoy · día 3 de \d+/);
   assert.match(h, /Gastado hoy 25 €/);
-  await handler('click', 'phaseSet')({dataset: {p: 'vuelta'}});
+  await handler('click', 'phaseSet')({dataset: {p: 'vuelta', auto: 'viaje'}});
   assert.equal(S.settings.phase, 'vuelta');
   h = String(panel.view());
   assert.match(h, /Viaje terminado/);
   assert.match(h, /↺ Automático/);
-  await handler('click', 'phaseSet')({dataset: {p: 'viaje'}});
+  await handler('click', 'phaseSet')({dataset: {p: 'viaje', auto: 'viaje'}});
   assert.equal(S.settings.phase, null, 'elegir el que detecta la app vuelve a automático');
   assert.doesNotMatch(String(panel.view()), /↺/);
   S.settings.phase = 'viaje'; S.settings.start = '';
@@ -72,6 +72,6 @@ test('antes de salir: siguientes pasos que faltan, cada uno lleva a su pantalla'
   assert.equal(after.veh, true); assert.equal(after.backup, true); assert.equal(after.docs, true);
   const h = String(panel.view());
   assert.match(h, /Siguientes pasos \(\d de 6 hechos\)/);
-  assert.match(h, /data-act="stepGo" data-tab="enruta"\s+data-id="ready"/);
+  assert.match(h, /data-act="goTo" data-tab="enruta"\s+data-id="ready"/);
   assert.doesNotMatch(h, /data-id="copia"/, 'lo hecho no sale en la lista, solo cuenta en el título');
 });

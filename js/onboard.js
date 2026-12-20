@@ -3,16 +3,14 @@
 // o vacía). Al final, «¿Quieres un tutorial?». El aviso entero sigue en Ajustes › Acerca de y el de privacidad en Ajustes.
 import {html, tmd} from './html.js';
 import {t} from './i18n.js';
-import {S, DB, scn, save, defaultVehicle, newScenario} from './model.js';
-import {VTYPES, typePreset} from './vehicles.js';
-import {genericMaint} from './maint.js';
+import {S, DB, scn, save, typedVehicle, newScenario} from './model.js';
+import {VTYPES} from './vehicles.js';
 import {VEHICLE} from './valid.js';
 import {field, options} from './components.js';
 import {on, commit, setNum} from './events.js';
-import {goTo} from './nav.js';
 import {tourActive, startTour} from './tour.js';
 import {uid} from './util.js';
-import {rememberLegs} from './route.js';
+import {rememberLegs, applyRoute} from './route.js';
 import {canAdd} from './apoyo.js';
 
 /**
@@ -34,9 +32,9 @@ export function onboard(name) {
   const n = step(), dots = html`<p class="ob-dots" aria-label="${t('ob.step', {n: Math.min(n, 3)})}">${[1, 2, 3].map(i => html`<span class="${i <= n ? 'on' : ''}"></span>`)}</p>`;
   const card = (title, body) => html`<div class="card welcome ob">${n <= 3 ? dots : ''}<h3>${title}</h3>${body}</div>`;
   if (n === 1) return card(t('app.welcome.title'), html`${tmd('ob.1')}
-    <div class="row"><button class="pri" data-act="obNotice">${t('ob.1.ok')}</button><button data-act="obFull">${t('ob.1.full')}</button></div>`);
+    <div class="row"><button class="pri" data-act="obNotice">${t('ob.1.ok')}</button><button data-act="goTo" data-tab="ajustes" data-id="aviso">${t('ob.1.full')}</button></div>`);
   if (n === 2) {
-    const V = S.vehicle, mine = V.id === S.settings.obVeh;
+    const V = S.vehicle, mine = !V.example;
     return card(t('ob.2.t'), html`<div class="chips">${Object.entries(VTYPES).map(([k, x]) => html`<button class="chip" data-act="obVeh" data-k="${k}"
       aria-pressed="${String(mine && V.type === k)}">${x.icon} ${x.label}</button>`)}</div>
       ${mine ? html`<p class="small muted">${t('ob.2.sizes')}</p><div class="row">${SIZES.map(k => field(k, t(`veh.f.${k}`), V[k], 'number', [], 'data-ch="obSize"'))}</div>` : ''}
@@ -50,7 +48,6 @@ export function onboard(name) {
 }
 
 on('click', 'obNotice', () => { Object.assign(S.settings, {noticeOk: true, privacyNoted: true, onboard: isNew() ? 2 : 4}); return commit(); });
-on('click', 'obFull', () => goTo('ajustes', 'aviso'));
 on('click', 'obNext', next);
 
 /** Vehículo del tipo tocado, con sus valores típicos (como «Añadir vehículo»); si ya tocaste uno tuyo aquí, cambia su tipo. */
@@ -58,10 +55,11 @@ on('click', 'obVeh', el => {
   const k = el.dataset.k, vt = VTYPES[k];
   if (!vt) return;
   S.settings.siteCats = [...vt.sites]; // perfil de viajero: lo que se busca en la ruta
-  const v = {...defaultVehicle(), make: '', year: null, engine: '', power: null, tyres: '', weight: null, scale: null, maint: genericMaint(k), ...typePreset(k), name: vt.label};
-  // el de ejemplo se queda para comparar; si cambias de tipo, se cambia el que creaste aquí, nunca otro tuyo
-  if (S.vehicle.id === S.settings.obVeh) Object.assign(S.vehicle, v, {id: S.vehicle.id});
-  else { v.id = S.settings.obVeh = uid(); S.vehicles.push(v); S.vehicleId = v.id; }
+  const v = typedVehicle(k, vt.label);
+  // el de ejemplo se queda para comparar; el paso 2 solo sale recién instalada (isNew), así que uno que no es de
+  // ejemplo es el que creaste aquí: cambiar de tipo lo cambia a él
+  if (!S.vehicle.example) Object.assign(S.vehicle, v, {id: S.vehicle.id});
+  else { v.id = uid(); S.vehicles.push(v); S.vehicleId = v.id; }
   return commit();
 });
 on('change', 'obSize', el => setNum(el, VEHICLE[el.dataset.k] || {}, v => { S.vehicle[el.dataset.k] = v; }));
@@ -75,9 +73,7 @@ on('change', 'obRoute', el => {
   if (!r) return;
   const had = S.scenarios.find(x => x.base === r.id);
   if (had) { S.active = had.id; return commit(); }
-  const {legs, days, base, fit} = newScenario(r);
-  rememberLegs(scn());
-  Object.assign(scn(), {legs, origin: null, days, name: r.name, base, fit});
+  applyRoute(scn(), r);
   return commit(); // commit reparte los días de la ruta en noches por parada (js/fitdays.js)
 });
 /** Ruta vacía: un escenario nuevo sin paradas (los de ejemplo se quedan); se empieza en Ruta añadiendo paradas. */

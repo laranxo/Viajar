@@ -6,6 +6,7 @@ import {tourActive} from './tour.js';
 import {reveal} from './fold.js';
 import {has} from './apoyo.js';
 import {forumUrl} from './forum.js';
+import {on} from './events.js';
 
 /** Secciones del menú de abajo y sus pantallas, en orden de uso: lo menos usado al final. Nombre: nav.sec.<id>. */
 export const SECTIONS = [
@@ -27,6 +28,9 @@ export function goTo(tab, id) {
   addEventListener('hashchange', show, {once: true}); // render se apuntó antes: el bloque ya está pintado
   location.hash = tab;
 }
+
+// botón que abre una pantalla en uno de sus bloques: data-act="goTo" data-tab="…" data-id="…"
+on('click', 'goTo', el => goTo(el.dataset.tab, el.dataset.id));
 
 /** Nombre de una pantalla en el idioma de la app. */
 export const tabLabel = tab => t(`nav.tab.${tab}`);

@@ -12,7 +12,7 @@ import {savedSites, siteCats} from './sitesui.js';
 import {savedLimits} from './limitsui.js';
 import {legKey} from './geo.js';
 import {hasEngine} from './vehicles.js';
-import {BACKUP_DAYS} from './backup.js';
+import {backupFresh} from './backup.js';
 import {updateFx} from './online.js';
 import {updateOsmSites, updateLimits} from './osmnet.js';
 import {updateMeteo} from './weathernet.js';
@@ -58,7 +58,7 @@ export function readyItems(R, {maps = [], zones = []} = {}, now = new Date()) {
     : mh < METEO_HOURS ? t('ready.meteo.ok', {date: fdate(M.at, 'when')}) : t('ready.meteo.old', {h: fmt(mh)}));
   const curs = routeCurs(R.crossed), old = curs.filter(c => !S.live.fx[c]?.date || daysSince(S.live.fx[c].date, now) >= FX_DAYS);
   if (curs.length) add('fx', old.length ? 'warn' : 'ok', old.length ? t('ready.fx.old', {list: list(old), d: FX_DAYS}) : t('ready.fx.ok', {list: list(curs)}));
-  const B = S.live.backup?.date, bst = !B ? 'bad' : daysSince(B, now) < BACKUP_DAYS ? 'ok' : 'warn';
+  const B = S.live.backup?.date, bst = !B ? 'bad' : backupFresh(now) ? 'ok' : 'warn';
   add('backup', bst, B ? t(bst === 'ok' ? 'ready.backup.ok' : 'ready.backup.old', {date: fdate(B)}) : t('ready.backup.never'));
   // plan de regreso: solo vale si se envió (cambiar la hora lo deja sin enviar) y la hora no ha pasado
   const P = S.ret, due = P?.due && new Date(P.due) > now;

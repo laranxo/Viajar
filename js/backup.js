@@ -38,6 +38,8 @@ export function backupDue(s, now = today()) {
 
 /** Marca de copia de lo que hay ahora: va dentro del propio archivo, así que restaurarlo lo deja al día. */
 const stamp = () => ({date: today(), items: items(S)});
+/** Si hay una copia de seguridad de menos de BACKUP_DAYS días (Panel y «¿Listo para desconectar?»). */
+export const backupFresh = (now = new Date()) => daysSince(S.live.backup?.date, now) < BACKUP_DAYS;
 /** Apunta en el móvil que ya hay copia (solo cuando el archivo ha salido de verdad: descargado, compartido o copiado). */
 export function markBackup() { S.live.backup = stamp(); return commit(); }
 
