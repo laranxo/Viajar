@@ -5,9 +5,11 @@
 import {html} from './html.js';
 import {t} from './i18n.js';
 import {hq} from './helpitems.js';
-import {S, save, saveSoon, flushSoon} from './model.js';
+import {S, save, saveSoon, flushSoon, scn} from './model.js';
 import {TERRAINS} from './defaults.js';
 import {cname} from './countries.js';
+import {compute} from './calc.js';
+import {quickIndex, savedMaps, routeMapsTodo} from './basemap.js';
 import {on, commit, render} from './events.js';
 import {goTo} from './nav.js';
 import {fmt, fdate, here, mapLink, shareText, toast, toNum} from './util.js';
@@ -23,7 +25,7 @@ import {speedLimits} from './speedlimits.js';
 import {compass} from './meteo.js';
 import {vtype} from './vehicles.js';
 import {DRIVE_IDS, BIG, driveGroup, driveItems, saveItems, resetItems, moveItem, awake, fix, FIX_MIN, fresh, startGps, startDrive, stopDrive, driving, onDriveStop} from './drive.js';
-import {prepare, followState, newNear, OFF_M, NEAR_KM} from './follow.js';
+import {prepare, followState, newNear, offM, nearKm, FOLLOW_BY} from './follow.js';
 import {fuelPoints} from './geo.js';
 import {markItem, recFix, recNeedsGps, stopVoice} from './markui.js';
 import {rbRows, rbItem, followed, km} from './roadbookui.js';
@@ -255,14 +257,14 @@ function following() {
   const ly = followed();
   if (!ly) return (prep = null);
   if (prep?.src !== ly.lines) { prep = prepare(ly, fuelPoints()); prep.src = ly.lines; prev = null; done = new Set(); was = {}; } // otra pista o invertida: de cero
-  const st = fresh() ? followState(prep, {...fix, heading: heading(fix)}, prev, (S.settings.folOff || OFF_M) / 1000 * (prep.coarse ? 5 : 1)) : null;
+  const st = fresh() ? followState(prep, {...fix, heading: heading(fix)}, prev, offM(group(), S.settings.folOff) / 1000 * (prep.coarse ? 5 : 1)) : null;
   if (st && !st.out) prev = st.along;
   return {T: prep, st};
 }
 /** Aviso con sonido y vibración: al acercarte a un punto, al salirte de la pista y al ir al revés (una vez por cada vez). */
 function alarms({T, st}) {
   if (!st) return;
-  const near = newNear(T, st, S.settings.folNear || NEAR_KM, done);
+  const near = newNear(T, st, nearKm(group(), fix?.speed, S.settings.folNear), done);
   const msgs = near.map(x => { const v = {name: x.name || t('u.unnamed'), km: fmt(Math.max(0, x.along - st.along), 1)}; return x.kind === 'fuel' ? t('fol.near.fuel', v) : t('fol.near', v); });
   // fuera de pista y al revés, a la segunda lectura seguida (un salto del GPS no pita); el final, a la primera
   const n = k => (was[k] = st[k] ? (was[k] || 0) + 1 : 0);
@@ -385,8 +387,10 @@ export function driveCard() {
     <span class="btns"><button class="sm" data-act="driveMove" data-id="${x.id}" data-d="-1" aria-label="${t('drv.up', {x: t(`drv.item.${x.id}`)})}" ${k ? '' : 'disabled'}>↑</button><button class="sm" data-act="driveMove" data-id="${x.id}" data-d="1" aria-label="${t('drv.down', {x: t(`drv.item.${x.id}`)})}" ${k < list.length - 1 ? '' : 'disabled'}>↓</button></span></li>`)}</ol>
     <div class="row"><button class="sm" data-act="driveReset">${t('drv.set.reset')}</button></div>
     <h3>${t('fol.set')}</h3>
-    <div class="row"><label>${t('fol.set.off')} <input type="number" inputmode="numeric" min="20" max="2000" step="10" data-ch="folSet" data-k="folOff" value="${S.settings.folOff || OFF_M}"></label>
-      <label>${t('fol.set.near')} <input ${NUM_INPUT} data-ch="folSet" data-k="folNear" value="${S.settings.folNear || NEAR_KM}"></label></div>
+    <p class="small muted">${t('fol.set.auto', {m: fmt(FOLLOW_BY[group()].off), km: fmt(FOLLOW_BY[group()].near, 1), s: FOLLOW_BY[group()].lead})}</p>
+    <div class="row"><label>${t('fol.set.off')} <input type="number" inputmode="numeric" min="20" max="2000" step="10" data-ch="folSet" data-k="folOff"
+      value="${S.settings.folOff || ''}" placeholder="${FOLLOW_BY[group()].off}"></label>
+      <label>${t('fol.set.near')} <input ${NUM_INPUT} data-ch="folSet" data-k="folNear" value="${S.settings.folNear || ''}" placeholder="${t('fol.set.byVeh')}"></label></div>
     <label><input type="checkbox" data-ch="folSound" ${S.settings.folSound !== false ? 'checked' : ''}> ${t('fol.set.sound')}</label>
     <h3>🔊 ${t('vc.title')}</h3>
     <label><input type="checkbox" data-ch="voiceSet" ${voiceOn() ? 'checked' : ''} ${canSpeak() ? '' : 'disabled'}> ${t('vc.set')}</label>
@@ -394,9 +398,14 @@ export function driveCard() {
 }
 /** Límites de los ajustes de seguir una pista (lo de fuera se ajusta al borde). */
 const FOL_SET = {folOff: [20, 2000], folNear: [0.1, 20]};
-on('change', 'folSet', el => { // con coma o punto decimal, como todos los campos de números
-  const [a, b] = FOL_SET[el.dataset.k] || [], v = toNum(el.value); if (!a || !(v > 0)) return;
-  S.settings[el.dataset.k] = Math.min(b, Math.max(a, v)); return commit(); });
+on('change', 'folSet', el => { // con coma o punto decimal, como todos los campos de números; vacío: lo del vehículo
+  const [a, b] = FOL_SET[el.dataset.k] || [], v = toNum(el.value);
+  if (!a) return;
+  if (el.value.trim() === '') delete S.settings[el.dataset.k];
+  else if (v > 0) S.settings[el.dataset.k] = Math.min(b, Math.max(a, v));
+  else return;
+  return commit();
+});
 on('change', 'folSound', el => { S.settings.folSound = el.checked; return commit(); });
 /** Avisos por voz: al encenderlos, se prepara la voz con este toque (iPhone no habla sin uno) y se prueba. */
 const setVoice = v => { S.settings.voice = v; if (v) { unlockSpeech(); speak(t('vc.on')); } else stopSpeaking(); return commit(); };
@@ -417,8 +426,19 @@ on('click', 'driveOn', () => { // un solo pintado: el del cambio de pantalla o, 
   if (followed() && S.settings.folSound !== false) unlockAudio(); // el pitido de los avisos necesita este toque
   if (voiceOn()) unlockSpeech(); // y la voz también
   if (!S.settings.drvBgSeen) { S.settings.drvBgSeen = true; save(); setTimeout(() => toast(t('drv.bg')), 800); } // el aviso entero, la primera vez
+  mapsCheck();
   const p = startDrive(render); if (location.hash !== '#mapa') location.hash = 'mapa'; else render(); return p;
 });
+/**
+ * Nombres de los mapas sin conexión que faltan para los países crossed, si usas mapas guardados (sin ninguno guardado,
+ * navegas con conexión: []). Los usuarios de Sygic y onX se quejan de mapas que «no estaban» sin cobertura.
+ */
+export async function missingMaps(crossed) {
+  if (!(await savedMaps()).length) return [];
+  return (await routeMapsTodo(crossed, [await quickIndex(), null])).filter(x => x[0] === 'maps').map(x => x[2].name || cname(x[1]));
+}
+/** Al entrar en Navegar, dice qué mapas sin conexión faltan para la ruta. */
+const mapsCheck = () => missingMaps(compute(scn()).crossed).then(n => { if (n.length) toast(t('drv.mapsMissing', {c: n.join(', ')})); }, () => {});
 /** Guarda el parcial si ha sumado desde el último guardado (al salir o al irse a otra app). */
 on('click', 'driveOff', () => { flushSoon(); stopVoice(); stopDrive(); render(); });
 // al salir de Navegar, por donde sea: calla y olvida lo dicho (al volver, lo que siga en pie se dice otra vez)

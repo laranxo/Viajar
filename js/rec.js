@@ -31,6 +31,8 @@ export function recStep(ly, f, max) {
   const lines = L.slice(0, -1).concat([[...L[L.length - 1], pt]]);
   return {lines: cap(lines, max), last: p};
 }
+/** Minutos sin grabar entre la última lectura guardada de ly y la nueva f (pantalla apagada u otra app), si pasan del hueco; si no, 0. */
+export const recGap = (ly, f) => { const m = ly?.last && f?.at ? (f.at - ly.last.at) / 6e4 : 0; return m > ODO_GAP_MIN ? Math.round(m) : 0; };
 /**
  * Con más puntos que el tope (como las importadas), se aclaran todas las líneas por igual. La última, si aún es de un
  * punto (recién empezada tras un hueco), se queda: si no, lo siguiente se uniría a la anterior por encima del hueco.
