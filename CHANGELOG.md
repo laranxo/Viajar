@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.260.0 · 2026-12-20
+- Por dentro: el Mapa se reparte en piezas más pequeñas («Mapas y pistas» y los fondos y capas, aparte). No cambia nada de lo que ves. (PR 186)
+
 ## 2.259.0 · 2026-12-20
 - 🎬 Vídeos de los tutoriales: con conexión, en Ayuda sale 🎬 junto a cada tutorial que tiene vídeo; lo abre con voz, en el idioma de la app (o en español si aún no está en el tuyo). No se guardan en el móvil. (PR 185)
 

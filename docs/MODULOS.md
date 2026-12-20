@@ -95,6 +95,7 @@ aquí** en su grupo.
 | `js/journal.js` | Diario: viajes, días, gastos e ingresos y análisis. |
 | `js/cats.js` | Partidas de gasto e ingreso: de serie y propias. |
 | `js/split.js` | Gastos repartidos entre personas y transferencias para quedar en paz. |
+| `js/mapdefs.js` | Fondos, capas y colores del Mapa (`BASES`, `LAYERS`, `COLORS`, `layerName`). |
 | `js/track.js` | Ruta realmente recorrida a partir de las ubicaciones guardadas. |
 | `js/packing.js` | Lista de equipaje según el vehículo y la ruta. |
 | `js/share.js` | Resumen del plan en texto para compartir. |
@@ -154,6 +155,7 @@ aquí** en su grupo.
 | `js/landui.js` | Bloque «¿Puedo dormir aquí?» de En ruta (GPS) y botón en la ficha de cualquier punto del Mapa. |
 | `js/datosui.js` | Ajustes › Mis datos: copia de seguridad, restaurar con «Deshacer», sincronizar, perfiles y «Este móvil» (`fillDevice`). |
 | `js/netui.js` | Ajustes › Conexión y privacidad: servicios en línea, estado de las conexiones con «Probar» y privacidad (`statsNote`). |
+| `js/mapsui.js` | Mapa › «Mapas y pistas»: mapas sin conexión y relieve (`fillMaps`), zonas ligeras (`fillZones`), GPX y KML, y las pistas con sus botones. |
 | `js/catsui.js` | Ajustes › Partidas. |
 | `js/apoyoui.js` | Línea ☕ al pie, bloque de apoyo en Ajustes y gamas de colores. |
 | `js/adminui.js` | Bloque «🔑 Administrador» de Ajustes (solo en el móvil con la clave del autor). |
@@ -170,7 +172,7 @@ Cada una exporta `view()` y, si los necesita, `after()`, `leave()` y `enabled()`
 | Pantalla | Qué es |
 |---|---|
 | `js/views/panel.js` | (Ruta) Resumen del escenario activo, mapa esquemático y avisos. |
-| `js/views/mapa.js` | (Ruta) La única pantalla con mapa interactivo: ✏️ Planificar (capas, buscador, paradas, sitios, mapas sin conexión y pistas GPX con color, ocultar e invertir; a pantalla completa con hoja de pestañas) y 🧭 Navegar (el modo conducción con tu posición en el mapa). |
+| `js/views/mapa.js` | (Ruta) La única pantalla con mapa interactivo: ✏️ Planificar (capas, buscador, paradas, sitios, mapas sin conexión y pistas GPX con color, ocultar e invertir; a pantalla completa con hoja de pestañas) y 🧭 Navegar (el modo conducción con tu posición en el mapa). «Mapas y pistas» va en `js/mapsui.js` y los fondos y capas en `js/mapdefs.js`. |
 | `js/views/ruta.js` | (Ruta) Paradas y tramos, relieve, etapas por días y días por país. |
 | `js/views/calendario.js` | (Ruta) Entradas y salidas por país con límites, y mejor época para salir. |
 | `js/views/escenarios.js` | (Ruta) Comparación de escenarios y variables con más impacto. |
