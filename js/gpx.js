@@ -1,5 +1,6 @@
 // Exportar e importar GPX/KML (intercambio con OsmAnd y otras apps de mapas).
-import {esc, thin, APP_NAME} from './util.js';
+import {esc, APP_NAME} from './util.js';
+import {simplify} from './follow.js';
 
 /** GPX 1.1 con puntos (wpt; type: su grupo en OsmAnd) y una pista con varios segmentos. lines: [[[lon,lat],...],...] */
 export function toGpx(name, lines, points) {
@@ -33,24 +34,36 @@ export function parseTrack(text) {
     .filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon) && !(p.lat === 0 && p.lon === 0));
 }
 
+/** Tope de puntos de una pista importada, entre todas sus líneas (se guarda con tus datos y viaja al sincronizar). */
+export const MAX_TRACK_PTS = 20000;
+/** Si las líneas pasan del tope, cada una se aclara en la misma proporción (siempre con su principio y su final). */
+export function budget(lines, max = MAX_TRACK_PTS) {
+  const n = lines.reduce((s, l) => s + l.length, 0);
+  if (n <= max) return lines;
+  const step = Math.ceil(n / max);
+  return lines.map(l => l.filter((_, i) => i % step === 0 || i === l.length - 1)).filter(l => l.length > 1);
+}
+
 /** Lee puntos y líneas de un GPX o KML. */
 export function parseGeo(text) {
   const doc = new DOMParser().parseFromString(text, 'application/xml');
   const pts = [], lines = [];
   const name = el => el.querySelector('name')?.textContent || '';
   doc.querySelectorAll('wpt').forEach(w => pts.push({lat: +w.getAttribute('lat'), lon: +w.getAttribute('lon'), name: name(w)}));
-  doc.querySelectorAll('trkseg, rte').forEach(s => { // i18n: no (etiquetas de GPX/KML)
+  // la traza (trk) y, si no hay, la ruta (rte): muchas apps guardan el mismo camino de las dos formas
+  const segs = doc.querySelectorAll('trkseg').length ? doc.querySelectorAll('trkseg') : doc.querySelectorAll('rte'); // i18n: no (etiquetas de GPX)
+  segs.forEach(s => {
     const l = [...s.querySelectorAll('trkpt, rtept')].map(p => [+p.getAttribute('lon'), +p.getAttribute('lat')]); // i18n: no
-    if (l.length > 1) lines.push(thin(l));
+    if (l.length > 1) lines.push(simplify(l));
   });
   doc.querySelectorAll('Placemark').forEach(pm => { // i18n: no
     pm.querySelectorAll('Point coordinates').forEach(c => { const [lon, lat] = c.textContent.trim().split(',').map(Number); pts.push({lat, lon, name: name(pm)}); }); // i18n: no
     pm.querySelectorAll('LineString coordinates').forEach(c => { // i18n: no
       const l = c.textContent.trim().split(/\s+/).map(t => t.split(',').map(Number)).map(([lon, lat]) => [lon, lat]);
-      if (l.length > 1) lines.push(thin(l));
+      if (l.length > 1) lines.push(simplify(l));
     });
   });
-  return {pts: pts.filter(p => !isNaN(p.lat) && !isNaN(p.lon)).slice(0, 3000), lines};
+  return {pts: pts.filter(p => !isNaN(p.lat) && !isNaN(p.lon)).slice(0, 3000), lines: budget(lines)};
 }
 
 /** La pista al revés (para recorrerla en el otro sentido): el orden de las líneas y el de sus puntos, sin tocar la entrada. */
