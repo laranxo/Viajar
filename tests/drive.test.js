@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {tripNow} from '../js/trip.js';
-import {DRIVE_IDS, DRIVE_PRESETS, BIG, driveGroup, driveItems, saveItems, resetItems, moveItem} from '../js/drive.js';
+import {DRIVE_IDS, DRIVE_PRESETS, BIG, OFFROAD, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem} from '../js/drive.js';
 import {VTYPES} from '../js/vehicles.js';
 import {lightPlan, placeNow} from '../js/driveui.js';
 import {SPEED, speedClass, speedLimits} from '../js/speedlimits.js';
@@ -156,4 +156,14 @@ test('la última gasolinera con margen: la más lejana a la que llegas sin tocar
   // con combustible de sobra para toda la ruta, la última gasolinera de verdad, no la llegada
   const all = tripNow(R, 0, 1e6, usable);
   assert.ok(all.fuelLast.kind !== 'llegada' && all.fuelLast.kind !== 'puerto');
+});
+
+test('4x4 en pista: lo del roadbook sube detrás de la siguiente parada, sin repetir ni perder nada', () => {
+  const car = DRIVE_PRESETS.car;
+  const R = offroadOrder(car);
+  assert.deepEqual(R.slice(0, 1 + OFFROAD.length), ['next', ...OFFROAD]);
+  assert.equal(new Set(R).size, R.length, 'sin repetidos');
+  assert.ok(car.every(id => R.includes(id)), 'no se pierde nada');
+  assert.deepEqual(offroadOrder(['sos', 'trip']).slice(0, OFFROAD.length), OFFROAD, 'sin siguiente parada al principio, va primero');
+  assert.equal(offroadOrder([]).length, OFFROAD.length);
 });

@@ -35,6 +35,17 @@ const NA = {bike: ['fuel', 'limits']};
 /** Grupos con fichas grandes en dos columnas (se miran de reojo, con guantes). */
 export const BIG = new Set(['moto']);
 
+/** Lo del roadbook, que en pista sube solo (ver offroadOrder). */
+export const OFFROAD = ['track', 'roadbook', 'trip', 'compass'];
+/**
+ * En un 4x4 por pista, arena o barro, o siguiendo una pista GPX (como DMD2, donde en pista manda el roadbook): la
+ * pista, el roadbook, el parcial y la brújula suben detrás de la siguiente parada, aunque no estuvieran elegidos.
+ * Al volver al asfalto, todo vuelve a su sitio (lo elegido no cambia).
+ */
+export function offroadOrder(ids) {
+  const rest = ids.filter(id => !OFFROAD.includes(id)), head = rest[0] === 'next' ? 1 : 0;
+  return [...rest.slice(0, head), ...OFFROAD, ...rest.slice(head)];
+}
 /**
  * Lo guardado para un grupo: S.settings.drive es {grupo: [{id, on}]}. Lo de antes (una sola lista para todos, hasta
  * la v2.254) vale para el vehículo de ahora: es el que tenía quien lo eligió.

@@ -172,6 +172,9 @@ export default async () => {
     await page.waitForSelector('.tracks .trk:last-child [data-act=layerFollow][aria-pressed=true]');
     await page.click('.mapmodes [data-act=driveOn]');
     await page.waitForSelector('.navi #drv-trk');
+    // el camión de ejemplo es 4x4: siguiendo una pista, lo del roadbook sube solo (fase 3)
+    assert.ok(await page.$('.navi section.drive.rough'), 'en pista');
+    assert.ok(await page.$('.navi section.drive #drv-odo'), 'con el parcial');
     await page.waitForFunction(() => window.__fixAt);
     const trk = () => page.textContent('#drv-trk');
     await page.evaluate(() => window.__fixAt(40, -3.95, 90));

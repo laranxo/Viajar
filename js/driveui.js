@@ -23,8 +23,8 @@ import {sunAt, tzAt, pointAtKm} from './stages.js';
 import {emergency} from './retplan.js';
 import {speedLimits} from './speedlimits.js';
 import {compass} from './meteo.js';
-import {vtype} from './vehicles.js';
-import {DRIVE_IDS, BIG, driveGroup, driveItems, saveItems, resetItems, moveItem, awake, fix, FIX_MIN, fresh, startGps, startDrive, stopDrive, driving, onDriveStop} from './drive.js';
+import {vtype, isAwd, hasEngine, AWD_TERRAINS} from './vehicles.js';
+import {DRIVE_IDS, BIG, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem, awake, fix, FIX_MIN, fresh, startGps, startDrive, stopDrive, driving, onDriveStop} from './drive.js';
 import {prepare, followState, newNear, offM, nearKm, FOLLOW_BY} from './follow.js';
 import {fuelPoints} from './geo.js';
 import {markItem, recFix, recNeedsGps, stopVoice} from './markui.js';
@@ -309,8 +309,12 @@ const group = () => driveGroup(S.vehicle?.type);
 const items = () => driveItems(S.settings.drive, group());
 /** Guarda la lista del vehículo de ahora. */
 const setItems = list => { S.settings.drive = saveItems(S.settings.drive, group(), list); return commit(); };
-/** Los datos que se ven, en su orden. */
-export const shownItems = () => items().filter(x => x.on).map(x => x.id);
+/** ¿Vas en 4x4 por pista (lo dice el último pintado: el tramo de ahora o la pista que sigues)? */
+let rough = false;
+/** ¿Pista para un 4x4? El tramo es de pista, arena o barro, o sigues una pista GPX. */
+const offroad = terrain => hasEngine(S.vehicle) && isAwd(S.vehicle) && (AWD_TERRAINS.includes(terrain) || !!followed());
+/** Los datos que se ven, en su orden (en 4x4 por pista, lo del roadbook primero). */
+export const shownItems = () => { const ids = items().filter(x => x.on).map(x => x.id); return rough ? offroadOrder(ids) : ids; };
 /** Clase del modo conducción: fichas grandes en dos columnas para la moto. */
 const sizeCls = () => BIG.has(group()) ? ' big' : '';
 
@@ -334,12 +338,13 @@ export function driveTop() {
 
 /** El modo conducción sin ruta (no hay tramos): solo la barra de arriba y cómo empezar. top: con la barra (sin mapa). */
 export function driveEmpty(top = true) {
+  rough = offroad(null);
   const ids = shownItems(), tr = ids.includes('track') && trackItem();
   // sin ruta (p. ej. solo un roadbook GPX): la pista, el parcial y la brújula (hacia el siguiente punto de la pista)
   const more = ids.filter(id => id === 'mark' || id === 'trip' || ['compass', 'roadbook'].includes(id) && followed())
     .map(id => ITEMS[id]());
   if (tr || more.length || recNeedsGps()) startGps(paintGps, paintGps);
-  return html`<section class="drive${sizeCls()}" aria-label="${t('er.drive')}">${top ? driveTop() : ''}${tr || html`<p class="muted">${t('er.noLegs')}</p>`}${more}</section>`;
+  return html`<section class="drive${sizeCls()}${rough ? ' rough' : ''}" aria-label="${t('er.drive')}">${top ? driveTop() : ''}${tr || html`<p class="muted">${t('er.noLegs')}</p>`}${more}</section>`;
 }
 
 /** Km a los que Navegar lo dice por voz: llegar a la parada, la última gasolinera antes de la reserva y la frontera. */
@@ -365,11 +370,12 @@ export function routeCues(C, now = Date.now()) {
 
 /** Pinta el modo conducción con los datos elegidos. C: el contexto de En ruta (tripContext; ver ITEMS). top: con la barra (sin mapa). */
 export function driveView(C, top = true) {
+  rough = offroad(C.L.l.terrain);
   const ids = shownItems();
   const gps = ['speed', 'trip', 'compass', 'mark', 'group'].some(x => ids.includes(x)) || ['track', 'roadbook'].some(x => ids.includes(x)) && followed() || recNeedsGps();
   if (gps) startGps(paintGps, paintGps); // también cada poco: sin lecturas (túnel) pasa a «—»
   if (voiceOn()) routeCues(C).filter(c => ids.includes(c.item)).forEach(c => speak(c.text, {key: c.key}));
-  return html`<section class="drive${sizeCls()}" aria-label="${t('er.drive')}">
+  return html`<section class="drive${sizeCls()}${rough ? ' rough' : ''}" aria-label="${t('er.drive')}">
   ${top ? driveTop() : ''}
   ${ids.map(id => ITEMS[id](C))}
   <div class="drive-btns"><button data-act="tripMove" data-d="-1" ${C.i ? '' : 'disabled'}>◀ ${t('er.prev')}</button>
