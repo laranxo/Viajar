@@ -6,7 +6,7 @@
 // (velocidad, rumbo y altitud) solo se escucha mientras el modo está en marcha y el dato «Velocidad» se ve.
 
 /** Todos los datos del modo conducción, en el orden en que se ofrecen los que no salen de serie. */
-export const DRIVE_IDS = ['next', 'mark', 'track', 'trip', 'light', 'fuel', 'border', 'climb', 'speed', 'limits', 'alerts', 'sos',
+export const DRIVE_IDS = ['next', 'mark', 'track', 'trip', 'light', 'fuel', 'border', 'climb', 'speed', 'limits', 'alerts', 'group', 'sos',
   'compass', 'roadbook', 'sleep', 'water', 'time', 'share'];
 
 /**
@@ -16,7 +16,7 @@ export const DRIVE_IDS = ['next', 'mark', 'track', 'trip', 'light', 'fuel', 'bor
 const GROUP = {camion: 'truck', camper: 'home', autocaravana: 'home', furgoneta: 'home', caravana: 'home', todoterreno: 'awd', coche: 'car', moto: 'moto', bici: 'bike'};
 /** Grupo de un tipo de vehículo (el camión si no se conoce). */
 export const driveGroup = type => GROUP[type] || 'truck';
-const START = ['next', 'mark', 'track'], END = ['alerts', 'sos'];
+const START = ['next', 'mark', 'track'], END = ['alerts', 'group', 'sos'];
 /**
  * Datos de serie de cada grupo, en su orden. Camión: lo que puede pararlo (pendientes, límites, última gasolinera) y el parcial.
  * Autocaravana: dormir y agua. Coche: lo mínimo. 4x4: parcial y agua. Moto: pocos y grandes (depósito pequeño y luz).
@@ -137,10 +137,16 @@ export async function startDrive(changed = () => {}) {
   await keepAwake();
 }
 
+/** Lo que se hace al salir del modo, por donde se salga (✕, Esc, otra pantalla o el gesto atrás): p. ej. callar la voz. */
+const onStop = new Set();
+/** Registra algo que hacer al salir del modo conducción. */
+export const onDriveStop = fn => onStop.add(fn);
+
 /** Sale del modo al momento (sin esperar al navegador): suelta la pantalla y la pantalla completa. */
 export function stopDrive() {
   if (!on) return;
   on = false;
+  onStop.forEach(fn => fn());
   document.documentElement.classList.remove('drive-on');
   document.removeEventListener('visibilitychange', again);
   document.removeEventListener('fullscreenchange', fsOut);
