@@ -13,6 +13,7 @@ import {t} from './i18n.js';
 import {envelope} from './convoy.js';
 import {livesIn} from './vehicles.js';
 import {openNote, noteUrl} from './osmnote.js';
+import {gaLink, gaAtSite} from './groupui.js';
 
 /** Sitios guardados ({key, date, items}) o null. */
 export const savedSites = () => S.live.osmSites || null;
@@ -59,7 +60,8 @@ export const siteFilters = () => html`<div class="chips sm" role="group" aria-la
   html`<button class="chip" data-act="siteCat" data-k="${k}" aria-pressed="${siteCats().includes(k)}">${c.icon} ${c.label}</button>`)}</div>
   <div class="row tight"><div><label for="siteKm">${t('site.within')}</label><select id="siteKm" data-ch="siteKm">${options(SITE_KM_OPTIONS.map(k => [String(k), t('site.kmRoute', {km: fmt(k)})]), String(siteKm()))}</select></div>
   <div><label for="sitePub">${t('site.pubFilter')}</label><select id="sitePub" data-ch="sitePub">${options([['', t('site.pubAll')], ['1', t('site.pubOnly')]], S.settings.sitePub ? '1' : '')}</select></div>
-  <div><label for="siteFit">${t('site.fitFilter')}</label><select id="siteFit" data-ch="siteFit">${options([['', t('site.fitAll')], ['1', t('site.fitOnly')]], S.settings.siteFit ? '1' : '')}</select></div></div>`;
+  <div><label for="siteFit">${t('site.fitFilter')}</label><select id="siteFit" data-ch="siteFit">
+    ${options([['', t('site.fitAll')], ['1', t('site.fitOnly')]], S.settings.siteFit ? '1' : '')}</select></div></div>`;
 
 /** Descripción corta: icono, tipo, precio, servicios y avisos (texto plano, también sirve para el mapa). */
 export function siteFacts(s, V = envelope(S.vehicle)) { // con convoy, las medidas del más grande
@@ -123,7 +125,7 @@ export function sitePopup(s) {
     `<br><a href="${geoUrl(s)}">${esc(t('map.openApp'))}</a> · <a href="#" data-act="siteClosed" data-id="${esc(s.id)}">${esc(t('site.markClosedShort'))}</a>` +
     ` · <a href="#" data-act="siteFav" data-id="${esc(s.id)}">${esc(isFav(s.id) ? '★ ' + t('fav.remove') : '☆ ' + t('fav.add'))}</a>` +
     (isIo(s) ? '' : ` · <a href="#" data-act="siteNote" data-id="${esc(s.id)}">⚑ ${esc(t('osmn.short'))}</a>`) +
-    `<br>${addButton({lat: s.lat, lon: s.lon, name: siteName(s), country: ''})}` +
+    gaAtSite(s) + `<br>${addButton({lat: s.lat, lon: s.lon, name: siteName(s), country: ''})} ${gaLink({lat: s.lat, lon: s.lon, name: `${c.icon} ${siteName(s)}`})}` +
     (s.desc ? `<br><span class="small">${esc(s.desc)}</span>` : '') +
     (isIo(s) ? `<br><span class="small">${esc(t('io.source'))}</span>`
       : `<br><span class="small"><a href="${esc(siteUrl(s))}" target="_blank" rel="noopener">OpenStreetMap</a> (${esc(savedSites()?.date || '')}, ${esc(t('u.reliability', {r: rel(SITES_SOURCE.reliability)}))})</span>`); // i18n: no (marca)

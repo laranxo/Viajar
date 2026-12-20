@@ -46,7 +46,8 @@ No hay paso de compilación ni dependencias en tiempo de ejecución: lo que hay 
 4. Textos: `nav.tab.<nombre>`, la ayuda de pantalla `help.<nombre>.what`, `.step.N`, `.tip.N`, y los de sus bloques
    (receta siguiente).
 5. Añádela a [docs/MODULOS.md](docs/MODULOS.md).
-6. `tests/views.test.js` la pinta sola en `npm test`; añade a `tests/e2e.mjs` sus flujos.
+6. `tests/views.test.js` la pinta sola en `npm test`; añade sus flujos al grupo de `tests/e2e/` que le toca
+   (lo común, como `page`, `go` u `ok`, está en `tests/e2e/comun.mjs`).
 
 ### Un bloque nuevo dentro de una pantalla
 

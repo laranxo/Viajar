@@ -12,6 +12,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🚐 En los sitios útiles, «Tu vehículo › Solo donde cabe» quita los que, según OpenStreetMap o iOverlander, no admiten tu altura, tu largo, tu peso o las autocaravanas. Con convoy cuenta el más grande, y tus ★ siguen a la vista. (PR 193)
 - «No admite autocaravanas» ya no sale como aviso si viajas en coche, moto o bici. (PR 193)
 
+## 2.261.0 · 2026-12-20
+- 📢 Avisos del grupo: marca en un punto lo que veas (gasolinera sin combustible, cola, solo efectivo, límite de litros, cerrado, carretera cortada, frontera lenta, peligro, agua, buen sitio para dormir u otra cosa) y mándalo a tu grupo por WhatsApp, SMS o correo, sin servidor ni cuentas. Caducan solos. (PR 191)
+- Al abrir el enlace del mensaje (o pegarlo en Mapa › Sitios), los avisos salen en el mapa, en la ficha de la gasolinera o el sitio y en Navegar, que avisa al acercarte a 2 km. (PR 191)
+- 🔊 Avisos por voz en Navegar (apagados de serie): dice los avisos de la pista y del grupo, la llegada a la parada, la última gasolinera antes de la reserva, la frontera y si no llegas con luz. Usa la voz del móvil, gratis y sin conexión. (PR 191)
+
 ## 2.260.0 · 2026-12-20
 - Por dentro: el Mapa se reparte en piezas más pequeñas («Mapas y pistas» y los fondos y capas, aparte). No cambia nada de lo que ves. (PR 186)
 

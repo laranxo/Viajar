@@ -301,8 +301,8 @@ dos «?» juntos.
 | Orden | Qué comprueba | Dónde |
 |---|---|---|
 | `npm test` | Lógica sin navegador (`node --test`): cálculo, rutas, diario, sincronizar, idiomas, ayuda, versiones… También pinta todas las pantallas con un DOM mínimo (`tests/helpers.mjs`) y comprueba que no salen `NaN` ni `undefined`, que cada `data-act` tiene manejador y cada número su regla. | `tests/*.test.js` |
-| `npm run e2e` | Navegador real (Playwright, Chromium) a tamaño de móvil, sin red exterior: todas las pantallas, flujos principales, tutoriales, actualización, mapas con un `.pmtiles` de prueba. | `tests/e2e.mjs` |
-| `npm run e2e:webkit` | Lo mismo en WebKit, el motor de Safari en iPhone. | `tests/e2e.mjs` |
+| `npm run e2e` | Navegador real (Playwright, Chromium) a tamaño de móvil, sin red exterior: todas las pantallas, flujos principales, tutoriales, actualización, mapas con un `.pmtiles` de prueba. | `tests/e2e.mjs` corre en orden los grupos de `tests/e2e/` (uno por pantalla o tema) con lo común de `tests/e2e/comun.mjs` |
+| `npm run e2e:webkit` | Lo mismo en WebKit, el motor de Safari en iPhone. | `tests/e2e.mjs` y `tests/e2e/` |
 | `npm run check` | Sintaxis de todos los módulos. | `package.json` |
 
 GitHub Actions (`.github/workflows/pruebas.yml`) pasa `npm test`, `npm run check` y la e2e en Chromium y WebKit en
