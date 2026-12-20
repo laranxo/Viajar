@@ -14,17 +14,27 @@ import {on, commit} from '../events.js';
 /** «v en ago» cuando la estancia toca varios meses y el dato es de uno de ellos; si no, v. */
 const inMonth = (months, m, v) => months.length > 1 ? t('cal.inMonth', {v, m: month(m)}) : v;
 
-/** Una estación del clima: máximas y mínimas de su tabla; lluvia, viento, sol y bochorno de NASA POWER (estimado). */
+/** Riesgos del clima de una estación en los meses de la estancia, sin repetir: los mismos iconos que los avisos. */
+const stationRisks = (s, months) => [...new Set(months.flatMap(m => monthRisks(s, m).map(([k]) => k)))];
+
+/**
+ * Una estación del clima en una fila corta (n.º 10 de «más intuitiva»): nombre, máxima/mínima, días de lluvia e iconos de
+ * riesgo; al tocarla, el detalle: meses, bochorno, lluvia, viento y sol de NASA POWER (estimado) y las fuentes.
+ */
 function climateRow(country, months, x) {
-  const {s, rain, wind, sun, hi} = x, p = s.power, na = '—';
-  return html`<tr><td>${country} · ${s.name}</td><td>${months.map(month).join(', ')}</td>
-    <td class="n ${x.tmax >= VERY_HOT ? 'bad' : ''}">${inMonth(months, x.mmax, `${fmt(x.tmax, 1)} °C${x.tmax >= HOT ? ' ⚠' : ''}`)}</td>
-    <td class="n">${inMonth(months, x.mmin, `${fmt(x.tmin, 1)} °C${x.tmin <= COLD ? ' ❄' : ''}`)}</td>
-    <td class="n ${hi && hi.hi >= VERY_MUGGY && muggy(hi.hi, hi.t) ? 'bad' : ''}">${!hi ? na : muggy(hi.hi, hi.t) ? inMonth(months, hi.m, `${fmt(hi.hi, 1)} °C ⚠`) : t('cal.no')}</td>
-    <td class="n wide">${rain ? inMonth(months, rain.m, `${days(rain.rdays)} · ${fmt(rain.prcp)} mm`) : na}</td>
-    <td class="n wide">${wind ? inMonth(months, wind.m, t('cal.windVal', {kmh: fmt(wind.wind), days: days(wind.wdays)})) : na}</td>
-    <td class="n wide">${sun ? inMonth(months, sun.m, t('cal.sunVal', {h: fmt(sun.sun, 1), wh: fmt(sun.wh100)})) : na}</td>
-    <td class="small wide">${link(s.url, t('cal.wiki', {period: s.period}))}${p ? html` · ${link(p.url, p.source_name)}, ${t('u.reliability', {r: rel(p.reliability)})}` : ''}</td></tr>`;
+  const {s, rain, wind, sun, hi} = x, p = s.power, na = '—', risks = stationRisks(s, months);
+  const max = inMonth(months, x.mmax, `${fmt(x.tmax, 1)} °C${x.tmax >= HOT ? ' ⚠' : ''}`);
+  const min = inMonth(months, x.mmin, `${fmt(x.tmin, 1)} °C${x.tmin <= COLD ? ' ❄' : ''}`);
+  const row = (k, v, cls = '') => html`<dt>${k}</dt><dd class="${cls}">${v}</dd>`;
+  return html`<details class="clim"><summary><span class="cn">${s.name} <span class="small muted">· ${country}</span></span>
+    <span class="n${x.tmax >= VERY_HOT ? ' bad' : ''}">${fmt(x.tmax, 0)}/${fmt(x.tmin, 0)} °C</span><span class="n">${rain ? days(rain.rdays) : na}</span>
+    <span class="ic">${risks.map(k => html`<span title="${RISK_NAME[k]}" aria-label="${RISK_NAME[k]}">${RISK_ICON[k]}</span>`)}</span></summary>
+    <dl class="small clim-d">${row(t('cal.months'), months.map(month).join(', '))}${row(t('cal.max'), max, x.tmax >= VERY_HOT ? 'bad' : '')}${row(t('cal.min'), min)}
+      ${row(t('cal.muggy'), !hi ? na : muggy(hi.hi, hi.t) ? inMonth(months, hi.m, `${fmt(hi.hi, 1)} °C ⚠`) : t('cal.no'), hi && hi.hi >= VERY_MUGGY && muggy(hi.hi, hi.t) ? 'bad' : '')}
+      ${row(t('cal.rain'), rain ? inMonth(months, rain.m, `${days(rain.rdays)} · ${fmt(rain.prcp)} mm`) : na)}
+      ${row(t('cal.wind'), wind ? inMonth(months, wind.m, t('cal.windVal', {kmh: fmt(wind.wind), days: days(wind.wdays)})) : na)}
+      ${row(t('cal.sun'), sun ? inMonth(months, sun.m, t('cal.sunVal', {h: fmt(sun.sun, 1), wh: fmt(sun.wh100)})) : na)}
+      ${row(t('cal.source'), html`${link(s.url, t('cal.wiki', {period: s.period}))}${p ? html` · ${link(p.url, p.source_name)}, ${t('u.reliability', {r: rel(p.reliability)})}` : ''}`)}</dl></details>`;
 }
 
 const LEVEL = ['r0', 'r1', 'r2']; // clases propias: «warn» y «bad» ya pintan cajas de aviso
@@ -71,10 +81,10 @@ export function view() {
   <p class="small muted">${t('cal.split')} ${hq('calendario.fechas')}</p>
   <div class="btns"><button class="sm" data-act="icsGet">📅 ${t('cal.ics')}</button>${hq('calendario.recordatorios')}</div>
   <h2>${t('cal.climate')} ${hq('calendario.clima')}</h2>
-  <p class="small muted">${t('cal.climate.note')}</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>${t('cal.station')}</th><th>${t('cal.months')}</th><th class="n">${t('cal.max')}</th><th class="n">${t('cal.min')}</th><th class="n">${t('cal.muggy')}</th><th class="n">${t('cal.rain')}</th><th class="n">${t('cal.wind')}</th><th class="n">${t('cal.sun')}</th><th>${t('cal.source')}</th></tr></thead><tbody>
-  ${R.climate.flatMap(st => st.stations.map(x => climateRow(cname(st.c), st.months, x)))}
-  </tbody></table></div>
+  <p class="small muted">${t('cal.climate.note')} ${t('cal.climate.tap')}</p>
+  <div class="clim-list"><div class="clim-h small muted" aria-hidden="true"><span>${t('cal.station')}</span><span class="n">${t('cal.maxMin')}</span>
+    <span class="n">${t('cal.rainDays')}</span><span></span></div>
+  ${R.climate.flatMap(st => st.stations.map(x => climateRow(cname(st.c), st.months, x)))}</div>
   ${bestTime(R)}
   ${R.climate.some(st => st.seasons.length) ? html`<h3>${t('cal.seasons')} ${hq('calendario.temporadas')}</h3><ul>${R.climate.flatMap(st => st.seasons.map(se => html`<li><b>${cname(st.c)} · ${se.name}:</b> ${se.text} <span class="small muted">(${link(se.url, se.source_name)})</span></li>`))}</ul>` : ''}`;
 }
