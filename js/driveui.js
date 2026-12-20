@@ -9,7 +9,7 @@ import {S, TERRAINS, cname, save} from './model.js';
 import {on, commit, render} from './events.js';
 import {goTo} from './nav.js';
 import {fmt, fdate, here, mapLink, shareText, toast} from './util.js';
-import {imperial, toImperial} from './units.js';
+import {imperial, toImperial, localizeHtml} from './units.js';
 import {link} from './components.js';
 import {reliefAhead} from './relief.js';
 import {sitesAhead} from './sites.js';
@@ -22,6 +22,7 @@ import {compass} from './meteo.js';
 import {DRIVE_ITEMS, driveItems, moveItem, awake, fix, startGps, startDrive, stopDrive, driving} from './drive.js';
 import {prepare, followState, newNear, OFF_M, NEAR_KM} from './follow.js';
 import {fuelPoints} from './geo.js';
+import {odoNew, odoStep, odoAdjust, odoReset, chronoMs, chronoToggle, chronoReset, clock, toward} from './odo.js';
 
 /** Una lectura del GPS vale para «dónde estás» durante estos minutos. */
 const FIX_MIN = 2;
@@ -134,7 +135,9 @@ const ITEMS = {
     return grid(big(t('drv.time'), fdate(Date.now(), 'time', tz), sub));
   },
   share: () => html`<button class="drive-wide" data-act="driveShare">📍 ${t('drv.share')}</button>`,
-  track: () => trackItem()
+  track: () => trackItem(),
+  trip: () => tripItem(),
+  compass: C => html`<div id="drv-cmp">${compassBody(C.L.B)}</div>`
 };
 
 /** Minutos de diferencia de una zona horaria con UTC ahora mismo (con el horario de verano que toque). */
@@ -166,7 +169,65 @@ export function paintGps(f) {
   if (b) b.textContent = gpsLine();
   const F = following();
   if (F && f && shownItems().includes('track')) alarms(F); // sin el dato «Pista que sigues», tampoco sus avisos
-  if (c) c.innerHTML = String(trackBody(F));
+  if (c) c.innerHTML = localizeHtml(String(trackBody(F)), S.settings); // millas si se eligen, como en el pintado entero
+  if (f) odoFix(f);
+  const k = document.getElementById('drv-cmp');
+  if (k) k.innerHTML = localizeHtml(String(compassBody(cmpStop)), S.settings);
+}
+
+/* ---------- Parcial, crono y brújula (fase 4) ---------- */
+/** El parcial y el crono de este móvil (S.settings.odo, no se sincroniza). */
+const odo = () => ({...odoNew(), ...S.settings.odo});
+/** Cada cuánto, como mucho, se guarda el parcial mientras suma (cada lectura sería escribir sin parar). */
+const ODO_SAVE_MS = 20000;
+let odoSaved = 0, odoDirty = false;
+/** Suma una lectura al parcial (si se ve el dato) y cambia solo su número. */
+function odoFix(f) {
+  if (!shownItems().includes('trip')) return;
+  const a = odo(), b = odoStep(a, f);
+  if (b === a) return;
+  S.settings.odo = b;
+  const el = document.getElementById('drv-odo');
+  if (el) el.textContent = odoKm(b);
+  odoDirty = true;
+  if (b.km !== a.km && Date.now() - odoSaved > ODO_SAVE_MS) { odoDirty = false; odoSaved = Date.now(); save(); }
+}
+/** El parcial siempre con 2 decimales (se corrige de 100 en 100 m), en millas si se usan. */
+const odoKm = o => imperial(S.settings) ? `${fmt(o.km / 1.609344, 2)} mi` : `${fmt(o.km, 2)} km`; // i18n: no (unidad)
+/** El crono se repinta cada segundo mientras va y se ve; se para solo al desaparecer. */
+let chronoTick = null;
+function chronoRun() {
+  if (chronoTick || odo().run == null) return;
+  chronoTick = setInterval(() => {
+    const el = document.getElementById('drv-chr');
+    if (!el || odo().run == null) { clearInterval(chronoTick); chronoTick = null; return; }
+    el.textContent = clock(chronoMs(odo()));
+  }, 1000);
+}
+/** Dato «Parcial y crono»: km con − + y a cero; crono con ▶/⏸ y a cero. */
+function tripItem() {
+  const o = odo(), run = o.run != null;
+  setTimeout(chronoRun);
+  return html`<div class="drive-kpis drive-odo"><div><small>${t('odo.title')}</small><b id="drv-odo">${odoKm(o)}</b>
+    <span class="btns"><button class="sm" data-act="odoAdj" data-d="-1" aria-label="${t('odo.minus')}">−</button>
+      <button class="sm" data-act="odoAdj" data-d="1" aria-label="${t('odo.plus')}">+</button><button class="sm" data-act="odoZero" aria-label="${t('odo.zero')}">0</button></span></div>
+    <div><small>${t('odo.chrono')}</small><b id="drv-chr">${clock(chronoMs(o))}</b>
+    <span class="btns"><button class="sm" data-act="chrGo" aria-label="${run ? t('odo.pause') : t('odo.start')}">${run ? '⏸' : '▶'}</button>
+      <button class="sm" data-act="chrZero" aria-label="${t('odo.zero.chr')}">0</button></span></div></div>`;
+}
+/** La siguiente parada del último pintado (la brújula apunta allí si no sigues una pista). */
+let cmpStop = null;
+/** Dato «Brújula»: tu rumbo (si te mueves) y hacia dónde queda el siguiente punto, con la flecha de cuánto girar. */
+function compassBody(stop) {
+  cmpStop = stop;
+  const F = following(), n = F?.st?.next;
+  const target = n ? {lat: n.lat, lon: n.lon, name: n.name || t('u.unnamed')} : stop ? {lat: stop.lat, lon: stop.lon, name: stop.name} : null;
+  const h = fresh() ? heading(fix) : null, w = fresh() ? toward(fix, target, h) : null;
+  const arrow = deg => html`<span class="drive-arrow" style="transform:rotate(${Math.round(deg)}deg)" aria-hidden="true">⬆</span>`;
+  // la flecha solo con rumbo (en marcha): parado no se sabe hacia dónde mira el vehículo
+  return grid(big(t('odo.heading'), h != null ? html`${compass(h)} ${fmt(h)}°` : '—', h != null ? '' : t('odo.heading.still')),
+    big(target ? t('odo.to', {name: target.name}) : t('odo.to.none'), w ? html`${w.turn != null ? arrow(w.turn) : ''} ${fmt(w.km, w.km < 10 ? 1 : 0)} km` : '—',
+      w ? `${compass(w.deg)} ${fmt(w.deg)}°` : t('drv.gps.wait')));
 }
 
 /* ---------- Seguir una pista (fase 3) ---------- */
@@ -251,15 +312,17 @@ export function driveTop(mini = false) {
 
 /** El modo conducción sin ruta (no hay tramos): solo la barra de arriba y cómo empezar. top: con la barra (sin mapa). */
 export function driveEmpty(top = true) {
-  const tr = shownItems().includes('track') && trackItem();
-  if (tr) startGps(paintGps, paintGps);
-  return html`<section class="drive" aria-label="${t('er.drive')}">${top ? driveTop() : ''}${tr || html`<p class="muted">${t('er.noLegs')}</p>`}</section>`;
+  const ids = shownItems(), tr = ids.includes('track') && trackItem();
+  // sin ruta (p. ej. solo un roadbook GPX): la pista, el parcial y la brújula (hacia el siguiente punto de la pista)
+  const more = ids.filter(id => id === 'trip' || id === 'compass' && followed()).map(id => id === 'trip' ? tripItem() : html`<div id="drv-cmp">${compassBody(null)}</div>`);
+  if (tr || more.length) startGps(paintGps, paintGps);
+  return html`<section class="drive" aria-label="${t('er.drive')}">${top ? driveTop() : ''}${tr || html`<p class="muted">${t('er.noLegs')}</p>`}${more}</section>`;
 }
 
 /** Pinta el modo conducción con los datos elegidos. C: el contexto de En ruta (tripContext; ver ITEMS). top: con la barra (sin mapa). */
 export function driveView(C, top = true) {
   const ids = shownItems();
-  if (ids.includes('speed') || ids.includes('track') && followed()) startGps(paintGps, paintGps); // también cada poco: sin lecturas (túnel) pasa a «—»
+  if (['speed', 'trip', 'compass'].some(x => ids.includes(x)) || ids.includes('track') && followed()) startGps(paintGps, paintGps); // también cada poco: sin lecturas (túnel) pasa a «—»
   return html`<section class="drive" aria-label="${t('er.drive')}">
   ${top ? driveTop() : ''}
   ${ids.map(id => ITEMS[id](C))}
@@ -301,7 +364,16 @@ on('click', 'driveOn', () => { // un solo pintado: el del cambio de pantalla o, 
   if (!S.settings.drvBgSeen) { S.settings.drvBgSeen = true; save(); setTimeout(() => toast(t('drv.bg')), 800); } // el aviso entero, la primera vez
   const p = startDrive(render); if (location.hash !== '#mapa') location.hash = 'mapa'; else render(); return p;
 });
-on('click', 'driveOff', () => { stopDrive(); render(); });
+/** Guarda el parcial si ha sumado desde el último guardado (al salir o al irse a otra app). */
+const odoFlush = () => { if (odoDirty) { odoDirty = false; odoSaved = Date.now(); save(); } };
+globalThis.document?.addEventListener?.('visibilitychange', () => { if (document.visibilityState === 'hidden') odoFlush(); });
+on('click', 'driveOff', () => { odoFlush(); stopDrive(); render(); });
+/** Cambia el parcial o el crono y lo guarda. */
+const odoSet = fn => { S.settings.odo = fn(odo()); return commit(); };
+on('click', 'odoAdj', el => odoSet(o => odoAdjust(o, +el.dataset.d)));
+on('click', 'odoZero', () => odoSet(odoReset));
+on('click', 'chrGo', () => odoSet(o => chronoToggle(o)));
+on('click', 'chrZero', () => odoSet(o => chronoReset(o)));
 globalThis.addEventListener?.('keydown', e => { if (e.key === 'Escape' && driving()) { stopDrive(); render(); } }); // i18n: no (tecla)
 on('click', 'driveShare', async () => {
   const p = fresh() ? fix : await here();
