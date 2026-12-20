@@ -282,11 +282,18 @@ test('trámites: cruces en orden con salida, seguro y moneda', async () => {
 });
 
 test('gastos: cambio propio, del día con conexión y guardado sin ella', async () => {
-  const {rateFor} = await import('../js/expenses.js');
+  const {rateFor} = await import('../js/expenses.js'), {fxRate} = await import('../js/countries.js');
   const day = async () => ({MAD: 11.2});
   assert.deepEqual(await rateFor({date: '2026-12-01', country: 'MA', cur: 'MAD', rate: 10}, true, day), {rate: 10, rateKind: 'propio'});
   assert.deepEqual(await rateFor({date: '2026-12-01', country: 'MA', cur: 'MAD'}, true, day), {rate: 11.2, rateKind: 'del día'});
   assert.equal((await rateFor({date: '2026-12-01', country: 'MA', cur: 'MAD'}, false, day)).rateKind, 'pendiente');
+  S.settings.fxMode = 'paralelo';
+  try {
+    assert.deepEqual(await rateFor({date: '2026-12-01', country: 'LY', cur: 'LYD'}, false, day), {rate: 9.1, rateKind: 'paralelo'});
+    const usd = await rateFor({date: '2026-12-01', country: 'LY', cur: 'USD'}, false, day);
+    assert.notEqual(usd.rateKind, 'paralelo', 'un visado en dólares no va al paralelo del dinar');
+    assert.equal(usd.rate, fxRate('USD'));
+  } finally { S.settings.fxMode = 'oficial'; }
 });
 
 import {defaultMaint, taskStatus, tripDue, applyPlan, interval} from '../js/maint.js';

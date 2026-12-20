@@ -49,6 +49,12 @@ test('cambio paralelo: solo para la moneda de su país, nunca para la tuya', () 
   assert.match(rateSource('DZD', 'DZ'), /paralelo/);
 });
 
+test('cambio paralelo: un pago en otra moneda va a su cambio, no al paralelo del país (visado de Libia en dólares)', () => {
+  fresh(); usd(1.1); S.settings.fxMode = 'paralelo';
+  assert.equal(fxRate('USD', 'LY'), 1.1, '63 USD son unos 57 €, no 6,9 €');
+  assert.equal(fxRate('LYD', 'LY'), 9.1, 'el dinar sí, al paralelo');
+});
+
 test('apunte: importe pagado y, entre paréntesis, en tu moneda con el cambio guardado', () => {
   fresh();
   const e = entry({amount: 150, cur: 'MAD', eur: 13.5, rate: 150 / 13.5});

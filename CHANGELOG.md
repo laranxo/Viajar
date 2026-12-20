@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.256.0 · 2026-12-20
+- Arreglado: con el cambio «paralelo», lo que se paga en otra moneda (por ejemplo, un visado de Libia en dólares) ya no se calcula al cambio paralelo de la moneda del país; el de Libia salía a unos 7 € en vez de unos 58 €. (PR 184)
+- Arreglado: si al «Deshacer» una restauración no se puede guardar, la copia de antes ya no se borra y el botón sigue ahí para volver a intentarlo. (PR 184)
+
 ## 2.254.0 · 2026-12-20
 - Por dentro: Ajustes se reparte en piezas más pequeñas (Mis datos y Conexión y privacidad aparte). No cambia nada de lo que ves. (PR 182)
 
