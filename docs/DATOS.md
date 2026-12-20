@@ -87,6 +87,7 @@ E experiencia verificable de viajeros · F estimación estadística · U dato de
 | `mapas.json` | Zonas del mapa propio (PMTiles de Protomaps) | Workflow Mapas |
 | `relieve.json`, `relieve.py` | Sombreado de relieve por zona (Copernicus DEM) | Workflow Relieve |
 | `hf_fichas.py` | Descripción (README) de los mapas y del relieve en Hugging Face, con los países y zonas de `mapas.json` | Workflow Fichas HF (`.github/workflows/fichas-hf.yml`) |
+| `videos.mjs` | Vídeos de los tutoriales con voz y subtítulos (`<idioma>/<tutorial>.mp4`, `.vtt`, `index.json`, `youtube.md`) para Hugging Face | Workflow Vídeos (`.github/workflows/videos.yml`) |
 | `db_textos.mjs` | Qué textos de la base faltan por traducir | `node tools/db_textos.mjs` |
 | `listas.mjs` | Pasa a viñetas (una frase por línea con «- ») los textos largos de la ayuda, la Guía y las notas, en los 5 idiomas | `node tools/listas.mjs ver` y luego `aplicar` |
 | `apoyo.mjs` | Un código de apoyo o Pro firmado (Pro: para un móvil y, si se quiere, hasta una fecha; `--anula` añade el móvil viejo a `data/pro.json`) | `node tools/apoyo.mjs <clave privada> "Nombre"` |
