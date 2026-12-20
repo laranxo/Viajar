@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.234.0 · 2026-12-20
+- La Guía y la ayuda de Ajustes › Servicios en línea explican «Cambios en la seguridad», la página pública de avisos y el interruptor de EE. UU. (PR 165)
+
 ## 2.232.0 · 2026-12-20
 - 📝 Un solo «Apuntar gasto»: Gastos usa el mismo apunte rápido que Hoy (importe y tocar la partida; ⛽ Combustible abre litros y km), con la fecha a la vista y, en «Más», el cuentakilómetros y la noche para el Diario. (PR 163)
 - ⚠️ Avisos más claros: arriba y a la vista los graves y los de seguridad y papeles; el resto, plegado por tema (ruta, vehículo, combustible y agua, clima, dinero, datos por completar) con cuántos hay. Presupuesto ya no repite todos: solo los de dinero, con un enlace a los demás en el Panel. (PR 163)
@@ -27,9 +30,6 @@ Cómo se escribe (lo comprueba `npm test`):
 - Presupuesto en el móvil: las cifras optimista, probable y desfavorable van en tres columnas con su nombre encima; antes «Desfavorable» se montaba sobre la cifra. (PR 161)
 - Escenarios: «Activar» y ✕ van justo debajo del nombre de cada escenario, y el activo pone «Activo» en vez de un botón que no hacía nada. (PR 161)
 - Gastos: la previsión final y la desviación salen cuando hay 3 días con algún gasto apuntado; antes, sin apuntar nada, ya decía «desviación −1062 €». (PR 161)
-
-## 2.229.1 · 2026-12-20
-- La Guía y la ayuda de Ajustes › Servicios en línea explican «Cambios en la seguridad», la página pública de avisos y el interruptor de EE. UU. (PR 161)
 
 ## 2.229.0 · 2026-12-20
 - 🛡 «Cambios en la seguridad», en En ruta y en el Panel: avisa cuando cambian las recomendaciones de viaje oficiales de los países de tu viaje (MAEC, Reino Unido y EE. UU.), con enlace a la ficha y «Visto» para quitarlo. Se revisan solas cada 6 horas. (PR 160)
