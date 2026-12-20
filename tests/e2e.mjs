@@ -781,23 +781,23 @@ try {
 
   await ok('avisos del grupo: crear y mandar uno, recibirlo por enlace o pegado, verlo en el mapa y en Navegar, que lo dice por voz', async () => { let S = 0; try {
     // GPS de pega quieto en Marrakech, la hoja de compartir y la voz del móvil de pega (guardan lo que reciben)
-    await page.evaluate(() => {
+    // en WebKit, cambiar de pantalla con go() vuelve a cargar la página: lo de pega se pone otra vez después de cada go()
+    const stub = () => page.evaluate(() => {
       const geo = {
         watchPosition: ok => { clearInterval(globalThis.__gaT); globalThis.__gaT = setInterval(() => ok({timestamp: Date.now(), coords: {latitude: 31.6295, longitude: -7.9811, speed: 0, heading: null, altitude: 450, accuracy: 5}}), 300); return 7; },
         clearWatch: () => clearInterval(globalThis.__gaT),
         getCurrentPosition: ok => ok({timestamp: Date.now(), coords: {latitude: 31.6295, longitude: -7.9811, accuracy: 5}})};
-      Object.defineProperty(navigator, 'geolocation', {configurable: true, value: geo});
-      // WebKit deja el de una prueba anterior (también de pega) aunque se vuelva a definir: se le cambian sus funciones
-      if (navigator.geolocation !== geo) Object.assign(navigator.geolocation, geo); // i18n: no
+      Object.defineProperty(navigator, 'geolocation', {configurable: true, value: geo}); // i18n: no
       globalThis.__shared = []; navigator.share = async d => { globalThis.__shared.push(d.text); };
       globalThis.__said = []; globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
       Object.defineProperty(window, 'speechSynthesis', {configurable: true, value: {speak: u => globalThis.__said.push(u.text), cancel: () => {}, resume: () => {}, getVoices: () => []}});
     });
+    const goStub = async h => { await go(h); await stub(); };
     const alerts = () => page.evaluate(async () => structuredClone((await import('./js/model.js')).S.groupAlerts));
     const reset = () => page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.groupAlerts = []; S.settings.voice = false; await save(); });
     await reset();
     // crear: «Avisar donde estoy» en Mapa › Sitios, elegir «Cola larga» (propone 1 día), nota, Guardar y enviar
-    S = 1; await go('mapa'); await page.click('[data-act=gaHere]'); await page.waitForSelector('#helpPanel .ga-kinds');
+    S = 1; await goStub('mapa'); await page.click('[data-act=gaHere]'); await page.waitForSelector('#helpPanel .ga-kinds');
     S = 2; await page.click('#helpPanel [data-gk=queue]');
     assert.equal(await page.inputValue('#ga_days'), '1');
     await page.fill('#ga_note', 'Una hora <b>de espera</b>');
@@ -835,7 +835,7 @@ try {
     assert.match(await page.textContent('.leaflet-popup'), /Cola larga[\s\S]*Una hora <b>de espera<\/b>/);
     // Navegar con voz: el dato «Avisos del grupo» lo lista y, a menos de 2 km, vibra, lo escribe y lo dice
     S = 8; await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.voice = true; await save(); });
-    await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('#drv-ga');
+    await goStub('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('#drv-ga');
     S = 9; await page.waitForFunction(() => globalThis.__said.some(x => x === 'Aviso del grupo: Cola larga a 50 metros (Una hora <b>de espera</b>)'), null, {timeout: 8000});
     assert.match(await page.textContent('#drv-ga'), /0 km.+Cola larga · Una hora <b>de espera<\/b>/);
     const n = await page.evaluate(() => globalThis.__said.length); await page.waitForTimeout(900);
@@ -844,10 +844,10 @@ try {
     // 🔊 arriba lo apaga; en Ajustes, la casilla
     S = 10; await page.click('[data-act=driveVoice]'); await page.waitForFunction(async () => !(await import('./js/model.js')).S.settings.voice);
     await page.click('[data-act=driveOff]');
-    S = 11; await go('ajustes'); await page.check('[data-ch=voiceSet]');
+    S = 11; await goStub('ajustes'); await page.check('[data-ch=voiceSet]');
     await page.waitForFunction(() => globalThis.__said.includes('Avisos por voz activados.'));
     // quitar desde la lista
-    S = 12; await go('mapa'); await page.click('.ga-list [data-act=gaDel]');
+    S = 12; await goStub('mapa'); await page.click('.ga-list [data-act=gaDel]');
     await page.waitForFunction(async () => !(await import('./js/model.js')).S.groupAlerts.length);
     await reset();
   } catch (e) { // lo que se ve al fallar: el último aviso y si hay ventana abierta
