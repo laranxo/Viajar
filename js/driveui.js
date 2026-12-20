@@ -23,6 +23,7 @@ import {DRIVE_ITEMS, driveItems, moveItem, awake, fix, startGps, startDrive, sto
 import {prepare, followState, newNear, OFF_M, NEAR_KM} from './follow.js';
 import {fuelPoints} from './geo.js';
 import {markItem, recFix, recFlush, recNeedsGps, stopVoice} from './markui.js';
+import {rbRows, rbItem} from './roadbookui.js';
 import {odoNew, odoStep, odoAdjust, odoReset, chronoMs, chronoToggle, chronoReset, clock, toward} from './odo.js';
 
 /** Una lectura del GPS vale para «dónde estás» durante estos minutos. */
@@ -139,6 +140,7 @@ const ITEMS = {
   track: () => trackItem(),
   trip: () => tripItem(),
   mark: () => markItem(),
+  roadbook: C => html`<div id="drv-rb">${rbBody(C.R.legs, C.T.km, C.i)}</div>`,
   compass: C => html`<div id="drv-cmp">${compassBody(C.L.B)}</div>`
 };
 
@@ -173,8 +175,16 @@ export function paintGps(f) {
   if (F && f && shownItems().includes('track')) alarms(F); // sin el dato «Pista que sigues», tampoco sus avisos
   if (c) c.innerHTML = localizeHtml(String(trackBody(F)), S.settings); // millas si se eligen, como en el pintado entero
   if (f) { odoFix(f); recFix(f); }
+  const r = F && document.getElementById('drv-rb'); // por la pista, la siguiente casilla cambia con el GPS (por la ruta, con «Llegué»)
+  if (r) r.innerHTML = localizeHtml(String(rbBody(null, 0, null, F)), S.settings);
   const k = document.getElementById('drv-cmp');
   if (k) k.innerHTML = localizeHtml(String(compassBody(cmpStop)), S.settings);
+}
+
+/** Roadbook: por la pista que sigues (dónde vas en ella) o por la ruta (km hechos, routeKm, y el tramo, leg). */
+function rbBody(legs, routeKm, leg, F = following()) {
+  // sin lectura reciente (túnel, esperando al GPS), donde ibas; nunca vuelve al principio
+  return F ? rbItem(rbRows(null, F.T), F.st ? F.st.along : prev ?? 0) : legs ? rbItem(rbRows(legs), routeKm, leg) : '';
 }
 
 /* ---------- Parcial, crono y brújula (fase 4) ---------- */
@@ -316,7 +326,8 @@ export function driveTop(mini = false) {
 export function driveEmpty(top = true) {
   const ids = shownItems(), tr = ids.includes('track') && trackItem();
   // sin ruta (p. ej. solo un roadbook GPX): la pista, el parcial y la brújula (hacia el siguiente punto de la pista)
-  const more = ids.filter(id => id === 'mark' || id === 'trip' || id === 'compass' && followed()).map(id => id === 'compass' ? html`<div id="drv-cmp">${compassBody(null)}</div>` : ITEMS[id]());
+  const more = ids.filter(id => id === 'mark' || id === 'trip' || ['compass', 'roadbook'].includes(id) && followed())
+    .map(id => id === 'compass' ? html`<div id="drv-cmp">${compassBody(null)}</div>` : id === 'roadbook' ? html`<div id="drv-rb">${rbBody(null, 0, null)}</div>` : ITEMS[id]());
   if (tr || more.length || recNeedsGps()) startGps(paintGps, paintGps);
   return html`<section class="drive" aria-label="${t('er.drive')}">${top ? driveTop() : ''}${tr || html`<p class="muted">${t('er.noLegs')}</p>`}${more}</section>`;
 }
@@ -324,7 +335,7 @@ export function driveEmpty(top = true) {
 /** Pinta el modo conducción con los datos elegidos. C: el contexto de En ruta (tripContext; ver ITEMS). top: con la barra (sin mapa). */
 export function driveView(C, top = true) {
   const ids = shownItems();
-  const gps = ['speed', 'trip', 'compass', 'mark'].some(x => ids.includes(x)) || ids.includes('track') && followed() || recNeedsGps();
+  const gps = ['speed', 'trip', 'compass', 'mark'].some(x => ids.includes(x)) || ['track', 'roadbook'].some(x => ids.includes(x)) && followed() || recNeedsGps();
   if (gps) startGps(paintGps, paintGps); // también cada poco: sin lecturas (túnel) pasa a «—»
   return html`<section class="drive" aria-label="${t('er.drive')}">
   ${top ? driveTop() : ''}
