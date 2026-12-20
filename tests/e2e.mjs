@@ -782,10 +782,13 @@ try {
   await ok('avisos del grupo: crear y mandar uno, recibirlo por enlace o pegado, verlo en el mapa y en Navegar, que lo dice por voz', async () => { let S = 0; try {
     // GPS de pega quieto en Marrakech, la hoja de compartir y la voz del móvil de pega (guardan lo que reciben)
     await page.evaluate(() => {
-      Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+      const geo = {
         watchPosition: ok => { clearInterval(globalThis.__gaT); globalThis.__gaT = setInterval(() => ok({timestamp: Date.now(), coords: {latitude: 31.6295, longitude: -7.9811, speed: 0, heading: null, altitude: 450, accuracy: 5}}), 300); return 7; },
         clearWatch: () => clearInterval(globalThis.__gaT),
-        getCurrentPosition: ok => ok({timestamp: Date.now(), coords: {latitude: 31.6295, longitude: -7.9811, accuracy: 5}})}}); // i18n: no
+        getCurrentPosition: ok => ok({timestamp: Date.now(), coords: {latitude: 31.6295, longitude: -7.9811, accuracy: 5}})};
+      Object.defineProperty(navigator, 'geolocation', {configurable: true, value: geo});
+      // WebKit deja el de una prueba anterior (también de pega) aunque se vuelva a definir: se le cambian sus funciones
+      if (navigator.geolocation !== geo) Object.assign(navigator.geolocation, geo); // i18n: no
       globalThis.__shared = []; navigator.share = async d => { globalThis.__shared.push(d.text); };
       globalThis.__said = []; globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
       Object.defineProperty(window, 'speechSynthesis', {configurable: true, value: {speak: u => globalThis.__said.push(u.text), cancel: () => {}, resume: () => {}, getVoices: () => []}});
