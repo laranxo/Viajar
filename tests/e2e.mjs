@@ -702,6 +702,30 @@ try {
     await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); await save(); }, before);
   } catch (e) { e.message = `paso ${S}: ${e.message}`; throw e; } }); // i18n: no
 
+  await ok('roadbook: Mapa › 📋 Roadbook lista la ruta en casillas (km, parcial, icono) y en Navegar enseña la siguiente', async () => {
+    await go('mapa');
+    await page.click('.mapmodes [data-act=mapRoadbook]');
+    await page.waitForSelector('table.roadbook');
+    const rows = await page.locator('table.roadbook tbody tr').count();
+    assert.ok(rows >= 3, `casillas: ${rows}`); // i18n: no
+    assert.match(await page.textContent('table.roadbook tbody tr:first-child'), /🏁/);
+    assert.match(await page.textContent('table.roadbook tbody tr:last-child'), /🏁/);
+    assert.ok(await page.$('[data-act=rbPrint]'));
+    await page.click('.mapmodes [data-act=mapPlan]'); await page.waitForSelector('#lmap');
+    // en Navegar, con el dato encendido
+    await go('ajustes'); await page.check('[data-ch=driveItem][data-id=roadbook]');
+    await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive-rb .rb-next');
+    assert.match(await page.textContent('.drive-rb .rb-next'), /Siguiente casilla.+\d+ km/s);
+    await page.click('.drive-rb [data-act=rbAll]'); await page.waitForSelector('.drive-rb table.roadbook tr.next');
+    const before = await page.textContent('.drive-rb .rb-next');
+    await page.click('[data-act=tripMove][data-d="1"]');
+    await page.waitForFunction(b => document.querySelector('.drive-rb .rb-next')?.textContent !== b, before);
+    await page.click('[data-act=tripMove][data-d="-1"]');
+    await page.click('[data-act=driveOff]');
+    await go('ajustes'); await page.click('[data-act=driveReset]');
+    await page.waitForFunction(() => !document.querySelector('[data-ch=driveItem][data-id=roadbook]')?.checked);
+  });
+
   await ok('modo guantes: en Ajustes, botones y casillas de al menos 48 px en todas partes; se mantiene al recargar (C-10)', async () => {
     await go('ajustes');
     const h = sel => page.evaluate(s => Math.round(document.querySelector(s).getBoundingClientRect().height), sel);

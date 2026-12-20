@@ -36,6 +36,7 @@ import {loadPrices, pricesAlong, PRICE_SRC} from '../pumpprices.js';
 import {loadMapLibs} from '../maplibs.js';
 import {driving, stopDrive, startGps, fix} from '../drive.js';
 import {driveView, driveEmpty, driveTop, driveMap, paintGps, fresh, heading} from '../driveui.js';
+import {rbRows, rbTable, RB_FUEL_KM} from '../roadbookui.js';
 import {tripContext, refreshAhead} from './enruta.js';
 
 // Fondos y capas van por identificador (es lo que se guarda en Ajustes); su nombre, en locales/: map.base.* y map.layer.*.
@@ -73,8 +74,20 @@ const moveBar = () => moving == null ? '' : html`<div class="movebar">${t('stops
   <span class="btns"><button class="sm pri" data-act="moveHere">${t('stops.moveHere')}</button><button class="sm" data-act="moveCancel">${t('u.cancel')}</button></span></div><div class="xhair" aria-hidden="true"></div>`;
 
 /** Modos del Mapa: ✏️ Planificar (la ruta, los sitios y los mapas) y 🧭 Navegar (el modo conducción con el mapa). */
-const modes = () => html`<nav class="mapmodes seg" aria-label="${t('map.modes')}"><button aria-pressed="true" disabled>✏️ ${t('map.mode.plan')}</button>
-  <button aria-pressed="false" data-act="driveOn">🧭 ${t('map.mode.nav')}</button></nav>`;
+const modes = () => html`<nav class="mapmodes seg" aria-label="${t('map.modes')}"><button aria-pressed="${!rbOpen}" data-act="mapPlan" ${rbOpen ? '' : 'disabled'}>✏️ ${t('map.mode.plan')}</button>
+  <button aria-pressed="false" data-act="driveOn">🧭 ${t('map.mode.nav')}</button>
+  <button aria-pressed="${rbOpen}" data-act="mapRoadbook" ${rbOpen ? 'disabled' : ''}>📋 ${t('map.mode.rb')}</button></nav>`;
+/** ¿Se ve el roadbook en vez del mapa? (modo de Mapa; al salir de la pantalla vuelve a Planificar). */
+let rbOpen = false;
+/** Mapa › 📋 Roadbook: la ruta (o la pista que sigues) como lista de casillas, para mirarla o imprimirla. */
+function rbView() {
+  const ly = S.layers.find(l => l.follow && !l.hide && l.lines?.length), rows = rbRows(compute(scn()).legs);
+  return html`<h1>${t('map.title')}</h1>${modes()}
+  <h2>📋 ${t('rb.title')} ${hq('mapa.roadbook')}</h2>
+  <p class="small muted">${ly ? t('rb.from.track', {name: ly.name}) : t('rb.from.route', {km: RB_FUEL_KM})}</p>
+  ${rows.length ? html`<div class="card">${rbTable(rows)}</div>
+    ${actionBar('', html`<button data-act="rbPrint">🖨 ${t('rb.print')}</button>`)}` : html`<p class="muted">${t('map.tab.noRoute')}</p>`}`;
+}
 
 /** Lo que va en cada pestaña de la hoja: la ruta (buscar y paradas), los sitios útiles y los mapas y pistas. */
 const TAB_BODY = {route: () => html`${addStopForm()}${routeBar()}${stopsList()}`, sites: () => sitesCard() || html`<p class="muted">${t('map.tab.noRoute')}</p>`, maps: () => mapsBlocks()};
@@ -99,6 +112,7 @@ function navView() {
 /** Pinta el Mapa: Navegar, el mapa a pantalla completa o la página (buscador, mapa, sitios, paradas, mapas sin conexión y GPX); el mapa se crea en after(). */
 export function view() {
   if (driving()) return navView();
+  if (rbOpen) return rbView();
   if (isFull()) return fullView(); // se abre como lo dejaste
   return html`<h1>${t('map.title')}</h1>
   ${modes()}
@@ -262,7 +276,7 @@ function drawTrack(L, group) {
 
 /** Crea el mapa Leaflet con sus capas (mapa propio, relieve, ruta, lugares, sitios, GPX) y rellena las listas de zonas y mapas. */
 export async function after() {
-  const nav = driving(), full = isFull();
+  const nav = driving(), full = isFull() && !rbOpen; // el roadbook es una página: se desplaza
   document.body.classList.toggle('mapfull-on', full && !nav);
   if (nav !== wasNav) { wasNav = nav; follow = true; centered = false; } // al entrar en Navegar, el mapa te sigue
   if (nav) refreshAhead(); // viento y avisos por delante, como en En ruta
@@ -469,11 +483,14 @@ async function fillZones() {
 /** Quita el mapa y sale de pantalla completa al cambiar de pantalla. */
 export function leave() {
   stopDrive(); stopVoice(); // Navegar no sigue en otra pantalla (y la pantalla vuelve a apagarse sola); la nota de voz se guarda
-  map?.remove(); map = null; drawMe = null; sheetOpen = null; moving = null; lastView = null; keep = false; wasNav = false;
+  map?.remove(); map = null; drawMe = null; sheetOpen = null; moving = null; lastView = null; keep = false; wasNav = false; rbOpen = false;
   document.body.classList.remove('mapfull-on');
 }
 
 /* ---------- Acciones ---------- */
+on('click', 'mapRoadbook', () => { rbOpen = true; render(); });
+on('click', 'mapPlan', () => { rbOpen = false; render(); });
+on('click', 'rbPrint', () => print());
 on('click', 'mapFull', () => { S.settings.mapFull = !isFull(); save(); render(); });
 on('click', 'mapTab', el => { const k = el.dataset.k; sheetOpen = !(sheetOpen && tab === k); tab = k; keep = true; render(); }); // la pestaña abierta, otra vez: se pliega
 on('click', 'navFollow', () => { follow = true; centered = false; if (fresh()) drawMe?.(fix); });

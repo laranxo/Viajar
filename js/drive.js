@@ -10,7 +10,7 @@
  * frontera, puerto, velocidad, límites y emergencias) más la siguiente parada y los avisos de la ruta, que ya estaban.
  */
 export const DRIVE_ITEMS = {next: true, mark: true, track: true, trip: true, light: true, fuel: true, border: true, climb: true, speed: true, limits: true, alerts: true, sos: true,
-  compass: false, sleep: false, water: false, time: false, share: false};
+  compass: false, roadbook: false, sleep: false, water: false, time: false, share: false};
 
 /**
  * Lista elegida ({id, on} en orden) a partir de lo guardado en S.settings.drive: quita lo que no existe o se repite

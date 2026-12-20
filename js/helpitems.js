@@ -10,7 +10,7 @@ import {feedbackLine} from './feedback.js';
 const KEYS = {
   app: ['secciones', 'pestanas', 'escenario', 'instalar', 'cabecera', 'sugerir', 'flechas', 'ampliar', 'hq', 'aviso', 'estados'],
   panel: ['momento', 'cifras', 'compartir', 'mapa', 'dinero', 'avisos'],
-  mapa: ['buscar', 'mapa', 'sitios', 'paradas', 'propio', 'zonas', 'gpx'],
+  mapa: ['buscar', 'mapa', 'sitios', 'paradas', 'propio', 'zonas', 'gpx', 'roadbook'],
   ruta: ['nombre', 'ficha', 'paradas', 'relieve', 'restricciones', 'etapas', 'dias'],
   calendario: ['salida', 'fechas', 'recordatorios', 'clima', 'epoca', 'temporadas'],
   escenarios: ['botones', 'tabla', 'variables'],
