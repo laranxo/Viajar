@@ -114,7 +114,7 @@ const H = {
   "js/components.js": "6e06b60113f8",
   "js/mapsvg.js": "f75412c35cfb",
   "js/twofinger.js": "c49e61f366e8",
-  "js/views/panel.js": "c95ed1e54de7",
+  "js/views/panel.js": "f15925306ec7",
   "js/views/mapa.js": "580c34ee1610",
   "js/views/ruta.js": "f36ac5f3600f",
   "js/views/combustible.js": "4d7807c0a2fd",

@@ -33,7 +33,7 @@ const INFO = 'ℹ️'; // i18n: no (icono)
  * al día cambio, km y sitios, y dónde se activa. Si ya activaste «Actualizar al abrir», no sale.
  */
 function privacyNote() {
-  if (S.settings.privacyNoted || optIn('autoUpdate')) return '';
+  if (S.settings.privacyNoted || optIn('autoUpdate') || !S.settings.welcomed) return ''; // en el primer uso lo dice su primer paso (js/onboard.js)
   return html`<div class="warn info small" role="status">${INFO} ${th('panel.privacy.off', {src: html`<a href="#datos">${t('nav.tab.datos')}</a>`, where: html`<a href="#ajustes">${t('nav.tab.ajustes')} › ${t('set.privacy')}</a>`})}
     <button class="sm" data-act="privacyOk">${t('panel.privacy.ok')}</button></div>`;
 }

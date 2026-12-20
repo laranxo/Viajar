@@ -3044,7 +3044,7 @@ try {
     assert.deepEqual(bad, []);
   });
   await ok('privacidad: el Panel avisa una vez, sin ventanas, de lo que la app hace sola al abrir', async () => {
-    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.settings.privacyNoted = false; delete S.settings.autoUpdate; delete S.settings.autoTrace; });
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.settings.privacyNoted = false; S.settings.welcomed = true; delete S.settings.autoUpdate; delete S.settings.autoTrace; });
     await go('ajustes'); await go('panel');
     await page.waitForSelector('[data-act=privacyOk]');
     assert.match(await page.textContent('main'), /no descarga nada sola al abrir[\s\S]*Actualizar ahora[\s\S]*Ajustes › Privacidad/);
