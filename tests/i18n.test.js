@@ -91,7 +91,7 @@ test('seudolocalización: las pantallas pasadas no enseñan claves ni {valores} 
     fresh();
     assert.equal(t('nav.sec.ruta'), '⟦Ruta⟧');
     const {renderNav} = await import('../js/nav.js');
-    const screens = ['calendario', 'panel', 'escenarios', 'ruta', 'mapa', 'fronteras', 'papeles', 'hoy', 'enruta', 'diario', 'presupuesto', 'gastos', 'vehiculo', 'combustible', 'mantenimiento', 'paises', 'datos', 'ajustes', 'guia', 'ayuda'];
+    const screens = ['calendario', 'panel', 'escenarios', 'ruta', 'mapa', 'fronteras', 'papeles', 'hoy', 'enruta', 'diario', 'presupuesto', 'gastos', 'vehiculo', 'combustible', 'mantenimiento', 'paises', 'datos', 'ajustes', 'ayuda'];
     const views = {...Object.fromEntries(await Promise.all(screens.map(async n => [n, await import(`../js/views/${n}.js`)]))), sugerir: {view: () => feedbackContent('traduccion')}};
     const nav = renderNav('calendario', {calendario: 1, panel: 1, hoy: 1});
     const pages = {nav: nav.tabs + nav.secs, ...Object.fromEntries(Object.entries(views).map(([k, v]) => [k, String(v.view())]))};

@@ -52,6 +52,7 @@ let current = null;
 const shown = name => { const off = hiddenTabs(); return Object.fromEntries(NAMES.filter(k => (k === name || !off.has(k)) && screenOn(k)).map(k => [k, true])); };
 
 function draw() {
+  if (location.hash === '#guia') history.replaceState(null, '', '#ayuda'); // la Guía va dentro de la Ayuda (enlaces viejos), sin dejar #guia en el historial
   const name = NAMES.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'panel';
   if (!VIEWS[name]) { // la primera vez que se abre: se carga y se pinta (si sigue siendo la pedida)
     loading[name] ??= import(`./views/${name}.js`).then(m => { VIEWS[name] = m; }, e => {
@@ -100,7 +101,7 @@ function welcome(name) {
   if (S.settings.welcomed || name !== 'panel' || tourActive()) return '';
   return html`<div class="card welcome"><h3>${t('app.welcome.title')}</h3>
     <p>${t('app.welcome.text')}</p>
-    <div class="row"><button class="pri" data-act="welcomeTour">${t('app.welcome.tour')}</button><a class="btn" href="#guia">${t('app.welcome.guide')}</a><button data-act="welcomeClose">${t('app.welcome.later')}</button></div></div>`;
+    <div class="row"><button class="pri" data-act="welcomeTour">${t('app.welcome.tour')}</button><a class="btn" href="#ayuda">${t('app.welcome.guide')}</a><button data-act="welcomeClose">${t('app.welcome.later')}</button></div></div>`;
 }
 on('click', 'welcomeTour', () => { S.settings.welcomed = true; save(); startTour('inicio'); });
 on('click', 'noticeOk', () => { S.settings.noticeOk = true; return commit(); });

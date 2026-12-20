@@ -211,8 +211,8 @@ export function chartData(entries, days, cfg, st) {
   return rows;
 }
 
-/** Apuntes de gasto con importe en € (sin ingresos). */
-const expensesOnly = entries => entries.filter(e => e.kind !== 'ingreso' && e.eur != null);
+/** Solo gastos con importe (sin ingresos). */
+export const expensesOnly = entries => entries.filter(e => e.kind !== 'ingreso' && e.eur != null);
 
 /**
  * Dinero de un diario: gastado, ingresado, balance y, si hay presupuesto, lo que queda (presupuesto + ingresos − gastos).

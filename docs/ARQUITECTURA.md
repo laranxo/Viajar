@@ -279,7 +279,7 @@ Es la documentación del usuario y vive en `locales/` para estar en todos los id
 | «?» de cada bloque | `hq('pantalla.clave')` en la pantalla, `KEYS` en `helpitems.js`, textos `hq.<pantalla>.<clave>.t/.what/.use` | Qué es y cómo se usa cada bloque |
 | Ayuda de pantalla | `help.js`, textos `help.<pantalla>.*` | Qué es, pasos y trucos |
 | Ayuda completa | `views/ayuda.js` | Todo lo anterior junto, con índice, buscador, glosario e impresión |
-| Guía y tutoriales | `views/guia.js`, `tour.js` | Del primer arranque a la vuelta; tutoriales que resaltan cada control |
+| Ayuda (primeros pasos y tutoriales) | `views/ayuda.js`, `tour.js` | Del primer arranque a la vuelta; tutoriales que resaltan cada control |
 | Novedades | `changelog.js` lee `CHANGELOG.md` | Qué trae cada versión |
 
 `tests/help.test.js` obliga a que cada «?» tenga texto y cada texto su «?»; `tests/views.test.js`, a que nunca salgan
