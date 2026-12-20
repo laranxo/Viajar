@@ -5,7 +5,7 @@ import {t} from './i18n.js';
 import {S, save} from './model.js';
 import {on, commit, render} from './events.js';
 import {fmt, fdate, here, toast, uid} from './util.js';
-import {fix} from './drive.js';
+import {fix, driving} from './drive.js';
 import {MAX_TRACK_PTS, TRACK_COLORS} from './gpx.js';
 import {recording, recStep, linesKm, MARK_ICONS, MARK_PREFIX} from './rec.js';
 import {compress, putPhoto} from './photos.js';
@@ -111,6 +111,7 @@ on('click', 'markVoice', async () => {
   let stream;
   asking = true;
   try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); } catch { return toast(t('mark.voice.no')); } finally { asking = false; }
+  if (lastPt() !== L || !driving()) { stream.getTracks().forEach(x => x.stop()); return; } // se cerró el punto o Navegar mientras se pedía el permiso
   const rec = new MediaRecorder(stream), parts = [];
   voice = rec;
   const stopAll = setTimeout(() => rec.state !== 'inactive' && rec.stop(), VOICE_S * 1000);

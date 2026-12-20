@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.244.0 · 2026-12-20
+- 📷 Fotos del Diario en su sitio (fase 7 de Navegar): al añadir una foto en Hoy, si trae el GPS de la cámara sale en Mapa, en la capa del recorrido real; si no lo trae (iPhone y el selector de fotos de Android suelen quitarlo), se coloca por su hora en lo que grabaste con ⏺. (PR N)
+- Si la foto es de otro día del viaje que ya tienes en el Diario, va a ese día y te lo dice. (PR N)
+- Una nota de voz ya no empieza si cerraste el punto o saliste de Navegar mientras el móvil pedía permiso para el micrófono. (PR N)
+
 ## 2.243.0 · 2026-12-20
 - 📋 Roadbook (fase 6 de Navegar): Mapa › 📋 Roadbook enseña la ruta como casillas de roadbook (km desde la salida, desde la anterior, icono y nombre: paradas, fronteras, puertos y gasolineras a menos de 2 km) o la de la pista GPX que sigues, y 🖨 la imprime. (PR 172)
 - En Navegar, el dato opcional «Roadbook» enseña la siguiente casilla en grande, a cuántos km, y las dos de después; por una pista avanza con el GPS. (PR 172)

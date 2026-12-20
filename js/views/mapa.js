@@ -272,6 +272,11 @@ function drawTrack(L, group) {
   if (J.trace?.line?.length > 1) group.addLayer(L.polyline(toLatLng(J.trace.line), {color: COLORS.real, weight: 3, opacity: .7}).bindTooltip(esc(`${J.trace.name} · ${fmt(J.trace.km)} km`)));
   pts.forEach(p => { const t = pointText(p, S.settings);
     group.addLayer(dot(L, p.lat, p.lon, COLORS.real, p.kind === 'noche' ? 7 : 4).bindPopup(`<b>${esc(t.name)}</b>${t.desc ? `<br>${esc(t.desc)}` : ''}`)); });
+  // fotos del diario donde se hicieron (fase 7): por su GPS o por la hora en lo grabado
+  daysOf(J.id).forEach(d => (d.photos || []).forEach(id => { const at = d.photoAt?.[id]; if (!at || !isFinite(at.lat) || !isFinite(at.lon)) return;
+    group.addLayer(L.marker([at.lat, at.lon], {icon: L.divIcon({className: 'mark-ic', html: '📷', iconSize: [30, 30]})}) // i18n: no (icono)
+      .bindPopup(`<b>${esc(fdate(d.date))}</b>${at.t ? ` · ${esc(fdate(at.t, 'time'))}` : ''}<br><img class="mark-ph" data-ph="${esc(id)}" alt="">`
+        + `<br><span class="small muted">${esc(at.by === 'exif' ? t('ph.by.exif') : t('ph.by.track'))}</span>`)); }));
 }
 
 /** Crea el mapa Leaflet con sus capas (mapa propio, relieve, ruta, lugares, sitios, GPX) y rellena las listas de zonas y mapas. */

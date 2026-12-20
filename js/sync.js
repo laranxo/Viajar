@@ -32,7 +32,7 @@ const same = (a, b) => canon(a) === canon(b);
 const sameButId = (a, b) => same({...a, id: 0}, {...b, id: 0});
 
 // Listas con ids de fotos o archivos guardados solo en este móvil: [lista, campo] (fotos del día, archivos de papeles)
-const LOCAL_FILES = [['days', 'photos'], ['docs', 'files']];
+const LOCAL_FILES = [['days', 'photos'], ['days', 'photoAt'], ['docs', 'files']]; // photoAt: dónde se hizo cada foto del día
 /** Lo que viaja de un estado: copia sin lo que es de cada móvil ni las fotos. */
 export function payload(st) {
   const o = {};
@@ -164,7 +164,7 @@ export function mergeSync(st, pkg, sent = {}) {
   // fotos y archivos: los de este móvil; los de otro no llegan (un envío manipulado podría nombrar fotos de aquí y
   // borrarlas al borrar el día o el documento)
   for (const [k, f] of LOCAL_FILES) {
-    const mineF = new Map((st[k] || []).filter(x => x[f]?.length).map(x => [x.id, x[f]]));
+    const mineF = new Map((st[k] || []).filter(x => x[f] && Object.keys(x[f]).length).map(x => [x.id, x[f]])); // lista u objeto
     if (Array.isArray(state[k])) state[k] = state[k].map(({[f]: _, ...x}) => mineF.has(x.id) ? {...x, [f]: mineF.get(x.id)} : x);
   }
   if (Array.isArray(state.layers)) state.layers = localLayers(st.layers, state.layers);
