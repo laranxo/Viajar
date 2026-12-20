@@ -90,7 +90,7 @@ export function view() {
   <h2>${t('nav.tab.fronteras')} ${hq('cuaderno.fronteras')}</h2>
   ${borders(R)}
   <h2>${t('panel.warnings')} ${hq('cuaderno.avisos')}</h2>
-  ${R.warn.length || R.flags.size ? warnings(R) : html`<p class="muted">${t('panel.noWarnings')}</p>`}
+  ${R.warn.length || R.flags.size ? warnings(R, {flat: true}) : html`<p class="muted">${t('panel.noWarnings')}</p>`}
   <h2>${t('panel.money')} ${hq('cuaderno.dinero')}</h2>
   ${costBars(R.cost)}
   <h2>${t('nav.tab.papeles')} ${hq('cuaderno.papeles')}</h2>

@@ -38,12 +38,13 @@ export function addStopForm(sc = scn()) {
 export function routeBar(sc = scn()) {
   const src = sc.legs.filter(l => l.terrain !== 'ferry').map(l => legKm(l).src);
   const n = src.length, real = src.filter(x => x === 'osrm').length, est = src.filter(x => x === 'estimado').length, many = stopsOf(sc).length;
-  const btn = (act, icon, label, off) => html`<button class="sm" data-act="${act}" aria-label="${label}" title="${label}" ${off ? 'disabled' : ''}>${icon}</button>`;
+  // con su nombre corto a la vista: un símbolo solo (⇅ ↺ ⚡) no se entendía y en el móvil no hay «title» al pasar el ratón
+  const btn = (act, icon, label, off) => html`<button class="sm" data-act="${act}" title="${t(label)}" ${off ? 'disabled' : ''}>${icon} ${t(label + '.s')}</button>`; // i18n: claves stops.*
   return html`${actionBar(t('ruta.realCount', {real, n}) + (est ? ' · ' + t('ruta.estCount', {n: est}) : ''), html`<button class="pri" data-act="legsReal">${t('ruta.real')}</button>`)}
   <div class="row routebar">
     <div><label for="eng">${t('map.engine')}</label><select id="eng" data-ch="routeEngine">${options([['osrm', t('map.engine.osrm')], ['ors', t('map.engine.ors')]], sc.engine || 'osrm')}</select></div>
     <div><label for="avd">${t('map.avoid')}</label><select id="avd" data-ch="routeAvoid">${options(AVOID.map(k => [k, t(`map.avoid.${k || 'none'}`)]), sc.avoid || '')}</select></div>
-    <div class="btns">${btn('routeUndo', '↶', t('stops.undo'), !canUndo(sc))}${btn('routeRedo', '↷', t('stops.redo'), !canRedo(sc))}${btn('routeReverse', '⇅', t('stops.reverse'), many < 2)}${btn('routeRound', '↺', t('stops.round'), many < 2)}${btn('routeOptimize', '⚡', t('stops.optimize'), many < 4)}</div>
+    <div class="btns">${btn('routeUndo', '↶', 'stops.undo', !canUndo(sc))}${btn('routeRedo', '↷', 'stops.redo', !canRedo(sc))}${btn('routeReverse', '⇅', 'stops.reverse', many < 2)}${btn('routeRound', '↺', 'stops.round', many < 2)}${btn('routeOptimize', '⚡', 'stops.optimize', many < 4)}</div>
   </div>
   ${sc.engine === 'ors' && !S.settings.orsKey ? html`<div class="warn small">${th('map.orsKey', {settings: html`<a href="#ajustes">${t('nav.tab.ajustes')}</a>`})}</div>` : ''}
   ${carRouteNote(sc)}`;

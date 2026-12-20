@@ -2,20 +2,21 @@
 import {html, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, DB, TERRAINS, currencies, journal, jName, journalScn, startCountry, cname, ccur, fxRate, val} from '../model.js';
+import {S, DB, journal, jName, journalScn, startCountry, cname, ccur, fxRate, val} from '../model.js';
 import {readTable, prepare, toEntries, FIELD_NAMES, OWN_COLUMNS} from '../importer.js';
 import {colName} from '../xlsx.js';
-import {PAY, SLEEP, money, entriesOf, daysOf, dayFromExpense, bumpOdo, daily, forecast, planLifePerDay, FUEL_CAT} from '../journal.js';
+import {PAY, money, entriesOf, daysOf, dayFromExpense, bumpOdo, daily, forecast, planLifePerDay, FUEL_CAT, lastUsed} from '../journal.js';
 import {realConsumption} from '../consumo.js';
 import {catsOf, expenseCats, incomeCats, kindOfCat, kindOfEntry, catName, addCat} from '../cats.js';
 import {catsLink} from '../catsui.js';
 import {dayRates} from '../online.js';
 import {calcCard} from '../fxcalc.js';
-import {compress, putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
+import {quickForm} from '../quickexp.js';
+import {putPhoto, getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
-import {kpi, countryOptions, options, fullOptions, NUM_INPUT, paged} from '../components.js';
+import {kpi, options, NUM_INPUT, paged} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {$, fmt, fdate, list, today, uid, toast, here, shortName, geoUrl, toNum, shareText} from '../util.js';
+import {$, fmt, fdate, list, today, uid, toast, shortName, geoUrl, toNum, shareText} from '../util.js';
 import {eur, paid} from '../money.js';
 import {peopleOf, parsePeople, balances, lastPayer, weightOf, splitSummary} from '../split.js';
 
@@ -45,31 +46,7 @@ export function view() {
     ${hq('gastos.cifras', true)}
   </div>
   ${g.ready ? forecastLine(g) : ''}
-  <form id="exf" class="card" data-sub="expense">${hq('gastos.apuntar', true)}<div class="row">
-    <div><label for="e_date">${t('hoy.date')}</label><input type="date" id="e_date" value="${today()}" required></div>
-    <div><label for="e_cat">${t('hoy.th.cat')}</label><select id="e_cat"><optgroup label="${t('kind.gasto')}">${options(Object.entries(expenseCats(st, {pick: true})))}</optgroup><optgroup label="${t('kind.ingreso')}">${options(Object.entries(incomeCats(st, {pick: true})))}</optgroup></select></div>
-    <div><label for="e_amt">${t('hoy.amount')}</label><input ${NUM_INPUT} id="e_amt" required data-in="conv" data-conv="amt"></div>
-    <div><label for="e_cur">${t('hoy.cur')}</label><select id="e_cur" data-ch="conv" data-conv="cur">${options(currencies().map(c => [c, c]), ccur(country))}</select></div>
-    <div><label for="e_c">${t('hoy.country')}</label><select id="e_c" data-ch="conv" data-conv="country">${countryOptions(country)}</select></div>
-    <div><label for="e_pay">${t('hoy.pay')}</label><select id="e_pay">${options(Object.entries(PAY))}</select></div>
-    <div><label for="e_city">${t('hoy.city')}</label><input id="e_city"></div>
-    <div><label for="e_rate">${t('hoy.rate')}</label><input ${NUM_INPUT} id="e_rate" placeholder="${t('hoy.auto')}" data-in="conv" data-conv="rate"></div>
-    <div><label for="e_odo">${t('exp.odo')}</label><input type="number" inputmode="numeric" id="e_odo" placeholder="${t('exp.optional')}"></div>
-    <div><label for="e_sleep">${t('exp.sleep')}</label><select id="e_sleep">${options([['', t('u.no')], ...Object.entries(SLEEP)])}</select></div>
-    ${payerFields('e', peopleOf(J), all)}
-    <div class="wide-field"><label for="e_n">${t('j.x.notes')}</label><input id="e_n"></div>
-  </div>
-  <div class="convline"><span class="small" data-conv="out" aria-live="polite"></span><button type="button" class="sm" data-act="calcFrom">🧮 ${t('hoy.calcBtn')}</button></div>
-  <details class="fx"><summary class="small">⛽ ${t('exp.refuel')} ${hq('gastos.repostaje')}</summary><div class="row">
-    <div><label for="e_l">${t('j.x.liters')}</label><input ${NUM_INPUT} id="e_l"></div>
-    <div><label for="e_full">${t('hoy.full')}</label><select id="e_full">${fullOptions()}</select></div>
-    <div><label for="e_ter">${t('hoy.terrain')}</label><select id="e_ter">${options([['', t('hoy.terrain.mix')], ...Object.entries(TERRAINS).filter(([k]) => k !== 'ferry')])}</select></div>
-  </div></details>
-  <div class="btns">
-    <label class="btn" for="e_photo">📷 ${t('hoy.ticket')}</label><input type="file" id="e_photo" accept="image/*" capture="environment" data-ch="photoPick" hidden>
-    <label class="btn"><input type="checkbox" id="e_loc"> 📍 ${t('hoy.locHere')}</label>
-    <button class="pri">${t('exp.add')}</button>
-  </div><span id="e_ph" class="small muted">${pending ? '✓ ' + t('exp.photoReady') : ''}</span></form>
+  ${quickForm({J, date: today(), country, cur: ccur(country), last: lastUsed(all, D), corner: hq('gastos.apuntar', true), dated: true, more: 'gastos.mas'})}
   ${calcCard(country, 'gastos.calc')}
   <div class="btns">${catsLink()}${hq('gastos.partidas')}</div>
   <h2>${t('exp.vs')} <span class="small muted">· ${shortName(sc.name)}</span> ${hq('gastos.real')}</h2>
@@ -120,8 +97,6 @@ function importCard(st) {
 
 /** Origen del cambio de cada gasto (rateKind, guardado en los apuntes) → su texto en locales/ (exp.rk.*). */
 const RATE_KEY = {propio: 'own', 'del día': 'day', paralelo: 'parallel', pendiente: 'pending'}; // i18n: no (identificadores guardados)
-/** Foto elegida para el próximo gasto. */
-let pending = null;
 
 const dayCache = {};
 const cachedDayRates = date => (dayCache[date] ??= dayRates(date));
@@ -210,22 +185,6 @@ on('submit', 'splitAssign', () => {
   const J = journal(), people = peopleOf(J), to = $('#splitTo').value;
   entriesOf(J.id).filter(e => e.kind !== 'ingreso' && !people.includes(e.by)).forEach(e => { e.by = to; });
   return commit();
-});
-on('submit', 'expense', async () => {
-  const amount = toNum($('#e_amt').value); // admite «12,5» y «12.5» (C-02)
-  if (!(amount > 0)) return toast(t('hoy.needAmount'));
-  const pos = $('#e_loc').checked ? await here() : null;
-  await addExpense({date: $('#e_date').value, country: $('#e_c').value, city: $('#e_city').value, cat: $('#e_cat').value, amount,
-    cur: $('#e_cur').value, rate: toNum($('#e_rate').value) || null, liters: toNum($('#e_l').value) || null, pay: $('#e_pay').value, pos,
-    odo: +$('#e_odo').value || null, sleep: $('#e_sleep').value || null, full: $('#e_full').value === '1', terrain: $('#e_ter').value, notes: $('#e_n').value, ...payerOf('e')}, pending);
-  pending = null;
-  const toDiary = $('#e_odo').value || $('#e_sleep').value ? ' ' + t('exp.toDiary') : '';
-  toast((kindOfCat(S.settings, $('#e_cat').value) === 'ingreso' ? t('exp.incAdded') : t('exp.expAdded')) + toDiary);
-  return commit();
-});
-on('change', 'photoPick', async el => {
-  const f = el.files[0]; if (!f) return;
-  try { pending = await compress(f); $('#e_ph').textContent = '✓ ' + t('exp.photoReady'); } catch { toast(t('doc.photo.fail')); }
 });
 on('click', 'photoSee', async el => {
   const p = await getPhoto(el.dataset.id), e = S.expenses.find(x => x.id === el.dataset.id);

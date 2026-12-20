@@ -158,6 +158,7 @@ Cada una exporta `view()` y, si los necesita, `after()`, `leave()` y `enabled()`
 | `js/views/cuaderno.js` | (Ruta, sin pestaña: botón del Panel) Cuaderno de ruta: el escenario entero para leer, imprimir o guardar en PDF. |
 | `js/views/libro.js` | (Viaje, sin pestaña: botón de Diario; Pro, solo administrador con Pro apagada) Libro del viaje para imprimir, guardar en PDF o descargar. |
 | `js/views/hoy.js` | (Viaje) Apuntar el gasto, el repostaje y el día. |
+| `js/quickexp.js` | Formulario rápido de apuntar gasto o ingreso (`quickForm`), el mismo en Hoy y en Gastos (en Gastos con fecha, km y noche). |
 | `js/views/enruta.js` | (Viaje) La pantalla del día: dónde estás y qué viene. |
 | `js/views/diario.js` | (Viaje) Diarios, días, resumen, gráficos y exportación. |
 | `js/views/fronteras.js` | (Viaje) Trámites de cada cruce para marcar en el puesto. |

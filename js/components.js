@@ -72,8 +72,28 @@ export function aboutData(x) {
   return [x.country && cname(x.country), (x.label || x.name || x.id || '') + v, x.source_name && `fuente ${x.source_name}`].filter(Boolean).join(' · '); // i18n: no (para los administradores)
 }
 
-/** Avisos del cálculo (R.warn: [nivel, texto]) y avisos informativos (R.flags), cada uno en su recuadro .warn. */
-export const warnings = R => html`${R.warn.map(([k, t]) => html`<div class="warn ${k === 'bad' ? 'bad' : ''}">${t}</div>`)}${[...R.flags].map(f => html`<div class="warn info">${t(`flag.${f}`)}</div>`)}`;
+/** Temas de los avisos (R.warn[i][2], js/calc.js), en el orden en que salen; nombre en warn.g.<tema>. */
+export const WARN_TOPICS = ['seguridad', 'papeles', 'ruta', 'vehiculo', 'combustible', 'clima', 'dinero', 'datos'];
+/** Lo que puede impedir el viaje: sale siempre a la vista, arriba (además de todo aviso grave). */
+const URGENT = ['seguridad', 'papeles'];
+/** Con tan pocos avisos no compensa agruparlos. */
+const FEW = 4;
+/** Avisos del cálculo (R.warn: [nivel, texto, tema]) y los informativos (R.flags, tema «datos») como lista plana. */
+export const warnList = (R, topics) => [...R.warn.map(([k, txt, tp = 'datos']) => ({k, txt, tp})), ...[...R.flags].map(f => ({k: 'info', txt: t(`flag.${f}`), tp: 'datos'}))]
+  .filter(x => !topics || topics.includes(x.tp));
+const warnBox = x => html`<div class="warn ${x.k === 'bad' ? 'bad' : x.k === 'info' ? 'info' : ''}">${x.txt}</div>`;
+/**
+ * Avisos, cada uno en su recuadro .warn (n.º 3 de «más intuitiva», Manu 2026-12-20): arriba y a la vista los graves y
+ * los de seguridad y papeles; el resto, plegado por tema con su cuenta. topics: solo esos temas (Presupuesto);
+ * flat: todos seguidos, sin agrupar (Cuaderno de ruta, que se imprime). id: dónde se recuerda qué grupos abriste.
+ */
+export function warnings(R, {topics, flat = false, id = 'avisos'} = {}) {
+  const all = warnList(R, topics);
+  if (flat || all.length <= FEW) return html`${all.map(warnBox)}`;
+  const top = all.filter(x => x.k === 'bad' || URGENT.includes(x.tp)), rest = all.filter(x => !top.includes(x));
+  return html`${top.map(warnBox)}${foldGroups(id, rest, x => x.tp, {name: tp => t(`warn.g.${tp}`), // i18n: claves warn.g.*
+    info: (k, xs) => html`<span class="small muted">${xs.length}</span>`, body: xs => xs.map(warnBox), first: WARN_TOPICS})}`;
+}
 
 /** Barras horizontales comparables: rows = [{label, v, text?}]; la más larga ocupa todo el ancho y text sustituye al importe. */
 export function bars(rows) {

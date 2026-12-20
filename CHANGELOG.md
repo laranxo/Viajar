@@ -8,6 +8,13 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.232.0 · 2026-12-20
+- 📝 Un solo «Apuntar gasto»: Gastos usa el mismo apunte rápido que Hoy (importe y tocar la partida; ⛽ Combustible abre litros y km), con la fecha a la vista y, en «Más», el cuentakilómetros y la noche para el Diario. (PR 163)
+- ⚠️ Avisos más claros: arriba y a la vista los graves y los de seguridad y papeles; el resto, plegado por tema (ruta, vehículo, combustible y agua, clima, dinero, datos por completar) con cuántos hay. Presupuesto ya no repite todos: solo los de dinero, con un enlace a los demás en el Panel. (PR 163)
+- Ruta: los botones de la lista dicen lo que hacen (↶ Deshacer, ↷ Rehacer, ⇅ Invertir, ↺ Ida y vuelta, ⚡ Menos km) y el cálculo por carretera se elige como «Como coche» o «Según tu vehículo», sin siglas. (PR 163)
+- Mantenimiento: cada tarea dice cada cuántos km toca (por ejemplo «10.000 km») en vez de «MI», «M2» o «M3». (PR 163)
+- Los botones flotantes (↑ ↓ y «Desplegar todo») se apartan mientras bajas para no tapar lo que lees, y vuelven al parar o al subir. (PR 163)
+
 ## 2.230.0 · 2026-12-20
 - Foro: ya no se ven dos líneas con texto de código («// i18n: no») debajo de los botones. (PR 161)
 - Presupuesto en el móvil: las cifras optimista, probable y desfavorable van en tres columnas con su nombre encima; antes «Desfavorable» se montaba sobre la cifra. (PR 161)
