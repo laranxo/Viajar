@@ -9,9 +9,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.233.0 · 2026-12-20
-- 🧭 Navegar va más fluido y gasta menos batería: el mapa ya no se vuelve a crear con cada aviso o tramo nuevo, y parado no se repinta con cada lectura del GPS. (PR 163)
-- Las pistas importadas nuevas llevan colores distintos de los de la ruta, para no confundirlas. (PR 163)
-- La pestaña elegida de la hoja del Mapa se ve igual que el modo elegido encima. (PR 163)
+- 🧭 Navegar va más fluido y gasta menos batería: el mapa ya no se vuelve a crear con cada aviso o tramo nuevo, y parado no se repinta con cada lectura del GPS. (PR 164)
+- Las pistas importadas nuevas llevan colores distintos de los de la ruta, para no confundirlas. (PR 164)
+- La pestaña elegida de la hoja del Mapa se ve igual que el modo elegido encima. (PR 164)
 
 ## 2.231.0 · 2026-12-20
 - 🗺️ Un solo Mapa con dos modos: ✏️ Planificar y 🧭 Navegar. A pantalla completa (⛶), una hoja con pestañas «Ruta», «Sitios» y «Mapas y pistas» (a la derecha en tablet y ordenador); se abre como lo dejaste. (PR 162)
