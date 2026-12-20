@@ -257,7 +257,9 @@ export async function reliefLayer(L, index, pane) {
   if (!index || !window.pmtiles?.leafletRasterLayer) return group;
   for (const [c, info] of Object.entries(index.countries)) {
     const src = await source(c, info, 'relief');
-    if (src) group.addLayer(window.pmtiles.leafletRasterLayer(src, {pane, maxNativeZoom: info.maxzoom, maxZoom: 19, bounds: bounds(info.bbox), attribution: reliefAttribution()}));
+    // Las teselas de relieve son decoración: alt vacío para que el lector de pantalla no las lea (WCAG 1.1.1; PMTiles no lo pone)
+    if (src) group.addLayer(window.pmtiles.leafletRasterLayer(src, {pane, maxNativeZoom: info.maxzoom, maxZoom: 19, bounds: bounds(info.bbox), attribution: reliefAttribution()})
+      .on('tileloadstart', e => { e.tile.alt = ''; }));
   }
   return group;
 }

@@ -8,9 +8,14 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.263.0 · 2026-12-20
+## 2.265.0 · 2026-12-20
 - 📅 Las fechas salen igual en toda la app, cortas y con el mes en letras en tu idioma («20 dic 2026»; con hora, «20 dic 2026, 18:30»). Antes unas pantallas ponían «20/12/2026», otras «20/12/26» y en las fuentes de algunos datos salía «2026-12-20». (PR 190)
 
+
+## 2.264.0 · 2026-12-20
+- ♿ Nuevo en Ajustes › Accesibilidad: tamaño de letra del 100 % al 200 % (las pantallas se recolocan para que todo se siga viendo), contraste alto, menos movimiento, 🔊 leer en voz alta las ventanas de ayuda y el modo guantes. La app también sigue lo que ya tenga puesto el móvil: letra grande, contraste alto y menos animaciones. (PR 189)
+- La app funciona mejor con TalkBack y VoiceOver (los lectores de pantalla de Android e iPhone) y con teclado: dice en qué pestaña estás, cada bloque plegable tiene su nombre, los «?» de los títulos plegables se pueden tocar aparte, las ventanas de ayuda no pierden el foco y los botones de elegir archivo se alcanzan con el tabulador. (PR 189)
+- Textos y enlaces con más contraste en modo claro, y la declaración de accesibilidad en Ajustes › Accesibilidad. (PR 189)
 ## 2.262.0 · 2026-12-20
 - 🧭 Al seguir una pista, el aviso de fuera de pista y el de punto cercano van según tu vehículo: en camión o autocaravana avisan antes (unos 90 o 75 segundos a tu velocidad, al menos 2 o 1,5 km), en bici o a pie de más cerca. Si escribes tus propios valores en Ajustes › Modo conducción, mandan los tuyos. (PR 188)
 - ⏺ Si estabas grabando y la pantalla se apagó, al volver Navegar te dice cuántos minutos estuvo parada la grabación. (PR 188)

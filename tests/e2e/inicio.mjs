@@ -208,7 +208,7 @@ export default async () => {
     }
     await go('hoy');
     const det = page.locator('details.fx');
-    await page.click('details.fx > summary .hq');
+    await page.click('.sum-w:has(>details.fx) > .hq'); // el «?» del <summary>, fuera de él (js/a11y.js)
     assert.equal(await page.locator('#helpPanel h3').textContent(), 'Más: país, pago, ciudad, cambio, ingreso');
     assert.equal(await det.evaluate(d => d.open), false, 'el «?» del summary no despliega');
     await page.keyboard.press('Escape');
@@ -224,7 +224,7 @@ export default async () => {
     await page.click('#helpPanel .panel-x');
     assert.equal(await page.locator('#helpPanel').count(), 0, 'la ✕ cierra');
     await go('hoy');
-    await page.click('details.fx > summary .hq');
+    await page.click('.sum-w:has(>details.fx) > .hq'); // el «?» del <summary>, fuera de él (js/a11y.js)
     await page.click('#helpPanel [data-goto]'); await page.waitForTimeout(400);
     assert.equal(await page.evaluate(() => location.hash), '#ayuda');
     assert.ok(await page.evaluate(() => { const r = document.getElementById('ay-hoy-mas').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }), 'va al bloque');

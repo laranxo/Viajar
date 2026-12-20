@@ -74,7 +74,7 @@ export default async () => {
         assert.deepEqual(broken, [], `${locale} ${width} px`);
         // el título del bloque, con el resumen de puntos de color y el «?», también en una línea
         const sum = await p.$eval('#conexiones > summary', x => ({h: x.getBoundingClientRect().height, lh: parseFloat(getComputedStyle(x).lineHeight) || 24, dots: x.querySelectorAll('.netsum .dot').length,
-          together: Math.abs(x.querySelector('.netsum').getBoundingClientRect().top - x.querySelector('.hq').getBoundingClientRect().top) < 12}));
+          together: Math.abs(x.querySelector('.netsum').getBoundingClientRect().top - x.parentElement.parentElement.querySelector('.sum-q').getBoundingClientRect().top) < 12})); // el «?», junto al <details> (js/a11y.js)
         assert.equal(sum.dots, 3, `${locale}: tres puntos`);
         // en 412 px (el móvil de Manu) en una línea; más estrecho, si la fuente es ancha (la de GitHub lo es más que Roboto
         // o Inter) puede bajar el texto del título, pero los puntos y el «?» siguen juntos en la misma línea

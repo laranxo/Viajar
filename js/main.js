@@ -14,6 +14,7 @@ import {foldNotes, resetPages} from './components.js';
 import {glueHelp} from './helpitems.js';
 import {foldBlocks, initFold, openForPrint} from './fold.js';
 import {maxify} from './maxi.js';
+import {a11yPass, initA11y} from './a11y.js';
 import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate, VERSION} from './install.js';
 import {openChangelog} from './changelog.js';
 import {onboard} from './onboard.js';
@@ -83,6 +84,7 @@ function draw() {
   hideBlocks($('#main'), name); // después de plegar las notas: pliegue y nota son un solo elemento
   foldBlocks($('#main'), name); // bloques con título: ▸ para desplegar (los ocultos siguen ocultos)
   maxify($('#main')); // ⛶ en tablas, mapa del Panel y gráficos
+  a11yPass($('#main')); // lector de pantalla y teclado: «?» fuera de los <summary>, botones de archivo
   $('#main').insertAdjacentHTML('beforeend', String(supportFoot(name))); // después de plegar: que no caiga dentro de un bloque
   keep.forEach(id => { const d = document.getElementById(id); if (d) d.open = true; });
   v.after?.();
@@ -230,6 +232,7 @@ async function start() {
 }
 catchGlobal();
 initTheme();
+initA11y();
 autoHideHeader();
 initScrollNav();
 initFold();
