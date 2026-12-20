@@ -32,7 +32,7 @@ export const defaultVehicle = () => ({ // i18n: no (vehículo de ejemplo: datos 
 export const defaultSettings = () => ({
   nationality: 'ES', homeCur: 'EUR', start: today(), fxMode: 'oficial', initialFuel: 500, budget: null,
   defFood: 12, defCamp: 10, defHotel: 50, defOther: 5, defFuelEur: 1.4, maintKm: 0, healthDay: 0, bankPct: 0, contingency: 0,
-  dzEscort: true, autoUpdate: false, autoTrace: false, customCats: {}, customInc: {}, catNames: {}, hiddenCats: [], charts: null, greenCard: [], offlineZones: [], orsKey: '', mapsUrl: '', reliefUrl: '', mapBase: null, mapLayers: null,
+  dzEscort: true, autoUpdate: false, autoTrace: false, customCats: {}, customInc: {}, catNames: {}, hiddenCats: [], charts: null, greenCard: [], offlineZones: [], orsKey: '', mapsUrl: '', reliefUrl: '', mapBase: null, mapLayers: null, mapFull: false, driveMap: true,
   siteCats: ['pernocta', 'agua', 'vaciado'], siteKm: 10, hiddenTabs: [], hiddenBlocks: [], drive: null,
   hyp: {opt: {fuel: 0.95, life: 0.9, km: 1.0, extra: 0}, pro: {fuel: 1, life: 1, km: 1, extra: 0}, des: {fuel: 1.15, life: 1.15, km: 1.1, extra: 1500}}
 });

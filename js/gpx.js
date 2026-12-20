@@ -52,3 +52,6 @@ export function parseGeo(text) {
   });
   return {pts: pts.filter(p => !isNaN(p.lat) && !isNaN(p.lon)).slice(0, 3000), lines};
 }
+
+/** La pista al revés (para recorrerla en el otro sentido): el orden de las líneas y el de sus puntos, sin tocar la entrada. */
+export const flipLines = lines => [...lines].reverse().map(l => [...l].reverse());

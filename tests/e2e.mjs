@@ -400,11 +400,14 @@ try {
     await page.evaluate(() => { globalThis.__wake = []; Object.defineProperty(navigator, 'wakeLock', {configurable: true, value: {request: async type => { const l = {type, released: false, release: async () => { l.released = true; globalThis.__wake.push('suelta'); }}; globalThis.__wake.push(type); return l; }}}); }); // i18n: no
     await page.click('[data-act=driveOn]');
     await page.waitForSelector('.drive');
-    const box = await page.evaluate(() => { const r = document.querySelector('.drive').getBoundingClientRect(); return {w: r.width, h: r.height, vw: innerWidth, vh: innerHeight}; });
+    assert.equal(new URL(page.url()).hash, '#mapa', 'se abre en Mapa › Navegar');
+    assert.ok(await page.locator('.navi #lmap').isVisible(), 'con el mapa encima');
+    const box = await page.evaluate(() => { const r = document.querySelector('.navi').getBoundingClientRect(); return {w: r.width, h: r.height, vw: innerWidth, vh: innerHeight}; });
     assert.ok(box.w >= box.vw - 1 && box.h >= box.vh - 1, `ocupa toda la pantalla ${JSON.stringify(box)}`); // i18n: no
     const txt = (await page.textContent('.drive')).replace(/\s+/g, ' ');
     assert.match(txt, /Siguiente parada/); assert.match(txt, /Autonomía/); assert.match(txt, /Próxima gasolinera/); // i18n: no
     assert.match(txt, /Pantalla siempre encendida/, 'pidió la pantalla encendida'); // i18n: no
+    assert.match(txt, /Con la pantalla apagada o en otra app, el GPS se para/, 'avisa de que no sigue en segundo plano'); // i18n: no
     // los datos recomendados, de serie: llegada y luz, litros, frontera, puerto, velocidad, límites y emergencias
     assert.match(txt, /Llegada a /); assert.match(txt, /Luz que queda|De noche/); assert.match(txt, /Litros que quedan/); assert.match(txt, /Última gasolinera con margen/); // i18n: no
     assert.match(txt, /Próxima frontera/); assert.match(txt, /Velocidad \(GPS\)/); assert.match(txt, /Límites en /); // i18n: no
@@ -421,11 +424,18 @@ try {
     await page.click('[data-act=driveOff]');
     await page.waitForSelector('.drive', {state: 'detached'});
     assert.deepEqual(await page.evaluate(() => globalThis.__wake), ['screen', 'suelta'], 'suelta la pantalla al salir'); // i18n: no
-    assert.ok(await page.isVisible('#ready'), 'vuelve En ruta completa'); // i18n: no
+    assert.ok(await page.isVisible('.mapmodes'), 'vuelve al Mapa en Planificar'); // i18n: no
+    // «Sin mapa»: solo los datos, a toda la pantalla; se recuerda
+    await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.drive');
+    await page.click('[data-act=driveMap]'); await page.waitForFunction(() => !document.querySelector('.navi') && document.querySelector('.drive'));
+    const big = await page.evaluate(() => { const r = document.querySelector('.drive').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; });
+    assert.ok(big, 'sin mapa, ocupa toda la pantalla');
+    await page.click('[data-act=driveMap]'); await page.waitForSelector('.navi #lmap');
+    await page.click('[data-act=driveOff]'); await page.waitForSelector('.drive', {state: 'detached'});
     // Esc y cambiar de pantalla también lo cierran
-    await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
     await page.keyboard.press('Escape'); await page.waitForSelector('.drive', {state: 'detached'});
-    await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
     await go('panel');
     assert.equal(await page.evaluate(() => document.documentElement.classList.contains('drive-on')), false);
     await go('enruta');
@@ -435,6 +445,51 @@ try {
     await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
     assert.match(await page.textContent('.drive-top'), /no deja mantener la pantalla encendida/); // i18n: no
     await page.click('[data-act=driveOff]'); await page.waitForSelector('.drive', {state: 'detached'});
+  });
+
+  await ok('un solo Mapa: pestañas de la hoja, pistas importadas (color, ocultar, invertir) y Navegar con tu posición que sigue el GPS', async () => {
+    await go('mapa');
+    // GPS de pega: una lectura en marcha (rumbo 120°) y luego otra más al sur
+    await page.evaluate(() => { Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+      watchPosition: ok => { const P = (lat, t) => setTimeout(() => ok({timestamp: Date.now(), coords: {latitude: lat, longitude: -5, speed: 20, heading: 120, altitude: 400, accuracy: 5}}), t);
+        P(34.03, 50); P(33.9, 600); return 3; },
+      clearWatch: () => {}, getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+    const gpx = '<?xml version="1.0"?><gpx version="1.1"><trk><name>Pista</name><trkseg><trkpt lat="34" lon="-5"/><trkpt lat="34.1" lon="-5.1"/><trkpt lat="34.2" lon="-5.3"/></trkseg></trk></gpx>'; // i18n: no
+    await page.setInputFiles('#gpxIn', {name: 'pista.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(gpx)});
+    await page.waitForSelector('.tracks .trk');
+    const color = await page.evaluate(async () => (await import('./js/model.js')).S.layers.at(-1).color);
+    assert.match(color, /^#[0-9a-f]{6}$/, 'cada pista con su color');
+    await page.click('.tracks .trk:last-child [data-act=layerFlip]');
+    const first = await page.evaluate(async () => (await import('./js/model.js')).S.layers.at(-1).lines[0][0]);
+    assert.deepEqual(first, [-5.3, 34.2], 'invertida: empieza por el final');
+    await page.click('.tracks .trk:last-child [data-act=layerHide]');
+    await page.waitForSelector('.tracks .trk.off');
+    assert.match(await page.textContent('.tracks .trk:last-child'), /oculta/);
+    // a pantalla completa: las tres pestañas; «Mapas y pistas» tiene las mismas pistas
+    await page.click('.mapfull-btn'); await page.waitForSelector('.mapfull .sheet-tabs');
+    assert.deepEqual((await page.locator('.mapfull [data-act=mapTab]').allTextContents()).map(x => x.replace(/ \(\d+\)/, '')), ['Ruta', 'Sitios', 'Mapas y pistas']);
+    await page.click('.mapfull [data-act=mapTab][data-k=maps]');
+    await page.waitForSelector('.mapfull .sheet-body .tracks .trk.off');
+    await page.click('.mapfull [data-act=mapTab][data-k=sites]');
+    assert.ok(await page.locator('.mapfull .sheet-body').isVisible(), 'pestaña Sitios');
+    // Navegar desde los modos: mapa con tu posición (flecha que gira con el rumbo) y los datos debajo
+    await page.evaluate(() => window.L.Map.addInitHook(function () { window.__nmap = this; })); // para leer el centro del mapa
+    await page.click('.mapfull .mapmodes [data-act=driveOn]');
+    await page.waitForSelector('.navi .me .dir');
+    assert.match(await page.getAttribute('.navi .me i', 'style'), /rotate\(120deg\)/);
+    assert.ok(await page.locator('.navi .drive .drive-next').isVisible());
+    // sigue tu posición: el mapa se centra en la lectura nueva
+    await page.waitForFunction(() => Math.abs(window.__nmap.getCenter().lat - 33.9) < 0.01, null, {timeout: 5000});
+    await page.click('[data-act=driveOff]'); await page.waitForSelector('.mapfull .mapmodes');
+    await page.click('.mapfull-btn');
+    await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.layers.pop(); await M.save(); });
+    // en horizontal (móvil en el soporte), el mapa a la izquierda y los datos a la derecha; el botón de En ruta va desde el arranque
+    const ctx = await browser.newContext({viewport: {width: 915, height: 412}, serviceWorkers: 'block', locale: 'es-ES'}), p = await ctx.newPage();
+    try {
+      await p.goto(URL0 + '#enruta'); await p.click('[data-act=driveOn]'); await p.waitForSelector('.navi .drive');
+      const [m, d] = await p.evaluate(() => ['.navmap', '.navi .drive'].map(q => document.querySelector(q).getBoundingClientRect().toJSON()));
+      assert.ok(m.right <= d.left + 1 && m.height > 380, `mapa a la izquierda ${JSON.stringify([m, d])}`); // i18n: no
+    } finally { await ctx.close(); }
   });
 
   await ok('modo conducción a medida: en Ajustes se eligen los datos y su orden; ⚙ lleva allí; el GPS pinta la velocidad', async () => {
@@ -2395,8 +2450,14 @@ try {
     // pantalla completa con la hoja de paradas
     await page.click('.mapfull-btn'); await page.waitForTimeout(800);
     assert.ok(await page.locator('.mapfull #lmap').isVisible());
-    await page.click('.mapfull .sheet > summary'); await page.waitForTimeout(200);
+    await page.click('.mapfull [data-act=mapTab][data-k=route]'); await page.waitForTimeout(200);
     assert.equal(await page.locator('.mapfull .sheet .stoplist .stop').count(), 4);
+    assert.match(await page.textContent('.mapfull [data-act=mapTab][data-k=route]'), /Ruta \(4\)/);
+    await page.click('.mapfull [data-act=mapTab][data-k=route]'); await page.waitForTimeout(200); // la pestaña abierta, otra vez: se pliega
+    assert.equal(await page.locator('.mapfull .sheet-body').count(), 0);
+    // se abre como lo dejaste: al volver al Mapa sigue a pantalla completa
+    await go('ruta'); await go('mapa'); await page.waitForTimeout(600);
+    assert.ok(await page.locator('.mapfull #lmap').isVisible(), 'recuerda la pantalla completa');
     await page.click('.mapfull-btn'); await page.waitForTimeout(600);
     assert.equal(await page.locator('.mapfull').count(), 0);
     // ida y vuelta: el lugar que se repite lleva un solo número con sus dos vueltas, y en la lista «otra vez, como la 1»

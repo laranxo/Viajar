@@ -55,7 +55,7 @@ export function view() {
   </div>
   <div class="btns"><a class="btn sm" href="#cuaderno">📖 ${t('nav.tab.cuaderno')}</a><button class="sm" data-act="sharePlan">📤 ${t('share.btn')}</button>${hq('panel.compartir')}</div>`,
   html`<div class="blk"><svg id="map" role="img" aria-label="${t('panel.map')}"></svg>
-  <p class="small muted">${t('panel.map.legend')} ${hq('panel.mapa')}</p></div>
+  <p class="small muted">${t('panel.map.legend')} <a href="#mapa">🗺️ ${t('panel.map.open')}</a> ${hq('panel.mapa')}</p></div>
   <h2>${t('panel.money')} ${hq('panel.dinero')}</h2>${costBars(R.cost)}`,
   html`<h2>${t('panel.warnings')} ${hq('panel.avisos')}</h2>${R.warn.length || R.flags.size ? warnings(R) : html`<p class="muted">${t('panel.noWarnings')}</p>`}`)}`;
 }

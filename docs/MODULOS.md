@@ -128,8 +128,8 @@ aquí** en su grupo.
 | `js/sitesui.js` | Filtros, fichas y descarga de los sitios útiles (Mapa y En ruta). |
 | `js/limitsui.js` | Bloque «Restricciones para tu vehículo» en Ruta (botón y lista por tramo) y aviso de En ruta en los próximos 150 km. |
 | `js/ready.js` | «¿Listo para desconectar?» en En ruta (D-01): comprueba mapas, relieve, sitios, restricciones, tiempo, cambio, copia, plan de regreso y papeles con foto, y descarga lo que falta. |
-| `js/drive.js` | Modo conducción de En ruta (D-15): pantalla completa si se puede y pantalla encendida (Wake Lock), que se pide otra vez al volver a la app; lista de datos elegibles (`DRIVE_ITEMS`, `driveItems()`, `moveItem()`) y GPS mientras está abierto (`startGps`, `fix`). |
-| `js/driveui.js` | Pantalla del modo conducción con los datos elegidos en su orden (llegada con luz `lightPlan()`, litros, frontera, puerto, velocidad, límites, emergencias, dormir, agua, hora, posición) y la tarjeta de Ajustes › Modo conducción. |
+| `js/drive.js` | Modo conducción (D-15), que se abre en Mapa › Navegar: pantalla completa si se puede y pantalla encendida (Wake Lock), que se pide otra vez al volver a la app; lista de datos elegibles (`DRIVE_ITEMS`, `driveItems()`, `moveItem()`) y GPS mientras está abierto (`startGps`, `fix`). |
+| `js/driveui.js` | Pantalla del modo conducción (con o sin mapa, `driveMap()`; aviso de que el GPS se para con la pantalla apagada) con los datos elegidos en su orden (llegada con luz `lightPlan()`, litros, frontera, puerto, velocidad, límites, emergencias, dormir, agua, hora, posición) y la tarjeta de Ajustes › Modo conducción. |
 | `js/speedlimits.js` | Límites de velocidad genéricos por país y clase de vehículo con su fuente oficial (Comisión Europea, GOV.UK); sin dato donde no hay fuente (`SPEED`, `speedClass()`, `speedLimits()`). |
 | `js/tripexport.js` | Ruta del escenario en GPX (OsmAnd) y KML (Organic Maps) con paradas, ferris, repostajes, noches, ★ Mis sitios, restricciones y fronteras por grupos (D-07). |
 | `js/ice.js` | Ficha de emergencia (ICE, D-04): campos, líneas con contenido e imagen para la pantalla de bloqueo. |
@@ -150,14 +150,14 @@ Cada una exporta `view()` y, si los necesita, `after()`, `leave()` y `enabled()`
 | Pantalla | Qué es |
 |---|---|
 | `js/views/panel.js` | (Ruta) Resumen del escenario activo, mapa esquemático y avisos. |
-| `js/views/mapa.js` | (Ruta) Mapa con capas, buscador, paradas y GPX. |
+| `js/views/mapa.js` | (Ruta) La única pantalla con mapa interactivo: ✏️ Planificar (capas, buscador, paradas, sitios, mapas sin conexión y pistas GPX con color, ocultar e invertir; a pantalla completa con hoja de pestañas) y 🧭 Navegar (el modo conducción con tu posición en el mapa). |
 | `js/views/ruta.js` | (Ruta) Paradas y tramos, relieve, etapas por días y días por país. |
 | `js/views/calendario.js` | (Ruta) Entradas y salidas por país con límites, y mejor época para salir. |
 | `js/views/escenarios.js` | (Ruta) Comparación de escenarios y variables con más impacto. |
 | `js/views/cuaderno.js` | (Ruta, sin pestaña: botón del Panel) Cuaderno de ruta: el escenario entero para leer, imprimir o guardar en PDF. |
 | `js/views/libro.js` | (Viaje, sin pestaña: botón de Diario; Pro, solo administrador con Pro apagada) Libro del viaje para imprimir, guardar en PDF o descargar. |
 | `js/views/hoy.js` | (Viaje) Apuntar el gasto, el repostaje y el día. |
-| `js/views/enruta.js` | (Viaje) La pantalla del día: dónde estás y qué viene. |
+| `js/views/enruta.js` | (Viaje) La pantalla del día: dónde estás y qué viene (`tripContext()`, que usa también Mapa › Navegar; `refreshAhead()`, viento y avisos por delante). |
 | `js/views/diario.js` | (Viaje) Diarios, días, resumen, gráficos y exportación. |
 | `js/views/fronteras.js` | (Viaje) Trámites de cada cruce para marcar en el puesto. |
 | `js/views/papeles.js` | (Viaje) Documentos con caducidad y foto, y equipaje. |

@@ -6,7 +6,7 @@ import {html} from './html.js';
 import {t} from './i18n.js';
 import {hq} from './helpitems.js';
 import {S, TERRAINS, cname} from './model.js';
-import {on, commit} from './events.js';
+import {on, commit, render} from './events.js';
 import {goTo} from './nav.js';
 import {fmt, fdate, here, mapLink, shareText, toast} from './util.js';
 import {imperial, toImperial} from './units.js';
@@ -19,7 +19,7 @@ import {sunAt, tzAt, pointAtKm} from './stages.js';
 import {emergency} from './retplan.js';
 import {speedLimits} from './speedlimits.js';
 import {compass} from './meteo.js';
-import {DRIVE_ITEMS, driveItems, moveItem, awake, fix, startGps} from './drive.js';
+import {DRIVE_ITEMS, driveItems, moveItem, awake, fix, startGps, startDrive, stopDrive, driving} from './drive.js';
 
 /** Una lectura del GPS vale para «dónde estás» durante estos minutos. */
 const FIX_MIN = 2;
@@ -153,8 +153,8 @@ const fresh = () => fix && Date.now() - fix.at < FIX_MIN * 6e4;
 const gpsSpeed = () => units(fresh() && fix.speed != null ? `${fmt(fix.speed)} km/h` : '— km/h'); // i18n: no (unidad)
 const gpsLine = () => !fresh() ? t('drv.gps.wait') : [fix.heading != null && fix.speed > 3 ? `🧭 ${compass(fix.heading)}` : '',
   fix.alt != null ? units(`⛰ ${fmt(fix.alt)} m`) : ''].filter(Boolean).join(' · ') || t('drv.gps.ok');
-/** Con cada lectura del GPS, solo se cambian la velocidad y su línea (sin repintar toda la pantalla). */
-function paintGps() {
+/** Con cada lectura del GPS, solo se cambian la velocidad y su línea (sin repintar toda la pantalla). Lo usa también Mapa › Navegar. */
+export function paintGps() {
   const a = document.getElementById('drv-spd'), b = document.getElementById('drv-gps');
   if (a) a.textContent = gpsSpeed();
   if (b) b.textContent = gpsLine();
@@ -163,13 +163,26 @@ function paintGps() {
 /** Los datos que se ven, en su orden. */
 export const shownItems = () => driveItems(S.settings.drive).filter(x => x.on).map(x => x.id);
 
-/** Pinta el modo conducción con los datos elegidos. C: el contexto de En ruta (ver ITEMS). */
+/** ¿Se ve el mapa en el modo conducción? (Ajustes del móvil; de serie, sí). */
+export const driveMap = () => S.settings.driveMap !== false;
+
+/**
+ * Barra de arriba del modo conducción: si la pantalla se queda encendida (y que con ella apagada el GPS se para:
+ * una app web no lo puede escuchar en segundo plano), con o sin mapa, ⚙ y Salir.
+ */
+const driveTop = () => html`<div class="drive-top"><span class="small">${awake() ? t('er.drive.awake') : t('er.drive.sleep')}. ${t('drv.bg')}</span>
+    <span class="btns"><button data-act="driveMap" aria-pressed="${driveMap()}">🗺️ ${driveMap() ? t('drv.map.off') : t('drv.map.on')}</button>
+    <button data-act="driveSet" aria-label="${t('drv.set.title')}">⚙</button><button class="pri" data-act="driveOff">✕ ${t('er.drive.exit')}</button></span></div>`;
+
+/** El modo conducción sin ruta (no hay tramos): solo la barra de arriba y cómo empezar. */
+export const driveEmpty = () => html`<section class="drive" aria-label="${t('er.drive')}">${driveTop()}<p class="muted">${t('er.noLegs')}</p></section>`;
+
+/** Pinta el modo conducción con los datos elegidos. C: el contexto de En ruta (tripContext; ver ITEMS). */
 export function driveView(C) {
   const ids = shownItems();
   if (ids.includes('speed')) startGps(paintGps, paintGps); // también cada poco: sin lecturas (túnel) pasa a «—»
   return html`<section class="drive" aria-label="${t('er.drive')}">
-  <div class="drive-top"><span class="small">${awake() ? t('er.drive.awake') : t('er.drive.sleep')}</span>
-    <button data-act="driveSet" aria-label="${t('drv.set.title')}">⚙</button><button class="pri" data-act="driveOff">✕ ${t('er.drive.exit')}</button></div>
+  ${driveTop()}
   ${ids.map(id => ITEMS[id](C))}
   <div class="drive-btns"><button data-act="tripMove" data-d="-1" ${C.i ? '' : 'disabled'}>◀ ${t('er.prev')}</button>
     <button class="pri" data-act="tripMove" data-d="1" ${C.i < C.R.legs.length - 1 ? '' : 'disabled'}>${t('er.arrived')} ▶</button></div>
@@ -193,6 +206,12 @@ on('change', 'driveItem', el => {
 on('click', 'driveMove', el => { S.settings.drive = moveItem(driveItems(S.settings.drive), el.dataset.id, +el.dataset.d); return commit(); });
 on('click', 'driveSet', () => goTo('ajustes', 'conduccion'));
 on('click', 'driveReset', () => { S.settings.drive = null; return commit(); });
+on('click', 'driveMap', () => { S.settings.driveMap = !driveMap(); return commit(); });
+// Entrar y salir del modo conducción (aquí y no en Mapa, que se carga al abrirlo: el botón de En ruta funciona desde el arranque).
+// Se abre en Mapa › Navegar, con la pantalla encendida y, si se puede, a pantalla completa (lo pide el mismo toque).
+on('click', 'driveOn', () => { const p = startDrive(render); if (location.hash !== '#mapa') location.hash = 'mapa'; return p.then(render); });
+on('click', 'driveOff', () => { stopDrive(); render(); });
+globalThis.addEventListener?.('keydown', e => { if (e.key === 'Escape' && driving()) { stopDrive(); render(); } }); // i18n: no (tecla)
 on('click', 'driveShare', async () => {
   const p = fresh() ? fix : await here();
   if (!p) return toast(t('drv.share.noGps'));

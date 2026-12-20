@@ -8,6 +8,13 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.229.0 · 2026-12-20
+- 🗺️ Un solo Mapa con dos modos: ✏️ Planificar y 🧭 Navegar. A pantalla completa (⛶), una hoja con pestañas «Ruta», «Sitios» y «Mapas y pistas» (a la derecha en tablet y ordenador); se abre como lo dejaste. (PR 160)
+- 🧭 El modo conducción se abre ahora en el Mapa, con tu posición (una flecha que gira con el rumbo) y el mapa siguiéndote; ◎ vuelve a seguirte si lo mueves. «🗺️ Sin mapa» deja solo los datos en grande. En horizontal, el mapa a la izquierda. (PR 160)
+- ⚠️ El modo conducción avisa de que, con la pantalla apagada o en otra app, el GPS se para (es una app web). (PR 160)
+- Pistas importadas (GPX o KML) con su color, «👁 Ocultar» sin borrarlas e «⇄ Invertir» para recorrerlas al revés. (PR 160)
+- En el Panel, «🗺️ Abrir el mapa» bajo el mapa de la ruta. (PR 160)
+
 ## 2.228.0 · 2026-12-20
 - 🇦🇱 Albania, en Seguridad: aviso de las manifestaciones en Tirana con actos vandálicos que cortan avenidas principales (MAEC); evita las concentraciones de gente. (PR 159)
 
