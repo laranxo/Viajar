@@ -39,8 +39,8 @@ export function view() {
   return html`<h1>${t('exp.title')} <span class="small muted">· ${jName(J)}</span></h1>
   <div class="kpis">
     ${kpi(eur(g.spent), t('exp.k.spent', {n: ex.length}))}${kpi(eur(g.lifePerDay), t('exp.k.perDay', {n: g.days}))}
-    ${kpi(eur(planLifePerDay(R)), t('hoy.avg.plan'))}${kpi(eur(g.total), t('exp.k.forecast'))}
-    ${kpi(eur(g.total - R.total), t('exp.k.dev'))}${M.earned ? kpi(eur(M.balance), t('exp.k.balance', {v: eur(M.earned)})) : ''}
+    ${kpi(eur(planLifePerDay(R)), t('hoy.avg.plan'))}${kpi(g.ready ? eur(g.total) : '—', t('exp.k.forecast'))}
+    ${kpi(g.ready ? eur(g.total - R.total) : '—', t('exp.k.dev'))}${M.earned ? kpi(eur(M.balance), t('exp.k.balance', {v: eur(M.earned)})) : ''}
     ${M.left != null ? kpi(eur(M.left), t('exp.k.left')) : ''}
     ${hq('gastos.cifras', true)}
   </div>

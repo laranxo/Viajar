@@ -13,7 +13,7 @@ import {LANGS, setLang, missing} from '../js/i18n.js';
 
 const NAMES = readdirSync(new URL('../js/views', import.meta.url)).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3));
 const VIEWS = Object.fromEntries(await Promise.all(NAMES.map(async n => [n, await import(`../js/views/${n}.js`)])));
-const BROKEN = /NaN|Infinity|undefined|\[object |null €/;
+const BROKEN = /NaN|Infinity|undefined|\[object |null €|i18n:/; // i18n: comentario de código que se coló dentro de una plantilla
 const TYPES = {act: 'click', ch: 'change', in: 'input', sub: 'submit'};
 
 /** Pinta todas las pantallas y devuelve [pantalla, html]. */

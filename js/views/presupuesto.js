@@ -28,7 +28,7 @@ export function view() {
     ${kpi(eur(R.kmTotal ? R.total / R.kmTotal : 0, 2), t('bud.k.km'))}${kpi(eur(R.recurrent), t('bud.k.rec'))}${kpi(eur(R.punctual), t('bud.k.punct'))}
   </div>
   <p class="small muted">${t('bud.note')} ${hq('presupuesto.cifras')}</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>${t('bud.th.cat')}</th><th class="n">${t('bud.opt')}</th><th class="n">${t('bud.pro')}</th><th class="n">${t('bud.des')}</th></tr></thead><tbody>
+  <div class="scroll"><table class="stack v3"><thead><tr><th>${t('bud.th.cat')}</th><th class="n">${t('bud.opt')}</th><th class="n">${t('bud.pro')}</th><th class="n">${t('bud.des')}</th></tr></thead><tbody>
   ${Object.keys(CATS).map(k => html`<tr><td>${names[k]}${RECURRENT.includes(k) ? '' : html` <span class="small muted">(${t('bud.punct')})</span>`}</td><td class="n">${eur(Rs.opt.cost[k])}</td><td class="n"><b>${eur(R.cost[k])}</b></td><td class="n">${eur(Rs.des.cost[k])}</td></tr>`)}
   <tr><td><b>${t('bud.total')}</b></td><td class="n"><b>${eur(Rs.opt.total)}</b></td><td class="n"><b>${eur(R.total)}</b></td><td class="n"><b>${eur(Rs.des.total)}</b></td></tr>
   </tbody></table></div>`, '', html`<h2>${t('bud.hyp')} ${hq('presupuesto.hipotesis')}</h2>

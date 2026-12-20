@@ -1,7 +1,7 @@
 // Pruebas del registro diario (sin DOM). Ejecutar: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {saveDay, lastUsed, bumpOdo, tripDates, daily, averages, forecast, planLifePerDay} from '../js/journal.js';
+import {saveDay, lastUsed, bumpOdo, tripDates, daily, averages, forecast, planLifePerDay, FORECAST_MIN_DAYS} from '../js/journal.js';
 import {realConsumption, isFull} from '../js/consumo.js';
 
 let n = 0;
@@ -122,4 +122,12 @@ test('previsión del combustible: nunca menos de lo pagado y, sin datos, lo prev
   const g = forecast(daily(E, []), R, E, realConsumption(E));
   assert.equal(g.fuel.forecast, 500);
   assert.equal(forecast(daily([{date: '2027-01-01', cat: 'vida', eur: 1}], []), R, [], {overall: null}).fuel.forecast, 300);
+});
+
+test('previsión final: solo con FORECAST_MIN_DAYS días con apuntes (sin apuntes no hay desviación que dar)', () => {
+  const R = {totalDays: 30, litersTotal: 0, legs: [], cost: {vida: 1500}};
+  const vida = n => Array.from({length: n}, (_, i) => ({date: `2027-01-0${i + 1}`, kind: 'gasto', cat: 'vida', eur: 40}));
+  assert.equal(forecast(daily([], []), R, [], {overall: null}).ready, false);
+  assert.equal(forecast(daily(vida(FORECAST_MIN_DAYS - 1), []), R, [], {overall: null}).ready, false);
+  assert.equal(forecast(daily(vida(FORECAST_MIN_DAYS), []), R, [], {overall: null}).ready, true);
 });

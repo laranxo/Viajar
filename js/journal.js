@@ -161,6 +161,9 @@ export function averages(rows) {
 /** Lo previsto por día en el escenario para las partidas del día a día (para comparar con lifePerDay). */
 export const planLifePerDay = R => sumCats(R.cost, isDaily) / R.totalDays;
 
+/** Días con apuntes a partir de los que se enseña la previsión final y la desviación. */
+export const FORECAST_MIN_DAYS = 3;
+
 /**
  * Previsión del gasto final, cada partida a su ritmo (decidido por Manu, 2026-12-13):
  * - día a día: lo gastado + su media por día × los días que faltan del escenario;
@@ -169,6 +172,7 @@ export const planLifePerDay = R => sumCats(R.cost, isDaily) / R.totalDays;
  *   (o el del cálculo); nunca menos de lo ya pagado. Así un lleno de 400 € el día 2 no se multiplica por 30;
  * - pagos de golpe (ONE_OFF): lo previsto en el escenario o lo gastado si ya es más.
  * rows: daily(); R: compute(); entries: apuntes del diario; C: realConsumption().
+ * ready: hay FORECAST_MIN_DAYS días con apuntes; antes la previsión no dice nada (sin apuntes daba «desviación −1062 €»).
  */
 export function forecast(rows, R, entries, C) {
   const a = averages(rows), cats = catTotals(rows), left = Math.max(0, R.totalDays - a.days);
@@ -181,7 +185,8 @@ export function forecast(rows, R, entries, C) {
   const est = price != null && l100 != null && km ? km * l100 / 100 * price : R.cost[FUEL_CAT] || 0;
   const fuel = {spent: cats[FUEL_CAT] || 0, forecast: Math.max(cats[FUEL_CAT] || 0, est), km, l100, price,
     realL100: !!C.overall, paidPrice: paidL > 0};
-  return {spent: a.eur, days: a.days, cats: a.cats, lifePerDay: a.lifePerDay, life, fuel, oneOff, total: life.forecast + fuel.forecast + oneOff.forecast};
+  return {spent: a.eur, days: a.days, cats: a.cats, lifePerDay: a.lifePerDay, life, fuel, oneOff, total: life.forecast + fuel.forecast + oneOff.forecast,
+    ready: a.days >= FORECAST_MIN_DAYS};
 }
 
 /**
