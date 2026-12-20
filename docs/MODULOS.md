@@ -73,7 +73,8 @@ aquí** en su grupo.
 | `js/maint.js` | Mantenimiento por km: plan del fabricante y qué toca durante el viaje. |
 | `js/docs.js` | Caducidad de documentos frente a la fecha de vuelta. |
 | `js/formalities.js` | Trámites ordenados de cada frontera. |
-| `js/safety.js` | Seguridad por país (MAEC). |
+| `js/safety.js` | Seguridad por país (MAEC) y cambios recientes en las fichas oficiales (MAEC, Reino Unido y EE. UU.). |
+| `js/safetyui.js` | Franja «Cambios en la seguridad» de En ruta y del Panel, con «Visto». |
 | `js/trip.js` | En ruta: dónde estás del viaje y qué viene después. |
 | `js/journal.js` | Diario: viajes, días, gastos e ingresos y análisis. |
 | `js/cats.js` | Partidas de gasto e ingreso: de serie y propias. |

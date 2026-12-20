@@ -1,0 +1,56 @@
+# Cambios recientes en las recomendaciones de viaje oficiales (MAEC, GOV.UK y Departamento de Estado de EE. UU.) para
+# la franja «Cambios en la seguridad» de En ruta y del Panel, por tools/seguridad_cambios.py. Ninguna de las tres fuentes
+# se deja leer bien desde el navegador: cada 6 horas se bajan aquí y se sube seguridad.json al repositorio de datos de
+# Hugging Face Laranxo/viajar-avisos (el de los incendios; se aplasta el historial). Compara con lo publicado: si cambia
+# una ficha del MAEC, abre una incidencia para revisar su resumen en data/db.json. Necesita el secreto HF_TOKEN.
+# En una rama que no sea main solo prueba las fuentes (no publica ni abre incidencias).
+name: Seguridad
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['tools/seguridad_cambios.py', '.github/workflows/seguridad.yml']
+permissions:
+  contents: read
+  issues: write
+concurrency: seguridad-${{ github.ref }}
+jobs:
+  seguridad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Lo publicado la última vez
+        run: curl -sfL https://huggingface.co/datasets/Laranxo/viajar-avisos/resolve/main/seguridad.json -o previo.json || echo "Aún no hay seguridad.json publicado"
+      - name: Fichas del MAEC, GOV.UK y EE. UU.
+        run: python tools/seguridad_cambios.py --out avisos/seguridad.json --prev previo.json --issue cambios-maec.md
+      - name: Publicar en Hugging Face
+        if: github.ref == 'refs/heads/main'
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          [ -n "$HF_TOKEN" ] || { echo "Falta el secreto HF_TOKEN (Settings › Secrets and variables › Actions)"; exit 1; }
+          python -m pip install --quiet huggingface_hub
+          python - <<'PY'
+          from huggingface_hub import HfApi
+          repo, api = 'Laranxo/viajar-avisos', HfApi()
+          api.create_repo(repo, repo_type='dataset', exist_ok=True)
+          api.upload_file(path_or_fileobj='avisos/seguridad.json', path_in_repo='seguridad.json', repo_id=repo, repo_type='dataset',
+                          commit_message='Cambios en las fichas de seguridad (MAEC, GOV.UK y EE. UU.)')
+          api.super_squash_history(repo_id=repo, repo_type='dataset')  # un solo commit: el archivo cambia cada 6 horas
+          print('Publicado en https://huggingface.co/datasets/' + repo)
+          PY
+      - name: Incidencia si cambió una ficha del MAEC
+        if: github.ref == 'refs/heads/main' && hashFiles('cambios-maec.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "Seguridad: revisar fichas del MAEC ($(date -u +%F))" --body-file cambios-maec.md
+      - name: Resumen
+        if: always()
+        run: |
+          [ -f avisos/seguridad.json ] && python -c "import json;d=json.load(open('avisos/seguridad.json'));[print(k, json.dumps(v, ensure_ascii=False)[:300]) for k,v in d['c'].items()]" || true
+          [ -f cambios-maec.md ] && cat cambios-maec.md || true

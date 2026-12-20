@@ -30,6 +30,7 @@ import {colorsSeg, supportCard, thanksLine, allowAdd} from '../apoyoui.js';
 import {adminCard} from '../adminui.js';
 import {statsCode, statsOn, setStatsOn, privacySignal, counting, noteSeen, markNoteSeen, lastSent, sendStats} from '../stats.js';
 import {goTo} from '../nav.js';
+import {usOn} from '../safetyui.js';
 
 /** Licencia del código (LICENSE.md del repositorio). */
 const LICENSE = {url: 'https://github.com/laranxo/viajar/blob/main/LICENSE.md', name: 'PolyForm Noncommercial 1.0.0'}; // i18n: no (nombre propio)
@@ -78,7 +79,8 @@ export function view() {
   <h2>${t('set.online')} ${hq('ajustes.servicios')}</h2>
   <div class="card row">${field('orsKey', t('set.ors'), st.orsKey, 'text', [], `data-ch="orsKey" placeholder="${t('set.orsPh')}"`)}
     ${field('mapsUrl', t('set.mapsUrl'), st.mapsUrl, 'url', [], `data-ch="mapsUrl" placeholder="${MAPS_URL}"`)}
-    ${field('reliefUrl', t('set.reliefUrl'), st.reliefUrl, 'url', [], `data-ch="reliefUrl" placeholder="${RELIEF_URL}"`)}</div>
+    ${field('reliefUrl', t('set.reliefUrl'), st.reliefUrl, 'url', [], `data-ch="reliefUrl" placeholder="${RELIEF_URL}"`)}
+    <label class="btn"><input type="checkbox" data-ch="setFlag" data-s="usAlerts" ${usOn() ? 'checked' : ''}> ${t('set.usAlerts')}</label></div>
   <details class="card" id="conexiones"><summary>${t('set.net')} <span class="nobr">${netSummary()} ${hq('ajustes.conexiones')}</span></summary>
     ${actionBar('', html`<button class="pri" data-act="probe">${t('set.probe')}</button>`)}${netTable()}</details>
   ${profilesBox()}

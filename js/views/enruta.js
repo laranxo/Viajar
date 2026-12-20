@@ -19,7 +19,9 @@ import {hasEngine} from '../vehicles.js';
 import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow, litersBetween} from '../trip.js';
 import {sitesAhead, SITE_CATS} from '../sites.js';
 import {sitesOnRoute, siteFilters, siteRow, siteCats, siteKm, allSites, favAlerts} from '../sitesui.js';
-import {updateMeteo, updateWind, updateAlerts} from '../weathernet.js';
+import {updateMeteo, updateWind, updateAlerts, updateSecurity} from '../weathernet.js';
+import {securityStrip} from '../safetyui.js';
+import {SEC_STALE} from '../safety.js';
 import {emergency, retText, okText, retStatus, TIPS, TIPS_SRC} from '../retplan.js';
 import {limitsAhead, issueText} from '../limitsui.js';
 import {landView} from '../landui.js';
@@ -90,6 +92,7 @@ export function view() {
   ${actionBar('', html`<button data-act="driveOn">🚐 ${t('er.drive')}</button>${hq('enruta.conduccion')}`)}
   ${windStrip(L.A.country)}
   ${alertsStrip()}
+  ${securityStrip(aheadCountries(R, i))}
   ${odoNote(R, W)}
   ${favAlerts(R.legs, i, kmIn)}
   ${limitsStrip(R, i, kmIn)}
@@ -189,6 +192,9 @@ function alertsStrip() {
   return html`<div class="warn ${cls} small"><b>${dot} ${title}:</b> ${first.text}${rest.length ? html`<details><summary>${t('al.more', {n: rest.length})}</summary><ul class="dense">${rest.map(x => html`<li>${x.text}</li>`)}</ul></details>` : ''} ${src}</div>`;
 }
 
+/** Países de lo que queda de viaje, desde el tramo actual (para los cambios en la seguridad). */
+const aheadCountries = (R, i) => R.legs.slice(i).flatMap(r => [r.A.country, r.B.country]);
+
 /** Puntos por delante según el cuentakilómetros: los del viento (donde estás y cada 50 km) u otros (steps, km). */
 function aheadPoints(steps = WIND_STEPS) {
   const R = compute(scn()), W = where(R, saved());
@@ -213,7 +219,8 @@ let lastTry = 0;
 /**
  * Al abrir En ruta con conexión: renueva el viento si tiene más de 1 hora, si ya hay permiso de GPS y no se usó
  * o, sin GPS, si el cuentakilómetros dice que te has movido más de 25 km. Renueva también los incendios (y en EE. UU.
- * y Canadá los avisos oficiales) si tienen más de 1 hora. Un intento cada 5 min como mucho.
+ * y Canadá los avisos oficiales) si tienen más de 1 hora y los cambios en las fichas de seguridad si tienen más de
+ * SEC_STALE horas. Un intento cada 5 min como mucho.
  */
 export async function after() {
   if (!driving()) fillReady();
@@ -221,11 +228,12 @@ export async function after() {
   if (!navigator.onLine || Date.now() - lastTry < 3e5) return;
   const fresh = M?.points?.length && hoursAgo(M.at) < WIND_STALE, ahead = aheadPoints();
   const alertsDue = ahead.length > 0 && !(A && hoursAgo(A.at) < ALERTS_STALE);
+  const secDue = !(S.live.security?.got && hoursAgo(S.live.security.got) < SEC_STALE);
   const gps = await geoGranted();
   const windDue = !(fresh && (M.gps || (!gps && haversine(M.points[0], ahead[0] || M.points[0]) <= 25)));
-  if (!windDue && !alertsDue) return;
+  if (!windDue && !alertsDue && !secDue) return;
   lastTry = Date.now();
-  if (windDue) await getWind(gps); else await updateAlerts(ahead, aheadPoints(FIRE_STEPS));
+  await Promise.all([windDue ? getWind(gps) : alertsDue ? updateAlerts(ahead, aheadPoints(FIRE_STEPS)) : null, secDue ? updateSecurity() : null]);
   if (location.hash === '#enruta') await commit();
 }
 

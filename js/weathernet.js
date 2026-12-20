@@ -1,9 +1,10 @@
-// Tiempo, viento, polvo y avisos oficiales (Open-Meteo, NWS, Environment Canada, NIFC y EFFIS).
+// Tiempo, viento, polvo y avisos oficiales (Open-Meteo, NWS, Environment Canada, NIFC y EFFIS) y cambios en las fichas de seguridad.
 import {S} from './model.js';
 import {logNet} from './netlog.js';
 import {meteoUrl, parseMeteo, windUrl, dustUrl, parseWind, METEO_DAYS} from './meteo.js';
 import {ALERT_SRC, inNorthAmerica, nwsPoint, nwsUrl, ecccUrl, firesUrl, parseNws, parseEccc, parseFires, parseEffis, mergeAlerts} from './alerts.js';
 import {net} from './net.js';
+import {SEC_SRC, cleanSecurity} from './safety.js';
 
 /** Pide a la vez el tiempo y el polvo; el polvo es un extra: si falla, el tiempo vale igual. null si el tiempo no llegó. */
 async function weather(pts, url, dust, parse) {
@@ -54,4 +55,17 @@ export async function updateAlerts(pts, firePts = pts) {
     alerts: mergeAlerts([...nws.filter(Boolean), eccc || []]), fires: [...fires || [], ...effis || []].sort((a, b) => a.km - b.km || a.off - b.off),
     ok: {nws: okNws, eccc: !!eccc, fires: !!fires, effis: !!effis}};
   return true;
+}
+
+/**
+ * Cambios recientes en las fichas de seguridad oficiales (MAEC, Reino Unido y EE. UU.; un archivo pequeño en Hugging Face,
+ * el mismo para todos: no dice nada de tu viaje). Se guarda para verlo sin conexión. Devuelve true si llegó.
+ */
+export async function updateSecurity() {
+  try {
+    const r = await net('security', SEC_SRC.api);
+    const j = r.ok ? cleanSecurity(await r.json()) : null;
+    if (j) S.live.security = {...j, got: new Date().toISOString()};
+    return !!j;
+  } catch { return false; }
 }
