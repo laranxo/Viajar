@@ -9,12 +9,11 @@ import {daysOf, entriesOf} from '../journal.js';
 import {trackPoints, trackSegments, pointText, TRACK_LAYER, mapFocus} from '../track.js';
 import {compute, fuelEur} from '../calc.js';
 import {cachedRoute, movePlace, nearestCountry, fuelPoints, ROAD_FACTOR} from '../geo.js';
-import {parseGeo, flipLines, toGpx, TRACK_COLORS} from '../gpx.js';
+import {parseGeo, flipLines, toGpx} from '../gpx.js';
 import {recording, linesKm, markMedia} from '../rec.js';
-import {LAYERS_EVENT, stopVoice} from '../markui.js';
+import {LAYERS_EVENT, stopVoice, newLayer} from '../markui.js';
 import {POWER, powerOpts, fewer, measurePaint, lowBattery} from '../power.js';
-import {layerId} from '../migrate.js';
-import {fillPhotos, getPhoto} from '../photos.js';
+import {fillPhotos} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
 import {tripFile} from '../tripexport.js';
 import {getWorld, loadWorld} from '../mapsvg.js';
@@ -36,7 +35,7 @@ import {eur} from '../money.js';
 import {loadPrices, pricesAlong, PRICE_SRC} from '../pumpprices.js';
 import {loadMapLibs} from '../maplibs.js';
 import {driving, stopDrive, startGps, fix} from '../drive.js';
-import {driveView, driveEmpty, driveTop, driveMap, paintGps, fresh, heading} from '../driveui.js';
+import {driveView, driveEmpty, driveTop, driveMap, paintGps, fresh, heading, followed} from '../driveui.js';
 import {rbRows, rbTable, RB_FUEL_KM} from '../roadbookui.js';
 import {tripContext, refreshAhead} from './enruta.js';
 
@@ -68,7 +67,6 @@ let drawMe = null, follow = true, centered = false, wasNav = false, keep = false
 const ME_ICON = '<i><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="11"/><path d="M17 3 30 30 17 23 4 30Z"/></svg></i>'; // i18n: no (dibujo)
 /** Pestañas de la hoja del mapa a pantalla completa (nombre: map.tab.<id>). */
 const TABS = ['route', 'sites', 'maps'];
-/** Colores de las pistas importadas, por orden de llegada (se puede cambiar cada una). */
 
 /** Lo que va encima del mapa: la barra de «mover con el centro» y su cruz. */
 const moveBar = () => moving == null ? '' : html`<div class="movebar">${t('stops.moveHint', {n: moving.map(i => i + 1).join('·')})}
@@ -82,7 +80,7 @@ const modes = () => html`<nav class="mapmodes seg" aria-label="${t('map.modes')}
 let rbOpen = false;
 /** Mapa › 📋 Roadbook: la ruta (o la pista que sigues) como lista de casillas, para mirarla o imprimirla. */
 function rbView() {
-  const ly = S.layers.find(l => l.follow && !l.hide && l.lines?.length), rows = rbRows(compute(scn()).legs);
+  const ly = followed(), rows = rbRows(compute(scn()).legs);
   return html`<h1>${t('map.title')}</h1>${modes()}
   <h2>📋 ${t('rb.title')} ${hq('mapa.roadbook')}</h2>
   <p class="small muted">${ly ? t('rb.from.track', {name: ly.name}) : t('rb.from.route', {km: RB_FUEL_KM})}</p>
@@ -242,25 +240,18 @@ function buildLayers(L) {
     const color = ly.color || COLORS.user;
     // la que sigues, más gruesa · el nombre del archivo: texto, no HTML
     const lines = ly.lines.map(l => { const pl = L.polyline(toLatLng(l), {color, weight: ly.follow ? 7 : 4, opacity: ly.follow ? .9 : 1}).bindTooltip(esc(ly.name)); user.addLayer(pl); return pl; });
-    if (ly.recOn) recDraw = {L, group: user, lines, color, name: ly.name}; // la que se graba crece con cada lectura (gpsMark)
-    ly.pts.forEach((p, k) => user.addLayer((p.icon ? L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'mark-ic', html: esc(p.icon), iconSize: [30, 30]})}) : dot(L, p.lat, p.lon, color))
-      .bindPopup(popupPlace({name: p.name || ly.name, lat: p.lat, lon: p.lon, country: nearestCountry(p.lat, p.lon), type: 'importado'}) + markExtra(p, S.layers.indexOf(ly), k))));
+    if (ly.recOn) recDraw = {L, group: user, lines, color, id: ly.id}; // la que se graba crece con cada lectura (gpsMark)
+    ly.pts.forEach(p => user.addLayer((p.icon ? L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'mark-ic', html: esc(p.icon), iconSize: [30, 30]})}) : dot(L, p.lat, p.lon, color))
+      .bindPopup(popupPlace({name: p.name || ly.name, lat: p.lat, lon: p.lon, country: nearestCountry(p.lat, p.lon), type: 'importado'}) + markExtra(p, S.layers.indexOf(ly)))));
   });
   return g;
 }
 
 /** Lo de un punto marcado en Navegar: su foto, su nota de voz y quitarlo. */
-const markExtra = (p, i, k) => p.at ? `${p.photo ? `<br><img class="mark-ph" data-ph="${esc(p.photo)}" alt="">` : ''}${p.audio ? `<br><audio controls data-au="${esc(p.audio)}"></audio>` : ''}`
-  + `<br><button class="sm" data-act="markDel" data-i="${i}" data-k="${k}" data-at="${+p.at}">${esc(t('mark.del'))}</button>` : '';
+const markExtra = (p, i) => p.at ? `${p.photo ? `<br><img class="mark-ph" data-ph="${esc(p.photo)}" alt="">` : ''}${p.audio ? `<br><audio controls data-au="${esc(p.audio)}"></audio>` : ''}`
+  + `<br><button class="sm" data-act="markDel" data-i="${i}" data-at="${+p.at}">${esc(t('mark.del'))}</button>` : '';
 /** La pista que se graba: lo necesario para alargar su última línea con cada lectura sin rehacer el mapa. */
 let recDraw = null;
-/** Pone su nota de voz en cada <audio data-au> de root (solo si lo guardado es audio). */
-async function fillAudio(root) {
-  await Promise.all([...root.querySelectorAll('audio[data-au]')].map(async a => { // i18n: no (selector)
-    const b = await getPhoto(a.dataset.au).catch(() => null);
-    if (/^audio\//.test(b?.type || '') && a.isConnected) a.src = URL.createObjectURL(b);
-  }));
-}
 
 /** Cómo se trazó un tramo de la ruta recorrida: por carretera, estimado, dudoso o en ferri (map.how.*). */
 const how = k => t(`map.how.${k}`, {f: fmt(ROAD_FACTOR, 2)});
@@ -343,7 +334,7 @@ export async function after() {
   L.control.scale({metric: !imperial(S.settings), imperial: imperial(S.settings)}).addTo(map);
   map.on('popupopen tooltipopen', e => localizeDom((e.popup || e.tooltip).getElement(), S.settings)); // i18n: no (eventos) · millas, galones…
   // fotos y voz de los puntos marcados
-  map.on('popupopen', e => { const el = e.popup.getElement(); if (el?.querySelector('[data-ph],[data-au]')) { fillPhotos(el); fillAudio(el); } }); // i18n: no (evento)
+  map.on('popupopen', e => { const el = e.popup.getElement(); if (el?.querySelector('[data-ph],[data-au]')) fillPhotos(el); }); // i18n: no (evento)
   map.on('baselayerchange', e => { S.settings.mapBase = Object.keys(bases).find(id => bases[id] === e.layer) || null; save(); });
   map.on('overlayadd overlayremove', () => { S.settings.mapLayers = LAYERS.filter(n => map.hasLayer(layers[n])); S.settings.mapLayersAll = LAYERS; save(); }); // i18n: no (eventos)
   const group = (...names) => L.featureGroup(names.flatMap(n => layers[n].getLayers())).getBounds();
@@ -402,7 +393,7 @@ globalThis.addEventListener?.(LAYERS_EVENT, () => { drawMe = null; });
 /** La pista que se graba en el mapa: la última línea con sus puntos nuevos y, tras un hueco, la línea nueva. */
 function recGrow() {
   const ly = recording(S.layers), R = recDraw;
-  if (!ly || !R || ly.name !== R.name) return;
+  if (!ly || !R || ly.id !== R.id) return;
   ly.lines.forEach((l, k) => {
     if (!R.lines[k]) { R.lines[k] = R.L.polyline([], {color: R.color, weight: 4}); R.group.addLayer(R.lines[k]); }
     if (k >= ly.lines.length - 2) R.lines[k].setLatLngs(toLatLng(l)); // solo cambian las dos últimas
@@ -525,7 +516,7 @@ on('change', 'gpxImport', async el => {
   const f = el.files[0]; if (!f) return;
   const {pts, lines} = parseGeo(await f.text());
   if (!pts.length && !lines.length) return toast(t('map.gpx.empty'));
-  S.layers.push({id: layerId(), name: f.name, pts, lines, fine: true, color: TRACK_COLORS[S.layers.length % TRACK_COLORS.length]});
+  S.layers.push(newLayer(f.name, {pts, lines}));
   toast(t('map.gpx.done', {pts: pts.length, lines: lines.length}));
   return commit();
 });

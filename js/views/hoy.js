@@ -120,8 +120,10 @@ on('change', 'dayPhoto', async el => {
   for (const f of files) {
     // fase 7: la hora en que se hizo y dónde (de la foto o, si no lo trae, de lo grabado a esa hora)
     // solo la hora de la propia foto: la del archivo suele ser la de elegirla o recibirla (iPhone, WhatsApp)
-    const ex = await f.arrayBuffer().then(readExif).catch(() => ({})), time = ex.time ?? null;
-    const pos = ex.lat != null ? {lat: ex.lat, lon: ex.lon, by: 'exif'} : (p => p && {...p, by: 'track'})(placeByTime(time, S.layers));
+    // el EXIF va al principio del archivo (64 KB como mucho): no hace falta leer la foto entera
+    const ex = await f.slice(0, 128 * 1024).arrayBuffer().then(readExif).catch(() => ({})), time = ex.time ?? null;
+    const tp = ex.lat == null && placeByTime(time, S.layers);
+    const pos = ex.lat != null ? {lat: ex.lat, lon: ex.lon, by: 'exif'} : tp ? {...tp, by: 'track'} : null;
     // de otro día del diario que ya existe (y con sitio): va a ese día
     const other = time && localDay(time) !== d.date ? S.days.find(x => x.journal === J && x.date === localDay(time)) : null;
     const to = other && (other.photos?.length || 0) < DAY_MAX && canAdd('fotos', other.photos?.length || 0) ? other : d, list = to.photos ||= [];
