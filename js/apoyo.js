@@ -15,6 +15,7 @@
 import {today, sleep} from './util.js';
 import {html} from './html.js';
 import {t} from './i18n.js';
+import {localGet as get, localPut as put, localJson, localPutJson} from './local.js';
 
 /** Dónde se dona (página de Ko-fi de Manu, plan gratuito: 0 % en propinas sueltas). Sin url no sale ningún enlace. */
 export const DONATE = {url: 'https://ko-fi.com/viajarapp', name: 'Ko-fi'}; // i18n: no (dirección y nombre propio)
@@ -43,8 +44,6 @@ const OLD_FOOT = 'xo.apoyo.pie'; // i18n: no (clave de almacenamiento)
 const ALG = {name: 'ECDSA', namedCurve: 'P-256'}, SIG = {name: 'ECDSA', hash: 'SHA-256'}; // i18n: no (algoritmo)
 const MAX_NAME = 40;
 
-const get = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
-const put = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* sin almacenamiento: vale para esta sesión */ } };
 
 const toB64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fromB64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
@@ -121,9 +120,9 @@ export function cleanConfig(j) {
     aviso: txt ? {texto: txt, hasta: DAY.test(a.hasta) ? a.hasta : '', grave: a.grave === true} : null};
 }
 /** Configuración publicada (lo último leído). */
-export const remote = () => { try { return remoteMem ??= cleanConfig(JSON.parse(get(KEY.remote) || '{}')); } catch { return cleanConfig({}); } };
+export const remote = () => remoteMem ??= cleanConfig(localJson(KEY.remote, {}));
 /** Guarda la configuración leída (también para las pruebas). */
-export const setRemote = j => { remoteMem = cleanConfig(j); put(KEY.remote, JSON.stringify(remoteMem)); };
+export const setRemote = j => { remoteMem = cleanConfig(j); localPutJson(KEY.remote, remoteMem); };
 /** Atajo para las pruebas: solo la lista de anulados. */
 export const setRevoked = list => setRemote({...remote(), anulados: list});
 const revoked = () => remote().anulados;

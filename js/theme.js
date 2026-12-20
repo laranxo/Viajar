@@ -6,6 +6,7 @@
 // destello. Las gamas que no son la de serie son un detalle para quien apoya la app (js/apoyo.js, función 'colores').
 import {t} from './i18n.js';
 import {has} from './apoyo.js';
+import {localGet as get, localPut as put} from './local.js';
 
 export const THEME_KEY = 'xo.tema', COLORS_KEY = 'xo.colores', GLOVES_KEY = 'xo.guantes';
 export const THEMES = ['sistema', 'claro', 'oscuro'].map(id => ({id, get label() { return t(`theme.${id}`); }}));
@@ -15,8 +16,6 @@ export const COLORS = [['mar', '#0e7c86', '#ffb020'], ['desierto', '#b4532a', '#
 /** Color de la barra del sistema (Android) en oscuro: el de la cabecera. */
 const DARK_BAR = '#0f1113';
 const sysDark = matchMedia('(prefers-color-scheme: dark)'); // i18n: no (consulta CSS)
-const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
-const put = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { /* sin almacenamiento: vale para esta sesión */ } };
 
 /** Apariencia elegida en este móvil: 'claro', 'oscuro' o 'sistema'. */
 export function getTheme() {

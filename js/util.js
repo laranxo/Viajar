@@ -160,6 +160,21 @@ export function haversine(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+/** Km por grado de latitud (casi igual en todo el globo). */
+export const KM_LAT = 110.57;
+/** Km por grado de longitud a esa latitud; minCos pone un mínimo cerca de los polos (para que no tienda a 0). */
+export const kmLon = (lat, minCos = 0) => 111.32 * Math.max(minCos, Math.cos(lat * Math.PI / 180));
+
+/**
+ * Distancia (km) de p al segmento a-b y fracción del segmento (0-1) donde cae: {d, t}. Proyección plana local
+ * alrededor de p: vale para tramos cortos (pistas, trazados), no para cruzar continentes.
+ */
+export function segDist(p, a, b) {
+  const k = kmLon(p.lat), ax = (a.lon - p.lon) * k, ay = (a.lat - p.lat) * KM_LAT, dx = (b.lon - a.lon) * k, dy = (b.lat - a.lat) * KM_LAT;
+  const len2 = dx * dx + dy * dy, t = len2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
+  return {d: Math.hypot(ax + t * dx, ay + t * dy), t};
+}
+
 /** Rumbo (grados desde el norte, 0-360) de a hacia b. */
 export function bearing(a, b) {
   const t = Math.PI / 180, dLo = (b.lon - a.lon) * t;

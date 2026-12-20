@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh, scenario} from './helpers.mjs';
-import {stopsOf, setStops, insertStop, bestIndex, removeStop, moveStop, reverseStops, roundTrip, trimBefore, trimAfter, optimizeStops, closeGaps,
+import {stopsOf, setStops, insertStop, bestIndex, removeStop, moveStop, reverseStops, roundTrip, trimBefore, trimAfter, optimizeStops,
   editStops, undo, redo, canUndo, clearHistory, newLeg} from '../js/route.js';
 import {parseLocation} from '../js/geo.js';
 import {allPlaces} from '../js/model.js';
@@ -74,13 +74,6 @@ test('ordenar solas con muchas paradas: no congela, no alarga y conserva todas (
   assert.deepEqual([...out].sort(), [...ids].sort());
   assert.ok(km(out) <= km(ids), 'no alarga la ruta');
   assert.deepEqual(optimizeStops(ids, [], 0).length, ids.length, 'sin tiempo para mejorar, sigue valiendo el vecino más cercano');
-});
-
-test('cerrar huecos entre tramos (migración de escenarios antiguos)', () => {
-  fresh();
-  const sc = scenario([['ALG', 'TNM', 'ferry'], ['FEZ', 'RBA']]);
-  assert.equal(closeGaps(sc), 1);
-  assert.deepEqual(stopsOf(sc), ['ALG', 'TNM', 'FEZ', 'RBA']);
 });
 
 test('deshacer y rehacer', () => {

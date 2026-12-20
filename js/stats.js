@@ -10,6 +10,7 @@
 import {DB} from './model.js';
 import {VERSION, isInstalled} from './install.js';
 import {getLang} from './i18n.js';
+import {localJson, localPutJson} from './local.js';
 
 const KEY = 'xo.stats';
 /** Periodos que se cuentan, del más corto al más largo. */
@@ -17,8 +18,7 @@ export const PERIODS = ['dia', 'semana', 'mes'];
 /** Direcciones de pruebas: ahí no se cuenta. */
 const LOCAL = /^(localhost|127\.|\[?::1\]?$|$)/;
 
-const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-const write = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* sin almacenamiento: no se apunta */ } };
+const read = () => localJson(KEY, {}), write = o => localPutJson(KEY, o);
 const change = fn => { const o = read(); fn(o); write(o); };
 
 /** Código del contador en GoatCounter (la parte de código.goatcounter.com), o '' si la base no trae uno válido. */

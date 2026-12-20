@@ -7,6 +7,7 @@
 // No toca el DOM (se prueba con node --test); la interfaz está en js/adminui.js.
 import {periods} from './stats.js';
 import {remote, cleanConfig, CONFIG_FILE} from './apoyo.js';
+import {localJson, localPutJson} from './local.js';
 
 /** Repositorio de la app en GitHub. */
 export const REPO = 'laranxo/viajar'; // i18n: no (nombre propio)
@@ -20,8 +21,8 @@ const GIFTS = 'xo.apoyo.regalos'; // i18n: no (clave de almacenamiento)
 const MAX_GIFTS = 200;
 let giftsMem = null;
 /** Códigos creados en este móvil, del más nuevo al más viejo: [{id, n, p, d, x, i, link}]. */
-export const gifts = () => { try { return giftsMem ??= JSON.parse(localStorage.getItem(GIFTS) || '[]'); } catch { return giftsMem ??= []; } };
-const saveGifts = list => { giftsMem = list.slice(0, MAX_GIFTS); try { localStorage.setItem(GIFTS, JSON.stringify(giftsMem)); } catch { /* sin almacenamiento: vale para esta sesión */ } };
+export const gifts = () => giftsMem ??= localJson(GIFTS, []);
+const saveGifts = list => { giftsMem = list.slice(0, MAX_GIFTS); localPutJson(GIFTS, giftsMem); };
 /** Apunta un código creado (lo más nuevo, arriba). */
 export const addGift = g => saveGifts([g, ...gifts().filter(x => x.id !== g.id)]);
 /** Quita uno de la lista (no lo anula: para eso, data/pro.json). */

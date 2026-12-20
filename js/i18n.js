@@ -1,8 +1,9 @@
 // Idiomas. Los textos de la app están en locales/<idioma>.json por clave («nav.tab.hoy»); el español es el original y
 // el de reserva: lo que falte en otro idioma sale en español y queda apuntado en missing() para las pruebas.
 // Formatos (números, fechas, plurales) con Intl, del propio navegador: sin librerías ni servicios.
-// Sin dependencias del resto de la app: util.js y las pantallas lo importan.
+// Sin dependencias del resto de la app (solo local.js, que no importa nada): util.js y las pantallas lo importan.
 import ES from '../locales/es.json' with {type: 'json'};
+import {localGet, localPut} from './local.js';
 
 /** Idiomas con archivo de textos. Código → nombre en su propio idioma (para el selector). */
 export const LANGS = {es: 'Español', en: 'English', fr: 'Français', de: 'Deutsch', it: 'Italiano'}; // i18n: no (cada idioma, en el suyo)
@@ -29,12 +30,13 @@ export function systemLang(langs = globalThis.navigator?.languages || []) {
 
 /** Idioma elegido a mano en este móvil, o '' si sigue al del sistema. */
 export function chosenLang() {
-  try { const v = localStorage.getItem(LANG_KEY); return LANGS[v] ? v : ''; } catch { return ''; }
+  const v = localGet(LANG_KEY);
+  return LANGS[v] ? v : '';
 }
 /** Elige idioma ('' = el del móvil), lo guarda y lo carga. */
 export async function chooseLang(code) {
   code = LANGS[code] ? code : '';
-  try { if (code) localStorage.setItem(LANG_KEY, code); else localStorage.removeItem(LANG_KEY); } catch { /* sin almacenamiento: vale para esta sesión */ }
+  localPut(LANG_KEY, code);
   await setLang(code || systemLang());
 }
 /** Al arrancar: el idioma elegido o, si no hay, el del móvil. */

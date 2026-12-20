@@ -2,6 +2,7 @@
 // Un fallo al guardar (p. ej. almacenamiento lleno) NO se calla: set() y del() rechazan con el error.
 // Un fallo al LEER tampoco: get() rechaza, y quien abre la app no arranca vacío ni guarda encima de lo que hay.
 import {t} from './i18n.js';
+import {localPut, localJson} from './local.js';
 
 let dbp = null;
 /** Olvida la conexión: la siguiente operación abre otra (Safari la pierde a veces al volver de segundo plano). */
@@ -52,8 +53,8 @@ const read = (d, key) => new Promise((resolve, reject) => {
 });
 const LS = key => 'xo.' + key;
 /** Quita el resto de localStorage de una clave ya guardada (o borrada) en IndexedDB: que no reaparezca. */
-const lsDrop = key => { try { localStorage.removeItem(LS(key)); } catch { /* sin localStorage */ } };
-const lsGet = key => { try { return JSON.parse(localStorage.getItem(LS(key))); } catch { return null; } }; // dañado = no hay
+const lsDrop = key => localPut(LS(key), '');
+const lsGet = key => localJson(LS(key)); // dañado = no hay
 /** true si se guarda en IndexedDB (admite Blob); false con el respaldo de localStorage (solo texto). */
 export const native = async () => hasIdb();
 /**

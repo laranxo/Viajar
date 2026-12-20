@@ -13,6 +13,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los datos de Navegar tienen nombres cortos que caben en una línea: Llegada, Luz, Litros, Repostar antes, Gasolinera, Frontera, Trámites, Subida, Velocidad. (PR 177)
 - Sin mapa, arriba va la misma barra corta que con mapa (aviso con ? y botones 🗺️ ⚙ ✕), y las fichas son más grandes. (PR 177)
 
+## 2.247.0 · 2026-12-20
+- Por dentro: código más ordenado y una prueba que vigila que siga así (cálculos separados de las pantallas, sin importaciones en círculo). No cambia nada de lo que ves. (PR 176)
+
 ## 2.246.0 · 2026-12-20
 - ✕ Las ventanas de ayuda «?», Novedades y sugerencias se cierran con una ✕ arriba a la derecha que sigue a la vista aunque bajes por una ayuda larga; ya no hace falta llegar al final para encontrar «Cerrar». (PR 174)
 

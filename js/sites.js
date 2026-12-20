@@ -1,6 +1,6 @@
 // Sitios útiles a lo largo de la ruta (OpenStreetMap): dónde dormir, coger agua, vaciar, ducharse, lavar, gas, dinero y, si se eligen, hoteles, talleres, GLP y parques infantiles.
 // Sin DOM ni red: aquí se arma la consulta, se leen los resultados y se cruzan con la ruta. Se prueba con node --test.
-import {haversine, fmtDec, daysSince} from './util.js';
+import {haversine, fmtDec, daysSince, KM_LAT, kmLon} from './util.js';
 import {t, has} from './i18n.js';
 import {pointsAlongLeg, legKey} from './geo.js';
 
@@ -35,7 +35,6 @@ export const downloadCats = (cats = []) => Object.keys(SITE_CATS).filter(k => !S
  */
 export const siteFilters = cats => Object.entries(cats.flatMap(k => SITE_CATS[k].tags)
   .reduce((m, [k, v]) => ({...m, [k]: (m[k] || []).concat(v)}), {})).map(([k, vs]) => `["${k}"~"^(${vs.join('|')})$"]`);
-export const DEFAULT_SITE_CATS = ['pernocta', 'agua', 'vaciado'];
 /** Km a cada lado de la ruta que se descargan (lo que se ve se elige después, hasta este máximo). */
 export const SITE_CORRIDOR = 20;
 export const SITE_KM_OPTIONS = [2, 5, 10, 20];
@@ -154,7 +153,7 @@ export function routeBoxes(lines, padKm = SITE_CORRIDOR) {
   const out = new Map();
   const push = pts => {
     const la = pts.map(p => p.lat), lo = pts.map(p => p.lon), mid = (Math.min(...la) + Math.max(...la)) / 2;
-    const dLat = padKm / 110.57, dLon = padKm / (111.32 * Math.max(0.2, Math.cos(mid * Math.PI / 180)));
+    const dLat = padKm / KM_LAT, dLon = padKm / kmLon(mid, 0.2);
     const b = [Math.min(...la) - dLat, Math.min(...lo) - dLon, Math.max(...la) + dLat, Math.max(...lo) + dLon].map(x => +x.toFixed(2));
     out.set(b.join(','), b);
   };
