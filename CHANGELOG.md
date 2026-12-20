@@ -12,6 +12,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - ▶ 7 tutoriales guiados nuevos en Ayuda: Navegar (GPS, pistas GPX, marcar, grabar y roadbook), sitios para dormir y mapas sin conexión, Hoy, Fronteras y Papeles, Calendario con Escenarios y Cuaderno de ruta, Mantenimiento y Ajustes. (PR 178)
 - El tutorial de Países enseña también la ficha de seguridad, y los Primeros pasos tienen un capítulo nuevo de Navegar y cada uno lleva sus tutoriales. (PR 178)
 
+## 2.249.0 · 2026-12-20
+- Por dentro: las cuentas de Gastos, En ruta, copias y sincronización salen de las pantallas a sus propios módulos, con sus pruebas. No cambia nada de lo que ves. (PR 179)
+
 ## 2.248.0 · 2026-12-20
 - 🧭 Navegar aprovecha más la pantalla: la siguiente parada va arriba, sobre el mapa, y 📍 Marcar y ⏺ Grabar flotan abajo a la derecha del mapa; los datos van en fichas pequeñas de 3 en fila (2 en «solo los datos»), así se ven unos 8 a la vez en lugar de 2. (PR 177)
 - Los datos de Navegar tienen nombres cortos que caben en una línea: Llegada, Luz, Litros, Repostar antes, Gasolinera, Frontera, Trámites, Subida, Velocidad. (PR 177)

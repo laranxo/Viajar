@@ -8,7 +8,8 @@ import {S, scn, newScenario, place} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {handler} from '../js/events.js';
 import {LANGS, setLang} from '../js/i18n.js';
-import {setRouteInfo, sheetOf, baseRoute, routeFacts, routeSheet} from '../js/routeinfo.js';
+import {setRouteInfo, sheetOf, baseRoute, routeFacts} from '../js/routeinfo.js';
+import {routeSheet} from '../js/routeinfoui.js';
 import * as ruta from '../js/views/ruta.js';
 import * as cuaderno from '../js/views/cuaderno.js';
 

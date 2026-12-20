@@ -3,20 +3,15 @@
 import {html, th} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, DB, TERRAINS, scn, cname, journal} from '../model.js';
+import {S, DB, TERRAINS, scn, cname} from '../model.js';
 import {compute} from '../calc.js';
-import {checklist} from '../formalities.js';
-import {tripDue} from '../maint.js';
 import {stationFor, monthPower, muggy} from '../climate.js';
-import {daysOf, entriesOf, FUEL_CAT} from '../journal.js';
 import {kpi, options, link, actionBar, passTag, NUM_INPUT} from '../components.js';
 import {on, commit} from '../events.js';
 import {fmt, toast, here, haversine, fdate, month, list, days, shareText, numOrNull, hoursAgo} from '../util.js';
-import {routeAhead} from '../geo.js';
 import {reliefAhead} from '../relief.js';
 import {eur} from '../money.js';
-import {hasEngine} from '../vehicles.js';
-import {tripNow, kmBefore, position, lastOdo, startOdo, fuelNow, litersBetween} from '../trip.js';
+import {kmBefore} from '../trip.js';
 import {sitesAhead, SITE_CATS} from '../sites.js';
 import {sitesOnRoute, siteFilters, siteRow, siteCats, siteKm, allSites, favAlerts} from '../sitesui.js';
 import {updateMeteo, updateWind, updateAlerts, updateSecurity} from '../weathernet.js';
@@ -27,25 +22,10 @@ import {limitsAhead, issueText} from '../limitsui.js';
 import {landView} from '../landui.js';
 import {readyItems, readyData, readyList, getMissing} from '../ready.js';
 import {placeNow} from '../driveui.js';
+import {tripSaved, odoNow, whereNow, tripNumbers, aheadCountries, aheadPoints} from '../tripnow.js';
 import {ALERT_SRC, ALERTS_STALE, EFFIS_DAYS, FIRE_KM, FIRE_STEPS, alertsSummary} from '../alerts.js';
 import {METEO_SRC, DUST_SRC, GUST_SRC, METEO_DAYS, WIND_HOURS, WIND_STALE, WIND_STEPS, DUST_LIMITS, meteoIcon, meteoWarnings,
   windSummary, windSide, sideName, compass, officialWarnings} from '../meteo.js';
-
-/**
- * Lo guardado por escenario: tramo elegido (i) y cuentakilómetros al elegirlo (odo), y los litros
- * que apuntaste (fuel) con el cuentakilómetros de ese momento (fuelOdo).
- */
-const saved = () => { const id = scn().id; S.trip ??= {}; return (S.trip[id] ??= {i: 0, fuel: null}); };
-/** Último cuentakilómetros del diario activo. */
-const odoNow = () => lastOdo(daysOf(journal().id));
-
-/** Dónde estás: el tramo elegido más lo recorrido desde entonces según el cuentakilómetros. */
-function where(R, P) {
-  const now = odoNow();
-  // sin tramo elegido con cuentakilómetros, se cuenta desde la salida
-  const from = P.odo > 0 ? P : P.i ? {i: P.i} : {i: 0, odo: startOdo(daysOf(journal().id), S.settings.start)?.odo};
-  return {...position(R.legs, from, now), now, from};
-}
 
 /** Subidas largas y bajadas fuertes en los próximos 150 km (del perfil de altura de Ruta › Relieve). */
 function reliefNext(R, i, kmIn) {
@@ -68,18 +48,10 @@ function climateNow(st, m) {
  * solo se pinta si se pide.
  */
 export function tripContext(R = compute(scn())) {
-  const V = S.vehicle, P = saved();
-  if (!R.legs.length) return null;
-  const W = where(R, P), i = W.i, usable = R.cap - (+V.reserve || 0), rate = R.kmTotal ? R.litersTotal / R.kmTotal : 0;
-  // lo gastado, con el consumo de cada tramo recorrido (terreno y relieve), no con el medio del viaje (B-01)
-  const spent = d => litersBetween(R.legs, W.km - d, W.km, rate);
-  const real = fuelNow({fuel: P.fuel, odo: P.fuelOdo}, entriesOf(journal().id).filter(e => e.cat === FUEL_CAT), W.now, spent, R.cap);
-  const plan = Math.max(0, (i ? R.legs[i - 1].fuelEnd : R.fuel0) - litersBetween(R.legs, kmBefore(R.legs, i), W.km, rate));
-  const fuel = real ? real.liters : plan;
-  const due = V.maint?.tasks?.length && V.maint.odo != null ? tripDue(V.maint, R.legs, S.settings.start, R.cal.at(-1)?.to) : [];
-  const T = tripNow(R, i, fuel, usable, checklist(R.legs), due, W.km), L = T.leg;
-  const kmIn = W.km - kmBefore(R.legs, i), toNext = W.auto ? Math.max(0, kmBefore(R.legs, i + 1) - T.km) : L.km;
-  return {R, W, T, L, i, kmIn, toNext, fuel, real, P, engine: hasEngine(V), // en bici no hay litros, autonomía ni gasolineras
+  const C = tripNumbers(R);
+  if (!C) return null;
+  const {L, kmIn, i} = C;
+  return {...C,
     st: stationFor(L.A), at: placeNow(L, kmIn),
     get strips() { return this._s ??= {wind: windStrip(L.A.country), alerts: alertsStrip(), limits: limitsStrip(R, i, kmIn)}; }};
 }
@@ -197,15 +169,6 @@ function alertsStrip() {
   return html`<div class="warn ${cls} small"><b>${dot} ${title}:</b> ${first.text}${rest.length ? html`<details><summary>${t('al.more', {n: rest.length})}</summary><ul class="dense">${rest.map(x => html`<li>${x.text}</li>`)}</ul></details>` : ''} ${src}</div>`;
 }
 
-/** Países de lo que queda de viaje, desde el tramo actual (para los cambios en la seguridad). */
-const aheadCountries = (R, i) => R.legs.slice(i).flatMap(r => [r.A.country, r.B.country]);
-
-/** Puntos por delante según el cuentakilómetros: los del viento (donde estás y cada 50 km) u otros (steps, km). */
-function aheadPoints(steps = WIND_STEPS) {
-  const R = compute(scn()), W = where(R, saved());
-  return R.legs.length ? routeAhead(R.legs, W.i, W.km - kmBefore(R.legs, W.i), steps) : [];
-}
-
 /**
  * Descarga el viento de ahora, los incendios por delante y, en EE. UU. y Canadá, los avisos oficiales; gps: el primer punto es la
  * posición del móvil (pide permiso si hace falta). Devuelve si llegó el viento.
@@ -287,7 +250,7 @@ function odoNote(R, W) {
 }
 
 /** Elegir el tramo a mano (o «Llegué»): desde ahí se cuenta con el cuentakilómetros de ahora; los litros vuelven a la simulación. */
-function place(i) { const P = saved(); P.i = i; P.odo = odoNow()?.odo ?? null; P.fuel = P.fuelOdo = null; return commit(); }
+function place(i) { const P = tripSaved(); P.i = i; P.odo = odoNow()?.odo ?? null; P.fuel = P.fuelOdo = null; return commit(); }
 
 on('change', 'tripLeg', el => place(+el.value));
 /** Por qué no llegó el tiempo: el cupo gratuito agotado (429) no es un fallo y se renueva solo. */
@@ -299,7 +262,7 @@ async function fillReady() {
 }
 on('click', 'readyGet', async el => {
   if (!navigator.onLine) return toast(t('er.wx.needNet'));
-  const sc = scn(), R = compute(sc), W = where(R, saved());
+  const sc = scn(), R = compute(sc), W = whereNow(R, tripSaved());
   el.disabled = true;
   const fails = await getMissing(R, sc, nextStops(R, W.i), txt => { el.textContent = txt; });
   toast(fails.length ? t('ready.fail', {list: list(fails.map(k => t(`ready.step.${k}`)))}) : t('ready.done'));
@@ -307,7 +270,7 @@ on('click', 'readyGet', async el => {
 });
 on('click', 'meteoGet', async () => {
   if (!navigator.onLine) return toast(t('er.wx.needNet'));
-  const R = compute(scn()), W = where(R, saved());
+  const R = compute(scn()), W = whereNow(R, tripSaved());
   toast(await updateMeteo(nextStops(R, W.i)) ? t('er.wx.updated') : wxFail());
   return commit();
 });
@@ -316,14 +279,14 @@ on('click', 'windGet', async () => {
   toast(await getWind(true) ? t('er.wind.updated') : wxFail());
   return commit();
 });
-on('change', 'tripFuel', el => { const P = saved(); P.fuel = numOrNull(el.value); P.fuelOdo = odoNow()?.odo ?? null; return commit(); });
-on('click', 'tripMove', el => place(Math.max(0, where(compute(scn()), saved()).i + +el.dataset.d)));
+on('change', 'tripFuel', el => { const P = tripSaved(); P.fuel = numOrNull(el.value); P.fuelOdo = odoNow()?.odo ?? null; return commit(); });
+on('click', 'tripMove', el => place(Math.max(0, whereNow(compute(scn()), tripSaved()).i + +el.dataset.d)));
 
 on('change', 'retSet', el => { S.ret[el.dataset.k] = el.value.trim(); if (el.dataset.k === 'due') S.ret.sent = null; return commit(); });
 /** Manda el plan (con la posición si hay GPS) y lo marca enviado: desde ahí En ruta cuenta las horas que faltan. */
 on('click', 'retSend', async () => {
   if (!S.ret.due) return toast(t('ret.needDue'));
-  const R = compute(scn()), W = where(R, saved()), L = R.legs[W.i], pos = await here();
+  const R = compute(scn()), W = whereNow(R, tripSaved()), L = R.legs[W.i], pos = await here();
   const r = await shareText(retText(S.ret, {from: L?.A.name, to: L?.B.name, veh: S.vehicle.name, occ: R.occ, pos, cc: L?.A.country, cname}), t('ret.title'));
   if (r === 'cancel') return;
   if (r === 'fail') return toast(t('hoy.report.fail'));

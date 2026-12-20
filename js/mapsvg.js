@@ -1,5 +1,4 @@
 // Mapa esquemático en SVG que funciona sin conexión (fronteras de Natural Earth).
-import {S} from './model.js';
 import {cachedRoute} from './geo.js';
 import {esc} from './util.js';
 import {t} from './i18n.js';

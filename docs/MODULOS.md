@@ -39,6 +39,10 @@ aquí** en su grupo.
 | `js/local.js` | Ajustes de este móvil en localStorage (tema, idioma, borrador, registro de errores, códigos): `localGet`, `localPut`, `localJson`, `localPutJson`; sin almacenamiento no falla. |
 | `js/profiles.js` | Varios perfiles (juegos de datos completos) en el mismo móvil. |
 | `js/sync.js` | Sincronizar un perfil entre móviles por archivo, con fusión a tres bandas (sin DOM). |
+| `js/restore.js` | Sustituir los datos con «Deshacer»: restaurar una copia (`restoreBackup`, `undoRestore`), mandar y recibir una sincronización (`syncOut`, `syncIn`) y el espacio del navegador. |
+| `js/expenses.js` | Apuntar un gasto o ingreso (`addExpense`) con su cambio de moneda (`rateFor`), el día del diario, el mantenimiento y la foto. |
+| `js/apoyo.js` | Códigos de apoyo y Pro firmados y comprobados en el móvil, sin servidor: qué funciones da cada uno, código del móvil, códigos anulados (`data/pro.json`) y modo administrador. |
+| `js/admin.js` | Herramientas del administrador sin servidor: usuarios (GoatCounter), códigos regalados, `data/pro.json` listo para publicar y peticiones de contenido a GitHub. |
 | `js/photos.js` | Fotos de tickets, documentos y días del diario (de 1 a 6 por día), reducidas y guardadas en binario aparte del estado. |
 | `js/book.js` | Libro del viaje (Pro): el diario con sus fotos, mapa del recorrido, km y gasto, en pantalla o en un solo archivo HTML. |
 | `js/netlog.js` | Último acierto y fallo de cada servicio en línea. |
@@ -85,6 +89,7 @@ aquí** en su grupo.
 | `js/formalities.js` | Trámites ordenados de cada frontera. |
 | `js/safety.js` | Seguridad por país (MAEC) y cambios recientes en las fichas oficiales (MAEC, Reino Unido y EE. UU.). |
 | `js/trip.js` | En ruta: dónde estás del viaje y qué viene después. |
+| `js/tripnow.js` | En ruta con lo guardado: tramo elegido (`tripSaved`), cuentakilómetros, dónde vas (`whereNow`), cifras de En ruta (`tripNumbers`) y puntos por delante. |
 | `js/journal.js` | Diario: viajes, días, gastos e ingresos y análisis. |
 | `js/cats.js` | Partidas de gasto e ingreso: de serie y propias. |
 | `js/split.js` | Gastos repartidos entre personas y transferencias para quedar en paz. |
@@ -103,8 +108,6 @@ aquí** en su grupo.
 | `js/retplan.js` | Plan de regreso «Si no vuelvo» (`S.ret`: texto para compartir, estado y horas que faltan) y teléfonos de emergencia de los 25 países con su fuente (`EMERGENCY`, `emergency()`). |
 | `js/pets.js` | Viajar con perro, gato o hurón: normas de la UE, vuelta a la UE con o sin análisis de anticuerpos (Reglamento (UE) 2026/636), CDC para EE. UU.; `petPlan()` para los países de la ruta. |
 | `js/radio.js` | Walkies y emisoras por país: PMR446 sin licencia en la UE y la CEPT (ECC/DEC/(15)05), FRS y GMRS en EE. UU. (FCC); `radioPlan()` para los países de la ruta. |
-| `js/apoyo.js` | Códigos de apoyo y Pro firmados y comprobados en el móvil, sin servidor: qué funciones da cada uno, código del móvil, códigos anulados (`data/pro.json`) y modo administrador. |
-| `js/admin.js` | Herramientas del administrador sin servidor: usuarios (GoatCounter), códigos regalados, `data/pro.json` listo para publicar y peticiones de contenido a GitHub. |
 
 ## Red y mapas
 
@@ -133,6 +136,7 @@ aquí** en su grupo.
 | `js/feedback.js` | «💡 Sugerir o avisar» por correo o en el foro. |
 | `js/changelog.js` | Novedades: lee `CHANGELOG.md`. |
 | `js/stopsui.js` | Paradas de la ruta (Ruta y Mapa): añadir, ordenar, barra de la ruta. |
+| `js/routeinfoui.js` | Ficha de la ruta base en Ruta y en el Cuaderno (`routeSheet`). |
 | `js/maplibs.js` | Carga las librerías del mapa (Leaflet, PMTiles, protomaps-leaflet) solo al abrir Mapa (A-15). |
 | `js/osmnote.js` | Avisar a OpenStreetMap desde la ficha de un sitio (D-13): nota anónima de OSM en el punto del sitio, en cola sin conexión (`S.osmNotes`, no se sincroniza). |
 | `js/sitesui.js` | Filtros, fichas y descarga de los sitios útiles (Mapa y En ruta). |

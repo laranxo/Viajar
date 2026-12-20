@@ -11,7 +11,7 @@ import {on, commit} from '../events.js';
 import {fmt, fdate, list, days} from '../util.js';
 import {stages, stageDays} from '../stages.js';
 import {stageKm, unfit} from '../fitdays.js';
-import {routeSheet} from '../routeinfo.js';
+import {routeSheet} from '../routeinfoui.js';
 import {applyRoute} from '../route.js';
 import {askForum} from '../forum.js';
 import {sitesOnRoute, allSites} from '../sitesui.js';

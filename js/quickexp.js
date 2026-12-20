@@ -8,8 +8,8 @@ import {S, TERRAINS, currencies} from './model.js';
 import {PAY, SLEEP, FUEL_CAT, entriesOf} from './journal.js';
 import {expenseCats, incomeCats, kindOfCat, catName} from './cats.js';
 import {catsLink} from './catsui.js';
-import {addExpense, payerFields, payerOf} from './views/gastos.js';
-import {peopleOf} from './split.js';
+import {addExpense} from './expenses.js';
+import {peopleOf, lastPayer} from './split.js';
 import {compress} from './photos.js';
 import {options, countryOptions, fullOptions, NUM_INPUT} from './components.js';
 import {on, commit} from './events.js';
@@ -98,3 +98,12 @@ on('submit', 'quick', async (form, e) => {
   toast((kind === 'ingreso' ? t('hoy.addedInc', v) : t('hoy.addedExp', v)) + ($('#q_dodo') && (odo || sleep) ? ' ' + t('exp.toDiary') : ''));
   return commit();
 });
+
+/** «Pagó» y «Para» del formulario (pre: e en Gastos, q en Hoy), solo si el diario tiene dos personas o más. */
+export function payerFields(pre, people, entries) {
+  if (people.length < 2) return '';
+  return html`<div><label for="${pre}_by">${t('split.by')}</label><select id="${pre}_by">${options(people.map(p => [p, p]), lastPayer(entries, people))}</select></div>
+    <div><label for="${pre}_for">${t('split.for')}</label><select id="${pre}_for">${options([['', t('split.all')], ...people.map(p => [p, t('split.only', {name: p})])])}</select></div>`;
+}
+/** Pagador y destinatario leídos del formulario. */
+export const payerOf = pre => ({by: $(`#${pre}_by`)?.value || null, forWhom: $(`#${pre}_for`)?.value || null});
