@@ -172,7 +172,7 @@ const H = {
   "js/views/datos.js": "23f2ae304032",
   "js/views/ajustes.js": "7448aadeb294",
   "js/datosui.js": "5477501f99b0",
-  "js/netui.js": "53277c7c22d5",
+  "js/netui.js": "9fbe60cc1ea5",
   "js/views/foro.js": "db0549510389",
   "js/forum.js": "3992a3a78c2e",
   "js/valid.js": "7dc82e3d2353",
