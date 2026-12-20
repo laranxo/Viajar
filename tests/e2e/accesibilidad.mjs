@@ -20,7 +20,7 @@ async function axeRun(page) {
   const v = await page.evaluate(async tags => (await axe.run(document, {runOnly: {type: 'tag', values: tags}, resultTypes: ['violations']})).violations
     .map(x => ({...x, nodes: x.nodes.filter(n => !(x.id === 'target-size' && n.target.join(' ').includes('leaflet-marker-icon')))}))
     .filter(x => x.nodes.length)
-    .map(x => `${x.id} (${x.nodes.length}): ${x.nodes.slice(0, 3).map(n => `${n.target.join(' ')} → ${(n.any[0] || n.all[0] || n.none[0])?.message || ''}`).join(' | ')}`), TAGS);
+    .map(x => `${x.id} (${x.nodes.length}): ${x.nodes.slice(0, 3).map(n => `${n.target.join(' ')} ${n.html.slice(0, 120)} → ${(n.any[0] || n.all[0] || n.none[0])?.message || ''}`).join(' | ')}`), TAGS);
   return v.join('\n');
 }
 
