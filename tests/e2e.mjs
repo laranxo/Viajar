@@ -504,6 +504,43 @@ try {
     } finally { await ctx.close(); }
   });
 
+  await ok('seguir una pista GPX en Navegar: km que quedan, siguiente punto, aviso al acercarte, fuera de pista y al revés', async () => {
+    await go('mapa');
+    // GPS de pega que da la lectura cuando la prueba quiere (window.__fixAt)
+    await page.evaluate(() => { Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+      watchPosition: ok => { window.__fixAt = (lat, lon, heading) => ok({timestamp: Date.now(), coords: {latitude: lat, longitude: lon, speed: 15, heading, altitude: 600, accuracy: 5}}); return 5; },
+      clearWatch: () => {}, getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+    const gpx = '<?xml version="1.0"?><gpx version="1.1"><wpt lat="40.0005" lon="-3.9"><name>Mitad</name></wpt><trk><trkseg>' + // i18n: no
+      Array.from({length: 21}, (_, i) => `<trkpt lat="40" lon="${(-4 + i * 0.01).toFixed(2)}"/>`).join('') + '</trkseg></trk></gpx>';
+    await page.setInputFiles('#gpxIn', {name: 'seguir.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(gpx)});
+    await page.waitForSelector('.tracks .trk');
+    const n = await page.evaluate(async () => (await import('./js/model.js')).S.layers.at(-1).lines[0].length);
+    assert.equal(n, 2, 'la recta se guarda con sus dos extremos');
+    await page.click('.tracks .trk:last-child [data-act=layerFollow]');
+    await page.waitForSelector('.tracks .trk:last-child [data-act=layerFollow][aria-pressed=true]');
+    await page.click('.mapmodes [data-act=driveOn]');
+    await page.waitForSelector('.navi #drv-trk');
+    await page.waitForFunction(() => window.__fixAt);
+    const trk = () => page.textContent('#drv-trk');
+    await page.evaluate(() => window.__fixAt(40, -3.95, 90));
+    await page.waitForFunction(() => /Quedan en la pista/.test(document.getElementById('drv-trk').textContent) && /13 km/.test(document.getElementById('drv-trk').textContent));
+    assert.match(await trk(), /Mitad.*4,3 km/s);
+    await page.evaluate(() => window.__fixAt(40, -3.905, 90)); // a 400 m del punto: avisa
+    await page.waitForFunction(() => /Mitad a 0,4 km/.test(document.querySelector('#toast')?.textContent || ''));
+    await page.evaluate(() => window.__fixAt(40.004, -3.9, 90)); // 450 m al norte: fuera de pista
+    await page.waitForFunction(() => /Fuera de la pista: a 4\d\d m/.test(document.getElementById('drv-trk').textContent));
+    await page.evaluate(() => window.__fixAt(40, -3.88, 270)); // de vuelta en la pista, pero hacia el oeste
+    await page.waitForFunction(() => /al revés/.test(document.getElementById('drv-trk').textContent) && !/Fuera/.test(document.getElementById('drv-trk').textContent));
+    await page.click('[data-act=driveOff]'); await page.waitForSelector('.navi', {state: 'detached'});
+    await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.layers.pop(); await M.save(); delete window.__fixAt; });
+    // en Ajustes › Modo conducción: a cuántos metros avisa (lo de fuera de los límites se ajusta al borde) y el pitido
+    await go('ajustes'); await page.fill('[data-ch=folSet][data-k=folOff]', '5000'); await page.dispatchEvent('[data-ch=folSet][data-k=folOff]', 'change');
+    await page.uncheck('[data-ch=folSound]');
+    const set = await page.evaluate(async () => { const s = (await import('./js/model.js')).S.settings; return [s.folOff, s.folSound]; });
+    assert.deepEqual(set, [2000, false]);
+    await page.evaluate(async () => { const M = await import('./js/model.js'); delete M.S.settings.folOff; delete M.S.settings.folSound; await M.save(); });
+  });
+
   await ok('modo conducción a medida: en Ajustes se eligen los datos y su orden; ⚙ lleva allí; el GPS pinta la velocidad', async () => {
     await go('enruta');
     // GPS de pega: una lectura a 72 km/h rumbo este a 650 m
@@ -520,7 +557,7 @@ try {
     // quita la velocidad, enciende «Enviar mi posición» y sube emergencias al principio
     await page.uncheck('[data-ch=driveItem][data-id=speed]');
     await page.check('[data-ch=driveItem][data-id=share]');
-    for (let k = 8; k > 0; k--) { // repinta tras cada clic: se espera a que suba antes del siguiente
+    for (let k = 9; k > 0; k--) { // repinta tras cada clic: se espera a que suba antes del siguiente
       await page.click('[data-act=driveMove][data-id=sos][data-d="-1"]');
       await page.waitForFunction(n => [...document.querySelectorAll('.drive-set li')].findIndex(li => li.querySelector('[data-id=sos]')) === n, k - 1);
     }

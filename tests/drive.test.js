@@ -16,7 +16,7 @@ setBaseDB(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))))
 
 test('datos del modo conducción: de serie los recomendados; lo guardado se limpia y los nuevos se añaden al final', () => {
   const def = driveItems(null);
-  assert.deepEqual(def.filter(x => x.on).map(x => x.id), ['next', 'light', 'fuel', 'border', 'climb', 'speed', 'limits', 'alerts', 'sos']);
+  assert.deepEqual(def.filter(x => x.on).map(x => x.id), ['next', 'track', 'light', 'fuel', 'border', 'climb', 'speed', 'limits', 'alerts', 'sos']);
   assert.deepEqual(def.filter(x => !x.on).map(x => x.id), ['sleep', 'water', 'time', 'share']);
   for (const id of Object.keys(DRIVE_ITEMS)) assert.ok(has(`drv.item.${id}`), `nombre de ${id}`);
   const saved = [{id: 'sos', on: true}, {id: 'nada', on: true}, {id: 'next', on: false}, {id: 'sos', on: false}, null, 'x'];
@@ -28,8 +28,8 @@ test('datos del modo conducción: de serie los recomendados; lo guardado se limp
 });
 
 test('subir y bajar un dato: no se sale de la lista ni cambia la de entrada', () => {
-  const L = driveItems(null), up = moveItem(L, 'light', -1);
-  assert.deepEqual(up.slice(0, 2).map(x => x.id), ['light', 'next']);
+  const L = driveItems(null), up = moveItem(L, 'track', -1);
+  assert.deepEqual(up.slice(0, 2).map(x => x.id), ['track', 'next']);
   assert.equal(L[0].id, 'next', 'la de entrada no cambia');
   assert.deepEqual(moveItem(L, 'next', -1).map(x => x.id), L.map(x => x.id), 'el primero no sube');
   assert.deepEqual(moveItem(L, 'share', 1).map(x => x.id), L.map(x => x.id), 'el último no baja');

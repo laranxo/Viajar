@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.234.0 · 2026-12-20
+- 🧭 Seguir una pista GPX en Navegar: en Mapa › Mapas y pistas, «🧭 Seguir» elige la pista; verás los km que quedan y el siguiente punto, también sin ruta planificada. (PR 165)
+- 🔔 Avisos al seguir la pista, con mensaje, vibración y pitido: al salirte (de serie a 100 m), al ir al revés, al acercarte a sus puntos y a las gasolineras junto a ella (de serie a 1 km) y al llegar al final. Se ajustan en Ajustes › Modo conducción. (PR 165)
+- Las pistas importadas guardan más detalle en las curvas (y menos en las rectas), para avisar con precisión. Las importadas antes avisan con más margen: vuelve a importarlas para afinar. (PR 165)
+
 ## 2.233.0 · 2026-12-20
 - 🧭 Navegar va más fluido y gasta menos batería: el mapa ya no se vuelve a crear con cada aviso o tramo nuevo, y parado no se repinta con cada lectura del GPS. (PR 164)
 - Las pistas importadas nuevas llevan colores distintos de los de la ruta, para no confundirlas. (PR 164)
