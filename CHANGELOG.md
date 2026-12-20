@@ -9,9 +9,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.261.0 · 2026-12-20
-- 📢 Avisos del grupo: marca en un punto lo que veas (gasolinera sin combustible, cola, solo efectivo, límite de litros, cerrado, carretera cortada, frontera lenta, peligro, agua, buen sitio para dormir u otra cosa) y mándalo a tu grupo por WhatsApp, SMS o correo, sin servidor ni cuentas. Caducan solos.
-- Al abrir el enlace del mensaje (o pegarlo en Mapa › Sitios), los avisos salen en el mapa, en la ficha de la gasolinera o el sitio y en Navegar, que avisa al acercarte a 2 km.
-- 🔊 Avisos por voz en Navegar (apagados de serie): dice los avisos de la pista y del grupo, la llegada a la parada, la última gasolinera antes de la reserva, la frontera y si no llegas con luz. Usa la voz del móvil, gratis y sin conexión.
+- 📢 Avisos del grupo: marca en un punto lo que veas (gasolinera sin combustible, cola, solo efectivo, límite de litros, cerrado, carretera cortada, frontera lenta, peligro, agua, buen sitio para dormir u otra cosa) y mándalo a tu grupo por WhatsApp, SMS o correo, sin servidor ni cuentas. Caducan solos. (PR 191)
+- Al abrir el enlace del mensaje (o pegarlo en Mapa › Sitios), los avisos salen en el mapa, en la ficha de la gasolinera o el sitio y en Navegar, que avisa al acercarte a 2 km. (PR 191)
+- 🔊 Avisos por voz en Navegar (apagados de serie): dice los avisos de la pista y del grupo, la llegada a la parada, la última gasolinera antes de la reserva, la frontera y si no llegas con luz. Usa la voz del móvil, gratis y sin conexión. (PR 191)
 
 ## 2.260.0 · 2026-12-20
 - Por dentro: el Mapa se reparte en piezas más pequeñas («Mapas y pistas» y los fondos y capas, aparte). No cambia nada de lo que ves. (PR 186)
