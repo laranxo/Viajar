@@ -789,6 +789,8 @@ try {
   await ok('Panel según el momento: siguientes pasos que llevan a su sitio, De viaje con el día de hoy y vuelta a automático', async () => {
     await go('panel');
     const card = page.locator('.phase-card');
+    // con lo apuntado en pruebas anteriores la app puede verte ya de viaje: se elige «Preparando» a mano
+    if (!/Siguientes pasos/.test(await card.textContent())) { await page.click('[data-act=phaseSet][data-p=antes]'); await page.waitForTimeout(200); }
     assert.match(await card.textContent(), /Siguientes pasos \(\d de 6 hechos\)/);
     assert.doesNotMatch(await card.textContent(), /Apunta cuándo caducan tus papeles/, 'la caducidad puesta en Papeles cuenta como hecha y sale de la lista');
     await page.click('[data-act=stepGo][data-id=copia]');
@@ -800,10 +802,12 @@ try {
     await page.waitForTimeout(200);
     assert.match(await card.textContent(), /Hoy · día/);
     assert.equal(await page.locator('.phase-card a[href="#hoy"]').count(), 1, 'Apuntar gasto a mano');
-    await page.click('.phase button:has-text("Automático")');
-    await page.waitForTimeout(200);
+    const auto = await page.evaluate(async () => { const P = await import('./js/views/panel.js'), M = await import('./js/model.js'), C = await import('./js/calc.js');
+      return P.phaseOf(C.compute(M.scn()), M.journal()).auto; });
+    if (auto !== 'viaje') { await page.click('.phase button:has-text("Automático")'); await page.waitForTimeout(200); }
+    else await page.click('[data-act=phaseSet][data-p=viaje]'); // ya era el que elige la app: vuelve a automático
     assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.phase), null);
-    assert.match(await card.textContent(), /Siguientes pasos/);
+    assert.equal(await page.locator('.phase button:has-text("Automático")').count(), 0);
   });
 
   await ok('ajustes: conexiones, copias, clave ORS y valores por defecto en una sola pantalla', async () => {
