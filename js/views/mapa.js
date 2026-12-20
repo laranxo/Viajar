@@ -30,7 +30,7 @@ import {eur} from '../money.js';
 import {loadPrices, pricesAlong, PRICE_SRC} from '../pumpprices.js';
 import {loadMapLibs} from '../maplibs.js';
 import {driving, stopDrive, startGps, fix} from '../drive.js';
-import {driveView, driveEmpty, driveMap, paintGps, fresh, heading} from '../driveui.js';
+import {driveView, driveEmpty, driveTop, driveMap, paintGps, fresh, heading} from '../driveui.js';
 import {tripContext, refreshAhead} from './enruta.js';
 
 // Fondos y capas van por identificador (es lo que se guarda en Ajustes); su nombre, en locales/: map.base.* y map.layer.*.
@@ -88,8 +88,8 @@ function fullView() {
 
 /** Navegar: el modo conducción (lo que eliges en Ajustes) con el mapa encima (a la izquierda en horizontal), o solo los datos. */
 function navView() {
-  const C = tripContext(), drive = C ? driveView(C) : driveEmpty();
-  return driveMap() ? html`<div class="navi"><div class="navmap"><div id="lmap"></div></div>${drive}</div>` : drive;
+  const C = tripContext(), m = driveMap(), drive = C ? driveView(C, !m) : driveEmpty(!m);
+  return m ? html`<div class="navi"><div class="navmap"><div id="lmap"></div>${driveTop(true)}</div>${drive}</div>` : drive;
 }
 
 /** Pinta el Mapa: Navegar, el mapa a pantalla completa o la página (buscador, mapa, sitios, paradas, mapas sin conexión y GPX); el mapa se crea en after(). */
@@ -261,6 +261,7 @@ export async function after() {
   // en la página, un dedo la desplaza y dos mueven el mapa; a pantalla completa y en Navegar no hay página: un dedo basta
   const alone = full || nav;
   map = L.map(el, {preferCanvas: true, ...alone ? {} : twoFingerOptions()});
+  if (nav) map.attributionControl.setPrefix(false); // en Navegar, solo los créditos de los datos (la licencia de OpenStreetMap los pide; los de Leaflet no)
   if (!alone) twoFingerHint(map);
   // sombreado de relieve encima del fondo y debajo de las capas, multiplicando: el blanco del llano no tapa nada
   Object.assign(map.createPane(RELIEF_LAYER).style, {zIndex: 250, mixBlendMode: 'multiply', pointerEvents: 'none'});
