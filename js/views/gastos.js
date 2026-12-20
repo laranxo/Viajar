@@ -44,7 +44,7 @@ export function view() {
     ${M.left != null ? kpi(eur(M.left), t('exp.k.left')) : ''}
     ${hq('gastos.cifras', true)}
   </div>
-  ${g.days ? forecastLine(g) : ''}
+  ${g.ready ? forecastLine(g) : ''}
   <form id="exf" class="card" data-sub="expense">${hq('gastos.apuntar', true)}<div class="row">
     <div><label for="e_date">${t('hoy.date')}</label><input type="date" id="e_date" value="${today()}" required></div>
     <div><label for="e_cat">${t('hoy.th.cat')}</label><select id="e_cat"><optgroup label="${t('kind.gasto')}">${options(Object.entries(expenseCats(st, {pick: true})))}</optgroup><optgroup label="${t('kind.ingreso')}">${options(Object.entries(incomeCats(st, {pick: true})))}</optgroup></select></div>

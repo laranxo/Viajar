@@ -32,10 +32,10 @@ const H = {
   "js/i18n.js": "825162f1ed59",
   "js/dbtext.js": "ef8b99194757",
   "js/brands.js": "1384dc4b5360",
-  "locales/es.json": "7d630a468b1c",
-  "locales/en.json": "4ec1ac0640fa",
+  "locales/es.json": "8d46645eca4e",
+  "locales/en.json": "064a211713e0",
   "locales/fr.json": "409dc4ae6f4b",
-  "locales/de.json": "f88ca7ddf1d5",
+  "locales/de.json": "aa2f82ce1926",
   "locales/it.json": "ea653b5220aa",
   "js/money.js": "bb9bc197a969",
   "js/fxcalc.js": "0e1aec265de5",
@@ -54,7 +54,7 @@ const H = {
   "js/views/enruta.js": "e573e51bc20a",
   "js/consumo.js": "765b740f91ad",
   "js/newcountry.js": "0a712d9ef130",
-  "js/journal.js": "adcc3b159fcd",
+  "js/journal.js": "47368813556c",
   "js/cats.js": "b7feca679bcb",
   "js/catsui.js": "830b89a6309a",
   "js/track.js": "5152f11fd807",
@@ -120,7 +120,7 @@ const H = {
   "js/views/presupuesto.js": "45a068dd5f4c",
   "js/views/calendario.js": "69e764d98595",
   "js/views/escenarios.js": "89db34917649",
-  "js/views/gastos.js": "4687ee905b7a",
+  "js/views/gastos.js": "77a9ef8b0952",
   "js/views/paises.js": "eab95c83c40b",
   "js/views/vehiculo.js": "c610c4e6d158",
   "js/vehicles.js": "62aea26de0bd",
@@ -159,7 +159,7 @@ const H = {
   "js/valid.js": "7dc82e3d2353",
   "js/relief.js": "b4968d16cb71",
   "js/changelog.js": "c9b7b932928e",
-  "CHANGELOG.md": "8ef7f3c70e2b"
+  "CHANGELOG.md": "8e6146c4c0a2"
 };
 const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v';
 // Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día
