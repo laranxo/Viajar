@@ -15,6 +15,7 @@ aquí** en su grupo.
 | `js/main.js` | Arranque, `draw()` (pinta la pantalla del `#hash`), delegación de eventos y aviso de versión nueva. |
 | `js/events.js` | Registro de manejadores `on()` para `data-act`, `data-ch`, `data-in` y `data-sub`; `commit()`, `commitData()` y `setNum()`. |
 | `js/nav.js` | Menú: 5 secciones fijas abajo (`SECTIONS`), pantallas de la sección arriba y botones de la cabecera (`HEADER`); la cabecera se esconde al bajar. |
+| `js/onboard.js` | Primer uso en 3 pasos en el Panel: aviso corto, vehículo (tipo y medidas) y ruta base; al final ofrece el tutorial. |
 | `js/menu.js` | Menú a medida: perfiles de uso y pantallas o bloques ocultos (Ajustes › Menú). |
 | `js/fold.js` | Bloques plegables por su título, recordados en `S.settings.folds`; «Plegar o desplegar todo». |
 | `js/maxi.js` | ⛶ para ampliar a pantalla completa las tablas, el mapa del Panel y los gráficos (Esc o ✕ cierra). |

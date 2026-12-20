@@ -103,13 +103,16 @@ try {
     assert.deepEqual(errors, []);
   });
 
-  await ok('aviso sobre los datos: una vez en el Panel hasta «Entendido», resumido en Fuentes y entero en Acerca de', async () => {
+  await ok('primer uso en 3 pasos: aviso corto en el Panel, luego con qué viajas; aviso resumido en Fuentes y entero en Acerca de', async () => {
     await go('panel');
-    assert.match(await page.textContent('main'), /no se hacen responsables/);
-    await page.click('[data-act=noticeOk]'); await page.waitForTimeout(300);
-    assert.equal(await page.$('[data-act=noticeOk]'), null);
+    assert.match(await page.textContent('main .ob'), /Paso|orientativo[\s\S]*no descarga nada sola/);
+    assert.equal(await page.$('[data-act=privacyOk]'), null, 'un solo aviso a la vez');
+    await page.click('[data-act=obNotice]'); await page.waitForTimeout(300);
+    assert.equal(await page.$('[data-act=obNotice]'), null);
     await go('panel');
-    assert.equal(await page.$('[data-act=noticeOk]'), null, 'no vuelve a salir');
+    assert.equal(await page.$('[data-act=obNotice]'), null, 'no vuelve a salir');
+    assert.match(await page.textContent('main .ob'), /¿Con qué viajas\?[\s\S]*Usar el de ejemplo/);
+    assert.ok(await page.locator('main .ob [data-act=obVeh]').count() >= 6);
     await go('datos');
     assert.match(await page.textContent('main'), /orientativos y sin garantía/);
     await page.click('[data-act=goNotice]'); await page.waitForTimeout(500);
