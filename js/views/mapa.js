@@ -29,7 +29,7 @@ import {SITE_CATS} from '../sites.js';
 import {imperial, localizeDom} from '../units.js';
 import {fuelName} from '../vehicles.js';
 import {sitesOnRoute, siteFilters, siteRow, sitesStatus, sitePopup, mapSites, favList, isFav} from '../sitesui.js';
-import {$, esc, fmt, fdate, toast, geoUrl} from '../util.js';
+import {$, esc, fmt, fdate, toast, geoUrl, sure} from '../util.js';
 import {eur} from '../money.js';
 import {loadPrices, pricesAlong, PRICE_SRC} from '../pumpprices.js';
 import {loadMapLibs} from '../maplibs.js';
@@ -255,7 +255,7 @@ export async function after() {
   const alone = full || nav, anim = P.anim;
   L.Polyline.mergeOptions({smoothFactor: P.smooth}); // cuánto se simplifican las líneas al pintarlas, según la potencia
   map = L.map(el, {preferCanvas: true, zoomAnimation: anim, fadeAnimation: anim, markerZoomAnimation: anim, ...alone ? {} : twoFingerOptions()});
-  if (nav) map.attributionControl.setPrefix(false); // en Navegar, solo los créditos de los datos (la licencia de OpenStreetMap los pide; los de Leaflet no)
+  map.attributionControl.setPrefix(false); // solo los créditos de los datos, como en Navegar (OpenStreetMap los pide; Leaflet no)
   if (!alone) twoFingerHint(map);
   // sombreado de relieve encima del fondo y debajo de las capas, multiplicando: el blanco del llano no tapa nada
   Object.assign(map.createPane(RELIEF_LAYER).style, {zIndex: 250, mixBlendMode: 'multiply', pointerEvents: 'none'});
@@ -409,5 +409,5 @@ on('click', 'moveStart', el => { moving = el.closest('[data-all]').dataset.all.s
 on('click', 'moveCancel', () => { moving = null; render(); });
 on('click', 'moveHere', () => { const i = moving, c = map.getCenter(); moving = null; return movePoint(i, c.lat, c.lng); });
 on('click', 'markDel', async el => { // el punto por su hora (no solo su posición en la lista, que cambia al quitar otro)
-  const ly = S.layers[+el.dataset.i], k = ly?.pts.findIndex(p => p.at === +el.dataset.at) ?? -1, p = ly?.pts[k]; if (!p) return;
+  const ly = S.layers[+el.dataset.i], k = ly?.pts.findIndex(p => p.at === +el.dataset.at) ?? -1, p = ly?.pts[k]; if (!p || !sure(p.name)) return;
   ly.pts.splice(k, 1); await dropPhotos(markMedia([{pts: [p]}])); map?.closePopup(); drawMe = null; return commit(); }); // el mapa se rehace sin él

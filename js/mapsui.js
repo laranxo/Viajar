@@ -17,7 +17,7 @@ import {on, commit, render} from './events.js';
 import {layerStops} from './stopsui.js';
 import {mapIndex, mapIndexes, mapsState, downloadMap, removeMap, routeMapsTodo} from './basemap.js';
 import {zoneIndex, savedZones, saveZone, removeZone, routeZones} from './offline.js';
-import {$, fmt, fdate, list, toast, download, shortName, slug} from './util.js';
+import {$, fmt, fdate, list, toast, download, shortName, slug, sure} from './util.js';
 import {OWN_BASE, RELIEF_LAYER, baseName, layerName, COLORS} from './mapdefs.js';
 
 /** Mapas sin conexión (detallado y ligero) y pistas (GPX y KML): en la página, debajo del mapa, y en la pestaña «Mapas y pistas». */
@@ -120,7 +120,8 @@ on('change', 'gpxImport', async el => {
   toast(t('map.gpx.done', {pts: pts.length, lines: lines.length}));
   return commit();
 });
-on('click', 'layerDel', async el => { const [ly] = S.layers.splice(+el.dataset.i, 1); if (!ly) return; await dropPhotos(markMedia([ly])); return commit(); });
+on('click', 'layerDel', async el => { if (!S.layers[+el.dataset.i] || !sure(S.layers[+el.dataset.i].name)) return;
+  const [ly] = S.layers.splice(+el.dataset.i, 1); await dropPhotos(markMedia([ly])); return commit(); });
 on('click', 'layerGpx', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return;
   download(`${slug(ly.name) || 'pista'}.gpx`, toGpx(ly.name, ly.lines, ly.pts.map(p => ({lat: p.lat, lon: p.lon, name: p.name || ly.name}))), 'application/gpx+xml'); });
 on('click', 'layerHide', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return; ly.hide = !ly.hide; return commit(); });
@@ -135,7 +136,7 @@ on('click', 'layerStops', el => { const ly = S.layers[+el.dataset.i]; return ly 
 
 const zoneByCode = async c => (await zoneIndex()).find(z => z.zone === c);
 on('click', 'zoneSave', async el => { const z = await zoneByCode(el.dataset.z); try { await saveZone(z); toast(t('map.zone.saved', {name: z.name})); } catch { toast(t('map.zone.fail')); } render(); });
-on('click', 'zoneDel', async el => { await removeZone(await zoneByCode(el.dataset.z)); render(); });
+on('click', 'zoneDel', async el => { if (!sure()) return; await removeZone(await zoneByCode(el.dataset.z)); render(); });
 on('click', 'zonesRoute', async () => {
   const zs = routeZones(await zoneIndex(), compute(scn()).crossed).filter(z => !savedZones().includes(z.zone));
   try { for (const z of zs) await saveZone(z); toast(zs.length ? t('map.zone.savedAll', {list: list(zs.map(z => z.name))}) : t('map.zone.already')); } catch { toast(t('map.zone.fail')); }
@@ -172,4 +173,4 @@ on('click', 'mapGet', async el => {
   } catch (e) { toast(t('map.own.fail', {msg: e.message})); }
   render();
 });
-on('click', 'mapDel', async el => { const {c, set} = el.dataset, info = await mapInfo(c, set); if (info) await removeMap(info, set); render(); });
+on('click', 'mapDel', async el => { const {c, set} = el.dataset, info = await mapInfo(c, set); if (info && sure(info.name)) await removeMap(info, set); render(); });
