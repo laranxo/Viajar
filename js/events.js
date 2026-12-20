@@ -21,8 +21,8 @@ let renderFn = () => {};
 export const setRenderer = fn => { renderFn = fn; };
 /** Repinta la pantalla actual sin guardar. */
 export const render = () => renderFn();
-/** Guarda el estado y repinta. Antes cuadra los escenarios de ruta base sin tocar (js/fitdays.js). */
-export async function commit() { fitAll(); await save(); render(); }
+/** Guarda el estado y repinta; devuelve false si no se pudo guardar. Antes cuadra los escenarios de ruta base sin tocar (js/fitdays.js). */
+export async function commit() { fitAll(); const ok = await save(); render(); return ok; }
 /** Igual, pero tras cambiar datos de la base (ferris, fronteras, lugares, datos añadidos). */
 export async function commitData() { applyUserEdits(); fitAll(); await save(); render(); }
 

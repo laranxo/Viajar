@@ -16,14 +16,12 @@ const sym = c => c === 'EUR' ? '€' : c;
 /** Cantidad con su moneda: «1.234 €», «15,20 MAD». */
 export const cash = (n, cur, d = 0) => n == null || isNaN(n) ? '—' : `${fmt(n, d)} ${sym(cur)}`;
 
-/** Cambio (unidades por 1 €) de una moneda; el paralelo del país solo vale para la moneda de ese país. */
-const rate = (cur, country) => fxRate(cur, country && ccur(country) === cur ? country : null);
 
 /** Convierte de una moneda a otra pasando por el euro. null si falta algún cambio. */
 export function convert(n, from, to, country) {
   if (n == null || isNaN(n)) return null;
   if (from === to) return +n;
-  const a = rate(from, country), b = rate(to, country);
+  const a = fxRate(from, country), b = fxRate(to, country);
   return a && b ? n / a * b : null;
 }
 
@@ -62,7 +60,7 @@ const countryOf = cur => Object.keys(DB?.countries || {}).find(k => DB.countries
 /** De dónde sale el cambio de una moneda: «1 € = 10,95 MAD · ExchangeRate-API, 2026-12-13», o null si no hay. */
 export function rateSource(cur, country) {
   if (cur === 'EUR') return null;
-  const c = country && ccur(country) === cur ? country : countryOf(cur), r = rate(cur, c);
+  const c = country && ccur(country) === cur ? country : countryOf(cur), r = fxRate(cur, c);
   if (!r) return null;
   const head = `1 € = ${fmt(r, r < 10 ? 4 : 2)} ${cur}`;
   if (S.settings.fxMode === 'paralelo' && c && datum(c + '.economia.fx_paralelo')?.value === r) return `${head} · ${t('fx.src.parallel')}`;

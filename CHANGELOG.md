@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.256.0 · 2026-12-20
+- Arreglado: con el cambio «paralelo», lo que se paga en otra moneda (por ejemplo, un visado de Libia en dólares) ya no se calcula al cambio paralelo de la moneda del país; el de Libia salía a unos 7 € en vez de unos 58 €. (PR 184)
+- Arreglado: si al «Deshacer» una restauración no se puede guardar, la copia de antes ya no se borra y el botón sigue ahí para volver a intentarlo. (PR 184)
+
 ## 2.255.0 · 2026-12-20
 - 📱 En el móvil cabe más en cada pantalla: la cabecera va en una sola fila (la marca, corta, «XO», al lado del escenario), los títulos son más pequeños y los resúmenes de cifras van en una tira más baja. (PR 180)
 - Al apuntar un gasto, importe, moneda y 🧮 van en la misma fila, y las partidas en botones de 4 en 4 (3 en pantallas muy estrechas): se ven todas sin bajar. (PR 180)
