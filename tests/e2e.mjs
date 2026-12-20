@@ -103,13 +103,16 @@ try {
     assert.deepEqual(errors, []);
   });
 
-  await ok('aviso sobre los datos: una vez en el Panel hasta «Entendido», resumido en Fuentes y entero en Acerca de', async () => {
+  await ok('primer uso en 3 pasos: aviso corto en el Panel, luego con qué viajas; aviso resumido en Fuentes y entero en Acerca de', async () => {
     await go('panel');
-    assert.match(await page.textContent('main'), /no se hacen responsables/);
-    await page.click('[data-act=noticeOk]'); await page.waitForTimeout(300);
-    assert.equal(await page.$('[data-act=noticeOk]'), null);
+    assert.match(await page.textContent('main .ob'), /Paso|orientativo[\s\S]*no descarga nada sola/);
+    assert.equal(await page.$('[data-act=privacyOk]'), null, 'un solo aviso a la vez');
+    await page.click('[data-act=obNotice]'); await page.waitForTimeout(300);
+    assert.equal(await page.$('[data-act=obNotice]'), null);
     await go('panel');
-    assert.equal(await page.$('[data-act=noticeOk]'), null, 'no vuelve a salir');
+    assert.equal(await page.$('[data-act=obNotice]'), null, 'no vuelve a salir');
+    assert.match(await page.textContent('main .ob'), /¿Con qué viajas\?[\s\S]*Usar el de ejemplo/);
+    assert.ok(await page.locator('main .ob [data-act=obVeh]').count() >= 6);
     await go('datos');
     assert.match(await page.textContent('main'), /orientativos y sin garantía/);
     await page.click('[data-act=goNotice]'); await page.waitForTimeout(500);
@@ -824,6 +827,17 @@ try {
     assert.equal(await page.evaluate(async () => (await import('./js/model.js')).journal().trace), undefined);
   });
 
+  await ok('clima en tus fechas: una fila corta por estación que cabe en el móvil y se abre con el detalle', async () => {
+    await go('calendario');
+    const first = page.locator('details.clim').first();
+    assert.ok(await page.locator('details.clim').count() > 1);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
+    assert.equal(await first.evaluate(d => d.open), false);
+    await first.locator('summary').click();
+    assert.ok(await first.locator('dl.clim-d').isVisible());
+    assert.match(await first.locator('dl.clim-d').textContent(), /Viento[\s\S]*Fuente/);
+  });
+
   await ok('recordatorios en el calendario del móvil: archivo .ics con caducidades y plan de regreso, con alarmas (D-10)', async () => {
     await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.docs = [{id: 'e2e', name: 'Pasaporte', who: '', expires: '2099-06-30', margin: 0, photo: false}]; S.ret = {due: '2099-01-12T18:30'}; }); // i18n: no
     await go('panel'); await go('calendario');
@@ -856,7 +870,7 @@ try {
     assert.match(await card.textContent(), /Siguientes pasos \(\d de 6 hechos\)/);
     assert.doesNotMatch(await card.textContent(), /Apunta cuándo caducan tus papeles/, 'la caducidad puesta en Papeles cuenta como hecha y sale de la lista');
     // «sin conexión» siempre está (no se marca); la copia puede estar ya hecha por pruebas anteriores
-    await page.click('[data-act=stepGo][data-id=ready]');
+    await page.click('[data-act=goTo][data-id=ready]');
     await page.waitForFunction(() => location.hash === '#enruta');
     await page.waitForTimeout(300);
     assert.ok(await page.evaluate(() => { const r = document.getElementById('ready').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }), 'baja hasta «¿Listo para desconectar?»');
@@ -1149,7 +1163,7 @@ try {
     await page.evaluate(async () => { const {S} = await import('./js/model.js'); const m = S.vehicle.maint; m.odo = 120000; m.log = []; if (!m.tasks.length) m.tasks.push({id: 'e2e', name: 'Aceite', every: 10000, lastKm: null, lastDate: ''}); }); // i18n: no
     await go('panel'); await go('mantenimiento');
     assert.match(await page.textContent('main'), /Aún no hay nada/); // i18n: no
-    for (let k = 0; k < 2; k++) { await page.$eval('details.task', d => { d.open = true; }); await page.click('details.task [data-act=mDone]'); await page.waitForTimeout(300); }
+    for (let k = 0; k < 2; k++) { await page.$eval('details.task', d => { for (let p = d; p; p = p.parentElement.closest('details')) p.open = true; }); await page.click('details.task [data-act=mDone]'); await page.waitForTimeout(300); }
     const log = () => page.evaluate(async () => (await import('./js/model.js')).S.vehicle.maint.log);
     assert.equal((await log()).filter(x => x.kind === 'revision').length, 2, 'dos «Hecho hoy», dos apuntes'); // i18n: no
     const nExp = await page.evaluate(async () => (await import('./js/model.js')).S.expenses.length);
@@ -1362,7 +1376,12 @@ try {
       const rest = names[0] === 'General' ? names.slice(1) : names;
       assert.deepEqual(rest, [...rest].sort(new Intl.Collator('es').compare), `${id}: países por orden alfabético`);
       assert.equal(await page.$$eval(`main summary[data-k^="${id}."]`, s => s.filter(x => x.parentElement.open).length), 0, 'empiezan plegados');
+      // con más de 4 países, la lista entera va plegada tras su resumen (n.º 10 de «más intuitiva»)
+      const all = await page.$$eval(`main details.grp-all:has(summary[data-k^="${id}."])`, d => d.map(x => [x.open, x.querySelector('summary').textContent]));
+      if (names.length > 4) assert.ok(all.length === 1 && !all[0][0] && new RegExp(`en ${names.length} países`).test(all[0][1]), `${id}: ${JSON.stringify(all)}`);
+      else assert.equal(all.length, 0);
     }
+    assert.equal(await page.locator('main .actbar [data-act=updateNow]').count(), await page.locator('main summary[data-k^="datos.viejos."]').count() ? 1 : 0, 'Actualizar ahora encima de los desactualizados');
     await go('presupuesto');
     const src = await groups('main details.grp:has(summary[data-k^="fuentes.presupuesto.fuentes."])');
     assert.ok(src.includes('Marruecos'), `fuentes por país: ${src}`);

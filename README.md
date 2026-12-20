@@ -21,7 +21,7 @@ Necesita iOS 17.5 o posterior (iPhone XS / XR de 2018 en adelante).
 ## Ayuda dentro de la app
 - Cada bloque de cada pantalla tiene su **?** con qué es y cómo se usa.
 - El botón **?** de la cabecera abre la ayuda de la pantalla actual (qué es, pasos y trucos), su tutorial y la **Ayuda**: primeros pasos (de la instalación a la vuelta), tutoriales guiados que resaltan cada control y todos los «?» juntos, con buscador, glosario e impresión.
-- La primera vez, el Panel ofrece el tutorial de primeros pasos.
+- La primera vez, el Panel guía en 3 pasos (aviso corto, con qué viajas y por dónde) y al final ofrece el tutorial de primeros pasos.
 - Cuando hay una versión nueva de la app, la descarga con conexión pero **pregunta antes de instalarla** («Actualizar» o «Más tarde»). La versión, «Buscar actualizaciones» y las **Novedades** de cada versión están en Ajustes › Acerca de; el aviso de versión nueva tiene «Qué trae». La lista sale de [`CHANGELOG.md`](CHANGELOG.md), que cada cambio de versión actualiza (lo exige `npm test`).
 
 ## Arquitectura

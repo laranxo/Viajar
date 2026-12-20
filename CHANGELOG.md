@@ -8,9 +8,13 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.238.0 · 2026-12-20
+## 2.240.0 · 2026-12-20
 - 🗺️ Navegar con más mapa: el mapa ocupa casi dos tercios de la pantalla; el aviso pasa a una línea corta («⚠️ Pantalla apagada = sin GPS» con su «?») y el texto completo sale una vez como aviso la primera vez. (PR 169)
 - Los botones 🗺️ ⚙ ✕ van pequeños sobre el mapa; abajo, datos más compactos y ◀ Anterior / Llegué ▶ siempre a mano; créditos del mapa más cortos. (PR 169)
+
+## 2.239.0 · 2026-12-20
+- 👋 Primer uso en 3 pasos: un aviso corto, con qué viajas (tipo y medidas) y por dónde (una ruta preparada o empezar en blanco); al final, el tutorial. Solo cambia vehículo y ruta en una app recién instalada, y se puede deshacer. (PR 168)
+- 📋 Listas largas resumidas: el clima de Calendario en filas cortas (máx/mín, días de lluvia y riesgos) que se abren para ver el detalle; en Fuentes y datos, los pendientes y desactualizados se pliegan por país tras su resumen, con «Actualizar» encima; en Mantenimiento, las tareas sin dato van juntas. (PR 168)
 
 ## 2.237.0 · 2026-12-20
 - 🧭 El Panel enseña arriba lo que toca según el momento del viaje: antes de salir, los siguientes pasos que faltan (vehículo, km reales, avisos graves, ferris, papeles, copia y sin conexión), cada uno lleva a su sitio; de viaje, el día, lo gastado hoy frente a lo previsto y la siguiente parada; de vuelta, días, km y gasto. La app elige el momento sola y se puede cambiar a mano. (PR 166)
