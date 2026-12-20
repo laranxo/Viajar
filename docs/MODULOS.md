@@ -55,6 +55,8 @@ aquí** en su grupo.
 | `js/xlsx.js` | Excel `.xlsx` mínimo sin librerías. |
 | `js/gpx.js` | Exportar e importar GPX/KML (OsmAnd y otras apps). |
 | `js/odo.js` | Cuentakilómetros parcial con − y +, cronómetro y brújula hacia el siguiente punto del modo conducción (fase 4 de Navegar; sin conexión). |
+| `js/rec.js` | Grabar el recorrido en Navegar (puntos del GPS sin saltos ni ruido, líneas nuevas tras un hueco) y las fotos y notas de voz de los puntos marcados. Sin DOM. |
+| `js/markui.js` | Navegar: 📍 marcar un punto con un toque (luego icono, foto y nota de voz) y ⏺ grabar el recorrido como una pista más de Mapas y pistas. |
 | `js/follow.js` | Seguir una pista GPX en Mapa › Navegar: dónde caes en ella, km que quedan, fuera de pista, al revés y puntos cercanos (sin conexión). Simplifica las pistas al importarlas. |
 
 ## Motor de cálculo y lógica (sin DOM)

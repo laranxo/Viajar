@@ -7,6 +7,7 @@
 import * as store from './store.js';
 import {t} from './i18n.js';
 import {uid, download, shareFile, slug} from './util.js';
+import {markMedia} from './rec.js';
 
 const MAX_PX = 1280, QUALITY = 0.7;
 const key = id => 'img:' + id;
@@ -81,9 +82,9 @@ export const docFileId = pdf => `docf_${uid()}${pdf ? '.pdf' : ''}`; // i18n: no
 export const isPdfId = id => id.endsWith('.pdf');
 /** Ids de los archivos de más de una lista de documentos. */
 const docFileIds = docs => idsIn(docs, 'files');
-/** Apuntes, documentos y fotos de los días de un estado que tienen foto, con el id de su foto (copias y perfiles). */
+/** Apuntes, documentos, fotos de los días y fotos y notas de voz de los puntos marcados de un estado, con el id de su archivo (copias y perfiles). */
 export const photoItems = st => [...(st.expenses || []), ...(st.docs || []).map(d => ({...d, id: docPhotoId(d.id)}))].filter(x => x.photo)
-  .concat([...dayPhotoIds(st.days), ...docFileIds(st.docs)].map(id => ({id, photo: true})));
+  .concat([...dayPhotoIds(st.days), ...docFileIds(st.docs), ...markMedia(st.layers)].map(id => ({id, photo: true})));
 
 /** Tipos de imagen que se muestran o se meten en el libro: una copia manipulada podría traer otro tipo en su data URL. */
 export const isImage = b => /^image\/(jpeg|png|webp)$/.test(b?.type || '');

@@ -221,13 +221,17 @@ test('Diario: borrar un día con fotos avisa y borra sus fotos', async () => {
 test('al abrir, se borran las fotos de días que ya no existen (borrados en otro móvil), salvo las del «Deshacer»', async () => {
   const {prunePhotos, PREV} = await import('../js/profiles.js'), store = await import('../js/store.js');
   await trip();
-  for (const id of ['dia_huerfana', 'dia_antes', 'ticket1']) await putPhoto(id, dataUrlToBlob(JPG));
+  for (const id of ['dia_huerfana', 'dia_antes', 'ticket1', 'pto_huerfana', 'pto_viva']) await putPhoto(id, dataUrlToBlob(JPG));
+  S.layers = [{id: 'ly_1', name: 'x', lines: [], pts: [{id: 'pt_1', lat: 1, lon: 1, at: 1, photo: 'pto_viva'}]}];
   await store.set(PREV, {date: '2027-01-12', state: {days: [{id: 'dx', photos: ['dia_antes']}]}});
   assert.ok(await prunePhotos(S) >= 1); // también las que dejaron otras pruebas
   assert.equal(await getPhoto('dia_huerfana'), null, 'la del día borrado, fuera');
   assert.ok(await getPhoto('dia_a'), 'la de un día que sigue, se queda');
   assert.ok(await getPhoto('dia_antes'), 'la que nombra «Deshacer», se queda');
   assert.ok(await getPhoto('ticket1'), 'las de tickets y papeles no se tocan');
+  assert.equal(await getPhoto('pto_huerfana'), null, 'la de un punto marcado que ya no está, fuera');
+  assert.ok(await getPhoto('pto_viva'), 'la de un punto que sigue, se queda');
   assert.equal(await prunePhotos(S), 0);
+  S.layers = [];
   await store.del(PREV);
 });

@@ -22,6 +22,7 @@ import {compass} from './meteo.js';
 import {DRIVE_ITEMS, driveItems, moveItem, awake, fix, startGps, startDrive, stopDrive, driving} from './drive.js';
 import {prepare, followState, newNear, OFF_M, NEAR_KM} from './follow.js';
 import {fuelPoints} from './geo.js';
+import {markItem, recFix, recFlush, recNeedsGps, stopVoice} from './markui.js';
 import {odoNew, odoStep, odoAdjust, odoReset, chronoMs, chronoToggle, chronoReset, clock, toward} from './odo.js';
 
 /** Una lectura del GPS vale para «dónde estás» durante estos minutos. */
@@ -137,6 +138,7 @@ const ITEMS = {
   share: () => html`<button class="drive-wide" data-act="driveShare">📍 ${t('drv.share')}</button>`,
   track: () => trackItem(),
   trip: () => tripItem(),
+  mark: () => markItem(),
   compass: C => html`<div id="drv-cmp">${compassBody(C.L.B)}</div>`
 };
 
@@ -170,7 +172,7 @@ export function paintGps(f) {
   const F = following();
   if (F && f && shownItems().includes('track')) alarms(F); // sin el dato «Pista que sigues», tampoco sus avisos
   if (c) c.innerHTML = localizeHtml(String(trackBody(F)), S.settings); // millas si se eligen, como en el pintado entero
-  if (f) odoFix(f);
+  if (f) { odoFix(f); recFix(f); }
   const k = document.getElementById('drv-cmp');
   if (k) k.innerHTML = localizeHtml(String(compassBody(cmpStop)), S.settings);
 }
@@ -314,15 +316,16 @@ export function driveTop(mini = false) {
 export function driveEmpty(top = true) {
   const ids = shownItems(), tr = ids.includes('track') && trackItem();
   // sin ruta (p. ej. solo un roadbook GPX): la pista, el parcial y la brújula (hacia el siguiente punto de la pista)
-  const more = ids.filter(id => id === 'trip' || id === 'compass' && followed()).map(id => id === 'trip' ? tripItem() : html`<div id="drv-cmp">${compassBody(null)}</div>`);
-  if (tr || more.length) startGps(paintGps, paintGps);
+  const more = ids.filter(id => id === 'mark' || id === 'trip' || id === 'compass' && followed()).map(id => id === 'compass' ? html`<div id="drv-cmp">${compassBody(null)}</div>` : ITEMS[id]());
+  if (tr || more.length || recNeedsGps()) startGps(paintGps, paintGps);
   return html`<section class="drive" aria-label="${t('er.drive')}">${top ? driveTop() : ''}${tr || html`<p class="muted">${t('er.noLegs')}</p>`}${more}</section>`;
 }
 
 /** Pinta el modo conducción con los datos elegidos. C: el contexto de En ruta (tripContext; ver ITEMS). top: con la barra (sin mapa). */
 export function driveView(C, top = true) {
   const ids = shownItems();
-  if (['speed', 'trip', 'compass'].some(x => ids.includes(x)) || ids.includes('track') && followed()) startGps(paintGps, paintGps); // también cada poco: sin lecturas (túnel) pasa a «—»
+  const gps = ['speed', 'trip', 'compass', 'mark'].some(x => ids.includes(x)) || ids.includes('track') && followed() || recNeedsGps();
+  if (gps) startGps(paintGps, paintGps); // también cada poco: sin lecturas (túnel) pasa a «—»
   return html`<section class="drive" aria-label="${t('er.drive')}">
   ${top ? driveTop() : ''}
   ${ids.map(id => ITEMS[id](C))}
@@ -367,7 +370,7 @@ on('click', 'driveOn', () => { // un solo pintado: el del cambio de pantalla o, 
 /** Guarda el parcial si ha sumado desde el último guardado (al salir o al irse a otra app). */
 const odoFlush = () => { if (odoDirty) { odoDirty = false; odoSaved = Date.now(); save(); } };
 globalThis.document?.addEventListener?.('visibilitychange', () => { if (document.visibilityState === 'hidden') odoFlush(); });
-on('click', 'driveOff', () => { odoFlush(); stopDrive(); render(); });
+on('click', 'driveOff', () => { odoFlush(); recFlush(); stopVoice(); stopDrive(); render(); });
 /** Cambia el parcial o el crono y lo guarda. */
 const odoSet = fn => { S.settings.odo = fn(odo()); return commit(); };
 on('click', 'odoAdj', el => odoSet(o => odoAdjust(o, +el.dataset.d)));

@@ -2,10 +2,16 @@
 import {esc, APP_NAME} from './util.js';
 import {simplify} from './follow.js';
 
-/** GPX 1.1 con puntos (wpt; type: su grupo en OsmAnd) y una pista con varios segmentos. lines: [[[lon,lat],...],...] */
+/** Colores de las pistas (importadas y grabadas): distintos de los de la ruta (COLORS de Mapa). */
+export const TRACK_COLORS = ['#7b4fc4', '#0891b2', '#be185d', '#4d7c0f', '#a16207', '#1d4ed8'];
+/** Hora ISO de un punto de pista grabado ([lon, lat, segundos]); '' si no la tiene. */
+const when = s => Number.isFinite(s) ? new Date(s * 1000).toISOString().replace('.000Z', 'Z') : '';
+
+/** GPX 1.1 con puntos (wpt; type: su grupo en OsmAnd) y una pista con varios segmentos. lines: [[[lon,lat(,s)],...],...] */
 export function toGpx(name, lines, points) {
   const wpt = points.map(p => `<wpt lat="${p.lat}" lon="${p.lon}"><name>${esc(p.name)}</name>${p.desc ? `<desc>${esc(p.desc)}</desc>` : ''}${p.type ? `<type>${esc(p.type)}</type>` : ''}</wpt>`).join('\n');
-  const segs = lines.map(l => '<trkseg>' + l.map(([lon, lat]) => `<trkpt lat="${lat}" lon="${lon}"/>`).join('') + '</trkseg>').join('');
+  const pt = ([lon, lat, s]) => when(s) ? `<trkpt lat="${lat}" lon="${lon}"><time>${when(s)}</time></trkpt>` : `<trkpt lat="${lat}" lon="${lon}"/>`;
+  const segs = lines.map(l => '<trkseg>' + l.map(pt).join('') + '</trkseg>').join('');
   return ['<?xml version="1.0" encoding="UTF-8"?>', `<gpx version="1.1" creator="${esc(APP_NAME)}" xmlns="http://www.topografix.com/GPX/1/1">`, // i18n: no (formato GPX)
     `<metadata><name>${esc(name)}</name></metadata>`, wpt, `<trk><name>${esc(name)}</name>${segs}</trk>`, '</gpx>'].join('\n');
 }

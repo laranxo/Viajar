@@ -8,7 +8,7 @@ import {fuelKey} from './vehicles.js';
 import {uid, today} from './util.js';
 
 /** Versión del estado que escribe esta versión de la app. */
-export const STATE_VERSION = 6;
+export const STATE_VERSION = 7;
 
 const MIGRATIONS = {
   /** 1 → 2: un único vehículo en «vehicle» pasa a la lista «vehicles»; cada apunte con diario y tipo. */
@@ -76,8 +76,24 @@ const MIGRATIONS = {
    */
   6(s) {
     for (const k of ['autoUpdate', 'autoTrace']) if (s.settings?.[k] === true) delete s.settings[k];
+  },
+  /**
+   * 6 → 7: cada pista o capa de puntos de Mapa con su id, para que al sincronizar se junten una a una (dos móviles
+   * que graban o marcan a la vez conservan lo de los dos).
+   */
+  7(s) {
+    // el id sale de lo que tiene (no al azar): la misma pista en dos móviles, o en un envío de una versión anterior,
+    // lleva el mismo id y se junta en vez de duplicarse; dos iguales en la misma lista, con _2, _3…
+    const seen = {};
+    if (Array.isArray(s.layers)) s.layers.forEach(l => { if (!l || typeof l !== 'object' || l.id != null) return;
+      const h = 'ly_' + hash(JSON.stringify([l.name, l.lines?.[0]?.[0], l.pts?.[0], l.lines?.length, l.pts?.length])); // i18n: no (id)
+      seen[h] = (seen[h] || 0) + 1; l.id = seen[h] > 1 ? `${h}_${seen[h]}` : h; });
   }
 };
+/** Resumen corto de un texto (FNV-1a de 32 bits, en base 36). */
+const hash = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return (h >>> 0).toString(36); };
+/** Id nuevo de una pista o capa de puntos de Mapa. */
+export const layerId = () => 'ly_' + uid(); // i18n: no (prefijo de id)
 
 /** Nombres antiguos (hasta la versión 3 del estado) de los fondos y capas del mapa → su identificador. */
 const OLD_BASES = {'Callejero (OpenStreetMap)': 'osm', 'Relieve (OpenTopoMap)': 'topo', 'Satélite (Esri World Imagery)': 'sat', // i18n: no (nombres que guardaban versiones antiguas: solo para reconocerlos)

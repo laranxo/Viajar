@@ -631,3 +631,13 @@ html.drive-on body{overflow:hidden}
 @media (orientation:landscape) and (max-height:500px){.navi .drive{display:flex;font-size:17px}.navi .drive :is(.drive-next,.drive-kpis)>div>b{font-size:clamp(20px,6vh,32px)}}
 .docf{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:2px 2px 2px 8px;margin:2px 0}
 ul.md,ol.md{padding-left:20px;margin:4px 0}ul.md li,ol.md li{margin:2px 0}
+/* Navegar, fase 5: marcar un punto y grabar el recorrido */
+.drive-mark{display:flex;flex-direction:column;gap:6px}
+.drive-mark>.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}.drive-mark>.btns>button{min-height:52px;font-size:18px;font-weight:600}
+.navi .drive-mark>.btns>button{min-height:44px;font-size:16px}
+.drive-mark .rec-on{background:var(--bad);color:#fff;border-color:transparent}
+.mark-edit{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;gap:6px}
+.mark-edit .btns{display:flex;flex-wrap:wrap;gap:4px}.mark-edit .btns>:is(button,.btn){min-height:40px;min-width:40px;font-size:16px}
+.mark-edit .btns>button.on{outline:2px solid var(--acc)}
+.mark-ic{font-size:22px;line-height:30px;text-align:center;filter:drop-shadow(0 1px 2px #0008)}
+.mark-ph{max-width:220px;max-height:160px;border-radius:8px;margin-top:4px}

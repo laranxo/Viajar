@@ -88,3 +88,13 @@ test('5 → 6: «Actualizar al abrir» y el recorrido real guardados encendidos 
   assert.equal(s.settings.autoTrace, false);
   assert.equal(s.settings.budget, 3);
 });
+
+test('7: cada pista con id que sale de su contenido (igual en dos móviles), sin repetir', () => {
+  const ly = () => ({name: 'p', lines: [[[1, 2], [3, 4]]], pts: []});
+  const a = migrate({v: 6, layers: [ly(), ly(), {name: 'q', lines: [], pts: [{lat: 1, lon: 2}]}, {id: 'ya', name: 'r'}]});
+  const b = migrate({v: 6, layers: [ly()]});
+  assert.equal(a.layers[0].id, b.layers[0].id, 'la misma pista, el mismo id');
+  assert.equal(a.layers[1].id, a.layers[0].id + '_2');
+  assert.notEqual(a.layers[2].id, a.layers[0].id);
+  assert.equal(a.layers[3].id, 'ya');
+});

@@ -8,6 +8,12 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.242.0 · 2026-12-20
+- 📍 Navegar, fase 5: «Marcar» guarda donde estás con un toque; luego puedes ponerle un icono (⛺ 💧 ⛽ ⚠️ 🔧 📷 ⭐), una foto o una nota de voz de hasta 1 minuto. (PR 171)
+- ⏺ «Grabar» guarda tu recorrido mientras la pantalla está encendida (con la pantalla apagada se corta y sigue en una línea nueva). Lo grabado y los puntos quedan en Mapa › Mapas y pistas, y ⬇ GPX los exporta con la hora de cada punto. (PR 171)
+- Al sincronizar, cada pista viaja por separado: si los dos móviles graban o marcan, se conservan las de los dos. Las fotos y notas de voz se quedan en el móvil que las hizo (van en la copia con fotos). (PR 171)
+- El parcial ya no suma un rebote del GPS después de un rato parado. (PR 171)
+
 ## 2.241.0 · 2026-12-20
 - 🧭 Navegar, fase 4: cuentakilómetros parcial con − y + para corregirlo de 100 en 100 m (como con un roadbook) y 0 para ponerlo a cero, con cronómetro al lado. Suma con el GPS y no cuenta saltos ni lo que pasó con la app cerrada. (PR 170)
 - Brújula opcional (Ajustes › Modo conducción): tu rumbo y hacia dónde queda el siguiente punto de la pista que sigues o la siguiente parada, con una flecha de cuánto girar. (PR 170)

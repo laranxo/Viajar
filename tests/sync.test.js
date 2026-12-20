@@ -163,3 +163,54 @@ test('los archivos de los papeles no viajan, ni sus ids: un envío no puede nomb
   mergeSync(B.st, pkg, B.sent);
   assert.equal(B.st.docs.find(d => d.id === 'd2').files, undefined, 'un envío manipulado no mete ids de fotos de aquí');
 });
+
+test('una grabación en marcha llega al otro móvil como pista terminada (allí no sigue grabando)', () => {
+  const A = phone('A'), B = phone('B');
+  send(A, B); send(B, A); // ya se conocen: lo que cambia uno lo toma el otro
+  A.st.layers = [{id: 'ly_a', name: '⏺ Recorrido', pts: [{lat: 2, lon: 1, at: 7, photo: 'pto_f', audio: 'pto_v'}], lines: [[[1, 2, 3], [1.1, 2.1, 4]]], recOn: true, last: {lat: 2.1, lon: 1.1, at: 4000}}];
+  send(A, B);
+  assert.deepEqual(B.st.layers[0].pts, [{lat: 2, lon: 1, at: 7}], 'las fotos y la voz no viajan');
+  assert.equal(B.st.layers.length, 1);
+  assert.equal(B.st.layers[0].recOn, undefined);
+  assert.equal(B.st.layers[0].last, undefined);
+  assert.deepEqual(B.st.layers[0].lines, A.st.layers[0].lines);
+  assert.equal(A.st.layers[0].recOn, true, 'en el que graba, sigue');
+  // el otro marca un punto en su propia capa y lo manda: A conserva su grabación, sus fotos y recibe la capa de B
+  B.st.layers.push({id: 'ly_b', name: '📍 Puntos marcados', marks: true, pts: [{lat: 5, lon: 6, at: 9}], lines: []});
+  send(B, A);
+  assert.deepEqual(A.st.layers.map(l => l.id), ['ly_a', 'ly_b']);
+  assert.equal(A.st.layers[0].recOn, true, 'sigue grabando tras recibir');
+  assert.ok(A.st.layers[0].last, 'con su última lectura');
+  assert.equal(A.st.layers[0].pts[0].photo, 'pto_f'); assert.equal(A.st.layers[0].pts[0].audio, 'pto_v');
+});
+
+test('un envío manipulado no trae ids de fotos a las capas de aquí', () => {
+  const A = phone('A'), B = phone('B');
+  send(A, B); send(B, A);
+  const {pkg} = pack(B.st, B.sent);
+  pkg.data.layers = [{id: 'ly_x', name: 'x', lines: [], pts: [{lat: 1, lon: 1, at: 1, photo: 'pto_secreto', audio: 'dia_y'}]}];
+  const r = mergeSync(A.st, pkg, A.sent);
+  assert.deepEqual(r.state.layers[0].pts[0], {lat: 1, lon: 1, at: 1});
+});
+
+test('dos móviles marcan puntos en la misma capa: se juntan los de los dos', () => {
+  const A = phone('A'), B = phone('B');
+  A.st.layers = [{id: 'ly_m', name: '📍 Puntos marcados', marks: true, lines: [], pts: [{id: 'pt_0', lat: 1, lon: 1, at: 1}]}];
+  send(A, B); send(B, A);
+  A.st.layers[0].pts.push({id: 'pt_a', lat: 2, lon: 2, at: 2});
+  B.st.layers[0].pts.push({id: 'pt_b', lat: 3, lon: 3, at: 3});
+  send(A, B); send(B, A);
+  assert.deepEqual(A.st.layers[0].pts.map(p => p.id).sort(), ['pt_0', 'pt_a', 'pt_b']);
+  assert.deepEqual(B.st.layers[0].pts.map(p => p.id).sort(), ['pt_0', 'pt_a', 'pt_b']);
+});
+
+test('la pista que se graba aquí no se invierte ni se sigue desde otro móvil', () => {
+  const A = phone('A'), B = phone('B');
+  A.st.layers = [{id: 'ly_r', name: '⏺', pts: [], lines: [[[1, 1, 1], [1, 2, 2]]], recOn: true, last: {lat: 2, lon: 1, at: 2000}}];
+  send(A, B); send(B, A);
+  B.st.layers[0].lines = [[[1, 2, 2], [1, 1, 1]]]; B.st.layers[0].follow = true;
+  send(B, A);
+  assert.deepEqual(A.st.layers[0].lines, [[[1, 1, 1], [1, 2, 2]]]);
+  assert.equal(A.st.layers[0].follow, undefined);
+  assert.equal(A.st.layers[0].recOn, true);
+});

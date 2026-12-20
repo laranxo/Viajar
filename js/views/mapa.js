@@ -9,7 +9,12 @@ import {daysOf, entriesOf} from '../journal.js';
 import {trackPoints, trackSegments, pointText, TRACK_LAYER, mapFocus} from '../track.js';
 import {compute, fuelEur} from '../calc.js';
 import {cachedRoute, movePlace, nearestCountry, fuelPoints, ROAD_FACTOR} from '../geo.js';
-import {parseGeo, flipLines} from '../gpx.js';
+import {parseGeo, flipLines, toGpx, TRACK_COLORS} from '../gpx.js';
+import {recording, linesKm, markMedia} from '../rec.js';
+import {LAYERS_EVENT, stopVoice} from '../markui.js';
+import {layerId} from '../migrate.js';
+import {fillPhotos, getPhoto} from '../photos.js';
+import {dropPhotos} from '../profiles.js';
 import {tripFile} from '../tripexport.js';
 import {getWorld, loadWorld} from '../mapsvg.js';
 import {twoFingerOptions, twoFingerHint} from '../twofinger.js';
@@ -25,7 +30,7 @@ import {SITE_CATS} from '../sites.js';
 import {imperial, localizeDom} from '../units.js';
 import {fuelName} from '../vehicles.js';
 import {sitesOnRoute, siteFilters, siteRow, sitesStatus, sitePopup, mapSites, favList, isFav} from '../sitesui.js';
-import {$, esc, fmt, fdate, list, toast, download, shortName, geoUrl} from '../util.js';
+import {$, esc, fmt, fdate, list, toast, download, shortName, geoUrl, slug} from '../util.js';
 import {eur} from '../money.js';
 import {loadPrices, pricesAlong, PRICE_SRC} from '../pumpprices.js';
 import {loadMapLibs} from '../maplibs.js';
@@ -62,7 +67,6 @@ const ME_ICON = '<i><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" 
 /** Pestañas de la hoja del mapa a pantalla completa (nombre: map.tab.<id>). */
 const TABS = ['route', 'sites', 'maps'];
 /** Colores de las pistas importadas, por orden de llegada (se puede cambiar cada una). */
-const TRACK_COLORS = ['#7b4fc4', '#0891b2', '#be185d', '#4d7c0f', '#a16207', '#1d4ed8']; // distintos de los de la ruta (COLORS)
 
 /** Lo que va encima del mapa: la barra de «mover con el centro» y su cruz. */
 const moveBar = () => moving == null ? '' : html`<div class="movebar">${t('stops.moveHint', {n: moving.map(i => i + 1).join('·')})}
@@ -133,11 +137,13 @@ const mapsBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h2>
 
 /** Una pista importada: su color, nombre y tamaño, y 👁 verla o no, ⇄ darle la vuelta, → Paradas y ✕ quitarla. */
 const trackRow = (l, i) => html`<li class="trk${l.hide ? ' off' : ''}"><span class="lg" style="background:${l.color || COLORS.user}"></span>
-  <b>${l.name}</b> <span class="small muted">${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}${l.hide ? ' · ' + t('map.trk.hidden') : ''}</span>
+  <b>${l.name}</b> <span class="small muted">${l.recOn ? '⏺ ' + t('rec.on') + ' · ' : ''}${l.lines.length ? fmt(linesKm(l.lines), 1) + ' km · ' : ''}
+    ${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}${l.hide ? ' · ' + t('map.trk.hidden') : ''}</span>
   <span class="btns"><button class="sm" data-act="layerHide" data-i="${i}" aria-pressed="${!l.hide}">${l.hide ? '🚫 ' + t('map.trk.show') : '👁 ' + t('map.trk.hide')}</button>
-  <button class="sm" data-act="layerFollow" data-i="${i}" aria-pressed="${!!l.follow}" ${l.lines.length ? '' : 'disabled'}>🧭 ${l.follow ? t('map.trk.following') : t('map.trk.follow')}</button>
-  <button class="sm" data-act="layerFlip" data-i="${i}">⇄ ${t('map.trk.flip')}</button>
+  <button class="sm" data-act="layerFollow" data-i="${i}" aria-pressed="${!!l.follow}" ${l.lines.length && !l.recOn ? '' : 'disabled'}>🧭 ${l.follow ? t('map.trk.following') : t('map.trk.follow')}</button>
+  <button class="sm" data-act="layerFlip" data-i="${i}" ${l.recOn ? 'disabled' : ''}>⇄ ${t('map.trk.flip')}</button>
   <button class="sm" data-act="layerStops" data-i="${i}">${t('map.gpx.toStops')}</button>
+  <button class="sm" data-act="layerGpx" data-i="${i}">⬇ GPX</button>
   <button class="sm" data-act="layerDel" data-i="${i}" aria-label="${t('map.layerDel')}">✕</button></span></li>`;
 
 /** Sitios útiles a lo largo de la ruta del escenario: filtros, descarga y lista por tramo. */
@@ -218,10 +224,26 @@ function buildLayers(L) {
   R.refuels.forEach(x => refuels.addLayer(dot(L, x.place.lat, x.place.lon, COLORS.refuel, 7).bindTooltip(esc(t('map.refuelTip', {l: fmt(x.liters), place: x.place.name, v: eur(x.eur, 0, x.country)})))));
   S.layers.filter(ly => !ly.hide).forEach(ly => {
     const color = ly.color || COLORS.user;
-    ly.lines.forEach(l => user.addLayer(L.polyline(toLatLng(l), {color, weight: ly.follow ? 7 : 4, opacity: ly.follow ? .9 : 1}).bindTooltip(esc(ly.name)))); // la que sigues, más gruesa · el nombre del archivo: texto, no HTML
-    ly.pts.forEach(p => user.addLayer(dot(L, p.lat, p.lon, color).bindPopup(popupPlace({name: p.name || ly.name, lat: p.lat, lon: p.lon, country: nearestCountry(p.lat, p.lon), type: 'importado'}))));
+    // la que sigues, más gruesa · el nombre del archivo: texto, no HTML
+    const lines = ly.lines.map(l => { const pl = L.polyline(toLatLng(l), {color, weight: ly.follow ? 7 : 4, opacity: ly.follow ? .9 : 1}).bindTooltip(esc(ly.name)); user.addLayer(pl); return pl; });
+    if (ly.recOn) recDraw = {L, group: user, lines, color, name: ly.name}; // la que se graba crece con cada lectura (gpsMark)
+    ly.pts.forEach((p, k) => user.addLayer((p.icon ? L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'mark-ic', html: esc(p.icon), iconSize: [30, 30]})}) : dot(L, p.lat, p.lon, color))
+      .bindPopup(popupPlace({name: p.name || ly.name, lat: p.lat, lon: p.lon, country: nearestCountry(p.lat, p.lon), type: 'importado'}) + markExtra(p, S.layers.indexOf(ly), k))));
   });
   return g;
+}
+
+/** Lo de un punto marcado en Navegar: su foto, su nota de voz y quitarlo. */
+const markExtra = (p, i, k) => p.at ? `${p.photo ? `<br><img class="mark-ph" data-ph="${esc(p.photo)}" alt="">` : ''}${p.audio ? `<br><audio controls data-au="${esc(p.audio)}"></audio>` : ''}`
+  + `<br><button class="sm" data-act="markDel" data-i="${i}" data-k="${k}" data-at="${+p.at}">${esc(t('mark.del'))}</button>` : '';
+/** La pista que se graba: lo necesario para alargar su última línea con cada lectura sin rehacer el mapa. */
+let recDraw = null;
+/** Pone su nota de voz en cada <audio data-au> de root (solo si lo guardado es audio). */
+async function fillAudio(root) {
+  await Promise.all([...root.querySelectorAll('audio[data-au]')].map(async a => { // i18n: no (selector)
+    const b = await getPhoto(a.dataset.au).catch(() => null);
+    if (/^audio\//.test(b?.type || '') && a.isConnected) a.src = URL.createObjectURL(b);
+  }));
 }
 
 /** Cómo se trazó un tramo de la ruta recorrida: por carretera, estimado, dudoso o en ferri (map.how.*). */
@@ -258,6 +280,7 @@ export async function after() {
   const [mine, own, shade] = await Promise.all([idx ? savedMaps() : [], idx ? ownBaseLayer(L, idx) : null, reliefLayer(L, rel, RELIEF_LAYER)]);
   if (!el.isConnected) return; // se cambió de pantalla mientras se preparaba
   if (map) { lastView = {c: map.getCenter(), z: map.getZoom()}; map.remove(); drawMe = null; } // repintado tras un cambio: el mismo encuadre
+  recDraw = null;
   // en la página, un dedo la desplaza y dos mueven el mapa; a pantalla completa y en Navegar no hay página: un dedo basta
   const alone = full || nav;
   map = L.map(el, {preferCanvas: true, ...alone ? {} : twoFingerOptions()});
@@ -294,6 +317,8 @@ export async function after() {
   L.control.layers(named(bases, baseName), named(layers, layerName)).addTo(map);
   L.control.scale({metric: !imperial(S.settings), imperial: imperial(S.settings)}).addTo(map);
   map.on('popupopen tooltipopen', e => localizeDom((e.popup || e.tooltip).getElement(), S.settings)); // i18n: no (eventos) · millas, galones…
+  // fotos y voz de los puntos marcados
+  map.on('popupopen', e => { const el = e.popup.getElement(); if (el?.querySelector('[data-ph],[data-au]')) { fillPhotos(el); fillAudio(el); } }); // i18n: no (evento)
   map.on('baselayerchange', e => { S.settings.mapBase = Object.keys(bases).find(id => bases[id] === e.layer) || null; save(); });
   map.on('overlayadd overlayremove', () => { S.settings.mapLayers = LAYERS.filter(n => map.hasLayer(layers[n])); S.settings.mapLayersAll = LAYERS; save(); }); // i18n: no (eventos)
   const group = (...names) => L.featureGroup(names.flatMap(n => layers[n].getLayers())).getBounds();
@@ -335,6 +360,7 @@ function gpsMark(L) {
     else me.setLatLng(ll);
     const i = me.getElement()?.firstChild;
     if (i) { i.classList.toggle('dir', dir); i.style.transform = dir ? `rotate(${f.heading}deg)` : ''; }
+    recGrow();
     if (!follow) return;
     // te sigue con el acercamiento que elijas; solo la primera vez (y con ◎) se acerca hasta ver la calle. Quieto, no se repinta
     const z = centered ? map.getZoom() : Math.max(map.getZoom(), 14); centered = true;
@@ -343,6 +369,17 @@ function gpsMark(L) {
   map.on('dragstart', () => { follow = false; }); // arrastrarlo para mirar más allá: deja de seguirte hasta ◎ (i18n: no, evento)
   listenGps();
   if (fresh()) drawMe(fix);
+}
+// un punto marcado o una grabación nueva en Navegar: el siguiente pintado rehace el mapa (con el mismo encuadre)
+globalThis.addEventListener?.(LAYERS_EVENT, () => { drawMe = null; });
+/** La pista que se graba en el mapa: la última línea con sus puntos nuevos y, tras un hueco, la línea nueva. */
+function recGrow() {
+  const ly = recording(S.layers), R = recDraw;
+  if (!ly || !R || ly.name !== R.name) return;
+  ly.lines.forEach((l, k) => {
+    if (!R.lines[k]) { R.lines[k] = R.L.polyline([], {color: R.color, weight: 4}); R.group.addLayer(R.lines[k]); }
+    if (k >= ly.lines.length - 2) R.lines[k].setLatLngs(toLatLng(l)); // solo cambian las dos últimas
+  });
 }
 /** Con cada lectura del GPS: la velocidad y su línea (sin repintar la pantalla) y tu posición en el mapa. */
 const listenGps = () => startGps(f => { paintGps(f); drawMe?.(f); }, paintGps);
@@ -431,7 +468,7 @@ async function fillZones() {
 
 /** Quita el mapa y sale de pantalla completa al cambiar de pantalla. */
 export function leave() {
-  stopDrive(); // Navegar no sigue en otra pantalla (y la pantalla vuelve a apagarse sola)
+  stopDrive(); stopVoice(); // Navegar no sigue en otra pantalla (y la pantalla vuelve a apagarse sola); la nota de voz se guarda
   map?.remove(); map = null; drawMe = null; sheetOpen = null; moving = null; lastView = null; keep = false; wasNav = false;
   document.body.classList.remove('mapfull-on');
 }
@@ -448,15 +485,21 @@ on('change', 'gpxImport', async el => {
   const f = el.files[0]; if (!f) return;
   const {pts, lines} = parseGeo(await f.text());
   if (!pts.length && !lines.length) return toast(t('map.gpx.empty'));
-  S.layers.push({name: f.name, pts, lines, fine: true, color: TRACK_COLORS[S.layers.length % TRACK_COLORS.length]});
+  S.layers.push({id: layerId(), name: f.name, pts, lines, fine: true, color: TRACK_COLORS[S.layers.length % TRACK_COLORS.length]});
   toast(t('map.gpx.done', {pts: pts.length, lines: lines.length}));
   return commit();
 });
-on('click', 'layerDel', el => { S.layers.splice(+el.dataset.i, 1); return commit(); });
+on('click', 'layerDel', async el => { const [ly] = S.layers.splice(+el.dataset.i, 1); if (!ly) return; await dropPhotos(markMedia([ly])); return commit(); });
+on('click', 'layerGpx', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return;
+  download(`${slug(ly.name) || 'pista'}.gpx`, toGpx(ly.name, ly.lines, ly.pts.map(p => ({lat: p.lat, lon: p.lon, name: p.name || ly.name}))), 'application/gpx+xml'); });
+on('click', 'markDel', async el => { // el punto por su hora (no solo su posición en la lista, que cambia al quitar otro)
+  const ly = S.layers[+el.dataset.i], k = ly?.pts.findIndex(p => p.at === +el.dataset.at) ?? -1, p = ly?.pts[k]; if (!p) return;
+  ly.pts.splice(k, 1); await dropPhotos(markMedia([{pts: [p]}])); map?.closePopup(); drawMe = null; return commit(); }); // el mapa se rehace sin él
 on('click', 'layerHide', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return; ly.hide = !ly.hide; return commit(); });
-on('click', 'layerFlip', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return; ly.lines = flipLines(ly.lines); ly.pts = [...ly.pts].reverse(); toast(t('map.trk.flipped')); return commit(); });
+// grabando no se le da la vuelta: lo siguiente se uniría al principio
+on('click', 'layerFlip', el => { const ly = S.layers[+el.dataset.i]; if (!ly || ly.recOn) return; ly.lines = flipLines(ly.lines); ly.pts = [...ly.pts].reverse(); toast(t('map.trk.flipped')); return commit(); });
 on('click', 'layerFollow', el => { // una sola a la vez: la que sigues en Navegar (y se ve, aunque estuviera oculta)
-  const ly = S.layers[+el.dataset.i]; if (!ly) return;
+  const ly = S.layers[+el.dataset.i]; if (!ly || ly.recOn) return;
   const go = !ly.follow; S.layers.forEach(l => { delete l.follow; }); if (go) { ly.follow = true; ly.hide = false; toast(t('map.trk.followOn')); }
   return commit();
 });

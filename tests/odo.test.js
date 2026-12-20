@@ -73,3 +73,14 @@ test('brújula: rumbo y distancia al punto y cuánto girar', () => {
   assert.ok(Math.abs(toward(a, e, 180).turn + 90) < 1, 'yendo al sur: 90° a la izquierda');
   assert.equal(toward(a, null), null);
 });
+
+test('parado un rato, un rebote del GPS a 3 km no suma, ni el regreso resta', () => {
+  let o = odoStep(odoNew(), at(0, 0, 30));
+  for (let s = 1; s <= 240; s++) o = odoStep(o, at(0.003 * (s % 2), s, 30)); // 4 min parado
+  o = odoStep(o, at(3, 241, 30));
+  assert.equal(o.km, 0, 'el rebote no cuenta');
+  o = odoStep(o, at(0, 242, 30));
+  assert.equal(o.km, 0);
+  o = odoStep(o, at(0.2, 262, 30));
+  assert.ok(Math.abs(o.km - 0.2) < 0.005, 'y luego sigue normal');
+});
