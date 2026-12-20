@@ -2,13 +2,12 @@
 import {html, th} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, TERRAINS, defaultVehicle} from '../model.js';
+import {S, TERRAINS, typedVehicle} from '../model.js';
 import {field, options, isNum} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {allowAdd} from '../apoyoui.js';
 import {VEHICLE, FACTOR} from '../valid.js';
 import {fmt, sum, uid, toast, toNum, list} from '../util.js';
-import {genericMaint} from '../maint.js';
 import {SITE_CATS} from '../sites.js';
 import {askForum} from '../forum.js';
 import {convoyOthers} from '../convoy.js';
@@ -98,8 +97,7 @@ on('click', 'vehNew', el => {
   if (!vt) return;
   S.settings.siteCats = [...vt.sites]; // perfil de viajero: lo que se busca en la ruta
   toast(t('veh.sites', {list: list(vt.sites.map(k => SITE_CATS[k].label.toLowerCase()))}));
-  return addVehicle({...defaultVehicle(), make: '', year: null, engine: '', power: null, tyres: '', weight: null, scale: null, maint: genericMaint(k),
-    ...typePreset(k), name: `${vt.label} ${S.vehicles.length + 1}`});
+  return addVehicle(typedVehicle(k, `${vt.label} ${S.vehicles.length + 1}`));
 });
 on('change', 'vehType', el => { S.vehicle.type = el.value; return commit(); });
 on('change', 'vehRent', el => { S.vehicle.rental = el.value === '1'; return commit(); });

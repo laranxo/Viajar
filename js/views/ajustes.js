@@ -144,12 +144,17 @@ export function view() {
 }
 // i18n: claves set.grp.*
 
+/** Texto de búsqueda de cada bloque pintado: se calcula una vez por pintado, no en cada tecla. */
+const texts = new WeakMap();
 /** Lo que busca el buscador en un bloque: lo que se ve (sin las opciones de las listas) y su «?» (qué es y cómo se usa). */
 function findText(el) {
-  let s = el.textContent;
-  for (const o of el.querySelectorAll('option')) s = s.replace(o.textContent, ''); // i18n: no (selector)
+  if (texts.has(el)) return texts.get(el);
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement.closest('select') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  let s = '';
+  for (let n = w.nextNode(); n; n = w.nextNode()) s += n.data + ' ';
   const x = item(el.querySelector('[data-hq]')?.dataset.hq || '');
-  return `${s} ${x ? `${x.what} ${x.use}` : ''}`.toLowerCase();
+  texts.set(el, s = `${s} ${x ? `${x.what} ${x.use}` : ''}`.toLowerCase());
+  return s;
 }
 /** Búsqueda en curso: se vuelve a aplicar al repintar Ajustes (al cambiar un ajuste no se pierde). */
 let query = '';

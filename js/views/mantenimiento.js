@@ -22,6 +22,16 @@ import {brandOf} from '../brands.js';
 const svcBadge = (x, m) => { const iv = interval(x, m); return iv || x.svc ? html`<span class="svc" title="${x.svc ? t('maint.svc', {svc: x.svc}) : ''}">${iv ? `${fmt(iv)} km` : x.svc}</span>` : ''; };
 const ST = {vencido: 'bad', pronto: 'warn', ok: 'ok', sindato: 'mut'};
 
+/** Con más tareas sin dato que estas, van juntas y plegadas tras una línea (n.º 10 de «más intuitiva»). */
+const FEW = 3;
+/** Tareas: las que tienen cuenta a la vista; las «sin dato» (sin km ni fecha de la última vez), juntas al final si son muchas. */
+function taskList(rows, one) {
+  const none = rows.filter(r => r.s.st === 'sindato');
+  if (none.length <= FEW) return rows.map(one);
+  return html`${rows.filter(r => r.s.st !== 'sindato').map(one)}<details class="card grp-all" id="mt_sindato"><summary>${t('maint.noDataGroup', {n: none.length})}</summary>
+    ${none.map(one)}</details>`;
+}
+
 /** Pinta Mantenimiento: cuentakilómetros, plan, qué toca en el viaje, tareas y talleres. */
 export function view() {
   const V = S.vehicle, m = V.maint, iveco = brandOf(V, DB.brands)?.id === 'iveco'; // el plan del manual es de un Iveco Eurocargo 4x4
@@ -42,7 +52,7 @@ export function view() {
   ${due.length ? html`<h2>${t('maint.trip')} <span class="small muted">· ${shortName(scn().name)}</span> ${hq('mantenimiento.viaje')}</h2>
     <ul class="dense">${due.map(x => html`<li><b>${x.atKm === 0 ? t('maint.due.before') : x.atKm != null ? `km ${fmt(x.atKm)}` : t('maint.due.date')}</b> · ${x.t.name.split(':')[0]}${x.where && x.atKm ? html` <span class="muted">(${x.where})</span>` : ''}${x.t.parts ? html`<div class="small">${t('maint.take', {parts: x.t.parts})}</div>` : ''}</li>`)}</ul>` : ''}
   ${m.tasks.length ? html`<h2>${t('maint.tasks')} ${hq('mantenimiento.tareas')}</h2>
-  ${rows.map(({task: x, s}) => { const cls = ST[s.st], txt = t(`maint.st.${s.st}`); return html`<details class="task ${cls}" id="mtask_${x.id}">
+  ${taskList(rows, ({task: x, s}) => { const cls = ST[s.st], txt = t(`maint.st.${s.st}`); return html`<details class="task ${cls}" id="mtask_${x.id}">
     <summary><span class="dot ${cls}" title="${txt}"></span>${svcBadge(x, m)}<span class="tn">${x.name.split(':')[0]}</span><span class="tl">${s.left != null ? (s.left <= 0 ? t('maint.past', {km: fmt(-s.left)}) : `${fmt(s.left)} km`) : s.daysLeft != null ? days(s.daysLeft) : txt}</span></summary>
     ${x.name.includes(':') ? html`<p class="small">${x.name.split(':').slice(1).join(':').trim()}</p>` : ''}
     <div class="row tight">

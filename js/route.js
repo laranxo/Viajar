@@ -1,7 +1,7 @@
 // La ruta de un escenario como lista de paradas. Se guarda como tramos seguidos (legs[i].b === legs[i + 1].a), que es lo
 // que usan los cálculos; aquí se editan las paradas y se rehacen los tramos conservando los datos de los que no cambian
 // (km, peaje, ferri, tipo de vía, noches). Sin DOM: se prueba con node --test.
-import {place} from './model.js';
+import {place, newScenario} from './model.js';
 import {findFerry} from './geo.js';
 import {haversine} from './util.js';
 
@@ -138,6 +138,12 @@ export function editStops(sc, fn) {
   redoStack.length = 0;
   setStops(sc, ids);
   return true;
+}
+/** Pone una ruta base en un escenario (paradas, días y nombre), guardando antes las paradas para Deshacer. */
+export function applyRoute(sc, r) {
+  rememberLegs(sc);
+  const {legs, days, base, fit} = newScenario(r);
+  Object.assign(sc, {legs, origin: null, days, name: r.name, base, fit});
 }
 /** Guarda lo anterior antes de un cambio en un tramo (tipo, km, noches…) para poder deshacerlo. */
 export function rememberLegs(sc) { delete sc.fit; undoStack.push(snap(sc)); if (undoStack.length > MAX_UNDO) undoStack.shift(); redoStack.length = 0; }

@@ -2,7 +2,7 @@
 import {html, th, raw} from '../html.js';
 import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
-import {S, DB, scn, cname, newScenario} from '../model.js';
+import {S, DB, scn, cname} from '../model.js';
 import {compute} from '../calc.js';
 import {cachedRoute} from '../geo.js';
 import {options, kpi, link, passTag} from '../components.js';
@@ -12,7 +12,7 @@ import {fmt, fdate, list, days} from '../util.js';
 import {stages, stageDays} from '../stages.js';
 import {stageKm, unfit} from '../fitdays.js';
 import {routeSheet} from '../routeinfo.js';
-import {rememberLegs} from '../route.js';
+import {applyRoute} from '../route.js';
 import {askForum} from '../forum.js';
 import {sitesOnRoute, allSites} from '../sitesui.js';
 import {limitsView} from '../limitsui.js';
@@ -126,9 +126,7 @@ on('change', 'stageKm', el => { S.settings.stageKm = +el.value || null; return c
 on('change', 'scnName', el => { scn().name = el.value; return commit(); });
 on('change', 'preset', el => {
   const r = DB.routes.find(x => x.id === el.value); if (!r) return;
-  rememberLegs(scn());
-  const {legs, days, base, fit} = newScenario(r);
-  Object.assign(scn(), {legs, origin: null, days, name: r.name, base, fit});
+  applyRoute(scn(), r);
   return commit(); // commit reparte los días de la ruta en noches por parada (js/fitdays.js)
 });
 on('click', 'daysFromStages', () => {

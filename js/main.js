@@ -16,6 +16,7 @@ import {foldBlocks, initFold, openForPrint} from './fold.js';
 import {maxify} from './maxi.js';
 import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate, VERSION} from './install.js';
 import {openChangelog} from './changelog.js';
+import {onboard} from './onboard.js';
 import * as panel from './views/panel.js';
 import * as ruta from './views/ruta.js';
 import * as gastos from './views/gastos.js';
@@ -70,7 +71,7 @@ function draw() {
   [...$('#scnSel').options].forEach((o, i) => { o.textContent = shortName(S.scenarios[i].name); o.title = S.scenarios[i].name; });
   $('#net').textContent = navigator.onLine ? t('app.online') : t('app.offline');
   $('#net').classList.toggle('off', !navigator.onLine);
-  const first = String(notice(name) || welcome(name)); // de una en una, para que el plan se vea (C-18): primero el aviso, luego la bienvenida y luego la del contador
+  const first = String(onboard(name) || notice(name)); // de una en una, para que el plan se vea (C-18): primer uso en 3 pasos (o el aviso, a quien ya lo hizo) y luego la del contador
   // al repintar la misma pantalla, las fichas abiertas (<details id>) siguen abiertas: escribir en una no la cierra
   const keep = changed ? [] : [...document.querySelectorAll('#main details[open][id]')].map(d => d.id); // i18n: no (selector)
   paintPass(true);
@@ -96,16 +97,7 @@ function notice(name) {
     <div class="row"><button class="pri" data-act="noticeOk">${t('app.notice.ok')}</button></div></div>`;
 }
 
-/** Tarjeta de bienvenida la primera vez: ofrece el tutorial de primeros pasos. */
-function welcome(name) {
-  if (S.settings.welcomed || name !== 'panel' || tourActive()) return '';
-  return html`<div class="card welcome"><h3>${t('app.welcome.title')}</h3>
-    <p>${t('app.welcome.text')}</p>
-    <div class="row"><button class="pri" data-act="welcomeTour">${t('app.welcome.tour')}</button><a class="btn" href="#ayuda">${t('app.welcome.guide')}</a><button data-act="welcomeClose">${t('app.welcome.later')}</button></div></div>`;
-}
-on('click', 'welcomeTour', () => { S.settings.welcomed = true; save(); startTour('inicio'); });
 on('click', 'noticeOk', () => { S.settings.noticeOk = true; return commit(); });
-on('click', 'welcomeClose', () => { S.settings.welcomed = true; return commit(); });
 
 /** Aviso de versión nueva: no se usa hasta que el usuario pulsa «Actualizar». */
 function drawUpdate() {

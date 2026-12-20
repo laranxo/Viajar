@@ -4,7 +4,7 @@ import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, DB, datum, cname} from '../model.js';
 import {updateAll} from '../online.js';
-import {kpi, badge, foldGroups} from '../components.js';
+import {kpi, badge, foldGroups, actionBar} from '../components.js';
 import {on, render} from '../events.js';
 import {goTo} from '../nav.js';
 import {fmt, fdate} from '../util.js';
@@ -14,10 +14,19 @@ const MAX_AGE = {economia: 7, combustible: 30};
 const DEFAULT_MAX_AGE = 180;
 const ageDays = d => (Date.now() - new Date(d)) / 864e5;
 
-/** Lista de datos partida por país en bloques plegables, con cuántos tiene cada uno. */
-const byCountry = (id, list, line) => list.length ? foldGroups(id, list, x => x.country || '', {name: c => c ? cname(c) : t('dat.general'), first: [''],
-  info: (k, xs) => html`<span class="small muted">${xs.length}</span>`, body: xs => html`<ul class="dense">${xs.map(x => html`<li>${line(x)}</li>`)}</ul>`})
-  : html`<p class="muted">${t('dat.none')}</p>`;
+/** Con más países que estos, la lista entera va plegada tras su resumen (n.º 10 de «más intuitiva»). */
+const FEW = 4;
+/**
+ * Lista de datos partida por país en bloques plegables, con cuántos tiene cada uno. Si son muchos países, plegada
+ * entera tras una línea («35 datos en 22 países»), para que no abra de golpe una lista larga.
+ */
+function byCountry(id, list, line) {
+  if (!list.length) return html`<p class="muted">${t('dat.none')}</p>`;
+  const groups = foldGroups(id, list, x => x.country || '', {name: c => c ? cname(c) : t('dat.general'), first: [''],
+    info: (k, xs) => html`<span class="small muted">${xs.length}</span>`, body: xs => html`<ul class="dense">${xs.map(x => html`<li>${line(x)}</li>`)}</ul>`});
+  if (groups.length <= FEW) return groups;
+  return html`<details class="card grp-all"><summary>${t('dat.inCountries', {n: list.length, c: groups.length})}</summary>${groups}</details>`;
+}
 
 /** Pinta Datos: estado de la base, tipos de fuente, pendientes, desactualizados e histórico de cambios. */
 export function view() {
@@ -40,7 +49,8 @@ export function view() {
   <h2>${t('dat.types')} ${hq('datos.tipos')}</h2>
   <p class="small">${t('dat.types.list')}</p>
   <h2>${t('dat.pending')} ${hq('datos.pendientes')}</h2>${byCountry('datos.pendientes', pending, x => x.label)}
-  <h2>${t('dat.oldTitle')} ${hq('datos.viejos')}</h2>${byCountry('datos.viejos', old, x => `${x.label} (${fdate(x.consulted, 'num')})`)}
+  <h2>${t('dat.oldTitle')} ${hq('datos.viejos')}</h2>
+  ${old.length ? actionBar('', html`<button class="sm pri" data-act="updateNow">${t('dat.update')}</button>`) : ''}${byCountry('datos.viejos', old, x => `${x.label} (${fdate(x.consulted, 'num')})`)}
   <h2>${t('dat.history')} ${hq('datos.historico')}</h2>
   ${history.length ? html`<div class="scroll"><table><thead><tr><th>${t('hoy.date')}</th><th>${t('src.datum')}</th><th class="n">${t('dat.before')}</th><th class="n">${t('dat.now')}</th></tr></thead><tbody>${history.map(h => html`<tr><td>${fdate(h.date, 'num')}</td><td>${h.what}</td><td class="n">${h.from}</td><td class="n">${h.to}</td></tr>`)}</tbody></table></div>` : html`<p class="muted">${t('dat.noHistory')}</p>`}
   <h2>${t('dat.notes')} ${hq('datos.notas')}</h2><ul>${DB.meta.notes.map(n => html`<li>${n}</li>`)}</ul>`;

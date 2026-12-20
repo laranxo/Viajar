@@ -67,8 +67,8 @@ function climateNow(st, m) {
  * {R, W, T, L, i, kmIn, toNext, engine, fuel, real, st, at, strips}; strips (las franjas de viento, avisos y límites)
  * solo se pinta si se pide.
  */
-export function tripContext() {
-  const R = compute(scn()), V = S.vehicle, P = saved();
+export function tripContext(R = compute(scn())) {
+  const V = S.vehicle, P = saved();
   if (!R.legs.length) return null;
   const W = where(R, P), i = W.i, usable = R.cap - (+V.reserve || 0), rate = R.kmTotal ? R.litersTotal / R.kmTotal : 0;
   // lo gastado, con el consumo de cada tramo recorrido (terreno y relieve), no con el medio del viaje (B-01)
