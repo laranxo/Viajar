@@ -3,6 +3,7 @@
 import {haversine, fmtDec, daysSince, KM_LAT, kmLon} from './util.js';
 import {t, has} from './i18n.js';
 import {pointsAlongLeg, legKey} from './geo.js';
+import {isTruck} from './vehicles.js';
 
 /** Categorías: icono, nombre (label, de locales/), color en el mapa y etiquetas de OpenStreetMap ([clave, valor]) que las definen. */
 export const SITE_CATS = {
@@ -114,16 +115,18 @@ export const siteUrl = s => s.id.startsWith('OSM_') ? 'https://www.openstreetmap
 export const SITES_SOURCE = {source_name: 'OpenStreetMap (ODbL)', // i18n: no (nombre de la fuente)
   url: 'https://www.openstreetmap.org/copyright', source_type: 'E', reliability: 'baja', status: 'estimado'};
 
+/** Vehículos con los que se duerme dentro (camión, autocaravana, furgoneta o caravana): los que afecta «no admite autocaravanas». */
+export const livesIn = V => isTruck(V) || ['autocaravana', 'furgoneta', 'caravana'].includes(V.type);
 /**
  * ¿Cabe el vehículo? Lee las limitaciones que haya puesto en OpenStreetMap: altura y largo máximos,
- * autocaravanas no admitidas o pesados prohibidos (solo si tu MMA pasa de 3.500 kg).
+ * autocaravanas no admitidas (si duermes dentro) o pesados prohibidos (solo si tu MMA pasa de 3.500 kg).
  * Devuelve la lista de motivos por los que no cabe (vacía si nada lo impide; OpenStreetMap casi nunca lo dice).
  */
 export function siteLimits(s, V) {
   const why = [];
   if (s.maxh && +V.height && s.maxh < +V.height) why.push(t('site.maxh', {m: fmtDec(s.maxh)}));
   if (s.maxl && +V.length && s.maxl < +V.length) why.push(t('site.maxl', {m: fmtDec(s.maxl)}));
-  if (s.motorhome === 'no') why.push(t('site.noMotorhome'));
+  if (s.motorhome === 'no' && livesIn(V)) why.push(t('site.noMotorhome'));
   if (s.hgv === 'no' && +V.mma > 3500) why.push(t('site.noHgv'));
   if (s.bigrig === 'no' && (+V.mma > 3500 || +V.length > 7)) why.push(t('site.noBigrig'));
   return why;

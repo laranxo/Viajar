@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {haversine} from '../js/util.js';
-import {siteAge, osmMeters, parseOsmSites, siteLimits, siteIn, siteName, routeBoxes, sitesQuery, sitesByLeg, sitesAhead, routeKey, sitesKey, mainCat, siteUrl, SITE_CATS} from '../js/sites.js';
+import {siteAge, osmMeters, parseOsmSites, siteLimits, livesIn, siteIn, siteName, routeBoxes, sitesQuery, sitesByLeg, sitesAhead, routeKey, sitesKey, mainCat, siteUrl, SITE_CATS} from '../js/sites.js';
 
 setState(null);
 setBaseDB(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))));
@@ -178,4 +178,11 @@ test('campings públicos: gestor público por operator:type o por nombre del org
   assert.equal(by.OSM_node_3.pub, 1); assert.equal(by.OSM_node_3.res, 'no');
   assert.equal(by.OSM_node_4.pub, undefined, 'una empresa no es pública'); assert.equal(by.OSM_node_4.web, 'https://example.org/pins');
   assert.equal(by.OSM_node_5.pub, undefined, 'solo los sitios para dormir'); assert.equal(by.OSM_node_5.web, undefined);
+});
+
+test('«no admite autocaravanas» solo cuenta si duermes dentro del vehículo', () => {
+  assert.ok(livesIn({type: 'autocaravana'}) && livesIn({type: 'caravana'}) && livesIn({type: 'furgoneta'}) && livesIn({type: 'camion'}));
+  assert.ok(!livesIn({type: 'coche'}) && !livesIn({type: 'moto'}) && !livesIn({type: 'bici'}));
+  assert.deepEqual(siteLimits({motorhome: 'no'}, {type: 'coche', height: 1.5, length: 4.5, mma: 1800}), []);
+  assert.deepEqual(siteLimits({motorhome: 'no'}, {type: 'autocaravana', height: 3, length: 7, mma: 3500}), ['no admite autocaravanas']);
 });

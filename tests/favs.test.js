@@ -45,3 +45,23 @@ test('En ruta avisa de los míos que vienen por delante, con su nota, y no de lo
   S.siteMarks = {[s.id]: {date: '2026-12-16'}};
   assert.deepEqual(favsAhead(R.legs, k, 0), [], 'cerrado no avisa');
 });
+
+test('«Tu vehículo › Solo donde cabe» quita los sitios que no admiten tus medidas y deja tus ★', async () => {
+  fresh();
+  const R = compute(scn()), A = R.legs.find(r => r.l.terrain !== 'ferry').A;
+  const at = (id, x) => ({id, cat: 'pernocta', svc: [], lat: A.lat, lon: A.lon, kind: 'camp_site', name: id, ...x});
+  const low = at('OSM_node_1', {maxh: 2.5}), noMh = at('OSM_node_2', {motorhome: 'no'}), ok = at('OSM_node_3');
+  S.live.osmSites = {items: [low, noMh, ok], date: '2026-12-20'};
+  const ids = () => [...new Set(sitesOnRoute(R.legs, ['pernocta'], 10).flat().map(x => x.p.id))].sort();
+  assert.deepEqual(ids(), ['OSM_node_1', 'OSM_node_2', 'OSM_node_3'], 'sin filtro salen todos');
+  await handler('click', 'siteFav')({dataset: {id: low.id}});
+  await handler('change', 'siteFit')({value: '1'});
+  assert.equal(S.settings.siteFit, true);
+  assert.deepEqual(ids(), ['OSM_node_3'], 'el camión de 3,5 m no cabe bajo 2,5 m ni donde no admiten autocaravanas');
+  assert.ok(mapSites(R.legs).some(s => s.id === low.id), 'tus ★ siguen en el mapa aunque no quepa');
+  Object.assign(S.vehicle, {type: 'coche', height: 1.5, length: 4.5, mma: 1800});
+  assert.deepEqual(ids(), ['OSM_node_1', 'OSM_node_2', 'OSM_node_3'], 'un coche de 1,5 m cabe bajo 2,5 m y «no admite autocaravanas» no le afecta');
+  await handler('change', 'siteFit')({value: ''});
+  assert.equal(S.settings.siteFit, false);
+  assert.equal(ids().length, 3);
+});

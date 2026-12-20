@@ -43,8 +43,11 @@ let memo = null;
 /** Sitios por tramo con los filtros elegidos. Se recuerda el último cálculo: cruzar miles de puntos con la ruta cuesta. */
 export function sitesOnRoute(legs, cats = siteCats(), km = siteKm()) {
   const all = allSites(), closed = Object.keys(S.siteMarks || {}).join(), pub = !!S.settings.sitePub;
-  const sig = legs.map(r => r.l.terrain).join() + routeKey(legs.map(r => r.l), S.live.osrm) + cats.join() + km + closed + pub;
-  if (memo?.all !== all || memo.sig !== sig) memo = {all, sig, out: sitesByLeg(legs, all.filter(s => !S.siteMarks?.[s.id] && (!pub || pubOk(s))), cats, km)};
+  const V = S.settings.siteFit ? envelope(S.vehicle) : null, fit = V ? [V.type, V.height, V.length, V.mma].join('/') : '';
+  const sig = legs.map(r => r.l.terrain).join() + routeKey(legs.map(r => r.l), S.live.osrm) + cats.join() + km + closed + pub + fit;
+  if (memo?.all !== all || memo.sig !== sig) {
+    memo = {all, sig, out: sitesByLeg(legs, all.filter(s => !S.siteMarks?.[s.id] && (!pub || pubOk(s)) && (!V || !siteLimits(s, V).length)), cats, km)};
+  }
   return memo.out;
 }
 
@@ -54,7 +57,8 @@ export const pubOk = s => s.cat !== 'pernocta' || !!s.pub || s.fee === 'no';
 export const siteFilters = () => html`<div class="chips sm" role="group" aria-label="${t('site.what')}">${Object.entries(SITE_CATS).filter(([k, c]) => !c.local || ioSites()?.items.some(s => s.cat === k)).map(([k, c]) =>
   html`<button class="chip" data-act="siteCat" data-k="${k}" aria-pressed="${siteCats().includes(k)}">${c.icon} ${c.label}</button>`)}</div>
   <div class="row tight"><div><label for="siteKm">${t('site.within')}</label><select id="siteKm" data-ch="siteKm">${options(SITE_KM_OPTIONS.map(k => [String(k), t('site.kmRoute', {km: fmt(k)})]), String(siteKm()))}</select></div>
-  <div><label for="sitePub">${t('site.pubFilter')}</label><select id="sitePub" data-ch="sitePub">${options([['', t('site.pubAll')], ['1', t('site.pubOnly')]], S.settings.sitePub ? '1' : '')}</select></div></div>`;
+  <div><label for="sitePub">${t('site.pubFilter')}</label><select id="sitePub" data-ch="sitePub">${options([['', t('site.pubAll')], ['1', t('site.pubOnly')]], S.settings.sitePub ? '1' : '')}</select></div>
+  <div><label for="siteFit">${t('site.fitFilter')}</label><select id="siteFit" data-ch="siteFit">${options([['', t('site.fitAll')], ['1', t('site.fitOnly')]], S.settings.siteFit ? '1' : '')}</select></div></div>`;
 
 /** Descripción corta: icono, tipo, precio, servicios y avisos (texto plano, también sirve para el mapa). */
 export function siteFacts(s, V = envelope(S.vehicle)) { // con convoy, las medidas del más grande
@@ -219,6 +223,7 @@ on('click', 'siteClosed', (el, e) => { e?.preventDefault(); (S.siteMarks ||= {})
 on('click', 'siteUnmark', () => { S.siteMarks = {}; return commit(); });
 on('change', 'siteKm', el => { S.settings.siteKm = +el.value; return commit(); });
 on('change', 'sitePub', el => { S.settings.sitePub = el.value === '1'; return commit(); });
+on('change', 'siteFit', el => { S.settings.siteFit = el.value === '1'; return commit(); });
 on('click', 'sitesGet', async () => {
   if (!navigator.onLine) return toast(t('site.offline'));
   const run = updateOsmSites(scn(), {force: true});
