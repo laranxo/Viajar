@@ -9,7 +9,7 @@ import {daysOf, entriesOf} from '../journal.js';
 import {trackPoints, trackSegments, pointText, TRACK_LAYER, mapFocus} from '../track.js';
 import {compute, fuelEur} from '../calc.js';
 import {cachedRoute, movePlace, nearestCountry, fuelPoints, ROAD_FACTOR} from '../geo.js';
-import {parseGeo} from '../gpx.js';
+import {parseGeo, flipLines} from '../gpx.js';
 import {tripFile} from '../tripexport.js';
 import {getWorld, loadWorld} from '../mapsvg.js';
 import {twoFingerOptions, twoFingerHint} from '../twofinger.js';
@@ -29,6 +29,9 @@ import {$, esc, fmt, fdate, list, toast, download, shortName, geoUrl} from '../u
 import {eur} from '../money.js';
 import {loadPrices, pricesAlong, PRICE_SRC} from '../pumpprices.js';
 import {loadMapLibs} from '../maplibs.js';
+import {driving, stopDrive, startGps, fix} from '../drive.js';
+import {driveView, driveEmpty, driveMap, paintGps} from '../driveui.js';
+import {tripContext, refreshAhead} from './enruta.js';
 
 // Fondos y capas van por identificador (es lo que se guarda en Ajustes); su nombre, en locales/: map.base.* y map.layer.*.
 /** Fondos con teselas en línea: [dirección, atribución, zoom máximo]. Las atribuciones van tal cual (son legales). */
@@ -44,21 +47,60 @@ const baseName = id => t(`map.base.${id}`), layerName = id => t(`map.layer.${id}
 const COLORS = {real: '#b5179e', route: '#c4621d', ferry: '#2b6cb0', open: '#2e7d4f', closed: '#b3261e', refuel: '#e8a23a', user: '#0f766e', city: '#2b2a26'};
 
 let map = null;
-/** Mapa a pantalla completa (con la hoja de paradas), parada que se mueve con el centro del mapa y último encuadre. */
-let full = false, moving = null, lastView = null;
+/**
+ * Mapa a pantalla completa (con la hoja de abajo; null: aún sin leer de Ajustes, que lo recuerda), pestaña de la hoja,
+ * si la hoja está abierta, parada que se mueve con el centro del mapa y último encuadre.
+ */
+let full = null, tab = 'route', sheetOpen = null, moving = null, lastView = null;
+/**
+ * Navegar: tu posición en el mapa, si el mapa la sigue (deja de seguirla al arrastrarlo; ◎ vuelve), si ya se centró en
+ * ella al entrar y si el modo estaba en marcha en el último pintado. keep: el próximo pintado solo cambió la hoja (una
+ * pestaña): se reutiliza el mapa tal cual, sin rehacer sus capas ni cerrar su ficha abierta.
+ */
+let me = null, follow = true, centered = false, wasNav = false, keep = false;
+/** Tu posición en Navegar: un punto o, si te mueves, una flecha que gira con el rumbo (las dos en el mismo dibujo). */
+const ME_ICON = '<i><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="11"/><path d="M17 3 30 30 17 23 4 30Z"/></svg></i>'; // i18n: no (dibujo)
+/** Pestañas de la hoja del mapa a pantalla completa (nombre: map.tab.<id>). */
+const TABS = ['route', 'sites', 'maps'];
+/** Colores de las pistas importadas, por orden de llegada (se puede cambiar cada una). */
+const TRACK_COLORS = ['#0f766e', '#b5179e', '#2b6cb0', '#7b4fc4', '#c4621d', '#2e7d4f'];
 
 /** Lo que va encima del mapa: la barra de «mover con el centro» y su cruz. */
 const moveBar = () => moving == null ? '' : html`<div class="movebar">${t('stops.moveHint', {n: moving.map(i => i + 1).join('·')})}
   <span class="btns"><button class="sm pri" data-act="moveHere">${t('stops.moveHere')}</button><button class="sm" data-act="moveCancel">${t('u.cancel')}</button></span></div><div class="xhair" aria-hidden="true"></div>`;
 
-/** Pantalla completa: solo el mapa y, abajo, la hoja con «Añadir parada» y las paradas. */
-const fullView = () => html`<div class="mapfull"><div id="lmap"></div>${moveBar()}
-  <details class="sheet" ${stopsOf(scn()).length ? '' : 'open'}><summary>${t('stops.title')} (${stopsOf(scn()).length})</summary>${addStopForm()}${routeBar()}${stopsList()}</details></div>`;
+/** Modos del Mapa: ✏️ Planificar (la ruta, los sitios y los mapas) y 🧭 Navegar (el modo conducción con el mapa). */
+const modes = () => html`<nav class="mapmodes seg" aria-label="${t('map.modes')}"><button class="on" aria-pressed="true" disabled>✏️ ${t('map.mode.plan')}</button>
+  <button aria-pressed="false" data-act="driveOn">🧭 ${t('map.mode.nav')}</button></nav>`;
 
-/** Pinta el esqueleto del Mapa (buscador, contenedor, sitios, paradas, mapas sin conexión y GPX); el mapa se crea en after(). */
+/** Lo que va en cada pestaña de la hoja: la ruta (buscar y paradas), los sitios útiles y los mapas y pistas. */
+const TAB_BODY = {route: () => html`${addStopForm()}${routeBar()}${stopsList()}`, sites: () => sitesCard() || html`<p class="muted">${t('map.tab.noRoute')}</p>`, maps: () => mapsBlocks()};
+
+/** Pantalla completa: el mapa con los modos arriba y, abajo (a la derecha en pantallas anchas), la hoja con pestañas. */
+function fullView() {
+  const n = stopsOf(scn()).length;
+  sheetOpen ??= !n; // sin paradas, abierta en «Ruta» para empezar
+  return html`<div class="mapfull">${modes()}<div id="lmap"></div>${moveBar()}
+  <section class="sheet ${sheetOpen ? 'open' : ''}" aria-label="${t('map.sheet')}">
+    <div class="seg sheet-tabs" role="tablist">${TABS.map(k => html`<button role="tab" aria-selected="${sheetOpen && k === tab}" class="${sheetOpen && k === tab ? 'on' : ''}"
+      data-act="mapTab" data-k="${k}">${t(`map.tab.${k}`, {n})}</button>`)}</div>
+    ${sheetOpen ? html`<div class="sheet-body" role="tabpanel">${TAB_BODY[tab]()}</div>` : ''}
+  </section></div>`;
+}
+
+/** Navegar: el modo conducción (lo que eliges en Ajustes) con el mapa encima (a la izquierda en horizontal), o solo los datos. */
+function navView() {
+  const C = tripContext(), drive = C ? driveView(C) : driveEmpty();
+  return driveMap() ? html`<div class="navi"><div class="navmap"><div id="lmap"></div></div>${drive}</div>` : drive;
+}
+
+/** Pinta el Mapa: Navegar, el mapa a pantalla completa o la página (buscador, mapa, sitios, paradas, mapas sin conexión y GPX); el mapa se crea en after(). */
 export function view() {
+  if (driving()) return navView();
+  full ??= !!S.settings.mapFull; // se abre como lo dejaste
   if (full) return fullView();
   return html`<h1>${t('map.title')}</h1>
+  ${modes()}
   ${cols2(html`${addStopForm()}
   <p class="small muted">${t('map.search.note')} ${hq('mapa.buscar')}</p>`,
   html`<div class="mapbox"><div id="lmap"></div>${moveBar()}</div>
@@ -67,7 +109,11 @@ export function view() {
   <h2>${t('stops.title')} ${hq('mapa.paradas')}</h2>
   ${routeBar()}
   ${stopsList()}
-  <h2>${t('map.own')} ${hq('mapa.propio')}</h2>
+  ${mapsBlocks()}`, 'map')}`;
+}
+
+/** Mapas sin conexión (detallado y ligero) y pistas (GPX y KML): en la página, debajo del mapa, y en la pestaña «Mapas y pistas». */
+const mapsBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h2>
   <div class="card">
     <div class="small">${tmd('map.own.note', {layer: baseName(OWN_BASE), relief: layerName(RELIEF_LAYER)})}</div>
     ${actionBar('', html`<button class="pri" data-act="mapsRoute" hidden></button>`)}
@@ -85,9 +131,16 @@ export function view() {
     <div class="row"><button data-act="tripExport" data-k="gpx">${t('map.gpx.scenario')}</button><button data-act="tripExport" data-k="kml">${t('map.kml.scenario')}</button>
       <label class="btn" for="gpxIn">${t('map.gpx.import')}</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden></div>
     <div class="small muted note">${tmd('map.gpx.note')}</div>
-    ${S.layers.length ? html`<p class="small">${t('map.imported')} ${S.layers.map((l, i) => html`${l.name} (${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}) <button class="sm" data-act="layerStops" data-i="${i}">${t('map.gpx.toStops')}</button> <button class="sm" data-act="layerDel" data-i="${i}" aria-label="${t('map.layerDel')}">✕</button> `)}</p>` : ''}
-  </div>`, 'map')}`;
-}
+    ${S.layers.length ? html`<h3>${t('map.imported')}</h3><ul class="stops dl tracks">${S.layers.map(trackRow)}</ul>` : ''}
+  </div>`;
+
+/** Una pista importada: su color, nombre y tamaño, y 👁 verla o no, ⇄ darle la vuelta, → Paradas y ✕ quitarla. */
+const trackRow = (l, i) => html`<li class="trk${l.hide ? ' off' : ''}"><span class="lg" style="background:${l.color || COLORS.user}"></span>
+  <b>${l.name}</b> <span class="small muted">${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}${l.hide ? ' · ' + t('map.trk.hidden') : ''}</span>
+  <span class="btns"><button class="sm" data-act="layerHide" data-i="${i}" aria-pressed="${!l.hide}">${l.hide ? '🚫 ' + t('map.trk.show') : '👁 ' + t('map.trk.hide')}</button>
+  <button class="sm" data-act="layerFlip" data-i="${i}">⇄ ${t('map.trk.flip')}</button>
+  <button class="sm" data-act="layerStops" data-i="${i}">${t('map.gpx.toStops')}</button>
+  <button class="sm" data-act="layerDel" data-i="${i}" aria-label="${t('map.layerDel')}">✕</button></span></li>`;
 
 /** Sitios útiles a lo largo de la ruta del escenario: filtros, descarga y lista por tramo. */
 function sitesCard() {
@@ -165,9 +218,10 @@ function buildLayers(L) {
   const max = Math.max(...Object.values(prices), 0.01);
   Object.entries(prices).forEach(([c, e]) => polygons(c, ll => fuel.addLayer(L.polygon(ll, {weight: 0, fillColor: `hsl(${120 - 120 * e / max},65%,45%)`, fillOpacity: .4}).bindTooltip(esc(t('map.fuelTip', {c: cname(c), fuel: fuelName(S.vehicle), v: eur(e, 2, c)})), {sticky: true}))));
   R.refuels.forEach(x => refuels.addLayer(dot(L, x.place.lat, x.place.lon, COLORS.refuel, 7).bindTooltip(esc(t('map.refuelTip', {l: fmt(x.liters), place: x.place.name, v: eur(x.eur, 0, x.country)})))));
-  S.layers.forEach(ly => {
-    ly.lines.forEach(l => user.addLayer(L.polyline(toLatLng(l), {color: COLORS.user, weight: 3}).bindTooltip(esc(ly.name)))); // nombre del archivo: texto, no HTML
-    ly.pts.forEach(p => user.addLayer(dot(L, p.lat, p.lon, COLORS.user).bindPopup(popupPlace({name: p.name || ly.name, lat: p.lat, lon: p.lon, country: nearestCountry(p.lat, p.lon), type: 'importado'}))));
+  S.layers.filter(ly => !ly.hide).forEach(ly => {
+    const color = ly.color || COLORS.user;
+    ly.lines.forEach(l => user.addLayer(L.polyline(toLatLng(l), {color, weight: 4}).bindTooltip(esc(ly.name)))); // nombre del archivo: texto, no HTML
+    ly.pts.forEach(p => user.addLayer(dot(L, p.lat, p.lon, color).bindPopup(popupPlace({name: p.name || ly.name, lat: p.lat, lon: p.lon, country: nearestCountry(p.lat, p.lon), type: 'importado'}))));
   });
   return g;
 }
@@ -188,8 +242,16 @@ function drawTrack(L, group) {
 
 /** Crea el mapa Leaflet con sus capas (mapa propio, relieve, ruta, lugares, sitios, GPX) y rellena las listas de zonas y mapas. */
 export async function after() {
+  const nav = driving();
+  document.body.classList.toggle('mapfull-on', !!full && !nav);
+  if (nav !== wasNav) { wasNav = nav; follow = true; centered = false; } // al entrar en Navegar, el mapa te sigue
+  if (nav) refreshAhead(); // viento y avisos por delante, como en En ruta
   const el = $('#lmap');
   if (!el) return;
+  if (keep && map) { // solo cambió la hoja: el mismo mapa en su sitio nuevo
+    keep = false; el.replaceWith(map.getContainer()); map.invalidateSize(); fillZones(); fillMaps(); return;
+  }
+  keep = false;
   fillZones(); // las listas de zonas y mapas para guardar no necesitan Leaflet: salen aunque tarde o falle
   fillMaps();
   const [L, , [idx, rel]] = await Promise.all([loadMapLibs(), loadWorld(), mapIndexes(), loadPrices(routeCountries(scn()))]); // librerías solo al abrir Mapa (A-15), a la vez que lo demás
@@ -198,9 +260,11 @@ export async function after() {
   const mine = idx ? await savedMaps() : [], own = idx ? await ownBaseLayer(L, idx) : null;
   const shade = await reliefLayer(L, rel, RELIEF_LAYER);
   if (!el.isConnected) return; // se cambió de pantalla mientras se preparaba
-  if (map) { lastView = {c: map.getCenter(), z: map.getZoom()}; map.remove(); } // repintado tras un cambio: el mismo encuadre
-  map = L.map(el, {preferCanvas: true, ...twoFingerOptions()});
-  twoFingerHint(map);
+  if (map) { lastView = {c: map.getCenter(), z: map.getZoom()}; map.remove(); me = null; } // repintado tras un cambio: el mismo encuadre
+  // en la página, un dedo la desplaza y dos mueven el mapa; a pantalla completa y en Navegar no hay página: un dedo basta
+  const alone = full || nav;
+  map = L.map(el, {preferCanvas: true, ...alone ? {} : twoFingerOptions()});
+  if (!alone) twoFingerHint(map);
   // sombreado de relieve encima del fondo y debajo de las capas, multiplicando: el blanco del llano no tapa nada
   Object.assign(map.createPane(RELIEF_LAYER).style, {zIndex: 250, mixBlendMode: 'multiply', pointerEvents: 'none'});
   const bases = Object.fromEntries(Object.entries(BASES).map(([n, [url, attribution, maxZoom]]) => [n, L.tileLayer(url, {attribution, maxZoom, subdomains: 'abc'})]));
@@ -241,17 +305,43 @@ export async function after() {
   const focus = place(mapFocus.place); mapFocus.place = null;
   if (focus) map.setView([focus.lat, focus.lon], 13); // «Ver en el mapa» de un lugar: centrado y con su ficha abierta
   else if (lastView) map.setView(lastView.c, lastView.z); // repintado tras un cambio: el mismo encuadre
-  else if (bounds.isValid()) map.fitBounds(bounds, {padding: [20, 20]}); else map.setView([30, 2], 4);
+  else if (bounds.isValid()) map.fitBounds(bounds, fitPad()); else map.setView([30, 2], 4);
   if (focus) placeMarker(L, focus);
   // tocar (o mantener pulsado) el mapa: salir, parada o llegar aquí
   map.on('click contextmenu', e => { // i18n: no (eventos de Leaflet)
     const lat = +e.latlng.lat.toFixed(5), lon = +e.latlng.lng.toFixed(5);
     L.popup().setLatLng(e.latlng).setContent(`<b>${lat}, ${lon}</b><br>${addButtons({lat, lon})}<br><a href="${geoUrl({lat, lon})}">${esc(t('map.openOsmAnd'))}</a><br>${landButton({lat, lon})}`).openOn(map);
   });
-  // pantalla completa
-  const Full = L.Control.extend({onAdd: () => { const b = L.DomUtil.create('button', 'leaflet-bar mapfull-btn'); b.type = 'button'; b.dataset.act = 'mapFull'; // i18n: no (clases CSS)
-    b.textContent = full ? '✕' : '⛶'; b.title = b.ariaLabel = full ? t('map.fullExit') : t('map.full'); return b; }});
-  new Full({position: 'topleft'}).addTo(map);
+  // pantalla completa; en Navegar, ◎ vuelve a seguir tu posición
+  const button = (act, text, label) => L.Control.extend({onAdd: () => { const b = L.DomUtil.create('button', 'leaflet-bar mapfull-btn'); b.type = 'button'; b.dataset.act = act; // i18n: no (clase CSS)
+    b.textContent = text; b.title = b.ariaLabel = label; return b; }});
+  if (nav) { const B = button('navFollow', '◎', t('map.follow')); new B({position: 'topleft'}).addTo(map); gpsMark(L); }
+  else { const B = button('mapFull', full ? '✕' : '⛶', full ? t('map.fullExit') : t('map.full')); new B({position: 'topleft'}).addTo(map); }
+}
+
+/** Márgenes al encuadrar la ruta: que no quede debajo de los modos ni de la hoja (abajo en el móvil, a la derecha en pantalla ancha). */
+function fitPad() {
+  const sh = $('.mapfull .sheet')?.getBoundingClientRect(), top = full ? 70 : 20; // i18n: no (selector)
+  if (!sh) return {paddingTopLeft: [20, top], paddingBottomRight: [20, 20]};
+  const side = sh.top <= 1 && sh.left > 0; // la hoja a la derecha, a toda la altura
+  return {paddingTopLeft: [20, top], paddingBottomRight: side ? [innerWidth - sh.left + 20, 20] : [20, innerHeight - sh.top + 20]};
+}
+
+/** Navegar: tu posición (flecha con el rumbo si te mueves) y el mapa que la sigue hasta que lo mueves con el dedo. */
+function gpsMark(L) {
+  const draw = f => {
+    if (!map || !f) return;
+    const ll = [f.lat, f.lon], moving = f.heading != null && f.speed > 3;
+    if (!me) me = L.marker(ll, {interactive: false, keyboard: false, zIndexOffset: 2000, icon: L.divIcon({className: 'me', html: ME_ICON, iconSize: [34, 34]})}).addTo(map);
+    else me.setLatLng(ll);
+    const i = me.getElement()?.firstChild;
+    if (i) { i.classList.toggle('dir', moving); i.style.transform = moving ? `rotate(${f.heading}deg)` : ''; }
+    // te sigue con el acercamiento que elijas; solo la primera vez (y con ◎) se acerca hasta ver la calle
+    if (follow) { map.setView(ll, centered ? map.getZoom() : Math.max(map.getZoom(), 14), {animate: false}); centered = true; }
+  };
+  map.on('dragstart', () => { follow = false; }); // arrastrarlo para mirar más allá: deja de seguirte hasta ◎ (i18n: no, evento)
+  startGps(f => { paintGps(); draw(f); }, paintGps);
+  if (fix && Date.now() - fix.at < 12e4) draw(fix);
 }
 /** Marcador del lugar de «Ver en el mapa»: se arrastra para corregir sus coordenadas, que se guardan al soltarlo. */
 function placeMarker(L, p) {
@@ -336,10 +426,16 @@ async function fillZones() {
 }
 
 /** Quita el mapa y sale de pantalla completa al cambiar de pantalla. */
-export function leave() { map?.remove(); map = null; full = false; moving = null; lastView = null; document.body.classList.remove('mapfull-on'); }
+export function leave() {
+  stopDrive(); // Navegar no sigue en otra pantalla (y la pantalla vuelve a apagarse sola)
+  map?.remove(); map = null; me = null; full = null; sheetOpen = null; moving = null; lastView = null; keep = false; wasNav = false;
+  document.body.classList.remove('mapfull-on');
+}
 
 /* ---------- Acciones ---------- */
-on('click', 'mapFull', () => { full = !full; document.body.classList.toggle('mapfull-on', full); render(); });
+on('click', 'mapFull', () => { full = !full; S.settings.mapFull = full; save(); render(); });
+on('click', 'mapTab', el => { const k = el.dataset.k; sheetOpen = !(sheetOpen && tab === k); tab = k; keep = true; render(); }); // la pestaña abierta, otra vez: se pliega
+on('click', 'navFollow', () => { follow = true; if (map && fix) map.setView([fix.lat, fix.lon], Math.max(map.getZoom(), 14)); });
 on('click', 'moveStart', el => { moving = el.closest('[data-all]').dataset.all.split(',').map(Number); map?.closePopup(); render(); });
 on('click', 'moveCancel', () => { moving = null; render(); });
 on('click', 'moveHere', () => { const i = moving, c = map.getCenter(); moving = null; return movePoint(i, c.lat, c.lng); });
@@ -348,11 +444,13 @@ on('change', 'gpxImport', async el => {
   const f = el.files[0]; if (!f) return;
   const {pts, lines} = parseGeo(await f.text());
   if (!pts.length && !lines.length) return toast(t('map.gpx.empty'));
-  S.layers.push({name: f.name, pts, lines});
+  S.layers.push({name: f.name, pts, lines, color: TRACK_COLORS[S.layers.length % TRACK_COLORS.length]});
   toast(t('map.gpx.done', {pts: pts.length, lines: lines.length}));
   return commit();
 });
 on('click', 'layerDel', el => { S.layers.splice(+el.dataset.i, 1); return commit(); });
+on('click', 'layerHide', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return; ly.hide = !ly.hide; return commit(); });
+on('click', 'layerFlip', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return; ly.lines = flipLines(ly.lines); ly.pts = [...ly.pts].reverse(); toast(t('map.trk.flipped')); return commit(); });
 on('click', 'layerStops', el => { const ly = S.layers[+el.dataset.i]; return ly && layerStops(ly); });
 
 const zoneByCode = async c => (await zoneIndex()).find(z => z.zone === c);

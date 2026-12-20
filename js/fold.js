@@ -34,8 +34,8 @@ export function foldParts(btn, root) {
   const head = btn.closest('h2, h3, h4'); // i18n: no (selector)
   if (!head) return null;
   const box = head.parentElement, first = [...box.children].find(e => !e.classList.contains('hq'));
-  // las columnas de las pantallas anchas (cols2 de js/components.js) no son tarjetas: sus títulos van por hermanos
-  if (box !== root && first === head && !box.matches('.cols2 > *')) return {head, box, body: [...box.children].filter(e => e !== head && !e.classList.contains('hq'))}; // i18n: no (selector)
+  // las columnas de las pantallas anchas (cols2 de js/components.js) y la hoja del mapa no son tarjetas: sus títulos van por hermanos
+  if (box !== root && first === head && !box.matches('.cols2 > *, .sheet-body')) return {head, box, body: [...box.children].filter(e => e !== head && !e.classList.contains('hq'))}; // i18n: no (selector)
   const lvl = +head.tagName[1], body = [];
   for (let n = head.nextElementSibling; n && !(HEAD.test(n.tagName) && +n.tagName[1] <= lvl) && !n.querySelector('.hq'); n = n.nextElementSibling) body.push(n);
   return {head, body};

@@ -10,7 +10,7 @@ import {tripDue} from '../maint.js';
 import {stationFor, monthPower, muggy} from '../climate.js';
 import {daysOf, entriesOf, FUEL_CAT} from '../journal.js';
 import {kpi, options, link, actionBar, passTag, NUM_INPUT} from '../components.js';
-import {on, commit, render} from '../events.js';
+import {on, commit} from '../events.js';
 import {fmt, toast, here, haversine, fdate, month, list, days, shareText, numOrNull, hoursAgo} from '../util.js';
 import {routeAhead} from '../geo.js';
 import {reliefAhead} from '../relief.js';
@@ -26,8 +26,7 @@ import {emergency, retText, okText, retStatus, TIPS, TIPS_SRC} from '../retplan.
 import {limitsAhead, issueText} from '../limitsui.js';
 import {landView} from '../landui.js';
 import {readyItems, readyData, readyList, getMissing} from '../ready.js';
-import {driving, startDrive, stopDrive} from '../drive.js';
-import {driveView, placeNow} from '../driveui.js';
+import {placeNow} from '../driveui.js';
 import {ALERT_SRC, ALERTS_STALE, EFFIS_DAYS, FIRE_KM, FIRE_STEPS, alertsSummary} from '../alerts.js';
 import {METEO_SRC, DUST_SRC, GUST_SRC, METEO_DAYS, WIND_HOURS, WIND_STALE, WIND_STEPS, DUST_LIMITS, meteoIcon, meteoWarnings,
   windSummary, windSide, sideName, compass, officialWarnings} from '../meteo.js';
@@ -63,10 +62,14 @@ function climateNow(st, m) {
     <span class="small muted">(${link(st.power.url, st.power.source_name)}, ${t('st.estimado')})</span>` : ''}</p>`;
 }
 
-/** Pinta En ruta: avisos, dónde estás, siguiente parada, combustible, sitios, frontera, mantenimiento, tiempo y clima. */
-export function view() {
+/**
+ * Dónde vas y lo que tienes por delante, para En ruta y para Mapa › Navegar (el modo conducción): null sin tramos.
+ * {R, W, T, L, i, kmIn, toNext, engine, fuel, real, st, at, strips}; strips (las franjas de viento, avisos y límites)
+ * solo se pinta si se pide.
+ */
+export function tripContext() {
   const R = compute(scn()), V = S.vehicle, P = saved();
-  if (!R.legs.length) return html`<h1>${t('nav.tab.enruta')}</h1><p class="muted">${t('er.noLegs')}</p>`;
+  if (!R.legs.length) return null;
   const W = where(R, P), i = W.i, usable = R.cap - (+V.reserve || 0), rate = R.kmTotal ? R.litersTotal / R.kmTotal : 0;
   // lo gastado, con el consumo de cada tramo recorrido (terreno y relieve), no con el medio del viaje (B-01)
   const spent = d => litersBetween(R.legs, W.km - d, W.km, rate);
@@ -75,14 +78,18 @@ export function view() {
   const fuel = real ? real.liters : plan;
   const due = V.maint?.tasks?.length && V.maint.odo != null ? tripDue(V.maint, R.legs, S.settings.start, R.cal.at(-1)?.to) : [];
   const T = tripNow(R, i, fuel, usable, checklist(R.legs), due, W.km), L = T.leg;
-  const st = stationFor(L.A), month = new Date().getMonth();
-  const FS = {ok: 'info', justo: '', no: 'bad'}; // clase del aviso; texto en er.fuel.*
-  const engine = hasEngine(V); // en bici no hay litros, autonomía ni gasolineras
   const kmIn = W.km - kmBefore(R.legs, i), toNext = W.auto ? Math.max(0, kmBefore(R.legs, i + 1) - T.km) : L.km;
-  if (driving()) {
-    const strips = {wind: windStrip(L.A.country), alerts: alertsStrip(), limits: limitsStrip(R, i, kmIn)};
-    return driveView({R, T, i, kmIn, toNext, engine, fuel, real, L, at: placeNow(L, kmIn), strips});
-  }
+  return {R, W, T, L, i, kmIn, toNext, fuel, real, P, engine: hasEngine(V), // en bici no hay litros, autonomía ni gasolineras
+    st: stationFor(L.A), at: placeNow(L, kmIn),
+    get strips() { return {wind: windStrip(L.A.country), alerts: alertsStrip(), limits: limitsStrip(R, i, kmIn)}; }};
+}
+
+/** Pinta En ruta: avisos, dónde estás, siguiente parada, combustible, sitios, frontera, mantenimiento, tiempo y clima. */
+export function view() {
+  const C = tripContext();
+  if (!C) return html`<h1>${t('nav.tab.enruta')}</h1><p class="muted">${t('er.noLegs')}</p>`;
+  const {R, W, T, L, i, kmIn, toNext, fuel, real, P, engine, st} = C, V = S.vehicle, month = new Date().getMonth();
+  const FS = {ok: 'info', justo: '', no: 'bad'}; // clase del aviso; texto en er.fuel.*
   return html`<h1>${t('nav.tab.enruta')}</h1>
   <div class="card mgrid">
     ${engine ? html`<div><label for="tr_l">${t('er.litersNow')}</label><input id="tr_l" ${NUM_INPUT} data-ch="tripFuel" value="${real?.from === 'manual' && !real.used ? P.fuel : ''}" placeholder="${fmt(fuel)}"></div>` : ''}
@@ -121,8 +128,6 @@ export function view() {
   ${st ? climateNow(st, month) : ''}`;
 }
 
-/** Al salir de En ruta, fuera el modo conducción (y la pantalla vuelve a apagarse sola). */
-export function leave() { stopDrive(); }
 
 /** Las próximas paradas (lugares de llegada de los tramos desde el actual), sin repetir. */
 const nextStops = (R, i, n = 4) => [...new Map(R.legs.slice(i).map(r => [r.B.id || r.B.name, r.B])).values()].slice(0, n);
@@ -223,8 +228,13 @@ let lastTry = 0;
  * SEC_STALE horas. Un intento cada 5 min como mucho.
  */
 export async function after() {
-  if (!driving()) fillReady();
-  const M = S.live.wind, A = S.live.alerts;
+  fillReady();
+  await refreshAhead();
+}
+
+/** Baja el viento y los avisos de lo que tienes por delante si tocan (con conexión, como mucho cada 5 min) y repinta. Lo usan En ruta y Mapa › Navegar. */
+export async function refreshAhead() {
+  const M = S.live.wind, A = S.live.alerts, at = location.hash;
   if (!navigator.onLine || Date.now() - lastTry < 3e5) return;
   const fresh = M?.points?.length && hoursAgo(M.at) < WIND_STALE, ahead = aheadPoints();
   const alertsDue = ahead.length > 0 && !(A && hoursAgo(A.at) < ALERTS_STALE);
@@ -234,7 +244,7 @@ export async function after() {
   if (!windDue && !alertsDue && !secDue) return;
   lastTry = Date.now();
   await Promise.all([windDue ? getWind(gps) : alertsDue ? updateAlerts(ahead, aheadPoints(FIRE_STEPS)) : null, secDue ? updateSecurity() : null]);
-  if (location.hash === '#enruta') await commit();
+  if (location.hash === at) await commit();
 }
 
 /** Los siguientes sitios útiles de OpenStreetMap por delante, con sus filtros plegados. */
@@ -307,9 +317,6 @@ on('click', 'windGet', async () => {
   return commit();
 });
 on('change', 'tripFuel', el => { const P = saved(); P.fuel = numOrNull(el.value); P.fuelOdo = odoNow()?.odo ?? null; return commit(); });
-on('click', 'driveOn', () => startDrive(render).then(render));
-on('click', 'driveOff', () => { stopDrive(); render(); });
-globalThis.addEventListener?.('keydown', e => { if (e.key === 'Escape' && driving()) { stopDrive(); render(); } }); // i18n: no (tecla)
 on('click', 'tripMove', el => place(Math.max(0, where(compute(scn()), saved()).i + +el.dataset.d)));
 
 on('change', 'retSet', el => { S.ret[el.dataset.k] = el.value.trim(); if (el.dataset.k === 'due') S.ret.sent = null; return commit(); });
