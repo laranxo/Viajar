@@ -15,6 +15,7 @@ import {hasEngine} from '../vehicles.js';
 import {noticeBox} from '../apoyoui.js';
 import {backupReminder} from '../backup.js';
 import {carRouteNote} from '../stopsui.js';
+import {securityStrip} from '../safetyui.js';
 
 /** «Con <vehículo> · consumo · depósito» (en bici, la velocidad media), con enlace a Vehículo. */
 function vehLine(V) {
@@ -57,7 +58,7 @@ export function view() {
   html`<div class="blk"><svg id="map" role="img" aria-label="${t('panel.map')}"></svg>
   <p class="small muted">${t('panel.map.legend')} ${hq('panel.mapa')}</p></div>
   <h2>${t('panel.money')} ${hq('panel.dinero')}</h2>${costBars(R.cost)}`,
-  html`<h2>${t('panel.warnings')} ${hq('panel.avisos')}</h2>${R.warn.length || R.flags.size ? warnings(R) : html`<p class="muted">${t('panel.noWarnings')}</p>`}`)}`;
+  html`<h2>${t('panel.warnings')} ${hq('panel.avisos')}</h2>${securityStrip(R.crossed)}${R.warn.length || R.flags.size ? warnings(R) : html`<p class="muted">${t('panel.noWarnings')}</p>`}`)}`;
 }
 
 // «Compartir el plan»: hoja de compartir del móvil (WhatsApp, correo, SMS…); sin ella, se copia

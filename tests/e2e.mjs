@@ -3096,6 +3096,48 @@ try {
     await page.click('[data-act=daysFromStages]'); await page.waitForTimeout(300);
     assert.equal(await page.locator('[data-act=daysFromStages]').count(), 0);
   });
+  await ok('cambios en las fichas de seguridad: franja en En ruta y en el Panel, «Visto» y página pública de avisos', async () => {
+    const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+    // los países de la ruta que dejaron las pruebas anteriores: el primero (sale en el Panel) y el del último tramo (siempre queda en En ruta)
+    const [first, last] = await page.evaluate(async () => { const m = await import('./js/model.js'), c = await import('./js/calc.js'), R = c.compute(m.scn()); return [R.crossed[0], R.legs.at(-1).B.country]; });
+    assert.ok(first !== 'AL' && last !== 'AL', 'Albania se usa solo para la página pública');
+    const feed = {v: 1, at: new Date().toISOString(), c: {
+      [first]: {maec: {d: day(2), h: 'a', u: 'https://www.exteriores.gob.es/m'}, fcdo: {d: day(1), n: 'New information about demonstrations in Rabat.', u: 'https://www.gov.uk/foreign-travel-advice/x'}},
+      AL: {us: {d: day(3), l: 3, u: 'https://travel.state.gov/al'}}}};
+    feed.c[last] = {...feed.c[last], us: {d: day(0), l: 2, u: 'https://travel.state.gov/x'}};
+    const url = 'https://huggingface.co/datasets/Laranxo/viajar-avisos/resolve/main/seguridad.json';
+    await page.route(url, r => r.fulfill({contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify(feed)}));
+    await go('enruta');
+    assert.ok(await page.evaluate(async () => (await import('./js/weathernet.js')).updateSecurity()), 'llega el archivo');
+    await go('panel'); await go('enruta');
+    // En ruta: los países que quedan desde donde vas (las pruebas anteriores te dejan en un tramo u otro; España, a la vuelta, siempre queda)
+    const strip = page.locator('main .warn:has-text("Cambios en la seguridad")');
+    assert.match(await strip.textContent(), /EE\. UU\. ha revisado su recomendación.*nivel 2 de 4/);
+    await go('panel'); // el Panel: todos los países del viaje
+    assert.match(await page.textContent('main'), /Reino Unido ha cambiado su ficha.*demonstrations in Rabat/);
+    assert.match(await page.textContent('main'), /el MAEC ha cambiado su ficha/);
+    const n = await page.locator('main [data-act=secSeen]').count();
+    await page.locator('main [data-act=secSeen]').first().click(); await page.waitForTimeout(300);
+    assert.equal(await page.locator('main [data-act=secSeen]').count(), n - 1, '«Visto» quita ese aviso');
+    await go('ajustes');
+    await page.locator('input[data-s=usAlerts]').uncheck(); await page.waitForTimeout(300);
+    await go('panel');
+    assert.doesNotMatch(await page.textContent('main'), /EE\. UU\. ha revisado/, 'sin la recomendación de EE. UU.');
+    await go('ajustes'); await page.locator('input[data-s=usAlerts]').check(); await page.waitForTimeout(300);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
+    // la página pública (avisos/): todos los países, el más grave primero
+    const pub = await browser.newPage({serviceWorkers: 'block', locale: 'es-ES'});
+    await pub.route(u => !u.href.startsWith(URL0) && u.href !== url, r => r.abort());
+    await pub.route(url, r => r.fulfill({contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify(feed)}));
+    await pub.goto(URL0 + 'avisos/index.html'); await pub.waitForSelector('#lista section');
+    const nc = Object.keys(feed.c).length, names = await pub.locator('#lista h2').allTextContents();
+    assert.equal(names.length, nc);
+    assert.equal(names[0], 'Albania', 'lo más grave (nivel 3) arriba');
+    assert.match(await pub.textContent('#lista'), /nivel 3 de 4, reconsiderar el viaje/);
+    assert.match(await pub.textContent('#estado'), new RegExp(`${nc} países con cambios recientes`));
+    await pub.close();
+    await page.unroute(url);
+  });
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {
   await browser.close();

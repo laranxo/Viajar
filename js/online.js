@@ -19,6 +19,8 @@ import {net, POLITE_DELAY, OSRM} from './net.js';
 import {elevations, meteoElevUrl} from './elevnet.js';
 import {updateOsmFuel, updateOsmSites, overpass} from './osmnet.js';
 import {updatePrices, PRICES_URL} from './pumpprices.js';
+import {updateSecurity} from './weathernet.js';
+import {SEC_SRC} from './safety.js';
 
 /** Salto máximo creíble del cambio de una divisa entre dos descargas (0,5 = 50 %). */
 const FX_JUMP = 0.5;
@@ -210,6 +212,7 @@ async function runUpdate(manual, done) {
   const nfp = sc ? await updateOsmFuel(sc) : 0;
   const npp = sc ? await updatePrices(routeCountries(sc)) : 0; // precio por gasolinera (D-11)
   const nsi = sc ? (await updateOsmSites(sc)).n : 0;
+  await updateSecurity(); // cambios en las fichas de seguridad (sale en En ruta y en el Panel)
   const nex = await fixExpenseRates();
   const J = journal(), nt = !optIn('autoTrace') ? 0 : (await traceTrack(trackPoints(entriesOf(J.id), daysOf(J.id)), {max: AUTO_TRACE})).done; // tus puntos reales, solo si lo permites (A-18)
   S.live.lastUpdate = new Date().toISOString();
@@ -267,6 +270,7 @@ export async function probeAll() {
     alertsCa: () => net('alertsCa', ecccUrl([{lat: 51.05, lon: -114.07}])),
     fires: () => net('fires', firesUrl([{lat: 39.74, lon: -104.99}])),
     firesEu: () => net('firesEu', ALERT_SRC.effis.api),
+    security: () => net('security', SEC_SRC.api, {method: 'HEAD'}),
     prices: () => net('prices', `${PRICES_URL}ES.json`, {method: 'HEAD'}),
     search: () => net('search', `${NOMINATIM}search?format=jsonv2&limit=1&q=Rabat`),
     maps: () => fetch(mapsUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'maps', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? t('net.notYetMaps') : '')); return r; }),
