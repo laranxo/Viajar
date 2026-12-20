@@ -32,11 +32,11 @@ const H = {
   "js/i18n.js": "825162f1ed59",
   "js/dbtext.js": "ef8b99194757",
   "js/brands.js": "1384dc4b5360",
-  "locales/es.json": "8222a35ead15",
-  "locales/en.json": "ea6480faf971",
-  "locales/fr.json": "c7506b4e5d47",
-  "locales/de.json": "15d453d5bbbb",
-  "locales/it.json": "65c8d51c7214",
+  "locales/es.json": "871588962454",
+  "locales/en.json": "488ccacf261f",
+  "locales/fr.json": "a38a2f236c80",
+  "locales/de.json": "aa9e1637cbf7",
+  "locales/it.json": "db848ff76ea4",
   "js/money.js": "bb9bc197a969",
   "js/fxcalc.js": "0e1aec265de5",
   "js/theme.js": "7f4b15670c90",
@@ -69,8 +69,8 @@ const H = {
   "vendor/protomaps-leaflet.js": "26af014f7b1a",
   "js/supplies.js": "c76276f31171",
   "js/convoy.js": "cedef4535f6a",
-  "js/safety.js": "b3e3fad3e60b",
-  "js/safetyui.js": "14e6f9618138",
+  "js/safety.js": "3b6d9dbac485",
+  "js/safetyui.js": "af6a8ee286b6",
   "js/importer.js": "de5715c87320",
   "js/views/papeles.js": "30ed677efc4a",
   "js/views/diario.js": "6161b8c74bf0",
@@ -160,7 +160,7 @@ const H = {
   "js/valid.js": "7dc82e3d2353",
   "js/relief.js": "b4968d16cb71",
   "js/changelog.js": "c9b7b932928e",
-  "CHANGELOG.md": "1f5af95d5ac5"
+  "CHANGELOG.md": "83c9b3218321"
 };
 const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v';
 // Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día

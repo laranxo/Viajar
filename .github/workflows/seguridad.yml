@@ -25,7 +25,11 @@ jobs:
         with:
           python-version: '3.12'
       - name: Lo publicado la última vez
-        run: curl -sfL https://huggingface.co/datasets/Laranxo/viajar-avisos/resolve/main/seguridad.json -o previo.json || echo "Aún no hay seguridad.json publicado"
+        run: |
+          # sin lo anterior se perderían los cambios ya detectados: solo se sigue sin él si aún no existe (404)
+          code=$(curl -sL -o previo.json -w '%{http_code}' https://huggingface.co/datasets/Laranxo/viajar-avisos/resolve/main/seguridad.json || echo 000)
+          if [ "$code" = 404 ]; then rm -f previo.json; echo "Aún no hay seguridad.json publicado"
+          elif [ "$code" != 200 ]; then echo "No se pudo leer el seguridad.json publicado (HTTP $code): se deja para la próxima vuelta"; exit 1; fi
       - name: Fichas del MAEC, GOV.UK y EE. UU.
         run: python -u tools/seguridad_cambios.py --out avisos/seguridad.json --prev previo.json --issue cambios-maec.md
       - name: Publicar en Hugging Face

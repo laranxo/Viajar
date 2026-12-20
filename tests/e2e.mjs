@@ -3100,7 +3100,7 @@ try {
     const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
     const feed = {v: 1, at: new Date().toISOString(), c: {
       MA: {maec: {d: day(2), h: 'a', u: 'https://www.exteriores.gob.es/m'}, fcdo: {d: day(1), n: 'New information about demonstrations in Rabat.', u: 'https://www.gov.uk/foreign-travel-advice/morocco'}},
-      ES: {usa: [{d: day(0), t: 'Demonstration Alert: Madrid', u: 'https://es.usembassy.gov/a'}]},
+      ES: {us: {d: day(0), l: 2, u: 'https://travel.state.gov/es'}},
       AL: {us: {d: day(3), l: 3, u: 'https://travel.state.gov/al'}}}};
     const url = 'https://huggingface.co/datasets/Laranxo/viajar-avisos/resolve/main/seguridad.json';
     await page.route(url, r => r.fulfill({contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify(feed)}));
@@ -3109,7 +3109,7 @@ try {
     await go('panel'); await go('enruta');
     const strip = page.locator('main .warn:has-text("Cambios en la seguridad")');
     assert.match(await strip.textContent(), /Reino Unido ha cambiado su ficha.*demonstrations in Rabat/);
-    assert.match(await strip.textContent(), /Demonstration Alert: Madrid/);
+    assert.match(await strip.textContent(), /EE\. UU\. ha revisado su recomendación.*nivel 2 de 4/);
     await go('panel');
     assert.match(await page.textContent('main'), /el MAEC ha cambiado su ficha/);
     const n = await page.locator('main [data-act=secSeen]').count();
@@ -3118,7 +3118,7 @@ try {
     await go('ajustes');
     await page.locator('input[data-s=usAlerts]').uncheck(); await page.waitForTimeout(300);
     await go('panel');
-    assert.doesNotMatch(await page.textContent('main'), /Demonstration Alert/, 'sin los avisos de EE. UU.');
+    assert.doesNotMatch(await page.textContent('main'), /EE\. UU\. ha revisado/, 'sin la recomendación de EE. UU.');
     await go('ajustes'); await page.locator('input[data-s=usAlerts]').check(); await page.waitForTimeout(300);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
     // la página pública (avisos/): todos los países, el más grave primero
