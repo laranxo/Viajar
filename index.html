@@ -5,7 +5,7 @@
 <!-- Política de seguridad (CSP): solo se ejecuta el código de la app (y los dos scripts de esta página, por su huella
      sha256, que comprueba tests/csp.test.js): un texto ajeno metido en la página (un GPX, una copia…) no puede ejecutarse.
      Conexiones: https y, para un mapa propio servido en este mismo ordenador, http://localhost. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-803AASBkMi9kA6IhSG4v/4UQeJVqqo1l67Iv8x0aS50=' 'sha256-73G6M0KLxbr0onFXgvZ2LfiHIOrJLhmSZ/t8BZWI+IU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src https:; worker-src 'self' blob:; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-803AASBkMi9kA6IhSG4v/4UQeJVqqo1l67Iv8x0aS50=' 'sha256-73G6M0KLxbr0onFXgvZ2LfiHIOrJLhmSZ/t8BZWI+IU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src https:; media-src 'self' https:; worker-src 'self' blob:; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title data-i18n="app.name">Xeito Overland</title>
 <meta name="description" data-i18n-content="app.description" content="Planificador overland offline: rutas, combustible, presupuesto, escenarios y gastos reales, con fuente y fiabilidad de cada dato.">

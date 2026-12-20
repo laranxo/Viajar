@@ -321,6 +321,7 @@ cada PR y en cada push a `main`.
 | `incendios.yml` | Cada 3 horas y a mano | Incendios de los últimos 7 días de EFFIS (Copernicus, sin CORS) en `incendios.json` del dataset de Hugging Face `Laranxo/viajar-avisos` (secreto `HF_TOKEN`) |
 | `seguridad.yml` | Cada 6 horas y a mano | Cambios en las fichas de seguridad del MAEC, GOV.UK (OGL v3.0) y EE. UU. (dominio público) en `seguridad.json` del dataset `Laranxo/viajar-avisos`; si cambia una ficha del MAEC, abre una incidencia para revisar su resumen |
 | `gasolineras.yml` | Cada día, a mano y de prueba en los PR | Precio de cada gasolinera de España, Francia e Italia (datos abiertos oficiales, sin CORS) en `gasolineras/XX.json` del dataset de Hugging Face `Laranxo/viajar-avisos` (secreto `HF_TOKEN`) |
+| `videos.yml` | A mano, tras cambiar tutoriales o pantallas | Graba con `tools/videos.mjs` cada tutorial en cada idioma (Playwright, voz Piper y subtítulos), deja los vídeos y los textos para YouTube como artefacto y los publica en el dataset de Hugging Face `Laranxo/viajar-videos`, de donde los enseña la Ayuda (🎬, `js/videos.js`; secreto `HF_TOKEN`) |
 
 GitHub Pages publica la rama `main` tal cual (no hay paso de compilación).
 
