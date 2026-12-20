@@ -591,7 +591,7 @@ try {
     // quita la velocidad, enciende «Enviar mi posición» y sube emergencias al principio
     await page.uncheck('[data-ch=driveItem][data-id=speed]');
     await page.check('[data-ch=driveItem][data-id=share]');
-    for (let k = 9; k > 0; k--) { // repinta tras cada clic: se espera a que suba antes del siguiente
+    for (let k = 10; k > 0; k--) { // repinta tras cada clic: se espera a que suba antes del siguiente
       await page.click('[data-act=driveMove][data-id=sos][data-d="-1"]');
       await page.waitForFunction(n => [...document.querySelectorAll('.drive-set li')].findIndex(li => li.querySelector('[data-id=sos]')) === n, k - 1);
     }
@@ -603,6 +603,47 @@ try {
     await page.click('[data-act=driveOff]');
     await go('ajustes'); await page.click('[data-act=driveReset]');
     await page.waitForFunction(() => document.querySelector('[data-ch=driveItem][data-id=speed]')?.checked);
+  });
+
+  await ok('parcial, crono y brújula: el GPS suma km, − y + corrigen, 0 lo pone a cero; la brújula apunta a la siguiente parada', async () => {
+    await go('enruta');
+    // GPS de pega que avanza 25 m al norte por lectura (cada 200 ms): 450 km/h sería un salto, así que la hora va de 2 en 2 s
+    await page.evaluate(() => { globalThis.__odo = 0; Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+      watchPosition: ok => { const t0 = Date.now(); globalThis.__odoT = setInterval(() => { const k = globalThis.__odo++;
+        ok({timestamp: t0 + k * 2000, coords: {latitude: 40.4 + k * 25 / 111195, longitude: -3.7, speed: 12.5, heading: 0, altitude: 650, accuracy: 5}}); }, 200); return 8; },
+      clearWatch: () => clearInterval(globalThis.__odoT), getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+    await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.odo = null; await save(); });
+    await go('ajustes'); await page.check('[data-ch=driveItem][data-id=compass]');
+    await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('#drv-odo');
+    const km = async () => +((await page.textContent('#drv-odo')).replace(',', '.').match(/[\d.]+/)[0]);
+    await page.waitForFunction(() => parseFloat((document.getElementById('drv-odo')?.textContent || '0').replace(',', '.')) >= 0.1);
+    assert.ok(await km() < 1, 'suma metros, no saltos');
+    await page.evaluate(() => clearInterval(globalThis.__odoT)); // parado
+    const k0 = await km();
+    await page.click('[data-act=odoAdj][data-d="1"]');
+    await page.waitForFunction(v => Math.abs(parseFloat(document.getElementById('drv-odo').textContent.replace(',', '.')) - v) < 0.001, k0 + 0.1);
+    await page.click('[data-act=odoAdj][data-d="-1"]'); await page.click('[data-act=odoAdj][data-d="-1"]');
+    await page.waitForFunction(v => Math.abs(parseFloat(document.getElementById('drv-odo').textContent.replace(',', '.')) - v) < 0.001, Math.max(0, k0 - 0.1));
+    await page.click('[data-act=odoZero]');
+    await page.waitForFunction(() => /^0([,.]00)? km/.test(document.getElementById('drv-odo').textContent));
+    // crono
+    assert.equal(await page.textContent('#drv-chr'), '0:00');
+    await page.click('[data-act=chrGo]');
+    await page.waitForFunction(() => document.getElementById('drv-chr').textContent >= '0:02', null, {timeout: 6000});
+    await page.click('[data-act=chrGo]');
+    const c = await page.textContent('#drv-chr'); await page.waitForTimeout(1200);
+    assert.equal(await page.textContent('#drv-chr'), c, 'parado no avanza');
+    await page.click('[data-act=chrZero]'); await page.waitForFunction(() => document.getElementById('drv-chr').textContent === '0:00');
+    // brújula: rumbo norte y hacia la siguiente parada, con km
+    assert.match(await page.textContent('#drv-cmp'), /Rumbo/);
+    assert.match(await page.textContent('#drv-cmp'), /Hacia .+\d+ km/);
+    // se queda al volver (en este móvil)
+    await page.click('[data-act=odoAdj][data-d="1"]');
+    await page.click('[data-act=driveOff]'); await page.waitForTimeout(300);
+    await page.reload(); await page.waitForSelector('#main');
+    assert.ok(await page.evaluate(async () => { const {S} = await import('./js/model.js'); return S.settings.odo.km >= 0.1; }), 'guardado al salir');
+    await go('ajustes'); await page.click('[data-act=driveReset]');
+    await page.waitForFunction(() => !document.querySelector('[data-ch=driveItem][data-id=compass]')?.checked);
   });
 
   await ok('modo guantes: en Ajustes, botones y casillas de al menos 48 px en todas partes; se mantiene al recargar (C-10)', async () => {

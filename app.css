@@ -625,6 +625,8 @@ html.drive-on body{overflow:hidden}
 .drive-wide{min-height:60px;font-size:20px}
 .drive-set{list-style:none;padding:0;margin:0}.drive-set li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}.drive-set li:last-child{border:0}
 .drive-btns{display:grid;grid-template-columns:2fr 3fr;gap:10px;margin-top:auto}.drive-btns button{min-height:72px;font-size:21px;white-space:nowrap}
+.drive-odo .btns{display:flex;gap:6px;margin-top:6px}.drive-odo .btns>button{flex:1;min-height:52px;padding:0;font-size:24px;font-weight:700}.navi .drive-odo .btns>button{min-height:44px;font-size:20px}
+.drive-arrow{display:inline-block;color:var(--acc);transition:transform .3s}
 @media (orientation:landscape) and (max-height:500px){.drive{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:8px}.drive-top,.drive-btns{grid-column:1/-1}.drive :is(.drive-next,.drive-kpis)>div>b{font-size:clamp(24px,7vh,40px)}.drive-btns button{min-height:56px}}
 @media (orientation:landscape) and (max-height:500px){.navi .drive{display:flex;font-size:17px}.navi .drive :is(.drive-next,.drive-kpis)>div>b{font-size:clamp(20px,6vh,32px)}}
 .docf{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:2px 2px 2px 8px;margin:2px 0}

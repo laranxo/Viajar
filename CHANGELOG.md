@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.241.0 · 2026-12-20
+- 🧭 Navegar, fase 4: cuentakilómetros parcial con − y + para corregirlo de 100 en 100 m (como con un roadbook) y 0 para ponerlo a cero, con cronómetro al lado. Suma con el GPS y no cuenta saltos ni lo que pasó con la app cerrada. (PR 170)
+- Brújula opcional (Ajustes › Modo conducción): tu rumbo y hacia dónde queda el siguiente punto de la pista que sigues o la siguiente parada, con una flecha de cuánto girar. (PR 170)
+
 ## 2.240.0 · 2026-12-20
 - 🗺️ Navegar con más mapa: el mapa ocupa casi dos tercios de la pantalla; el aviso pasa a una línea corta («⚠️ Pantalla apagada = sin GPS» con su «?») y el texto completo sale una vez como aviso la primera vez. (PR 169)
 - Los botones 🗺️ ⚙ ✕ van pequeños sobre el mapa; abajo, datos más compactos y ◀ Anterior / Llegué ▶ siempre a mano; créditos del mapa más cortos. (PR 169)
