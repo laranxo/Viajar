@@ -32,11 +32,11 @@ const H = {
   "js/i18n.js": "5cce3a004eb2",
   "js/dbtext.js": "ef8b99194757",
   "js/brands.js": "1384dc4b5360",
-  "locales/es.json": "9a281a7c8b35",
-  "locales/en.json": "99a9fc9c76db",
-  "locales/fr.json": "d234aba0adb7",
-  "locales/de.json": "dbe7bd434cfa",
-  "locales/it.json": "92b7e664eeca",
+  "locales/es.json": "79c55b3e9518",
+  "locales/en.json": "2e13068f49a9",
+  "locales/fr.json": "418858113a04",
+  "locales/de.json": "2a026bb1c950",
+  "locales/it.json": "c7cd4161ef95",
   "js/money.js": "6d8a411bf6d1",
   "js/fxcalc.js": "79e67ffe21b4",
   "js/theme.js": "4be14c12f79d",
@@ -151,11 +151,11 @@ const H = {
   "js/ready.js": "965d1bab0467",
   "js/ics.js": "74179312a3fb",
   "js/drive.js": "344d97ec5317",
-  "js/driveui.js": "a75e7b55ec86",
-  "js/follow.js": "b6f1921bf55b",
+  "js/driveui.js": "ffb5911d7199",
+  "js/follow.js": "4c028608a4c2",
   "js/odo.js": "c622c4219cad",
-  "js/rec.js": "d61b20fc92be",
-  "js/markui.js": "1fd7ee1368f1",
+  "js/rec.js": "06bda7558589",
+  "js/markui.js": "7e9669b25e76",
   "js/voice.js": "eb54ed0791ef",
   "js/groupalerts.js": "f48a4b59bdbb",
   "js/groupui.js": "e03da7182359",
@@ -186,7 +186,7 @@ const H = {
   "js/curves.js": "f610ee43f8e9",
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
-  "CHANGELOG.md": "9ca8fafcc5fe"
+  "CHANGELOG.md": "f3226626738c"
 };
 const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v';
 // Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día

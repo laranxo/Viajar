@@ -60,6 +60,12 @@ export default async () => {
     } finally { CDN_FAIL.after = Infinity; CDN_FAIL.size = 0; await page.evaluate(async () => { (await import('./js/basemap.js')).DL.part = 8 * 2 ** 20; }); }
   });
 
+  await ok('Navegar avisa de los mapas sin conexión que faltan para la ruta (solo si usas mapas guardados)', async () => {
+    const miss = c => page.evaluate(async x => (await import('./js/driveui.js')).missingMaps(x), c);
+    assert.deepEqual(await miss(['MA']), [], 'Marruecos norte ya está');
+    assert.deepEqual(await miss(['MA', 'DZ']), ['Hoggar (prueba)']);
+  });
+
   await ok('relieve sin conexión: capa de sombreado sobre el fondo, se descarga por zona y se ve sin conexión', async () => {
     await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.reliefUrl = url; S.settings.mapLayers = null; }, HF0 + 'relieve/resolve/main');
     await go('panel'); await go('mapa'); await page.waitForTimeout(2500);

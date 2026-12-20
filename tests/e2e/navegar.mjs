@@ -186,12 +186,19 @@ export default async () => {
     await page.click('[data-act=driveOff]'); await page.waitForSelector('.navi', {state: 'detached'});
     await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.layers.pop(); await M.save(); delete window.__fixAt; });
     // en Ajustes › Modo conducción: a cuántos metros avisa (lo de fuera de los límites se ajusta al borde) y el pitido
+    // cada cambio vuelve a pintar Ajustes: se espera a que se guarde antes del siguiente (si no, se pierde lo escrito)
+    const setIs = (k, v) => page.waitForFunction(async ([k, v]) => (await import('./js/model.js')).S.settings[k] === v, [k, v]);
     await go('ajustes'); await page.fill('[data-ch=folSet][data-k=folOff]', '5000'); await page.dispatchEvent('[data-ch=folSet][data-k=folOff]', 'change');
-    await page.uncheck('[data-ch=folSound]');
+    await setIs('folOff', 2000);
+    await page.uncheck('[data-ch=folSound]'); await setIs('folSound', false);
     // la distancia con decimales admite la coma, como todos los campos de números de la app
     await page.fill('[data-ch=folSet][data-k=folNear]', '0,5'); await page.dispatchEvent('[data-ch=folSet][data-k=folNear]', 'change');
-    const set = await page.evaluate(async () => { const s = (await import('./js/model.js')).S.settings; return [s.folOff, s.folSound, s.folNear]; });
-    assert.deepEqual(set, [2000, false, 0.5]);
+    await setIs('folNear', 0.5);
+    // vacío: vuelve a lo del vehículo (el camión, 100 m), que sale de muestra en el campo
+    await page.fill('[data-ch=folSet][data-k=folOff]', ''); await page.dispatchEvent('[data-ch=folSet][data-k=folOff]', 'change');
+    await page.waitForFunction(async () => !('folOff' in (await import('./js/model.js')).S.settings));
+    assert.equal(await page.getAttribute('[data-ch=folSet][data-k=folOff]', 'placeholder'), '100');
+    assert.match(await page.textContent('#conduccion + .card'), /90 s/);
     await page.evaluate(async () => { const M = await import('./js/model.js'); delete M.S.settings.folOff; delete M.S.settings.folSound; delete M.S.settings.folNear; await M.save(); });
   });
 

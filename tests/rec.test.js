@@ -1,7 +1,7 @@
 // Grabar el recorrido y puntos marcados en Navegar (js/rec.js), y su GPX con la hora.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {recStep, recording, linesKm, markMedia, MARK_PREFIX, REC_MIN_M} from '../js/rec.js';
+import {recStep, recGap, recording, linesKm, markMedia, MARK_PREFIX, REC_MIN_M} from '../js/rec.js';
 import {toGpx} from '../js/gpx.js';
 import {fresh} from './helpers.mjs';
 import {photoItems} from '../js/photos.js';
@@ -71,4 +71,12 @@ test('grabar: con el tope lleno, tras un hueco la línea nueva no se une a la an
   assert.equal(ly.lines[1].length, 2, 'sigue en la línea nueva');
   assert.ok(ly.lines.reduce((a, l) => a + l.length, 0) <= 100);
   assert.ok(linesKm(ly.lines) < 10, 'el hueco no cuenta');
+});
+
+test('grabación parada: minutos sin grabar, solo si pasan del hueco', () => {
+  const ly = {last: {lat: 40, lon: -3, at: 0}};
+  assert.equal(recGap(ly, {at: 4 * 6e4}), 0, 'un rato corto no cuenta');
+  assert.equal(recGap(ly, {at: 12.4 * 6e4}), 12);
+  assert.equal(recGap({}, {at: 9e9}), 0, 'sin lectura anterior');
+  assert.equal(recGap(null, {at: 9e9}), 0);
 });
