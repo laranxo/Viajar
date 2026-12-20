@@ -8,8 +8,12 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.243.0 · 2026-12-20
+## 2.244.0 · 2026-12-20
 - ✕ Las ventanas de ayuda «?», Novedades y sugerencias se cierran con una ✕ arriba a la derecha que sigue a la vista aunque bajes por una ayuda larga; ya no hace falta llegar al final para encontrar «Cerrar». (PR 174)
+
+## 2.243.0 · 2026-12-20
+- 📋 Roadbook (fase 6 de Navegar): Mapa › 📋 Roadbook enseña la ruta como casillas de roadbook (km desde la salida, desde la anterior, icono y nombre: paradas, fronteras, puertos y gasolineras a menos de 2 km) o la de la pista GPX que sigues, y 🖨 la imprime. (PR 172)
+- En Navegar, el dato opcional «Roadbook» enseña la siguiente casilla en grande, a cuántos km, y las dos de después; por una pista avanza con el GPS. (PR 172)
 
 ## 2.242.0 · 2026-12-20
 - 📍 Navegar, fase 5: «Marcar» guarda donde estás con un toque; luego puedes ponerle un icono (⛺ 💧 ⛽ ⚠️ 🔧 📷 ⭐), una foto o una nota de voz de hasta 1 minuto. (PR 171)
