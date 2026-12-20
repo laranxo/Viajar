@@ -459,7 +459,7 @@ try {
     assert.match(await page.textContent('.navmap .drive-top .chip'), /Pantalla apagada = sin GPS/); // i18n: no
     assert.ok(await page.$('.navmap .drive-top .chip .hq') && await page.$('.navmap [data-act=driveOff][aria-label]'), 'con ? y ✕');
     // el aviso entero, la primera vez
-    await page.waitForFunction(() => /Con la pantalla apagada o en otra app, el GPS se para/.test(document.querySelector('#toast')?.textContent || ''));
+    await page.waitForFunction(() => /Con la pantalla apagada o en otra app, el GPS se para\. Actualmente, se está trabajando en ello/.test(document.querySelector('#toast')?.textContent || ''));
     // los datos recomendados, de serie: llegada y luz, litros, frontera, puerto, velocidad, límites y emergencias
     assert.match(txt, /Llegada/); assert.match(txt, /Luz|De noche/); assert.match(txt, /Litros/); assert.match(txt, /Repostar antes/); // i18n: no
     assert.match(txt, /Frontera/); assert.match(txt, /Velocidad/); assert.match(txt, /Límites en /); // i18n: no
