@@ -8,9 +8,10 @@ import {TERRAINS} from './defaults.js';
 import {cname, isEurope} from './countries.js';
 import {compute} from './calc.js';
 import {legKm, legKey, parseLocation, nearestCountry, GUESS_KM, cachedRoute} from './geo.js';
-import {routeProfile} from './vehicles.js';
+import {routeProfile, hasEngine} from './vehicles.js';
+import {CURVE_SRC} from './curves.js';
 import {updateLegs, findPlaces, reverseGeocode, AVOID} from './online.js';
-import {options, actionBar, NUM_INPUT} from './components.js';
+import {options, actionBar, NUM_INPUT, link} from './components.js';
 import {on, commit, render} from './events.js';
 import {$, esc, toast, fmt, fmtDec, days, sleep, numOrNull} from './util.js';
 import {stopsOf, editStops, rememberLegs, insertStop, removeStop, replaceStop, moveStop, reverseStops, roundTrip, trimBefore, trimAfter, optimizeStops,
@@ -45,11 +46,20 @@ export function routeBar(sc = scn()) {
   return html`${actionBar(t('ruta.realCount', {real, n}) + (est ? ' · ' + t('ruta.estCount', {n: est}) : ''), html`<button class="pri" data-act="legsReal">${t('ruta.real')}</button>`)}
   <div class="row routebar">
     <div><label for="eng">${t('map.engine')}</label><select id="eng" data-ch="routeEngine">${options([['osrm', t('map.engine.osrm')], ['ors', t('map.engine.ors')]], sc.engine || 'osrm')}</select></div>
-    <div><label for="avd">${t('map.avoid')}</label><select id="avd" data-ch="routeAvoid">${options(AVOID.map(k => [k, t(`map.avoid.${k || 'none'}`)]), sc.avoid || '')}</select></div>
+    ${hasEngine(S.vehicle) ? html`<div><label for="avd">${t('map.avoid')}</label>
+      <select id="avd" data-ch="routeAvoid">${options(AVOID.map(k => [k, t(`map.avoid.${k || 'none'}`)]), sc.avoid || '')}</select></div>` : ''}
     <div class="btns">${btn('routeUndo', '↶', 'stops.undo', !canUndo(sc))}${btn('routeRedo', '↷', 'stops.redo', !canRedo(sc))}${btn('routeReverse', '⇅', 'stops.reverse', many < 2)}${btn('routeRound', '↺', 'stops.round', many < 2)}${btn('routeOptimize', '⚡', 'stops.optimize', many < 4)}</div>
   </div>
   ${sc.engine === 'ors' && !S.settings.orsKey ? html`<div class="warn small">${th('map.orsKey', {settings: html`<a href="#ajustes">${t('nav.tab.ajustes')}</a>`})}</div>` : ''}
-  ${carRouteNote(sc)}`;
+  ${carRouteNote(sc)}${curvyNote(sc)}`;
+}
+
+/** Con «buscar curvas»: cómo se elige la ruta y cuántos metros en curva por km tienen los tramos ya calculados. */
+function curvyNote(sc) {
+  if (sc.avoid !== 'curvas' || !hasEngine(S.vehicle)) return '';
+  const c = sc.legs.map(l => cachedRoute(l)).filter(r => r?.curvy), km = c.reduce((s, r) => s + r.km, 0);
+  const m = km ? c.reduce((s, r) => s + r.curvy.perKm * r.km, 0) / km : null;
+  return html`<p class="small muted">${th('map.curvy.note', {src: link(CURVE_SRC.url, CURVE_SRC.name)})}${m != null ? ' ' + t('map.curvy.avg', {m: fmt(m), n: c.length}) : ''}</p>`;
 }
 
 /**
