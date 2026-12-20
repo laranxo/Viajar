@@ -12,7 +12,7 @@ import {compute} from './calc.js';
 import {quickIndex, savedMaps, routeMapsTodo} from './basemap.js';
 import {on, commit, render} from './events.js';
 import {goTo} from './nav.js';
-import {fmt, fdate, here, hm, mapLink, shareText, toast, toNum} from './util.js';
+import {fmt, fdate, hoursAgo, here, hm, mapLink, shareText, toast, toNum} from './util.js';
 import {imperial, toImperial, localizeHtml} from './units.js';
 import {link, NUM_INPUT} from './components.js';
 import {reliefAhead} from './relief.js';
@@ -22,11 +22,11 @@ import {kmBefore} from './trip.js';
 import {sunAt, tzAt, pointAtKm} from './stages.js';
 import {emergency} from './retplan.js';
 import {speedLimits} from './speedlimits.js';
-import {savedLimits, limitsAhead, issueText} from './limitsui.js';
+import {savedLimits, limitsAhead, issuesText} from './limitsui.js';
 import {compass, windSide, sideName, gustLimits} from './meteo.js';
 import {vtype, isAwd, hasEngine, AWD_TERRAINS} from './vehicles.js';
-import {DRIVE_IDS, BIG, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem, awake, fix, FIX_MIN, fresh, startGps, startDrive, stopDrive, driving, onDriveStop} from './drive.js';
-import {prepare, followState, newNear, offM, nearKm, FOLLOW_BY} from './follow.js';
+import {DRIVE_IDS, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem, awake, fix, FIX_MIN, fresh, startGps, startDrive, stopDrive, driving, onDriveStop} from './drive.js';
+import {prepare, followState, newNear, offM, nearKm, followBy} from './follow.js';
 import {fuelPoints} from './geo.js';
 import {markItem, recFix, recNeedsGps, stopVoice} from './markui.js';
 import {rbRows, rbItem, followed, km} from './roadbookui.js';
@@ -121,10 +121,10 @@ const ITEMS = {
     if (!savedLimits(C.R.legs)) return grid(big(t('drv.gauge'), '—', t('drv.gauge.none')));
     const x = limitsAhead(C.R, C.i, C.kmIn)[0];
     if (!x) return grid(big(t('drv.gauge'), '✓', t('drv.gauge.ok')));
-    return grid(big(t('drv.gauge'), t('drv.in', {km: fmt(x.ahead)}), x.issues.map(issueText).join(' · '), x.issues.some(i => i.lvl > 1) ? 'alarm' : ''));
+    return grid(big(t('drv.gauge'), t('drv.in', {km: fmt(x.ahead)}), issuesText(x), x.issues.some(i => i.lvl > 1) ? 'alarm' : ''));
   },
   wind: () => {
-    const p = S.live.wind?.points?.[0], n = p?.now, age = (Date.now() - (S.live.wind?.at || 0)) / 36e5;
+    const p = S.live.wind?.points?.[0], n = p?.now, age = hoursAgo(S.live.wind?.at);
     if (!n || !(age < WIND_OLD_H)) return grid(big(t('drv.wind'), '—', t('drv.wind.none')));
     const hdg = fresh() ? heading(fix) ?? p.bearing : p.bearing, side = windSide(n.dir, hdg), gust = Math.round(n.gust ?? n.wind);
     const [warn] = gustLimits(S.vehicle, side !== 'head' && side !== 'tail');
@@ -331,8 +331,8 @@ let rough = false;
 const offroad = terrain => hasEngine(S.vehicle) && isAwd(S.vehicle) && (AWD_TERRAINS.includes(terrain) || !!followed());
 /** Los datos que se ven, en su orden (en 4x4 por pista, lo del roadbook primero). */
 export const shownItems = () => { const ids = items().filter(x => x.on).map(x => x.id); return rough ? offroadOrder(ids) : ids; };
-/** Clase del modo conducción: fichas grandes en dos columnas para la moto. */
-const sizeCls = () => BIG.has(group()) ? ' big' : '';
+/** Clases del modo conducción: el grupo del vehículo (en moto, fichas grandes; ver app.css) y si vas por pista en 4x4. */
+const driveCls = () => `drive g-${group()}${rough ? ' rough' : ''}`; // i18n: no
 
 /** ¿Se ve el mapa en el modo conducción? (Ajustes del móvil; de serie, sí). */
 export const driveMap = () => S.settings.driveMap !== false;
@@ -360,7 +360,7 @@ export function driveEmpty(top = true) {
   const more = ids.filter(id => id === 'mark' || id === 'trip' || ['compass', 'roadbook'].includes(id) && followed())
     .map(id => ITEMS[id]());
   if (tr || more.length || recNeedsGps()) startGps(paintGps, paintGps);
-  return html`<section class="drive${sizeCls()}${rough ? ' rough' : ''}" aria-label="${t('er.drive')}">${top ? driveTop() : ''}${tr || html`<p class="muted">${t('er.noLegs')}</p>`}${more}</section>`;
+  return html`<section class="${driveCls()}" aria-label="${t('er.drive')}">${top ? driveTop() : ''}${tr || html`<p class="muted">${t('er.noLegs')}</p>`}${more}</section>`;
 }
 
 /** Km a los que Navegar lo dice por voz: llegar a la parada, la última gasolinera antes de la reserva y la frontera. */
@@ -391,7 +391,7 @@ export function driveView(C, top = true) {
   const gps = ['speed', 'trip', 'compass', 'mark', 'group'].some(x => ids.includes(x)) || ['track', 'roadbook'].some(x => ids.includes(x)) && followed() || recNeedsGps();
   if (gps) startGps(paintGps, paintGps); // también cada poco: sin lecturas (túnel) pasa a «—»
   if (voiceOn()) routeCues(C).filter(c => ids.includes(c.item)).forEach(c => speak(c.text, {key: c.key}));
-  return html`<section class="drive${sizeCls()}${rough ? ' rough' : ''}" aria-label="${t('er.drive')}">
+  return html`<section class="${driveCls()}" aria-label="${t('er.drive')}">
   ${top ? driveTop() : ''}
   ${ids.map(id => ITEMS[id](C))}
   <div class="drive-btns"><button data-act="tripMove" data-d="-1" ${C.i ? '' : 'disabled'}>◀ ${t('er.prev')}</button>
@@ -401,16 +401,16 @@ export function driveView(C, top = true) {
 
 /** Tarjeta de Ajustes › Modo conducción: una casilla por dato para verlo o no y ↑ ↓ para cambiar el orden. */
 export function driveCard() {
-  const list = items();
+  const list = items(), F = followBy(group());
   return html`<h2 id="conduccion">🚐 ${t('drv.set.title')} ${hq('ajustes.conduccion')}</h2>
   <div class="card"><p class="small muted">${t('drv.set.for', {v: `${vtype(S.vehicle).icon} ${vtype(S.vehicle).label}`})}</p>
     <ol class="drive-set">${list.map((x, k) => html`<li><label><input type="checkbox" data-ch="driveItem" data-id="${x.id}" ${x.on ? 'checked' : ''}> ${t(`drv.item.${x.id}`)}</label>
     <span class="btns"><button class="sm" data-act="driveMove" data-id="${x.id}" data-d="-1" aria-label="${t('drv.up', {x: t(`drv.item.${x.id}`)})}" ${k ? '' : 'disabled'}>↑</button><button class="sm" data-act="driveMove" data-id="${x.id}" data-d="1" aria-label="${t('drv.down', {x: t(`drv.item.${x.id}`)})}" ${k < list.length - 1 ? '' : 'disabled'}>↓</button></span></li>`)}</ol>
     <div class="row"><button class="sm" data-act="driveReset">${t('drv.set.reset')}</button></div>
     <h3>${t('fol.set')}</h3>
-    <p class="small muted">${t('fol.set.auto', {m: fmt(FOLLOW_BY[group()].off), km: fmt(FOLLOW_BY[group()].near, 1), s: FOLLOW_BY[group()].lead})}</p>
+    <p class="small muted">${t('fol.set.auto', {m: fmt(F.off), km: fmt(F.near, 1), s: F.lead})}</p>
     <div class="row"><label>${t('fol.set.off')} <input type="number" inputmode="numeric" min="20" max="2000" step="10" data-ch="folSet" data-k="folOff"
-      value="${S.settings.folOff || ''}" placeholder="${FOLLOW_BY[group()].off}"></label>
+      value="${S.settings.folOff || ''}" placeholder="${F.off}"></label>
       <label>${t('fol.set.near')} <input ${NUM_INPUT} data-ch="folSet" data-k="folNear" value="${S.settings.folNear || ''}" placeholder="${t('fol.set.byVeh')}"></label></div>
     <label><input type="checkbox" data-ch="folSound" ${S.settings.folSound !== false ? 'checked' : ''}> ${t('fol.set.sound')}</label>
     <h3>🔊 ${t('vc.title')}</h3>
@@ -447,7 +447,7 @@ on('click', 'driveOn', () => { // un solo pintado: el del cambio de pantalla o, 
   if (followed() && S.settings.folSound !== false) unlockAudio(); // el pitido de los avisos necesita este toque
   if (voiceOn()) unlockSpeech(); // y la voz también
   if (!S.settings.drvBgSeen) { S.settings.drvBgSeen = true; save(); setTimeout(() => toast(t('drv.bg')), 800); } // el aviso entero, la primera vez
-  mapsCheck();
+  setTimeout(mapsCheck, 1500); // después de entrar: no retrasa la pantalla completa ni el bloqueo de pantalla
   const p = startDrive(render); if (location.hash !== '#mapa') location.hash = 'mapa'; else render(); return p;
 });
 /**
@@ -476,7 +476,7 @@ globalThis.addEventListener?.('keydown', e => { if (e.key === 'Escape' && drivin
  * un teclado, en Navegar: ← → (o − +) corrigen el parcial 100 m, Intro lo pone a 0 y ↑ ↓ pasan las fichas. Sin botones
  * nuevos. Las teclas de volumen no llegan a una web.
  */
-export const RB_KEYS = {ArrowLeft: 'down', '-': 'down', ArrowRight: 'up', '+': 'up', '=': 'up', Enter: 'zero', // i18n: no (teclas)
+const RB_KEYS = {ArrowLeft: 'down', '-': 'down', ArrowRight: 'up', '+': 'up', '=': 'up', Enter: 'zero', // i18n: no (teclas)
   ArrowUp: 'prev', PageUp: 'prev', ArrowDown: 'more', PageDown: 'more'}; // i18n: no (teclas)
 globalThis.addEventListener?.('keydown', e => {
   const k = RB_KEYS[e.key];

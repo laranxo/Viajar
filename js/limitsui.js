@@ -27,6 +27,8 @@ export function issueText(x) {
   const soft = x.lvl < 2 && ['hgv', '4wd'].includes(x.kind) ? '.soft' : x.tight ? '.tight' : x.load ? '.load' : '';
   return `${ICON[x.kind]} ${t(`lim.${x.kind}${soft}`, m)}`;
 }
+/** Todas las restricciones de una vía en una línea. */
+export const issuesText = x => x.issues.map(issueText).join(' · ');
 const osm = id => `https://www.openstreetmap.org/way/${id}`;
 const btnText = L => limitsProgress.now ? t('lim.checking', {i: limitsProgress.now.i, n: limitsProgress.now.total}) : L ? t('lim.again') : t('lim.check');
 limitsProgress.listeners.add(() => { const b = document.querySelector('[data-act=limitsGet]'); if (b) { b.textContent = btnText(S.live.limits); b.disabled = !!limitsProgress.now; } });

@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {tripNow} from '../js/trip.js';
-import {DRIVE_IDS, DRIVE_PRESETS, BIG, OFFROAD, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem} from '../js/drive.js';
+import {DRIVE_IDS, DRIVE_PRESETS, OFFROAD, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem} from '../js/drive.js';
 import {VTYPES} from '../js/vehicles.js';
 import {lightPlan, placeNow} from '../js/driveui.js';
 import {SPEED, speedClass, speedLimits} from '../js/speedlimits.js';
@@ -55,7 +55,6 @@ test('guardar y volver a los de serie: solo el grupo del vehículo de ahora', ()
   assert.equal(resetItems({car: a}, 'car'), null);
   assert.equal(resetItems(b, 'car'), null);
   assert.equal(resetItems(null, 'car'), null);
-  assert.ok(BIG.has('moto') && !BIG.has('truck'), 'fichas grandes solo en moto');
 });
 
 test('subir y bajar un dato: no se sale de la lista ni cambia la de entrada', () => {

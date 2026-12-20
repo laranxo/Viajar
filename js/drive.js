@@ -5,17 +5,17 @@
 // Los datos que se ven y su orden los elige cada uno en Ajustes › Modo conducción (Manu 2026-12-18); el GPS
 // (velocidad, rumbo y altitud) solo se escucha mientras el modo está en marcha y el dato «Velocidad» se ve.
 
+import {VTYPES} from './vehicles.js';
+
 /** Todos los datos del modo conducción, en el orden en que se ofrecen los que no salen de serie. */
 export const DRIVE_IDS = ['next', 'mark', 'track', 'trip', 'light', 'fuel', 'border', 'climb', 'gauge', 'wind', 'speed', 'limits', 'alerts', 'group', 'sos',
   'compass', 'roadbook', 'sleep', 'water', 'time', 'share'];
 
 /**
- * Cada tipo de vehículo (js/vehicles.js) en su grupo: los datos de serie cambian con lo que se lleva (Manu 2026-12-20,
- * «Navegar y roadbook según el vehículo»). El camión camper vive dentro: va con las autocaravanas.
+ * Grupo de un tipo de vehículo (su campo group en js/vehicles.js; el camión si no se conoce): los datos de serie cambian
+ * con lo que se lleva (Manu 2026-12-20, «Navegar y roadbook según el vehículo»).
  */
-const GROUP = {camion: 'truck', camper: 'home', autocaravana: 'home', furgoneta: 'home', caravana: 'home', todoterreno: 'awd', coche: 'car', moto: 'moto', bici: 'bike'};
-/** Grupo de un tipo de vehículo (el camión si no se conoce). */
-export const driveGroup = type => GROUP[type] || 'truck';
+export const driveGroup = type => VTYPES[type]?.group || 'truck';
 const START = ['next', 'mark', 'track'], END = ['alerts', 'group', 'sos'];
 /**
  * Datos de serie de cada grupo, en su orden. Camión: lo que puede pararlo (gálibos y pesos, pendientes, límites, última
@@ -33,8 +33,6 @@ export const DRIVE_PRESETS = {
 };
 /** Datos que no tienen sentido en un grupo: ni salen ni se ofrecen en Ajustes. */
 const NA = {bike: ['fuel', 'limits', 'gauge']};
-/** Grupos con fichas grandes en dos columnas (se miran de reojo, con guantes). */
-export const BIG = new Set(['moto']);
 
 /** Lo del roadbook, que en pista sube solo (ver offroadOrder). */
 export const OFFROAD = ['track', 'roadbook', 'trip', 'compass'];
@@ -51,7 +49,9 @@ export function offroadOrder(ids) {
  * Lo guardado para un grupo: S.settings.drive es {grupo: [{id, on}]}. Lo de antes (una sola lista para todos, hasta
  * la v2.254) vale para el vehículo de ahora: es el que tenía quien lo eligió.
  */
-const savedFor = (saved, group) => Array.isArray(saved) ? saved : saved && typeof saved === 'object' ? saved[group] : null;
+const savedFor = (saved, group) => Array.isArray(saved) ? saved : byGroup(saved)[group];
+/** Lo guardado por grupo ({} si no lo es: nada o la lista de antes). */
+const byGroup = s => s && typeof s === 'object' && !Array.isArray(s) ? s : {};
 
 /**
  * Lista ({id, on} en orden) de un grupo a partir de lo guardado: quita lo que no existe, se repite o no aplica al
@@ -67,11 +67,10 @@ export function driveItems(saved, group = 'truck') {
   return out;
 }
 /** Guarda la lista de un grupo sin tocar la de los demás (lo de antes, una sola lista, pasa a ser la de este grupo). */
-export const saveItems = (saved, group, list) => ({...(saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}), [group]: list});
+export const saveItems = (saved, group, list) => ({...byGroup(saved), [group]: list});
 /** Vuelve a los de serie de un grupo (los demás no cambian); null si ya no queda nada guardado. */
 export function resetItems(saved, group) {
-  if (!saved || Array.isArray(saved) || typeof saved !== 'object') return null;
-  const {[group]: _, ...rest} = saved;
+  const {[group]: _, ...rest} = byGroup(saved);
   return Object.keys(rest).length ? rest : null;
 }
 /** Sube (d = -1) o baja (d = 1) un dato en la lista; devuelve la lista nueva (la de entrada no cambia). */

@@ -15,7 +15,9 @@ export const FOLLOW_BY = {
   truck: {off: 100, near: 2, lead: 90}, home: {off: 100, near: 1.5, lead: 75}, car: {off: OFF_M, near: NEAR_KM, lead: 60},
   awd: {off: 150, near: 1, lead: 60}, moto: {off: 100, near: 0.8, lead: 60}, bike: {off: 80, near: 0.3, lead: 45}
 };
-const by = g => FOLLOW_BY[g] || FOLLOW_BY.car;
+/** Valores de un grupo (los del coche si no se conoce). */
+export const followBy = g => FOLLOW_BY[g] || FOLLOW_BY.car;
+const by = followBy;
 /** Metros para «fuera de pista»: lo que pusiste en Ajustes (mine) o lo del vehículo. */
 export const offM = (g, mine) => mine > 0 ? mine : by(g).off;
 /**
