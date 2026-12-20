@@ -473,14 +473,37 @@ details.smenu .menu{position:absolute;inset-inline-end:0;top:100%;width:max-cont
 .tracks .trk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.tracks .trk .btns{margin-left:auto}
 .tracks .trk.off{opacity:.7}
 /* Navegar: el modo conducción con el mapa encima (en horizontal o pantalla ancha, a la izquierda) */
-.navi{position:fixed;inset:0;z-index:2000;display:grid;grid-template-rows:minmax(0,45fr) minmax(0,55fr);background:var(--bg)}
+.navi{position:fixed;inset:0;z-index:2000;display:grid;grid-template-rows:minmax(0,64fr) minmax(0,36fr);background:var(--bg)}
 .navi .navmap{position:relative;min-height:0}
 .navi #lmap{height:100%;border:0;border-radius:0}
-.navi .drive{position:relative;inset:auto;z-index:auto;min-height:0;box-shadow:0 -4px 16px #0003;padding-top:12px}
+.navi .drive{position:relative;inset:auto;z-index:auto;min-height:0;box-shadow:0 -4px 16px #0003;padding:8px 10px 0;gap:6px}
 @media(orientation:landscape),(min-width:760px) and (min-height:600px){
   .navi{grid-template-rows:none;grid-template-columns:minmax(0,1fr) minmax(340px,42%)}
-  .navi .drive{box-shadow:-4px 0 16px #0003;padding-top:calc(10px + env(safe-area-inset-top))}
+  .navi .drive{box-shadow:-4px 0 16px #0003;padding-top:calc(8px + env(safe-area-inset-top))}
 }
+/* más mapa (Manu 2026-12-20): la barra, una línea encima del mapa con botones de icono; los datos, compactos */
+.navmap .drive-top{position:absolute;z-index:900;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;flex-wrap:nowrap;gap:6px;pointer-events:none}
+.navmap .drive-top>*{pointer-events:auto}
+.navmap .drive-top .chip{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px;padding:4px 6px 4px 12px;border-radius:999px;
+  font-size:13px;background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--ink);box-shadow:0 2px 6px #0003}
+.navmap .drive-top .chip>span{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navmap .drive-top .chip>.hq{position:relative;top:auto;right:auto;margin:0;flex:none;width:24px;height:24px;min-height:0;padding:0;font-size:13px;box-shadow:none}
+.navmap .drive-top .chip.warn{border:2px solid var(--warn)}
+.navmap .drive-top .btns{gap:6px;flex-wrap:nowrap}
+.navmap .drive-top :is(button,.btn):not(.hq){min-height:44px;min-width:44px;padding:0 10px;font-size:18px;border-radius:12px;background:var(--card);box-shadow:0 2px 6px #0003}
+.navmap .drive-top button.pri:not(.hq){background:var(--acc);color:var(--on-acc)}
+.navi .leaflet-top{top:calc(60px + env(safe-area-inset-top))}
+.navi .leaflet-control-attribution{font-size:10px}
+.navi .drive small{font-size:12px}
+.navi .drive :is(.drive-next,.drive-kpis)>div{padding:4px 10px;border-radius:10px}
+.navi .drive :is(.drive-next,.drive-kpis)>div>b{font-size:clamp(24px,7.5vw,32px)}
+.navi .drive .drive-kpis>div>b{font-size:clamp(18px,5.6vw,26px)}
+.navi .drive :is(.drive-next,.drive-kpis)>div>span{font-size:13px}
+.navi :is(.drive-next,.drive-kpis){gap:6px}
+.navi .drive .warn{font-size:14px;padding:4px 10px;margin:0}
+.navi .drive .sos{min-height:48px;font-size:20px}
+.navi .drive-btns{position:sticky;bottom:0;gap:6px;background:var(--bg);padding:4px 0 calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 10px -6px #0003}
+.navi .drive-btns button{min-height:48px;font-size:17px}
 .drive-top .small{flex:1 1 150px}.drive-top .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .drive-top{flex-wrap:wrap}
 /* tu posición: punto o, si te mueves, flecha con el rumbo */

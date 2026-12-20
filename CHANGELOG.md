@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.238.0 · 2026-12-20
+- 🗺️ Navegar con más mapa: el mapa ocupa casi dos tercios de la pantalla; el aviso pasa a una línea corta («⚠️ Pantalla apagada = sin GPS» con su «?») y el texto completo sale una vez como aviso la primera vez. (PR N)
+- Los botones 🗺️ ⚙ ✕ van pequeños sobre el mapa; abajo, datos más compactos y ◀ Anterior / Llegué ▶ siempre a mano; créditos del mapa más cortos. (PR N)
+
 ## 2.236.0 · 2026-12-20
 - ⚡ Navegar (y el Mapa) se abre en menos de un segundo aunque la cobertura sea mala: ya no espera cada vez al índice de mapas de Hugging Face; usa el que ya tiene y lo pone al día por detrás. (PR 167)
 - 🧭 Seguir una pista GPX en Navegar: en Mapa › Mapas y pistas, «🧭 Seguir» elige la pista; verás los km que quedan y el siguiente punto, también sin ruta planificada. (PR 167)

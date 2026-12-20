@@ -415,15 +415,20 @@ try {
     assert.ok(box.w >= box.vw - 1 && box.h >= box.vh - 1, `ocupa toda la pantalla ${JSON.stringify(box)}`); // i18n: no
     const txt = (await page.textContent('.drive')).replace(/\s+/g, ' ');
     assert.match(txt, /Siguiente parada/); assert.match(txt, /Autonomía/); assert.match(txt, /Próxima gasolinera/); // i18n: no
-    assert.match(txt, /Pantalla siempre encendida/, 'pidió la pantalla encendida'); // i18n: no
-    assert.match(txt, /Con la pantalla apagada o en otra app, el GPS se para/, 'avisa de que no sigue en segundo plano'); // i18n: no
+    // más mapa: casi dos tercios de la pantalla; encima, una línea corta (con ? a la ayuda) y los botones de icono
+    const share = await page.evaluate(() => document.querySelector('.navmap').getBoundingClientRect().height / innerHeight);
+    assert.ok(share > 0.6, `el mapa ocupa ${share}`); // i18n: no
+    assert.match(await page.textContent('.navmap .drive-top .chip'), /Pantalla apagada = sin GPS/); // i18n: no
+    assert.ok(await page.$('.navmap .drive-top .chip .hq') && await page.$('.navmap [data-act=driveOff][aria-label]'), 'con ? y ✕');
+    // el aviso entero, la primera vez
+    await page.waitForFunction(() => /Con la pantalla apagada o en otra app, el GPS se para/.test(document.querySelector('#toast')?.textContent || ''));
     // los datos recomendados, de serie: llegada y luz, litros, frontera, puerto, velocidad, límites y emergencias
     assert.match(txt, /Llegada a /); assert.match(txt, /Luz que queda|De noche/); assert.match(txt, /Litros que quedan/); assert.match(txt, /Última gasolinera con margen/); // i18n: no
     assert.match(txt, /Próxima frontera/); assert.match(txt, /Velocidad \(GPS\)/); assert.match(txt, /Límites en /); // i18n: no
     assert.match(await page.getAttribute('.drive a.sos', 'href'), /^tel:\d{2,4}$/, 'botón de emergencias del país'); // i18n: no
     assert.equal(await page.$('[data-act=driveShare]'), null, 'enviar posición: opcional, apagado de serie'); // i18n: no
     assert.deepEqual(await page.evaluate(() => globalThis.__wake), ['screen']);
-    assert.ok(await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.drive b')).fontSize) >= 28), 'letra grande'); // i18n: no
+    assert.ok(await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.drive b')).fontSize) >= 24), 'letra grande (más pequeña que sin mapa, para dejar sitio al mapa)'); // i18n: no
     // avanzar de tramo sin salir del modo
     const next = await page.textContent('.drive-next b');
     await page.click('.drive-btns [data-act=tripMove][data-d="1"]');
@@ -452,7 +457,7 @@ try {
     // sin Wake Lock (navegador antiguo) avisa y funciona igual
     await page.evaluate(() => Object.defineProperty(navigator, 'wakeLock', {configurable: true, value: undefined}));
     await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
-    assert.match(await page.textContent('.drive-top'), /no deja mantener la pantalla encendida/); // i18n: no
+    assert.match(await page.textContent('.drive-top .chip.warn'), /La pantalla se apaga: sin GPS/); // i18n: no
     await page.click('[data-act=driveOff]'); await page.waitForSelector('.drive', {state: 'detached'});
   });
 
@@ -493,6 +498,7 @@ try {
     const before = await page.evaluate(async () => { const m = window.__nmap; await (await import('./js/events.js')).commit(); await new Promise(r => setTimeout(r, 800)); return m === window.__nmap; });
     assert.ok(before && await page.locator('.navi #lmap .me').count() === 1, 'el mismo mapa tras repintar'); // i18n: no
     await page.click('[data-act=driveOff]'); await page.waitForSelector('.mapfull .mapmodes');
+    await page.mouse.move(200, 600); // el ratón sobre el ✕ (arriba a la derecha) abriría el control de capas, que tapa ⛶
     await page.click('.mapfull-btn');
     await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.layers.pop(); await M.save(); });
     // en horizontal (móvil en el soporte), el mapa a la izquierda y los datos a la derecha; el botón de En ruta va desde el arranque
@@ -581,7 +587,7 @@ try {
     await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
     assert.equal(await page.$('#drv-spd'), null, 'sin velocidad');
     assert.ok(await page.$('.drive [data-act=driveShare]'), 'con «Enviar mi posición»'); // i18n: no
-    assert.ok(await page.evaluate(() => document.querySelector('.drive-top').nextElementSibling.classList.contains('drive-sos')), 'emergencias, lo primero');
+    assert.ok(await page.evaluate(() => document.querySelector('.drive > :not(.drive-top)').classList.contains('drive-sos')), 'emergencias, lo primero');
     await page.click('[data-act=driveOff]');
     await go('ajustes'); await page.click('[data-act=driveReset]');
     await page.waitForFunction(() => document.querySelector('[data-ch=driveItem][data-id=speed]')?.checked);

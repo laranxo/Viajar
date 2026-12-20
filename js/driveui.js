@@ -5,7 +5,7 @@
 import {html} from './html.js';
 import {t} from './i18n.js';
 import {hq} from './helpitems.js';
-import {S, TERRAINS, cname} from './model.js';
+import {S, TERRAINS, cname, save} from './model.js';
 import {on, commit, render} from './events.js';
 import {goTo} from './nav.js';
 import {fmt, fdate, here, mapLink, shareText, toast} from './util.js';
@@ -234,24 +234,34 @@ export const driveMap = () => S.settings.driveMap !== false;
 /**
  * Barra de arriba del modo conducción: si la pantalla se queda encendida (y que con ella apagada el GPS se para:
  * una app web no lo puede escuchar en segundo plano), con o sin mapa, ⚙ y Salir.
+ * mini: encima del mapa (Manu 2026-12-20, más sitio para el mapa): una línea corta con ? (el texto entero, en la ayuda)
+ * y botones solo con icono.
  */
-const driveTop = () => html`<div class="drive-top"><span class="small">${awake() ? t('er.drive.awake') : t('er.drive.sleep')}. ${t('drv.bg')}</span>
+export function driveTop(mini = false) {
+  const set = html`<button data-act="driveSet" aria-label="${t('drv.set.title')}">⚙</button>`;
+  if (mini) {
+    return html`<div class="drive-top mini"><span class="chip${awake() ? '' : ' warn'}"><span>⚠️ ${awake() ? t('drv.chip') : t('drv.chip.sleep')}</span>${hq('enruta.conduccion', true)}</span>
+    <span class="btns"><button data-act="driveMap" aria-pressed="true" aria-label="${t('drv.map.off')}" title="${t('drv.map.off')}">🗺️</button>${set}
+    <button class="pri" data-act="driveOff" aria-label="${t('er.drive.exit')}" title="${t('er.drive.exit')}">✕</button></span></div>`;
+  }
+  return html`<div class="drive-top"><span class="small">${awake() ? t('er.drive.awake') : t('er.drive.sleep')}. ${t('drv.bg')}</span>
     <span class="btns"><button data-act="driveMap" aria-pressed="${driveMap()}">🗺️ ${driveMap() ? t('drv.map.off') : t('drv.map.on')}</button>
-    <button data-act="driveSet" aria-label="${t('drv.set.title')}">⚙</button><button class="pri" data-act="driveOff">✕ ${t('er.drive.exit')}</button></span></div>`;
-
-/** El modo conducción sin ruta (no hay tramos): solo la barra de arriba y cómo empezar. */
-export function driveEmpty() {
-  const tr = shownItems().includes('track') && trackItem();
-  if (tr) startGps(paintGps, paintGps);
-  return html`<section class="drive" aria-label="${t('er.drive')}">${driveTop()}${tr || html`<p class="muted">${t('er.noLegs')}</p>`}</section>`;
+    ${set}<button class="pri" data-act="driveOff">✕ ${t('er.drive.exit')}</button></span></div>`;
 }
 
-/** Pinta el modo conducción con los datos elegidos. C: el contexto de En ruta (tripContext; ver ITEMS). */
-export function driveView(C) {
+/** El modo conducción sin ruta (no hay tramos): solo la barra de arriba y cómo empezar. top: con la barra (sin mapa). */
+export function driveEmpty(top = true) {
+  const tr = shownItems().includes('track') && trackItem();
+  if (tr) startGps(paintGps, paintGps);
+  return html`<section class="drive" aria-label="${t('er.drive')}">${top ? driveTop() : ''}${tr || html`<p class="muted">${t('er.noLegs')}</p>`}</section>`;
+}
+
+/** Pinta el modo conducción con los datos elegidos. C: el contexto de En ruta (tripContext; ver ITEMS). top: con la barra (sin mapa). */
+export function driveView(C, top = true) {
   const ids = shownItems();
   if (ids.includes('speed') || ids.includes('track') && followed()) startGps(paintGps, paintGps); // también cada poco: sin lecturas (túnel) pasa a «—»
   return html`<section class="drive" aria-label="${t('er.drive')}">
-  ${driveTop()}
+  ${top ? driveTop() : ''}
   ${ids.map(id => ITEMS[id](C))}
   <div class="drive-btns"><button data-act="tripMove" data-d="-1" ${C.i ? '' : 'disabled'}>◀ ${t('er.prev')}</button>
     <button class="pri" data-act="tripMove" data-d="1" ${C.i < C.R.legs.length - 1 ? '' : 'disabled'}>${t('er.arrived')} ▶</button></div>
@@ -288,6 +298,7 @@ on('click', 'driveMap', () => { S.settings.driveMap = !driveMap(); return commit
 // Se abre en Mapa › Navegar, con la pantalla encendida y, si se puede, a pantalla completa (lo pide el mismo toque).
 on('click', 'driveOn', () => { // un solo pintado: el del cambio de pantalla o, ya en Mapa, este (startDrive repinta al tener la pantalla encendida)
   if (followed() && S.settings.folSound !== false) unlockAudio(); // el pitido de los avisos necesita este toque
+  if (!S.settings.drvBgSeen) { S.settings.drvBgSeen = true; save(); setTimeout(() => toast(t('drv.bg')), 800); } // el aviso entero, la primera vez
   const p = startDrive(render); if (location.hash !== '#mapa') location.hash = 'mapa'; else render(); return p;
 });
 on('click', 'driveOff', () => { stopDrive(); render(); });
