@@ -629,7 +629,9 @@ try {
     // quita la velocidad, enciende «Enviar mi posición» y sube emergencias al principio
     await page.uncheck('[data-ch=driveItem][data-id=speed]');
     await page.check('[data-ch=driveItem][data-id=share]');
-    for (let k = 11; k > 0; k--) { // repinta tras cada clic: se espera a que suba antes del siguiente
+    const sosAt = await page.evaluate(() => [...document.querySelectorAll('.drive-set li')].findIndex(li => li.querySelector('[data-id=sos]')));
+    assert.ok(sosAt > 0, 'emergencias, abajo de serie');
+    for (let k = sosAt; k > 0; k--) { // repinta tras cada clic: se espera a que suba antes del siguiente
       await page.click('[data-act=driveMove][data-id=sos][data-d="-1"]');
       await page.waitForFunction(n => [...document.querySelectorAll('.drive-set li')].findIndex(li => li.querySelector('[data-id=sos]')) === n, k - 1);
     }
@@ -641,6 +643,30 @@ try {
     await page.click('[data-act=driveOff]');
     await go('ajustes'); await page.click('[data-act=driveReset]');
     await page.waitForFunction(() => document.querySelector('[data-ch=driveItem][data-id=speed]')?.checked);
+  });
+
+  await ok('Navegar según el vehículo: la moto trae sus datos y fichas grandes; lo que se cambia en una no toca el camión', async () => {
+    const setType = type => page.evaluate(async x => { const {S, save} = await import('./js/model.js'); const {render} = await import('./js/events.js'); S.vehicle.type = x; await save(); render(); }, type);
+    const shown = () => page.evaluate(async () => (await import('./js/driveui.js')).shownItems());
+    const truck = await shown();
+    assert.ok(truck.includes('climb') && truck.includes('trip'), 'camión: pendientes y parcial');
+    await setType('moto');
+    try {
+      const moto = await shown();
+      assert.ok(!moto.includes('border') && !moto.includes('climb') && moto.includes('fuel'), 'moto: pocos datos');
+      await go('ajustes');
+      assert.match(await page.textContent('#conduccion + .card'), /Moto/);
+      await page.check('[data-ch=driveItem][data-id=time]');
+      await page.waitForFunction(async () => (await import('./js/driveui.js')).shownItems().includes('time'));
+      await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+      assert.ok(await page.evaluate(() => document.querySelector('section.drive').classList.contains('big')), 'fichas grandes');
+      await page.click('[data-act=driveOff]');
+      await setType('bici');
+      const bici = await page.evaluate(async () => { const {S} = await import('./js/model.js'); const {driveItems, driveGroup} = await import('./js/drive.js'); return driveItems(S.settings.drive, driveGroup(S.vehicle.type)).map(x => x.id); });
+      assert.ok(!bici.includes('fuel') && !bici.includes('limits'), 'bici: sin combustible ni límites');
+    } finally { await setType('camion'); }
+    assert.deepEqual(await shown(), truck, 'el camión no cambia');
+    await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.drive = null; await save(); });
   });
 
   await ok('parcial, crono y brújula: el GPS suma km, − y + corrigen, 0 lo pone a cero; la brújula apunta a la siguiente parada', async () => {

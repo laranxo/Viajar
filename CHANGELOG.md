@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.257.0 · 2026-12-20
+- 🧭 Navegar se ajusta a tu vehículo: camión, autocaravana (y furgoneta, caravana y camión camper), coche, 4x4, moto y bici traen cada uno sus datos de serie. Por ejemplo, la autocaravana enseña dónde dormir y el agua; el coche, solo lo justo; la bici, subidas y agua, sin combustible ni límites. (PR 183)
+- 🏍️ En moto, las fichas de Navegar van de 2 en fila y con letra más grande, para mirarlas de reojo. (PR 183)
+- Lo que eliges en Ajustes › Modo conducción se guarda para el tipo de vehículo de ahora: si un día vas en moto y otro en autocaravana, cada uno conserva lo suyo. Lo que ya tenías elegido sigue igual en tu vehículo. (PR 183)
+
 ## 2.256.0 · 2026-12-20
 - Arreglado: con el cambio «paralelo», lo que se paga en otra moneda (por ejemplo, un visado de Libia en dólares) ya no se calcula al cambio paralelo de la moneda del país; el de Libia salía a unos 7 € en vez de unos 58 €. (PR 184)
 - Arreglado: si al «Deshacer» una restauración no se puede guardar, la copia de antes ya no se borra y el botón sigue ahí para volver a intentarlo. (PR 184)
