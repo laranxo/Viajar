@@ -2424,8 +2424,10 @@ try {
       for (const [k, t] of Object.entries(TUTORIALS)) for (const s of t.steps) {
         if (!s.sel) continue;
         location.hash = '#' + s.tab; await new Promise(r => setTimeout(r, 300));
+        if (s.click) { document.querySelector(s.click)?.click(); await new Promise(r => setTimeout(r, 300)); } // p. ej. entrar en Navegar
         if (!document.querySelector(s.sel)) out.push(`${k}: ${s.sel}`);
       }
+      document.querySelector('[data-act=driveOff]')?.click();
       return out;
     });
     assert.deepEqual(missing, []);
