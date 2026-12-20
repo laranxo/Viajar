@@ -2885,7 +2885,7 @@ try {
     await page.keyboard.press('Escape');
     await page.evaluate(() => { window.open = u => { window.__opened = u; }; });
     await page.click('#setBtn'); await page.waitForTimeout(300);
-    await page.click('main [data-fb]'); await page.waitForTimeout(200);
+    await page.click('#acerca ~ .card [data-fb]'); await page.waitForTimeout(200); // el de Acerca de
     assert.equal(await page.inputValue('#fb_text'), 'Falta el peaje de Tánger', 'el borrador sigue');
     await page.click('#helpPanel [data-fbsend=foro]'); await page.waitForTimeout(200);
     const u = new URL(await page.evaluate(() => window.__opened));
