@@ -1987,6 +1987,13 @@
   "clima.risk.flood": "Pioggia in zona arida: letti di fiumi che si riempiono di colpo",
   "clima.risk.wind": "Vento: media alta o giorni di vento forte",
   "set.title": "Impostazioni",
+  "set.find": "Cerca nelle impostazioni",
+  "set.findEg": "Cerca: backup, lingua, valuta…",
+  "set.grp.look": "Aspetto e menu",
+  "set.grp.data": "I miei dati",
+  "set.grp.calc": "Calcoli e guida",
+  "set.grp.net": "Connessione e privacy",
+  "set.grp.app": "L’app",
   "set.look": "Lingua e aspetto",
   "set.lang": "Lingua",
   "set.units": "Unità",
@@ -3288,7 +3295,7 @@
   "help.datos.tip.1": "I dati vengono dalle fonti citate accanto a ciascuno e sono indicativi: l’app non ne è responsabile. Verificali con la fonte ufficiale (consolato, dogana, compagnia di navigazione) prima di decidere.",
   "help.datos.tip.2": "Non aggiornati = dati più vecchi del consigliabile (7 giorni per le valute, 30 per il carburante, 180 per il resto).",
   "help.datos.tip.3": "Backup, connessioni, aspetto e versione dell’app sono in Impostazioni (⚙️ in alto a destra).",
-  "help.ajustes.what": "Come appare e si comporta l’app: lingua e aspetto, schermate del menu, valori di calcolo, servizi online, profili, sincronizzazione con un altro telefono, backup, privacy, installazione, sostegno all’app e versione.",
+  "help.ajustes.what": "Come appare e si comporta l’app, in 4 gruppi, con un pulsante in alto per andare a ciascuno.\n- Aspetto e menu: lingua, modo chiaro o scuro, guanti e schermate del menu.\n- I miei dati: backup, sincronizzare con un altro telefono, profili e questo telefono.\n- Calcoli e guida: cambio, passaporto, valori predefiniti, categorie e modalità guida.\n- Connessione e privacy: servizi online, connessioni e statistiche anonime.\n- Alla fine, installare, sostenere l’app e Informazioni.\n- La ricerca lascia solo le impostazioni che contengono ciò che scrivi.",
   "help.ajustes.step.1": "«Lingua e aspetto»: lingua dell’app e dei dati dei paesi (di base, quella del telefono) e modalità chiara, scura o come il sistema del telefono; si salva su questo telefono. E «🧤 Modalità guanti»: pulsanti e campi più grandi da toccare con i guanti.",
   "help.ajustes.step.2": "«Menu»: lascia solo le schermate che usi, con un profilo (Pianificare da casa, In viaggio, Solo spese) o casella per casella. Non cancella dati; «Mostra tutto» fa ricomparire tutte le schermate e tutti i blocchi. Sotto, in «Blocchi», togli la spunta ai blocchi di consultazione che non usi (clima, grafici, calcolatrice…): si tolgono solo da qui, per non nasconderne uno per sbaglio.",
   "help.ajustes.step.3": "«Calcoli»: tasso di cambio ufficiale o parallelo, e i prezzi usati quando manca il dato di un paese.",
@@ -3518,5 +3525,8 @@
   "drv.item.share": "Invia la mia posizione",
   "hq.ajustes.conduccion.t": "🚐 Modalità guida: dati",
   "hq.ajustes.conduccion.what": "Quali dati mostra la modalità guida di In viaggio, e in che ordine.\n- Predefiniti: prossima tappa, arrivo e luce rimasta, litri e distributori, frontiera, passo o pendenza, velocità GPS, limiti del paese, avvisi e pulsante di emergenza.\n- Opzionali: posto per dormire, punto d'acqua, ora locale e invio della posizione.",
-  "hq.ajustes.conduccion.use": "- Spunta o togli ogni dato per vederlo o no.\n- ↑ e ↓ cambiano l'ordine.\n- «Torna a quelli predefiniti» ripristina la lista.\n- Dalla modalità guida, ⚙ apre qui.\n- Si salva con le tue impostazioni e si sincronizza."
+  "hq.ajustes.conduccion.use": "- Spunta o togli ogni dato per vederlo o no.\n- ↑ e ↓ cambiano l'ordine.\n- «Torna a quelli predefiniti» ripristina la lista.\n- Dalla modalità guida, ⚙ apre qui.\n- Si salva con le tue impostazioni e si sincronizza.",
+  "hq.ajustes.buscar.t": "Ricerca e gruppi",
+  "hq.ajustes.buscar.what": "Ricerca nelle impostazioni e pulsanti per andare a ogni gruppo.",
+  "hq.ajustes.buscar.use": "- Scrivi una parola (backup, lingua, valuta…): restano solo i blocchi che la contengono, anche nel loro «?», e si aprono.\n- Cancella il testo per vedere tutto.\n- I pulsanti sotto portano a ogni gruppo."
 }

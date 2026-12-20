@@ -1,7 +1,8 @@
-// Ajustes: lo que configura la app y no es un dato de viaje. Apariencia, menú a medida (js/menu.js), valores por defecto,
-// servicios en línea, copias de seguridad, privacidad (contador anónimo, js/stats.js), instalación y versión.
+// Ajustes: lo que configura la app y no es un dato de viaje, en 4 grupos con buscador: Apariencia y menú (js/menu.js),
+// Mis datos (copias, sincronizar, perfiles, este móvil), Cálculos y conducción, y Conexión y privacidad (contador anónimo,
+// js/stats.js); al final, instalar, apoyo y Acerca de.
 import {html, th, tmd} from '../html.js';
-import {hq} from '../helpitems.js';
+import {hq, item} from '../helpitems.js';
 import {feedbackBtn} from '../feedback.js';
 import {S, save, useState, currencies, NATIONALITIES, natsWithData, optIn} from '../model.js';
 import {probeAll, updateFx} from '../online.js';
@@ -30,6 +31,7 @@ import {colorsSeg, supportCard, thanksLine, allowAdd} from '../apoyoui.js';
 import {adminCard} from '../adminui.js';
 import {statsCode, statsOn, setStatsOn, privacySignal, counting, noteSeen, markNoteSeen, lastSent, sendStats} from '../stats.js';
 import {goTo} from '../nav.js';
+import {reveal} from '../fold.js';
 import {usOn} from '../safetyui.js';
 
 /** Licencia del código (LICENSE.md del repositorio). */
@@ -50,11 +52,10 @@ const langOptions = () => [['', t('set.langAuto', {lang: LANGS[systemLang()]})],
 const b = s => html`<b>${s}</b>`;
 const SAFARI = 'Safari'; // i18n: no (nombre propio)
 
-/** Pinta Ajustes: apariencia, menú, cálculos, partidas, servicios en línea, perfiles, copias, el móvil, instalación, apoyo y Acerca de. */
-export function view() {
-  const st = S.settings;
-  return html`<h1>${t('set.title')}</h1>
-  <h2>${t('set.look')} ${hq('ajustes.apariencia')}</h2>
+/** Bloque de Ajustes: envoltorio para el buscador, ocultar bloques y plegar (js/fold.js trata .blk como una tarjeta). */
+const blk = x => x ? html`<div class="blk">${x}</div>` : '';
+/** Apariencia: idioma, unidades, modo claro u oscuro, colores y modo guantes. */
+const lookBox = (st = S.settings) => html`<h2>${t('set.look')} ${hq('ajustes.apariencia')}</h2>
   <div class="card look">
     <div class="row">${field('lang', t('set.lang'), chosenLang(), 'select', langOptions(), 'data-ch="lang"')}
       ${field('units', t('set.units'), st.units || 'metric', 'select', [['metric', t('set.unitsMetric')], ['imperial', t('set.unitsImperial')]], 'data-s="units" data-ch="setting"')}</div>
@@ -62,10 +63,23 @@ export function view() {
     ${colorsSeg()}
     <label class="btn"><input type="checkbox" data-ch="gloves" ${getGloves() ? 'checked' : ''}> 🧤 ${t('set.gloves')}</label>
     <p class="small muted">${t('set.glovesWhat')}</p>
-  </div>
-  ${menuCard()}
-  ${driveCard()}
-  <h2>${t('set.calc')} ${hq('ajustes.calculos')}</h2>
+  </div>`;
+
+/** Copia de seguridad: descargar, compartir, fotos, copiar y restaurar. */
+const backupBox = () => html`<h2 id="copia">${t('set.backup')} ${hq('ajustes.copia')}</h2>
+  <p class="small">${lastBackupLine()}</p>
+  <div class="card row"><button class="pri" data-act="backupDownload">${t('set.bkDown')}</button>${navigator.canShare ? html`<button data-act="bkShare">${t('bk.share')}</button>` : ''}<button data-act="backupPhotos">${t('set.bkPhotos')}</button><button data-act="backupCopy">${t('set.bkCopy')}</button>
+    <label class="btn" for="imp">${t('set.bkRestore')}</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden>
+    ${S.live.restoredAt ? html`<button data-act="backupUndo">${t('sync.undo', {date: fdate(S.live.restoredAt)})}</button>` : ''}</div>
+  <p class="small muted">${t('set.bkNote')}</p>
+  ${profiles().list.length > 1 ? html`<p class="warn info">${t('set.bkProfile', {name: profName(activeProfile()), n: profiles().list.length})}</p>` : ''}`;
+
+/** Este móvil: si guarda los datos para siempre, el espacio y los errores. */
+const deviceBox = () => html`<h2 id="movil">${t('set.device')} ${hq('ajustes.movil')}</h2>
+  <div class="card"><p id="stInfo" class="small">${t('set.checking')}</p>${errorsBox()}</div>`;
+
+/** Cálculos: cambio oficial o paralelo, pasaporte, tu moneda y valores por defecto. */
+const calcBox = (st = S.settings) => html`<h2>${t('set.calc')} ${hq('ajustes.calculos')}</h2>
   <div class="card row">
     ${field('fxMode', t('set.fx'), st.fxMode, 'select', [['oficial', t('set.fxOfficial')], ['paralelo', t('set.fxParallel')]], 'data-s="fxMode" data-ch="setting"')}
     ${field('nationality', t('set.passport'), st.nationality, 'select', natOptions(st.nationality), 'data-s="nationality" data-ch="setting"')}
@@ -74,38 +88,31 @@ export function view() {
   ${homeCur() === 'EUR' ? '' : rateSource(homeCur()) ? html`<p class="small muted">${rateSource(homeCur())}</p>` : html`<p class="warn">${t('set.noRate', {cur: homeCur()})}</p>`}
   ${natsWithData().includes(st.nationality) ? '' : html`<p class="warn">${t('set.noVisa', {c: regionName(st.nationality), list: list(natsWithData().map(regionName))})}</p>`}
   <p class="small muted">${t('set.defNote')}</p>
-  <div class="card row">${Object.entries(DEFAULTS).map(([k, l]) => field(k, l, st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}</div>
-  ${catsSection(st)}
-  <h2>${t('set.online')} ${hq('ajustes.servicios')}</h2>
+  <div class="card row">${Object.entries(DEFAULTS).map(([k, l]) => field(k, l, st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}</div>`;
+
+/** Servicios en línea: clave ORS, mapas, relieve y alertas de EE. UU. */
+const onlineBox = (st = S.settings) => html`<h2>${t('set.online')} ${hq('ajustes.servicios')}</h2>
   <div class="card row">${field('orsKey', t('set.ors'), st.orsKey, 'text', [], `data-ch="orsKey" placeholder="${t('set.orsPh')}"`)}
     ${field('mapsUrl', t('set.mapsUrl'), st.mapsUrl, 'url', [], `data-ch="mapsUrl" placeholder="${MAPS_URL}"`)}
     ${field('reliefUrl', t('set.reliefUrl'), st.reliefUrl, 'url', [], `data-ch="reliefUrl" placeholder="${RELIEF_URL}"`)}
-    <label class="btn"><input type="checkbox" data-ch="setFlag" data-s="usAlerts" ${usOn() ? 'checked' : ''}> ${t('set.usAlerts')}</label></div>
-  <details class="card" id="conexiones"><summary>${t('set.net')} <span class="nobr">${netSummary()} ${hq('ajustes.conexiones')}</span></summary>
-    ${actionBar('', html`<button class="pri" data-act="probe">${t('set.probe')}</button>`)}${netTable()}</details>
-  ${profilesBox()}
-  ${syncBox()}
-  <h2 id="copia">${t('set.backup')} ${hq('ajustes.copia')}</h2>
-  <p class="small">${lastBackupLine()}</p>
-  <div class="card row"><button class="pri" data-act="backupDownload">${t('set.bkDown')}</button>${navigator.canShare ? html`<button data-act="bkShare">${t('bk.share')}</button>` : ''}<button data-act="backupPhotos">${t('set.bkPhotos')}</button><button data-act="backupCopy">${t('set.bkCopy')}</button>
-    <label class="btn" for="imp">${t('set.bkRestore')}</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden>
-    ${S.live.restoredAt ? html`<button data-act="backupUndo">${t('sync.undo', {date: fdate(S.live.restoredAt)})}</button>` : ''}</div>
-  <p class="small muted">${t('set.bkNote')}</p>
-  ${profiles().list.length > 1 ? html`<p class="warn info">${t('set.bkProfile', {name: profName(activeProfile()), n: profiles().list.length})}</p>` : ''}
-  ${privacyBox()}
-  <h2 id="movil">${t('set.device')} ${hq('ajustes.movil')}</h2>
-  <div class="card"><p id="stInfo" class="small">${t('set.checking')}</p>${errorsBox()}</div>
-  <h2 id="instalar">${t('set.install')} ${hq('ajustes.instalar')}</h2>
+    <label class="btn"><input type="checkbox" data-ch="setFlag" data-s="usAlerts" ${usOn() ? 'checked' : ''}> ${t('set.usAlerts')}</label></div>`;
+
+/** Estado de cada conexión, plegado, con «Probar conexiones». */
+const netBox = () => html`<details class="card" id="conexiones"><summary>${t('set.net')} <span class="nobr">${netSummary()} ${hq('ajustes.conexiones')}</span></summary>
+    ${actionBar('', html`<button class="pri" data-act="probe">${t('set.probe')}</button>`)}${netTable()}</details>`;
+
+/** Instalar la app: instalada, iPhone, Android o botón de instalar. */
+const installBox = () => html`<h2 id="instalar">${t('set.install')} ${hq('ajustes.instalar')}</h2>
   <div class="card">${isInstalled() ? html`<p>${t('set.installed')}</p>`
     : isIOS() ? html`<p>${th('set.ios', {safari: b(SAFARI), share: b(t('set.iosShare')), more: b('⋯'), home: b(t('set.iosHome')), webapp: b(t('set.iosWebApp')), add: b(t('u.add'))})}</p>
       <div class="warn">${tmd('set.iosWarn')}</div>
       <p class="small muted">${t('set.iosNote')}</p>`
     : canInstall() ? html`<p>${t('set.canInstall')}</p><button class="pri" data-act="install">${t('set.installBtn')}</button>`
     : html`<p>${th('set.android', {app: b(t('set.andApp')), short: b(t('set.andShort')), inst: b(t('set.andInstall'))})}</p>
-      <div class="small muted note">${tmd('set.andNote')}</div>`}</div>
-  ${supportCard()}
-  ${adminCard()}
-  <h2 id="acerca">${t('set.about')} ${hq('ajustes.acerca')}</h2>
+      <div class="small muted note">${tmd('set.andNote')}</div>`}</div>`;
+
+/** Acerca de: versión, actualizar, novedades, aviso, licencia y sugerencias. */
+const aboutBox = () => html`<h2 id="acerca">${t('set.about')} ${hq('ajustes.acerca')}</h2>
   <div class="card"><p>${APP_NAME} <b>${VERSION}</b>${updateReady() ? th('set.newVer', {v: html`<b>${pendingVersion() || t('set.ready')}</b>`}) : ''}.</p>${offlineLine()}
     <div class="row">${updateReady() ? html`<button class="pri" data-act="appUpdate">${t('set.appUpdate')}</button>` : ''}<button data-act="appCheck">${t('set.appCheck')}</button><button data-act="appNews">${t('news.title')}</button></div>
     <div class="small" id="aviso">${tmd('app.notice')}</div>
@@ -113,7 +120,54 @@ export function view() {
     ${thanksLine()}
     <p class="small muted">${th('set.license', {lic: link(LICENSE.url, LICENSE.name)})}</p>
     <div class="row">${feedbackBtn(t('set.suggest'), 'idea', '', '')}</div></div>`;
+
+/** Grupos de Ajustes (n.º 8 de «más intuitiva», Manu 2026-12-20): id, clave del título set.grp.<id> y sus bloques. */
+const GROUPS = st => [
+  ['look', [lookBox(st), menuCard()]],
+  ['data', [backupBox(), syncBox(), profilesBox(), deviceBox()]],
+  ['calc', [calcBox(st), catsSection(st), driveCard()]],
+  ['net', [onlineBox(st), netBox(), privacyBox()]]
+];
+
+/** Pinta Ajustes en 4 grupos (Apariencia, Mis datos, Cálculos, Conexión y privacidad) con buscador; al final, instalar, apoyo y Acerca de. */
+export function view() {
+  const st = S.settings, groups = GROUPS(st);
+  return html`<h1>${t('set.title')}</h1>
+  <div class="card set-find"><input id="set_q" type="search" aria-label="${t('set.find')}" placeholder="🔍 ${t('set.findEg')}">${hq('ajustes.buscar', true)}
+    <div class="row set-jump">${groups.map(([id]) => html`<button class="sm" data-act="setJump" data-g="${id}">${t(`set.grp.${id}`)}</button>`)}</div></div>
+  <p id="set_none" class="muted" hidden>${t('ay.none')}</p>
+  ${groups.map(([id, parts]) => html`<section class="set-grp" id="g-${id}"><p class="grp-t" role="heading" aria-level="2">${t(`set.grp.${id}`)}</p>
+    ${parts.map(blk)}</section>`)}
+  <section class="set-grp" id="g-app"><p class="grp-t" role="heading" aria-level="2">${t('set.grp.app')}</p>
+  ${blk(installBox())}${blk(supportCard())}${blk(adminCard())}
+  ${blk(aboutBox())}</section>`;
 }
+// i18n: claves set.grp.*
+
+/** Lo que busca el buscador en un bloque: lo que se ve (sin las opciones de las listas) y su «?» (qué es y cómo se usa). */
+function findText(el) {
+  let s = el.textContent;
+  for (const o of el.querySelectorAll('option')) s = s.replace(o.textContent, ''); // i18n: no (selector)
+  const x = item(el.querySelector('[data-hq]')?.dataset.hq || '');
+  return `${s} ${x ? `${x.what} ${x.use}` : ''}`.toLowerCase();
+}
+/** Búsqueda en curso: se vuelve a aplicar al repintar Ajustes (al cambiar un ajuste no se pierde). */
+let query = '';
+/** Deja a la vista los bloques que contienen el texto (desplegados) y sus grupos; sin texto, todo. Sin repintar. */
+function find(q) {
+  query = q;
+  const k = q.trim().toLowerCase(), main = document.getElementById('main');
+  let any = false;
+  for (const g of main.querySelectorAll('.set-grp')) {
+    const parts = [...g.querySelectorAll(':scope > .blk')]; // i18n: no (selector)
+    for (const b of parts) { b.hidden = !!k && !findText(b).includes(k); if (k && !b.hidden) reveal(b.lastElementChild); }
+    g.hidden = parts.every(b => b.hidden);
+    any ||= !g.hidden;
+  }
+  main.querySelector('.set-jump').hidden = !!k; // i18n: no (selector)
+  document.getElementById('set_none').hidden = any;
+}
+on('click', 'setJump', el => document.getElementById(`g-${el.dataset.g}`)?.scrollIntoView());
 
 /** Ajustes sueltos (data-s = clave en S.settings). También los usan Calendario, Combustible y Presupuesto. */
 on('change', 'setting', el => {
@@ -325,6 +379,8 @@ on('click', 'errClear', () => { clearErrors(); render(); });
 
 /** Rellena el estado del almacenamiento (asíncrono, tras pintar). */
 export async function after() {
+  const q = document.getElementById('set_q');
+  if (q) { q.value = query; q.addEventListener('input', () => find(q.value)); if (query) find(query); }
   const [kept, sp] = await Promise.all([store.persist(), store.space()]), el = document.getElementById('stInfo');
   if (!el) return;
   el.textContent = (kept ? t('set.kept') : t('set.notKept')) + (sp ? ' ' + t('set.space', {used: megas(sp.usage), free: megas(sp.free)}) : '');

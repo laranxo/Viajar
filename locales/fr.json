@@ -1987,6 +1987,13 @@
   "clima.risk.flood": "Pluie en zone sèche : crues soudaines des oueds",
   "clima.risk.wind": "Vent : moyenne élevée ou jours de vent fort",
   "set.title": "Réglages",
+  "set.find": "Rechercher dans les réglages",
+  "set.findEg": "Rechercher : sauvegarde, langue, devise…",
+  "set.grp.look": "Apparence et menu",
+  "set.grp.data": "Mes données",
+  "set.grp.calc": "Calculs et conduite",
+  "set.grp.net": "Connexion et confidentialité",
+  "set.grp.app": "L’appli",
   "set.look": "Langue et apparence",
   "set.lang": "Langue",
   "set.units": "Unités",
@@ -3288,7 +3295,7 @@
   "help.datos.tip.1": "Les données proviennent des sources citées à côté de chacune et sont indicatives : l’appli n’en est pas responsable. Vérifiez-les auprès de la source officielle (consulat, douane, compagnie maritime) avant de décider.",
   "help.datos.tip.2": "Obsolètes = données plus anciennes que recommandé (7 jours pour les devises, 30 pour le carburant, 180 pour le reste).",
   "help.datos.tip.3": "Sauvegardes, connexions, apparence et version de l’appli se trouvent dans Réglages (⚙️ en haut à droite).",
-  "help.ajustes.what": "L’aspect et le comportement de l’appli : langue et apparence, écrans du menu, valeurs de calcul, services en ligne, profils, synchronisation avec un autre téléphone, sauvegardes, confidentialité, installation, soutien à l’appli et version.",
+  "help.ajustes.what": "L’apparence et le comportement de l’appli, en 4 groupes, avec un bouton en haut pour aller à chacun.\n- Apparence et menu : langue, mode clair ou sombre, gants et écrans du menu.\n- Mes données : sauvegardes, synchroniser avec un autre téléphone, profils et ce téléphone.\n- Calculs et conduite : change, passeport, valeurs par défaut, catégories et mode conduite.\n- Connexion et confidentialité : services en ligne, connexions et statistiques anonymes.\n- À la fin, installer, soutenir l’appli et À propos.\n- La recherche ne laisse que les réglages qui contiennent ce que vous tapez.",
   "help.ajustes.step.1": "« Langue et apparence » : langue de l’appli et des données des pays (par défaut, celle du téléphone) et mode clair, sombre ou comme le système du téléphone ; c’est enregistré sur ce téléphone. Et « 🧤 Mode gants » : boutons et champs plus grands pour les toucher avec des gants.",
   "help.ajustes.step.2": "« Menu » : ne gardez que les écrans que vous utilisez, avec un profil (Préparer depuis chez soi, En voyage, Dépenses seulement) ou case par case. Aucune donnée n’est supprimée ; « Tout voir » réaffiche tous les écrans et tous les blocs. En dessous, dans « Blocs », décochez les blocs de consultation que vous n’utilisez pas (climat, graphiques, calculatrice…) : on ne les retire que d’ici, pour ne pas en masquer un par erreur.",
   "help.ajustes.step.3": "« Calculs » : taux de change officiel ou parallèle, et les prix utilisés quand la donnée d’un pays manque.",
@@ -3518,5 +3525,8 @@
   "drv.item.share": "Envoyer ma position",
   "hq.ajustes.conduccion.t": "🚐 Mode conduite : données",
   "hq.ajustes.conduccion.what": "Les données affichées par le mode conduite d'En route, et dans quel ordre.\n- Par défaut : prochain arrêt, arrivée et jour restant, litres et stations, frontière, col ou pente, vitesse GPS, limites du pays, alertes et bouton d'urgence.\n- En option : lieu pour dormir, point d'eau, heure locale et envoi de ta position.",
-  "hq.ajustes.conduccion.use": "- Coche ou décoche chaque donnée pour l'afficher ou non.\n- ↑ et ↓ changent l'ordre.\n- « Revenir aux réglages par défaut » remet la liste d'origine.\n- Depuis le mode conduite, ⚙ ouvre ici.\n- Enregistré avec tes réglages et synchronisé."
+  "hq.ajustes.conduccion.use": "- Coche ou décoche chaque donnée pour l'afficher ou non.\n- ↑ et ↓ changent l'ordre.\n- « Revenir aux réglages par défaut » remet la liste d'origine.\n- Depuis le mode conduite, ⚙ ouvre ici.\n- Enregistré avec tes réglages et synchronisé.",
+  "hq.ajustes.buscar.t": "Recherche et groupes",
+  "hq.ajustes.buscar.what": "Recherche dans les réglages et boutons pour aller à chaque groupe.",
+  "hq.ajustes.buscar.use": "- Tapez un mot (sauvegarde, langue, devise…) : seuls restent les blocs qui le contiennent, aussi dans leur « ? », et ils se déplient.\n- Effacez le texte pour tout voir.\n- Les boutons en dessous descendent à chaque groupe."
 }

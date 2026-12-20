@@ -822,6 +822,30 @@ try {
     }
   });
 
+  await ok('ajustes: 4 grupos con botones para saltar y buscador que deja solo lo que coincide (también en su «?») y se mantiene al cambiar un ajuste', async () => {
+    await go('ajustes');
+    assert.deepEqual(await page.$$eval('.set-grp > .grp-t', a => a.map(x => x.textContent)), ['Apariencia y menú', 'Mis datos', 'Cálculos y conducción', 'Conexión y privacidad', 'La app']);
+    await page.click('[data-act=setJump][data-g=net]'); await page.waitForTimeout(300);
+    assert.ok(await page.evaluate(() => Math.abs(document.getElementById('g-net').getBoundingClientRect().top) < 120), 'baja al grupo');
+    await page.fill('#set_q', 'pasaporte');
+    const vis = () => page.$$eval('.set-grp:not([hidden]) > .blk:not([hidden]) h2', a => a.map(x => x.textContent.replace('?', '').trim()));
+    assert.deepEqual(await vis(), ['Cálculos']);
+    assert.ok(await page.isVisible('[data-s=nationality]'), 'el bloque plegado se despliega');
+    await page.fill('#set_q', 'WhatsApp'); // solo sale en el «?» de Sincronizar
+    assert.ok((await vis()).some(x => /Sincronizar/.test(x)), (await vis()).join());
+    await page.fill('#set_q', 'España'); // nombre de un pasaporte de la lista: las opciones no cuentan
+    assert.ok(!(await vis()).includes('Cálculos'));
+    await page.fill('#set_q', 'moneda');
+    await page.selectOption('[data-s=fxMode]', 'paralelo'); await page.waitForTimeout(300);
+    assert.equal(await page.inputValue('#set_q'), 'moneda', 'la búsqueda sigue tras repintar');
+    assert.deepEqual(await vis(), ['Cálculos']);
+    await page.selectOption('[data-s=fxMode]', 'oficial'); await page.waitForTimeout(200);
+    await page.fill('#set_q', 'zzzzqq');
+    assert.ok(await page.isVisible('#set_none'));
+    await page.fill('#set_q', '');
+    assert.equal(await page.locator('.set-grp[hidden], .blk[hidden]').count(), 0);
+  });
+
   await ok('ajustes: en el móvil, el estado y las dos fechas de cada conexión caben en una línea, y el título con su resumen (412 y 360 px, en los 4 idiomas)', async () => {
     // pedido por Manu 2026-12-17: «Estado», «Último bien» y «Último fallo» ocupaban dos líneas por servicio, y el resumen 🟢🟡🔴 del título bajaba de línea
     for (const locale of ['es-ES', 'en-GB', 'fr-FR', 'de-DE']) {

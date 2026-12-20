@@ -1987,6 +1987,13 @@
   "clima.risk.flood": "Regen in trockenem Gebiet: plötzlich anschwellende Flussbetten",
   "clima.risk.wind": "Wind: hohes Mittel oder Tage mit starkem Wind",
   "set.title": "Einstellungen",
+  "set.find": "In Einstellungen suchen",
+  "set.findEg": "Suchen: Sicherung, Sprache, Währung…",
+  "set.grp.look": "Aussehen und Menü",
+  "set.grp.data": "Meine Daten",
+  "set.grp.calc": "Berechnungen und Fahren",
+  "set.grp.net": "Verbindung und Datenschutz",
+  "set.grp.app": "Die App",
   "set.look": "Sprache und Darstellung",
   "set.lang": "Sprache",
   "set.units": "Einheiten",
@@ -3288,7 +3295,7 @@
   "help.datos.tip.1": "Die Daten stammen aus den bei jeder Angabe genannten Quellen und dienen zur Orientierung: Die App übernimmt keine Haftung dafür. Prüfe sie vor jeder Entscheidung bei der offiziellen Stelle (Konsulat, Zoll, Reederei).",
   "help.datos.tip.2": "Veraltet = Angaben, die älter als empfohlen sind (7 Tage bei Wechselkursen, 30 bei Kraftstoff, 180 beim Rest).",
   "help.datos.tip.3": "Sicherungen, Verbindungen, Darstellung und Version der App findest du in den Einstellungen (⚙️ oben rechts).",
-  "help.ajustes.what": "Wie die App aussieht und sich verhält: Sprache und Darstellung, Bildschirme im Menü, Werte für die Berechnung, Online-Dienste, Profile, Abgleich mit einem anderen Handy, Sicherungen, Datenschutz, Installation, die App unterstützen und Version.",
+  "help.ajustes.what": "Wie die App aussieht und sich verhält, in 4 Gruppen, mit einem Knopf oben, um zu jeder zu springen.\n- Aussehen und Menü: Sprache, heller oder dunkler Modus, Handschuhe und Menübildschirme.\n- Meine Daten: Sicherungen, mit einem anderen Handy abgleichen, Profile und dieses Handy.\n- Berechnungen und Fahren: Wechselkurs, Pass, Standardwerte, Kategorien und Fahrmodus.\n- Verbindung und Datenschutz: Online-Dienste, Verbindungen und anonyme Statistik.\n- Am Ende installieren, die App unterstützen und Über die App.\n- Die Suche lässt nur die Einstellungen, die enthalten, was du eingibst.",
   "help.ajustes.step.1": "„Sprache und Darstellung“: Sprache der App und der Länderdaten (standardmäßig die des Handys) und heller, dunkler Modus oder wie das System des Handys; wird auf diesem Handy gespeichert. Und «🧤 Handschuhmodus»: größere Schaltflächen und Felder zum Tippen mit Handschuhen.",
   "help.ajustes.step.2": "„Menü“: Lass nur die Bildschirme, die du nutzt, mit einem Profil (Von zu Hause planen, Auf Reisen, Nur Ausgaben) oder Kästchen für Kästchen. Es löscht keine Daten; „Alles anzeigen“ zeigt wieder alle Bildschirme und alle Blöcke. Darunter, unter „Blöcke“, entferne das Häkchen bei Info-Blöcken, die du nicht nutzt (Klima, Diagramme, Rechner…): Sie werden nur hier entfernt, damit keiner aus Versehen verschwindet.",
   "help.ajustes.step.3": "„Berechnungen“: offizieller oder Parallelkurs und die Preise, die verwendet werden, wenn die Angabe eines Landes fehlt.",
@@ -3518,5 +3525,8 @@
   "drv.item.share": "Meinen Standort senden",
   "hq.ajustes.conduccion.t": "🚐 Fahrmodus: Daten",
   "hq.ajustes.conduccion.what": "Welche Daten der Fahrmodus in Unterwegs zeigt und in welcher Reihenfolge.\n- Standard: nächster Halt, Ankunft und Tageslicht, Liter und Tankstellen, Grenze, Pass oder Steigung, GPS-Tempo, Tempolimits des Landes, Warnungen und Notruftaste.\n- Optional: Schlafplatz, Wasserstelle, Ortszeit und Standort senden.",
-  "hq.ajustes.conduccion.use": "- Hake jeden Punkt an oder ab, um ihn zu zeigen oder nicht.\n- ↑ und ↓ ändern die Reihenfolge.\n- «Zurück zum Standard» stellt die Liste wieder her.\n- Im Fahrmodus öffnet ⚙ diese Stelle.\n- Wird mit deinen Einstellungen gespeichert und synchronisiert."
+  "hq.ajustes.conduccion.use": "- Hake jeden Punkt an oder ab, um ihn zu zeigen oder nicht.\n- ↑ und ↓ ändern die Reihenfolge.\n- «Zurück zum Standard» stellt die Liste wieder her.\n- Im Fahrmodus öffnet ⚙ diese Stelle.\n- Wird mit deinen Einstellungen gespeichert und synchronisiert.",
+  "hq.ajustes.buscar.t": "Suche und Gruppen",
+  "hq.ajustes.buscar.what": "Suche in den Einstellungen und Knöpfe, um zu jeder Gruppe zu springen.",
+  "hq.ajustes.buscar.use": "- Gib ein Wort ein (Sicherung, Sprache, Währung…): nur die Blöcke, die es enthalten, auch in ihrem «?», bleiben und klappen auf.\n- Lösche den Text, um alles zu sehen.\n- Die Knöpfe darunter springen zu jeder Gruppe."
 }

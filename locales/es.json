@@ -1987,6 +1987,13 @@
   "clima.risk.flood": "Lluvia en zona seca: cauces que bajan de golpe",
   "clima.risk.wind": "Viento: media alta o días de viento fuerte",
   "set.title": "Ajustes",
+  "set.find": "Buscar en Ajustes",
+  "set.findEg": "Buscar en Ajustes: copia, idioma, moneda…",
+  "set.grp.look": "Apariencia y menú",
+  "set.grp.data": "Mis datos",
+  "set.grp.calc": "Cálculos y conducción",
+  "set.grp.net": "Conexión y privacidad",
+  "set.grp.app": "La app",
   "set.look": "Idioma y apariencia",
   "set.lang": "Idioma",
   "set.units": "Unidades",
@@ -3288,7 +3295,7 @@
   "help.datos.tip.1": "Los datos salen de las fuentes citadas junto a cada uno y son orientativos: la app no se hace responsable de ellos. Compruébalos con la fuente oficial (consulado, aduana, naviera) antes de decidir.",
   "help.datos.tip.2": "Desactualizados = datos más viejos de lo recomendable (7 días para divisas, 30 para combustible, 180 para el resto).",
   "help.datos.tip.3": "Copias de seguridad, conexiones, apariencia y versión de la app están en Ajustes (⚙️ arriba a la derecha).",
-  "help.ajustes.what": "Cómo se ve y se comporta la app: idioma y apariencia, pantallas del menú, valores de cálculo, servicios en línea, perfiles, sincronizar con otro móvil, copias de seguridad, privacidad, instalación, apoyar la app y versión.",
+  "help.ajustes.what": "Cómo se ve y se comporta la app, en 4 grupos, con un botón arriba para saltar a cada uno.\n- Apariencia y menú: idioma, modo claro u oscuro, guantes y pantallas del menú.\n- Mis datos: copias de seguridad, sincronizar con otro móvil, perfiles y este móvil.\n- Cálculos y conducción: cambio, pasaporte, valores por defecto, partidas y modo conducción.\n- Conexión y privacidad: servicios en línea, conexiones y estadísticas anónimas.\n- Al final, instalar, apoyar la app y Acerca de.\n- El buscador deja solo los ajustes que contienen lo que escribas.",
   "help.ajustes.step.1": "«Idioma y apariencia»: idioma de la app y de los datos de los países (por defecto, el del móvil) y modo claro, oscuro o como el sistema del móvil; se guarda en este móvil. Y «🧤 Modo guantes»: botones y campos más grandes para tocarlos con guantes.",
   "help.ajustes.step.2": "«Menú»: deja solo las pantallas que usas, con un perfil (Planificar desde casa, De viaje, Solo gastos) o casilla a casilla. No borra datos; «Ver todo» vuelve a mostrar todas las pantallas y todos los bloques. Debajo, en «Bloques», desmarca los bloques de consulta que no uses (clima, gráficos, calculadora…): solo se quitan desde aquí, para no ocultar uno sin querer.",
   "help.ajustes.step.3": "«Cálculos»: tipo de cambio oficial o paralelo, y los precios que se usan cuando falta el dato de un país.",
@@ -3518,5 +3525,8 @@
   "drv.item.share": "Enviar mi posición",
   "hq.ajustes.conduccion.t": "🚐 Modo conducción: datos",
   "hq.ajustes.conduccion.what": "Qué datos salen en el modo conducción de En ruta y en qué orden.\n- De serie: siguiente parada, llegada y luz que queda, litros y gasolineras, frontera, puerto o pendiente, velocidad del GPS, límites del país, avisos y botón de emergencias.\n- Opcionales: sitio para dormir, punto de agua, hora local y enviar tu posición.",
-  "hq.ajustes.conduccion.use": "- Marca o desmarca cada dato para verlo o no.\n- ↑ y ↓ cambian el orden.\n- «Volver a los de serie» deja la lista como al principio.\n- Desde el modo conducción, ⚙ abre aquí.\n- Se guarda con tus ajustes y viaja al sincronizar."
+  "hq.ajustes.conduccion.use": "- Marca o desmarca cada dato para verlo o no.\n- ↑ y ↓ cambian el orden.\n- «Volver a los de serie» deja la lista como al principio.\n- Desde el modo conducción, ⚙ abre aquí.\n- Se guarda con tus ajustes y viaja al sincronizar.",
+  "hq.ajustes.buscar.t": "Buscar y grupos",
+  "hq.ajustes.buscar.what": "Buscador de Ajustes y botones para saltar a cada grupo.",
+  "hq.ajustes.buscar.use": "- Escribe una palabra (copia, idioma, moneda…): quedan solo los bloques que la contienen, también en su «?», y se despliegan.\n- Borra el texto para verlo todo.\n- Los botones de debajo bajan a cada grupo."
 }

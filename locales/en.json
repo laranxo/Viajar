@@ -1987,6 +1987,13 @@
   "clima.risk.flood": "Rain in a dry area: flash floods in riverbeds",
   "clima.risk.wind": "Wind: high average or days of strong wind",
   "set.title": "Settings",
+  "set.find": "Search settings",
+  "set.findEg": "Search settings: backup, language, currency…",
+  "set.grp.look": "Look and menu",
+  "set.grp.data": "My data",
+  "set.grp.calc": "Calculations and driving",
+  "set.grp.net": "Connection and privacy",
+  "set.grp.app": "The app",
   "set.look": "Language and appearance",
   "set.lang": "Language",
   "set.units": "Units",
@@ -3288,7 +3295,7 @@
   "help.datos.tip.1": "The data comes from the sources cited next to each item and is for guidance only: the app takes no responsibility for it. Check it with the official source (consulate, customs, ferry company) before deciding.",
   "help.datos.tip.2": "Out of date = data older than advisable (7 days for exchange rates, 30 for fuel, 180 for the rest).",
   "help.datos.tip.3": "Backups, connections, appearance and the app version are in Settings (⚙️ top right).",
-  "help.ajustes.what": "How the app looks and behaves: language and appearance, menu screens, calculation values, online services, profiles, syncing with another phone, backups, privacy, installation, supporting the app and version.",
+  "help.ajustes.what": "How the app looks and behaves, in 4 groups, with a button at the top to jump to each one.\n- Look and menu: language, light or dark mode, gloves and menu screens.\n- My data: backups, sync with another phone, profiles and this phone.\n- Calculations and driving: exchange rate, passport, default values, categories and driving mode.\n- Connection and privacy: online services, connections and anonymous statistics.\n- At the end, install, support the app and About.\n- The search box leaves only the settings that contain what you type.",
   "help.ajustes.step.1": "“Language and appearance”: the language of the app and of the country data (by default, the phone's) and light mode, dark mode or same as the phone's system; it's saved on this phone. And «🧤 Gloves mode»: bigger buttons and fields to tap with gloves.",
   "help.ajustes.step.2": "“Menu”: keep only the screens you use, with a profile (Planning at home, On a trip, Expenses only) or box by box. It deletes no data; “Show everything” shows all the screens and all the blocks again. Below, in “Blocks”, untick the reference blocks you don't use (weather, charts, calculator…): they can only be removed from here, so you don't hide one by mistake.",
   "help.ajustes.step.3": "“Calculations”: official or parallel exchange rate, and the prices used when a country's figure is missing.",
@@ -3518,5 +3525,8 @@
   "drv.item.share": "Send my location",
   "hq.ajustes.conduccion.t": "🚐 Driving mode: data",
   "hq.ajustes.conduccion.what": "Which data the On the road driving mode shows, and in what order.\n- By default: next stop, arrival and daylight left, litres and fuel stops, border, pass or steep grade, GPS speed, country limits, alerts and emergency button.\n- Optional: place to sleep, water point, local time and sending your location.",
-  "hq.ajustes.conduccion.use": "- Tick or untick each item to show it or not.\n- ↑ and ↓ change the order.\n- «Back to defaults» restores the original list.\n- In driving mode, ⚙ opens this.\n- Saved with your settings and synced."
+  "hq.ajustes.conduccion.use": "- Tick or untick each item to show it or not.\n- ↑ and ↓ change the order.\n- «Back to defaults» restores the original list.\n- In driving mode, ⚙ opens this.\n- Saved with your settings and synced.",
+  "hq.ajustes.buscar.t": "Search and groups",
+  "hq.ajustes.buscar.what": "Settings search and buttons to jump to each group.",
+  "hq.ajustes.buscar.use": "- Type a word (backup, language, currency…): only the blocks that contain it stay, also in their «?», and they open.\n- Clear the text to see everything.\n- The buttons below go down to each group."
 }
