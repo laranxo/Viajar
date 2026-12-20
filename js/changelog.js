@@ -4,7 +4,7 @@ import {html} from './html.js';
 import {t} from './i18n.js';
 import {fdate, toast} from './util.js';
 import {showPanel} from './panel.js';
-import {supportLink} from './apoyo.js';
+import {DONATE, offerSupport} from './apoyo.js';
 
 const HEAD = /^## (\d+\.\d+\.\d+) · (\d{4}-\d{2}-\d{2})\s*$/;
 
@@ -60,4 +60,10 @@ export async function openChangelog({since = '', upTo = ''} = {}) {
   const all = await loadChangelog(), list = since ? newerThan(all, since) : upTo ? all.filter(e => cmpVersion(e.v, upTo) <= 0) : all;
   if (!list.length) return toast(t('news.none'));
   showPanel(String(changelogContent(list, since ? t('news.titleNew') : t('news.title'))));
+}
+
+/** Línea ☕ para ventanas (Novedades), fuera de #main (la de las pantallas es supportFoot de js/apoyoui.js): enlace directo. */
+export function supportLink() {
+  if (!offerSupport()) return '';
+  return html`<p class="apoyo-pie small muted">☕ ${t('apoyo.foot')} <a href="${DONATE.url}" target="_blank" rel="noopener">${t('apoyo.footBtn')}</a></p>`;
 }

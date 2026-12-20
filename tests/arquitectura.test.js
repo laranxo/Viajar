@@ -4,8 +4,7 @@
 // - solo el modelo, el guardado y las cachés de la red escriben en store.js: las pantallas y la lógica, no;
 // - las pantallas (js/views/) solo las carga main.js (o otra pantalla);
 // - no hay importaciones en círculo.
-// PENDIENTE: lo que aún incumple una regla, con el bloque de la reorganización que lo arregla. No añadir nada nuevo:
-// arreglarlo en el mismo PR.
+// Si una regla falla, se arregla el código (o, si el módulo cambió de papel, su sección en docs/MODULOS.md).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
@@ -34,14 +33,6 @@ const LOGIC = section('Motor de cálculo'), UI = new Set([...section('Piezas de 
 /** El almacenamiento: la lógica lo recibe ya leído (model.js) y no escribe. */
 const STORAGE = ['js/store.js', 'js/local.js'];
 
-const PENDIENTE = {
-  'js/routeinfo.js': 'baja data/rutas.json y pinta la ficha: se separa en el bloque A',
-  'js/apoyo.js': 'baja data/pro.json, lee location y pinta la línea ☕: la red pasa a online.js y lo pintado a apoyoui.js (bloque A)',
-  'js/admin.js': 'pregunta a GoatCounter y guarda los regalos en local.js: la red pasa a online.js (bloque A)',
-  'js/views/ajustes.js': 'restaurar copia, deshacer y sincronizar usan store.js: pasan a backup.js/sync.js (bloque A)',
-  'js/views/hoy.js': 'lee el espacio libre de store.js: pasa por un módulo de guardado (bloque A)',
-  'js/quickexp.js': 'importa addExpense/payerFields/payerOf de views/gastos.js (y hace un círculo): bloque A',
-};
 /** Módulos que incumplen cada regla: [archivo, detalle]. */
 const G = /\b(document|window|navigator|localStorage|sessionStorage|location|matchMedia|fetch|XMLHttpRequest|indexedDB|addEventListener|requestAnimationFrame)\b/g;
 const RULES = {
@@ -53,8 +44,7 @@ const RULES = {
     FILES.filter(f => f.startsWith('js/views/')).map(f => [f, IMPORTS[f].filter(x => x === 'js/store.js')]),
   'las pantallas solo las importan main.js y otras pantallas': () =>
     FILES.filter(f => !f.startsWith('js/views/') && f !== 'js/main.js').map(f => [f, IMPORTS[f].filter(x => x.startsWith('js/views/'))]),
-  // un círculo se admite si alguno de sus módulos está PENDIENTE (se apunta a ese)
-  'no hay importaciones en círculo': () => cycles().map(c => [c.find(f => f in PENDIENTE) || c[0], [c.join(' → ')]]),
+  'no hay importaciones en círculo': () => cycles().map(c => [c[0], [c.join(' → ')]]),
 };
 
 /** Ciclos de importación: cada uno como lista de módulos que vuelve al primero. */
@@ -72,13 +62,4 @@ function cycles() {
   return out;
 }
 
-const broken = new Set();
-for (const [name, rule] of Object.entries(RULES)) {
-  const bad = rule().filter(([, x]) => x.length);
-  bad.forEach(([f]) => broken.add(f));
-  test(name, () => assert.deepEqual(bad.filter(([f]) => !(f in PENDIENTE)), []));
-}
-
-test('lo PENDIENTE sigue incumpliendo alguna regla (si ya no, se quita de la lista)', () => {
-  assert.deepEqual(Object.keys(PENDIENTE).filter(f => !broken.has(f)), []);
-});
+for (const [name, rule] of Object.entries(RULES)) test(name, () => assert.deepEqual(rule().filter(([, x]) => x.length), []));

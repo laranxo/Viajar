@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.249.0 · 2026-12-20
+- Por dentro: las cuentas de Gastos, En ruta, copias y sincronización salen de las pantallas a sus propios módulos, con sus pruebas. No cambia nada de lo que ves. (PR 179)
+
 ## 2.248.0 · 2026-12-20
 - 🧭 Navegar aprovecha más la pantalla: la siguiente parada va arriba, sobre el mapa, y 📍 Marcar y ⏺ Grabar flotan abajo a la derecha del mapa; los datos van en fichas pequeñas de 3 en fila (2 en «solo los datos»), así se ven unos 8 a la vez en lugar de 2. (PR 177)
 - Los datos de Navegar tienen nombres cortos que caben en una línea: Llegada, Luz, Litros, Repostar antes, Gasolinera, Frontera, Trámites, Subida, Velocidad. (PR 177)

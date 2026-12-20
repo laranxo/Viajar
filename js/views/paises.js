@@ -1,6 +1,6 @@
 // Ficha de país: todos los datos con su fuente, y edición de datos, ferris, fronteras y lugares.
 import {html, th} from '../html.js';
-import {t, labels, has, dbText} from '../i18n.js';
+import {t, labels, dbText} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, DB, datum, cname, ccur, place, allPlaces, isHome, baseValue, doubt, schengenSince, logDbChange, correctionsText} from '../model.js';

@@ -13,8 +13,6 @@
 // lee al abrir con conexión (sin conexión sigue con lo último que leyó).
 // La interfaz está en js/apoyoui.js; los códigos se crean en la propia app (modo autor) o con tools/apoyo.mjs.
 import {today, sleep} from './util.js';
-import {html} from './html.js';
-import {t} from './i18n.js';
 import {localGet as get, localPut as put, localJson, localPutJson} from './local.js';
 
 /** Dónde se dona (página de Ko-fi de Manu, plan gratuito: 0 % en propinas sueltas). Sin url no sale ningún enlace. */
@@ -224,15 +222,8 @@ export function leaveAdmin() { author = ''; put(KEY.author, ''); put(KEY.view, '
 
 /** Crea un código (solo con la clave del autor en este móvil). */
 export const makeCode = opts => author ? signCode(opts, JSON.parse(author)) : Promise.reject(new Error('sin clave de autor')); // i18n: no (error interno);
-/** Enlace que abre la app y aplica el código. */
-export const codeLink = (c, base = location.origin + location.pathname) => `${base}#apoyo=${c}`;
+/** Enlace que abre la app (su dirección base, sin #) y aplica el código. */
+export const codeLink = (c, base) => `${base}#apoyo=${c}`;
 
 /** Si se ofrece la donación fuera de Ajustes: hay dónde donar y este móvil no apoya ya. No se puede quitar (Manu, 2026-12-14). */
 export const offerSupport = () => !!DONATE.url && !supporter() && (!isAuthor() || adminView() === 'gratis');
-
-/** Línea ☕ para ventanas (Novedades), fuera de #main (la de las pantallas está en js/apoyoui.js): enlace directo. */
-export function supportLink() {
-  if (!offerSupport()) return '';
-  return html`<p class="apoyo-pie small muted">☕ ${t('apoyo.foot')} <a href="${DONATE.url}" target="_blank" rel="noopener">${t('apoyo.footBtn')}</a></p>`;
-}
-
