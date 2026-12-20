@@ -10,7 +10,7 @@ import {compute} from './calc.js';
 import {legKm, legKey, parseLocation, nearestCountry, GUESS_KM, cachedRoute} from './geo.js';
 import {routeProfile, hasEngine} from './vehicles.js';
 import {CURVE_SRC} from './curves.js';
-import {updateLegs, findPlaces, reverseGeocode, AVOID} from './online.js';
+import {updateLegs, findPlaces, reverseGeocode, AVOID, curvyRoute} from './online.js';
 import {options, actionBar, NUM_INPUT, link} from './components.js';
 import {on, commit, render} from './events.js';
 import {$, esc, toast, fmt, fmtDec, days, sleep, numOrNull} from './util.js';
@@ -47,16 +47,20 @@ export function routeBar(sc = scn()) {
   <div class="row routebar">
     <div><label for="eng">${t('map.engine')}</label><select id="eng" data-ch="routeEngine">${options([['osrm', t('map.engine.osrm')], ['ors', t('map.engine.ors')]], sc.engine || 'osrm')}</select></div>
     ${hasEngine(S.vehicle) ? html`<div><label for="avd">${t('map.avoid')}</label>
-      <select id="avd" data-ch="routeAvoid">${options(AVOID.map(k => [k, t(`map.avoid.${k || 'none'}`)]), sc.avoid || '')}</select></div>` : ''}
+      <select id="avd" data-ch="routeAvoid">${options(avoidOpts(), sc.avoid || '')}</select></div>` : ''}
     <div class="btns">${btn('routeUndo', '↶', 'stops.undo', !canUndo(sc))}${btn('routeRedo', '↷', 'stops.redo', !canRedo(sc))}${btn('routeReverse', '⇅', 'stops.reverse', many < 2)}${btn('routeRound', '↺', 'stops.round', many < 2)}${btn('routeOptimize', '⚡', 'stops.optimize', many < 4)}</div>
   </div>
-  ${sc.engine === 'ors' && !S.settings.orsKey ? html`<div class="warn small">${th('map.orsKey', {settings: html`<a href="#ajustes">${t('nav.tab.ajustes')}</a>`})}</div>` : ''}
+  ${needsKey(sc) ? html`<div class="warn small">${th('map.orsKey', {settings: html`<a href="#ajustes">${t('nav.tab.ajustes')}</a>`})}</div>` : ''}
   ${carRouteNote(sc)}${curvyNote(sc)}`;
 }
 
+/** Qué se puede evitar: «buscar curvas» solo con perfil de turismo (moto, coche). */
+const avoidOpts = () => AVOID.filter(k => k !== 'curvas' || routeProfile(S.vehicle) === 'car').map(k => [k, t(`map.avoid.${k || 'none'}`)]);
+/** ¿Falta la clave de ORS? Con «buscar curvas» no se usa ORS: no hace falta. */
+const needsKey = sc => sc.engine === 'ors' && !S.settings.orsKey && !curvyRoute(sc);
 /** Con «buscar curvas»: cómo se elige la ruta y cuántos metros en curva por km tienen los tramos ya calculados. */
 function curvyNote(sc) {
-  if (sc.avoid !== 'curvas' || !hasEngine(S.vehicle)) return '';
+  if (!curvyRoute(sc)) return '';
   const c = sc.legs.map(l => cachedRoute(l)).filter(r => r?.curvy), km = c.reduce((s, r) => s + r.km, 0);
   const m = km ? c.reduce((s, r) => s + r.curvy.perKm * r.km, 0) / km : null;
   return html`<p class="small muted">${th('map.curvy.note', {src: link(CURVE_SRC.url, CURVE_SRC.name)})}${m != null ? ' ' + t('map.curvy.avg', {m: fmt(m), n: c.length}) : ''}</p>`;
@@ -237,7 +241,7 @@ on('change', 'routeAvoid', el => routeOption('avoid', el.value));
 on('click', 'legsReal', async () => {
   if (!navigator.onLine) return toast(t('u.offline'));
   const sc = scn();
-  if (sc.engine === 'ors' && !S.settings.orsKey) return toast(t('map.needKey'));
+  if (needsKey(sc)) return toast(t('map.needKey'));
   toast(t('u.computing'));
   // el botón reintenta también los tramos cuyas alturas fallaron hoy
   let stop = '';

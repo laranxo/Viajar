@@ -7,6 +7,7 @@ import {S} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {tileOf, terrarium, TERRAIN, sampleLine, profileStats, reliefEffect, vehicleMass, climbSpeed, legRelief, reliefWarnings, reliefAhead, needsRelief, BIKE_W, stepFor, MAX_POINTS, STEP_KM, BASE_M_KM} from '../js/relief.js';
 import {updateLegs, engineMode} from '../js/online.js';
+import {typePreset} from '../js/vehicles.js';
 import {elevations, ELEVATION_LIMIT, png} from '../js/elevnet.js';
 import {passTag} from '../js/components.js';
 
@@ -281,7 +282,7 @@ test('buscar curvas: sin autopistas, alternativas de OSRM y se queda con la más
   fresh();
   const sc = scenario([['RAK', 'OZZ']], {MA: 3});
   sc.avoid = 'curvas';
-  S.vehicle.type = 'moto';
+  Object.assign(S.vehicle, typePreset('moto'));
   const straight = [[-8, 31.6], [-7.7, 31.5]];
   const zigzag = Array.from({length: 60}, (_, i) => [-8 + i * 0.0003, 31.6 + (i % 2) * 0.0002]); // curvas cerradas seguidas
   const calls = [];
@@ -296,6 +297,12 @@ test('buscar curvas: sin autopistas, alternativas de OSRM y se queda con la más
   assert.equal(e.km, 30); assert.equal(e.curvy.of, 2);
   assert.ok(e.curvy.perKm > 300, `la revirada: ${e.curvy.perKm} m en curva por km`);
   assert.equal(e.avoid, 'curvas');
+  // un camión no deja sus límites: solo evita autopistas, sin alternativas
+  Object.assign(S.vehicle, typePreset('camion'));
+  delete S.live.osrm['RAK>OZZ']; calls.length = 0;
+  await updateLegs(sc);
+  assert.match(calls[0], /exclude=motorway/); assert.doesNotMatch(calls[0], /alternatives/);
+  assert.equal(S.live.osrm['RAK>OZZ'].curvy, undefined);
 });
 
 test('se ve en Ruta (cifras, perfil y fuente), en el Panel y en En ruta', async () => {

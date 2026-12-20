@@ -75,10 +75,13 @@ export async function updateFx() {
 
 /**
  * Qué se puede evitar al calcular la ruta, y cómo se pide a cada servicio. «curvas» (para la moto) evita las autopistas
- * y, de las rutas alternativas de OSRM, se queda con la más revirada (js/curves.js); siempre con OSRM.
+ * y, de las rutas alternativas de OSRM, se queda con la más revirada (js/curves.js); siempre con OSRM y solo con perfil
+ * de turismo (curvyRoute).
  */
 export const AVOID = ['', 'autopistas', 'peajes', 'curvas']; // nombres: map.avoid.*
 const AVOID_ORS = {autopistas: 'highways', peajes: 'tollways'}, AVOID_OSRM = {autopistas: 'motorway', peajes: 'toll', curvas: 'motorway'};
+/** ¿Se buscan curvas en este escenario con este vehículo? Solo con perfil de turismo: el camión no deja sus límites. */
+export const curvyRoute = (sc, V = S.vehicle) => sc?.avoid === 'curvas' && routeProfile(V) === 'car';
 /** Rutas alternativas que se piden a OSRM para buscar la de más curvas (el servidor da como mucho las que encuentra). */
 export const CURVY_ALTS = 3;
 /**
@@ -90,7 +93,9 @@ export async function routePair(a, b, engine = 'osrm', avoid = '', full = false)
   const V = S.vehicle, prof = routeProfile(V), hgv = prof === 'hgv', osrm = OSRM_BY[prof];
   if (osrm) avoid = ''; // en bici o a pie ya no se va por autopistas; esos servicios no admiten «evitar»
   const out = (km, s, coords, name) => ({km: Math.round(km / 1000), hours: +(s / 3600).toFixed(1), geom: thin(coords), engine: name, ...full && {full: coords}});
-  const curvy = avoid === 'curvas';
+  // buscar curvas es para motos y coches (OSRM coche): un camión sigue con sus medidas y peso y solo evita autopistas
+  const curvy = curvyRoute({avoid}, V);
+  if (avoid === 'curvas' && !curvy) avoid = 'autopistas';
   if (engine === 'ors' && S.settings.orsKey && !curvy) {
     const options = {...hgv && {vehicle_type: 'hgv', profile_params: {restrictions: {
       height: +V.height || 3.5, width: +V.width || 2.5, length: +V.length || 7.5, weight: (+V.mma || 12000) / 1000}}}, ...avoid && {avoid_features: [AVOID_ORS[avoid]]}};
