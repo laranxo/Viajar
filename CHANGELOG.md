@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.259.0 · 2026-12-20
+- 🎬 Vídeos de los tutoriales: con conexión, en Ayuda sale 🎬 junto a cada tutorial que tiene vídeo; lo abre con voz, en el idioma de la app (o en español si aún no está en el tuyo). No se guardan en el móvil. (PR NN)
+
 ## 2.255.0 · 2026-12-20
 - 📱 En el móvil cabe más en cada pantalla: la cabecera va en una sola fila (la marca, corta, «XO», al lado del escenario), los títulos son más pequeños y los resúmenes de cifras van en una tira más baja. (PR 180)
 - Al apuntar un gasto, importe, moneda y 🧮 van en la misma fila, y las partidas en botones de 4 en 4 (3 en pantallas muy estrechas): se ven todas sin bajar. (PR 180)
