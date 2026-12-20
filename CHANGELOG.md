@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.249.0 · 2026-12-20
-- Por dentro: las cuentas de Gastos, En ruta, copias y sincronización salen de las pantallas a sus propios módulos, con sus pruebas. No cambia nada de lo que ves. (PR 177)
+- Por dentro: las cuentas de Gastos, En ruta, copias y sincronización salen de las pantallas a sus propios módulos, con sus pruebas. No cambia nada de lo que ves. (PR 179)
 
 ## 2.247.0 · 2026-12-20
 - Por dentro: código más ordenado y una prueba que vigila que siga así (cálculos separados de las pantallas, sin importaciones en círculo). No cambia nada de lo que ves. (PR 176)
