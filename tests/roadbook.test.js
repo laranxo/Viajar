@@ -1,7 +1,7 @@
 // Roadbook (js/roadbook.js): casillas desde la ruta y desde una pista, y cuál viene.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {routeRows, trackRows, nextRow} from '../js/roadbook.js';
+import {routeRows, trackRows, nextRow, capAt, reliefRows, mergeRows} from '../js/roadbook.js';
 
 const P = (name, type = 'ciudad') => ({name, type});
 const leg = (A, B, km, terrain = 'convencional') => ({A, B, km, l: {terrain}});
@@ -38,4 +38,28 @@ test('por la ruta, tras un ferri (0 km por carretera) la siguiente parada va por
   const R = routeRows(legs);
   assert.equal(R[nextRow(R, 0, 0)].name, 'B');
   assert.equal(R[nextRow(R, 0, 1)].name, 'C', 'en el tramo 1, aunque los km sigan en 0');
+});
+
+test('CAP de cada casilla de la pista: el rumbo del tramo que sale de ella (rally)', () => {
+  // pista en L: 10 km al este y luego 5 km al norte (dir[j]: rumbo del tramo que llega al punto j)
+  const T = {name: 'L', total: 15, cum: [0, 10, 15], dir: [null, 90, 0], pts: [{name: 'Giro', kind: 'pt', along: 10}]};
+  assert.equal(capAt(T, 0), 90);
+  assert.equal(capAt(T, 9.9), 90);
+  assert.equal(capAt(T, 10), 0, 'en el giro, el rumbo que sigue');
+  assert.equal(capAt(T, 15), null, 'al final, ninguno');
+  assert.equal(capAt({}, 3), null);
+  assert.equal(capAt({cum: [0, 5, 5, 9], dir: [null, 359.6, null, 180]}, 5), 180, 'el salto entre dos líneas no cuenta');
+  const R = trackRows(T);
+  assert.deepEqual(R.map(r => r.cap), [90, 0, undefined], 'la llegada, sin CAP');
+});
+
+test('subidas y bajadas como casillas, juntas con la ruta y en orden', () => {
+  const relief = {km: 100, climbs: [{from: 20, to: 30, km: 10, grade: 0.06, dh: 600}], descents: [{from: 60, to: 72, km: 12, grade: 0.07, dh: 840}, {from: 80, to: 82, km: 2, grade: 0.1, dh: 200}]};
+  const legs = [{A: P('A'), B: P('B'), km: 100, l: {terrain: 'convencional'}, relief}];
+  const down = reliefRows(legs, ['down']);
+  assert.deepEqual(down.map(r => [r.icon, r.km, r.len]), [['⬇', 60, 12]], 'solo las bajadas largas');
+  assert.deepEqual(reliefRows(legs, ['up']).map(r => [r.icon, r.km, r.dh]), [['⬆', 20, 600]]);
+  assert.deepEqual(reliefRows([], ['up']), []);
+  const M = mergeRows(routeRows(legs), down);
+  assert.deepEqual(M.map(r => [r.icon, r.km, r.d]), [['🏁', 0, 0], ['⬇', 60, 60], ['🏁', 100, 40]]);
 });
