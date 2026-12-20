@@ -691,7 +691,8 @@ try {
     assert.match(txt, /<time>20\d\d-\d\d-\d\dT[\d:]+Z<\/time>/); assert.match(txt, /<wpt /);
     // el punto con su foto en el mapa y quitarlo borra la foto
     S = 18; await page.waitForSelector('.leaflet-container .mark-ic');
-    S = 19; await page.locator('.leaflet-container .mark-ic', {hasText: '⛺'}).click({force: true});
+    S = 19; await page.locator('.leaflet-container .mark-ic', {hasText: '⛺'}).dispatchEvent('click'); // sin depender de qué icono queda encima
+    await page.waitForSelector('.leaflet-popup img.mark-ph');
     S = 20; await page.waitForFunction(() => document.querySelector('.leaflet-popup img.mark-ph')?.src.startsWith('blob:'));
     const ph = L.pts[0].photo;
     S = 21; await page.click('.leaflet-popup [data-act=markDel]');
