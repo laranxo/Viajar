@@ -126,3 +126,15 @@ export function tripNow(R, i, fuel, usable, border = [], due = [], km = kmBefore
   return {i, leg, km, left: Math.max(0, R.kmTotal - km), rate, fuelNext, toFuel, need, fuelLast, toLast: fuelLast ? fuelLast.km - km : null, margin, fuelState, nextBorder, maint, overdue,
     range: fuel != null && rate ? rangeFrom(legs, km, fuel - (R.cap - usable), rate) : null};
 }
+
+/** Momentos del viaje que distingue el Panel (n.º 2 de «más intuitiva», Manu 2026-12-20). */
+export const PHASES = ['antes', 'viaje', 'vuelta'];
+/**
+ * Momento del viaje para el Panel: 'viaje' entre la salida y la vuelta si ya hay algo apuntado desde la salida
+ * (la fecha de salida viene de serie con el día de hoy, así que la fecha sola no basta); 'vuelta' pasada la vuelta
+ * con algo apuntado; si no, 'antes'. Fechas en AAAA-MM-DD; logged: hay apuntes o días desde la salida.
+ */
+export function tripPhase(start, end, now, logged) {
+  if (!start || !logged || now < start) return 'antes';
+  return end && now > end ? 'vuelta' : 'viaje';
+}

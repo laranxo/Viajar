@@ -10,7 +10,6 @@ import {aboutData, doubtNote} from '../js/components.js';
 import {logError} from '../js/errors.js';
 import {VERSION} from '../js/install.js';
 import * as ajustes from '../js/views/ajustes.js';
-import * as guia from '../js/views/guia.js';
 import * as ayuda from '../js/views/ayuda.js';
 import * as paises from '../js/views/paises.js';
 import {helpContent} from '../js/help.js';
@@ -78,13 +77,12 @@ test('dato erróneo: de qué dato va y botón en los avisos de dato dudoso', () 
   assert.match(String(doubtNote({status: 'contradictorio', country: 'EG', label: 'Iveco'})), /data-fb="dato" data-about="Egipto · Iveco"/);
 });
 
-test('sitios del botón: ayuda de pantalla y de bloque, Ajustes, Guía, Ayuda completa y Países', () => {
+test('sitios del botón: ayuda de pantalla y de bloque, Ajustes, Ayuda y Países', () => {
   fresh();
   assert.match(String(helpContent('panel')), /¿Falta algo o algo está mal\? <button[^>]*data-fb="idea"/);
   assert.match(String(itemContent(item('panel.avisos'))), /data-fb="idea" data-about="Avisos y datos pendientes"/);
   const a = String(ajustes.view());
   assert.match(a, /data-fb="idea">💡 Sugerir o avisar de un fallo/);
-  assert.match(String(guia.view()), /fb-line/);
   assert.match(String(ayuda.view()), /fb-line/);
   assert.match(String(paises.view()), /data-fb="dato" data-about="[^"]+"/);
 });

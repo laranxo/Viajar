@@ -164,7 +164,7 @@ try {
     assert.equal(await page.evaluate(() => location.hash), '#ajustes');
     assert.ok(await page.locator('#setBtn.on').count());
     assert.equal(await page.locator('#secs a.on').count(), 0);
-    assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Foro', 'Ajustes', 'Guía', 'Ayuda']);
+    assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Foro', 'Ajustes', 'Ayuda']);
   });
 
   await ok('menú a medida: un perfil quita secciones, una pantalla oculta se abre por enlace y «Ver todo» lo devuelve', async () => {
@@ -282,7 +282,7 @@ try {
     assert.deepEqual(errors, []);
   });
 
-  await ok('ayuda: cada pantalla tiene sus «?», abren su texto sin plegar nada y llevan a la Ayuda completa', async () => {
+  await ok('ayuda: cada pantalla tiene sus «?», abren su texto sin plegar nada y llevan a la Ayuda, con primeros pasos y tutoriales', async () => {
     for (const t of tabs) {
       await go(t);
       const n = await page.locator('main .hq').count();
@@ -314,6 +314,15 @@ try {
     assert.ok(shown.length > 0 && shown.length < total && shown.includes('ay-presupuesto-parametros'), shown.join());
     await page.fill('#ay_q', 'zzzzqq');
     assert.ok(await page.isVisible('#ay_none'));
+    // la Guía va dentro de la Ayuda (n.º 6 de «más intuitiva»): primeros pasos, tutoriales y los enlaces viejos a #guia
+    await page.fill('#ay_q', '');
+    assert.ok(await page.isVisible('#ay-tutoriales') && await page.isVisible('#ay-empezar > summary'));
+    await page.fill('#ay_q', 'instalar');
+    assert.ok(await page.locator('#ay-empezar').evaluate(d => d.open && [...d.querySelectorAll('.ay-ch')].some(c => c.open && !c.hidden)), 'el buscador abre los primeros pasos que coinciden');
+    assert.ok(await page.isHidden('#ay-tutoriales'));
+    await page.fill('#ay_q', '');
+    await page.evaluate(() => { location.hash = '#guia'; }); await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(() => location.hash), '#ayuda');
     // desde el «?» de la cabecera también se llega a la ayuda de la pantalla
     await go('gastos'); await page.click('#helpBtn'); await page.click('#helpPanel [data-goto]'); await page.waitForTimeout(400);
     assert.ok(await page.evaluate(() => { const r = document.getElementById('ay-gastos').getBoundingClientRect(); return r.top >= -5 && r.top < innerHeight; }), 'va a la pantalla');
@@ -839,6 +848,31 @@ try {
     assert.match(await page.textContent('main'), /caducado/);
   });
 
+  await ok('Panel según el momento: siguientes pasos que llevan a su sitio, De viaje con el día de hoy y vuelta a automático', async () => {
+    await go('panel');
+    const card = page.locator('.phase-card');
+    // con lo apuntado en pruebas anteriores la app puede verte ya de viaje: se elige «Preparando» a mano
+    if (!/Siguientes pasos/.test(await card.textContent())) { await page.click('[data-act=phaseSet][data-p=antes]'); await page.waitForTimeout(200); }
+    assert.match(await card.textContent(), /Siguientes pasos \(\d de 6 hechos\)/);
+    assert.doesNotMatch(await card.textContent(), /Apunta cuándo caducan tus papeles/, 'la caducidad puesta en Papeles cuenta como hecha y sale de la lista');
+    // «sin conexión» siempre está (no se marca); la copia puede estar ya hecha por pruebas anteriores
+    await page.click('[data-act=stepGo][data-id=ready]');
+    await page.waitForFunction(() => location.hash === '#enruta');
+    await page.waitForTimeout(300);
+    assert.ok(await page.evaluate(() => { const r = document.getElementById('ready').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }), 'baja hasta «¿Listo para desconectar?»');
+    await go('panel');
+    await page.click('[data-act=phaseSet][data-p=viaje]');
+    await page.waitForTimeout(200);
+    assert.match(await card.textContent(), /Hoy · día/);
+    assert.equal(await page.locator('.phase-card a[href="#hoy"]').count(), 1, 'Apuntar gasto a mano');
+    const auto = await page.evaluate(async () => { const P = await import('./js/views/panel.js'), M = await import('./js/model.js'), C = await import('./js/calc.js');
+      return P.phaseOf(C.compute(M.scn()), M.journal()).auto; });
+    if (auto !== 'viaje') { await page.click('.phase button:has-text("Automático")'); await page.waitForTimeout(200); }
+    else await page.click('[data-act=phaseSet][data-p=viaje]'); // ya era el que elige la app: vuelve a automático
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.phase), null);
+    assert.equal(await page.locator('.phase button:has-text("Automático")').count(), 0);
+  });
+
   await ok('ajustes: conexiones, copias, clave ORS y valores por defecto en una sola pantalla', async () => {
     await go('ajustes');
     for (const sel of ['[data-act=probe]', '[data-act=backupDownload]', '[data-ch=backupRestore]', '[data-ch=orsKey]', '[data-s=fxMode]', '[data-s=defFuelEur]', '[data-act=appCheck]', '[data-act=theme]'])
@@ -853,6 +887,30 @@ try {
       await go(t);
       assert.equal(await page.locator('[data-act=backupDownload], [data-act=theme], [data-ch=orsKey], [data-s=fxMode], [data-s=defFuelEur]').count(), 0, `sin duplicar en ${t}`);
     }
+  });
+
+  await ok('ajustes: 4 grupos con botones para saltar y buscador que deja solo lo que coincide (también en su «?») y se mantiene al cambiar un ajuste', async () => {
+    await go('ajustes');
+    assert.deepEqual(await page.$$eval('.set-grp > .grp-t', a => a.map(x => x.textContent)), ['Apariencia y menú', 'Mis datos', 'Cálculos y conducción', 'Conexión y privacidad', 'La app']);
+    await page.click('[data-act=setJump][data-g=net]'); await page.waitForTimeout(300);
+    assert.ok(await page.evaluate(() => Math.abs(document.getElementById('g-net').getBoundingClientRect().top) < 120), 'baja al grupo');
+    await page.fill('#set_q', 'pasaporte');
+    const vis = () => page.$$eval('.set-grp:not([hidden]) > .blk:not([hidden]) h2', a => a.map(x => x.textContent.replace('?', '').trim()));
+    assert.deepEqual(await vis(), ['Cálculos']);
+    assert.ok(await page.isVisible('[data-s=nationality]'), 'el bloque plegado se despliega');
+    await page.fill('#set_q', 'WhatsApp'); // solo sale en el «?» de Sincronizar
+    assert.ok((await vis()).some(x => /Sincronizar/.test(x)), (await vis()).join());
+    await page.fill('#set_q', 'España'); // nombre de un pasaporte de la lista: las opciones no cuentan
+    assert.ok(!(await vis()).includes('Cálculos'));
+    await page.fill('#set_q', 'moneda');
+    await page.selectOption('[data-s=fxMode]', 'paralelo'); await page.waitForTimeout(300);
+    assert.equal(await page.inputValue('#set_q'), 'moneda', 'la búsqueda sigue tras repintar');
+    assert.deepEqual(await vis(), ['Cálculos']);
+    await page.selectOption('[data-s=fxMode]', 'oficial'); await page.waitForTimeout(200);
+    await page.fill('#set_q', 'zzzzqq');
+    assert.ok(await page.isVisible('#set_none'));
+    await page.fill('#set_q', '');
+    assert.equal(await page.locator('.set-grp[hidden], .blk[hidden]').count(), 0);
   });
 
   await ok('ajustes: en el móvil, el estado y las dos fechas de cada conexión caben en una línea, y el título con su resumen (412 y 360 px, en los 4 idiomas)', async () => {
@@ -2311,7 +2369,7 @@ try {
     try {
       await setUrl(FORO + '/');
       await page.waitForTimeout(300);
-      assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Foro', 'Ajustes', 'Guía', 'Ayuda']);
+      assert.deepEqual(await page.$$eval('#tabs a', a => a.map(x => x.textContent)), ['Foro', 'Ajustes', 'Ayuda']);
       await page.setViewportSize({width: 320, height: 640});
       assert.equal(new Set(await page.$$eval('#tabs a', a => a.map(x => Math.round(x.getBoundingClientRect().top)))).size, 1, 'pestañas en una línea a 320 px');
       await page.setViewportSize({width: 400, height: 850});

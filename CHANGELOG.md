@@ -12,6 +12,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🗺️ Navegar con más mapa: el mapa ocupa casi dos tercios de la pantalla; el aviso pasa a una línea corta («⚠️ Pantalla apagada = sin GPS» con su «?») y el texto completo sale una vez como aviso la primera vez. (PR 169)
 - Los botones 🗺️ ⚙ ✕ van pequeños sobre el mapa; abajo, datos más compactos y ◀ Anterior / Llegué ▶ siempre a mano; créditos del mapa más cortos. (PR 169)
 
+## 2.237.0 · 2026-12-20
+- 🧭 El Panel enseña arriba lo que toca según el momento del viaje: antes de salir, los siguientes pasos que faltan (vehículo, km reales, avisos graves, ferris, papeles, copia y sin conexión), cada uno lleva a su sitio; de viaje, el día, lo gastado hoy frente a lo previsto y la siguiente parada; de vuelta, días, km y gasto. La app elige el momento sola y se puede cambiar a mano. (PR 166)
+- ❓ La ayuda en un solo sitio: la Guía (primeros pasos y tutoriales) pasa a la Ayuda, con el mismo buscador; arriba quedan 💬 Foro, ⚙️ Ajustes y ? Ayuda. Los enlaces viejos a la Guía abren la Ayuda. (PR 166)
+- ⚙️ Ajustes en 4 grupos (Apariencia y menú, Mis datos, Cálculos y conducción, Conexión y privacidad), con un buscador que deja solo lo que coincide (también en su «?») y botones para saltar a cada grupo; instalar, apoyo y Acerca de, al final. (PR 166)
+
 ## 2.236.0 · 2026-12-20
 - ⚡ Navegar (y el Mapa) se abre en menos de un segundo aunque la cobertura sea mala: ya no espera cada vez al índice de mapas de Hugging Face; usa el que ya tiene y lo pone al día por detrás. (PR 167)
 - 🧭 Seguir una pista GPX en Navegar: en Mapa › Mapas y pistas, «🧭 Seguir» elige la pista; verás los km que quedan y el siguiente punto, también sin ruta planificada. (PR 167)

@@ -12,7 +12,7 @@ import {on, commit} from './events.js';
 import {SECTIONS, HEADER, tabLabel, secLabel} from './nav.js';
 
 /** Siempre en el menú: el inicio (y destino de un enlace roto), Ajustes (desde donde se vuelve a mostrar todo) y la ayuda. */
-export const FIXED = ['panel', 'ajustes', 'guia', 'ayuda'];
+export const FIXED = ['panel', 'ajustes', 'ayuda'];
 /** Pantallas que se pueden quitar, en el orden del menú. */
 export const OPTIONAL = [...SECTIONS, HEADER].flatMap(s => s.tabs).filter(x => !FIXED.includes(x));
 

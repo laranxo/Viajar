@@ -20,7 +20,7 @@ Necesita iOS 17.5 o posterior (iPhone XS / XR de 2018 en adelante).
 
 ## Ayuda dentro de la app
 - Cada bloque de cada pantalla tiene su **?** con qué es y cómo se usa.
-- El botón **?** de la cabecera abre la ayuda de la pantalla actual (qué es, pasos y trucos), su tutorial, la **Ayuda completa** (todos los «?» juntos, con buscador, glosario e impresión) y la **guía** (de la instalación a la vuelta, con tutoriales guiados que resaltan cada control).
+- El botón **?** de la cabecera abre la ayuda de la pantalla actual (qué es, pasos y trucos), su tutorial y la **Ayuda**: primeros pasos (de la instalación a la vuelta), tutoriales guiados que resaltan cada control y todos los «?» juntos, con buscador, glosario e impresión.
 - La primera vez, el Panel ofrece el tutorial de primeros pasos.
 - Cuando hay una versión nueva de la app, la descarga con conexión pero **pregunta antes de instalarla** («Actualizar» o «Más tarde»). La versión, «Buscar actualizaciones» y las **Novedades** de cada versión están en Ajustes › Acerca de; el aviso de versión nueva tiene «Qué trae». La lista sale de [`CHANGELOG.md`](CHANGELOG.md), que cada cambio de versión actualiza (lo exige `npm test`).
 
@@ -126,7 +126,7 @@ Sin dependencias ni paso de compilación: módulos ES nativos que el navegador c
 | `js/migrate.js` | Versión del estado guardado (`S.v`) y migraciones: si cambia la forma de algo ya guardado, se sube `STATE_VERSION` y se añade la migración con su prueba en `tests/migrate.test.js`. Un campo nuevo con valor por defecto va solo en `normalize()` |
 | `js/events.js` | Registro de acciones: `on('click', 'nombre', fn)` atiende a `data-act="nombre"`; `data-ch` para cambios y `data-sub` para formularios |
 | `js/install.js` | Service worker, botón «Instalar app», versión (`VERSION`) y actualizaciones con pregunta |
-| `js/help.js`, `js/tour.js`, `js/views/guia.js` | Ayuda por pantalla, tutoriales guiados (pasos con pestaña + selector) y guía completa |
+| `js/help.js`, `js/tour.js`, `js/views/ayuda.js` | Ayuda por pantalla, tutoriales guiados (pasos con pestaña + selector) y Ayuda con primeros pasos |
 | `js/panel.js`, `js/feedback.js` | Ventana sobre la pantalla (ayuda y sugerencias) y «💡 Sugerir o avisar»: idea, fallo o dato erróneo por correo (`feedback.email` en la base, privado y sin cuenta) o como tema nuevo en la categoría de ideas del foro; botón `feedbackBtn()` con `data-fb` en ayudas, Ajustes, Guía, Países, avisos de dato dudoso y avisos de error |
 | `js/views/*.js` | Una pestaña por archivo: exporta `view()` y opcionalmente `after()` / `leave()` |
 | `sw.js` | Caché sin conexión: app desde la caché, `data/` y `maps/` red primero. **Añadir aquí cada archivo nuevo**, subir la versión de la caché y `VERSION` (igual que `package.json` y `js/install.js`; lo comprueba `npm test`) |

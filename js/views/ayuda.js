@@ -1,15 +1,49 @@
-// Ayuda completa: la ayuda de cada pantalla y la de cada bloque («?») juntas en un solo documento,
-// con índice, buscador e impresión (o PDF). Se genera de HELP (help.js) e ITEMS (helpitems.js): no hay texto duplicado.
-import {html, th} from '../html.js';
+// Ayuda: todo en una pantalla (n.º 6 de «más intuitiva», Manu 2026-12-20). Primeros pasos y tutoriales (lo que era la
+// Guía), y la ayuda de cada pantalla y de cada bloque («?») juntas, con índice, buscador, glosario e impresión (o PDF).
+// Se genera de HELP (help.js), ITEMS (helpitems.js) y guide.* de locales/: no hay texto duplicado.
+import {html, th, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {HELP, helpTarget, screenHelp} from '../help.js';
 import {ITEMS, hq, itemBody} from '../helpitems.js';
 import {SECTIONS, HEADER, screensOf, screenOn, tabLabel, secLabel} from '../nav.js';
-import {glossary} from './guia.js';
+import {S, save} from '../model.js';
+import {TUTORIALS, startTour} from '../tour.js';
 import {on} from '../events.js';
 import {feedbackLine, feedbackBtn} from '../feedback.js';
-import {hiddenMark, blockMark} from '../menu.js';
+import {hiddenMark, blockMark, tourMark} from '../menu.js';
 import {openForPrint} from '../fold.js';
+
+const go = (tab, text = t('guide.goTo', {tab: tabLabel(tab)})) => html`<a class="btn sm" href="#${tab}">${text} →</a>`;
+/** Botón de un tutorial; si pasa por pantallas que quitaste del menú, lo dice (las abre igual). */
+const tut = name => html`<button class="sm pri" data-act="tour" data-t="${name}">${t('guide.tour', {name: TUTORIALS[name].title})}${tourMark(TUTORIALS[name].steps)}</button>`;
+
+/** Primeros pasos: número (textos guide.<n>.t y guide.<n>.body en locales/, con **negritas** y listas), pantallas a las que
+ *  llevan sus botones («Ir a …» o [pantalla, clave del texto]) y tutorial relacionado. */
+const CHAPTERS = [
+  {n: '1', links: [['ajustes', 'guide.1.link']]},
+  {n: '1b', links: ['enruta']},
+  {n: '2', links: ['vehiculo'], tour: 'inicio'},
+  {n: '3', links: ['ruta', 'mapa'], tour: 'mapa'},
+  {n: '4', links: ['combustible'], tour: 'combustible'},
+  {n: '5', links: ['presupuesto'], tour: 'presupuesto'},
+  {n: '6', links: ['calendario', 'escenarios']},
+  {n: '7', links: ['paises'], tour: 'paises'},
+  {n: '8', links: ['datos', 'ajustes', 'mapa'], tour: 'datos'},
+  {n: '9', links: ['fronteras', 'gastos', 'hoy'], tour: 'gastos'},
+  {n: '10', links: ['gastos']}
+];
+
+/** Glosario: siglas y términos, con su explicación en locales/ (gloss.<id>.k y .v). */
+const GLOSS = ['pwa', 'gpx', 'osrm', 'osm', 'maec', 'esfera', 'cv', 'tvip', 'cpd', 'mma', 'cap', 'sync', 'perfil', 'estados', 'fuentes'];
+/** Glosario en el idioma de la app: [[término, explicación]]. */
+export const glossary = () => GLOSS.map(id => [t(`gloss.${id}.k`), t(`gloss.${id}.v`)]);
+
+/** Primeros pasos (desplegados hasta que se ven una vez) y tutoriales, arriba de la ayuda por pantallas. */
+const start = () => html`<details class="card" id="ay-empezar"${S.settings.guideSeen ? '' : ' open'}>
+    <summary>${t('ay.start')} ${hq('ayuda.capitulos')}</summary>
+    ${CHAPTERS.map(c => html`<details class="ay-ch"><summary>${t(`guide.${c.n}.t`)}</summary>${tmd(`guide.${c.n}.body`)}
+      <div class="row">${c.links.map(l => Array.isArray(l) ? go(l[0], t(l[1])) : go(l))}${c.tour ? tut(c.tour) : ''}</div></details>`)}</details>
+  <div class="card" id="ay-tutoriales"><h3>${t('guide.tours')} ${hq('ayuda.tutoriales')}</h3><div class="row">${Object.keys(TUTORIALS).map(tut)}</div></div>`;
 
 /** Pantallas en el orden del menú (secciones de abajo y luego la cabecera), con el nombre de su sección en el idioma actual. */
 const order = () => [...SECTIONS.flatMap(s => screensOf(s).filter(screenOn).map(x => [x, secLabel(s)])), ...HEADER.tabs.map(x => [x, t('ay.header')])];
@@ -23,7 +57,7 @@ const ASK_ABOUT = 'Ayuda completa: falta explicar algo'; // i18n: no (para los a
 /** «↑ Índice» al final de cada apartado: subir por partes, sin ir al principio del todo (las flechas ↑ ↓ son de scrollnav.js). */
 const upIndex = () => html`<a class="ay-up small" href="#ayuda" data-act="ayGo" data-to="ay-indice">${t('ay.up')}</a>`;
 
-/** Pinta la Ayuda completa: la de cada pantalla y la de cada «?», con índice, buscador, glosario e impresión. */
+/** Pinta la Ayuda: primeros pasos, tutoriales, la de cada pantalla y la de cada «?», con índice, buscador, glosario e impresión. */
 export function view() {
   const ORDER = order();
   return html`<h1>${t('ay.title')}</h1>
@@ -33,12 +67,14 @@ export function view() {
     <button data-act="ayPrint">${t('ay.print')}</button>${hq('ayuda.buscar')}
   </div>
   <p id="ay_none" class="muted" hidden>${t('ay.none')} ${feedbackBtn(t('ay.ask'), 'idea', ASK_ABOUT)}</p>
+  ${start()}
+  <h2 class="ay-all">${t('ay.all')}</h2>
   <nav class="card ay-index" id="ay-indice" aria-label="${t('ay.index')}"><b>${t('ay.index')}</b>
     <p class="small"><a href="#ayuda" data-act="ayGo" data-to="ay-app">${t('ay.app')}</a>${ORDER.map(([x, s], i) => html`${i && ORDER[i - 1][1] === s ? ' · ' : html`<br><b>${s}:</b> `}<a href="#ayuda" data-act="ayGo" data-to="ay-${x}">${tabLabel(x)}</a>`)}<br><a href="#ayuda" data-act="ayGo" data-to="ay-glosario">${t('ay.glossary')}</a></p></nav>
   <section class="ay-screen" id="ay-app"><h2>${t('ay.app')}</h2>${items('app')}${upIndex()}</section>
   ${ORDER.map(([x, s]) => html`<section class="ay-screen" id="ay-${x}"><h2>${tabLabel(x)} <span class="small muted">· ${s}${hiddenMark(x)}</span></h2>
     ${screenHelp(HELP[x])}${items(x)}<p class="small"><a href="#${x}">${t('ay.goTo', {tab: tabLabel(x)})}</a> ${upIndex()}</p></section>`)}
-  <section class="ay-screen" id="ay-glosario"><h2>${t('ay.glossary')}</h2>
+  <section class="ay-screen" id="ay-glosario"><h2>${t('ay.glossary')} ${hq('ayuda.glosario')}</h2>
   <dl class="small">${glossary().map(([k, v]) => html`<dt><b>${k}</b></dt><dd>${v}</dd>`)}</dl>${upIndex()}</section>
   ${feedbackLine()}`;
 }
@@ -56,17 +92,26 @@ function filter(q) {
     sec.hidden = !own && parts.every(p => p.hidden);
     any ||= !sec.hidden;
   }
-  for (const el of main.querySelectorAll('.ay-index, .ay-up')) el.hidden = !!k; // i18n: no (selectores) // al buscar no hay índice al que subir
+  // primeros pasos: quedan (y se abren) los capítulos que lo contienen; los tutoriales y los títulos, solo sin buscar
+  const chs = [...main.querySelectorAll('.ay-ch')];
+  chs.forEach(c => { c.hidden = !!k && !has(c); if (k && !c.hidden) c.open = true; });
+  const first = document.getElementById('ay-empezar');
+  first.hidden = !!k && chs.every(c => c.hidden);
+  if (k && !first.hidden) first.open = true;
+  any ||= !!k && !first.hidden;
+  for (const el of main.querySelectorAll('.ay-index, .ay-up, #ay-tutoriales, .ay-all')) el.hidden = !!k; // i18n: no (selectores) // al buscar no hay índice al que subir
   document.getElementById('ay_none').hidden = any;
 }
 
 const goTo = id => { const el = document.getElementById(id); if (el) { el.scrollIntoView(); el.classList.add('ay-hit'); setTimeout(() => el.classList.remove('ay-hit'), 1600); } };
 
-/** Activa el buscador y, si se llegó desde un «?», salta a ese apartado. */
+/** Activa el buscador, apunta que ya se vieron los primeros pasos y, si se llegó desde un «?», salta a ese apartado. */
 export function after() {
+  if (!S.settings.guideSeen) { S.settings.guideSeen = true; save(); }
   document.getElementById('ay_q')?.addEventListener('input', e => filter(e.target.value));
   if (helpTarget.id) { const id = helpTarget.id; helpTarget.id = null; requestAnimationFrame(() => goTo(id)); }
 }
 
 on('click', 'ayGo', (el, e) => { e.preventDefault(); goTo(el.dataset.to); });
 on('click', 'ayPrint', () => { openForPrint(); print(); });
+on('click', 'tour', el => startTour(el.dataset.t));
