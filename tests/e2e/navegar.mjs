@@ -526,16 +526,16 @@ export default async () => {
     await go('ajustes');
     const h = sel => page.evaluate(s => Math.round(document.querySelector(s).getBoundingClientRect().height), sel);
     const before = await h('button.sm');
-    await page.check('[data-ch=gloves]');
+    await page.check('input[data-ch=a11y][data-k=gloves]');
     await page.waitForFunction(() => document.documentElement.hasAttribute('data-guantes'));
     assert.ok(await h('button.sm') >= 48 && await h('button.sm') > before, 'botones pequeños más grandes'); // i18n: no
     assert.ok(await h('main button:not(.hq):not(.fold-b):not(.maxb)') >= 48);
-    assert.ok(await h('[data-ch=gloves]') >= 26, 'casilla grande'); // i18n: no
+    assert.ok(await h('input[data-ch=a11y][data-k=gloves]') >= 26, 'casilla grande'); // i18n: no
     await page.reload(); await page.waitForTimeout(500);
     assert.ok(await page.evaluate(() => document.documentElement.hasAttribute('data-guantes')), 'se mantiene al recargar'); // i18n: no
     await go('enruta');
     assert.ok(await h('[data-act=driveOn]') >= 48);
-    await go('ajustes'); await page.uncheck('[data-ch=gloves]');
+    await go('ajustes'); await page.uncheck('input[data-ch=a11y][data-k=gloves]');
     await page.waitForFunction(() => !document.documentElement.hasAttribute('data-guantes'));
   });
 };
