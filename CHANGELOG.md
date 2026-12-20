@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.234.0 · 2026-12-20
+- 🧭 El Panel enseña arriba lo que toca según el momento del viaje: antes de salir, los siguientes pasos que faltan (vehículo, km reales, avisos graves, ferris, papeles, copia y sin conexión), cada uno lleva a su sitio; de viaje, el día, lo gastado hoy frente a lo previsto y la siguiente parada; de vuelta, días, km y gasto. La app elige el momento sola y se puede cambiar a mano. (PR 165)
+- ❓ La ayuda en un solo sitio: la Guía (primeros pasos y tutoriales) pasa a la Ayuda, con el mismo buscador; arriba quedan 💬 Foro, ⚙️ Ajustes y ? Ayuda. Los enlaces viejos a la Guía abren la Ayuda. (PR 165)
+- ⚙️ Ajustes en 4 grupos (Apariencia y menú, Mis datos, Cálculos y conducción, Conexión y privacidad), con un buscador que deja solo lo que coincide (también en su «?») y botones para saltar a cada grupo; instalar, apoyo y Acerca de, al final. (PR 165)
+
 ## 2.232.0 · 2026-12-20
 - 📝 Un solo «Apuntar gasto»: Gastos usa el mismo apunte rápido que Hoy (importe y tocar la partida; ⛽ Combustible abre litros y km), con la fecha a la vista y, en «Más», el cuentakilómetros y la noche para el Diario. (PR 163)
 - ⚠️ Avisos más claros: arriba y a la vista los graves y los de seguridad y papeles; el resto, plegado por tema (ruta, vehículo, combustible y agua, clima, dinero, datos por completar) con cuántos hay. Presupuesto ya no repite todos: solo los de dinero, con un enlace a los demás en el Panel. (PR 163)
