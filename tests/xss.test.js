@@ -8,9 +8,9 @@ import {safeIds} from '../js/valid.js';
 const files = ['js', 'js/views'].flatMap(d => readdirSync(new URL(`../${d}/`, import.meta.url)).filter(f => f.endsWith('.js')).map(f => `${d}/${f}`));
 
 // Leaflet pinta como HTML el texto de bindTooltip y bindPopup: tiene que pasar por esc(), por la plantilla html``
-// (que escapa) o por una función de ficha que escapa (popupPlace, sitePopup), o ser una plantilla cuyos huecos
+// (que escapa) o por una función de ficha que escapa (popupPlace, sitePopup, gaPopup), o ser una plantilla cuyos huecos
 // vayan todos escapados.
-const SAFE = /^(esc\(|html`|String\(html`|popupPlace\(|sitePopup\()/;
+const SAFE = /^(esc\(|html`|String\(html`|popupPlace\(|sitePopup\(|gaPopup\()/;
 test('los textos de los mapas (bindTooltip, bindPopup) van siempre escapados', () => {
   const bad = [];
   for (const f of files) {
