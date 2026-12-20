@@ -6,7 +6,7 @@ import {haversine, bearing} from './util.js';
 
 /** Fuera de pista de serie (m) y aviso al acercarte a un punto (km); se cambian en Ajustes › Modo conducción. */
 export const OFF_M = 100, NEAR_KM = 1;
-/** Con pistas importadas antes de la 2.234.0 (reducidas a 150 puntos), las rectas se alejan del camino: más margen. */
+/** Con pistas importadas antes de la 2.236.0 (reducidas a 150 puntos), las rectas se alejan del camino: más margen. */
 export const OFF_M_COARSE = 500;
 /** Más de esto entre tu rumbo y el de la pista (grados): vas al revés. */
 export const WRONG_DEG = 120;
