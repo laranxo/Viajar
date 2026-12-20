@@ -56,3 +56,26 @@ test('ruta vacía; quien ya vio el aviso empieza en el vehículo; quien ya termi
   S.settings.welcomed = true;
   assert.equal(String(onboard('panel')), '');
 });
+
+test('quien ya usaba la app (con sus datos) no pasa por vehículo ni ruta: solo el aviso y el tutorial, sin tocar lo suyo', async () => {
+  fresh();
+  S.expenses.push({id: 'x', journal: S.journalId, kind: 'gasto', date: '2027-01-01', eur: 5});
+  const legs = scn().legs.length;
+  assert.match(String(onboard('panel')), /data-act="obNotice"/);
+  await click('obNotice');
+  assert.match(String(onboard('panel')), /¿Quieres un tutorial/);
+  assert.equal(scn().legs.length, legs);
+  fresh();
+  S.settings.noticeOk = true; S.vehicles[0].example = false; // su propio vehículo
+  assert.match(String(onboard('panel')), /¿Quieres un tutorial/);
+});
+
+test('elegir una ruta base que ya tiene escenario de ejemplo pasa a ese, sin duplicarlo', async () => {
+  fresh();
+  S.settings.onboard = 3;
+  const r = DB.routes[1], n = S.scenarios.length, had = S.scenarios.find(x => x.base === r.id);
+  await handler('change', 'obRoute')({value: r.id, dataset: {}});
+  assert.equal(S.scenarios.length, n);
+  if (had) assert.equal(S.active, had.id);
+  assert.equal(S.scenarios.filter(x => x.base === r.id).length, 1);
+});

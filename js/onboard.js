@@ -12,10 +12,19 @@ import {on, commit, setNum} from './events.js';
 import {goTo} from './nav.js';
 import {tourActive, startTour} from './tour.js';
 import {uid} from './util.js';
+import {rememberLegs} from './route.js';
+import {canAdd} from './apoyo.js';
 
-/** Pasos: 1 aviso, 2 vehículo, 3 ruta, 4 tutorial. Quien ya vio el aviso (versiones de antes) empieza en el vehículo. */
-const step = () => S.settings.onboard || (S.settings.noticeOk ? 2 : 1);
+/**
+ * ¿Recién instalada? Solo el vehículo de ejemplo y nada apuntado. Los pasos 2 y 3 cambian el vehículo y la ruta en uso:
+ * a quien ya tiene los suyos (usaba la app antes de estos pasos) solo se le ofrece el aviso y el tutorial.
+ */
+const isNew = () => S.vehicles.every(v => v.example) && !S.expenses.length && !S.days.length;
+/** Pasos: 1 aviso, 2 vehículo, 3 ruta, 4 tutorial. */
+const step = () => S.settings.onboard || (!S.settings.noticeOk ? 1 : isNew() ? 2 : 4);
 const next = () => { S.settings.onboard = step() + 1; return commit(); };
+/** El paso en que va el primer uso, o 0 si ya terminó (el Panel no repite el aviso de privacidad del paso 1). */
+export const onboardStep = () => S.settings.welcomed ? 0 : step();
 /** Medidas que se piden en el paso 2: las que deciden por dónde se pasa (puentes, túneles, límites de peso). */
 const SIZES = ['length', 'height', 'mma'];
 
@@ -27,7 +36,7 @@ export function onboard(name) {
   if (n === 1) return card(t('app.welcome.title'), html`${tmd('ob.1')}
     <div class="row"><button class="pri" data-act="obNotice">${t('ob.1.ok')}</button><button data-act="obFull">${t('ob.1.full')}</button></div>`);
   if (n === 2) {
-    const V = S.vehicle, mine = !V.example;
+    const V = S.vehicle, mine = V.id === S.settings.obVeh;
     return card(t('ob.2.t'), html`<div class="chips">${Object.entries(VTYPES).map(([k, x]) => html`<button class="chip" data-act="obVeh" data-k="${k}"
       aria-pressed="${String(mine && V.type === k)}">${x.icon} ${x.label}</button>`)}</div>
       ${mine ? html`<p class="small muted">${t('ob.2.sizes')}</p><div class="row">${SIZES.map(k => field(k, t(`veh.f.${k}`), V[k], 'number', [], 'data-ch="obSize"'))}</div>` : ''}
@@ -40,7 +49,7 @@ export function onboard(name) {
     <div class="row"><button class="pri" data-act="welcomeTour">${t('app.welcome.tour')}</button><button data-act="welcomeClose">${t('app.welcome.later')}</button></div>`);
 }
 
-on('click', 'obNotice', () => { Object.assign(S.settings, {noticeOk: true, privacyNoted: true, onboard: 2}); return commit(); });
+on('click', 'obNotice', () => { Object.assign(S.settings, {noticeOk: true, privacyNoted: true, onboard: isNew() ? 2 : 4}); return commit(); });
 on('click', 'obFull', () => goTo('ajustes', 'aviso'));
 on('click', 'obNext', next);
 
@@ -50,25 +59,31 @@ on('click', 'obVeh', el => {
   if (!vt) return;
   S.settings.siteCats = [...vt.sites]; // perfil de viajero: lo que se busca en la ruta
   const v = {...defaultVehicle(), make: '', year: null, engine: '', power: null, tyres: '', weight: null, scale: null, maint: genericMaint(k), ...typePreset(k), name: vt.label};
-  if (S.vehicle.example) { v.id = uid(); S.vehicles.push(v); S.vehicleId = v.id; } // el de ejemplo se queda para comparar
-  else Object.assign(S.vehicle, v, {id: S.vehicle.id});
+  // el de ejemplo se queda para comparar; si cambias de tipo, se cambia el que creaste aquí, nunca otro tuyo
+  if (S.vehicle.id === S.settings.obVeh) Object.assign(S.vehicle, v, {id: S.vehicle.id});
+  else { v.id = S.settings.obVeh = uid(); S.vehicles.push(v); S.vehicleId = v.id; }
   return commit();
 });
 on('change', 'obSize', el => setNum(el, VEHICLE[el.dataset.k] || {}, v => { S.vehicle[el.dataset.k] = v; }));
 
-/** Ruta base para el escenario en uso (como el selector de Ruta); «Siguiente» pasa al último paso. */
+/**
+ * Ruta base: pasa a su escenario de ejemplo si ya está (recién instalada hay uno por ruta base); si no, la pone en el
+ * escenario en uso, como el selector de Ruta (con Deshacer). «Siguiente» pasa al último paso.
+ */
 on('change', 'obRoute', el => {
   const r = DB.routes.find(x => x.id === el.value);
   if (!r) return;
+  const had = S.scenarios.find(x => x.base === r.id);
+  if (had) { S.active = had.id; return commit(); }
   const {legs, days, base, fit} = newScenario(r);
+  rememberLegs(scn());
   Object.assign(scn(), {legs, origin: null, days, name: r.name, base, fit});
   return commit(); // commit reparte los días de la ruta en noches por parada (js/fitdays.js)
 });
-/** Ruta vacía: se empieza en Ruta añadiendo paradas. */
+/** Ruta vacía: un escenario nuevo sin paradas (los de ejemplo se quedan); se empieza en Ruta añadiendo paradas. */
 on('click', 'obEmpty', () => {
-  const sc = scn();
-  Object.assign(sc, {legs: [], origin: null, days: {}, name: t('scn.untitled')});
-  delete sc.base; delete sc.fit;
+  if (canAdd('escenarios', S.scenarios.length)) { const sc = newScenario(null); S.scenarios.push(sc); S.active = sc.id; }
+  else { const sc = scn(); rememberLegs(sc); Object.assign(sc, {legs: [], origin: null, days: {}, name: t('scn.untitled')}); delete sc.base; } // sin sitio: la en uso, con Deshacer
   return next();
 });
 on('click', 'welcomeTour', () => { S.settings.welcomed = true; save(); startTour('inicio'); });

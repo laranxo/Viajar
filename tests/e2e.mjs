@@ -1157,7 +1157,7 @@ try {
     await page.evaluate(async () => { const {S} = await import('./js/model.js'); const m = S.vehicle.maint; m.odo = 120000; m.log = []; if (!m.tasks.length) m.tasks.push({id: 'e2e', name: 'Aceite', every: 10000, lastKm: null, lastDate: ''}); }); // i18n: no
     await go('panel'); await go('mantenimiento');
     assert.match(await page.textContent('main'), /Aún no hay nada/); // i18n: no
-    for (let k = 0; k < 2; k++) { await page.$eval('details.task', d => { d.open = true; }); await page.click('details.task [data-act=mDone]'); await page.waitForTimeout(300); }
+    for (let k = 0; k < 2; k++) { await page.$eval('details.task', d => { for (let p = d; p; p = p.parentElement.closest('details')) p.open = true; }); await page.click('details.task [data-act=mDone]'); await page.waitForTimeout(300); }
     const log = () => page.evaluate(async () => (await import('./js/model.js')).S.vehicle.maint.log);
     assert.equal((await log()).filter(x => x.kind === 'revision').length, 2, 'dos «Hecho hoy», dos apuntes'); // i18n: no
     const nExp = await page.evaluate(async () => (await import('./js/model.js')).S.expenses.length);
@@ -3044,7 +3044,7 @@ try {
     assert.deepEqual(bad, []);
   });
   await ok('privacidad: el Panel avisa una vez, sin ventanas, de lo que la app hace sola al abrir', async () => {
-    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.settings.privacyNoted = false; S.settings.welcomed = true; delete S.settings.autoUpdate; delete S.settings.autoTrace; });
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.settings.privacyNoted = false; delete S.settings.autoUpdate; delete S.settings.autoTrace; });
     await go('ajustes'); await go('panel');
     await page.waitForSelector('[data-act=privacyOk]');
     assert.match(await page.textContent('main'), /no descarga nada sola al abrir[\s\S]*Actualizar ahora[\s\S]*Ajustes › Privacidad/);

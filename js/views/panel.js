@@ -5,6 +5,7 @@ import {hq} from '../helpitems.js';
 import {S, scn, cname, journal, jName, place, optIn} from '../model.js';
 import {money, entriesOf, daysOf, summary, expensesOnly} from '../journal.js';
 import {screenOn, goTo} from '../nav.js';
+import {onboardStep} from '../onboard.js';
 import {PHASES, tripPhase} from '../trip.js';
 import {tripContext} from './enruta.js';
 import {BACKUP_DAYS} from '../backup.js';
@@ -33,7 +34,7 @@ const INFO = 'ℹ️'; // i18n: no (icono)
  * al día cambio, km y sitios, y dónde se activa. Si ya activaste «Actualizar al abrir», no sale.
  */
 function privacyNote() {
-  if (S.settings.privacyNoted || optIn('autoUpdate') || !S.settings.welcomed) return ''; // en el primer uso lo dice su primer paso (js/onboard.js)
+  if (S.settings.privacyNoted || optIn('autoUpdate') || onboardStep() === 1) return ''; // mientras sale, lo dice el paso 1 del primer uso (js/onboard.js)
   return html`<div class="warn info small" role="status">${INFO} ${th('panel.privacy.off', {src: html`<a href="#datos">${t('nav.tab.datos')}</a>`, where: html`<a href="#ajustes">${t('nav.tab.ajustes')} › ${t('set.privacy')}</a>`})}
     <button class="sm" data-act="privacyOk">${t('panel.privacy.ok')}</button></div>`;
 }
