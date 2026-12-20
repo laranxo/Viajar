@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.233.0 · 2026-12-20
+- 🧭 Navegar va más fluido y gasta menos batería: el mapa ya no se vuelve a crear con cada aviso o tramo nuevo, y parado no se repinta con cada lectura del GPS. (PR 164)
+- Las pistas importadas nuevas llevan colores distintos de los de la ruta, para no confundirlas. (PR 164)
+- La pestaña elegida de la hoja del Mapa se ve igual que el modo elegido encima. (PR 164)
+
 ## 2.232.0 · 2026-12-20
 - 📝 Un solo «Apuntar gasto»: Gastos usa el mismo apunte rápido que Hoy (importe y tocar la partida; ⛽ Combustible abre litros y km), con la fecha a la vista y, en «Más», el cuentakilómetros y la noche para el Diario. (PR 163)
 - ⚠️ Avisos más claros: arriba y a la vista los graves y los de seguridad y papeles; el resto, plegado por tema (ruta, vehículo, combustible y agua, clima, dinero, datos por completar) con cuántos hay. Presupuesto ya no repite todos: solo los de dinero, con un enlace a los demás en el Panel. (PR 163)

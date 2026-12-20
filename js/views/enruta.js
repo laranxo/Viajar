@@ -81,7 +81,7 @@ export function tripContext() {
   const kmIn = W.km - kmBefore(R.legs, i), toNext = W.auto ? Math.max(0, kmBefore(R.legs, i + 1) - T.km) : L.km;
   return {R, W, T, L, i, kmIn, toNext, fuel, real, P, engine: hasEngine(V), // en bici no hay litros, autonomía ni gasolineras
     st: stationFor(L.A), at: placeNow(L, kmIn),
-    get strips() { return {wind: windStrip(L.A.country), alerts: alertsStrip(), limits: limitsStrip(R, i, kmIn)}; }};
+    get strips() { return this._s ??= {wind: windStrip(L.A.country), alerts: alertsStrip(), limits: limitsStrip(R, i, kmIn)}; }};
 }
 
 /** Pinta En ruta: avisos, dónde estás, siguiente parada, combustible, sitios, frontera, mantenimiento, tiempo y clima. */
