@@ -2606,7 +2606,7 @@
   "tour.datos.0": "Mit Internet werden Wechselkurse, echte km, Tankstellen aus OpenStreetMap und die neueste Datenbank geladen.",
   "tour.datos.1": "Lade vor der Reise eine Sicherung (JSON-Datei) herunter. Mit „Sicherung wiederherstellen“ holst du sie auf einem anderen Handy zurück.",
   "tour.paises.3": "Sicherheit: die offizielle Reiseempfehlung des MAEC (spanisches Außenministerium) nach Gebieten, mit Datum und Link. Ändert sich die Empfehlung, meldet es die Übersicht.",
-  "tour.navegar.title": "Navigieren: GPS, GPX-Tracks und Roadbook",
+  "tour.navegar.title": "Navigieren, GPX und Roadbook",
   "tour.navegar.0": "Die Karte hat drei Modi: ✏️ Planen (Stopps, Orte und Karten), 🧭 Navigieren (während der Fahrt) und 📋 Roadbook (die Route in Kästchen, zum Ansehen oder Drucken).",
   "tour.navegar.1": "Du hast einen Track aus einer anderen App oder von Freunden? „GPX oder KML importieren“ legt ihn auf die Karte. In seiner Zeile nutzt „🧭 Folgen“ ihn als Führung beim Navigieren: Er zeigt, was noch fehlt, und warnt, wenn du ihn verlässt.",
   "tour.navegar.2": "📋 Roadbook: die Route (oder der Track, dem du folgst) wie bei einer Rallye: Gesamt-km, km seit dem letzten Kästchen, Grenzen, Häfen und Tankstellen. Lässt sich drucken.",

@@ -2606,7 +2606,7 @@
   "tour.datos.0": "Con la connessione scarica valute, km reali, distributori di OpenStreetMap e l’ultima banca dati.",
   "tour.datos.1": "Scarica un backup (file JSON) prima di viaggiare. Con «Ripristina backup» lo recuperi su un altro telefono.",
   "tour.paises.3": "Sicurezza: il consiglio ufficiale di viaggio del MAEC (ministero degli Esteri spagnolo) per zone, con data e link. Se la scheda cambia, il Riepilogo ti avvisa.",
-  "tour.navegar.title": "Naviga: GPS, tracce GPX e roadbook",
+  "tour.navegar.title": "Naviga, GPX e roadbook",
   "tour.navegar.0": "La Mappa ha tre modalità: ✏️ Pianifica (tappe, luoghi e mappe), 🧭 Naviga (mentre guidi) e 📋 Roadbook (il percorso a caselle, da consultare o stampare).",
   "tour.navegar.1": "Hai una traccia da un’altra app o da un amico? «Importa GPX o KML» la mette sulla mappa. Nella sua riga, «🧭 Segui» la usa come guida in Naviga: ti dice quanto manca e ti avvisa se esci dalla traccia.",
   "tour.navegar.2": "📋 Roadbook: il percorso (o la traccia che segui) come in un rally: km totali, km dalla casella precedente, frontiere, porti e distributori. Si può stampare.",

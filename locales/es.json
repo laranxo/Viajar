@@ -2606,7 +2606,7 @@
   "tour.datos.0": "Con conexión trae divisas, km reales, gasolineras de OpenStreetMap y la última base de datos.",
   "tour.datos.1": "Descarga una copia de seguridad (archivo JSON) antes de viajar. Con «Restaurar copia» la recuperas en otro móvil.",
   "tour.paises.3": "Seguridad: la recomendación oficial de viaje del MAEC (Ministerio de Asuntos Exteriores) por zonas, con su fecha y enlace. Si la ficha cambia, el Panel te avisa.",
-  "tour.navegar.title": "Navegar: GPS, pistas GPX y roadbook",
+  "tour.navegar.title": "Navegar, GPX y roadbook",
   "tour.navegar.0": "El Mapa tiene tres modos: ✏️ Planificar (paradas, sitios y mapas), 🧭 Navegar (mientras conduces) y 📋 Roadbook (la ruta en casillas, para mirarla o imprimirla).",
   "tour.navegar.1": "¿Tienes una pista de otra app o de un amigo? «Importar GPX o KML» la pone en el mapa. En su fila, «🧭 Seguir» la usa de guía en Navegar: te dice lo que falta y te avisa si te sales.",
   "tour.navegar.2": "📋 Roadbook: la ruta (o la pista que sigues) como en un rally: km acumulados, km desde la casilla anterior, fronteras, puertos y gasolineras. Se puede imprimir.",

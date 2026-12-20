@@ -2606,7 +2606,7 @@
   "tour.datos.0": "With a connection it fetches exchange rates, real km, OpenStreetMap fuel stations and the latest database.",
   "tour.datos.1": "Download a backup (JSON file) before travelling. With “Restore backup” you recover it on another phone.",
   "tour.paises.3": "Safety: the official MAEC (Spanish Ministry of Foreign Affairs) travel advice by area, with its date and link. If the advice changes, the Dashboard tells you.",
-  "tour.navegar.title": "Navigate: GPS, GPX tracks and roadbook",
+  "tour.navegar.title": "Navigate, GPX and roadbook",
   "tour.navegar.0": "The Map has three modes: ✏️ Plan (stops, places and maps), 🧭 Navigate (while you drive) and 📋 Roadbook (the route as boxes, to read or print).",
   "tour.navegar.1": "Got a track from another app or a friend? “Import GPX or KML” puts it on the map. In its row, “🧭 Follow” uses it as your guide in Navigate: it shows what is left and warns you if you leave it.",
   "tour.navegar.2": "📋 Roadbook: the route (or the track you follow) as in a rally: total km, km from the previous box, borders, ports and fuel stations. It can be printed.",

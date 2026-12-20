@@ -2606,7 +2606,7 @@
   "tour.datos.0": "Avec une connexion, récupère les devises, les km réels, les stations-service d’OpenStreetMap et la dernière base de données.",
   "tour.datos.1": "Téléchargez une sauvegarde (fichier JSON) avant de voyager. Avec « Restaurer une sauvegarde », vous la récupérez sur un autre téléphone.",
   "tour.paises.3": "Sécurité : le conseil officiel aux voyageurs du MAEC (ministère espagnol des Affaires étrangères) par zones, avec sa date et son lien. Si la fiche change, le Résumé vous prévient.",
-  "tour.navegar.title": "Naviguer : GPS, traces GPX et roadbook",
+  "tour.navegar.title": "Naviguer, GPX et roadbook",
   "tour.navegar.0": "La Carte a trois modes : ✏️ Planifier (étapes, lieux et cartes), 🧭 Naviguer (pendant que vous conduisez) et 📋 Roadbook (l’itinéraire en cases, à consulter ou imprimer).",
   "tour.navegar.1": "Vous avez une trace d’une autre app ou d’un ami ? « Importer un GPX ou KML » la met sur la carte. Sur sa ligne, « 🧭 Suivre » la prend comme guide dans Naviguer : elle indique ce qui reste et vous prévient si vous en sortez.",
   "tour.navegar.2": "📋 Roadbook : l’itinéraire (ou la trace suivie) comme en rallye : km cumulés, km depuis la case précédente, frontières, ports et stations-service. Il s’imprime.",
