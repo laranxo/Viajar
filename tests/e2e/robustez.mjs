@@ -2,6 +2,9 @@
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
 import {FAIL, HF0, URL0, assert, browser, go, ok, page, readFile} from './comun.mjs';
 
+// Una ventana nueva tarda en arrancar (más en Actions): espera a que el estado esté cargado, no un tiempo fijo.
+const ready = async p => { for (let k = 0; k < 150; k++) { if (await p.evaluate(async () => !!(await import('./js/model.js')).S?.expenses)) return; await p.waitForTimeout(100); } };
+
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
   await ok('si el móvil no puede leer los datos al abrir, la app no arranca vacía ni guarda encima, y «Reintentar» los trae', async () => {
@@ -14,7 +17,7 @@ export default async () => {
       const tx = IDBDatabase.prototype.transaction;
       IDBDatabase.prototype.transaction = function (s, mode) { if (mode !== 'readwrite') throw new DOMException('lectura', 'UnknownError'); return tx.call(this, s, mode); };
     });
-    await p.goto(URL0 + '#hoy'); await p.waitForTimeout(500);
+    await p.goto(URL0 + '#hoy'); await ready(p);
     const ids = () => p.evaluate(async () => (await import('./js/model.js')).S.expenses.map(e => e.id));
     await p.evaluate(async () => {
       const m = await import('./js/model.js');
@@ -39,9 +42,9 @@ export default async () => {
       return m.save();
     }, id);
     const ids = p => p.evaluate(async () => (await import('./js/model.js')).S.expenses.map(e => e.id).filter(x => x.startsWith('VENT')));
-    await a.goto(URL0 + '#hoy'); await a.waitForTimeout(500);
+    await a.goto(URL0 + '#hoy'); await ready(a);
     assert.equal(await add(a, 'VENT_A'), true);
-    await b.goto(URL0 + '#hoy'); await b.waitForTimeout(500); // se abre otra: A deja de guardar
+    await b.goto(URL0 + '#hoy'); await ready(b); await b.waitForTimeout(300); // se abre otra: A deja de guardar
     assert.ok(await a.locator('#otherWin').isVisible(), 'aviso en la ventana de antes');
     assert.ok(!(await b.locator('#otherWin').count()), 'la nueva funciona');
     assert.equal(await add(b, 'VENT_B'), true);
@@ -120,7 +123,7 @@ export default async () => {
       });
       await p.reload(); await p.waitForTimeout(600);
       assert.match(await p.textContent('.bk-due'), /Aún no tienes copia de seguridad de tus 6 apuntes/);
-      await p.goto(URL0 + '#hoy'); await p.waitForTimeout(500);
+      await p.goto(URL0 + '#hoy'); await ready(p);
       assert.equal(await p.locator('.bk-due').count(), 1, 'también en Hoy');
       const [d] = await Promise.all([p.waitForEvent('download'), p.click('.bk-due [data-act=bkNow]')]);
       assert.match(d.suggestedFilename(), /^xeito-overland-\d{4}-\d\d-\d\d\.json$/);
