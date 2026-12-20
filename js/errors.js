@@ -3,15 +3,16 @@
 // que puede ser justo lo que falla.
 import {toast} from './util.js';
 import {t} from './i18n.js';
+import {localJson, localPut, localPutJson} from './local.js';
 
 const KEY = 'xo.errores', MAX = 30;
 
 /** Últimos errores, del más antiguo al más reciente: [{t, where, msg}]. */
 export function errorLog() {
-  try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; }
+  return localJson(KEY, []);
 }
 /** Vacía el registro de errores de este móvil. */
-export function clearErrors() { try { localStorage.removeItem(KEY); } catch { /* sin almacenamiento */ } }
+export const clearErrors = () => localPut(KEY, '');
 
 /** Apunta el error y, salvo show = false, lo avisa con el texto dado o uno genérico. */
 export function logError(err, where = '', show = true) {
@@ -19,7 +20,7 @@ export function logError(err, where = '', show = true) {
   console.error(where, err);
   const list = errorLog();
   list.push({t: new Date().toISOString(), where, msg: err?.name && err.name !== 'Error' ? `${err.name}: ${msg}` : msg}); // i18n: no
-  try { localStorage.setItem(KEY, JSON.stringify(list.slice(-MAX))); } catch { /* sin almacenamiento */ }
+  localPutJson(KEY, list.slice(-MAX));
   if (show) toast(typeof show === 'string' ? show : t('err.failed', {msg}), {kind: 'fallo', about: where, label: t('err.report')});
 }
 

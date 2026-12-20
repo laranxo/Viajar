@@ -2,7 +2,7 @@
 // DMD2, OruxMaps y OsmAnd): cuánto queda, si te sales de la pista o vas al revés, y aviso al acercarte a sus puntos
 // (los de la pista y las gasolineras junto a ella). Todo sin conexión y sin servidor: geometría plana local, que a
 // estas distancias (metros a pocos km) se aleja de la esfera mucho menos que el propio GPS.
-import {haversine, bearing} from './util.js';
+import {haversine, bearing, segDist} from './util.js';
 
 /** Fuera de pista de serie (m) y aviso al acercarte a un punto (km); se cambian en Ajustes › Modo conducción. */
 export const OFF_M = 100, NEAR_KM = 1;
@@ -12,15 +12,6 @@ export const OFF_M_COARSE = 500;
 export const WRONG_DEG = 120;
 /** Gasolineras a menos de esto (km) de la pista cuentan como puntos de la pista. */
 export const FUEL_KM = 0.5;
-
-const K = lat => Math.cos(lat * Math.PI / 180) * 111.32, M = 110.57; // km por grado de longitud (a esa latitud) y de latitud
-
-/** Distancia (km) de p al segmento a-b y fracción del segmento donde cae. */
-function seg(p, a, b) {
-  const k = K(p.lat), ax = (a.lon - p.lon) * k, ay = (a.lat - p.lat) * M, dx = (b.lon - a.lon) * k, dy = (b.lat - a.lat) * M, len2 = dx * dx + dy * dy;
-  const t = len2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
-  return {d: Math.hypot(ax + t * dx, ay + t * dy), t};
-}
 
 /**
  * Simplifica una línea [[lon, lat], …] quitando puntos que se separan menos de tol km de la recta que queda
@@ -33,7 +24,7 @@ export function simplify(l, tol = 0.015, max = 5000) {
   while (stack.length) {
     const [i, j] = stack.pop();
     let far = 0, at = -1;
-    for (let k = i + 1; k < j; k++) { const {d} = seg(P[k], P[i], P[j]); if (d > far) { far = d; at = k; } }
+    for (let k = i + 1; k < j; k++) { const {d} = segDist(P[k], P[i], P[j]); if (d > far) { far = d; at = k; } }
     if (far > tol) { keep[at] = 1; stack.push([i, at], [at, j]); }
   }
   let out = l.filter((_, i) => keep[i]);
@@ -71,7 +62,7 @@ export function snap(T, p, near = null, hdg = null) {
   let best = null;
   for (let i = 1; i < T.line.length; i++) {
     if (T.dir[i] == null) continue; // salto entre dos líneas
-    const {d, t} = seg(p, T.line[i - 1], T.line[i]), along = T.cum[i - 1] + t * (T.cum[i] - T.cum[i - 1]);
+    const {d, t} = segDist(p, T.line[i - 1], T.line[i]), along = T.cum[i - 1] + t * (T.cum[i] - T.cum[i - 1]);
     const score = d + (near == null ? 0 : Math.min(0.05, Math.abs(along - near) * 0.01)) + (hdg != null && angle(hdg, T.dir[i]) > 90 ? 0.03 : 0) + along * 1e-7;
     if (!best || score < best.score) best = {score, off: d, along, i};
   }

@@ -115,15 +115,6 @@ export function optimizeStops(ids, legs = [], ms = OPT_MS) {
 /** Tiempo máximo de la mejora 2-opt de «Optimizar orden» (ms). */
 const OPT_MS = 400;
 
-/** Cierra los huecos entre tramos (llegada de uno ≠ salida del siguiente) con un tramo que los une. Devuelve cuántos. */
-export function closeGaps(sc) {
-  const L = sc.legs || [], out = [];
-  let n = 0;
-  L.forEach((l, i) => { if (i && L[i - 1].b !== l.a) { out.push(newLeg(L[i - 1].b, l.a)); n++; } out.push(l); });
-  sc.legs = out;
-  return n;
-}
-
 /* ---------- Deshacer y rehacer (mientras la app esté abierta) ---------- */
 const undoStack = [], redoStack = [];
 const MAX_UNDO = 30;
