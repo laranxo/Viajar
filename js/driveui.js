@@ -79,7 +79,7 @@ const ITEMS = {
     if (P.polar) return grid(big(t('drv.light'), '—', t('drv.polar')));
     const est = t('drv.est', {v: fmt(S.vehicle.speed)});
     return html`${grid(
-      big(t('drv.eta', {name: C.L.B.name}), P.eta ? '≈ ' + h(P.eta) : '—', P.eta ? est : C.L.l.terrain === 'ferry' ? '⛴ ' + TERRAINS.ferry : t('drv.noSpeed'), P.dark ? 'alarm' : ''),
+      big(t('drv.eta'), P.eta ? '≈ ' + h(P.eta) : '—', P.eta ? est : C.L.l.terrain === 'ferry' ? '⛴ ' + TERRAINS.ferry : t('drv.noSpeed'), P.dark ? 'alarm' : ''),
       P.night ? big(t('drv.light'), t('drv.night'), t('drv.rise', {h: h(P.rise)}), 'alarm')
         : big(t('drv.light'), hm(P.set - Date.now()), t('drv.set', {h: h(P.set)}), P.dark ? 'alarm' : ''))}
       ${P.dark ? html`<div class="warn bad">🌙 ${t('drv.dark', {name: C.L.B.name})}${P.reach ? ' ' + t('drv.reach', {name: P.reach.name, km: fmt(P.reach.km)}) : ''}</div>` : ''}`;
@@ -94,10 +94,10 @@ const ITEMS = {
   },
   border: C => {
     const B = C.T.nextBorder;
-    if (!B) return grid(big(t('er.border'), '—', t('er.border.none')));
+    if (!B) return grid(big(t('drv.border'), '—', t('er.border.none')));
     // en el tramo que cruza la frontera no se sabe dónde está exactamente: como mucho, al final del tramo
     const here = B.i === C.i, km = here ? C.toNext : Math.max(0, kmBefore(C.R.legs, B.i) - C.T.km), left = B.steps.length - B.done;
-    return grid(big(t('er.border'), `${B.via === 'ferri' ? '⛴' : '🛂'} ${here ? '≤ ' : ''}${fmt(km)} km`, `${cname(B.from)} → ${cname(B.to)}`),
+    return grid(big(t('drv.border'), `${B.via === 'ferri' ? '⛴' : '🛂'} ${here ? '≤ ' : ''}${fmt(km)} km`, `${cname(B.from)} → ${cname(B.to)}`),
       big(t('drv.papers'), `${B.done}/${B.steps.length}`, left ? t('drv.papers.left', {n: left}) : t('drv.papers.ok'), left ? 'alarm' : ''));
   },
   climb: C => {
@@ -300,21 +300,17 @@ export const shownItems = () => driveItems(S.settings.drive).filter(x => x.on).m
 export const driveMap = () => S.settings.driveMap !== false;
 
 /**
- * Barra de arriba del modo conducción: si la pantalla se queda encendida (y que con ella apagada el GPS se para:
- * una app web no lo puede escuchar en segundo plano), con o sin mapa, ⚙ y Salir.
- * mini: encima del mapa (Manu 2026-12-20, más sitio para el mapa): una línea corta con ? (el texto entero, en la ayuda)
- * y botones solo con icono.
+ * Barra de arriba del modo conducción, con o sin mapa: una línea corta con ? (si la pantalla se queda encendida y que
+ * con ella apagada el GPS se para; el texto entero, en la ayuda) y botones solo con icono: 🗺️, ⚙ y ✕
+ * (Manu 2026-12-20: más mapa y menos huecos).
  */
-export function driveTop(mini = false) {
-  const set = html`<button data-act="driveSet" aria-label="${t('drv.set.title')}">⚙</button>`;
-  if (mini) {
-    return html`<div class="drive-top mini"><span class="chip${awake() ? '' : ' warn'}"><span>⚠️ ${awake() ? t('drv.chip') : t('drv.chip.sleep')}</span>${hq('enruta.conduccion', true)}</span>
-    <span class="btns"><button data-act="driveMap" aria-pressed="true" aria-label="${t('drv.map.off')}" title="${t('drv.map.off')}">🗺️</button>${set}
+export function driveTop() {
+  const map = driveMap() ? t('drv.map.off') : t('drv.map.on');
+  return html`<div class="drive-top mini"><span class="chip${awake() ? '' : ' warn'}">
+    <span>⚠️ ${awake() ? t('drv.chip') : t('drv.chip.sleep')}</span>${hq('enruta.conduccion', true)}</span>
+    <span class="btns"><button data-act="driveMap" aria-pressed="${driveMap()}" aria-label="${map}" title="${map}">🗺️</button>
+    <button data-act="driveSet" aria-label="${t('drv.set.title')}" title="${t('drv.set.title')}">⚙</button>
     <button class="pri" data-act="driveOff" aria-label="${t('er.drive.exit')}" title="${t('er.drive.exit')}">✕</button></span></div>`;
-  }
-  return html`<div class="drive-top"><span class="small">${awake() ? t('er.drive.awake') : t('er.drive.sleep')}. ${t('drv.bg')}</span>
-    <span class="btns"><button data-act="driveMap" aria-pressed="${driveMap()}">🗺️ ${driveMap() ? t('drv.map.off') : t('drv.map.on')}</button>
-    ${set}<button class="pri" data-act="driveOff">✕ ${t('er.drive.exit')}</button></span></div>`;
 }
 
 /** El modo conducción sin ruta (no hay tramos): solo la barra de arriba y cómo empezar. top: con la barra (sin mapa). */
