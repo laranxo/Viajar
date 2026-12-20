@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.229.0 · 2026-12-20
+- 🛡 «Cambios en la seguridad», en En ruta y en el Panel: avisa cuando cambian las recomendaciones de viaje oficiales de los países de tu viaje (MAEC, Reino Unido y EE. UU., con las alertas de sus embajadas), con enlace a la ficha y «Visto» para quitarlo. Se revisan solas cada 6 horas. (PR 160)
+- Las de EE. UU. se pueden apagar en Ajustes › Servicios en línea. (PR 160)
+- Página pública con los avisos recientes de todos los países, para consultarla sin la app: laranxo.github.io/Viajar/avisos/. (PR 160)
+
 ## 2.228.0 · 2026-12-20
 - 🇦🇱 Albania, en Seguridad: aviso de las manifestaciones en Tirana con actos vandálicos que cortan avenidas principales (MAEC); evita las concentraciones de gente. (PR 159)
 

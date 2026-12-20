@@ -3096,6 +3096,42 @@ try {
     await page.click('[data-act=daysFromStages]'); await page.waitForTimeout(300);
     assert.equal(await page.locator('[data-act=daysFromStages]').count(), 0);
   });
+  await ok('cambios en las fichas de seguridad: franja en En ruta y en el Panel, «Visto» y página pública de avisos', async () => {
+    const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+    const feed = {v: 1, at: new Date().toISOString(), c: {
+      MA: {maec: {d: day(2), h: 'a', u: 'https://www.exteriores.gob.es/m'}, fcdo: {d: day(1), n: 'New information about demonstrations in Rabat.', u: 'https://www.gov.uk/foreign-travel-advice/morocco'}},
+      ES: {usa: [{d: day(0), t: 'Demonstration Alert: Madrid', u: 'https://es.usembassy.gov/a'}]},
+      AL: {us: {d: day(3), l: 3, u: 'https://travel.state.gov/al'}}}};
+    const url = 'https://huggingface.co/datasets/Laranxo/viajar-avisos/resolve/main/seguridad.json';
+    await page.route(url, r => r.fulfill({contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify(feed)}));
+    await go('enruta');
+    assert.ok(await page.evaluate(async () => (await import('./js/weathernet.js')).updateSecurity()), 'llega el archivo');
+    await go('panel'); await go('enruta');
+    const strip = page.locator('main .warn:has-text("Cambios en la seguridad")');
+    assert.match(await strip.textContent(), /Reino Unido ha cambiado su ficha.*demonstrations in Rabat/);
+    assert.match(await strip.textContent(), /Demonstration Alert: Madrid/);
+    await go('panel');
+    assert.match(await page.textContent('main'), /el MAEC ha cambiado su ficha/);
+    const n = await page.locator('main [data-act=secSeen]').count();
+    await page.locator('main [data-act=secSeen]').first().click(); await page.waitForTimeout(300);
+    assert.equal(await page.locator('main [data-act=secSeen]').count(), n - 1, '«Visto» quita ese aviso');
+    await go('ajustes');
+    await page.locator('input[data-s=usAlerts]').uncheck(); await page.waitForTimeout(300);
+    await go('panel');
+    assert.doesNotMatch(await page.textContent('main'), /Demonstration Alert/, 'sin los avisos de EE. UU.');
+    await go('ajustes'); await page.locator('input[data-s=usAlerts]').check(); await page.waitForTimeout(300);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
+    // la página pública (avisos/): todos los países, el más grave primero
+    const pub = await browser.newPage({serviceWorkers: 'block', locale: 'es-ES'});
+    await pub.route(u => !u.href.startsWith(URL0) && u.href !== url, r => r.abort());
+    await pub.route(url, r => r.fulfill({contentType: 'application/json', headers: {'access-control-allow-origin': '*'}, body: JSON.stringify(feed)}));
+    await pub.goto(URL0 + 'avisos/index.html'); await pub.waitForSelector('#lista section');
+    assert.deepEqual(await pub.locator('#lista h2').allTextContents(), ['Albania', 'España', 'Marruecos']);
+    assert.match(await pub.textContent('#lista'), /nivel 3 de 4, reconsiderar el viaje/);
+    assert.match(await pub.textContent('#estado'), /3 países con cambios recientes/);
+    await pub.close();
+    await page.unroute(url);
+  });
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {
   await browser.close();
