@@ -46,8 +46,10 @@ export const fuelName = V => t(`fuel.in.${FUELS[V?.fuel] ? V.fuel : 'gasoleo'}`)
 export const isAwd = V => V.awd ?? vtype(V).awd;
 /** ¿Es un camión (también el camión camper)? */
 export const isTruck = V => vtype(V).kind === 'truck';
+/** Tipos sin motor: su kind es también su perfil de ruta y el valor su clave de ferri y de tiendas. */
+const MUSCLE = {bike: 'bici', foot: 'pie'};
 /** ¿Tiene motor? En bici o a pie no se gasta combustible, no se pagan peajes ni viñetas y no hace falta permiso. */
-export const hasEngine = V => !['bike', 'foot'].includes(vtype(V).kind);
+export const hasEngine = V => !(vtype(V).kind in MUSCLE);
 /** ¿Va a pie? */
 export const isFoot = V => vtype(V).kind === 'foot';
 
@@ -55,7 +57,7 @@ export const isFoot = V => vtype(V).kind === 'foot';
 export const typePreset = type => ({type, awd: null, fuel: 'gasoleo', occupants: 2, trailer: null, ...structuredClone(VTYPES[type].v)});
 
 /** Perfil de ruta: bici, a pie; camión si lo es o pesa o mide más de lo que admite un turismo; si no, coche. */
-export const routeProfile = V => !hasEngine(V) ? (isFoot(V) ? 'foot' : 'bike') : isTruck(V) || +V.mma > HGV_KG || +V.height > HGV_HEIGHT ? 'hgv' : 'car';
+export const routeProfile = V => !hasEngine(V) ? vtype(V).kind : isTruck(V) || +V.mma > HGV_KG || +V.height > HGV_HEIGHT ? 'hgv' : 'car';
 
 /** Combustible guardado como texto libre en versiones antiguas («gasóleo», «Diesel», «gasolina 95»…) → clave. */
 export const fuelKey = s => FUELS[s] ? s : /gasolin|petrol|benzin|essence|nafta/i.test(s || '') ? 'gasolina' : 'gasoleo';
@@ -106,7 +108,7 @@ export const FERRY_CLASS_SRC = {get name() { return t('ferryCls.src'); }, url: '
 /** Clase del vehículo en las tarifas de ferri (FERRY_CLASSES), por motor, tipo, altura y largo. */
 export function ferryClass(V) {
   const h = +V.height || 0, long = (+V.length || 0) > 4.5;
-  if (!hasEngine(V)) return isFoot(V) ? 'pie' : 'bici';
+  if (!hasEngine(V)) return MUSCLE[vtype(V).kind];
   if (V.type === 'moto') return 'moto';
   if (h > 2.5) return 'alto';
   if ((isTruck(V) || ['autocaravana', 'furgoneta', 'caravana'].includes(V.type)) && h >= 1.8) return 'camper';
@@ -118,4 +120,4 @@ export function ferryClass(V) {
  * 3,5 t) o, a pie, tiendas de montaña. */
 export const SHOP_LABELS = labels('shop', ['camion', 'coche', 'moto', 'bici', 'pie']); // i18n: claves shop.*
 /** Qué talleres buscar en OpenStreetMap para el vehículo: 'pie', 'bici', 'moto', 'camion' (camión o más de 3,5 t) o 'coche'. */
-export const shopKind = V => !hasEngine(V) ? (isFoot(V) ? 'pie' : 'bici') : V.type === 'moto' ? 'moto' : isTruck(V) || +V.mma > HGV_KG ? 'camion' : 'coche';
+export const shopKind = V => !hasEngine(V) ? MUSCLE[vtype(V).kind] : V.type === 'moto' ? 'moto' : isTruck(V) || +V.mma > HGV_KG ? 'camion' : 'coche';

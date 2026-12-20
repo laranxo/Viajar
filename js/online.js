@@ -12,7 +12,7 @@ import {logNet} from './netlog.js';
 import {pendingSegments, trackPoints} from './track.js';
 import {mapsUrl, reliefUrl} from './basemap.js';
 import {routeProfile} from './vehicles.js';
-import {curviness, curviest} from './curves.js';
+import {curviest} from './curves.js';
 import {sampleLine, needsRelief, stepFor, TERRAIN, tileOf} from './relief.js';
 import {windUrl, dustUrl} from './meteo.js';
 import {ALERT_SRC, nwsUrl, ecccUrl, firesUrl} from './alerts.js';
@@ -109,11 +109,11 @@ export async function routePair(a, b, engine = 'osrm', avoid = '', full = false)
   const r = await net('km', `${osrmFor(prof)}${a.lon},${a.lat};${b.lon},${b.lat}?overview=${full || curvy ? 'full' : 'simplified'}&geometries=geojson${
     avoid ? '&exclude=' + AVOID_OSRM[avoid] : ''}${curvy ? '&alternatives=' + CURVY_ALTS : ''}`);
   if (!r.ok) throw new Error('OSRM ' + r.status);
-  const routes = (await r.json()).routes || [], route = routes[curvy ? curviest(routes.map(x => x.geometry.coordinates)) : 0];
+  const routes = (await r.json()).routes || [], best = curvy ? curviest(routes.map(x => x.geometry.coordinates)) : {i: 0}, route = routes[best.i];
   if (!route) throw new Error(t('net.noRoute'));
   const coords = route.geometry.coordinates;
   return {...out(route.distance, route.duration, coords, OSRM_NAME[prof] || 'OSRM coche'), // i18n: no
-    ...curvy && {curvy: {perKm: Math.round(curviness(coords).perKm), of: routes.length}}};
+    ...curvy && {curvy: {perKm: Math.round(best.perKm), of: routes.length}}};
 }
 
 

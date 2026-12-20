@@ -181,25 +181,25 @@ export function updateLimits(sc) {
   const run = () => hasEngine(S.vehicle) ? fetchLegs(sc, 'limits', LIMITS_FORMAT, LIMITS_SOURCE, limitWays) : fetchLegs(sc, 'paths', PATHS_FORMAT, LIMITS_SOURCE, pathKm);
   return (limitsRun ??= run().then(r => ({n: countLimits(), ...r})).finally(() => { limitsRun = null; limitsProgress.now = null; limitsProgress.listeners.forEach(f => f()); }));
 }
-/** Vías con restricción de los nodos ids (en trozos de NODES_PER_QUERY con un nodo de solape: no se pierde la vía entre dos). */
-async function limitWays(ids) {
-  const ways = new Map();
+/** Overpass por trozos de NODES_PER_QUERY nodos con uno de solape (no se pierde la vía entre dos): parse(json, trozo) de cada uno, o {error}. */
+async function byChunks(ids, query, parse) {
+  const out = [];
   for (let k = 0; k < ids.length; k += NODES_PER_QUERY - 1) {
-    const {json, error} = await overpass('limits', limitsQuery(ids.slice(k, k + NODES_PER_QUERY)));
+    const part = ids.slice(k, k + NODES_PER_QUERY), {json, error} = await overpass('limits', query(part));
     if (!json) return {error};
-    parseLimits(json, ids).forEach(w => ways.set(w.id, w));
+    out.push(parse(json, part));
   }
-  return {value: [...ways.values()].sort((a, b) => a.at - b.at)};
+  return {value: out};
 }
-/** Km por tipo de camino de los nodos ids (mismos trozos con solape). */
+/** Vías con restricción de los nodos ids. */
+async function limitWays(ids) {
+  const {value, error} = await byChunks(ids, limitsQuery, json => parseLimits(json, ids));
+  return value ? {value: [...new Map(value.flat().map(w => [w.id, w])).values()].sort((a, b) => a.at - b.at)} : {error};
+}
+/** Km por tipo de camino de los nodos ids. */
 async function pathKm(ids) {
-  const parts = [];
-  for (let k = 0; k < ids.length; k += NODES_PER_QUERY - 1) {
-    const part = ids.slice(k, k + NODES_PER_QUERY), {json, error} = await overpass('limits', pathsQuery(part));
-    if (!json) return {error};
-    parts.push(parsePaths(json, part));
-  }
-  return {value: addPaths(parts)};
+  const {value, error} = await byChunks(ids, pathsQuery, parsePaths);
+  return value ? {value: addPaths(value)} : {error};
 }
 /**
  * Recorre los tramos de la ruta que faltan, guarda lo de cada uno en S.live[slot].legs y devuelve {error} si se corta.

@@ -32,8 +32,8 @@ test('una recta no tiene curvas y una horquilla cerrada pesa el doble de su larg
 });
 
 test('elige la ruta más revirada', () => {
-  assert.equal(curviest([straight(1), arc(150, 90), arc(25, 180)]), 2);
-  assert.equal(curviest([]), -1);
+  assert.equal(curviest([straight(1), arc(150, 90), arc(25, 180)]).i, 2);
+  assert.equal(curviest([]).i, -1);
 });
 
 test('firme por etiquetas de OSM', () => {

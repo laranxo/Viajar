@@ -3,7 +3,7 @@
 // Sin DOM: se prueba con node --test.
 import {t} from './i18n.js';
 import {uid} from './util.js';
-import {hasEngine, isFoot, isAwd, isTruck, AWD_TERRAINS, HGV_KG} from './vehicles.js';
+import {hasEngine, isFoot, vtype, isAwd, isTruck, AWD_TERRAINS, HGV_KG} from './vehicles.js';
 
 /** Grupos en el orden en que salen; su nombre, en locales/ (pack.g.*). */
 export const PACK_GROUPS = ['papeles', 'vehiculo', 'recambios', 'agua', 'dormir', 'ropa', 'salud', 'electro'];
@@ -15,7 +15,7 @@ export const PACK_GROUPS = ['papeles', 'vehiculo', 'recambios', 'agua', 'dormir'
 export function packContext(V, R, isEurope, equipment = {}) {
   const terrains = new Set((R?.legs || []).map(r => r.l.terrain));
   return {required: requiredGear(V, R?.crossed || R?.visited || [], equipment), engine: hasEngine(V), moto: V.type === 'moto', car: hasEngine(V) && V.type !== 'moto',
-    foot: isFoot(V), bike: !hasEngine(V) && !isFoot(V),
+    foot: isFoot(V), bike: vtype(V).kind === 'bike',
     offroad: isAwd(V) || AWD_TERRAINS.some(x => terrains.has(x)), sand: terrains.has('arena'),
     away: (R?.visited || []).some(c => !isEurope(c)), camp: (+V.nights?.camping || 0) + (+V.nights?.libre || 0) > 0};
 }

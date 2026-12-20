@@ -13,7 +13,7 @@ import {CURVE_SRC} from './curves.js';
 import {updateLegs, findPlaces, reverseGeocode, AVOID, curvyRoute} from './online.js';
 import {options, actionBar, NUM_INPUT, link} from './components.js';
 import {on, commit, render} from './events.js';
-import {$, esc, toast, fmt, fmtDec, days, sleep, numOrNull} from './util.js';
+import {$, esc, toast, fmt, fmtDec, days, sleep, numOrNull, sum} from './util.js';
 import {stopsOf, editStops, rememberLegs, insertStop, removeStop, replaceStop, moveStop, reverseStops, roundTrip, trimBefore, trimAfter, optimizeStops,
   undo, redo, canUndo, canRedo} from './route.js';
 import {mapFocus} from './track.js';
@@ -55,14 +55,14 @@ export function routeBar(sc = scn()) {
 }
 
 /** Qué se puede evitar: «buscar curvas» solo con perfil de turismo (moto, coche). */
-const avoidOpts = () => AVOID.filter(k => k !== 'curvas' || routeProfile(S.vehicle) === 'car').map(k => [k, t(`map.avoid.${k || 'none'}`)]);
+const avoidOpts = () => AVOID.filter(k => k !== 'curvas' || curvyRoute({avoid: k})).map(k => [k, t(`map.avoid.${k || 'none'}`)]);
 /** ¿Falta la clave de ORS? Con «buscar curvas» no se usa ORS: no hace falta. */
 const needsKey = sc => sc.engine === 'ors' && !S.settings.orsKey && !curvyRoute(sc);
 /** Con «buscar curvas»: cómo se elige la ruta y cuántos metros en curva por km tienen los tramos ya calculados. */
 function curvyNote(sc) {
   if (!curvyRoute(sc)) return '';
-  const c = sc.legs.map(l => cachedRoute(l)).filter(r => r?.curvy), km = c.reduce((s, r) => s + r.km, 0);
-  const m = km ? c.reduce((s, r) => s + r.curvy.perKm * r.km, 0) / km : null;
+  const c = sc.legs.map(l => cachedRoute(l)).filter(r => r?.curvy), km = sum(c.map(r => r.km));
+  const m = km ? sum(c.map(r => r.curvy.perKm * r.km)) / km : null;
   return html`<p class="small muted">${th('map.curvy.note', {src: link(CURVE_SRC.url, CURVE_SRC.name)})}${m != null ? ' ' + t('map.curvy.avg', {m: fmt(m), n: c.length}) : ''}</p>`;
 }
 
