@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.275.0 · 2026-12-20
+- 🏍️ En moto (y en coche), «Evitar» tiene «buscar curvas»: la app compara hasta 3 rutas por tramo y se queda con la más revirada, y dice los metros de curva por km. (PR 196)
+- 🧤 El equipo obligatorio por país incluye el de moto: en Francia, guantes homologados para piloto y pasajero. (PR 196)
+- 📥 La ayuda del Mapa explica cómo importar rutas de autor (bikepacking.com, EuroVelo, Wikiloc) para uso personal. (PR 196)
+
 ## 2.274.0 · 2026-12-20
 - 🚲 En bici y a pie, «Comprobar la ruta» dice cuántos km de cada tramo van por asfalto, tierra o sendero y la dificultad más alta (escala SAC de senderismo, T1 a T6), con datos de OpenStreetMap. (PR 195)
 - 🛒 Nueva categoría de sitios «Tienda de comida» (supermercados y tiendas de barrio), encendida de serie en bici y a pie. (PR 195)
