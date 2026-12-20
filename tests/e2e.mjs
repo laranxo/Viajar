@@ -591,7 +591,7 @@ try {
     // quita la velocidad, enciende «Enviar mi posición» y sube emergencias al principio
     await page.uncheck('[data-ch=driveItem][data-id=speed]');
     await page.check('[data-ch=driveItem][data-id=share]');
-    for (let k = 10; k > 0; k--) { // repinta tras cada clic: se espera a que suba antes del siguiente
+    for (let k = 11; k > 0; k--) { // repinta tras cada clic: se espera a que suba antes del siguiente
       await page.click('[data-act=driveMove][data-id=sos][data-d="-1"]');
       await page.waitForFunction(n => [...document.querySelectorAll('.drive-set li')].findIndex(li => li.querySelector('[data-id=sos]')) === n, k - 1);
     }
@@ -644,6 +644,61 @@ try {
     assert.ok(await page.evaluate(async () => { const {S} = await import('./js/model.js'); return S.settings.odo.km >= 0.1; }), 'guardado al salir');
     await go('ajustes'); await page.click('[data-act=driveReset]');
     await page.waitForFunction(() => !document.querySelector('[data-ch=driveItem][data-id=compass]')?.checked);
+  });
+
+  await ok('marcar un punto (icono y foto) y grabar el recorrido en Navegar: quedan en Mapas y pistas, con su GPX y la hora', async () => {
+    await go('enruta');
+    // GPS de pega que avanza 25 m al norte por lectura (cada 200 ms, la hora de 2 en 2 s)
+    await page.evaluate(() => { globalThis.__rec = 0; Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+      watchPosition: ok => { const t0 = Date.now(); clearInterval(globalThis.__recT); globalThis.__recT = setInterval(() => { const k = globalThis.__rec++;
+        ok({timestamp: t0 + k * 2000, coords: {latitude: 40.4 + k * 25 / 111195, longitude: -3.7, speed: 12.5, heading: 0, altitude: 650, accuracy: 5}}); }, 200); return 9; },
+      clearWatch: () => clearInterval(globalThis.__recT), getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+    const layers = () => page.evaluate(async () => structuredClone((await import('./js/model.js')).S.layers));
+    const before = (await layers()).length;
+    await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive [data-act=markHere]');
+    await page.waitForFunction(() => globalThis.__rec > 1);
+    await page.click('[data-act=markHere]');
+    await page.waitForSelector('.mark-edit');
+    assert.match(await page.textContent('#toast'), /Punto guardado en «📍 Puntos marcados»/);
+    await page.click('.mark-edit [data-act=markIcon][data-i="⛺"]');
+    await page.waitForSelector('.mark-edit [data-i="⛺"][aria-pressed=true]');
+    await page.waitForFunction(() => [...document.querySelectorAll('.navi .mark-ic')].some(x => x.textContent === '⛺'), null, {timeout: 8000}); // en el mapa de Navegar al momento
+    const png = Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = c.height = 8;
+      const u = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer()); let x = ''; u.forEach(b => { x += String.fromCharCode(b); }); return btoa(x); }), 'base64');
+    await page.setInputFiles('#mk_photo', {name: 'sitio.png', mimeType: 'image/png', buffer: png});
+    await page.waitForFunction(async () => (await import('./js/model.js')).S.layers.find(l => l.marks)?.pts[0]?.photo?.startsWith('pto_'));
+    let L = (await layers()).find(l => l.marks);
+    assert.match(L.pts[0].name, /^⛺ /); assert.equal(L.pts[0].icon, '⛺');
+    await page.click('[data-act=markDone]'); await page.waitForSelector('.mark-edit', {state: 'detached'});
+    // grabar
+    await page.click('[data-act=recToggle]'); await page.waitForSelector('#drv-rec');
+    await page.waitForFunction(() => parseFloat((document.getElementById('drv-rec')?.textContent || '').split('·')[1]?.replace(',', '.') || '0') >= 0.2);
+    await page.click('[data-act=markHere]'); // grabando, el punto va a la grabación
+    await page.waitForSelector('.mark-edit');
+    await page.click('[data-act=recToggle]'); await page.waitForSelector('#drv-rec', {state: 'detached'});
+    assert.match(await page.textContent('#toast'), /guardado \(\d+[,.]\d km\)/);
+    const R = (await layers()).find(l => l.name.startsWith('⏺'));
+    assert.ok(R && !R.recOn && R.lines[0].length > 3 && R.pts.length === 1, 'pista con su línea y su punto');
+    assert.ok(R.lines[0].every(p => p.length === 3), 'cada punto con su hora');
+    assert.equal((await layers()).length, before + 2);
+    await page.click('[data-act=driveOff]');
+    // en Mapa › Mapas y pistas, con ⬇ GPX
+    await go('mapa'); await page.waitForSelector('.tracks .trk');
+    assert.match(await page.textContent('.tracks'), /Puntos marcados/);
+    const i = (await layers()).findIndex(l => l.name.startsWith('⏺'));
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click(`.tracks [data-act=layerGpx][data-i="${i}"]`)]);
+    const txt = await readFile(await dl.path(), 'utf8');
+    assert.match(txt, /<time>20\d\d-\d\d-\d\dT[\d:]+Z<\/time>/); assert.match(txt, /<wpt /);
+    // el punto con su foto en el mapa y quitarlo borra la foto
+    await page.waitForSelector('.leaflet-container .mark-ic');
+    await page.locator('.leaflet-container .mark-ic', {hasText: '⛺'}).click({force: true});
+    await page.waitForFunction(() => document.querySelector('.leaflet-popup img.mark-ph')?.src.startsWith('blob:'));
+    const ph = L.pts[0].photo;
+    await page.click('.leaflet-popup [data-act=markDel]');
+    await page.waitForFunction(async () => !(await import('./js/model.js')).S.layers.find(l => l.marks)?.pts.length);
+    assert.equal(await page.evaluate(async id => (await import('./js/photos.js')).getPhoto(id), ph), null, 'la foto se borra con el punto');
+    // dejarlo como estaba
+    await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); await save(); }, before);
   });
 
   await ok('modo guantes: en Ajustes, botones y casillas de al menos 48 px en todas partes; se mantiene al recargar (C-10)', async () => {

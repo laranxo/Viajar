@@ -39,7 +39,30 @@ export function payload(st) {
   for (const [k, v] of Object.entries(st)) if (!SKIP_TOP.has(k)) o[k] = structuredClone(v);
   o.settings = Object.fromEntries(Object.entries(o.settings || {}).filter(([k]) => !SKIP_SETTINGS.has(k)));
   for (const [k, f] of LOCAL_FILES) if (Array.isArray(o[k])) o[k] = o[k].map(({[f]: _, ...x}) => x); // las fotos no viajan: sus ids, tampoco
+  if (Array.isArray(o.layers)) o.layers = o.layers.map(travelLayer);
   return o;
+}
+/**
+ * Una pista o capa de puntos tal como viaja: sin lo que es de este móvil (la grabación en marcha, su última lectura y
+ * las fotos y notas de voz de los puntos marcados, que se quedan aquí). Lo recibido pasa también por aquí.
+ */
+const travelLayer = l => {
+  if (!isObj(l)) return l;
+  const {recOn: _r, last: _l, ...x} = l;
+  if (Array.isArray(x.pts)) x.pts = x.pts.map(p => { if (!isObj(p)) return p; const {photo: _p, audio: _a, ...y} = p; return y; });
+  return x;
+};
+/** Tras juntar: a cada pista de aquí le vuelve lo suyo (grabación en marcha y fotos y voz de sus puntos, por su hora). */
+function localLayers(mine, merged) {
+  const L = new Map((mine || []).filter(l => isObj(l) && l.id != null).map(l => [l.id, l]));
+  return merged.map(l => {
+    const m = isObj(l) && L.get(l.id); if (!m) return l;
+    const media = new Map((m.pts || []).filter(p => p?.at && (p.photo || p.audio)).map(p => [p.at, p]));
+    // cada foto a un solo punto (el primero con esa hora): uno repetido no comparte la de aquí y no la borra al quitarlo
+    const pts = Array.isArray(l.pts) ? l.pts.map(p => { const q = media.get(p?.at); if (!q) return p; media.delete(p.at);
+      return {...p, ...q.photo && {photo: q.photo}, ...q.audio && {audio: q.audio}}; }) : l.pts;
+    return {...l, pts, ...m.recOn && {recOn: true, last: m.last}};
+  });
 }
 
 /** Registro de sincronización del perfil: quién soy (me), mi nombre en los envíos (name) y qué sé de cada compañero. */
@@ -127,6 +150,8 @@ export function mergeSync(st, pkg, sent = {}) {
   // de lo recibido, solo lo que viaja: un envío viejo o manipulado no pisa lo de este móvil (ajustes, ficha, cola de avisos…)
   const theirs = migrate(structuredClone(pkg.data)); for (const k of SKIP_TOP) delete theirs[k];
   if (isObj(theirs.settings)) for (const k of SKIP_SETTINGS) delete theirs.settings[k];
+  // una grabación en marcha es del móvil que graba (aquí llega como pista terminada) y las fotos y voz, de cada móvil
+  if (Array.isArray(theirs.layers)) theirs.layers = theirs.layers.map(travelLayer);
   const mine = payload(st), merged = mergeObj(mine, theirs, base || {}, n, !!base);
   const state = {...st, ...merged, settings: {...st.settings, ...merged.settings}};
   for (const k of Object.keys(mine)) if (!(k in merged)) delete state[k];
@@ -140,6 +165,7 @@ export function mergeSync(st, pkg, sent = {}) {
     const mineF = new Map((st[k] || []).filter(x => x[f]?.length).map(x => [x.id, x[f]]));
     if (Array.isArray(state[k])) state[k] = state[k].map(({[f]: _, ...x}) => mineF.has(x.id) ? {...x, [f]: mineF.get(x.id)} : x);
   }
+  if (Array.isArray(state.layers)) state.layers = localLayers(st.layers, state.layers);
   delete n.ids;
   const me = syncInfo(st);
   state.sync = {...me, peers: {...me.peers, [pkg.from]: {name: pkg.name, lastIn: pkg.id, inDate: today()}}};
