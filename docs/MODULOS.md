@@ -136,6 +136,7 @@ aquí** en su grupo.
 | `js/help.js` | Ventana de ayuda de cada pantalla y de cada «?». |
 | `js/helpitems.js` | `hq()` (el «?» de cada bloque), sus claves (`KEYS`) y `glueHelp`. |
 | `js/tour.js` | Tutoriales guiados que resaltan cada control. |
+| `js/videos.js` | Vídeos de los tutoriales (Hugging Face, con conexión): lista, botón 🎬 en la Ayuda y ventana con el vídeo. |
 | `js/feedback.js` | «💡 Sugerir o avisar» por correo o en el foro. |
 | `js/changelog.js` | Novedades: lee `CHANGELOG.md`. |
 | `js/stopsui.js` | Paradas de la ruta (Ruta y Mapa): añadir, ordenar, barra de la ruta. |
