@@ -11,6 +11,7 @@ import {recording, recStep, recGap, linesKm, MARK_ICONS, MARK_PREFIX} from './re
 import {compress, putPhoto} from './photos.js';
 import {dropPhotos} from './profiles.js';
 import {layerId} from './migrate.js';
+import {act} from './stats.js';
 
 /** Lectura del GPS que vale para marcar (reciente, drive.js). */
 const recent = () => fresh() ? fix : null;
@@ -136,6 +137,6 @@ on('click', 'recToggle', () => {
     return commit();
   }
   S.layers.push(newLayer(t('rec.name', {date: fdate(Date.now()), h: fdate(Date.now(), 'time')}), {recOn: true}));
-  toast(t('rec.started')); changed();
+  toast(t('rec.started')); changed(); act('grabacion');
   return commit();
 });

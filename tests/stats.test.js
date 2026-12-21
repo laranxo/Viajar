@@ -88,3 +88,49 @@ test('Ajustes › Privacidad: casilla, aviso de DNT y de contador parado; el Pan
   nav.doNotTrack = '1';
   assert.match(String(ajustes.view()), /disabled[\s\S]*no rastrear/);
 });
+
+test('acciones: una vez al día por móvil, en cola sin red y nada si no se cuenta', async () => {
+  reset();
+  await S.sendStats(); sent.length = 0; // los avisos de usuario de hoy ya salieron
+  S.act('copia'); await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(events(), ['accion-copia']);
+  S.act('copia'); await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(events(), ['accion-copia'], 'la segunda vez el mismo día no sale');
+  S.act('no-existe'); assert.deepEqual(S.pendingActs(), [], 'solo las de la lista');
+  nav.fail = true; S.act('gpx-importado'); await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(S.pendingActs(), ['gpx-importado'], 'sin red, espera');
+  delete nav.fail; await S.sendStats();
+  assert.deepEqual(events(), ['accion-copia', 'accion-gpx-importado']); assert.deepEqual(S.pendingActs(), []);
+  // mañana vuelve a contar
+  S.act('copia', undefined, '2099-01-01'); await new Promise(r => setTimeout(r, 0));
+  assert.equal(events().at(-1), 'accion-copia');
+  // apagado: ni se apunta ni sale, y lo pendiente se borra
+  nav.fail = true; S.act('grabacion'); assert.deepEqual(S.pendingActs(), ['grabacion']);
+  S.setStatsOn(false); assert.deepEqual(S.pendingActs(), []);
+  delete nav.fail; sent.length = 0; S.act('grabacion'); await S.sendStats();
+  assert.deepEqual(events(), []);
+  S.setStatsOn(true);
+  // en pruebas (localhost) tampoco
+  S.act('escenario-nuevo', 'localhost'); assert.deepEqual(S.pendingActs(), []);
+});
+
+test('apagar la casilla a mitad de envío para las acciones que faltan', async () => {
+  reset();
+  await S.sendStats(); sent.length = 0;
+  nav.fail = true; S.act('copia'); S.act('grabacion'); await new Promise(r => setTimeout(r, 0));
+  assert.deepEqual(S.pendingActs(), ['copia', 'grabacion']);
+  delete nav.fail;
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, opts) => { S.setStatsOn(false); return real(url, opts); }; // se apaga mientras sale la primera
+  try { await S.sendStats(); } finally { globalThis.fetch = real; S.setStatsOn(true); }
+  assert.deepEqual(events(), ['accion-copia'], 'la segunda ya no sale');
+});
+
+test('las acciones se apuntan donde toca: copia y viaje nuevo (GPX, grabar y Pro, en la prueba e2e)', async () => {
+  reset();
+  await S.sendStats(); sent.length = 0;
+  const {markBackup} = await import('../js/backup.js'); await import('../js/views/escenarios.js');
+  await markBackup(); await handler('click', 'scnNew')({dataset: {}});
+  await S.sendStats(); // si dos salen a la vez, la segunda espera a la siguiente vuelta
+  assert.deepEqual(events().sort(), ['accion-copia', 'accion-escenario-nuevo']);
+});
