@@ -671,6 +671,13 @@ export default async () => {
       const big = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.rb-card.next .rb-km>b')).fontSize));
       assert.ok(big >= 40, `km total en grande (${big} px)`);
       assert.ok(await page.evaluate(() => [...document.querySelectorAll('.rb-km>b')].every(b => b.scrollWidth <= b.parentElement.clientWidth)), 'el km cabe en su casilla');
+      // en vertical con mapa (Manu, Doogee S98 Pro): marcar y grabar no tapan la siguiente parada ni la posición; créditos en una línea
+      const lay = await page.evaluate(() => { const r = s => document.querySelector(s)?.getBoundingClientRect(), m = r('.navi .drive-mark>.btns'), n = r('.navi .drive-next'),
+        map = r('#lmap'), a = document.querySelector('.navi .leaflet-control-attribution');
+        return m && n && map && {over: !(m.bottom <= n.top || n.bottom <= m.top || m.right <= n.left || n.right <= m.left), mid: n.top > map.top + map.height / 2 + 12 || n.bottom < map.top + map.height / 2 - 12,
+          one: !a || a.scrollHeight < 2.2 * parseFloat(getComputedStyle(a).fontSize) * 1.4, lbl: getComputedStyle(document.querySelector('.navi .drive-mark .lbl')).display}; });
+      if (lay) { assert.ok(!lay.over, 'botones de marcar fuera de la siguiente parada'); assert.ok(lay.mid, 'la siguiente parada no tapa el centro del mapa');
+        assert.ok(lay.one, 'créditos en una línea'); assert.equal(lay.lbl, 'none', 'marcar y grabar, solo con su icono'); }
       await page.click('[data-act=driveOff]');
       // qué se ve, a tu gusto (Ajustes › Modo conducción): sin CAP, sin la pasada, con coordenadas y dos a la vez
       await go('ajustes'); await page.waitForSelector('[data-ch=rbPart][data-id=cap]');

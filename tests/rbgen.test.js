@@ -29,6 +29,18 @@ test('un giro brusco de 90° (cruce) sale con confianza alta; recto, nada', () =
   assert.deepEqual(findTurns(prepare(track([...seg([0, 0], [4, 0]), [4, 0]])), P), []);
 });
 
+test('la viñeta va en la esquina aunque la pista vaya con ruido: el texto y el dibujo del cruce dicen lo mismo (Manu 2026-12-21)', async () => {
+  const {tulipOf} = await import('../js/tulip.js');
+  // un punto cada 100 m con un vaivén de ~9 m (como un GPS o el ejemplo de Merzouga): 2 km al este, gira 60° a la derecha
+  const wob = (a, b) => seg(a, b, 0.1).map(([x, y], i) => i ? [x + 0.009 * Math.sin(i * 0.9), y + 0.009 * Math.sin(i * 0.9)] : [x, y]);
+  const T = prepare(track([...wob([0, 0], [2, 0]), ...wob([2, 0], [2 + 2 * Math.cos(-Math.PI / 3), 2 * Math.sin(-Math.PI / 3)]), [3, -1.732]]));
+  const [x] = findTurns(T, P);
+  assert.ok(Math.abs(x.km - 2) < 0.02, `en la esquina, no 100 m antes o después (km ${x.km})`);
+  assert.equal(x.side, 'R');
+  const d = tulipOf(T, x.km).t;
+  assert.ok(d > 30 && Math.sign(d) === Math.sign(x.angle), `el dibujo gira como el texto (${d}° frente a ${x.angle}°)`);
+});
+
 test('una curva suave y larga (la carretera) no es un cruce: confianza baja o nada; en zigzag suave, nada', () => {
   // arco de 90° con 400 m de radio (~630 m de curva)
   const arc = Array.from({length: 64}, (_, i) => { const a = i / 63 * Math.PI / 2; return [1 + 0.4 * Math.sin(a), 0.4 - 0.4 * Math.cos(a)]; });

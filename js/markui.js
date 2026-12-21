@@ -57,8 +57,9 @@ export const recNeedsGps = () => !!recording(S.layers);
 export function markItem() {
   const ly = recording(S.layers), L = lastPt();
   return html`<div class="drive-mark"><div class="btns">
-    <button data-act="markHere">📍 ${t('mark.here')}</button>
-    <button data-act="recToggle" class="${ly ? 'rec-on' : ''}" aria-pressed="${!!ly}">${ly ? html`<span id="drv-rec">${recLabel(ly)}</span>` : `⏺ ${t('rec.start')}`}</button></div>
+    <button data-act="markHere" aria-label="${t('mark.here')}">📍 <span class="lbl">${t('mark.here')}</span></button>
+    <button data-act="recToggle" class="${ly ? 'rec-on' : ''}" aria-pressed="${!!ly}">${ly ? html`<span id="drv-rec">${recLabel(ly)}</span>`
+      : html`⏺ <span class="lbl">${t('rec.start')}</span>`}</button></div>
     ${L ? html`<div class="mark-edit" aria-label="${t('mark.edit')}"><small>${t('mark.last', {name: L.p.name})}</small>
       <div class="btns">${MARK_ICONS.map(i => iconBtn(L, i))}</div>${ly === L.ly ? rbMarks(L) : ''}
       <div class="btns"><label class="btn sm" for="mk_photo">📷 ${L.p.photo ? t('mark.photo.again') : t('mark.photo')}</label>

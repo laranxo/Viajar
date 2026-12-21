@@ -66,14 +66,21 @@ export function findTurns(T, {angle, minGap}) {
   for (let i = 1; i < n - 1; i++) {
     const L = long[i];
     if (Math.abs(L) < angle || Math.abs(vt[i]) < 1) continue; // solo en un punto que gira (no en los rectos de al lado)
-    const abrupt = Math.min(1, Math.max(0, short[i] / L));
-    const conf = Math.min(0.85, 0.25 + 0.45 * abrupt * abrupt + (Math.abs(L) >= 75 ? 0.15 : 0));
-    out.push({km: T.cum[i], angle: Math.round(L), conf: +conf.toFixed(2), ...turnKind(L), rank: Math.abs(L) + Math.abs(short[i]) / 100});
+    out.push({i, L, rank: Math.abs(L) + Math.abs(short[i]) / 100});
   }
-  // el giro más fuerte de cada sitio (y, a igual giro, el más brusco: la esquina): una curva da muchos puntos seguidos
+  // el giro más fuerte de cada sitio: una curva da muchos puntos seguidos
   const kept = [];
-  for (const x of out.sort((a, b) => b.rank - a.rank)) if (!kept.some(k => Math.abs(k.km - x.km) < Math.max(minGap, LONG))) kept.push(x);
-  return kept.sort((a, b) => a.km - b.km).map(({rank: _r, ...x}) => x);
+  for (const x of out.sort((a, b) => b.rank - a.rank)) if (!kept.some(k => Math.abs(T.cum[k.i] - T.cum[x.i]) < Math.max(minGap, LONG))) kept.push(x);
+  // la viñeta va donde más gira el sitio (la esquina, no un punto de al lado con un poco más de giro por el ruido del GPS):
+  // así el dibujo del cruce (js/tulip.js), que mira unos metros a cada lado, enseña el mismo giro que el texto
+  return kept.map(({i, L}) => {
+    let j = i;
+    for (let k = i - 1; k >= 0 && line[k] === line[i] && T.cum[i] - T.cum[k] <= LONG; k--) if (short[k] * Math.sign(L) > short[j] * Math.sign(L)) j = k;
+    for (let k = i + 1; k < n && line[k] === line[i] && T.cum[k] - T.cum[i] <= LONG; k++) if (short[k] * Math.sign(L) > short[j] * Math.sign(L)) j = k;
+    const abrupt = Math.min(1, Math.max(0, short[j] / L));
+    const conf = Math.min(0.85, 0.25 + 0.45 * abrupt * abrupt + (Math.abs(L) >= 75 ? 0.15 : 0));
+    return {km: T.cum[j], angle: Math.round(L), conf: +conf.toFixed(2), ...turnKind(L)};
+  }).sort((a, b) => a.km - b.km);
 }
 
 /** Confianza de lo que sale de OpenStreetMap (rbosm.js): datos, pero el mapa puede no estar al día. */
