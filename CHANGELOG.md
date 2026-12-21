@@ -9,8 +9,8 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.297.0 · 2026-12-21
-- 🗺️ El viaje de ejemplo trae ahora una pista por las dunas de Merzouga con su roadbook a medio revisar: viñetas con peligro (! a !!!) y nota, y giros propuestos por el generador esperando ✓ Vale o ✕ Descartar. Ábrelo en Mapa › 📋 Roadbook y prueba a editarlo. (PR por llegar)
-- 📍 También puntos marcados por el camino y un paseo a pie grabado, colgado de un día del Diario. (PR por llegar)
+- 🗺️ El viaje de ejemplo trae ahora una pista por las dunas de Merzouga con su roadbook a medio revisar: viñetas con peligro (! a !!!) y nota, y giros propuestos por el generador esperando ✓ Vale o ✕ Descartar. Ábrelo en Mapa › 📋 Roadbook y prueba a editarlo. (PR 225)
+- 📍 También puntos marcados por el camino y un paseo a pie grabado, colgado de un día del Diario. (PR 225)
 
 ## 2.293.0 · 2026-12-21
 - 🎓 Viaje de ejemplo para aprender: «Ver un viaje de ejemplo» (en Ayuda › Tutoriales, Ajustes › Perfiles y al acabar el primer uso) abre un viaje inventado a Marruecos que va por el día 9. Trae ruta con noches, diario con gastos en euros y dírhams, repostajes, presupuesto, papeles que caducan, fronteras marcadas, mantenimiento con una avería, convoy con un segundo vehículo, gastos repartidos entre cuatro y avisos del grupo. (PR 219)
