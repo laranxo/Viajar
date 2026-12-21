@@ -5,7 +5,7 @@ import {html} from './html.js';
 import {t} from './i18n.js';
 import {S} from './model.js';
 import {on, commit, render} from './events.js';
-import {fmt, toast, download, slug, sure, toNum, APP_NAME} from './util.js';
+import {fmt, fmtDec, toast, download, slug, sure, toNum, APP_NAME} from './util.js';
 import {fuelPoints} from './geo.js';
 import {prepare} from './follow.js';
 import {trackRows} from './roadbook.js';
@@ -13,13 +13,21 @@ import {followed} from './roadbookui.js';
 import {newLayer} from './markui.js';
 import {toGpx, layerGpx} from './gpx.js';
 import {RB_ICONS, DANGER_MAX, RB_MAX, rbFrom, rbRowsOf, rbStale, setRow, addAfter, delRow, dupRow, resnap, history, remember, undo, redo,
-  dangerMark, capText, rbWaypoints, rbFile, readRbFile} from './rbedit.js';
+  dangerMark, capText, rbWaypoints, rbFile, readRbFile, rbMerge, pending, accept, acceptSure, discard} from './rbedit.js';
+import {RB_PROFILES, GAP_MIN, profileFor, suggest, confLevel} from './rbgen.js';
+import {driveGroup} from './drive.js';
 
 /** Id de la pista cuyas viñetas se están editando (null: solo se miran) y su deshacer/rehacer (de esta sesión). */
 let editing = null, hist = history(), histOf = null;
+/** Opciones del generador mientras su panel está abierto ({p: perfil, angle, minGap, maxGap, fuel}), o null. */
+let gen = null;
+/** Confianza desde la que «Aceptar las seguras» da por buena una propuesta (las que salen de datos: 1). */
+const SURE = 0.9;
 /** ¿Se están editando las viñetas de ly? (no si la pista cambió: antes hay que recolocarlas). */
 export const rbEditing = ly => !!ly?.rb && editing === ly.id && !rbStale(ly);
-const H = ly => { if (histOf !== ly.id) { hist = history(); histOf = ly.id; } return hist; };
+const H = ly => { if (histOf !== ly.id) fresh(ly); return hist; };
+/** Deshacer y rehacer vacíos para ly (al hacer su roadbook desde cero: lo de antes ya no vale). */
+const fresh = ly => { hist = history(); histOf = ly.id; };
 
 /**
  * GPX de una pista para «⬇ GPX»: con roadbook, sus viñetas como puntos (ya llevan los puntos de la pista que quedaron:
@@ -34,7 +42,8 @@ export const rbStaleNote = ly => rbStale(ly) ? html`<div class="warn rb-stale"><
 /** Botones del roadbook de la pista que sigues (hacerlo editable, editar, archivo, GPX, volver al automático) y abrir uno. */
 export function rbButtons(ly) {
   const i = ly ? S.layers.indexOf(ly) : -1;
-  return html`${ly && !ly.rb ? html`<button class="pri" data-act="rbMake">✏️ ${t('rb.make')}</button>` : ''}
+  return html`${ly && !rbStale(ly) ? html`<button class="${ly.rb ? '' : 'pri'}" data-act="rbGen" aria-expanded="${!!gen}">⚙️ ${t('rb.gen')}</button>` : ''}
+    ${ly && !ly.rb ? html`<button data-act="rbMake">✏️ ${t('rb.make')}</button>` : ''}
     ${ly?.rb && !rbEditing(ly) && !rbStale(ly) ? html`<button class="pri" data-act="rbEdit">✏️ ${t('rb.edit')}</button>` : ''}
     ${ly?.rb ? html`<button data-act="rbSave">⬇ ${t('rb.file')}</button><button data-act="layerGpx" data-i="${i}">⬇ ${t('rb.gpx')}</button>
       <button data-act="rbDrop">↺ ${t('rb.drop')}</button>` : ''}
@@ -50,17 +59,37 @@ const edRow = (r, i) => html`<li class="rb-ed" data-id="${r.id}"><div class="rb-
     <select data-ch="rbDanger" data-id="${r.id}" aria-label="${t('rb.danger')}">${Array.from({length: DANGER_MAX + 1}, (_, n) =>
       html`<option value="${n}"${n === (r.danger || 0) ? ' selected' : ''}>${n ? dangerMark(n) : t('rb.danger0')}</option>`)}</select></div>
   <input data-ch="rbNote" data-id="${r.id}" value="${r.note}" maxlength="${RB_MAX.note}" placeholder="${t('rb.note')}" aria-label="${t('rb.note')}">
+  ${r.auto ? html`<span class="btns rb-rev"><span class="rb-conf c-${confLevel(r.auto.c)}">${t(`rb.conf.${confLevel(r.auto.c)}`)} · ${Math.round(r.auto.c * 100)} %</span>
+    <button class="sm pri" data-act="rbOk" data-id="${r.id}">✓ ${t('rb.ok')}</button><button class="sm" data-act="rbNo" data-id="${r.id}">✕ ${t('rb.no')}</button></span>` : ''}
   <span class="btns"><button class="sm" data-act="rbAdd" data-id="${r.id}">＋ ${t('rb.add')}</button><button class="sm" data-act="rbDup" data-id="${r.id}">⧉ ${t('rb.dup')}</button>
     <button class="sm" data-act="rbDel" data-id="${r.id}" data-n="${i + 1}" aria-label="${t('rb.del', {n: i + 1})}">🗑</button></span></li>`;
 
 /** El editor de las viñetas de ly (T: su pista preparada): deshacer, rehacer y listo arriba; cada viñeta debajo. */
 export function rbEditor(ly, T) {
-  const h = H(ly), rows = rbRowsOf(ly.rb, T);
-  return html`<div class="row actbar rb-ed-bar"><button class="sm" data-act="rbUndo" ${h.past.length ? '' : 'disabled'}>↶ ${t('rb.undo')}</button>
+  const h = H(ly), rows = rbRowsOf(ly.rb, T), n = pending(ly.rb);
+  const pend = n ? html`<div class="row actbar rb-pend"><span>${t('rb.pending', {n})}</span><button class="sm pri" data-act="rbOkSure">✓ ${t('rb.okSure')}</button></div>` : '';
+  return html`${pend}<div class="row actbar rb-ed-bar"><button class="sm" data-act="rbUndo" ${h.past.length ? '' : 'disabled'}>↶ ${t('rb.undo')}</button>
     <button class="sm" data-act="rbRedo" ${h.future.length ? '' : 'disabled'}>↷ ${t('rb.redo')}</button>${rows.length ? '' : html`<button class="sm" data-act="rbAdd">＋ ${t('rb.add')}</button>`}
     <button class="sm pri" data-act="rbDone">✓ ${t('rb.done')}</button></div>
     <ol class="rb-edit">${rows.map(edRow)}</ol>`;
 }
+
+/** Panel del generador: perfil, ángulo mínimo, distancias mínima y máxima entre viñetas y gasolineras; luego «Generar». */
+export function rbGenPanel(ly) {
+  if (!gen || !ly || rbStale(ly)) return '';
+  const v = k => gen[k] == null ? '' : fmtDec(gen[k]);
+  const numIn = (k, unit) => html`<label>${t(`rb.gen.${k}`)} (${unit}) <input class="num" inputmode="decimal" data-ch="rbGenV" data-k="${k}" value="${v(k)}"></label>`; // i18n: no
+  return html`<div class="card rb-gen"><h3>⚙️ ${t('rb.gen')}</h3>
+    <label>${t('rb.gen.profile')} <select data-ch="rbGenP">${Object.keys(RB_PROFILES).map(p =>
+      html`<option value="${p}"${p === gen.p ? ' selected' : ''}>${t(`rb.gen.p.${p}`)}</option>`)}</select></label>
+    <div class="rb-gen-f">${numIn('angle', '°')}${numIn('minGap', 'km')}${numIn('maxGap', 'km')}
+    <label><input type="checkbox" data-ch="rbGenV" data-k="fuel" ${gen.fuel ? 'checked' : ''}> ⛽ ${t('rb.gen.fuel')}</label></div>
+    <p class="small muted">${t('rb.gen.note')}</p>
+    <div class="row"><button class="pri" data-act="rbGenGo">⚙️ ${t('rb.gen.go')}</button><button data-act="rbGen">${t('u.cancel')}</button></div></div>`;
+}
+/** Texto de una viñeta propuesta: el nombre del punto o de la pista, o el giro y su lado, o «Sigue». */
+const genText = (x, ly) => x.kind === 'start' || x.kind === 'end' ? ly.name : x.kind === 'pt' || x.kind === 'fuel' ? x.name || t('u.unnamed') : t(`rb.g.${x.kind}${x.side || ''}`);
+const genWith = p => ({p, ...RB_PROFILES[p]});
 
 /** Cambia el roadbook de la pista que sigues con fn(rb, T, el) y lo guarda, apuntándolo para deshacer. */
 function change(el, fn) {
@@ -82,15 +111,35 @@ on('click', 'rbDel', el => change(el, rb => sure(t('rb.n', {n: el.dataset.n})) ?
 on('click', 'rbUndo', () => { const ly = followed(), rb = ly && undo(H(ly), ly.rb); if (rb) { ly.rb = rb; return commit(); } });
 on('click', 'rbRedo', () => { const ly = followed(), rb = ly && redo(H(ly), ly.rb); if (rb) { ly.rb = rb; return commit(); } });
 on('click', 'rbDone', () => { editing = null; render(); });
+on('click', 'rbOk', el => change(el, rb => accept(rb, el.dataset.id)));
+on('click', 'rbNo', el => change(el, rb => discard(rb, el.dataset.id))); // descartar una propuesta (se deshace con ↶)
+on('click', 'rbOkSure', el => change(el, rb => acceptSure(rb, SURE)));
+on('click', 'rbGen', () => { gen = gen ? null : genWith(profileFor(driveGroup(S.vehicle?.type))); render(); });
+on('change', 'rbGenP', el => { if (RB_PROFILES[el.value]) gen = genWith(el.value); render(); });
+on('change', 'rbGenV', el => {
+  const k = el.dataset.k; if (!gen || !(k in RB_PROFILES.rally)) return;
+  if (k === 'fuel') gen.fuel = el.checked;
+  else { const v = toNum(el.value); gen[k] = Number.isFinite(v) && v > 0 ? Math.min(k === 'angle' ? 179 : 1000, Math.max(GAP_MIN[k] || 1, v)) : k === 'maxGap' ? null : RB_PROFILES[gen.p][k]; }
+  render();
+});
+on('click', 'rbGenGo', () => {
+  const ly = followed(); if (!ly || !gen || rbStale(ly)) return;
+  const T = prepare(ly, fuelPoints()), rows = suggest(T, gen).map(x => ({km: x.km, icon: x.icon, text: genText(x, ly), auto: {k: x.kind, c: x.conf}}));
+  if (ly.rb) remember(H(ly), ly.rb); else fresh(ly);
+  ly.rb = rbMerge(ly.rb, ly, T, rows, gen.minGap / 2);
+  editing = ly.id; gen = null;
+  toast(t('rb.gen.done', {n: pending(ly.rb)}));
+  return commit();
+});
 on('click', 'rbEdit', () => { editing = followed()?.id ?? null; render(); });
 on('click', 'rbMake', () => {
   const ly = followed(); if (!ly || ly.rb) return;
   const T = prepare(ly, fuelPoints());
-  ly.rb = rbFrom(ly, T, trackRows(T)); editing = ly.id; H(ly);
+  ly.rb = rbFrom(ly, T, trackRows(T)); editing = ly.id; fresh(ly);
   return commit();
 });
 on('click', 'rbFix', () => { const ly = followed(); if (!ly?.rb) return; remember(H(ly), ly.rb); ly.rb = resnap(ly.rb, prepare(ly), ly.lines); toast(t('rb.fixed')); return commit(); });
-on('click', 'rbDrop', () => { const ly = followed(); if (!ly?.rb || !sure(t('rb.mine', {name: ly.name}))) return; delete ly.rb; editing = null; return commit(); });
+on('click', 'rbDrop', () => { const ly = followed(); if (!ly?.rb || !sure(t('rb.mine', {name: ly.name}))) return; delete ly.rb; editing = null; fresh(ly); return commit(); });
 on('click', 'rbSave', () => { const ly = followed(); if (ly?.rb) download(`${slug(ly.name) || 'roadbook'}.roadbook.json`, rbFile(ly, APP_NAME), 'application/json'); });
 on('change', 'rbOpen', async el => {
   const f = el.files[0]; if (!f) return;

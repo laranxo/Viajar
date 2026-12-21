@@ -9,8 +9,12 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.293.0 · 2026-12-21
-- 🎓 Viaje de ejemplo para aprender: «Ver un viaje de ejemplo» (en Ayuda › Tutoriales, Ajustes › Perfiles y al acabar el primer uso) abre un viaje inventado a Marruecos que va por el día 9. Trae ruta con noches, diario con gastos en euros y dírhams, repostajes, presupuesto, papeles que caducan, fronteras marcadas, mantenimiento con una avería, convoy con un segundo vehículo, gastos repartidos entre cuatro y avisos del grupo. (PR por llegar)
-- 🔒 Va en un perfil aparte: tus datos no se tocan. Arriba, «Volver a mi perfil» te devuelve a ellos y «Empezar de nuevo» deja el ejemplo como al principio. (PR por llegar)
+- 🎓 Viaje de ejemplo para aprender: «Ver un viaje de ejemplo» (en Ayuda › Tutoriales, Ajustes › Perfiles y al acabar el primer uso) abre un viaje inventado a Marruecos que va por el día 9. Trae ruta con noches, diario con gastos en euros y dírhams, repostajes, presupuesto, papeles que caducan, fronteras marcadas, mantenimiento con una avería, convoy con un segundo vehículo, gastos repartidos entre cuatro y avisos del grupo. (PR 219)
+- 🔒 Va en un perfil aparte: tus datos no se tocan. Arriba, «Volver a mi perfil» te devuelve a ellos y «Empezar de nuevo» deja el ejemplo como al principio. (PR 219)
+
+## 2.288.0 · 2026-12-21
+- ⚙️ Generar viñetas: en Mapa › 📋 Roadbook, la app propone las viñetas de la pista que sigues según un perfil (Rally, Aventura, Overland, Carretera o Senderismo; de serie, el de tu vehículo): salida, llegada, puntos, gasolineras, giros y «Sigue» cuando pasan muchos km sin nada. Funciona sin conexión. (PR 216)
+- 🔎 Cada propuesta dice su confianza (Seguro, Probable o Dudoso): un giro brusco suele ser un cruce y uno suave, una curva de la carretera. Revísalas con ✓ Vale o ✕ Descartar, o «Aceptar las seguras»; generar otra vez no toca lo ya revisado. (PR 216)
 
 ## 2.287.0 · 2026-12-21
 - 🇩🇪 Seis países nuevos: Alemania, Bélgica, Países Bajos, Luxemburgo, Dinamarca e Irlanda, con gasóleo, cambio, visado, peajes y zonas ambientales (pegatina verde alemana, registro en Bruselas, Amberes y Gante), seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 215)

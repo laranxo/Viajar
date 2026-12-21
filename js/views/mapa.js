@@ -37,7 +37,7 @@ import {loadMapLibs} from '../maplibs.js';
 import {driving, stopDrive, startGps, fix} from '../drive.js';
 import {driveView, driveEmpty, driveTop, driveMap, paintGps, fresh, heading, followed} from '../driveui.js';
 import {rbRows, rbTable, RB_FUEL_KM} from '../roadbookui.js';
-import {rbEditing, rbEditor, rbButtons, rbStaleNote} from '../rbeditui.js';
+import {rbEditing, rbEditor, rbButtons, rbStaleNote, rbGenPanel} from '../rbeditui.js';
 import {prepare} from '../follow.js';
 import {groupCard, gaLink, gaAtSite, gaPopup, mapAlerts} from '../groupui.js';
 import {tripContext, refreshAhead} from './enruta.js';
@@ -76,7 +76,7 @@ function rbView() {
   const from = ly?.rb ? t('rb.from.mine', {name: ly.name, n: ly.rb.rows.length}) : ly ? t('rb.from.track', {name: ly.name}) : t('rb.from.route', {km: RB_FUEL_KM});
   return html`<h1>${t('map.title')}</h1>${modes()}
   <h2>📋 ${t('rb.title')} ${hq('mapa.roadbook')}</h2>
-  <p class="small muted">${from}</p>${rbStaleNote(ly)}
+  <p class="small muted">${from}</p>${rbStaleNote(ly)}${rbGenPanel(ly)}
   ${rbEditing(ly) ? rbEditor(ly, T) : rows.length ? html`<div class="card">${rbTable(rows)}</div>` : html`<p class="muted">${t('map.tab.noRoute')}</p>`}
   ${actionBar('', html`${rows.length && !rbEditing(ly) ? html`<button data-act="rbPrint">🖨 ${t('rb.print')}</button>` : ''}${rbButtons(ly)}`)}`;
 }

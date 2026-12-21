@@ -73,6 +73,7 @@ aquí** en su grupo.
 | `js/roadbookui.js` | Roadbook en pantalla: las siguientes casillas en Navegar y la lista entera en Mapa › 📋 Roadbook (para imprimir). |
 | `js/rbedit.js` | Roadbook editable: tus viñetas (km, posición, icono, texto, peligro y nota) guardadas aparte de la pista, recolocar si la pista cambia, deshacer, archivo propio y GPX. Sin DOM. |
 | `js/rbeditui.js` | Editor del roadbook en Mapa › 📋 Roadbook: hacer editable, cambiar, añadir, duplicar y borrar viñetas, deshacer y abrir o guardar el archivo. |
+| `js/rbgen.js` | Generador de roadbooks: propone viñetas desde la forma de la pista (giros bruscos frente a curvas, puntos, gasolineras, «Sigue») por perfil, cada una con su confianza. Sin DOM. |
 | `js/exif.js` | Fotos del diario: hora y GPS de la foto (JPEG) y, sin GPS, su lugar por la hora en lo grabado. Sin DOM. |
 | `js/follow.js` | Seguir una pista GPX en Mapa › Navegar: dónde caes en ella, km que quedan, fuera de pista, al revés y puntos cercanos (sin conexión). Simplifica las pistas al importarlas. |
 
