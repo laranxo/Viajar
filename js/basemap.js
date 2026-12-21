@@ -215,8 +215,9 @@ class RedirectedSource {
         resolved.set(this.url, src);
       }
       try { return await (await src).getBytes(offset, length, signal, etag); } catch (e) {
-        // Leaflet cancela las teselas que ya no se ven: eso no es un fallo de la dirección firmada.
-        if (signal?.aborted) throw e;
+        // Leaflet cancela las teselas que ya no se ven: eso no es un fallo de la dirección firmada. Safari lo da como
+        // «TypeError: Load failed» y la capa de relieve de pmtiles solo calla los AbortError: se pasa como tal.
+        if (signal?.aborted) throw e?.name === 'AbortError' ? e : new DOMException(e?.message || 'aborted', 'AbortError'); // i18n: no
         if (resolved.get(this.url) === src) resolved.delete(this.url);
         if (retry) throw e;
       }

@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.279.1 · 2026-12-21
+- Por dentro: en Safari, las teselas de relieve que se dejan de ver al cambiar de pantalla ya no dejan errores sin capturar; y una prueba vigila que la app, al actualizarse, baje solo lo que cambia. (PR 209)
+
 ## 2.279.0 · 2026-12-21
 - 🏍️ En moto (y en coche), «Evitar» tiene «buscar curvas»: la app compara hasta 3 rutas por tramo y se queda con la más revirada, y dice los metros de curva por km. (PR 196)
 - 🧤 El equipo obligatorio por país incluye el de moto: en Francia, guantes homologados para piloto y pasajero. (PR 196)
