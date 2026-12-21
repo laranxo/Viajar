@@ -128,5 +128,5 @@ const OFFICIAL = {
   CA: ['Environment Canada', 'https://weather.gc.ca/'], MX: ['SMN (Conagua)', 'https://smn.conagua.gob.mx/'] // i18n: no (nombres propios)
 };
 /** [nombre, url] de los avisos oficiales de un país: su servicio, Meteoalarm en Europa o el centro de la OMM en el resto. */
-export const officialWarnings = (cc, region) => OFFICIAL[cc] || (['europa', 'ue', 'resto_europa', 'balcanes'].includes(region)
+export const officialWarnings = (cc, region) => OFFICIAL[cc] || (['europa', 'ue', 'resto_europa', 'este', 'balcanes'].includes(region)
   ? ['Meteoalarm', 'https://www.meteoalarm.org/'] : [t('wx.wmo'), 'https://severeweather.wmo.int/']); // i18n: no (nombre propio)

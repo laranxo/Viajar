@@ -4,6 +4,11 @@
 name: Mapa ligero
 on:
   workflow_dispatch:
+    inputs:
+      zones:
+        description: 'Zonas que rehacer, separadas por espacios (vacío: todas)'
+        required: false
+        default: ''
   push:
     paths: ['tools/mapa_ligero_osm.py', '.github/workflows/mapa-ligero.yml']
 permissions:
@@ -16,8 +21,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Descargar de Overpass
-        run: python3 tools/mapa_ligero_osm.py data/offline
+        run: python3 tools/mapa_ligero_osm.py data/offline $ZONES
+        env:
+          ZONES: ${{ inputs.zones }}
       - name: Subir el resultado a la rama
+        # también si alguna zona falló: se suben las que salieron
+        if: ${{ !cancelled() }}
         run: |
           git add data/offline
           git diff --cached --quiet && { echo "Sin cambios"; exit 0; }

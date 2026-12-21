@@ -49,6 +49,10 @@ export const SPEED = {
   LV: {src: YE('latvia', '2024-09-18'), car: [50, '90/80', '—'], moto: [50, '90/80', '—'], trailer: [50, 80, '—'], heavy: [50, 80, '—']},
   // Estonia: 110 en verano en las vías de doble calzada
   EE: {src: YE('estonia', '2024-09-18'), car: [50, 90, '90/110'], moto: [50, 90, '90/110'], trailer: [50, 90, 90], heavy: [50, 90, 90]},
+  RO: {src: YE('romania', '2024-09-18'), car: [50, '100/90', 130], moto: [50, '100/90', 130], trailer: [50, '90/80', 120], heavy: [50, '90/80', 110]},
+  CY: {src: YE('cyprus', '2024-09-18'), car: [50, 80, 100], moto: [50, 80, 100], trailer: [50, 80, 100], heavy: [50, 64, 80]},
+  // Malta: las furgonetas de hasta 3,5 t tienen los límites de los pesados (40/60/60), que la app no separa
+  MT: {src: YE('malta', '2024-09-18'), car: [50, 80, 80], moto: [50, 80, 80], trailer: [40, 60, 60], heavy: [40, 60, 60]},
   // GOV.UK: carretera de un carril por sentido / de dos (60/70 mph); camiones de más de 7,5 t en Inglaterra y Gales
   GB: {src: {name: 'GOV.UK, Speed limits', url: 'https://www.gov.uk/speed-limits', date: '2026-12-18'}, unit: 'mph', sure: true, // i18n: no
     car: [30, '60/70', 70], moto: [30, '60/70', 70], trailer: [30, '50/60', 60], heavy: [30, '50/60', 70], heavy7: [30, '50/60', 60], motorhome: [30, '50/60', 70]}

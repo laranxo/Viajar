@@ -55,7 +55,7 @@ export function icelandKmFee(V, days) {
  */
 const vignetteMaxKg = (c, V) => val(`${c}.carreteras.vineta_max_kg`) ?? (V.type === 'camion' ? val(`${c}.carreteras.vineta_max_kg_camion`) ?? null : null);
 
-/** El pase más barato de un tipo (kind: '', 'moto_', 'pesado_' o 'remolque_') para d días: {local, cur}, o null si no hay. */
+/** El pase más barato de un tipo (kind: '', 'moto_', 'pesado_', 'remolque_' o 'pesado_remolque_') para d días: {local, cur}, o null. */
 function cheapestPass(c, kind, d) {
   const passes = VIGNETTE_PASSES.map(([p, n]) => [datum(`${c}.carreteras.vineta_${kind}${p}`), n]).filter(([x]) => x && val(x.id) != null);
   if (!passes.length) return null;
@@ -65,20 +65,25 @@ function cheapestPass(c, kind, d) {
 /**
  * Viñeta de un país para los días de estancia (al menos uno si solo pasas), en euros: la combinación más barata de
  * un mismo pase (días, semanas, meses o años). null si el país no tiene viñeta o el vehículo no la necesita (bici).
+ * Con remolque, más su viñeta si el país la cobra aparte (vineta_remolque_…, como Moldavia).
  * Por encima del peso máximo de la viñeta (vignetteMaxKg; sin MMA apuntada, si es un camión) cuenta la tasa de pesados
- * por tiempo si la hay (vineta_pesado_…, con un mínimo por pago vineta_pesado_min): {eur, heavy: 'time'}, más el
- * remolque si lo lleva y el país lo cobra aparte (vineta_remolque_…, la U húngara); si se paga por km, {eur: null, heavy: true}.
+ * por tiempo si la hay (vineta_pesado_…, con un mínimo por pago vineta_pesado_min, más el remolque si lo cobra aparte,
+ * vineta_pesado_remolque_…, la U húngara): {eur, heavy: 'time'}. Si el país tiene viñeta de pesados sin precio conocido
+ * (vineta_pesado_sin_precio), la de coche con {heavy: 'doubt'}; si se paga por km, {eur: null, heavy: true}.
  */
 export function vignette(c, days, V) {
   if (!hasEngine(V)) return null;
   const max = vignetteMaxKg(c, V), moto = V.type === 'moto';
-  const big = !moto && max != null && (+V.mma ? +V.mma > max : isTruck(V));
-  const d = Math.max(1, +days || 0), p = cheapestPass(c, moto ? 'moto_' : big ? 'pesado_' : '', d);
+  let big = !moto && max != null && (+V.mma ? +V.mma > max : isTruck(V));
+  const d = Math.max(1, +days || 0), tow = !moto && +V.trailer > 0;
+  const unknown = big && !cheapestPass(c, 'pesado_', d) && val(`${c}.carreteras.vineta_pesado_sin_precio`) === true;
+  if (unknown) big = false;
+  const p = cheapestPass(c, moto ? 'moto_' : big ? 'pesado_' : '', d);
   if (!p) return big ? {eur: null, heavy: true} : null;
-  if (!big) return {eur: toEur(p.local, p.cur, c)};
-  const trailer = +V.trailer > 0 ? cheapestPass(c, 'remolque_', d) : null;
-  const local = Math.max(val(`${c}.carreteras.vineta_pesado_min`) || 0, p.local) + (trailer?.local || 0);
-  return {eur: toEur(local, p.cur, c), heavy: 'time'};
+  const trailer = tow ? cheapestPass(c, big ? 'pesado_remolque_' : 'remolque_', d) : null;
+  const local = Math.max(big ? val(`${c}.carreteras.vineta_pesado_min`) || 0 : 0, p.local) + (trailer?.local || 0);
+  const eur = toEur(local, p.cur, c);
+  return big ? {eur, heavy: 'time'} : unknown ? {eur, heavy: 'doubt'} : {eur};
 }
 
 /**
@@ -93,7 +98,7 @@ export function ruleWarnings(V, seq, hasFerry) {
     if (zbe && zbe.status !== 'pendiente') w.push(['warn', `${cname(c)}: ${zbe.value}. ${zbe.notes} (${zbe.source_name}).`]);
     const vg = vignette(c, 1, V);
     const v = {c: cname(c), kg: fmt(vignetteMaxKg(c, V))};
-    if (vg?.heavy) w.push(['warn', vg.heavy === 'time' ? t('rule.heavyCharge', v) : t('rule.noVignette', v)]);
+    if (vg?.heavy) w.push(['warn', vg.heavy === 'time' ? t('rule.heavyCharge', v) : vg.heavy === 'doubt' ? t('rule.heavyDoubt', v) : t('rule.noVignette', v)]);
     const s = datum(`${c}.combustible.azufre`);
     if (s && V.fuel === 'gasoleo' && +V.year >= MODERN_DIESEL_YEAR)
       w.push(['warn', t('rule.sulphur', {c: cname(c), v: s.value, year: V.year, notes: s.notes, src: s.source_name})]);
