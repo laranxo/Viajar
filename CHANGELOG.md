@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.300.0 · 2026-12-21
+- 🏔️ Cinco países nuevos de la ruta de la seda: Kazajistán, Uzbekistán, Kirguistán, Tayikistán y Turkmenistán. Gasóleo, cambio, visado, aduana, seguro de cada país, tasas de entrada de Turkmenistán, seguridad, clima, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 000)
+- 🗺️ Ruta base nueva: Asia central en unas siete semanas desde Almaty, con el lago Issyk-Kul, Song-Kul, Taskent, Samarcanda, Bujará y Jiva. (PR 000)
+- 🚁 Los drones no entran en Uzbekistán; Turkmenistán solo con visado de tránsito de 5 días o con agencia. (PR 000)
+
 ## 2.299.0 · 2026-12-21
 - 🇬🇪 Tres países nuevos de la ruta de la seda: Georgia, Armenia y Azerbaiyán, en una región nueva, Cáucaso y Asia central. Gasóleo, cambio, visado, aduana, seguro obligatorio georgiano y armenio, impuesto ecológico armenio, seguridad, clima, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 228)
 - 🚧 Azerbaiyán tiene cerradas sus fronteras terrestres: la app lo avisa y ninguna ruta base entra. (PR 228)

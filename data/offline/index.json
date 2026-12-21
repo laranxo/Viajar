@@ -686,6 +686,76 @@
   "towns": 7
  },
  {
+  "zone": "KZ",
+  "name": "Kazajistán",
+  "bbox": [
+   46.61,
+   40.61,
+   87.32,
+   55.39
+  ],
+  "file": "data/offline/KZ.json",
+  "bytes": 110315,
+  "roads": 586,
+  "towns": 96
+ },
+ {
+  "zone": "UZ",
+  "name": "Uzbekistán",
+  "bbox": [
+   55.98,
+   37.17,
+   73.14,
+   45.56
+  ],
+  "file": "data/offline/UZ.json",
+  "bytes": 23286,
+  "roads": 176,
+  "towns": 29
+ },
+ {
+  "zone": "KG",
+  "name": "Kirguistán",
+  "bbox": [
+   69.23,
+   39.21,
+   80.25,
+   43.24
+  ],
+  "file": "data/offline/KG.json",
+  "bytes": 13298,
+  "roads": 57,
+  "towns": 14
+ },
+ {
+  "zone": "TJ",
+  "name": "Tayikistán",
+  "bbox": [
+   67.35,
+   36.68,
+   75.12,
+   41.04
+  ],
+  "file": "data/offline/TJ.json",
+  "bytes": 12635,
+  "roads": 63,
+  "towns": 9
+ },
+ {
+  "zone": "TM",
+  "name": "Turkmenistán",
+  "bbox": [
+   52.49,
+   35.17,
+   66.63,
+   42.78
+  ],
+  "file": "data/offline/TM.json",
+  "bytes": 18488,
+  "roads": 88,
+  "towns": 12
+ },
+ {
   "zone": "AM",
   "name": "Armenia",
   "bbox": [
