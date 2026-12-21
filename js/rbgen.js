@@ -25,6 +25,8 @@ export const profileFor = group => BY_GROUP[group] || 'touring';
 
 /** Ventanas para medir un giro (km a cada lado): corta (lo brusco, un cruce) y larga (el giro entero). */
 const SHORT = 0.03, LONG = 0.15;
+/** Hasta dónde puede moverse una viñeta de giro hacia su esquina (km): lo de antes a menos de esto es el mismo giro. */
+export const TURN_NEAR = LONG;
 /** Diferencia con signo entre dos rumbos (−180 a 180; positivo: a la derecha). */
 export const turn = (a, b) => ((b - a + 540) % 360) - 180;
 
@@ -71,16 +73,25 @@ export function findTurns(T, {angle, minGap}) {
   // el giro más fuerte de cada sitio: una curva da muchos puntos seguidos
   const kept = [];
   for (const x of out.sort((a, b) => b.rank - a.rank)) if (!kept.some(k => Math.abs(T.cum[k.i] - T.cum[x.i]) < Math.max(minGap, LONG))) kept.push(x);
-  // la viñeta va donde más gira el sitio (la esquina, no un punto de al lado con un poco más de giro por el ruido del GPS):
-  // así el dibujo del cruce (js/tulip.js), que mira unos metros a cada lado, enseña el mismo giro que el texto
-  return kept.map(({i, L}) => {
+  // la viñeta va en el punto que más gira del sitio, hacia el mismo lado (la esquina, no un punto de al lado con un poco
+  // más de giro por el ruido del GPS; en una pista limpia, el propio vértice): así el dibujo del cruce (js/tulip.js), que
+  // mira unos metros a cada lado, enseña el mismo giro que el texto. Si al moverse dos quedan juntas, queda la mayor.
+  // sin pasar de medio camino a otro giro (cada uno, a su esquina)
+  const at = kept.map(x => T.cum[x.i]).sort((a, b) => a - b);
+  const moved = kept.map(({i, L, rank}) => {
     let j = i;
-    for (let k = i - 1; k >= 0 && line[k] === line[i] && T.cum[i] - T.cum[k] <= LONG; k--) if (short[k] * Math.sign(L) > short[j] * Math.sign(L)) j = k;
-    for (let k = i + 1; k < n && line[k] === line[i] && T.cum[k] - T.cum[i] <= LONG; k++) if (short[k] * Math.sign(L) > short[j] * Math.sign(L)) j = k;
+    const p = at.indexOf(T.cum[i]), lo = Math.max(T.cum[i] - LONG, p > 0 ? (at[p - 1] + T.cum[i]) / 2 : -Infinity);
+    const hi = Math.min(T.cum[i] + LONG, p < at.length - 1 ? (at[p + 1] + T.cum[i]) / 2 : Infinity);
+    const better = k => line[k] === line[i] && Math.sign(vt[k]) === Math.sign(L) && Math.abs(vt[k]) > Math.abs(vt[j]) + 0.5;
+    for (let k = i - 1; k > 0 && T.cum[k] > lo; k--) if (better(k)) j = k;
+    for (let k = i + 1; k < n - 1 && T.cum[k] < hi; k++) if (better(k)) j = k;
     const abrupt = Math.min(1, Math.max(0, short[j] / L));
     const conf = Math.min(0.85, 0.25 + 0.45 * abrupt * abrupt + (Math.abs(L) >= 75 ? 0.15 : 0));
-    return {km: T.cum[j], angle: Math.round(L), conf: +conf.toFixed(2), ...turnKind(L)};
-  }).sort((a, b) => a.km - b.km);
+    return {km: T.cum[j], angle: Math.round(L), conf: +conf.toFixed(2), ...turnKind(L), rank};
+  });
+  const done = [];
+  for (const x of moved.sort((a, b) => b.rank - a.rank)) if (!done.some(k => Math.abs(k.km - x.km) < minGap)) done.push(x);
+  return done.sort((a, b) => a.km - b.km).map(({rank: _r, ...x}) => x);
 }
 
 /** Confianza de lo que sale de OpenStreetMap (rbosm.js): datos, pero el mapa puede no estar al día. */
