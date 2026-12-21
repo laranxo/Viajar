@@ -55,12 +55,12 @@ export async function compress(file, {max = MAX_PX, quality = QUALITY, exif = fa
 }
 /** Foto del diario: DAY_PX, DAY_QUALITY y con su Exif. */
 export const compressDay = file => compress(file, {max: DAY_PX, quality: DAY_QUALITY, exif: true});
-/** Lo que se guarda: tipo y bytes; un archivo (File, el original de una foto) lleva también su nombre. */
-const binary = async b => ({type: b.type || 'image/jpeg', buf: await b.arrayBuffer(), ...b.name && {name: String(b.name)}});
+/** Lo que se guarda: tipo y bytes; con named (el original de una foto del día), también el nombre del archivo. */
+const binary = async (b, named) => ({type: b.type || 'image/jpeg', buf: await b.arrayBuffer(), ...named && b.name && {name: String(b.name)}});
 /** Guarda una foto (Blob o data URL) con el formato que admite el almacén. */
 export async function putPhoto(id, photo) {
   if (!(await store.native())) return store.set(key(id), isBlob(photo) ? await blobToDataUrl(photo) : photo);
-  return store.set(key(id), await binary(isBlob(photo) ? photo : dataUrlToBlob(photo)));
+  return store.set(key(id), await binary(isBlob(photo) ? photo : dataUrlToBlob(photo), id.endsWith(ORIG)));
 }
 /** Foto como Blob, o null. Una antigua en base64 se reescribe en binario (si falla, se devuelve igual). */
 export async function getPhoto(id) {

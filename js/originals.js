@@ -105,7 +105,8 @@ export async function moveToFolder() {
     const id = k.slice(photoKey('').length), b = await getPhoto(id).catch(() => null);
     if (!b) continue;
     try {
-      await writeTo(dir, b.name ? b : new File([b], origName('', id.replace(ORIG, '') + extOf(b.type)), {type: b.type})); // sin nombre (copia restaurada): el id
+      // sin nombre (copia restaurada): el id de la foto; el nombre se vuelve a limpiar, como el de keepOriginal
+      await writeTo(dir, new File([b], origName('', b.name || id.replace(ORIG, '') + extOf(b.type)), {type: b.type}));
       await delPhoto(id); done++;
     } catch { failed++; }
   }
