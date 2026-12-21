@@ -37,7 +37,7 @@ export const VTYPES = {
   bici: T('bici', '🚲', false, {length: 1.9, width: 0.7, height: 1.2, mma: 130, cons: 0, tanks: [], reserve: 0, speed: 15, occupants: 1, water: 4, nights: N(50, 30, 20)}, ['pernocta', 'agua', 'comida', 'hotel'], 'bike', 'bike'),
   // a pie con mochila: mma = persona + mochila; speed = media del día con paradas (los km al día salen de ella); en Navegar, como la bici
   pie: T('pie', '🥾', false, {length: 0.5, width: 0.6, height: 1.8, mma: 90, cons: 0, tanks: [], reserve: 0, speed: 4, occupants: 1, water: 3,
-    nights: N(40, 30, 30)}, ['pernocta', 'agua', 'refugio', 'comida'], 'foot', 'bike')
+    nights: N(40, 30, 30)}, ['pernocta', 'agua', 'refugio', 'comida'], 'foot', 'foot')
 };
 /** Terrenos que un vehículo sin tracción 4x4 no debería pisar. */
 export const AWD_TERRAINS = ['pista', 'arena', 'barro'];

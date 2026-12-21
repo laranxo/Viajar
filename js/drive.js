@@ -8,8 +8,8 @@
 import {VTYPES} from './vehicles.js';
 
 /** Todos los datos del modo conducción, en el orden en que se ofrecen los que no salen de serie. */
-export const DRIVE_IDS = ['next', 'mark', 'track', 'trip', 'light', 'fuel', 'border', 'climb', 'gauge', 'wind', 'speed', 'limits', 'alerts', 'group', 'sos',
-  'compass', 'roadbook', 'sleep', 'water', 'time', 'share'];
+export const DRIVE_IDS = ['next', 'mark', 'track', 'trip', 'light', 'back', 'fuel', 'border', 'climb', 'curves', 'gauge', 'wind', 'speed', 'limits',
+  'alerts', 'group', 'sos', 'compass', 'roadbook', 'sleep', 'water', 'time', 'share'];
 
 /**
  * Grupo de un tipo de vehículo (su campo group en js/vehicles.js; el camión si no se conoce): los datos de serie cambian
@@ -22,17 +22,23 @@ const START = ['next', 'mark', 'track'], END = ['alerts', 'group', 'sos'];
  * gasolinera) y el parcial.
  * Autocaravana: dormir y agua. Coche: lo mínimo. 4x4: parcial y agua. Moto: pocos y grandes (depósito pequeño y luz).
  * Bici: subidas, agua y dormir; sin combustible ni límites. El viento según tu rumbo, donde más pesa (todos menos coche y 4x4).
+ * Moto: además, las curvas por delante. A pie: la hora para volver con luz, el desnivel, el agua y el rumbo; el tiempo cuenta
+ * más que los km.
  */
 export const DRIVE_PRESETS = {
   truck: [...START, 'trip', 'gauge', 'climb', 'limits', 'fuel', 'border', 'wind', 'light', 'sleep', 'speed', ...END], // parcial: muchos son 4x4
   home: [...START, 'light', 'fuel', 'sleep', 'water', 'wind', 'gauge', 'climb', 'border', 'limits', ...END],
   car: [...START, 'light', 'fuel', 'limits', 'border', 'speed', ...END],
   awd: [...START, 'trip', 'light', 'fuel', 'water', 'border', 'limits', 'speed', ...END],
-  moto: [...START, 'fuel', 'light', 'wind', 'limits', ...END],
-  bike: [...START, 'climb', 'wind', 'water', 'sleep', 'light', 'trip', ...END]
+  moto: [...START, 'fuel', 'light', 'curves', 'wind', 'limits', ...END],
+  bike: [...START, 'climb', 'wind', 'water', 'sleep', 'light', 'trip', ...END],
+  foot: [...START, 'light', 'back', 'climb', 'water', 'compass', ...END]
 };
-/** Datos que no tienen sentido en un grupo: ni salen ni se ofrecen en Ajustes. */
-const NA = {bike: ['fuel', 'limits', 'gauge']};
+/** Datos que no tienen sentido en un grupo: ni salen ni se ofrecen en Ajustes. Volver con luz: sin motor y en 4x4 (pista). */
+const MOTOR = ['truck', 'home', 'car', 'moto'];
+const NA = Object.fromEntries([...MOTOR, 'awd', 'bike', 'foot'].map(g => [g, [
+  ...g === 'moto' ? [] : ['curves'], ...MOTOR.includes(g) ? ['back'] : [],
+  ...g === 'bike' || g === 'foot' ? ['fuel', 'limits', 'gauge'] : [], ...g === 'foot' ? ['speed'] : []]]));
 
 /** Lo del roadbook, que en pista sube solo (ver offroadOrder). */
 export const OFFROAD = ['track', 'roadbook', 'trip', 'compass'];

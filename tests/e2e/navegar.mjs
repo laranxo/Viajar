@@ -262,6 +262,7 @@ export default async () => {
     try {
       const moto = await shown();
       assert.ok(!moto.includes('border') && !moto.includes('climb') && moto.includes('fuel'), 'moto: pocos datos');
+      assert.ok(moto.includes('curves'), 'moto: las curvas por delante');
       await go('ajustes');
       assert.match(await page.textContent('#conduccion + .card'), /Moto/);
       await page.check('[data-ch=driveItem][data-id=time]');
@@ -272,6 +273,15 @@ export default async () => {
       await setType('bici');
       const bici = await page.evaluate(async () => { const {S} = await import('./js/model.js'); const {driveItems, driveGroup} = await import('./js/drive.js'); return driveItems(S.settings.drive, driveGroup(S.vehicle.type)).map(x => x.id); });
       assert.ok(!bici.includes('fuel') && !bici.includes('limits'), 'bici: sin combustible ni límites');
+      // a pie: la hora para volver con luz de serie, sin combustible ni velocidad; en Navegar, su ficha
+      await setType('pie');
+      const pie = await shown();
+      assert.ok(pie.includes('back') && pie.includes('climb') && !pie.includes('fuel') && !pie.includes('speed'), 'a pie');
+      await page.evaluate(async () => { (await import('./js/model.js')).S.settings.driveMap = false; }); // solo las fichas
+      await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+      assert.ok(await page.evaluate(() => [...document.querySelectorAll('.drive .drive-kpis > div')].some(d => /^Volver/.test(d.textContent))), 'ficha Volver');
+      await page.click('[data-act=driveOff]');
+      await page.evaluate(async () => { delete (await import('./js/model.js')).S.settings.driveMap; });
     } finally { await setType('camion'); }
     assert.deepEqual(await shown(), truck, 'el camión no cambia');
     await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.drive = null; await save(); });

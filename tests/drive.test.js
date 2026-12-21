@@ -7,7 +7,7 @@ import {compute} from '../js/calc.js';
 import {tripNow} from '../js/trip.js';
 import {DRIVE_IDS, DRIVE_PRESETS, OFFROAD, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem} from '../js/drive.js';
 import {VTYPES} from '../js/vehicles.js';
-import {lightPlan, placeNow} from '../js/driveui.js';
+import {lightPlan, placeNow, backBy} from '../js/driveui.js';
 import {SPEED, speedClass, speedLimits} from '../js/speedlimits.js';
 import {sunAt} from '../js/stages.js';
 import {has} from '../js/i18n.js';
@@ -24,7 +24,13 @@ test('datos del modo conducción: de serie según el vehículo; lo guardado se l
     assert.deepEqual(['next', 'mark', 'track', 'alerts', 'sos'].filter(id => !ids.includes(id)), [], `${g}: siempre parada, marcar, pista, avisos y SOS`);
   }
   assert.deepEqual(on(driveItems(null)), DRIVE_PRESETS.truck, 'sin grupo, el camión');
-  assert.equal(driveItems(null, 'truck').length, DRIVE_IDS.length, 'se ofrecen todos');
+  assert.equal(driveItems(null, 'truck').length, DRIVE_IDS.length - 2, 'se ofrecen todos menos curvas (moto) y volver con luz');
+  const has2 = (g, id) => driveItems(null, g).some(x => x.id === id);
+  assert.ok(has2('moto', 'curves') && !has2('car', 'curves'), 'curvas solo en moto');
+  assert.ok(has2('foot', 'back') && has2('bike', 'back') && has2('awd', 'back') && !has2('car', 'back'), 'volver con luz sin motor y en 4x4');
+  assert.equal(driveGroup('pie'), 'foot');
+  const foot = driveItems(null, 'foot').map(x => x.id);
+  assert.ok(!['fuel', 'limits', 'gauge', 'speed', 'curves'].some(id => foot.includes(id)), 'a pie: sin combustible, límites, gálibos ni velocidad');
   // grupo de cada tipo de vehículo: ninguno sin grupo propio
   for (const type of Object.keys(VTYPES)) assert.ok(DRIVE_PRESETS[driveGroup(type)], type);
   assert.equal(driveGroup('camper'), 'home');
@@ -33,12 +39,12 @@ test('datos del modo conducción: de serie según el vehículo; lo guardado se l
   const bike = driveItems([{id: 'fuel', on: true}, {id: 'limits', on: true}], 'bike').map(x => x.id);
   assert.ok(!bike.includes('fuel') && !bike.includes('limits'));
   assert.ok(!bike.includes('gauge'), 'ni gálibos');
-  assert.equal(bike.length, DRIVE_IDS.length - 3);
+  assert.equal(bike.length, DRIVE_IDS.length - 4, 'ni curvas');
   // lo guardado: orden guardado, sin repetidos ni desconocidos; los de serie que falten, encendidos detrás
   const saved = [{id: 'sos', on: true}, {id: 'nada', on: true}, {id: 'next', on: false}, {id: 'sos', on: false}, null, 'x'];
   const L = driveItems({car: saved}, 'car');
   assert.deepEqual(L.slice(0, 2), [{id: 'sos', on: true}, {id: 'next', on: false}]);
-  assert.equal(L.length, DRIVE_IDS.length);
+  assert.equal(L.length, DRIVE_IDS.length - 2); // el coche: sin curvas ni volver con luz
   assert.deepEqual(on(L), ['sos', ...DRIVE_PRESETS.car.filter(id => !['sos', 'next'].includes(id))], 'nuevos de serie, encendidos');
   assert.deepEqual(driveItems({car: saved}, 'moto'), driveItems(null, 'moto'), 'lo de un grupo no cambia otro');
   assert.deepEqual(driveItems(saved, 'moto').slice(0, 2), L.slice(0, 2), 'la lista de antes vale para el vehículo de ahora');
@@ -166,4 +172,12 @@ test('4x4 en pista: lo del roadbook sube detrás de la siguiente parada, sin rep
   assert.ok(car.every(id => R.includes(id)), 'no se pierde nada');
   assert.deepEqual(offroadOrder(['sos', 'trip']).slice(0, OFFROAD.length), OFFROAD, 'sin siguiente parada al principio, va primero');
   assert.equal(offroadOrder([]).length, OFFROAD.length);
+});
+
+test('hora para volver con luz: a pie, Naismith ida y vuelta; tarde si ya no da', () => {
+  const now = Date.UTC(2026, 5, 1, 12), set = now + 6 * 36e5, pie = {type: 'pie', speed: 4};
+  // 10 km hechos: 2 h de vuelta (5 km/h); lo que sigas andando también hay que deshacerlo: (6 − 2) / 2 = 2 h más
+  assert.equal(backBy(set, 10, pie, now), now + 2 * 36e5);
+  assert.ok(backBy(set, 40, pie, now) < now, 'a 40 km (8 h de vuelta) ya es tarde');
+  assert.equal(backBy(set, 30, {type: 'bici', speed: 15}, now), now + 2 * 36e5, 'en bici, a tu velocidad');
 });

@@ -15,7 +15,8 @@ import {goTo} from './nav.js';
 import {fmt, fdate, hoursAgo, here, hm, mapLink, shareText, toast, toNum} from './util.js';
 import {imperial, toImperial, localizeHtml} from './units.js';
 import {link, NUM_INPUT} from './components.js';
-import {reliefAhead} from './relief.js';
+import {reliefAhead, curvesAhead} from './relief.js';
+import {walkHours} from './paths.js';
 import {sitesAhead} from './sites.js';
 import {sitesOnRoute} from './sitesui.js';
 import {kmBefore} from './trip.js';
@@ -24,7 +25,7 @@ import {emergency} from './retplan.js';
 import {speedLimits} from './speedlimits.js';
 import {limitsAhead, limitsGap, issuesText} from './limitsui.js';
 import {compass, windSide, sideName, gustLimits} from './meteo.js';
-import {vtype, isAwd, hasEngine, AWD_TERRAINS} from './vehicles.js';
+import {vtype, isAwd, isFoot, hasEngine, AWD_TERRAINS} from './vehicles.js';
 import {DRIVE_IDS, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem, awake, fix, FIX_MIN, fresh, startGps, startDrive, stopDrive, driving, onDriveStop} from './drive.js';
 import {prepare, followState, newNear, offM, nearKm, followBy} from './follow.js';
 import {fuelPoints} from './geo.js';
@@ -79,6 +80,20 @@ export function lightPlan(legs, i, kmIn, toNext, speed, at, now = Date.now()) {
   return {eta, set: sun.set, rise, night, dark: eta != null && !night && eta > sun.set, reach};
 }
 
+/**
+ * Hora límite para dar la vuelta y llegar con luz a donde saliste (kmDone: km hechos en el tramo; se vuelve por el
+ * mismo camino, a pie con la regla de Naismith y si no a tu velocidad media). Lo que sigas andando hasta esa hora
+ * también hay que deshacerlo: con h horas de vuelta desde aquí, la hora es now + (puesta − now − h) / 2.
+ */
+export function backBy(set, kmDone, V, now = Date.now()) {
+  const h = isFoot(V) ? walkHours(kmDone) : +V?.speed > 0 ? kmDone / V.speed : 0;
+  return now + (set - now - h * 36e5) / 2;
+}
+/** Nivel de una pendiente para pintarla (ClimbPro de Garmin): menos del 3 %, 6 %, 9 %, 12 % y más. */
+const gradeLevel = g => [0.03, 0.06, 0.09, 0.12].filter(x => g >= x).length;
+/** Barra de la subida que viene, de km en km y por colores. */
+const climbBar = bar => html`<div class="climb-bar" aria-hidden="true">${bar.map(g => html`<i class="cg${gradeLevel(g.grade)}" style="flex:${g.km.toFixed(2)}"></i>`)}</div>`;
+
 /** Pasadas estas horas, la previsión de viento ya no vale para Navegar (En ruta la pide otra vez con conexión). */
 const WIND_OLD_H = 3;
 /** Cada dato: (contexto) → HTML. C: {R, T, i, kmIn, toNext, engine, fuel, real, L, at, strips}. */
@@ -114,8 +129,22 @@ const ITEMS = {
     const x = reliefAhead(C.R.legs, C.i, C.kmIn)[0];
     if (!x) return grid(big(t('drv.climb'), '—', t('drv.climb.none')));
     const v = {km: fmt(x.km), m: fmt(x.dh), pct: fmt(x.grade * 100, 1)};
-    return grid(big(x.kind === 'up' ? t('drv.climb') : t('drv.descent'), t('drv.in', {km: fmt(x.in)}), x.pass ? `⛰ ${x.pass.name}${x.pass.ele ? ` (${fmt(x.pass.ele)} m)` : ''}` : ''),
-      big(x.kind === 'up' ? `+${v.m} m` : `−${v.m} m`, `${v.pct} %`, t('drv.climb.len', v), x.kind === 'up' ? '' : 'alarm'));
+    return html`${grid(big(x.kind === 'up' ? t('drv.climb') : t('drv.descent'), t('drv.in', {km: fmt(x.in)}), x.pass ? `⛰ ${x.pass.name}${x.pass.ele ? ` (${fmt(x.pass.ele)} m)` : ''}` : ''),
+      big(x.kind === 'up' ? `+${v.m} m` : `−${v.m} m`, `${v.pct} %`, t('drv.climb.len', v), x.kind === 'up' ? '' : 'alarm'))}
+      ${x.bar?.length ? climbBar(x.bar) : ''}`;
+  },
+  back: C => { // a pie (y en bici o 4x4 por pista): hasta qué hora puedes seguir y volver por donde viniste con luz
+    const P = lightPlan(C.R.legs, C.i, C.kmIn, C.toNext, S.vehicle.speed, C.at);
+    if (P.polar || P.night) return grid(big(t('drv.back'), '—', P.night ? t('drv.night') : t('drv.polar')));
+    const by = backBy(P.set, C.kmIn, S.vehicle), late = by <= Date.now();
+    return grid(big(t('drv.back'), fdate(by, 'time', tzAt(C.at.country, C.at.lat, C.at.lon)),
+      late ? t('drv.back.late', {name: C.L.A.name}) : t('drv.back.to', {name: C.L.A.name}), late ? 'alarm' : ''));
+  },
+  curves: C => { // moto: el próximo trecho con curvas (metros de curva por km, método de Adam Franco)
+    const x = curvesAhead(C.R.legs, C.i, C.kmIn);
+    if (!x) return grid(big(t('drv.curves'), '—', t('drv.curves.none')));
+    if (x.none) return grid(big(t('drv.curves'), '—', t('drv.curves.calm')));
+    return grid(big(t('drv.curves'), x.in < 0.5 ? t('drv.curves.now') : t('drv.in', {km: fmt(x.in)}), t('drv.curves.km', {km: fmt(x.km)})));
   },
   gauge: C => { // gálibo, ancho, largo y peso por delante: las restricciones de OpenStreetMap que comprobaste en Ruta
     const x = limitsAhead(C.R, C.i, C.kmIn)[0];

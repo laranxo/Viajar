@@ -676,6 +676,10 @@ table.roadbook tr.done{opacity:.45}table.roadbook tr.next{background:var(--soft)
 .navi .drive.g-moto{--cols:2}
 .navi .drive.g-moto .drive-kpis>div>small{font-size:0.875rem}
 .navi .drive.g-moto .drive-kpis>div>b{font-size:clamp(26px,8vw,34px)}
+/* subida por colores (ClimbPro): verde < 3 %, amarillo < 6 %, naranja < 9 %, rojo < 12 %, granate más */
+.drive .climb-bar{display:flex;gap:2px;height:10px;margin:2px 0 4px;border-radius:5px;overflow:hidden}
+.drive .climb-bar>i{min-width:3px}.drive .climb-bar .cg0{background:#3ddc84}.drive .climb-bar .cg1{background:#f2c94c}
+.drive .climb-bar .cg2{background:#f2994a}.drive .climb-bar .cg3{background:#eb5757}.drive .climb-bar .cg4{background:#8b1e3f}
 .drive .drive-odo>div:first-child{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center}
 .navi .drive .drive-odo>div:first-child{grid-column:span 2}
 .drive .drive-odo>div:first-child>b{grid-row:2}

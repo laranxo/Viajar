@@ -12,7 +12,7 @@ import {logNet} from './netlog.js';
 import {pendingSegments, trackPoints} from './track.js';
 import {mapsUrl, reliefUrl} from './basemap.js';
 import {routeProfile} from './vehicles.js';
-import {curviest} from './curves.js';
+import {curviest, curveSegs} from './curves.js';
 import {sampleLine, needsRelief, stepFor, TERRAIN, tileOf} from './relief.js';
 import {windUrl, dustUrl} from './meteo.js';
 import {ALERT_SRC, nwsUrl, ecccUrl, firesUrl} from './alerts.js';
@@ -128,7 +128,9 @@ export async function updateLegs(sc, onProgress, {retry = false, onWait, onStop}
   const day = today(), mode = profileMode(routeProfile(S.vehicle));
   // un trazado de coche no vale para la bici ni a pie, ni al revés: se vuelve a pedir entero
   const otherMode = r => !!r && engineMode(r.engine) !== mode;
-  const todo = sc.legs.filter(l => otherMode(cachedRoute(l)) || needsRelief(l, cachedRoute(l), day, retry));
+  // en moto, también los tramos con perfil de antes de guardar las curvas (Navegar las dice por delante)
+  const noCurves = r => S.vehicle?.type === 'moto' && !!r?.relief?.z && !r.relief.curves;
+  const todo = sc.legs.filter(l => otherMode(cachedRoute(l)) || needsRelief(l, cachedRoute(l), day, retry) || noCurves(cachedRoute(l)));
   let n = 0, k = 0;
   for (const l of todo) {
     const A = place(l.a), B = place(l.b); if (!A || !B) continue;
@@ -140,7 +142,7 @@ export async function updateLegs(sc, onProgress, {retry = false, onWait, onStop}
       let relief;
       try {
         const step = stepFor(route.km), {points, km} = sampleLine(full, step);
-        relief = {...await elevations(points, onWait), step, km, date: day};
+        relief = {...await elevations(points, onWait), step, km, date: day, curves: curveSegs(full)}; // curvas: Navegar en moto
       } catch (e) { relief = {failed: day, why: e.message}; }
       // un tramo que ya tenía km conserva su trazado y sus km (y los sitios útiles ya descargados para él): solo gana el perfil
       if (old) old.relief = relief; else S.live.osrm[legKey(l)] = {...route, date: day, relief, ...avoid && {avoid}};

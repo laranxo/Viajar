@@ -7,6 +7,7 @@ import {t} from './i18n.js';
 import {haversine, fmt} from './util.js';
 import {vtype, fuelKey, hasEngine, isFoot, HGV_KG} from './vehicles.js';
 import {walkHours} from './paths.js';
+import {CURVY_M_KM} from './curves.js';
 
 /** Una altura cada 250 m del trazado. */
 export const STEP_KM = 0.25;
@@ -196,6 +197,37 @@ export function legRelief(l) {
   return (m[rev ? 'r' : 'f'] ??= profileStats(rev ? {...p, z: [...p.z].reverse()} : p));
 }
 
+/** Metros de curva por km de un tramo, en el sentido desde → hasta (curves.js curveSegs), o null si no se guardaron. */
+export function legCurves(l) {
+  const own = S.live.osrm[legKey(l)], rev = !own && S.live.osrm[`${l.b}>${l.a}`], c = (own || rev)?.relief?.curves;
+  return c?.length ? (rev ? [...c].reverse() : c) : null;
+}
+/**
+ * Curvas por delante, desde el tramo i, kmIn km dentro de él, hasta max km: el primer trecho seguido de km con
+ * CURVY_M_KM o más ({in, km, perKm}: dónde empieza, cuánto dura y su media), {none: true} si no hay ninguno
+ * y null si falta el dato de algún tramo (se guarda con «Calcular km reales»).
+ */
+export function curvesAhead(legs, i, kmIn, max = 30) {
+  let base = -kmIn, run = null;
+  const end = () => ({in: run.in, km: run.km, perKm: run.m / run.km});
+  for (let j = i; j < legs.length && base < max; j++) {
+    const r = legs[j];
+    if (r.l.terrain === 'ferry' || !(r.km > 0)) { base += r.km || 0; continue; }
+    const c = legCurves(r.l); if (!c) return run && end();
+    const k = r.km / c.length;
+    for (let s = 0; s < c.length; s++) {
+      const at = base + s * k;
+      if (at + k <= 0) continue;
+      if (at >= max) break;
+      const len = Math.min(k, at + k, max - at); // el km en el que estás cuenta lo que queda de él
+      if (c[s] >= CURVY_M_KM) { run ??= {in: Math.max(0, at), km: 0, m: 0}; run.km += len; run.m += c[s] * len; }
+      else if (run) return end();
+    }
+    base += r.km;
+  }
+  return run ? end() : {none: true};
+}
+
 /** Km del trazado a los que puede estar un puerto de montaña de OpenStreetMap para contarlo como suyo. */
 export const PASS_KM = 1.5;
 /** Km de margen entre la cima de una subida del perfil (o el inicio de una bajada) y el puerto. */
@@ -271,7 +303,10 @@ export function reliefAhead(legs, i, kmIn, max = 150, V = S?.vehicle) {
     if (st) {
       const k = r.km / (st.km || r.km), add = (kind, x) => {
         const from = base + x.from * k, to = base + x.to * k;
-        if (to > 0 && from < max) out.push({...x, kind, in: Math.max(0, from), km: x.km * k});
+        // subida por colores (ClimbPro de Garmin): la pendiente de cada km de la subida que queda
+        const bar = kind === 'up' ? (st.segs || []).filter(g => g.at + g.km > x.from && g.at < x.to && base + (g.at + g.km) * k > 0)
+          .map(g => ({km: g.km * k, grade: g.grade})) : undefined;
+        if (to > 0 && from < max) out.push({...x, kind, in: Math.max(0, from), km: x.km * k, ...bar && {bar}});
       };
       st.climbs.forEach(x => add('up', x));
       if (downs) st.descents.filter(x => x.km >= LONG_DOWN_KM && x.grade >= DOWN_GRADE).forEach(x => add('down', x));

@@ -27,11 +27,11 @@ export const followed = () => S.layers.find(l => l.follow && !l.hide && l.lines?
  * bajadas largas), «rally» (con el CAP de cada casilla, como DMD2: 4x4 y moto) y «time» (tiempo desde la salida a
  * tu media en vez del parcial, y las subidas: bici).
  */
-const STYLE = {awd: 'rally', moto: 'rally', bike: 'time'};
+const STYLE = {awd: 'rally', moto: 'rally', bike: 'time', foot: 'time'};
 /** Forma del roadbook del vehículo de ahora. */
 export const rbStyle = () => STYLE[driveGroup(S.vehicle?.type)] || 'road';
 /** Subidas o bajadas que se apuntan como casillas, por grupo. */
-const RELIEF = {truck: ['down'], home: ['down'], bike: ['up']};
+const RELIEF = {truck: ['down'], home: ['down'], bike: ['up'], foot: ['up']};
 
 /** Casillas: de la pista que sigues (T ya preparada, si la hay) o de las paradas de la ruta (legs), con subidas o bajadas según el vehículo. */
 export function rbRows(legs, T = null) {

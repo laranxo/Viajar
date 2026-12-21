@@ -1,7 +1,7 @@
 // Curvas de una carretera, para la «ruta con curvas» de la moto: metros en curva ponderados por lo cerrada que es, con el
 // método de Adam Franco (roadcurvature.com): radio de cada tres puntos seguidos; recta (175 m o más) 0, curva amplia ×1,
 // de menos de 100 m ×1,3, de menos de 60 m ×1,6 y cerrada (menos de 30 m) ×2. Sin DOM ni red: se prueba con node --test.
-import {KM_LAT, kmLon} from './util.js';
+import {KM_LAT, kmLon, haversine} from './util.js';
 
 /** Niveles de curva [radio máximo en m, peso], de la más cerrada a la más amplia (valores por defecto del método). */
 export const CURVE_LEVELS = [[30, 2], [60, 1.6], [100, 1.3], [175, 1]];
@@ -42,4 +42,21 @@ export function curviest(lines) {
   let best = {i: -1, perKm: -1};
   lines.forEach((l, i) => { const perKm = curviness(l).perKm; if (perKm > best.perKm) best = {i, perKm}; });
   return best;
+}
+
+/** Tramo de 1 km a partir del cual se dice «curvas» en Navegar: metros de curva ponderada por km (ver curviness). */
+export const CURVY_M_KM = 250;
+/**
+ * Metros de curva por km, de km en km de una línea completa [[lon, lat]] (no la simplificada: la simplificación se
+ * come las curvas). Se guarda con el trazado del tramo y Navegar lo lee por delante (relief.js curvesAhead).
+ */
+export function curveSegs(line = [], segKm = 1) {
+  const out = [];
+  let part = [line[0]], km = 0;
+  for (let i = 1; i < line.length; i++) {
+    part.push(line[i]);
+    km += haversine({lat: line[i - 1][1], lon: line[i - 1][0]}, {lat: line[i][1], lon: line[i][0]});
+    if (km >= segKm || i === line.length - 1) { out.push(Math.round(curviness(part).perKm)); part = [line[i]]; km = 0; }
+  }
+  return out;
 }

@@ -1,7 +1,7 @@
 // Lógica de moto, bici y a pie: curvas (js/curves.js), firme, escala SAC y marcha (js/paths.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {radius, curveWeight, curviness, curviest} from '../js/curves.js';
+import {radius, curveWeight, curviness, curviest, curveSegs, CURVY_M_KM} from '../js/curves.js';
 import {surfaceOf, surfaceKm, sacGrade, walkHours, parsePaths, addPaths, pathsQuery} from '../js/paths.js';
 
 const M = 111195;
@@ -78,4 +78,13 @@ test('tipo de camino de un tramo: cada par de nodos con la vía que los une; las
   const T = addPaths([P, {asfalto: 2, tierra: 0, sendero: 0, guess: 2, sac: 1, km: 2}]);
   assert.ok(Math.abs(T.asfalto - 3) < 0.01 && T.guess === 2 && T.sac === 3);
   assert.match(pathsQuery([1, 2]), /node\(id:1,2\)->\.n;.+way\(bn\.n\)\["highway"\]/);
+});
+
+test('curvas de km en km: recta 0, curva cerrada por encima del umbral de Navegar', () => {
+  const line = [...straight(3), ...arc(160, 360, 3).map(([x, y]) => [x + 3000 / M, y])]; // 3 km rectos y una vuelta de 1 km
+  const c = curveSegs(line);
+  assert.ok(c.length >= 3, `km a km (${c.length})`);
+  assert.equal(c[0], 0, 'la recta no tiene curvas');
+  assert.ok(c.at(-1) >= CURVY_M_KM, `la vuelta sí (${c.at(-1)})`);
+  assert.deepEqual(curveSegs([]), []);
 });
