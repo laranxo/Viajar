@@ -8,6 +8,13 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.283.0 · 2026-12-21
+- 🥾 Navegar a pie tiene sus datos de serie: la hora para volver con luz, la subida que viene, el agua y el rumbo; sin combustible, límites ni velocidad. Avisa de que te sales de la senda a 50 m, y el roadbook va por horas y subidas. Si tenías algo elegido para a pie, se mantiene. (PR XXX)
+- 🌗 Nueva ficha «Volver» (de serie a pie; también en bici y 4x4): hasta qué hora puedes seguir y aún volver con luz por donde viniste a la parada de salida. (PR XXX)
+- ⛰️ La subida que viene en Navegar lleva una barra por colores, km a km según la pendiente, como el ClimbPro de Garmin. (PR XXX)
+- 🏍️ En moto, la nueva ficha «Curvas» dice dónde empieza el próximo trecho revirado y cuántos km dura. El dato se guarda con «Calcular km reales». (PR XXX)
+- Arreglado: el perfil de altura de un tramo guardado en sentido contrario ya no queda al revés al volver a calcularlo. (PR XXX)
+
 ## 2.279.1 · 2026-12-21
 - Por dentro: en Safari, las teselas de relieve que se dejan de ver al cambiar de pantalla ya no dejan errores sin capturar; y una prueba vigila que la app, al actualizarse, baje solo lo que cambia. (PR 209)
 
