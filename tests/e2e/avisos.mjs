@@ -346,6 +346,15 @@ export default async () => {
     assert.equal(await page.inputValue('#ret_plate'), '1234 ABC', 'la matrícula se queda');
   });
 
+  await ok('cambiar el tipo a moto: el combustible pasa a gasolina, y al volver a camión, a gasóleo', async () => { try {
+    await go('vehiculo'); await page.selectOption('#vehSel', 'v1'); await page.waitForTimeout(300);
+    assert.equal(await page.inputValue('select[data-k=fuel]'), 'gasoleo');
+    await page.selectOption('#vehType', 'moto'); await page.waitForTimeout(300);
+    assert.equal(await page.inputValue('select[data-k=fuel]'), 'gasolina');
+    await page.selectOption('#vehType', 'camion'); await page.waitForTimeout(300);
+    assert.equal(await page.inputValue('select[data-k=fuel]'), 'gasoleo');
+  } finally { await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.vehicle.type = 'camion'; m.S.vehicle.fuel = 'gasoleo'; await m.save(); }); } });
+
   await ok('tipo de vehículo: moto nueva de gasolina, perfil de ruta, noches, clases, mantenimiento, talleres, 4x4 y valores típicos', async () => {
     await go('vehiculo');
     const n = await page.locator('#vehSel option').count();

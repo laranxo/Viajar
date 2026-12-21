@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.285.0 · 2026-12-21
+- 🏍️ Al cambiar el tipo de un vehículo a moto o coche, el combustible pasa a gasolina (y a gasóleo al volver a camión, furgoneta…), salvo que lo hubieras elegido tú. (PR 212)
+
 ## 2.284.0 · 2026-12-21
 - 🥾 Navegar a pie tiene sus datos de serie: la hora para volver con luz, la subida que viene, el agua y el rumbo; sin combustible, límites ni velocidad. Avisa de que te sales de la senda a 50 m, y el roadbook va por horas y subidas. Si tenías algo elegido para a pie, se mantiene. (PR 210)
 - 🌗 Nueva ficha «Volver» (de serie a pie; también en bici y 4x4): hasta qué hora puedes seguir y aún volver con luz por donde viniste a la parada de salida. (PR 210)
