@@ -158,7 +158,8 @@ function calc(sc, hk) {
     borderWarnings(A.country, B.country, warn); topic('seguridad');
     // «toll» y no «t»: con «const t» aquí, el t() de los avisos de arriba caía en la zona muerta (B-06)
     const toll = l.toll != null && l.toll !== '' ? {cost: +l.toll, cur: 'EUR'} : findToll(l.a, l.b);
-    if (toll && engine) { r.toll = toEur(tollPrice(toll, V), toll.cur, A.country); add(A.country, 'peajes', r.toll); }
+    // el peaje va al país donde se cobra (country) si no es el de salida del tramo, como la A2 polaca en Berlín–Varsovia
+    if (toll && engine) { const tc = toll.country || A.country; r.toll = toEur(tollPrice(toll, V), toll.cur, tc); add(tc, 'peajes', r.toll); }
     return r;
   }).filter(Boolean);
 

@@ -46,7 +46,7 @@ export const SPEED = {
   // Lituania: 130 en autopista de abril a octubre y 110 de noviembre a marzo; 70 en carreteras sin asfaltar
   LT: {src: YE('lithuania', '2026-04-24'), car: [50, '90/70', '130/110'], moto: [50, '90/70', '130/110'], trailer: [50, '90/70', 90], heavy: [50, '80/70', 90]},
   // Letonia: la fuente no da límite de autopista (casi no hay): «—»; la fila de pesados es la de más de 7,5 t
-  LV: {src: YE('latvia', '2024-09-18'), car: [50, 80, '—'], moto: [50, 80, '—'], trailer: [50, 80, '—'], heavy: [50, 80, '—']},
+  LV: {src: YE('latvia', '2024-09-18'), car: [50, '90/80', '—'], moto: [50, '90/80', '—'], trailer: [50, 80, '—'], heavy: [50, 80, '—']},
   // Estonia: 110 en verano en las vías de doble calzada
   EE: {src: YE('estonia', '2024-09-18'), car: [50, 90, '90/110'], moto: [50, 90, '90/110'], trailer: [50, 90, 90], heavy: [50, 90, 90]},
   // GOV.UK: carretera de un carril por sentido / de dos (60/70 mph); camiones de más de 7,5 t en Inglaterra y Gales

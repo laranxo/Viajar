@@ -82,6 +82,8 @@ SRC = {
  "oto_pl": ("Otomoto – Opłaty za autostrady w wakacje 2026 (04-07-2026)", "https://www.otomoto.pl/news/oplaty-za-autostrady-w-wakacje-2026", "C"),
  "adac_cz": ("ADAC – Vignette Tschechien (precios de 2026)", "https://www.adac.de/reise-freizeit/maut-vignette/tschechien/", "D"),
  "adac_sk": ("ADAC – Vignette Slowakei (precios de 2026)", "https://www.adac.de/reise-freizeit/maut-vignette/slowakei/", "D"),
+ "nmf_hu": ("Nemzeti Mobilfizetési Zrt. – E-matrica díjak (2026)", "https://nemzetimobilfizetes.gov.hu/?p=3283", "A"),
+ "hv_u": ("Hungary-vignette.eu – Categoría U (remolques)", "https://www.hungary-vignette.eu/en/u-Hungarian-highway-vignette-fee-category", "C"),
  "adac_hu": ("ADAC – Vignette Ungarn (precios de 2026)", "https://www.adac.de/reise-freizeit/maut-vignette/ungarn/", "D"),
  "adac_lt": ("ADAC – Maut in Litauen", "https://www.adac.de/reise-freizeit/maut-vignette/litauen/", "D"),
  "adac_lv": ("ADAC – Maut in Lettland", "https://www.adac.de/reise-freizeit/maut-vignette/lettland/", "D"),
@@ -483,7 +485,8 @@ def add_este(g):
            SK: ("EUR", "adac_sk", {"dia": 8.10, "10dias": 10.80, "mes": 17.10, "anual": 90}, {}, None),
            HU: ("HUF", "adac_hu", {"dia": 5550, "10dias": 6900, "mes": 11170, "anual": 61760},
                 {"moto_dia": 2770, "moto_10dias": 3450, "moto_mes": 5590, "moto_anual": 61760,
-                 "pesado_dia": 7890, "pesado_10dias": 10040, "pesado_mes": 15820, "pesado_anual": 87650}, 3500)}
+                 "pesado_dia": 7890, "pesado_10dias": 10040, "pesado_mes": 15820, "pesado_anual": 87650,
+}, 3500)}
     per = {"dia": ("1 día", "/día"), "10dias": ("10 días", "/10 días"), "mes": ("1 mes", "/mes"), "anual": ("1 año", "/año")}
     who = {"": "Viñeta de autopista (hasta 3,5 t)", "moto": "Viñeta de autopista de moto", "pesado": "Viñeta D2 (autocaravana de más de 3,5 t)"}
     for c, (cur, src, car, other, max_kg) in vin.items():
@@ -493,6 +496,14 @@ def add_este(g):
         if max_kg:
             d(c, "carreteras", "vineta_max_kg", "Peso máximo con viñeta D1", max_kg, "kg", "", src, "confirmado", "media",
               "Por encima, las autocaravanas pagan la viñeta D2 (ya en el presupuesto) y los camiones, peaje por km (HU-GO).")
+    # La U solo la paga el remolque de un vehículo D2; el coche con caravana (D1) no (Hungary-vignette.eu, preguntas frecuentes)
+    for k, v in {"dia": 5550, "10dias": 6900, "mes": 11170, "anual": 61760}.items():
+        d(HU, "carreteras", f"vineta_remolque_{k}", f"Viñeta U del remolque de una D2, {per[k][0]}", v, per[k][1], "HUF", "nmf_hu", "confirmado", "alta",
+          "Precio oficial de 2026. Solo el remolque que lleva un vehículo D2 (más de 3,5 t); el coche con caravana va con la D1 y no la paga (Hungary-vignette.eu).")
+    d(PL, "carreteras", "vineta_max_kg", "Peso máximo sin peaje por km", 3500, "kg", "", "adac_pl", "confirmado", "media",
+      "Por encima, también autocaravanas: e-TOLL por km en autopistas, vías rápidas y muchas nacionales; no entra en el presupuesto.")
+    d(SK, "carreteras", "vineta_max_kg_camion", "Peso máximo con viñeta si está matriculado como camión", 3500, "kg", "", "adac_sk", "confirmado", "media",
+      "Los camiones y autobuses de más de 3,5 t pagan por km (emyto.sk), que no entra en el presupuesto; las autocaravanas de cualquier peso, viñeta.")
     d(CZ, "carreteras", "vineta_max_kg", "Peso máximo con viñeta", 3500, "kg", "", "adac_cz", "confirmado", "media",
       "Por encima, peaje por km con aparato (myto.cz), también autocaravanas: no entra en el presupuesto.")
 
@@ -528,12 +539,14 @@ def add_este(g):
     ]]
 
     # ---------- Peajes por tramo (autopistas privadas polacas) ----------
-    # classes = PLN por categoría 1 (coche) y 2 (dos ejes con ruedas gemelas o remolque, como autocaravanas y camiones pequeños)
+    # classes = PLN por categoría 1 (coche) y 2 (dos ejes con ruedas gemelas o remolque, como autocaravanas y camiones pequeños);
+    # cost = la categoría 2, para los de tres ejes o más (sin tarifa del trayecto entero: al menos eso). country: se cobra en Polonia
+    # aunque el tramo salga de Berlín
     g["tolls"] += [
-        {"a": "BLN", "b": "WAW", "classes": [138, 247], "moto": 78, "cur": "PLN", "source": "oto_pl", "cost": 138,
+        {"a": "BLN", "b": "WAW", "country": PL, "classes": [138, 247], "moto": 78, "cur": "PLN", "source": "oto_pl", "cost": 247,
          "notes": "A2 Świecko–Konin (Autostrada Wielkopolska), en cabina. Por tramos de 50 km entre Nowy Tomyśl y Konin desde el 11-03-2026: 40 PLN coche, 69 categoría 2, "
                   "105 tres ejes (Autostrada Wielkopolska). Konin–Varsovia, gratis hasta 3,5 t. Más de 3,5 t, además, e-TOLL en el tramo del Estado."},
-        {"a": "WRO", "b": "KRK", "classes": [36, 64], "moto": 18, "cur": "PLN", "source": "oto_pl", "cost": 36,
+        {"a": "WRO", "b": "KRK", "country": PL, "classes": [36, 64], "moto": 18, "cur": "PLN", "source": "oto_pl", "cost": 64,
          "notes": "A4 Katowice–Cracovia (Stalexport), en cabina. Gratis para coches desde marzo de 2027, cuando acaba la concesión. Breslavia–Katowice, gratis hasta 3,5 t."},
     ]
 
