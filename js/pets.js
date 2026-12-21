@@ -10,7 +10,8 @@ export const PET_SRC = {
   list: {name: 'European Commission, Regulation (EU) 2026/636', url: 'https://food.ec.europa.eu/animals/movement-pets/eu-legislation/listing-territories-and-non-eu-countries_en'}, // i18n: no
   is: {name: 'Info Norden, Travelling to Iceland with dogs or cats', url: 'https://www.norden.org/en/info-norden/travelling-iceland-dogs-or-cats'}, // i18n: no
   tape: {name: 'Delegated Regulation (EU) No 1152/2011', url: 'https://eur-lex.europa.eu/eli/reg_del/2011/1152/oj'}, // i18n: no
-  us: {name: 'CDC', url: 'https://www.cdc.gov/importation/dogs/rabies-free-low-risk-countries.html'} // i18n: no
+  us: {name: 'CDC', url: 'https://www.cdc.gov/importation/dogs/rabies-free-low-risk-countries.html'}, // i18n: no
+  jp: {name: 'MAFF, Animal Quarantine Service', url: 'https://www.maff.go.jp/aqs/english/animal/dog/import-other.html'} // i18n: no
 };
 /**
  * Países de la UE y del Espacio Económico Europeo (Noruega e Islandia): con el pasaporte europeo de animal de compañía y
@@ -21,9 +22,9 @@ export const PET_EU = [...EU_MEMBERS, 'NO', 'IS'];
 export const PET_QUARANTINE = ['IS'];
 /**
  * Países fuera de la UE de las listas de los anexos I y II del Reglamento (UE) 2026/636: desde ellos se vuelve a la UE
- * sin análisis de anticuerpos de la rabia. Desde los demás (MA, MR, DZ, TN, LY, EG, XK, AL, TR, MD…) hace falta.
+ * sin análisis de anticuerpos de la rabia. Desde los demás (MA, MR, DZ, TN, LY, EG, XK, AL, TR, MD, KR…) hace falta.
  */
-export const PET_LISTED = ['AD', 'LI', 'MC', 'SM', 'BA', 'ME', 'MK', 'RS', 'CH', 'GB', 'US', 'CA', 'MX'];
+export const PET_LISTED = ['AD', 'LI', 'MC', 'SM', 'BA', 'ME', 'MK', 'RS', 'CH', 'GB', 'US', 'CA', 'MX', 'JP'];
 /**
  * Libres de la tenia Echinococcus multilocularis (Reglamento Delegado (UE) 1152/2011; el Reino Unido mantiene la norma):
  * los perros entran con un tratamiento del veterinario de 1 a 5 días antes, apuntado en el pasaporte.
@@ -45,6 +46,8 @@ export function petPlan(visited = []) {
   const tape = cs.filter(c => PET_TAPEWORM.includes(c));
   if (tape.length) out.push({k: 'tapeworm', lvl: 1, cc: tape, src: 'tape'});
   if (cs.includes('US')) out.push({k: 'us', lvl: 1, cc: ['US'], src: 'us'});
+  // Japón, sin rabia: análisis y 180 días de espera para ENTRAR; si no, hasta 180 días de cuarentena
+  if (cs.includes('JP')) out.unshift({k: 'jp', lvl: 2, cc: ['JP'], src: 'jp'});
   const other = cs.filter(c => !PET_EU.includes(c) && c !== 'US');
   if (other.length) out.push({k: 'entry', lvl: 1, cc: other, src: ''});
   return out;

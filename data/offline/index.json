@@ -644,6 +644,34 @@
   "towns": 1
  },
  {
+  "zone": "JP",
+  "name": "Japón",
+  "bbox": [
+   123.68,
+   24.27,
+   145.83,
+   45.51
+  ],
+  "file": "data/offline/JP.json",
+  "bytes": 63621,
+  "roads": 391,
+  "towns": 66
+ },
+ {
+  "zone": "KR",
+  "name": "Corea del Sur",
+  "bbox": [
+   126.01,
+   33.2,
+   130.93,
+   38.62
+  ],
+  "file": "data/offline/KR.json",
+  "bytes": 28923,
+  "roads": 318,
+  "towns": 23
+ },
+ {
   "zone": "CA",
   "name": "Canadá",
   "bbox": [

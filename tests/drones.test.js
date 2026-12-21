@@ -27,7 +27,8 @@ test('cada país de la app en su grupo; fuentes oficiales con URL y fecha; texto
     'RO', 'SE', 'SI', 'SK']);
   assert.deepEqual(by('ban'), ['DZ', 'MA', 'TN']);
   assert.deepEqual(by('banEg'), ['EG']);
-  assert.deepEqual(by('ask'), ['AD', 'AL', 'BA', 'LI', 'LY', 'MC', 'MD', 'ME', 'MK', 'MR', 'SM', 'XK'], 'sin norma oficial clara para viajeros: Dato dudoso');
+  assert.deepEqual(by('jp'), ['JP'], 'Japón: registro desde 100 g');
+  assert.deepEqual(by('ask'), ['AD', 'AL', 'BA', 'KR', 'LI', 'LY', 'MC', 'MD', 'ME', 'MK', 'MR', 'SM', 'XK'], 'sin norma oficial clara para viajeros: Dato dudoso');
   const used = new Set(Object.keys(db.countries).flatMap(c => droneRule(c).src));
   assert.deepEqual([...used].sort(), Object.keys(DRONE_SRC).sort(), 'toda fuente se usa y toda regla tiene la suya');
   for (const s of Object.values(DRONE_SRC)) { assert.match(s.url, /^https:\/\//); assert.match(s.date, /^\d{4}-\d{2}-\d{2}$/); }

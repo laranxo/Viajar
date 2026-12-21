@@ -164,7 +164,7 @@ test('datos: visados para pasaporte español, portugués, francés, italiano, al
 test('datos: todos los ferris tienen precio para el Xeito salvo los sin salidas, y cada cifra con fuente', () => {
   const xeito = {length: 7.5, height: 3.5};
   const sin = db.ferries.filter(f => ferryPrice(f, xeito).eur == null).map(f => f.id);
-  assert.deepEqual(sin, ['F_MOT_TNM']);
+  assert.deepEqual(sin.sort(), ['F_HKT_PUS', 'F_MOT_TNM'], 'Motril–Tánger sin salidas; Fukuoka–Busan sin tarifa publicada para coches');
   for (const f of db.ferries.filter(f => f.price_high_eur != null)) assert.ok(f.high_url && f.high_basis, f.id);
   for (const c of ['MR', 'DZ', 'TN', 'LY', 'EG']) assert.ok(db.data.find(x => x.id === `${c}.vida.comida_pp_dia`).value > 0, c);
   for (const x of db.data.filter(x => x.status !== 'pendiente')) assert.ok(x.source && x.source_name && x.consulted, x.id);
@@ -995,6 +995,38 @@ test('Rumanía, Moldavia, Chipre, Malta y microestados: ficha con fuente, rovini
   const R = compute(newScenario(r));
   assert.ok(['RO', 'MD', 'HU'].every(c => [...R.visited].includes(c)));
   assert.ok(R.cost.peajes > 0, 'rovinieta, viñetas húngara, austriaca y moldava');
+});
+
+test('Japón y Corea del Sur: ficha con fuente, peajes por km según la clase, motos fuera de las autopistas coreanas, ferris y ruta base', async () => {
+  const {isSchengen, isEU} = await import('../js/countries.js');
+  const {tollPrice} = await import('../js/vehicles.js');
+  const val = id => DB.data.find(d => d.id === id);
+  const keys = ['economia.fx_eur', 'economia.divisas', 'combustible.gasoleo', 'combustible.gasolina', 'visados.visado.ES', 'aduanas.importacion', 'seguros.carta_verde',
+    'seguros.coste', 'carreteras.peajes', 'vida.comida_pp_dia', 'vida.hotel_noche', 'vida.camping_noche', 'mantenimiento.iveco'];
+  for (const c of ['JP', 'KR']) {
+    for (const k of keys) { const x = val(`${c}.${k}`); assert.ok(x && x.value != null && /^https:\/\//.test(x.url), `${c}.${k}`); }
+    assert.equal(DB.countries[c].region, 'asia');
+    assert.ok(!isEU(c) && !isSchengen(c));
+    assert.ok(DB.safety[c]?.summary && DB.safety[c].url, `seguridad de ${c}`);
+  }
+  assert.equal(val('JP.aduanas.cpd').value, 'Necesario');
+  assert.equal(val('JP.seguros.carta_verde').value, false);
+  assert.ok(doubt(val('JP.seguros.coste')), 'el seguro japonés de un mes es una estimación: dato dudoso');
+  // Peajes: turismo, clase 2 (×1,2) y 3 (×1,65) en Japón; en Corea, las motos no pagan porque no pueden ir por autopista
+  const jp = DB.tolls.find(x => x.a === 'KYO' && x.b === 'OSA'), kr = DB.tolls.find(x => x.a === 'GJU' && x.b === 'SEL');
+  assert.equal(jp.classes[0], Math.round((150 + 24.6 * 50) * 1.1 / 10) * 10, 'fórmula de NEXCO con 50 km');
+  assert.ok(jp.classes[0] < jp.classes[1] && jp.classes[1] < jp.classes[2] && jp.moto < jp.classes[0]);
+  assert.equal(tollPrice(kr, {type: 'moto'}), 0);
+  assert.equal(tollPrice(kr, {type: 'coche'}), kr.classes[0]);
+  assert.equal(DB.ferries.find(x => x.id === 'F_AOJ_HKD').ref_len, 6);
+  assert.equal(DB.ferries.find(x => x.id === 'F_HKT_PUS').price_camper_from_eur, null, 'Fukuoka–Busan: sin tarifa publicada para coches');
+  const r = DB.routes.find(x => x.id === 'R_JAPON_COREA');
+  r.legs.forEach(([a, b], i) => { assert.ok(place(a) && place(b), `${a}–${b}`); if (i) assert.equal(r.legs[i - 1][1], a, 'tramos seguidos'); });
+  assert.equal(r.legs[0][0], r.legs.at(-1)[1], 'vuelve a Yokohama, donde llega el barco');
+  for (const [a, b, t] of r.legs) if (t !== 'ferry') assert.ok(DB.tolls.some(x => (x.a === a && x.b === b) || (x.a === b && x.b === a)), `peaje ${a}–${b}`);
+  const R = compute(newScenario(r));
+  assert.ok(['JP', 'KR'].every(c => [...R.visited].includes(c)));
+  assert.ok(R.cost.peajes > 0 && R.cost.ferris > 0);
 });
 
 test('Canadá y México: región de Norteamérica, rutas base con sus fronteras y el ferri de Baja', () => {
