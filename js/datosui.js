@@ -5,7 +5,7 @@ import {html, tmd} from './html.js';
 import {hq} from './helpitems.js';
 import {feedbackBtn} from './feedback.js';
 import {S, save, useState} from './model.js';
-import {field, actionBar, moreMenu} from './components.js';
+import {field, actionBar, moreMenu, dangerItem} from './components.js';
 import {on, commit, render} from './events.js';
 import {today, toast, download, shareFile, fdate} from './util.js';
 import {backupProblem, restoreBackup, undoRestore, dropPrev, syncOut, syncIn, storageInfo} from './restore.js';
@@ -82,7 +82,7 @@ export function profilesBox() {
   return html`<h2>${t('prof.title')} ${hq('ajustes.perfiles')}</h2>
   <div class="card">
     <div class="row">${field('prof', t('prof.active'), P.id, 'select', R.list.map(p => [p.id, profName(p)]), 'data-ch="profSel"')}</div>
-    <div class="btns"><button class="pri sm" data-act="profForm" data-v="new">${t('prof.new')}</button><button class="sm" data-act="profForm" data-v="rename">✎ ${t('prof.rename')}</button><button class="sm danger" data-act="profDel">✕ ${t('prof.del')}</button>${exampleBtn()}</div>
+    <div class="btns"><button class="pri sm" data-act="profForm" data-v="new">${t('prof.new')}</button><button class="sm" data-act="profForm" data-v="rename">✎ ${t('prof.rename')}</button>${dangerItem('profDel', t('prof.del'))}${exampleBtn()}</div>
     ${profForm ? html`<form class="btns" data-sub="profSave"><input id="prof_name" aria-label="${t('prof.name')}" placeholder="${t('prof.nameEg')}" value="${profForm === 'rename' ? P.name : ''}" required><button class="pri sm">${profForm === 'new' ? t('prof.create') : t('prof.save')}</button></form>` : ''}
     <div class="small muted note">${tmd('prof.note')}</div>
   </div>`;

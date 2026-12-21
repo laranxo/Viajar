@@ -1,11 +1,11 @@
 // Piezas de pantalla de los sitios útiles (Mapa y En ruta): filtros, ficha de cada sitio y descarga.
-import {html, raw, th} from './html.js';
+import {html, th} from './html.js';
 import {S, scn} from './model.js';
 import {readIo, mergeIo, isIo} from './ioverlander.js';
 import {SITE_CATS, OPT_CATS, SITE_KM_OPTIONS, SITE_CORRIDOR, SITES_SOURCE, siteLimits, siteName, sitesByLeg, sitesAhead, routeKey, sitesKey, siteUrl, siteAge} from './sites.js';
 import {updateOsmSites, sitesProgress} from './osmnet.js';
 import {addButton} from './stopsui.js';
-import {options, link, rel, moreMenu, dangerItem} from './components.js';
+import {options, link, rel, moreMenu, dangerItem, mapsItem} from './components.js';
 import {on, commit, render} from './events.js';
 import {esc, fmt, fmtDec, toast, today, geoUrl, safeUrl, telOf, fdate} from './util.js';
 import {nearestCountry} from './geo.js';
@@ -112,7 +112,7 @@ export function siteRow({p: s, off}, km, ahead = false) {
     ${lim.length ? html`<br><span class="small bad">${t('site.noFit', {why: lim.join(', ')})}</span>` : ''}
     ${old ? html`<br><span class="small bad">${old}</span>` : ''}
     ${siteLinks(s).map(x => html`<br><span class="small">${link(x.url, x.label)}</span>`)}</span>
-    ${moreMenu([favBtn(s), mapsBtn(s), /^https:\/\//.test(siteUrl(s) || '') ? html`<a class="btn sm" href="${siteUrl(s)}" target="_blank" rel="noopener">🗺️ ${t('site.seeOsm')}</a>` : '',
+    ${moreMenu([favBtn(s), mapsItem(s), siteUrl(s) ? link(siteUrl(s), `🗺️ ${t('site.seeOsm')}`, 'btn sm') : '', // i18n: no (clase)
       isIo(s) ? '' : html`<button class="sm" data-act="siteNote" data-id="${s.id}">⚑ ${t('osmn.title')}</button>`,
       dangerItem('siteClosed', t('site.markClosed'), `data-id="${esc(s.id)}"`)], {label: t('site.more', {name: siteName(s)})})}</li>`;
 }
@@ -125,8 +125,6 @@ function notesLine() {
 }
 /** ☆ para guardar el sitio en «Mis sitios» o ★ para quitarlo (en el «⋯» de su fila). */
 const favBtn = s => html`<button class="sm" data-act="siteFav" data-id="${s.id}">${isFav(s.id) ? `★ ${t('fav.remove')}` : `☆ ${t('fav.add')}`}</button>`;
-/** 📍 Abrir el sitio en la app de mapas del móvil (en el «⋯» de su fila). */
-const mapsBtn = s => html`<a class="btn sm" href="${geoUrl(s)}">📍 ${t('site.openApp')}</a>`;
 
 /** Ventana del mapa (HTML como texto para Leaflet). */
 export function sitePopup(s) {
@@ -205,7 +203,7 @@ export function favList() {
   return html`<details class="filt" id="missitios"><summary class="small">★ ${t('fav.title', {n: list.length})}</summary>
     ${list.length ? html`<ul class="stops dl">${list.map(([id, {s, note}]) => html`<li><span>${SITE_CATS[s.cat]?.icon || '📌'} <b>${siteName(s)}</b>${S.siteMarks?.[id] ? html` <span class="small muted">· ${t('fav.closed')}</span>` : ''}
       <input class="sm" data-ch="siteFavNote" data-id="${id}" value="${note || ''}" placeholder="${t('fav.notePh')}" aria-label="${t('fav.note', {name: siteName(s)})}"></span>
-      ${moreMenu([favBtn(s), mapsBtn(s)], {label: t('site.more', {name: siteName(s)})})}</li>`)}</ul>` : html`<p class="small muted">${t('fav.none')}</p>`}</details>`;
+      ${moreMenu([favBtn(s), mapsItem(s)], {label: t('site.more', {name: siteName(s)})})}</li>`)}</ul>` : html`<p class="small muted">${t('fav.none')}</p>`}</details>`;
 }
 
 on('change', 'ioImport', async el => {

@@ -4,7 +4,7 @@
 import {html} from './html.js';
 import {t} from './i18n.js';
 import {hq} from './helpitems.js';
-import {moreMenu, dangerItem} from './components.js';
+import {moreMenu, dangerItem, mapsItem} from './components.js';
 import {S, save} from './model.js';
 import {on, commit, render} from './events.js';
 import {showPanel} from './panel.js';
@@ -126,7 +126,7 @@ function openPaste() {
 /** Una línea de aviso: tipo, nota, quién y cuándo, hasta cuándo, y sus botones. */
 const row = (a, now) => html`<li class="${isLive(a, now) ? '' : 'off'}"><span><b>${kindName(a.kind)}</b>${a.note ? html` · ${a.note}` : ''}
   <span class="small muted">· ${a.by || t('ga.by.none')} · ${fdate(a.at, 'when')} · ${isLive(a, now) ? untilText(a) : t('ga.expired')}</span></span>
-  <span class="btns">${moreMenu([html`<a class="btn sm" href="${geoUrl(a)}">📍 ${t('site.openApp')}</a>`,
+  <span class="btns">${moreMenu([mapsItem(a),
     isLive(a, now) ? html`<button class="sm" data-act="gaSendOne" data-id="${a.id}">📤 ${t('ga.sendOne')}</button>` : '',
     dangerItem('gaDel', t('ga.del'), `data-id="${esc(a.id)}"`)])}</span></li>`;
 

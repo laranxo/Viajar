@@ -6,7 +6,7 @@ import {CATS} from './defaults.js';
 import {cname} from './countries.js';
 import {on, render} from './events.js';
 import {expenseCats} from './cats.js';
-import {fmt, fdate, uid, numOrNull} from './util.js';
+import {fmt, fdate, uid, numOrNull, geoUrl} from './util.js';
 import {eur} from './money.js';
 import {hq} from './helpitems.js';
 import {visitOpen, setVisitOpen} from './fold.js';
@@ -60,7 +60,7 @@ export function moreMenu(items, {text = '', label = t('u.menu'), cls = ''} = {})
   if (!list.length) return '';
   return html`<details class="smenu${cls ? ' ' + cls : ''}"><summary class="btn sm" aria-label="${text || label}" ${text ? '' : html`title="${label}"`}>${text || '⋯'}</summary><div class="menu">${list}</div></details>`;
 }
-/** Opción de un menú que deshace trabajo o borra: la última y en rojo (regla 6). */
+/** Botón u opción de un menú que deshace trabajo o borra: «✕ …» en rojo y, en un menú, la última (regla 6). */
 export const dangerItem = (act, label, attrs = '') => html`<button class="sm danger" data-act="${act}" ${raw(attrs)}>✕ ${label}</button>`;
 /**
  * Al abrir un menú «⋯ Más», lo mueve a lo ancho lo justo para que quepa entero; si por abajo lo tapa el menú fijo de
@@ -71,13 +71,14 @@ export function fitMenu(e) {
   if (!d.matches?.('details.smenu') || !d.open) return; // i18n: no (selector)
   const m = d.querySelector('.menu'); // i18n: no (selector)
   m.style.translate = ''; d.classList.remove('up');
-  let r = m.getBoundingClientRect();
-  const w = document.documentElement.clientWidth, dx = r.left < 8 ? 8 - r.left : r.right > w - 8 ? w - 8 - r.right : 0;
+  // todo lo que se mide, antes de escribir (una sola vez de cálculo); #secs solo tapa si está abajo (en tablet va a un lado)
+  const r = m.getBoundingClientRect(), w = document.documentElement.clientWidth, top = d.getBoundingClientRect().top,
+    nav = document.getElementById('secs')?.getBoundingClientRect(), room = document.documentElement.scrollHeight - innerHeight - scrollY;
+  const low = (nav?.height && nav.top > innerHeight / 2 ? nav.top : innerHeight) - 8, need = r.bottom - low;
+  const dx = r.left < 8 ? 8 - r.left : r.right > w - 8 ? w - 8 - r.right : 0;
   if (dx) m.style.translate = `${Math.round(dx)}px 0`; // i18n: no (estilo)
-  const nav = document.getElementById('secs')?.getBoundingClientRect(), low = (nav?.height && nav.top < innerHeight ? nav.top : innerHeight) - 8;
-  const need = r.bottom - low; if (need <= 0) return;
-  const room = document.documentElement.scrollHeight - innerHeight - scrollY;
-  if (room >= need) scrollBy(0, need); else if (d.getBoundingClientRect().top - r.height > 70) d.classList.add('up');
+  if (need <= 0) return;
+  if (room >= need) scrollBy(0, need); else if (top - r.height > 70) d.classList.add('up');
 }
 /** Cierra los menús «⋯ Más» abiertos al elegir una de sus opciones o al tocar fuera (main.js lo escucha en todo el documento). */
 export function closeMenus(e) {
@@ -91,8 +92,10 @@ export function closeMenus(e) {
  * con listas largas no hay que bajar hasta abajo para pulsarlos. info = texto corto a la izquierda (estado, cuenta).
  */
 export const actionBar = (info, btns) => html`<div class="row actbar">${info ? html`<span class="small muted">${info}</span>` : ''}${btns}</div>`;
-/** Enlace externo en otra pestaña si la URL es https://; si no, solo el texto (nunca un enlace inseguro). */
-export const link = (url, text) => /^https:\/\//.test(url || '') ? html`<a href="${url}" target="_blank" rel="noopener">${text}</a>` : html`${text}`;
+/** Enlace externo en otra pestaña si la URL es https:// (con la clase cls, si se da); si no, solo el texto (nunca un enlace inseguro). */
+export const link = (url, text, cls = '') => /^https:\/\//.test(url || '') ? html`<a${cls ? html` class="${cls}"` : ''} href="${url}" target="_blank" rel="noopener">${text}</a>` : html`${text}`;
+/** Opción «📍 Abrir en la app de mapas» de un punto ({lat, lon}) para un menú «⋯». */
+export const mapsItem = p => html`<a class="btn sm" href="${geoUrl(p)}">📍 ${t('site.openApp')}</a>`;
 
 /**
  * Aviso «Dato dudoso» de un dato, ferri o taller: el motivo de doubt() (fuentes que se contradicen o fiabilidad baja)

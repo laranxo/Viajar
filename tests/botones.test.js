@@ -18,9 +18,9 @@ const ES = JSON.parse(read('locales/es.json'));
  */
 const ICON_ONLY = new Set(['✕', '✎', '⋯', '?', '⛶', '↑', '↓', '◀', '▶', '🧮', '⇄', '−', '+', '⏸']);
 /** Regla 4: qué icono lleva cada verbo (primera palabra del texto, en español). Descargar: 💾 si es un archivo, ↻ si son datos. */
-const VERB = {añadir: '＋', apuntar: '＋', crear: '＋', editar: '✎', corregir: '✎', cambiar: '✎', renombrar: '✎', borrar: '✕', quitar: '✕',
-  eliminar: '✕', guardar: '💾', exportar: '💾', descargar: '💾↻', abrir: '📂', importar: '📂', recibir: '📂', restaurar: '📂', enviar: '📤',
-  compartir: '📤', mandar: '📤', imprimir: '🖨️', actualizar: '↻'};
+const VERB = {añadir: ['＋'], apuntar: ['＋'], crear: ['＋'], editar: ['✎'], corregir: ['✎'], cambiar: ['✎'], renombrar: ['✎'], borrar: ['✕'],
+  quitar: ['✕'], eliminar: ['✕'], guardar: ['💾'], exportar: ['💾'], descargar: ['💾', '↻'], abrir: ['📂'], importar: ['📂'], recibir: ['📂'],
+  restaurar: ['📂'], enviar: ['📤'], compartir: ['📤'], mandar: ['📤'], imprimir: ['🖨️'], actualizar: ['↻']};
 /** Iconos de una cosa (no de un verbo), que pueden ir con cualquiera: ubicación, foto, repostaje, portapapeles y favorito. */
 const THING = new Set(['📍', '📷', '⛽', '📋', '☆', '★']);
 
@@ -46,20 +46,21 @@ function tagEnd(s, i) {
   }
   return i;
 }
+const BUTTONS = buttons();
 /** Texto visible de un botón para mirarlo: las llamadas t('clave') se cambian por su texto en español. */
 const visible = body => body.replace(/\$\{t\('([\w.]+)'(?:, \{[^}]*\})?\)\}/g, (_, k) => ES[k] ?? k);
 /** Fallo de la regla 4 en un texto «icono verbo…» o «icono verbo y verbo…» (vale el icono de cualquiera de los dos), o ''. */
 function iconFault(text) {
   const m = text.match(/^(\S+)\s+(\p{L}+)(?:\s+y\s+(\p{L}+))?/u);
   if (!m || !/^(\p{Extended_Pictographic}|[＋✎✕↻])\uFE0F?$/u.test(m[1]) || THING.has(m[1])) return '';
-  const want = [m[2], m[3]].map(v => VERB[v?.toLowerCase()]).filter(Boolean).join('');
-  const icons = [...want.matchAll(/\p{Extended_Pictographic}\uFE0F?|[^\p{Extended_Pictographic}]/gu)].map(([x]) => x);
-  return want && !icons.includes(m[1]) ? `${m[1]} ${m[2]} (va con ${want})` : '';
+  const want = [m[2], m[3]].flatMap(v => VERB[v?.toLowerCase()] || []);
+  return want.length && !want.includes(m[1]) ? `${m[1]} ${m[2]} (va con ${want.join(' o ')})` : '';
 }
 
 test('regla 3: solo con icono, únicamente ✕ ✎ ⋯ ? ⛶ (y mover, pasar o dentro de un campo), con su nombre para el lector', () => {
   const bad = [];
-  for (const b of buttons()) {
+  for (const b of BUTTONS) {
+    // un cuerpo que es solo ${…} sin t(): se miran los textos fijos que puede poner ('★' : '☆'); si no, el cuerpo tal cual
     const lits = b.body.startsWith('${') && !b.body.includes('t(') ? [...b.body.matchAll(/'([^']*)'/g)].map(m => m[1]) : [b.body];
     for (const x of lits.map(x => x.trim()).filter(x => x && !/[\p{L}\d$]/u.test(x))) {
       if (!ICON_ONLY.has(x)) bad.push(`${b.file}: «${x}» solo`);
@@ -70,7 +71,7 @@ test('regla 3: solo con icono, únicamente ✕ ✎ ⋯ ? ⛶ (y mover, pasar o d
 });
 
 test('regla 4: un icono por verbo en los botones', () => {
-  const bad = buttons().map(b => ({b, f: iconFault(visible(b.body))})).filter(x => x.f).map(({b, f}) => `${b.file}: ${f}`);
+  const bad = BUTTONS.map(b => ({b, f: iconFault(visible(b.body))})).filter(x => x.f).map(({b, f}) => `${b.file}: ${f}`);
   assert.deepEqual(bad, []);
 });
 
