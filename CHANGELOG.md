@@ -8,6 +8,13 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.303.0 · 2026-12-21
+- 🔘 Botones más claros: lo que no hace falta a la vista va en un menú «⋯» con frases completas, y borrar queda el último y en rojo. (PR 232)
+- 🗺️ Paradas: cada parada lleva solo «⋯» (ver en el mapa, subir, bajar, recortar, vuelta circular y quitar); «Ordenar ▾» junta invertir, ida y vuelta y menos km. (PR 232)
+- 📢 Avisos del grupo: cada aviso con su «⋯» (abrir en la app de mapas, enviar solo ese y quitar); «Pegar avisos recibidos», en el «⋯» de arriba. (PR 232)
+- ⛺ Sitios útiles: hoteles, talleres, GLP y los demás menos usados, plegados en «＋ N más» hasta que eliges alguno. (PR 232)
+- 🧭 Navegar: arriba solo ✕ y «⋯», con «Sin mapa», la voz y los datos de la pantalla escritos. (PR 232)
+
 ## 2.302.0 · 2026-12-21
 - 🖨 Roadbook en papel: en Mapa › 📋 Roadbook, Imprimir lo saca en A4 con el dibujo de cada cruce, km, parcial, peligro, nota y CAP (gratis). Desde el diálogo se guarda también en PDF. (PR 227)
 - 🧻 Rollo de 148 mm para los portarrollos de moto y 4x4, y 📄 PDF con las coordenadas y la foto de cada casilla (Xeito Pro). (PR 227)

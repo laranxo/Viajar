@@ -69,6 +69,7 @@ en `.kpi b` (24 px; 17 px en el móvil en oscuro). Números alineados a la derec
 | Cifras clave | `kpi(valor, etiqueta)` dentro de `.kpis` | Resumen arriba de una pantalla (rejilla que se adapta). |
 | Botón principal | `button.pri` | Una acción principal por bloque. |
 | Botón pequeño | `button.sm` | Acciones dentro de tablas y listas. |
+| Menú «⋯ Más» | `moreMenu(botones, {text})`, `dangerItem(acción, texto)` | Lo que no hace falta a la vista, con frases completas; borrar o deshacer trabajo, el último y en rojo. Se cierra al elegir o tocar fuera (`closeMenus`). |
 | Fila de botones | `.btns` | Botones que se reparten el ancho; el último se agrupa con el «?». |
 | Fila de campos | `.row` (`.row.tight`) | Campos y botones en línea que bajan si no caben. |
 | Barra de acciones | `actionBar(info, botones)` | Texto breve a la izquierda y botones a la derecha. |
@@ -84,6 +85,17 @@ en `.kpi b` (24 px; 17 px en el móvil en oscuro). Números alineados a la derec
 | Tabla | `table.stack` dentro de `.scroll` | En el móvil se apila en **fichas de 4 columnas** (etiqueta, valor, etiqueta, valor); la primera celda hace de título y `.wide` ocupa la fila. `main.js` pone a cada celda su `data-l`. |
 | Ayuda | `hq('pantalla.clave')` | El «?» de un bloque: junto al título o, con `hq(id, true)`, en la esquina de `.card` o `.kpis`. Nunca dos juntos. |
 | Sugerir | `feedbackBtn()` (`data-fb`) | «💡 Sugerir o avisar» en ayudas, avisos y Ajustes. |
+
+## Botones
+
+Reglas pedidas por Manu el 2026-12-21 (como OsmAnd, demasiados botones confunden):
+
+1. Cada bloque, como mucho un botón principal (`.pri`) y dos más a la vista; el resto en «⋯ Más» (`moreMenu`).
+2. Verbo y cosa: «Guardar copia del roadbook», no «Archivo». La explicación larga, en el «?».
+3. Solo icono, solo cinco: ✕ borrar, ✎ editar, ⋯ más, «?» ayuda y ⛶ ampliar, siempre con `aria-label` o `title`.
+4. Un icono por verbo: ＋ añadir · ✎ editar · ✕ borrar · 💾 guardar en archivo · 📂 abrir archivo · 📤 compartir o enviar · 🖨️ imprimir · 📍 donde estoy · ↻ actualizar o descargar datos.
+5. En las listas se toca la fila para abrirla; Editar y Borrar van dentro.
+6. Lo que borra o deshace trabajo va el último del menú y en rojo (`dangerItem`), y borrar sigue preguntando.
 
 ## Reglas del móvil
 
