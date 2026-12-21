@@ -684,6 +684,8 @@ table.roadbook tr.done{opacity:.45}table.roadbook tr.next{background:var(--soft)
 /* Editor de roadbooks, fase 7: viñetas al grabar y su foto y voz en Navegar */
 .rb-mark small{width:100%}.drive-rb .rb-media{display:flex;flex-direction:column;gap:6px;margin:6px 0}
 .drive-rb .rb-media img{max-width:100%;max-height:28vh;object-fit:contain;border-radius:8px;align-self:flex-start}.drive-rb .rb-media audio{width:100%}
+/* Editor de roadbooks, fase 8: asistente de revisión */
+.rb-check ul{list-style:none;padding:0;margin:6px 0 0}.rb-check li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line)}
 /* Editor de roadbooks, fase 1: tus viñetas (peligro, nota y el editor de cada una) */
 .rb-danger{color:var(--bad);letter-spacing:-1px}.rb-note{display:block}
 .rb-edit{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
