@@ -5,7 +5,7 @@ import {hq, titled} from '../helpitems.js';
 import {S, DB, datum} from '../model.js';
 import {cname} from '../countries.js';
 import {updateAll} from '../online.js';
-import {kpi, badge, foldGroups, actionBar} from '../components.js';
+import {kpi, badge, foldGroups} from '../components.js';
 import {on, render} from '../events.js';
 import {goTo} from '../nav.js';
 import {fmt, fdate} from '../util.js';
@@ -45,14 +45,14 @@ export function view() {
   <div class="kpis">${['confirmado', 'estimado', 'contradictorio', 'pendiente', 'usuario'].map(s => kpi(count[s] || 0, badge(s)))}${kpi(old.length, t('dat.old'))}${hq('datos.estados', true)}</div>
   <div class="card">
     <p>${th('dat.db', {v: html`<b>${DB.meta.version}</b>`, region: DB.meta.region, last: html`<b>${S.live.lastUpdate ? fdate(S.live.lastUpdate, 'stamp') : t('dat.never')}</b>`})}</p>
-    <div class="row"><button class="pri" data-act="updateNow">${t('dat.update')}</button></div>
+    <div class="row"><button class="pri" data-act="updateNow">↻ ${t('dat.update')}</button></div>
     <div class="small muted note">${tmd('dat.update.note')}</div>
   </div></div>
   <h2>${t('dat.types')} ${hq('datos.tipos')}</h2>
   <p class="small">${t('dat.types.list')}</p>
   <h2>${t('dat.pending')} ${hq('datos.pendientes')}</h2>${byCountry('datos.pendientes', pending, x => x.label)}
   <h2>${t('dat.oldTitle')} ${hq('datos.viejos')}</h2>
-  ${old.length ? actionBar('', html`<button class="sm pri" data-act="updateNow">${t('dat.update')}</button>`) : ''}${byCountry('datos.viejos', old, x => `${x.label} (${fdate(x.consulted)})`)}
+  ${byCountry('datos.viejos', old, x => `${x.label} (${fdate(x.consulted)})`)}
   <h2>${t('dat.history')} ${hq('datos.historico')}</h2>
   ${history.length ? html`<div class="scroll"><table><thead><tr><th>${t('hoy.date')}</th><th>${t('src.datum')}</th><th class="n">${t('dat.before')}</th><th class="n">${t('dat.now')}</th></tr></thead><tbody>${history.map(h => html`<tr><td>${fdate(h.date)}</td><td>${h.what}</td><td class="n">${h.from}</td><td class="n">${h.to}</td></tr>`)}</tbody></table></div>` : html`<p class="muted">${t('dat.noHistory')}</p>`}
   <h2>${t('dat.notes')} ${hq('datos.notas')}</h2><ul>${DB.meta.notes.map(n => html`<li>${n}</li>`)}</ul>`;

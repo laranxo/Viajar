@@ -148,7 +148,7 @@ export default async () => {
       if (names.length > 4) assert.ok(all.length === 1 && !all[0][0] && new RegExp(`en ${names.length} países`).test(all[0][1]), `${id}: ${JSON.stringify(all)}`);
       else assert.equal(all.length, 0);
     }
-    assert.equal(await page.locator('main .actbar [data-act=updateNow]').count(), await page.locator('main summary[data-k^="datos.viejos."]').count() ? 1 : 0, 'Actualizar ahora encima de los desactualizados');
+    assert.equal(await page.locator('main [data-act=updateNow]').count(), 1, 'un solo «Actualizar ahora», arriba (reglas de los botones)');
     await go('presupuesto');
     const src = await groups('main details.grp:has(summary[data-k^="fuentes.presupuesto.fuentes."])');
     assert.ok(src.includes('Marruecos'), `fuentes por país: ${src}`);
