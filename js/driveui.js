@@ -31,7 +31,7 @@ import {DRIVE_IDS, offroadOrder, driveGroup, driveItems, saveItems, resetItems, 
 import {prepare, followState, newNear, offM, nearKm, followBy} from './follow.js';
 import {fuelPoints} from './geo.js';
 import {markItem, recFix, recNeedsGps, stopVoice} from './markui.js';
-import {rbRows, rbItem, rbStyle, followed, km} from './roadbookui.js';
+import {rbRows, rbItem, rbStyle, followed, km, RB_PARTS, RB_COUNTS, rbHide, rbCount} from './roadbookui.js';
 import {rbNav, rbStep, rbMove, rbWarn, RB_ADVANCE} from './rbnav.js';
 import {groupItem, groupNear, forgetNear, voiceOn} from './groupui.js';
 import {distText} from './groupalerts.js';
@@ -425,7 +425,9 @@ const offroad = terrain => hasEngine(S.vehicle) && isAwd(S.vehicle) && (AWD_TERR
 /** Los datos que se ven, en su orden (en 4x4 por pista, lo del roadbook primero). */
 export const shownItems = () => { const ids = items().filter(x => x.on).map(x => x.id); return rough ? offroadOrder(ids) : ids; };
 /** Clases del modo conducción: el grupo del vehículo (en moto, fichas grandes; ver app.css) y si vas por pista en 4x4. */
-const driveCls = () => `drive g-${group()}${rough ? ' rough' : ''}`; // i18n: no
+const driveCls = () => `drive g-${group()}${rough ? ' rough' : ''}${rbBig() ? ' rbx' : ''}`; // i18n: no
+/** ¿Roadbook de rally a la vista? (moto y 4x4): las viñetas mandan y lo demás va al lado (app.css, .rbx). */
+const rbBig = () => rbStyle() === 'rally' && shownItems().includes('roadbook');
 
 /** ¿Se ve el mapa en el modo conducción? (Ajustes del móvil; de serie, sí). */
 export const driveMap = () => S.settings.driveMap !== false;
@@ -507,6 +509,9 @@ export function driveCard() {
       <label>${t('fol.set.near')} <input ${NUM_INPUT} data-ch="folSet" data-k="folNear" value="${S.settings.folNear || ''}" placeholder="${t('fol.set.byVeh')}"></label></div>
     <label><input type="checkbox" data-ch="folSound" ${S.settings.folSound !== false ? 'checked' : ''}> ${t('fol.set.sound')}</label>
     <label>📋 ${t('rb.adv')} <select data-ch="rbAdv">${RB_ADVANCE.map(x => html`<option value="${x}"${x === rbAdvance() ? ' selected' : ''}>${t(`rb.adv.${x}`)}</option>`)}</select></label>
+    <h3>📋 ${t('rb.big')}</h3><p class="small muted">${t('rb.big.note')}</p>
+    <div class="rb-parts">${RB_PARTS.map(x => html`<label><input type="checkbox" data-ch="rbPart" data-id="${x}" ${rbHide().has(x) ? '' : 'checked'}> ${t(`rb.part.${x}`)}</label>`)}</div>
+    <label>${t('rb.big.count')} <select data-ch="rbCount">${RB_COUNTS.map(n => html`<option value="${n}"${n === rbCount() ? ' selected' : ''}>${n}</option>`)}</select></label>
     <h3>🔊 ${t('vc.title')}</h3>
     <label><input type="checkbox" data-ch="voiceSet" ${voiceOn() ? 'checked' : ''} ${canSpeak() ? '' : 'disabled'}> ${t('vc.set')}</label>
     <p class="small muted">${canSpeak() ? t('vc.set.note') : t('vc.none')}</p></div>`;
@@ -523,6 +528,13 @@ on('change', 'folSet', el => { // con coma o punto decimal, como todos los campo
 });
 on('change', 'folSound', el => { S.settings.folSound = el.checked; return commit(); });
 on('change', 'rbAdv', el => { if (!RB_ADVANCE.includes(el.value)) return; S.settings.rbAdv = el.value; return commit(); });
+/** Viñetas grandes: cada parte se ve o no (se guarda lo que escondes, así lo nuevo sale de serie) y cuántas a la vez. */
+on('change', 'rbPart', el => {
+  const h = rbHide(), x = el.dataset.id; if (!RB_PARTS.includes(x)) return;
+  if (el.checked) h.delete(x); else h.add(x);
+  S.settings.rbHide = [...h]; return commit();
+});
+on('change', 'rbCount', el => { const n = +el.value; if (!RB_COUNTS.includes(n)) return; S.settings.rbCount = n; return commit(); });
 /** Avisos por voz: al encenderlos, se prepara la voz con este toque (iPhone no habla sin uno) y se prueba. */
 const setVoice = v => { S.settings.voice = v; if (v) { unlockSpeech(); speak(t('vc.on')); } else stopSpeaking(); return commit(); };
 on('change', 'voiceSet', el => setVoice(el.checked));

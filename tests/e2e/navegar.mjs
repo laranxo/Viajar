@@ -656,17 +656,42 @@ export default async () => {
       await page.click('.rb-syms summary'); page.once('dialog', d => d.accept()); await page.click('[data-act=rbSymDel][data-i="0"]');
       await page.waitForFunction(async () => !(await import('./js/model.js')).S.settings.rbSyms.length);
       await page.click('[data-act=rbDone]');
-      // en Navegar, la siguiente con su dibujo
-      await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.drive-rb .rb-next');
-      assert.equal(await page.$('.drive-rb .rb-next .rb-tulip'), null, 'la salida, sin dibujo');
-      await page.click('.drive-rb [data-act=rbHand][data-d="1"]'); await page.waitForSelector('.drive-rb .rb-next .rb-tulip');
+      // en Navegar, viñetas grandes como un roadbook de rally: km total, número, parcial, dibujo, texto y CAP
+      // (con el GPS en la salida: una lectura reciente de otra prueba, lejos, daría la pista por acabada)
+      await page.evaluate(() => { Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {clearWatch: () => {}, getCurrentPosition: (ok, ko) => ko(),
+        watchPosition: ok => { ok({timestamp: Date.now(), coords: {latitude: 40, longitude: -4, speed: 0, heading: 90, altitude: 600, accuracy: 5}}); return 7; }}}); }); // i18n: no
+      await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.drive.rbx .rb-rally .rb-card.next');
+      assert.equal(await page.$('.rb-card.next .rb-tulip'), null, 'la salida, sin dibujo');
+      assert.equal(await page.locator('.rb-rally .rb-card').count(), 3, 'la que viene y las dos de después (no hay pasada)');
+      await page.click('.drive-rb [data-act=rbHand][data-d="1"]'); await page.waitForSelector('.rb-card.next .rb-tulip');
+      assert.equal(await page.locator('.rb-rally .rb-card.done').count(), 1, 'la que acabas de pasar, atenuada');
+      assert.match(await page.textContent('.rb-card.next .rb-num'), /^2$/);
+      assert.ok(await page.$('.rb-card.next .rb-part') && await page.$('.rb-card.next .rb-capb'), 'parcial y CAP en recuadro');
+      assert.ok(await page.$('.rb-rally .rb-to'), 'a cuántos km está la próxima');
+      const big = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.rb-card.next .rb-km>b')).fontSize));
+      assert.ok(big >= 40, `km total en grande (${big} px)`);
       await page.click('[data-act=driveOff]');
-      // en camión, sin dibujo
+      // qué se ve, a tu gusto (Ajustes › Modo conducción): sin CAP, sin la pasada, con coordenadas y dos a la vez
+      await go('ajustes'); await page.waitForSelector('[data-ch=rbPart][data-id=cap]');
+      assert.equal(await page.isChecked('[data-ch=rbPart][data-id=coord]'), false, 'las coordenadas, de serie no');
+      for (const x of ['cap', 'past', 'coord']) await page.click(`[data-ch=rbPart][data-id=${x}]`);
+      await page.selectOption('[data-ch=rbCount]', '2');
+      await page.waitForFunction(async () => { const {S} = await import('./js/model.js'); return S.settings.rbCount === 2 && S.settings.rbHide?.includes('past'); });
+      await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.rb-rally .rb-card.next .rb-tulip');
+      assert.equal(await page.locator('.rb-rally .rb-card').count(), 2);
+      assert.equal(await page.$('.rb-rally .rb-capb'), null, 'sin CAP');
+      assert.match(await page.textContent('.rb-card.next .rb-ll'), /^\d{2}°\d{2}\.\d{3}'[NS] \d{3}°\d{2}\.\d{3}'[EW]$/);
+      await page.click('[data-act=driveOff]');
+      await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); delete S.settings.rbHide; delete S.settings.rbCount; await save(); });
+      // en camión, sin dibujo: ni en la tabla ni al editar (como en Navegar)
       await setType('camion'); await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForSelector('table.roadbook.rb-road');
       assert.equal(await page.$('table.roadbook .rb-tulip'), null);
+      await page.click('[data-act=rbEdit]'); await page.waitForSelector('.rb-edit .rb-ed');
+      assert.equal(await page.$('.rb-edit .rb-tulip'), null, 'el editor, igual que la tabla');
+      await page.click('[data-act=rbDone]');
     } finally {
       await setType('camion');
-      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); delete S.settings.rbSyms; delete S.settings.drive?.moto; await save(); }, before);
+      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); delete S.settings.rbSyms; delete S.settings.drive?.moto; delete S.settings.rbHide; delete S.settings.rbCount; await save(); }, before);
     }
   });
 
