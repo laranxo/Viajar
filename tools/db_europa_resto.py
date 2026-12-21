@@ -178,8 +178,8 @@ def add(g):
 
     # ---------- Peajes por tramo (puentes daneses) ----------
     # classes = DKK por clase 1 (coche o moto), 2 (autocaravana o furgoneta alta de 6-10 m) y 3 (más de 10 m), en cabina
-    g["tolls"].append({"a": "AAR", "b": "CPH", "classes": [235, 645, 1020], "cur": "DKK", "source": "sb_prices", "cost": 645,
-                       "notes": "Puente de Storebælt, un sentido, pagando en cabina (con Brobizz o por internet, algo menos). Moto, 125 DKK."})
+    g["tolls"].append({"a": "AAR", "b": "CPH", "classes": [235, 645, 1020], "by_length": [6, 10], "moto": 125, "cur": "DKK", "source": "sb_prices", "cost": 645,
+                       "notes": "Puente de Storebælt, un sentido, pagando en cabina (con Brobizz o por internet, algo menos). Se cobra por el largo: hasta 6 m, de 6 a 10 m y de más de 10 m; moto, 125 DKK."})
 
     # ---------- Fronteras ----------
     sch = "Frontera interior Schengen: sin controles fijos."

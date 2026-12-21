@@ -11,7 +11,8 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.287.0 · 2026-12-21
 - 🇩🇪 Seis países nuevos: Alemania, Bélgica, Países Bajos, Luxemburgo, Dinamarca e Irlanda, con gasóleo, cambio, visado, peajes y zonas ambientales (pegatina verde alemana, registro en Bruselas, Amberes y Gante), seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 215)
 - 🗺️ Dos rutas base nuevas: Europa central en un mes (París, Bruselas, Ámsterdam, Copenhague por el puente de Storebælt, Berlín y Múnich) e Irlanda en dos semanas con el ferri Bilbao–Rosslare. (PR 215)
-- ⛴ Ferris nuevos Bilbao–Rosslare, Cherburgo–Rosslare, Holyhead–Dublín y Puttgarden–Rødby, y el puente de Storebælt en peajes. (PR 215)
+- ⛴ Ferris nuevos Bilbao–Rosslare, Cherburgo–Rosslare, Holyhead–Dublín y Puttgarden–Rødby, y el puente de Storebælt en peajes, según el largo de tu vehículo. (PR 215)
+- 🐕 Con perro a Irlanda, Reino Unido, Finlandia, Malta o Noruega, Papeles avisa del tratamiento contra la tenia de 1 a 5 días antes de entrar. (PR 215)
 
 ## 2.282.0 · 2026-12-21
 - 🗂️ El primer bloque de Presupuesto, Gastos, Calendario, Combustible, Diario, Escenarios, Mantenimiento, Datos y Papeles lleva título con su «?» y se pliega como el resto (abierto de serie). En Gastos, «Apuntar un gasto o ingreso» tiene su título y nunca se pliega. (PR 211)

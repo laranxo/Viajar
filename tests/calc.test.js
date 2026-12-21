@@ -838,6 +838,14 @@ test('Alemania, Benelux, Dinamarca e Irlanda: ficha completa con fuente, Schenge
   const C = compute(newScenario(DB.routes.find(r => r.id === 'R_CENTRO')));
   assert.ok(C.cost.peajes > 0, 'el puente de Storebælt entra en peajes');
   assert.ok(C.cost.ferris > 0, 'el ferri Rødby–Puttgarden entra en ferris');
+  // el puente de Storebælt cobra por el largo, no por la clase de Marruecos
+  const {tollPrice} = await import('../js/vehicles.js');
+  const sb = DB.tolls.find(x => x.a === 'AAR' && x.b === 'CPH');
+  assert.equal(tollPrice(sb, {type: 'camper', length: 5.5, axles: 2}), 235);
+  assert.equal(tollPrice(sb, {type: 'autocaravana', length: 7.5, axles: 2}), 645);
+  assert.equal(tollPrice(sb, {type: 'autocaravana', length: 11, axles: 2}), 1020);
+  assert.equal(tollPrice(sb, {type: 'moto', length: 2.2}), 125);
+  assert.equal(DB.borders.find(b => b.a === 'FR' && b.b === 'DE').tmp_control.until, '2027-04-30', 'con dos controles, vale el que dura más');
   const I = compute(newScenario(DB.routes.find(r => r.id === 'R_IE')));
   assert.ok(I.cost.ferris > 0, 'los ferris Bilbao–Rosslare entran en ferris');
   assert.ok([...I.visited].includes('IE'), 'la ruta de Irlanda cuenta días en Irlanda');

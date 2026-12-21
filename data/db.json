@@ -44355,8 +44355,8 @@
    "notes": "Frontera interior Schengen: sin controles fijos. Pegatina verde para entrar en muchas ciudades alemanas.",
    "schengen": "interior",
    "tmp_control": {
-    "by": "DE",
-    "until": "2027-03-15",
+    "by": "FR",
+    "until": "2027-04-30",
     "source": "ec_ctrl"
    }
   },
@@ -45646,10 +45646,15 @@
     645,
     1020
    ],
+   "by_length": [
+    6,
+    10
+   ],
+   "moto": 125,
    "cur": "DKK",
    "source": "sb_prices",
    "cost": 645,
-   "notes": "Puente de Storebælt, un sentido, pagando en cabina (con Brobizz o por internet, algo menos). Moto, 125 DKK."
+   "notes": "Puente de Storebælt, un sentido, pagando en cabina (con Brobizz o por internet, algo menos). Se cobra por el largo: hasta 6 m, de 6 a 10 m y de más de 10 m; moto, 125 DKK."
   }
  ],
  "routes": [

@@ -609,7 +609,8 @@ for x in borders:
     a, bb = x["a"] in SCHENGEN, x["b"] in SCHENGEN
     x["schengen"] = "interior" if a and bb else "exterior" if a or bb else ""
     for by, with_, until in TMP:
-        if {x["a"], x["b"]} & {by} and {x["a"], x["b"]} - {by} <= with_:
+        # si los dos países tienen controles, vale la fecha más tardía (Francia hasta el 30-04-2027 con Alemania, que los quita antes)
+        if {x["a"], x["b"]} & {by} and {x["a"], x["b"]} - {by} <= with_ and until > x.get("tmp_control", {}).get("until", ""):
             x["tmp_control"] = {"by": by, "until": until, "source": "ec_ctrl"}
 
 # Fecha a la que se refiere la cifra (B-30), aparte de cuándo se consultó la fuente: un precio de hace más de 2 años sale
