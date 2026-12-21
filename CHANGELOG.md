@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.309.0 · 2026-12-21
+- 📷 Las fotos del diario se guardan con buena calidad para el libro impreso: hasta 2560 px (antes 1280) y con la fecha y el GPS de la foto dentro del archivo. (PR 235)
+- 🗂 Ajustes › Fotos del diario: puedes guardar también el original tal cual, dentro de la app (va en la copia con fotos) o en una carpeta del móvil que eliges (Chrome y Edge), donde sigue aunque borres la app. (PR 235)
+- 💾 Junto a las fotos y en Ajustes sale cuánto ocupa la app y cuánto le deja el navegador, y avisa si queda poco sitio. El libre real del móvil solo lo dicen sus ajustes (Almacenamiento). (PR 235)
+
 ## 2.308.0 · 2026-12-21
 - 🏔️ Cinco países nuevos de la ruta de la seda: Kazajistán, Uzbekistán, Kirguistán, Tayikistán y Turkmenistán. Gasóleo, cambio, visado, aduana, seguro de cada país, tasas de entrada de Turkmenistán, seguridad, clima, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 230)
 - 🗺️ Ruta base nueva: Asia central en unas siete semanas desde Almaty, con el lago Issyk-Kul, Song-Kul, Taskent, Samarcanda, Bujará y Jiva. (PR 230)
