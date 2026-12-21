@@ -110,7 +110,7 @@ export function siteRow({p: s, off}, km, ahead = false) {
 function notesLine() {
   const N = S.osmNotes || [], wait = N.filter(n => !n.sent && !n.failed).length, sent = N.filter(n => n.sent);
   if (!N.length) return '';
-  return html`<p class="small muted">⚑ ${t('osmn.list', {n: sent.length})}${sent.slice(-5).map(x => html` · ${link(noteUrl(x), fdate(x.date, 'num'))}`)}${wait ? ` · ${t('osmn.wait', {n: wait})}` : ''}</p>`;
+  return html`<p class="small muted">⚑ ${t('osmn.list', {n: sent.length})}${sent.slice(-5).map(x => html` · ${link(noteUrl(x), fdate(x.date))}`)}${wait ? ` · ${t('osmn.wait', {n: wait})}` : ''}</p>`;
 }
 /** ★ para guardar el sitio en «Mis sitios» o quitarlo. */
 const favBtn = s => html`<button class="sm${isFav(s.id) ? ' on' : ''}" data-act="siteFav" data-id="${s.id}" aria-pressed="${String(isFav(s.id))}" aria-label="${t(isFav(s.id) ? 'fav.remove' : 'fav.add')}">${isFav(s.id) ? '★' : '☆'}</button>`;

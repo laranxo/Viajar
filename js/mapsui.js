@@ -95,8 +95,8 @@ export async function fillMaps() {
       return html`${visited.includes(k) ? html`<span class="st">${t('map.inRoute')}</span> ` : ''}<span class="small muted">${[zs.length > 1 ? t('map.own.zones', {n: zs.length}) : '', t('map.own.mb', {mb: mb(zs)}), got ? t('map.own.got', {n: got}) : ''].filter(Boolean).join(' · ')}</span>`; },
     body: zs => html`<ul class="stops dl">${zs.map(([c, m]) => mapRow(c, m, rel, st))}</ul>`})}
     ${orphans.length ? html`<div class="warn small">${t('map.own.orphans', {n: orphans.length, list: [...new Set(orphans)].join(', ')})} <button class="sm" data-act="mapsOrphans">${t('map.own.orphansDel')}</button></div>` : ''}
-    <p class="small muted">${t('map.own.copy', {date: fdate(idx.build.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'), 'num')})} · ${idx.source} · ${idx.license}</p>
-    ${rel ? html`<p class="small muted">${t('map.relief.copy', {date: fdate(rel.generated, 'num')})} · ${rel.license}</p>` : ''}`);
+    <p class="small muted">${t('map.own.copy', {date: fdate(idx.build.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'))})} · ${idx.source} · ${idx.license}</p>
+    ${rel ? html`<p class="small muted">${t('map.relief.copy', {date: fdate(rel.generated)})} · ${rel.license}</p>` : ''}`);
   const btn = $('[data-act=mapsRoute]');
   if (btn) { btn.hidden = false; btn.disabled = !todo.length; btn.textContent = todo.length ? t('map.own.route', {mb: fmt(todo.reduce((s, [, , m]) => s + m.bytes, 0) / 1e6)}) : t('map.own.routeDone'); }
 }

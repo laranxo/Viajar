@@ -2,7 +2,7 @@
 // la tuya (Ajustes › Cálculos › Tu moneda). Todas las pantallas formatean el dinero con estas funciones.
 import {S, DB, datum} from './model.js';
 import {ccur, fxRate} from './countries.js';
-import {fmt} from './util.js';
+import {fmt, fdate} from './util.js';
 import {t} from './i18n.js';
 
 /** Tu moneda de referencia (por defecto, el euro). */
@@ -65,7 +65,7 @@ export function rateSource(cur, country) {
   const head = `1 € = ${fmt(r, r < 10 ? 4 : 2)} ${cur}`;
   if (S.settings.fxMode === 'paralelo' && c && datum(c + '.economia.fx_paralelo')?.value === r) return `${head} · ${t('fx.src.parallel')}`;
   const live = S.live.fx[cur];
-  if (live?.rate === r) return `${head} · ${live.src}, ${live.date}`;
+  if (live?.rate === r) return `${head} · ${live.src}, ${fdate(live.date)}`;
   const b = c && datum(c + '.economia.fx_eur');
-  return b?.value === r ? `${head} · ${b.source_name || t('fx.src.db')}${b.consulted ? ', ' + b.consulted : ''}` : `${head} · ${t('fx.src.fallback')}`;
+  return b?.value === r ? `${head} · ${b.source_name || t('fx.src.db')}${b.consulted ? ', ' + fdate(b.consulted) : ''}` : `${head} · ${t('fx.src.fallback')}`;
 }

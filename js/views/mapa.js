@@ -154,7 +154,7 @@ function buildLayers(L) {
   drawTrack(L, real);
   drawSavedZones(L, offline);
   fuelPoints().forEach(p => stations.addLayer(dot(L, p.lat, p.lon, p.diesel === 'sí' ? COLORS.refuel : '#8a8577', 5) // i18n: no (dato de la base)
-    .bindPopup(html`<b>⛽ ${p.name}</b><br>${t('map.diesel', {v: p.diesel})}${p.approx ? ' · ' + t('map.approx') : ''}<br>${p.notes}<br><span class="small">${p.source_name} (${p.consulted})</span>`.toString()
+    .bindPopup(html`<b>⛽ ${p.name}</b><br>${t('map.diesel', {v: p.diesel})}${p.approx ? ' · ' + t('map.approx') : ''}<br>${p.notes}<br><span class="small">${p.source_name} (${fdate(p.consulted)})</span>`.toString()
       + gaAtSite(p) + '<br>' + gaLink({...p, name: '⛽ ' + p.name}))));
   pricesAlong(R.legs, S.vehicle.fuel).forEach(p => pumps.addLayer(dot(L, p.lat, p.lon, COLORS.refuel, 4) // precio por gasolinera (D-11)
     .bindTooltip(esc(t('map.priceTip', {name: p.name, v: eur(p.eur, 3), date: fdate(p.date)}) + ' · ' + (PRICE_SRC[p.src]?.name || '')))));
@@ -221,7 +221,7 @@ function drawTrack(L, group) {
   const J = journal(), pts = trackPoints(entriesOf(J.id), daysOf(J.id));
   trackSegments(pts, S.live.track).forEach(s => group.addLayer(
     L.polyline(s.how === 'carretera' ? toLatLng(s.road.geom) : [[s.a.lat, s.a.lon], [s.b.lat, s.b.lon]], {color: COLORS.real, weight: 4, opacity: .85, dashArray: s.how === 'carretera' ? null : '6 6'})
-      .bindTooltip(esc(`${s.a.date} → ${s.b.date} · ${fmt(s.km)} km ${how(s.how)}`))));
+      .bindTooltip(esc(`${fdate(s.a.date)} → ${fdate(s.b.date)} · ${fmt(s.km)} km ${how(s.how)}`))));
   // traza grabada en otra app e importada en el Diario (D-09): línea continua, más fina
   if (J.trace?.line?.length > 1) group.addLayer(L.polyline(toLatLng(J.trace.line), {color: COLORS.real, weight: 3, opacity: .7}).bindTooltip(esc(`${J.trace.name} · ${fmt(J.trace.km)} km`)));
   pts.forEach(p => { const t = pointText(p, S.settings);
