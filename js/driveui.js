@@ -22,7 +22,7 @@ import {kmBefore} from './trip.js';
 import {sunAt, tzAt, pointAtKm} from './stages.js';
 import {emergency} from './retplan.js';
 import {speedLimits} from './speedlimits.js';
-import {compass} from './meteo.js';
+import {compass, windSide, sideName, gustLimits} from './meteo.js';
 import {vtype, isAwd, hasEngine, AWD_TERRAINS} from './vehicles.js';
 import {DRIVE_IDS, BIG, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem, awake, fix, FIX_MIN, fresh, startGps, startDrive, stopDrive, driving, onDriveStop} from './drive.js';
 import {prepare, followState, newNear, offM, nearKm, FOLLOW_BY} from './follow.js';
@@ -78,6 +78,8 @@ export function lightPlan(legs, i, kmIn, toNext, speed, at, now = Date.now()) {
   return {eta, set: sun.set, rise, night, dark: eta != null && !night && eta > sun.set, reach};
 }
 
+/** Pasadas estas horas, la previsión de viento ya no vale para Navegar (En ruta la pide otra vez con conexión). */
+const WIND_OLD_H = 3;
 /** Cada dato: (contexto) → HTML. C: {R, T, i, kmIn, toNext, engine, fuel, real, L, at, strips}. */
 const ITEMS = {
   next: C => html`<div class="drive-next">${big(t('er.drive.next'), C.L.B.name, `${C.L.l.terrain === 'ferry' ? '⛴ ' + TERRAINS.ferry : fmt(C.toNext) + ' km'} · ${cname(C.L.B.country)}`)}</div>`,
@@ -113,6 +115,13 @@ const ITEMS = {
     const v = {km: fmt(x.km), m: fmt(x.dh), pct: fmt(x.grade * 100, 1)};
     return grid(big(x.kind === 'up' ? t('drv.climb') : t('drv.descent'), t('drv.in', {km: fmt(x.in)}), x.pass ? `⛰ ${x.pass.name}${x.pass.ele ? ` (${fmt(x.pass.ele)} m)` : ''}` : ''),
       big(x.kind === 'up' ? `+${v.m} m` : `−${v.m} m`, `${v.pct} %`, t('drv.climb.len', v), x.kind === 'up' ? '' : 'alarm'));
+  },
+  wind: () => {
+    const p = S.live.wind?.points?.[0], n = p?.now, age = (Date.now() - (S.live.wind?.at || 0)) / 36e5;
+    if (!n || !(age < WIND_OLD_H)) return grid(big(t('drv.wind'), '—', t('drv.wind.none')));
+    const hdg = fresh() ? heading(fix) ?? p.bearing : p.bearing, side = windSide(n.dir, hdg), gust = Math.round(n.gust ?? n.wind);
+    const [warn] = gustLimits(S.vehicle, side !== 'head' && side !== 'tail');
+    return grid(big(t('drv.wind'), `${gust} km/h`, [sideName(side), t('drv.wind.from', {d: compass(n.dir)})].filter(Boolean).join(' · '), gust >= warn ? 'alarm' : '')); // i18n: no (unidad)
   },
   speed: () => grid(big(t('drv.speed'), html`<span id="drv-spd">${gpsSpeed()}</span>`, html`<span id="drv-gps">${gpsLine()}</span>`)),
   limits: C => {
