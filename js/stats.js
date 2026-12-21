@@ -4,6 +4,8 @@
 //   aviso solo se guarda en este móvil (localStorage, no va en la copia). Así, los avisos de un mes = usuarios de ese mes.
 // - Con el aviso del día van también: abierta instalada o en el navegador, la versión y el idioma de la app. Al instalarla
 //   (solo Android avisa), «instalada». Nunca la ruta, los gastos, la ubicación ni ningún identificador.
+// - Algunas acciones (ACTIONS: crear un viaje, hacer una copia…) avisan «accion-x» como mucho UNA vez al día por móvil:
+//   cuántos móviles la usaron ese día, sin saber cuáles ni cuántas veces. Si no hay red, esperan en cola en este móvil.
 // - No envía nada si el usuario lo apaga (Ajustes › Privacidad), si el navegador pide no rastrear (DNT o GPC), sin conexión,
 //   en pruebas (localhost) o si la base no trae el código del contador (DB.stats.goatcounter): se enciende y se apaga
 //   publicando la base, sin versión nueva.
@@ -28,7 +30,7 @@ export const privacySignal = () => globalThis.navigator?.doNotTrack === '1' || g
 /** Interruptor «Enviar estadísticas anónimas» de este móvil (encendido de serie). */
 export const statsOn = () => read().off !== true;
 /** Enciende o apaga el interruptor de las estadísticas anónimas en este móvil. */
-export const setStatsOn = on => change(o => { if (on) delete o.off; else o.off = true; });
+export const setStatsOn = on => change(o => { if (on) delete o.off; else { o.off = true; delete o.queue; } }); // apagado: lo pendiente no sale
 /** true si este móvil cuenta: interruptor encendido, sin DNT/GPC, con código y fuera de pruebas (host: el de la página). */
 export const counting = (host = globalThis.location?.hostname ?? '') => statsOn() && !privacySignal() && !!statsCode() && !LOCAL.test(host);
 
@@ -58,6 +60,22 @@ export function due(sent = {}, now = periods(), ctx = {}) {
     ...p === 'dia' ? [`abierta-${ctx.installed ? 'instalada' : 'navegador'}`, `version-${ctx.version}`, `idioma-${ctx.lang}`] : []]}));
 }
 
+/** Acciones que se cuentan: «accion-<nombre>» en GoatCounter, una vez al día por móvil como mucho. */
+export const ACTIONS = ['escenario-nuevo', 'copia', 'gpx-importado', 'grabacion', 'pro-activado'];
+/**
+ * Apunta que este móvil hizo hoy una acción de ACTIONS y la envía en cuanto se pueda. No hace nada si no se cuenta
+ * (interruptor apagado, DNT/GPC, sin código o en pruebas) ni si ya se apuntó hoy.
+ */
+export function act(name, host, day = periods().dia) {
+  if (!ACTIONS.includes(name) || !counting(host)) return;
+  const o = read();
+  if (o.acts?.[name] === day) return;
+  change(x => { (x.acts ??= {})[name] = day; if (!(x.queue ??= []).includes(name)) x.queue.push(name); });
+  sendStats(host);
+}
+/** Acciones apuntadas que aún no se han enviado. */
+export const pendingActs = () => read().queue || [];
+
 /** Dirección del aviso: GoatCounter lo cuenta como evento (e=true). Sin título, referencia ni tamaño de pantalla. */
 export const countUrl = (code, event) => `https://${code}.goatcounter.com/count?p=${encodeURIComponent(event)}&e=true&rnd=${Math.random().toString(36).slice(2, 8)}`;
 
@@ -80,6 +98,11 @@ export async function sendStats(host) {
     for (const {period, events} of due(read().sent, now, ctx)) {
       for (const ev of events) if (!await ping(ev)) return;
       change(o => { (o.sent ??= {})[period] = now[period]; }); // apuntado solo si llegó
+    }
+    for (const a of pendingActs()) {
+      // si apagan la casilla a mitad de envío, la cola ya se borró: no sale nada más
+      if (!counting(host) || !pendingActs().includes(a) || !await ping(`accion-${a}`)) return;
+      change(o => { o.queue = (o.queue || []).filter(x => x !== a); });
     }
   } finally { busy = false; }
 }

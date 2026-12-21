@@ -43,7 +43,7 @@ export function view() {
   <p class="small">${t('dat.notice')} <a href="#ajustes" data-act="goNotice">${t('app.notice.more')}</a></p>
   <div class="kpis">${['confirmado', 'estimado', 'contradictorio', 'pendiente', 'usuario'].map(s => kpi(count[s] || 0, badge(s)))}${kpi(old.length, t('dat.old'))}${hq('datos.estados', true)}</div>
   <div class="card">
-    <p>${th('dat.db', {v: html`<b>${DB.meta.version}</b>`, region: DB.meta.region, last: html`<b>${S.live.lastUpdate ? fdate(S.live.lastUpdate, 'full') : t('dat.never')}</b>`})}</p>
+    <p>${th('dat.db', {v: html`<b>${DB.meta.version}</b>`, region: DB.meta.region, last: html`<b>${S.live.lastUpdate ? fdate(S.live.lastUpdate, 'stamp') : t('dat.never')}</b>`})}</p>
     <div class="row"><button class="pri" data-act="updateNow">${t('dat.update')}</button>${hq('datos.base')}</div>
     <div class="small muted note">${tmd('dat.update.note')}</div>
   </div>
@@ -51,9 +51,9 @@ export function view() {
   <p class="small">${t('dat.types.list')}</p>
   <h2>${t('dat.pending')} ${hq('datos.pendientes')}</h2>${byCountry('datos.pendientes', pending, x => x.label)}
   <h2>${t('dat.oldTitle')} ${hq('datos.viejos')}</h2>
-  ${old.length ? actionBar('', html`<button class="sm pri" data-act="updateNow">${t('dat.update')}</button>`) : ''}${byCountry('datos.viejos', old, x => `${x.label} (${fdate(x.consulted, 'num')})`)}
+  ${old.length ? actionBar('', html`<button class="sm pri" data-act="updateNow">${t('dat.update')}</button>`) : ''}${byCountry('datos.viejos', old, x => `${x.label} (${fdate(x.consulted)})`)}
   <h2>${t('dat.history')} ${hq('datos.historico')}</h2>
-  ${history.length ? html`<div class="scroll"><table><thead><tr><th>${t('hoy.date')}</th><th>${t('src.datum')}</th><th class="n">${t('dat.before')}</th><th class="n">${t('dat.now')}</th></tr></thead><tbody>${history.map(h => html`<tr><td>${fdate(h.date, 'num')}</td><td>${h.what}</td><td class="n">${h.from}</td><td class="n">${h.to}</td></tr>`)}</tbody></table></div>` : html`<p class="muted">${t('dat.noHistory')}</p>`}
+  ${history.length ? html`<div class="scroll"><table><thead><tr><th>${t('hoy.date')}</th><th>${t('src.datum')}</th><th class="n">${t('dat.before')}</th><th class="n">${t('dat.now')}</th></tr></thead><tbody>${history.map(h => html`<tr><td>${fdate(h.date)}</td><td>${h.what}</td><td class="n">${h.from}</td><td class="n">${h.to}</td></tr>`)}</tbody></table></div>` : html`<p class="muted">${t('dat.noHistory')}</p>`}
   <h2>${t('dat.notes')} ${hq('datos.notas')}</h2><ul>${DB.meta.notes.map(n => html`<li>${n}</li>`)}</ul>`;
 }
 

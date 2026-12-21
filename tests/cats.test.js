@@ -127,7 +127,7 @@ test('Ajustes › Partidas: lista y botones; Hoy y Gastos sin las ocultas y con 
 });
 
 test('CSV de gastos: comillas para «;», comillas y saltos de línea, y sin fórmulas de Excel (A-21)', async () => {
-  const {csvCell} = await import('../js/views/gastos.js');
+  const {csvCell} = await import('../js/importer.js');
   const {parseCsv} = await import('../js/importer.js');
   assert.equal(csvCell('pan; fruta'), '"pan; fruta"');
   assert.equal(csvCell('dijo "hola"\nadiós'), '"dijo ""hola""\nadiós"');

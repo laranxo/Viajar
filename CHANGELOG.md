@@ -8,17 +8,63 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.274.0 · 2026-12-20
+## 2.278.0 · 2026-12-21
 - 🚲 En bici y a pie, «Comprobar la ruta» dice cuántos km de cada tramo van por asfalto, tierra o sendero y la dificultad más alta (escala SAC de senderismo, T1 a T6), con datos de OpenStreetMap. (PR 195)
 - 🛒 Nueva categoría de sitios «Tienda de comida» (supermercados y tiendas de barrio), encendida de serie en bici y a pie. (PR 195)
 - ↗ Las etapas dicen cuántos metros se sube cada día. (PR 195)
 
-## 2.273.0 · 2026-12-20
+## 2.277.0 · 2026-12-21
 - 🥾 Nuevo tipo «A pie» en Vehículo y en el primer uso: la ruta va por caminos, senderos y calles peatonales; sin combustible, peajes, viñetas ni medidas del vehículo; unos 20 km al día de serie (a 4 km/h de media). (PR 194)
 - A pie, el relieve suma una hora por cada 600 m de subida (regla de Naismith) y solo avisa de la altitud; el ferri se calcula como billete de pasajero. (PR 194)
 - Sitios útiles: nueva categoría «Refugio de montaña» (de serie a pie) que también sirve para dormir en las etapas. El equipaje propone botas, bastones y mochila, y Mantenimiento trae un plan para el equipo de montaña. (PR 194)
 - Los textos que antes decían «en bici» valen ahora para cualquier viaje sin motor. (PR 194)
 
+
+## 2.276.0 · 2026-12-21
+- 🚛 Nueva ficha «Gálibo y peso» en Navegar: la siguiente restricción de altura, anchura o peso de la ruta que afecta a tu vehículo y a cuántos km está, en rojo si no pasas. Sale de serie en camión y autocaravana. (PR 207)
+- 📋 El roadbook marca también esas restricciones (⚠) en su km, para verlas antes de llegar. (PR 207)
+- La ayuda de Ajustes › Modo conducción explica lo que cambia según tu vehículo. (PR 207)
+
+## 2.275.0 · 2026-12-21
+- 💨 Nueva ficha «Viento» en Navegar: dice si el viento te da de cara, de costado o de cola según tu rumbo, con su fuerza y rachas, y se pone en rojo si las rachas pasan del límite de tu vehículo (más bajo si te da de costado). Sale de serie en camión, autocaravana, moto y bici. (PR 206)
+
+## 2.274.0 · 2026-12-21
+- 📋 El roadbook se adapta al vehículo: en 4x4 y moto, estilo rally con el CAP (rumbo) de cada casilla; en camión y autocaravana, las bajadas fuertes; en bici, las subidas y la hora de paso a tu velocidad. (PR 205)
+- 🎮 Con un mando Bluetooth de roadbook (o un teclado), en Navegar: ← y → (o − y +) corrigen el parcial 100 m, Intro lo pone a cero, y ↑ ↓ (o Re Pág y Av Pág) mueven las fichas. (PR 205)
+
+## 2.273.0 · 2026-12-21
+- 🛻 En 4x4, cuando vas por pista o sigues un GPX, Navegar sube solo lo del roadbook (la pista, el roadbook, el parcial y la brújula) justo debajo de la siguiente parada; en carretera vuelve tu orden. (PR 198)
+
+## 2.272.0 · 2026-12-21
+- 🥾 Salidas desde el vehículo parado: al parar de grabar o al importar una pista, la app pregunta «¿Es una salida de hoy?» con el medio que sugiere la velocidad (a pie, bici, moto, kayak u otro). Un toque la guarda en ese día, y el Diario la enseña con sus km y su tiempo en movimiento. (PR 204)
+- Al importar un GPX con horas se guarda cuánto duró y el tiempo en movimiento, medidos con todos sus puntos. (PR 204)
+
+## 2.271.0 · 2026-12-21
+- Por dentro: una pista grabada o importada ya puede ir unida a un día del Diario con su medio (a pie, bici, moto, kayak u otro), para las salidas desde el vehículo parado. Si se borra el día, la pista se queda como estaba y, si el día vuelve al sincronizar, vuelve con él. Aún no cambia nada de lo que ves. (PR 203)
+
+## 2.270.0 · 2026-12-21
+- 📦 Ajustes › Mis datos › «Llevarme todo» baja un ZIP con todo lo tuyo en formatos abiertos: la copia completa, cada ruta en GPX y KML, cada diario (gastos y días en CSV, el recorrido en GPX) y tus pistas, con un LEEME que dice qué abre cada archivo. Sin cuenta y sin conexión. (PR 202)
+
+## 2.269.0 · 2026-12-21
+- 🔒 Ajustes › Privacidad empieza con «Nuestra promesa»: sin cuenta, tus datos solo en tu móvil, sin anuncios, lo gratis sigue gratis y te llevas todo cuando quieras. Debajo, «Qué sale de tu móvil, servicio a servicio» dice qué se envía, a quién y cuándo. (PR 201)
+
+## 2.268.0 · 2026-12-21
+- 📊 Las estadísticas anónimas cuentan también cuántos móviles usan cada día algunas funciones (crear un viaje, hacer una copia, importar un GPX, grabar un recorrido o activar Pro), como mucho una vez al día y sin decir cuántas veces. Se apagan en Ajustes › Privacidad, como siempre. (PR 200)
+
+## 2.267.0 · 2026-12-21
+- ⚠ Los sitios que nadie ha revisado en OpenStreetMap en más de 3 años lo avisan en rojo, en su propia línea, y en el mapa salen más claros: pueden estar cerrados. (PR 199)
+
+## 2.266.0 · 2026-12-21
+- 📅 Las fechas salen igual en toda la app, cortas y con el mes en letras en tu idioma («20 dic 2026»; con hora, «20 dic 2026, 18:30»). Antes unas pantallas ponían «20/12/2026», otras «20/12/26» y en las fuentes de algunos datos salía «2026-12-20». (PR 190)
+
+## 2.265.0 · 2026-12-20
+- 🚐 En los sitios útiles, «Tu vehículo › Solo donde cabe» quita los que, según OpenStreetMap o iOverlander, no admiten tu altura, tu largo, tu peso o las autocaravanas. Con convoy cuenta el más grande, y tus ★ siguen a la vista. (PR 193)
+- «No admite autocaravanas» ya no sale como aviso si viajas en coche, moto o bici. (PR 193)
+
+## 2.264.0 · 2026-12-20
+- ♿ Nuevo en Ajustes › Accesibilidad: tamaño de letra del 100 % al 200 % (las pantallas se recolocan para que todo se siga viendo), contraste alto, menos movimiento, 🔊 leer en voz alta las ventanas de ayuda y el modo guantes. La app también sigue lo que ya tenga puesto el móvil: letra grande, contraste alto y menos animaciones. (PR 189)
+- La app funciona mejor con TalkBack y VoiceOver (los lectores de pantalla de Android e iPhone) y con teclado: dice en qué pestaña estás, cada bloque plegable tiene su nombre, los «?» de los títulos plegables se pueden tocar aparte, las ventanas de ayuda no pierden el foco y los botones de elegir archivo se alcanzan con el tabulador. (PR 189)
+- Textos y enlaces con más contraste en modo claro, y la declaración de accesibilidad en Ajustes › Accesibilidad. (PR 189)
 ## 2.262.0 · 2026-12-20
 - 🧭 Al seguir una pista, el aviso de fuera de pista y el de punto cercano van según tu vehículo: en camión o autocaravana avisan antes (unos 90 o 75 segundos a tu velocidad, al menos 2 o 1,5 km), en bici o a pie de más cerca. Si escribes tus propios valores en Ajustes › Modo conducción, mandan los tuyos. (PR 188)
 - ⏺ Si estabas grabando y la pantalla se apagó, al volver Navegar te dice cuántos minutos estuvo parada la grabación. (PR 188)

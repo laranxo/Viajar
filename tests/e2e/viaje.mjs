@@ -139,7 +139,7 @@ export default async () => {
     await go('paises');
     await page.selectOption('select[data-ch=country]', 'MA'); await page.waitForTimeout(300);
     const t = await page.textContent('main');
-    assert.match(t, /Seguridad/); assert.match(t, /MAEC/); assert.match(t, /ficha del \d{1,2}\/\d{1,2}\/\d{4}/);
+    assert.match(t, /Seguridad/); assert.match(t, /MAEC/); assert.match(t, /ficha del \d{1,2} \p{L}+\.? \d{4}/u);
   });
 
   await ok('Schengen: Países dice quién está y desde cuándo, con controles temporales; Fronteras, la salida de Schengen', async () => {
@@ -196,7 +196,7 @@ export default async () => {
     await page.waitForFunction(() => /Traza importada: osmand-rec\.gpx/.test(document.querySelector('main')?.textContent || ''));
     const txt = (await page.textContent('main')).replace(/\s+/g, ' ');
     assert.match(txt, /España \d+ km/); assert.match(txt, /Marruecos \d+ km/); // i18n: no
-    assert.match(txt, /\b1\/3\/2026/);
+    assert.match(txt, /\b1 mar 2026/);
     const T = await page.evaluate(async () => (await import('./js/model.js')).journal().trace);
     assert.equal(T.days.length, 2); assert.ok(T.km > 450 && T.km < 650, `km ${T.km}`);
     assert.equal(T.line.length, 5);

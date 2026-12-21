@@ -43,7 +43,7 @@ const showValue = (d, x) => {
   return `${n} ${cur || ''} ${dbText(x.unit || '')}${also}`;
 };
 const source = x => x.source
-  ? html`${t('pc.src', {type: x.source_type})}: ${link(x.url, x.source_name)} · ${t('pc.consulted', {date: fdate(x.consulted, 'num')})} · ${t('u.reliability', {r: rel(x.reliability)})}`
+  ? html`${t('pc.src', {type: x.source_type})}: ${link(x.url, x.source_name)} · ${t('pc.consulted', {date: fdate(x.consulted)})} · ${t('u.reliability', {r: rel(x.reliability)})}`
   : t('pc.noSrc');
 
 /** Ficha de un ferri, con su aviso de dato dudoso o, si no lo hay, su «Avisar» junto a la fuente. */
@@ -84,9 +84,9 @@ function safetyCard(c) {
   if (!x) return html`<h2>${t('pc.safety')} ${hq('paises.seguridad')}</h2><div class="card"><span class="muted">${t('pc.s.none')}</span>${edit}</div>`;
   return html`<h2>${t('pc.safety')} ${hq('paises.seguridad')}</h2><div class="card">
     <div class="row spread"><b>${t('pc.s.worst')}: ${LEVELS[x.worst] || x.worst}</b>${badge(x.status)}</div>
-    ${seen && seen !== x.updated ? html`<div class="warn">${t('pc.s.new', {date: fdate(x.updated, 'num'), seen: fdate(seen, 'num')})} <button class="sm" data-act="safetySeen" data-c="${c}">${t('pc.s.seen')}</button></div>` : ''}
+    ${seen && seen !== x.updated ? html`<div class="warn">${t('pc.s.new', {date: fdate(x.updated), seen: fdate(seen)})} <button class="sm" data-act="safetySeen" data-c="${c}">${t('pc.s.seen')}</button></div>` : ''}
     <p class="small">${x.summary}</p>
-    <p class="small muted src">${t('pc.src', {type: x.source_type})}: ${link(x.url, x.source_name)} · ${t('pc.s.srcDates', {date: fdate(x.updated, 'num'), consulted: fdate(x.consulted, 'num')})}</p>
+    <p class="small muted src">${t('pc.src', {type: x.source_type})}: ${link(x.url, x.source_name)} · ${t('pc.s.srcDates', {date: fdate(x.updated), consulted: fdate(x.consulted)})}</p>
     ${edit}</div>`;
 }
 
@@ -97,7 +97,7 @@ function schengenLine(c) {
   return html`<p class="small">${y ? t('pc.sch.in', {c: cname(c), y}) : t('pc.sch.out', {c: cname(c)})}${s ? html` <span class="muted">(${link(s.url, s.name)})</span>` : ''}</p>`;
 }
 /** Control temporal vigente en un paso interior (notificado a la Comisión); pasada su fecha no se enseña. */
-const tmpControl = b => b.tmp_control?.until >= today() ? html`<b>${t('pc.sch.tmp', {c: cname(b.tmp_control.by), until: fdate(b.tmp_control.until, 'num')})}</b> ` : '';
+const tmpControl = b => b.tmp_control?.until >= today() ? html`<b>${t('pc.sch.tmp', {c: cname(b.tmp_control.by), until: fdate(b.tmp_control.until)})}</b> ` : '';
 
 /** «Tienes N correcciones» con el botón para mandarlas todas al autor por correo o foro (D-14). */
 function correctionsLine() {
@@ -121,7 +121,7 @@ export function view() {
   ${askForum('noticias', t('pc.forum'))}
   ${adding ? addForm(nat) : ''}
   ${DB.countries[c]?.custom ? html`<div class="warn info">${t('pc.custom')} <button class="sm" data-act="cDel" data-c="${c}">${t('pc.del')}</button></div>` : ''}
-  ${live ? html`<p class="small">${t('pc.fx', {rate: fmt(live.rate, 3), cur: ccur(c), src: live.src, date: fdate(live.date, 'num')})}</p>` : ''}
+  ${live ? html`<p class="small">${t('pc.fx', {rate: fmt(live.rate, 3), cur: ccur(c), src: live.src, date: fdate(live.date)})}</p>` : ''}
   ${correctionsLine()}
   ${safetyCard(c)}
   ${Object.entries(CATEGORIES).map(([cat, title]) => { const L = items.filter(x => x.category === cat);

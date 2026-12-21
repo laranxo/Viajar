@@ -33,6 +33,8 @@ export function issueText(x) {
   const soft = x.lvl < 2 && ['hgv', '4wd'].includes(x.kind) ? '.soft' : x.tight ? '.tight' : x.load ? '.load' : '';
   return `${ICON[x.kind]} ${t(`lim.${x.kind}${soft}`, m)}`;
 }
+/** Todas las restricciones de una vía en una línea. */
+export const issuesText = x => x.issues.map(issueText).join(' · ');
 const osm = id => `https://www.openstreetmap.org/way/${id}`;
 const btnText = (L, k = 'lim') => limitsProgress.now ? t('lim.checking', {i: limitsProgress.now.i, n: limitsProgress.now.total}) : L ? t(`${k}.again`) : t(`${k}.check`);
 limitsProgress.listeners.add(() => {
@@ -81,6 +83,18 @@ export function limitsAhead(R, W, kmIn, max = 150) {
   const start = {};
   R.legs.forEach((r, j) => { if (j >= W) { start[j] = base; base += r.km || 0; } });
   return limitsOf(R.legs).filter(x => x.i >= W && start[x.i] + x.km >= 0 && start[x.i] + x.km <= max).map(x => ({...x, ahead: Math.round(start[x.i] + x.km)}));
+}
+
+/** ¿Queda sin comprobar algún tramo por carretera de los próximos max km? (si se cortó la comprobación o no hay vía). */
+export function limitsGap(R, W, kmIn, max = 150) {
+  const L = savedLimits(R.legs);
+  if (!L) return true;
+  let base = -kmIn;
+  return R.legs.some((r, j) => {
+    if (j < W) return false;
+    const a = base; base += r.km || 0;
+    return a <= max && base >= 0 && r.l.terrain !== 'ferry' && !L.legs[legKey(r.l)];
+  });
 }
 
 on('click', 'limitsGet', async () => {

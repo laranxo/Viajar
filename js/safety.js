@@ -15,7 +15,7 @@ export function safetyWarnings(safety, countries, seen = {}, cname = c => c) {
   for (const c of countries) {
     const x = safety?.[c];
     if (!x) continue;
-    const v = {c: cname(c), date: fdate(x.updated, 'num'), seen: fdate(seen[c], 'num')};
+    const v = {c: cname(c), date: fdate(x.updated), seen: fdate(seen[c])};
     if (x.worst === 'extremo') w.push(['bad', t('safety.w.extreme', v)]);
     else if (x.worst === 'alto') w.push(['warn', t('safety.w.high', v)]);
     if (seen[c] && seen[c] !== x.updated) w.push(['warn', t('safety.w.new', v)]);
@@ -71,12 +71,12 @@ export function securityNews(feed, countries, seen = {}, {us = true, cname = c =
       const key = `${src}:${c}:${date}`;
       if (!seen[key]) out.push({key, c, src, date, lvl, text, url});
     };
-    if (x.maec?.d >= recent) add('maec', x.maec.d, t('sec.maec', {...v, date: fdate(x.maec.d, 'num')}), x.maec.u);
+    if (x.maec?.d >= recent) add('maec', x.maec.d, t('sec.maec', {...v, date: fdate(x.maec.d)}), x.maec.u);
     if (x.fcdo?.d >= recent) {
-      const f = {...v, date: fdate(x.fcdo.d, 'num'), note: x.fcdo.n};
+      const f = {...v, date: fdate(x.fcdo.d), note: x.fcdo.n};
       add('fcdo', x.fcdo.d, f.note ? t('sec.fcdo', f) : t('sec.fcdo0', f), x.fcdo.u);
     }
-    if (us && x.us?.d >= recent) add('us', x.us.d, t('sec.us', {...v, date: fdate(x.us.d, 'num'), l: x.us.l}), x.us.u, x.us.l >= 3 ? 2 : 1);
+    if (us && x.us?.d >= recent) add('us', x.us.d, t('sec.us', {...v, date: fdate(x.us.d), l: x.us.l}), x.us.u, x.us.l >= 3 ? 2 : 1);
   }
   return out.sort((a, b) => b.lvl - a.lvl || (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));
 }

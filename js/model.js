@@ -13,6 +13,7 @@ import {VEHICLE, FACTOR, HYP, SETTINGS, repair, safeIds} from './valid.js';
 import {VTYPES, typePreset} from './vehicles.js';
 import {defaultVehicle, defaultSettings, emptyState} from './defaults.js';
 import {cleanAlert, purge} from './groupalerts.js';
+import {cleanOutings} from './outings.js';
 
 /** Base de datos efectiva (base + ediciones del usuario). */
 export let DB = null;
@@ -69,6 +70,7 @@ function normalize(s) {
   st.journals.forEach(j => { j.name = ownName(j.name); });
   if (!st.journals.length) st.journals.push({id: 'j1', name: '', scenario: null, created: today()});
   if (!st.journals.some(j => j.id === st.journalId)) st.journalId = st.journals[0].id;
+  cleanOutings(st); // salidas con un día o un medio que no valen
   return st;
 }
 /** true si al abrir no se pudieron leer los datos: entonces no se guarda nada, para no pisar los de verdad. */

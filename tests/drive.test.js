@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {tripNow} from '../js/trip.js';
-import {DRIVE_IDS, DRIVE_PRESETS, BIG, driveGroup, driveItems, saveItems, resetItems, moveItem} from '../js/drive.js';
+import {DRIVE_IDS, DRIVE_PRESETS, OFFROAD, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem} from '../js/drive.js';
 import {VTYPES} from '../js/vehicles.js';
 import {lightPlan, placeNow} from '../js/driveui.js';
 import {SPEED, speedClass, speedLimits} from '../js/speedlimits.js';
@@ -32,7 +32,8 @@ test('datos del modo conducción: de serie según el vehículo; lo guardado se l
   // la bici: ni combustible ni límites, tampoco si estaban guardados
   const bike = driveItems([{id: 'fuel', on: true}, {id: 'limits', on: true}], 'bike').map(x => x.id);
   assert.ok(!bike.includes('fuel') && !bike.includes('limits'));
-  assert.equal(bike.length, DRIVE_IDS.length - 2);
+  assert.ok(!bike.includes('gauge'), 'ni gálibos');
+  assert.equal(bike.length, DRIVE_IDS.length - 3);
   // lo guardado: orden guardado, sin repetidos ni desconocidos; los de serie que falten, encendidos detrás
   const saved = [{id: 'sos', on: true}, {id: 'nada', on: true}, {id: 'next', on: false}, {id: 'sos', on: false}, null, 'x'];
   const L = driveItems({car: saved}, 'car');
@@ -54,7 +55,6 @@ test('guardar y volver a los de serie: solo el grupo del vehículo de ahora', ()
   assert.equal(resetItems({car: a}, 'car'), null);
   assert.equal(resetItems(b, 'car'), null);
   assert.equal(resetItems(null, 'car'), null);
-  assert.ok(BIG.has('moto') && !BIG.has('truck'), 'fichas grandes solo en moto');
 });
 
 test('subir y bajar un dato: no se sale de la lista ni cambia la de entrada', () => {
@@ -156,4 +156,14 @@ test('la última gasolinera con margen: la más lejana a la que llegas sin tocar
   // con combustible de sobra para toda la ruta, la última gasolinera de verdad, no la llegada
   const all = tripNow(R, 0, 1e6, usable);
   assert.ok(all.fuelLast.kind !== 'llegada' && all.fuelLast.kind !== 'puerto');
+});
+
+test('4x4 en pista: lo del roadbook sube detrás de la siguiente parada, sin repetir ni perder nada', () => {
+  const car = DRIVE_PRESETS.car;
+  const R = offroadOrder(car);
+  assert.deepEqual(R.slice(0, 1 + OFFROAD.length), ['next', ...OFFROAD]);
+  assert.equal(new Set(R).size, R.length, 'sin repetidos');
+  assert.ok(car.every(id => R.includes(id)), 'no se pierde nada');
+  assert.deepEqual(offroadOrder(['sos', 'trip']).slice(0, OFFROAD.length), OFFROAD, 'sin siguiente parada al principio, va primero');
+  assert.equal(offroadOrder([]).length, OFFROAD.length);
 });
