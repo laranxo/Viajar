@@ -19,6 +19,9 @@ import {logRows} from '../js/maint.js';
 import {docStatus} from '../js/docs.js';
 import {localDay} from '../js/util.js';
 import {backupDue} from '../js/backup.js';
+import {rbStale, pending} from '../js/rbedit.js';
+import {outingStats, outingDay} from '../js/outings.js';
+import {prepare} from '../js/follow.js';
 import {setLang, LANGS} from '../js/i18n.js';
 
 setRenderer(() => {});
@@ -91,6 +94,27 @@ test('gastos repartidos entre cuatro, convoy, mantenimiento, papeles, fronteras 
   assert.ok(S.ret.due && S.ret.via);
 });
 
+test('mapa: pista de las dunas con roadbook a medio revisar, puntos marcados y un paseo a pie del diario', () => {
+  const S = example(), [dunes, marks, walk] = S.layers;
+  assert.equal(S.layers.length, 3);
+  assert.ok(dunes.follow, 'la pista que sigues: Roadbook y Navegar la enseñan ya');
+  const T = prepare(dunes);
+  assert.ok(T.total > 20 && T.total < 40, `${T.total} km`);
+  assert.equal(T.pts.length, 3, 'sus puntos con nombre caen en la pista');
+  assert.ok(!rbStale(dunes), 'el roadbook es de esta pista');
+  const R = dunes.rb.rows, mine = R.filter(r => !r.auto);
+  assert.ok(pending(dunes.rb) >= 2, 'propuestas por revisar (✓ Vale o ✕ Descartar)');
+  assert.ok(mine.some(r => r.danger === 3 && r.note) && mine.some(r => r.danger === 2 && r.note), 'viñetas con peligro y nota');
+  assert.ok(mine.every(r => r.text || r.km > T.total - 0.1), 'cada viñeta revisada con su texto (salvo la llegada)');
+  assert.ok(R.every((r, i) => !i || r.km >= R[i - 1].km), 'en orden de km');
+  assert.equal(new Set(R.map(r => r.id)).size, R.length, 'ids sin repetir');
+  assert.ok(marks.marks && marks.pts.length === 3 && marks.pts.every(p => p.icon && p.name && p.at));
+  const W = outingStats(walk);
+  assert.ok(outingDay(walk, S), 'el paseo cuelga de un día del diario');
+  assert.equal(walk.mode, 'pie');
+  assert.ok(W.km > 1 && W.h > 0 && W.km / W.h < 6, JSON.stringify(W));
+});
+
 test('todas las pantallas con el ejemplo, en los 5 idiomas: sin NaN, Infinity ni undefined', async () => {
   for (const lang of Object.keys(LANGS)) {
     await setLang(lang);
@@ -123,7 +147,9 @@ test('abrir el ejemplo crea un perfil aparte; volver deja tus datos como estaban
   assert.equal(backupDue(M.S), null, 'sin recordatorio de copia por los datos inventados');
 
   M.S.expenses = []; // lo que pruebes dentro
+  const before = M.S.layers.map(l => l.id);
   await handler('click', 'exReset')();
+  assert.ok(M.S.layers.every(l => !before.includes(l.id)), 'pistas con ids nuevos: el ↶ del roadbook no trae lo de antes');
   assert.ok(M.S.expenses.length > 10, 'vuelve como al principio');
   assert.equal(P.profiles().list.length, 2);
 
