@@ -20,7 +20,7 @@ export const DONATE = {url: 'https://ko-fi.com/viajarapp', name: 'Ko-fi'}; // i1
 /** Clave pública que comprueba los códigos. La privada solo la tiene el autor. */
 export const PUBLIC_KEY = {kty: 'EC', crv: 'P-256', x: 'YGZMIk8sC0CtKVIJuVmpXjhdoE7lwBK4Db6TEsexOc4', y: 'hqYsNX6IdkJptWIasogCinfZlZwO-b8oPBqFCjEYg1U'}; // i18n: no (clave)
 /** Lo que pide cada función que no es gratis: 'apoyo' (quien dona) o 'pro' (de pago, futuro). Lo que no está aquí es gratis. */
-export const FEATURES = {colores: 'apoyo', escenarios: 'pro', vehiculos: 'pro', perfiles: 'pro', excel: 'pro', libro: 'pro', fotos: 'pro', simbolos: 'pro'};
+export const FEATURES = {colores: 'apoyo', escenarios: 'pro', vehiculos: 'pro', perfiles: 'pro', excel: 'pro', libro: 'pro', fotos: 'pro', simbolos: 'pro', rollo: 'pro', rbpdf: 'pro'};
 /** Funciones de Pro aún sin estrenar: con Pro apagada no se abren para todos como las demás, solo para el administrador
  *  (y quien tenga un código Pro), para probarlas antes de encender Pro. El Libro del viaje, pedido por Manu el 2026-12-18. */
 export const PREVIEW = new Set(['libro']);
