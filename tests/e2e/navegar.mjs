@@ -656,17 +656,51 @@ export default async () => {
       await page.click('.rb-syms summary'); page.once('dialog', d => d.accept()); await page.click('[data-act=rbSymDel][data-i="0"]');
       await page.waitForFunction(async () => !(await import('./js/model.js')).S.settings.rbSyms.length);
       await page.click('[data-act=rbDone]');
-      // en Navegar, la siguiente con su dibujo
-      await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.drive-rb .rb-next');
-      assert.equal(await page.$('.drive-rb .rb-next .rb-tulip'), null, 'la salida, sin dibujo');
-      await page.click('.drive-rb [data-act=rbHand][data-d="1"]'); await page.waitForSelector('.drive-rb .rb-next .rb-tulip');
+      // en Navegar, viñetas grandes como un roadbook de rally: km total, número, parcial, dibujo, texto y CAP
+      // (con el GPS en la salida: una lectura reciente de otra prueba, lejos, daría la pista por acabada)
+      await page.evaluate(() => { Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {clearWatch: () => {}, getCurrentPosition: (ok, ko) => ko(),
+        watchPosition: ok => { ok({timestamp: Date.now(), coords: {latitude: 40, longitude: -4, speed: 0, heading: 90, altitude: 600, accuracy: 5}}); return 7; }}}); }); // i18n: no
+      await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.drive .rb-rally .rb-card.next');
+      assert.equal(await page.$('.rb-card.next .rb-tulip'), null, 'la salida, sin dibujo');
+      assert.equal(await page.locator('.rb-rally .rb-card').count(), 3, 'la que viene y las dos de después (no hay pasada)');
+      await page.click('.drive-rb [data-act=rbHand][data-d="1"]'); await page.waitForSelector('.rb-card.next .rb-tulip');
+      assert.equal(await page.locator('.rb-rally .rb-card.done').count(), 1, 'la que acabas de pasar, atenuada');
+      assert.match(await page.textContent('.rb-card.next .rb-num'), /^2$/);
+      assert.ok(await page.$('.rb-card.next .rb-part') && await page.$('.rb-card.next .rb-capb'), 'parcial y CAP en recuadro');
+      assert.ok(await page.$('.rb-rally .rb-to'), 'a cuántos km está la próxima');
+      const big = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.rb-card.next .rb-km>b')).fontSize));
+      assert.ok(big >= 40, `km total en grande (${big} px)`);
+      assert.ok(await page.evaluate(() => [...document.querySelectorAll('.rb-km>b')].every(b => b.scrollWidth <= b.parentElement.clientWidth)), 'el km cabe en su casilla');
       await page.click('[data-act=driveOff]');
-      // en camión, sin dibujo
+      // qué se ve, a tu gusto (Ajustes › Modo conducción): sin CAP, sin la pasada, con coordenadas y dos a la vez
+      await go('ajustes'); await page.waitForSelector('[data-ch=rbPart][data-id=cap]');
+      assert.equal(await page.isChecked('[data-ch=rbPart][data-id=coord]'), false, 'las coordenadas, de serie no');
+      for (const x of ['cap', 'past', 'coord']) await page.click(`[data-ch=rbPart][data-id=${x}]`);
+      await page.selectOption('[data-ch=rbCount]', '2');
+      await page.waitForFunction(async () => { const {S} = await import('./js/model.js'); return S.settings.rbCount === 2 && S.settings.rbHide?.includes('past'); });
+      await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.rb-rally .rb-card.next .rb-tulip');
+      assert.equal(await page.locator('.rb-rally .rb-card').count(), 2);
+      assert.equal(await page.$('.rb-rally .rb-capb'), null, 'sin CAP');
+      assert.match(await page.textContent('.rb-card.next .rb-ll'), /^\d{2}°\d{2}\.\d{3}'[NS] \d{3}°\d{2}\.\d{3}'[EW]$/);
+      // en millas, si se eligen: el km de cada viñeta y lo que falta, convertidos
+      const kmTxt = await page.textContent('.rb-card.next .rb-km>b');
+      await page.evaluate(async () => { const {S} = await import('./js/model.js'); const {render} = await import('./js/events.js'); S.settings.units = 'imperial'; render(); });
+      await page.waitForFunction(k => document.querySelector('.rb-card.next .rb-km>b')?.textContent !== k, kmTxt);
+      assert.match(await page.textContent('.rb-rally .rb-to small:last-child'), /^mi$/);
+      const mi = n => parseFloat(n.replace(/\./g, '').replace(',', '.'));
+      assert.ok(Math.abs(mi(await page.textContent('.rb-card.next .rb-km>b')) - mi(kmTxt) / 1.609344) < 0.01, 'km de la viñeta en millas');
+      await page.evaluate(async () => { const {S} = await import('./js/model.js'); const {render} = await import('./js/events.js'); delete S.settings.units; render(); });
+      await page.click('[data-act=driveOff]');
+      await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); delete S.settings.rbHide; delete S.settings.rbCount; await save(); });
+      // en camión, sin dibujo: ni en la tabla ni al editar (como en Navegar)
       await setType('camion'); await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForSelector('table.roadbook.rb-road');
       assert.equal(await page.$('table.roadbook .rb-tulip'), null);
+      await page.click('[data-act=rbEdit]'); await page.waitForSelector('.rb-edit .rb-ed');
+      assert.equal(await page.$('.rb-edit .rb-tulip'), null, 'el editor, igual que la tabla');
+      await page.click('[data-act=rbDone]');
     } finally {
       await setType('camion');
-      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); delete S.settings.rbSyms; delete S.settings.drive?.moto; await save(); }, before);
+      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); delete S.settings.rbSyms; delete S.settings.drive?.moto; delete S.settings.rbHide; delete S.settings.rbCount; await save(); }, before);
     }
   });
 
@@ -964,6 +998,54 @@ export default async () => {
     await go('hoy');
     for (let i = 0; i < 2; i++) { page.once('dialog', d => d.accept()); await page.click('[data-act=dayPhotoDel]'); await page.waitForTimeout(300); }
     await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.layers = S.layers.filter(l => l.id !== 'ly_ph'); await save(); });
+  });
+
+  await ok('fotos del diario: guardan la fecha y el GPS, el original va en la app o en una carpeta y se ve el espacio', async () => {
+    const img = new Uint8Array(Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 3000; c.height = 2000; c.getContext('2d').fillRect(0, 0, 3000, 2000);
+      const u = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg'))).arrayBuffer()); let x = ''; u.forEach(b => { x += String.fromCharCode(b); }); return btoa(x); }), 'base64'));
+    const file = Buffer.from(jpeg({gps: [[36, 30, 0], 'N', [5, 30, 0], 'W'], image: img}));
+    // Ajustes › Fotos del diario: el original, dentro de la app
+    await go('ajustes'); await page.click('[data-act=setJump][data-g=data]');
+    await page.evaluate(() => { const s = document.querySelector('#fotos')?.closest('details'); if (s) s.open = true; });
+    assert.match(await page.textContent('main'), /2560 px/);
+    await page.selectOption('select[data-ch=origMode]', 'app');
+    await page.waitForFunction(() => /La app ocupa .+Almacenamiento/.test(document.getElementById('stPhotos')?.textContent || ''), null, {timeout: 5000});
+    await go('hoy');
+    await page.setInputFiles('#h_photo', [{name: 'gps.jpg', mimeType: 'image/jpeg', buffer: file}]);
+    await page.waitForFunction(() => document.querySelectorAll('#hf img[data-ph]').length >= 1, null, {timeout: 8000});
+    const got = await page.evaluate(async () => {
+      const {S} = await import('./js/model.js'), {today} = await import('./js/util.js'), P = await import('./js/photos.js'), {readExif} = await import('./js/exif.js');
+      const id = S.days.find(x => x.date === today()).photos.at(-1), b = await P.getPhoto(id), o = await P.getPhoto(P.origId(id));
+      const bmp = await createImageBitmap(b);
+      return {w: bmp.width, gps: readExif(await b.arrayBuffer()), orig: o && o.size, name: o?.name};
+    });
+    assert.equal(got.w, 2560, 'reducida a 2560 px');
+    assert.deepEqual([got.gps.lat, got.gps.lon], [36.5, -5.5], 'con el GPS de la original');
+    assert.equal(got.orig, file.length, 'el original, tal cual');
+    assert.match(got.name, /^\d{4}-\d\d-\d\d_gps\.jpg$/);
+    await page.waitForFunction(() => /Guarda 1 original/.test(document.getElementById('h_space')?.textContent || ''), null, {timeout: 5000});
+    page.once('dialog', d => d.accept()); await page.click('[data-act=dayPhotoDel]'); await page.waitForTimeout(300);
+    assert.deepEqual(await page.evaluate(async () => (await import('./js/originals.js')).storedOriginals()), [], 'al quitar la foto, su original también');
+    // en una carpeta (la del navegador, OPFS, en lugar del selector): donde hay File System Access
+    if (await page.evaluate(() => typeof FileSystemHandle !== 'undefined' && typeof FileSystemHandle.prototype.queryPermission === 'function' && typeof FileSystemFileHandle.prototype.createWritable === 'function')) {
+      await page.evaluate(() => { window.showDirectoryPicker = () => navigator.storage.getDirectory(); });
+      await go('ajustes'); await page.click('[data-act=setJump][data-g=data]');
+      await page.selectOption('select[data-ch=origMode]', 'carpeta');
+      await page.click('[data-act=origPick]');
+      await page.waitForFunction(() => /Carpeta/.test(document.getElementById('origDir')?.textContent || ''), null, {timeout: 5000});
+      await go('hoy');
+      await page.setInputFiles('#h_photo', [{name: 'gps.jpg', mimeType: 'image/jpeg', buffer: file}]);
+      await page.waitForFunction(() => document.querySelectorAll('#hf img[data-ph]').length >= 1, null, {timeout: 8000});
+      const inDir = await page.evaluate(async () => { const d = await navigator.storage.getDirectory(), out = {};
+        for await (const [n, h] of d.entries()) if (h.kind === 'file' && /_gps\.jpg$/.test(n)) out[n] = (await h.getFile()).size;
+        return out; });
+      assert.deepEqual(Object.values(inDir), [file.length], 'escrito en la carpeta, tal cual');
+      assert.deepEqual(await page.evaluate(async () => (await import('./js/originals.js')).storedOriginals()), [], 'y no ocupa en la app');
+      page.once('dialog', d => d.accept()); await page.click('[data-act=dayPhotoDel]'); await page.waitForTimeout(300);
+      await page.evaluate(async names => { const d = await navigator.storage.getDirectory(); for (const n of names) await d.removeEntry(n); }, Object.keys(inDir));
+    }
+    // dejarlo como estaba
+    await page.evaluate(async () => { (await import('./js/originals.js')).setOrigMode(''); await (await import('./js/store.js')).del('orig:carpeta'); delete window.showDirectoryPicker; });
   });
 
   await ok('modo guantes: en Ajustes, botones y casillas de al menos 48 px en todas partes; se mantiene al recargar (C-10)', async () => {

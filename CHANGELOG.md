@@ -8,6 +8,21 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.319.0 · 2026-12-21
+- 📦 La app baja solo los datos de los países que usas: siempre los de Europa occidental, y los de cada otra región (UE, Balcanes, norte de África, ruta de la seda, Asia oriental, Norteamérica…) cuando una ruta pasa por ella. Así la primera carga y cada actualización pesan menos, aunque la app tenga más países. (PR 999)
+- ⚙ Ajustes › Regiones de datos: qué regiones tienes en el móvil, cuánto pesa cada una y casillas para bajar otras aunque no estén en tus rutas (para consultarlas sin conexión). (PR 999)
+- 🌍 En Países, un país de una región que aún no tienes lo dice y trae un botón para bajarla. (PR 999)
+
+## 2.310.0 · 2026-12-21
+- 🏁 Viñetas grandes en moto y 4x4: Navegar enseña el roadbook como uno de rally (DMD2), con el km total enorme, su número, el parcial en recuadro, el dibujo del cruce, el texto y el CAP; debajo, a cuántos km está la próxima. En horizontal, el parcial, la brújula y lo demás van a la izquierda; con mapa, el mapa queda a un lado. (PR 239)
+- ⚙ En Ajustes › Modo conducción eliges qué se ve en cada viñeta grande (número, parcial, dibujo, texto, nota, CAP, coordenadas, la próxima y la que acabas de pasar) y cuántas a la vez. (PR 239)
+- ✍️ El editor de viñetas ya no enseña el dibujo del cruce con vehículos que no lo usan (como en la tabla y en Navegar: solo moto y 4x4). (PR 239)
+
+## 2.309.0 · 2026-12-21
+- 📷 Las fotos del diario se guardan con buena calidad para el libro impreso: hasta 2560 px (antes 1280) y con la fecha y el GPS de la foto dentro del archivo. (PR 235)
+- 🗂 Ajustes › Fotos del diario: puedes guardar también el original tal cual, dentro de la app (va en la copia con fotos) o en una carpeta del móvil que eliges (Chrome y Edge), donde sigue aunque borres la app. (PR 235)
+- 💾 Junto a las fotos y en Ajustes sale cuánto ocupa la app y cuánto le deja el navegador, y avisa si queda poco sitio. El libre real del móvil solo lo dicen sus ajustes (Almacenamiento). (PR 235)
+
 ## 2.308.0 · 2026-12-21
 - 🏔️ Cinco países nuevos de la ruta de la seda: Kazajistán, Uzbekistán, Kirguistán, Tayikistán y Turkmenistán. Gasóleo, cambio, visado, aduana, seguro de cada país, tasas de entrada de Turkmenistán, seguridad, clima, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 230)
 - 🗺️ Ruta base nueva: Asia central en unas siete semanas desde Almaty, con el lago Issyk-Kul, Song-Kul, Taskent, Samarcanda, Bujará y Jiva. (PR 230)

@@ -9,7 +9,7 @@ import {fmt, fmtDec, fdate, today, toast, download, slug, sure, toNum, APP_NAME}
 import {fuelPoints} from './geo.js';
 import {prepare, snap, PT_KM} from './follow.js';
 import {trackRows} from './roadbook.js';
-import {followed, osmOf} from './roadbookui.js';
+import {followed, osmOf, rbStyle} from './roadbookui.js';
 import {newLayer} from './markui.js';
 import {toGpx, layerGpx} from './gpx.js';
 import {RB_ICONS, DANGER_MAX, RB_MAX, rbFrom, rbRowsOf, rbStale, setRow, addAfter, delRow, dupRow, resnap, history, remember, undo, redo,
@@ -88,7 +88,9 @@ const edRow = (r, i, syms) => html`<li class="rb-ed" data-id="${r.id}"><div clas
 const confBadge = a => html`<span class="rb-conf c-${confLevel(a.c)}">${t(`rb.conf.${confLevel(a.c)}`)} · ${Math.round(a.c * 100)} %${a.s === 'osm' ? ' · OSM' : ''}</span>`; // i18n: no
 /** El editor de las viñetas de ly (T: su pista preparada): deshacer, rehacer y listo arriba; cada viñeta debajo. */
 export function rbEditor(ly, T) {
-  const h = H(ly), o = osmOf(ly), foot = driveGroup(S.vehicle?.type) === 'foot', rows = rbRowsOf(ly.rb, T).map(r => ({...r, tulip: tulipOf(T, r.km, o, foot)})), n = pending(ly.rb), syms = mySyms();
+  // el dibujo del cruce, como en la tabla y en Navegar: solo en estilo rally (moto y 4x4)
+  const h = H(ly), o = osmOf(ly), foot = driveGroup(S.vehicle?.type) === 'foot', rally = rbStyle() === 'rally',
+    rows = rbRowsOf(ly.rb, T).map(r => rally ? {...r, tulip: tulipOf(T, r.km, o, foot)} : r), n = pending(ly.rb), syms = mySyms();
   const pend = n ? html`<div class="row actbar rb-pend"><span>${t('rb.pending', {n})}</span><button class="sm pri" data-act="rbOkSure">✓ ${t('rb.okSure')}</button></div>` : '';
   return html`${pend}${checkCard(T, rows, o, ly.rb.no)}<div class="row actbar rb-ed-bar"><button class="sm" data-act="rbUndo" ${h.past.length ? '' : 'disabled'}>↶ ${t('rb.undo')}</button>
     <button class="sm" data-act="rbRedo" ${h.future.length ? '' : 'disabled'}>↷ ${t('rb.redo')}</button>${rows.length ? '' : html`<button class="sm" data-act="rbAdd">＋ ${t('rb.add')}</button>`}

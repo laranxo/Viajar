@@ -64,3 +64,47 @@ export function placeByTime(time, layers) {
   }
   return best;
 }
+
+/**
+ * Cabecera Exif (segmento APP1 entero, con su FFE1) de un JPEG, para ponerla en la foto reducida y que conserve la
+ * fecha, el GPS y la cámara. La orientación se deja en 1 (normal): la foto reducida ya está girada al dibujarla.
+ * buf: ArrayBuffer con el principio del archivo. null si no es un JPEG, no trae Exif o la cabecera está cortada.
+ */
+export function exifSegment(buf) {
+  try {
+    const v = new DataView(buf);
+    if (v.getUint16(0) !== 0xFFD8) return null;
+    for (let o = 2; o + 4 <= v.byteLength;) {
+      if (v.getUint8(o) !== 0xFF) return null;
+      const mk = v.getUint8(o + 1), len = v.getUint16(o + 2);
+      if (mk === 0xE1 && v.getUint32(o + 4) === 0x45786966) {
+        if (o + 2 + len > v.byteLength) return null; // cortada: mejor sin cabecera que con una rota
+        const seg = new Uint8Array(buf.slice(o, o + 2 + len));
+        upright(new DataView(seg.buffer), 10);
+        return seg;
+      }
+      if (mk === 0xDA) return null;
+      o += 2 + len;
+    }
+  } catch { /* cabecera rota */ }
+  return null;
+}
+/** Pone la orientación (etiqueta 0x0112 del primer directorio) a 1 en la cabecera TIFF que empieza en t. */
+function upright(v, t) {
+  const le = v.getUint16(t) === 0x4949, at = t + v.getUint32(t + 4, le), n = v.getUint16(at, le);
+  for (let i = 0; i < n; i++) {
+    const p = at + 2 + i * 12;
+    if (v.getUint16(p, le) === 0x0112) { v.setUint16(p + 8, 1, le); return; }
+  }
+}
+/**
+ * JPEG (Uint8Array, el que hace el navegador al reducir) con la cabecera Exif seg justo detrás del inicio, como pide
+ * Exif; la cabecera JFIF del navegador se quita (dice lo mismo). Sin seg, o si jpg no es un JPEG, lo devuelve igual.
+ */
+export function withExif(jpg, seg) {
+  if (!seg || jpg[0] !== 0xFF || jpg[1] !== 0xD8) return jpg;
+  const rest = jpg[2] === 0xFF && jpg[3] === 0xE0 ? 4 + (jpg[4] << 8 | jpg[5]) : 2; // salta el APP0 (JFIF)
+  const out = new Uint8Array(2 + seg.length + jpg.length - rest);
+  out.set(jpg.subarray(0, 2)); out.set(seg, 2); out.set(jpg.subarray(rest), 2 + seg.length);
+  return out;
+}

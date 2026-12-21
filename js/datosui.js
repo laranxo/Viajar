@@ -7,7 +7,7 @@ import {feedbackBtn} from './feedback.js';
 import {S, save, useState} from './model.js';
 import {field, actionBar} from './components.js';
 import {on, commit, render} from './events.js';
-import {today, toast, download, shareFile, fdate, megas} from './util.js';
+import {today, toast, download, shareFile, fdate} from './util.js';
 import {backupProblem, restoreBackup, undoRestore, dropPrev, syncOut, syncIn, storageInfo} from './restore.js';
 import {errorLog, clearErrors} from './errors.js';
 import {VERSION} from './install.js';
@@ -19,6 +19,7 @@ import {syncProblem, syncInfo} from './sync.js';
 import {allZip, allName} from './exportall.js';
 import {allowAdd} from './apoyoui.js';
 import {exampleBtn} from './ejemploui.js';
+import {fillOriginals} from './originalsui.js';
 
 /** Copia de seguridad: descargar, compartir, fotos, copiar y restaurar. */
 export const backupBox = () => html`<h2 id="copia">${t('set.backup')} ${hq('ajustes.copia')}</h2>
@@ -152,9 +153,8 @@ on('click', 'errCopy', async () => {
 });
 on('click', 'errClear', () => { clearErrors(); render(); });
 
-/** Rellena «Este móvil» con si guarda los datos para siempre y el espacio (asíncrono, tras pintar Ajustes). */
+/** Rellena «Este móvil» (si guarda los datos para siempre) y Fotos del diario (asíncrono, tras pintar Ajustes). */
 export async function fillDevice() {
-  const {kept, space: sp} = await storageInfo(), el = document.getElementById('stInfo');
-  if (!el) return;
-  el.textContent = (kept ? t('set.kept') : t('set.notKept')) + (sp ? ' ' + t('set.space', {used: megas(sp.usage), free: megas(sp.free)}) : '');
+  const [{kept}] = await Promise.all([storageInfo(), fillOriginals()]), el = document.getElementById('stInfo');
+  if (el) el.textContent = kept ? t('set.kept') : t('set.notKept'); // el espacio, en Fotos del diario (js/originalsui.js)
 }
