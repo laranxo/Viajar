@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.304.0 · 2026-12-21
+- ⏺ Viñetas al grabar: en Navegar, mientras grabas, 📍 Marcar y luego «📋 Viñeta» (giro, peligro, vado…) con su peligro (! a !!!), foto y nota de voz. Al parar, la pista grabada trae su roadbook hecho. (PR 233)
+- 📷 Al seguir un roadbook, Navegar enseña la foto y la nota de voz de la siguiente viñeta antes de llegar. (PR 233)
+
 ## 2.303.0 · 2026-12-21
 - 🔘 Botones más claros: lo que no hace falta a la vista va en un menú «⋯» con frases completas, y borrar queda el último y en rojo. (PR 232)
 - 🗺️ Paradas: cada parada lleva solo «⋯» (ver en el mapa, subir, bajar, recortar, vuelta circular y quitar); «Ordenar ▾» junta invertir, ida y vuelta y menos km. (PR 232)
