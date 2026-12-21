@@ -188,7 +188,7 @@ const H = {
   "js/valid.js": "7dc82e3d2353",
   "js/relief.js": "b4968d16cb71",
   "js/changelog.js": "b2b346081cfa",
-  "CHANGELOG.md": "3438d0996a05"
+  "CHANGELOG.md": "9e688bfdfef9"
 };
 const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v313';
 // Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día
