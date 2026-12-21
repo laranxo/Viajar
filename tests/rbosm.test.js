@@ -56,6 +56,10 @@ test('lo que hay por la pista: cruce recto, bifurcación, giro en un cruce, canc
   assert.ok(at('straight', 1), JSON.stringify(F));
   const fork = at('fork', 1.6); assert.ok(fork, 'bifurcación'); assert.equal(fork.side, 'R', 'la pista va por la derecha: el otro sale a la izquierda');
   const corner = at('xturn', 3); assert.ok(corner, 'giro en el cruce'); assert.equal(corner.side, 'L'); assert.equal(corner.icon, '⬅');
+  // los otros caminos de cada cruce, para su dibujo: respecto a por dónde llegas (0 recto, + derecha)
+  const near = (a, b) => a.length === b.length && [...a].sort((x, y) => x - y).every((x, i) => Math.abs(x - b[i]) <= 3);
+  assert.ok(near(at('straight', 1).arms, [-90, 90]), JSON.stringify(at('straight', 1).arms));
+  assert.ok(near(corner.arms, [0]), 'en la esquina, el otro camino sigue recto');
   assert.ok(at('gate', 1.3)); assert.ok(at('ford', 0.5)); assert.ok(at('bridge', 2.2, 0.04));
   assert.ok(at('paved', 1.6, 0.05), 'empieza el asfalto');
   assert.ok(!F.some(x => x.kind === 'unpaved'), 'al principio no se avisa: ya era tierra');

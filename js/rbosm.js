@@ -87,7 +87,9 @@ export function osmFeatures(T, data, r = OSM_R) {
     const dirs = list.map(a => bearing(n, nodes.get(a.to)));
     const back = (inDir + 180) % 360, from = argmin(dirs, d => Math.abs(turn(d, back))), take = argmin(dirs, d => Math.abs(turn(d, outDir)), from);
     if (take < 0) continue;
-    const ring = [list[take].way, list[from]?.way].find(w => w?.tags.junction === 'roundabout'), f = foot ? {foot: true} : {};
+    // los otros caminos del cruce (grados respecto a por dónde llegas) para su dibujo (js/tulip.js)
+    const arms = dirs.flatMap((d, i) => i === from || i === take ? [] : [Math.round(turn(inDir, d))]);
+    const ring = [list[take].way, list[from]?.way].find(w => w?.tags.junction === 'roundabout'), f = foot ? {foot: true, arms} : {arms};
     if (ring) { out.push({km, kind: 'roundabout', icon: '🔄', ring: ring.id, ...f}); continue; }
     const t = turn(inDir, outDir), others = dirs.map((d, i) => i === from || i === take ? null : turn(dirs[take], d)).filter(x => x != null);
     const forkOther = others.find(x => Math.abs(x) < 60 && Math.abs(turn(inDir, dirs[take] + x)) < 90);

@@ -1,7 +1,7 @@
 // Editor del roadbook (fase 1 del editor de roadbooks, Manu 2026-12-21) en Mapa › 📋 Roadbook: hacer editables las
 // casillas de la pista que sigues, cambiar cada viñeta (km, icono, texto, peligro y nota), añadir, duplicar y borrar,
 // deshacer y rehacer, y pasar el roadbook en un archivo (con su pista) o en GPX. La lógica está en js/rbedit.js.
-import {html} from './html.js';
+import {html, raw} from './html.js';
 import {t} from './i18n.js';
 import {S} from './model.js';
 import {on, commit, render} from './events.js';
@@ -9,11 +9,14 @@ import {fmt, fmtDec, fdate, today, toast, download, slug, sure, toNum, APP_NAME}
 import {fuelPoints} from './geo.js';
 import {prepare} from './follow.js';
 import {trackRows} from './roadbook.js';
-import {followed} from './roadbookui.js';
+import {followed, osmOf} from './roadbookui.js';
 import {newLayer} from './markui.js';
 import {toGpx, layerGpx} from './gpx.js';
 import {RB_ICONS, DANGER_MAX, RB_MAX, rbFrom, rbRowsOf, rbStale, setRow, addAfter, delRow, dupRow, resnap, history, remember, undo, redo,
-  dangerMark, capText, rbWaypoints, rbFile, readRbFile, rbMerge, pending, accept, acceptSure, discard, rbSig} from './rbedit.js';
+  dangerMark, capText, rbWaypoints, rbFile, readRbFile, rbMerge, pending, accept, acceptSure, discard, rbSig, cleanSyms, symAdd, symFields}
+  from './rbedit.js';
+import {tulipOf, tulipSvg} from './tulip.js';
+import {allowPro} from './apoyoui.js';
 import {RB_PROFILES, GAP_MIN, profileFor, suggest, confLevel} from './rbgen.js';
 import {driveGroup} from './drive.js';
 import {trackOsm} from './osmnet.js';
@@ -24,8 +27,6 @@ let editing = null, hist = history(), histOf = null;
 let gen = null;
 /** Descarga de OpenStreetMap en marcha: {i, n} (trozo por el que va), o null. */
 let osmBusy = null;
-/** Cruces y obstáculos de OpenStreetMap guardados para la pista tal como está (los de otra forma de la pista no valen). */
-const osmOf = ly => ly?.rbOsm?.sig === rbSig(ly.lines) ? ly.rbOsm : null;
 /** Confianza desde la que «Aceptar las seguras» da por buena una propuesta (las que salen de datos: 1). */
 const SURE = 0.9;
 /** ¿Se están editando las viñetas de ly? (no si la pista cambió: antes hay que recolocarlas). */
@@ -55,8 +56,16 @@ export function rbButtons(ly) {
     <label class="btn" for="rbIn">📂 ${t('rb.open')}</label><input type="file" id="rbIn" data-ch="rbOpen" accept=".json,application/json" hidden>`;
 }
 
-/** Una viñeta en el editor: número, km, CAP y parcial; icono, texto, peligro y nota; añadir detrás, duplicar y borrar. */
-const edRow = (r, i) => html`<li class="rb-ed" data-id="${r.id}"><div class="rb-ed-h"><b>${t('rb.n', {n: i + 1})}</b>
+/** Mis símbolos (biblioteca personal, Pro): viñetas tipo guardadas en Ajustes (viajan al sincronizar). */
+const mySyms = () => cleanSyms(S.settings.rbSyms);
+/** Elegir uno de mis símbolos para la viñeta id (pone su icono, texto y peligro). */
+const symPick = (id, syms) => syms.length ? html`<select data-ch="rbSym" data-id="${id}" aria-label="${t('rb.sym.pick')}">
+  <option value="">★ ${t('rb.sym.pick')}</option>${syms.map((x, i) => html`<option value="${i}">${x.icon} ${x.text}${x.danger ? ` ${dangerMark(x.danger)}` : ''}</option>`)}</select>` : '';
+/**
+ * Una viñeta en el editor: número, dibujo del cruce, km, CAP y parcial; icono, texto, peligro y nota; de mis símbolos
+ * o guardarla como uno; añadir detrás, duplicar y borrar.
+ */
+const edRow = (r, i, syms) => html`<li class="rb-ed" data-id="${r.id}"><div class="rb-ed-h">${r.tulip ? raw(tulipSvg(r.tulip, 40)) : ''}<b>${t('rb.n', {n: i + 1})}</b>
     <label>km <input class="num" inputmode="decimal" data-ch="rbKm" data-id="${r.id}" value="${fmt(r.km, 2)}"></label>
     <span class="small muted">${r.cap != null ? `${t('rb.cap')} ${capText(r.cap)}` : ''}${i ? ` · +${fmt(r.d, 2)}` : ''}</span></div>
   <div class="rb-ed-f"><select data-ch="rbIcon" data-id="${r.id}" aria-label="${t('rb.icon')}">${RB_ICONS.map(x => html`<option${x === r.icon ? ' selected' : ''}>${x}</option>`)}</select>
@@ -64,6 +73,7 @@ const edRow = (r, i) => html`<li class="rb-ed" data-id="${r.id}"><div class="rb-
     <select data-ch="rbDanger" data-id="${r.id}" aria-label="${t('rb.danger')}">${Array.from({length: DANGER_MAX + 1}, (_, n) =>
       html`<option value="${n}"${n === (r.danger || 0) ? ' selected' : ''}>${n ? dangerMark(n) : t('rb.danger0')}</option>`)}</select></div>
   <input data-ch="rbNote" data-id="${r.id}" value="${r.note}" maxlength="${RB_MAX.note}" placeholder="${t('rb.note')}" aria-label="${t('rb.note')}">
+  <span class="btns rb-sym">${symPick(r.id, syms)}<button class="sm" data-act="rbSymSave" data-id="${r.id}" ${r.text?.trim() ? '' : 'disabled'}>☆ ${t('rb.sym.save')}</button></span>
   ${r.auto ? html`<span class="btns rb-rev">${confBadge(r.auto)}
     <button class="sm pri" data-act="rbOk" data-id="${r.id}">✓ ${t('rb.ok')}</button><button class="sm" data-act="rbNo" data-id="${r.id}">✕ ${t('rb.no')}</button></span>` : ''}
   <span class="btns"><button class="sm" data-act="rbAdd" data-id="${r.id}">＋ ${t('rb.add')}</button><button class="sm" data-act="rbDup" data-id="${r.id}">⧉ ${t('rb.dup')}</button>
@@ -73,13 +83,17 @@ const edRow = (r, i) => html`<li class="rb-ed" data-id="${r.id}"><div class="rb-
 const confBadge = a => html`<span class="rb-conf c-${confLevel(a.c)}">${t(`rb.conf.${confLevel(a.c)}`)} · ${Math.round(a.c * 100)} %${a.s === 'osm' ? ' · OSM' : ''}</span>`; // i18n: no
 /** El editor de las viñetas de ly (T: su pista preparada): deshacer, rehacer y listo arriba; cada viñeta debajo. */
 export function rbEditor(ly, T) {
-  const h = H(ly), rows = rbRowsOf(ly.rb, T), n = pending(ly.rb);
+  const h = H(ly), o = osmOf(ly), foot = driveGroup(S.vehicle?.type) === 'foot', rows = rbRowsOf(ly.rb, T).map(r => ({...r, tulip: tulipOf(T, r.km, o, foot)})), n = pending(ly.rb), syms = mySyms();
   const pend = n ? html`<div class="row actbar rb-pend"><span>${t('rb.pending', {n})}</span><button class="sm pri" data-act="rbOkSure">✓ ${t('rb.okSure')}</button></div>` : '';
   return html`${pend}<div class="row actbar rb-ed-bar"><button class="sm" data-act="rbUndo" ${h.past.length ? '' : 'disabled'}>↶ ${t('rb.undo')}</button>
     <button class="sm" data-act="rbRedo" ${h.future.length ? '' : 'disabled'}>↷ ${t('rb.redo')}</button>${rows.length ? '' : html`<button class="sm" data-act="rbAdd">＋ ${t('rb.add')}</button>`}
     <button class="sm pri" data-act="rbDone">✓ ${t('rb.done')}</button></div>
-    <ol class="rb-edit">${rows.map(edRow)}</ol>`;
+    <ol class="rb-edit">${rows.map((r, i) => edRow(r, i, syms))}</ol>${symList(syms)}`;
 }
+/** Mis símbolos, con 🗑 para quitar cada uno (debajo del editor, plegado). */
+const symList = syms => syms.length ? html`<details class="rb-syms"><summary>★ ${t('rb.sym.mine', {n: syms.length})}</summary>
+  <ul>${syms.map((x, i) => html`<li>${x.icon} ${x.text}${x.danger ? html` <b class="rb-danger">${dangerMark(x.danger)}</b>` : ''}
+    <button class="sm" data-act="rbSymDel" data-i="${i}" aria-label="${t('rb.sym.del', {name: x.text})}">🗑</button></li>`)}</ul></details>` : '';
 
 /** Panel del generador: perfil, ángulo mínimo, distancias mínima y máxima entre viñetas y gasolineras; luego «Generar». */
 export function rbGenPanel(ly) {
@@ -125,6 +139,19 @@ on('change', 'rbKm', el => change(el, (rb, T) => { const v = toNum(el.value); re
 on('click', 'rbAdd', el => change(el, (rb, T) => addAfter(rb, T, el.dataset.id)));
 on('click', 'rbDup', el => change(el, rb => dupRow(rb, el.dataset.id)));
 on('click', 'rbDel', el => change(el, rb => sure(t('rb.n', {n: el.dataset.n})) ? delRow(rb, el.dataset.id) : rb));
+on('change', 'rbSym', el => { const x = mySyms()[+el.value]; if (x && allowPro('simbolos')) change(el, (rb, T) => setRow(rb, T, el.dataset.id, symFields(x))); else render(); });
+on('click', 'rbSymSave', el => {
+  const r = followed()?.rb?.rows.find(x => x.id === el.dataset.id), list = r && allowPro('simbolos') ? symAdd(S.settings.rbSyms, r) : null;
+  if (!list) return;
+  S.settings.rbSyms = list; toast(t('rb.sym.saved', {name: r.text.trim()}));
+  return commit();
+});
+on('click', 'rbSymDel', el => {
+  const syms = mySyms(), x = syms[+el.dataset.i];
+  if (!x || !sure(`★ ${x.text}`)) return;
+  S.settings.rbSyms = syms.filter((_, i) => i !== +el.dataset.i);
+  return commit();
+});
 on('click', 'rbUndo', () => { const ly = followed(), rb = ly && undo(H(ly), ly.rb); if (rb) { ly.rb = rb; return commit(); } });
 on('click', 'rbRedo', () => { const ly = followed(), rb = ly && redo(H(ly), ly.rb); if (rb) { ly.rb = rb; return commit(); } });
 on('click', 'rbDone', () => { editing = null; render(); });

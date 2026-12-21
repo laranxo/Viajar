@@ -591,6 +591,54 @@ export default async () => {
     }
   });
 
+  await ok('dibujo del cruce en moto y 4x4 (tabla, editor y Navegar) y Mis símbolos: guardar, poner en otra viñeta y quitar', async () => {
+    const before = (await page.evaluate(async () => (await import('./js/model.js')).S.layers.length));
+    const setType = type => page.evaluate(async x => { const {S, save} = await import('./js/model.js'); S.vehicle.type = x; await save(); }, type);
+    try {
+      // una pista en L (2 km al este y 1 km al norte) con un cruce de OpenStreetMap descargado en la esquina
+      await page.evaluate(async () => {
+        const {S, save} = await import('./js/model.js'), {prepare} = await import('./js/follow.js'), {rbFrom, rbSig} = await import('./js/rbedit.js');
+        S.layers.forEach(l => { delete l.follow; });
+        const ly = {id: 'ly_tul', name: 'Pista L', pts: [], lines: [[[-4, 40], [-4 + 2 / 85.39, 40], [-4 + 2 / 85.39, 40 + 1 / 111.03]]], fine: true, follow: true};
+        const T = prepare(ly), k = T.cum[1];
+        ly.rb = rbFrom(ly, T, [{km: 0, icon: '🏁', name: 'Salida'}, {km: k, icon: '⬅', name: 'Cruce'}, {km: 1, icon: '⬆', name: ''}, {km: T.total, icon: '🏁', name: 'Fin'}]);
+        ly.rbOsm = {sig: rbSig(ly.lines), date: '2026-12-21', items: [{km: k, kind: 'xturn', side: 'L', icon: '⬅', arms: [0, 90]}], cover: [[0, T.total]]};
+        S.layers.push(ly); S.settings.drive = {...(S.settings.drive || {}), moto: [{id: 'roadbook'}, {id: 'track'}]}; await save(); }); // i18n: no
+      await setType('moto');
+      await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForSelector('table.roadbook.rb-rally');
+      assert.equal(await page.locator('table.roadbook .rb-tulip').count(), 2, 'sin dibujo en la salida ni en la llegada');
+      assert.equal(await page.locator('table.roadbook tr:nth-child(3) .rb-tulip .arm').count(), 2, 'los otros dos caminos del cruce');
+      // Mis símbolos: ☆ en el cruce (con peligro) y ponerlo en la viñeta sin texto
+      await page.click('[data-act=rbEdit]'); await page.waitForSelector('.rb-edit .rb-ed .rb-tulip');
+      const [a, b] = await page.$$eval('.rb-edit .rb-ed', l => [l[2].dataset.id, l[1].dataset.id]);
+      await page.selectOption(`[data-ch=rbDanger][data-id="${a}"]`, '2');
+      await page.waitForFunction(async i => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_tul').rb.rows.find(r => r.id === i)?.danger === 2, a);
+      assert.ok(await page.$eval(`[data-act=rbSymSave][data-id="${b}"]`, e => e.disabled), 'sin texto no se guarda');
+      await page.click(`[data-act=rbSymSave][data-id="${a}"]`);
+      await page.waitForFunction(() => /Cruce/.test(document.querySelector('#toast')?.textContent || ''));
+      await page.waitForSelector(`[data-ch=rbSym][data-id="${b}"]`);
+      await page.selectOption(`[data-ch=rbSym][data-id="${b}"]`, '0');
+      await page.waitForFunction(async i => { const r = (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_tul').rb.rows.find(x => x.id === i);
+        return r?.icon === '⬅' && r.text === 'Cruce' && r.danger === 2; }, b);
+      assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.rbSyms.length), 1);
+      // quitar pregunta
+      await page.click('.rb-syms summary'); page.once('dialog', d => d.accept()); await page.click('[data-act=rbSymDel][data-i="0"]');
+      await page.waitForFunction(async () => !(await import('./js/model.js')).S.settings.rbSyms.length);
+      await page.click('[data-act=rbDone]');
+      // en Navegar, la siguiente con su dibujo
+      await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.drive-rb .rb-next');
+      assert.equal(await page.$('.drive-rb .rb-next .rb-tulip'), null, 'la salida, sin dibujo');
+      await page.click('.drive-rb [data-act=rbHand][data-d="1"]'); await page.waitForSelector('.drive-rb .rb-next .rb-tulip');
+      await page.click('[data-act=driveOff]');
+      // en camión, sin dibujo
+      await setType('camion'); await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForSelector('table.roadbook.rb-road');
+      assert.equal(await page.$('table.roadbook .rb-tulip'), null);
+    } finally {
+      await setType('camion');
+      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); delete S.settings.rbSyms; delete S.settings.drive?.moto; await save(); }, before);
+    }
+  });
+
   await ok('generar viñetas: perfil de serie del vehículo, propuestas con su confianza, aceptar las seguras, vale y descartar', async () => {
     const L = () => page.evaluate(async () => structuredClone((await import('./js/model.js')).S.layers));
     const before = (await L()).length;
@@ -684,7 +732,7 @@ export default async () => {
         S.layers.forEach(l => { delete l.follow; });
         const ly = {id: 'ly_nav', name: 'Pista nav', pts: [], lines: [[[-4, 40], [-3.8, 40]]], fine: true, follow: true}, T = prepare(ly);
         ly.rb = rbFrom(ly, T, [{km: 0, icon: '🏁', name: 'Salida'}, {km: 2, icon: '⬅', name: 'Cruce A'}, {km: 2.05, icon: '➡', name: 'Cruce B'}, {km: 8, icon: '⬆', name: 'Pozo C'}, {km: T.total, icon: '🏁', name: 'Fin'}]);
-        S.layers.push(ly); S.settings.drive = {...(S.settings.drive || {}), truck: ['roadbook', 'track']}; await save(); }); // i18n: no
+        S.layers.push(ly); S.settings.drive = {...(S.settings.drive || {}), truck: [{id: 'roadbook'}, {id: 'track'}]}; await save(); }); // i18n: no
       await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.drive-rb .rb-next');
       await page.waitForFunction(() => window.__fixAt);
       await page.evaluate(x => window.__fixAt(40, x, 90), lon(1));
