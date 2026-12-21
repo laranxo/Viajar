@@ -12,6 +12,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🎓 Viaje de ejemplo para aprender: «Ver un viaje de ejemplo» (en Ayuda › Tutoriales, Ajustes › Perfiles y al acabar el primer uso) abre un viaje inventado a Marruecos que va por el día 9. Trae ruta con noches, diario con gastos en euros y dírhams, repostajes, presupuesto, papeles que caducan, fronteras marcadas, mantenimiento con una avería, convoy con un segundo vehículo, gastos repartidos entre cuatro y avisos del grupo. (PR 219)
 - 🔒 Va en un perfil aparte: tus datos no se tocan. Arriba, «Volver a mi perfil» te devuelve a ellos y «Empezar de nuevo» deja el ejemplo como al principio. (PR 219)
 
+## 2.292.0 · 2026-12-21
+- 🧭 Navegar con tus viñetas: la siguiente cambia al PASARLA, no al acercarte, así que dos cruces seguidos no se saltan; un salto del GPS (túnel, ida y vuelta) no la mueve. Aviso una vez al acercarte, con su peligro. (PR 222)
+- ◀ ▶ y el mando (↑ ↓) mueven las viñetas a mano; en Ajustes › Modo conducción eliges avanzar con el GPS y a mano, solo con el GPS o solo a mano. (PR 222)
+
 ## 2.291.0 · 2026-12-21
 - 🇵🇱 Siete países nuevos: Polonia, Chequia, Eslovaquia, Hungría, Lituania, Letonia y Estonia, con gasóleo, cambio, visado, viñetas (también para moto y autocaravana de más de 3,5 t), autopistas privadas polacas, seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 221)
 - 🗺️ Dos rutas base nuevas: Europa del Este (Polonia, Chequia, Eslovaquia y Hungría) y el Báltico hasta Tallin, con el ferri Tallin–Helsinki. (PR 221)
