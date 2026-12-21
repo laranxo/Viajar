@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.314.0 · 2026-12-21
+- 🌊 Vados: en Vehículo › Medidas y peso puedes poner la altura de vadeo de tu vehículo (la del manual). Cada vado de una pista y de la ruta se compara con la profundidad que dice OpenStreetMap: más hondo, rojo; casi a tu límite o sin profundidad conocida, ámbar «mira antes». Salen en la lista de la pista, como un círculo en el mapa y, en Navegar, el siguiente por delante. Con convoy manda el que menos vadea. (PR 244)
+
 ## 2.313.0 · 2026-12-21
 - ↪ El dibujo del cruce dice lo mismo que el texto: las viñetas propuestas en un giro van en la esquina, no 100 m antes o después (con el ruido del GPS el dibujo salía recto). El viaje de ejemplo se rehace solo con sus viñetas bien puestas. (PR 242)
 - 📱 Navegar en vertical con el roadbook grande y mapa: 📍 Marcar y ⏺ Grabar, solo con su icono arriba a la derecha; la siguiente parada, en una línea abajo (no tapa tu posición); los créditos del mapa, en una línea que se despliega al tocarla; ⋯ y ✕ del mismo tamaño. (PR 242)

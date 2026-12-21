@@ -105,3 +105,22 @@ test('líneas de un trozo en el mapa: empiezan y acaban en sus km aunque no haya
   assert.equal(two.length, 2, 'cruza el hueco: dos líneas, sin raya por el medio');
   assert.ok(two[0].at(-1)[0] <= -3.9 + 1e-9 && two[1][0][0] >= -3.5 - 1e-9);
 });
+
+test('vados de la pista: cada uno contra tu vadeo (con convoy, el peor); no tiñen el trozo del camino', async () => {
+  const {fordsFit} = await import('../js/fit.js');
+  const V = {type: 'todoterreno', awd: true, ford: 0.7}, moto = {type: 'moto', ford: 0.3};
+  const items = [{km: 1, kind: 'ford', depth: 0.5}, {km: 2, kind: 'gate'}, {km: 3, kind: 'ford'}, {km: 4, kind: 'ford', depth: 0.2}];
+  assert.deepEqual(fordsFit(items, [V]).map(f => [f.from, f.lvl, f.why[0]?.tight || false]), [[1, 0, false], [3, 1, false], [4, 0, false]]);
+  assert.deepEqual(fordsFit(items, [V, moto]).map(f => f.lvl), [2, 1, 0], 'la moto manda: 0,5 m es más que sus 0,3 m');
+  const F = trackFit([[0, 5, {highway: 'track', tracktype: 'grade2', ford: 'yes'}]], [V], 5, items);
+  assert.deepEqual(F.parts.map(p => p.lvl), [0], 'el vado va por su punto, no por todo el camino');
+  assert.equal(F.fords.length, 3);
+  assert.deepEqual(trackFit([], [V], 1).fords, [], 'sin items, sin vados');
+});
+
+test('vados con convoy: las bicis y los de a pie no cuentan si hay alguno con motor; solos, «mira antes»', async () => {
+  const {fordsFit} = await import('../js/fit.js');
+  const items = [{km: 1, kind: 'ford', depth: 0.2}];
+  assert.equal(fordsFit(items, [{type: 'todoterreno', ford: 0.7}, {type: 'bici'}])[0].lvl, 0);
+  assert.equal(fordsFit(items, [{type: 'bici'}])[0].lvl, 1);
+});

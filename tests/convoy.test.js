@@ -19,6 +19,8 @@ test('se eligen en Vehículo los que van con el activo; sin ellos, todo como ant
   const moto = add('moto', {name: 'Moto de Ana'});
   assert.deepEqual(convoyOthers(), []);
   assert.equal(envelope(S.vehicle), S.vehicle, 'sin convoy, el vehículo tal cual');
+  assert.equal(envelope(S.vehicle, [{...moto, ford: 0.3}]).ford, 0, 'vadeo del convoy: sin dato si a alguno le falta');
+  assert.equal(envelope({...S.vehicle, ford: 0.8}, [{...moto, ford: 0.3}, {type: 'bici'}]).ford, 0.3, 'el menor; la bici no cuenta');
   assert.match(String(vehView()), /data-act="convoyVeh" data-id="cv1" aria-pressed="false"[^]*Moto de Ana/);
   await handler('click', 'convoyVeh')({dataset: {id: moto.id}});
   assert.deepEqual(convoyOthers().map(v => v.name), ['Moto de Ana']);

@@ -120,7 +120,7 @@ export default async () => {
   await ok('restricciones para tu vehículo: Ruta comprueba tramo a tramo (OSRM + Overpass), avisa del gálibo bajo para el camión, no para un coche, y En ruta lo anuncia', async () => {
     let osrm = 0, ovp = 0;
     await page.route(/router\.project-osrm\.org\/.*annotations=nodes/, r => { osrm++; return r.fulfill({contentType: 'application/json', body: JSON.stringify({routes: [{legs: [{annotation: {nodes: [1, 2, 3, 4, 5, 6]}}]}]})}); });
-    await page.route(/\/api\/interpreter$/, r => { if (!/way\(bn\)/.test(decodeURIComponent(r.request().postData() || ''))) return r.fulfill({contentType: 'application/json', body: '{"elements":[]}'}); ovp++; return r.fulfill({contentType: 'application/json', body: JSON.stringify({elements: [
+    await page.route(/\/api\/interpreter$/, r => { if (!/way\(bn\.r\)/.test(decodeURIComponent(r.request().postData() || ''))) return r.fulfill({contentType: 'application/json', body: '{"elements":[]}'}); ovp++; return r.fulfill({contentType: 'application/json', body: JSON.stringify({elements: [
       {type: 'way', id: 77, nodes: [2, 3], tags: {maxheight: '3.2', name: 'Puente del tren'}, geometry: [{lat: 36.1, lon: -5.4}, {lat: 36.11, lon: -5.41}]},
       {type: 'way', id: 78, nodes: [9, 4], tags: {hgv: 'no'}, geometry: [{lat: 36.1, lon: -5.4}, {lat: 36.11, lon: -5.41}]}]})}); });
     await go('ruta');

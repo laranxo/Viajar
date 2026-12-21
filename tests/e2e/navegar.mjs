@@ -1074,6 +1074,52 @@ export default async () => {
     }
   });
 
+  await ok('🌊 vados de la pista contra la altura de vadeo de Vehículo: en la lista, en el mapa y el siguiente en Navegar', async () => {
+    const before = (await page.evaluate(async () => (await import('./js/model.js')).S.layers.length)), overpass = /\/api\/interpreter$/;
+    // una pista buena con un vado de 0,8 m en medio (km 4,3) y otro sin profundidad al final
+    const N = (id, lon, tags) => ({type: 'node', id, lat: 40, lon, ...tags ? {tags} : {}});
+    const els = [N(1, -4), N(2, -3.9), N(3, -3.85), {type: 'way', id: 10, nodes: [1, 2, 3], tags: {highway: 'track', tracktype: 'grade1'}},
+      N(5, -3.95, {ford: 'yes', depth: '0.8'}), N(6, -3.86, {ford: 'yes'})];
+    await page.route(overpass, r => r.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify({elements: els})}));
+    const fitl = () => page.textContent('.tracks .trk:last-child .fitl');
+    try {
+      await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.layers.forEach(l => { delete l.follow; });
+        S.layers.push({id: 'ly_ford', name: 'Pista vado', pts: [], lines: [[[-4, 40], [-3.9, 40], [-3.85, 40]]], fine: true});
+        Object.assign(S.vehicle, {type: 'camion', awd: true, width: 2.5, ford: null}); S.settings.drive = {...(S.settings.drive || {}), truck: [{id: 'track'}]}; await save(); }); // i18n: no
+      // la altura de vadeo se pone en Vehículo › Medidas y peso
+      await go('vehiculo');
+      await page.fill('[data-ch=vehicle][data-k=ford]', '0,6'); await page.press('[data-ch=vehicle][data-k=ford]', 'Tab');
+      await page.waitForFunction(async () => (await import('./js/model.js')).S.vehicle.ford === 0.6);
+      await go('mapa');
+      await page.click('.tracks .trk:last-child [data-act=fitGet]');
+      await page.waitForSelector('.tracks .trk:last-child .fitl summary');
+      assert.match(await page.textContent('.tracks .trk:last-child .fitl summary'), /🌊 vados: 2/);
+      await page.click('.tracks .trk:last-child .fitl summary');
+      assert.match(await fitl(), /🔴 km 4,3: 🌊 vado de 0,8 m: más hondo que tu altura de vadeo \(0,6 m\)/);
+      assert.match(await fitl(), /🟡 km 1[12],[0-9]: 🌊 vado sin profundidad conocida: mira antes de cruzar/);
+      assert.match(await fitl(), /cambia con la lluvia.*Key:ford/s);
+      // en el mapa (lienzo de Leaflet): cada vado que hay que mirar, un círculo de su color con lo que pasa
+      const drawn = await page.evaluate(async () => { const {S} = await import('./js/model.js'), {fitDraw} = await import('./js/fitui.js'), out = [];
+        const L = {polyline: () => ({bindTooltip: () => null}), circleMarker: (ll, o) => ({bindTooltip: tip => out.push([o.color, tip])})};
+        fitDraw(L, {addLayer: () => {}}, S.layers.at(-1), c => c.map(([lon, lat]) => [lat, lon])); return out; });
+      assert.deepEqual(drawn.map(d => d[0]), ['#d62828', '#e8a317']);
+      assert.match(drawn[0][1], /km 4,3: 🌊 vado de 0,8 m/);
+      // en Navegar, siguiendo la pista: el vado por delante
+      await page.evaluate(() => { Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+        watchPosition: ok => { window.__fixAt = (lat, lon) => ok({timestamp: Date.now(), coords: {latitude: lat, longitude: lon, speed: 15, heading: 90, altitude: 600, accuracy: 5}}); return 5; },
+        clearWatch: () => {}, getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+      await page.click('.tracks .trk:last-child [data-act=layerFollow]');
+      await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('#drv-trk');
+      await page.waitForFunction(() => window.__fixAt);
+      await page.evaluate(() => window.__fixAt(40, -3.99));
+      await page.waitForFunction(() => /No apta en 3,4 km: 🌊 vado de 0,8 m/.test(document.querySelector('#drv-trk')?.textContent || ''));
+      await page.click('[data-act=driveOff]');
+    } finally {
+      await page.unroute(overpass);
+      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); S.vehicle.ford = null; delete S.settings.drive?.truck; await save(); delete window.__fixAt; }, before);
+    }
+  });
+
   await ok('potencia del mapa: Ajustes elige Ligero (sin animaciones ni relieve) o Completo, y Automático dice el nivel de ahora', async () => {
     await go('ajustes');
     const sel = '[data-ch=power]'; // i18n: no
