@@ -948,6 +948,83 @@ export default async () => {
     }
   });
 
+  await ok('al salirte de la pista, «¿Y ahora?»: seguir al siguiente punto, volver o no avisar; y 🎯 Ir aquí con su camino por carretera', async () => {
+    const before = (await page.evaluate(async () => (await import('./js/model.js')).S.layers.length));
+    const lon = km => -4 + km / 85.39, fixAt = (lat, x) => page.evaluate(([a, b]) => window.__fixAt(a, b, 90), [lat, x]);
+    const goal = () => page.evaluate(() => document.querySelector('#drv-goal')?.textContent || '');
+    const toastIs = re => page.waitForFunction(re => new RegExp(re).test(document.querySelector('#toast')?.textContent || ''), re.source);
+    try {
+      await go('mapa');
+      await page.evaluate(() => { Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+        watchPosition: ok => { window.__fixAt = (lat, lon, heading) => ok({timestamp: Date.now(), coords: {latitude: lat, longitude: lon, speed: 15, heading, altitude: 600, accuracy: 5}}); return 5; },
+        clearWatch: () => {}, getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+      await page.evaluate(async () => {
+        const {S, save} = await import('./js/model.js');
+        S.layers.forEach(l => { delete l.follow; }); delete S.settings.goal;
+        S.layers.push({id: 'ly_off', name: 'Pista off', pts: [{lat: 40, lon: -3.95, name: 'Pozo'}], lines: [[[-4, 40], [-3.9, 40], [-3.8, 40]]], fine: true, follow: true});
+        S.settings.drive = {...(S.settings.drive || {}), truck: [{id: 'track'}, {id: 'compass'}]}; await save(); }); // i18n: no
+      await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('#drv-trk');
+      await page.waitForFunction(() => window.__fixAt);
+      await fixAt(40, lon(2));
+      // a 1 km de la pista, dos lecturas: fuera, con sus tres salidas
+      await fixAt(40.01, lon(2.2)); await fixAt(40.01, lon(2.3));
+      await page.waitForSelector('#drv-trk [data-act=offSkip]');
+      assert.match(await page.textContent('#drv-trk'), /¿Y ahora\?.*Volver a la pista.*Seguir hasta Pozo.*No avisar/s);
+      // seguir hasta el siguiente punto: arriba el destino, la brújula apunta allí; al llegar a la pista junto a él, se quita
+      await page.click('#drv-trk [data-act=offSkip]');
+      await page.waitForFunction(() => /Seguir hasta Pozo/.test(document.querySelector('#drv-goal')?.textContent || ''));
+      await fixAt(40.01, lon(2.4));
+      assert.match(await goal(), /km/);
+      assert.match(await page.textContent('#drv-cmp'), /Hacia Pozo/);
+      assert.equal(await page.$('#drv-trk [data-act=offSkip]'), null, 'ya elegiste: sin preguntar otra vez');
+      await fixAt(40, lon(4.27));
+      await toastIs(/De nuevo en la pista/);
+      await page.waitForFunction(() => !document.querySelector('#drv-goal'));
+      // no avisar: sin preguntas hasta volver; al volver, otra vez
+      await fixAt(40.01, lon(5)); await fixAt(40.01, lon(5.1));
+      await page.waitForSelector('#drv-trk [data-act=offQuiet]'); await page.click('#drv-trk [data-act=offQuiet]');
+      await page.waitForFunction(() => /sin avisos/.test(document.querySelector('#drv-trk')?.textContent || ''));
+      assert.equal(await page.$('#drv-trk [data-act=offBack]'), null);
+      await fixAt(40, lon(5.2)); await fixAt(40.01, lon(5.3)); await fixAt(40.01, lon(5.4));
+      await page.waitForSelector('#drv-trk [data-act=offBack]');
+      // volver por lo más corto: el punto de la pista debajo de ti
+      await page.click('#drv-trk [data-act=offBack]');
+      await page.waitForFunction(() => /Volver a la pista/.test(document.querySelector('#drv-goal')?.textContent || ''));
+      assert.match(await goal(), /1(,\d)? km/, 'a 1 km en línea recta');
+      await fixAt(40, lon(5.4));
+      await page.waitForFunction(() => !document.querySelector('#drv-goal'));
+      await page.click('[data-act=driveOff]');
+      // 🎯 Ir aquí desde la ficha de un punto cualquiera del mapa: entra en Navegar con el destino arriba
+      await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.layers.forEach(l => { delete l.follow; }); await save(); });
+      await go('panel'); await go('mapa'); await page.waitForSelector('#lmap .leaflet-map-pane', {state: 'attached'}); await page.waitForTimeout(300);
+      const box = await page.locator('#lmap').boundingBox();
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 3);
+      await page.click('.leaflet-popup [data-act=goHere]');
+      await page.waitForSelector('#drv-goal');
+      assert.match(await goal(), /Hacia Punto elegido/);
+      const g = await page.evaluate(async () => (await import('./js/model.js')).S.settings.goal);
+      // con conexión, el camino por carretera (con el servicio de rutas, aquí de prueba), a rayas en el mapa
+      await page.route('**/route/v1/**', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({routes: [{distance: 12345, duration: 900,
+        geometry: {coordinates: [[g.lon + 0.05, g.lat], [g.lon, g.lat]]}}]})}));
+      await page.waitForFunction(() => window.__fixAt);
+      await fixAt(g.lat, g.lon + 0.05);
+      await page.click('#drv-goal [data-act=goalRoad]');
+      await page.waitForFunction(() => /12 km por carretera/.test(document.querySelector('#drv-goal')?.textContent || ''));
+      assert.ok((await page.evaluate(async () => (await import('./js/model.js')).S.settings.goal.road.geom.length)) === 2);
+      // al llegar, se quita solo
+      await fixAt(g.lat, g.lon + 0.0005);
+      await toastIs(/Has llegado a Punto elegido/);
+      await page.waitForFunction(async () => !(await import('./js/model.js')).S.settings.goal);
+      // el destino no viaja al sincronizar (es de este móvil)
+      assert.ok(await page.evaluate(async () => { const s = await import('./js/sync.js'); const {S} = await import('./js/model.js');
+        S.settings.goal = {lat: 1, lon: 2, name: '', kind: 'point'}; const out = !('goal' in s.payload(S).settings); delete S.settings.goal; return out; }));
+      await page.click('[data-act=driveOff]');
+    } finally {
+      await page.unroute('**/route/v1/**');
+      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); delete S.settings.goal; delete S.settings.drive?.truck; await save(); delete window.__fixAt; }, before);
+    }
+  });
+
   await ok('potencia del mapa: Ajustes elige Ligero (sin animaciones ni relieve) o Completo, y Automático dice el nivel de ahora', async () => {
     await go('ajustes');
     const sel = '[data-ch=power]'; // i18n: no
