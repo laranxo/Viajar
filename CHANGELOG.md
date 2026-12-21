@@ -8,10 +8,19 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.301.0 · 2026-12-21
+## 2.305.0 · 2026-12-21
 - 🏔️ Cinco países nuevos de la ruta de la seda: Kazajistán, Uzbekistán, Kirguistán, Tayikistán y Turkmenistán. Gasóleo, cambio, visado, aduana, seguro de cada país, tasas de entrada de Turkmenistán, seguridad, clima, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 230)
 - 🗺️ Ruta base nueva: Asia central en unas siete semanas desde Almaty, con el lago Issyk-Kul, Song-Kul, Taskent, Samarcanda, Bujará y Jiva. (PR 230)
 - 🚁 Los drones no entran en Uzbekistán; Turkmenistán solo con visado de tránsito de 5 días o con agencia. (PR 230)
+
+## 2.302.0 · 2026-12-21
+- 🖨 Roadbook en papel: en Mapa › 📋 Roadbook, Imprimir lo saca en A4 con el dibujo de cada cruce, km, parcial, peligro, nota y CAP (gratis). Desde el diálogo se guarda también en PDF. (PR 227)
+- 🧻 Rollo de 148 mm para los portarrollos de moto y 4x4, y 📄 PDF con las coordenadas y la foto de cada casilla (Xeito Pro). (PR 227)
+
+## 2.301.0 · 2026-12-21
+- ▸ Países: al cambiar de país ya no se abre un apartado de datos que no abriste. Cada categoría (Seguros, Visados…) se recuerda por su nombre; antes, por su puesto en la lista. (PR 231)
+- ▾ «Desplegar todo» y «Plegar todo» valen solo mientras estás en la pantalla: al volver, sale como la dejaste y no con todo abierto. Lo que abres o pliegas tocando un título se sigue recordando. (PR 231)
+- 🧹 Al actualizar, todas las pantallas vuelven a salir plegadas como de serie, una sola vez: lo que dejó abierto «Desplegar todo» no se distinguía de lo que abriste tú. (PR 231)
 
 ## 2.300.0 · 2026-12-21
 - 🎓 Cada tutorial guiado trae «Con el viaje de ejemplo»: lo abre y sigue el tutorial con datos de muestra, sin tocar los tuyos. (PR 229)

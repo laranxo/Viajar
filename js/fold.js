@@ -1,6 +1,6 @@
 // Bloques plegables (pedido por Manu el 2026-12-13): los bloques largos o de consulta salen plegados, solo con su
 // título, y se despliegan al tocarlo. Así cada pantalla empieza más corta y hay menos que desplazar. Lo que el usuario
-// abre o cierra se recuerda (S.settings.folds). Nunca se pliegan avisos, fuentes ni lo que se apunta a diario.
+// abre o cierra se recuerda (S.settings.blockOpen). Nunca se pliegan avisos, fuentes ni lo que se apunta a diario.
 import {S, save} from './model.js';
 import {t} from './i18n.js';
 
@@ -40,14 +40,22 @@ export function foldParts(btn, root) {
   return {head, body};
 }
 
-/** Bloques abiertos por un enlace o un tutorial (reveal) en la pantalla a la vista: siguen abiertos al repintarla (al
- *  ocultar una partida, por ejemplo), sin recordarlo; se olvidan al cambiar de pantalla. */
-const revealed = new Set();
-let revealedOn = null;
+/** Bloques abiertos o plegados solo mientras se está en la pantalla (clave → abierto): los que abre un enlace o un
+ *  tutorial (reveal) y los de «Desplegar todo» / «Plegar todo». Siguen así al repintarla (al ocultar una partida, por
+ *  ejemplo), sin recordarlo; se olvidan al cambiar de pantalla, que vuelve a salir como el usuario la dejó (Manu
+ *  2026-12-21: al cambiar de pantalla salían desplegadas secciones que no había abierto). */
+const temp = new Map();
+let tempOn = null;
 
-/** ¿Está abierto el bloque? Lo que eligió el usuario manda; si no eligió, abierto si se abrió por un enlace o no es
- *  de FOLDED. */
-const isOpen = (key, id) => S.settings.folds?.[key] ?? (revealed.has(key) || !FOLDED.includes(id));
+/** ¿Está abierto el bloque? Primero lo de esta visita; luego lo que eligió el usuario; si no, abierto salvo los de FOLDED.
+ *  Lo elegido va en S.settings.blockOpen desde la 2.300.0: antes iba en S.settings.folds (con los grupos de foldGroups)
+ *  junto a lo que dejaba «Desplegar todo», que no se distingue de lo elegido; así todas las pantallas empiezan de cero. */
+const isOpen = (key, id) => temp.get(key) ?? S.settings.blockOpen?.[key] ?? !FOLDED.includes(id);
+
+/** Clave con la que se recuerda un bloque: su id; si el id se repite en la pantalla, el apartado que diga su título
+ *  (data-fold, p. ej. la categoría en los datos de Países) o, si no lo dice, el orden (id#n). Con el orden solo, al
+ *  cambiar de país se abría otra categoría: la que caía en el mismo puesto. */
+export const foldKey = (id, n, sub) => sub ? `${id}#${sub}` : n ? `${id}#${n}` : id;
 
 function show(b, open) {
   b.head.classList.toggle('fold-open', open);
@@ -71,14 +79,14 @@ const blocks = new WeakMap();
  * bloque entero (también tocando el título). El «?» sigue a la vista con el bloque plegado.
  */
 export function foldBlocks(root, screen) {
-  if (revealedOn !== screen) { revealed.clear(); revealedOn = screen; }
+  if (tempOn !== screen) { temp.clear(); tempOn = screen; }
   const seen = {};
   for (const q of root.querySelectorAll('.hq[data-hq]')) {
     const id = q.dataset.hq;
     if (!id.startsWith(screen + '.')) continue;
     const parts = foldParts(q, root);
     if (!parts || !parts.body.length || blocks.has(parts.head)) continue;
-    const n = seen[id] = (seen[id] ?? -1) + 1, key = n ? `${id}#${n}` : id;
+    const n = seen[id] = (seen[id] ?? -1) + 1, key = foldKey(id, n, parts.head.dataset.fold);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'fold-b'; // i18n: no (clase)
@@ -95,7 +103,8 @@ export function foldBlocks(root, screen) {
 function toggle(b) {
   const open = !opened(b);
   show(b, open);
-  (S.settings.folds ||= {})[b.key] = open;
+  temp.delete(b.key);
+  (S.settings.blockOpen ||= {})[b.key] = open;
   save();
   syncAll();
 }
@@ -119,12 +128,12 @@ function syncAll() {
   allBtn.textContent = t(`fold.all.${act}`); // i18n: claves fold.all.* (con texto: un icono solo no se entendía, Manu 2026-12-14)
 }
 
-/** Despliega todos los bloques de la pantalla si alguno está plegado, o los pliega todos si no; se recuerda. */
+/** Despliega todos los bloques de la pantalla si alguno está plegado, o los pliega todos si no, solo mientras se esté
+ *  en ella, para echar un vistazo: la próxima vez sale como el usuario la dejó bloque a bloque (Manu 2026-12-21: lo
+ *  recordado de «Desplegar todo» abría secciones en cada visita). */
 export function toggleAll() {
   const list = onScreen(), open = allAction(list.map(opened)) === 'open';
-  const folds = S.settings.folds ||= {};
-  for (const b of list) { show(b, open); folds[b.key] = open; }
-  save();
+  for (const b of list) { show(b, open); temp.set(b.key, open); }
   syncAll();
 }
 
@@ -138,7 +147,7 @@ export function reveal(el) {
   for (let d = el.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true; // también <details> propios
   for (let n = el; n && n !== document.body; n = n.parentElement) {
     const b = blocks.get(n) || (n.classList.contains('fold-off') && blocks.get(headOf(n)));
-    if (b && !opened(b)) { show(b, true); revealed.add(b.key); syncAll(); return true; }
+    if (b && !opened(b)) { show(b, true); temp.set(b.key, true); syncAll(); return true; }
   }
   return false;
 }

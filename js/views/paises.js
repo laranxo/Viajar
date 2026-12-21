@@ -125,7 +125,7 @@ export function view() {
   ${correctionsLine()}
   ${safetyCard(c)}
   ${Object.entries(CATEGORIES).map(([cat, title]) => { const L = items.filter(x => x.category === cat);
-    return L.length ? html`<h2>${cat === 'visados' ? t('pc.visas', {title, nat}) : title} ${hq('paises.datos')}</h2>${L.map(dataCard)}` : ''; })}
+    return L.length ? html`<h2 data-fold="${cat}">${cat === 'visados' ? t('pc.visas', {title, nat}) : title} ${hq('paises.datos')}</h2>${L.map(dataCard)}` : ''; })}
 
   <h2>${t('nav.tab.fronteras')} ${hq('paises.fronteras')}</h2>
   ${schengenLine(c)}

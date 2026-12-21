@@ -78,6 +78,8 @@ const TOTAL = [() => t('rb.total'), r => fmt(r.km, 1)], PART = [() => t('rb.part
 const COLS = {
   road: [TOTAL, PART], rally: [TOTAL, PART, [() => t('rb.cap'), cap]], time: [[() => t('rb.time'), eta], TOTAL]
 };
+/** Texto de una casilla como en la tabla: su nombre (o la subida o bajada) y el terreno que sigue (para el papel). */
+export const rbLabel = r => `${rbName(r)}${r.terrain && r.terrain !== 'convencional' ? ` → ${TERRAINS[r.terrain]}` : ''}`;
 /** Una casilla: las columnas de la forma, icono, nombre y el terreno que sigue. */
 const row = (r, cols, cls = '') => html`<tr class="${cls}">${cols.map(([, f]) => html`<td class="num">${f(r)}</td>`)}
   <td class="ic">${r.tulip ? html`<span class="rb-tul">${raw(tulipSvg(r.tulip, 40))}${r.icon}</span>` : r.icon}</td><td>${
