@@ -91,17 +91,34 @@ export const pending = rb => rb?.rows.filter(r => r.auto).length || 0;
 export const accept = (rb, id) => withRows(rb, rb.rows.map(r => r.id === id ? reviewed(r) : r));
 /** Da por buenas las propuestas con confianza de al menos min. */
 export const acceptSure = (rb, min) => withRows(rb, rb.rows.map(r => r.auto && r.auto.c >= min ? reviewed(r) : r));
+/** Propuestas descartadas que se recuerdan (para no volver a proponerlas al generar otra vez). */
+const NO_MAX = 1000;
+/** Descarta la propuesta id: se borra y se recuerda dónde estaba y qué era, para no volver a proponerla. */
+export function discard(rb, id) {
+  const r = rb.rows.find(x => x.id === id); if (!r) return rb;
+  return {...delRow(rb, id), no: [...(rb.no || []), {km: r.km, k: r.auto?.k ?? ''}].slice(-NO_MAX)};
+}
 /**
- * Junta lo propuesto por el generador (rows: [{km, icon, text, auto}]) con el roadbook de la pista (rb, o null): se
- * quedan tus viñetas (las revisadas o hechas a mano) y lo propuesto antes se cambia por lo nuevo, salvo donde ya hay
- * una tuya a menos de near km. Ids sacados de la pista y del sitio: dos móviles con lo mismo no las repiten.
+ * Junta lo propuesto por el generador (rows: [{km, icon, text, auto: {k, c}}]) con el roadbook de la pista (rb, o
+ * null): se quedan tus viñetas (las revisadas o hechas a mano) y lo propuesto antes se cambia por lo nuevo, salvo
+ * donde ya hay una tuya a menos de near km o descartaste lo mismo. Si no caben todas (RB_MAX.rows), van antes la
+ * salida, la llegada y las de más confianza. Ids sacados de la pista y del sitio (dos móviles no las repiten), sin repetir.
  */
 export function rbMerge(rb, ly, T, rows, near) {
-  const mine = rb ? rb.rows.filter(r => !r.auto) : [], sig = rbSig(ly.lines);
-  const add = rows.filter(x => !mine.some(r => Math.abs(r.km - x.km) < near))
-    .map(x => ({...newRow(T, x.km, x, 'rb_' + hash(JSON.stringify([ly.id, sig, +x.km.toFixed(3), x.auto?.k]))), ...(x.auto ? {auto: x.auto} : {})}));
-  return withRows(rb || {v: 1}, [...mine, ...add], ly.lines);
+  const mine = rb ? rb.rows.filter(r => !r.auto) : [], no = rb?.no || [], sig = rbSig(ly.lines), used = new Set(mine.map(r => r.id));
+  const close = (list, x, k) => list.some(r => Math.abs(r.km - x.km) < near && (k == null || r.k === k));
+  let add = rows.filter(x => !close(mine, x) && !close(no, x, x.auto?.k ?? ''));
+  const room = Math.max(0, RB_MAX.rows - mine.length), ends = x => x.auto?.k === 'start' || x.auto?.k === 'end';
+  if (add.length > room) add = [...add].sort((a, b) => ends(b) - ends(a) || (b.auto?.c ?? 0) - (a.auto?.c ?? 0)).slice(0, room);
+  add = add.map(x => {
+    const base = 'rb_' + hash(JSON.stringify([ly.id, sig, +x.km.toFixed(3), x.auto?.k]));
+    let id = base; for (let k = 1; used.has(id); k++) id = `${base}_${k}`;
+    used.add(id);
+    return {...newRow(T, x.km, x, id), ...(x.auto ? {auto: x.auto} : {})};
+  });
+  return withRows({...(rb || {v: 1}), no}, [...mine, ...add], ly.lines);
 }
+
 /** Viñeta nueva después de la viñeta id: a medio camino de la siguiente (o 100 m más allá, si es la última). */
 export function addAfter(rb, T, id) {
   const R = sorted(rb.rows), i = R.findIndex(r => r.id === id), a = R[i], b = R[i + 1];
@@ -178,5 +195,6 @@ export function readRbFile(text, prep) {
   const rows = (Array.isArray(o.rb?.rows) ? o.rb.rows : []).filter(r => num(r?.lat, -90, 90) && num(r?.lon, -180, 180)).slice(0, RB_MAX.rows)
     .map(r => ({id: 'rb_' + uid(), km: num(r.km, 0, 1e5) ? r.km : 0, lat: r.lat, lon: r.lon, icon: '📍', text: '', danger: 0, note: '', ...pick(r),
       ...(num(r.auto?.c, 0, 1) ? {auto: {k: String(r.auto.k ?? '').slice(0, 12), c: r.auto.c}} : {})}));
-  return {...ly, rb: resnap({v: 1, sig: rbSig(lines), rows}, T, lines)};
+  const no = (Array.isArray(o.rb?.no) ? o.rb.no : []).filter(x => num(x?.km, 0, 1e5)).slice(-NO_MAX).map(x => ({km: x.km, k: String(x.k ?? '').slice(0, 12)}));
+  return {...ly, rb: {...resnap({v: 1, sig: rbSig(lines), rows}, T, lines), ...(no.length ? {no} : {})}};
 }

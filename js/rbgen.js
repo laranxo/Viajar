@@ -3,8 +3,6 @@
 // (sin conexión): un giro brusco (todo en pocos metros) suele ser un cruce; uno que se reparte en cientos de metros,
 // una curva de la carretera. Sin el mapa no se sabe si hay otro camino: por eso se dice con qué confianza y la fase 3
 // lo completa con los cruces de OpenStreetMap. Sin DOM ni red.
-import {bearing} from './util.js';
-import {pointAt} from './rbedit.js';
 
 /**
  * Perfiles (como piden los usuarios de DMD2 y Rally Navigator): ángulo mínimo de giro (grados), distancia mínima entre
@@ -17,23 +15,17 @@ export const RB_PROFILES = {
   touring: {angle: 60, minGap: 1, maxGap: null, fuel: true},
   hiking: {angle: 40, minGap: 0.1, maxGap: 1.5, fuel: false}
 };
+/** Lo menos que se admite (km) entre viñetas y sin viñeta: menos, saldrían miles de viñetas sin sentido. */
+export const GAP_MIN = {minGap: 0.02, maxGap: 0.1};
 /** Perfil de serie de cada grupo de vehículo (drive.js driveGroup): moto y 4x4 primero, como pidió Manu. */
 const BY_GROUP = {moto: 'adventure', awd: 'overland', bike: 'adventure', foot: 'hiking'};
 /** Perfil de serie para un grupo de vehículo. */
 export const profileFor = group => BY_GROUP[group] || 'touring';
 
-/** Ventanas para medir un giro (km): corta (lo brusco, un cruce) y larga (el giro entero). */
+/** Ventanas para medir un giro (km a cada lado): corta (lo brusco, un cruce) y larga (el giro entero). */
 const SHORT = 0.03, LONG = 0.15;
 /** Diferencia con signo entre dos rumbos (−180 a 180; positivo: a la derecha). */
 export const turn = (a, b) => ((b - a + 540) % 360) - 180;
-
-/** Giro en el km along: rumbo de los w km de antes frente al de los w de después (null cerca de un extremo o salto). */
-function turnAt(T, along, w) {
-  if (along - w < 0 || along + w > T.total) return null;
-  const a = pointAt(T, along - w), p = pointAt(T, along), b = pointAt(T, along + w);
-  if (!a || !b || (a.lat === p.lat && a.lon === p.lon) || (b.lat === p.lat && b.lon === p.lon)) return null;
-  return turn(bearing(a, p), bearing(p, b));
-}
 
 /** Icono y clase de un giro por su ángulo: ligero, giro o media vuelta, a un lado u otro. */
 export function turnKind(a) {
@@ -43,18 +35,40 @@ export function turnKind(a) {
 }
 
 /**
+ * Suma de lo que gira la pista (vt[i]: en el punto i, del tramo que llega al que sale, con signo) a menos de w km a
+ * cada lado de cada punto, sin pasar de una línea a otra (line[i]: su línea; el salto entre dos no es un giro).
+ */
+function windowSums(T, vt, line, w) {
+  const n = vt.length, out = new Float64Array(n);
+  let lo = 0, hi = 0;
+  for (let i = 0; i < n; i++) {
+    while (T.cum[i] - T.cum[lo] > w) lo++;
+    while (hi < n && T.cum[hi] - T.cum[i] <= w) hi++;
+    for (let j = lo; j < hi; j++) if (line[j] === line[i]) out[i] += vt[j];
+  }
+  return out;
+}
+
+/**
  * Giros de la pista preparada (follow.prepare) que pasan del ángulo del perfil, uno por sitio (el mayor a menos de
- * minGap km), cada uno con su confianza (0-1): más si es brusco (cruce) y si es grande. [{km, angle, conf, kind, side, icon}]
+ * minGap km), cada uno con su confianza (0-1). El giro de un sitio es la suma de lo que gira cada punto en 150 m a cada
+ * lado; es brusco (un cruce) si casi todo cae en 30 m. Así cuenta igual una pista grabada (un punto cada pocos metros)
+ * que una simplificada al importarla (una curva queda en varios puntos separados, cada uno con parte del giro).
+ * [{km, angle, conf, kind, side, icon}]
  */
 export function findTurns(T, {angle, minGap}) {
-  const out = [];
-  for (let i = 1; i < T.line.length - 1; i++) {
-    if (T.dir[i] == null || T.dir[i + 1] == null) continue; // salto entre dos líneas
-    const km = T.cum[i], long = turnAt(T, km, LONG);
-    if (long == null || Math.abs(long) < angle) continue;
-    const short = turnAt(T, km, SHORT) ?? long, abrupt = Math.min(1, Math.abs(short) / Math.abs(long));
-    const conf = Math.min(0.85, 0.3 + 0.4 * abrupt + (Math.abs(long) >= 75 ? 0.15 : 0));
-    out.push({km, angle: Math.round(long), conf: +conf.toFixed(2), ...turnKind(long), rank: Math.abs(long) + Math.abs(short) / 100});
+  const n = T.line.length, vt = new Float64Array(n), line = new Int32Array(n);
+  for (let i = 1; i < n; i++) {
+    line[i] = line[i - 1] + (T.dir[i] == null ? 1 : 0);
+    if (i < n - 1 && T.dir[i] != null && T.dir[i + 1] != null) vt[i] = turn(T.dir[i], T.dir[i + 1]);
+  }
+  const long = windowSums(T, vt, line, LONG), short = windowSums(T, vt, line, SHORT), out = [];
+  for (let i = 1; i < n - 1; i++) {
+    const L = long[i];
+    if (Math.abs(L) < angle || Math.abs(vt[i]) < 1) continue; // solo en un punto que gira (no en los rectos de al lado)
+    const abrupt = Math.min(1, Math.max(0, short[i] / L));
+    const conf = Math.min(0.85, 0.25 + 0.45 * abrupt * abrupt + (Math.abs(L) >= 75 ? 0.15 : 0));
+    out.push({km: T.cum[i], angle: Math.round(L), conf: +conf.toFixed(2), ...turnKind(L), rank: Math.abs(L) + Math.abs(short[i]) / 100});
   }
   // el giro más fuerte de cada sitio (y, a igual giro, el más brusco: la esquina): una curva da muchos puntos seguidos
   const kept = [];
@@ -67,8 +81,9 @@ export function findTurns(T, {angle, minGap}) {
  * de la pista, gasolineras (si el perfil las lleva), giros y, donde pasan más de maxGap km sin nada, «Sigue».
  * Cada una: {km, kind, conf, icon, name?, side?, angle?}; las de datos (salida, puntos) con confianza 1.
  */
-export function suggest(T, P) {
+export function suggest(T, P0) {
   if (!T?.total) return [];
+  const P = {...P0, minGap: Math.max(GAP_MIN.minGap, +P0.minGap || 0), maxGap: P0.maxGap > 0 ? Math.max(GAP_MIN.maxGap, P0.maxGap) : null};
   const rows = [{km: 0, kind: 'start', conf: 1, icon: '🏁'},
     ...T.pts.filter(x => (x.kind !== 'fuel' || P.fuel) && x.along > 0.05 && x.along < T.total - 0.05)
       .map(x => ({km: x.along, kind: x.kind === 'fuel' ? 'fuel' : 'pt', conf: 1, icon: x.kind === 'fuel' ? '⛽' : '📍', name: x.name})),

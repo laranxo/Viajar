@@ -87,3 +87,42 @@ test('archivo: la marca de propuesta viaja limpia', () => {
   const bad = JSON.parse(rbFile(ly, 'App')); bad.rb.rows[0].auto = {k: 'x'.repeat(99), c: 7};
   assert.equal(readRbFile(JSON.stringify(bad), prepare).rb.rows[0].auto, undefined);
 });
+
+test('pista simplificada al importarla (gpx.parseGeo): una curva de carretera sigue siendo dudosa y un cruce, seguro', async () => {
+  const {simplify} = await import('../js/follow.js');
+  const simp = ly => ({...ly, lines: ly.lines.map(l => simplify(l))});
+  // curva de 100 m de radio (90°) entre dos rectas
+  const arc = Array.from({length: 17}, (_, i) => { const a = i / 16 * Math.PI / 2; return [1 + 0.1 * Math.sin(a), 0.1 - 0.1 * Math.cos(a)]; });
+  const curve = prepare(simp(track([...seg([0, 0], [1, 0]), ...arc, ...seg([1.1, 0.1], [1.1, 1.1]), [1.1, 1.1]])));
+  const C = findTurns(curve, P);
+  assert.equal(C.length, 1); assert.ok(C[0].conf < 0.6, `curva: ${C[0].conf}`);
+  const L = findTurns(prepare(simp(track([...seg([0, 0], [1, 0]), ...seg([1, 0], [1, 1]), [1, 1]]))), P);
+  assert.equal(L.length, 1); assert.ok(L[0].conf >= 0.8, `cruce: ${L[0].conf}`);
+});
+
+test('el salto entre dos líneas de la pista (se cortó la señal) no es un giro', () => {
+  const ly = track(seg([0, 0], [1, 0]));
+  ly.lines.push(track([...seg([1.3, 0.3], [2.3, 0.3]), [2.3, 0.3]]).lines[0]);
+  assert.deepEqual(findTurns(prepare(ly), RB_PROFILES.rally), []);
+});
+
+test('juntar: ids sin repetir aunque dos propuestas caigan en el mismo sitio; lo descartado no vuelve; con tope, primero salida, llegada y lo seguro', async () => {
+  const {discard, RB_MAX} = await import('../js/rbedit.js');
+  const ly = track([...seg([0, 0], [2, 0]), [2, 0]]), T = prepare(ly);
+  const two = [{km: 1, icon: '📍', text: 'A', auto: {k: 'pt', c: 1}}, {km: 1, icon: '📍', text: 'B', auto: {k: 'pt', c: 1}}];
+  const rb = rbMerge(null, ly, T, two, 0.01);
+  assert.equal(new Set(rb.rows.map(r => r.id)).size, 2);
+  const d = discard(rb, rb.rows[0].id);
+  assert.equal(d.rows.length, 1); assert.deepEqual(d.no, [{km: 1, k: 'pt'}]);
+  assert.equal(rbMerge(d, ly, T, two, 0.05).rows.length, 0, 'las dos propuestas del sitio descartado no vuelven');
+  assert.equal(rbMerge(d, ly, T, [{km: 1, icon: '⬅', text: 'x', auto: {k: 'turn', c: 0.5}}], 0.05).rows.length, 1, 'otra cosa en el mismo sitio, sí');
+  // el archivo recuerda lo descartado
+  ly.rb = d; assert.deepEqual(readRbFile(rbFile(ly, 'App'), prepare).rb.no, [{km: 1, k: 'pt'}]);
+  // tope
+  const many = Array.from({length: RB_MAX.rows + 50}, (_, i) => ({km: i * 0.0009, icon: '⬆', text: '', auto: {k: 'go', c: i % 2 ? 0.9 : 0.5}}));
+  many.push({km: 2, icon: '🏁', text: 'fin', auto: {k: 'end', c: 1}});
+  const big = rbMerge(null, ly, T, many, 0);
+  assert.equal(big.rows.length, RB_MAX.rows); assert.equal(big.rows.at(-1).auto.k, 'end');
+  // mínimos del generador: una distancia diminuta no da miles de viñetas
+  assert.ok(suggest(T, {...RB_PROFILES.rally, maxGap: 0.000001}).length <= 2 / 0.1 + 3);
+});
