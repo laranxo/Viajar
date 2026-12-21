@@ -12,6 +12,12 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🗺️ El viaje de ejemplo trae ahora una pista por las dunas de Merzouga con su roadbook a medio revisar: viñetas con peligro (! a !!!) y nota, y giros propuestos por el generador esperando ✓ Vale o ✕ Descartar. Ábrelo en Mapa › 📋 Roadbook y prueba a editarlo. (PR 225)
 - 📍 También puntos marcados por el camino y un paseo a pie grabado, colgado de un día del Diario. (PR 225)
 
+## 2.294.0 · 2026-12-21
+- 🇷🇴 Siete países nuevos: Rumanía, Moldavia, Chipre, Malta, Liechtenstein, Mónaco y San Marino, con gasóleo, cambio, visado, rovinieta rumana y viñeta moldava, seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 223)
+- 🗺️ Ruta base nueva: Rumanía y Moldavia en unas cinco semanas, por Transilvania, Maramureș y Bucarest. (PR 223)
+- ⛴ Ferris nuevos a Malta (Pozzallo–La Valeta) y a Chipre (El Pireo–Limasol), según el largo de tu vehículo. (PR 223)
+- 🛂 Moldavia pide la Carta Verde (la app pregunta si la tuya la cubre) y cuenta 90 días en 180; Mónaco y San Marino, sin controles, van como Schengen. La viñeta moldava suma la del remolque. (PR 223)
+
 ## 2.293.0 · 2026-12-21
 - 🎓 Viaje de ejemplo para aprender: «Ver un viaje de ejemplo» (en Ayuda › Tutoriales, Ajustes › Perfiles y al acabar el primer uso) abre un viaje inventado a Marruecos que va por el día 9. Trae ruta con noches, diario con gastos en euros y dírhams, repostajes, presupuesto, papeles que caducan, fronteras marcadas, mantenimiento con una avería, convoy con un segundo vehículo, gastos repartidos entre cuatro y avisos del grupo. (PR 219)
 - 🔒 Va en un perfil aparte: tus datos no se tocan. Arriba, «Volver a mi perfil» te devuelve a ellos y «Empezar de nuevo» deja el ejemplo como al principio. (PR 219)

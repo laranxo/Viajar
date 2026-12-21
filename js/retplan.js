@@ -9,7 +9,7 @@ import {EU_MEMBERS} from './countries.js';
  * Teléfonos de emergencia de cada país, con su fuente: g general (112, 911), p policía, a ambulancia, f bomberos,
  * gd gendarmería o guardia nacional, pc protección civil, tp policía turística, m rescate de montaña.
  * 112 en toda la UE (Comisión Europea), 911 en EE. UU. (FCC) y Canadá (CRTC), 999 en el Reino Unido (GOV.UK; el 112 también vale)
- * y los de Suiza (ch.ch); Noruega e Islandia, 112 (MAEC); el resto, de las recomendaciones de viaje
+ * y los de Suiza (ch.ch); Noruega e Islandia, 112 (MAEC); Mónaco y San Marino, de GOV.UK (el MAEC no los da); el resto, de las recomendaciones de viaje
  * del Ministerio de Asuntos Exteriores (MAEC), salvo Kosovo (GOV.UK, el MAEC no tiene ficha propia).
  */
 const MAEC = c => ({name: 'MAEC, recomendaciones de viaje', url: `https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=${c}`}); // i18n: no
@@ -36,7 +36,11 @@ export const EMERGENCY = {
   GB: {g: '999', src: {name: 'GOV.UK, 999 and 112: the UK’s national emergency numbers', url: 'https://gov.uk/guidance/999-and-112-the-uks-national-emergency-numbers'}}, // i18n: no
   CH: {g: '112', p: '117', f: '118', a: '144', src: {name: 'ch.ch, Emergencies and danger', url: 'https://www.ch.ch/en/safety-and-justice/emergencies-and-danger'}}, // i18n: no
   NO: {g: '112', a: '113', src: MAEC('Noruega')}, // i18n: no (nombre del país en la URL del MAEC)
-  IS: {g: '112', src: MAEC('Islandia')} // i18n: no (nombre del país en la URL del MAEC)
+  IS: {g: '112', src: MAEC('Islandia')}, // i18n: no (nombre del país en la URL del MAEC)
+  MD: {p: '902', f: '901', a: '903', src: MAEC('Moldavia')}, // i18n: no (nombre del país en la URL del MAEC)
+  LI: {g: '112', p: '117', f: '118', a: '144', src: MAEC('Liechtenstein')}, // i18n: no (nombre del país en la URL del MAEC)
+  MC: {g: '112', src: {name: 'GOV.UK, Monaco: getting help', url: 'https://www.gov.uk/foreign-travel-advice/monaco/getting-help'}}, // i18n: no
+  SM: {g: '112', p: '113', a: '118', f: '115', src: {name: 'GOV.UK, San Marino: getting help', url: 'https://www.gov.uk/foreign-travel-advice/san-marino/getting-help'}} // i18n: no
 };
 const KINDS = ['g', 'p', 'a', 'f', 'gd', 'pc', 'tp', 'm'];
 /** {num (el general o, si no hay, la policía), list: [{k, num}], src} del país, o null si la app no lo sabe. */

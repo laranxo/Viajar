@@ -17,8 +17,10 @@ export const ccur = c => DB?.countries[c]?.cur || 'EUR';
 export const isEurope = c => ['europa', 'ue', 'resto_europa'].includes(DB.countries[c]?.region);
 /** Año en que el país entró de pleno en el espacio Schengen (db.json «schengen.since»), o 0 si no está. */
 export const schengenSince = c => DB?.schengen?.since?.[c] || DB?.countries[c]?.schengen || 0;
-/** País del espacio Schengen: sin control fijo en la frontera con otro país Schengen. */
-export const isSchengen = c => !!schengenSince(c);
+/** Mónaco y San Marino no son miembros, pero no tienen controles con Francia e Italia: se entra por Schengen y sus días cuentan en los 90 de 180. */
+export const SCHENGEN_OPEN = ['MC', 'SM'];
+/** País del espacio Schengen o abierto a él: sin control fijo en la frontera con otro país Schengen. */
+export const isSchengen = c => !!schengenSince(c) || SCHENGEN_OPEN.includes(c);
 /** País de la UE (unión aduanera): al entrar desde fuera hay aduana de la UE. */
 export const isEU = c => !!(DB?.schengen?.eu?.includes(c) || DB?.countries[c]?.eu);
 /** Los 27 países de la UE (también los que aún no están en la base): 112, pasaporte de animales y PMR446 comunes. */

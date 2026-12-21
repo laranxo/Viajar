@@ -13,8 +13,8 @@ NATS = ["PT", "FR", "IT", "DE", "GB", "US"]
 ES_EXTRA = ["ES", "FR", "PT"]
 # Países de la UE y de Schengen de la base (Suiza, Noruega e Islandia van aparte: Schengen y libre circulación, pero no UE)
 SCHENGEN_UE = ["ES", "FR", "PT", "IT", "SI", "HR", "BG", "GR", "AT", "DE", "BE", "NL", "LU", "DK", "SE", "FI",
-               "PL", "CZ", "SK", "HU", "LT", "LV", "EE"]
-SCHENGEN_LIBRE = ("CH", "NO", "IS")
+               "PL", "CZ", "SK", "HU", "LT", "LV", "EE", "RO", "MT"]
+SCHENGEN_LIBRE = ("CH", "NO", "IS", "LI")
 BALCANES = ["BA", "RS", "ME", "XK", "AL", "MK"]
 NAME = {"PT": "Portuguese", "FR": "French", "IT": "Italian", "DE": "German", "GB": "British", "US": "United_States"}
 SRC = {f"wiki_visa_{n.lower()}": (f"Wikipedia – Visa requirements for {NAME[n].replace('_', ' ')} citizens",
@@ -40,12 +40,17 @@ def reglas(c, n):
             return ("No: ciudadano de la UE" + doc, 0, "EUR", None, None, "")
         return ("No; 90 días en 180 contando todo Schengen (pasaporte)", 0, "EUR", None, 90,
                 "Los días de todos los países Schengen se suman. Cuando empiece ETIAS hará falta pedirlo por internet antes de viajar.")
-    if c == "IE":  # UE, pero fuera de Schengen: zona común de viaje con el Reino Unido
+    if c in ("IE", "CY"):  # UE, pero fuera de Schengen (Irlanda, en zona común de viaje con el Reino Unido)
         if ue:
             return ("No: ciudadano de la UE" + doc, 0, "EUR", None, None, "")
-        if n == "GB":
+        if (c, n) == ("IE", "GB"):
             return ("No: zona común de viaje con el Reino Unido", 0, "EUR", None, None, "")
-        return ("No; 90 días (pasaporte). Irlanda no está en Schengen: sus días no cuentan en los 90 de Schengen", 0, "EUR", None, 90, "")
+        name = "Irlanda" if c == "IE" else "Chipre"
+        return (f"No; 90 días (pasaporte). {name} no está en Schengen: sus días no cuentan en los 90 de Schengen", 0, "EUR", None, 90, "")
+    if c in ("MC", "SM"):  # sin controles con Francia o Italia: vale lo de Schengen
+        return ("No; se entra por " + ("Francia" if c == "MC" else "Italia") + doc, 0, "EUR", None, 90 if not ue else None, "")
+    if c == "MD":
+        return ("No necesario; 90 días en 180" + doc, 0, "EUR", None, 90, "")
     if c == "AD":
         return ("No; se entra por España o Francia" + doc, 0, "EUR", None, 90, "")
     if c == "MA":
@@ -90,7 +95,7 @@ def add(g):
         wiki = f"wiki_visa_{n.lower()}"
         for c in g["countries"]:
             txt, eur, cur, src, days, note = reglas(c, n)
-            libre = n in UE_NATS and (c in SCHENGEN_UE or c in SCHENGEN_LIBRE or c == "IE")
+            libre = n in UE_NATS and (c in SCHENGEN_UE or c in SCHENGEN_LIBRE or c in ("IE", "CY", "MC", "SM"))
             base = "ue_libre" if libre else wiki
             d(c, "visados", "visado", "Visado", txt, "", "", base, "confirmado", "alta" if libre else "media", note, nat=n, on=ON)
             d(c, "visados", "coste", "Coste del visado", eur, "", cur, src or base, "estimado" if src in DUDOSOS else "confirmado", "alta" if libre else "media", "", nat=n, on=ON)
@@ -98,7 +103,7 @@ def add(g):
                 days = DIAS.get((c, n), days)
                 tramite = DIAS_TRAMITE.get(c) if (c, n) not in DIAS else None  # Wikipedia no da los días: los del visado, como el español
                 d(c, "visados", "dias_max", "Estancia máxima", days, "días", "", tramite or wiki, "estimado" if tramite else "confirmado", "baja" if tramite else "media", "", nat=n, on=ON)
-            if c == "TR":
+            if c == "TR" or (days and c in ("MD", "CY")):  # 90 días en 180
                 d(c, "visados", "ventana", "Periodo en el que se suman las estancias", 180, "días", "", wiki, "confirmado", "media", "", nat=n, on=ON)
     for c in ES_EXTRA:  # mismas reglas que los demás pasaportes de la UE
         txt, eur, cur, *_ = reglas(c, "ES")

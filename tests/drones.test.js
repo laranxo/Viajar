@@ -23,11 +23,11 @@ test('plan de la ruta: lo prohibido primero y un grupo junta las fuentes de sus 
 test('cada país de la app en su grupo; fuentes oficiales con URL y fecha; textos en los cinco idiomas', () => {
   const db = JSON.parse(fs.readFileSync(new URL('../data/db.json', import.meta.url)));
   const by = k => Object.keys(db.countries).filter(c => droneRule(c).k === k).sort();
-  assert.deepEqual(by('eu'), ['AT', 'BE', 'BG', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE', 'IS', 'IT', 'LT', 'LU', 'LV', 'NL', 'NO', 'PL', 'PT', 'SE', 'SI',
-    'SK']);
+  assert.deepEqual(by('eu'), ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE', 'IS', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'NO', 'PL', 'PT',
+    'RO', 'SE', 'SI', 'SK']);
   assert.deepEqual(by('ban'), ['DZ', 'MA', 'TN']);
   assert.deepEqual(by('banEg'), ['EG']);
-  assert.deepEqual(by('ask'), ['AD', 'AL', 'BA', 'LY', 'ME', 'MK', 'MR', 'XK'], 'sin norma oficial clara para viajeros: Dato dudoso');
+  assert.deepEqual(by('ask'), ['AD', 'AL', 'BA', 'LI', 'LY', 'MC', 'MD', 'ME', 'MK', 'MR', 'SM', 'XK'], 'sin norma oficial clara para viajeros: Dato dudoso');
   const used = new Set(Object.keys(db.countries).flatMap(c => droneRule(c).src));
   assert.deepEqual([...used].sort(), Object.keys(DRONE_SRC).sort(), 'toda fuente se usa y toda regla tiene la suya');
   for (const s of Object.values(DRONE_SRC)) { assert.match(s.url, /^https:\/\//); assert.match(s.date, /^\d{4}-\d{2}-\d{2}$/); }

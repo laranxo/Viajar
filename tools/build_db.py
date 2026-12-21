@@ -607,8 +607,10 @@ borders += new_b
 TMP = [("FR", {"ES", "IT", "CH", "BE", "DE", "LU"}, "2027-04-30"), ("IT", {"SI"}, "2027-06-18"), ("AT", {"SI", "SK", "CZ", "HU"}, "2027-03-15"),
        ("DE", {"FR", "LU", "BE", "NL", "DK", "AT", "CH", "CZ", "PL"}, "2027-03-15"), ("PL", {"DE", "LT"}, "2027-03-30"),
        ("DK", {"DE"}, "2027-05-11"), ("SE", {"DK", "NO", "FI"}, "2027-05-11")]
+# Mónaco y San Marino no son miembros, pero no tienen controles con Francia e Italia (js/countries.js SCHENGEN_OPEN)
+SCHENGEN_OPEN = {"MC", "SM"}
 for x in borders:
-    a, bb = x["a"] in SCHENGEN, x["b"] in SCHENGEN
+    a, bb = x["a"] in SCHENGEN or x["a"] in SCHENGEN_OPEN, x["b"] in SCHENGEN or x["b"] in SCHENGEN_OPEN
     x["schengen"] = "interior" if a and bb else "exterior" if a or bb else ""
     for by, with_, until in TMP:
         # si los dos países tienen controles, vale la fecha más tardía (Francia hasta el 30-04-2027 con Alemania, que los quita antes)
@@ -623,7 +625,7 @@ DATA_DATES = {"LY.aduanas.coste": "2010-09", "LY.seguros.coste": "2010-09", "EG.
 for x in data:
     if x["id"] in DATA_DATES: x["data_date"] = DATA_DATES[x["id"]]
 assert set(DATA_DATES) <= {x["id"] for x in data}, "DATA_DATES nombra datos que no existen"
-db = {"meta":{"version":"2026-12-21.3","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria, Alemania, Benelux, Dinamarca, Irlanda, Escandinavia, Finlandia, Islandia, Polonia, Chequia, Eslovaquia, Hungría, países bálticos y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-21.4","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria, Alemania, Benelux, Dinamarca, Irlanda, Escandinavia, Finlandia, Islandia, Polonia, Chequia, Eslovaquia, Hungría, países bálticos, Rumanía, Moldavia, Chipre, Malta, microestados y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "schengen":{"since":SCHENGEN,"eu":sorted(EU),"source":"ec_schengen","consulted":SCH_DAY},
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"brands":brands,"forum":forum,"feedback":feedback,"stats":stats,"equipment":EQUIPMENT}
