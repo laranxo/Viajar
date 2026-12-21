@@ -13,6 +13,10 @@ import {feedbackLine, feedbackBtn} from '../feedback.js';
 import {hiddenMark, blockMark, tourMark} from '../menu.js';
 import {openForPrint} from '../fold.js';
 import {loadVideos, videoBtn, addVideoBtns} from '../videos.js';
+import {exampleBtn} from '../ejemploui.js';
+
+/** Clases del botón del viaje de ejemplo: destacado, como los tutoriales. */
+const PRI = 'sm pri'; // i18n: no (clases)
 
 const go = (tab, text = t('guide.goTo', {tab: tabLabel(tab)})) => html`<a class="btn sm" href="#${tab}">${text} →</a>`;
 /** Botón de un tutorial; si pasa por pantallas que quitaste del menú, lo dice (las abre igual). */
@@ -45,7 +49,7 @@ const start = () => html`<details class="card" id="ay-empezar"${S.settings.guide
     <summary>${t('ay.start')} ${hq('ayuda.capitulos')}</summary>
     ${CHAPTERS.map(c => html`<details class="ay-ch"><summary>${t(`guide.${c.n}.t`)}</summary>${tmd(`guide.${c.n}.body`)}
       <div class="row">${c.links.map(l => Array.isArray(l) ? go(l[0], t(l[1])) : go(l))}${(c.tours || []).map(tut)}</div></details>`)}</details>
-  <div class="card" id="ay-tutoriales"><h3>${t('guide.tours')} ${hq('ayuda.tutoriales')}</h3><div class="row">${Object.keys(TUTORIALS).map(tut)}</div></div>`;
+  <div class="card" id="ay-tutoriales"><h3>${t('guide.tours')} ${hq('ayuda.tutoriales')}</h3><div class="row">${exampleBtn(PRI)}${Object.keys(TUTORIALS).map(tut)}</div></div>`;
 
 /** Pantallas en el orden del menú (secciones de abajo y luego la cabecera), con el nombre de su sección en el idioma actual. */
 const order = () => [...SECTIONS.flatMap(s => screensOf(s).filter(screenOn).map(x => [x, secLabel(s)])), ...HEADER.tabs.map(x => [x, t('ay.header')])];

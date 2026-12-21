@@ -14,6 +14,7 @@ import {uid} from './util.js';
 import {rememberLegs, applyRoute} from './route.js';
 import {canAdd} from './apoyo.js';
 import {act} from './stats.js';
+import {exampleBtn} from './ejemploui.js';
 
 /**
  * ¿Recién instalada? Solo el vehículo de ejemplo y nada apuntado. Los pasos 2 y 3 cambian el vehículo y la ruta en uso:
@@ -46,7 +47,7 @@ export function onboard(name) {
     <label for="ob_route">${t('ob.3.pick')}</label><select id="ob_route" data-ch="obRoute">${options(DB.routes.map(r => [r.id, r.name]), scn().base)}</select>
     <div class="row"><button class="pri" data-act="obNext">${t('ob.next')}</button><button data-act="obEmpty">${t('ob.3.empty')}</button></div>`);
   return card(t('ob.4.t'), html`<p>${t('ob.4.text')}</p>
-    <div class="row"><button class="pri" data-act="welcomeTour">${t('app.welcome.tour')}</button><button data-act="welcomeClose">${t('app.welcome.later')}</button></div>`);
+    <div class="row"><button class="pri" data-act="welcomeTour">${t('app.welcome.tour')}</button>${exampleBtn('')}<button data-act="welcomeClose">${t('app.welcome.later')}</button></div>`);
 }
 
 on('click', 'obNotice', () => { Object.assign(S.settings, {noticeOk: true, privacyNoted: true, onboard: isNew() ? 2 : 4}); return commit(); });

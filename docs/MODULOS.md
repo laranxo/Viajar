@@ -75,6 +75,7 @@ aquí** en su grupo.
 | `js/rbeditui.js` | Editor del roadbook en Mapa › 📋 Roadbook: hacer editable, cambiar, añadir, duplicar y borrar viñetas, deshacer y abrir o guardar el archivo. |
 | `js/rbgen.js` | Generador de roadbooks: propone viñetas desde la forma de la pista (giros bruscos frente a curvas, puntos, gasolineras, «Sigue») por perfil, cada una con su confianza. Sin DOM. |
 | `js/rbosm.js` | Cruces y obstáculos de OpenStreetMap para el roadbook: consulta de Overpass por trozos de la pista y lectura (recto, giro o bifurcación en cada cruce, rotondas, vados, puentes, túneles, barreras y cambios de firme). Sin DOM ni red. |
+| `js/rbnav.js` | Navegar con las viñetas del roadbook: la que viene avanza al pasarla (no al acercarse ni por un salto del GPS), a mano con ◀ ▶ o el mando, y aviso al acercarse. Sin DOM. |
 | `js/exif.js` | Fotos del diario: hora y GPS de la foto (JPEG) y, sin GPS, su lugar por la hora en lo grabado. Sin DOM. |
 | `js/follow.js` | Seguir una pista GPX en Mapa › Navegar: dónde caes en ella, km que quedan, fuera de pista, al revés y puntos cercanos (sin conexión). Simplifica las pistas al importarlas. |
 
@@ -104,6 +105,7 @@ aquí** en su grupo.
 | `js/trip.js` | En ruta: dónde estás del viaje y qué viene después. |
 | `js/tripnow.js` | En ruta con lo guardado: tramo elegido (`tripSaved`), cuentakilómetros, dónde vas (`whereNow`), cifras de En ruta (`tripNumbers`) y puntos por delante. |
 | `js/journal.js` | Diario: viajes, días, gastos e ingresos y análisis. |
+| `js/ejemplo.js` | Viaje de ejemplo (`fillExample`): rellena un perfil recién creado con un viaje inventado a Marruecos en marcha (ruta, diario, gastos, papeles, mantenimiento, convoy, avisos del grupo). |
 | `js/cats.js` | Partidas de gasto e ingreso: de serie y propias. |
 | `js/split.js` | Gastos repartidos entre personas y transferencias para quedar en paz. |
 | `js/mapdefs.js` | Fondos, capas y colores del Mapa (`BASES`, `LAYERS`, `COLORS`, `layerName`). |
@@ -166,6 +168,7 @@ aquí** en su grupo.
 | `js/ics.js` | Recordatorios en el calendario del móvil (D-10): archivo .ics con caducidades, último día de visado e importación por país, plan de regreso y mantenimiento con fecha, cada uno con su alarma. |
 | `js/landui.js` | Bloque «¿Puedo dormir aquí?» de En ruta (GPS) y botón en la ficha de cualquier punto del Mapa. |
 | `js/datosui.js` | Ajustes › Mis datos: copia de seguridad, restaurar con «Deshacer», sincronizar, perfiles y «Este móvil» (`fillDevice`). |
+| `js/ejemploui.js` | Botón «Ver un viaje de ejemplo» (Ajustes › Perfiles, Ayuda › Tutoriales y primer uso), banda «Volver a mi perfil» / «Empezar de nuevo» y sus manejadores. |
 | `js/exportall.js` | «📦 Llevarme todo»: un ZIP con la copia, cada ruta en GPX y KML, cada diario (gastos y días en CSV, recorrido en GPX), las pistas y un LEEME (`allFiles`, `allZip`). |
 | `js/outings.js` | Salidas: una pista de Mapas y pistas colgada de un día del Diario (`layer.day`) con su medio (`layer.mode`, `MODES`); `cleanOutings` quita días o medios que no valen al abrir; una salida de un día borrado se lee como pista suelta (`outingDay`), sin tocarla, para que sincronizar no la pierda. |
 | `js/outingsui.js` | Salidas en pantalla: «¿Es una salida de hoy?» tras grabar o importar (Hoy y Mapas y pistas), el medio en la fila de la pista y las salidas de cada día en el Diario. |

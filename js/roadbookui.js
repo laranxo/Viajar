@@ -74,24 +74,29 @@ const COLS = {
 /** Una casilla: las columnas de la forma, icono, nombre y el terreno que sigue. */
 const row = (r, cols, cls = '') => html`<tr class="${cls}">${cols.map(([, f]) => html`<td class="num">${f(r)}</td>`)}
   <td class="ic">${r.icon}</td><td>${rbDanger(r)}${rbName(r)}${rbNote(r)}${r.terrain && r.terrain !== 'convencional' ? html` <small class="muted">→ ${TERRAINS[r.terrain]}</small>` : ''}</td></tr>`;
-/** La tabla entera, en la forma del vehículo; at: km donde estás (la siguiente casilla, marcada) o null. */
-export const rbTable = (rows, at = null, leg = null) => {
-  const n = at == null ? -1 : nextRow(rows, at, leg), st = rbStyle(), cols = COLS[st];
+/** La tabla entera, en la forma del vehículo; at: km donde estás (la siguiente casilla, marcada) o null; idx: la que viene, si ya se sabe. */
+export const rbTable = (rows, at = null, leg = null, idx = null) => {
+  const n = idx ?? (at == null ? -1 : nextRow(rows, at, leg)), st = rbStyle(), cols = COLS[st];
   return html`<table class="roadbook rb-${st}"><thead><tr>${cols.map(([h]) => html`<th>${h()}</th>`)}<th></th><th>${t('rb.what')}</th></tr></thead>
     <tbody>${rows.map((r, i) => row(r, cols, i < n ? 'done' : i === n ? 'next' : ''))}</tbody></table>`;
 };
 
-/** Dato «Roadbook» de Navegar: la siguiente casilla en grande (a cuántos km) y las dos de después; debajo, todas. leg: el tramo, por la ruta. */
-export function rbItem(rows, at, leg = null) {
+/**
+ * Dato «Roadbook» de Navegar: la siguiente casilla en grande (a cuántos km) y las dos de después; debajo, todas.
+ * leg: el tramo, por la ruta; idx: la que viene si ya se sabe (por la pista, rbnav.js); hand: con ◀ ▶ para pasarlas a mano.
+ */
+export function rbItem(rows, at, leg = null, idx = null, hand = false) {
   if (!rows.length) return '';
-  const n = nextRow(rows, at, leg), ahead = rows.slice(n, n + RB_SHOW);
-  if (!ahead.length) return html`<div class="drive-rb"><p>🏁 ${t('rb.end')}</p></div>`;
+  const n = idx ?? nextRow(rows, at, leg), ahead = rows.slice(n, n + RB_SHOW);
+  const ctl = hand ? html`<div class="btns rb-hand"><button class="sm" data-act="rbHand" data-d="-1" aria-label="${t('rb.prev')}" ${n ? '' : 'disabled'}>◀</button>
+    <button class="sm" data-act="rbHand" data-d="1" aria-label="${t('rb.nextBtn')}" ${n < rows.length ? '' : 'disabled'}>▶</button></div>` : '';
+  if (!ahead.length) return html`<div class="drive-rb"><p>🏁 ${t('rb.end')}</p>${ctl}</div>`;
   const [a, ...rest] = ahead, st = rbStyle();
   // en rally, el CAP de la casilla; en bici, cuánto falta a tu media
   const extra = st === 'rally' && a.cap != null ? ` · ${t('rb.cap')} ${cap(a)}` : st === 'time' ? ` · ≈ ${eta({km: Math.max(0, a.km - at)})} h` : ''; // i18n: no (unidad)
   return html`<div class="drive-rb"><div class="rb-next"><small>${t('rb.next')}</small><b>${a.icon} ${km(Math.max(0, a.km - at))}</b><span>${rbDanger(a)}${rbName(a)}${extra}${rbNote(a)}</span></div>
     ${rest.length ? html`<ol class="rb-more">${rest.map(r => html`<li><b>${r.icon} ${km(Math.max(0, r.km - at))}</b> ${rbDanger(r)}${rbName(r)}</li>`)}</ol>` : ''}
-    <details class="rb-all"${open ? ' open' : ''}><summary data-act="rbAll">📋 ${t('rb.all', {n: rows.length})}</summary>${open ? rbTable(rows, at, leg) : ''}</details></div>`;
+    ${ctl}<details class="rb-all"${open ? ' open' : ''}><summary data-act="rbAll">📋 ${t('rb.all', {n: rows.length})}</summary>${open ? rbTable(rows, at, leg, idx) : ''}</details></div>`;
 }
 /** ¿Lista entera abierta en Navegar? (se recuerda mientras dura la sesión). */
 let open = false;
