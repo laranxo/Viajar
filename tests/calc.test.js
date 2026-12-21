@@ -1084,6 +1084,7 @@ test('Asia central: cinco países con fuente, Turkmenistán solo en tránsito, d
   assert.ok(doubt(val('KG.visados.visado.ES')), 'la ficha del MAEC de Kirguistán se contradice (30 o 60 días): dato dudoso');
   assert.ok(val('TM.aduanas.coste').value > 100, 'tasas de entrada del vehículo en Turkmenistán');
   assert.equal(droneRule('UZ').k, 'ban');
+  for (const id of ['C_ALA', 'C_BIS', 'C_TAS', 'C_BHK', 'C_DYU', 'C_ASB']) assert.ok(DB.climate.some(x => x.id === id), `clima ${id}`);
   // el cambio cruzado con el tenge: 1 EUR = 496,17 KZT y 100 UZS = 3,81 KZT
   assert.equal(val('UZ.economia.fx_eur').value, Math.round(496.17 / 3.81 * 100));
   const r = DB.routes.find(x => x.id === 'R_ASIA_CENTRAL');
