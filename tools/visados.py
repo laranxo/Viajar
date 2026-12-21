@@ -26,7 +26,7 @@ ID_UE = "DNI o pasaporte"
 # Fuente de los días donde Wikipedia no los da: la misma que el pasaporte español
 DIAS_TRAMITE = {"DZ": "so_dz", "LY": "bdv_ly"}
 # Costes que en el pasaporte español ya son estimados
-DUDOSOS = {"so_dz", "so_ly", "uno_dni", "evisa_az"}
+DUDOSOS = {"so_dz", "so_ly", "uno_dni", "evisa_az", "adv_tm"}
 
 
 def reglas(c, n):
@@ -91,6 +91,16 @@ def reglas(c, n):
     if c == "AZ":
         return ("Sí: visado electrónico (evisa.gov.az) antes de viajar", 26, "USD", "evisa_az", 30,
                 "Precio del visado estándar de 30 días. Las fronteras terrestres están cerradas: solo se entra en avión o en ferri.")
+    if c == "KZ":
+        return ("No, hasta 30 días seguidos y 90 en 180 (pasaporte)", 0, "KZT", None, 30, "")
+    if c == "UZ":
+        return ("No, hasta 30 días (pasaporte); registro en los 3 primeros días", 0, "UZS", None, 30, "")
+    if c == "KG":
+        return ("No, hasta 60 días (pasaporte)", 0, "KGS", None, 60, "")
+    if c == "TJ":
+        return ("No, hasta 30 días (pasaporte); el Pamir (GBAO) pide un permiso aparte", 0, "TJS", None, 30, "")
+    if c == "TM":
+        return ("Sí: de tránsito (5 días) con carta de invitación, o de turista con agencia", 20, "USD", "adv_tm", 5, "Más 14 USD de migración al llegar.")
     if c == "JP":
         return ("No, para turismo de hasta 90 días (pasaporte)", 0, "JPY", None, 90, "")
     if c == "KR":

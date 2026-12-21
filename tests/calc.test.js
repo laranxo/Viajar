@@ -1067,6 +1067,35 @@ test('Cáucaso: Georgia, Armenia y Azerbaiyán con fuente, sin Carta Verde, fron
   assert.ok(R.cost.seguros > 0 && R.cost.aduanas > 0, `seguros georgiano y armenio, impuesto ecológico armenio: ${JSON.stringify(R.cost)}`);
 });
 
+test('Asia central: cinco países con fuente, Turkmenistán solo en tránsito, drones prohibidos en Uzbekistán y ruta base desde Almaty', async () => {
+  const {isEurope} = await import('../js/countries.js');
+  const {droneRule} = await import('../js/drones.js');
+  const val = id => DB.data.find(d => d.id === id);
+  const keys = ['economia.fx_eur', 'economia.divisas', 'combustible.gasoleo', 'combustible.gasolina', 'visados.visado.ES', 'aduanas.importacion', 'seguros.carta_verde',
+    'seguros.coste', 'carreteras.peajes', 'vida.comida_pp_dia', 'vida.hotel_noche', 'vida.camping_noche', 'mantenimiento.iveco'];
+  for (const c of ['KZ', 'UZ', 'KG', 'TJ', 'TM']) {
+    for (const k of keys) { const x = val(`${c}.${k}`); assert.ok(x && (x.status === 'pendiente' || (x.value != null && /^https:\/\//.test(x.url))), `${c}.${k}`); }
+    assert.equal(DB.countries[c].region, 'ruta_seda');
+    assert.ok(!isEurope(c), `${c}: fuera de Europa, la app pregunta por la Carta Verde`);
+    assert.equal(val(`${c}.seguros.carta_verde`).value, false);
+    assert.ok(DB.safety[c]?.summary && DB.safety[c].url, `seguridad de ${c}`);
+  }
+  assert.equal(val('TM.visados.dias_max.ES').value, 5, 'Turkmenistán: visado de tránsito de 5 días');
+  assert.ok(doubt(val('KG.visados.visado.ES')), 'la ficha del MAEC de Kirguistán se contradice (30 o 60 días): dato dudoso');
+  assert.ok(val('TM.aduanas.coste').value > 100, 'tasas de entrada del vehículo en Turkmenistán');
+  assert.equal(droneRule('UZ').k, 'ban');
+  for (const id of ['C_ALA', 'C_BIS', 'C_TAS', 'C_BHK', 'C_DYU', 'C_ASB']) assert.ok(DB.climate.some(x => x.id === id), `clima ${id}`);
+  // el cambio cruzado con el tenge: 1 EUR = 496,17 KZT y 100 UZS = 3,81 KZT
+  assert.equal(val('UZ.economia.fx_eur').value, Math.round(496.17 / 3.81 * 100));
+  const r = DB.routes.find(x => x.id === 'R_ASIA_CENTRAL');
+  r.legs.forEach(([a, b], i) => { assert.ok(place(a) && place(b), `${a}–${b}`); if (i) assert.equal(r.legs[i - 1][1], a, 'tramos seguidos'); });
+  assert.equal(r.legs[0][0], r.legs.at(-1)[1], 'vuelve a Almaty');
+  assert.ok(!r.legs.flatMap(([a, b]) => [a, b]).some(p => ['TJ', 'TM'].includes(place(p).country)), 'sin Tayikistán (fronteras) ni Turkmenistán (tránsito)');
+  const R = compute(newScenario(r));
+  assert.ok(['KZ', 'KG', 'UZ'].every(c => [...R.visited].includes(c)));
+  assert.ok(!R.warn.some(([k]) => k === 'bad'), JSON.stringify(R.warn.filter(([k]) => k === 'bad')));
+});
+
 test('si llenar sale mejor que el plan voraz, se propone llenar: el ahorro nunca es negativo', () => {
   for (const route of DB.routes) {
     const p = compute(newScenario(route)).fuelCompare;

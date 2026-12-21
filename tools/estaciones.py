@@ -1,5 +1,5 @@
 """Estaciones climáticas añadidas para planificar desde casa (pedido por Manu 2026-12-13): Península, Francia y Andorra,
-más puntos del Magreb, Libia y Egipto donde la estación más cercana quedaba lejos, Estados Unidos, Reino Unido, Suiza y Austria (2026-12-17) el resto de Europa, Japón, Corea del Sur y el Cáucaso (2026-12-21).
+más puntos del Magreb, Libia y Egipto donde la estación más cercana quedaba lejos, Estados Unidos, Reino Unido, Suiza y Austria (2026-12-17) el resto de Europa, Japón, Corea del Sur, el Cáucaso y Asia central (2026-12-21).
 
 Máximas y mínimas: tabla «Climate data» de Wikipedia de cada ciudad (tools/clima.py las lee en GitHub Actions, porque
 el contenedor de Claude no llega a Wikipedia). Lluvia, viento, sol y punto de rocío: NASA POWER, como el resto.
@@ -113,6 +113,12 @@ STATIONS = [
     ("C_BUS", "Batumi", "GE", 41.64, 41.64, "Batumi"),
     ("C_EVN", "Ereván", "AM", 40.18, 44.51, "Yerevan"),
     ("C_GYD", "Bakú", "AZ", 40.41, 49.87, "Baku"),
+    ("C_ALA", "Almaty", "KZ", 43.24, 76.89, "Almaty"),
+    ("C_BIS", "Bishkek", "KG", 42.87, 74.59, "Bishkek"),
+    ("C_TAS", "Taskent", "UZ", 41.31, 69.28, "Tashkent"),
+    ("C_BHK", "Bujará", "UZ", 39.77, 64.42, "Bukhara"),
+    ("C_DYU", "Dusambé", "TJ", 38.56, 68.77, "Dushanbe"),
+    ("C_ASB", "Asjabad", "TM", 37.95, 58.38, "Ashgabat"),
     ("C_HAL", "Halifax", "CA", 44.65, -63.58, "Halifax, Nova Scotia"),
     ("C_YQB", "Quebec", "CA", 46.81, -71.21, "Template:Quebec City weatherbox"),
     ("C_YUL", "Montreal", "CA", 45.50, -73.57, "Montreal"),
