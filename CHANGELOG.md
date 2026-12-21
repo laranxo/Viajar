@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.268.0 · 2026-12-21
+- 📊 Las estadísticas anónimas cuentan también cuántos móviles usan cada día algunas funciones (crear un viaje, hacer una copia, importar un GPX, grabar un recorrido o activar Pro), como mucho una vez al día y sin decir cuántas veces. Se apagan en Ajustes › Privacidad, como siempre. (PR 200)
+
 ## 2.267.0 · 2026-12-21
 - ⚠ Los sitios que nadie ha revisado en OpenStreetMap en más de 3 años lo avisan en rojo, en su propia línea, y en el mapa salen más claros: pueden estar cerrados. (PR 199)
 

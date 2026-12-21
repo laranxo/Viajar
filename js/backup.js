@@ -5,6 +5,7 @@ import {t} from './i18n.js';
 import {html} from './html.js';
 import {today, download, shareFile, fdate} from './util.js';
 import {on, commit} from './events.js';
+import {act} from './stats.js';
 
 /** Días sin copia a partir de los que se recuerda, si hay algo nuevo apuntado. */
 export const BACKUP_DAYS = 14;
@@ -41,7 +42,7 @@ const stamp = () => ({date: today(), items: items(S)});
 /** Si hay una copia de seguridad de menos de BACKUP_DAYS días (Panel y «¿Listo para desconectar?»). */
 export const backupFresh = (now = new Date()) => daysSince(S.live.backup?.date, now) < BACKUP_DAYS;
 /** Apunta en el móvil que ya hay copia (solo cuando el archivo ha salido de verdad: descargado, compartido o copiado). */
-export function markBackup() { S.live.backup = stamp(); return commit(); }
+export function markBackup() { S.live.backup = stamp(); act('copia'); return commit(); }
 
 /** Estado para la copia de seguridad: sin la clave de OpenRouteService, que es personal y no debe ir en un archivo. */
 export function backupJson(extra) {

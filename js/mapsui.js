@@ -19,6 +19,7 @@ import {mapIndex, mapIndexes, mapsState, downloadMap, removeMap, routeMapsTodo} 
 import {zoneIndex, savedZones, saveZone, removeZone, routeZones} from './offline.js';
 import {$, fmt, fdate, list, toast, download, shortName, slug, sure} from './util.js';
 import {OWN_BASE, RELIEF_LAYER, baseName, layerName, COLORS} from './mapdefs.js';
+import {act} from './stats.js';
 
 /** Mapas sin conexión (detallado y ligero) y pistas (GPX y KML): en la página, debajo del mapa, y en la pestaña «Mapas y pistas». */
 export const mapsBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h2>
@@ -116,7 +117,7 @@ on('change', 'gpxImport', async el => {
   const f = el.files[0]; if (!f) return;
   const {pts, lines} = parseGeo(await f.text());
   if (!pts.length && !lines.length) return toast(t('map.gpx.empty'));
-  S.layers.push(newLayer(f.name, {pts, lines}));
+  S.layers.push(newLayer(f.name, {pts, lines})); act('gpx-importado');
   toast(t('map.gpx.done', {pts: pts.length, lines: lines.length}));
   return commit();
 });

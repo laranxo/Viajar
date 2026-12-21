@@ -13,6 +13,7 @@ import {tourActive, startTour} from './tour.js';
 import {uid} from './util.js';
 import {rememberLegs, applyRoute} from './route.js';
 import {canAdd} from './apoyo.js';
+import {act} from './stats.js';
 
 /**
  * ¿Recién instalada? Solo el vehículo de ejemplo y nada apuntado. Los pasos 2 y 3 cambian el vehículo y la ruta en uso:
@@ -79,7 +80,7 @@ on('change', 'obRoute', el => {
 });
 /** Ruta vacía: un escenario nuevo sin paradas (los de ejemplo se quedan); se empieza en Ruta añadiendo paradas. */
 on('click', 'obEmpty', () => {
-  if (canAdd('escenarios', S.scenarios.length)) { const sc = newScenario(null); S.scenarios.push(sc); S.active = sc.id; }
+  if (canAdd('escenarios', S.scenarios.length)) { const sc = newScenario(null); S.scenarios.push(sc); S.active = sc.id; act('escenario-nuevo'); }
   else { const sc = scn(); rememberLegs(sc); Object.assign(sc, {legs: [], origin: null, days: {}, name: t('scn.untitled')}); delete sc.base; } // sin sitio: la en uso, con Deshacer
   return next();
 });

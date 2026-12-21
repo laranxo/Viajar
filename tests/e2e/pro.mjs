@@ -350,6 +350,12 @@ export default async () => {
     await send();
     assert.equal(gc.length, 6, 'encendida, vuelve a contar');
     gc.length = 0;
+    // acciones: «accion-copia» una sola vez al día, sin cookies
+    const act = n => page.evaluate(async x => { const m = await import('./js/stats.js'); m.act(x, 'laranxo.github.io'); await m.sendStats('laranxo.github.io'); }, n);
+    await act('copia'); await act('copia');
+    assert.deepEqual(sent().map(u => u.searchParams.get('p')), ['accion-copia']);
+    for (const r of gc) assert.equal((await r.allHeaders()).cookie, undefined, 'sin cookies');
+    gc.length = 0;
     await page.evaluate(() => localStorage.removeItem('xo.stats'));
   });
   await ok('tablet y ordenador: menú a la izquierda, Panel, Mapa y Presupuesto a dos columnas y ⛶ a pantalla completa', async () => {
