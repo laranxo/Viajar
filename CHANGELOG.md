@@ -8,7 +8,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.317.0 · 2026-12-21
+## 2.318.0 · 2026-12-21
 - 🐎 Mongolia: gasóleo, cambio, exención de visado de 30 días en 2026, aduana sin Carnet de Passages, seguridad, clima y mapas sin conexión, cada dato con su fuente. Ruta base nueva de tres semanas desde Ulán Bator por Jarjorin, Tsetserleg y el lago Jövsgöl. (PR 240)
 - 🇮🇷 Irán, solo con datos y avisos: el Ministerio de Asuntos Exteriores (MAEC) desaconseja completamente viajar. Carnet de Passages obligatorio, visado previo, tarjetas extranjeras que no funcionan, drones prohibidos y el cambio de la calle con el cambio «Paralelo» de Ajustes. Sin ruta base. (PR 240)
 - 🛂 Fronteras de Irán con Armenia (Agarak – Norduz), Turquía (Gürbulak – Bazargan) y Turkmenistán, y la de Azerbaiyán, cerrada. (PR 240)
