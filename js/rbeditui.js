@@ -9,7 +9,7 @@ import {fmt, fmtDec, fdate, today, toast, download, slug, sure, toNum, APP_NAME}
 import {fuelPoints} from './geo.js';
 import {prepare, snap, PT_KM} from './follow.js';
 import {trackRows} from './roadbook.js';
-import {followed, osmOf, rbStyle} from './roadbookui.js';
+import {followed, osmOf, rbStyle, loadOsm, osmLoading} from './roadbookui.js';
 import {newLayer} from './markui.js';
 import {toGpx, layerGpx} from './gpx.js';
 import {RB_ICONS, DANGER_MAX, RB_MAX, rbFrom, rbRowsOf, rbStale, setRow, addAfter, delRow, dupRow, resnap, history, remember, undo, redo,
@@ -20,14 +20,12 @@ import {allowPro} from './apoyoui.js';
 import {RB_PROFILES, GAP_MIN, profileFor, suggest, confLevel, genText} from './rbgen.js';
 import {rbCheck} from './rbcheck.js';
 import {driveGroup} from './drive.js';
-import {trackOsm} from './osmnet.js';
 
 /** Id de la pista cuyas viñetas se están editando (null: solo se miran) y su deshacer/rehacer (de esta sesión). */
 let editing = null, hist = history(), histOf = null;
 /** Opciones del generador mientras su panel está abierto ({p: perfil, angle, minGap, maxGap, fuel, osm}), o null. */
 let gen = null;
 /** Descarga de OpenStreetMap en marcha: {i, n} (trozo por el que va), o null. */
-let osmBusy = null;
 /** Confianza desde la que «Aceptar las seguras» da por buena una propuesta (las que salen de datos: 1). */
 const SURE = 0.9;
 /** ¿Se están editando las viñetas de ly? (no si la pista cambió: antes hay que recolocarlas). */
@@ -137,7 +135,7 @@ function osmBlock(ly) {
   const o = osmOf(ly);
   return html`<div class="rb-osm">${o ? html`<label><input type="checkbox" data-ch="rbGenV" data-k="osm" ${gen.osm ? 'checked' : ''}>
     🗺 ${t('rb.osm.use', {date: fdate(o.date), n: o.items.length})}</label>` : ''}
-    ${osmBusy ? html`<p class="small">⏳ ${t('rb.osm.busy', {i: osmBusy.i, n: osmBusy.n})}</p>`
+    ${osmLoading() ? html`<p class="small">⏳ ${t('rb.osm.busy', {i: osmLoading().i, n: osmLoading().n})}</p>`
       : html`<button class="sm" data-act="rbOsmGet">🗺 ${o ? t('rb.osm.again') : t('rb.osm.get')}</button>`}
     <p class="small muted">${t('rb.osm.note')}</p></div>`;
 }
@@ -227,15 +225,8 @@ on('change', 'rbOpen', async el => {
   return commit();
 });
 on('click', 'rbOsmGet', async () => {
-  const ly = followed(); if (!ly || osmBusy) return;
-  const sig = rbSig(ly.lines);
-  osmBusy = {i: 0, n: 1}; render();
-  const {value, error} = await trackOsm(prepare(ly), (i, n) => { osmBusy = {i, n}; render(); });
-  osmBusy = null;
-  if (error) { toast(t('rb.osm.fail', {error})); return render(); }
-  if (rbSig(ly.lines) !== sig) return render(); // la pista cambió mientras: no vale
-  ly.rbOsm = {sig, date: today(), ...value};
-  if (gen) gen.osm = true;
-  toast(t('rb.osm.done', {n: value.items.length}));
-  return commit();
+  const ly = followed();
+  if (!(await loadOsm(ly))) return;
+  if (gen) { gen.osm = true; render(); }
+  toast(t('rb.osm.done', {n: ly.rbOsm.items.length}));
 });

@@ -12,6 +12,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - ↪ El dibujo del cruce dice lo mismo que el texto: las viñetas propuestas en un giro van en la esquina, no 100 m antes o después (con el ruido del GPS el dibujo salía recto). El viaje de ejemplo se rehace solo con sus viñetas bien puestas. (PR 242)
 - 📱 Navegar en vertical con el roadbook grande y mapa: 📍 Marcar y ⏺ Grabar, solo con su icono arriba a la derecha; la siguiente parada, en una línea abajo (no tapa tu posición); los créditos del mapa, en una línea que se despliega al tocarla; ⋯ y ✕ del mismo tamaño. (PR 242)
 
+## 2.312.0 · 2026-12-21
+- 🚦 ¿Apta para mi vehículo?: en Mapa › Mapas y pistas, cada pista dice cuántos km son aptos, dudosos o no aptos para tu vehículo y por qué (estado del firme, tipo de pista, ancho del camino, gálibo, peso, acceso y «solo 4x4»). Lo que el mapa no dice queda «sin dato». En el mapa, los trozos dudosos y no aptos van en ámbar y rojo, y en Navegar sale el siguiente. (PR 241)
+- 🗺️ Los caminos de OpenStreetMap junto a una pista se encuentran también en rectas largas sin puntos en medio, y una acera junto a la carretera ya no se toma por el camino. (PR 241)
+
 ## 2.311.0 · 2026-12-21
 - ↩ Al salirte de la pista que sigues, Navegar pregunta «¿Y ahora?»: volver a la pista por lo más corto, seguir hasta su siguiente punto sin volver al que te saltaste o no avisar hasta que vuelvas. (PR 238)
 - 🎯 Ir aquí: toca un punto del mapa, un sitio o una parada y Navegar te dice hacia dónde girar y a cuántos km está en línea recta, también sin conexión y fuera de camino. Con conexión, «🛣 Por carretera» calcula el camino para tu vehículo y lo pinta a rayas. (PR 238)
