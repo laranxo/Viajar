@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.284.0 · 2026-12-21
+- 🏍️ Al cambiar el tipo de un vehículo a moto o coche, el combustible pasa a gasolina (y a gasóleo al volver a camión, furgoneta…), salvo que lo hubieras cambiado tú. (PR 211)
+
 ## 2.281.0 · 2026-12-21
 - 🛏️ El reparto de noches (camping, libre u hotel) pasa de Vehículo a Presupuesto › Parámetros, porque depende de cómo viajas: cambiar de vehículo ya no lo cambia. Se conserva el que tenías. El primer uso propone las típicas de tu tipo de vehículo. (PR 208)
 - 🚚 Los datos del vehículo van en bloques plegables con su título y su «?», como el resto: Identificación, Medidas y peso (con la clase de peaje y de ferri), Consumo y depósitos, y Agua y víveres. (PR 208)

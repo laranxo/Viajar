@@ -12,7 +12,7 @@ import {fmt, sum, uid, toast, toNum, list} from '../util.js';
 import {SITE_CATS} from '../sites.js';
 import {askForum} from '../forum.js';
 import {convoyOthers} from '../convoy.js';
-import {VTYPES, FUELS, typePreset, vtype, hasEngine, isFoot, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
+import {VTYPES, FUELS, typePreset, setType, vtype, hasEngine, isFoot, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
 
 const typeOpts = () => Object.entries(VTYPES).map(([k, x]) => [k, `${x.icon} ${x.label}`]);
 const byType = () => t('veh.byType');
@@ -115,7 +115,7 @@ on('click', 'vehNew', el => {
     toast(t('veh.sites', {list: list(vt.sites.map(k => SITE_CATS[k].label.toLowerCase()))}));
   });
 });
-on('change', 'vehType', el => { S.vehicle.type = el.value; return commit(); });
+on('change', 'vehType', el => { setType(S.vehicle, el.value); return commit(); });
 on('change', 'vehRent', el => { S.vehicle.rental = el.value === '1'; return commit(); });
 on('change', 'vehAwd', el => { S.vehicle.awd = el.value === '' ? null : el.value === '1'; return commit(); });
 on('click', 'vehPreset', () => {

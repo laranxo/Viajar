@@ -73,6 +73,15 @@ export function travelProfile(st, type) {
 
 /** Valores típicos de un tipo de vehículo (medidas, consumo, depósitos…), copia propia para poder cambiarlos. */
 export const typePreset = type => ({type, awd: null, fuel: 'gasoleo', occupants: 2, trailer: null, ...structuredClone(VTYPES[type].v)});
+/**
+ * Cambia el tipo de un vehículo. El combustible pasa al típico del tipo nuevo (la moto y el coche, gasolina) si era el
+ * típico del tipo de antes: si lo habías cambiado tú, se queda el tuyo.
+ */
+export function setType(V, type) {
+  if (V.fuel === typePreset(V.type || 'camion').fuel) V.fuel = typePreset(type).fuel;
+  V.type = type;
+  return V;
+}
 
 /** Perfil de ruta: bici, a pie; camión si lo es o pesa o mide más de lo que admite un turismo; si no, coche. */
 export const routeProfile = V => !hasEngine(V) ? vtype(V).kind : isTruck(V) || +V.mma > HGV_KG || +V.height > HGV_HEIGHT ? 'hgv' : 'car';
