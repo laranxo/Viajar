@@ -1025,6 +1025,47 @@ export default async () => {
     }
   });
 
+  await ok('🚦 ¿apta para mi vehículo?: trozos aptos, dudosos y no aptos según el vehículo, en el mapa y el siguiente en Navegar', async () => {
+    const before = (await page.evaluate(async () => (await import('./js/model.js')).S.layers.length)), overpass = /\/api\/interpreter$/;
+    // la pista va por una carretera (-4 a -3,95), una pista de 2 m de ancho (-3,95 a -3,9) y una pista muy mala (-3,9 a -3,85)
+    const N = (id, lon) => ({type: 'node', id, lat: 40, lon});
+    const els = [N(1, -4), N(2, -3.95), N(3, -3.9), N(4, -3.85), {type: 'way', id: 10, nodes: [1, 2], tags: {highway: 'tertiary', name: 'Carretera'}},
+      {type: 'way', id: 11, nodes: [2, 3], tags: {highway: 'track', tracktype: 'grade2', width: '2'}}, {type: 'way', id: 12, nodes: [3, 4], tags: {highway: 'track', smoothness: 'very_bad'}}];
+    await page.route(overpass, r => r.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify({elements: els})}));
+    const sum = () => page.textContent('.tracks .trk:last-child .fitl summary');
+    try {
+      await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.layers.forEach(l => { delete l.follow; });
+        S.layers.push({id: 'ly_fit', name: 'Pista fit', pts: [], lines: [[[-4, 40], [-3.95, 40], [-3.9, 40], [-3.85, 40]]], fine: true});
+        Object.assign(S.vehicle, {type: 'camion', awd: true, width: 2.5}); S.settings.drive = {...(S.settings.drive || {}), truck: [{id: 'track'}]}; await save(); }); // i18n: no
+      await go('panel'); await go('mapa');
+      await page.click('.tracks .trk:last-child [data-act=fitGet]');
+      await page.waitForSelector('.tracks .trk:last-child .fitl summary');
+      // camión 4x4 de 2,5 m: la pista de 2 m no; la muy mala, sí (es un todoterreno)
+      assert.match(await sum(), /Para tu .*Camión.*: 🟢 8,5 km aptos · 🔴 4,3 km no aptos/);
+      await page.click('.tracks .trk:last-child .fitl summary');
+      assert.match(await page.textContent('.tracks .trk:last-child .fitparts'), /km 4,3 a 8,[56]: ↔️ camino de 2 m y tu vehículo mide 2,5 m de ancho/);
+      assert.match(await page.textContent('.tracks .trk:last-child .fitl'), /Dato dudoso.*Key:smoothness/s);
+      // el mismo camino sin 4x4: la pista muy mala tampoco; sin pedir nada más (ya va sin conexión)
+      await page.unroute(overpass); await page.route(overpass, r => r.abort());
+      await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.vehicle.awd = false; await save(); });
+      await go('panel'); await go('mapa');
+      assert.match(await sum(), /🔴 8,5 km no aptos/);
+      // en Navegar, siguiendo la pista: el siguiente trozo no apto por delante
+      await page.evaluate(() => { Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+        watchPosition: ok => { window.__fixAt = (lat, lon) => ok({timestamp: Date.now(), coords: {latitude: lat, longitude: lon, speed: 15, heading: 90, altitude: 600, accuracy: 5}}); return 5; },
+        clearWatch: () => {}, getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+      await page.click('.tracks .trk:last-child [data-act=layerFollow]');
+      await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('#drv-trk');
+      await page.waitForFunction(() => window.__fixAt);
+      await page.evaluate(() => window.__fixAt(40, -3.99));
+      await page.waitForFunction(() => /No apta en 3,4 km: ↔️ camino de 2 m/.test(document.querySelector('#drv-trk')?.textContent || ''));
+      await page.click('[data-act=driveOff]');
+    } finally {
+      await page.unroute(overpass);
+      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); S.vehicle.awd = true; delete S.settings.drive?.truck; await save(); delete window.__fixAt; }, before);
+    }
+  });
+
   await ok('potencia del mapa: Ajustes elige Ligero (sin animaciones ni relieve) o Completo, y Automático dice el nivel de ahora', async () => {
     await go('ajustes');
     const sel = '[data-ch=power]'; // i18n: no

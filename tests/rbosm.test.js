@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {prepare} from '../js/follow.js';
 import {osmChunks, osmQuery, parseOsm, osmFeatures, surfaceOf, OSM_R} from '../js/rbosm.js';
+import {FIT_KEYS} from '../js/fit.js';
 import {suggest, RB_PROFILES, OSM_CONF} from '../js/rbgen.js';
 
 const KX = 1 / 85.39, KY = 1 / 111.03;
@@ -64,7 +65,12 @@ test('lo que hay por la pista: cruce recto, bifurcación, giro en un cruce, canc
   assert.ok(at('paved', 1.6, 0.05), 'empieza el asfalto');
   assert.ok(!F.some(x => x.kind === 'unpaved'), 'al principio no se avisa: ya era tierra');
   assert.ok(F.every((x, i) => !i || x.km >= F[i - 1].km), 'en orden');
-  assert.deepEqual(osmFeatures(T(), null), {items: [], cover: []});
+  assert.deepEqual(osmFeatures(T(), null), {items: [], cover: [], ways: []});
+  // por qué caminos va: trozos seguidos con las etiquetas que cuentan para la aptitud (js/fit.js), sin huecos dentro
+  const W = osmFeatures(T(), parseOsm(fake())).ways;
+  assert.ok(W.length >= 2 && W.every(([a, b, g]) => b > a && g.highway), JSON.stringify(W.slice(0, 3)));
+  assert.ok(W.every(([a], i) => !i || a >= W[i - 1][1] - 1e-9), 'en orden y sin solaparse');
+  assert.ok(W.every(([, , g]) => Object.keys(g).every(k => FIT_KEYS.includes(k))), 'solo las etiquetas que cuentan');
 });
 
 test('lo que no es cruce: un camino que sigue, nodos lejos de la pista y una rotonda (una sola viñeta)', () => {
@@ -123,4 +129,13 @@ test('las consultas no buscan en el salto entre dos líneas de la pista', () => 
   const t = prepare({name: 'D', lines: [seg([0, 0], [1, 0]).map(p => { const q = ll(p); return [q.lon, q.lat]; }), seg([60, 0], [61, 0]).map(p => { const q = ll(p); return [q.lon, q.lat]; })], pts: []});
   const C = osmChunks(t, 1000);
   assert.equal(C.length, 2); assert.ok(C.every(c => Math.abs(c.at(-1).lon - c[0].lon) < 0.02));
+});
+
+test('por qué camino va: la carretera y no la acera de al lado', () => {
+  const N = (id, lon, lat = 40) => ({type: 'node', id, lat, lon});
+  const els = [N(1, -4), N(2, -3.9), N(3, -4, 40.00007), N(4, -3.9, 40.00007),
+    {type: 'way', id: 10, nodes: [1, 2], tags: {highway: 'tertiary'}}, {type: 'way', id: 11, nodes: [3, 4], tags: {highway: 'footway', footway: 'sidewalk'}}];
+  const t = prepare({name: 'x', fine: true, lines: [[[-4, 40.00006], [-3.9, 40.00006]]], pts: []});
+  const W = osmFeatures(t, parseOsm([{elements: els}])).ways;
+  assert.ok(W.length && W.every(([, , g]) => g.highway === 'tertiary'), JSON.stringify(W));
 });

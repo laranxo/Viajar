@@ -13,6 +13,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🔘 Mismos iconos para lo mismo en toda la app: 💾 guardar, 📂 abrir, 📤 enviar, ✕ borrar y ↻ actualizar; los botones que eran solo un dibujo (📍, ☆, 🎬, 📷) ya dicen qué hacen. (PR 243)
 - ⋯ Pistas, sitios, partidas de gasto, apuntes de Gastos y copias de seguridad: lo de cada fila, en su «⋯». Si abajo no cabe, el menú se abre hacia arriba. (PR 243)
 
+## 2.312.0 · 2026-12-21
+- 🚦 ¿Apta para mi vehículo?: en Mapa › Mapas y pistas, cada pista dice cuántos km son aptos, dudosos o no aptos para tu vehículo y por qué (estado del firme, tipo de pista, ancho del camino, gálibo, peso, acceso y «solo 4x4»). Lo que el mapa no dice queda «sin dato». En el mapa, los trozos dudosos y no aptos van en ámbar y rojo, y en Navegar sale el siguiente. (PR 241)
+- 🗺️ Los caminos de OpenStreetMap junto a una pista se encuentran también en rectas largas sin puntos en medio, y una acera junto a la carretera ya no se toma por el camino. (PR 241)
+
 ## 2.311.0 · 2026-12-21
 - ↩ Al salirte de la pista que sigues, Navegar pregunta «¿Y ahora?»: volver a la pista por lo más corto, seguir hasta su siguiente punto sin volver al que te saltaste o no avisar hasta que vuelvas. (PR 238)
 - 🎯 Ir aquí: toca un punto del mapa, un sitio o una parada y Navegar te dice hacia dónde girar y a cuántos km está en línea recta, también sin conexión y fuera de camino. Con conexión, «🛣 Por carretera» calcula el camino para tu vehículo y lo pinta a rayas. (PR 238)

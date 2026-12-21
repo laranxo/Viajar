@@ -45,6 +45,7 @@ import {rbEditing, rbEditor, rbButtons, rbStaleNote, rbGenPanel} from '../rbedit
 import {prepare} from '../follow.js';
 import {groupCard, gaLink, gaAtSite, gaPopup, mapAlerts} from '../groupui.js';
 import {goLink, goalNow, goalName} from '../goalui.js';
+import {fitDraw} from '../fitui.js';
 import {tripContext, refreshAhead} from './enruta.js';
 import {BASES, SITES_LAYER, GROUP_LAYER, OFFLINE_BASE, OWN_BASE, RELIEF_LAYER, LAYERS, DEFAULT_LAYERS, baseName, layerName, COLORS} from '../mapdefs.js';
 import {mapsBlocks, fillMaps, fillZones} from '../mapsui.js';
@@ -217,6 +218,7 @@ function buildLayers(L) {
     const color = ly.color || COLORS.user;
     // la que sigues, más gruesa · el nombre del archivo: texto, no HTML
     const lines = ly.lines.map(l => { const pl = L.polyline(toLatLng(l), {color, weight: ly.follow ? 7 : 4, opacity: ly.follow ? .9 : 1}).bindTooltip(esc(ly.name)); user.addLayer(pl); return pl; });
+    fitDraw(L, user, ly, toLatLng); // 🚦 trozos dudosos y no aptos para tu vehículo, encima
     if (ly.recOn) recDraw = {L, group: user, lines, color, id: ly.id}; // la que se graba crece con cada lectura (gpsMark)
     ly.pts.forEach(p => user.addLayer((p.icon ? L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'mark-ic', html: esc(p.icon), iconSize: [30, 30]})}) : dot(L, p.lat, p.lon, color))
       .bindPopup(popupPlace({name: p.name || ly.name, lat: p.lat, lon: p.lon, country: nearestCountry(p.lat, p.lon), type: 'importado'}) + markExtra(p, S.layers.indexOf(ly)))));
