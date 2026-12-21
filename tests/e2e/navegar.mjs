@@ -267,7 +267,7 @@ export default async () => {
       await page.check('[data-ch=driveItem][data-id=time]');
       await page.waitForFunction(async () => (await import('./js/driveui.js')).shownItems().includes('time'));
       await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
-      assert.ok(await page.evaluate(() => document.querySelector('section.drive').classList.contains('big')), 'fichas grandes');
+      assert.ok(await page.evaluate(() => document.querySelector('section.drive').classList.contains('g-moto')), 'fichas grandes (grupo moto)');
       await page.click('[data-act=driveOff]');
       await setType('bici');
       const bici = await page.evaluate(async () => { const {S} = await import('./js/model.js'); const {driveItems, driveGroup} = await import('./js/drive.js'); return driveItems(S.settings.drive, driveGroup(S.vehicle.type)).map(x => x.id); });

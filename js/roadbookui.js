@@ -10,6 +10,9 @@ import {pointsAlongLeg, fuelPoints} from './geo.js';
 import {prepare} from './follow.js';
 import {routeRows, trackRows, reliefRows, mergeRows, nextRow} from './roadbook.js';
 import {driveGroup} from './drive.js';
+import {savedLimits, limitsOf, issuesText} from './limitsui.js';
+import {kmBefore} from './trip.js';
+import {hasEngine} from './vehicles.js';
 
 /** Gasolineras a menos de estos km del trazado de un tramo. */
 export const RB_FUEL_KM = 2;
@@ -35,7 +38,13 @@ export function rbRows(legs, T = null) {
   const ly = T ? null : followed();
   if (T || ly) return trackRows(T || prepare(ly, fuelPoints()));
   const rows = routeRows(legs, l => pointsAlongLeg(l, fuelPoints(), RB_FUEL_KM)), kinds = RELIEF[driveGroup(S.vehicle?.type)];
-  return kinds && rows.length ? mergeRows(rows, reliefRows(legs, kinds)) : rows;
+  if (!rows.length) return rows;
+  return mergeRows(rows, kinds ? reliefRows(legs, kinds) : [], limitRows(legs));
+}
+/** Casillas ⚠ de lo que no vale para tu vehículo (gálibo, ancho, largo o peso; Ruta › Restricciones), si lo comprobaste. */
+function limitRows(legs) {
+  if (!hasEngine(S.vehicle) || !savedLimits(legs)) return [];
+  return limitsOf(legs).map(x => ({km: kmBefore(legs, x.i) + x.km, icon: '⚠', kind: 'limit', name: [issuesText(x), x.name].filter(Boolean).join(' · ')}));
 }
 
 /** Km con un decimal por debajo de 10 (como en un roadbook). */
@@ -48,19 +57,19 @@ const rbName = r => r.kind === 'up' || r.kind === 'down'
 const cap = r => r.cap == null ? '' : `${String(r.cap).padStart(3, '0')}°`; // i18n: no (rumbo)
 /** Tiempo desde la salida hasta los km de la casilla a tu media (Vehículo). */
 const eta = r => { const v = +S.vehicle?.speed, m = v > 0 ? Math.round(r.km / v * 60) : null; return m == null ? '' : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; }; // i18n: no (hora)
+/** Columnas: km desde la salida y desde la casilla anterior. */
+const TOTAL = [() => t('rb.total'), r => fmt(r.km, 1)], PART = [() => t('rb.partial'), r => r.d ? '+' + fmt(r.d, 1) : ''];
 /** Columnas de cada forma: cabecera y celda. */
 const COLS = {
-  road: [[() => t('rb.total'), r => fmt(r.km, 1)], [() => t('rb.partial'), r => r.d ? '+' + fmt(r.d, 1) : '']],
-  rally: [[() => t('rb.total'), r => fmt(r.km, 1)], [() => t('rb.partial'), r => r.d ? '+' + fmt(r.d, 1) : ''], [() => t('rb.cap'), cap]],
-  time: [[() => t('rb.time'), eta], [() => t('rb.total'), r => fmt(r.km, 1)]]
+  road: [TOTAL, PART], rally: [TOTAL, PART, [() => t('rb.cap'), cap]], time: [[() => t('rb.time'), eta], TOTAL]
 };
 /** Una casilla: las columnas de la forma, icono, nombre y el terreno que sigue. */
 const row = (r, cols, cls = '') => html`<tr class="${cls}">${cols.map(([, f]) => html`<td class="num">${f(r)}</td>`)}
   <td class="ic">${r.icon}</td><td>${rbName(r)}${r.terrain && r.terrain !== 'convencional' ? html` <small class="muted">→ ${TERRAINS[r.terrain]}</small>` : ''}</td></tr>`;
 /** La tabla entera, en la forma del vehículo; at: km donde estás (la siguiente casilla, marcada) o null. */
 export const rbTable = (rows, at = null, leg = null) => {
-  const n = at == null ? -1 : nextRow(rows, at, leg), cols = COLS[rbStyle()];
-  return html`<table class="roadbook rb-${rbStyle()}"><thead><tr>${cols.map(([h]) => html`<th>${h()}</th>`)}<th></th><th>${t('rb.what')}</th></tr></thead>
+  const n = at == null ? -1 : nextRow(rows, at, leg), st = rbStyle(), cols = COLS[st];
+  return html`<table class="roadbook rb-${st}"><thead><tr>${cols.map(([h]) => html`<th>${h()}</th>`)}<th></th><th>${t('rb.what')}</th></tr></thead>
     <tbody>${rows.map((r, i) => row(r, cols, i < n ? 'done' : i === n ? 'next' : ''))}</tbody></table>`;
 };
 
