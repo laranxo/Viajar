@@ -102,7 +102,7 @@ const H = {
   "js/videos.js": "8253c10d9d77",
   "js/onboard.js": "6f709c42c594",
   "js/ejemplo.js": "a5080f3df484",
-  "js/ejemplopista.js": "0354426d5117",
+  "js/ejemplopista.js": "d36f10c0956c",
   "js/ejemploui.js": "3be3e5f10f52",
   "js/util.js": "9b04b1f1f9b2",
   "js/local.js": "7aa62123d017",

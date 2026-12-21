@@ -4,6 +4,7 @@
 // día del diario. La pista es la que sigues: Mapa › Roadbook y Navegar la enseñan desde el primer momento.
 // Todo inventado (no es una pista real para seguir). Sin DOM: lo usa js/ejemplo.js.
 import {S} from './model.js';
+import {uid} from './util.js';
 import {t} from './i18n.js';
 import {TRACK_COLORS} from './gpx.js';
 import {prepare} from './follow.js';
@@ -39,15 +40,17 @@ function densify(list) {
 /** Pista de las dunas con su roadbook, puntos marcados y el paseo a pie del día walkDay. day(k): fecha del día k. */
 export function fillLayers(walkDay, day) {
   const color = i => TRACK_COLORS[i % TRACK_COLORS.length];
+  // ids nuevos en cada relleno: el deshacer del editor de roadbooks va por id y no debe traer lo de antes de «Empezar de nuevo»
+  const lid = k => `ly_ej_${k}_${uid()}`; // i18n: no (id)
   const line = densify(DUNES);
   const pts = NAMED.map(([i, k]) => ({lat: DUNES[i][0], lon: DUNES[i][1], name: t(`ej.pt.${k}`)}));
-  const dunes = {id: 'ly_ej_dunas', name: t('ej.ly.dunes'), pts, lines: [line], fine: true, color: color(0), follow: true}; // i18n: no (id)
+  const dunes = {id: lid('dunas'), name: t('ej.ly.dunes'), pts, lines: [line], fine: true, color: color(0), follow: true}; // i18n: no (id)
   dunes.rb = roadbook(dunes);
-  const marks = {id: 'ly_ej_marcas', name: t('mark.layer'), lines: [], fine: true, color: color(1), marks: true, // i18n: no (id)
+  const marks = {id: lid('marcas'), name: t('mark.layer'), lines: [], fine: true, color: color(1), marks: true, // i18n: no (id)
     pts: MARKS.map(([lat, lon, icon, k], i) => ({id: `pt_ej${i}`, lat, lon, icon, name: `${icon} ${t(`ej.mark.${k}`)}`, at: Date.parse(`${day(5)}T${10 + 2 * i}:00:00`)}))};
   const start = Date.parse(`${day(6)}T17:30:00`) / 1000, walk = densify(WALK);
   const timed = walk.map((p, i) => [...p, start + i * 75]); // ~5 km/h a pie
-  const outing = {id: 'ly_ej_paseo', name: t('ej.ly.walk'), pts: [], lines: [timed], fine: true, color: color(2), day: walkDay, mode: 'pie'}; // i18n: no (id)
+  const outing = {id: lid('paseo'), name: t('ej.ly.walk'), pts: [], lines: [timed], fine: true, color: color(2), day: walkDay, mode: 'pie'}; // i18n: no (id)
   S.layers = [dunes, marks, outing];
 }
 

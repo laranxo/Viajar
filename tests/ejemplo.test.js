@@ -147,7 +147,9 @@ test('abrir el ejemplo crea un perfil aparte; volver deja tus datos como estaban
   assert.equal(backupDue(M.S), null, 'sin recordatorio de copia por los datos inventados');
 
   M.S.expenses = []; // lo que pruebes dentro
+  const before = M.S.layers.map(l => l.id);
   await handler('click', 'exReset')();
+  assert.ok(M.S.layers.every(l => !before.includes(l.id)), 'pistas con ids nuevos: el ↶ del roadbook no trae lo de antes');
   assert.ok(M.S.expenses.length > 10, 'vuelve como al principio');
   assert.equal(P.profiles().list.length, 2);
 
