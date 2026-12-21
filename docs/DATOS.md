@@ -121,6 +121,18 @@ publica una base nueva si algo cambió. Incluye los controles temporales en fron
 solo textos: nunca identificadores, cifras, unidades ni URL. Un texto que cambia en español y aún no tiene traducción
 sale en español.
 
+## Por regiones: `data/db/`
+
+`data/db.json` y sus traducciones son la base entera (la editan los scripts y la leen las pruebas). La app no la baja:
+`tools/split_db.mjs` la parte en `data/db/` (lo hacen solos `build_db.py` y `db_textos.mjs añadir`; `npm test` falla
+si no está al día):
+- `core.json`: países, lugares, fronteras, rutas y todo lo que no va por país; `core.<idioma>.json` sus textos.
+- `<región>.json` (`data`, `climate` y `workshops` de los países de esa región, `countries.<XX>.region`) y
+  `<región>.<idioma>.json` con los textos que no están en el núcleo.
+
+`js/regions.js` decide qué regiones bajar: siempre `europa`, las de los países de las rutas de todos los escenarios y
+las que el usuario marca en Ajustes › Regiones de datos. Sin red para una región, la app usa la copia guardada.
+
 ## `data/pro.json`
 
 Configuración del administrador que la app lee al abrir con conexión (`js/apoyo.js`): `pro` (Pro para todos),

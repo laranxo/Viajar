@@ -104,7 +104,7 @@ sequenceDiagram
   M->>Mo: startLang, y después loadState + loadProfiles (los nombres de serie salen ya en su idioma)
   Mo->>St: get('state') → migrate() → normalize()
   Note over M,St: si get() no puede leer, aviso «Reintentar» y no se arranca ni se guarda (A-01)
-  M->>Mo: loadDB(false): data/db.json (caché) → applyUserEdits()
+  M->>Mo: loadDB(false): data/db/core.json + regiones en uso (caché) → applyUserEdits()
   M->>M: setRenderer(draw), delegación de eventos en #main
   M->>V: render() → draw()
   M->>O: con conexión: updateAll() (base, divisas, km, gasolineras, sitios, cambios de gastos, traza)
@@ -152,7 +152,7 @@ de `js/valid.js` y no guarda nada absurdo. Cualquier fallo de un manejador, sín
 
 `model.js` exporta dos enlaces vivos que todos los módulos leen:
 
-- **`DB`**: la base efectiva = `data/db.json` traducida al idioma (`dbtext.js`) + lo que el usuario corrigió o añadió.
+- **`DB`**: la base efectiva = `data/db.json` (bajada por regiones, `regions.js`) traducida al idioma (`dbtext.js`) + lo que el usuario corrigió o añadió.
   Se rehace con `applyUserEdits()` al cargar la base, al cambiar de idioma y tras `commitData()`.
 - **`S`**: el estado del usuario, lo único que se guarda. Campos principales:
 
