@@ -17,6 +17,7 @@ import {RB_ICONS, DANGER_MAX, RB_MAX, rbFrom, rbRowsOf, rbStale, setRow, addAfte
   from './rbedit.js';
 import {tulipOf, tulipSvg} from './tulip.js';
 import {allowPro} from './apoyoui.js';
+import {moreMenu, dangerItem} from './components.js';
 import {RB_PROFILES, GAP_MIN, profileFor, suggest, confLevel, genText} from './rbgen.js';
 import {rbCheck} from './rbcheck.js';
 import {driveGroup} from './drive.js';
@@ -50,15 +51,20 @@ export function rbGpx(ly) {
 export const rbStaleNote = ly => rbStale(ly) ? html`<div class="warn rb-stale"><p>⚠ ${t('rb.stale')}</p>
   <button class="sm pri" data-act="rbFix">📌 ${t('rb.fix')}</button></div>` : '';
 
-/** Botones del roadbook de la pista que sigues (hacerlo editable, editar, archivo, GPX, volver al automático) y abrir uno. */
-export function rbButtons(ly) {
-  const i = ly ? S.layers.indexOf(ly) : -1;
-  return html`${ly && !rbStale(ly) ? html`<button class="${ly.rb ? '' : 'pri'}" data-act="rbGen" aria-expanded="${!!gen}">⚙️ ${t('rb.gen')}</button>` : ''}
-    ${ly && !ly.rb ? html`<button data-act="rbMake">✏️ ${t('rb.make')}</button>` : ''}
-    ${ly?.rb && !rbEditing(ly) && !rbStale(ly) ? html`<button class="pri" data-act="rbEdit">✏️ ${t('rb.edit')}</button>` : ''}
-    ${ly?.rb ? html`<button data-act="rbSave">⬇ ${t('rb.file')}</button><button data-act="layerGpx" data-i="${i}">⬇ ${t('rb.gpx')}</button>
-      <button data-act="rbDrop">↺ ${t('rb.drop')}</button>` : ''}
-    <label class="btn" for="rbIn">📂 ${t('rb.open')}</label><input type="file" id="rbIn" data-ch="rbOpen" accept=".json,application/json" hidden>`;
+/**
+ * Botones del roadbook (regla de los botones, docs/DISENO.md): «✎ Editar viñetas» como principal (hace editables las
+ * automáticas si aún no hay), 🖨️ Imprimir a la vista (print: los de mapa.js) y el resto en «⋯»: rollo y PDF, crear viñetas
+ * automáticas, guardar copia, abrir una guardada, GPX para otro GPS y, el último y en rojo, borrar mis viñetas.
+ */
+export function rbButtons(ly, print = {}) {
+  const i = ly ? S.layers.indexOf(ly) : -1, ok = ly && !rbStale(ly), mine = !!ly?.rb;
+  const main = ok && !rbEditing(ly) ? html`<button class="pri" data-act="${mine ? 'rbEdit' : 'rbMake'}">✎ ${t('rb.edit')}</button>` : '';
+  return html`${main}${print.main || ''}${moreMenu([...(print.more || []),
+    ok ? html`<button class="sm" data-act="rbGen" aria-expanded="${!!gen}">⚙️ ${t('rb.gen')}</button>` : '',
+    mine ? html`<button class="sm" data-act="rbSave">💾 ${t('rb.file')}</button>` : '',
+    html`<label class="btn sm" for="rbIn">📂 ${t('rb.open')}</label>`,
+    mine ? html`<button class="sm" data-act="layerGpx" data-i="${i}">💾 ${t('rb.gpx')}</button>` : '',
+    mine ? dangerItem('rbDrop', t('rb.drop')) : ''])}<input type="file" id="rbIn" data-ch="rbOpen" accept=".json,application/json" hidden>`;
 }
 
 /** Mis símbolos (biblioteca personal, Pro): viñetas tipo guardadas en Ajustes (viajan al sincronizar). */
@@ -82,7 +88,7 @@ const edRow = (r, i, syms) => html`<li class="rb-ed" data-id="${r.id}"><div clas
   ${r.auto ? html`<span class="btns rb-rev">${confBadge(r.auto)}
     <button class="sm pri" data-act="rbOk" data-id="${r.id}">✓ ${t('rb.ok')}</button><button class="sm" data-act="rbNo" data-id="${r.id}">✕ ${t('rb.no')}</button></span>` : ''}
   <span class="btns"><button class="sm" data-act="rbAdd" data-id="${r.id}">＋ ${t('rb.add')}</button><button class="sm" data-act="rbDup" data-id="${r.id}">⧉ ${t('rb.dup')}</button>
-    <button class="sm" data-act="rbDel" data-id="${r.id}" data-n="${i + 1}" aria-label="${t('rb.del', {n: i + 1})}">🗑</button></span></li>`;
+    <button class="sm danger" data-act="rbDel" data-id="${r.id}" data-n="${i + 1}" aria-label="${t('rb.del', {n: i + 1})}" title="${t('rb.del', {n: i + 1})}">✕</button></span></li>`;
 
 /** Confianza de una propuesta: en palabras, en % y, si sale de OpenStreetMap, «OSM» (su fuente). */
 const confBadge = a => html`<span class="rb-conf c-${confLevel(a.c)}">${t(`rb.conf.${confLevel(a.c)}`)} · ${Math.round(a.c * 100)} %${a.s === 'osm' ? ' · OSM' : ''}</span>`; // i18n: no
@@ -117,7 +123,7 @@ function checkCard(T, rows, o, no) {
 /** Mis símbolos, con 🗑 para quitar cada uno (debajo del editor, plegado). */
 const symList = syms => syms.length ? html`<details class="rb-syms"><summary>★ ${t('rb.sym.mine', {n: syms.length})}</summary>
   <ul>${syms.map((x, i) => html`<li>${x.icon} ${x.text}${x.danger ? html` <b class="rb-danger">${dangerMark(x.danger)}</b>` : ''}
-    <button class="sm" data-act="rbSymDel" data-i="${i}" aria-label="${t('rb.sym.del', {name: x.text})}">🗑</button></li>`)}</ul></details>` : '';
+    <button class="sm danger" data-act="rbSymDel" data-i="${i}" aria-label="${t('rb.sym.del', {name: x.text})}" title="${t('rb.sym.del', {name: x.text})}">✕</button></li>`)}</ul></details>` : '';
 
 /** Panel del generador: perfil, ángulo mínimo, distancias mínima y máxima entre viñetas y gasolineras; luego «Generar». */
 export function rbGenPanel(ly) {
