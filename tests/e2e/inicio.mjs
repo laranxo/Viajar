@@ -102,7 +102,7 @@ export default async () => {
   });
 
   await ok('bloques plegados: salen con ▸ y su «?», se despliegan al tocar el título o todos a la vez, se recuerda y los enlaces los abren', async () => {
-    const reset = () => page.evaluate(async () => { const m = await import('./js/model.js'); m.S.settings.folds = {}; await m.save(); });
+    const reset = () => page.evaluate(async () => { const m = await import('./js/model.js'); m.S.settings.blockOpen = {}; await m.save(); });
     await keepOpen(false); await reset();
     try {
       // cada bloque de FOLDED sale plegado en su pantalla, con el «?» a la vista
@@ -146,10 +146,29 @@ export default async () => {
       await page.click(all);
       assert.ok((await states()).every(Boolean), 'todos abiertos');
       assert.equal(await page.textContent(all), '▸ Plegar todo');
-      await page.reload(); await page.waitForTimeout(500);
-      assert.ok((await states()).every(Boolean), 'se recuerda al recargar');
+      await page.evaluate(async () => (await import('./js/events.js')).render()); // repintar la misma pantalla no los pliega
+      assert.ok((await states()).every(Boolean), 'siguen abiertos al repintar');
       await page.click(all);
       assert.ok(!(await states()).some(Boolean), 'todos plegados');
+      // «Desplegar todo» vale solo mientras se está en la pantalla: al volver, sale como se dejó bloque a bloque
+      // (Manu 2026-12-21: al cambiar de pantalla salían secciones desplegadas que no había abierto)
+      await page.click('#instalar .fold-b'); await page.click(all);
+      assert.ok((await states()).every(Boolean));
+      await go('panel'); await go('ajustes');
+      const back = await states();
+      assert.ok(back.some(x => !x), 'no todo abierto');
+      assert.equal(await page.getAttribute('#instalar .fold-b', 'aria-expanded'), 'true', 'lo abierto a mano sigue abierto');
+      assert.deepEqual(await page.evaluate(async () => (await import('./js/model.js')).S.settings.blockOpen), {'ajustes.instalar': true}, 'solo se recuerda lo elegido a mano');
+      // los datos de Países se recuerdan por categoría: abrir «Seguros» en un país no abre otra categoría en otro
+      await go('paises');
+      const cats = () => page.$$eval('main .fold-h:has([data-hq="paises.datos"])', hs => hs.filter(h => h.classList.contains('fold-open')).map(h => h.dataset.fold));
+      await page.selectOption('main select[data-ch=country]', 'MA'); await page.waitForTimeout(200);
+      await page.click('main .fold-h[data-fold=seguros] .fold-b');
+      for (const c of ['FR', 'ES', 'TN']) {
+        await page.selectOption('main select[data-ch=country]', c); await page.waitForTimeout(200);
+        const has = await page.locator('main .fold-h[data-fold=seguros]').count();
+        assert.deepEqual(await cats(), has ? ['seguros'] : [], c);
+      }
       const [b, s, w] = await page.evaluate(() => [document.querySelector('#jump .fold-all').getBoundingClientRect().toJSON(), document.querySelector('#secs').getBoundingClientRect().top, innerWidth]);
       assert.ok(b.bottom <= s && b.right <= w, 'sobre el menú de abajo, en pantalla');
       // sin dos bloques plegables no sale
