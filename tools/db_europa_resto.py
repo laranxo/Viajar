@@ -736,7 +736,7 @@ def add_sur(g):
     g["places"] += [{"id": p[0], "name": p[1], "country": p[2], "lat": p[3], "lon": p[4], "type": p[5], "region": ""} for p in [
         ("TSR", "Timișoara", RO, 45.75, 21.23, "ciudad"), ("CLJ", "Cluj-Napoca", RO, 46.77, 23.59, "ciudad"), ("SGM", "Sighetu Marmației (Maramureș)", RO, 47.93, 23.89, "ciudad"),
         ("IAS", "Iași", RO, 47.16, 27.59, "ciudad"), ("BUH", "Bucarest", RO, 44.43, 26.10, "ciudad"), ("BRV", "Brașov", RO, 45.65, 25.61, "ciudad"),
-        ("SBZ", "Sibiu", RO, 45.79, 24.15, "ciudad"), ("KIV", "Chisináu", MD, 47.01, 28.86, "ciudad"),
+        ("SBZ", "Sibiu", RO, 45.79, 24.15, "ciudad"), ("KIV", "Chișinău", MD, 47.01, 28.86, "ciudad"),
         ("PIR", "El Pireo", "GR", 37.94, 23.64, "puerto"), ("LMS", "Limasol", CY, 34.68, 33.04, "puerto"), ("NIC", "Nicosia", CY, 35.17, 33.36, "ciudad"),
         ("PFO", "Pafos", CY, 34.77, 32.42, "ciudad"), ("PZL", "Pozzallo", "IT", 36.73, 14.85, "puerto"), ("VLT", "La Valeta", MT, 35.90, 14.51, "puerto"),
         ("VDZ", "Vaduz", LI, 47.14, 9.52, "ciudad"), ("MCM", "Mónaco", MC, 43.74, 7.42, "ciudad"), ("SMR", "San Marino", SM, 43.94, 12.45, "ciudad"),
@@ -770,7 +770,7 @@ def add_sur(g):
 
     # ---------- Rutas predefinidas ----------
     g["routes"] += [
-        {"id": "R_RUMANIA", "name": "Rumanía y Moldavia (Bilbao … Budapest … Transilvania … Maramureș … Chisináu … Bucarest … Brașov … Sibiu)", "legs": [
+        {"id": "R_RUMANIA", "name": "Rumanía y Moldavia (Bilbao … Budapest … Transilvania … Maramureș … Chișinău … Bucarest … Brașov … Sibiu)", "legs": [
             ["BIO", "BOD", "autopista"], ["BOD", "SXB", "autopista"], ["SXB", "MUC", "autopista"], ["MUC", "VIE", "autopista"], ["VIE", "BPS", "autopista"],
             ["BPS", "CLJ", "autopista"], ["CLJ", "SGM", "convencional"], ["SGM", "IAS", "convencional"], ["IAS", "KIV", "convencional"], ["KIV", "BUH", "convencional"],
             ["BUH", "BRV", "convencional"], ["BRV", "SBZ", "convencional"], ["SBZ", "TSR", "autopista"], ["TSR", "BPS", "autopista"], ["BPS", "VIE", "autopista"],

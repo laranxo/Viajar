@@ -99,7 +99,7 @@ STATIONS = [
     ("C_BUH", "Bucarest", "RO", 44.43, 26.10, "Bucharest"),
     ("C_CLJ", "Cluj-Napoca", "RO", 46.77, 23.59, "Cluj-Napoca"),
     ("C_CND", "Constanza", "RO", 44.18, 28.65, "Constanța"),
-    ("C_KIV", "Chisináu", "MD", 47.01, 28.86, "Chișinău"),
+    ("C_KIV", "Chișinău", "MD", 47.01, 28.86, "Chișinău"),
     ("C_NIC", "Nicosia", "CY", 35.17, 33.36, "Nicosia"),
     ("C_VLT", "La Valeta", "MT", 35.90, 14.51, "Valletta"),
     ("C_HAL", "Halifax", "CA", 44.65, -63.58, "Halifax, Nova Scotia"),
