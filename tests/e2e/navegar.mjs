@@ -262,6 +262,7 @@ export default async () => {
     try {
       const moto = await shown();
       assert.ok(!moto.includes('border') && !moto.includes('climb') && moto.includes('fuel'), 'moto: pocos datos');
+      assert.ok(moto.includes('curves'), 'moto: las curvas por delante');
       await go('ajustes');
       assert.match(await page.textContent('#conduccion + .card'), /Moto/);
       await page.check('[data-ch=driveItem][data-id=time]');
@@ -272,6 +273,15 @@ export default async () => {
       await setType('bici');
       const bici = await page.evaluate(async () => { const {S} = await import('./js/model.js'); const {driveItems, driveGroup} = await import('./js/drive.js'); return driveItems(S.settings.drive, driveGroup(S.vehicle.type)).map(x => x.id); });
       assert.ok(!bici.includes('fuel') && !bici.includes('limits'), 'bici: sin combustible ni límites');
+      // a pie: la hora para volver con luz de serie, sin combustible ni velocidad; en Navegar, su ficha
+      await setType('pie');
+      const pie = await shown();
+      assert.ok(pie.includes('back') && pie.includes('climb') && !pie.includes('fuel') && !pie.includes('speed'), 'a pie');
+      // su ficha «Volver», pintada sin entrar en Navegar (entrar con a pie renueva viento y avisos y deja huella en las pruebas siguientes)
+      const back = await page.evaluate(async () => { const {S} = await import('./js/model.js'); const {driveView} = await import('./js/driveui.js');
+        const {tripContext} = await import('./js/views/enruta.js'); const was = S.settings.drive; S.settings.drive = {foot: ['back']};
+        try { return String(driveView(tripContext(), false)); } finally { S.settings.drive = was; } });
+      assert.match(back, /Volver/, 'ficha Volver');
     } finally { await setType('camion'); }
     assert.deepEqual(await shown(), truck, 'el camión no cambia');
     await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.drive = null; await save(); });
