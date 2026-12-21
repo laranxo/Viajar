@@ -6,6 +6,7 @@ import {S} from './model.js';
 import {TERRAINS} from './defaults.js';
 import {on, render} from './events.js';
 import {fmt} from './util.js';
+import {imperial} from './units.js';
 import {pointsAlongLeg, fuelPoints} from './geo.js';
 import {prepare} from './follow.js';
 import {routeRows, trackRows, reliefRows, mergeRows, nextRow} from './roadbook.js';
@@ -116,8 +117,10 @@ export function rbItem(rows, at, leg = null, idx = null, hand = false) {
     ${rest.length ? html`<ol class="rb-more">${rest.map(r => html`<li><b>${r.icon} ${km(Math.max(0, r.km - at))}</b> ${rbDanger(r)}${rbName(r)}</li>`)}</ol>` : ''}
     ${ctl}<details class="rb-all"${open ? ' open' : ''}><summary data-act="rbAll">📋 ${t('rb.all', {n: rows.length})}</summary>${open ? allTable(rows, at, leg, idx) : ''}</details></div>`;
 }
-/** Km como en un roadbook de rally: dos decimales («0,28», «12,40»). */
-const rk = v => fmt(Math.max(0, v), 2);
+/** Km como en un roadbook de rally: dos decimales («0,28», «12,40»); en millas si se eligen (sin unidad al lado: se convierte aquí). */
+const rk = v => fmt(Math.max(0, imperial(S.settings) ? v / 1.609344 : v), 2);
+/** La unidad de rk. */
+const rkU = () => imperial(S.settings) ? 'mi' : 'km'; // i18n: no (unidad)
 /** Partes de las viñetas grandes que eliges ver (Ajustes › Modo conducción); de serie, todas menos las coordenadas. */
 export const RB_PARTS = ['num', 'part', 'tulip', 'text', 'note', 'cap', 'coord', 'to', 'past'];
 /** Partes que escondes (un conjunto). */
@@ -131,7 +134,7 @@ const ll = (v, p, n) => { const a = Math.abs(v), d = Math.floor(a); return `${St
 /** Latitud y longitud de una viñeta así. */
 export const rallyLL = r => `${ll(r.lat, 'NS', 2)} ${ll(r.lon, 'EW', 3)}`;
 /** Una viñeta de rally: km total en grande con su número y el parcial en recuadro, el dibujo del cruce, el texto y el CAP. */
-const card = (r, i, cls, h) => html`<li class="rb-card ${cls}"><div class="rb-km"><b>${rk(r.km)}</b>${h.has('num') ? '' : html`<span class="rb-num">${i + 1}</span>`}${
+const card = (r, i, cls, h) => html`<li class="rb-card ${cls}"><div class="rb-km"><b style="--n:${rk(r.km).length}">${rk(r.km)}</b>${h.has('num') ? '' : html`<span class="rb-num">${i + 1}</span>`}${
   r.d && !h.has('part') ? html`<span class="rb-part">${rk(r.d)}</span>` : ''}</div>
   ${h.has('tulip') ? '' : html`<div class="rb-tul">${r.tulip ? raw(tulipSvg(r.tulip, 120)) : html`<span class="rb-ic">${r.icon}</span>`}</div>`}
   <div class="rb-txt"><span>${h.has('tulip') || r.tulip ? r.icon + ' ' : ''}${rbDanger(r)}${h.has('text') ? '' : rbName(r)}${h.has('note') ? '' : rbNote(r)}</span>${
@@ -146,7 +149,7 @@ function rbRally(rows, n, at, ctl, leg, idx) {
   const h = rbHide(), a = rows[n], from = h.has('past') ? n : Math.max(0, n - 1), shown = rows.slice(from, n + rbCount());
   return html`<div class="drive-rb rb-rally${h.has('tulip') ? ' no-tul' : ''}"><ol class="rb-cards">${
     shown.map((r, k) => card(r, from + k, from + k < n ? 'done' : from + k === n ? 'next' : '', h))}</ol>
-    ${h.has('to') ? '' : html`<div class="rb-to"><small>${t('rb.next')}</small><b>${rk(a.km - at)}</b><small>km</small></div>`}${media(a, n)}
+    ${h.has('to') ? '' : html`<div class="rb-to"><small>${t('rb.next')}</small><b>${rk(a.km - at)}</b><small>${rkU()}</small></div>`}${media(a, n)}
     ${ctl}<details class="rb-all"${open ? ' open' : ''}><summary data-act="rbAll">📋 ${t('rb.all', {n: rows.length})}</summary>${open ? allTable(rows, at, leg, idx) : ''}</details></div>`;
 }
 /** Foto y nota de voz de una viñeta (de lo marcado al grabar: la ves antes de llegar). */

@@ -660,7 +660,7 @@ export default async () => {
       // (con el GPS en la salida: una lectura reciente de otra prueba, lejos, daría la pista por acabada)
       await page.evaluate(() => { Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {clearWatch: () => {}, getCurrentPosition: (ok, ko) => ko(),
         watchPosition: ok => { ok({timestamp: Date.now(), coords: {latitude: 40, longitude: -4, speed: 0, heading: 90, altitude: 600, accuracy: 5}}); return 7; }}}); }); // i18n: no
-      await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.drive.rbx .rb-rally .rb-card.next');
+      await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.drive .rb-rally .rb-card.next');
       assert.equal(await page.$('.rb-card.next .rb-tulip'), null, 'la salida, sin dibujo');
       assert.equal(await page.locator('.rb-rally .rb-card').count(), 3, 'la que viene y las dos de después (no hay pasada)');
       await page.click('.drive-rb [data-act=rbHand][data-d="1"]'); await page.waitForSelector('.rb-card.next .rb-tulip');
@@ -670,6 +670,7 @@ export default async () => {
       assert.ok(await page.$('.rb-rally .rb-to'), 'a cuántos km está la próxima');
       const big = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.rb-card.next .rb-km>b')).fontSize));
       assert.ok(big >= 40, `km total en grande (${big} px)`);
+      assert.ok(await page.evaluate(() => [...document.querySelectorAll('.rb-km>b')].every(b => b.scrollWidth <= b.parentElement.clientWidth)), 'el km cabe en su casilla');
       await page.click('[data-act=driveOff]');
       // qué se ve, a tu gusto (Ajustes › Modo conducción): sin CAP, sin la pasada, con coordenadas y dos a la vez
       await go('ajustes'); await page.waitForSelector('[data-ch=rbPart][data-id=cap]');
@@ -681,6 +682,14 @@ export default async () => {
       assert.equal(await page.locator('.rb-rally .rb-card').count(), 2);
       assert.equal(await page.$('.rb-rally .rb-capb'), null, 'sin CAP');
       assert.match(await page.textContent('.rb-card.next .rb-ll'), /^\d{2}°\d{2}\.\d{3}'[NS] \d{3}°\d{2}\.\d{3}'[EW]$/);
+      // en millas, si se eligen: el km de cada viñeta y lo que falta, convertidos
+      const kmTxt = await page.textContent('.rb-card.next .rb-km>b');
+      await page.evaluate(async () => { const {S} = await import('./js/model.js'); const {render} = await import('./js/events.js'); S.settings.units = 'imperial'; render(); });
+      await page.waitForFunction(k => document.querySelector('.rb-card.next .rb-km>b')?.textContent !== k, kmTxt);
+      assert.match(await page.textContent('.rb-rally .rb-to small:last-child'), /^mi$/);
+      const mi = n => parseFloat(n.replace(/\./g, '').replace(',', '.'));
+      assert.ok(Math.abs(mi(await page.textContent('.rb-card.next .rb-km>b')) - mi(kmTxt) / 1.609344) < 0.01, 'km de la viñeta en millas');
+      await page.evaluate(async () => { const {S} = await import('./js/model.js'); const {render} = await import('./js/events.js'); delete S.settings.units; render(); });
       await page.click('[data-act=driveOff]');
       await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); delete S.settings.rbHide; delete S.settings.rbCount; await save(); });
       // en camión, sin dibujo: ni en la tabla ni al editar (como en Navegar)

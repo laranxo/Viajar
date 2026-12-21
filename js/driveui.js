@@ -425,9 +425,7 @@ const offroad = terrain => hasEngine(S.vehicle) && isAwd(S.vehicle) && (AWD_TERR
 /** Los datos que se ven, en su orden (en 4x4 por pista, lo del roadbook primero). */
 export const shownItems = () => { const ids = items().filter(x => x.on).map(x => x.id); return rough ? offroadOrder(ids) : ids; };
 /** Clases del modo conducción: el grupo del vehículo (en moto, fichas grandes; ver app.css) y si vas por pista en 4x4. */
-const driveCls = () => `drive g-${group()}${rough ? ' rough' : ''}${rbBig() ? ' rbx' : ''}`; // i18n: no
-/** ¿Roadbook de rally a la vista? (moto y 4x4): las viñetas mandan y lo demás va al lado (app.css, .rbx). */
-const rbBig = () => rbStyle() === 'rally' && shownItems().includes('roadbook');
+const driveCls = () => `drive g-${group()}${rough ? ' rough' : ''}`; // i18n: no
 
 /** ¿Se ve el mapa en el modo conducción? (Ajustes del móvil; de serie, sí). */
 export const driveMap = () => S.settings.driveMap !== false;
