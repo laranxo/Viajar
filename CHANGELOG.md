@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.271.0 · 2026-12-21
+- Por dentro: una pista grabada o importada ya puede ir unida a un día del Diario con su medio (a pie, bici, moto, kayak u otro), para las salidas desde el vehículo parado. Si se borra el día, la pista se queda como estaba y, si el día vuelve al sincronizar, vuelve con él. Aún no cambia nada de lo que ves. (PR 995)
+
 ## 2.270.0 · 2026-12-21
 - 📦 Ajustes › Mis datos › «Llevarme todo» baja un ZIP con todo lo tuyo en formatos abiertos: la copia completa, cada ruta en GPX y KML, cada diario (gastos y días en CSV, el recorrido en GPX) y tus pistas, con un LEEME que dice qué abre cada archivo. Sin cuenta y sin conexión. (PR 202)
 

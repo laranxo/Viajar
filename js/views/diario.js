@@ -160,7 +160,7 @@ on('click', 'dayDel', el => {
   const d = S.days.find(x => x.id === el.dataset.id);
   if (!d || !confirm(d.photos?.length ? t('j.confirmDelDayPh', {n: d.photos.length}) : t('j.confirmDelDay'))) return;
   dropPhotos(dayPhotoIds([d]));
-  S.days = S.days.filter(x => x !== d);
+  S.days = S.days.filter(x => x !== d); // sus salidas se leen como pistas sueltas (outingDay)
   return commit();
 });
 
