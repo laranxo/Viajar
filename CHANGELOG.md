@@ -11,6 +11,7 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.299.0 · 2026-12-21
 - 🎓 Cada tutorial guiado trae «Con el viaje de ejemplo»: lo abre y sigue el tutorial con datos de muestra, sin tocar los tuyos. (PR 229)
 - 📷 Los días del viaje de ejemplo traen fotos dibujadas, así ves cómo quedan en el Diario y en el Libro del viaje. (PR 229)
+- 🔄 Si ya tenías abierto el viaje de ejemplo, se pone al día solo al abrir la app tras una versión nueva (antes solo cambiaba al día siguiente). (PR 229)
 
 ## 2.297.0 · 2026-12-21
 - 🗺️ El viaje de ejemplo trae ahora una pista por las dunas de Merzouga con su roadbook a medio revisar: viñetas con peligro (! a !!!) y nota, y giros propuestos por el generador esperando ✓ Vale o ✕ Descartar. Ábrelo en Mapa › 📋 Roadbook y prueba a editarlo. (PR 225)

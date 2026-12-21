@@ -6,7 +6,7 @@ import {t} from './i18n.js';
 import {S, save, useState} from './model.js';
 import {on, commit} from './events.js';
 import {toast, today} from './util.js';
-import {fillExample, EXAMPLE_JOURNAL} from './ejemplo.js';
+import {fillExample, EXAMPLE_JOURNAL, EXAMPLE_V} from './ejemplo.js';
 import {exampleProfile, inExample, markExample, returnProfile, switchTo, create, keepDevice, dropPhotos, profName, activeProfile} from './profiles.js';
 import {photoItems} from './photos.js';
 import {items} from './backup.js';
@@ -32,7 +32,15 @@ async function refill() {
   S.live.backup = {items: items(S)};
   await dropPhotos(photos);
   await drawExamplePhotos().catch(() => 0); // sin fotos (sin lienzo o sin sitio) el ejemplo vale igual
-  await markExample({day: today()});
+  await markExample({day: today(), v: EXAMPLE_V});
+}
+/** El ejemplo abierto está al día: rellenado hoy, con esta versión del contenido y sin vaciar (se cerró la app antes de guardarlo). */
+const upToDate = P => P?.day === today() && P.v === EXAMPLE_V && S.journals.some(j => j.id === EXAMPLE_JOURNAL);
+/** Al abrir la app ya en el ejemplo: si es de otro día o de una versión anterior, se rehace (siempre va por el día 9 y trae lo último). */
+export async function freshenExample() {
+  if (!inExample() || upToDate(exampleProfile())) return;
+  await refill();
+  await commit();
 }
 
 /** Pone en uso otro estado (o el ya puesto, sin st), lo guarda, abre el Panel y avisa (solo si se guardó). */
@@ -56,8 +64,7 @@ async function openExample() {
   if (P) useState(await switchTo(P.id, S));
   else useState(await create(t('ej.profile'), S)); // markExample (abajo) lo marca como ejemplo
   await markExample({from}); // «Volver a mi perfil» lleva al perfil desde el que lo abriste
-  // nuevo, vacío (se cerró la app antes de guardarlo) o de otro día: se rehace, para que siempre vaya por el día 9
-  const fresh = P && P.day === today() && S.journals.some(j => j.id === EXAMPLE_JOURNAL);
+  const fresh = upToDate(P); // nuevo, vacío, de otro día o de una versión anterior: se rehace
   if (!fresh) await refill();
   return use(null, fresh ? t('ej.opened') : t('ej.created'));
 }
