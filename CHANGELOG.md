@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.282.0 · 2026-12-21
-- 🗂️ El primer bloque de Presupuesto, Gastos, Calendario, Combustible, Diario, Escenarios, Mantenimiento, Datos y Papeles lleva título con su «?» y se pliega como el resto (abierto de serie). En Gastos, «Apuntar un gasto o ingreso» tiene su título y nunca se pliega. (PR ?)
+- 🗂️ El primer bloque de Presupuesto, Gastos, Calendario, Combustible, Diario, Escenarios, Mantenimiento, Datos y Papeles lleva título con su «?» y se pliega como el resto (abierto de serie). En Gastos, «Apuntar un gasto o ingreso» tiene su título y nunca se pliega. (PR 211)
 
 ## 2.281.0 · 2026-12-21
 - 🛏️ El reparto de noches (camping, libre u hotel) pasa de Vehículo a Presupuesto › Parámetros, porque depende de cómo viajas: cambiar de vehículo ya no lo cambia. Se conserva el que tenías. El primer uso propone las típicas de tu tipo de vehículo. (PR 208)
