@@ -277,13 +277,11 @@ export default async () => {
       await setType('pie');
       const pie = await shown();
       assert.ok(pie.includes('back') && pie.includes('climb') && !pie.includes('fuel') && !pie.includes('speed'), 'a pie');
-      await page.evaluate(async () => { (await import('./js/model.js')).S.settings.driveMap = false; }); // solo las fichas
-      // sin GPS: el de pega de antes (rumbo este) dejaría una posición reciente que cambia el viento de la prueba siguiente
-      await page.evaluate(() => Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {watchPosition: () => 9, clearWatch: () => {}, getCurrentPosition: (ok, ko) => ko()}}));
-      await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
-      assert.ok(await page.evaluate(() => [...document.querySelectorAll('.drive .drive-kpis > div')].some(d => /^Volver/.test(d.textContent))), 'ficha Volver');
-      await page.click('[data-act=driveOff]');
-      await page.evaluate(async () => { delete (await import('./js/model.js')).S.settings.driveMap; });
+      // su ficha «Volver», pintada sin entrar en Navegar (entrar con a pie renueva viento y avisos y deja huella en las pruebas siguientes)
+      const back = await page.evaluate(async () => { const {S} = await import('./js/model.js'); const {driveView} = await import('./js/driveui.js');
+        const {tripContext} = await import('./js/views/enruta.js'); const was = S.settings.drive; S.settings.drive = {foot: ['back']};
+        try { return String(driveView(tripContext(), false)); } finally { S.settings.drive = was; } });
+      assert.match(back, /Volver/, 'ficha Volver');
     } finally { await setType('camion'); }
     assert.deepEqual(await shown(), truck, 'el camión no cambia');
     await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.drive = null; await save(); });
