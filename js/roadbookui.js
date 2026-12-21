@@ -108,14 +108,10 @@ export function rbItem(rows, at, leg = null, idx = null, hand = false) {
   const [a, ...rest] = ahead, st = rbStyle();
   // en rally, el CAP de la casilla; en bici, cuánto falta a tu media
   const extra = st === 'rally' && a.cap != null ? ` · ${t('rb.cap')} ${cap(a)}` : st === 'time' ? ` · ≈ ${eta({km: Math.max(0, a.km - at)})} h` : ''; // i18n: no (unidad)
-<<<<<<< HEAD
   return html`<div class="drive-rb"><div class="rb-next"><small>${t('rb.next')}</small><b>${
     a.tulip ? raw(tulipSvg(a.tulip, 64)) : ''}${a.icon} ${km(Math.max(0, a.km - at))}</b><span>${rbDanger(a)}${rbName(a)}${extra}${rbNote(a)}</span></div>
-=======
-  return html`<div class="drive-rb"><div class="rb-next"><small>${t('rb.next')}</small><b>${a.tulip ? raw(tulipSvg(a.tulip, 64)) : ''}${a.icon} ${km(Math.max(0, a.km - at))}</b><span>${rbDanger(a)}${rbName(a)}${extra}${rbNote(a)}</span></div>
     ${a.photo || a.audio ? html`<div class="rb-media">${a.photo ? html`<img data-ph="${a.photo}" alt="${t('rb.photo', {n: n + 1})}">` : ''}${
       a.audio ? html`<audio controls preload="none" data-au="${a.audio}" aria-label="${t('rb.voice', {n: n + 1})}"></audio>` : ''}</div>` : ''}
->>>>>>> b5d1415 (Roadbook fase 7: viñetas al grabar (giro, peligro, foto y voz) y su foto y voz en Navegar antes de llegar)
     ${rest.length ? html`<ol class="rb-more">${rest.map(r => html`<li><b>${r.icon} ${km(Math.max(0, r.km - at))}</b> ${rbDanger(r)}${rbName(r)}</li>`)}</ol>` : ''}
     ${ctl}<details class="rb-all"${open ? ' open' : ''}><summary data-act="rbAll">📋 ${t('rb.all', {n: rows.length})}</summary>${open ? rbTable(rows, at, leg, idx) : ''}</details></div>`;
 }
