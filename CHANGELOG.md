@@ -9,9 +9,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.294.0 · 2026-12-21
-- 🇷🇴 Siete países nuevos: Rumanía, Moldavia, Chipre, Malta, Liechtenstein, Mónaco y San Marino, con gasóleo, cambio, visado, rovinieta rumana y viñeta moldava, seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 000)
-- 🗺️ Ruta base nueva: Rumanía y Moldavia en unas cinco semanas, por Transilvania, Maramureș y Bucarest. (PR 000)
-- ⛴ Ferris nuevos a Malta (Pozzallo–La Valeta) y a Chipre (El Pireo–Limasol), según el largo de tu vehículo. (PR 000)
+- 🇷🇴 Siete países nuevos: Rumanía, Moldavia, Chipre, Malta, Liechtenstein, Mónaco y San Marino, con gasóleo, cambio, visado, rovinieta rumana y viñeta moldava, seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 223)
+- 🗺️ Ruta base nueva: Rumanía y Moldavia en unas cinco semanas, por Transilvania, Maramureș y Bucarest. (PR 223)
+- ⛴ Ferris nuevos a Malta (Pozzallo–La Valeta) y a Chipre (El Pireo–Limasol), según el largo de tu vehículo. (PR 223)
 
 ## 2.291.0 · 2026-12-21
 - 🇵🇱 Siete países nuevos: Polonia, Chequia, Eslovaquia, Hungría, Lituania, Letonia y Estonia, con gasóleo, cambio, visado, viñetas (también para moto y autocaravana de más de 3,5 t), autopistas privadas polacas, seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 221)
