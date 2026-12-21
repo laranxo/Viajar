@@ -159,9 +159,12 @@ export default async () => {
     assert.match(await page.textContent('main'), /\d+ tramos? sin comprobar: OSRM no encuentra carretera/);
     assert.doesNotMatch(await page.textContent('main'), /Nada en la ruta prohibido/);
     // y en Navegar, «Gálibo y peso» tampoco da ✓ con tramos sin comprobar
+    // (sin mapa: al salir enseguida, WebKit corta las teselas a medio bajar y pmtiles lo da como error sin capturar)
+    await page.evaluate(async () => { (await import('./js/model.js')).S.settings.driveMap = false; });
     await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
     assert.match(await page.textContent('.drive'), /Gálibo y peso\s*—\s*Sin comprobar/);
     await page.click('[data-act=driveOff]');
+    await page.evaluate(async () => { delete (await import('./js/model.js')).S.settings.driveMap; });
     await go('panel'); // la siguiente prueba abre Ruta: que no esté ya en ella
     await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.vehicle.height = 3.5; delete m.S.live.limits; await e.commit(); });
     await page.unroute(/router\.project-osrm\.org\/.*annotations=nodes/); await page.unroute(/\/api\/interpreter$/);
