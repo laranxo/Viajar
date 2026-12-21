@@ -4,9 +4,10 @@ import {html, raw} from './html.js';
 import {t} from './i18n.js';
 import {S} from './model.js';
 import {TERRAINS} from './defaults.js';
-import {on, render} from './events.js';
-import {fmt} from './util.js';
+import {on, render, commit} from './events.js';
+import {fmt, today, toast} from './util.js';
 import {imperial} from './units.js';
+import {trackOsm} from './osmnet.js';
 import {pointsAlongLeg, fuelPoints} from './geo.js';
 import {prepare} from './follow.js';
 import {routeRows, trackRows, reliefRows, mergeRows, nextRow} from './roadbook.js';
@@ -26,6 +27,26 @@ const RB_SHOW = 3;
 export const followed = () => S.layers.find(l => l.follow && !l.hide && l.lines?.length) || null;
 /** Cruces de OpenStreetMap guardados para la pista tal como está (los de otra forma de la pista no valen), o null. */
 export const osmOf = ly => ly?.rbOsm?.sig === rbSig(ly.lines) ? ly.rbOsm : null;
+/** Descarga de caminos de OSM en marcha (ver loadOsm). */
+let osmBusy = null;
+/**
+ * Descarga (con conexión, por partes) los caminos de OpenStreetMap junto a la pista ly y los guarda con ella (ly.rbOsm):
+ * los usan el generador del roadbook y «¿Apta para mi vehículo?» (js/fitui.js). Devuelve true si se guardaron.
+ */
+export async function loadOsm(ly) {
+  if (!ly || osmBusy) return false;
+  const sig = rbSig(ly.lines);
+  osmBusy = {i: 0, n: 1, ly}; render();
+  const {value, error} = await trackOsm(prepare(ly), (i, n) => { osmBusy = {i, n, ly}; render(); });
+  osmBusy = null;
+  if (error) { toast(t('rb.osm.fail', {error})); render(); return false; }
+  if (rbSig(ly.lines) !== sig) { render(); return false; } // la pista cambió mientras: no vale
+  ly.rbOsm = {sig, date: today(), ...value};
+  await commit();
+  return true;
+}
+/** La descarga de caminos en marcha ({i, n, ly}: parte i de n de la pista ly) o null. */
+export const osmLoading = () => osmBusy;
 /**
  * Forma del roadbook según el vehículo (Manu 2026-12-20): «road» (km, parcial y qué; camión y autocaravana con las
  * bajadas largas), «rally» (con el CAP de cada casilla, como DMD2: 4x4 y moto) y «time» (tiempo desde la salida a

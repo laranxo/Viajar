@@ -1,6 +1,7 @@
 // Mapa › «Mapas y pistas»: mapas sin conexión (detallado con su relieve y zonas ligeras) para descargar o quitar,
 // exportar la ruta en GPX o KML e importar pistas, con sus botones (ver, seguir, dar la vuelta, a paradas, quitar).
 // La pantalla (views/mapa.js) los pinta debajo del mapa y en la pestaña de la hoja; las listas se rellenan tras pintar.
+import {fitLine} from './fitui.js';
 import {html, tmd} from './html.js';
 import {t} from './i18n.js';
 import {hq} from './helpitems.js';
@@ -49,7 +50,7 @@ export const mapsBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h
 const trackRow = (l, i) => html`<li class="trk${l.hide ? ' off' : ''}"><span class="lg" style="background:${l.color || COLORS.user}"></span>
   <b>${l.name}</b> <span class="small muted">${l.recOn ? '⏺ ' + t('rec.on') + ' · ' : ''}${l.lines.length ? fmt(linesKm(l.lines), 1) + ' km · ' : ''}
     ${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}${l.hide ? ' · ' + t('map.trk.hidden') : ''}</span>
-  ${outingTag(l, i)}
+  ${outingTag(l, i)}${fitLine(l, i)}
   <span class="btns"><button class="sm" data-act="layerHide" data-i="${i}" aria-pressed="${!l.hide}">${l.hide ? '🚫 ' + t('map.trk.show') : '👁 ' + t('map.trk.hide')}</button>
   <button class="sm" data-act="layerFollow" data-i="${i}" aria-pressed="${!!l.follow}" ${l.lines.length && !l.recOn ? '' : 'disabled'}>🧭 ${l.follow ? t('map.trk.following') : t('map.trk.follow')}</button>
   <button class="sm" data-act="layerFlip" data-i="${i}" ${l.recOn ? 'disabled' : ''}>⇄ ${t('map.trk.flip')}</button>
