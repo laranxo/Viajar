@@ -26,11 +26,13 @@ export const savedPaths = legs => { const L = sameRoute(legs); return L?.prof ==
 /** Restricciones de la ruta para el vehículo activo (con convoy, las medidas del más grande). */
 export const limitsOf = legs => routeLimits(legs, savedLimits(legs)?.legs, envelope(S.vehicle), legKey);
 
-const ICON = {height: '↕️', width: '↔️', length: '📏', weight: '⚖️', axle: '⚖️', hgv: '🚚', motor: '⛔', '4wd': '🛻'};
+const ICON = {height: '↕️', width: '↔️', length: '📏', weight: '⚖️', axle: '⚖️', hgv: '🚚', motor: '⛔', '4wd': '🛻', ford: '🌊'};
+/** Clave del texto de un vado: más hondo que tu vadeo, justo, con profundidad pero sin tu vadeo, o sin profundidad. */
+const fordKey = x => x.lvl > 1 ? '' : x.tight ? '.tight' : x.limit != null ? '.depth' : '.soft';
 /** Una restricción en una línea: qué limita, el límite y lo tuyo. */
 export function issueText(x) {
   const m = ['weight', 'axle'].includes(x.kind) ? {limit: fmtDec(x.limit / 1000), mine: fmtDec(x.mine / 1000)} : {limit: fmtDec(x.limit), mine: fmtDec(x.mine)};
-  const soft = x.lvl < 2 && ['hgv', '4wd'].includes(x.kind) ? '.soft' : x.tight ? '.tight' : x.load ? '.load' : '';
+  const soft = x.kind === 'ford' ? fordKey(x) : x.lvl < 2 && ['hgv', '4wd'].includes(x.kind) ? '.soft' : x.tight ? '.tight' : x.load ? '.load' : '';
   return `${ICON[x.kind]} ${t(`lim.${x.kind}${soft}`, m)}`;
 }
 /** Todas las restricciones de una vía en una línea. */

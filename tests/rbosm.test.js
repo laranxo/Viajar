@@ -23,7 +23,7 @@ function fake() {
   N(20, [1, 1]); N(21, [1, -1]); // cruce en el km 1: camino que cruza de norte a sur
   N(30, [2.6, 0.5]); // bifurcación en el km 1,6: otro camino sale hacia el noreste
   N(40, [4, 0]); // en la esquina del km 3 la pista gira al norte y otro camino sigue al este
-  N(50, [0.5, 0.0001], {ford: 'yes'}); // vado suelto junto a la pista
+  N(50, [0.5, 0.0001], {ford: 'yes', depth: '0.4'}); // vado suelto junto a la pista, con su profundidad
   el.push({type: 'way', id: 100, nodes: [1, 2, 3, 4, 5], tags: {highway: 'track', surface: 'gravel'}});
   el.push({type: 'way', id: 101, nodes: [5, 6], tags: {highway: 'unclassified'}});
   el.push({type: 'way', id: 102, nodes: [6, 7], tags: {highway: 'unclassified', bridge: 'yes'}});
@@ -61,7 +61,7 @@ test('lo que hay por la pista: cruce recto, bifurcación, giro en un cruce, canc
   const near = (a, b) => a.length === b.length && [...a].sort((x, y) => x - y).every((x, i) => Math.abs(x - b[i]) <= 3);
   assert.ok(near(at('straight', 1).arms, [-90, 90]), JSON.stringify(at('straight', 1).arms));
   assert.ok(near(corner.arms, [0]), 'en la esquina, el otro camino sigue recto');
-  assert.ok(at('gate', 1.3)); assert.ok(at('ford', 0.5)); assert.ok(at('bridge', 2.2, 0.04));
+  assert.ok(at('gate', 1.3)); assert.equal(at('ford', 0.5)?.depth, 0.4, 'el vado lleva su profundidad'); assert.ok(at('bridge', 2.2, 0.04));
   assert.ok(at('paved', 1.6, 0.05), 'empieza el asfalto');
   assert.ok(!F.some(x => x.kind === 'unpaved'), 'al principio no se avisa: ya era tierra');
   assert.ok(F.every((x, i) => !i || x.km >= F[i - 1].km), 'en orden');

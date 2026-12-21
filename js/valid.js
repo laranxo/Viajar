@@ -14,7 +14,7 @@ const req = (min, max, o = {}) => R(min, max, {req: true, ...o});
 /** Vehículo (S.vehicle). Los que no están aquí son texto o selectores. */
 export const VEHICLE = {
   cons: req(0.1, 200), reserve: req(0, 5000), speed: req(1, 200), occupants: req(1, 60, {int: true}), load: req(0.1, 5),
-  length: R(0.5, 30), width: R(0.3, 5), height: R(0.3, 6), weight: R(0, 60000), scale: R(0, 60000), mma: R(0, 60000), trailer: R(0, 40000),
+  length: R(0.5, 30), width: R(0.3, 5), height: R(0.3, 6), ford: R(0, 2), weight: R(0, 60000), scale: R(0, 60000), mma: R(0, 60000), trailer: R(0, 40000),
   axles: R(1, 10, {int: true}), year: R(1900, 2100, {int: true}), power: R(0, 2000),
   water: R(0, 5000), waterPP: R(0, 50), foodDays: R(0, 365)
 };

@@ -4,7 +4,7 @@
 // el ancho del camino contra el tuyo, y los gálibos, pesos, accesos y «solo 4x4» de js/limits.js. Si el mapa no dice
 // nada de una pista, queda «sin dato»: nunca apta por suponer. Las medidas son siempre las del vehículo del usuario.
 // Sin DOM ni red: se prueba con node --test.
-import {LIMIT_KEYS, wayIssues} from './limits.js';
+import {LIMIT_KEYS, wayIssues, fordIssue} from './limits.js';
 import {osmMeters} from './sites.js';
 import {hasEngine, isAwd, isFoot} from './vehicles.js';
 import {pointAt} from './rbedit.js';
@@ -60,7 +60,7 @@ export function wayFit(tags = {}, V) {
   if (c === 'bike' && hw === 'steps') why.push({kind: 'path', lvl: 2});
   const w = Math.min(...['width', 'est_width'].map(k => osmMeters(tags[k])).filter(x => x != null)), mine = +V.width || 0;
   if (motor && Number.isFinite(w) && mine > 0 && !tags.maxwidth && w < mine + WIDTH_MARGIN) why.push({kind: 'width', limit: w, mine, lvl: w < mine ? 2 : 1});
-  why.push(...wayIssues(tags, V));
+  why.push(...wayIssues(tags, V).filter(x => x.kind !== 'ford')); // los vados van aparte, por puntos (trackFit)
   const known = SMOOTH.includes(tags.smoothness) || TRACK.includes(tags.tracktype) || PAVED.test(tags.surface || ''); // un valor raro no cuenta
   if (!why.length && hw === 'track' && !known && c !== 'foot') return {lvl: -1, why: [{kind: 'nodata', lvl: -1}]};
   return {lvl: Math.max(0, ...why.map(x => x.lvl)), why};
@@ -79,10 +79,12 @@ export function groupFit(tags, Vs) {
 
 /**
  * Aptitud de toda una pista: ways = [[desde, hasta, etiquetas], …] (km de la pista, de rbosm), Vs = el vehículo o los
- * del convoy (manda el peor en cada trozo) y total (km). Devuelve {parts: [{from, to, lvl, why}] tramos seguidos con lo
- * mismo, km: {ok, doubt, no, nodata, none}}; none son los km sin camino del mapa junto a la pista.
+ * del convoy (manda el peor en cada trozo), total (km) e items (lo que encontró rbosm por la pista: de ahí salen los
+ * vados, con su profundidad si el mapa la sabe). Devuelve {parts: [{from, to, lvl, why}] tramos seguidos con lo mismo,
+ * km: {ok, doubt, no, nodata, none}, fords: [{from, to (el km del vado), depth, lvl, why}]}; none son los km sin
+ * camino del mapa junto a la pista.
  */
-export function trackFit(ways, Vs, total) {
+export function trackFit(ways, Vs, total, items = []) {
   const list = [Vs].flat(), parts = [], km = {ok: 0, doubt: 0, no: 0, nodata: 0, none: 0}, KEY = {0: 'ok', 1: 'doubt', 2: 'no', '-1': 'nodata'};
   for (const [from, to, tags] of ways || []) {
     const f = groupFit(tags, list), sig = JSON.stringify(f.why), last = parts.at(-1);
@@ -91,7 +93,15 @@ export function trackFit(ways, Vs, total) {
     else parts.push({from, to, lvl: f.lvl, why: f.why, sig});
   }
   km.none = Math.max(0, total - km.ok - km.doubt - km.no - km.nodata);
-  return {parts: parts.map(({sig: _s, ...p}) => p), km};
+  return {parts: parts.map(({sig: _s, ...p}) => p), km, fords: fordsFit(items, list)};
+}
+
+/** Los vados de la pista (items de rbosm) para tu vehículo o el convoy: con cada uno, lo peor de todos (limits.fordIssue). */
+export function fordsFit(items, Vs) {
+  return (items || []).filter(x => x.kind === 'ford').map(x => {
+    const worst = Vs.map(V => fordIssue(x.depth, V)).filter(Boolean).sort((a, b) => b.lvl - a.lvl)[0];
+    return {from: x.km, to: x.km, depth: x.depth ?? null, lvl: worst?.lvl || 0, why: worst ? [worst] : []};
+  });
 }
 
 /**

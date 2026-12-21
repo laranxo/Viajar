@@ -13,6 +13,8 @@ import {convoyOthers} from './convoy.js';
 import {vtype} from './vehicles.js';
 import {osmOf, loadOsm, osmLoading} from './roadbookui.js';
 import {issueText} from './limitsui.js';
+import {FORD_SRC} from './limits.js';
+import {pointAt} from './rbedit.js';
 import {link} from './components.js';
 
 /** Aptitud guardada por pista (se rehace si cambian los caminos o el vehículo). */
@@ -23,7 +25,7 @@ export function fitOf(ly) {
   if (!o?.ways) return null;
   const Vs = [S.vehicle, ...convoyOthers()], sig = JSON.stringify(Vs), m = memo.get(o);
   if (m?.sig === sig) return m.F;
-  const F = trackFit(o.ways, Vs, prepare(ly).total);
+  const F = trackFit(o.ways, Vs, prepare(ly).total, o.items);
   memo.set(o, {sig, F});
   return F;
 }
@@ -39,6 +41,9 @@ export function whyText(why) {
       : x.kind === 'nodata' ? t('fit.why.nodata') : issueText(x)).join(' · ');
 }
 
+/** Dónde está un trozo («km 3,2–4,0») o un vado («km 8,5»). */
+const where = p => p.from === p.to ? t('fit.at', {km: fmt(p.from, 1)}) : t('fit.km', {a: fmt(p.from, 1), b: fmt(p.to, 1)});
+
 /** Línea de una pista en Mapas y pistas: el resumen para tu vehículo y sus trozos, o el botón para comprobarlo. */
 export function fitLine(ly, i) {
   if (!ly.lines?.length || ly.recOn) return '';
@@ -46,13 +51,15 @@ export function fitLine(ly, i) {
   if (busy?.ly === ly) return html`<p class="small fitl">⏳ ${t('rb.osm.busy', {i: busy.i, n: busy.n})}</p>`;
   const btn = html`<button class="sm" data-act="fitGet" data-i="${i}" ${busy ? 'disabled' : ''}>🚦 ${F ? t('fit.again') : osmOf(ly) ? t('fit.update') : t('fit.check')}</button>`;
   if (!F) return html`<p class="small fitl">${btn}</p>`;
-  const k = F.km, bad = F.parts.filter(p => p.lvl !== 0);
+  const k = F.km, bad = [...F.parts.filter(p => p.lvl !== 0), ...F.fords.filter(p => p.lvl > 0)].sort((a, b) => a.from - b.from);
   const chips = [[0, k.ok], [1, k.doubt], [2, k.no], [-1, k.nodata]].filter(([, km]) => km >= 0.05)
     .map(([l, km]) => `${ICON[l]} ${t(`fit.lvl.${l < 0 ? 'nodata' : l}`, {km: fmt(km, km < 10 ? 1 : 0)})}`);
   if (k.none >= 0.05) chips.push(t('fit.none', {km: fmt(k.none, k.none < 10 ? 1 : 0)}));
+  if (F.fords.length) chips.push(`🌊 ${t('fit.fords', {n: F.fords.length})}`);
+  const src = F.fords.length ? [...FIT_SRC, FORD_SRC] : FIT_SRC;
   return html`<details class="fitl"><summary class="small">🚦 ${t('fit.for', {v: `${v.icon} ${v.label}`})}: ${chips.join(' · ')}</summary>
-    ${bad.length ? html`<ul class="small fitparts">${bad.map(p => html`<li>${ICON[p.lvl]} ${t('fit.km', {a: fmt(p.from, 1), b: fmt(p.to, 1)})}: ${whyText(p.why)}</li>`)}</ul>` : ''}
-    <p class="small muted">${t('fit.note')} ${FIT_SRC.map((s, k) => html`${k ? ' · ' : ''}${link(s.url, s.name)}`)} (${fdate(osmOf(ly).date)}).</p>${btn}</details>`;
+    ${bad.length ? html`<ul class="small fitparts">${bad.map(p => html`<li>${ICON[p.lvl]} ${where(p)}: ${whyText(p.why)}</li>`)}</ul>` : ''}
+    <p class="small muted">${F.fords.length ? `${t('fit.fords.note')} ` : ''}${t('fit.note')} ${src.map((s, k) => html`${k ? ' · ' : ''}${link(s.url, s.name)}`)} (${fdate(osmOf(ly).date)}).</p>${btn}</details>`;
 }
 
 /** Trozos dudosos, no aptos y sin dato de las pistas que se ven, sobre ellas en el mapa (L: Leaflet; group: su capa). */
@@ -62,17 +69,23 @@ export function fitDraw(L, group, ly, toLatLng) {
   const T = prepare(ly);
   for (const p of F.parts) {
     if (p.lvl === 0) continue;
-    const tip = `${t('fit.km', {a: fmt(p.from, 1), b: fmt(p.to, 1)})}: ${whyText(p.why)}`;
+    const tip = `${where(p)}: ${whyText(p.why)}`;
     for (const pts of partLines(T, p.from, p.to)) {
       group.addLayer(L.polyline(toLatLng(pts), {color: FIT_COLOR[p.lvl], weight: 6, opacity: .9, dashArray: p.lvl < 0 ? '4 6' : null}).bindTooltip(esc(tip)));
     }
+  }
+  for (const f of F.fords) { // los vados que no son para ti o que hay que mirar, como un punto
+    if (!f.lvl) continue;
+    const q = pointAt(T, f.from), [ll] = toLatLng([[q.lon, q.lat]]);
+    group.addLayer(L.circleMarker(ll, {radius: 8, color: FIT_COLOR[f.lvl], weight: 3, fillOpacity: .5}).bindTooltip(esc(`${where(f)}: ${whyText(f.why)}`)));
   }
 }
 
 /** En Navegar, por la pista que sigues (st: dónde estás en ella): el siguiente trozo dudoso o no apto por delante (o en el que estás), en una línea. */
 export function fitNext(ly, st) {
   if (st.wrong) return ''; // al revés, lo que tiene más km queda detrás
-  const along = st.along, F = fitOf(ly), p = F && fitAhead(F.parts.filter(x => x.lvl > 0), along);
+  const along = st.along, F = fitOf(ly);
+  const p = F && fitAhead([...F.parts, ...F.fords].filter(x => x.lvl > 0).sort((a, b) => a.from - b.from), along);
   if (!p) return '';
   const where = p.from <= along ? t('fit.here') : t('fit.in', {km: fmt(p.from - along, p.from - along < 10 ? 1 : 0)});
   return html`<div class="warn${p.lvl > 1 ? ' bad' : ''}">${ICON[p.lvl]} ${p.lvl > 1 ? t('fit.next.no', {where}) : t('fit.next.doubt', {where})}: ${whyText(p.why)}</div>`;

@@ -8,6 +8,7 @@ import {snap} from './follow.js';
 import {pointAt} from './rbedit.js';
 import {turn, turnKind, JUNCTIONS} from './rbgen.js';
 import {fitTags} from './fit.js';
+import {fordDepth} from './limits.js';
 
 /** Metros a cada lado de la pista en los que se buscan caminos (el GPS y los mapas no coinciden al metro). */
 export const OSM_R = 20;
@@ -101,7 +102,8 @@ export function osmFeatures(T, data, r = OSM_R) {
   for (const n of nodes.values()) {
     const g = n.tags; if (!g) continue;
     const kind = g.ford && g.ford !== 'no' ? 'ford' : Object.hasOwn(GATES, g.barrier || '') ? GATES[g.barrier] : null; if (!kind) continue;
-    const km = near(n); if (km != null) out.push({km, kind, icon: kind === 'ford' ? '🌊' : '🚧'});
+    const km = near(n), depth = kind === 'ford' ? fordDepth(g) : null;
+    if (km != null) out.push({km, kind, icon: kind === 'ford' ? '🌊' : '🚧', ...depth != null ? {depth} : {}});
   }
   const {items, cover, runs} = alongWays(T, ways, nodes, rk);
   out.push(...items);
@@ -166,7 +168,7 @@ function alongWays(T, ways, nodes, rk) {
     if (w && km > 0.05) {
       if (flag('bridge')) out.push({km, kind: 'bridge', icon: '🌉'});
       if (flag('tunnel')) out.push({km, kind: 'tunnel', icon: '⚠'});
-      if (flag('ford')) out.push({km, kind: 'ford', icon: '🌊'});
+      if (flag('ford')) { const depth = fordDepth(g); out.push({km, kind: 'ford', icon: '🌊', ...depth != null ? {depth} : {}}); }
     }
     if (w) prev = w;
     const s = w ? surfaceOf(g) : null;

@@ -9,7 +9,7 @@ const COCHE = {type: 'coche', height: 1.5, width: 1.8, length: 4.5, mma: 1900};
 test('consulta: los nodos de la ruta y las vías con restricción que pasan por ellos, con sus nodos y coordenadas', () => {
   const q = limitsQuery([11, 12, 13]);
   assert.match(q, /node\(id:11,12,13\);way\(bn\)\[~"\^\(maxheight\|/);
-  assert.match(q, /4wd_only\)\$"~"\."\];out body geom;$/);
+  assert.match(q, /4wd_only\|ford\|depth\)\$"~"\."\];out body geom;$/);
   assert.ok(LIMIT_KEYS.includes('hgv') && LIMIT_KEYS.includes('maxweight'));
 });
 
@@ -99,4 +99,20 @@ test('con una ruta de ORS se comprueban sus vías: OSRM pasa por puntos de su tr
   assert.ok(r.every((p, i) => !i || p[0] >= r[i - 1][0]));
   // trazado corto: todos sus puntos intermedios
   assert.equal(routeVias({engine: 'ORS turismo', geom: geom.slice(0, 5)}, a, b).length, 5);
+});
+
+test('vados: la profundidad del mapa contra tu altura de vadeo; sin una de las dos, «mira antes»', async () => {
+  const {fordIssue, isFord, FORD_MARGIN} = await import('../js/limits.js');
+  const V = {type: 'coche', ford: 0.6};
+  assert.deepEqual(fordIssue(0.8, V), {kind: 'ford', limit: 0.8, mine: 0.6, lvl: 2}, 'más hondo: no pasas');
+  assert.deepEqual(fordIssue(0.5, V), {kind: 'ford', limit: 0.5, mine: 0.6, lvl: 1, tight: true}, `por encima del ${FORD_MARGIN * 100} %: justo`);
+  assert.equal(fordIssue(0.3, V), null, 'somero: nada');
+  assert.deepEqual(fordIssue(null, V), {kind: 'ford', lvl: 1, mine: 0.6}, 'sin profundidad en el mapa');
+  assert.deepEqual(fordIssue(0.3, {type: 'coche'}), {kind: 'ford', lvl: 1, limit: 0.3}, 'sin tu vadeo');
+  assert.ok(isFord({ford: 'stepping_stones'}) && !isFord({ford: 'no'}) && !isFord({}));
+  // en la ruta: la vía con ford y depth (también en pies) se guarda y avisa; ford=no no; depth sola tampoco
+  assert.ok(LIMIT_KEYS.includes('ford') && LIMIT_KEYS.includes('depth'));
+  assert.ok(restrictive({ford: 'yes'}) && !restrictive({ford: 'no'}) && !restrictive({depth: '2'}));
+  assert.deepEqual(wayIssues({ford: 'yes', depth: "3'"}, V), [{kind: 'ford', limit: 0.91, mine: 0.6, lvl: 2}]);
+  assert.deepEqual(wayIssues({ford: 'no', depth: '3'}, V), []);
 });
