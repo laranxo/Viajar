@@ -247,7 +247,7 @@ export async function updateLand(p) {
 
 /**
  * Cruces y obstáculos de OpenStreetMap a lo largo de la pista preparada T (roadbook, fase 3): un trozo por consulta,
- * con la pausa de cortesía entre ellas; onStep(i, n) dice por cuál va. Devuelve {value: osmFeatures} o {error}.
+ * con la pausa de cortesía entre ellas; onStep(i, n) dice por cuál va. Devuelve {value: {items, cover}} o {error}.
  */
 export async function trackOsm(T, onStep) {
   const parts = osmChunks(T), jsons = [];

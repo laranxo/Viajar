@@ -142,7 +142,7 @@ on('change', 'rbGenV', el => {
 on('click', 'rbGenGo', () => {
   const ly = followed(); if (!ly || !gen || rbStale(ly)) return;
   const T = prepare(ly, fuelPoints()), o = gen.osm ? osmOf(ly) : null;
-  const rows = suggest(T, gen, o?.items).map(x => ({km: x.km, icon: x.icon, text: genText(x, ly), auto: {k: x.kind, c: x.conf, ...(x.src ? {s: x.src} : {})}}));
+  const rows = suggest(T, gen, o).map(x => ({km: x.km, icon: x.icon, text: genText(x, ly), auto: {k: x.kind, c: x.conf, ...(x.src ? {s: x.src} : {})}}));
   if (ly.rb) remember(H(ly), ly.rb); else fresh(ly);
   ly.rb = rbMerge(ly.rb, ly, T, rows, gen.minGap / 2);
   editing = ly.id; gen = null;
@@ -176,8 +176,8 @@ on('click', 'rbOsmGet', async () => {
   osmBusy = null;
   if (error) { toast(t('rb.osm.fail', {error})); return render(); }
   if (rbSig(ly.lines) !== sig) return render(); // la pista cambió mientras: no vale
-  ly.rbOsm = {sig, date: today(), items: value};
+  ly.rbOsm = {sig, date: today(), ...value};
   if (gen) gen.osm = true;
-  toast(t('rb.osm.done', {n: value.length}));
+  toast(t('rb.osm.done', {n: value.items.length}));
   return commit();
 });
