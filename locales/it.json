@@ -2429,6 +2429,7 @@
   "w.vehOver": "{c}: {n} giorni superano il massimo di importazione temporanea del veicolo ({max}).",
   "w.ly": "Libia: solo con agenzia, invito e scorte obbligatorie. Costo dell’agenzia da verificare.",
   "w.eg": "Egitto: probabilmente richiede il Carnet de Passage (garanzia, non spesa) e non c’è accesso via terra per gli stranieri.",
+  "w.isKm": "Dato dubbio: l’Islanda fa pagare la tassa al km secondo peso e giorni; per il tuo veicolo o il tuo soggiorno non c’è una cifra pubblicata e si contano {isk} ISK. Verificala su island.is prima di partire.",
   "w.greenCard": "{c}: la Carta Verde può valere lì. Se la tua polizza copre «{code}» non barrato, segnalo in Budget e si toglie l’assicurazione di frontiera ({eur}).",
   "w.pricePending": "prezzo da verificare",
   "sens.cons": "Consumo",

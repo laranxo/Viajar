@@ -2429,6 +2429,7 @@
   "w.vehOver": "{c}: {n} days exceeds the vehicle's maximum temporary import ({max}).",
   "w.ly": "Libya: only with an agency, an invitation and mandatory escorts. Agency cost pending.",
   "w.eg": "Egypt: probably requires a Carnet de Passage (a guarantee, not an expense) and there is no land access for foreigners.",
+  "w.isKm": "Doubtful figure: Iceland charges the km fee by weight and days; there is no published figure for your vehicle or stay, so {isk} ISK is counted. Check it on island.is before you go.",
   "w.greenCard": "{c}: the Green Card may be valid there. If your policy covers “{code}” not crossed out, tick it in Budget and the border insurance is removed ({eur}).",
   "w.pricePending": "price pending",
   "sens.cons": "Consumption",

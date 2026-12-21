@@ -381,7 +381,8 @@ def add_norte(g):
     xeito = g["XEITO_NOTE"]
     g["ferries"] += [
         f("F_STH_TKU", "STH", "TKU", "Viking Line, Tallink Silja", 11, "hasta 3 diarios", 145, "fh_sto_tku",
-          xeito + "Camper desde 145 €, coche desde 35 € (Ferryhopper). Cruza el archipiélago de Åland.", car=(35, "fh_sto_tku")),
+          xeito + "Camper desde 145 €, coche desde 35 € (Ferryhopper). Cruza el archipiélago de Åland.", car=(35, "fh_sto_tku"),
+          high=(145, 10, "precio de camper: la naviera no publica tarifa de vehículo alto", "fh_sto_tku", "baja")),
         f("F_KRS_HIR", "KRS", "HIR", "Color Line, Fjord Line", 3, "3-6 diarios", None, "fh_hir_krs",
           xeito + "Coche desde unos 70 € (Ferryhopper); camper sin precio publicado.", car=(70, "fh_hir_krs")),
         f("F_HIR_SEY", "HIR", "SEY", "Smyril Line", 64, "1 semanal", 1171, "smyril",

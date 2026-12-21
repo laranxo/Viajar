@@ -2429,6 +2429,7 @@
   "w.vehOver": "{c} : {n} jours dépasse le maximum d’importation temporaire du véhicule ({max}).",
   "w.ly": "Libye : uniquement avec agence, invitation et escortes obligatoires. Coût de l’agence en attente.",
   "w.eg": "Égypte : exige probablement un Carnet de Passages (garantie, pas une dépense) et il n’y a pas d’accès par voie terrestre pour les étrangers.",
+  "w.isKm": "Donnée douteuse : l’Islande facture la taxe au km selon le poids et les jours ; il n’y a pas de chiffre publié pour votre véhicule ou votre séjour, on compte {isk} ISK. Vérifiez-la sur island.is avant de partir.",
   "w.greenCard": "{c} : la carte verte peut y être valable. Si votre police couvre « {code} » non barré, cochez-le dans Budget et l’assurance frontière est retirée ({eur}).",
   "w.pricePending": "prix en attente",
   "sens.cons": "Consommation",

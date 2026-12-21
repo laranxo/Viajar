@@ -32,11 +32,11 @@ const H = {
   "js/i18n.js": "5cce3a004eb2",
   "js/dbtext.js": "ef8b99194757",
   "js/brands.js": "1384dc4b5360",
-  "locales/es.json": "177e8f19d545",
-  "locales/en.json": "a7abc3913d79",
-  "locales/fr.json": "92351e57c078",
-  "locales/de.json": "5b48b24b4464",
-  "locales/it.json": "f63e58620cb1",
+  "locales/es.json": "1daa1872ff30",
+  "locales/en.json": "27b6280b745d",
+  "locales/fr.json": "23f3d5202930",
+  "locales/de.json": "f3d01743bd0d",
+  "locales/it.json": "34d36652a96e",
   "js/money.js": "0a185c8b0c3c",
   "js/fxcalc.js": "e13d48428ce5",
   "js/theme.js": "4be14c12f79d",
@@ -113,7 +113,7 @@ const H = {
   "js/defaults.js": "3a20f628aa18",
   "js/countries.js": "76fd89e6b2e0",
   "js/geo.js": "fe01ebddbb73",
-  "js/calc.js": "a77b68f4c7dd",
+  "js/calc.js": "0dc525ca7c43",
   "js/online.js": "7f9bc8827251",
   "js/net.js": "aa0f746ddc2c",
   "js/elevnet.js": "82769344d62c",
@@ -138,7 +138,7 @@ const H = {
   "js/views/paises.js": "7f719c2f540b",
   "js/views/vehiculo.js": "7e78588b291d",
   "js/vehicles.js": "373bf12ab2bf",
-  "js/rules.js": "b6f765c4ee1f",
+  "js/rules.js": "8ff142b4e0f9",
   "js/stages.js": "3f2c1931e5b1",
   "js/fitdays.js": "53316ddc033e",
   "js/meteo.js": "a156f6b240bd",
@@ -194,7 +194,7 @@ const H = {
   "js/curves.js": "fad844c4c775",
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
-  "CHANGELOG.md": "2624f534e5ea"
+  "CHANGELOG.md": "15c99a1b38bb"
 };
 const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v';
 // Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día

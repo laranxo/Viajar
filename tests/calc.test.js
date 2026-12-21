@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S, doubt, place} from '../js/model.js';
-import {simulateFuel, compute, paintPass, MIN_REFUEL_L, ferryPrice, insuranceCost, parkPass} from '../js/calc.js';
+import {simulateFuel, compute, paintPass, MIN_REFUEL_L, ferryPrice, insuranceCost, parkPass, fuelEur} from '../js/calc.js';
 import {legKm} from '../js/geo.js';
 
 const db = JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url)));
@@ -882,7 +882,23 @@ test('Suecia, Finlandia, Noruega e Islandia: ficha con fuente, Noruega e Islandi
   assert.ok(N.cost.peajes > 0 && N.cost.ferris > 0, 'puentes daneses y de Øresund, y ferris Estocolmo–Turku y Kristiansand–Hirtshals');
   const I = compute(newScenario(DB.routes.find(r => r.id === 'R_IS')));
   assert.ok(I.cost.ferris > 1000, `dos travesías a Islandia: ${I.cost.ferris}`);
-  assert.ok(I.cost.aduanas > 100, `tasa por km de Islandia (24.325 ISK): ${I.cost.aduanas}`);
+  assert.ok(I.cost.aduanas > 100, `tasa por km de Islandia: ${I.cost.aduanas}`);
+  // Tasa islandesa según el vehículo y los días (island.is); más de 3,5 t o de 30 días, dato dudoso
+  const {icelandKmFee} = await import('../js/rules.js');
+  assert.deepEqual(icelandKmFee({type: 'autocaravana', mma: 3500}, 10), {isk: 13900, doubt: false});
+  assert.deepEqual(icelandKmFee({type: 'autocaravana', mma: 3500}, 25), {isk: 24325, doubt: false});
+  assert.deepEqual(icelandKmFee({type: 'moto'}, 15), {isk: 12450, doubt: false});
+  assert.deepEqual(icelandKmFee({type: 'camion', mma: 9000}, 21), {isk: 46130, doubt: true});
+  assert.equal(icelandKmFee({type: 'bici'}, 21), null, 'sin motor no paga');
+  // Ferri Estocolmo–Turku: un vehículo alto nunca paga menos que el camper «desde»
+  const tku = DB.ferries.find(x => x.id === 'F_STH_TKU');
+  assert.ok(tku.price_high_eur >= tku.price_camper_from_eur);
+  for (const f of DB.ferries) if (f.price_high_eur != null && f.price_camper_from_eur != null) assert.ok(f.price_high_eur >= f.price_camper_from_eur, f.id);
+  // Gasóleo de Suecia y Dinamarca: el Weekly Oil Bulletin lo da en euros, aunque allí se pague en coronas
+  for (const c of ['SE', 'DK']) {
+    const d = val(`${c}.combustible.gasoleo`), F = fuelEur({country: c}, 1, 'diesel');
+    assert.equal(d.currency, 'EUR'); assert.equal(F.cur, 'EUR'); assert.ok(Math.abs(F.eur - d.value) < 1e-9, `${c}: ${F.eur} €/l`);
+  }
 });
 
 test('Canadá y México: región de Norteamérica, rutas base con sus fronteras y el ferri de Baja', () => {

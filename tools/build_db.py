@@ -374,6 +374,8 @@ def f(id_, a, bb, ops, hours, freq, camper, src, notes, season="todo el año", s
     # high = (precio €, longitud máxima m, base del cálculo, fuente, fiabilidad): tarifa de vehículo de más de 2,9 m de alto
     # car = (precio «desde» de coche con conductor €, fuente): base de coches y motos y, si no hay otra, de la de vehículo alto
     if car and not high: high = alto(*car)
+    # un vehículo alto nunca paga menos que el camper «desde»: si la estimación por coche sale por debajo, hay que dar high
+    assert not (camper and high and high[0] < camper), f"{id_}: tarifa de vehículo alto ({high[0]} €) por debajo de la de camper ({camper} €)"
     cs = sources[car[1]] if car else None
     s = sources[src]
     hs = sources[high[3]] if high else None
