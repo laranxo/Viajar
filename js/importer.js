@@ -95,6 +95,19 @@ export const readTable = async (name, buf) => /\.xlsx$/i.test(name) ? readXlsx(b
 
 /** Columnas del CSV que exporta la propia app (versiones antiguas sin cabecera). */
 export const OWN_COLUMNS = ['Fecha', 'País', 'Ciudad', 'Partida', 'Importe', 'Moneda', 'Cambio', 'Observaciones', 'Tipo', 'Pago']; // i18n: no (formato del archivo)
+/**
+ * Celda de CSV (RFC 4180): entre comillas si lleva «;», comillas o saltos de línea; un texto que empieza por = + - @
+ * lleva delante «'» para que Excel no lo abra como fórmula (A-21). Los números van tal cual.
+ */
+export function csvCell(v) {
+  if (v == null) return '';
+  if (typeof v === 'number') return String(v);
+  let s = String(v);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+/** Gastos e ingresos en el CSV propio de la app (OWN_COLUMNS, separado por «;»): el mismo que se vuelve a importar. */
+export const ownCsv = entries => [OWN_COLUMNS.join(';'), ...entries.map(e => [e.date, e.country, e.city, e.cat, e.amount, e.cur, e.rate, e.notes || '', e.kind, e.pay || ''].map(csvCell).join(';'))].join('\n');
 
 /**
  * Prepara una tabla para importar: si la primera fila no parece cabecera (CSV antiguo de la app), usa las columnas propias.

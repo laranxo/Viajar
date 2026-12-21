@@ -18,9 +18,10 @@ import {GROUPS, METRICS, KINDS, SLEEP, PAY, chartData, summary, daysWithKm, newJ
 import {catsOf, catName} from '../cats.js';
 import {realConsumption} from '../consumo.js';
 import {xlsx} from '../xlsx.js';
-import {toGpx, parseTrack} from '../gpx.js';
+import {parseTrack} from '../gpx.js';
 import {loadWorld, countryAt} from '../mapsvg.js';
-import {trackPoints, trackSegments, trackSummary, trackLines, pointText, traceDays, TRACK_LAYER, TRACE_MAX, mapFocus} from '../track.js';
+import {trackPoints, trackSummary, traceDays, journalGpx, TRACK_LAYER, TRACE_MAX, mapFocus} from '../track.js';
+import {dayOutings} from '../outingsui.js';
 import {traceTrack} from '../online.js';
 
 const UNIT = {total: () => '€', perDay: () => t('j.unit.perDay'), pct: () => '%'};
@@ -60,8 +61,8 @@ export function view() {
   <h2>${t('j.days', {n: D.length})} ${hq('diario.dias')}</h2>
   <div class="btns"><a class="btn sm pri" href="#hoy" data-act="dayEdit" data-date="${today()}">${t('j.today')}</a>${screenOn('libro') ? html`<a class="btn sm" href="#libro">📕 ${t('nav.tab.libro')}</a>` : ''}</div>
   ${D.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th class="n">${t('j.th.kmDay')}</th><th class="n">${t('j.th.odo')}</th><th>${t('hoy.country')}</th><th>${t('track.night')}</th><th>${t('j.th.note')}</th></tr></thead><tbody>
-  ${pg.rows.map(d => html`<tr><td><span class="tt">${fdate(d.date, 'num')}</span><a class="btn sm" href="#hoy" data-act="dayEdit" data-date="${d.date}" aria-label="${t('j.fixDay', {date: fdate(d.date, 'num')})}">✎</a><button class="sm" data-act="dayDel" data-id="${d.id}" aria-label="${t('j.delDay')}">✕</button></td><td class="n">${d.km != null ? fmt(d.km) : '—'}</td><td class="n">${d.odo ? fmt(d.odo) : '—'}</td><td>${cname(d.country)}</td>
-    <td>${nightLabel(d.place)}${d.place?.lat != null ? html` <a href="${geoUrl(d.place)}">📍</a>` : ''}</td><td class="wide">${d.photos?.length ? html`<a href="#hoy" data-act="dayEdit" data-date="${d.date}" aria-label="${t('j.photos', {n: d.photos.length})}">📷${d.photos.length}</a> ` : ''}${d.notes || ''}</td></tr>`)}
+  ${pg.rows.map(d => html`<tr><td><span class="tt">${fdate(d.date)}</span><a class="btn sm" href="#hoy" data-act="dayEdit" data-date="${d.date}" aria-label="${t('j.fixDay', {date: fdate(d.date)})}">✎</a><button class="sm" data-act="dayDel" data-id="${d.id}" aria-label="${t('j.delDay')}">✕</button></td><td class="n">${d.km != null ? fmt(d.km) : '—'}</td><td class="n">${d.odo ? fmt(d.odo) : '—'}</td><td>${cname(d.country)}</td>
+    <td>${nightLabel(d.place)}${d.place?.lat != null ? html` <a href="${geoUrl(d.place)}">📍</a>` : ''}</td><td class="wide">${d.photos?.length ? html`<a href="#hoy" data-act="dayEdit" data-date="${d.date}" aria-label="${t('j.photos', {n: d.photos.length})}">📷${d.photos.length}</a> ` : ''}${dayOutings(d)}${d.notes || ''}</td></tr>`)}
   </tbody></table></div>${pg.more}` : html`<p class="small muted">${t('j.days.none')}</p>`}
 
   ${trackCard(E, D)}
@@ -85,7 +86,7 @@ function trackCard(E, D) {
     ${kpi(T.odo ? fmt(T.odo) + ' km' : '—', t('j.track.odo'))}
   </div>
   ${T.warnings.map(w => html`<div class="warn">${t('doubt.why', {why: w.replace(/\.$/, '')})}</div>`)}
-  <p class="small muted">${t('j.track.src', {from: fdate(T.from, 'num'), to: fdate(T.to, 'num')})}${T.consulted ? t('j.track.consulted', {date: fdate(T.consulted, 'num')}) : ''}${t('j.track.how')}</p>`
+  <p class="small muted">${t('j.track.src', {from: fdate(T.from), to: fdate(T.to)})}${T.consulted ? t('j.track.consulted', {date: fdate(T.consulted)}) : ''}${t('j.track.how')}</p>`
     : html`<p class="small muted">${t('j.track.none')}</p>`}
   ${X ? traceView(X) : ''}`;
 }
@@ -99,9 +100,9 @@ function traceView(X) {
   <div class="kpis">${kpi(fmt(X.km) + ' km', t('j.gpxin.km'))}${kpi(fmt(X.days.filter(d => d.date).length), t('j.gpxin.days'))}${kpi(fmt(Object.keys(byC).length), t('j.gpxin.countries'))}</div>
   <p class="small">${cs(byC)}</p>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th class="n">km</th><th>${t('hoy.country')}</th></tr></thead><tbody>
-  ${X.days.map(d => html`<tr><td data-l="${t('hoy.date')}">${d.date ? fdate(d.date, 'num') : t('j.gpxin.noTime')}</td><td class="n" data-l="km">${fmt(d.km)}</td><td data-l="${t('hoy.country')}">${cs(d.countries)}</td></tr>`)}
+  ${X.days.map(d => html`<tr><td data-l="${t('hoy.date')}">${d.date ? fdate(d.date) : t('j.gpxin.noTime')}</td><td class="n" data-l="km">${fmt(d.km)}</td><td data-l="${t('hoy.country')}">${cs(d.countries)}</td></tr>`)}
   </tbody></table></div>
-  <p class="small muted">${t('j.gpxin.src', {date: fdate(X.imported, 'num'), n: fmt(X.points)})} <button class="sm" data-act="jTraceDel">✕ ${t('j.gpxin.del')}</button></p>`;
+  <p class="small muted">${t('j.gpxin.src', {date: fdate(X.imported), n: fmt(X.points)})} <button class="sm" data-act="jTraceDel">✕ ${t('j.gpxin.del')}</button></p>`;
 }
 
 /** Día a día: gasto, combustible, km y l/100 km de cada día, con las medias de todo el viaje y de la última semana. */
@@ -112,11 +113,11 @@ function dayByDay(E, D) {
   return html`<div class="kpis">
     ${kpi(eur(W.lifePerDay), t('j.k.last', {n: W.days}))}${kpi(fmt(A.litersPerDay, 1) + ' l', t('hoy.avg.fuel'))}
     ${kpi(C.overall ? fmt(C.overall.l100, 1) : '—', C.overall ? t('j.k.l100') : t('hoy.avg.l100none'))}
-    ${A.maxDay ? kpi(eur(A.maxDay.eur), t('j.k.maxDay', {date: fdate(A.maxDay.date, 'num')})) : ''}
+    ${A.maxDay ? kpi(eur(A.maxDay.eur), t('j.k.maxDay', {date: fdate(A.maxDay.date)})) : ''}
   </div>
   <details class="card"><summary>${t('j.daily', {n: rows.length})}</summary>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th class="n">${t('j.th.spend')}</th><th class="n">${t('er.fuel')}</th><th class="n">km</th><th class="n">l/100 km</th></tr></thead><tbody>
-  ${[...rows].reverse().map(r => html`<tr><td>${fdate(r.date, 'num')}</td><td class="n">${eur(r.eur)}</td><td class="n">${r.liters ? fmt(r.liters, 1) + ' l' : '—'}</td><td class="n">${r.km != null ? fmt(r.km) : '—'}</td><td class="n">${r.l100 != null ? fmt(r.l100, 1) : '—'}</td></tr>`)}
+  ${[...rows].reverse().map(r => html`<tr><td>${fdate(r.date)}</td><td class="n">${eur(r.eur)}</td><td class="n">${r.liters ? fmt(r.liters, 1) + ' l' : '—'}</td><td class="n">${r.km != null ? fmt(r.km) : '—'}</td><td class="n">${r.l100 != null ? fmt(r.l100, 1) : '—'}</td></tr>`)}
   </tbody></table></div></details>`;
 }
 
@@ -160,7 +161,7 @@ on('click', 'dayDel', el => {
   const d = S.days.find(x => x.id === el.dataset.id);
   if (!d || !confirm(d.photos?.length ? t('j.confirmDelDayPh', {n: d.photos.length}) : t('j.confirmDelDay'))) return;
   dropPhotos(dayPhotoIds([d]));
-  S.days = S.days.filter(x => x !== d);
+  S.days = S.days.filter(x => x !== d); // sus salidas se leen como pistas sueltas (outingDay)
   return commit();
 });
 
@@ -189,10 +190,9 @@ on('click', 'jXlsx', () => {
   download(fileName(J, 'xlsx'), book, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 });
 on('click', 'jGpx', () => {
-  const J = journal(), pts = trackPoints(entriesOf(J.id), daysOf(J.id));
-  if (!pts.length) return toast(t('j.gpx.none'));
-  const lines = pts.length > 1 ? trackLines(trackSegments(pts, S.live.track)) : [];
-  download(fileName(J, 'gpx'), toGpx(jName(J), lines, pts.map(p => ({lat: p.lat, lon: p.lon, ...pointText(p, S.settings)}))), 'application/gpx+xml');
+  const J = journal(), gpx = journalGpx(jName(J), entriesOf(J.id), daysOf(J.id), S.settings, S.live.track);
+  if (!gpx) return toast(t('j.gpx.none'));
+  download(fileName(J, 'gpx'), gpx, 'application/gpx+xml');
 });
 on('click', 'jTrace', async el => {
   if (!navigator.onLine) return toast(t('j.trace.net'));

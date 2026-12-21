@@ -4,7 +4,7 @@ import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, DB, journal, jName, journalScn} from '../model.js';
 import {startCountry, cname, ccur} from '../countries.js';
-import {readTable, prepare, toEntries, FIELD_NAMES, OWN_COLUMNS} from '../importer.js';
+import {readTable, prepare, toEntries, FIELD_NAMES, ownCsv} from '../importer.js';
 import {colName} from '../xlsx.js';
 import {PAY, money, entriesOf, daysOf, daily, forecast, planLifePerDay, lastUsed} from '../journal.js';
 import {realConsumption} from '../consumo.js';
@@ -58,7 +58,7 @@ export function view() {
   ${splitCard(J, all)}
   <h2>${t('exp.entries', {n: all.length})} ${hq('gastos.apuntes')}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th>${t('hoy.th.cat')}</th><th class="n">${t('hoy.amount')}</th><th>${t('hoy.country')}</th><th>${t('hoy.pay')}</th><th>${t('exp.th.notes')}</th></tr></thead><tbody>
-  ${pg.rows.map(e => html`<tr class="${e.kind === 'ingreso' ? 'inc' : ''}"><td><span class="tt">${fdate(e.date, 'num')}</span><button class="sm" data-act="expDel" data-id="${e.id}" aria-label="${t('hoy.del')}">✕</button></td><td>${catCell(e, st)}</td><td class="n">${paid(e)}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${PAY[e.pay] || ''}</td>
+  ${pg.rows.map(e => html`<tr class="${e.kind === 'ingreso' ? 'inc' : ''}"><td><span class="tt">${fdate(e.date)}</span><button class="sm" data-act="expDel" data-id="${e.id}" aria-label="${t('hoy.del')}">✕</button></td><td>${catCell(e, st)}</td><td class="n">${paid(e)}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${PAY[e.pay] || ''}</td>
     <td class="wide">${e.by ? html`<span class="small">${e.for?.length ? t('split.paidFor', {by: e.by, for: list(e.for)}) : t('split.paid', {by: e.by})}</span> ` : ''}${e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}" aria-label="${t('exp.seePhoto')}">📷</button> ` : ''}${e.lat != null ? html`<a href="${geoUrl(e)}">📍</a> ` : ''}${e.notes || ''}${e.cur !== 'EUR' ? html`<span class="small muted"> · ${t('exp.rate', {v: fmt(e.rate, 4)})} ${RATE_KEY[e.rateKind] ? t(`exp.rk.${RATE_KEY[e.rateKind]}`) : ''}</span>` : ''}${e.liters ? ` · ${fmt(e.liters, 1)} l` : ''}${e.odo ? ` · ${fmt(e.odo)} km${e.full === false ? ' ' + t('exp.notFull') : ''}` : ''}</td></tr>`)}
   </tbody></table></div>
   ${pg.more}
@@ -91,7 +91,7 @@ function importCard(st) {
     <div class="mgrid">${Object.entries(FIELD_NAMES).map(([k, n]) => html`<div><label for="imp_${k}">${n}</label><select id="imp_${k}" data-ch="impMap" data-k="${k}">${options(cols, imp.map[k] != null ? String(imp.map[k]) : '')}</select></div>`)}</div>
     <p class="small">${t('exp.imp.ready', {n: entries.length})}${skipped ? t('exp.imp.skipped', {n: skipped}) : ''}${newCats.length ? t('exp.imp.newCats', {list: list(newCats)}) : ''}.</p>
     <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th>${t('hoy.th.cat')}</th><th class="n">${t('hoy.amount')}</th><th>${t('hoy.country')}</th><th>${t('j.th.note')}</th></tr></thead><tbody>
-    ${entries.slice(0, 5).map(e => html`<tr><td>${e.date}</td><td>${e.kind === 'ingreso' ? '＋ ' : ''}${e.catName || '—'}</td><td class="n">${fmt(e.amount, 2)} ${e.cur}</td><td>${e.country ? cname(e.country) : '—'}</td><td class="wide">${e.notes}</td></tr>`)}
+    ${entries.slice(0, 5).map(e => html`<tr><td>${fdate(e.date)}</td><td>${e.kind === 'ingreso' ? '＋ ' : ''}${e.catName || '—'}</td><td class="n">${fmt(e.amount, 2)} ${e.cur}</td><td>${e.country ? cname(e.country) : '—'}</td><td class="wide">${e.notes}</td></tr>`)}
     </tbody></table></div>
     <div class="btns"><button class="pri" data-act="impGo" ${entries.length ? '' : 'disabled'}>${t('exp.imp.go', {n: entries.length})}</button><button data-act="impCancel">${t('u.cancel')}</button></div></div>`;
 }
@@ -114,7 +114,7 @@ function splitCard(J, all) {
   </tbody></table></div>
   ${B.transfers.length ? html`<ul class="checks">${B.transfers.map(x => html`<li>💸 ${t('split.pay', {from: x.from, to: x.to, v: eur(x.eur, 2)})}
     <button class="sm" data-act="splitDone" data-from="${x.from}" data-to="${x.to}" data-eur="${x.eur}">✓ ${t('split.done')}</button></li>`)}</ul>` : html`<p class="small">${t('split.even')}</p>`}
-  ${(J.settled || []).length ? html`<details class="small"><summary>${t('split.settled', {n: J.settled.length})}</summary><ul class="checks">${J.settled.map((x, i) => html`<li>✓ ${fdate(x.date, 'num')} · ${t('split.pay', {from: x.from, to: x.to, v: eur(x.eur, 2)})}
+  ${(J.settled || []).length ? html`<details class="small"><summary>${t('split.settled', {n: J.settled.length})}</summary><ul class="checks">${J.settled.map((x, i) => html`<li>✓ ${fdate(x.date)} · ${t('split.pay', {from: x.from, to: x.to, v: eur(x.eur, 2)})}
     <button class="sm" data-act="splitUndo" data-i="${i}" aria-label="${t('split.undo')}">✕</button></li>`)}</ul></details>` : ''}
   <div class="row"><button class="sm" data-act="splitShare">📤 ${t('split.share')}</button></div>
   ${B.unassigned ? html`<form class="row tight" data-sub="splitAssign"><div class="wide-field"><label for="splitTo">${t('split.unassigned', {n: B.unassigned})}</label><select id="splitTo">${options(people.map(p => [p, p]))}</select></div><div><button class="sm">${t('split.assign')}</button></div></form>` : ''}`}`;
@@ -144,19 +144,8 @@ on('click', 'photoSee', async el => {
   if (p) showPhoto(p, `${e?.date || ''} · ${fmt(e?.amount, 2)} ${e?.cur || ''}`); else toast(t('doc.photo.none'));
 });
 on('click', 'expDel', async el => { if (!sure()) return; S.expenses = S.expenses.filter(x => x.id !== el.dataset.id); await delPhoto(el.dataset.id); return commit(); });
-/**
- * Celda de CSV (RFC 4180): entre comillas si lleva «;», comillas o saltos de línea; un texto que empieza por = + - @
- * lleva delante «'» para que Excel no lo abra como fórmula (A-21). Los números van tal cual.
- */
-export function csvCell(v) {
-  if (v == null) return '';
-  if (typeof v === 'number') return String(v);
-  let s = String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
-  return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
 on('click', 'csvCopy', async () => {
-  const csv = [OWN_COLUMNS.join(';'), ...entriesOf(journal().id).map(e => [e.date, e.country, e.city, e.cat, e.amount, e.cur, e.rate, e.notes || '', e.kind, e.pay || ''].map(csvCell).join(';'))].join('\n');
+  const csv = ownCsv(entriesOf(journal().id));
   try { await navigator.clipboard.writeText(csv); toast(t('exp.csv.ok')); } catch { toast(t('exp.csv.fail')); }
 });
 on('change', 'impFile', async el => {

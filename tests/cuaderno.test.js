@@ -72,7 +72,7 @@ test('es de la sección Ruta sin pestaña propia: se abre desde el Panel y está
   assert.equal(sectionOf('cuaderno').id, 'ruta');
   const nav = renderNav('cuaderno', {panel: 1, mapa: 1, ruta: 1, cuaderno: 1});
   assert.doesNotMatch(nav.tabs, /#cuaderno/, 'no ocupa sitio en la línea de pestañas');
-  assert.match(nav.secs, /class="on"><span aria-hidden="true">🗺️/, 'la sección Ruta queda marcada');
+  assert.match(nav.secs, /class="on" aria-current="true"><span aria-hidden="true">🗺️/, 'la sección Ruta queda marcada');
   assert.match(String(panel.view()), /<a class="btn sm" href="#cuaderno">📖 Cuaderno de ruta<\/a>/);
   const ay = String(ayuda.view());
   assert.match(ay, /data-to="ay-cuaderno">Cuaderno de ruta<\/a>/);

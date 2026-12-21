@@ -34,7 +34,8 @@ const CRC = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 
 /** CRC-32 de unos bytes (el que pide el formato ZIP). */
 export const crc32 = data => { let c = 0xffffffff; for (const b of data) c = CRC[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
 
-function zip(entries) {
+/** ZIP sin comprimir de [[nombre, bytes]] (Uint8Array): también lo usa «Llevarme todo» (js/exportall.js). */
+export function zip(entries) {
   const parts = [], central = [];
   let offset = 0;
   for (const [name, data] of entries) {

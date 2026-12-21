@@ -16,10 +16,11 @@ import varios from './e2e/varios.mjs';
 import ruta from './e2e/ruta.mjs';
 import pro from './e2e/pro.mjs';
 import robustez from './e2e/robustez.mjs';
+import accesibilidad from './e2e/accesibilidad.mjs';
 
 // Los grupos, en este orden: comparten la página y cada uno sigue donde lo dejó el anterior.
 try {
-  for (const group of [inicio, navegar, viaje, ajustes, mapas, dia, avisos, varios, ruta, pro, robustez]) await group();
+  for (const group of [inicio, navegar, viaje, ajustes, mapas, dia, avisos, varios, ruta, pro, accesibilidad, robustez]) await group();
   await ok('sin errores de JavaScript en todo el recorrido', async () => assert.deepEqual(errors, []));
 } finally {
   await browser.close();

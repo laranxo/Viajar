@@ -74,7 +74,7 @@ export default async () => {
         assert.deepEqual(broken, [], `${locale} ${width} px`);
         // el título del bloque, con el resumen de puntos de color y el «?», también en una línea
         const sum = await p.$eval('#conexiones > summary', x => ({h: x.getBoundingClientRect().height, lh: parseFloat(getComputedStyle(x).lineHeight) || 24, dots: x.querySelectorAll('.netsum .dot').length,
-          together: Math.abs(x.querySelector('.netsum').getBoundingClientRect().top - x.querySelector('.hq').getBoundingClientRect().top) < 12}));
+          together: Math.abs(x.querySelector('.netsum').getBoundingClientRect().top - x.parentElement.parentElement.querySelector('.sum-q').getBoundingClientRect().top) < 12})); // el «?», junto al <details> (js/a11y.js)
         assert.equal(sum.dots, 3, `${locale}: tres puntos`);
         // en 412 px (el móvil de Manu) en una línea; más estrecho, si la fuente es ancha (la de GitHub lo es más que Roboto
         // o Inter) puede bajar el texto del título, pero los puntos y el «?» siguen juntos en la misma línea
@@ -97,6 +97,37 @@ export default async () => {
     assert.doesNotMatch(txt, /\(PR \d+/);
     await page.click('#helpPanel [data-help=close]');
     assert.equal(await page.locator('#helpPanel').count(), 0);
+  });
+
+  await ok('salidas: al importar una pista con horas pregunta si es una salida, un toque la guarda en el día y el Diario la enseña', async () => {
+    await go('mapa');
+    const pt = (lat, min) => `<trkpt lat="${lat}" lon="-8"><time>2026-11-05T${String(10 + Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}:00Z</time></trkpt>`;
+    const gpx = `<?xml version="1.0"?><gpx version="1.1"><trk><name>Kayak</name><trkseg>${pt(31, 0)}${pt(31.01, 20)}${pt(31.02, 40)}</trkseg></trk></gpx>`; // i18n: no
+    await page.setInputFiles('#gpxIn', {name: 'kayak.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(gpx)});
+    await page.waitForSelector('.out-ask');
+    assert.match(await page.textContent('.out-ask'), /¿Es una salida del 5 nov 2026\?[\s\S]*2,2 km · 0 h 40 min/);
+    assert.match(await page.textContent('.out-ask .pri'), /A pie/, 'a 3,3 km/h sugiere a pie');
+    await page.click('.out-ask [data-mode=kayak]');
+    await page.waitForFunction(() => !document.querySelector('.out-ask'));
+    assert.match(await page.textContent('.tracks .trk:last-child'), /Salida del 5 nov 2026/);
+    assert.equal(await page.$eval('.tracks .trk:last-child [data-ch=outingMode]', e => e.value), 'kayak');
+    await go('diario');
+    assert.match(await page.textContent('main'), /🛶 kayak\.gpx · 2,2 km · 0 h 40 min/);
+    await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.layers = m.S.layers.filter(l => l.name !== 'kayak.gpx'); m.S.days = m.S.days.filter(d => d.date !== '2026-11-05'); await m.save(); });
+  });
+
+  await ok('llevarme todo: un ZIP con la copia, las rutas, los diarios y un LEEME, sin la clave de ORS', async () => {
+    await go('ajustes');
+    await page.fill('[data-ch=orsKey]', 'clave-secreta'); await page.dispatchEvent('[data-ch=orsKey]', 'change'); await page.waitForTimeout(200);
+    await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.expenses.push({id: 'e2e-todo', journal: m.S.journalId, kind: 'gasto', date: '2027-01-10', country: 'MA', cat: 'vida', amount: 5, cur: 'EUR', rate: 1, eur: 5}); await m.save(); });
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=exportAll]')]);
+    assert.match(dl.suggestedFilename(), /^xeito-overland-todo-\d{4}-\d{2}-\d{2}\.zip$/);
+    const z = await readFile(await dl.path()), txt = z.toString('latin1');
+    assert.equal(z.subarray(0, 2).toString(), 'PK');
+    for (const n of ['LEEME.txt', 'copia/xeito-overland-', 'rutas/', '.kml', 'diarios/', '_gastos.csv']) assert.ok(txt.includes(n), `el ZIP lleva ${n}`);
+    assert.ok(!txt.includes('clave-secreta'), 'la clave no va en el ZIP');
+    await page.waitForFunction(() => /Última copia: /.test(document.querySelector('main').textContent), null, {timeout: 5000}); // cuenta como copia
+    await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.expenses = m.S.expenses.filter(e => e.id !== 'e2e-todo'); await m.save(); });
   });
 
   await ok('copia de seguridad: sin clave ORS, restaurar valida el archivo y se puede deshacer', async () => {

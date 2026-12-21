@@ -24,7 +24,7 @@ export function bookData(J) {
 /** Mapa del recorrido real (trazado por carretera si se calculó en Diario; si no, en línea recta). */
 export async function bookMap({E, D, M}) {
   await loadWorld();
-  const nights = D.filter(d => d.place?.lat != null).map(d => ({lat: d.place.lat, lon: d.place.lon, name: d.place.name || fdate(d.date, 'num')}));
+  const nights = D.filter(d => d.place?.lat != null).map(d => ({lat: d.place.lat, lon: d.place.lon, name: d.place.name || fdate(d.date)}));
   return trackSvg(trackLines(trackSegments(trackPoints(E, D), S.live.track)), nights, M.byCountry.map(x => x.c), t('lb.map'));
 }
 
@@ -35,7 +35,7 @@ function chapter(c) {
   return html`<article class="lb-day"><h3>${fdate(c.date, 'day')}${d?.country ? html` <span class="small muted">· ${cname(d.country)}</span>` : ''}</h3>
     ${bits.length ? html`<p class="small">${bits.join(' · ')}</p>` : ''}
     ${d?.notes ? html`<p class="lb-note">${d.notes}</p>` : ''}
-    ${d?.photos?.length ? html`<div class="lb-ph">${d.photos.map(id => html`<img data-ph="${id}" alt="${t('lb.photoOf', {date: fdate(c.date, 'num')})}">`)}</div>` : ''}
+    ${d?.photos?.length ? html`<div class="lb-ph">${d.photos.map(id => html`<img data-ph="${id}" alt="${t('lb.photoOf', {date: fdate(c.date)})}">`)}</div>` : ''}
   </article>`;
 }
 
@@ -61,7 +61,7 @@ export function bookBody(B, map, q = () => '') {
   </tbody></table>` : ''}
   <h2>${t('lb.days', {n: chapters.length})} ${q('libro.dias')}</h2>
   ${chapters.length ? chapters.map(chapter) : html`<p class="muted">${t('lb.none')}</p>`}
-  <p class="small muted lb-foot">${t('lb.foot', {app: t('app.name'), date: fdate(new Date(), 'num')})}</p>`;
+  <p class="small muted lb-foot">${t('lb.foot', {app: t('app.name'), date: fdate(new Date())})}</p>`;
 }
 
 /** Estilos del archivo descargado: se lee igual en el móvil, en el ordenador y en papel (sin los de la app). */

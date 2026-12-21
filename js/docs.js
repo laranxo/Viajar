@@ -36,7 +36,7 @@ export function docWarnings(docs, end, now = new Date()) {
   for (const d of docs || []) {
     const s = docStatus(d, end, now), who = d.who ? ` (${d.who})` : '';
     if (s.st === 'vencido') w.push(['bad', t('doc.w.expired', {doc: d.name + who})]);
-    else if (s.st === 'viaje') w.push(['bad', +d.margin ? t('doc.w.marginBefore', {doc: d.name + who, date: fdate(asDate(d.expires), 'num'), n: fmt(d.margin)}) : t('doc.w.before', {doc: d.name + who, date: fdate(asDate(d.expires), 'num')})]);
+    else if (s.st === 'viaje') w.push(['bad', +d.margin ? t('doc.w.marginBefore', {doc: d.name + who, date: fdate(asDate(d.expires)), n: fmt(d.margin)}) : t('doc.w.before', {doc: d.name + who, date: fdate(asDate(d.expires))})]);
   }
   return w;
 }

@@ -43,7 +43,7 @@ function countries(R) {
   return html`<div class="scroll"><table class="stack"><thead><tr><th>${t('cal.country')}</th><th>${t('cal.in')}</th><th>${t('cal.out')}</th><th class="n">${t('cal.days')}</th><th>${t('cdn.safety')}</th></tr></thead><tbody>
   ${R.cal.map(x => { const s = DB.safety?.[x.c];
     return html`<tr><td>${cname(x.c)}</td><td>${fdate(x.from)}</td><td>${fdate(x.to)}</td><td class="n">${x.n}</td>
-      <td class="small">${s ? html`<b>${LEVELS[s.worst] || s.worst}</b> · ${s.summary} <span class="muted">(${link(s.url, s.source_name)}, ${fdate(s.updated, 'num')})</span>` : '—'}</td></tr>`; })}
+      <td class="small">${s ? html`<b>${LEVELS[s.worst] || s.worst}</b> · ${s.summary} <span class="muted">(${link(s.url, s.source_name)}, ${fdate(s.updated)})</span>` : '—'}</td></tr>`; })}
   </tbody></table></div>`;
 }
 
@@ -98,7 +98,7 @@ export function view() {
   ${papers(R.cal.at(-1)?.to)}
   ${sourcesTable(R, null, 'cuaderno.fuentes')}
   <div class="small muted note">${tmd('app.notice')}</div>
-  <p class="small muted">${t('cdn.foot', {app: t('app.name'), date: fdate(new Date(), 'num'), url: globalThis.location ? location.origin + location.pathname : ''})}</p>
+  <p class="small muted">${t('cdn.foot', {app: t('app.name'), date: fdate(new Date()), url: globalThis.location ? location.origin + location.pathname : ''})}</p>
   </div>`;
 }
 

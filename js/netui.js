@@ -37,9 +37,11 @@ const optSwitch = k => html`<label class="btn"><input type="checkbox" data-ch="s
 export function privacyBox() {
   const code = statsCode(), dnt = privacySignal(), last = lastSent();
   return html`<h2 id="privacidad">${t('set.privacy')} ${hq('ajustes.privacidad')}</h2>
+  <div class="card"><h3>${t('set.promise.t')}</h3>${tmd('set.promise')}</div>
   <div class="card">
     ${tmd('set.privacyData')}
     <div class="small muted note">${tmd('set.privacyNet', {list: list(Object.values(SERVICES))})}</div>
+    <details class="small"><summary>${t('set.flows.t')}</summary>${tmd('set.flows')}</details>
     ${optSwitch('autoUpdate')}
     <div class="small muted note">${tmd('set.autoUpdateWhat')}</div>
     ${optSwitch('autoTrace')}
@@ -75,10 +77,11 @@ function netSummary() {
 
 /**
  * Último acierto y último fallo de cada servicio en línea, para saber qué funciona en este móvil.
- * En el móvil cada servicio ocupa su título y una sola línea: punto de color y estado, y las dos fechas, en números, con etiqueta corta.
+ * En el móvil cada servicio ocupa su título y una sola línea: punto de color y estado, y las dos fechas (hoy la hora; otro día la fecha corta), con etiqueta corta.
  */
 function netTable() {
-  const N = S.live.net || {}, when = t => t ? fdate(t, 'whenNum') : '—', okL = t('set.nt.okShort'), failL = t('set.nt.failShort');
+  // hoy, solo la hora; otro día, solo la fecha (corta, como en toda la app): las dos caben en una línea a 360 px
+  const N = S.live.net || {}, day = fdate(Date.now()), when = x => !x ? '—' : fdate(x) === day ? fdate(x, 'time') : fdate(x, 'dm'), okL = t('set.nt.okShort'), failL = t('set.nt.failShort');
   return html`<div class="scroll"><table class="stack net"><thead><tr><th>${t('set.nt.service')}</th><th>${t('set.nt.state')}</th><th>${t('set.nt.okAt')}</th><th>${t('set.nt.failAt')}</th><th>${t('set.nt.why')}</th></tr></thead><tbody>
   ${Object.entries(SERVICES).map(([k, name]) => { const o = N[k], {state, why} = netState(N, k);
     return html`<tr><td>${name}</td><td class="nst"><span class="dot ${state}"></span>${{none: t('set.ns.none'), ok: t('set.ns.ok'), warn: t('set.ns.warn'), fail: t('set.ns.fail')}[state]}</td><td data-l="${okL}">${when(o?.okAt)}</td><td data-l="${failL}">${when(o?.failAt)}</td><td class="wide small">${why}</td></tr>`; })}
