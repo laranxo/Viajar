@@ -30,7 +30,7 @@ import {DRIVE_IDS, offroadOrder, driveGroup, driveItems, saveItems, resetItems, 
 import {prepare, followState, newNear, offM, nearKm, followBy} from './follow.js';
 import {fuelPoints} from './geo.js';
 import {markItem, recFix, recNeedsGps, stopVoice} from './markui.js';
-import {rbRows, rbItem, followed, km} from './roadbookui.js';
+import {rbRows, rbItem, rbStyle, followed, km} from './roadbookui.js';
 import {rbNav, rbStep, rbMove, rbWarn, RB_ADVANCE} from './rbnav.js';
 import {groupItem, groupNear, forgetNear, voiceOn} from './groupui.js';
 import {distText} from './groupalerts.js';
@@ -240,9 +240,11 @@ let rbCache = null;
  * nuevas, de cero la viñeta que viene (rbnav.js: avanza al pasarla, no al acercarte, ni por un salto del GPS).
  */
 const trackRb = T => {
-  const rb = followed()?.rb;
-  if (rbCache?.T === T && rbCache.rb === rb) return rbCache.rows;
-  rbCache = {T, rb, rows: rbRows(null, T), nav: rbNav(T.total)};
+  const ly = followed(), rb = ly?.rb, osm = ly?.rbOsm, style = rbStyle();
+  if (rbCache?.T === T && rbCache.rb === rb && rbCache.osm === osm && rbCache.style === style) return rbCache.rows;
+  // con el mismo roadbook (otros cruces de OSM u otro vehículo: cambia el dibujo), la viñeta que viene se queda
+  const nav = rbCache?.T === T && rbCache.rb === rb ? rbCache.nav : rbNav(T.total);
+  rbCache = {T, rb, osm, style, rows: rbRows(null, T), nav};
   return rbCache.rows;
 };
 /** Cómo avanzan las viñetas (Ajustes › Modo conducción): con el GPS y a mano (de serie), solo GPS o solo a mano. */

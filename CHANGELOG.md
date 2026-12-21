@@ -13,6 +13,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🗺️ Ruta base nueva: Japón y Corea del Sur en unos tres meses, de Hokkaidō a Kyūshū y con el ferri Fukuoka–Busan. (PR 226)
 - 🐕 Drones, radio y perros también para Japón (el perro necesita análisis de rabia y esperar 180 días). (PR 226)
 
+## 2.295.0 · 2026-12-21
+- ✍️ Dibujo del cruce: en 4x4 y moto, cada viñeta del roadbook lleva su dibujo como en un roadbook de rally (llegas desde abajo, la flecha es por dónde sigues y las líneas finas, los otros caminos de OpenStreetMap). Sale en la tabla, en el editor y en Navegar. (PR 224)
+- ★ Mis símbolos (Xeito Pro): ☆ guarda una viñeta (icono, texto y peligro) para ponerla otra vez en un toque; viajan con tus ajustes. (PR 224)
+
 ## 2.294.0 · 2026-12-21
 - 🇷🇴 Siete países nuevos: Rumanía, Moldavia, Chipre, Malta, Liechtenstein, Mónaco y San Marino, con gasóleo, cambio, visado, rovinieta rumana y viñeta moldava, seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 223)
 - 🗺️ Ruta base nueva: Rumanía y Moldavia en unas cinco semanas, por Transilvania, Maramureș y Bucarest. (PR 223)
