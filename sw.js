@@ -126,7 +126,7 @@ const H = {
   "js/mapsvg.js": "db67b46baa3c",
   "js/twofinger.js": "c49e61f366e8",
   "js/views/panel.js": "03d77280ad8e",
-  "js/views/mapa.js": "71adbb4fdf61",
+  "js/views/mapa.js": "6d2b3731a0aa",
   "js/mapsui.js": "8d75fead0c99",
   "js/mapdefs.js": "0c73afafa2a6",
   "js/views/ruta.js": "d2231e1eb86d",
