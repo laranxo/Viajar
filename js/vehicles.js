@@ -15,9 +15,12 @@ export const HGV_HEIGHT = 3;
  * kind: 'truck' (camión: ruta, viñetas, peajes y talleres de camión), 'bike' o 'foot' (sin motor: sin combustible, peajes ni permiso).
  */
 /** group: grupo para Navegar y el roadbook (drive.js): truck, home, car, awd, moto o bike; datos de serie, avisos y forma del roadbook. */
-const T = (id, icon, awd, v, sites = ['pernocta', 'agua', 'vaciado'], kind = '', group = 'truck') =>
-  ({icon, awd, v, sites, kind, group, get label() { return t(`vtype.${id}`); }}); // i18n: claves vtype.*
-/** Reparto típico de las noches en %: camping (o área de pago), libre (gratis) y hotel. */
+const T = (id, icon, awd, {nights, ...v}, sites = ['pernocta', 'agua', 'vaciado'], kind = '', group = 'truck') =>
+  ({icon, awd, v, nights, sites, kind, group, get label() { return t(`vtype.${id}`); }}); // i18n: claves vtype.*
+/**
+ * Reparto típico de las noches en %: camping (o área de pago), libre (gratis) y hotel. Es de cómo se viaja, no del
+ * vehículo: se guarda en S.settings.nights (Presupuesto › Parámetros) y el tipo solo lo propone en el primer uso (travelProfile).
+ */
 const N = (camping, libre, hotel) => ({camping, libre, hotel});
 export const NIGHTS = labels('night', ['camping', 'libre', 'hotel']); // i18n: claves night.*
 /** Cada tipo: nombre, icono, si suele ser 4x4 y sus valores típicos (todos los mismos campos, para que «Valores típicos» los cambie todos). */
@@ -58,6 +61,17 @@ export const hasEngine = V => !(vtype(V).kind in MUSCLE);
 export const isFoot = V => vtype(V).kind === 'foot';
 
 /** Valores típicos de un tipo (para un vehículo nuevo o para «Aplicar valores típicos»). Copia: editar las noches o los depósitos no cambia el tipo. */
+/**
+ * Perfil de viajero de un tipo de vehículo, al elegirlo en el primer uso (js/onboard.js): qué sitios útiles buscar en la
+ * ruta y el reparto típico de las noches. Se cambian luego en Mapa o En ruta (sitios) y en Presupuesto (noches).
+ */
+export function travelProfile(st, type) {
+  const vt = VTYPES[type];
+  st.siteCats = [...vt.sites];
+  st.nights = {...vt.nights};
+}
+
+/** Valores típicos de un tipo de vehículo (medidas, consumo, depósitos…), copia propia para poder cambiarlos. */
 export const typePreset = type => ({type, awd: null, fuel: 'gasoleo', occupants: 2, trailer: null, ...structuredClone(VTYPES[type].v)});
 
 /** Perfil de ruta: bici, a pie; camión si lo es o pesa o mide más de lo que admite un turismo; si no, coche. */
@@ -80,9 +94,10 @@ export function vehicleWarnings(V, legs, fuelGap) {
   return w;
 }
 
-/** Reparto de las noches del vehículo en fracciones que suman 1 (sin reparto: todas en camping, como antes). */
-export function nightMix(V) {
-  const n = V.nights || {}, t = Object.keys(NIGHTS).reduce((a, k) => a + Math.max(0, +n[k] || 0), 0);
+/** Reparto de las noches (S.settings.nights) en fracciones que suman 1 (sin reparto: todas en camping, como antes). */
+export function nightMix(n = {}) {
+  n ||= {};
+  const t = Object.keys(NIGHTS).reduce((a, k) => a + Math.max(0, +n[k] || 0), 0);
   return t ? Object.fromEntries(Object.keys(NIGHTS).map(k => [k, Math.max(0, +n[k] || 0) / t])) : {camping: 1, libre: 0, hotel: 0};
 }
 

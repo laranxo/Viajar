@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.281.0 · 2026-12-21
+- 🛏️ El reparto de noches (camping, libre u hotel) pasa de Vehículo a Presupuesto › Parámetros, porque depende de cómo viajas: cambiar de vehículo ya no lo cambia. Se conserva el que tenías. El primer uso propone las típicas de tu tipo de vehículo. (PR 208)
+- 🚚 Los datos del vehículo van en bloques plegables con su título y su «?», como el resto: Identificación, Medidas y peso (con la clase de peaje y de ferri), Consumo y depósitos, y Agua y víveres. (PR 208)
+- ⬇️ Las actualizaciones vuelven a descargar solo los archivos que cambian (desde la 2.266.0 se bajaba la app entera cada vez). (PR 208)
+
 ## 2.280.0 · 2026-12-21
 - 🔁 Vuelta circular: en Ruta o Mapa, ⋯ de una parada › «Vuelta circular de un día desde aquí» añade una vuelta de tus km por día que vuelve a esa parada sin repetir camino. Si no te gusta, «↶ Deshacer» y otra vez: gira hacia otro lado. Sin clave ni botones nuevos. (PR 197)
 

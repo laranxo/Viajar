@@ -9,7 +9,7 @@ import {logNet, fetchWithin} from './netlog.js';
 import {saveFailed} from './errors.js';
 import {savingLock, lostWindow} from './onewin.js';
 import {STATE_VERSION, migrate, versionOf} from './migrate.js';
-import {VEHICLE, FACTOR, HYP, SETTINGS, repair, safeIds} from './valid.js';
+import {VEHICLE, FACTOR, HYP, SETTINGS, NIGHT, repair, safeIds} from './valid.js';
 import {VTYPES, typePreset} from './vehicles.js';
 import {defaultVehicle, defaultSettings, emptyState} from './defaults.js';
 import {cleanAlert, purge} from './groupalerts.js';
@@ -44,6 +44,9 @@ function normalize(s) {
   st.settings.hyp = {...DS.hyp, ...st.settings.hyp};
   // números que ya no valen (campo vaciado en versiones anteriores, copias viejas): vuelven a su valor por defecto
   repair(st.settings, SETTINGS, DS);
+  const nights = st.settings.nights;
+  st.settings.nights = {...DS.nights, ...nights && typeof nights === 'object' && !Array.isArray(nights) ? nights : {}};
+  repair(st.settings.nights, Object.fromEntries(Object.keys(DS.nights).map(k => [k, NIGHT])), DS.nights);
   for (const h of Object.keys(DS.hyp)) { st.settings.hyp[h] = {...DS.hyp[h], ...st.settings.hyp[h]}; repair(st.settings.hyp[h], HYP, DS.hyp[h]); }
   // pantallas y bloques ocultos (js/menu.js): listas de nombres; lo que no lo sea, todo a la vista
   if (!st.settings.drive || typeof st.settings.drive !== 'object') st.settings.drive = null; // datos de Navegar por grupo de vehículo: drive.js los limpia al leer
@@ -51,7 +54,7 @@ function normalize(s) {
   // sin vehículos (primera vez): el Xeito como ejemplo, marcado para avisar de que no es el suyo
   const list = st.vehicles?.length ? st.vehicles : [{...defaultVehicle(), example: true}];
   st.vehicles = list.map((v, i) => {
-    const D = defaultVehicle(), x = Object.assign(defaultVehicle(), {id: 'v' + (i + 1)}, v, {factors: {...D.factors, ...v.factors}, nights: {...D.nights, ...v.nights}});
+    const D = defaultVehicle(), x = Object.assign(defaultVehicle(), {id: 'v' + (i + 1)}, v, {factors: {...D.factors, ...v.factors}});
     const P = {...D, ...(VTYPES[x.type] ? typePreset(x.type) : {})}; // valores típicos de su tipo de vehículo
     repair(x, VEHICLE, P);
     repair(x.factors, Object.fromEntries(Object.keys(x.factors).map(k => [k, FACTOR])), D.factors);

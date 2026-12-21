@@ -386,7 +386,7 @@ function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   if (ins.eur != null) add(c, 'seguros', ins.eur); else flags.add('seguro');
   if (ins.cv && ins.how !== 'carta verde') warn.push(['warn', t('w.greenCard', {c: cname(c), code: c, eur: ins.eur != null ? eur(ins.eur, 0, c) : t('w.pricePending')}), 'dinero']); // i18n: no (ins.how es un identificador)
   const food = localEur(`${c}.vida.comida_pp_dia`, c), camp = localEur(`${c}.vida.camping_noche`, c), hotel = localEur(`${c}.vida.hotel_noche`, c);
-  const N = nightMix(S.vehicle), rooms = Math.ceil(occ / 2);
+  const N = nightMix(st.nights), rooms = Math.ceil(occ / 2);
   if (food == null || (N.camping && camp == null)) flags.add('vida');
   if (N.hotel && hotel == null) flags.add('hotel');
   const night = N.camping * (camp ?? st.defCamp) + N.hotel * (hotel ?? st.defHotel) * rooms;

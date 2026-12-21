@@ -14,7 +14,7 @@ export const FOLDED = [
   'diario.exportar', 'diario.compartir',
   'presupuesto.hipotesis', 'presupuesto.parametros', 'presupuesto.paises', 'presupuesto.garantias',
   'gastos.real',
-  'vehiculo.noches', 'vehiculo.factores',
+  'vehiculo.factores',
   'combustible.ahorro', 'combustible.paises', 'combustible.autonomia', 'combustible.agua',
   'mantenimiento.talleres',
   'paises.datos', 'paises.fronteras', 'paises.ferris', 'paises.lugares', 'paises.nuevo',
