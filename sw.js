@@ -78,7 +78,7 @@ const H = {
   "js/views/diario.js": "a9905354eaf7",
   "js/views/hoy.js": "555eef074459",
   "js/quickexp.js": "d0cd89ddb8de",
-  "js/install.js": "9f0c023f4c91",
+  "js/install.js": "d605c0aa8b0f",
   "js/photos.js": "671034099c22",
   "js/profiles.js": "37eab1304e9a",
   "js/sync.js": "fd9a258a3c11",
@@ -211,7 +211,7 @@ const H = {
   "js/curves.js": "fad844c4c775",
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
-  "CHANGELOG.md": "23f50d8bc93b"
+  "CHANGELOG.md": "d66563305b60"
 };
 const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v';
 // Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día
