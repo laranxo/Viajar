@@ -12,6 +12,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🖨 Roadbook en papel: en Mapa › 📋 Roadbook, Imprimir lo saca en A4 con el dibujo de cada cruce, km, parcial, peligro, nota y CAP (gratis). Desde el diálogo se guarda también en PDF. (PR 227)
 - 🧻 Rollo de 148 mm para los portarrollos de moto y 4x4, y 📄 PDF con las coordenadas y la foto de cada casilla (Xeito Pro). (PR 227)
 
+## 2.296.0 · 2026-12-21
+- 🇯🇵 Dos países nuevos fuera de Europa: Japón y Corea del Sur, en una región nueva, Asia. Gasóleo, cambio, visado, Carnet de Passages y seguro obligatorio japonés, peajes de autopista según tu vehículo, seguridad, clima, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 226)
+- 🗺️ Ruta base nueva: Japón y Corea del Sur en unos tres meses, de Hokkaidō a Kyūshū y con el ferri Fukuoka–Busan. (PR 226)
+- 🐕 Drones, radio y perros también para Japón (el perro necesita análisis de rabia y esperar 180 días). (PR 226)
+
 ## 2.295.0 · 2026-12-21
 - ✍️ Dibujo del cruce: en 4x4 y moto, cada viñeta del roadbook lleva su dibujo como en un roadbook de rally (llegas desde abajo, la flecha es por dónde sigues y las líneas finas, los otros caminos de OpenStreetMap). Sale en la tabla, en el editor y en Navegar. (PR 224)
 - ★ Mis símbolos (Xeito Pro): ☆ guarda una viñeta (icono, texto y peligro) para ponerla otra vez en un toque; viajan con tus ajustes. (PR 224)
