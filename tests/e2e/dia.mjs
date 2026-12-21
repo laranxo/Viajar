@@ -212,8 +212,11 @@ export default async () => {
     assert.ok(await page.locator('main details ul.stops li').count() > camps);
     await page.click('[data-act=siteCat][data-k=dinero]'); await page.waitForTimeout(300);
     // un camping con agua sale también al buscar solo agua
+    const rows = () => page.evaluate(() => [...document.querySelectorAll('main details ul.stops li')].map(li => li.closest('details').querySelector('summary').textContent.trim().slice(0, 40) + ' | ' + li.textContent.trim().slice(0, 60)));
+    const before = await rows();
     await page.click('[data-act=siteCat][data-k=pernocta]'); await stopsCount(camps);
-    assert.equal(await page.locator('main details ul.stops li').count(), camps, 'solo agua: los campings con agua siguen');
+    const after = await rows();
+    assert.equal(after.length, camps, 'solo agua: los campings con agua siguen; faltan: ' + before.filter(x => !after.includes(x)).join(' ¦ ') + ' · sobran: ' + after.filter(x => !before.includes(x)).join(' ¦ ') + ' · antes ' + before.length);
     await page.click('[data-act=siteCat][data-k=pernocta]'); await page.waitForTimeout(300);
     // campings públicos: 🏛 con su gestor, reserva y web; «Solo públicos o gratis» deja solo esos para dormir
     const main0 = await page.textContent('main');
