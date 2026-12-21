@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.266.0 · 2026-12-21
+- ⚠ Los sitios que nadie ha revisado en OpenStreetMap en más de 3 años lo avisan en rojo, en su propia línea, y en el mapa salen más claros: pueden estar cerrados. (PR 999)
+
 ## 2.265.0 · 2026-12-20
 - 🚐 En los sitios útiles, «Tu vehículo › Solo donde cabe» quita los que, según OpenStreetMap o iOverlander, no admiten tu altura, tu largo, tu peso o las autocaravanas. Con convoy cuenta el más grande, y tus ★ siguen a la vista. (PR 193)
 - «No admite autocaravanas» ya no sale como aviso si viajas en coche, moto o bici. (PR 193)

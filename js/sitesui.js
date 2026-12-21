@@ -63,12 +63,12 @@ export const siteFilters = () => html`<div class="chips sm" role="group" aria-la
   <div><label for="siteFit">${t('site.fitFilter')}</label><select id="siteFit" data-ch="siteFit">
     ${options([['', t('site.fitAll')], ['1', t('site.fitOnly')]], S.settings.siteFit ? '1' : '')}</select></div></div>`;
 
-/** Descripción corta: icono, tipo, precio, servicios y avisos (texto plano, también sirve para el mapa). */
+/** Descripción corta: icono, tipo, precio, servicios y avisos (texto plano, también sirve para el mapa); old: el aviso de dato viejo, aparte. */
 export function siteFacts(s, V = envelope(S.vehicle)) { // con convoy, las medidas del más grande
-  const lim = siteLimits(s, V);
-  return {lim, text: [isIo(s) ? t('io.kind', {k: s.kind}) : '', s.pub ? s.op ? t('site.pubOp', {op: s.op}) : t('site.pub') : '', fee(s),
+  const lim = siteLimits(s, V), a = siteAge(s), when = age(s);
+  return {lim, old: a?.old ? when : '', text: [isIo(s) ? t('io.kind', {k: s.kind}) : '', s.pub ? s.op ? t('site.pubOp', {op: s.op}) : t('site.pub') : '', fee(s),
     s.res === 'required' ? t('site.resReq') : s.res === 'recommended' ? t('site.resRec') : s.res === 'no' ? t('site.resNo') : '', s.svc?.length ? t('site.also', {list: s.svc.map(x => SITE_CATS[x].label.toLowerCase()).join(', ')}) : '',
-    s.potable === 'no' ? t('site.notPotable') : '', s.open ? t('site.hours', {h: s.open}) : '', s.maxh && !lim.length ? t('site.maxhShort', {m: fmtDec(s.maxh)}) : '', age(s)].filter(Boolean).join(' · ')};
+    s.potable === 'no' ? t('site.notPotable') : '', s.open ? t('site.hours', {h: s.open}) : '', s.maxh && !lim.length ? t('site.maxhShort', {m: fmtDec(s.maxh)}) : '', a?.old ? '' : when].filter(Boolean).join(' · ')};
 }
 /**
  * Dónde reservar o ver sus normas: la web del sitio en OpenStreetMap o, en un camping público de EE. UU. sin web,
@@ -96,11 +96,12 @@ function age(s) {
 
 /** Ficha en una lista: km desde el inicio del tramo o, con ahead, desde donde estás; y desvío desde la ruta. */
 export function siteRow({p: s, off}, km, ahead = false) {
-  const c = SITE_CATS[s.cat], {lim, text} = siteFacts(s), note = favs()[s.id]?.note;
+  const c = SITE_CATS[s.cat], {lim, text, old} = siteFacts(s), note = favs()[s.id]?.note;
   return html`<li><span>${c.icon} <b>${siteName(s)}</b> <span class="small muted">· ${!ahead ? `km ${fmt(km)}` : km > 0.5 ? t('site.ahead', {km: fmt(km)}) : t('site.here')}${off >= 1 ? t('site.detour', {km: fmt(off)}) : ''}</span>
     ${text ? html`<br><span class="small">${text}</span>` : ''}
     ${note ? html`<br><span class="small">★ ${note}</span>` : ''}
     ${lim.length ? html`<br><span class="small bad">${t('site.noFit', {why: lim.join(', ')})}</span>` : ''}
+    ${old ? html`<br><span class="small bad">${old}</span>` : ''}
     ${siteLinks(s).map(x => html`<br><span class="small">${link(x.url, x.label)}</span>`)}</span>
     <span class="btns">${favBtn(s)}<a class="btn sm" href="${geoUrl(s)}" aria-label="${t('site.openApp')}">📍</a>${siteUrl(s) ? link(siteUrl(s), raw('<span class="small">OSM</span>')) : ''}<button class="sm" data-act="siteClosed" data-id="${s.id}" aria-label="${t('site.markClosed')}">✕</button>
     ${isIo(s) ? '' : html`<button class="sm" data-act="siteNote" data-id="${s.id}" aria-label="${t('osmn.title')}">⚑</button>`}</span></li>`;
@@ -117,8 +118,9 @@ const favBtn = s => html`<button class="sm${isFav(s.id) ? ' on' : ''}" data-act=
 
 /** Ventana del mapa (HTML como texto para Leaflet). */
 export function sitePopup(s) {
-  const c = SITE_CATS[s.cat], {lim, text} = siteFacts(s);
+  const c = SITE_CATS[s.cat], {lim, text, old} = siteFacts(s);
   return `<b>${c.icon} ${esc(siteName(s))}</b>${text ? `<br>${esc(text)}` : ''}${lim.length ? `<br><b>${esc(t('site.noFit', {why: lim.join(', ')}))}</b>` : ''}` +
+    (old ? `<br><b>${esc(old)}</b>` : '') +
     siteLinks(s).map(x => `<br><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join('') +
     `${s.phone ? `<br>☎ <a href="tel:${esc(telOf(s.phone))}">${esc(s.phone)}</a>` : ''}` +
     (favs()[s.id]?.note ? `<br>★ ${esc(favs()[s.id].note)}` : '') +
