@@ -473,6 +473,32 @@ export default async () => {
     await page.waitForFunction(() => !document.querySelector('[data-ch=driveItem][data-id=roadbook]')?.checked);
   });
 
+  await ok('roadbook según el vehículo (CAP en moto, tiempo en bici) y teclas de un mando: parcial ± 100 m y a 0', async () => {
+    const setType = type => page.evaluate(async x => { const {S, save} = await import('./js/model.js'); const {render} = await import('./js/events.js'); S.vehicle.type = x; await save(); render(); }, type);
+    const head = async () => { await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForSelector('table.roadbook'); return page.textContent('table.roadbook thead'); };
+    try {
+      await setType('moto'); assert.match(await head(), /CAP/); assert.ok(await page.$('table.roadbook.rb-rally'));
+      await setType('bici'); assert.match(await head(), /Tiempo/); assert.ok(await page.$('table.roadbook.rb-time'));
+    } finally { await setType('camion'); }
+    assert.doesNotMatch(await head(), /CAP|Tiempo/); assert.ok(await page.$('table.roadbook.rb-road'));
+    await page.click('.mapmodes [data-act=mapPlan]'); await page.waitForSelector('#lmap');
+    // teclas: con el parcial a la vista (el camión lo trae de serie)
+    await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.odo = null; await save(); });
+    await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('#drv-odo');
+    await page.evaluate(() => document.activeElement?.blur?.());
+    const odoKm = () => page.evaluate(async () => (await import('./js/model.js')).S.settings.odo?.km ?? 0);
+    await page.keyboard.press('ArrowRight'); await page.keyboard.press('+');
+    await page.waitForFunction(async () => Math.abs(((await import('./js/model.js')).S.settings.odo?.km ?? 0) - 0.2) < 1e-6);
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForFunction(async () => Math.abs(((await import('./js/model.js')).S.settings.odo?.km ?? 0) - 0.1) < 1e-6);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(async () => ((await import('./js/model.js')).S.settings.odo?.km ?? 1) === 0);
+    assert.equal(await odoKm(), 0);
+    await page.click('[data-act=driveOff]');
+    await page.keyboard.press('ArrowRight'); await page.waitForTimeout(200);
+    assert.equal(await odoKm(), 0, 'fuera de Navegar, las teclas no tocan el parcial');
+  });
+
   await ok('potencia del mapa: Ajustes elige Ligero (sin animaciones ni relieve) o Completo, y Automático dice el nivel de ahora', async () => {
     await go('ajustes');
     const sel = '[data-ch=power]'; // i18n: no

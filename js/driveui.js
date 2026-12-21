@@ -455,6 +455,21 @@ on('click', 'odoZero', () => odoSet(odoReset));
 on('click', 'chrGo', () => odoSet(chronoToggle));
 on('click', 'chrZero', () => odoSet(chronoReset));
 globalThis.addEventListener?.('keydown', e => { if (e.key === 'Escape' && driving()) { stopDrive(); render(); } }); // i18n: no (tecla)
+/**
+ * Teclas de un mando de roadbook (los de rally se conectan por Bluetooth como un teclado, en Android y en iPhone) o de
+ * un teclado, en Navegar: ← → (o − +) corrigen el parcial 100 m, Intro lo pone a 0 y ↑ ↓ pasan las fichas. Sin botones
+ * nuevos. Las teclas de volumen no llegan a una web.
+ */
+export const RB_KEYS = {ArrowLeft: 'down', '-': 'down', ArrowRight: 'up', '+': 'up', '=': 'up', Enter: 'zero', // i18n: no (teclas)
+  ArrowUp: 'prev', PageUp: 'prev', ArrowDown: 'more', PageDown: 'more'}; // i18n: no (teclas)
+globalThis.addEventListener?.('keydown', e => {
+  const k = RB_KEYS[e.key];
+  if (!k || !driving() || e.altKey || e.ctrlKey || e.metaKey || e.target?.closest?.('input, textarea, select, button, a, [contenteditable]')) return; // i18n: no (selector)
+  e.preventDefault();
+  if (k === 'prev' || k === 'more') { const d = document.querySelector('section.drive'); d?.scrollBy?.({top: (k === 'more' ? 1 : -1) * d.clientHeight * 0.8, behavior: 'smooth'}); return; }
+  if (!shownItems().includes('trip')) return;
+  odoSet(k === 'zero' ? odoReset : o => odoAdjust(o, k === 'up' ? 1 : -1));
+});
 on('click', 'driveShare', async () => {
   const p = fresh() ? fix : await here();
   if (!p) return toast(t('drv.share.noGps'));
