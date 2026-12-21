@@ -1,5 +1,5 @@
 """Estaciones climáticas añadidas para planificar desde casa (pedido por Manu 2026-12-13): Península, Francia y Andorra,
-más puntos del Magreb, Libia y Egipto donde la estación más cercana quedaba lejos, Estados Unidos, Reino Unido, Suiza y Austria (2026-12-17) el resto de Europa, Japón y Corea del Sur (2026-12-21).
+más puntos del Magreb, Libia y Egipto donde la estación más cercana quedaba lejos, Estados Unidos, Reino Unido, Suiza y Austria (2026-12-17) el resto de Europa, Japón, Corea del Sur y el Cáucaso (2026-12-21).
 
 Máximas y mínimas: tabla «Climate data» de Wikipedia de cada ciudad (tools/clima.py las lee en GitHub Actions, porque
 el contenedor de Claude no llega a Wikipedia). Lluvia, viento, sol y punto de rocío: NASA POWER, como el resto.
@@ -109,6 +109,10 @@ STATIONS = [
     ("C_FUK", "Fukuoka", "JP", 33.60, 130.40, "Fukuoka"),
     ("C_SEL", "Seúl", "KR", 37.57, 126.98, "Seoul"),
     ("C_PUS", "Busan", "KR", 35.10, 129.04, "Busan"),
+    ("C_TBS", "Tiflis", "GE", 41.72, 44.79, "Tbilisi"),
+    ("C_BUS", "Batumi", "GE", 41.64, 41.64, "Batumi"),
+    ("C_EVN", "Ereván", "AM", 40.18, 44.51, "Yerevan"),
+    ("C_GYD", "Bakú", "AZ", 40.41, 49.87, "Baku"),
     ("C_HAL", "Halifax", "CA", 44.65, -63.58, "Halifax, Nova Scotia"),
     ("C_YQB", "Quebec", "CA", 46.81, -71.21, "Template:Quebec City weatherbox"),
     ("C_YUL", "Montreal", "CA", 45.50, -73.57, "Montreal"),

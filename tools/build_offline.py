@@ -61,6 +61,9 @@ ZONES = {  # zona: (nombre, países de map.json que incluye)
     "MT": ("Malta", ["MT"]),
     "JP": ("Japón", ["JP"]),
     "KR": ("Corea del Sur", ["KR"]),
+    "GE": ("Georgia", ["GE"]),
+    "AM": ("Armenia", ["AM"]),
+    "AZ": ("Azerbaiyán", ["AZ"]),
     "CA": ("Canadá", ["CA"]),
     "MX": ("México", ["MX"]),
 }

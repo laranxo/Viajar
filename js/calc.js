@@ -302,10 +302,14 @@ function borderWarnings(a, b, warn) {
   if (bs.status === 'desconocida') warn.push(['warn', t('w.borderUnknown', {a: cname(a), b: cname(b)})]);
 }
 
-/** Ahorro de la estrategia optimizada; el combustible sobrante se valora al último precio para comparar en igualdad. */
+/**
+ * Ahorro de la estrategia optimizada; el combustible sobrante se valora para comparar en igualdad: al precio del último
+ * repostaje de cada estrategia (de ahí sale lo que sobra) o, si no repostó, al de la última gasolinera de la ruta. Valorarlo
+ * siempre a la última gasolinera daba ahorros negativos cuando esa es más cara (Georgia y vuelta por Turquía).
+ */
 function compareFuel(opt, base, stops) {
   const lastPrice = (stops.filter(Boolean).at(-1) || {eur: S.settings.defFuelEur}).eur;
-  const net = s => s.cost - s.fuelEnd * lastPrice;
+  const net = s => s.cost - s.fuelEnd * (s.refuels.at(-1)?.eurL ?? lastPrice);
   return {opt: opt.cost, base: base.cost, endOpt: opt.fuelEnd, endBase: base.fuelEnd, lastPrice,
     saving: net(base) - net(opt), savingPct: net(base) ? (net(base) - net(opt)) / net(base) * 100 : 0,
     stopsOpt: opt.refuels.length, stopsBase: base.refuels.length};
