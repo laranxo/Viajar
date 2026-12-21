@@ -1,7 +1,7 @@
 // Papeles: documentos personales y del vehículo con su caducidad y una foto guardada solo en el móvil, y la lista de equipaje.
 import {html, raw} from '../html.js';
 import {t} from '../i18n.js';
-import {hq} from '../helpitems.js';
+import {hq, titled} from '../helpitems.js';
 import {S, DB, scn} from '../model.js';
 import {isEurope, cname} from '../countries.js';
 import {hasEngine} from '../vehicles.js';
@@ -28,7 +28,8 @@ export function view() {
   const order = {vencido: 0, viaje: 1, pronto: 2, ok: 3, sinfecha: 4};
   const rows = list.map(d => ({d, s: docStatus(d, end)})).sort((a, b) => order[a.s.st] - order[b.s.st]);
   return html`<h1>${t('nav.tab.papeles')}</h1>
-  <p class="small muted">${t('doc.back', {date: fdate(end)})} ${hq('papeles.lista')}</p>
+  ${titled('papeles.lista')}
+  <p class="small muted">${t('doc.back', {date: fdate(end)})}</p>
   ${rows.map(({d, s}) => { const cls = DOC_CLASS[s.st], txt = t(`doc.st.${s.st}`); return html`<details class="task ${cls}" id="doc_${d.id}">
     <summary><span class="dot ${cls}" title="${txt}"></span><span class="tn">${d.name}${d.who ? html` <span class="small muted">· ${d.who}</span>` : ''}</span><span class="tl">${d.expires ? fdate(d.expires, 'month') : txt}</span></summary>
     <div class="row tight">

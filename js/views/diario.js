@@ -1,7 +1,7 @@
 // Diario de viaje: diarios separados, días registrados (se apuntan y corrigen en Hoy), resumen, gráficos configurables y exportación.
 import {html, tmd} from '../html.js';
 import {t} from '../i18n.js';
-import {hq} from '../helpitems.js';
+import {hq, titled} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, journal, jName, save} from '../model.js';
 import {cname} from '../countries.js';
@@ -39,12 +39,12 @@ export function view() {
   </div>
   ${newName ? html`<form class="card btns" data-sub="jAdd"><input id="j_name" placeholder="${t('j.nameEg')}" required><button class="pri sm">${t('j.create')}</button></form>` : ''}
 
+  ${titled('diario.cifras')}
   <div class="kpis">
     ${kpi(eur(M.spent), t('j.k.spent', {n: M.days}))}${kpi(eur(M.perDay), t('hoy.avg.day'))}
     ${M.earned ? kpi(eur(M.earned), t('j.k.income')) : ''}${M.earned ? kpi(eur(M.balance), t('j.k.balance')) : ''}
     ${kpi(fmt(M.km) + ' km', t('j.k.kmDay', {n: fmt(M.kmPerDay)}))}${kpi(M.perKm != null ? eur(M.perKm, 2) : '—', t('j.k.perKm'))}
     ${kpi(M.fuelPerKm != null ? eur(M.fuelPerKm, 3) : '—', t('j.k.fuelKm'))}${M.cash ? kpi(eur(M.cash), t('j.k.cash')) : ''}
-    ${hq('diario.cifras', true)}
   </div>
   ${dayByDay(E, D)}
   ${Object.keys(M.nights).length ? html`<p class="small">${t('j.nights', {list: Object.entries(M.nights).map(([k, n]) => `${SLEEP[k] || k} ${n}`).join(' · ')})}</p>` : ''}
