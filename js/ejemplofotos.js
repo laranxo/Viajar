@@ -1,9 +1,10 @@
 // Fotos del viaje de ejemplo (fase 3): dibujos sencillos hechos por la app en el momento (nada se descarga), una por
-// día con algo que contar, para ver cómo quedan en Hoy, en el Diario y en el Libro del viaje. Cada una lleva escrito
+// día con algo que contar (solo con IndexedDB), para ver cómo quedan en Hoy, en el Diario y en el Libro del viaje. Cada una lleva escrito
 // «Ejemplo». Necesitan un lienzo (<canvas>): sin él (pruebas sin navegador) el viaje queda sin fotos.
 import {S} from './model.js';
 import {t} from './i18n.js';
 import {putPhoto, dayPhotoId} from './photos.js';
+import {native} from './store.js';
 import {EXAMPLE_JOURNAL} from './ejemplo.js';
 
 const W = 960, H = 640;
@@ -65,6 +66,7 @@ async function picture(s, label) {
 
 /** Pone una foto dibujada en cada día del ejemplo que tiene escena (día k = el k.º del diario). Devuelve cuántas. */
 export async function drawExamplePhotos() {
+  if (!(await native())) return 0; // sin IndexedDB irían en base64 al almacenamiento pequeño y podrían no dejar sitio para guardar
   const days = S.days.filter(d => d.journal === EXAMPLE_JOURNAL).sort((a, b) => a.date.localeCompare(b.date));
   let n = 0;
   for (const [k, s] of Object.entries(SCENES)) {

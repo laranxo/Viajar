@@ -46,7 +46,7 @@ async function use(st, msg) {
 
 /** Uno a la vez: dos toques seguidos cambiarían de perfil dos veces a medias y podrían mezclar los datos. */
 let busy = false;
-const once = fn => async () => { if (busy) return; busy = true; try { await fn(); } finally { busy = false; } };
+const once = fn => async () => { if (busy) return false; busy = true; try { return await fn(); } finally { busy = false; } };
 
 /** Abre el viaje de ejemplo (lo crea o lo rehace si hace falta). Devuelve true si quedó abierto y guardado. */
 async function openExample() {
@@ -62,7 +62,8 @@ async function openExample() {
   return use(null, fresh ? t('ej.opened') : t('ej.created'));
 }
 /** Abre el ejemplo y, ya en él, hace then() (p. ej. empezar un tutorial). Un toque a la vez. */
-export const withExample = then => once(async () => { if (await openExample()) await then?.(); })();
+/** Abre el ejemplo y luego hace `then`. Da false si no se abrió (otra acción en curso o no se pudo guardar). */
+export const withExample = then => once(async () => { const ok = await openExample(); if (ok) await then?.(); return ok; })();
 on('click', 'exOpen', () => withExample());
 on('click', 'exLeave', once(async () => {
   if (!await save()) return;

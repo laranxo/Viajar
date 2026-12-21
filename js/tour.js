@@ -176,7 +176,10 @@ function show() {
       const a = e.target.closest('[data-tour]')?.dataset.tour;
       if (a === 'x') end();
       else if (a === 'prev' && state.i > 0) { state.i--; show(); }
-      else if (a === 'ex') { const name = state.name; end(); withExample(() => startTour(name)); } // el mismo tutorial, ya en el ejemplo
+      else if (a === 'ex') { // el mismo tutorial, ya en el ejemplo; si no se abre, vuelve el tutorial donde estaba
+        const name = state.name; end();
+        withExample(() => startTour(name)).then(ok => ok || startTour(name), () => startTour(name));
+      }
       else if (a === 'next') { if (state.i < TUTORIALS[state.name].steps.length - 1) { state.i++; show(); } else end(); }
     });
     document.body.appendChild(box);
