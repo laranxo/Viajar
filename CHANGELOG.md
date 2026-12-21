@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.290.0 · 2026-12-21
+- 🗺 Cruces de OpenStreetMap en el roadbook: en ⚙️ Generar viñetas, «Descargar cruces de OpenStreetMap» trae, con conexión y una vez, los caminos junto a la pista. El generador sabe entonces dónde hay un cruce y si sigues recto, giras o tomas una bifurcación, y avisa de rotondas, vados, puentes, túneles, barreras y cambios de firme. Se guarda con la pista y funciona sin conexión. (PR 220)
+- 🔎 Lo que sale del mapa lleva «OSM» y la fecha de descarga; un giro sin cruce cerca queda como Dudoso, porque es una curva. (PR 220)
+
 ## 2.289.0 · 2026-12-21
 - 🇳🇴 Cuatro países nuevos: Noruega, Suecia, Finlandia e Islandia, con gasóleo, cambio, visado, peajes (AutoPASS, tasas de Estocolmo y Gotemburgo, tasa por km islandesa), seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 217)
 - 🗺️ Dos rutas base nuevas: Escandinavia y el Cabo Norte, e Islandia con el ferri de Smyril Line desde Dinamarca. (PR 217)
