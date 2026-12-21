@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.310.0 · 2026-12-21
+- ▸ Al volver a una pantalla, sus bloques salen otra vez como vienen de serie (los secundarios, plegados), aunque los abrieras la última vez. Lo que abres o pliegas, también los grupos por país, vale mientras sigues en ella. (PR 234)
+
 ## 2.304.0 · 2026-12-21
 - ⏺ Viñetas al grabar: en Navegar, mientras grabas, 📍 Marcar y luego «📋 Viñeta» (giro, peligro, vado…) con su peligro (! a !!!), foto y nota de voz. Al parar, la pista grabada trae su roadbook hecho. (PR 233)
 - 📷 Al seguir un roadbook, Navegar enseña la foto y la nota de voz de la siguiente viñeta antes de llegar. (PR 233)
