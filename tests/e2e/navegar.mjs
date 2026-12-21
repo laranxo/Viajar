@@ -539,18 +539,21 @@ export default async () => {
       await page.click('[data-act=rbMake]'); await page.waitForSelector('.rb-edit .rb-ed');
       assert.equal(await page.locator('.rb-edit .rb-ed').count(), 3, 'salida, Mitad y llegada');
       const id = await page.getAttribute('.rb-edit .rb-ed:nth-child(2)', 'data-id');
-      // escribir y salir del campo; si un repintado tardío (WebKit) cambia el campo justo antes de salir, se repite
+      // cada cambio guarda y luego repinta (commit: en WebKit, guardar en IndexedDB tarda): se espera al repintado, marcando
+      // el editor de antes, para no tocar un botón que va a desaparecer; si el campo cambió antes de salir, se repite
+      const mark = () => page.evaluate(() => { document.querySelector('.rb-edit').xoOld = 1; });
+      const painted = () => page.waitForFunction(() => document.querySelector('.rb-edit') && !document.querySelector('.rb-edit').xoOld);
       const edit = async (ch, v, k, want) => {
         for (let n = 0; ; n++) {
-          await page.fill(`[data-ch=${ch}][data-id="${id}"]`, v); await page.press(`[data-ch=${ch}][data-id="${id}"]`, 'Tab');
+          await mark(); await page.fill(`[data-ch=${ch}][data-id="${id}"]`, v); await page.press(`[data-ch=${ch}][data-id="${id}"]`, 'Tab');
           const done = await page.waitForFunction(async ([i, k, w]) => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_rb').rb.rows
             .find(r => r.id === i)?.[k] === w, [id, k, want], {timeout: 5000}).then(() => true, () => false);
-          if (done) return; if (n === 2) throw new Error(`${ch} no se guardó`);
+          if (done) return painted(); if (n === 2) throw new Error(`${ch} no se guardó`);
         }
       };
+      const pick = async (ch, v) => { await mark(); await page.selectOption(`[data-ch=${ch}][data-id="${id}"]`, v); await painted(); };
       await edit('rbText', 'Cruce: izquierda', 'text', 'Cruce: izquierda');
-      await page.selectOption(`[data-ch=rbDanger][data-id="${id}"]`, '2');
-      await page.selectOption(`[data-ch=rbIcon][data-id="${id}"]`, '⬅');
+      await pick('rbDanger', '2'); await pick('rbIcon', '⬅');
       await edit('rbNote', 'Barro tras la lluvia', 'note', 'Barro tras la lluvia');
       // km con coma decimal: se recoloca y se reordena
       await edit('rbKm', '1,5', 'km', 1.5);
