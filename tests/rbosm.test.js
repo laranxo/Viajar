@@ -130,3 +130,12 @@ test('las consultas no buscan en el salto entre dos líneas de la pista', () => 
   const C = osmChunks(t, 1000);
   assert.equal(C.length, 2); assert.ok(C.every(c => Math.abs(c.at(-1).lon - c[0].lon) < 0.02));
 });
+
+test('por qué camino va: la carretera y no la acera de al lado', () => {
+  const N = (id, lon, lat = 40) => ({type: 'node', id, lat, lon});
+  const els = [N(1, -4), N(2, -3.9), N(3, -4, 40.00007), N(4, -3.9, 40.00007),
+    {type: 'way', id: 10, nodes: [1, 2], tags: {highway: 'tertiary'}}, {type: 'way', id: 11, nodes: [3, 4], tags: {highway: 'footway', footway: 'sidewalk'}}];
+  const t = prepare({name: 'x', fine: true, lines: [[[-4, 40.00006], [-3.9, 40.00006]]], pts: []});
+  const W = osmFeatures(t, parseOsm([{elements: els}])).ways;
+  assert.ok(W.length && W.every(([, , g]) => g.highway === 'tertiary'), JSON.stringify(W));
+});

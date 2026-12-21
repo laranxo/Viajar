@@ -1,7 +1,8 @@
 // ¿Puede ir tu vehículo por esta pista? (js/fit.js): firme, tipo de pista, ancho, límites, sin dato, trozos y lo que viene.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {wayFit, trackFit, fitAhead, fitClass, fitTags, FIT_KEYS} from '../js/fit.js';
+import {wayFit, trackFit, groupFit, partLines, fitAhead, fitClass, fitTags, FIT_KEYS} from '../js/fit.js';
+import {prepare} from '../js/follow.js';
 import {typePreset} from '../js/vehicles.js';
 
 const V = (type, extra = {}) => ({...typePreset(type), ...extra});
@@ -76,4 +77,31 @@ test('solo se guardan las etiquetas que cuentan, en texto corto', () => {
   assert.deepEqual(g, {highway: 'track', smoothness: 'bad', width: '3'});
   assert.ok(Object.keys(fitTags({maxheight: 'x'.repeat(99)})).every(k => FIT_KEYS.includes(k)));
   assert.equal(fitTags({maxheight: 'x'.repeat(99)}).maxheight.length, 40);
+});
+
+test('valores raros de firme o tipo no cuentan como dato; una senda abierta a motos vale en moto', () => {
+  assert.equal(lvl({highway: 'track', smoothness: 'robust_wheels'}, car), -1);
+  assert.equal(lvl({highway: 'track', tracktype: 'grade3;grade4'}, car), -1);
+  assert.equal(lvl({highway: 'path', motorcycle: 'yes'}, moto), 0);
+  assert.equal(lvl({highway: 'path', motorcycle: 'yes'}, car), 2, 'un coche no');
+});
+
+test('convoy: en cada trozo manda el peor de los vehículos', () => {
+  const g = groupFit({highway: 'track', smoothness: 'very_bad'}, [truck4, car]);
+  assert.equal(g.lvl, 2);
+  assert.deepEqual(groupFit({highway: 'track', smoothness: 'very_bad'}, [truck4]), {lvl: 0, why: []});
+  assert.equal(groupFit({highway: 'track'}, [foot, car]).lvl, -1, 'a uno le falta el dato');
+  assert.deepEqual(trackFit([[0, 1, {highway: 'track', smoothness: 'very_bad'}]], [truck4, car], 1).km.no, 1);
+  assert.deepEqual(trackFit([[0, 1, {highway: 'track', smoothness: 'very_bad'}]], truck4, 1).km.ok, 1, 'un vehículo solo, sin lista');
+});
+
+test('líneas de un trozo en el mapa: empiezan y acaban en sus km aunque no haya punto, y se parten en los huecos', () => {
+  const T = prepare({name: 'x', fine: true, lines: [[[-4, 40], [-3.9, 40]], [[-3.5, 40], [-3.4, 40]]], pts: []});
+  const one = partLines(T, 2, 5);
+  assert.equal(one.length, 1);
+  assert.equal(one[0].length, 2, 'sin puntos dentro: los dos extremos');
+  assert.ok(Math.abs(one[0][0][0] - (-4 + 2 / 85.39)) < 5e-4 && Math.abs(one[0][1][0] - (-4 + 5 / 85.39)) < 5e-4);
+  const two = partLines(T, 5, 12);
+  assert.equal(two.length, 2, 'cruza el hueco: dos líneas, sin raya por el medio');
+  assert.ok(two[0].at(-1)[0] <= -3.9 + 1e-9 && two[1][0][0] >= -3.5 - 1e-9);
 });

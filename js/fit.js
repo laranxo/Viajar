@@ -7,12 +7,13 @@
 import {LIMIT_KEYS, wayIssues} from './limits.js';
 import {osmMeters} from './sites.js';
 import {hasEngine, isAwd, isFoot} from './vehicles.js';
+import {pointAt} from './rbedit.js';
 
 /** De dónde salen las escalas (cada dato con su fuente). */
 export const FIT_SRC = [{name: 'OpenStreetMap, Key:smoothness', url: 'https://wiki.openstreetmap.org/wiki/Key:smoothness'}, // i18n: no
   {name: 'OpenStreetMap, Key:tracktype', url: 'https://wiki.openstreetmap.org/wiki/Key:tracktype'}]; // i18n: no
 /** Etiquetas de OSM de un camino que cuentan para la aptitud: se guardan solo estas, para que la pista pese poco. */
-export const FIT_KEYS = [...LIMIT_KEYS, 'highway', 'tracktype', 'smoothness', 'surface', 'width', 'est_width']; // i18n: no
+export const FIT_KEYS = [...LIMIT_KEYS, 'highway', 'tracktype', 'smoothness', 'surface', 'width', 'est_width', 'motorcycle']; // i18n: no
 /** Las etiquetas de un camino que cuentan (texto corto), sin las demás. */
 export const fitTags = (tags = {}) => Object.fromEntries(FIT_KEYS.filter(k => tags[k] != null).map(k => [k, String(tags[k]).slice(0, 40)]));
 
@@ -54,31 +55,62 @@ export function wayFit(tags = {}, V) {
   scale('smooth', SMOOTH, tags.smoothness, M.sm);
   scale('track', TRACK, tags.tracktype, M.tt);
   const motor = hasEngine(V);
-  if (motor && PATHS.test(hw) && !['yes', 'designated', 'permissive'].includes(tags.motor_vehicle)) why.push({kind: 'path', lvl: 2});
+  const open = v => ['yes', 'designated', 'permissive'].includes(v); // i18n: no (valores de OSM)
+  if (motor && PATHS.test(hw) && !open(tags.motor_vehicle) && !(c === 'moto' && open(tags.motorcycle))) why.push({kind: 'path', lvl: 2});
   if (c === 'bike' && hw === 'steps') why.push({kind: 'path', lvl: 2});
   const w = Math.min(...['width', 'est_width'].map(k => osmMeters(tags[k])).filter(x => x != null)), mine = +V.width || 0;
   if (motor && Number.isFinite(w) && mine > 0 && !tags.maxwidth && w < mine + WIDTH_MARGIN) why.push({kind: 'width', limit: w, mine, lvl: w < mine ? 2 : 1});
   why.push(...wayIssues(tags, V));
-  const known = tags.smoothness || tags.tracktype || PAVED.test(tags.surface || '');
+  const known = SMOOTH.includes(tags.smoothness) || TRACK.includes(tags.tracktype) || PAVED.test(tags.surface || ''); // un valor raro no cuenta
   if (!why.length && hw === 'track' && !known && c !== 'foot') return {lvl: -1, why: [{kind: 'nodata', lvl: -1}]};
   return {lvl: Math.max(0, ...why.map(x => x.lvl)), why};
 }
 
 /**
- * Aptitud de toda una pista: ways = [[desde, hasta, etiquetas], …] (km de la pista, de rbosm) y total (km). Devuelve
- * {parts: [{from, to, lvl, why}] tramos seguidos con lo mismo, km: {ok, doubt, no, nodata, none}}; none son los km sin
- * camino del mapa junto a la pista (una pista que el mapa no tiene).
+ * Lo peor de varios vehículos (un convoy: Vs) en un camino: {lvl, why}. Un no apto o dudoso de cualquiera manda; si no
+ * hay ninguno y a alguno le falta el dato, sin dato.
  */
-export function trackFit(ways, V, total) {
-  const parts = [], km = {ok: 0, doubt: 0, no: 0, nodata: 0, none: 0}, KEY = {0: 'ok', 1: 'doubt', 2: 'no', '-1': 'nodata'};
+export function groupFit(tags, Vs) {
+  const all = Vs.map(V => wayFit(tags, V)), why = [];
+  for (const f of all) for (const x of f.why) if (!why.some(y => JSON.stringify(y) === JSON.stringify(x))) why.push(x);
+  const lvl = Math.max(...all.map(f => f.lvl));
+  return lvl > 0 ? {lvl, why: why.filter(x => x.lvl > 0)} : all.some(f => f.lvl < 0) ? {lvl: -1, why: [{kind: 'nodata', lvl: -1}]} : {lvl: 0, why: []};
+}
+
+/**
+ * Aptitud de toda una pista: ways = [[desde, hasta, etiquetas], …] (km de la pista, de rbosm), Vs = el vehículo o los
+ * del convoy (manda el peor en cada trozo) y total (km). Devuelve {parts: [{from, to, lvl, why}] tramos seguidos con lo
+ * mismo, km: {ok, doubt, no, nodata, none}}; none son los km sin camino del mapa junto a la pista.
+ */
+export function trackFit(ways, Vs, total) {
+  const list = [Vs].flat(), parts = [], km = {ok: 0, doubt: 0, no: 0, nodata: 0, none: 0}, KEY = {0: 'ok', 1: 'doubt', 2: 'no', '-1': 'nodata'};
   for (const [from, to, tags] of ways || []) {
-    const f = wayFit(tags, V), sig = JSON.stringify(f.why), last = parts.at(-1);
+    const f = groupFit(tags, list), sig = JSON.stringify(f.why), last = parts.at(-1);
     km[KEY[f.lvl]] += to - from;
     if (last && last.sig === sig && from - last.to < 0.05) last.to = to;
     else parts.push({from, to, lvl: f.lvl, why: f.why, sig});
   }
   km.none = Math.max(0, total - km.ok - km.doubt - km.no - km.nodata);
   return {parts: parts.map(({sig: _s, ...p}) => p), km};
+}
+
+/**
+ * Líneas [[lon, lat], …] de la pista preparada T (follow.prepare) entre los km from y to: empiezan y acaban justo ahí
+ * (aunque no haya punto) y se parten donde la pista tiene un hueco (dos líneas). Búsqueda binaria: va bien con pistas largas.
+ */
+export function partLines(T, from, to) {
+  const c = T.cum, out = [];
+  let lo = 0, hi = c.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (c[m] <= from) lo = m + 1; else hi = m; }
+  const at = km => { const p = pointAt(T, km); return [p.lon, p.lat]; };
+  let cur = [at(from)];
+  for (let k = lo; k < c.length && c[k] < to; k++) {
+    if (T.dir[k] == null) { if (cur.length > 1) out.push(cur); cur = []; } // hueco: otra línea
+    cur.push([T.line[k].lon, T.line[k].lat]);
+  }
+  cur.push(at(to));
+  if (cur.length > 1) out.push(cur);
+  return out;
 }
 
 /** El siguiente trozo dudoso o no apto por delante de along (km), o en el que estás, a menos de within km; null si no hay. */

@@ -7,9 +7,9 @@ import {html} from './html.js';
 import {S} from './model.js';
 import {on} from './events.js';
 import {esc, fmt, fmtDec, fdate, toast} from './util.js';
-import {trackFit, fitAhead, FIT_SRC} from './fit.js';
+import {trackFit, fitAhead, partLines, FIT_SRC} from './fit.js';
 import {prepare} from './follow.js';
-import {envelope} from './convoy.js';
+import {convoyOthers} from './convoy.js';
 import {vtype} from './vehicles.js';
 import {osmOf, loadOsm, osmLoading} from './roadbookui.js';
 import {issueText} from './limitsui.js';
@@ -17,13 +17,13 @@ import {link} from './components.js';
 
 /** Aptitud guardada por pista (se rehace si cambian los caminos o el vehículo). */
 const memo = new WeakMap();
-/** Aptitud de la pista ly para tu vehículo (con convoy, las medidas del más grande): {parts, km} o null sin caminos descargados. */
+/** Aptitud de la pista ly para tu vehículo (con convoy, lo peor de todos en cada trozo): {parts, km} o null sin caminos descargados. */
 export function fitOf(ly) {
   const o = osmOf(ly);
   if (!o?.ways) return null;
-  const V = envelope(S.vehicle), sig = JSON.stringify(V), m = memo.get(o);
+  const Vs = [S.vehicle, ...convoyOthers()], sig = JSON.stringify(Vs), m = memo.get(o);
   if (m?.sig === sig) return m.F;
-  const F = trackFit(o.ways, V, prepare(ly).total);
+  const F = trackFit(o.ways, Vs, prepare(ly).total);
   memo.set(o, {sig, F});
   return F;
 }
@@ -62,16 +62,17 @@ export function fitDraw(L, group, ly, toLatLng) {
   const T = prepare(ly);
   for (const p of F.parts) {
     if (p.lvl === 0) continue;
-    const pts = T.line.filter((_, k) => T.cum[k] >= p.from - 1e-6 && T.cum[k] <= p.to + 1e-6).map(q => [q.lon, q.lat]);
-    if (pts.length < 2) continue;
-    group.addLayer(L.polyline(toLatLng(pts), {color: FIT_COLOR[p.lvl], weight: 6, opacity: .9, dashArray: p.lvl < 0 ? '4 6' : null})
-      .bindTooltip(esc(`${t('fit.km', {a: fmt(p.from, 1), b: fmt(p.to, 1)})}: ${whyText(p.why)}`)));
+    const tip = `${t('fit.km', {a: fmt(p.from, 1), b: fmt(p.to, 1)})}: ${whyText(p.why)}`;
+    for (const pts of partLines(T, p.from, p.to)) {
+      group.addLayer(L.polyline(toLatLng(pts), {color: FIT_COLOR[p.lvl], weight: 6, opacity: .9, dashArray: p.lvl < 0 ? '4 6' : null}).bindTooltip(esc(tip)));
+    }
   }
 }
 
-/** En Navegar, por la pista que sigues: el siguiente trozo dudoso o no apto por delante (o en el que estás), en una línea. */
-export function fitNext(ly, along) {
-  const F = fitOf(ly), p = F && fitAhead(F.parts.filter(x => x.lvl > 0), along);
+/** En Navegar, por la pista que sigues (st: dónde estás en ella): el siguiente trozo dudoso o no apto por delante (o en el que estás), en una línea. */
+export function fitNext(ly, st) {
+  if (st.wrong) return ''; // al revés, lo que tiene más km queda detrás
+  const along = st.along, F = fitOf(ly), p = F && fitAhead(F.parts.filter(x => x.lvl > 0), along);
   if (!p) return '';
   const where = p.from <= along ? t('fit.here') : t('fit.in', {km: fmt(p.from - along, p.from - along < 10 ? 1 : 0)});
   return html`<div class="warn${p.lvl > 1 ? ' bad' : ''}">${ICON[p.lvl]} ${p.lvl > 1 ? t('fit.next.no', {where}) : t('fit.next.doubt', {where})}: ${whyText(p.why)}</div>`;

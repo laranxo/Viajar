@@ -139,15 +139,18 @@ function alongWays(T, ways, nodes, rk) {
   }
   // el camino por el que va la pista: el de antes si sigue cerca; si no, el más cerca que vaya en su dirección (no uno
   // que la cruza por encima o por debajo: un puente sobre ella no es un puente por el que pasa)
+  // las aceras y carriles bici junto a una carretera no cuentan si la carretera está a mano (para la aptitud, js/fit.js)
   const wayAt = (p, dir, prev) => {
-    let best = null;
+    let road = null, any = null, again = false;
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const s of grid.get(`${Math.floor(p.lat / cell) + i}:${Math.floor(p.lon / cell) + j}`) || []) {
       const {d} = segDist(p, s.a, s.b); if (d > rk) continue;
-      if (s.w === prev) return s.w;
+      if (s.w === prev) { again = true; continue; }
       const a = Math.abs(turn(bearing(s.a, s.b), dir)); if (a > 35 && a < 145) continue;
-      if (!best || d < best.d) best = {d, w: s.w};
+      if (!any || d < any.d) any = {d, w: s.w};
+      if (!footOnly(s.w.tags) && !ignored(s.w.tags) && (!road || d < road.d)) road = {d, w: s.w};
     }
-    return best?.w || null;
+    if (again && (!road || !footOnly(prev.tags) && !ignored(prev.tags))) return prev;
+    return road?.w || any?.w || null;
   };
   const out = [], cover = [], runs = [];
   let prev = null, surf = null, surfFrom = 0, cand = null, run = null;

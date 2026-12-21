@@ -444,7 +444,7 @@ function trackBody(F) {
     big(n ? (n.kind === 'fuel' ? '⛽ ' : '📍 ') + (n.name || t('u.unnamed')) : t('fol.next'), n ? fmt(n.km, n.km < 10 ? 1 : 0) + ' km' : '—', st ? '' : t('drv.gps.wait')))}
     ${st?.out ? html`<div class="warn bad">⚠ ${t('fol.out', {m: fmt(st.off * 1000)})}${offAsk(F)}</div>` : ''}
     ${st?.wrong ? html`<div class="warn bad">↩ ${t('fol.wrong')}</div>` : ''}
-    ${st && !st.out ? fitNext(followed(), st.along) : ''}
+    ${st && !st.out ? fitNext(followed(), st) : ''}
     ${st?.end ? html`<div class="warn">🏁 ${t('fol.end')}</div>` : ''}
     ${T.coarse ? html`<p class="small muted">${t('fol.coarse')}</p>` : ''}`;
 }
