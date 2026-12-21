@@ -37,7 +37,7 @@ export function issueText(x) {
 }
 /** Todas las restricciones de una vía en una línea. */
 export const issuesText = x => x.issues.map(issueText).join(' · ');
-const osm = id => `https://www.openstreetmap.org/way/${id}`;
+const osm = x => `https://www.openstreetmap.org/${x.node ? 'node' : 'way'}/${x.id}`;
 const btnText = (L, k = 'lim') => limitsProgress.now ? t('lim.checking', {i: limitsProgress.now.i, n: limitsProgress.now.total}) : L ? t(`${k}.again`) : t(`${k}.check`);
 limitsProgress.listeners.add(() => {
   const b = document.querySelector('[data-act=limitsGet]'), engine = hasEngine(S.vehicle);
@@ -77,7 +77,7 @@ export function limitsView(R) {
   <p class="small muted">${t('lim.yours', {h: fmtDec(+V.height || 0), w: fmtDec(+V.width || 0), l: fmtDec(+V.length || 0), tn: fmtDec(((+V.mma || +V.weight) || 0) / 1000)})}</p>
   ${checkHead(L, done, legs.length)}
   ${L && done === legs.length && !list.length ? html`<div class="warn info small">🟢 ${t('lim.none')}</div>` : ''}
-  ${list.length ? html`<ul class="dense small">${list.map(x => html`<li class="${x.issues.some(i => i.lvl > 1) ? 'bad' : ''}">${x.issues.map(issueText).join(' · ')} — ${x.name ? html`<b>${x.name}</b>, ` : ''}${t('lim.where', {from: R.legs[x.i].A.name, to: R.legs[x.i].B.name, km: fmt(x.km)})} · ${link(osm(x.id), 'OSM')}</li>`)}</ul>
+  ${list.length ? html`<ul class="dense small">${list.map(x => html`<li class="${x.issues.some(i => i.lvl > 1) ? 'bad' : ''}">${x.issues.map(issueText).join(' · ')} — ${x.name ? html`<b>${x.name}</b>, ` : ''}${t('lim.where', {from: R.legs[x.i].A.name, to: R.legs[x.i].B.name, km: fmt(x.km)})} · ${link(osm(x), 'OSM')}</li>`)}</ul>
   <p class="small muted">${t('lim.note')}</p>` : ''}`;
 }
 

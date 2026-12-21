@@ -139,3 +139,12 @@ test('por qué camino va: la carretera y no la acera de al lado', () => {
   const W = osmFeatures(t, parseOsm([{elements: els}])).ways;
   assert.ok(W.length && W.every(([, , g]) => g.highway === 'tertiary'), JSON.stringify(W));
 });
+
+test('un vado en un camino cuenta aunque la pista empiece en él, con su profundidad', () => {
+  const N = (id, lon) => ({type: 'node', id, lat: 40, lon});
+  const els = [N(1, -4), N(2, -3.99), N(3, -3.9), {type: 'way', id: 10, nodes: [1, 2], tags: {highway: 'track', ford: 'yes', depth: '1'}},
+    {type: 'way', id: 11, nodes: [2, 3], tags: {highway: 'track'}}];
+  const t = prepare({name: 'x', fine: true, lines: [[[-4, 40], [-3.9, 40]]], pts: []});
+  const fords = osmFeatures(t, parseOsm([{elements: els}])).items.filter(x => x.kind === 'ford');
+  assert.deepEqual(fords.map(x => [x.km, x.depth]), [[0, 1]]);
+});

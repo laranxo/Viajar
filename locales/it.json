@@ -2631,7 +2631,7 @@
   "lim.ford": "guado di {limit} m: più profondo della tua altezza di guado ({mine} m)",
   "lim.ford.tight": "guado di {limit} m: al limite per la tua altezza di guado ({mine} m)",
   "lim.ford.depth": "guado di {limit} m: controlla prima di attraversare",
-  "lim.ford.soft": "guado senza profondità sulla mappa: controlla prima di attraversare",
+  "lim.ford.soft": "guado senza profondità nota: controlla prima di attraversare",
   "site.resume": "Continua a scaricare",
   "site.update": "Aggiorna luoghi",
   "site.download": "Scarica i luoghi del percorso",

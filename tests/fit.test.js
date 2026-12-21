@@ -117,3 +117,10 @@ test('vados de la pista: cada uno contra tu vadeo (con convoy, el peor); no tiñ
   assert.equal(F.fords.length, 3);
   assert.deepEqual(trackFit([], [V], 1).fords, [], 'sin items, sin vados');
 });
+
+test('vados con convoy: las bicis y los de a pie no cuentan si hay alguno con motor; solos, «mira antes»', async () => {
+  const {fordsFit} = await import('../js/fit.js');
+  const items = [{km: 1, kind: 'ford', depth: 0.2}];
+  assert.equal(fordsFit(items, [{type: 'todoterreno', ford: 0.7}, {type: 'bici'}])[0].lvl, 0);
+  assert.equal(fordsFit(items, [{type: 'bici'}])[0].lvl, 1);
+});

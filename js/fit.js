@@ -96,8 +96,12 @@ export function trackFit(ways, Vs, total, items = []) {
   return {parts: parts.map(({sig: _s, ...p}) => p), km, fords: fordsFit(items, list)};
 }
 
-/** Los vados de la pista (items de rbosm) para tu vehículo o el convoy: con cada uno, lo peor de todos (limits.fordIssue). */
+/**
+ * Los vados de la pista (items de rbosm) para tu vehículo o el convoy: con cada uno, lo peor de todos (limits.fordIssue).
+ * En un convoy con motor, las bicis y los de a pie no cuentan (no tienen altura de vadeo), como en convoy.envelope.
+ */
 export function fordsFit(items, Vs) {
+  if (Vs.some(hasEngine)) Vs = Vs.filter(hasEngine);
   return (items || []).filter(x => x.kind === 'ford').map(x => {
     const worst = Vs.map(V => fordIssue(x.depth, V)).filter(Boolean).sort((a, b) => b.lvl - a.lvl)[0];
     return {from: x.km, to: x.km, depth: x.depth ?? null, lvl: worst?.lvl || 0, why: worst ? [worst] : []};

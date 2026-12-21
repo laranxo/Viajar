@@ -2631,7 +2631,7 @@
   "lim.ford": "vado de {limit} m: más hondo que tu altura de vadeo ({mine} m)",
   "lim.ford.tight": "vado de {limit} m: justo para tu altura de vadeo ({mine} m)",
   "lim.ford.depth": "vado de {limit} m: mira antes de cruzar",
-  "lim.ford.soft": "vado sin profundidad en el mapa: mira antes de cruzar",
+  "lim.ford.soft": "vado sin profundidad conocida: mira antes de cruzar",
   "site.resume": "Seguir descargando",
   "site.update": "Actualizar sitios",
   "site.download": "Descargar sitios de la ruta",

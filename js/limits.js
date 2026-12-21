@@ -13,7 +13,7 @@ export const LIMIT_KEYS = ['maxheight', 'maxheight:physical', 'maxwidth', 'maxwi
   'maxweight', 'maxweightrating', 'maxweight:hgv', 'maxaxleload', 'hgv', 'motor_vehicle', 'vehicle', 'access', '4wd_only',
   'ford', 'depth']; // i18n: no
 /** Formato de lo guardado: si sube, se descarga otra vez. */
-export const LIMITS_FORMAT = 3; // 2: con peso para camiones, por eje y access (B-10); 3: vados
+export const LIMITS_FORMAT = 2; // 2: con peso para camiones, por eje y access (B-10); los vados no lo suben: lo guardado sigue valiendo
 /** Nodos por consulta: una consulta por tramo, partida si el tramo es muy largo. */
 export const NODES_PER_QUERY = 6000;
 export const LIMITS_SOURCE = {source: 'OpenStreetMap (ODbL) · OSRM', url: 'https://www.openstreetmap.org/copyright'}; // i18n: no
@@ -36,7 +36,8 @@ export function routeVias(route, a, b) {
 }
 
 /** Consulta de Overpass: las vías con alguna de esas etiquetas que pasan por los nodos (con sus nodos y coordenadas). */
-export const limitsQuery = ids => `[out:json][timeout:120];node(id:${ids.join(',')});way(bn)[~"^(${LIMIT_KEYS.join('|')})$"~"."];out body geom;`; // i18n: no (consulta)
+// y los nodos de la ruta que son un vado (en OSM, casi todos los vados están en el nodo donde el camino cruza el agua)
+export const limitsQuery = ids => `[out:json][timeout:120];node(id:${ids.join(',')})->.r;way(bn.r)[~"^(${LIMIT_KEYS.join('|')})$"~"."];out body geom;node.r[ford];out body;`; // i18n: no (consulta)
 
 /** Peso de una etiqueta (maxweight) en kg: «7.5», «7,5 t», «12000 kg», «10 st» (toneladas cortas), «20000 lbs». */
 export function osmKg(v) {
@@ -48,11 +49,16 @@ export function osmKg(v) {
 
 /**
  * Respuesta de Overpass + nodos del tramo en orden → vías de la ruta con restricción, en el orden de la ruta:
- * [{id, tags (solo las de LIMIT_KEYS y el nombre), at (fracción del tramo, 0-1), lat, lon}].
+ * [{id, tags (solo las de LIMIT_KEYS y el nombre), at (fracción del tramo, 0-1), lat, lon}], y los vados en un nodo
+ * de la ruta con node: true.
  */
 export function parseLimits(json, routeIds) {
   const pos = new Map(routeIds.map((id, i) => [id, i])), n = Math.max(1, routeIds.length - 1);
   return (json?.elements || []).flatMap(w => {
+    if (w.type === 'node' && isFord(w.tags) && pos.has(w.id)) { // un vado en un nodo de la ruta
+      const tags = Object.fromEntries(['ford', 'depth', 'name'].filter(k => w.tags[k] != null).map(k => [k, w.tags[k]]));
+      return [{id: w.id, node: true, tags, at: +(pos.get(w.id) / n).toFixed(4), lat: +(+w.lat).toFixed(5), lon: +(+w.lon).toFixed(5)}];
+    }
     if (w.type !== 'way' || !w.nodes) return [];
     // dos nodos seguidos de la vía también seguidos en la ruta (en un sentido u otro): la ruta va por ella
     // (se queda el primero en el sentido de la ruta: por donde entra en la vía)
@@ -137,11 +143,11 @@ export function wayIssues(tags, V) {
 /**
  * Restricciones de la ruta para el vehículo: por cada vía guardada que no vale, una línea con el tramo y los km
  * desde el inicio del tramo. legs: R.legs de compute(); saved: S.live.limits.legs ({legKey: [vías]}).
- * Devuelve [{i (tramo), km, lat, lon, id, name, issues}] en el orden de la ruta.
+ * Devuelve [{i (tramo), km, lat, lon, id, node? (un nodo de OSM: un vado), name, issues}] en el orden de la ruta.
  */
 export function routeLimits(legs, saved, V, keyOf) {
   return legs.flatMap((r, i) => (saved?.[keyOf(r.l)] || []).flatMap(w => {
     const issues = wayIssues(w.tags, V);
-    return issues.length ? [{i, km: Math.round(w.at * (r.km || 0)), lat: w.lat, lon: w.lon, id: w.id, name: w.tags.name || w.tags.ref || '', issues}] : [];
+    return issues.length ? [{i, km: Math.round(w.at * (r.km || 0)), lat: w.lat, lon: w.lon, id: w.id, ...w.node ? {node: true} : {}, name: w.tags.name || w.tags.ref || '', issues}] : [];
   }));
 }

@@ -85,10 +85,12 @@ export function fitDraw(L, group, ly, toLatLng) {
 export function fitNext(ly, st) {
   if (st.wrong) return ''; // al revés, lo que tiene más km queda detrás
   const along = st.along, F = fitOf(ly);
-  const p = F && fitAhead([...F.parts, ...F.fords].filter(x => x.lvl > 0).sort((a, b) => a.from - b.from), along);
-  if (!p) return '';
-  const where = p.from <= along ? t('fit.here') : t('fit.in', {km: fmt(p.from - along, p.from - along < 10 ? 1 : 0)});
-  return html`<div class="warn${p.lvl > 1 ? ' bad' : ''}">${ICON[p.lvl]} ${p.lvl > 1 ? t('fit.next.no', {where}) : t('fit.next.doubt', {where})}: ${whyText(p.why)}</div>`;
+  if (!F) return '';
+  // el trozo y, aparte, el vado: uno dentro de un trozo dudoso largo no queda tapado por él
+  return [F.parts, F.fords].map(list => fitAhead(list.filter(x => x.lvl > 0), along)).filter(Boolean).map(p => {
+    const where = p.from <= along ? t('fit.here') : t('fit.in', {km: fmt(p.from - along, p.from - along < 10 ? 1 : 0)});
+    return html`<div class="warn${p.lvl > 1 ? ' bad' : ''}">${ICON[p.lvl]} ${p.lvl > 1 ? t('fit.next.no', {where}) : t('fit.next.doubt', {where})}: ${whyText(p.why)}</div>`;
+  });
 }
 
 on('click', 'fitGet', async el => {

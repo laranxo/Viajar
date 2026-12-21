@@ -1096,7 +1096,7 @@ export default async () => {
       assert.match(await page.textContent('.tracks .trk:last-child .fitl summary'), /🌊 vados: 2/);
       await page.click('.tracks .trk:last-child .fitl summary');
       assert.match(await fitl(), /🔴 km 4,3: 🌊 vado de 0,8 m: más hondo que tu altura de vadeo \(0,6 m\)/);
-      assert.match(await fitl(), /🟡 km 1[12],[0-9]: 🌊 vado sin profundidad en el mapa: mira antes de cruzar/);
+      assert.match(await fitl(), /🟡 km 1[12],[0-9]: 🌊 vado sin profundidad conocida: mira antes de cruzar/);
       assert.match(await fitl(), /cambia con la lluvia.*Key:ford/s);
       // en el mapa (lienzo de Leaflet): cada vado que hay que mirar, un círculo de su color con lo que pasa
       const drawn = await page.evaluate(async () => { const {S} = await import('./js/model.js'), {fitDraw} = await import('./js/fitui.js'), out = [];

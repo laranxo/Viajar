@@ -2631,7 +2631,7 @@
   "lim.ford": "gué de {limit} m : plus profond que ta hauteur de passage à gué ({mine} m)",
   "lim.ford.tight": "gué de {limit} m : juste pour ta hauteur de passage à gué ({mine} m)",
   "lim.ford.depth": "gué de {limit} m : vérifie avant de traverser",
-  "lim.ford.soft": "gué sans profondeur sur la carte : vérifie avant de traverser",
+  "lim.ford.soft": "gué sans profondeur connue : vérifie avant de traverser",
   "site.resume": "Continuer le téléchargement",
   "site.update": "Mettre à jour les lieux",
   "site.download": "Télécharger les lieux de l’itinéraire",

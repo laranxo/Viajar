@@ -8,8 +8,8 @@ const COCHE = {type: 'coche', height: 1.5, width: 1.8, length: 4.5, mma: 1900};
 
 test('consulta: los nodos de la ruta y las vías con restricción que pasan por ellos, con sus nodos y coordenadas', () => {
   const q = limitsQuery([11, 12, 13]);
-  assert.match(q, /node\(id:11,12,13\);way\(bn\)\[~"\^\(maxheight\|/);
-  assert.match(q, /4wd_only\|ford\|depth\)\$"~"\."\];out body geom;$/);
+  assert.match(q, /node\(id:11,12,13\)->\.r;way\(bn\.r\)\[~"\^\(maxheight\|/);
+  assert.match(q, /4wd_only\|ford\|depth\)\$"~"\."\];out body geom;node\.r\[ford\];out body;$/);
   assert.ok(LIMIT_KEYS.includes('hgv') && LIMIT_KEYS.includes('maxweight'));
 });
 
@@ -115,4 +115,12 @@ test('vados: la profundidad del mapa contra tu altura de vadeo; sin una de las d
   assert.ok(restrictive({ford: 'yes'}) && !restrictive({ford: 'no'}) && !restrictive({depth: '2'}));
   assert.deepEqual(wayIssues({ford: 'yes', depth: "3'"}, V), [{kind: 'ford', limit: 0.91, mine: 0.6, lvl: 2}]);
   assert.deepEqual(wayIssues({ford: 'no', depth: '3'}, V), []);
+});
+
+test('vados en un nodo de la ruta (los más corrientes): se guardan con su sitio y enlazan al nodo', () => {
+  const json = {elements: [{type: 'node', id: 12, lat: 40.123456, lon: -3.5, tags: {ford: 'yes', depth: '0.9', name: 'Río'}},
+    {type: 'node', id: 13, lat: 40, lon: -3, tags: {ford: 'no'}}, {type: 'node', id: 99, lat: 40, lon: -3, tags: {ford: 'yes'}}]};
+  assert.deepEqual(parseLimits(json, [11, 12, 13]), [{id: 12, node: true, tags: {ford: 'yes', depth: '0.9', name: 'Río'}, at: 0.5, lat: 40.12346, lon: -3.5}]);
+  const L = routeLimits([{l: 'a', km: 10}], {a: parseLimits(json, [11, 12, 13])}, {type: 'coche', ford: 0.5}, l => l);
+  assert.deepEqual(L, [{i: 0, km: 5, lat: 40.12346, lon: -3.5, id: 12, node: true, name: 'Río', issues: [{kind: 'ford', limit: 0.9, mine: 0.5, lvl: 2}]}]);
 });

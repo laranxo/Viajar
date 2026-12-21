@@ -2631,7 +2631,7 @@
   "lim.ford": "Furt {limit} m: tiefer als deine Wattiefe ({mine} m)",
   "lim.ford.tight": "Furt {limit} m: knapp für deine Wattiefe ({mine} m)",
   "lim.ford.depth": "Furt {limit} m: vor dem Durchfahren prüfen",
-  "lim.ford.soft": "Furt ohne Tiefe auf der Karte: vor dem Durchfahren prüfen",
+  "lim.ford.soft": "Furt ohne bekannte Tiefe: vor dem Durchfahren prüfen",
   "site.resume": "Weiter herunterladen",
   "site.update": "Orte aktualisieren",
   "site.download": "Orte der Route herunterladen",

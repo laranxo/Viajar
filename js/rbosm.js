@@ -168,8 +168,9 @@ function alongWays(T, ways, nodes, rk) {
     if (w && km > 0.05) {
       if (flag('bridge')) out.push({km, kind: 'bridge', icon: '🌉'});
       if (flag('tunnel')) out.push({km, kind: 'tunnel', icon: '⚠'});
-      if (flag('ford')) { const depth = fordDepth(g); out.push({km, kind: 'ford', icon: '🌊', ...depth != null ? {depth} : {}}); }
     }
+    // un vado cuenta también si la pista empieza en él (para la aptitud, js/fit.js: los vados van por estos puntos)
+    if (w && flag('ford')) { const depth = fordDepth(g); out.push({km, kind: 'ford', icon: '🌊', ...depth != null ? {depth} : {}}); }
     if (w) prev = w;
     const s = w ? surfaceOf(g) : null;
     if (s == null) continue;

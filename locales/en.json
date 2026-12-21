@@ -2631,7 +2631,7 @@
   "lim.ford": "{limit} m ford: deeper than your wading depth ({mine} m)",
   "lim.ford.tight": "{limit} m ford: tight for your wading depth ({mine} m)",
   "lim.ford.depth": "{limit} m ford: check before crossing",
-  "lim.ford.soft": "ford with no depth on the map: check before crossing",
+  "lim.ford.soft": "ford with no known depth: check before crossing",
   "site.resume": "Continue downloading",
   "site.update": "Update places",
   "site.download": "Download places on the route",
