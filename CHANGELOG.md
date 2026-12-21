@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.314.0 · 2026-12-21
-- 🌊 Vados: en Vehículo › Medidas y peso puedes poner la altura de vadeo de tu vehículo (la del manual). Cada vado de una pista y de la ruta se compara con la profundidad que dice OpenStreetMap: más hondo, rojo; casi a tu límite o sin profundidad conocida, ámbar «mira antes». Salen en la lista de la pista, como un círculo en el mapa y, en Navegar, el siguiente por delante. Con convoy manda el que menos vadea. (PR 998)
+- 🌊 Vados: en Vehículo › Medidas y peso puedes poner la altura de vadeo de tu vehículo (la del manual). Cada vado de una pista y de la ruta se compara con la profundidad que dice OpenStreetMap: más hondo, rojo; casi a tu límite o sin profundidad conocida, ámbar «mira antes». Salen en la lista de la pista, como un círculo en el mapa y, en Navegar, el siguiente por delante. Con convoy manda el que menos vadea. (PR 244)
 
 ## 2.313.0 · 2026-12-21
 - ↪ El dibujo del cruce dice lo mismo que el texto: las viñetas propuestas en un giro van en la esquina, no 100 m antes o después (con el ruido del GPS el dibujo salía recto). El viaje de ejemplo se rehace solo con sus viñetas bien puestas. (PR 242)
