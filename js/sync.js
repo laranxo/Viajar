@@ -44,19 +44,31 @@ export function payload(st) {
 }
 /**
  * Una pista o capa de puntos tal como viaja: sin lo que es de este móvil (la grabación en marcha, su última lectura y
- * las fotos y notas de voz de los puntos marcados, que se quedan aquí). Lo recibido pasa también por aquí.
+ * las fotos y notas de voz de los puntos marcados, que se quedan aquí) ni lo «comprobado por mí» de la pista y de sus
+ * viñetas (lo comprobó quien lleva este móvil, no el compañero). Lo recibido pasa también por aquí.
  */
 const travelLayer = l => {
   if (!isObj(l)) return l;
-  const {recOn: _r, last: _l, ...x} = l;
+  const {recOn: _r, last: _l, checked: _c, ...x} = l;
   if (Array.isArray(x.pts)) x.pts = x.pts.map(p => { if (!isObj(p)) return p; const {photo: _p, audio: _a, ...y} = p; return y; });
+  if (isObj(x.rb) && Array.isArray(x.rb.rows)) x.rb = {...x.rb, rows: x.rb.rows.map(r => { if (!isObj(r)) return r; const {ok: _o, ...y} = r; return y; })};
   return x;
 };
-/** Tras juntar: a cada pista de aquí le vuelve lo suyo (grabación en marcha y fotos y voz de sus puntos, por su hora). */
+/** Lo «comprobado por mí» de la pista m de aquí, vuelto a la juntada l: el de la pista y el de cada viñeta (por su id). */
+function localChecks(m, l) {
+  const ok = new Map((m.rb?.rows || []).filter(r => r?.ok).map(r => [r.id, r.ok]));
+  const rb = ok.size && isObj(l.rb) && Array.isArray(l.rb.rows) ? {...l.rb, rows: l.rb.rows.map(r => ok.has(r?.id) ? {...r, ok: ok.get(r.id)} : r)} : l.rb;
+  return {...l, ...m.checked ? {checked: m.checked} : {}, ...rb !== l.rb ? {rb} : {}};
+}
+/**
+ * Tras juntar: a cada pista de aquí le vuelve lo suyo (grabación en marcha, fotos y voz de sus puntos, por su hora, y
+ * lo comprobado por mí).
+ */
 function localLayers(mine, merged) {
   const L = new Map((mine || []).filter(l => isObj(l) && l.id != null).map(l => [l.id, l]));
-  return merged.map(l => {
-    const m = isObj(l) && L.get(l.id); if (!m) return l;
+  return merged.map(l0 => {
+    const m = isObj(l0) && L.get(l0.id); if (!m) return l0;
+    const l = localChecks(m, l0);
     const media = new Map((m.pts || []).filter(p => p?.at && (p.photo || p.audio)).map(p => [p.at, p]));
     // cada foto a un solo punto (el primero con esa hora): uno repetido no comparte la de aquí y no la borra al quitarlo
     const pts = Array.isArray(l.pts) ? l.pts.map(p => { const q = media.get(p?.at); if (!q) return p; media.delete(p.at);

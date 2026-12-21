@@ -253,10 +253,12 @@ export const capText = c => c == null ? '' : `${String(c).padStart(3, '0')}°`; 
 /** Puntos GPX de las viñetas (wpt, tipo «roadbook»): número, icono y texto; en la descripción km, CAP, peligro y nota. */
 export const rbWaypoints = (rows, unnamed = '') => rows.map((r, i) => ({lat: r.lat, lon: r.lon, type: 'roadbook', // i18n: no (tipo GPX)
   name: `${i + 1} ${r.icon} ${r.text || unnamed}`.trim(),
-  desc: [`km ${r.km.toFixed(2)}`, r.cap != null ? `CAP ${capText(r.cap)}` : '', dangerMark(r.danger), r.note, r.ok ? `✔ ${r.ok}` : ''].filter(Boolean).join(' · ')})); // i18n: no (unidades)
+  desc: [`km ${r.km.toFixed(2)}`, r.cap != null ? `CAP ${capText(r.cap)}` : '', dangerMark(r.danger), r.note].filter(Boolean).join(' · ')})); // i18n: no (unidades)
 
 /** Archivo de roadbook (JSON): la pista (líneas y puntos) y sus viñetas, para pasarlo a otro móvil o a otra persona. */
-export const rbFile = (ly, app) => JSON.stringify({format: RB_FORMAT, v: 1, app, name: ly.name, lines: ly.lines, pts: ly.pts, rb: ly.rb});
+// sin «comprobada por mí»: es de quien la comprobó, no de quien recibe el archivo
+export const rbFile = (ly, app) => JSON.stringify({format: RB_FORMAT, v: 1, app, name: ly.name, lines: ly.lines, pts: ly.pts,
+  rb: ly.rb && {...ly.rb, rows: ly.rb.rows.map(({ok: _o, ...r}) => r)}});
 
 const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
 const coord = p => Array.isArray(p) && num(p[0], -180, 180) && num(p[1], -90, 90);
