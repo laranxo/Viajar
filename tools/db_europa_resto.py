@@ -69,10 +69,31 @@ SRC = {
  "adac_is": ("ADAC – Maut in Island", "https://www.adac.de/reise-freizeit/maut-vignette/island", "D"),
  "vs_is": ("Vansloth – Iceland by campervan (revisado 19-09-2026)", "https://www.vansloth.com/country-guides/iceland/", "E"),
  "smyril": ("Smyril Line – Ferry to Iceland (precios «desde», ida y vuelta)", "https://www.smyrilline.com/iceland/", "C"),
+ # Bloque 3: Polonia, Chequia, Eslovaquia, Hungría y los bálticos
+ "maec_pl": ("MAEC – Recomendaciones de viaje Polonia (vigentes a 17-12-2026, act. 10-11-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Polonia", "A"),
+ "maec_cz": ("MAEC – Recomendaciones de viaje República Checa (vigentes a 10-12-2026, act. 21-10-2025)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Republica-checa", "A"),
+ "maec_sk": ("MAEC – Recomendaciones de viaje Eslovaquia (vigentes a 17-12-2026, act. 30-01-2024)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Eslovaquia", "A"),
+ "maec_hu": ("MAEC – Recomendaciones de viaje Hungría (vigentes a 20-12-2026, act. 11-12-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Hungria", "A"),
+ "maec_lt": ("MAEC – Recomendaciones de viaje Lituania (vigentes a 14-12-2026, act. 15-12-2025)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Lituania", "A"),
+ "maec_lv": ("MAEC – Recomendaciones de viaje Letonia (vigentes a 20-12-2026, act. 14-09-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Letonia", "A"),
+ "maec_ee": ("MAEC – Recomendaciones de viaje Estonia (vigentes a 18-12-2026, act. 07-05-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Estonia", "A"),
+ "adac_pl": ("ADAC – Maut in Polen", "https://www.adac.de/reise-freizeit/maut-vignette/polen/", "D"),
+ "a2_tarifa": ("Autostrada Wielkopolska – Change of toll rates for A2 motorway in Nowy Tomyśl–Konin section (desde el 11-03-2026)", "https://www.autostrada-a2.pl/en/news/change-of-toll-rates-for-a2-motorway-in-nowy-tomysl-konin-section-2/", "A"),
+ "oto_pl": ("Otomoto – Opłaty za autostrady w wakacje 2026 (04-07-2026)", "https://www.otomoto.pl/news/oplaty-za-autostrady-w-wakacje-2026", "C"),
+ "adac_cz": ("ADAC – Vignette Tschechien (precios de 2026)", "https://www.adac.de/reise-freizeit/maut-vignette/tschechien/", "D"),
+ "adac_sk": ("ADAC – Vignette Slowakei (precios de 2026)", "https://www.adac.de/reise-freizeit/maut-vignette/slowakei/", "D"),
+ "nmf_hu": ("Nemzeti Mobilfizetési Zrt. – E-matrica díjak (2026)", "https://nemzetimobilfizetes.gov.hu/?p=3283", "A"),
+ "hv_u": ("Hungary-vignette.eu – Categoría U (remolques)", "https://www.hungary-vignette.eu/en/u-Hungarian-highway-vignette-fee-category", "C"),
+ "adac_hu": ("ADAC – Vignette Ungarn (precios de 2026)", "https://www.adac.de/reise-freizeit/maut-vignette/ungarn/", "D"),
+ "adac_lt": ("ADAC – Maut in Litauen", "https://www.adac.de/reise-freizeit/maut-vignette/litauen/", "D"),
+ "adac_lv": ("ADAC – Maut in Lettland", "https://www.adac.de/reise-freizeit/maut-vignette/lettland/", "D"),
+ "adac_ee": ("ADAC – Maut in Estland", "https://www.adac.de/reise-freizeit/maut-vignette/estland/", "D"),
+ "fh_hel_tll": ("Ferryhopper – Ferry Helsinki–Tallinn (horarios y precios de 2027)", "https://www.ferryhopper.com/en/ferry-routes/direct/helsinki-tallinn", "C"),
 }
 
 DE, BE, NL, LU, DK, IE = "DE", "BE", "NL", "LU", "DK", "IE"
 SE, FI, NO, IS = "SE", "FI", "NO", "IS"
+PL, CZ, SK, HU, LT, LV, EE = "PL", "CZ", "SK", "HU", "LT", "LV", "EE"
 COUNTRIES = {
  DE: {"name": "Alemania", "cur": "EUR", "region": "ue"},
  BE: {"name": "Bélgica", "cur": "EUR", "region": "ue"},
@@ -84,21 +105,34 @@ COUNTRIES = {
  FI: {"name": "Finlandia", "cur": "EUR", "region": "ue"},
  NO: {"name": "Noruega", "cur": "NOK", "region": "resto_europa"},
  IS: {"name": "Islandia", "cur": "ISK", "region": "resto_europa"},
+ PL: {"name": "Polonia", "cur": "PLN", "region": "ue"},
+ CZ: {"name": "Chequia", "cur": "CZK", "region": "ue"},
+ SK: {"name": "Eslovaquia", "cur": "EUR", "region": "ue"},
+ HU: {"name": "Hungría", "cur": "HUF", "region": "ue"},
+ LT: {"name": "Lituania", "cur": "EUR", "region": "ue"},
+ LV: {"name": "Letonia", "cur": "EUR", "region": "ue"},
+ EE: {"name": "Estonia", "cur": "EUR", "region": "ue"},
 }
 # Gasóleo y gasolina 95 (€/l con impuestos), Weekly Oil Bulletin del 14-12-2026
 FUEL = {DE: (2.080, 1.925), BE: (2.041, 1.703), NL: (2.048, 2.082), LU: (1.748, 1.591), DK: (1.879, 2.029), IE: (1.917, 1.730),
-        SE: (1.958, 1.613), FI: (2.268, 1.914)}
+        SE: (1.958, 1.613), FI: (2.268, 1.914), PL: (1.516, 1.303), CZ: (1.640, 1.541), SK: (1.761, 1.542), HU: (1.807, 1.574),
+        LT: (2.078, 1.669), LV: (1.856, 1.655), EE: (1.870, 1.636)}
 # Monedas propias: unidades por 1 EUR del BCE (18-12-2026)
-FX = {"DKK": 7.4756, "SEK": 11.2830, "NOK": 10.7000, "ISK": 136.40}
+FX = {"DKK": 7.4756, "SEK": 11.2830, "NOK": 10.7000, "ISK": 136.40, "PLN": 4.4383, "CZK": 24.500, "HUF": 365.70}
 # Nivel de precios (UE = 100) de alimentos y de restaurantes y hoteles, Eurostat-OCDE 2025 (fuentes pli_2025 y pli_2025_hot)
-PLI_FOOD = {DE: 102, BE: 105, NL: 99, LU: 122, DK: 121, IE: 116, SE: 110, FI: 108, NO: 133, IS: 156}
-PLI_HOTEL = {DE: 108, BE: 117, NL: 120, LU: 119, DK: 142, IE: 118, SE: 123, FI: 122, NO: 140, IS: 173}
+PLI_FOOD = {DE: 102, BE: 105, NL: 99, LU: 122, DK: 121, IE: 116, SE: 110, FI: 108, NO: 133, IS: 156,
+            PL: 90, CZ: 90, SK: 83, HU: 95, LT: 103, LV: 108, EE: 110}
+PLI_HOTEL = {DE: 108, BE: 117, NL: 120, LU: 119, DK: 142, IE: 118, SE: 123, FI: 122, NO: 140, IS: 173,
+             PL: 81, CZ: 70, SK: 85, HU: 82, LT: 83, LV: 87, EE: 88}
 # Camping: PiNCAMP 2026 (2 adultos + 1 niño, parcela de autocaravana, temporada alta); sin cifra del país, la media europea
 CAMPING = {DE: 41, NL: 43, DK: 51, NO: 38, SE: 40}
 CAMPING_EU = 49
 # Nota del efectivo en frontera donde hay algo propio (la regla de la UE es la misma)
 DIVISAS = {DK: "Corona danesa (DKK), casi fija al euro. El MAEC dice que los no residentes pueden sacar hasta 75.000 DKK (unos 10.000 €) sin declarar.",
-           SE: "Corona sueca (SEK). Casi nadie acepta efectivo: comercios, restaurantes y transportes piden tarjeta (MAEC)."}
+           SE: "Corona sueca (SEK). Casi nadie acepta efectivo: comercios, restaurantes y transportes piden tarjeta (MAEC).",
+           PL: "Esloti (PLN). Algunos comercios solo aceptan efectivo: mejor sacarlo en cajeros que en las casas de cambio (kantor) de aeropuertos y zonas turísticas (MAEC).",
+           CZ: "Corona checa (CZK). Cambiar solo en bancos u oficinas oficiales mirando el tipo anunciado; nunca a particulares en la calle (MAEC).",
+           HU: "Forinto (HUF). Algunos comercios pequeños solo aceptan efectivo; evitar cambiar en el aeropuerto y en la calle (MAEC)."}
 
 
 def maec(k, upd, worst, txt):
@@ -268,6 +302,7 @@ def add(g):
             "days": {IE: 14}},
     ]
     add_norte(g)
+    add_este(g)
     g["HOY"] = prev
 
 
@@ -408,4 +443,155 @@ def add_norte(g):
             ["VIK", "HFN", "convencional"], ["HFN", "SEY", "convencional"], ["SEY", "HIR", "ferry"], ["HIR", "HAM", "autopista"], ["HAM", "AMS", "autopista"],
             ["AMS", "BRU", "autopista"], ["BRU", "PAR", "autopista"], ["PAR", "BOD", "autopista"], ["BOD", "BIO", "autopista"]],
             "days": {"FR": 4, BE: 2, NL: 2, DE: 2, DK: 2, IS: 21}},
+    ]
+
+
+def add_este(g):
+    """Bloque 3: Polonia, Chequia, Eslovaquia, Hungría, Lituania, Letonia y Estonia, con sus viñetas, los peajes de las
+    autopistas privadas polacas, el ferri Tallin–Helsinki y las rutas base de Europa del Este y del Báltico."""
+    d, b, f = g["d"], g["b"], g["f"]
+
+    # ---------- Carreteras ----------
+    d(PL, "carreteras", "peajes", "Peajes y normas", "Sin viñeta: hasta 3,5 t solo se pagan tres autopistas privadas (A1, A2 y A4); más de 3,5 t, e-TOLL por km", "", "", "adac_pl",
+      "confirmado", "media",
+      "En cabina, hasta 3,5 t (Otomoto, verano de 2026): A2 Świecko–Konin 138 PLN coche, 78 moto, 247 coche con caravana; A1 Gdańsk–Toruń 29,90 coche y moto; "
+      "A4 Katowice–Cracovia 36 coche, 18 moto (gratis para coches desde marzo de 2027, cuando acaba la concesión). El resto de autopistas del Estado, gratis hasta 3,5 t. "
+      "Más de 3,5 t, también autocaravanas: registrarse antes en e-TOLL (aplicación o aparato) para pagar por km en autopistas, vías rápidas y muchas nacionales.")
+    d(CZ, "carreteras", "peajes", "Peajes y normas", "Viñeta electrónica hasta 3,5 t (motos gratis); más de 3,5 t, peaje por km", "", "", "adac_cz",
+      "confirmado", "media",
+      "Se compra en edalnice.cz antes de entrar en la autopista. Más de 3,5 t, también autocaravanas: peaje por km con aparato (myto.cz), que la app no suma. "
+      "Alcohol cero al volante; los tranvías tienen siempre prioridad (MAEC).")
+    d(SK, "carreteras", "peajes", "Peajes y normas", "Viñeta electrónica para coches y autocaravanas de cualquier peso (motos gratis)", "", "", "adac_sk",
+      "confirmado", "media",
+      "Se compra en eznamka.sk. Los camiones y autobuses de más de 3,5 t pagan por km (emyto.sk): si tu vehículo está matriculado como camión, ese es el tuyo, "
+      "y la app no lo suma. Alcohol cero (MAEC).")
+    d(HU, "carreteras", "peajes", "Peajes y normas", "Viñeta electrónica: D1 coches y autocaravanas hasta 3,5 t, D2 autocaravanas de más de 3,5 t, D1M motos", "", "", "adac_hu",
+      "confirmado", "media",
+      "La de «semana» vale 10 días. Hay viñetas por condado, más baratas si solo cruzas una zona. Desde enero de 2026 las autocaravanas de más de 3,5 t "
+      "pagan la D2 en vez del peaje por km (HU-GO), que sigue para camiones: si tu vehículo está matriculado como camión, la app no lo suma. Alcohol cero (MAEC).")
+    d(LT, "carreteras", "peajes", "Peajes y normas", "Sin peajes para coches y autocaravanas; viñeta electrónica para furgonetas y camiones matriculados como carga (N1-N3)", "", "", "adac_lt",
+      "confirmado", "media",
+      "Entrada a la península de Curlandia (Neringa): autocaravana 20 €, coche 10 €, moto 10 € (del 20-06 al 20-08: autocaravana y coche 50 €). "
+      "Desde enero de 2027, peaje por km para camiones y autobuses. Neumáticos de invierno del 10-11 al 01-04 (MAEC).")
+    d(LV, "carreteras", "peajes", "Peajes y normas", "Sin peajes para coches y autocaravanas; viñeta para camiones de más de 3 t", "", "", "adac_lv",
+      "confirmado", "media",
+      "Entrada a Jūrmala: 5 € al día para todos los vehículos. Neumáticos de invierno de diciembre a marzo (MAEC). Si te ponen una multa de tráfico, "
+      "pueden quedarse el carné hasta que la pagues (MAEC).")
+    d(EE, "carreteras", "peajes", "Peajes y normas", "Sin peajes para coches y autocaravanas; viñeta para los matriculados como camión de más de 3,5 t", "", "", "adac_ee",
+      "confirmado", "media",
+      "Neumáticos de invierno del 01-12 al 01-03 (dibujo de 3 mm); con clavos, del 15-10 al 31-03. De noche, los peatones deben llevar reflectante (MAEC).")
+    # Viñetas: precios de ADAC de 2026 (en la moneda del país; la app pasa a euros)
+    vin = {CZ: ("CZK", "adac_cz", {"dia": 230, "10dias": 300, "mes": 480, "anual": 2570}, {}, None),
+           SK: ("EUR", "adac_sk", {"dia": 8.10, "10dias": 10.80, "mes": 17.10, "anual": 90}, {}, None),
+           HU: ("HUF", "adac_hu", {"dia": 5550, "10dias": 6900, "mes": 11170, "anual": 61760},
+                {"moto_dia": 2770, "moto_10dias": 3450, "moto_mes": 5590, "moto_anual": 61760,
+                 "pesado_dia": 7890, "pesado_10dias": 10040, "pesado_mes": 15820, "pesado_anual": 87650,
+}, 3500)}
+    per = {"dia": ("1 día", "/día"), "10dias": ("10 días", "/10 días"), "mes": ("1 mes", "/mes"), "anual": ("1 año", "/año")}
+    who = {"": "Viñeta de autopista (hasta 3,5 t)", "moto": "Viñeta de autopista de moto", "pesado": "Viñeta D2 (autocaravana de más de 3,5 t)"}
+    for c, (cur, src, car, other, max_kg) in vin.items():
+        for k, v in {**car, **other}.items():
+            kind, p = k.rsplit("_", 1) if "_" in k else ("", k)
+            d(c, "carreteras", f"vineta_{k}", f"{who[kind]}, {per[p][0]}", v, per[p][1], cur, src, "confirmado", "media", "Precio de 2026 según ADAC.")
+        if max_kg:
+            d(c, "carreteras", "vineta_max_kg", "Peso máximo con viñeta D1", max_kg, "kg", "", src, "confirmado", "media",
+              "Por encima, las autocaravanas pagan la viñeta D2 (ya en el presupuesto) y los camiones, peaje por km (HU-GO).")
+    # La U solo la paga el remolque de un vehículo D2; el coche con caravana (D1) no (Hungary-vignette.eu, preguntas frecuentes)
+    for k, v in {"dia": 5550, "10dias": 6900, "mes": 11170, "anual": 61760}.items():
+        d(HU, "carreteras", f"vineta_remolque_{k}", f"Viñeta U del remolque de una D2, {per[k][0]}", v, per[k][1], "HUF", "nmf_hu", "confirmado", "alta",
+          "Precio oficial de 2026. Solo el remolque que lleva un vehículo D2 (más de 3,5 t); el coche con caravana va con la D1 y no la paga (Hungary-vignette.eu).")
+    d(PL, "carreteras", "vineta_max_kg", "Peso máximo sin peaje por km", 3500, "kg", "", "adac_pl", "confirmado", "media",
+      "Por encima, también autocaravanas: e-TOLL por km en autopistas, vías rápidas y muchas nacionales; no entra en el presupuesto.")
+    d(SK, "carreteras", "vineta_max_kg_camion", "Peso máximo con viñeta si está matriculado como camión", 3500, "kg", "", "adac_sk", "confirmado", "media",
+      "Los camiones y autobuses de más de 3,5 t pagan por km (emyto.sk), que no entra en el presupuesto; las autocaravanas de cualquier peso, viñeta.")
+    d(CZ, "carreteras", "vineta_max_kg", "Peso máximo con viñeta", 3500, "kg", "", "adac_cz", "confirmado", "media",
+      "Por encima, peaje por km con aparato (myto.cz), también autocaravanas: no entra en el presupuesto.")
+
+    # ---------- Seguridad del MAEC ----------
+    g["safety"].update({
+        PL: maec("maec_pl", "2026-11-10", "bajo", "Prohibido quedarse en la franja de exclusión de la frontera con Bielorrusia (unos 60 km de largo y de 200 m a 2 km de ancho); "
+                 "los pasos con países de fuera de la UE pueden cerrar. Controles en algunos pasos con Alemania y Lituania. Robos en coches y estaciones; "
+                 "en discotecas, drogas en la bebida y cobros con tarjeta desorbitados. Alcohol casi cero. Emergencias 112."),
+        CZ: maec("maec_cz", "2025-10-21", "bajo", "País seguro, sin zonas que evitar. Carteristas en Praga (Puente de Carlos, Plaza del Reloj, Castillo, tranvía 22 y autobuses "
+                 "al aeropuerto). Fraudes con alojamientos en webs poco conocidas; no coger taxis en la calle. Alcohol cero al volante. Emergencias 112; policía 158."),
+        SK: maec("maec_sk", "2024-01-30", "bajo", "País seguro. Robos en estaciones, transporte público y zonas turísticas; clonado de tarjetas. Leyes de drogas muy duras. "
+                 "Alcohol cero al volante. Emergencias 112; policía 158."),
+        HU: maec("maec_hu", "2026-12-11", "bajo", "País seguro. Carteristas en zonas concurridas; cuentas abusivas en bares, falsos revisores de metro o tranvía y entradas falsas "
+                 "al Parlamento. Luces de cruce siempre fuera de poblado; alcohol cero. Emergencias 112."),
+        LT: maec("maec_lt", "2025-12-15", "medio", "País seguro. Riesgo medio de noche junto a las estaciones de tren y autobús de Vilna y cerca del aeropuerto. "
+                 "Emergencia desde el 09-12-2025 por globos de contrabando desde Bielorrusia: puede haber más controles en esa frontera. Al suroeste, Kaliningrado (Rusia). Emergencias 112."),
+        LV: maec("maec_lv", "2026-09-14", "medio", "País seguro. Riesgo medio de noche en las afueras de Riga y en el ocio nocturno del casco viejo (cobros abusivos y robos). "
+                 "Prohibidos los vehículos con matrícula bielorrusa y, por los pasos con Rusia y Bielorrusia, los de matrícula rusa. Emergencias 112."),
+        EE: maec("maec_ee", "2026-05-07", "bajo", "Sin zonas de riesgo. Carteristas en el casco viejo de Tallin y lugares turísticos. Hacia Rusia, aduana muy estricta "
+                 "(divisas y objetos de valor); mira el estado de los pasos en la web de la policía. Emergencias 112; policía 110."),
+    })
+
+    # ---------- Lugares ----------
+    g["places"] += [{"id": p[0], "name": p[1], "country": p[2], "lat": p[3], "lon": p[4], "type": p[5], "region": ""} for p in [
+        ("POZ", "Poznań", PL, 52.41, 16.93, "ciudad"), ("WAW", "Varsovia", PL, 52.23, 21.01, "ciudad"), ("KRK", "Cracovia", PL, 50.06, 19.94, "ciudad"),
+        ("WRO", "Breslavia", PL, 51.11, 17.03, "ciudad"), ("ZAK", "Zakopane", PL, 49.30, 19.95, "ciudad"), ("GDN", "Gdańsk", PL, 54.35, 18.65, "ciudad"),
+        ("PRA", "Praga", CZ, 50.08, 14.44, "ciudad"), ("CKY", "Český Krumlov", CZ, 48.81, 14.32, "ciudad"), ("BRQ", "Brno", CZ, 49.20, 16.61, "ciudad"),
+        ("BTS", "Bratislava", SK, 48.15, 17.11, "ciudad"), ("POP", "Poprad (Altos Tatras)", SK, 49.06, 20.30, "ciudad"),
+        ("BPS", "Budapest", HU, 47.50, 19.04, "ciudad"), ("SIO", "Siófok (Balaton)", HU, 46.91, 18.05, "ciudad"),
+        ("VNO", "Vilna", LT, 54.69, 25.28, "ciudad"), ("KUN", "Kaunas", LT, 54.90, 23.90, "ciudad"), ("KLJ", "Klaipėda", LT, 55.71, 21.13, "puerto"),
+        ("RIX", "Riga", LV, 56.95, 24.11, "ciudad"), ("TLL", "Tallin", EE, 59.44, 24.75, "puerto"), ("PNU", "Pärnu", EE, 58.39, 24.50, "ciudad"),
+        ("TRT", "Tartu", EE, 58.38, 26.72, "ciudad"),
+    ]]
+
+    # ---------- Peajes por tramo (autopistas privadas polacas) ----------
+    # classes = PLN por categoría 1 (coche) y 2 (dos ejes con ruedas gemelas o remolque, como autocaravanas y camiones pequeños);
+    # cost = la categoría 2, para los de tres ejes o más (sin tarifa del trayecto entero: al menos eso). country: se cobra en Polonia
+    # aunque el tramo salga de Berlín
+    g["tolls"] += [
+        {"a": "BLN", "b": "WAW", "country": PL, "classes": [138, 247], "moto": 78, "cur": "PLN", "source": "oto_pl", "cost": 247,
+         "notes": "A2 Świecko–Konin (Autostrada Wielkopolska), en cabina. Por tramos de 50 km entre Nowy Tomyśl y Konin desde el 11-03-2026: 40 PLN coche, 69 categoría 2, "
+                  "105 tres ejes (Autostrada Wielkopolska). Konin–Varsovia, gratis hasta 3,5 t. Más de 3,5 t, además, e-TOLL en el tramo del Estado."},
+        {"a": "WRO", "b": "KRK", "country": PL, "classes": [36, 64], "moto": 18, "cur": "PLN", "source": "oto_pl", "cost": 64,
+         "notes": "A4 Katowice–Cracovia (Stalexport), en cabina. Gratis para coches desde marzo de 2027, cuando acaba la concesión. Breslavia–Katowice, gratis hasta 3,5 t."},
+    ]
+
+    # ---------- Fronteras ----------
+    sch = "Frontera interior Schengen: sin controles fijos."
+    g["borders"] += [
+        b(DE, PL, "Fráncfort del Óder – Słubice (Świecko) y otros", "abierta", "ec_ctrl", sch + " Más de 3,5 t: registrarse en e-TOLL antes de entrar en Polonia."),
+        b(DE, CZ, "Waidhaus – Rozvadov y otros", "abierta", "ec_ctrl", sch + " Viñeta checa antes de la primera autopista."),
+        b("AT", CZ, "Wullowitz – Dolní Dvořiště y otros", "abierta", "ec_ctrl", sch + " Viñeta checa antes de la primera autopista."),
+        b("AT", SK, "Kittsee – Jarovce (Bratislava) y otros", "abierta", "ec_ctrl", sch + " Viñeta eslovaca antes de la primera autopista."),
+        b("AT", HU, "Nickelsdorf – Hegyeshalom y otros", "abierta", "ec_ctrl", sch + " Viñeta húngara antes de la primera autopista."),
+        b(CZ, PL, "Náchod – Kudowa-Zdrój, Český Těšín – Cieszyn y otros", "abierta", "ec_schengen", sch),
+        b(CZ, SK, "Břeclav – Brodské y otros", "abierta", "ec_schengen", sch),
+        b(PL, SK, "Chyżne – Trstená, Łysa Polana – Tatranská Javorina y otros", "abierta", "ec_schengen", sch),
+        b(SK, HU, "Komárno – Komárom, Rajka y otros", "abierta", "ec_schengen", sch),
+        b(HU, "SI", "Tornyiszentmiklós – Pince y otros", "abierta", "ec_schengen", sch),
+        b(HU, "HR", "Letenye – Goričan y otros", "abierta", "ec_schengen", sch),
+        b(HU, "RS", "Röszke – Horgoš y otros", "abierta", "maec_hu",
+          "Salida o entrada de Schengen: control de pasaportes y aduana de la UE (al volver, declarar 10.000 € o más en efectivo)."),
+        b(PL, LT, "Budzisko – Kalvarija y otros", "abierta", "ec_ctrl", sch),
+        b(LT, LV, "Saločiai – Grenctāle y otros", "abierta", "ec_schengen", sch),
+        b(LV, EE, "Ainaži – Ikla, Valka – Valga y otros", "abierta", "ec_schengen", sch),
+    ]
+
+    # ---------- Ferris ----------
+    xeito = g["XEITO_NOTE"]
+    g["ferries"] += [
+        f("F_TLL_HEL", "TLL", "HEL", "Tallink Silja, Viking Line, Eckerö Line", 2.25, "unos 10 diarios", None, "fh_hel_tll",
+          xeito + "Dos adultos con coche desde 49 € (Ferryhopper, orientativo); camper sin precio publicado.", car=(49, "fh_hel_tll")),
+    ]
+
+    # ---------- Rutas predefinidas ----------
+    g["routes"] += [
+        {"id": "R_ESTE", "name": "Europa del Este (Bilbao … Múnich … Praga … Cracovia … Altos Tatras … Budapest … Bratislava … Viena)", "legs": [
+            ["BIO", "BOD", "autopista"], ["BOD", "SXB", "autopista"], ["SXB", "MUC", "autopista"], ["MUC", "CKY", "convencional"], ["CKY", "PRA", "convencional"],
+            ["PRA", "WRO", "autopista"], ["WRO", "KRK", "autopista"], ["KRK", "ZAK", "convencional"], ["ZAK", "POP", "convencional"], ["POP", "BPS", "autopista"],
+            ["BPS", "SIO", "autopista"], ["SIO", "BTS", "autopista"], ["BTS", "VIE", "autopista"], ["VIE", "MUC", "autopista"], ["MUC", "SXB", "autopista"],
+            ["SXB", "BOD", "autopista"], ["BOD", "BIO", "autopista"]],
+            "days": {"FR": 4, DE: 3, CZ: 4, PL: 4, SK: 3, HU: 4, "AT": 2}},
+        {"id": "R_BALTICO", "name": "Báltico (Bilbao … Berlín … Varsovia … Vilna … Riga … Tallin–Helsinki … Estocolmo … Copenhague)", "legs": [
+            ["BIO", "BOD", "autopista"], ["BOD", "PAR", "autopista"], ["PAR", "BRU", "autopista"], ["BRU", "AMS", "autopista"], ["AMS", "HAM", "autopista"],
+            ["HAM", "BLN", "autopista"], ["BLN", "WAW", "autopista"], ["WAW", "VNO", "convencional"], ["VNO", "KUN", "autopista"], ["KUN", "KLJ", "autopista"],
+            ["KLJ", "RIX", "convencional"], ["RIX", "PNU", "convencional"], ["PNU", "TLL", "convencional"], ["TLL", "HEL", "ferry"], ["HEL", "TKU", "autopista"],
+            ["TKU", "STH", "ferry"], ["STH", "MAL", "autopista"], ["MAL", "CPH", "autopista"], ["CPH", "RDB", "autopista"], ["RDB", "PUT", "ferry"],
+            ["PUT", "HAM", "autopista"], ["HAM", "AMS", "autopista"], ["AMS", "BRU", "autopista"], ["BRU", "PAR", "autopista"], ["PAR", "BOD", "autopista"],
+            ["BOD", "BIO", "autopista"]],
+            "days": {"FR": 4, BE: 1, NL: 1, DE: 3, PL: 4, LT: 5, LV: 4, EE: 5, FI: 2, SE: 3, DK: 2}},
     ]

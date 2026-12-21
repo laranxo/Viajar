@@ -123,12 +123,14 @@ export function tollClass(V) {
 }
 
 /**
- * Precio de un peaje de la base (tolls) para el vehículo: por clase de Marruecos (classes[tollClass − 1]) o, si el peaje
- * cobra por largo (by_length: límites en m, como el puente de Storebælt: hasta 6, 6-10, más de 10), por el largo del
- * vehículo, con su precio de moto aparte (moto). Sin clase que encaje, el precio general (cost).
+ * Precio de un peaje de la base (tolls) para el vehículo: la moto, su precio aparte si lo hay (moto); el resto, por clase
+ * (classes[tollClass − 1], como en Marruecos o en las autopistas polacas) o, si el peaje cobra por largo (by_length:
+ * límites en m, como el puente de Storebælt: hasta 6, 6-10, más de 10), por el largo del vehículo. Sin clase que
+ * encaje, el precio general (cost).
  */
 export function tollPrice(toll, V) {
-  if (toll.by_length) return V.type === 'moto' && toll.moto != null ? toll.moto : toll.classes[toll.by_length.filter(m => +V.length > m).length] ?? toll.cost;
+  if (V.type === 'moto' && toll.moto != null) return toll.moto;
+  if (toll.by_length) return toll.classes[toll.by_length.filter(m => +V.length > m).length] ?? toll.cost;
   return toll.classes?.[tollClass(V) - 1] ?? toll.cost;
 }
 
