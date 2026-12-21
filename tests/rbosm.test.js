@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {prepare} from '../js/follow.js';
 import {osmChunks, osmQuery, parseOsm, osmFeatures, surfaceOf, OSM_R} from '../js/rbosm.js';
+import {FIT_KEYS} from '../js/fit.js';
 import {suggest, RB_PROFILES, OSM_CONF} from '../js/rbgen.js';
 
 const KX = 1 / 85.39, KY = 1 / 111.03;
@@ -64,7 +65,12 @@ test('lo que hay por la pista: cruce recto, bifurcación, giro en un cruce, canc
   assert.ok(at('paved', 1.6, 0.05), 'empieza el asfalto');
   assert.ok(!F.some(x => x.kind === 'unpaved'), 'al principio no se avisa: ya era tierra');
   assert.ok(F.every((x, i) => !i || x.km >= F[i - 1].km), 'en orden');
-  assert.deepEqual(osmFeatures(T(), null), {items: [], cover: []});
+  assert.deepEqual(osmFeatures(T(), null), {items: [], cover: [], ways: []});
+  // por qué caminos va: trozos seguidos con las etiquetas que cuentan para la aptitud (js/fit.js), sin huecos dentro
+  const W = osmFeatures(T(), parseOsm(fake())).ways;
+  assert.ok(W.length >= 2 && W.every(([a, b, g]) => b > a && g.highway), JSON.stringify(W.slice(0, 3)));
+  assert.ok(W.every(([a], i) => !i || a >= W[i - 1][1] - 1e-9), 'en orden y sin solaparse');
+  assert.ok(W.every(([, , g]) => Object.keys(g).every(k => FIT_KEYS.includes(k))), 'solo las etiquetas que cuentan');
 });
 
 test('lo que no es cruce: un camino que sigue, nodos lejos de la pista y una rotonda (una sola viñeta)', () => {
