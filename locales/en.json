@@ -4055,5 +4055,7 @@
   "ej.rb.sand.note": "Drop to 2 bar before going in; don't stop on the climb.",
   "ej.rb.ford": "Wadi ford",
   "ej.rb.ford.note": "After rain it carries water: check the bottom on foot before crossing.",
-  "ej.rb.view": "Big dune viewpoint"
+  "ej.rb.view": "Big dune viewpoint",
+  "ej.photo": "Sample",
+  "ej.tour": "With the sample trip"
 }
