@@ -165,6 +165,21 @@ export const undo = (h, cur) => { if (!h.past.length) return null; h.future.push
 /** Rehace lo deshecho (o null). */
 export const redo = (h, cur) => { if (!h.future.length) return null; h.past.push(cur); return h.future.pop(); };
 
+/** Tope de «Mis símbolos» (biblioteca personal, Pro): viñetas tipo que repites (icono, texto y peligro). */
+export const SYMS_MAX = 40;
+const symKey = x => `${x.icon} ${x.text.trim().toLowerCase()} ${x.danger || 0}`;
+/** Un símbolo con su id, sacado de lo que dice: el mismo símbolo en dos móviles es el mismo y sincronizar los junta. */
+const sym = x => { const o = pick(x); return o.icon && o.text?.trim() ? {id: 'sy_' + hash(symKey(o)), ...o} : null; }; // i18n: no (prefijo de id)
+/** Mis símbolos tal como están en Ajustes, limpios (vienen también de otro móvil al sincronizar): solo lo que vale. */
+export const cleanSyms = list => (Array.isArray(list) ? list : []).map(x => x && typeof x === 'object' ? sym(x) : null).filter(Boolean).slice(0, SYMS_MAX);
+/** Añade la viñeta r a mis símbolos (primero, sin repetir el mismo icono, texto y peligro). null si no tiene texto. */
+export function symAdd(list, r) {
+  const x = sym({icon: r.icon, text: r.text, danger: r.danger || 0});
+  return x && [x, ...cleanSyms(list).filter(y => y.id !== x.id)].slice(0, SYMS_MAX);
+}
+/** Lo que pone un símbolo en una viñeta (para setRow): icono, texto y peligro. */
+export const symFields = x => ({icon: x.icon, text: x.text, danger: x.danger || 0});
+
 /** Marca de peligro como en un roadbook de rally: '', '!', '!!' o '!!!'. */
 export const dangerMark = n => '!'.repeat(Math.min(DANGER_MAX, Math.max(0, n | 0)));
 /** CAP en tres cifras con el signo de grado ('' si no hay). */
