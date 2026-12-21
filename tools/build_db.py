@@ -374,6 +374,8 @@ def f(id_, a, bb, ops, hours, freq, camper, src, notes, season="todo el año", s
     # high = (precio €, longitud máxima m, base del cálculo, fuente, fiabilidad): tarifa de vehículo de más de 2,9 m de alto
     # car = (precio «desde» de coche con conductor €, fuente): base de coches y motos y, si no hay otra, de la de vehículo alto
     if car and not high: high = alto(*car)
+    # un vehículo alto nunca paga menos que el camper «desde»: si la estimación por coche sale por debajo, hay que dar high
+    assert not (camper and high and high[0] < camper), f"{id_}: tarifa de vehículo alto ({high[0]} €) por debajo de la de camper ({camper} €)"
     cs = sources[car[1]] if car else None
     s = sources[src]
     hs = sources[high[3]] if high else None
@@ -621,7 +623,7 @@ DATA_DATES = {"LY.aduanas.coste": "2010-09", "LY.seguros.coste": "2010-09", "EG.
 for x in data:
     if x["id"] in DATA_DATES: x["data_date"] = DATA_DATES[x["id"]]
 assert set(DATA_DATES) <= {x["id"] for x in data}, "DATA_DATES nombra datos que no existen"
-db = {"meta":{"version":"2026-12-21.1","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria, Alemania, Benelux, Dinamarca, Irlanda y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-21.2","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria, Alemania, Benelux, Dinamarca, Irlanda, Escandinavia, Finlandia, Islandia y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "schengen":{"since":SCHENGEN,"eu":sorted(EU),"source":"ec_schengen","consulted":SCH_DAY},
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"brands":brands,"forum":forum,"feedback":feedback,"stats":stats,"equipment":EQUIPMENT}

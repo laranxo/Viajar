@@ -14,7 +14,7 @@ import {safetyWarnings} from './safety.js';
 import {supplyNeeds, supplyWarnings, waterGaps} from './supplies.js';
 import {convoyFuel, convoyWarnings} from './convoy.js';
 import {fuelKey, hasEngine, vehicleWarnings, tollPrice, ferryClass, FERRY_CLASSES, nightMix} from './vehicles.js';
-import {ruleWarnings, vignette} from './rules.js';
+import {ruleWarnings, vignette, icelandKmFee} from './rules.js';
 import {legRelief, reliefEffect, reliefWarnings, reliefTotals, withPasses} from './relief.js';
 
 /** No se proponen repostajes menores que esto si se llega con margen a la siguiente parada. */
@@ -28,9 +28,11 @@ export function fuelEur(pl, mult = 1, fuel = S.vehicle.fuel) {
     const f = val('MA.combustible.factor_sahara');
     if (f) { local *= f; flag = 'estimado'; }
   }
-  let e = local != null ? toEur(local, ccur(c), c) : null;
+  // La moneda del dato manda: en la UE el Weekly Oil Bulletin da el precio en euros también donde no se paga en euros (SE, DK…)
+  const cur = d?.currency || ccur(c);
+  let e = local != null ? toEur(local, cur, c) : null;
   if (e == null) { e = S.settings.defFuelEur; flag = 'supuesto'; local = null; }
-  return {eur: e * mult, local, cur: ccur(c), flag};
+  return {eur: e * mult, local, cur, flag};
 }
 
 /**
@@ -377,7 +379,11 @@ function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   if (lim.visaOver) warn.push(['bad', t('w.visaOver', {c: cname(c), n: lim.vmax})]);
   else if (lim.winOver) warn.push(['bad', t('w.visaWindow', {c: cname(c), n: lim.winDays, max: lim.vmax, win: lim.win})]);
   const imp = datum(`${c}.aduanas.coste`);
-  if (imp && imp.status !== 'pendiente' && imp.value) add(c, 'aduanas', toEur(imp.value, imp.currency || 'EUR', c));
+  if (c === 'IS') { // tasa por km: depende del vehículo y de los días
+    const fee = icelandKmFee(S.vehicle, days[c]);
+    if (fee) add(c, 'aduanas', toEur(fee.isk, 'ISK', c));
+    if (fee?.doubt) warn.push(['warn', t('w.isKm', {isk: fmt(fee.isk)})]);
+  } else if (imp && imp.status !== 'pendiente' && imp.value) add(c, 'aduanas', toEur(imp.value, imp.currency || 'EUR', c));
   if (lim.vehOver) warn.push(['bad', t('w.vehOver', {c: cname(c), n: fmt(days[c]), max: lim.imax})]);
   if (c === 'DZ' && st.dzEscort) add(c, 'aduanas', (val('DZ.aduanas.escolta_dia') || 0) * days[c]);
   if (c === 'LY') warn.push(['bad', t('w.ly'), 'seguridad']);

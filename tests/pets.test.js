@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {petPlan, PET_SRC, PET_EU, PET_LISTED, PET_TAPEWORM} from '../js/pets.js';
+import {petPlan, PET_SRC, PET_EU, PET_LISTED, PET_TAPEWORM, PET_QUARANTINE} from '../js/pets.js';
 
 const keys = p => p.map(x => x.k);
 
@@ -35,6 +35,14 @@ test('Irlanda, Reino Unido, Finlandia, Malta y Noruega: perros con tratamiento c
   assert.deepEqual([...PET_TAPEWORM].sort(), ['FI', 'GB', 'IE', 'MT', 'NO']);
 });
 
+test('Islandia: en rojo, permiso y cuarentena para entrar; Noruega, como la UE', () => {
+  const p = petPlan(['DK', 'NO', 'IS']);
+  assert.deepEqual(keys(p), ['quarantine', 'eu', 'tapeworm']);
+  assert.deepEqual(p[0].cc, ['IS']); assert.equal(p[0].lvl, 2); assert.equal(p[0].src, 'is');
+  assert.deepEqual(PET_QUARANTINE, ['IS']);
+  assert.ok(PET_EU.includes('NO') && PET_EU.includes('IS'), 'se vuelve a la UE sin análisis');
+});
+
 test('todos los países de la app están clasificados; fuentes con URL y textos en los cinco idiomas', () => {
   const db = JSON.parse(fs.readFileSync(new URL('../data/db.json', import.meta.url)));
   const titer = Object.keys(db.countries).filter(c => petPlan([c])[0].k === 'titer').sort();
@@ -44,6 +52,6 @@ test('todos los países de la app están clasificados; fuentes con URL y textos 
   for (const s of Object.values(PET_SRC)) assert.match(s.url, /^https:\/\//);
   for (const l of ['es', 'en', 'fr', 'de', 'it']) {
     const L = JSON.parse(fs.readFileSync(new URL(`../locales/${l}.json`, import.meta.url)));
-    for (const k of ['eu', 'titer', 'listed', 'tapeworm', 'us', 'entry']) assert.ok(L[`pet.${k}`], `${l} pet.${k}`);
+    for (const k of ['eu', 'titer', 'quarantine', 'listed', 'tapeworm', 'us', 'entry']) assert.ok(L[`pet.${k}`], `${l} pet.${k}`);
   }
 });

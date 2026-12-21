@@ -11,8 +11,9 @@ UE_NATS = {"ES", "PT", "FR", "IT", "DE"}
 NATS = ["PT", "FR", "IT", "DE", "GB", "US"]
 # El español está en los demás scripts; aquí, solo lo que le faltaba (su país, Francia y Portugal)
 ES_EXTRA = ["ES", "FR", "PT"]
-# Países de la UE y de Schengen de la base (Suiza va aparte: Schengen, pero no UE)
-SCHENGEN_UE = ["ES", "FR", "PT", "IT", "SI", "HR", "BG", "GR", "AT", "DE", "BE", "NL", "LU", "DK"]
+# Países de la UE y de Schengen de la base (Suiza, Noruega e Islandia van aparte: Schengen y libre circulación, pero no UE)
+SCHENGEN_UE = ["ES", "FR", "PT", "IT", "SI", "HR", "BG", "GR", "AT", "DE", "BE", "NL", "LU", "DK", "SE", "FI"]
+SCHENGEN_LIBRE = ("CH", "NO", "IS")
 BALCANES = ["BA", "RS", "ME", "XK", "AL", "MK"]
 NAME = {"PT": "Portuguese", "FR": "French", "IT": "Italian", "DE": "German", "GB": "British", "US": "United_States"}
 SRC = {f"wiki_visa_{n.lower()}": (f"Wikipedia – Visa requirements for {NAME[n].replace('_', ' ')} citizens",
@@ -33,7 +34,7 @@ def reglas(c, n):
     doc = f" ({ID_UE})" if ue else " (pasaporte)"
     if c == n:
         return ("No: es tu país", 0, "EUR", None, None, "")
-    if c in SCHENGEN_UE or c == "CH":
+    if c in SCHENGEN_UE or c in SCHENGEN_LIBRE:
         if ue:
             return ("No: ciudadano de la UE" + doc, 0, "EUR", None, None, "")
         return ("No; 90 días en 180 contando todo Schengen (pasaporte)", 0, "EUR", None, 90,
@@ -88,7 +89,7 @@ def add(g):
         wiki = f"wiki_visa_{n.lower()}"
         for c in g["countries"]:
             txt, eur, cur, src, days, note = reglas(c, n)
-            libre = n in UE_NATS and (c in SCHENGEN_UE or c in ("CH", "IE"))
+            libre = n in UE_NATS and (c in SCHENGEN_UE or c in SCHENGEN_LIBRE or c == "IE")
             base = "ue_libre" if libre else wiki
             d(c, "visados", "visado", "Visado", txt, "", "", base, "confirmado", "alta" if libre else "media", note, nat=n, on=ON)
             d(c, "visados", "coste", "Coste del visado", eur, "", cur, src or base, "estimado" if src in DUDOSOS else "confirmado", "alta" if libre else "media", "", nat=n, on=ON)
