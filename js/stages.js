@@ -19,7 +19,8 @@ const TZ = {ES: 'Europe/Madrid', FR: 'Europe/Paris', IT: 'Europe/Rome', PT: 'Eur
   IS: 'Atlantic/Reykjavik', PL: 'Europe/Warsaw', CZ: 'Europe/Prague', SK: 'Europe/Bratislava', HU: 'Europe/Budapest', LT: 'Europe/Vilnius', // i18n: no
   LV: 'Europe/Riga', EE: 'Europe/Tallinn', RO: 'Europe/Bucharest', MD: 'Europe/Chisinau', CY: 'Asia/Nicosia', MT: 'Europe/Malta', // i18n: no
   LI: 'Europe/Vaduz', MC: 'Europe/Monaco', SM: 'Europe/San_Marino', JP: 'Asia/Tokyo', KR: 'Asia/Seoul', // i18n: no
-  GE: 'Asia/Tbilisi', AM: 'Asia/Yerevan', AZ: 'Asia/Baku'}; // i18n: no
+  GE: 'Asia/Tbilisi', AM: 'Asia/Yerevan', AZ: 'Asia/Baku', // i18n: no
+  KZ: 'Asia/Almaty', UZ: 'Asia/Tashkent', KG: 'Asia/Bishkek', TJ: 'Asia/Dushanbe', TM: 'Asia/Ashgabat'}; // i18n: no
 
 /**
  * Zona horaria IANA de un punto en los países con varias (EE. UU., Canadá, México): por longitud y unas pocas cajas

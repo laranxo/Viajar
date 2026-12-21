@@ -32,11 +32,11 @@ const H = {
   "js/i18n.js": "5cce3a004eb2",
   "js/dbtext.js": "ef8b99194757",
   "js/brands.js": "1384dc4b5360",
-  "locales/es.json": "411693390a0c",
-  "locales/en.json": "5dbf31180b29",
-  "locales/fr.json": "4919d4bb793b",
-  "locales/de.json": "4493e5972134",
-  "locales/it.json": "d9d59155e01e",
+  "locales/es.json": "2231658e4e7f",
+  "locales/en.json": "20eb6d79f031",
+  "locales/fr.json": "5dd2a7bc8033",
+  "locales/de.json": "76f7c8a91b62",
+  "locales/it.json": "92c503395910",
   "js/money.js": "0a185c8b0c3c",
   "js/fxcalc.js": "e13d48428ce5",
   "js/theme.js": "4be14c12f79d",
@@ -143,13 +143,13 @@ const H = {
   "js/views/vehiculo.js": "2a18949943b5",
   "js/vehicles.js": "e73873572847",
   "js/rules.js": "6c6f06af9c93",
-  "js/stages.js": "08ba4d307160",
+  "js/stages.js": "92aa297b52f0",
   "js/fitdays.js": "53316ddc033e",
   "js/meteo.js": "acaec65a470d",
   "js/alerts.js": "3650349b35e4",
-  "js/retplan.js": "efcc6af3e406",
+  "js/retplan.js": "4f2dc46a324a",
   "js/radio.js": "9e9b41a49a75",
-  "js/drones.js": "23e069cdd199",
+  "js/drones.js": "b37e5886a18f",
   "js/pets.js": "d2cb046c60dc",
   "js/landui.js": "21b98d87484e",
   "js/land.js": "91f725a1950d",
@@ -205,7 +205,7 @@ const H = {
   "js/curves.js": "fad844c4c775",
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
-  "CHANGELOG.md": "630d52139776"
+  "CHANGELOG.md": "08ab5b84b881"
 };
 const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v';
 // Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día
