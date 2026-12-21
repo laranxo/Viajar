@@ -278,6 +278,8 @@ export default async () => {
       const pie = await shown();
       assert.ok(pie.includes('back') && pie.includes('climb') && !pie.includes('fuel') && !pie.includes('speed'), 'a pie');
       await page.evaluate(async () => { (await import('./js/model.js')).S.settings.driveMap = false; }); // solo las fichas
+      // sin GPS: el de pega de antes (rumbo este) dejaría una posición reciente que cambia el viento de la prueba siguiente
+      await page.evaluate(() => Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {watchPosition: () => 9, clearWatch: () => {}, getCurrentPosition: (ok, ko) => ko()}}));
       await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
       assert.ok(await page.evaluate(() => [...document.querySelectorAll('.drive .drive-kpis > div')].some(d => /^Volver/.test(d.textContent))), 'ficha Volver');
       await page.click('[data-act=driveOff]');
