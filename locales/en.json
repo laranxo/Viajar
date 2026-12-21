@@ -4084,5 +4084,16 @@
   "ej.rb.ford.note": "After rain it carries water: check the bottom on foot before crossing.",
   "ej.rb.view": "Big dune viewpoint",
   "ej.photo": "Sample",
-  "ej.tour": "With the sample trip"
+  "ej.tour": "With the sample trip",
+  "set.reg": "Country data by region",
+  "set.regNote": "The app only downloads the data of the regions you use: the departure one, those on your scenarios’ routes and those you tick here. Online, a new region downloads by itself when you add it to a route. What you untick is removed next time you open the app.",
+  "set.regHome": "always",
+  "set.regRoute": "on your routes",
+  "set.regKb": "{n} KB",
+  "set.regPending": "not downloaded yet (needs a connection)",
+  "pc.regMissing": "The data for {reg} is not on this phone: the app only downloads the regions on your routes and those you choose in Settings.",
+  "pc.regGet": "Download",
+  "hq.ajustes.regiones.t": "Country data by region",
+  "hq.ajustes.regiones.what": "Which regions of country data (diesel, visas, insurance, climate, workshops…) the app keeps on the phone and how much each one weighs.",
+  "hq.ajustes.regiones.use": "Tick a region before leaving if you will look at its countries offline. Those on your routes download by themselves."
 }

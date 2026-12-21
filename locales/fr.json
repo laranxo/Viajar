@@ -4084,5 +4084,16 @@
   "ej.rb.ford.note": "Après la pluie il y a de l'eau : vérifier le fond à pied avant de traverser.",
   "ej.rb.view": "Point de vue de la grande dune",
   "ej.photo": "Exemple",
-  "ej.tour": "Avec le voyage d'exemple"
+  "ej.tour": "Avec le voyage d'exemple",
+  "set.reg": "Données des pays par région",
+  "set.regNote": "L’app ne télécharge que les données des régions que vous utilisez : celle de départ, celles des itinéraires de vos scénarios et celles cochées ici. Avec connexion, une nouvelle région se télécharge seule quand vous l’ajoutez à un itinéraire. Ce que vous décochez est retiré à la prochaine ouverture de l’app.",
+  "set.regHome": "toujours",
+  "set.regRoute": "dans vos itinéraires",
+  "set.regKb": "{n} Ko",
+  "set.regPending": "pas encore téléchargée (connexion nécessaire)",
+  "pc.regMissing": "Les données de {reg} ne sont pas sur le téléphone : l’app ne télécharge que les régions de vos itinéraires et celles choisies dans Réglages.",
+  "pc.regGet": "Télécharger",
+  "hq.ajustes.regiones.t": "Données des pays par région",
+  "hq.ajustes.regiones.what": "Quelles régions de données des pays (gazole, visas, assurances, climat, garages…) l’app garde sur le téléphone et combien pèse chacune.",
+  "hq.ajustes.regiones.use": "Cochez une région avant de partir si vous consulterez ses pays hors connexion. Celles de vos itinéraires se téléchargent seules."
 }

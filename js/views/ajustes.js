@@ -4,7 +4,8 @@
 import {html, th, tmd} from '../html.js';
 import {hq, item} from '../helpitems.js';
 import {feedbackBtn} from '../feedback.js';
-import {S} from '../model.js';
+import {S, DB, regionsNeeded} from '../model.js';
+import {REGION_ORDER, HOME_REGION, regionMissing} from '../regions.js';
 import {currencies, NATIONALITIES, natsWithData} from '../countries.js';
 import {updateFx} from '../online.js';
 import {homeCur, rateSource, HOME_CURS} from '../money.js';
@@ -71,6 +72,17 @@ const calcBox = (st = S.settings) => html`<h2>${t('set.calc')} ${hq('ajustes.cal
   <p class="small muted">${t('set.defNote')}</p>
   <div class="card row">${Object.entries(DEFAULTS).map(([k, l]) => field(k, l, st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}</div>`;
 
+/** Datos de países por regiones (js/regions.js): las que baja la app y las que eliges tú, con lo que pesa cada una. */
+function regionsBox(st = S.settings) {
+  const need = new Set(regionsNeeded()), mine = new Set(st.regions), kb = DB.meta.region_kb || {};
+  const rs = REGION_ORDER.filter(r => (DB.meta.regions || []).includes(r));
+  return html`<h2 id="regiones">${t('set.reg')} ${hq('ajustes.regiones')}</h2>
+  <div class="card"><p class="small">${t('set.regNote')}</p>
+    <ul class="checks">${rs.map(r => { const auto = need.has(r) && !mine.has(r), why = r === HOME_REGION ? t('set.regHome') : auto ? t('set.regRoute') : '';
+      return html`<li><label><input type="checkbox" data-ch="dbRegion" data-r="${r}" ${need.has(r) ? 'checked' : ''} ${auto ? 'disabled' : ''}> ${t(`pc.reg.${r}`)}
+        <span class="small muted">· ${t('set.regKb', {n: kb[r] ?? '?'})}${why ? ' · ' + why : ''}${need.has(r) && regionMissing(DB, r) ? ' · ' + t('set.regPending') : ''}</span></label></li>`; })}</ul></div>`;
+}
+
 /** Instalar la app: instalada, iPhone, Android o botón de instalar. */
 const installBox = () => html`<h2 id="instalar">${t('set.install')} ${hq('ajustes.instalar')}</h2>
   <div class="card">${isInstalled() ? html`<p>${t('set.installed')}</p>`
@@ -94,7 +106,7 @@ const aboutBox = () => html`<h2 id="acerca">${t('set.about')} ${hq('ajustes.acer
 /** Grupos de Ajustes (n.º 8 de «más intuitiva», Manu 2026-12-20): id, clave del título set.grp.<id> y sus bloques. */
 const GROUPS = st => [
   ['look', [lookBox(st), a11yBox(), menuCard()]],
-  ['data', [backupBox(), syncBox(), profilesBox(), deviceBox()]],
+  ['data', [backupBox(), syncBox(), profilesBox(), deviceBox(), regionsBox()]],
   ['calc', [calcBox(st), catsSection(st), driveCard()]],
   ['net', [onlineBox(st), netBox(), privacyBox()]]
 ];
@@ -159,6 +171,12 @@ on('change', 'homeCur', async el => {
   S.settings.homeCur = el.value;
   if (navigator.onLine && el.value !== 'EUR' && !S.live.fx[el.value]) await updateFx();
   return commit();
+});
+on('change', 'dbRegion', el => {
+  const r = el.dataset.r, mine = S.settings.regions;
+  if (el.checked && !mine.includes(r)) mine.push(r);
+  if (!el.checked) S.settings.regions = mine.filter(x => x !== r); // sus datos se quitan la próxima vez que se abra la app
+  return commit(); // al guardar se baja la región si falta (events.moreRegions)
 });
 on('change', 'lang', async el => { await chooseLang(el.value); translateDom(); render(); });
 on('click', 'theme', el => { setTheme(el.dataset.v); render(); });

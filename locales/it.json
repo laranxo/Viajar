@@ -4084,5 +4084,16 @@
   "ej.rb.ford.note": "Dopo la pioggia porta acqua: controllare il fondo a piedi prima di attraversare.",
   "ej.rb.view": "Belvedere della duna grande",
   "ej.photo": "Esempio",
-  "ej.tour": "Con il viaggio di esempio"
+  "ej.tour": "Con il viaggio di esempio",
+  "set.reg": "Dati dei paesi per regione",
+  "set.regNote": "L’app scarica solo i dati delle regioni che usi: quella di partenza, quelle dei percorsi dei tuoi scenari e quelle che spunti qui. Con connessione, una regione nuova si scarica da sola quando la metti in un percorso. Ciò che togli si rimuove la prossima volta che apri l’app.",
+  "set.regHome": "sempre",
+  "set.regRoute": "nei tuoi percorsi",
+  "set.regKb": "{n} KB",
+  "set.regPending": "non ancora scaricata (serve connessione)",
+  "pc.regMissing": "I dati di {reg} non sono sul telefono: l’app scarica solo le regioni dei tuoi percorsi e quelle scelte nelle Impostazioni.",
+  "pc.regGet": "Scarica",
+  "hq.ajustes.regiones.t": "Dati dei paesi per regione",
+  "hq.ajustes.regiones.what": "Quali regioni di dati dei paesi (gasolio, visti, assicurazioni, clima, officine…) l’app tiene sul telefono e quanto pesa ciascuna.",
+  "hq.ajustes.regiones.use": "Spunta una regione prima di partire se guarderai i suoi paesi senza connessione. Quelle dei tuoi percorsi si scaricano da sole."
 }

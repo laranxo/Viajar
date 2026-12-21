@@ -4084,5 +4084,16 @@
   "ej.rb.ford.note": "Tras lluvia lleva agua: mirar el fondo a pie antes de cruzar.",
   "ej.rb.view": "Mirador de la duna grande",
   "ej.photo": "Ejemplo",
-  "ej.tour": "Con el viaje de ejemplo"
+  "ej.tour": "Con el viaje de ejemplo",
+  "set.reg": "Datos de países por regiones",
+  "set.regNote": "La app baja solo los datos de las regiones que usas: la de salida, las de las rutas de tus escenarios y las que marques aquí. Con conexión, una región nueva se baja sola al meterla en una ruta. Lo que desmarques se quita la próxima vez que abras la app.",
+  "set.regHome": "siempre",
+  "set.regRoute": "en tus rutas",
+  "set.regKb": "{n} KB",
+  "set.regPending": "sin bajar aún (necesita conexión)",
+  "pc.regMissing": "Los datos de {reg} no están en el móvil: la app solo baja las regiones de tus rutas y las que elijas en Ajustes.",
+  "pc.regGet": "Descargar",
+  "hq.ajustes.regiones.t": "Datos de países por regiones",
+  "hq.ajustes.regiones.what": "Qué regiones de datos de países (gasóleo, visados, seguros, clima, talleres…) guarda la app en el móvil y cuánto pesa cada una.",
+  "hq.ajustes.regiones.use": "Marca una región antes de salir si vas a mirar sus países sin conexión. Las de tus rutas se bajan solas."
 }

@@ -4084,5 +4084,16 @@
   "ej.rb.ford.note": "Nach Regen führt es Wasser: den Grund vor dem Durchfahren zu Fuß prüfen.",
   "ej.rb.view": "Aussichtspunkt große Düne",
   "ej.photo": "Beispiel",
-  "ej.tour": "Mit der Beispielreise"
+  "ej.tour": "Mit der Beispielreise",
+  "set.reg": "Länderdaten nach Regionen",
+  "set.regNote": "Die App lädt nur die Daten der Regionen, die du nutzt: die Startregion, die auf den Routen deiner Szenarien und die hier angehakten. Mit Verbindung lädt sich eine neue Region von selbst, wenn du sie in eine Route aufnimmst. Was du abwählst, wird beim nächsten Öffnen der App entfernt.",
+  "set.regHome": "immer",
+  "set.regRoute": "auf deinen Routen",
+  "set.regKb": "{n} KB",
+  "set.regPending": "noch nicht geladen (braucht Verbindung)",
+  "pc.regMissing": "Die Daten von {reg} sind nicht auf dem Handy: Die App lädt nur die Regionen deiner Routen und die in den Einstellungen gewählten.",
+  "pc.regGet": "Herunterladen",
+  "hq.ajustes.regiones.t": "Länderdaten nach Regionen",
+  "hq.ajustes.regiones.what": "Welche Regionen mit Länderdaten (Diesel, Visa, Versicherungen, Klima, Werkstätten…) die App auf dem Handy speichert und wie viel jede wiegt.",
+  "hq.ajustes.regiones.use": "Hake eine Region vor der Abfahrt an, wenn du ihre Länder offline ansehen willst. Die deiner Routen laden sich von selbst."
 }

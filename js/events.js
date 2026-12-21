@@ -1,7 +1,8 @@
 // Eventos declarativos: en el HTML, data-act="nombre" (clic), data-ch="nombre" (cambio), data-in="nombre" (cada tecla)
 // y data-sub="nombre" (formulario).
-// Cada pantalla registra sus manejadores con on(); main.js los despacha.
-import {save, applyUserEdits} from './model.js';
+// Cada pantalla registra sus manejadores con on(); main.js los despacha. Al guardar se bajan las regiones de la base
+// que pida la ruta nueva (model.ensureRegions).
+import {save, applyUserEdits, ensureRegions} from './model.js';
 import {fitAll} from './fitdays.js';
 import {checkNum} from './valid.js';
 import {toast} from './util.js';
@@ -22,9 +23,11 @@ export const setRenderer = fn => { renderFn = fn; };
 /** Repinta la pantalla actual sin guardar. */
 export const render = () => renderFn();
 /** Guarda el estado y repinta; devuelve false si no se pudo guardar. Antes cuadra los escenarios de ruta base sin tocar (js/fitdays.js). */
-export async function commit() { fitAll(); const ok = await save(); render(); return ok; }
+export async function commit() { fitAll(); const ok = await save(); render(); await moreRegions(); return ok; }
 /** Igual, pero tras cambiar datos de la base (ferris, fronteras, lugares, datos añadidos). */
-export async function commitData() { applyUserEdits(); fitAll(); await save(); render(); }
+export async function commitData() { applyUserEdits(); fitAll(); await save(); render(); await moreRegions(); }
+/** Si la ruta o los ajustes piden una región de la base que aún no está (js/regions.js), la baja y repinta. */
+async function moreRegions() { if (await ensureRegions().catch(() => false)) render(); }
 
 /**
  * Cambio de un campo numérico con su regla (js/valid.js). Si el valor vale, lo guarda con apply(v) y repinta;

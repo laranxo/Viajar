@@ -11,7 +11,7 @@ export const LANGS = {es: 'Español', en: 'English', fr: 'Français', de: 'Deuts
 const LANG_KEY = 'xo.idioma'; // i18n: no (clave guardada)
 
 let lang = 'es', dict = ES, plural = new Intl.PluralRules('es');
-/** Textos de la base de datos en el idioma actual: {texto en español: traducción} (data/db.<idioma>.json, js/dbtext.js). */
+/** Textos de la base de datos en el idioma actual: {texto en español: traducción} (data/db/<parte>.<idioma>.json, js/dbtext.js). */
 let dbd = {};
 const missed = new Set();
 
@@ -53,10 +53,23 @@ export async function setLang(code) {
   let d = ES, db = {};
   if (code !== 'es') {
     try { d = (await import(`../locales/${code}.json`, {with: {type: 'json'}})).default; } catch { code = 'es'; }
-    if (code !== 'es') try { db = (await import(`../data/db.${code}.json`, {with: {type: 'json'}})).default; } catch { /* base en español */ }
+    if (code !== 'es') db = await loadDbDict(code);
   }
   useDict(code, d, db);
   if (globalThis.document?.documentElement) Object.assign(document.documentElement, {lang: code, dir: dir()});
+}
+
+/** Regiones de la base en uso (model.loadDB): sus textos se cargan con los del núcleo (data/db/, js/regions.js). */
+let dbRegions = [];
+/** Textos de la base en un idioma: los del núcleo y los de cada región en uso. Lo que no se pueda bajar, en español. */
+async function loadDbDict(code) {
+  const parts = await Promise.allSettled(['core', ...dbRegions].map(p => import(`../data/db/${p}.${code}.json`, {with: {type: 'json'}})));
+  return Object.assign({}, ...parts.filter(p => p.status === 'fulfilled').map(p => p.value.default));
+}
+/** La base en uso lleva estas regiones: carga sus textos en el idioma actual (antes de traducirla). */
+export async function setDbRegions(regions) {
+  dbRegions = [...regions];
+  if (lang !== 'es') dbd = await loadDbDict(lang);
 }
 
 /** Objeto {id: nombre} cuyos nombres salen de las claves «prefijo.id» en el idioma de cada momento (getters

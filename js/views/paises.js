@@ -17,10 +17,11 @@ import {STD_FIELDS, fieldId, countryData} from '../newcountry.js';
 import {LEVELS} from '../safety.js';
 import {FERRY_CLASSES, FERRY_CLASS_SRC} from '../vehicles.js';
 import {brandOf, otherBrandDatum} from '../brands.js';
+import {REGION_ORDER, regionMissing} from '../regions.js';
 
 const CATEGORIES = labels('pc.cat', ['economia', 'combustible', 'visados', 'aduanas', 'seguros', 'carreteras', 'vida', 'mantenimiento']); // i18n: claves pc.cat.*
 /** Grupos del selector de país, en orden (nombre en pc.reg.*); los que no encajan van a «Añadidos por ti». */
-const REGIONS = ['europa', 'norte_africa', 'ue', 'resto_europa', 'este', 'balcanes', 'turquia', 'ruta_seda', 'asia', 'america', 'usuario'];
+const REGIONS = REGION_ORDER;
 const regionOf = c => REGIONS.includes(DB.countries[c]?.region) ? DB.countries[c].region : 'usuario';
 const countrySelect = (list, sel) => html`<select data-ch="country" aria-label="${t('hoy.country')}">${REGIONS.map(r => {
   const xs = list.filter(x => regionOf(x) === r);
@@ -104,6 +105,11 @@ function correctionsLine() {
   const n = Object.keys(S.overrides).length, b = n && feedbackBtn(t('pc.ov.send'), 'dato', correctionsText());
   return b ? html`<p class="small">✏️ ${t('pc.ov.mine', {n})} ${b}</p>` : '';
 }
+/** Aviso si los datos de la región del país aún no están en el móvil (js/regions.js), con el botón para bajarlos. */
+function regionLine(c) {
+  const r = DB.countries[c]?.region;
+  return regionMissing(DB, r) ? html`<div class="warn info">${t('pc.regMissing', {reg: t(`pc.reg.${r}`)})} <button class="sm" data-act="dbRegionGet" data-r="${r}">${t('pc.regGet')}</button></div>` : '';
+}
 /** Pinta Países: ficha del país elegido con sus datos y fuentes, seguridad, fronteras, ferris, lugares y alta de países. */
 export function view() {
   const order = REGIONS, list = Object.keys(DB.countries).sort((a, b) => order.indexOf(regionOf(a)) - order.indexOf(regionOf(b)));
@@ -123,6 +129,7 @@ export function view() {
   ${DB.countries[c]?.custom ? html`<div class="warn info">${t('pc.custom')} <button class="sm" data-act="cDel" data-c="${c}">${t('pc.del')}</button></div>` : ''}
   ${live ? html`<p class="small">${t('pc.fx', {rate: fmt(live.rate, 3), cur: ccur(c), src: live.src, date: fdate(live.date)})}</p>` : ''}
   ${correctionsLine()}
+  ${regionLine(c)}
   ${safetyCard(c)}
   ${Object.entries(CATEGORIES).map(([cat, title]) => { const L = items.filter(x => x.category === cat);
     return L.length ? html`<h2 data-fold="${cat}">${cat === 'visados' ? t('pc.visas', {title, nat}) : title} ${hq('paises.datos')}</h2>${L.map(dataCard)}` : ''; })}
@@ -287,3 +294,8 @@ on('click', 'safetySave', el => {
   return commitData();
 });
 on('click', 'safetyReset', el => { delete S.edit.safety[el.closest('[data-c]').dataset.c]; return commitData(); });
+on('click', 'dbRegionGet', el => {
+  if (!navigator.onLine) return toast(t('upd.offline'));
+  if (!S.settings.regions.includes(el.dataset.r)) S.settings.regions.push(el.dataset.r);
+  return commit(); // al guardar se baja la región (events.moreRegions)
+});
