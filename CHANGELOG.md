@@ -8,10 +8,23 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.305.0 · 2026-12-21
+## 2.308.0 · 2026-12-21
 - 🏔️ Cinco países nuevos de la ruta de la seda: Kazajistán, Uzbekistán, Kirguistán, Tayikistán y Turkmenistán. Gasóleo, cambio, visado, aduana, seguro de cada país, tasas de entrada de Turkmenistán, seguridad, clima, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 230)
 - 🗺️ Ruta base nueva: Asia central en unas siete semanas desde Almaty, con el lago Issyk-Kul, Song-Kul, Taskent, Samarcanda, Bujará y Jiva. (PR 230)
 - 🚁 Los drones no entran en Uzbekistán; Turkmenistán solo con visado de tránsito de 5 días o con agencia. (PR 230)
+
+## 2.307.0 · 2026-12-21
+- 🔎 Revisión del roadbook antes de salir: al editar, la app señala giros fuertes de la pista sin viñeta, flechas que dicen el lado contrario, viñetas casi encima de otra, tramos largos sin ninguna, propuestas sin revisar y viñetas sin texto. «Ver» va a la viñeta y «＋ Añadir» pone la que falta. (PR 236)
+
+## 2.306.0 · 2026-12-21
+- ▸ Al volver a una pantalla, sus bloques salen otra vez como vienen de serie (los secundarios, plegados), aunque los abrieras la última vez. Lo que abres o pliegas, también los grupos por país, vale mientras sigues en ella. (PR 237)
+
+## 2.305.0 · 2026-12-21
+- 👆 Listas más limpias: en Diario toca un día para corregirlo, en Gastos toca un apunte para cambiar su partida y en Mantenimiento toca un apunte del historial para editarlo; borrar queda en su «⋯», en rojo. (PR 234)
+- 🧾 Mantenimiento: un solo «＋ Apuntar avería o arreglo» (eliges el tipo dentro) y «💾 Guardar en Excel». (PR 234)
+- ⇄ Escenarios: «＋ Escenario ▾» para copiar el activo o empezar desde una ruta base; usar o borrar cada uno, en el «⋯» junto a su nombre. (PR 234)
+- 🚚 Vehículo: duplicar y borrar, en el «⋯» junto a «＋ Añadir mi vehículo». (PR 234)
+- ✎ «Partidas» ya no va entre las partidas de Hoy, sino debajo; Diario › Ruta recorrida y Datos, con un botón principal y el resto en «⋯». (PR 234)
 
 ## 2.304.0 · 2026-12-21
 - ⏺ Viñetas al grabar: en Navegar, mientras grabas, 📍 Marcar y luego «📋 Viñeta» (giro, peligro, vado…) con su peligro (! a !!!), foto y nota de voz. Al parar, la pista grabada trae su roadbook hecho. (PR 233)

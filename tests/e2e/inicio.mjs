@@ -101,8 +101,8 @@ export default async () => {
     assert.deepEqual(errors, []);
   });
 
-  await ok('bloques plegados: salen con ▸ y su «?», se despliegan al tocar el título o todos a la vez, se recuerda y los enlaces los abren', async () => {
-    const reset = () => page.evaluate(async () => { const m = await import('./js/model.js'); m.S.settings.blockOpen = {}; await m.save(); });
+  await ok('bloques plegados: salen con ▸ y su «?», se despliegan al tocar el título o todos a la vez, al volver salen como de serie y los enlaces los abren', async () => {
+    const reset = () => go('panel'); // otra pantalla: lo plegado y desplegado vuelve a como viene de serie
     await keepOpen(false); await reset();
     try {
       // cada bloque de FOLDED sale plegado en su pantalla, con el «?» a la vista
@@ -116,7 +116,7 @@ export default async () => {
           assert.deepEqual([st.open, st.q, st.body > 0], [false, true, true], id);
         }
       }
-      // Ajustes empieza corta; tocar el título despliega, se recuerda al recargar y vuelve a plegar
+      // Ajustes empieza corta; tocar el título despliega, sigue así al repintar, al volver sale plegado y vuelve a plegar
       await go('ajustes');
       const tall = () => page.evaluate(() => document.documentElement.scrollHeight / innerHeight);
       const short = await tall();
@@ -126,9 +126,13 @@ export default async () => {
       await page.click('#instalar', {position: {x: 60, y: 10}});
       assert.equal(await page.isVisible(body), true);
       assert.equal(await page.getAttribute('#instalar .fold-b', 'aria-expanded'), 'true');
+      await page.evaluate(async () => (await import('./js/events.js')).render());
+      assert.equal(await page.isVisible(body), true, 'sigue abierto al repintar');
+      await go('panel'); await go('ajustes');
+      assert.equal(await page.isVisible(body), false, 'al volver, plegado como de serie (Manu 2026-12-21)');
       await page.waitForTimeout(300); await page.reload(); await page.waitForTimeout(500);
-      assert.equal(await page.isVisible(body), true, 'se recuerda al recargar');
-      await page.click('#instalar .fold-b');
+      assert.equal(await page.isVisible(body), false, 'nada se guarda');
+      await page.click('#instalar .fold-b'); await page.click('#instalar .fold-b');
       assert.equal(await page.isVisible(body), false);
       // el «?» de un título plegado abre su ayuda sin desplegar el bloque
       await page.click('#instalar .hq'); await page.waitForTimeout(200);
@@ -141,6 +145,7 @@ export default async () => {
       // botón de todos, abajo a la derecha con ↑ ↓: con alguno plegado los despliega; con todos abiertos, los pliega
       await reset(); await go('ajustes');
       const all = '#jump .fold-all', states = () => page.$$eval('main .fold-h', hs => hs.map(h => h.classList.contains('fold-open')));
+      const fresh = await states();
       assert.equal(await page.isVisible(all), true);
       assert.equal(await page.textContent(all), '▾ Desplegar todo');
       await page.click(all);
@@ -150,16 +155,11 @@ export default async () => {
       assert.ok((await states()).every(Boolean), 'siguen abiertos al repintar');
       await page.click(all);
       assert.ok(!(await states()).some(Boolean), 'todos plegados');
-      // «Desplegar todo» vale solo mientras se está en la pantalla: al volver, sale como se dejó bloque a bloque
-      // (Manu 2026-12-21: al cambiar de pantalla salían secciones desplegadas que no había abierto)
-      await page.click('#instalar .fold-b'); await page.click(all);
-      assert.ok((await states()).every(Boolean));
+      // «Desplegar todo» vale solo mientras se está en la pantalla: al volver, sale como de serie
+      await page.click(all);
       await go('panel'); await go('ajustes');
-      const back = await states();
-      assert.ok(back.some(x => !x), 'no todo abierto');
-      assert.equal(await page.getAttribute('#instalar .fold-b', 'aria-expanded'), 'true', 'lo abierto a mano sigue abierto');
-      assert.deepEqual(await page.evaluate(async () => (await import('./js/model.js')).S.settings.blockOpen), {'ajustes.instalar': true}, 'solo se recuerda lo elegido a mano');
-      // los datos de Países se recuerdan por categoría: abrir «Seguros» en un país no abre otra categoría en otro
+      assert.deepEqual(await states(), fresh, 'Ajustes vuelve como de serie');
+      // los datos de Países van por categoría: abrir «Seguros» en un país no abre otra categoría al cambiar de país
       await go('paises');
       const cats = () => page.$$eval('main .fold-h:has([data-hq="paises.datos"])', hs => hs.filter(h => h.classList.contains('fold-open')).map(h => h.dataset.fold));
       await page.selectOption('main select[data-ch=country]', 'MA'); await page.waitForTimeout(200);

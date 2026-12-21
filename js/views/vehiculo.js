@@ -4,7 +4,7 @@ import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S} from '../model.js';
 import {TERRAINS, typedVehicle} from '../defaults.js';
-import {field, options, isNum} from '../components.js';
+import {field, options, isNum, moreMenu, dangerItem} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {allowAdd} from '../apoyoui.js';
 import {VEHICLE, FACTOR} from '../valid.js';
@@ -58,7 +58,7 @@ export function view() {
   <div class="card row">
     <div><label for="vehSel">${t('veh.active', {n: S.vehicles.length})}</label><select id="vehSel" data-ch="vehSel">${options(S.vehicles.map(v => [v.id, v.name || t('u.unnamed')]), S.vehicleId)}</select></div>
     <button data-act="vehAdd" class="pri" aria-expanded="${picking}">${t('veh.add')}</button>
-    <button data-act="vehDup">${t('veh.dup')}</button>${S.vehicles.length > 1 ? html`<button data-act="vehDel">${t('veh.del')}</button>` : ''}
+    ${moreMenu([html`<button class="sm" data-act="vehDup">${t('veh.dup')}</button>`, S.vehicles.length > 1 ? dangerItem('vehDel', t('veh.del')) : ''])}
     ${hq('vehiculo.activo', true)}
   </div>
   ${picking ? html`<div class="card"><p class="small">${t('veh.add.pick')}</p><div class="btns">${TYPE_OPTS.map(([k, l]) => html`<button data-act="vehNew" data-k="${k}">${l}</button>`)}</div></div>` : ''}

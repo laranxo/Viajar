@@ -65,7 +65,7 @@ export function view() {
     <p class="small">${s.nextKm != null ? th('maint.next', {km: html`<b>${fmt(s.nextKm)} km</b>`, every: fmt(interval(x, m))}) + ' ' : ''}${s.due ? t('maint.byDate', {date: fdate(s.due)}) + ' ' : ''}</p>
     <label for="mt_${x.id}_parts">${t('maint.f.parts')}</label><textarea rows="2" data-ch="mTask" data-id="${x.id}" id="mt_${x.id}_parts" data-k="parts">${x.parts || ''}</textarea>
     <p class="small muted">${x.svc ? t('maint.svc', {svc: x.svc}) + ' · ' : ''}${x.src || t('maint.own')}${x.parts && x.svc ? ' · ' + t('maint.partsFile') : ''}</p>
-    <div class="row tight"><button class="sm pri" data-act="mDone" data-id="${x.id}">${t('maint.done')}</button><button class="sm" data-act="mDel" data-id="${x.id}">${t('u.remove')}</button></div>
+    <div class="row tight"><button class="sm pri" data-act="mDone" data-id="${x.id}">${t('maint.done')}</button><button class="sm danger" data-act="mDel" data-id="${x.id}">✕ ${t('maint.del')}</button></div>
   </details>`; })}
   <div class="row tight"><button class="sm" data-act="mAdd">${t('maint.add')}</button></div>
   ${PLANS[m.plan] ? html`<p class="small muted">${t('maint.manual', {note: PLANS[m.plan].note, km: fmt(PLANS[m.plan].first || 0)})}</p>` : ''}
@@ -82,13 +82,13 @@ const kind = k => t(`maint.log.kind.${k}`);
 function logView(m) {
   const rows = logRows(m, S.expenses);
   return html`<h2>${t('maint.log')} ${hq('mantenimiento.historial')}</h2>
-  ${actionBar('', html`<button data-act="mLogNew" data-k="averia">${LOG_ICON.averia} ${t('maint.log.newFault')}</button><button data-act="mLogNew" data-k="arreglo">${LOG_ICON.arreglo} ${t('maint.log.newFix')}</button>${rows.length ? html`<button data-act="mLogXlsx">${t('maint.log.xlsx')}</button>` : ''}`)}
+  ${actionBar('', html`<button class="pri" data-act="mLogNew" data-k="arreglo">＋ ${t('maint.log.new')}</button>${rows.length ? html`<button data-act="mLogXlsx">💾 ${t('maint.log.xlsx')}</button>` : ''}`)}
   ${LOG_KINDS.includes(editing) ? logForm({kind: editing, date: today(), km: m.odo ?? null}, true) : ''}
-  ${rows.length ? html`<ul class="dense mlog">${rows.map(x => x.id === editing ? html`<li>${logForm(x)}</li>` : html`<li>
+  ${rows.length ? html`<ul class="dense mlog">${rows.map(x => x.id === editing ? html`<li>${logForm(x)}</li>` : html`<li data-row="mLogEdit" data-id="${x.id}">
     <b>${LOG_ICON[x.kind]} ${x.title || kind(x.kind)}</b> <span class="small muted">· ${fdate(x.date)}${x.km != null ? ` · ${fmt(x.km)} km` : ''}${x.place ? ` · ${x.place}` : ''}</span>
     ${x.fix || x.parts || x.shop || x.cost ? html`<div class="small">${[x.fix, x.parts && t('maint.log.partsIs', {p: x.parts}), x.shop, x.cost ? cash(x.cost, x.cur || 'EUR', 2) : ''].filter(Boolean).join(' · ')}</div>` : ''}
     ${x.note ? html`<div class="small muted">${x.note}</div>` : ''}
-    <button class="sm" data-act="mLogEdit" data-id="${x.id}">${t('u.edit')}</button></li>`)}</ul>` : html`<p class="small muted">${t('maint.log.none')}</p>`}`;
+    <button class="sm" data-act="mLogEdit" data-id="${x.id}" aria-label="${t('u.edit')}" title="${t('u.edit')}">✎</button></li>`)}</ul>` : html`<p class="small muted">${t('maint.log.none')}</p>`}`;
 }
 
 /** Formulario de un apunte del historial (nuevo: también «Apuntar el coste en Gastos»). */
@@ -105,7 +105,7 @@ function logForm(x, isNew = false) {
     ${field('note', t('j.th.note'), x.note || '', 'text')}
     ${!x.expense ? html`<div class="row"><label class="btn"><input type="checkbox" id="mLogExp" checked> ${t('maint.log.toExpense')}</label>
       <div><label for="mLogC">${t('hoy.country')}</label><select id="mLogC">${countryOptions(L.country)}</select></div></div>` : html`<p class="small muted">${t('maint.log.inExpenses')}</p>`}
-    <div class="btns"><button class="pri" data-act="mLogSave">${t('u.save')}</button><button data-act="mLogCancel">${t('u.cancel')}</button>${isNew ? '' : html`<button data-act="mLogDel" data-id="${x.id}">${t('u.delete')}</button>`}</div>
+    <div class="btns"><button class="pri" data-act="mLogSave">${t('u.save')}</button><button data-act="mLogCancel">${t('u.cancel')}</button>${isNew ? '' : html`<button class="danger" data-act="mLogDel" data-id="${x.id}">✕ ${t('u.delete')}</button>`}</div>
   </div>`;
 }
 

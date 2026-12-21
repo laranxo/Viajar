@@ -10,9 +10,9 @@ import {$, toast, shortName, esc} from './util.js';
 import {drawNav, autoHideHeader, goTo, screenOn, SECTIONS, HEADER, screensOf} from './nav.js';
 import {hiddenTabs, hiddenNote, hideBlocks} from './menu.js';
 import {initScrollNav} from './scrollnav.js';
-import {foldNotes, resetPages, closeMenus} from './components.js';
+import {foldNotes, resetPages, closeMenus, fitMenu} from './components.js';
 import {glueHelp} from './helpitems.js';
-import {foldBlocks, initFold, openForPrint} from './fold.js';
+import {foldBlocks, initFold, openForPrint, startVisit} from './fold.js';
 import {maxify} from './maxi.js';
 import {a11yPass, initA11y} from './a11y.js';
 import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate, VERSION} from './install.js';
@@ -77,6 +77,7 @@ function draw() {
   const first = String(onboard(name) || notice(name)); // de una en una, para que el plan se vea (C-18): primer uso en 3 pasos (o el aviso, a quien ya lo hizo) y luego la del contador
   // al repintar la misma pantalla, las fichas abiertas (<details id>) siguen abiertas: escribir en una no la cierra
   const keep = changed ? [] : [...document.querySelectorAll('#main details[open][id]')].map(d => d.id); // i18n: no (selector)
+  startVisit(name); // otra pantalla: lo plegado y desplegado vuelve a como viene de serie
   paintPass(true);
   const top = String(exampleBar()) + first + String(first || tourActive() ? '' : statsNote(name)) + String(hiddenNote(name)); // banda del ejemplo y avisos
   try { $('#main').innerHTML = localizeHtml(top + String(v.view()), S.settings); } // millas, galones… si se eligen
@@ -112,15 +113,22 @@ function drawUpdate() {
     <div class="row"><button class="pri" id="updYes">${t('app.update.yes')}</button><button id="updNo">${t('app.update.no')}</button><button id="updNews">${t('app.update.news')}</button></div>`);
 }
 
-/** Delegación: data-act (clic), data-ch (cambio), data-in (cada tecla) y data-sub (formulario) → manejadores registrados con on(). */
+/** Lo que, dentro de una fila con data-row, hace lo suyo y no abre la fila. */
+const ROW_SKIP = 'a, button, input, select, textarea, label, summary, details.smenu'; // i18n: no (selector)
+/**
+ * Delegación: data-act (clic), data-ch (cambio), data-in (cada tecla) y data-sub (formulario) → manejadores registrados
+ * con on(). En una lista, tocar la fila (fuera de sus botones y campos) hace su acción principal: data-row="acción"
+ * (reglas de los botones); el manejador recibe la fila, con sus data-* como un botón.
+ */
 function dispatch(type, attr) {
   return e => {
-    const el = e.target.closest(`[${attr}]`);
+    let el = e.target.closest(`[${attr}]`), name = el?.getAttribute(attr);
+    if (!el && type === 'click' && !e.target.closest(ROW_SKIP)) { el = e.target.closest('[data-row]'); name = el?.dataset.row; }
     if (!el) return;
-    const fn = handler(type, el.getAttribute(attr));
+    const fn = handler(type, name);
     if (!fn) return;
     if (type === 'submit') e.preventDefault();
-    const fail = err => logError(err, `${type}/${el.getAttribute(attr)}`);
+    const fail = err => logError(err, `${type}/${name}`);
     try { Promise.resolve(fn(el, e)).catch(fail); } catch (err) { fail(err); } // fallos síncronos y asíncronos
   };
 }
@@ -182,6 +190,7 @@ async function start() {
   setRenderer(draw);
   const main = $('#main');
   document.addEventListener('click', closeMenus, true);
+  document.addEventListener('toggle', fitMenu, true); // «toggle» no sube: se escucha al bajar
   main.addEventListener('click', dispatch('click', 'data-act'));
   main.addEventListener('change', dispatch('change', 'data-ch'));
   main.addEventListener('input', dispatch('input', 'data-in'));

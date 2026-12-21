@@ -1,7 +1,7 @@
 // Piezas de interfaz reutilizables.
 import {html, raw} from './html.js';
 import {t, has, dbText, locale} from './i18n.js';
-import {DB, S, allPlaces, doubt, save} from './model.js';
+import {DB, S, allPlaces, doubt} from './model.js';
 import {CATS} from './defaults.js';
 import {cname} from './countries.js';
 import {on, render} from './events.js';
@@ -9,6 +9,7 @@ import {expenseCats} from './cats.js';
 import {fmt, fdate, uid, numOrNull} from './util.js';
 import {eur} from './money.js';
 import {hq} from './helpitems.js';
+import {visitOpen, setVisitOpen} from './fold.js';
 import {feedbackBtn} from './feedback.js';
 
 /** Orden alfabético en el idioma de la app. */
@@ -17,19 +18,19 @@ export const abc = (a, b) => new Intl.Collator(locale()).compare(a, b);
 /**
  * Lista larga partida en bloques plegables por país (o por lo que devuelva key), en orden alfabético del idioma.
  * name(k): título del grupo (por defecto, el país); info(k, xs): lo que va al lado (cuenta, tamaño…);
- * open(k, xs): si empieza abierto; body(xs, k): su contenido. Lo que abras o pliegues se recuerda en
- * S.settings.folds[id + '.' + k] (también al repintar). first: claves que van antes que el resto.
+ * open(k, xs): si empieza abierto; body(xs, k): su contenido. Lo que abras o pliegues sigue así al repintar, mientras
+ * sigas en la pantalla (visitOpen de js/fold.js, clave id + '.' + k). first: claves que van antes que el resto.
  */
 export function foldGroups(id, items, key, {name = cname, info = () => '', open = () => false, body, first = []}) {
   const by = new Map();
   for (const x of items) { const k = key(x); by.has(k) ? by.get(k).push(x) : by.set(k, [x]); }
   const rank = k => first.includes(k) ? first.indexOf(k) - first.length : 0;
   return [...by].map(([k, xs]) => ({k, xs, n: name(k)})).sort((a, b) => rank(a.k) - rank(b.k) || abc(a.n, b.n)).map(({k, xs, n}) => {
-    const fk = `${id}.${k}`, isOpen = S.settings.folds?.[fk] ?? open(k, xs);
+    const fk = `${id}.${k}`, isOpen = visitOpen(fk) ?? open(k, xs);
     return html`<details class="grp"${isOpen ? ' open' : ''}><summary data-act="grpFold" data-k="${fk}"><b>${n}</b> ${info(k, xs)}</summary>${body(xs, k)}</details>`;
   });
 }
-on('click', 'grpFold', el => { (S.settings.folds ||= {})[el.dataset.k] = !el.parentElement.open; return save(); });
+on('click', 'grpFold', el => { setVisitOpen(el.dataset.k, !el.parentElement.open); });
 
 /** Estado de un dato (confirmado, estimado…), en el idioma actual si es uno conocido. */
 export const badge = s => html`<span class="st st-${s}">${has(`st.${s}`) ? t(`st.${s}`) : s}</span>`;
@@ -61,6 +62,16 @@ export function moreMenu(items, {text = '', label = t('u.menu'), cls = ''} = {})
 }
 /** Opción de un menú que deshace trabajo o borra: la última y en rojo (regla 6). */
 export const dangerItem = (act, label, attrs = '') => html`<button class="sm danger" data-act="${act}" ${raw(attrs)}>✕ ${label}</button>`;
+/** Al abrir un menú «⋯ Más», lo mueve a lo ancho lo justo para que quepa entero en la pantalla (main.js escucha «toggle»). */
+export function fitMenu(e) {
+  const d = e.target;
+  if (!d.matches?.('details.smenu') || !d.open) return; // i18n: no (selector)
+  const m = d.querySelector('.menu'); // i18n: no (selector)
+  m.style.translate = '';
+  const r = m.getBoundingClientRect(), w = document.documentElement.clientWidth;
+  const dx = r.left < 8 ? 8 - r.left : r.right > w - 8 ? w - 8 - r.right : 0;
+  if (dx) m.style.translate = `${Math.round(dx)}px 0`; // i18n: no (estilo)
+}
 /** Cierra los menús «⋯ Más» abiertos al elegir una de sus opciones o al tocar fuera (main.js lo escucha en todo el documento). */
 export function closeMenus(e) {
   for (const d of document.querySelectorAll('details.smenu[open]')) { // i18n: no (selector)

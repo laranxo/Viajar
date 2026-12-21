@@ -87,7 +87,7 @@ export default async () => {
     assert.deepEqual(errors, []);
   });
 
-  await ok('mapas sin conexión: el detallado por países (orden del idioma, los de tu ruta abiertos, se pliegan y se recuerda), «Descargar las de mi ruta», la misma fila en el ligero y nombres paralelos', async () => {
+  await ok('mapas sin conexión: el detallado por países (orden del idioma, los de tu ruta abiertos, se pliegan durante la visita), «Descargar las de mi ruta», la misma fila en el ligero y nombres paralelos', async () => {
     await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url + 'resolve/main'; S.settings.reliefUrl = url + 'relieve/resolve/main'; }, HF0);
     await go('panel'); await go('mapa'); await page.waitForTimeout(1500);
     const sums = () => page.$$eval('#ownmaps details.grp', g => g.map(d => [d.querySelector('summary').textContent.replace(/\s+/g, ' ').trim(), d.open]));
@@ -103,11 +103,11 @@ export default async () => {
     assert.ok(rel.y >= maps.y + maps.height - 1 && Math.abs(rel.x - maps.x) < 2, 'Relieve debajo de Descargar');
     assert.ok(where.y >= btns.y + btns.height - 1 && where.width > name.width, 'lo que abarca va debajo y más ancho que el nombre');
     await page.click('#ownmaps summary[data-k="mapa.propio.MA"]'); await page.click('#ownmaps summary[data-k="mapa.propio.AD"]');
-    await go('panel'); await go('mapa'); await page.waitForTimeout(1500);
-    g = await sums();
-    assert.deepEqual(g.map(x => x[1]), [true, false, false], 'al volver a la pantalla, cada país sigue como lo dejaste');
+    await page.evaluate(async () => (await import('./js/events.js')).render()); await page.waitForTimeout(1500);
+    assert.deepEqual((await sums()).map(x => x[1]), [true, false, false], 'al repintar la pantalla, cada país sigue como lo dejaste');
     assert.ok(await page.isVisible('[data-act=mapGet][data-set=maps][data-c=AD]'));
-    await page.click('#ownmaps summary[data-k="mapa.propio.MA"]'); await page.waitForTimeout(200);
+    await go('panel'); await go('mapa'); await page.waitForTimeout(1500);
+    assert.deepEqual((await sums()).map(x => x[1]), [false, false, true], 'al volver a la pantalla, como de serie (Manu 2026-12-21)');
     // «Descargar las de mi ruta»: baja de una vez el mapa y el relieve que faltan de los países de la ruta (aquí, el relieve de Marruecos norte)
     assert.match(await page.textContent('[data-act=mapsRoute]'), /^Descargar las de mi ruta · [\d,]+ MB$/);
     await page.click('[data-act=mapsRoute]');
@@ -148,7 +148,7 @@ export default async () => {
       if (names.length > 4) assert.ok(all.length === 1 && !all[0][0] && new RegExp(`en ${names.length} países`).test(all[0][1]), `${id}: ${JSON.stringify(all)}`);
       else assert.equal(all.length, 0);
     }
-    assert.equal(await page.locator('main .actbar [data-act=updateNow]').count(), await page.locator('main summary[data-k^="datos.viejos."]').count() ? 1 : 0, 'Actualizar ahora encima de los desactualizados');
+    assert.equal(await page.locator('main [data-act=updateNow]').count(), 1, 'un solo «Actualizar ahora», arriba (reglas de los botones)');
     await go('presupuesto');
     const src = await groups('main details.grp:has(summary[data-k^="fuentes.presupuesto.fuentes."])');
     assert.ok(src.includes('Marruecos'), `fuentes por país: ${src}`);

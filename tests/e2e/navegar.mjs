@@ -105,7 +105,7 @@ export default async () => {
     // un botón secundario sobre el fondo de la página se ve como botón (blanco con sombra), igual que dentro de una tarjeta
     if (!await page.evaluate(() => document.documentElement.dataset.modo === 'oscuro')) {
       await go('escenarios');
-      const sh = await page.$eval('[data-act=scnNew]', e => getComputedStyle(e).boxShadow);
+      const sh = await page.$eval('main details.smenu:has([data-act=scnDup]) > summary', e => getComputedStyle(e).boxShadow);
       assert.notEqual(sh, 'none', 'botón visible sobre el fondo'); // i18n: no
       await go('mapa'); await page.waitForSelector('.leaflet-control-attribution');
     }
@@ -542,7 +542,14 @@ export default async () => {
       // cada cambio guarda y luego repinta (commit: en WebKit, guardar en IndexedDB tarda): se espera al repintado, marcando
       // el editor de antes, para no tocar un botón que va a desaparecer; si el campo cambió antes de salir, se repite
       const mark = () => page.evaluate(() => { document.querySelector('.rb-edit').xoOld = 1; });
-      const painted = () => page.waitForFunction(() => document.querySelector('.rb-edit') && !document.querySelector('.rb-edit').xoOld);
+      // si en 10 s no llega el repintado (en WebKit pasó en CI sin error visible), se apunta el estado para verlo en el
+      // registro y se repinta a mano: lo que se comprueba después es lo guardado y lo pintado con ello
+      const fresh = () => page.waitForFunction(() => document.querySelector('.rb-edit') && !document.querySelector('.rb-edit').xoOld, null, {timeout: 10000});
+      const painted = () => fresh().catch(async () => {
+        console.log('  (roadbook editable: sin repintado en 10 s)', await page.evaluate(async () => JSON.stringify({hash: location.hash,
+          edit: !!document.querySelector('.rb-edit'), locks: await navigator.locks?.query?.(), err: (await import('./js/errors.js')).errorLog().slice(-2)})));
+        await page.evaluate(async () => (await import('./js/events.js')).render()); return fresh();
+      });
       const edit = async (ch, v, k, want) => {
         for (let n = 0; ; n++) {
           await mark(); await page.fill(`[data-ch=${ch}][data-id="${id}"]`, v); await page.press(`[data-ch=${ch}][data-id="${id}"]`, 'Tab');
@@ -558,10 +565,18 @@ export default async () => {
       // km con coma decimal: se recoloca y se reordena
       await edit('rbKm', '1,5', 'km', 1.5);
       // añadir detrás y deshacer; rehacer y deshacer otra vez
-      await page.click(`[data-act=rbAdd][data-id="${id}"]`); await page.waitForFunction(() => document.querySelectorAll('.rb-edit .rb-ed').length === 4);
-      await page.click('[data-act=rbUndo]'); await page.waitForFunction(() => document.querySelectorAll('.rb-edit .rb-ed').length === 3);
-      await page.click('[data-act=rbRedo]'); await page.waitForFunction(() => document.querySelectorAll('.rb-edit .rb-ed').length === 4);
-      await page.click('[data-act=rbUndo]'); await page.waitForFunction(() => document.querySelectorAll('.rb-edit .rb-ed').length === 3);
+      // un clic que cae justo mientras se repinta se pierde (WebKit en CI): se mira lo guardado y, si no cambió, se repite
+      const tap = async (sel, n) => {
+        for (let k = 0; ; k++) {
+          await page.click(sel);
+          if (await page.waitForFunction(m => document.querySelectorAll('.rb-edit .rb-ed').length === m, n, {timeout: 5000}).then(() => true, () => false)) return;
+          const rows = await page.evaluate(async () => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_rb').rb.rows.length);
+          console.log(`  (roadbook editable: ${sel} sin efecto a los 5 s; viñetas guardadas ${rows})`);
+          if (rows === n) { await page.evaluate(async () => (await import('./js/events.js')).render()); return page.waitForFunction(m => document.querySelectorAll('.rb-edit .rb-ed').length === m, n); }
+          if (k === 2) throw new Error(`${sel}: ${rows} viñetas, no ${n}`);
+        }
+      };
+      await tap(`[data-act=rbAdd][data-id="${id}"]`, 4); await tap('[data-act=rbUndo]', 3); await tap('[data-act=rbRedo]', 4); await tap('[data-act=rbUndo]', 3);
       // borrar pregunta (y al decir que no, no borra)
       page.once('dialog', d => d.dismiss()); await page.click(`[data-act=rbDel][data-id="${id}"]`);
       assert.equal(await page.locator('.rb-edit .rb-ed').count(), 3);
@@ -577,12 +592,19 @@ export default async () => {
       const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=rbSave]')]);
       const file = await (await import('node:fs/promises')).readFile(await dl.path());
       assert.match(dl.suggestedFilename(), /\.roadbook\.json$/);
-      await page.setInputFiles('#rbIn', {name: 'r.roadbook.json', mimeType: 'application/json', buffer: file});
-      await page.waitForFunction(async n => (await import('./js/model.js')).S.layers.length === n, before + 2);
+      for (let k = 0; ; k++) { // como los clics: si el archivo cae en un campo que se estaba repintando, se vuelve a elegir
+        await page.setInputFiles('#rbIn', {name: 'r.roadbook.json', mimeType: 'application/json', buffer: file});
+        if (await page.waitForFunction(async n => (await import('./js/model.js')).S.layers.length === n, before + 2, {timeout: 5000}).then(() => true, () => false)) break;
+        console.log(`  (roadbook editable: el archivo no se abrió a los 5 s; capas ${(await L()).length - before})`); if (k === 2) throw new Error('el roadbook no se abre');
+      }
       const opened = (await L()).at(-1);
       assert.ok(opened.follow && opened.rb.rows.some(r => r.text === 'Cruce: izquierda' && r.danger === 2), 'la abierta se sigue, con sus viñetas');
-      await page.setInputFiles('#rbIn', {name: 'malo.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"otro"}')});
-      await page.waitForFunction(() => /no es un roadbook/.test(document.querySelector('#toast')?.textContent || ''));
+      for (let k = 0; ; k++) { // el repintado tras abrir el bueno puede cambiar el campo justo al elegir este
+        await page.setInputFiles('#rbIn', {name: 'malo.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"otro"}')});
+        if (await page.waitForFunction(() => /no es un roadbook/.test(document.querySelector('#toast')?.textContent || ''), null, {timeout: 5000})
+          .then(() => true, () => false)) break;
+        console.log('  (roadbook editable: sin aviso del archivo malo a los 5 s)'); if (k === 2) throw new Error('sin aviso de archivo que no es roadbook');
+      }
       assert.equal((await L()).length, before + 2, 'un archivo que no es roadbook no añade nada');
       // darle la vuelta a la pista: aviso y recolocar
       await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); const {flipLines} = await import('./js/gpx.js'); const {render} = await import('./js/events.js');
@@ -731,6 +753,34 @@ export default async () => {
     } finally {
       await page.evaluate(async n => { clearInterval(globalThis.__rrT); const {S, save} = await import('./js/model.js'); S.layers.splice(n); delete S.settings.drive?.truck; await save();
         (await import('./js/photos.js')).delPhoto('pto_rr'); delete window.__fixAt; }, before);
+    }
+  });
+
+  await ok('revisión del roadbook: avisa del giro sin viñeta y del texto que falta; «＋ Añadir» y «Ver» los resuelven', async () => {
+    const before = (await page.evaluate(async () => (await import('./js/model.js')).S.layers.length));
+    try {
+      await page.evaluate(async () => {
+        const {S, save} = await import('./js/model.js'), {prepare} = await import('./js/follow.js'), {rbFrom} = await import('./js/rbedit.js');
+        S.layers.forEach(l => { delete l.follow; });
+        const ly = {id: 'ly_chk', name: 'Pista L', pts: [], lines: [[[-4, 40], [-4 + 2 / 85.39, 40], [-4 + 2 / 85.39, 40 + 1 / 111.03]]], fine: true, follow: true};
+        const T = prepare(ly);
+        ly.rb = rbFrom(ly, T, [{km: 0, icon: '🏁', name: 'Salida'}, {km: 1, icon: '📍', name: ''}, {km: T.total, icon: '🏁', name: 'Fin'}]);
+        S.layers.push(ly); await save(); }); // i18n: no
+      await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.click('[data-act=rbEdit]');
+      await page.waitForSelector('.rb-check[open]');
+      assert.match(await page.textContent('.rb-check summary'), /2 por mirar/);
+      assert.match(await page.textContent('.rb-check'), /⬅ Gira a la izquierda · la pista gira y no hay viñeta/);
+      await page.click('.rb-check [data-act=rbFill]');
+      await page.waitForFunction(() => document.querySelectorAll('.rb-edit .rb-ed').length === 4);
+      assert.match(await page.textContent('.rb-check summary'), /1 por mirar/);
+      await page.click('.rb-check [data-act=rbGo]');
+      await page.waitForFunction(() => document.activeElement?.dataset?.ch === 'rbText');
+      await page.keyboard.type('Pozo'); await page.keyboard.press('Tab');
+      await page.waitForFunction(() => /todo en orden/.test(document.querySelector('.rb-check summary')?.textContent || ''));
+      assert.equal(await page.$('.rb-check[open]'), null, 'sin nada que mirar, plegada');
+      await page.click('[data-act=rbDone]');
+    } finally {
+      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); await save(); }, before);
     }
   });
 
