@@ -14,7 +14,8 @@ export const STAGE_BACK = 40, STAGE_AHEAD = 15;
 const TZ = {ES: 'Europe/Madrid', FR: 'Europe/Paris', IT: 'Europe/Rome', PT: 'Europe/Lisbon', AD: 'Europe/Andorra', MA: 'Africa/Casablanca', MR: 'Africa/Nouakchott', // i18n: no (zonas horarias IANA)
   DZ: 'Africa/Algiers', TN: 'Africa/Tunis', LY: 'Africa/Tripoli', EG: 'Africa/Cairo', SI: 'Europe/Ljubljana', HR: 'Europe/Zagreb', BA: 'Europe/Sarajevo', // i18n: no
   RS: 'Europe/Belgrade', ME: 'Europe/Podgorica', XK: 'Europe/Belgrade', AL: 'Europe/Tirane', MK: 'Europe/Skopje', BG: 'Europe/Sofia', GR: 'Europe/Athens', TR: 'Europe/Istanbul', // i18n: no
-  GB: 'Europe/London', CH: 'Europe/Zurich', AT: 'Europe/Vienna'}; // i18n: no
+  GB: 'Europe/London', CH: 'Europe/Zurich', AT: 'Europe/Vienna', DE: 'Europe/Berlin', BE: 'Europe/Brussels', NL: 'Europe/Amsterdam', // i18n: no
+  LU: 'Europe/Luxembourg', DK: 'Europe/Copenhagen', IE: 'Europe/Dublin'}; // i18n: no
 
 /**
  * Zona horaria IANA de un punto en los países con varias (EE. UU., Canadá, México): por longitud y unas pocas cajas

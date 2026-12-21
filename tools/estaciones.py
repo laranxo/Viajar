@@ -1,5 +1,5 @@
 """Estaciones climáticas añadidas para planificar desde casa (pedido por Manu 2026-12-13): Península, Francia y Andorra,
-más puntos del Magreb, Libia y Egipto donde la estación más cercana quedaba lejos, Estados Unidos, Reino Unido, Suiza y Austria (2026-12-17).
+más puntos del Magreb, Libia y Egipto donde la estación más cercana quedaba lejos, Estados Unidos, Reino Unido, Suiza y Austria (2026-12-17) y el resto de Europa (2026-12-21).
 
 Máximas y mínimas: tabla «Climate data» de Wikipedia de cada ciudad (tools/clima.py las lee en GitHub Actions, porque
 el contenedor de Claude no llega a Wikipedia). Lluvia, viento, sol y punto de rocío: NASA POWER, como el resto.
@@ -61,6 +61,18 @@ STATIONS = [
     ("C_LUG", "Lugano", "CH", 46.00, 8.95, "Lugano"),
     ("C_VIE", "Viena", "AT", 48.21, 16.37, "Vienna"),
     ("C_INN", "Innsbruck", "AT", 47.27, 11.39, "Innsbruck"),
+    # Resto de Europa, bloque 1 (2026-12-21)
+    ("C_BLN", "Berlín", "DE", 52.52, 13.40, "Berlin"),
+    ("C_HAM", "Hamburgo", "DE", 53.55, 10.00, "Hamburg"),
+    ("C_MUC", "Múnich", "DE", 48.14, 11.58, "Munich"),
+    ("C_FRA", "Fráncfort", "DE", 50.11, 8.68, "Frankfurt"),
+    ("C_BRU", "Bruselas", "BE", 50.85, 4.35, "Brussels"),
+    ("C_AMS", "Ámsterdam", "NL", 52.37, 4.90, "Amsterdam"),
+    ("C_LUX", "Luxemburgo", "LU", 49.61, 6.13, "Luxembourg City"),
+    ("C_CPH", "Copenhague", "DK", 55.68, 12.57, "Copenhagen"),
+    ("C_AAR", "Aarhus", "DK", 56.16, 10.20, "Aarhus"),
+    ("C_DUB", "Dublín", "IE", 53.35, -6.26, "Dublin"),
+    ("C_GWY", "Galway", "IE", 53.27, -9.05, "Galway"),
     ("C_HAL", "Halifax", "CA", 44.65, -63.58, "Halifax, Nova Scotia"),
     ("C_YQB", "Quebec", "CA", 46.81, -71.21, "Template:Quebec City weatherbox"),
     ("C_YUL", "Montreal", "CA", 45.50, -73.57, "Montreal"),

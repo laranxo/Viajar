@@ -12,7 +12,7 @@ NATS = ["PT", "FR", "IT", "DE", "GB", "US"]
 # El español está en los demás scripts; aquí, solo lo que le faltaba (su país, Francia y Portugal)
 ES_EXTRA = ["ES", "FR", "PT"]
 # Países de la UE y de Schengen de la base (Suiza va aparte: Schengen, pero no UE)
-SCHENGEN_UE = ["ES", "FR", "PT", "IT", "SI", "HR", "BG", "GR", "AT"]
+SCHENGEN_UE = ["ES", "FR", "PT", "IT", "SI", "HR", "BG", "GR", "AT", "DE", "BE", "NL", "LU", "DK"]
 BALCANES = ["BA", "RS", "ME", "XK", "AL", "MK"]
 NAME = {"PT": "Portuguese", "FR": "French", "IT": "Italian", "DE": "German", "GB": "British", "US": "United_States"}
 SRC = {f"wiki_visa_{n.lower()}": (f"Wikipedia – Visa requirements for {NAME[n].replace('_', ' ')} citizens",
@@ -38,6 +38,12 @@ def reglas(c, n):
             return ("No: ciudadano de la UE" + doc, 0, "EUR", None, None, "")
         return ("No; 90 días en 180 contando todo Schengen (pasaporte)", 0, "EUR", None, 90,
                 "Los días de todos los países Schengen se suman. Cuando empiece ETIAS hará falta pedirlo por internet antes de viajar.")
+    if c == "IE":  # UE, pero fuera de Schengen: zona común de viaje con el Reino Unido
+        if ue:
+            return ("No: ciudadano de la UE" + doc, 0, "EUR", None, None, "")
+        if n == "GB":
+            return ("No: zona común de viaje con el Reino Unido", 0, "EUR", None, None, "")
+        return ("No; 90 días (pasaporte). Irlanda no está en Schengen: sus días no cuentan en los 90 de Schengen", 0, "EUR", None, 90, "")
     if c == "AD":
         return ("No; se entra por España o Francia" + doc, 0, "EUR", None, 90, "")
     if c == "MA":
@@ -82,7 +88,7 @@ def add(g):
         wiki = f"wiki_visa_{n.lower()}"
         for c in g["countries"]:
             txt, eur, cur, src, days, note = reglas(c, n)
-            libre = n in UE_NATS and (c in SCHENGEN_UE or c == "CH")
+            libre = n in UE_NATS and (c in SCHENGEN_UE or c in ("CH", "IE"))
             base = "ue_libre" if libre else wiki
             d(c, "visados", "visado", "Visado", txt, "", "", base, "confirmado", "alta" if libre else "media", note, nat=n, on=ON)
             d(c, "visados", "coste", "Coste del visado", eur, "", cur, src or base, "estimado" if src in DUDOSOS else "confirmado", "alta" if libre else "media", "", nat=n, on=ON)

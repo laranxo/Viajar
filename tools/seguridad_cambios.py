@@ -57,6 +57,8 @@ COUNTRIES = {
     'BG': ('Bulgaria', 'bulgaria', ['bgr']), 'GR': ('Grecia', 'greece', ['grc']), 'TR': ('Turquia', 'turkey', ['tur']),
     'US': ('Estados Unidos', 'usa', []), 'CA': ('Canada', 'canada', ['can']), 'MX': ('Mexico', 'mexico', ['mex']),
     'GB': ('Reino-Unido', None, ['gbr']), 'CH': ('Suiza', 'switzerland', ['che']), 'AT': ('Austria', 'austria', ['aut']),
+    'DE': ('Alemania', 'germany', ['deu']), 'BE': ('Belgica', 'belgium', ['bel']), 'NL': ('Paises-Bajos', 'netherlands', ['nld']),
+    'LU': ('Luxemburgo', 'luxembourg', ['lux']), 'DK': ('Dinamarca', 'denmark', ['dnk']), 'IE': ('Irlanda', 'ireland', ['irl']),
 }
 
 
@@ -160,11 +162,13 @@ def rss_items(raw):
 # Códigos FIPS que usa el RSS del Departamento de Estado en <category domain="Country-Tag"> y nombre en inglés del título
 US_TAG = {'ES': 'SP', 'FR': 'FR', 'PT': 'PO', 'AD': 'AN', 'IT': 'IT', 'MA': 'MO', 'MR': 'MR', 'DZ': 'AG', 'TN': 'TS', 'LY': 'LY', 'EG': 'EG',
           'SI': 'SI', 'HR': 'HR', 'BA': 'BK', 'RS': 'RI', 'ME': 'MJ', 'XK': 'KV', 'AL': 'AL', 'MK': 'MK', 'BG': 'BU', 'GR': 'GR', 'TR': 'TU',
-          'CA': 'CA', 'MX': 'MX', 'GB': 'UK', 'CH': 'SZ', 'AT': 'AU'}
+          'CA': 'CA', 'MX': 'MX', 'GB': 'UK', 'CH': 'SZ', 'AT': 'AU',
+          'DE': 'GM', 'BE': 'BE', 'NL': 'NL', 'LU': 'LU', 'DK': 'DA', 'IE': 'EI'}
 US_NAME = {'ES': 'Spain', 'FR': 'France', 'PT': 'Portugal', 'AD': 'Andorra', 'IT': 'Italy', 'MA': 'Morocco', 'MR': 'Mauritania', 'DZ': 'Algeria',
            'TN': 'Tunisia', 'LY': 'Libya', 'EG': 'Egypt', 'SI': 'Slovenia', 'HR': 'Croatia', 'BA': 'Bosnia and Herzegovina', 'RS': 'Serbia',
            'ME': 'Montenegro', 'XK': 'Kosovo', 'AL': 'Albania', 'MK': 'North Macedonia', 'BG': 'Bulgaria', 'GR': 'Greece', 'TR': 'Turkey',
-           'CA': 'Canada', 'MX': 'Mexico', 'GB': 'United Kingdom', 'CH': 'Switzerland', 'AT': 'Austria'}
+           'CA': 'Canada', 'MX': 'Mexico', 'GB': 'United Kingdom', 'CH': 'Switzerland', 'AT': 'Austria',
+           'DE': 'Germany', 'BE': 'Belgium', 'NL': 'Netherlands', 'LU': 'Luxembourg', 'DK': 'Denmark', 'IE': 'Ireland'}
 
 
 def us_levels(raw):

@@ -123,6 +123,16 @@ export function tollClass(V) {
 }
 
 /**
+ * Precio de un peaje de la base (tolls) para el vehículo: por clase de Marruecos (classes[tollClass − 1]) o, si el peaje
+ * cobra por largo (by_length: límites en m, como el puente de Storebælt: hasta 6, 6-10, más de 10), por el largo del
+ * vehículo, con su precio de moto aparte (moto). Sin clase que encaje, el precio general (cost).
+ */
+export function tollPrice(toll, V) {
+  if (toll.by_length) return V.type === 'moto' && toll.moto != null ? toll.moto : toll.classes[toll.by_length.filter(m => +V.length > m).length] ?? toll.cost;
+  return toll.classes?.[tollClass(V) - 1] ?? toll.cost;
+}
+
+/**
  * Clase de ferri según la tarifa oficial de La Méridionale (Marsella–Tánger Med, 2026), con lo que cuesta cada una
  * frente a un coche bajo de hasta 4,5 m (55 € de mínimo): moto 28, coche bajo 55 (60 si es más largo), coche de
  * 1,80-2,50 m 61 (66), furgoneta o autocaravana de 1,80-2,50 m 98, vehículo de más de 2,50 m 146, bicicleta 15 (precio fijo)

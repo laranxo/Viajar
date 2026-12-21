@@ -213,7 +213,7 @@ WARN = {
 }
 
 # Asistencia Iveco 24 h en Europa (número gratuito único). Países de Europa, de la ruta de los Balcanes y Turquía, Reino Unido y los Alpes.
-IANS_COUNTRIES = ["ES","FR","IT","SI","HR","BA","RS","ME","XK","AL","MK","BG","GR","TR","GB","CH","AT"]
+IANS_COUNTRIES = ["ES","FR","IT","SI","HR","BA","RS","ME","XK","AL","MK","BG","GR","TR","GB","CH","AT","DE","BE","NL","LU","DK","IE"]
 
 # Resumen por país para la ficha de país (categoría mantenimiento, clave iveco): valor, fuente, estado, fiabilidad, notas
 SUMMARY = {
@@ -245,7 +245,7 @@ SUMMARY = {
  "XK": ("Concesionario y taller Iveco: Cargomax Prishtina (Glogovac / Komoran)","iv_dl","confirmado","alta",""),
  **{c: ("Red oficial Iveco en todo el país (sin concesionario concreto verificado). Asistencia 24 h gratis 00800 48326 000","ti_eu","estimado","media",
           "Iveco cita más de 1.800 puntos de asistencia en Europa (2022). El localizador de Iveco no se pudo consultar desde aquí: "
-          "busca el más cercano en dealerlocator.iveco.com o con «Buscar en OpenStreetMap» en Mantenimiento.") for c in ("GB", "CH", "AT")},
+          "busca el más cercano en dealerlocator.iveco.com o con «Buscar en OpenStreetMap» en Mantenimiento.") for c in ("GB", "CH", "AT", "DE", "BE", "NL", "LU", "DK", "IE")},
 }
 # Países sin concesionario verificado: quedan pendientes con esta nota (ahora ninguno)
 PENDING = []

@@ -13,7 +13,7 @@ import {docWarnings} from './docs.js';
 import {safetyWarnings} from './safety.js';
 import {supplyNeeds, supplyWarnings, waterGaps} from './supplies.js';
 import {convoyFuel, convoyWarnings} from './convoy.js';
-import {fuelKey, hasEngine, vehicleWarnings, tollClass, ferryClass, FERRY_CLASSES, nightMix} from './vehicles.js';
+import {fuelKey, hasEngine, vehicleWarnings, tollPrice, ferryClass, FERRY_CLASSES, nightMix} from './vehicles.js';
 import {ruleWarnings, vignette} from './rules.js';
 import {legRelief, reliefEffect, reliefWarnings, reliefTotals, withPasses} from './relief.js';
 
@@ -156,7 +156,7 @@ function calc(sc, hk) {
     borderWarnings(A.country, B.country, warn); topic('seguridad');
     // «toll» y no «t»: con «const t» aquí, el t() de los avisos de arriba caía en la zona muerta (B-06)
     const toll = l.toll != null && l.toll !== '' ? {cost: +l.toll, cur: 'EUR'} : findToll(l.a, l.b);
-    if (toll && engine) { r.toll = toEur(toll.classes?.[tollClass(V) - 1] ?? toll.cost, toll.cur, A.country); add(A.country, 'peajes', r.toll); }
+    if (toll && engine) { r.toll = toEur(tollPrice(toll, V), toll.cur, A.country); add(A.country, 'peajes', r.toll); }
     return r;
   }).filter(Boolean);
 
