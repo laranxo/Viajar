@@ -9,9 +9,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.296.0 · 2026-12-21
-- 🇯🇵 Dos países nuevos fuera de Europa: Japón y Corea del Sur, en una región nueva, Asia. Gasóleo, cambio, visado, Carnet de Passages y seguro obligatorio japonés, peajes de autopista según tu vehículo, seguridad, clima, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 000)
-- 🗺️ Ruta base nueva: Japón y Corea del Sur en unos tres meses, de Hokkaidō a Kyūshū y con el ferri Fukuoka–Busan. (PR 000)
-- 🐕 Drones, radio y perros también para Japón (el perro necesita análisis de rabia y esperar 180 días). (PR 000)
+- 🇯🇵 Dos países nuevos fuera de Europa: Japón y Corea del Sur, en una región nueva, Asia. Gasóleo, cambio, visado, Carnet de Passages y seguro obligatorio japonés, peajes de autopista según tu vehículo, seguridad, clima, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 226)
+- 🗺️ Ruta base nueva: Japón y Corea del Sur en unos tres meses, de Hokkaidō a Kyūshū y con el ferri Fukuoka–Busan. (PR 226)
+- 🐕 Drones, radio y perros también para Japón (el perro necesita análisis de rabia y esperar 180 días). (PR 226)
 
 ## 2.294.0 · 2026-12-21
 - 🇷🇴 Siete países nuevos: Rumanía, Moldavia, Chipre, Malta, Liechtenstein, Mónaco y San Marino, con gasóleo, cambio, visado, rovinieta rumana y viñeta moldava, seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 223)
