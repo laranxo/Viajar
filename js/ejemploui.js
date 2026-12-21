@@ -7,7 +7,7 @@ import {S, save, useState} from './model.js';
 import {on, commit} from './events.js';
 import {toast, today} from './util.js';
 import {fillExample, EXAMPLE_JOURNAL} from './ejemplo.js';
-import {exampleProfile, inExample, createExample, markExample, returnProfile, switchTo, create, keepDevice, dropPhotos, profName, activeProfile} from './profiles.js';
+import {exampleProfile, inExample, markExample, returnProfile, switchTo, create, keepDevice, dropPhotos, profName, activeProfile} from './profiles.js';
 import {photoItems} from './photos.js';
 import {items} from './backup.js';
 import {drawExamplePhotos} from './ejemplofotos.js';
@@ -54,15 +54,14 @@ async function openExample() {
   if (!await save()) return false; // sin guardar lo de ahora no se cambia de perfil
   const P = exampleProfile(), from = activeProfile().id;
   if (P) useState(await switchTo(P.id, S));
-  else useState(await createExample(t('ej.profile'), S));
+  else useState(await create(t('ej.profile'), S)); // markExample (abajo) lo marca como ejemplo
   await markExample({from}); // «Volver a mi perfil» lleva al perfil desde el que lo abriste
   // nuevo, vacío (se cerró la app antes de guardarlo) o de otro día: se rehace, para que siempre vaya por el día 9
   const fresh = P && P.day === today() && S.journals.some(j => j.id === EXAMPLE_JOURNAL);
   if (!fresh) await refill();
   return use(null, fresh ? t('ej.opened') : t('ej.created'));
 }
-/** Abre el ejemplo y, ya en él, hace then() (p. ej. empezar un tutorial). Un toque a la vez. */
-/** Abre el ejemplo y luego hace `then`. Da false si no se abrió (otra acción en curso o no se pudo guardar). */
+/** Abre el ejemplo y luego hace `then` (p. ej. empezar un tutorial). Un toque a la vez. Da false si no se abrió (otra acción en curso o no se pudo guardar). */
 export const withExample = then => once(async () => { const ok = await openExample(); if (ok) await then?.(); return ok; })();
 on('click', 'exOpen', () => withExample());
 on('click', 'exLeave', once(async () => {
