@@ -84,7 +84,9 @@ export function view() {
 on('change', 'vehicle', el => {
   const k = el.dataset.k;
   if (isNum(el)) return setNum(el, VEHICLE[k] || {}, v => { mine(); S.vehicle[k] = v; });
-  mine(); S.vehicle[k] = el.value; return commit();
+  mine(); S.vehicle[k] = el.value;
+  if (k === 'fuel') S.vehicle.fuelMine = true; // elegido por ti: cambiar el tipo ya no lo toca (setType)
+  return commit();
 });
 on('change', 'tanks', el => {
   const tanks = el.value.split('+').map(toNum).filter(x => x > 0);
@@ -120,7 +122,7 @@ on('change', 'vehRent', el => { S.vehicle.rental = el.value === '1'; return comm
 on('change', 'vehAwd', el => { S.vehicle.awd = el.value === '' ? null : el.value === '1'; return commit(); });
 on('click', 'vehPreset', () => {
   if (!confirm(t('veh.preset.confirm', {type: vtype(S.vehicle).label}))) return;
-  Object.assign(S.vehicle, typePreset(S.vehicle.type));
+  Object.assign(S.vehicle, typePreset(S.vehicle.type)); delete S.vehicle.fuelMine; // el combustible vuelve a ser el típico
   toast(t('veh.preset.done'));
   return commit();
 });

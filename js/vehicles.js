@@ -74,11 +74,11 @@ export function travelProfile(st, type) {
 /** Valores típicos de un tipo de vehículo (medidas, consumo, depósitos…), copia propia para poder cambiarlos. */
 export const typePreset = type => ({type, awd: null, fuel: 'gasoleo', occupants: 2, trailer: null, ...structuredClone(VTYPES[type].v)});
 /**
- * Cambia el tipo de un vehículo. El combustible pasa al típico del tipo nuevo (la moto y el coche, gasolina) si era el
- * típico del tipo de antes: si lo habías cambiado tú, se queda el tuyo.
+ * Cambia el tipo de un vehículo. El combustible pasa al típico del tipo nuevo (la moto y el coche, gasolina) salvo que lo
+ * hayas elegido tú en Vehículo (fuelMine) o el tipo nuevo no lleve motor.
  */
 export function setType(V, type) {
-  if (V.fuel === typePreset(V.type || 'camion').fuel) V.fuel = typePreset(type).fuel;
+  if (!V.fuelMine && VTYPES[type] && VTYPES[type].kind !== 'bike' && VTYPES[type].kind !== 'foot') V.fuel = typePreset(type).fuel;
   V.type = type;
   return V;
 }
