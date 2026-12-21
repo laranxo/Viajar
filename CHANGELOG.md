@@ -13,6 +13,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🗂 Ajustes › Fotos del diario: puedes guardar también el original tal cual, dentro de la app (va en la copia con fotos) o en una carpeta del móvil que eliges (Chrome y Edge), donde sigue aunque borres la app. (PR 235)
 - 💾 Junto a las fotos y en Ajustes sale cuánto ocupa la app y cuánto le deja el navegador, y avisa si queda poco sitio. El libre real del móvil solo lo dicen sus ajustes (Almacenamiento). (PR 235)
 
+## 2.307.0 · 2026-12-21
+- 🔎 Revisión del roadbook antes de salir: al editar, la app señala giros fuertes de la pista sin viñeta, flechas que dicen el lado contrario, viñetas casi encima de otra, tramos largos sin ninguna, propuestas sin revisar y viñetas sin texto. «Ver» va a la viñeta y «＋ Añadir» pone la que falta. (PR 236)
+
 ## 2.306.0 · 2026-12-21
 - ▸ Al volver a una pantalla, sus bloques salen otra vez como vienen de serie (los secundarios, plegados), aunque los abrieras la última vez. Lo que abres o pliegas, también los grupos por país, vale mientras sigues en ella. (PR 237)
 

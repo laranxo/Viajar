@@ -6,10 +6,8 @@
 import {bearing, segDist} from './util.js';
 import {snap} from './follow.js';
 import {pointAt} from './rbedit.js';
-import {turn, turnKind} from './rbgen.js';
+import {turn, turnKind, JUNCTIONS} from './rbgen.js';
 
-/** De dónde salen los datos (cada dato con su fuente). */
-export const OSM_SRC = {name: 'OpenStreetMap', license: 'ODbL', url: 'https://www.openstreetmap.org/copyright'}; // i18n: no (nombre propio)
 /** Metros a cada lado de la pista en los que se buscan caminos (el GPS y los mapas no coinciden al metro). */
 export const OSM_R = 20;
 /** Puntos de la pista por consulta (Overpass rechaza consultas muy largas). */
@@ -112,7 +110,7 @@ export function osmFeatures(T, data, r = OSM_R) {
   return {items: res.map(({ring: _r, ...x}) => ({...x, km: +x.km.toFixed(3)})), cover};
 }
 
-const isJunction = x => ['straight', 'fork', 'xturn', 'roundabout'].includes(x.kind);
+const isJunction = x => JUNCTIONS.has(x.kind);
 /** Índice del menor f(x) de la lista sin contar skip (-1 si no hay). */
 function argmin(list, f, skip = -1) {
   let best = -1;

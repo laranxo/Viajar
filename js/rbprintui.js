@@ -45,11 +45,10 @@ export async function rbPrint(k, rows, title, ly = null) {
   const osm = ly?.rbOsm?.date && rows.some(r => r.auto?.s === 'osm' || r.tulip?.arms?.length) ? fdate(ly.rbOsm.date) : null;
   const doc = () => printDoc(k, {title, rows, photos, pts, osm, date: fdate(new Date()), app: APP_NAME});
   if (k !== 'pdf') { paper(k, doc()); return true; }
-  for (const r of rows) {
-    const id = rowPhoto(r, pts); if (!id || photos.has(id)) continue;
-    const b = await getPhoto(id).catch(() => null); if (!b) continue;
-    const u = URL.createObjectURL(b); mine.push(u); photos.set(id, u);
-  }
+  const ids = [...new Set(rows.map(r => rowPhoto(r, pts)).filter(Boolean))]; // leídas a la vez
+  (await Promise.all(ids.map(id => getPhoto(id).catch(() => null)))).forEach((b, i) => {
+    if (b) { const u = URL.createObjectURL(b); mine.push(u); photos.set(ids[i], u); }
+  });
   // otra impresión pedida mientras se leían las fotos: esta ya no sale
   if (me !== turn) { mine.forEach(u => URL.revokeObjectURL(u)); return false; }
   cleanup(); urls = mine;

@@ -113,7 +113,18 @@ export function rbItem(rows, at, leg = null, idx = null, hand = false) {
     ${a.photo || a.audio ? html`<div class="rb-media">${a.photo ? html`<img data-ph="${a.photo}" alt="${t('rb.photo', {n: n + 1})}">` : ''}${
       a.audio ? html`<audio controls preload="none" data-au="${a.audio}" aria-label="${t('rb.voice', {n: n + 1})}"></audio>` : ''}</div>` : ''}
     ${rest.length ? html`<ol class="rb-more">${rest.map(r => html`<li><b>${r.icon} ${km(Math.max(0, r.km - at))}</b> ${rbDanger(r)}${rbName(r)}</li>`)}</ol>` : ''}
-    ${ctl}<details class="rb-all"${open ? ' open' : ''}><summary data-act="rbAll">📋 ${t('rb.all', {n: rows.length})}</summary>${open ? rbTable(rows, at, leg, idx) : ''}</details></div>`;
+    ${ctl}<details class="rb-all"${open ? ' open' : ''}><summary data-act="rbAll">📋 ${t('rb.all', {n: rows.length})}</summary>${open ? allTable(rows, at, leg, idx) : ''}</details></div>`;
+}
+/**
+ * La lista entera en Navegar: por la pista (idx ya sabido) no cambia con cada lectura del GPS, así que se hace una vez
+ * por casillas, viñeta que viene y forma (con cientos de casillas y sus dibujos, pesa).
+ */
+let allMemo = null;
+function allTable(rows, at, leg, idx) {
+  if (idx == null) return rbTable(rows, at, leg, idx);
+  const st = rbStyle();
+  if (allMemo?.rows !== rows || allMemo.idx !== idx || allMemo.st !== st) allMemo = {rows, idx, st, h: rbTable(rows, at, leg, idx)};
+  return allMemo.h;
 }
 /** ¿Lista entera abierta en Navegar? (se recuerda mientras dura la sesión). */
 let open = false;

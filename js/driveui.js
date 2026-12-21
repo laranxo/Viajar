@@ -248,6 +248,8 @@ const trackRb = T => {
   rbCache = {T, rb, osm, style, rows: rbRows(null, T), nav};
   return rbCache.rows;
 };
+/** ¿Se ve tu roadbook en Navegar? (la pista que sigues tiene viñetas y el dato «Roadbook» está puesto). */
+const rbShown = () => !!followed()?.rb && shownItems().includes('roadbook');
 /** Cómo avanzan las viñetas (Ajustes › Modo conducción): con el GPS y a mano (de serie), solo GPS o solo a mano. */
 const rbAdvance = () => RB_ADVANCE.includes(S.settings.rbAdv) ? S.settings.rbAdv : 'both';
 /** La viñeta que viene por la pista que sigues (índice en sus casillas), con la lectura de ahora si la hay. */
@@ -366,7 +368,7 @@ function following() {
 /** Aviso con sonido y vibración: al acercarte a un punto, al salirte de la pista y al ir al revés (una vez por cada vez). */
 function alarms({T, st}) {
   if (!st) return;
-  const ahead = nearKm(group(), fix?.speed, S.settings.folNear), mine = !!followed()?.rb && shownItems().includes('roadbook');
+  const ahead = nearKm(group(), fix?.speed, S.settings.folNear), mine = rbShown();
   // con tu roadbook a la vista, se avisa de sus viñetas (los puntos de la pista ya son viñetas suyas)
   const near = newNear(T, st, ahead, done).filter(x => !mine || x.kind === 'fuel');
   const rows = mine ? trackRb(T) : null, v = rows && (rbStep(rbCache.nav, rows, st.along, rbAdvance()), rbWarn(rbCache.nav, rows, st.along, ahead));
@@ -578,7 +580,7 @@ globalThis.addEventListener?.('keydown', e => {
   if (!k || !driving() || e.altKey || e.ctrlKey || e.metaKey || e.target?.closest?.('input, textarea, select, button, a, [contenteditable]')) return; // i18n: no (selector)
   e.preventDefault();
   // ↑ ↓: con tu roadbook a la vista, la viñeta anterior o la siguiente (como en DMD2); si no, pasan las fichas
-  if ((k === 'prev' || k === 'more') && shownItems().includes('roadbook') && followed()?.rb && rbHand(k === 'more' ? 1 : -1)) return;
+  if ((k === 'prev' || k === 'more') && rbShown() && rbHand(k === 'more' ? 1 : -1)) return;
   if (k === 'prev' || k === 'more') { const d = document.querySelector('section.drive'); d?.scrollBy?.({top: (k === 'more' ? 1 : -1) * d.clientHeight * 0.8, behavior: 'smooth'}); return; }
   if (!shownItems().includes('trip')) return;
   odoSet(k === 'zero' ? odoReset : o => odoAdjust(o, k === 'up' ? 1 : -1));

@@ -81,6 +81,7 @@ aquí** en su grupo.
 | `js/tulip.js` | Dibujo del cruce de cada viñeta (tulip de rally): giro por la pista y otros caminos de los cruces de OpenStreetMap, en SVG. Sin DOM. |
 | `js/rbprint.js` | Roadbook en papel: documento en A4, rollo de 148 mm (Pro) o PDF con coordenadas y fotos (Pro). Sin DOM. |
 | `js/rbprintui.js` | Imprime el roadbook: pone el documento solo para el papel, con el tamaño de hoja de su formato, y lo quita al acabar. |
+| `js/rbcheck.js` | Asistente de revisión del roadbook: giros sin viñeta, flechas al revés, viñetas casi encima, tramos largos sin ninguna, propuestas sin revisar y sin texto. Sin DOM. |
 | `js/exif.js` | Fotos del diario: hora y GPS de la foto (JPEG) y, sin GPS, su lugar por la hora en lo grabado; copia la cabecera Exif a la foto reducida (`exifSegment`, `withExif`). Sin DOM. |
 | `js/follow.js` | Seguir una pista GPX en Mapa › Navegar: dónde caes en ella, km que quedan, fuera de pista, al revés y puntos cercanos (sin conexión). Simplifica las pistas al importarlas. |
 
