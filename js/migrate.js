@@ -101,7 +101,8 @@ const MIGRATIONS = {
   }
 };
 /** Resumen corto de un texto (FNV-1a de 32 bits, en base 36). */
-const hash = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return (h >>> 0).toString(36); };
+/** Huella corta (FNV-1a en base 36) de un texto: ids que salen iguales en dos móviles con los mismos datos. */
+export const hash = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return (h >>> 0).toString(36); };
 /** Id nuevo de una pista o capa de puntos de Mapa. */
 export const layerId = () => 'ly_' + uid(); // i18n: no (prefijo de id)
 

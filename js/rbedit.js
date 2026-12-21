@@ -5,7 +5,8 @@
 import {uid} from './util.js';
 import {snap} from './follow.js';
 import {capAt} from './roadbook.js';
-import {budget} from './gpx.js';
+import {budget, flipLines} from './gpx.js';
+import {hash} from './migrate.js';
 
 /** Iconos de una viñeta (la fase 5 añade el dibujo del cruce): recto, giros, rotonda, peligros, vado, puente, barrera… */
 export const RB_ICONS = ['📍', '⬆', '⬅', '➡', '↖', '↗', '↙', '↘', '↩', '🔄', '⚠', '🌊', '🌉', '🚧', '🪨', '⛽', '⛺', '📷', '🏁'];
@@ -16,10 +17,15 @@ export const RB_MAX = {rows: 2000, text: 120, note: 500};
 /** Formato del archivo de roadbook propio (JSON con la pista y sus viñetas). */
 export const RB_FORMAT = 'xeito-roadbook'; // i18n: no (formato)
 
-/** Firma de las líneas de una pista: cambia si se invierte, se recorta o se cambia (no con cada lectura). */
+/**
+ * Firma de las líneas de una pista: cambia si se invierte (también una circular, que empieza y acaba en el mismo
+ * sitio: por eso suma los puntos en orden), se recorta o se cambia.
+ */
 export const rbSig = lines => {
-  const L = lines || [], n = L.reduce((s, l) => s + l.length, 0), a = L[0]?.[0], z = L.at(-1)?.at(-1);
-  return `${L.length}:${n}:${a?.[0]},${a?.[1]}:${z?.[0]},${z?.[1]}`; // i18n: no (firma)
+  const L = lines || [];
+  let n = 0, k = 0;
+  for (const l of L) for (const p of l) { n++; k = (k + n * Math.round(p[0] * 1e5 + 3 * p[1] * 1e5)) % 2147483647; }
+  return `${L.length}:${n}:${k}`; // i18n: no (firma)
 };
 /** ¿Se hizo el roadbook con otra forma de la pista? (sus km pueden no valer: se recolocan por posición). */
 export const rbStale = ly => !!ly?.rb && ly.rb.sig !== rbSig(ly.lines);
@@ -37,9 +43,9 @@ export function pointAt(T, km) {
 }
 
 /** Una viñeta nueva a km de la pista T (dentro de ella), con lo que se le pase (icono, texto…). */
-export const newRow = (T, km, x = {}) => {
+export const newRow = (T, km, x = {}, id = 'rb_' + uid()) => {
   const k = clampKm(T, km);
-  return {id: 'rb_' + uid(), km: k, ...pointAt(T, k), icon: '📍', text: '', danger: 0, note: '', ...pick(x)};
+  return {id, km: k, ...pointAt(T, k), icon: '📍', text: '', danger: 0, note: '', ...pick(x)};
 };
 const clampKm = (T, km) => +Math.min(T.total, Math.max(0, +km || 0)).toFixed(3);
 /** Campos de una viñeta que se pueden poner, ya limpios. */
@@ -59,8 +65,10 @@ const withRows = (rb, rows, lines) => ({...rb, sig: lines ? rbSig(lines) : rb.si
 /**
  * Roadbook editable desde las casillas que ya enseña la app (roadbook.trackRows: salida, puntos, gasolineras y
  * llegada), para la capa ly ya preparada en T. Las gasolineras quedan como viñetas normales, que se pueden borrar.
+ * Los ids salen de la pista y de cada casilla: si dos móviles lo hacen con la misma pista, al sincronizar no se repiten.
  */
-export const rbFrom = (ly, T, rows) => withRows({v: 1}, rows.map(r => newRow(T, r.km, {icon: RB_ICONS.includes(r.icon) ? r.icon : '📍', text: r.name})), ly.lines);
+export const rbFrom = (ly, T, rows) => withRows({v: 1}, rows.map((r, i) =>
+  newRow(T, r.km, {icon: RB_ICONS.includes(r.icon) ? r.icon : '📍', text: r.name}, 'rb_' + hash(JSON.stringify([ly.id, rbSig(ly.lines), i, r.km, r.name])))), ly.lines);
 
 /** Cambia campos de una viñeta (km, icono, texto, nota, peligro); si cambian los km, su posición va con ellos. */
 export function setRow(rb, T, id, x) {
@@ -72,7 +80,7 @@ export function setRow(rb, T, id, x) {
 }
 /** Viñeta nueva después de la viñeta id: a medio camino de la siguiente (o 100 m más allá, si es la última). */
 export function addAfter(rb, T, id) {
-  const i = rb.rows.findIndex(r => r.id === id), a = rb.rows[i], b = rb.rows[i + 1];
+  const R = sorted(rb.rows), i = R.findIndex(r => r.id === id), a = R[i], b = R[i + 1];
   const km = !a ? 0 : b ? (a.km + b.km) / 2 : a.km + 0.1;
   return withRows(rb, [...rb.rows, newRow(T, km)]);
 }
@@ -85,10 +93,17 @@ export function dupRow(rb, id) {
   return withRows(rb, rows);
 }
 
-/** Recoloca cada viñeta en la pista de ahora por su posición (tras invertirla o cambiarla) y guarda su nueva firma. */
-export const resnap = (rb, T, lines) => withRows(rb, rb.rows.map(r => {
-  const s = snap(T, r); return s.off === Infinity ? r : {...r, km: clampKm(T, s.along)};
-}), lines);
+/**
+ * Recoloca cada viñeta en la pista de ahora por su posición (tras invertirla o cambiarla) y, con lines, guarda su
+ * nueva firma. Donde la pista pasa dos veces (circular, ida y vuelta) decide el sitio más cerca de sus km de antes:
+ * si se le dio la vuelta (su firma es la de la pista al revés), contados desde el otro extremo.
+ */
+export function resnap(rb, T, lines) {
+  const flipped = T.line.length > 0 && rb.sig === rbSig(flipLines(linesOf(T))), hint = r => flipped ? T.total - r.km : r.km;
+  return withRows(rb, rb.rows.map(r => { const s = snap(T, r, hint(r)); return s.off === Infinity ? r : {...r, km: clampKm(T, s.along)}; }), lines);
+}
+/** Las líneas [[lon, lat], …] de una pista preparada (se parte donde no hay rumbo: el salto entre dos líneas). */
+const linesOf = T => T.line.reduce((L, p, i) => { if (!i || T.dir[i] == null) L.push([]); L.at(-1).push([p.lon, p.lat]); return L; }, []);
 
 /**
  * Casillas para enseñar (como roadbook.trackRows): en orden, con los km desde la anterior (d), el CAP de la pista al
@@ -137,6 +152,6 @@ export function readRbFile(text, prep) {
     .map(p => ({lat: p.lat, lon: p.lon, name: String(p.name ?? '').slice(0, RB_MAX.text)}));
   const ly = {name: String(o.name ?? '').slice(0, RB_MAX.text), lines, pts}, T = prep(ly);
   const rows = (Array.isArray(o.rb?.rows) ? o.rb.rows : []).filter(r => num(r?.lat, -90, 90) && num(r?.lon, -180, 180)).slice(0, RB_MAX.rows)
-    .map(r => ({id: 'rb_' + uid(), km: 0, lat: r.lat, lon: r.lon, icon: '📍', text: '', danger: 0, note: '', ...pick(r)}));
-  return {...ly, rb: resnap({v: 1, rows}, T, lines)};
+    .map(r => ({id: 'rb_' + uid(), km: num(r.km, 0, 1e5) ? r.km : 0, lat: r.lat, lon: r.lon, icon: '📍', text: '', danger: 0, note: '', ...pick(r)}));
+  return {...ly, rb: resnap({v: 1, sig: rbSig(lines), rows}, T, lines)};
 }

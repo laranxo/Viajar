@@ -17,11 +17,8 @@ export function toGpx(name, lines, points) {
     `<metadata><name>${esc(name)}</name></metadata>`, wpt, `<trk><name>${esc(name)}</name>${segs}</trk>`, '</gpx>'].join('\n');
 }
 
-/**
- * GPX de una pista de Mapas y pistas (grabada o importada): sus líneas y sus puntos, con el nombre de la pista si no
- * tienen, y extra: otros puntos ya hechos (las viñetas de su roadbook, rbeditui.rbPoints).
- */
-export const layerGpx = (ly, extra = []) => toGpx(ly.name, ly.lines, [...ly.pts.map(p => ({lat: p.lat, lon: p.lon, name: p.name || ly.name})), ...extra]);
+/** GPX de una pista de Mapas y pistas (grabada o importada): sus líneas y sus puntos, con el nombre de la pista si no tienen. */
+export const layerGpx = ly => toGpx(ly.name, ly.lines, ly.pts.map(p => ({lat: p.lat, lon: p.lon, name: p.name || ly.name})));
 /**
  * KML 2.2 para Organic Maps (y Google Earth): la ruta como líneas y los puntos en carpetas por tipo, cada uno con el
  * color de Organic Maps que traiga (p.color: estilo placemark-<color>, que la app reconoce por su nombre).

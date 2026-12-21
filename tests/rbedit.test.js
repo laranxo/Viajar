@@ -136,3 +136,37 @@ test('una viñeta nueva cae dentro de la pista; una pista con miles de puntos se
   const big = readRbFile(JSON.stringify({format: RB_FORMAT, lines: [long], rb: {rows: []}}), prepare);
   assert.ok(big.lines[0].length <= 20000);
 });
+
+// circular: un cuadrado que empieza y acaba en el mismo sitio
+const LOOP = [[[-5, 36], [-4.99, 36], [-4.99, 36.01], [-5, 36.01], [-5, 36]]];
+const loopLayer = () => ({id: 'ly_o', name: 'O', lines: structuredClone(LOOP), pts: [], fine: true});
+
+test('circular: darle la vuelta cambia la firma y cada viñeta vuelve a su sitio, contada desde el otro lado', () => {
+  const ly = loopLayer(), T = prepare(ly);
+  assert.notEqual(rbSig(flipLines(ly.lines)), rbSig(ly.lines));
+  ly.rb = rbFrom(ly, T, trackRows(T));
+  ly.rb = setRow(addAfter(ly.rb, T, ly.rb.rows[0].id), T, null, {});
+  const mid = ly.rb.rows[1]; // a medio camino, en el segundo lado
+  ly.lines = flipLines(ly.lines);
+  assert.equal(rbStale(ly), true);
+  const T2 = prepare(ly), rb = resnap(ly.rb, T2, ly.lines);
+  near(rb.rows.find(r => r.id === mid.id).km, T2.total - mid.km);
+  assert.deepEqual(rb.rows.map(r => r.km).filter((k, i, a) => i && k < a[i - 1]), [], 'en orden');
+  near(rb.rows.at(-1).km, T2.total, 1e-3); assert.equal(rb.rows[0].km, 0, 'salida y llegada no se juntan en el km 0');
+});
+
+test('circular: el archivo vuelve con la llegada al final, no en el km 0', () => {
+  const ly = loopLayer(), T = prepare(ly); ly.rb = rbFrom(ly, T, trackRows(T));
+  const back = readRbFile(rbFile(ly, 'App'), prepare);
+  assert.deepEqual(back.rb.rows.map(r => +r.km.toFixed(3)), ly.rb.rows.map(r => r.km));
+});
+
+test('los mismos datos dan las mismas viñetas en dos móviles (al sincronizar no se repiten); en un roadbook vacío se añade en el km 0', () => {
+  const ly = layer(), T = prepare(ly);
+  assert.deepEqual(rbFrom(ly, T, trackRows(T)).rows.map(r => r.id), rbFrom(layer(), prepare(layer()), trackRows(T)).rows.map(r => r.id));
+  const empty = {v: 1, sig: rbSig(ly.lines), rows: []};
+  assert.deepEqual(addAfter(empty, T, undefined).rows.map(r => r.km), [0]);
+  // tras juntar dos móviles las viñetas pueden venir desordenadas: añadir detrás usa el orden de los km
+  const rb = rbFrom(ly, T, trackRows(T)), mixed = {...rb, rows: [rb.rows[2], rb.rows[0], rb.rows[1]]};
+  near(addAfter(mixed, T, rb.rows[0].id).rows[1].km, rb.rows[1].km / 2, 1e-3);
+});

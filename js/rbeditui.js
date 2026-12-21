@@ -11,6 +11,7 @@ import {prepare} from './follow.js';
 import {trackRows} from './roadbook.js';
 import {followed} from './roadbookui.js';
 import {newLayer} from './markui.js';
+import {toGpx, layerGpx} from './gpx.js';
 import {RB_ICONS, DANGER_MAX, RB_MAX, rbFrom, rbRowsOf, rbStale, setRow, addAfter, delRow, dupRow, resnap, history, remember, undo, redo,
   dangerMark, capText, rbWaypoints, rbFile, readRbFile} from './rbedit.js';
 
@@ -20,8 +21,11 @@ let editing = null, hist = history(), histOf = null;
 export const rbEditing = ly => !!ly?.rb && editing === ly.id && !rbStale(ly);
 const H = ly => { if (histOf !== ly.id) { hist = history(); histOf = ly.id; } return hist; };
 
-/** Puntos GPX de las viñetas de una pista (para «⬇ GPX»: van con los suyos), o ninguno si no tiene roadbook. */
-export const rbPoints = ly => ly?.rb ? rbWaypoints(rbRowsOf(ly.rb, prepare(ly), rbStale(ly)), t('u.unnamed')) : [];
+/**
+ * GPX de una pista para «⬇ GPX»: con roadbook, sus viñetas como puntos (ya llevan los puntos de la pista que quedaron:
+ * así no salen dos veces); sin él, sus puntos (gpx.layerGpx).
+ */
+export const rbGpx = ly => ly?.rb ? toGpx(ly.name, ly.lines, rbWaypoints(rbRowsOf(ly.rb, prepare(ly), rbStale(ly)), t('u.unnamed'))) : layerGpx(ly);
 
 /** Aviso si la pista cambió desde que se hicieron sus viñetas, con «Recolocar». */
 export const rbStaleNote = ly => rbStale(ly) ? html`<div class="warn rb-stale"><p>⚠ ${t('rb.stale')}</p>
@@ -47,13 +51,14 @@ const edRow = (r, i) => html`<li class="rb-ed" data-id="${r.id}"><div class="rb-
       html`<option value="${n}"${n === (r.danger || 0) ? ' selected' : ''}>${n ? dangerMark(n) : t('rb.danger0')}</option>`)}</select></div>
   <input data-ch="rbNote" data-id="${r.id}" value="${r.note}" maxlength="${RB_MAX.note}" placeholder="${t('rb.note')}" aria-label="${t('rb.note')}">
   <span class="btns"><button class="sm" data-act="rbAdd" data-id="${r.id}">＋ ${t('rb.add')}</button><button class="sm" data-act="rbDup" data-id="${r.id}">⧉ ${t('rb.dup')}</button>
-    <button class="sm" data-act="rbDel" data-id="${r.id}" aria-label="${t('rb.del', {n: i + 1})}">🗑</button></span></li>`;
+    <button class="sm" data-act="rbDel" data-id="${r.id}" data-n="${i + 1}" aria-label="${t('rb.del', {n: i + 1})}">🗑</button></span></li>`;
 
 /** El editor de las viñetas de ly (T: su pista preparada): deshacer, rehacer y listo arriba; cada viñeta debajo. */
 export function rbEditor(ly, T) {
   const h = H(ly), rows = rbRowsOf(ly.rb, T);
   return html`<div class="row actbar rb-ed-bar"><button class="sm" data-act="rbUndo" ${h.past.length ? '' : 'disabled'}>↶ ${t('rb.undo')}</button>
-    <button class="sm" data-act="rbRedo" ${h.future.length ? '' : 'disabled'}>↷ ${t('rb.redo')}</button><button class="sm pri" data-act="rbDone">✓ ${t('rb.done')}</button></div>
+    <button class="sm" data-act="rbRedo" ${h.future.length ? '' : 'disabled'}>↷ ${t('rb.redo')}</button>${rows.length ? '' : html`<button class="sm" data-act="rbAdd">＋ ${t('rb.add')}</button>`}
+    <button class="sm pri" data-act="rbDone">✓ ${t('rb.done')}</button></div>
     <ol class="rb-edit">${rows.map(edRow)}</ol>`;
 }
 
@@ -73,7 +78,7 @@ on('change', 'rbDanger', field('danger'));
 on('change', 'rbKm', el => change(el, (rb, T) => { const v = toNum(el.value); return Number.isFinite(v) ? setRow(rb, T, el.dataset.id, {km: v}) : (render(), rb); }));
 on('click', 'rbAdd', el => change(el, (rb, T) => addAfter(rb, T, el.dataset.id)));
 on('click', 'rbDup', el => change(el, rb => dupRow(rb, el.dataset.id)));
-on('click', 'rbDel', el => change(el, rb => { const n = rb.rows.findIndex(r => r.id === el.dataset.id) + 1; return sure(t('rb.n', {n})) ? delRow(rb, el.dataset.id) : rb; }));
+on('click', 'rbDel', el => change(el, rb => sure(t('rb.n', {n: el.dataset.n})) ? delRow(rb, el.dataset.id) : rb));
 on('click', 'rbUndo', () => { const ly = followed(), rb = ly && undo(H(ly), ly.rb); if (rb) { ly.rb = rb; return commit(); } });
 on('click', 'rbRedo', () => { const ly = followed(), rb = ly && redo(H(ly), ly.rb); if (rb) { ly.rb = rb; return commit(); } });
 on('click', 'rbDone', () => { editing = null; render(); });
