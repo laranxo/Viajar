@@ -16,12 +16,13 @@ import {profiles, activeProfile, profName, switchTo, create, rename, removeActiv
 import {t} from './i18n.js';
 import {backupJson, backupBlob, backupName, lastBackupLine, markBackup, backupCounts} from './backup.js';
 import {syncProblem, syncInfo} from './sync.js';
+import {allZip, allName} from './exportall.js';
 import {allowAdd} from './apoyoui.js';
 
 /** Copia de seguridad: descargar, compartir, fotos, copiar y restaurar. */
 export const backupBox = () => html`<h2 id="copia">${t('set.backup')} ${hq('ajustes.copia')}</h2>
   <p class="small">${lastBackupLine()}</p>
-  <div class="card row"><button class="pri" data-act="backupDownload">${t('set.bkDown')}</button>${navigator.canShare ? html`<button data-act="bkShare">${t('bk.share')}</button>` : ''}<button data-act="backupPhotos">${t('set.bkPhotos')}</button><button data-act="backupCopy">${t('set.bkCopy')}</button>
+  <div class="card row"><button class="pri" data-act="backupDownload">${t('set.bkDown')}</button>${navigator.canShare ? html`<button data-act="bkShare">${t('bk.share')}</button>` : ''}<button data-act="backupPhotos">${t('set.bkPhotos')}</button><button data-act="exportAll">${t('all.btn')}</button><button data-act="backupCopy">${t('set.bkCopy')}</button>
     <label class="btn" for="imp">${t('set.bkRestore')}</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden>
     ${S.live.restoredAt ? html`<button data-act="backupUndo">${t('sync.undo', {date: fdate(S.live.restoredAt)})}</button>` : ''}</div>
   <p class="small muted">${t('set.bkNote')}</p>
@@ -34,6 +35,10 @@ export const deviceBox = () => html`<h2 id="movil">${t('set.device')} ${hq('ajus
 on('click', 'backupCopy', async () => {
   try { await navigator.clipboard.writeText(backupJson()); } catch { return toast(t('set.bkCopyFail')); }
   toast(t('set.bkCopied')); return markBackup();
+});
+on('click', 'exportAll', async () => {
+  toast(t('all.making'));
+  download(allName(), await allZip(), 'application/zip'); toast(t('all.done')); return markBackup();
 });
 on('click', 'backupPhotos', async () => {
   download(backupName(true), backupBlob(await photoParts(photoItems(S))), 'application/json'); return markBackup();

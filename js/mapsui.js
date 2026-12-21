@@ -7,7 +7,7 @@ import {hq} from './helpitems.js';
 import {S, scn} from './model.js';
 import {cname} from './countries.js';
 import {compute} from './calc.js';
-import {parseGeo, flipLines, toGpx} from './gpx.js';
+import {parseGeo, flipLines, layerGpx} from './gpx.js';
 import {linesKm, markMedia} from './rec.js';
 import {newLayer} from './markui.js';
 import {dropPhotos} from './profiles.js';
@@ -124,7 +124,7 @@ on('change', 'gpxImport', async el => {
 on('click', 'layerDel', async el => { if (!S.layers[+el.dataset.i] || !sure(S.layers[+el.dataset.i].name)) return;
   const [ly] = S.layers.splice(+el.dataset.i, 1); await dropPhotos(markMedia([ly])); return commit(); });
 on('click', 'layerGpx', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return;
-  download(`${slug(ly.name) || 'pista'}.gpx`, toGpx(ly.name, ly.lines, ly.pts.map(p => ({lat: p.lat, lon: p.lon, name: p.name || ly.name}))), 'application/gpx+xml'); });
+  download(`${slug(ly.name) || 'pista'}.gpx`, layerGpx(ly), 'application/gpx+xml'); });
 on('click', 'layerHide', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return; ly.hide = !ly.hide; return commit(); });
 // grabando no se le da la vuelta: lo siguiente se uniría al principio
 on('click', 'layerFlip', el => { const ly = S.layers[+el.dataset.i]; if (!ly || ly.recOn) return; ly.lines = flipLines(ly.lines); ly.pts = [...ly.pts].reverse(); toast(t('map.trk.flipped')); return commit(); });

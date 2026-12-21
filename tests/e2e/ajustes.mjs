@@ -99,6 +99,20 @@ export default async () => {
     assert.equal(await page.locator('#helpPanel').count(), 0);
   });
 
+  await ok('llevarme todo: un ZIP con la copia, las rutas, los diarios y un LEEME, sin la clave de ORS', async () => {
+    await go('ajustes');
+    await page.fill('[data-ch=orsKey]', 'clave-secreta'); await page.dispatchEvent('[data-ch=orsKey]', 'change'); await page.waitForTimeout(200);
+    await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.expenses.push({id: 'e2e-todo', journal: m.S.journalId, kind: 'gasto', date: '2027-01-10', country: 'MA', cat: 'vida', amount: 5, cur: 'EUR', rate: 1, eur: 5}); await m.save(); });
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=exportAll]')]);
+    assert.match(dl.suggestedFilename(), /^xeito-overland-todo-\d{4}-\d{2}-\d{2}\.zip$/);
+    const z = await readFile(await dl.path()), txt = z.toString('latin1');
+    assert.equal(z.subarray(0, 2).toString(), 'PK');
+    for (const n of ['LEEME.txt', 'copia/xeito-overland-', 'rutas/', '.kml', 'diarios/', '_gastos.csv']) assert.ok(txt.includes(n), `el ZIP lleva ${n}`);
+    assert.ok(!txt.includes('clave-secreta'), 'la clave no va en el ZIP');
+    await page.waitForFunction(() => /Última copia: /.test(document.querySelector('main').textContent), null, {timeout: 5000}); // cuenta como copia
+    await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.expenses = m.S.expenses.filter(e => e.id !== 'e2e-todo'); await m.save(); });
+  });
+
   await ok('copia de seguridad: sin clave ORS, restaurar valida el archivo y se puede deshacer', async () => {
     await go('ajustes');
     await page.fill('[data-ch=orsKey]', 'clave-secreta'); await page.dispatchEvent('[data-ch=orsKey]', 'change'); await page.waitForTimeout(200);

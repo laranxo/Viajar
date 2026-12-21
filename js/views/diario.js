@@ -18,9 +18,9 @@ import {GROUPS, METRICS, KINDS, SLEEP, PAY, chartData, summary, daysWithKm, newJ
 import {catsOf, catName} from '../cats.js';
 import {realConsumption} from '../consumo.js';
 import {xlsx} from '../xlsx.js';
-import {toGpx, parseTrack} from '../gpx.js';
+import {parseTrack} from '../gpx.js';
 import {loadWorld, countryAt} from '../mapsvg.js';
-import {trackPoints, trackSegments, trackSummary, trackLines, pointText, traceDays, TRACK_LAYER, TRACE_MAX, mapFocus} from '../track.js';
+import {trackPoints, trackSummary, traceDays, journalGpx, TRACK_LAYER, TRACE_MAX, mapFocus} from '../track.js';
 import {traceTrack} from '../online.js';
 
 const UNIT = {total: () => '€', perDay: () => t('j.unit.perDay'), pct: () => '%'};
@@ -189,10 +189,9 @@ on('click', 'jXlsx', () => {
   download(fileName(J, 'xlsx'), book, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 });
 on('click', 'jGpx', () => {
-  const J = journal(), pts = trackPoints(entriesOf(J.id), daysOf(J.id));
-  if (!pts.length) return toast(t('j.gpx.none'));
-  const lines = pts.length > 1 ? trackLines(trackSegments(pts, S.live.track)) : [];
-  download(fileName(J, 'gpx'), toGpx(jName(J), lines, pts.map(p => ({lat: p.lat, lon: p.lon, ...pointText(p, S.settings)}))), 'application/gpx+xml');
+  const J = journal(), gpx = journalGpx(jName(J), entriesOf(J.id), daysOf(J.id), S.settings, S.live.track);
+  if (!gpx) return toast(t('j.gpx.none'));
+  download(fileName(J, 'gpx'), gpx, 'application/gpx+xml');
 });
 on('click', 'jTrace', async el => {
   if (!navigator.onLine) return toast(t('j.trace.net'));
