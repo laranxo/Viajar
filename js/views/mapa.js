@@ -36,7 +36,11 @@ import {loadPrices, pricesAlong, PRICE_SRC} from '../pumpprices.js';
 import {loadMapLibs} from '../maplibs.js';
 import {driving, stopDrive, startGps, fix} from '../drive.js';
 import {driveView, driveEmpty, driveTop, driveMap, paintGps, fresh, heading, followed} from '../driveui.js';
-import {rbRows, rbTable, RB_FUEL_KM} from '../roadbookui.js';
+import {rbRows, rbTable, RB_FUEL_KM, osmOf} from '../roadbookui.js';
+import {rbPrint} from '../rbprintui.js';
+import {tulipOf} from '../tulip.js';
+import {pointAt} from '../rbedit.js';
+import {has as hasPro} from '../apoyo.js';
 import {rbEditing, rbEditor, rbButtons, rbStaleNote, rbGenPanel} from '../rbeditui.js';
 import {prepare} from '../follow.js';
 import {groupCard, gaLink, gaAtSite, gaPopup, mapAlerts} from '../groupui.js';
@@ -78,8 +82,12 @@ function rbView() {
   <h2>📋 ${t('rb.title')} ${hq('mapa.roadbook')}</h2>
   <p class="small muted">${from}</p>${rbStaleNote(ly)}${rbGenPanel(ly)}
   ${rbEditing(ly) ? rbEditor(ly, T) : rows.length ? html`<div class="card">${rbTable(rows)}</div>` : html`<p class="muted">${t('map.tab.noRoute')}</p>`}
-  ${actionBar('', html`${rows.length && !rbEditing(ly) ? html`<button data-act="rbPrint">🖨 ${t('rb.print')}</button>` : ''}${rbButtons(ly)}`)}`;
+  ${actionBar('', html`${rows.length && !rbEditing(ly) ? printButtons() : ''}${rbButtons(ly)}`)}`;
 }
+/** Imprimir: A4 (gratis), rollo de 148 mm y PDF con fotos (Xeito Pro: ★ si no se tiene). */
+const printButtons = () => html`<button data-act="rbPrint" data-k="a4">🖨 ${t('rb.print')}</button>
+  <button data-act="rbPrint" data-k="roll">🧻 ${t('rbp.roll')}${hasPro('rollo') ? '' : ' ★'}</button>
+  <button data-act="rbPrint" data-k="pdf">📄 ${t('rbp.pdf')}${hasPro('rbpdf') ? '' : ' ★'}</button>`;
 
 /** Lo que va en cada pestaña de la hoja: la ruta (buscar y paradas), los sitios útiles y los mapas y pistas. */
 const TAB_BODY = {route: () => html`${addStopForm()}${routeBar()}${stopsList()}`, 
@@ -414,7 +422,12 @@ export function leave() {
 /* ---------- Acciones ---------- */
 on('click', 'mapRoadbook', () => { rbOpen = true; render(); });
 on('click', 'mapPlan', () => { rbOpen = false; render(); });
-on('click', 'rbPrint', () => print());
+on('click', 'rbPrint', el => {
+  // en papel, cada casilla con su posición y el dibujo de su cruce (también en coche o camión: el papel es de rally)
+  const ly = followed(), T = ly ? prepare(ly, fuelPoints()) : null, o = osmOf(ly);
+  const rows = rbRows(compute(scn()).legs, T).map(r => T ? {...pointAt(T, r.km), ...r, tulip: r.tulip ?? tulipOf(T, r.km, o)} : r);
+  return rbPrint(el.dataset.k, rows, ly?.name || scn().name || t('rb.title'), ly);
+});
 on('click', 'mapFull', () => { S.settings.mapFull = !isFull(); save(); render(); });
 on('click', 'mapTab', el => { const k = el.dataset.k; sheetOpen = !(sheetOpen && tab === k); tab = k; keep = true; render(); }); // la pestaña abierta, otra vez: se pliega
 on('click', 'navFollow', () => { follow = true; centered = false; if (fresh()) drawMe?.(fix); });

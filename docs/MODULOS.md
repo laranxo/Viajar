@@ -77,6 +77,8 @@ aquí** en su grupo.
 | `js/rbosm.js` | Cruces y obstáculos de OpenStreetMap para el roadbook: consulta de Overpass por trozos de la pista y lectura (recto, giro o bifurcación en cada cruce, rotondas, vados, puentes, túneles, barreras y cambios de firme). Sin DOM ni red. |
 | `js/rbnav.js` | Navegar con las viñetas del roadbook: la que viene avanza al pasarla (no al acercarse ni por un salto del GPS), a mano con ◀ ▶ o el mando, y aviso al acercarse. Sin DOM. |
 | `js/tulip.js` | Dibujo del cruce de cada viñeta (tulip de rally): giro por la pista y otros caminos de los cruces de OpenStreetMap, en SVG. Sin DOM. |
+| `js/rbprint.js` | Roadbook en papel: documento en A4, rollo de 148 mm (Pro) o PDF con coordenadas y fotos (Pro). Sin DOM. |
+| `js/rbprintui.js` | Imprime el roadbook: pone el documento solo para el papel, con el tamaño de hoja de su formato, y lo quita al acabar. |
 | `js/exif.js` | Fotos del diario: hora y GPS de la foto (JPEG) y, sin GPS, su lugar por la hora en lo grabado. Sin DOM. |
 | `js/follow.js` | Seguir una pista GPX en Mapa › Navegar: dónde caes en ella, km que quedan, fuera de pista, al revés y puntos cercanos (sin conexión). Simplifica las pistas al importarlas. |
 

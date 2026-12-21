@@ -639,6 +639,45 @@ export default async () => {
     }
   });
 
+  await ok('imprimir el roadbook: A4 con el dibujo del cruce, rollo de 148 mm y PDF con la foto del punto (Pro), y luego la página entera', async () => {
+    const before = (await page.evaluate(async () => (await import('./js/model.js')).S.layers.length));
+    try {
+      await page.evaluate(async () => {
+        const {S, save} = await import('./js/model.js'), {putPhoto} = await import('./js/photos.js');
+        const c = document.createElement('canvas'); c.width = c.height = 8; await putPhoto('pto_prn', c.toDataURL('image/jpeg'));
+        S.layers.forEach(l => { delete l.follow; });
+        S.layers.push({id: 'ly_prn', name: 'Pista papel', pts: [{lat: 40, lon: -4 + 2 / 85.39, name: 'Esquina', photo: 'pto_prn'}],
+          lines: [[[-4, 40], [-4 + 2 / 85.39, 40], [-4 + 2 / 85.39, 40 + 1 / 111.03]]], fine: true, follow: true});
+        await save();
+        // print() de mentira: guarda lo que saldría en el papel y la hoja
+        window.print = () => { const b = document.getElementById('rbPrint'); window.__paper = {html: b?.innerHTML || '', on: document.documentElement.classList.contains('rbp-on')}; };
+      }); // i18n: no
+      await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForSelector('table.roadbook');
+      const paper = async k => { await page.evaluate(() => { window.__paper = null; }); await page.click(`[data-act=rbPrint][data-k=${k}]`);
+        await page.waitForFunction(() => window.__paper); return page.evaluate(() => window.__paper); };
+      let p = await paper('a4');
+      assert.ok(p.on); assert.match(p.html, /@page\{size:A4/); assert.equal((p.html.match(/class="rbp-box"/g) || []).length, 3, 'salida, Esquina y llegada');
+      assert.match(p.html, /Pista papel/); assert.match(p.html, /class="rb-tulip"/, 'el dibujo también en camión'); assert.doesNotMatch(p.html, /<img/);
+      await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+      assert.equal(await page.$('#rbPrint'), null, 'al acabar, la página vuelve a imprimirse entera');
+      assert.equal(await page.evaluate(() => document.documentElement.classList.contains('rbp-on')), false);
+      p = await paper('roll'); assert.match(p.html, /@page\{size:148mm 210mm/); assert.match(p.html, /rbp-roll/);
+      p = await paper('pdf'); assert.match(p.html, /<img class="rbp-ph" src="blob:/, 'la foto del punto marcado'); assert.match(p.html, /40\.00000, -3\.97658/);
+      await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+      // con Pro encendida y sin código: rollo y PDF avisan; A4 sigue gratis
+      await page.evaluate(async () => { (await import('./js/apoyo.js')).setProOn(true); (await import('./js/events.js')).render(); });
+      assert.match(await page.textContent('[data-act=rbPrint][data-k=roll]'), /★/);
+      await page.evaluate(() => { window.__paper = null; }); await page.click('[data-act=rbPrint][data-k=roll]');
+      await page.waitForFunction(() => /Xeito Pro/.test(document.querySelector('#toast')?.textContent || ''));
+      assert.equal(await page.evaluate(() => window.__paper), null);
+      p = await paper('a4'); assert.match(p.html, /rbp-a4/);
+      await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+    } finally {
+      await page.evaluate(async n => { (await import('./js/apoyo.js')).setProOn(false); const {S, save} = await import('./js/model.js'); S.layers.splice(n); await save();
+        (await import('./js/photos.js')).delPhoto('pto_prn'); delete window.print; }, before);
+    }
+  });
+
   await ok('generar viñetas: perfil de serie del vehículo, propuestas con su confianza, aceptar las seguras, vale y descartar', async () => {
     const L = () => page.evaluate(async () => structuredClone((await import('./js/model.js')).S.layers));
     const before = (await L()).length;
