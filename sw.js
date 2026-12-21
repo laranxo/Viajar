@@ -177,7 +177,7 @@ const H = {
   "js/tulip.js": "34036cd7614e",
   "js/rbnav.js": "38ab9685edce",
   "js/exif.js": "2c5fd508baf2",
-  "js/originals.js": "d53d13f79a01",
+  "js/originals.js": "ec7629c25730",
   "js/originalsui.js": "fe13f653da65",
   "js/power.js": "4a11ad0d7223",
   "js/speedlimits.js": "1807ceac8b48",

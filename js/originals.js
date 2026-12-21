@@ -53,8 +53,8 @@ export function origName(date, name) {
   const base = String(name || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '_').replace(/^[._]+/, '').slice(-80) || 'foto.jpg'; // i18n: no
   return /^\d{4}-\d\d-\d\d$/.test(date || '') ? `${date}_${base}` : base;
 }
-/** Extensión de un archivo por su tipo («image/heic» → «.heic»; JPEG → «.jpg»). */
-const extOf = type => '.' + (/^image\/(?!jpeg$)([\w.+-]+)$/.exec(type || '')?.[1] || 'jpg'); // i18n: no
+/** Extensión por el tipo, solo de imágenes conocidas: una copia manipulada no deja un «.exe» en tu carpeta. */
+const extOf = type => '.' + (/^image\/(png|heic|heif|webp|gif|avif)$/.exec(type || '')?.[1] || 'jpg'); // i18n: no
 
 /** Nombre que no exista ya en la carpeta: name, name-2, name-3… (así no se pisa una foto con el mismo nombre). */
 async function freeName(dir, name) {
