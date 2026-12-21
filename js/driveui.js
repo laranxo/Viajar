@@ -31,6 +31,7 @@ import {prepare, followState, newNear, offM, nearKm, followBy} from './follow.js
 import {fuelPoints} from './geo.js';
 import {markItem, recFix, recNeedsGps, stopVoice} from './markui.js';
 import {rbRows, rbItem, followed, km} from './roadbookui.js';
+import {rbNav, rbStep, rbMove, rbWarn, RB_ADVANCE} from './rbnav.js';
 import {groupItem, groupNear, forgetNear, voiceOn} from './groupui.js';
 import {distText} from './groupalerts.js';
 import {speak, stopSpeaking, forgetSaid, unlockSpeech, canSpeak} from './voice.js';
@@ -235,12 +236,36 @@ export function paintGps(f) {
 /** Roadbook: por la pista que sigues (dónde vas en ella) o por la ruta (km hechos, routeKm, y el tramo, leg). */
 /** Las casillas de la pista que sigues, hechas una vez por pista preparada (no con cada lectura del GPS). */
 let rbCache = null;
-/** …y otra vez si cambian las viñetas de su roadbook (js/rbedit.js: cada cambio es un roadbook nuevo). */
-const trackRb = T => { const rb = followed()?.rb; return rbCache?.T === T && rbCache.rb === rb ? rbCache.rows : (rbCache = {T, rb, rows: rbRows(null, T)}).rows; };
+/**
+ * …y otra vez si cambian las viñetas de su roadbook (js/rbedit.js: cada cambio es un roadbook nuevo). Con las casillas
+ * nuevas, de cero la viñeta que viene (rbnav.js: avanza al pasarla, no al acercarte, ni por un salto del GPS).
+ */
+const trackRb = T => {
+  const rb = followed()?.rb;
+  if (rbCache?.T === T && rbCache.rb === rb) return rbCache.rows;
+  rbCache = {T, rb, rows: rbRows(null, T), nav: rbNav()};
+  return rbCache.rows;
+};
+/** Cómo avanzan las viñetas (Ajustes › Modo conducción): con el GPS y a mano (de serie), solo GPS o solo a mano. */
+const rbAdvance = () => RB_ADVANCE.includes(S.settings.rbAdv) ? S.settings.rbAdv : 'both';
+/** La viñeta que viene por la pista que sigues (índice en sus casillas), con la lectura de ahora si la hay. */
+const rbAt = F => rbStep(rbCache.nav, trackRb(F.T), F.st ? F.st.along : null, rbAdvance());
 function rbBody(legs, routeKm, leg, F = following()) {
   // sin lectura reciente (túnel, esperando al GPS), donde ibas; nunca vuelve al principio
-  return F ? rbItem(trackRb(F.T), F.st ? F.st.along : prev ?? 0) : legs ? rbItem(rbRows(legs), routeKm, leg) : '';
+  if (!F) return legs ? rbItem(rbRows(legs), routeKm, leg) : '';
+  const rows = trackRb(F.T);
+  return rbItem(rows, F.st ? F.st.along : prev ?? 0, null, rbAt(F), rbAdvance() !== 'gps');
 }
+/** ◀ ▶ (o ↑ ↓ del mando): la viñeta anterior o la siguiente, a mano. */
+function rbHand(d) {
+  const F = following(); if (!F || rbAdvance() === 'gps') return false;
+  const rows = trackRb(F.T); rbAt(F);
+  rbMove(rbCache.nav, rows, d, F.st?.along ?? prev);
+  const r = document.getElementById('drv-rb');
+  if (r) r.innerHTML = localizeHtml(String(rbBody(null, 0, null, F)), S.settings); else render();
+  return true;
+}
+on('click', 'rbHand', el => { rbHand(+el.dataset.d); });
 
 /* ---------- Parcial, crono y brújula (fase 4) ---------- */
 /** El parcial y el crono de este móvil (S.settings.odo, no se sincroniza). */
@@ -309,10 +334,14 @@ function following() {
 /** Aviso con sonido y vibración: al acercarte a un punto, al salirte de la pista y al ir al revés (una vez por cada vez). */
 function alarms({T, st}) {
   if (!st) return;
-  const near = newNear(T, st, nearKm(group(), fix?.speed, S.settings.folNear), done);
+  const ahead = nearKm(group(), fix?.speed, S.settings.folNear), mine = !!followed()?.rb && shownItems().includes('roadbook');
+  // con tu roadbook a la vista, se avisa de sus viñetas (los puntos de la pista ya son viñetas suyas)
+  const near = newNear(T, st, ahead, done).filter(x => !mine || x.kind === 'fuel');
+  const rows = mine ? trackRb(T) : null, v = rows && (rbStep(rbCache.nav, rows, st.along, rbAdvance()), rbWarn(rbCache.nav, rows, st.along, ahead));
   const msgs = near.map(x => { const v = {name: x.name || t('u.unnamed'), km: fmt(Math.max(0, x.along - st.along), 1)}; return x.kind === 'fuel' ? t('fol.near.fuel', v) : t('fol.near', v); });
   // fuera de pista y al revés, a la segunda lectura seguida (un salto del GPS no pita); el final, a la primera
   const n = k => (was[k] = st[k] ? (was[k] || 0) + 1 : 0);
+  if (v) msgs.unshift(t('rb.warn', {km: fmt(Math.max(0, v.km - st.along), 1), what: `${v.icon} ${v.name || ''}`.trim()}));
   if (n('out') === 2) msgs.push(t('fol.out', {m: fmt(st.off * 1000)}));
   if (n('wrong') === 2) msgs.push(t('fol.wrong'));
   if (n('end') === 1) msgs.push(t('fol.end'));
@@ -443,6 +472,7 @@ export function driveCard() {
       value="${S.settings.folOff || ''}" placeholder="${F.off}"></label>
       <label>${t('fol.set.near')} <input ${NUM_INPUT} data-ch="folSet" data-k="folNear" value="${S.settings.folNear || ''}" placeholder="${t('fol.set.byVeh')}"></label></div>
     <label><input type="checkbox" data-ch="folSound" ${S.settings.folSound !== false ? 'checked' : ''}> ${t('fol.set.sound')}</label>
+    <label>📋 ${t('rb.adv')} <select data-ch="rbAdv">${RB_ADVANCE.map(x => html`<option value="${x}"${x === rbAdvance() ? ' selected' : ''}>${t(`rb.adv.${x}`)}</option>`)}</select></label>
     <h3>🔊 ${t('vc.title')}</h3>
     <label><input type="checkbox" data-ch="voiceSet" ${voiceOn() ? 'checked' : ''} ${canSpeak() ? '' : 'disabled'}> ${t('vc.set')}</label>
     <p class="small muted">${canSpeak() ? t('vc.set.note') : t('vc.none')}</p></div>`;
@@ -458,6 +488,7 @@ on('change', 'folSet', el => { // con coma o punto decimal, como todos los campo
   return commit();
 });
 on('change', 'folSound', el => { S.settings.folSound = el.checked; return commit(); });
+on('change', 'rbAdv', el => { if (!RB_ADVANCE.includes(el.value)) return; S.settings.rbAdv = el.value; return commit(); });
 /** Avisos por voz: al encenderlos, se prepara la voz con este toque (iPhone no habla sin uno) y se prueba. */
 const setVoice = v => { S.settings.voice = v; if (v) { unlockSpeech(); speak(t('vc.on')); } else stopSpeaking(); return commit(); };
 on('change', 'voiceSet', el => setVoice(el.checked));
@@ -504,7 +535,8 @@ on('click', 'chrZero', () => odoSet(chronoReset));
 globalThis.addEventListener?.('keydown', e => { if (e.key === 'Escape' && driving()) { stopDrive(); render(); } }); // i18n: no (tecla)
 /**
  * Teclas de un mando de roadbook (los de rally se conectan por Bluetooth como un teclado, en Android y en iPhone) o de
- * un teclado, en Navegar: ← → (o − +) corrigen el parcial 100 m, Intro lo pone a 0 y ↑ ↓ pasan las fichas. Sin botones
+ * un teclado, en Navegar: ← → (o − +) corrigen el parcial 100 m, Intro lo pone a 0 y ↑ ↓ pasan las viñetas de tu
+ * roadbook (si está a la vista) o las fichas. Sin botones
  * nuevos. Las teclas de volumen no llegan a una web.
  */
 const RB_KEYS = {ArrowLeft: 'down', '-': 'down', ArrowRight: 'up', '+': 'up', '=': 'up', Enter: 'zero', // i18n: no (teclas)
@@ -513,6 +545,8 @@ globalThis.addEventListener?.('keydown', e => {
   const k = RB_KEYS[e.key];
   if (!k || !driving() || e.altKey || e.ctrlKey || e.metaKey || e.target?.closest?.('input, textarea, select, button, a, [contenteditable]')) return; // i18n: no (selector)
   e.preventDefault();
+  // ↑ ↓: con tu roadbook a la vista, la viñeta anterior o la siguiente (como en DMD2); si no, pasan las fichas
+  if ((k === 'prev' || k === 'more') && shownItems().includes('roadbook') && followed()?.rb && rbHand(k === 'more' ? 1 : -1)) return;
   if (k === 'prev' || k === 'more') { const d = document.querySelector('section.drive'); d?.scrollBy?.({top: (k === 'more' ? 1 : -1) * d.clientHeight * 0.8, behavior: 'smooth'}); return; }
   if (!shownItems().includes('trip')) return;
   odoSet(k === 'zero' ? odoReset : o => odoAdjust(o, k === 'up' ? 1 : -1));
