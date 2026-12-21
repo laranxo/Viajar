@@ -289,7 +289,7 @@ details.grp{margin:0;border-bottom:1px solid var(--line)}details.grp>summary{pad
 /* Hoy: importe grande, partidas en botones de un toque y lista del día */
 .qamt{align-items:end}.qamt>div:first-child{flex:2 1 9em}.qamt select{min-height:52px}.qamt #q_amt{width:100%;font-size:1.5rem;min-height:52px}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.2em,1fr));gap:6px;margin:6px 0}
-.chips .chip{min-height:48px;padding:6px 8px;line-height:1.15}
+.chips .chip{min-height:48px;padding:6px 8px;line-height:1.15;min-width:0;overflow-wrap:anywhere;hyphens:auto} /* palabras largas (alemán) parten en vez de ensanchar la pantalla */
 .chips .chip.inc{border-color:var(--acc)}
 .chips.sm{grid-template-columns:repeat(auto-fill,minmax(6.6em,1fr))}.chips.sm .chip{min-height:36px;font-size:0.8125rem;padding:4px 6px}
 .chips .chip[aria-pressed=true],.chips .chip[aria-expanded=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
