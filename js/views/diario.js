@@ -71,9 +71,9 @@ export function view() {
 
   ${askForum('rutas', t('j.forum'))}
   <h2>${t('j.export')} ${hq('diario.exportar')}</h2>
-  <div class="btns"><button class="sm" data-act="jXlsx">${t('j.xlsx')}</button><button class="sm" data-act="jGpx">${t('j.gpx')}</button></div>
+  <div class="btns"><button class="sm" data-act="jXlsx">💾 ${t('j.xlsx')}</button><button class="sm" data-act="jGpx">💾 ${t('j.gpx')}</button></div>
   <h2>${t('j.share')} ${hq('diario.compartir')}</h2>
-  <div class="btns"><button class="sm" data-act="jShare">${t('j.send')}</button><label class="btn sm" for="j_in">${t('j.receive')}</label><input type="file" id="j_in" data-ch="jMerge" accept=".json,application/json" hidden></div>
+  <div class="btns"><button class="sm" data-act="jShare">📤 ${t('j.send')}</button><label class="btn sm" for="j_in">📂 ${t('j.receive')}</label><input type="file" id="j_in" data-ch="jMerge" accept=".json,application/json" hidden></div>
   <div class="small muted note">${tmd('j.share.note', {btn: t('j.receive')})}</div>`;
 }
 
@@ -100,7 +100,7 @@ function traceView(X) {
   const byC = {};
   X.days.forEach(d => Object.entries(d.countries).forEach(([c, k]) => { byC[c] = (byC[c] || 0) + k; }));
   const cs = o => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([c, k]) => `${cname(c)} ${fmt(k)} km`).join(' · ');
-  return html`<p><b>📥 ${t('j.gpxin.title', {name: X.name})}</b></p>
+  return html`<p><b>📂 ${t('j.gpxin.title', {name: X.name})}</b></p>
   <div class="kpis">${kpi(fmt(X.km) + ' km', t('j.gpxin.km'))}${kpi(fmt(X.days.filter(d => d.date).length), t('j.gpxin.days'))}${kpi(fmt(Object.keys(byC).length), t('j.gpxin.countries'))}</div>
   <p class="small">${cs(byC)}</p>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th class="n">km</th><th>${t('hoy.country')}</th></tr></thead><tbody>

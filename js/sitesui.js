@@ -5,7 +5,7 @@ import {readIo, mergeIo, isIo} from './ioverlander.js';
 import {SITE_CATS, OPT_CATS, SITE_KM_OPTIONS, SITE_CORRIDOR, SITES_SOURCE, siteLimits, siteName, sitesByLeg, sitesAhead, routeKey, sitesKey, siteUrl, siteAge} from './sites.js';
 import {updateOsmSites, sitesProgress} from './osmnet.js';
 import {addButton} from './stopsui.js';
-import {options, link, rel} from './components.js';
+import {options, link, rel, moreMenu, dangerItem} from './components.js';
 import {on, commit, render} from './events.js';
 import {esc, fmt, fmtDec, toast, today, geoUrl, safeUrl, telOf, fdate} from './util.js';
 import {nearestCountry} from './geo.js';
@@ -111,8 +111,9 @@ export function siteRow({p: s, off}, km, ahead = false) {
     ${lim.length ? html`<br><span class="small bad">${t('site.noFit', {why: lim.join(', ')})}</span>` : ''}
     ${old ? html`<br><span class="small bad">${old}</span>` : ''}
     ${siteLinks(s).map(x => html`<br><span class="small">${link(x.url, x.label)}</span>`)}</span>
-    <span class="btns">${favBtn(s)}<a class="btn sm" href="${geoUrl(s)}" aria-label="${t('site.openApp')}">📍</a>${siteUrl(s) ? link(siteUrl(s), raw('<span class="small">OSM</span>')) : ''}<button class="sm" data-act="siteClosed" data-id="${s.id}" aria-label="${t('site.markClosed')}">✕</button>
-    ${isIo(s) ? '' : html`<button class="sm" data-act="siteNote" data-id="${s.id}" aria-label="${t('osmn.title')}">⚑</button>`}</span></li>`;
+    ${moreMenu([favBtn(s), mapsBtn(s), /^https:\/\//.test(siteUrl(s) || '') ? html`<a class="btn sm" href="${siteUrl(s)}" target="_blank" rel="noopener">🗺️ ${t('site.seeOsm')}</a>` : '',
+      isIo(s) ? '' : html`<button class="sm" data-act="siteNote" data-id="${s.id}">⚑ ${t('osmn.title')}</button>`,
+      dangerItem('siteClosed', t('site.markClosed'), `data-id="${esc(s.id)}"`)], {label: t('site.more', {name: siteName(s)})})}</li>`;
 }
 
 /** Avisos a OpenStreetMap: los enviados, con enlace a su nota, y los que esperan conexión (D-13). */
@@ -121,8 +122,10 @@ function notesLine() {
   if (!N.length) return '';
   return html`<p class="small muted">⚑ ${t('osmn.list', {n: sent.length})}${sent.slice(-5).map(x => html` · ${link(noteUrl(x), fdate(x.date))}`)}${wait ? ` · ${t('osmn.wait', {n: wait})}` : ''}</p>`;
 }
-/** ★ para guardar el sitio en «Mis sitios» o quitarlo. */
-const favBtn = s => html`<button class="sm${isFav(s.id) ? ' on' : ''}" data-act="siteFav" data-id="${s.id}" aria-pressed="${String(isFav(s.id))}" aria-label="${t(isFav(s.id) ? 'fav.remove' : 'fav.add')}">${isFav(s.id) ? '★' : '☆'}</button>`;
+/** ☆ para guardar el sitio en «Mis sitios» o ★ para quitarlo (en el «⋯» de su fila). */
+const favBtn = s => html`<button class="sm" data-act="siteFav" data-id="${s.id}">${isFav(s.id) ? `★ ${t('fav.remove')}` : `☆ ${t('fav.add')}`}</button>`;
+/** 📍 Abrir el sitio en la app de mapas del móvil (en el «⋯» de su fila). */
+const mapsBtn = s => html`<a class="btn sm" href="${geoUrl(s)}">📍 ${t('site.openApp')}</a>`;
 
 /** Ventana del mapa (HTML como texto para Leaflet). */
 export function sitePopup(s) {
@@ -161,7 +164,7 @@ function ioStatus() {
   const io = ioSites();
   return html`<details class="filt" id="ioverlander"><summary class="small">${io ? t('io.have', {n: fmt(io.items.length), files: io.files.map(f => f.name).join(', ')}) : t('io.title')}</summary>
     <p class="small muted">${t('io.how')} ${link('https://app.ioverlander.com/countries/places_by_country', 'ioverlander.com')}</p>
-    <div class="btns"><label class="btn sm" for="ioIn">${t('io.import')}</label><input type="file" id="ioIn" data-ch="ioImport" accept=".csv,text/csv" hidden>
+    <div class="btns"><label class="btn sm" for="ioIn">📂 ${t('io.import')}</label><input type="file" id="ioIn" data-ch="ioImport" accept=".csv,text/csv" hidden>
       ${io ? html`<button class="sm" data-act="ioDel">${t('io.del')}</button>` : ''}</div></details>`;
 }
 /** Si cambian los tramos o su trazado, la descarga ya no es de esta ruta. */
@@ -200,7 +203,7 @@ export function favList() {
   return html`<details class="filt" id="missitios"><summary class="small">★ ${t('fav.title', {n: list.length})}</summary>
     ${list.length ? html`<ul class="stops dl">${list.map(([id, {s, note}]) => html`<li><span>${SITE_CATS[s.cat]?.icon || '📌'} <b>${siteName(s)}</b>${S.siteMarks?.[id] ? html` <span class="small muted">· ${t('fav.closed')}</span>` : ''}
       <input class="sm" data-ch="siteFavNote" data-id="${id}" value="${note || ''}" placeholder="${t('fav.notePh')}" aria-label="${t('fav.note', {name: siteName(s)})}"></span>
-      <span class="btns">${favBtn(s)}<a class="btn sm" href="${geoUrl(s)}" aria-label="${t('site.openApp')}">📍</a></span></li>`)}</ul>` : html`<p class="small muted">${t('fav.none')}</p>`}</details>`;
+      ${moreMenu([favBtn(s), mapsBtn(s)], {label: t('site.more', {name: siteName(s)})})}</li>`)}</ul>` : html`<p class="small muted">${t('fav.none')}</p>`}</details>`;
 }
 
 on('change', 'ioImport', async el => {

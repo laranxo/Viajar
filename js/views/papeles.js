@@ -47,9 +47,9 @@ export function view() {
     ${s.st === 'viaje' || s.st === 'vencido' ? html`<div class="warn bad">${t('doc.renew', {st: txt})}</div>` : ''}
     <div class="btns">
       <label class="btn sm" for="dp_${d.id}">📷 ${d.photo ? t('doc.photo.change') : t('doc.photo')}</label><input type="file" id="dp_${d.id}" accept="image/*" capture="environment" data-ch="docPhoto" data-id="${d.id}" hidden>
-      ${(d.files?.length || 0) < DOC_FILES ? html`<label class="btn sm" for="df_${d.id}">🖼 ${t('doc.file.add')}</label><input type="file" id="df_${d.id}" accept="image/*,application/pdf" ${MANY} data-ch="docFiles" data-id="${d.id}" hidden>` : ''}
+      ${(d.files?.length || 0) < DOC_FILES ? html`<label class="btn sm" for="df_${d.id}">📂 ${t('doc.file.add')}</label><input type="file" id="df_${d.id}" accept="image/*,application/pdf" ${MANY} data-ch="docFiles" data-id="${d.id}" hidden>` : ''}
       ${d.photo || d.files?.length ? html`<button class="sm pri" data-act="docSee" data-id="${d.id}">🛂 ${t('doc.show')}</button>` : ''}
-      <button class="sm" data-act="docDel" data-id="${d.id}">${t('u.remove')}</button>
+      <button class="sm danger" data-act="docDel" data-id="${d.id}">✕ ${t('u.remove')}</button>
     </div>
   </details>`; })}
   <div class="btns"><button class="sm" data-act="docAdd">${t('doc.add')}</button></div>
@@ -72,7 +72,7 @@ function iceView(R) {
       ${callBtn(c.phone)}</div>`)}
     ${callBtn(I.insPhone, true)}
   </details>
-  ${iceFilled(I) ? html`<div class="btns"><button class="sm pri" data-act="iceShow">🛂 ${t('doc.show')}</button><button class="sm" data-act="iceImg">🖼 ${t('ice.img')}</button></div>` : ''}
+  ${iceFilled(I) ? html`<div class="btns"><button class="sm pri" data-act="iceShow">🛂 ${t('doc.show')}</button><button class="sm" data-act="iceImg">💾 ${t('ice.img')}</button></div>` : ''}
   <h3 class="small">${t('ice.embassy')}</h3>
   ${es ? html`<ul class="dense small">${cs.map(c => html`<li>${cname(c)}: ${link(DB.safety[c].url, t('ice.embassyLink'))} <span class="muted">(${DB.safety[c].source_name}, ${fdate(DB.safety[c].consulted || DB.safety[c].updated)})</span></li>`)}</ul>
     <p class="small muted">${t('ice.embassyNote')}</p>` : html`<p class="small muted">${t('ice.embassyOther')}</p>`}`;

@@ -119,7 +119,7 @@ export default async () => {
     await page.waitForSelector('.tracks .trk');
     const color = await page.evaluate(async () => (await import('./js/model.js')).S.layers.at(-1).color);
     assert.match(color, /^#[0-9a-f]{6}$/, 'cada pista con su color');
-    await page.click('.tracks .trk:last-child [data-act=layerFlip]');
+    await pick('.tracks .trk:last-child [data-act=layerFlip]');
     const first = await page.evaluate(async () => (await import('./js/model.js')).S.layers.at(-1).lines[0][0]);
     assert.deepEqual(first, [-5.3, 34.2], 'invertida: empieza por el final');
     await page.click('.tracks .trk:last-child [data-act=layerHide]');
@@ -386,7 +386,7 @@ export default async () => {
     S = 17; await go('mapa'); await page.waitForSelector('.tracks .trk');
     assert.match(await page.textContent('.tracks'), /Puntos marcados/);
     const i = (await layers()).findIndex(l => l.name.startsWith('⏺'));
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.click(`.tracks [data-act=layerGpx][data-i="${i}"]`)]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), pick(`.tracks [data-act=layerGpx][data-i="${i}"]`)]);
     const txt = await readFile(await dl.path(), 'utf8');
     assert.match(txt, /<time>20\d\d-\d\d-\d\dT[\d:]+Z<\/time>/); assert.match(txt, /<wpt /);
     // el punto con su foto en el mapa y quitarlo borra la foto

@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Ajustes, Novedades, copias, perfiles, sincronizar, errores, listas largas, Papeles, ficha de emergencia, vehículo, apariencia y CSV.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {URL0, assert, browser, errors, go, ok, page, readFile, until} from './comun.mjs';
+import {URL0, assert, browser, errors, go, ok, page, pick, readFile, until} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -120,7 +120,7 @@ export default async () => {
     await go('ajustes');
     await page.fill('[data-ch=orsKey]', 'clave-secreta'); await page.dispatchEvent('[data-ch=orsKey]', 'change'); await page.waitForTimeout(200);
     await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.expenses.push({id: 'e2e-todo', journal: m.S.journalId, kind: 'gasto', date: '2027-01-10', country: 'MA', cat: 'vida', amount: 5, cur: 'EUR', rate: 1, eur: 5}); await m.save(); });
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=exportAll]')]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), pick('[data-act=exportAll]')]);
     assert.match(dl.suggestedFilename(), /^xeito-overland-todo-\d{4}-\d{2}-\d{2}\.zip$/);
     const z = await readFile(await dl.path()), txt = z.toString('latin1');
     assert.equal(z.subarray(0, 2).toString(), 'PK');

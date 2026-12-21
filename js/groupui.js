@@ -106,7 +106,7 @@ export async function linkAlerts() {
 
 /** Ventana para pegar el mensaje recibido (en iPhone el enlace se abre en Safari, no en la app instalada). */
 function openPaste() {
-  const close = showPanel(String(html`<h2>📥 ${t('ga.paste')}</h2>
+  const close = showPanel(String(html`<h2>📋 ${t('ga.paste')}</h2>
     <p class="small">${t('ga.paste.how')}</p>
     <textarea id="ga_in" rows="5"></textarea>
     <div class="row"><button class="sm pri" data-gin="1">${t('ga.paste.add')}</button>

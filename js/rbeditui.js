@@ -38,7 +38,7 @@ const H = ly => { if (histOf !== ly.id) fresh(ly); return hist; };
 const fresh = ly => { hist = history(); histOf = ly.id; };
 
 /**
- * GPX de una pista para «⬇ GPX»: con roadbook, sus viñetas como puntos (ya llevan los puntos de la pista que quedaron:
+ * GPX de una pista para «💾 GPX»: con roadbook, sus viñetas como puntos (ya llevan los puntos de la pista que quedaron:
  * así no salen dos veces) y los puntos lejos de ella (a PT_KM o más, que nunca son viñetas); sin él, sus puntos (gpx.layerGpx).
  */
 export function rbGpx(ly) {
@@ -60,7 +60,7 @@ export function rbButtons(ly, print = {}) {
   const i = ly ? S.layers.indexOf(ly) : -1, ok = ly && !rbStale(ly), mine = !!ly?.rb;
   const main = ok && !rbEditing(ly) ? html`<button class="pri" data-act="${mine ? 'rbEdit' : 'rbMake'}">✎ ${t('rb.edit')}</button>` : '';
   return html`${main}${print.main || ''}${moreMenu([...(print.more || []),
-    ok ? html`<button class="sm" data-act="rbGen" aria-expanded="${!!gen}">⚙️ ${t('rb.gen')}</button>` : '',
+    ok ? html`<button class="sm" data-act="rbGen" aria-expanded="${!!gen}">＋ ${t('rb.gen')}</button>` : '',
     mine ? html`<button class="sm" data-act="rbSave">💾 ${t('rb.file')}</button>` : '',
     html`<label class="btn sm" for="rbIn">📂 ${t('rb.open')}</label>`,
     mine ? html`<button class="sm" data-act="layerGpx" data-i="${i}">💾 ${t('rb.gpx')}</button>` : '',
@@ -120,7 +120,7 @@ function checkCard(T, rows, o, no) {
       : html`<button class="sm" data-act="rbFill" data-km="${x.k === 'gap' ? (x.km + x.to) / 2 : x.km}" data-i="${x.k === 'gap' ? '⬆' : x.icon}"
         data-t="${x.k === 'gap' ? t('rb.g.go') : t(`rb.g.${x.kind}${x.side}`)}">＋ ${t('rb.chk.add')}</button>`}</li>`)}</ul>` : ''}</details>`; // i18n: no
 }
-/** Mis símbolos, con 🗑 para quitar cada uno (debajo del editor, plegado). */
+/** Mis símbolos, con ✕ para quitar cada uno (debajo del editor, plegado). */
 const symList = syms => syms.length ? html`<details class="rb-syms"><summary>★ ${t('rb.sym.mine', {n: syms.length})}</summary>
   <ul>${syms.map((x, i) => html`<li>${x.icon} ${x.text}${x.danger ? html` <b class="rb-danger">${dangerMark(x.danger)}</b>` : ''}
     <button class="sm danger" data-act="rbSymDel" data-i="${i}" aria-label="${t('rb.sym.del', {name: x.text})}" title="${t('rb.sym.del', {name: x.text})}">✕</button></li>`)}</ul></details>` : '';
@@ -130,7 +130,7 @@ export function rbGenPanel(ly) {
   if (!gen || !ly || rbStale(ly)) return '';
   const v = k => gen[k] == null ? '' : fmtDec(gen[k]);
   const numIn = (k, unit) => html`<label>${t(`rb.gen.${k}`)} (${unit}) <input class="num" inputmode="decimal" data-ch="rbGenV" data-k="${k}" value="${v(k)}"></label>`; // i18n: no
-  return html`<div class="card rb-gen"><h3>⚙️ ${t('rb.gen')}</h3>
+  return html`<div class="card rb-gen"><h3>＋ ${t('rb.gen')}</h3>
     <label>${t('rb.gen.profile')} <select data-ch="rbGenP">${Object.keys(RB_PROFILES).map(p =>
       html`<option value="${p}"${p === gen.p ? ' selected' : ''}>${t(`rb.gen.p.${p}`)}</option>`)}</select></label>
     <div class="rb-gen-f">${numIn('angle', '°')}${numIn('minGap', 'km')}${numIn('maxGap', 'km')}

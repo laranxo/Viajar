@@ -5,7 +5,7 @@ import {t} from './i18n.js';
 import {hq} from './helpitems.js';
 import {S} from './model.js';
 import {catRows, catsOf, addCat, renameCat, setHidden, mergeCat, removeCat, isBase, FIXED, FALLBACK} from './cats.js';
-import {options} from './components.js';
+import {options, moreMenu, dangerItem} from './components.js';
 import {on, commit, render} from './events.js';
 import {$, toast} from './util.js';
 import {goTo} from './nav.js';
@@ -27,10 +27,10 @@ function group(st, kind) {
   <ul class="catlist">${catRows(st, kind, S.expenses).map(r => html`<li class="${r.hidden ? 'off' : ''}">
     <input value="${r.name}" placeholder="${r.base || ''}" data-ch="catName" ${attrs(r)} aria-label="${t('cats.name')}">
     <span class="small muted">${t('cats.n', {n: r.n})}</span>
-    ${r.base && r.name !== r.base ? html`<button class="sm" data-act="catReset" ${attrs(r)} aria-label="${t('cats.reset', {name: r.base})}" title="${r.base}">↺</button>` : ''}
-    <button class="sm" data-act="catHide" ${attrs(r)} aria-pressed="${r.hidden}" aria-label="${t('cats.hide')}">${r.hidden ? '🙈' : '👁'}</button>
     ${FIXED.includes(r.k) ? '' : html`<select class="sm" data-ch="catMerge" ${attrs(r)} aria-label="${t('cats.merge', {name: r.name})}">${options([['', t('cats.mergeIn')], ...names.filter(([k]) => k !== r.k)], '')}</select>`}
-    ${r.base ? '' : html`<button class="sm" data-act="catDel" ${attrs(r)} aria-label="${t('cats.del', {name: r.name})}">✕</button>`}
+    ${moreMenu([html`<button class="sm" data-act="catHide" ${attrs(r)} data-h="${r.hidden ? '' : 1}">${r.hidden ? `👁 ${t('cats.show')}` : `🙈 ${t('cats.hide')}`}</button>`,
+      r.base && r.name !== r.base ? html`<button class="sm" data-act="catReset" ${attrs(r)}>↺ ${t('cats.reset', {name: r.base})}</button>` : '',
+      r.base ? '' : dangerItem('catDel', t('cats.del', {name: r.name}), attrs(r))], {label: t('cats.more', {name: r.name})})}
   </li>`)}</ul>
   <div class="btns"><input id="cat_new_${kind}" placeholder="${t(`cats.eg.${kind}`)}" aria-label="${t('cats.new')}"><button class="sm" data-act="catAdd" data-kind="${kind}">${t('cats.add')}</button></div></div>`;
 }
@@ -49,7 +49,7 @@ on('change', 'catName', el => {
   return commit();
 });
 on('click', 'catReset', el => { renameCat(S.settings, el.dataset.kind, el.dataset.k, ''); return commit(); });
-on('click', 'catHide', el => { setHidden(S.settings, el.dataset.k, el.getAttribute('aria-pressed') !== 'true'); return commit(); });
+on('click', 'catHide', el => { setHidden(S.settings, el.dataset.k, !!el.dataset.h); return commit(); });
 on('change', 'catMerge', el => {
   const {kind, k} = el.dataset, to = el.value;
   if (!to) return;

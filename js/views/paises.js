@@ -102,7 +102,7 @@ const tmpControl = b => b.tmp_control?.until >= today() ? html`<b>${t('pc.sch.tm
 /** «Tienes N correcciones» con el botón para mandarlas todas al autor por correo o foro (D-14). */
 function correctionsLine() {
   const n = Object.keys(S.overrides).length, b = n && feedbackBtn(t('pc.ov.send'), 'dato', correctionsText());
-  return b ? html`<p class="small">✏️ ${t('pc.ov.mine', {n})} ${b}</p>` : '';
+  return b ? html`<p class="small">✎ ${t('pc.ov.mine', {n})} ${b}</p>` : '';
 }
 /** Pinta Países: ficha del país elegido con sus datos y fuentes, seguridad, fronteras, ferris, lugares y alta de países. */
 export function view() {
