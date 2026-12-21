@@ -9,9 +9,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.276.0 · 2026-12-21
-- 🛏️ El reparto de noches (camping, libre u hotel) pasa de Vehículo a Presupuesto › Parámetros, porque depende de cómo viajas: cambiar de vehículo ya no lo cambia. Se conserva el que tenías. Al crear un vehículo de un tipo se proponen sus noches típicas, como los sitios útiles. (PR ?)
-- 🚚 Los datos del vehículo van en bloques plegables con su título y su «?», como el resto: Identificación, Medidas y peso (con la clase de peaje y de ferri), Consumo y depósitos, y Agua y víveres. (PR ?)
-- ⬇️ Las actualizaciones vuelven a descargar solo los archivos que cambian (desde la 2.266.0 se bajaba la app entera cada vez). (PR ?)
+- 🛏️ El reparto de noches (camping, libre u hotel) pasa de Vehículo a Presupuesto › Parámetros, porque depende de cómo viajas: cambiar de vehículo ya no lo cambia. Se conserva el que tenías. Al crear un vehículo de un tipo se proponen sus noches típicas, como los sitios útiles. (PR 208)
+- 🚚 Los datos del vehículo van en bloques plegables con su título y su «?», como el resto: Identificación, Medidas y peso (con la clase de peaje y de ferri), Consumo y depósitos, y Agua y víveres. (PR 208)
+- ⬇️ Las actualizaciones vuelven a descargar solo los archivos que cambian (desde la 2.266.0 se bajaba la app entera cada vez). (PR 208)
 
 ## 2.275.0 · 2026-12-21
 - 💨 Nueva ficha «Viento» en Navegar: dice si el viento te da de cara, de costado o de cola según tu rumbo, con su fuerza y rachas, y se pone en rojo si las rachas pasan del límite de tu vehículo (más bajo si te da de costado). Sale de serie en camión, autocaravana, moto y bici. (PR 206)
