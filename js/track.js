@@ -5,6 +5,7 @@ import {ROAD_FACTOR} from './geo.js';
 import {SLEEP} from './journal.js';
 import {catName} from './cats.js';
 import {t} from './i18n.js';
+import {toGpx} from './gpx.js';
 
 /** Identificador de la capa del mapa con la ruta recorrida (su nombre, en locales/: map.layer.real). */
 export const TRACK_LAYER = 'real';
@@ -148,4 +149,15 @@ export function pointText(p, st) {
   const r = p.ref;
   if (p.kind === 'noche') return {name: `${p.date} · ${r.place.name || SLEEP[r.place.kind] || t('track.night')}`, desc: r.notes || ''};
   return {name: `${p.date} · ${catName(r, st)}${r.city ? ' · ' + r.city : ''}`, desc: [r.amount != null ? `${r.amount} ${r.cur || ''}`.trim() : '', r.notes].filter(Boolean).join(' · ')};
+}
+
+/**
+ * GPX del recorrido de un diario (pernoctas y apuntes con 📍, unidos en orden y por carretera si está la traza guardada):
+ * el texto, o '' si no hay ninguna ubicación. cache: S.live.track.
+ */
+export function journalGpx(name, entries, days, st, cache = {}) {
+  const pts = trackPoints(entries, days);
+  if (!pts.length) return '';
+  const lines = pts.length > 1 ? trackLines(trackSegments(pts, cache)) : [];
+  return toGpx(name, lines, pts.map(p => ({lat: p.lat, lon: p.lon, ...pointText(p, st)})));
 }

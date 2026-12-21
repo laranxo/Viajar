@@ -7,7 +7,7 @@ import {hq} from './helpitems.js';
 import {S, scn} from './model.js';
 import {cname} from './countries.js';
 import {compute} from './calc.js';
-import {parseGeo, flipLines, toGpx} from './gpx.js';
+import {parseGeo, flipLines, layerGpx} from './gpx.js';
 import {linesKm, markMedia} from './rec.js';
 import {newLayer} from './markui.js';
 import {dropPhotos} from './profiles.js';
@@ -19,6 +19,8 @@ import {mapIndex, mapIndexes, mapsState, downloadMap, removeMap, routeMapsTodo} 
 import {zoneIndex, savedZones, saveZone, removeZone, routeZones} from './offline.js';
 import {$, fmt, fdate, list, toast, download, shortName, slug, sure} from './util.js';
 import {OWN_BASE, RELIEF_LAYER, baseName, layerName, COLORS} from './mapdefs.js';
+import {act} from './stats.js';
+import {askOuting, outingAsk, outingTag} from './outingsui.js';
 
 /** Mapas sin conexión (detallado y ligero) y pistas (GPX y KML): en la página, debajo del mapa, y en la pestaña «Mapas y pistas». */
 export const mapsBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h2>
@@ -39,13 +41,14 @@ export const mapsBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h
     <div class="row"><button data-act="tripExport" data-k="gpx">${t('map.gpx.scenario')}</button><button data-act="tripExport" data-k="kml">${t('map.kml.scenario')}</button>
       <label class="btn" for="gpxIn">${t('map.gpx.import')}</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden></div>
     <div class="small muted note">${tmd('map.gpx.note')}</div>
-    ${S.layers.length ? html`<h3>${t('map.imported')}</h3><ul class="stops dl tracks">${S.layers.map(trackRow)}</ul>` : ''}
+    ${S.layers.length ? html`<h3>${t('map.imported')}</h3>${outingAsk()}<ul class="stops dl tracks">${S.layers.map(trackRow)}</ul>` : ''}
   </div>`;
 
 /** Una pista importada: su color, nombre y tamaño, y 👁 verla o no, ⇄ darle la vuelta, → Paradas y ✕ quitarla. */
 const trackRow = (l, i) => html`<li class="trk${l.hide ? ' off' : ''}"><span class="lg" style="background:${l.color || COLORS.user}"></span>
   <b>${l.name}</b> <span class="small muted">${l.recOn ? '⏺ ' + t('rec.on') + ' · ' : ''}${l.lines.length ? fmt(linesKm(l.lines), 1) + ' km · ' : ''}
     ${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}${l.hide ? ' · ' + t('map.trk.hidden') : ''}</span>
+  ${outingTag(l, i)}
   <span class="btns"><button class="sm" data-act="layerHide" data-i="${i}" aria-pressed="${!l.hide}">${l.hide ? '🚫 ' + t('map.trk.show') : '👁 ' + t('map.trk.hide')}</button>
   <button class="sm" data-act="layerFollow" data-i="${i}" aria-pressed="${!!l.follow}" ${l.lines.length && !l.recOn ? '' : 'disabled'}>🧭 ${l.follow ? t('map.trk.following') : t('map.trk.follow')}</button>
   <button class="sm" data-act="layerFlip" data-i="${i}" ${l.recOn ? 'disabled' : ''}>⇄ ${t('map.trk.flip')}</button>
@@ -95,8 +98,8 @@ export async function fillMaps() {
       return html`${visited.includes(k) ? html`<span class="st">${t('map.inRoute')}</span> ` : ''}<span class="small muted">${[zs.length > 1 ? t('map.own.zones', {n: zs.length}) : '', t('map.own.mb', {mb: mb(zs)}), got ? t('map.own.got', {n: got}) : ''].filter(Boolean).join(' · ')}</span>`; },
     body: zs => html`<ul class="stops dl">${zs.map(([c, m]) => mapRow(c, m, rel, st))}</ul>`})}
     ${orphans.length ? html`<div class="warn small">${t('map.own.orphans', {n: orphans.length, list: [...new Set(orphans)].join(', ')})} <button class="sm" data-act="mapsOrphans">${t('map.own.orphansDel')}</button></div>` : ''}
-    <p class="small muted">${t('map.own.copy', {date: fdate(idx.build.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'), 'num')})} · ${idx.source} · ${idx.license}</p>
-    ${rel ? html`<p class="small muted">${t('map.relief.copy', {date: fdate(rel.generated, 'num')})} · ${rel.license}</p>` : ''}`);
+    <p class="small muted">${t('map.own.copy', {date: fdate(idx.build.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'))})} · ${idx.source} · ${idx.license}</p>
+    ${rel ? html`<p class="small muted">${t('map.relief.copy', {date: fdate(rel.generated)})} · ${rel.license}</p>` : ''}`);
   const btn = $('[data-act=mapsRoute]');
   if (btn) { btn.hidden = false; btn.disabled = !todo.length; btn.textContent = todo.length ? t('map.own.route', {mb: fmt(todo.reduce((s, [, , m]) => s + m.bytes, 0) / 1e6)}) : t('map.own.routeDone'); }
 }
@@ -114,16 +117,16 @@ export async function fillZones() {
 on('click', 'tripExport', async el => { const f = await tripFile(scn(), el.dataset.k); download(f.name, f.text, f.mime); });
 on('change', 'gpxImport', async el => {
   const f = el.files[0]; if (!f) return;
-  const {pts, lines} = parseGeo(await f.text());
+  const {pts, lines, times} = parseGeo(await f.text());
   if (!pts.length && !lines.length) return toast(t('map.gpx.empty'));
-  S.layers.push(newLayer(f.name, {pts, lines}));
+  const ly = newLayer(f.name, {pts, lines, ...(times ? {times} : {})}); S.layers.push(ly); askOuting(ly); act('gpx-importado');
   toast(t('map.gpx.done', {pts: pts.length, lines: lines.length}));
   return commit();
 });
 on('click', 'layerDel', async el => { if (!S.layers[+el.dataset.i] || !sure(S.layers[+el.dataset.i].name)) return;
   const [ly] = S.layers.splice(+el.dataset.i, 1); await dropPhotos(markMedia([ly])); return commit(); });
 on('click', 'layerGpx', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return;
-  download(`${slug(ly.name) || 'pista'}.gpx`, toGpx(ly.name, ly.lines, ly.pts.map(p => ({lat: p.lat, lon: p.lon, name: p.name || ly.name}))), 'application/gpx+xml'); });
+  download(`${slug(ly.name) || 'pista'}.gpx`, layerGpx(ly), 'application/gpx+xml'); });
 on('click', 'layerHide', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return; ly.hide = !ly.hide; return commit(); });
 // grabando no se le da la vuelta: lo siguiente se uniría al principio
 on('click', 'layerFlip', el => { const ly = S.layers[+el.dataset.i]; if (!ly || ly.recOn) return; ly.lines = flipLines(ly.lines); ly.pts = [...ly.pts].reverse(); toast(t('map.trk.flipped')); return commit(); });

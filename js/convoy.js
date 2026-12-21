@@ -4,7 +4,7 @@
 import {S} from './model.js';
 import {t} from './i18n.js';
 import {fmt, sum} from './util.js';
-import {hasEngine, isAwd, AWD_TERRAINS} from './vehicles.js';
+import {hasEngine, isAwd, livesIn, AWD_TERRAINS} from './vehicles.js';
 
 /** Los otros vehículos del convoy (S.settings.convoy: sus id), sin el activo y sin los que ya no existen. */
 export const convoyOthers = (st = S) => st.vehicles.filter(v => v.id !== st.vehicleId && st.settings.convoy?.includes(v.id));
@@ -20,7 +20,8 @@ export function envelope(V, others = convoyOthers()) {
   if (!others.length) return V;
   // el mayor del convoy; en peso, de cada vehículo el dato que tenga (MMA o, sin ella, en marcha, y al revés)
   const max = (k, alt) => Math.max(...[V, ...others].map(v => +v[k] || (alt ? +v[alt] : 0) || 0)) || V[k];
-  return {...V, height: max('height'), length: max('length'), width: max('width'), mma: max('mma', 'weight'), weight: max('weight', 'mma')};
+  return {...V, height: max('height'), length: max('length'), width: max('width'), mma: max('mma', 'weight'), weight: max('weight', 'mma'),
+    livesIn: [V, ...others].some(livesIn)};
 }
 
 /**

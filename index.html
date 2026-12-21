@@ -5,7 +5,7 @@
 <!-- Política de seguridad (CSP): solo se ejecuta el código de la app (y los dos scripts de esta página, por su huella
      sha256, que comprueba tests/csp.test.js): un texto ajeno metido en la página (un GPX, una copia…) no puede ejecutarse.
      Conexiones: https y, para un mapa propio servido en este mismo ordenador, http://localhost. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-57iSn0TPhRVE+Uu0anP4G5lGS+jA3ZCxjR0HIOe1NtM=' 'sha256-73G6M0KLxbr0onFXgvZ2LfiHIOrJLhmSZ/t8BZWI+IU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src https:; media-src 'self' https:; worker-src 'self' blob:; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-803AASBkMi9kA6IhSG4v/4UQeJVqqo1l67Iv8x0aS50=' 'sha256-73G6M0KLxbr0onFXgvZ2LfiHIOrJLhmSZ/t8BZWI+IU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src https:; media-src 'self' https:; worker-src 'self' blob:; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title data-i18n="app.name">Xeito Overland</title>
 <meta name="description" data-i18n-content="app.description" content="Planificador overland offline: rutas, combustible, presupuesto, escenarios y gastos reales, con fuente y fiabilidad de cada dato.">
@@ -20,9 +20,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="app.css">
-<script>/* Igual que applyTheme() de js/theme.js, antes de pintar (la gama de apoyo la comprueba luego js/apoyo.js) */try{var r=document.documentElement,t=localStorage.getItem('xo.tema'),m=t==='claro'||t==='oscuro'?t:matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro',c={desierto:'#b4532a',bosque:'#2f6f4e',atlas:'#3949ab'},k=localStorage.getItem('xo.colores');if(m===t)r.dataset.tema=t;if(c[k])r.dataset.colores=k;r.dataset.modo=m;document.querySelector('meta[name=theme-color]').content=m==='oscuro'?'#0f1113':c[k]||'#0e7c86'}catch(e){}</script>
+<script>/* Igual que applyTheme() de js/theme.js y applyA11y() de js/a11y.js, antes de pintar (la gama de apoyo la comprueba luego js/apoyo.js) */try{var r=document.documentElement,t=localStorage.getItem('xo.tema'),m=t==='claro'||t==='oscuro'?t:matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro',c={desierto:'#b4532a',bosque:'#2f6f4e',atlas:'#3949ab'},k=localStorage.getItem('xo.colores');if(m===t)r.dataset.tema=t;if(c[k])r.dataset.colores=k;r.dataset.modo=m;document.querySelector('meta[name=theme-color]').content=m==='oscuro'?'#0f1113':c[k]||'#0e7c86';/* y js/a11y.js: letra, contraste, movimiento; y el modo guantes */var z=+localStorage.getItem('xo.letra'),q=function(x){return matchMedia(x).matches};if([115,130,150,175,200].indexOf(z)>=0)r.style.fontSize=z+'%';if(z>=150)r.setAttribute('data-grande','');if(localStorage.getItem('xo.contraste')||q('(prefers-contrast: more)'))r.setAttribute('data-contraste','');if(localStorage.getItem('xo.quieto')||q('(prefers-reduced-motion: reduce)'))r.setAttribute('data-quieto','');if(localStorage.getItem('xo.guantes'))r.setAttribute('data-guantes','')}catch(e){}</script>
 </head>
 <body>
+<button id="skip" class="skip" data-i18n="a11y.skip">Saltar al contenido</button>
 <header id="top">
   <div class="bar">
     <div class="tit"><strong class="brand" data-i18n="app.name">Xeito Overland</strong><span id="net" class="pill">…</span></div>

@@ -44,7 +44,7 @@ export function steps(x, st = S.settings) {
     // controles temporales notificados a la Comisión: se dejan de enseñar pasada su fecha
     const now = today();
     b.filter(o => o.tmp_control?.until >= now).forEach(o => push('tmp_' + o.id, 'police',
-      t('fr.s.tmpControl', {c: cname(o.tmp_control.by), until: fdate(o.tmp_control.until, 'num')}), '', base(o.tmp_control.source)));
+      t('fr.s.tmpControl', {c: cname(o.tmp_control.by), until: fdate(o.tmp_control.until)}), '', base(o.tmp_control.source)));
   }
   // entrada
   if (sTo && !sFrom) push('sch_in', 'police', t('fr.s.schIn'), ees, base(ees ? 'ec_ees' : 'ec_schengen'));

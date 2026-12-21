@@ -24,23 +24,25 @@ export const fmt = (n, d = 0) => {
 };
 /** Número con los decimales que ya tenga (3,2 · 7,5 · 4), en el formato del idioma: medidas y límites tal cual. */
 export const fmtDec = n => fmt(n, (String(n).split('.')[1] || '').length);
-/** Estilos de fecha y hora de la app (opciones de Intl.DateTimeFormat). */
+/**
+ * Estilos de fecha y hora de la app (opciones de Intl.DateTimeFormat). Una sola forma en toda la app (Manu 2026-12-20):
+ * el mes corto con letras en el idioma elegido («13 dic 2026»), nunca solo cifras; con hora, detrás.
+ */
 export const DATE = {
-  num: {day: 'numeric', month: 'numeric', year: 'numeric'}, // 13/12/2026
   day: {day: 'numeric', month: 'short', year: 'numeric'}, // 13 dic 2026
   dm: {day: 'numeric', month: 'short'}, // 13 dic
   weekday: {weekday: 'short', day: 'numeric', month: 'short'}, // sáb, 13 dic
   month: {month: 'short', year: 'numeric'}, // dic 2026
   when: {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}, // 13 dic, 18:30
-  whenNum: {day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}, // 13/12, 18:30, sin a. m./p. m. (tablas estrechas)
-  stamp: {dateStyle: 'short', timeStyle: 'short'}, // 13/12/26, 18:30
-  full: {day: 'numeric', month: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit'}, // 13/12/2026, 18:30:05
+  stamp: {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'}, // 13 dic 2026, 18:30
   time: {hour: '2-digit', minute: '2-digit'}, // 18:30
   mon: {month: 'short'} // dic
 };
-/** Fecha (Date, milisegundos o AAAA-MM-DD) con un estilo de DATE en el idioma actual. tz: zona horaria (IANA), si hace falta. */
+/** Fecha (Date, milisegundos o AAAA-MM-DD) con un estilo de DATE en el idioma actual. tz: zona horaria (IANA), si hace falta.
+ *  Un texto que no es fecha (p. ej. «primavera 2025» en un dato) sale tal cual. */
 export function fdate(d, style = 'day', tz) {
   if (d == null || d === '') return '—';
+  if (typeof d === 'string' && !/^\d{4}-\d{2}-\d{2}/.test(d)) return d; // no es una fecha: tal cual
   const x = d instanceof Date ? d : typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T12:00:00') : new Date(d);
   if (isNaN(x)) return '—';
   return (DF[style + (tz || '')] ??= new Intl.DateTimeFormat(locale(), {...DATE[style], ...tz && {timeZone: tz}})).format(x);
@@ -105,6 +107,8 @@ export const localDay = (d = new Date()) => { const x = new Date(d); return `${x
 export const today = () => localDay();
 /** Horas desde la fecha y hora iso hasta now. */
 export const hoursAgo = (iso, now = new Date()) => (now - new Date(iso)) / 36e5;
+/** Una duración en milisegundos como «2 h 05 min». */
+export const hm = ms => { const m = Math.max(0, Math.round(ms / 6e4)); return t('drv.hm', {h: Math.floor(m / 60), m: String(m % 60).padStart(2, '0')}); };
 /** Días enteros desde d (AAAA-MM-DD, a la hora local, o fecha y hora) hasta now. */
 export const daysSince = (d, now = new Date()) => Math.floor((now - new Date(/^\d{4}-\d\d-\d\d$/.test(d) ? d + 'T00:00:00' : d)) / 864e5);
 /** Identificador corto al azar (7 caracteres) para registros nuevos. */

@@ -6,7 +6,7 @@ import {CATS} from './defaults.js';
 import {cname} from './countries.js';
 import {on, render} from './events.js';
 import {expenseCats} from './cats.js';
-import {fmt, uid, numOrNull} from './util.js';
+import {fmt, fdate, uid, numOrNull} from './util.js';
 import {eur} from './money.js';
 import {hq} from './helpitems.js';
 import {feedbackBtn} from './feedback.js';
@@ -159,7 +159,7 @@ export function sourcesTable(R, only, help) {
   R.legs.forEach(r => { if (r.kmSrc !== 'ferri') kmSrc[r.kmSrc] = (kmSrc[r.kmSrc] || 0) + 1; });
   const row = d => html`<tr><td>${d.label || d.id}</td><td class="n">${d.value === true ? t('u.yes') : d.value === false ? t('u.no') : d.value ?? '—'} ${dbText(d.unit || '')}</td><td>${badge(d.status)}</td><td class="small wide">${src(d)}</td></tr>`;
   const table = rows => html`<div class="scroll"><table class="stack"><thead><tr><th>${t('src.datum')}</th><th class="n">${t('src.value')}</th><th>${t('src.status')}</th><th>${t('src.source')}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-  const src = x => html`${x.source_type ? html`<b>${x.source_type}</b> · ` : ''}${link(x.url, x.source_name || '—')}${x.consulted ? html` · ${x.consulted}` : ''}${x.reliability ? html` · ${t('u.reliability', {r: rel(x.reliability)})}` : ''}`;
+  const src = x => html`${x.source_type ? html`<b>${x.source_type}</b> · ` : ''}${link(x.url, x.source_name || '—')}${x.consulted ? html` · ${fdate(x.consulted)}` : ''}${x.reliability ? html` · ${t('u.reliability', {r: rel(x.reliability)})}` : ''}`;
   // lo general (datos sin país, ferris, cambios de moneda y km) arriba; lo de cada país, en su bloque plegable
   const ferryRows = ferries.map(r => html`<tr><td>${t('src.ferry', {a: r.A.name, b: r.B.name})}</td><td class="n">${eur(r.ferryEur)}</td><td>${badge(r.ferryHow === 'usuario' ? 'usuario' : 'estimado')}</td><td class="small wide">${r.ferry ? src(r.ferry) : t('src.noFerry')}</td></tr>`);
   const fxRows = curs.map(c => html`<tr><td>${t('src.fx', {cur: c})}</td><td class="n">${S.live.fx[c].rate}</td><td>${badge('confirmado')}</td><td class="small wide">${link(S.live.fx[c].url, S.live.fx[c].src)} · ${t('src.fxAuto', {date: S.live.fx[c].date})}</td></tr>`);

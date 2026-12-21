@@ -30,7 +30,7 @@ jobs:
         if: matrix.browser == 'chromium'
         run: npm test && npm run check
       - name: Navegador para las pruebas de pantalla (${{ matrix.browser }})
-        run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps ${{ matrix.browser }}
+        run: npm install --no-save --no-package-lock playwright axe-core && npx playwright install --with-deps ${{ matrix.browser }}
       - name: Pruebas de pantalla (${{ matrix.browser }})
         run: node tests/e2e.mjs
         env:

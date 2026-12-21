@@ -262,7 +262,7 @@ export function reliefTotals(legs) {
  * Las posiciones del perfil se escalan a los km del tramo. Cada una: {kind: 'up'|'down', in: km hasta su inicio
  * (0 si ya estás en ella), km, dh, grade, top}. R.legs = legs de compute().
  */
-export function reliefAhead(legs, i, kmIn, max = 150, V = S.vehicle) {
+export function reliefAhead(legs, i, kmIn, max = 150, V = S?.vehicle) {
   const out = [], downs = !isFoot(V); // a pie las bajadas largas no son un aviso (reliefWarnings)
   let base = -kmIn;
   for (let j = i; j < legs.length && base < max; j++) {

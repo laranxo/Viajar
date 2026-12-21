@@ -172,6 +172,9 @@ export default async () => {
     await page.waitForSelector('.tracks .trk:last-child [data-act=layerFollow][aria-pressed=true]');
     await page.click('.mapmodes [data-act=driveOn]');
     await page.waitForSelector('.navi #drv-trk');
+    // el camión de ejemplo es 4x4: siguiendo una pista, lo del roadbook sube solo (fase 3)
+    assert.ok(await page.$('.navi section.drive.rough'), 'en pista');
+    assert.ok(await page.$('.navi section.drive #drv-odo'), 'con el parcial');
     await page.waitForFunction(() => window.__fixAt);
     const trk = () => page.textContent('#drv-trk');
     await page.evaluate(() => window.__fixAt(40, -3.95, 90));
@@ -264,7 +267,7 @@ export default async () => {
       await page.check('[data-ch=driveItem][data-id=time]');
       await page.waitForFunction(async () => (await import('./js/driveui.js')).shownItems().includes('time'));
       await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
-      assert.ok(await page.evaluate(() => document.querySelector('section.drive').classList.contains('big')), 'fichas grandes');
+      assert.ok(await page.evaluate(() => document.querySelector('section.drive').classList.contains('g-moto')), 'fichas grandes (grupo moto)');
       await page.click('[data-act=driveOff]');
       await setType('bici');
       const bici = await page.evaluate(async () => { const {S} = await import('./js/model.js'); const {driveItems, driveGroup} = await import('./js/drive.js'); return driveItems(S.settings.drive, driveGroup(S.vehicle.type)).map(x => x.id); });
@@ -272,6 +275,22 @@ export default async () => {
     } finally { await setType('camion'); }
     assert.deepEqual(await shown(), truck, 'el camión no cambia');
     await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.drive = null; await save(); });
+  });
+
+  await ok('viento en Navegar según tu rumbo: de costado y en rojo si pasa del umbral; viejo, no se enseña', async () => {
+    const put = at => page.evaluate(async x => { const {S} = await import('./js/model.js'); const {render} = await import('./js/events.js');
+      S.live.wind = {at: x, gps: true, points: [{lat: 40, lon: -3, km: 0, bearing: 0, to: 'X', now: {t: '2026-12-20T10:00', wind: 40, gust: 80, dir: 270, code: 1}, hours: []}]}; render(); }, at);
+    await put(Date.now());
+    await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    await page.waitForFunction(() => [...document.querySelectorAll('.drive .drive-kpis > div')].some(d => /Viento/.test(d.textContent) && /80 km\/h/.test(d.textContent)));
+    const txt = await page.evaluate(() => [...document.querySelectorAll('.drive .drive-kpis > div')].find(d => /Viento/.test(d.textContent)).outerHTML);
+    assert.match(txt, /de costado/); assert.match(txt, /class="alarm"/, 'el camión, alto, con rachas de 80 de costado: en rojo');
+    await page.click('[data-act=driveOff]');
+    await put(Date.now() - 5 * 36e5);
+    await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    assert.doesNotMatch(await page.textContent('.drive'), /80 km\/h/, 'una previsión de hace 5 h no se enseña');
+    await page.click('[data-act=driveOff]');
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); delete S.live.wind; });
   });
 
   await ok('parcial, crono y brújula: el GPS suma km, − y + corrigen, 0 lo pone a cero; la brújula apunta a la siguiente parada', async () => {
@@ -470,6 +489,32 @@ export default async () => {
     await page.waitForFunction(() => !document.querySelector('[data-ch=driveItem][data-id=roadbook]')?.checked);
   });
 
+  await ok('roadbook según el vehículo (CAP en moto, tiempo en bici) y teclas de un mando: parcial ± 100 m y a 0', async () => {
+    const setType = type => page.evaluate(async x => { const {S, save} = await import('./js/model.js'); const {render} = await import('./js/events.js'); S.vehicle.type = x; await save(); render(); }, type);
+    const head = async () => { await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForSelector('table.roadbook'); return page.textContent('table.roadbook thead'); };
+    try {
+      await setType('moto'); assert.match(await head(), /CAP/); assert.ok(await page.$('table.roadbook.rb-rally'));
+      await setType('bici'); assert.match(await head(), /Tiempo/); assert.ok(await page.$('table.roadbook.rb-time'));
+    } finally { await setType('camion'); }
+    assert.doesNotMatch(await head(), /CAP|Tiempo/); assert.ok(await page.$('table.roadbook.rb-road'));
+    await page.click('.mapmodes [data-act=mapPlan]'); await page.waitForSelector('#lmap');
+    // teclas: con el parcial a la vista (el camión lo trae de serie)
+    await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.odo = null; await save(); });
+    await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('#drv-odo');
+    await page.evaluate(() => document.activeElement?.blur?.());
+    const odoKm = () => page.evaluate(async () => (await import('./js/model.js')).S.settings.odo?.km ?? 0);
+    await page.keyboard.press('ArrowRight'); await page.keyboard.press('+');
+    await page.waitForFunction(async () => Math.abs(((await import('./js/model.js')).S.settings.odo?.km ?? 0) - 0.2) < 1e-6);
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForFunction(async () => Math.abs(((await import('./js/model.js')).S.settings.odo?.km ?? 0) - 0.1) < 1e-6);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(async () => ((await import('./js/model.js')).S.settings.odo?.km ?? 1) === 0);
+    assert.equal(await odoKm(), 0);
+    await page.click('[data-act=driveOff]');
+    await page.keyboard.press('ArrowRight'); await page.waitForTimeout(200);
+    assert.equal(await odoKm(), 0, 'fuera de Navegar, las teclas no tocan el parcial');
+  });
+
   await ok('potencia del mapa: Ajustes elige Ligero (sin animaciones ni relieve) o Completo, y Automático dice el nivel de ahora', async () => {
     await go('ajustes');
     const sel = '[data-ch=power]'; // i18n: no
@@ -526,16 +571,16 @@ export default async () => {
     await go('ajustes');
     const h = sel => page.evaluate(s => Math.round(document.querySelector(s).getBoundingClientRect().height), sel);
     const before = await h('button.sm');
-    await page.check('[data-ch=gloves]');
+    await page.check('input[data-ch=a11y][data-k=gloves]');
     await page.waitForFunction(() => document.documentElement.hasAttribute('data-guantes'));
     assert.ok(await h('button.sm') >= 48 && await h('button.sm') > before, 'botones pequeños más grandes'); // i18n: no
     assert.ok(await h('main button:not(.hq):not(.fold-b):not(.maxb)') >= 48);
-    assert.ok(await h('[data-ch=gloves]') >= 26, 'casilla grande'); // i18n: no
+    assert.ok(await h('input[data-ch=a11y][data-k=gloves]') >= 26, 'casilla grande'); // i18n: no
     await page.reload(); await page.waitForTimeout(500);
     assert.ok(await page.evaluate(() => document.documentElement.hasAttribute('data-guantes')), 'se mantiene al recargar'); // i18n: no
     await go('enruta');
     assert.ok(await h('[data-act=driveOn]') >= 48);
-    await go('ajustes'); await page.uncheck('[data-ch=gloves]');
+    await go('ajustes'); await page.uncheck('input[data-ch=a11y][data-k=gloves]');
     await page.waitForFunction(() => !document.documentElement.hasAttribute('data-guantes'));
   });
 };

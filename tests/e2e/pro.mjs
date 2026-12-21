@@ -322,6 +322,11 @@ export default async () => {
     await page.click('[data-s=autoUpdate]'); await page.waitForTimeout(200);
     assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.autoUpdate), true, 'se enciende en Ajustes'); // i18n: no
     await page.click('[data-s=autoUpdate]'); await page.waitForTimeout(200);
+    // la promesa a la vista y, plegado, qué sale del móvil servicio a servicio
+    assert.match(await page.textContent('main'), /Nuestra promesa: tus datos y tu dinero/);
+    await page.click('summary:has-text("Qué sale de tu móvil")');
+    assert.ok(await page.isVisible('text=Nominatim (OpenStreetMap)'), 'se despliega');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
     await page.click('main .hq[data-hq="ajustes.privacidad"]');
     assert.match(await page.textContent('#helpPanel'), /GoatCounter/);
     await page.keyboard.press('Escape');
@@ -349,6 +354,12 @@ export default async () => {
     assert.equal(gc.length, 0, 'en localhost, ni al volver a encenderla');
     await send();
     assert.equal(gc.length, 6, 'encendida, vuelve a contar');
+    gc.length = 0;
+    // acciones: «accion-copia» una sola vez al día, sin cookies
+    const act = n => page.evaluate(async x => { const m = await import('./js/stats.js'); m.act(x, 'laranxo.github.io'); await m.sendStats('laranxo.github.io'); }, n);
+    await act('copia'); await act('copia');
+    assert.deepEqual(sent().map(u => u.searchParams.get('p')), ['accion-copia']);
+    for (const r of gc) assert.equal((await r.allHeaders()).cookie, undefined, 'sin cookies');
     gc.length = 0;
     await page.evaluate(() => localStorage.removeItem('xo.stats'));
   });

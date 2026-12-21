@@ -1,6 +1,7 @@
 // Exportar e importar GPX/KML (intercambio con OsmAnd y otras apps de mapas).
 import {esc, APP_NAME} from './util.js';
 import {simplify} from './follow.js';
+import {lineTimes} from './outings.js';
 
 /** Colores de las pistas (importadas y grabadas): distintos de los de la ruta (COLORS de Mapa). */
 export const TRACK_COLORS = ['#7b4fc4', '#0891b2', '#be185d', '#4d7c0f', '#a16207', '#1d4ed8'];
@@ -16,6 +17,8 @@ export function toGpx(name, lines, points) {
     `<metadata><name>${esc(name)}</name></metadata>`, wpt, `<trk><name>${esc(name)}</name>${segs}</trk>`, '</gpx>'].join('\n');
 }
 
+/** GPX de una pista de Mapas y pistas (grabada o importada): sus líneas y sus puntos, con el nombre de la pista si no tienen. */
+export const layerGpx = ly => toGpx(ly.name, ly.lines, ly.pts.map(p => ({lat: p.lat, lon: p.lon, name: p.name || ly.name})));
 /**
  * KML 2.2 para Organic Maps (y Google Earth): la ruta como líneas y los puntos en carpetas por tipo, cada uno con el
  * color de Organic Maps que traiga (p.color: estilo placemark-<color>, que la app reconoce por su nombre).
@@ -50,16 +53,23 @@ export function budget(lines, max = MAX_TRACK_PTS) {
   return lines.map(l => l.filter((_, i) => i % step === 0 || i === l.length - 1)).filter(l => l.length > 1);
 }
 
-/** Lee puntos y líneas de un GPX o KML. */
+/**
+ * Lee puntos y líneas de un GPX o KML. Si los puntos traen hora, times = lineTimes (duración, km en movimiento y fecha),
+ * medido antes de aclarar las líneas, que se guardan sin horas.
+ */
 export function parseGeo(text) {
   const doc = new DOMParser().parseFromString(text, 'application/xml');
-  const pts = [], lines = [];
+  const pts = [], lines = [], timed = [];
   const name = el => el.querySelector('name')?.textContent || '';
   doc.querySelectorAll('wpt').forEach(w => pts.push({lat: +w.getAttribute('lat'), lon: +w.getAttribute('lon'), name: name(w)}));
   // la traza (trk) y, si no hay, la ruta (rte): muchas apps guardan el mismo camino de las dos formas
   const segs = doc.querySelectorAll('trkseg').length ? doc.querySelectorAll('trkseg') : doc.querySelectorAll('rte'); // i18n: no (etiquetas de GPX)
   segs.forEach(s => {
-    const l = [...s.querySelectorAll('trkpt, rtept')].map(p => [+p.getAttribute('lon'), +p.getAttribute('lat')]); // i18n: no
+    const l = [...s.querySelectorAll('trkpt, rtept')].map(p => { // i18n: no
+      const s = Date.parse(p.querySelector('time')?.textContent.trim() || '') / 1000, xy = [+p.getAttribute('lon'), +p.getAttribute('lat')];
+      return Number.isFinite(s) ? [...xy, Math.round(s)] : xy;
+    });
+    if (l.some(p => p.length > 2)) timed.push(l);
     if (l.length > 1) lines.push(simplify(l));
   });
   doc.querySelectorAll('Placemark').forEach(pm => { // i18n: no
@@ -69,7 +79,8 @@ export function parseGeo(text) {
       if (l.length > 1) lines.push(simplify(l));
     });
   });
-  return {pts: pts.filter(p => !isNaN(p.lat) && !isNaN(p.lon)).slice(0, 3000), lines: budget(lines)};
+  const times = timed.length ? lineTimes(timed) : null;
+  return {pts: pts.filter(p => !isNaN(p.lat) && !isNaN(p.lon)).slice(0, 3000), lines: budget(lines), ...(times?.total ? {times} : {})};
 }
 
 /** La pista al revés (para recorrerla en el otro sentido): el orden de las líneas y el de sus puntos, sin tocar la entrada. */

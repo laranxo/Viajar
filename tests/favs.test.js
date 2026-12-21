@@ -5,7 +5,7 @@ import {fresh} from './helpers.mjs';
 import {S, scn} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {handler} from '../js/events.js';
-import {allSites, isFav, favList, mapSites, siteRow, sitesOnRoute, favsAhead, favAlerts, FAV_AHEAD_KM} from '../js/sitesui.js';
+import {allSites, isFav, favList, mapSites, siteRow, sitePopup, siteFacts, sitesOnRoute, favsAhead, favAlerts, FAV_AHEAD_KM} from '../js/sitesui.js';
 
 test('☆ guarda el sitio con su nota y sigue aunque desaparezca de la descarga', async () => {
   fresh();
@@ -44,4 +44,36 @@ test('En ruta avisa de los míos que vienen por delante, con su nota, y no de lo
   assert.equal(favsAhead(R.legs, k + 1, 1).filter(x => x.p.id === s.id && x.ahead > 1).length, 0);
   S.siteMarks = {[s.id]: {date: '2026-12-16'}};
   assert.deepEqual(favsAhead(R.legs, k, 0), [], 'cerrado no avisa');
+});
+
+test('«Tu vehículo › Solo donde cabe» quita los sitios que no admiten tus medidas y deja tus ★', async () => {
+  fresh();
+  const R = compute(scn()), A = R.legs.find(r => r.l.terrain !== 'ferry').A;
+  const at = (id, x) => ({id, cat: 'pernocta', svc: [], lat: A.lat, lon: A.lon, kind: 'camp_site', name: id, ...x});
+  const low = at('OSM_node_1', {maxh: 2.5}), noMh = at('OSM_node_2', {motorhome: 'no'}), ok = at('OSM_node_3');
+  S.live.osmSites = {items: [low, noMh, ok], date: '2026-12-20'};
+  const ids = () => [...new Set(sitesOnRoute(R.legs, ['pernocta'], 10).flat().map(x => x.p.id))].sort();
+  assert.deepEqual(ids(), ['OSM_node_1', 'OSM_node_2', 'OSM_node_3'], 'sin filtro salen todos');
+  await handler('click', 'siteFav')({dataset: {id: low.id}});
+  await handler('change', 'siteFit')({value: '1'});
+  assert.equal(S.settings.siteFit, true);
+  assert.deepEqual(ids(), ['OSM_node_3'], 'el camión de 3,5 m no cabe bajo 2,5 m ni donde no admiten autocaravanas');
+  assert.ok(mapSites(R.legs).some(s => s.id === low.id), 'tus ★ siguen en el mapa aunque no quepa');
+  Object.assign(S.vehicle, {type: 'coche', height: 1.5, length: 4.5, mma: 1800});
+  assert.deepEqual(ids(), ['OSM_node_1', 'OSM_node_2', 'OSM_node_3'], 'un coche de 1,5 m cabe bajo 2,5 m y «no admite autocaravanas» no le afecta');
+  await handler('change', 'siteFit')({value: ''});
+  assert.equal(S.settings.siteFit, false);
+  assert.equal(ids().length, 3);
+});
+
+test('el aviso de dato viejo va aparte, en rojo, en la lista y en el mapa', () => {
+  fresh();
+  const s = {id: 'OSM_node_7', cat: 'pernocta', svc: [], lat: 40, lon: -3, kind: 'camp_site', name: 'Viejo', chk: '2019-05', fee: 'no'};
+  const f = siteFacts(s);
+  assert.match(f.old, /dato viejo: revisado por última vez en 2019-05/);
+  assert.doesNotMatch(f.text, /2019-05/, 'no se repite en la descripción');
+  assert.match(String(siteRow({p: s, off: 0}, 3)), /class="small bad">⚠ dato viejo/);
+  assert.match(sitePopup(s), /<b>⚠ dato viejo/);
+  const n = siteFacts({...s, chk: new Date().toISOString().slice(0, 7)});
+  assert.equal(n.old, ''); assert.match(n.text, /revisado \d{4}-\d{2}/, 'el reciente sigue en la descripción');
 });
