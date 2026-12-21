@@ -41,6 +41,7 @@ test('avisos de ruta: ZFE de Francia, alquiler fuera de la UE y azufre de Argeli
   assert.ok(has(w, /Argelia: gasóleo con/));
   assert.ok(!has(ruleWarnings({...V, year: 2005, rental: false}, ['ES', 'FR', 'DZ'], false), /alquiler|Argelia: gasóleo/));
   assert.ok(!has(ruleWarnings({...V, rental: true}, ['ES', 'FR', 'IT'], false), /alquiler/), 'sin salir de la UE ni ferri');
+  assert.ok(!has(ruleWarnings({...typePreset('pie'), rental: true}, ['ES', 'MA'], true), /alquiler/), 'a pie no hay vehículo de alquiler');
 });
 
 test('la viñeta entra en Peajes del presupuesto según el vehículo (Bulgaria, en la ruta de los Balcanes)', () => {

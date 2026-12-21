@@ -18,9 +18,12 @@ test('las sugerencias dependen del vehículo y de la ruta', () => {
   assert.ok(!car.includes('sandTracks') && !car.includes('purifier') && !car.includes('tubes'));
   const desert = keys({...base, offroad: true, sand: true, away: true});
   for (const k of ['strap', 'shovel', 'sandTracks', 'jerrycan', 'purifier', 'repellent', 'adapter']) assert.ok(desert.includes(k), k);
-  const bike = keys({...base, engine: false, car: false});
+  const bike = keys({...base, engine: false, car: false, bike: true});
   assert.ok(bike.includes('tubes') && bike.includes('pump') && bike.includes('helmet'));
-  assert.ok(!bike.includes('triangles') && !bike.includes('filters') && !bike.includes('compressor'));
+  assert.ok(!bike.includes('triangles') && !bike.includes('filters') && !bike.includes('compressor') && !bike.includes('boots'));
+  const foot = keys({...base, engine: false, car: false, foot: true});
+  for (const k of ['boots', 'poles', 'backpack', 'tent', 'mat']) assert.ok(foot.includes(k), k);
+  for (const k of ['tubes', 'pump', 'helmet', 'lock', 'bikeRepair', 'vest', 'chain']) assert.ok(!foot.includes(k), k);
   const hotel = keys({...base, camp: false});
   assert.ok(!hotel.includes('stove') && !hotel.includes('sleepingBag'));
   for (const x of packTemplate(base)) { assert.ok(PACK_GROUPS.includes(x.g)); assert.doesNotMatch(x.name, /^pack\./, 'cada sugerencia tiene su texto'); }

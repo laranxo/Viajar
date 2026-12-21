@@ -98,12 +98,13 @@ const SHOP_QUERIES = { // i18n: no (consultas de Overpass)
     'nwr(area.a)["shop"="car_parts"]["name"~"truck|camion|poids|kamion|tır|φορτηγ|شاحن",i];', // i18n: no
   coche: 'nwr(area.a)["shop"="car_repair"];nwr(area.a)["shop"="car_parts"];nwr(area.a)["shop"="tyres"];', // i18n: no
   moto: 'nwr(area.a)["shop"="motorcycle_repair"];nwr(area.a)["shop"="motorcycle"];', // i18n: no
-  bici: 'nwr(area.a)["shop"="bicycle"];nwr(area.a)["service:bicycle:repair"="yes"];' // i18n: no
+  bici: 'nwr(area.a)["shop"="bicycle"];nwr(area.a)["service:bicycle:repair"="yes"];', // i18n: no
+  pie: 'nwr(area.a)["shop"="outdoor"];nwr(area.a)["shop"="shoe_repair"];' // i18n: no
 };
 /** Concesionarios, talleres y tiendas que llevan la marca del vehículo en el nombre (brands.brandRegex), en el área a. */
 export const brandQuery = b => { const re = brandRegex(b); return re ? `nwr(area.a)["shop"][~"^(name|brand|operator)$"~"${re}",i];` : ''; }; // i18n: no
 /**
- * Talleres y tiendas de recambios para el vehículo activo (de camión, coche, moto o bici) en OpenStreetMap, en un país,
+ * Talleres y tiendas de recambios para el vehículo activo (de camión, coche, moto o bici; a pie, de montaña) en OpenStreetMap, en un país,
  * más los concesionarios y talleres de su marca. Se guardan con el tipo y la marca para no mezclar búsquedas.
  */
 export async function updateOsmShops(country) {

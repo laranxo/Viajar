@@ -8,6 +8,13 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.277.0 · 2026-12-21
+- 🥾 Nuevo tipo «A pie» en Vehículo y en el primer uso: la ruta va por caminos, senderos y calles peatonales; sin combustible, peajes, viñetas ni medidas del vehículo; unos 20 km al día de serie (a 4 km/h de media). (PR 194)
+- A pie, el relieve suma una hora por cada 600 m de subida (regla de Naismith) y solo avisa de la altitud; el ferri se calcula como billete de pasajero. (PR 194)
+- Sitios útiles: nueva categoría «Refugio de montaña» (de serie a pie) que también sirve para dormir en las etapas. El equipaje propone botas, bastones y mochila, y Mantenimiento trae un plan para el equipo de montaña. (PR 194)
+- Los textos que antes decían «en bici» valen ahora para cualquier viaje sin motor. (PR 194)
+
+
 ## 2.276.0 · 2026-12-21
 - 🚛 Nueva ficha «Gálibo y peso» en Navegar: la siguiente restricción de altura, anchura o peso de la ruta que afecta a tu vehículo y a cuántos km está, en rojo si no pasas. Sale de serie en camión y autocaravana. (PR 207)
 - 📋 El roadbook marca también esas restricciones (⚠) en su km, para verlas antes de llegar. (PR 207)

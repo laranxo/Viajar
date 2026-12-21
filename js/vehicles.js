@@ -12,7 +12,7 @@ export const HGV_HEIGHT = 3;
 
 /**
  * sites: categorías de sitios útiles que se eligen al crear un vehículo de ese tipo (perfil de viajero). label: vtype.<id>.
- * kind: 'truck' (camión: ruta, viñetas, peajes y talleres de camión) o 'bike' (sin motor: sin combustible, peajes ni permiso).
+ * kind: 'truck' (camión: ruta, viñetas, peajes y talleres de camión), 'bike' o 'foot' (sin motor: sin combustible, peajes ni permiso).
  */
 /** group: grupo para Navegar y el roadbook (drive.js): truck, home, car, awd, moto o bike; datos de serie, avisos y forma del roadbook. */
 const T = (id, icon, awd, v, sites = ['pernocta', 'agua', 'vaciado'], kind = '', group = 'truck') =>
@@ -34,7 +34,10 @@ export const VTYPES = {
   coche: T('coche', '🚗', false, {length: 4.5, width: 1.8, height: 1.5, mma: 1900, fuel: 'gasolina', cons: 7, tanks: [50], reserve: 7, speed: 85, water: null, nights: N(0, 0, 100)}, ['hotel', 'dinero'], '', 'car'),
   moto: T('moto', '🏍️', false, {length: 2.3, width: 1, height: 1.4, mma: 450, fuel: 'gasolina', cons: 5, tanks: [20], reserve: 3, speed: 75, occupants: 1, water: 6, nights: N(40, 0, 60)}, ['hotel', 'pernocta', 'taller'], '', 'moto'),
   // bicicleta de viaje con alforjas: sin combustible; mma = ciclista + bici + equipaje
-  bici: T('bici', '🚲', false, {length: 1.9, width: 0.7, height: 1.2, mma: 130, cons: 0, tanks: [], reserve: 0, speed: 15, occupants: 1, water: 4, nights: N(50, 30, 20)}, ['pernocta', 'agua', 'hotel'], 'bike', 'bike')
+  bici: T('bici', '🚲', false, {length: 1.9, width: 0.7, height: 1.2, mma: 130, cons: 0, tanks: [], reserve: 0, speed: 15, occupants: 1, water: 4, nights: N(50, 30, 20)}, ['pernocta', 'agua', 'hotel'], 'bike', 'bike'),
+  // a pie con mochila: mma = persona + mochila; speed = media del día con paradas (los km al día salen de ella); en Navegar, como la bici
+  pie: T('pie', '🥾', false, {length: 0.5, width: 0.6, height: 1.8, mma: 90, cons: 0, tanks: [], reserve: 0, speed: 4, occupants: 1, water: 3,
+    nights: N(40, 30, 30)}, ['pernocta', 'agua', 'refugio'], 'foot', 'bike')
 };
 /** Terrenos que un vehículo sin tracción 4x4 no debería pisar. */
 export const AWD_TERRAINS = ['pista', 'arena', 'barro'];
@@ -47,14 +50,16 @@ export const fuelName = V => t(`fuel.in.${FUELS[V?.fuel] ? V.fuel : 'gasoleo'}`)
 export const isAwd = V => V.awd ?? vtype(V).awd;
 /** ¿Es un camión (también el camión camper)? */
 export const isTruck = V => vtype(V).kind === 'truck';
-/** ¿Tiene motor? La bici no gasta combustible, no paga peajes ni viñetas y no necesita permiso. */
-export const hasEngine = V => vtype(V).kind !== 'bike';
+/** ¿Tiene motor? En bici o a pie no se gasta combustible, no se pagan peajes ni viñetas y no hace falta permiso. */
+export const hasEngine = V => !['bike', 'foot'].includes(vtype(V).kind);
+/** ¿Va a pie? */
+export const isFoot = V => vtype(V).kind === 'foot';
 
 /** Valores típicos de un tipo (para un vehículo nuevo o para «Aplicar valores típicos»). Copia: editar las noches o los depósitos no cambia el tipo. */
 export const typePreset = type => ({type, awd: null, fuel: 'gasoleo', occupants: 2, trailer: null, ...structuredClone(VTYPES[type].v)});
 
-/** Perfil de ruta: bici; camión si lo es o pesa o mide más de lo que admite un turismo; si no, coche. */
-export const routeProfile = V => !hasEngine(V) ? 'bike' : isTruck(V) || +V.mma > HGV_KG || +V.height > HGV_HEIGHT ? 'hgv' : 'car';
+/** Perfil de ruta: bici, a pie; camión si lo es o pesa o mide más de lo que admite un turismo; si no, coche. */
+export const routeProfile = V => !hasEngine(V) ? (isFoot(V) ? 'foot' : 'bike') : isTruck(V) || +V.mma > HGV_KG || +V.height > HGV_HEIGHT ? 'hgv' : 'car';
 
 /** Combustible guardado como texto libre en versiones antiguas («gasóleo», «Diesel», «gasolina 95»…) → clave. */
 export const fuelKey = s => FUELS[s] ? s : /gasolin|petrol|benzin|essence|nafta/i.test(s || '') ? 'gasolina' : 'gasoleo';
@@ -94,10 +99,12 @@ export function tollClass(V) {
 /**
  * Clase de ferri según la tarifa oficial de La Méridionale (Marsella–Tánger Med, 2026), con lo que cuesta cada una
  * frente a un coche bajo de hasta 4,5 m (55 € de mínimo): moto 28, coche bajo 55 (60 si es más largo), coche de
- * 1,80-2,50 m 61 (66), furgoneta o autocaravana de 1,80-2,50 m 98, vehículo de más de 2,50 m 146 y bicicleta 15 (precio fijo).
+ * 1,80-2,50 m 61 (66), furgoneta o autocaravana de 1,80-2,50 m 98, vehículo de más de 2,50 m 146, bicicleta 15 (precio fijo)
+ * y pasajero adulto sin vehículo 32 (a pie).
  */
 const FC = (id, k) => ({k, get label() { return t(`ferryCls.${id}`); }}); // i18n: claves ferryCls.*
-export const FERRY_CLASSES = {bici: FC('bici', 15 / 55), moto: FC('moto', 28 / 55), coche: FC('coche', 1), cocheLargo: FC('cocheLargo', 60 / 55), cocheAlto: FC('cocheAlto', 61 / 55),
+export const FERRY_CLASSES = {pie: FC('pie', 32 / 55),
+  bici: FC('bici', 15 / 55), moto: FC('moto', 28 / 55), coche: FC('coche', 1), cocheLargo: FC('cocheLargo', 60 / 55), cocheAlto: FC('cocheAlto', 61 / 55),
   cocheAltoLargo: FC('cocheAltoLargo', 66 / 55), camper: FC('camper', 98 / 55), alto: FC('alto', 146 / 55)};
 export const FERRY_CLASS_SRC = {get name() { return t('ferryCls.src'); }, url: 'https://www.lameridionale.fr/sites/default/files/media/document/2026-03/2603_laMeridionale_grille_tarifaire-Maroc.pdf'};
 /**
@@ -109,7 +116,7 @@ export const livesIn = V => V.livesIn ?? (isTruck(V) || ['autocaravana', 'furgon
 /** Clase del vehículo en las tarifas de ferri (FERRY_CLASSES), por motor, tipo, altura y largo. */
 export function ferryClass(V) {
   const h = +V.height || 0, long = (+V.length || 0) > 4.5;
-  if (!hasEngine(V)) return 'bici';
+  if (!hasEngine(V)) return isFoot(V) ? 'pie' : 'bici';
   if (V.type === 'moto') return 'moto';
   if (h > 2.5) return 'alto';
   if ((isTruck(V) || ['autocaravana', 'furgoneta', 'caravana'].includes(V.type)) && h >= 1.8) return 'camper';
@@ -117,7 +124,8 @@ export function ferryClass(V) {
   return long ? 'cocheLargo' : 'coche';
 }
 
-/** Talleres que se buscan en OpenStreetMap: de camión, de moto, de bici o de coche (también furgonetas y autocaravanas de hasta 3,5 t). */
-export const SHOP_LABELS = labels('shop', ['camion', 'coche', 'moto', 'bici']); // i18n: claves shop.*
-/** Qué talleres buscar en OpenStreetMap para el vehículo: 'bici', 'moto', 'camion' (camión o más de 3,5 t) o 'coche'. */
-export const shopKind = V => !hasEngine(V) ? 'bici' : V.type === 'moto' ? 'moto' : isTruck(V) || +V.mma > HGV_KG ? 'camion' : 'coche';
+/** Talleres que se buscan en OpenStreetMap: de camión, de moto, de bici, de coche (también furgonetas y autocaravanas de hasta
+ * 3,5 t) o, a pie, tiendas de montaña. */
+export const SHOP_LABELS = labels('shop', ['camion', 'coche', 'moto', 'bici', 'pie']); // i18n: claves shop.*
+/** Qué talleres buscar en OpenStreetMap para el vehículo: 'pie', 'bici', 'moto', 'camion' (camión o más de 3,5 t) o 'coche'. */
+export const shopKind = V => !hasEngine(V) ? (isFoot(V) ? 'pie' : 'bici') : V.type === 'moto' ? 'moto' : isTruck(V) || +V.mma > HGV_KG ? 'camion' : 'coche';

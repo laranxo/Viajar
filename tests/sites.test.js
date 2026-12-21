@@ -22,7 +22,7 @@ test('lee medidas de OpenStreetMap en metros o en pies', () => {
 test('cada categoría tiene filtro de Overpass y se reconoce al leer', () => {
   const tags = {pernocta: {tourism: 'caravan_site'}, agua: {amenity: 'water_point'}, vaciado: {amenity: 'sanitary_dump_station'}, ducha: {amenity: 'shower'},
     lavanderia: {shop: 'laundry'}, gas: {shop: 'gas'}, dinero: {amenity: 'atm'}, paso: {mountain_pass: 'yes', name: 'Tizi n\'Tichka'}, hotel: {tourism: 'guest_house'}, taller: {shop: 'motorcycle_repair'},
-    glp: {amenity: 'fuel', 'fuel:lpg': 'yes'}, parque: {leisure: 'playground'}};
+    glp: {amenity: 'fuel', 'fuel:lpg': 'yes'}, parque: {leisure: 'playground'}, refugio: {tourism: 'wilderness_hut'}};
   assert.deepEqual(Object.keys(tags), Object.keys(SITE_CATS).filter(k => !SITE_CATS[k].local), 'las locales (iOverlander) no se piden a OpenStreetMap');
   for (const [k, t] of Object.entries(tags)) {
     assert.equal(mainCat(t), k);

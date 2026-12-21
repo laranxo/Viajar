@@ -12,7 +12,7 @@ import {fmt, sum, uid, toast, toNum, list} from '../util.js';
 import {SITE_CATS} from '../sites.js';
 import {askForum} from '../forum.js';
 import {convoyOthers} from '../convoy.js';
-import {VTYPES, FUELS, NIGHTS, typePreset, vtype, hasEngine, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
+import {VTYPES, FUELS, NIGHTS, typePreset, vtype, hasEngine, isFoot, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
 
 const typeOpts = () => Object.entries(VTYPES).map(([k, x]) => [k, `${x.icon} ${x.label}`]);
 const byType = () => t('veh.byType');
@@ -25,12 +25,16 @@ const GROUPS = [
   [['cons'], ['reserve'], ['speed'], ['occupants'], ['load']],
   [['water'], ['waterPP'], ['foodDays']]
 ];
-/** Campos que no tienen sentido sin motor (bici): motor, potencia, ejes, consumo, reserva y carga. */
+/** Campos que no tienen sentido sin motor (bici y a pie): motor, potencia, ejes, consumo, reserva y carga. */
 const ENGINE_ONLY = new Set(['engine', 'power', 'axles', 'cons', 'reserve', 'load']);
+/** Y a pie tampoco las medidas, el peso en báscula ni los neumáticos. */
+const FOOT_HIDE = new Set([...ENGINE_ONLY, 'length', 'width', 'height', 'weight', 'scale', 'tyres']);
+/** Nombre de un campo: sin motor, el peso es el total con el equipaje y el agua, la que se lleva encima. */
+const fieldName = (k, V, engine) => k === 'mma' && V.type === 'caravana' ? t('veh.f.mmaTrain') : !engine && (k === 'mma' || k === 'water') ? t(`veh.f.${k}.body`) : t(`veh.f.${k}`);
 /** Un bloque de campos del vehículo (GROUPS), con los propios de la caravana y los depósitos donde tocan. */
 function group(g, V, engine) {
-  const ch = 'data-ch="vehicle"';
-  return html`<div class="card row">${g.filter(([k]) => engine || !ENGINE_ONLY.has(k)).map(([k, type = 'number']) => field(k, k === 'mma' && V.type === 'caravana' ? t('veh.f.mmaTrain') : t(`veh.f.${k}`), V[k], type, [], ch))}${
+  const ch = 'data-ch="vehicle"', hide = isFoot(V) ? FOOT_HIDE : engine ? new Set() : ENGINE_ONLY;
+  return html`<div class="card row">${g.filter(([k]) => !hide.has(k)).map(([k, type = 'number']) => field(k, fieldName(k, V, engine), V[k], type, [], ch))}${
     g === GROUPS[1] && V.type === 'caravana' ? field('trailer', t('veh.f.trailer'), V.trailer, 'number', [], ch) : ''}${
     g === GROUPS[2] && engine ? field('tanks', t('veh.f.tanks'), V.tanks.join(' + '), 'text', [], 'data-ch="tanks"') : ''}</div>`;
 }
@@ -52,7 +56,8 @@ export function view() {
     <div><label for="vehType">${t('veh.type')}</label><select id="vehType" data-ch="vehType">${options(TYPE_OPTS, V.type)}</select></div>
     ${engine ? html`${field('fuel', t('er.fuel'), V.fuel, 'select', Object.entries(FUELS), 'data-ch="vehicle"')}
     <div><label for="vehAwd">${vtype(V).awd ? t('veh.awd.yes') : t('veh.awd.no')}</label><select id="vehAwd" data-ch="vehAwd">${options([['', byType()], ['1', t('u.yes')], ['0', t('u.no')]], V.awd == null ? '' : V.awd ? '1' : '0')}</select></div>` : ''}
-    <div><label for="vehRent">${t('veh.rental')}</label><select id="vehRent" data-ch="vehRent">${options([['0', t('u.no')], ['1', t('u.yes')]], V.rental ? '1' : '0')}</select></div>
+    ${isFoot(V) ? '' : html`<div><label for="vehRent">${t('veh.rental')}</label>
+      <select id="vehRent" data-ch="vehRent">${options([['0', t('u.no')], ['1', t('u.yes')]], V.rental ? '1' : '0')}</select></div>`}
     <button data-act="vehPreset">${t('veh.preset')}</button>
     ${hq('vehiculo.tipo', true)}
   </div>
