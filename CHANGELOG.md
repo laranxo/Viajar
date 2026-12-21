@@ -13,6 +13,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - 📌 Si le das la vuelta a la pista o cambia, la app lo avisa y «Recolocar» pone cada viñeta en su sitio por su posición. (PR 214)
 - 📂 El roadbook se guarda en un archivo con su pista para otro móvil u otra persona, y sale en GPX con las viñetas como puntos para otras apps. Navegar enseña tus viñetas con su peligro y su nota. (PR 214)
 
+## 2.285.0 · 2026-12-21
+- 🏍️ Al cambiar el tipo de un vehículo a moto o coche, el combustible pasa a gasolina (y a gasóleo al volver a camión, furgoneta…), salvo que lo hubieras elegido tú. (PR 212)
+
 ## 2.284.0 · 2026-12-21
 - 🥾 Navegar a pie tiene sus datos de serie: la hora para volver con luz, la subida que viene, el agua y el rumbo; sin combustible, límites ni velocidad. Avisa de que te sales de la senda a 50 m, y el roadbook va por horas y subidas. Si tenías algo elegido para a pie, se mantiene. (PR 210)
 - 🌗 Nueva ficha «Volver» (de serie a pie; también en bici y 4x4): hasta qué hora puedes seguir y aún volver con luz por donde viniste a la parada de salida. (PR 210)

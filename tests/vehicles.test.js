@@ -241,3 +241,13 @@ test('valores típicos: copia propia, cambiar los depósitos de un vehículo no 
   assert.deepEqual(typePreset('furgoneta').tanks, VTYPES.furgoneta.v.tanks);
   assert.ok(!VTYPES.furgoneta.v.tanks.includes(99));
 });
+
+test('cambiar el tipo: la moto pasa a gasolina; el combustible elegido por ti se queda', async () => {
+  const {setType, typePreset} = await import('../js/vehicles.js');
+  assert.equal(setType({...typePreset('camion')}, 'moto').fuel, 'gasolina');
+  assert.equal(setType({...typePreset('moto')}, 'furgoneta').fuel, 'gasoleo');
+  const mine = {...typePreset('furgoneta'), fuel: 'gasolina', fuelMine: true};
+  assert.equal(setType(setType(mine, 'moto'), 'furgoneta').fuel, 'gasolina', 'lo elegido por ti no se toca, ni de ida ni de vuelta');
+  assert.equal(setType({...typePreset('moto')}, 'bici').fuel, 'gasolina', 'sin motor no cambia');
+  assert.equal(setType({type: 'nave', fuel: 'gasoleo'}, 'moto').fuel, 'gasolina', 'tipo desconocido: no se rompe');
+});

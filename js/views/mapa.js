@@ -132,7 +132,7 @@ function sitesCard() {
     ${sitesStatus()}
     ${favList()}
     ${n ? R.legs.map((r, k) => byLeg[k].length ? html`<details><summary>${r.A.name} → ${r.B.name} <span class="small muted">· ${byLeg[k].length}</span></summary>
-      <ul class="stops dl">${byLeg[k].map(x => siteRow(x, x.along))}</ul></details>` : '') : ''}
+      <ul class="stops dl sitelegs">${byLeg[k].map(x => siteRow(x, x.along))}</ul></details>` : '') : ''}
     <div class="small muted note">${tmd('map.sites.note', {layer: layerName(SITES_LAYER)})}</div>
   </div>`;
 }
