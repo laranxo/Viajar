@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {tripNow} from '../js/trip.js';
-import {DRIVE_IDS, DRIVE_PRESETS, BIG, OFFROAD, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem} from '../js/drive.js';
+import {DRIVE_IDS, DRIVE_PRESETS, OFFROAD, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem} from '../js/drive.js';
 import {VTYPES} from '../js/vehicles.js';
 import {lightPlan, placeNow} from '../js/driveui.js';
 import {SPEED, speedClass, speedLimits} from '../js/speedlimits.js';
@@ -32,7 +32,8 @@ test('datos del modo conducción: de serie según el vehículo; lo guardado se l
   // la bici: ni combustible ni límites, tampoco si estaban guardados
   const bike = driveItems([{id: 'fuel', on: true}, {id: 'limits', on: true}], 'bike').map(x => x.id);
   assert.ok(!bike.includes('fuel') && !bike.includes('limits'));
-  assert.equal(bike.length, DRIVE_IDS.length - 2);
+  assert.ok(!bike.includes('gauge'), 'ni gálibos');
+  assert.equal(bike.length, DRIVE_IDS.length - 3);
   // lo guardado: orden guardado, sin repetidos ni desconocidos; los de serie que falten, encendidos detrás
   const saved = [{id: 'sos', on: true}, {id: 'nada', on: true}, {id: 'next', on: false}, {id: 'sos', on: false}, null, 'x'];
   const L = driveItems({car: saved}, 'car');
@@ -54,7 +55,6 @@ test('guardar y volver a los de serie: solo el grupo del vehículo de ahora', ()
   assert.equal(resetItems({car: a}, 'car'), null);
   assert.equal(resetItems(b, 'car'), null);
   assert.equal(resetItems(null, 'car'), null);
-  assert.ok(BIG.has('moto') && !BIG.has('truck'), 'fichas grandes solo en moto');
 });
 
 test('subir y bajar un dato: no se sale de la lista ni cambia la de entrada', () => {

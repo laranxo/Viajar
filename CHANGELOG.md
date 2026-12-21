@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.276.0 · 2026-12-21
+- 🚛 Nueva ficha «Gálibo y peso» en Navegar: la siguiente restricción de altura, anchura o peso de la ruta que afecta a tu vehículo y a cuántos km está, en rojo si no pasas. Sale de serie en camión y autocaravana. (PR 207)
+- 📋 El roadbook marca también esas restricciones (⚠) en su km, para verlas antes de llegar. (PR 207)
+- La ayuda de Ajustes › Modo conducción explica lo que cambia según tu vehículo. (PR 207)
+
 ## 2.275.0 · 2026-12-21
 - 💨 Nueva ficha «Viento» en Navegar: dice si el viento te da de cara, de costado o de cola según tu rumbo, con su fuerza y rachas, y se pone en rojo si las rachas pasan del límite de tu vehículo (más bajo si te da de costado). Sale de serie en camión, autocaravana, moto y bici. (PR 206)
 

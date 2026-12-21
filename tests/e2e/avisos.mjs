@@ -137,6 +137,13 @@ export default async () => {
     assert.ok(await page.locator('main [data-hq="ruta.restricciones"]').count() === 1);
     await go('enruta');
     assert.match(await page.locator('main .warn.bad', {hasText: 'para tu vehículo'}).textContent(), /A \d+ km, para tu vehículo: ↕️ gálibo 3,2 m/);
+    // Navegar (camión): ficha «Gálibo y peso» con la siguiente; y en el roadbook, una casilla ⚠
+    await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    assert.match(await page.textContent('.drive'), /Gálibo y peso\s*en \d+ km\s*↕️ gálibo 3,2 m/);
+    await page.click('[data-act=driveOff]');
+    await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForSelector('table.roadbook');
+    assert.match(await page.textContent('table.roadbook'), /⚠\s*↕️ gálibo 3,2 m.*Puente del tren/);
+    await page.click('.mapmodes [data-act=mapPlan]'); await page.waitForSelector('#lmap');
     // otro vehículo: se compara sin descargar de nuevo
     await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.vehicle.height = 2; await e.commit(); });
     await go('ruta');
@@ -151,6 +158,13 @@ export default async () => {
     await page.waitForTimeout(300);
     assert.match(await page.textContent('main'), /\d+ tramos? sin comprobar: OSRM no encuentra carretera/);
     assert.doesNotMatch(await page.textContent('main'), /Nada en la ruta prohibido/);
+    // y en Navegar, «Gálibo y peso» tampoco da ✓ con tramos sin comprobar
+    // (sin mapa: al salir enseguida, WebKit corta las teselas a medio bajar y pmtiles lo da como error sin capturar)
+    await page.evaluate(async () => { (await import('./js/model.js')).S.settings.driveMap = false; });
+    await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    assert.match(await page.textContent('.drive'), /Gálibo y peso\s*—\s*Sin comprobar/);
+    await page.click('[data-act=driveOff]');
+    await page.evaluate(async () => { delete (await import('./js/model.js')).S.settings.driveMap; });
     await go('panel'); // la siguiente prueba abre Ruta: que no esté ya en ella
     await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.vehicle.height = 3.5; delete m.S.live.limits; await e.commit(); });
     await page.unroute(/router\.project-osrm\.org\/.*annotations=nodes/); await page.unroute(/\/api\/interpreter$/);

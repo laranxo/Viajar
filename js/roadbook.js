@@ -40,7 +40,9 @@ export function capAt(T, along) {
   const c = T?.cum, d = T?.dir;
   if (!c?.length || !d?.length) return null;
   // dir[j]: rumbo del tramo que llega al punto j (el 0 y los saltos entre líneas, null): el primero que acaba más allá
-  for (let j = 1; j < d.length; j++) if (c[j] > along + 1e-6 && d[j] != null) return Math.round(d[j]) % 360;
+  let lo = 1, hi = d.length; // c sube: búsqueda binaria del primer punto pasado along
+  while (lo < hi) { const m = (lo + hi) >> 1; if (c[m] > along + 1e-6) hi = m; else lo = m + 1; }
+  for (let j = lo; j < d.length; j++) if (d[j] != null) return Math.round(d[j]) % 360;
   return null;
 }
 
