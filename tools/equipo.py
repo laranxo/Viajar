@@ -23,6 +23,10 @@ _EQ = {
     "NL": ("netherlands", "2024-09-18", ["triangles"], [], None),
     "LU": ("luxembourg", "2024-09-18", ["vest"], [], {"snow": True}),
     "DK": ("denmark", "2025-04-24", ["triangles"], [], None),
+    # Islandia no va: su página no da normas de equipo
+    "SE": ("sweden", "2024-09-18", ["triangles"], [], {"from": "12-01", "to": "03-31", "snow": True}),
+    "FI": ("finland", "2024-09-18", ["triangles"], [], {"snow": True}),
+    "NO": ("norway", "2024-09-18", ["triangles", "vest"], [], {"from": "11-15", "to": "03-31", "heavy": True}),
 }
 # motos: Francia, «All motorcycle and moped riders (including passengers) must wear certified gloves» (casco y guantes)
 MOTO = {"FR": ["helmet"], "BE": ["helmet", "boots"]}  # Bélgica: guantes, chaqueta y pantalón largos y botas que tapen el tobillo

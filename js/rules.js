@@ -34,6 +34,21 @@ export function licenceWarnings(V) {
 /** Pases de viñeta y su duración en días: en db.json, <país>.carreteras.vineta_<pase> (vineta_moto_… y vineta_pesado_… para motos y pesados). */
 export const VIGNETTE_PASSES = [['dia', 1], ['semana', 7], ['10dias', 10], ['mes', 30], ['2meses', 60], ['anual', 365]];
 
+/** Tramos de la tasa por km de Islandia en ISK (hasta 10, 20 y 30 días) y el tope de 3,5 a 10 t (island.is, 2026). */
+const IS_KM = {moto: [8300, 12450, 14525], car: [13900, 20850, 24325], heavyMax: 46130};
+/**
+ * Tasa por km de Islandia para vehículos de fuera (island.is, 2026; dato IS.aduanas.coste): tramo fijo según los días,
+ * hasta 30. {isk, doubt} o null sin motor. doubt: más de 3,5 t (34.475-46.130 ISK por 21 días o más según el peso; para
+ * menos días y desde 10 t no hay cifra: se toma el tope) o más de 30 días (6,95 ISK por km: se toma el tramo fijo).
+ */
+export function icelandKmFee(V, days) {
+  if (!hasEngine(V)) return null;
+  const i = days <= 10 ? 0 : days <= 20 ? 1 : 2, long = days > 30;
+  if (V.type === 'moto') return {isk: IS_KM.moto[i], doubt: long};
+  if (heavy(V)) return {isk: IS_KM.heavyMax, doubt: true};
+  return {isk: IS_KM.car[i], doubt: long};
+}
+
 /**
  * Viñeta de un país para los días de estancia (al menos uno si solo pasas), en euros: la combinación más barata de
  * un mismo pase (días, semanas, meses o años). null si el país no tiene viñeta o el vehículo no la necesita (bici).

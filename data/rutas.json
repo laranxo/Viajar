@@ -962,6 +962,164 @@
      "consulted": "2026-12-21"
     }
    ]
+  },
+  "R_NORTE": {
+   "summary": {
+    "es": "Escandinavia y el Cabo Norte en unos dos meses desde Bilbao: Copenhague, el puente de Øresund a Malmö, Estocolmo, el ferri nocturno a Turku, Helsinki, la Laponia finlandesa hasta Rovaniemi, el Cabo Norte, Tromsø, las Lofoten, Trondheim, los fiordos de Bergen y Oslo, y vuelta en ferri de Kristiansand a Hirtshals. Mejor de junio a agosto; en Noruega los peajes son automáticos (regístrate antes en Epass24) y la vida es cara.",
+    "en": "Scandinavia and the North Cape in about two months from Bilbao: Copenhagen, the Øresund bridge to Malmö, Stockholm, the overnight ferry to Turku, Helsinki, Finnish Lapland up to Rovaniemi, the North Cape, Tromsø, the Lofoten, Trondheim, the fjords of Bergen and Oslo, and back by ferry from Kristiansand to Hirtshals. Best from June to August; in Norway tolls are automatic (register with Epass24 first) and living costs are high.",
+    "fr": "La Scandinavie et le cap Nord en deux mois environ depuis Bilbao : Copenhague, le pont de l’Øresund vers Malmö, Stockholm, le ferry de nuit vers Turku, Helsinki, la Laponie finlandaise jusqu’à Rovaniemi, le cap Nord, Tromsø, les Lofoten, Trondheim, les fjords de Bergen et Oslo, et retour en ferry de Kristiansand à Hirtshals. Idéal de juin à août ; en Norvège, les péages sont automatiques (inscrivez-vous d’abord sur Epass24) et la vie est chère.",
+    "de": "Skandinavien und das Nordkap in etwa zwei Monaten ab Bilbao: Kopenhagen, die Øresundbrücke nach Malmö, Stockholm, die Nachtfähre nach Turku, Helsinki, Finnisch-Lappland bis Rovaniemi, das Nordkap, Tromsø, die Lofoten, Trondheim, die Fjorde um Bergen und Oslo und zurück mit der Fähre von Kristiansand nach Hirtshals. Am besten von Juni bis August; in Norwegen ist die Maut automatisch (vorher bei Epass24 registrieren) und das Leben teuer.",
+    "it": "La Scandinavia e Capo Nord in circa due mesi da Bilbao: Copenaghen, il ponte dell’Øresund verso Malmö, Stoccolma, il traghetto notturno per Turku, Helsinki, la Lapponia finlandese fino a Rovaniemi, Capo Nord, Tromsø, le Lofoten, Trondheim, i fiordi di Bergen e Oslo, e ritorno in traghetto da Kristiansand a Hirtshals. Meglio da giugno ad agosto; in Norvegia i pedaggi sono automatici (registrati prima su Epass24) e la vita è cara."
+   },
+   "see": [
+    {
+     "place": "NKP",
+     "what": {
+      "es": "el Cabo Norte y el sol de medianoche (mayo a julio)",
+      "en": "the North Cape and the midnight sun (May to July)",
+      "fr": "le cap Nord et le soleil de minuit (mai à juillet)",
+      "de": "das Nordkap und die Mitternachtssonne (Mai bis Juli)",
+      "it": "Capo Nord e il sole di mezzanotte (da maggio a luglio)"
+     }
+    },
+    {
+     "place": "SVJ",
+     "what": {
+      "es": "las islas Lofoten: pueblos de pescadores y montañas sobre el mar",
+      "en": "the Lofoten islands: fishing villages and mountains rising from the sea",
+      "fr": "les îles Lofoten : villages de pêcheurs et montagnes au-dessus de la mer",
+      "de": "die Lofoten: Fischerdörfer und Berge direkt am Meer",
+      "it": "le isole Lofoten: villaggi di pescatori e montagne sul mare"
+     }
+    },
+    {
+     "place": "BGO",
+     "what": {
+      "es": "Bergen y los fiordos de Sogne y Hardanger",
+      "en": "Bergen and the Sognefjord and Hardangerfjord",
+      "fr": "Bergen et les fjords de Sogne et de Hardanger",
+      "de": "Bergen und der Sognefjord und Hardangerfjord",
+      "it": "Bergen e i fiordi di Sogne e Hardanger"
+     }
+    },
+    {
+     "place": "STH",
+     "what": {
+      "es": "Estocolmo: Gamla stan y el archipiélago",
+      "en": "Stockholm: Gamla stan and the archipelago",
+      "fr": "Stockholm : Gamla stan et l’archipel",
+      "de": "Stockholm: Gamla stan und die Schären",
+      "it": "Stoccolma: Gamla stan e l’arcipelago"
+     }
+    },
+    {
+     "place": "ROV",
+     "what": {
+      "es": "Rovaniemi y el círculo polar ártico",
+      "en": "Rovaniemi and the Arctic Circle",
+      "fr": "Rovaniemi et le cercle polaire arctique",
+      "de": "Rovaniemi und der Polarkreis",
+      "it": "Rovaniemi e il circolo polare artico"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Scandinavia",
+     "url": "https://en.wikivoyage.org/wiki/Scandinavia",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    },
+    {
+     "source_name": "Wikivoyage – North Cape",
+     "url": "https://en.wikivoyage.org/wiki/North_Cape",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    },
+    {
+     "source_name": "Vansloth – Norway by campervan (revisado 18-09-2026)",
+     "url": "https://www.vansloth.com/country-guides/norway/",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    }
+   ]
+  },
+  "R_IS": {
+   "summary": {
+    "es": "Islandia en tres semanas con tu vehículo: ferri de Smyril Line de Hirtshals (Dinamarca) a Seyðisfjörður, con parada en las Feroe, y la carretera de circunvalación por Akureyri, Reikiavik, Vík y Höfn. Solo hay barcos de abril a mediados de noviembre. Desde 2026 se paga una tasa por km al entrar, dormir fuera de los campings está prohibido sin permiso y salir de la carretera se multa muy fuerte.",
+    "en": "Iceland in three weeks with your own vehicle: Smyril Line ferry from Hirtshals (Denmark) to Seyðisfjörður, calling at the Faroes, and the ring road via Akureyri, Reykjavík, Vík and Höfn. Sailings only from April to mid-November. Since 2026 a per-km fee is paid on entry, sleeping outside campsites is banned without permission and off-road driving is heavily fined.",
+    "fr": "L’Islande en trois semaines avec votre véhicule : ferry Smyril Line de Hirtshals (Danemark) à Seyðisfjörður, avec escale aux Féroé, et la route circulaire par Akureyri, Reykjavik, Vík et Höfn. Traversées seulement d’avril à mi-novembre. Depuis 2026, une taxe au km se paie à l’entrée, dormir hors des campings est interdit sans autorisation et rouler hors piste est lourdement sanctionné.",
+    "de": "Island in drei Wochen mit dem eigenen Fahrzeug: Fähre der Smyril Line von Hirtshals (Dänemark) nach Seyðisfjörður mit Halt auf den Färöern und die Ringstraße über Akureyri, Reykjavík, Vík und Höfn. Überfahrten nur von April bis Mitte November. Seit 2026 wird bei der Einreise eine Kilometergebühr fällig, Übernachten außerhalb von Campingplätzen ist ohne Erlaubnis verboten und Offroad-Fahren wird hart bestraft.",
+    "it": "L’Islanda in tre settimane con il tuo veicolo: traghetto Smyril Line da Hirtshals (Danimarca) a Seyðisfjörður, con scalo alle Fær Øer, e la strada ad anello per Akureyri, Reykjavík, Vík e Höfn. Traversate solo da aprile a metà novembre. Dal 2026 si paga una tassa al km all’ingresso, dormire fuori dai campeggi è vietato senza permesso e guidare fuori strada è punito duramente."
+   },
+   "see": [
+    {
+     "place": "AKU",
+     "what": {
+      "es": "Akureyri, el lago Mývatn y la cascada de Goðafoss",
+      "en": "Akureyri, Lake Mývatn and Goðafoss waterfall",
+      "fr": "Akureyri, le lac Mývatn et la cascade de Goðafoss",
+      "de": "Akureyri, der Mývatn-See und der Goðafoss",
+      "it": "Akureyri, il lago Mývatn e la cascata di Goðafoss"
+     }
+    },
+    {
+     "place": "REK",
+     "what": {
+      "es": "Reikiavik y el Círculo Dorado (Þingvellir, Geysir, Gullfoss)",
+      "en": "Reykjavík and the Golden Circle (Þingvellir, Geysir, Gullfoss)",
+      "fr": "Reykjavik et le Cercle d’or (Þingvellir, Geysir, Gullfoss)",
+      "de": "Reykjavík und der Golden Circle (Þingvellir, Geysir, Gullfoss)",
+      "it": "Reykjavík e il Circolo d’oro (Þingvellir, Geysir, Gullfoss)"
+     }
+    },
+    {
+     "place": "VIK",
+     "what": {
+      "es": "Vík y las cascadas de Seljalandsfoss y Skógafoss",
+      "en": "Vík and the Seljalandsfoss and Skógafoss waterfalls",
+      "fr": "Vík et les cascades de Seljalandsfoss et Skógafoss",
+      "de": "Vík und die Wasserfälle Seljalandsfoss und Skógafoss",
+      "it": "Vík e le cascate di Seljalandsfoss e Skógafoss"
+     }
+    },
+    {
+     "place": "HFN",
+     "what": {
+      "es": "la laguna glaciar de Jökulsárlón, cerca de Höfn",
+      "en": "the Jökulsárlón glacier lagoon near Höfn",
+      "fr": "la lagune glaciaire de Jökulsárlón, près de Höfn",
+      "de": "die Gletscherlagune Jökulsárlón bei Höfn",
+      "it": "la laguna glaciale di Jökulsárlón, vicino a Höfn"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Iceland",
+     "url": "https://en.wikivoyage.org/wiki/Iceland",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    },
+    {
+     "source_name": "Vansloth – Iceland by campervan (revisado 19-09-2026)",
+     "url": "https://www.vansloth.com/country-guides/iceland/",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    },
+    {
+     "source_name": "Smyril Line – Ferry to Iceland",
+     "url": "https://www.smyrilline.com/iceland/",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    }
+   ]
   }
  }
 }
