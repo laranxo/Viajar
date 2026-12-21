@@ -242,7 +242,8 @@ export function readRbFile(text, prep) {
     .map(p => ({lat: p.lat, lon: p.lon, name: String(p.name ?? '').slice(0, RB_MAX.text)}));
   const ly = {name: String(o.name ?? '').slice(0, RB_MAX.text), lines, pts}, T = prep(ly);
   const rows = (Array.isArray(o.rb?.rows) ? o.rb.rows : []).filter(r => num(r?.lat, -90, 90) && num(r?.lon, -180, 180)).slice(0, RB_MAX.rows)
-    .map(r => ({id: 'rb_' + uid(), km: num(r.km, 0, 1e5) ? r.km : 0, lat: r.lat, lon: r.lon, icon: '📍', text: '', danger: 0, note: '', ...pick(r),
+    // sin foto ni voz: son de otro móvil
+    .map(r => ({id: 'rb_' + uid(), km: num(r.km, 0, 1e5) ? r.km : 0, lat: r.lat, lon: r.lon, icon: '📍', text: '', danger: 0, note: '', ...pick({...r, photo: 0, audio: 0}),
       ...(num(r.auto?.c, 0, 1) ? {auto: {k: String(r.auto.k ?? '').slice(0, 12), c: r.auto.c, ...(r.auto.s === 'osm' ? {s: 'osm'} : {})}} : {})}));
   const no = (Array.isArray(o.rb?.no) ? o.rb.no : []).filter(x => num(x?.km, 0, 1e5)).slice(-NO_MAX).map(x => ({km: x.km, k: String(x.k ?? '').slice(0, 12)}));
   return {...ly, rb: {...resnap({v: 1, sig: rbSig(lines), rows}, T, lines), ...(no.length ? {no} : {})}};

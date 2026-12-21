@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {prepare} from '../js/follow.js';
-import {recRows, rowMedia, rbFrom, RB_REC, MEDIA_KM} from '../js/rbedit.js';
+import {recRows, rowMedia, rbFrom, rbFile, readRbFile, RB_REC, MEDIA_KM} from '../js/rbedit.js';
 
 const K = 1 / 85.39, at = km => ({lat: 40, lon: +(-4 + km * K).toFixed(5)});
 const ly = pts => ({id: 'ly_r', name: 'Grabación', lines: [[[-4, 40], [-4 + 3 * K, 40]]], fine: true, pts});
@@ -23,6 +23,8 @@ test('con alguna viñeta (giro o peligro): salida, cada punto marcado con su ico
   assert.deepEqual(rb.rows.map(r => [r.icon, r.danger]), [['🏁', 0], ['📍', 0], ['⬅', 2], ['🏁', 0]], 'en orden de km, con su peligro');
   assert.deepEqual([rb.rows[2].photo, rb.rows[2].audio], ['pto_f', 'pto_v'], 'con su foto y su voz aunque el punto quede unos metros fuera');
   assert.equal(rbFrom(L, T, [{km: 1, icon: '⬅', photo: 'dia_x', audio: '../x'}]).rows[0].photo, undefined, 'solo ids de puntos marcados');
+  const back = readRbFile(rbFile({...L, rb}, 'App'), prepare).rb.rows.find(r => r.icon === '⬅');
+  assert.equal(back.photo ?? back.audio, undefined, 'el archivo para otro móvil no lleva ids de fotos de este');
   assert.equal(recRows(ly([{lat: 40.5, lon: -4, icon: '⬅', at: 1}, {...at(1), icon: '📍', at: 2}]), T), null, 'la única viñeta, lejos: sin roadbook');
   assert.equal(recRows(ly([{...at(1), icon: '⚠️', name: 'x', at: 1}]), T)[1].icon, '⚠', 'el ⚠️ del punto es el ⚠ de la viñeta');
   assert.ok(RB_REC.every(i => typeof i === 'string' && i.length <= 2));

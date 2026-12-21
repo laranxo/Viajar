@@ -169,7 +169,7 @@ const H = {
   "js/roadbook.js": "fabe1ae91ad2",
   "js/roadbookui.js": "8962add0aed1",
   "js/rbeditui.js": "56447adf2a90",
-  "js/rbedit.js": "3c9264de0499",
+  "js/rbedit.js": "5bc2555f15fe",
   "js/rbgen.js": "9f7715267d5b",
   "js/rbosm.js": "3373cd40096e",
   "js/rbprintui.js": "19050112231b",
