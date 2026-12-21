@@ -1,7 +1,7 @@
 // Presupuesto: optimista / probable / desfavorable, hipótesis editables, parámetros y desglose por país.
 import {html} from '../html.js';
 import {t} from '../i18n.js';
-import {hq} from '../helpitems.js';
+import {hq, titled} from '../helpitems.js';
 import {S, scn, val} from '../model.js';
 import {CATS, RECURRENT} from '../defaults.js';
 import {cname, isEurope} from '../countries.js';
@@ -30,11 +30,11 @@ export function view() {
   const Rs = {opt: compute(sc, 'opt'), pro: compute(sc, 'pro'), des: compute(sc, 'des')}, R = Rs.pro;
   const money = warnList(R, MONEY_TOPICS), allW = warnList(R).length;
   return html`<h1>${t('nav.tab.presupuesto')}</h1>
-  ${cols2(html`<div class="kpis">
+  ${cols2(html`${titled('presupuesto.cifras')}<div class="kpis">
     ${kpi(eur(R.total), t('bud.k.pro'))}${kpi(eur(R.total / R.occ), t('bud.k.person'))}${kpi(eur(R.total / R.totalDays), t('hoy.avg.perDay'))}
     ${kpi(eur(R.kmTotal ? R.total / R.kmTotal : 0, 2), t('bud.k.km'))}${kpi(eur(R.recurrent), t('bud.k.rec'))}${kpi(eur(R.punctual), t('bud.k.punct'))}
   </div>
-  <p class="small muted">${t('bud.note')} ${hq('presupuesto.cifras')}</p>
+  <p class="small muted">${t('bud.note')}</p>
   <div class="scroll"><table class="stack v3"><thead><tr><th>${t('bud.th.cat')}</th><th class="n">${t('bud.opt')}</th><th class="n">${t('bud.pro')}</th><th class="n">${t('bud.des')}</th></tr></thead><tbody>
   ${Object.keys(CATS).map(k => html`<tr><td>${names[k]}${RECURRENT.includes(k) ? '' : html` <span class="small muted">(${t('bud.punct')})</span>`}</td><td class="n">${eur(Rs.opt.cost[k])}</td><td class="n"><b>${eur(R.cost[k])}</b></td><td class="n">${eur(Rs.des.cost[k])}</td></tr>`)}
   <tr><td><b>${t('bud.total')}</b></td><td class="n"><b>${eur(Rs.opt.total)}</b></td><td class="n"><b>${eur(R.total)}</b></td><td class="n"><b>${eur(Rs.des.total)}</b></td></tr>

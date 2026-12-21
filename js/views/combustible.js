@@ -1,7 +1,7 @@
 // Combustible: repostajes simulados, ahorro frente a llenar sin mirar precios y autonomía por tramo.
 import {html, th, tmd} from '../html.js';
 import {t} from '../i18n.js';
-import {hq} from '../helpitems.js';
+import {hq, titled} from '../helpitems.js';
 import {S, scn, journal, jName, routeCountries} from '../model.js';
 import {TERRAINS} from '../defaults.js';
 import {cname} from '../countries.js';
@@ -37,6 +37,7 @@ export function view() {
   // en bici no hay combustible: solo el agua y los víveres del tramo más largo sin dónde reponer
   if (!hasEngine(V)) return html`<h1>${t('nav.tab.combustible')}</h1><p class="muted">${t('fuel.bike')}</p>${suppliesBlock(R.supplies)}`;
   return html`<h1>${t('nav.tab.combustible')}</h1>
+  ${titled('combustible.cifras')}
   <div class="kpis">
     ${kpi(fmt(R.litersTotal) + ' l', t('fuel.k.used'))}
     ${kpi(fmt(sum(R.refuels.map(x => x.liters))) + ' l', t('fuel.k.bought'))}
@@ -46,7 +47,6 @@ export function view() {
   </div>
   <div class="card row">
     <div><label for="if">${t('fuel.initial')}</label><input ${NUM_INPUT} id="if" data-s="initialFuel" data-ch="setting" value="${S.settings.initialFuel}"></div>
-    ${hq('combustible.cifras', true)}
   </div>
   <h2>${t('fuel.saving')} ${hq('combustible.ahorro')}</h2>
   <div class="kpis">

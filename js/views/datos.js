@@ -1,7 +1,7 @@
 // Fuentes y fiabilidad de los datos: estado de la base, actualización, pendientes, desactualizados e histórico.
 import {html, th, tmd} from '../html.js';
 import {t} from '../i18n.js';
-import {hq} from '../helpitems.js';
+import {hq, titled} from '../helpitems.js';
 import {S, DB, datum} from '../model.js';
 import {cname} from '../countries.js';
 import {updateAll} from '../online.js';
@@ -41,12 +41,13 @@ export function view() {
   ].sort((a, b) => b.date.localeCompare(a.date));
   return html`<h1>${t('dat.title')}</h1>
   <p class="small">${t('dat.notice')} <a href="#ajustes" data-act="goNotice">${t('app.notice.more')}</a></p>
+  <div>${titled('datos.base')}
   <div class="kpis">${['confirmado', 'estimado', 'contradictorio', 'pendiente', 'usuario'].map(s => kpi(count[s] || 0, badge(s)))}${kpi(old.length, t('dat.old'))}${hq('datos.estados', true)}</div>
   <div class="card">
     <p>${th('dat.db', {v: html`<b>${DB.meta.version}</b>`, region: DB.meta.region, last: html`<b>${S.live.lastUpdate ? fdate(S.live.lastUpdate, 'stamp') : t('dat.never')}</b>`})}</p>
-    <div class="row"><button class="pri" data-act="updateNow">${t('dat.update')}</button>${hq('datos.base')}</div>
+    <div class="row"><button class="pri" data-act="updateNow">${t('dat.update')}</button></div>
     <div class="small muted note">${tmd('dat.update.note')}</div>
-  </div>
+  </div></div>
   <h2>${t('dat.types')} ${hq('datos.tipos')}</h2>
   <p class="small">${t('dat.types.list')}</p>
   <h2>${t('dat.pending')} ${hq('datos.pendientes')}</h2>${byCountry('datos.pendientes', pending, x => x.label)}
