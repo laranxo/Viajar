@@ -9,11 +9,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.302.0 · 2026-12-21
-- 🔘 Botones más claros: lo que no hace falta a la vista va en un menú «⋯» con frases completas, y borrar queda el último y en rojo. (PR ?)
-- 🗺️ Paradas: cada parada lleva solo «⋯» (ver en el mapa, subir, bajar, recortar, vuelta circular y quitar); «Ordenar ▾» junta invertir, ida y vuelta y menos km. (PR ?)
-- 📢 Avisos del grupo: cada aviso con su «⋯» (abrir en la app de mapas, enviar solo ese y quitar); «Pegar avisos recibidos», en el «⋯» de arriba. (PR ?)
-- ⛺ Sitios útiles: hoteles, talleres, GLP y los demás menos usados, plegados en «＋ N más» hasta que eliges alguno. (PR ?)
-- 🧭 Navegar: arriba solo ✕ y «⋯», con «Sin mapa», la voz y los datos de la pantalla escritos. (PR ?)
+- 🔘 Botones más claros: lo que no hace falta a la vista va en un menú «⋯» con frases completas, y borrar queda el último y en rojo. (PR 232)
+- 🗺️ Paradas: cada parada lleva solo «⋯» (ver en el mapa, subir, bajar, recortar, vuelta circular y quitar); «Ordenar ▾» junta invertir, ida y vuelta y menos km. (PR 232)
+- 📢 Avisos del grupo: cada aviso con su «⋯» (abrir en la app de mapas, enviar solo ese y quitar); «Pegar avisos recibidos», en el «⋯» de arriba. (PR 232)
+- ⛺ Sitios útiles: hoteles, talleres, GLP y los demás menos usados, plegados en «＋ N más» hasta que eliges alguno. (PR 232)
+- 🧭 Navegar: arriba solo ✕ y «⋯», con «Sin mapa», la voz y los datos de la pantalla escritos. (PR 232)
 
 ## 2.300.0 · 2026-12-21
 - 🎓 Cada tutorial guiado trae «Con el viaje de ejemplo»: lo abre y sigue el tutorial con datos de muestra, sin tocar los tuyos. (PR 229)
