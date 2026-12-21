@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Consumo, Diario, Hoy, Países, GPX y KML, clima, recordatorios, Papeles y Panel.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {assert, go, ok, page, readFile} from './comun.mjs';
+import {assert, go, ok, page, readFile, pick} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -35,7 +35,7 @@ export default async () => {
     assert.equal(await page.locator('#dayf').count(), 0, 'Diario ya no tiene formulario propio');
     assert.match((await page.textContent('main')).replace(/\s+/g, ' '), /320 km/);
     // ✎ abre Hoy con ese día para corregirlo
-    await page.click('[data-act=dayEdit][data-date="2027-01-01"]'); await page.waitForTimeout(400);
+    await page.click('tr[data-row=dayEdit][data-date="2027-01-01"] .tt'); await page.waitForTimeout(400);
     assert.equal(new URL(page.url()).hash, '#hoy');
     assert.equal(await page.inputValue('#h_date'), '2027-01-01');
     assert.equal(await page.inputValue('#h_odo'), '100000');
@@ -94,21 +94,19 @@ export default async () => {
   await ok('borrar escenario (con confirmación, nunca el último) y borrar un diario con sus días (5.11)', async () => {
     await go('escenarios');
     const n0 = await page.evaluate(async () => (await import('./js/model.js')).S.scenarios.length);
-    await page.click('[data-act=scnDup]'); await page.waitForTimeout(300);
+    await pick('[data-act=scnDup]'); await page.waitForTimeout(300);
     const dup = await page.evaluate(async () => { const {S} = await import('./js/model.js'); return {n: S.scenarios.length, id: S.scenarios.at(-1).id}; });
     assert.equal(dup.n, n0 + 1);
     await go('escenarios');
-    // el activo (la copia) dice «Activo» en vez de un «Activar» que no hace nada; los demás, su botón bajo el nombre
+    // el activo (la copia) lleva ★ y su ⋯ no ofrece «Usar»; los demás, en el ⋯ junto a su nombre
     assert.equal(await page.locator(`[data-act=scnUse][data-id="${dup.id}"]`).count(), 0);
-    assert.match(await page.textContent('table.cmp tr.acts'), /Activo/);
-    assert.equal(await page.locator('table.cmp tbody tr').first().getAttribute('class'), 'acts', 'los botones van justo debajo de los nombres');
-    const del = page.locator(`[data-act=scnDel][data-id="${dup.id}"]`);
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll('table.cmp thead th')].filter(th => th.firstChild?.textContent.includes('★')).length), 1, 'el activo, con ★');
     // como todo lo que se borra en la app: pregunta con la ventana del móvil, y sin confirmar no se borra
     let asked = ''; page.once('dialog', d => { asked = d.message(); d.dismiss(); });
-    await del.click(); await page.waitForTimeout(200);
+    await pick(`[data-act=scnDel][data-id="${dup.id}"]`); await page.waitForTimeout(200);
     assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.scenarios.length), n0 + 1, 'sin confirmar, sigue');
     assert.match(asked, /^¿Borrar «.+»\? No se puede deshacer\.$/); // i18n: no
-    page.once('dialog', d => d.accept()); await del.click(); await page.waitForTimeout(300);
+    page.once('dialog', d => d.accept()); await pick(`[data-act=scnDel][data-id="${dup.id}"]`); await page.waitForTimeout(300);
     assert.equal(await page.evaluate(async id => (await import('./js/model.js')).S.scenarios.some(s => s.id === id), dup.id), false);
     // diario: uno nuevo con un día, se borra con sus días y vuelve al primero
     await go('diario');

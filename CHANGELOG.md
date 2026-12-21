@@ -12,6 +12,13 @@ Cómo se escribe (lo comprueba `npm test`):
 - ↩ Al salirte de la pista que sigues, Navegar pregunta «¿Y ahora?»: volver a la pista por lo más corto, seguir hasta su siguiente punto sin volver al que te saltaste o no avisar hasta que vuelvas. (PR 238)
 - 🎯 Ir aquí: toca un punto del mapa, un sitio o una parada y Navegar te dice hacia dónde girar y a cuántos km está en línea recta, también sin conexión y fuera de camino. Con conexión, «🛣 Por carretera» calcula el camino para tu vehículo y lo pinta a rayas. (PR 238)
 
+## 2.305.0 · 2026-12-21
+- 👆 Listas más limpias: en Diario toca un día para corregirlo, en Gastos toca un apunte para cambiar su partida y en Mantenimiento toca un apunte del historial para editarlo; borrar queda en su «⋯», en rojo. (PR 234)
+- 🧾 Mantenimiento: un solo «＋ Apuntar avería o arreglo» (eliges el tipo dentro) y «💾 Guardar en Excel». (PR 234)
+- ⇄ Escenarios: «＋ Escenario ▾» para copiar el activo o empezar desde una ruta base; usar o borrar cada uno, en el «⋯» junto a su nombre. (PR 234)
+- 🚚 Vehículo: duplicar y borrar, en el «⋯» junto a «＋ Añadir mi vehículo». (PR 234)
+- ✎ «Partidas» ya no va entre las partidas de Hoy, sino debajo; Diario › Ruta recorrida y Datos, con un botón principal y el resto en «⋯». (PR 234)
+
 ## 2.304.0 · 2026-12-21
 - ⏺ Viñetas al grabar: en Navegar, mientras grabas, 📍 Marcar y luego «📋 Viñeta» (giro, peligro, vado…) con su peligro (! a !!!), foto y nota de voz. Al parar, la pista grabada trae su roadbook hecho. (PR 233)
 - 📷 Al seguir un roadbook, Navegar enseña la foto y la nota de voz de la siguiente viñeta antes de llegar. (PR 233)

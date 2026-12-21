@@ -315,7 +315,7 @@ export default async () => {
     const log = () => page.evaluate(async () => (await import('./js/model.js')).S.vehicle.maint.log);
     assert.equal((await log()).filter(x => x.kind === 'revision').length, 2, 'dos «Hecho hoy», dos apuntes'); // i18n: no
     const nExp = await page.evaluate(async () => (await import('./js/model.js')).S.expenses.length);
-    await page.click('[data-act=mLogNew][data-k=averia]');
+    await page.click('[data-act=mLogNew]'); await page.selectOption('#mLogForm [data-k=kind]', 'averia');
     await page.fill('#mLogForm [data-k=title]', 'Pierde aire rueda trasera'); // i18n: no
     await page.fill('#mLogForm [data-k=fix]', 'Parche'); await page.fill('#mLogForm [data-k=shop]', 'Gomería Tiznit'); // i18n: no
     await page.fill('#mLogForm [data-k=cost]', '150,5'); await page.selectOption('#mLogForm [data-k=cur]', 'MAD'); await page.selectOption('#mLogC', 'MA');
