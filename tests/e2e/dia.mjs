@@ -230,6 +230,14 @@ export default async () => {
     await page.waitForFunction(n => document.querySelectorAll('main details ul.stops li').length === n, camps, {timeout: 5000}).catch(() => {});
     assert.equal(await page.locator('main details ul.stops li').count(), camps);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
+    // «Tu vehículo › Solo donde cabe»: el camping de 3 m de altura máxima desaparece para el camión de 3,5 m, y vuelve al quitarlo
+    await page.selectOption('#siteFit', '1');
+    await page.waitForFunction(n => document.querySelectorAll('main details ul.stops li').length < n, camps, {timeout: 5000}).catch(() => {});
+    assert.ok(await page.locator('main details ul.stops li').count() < camps, 'quita los que no caben');
+    assert.doesNotMatch(await page.textContent('main details ul.stops'), /No cabe/);
+    await page.selectOption('#siteFit', '');
+    await page.waitForFunction(n => document.querySelectorAll('main details ul.stops li').length === n, camps, {timeout: 5000}).catch(() => {});
+    assert.equal(await page.locator('main details ul.stops li').count(), camps);
     // marcar un sitio como cerrado: deja de salir y se puede deshacer
     await page.locator('main details ul.stops li [data-act=siteClosed]').first().dispatchEvent('click'); await page.waitForTimeout(300);
     assert.equal(await page.locator('main details ul.stops li').count(), camps - 1);

@@ -60,6 +60,12 @@ test('4x4 y medidas: avisa del que no es 4x4 en pista y los sitios miden con el 
   assert.equal(siteFacts(s).lim.length, 0, 'el activo cabe');
   S.settings.convoy = [camper.id];
   assert.match(siteFacts(s).lim.join(), /altura máxima 3,8 m/, 'el camper del grupo no');
+  // con un coche como activo y una autocaravana en el grupo, «no admite autocaravanas» sigue contando
+  S.vehicleId = car.id; S.settings.convoy = [V.id];
+  assert.equal(envelope(S.vehicle).livesIn, true);
+  assert.match(siteFacts({...s, maxh: null, motorhome: 'no'}).lim.join(), /no admite autocaravanas/);
+  S.settings.convoy = [];
+  assert.deepEqual(siteFacts({...s, maxh: null, motorhome: 'no'}).lim, [], 'el coche solo, sí');
 });
 
 test('en la ruta: Combustible enseña la tabla del convoy y el Panel sus avisos', () => {
