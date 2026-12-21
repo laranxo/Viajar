@@ -13,6 +13,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🗺️ Dos rutas base nuevas: Escandinavia y el Cabo Norte, e Islandia con el ferri de Smyril Line desde Dinamarca. (PR 217)
 - ⛴ Ferris nuevos a Noruega, Finlandia e Islandia y el puente de Øresund en peajes, según el largo de tu vehículo. (PR 217)
 
+## 2.288.0 · 2026-12-21
+- ⚙️ Generar viñetas: en Mapa › 📋 Roadbook, la app propone las viñetas de la pista que sigues según un perfil (Rally, Aventura, Overland, Carretera o Senderismo; de serie, el de tu vehículo): salida, llegada, puntos, gasolineras, giros y «Sigue» cuando pasan muchos km sin nada. Funciona sin conexión. (PR 216)
+- 🔎 Cada propuesta dice su confianza (Seguro, Probable o Dudoso): un giro brusco suele ser un cruce y uno suave, una curva de la carretera. Revísalas con ✓ Vale o ✕ Descartar, o «Aceptar las seguras»; generar otra vez no toca lo ya revisado. (PR 216)
+
 ## 2.287.0 · 2026-12-21
 - 🇩🇪 Seis países nuevos: Alemania, Bélgica, Países Bajos, Luxemburgo, Dinamarca e Irlanda, con gasóleo, cambio, visado, peajes y zonas ambientales (pegatina verde alemana, registro en Bruselas, Amberes y Gante), seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 215)
 - 🗺️ Dos rutas base nuevas: Europa central en un mes (París, Bruselas, Ámsterdam, Copenhague por el puente de Storebælt, Berlín y Múnich) e Irlanda en dos semanas con el ferri Bilbao–Rosslare. (PR 215)

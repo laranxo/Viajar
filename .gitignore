@@ -1,5 +1,5 @@
 __pycache__/
-node_modules/
+node_modules
 maps/
 # Clave privada del autor para los códigos de apoyo (js/apoyo.js): nunca al repositorio
 clave-autor*.json

@@ -9,7 +9,7 @@ import {budget, flipLines} from './gpx.js';
 import {hash} from './migrate.js';
 
 /** Iconos de una viñeta (la fase 5 añade el dibujo del cruce): recto, giros, rotonda, peligros, vado, puente, barrera… */
-export const RB_ICONS = ['📍', '⬆', '⬅', '➡', '↖', '↗', '↙', '↘', '↩', '🔄', '⚠', '🌊', '🌉', '🚧', '🪨', '⛽', '⛺', '📷', '🏁'];
+export const RB_ICONS = ['📍', '⬆', '⬅', '➡', '↖', '↗', '↙', '↘', '↩', '↪', '🔄', '⚠', '🌊', '🌉', '🚧', '🪨', '⛽', '⛺', '📷', '🏁'];
 /** Peligro de una viñeta: 0 (ninguno) a 3, escrito como en los roadbooks de rally (! a !!!). */
 export const DANGER_MAX = 3;
 /** Topes al editar y al abrir un archivo: viñetas, letras del texto y de la nota. */
@@ -34,8 +34,9 @@ export const rbStale = ly => !!ly?.rb && ly.rb.sig !== rbSig(ly.lines);
 export function pointAt(T, km) {
   const c = T.cum, L = T.line;
   if (!L?.length) return null;
-  let j = c.findIndex(x => x >= km);
-  if (j < 0) j = L.length - 1;
+  let lo = 0, hi = c.length - 1; // el primer punto con c >= km (búsqueda binaria: el generador lo llama mucho)
+  if (!(c[hi] >= km)) lo = hi; else while (lo < hi) { const m = (lo + hi) >> 1; if (c[m] >= km) hi = m; else lo = m + 1; }
+  const j = lo;
   const a = L[Math.max(0, j - 1)], b = L[j], span = c[j] - (c[j - 1] ?? c[j]);
   const f = j && T.dir[j] != null && span > 0 ? Math.min(1, Math.max(0, (km - c[j - 1]) / span)) : 1;
   const r = v => +v.toFixed(5);
@@ -70,14 +71,54 @@ const withRows = (rb, rows, lines) => ({...rb, sig: lines ? rbSig(lines) : rb.si
 export const rbFrom = (ly, T, rows) => withRows({v: 1}, rows.map((r, i) =>
   newRow(T, r.km, {icon: RB_ICONS.includes(r.icon) ? r.icon : '📍', text: r.name}, 'rb_' + hash(JSON.stringify([ly.id, rbSig(ly.lines), i, r.km, r.name])))), ly.lines);
 
-/** Cambia campos de una viñeta (km, icono, texto, nota, peligro); si cambian los km, su posición va con ellos. */
+/**
+ * Cambia campos de una viñeta (km, icono, texto, nota, peligro); si cambian los km, su posición va con ellos. Tocar
+ * una viñeta propuesta por el generador la da por revisada.
+ */
 export function setRow(rb, T, id, x) {
   return withRows(rb, rb.rows.map(r => {
     if (r.id !== id) return r;
     const k = x.km != null && Number.isFinite(+x.km) ? clampKm(T, x.km) : null;
-    return {...r, ...pick(x), ...(k != null && k !== r.km ? {km: k, ...pointAt(T, k)} : {})};
+    return {...reviewed(r), ...pick(x), ...(k != null && k !== r.km ? {km: k, ...pointAt(T, k)} : {})};
   }));
 }
+
+/** La viñeta sin la marca de propuesta (auto: {k: qué detectó, c: confianza 0-1}). */
+const reviewed = ({auto: _a, ...r}) => r;
+/** Cuántas viñetas propuestas quedan por revisar. */
+export const pending = rb => rb?.rows.filter(r => r.auto).length || 0;
+/** Da por buena la viñeta propuesta id. */
+export const accept = (rb, id) => withRows(rb, rb.rows.map(r => r.id === id ? reviewed(r) : r));
+/** Da por buenas las propuestas con confianza de al menos min. */
+export const acceptSure = (rb, min) => withRows(rb, rb.rows.map(r => r.auto && r.auto.c >= min ? reviewed(r) : r));
+/** Propuestas descartadas que se recuerdan (para no volver a proponerlas al generar otra vez). */
+const NO_MAX = 1000;
+/** Descarta la propuesta id: se borra y se recuerda dónde estaba y qué era, para no volver a proponerla. */
+export function discard(rb, id) {
+  const r = rb.rows.find(x => x.id === id); if (!r) return rb;
+  return {...delRow(rb, id), no: [...(rb.no || []), {km: r.km, k: r.auto?.k ?? ''}].slice(-NO_MAX)};
+}
+/**
+ * Junta lo propuesto por el generador (rows: [{km, icon, text, auto: {k, c}}]) con el roadbook de la pista (rb, o
+ * null): se quedan tus viñetas (las revisadas o hechas a mano) y lo propuesto antes se cambia por lo nuevo, salvo
+ * donde ya hay una tuya a menos de near km o descartaste lo mismo. Si no caben todas (RB_MAX.rows), van antes la
+ * salida, la llegada y las de más confianza. Ids sacados de la pista y del sitio (dos móviles no las repiten), sin repetir.
+ */
+export function rbMerge(rb, ly, T, rows, near) {
+  const mine = rb ? rb.rows.filter(r => !r.auto) : [], no = rb?.no || [], sig = rbSig(ly.lines), used = new Set(mine.map(r => r.id));
+  const close = (list, x, k) => list.some(r => Math.abs(r.km - x.km) < near && (k == null || r.k === k));
+  let add = rows.filter(x => !close(mine, x) && !close(no, x, x.auto?.k ?? ''));
+  const room = Math.max(0, RB_MAX.rows - mine.length), ends = x => x.auto?.k === 'start' || x.auto?.k === 'end';
+  if (add.length > room) add = [...add].sort((a, b) => ends(b) - ends(a) || (b.auto?.c ?? 0) - (a.auto?.c ?? 0)).slice(0, room);
+  add = add.map(x => {
+    const base = 'rb_' + hash(JSON.stringify([ly.id, sig, +x.km.toFixed(3), x.auto?.k]));
+    let id = base; for (let k = 1; used.has(id); k++) id = `${base}_${k}`;
+    used.add(id);
+    return {...newRow(T, x.km, x, id), ...(x.auto ? {auto: x.auto} : {})};
+  });
+  return withRows({...(rb || {v: 1}), no}, [...mine, ...add], ly.lines);
+}
+
 /** Viñeta nueva después de la viñeta id: a medio camino de la siguiente (o 100 m más allá, si es la última). */
 export function addAfter(rb, T, id) {
   const R = sorted(rb.rows), i = R.findIndex(r => r.id === id), a = R[i], b = R[i + 1];
@@ -152,6 +193,8 @@ export function readRbFile(text, prep) {
     .map(p => ({lat: p.lat, lon: p.lon, name: String(p.name ?? '').slice(0, RB_MAX.text)}));
   const ly = {name: String(o.name ?? '').slice(0, RB_MAX.text), lines, pts}, T = prep(ly);
   const rows = (Array.isArray(o.rb?.rows) ? o.rb.rows : []).filter(r => num(r?.lat, -90, 90) && num(r?.lon, -180, 180)).slice(0, RB_MAX.rows)
-    .map(r => ({id: 'rb_' + uid(), km: num(r.km, 0, 1e5) ? r.km : 0, lat: r.lat, lon: r.lon, icon: '📍', text: '', danger: 0, note: '', ...pick(r)}));
-  return {...ly, rb: resnap({v: 1, sig: rbSig(lines), rows}, T, lines)};
+    .map(r => ({id: 'rb_' + uid(), km: num(r.km, 0, 1e5) ? r.km : 0, lat: r.lat, lon: r.lon, icon: '📍', text: '', danger: 0, note: '', ...pick(r),
+      ...(num(r.auto?.c, 0, 1) ? {auto: {k: String(r.auto.k ?? '').slice(0, 12), c: r.auto.c}} : {})}));
+  const no = (Array.isArray(o.rb?.no) ? o.rb.no : []).filter(x => num(x?.km, 0, 1e5)).slice(-NO_MAX).map(x => ({km: x.km, k: String(x.k ?? '').slice(0, 12)}));
+  return {...ly, rb: {...resnap({v: 1, sig: rbSig(lines), rows}, T, lines), ...(no.length ? {no} : {})}};
 }
