@@ -33,6 +33,10 @@ export const SPEED = {
   LU: {src: YE('luxembourg', '2024-09-18'), car: [50, 90, 130], moto: [50, 90, 130], trailer: [50, 75, 90], heavy: [50, 75, 90]},
   DK: {src: YE('denmark', '2025-04-24'), car: [50, 80, 130], moto: [50, 80, 130], trailer: [50, 80, 80], heavy: [50, 80, 80]},
   IE: {src: YE('ireland', '2024-09-18'), car: [50, '80/100', 120], moto: [50, '80/100', 120], trailer: [50, 80, 80], heavy: [50, 80, 90]},
+  SE: {src: YE('sweden', '2024-09-18'), car: [50, 70, 110], moto: [50, 70, 110], trailer: [50, 70, 80], heavy: [50, 70, 90]},
+  // Finlandia: la fuente no da número en autopista para coches y motos (120 en verano y 100 en invierno, según la señal)
+  FI: {src: YE('finland', '2024-09-18'), car: [50, 80, '100/120'], moto: [50, 80, '100/120'], trailer: [50, 80, 80], heavy: [50, 80, 80]},
+  NO: {src: YE('norway', '2024-09-18'), car: [50, 80, 100], moto: [50, 80, 100], trailer: [50, 80, 80], heavy: [50, 80, 80]},
   // GOV.UK: carretera de un carril por sentido / de dos (60/70 mph); camiones de más de 7,5 t en Inglaterra y Gales
   GB: {src: {name: 'GOV.UK, Speed limits', url: 'https://www.gov.uk/speed-limits', date: '2026-12-18'}, unit: 'mph', sure: true, // i18n: no
     car: [30, '60/70', 70], moto: [30, '60/70', 70], trailer: [30, '50/60', 60], heavy: [30, '50/60', 70], heavy7: [30, '50/60', 60], motorhome: [30, '50/60', 70]}

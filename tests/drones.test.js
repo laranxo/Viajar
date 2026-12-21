@@ -23,7 +23,7 @@ test('plan de la ruta: lo prohibido primero y un grupo junta las fuentes de sus 
 test('cada país de la app en su grupo; fuentes oficiales con URL y fecha; textos en los cinco idiomas', () => {
   const db = JSON.parse(fs.readFileSync(new URL('../data/db.json', import.meta.url)));
   const by = k => Object.keys(db.countries).filter(c => droneRule(c).k === k).sort();
-  assert.deepEqual(by('eu'), ['AT', 'BE', 'BG', 'DE', 'DK', 'ES', 'FR', 'GR', 'HR', 'IE', 'IT', 'LU', 'NL', 'PT', 'SI']);
+  assert.deepEqual(by('eu'), ['AT', 'BE', 'BG', 'DE', 'DK', 'ES', 'FI', 'FR', 'GR', 'HR', 'IE', 'IS', 'IT', 'LU', 'NL', 'NO', 'PT', 'SE', 'SI']);
   assert.deepEqual(by('ban'), ['DZ', 'MA', 'TN']);
   assert.deepEqual(by('banEg'), ['EG']);
   assert.deepEqual(by('ask'), ['AD', 'AL', 'BA', 'LY', 'ME', 'MK', 'MR', 'XK'], 'sin norma oficial clara para viajeros: Dato dudoso');

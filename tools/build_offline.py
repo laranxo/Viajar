@@ -44,6 +44,10 @@ ZONES = {  # zona: (nombre, países de map.json que incluye)
     "LU": ("Luxemburgo", ["LU"]),
     "DK": ("Dinamarca", ["DK"]),
     "IE": ("Irlanda", ["IE"]),
+    "SE": ("Suecia", ["SE"]),
+    "FI": ("Finlandia", ["FI"]),
+    "NO": ("Noruega", ["NO"]),
+    "IS": ("Islandia", ["IS"]),
     "CA": ("Canadá", ["CA"]),
     "MX": ("México", ["MX"]),
 }
