@@ -1,5 +1,5 @@
 // Sitios útiles a lo largo de la ruta (OpenStreetMap): dónde dormir, coger agua, vaciar, ducharse, lavar, gas, dinero y, si se eligen, hoteles,
-// talleres, GLP, parques infantiles y refugios de montaña.
+// talleres, GLP, parques infantiles, refugios de montaña y tiendas de comida.
 // Sin DOM ni red: aquí se arma la consulta, se leen los resultados y se cruzan con la ruta. Se prueba con node --test.
 import {haversine, fmtDec, daysSince, KM_LAT, kmLon} from './util.js';
 import {t, has} from './i18n.js';
@@ -24,6 +24,8 @@ export const SITE_CATS = {
   parque: {icon: '🛝', color: '#d4498b', opt: true, tags: [['leisure', 'playground']]},
   // refugios de montaña, guardados o libres (de serie a pie)
   refugio: {icon: '🛖', color: '#8d6e63', opt: true, tags: [['tourism', 'alpine_hut'], ['tourism', 'wilderness_hut']]},
+  // dónde comprar comida (de serie en bici y a pie: el avituallamiento marca las etapas)
+  comida: {icon: '🛒', color: '#3d8b37', opt: true, tags: [['shop', 'supermarket'], ['shop', 'convenience']]},
   // solo de los CSV de iOverlander importados (js/ioverlander.js): no se pide a OpenStreetMap
   otros: {icon: '📌', color: '#6b5b95', local: true, tags: []}
 };

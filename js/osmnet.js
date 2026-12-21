@@ -6,11 +6,12 @@ import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, sitesFresh, B
 import {today, sleep} from './util.js';
 import {t} from './i18n.js';
 import {logNet} from './netlog.js';
-import {shopKind, SHOP_LABELS} from './vehicles.js';
+import {shopKind, SHOP_LABELS, hasEngine, routeProfile} from './vehicles.js';
 import {brandOf, brandRegex, hasBrand} from './brands.js';
 import {limitsQuery, parseLimits, routeVias, NODES_PER_QUERY, LIMITS_FORMAT, LIMITS_SOURCE} from './limits.js';
 import {landQuery, parseLand, padusUrl, parsePadus, landVerdict} from './land.js';
-import {net, POLITE_DELAY, OSRM} from './net.js';
+import {net, POLITE_DELAY, osrmFor} from './net.js';
+import {pathsQuery, parsePaths, addPaths, PATHS_FORMAT} from './paths.js';
 
 /** Overpass trabaja hasta 90 s ([timeout:90] en las consultas): se le da algo más antes de cortar. */
 const OVERPASS_MS = 120000;
@@ -161,47 +162,68 @@ async function fetchSites(sc, {force = false} = {}) {
 }
 
 /** Nodos de OpenStreetMap por los que pasa la ruta por los puntos pts ([lon, lat]) según OSRM (annotations=nodes), en orden. */
-async function osrmNodes(pts) {
-  const r = await net('limits', `${OSRM}${pts.map(p => p.join(',')).join(';')}?overview=false&annotations=nodes${pts.length > 2 ? '&continue_straight=false' : ''}`);
+async function osrmNodes(pts, prof) {
+  const r = await net('limits', `${osrmFor(prof)}${pts.map(p => p.join(',')).join(';')}?overview=false&annotations=nodes${pts.length > 2 ? '&continue_straight=false' : ''}`);
   // sin carretera, OSRM contesta 400 con NoRoute o NoSegment: no es un fallo, es un tramo que no se puede comprobar
   if (r.status === 400 && ['NoRoute', 'NoSegment'].includes((await r.json().catch(() => ({}))).code)) return []; // i18n: no (códigos de OSRM)
   if (!r.ok) throw new Error('OSRM ' + r.status); // i18n: no (marca)
   return (await r.json()).routes?.[0]?.legs?.flatMap(l => l.annotation?.nodes || []) || [];
 }
-/** Progreso de la comprobación de restricciones en marcha ({i, total}) o null. */
+/** Progreso de la comprobación de la ruta en marcha ({i, total}) o null. */
 export const limitsProgress = {now: null, listeners: new Set()};
 let limitsRun = null;
 /**
- * Comprueba las restricciones de la ruta (js/limits.js): por cada tramo, los nodos de OSRM y las vías con restricción
- * de Overpass. Cada tramo queda guardado al llegar; si se corta, la siguiente vez sigue por donde iba.
- * Devuelve {n (vías con alguna restricción), error}.
+ * Comprueba la ruta en OpenStreetMap: con motor, las restricciones (js/limits.js); en bici o a pie, el tipo de camino
+ * (js/paths.js). Por cada tramo, los nodos de OSRM y las vías de Overpass; cada tramo queda guardado al llegar y, si se
+ * corta, la siguiente vez sigue por donde iba. Devuelve {n (vías con alguna restricción; 0 sin motor), error}.
  */
 export function updateLimits(sc) {
-  return (limitsRun ??= fetchLimits(sc).finally(() => { limitsRun = null; limitsProgress.now = null; limitsProgress.listeners.forEach(f => f()); }));
+  const run = () => hasEngine(S.vehicle) ? fetchLegs(sc, 'limits', LIMITS_FORMAT, LIMITS_SOURCE, limitWays) : fetchLegs(sc, 'paths', PATHS_FORMAT, LIMITS_SOURCE, pathKm);
+  return (limitsRun ??= run().then(r => ({n: countLimits(), ...r})).finally(() => { limitsRun = null; limitsProgress.now = null; limitsProgress.listeners.forEach(f => f()); }));
 }
-async function fetchLimits(sc) {
+/** Vías con restricción de los nodos ids (en trozos de NODES_PER_QUERY con un nodo de solape: no se pierde la vía entre dos). */
+async function limitWays(ids) {
+  const ways = new Map();
+  for (let k = 0; k < ids.length; k += NODES_PER_QUERY - 1) {
+    const {json, error} = await overpass('limits', limitsQuery(ids.slice(k, k + NODES_PER_QUERY)));
+    if (!json) return {error};
+    parseLimits(json, ids).forEach(w => ways.set(w.id, w));
+  }
+  return {value: [...ways.values()].sort((a, b) => a.at - b.at)};
+}
+/** Km por tipo de camino de los nodos ids (mismos trozos con solape). */
+async function pathKm(ids) {
+  const parts = [];
+  for (let k = 0; k < ids.length; k += NODES_PER_QUERY - 1) {
+    const part = ids.slice(k, k + NODES_PER_QUERY), {json, error} = await overpass('limits', pathsQuery(part));
+    if (!json) return {error};
+    parts.push(parsePaths(json, part));
+  }
+  return {value: addPaths(parts)};
+}
+/**
+ * Recorre los tramos de la ruta que faltan, guarda lo de cada uno en S.live[slot].legs y devuelve {error} si se corta.
+ * Se guarda con el perfil de ruta (prof): el tipo de camino en bici no vale a pie, que va por otras vías.
+ */
+async function fetchLegs(sc, slot, fmt, src, work) {
   const legs = sc?.legs.filter(l => l.terrain !== 'ferry' && place(l.a) && place(l.b)) || [];
-  const key = routeKey(sc?.legs || [], S.live.osrm), old = S.live.limits;
-  const keep = old?.key === key && old.fmt === LIMITS_FORMAT ? old.legs : {};
-  S.live.limits = {key, fmt: LIMITS_FORMAT, date: today(), ...LIMITS_SOURCE, legs: keep, total: legs.length, noRoad: []};
+  const key = routeKey(sc?.legs || [], S.live.osrm), old = S.live[slot], prof = routeProfile(S.vehicle);
+  const keep = old?.key === key && old.fmt === fmt && (slot === 'limits' || old.prof === prof) ? old.legs : {};
+  S.live[slot] = {key, fmt, prof, date: today(), ...src, legs: keep, total: legs.length, noRoad: []};
   const todo = legs.filter(l => !keep[legKey(l)]);
   for (const [i, l] of todo.entries()) {
     limitsProgress.now = {i: legs.length - todo.length + i + 1, total: legs.length}; limitsProgress.listeners.forEach(f => f());
     if (i) await sleep(POLITE_DELAY);
     let ids;
-    try { ids = await osrmNodes(routeVias(cachedRoute(l), place(l.a), place(l.b))); } catch (e) { return {n: countLimits(), error: e.message}; }
+    try { ids = await osrmNodes(routeVias(cachedRoute(l), place(l.a), place(l.b)), prof); } catch (e) { return {error: e.message}; }
     // sin carretera (pista, desierto): sin comprobar, no «nada prohibido» (B-05); se vuelve a intentar la próxima vez
-    if (!ids.length) { S.live.limits.noRoad.push(legKey(l)); await save(); continue; }
-    const ways = new Map();
-    for (let k = 0; k < ids.length; k += NODES_PER_QUERY - 1) { // con un nodo de solape: no se pierde la vía entre dos trozos
-      const {json, error} = await overpass('limits', limitsQuery(ids.slice(k, k + NODES_PER_QUERY)));
-      if (!json) return {n: countLimits(), error};
-      parseLimits(json, ids).forEach(w => ways.set(w.id, w));
-    }
-    S.live.limits.legs[legKey(l)] = [...ways.values()].sort((a, b) => a.at - b.at);
+    if (!ids.length) { S.live[slot].noRoad.push(legKey(l)); await save(); continue; }
+    const {value, error} = await work(ids);
+    if (error) return {error};
+    S.live[slot].legs[legKey(l)] = value;
     await save();
   }
-  return {n: countLimits()};
+  return {};
 }
 const countLimits = () => Object.values(S.live.limits?.legs || {}).reduce((n, w) => n + w.length, 0);
 

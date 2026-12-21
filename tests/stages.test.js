@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB} from '../js/model.js';
 import {compute} from '../js/calc.js';
-import {stages, sunTimes, pointAtKm, FERRY_NIGHT_H} from '../js/stages.js';
+import {stages, sunTimes, pointAtKm, FERRY_NIGHT_H, climbIn} from '../js/stages.js';
 
 setState(null);
 setBaseDB(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))));
@@ -84,4 +84,17 @@ test('hora del sol en la zona horaria del país o del punto, no en UTC (B-08)', 
   assert.equal(tzAt('MX', 19.43, -99.13), 'America/Mexico_City');
   assert.equal(tzAt('GB', 51.5, -0.12), 'Europe/London');
   assert.equal(tzAt('CH', 46.9, 7.4), 'Europe/Zurich');
+});
+
+test('subida de cada etapa: la de los trozos del perfil que caen en el día, en proporción', () => {
+  // tramo de 40 km con perfil de 20 km (escala ×0,5): sube 100 m en cada km del 5 al 15 del perfil
+  const segs = Array.from({length: 20}, (_, i) => ({at: i, km: 1, dh: i >= 5 && i < 15 ? 100 : -10}));
+  const r = {km: 40, relief: {km: 20, segs}};
+  assert.equal(climbIn(r, 0, 40), 1000);
+  assert.equal(climbIn(r, 0, 20), 500, 'la mitad del tramo es la mitad del perfil');
+  assert.equal(climbIn(r, 11, 13), 100, 'un trozo a medias cuenta en proporción');
+  assert.equal(climbIn({km: 40}, 0, 40), 0, 'sin perfil, 0');
+  const leg = (a, b) => ({l: {a, b, terrain: 'convencional'}, A: {name: a, lat: 40, lon: -3}, B: {name: b, lat: 40.3, lon: -3}, km: 40, relief: {km: 20, segs}});
+  const list = stages([leg('A', 'B'), leg('B', 'C')], 20, '2027-01-10');
+  assert.deepEqual(list.map(s => Math.round(s.up)), [500, 500, 500, 500]);
 });

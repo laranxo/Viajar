@@ -170,6 +170,36 @@ export default async () => {
     await page.unroute(/router\.project-osrm\.org\/.*annotations=nodes/); await page.unroute(/\/api\/interpreter$/);
   });
 
+  await ok('tipo de camino: en bici, Ruta pide los nodos al OSRM de bici y las vías a Overpass, y enseña km de asfalto, tierra y la dificultad', async () => {
+    const bike = /routing\.openstreetmap\.de\/routed-bike\/.*annotations=nodes/;
+    let osrm = 0;
+    await page.route(bike, r => { osrm++; return r.fulfill({contentType: 'application/json', body: JSON.stringify({routes: [{legs: [{annotation: {nodes: [1, 2, 3, 4]}}]}]})}); });
+    await page.route(/\/api\/interpreter$/, r => r.fulfill({contentType: 'application/json', body: /way\(bn\.n\)/.test(decodeURIComponent(r.request().postData() || '')) ? JSON.stringify({elements: [
+      {type: 'node', id: 1, lat: 36, lon: -5.4}, {type: 'node', id: 2, lat: 36.05, lon: -5.4}, {type: 'node', id: 3, lat: 36.1, lon: -5.4}, {type: 'node', id: 4, lat: 36.15, lon: -5.4},
+      {type: 'way', id: 10, nodes: [1, 2], tags: {highway: 'secondary', surface: 'asphalt'}},
+      {type: 'way', id: 11, nodes: [2, 3, 4], tags: {highway: 'path', sac_scale: 'mountain_hiking'}},
+      {type: 'way', id: 12, nodes: [9, 3], tags: {highway: 'track'}}]}) : '{"elements":[]}'}));
+    try {
+      await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.vehicle.type = 'bici'; delete m.S.live.paths; await e.commit(); });
+      await go('ruta');
+      assert.equal(await page.locator('main [data-hq="ruta.camino"]').count(), 1);
+      assert.doesNotMatch(await page.textContent('main'), /Restricciones para tu vehículo/);
+      await page.click('[data-act=limitsGet]');
+      await page.waitForFunction(() => /Tipo de camino guardado/.test(document.querySelector('#toast').textContent), null, {timeout: 15000});
+      await page.waitForTimeout(300);
+      const main = await page.textContent('main');
+      assert.match(main, /Toda la ruta: 🛣️ \d+ km de asfalto · 🥾 \d+ km de sendero · dificultad hasta T2 \(escala SAC\)/);
+      assert.doesNotMatch(main, /km de tierra/, 'la pista que solo cruza la ruta no cuenta');
+      assert.ok(osrm > 0, 'nodos del OSRM de bici');
+      await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.vehicle.type = 'pie'; await e.commit(); });
+      assert.doesNotMatch(await page.textContent('main'), /Toda la ruta:/, 'lo de la bici no vale a pie: va por otras vías');
+    } finally {
+      await go('panel');
+      await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.vehicle.type = 'camion'; delete m.S.live.paths; await e.commit(); });
+      await page.unroute(bike); await page.unroute(/\/api\/interpreter$/);
+    }
+  });
+
   await ok('¿puedo dormir aquí?: en EE. UU. junta PAD-US y OpenStreetMap (BLM en verde, con su norma y fuente), sin PAD-US lo dice, y en el Mapa un punto en zona militar sale en rojo en su ficha', async () => {
     let padus = 0, ovp = 0, padusFail = false, military = false;
     await page.route(/services\.arcgis\.com\/.*Manager_Name.*\/query/, r => { padus++; return padusFail ? r.fulfill({status: 500, body: ''}) : r.fulfill({contentType: 'application/json', body: JSON.stringify({features: [{attributes: {Mang_Name: 'BLM', Mang_Type: 'FED', Des_Tp: 'PUB', Unit_Nm: 'Richfield Field Office', Pub_Access: 'OA'}}]})}); });
@@ -361,7 +391,7 @@ export default async () => {
     assert.match(main, /Peso total con equipaje/);
     for (const sel of ['input[data-k=length]', 'input[data-k=height]', 'input[data-k=tyres]', '#vehRent', '#vehAwd', 'select[data-k=fuel]', 'input[data-ch=tanks]'])
       assert.equal(await page.locator(sel).count(), 0, `a pie no sale ${sel}`);
-    assert.deepEqual(await page.evaluate(async () => (await import('./js/model.js')).S.settings.siteCats), ['pernocta', 'agua', 'refugio'], 'busca refugios de serie');
+    assert.deepEqual(await page.evaluate(async () => (await import('./js/model.js')).S.settings.siteCats), ['pernocta', 'agua', 'refugio', 'comida'], 'busca refugios de serie');
     await go('combustible');
     assert.match(await page.textContent('main'), /Sin motor no hay combustible/);
     assert.equal(await page.evaluate(async () => { const {S} = await import('./js/model.js'), {stageKm} = await import('./js/fitdays.js'), k = S.settings.stageKm;

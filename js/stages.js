@@ -86,13 +86,14 @@ export function sunTimes(date, lat, lon, country) {
  * Etapas de la ruta. legs: R.legs (con km, A, B y l.terrain); kmDay: máximo de km al día; start: fecha de salida;
  * byLeg: sitesByLeg() con las categorías de pernocta (una lista por tramo, con «along» en km desde su inicio).
  * Un ferri de noche es una etapa propia. Las noches de un tramo (l.nights) son días de descanso en su destino, sin conducir
- * (rest: true). Cada etapa: {day, date, km, from, to, at: {lat, lon, country}, sleep: [sitios], sun, rest?}.
+ * (rest: true). Cada etapa: {day, date, km, up, from, to, at: {lat, lon, country}, sleep: [sitios], sun, rest?}.
+ * up: metros de subida del día, de los perfiles de relieve de sus tramos (r.relief); 0 si aún no hay perfil.
  */
 export function stages(legs, kmDay, start, byLeg = []) {
   const out = [];
   if (!legs.length || !(kmDay > 0)) return out;
   let cur = null, date = new Date((start || new Date().toISOString().slice(0, 10)) + 'T12:00:00Z');
-  const open = name => { cur = {day: out.length + 1, date: new Date(date), km: 0, from: name}; };
+  const open = name => { cur = {day: out.length + 1, date: new Date(date), km: 0, up: 0, from: name}; };
   const close = (to, at, near) => {
     Object.assign(cur, {to, at, sleep: near, sun: at ? sunTimes(cur.date, at.lat, at.lon, at.country) : null});
     out.push(cur); date = new Date(date.getTime() + 864e5); cur = null;
@@ -138,11 +139,12 @@ export function stages(legs, kmDay, start, byLeg = []) {
       const room = kmDay - cur.km, left = km - pos;
       // el final del tramo cabe en el día (o se pasa poco): se llega hasta el lugar y, si el día ya está casi lleno, se duerme allí
       if (left <= room + SNAP * kmDay) {
-        cur.km += left;
+        cur.km += left; cur.up += climbIn(r, pos, km);
         if (cur.km >= (1 - SNAP) * kmDay) close(r.B.name, place(r.B), near(i, km));
         rest(i, r);
         break;
       }
+      cur.up += climbIn(r, pos, pos + room);
       pos += room; cur.km = kmDay;
       const p = pointAtKm(r.l, pos, km);
       close(mid(r, pos), p && {...p, country: pos < km / 2 ? r.A.country : r.B.country}, near(i, pos));
@@ -153,6 +155,17 @@ export function stages(legs, kmDay, start, byLeg = []) {
     close(r.B.name, place(r.B), i === legs.length - 1 ? near(i, legs[i].km) : []);
   }
   return out;
+}
+
+/**
+ * Metros de subida del tramo r entre sus km a y b: lo que suben los trozos de 1 km de su perfil (r.relief.segs) que caen
+ * dentro, en proporción. El perfil puede medir algo distinto que el tramo: se escala.
+ */
+export function climbIn(r, a, b) {
+  const st = r.relief;
+  if (!st?.segs) return 0;
+  const k = (st.km || r.km) / (+r.km || st.km || 1);
+  return st.segs.reduce((s, g) => { const o = Math.min(b * k, g.at + g.km) - Math.max(a * k, g.at); return o > 0 && g.dh > 0 ? s + g.dh * o / g.km : s; }, 0);
 }
 
 /** Días de cada país según las etapas (donde acaba cada día; un día de descanso cuenta en su lugar). */
