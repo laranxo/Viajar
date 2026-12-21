@@ -19,7 +19,8 @@ export const DRONE_SRC = {
   ma: {name: 'GOV.UK, Morocco', url: 'https://www.gov.uk/foreign-travel-advice/morocco/safety-and-security', date: '2026-12-21'}, // i18n: no
   dz: {name: 'GOV.UK, Algeria', url: 'https://www.gov.uk/foreign-travel-advice/algeria/safety-and-security', date: '2026-12-21'}, // i18n: no
   eg: {name: 'GOV.UK, Egypt', url: 'https://www.gov.uk/foreign-travel-advice/egypt/safety-and-security', date: '2026-12-21'}, // i18n: no
-  tn: {name: 'Idaraty (Tunisie)', url: 'https://idaraty.tn/fr/procedures/permission-de-piloter-un-drone-en-tunisie', date: '2026-12-21'} // i18n: no
+  tn: {name: 'Idaraty (Tunisie)', url: 'https://idaraty.tn/fr/procedures/permission-de-piloter-un-drone-en-tunisie', date: '2026-12-21'}, // i18n: no
+  jp: {name: 'MLIT (Japón), Unmanned Aircraft', url: 'https://www.mlit.go.jp/en/koku/uas.html', date: '2026-12-21'} // i18n: no
 };
 
 /** Países de la UE, Noruega e Islandia (EEE): normas comunes de la EASA (Agencia de la Unión Europea para la Seguridad Aérea). */
@@ -35,13 +36,14 @@ const OWN = {
   CA: {k: 'ca', lvl: 1, src: ['tc'], doubt: false},
   RS: {k: 'rs', lvl: 1, src: ['rs'], doubt: false},
   TR: {k: 'tr', lvl: 1, src: ['tr'], doubt: true},
-  MX: {k: 'mx', lvl: 1, src: ['mx'], doubt: true}
+  MX: {k: 'mx', lvl: 1, src: ['mx'], doubt: true},
+  JP: {k: 'jp', lvl: 1, src: ['jp'], doubt: false}
 };
 
 /**
  * Regla de un país: {k: clave de texto drone.<k>, lvl 0 verde, 1 ámbar, 2 rojo, src: claves de DRONE_SRC,
  * doubt: true si no hay una norma oficial clara para viajeros (se enseña como «Dato dudoso»)}.
- * Sin norma clara (AD, AL, BA, ME, MK, XK, MR, LY): preguntar antes de llevarlo.
+ * Sin norma clara (AD, AL, BA, ME, MK, XK, MR, LY, KR…): preguntar antes de llevarlo.
  */
 export function droneRule(c) {
   if (EU.includes(c)) return {k: 'eu', lvl: 0, src: ['easa'], doubt: false};

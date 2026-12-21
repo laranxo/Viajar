@@ -1331,6 +1331,83 @@
      "consulted": "2026-12-21"
     }
    ]
+  },
+  "R_JAPON_COREA": {
+   "summary": {
+    "es": "Japón y Corea del Sur en unas once semanas desde Yokohama, adonde llega el vehículo en barco: Nikkō, Sendai y el ferri de Aomori a Hokkaido, la costa del mar de Japón (Niigata, Kanazawa), Kioto, Osaka, Hiroshima y Fukuoka; ferri a Busan, Gyeongju, Seúl y Jeonju, y vuelta por Osaka y el monte Fuji. En Japón se conduce por la izquierda y hace falta Carnet de Passage; las autopistas son caras (peajes en el presupuesto). Tifones de julio a septiembre: mejor primavera y otoño.",
+    "en": "Japan and South Korea in about eleven weeks from Yokohama, where the vehicle arrives by ship: Nikkō, Sendai and the ferry from Aomori to Hokkaido, the Sea of Japan coast (Niigata, Kanazawa), Kyoto, Osaka, Hiroshima and Fukuoka; ferry to Busan, Gyeongju, Seoul and Jeonju, and back via Osaka and Mount Fuji. Japan drives on the left and requires a Carnet de Passage; motorways are expensive (tolls in the budget). Typhoons from July to September: spring and autumn are best.",
+    "fr": "Le Japon et la Corée du Sud en onze semaines environ depuis Yokohama, où le véhicule arrive par bateau : Nikkō, Sendai et le ferry d’Aomori vers Hokkaido, la côte de la mer du Japon (Niigata, Kanazawa), Kyoto, Osaka, Hiroshima et Fukuoka ; ferry vers Busan, Gyeongju, Séoul et Jeonju, et retour par Osaka et le mont Fuji. Au Japon on roule à gauche et il faut un Carnet de Passage ; les autoroutes sont chères (péages dans le budget). Typhons de juillet à septembre : mieux au printemps et en automne.",
+    "de": "Japan und Südkorea in etwa elf Wochen ab Yokohama, wo das Fahrzeug per Schiff ankommt: Nikkō, Sendai und die Fähre von Aomori nach Hokkaido, die Küste am Japanischen Meer (Niigata, Kanazawa), Kyoto, Osaka, Hiroshima und Fukuoka; Fähre nach Busan, Gyeongju, Seoul und Jeonju und zurück über Osaka und den Fuji. In Japan herrscht Linksverkehr und ein Carnet de Passage ist nötig; die Autobahnen sind teuer (Maut im Budget). Taifune von Juli bis September: am besten Frühling und Herbst.",
+    "it": "Giappone e Corea del Sud in circa undici settimane da Yokohama, dove il veicolo arriva in nave: Nikkō, Sendai e il traghetto da Aomori a Hokkaido, la costa del mar del Giappone (Niigata, Kanazawa), Kyoto, Osaka, Hiroshima e Fukuoka; traghetto per Busan, Gyeongju, Seul e Jeonju, e ritorno da Osaka e dal monte Fuji. In Giappone si guida a sinistra e serve il Carnet de Passage; le autostrade sono care (pedaggi nel budget). Tifoni da luglio a settembre: meglio primavera e autunno."
+   },
+   "see": [
+    {
+     "place": "NIK",
+     "what": {
+      "es": "santuarios de Tōshō-gū",
+      "en": "Tōshō-gū shrines",
+      "fr": "sanctuaires de Tōshō-gū",
+      "de": "Tōshō-gū-Schreine",
+      "it": "santuari di Tōshō-gū"
+     }
+    },
+    {
+     "place": "KYO",
+     "what": {
+      "es": "templos y el barrio de Gion",
+      "en": "temples and the Gion district",
+      "fr": "temples et quartier de Gion",
+      "de": "Tempel und das Viertel Gion",
+      "it": "templi e il quartiere di Gion"
+     }
+    },
+    {
+     "place": "HIJ",
+     "what": {
+      "es": "Memorial de la Paz y Miyajima",
+      "en": "Peace Memorial and Miyajima",
+      "fr": "Mémorial de la paix et Miyajima",
+      "de": "Friedensdenkmal und Miyajima",
+      "it": "Memoriale della Pace e Miyajima"
+     }
+    },
+    {
+     "place": "FJK",
+     "what": {
+      "es": "lagos al pie del monte Fuji",
+      "en": "lakes at the foot of Mount Fuji",
+      "fr": "lacs au pied du mont Fuji",
+      "de": "Seen am Fuß des Fuji",
+      "it": "laghi ai piedi del monte Fuji"
+     }
+    },
+    {
+     "place": "GJU",
+     "what": {
+      "es": "tumbas reales de Silla y templo Bulguksa",
+      "en": "royal tombs of Silla and Bulguksa temple",
+      "fr": "tombes royales de Silla et temple Bulguksa",
+      "de": "Königsgräber von Silla und Tempel Bulguksa",
+      "it": "tombe reali di Silla e tempio Bulguksa"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Japan",
+     "url": "https://en.wikivoyage.org/wiki/Japan",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    },
+    {
+     "source_name": "Wikivoyage – South Korea",
+     "url": "https://en.wikivoyage.org/wiki/South_Korea",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    }
+   ]
   }
  }
 }
