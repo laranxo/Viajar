@@ -62,6 +62,16 @@ export function moreMenu(items, {text = '', label = t('u.menu'), cls = ''} = {})
 }
 /** Opción de un menú que deshace trabajo o borra: la última y en rojo (regla 6). */
 export const dangerItem = (act, label, attrs = '') => html`<button class="sm danger" data-act="${act}" ${raw(attrs)}>✕ ${label}</button>`;
+/** Al abrir un menú «⋯ Más», lo mueve a lo ancho lo justo para que quepa entero en la pantalla (main.js escucha «toggle»). */
+export function fitMenu(e) {
+  const d = e.target;
+  if (!d.matches?.('details.smenu') || !d.open) return; // i18n: no (selector)
+  const m = d.querySelector('.menu'); // i18n: no (selector)
+  m.style.translate = '';
+  const r = m.getBoundingClientRect(), w = document.documentElement.clientWidth;
+  const dx = r.left < 8 ? 8 - r.left : r.right > w - 8 ? w - 8 - r.right : 0;
+  if (dx) m.style.translate = `${Math.round(dx)}px 0`; // i18n: no (estilo)
+}
 /** Cierra los menús «⋯ Más» abiertos al elegir una de sus opciones o al tocar fuera (main.js lo escucha en todo el documento). */
 export function closeMenus(e) {
   for (const d of document.querySelectorAll('details.smenu[open]')) { // i18n: no (selector)

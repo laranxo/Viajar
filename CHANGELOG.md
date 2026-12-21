@@ -11,6 +11,13 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.310.0 · 2026-12-21
 - ▸ Al volver a una pantalla, sus bloques salen otra vez como vienen de serie (los secundarios, plegados), aunque los abrieras la última vez. Lo que abres o pliegas, también los grupos por país, vale mientras sigues en ella. (PR 237)
 
+## 2.305.0 · 2026-12-21
+- 👆 Listas más limpias: en Diario toca un día para corregirlo, en Gastos toca un apunte para cambiar su partida y en Mantenimiento toca un apunte del historial para editarlo; borrar queda en su «⋯», en rojo. (PR 234)
+- 🧾 Mantenimiento: un solo «＋ Apuntar avería o arreglo» (eliges el tipo dentro) y «💾 Guardar en Excel». (PR 234)
+- ⇄ Escenarios: «＋ Escenario ▾» para copiar el activo o empezar desde una ruta base; usar o borrar cada uno, en el «⋯» junto a su nombre. (PR 234)
+- 🚚 Vehículo: duplicar y borrar, en el «⋯» junto a «＋ Añadir mi vehículo». (PR 234)
+- ✎ «Partidas» ya no va entre las partidas de Hoy, sino debajo; Diario › Ruta recorrida y Datos, con un botón principal y el resto en «⋯». (PR 234)
+
 ## 2.304.0 · 2026-12-21
 - ⏺ Viñetas al grabar: en Navegar, mientras grabas, 📍 Marcar y luego «📋 Viñeta» (giro, peligro, vado…) con su peligro (! a !!!), foto y nota de voz. Al parar, la pista grabada trae su roadbook hecho. (PR 233)
 - 📷 Al seguir un roadbook, Navegar enseña la foto y la nota de voz de la siguiente viñeta antes de llegar. (PR 233)

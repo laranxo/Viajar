@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Apoyo, Pro, administrador, fotos en binario, idiomas, privacidad y pantallas grandes.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {ROOT, URL0, allTabs, assert, browser, errors, gc, go, join, ok, page, readFile, send} from './comun.mjs';
+import {ROOT, URL0, allTabs, assert, browser, errors, gc, go, join, ok, page, readFile, send, pick} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -70,12 +70,12 @@ export default async () => {
     // apagada: crear escenarios no tiene límite
     await go('escenarios');
     const n0 = await page.evaluate(async () => (await import('./js/model.js')).S.scenarios.length);
-    await page.click('[data-act=scnDup]'); await page.waitForTimeout(200); await go('escenarios');
-    await page.click('[data-act=scnDup]'); await page.waitForTimeout(200); await go('escenarios');
+    await pick('[data-act=scnDup]'); await page.waitForTimeout(200); await go('escenarios');
+    await pick('[data-act=scnDup]'); await page.waitForTimeout(200); await go('escenarios');
     assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.scenarios.length), n0 + 2);
     // encendida (solo en la prueba): no deja pasar de 2 y avisa, sin borrar los que ya hay
     await page.evaluate(async () => (await import('./js/apoyo.js')).setProOn(true));
-    await page.click('[data-act=scnDup]'); await page.waitForTimeout(200);
+    await pick('[data-act=scnDup]'); await page.waitForTimeout(200);
     assert.match(await page.textContent('#toast'), /versión gratis permite 2 escenarios/);
     assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.scenarios.length), n0 + 2, 'no se quita ninguno');
     await page.evaluate(async () => { (await import('./js/apoyo.js')).setProOn(false); const m = await import('./js/model.js'); m.S.scenarios.splice(-2); m.S.active = m.S.scenarios[0].id; });
