@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.273.0 · 2026-12-21
+- 🛻 En 4x4, cuando vas por pista o sigues un GPX, Navegar sube solo lo del roadbook (la pista, el roadbook, el parcial y la brújula) justo debajo de la siguiente parada; en carretera vuelve tu orden. (PR 198)
+
 ## 2.272.0 · 2026-12-21
 - 🥾 Salidas desde el vehículo parado: al parar de grabar o al importar una pista, la app pregunta «¿Es una salida de hoy?» con el medio que sugiere la velocidad (a pie, bici, moto, kayak u otro). Un toque la guarda en ese día, y el Diario la enseña con sus km y su tiempo en movimiento. (PR 204)
 - Al importar un GPX con horas se guarda cuánto duró y el tiempo en movimiento, medidos con todos sus puntos. (PR 204)
