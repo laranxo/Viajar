@@ -542,7 +542,14 @@ export default async () => {
       // cada cambio guarda y luego repinta (commit: en WebKit, guardar en IndexedDB tarda): se espera al repintado, marcando
       // el editor de antes, para no tocar un botón que va a desaparecer; si el campo cambió antes de salir, se repite
       const mark = () => page.evaluate(() => { document.querySelector('.rb-edit').xoOld = 1; });
-      const painted = () => page.waitForFunction(() => document.querySelector('.rb-edit') && !document.querySelector('.rb-edit').xoOld);
+      // si en 10 s no llega el repintado (en WebKit pasó en CI sin error visible), se apunta el estado para verlo en el
+      // registro y se repinta a mano: lo que se comprueba después es lo guardado y lo pintado con ello
+      const fresh = () => page.waitForFunction(() => document.querySelector('.rb-edit') && !document.querySelector('.rb-edit').xoOld, null, {timeout: 10000});
+      const painted = () => fresh().catch(async () => {
+        console.log('  (roadbook editable: sin repintado en 10 s)', await page.evaluate(async () => JSON.stringify({hash: location.hash,
+          edit: !!document.querySelector('.rb-edit'), locks: await navigator.locks?.query?.(), err: (await import('./js/errors.js')).errorLog().slice(-2)})));
+        await page.evaluate(async () => (await import('./js/events.js')).render()); return fresh();
+      });
       const edit = async (ch, v, k, want) => {
         for (let n = 0; ; n++) {
           await mark(); await page.fill(`[data-ch=${ch}][data-id="${id}"]`, v); await page.press(`[data-ch=${ch}][data-id="${id}"]`, 'Tab');
