@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.286.0 · 2026-12-21
-- 🛸 Papeles › «Walkies, emisoras y drones»: para cada país de la ruta, si puedes llevar y volar un dron. En rojo, donde está prohibido sin permiso previo y la aduana lo requisa (Marruecos, Argelia, Egipto, Túnez); en verde, la UE (registro como operador si pesa 250 g o más o lleva cámara); en ámbar, Suiza, Reino Unido, EE. UU. (prohibido en los parques nacionales), Canadá, Serbia, Turquía y México, y «Dato dudoso» donde no hay norma oficial clara. Cada norma con su fuente oficial y la fecha en que se consultó. (PR —)
+- 🛸 Papeles › «Walkies, emisoras y drones»: para cada país de la ruta, si puedes llevar y volar un dron. En rojo, donde está prohibido sin permiso previo y la aduana lo requisa (Marruecos, Argelia, Egipto, Túnez); en verde, la UE (registro como operador si pesa 250 g o más o lleva cámara); en ámbar, Suiza, Reino Unido, EE. UU. (prohibido en los parques nacionales), Canadá, Serbia, Turquía y México, y «Dato dudoso» donde no hay norma oficial clara. Cada norma con su fuente oficial y la fecha en que se consultó. (PR 213)
 
 ## 2.282.0 · 2026-12-21
 - 🗂️ El primer bloque de Presupuesto, Gastos, Calendario, Combustible, Diario, Escenarios, Mantenimiento, Datos y Papeles lleva título con su «?» y se pliega como el resto (abierto de serie). En Gastos, «Apuntar un gasto o ingreso» tiene su título y nunca se pliega. (PR 211)
