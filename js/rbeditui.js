@@ -1,0 +1,98 @@
+// Editor del roadbook (fase 1 del editor de roadbooks, Manu 2026-12-21) en Mapa › 📋 Roadbook: hacer editables las
+// casillas de la pista que sigues, cambiar cada viñeta (km, icono, texto, peligro y nota), añadir, duplicar y borrar,
+// deshacer y rehacer, y pasar el roadbook en un archivo (con su pista) o en GPX. La lógica está en js/rbedit.js.
+import {html} from './html.js';
+import {t} from './i18n.js';
+import {S} from './model.js';
+import {on, commit, render} from './events.js';
+import {fmt, toast, download, slug, sure, toNum, APP_NAME} from './util.js';
+import {fuelPoints} from './geo.js';
+import {prepare} from './follow.js';
+import {trackRows} from './roadbook.js';
+import {followed} from './roadbookui.js';
+import {newLayer} from './markui.js';
+import {RB_ICONS, DANGER_MAX, RB_MAX, rbFrom, rbRowsOf, rbStale, setRow, addAfter, delRow, dupRow, resnap, history, remember, undo, redo,
+  dangerMark, capText, rbWaypoints, rbFile, readRbFile} from './rbedit.js';
+
+/** Id de la pista cuyas viñetas se están editando (null: solo se miran) y su deshacer/rehacer (de esta sesión). */
+let editing = null, hist = history(), histOf = null;
+/** ¿Se están editando las viñetas de ly? (no si la pista cambió: antes hay que recolocarlas). */
+export const rbEditing = ly => !!ly?.rb && editing === ly.id && !rbStale(ly);
+const H = ly => { if (histOf !== ly.id) { hist = history(); histOf = ly.id; } return hist; };
+
+/** Puntos GPX de las viñetas de una pista (para «⬇ GPX»: van con los suyos), o ninguno si no tiene roadbook. */
+export const rbPoints = ly => ly?.rb ? rbWaypoints(rbRowsOf(ly.rb, prepare(ly), rbStale(ly)), t('u.unnamed')) : [];
+
+/** Aviso si la pista cambió desde que se hicieron sus viñetas, con «Recolocar». */
+export const rbStaleNote = ly => rbStale(ly) ? html`<div class="warn rb-stale"><p>⚠ ${t('rb.stale')}</p>
+  <button class="sm pri" data-act="rbFix">📌 ${t('rb.fix')}</button></div>` : '';
+
+/** Botones del roadbook de la pista que sigues (hacerlo editable, editar, archivo, GPX, volver al automático) y abrir uno. */
+export function rbButtons(ly) {
+  const i = ly ? S.layers.indexOf(ly) : -1;
+  return html`${ly && !ly.rb ? html`<button class="pri" data-act="rbMake">✏️ ${t('rb.make')}</button>` : ''}
+    ${ly?.rb && !rbEditing(ly) && !rbStale(ly) ? html`<button class="pri" data-act="rbEdit">✏️ ${t('rb.edit')}</button>` : ''}
+    ${ly?.rb ? html`<button data-act="rbSave">⬇ ${t('rb.file')}</button><button data-act="layerGpx" data-i="${i}">⬇ ${t('rb.gpx')}</button>
+      <button data-act="rbDrop">↺ ${t('rb.drop')}</button>` : ''}
+    <label class="btn" for="rbIn">📂 ${t('rb.open')}</label><input type="file" id="rbIn" data-ch="rbOpen" accept=".json,application/json" hidden>`;
+}
+
+/** Una viñeta en el editor: número, km, CAP y parcial; icono, texto, peligro y nota; añadir detrás, duplicar y borrar. */
+const edRow = (r, i) => html`<li class="rb-ed" data-id="${r.id}"><div class="rb-ed-h"><b>${t('rb.n', {n: i + 1})}</b>
+    <label>km <input class="num" inputmode="decimal" data-ch="rbKm" data-id="${r.id}" value="${fmt(r.km, 2)}"></label>
+    <span class="small muted">${r.cap != null ? `${t('rb.cap')} ${capText(r.cap)}` : ''}${i ? ` · +${fmt(r.d, 2)}` : ''}</span></div>
+  <div class="rb-ed-f"><select data-ch="rbIcon" data-id="${r.id}" aria-label="${t('rb.icon')}">${RB_ICONS.map(x => html`<option${x === r.icon ? ' selected' : ''}>${x}</option>`)}</select>
+    <input data-ch="rbText" data-id="${r.id}" value="${r.text}" maxlength="${RB_MAX.text}" placeholder="${t('rb.text')}" aria-label="${t('rb.text')}">
+    <select data-ch="rbDanger" data-id="${r.id}" aria-label="${t('rb.danger')}">${Array.from({length: DANGER_MAX + 1}, (_, n) =>
+      html`<option value="${n}"${n === (r.danger || 0) ? ' selected' : ''}>${n ? dangerMark(n) : t('rb.danger0')}</option>`)}</select></div>
+  <input data-ch="rbNote" data-id="${r.id}" value="${r.note}" maxlength="${RB_MAX.note}" placeholder="${t('rb.note')}" aria-label="${t('rb.note')}">
+  <span class="btns"><button class="sm" data-act="rbAdd" data-id="${r.id}">＋ ${t('rb.add')}</button><button class="sm" data-act="rbDup" data-id="${r.id}">⧉ ${t('rb.dup')}</button>
+    <button class="sm" data-act="rbDel" data-id="${r.id}" aria-label="${t('rb.del', {n: i + 1})}">🗑</button></span></li>`;
+
+/** El editor de las viñetas de ly (T: su pista preparada): deshacer, rehacer y listo arriba; cada viñeta debajo. */
+export function rbEditor(ly, T) {
+  const h = H(ly), rows = rbRowsOf(ly.rb, T);
+  return html`<div class="row actbar rb-ed-bar"><button class="sm" data-act="rbUndo" ${h.past.length ? '' : 'disabled'}>↶ ${t('rb.undo')}</button>
+    <button class="sm" data-act="rbRedo" ${h.future.length ? '' : 'disabled'}>↷ ${t('rb.redo')}</button><button class="sm pri" data-act="rbDone">✓ ${t('rb.done')}</button></div>
+    <ol class="rb-edit">${rows.map(edRow)}</ol>`;
+}
+
+/** Cambia el roadbook de la pista que sigues con fn(rb, T, el) y lo guarda, apuntándolo para deshacer. */
+function change(el, fn) {
+  const ly = followed(); if (!ly?.rb) return;
+  const rb = fn(ly.rb, prepare(ly), el);
+  if (!rb || rb === ly.rb) return;
+  remember(H(ly), ly.rb); ly.rb = rb;
+  return commit();
+}
+const field = k => el => change(el, (rb, T) => setRow(rb, T, el.dataset.id, {[k]: el.value}));
+on('change', 'rbText', field('text'));
+on('change', 'rbNote', field('note'));
+on('change', 'rbIcon', field('icon'));
+on('change', 'rbDanger', field('danger'));
+on('change', 'rbKm', el => change(el, (rb, T) => { const v = toNum(el.value); return Number.isFinite(v) ? setRow(rb, T, el.dataset.id, {km: v}) : (render(), rb); }));
+on('click', 'rbAdd', el => change(el, (rb, T) => addAfter(rb, T, el.dataset.id)));
+on('click', 'rbDup', el => change(el, rb => dupRow(rb, el.dataset.id)));
+on('click', 'rbDel', el => change(el, rb => { const n = rb.rows.findIndex(r => r.id === el.dataset.id) + 1; return sure(t('rb.n', {n})) ? delRow(rb, el.dataset.id) : rb; }));
+on('click', 'rbUndo', () => { const ly = followed(), rb = ly && undo(H(ly), ly.rb); if (rb) { ly.rb = rb; return commit(); } });
+on('click', 'rbRedo', () => { const ly = followed(), rb = ly && redo(H(ly), ly.rb); if (rb) { ly.rb = rb; return commit(); } });
+on('click', 'rbDone', () => { editing = null; render(); });
+on('click', 'rbEdit', () => { editing = followed()?.id ?? null; render(); });
+on('click', 'rbMake', () => {
+  const ly = followed(); if (!ly || ly.rb) return;
+  const T = prepare(ly, fuelPoints());
+  ly.rb = rbFrom(ly, T, trackRows(T)); editing = ly.id; H(ly);
+  return commit();
+});
+on('click', 'rbFix', () => { const ly = followed(); if (!ly?.rb) return; remember(H(ly), ly.rb); ly.rb = resnap(ly.rb, prepare(ly), ly.lines); toast(t('rb.fixed')); return commit(); });
+on('click', 'rbDrop', () => { const ly = followed(); if (!ly?.rb || !sure(t('rb.mine', {name: ly.name}))) return; delete ly.rb; editing = null; return commit(); });
+on('click', 'rbSave', () => { const ly = followed(); if (ly?.rb) download(`${slug(ly.name) || 'roadbook'}.roadbook.json`, rbFile(ly, APP_NAME), 'application/json'); });
+on('change', 'rbOpen', async el => {
+  const f = el.files[0]; if (!f) return;
+  const x = readRbFile(await f.text(), ly => prepare(ly)); el.value = '';
+  if (!x) return toast(t('rb.bad'));
+  const ly = newLayer(x.name || f.name, x);
+  S.layers.forEach(l => { delete l.follow; }); ly.follow = true; S.layers.push(ly);
+  toast(t('rb.opened', {name: ly.name, n: x.rb.rows.length}));
+  return commit();
+});

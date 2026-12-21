@@ -517,6 +517,70 @@ export default async () => {
     assert.equal(await odoKm(), 0, 'fuera de Navegar, las teclas no tocan el parcial');
   });
 
+  await ok('roadbook editable: hacer editable, cambiar, añadir, deshacer, guardar en archivo, abrirlo, recolocar y volver al automático', async () => {
+    const L = () => page.evaluate(async () => structuredClone((await import('./js/model.js')).S.layers));
+    const before = (await L()).length;
+    try {
+      // una pista que sigues, con un punto a mitad
+      await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.layers.forEach(l => { delete l.follow; });
+        S.layers.push({id: 'ly_rb', name: 'Pista rb', pts: [{lat: 40, lon: -3.9, name: 'Mitad'}], lines: [[[-4, 40], [-3.9, 40], [-3.8, 40]]], fine: true, follow: true}); await save(); }); // i18n: no
+      await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForSelector('table.roadbook');
+      const gpxBefore = (await L()).find(l => l.id === 'ly_rb').lines;
+      await page.click('[data-act=rbMake]'); await page.waitForSelector('.rb-edit .rb-ed');
+      assert.equal(await page.locator('.rb-edit .rb-ed').count(), 3, 'salida, Mitad y llegada');
+      const id = await page.getAttribute('.rb-edit .rb-ed:nth-child(2)', 'data-id');
+      await page.fill(`[data-ch=rbText][data-id="${id}"]`, 'Cruce: izquierda'); await page.press(`[data-ch=rbText][data-id="${id}"]`, 'Tab');
+      await page.waitForFunction(async i => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_rb').rb.rows.find(r => r.id === i)?.text === 'Cruce: izquierda', id);
+      await page.selectOption(`[data-ch=rbDanger][data-id="${id}"]`, '2');
+      await page.selectOption(`[data-ch=rbIcon][data-id="${id}"]`, '⬅');
+      await page.fill(`[data-ch=rbNote][data-id="${id}"]`, 'Barro tras la lluvia'); await page.press(`[data-ch=rbNote][data-id="${id}"]`, 'Tab');
+      await page.waitForFunction(async i => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_rb').rb.rows.find(r => r.id === i)?.note, id);
+      // km con coma decimal: se recoloca y se reordena
+      await page.fill(`[data-ch=rbKm][data-id="${id}"]`, '1,5'); await page.press(`[data-ch=rbKm][data-id="${id}"]`, 'Tab');
+      await page.waitForFunction(async i => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_rb').rb.rows.find(r => r.id === i)?.km === 1.5, id);
+      // añadir detrás y deshacer; rehacer y deshacer otra vez
+      await page.click(`[data-act=rbAdd][data-id="${id}"]`); await page.waitForFunction(() => document.querySelectorAll('.rb-edit .rb-ed').length === 4);
+      await page.click('[data-act=rbUndo]'); await page.waitForFunction(() => document.querySelectorAll('.rb-edit .rb-ed').length === 3);
+      await page.click('[data-act=rbRedo]'); await page.waitForFunction(() => document.querySelectorAll('.rb-edit .rb-ed').length === 4);
+      await page.click('[data-act=rbUndo]'); await page.waitForFunction(() => document.querySelectorAll('.rb-edit .rb-ed').length === 3);
+      // borrar pregunta (y al decir que no, no borra)
+      page.once('dialog', d => d.dismiss()); await page.click(`[data-act=rbDel][data-id="${id}"]`);
+      assert.equal(await page.locator('.rb-edit .rb-ed').count(), 3);
+      await page.click('[data-act=rbDone]'); await page.waitForSelector('table.roadbook');
+      const tb = await page.textContent('table.roadbook');
+      assert.match(tb, /!!\s*Cruce: izquierda/); assert.match(tb, /Barro tras la lluvia/); assert.match(tb, /⬅/);
+      assert.deepEqual((await L()).find(l => l.id === 'ly_rb').lines, gpxBefore, 'la pista no se toca');
+      // GPX con las viñetas como puntos
+      const [g] = await Promise.all([page.waitForEvent('download'), page.click('.actbar [data-act=layerGpx]')]);
+      const gpx = await (await import('node:fs/promises')).readFile(await g.path(), 'utf8');
+      assert.match(gpx, /<type>roadbook<\/type>/); assert.match(gpx, /⬅ Cruce: izquierda/); assert.match(gpx, /km 1\.50 · CAP 090° · !! · Barro/);
+      // archivo de roadbook: se guarda y se abre como pista nueva que sigues
+      const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=rbSave]')]);
+      const file = await (await import('node:fs/promises')).readFile(await dl.path());
+      assert.match(dl.suggestedFilename(), /\.roadbook\.json$/);
+      await page.setInputFiles('#rbIn', {name: 'r.roadbook.json', mimeType: 'application/json', buffer: file});
+      await page.waitForFunction(async n => (await import('./js/model.js')).S.layers.length === n, before + 2);
+      const opened = (await L()).at(-1);
+      assert.ok(opened.follow && opened.rb.rows.some(r => r.text === 'Cruce: izquierda' && r.danger === 2), 'la abierta se sigue, con sus viñetas');
+      await page.setInputFiles('#rbIn', {name: 'malo.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"otro"}')});
+      await page.waitForFunction(() => /no es un roadbook/.test(document.querySelector('#toast')?.textContent || ''));
+      assert.equal((await L()).length, before + 2, 'un archivo que no es roadbook no añade nada');
+      // darle la vuelta a la pista: aviso y recolocar
+      await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); const {flipLines} = await import('./js/gpx.js'); const {render} = await import('./js/events.js');
+        const ly = S.layers.at(-1); ly.lines = flipLines(ly.lines); await save(); render(); });
+      await page.waitForSelector('.rb-stale [data-act=rbFix]');
+      assert.equal(await page.$('[data-act=rbEdit]'), null, 'no se edita hasta recolocar');
+      await page.click('[data-act=rbFix]'); await page.waitForSelector('.rb-stale', {state: 'detached'});
+      // volver al automático (pregunta)
+      page.once('dialog', d => d.accept()); await page.click('[data-act=rbDrop]');
+      await page.waitForSelector('[data-act=rbMake]');
+      assert.equal((await L()).at(-1).rb, undefined);
+      await page.click('.mapmodes [data-act=mapPlan]'); await page.waitForSelector('#lmap');
+    } finally {
+      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); await save(); }, before);
+    }
+  });
+
   await ok('potencia del mapa: Ajustes elige Ligero (sin animaciones ni relieve) o Completo, y Automático dice el nivel de ahora', async () => {
     await go('ajustes');
     const sel = '[data-ch=power]'; // i18n: no

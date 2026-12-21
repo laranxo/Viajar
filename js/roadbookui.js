@@ -13,6 +13,7 @@ import {driveGroup} from './drive.js';
 import {savedLimits, limitsOf, issuesText} from './limitsui.js';
 import {kmBefore} from './trip.js';
 import {hasEngine} from './vehicles.js';
+import {rbRowsOf, rbStale, dangerMark, capText} from './rbedit.js';
 
 /** Gasolineras a menos de estos km del trazado de un tramo. */
 export const RB_FUEL_KM = 2;
@@ -33,10 +34,13 @@ export const rbStyle = () => STYLE[driveGroup(S.vehicle?.type)] || 'road';
 /** Subidas o bajadas que se apuntan como casillas, por grupo. */
 const RELIEF = {truck: ['down'], home: ['down'], bike: ['up']};
 
-/** Casillas: de la pista que sigues (T ya preparada, si la hay) o de las paradas de la ruta (legs), con subidas o bajadas según el vehículo. */
+/**
+ * Casillas: de la pista que sigues (T ya preparada, si la hay; sus viñetas si hiciste su roadbook, js/rbedit.js) o de
+ * las paradas de la ruta (legs), con subidas o bajadas según el vehículo.
+ */
 export function rbRows(legs, T = null) {
-  const ly = T ? null : followed();
-  if (T || ly) return trackRows(T || prepare(ly, fuelPoints()));
+  const ly = followed();
+  if (T || ly) { const P = T || prepare(ly, fuelPoints()); return ly?.rb ? rbRowsOf(ly.rb, P, rbStale(ly)) : trackRows(P); }
   const rows = routeRows(legs, l => pointsAlongLeg(l, fuelPoints(), RB_FUEL_KM)), kinds = RELIEF[driveGroup(S.vehicle?.type)];
   if (!rows.length) return rows;
   return mergeRows(rows, kinds ? reliefRows(legs, kinds) : [], limitRows(legs));
@@ -52,9 +56,12 @@ export const km = v => `${fmt(v, v < 10 ? 1 : 0)} km`; // i18n: no (unidad)
 /** Nombre de una casilla (las de subida o bajada: su largo y su %). */
 const rbName = r => r.kind === 'up' || r.kind === 'down'
   ? `${r.kind === 'up' ? t('drv.climb') : t('drv.descent')} ${fmt(r.len, 1)} km · ${fmt(r.grade * 100, 1)} %${r.name ? ` · ${r.name}` : ''}` // i18n: no (unidades)
-  : r.name || t('u.unnamed');
+  : r.name || (r.kind === 'rb' ? '' : t('u.unnamed'));
+/** Peligro (! a !!!) y nota de una viñeta de tu roadbook. */
+const rbDanger = r => r.danger ? html`<b class="rb-danger d${r.danger}">${dangerMark(r.danger)}</b> ` : '';
+const rbNote = r => r.note ? html` <small class="muted rb-note">${r.note}</small>` : '';
 /** CAP como en un roadbook: tres cifras y el signo de grado. */
-const cap = r => r.cap == null ? '' : `${String(r.cap).padStart(3, '0')}°`; // i18n: no (rumbo)
+const cap = r => capText(r.cap);
 /** Tiempo desde la salida hasta los km de la casilla a tu media (Vehículo). */
 const eta = r => { const v = +S.vehicle?.speed, m = v > 0 ? Math.round(r.km / v * 60) : null; return m == null ? '' : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; }; // i18n: no (hora)
 /** Columnas: km desde la salida y desde la casilla anterior. */
@@ -65,7 +72,7 @@ const COLS = {
 };
 /** Una casilla: las columnas de la forma, icono, nombre y el terreno que sigue. */
 const row = (r, cols, cls = '') => html`<tr class="${cls}">${cols.map(([, f]) => html`<td class="num">${f(r)}</td>`)}
-  <td class="ic">${r.icon}</td><td>${rbName(r)}${r.terrain && r.terrain !== 'convencional' ? html` <small class="muted">→ ${TERRAINS[r.terrain]}</small>` : ''}</td></tr>`;
+  <td class="ic">${r.icon}</td><td>${rbDanger(r)}${rbName(r)}${rbNote(r)}${r.terrain && r.terrain !== 'convencional' ? html` <small class="muted">→ ${TERRAINS[r.terrain]}</small>` : ''}</td></tr>`;
 /** La tabla entera, en la forma del vehículo; at: km donde estás (la siguiente casilla, marcada) o null. */
 export const rbTable = (rows, at = null, leg = null) => {
   const n = at == null ? -1 : nextRow(rows, at, leg), st = rbStyle(), cols = COLS[st];
@@ -81,8 +88,8 @@ export function rbItem(rows, at, leg = null) {
   const [a, ...rest] = ahead, st = rbStyle();
   // en rally, el CAP de la casilla; en bici, cuánto falta a tu media
   const extra = st === 'rally' && a.cap != null ? ` · ${t('rb.cap')} ${cap(a)}` : st === 'time' ? ` · ≈ ${eta({km: Math.max(0, a.km - at)})} h` : ''; // i18n: no (unidad)
-  return html`<div class="drive-rb"><div class="rb-next"><small>${t('rb.next')}</small><b>${a.icon} ${km(Math.max(0, a.km - at))}</b><span>${rbName(a)}${extra}</span></div>
-    ${rest.length ? html`<ol class="rb-more">${rest.map(r => html`<li><b>${r.icon} ${km(Math.max(0, r.km - at))}</b> ${rbName(r)}</li>`)}</ol>` : ''}
+  return html`<div class="drive-rb"><div class="rb-next"><small>${t('rb.next')}</small><b>${a.icon} ${km(Math.max(0, a.km - at))}</b><span>${rbDanger(a)}${rbName(a)}${extra}${rbNote(a)}</span></div>
+    ${rest.length ? html`<ol class="rb-more">${rest.map(r => html`<li><b>${r.icon} ${km(Math.max(0, r.km - at))}</b> ${rbDanger(r)}${rbName(r)}</li>`)}</ol>` : ''}
     <details class="rb-all"${open ? ' open' : ''}><summary data-act="rbAll">📋 ${t('rb.all', {n: rows.length})}</summary>${open ? rbTable(rows, at, leg) : ''}</details></div>`;
 }
 /** ¿Lista entera abierta en Navegar? (se recuerda mientras dura la sesión). */
