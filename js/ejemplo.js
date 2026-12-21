@@ -14,6 +14,7 @@ import {docTemplates} from './docs.js';
 import {newAlert} from './groupalerts.js';
 import {compute} from './calc.js';
 import {checklist} from './formalities.js';
+import {unfit} from './fitdays.js';
 
 /** Ruta base del ejemplo y tramo en el que va «hoy» (Merzouga → Uarzazat). */
 export const EXAMPLE_ROUTE = 'R_MA';
@@ -22,11 +23,16 @@ export const EXAMPLE_LEG = 4;
 export const EXAMPLE_DAYS = 8;
 /** Cambio inventado del dírham (MAD por euro): el del propio usuario («tu cambio»), sin conexión. */
 export const MAD_RATE = 10.8;
+/** Id del diario del ejemplo: si falta, el perfil de ejemplo está sin rellenar. */
+export const EXAMPLE_JOURNAL = 'ej_j1'; // i18n: no (id)
 /** Viajeros del Xeito y del Land Cruiser del convoy (nombres inventados, iguales en todos los idiomas). */
 export const PEOPLE = ['Marta', 'Pablo', 'Ana', 'Luis']; // i18n: no (nombres)
 
 const DAY = 864e5;
-const at = (now, k) => localDay(new Date(now - (EXAMPLE_DAYS - k) * DAY));
+/** Día a n días de hoy, contando días del calendario (no bloques de 24 h: con el cambio de hora saldría otro día). */
+const shift = (now, n) => { const d = new Date(now); d.setDate(d.getDate() + n); return localDay(d); };
+/** Fecha del día k del viaje (0 = salida). */
+const at = (now, k) => shift(now, k - EXAMPLE_DAYS);
 const id = (p, n) => `ej_${p}${n}`; // i18n: no (ids)
 
 /**
@@ -70,7 +76,8 @@ export function fillExample(now = Date.now()) {
   S.settings.nationality = 'ES';
   S.settings.homeCur = 'EUR';
   // otro escenario para comparar: el mismo viaje sin prisa
-  const slow = {...structuredClone(sc), id: id('scn', 2), name: t('ej.scn.slow'), days: {MA: 40}, fit: ''};
+  const slow = {...structuredClone(sc), id: id('scn', 2), name: t('ej.scn.slow'), days: {MA: 40}};
+  unfit(slow); // días puestos a mano: que no se recuadren con los de la ruta base al guardar
   S.scenarios.splice(S.scenarios.indexOf(sc) + 1, 0, slow);
   sc.notes = t('ej.scn.notes');
 
@@ -111,7 +118,7 @@ function vehicles(now) {
 
 /** Diario del viaje, unido al escenario, con los cuatro viajeros para repartir gastos. */
 function journal(sc) {
-  const J = {...newJournal(t('ej.journal'), sc.id), id: id('j', 1), people: [...PEOPLE], weights: {}};
+  const J = {...newJournal(t('ej.journal'), sc.id), id: EXAMPLE_JOURNAL, people: [...PEOPLE], weights: {}};
   S.journals = [J];
   S.journalId = J.id;
   return J;
@@ -133,7 +140,7 @@ function addEntry(J, [k, cat, amount, cur, where, note, x], i, now) {
 
 /** Papeles con fechas: el pasaporte de Pablo caduca antes de lo que pide un país (aviso), la ITV pronto. */
 function papers(now) {
-  const in_ = d => localDay(new Date(now + d * DAY));
+  const in_ = d => shift(now, d);
   const exp = [in_(5 * 365), in_(8 * 365), in_(300), '', '', in_(200), in_(25), in_(45), ''];
   S.docs = docTemplates().map(([name, who], i) => ({id: id('doc', i), name, who, expires: exp[i] || '', margin: i === 0 ? 6 : 0, number: '', notes: '', photo: false}));
   S.docs.push({id: id('doc', 9), name: t('ej.doc.passport2'), who: t('doc.who.person'), expires: in_(120), margin: 6, number: '', notes: t('ej.doc.passport2.note'), photo: false});

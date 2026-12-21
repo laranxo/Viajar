@@ -28,6 +28,8 @@ globalThis.location ??= {hash: '', origin: 'https://x', pathname: '/'};
 const NOW = Date.now(); // los avisos del grupo se validan con la hora real al abrir
 const NAMES = readdirSync(new URL('../js/views', import.meta.url)).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3));
 const VIEWS = Object.fromEntries(await Promise.all(NAMES.map(async n => [n, await import(`../js/views/${n}.js`)])));
+/** Fecha a n días del calendario de hoy (como js/ejemplo.js, sin bloques de 24 h). */
+const shift = n => { const d = new Date(NOW); d.setDate(d.getDate() + n); return localDay(d); };
 const BROKEN = /NaN|Infinity|undefined|\[object |null €/;
 
 /** Estado de alguien recién instalado (un escenario por ruta base) con el ejemplo dentro. */
@@ -47,7 +49,7 @@ test('los lugares del ejemplo siguen en la base y su ruta también', () => {
 test('el ejemplo es un viaje a Marruecos en marcha, con fechas desde hoy', () => {
   const S = example(), sc = M.scn();
   assert.equal(sc.base, EXAMPLE_ROUTE);
-  assert.equal(S.settings.start, localDay(new Date(NOW - EXAMPLE_DAYS * 864e5)));
+  assert.equal(S.settings.start, shift(-EXAMPLE_DAYS));
   assert.equal(S.trip[sc.id].i, EXAMPLE_LEG);
   const T = tripNumbers();
   assert.ok(T && T.i === EXAMPLE_LEG, 'En ruta va por Merzouga → Uarzazat');
@@ -134,4 +136,34 @@ test('abrir el ejemplo crea un perfil aparte; volver deja tus datos como estaban
   await handler('click', 'exOpen')(); // vuelve al mismo, sin crear otro
   assert.ok(P.inExample());
   assert.equal(P.profiles().list.length, 2);
+  M.S.expenses.push(entry({id: 'probado'}));
+  await handler('click', 'exLeave')();
+
+  // desde otro perfil: «Volver» lleva a ese; y otro día, el ejemplo se rehace con las fechas de hoy
+  await M.save();
+  const mine = P.activeProfile().id;
+  M.useState(await P.create('Otro', M.S)); await M.save();
+  P.exampleProfile().day = '2000-01-01';
+  await handler('click', 'exOpen')();
+  assert.ok(!M.S.expenses.some(e => e.id === 'probado'), 'rehecho');
+  assert.equal(M.S.settings.start, shift(-EXAMPLE_DAYS));
+  await handler('click', 'exLeave')();
+  assert.equal(P.profName(P.activeProfile()), 'Otro');
+  assert.notEqual(P.activeProfile().id, mine);
+});
+
+test('dos toques seguidos en «Ver un viaje de ejemplo» crean un solo perfil', async () => {
+  for (const k of ['state', 'state:antes', 'profiles']) await store.del(k);
+  await P.loadProfiles(); fresh(); await M.save();
+  const go = handler('click', 'exOpen');
+  await Promise.all([go(), go()]);
+  assert.equal(P.profiles().list.filter(p => p.example).length, 1);
+  assert.equal(P.profiles().list.length, 2);
+});
+
+test('el escenario «sin prisa» conserva sus días al guardar (no se recuadra con la ruta base)', async () => {
+  const S = example(), slow = S.scenarios.find(x => x.id === 'ej_scn2');
+  const {fitAll} = await import('../js/fitdays.js');
+  fitAll();
+  assert.deepEqual(slow.days, {MA: 40});
 });
