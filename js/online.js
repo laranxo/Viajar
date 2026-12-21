@@ -12,7 +12,7 @@ import {logNet} from './netlog.js';
 import {pendingSegments, trackPoints} from './track.js';
 import {mapsUrl, reliefUrl} from './basemap.js';
 import {routeProfile} from './vehicles.js';
-import {curviest} from './curves.js';
+import {curviest, curveSegs} from './curves.js';
 import {sampleLine, needsRelief, stepFor, TERRAIN, tileOf} from './relief.js';
 import {windUrl, dustUrl} from './meteo.js';
 import {ALERT_SRC, nwsUrl, ecccUrl, firesUrl} from './alerts.js';
@@ -128,7 +128,9 @@ export async function updateLegs(sc, onProgress, {retry = false, onWait, onStop}
   const day = today(), mode = profileMode(routeProfile(S.vehicle));
   // un trazado de coche no vale para la bici ni a pie, ni al revés: se vuelve a pedir entero
   const otherMode = r => !!r && engineMode(r.engine) !== mode;
-  const todo = sc.legs.filter(l => otherMode(cachedRoute(l)) || needsRelief(l, cachedRoute(l), day, retry));
+  // en moto, también los tramos con perfil de antes de guardar las curvas (Navegar las dice por delante)
+  const noCurves = r => S.vehicle?.type === 'moto' && !!r?.relief?.z && !r.relief.curves;
+  const todo = sc.legs.filter(l => otherMode(cachedRoute(l)) || needsRelief(l, cachedRoute(l), day, retry) || noCurves(cachedRoute(l)));
   let n = 0, k = 0;
   for (const l of todo) {
     const A = place(l.a), B = place(l.b); if (!A || !B) continue;
@@ -137,11 +139,15 @@ export async function updateLegs(sc, onProgress, {retry = false, onWait, onStop}
     const engine = old ? (old.engine?.startsWith('ORS') ? 'ors' : 'osrm') : sc.engine || 'osrm', avoid = (old ? old.avoid : sc.avoid) || '';
     try {
       const {full, ...route} = await routePair(A, B, engine, avoid, true);
+      // guardado en el otro sentido (b>a): lo que se mide de a a b se da la vuelta antes de guardarlo con él
+      const rev = !!old && !S.live.osrm[legKey(l)], line = rev ? [...full].reverse() : full;
       let relief;
-      try {
-        const step = stepFor(route.km), {points, km} = sampleLine(full, step);
+      if (old && !needsRelief(l, old, day, retry)) relief = old.relief; // solo faltaban las curvas: el perfil se queda
+      else try {
+        const step = stepFor(route.km), {points, km} = sampleLine(line, step);
         relief = {...await elevations(points, onWait), step, km, date: day};
       } catch (e) { relief = {failed: day, why: e.message}; }
+      relief = {...relief, curves: curveSegs(line)}; // curvas km a km: Navegar en moto
       // un tramo que ya tenía km conserva su trazado y sus km (y los sitios útiles ya descargados para él): solo gana el perfil
       if (old) old.relief = relief; else S.live.osrm[legKey(l)] = {...route, date: day, relief, ...avoid && {avoid}};
       if (!old) n++;

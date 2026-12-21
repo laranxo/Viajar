@@ -13,7 +13,8 @@ export const OFF_M = 100, NEAR_KM = 1;
  */
 export const FOLLOW_BY = {
   truck: {off: 100, near: 2, lead: 90}, home: {off: 100, near: 1.5, lead: 75}, car: {off: OFF_M, near: NEAR_KM, lead: 60},
-  awd: {off: 150, near: 1, lead: 60}, moto: {off: 100, near: 0.8, lead: 60}, bike: {off: 80, near: 0.3, lead: 45}
+  awd: {off: 150, near: 1, lead: 60}, moto: {off: 100, near: 0.8, lead: 60}, bike: {off: 80, near: 0.3, lead: 45},
+  foot: {off: 50, near: 0.1, lead: 60} // a pie, como AllTrails: fuera de senda a 50 m
 };
 /** Valores de un grupo (los del coche si no se conoce). */
 export const followBy = g => FOLLOW_BY[g] || FOLLOW_BY.car;

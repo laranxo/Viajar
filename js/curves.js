@@ -1,7 +1,7 @@
 // Curvas de una carretera, para la «ruta con curvas» de la moto: metros en curva ponderados por lo cerrada que es, con el
 // método de Adam Franco (roadcurvature.com): radio de cada tres puntos seguidos; recta (175 m o más) 0, curva amplia ×1,
 // de menos de 100 m ×1,3, de menos de 60 m ×1,6 y cerrada (menos de 30 m) ×2. Sin DOM ni red: se prueba con node --test.
-import {KM_LAT, kmLon} from './util.js';
+import {KM_LAT, kmLon, haversine} from './util.js';
 
 /** Niveles de curva [radio máximo en m, peso], de la más cerrada a la más amplia (valores por defecto del método). */
 export const CURVE_LEVELS = [[30, 2], [60, 1.6], [100, 1.3], [175, 1]];
@@ -42,4 +42,31 @@ export function curviest(lines) {
   let best = {i: -1, perKm: -1};
   lines.forEach((l, i) => { const perKm = curviness(l).perKm; if (perKm > best.perKm) best = {i, perKm}; });
   return best;
+}
+
+/** Tramo de 1 km a partir del cual se dice «curvas» en Navegar: metros de curva ponderada por km (ver curviness). */
+export const CURVY_M_KM = 250;
+/**
+ * Metros de curva por km, de km en km de una línea completa [[lon, lat]] (no la simplificada: la simplificación se
+ * come las curvas): {km: largo de la línea, v: [m/km de cada km]}; el último trozo es lo que sobra. Los bordes de cada
+ * km se interpolan, así un tramo recto largo dibujado con dos puntos no hace un trozo de muchos km. Se guarda con el
+ * trazado del tramo y Navegar lo lee por delante (relief.js curvesAhead).
+ */
+export function curveSegs(line = [], segKm = 1) {
+  const v = [];
+  if (line.length < 2) return {km: 0, v};
+  let part = [line[0]], into = 0, km = 0;
+  for (let i = 1; i < line.length; i++) {
+    let a = line[i - 1];
+    const b = line[i];
+    let d = haversine({lat: a[1], lon: a[0]}, {lat: b[1], lon: b[0]});
+    while (into + d >= segKm) { // el borde del km cae en esta arista: se corta ahí
+      const f = (segKm - into) / d, cut = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+      part.push(cut); v.push(Math.round(curviness(part).perKm));
+      km += segKm; d -= segKm - into; a = cut; part = [cut]; into = 0;
+    }
+    part.push(b); into += d;
+  }
+  if (into > 0.01) { v.push(Math.round(curviness(part).perKm)); km += into; }
+  return {km: Math.round(km * 1000) / 1000, v};
 }
