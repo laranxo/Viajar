@@ -99,6 +99,23 @@ export default async () => {
     assert.equal(await page.locator('#helpPanel').count(), 0);
   });
 
+  await ok('salidas: al importar una pista con horas pregunta si es una salida, un toque la guarda en el día y el Diario la enseña', async () => {
+    await go('mapa');
+    const pt = (lat, min) => `<trkpt lat="${lat}" lon="-8"><time>2026-11-05T${String(10 + Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}:00Z</time></trkpt>`;
+    const gpx = `<?xml version="1.0"?><gpx version="1.1"><trk><name>Kayak</name><trkseg>${pt(31, 0)}${pt(31.01, 20)}${pt(31.02, 40)}</trkseg></trk></gpx>`; // i18n: no
+    await page.setInputFiles('#gpxIn', {name: 'kayak.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(gpx)});
+    await page.waitForSelector('.out-ask');
+    assert.match(await page.textContent('.out-ask'), /¿Es una salida del 5 nov 2026\?[\s\S]*2,2 km · 0 h 40 min/);
+    assert.match(await page.textContent('.out-ask .pri'), /A pie/, 'a 3,3 km/h sugiere a pie');
+    await page.click('.out-ask [data-mode=kayak]');
+    await page.waitForFunction(() => !document.querySelector('.out-ask'));
+    assert.match(await page.textContent('.tracks .trk:last-child'), /Salida del 5 nov 2026/);
+    assert.equal(await page.$eval('.tracks .trk:last-child [data-ch=outingMode]', e => e.value), 'kayak');
+    await go('diario');
+    assert.match(await page.textContent('main'), /🛶 kayak\.gpx · 2,2 km · 0 h 40 min/);
+    await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.layers = m.S.layers.filter(l => l.name !== 'kayak.gpx'); m.S.days = m.S.days.filter(d => d.date !== '2026-11-05'); await m.save(); });
+  });
+
   await ok('llevarme todo: un ZIP con la copia, las rutas, los diarios y un LEEME, sin la clave de ORS', async () => {
     await go('ajustes');
     await page.fill('[data-ch=orsKey]', 'clave-secreta'); await page.dispatchEvent('[data-ch=orsKey]', 'change'); await page.waitForTimeout(200);

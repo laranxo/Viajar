@@ -21,6 +21,8 @@ import {kpi, options, countryOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, fmt, fdate, megas, sum, today, toast, here, days, shareText, localDay} from '../util.js';
 import {eur, paid} from '../money.js';
+import {outingAsk} from '../outingsui.js';
+
 
 /** Fecha que se está apuntando (hoy salvo que la cambies) y ubicación del día. */
 let date = null, spot = null;
@@ -36,6 +38,7 @@ export function view() {
   const isToday = d0 === today();
   return html`<h1>${isToday ? t('nav.tab.hoy') : t('hoy.day')} <span class="small muted">· ${jName(J)}</span></h1>
   ${backupReminder()}
+  ${outingAsk()}
   <div class="kpis hoy-top">
     <div><label for="h_date">${t('hoy.date')}</label><input type="date" id="h_date" value="${d0}" data-ch="hoyDate" required></div>
     ${kpi(eur(sum(ex.map(e => e.eur))), t('hoy.spent', {n: ex.length}))}

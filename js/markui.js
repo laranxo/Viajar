@@ -12,6 +12,7 @@ import {compress, putPhoto} from './photos.js';
 import {dropPhotos} from './profiles.js';
 import {layerId} from './migrate.js';
 import {act} from './stats.js';
+import {askOuting} from './outingsui.js';
 
 /** Lectura del GPS que vale para marcar (reciente, drive.js). */
 const recent = () => fresh() ? fix : null;
@@ -132,7 +133,7 @@ on('click', 'recToggle', () => {
   if (ly) { // parar: la pista se queda en Mapas y pistas; si no llegó a tener línea ni puntos, se quita
     delete ly.recOn; delete ly.last; ly.lines = ly.lines.filter(l => l.length > 1);
     if (!ly.lines.length && !ly.pts.length) S.layers.splice(S.layers.indexOf(ly), 1);
-    else toast(t('rec.saved', {name: ly.name, km: fmt(linesKm(ly.lines), 1)}));
+    else { toast(t('rec.saved', {name: ly.name, km: fmt(linesKm(ly.lines), 1)})); askOuting(ly); }
     changed();
     return commit();
   }
