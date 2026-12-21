@@ -13,6 +13,8 @@ import {dropPhotos} from './profiles.js';
 import {layerId} from './migrate.js';
 import {act} from './stats.js';
 import {askOuting} from './outingsui.js';
+import {prepare} from './follow.js';
+import {RB_REC, DANGER_MAX, recRows, rbFrom, dangerMark} from './rbedit.js';
 
 /** Lectura del GPS que vale para marcar (reciente, drive.js). */
 const recent = () => fresh() ? fix : null;
@@ -58,13 +60,18 @@ export function markItem() {
     <button data-act="markHere">📍 ${t('mark.here')}</button>
     <button data-act="recToggle" class="${ly ? 'rec-on' : ''}" aria-pressed="${!!ly}">${ly ? html`<span id="drv-rec">${recLabel(ly)}</span>` : `⏺ ${t('rec.start')}`}</button></div>
     ${L ? html`<div class="mark-edit" aria-label="${t('mark.edit')}"><small>${t('mark.last', {name: L.p.name})}</small>
-      <div class="btns">${MARK_ICONS.map(i => html`<button class="sm${L.p.icon === i ? ' on' : ''}" data-act="markIcon" data-i="${i}" aria-pressed="${L.p.icon === i}">${i}</button>`)}</div>
+      <div class="btns">${MARK_ICONS.map(i => iconBtn(L, i))}</div>${ly === L.ly ? rbMarks(L) : ''}
       <div class="btns"><label class="btn sm" for="mk_photo">📷 ${L.p.photo ? t('mark.photo.again') : t('mark.photo')}</label>
         <input type="file" id="mk_photo" accept="image/*" capture="environment" data-ch="markPhoto" hidden>
         ${canVoice() ? html`<button class="sm${voice ? ' rec-on' : ''}" data-act="markVoice">${voiceLabel(L.p)}</button>` : ''}
         <button class="sm" data-act="markDone">✓ ${t('mark.done')}</button></div></div>` : ''}</div>`;
 }
 
+const iconBtn = (L, i) => html`<button class="sm${L.p.icon === i ? ' on' : ''}" data-act="markIcon" data-i="${i}" aria-pressed="${L.p.icon === i}">${i}</button>`;
+/** Grabando: el punto como viñeta del roadbook (giro, peligro, vado…) y su peligro (! a !!!); al parar, roadbook hecho. */
+const rbMarks = L => html`<div class="btns rb-mark" aria-label="${t('mark.rb')}"><small>📋 ${t('mark.rb')}</small>${RB_REC.map(i => iconBtn(L, i))}
+  ${Array.from({length: DANGER_MAX}, (_, k) => html`<button class="sm${L.p.danger === k + 1 ? ' on' : ''}" data-act="markDanger" data-n="${k + 1}"
+    aria-pressed="${L.p.danger === k + 1}" aria-label="${t('rb.danger')} ${k + 1}">${dangerMark(k + 1)}</button>`)}</div>`;
 const voiceLabel = p => voice ? `⏹ ${t('mark.voice.stop')}` : `🎤 ${p.audio ? t('mark.voice.again') : t('mark.voice')}`;
 
 /** Marca un punto donde estás: en la grabación si hay una; si no, en «Puntos marcados». */
@@ -80,8 +87,13 @@ on('click', 'markHere', async () => {
   return commit();
 });
 on('click', 'markIcon', el => {
-  const L = lastPt(); if (!L || !MARK_ICONS.includes(el.dataset.i)) return;
+  const L = lastPt(); if (!L || !(MARK_ICONS.includes(el.dataset.i) || L.ly.recOn && RB_REC.includes(el.dataset.i))) return;
   L.p.name = `${el.dataset.i} ${fdate(L.p.at, 'time')}`; L.p.icon = el.dataset.i; changed();
+  return commit();
+});
+on('click', 'markDanger', el => { // otra vez el mismo: sin peligro
+  const L = lastPt(), n = +el.dataset.n; if (!L?.ly.recOn || !(n >= 1 && n <= DANGER_MAX)) return;
+  if (L.p.danger === n) delete L.p.danger; else L.p.danger = n;
   return commit();
 });
 on('click', 'markDone', () => { stopVoice(); last = null; render(); });
@@ -133,7 +145,14 @@ on('click', 'recToggle', () => {
   if (ly) { // parar: la pista se queda en Mapas y pistas; si no llegó a tener línea ni puntos, se quita
     delete ly.recOn; delete ly.last; ly.lines = ly.lines.filter(l => l.length > 1);
     if (!ly.lines.length && !ly.pts.length) S.layers.splice(S.layers.indexOf(ly), 1);
-    else { toast(t('rec.saved', {name: ly.name, km: fmt(linesKm(ly.lines), 1)})); askOuting(ly); }
+    else {
+      // con viñetas marcadas al grabar, su roadbook queda hecho (Mapa › 📋 Roadbook, al seguir la pista)
+      const T = ly.lines.length ? prepare(ly) : null, rows = recRows(ly, T);
+      if (rows) ly.rb = rbFrom(ly, T, rows);
+      const v = {name: ly.name, km: fmt(linesKm(ly.lines), 1), n: rows?.length};
+      toast(rows ? t('rec.savedRb', v) : t('rec.saved', v));
+      askOuting(ly);
+    }
     changed();
     return commit();
   }

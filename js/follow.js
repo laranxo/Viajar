@@ -52,6 +52,8 @@ export function simplify(l, tol = 0.015, max = 5000) {
   return out.map(p => [+p[0].toFixed(5), +p[1].toFixed(5)]);
 }
 
+/** Un punto de la pista cuenta (siguiente punto, avisos, casillas del roadbook) si está a menos de esto (km) de ella. */
+export const PT_KM = 2;
 /**
  * Prepara una pista para seguirla: sus líneas una tras otra (el salto entre dos líneas no cuenta: ni km ni tramo),
  * los km acumulados, el rumbo de cada tramo y sus puntos con dónde caen.
@@ -67,7 +69,7 @@ export function prepare(ly, fuel = []) {
   const b = line.reduce((b, p) => [Math.min(b[0], p.lat), Math.max(b[1], p.lat), Math.min(b[2], p.lon), Math.max(b[3], p.lon)], [90, -90, 180, -180]), m = 0.02;
   const box = p => p.lat > b[0] - m && p.lat < b[1] + m && p.lon > b[2] - m && p.lon < b[3] + m;
   const named = (ly.pts || []).map(p => ({...p, kind: 'pt'})), gas = fuel.filter(box).map(p => ({...p, kind: 'fuel'}));
-  T.pts = named.concat(gas).map(p => ({p, ...snap(T, p)})).filter(x => x.p.kind === 'pt' ? x.off < 2 : x.off <= FUEL_KM)
+  T.pts = named.concat(gas).map(p => ({p, ...snap(T, p)})).filter(x => x.p.kind === 'pt' ? x.off < PT_KM : x.off <= FUEL_KM)
     .map(({p, along}) => ({name: p.name, kind: p.kind, lat: p.lat, lon: p.lon, along})).sort((a, b) => a.along - b.along);
   return T;
 }

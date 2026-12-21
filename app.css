@@ -289,7 +289,7 @@ details.grp{margin:0;border-bottom:1px solid var(--line)}details.grp>summary{pad
 /* Hoy: importe grande, partidas en botones de un toque y lista del día */
 .qamt{align-items:end}.qamt>div:first-child{flex:2 1 9em}.qamt select{min-height:52px}.qamt #q_amt{width:100%;font-size:1.5rem;min-height:52px}
 .chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.2em,1fr));gap:6px;margin:6px 0}
-.chips .chip{min-height:48px;padding:6px 8px;line-height:1.15}
+.chips .chip{min-height:48px;padding:6px 8px;line-height:1.15;min-width:0;overflow-wrap:anywhere;hyphens:auto} /* palabras largas (alemán) parten en vez de ensanchar la pantalla */
 .chips .chip.inc{border-color:var(--acc)}
 .chips.sm{grid-template-columns:repeat(auto-fill,minmax(6.6em,1fr))}.chips.sm .chip{min-height:36px;font-size:0.8125rem;padding:4px 6px}
 .chips .chip[aria-pressed=true],.chips .chip[aria-expanded=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
@@ -460,6 +460,8 @@ img.ph-none{display:none}
 .stoplist .leg .row input{width:90px}
 details.smenu{position:relative}details.smenu>summary{list-style:none}details.smenu>summary::-webkit-details-marker{display:none}
 details.smenu .menu{position:absolute;inset-inline-end:0;top:100%;width:max-content;z-index:20;display:grid;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px #0003;white-space:nowrap}
+details.cats-more>summary{list-style:none;display:inline-flex}details.cats-more>summary::-webkit-details-marker{display:none}
+details.smenu .menu>*{justify-content:flex-start;text-align:start}details.smenu .menu .danger{color:var(--bad)}details.smenu>summary.btn{cursor:pointer} /* «⋯ Más»: frases a la izquierda; borrar, en rojo y la última */
 .addstop .row{margin-top:6px;align-items:center}.routebar{align-items:flex-end}.routebar .btns>button{flex:0 0 auto;min-width:36px}
 .stoplist .leg label{display:grid;gap:2px;font-size:0.75rem;color:var(--mut)}.stoplist .leg .row{gap:8px;align-items:flex-start}
 /* Mapa: paradas que se arrastran, «+» de cada tramo, mover con el centro y pantalla completa con la hoja de paradas */
@@ -503,6 +505,7 @@ details.smenu .menu{position:absolute;inset-inline-end:0;top:100%;width:max-cont
 /* más mapa (Manu 2026-12-20): la barra, una línea con aviso corto y botones de icono; con mapa, encima del mapa */
 .drive-top.mini{flex-wrap:nowrap;gap:6px}
 .navmap .drive-top{position:absolute;z-index:900;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;pointer-events:none}
+.navmap .drive-top:has(details[open]){z-index:950} /* su menú «⋯», por encima de la siguiente parada */
 .navmap .drive-top>*{pointer-events:auto}
 .drive-top.mini .chip{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px;padding:4px 6px 4px 12px;border-radius:999px;
   font-size:0.8125rem;background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--ink);box-shadow:0 2px 6px #0003}
@@ -677,6 +680,9 @@ table.roadbook tr.done{opacity:.45}table.roadbook tr.next{background:var(--soft)
 .rbp-what{display:flex;flex-direction:column;gap:1mm}.rbp-danger{color:#b00020}.rbp-note{font-style:italic}
 .rbp-ph{max-width:100%;max-height:60mm;object-fit:contain;margin-top:1mm}.rbp-foot{font-size:9pt;margin-top:3mm}
 .rbp-roll{font-size:14pt}.rbp-roll .rbp-box{grid-template-columns:24mm auto 1fr}.rbp-roll .rbp-km b{font-size:18pt}
+/* Editor de roadbooks, fase 7: viñetas al grabar y su foto y voz en Navegar */
+.rb-mark small{width:100%}.drive-rb .rb-media{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.drive-rb .rb-media img{max-width:100%;max-height:28vh;object-fit:contain;border-radius:8px;align-self:flex-start}.drive-rb .rb-media audio{width:100%}
 /* Editor de roadbooks, fase 1: tus viñetas (peligro, nota y el editor de cada una) */
 .rb-danger{color:var(--bad);letter-spacing:-1px}.rb-note{display:block}
 .rb-edit{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}

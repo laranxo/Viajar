@@ -13,8 +13,9 @@ import {quickIndex, savedMaps, routeMapsTodo} from './basemap.js';
 import {on, commit, render} from './events.js';
 import {goTo} from './nav.js';
 import {fmt, fdate, hoursAgo, here, hm, mapLink, shareText, toast, toNum} from './util.js';
+import {getPhoto, isImage} from './photos.js';
 import {imperial, toImperial, localizeHtml} from './units.js';
-import {link, NUM_INPUT} from './components.js';
+import {link, NUM_INPUT, moreMenu} from './components.js';
 import {reliefAhead, curvesAhead} from './relief.js';
 import {walkHours} from './paths.js';
 import {sitesAhead} from './sites.js';
@@ -192,7 +193,7 @@ const ITEMS = {
   track: () => trackItem(),
   trip: () => tripItem(),
   mark: () => markItem(),
-  roadbook: C => html`<div id="drv-rb">${C ? rbBody(C.R.legs, C.T.km, C.i) : rbBody(null, 0, null)}</div>`, // sin C: sin ruta (por la pista)
+  roadbook: C => (setTimeout(rbMedia), html`<div id="drv-rb">${C ? rbBody(C.R.legs, C.T.km, C.i) : rbBody(null, 0, null)}</div>`), // sin C: sin ruta (por la pista); fotos y voz, ya pintado
   compass: C => html`<div id="drv-cmp">${compassBody(C?.L.B ?? null)}</div>`
 };
 
@@ -269,8 +270,32 @@ function rbHand(d) {
 function rbPaint(F) {
   const r = document.getElementById('drv-rb'); if (!r) return false;
   const h = localizeHtml(String(rbBody(null, 0, null, F)), S.settings);
-  if (r.xoHtml !== h) { r.innerHTML = h; r.xoHtml = h; }
+  if (r.xoHtml !== h) { patch(r, h); r.xoHtml = h; rbMedia(r); }
   return true;
+}
+/**
+ * Cambia en el roadbook solo las partes que cambian (la distancia, con cada lectura): ◀ ▶, la foto y la nota de voz
+ * que suena se quedan como están.
+ */
+function patch(el, h) {
+  const tpl = document.createElement('template'); tpl.innerHTML = h;
+  const now = tpl.content.firstElementChild, old = el.firstElementChild;
+  const mark = c => { c.xoSrc = c.outerHTML; return c; }; // lo pintado, antes de poner su foto (src) o pulsar
+  if (!now || !old || now.className !== old.className || now.children.length !== old.children.length) {
+    [...now?.children || []].forEach(mark); return el.replaceChildren(tpl.content);
+  }
+  [...now.children].forEach((c, i) => { const o = old.children[i]; if ((o.xoSrc ?? o.outerHTML) !== c.outerHTML) o.replaceWith(mark(c)); });
+}
+/** Fotos y notas de voz del roadbook en Navegar, leídas una vez por sesión (de este móvil). */
+const media = new Map();
+async function rbMedia(root = document.getElementById('drv-rb')) {
+  for (const c of root?.firstElementChild?.children || []) c.xoSrc ??= c.outerHTML; // lo pintado por render(), antes de su foto
+  for (const el of root?.querySelectorAll('img[data-ph]:not([src]),audio[data-au]:not([src])') || []) { // i18n: no (selector)
+    const id = el.dataset.ph || el.dataset.au;
+    if (!media.has(id)) media.set(id, getPhoto(id).then(b => b && (el.tagName === 'IMG' ? isImage(b) : /^audio\//.test(b.type)) ? URL.createObjectURL(b) : null).catch(() => null));
+    const u = await media.get(id);
+    if (u) el.src = u; else el.classList.add('ph-none');
+  }
 }
 on('click', 'rbHand', el => { rbHand(+el.dataset.d); });
 
@@ -405,16 +430,16 @@ export const driveMap = () => S.settings.driveMap !== false;
 
 /**
  * Barra de arriba del modo conducción, con o sin mapa: una línea corta con ? (si la pantalla se queda encendida y que
- * con ella apagada el GPS se para; el texto entero, en la ayuda) y botones solo con icono: 🗺️, ⚙ y ✕
- * (Manu 2026-12-20: más mapa y menos huecos).
+ * con ella apagada el GPS se para; el texto entero, en la ayuda), ✕ para salir y el resto en «⋯» con su frase:
+ * con o sin mapa, voz y los datos de la pantalla (Manu 2026-12-20: más mapa y menos huecos; 2026-12-21: botones claros).
  */
 export function driveTop() {
   const map = driveMap() ? t('drv.map.off') : t('drv.map.on');
   return html`<div class="drive-top mini"><span class="chip${awake() ? '' : ' warn'}">
     <span>⚠️ ${awake() ? t('drv.chip') : t('drv.chip.sleep')}</span>${hq('enruta.conduccion', true)}</span>
-    <span class="btns"><button data-act="driveMap" aria-pressed="${driveMap()}" aria-label="${map}" title="${map}">🗺️</button>
-    ${canSpeak() ? html`<button data-act="driveVoice" aria-pressed="${voiceOn()}" aria-label="${t('vc.toggle')}" title="${t('vc.toggle')}">${voiceOn() ? '🔊' : '🔇'}</button>` : ''}
-    <button data-act="driveSet" aria-label="${t('drv.set.title')}" title="${t('drv.set.title')}">⚙</button>
+    <span class="btns">${moreMenu([html`<button class="sm" data-act="driveMap" aria-pressed="${driveMap()}">🗺️ ${map}</button>`,
+      canSpeak() ? html`<button class="sm" data-act="driveVoice" aria-pressed="${voiceOn()}">${voiceOn() ? html`🔇 ${t('vc.mute')}` : html`🔊 ${t('vc.unmute')}`}</button>` : '',
+      html`<button class="sm" data-act="driveSet">⚙ ${t('drv.set.title')}</button>`])}
     <button class="pri" data-act="driveOff" aria-label="${t('er.drive.exit')}" title="${t('er.drive.exit')}">✕</button></span></div>`;
 }
 

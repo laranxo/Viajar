@@ -1,6 +1,6 @@
 // Pruebas de pantalla: En ruta, modo conducción, Mapa y Navegar (seguir GPX, parcial, puntos, roadbook, potencia) y modo guantes.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {HF0, URL0, assert, browser, go, jpeg, ok, page, readFile} from './comun.mjs';
+import {HF0, URL0, assert, browser, go, jpeg, ok, page, pick, readFile} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -73,13 +73,13 @@ export default async () => {
     assert.ok(await page.isVisible('.mapmodes'), 'vuelve al Mapa en Planificar'); // i18n: no
     // «Sin mapa»: solo los datos, a toda la pantalla; se recuerda
     await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.drive');
-    await page.click('[data-act=driveMap]'); await page.waitForFunction(() => !document.querySelector('.navi') && document.querySelector('.drive'));
+    await pick('[data-act=driveMap]'); await page.waitForFunction(() => !document.querySelector('.navi') && document.querySelector('.drive'));
     const big = await page.evaluate(() => { const r = document.querySelector('.drive').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; });
     assert.ok(big, 'sin mapa, ocupa toda la pantalla');
     // sin mapa, la misma barra corta de arriba y 2 fichas por fila
     assert.ok(await page.$('.drive > .drive-top .chip .hq') && await page.$('.drive > .drive-top [data-act=driveOff][aria-label]'), 'barra corta sin mapa');
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.drive')).gridTemplateColumns.split(' ').length), 2, 'sin mapa, 2 columnas'); // i18n: no
-    await page.click('[data-act=driveMap]'); await page.waitForSelector('.navi #lmap');
+    await pick('[data-act=driveMap]'); await page.waitForSelector('.navi #lmap');
     await page.click('[data-act=driveOff]'); await page.waitForSelector('.drive', {state: 'detached'});
     // Esc y cambiar de pantalla también lo cierran
     await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
@@ -230,7 +230,7 @@ export default async () => {
     await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
     await page.waitForFunction(() => /72/.test(document.getElementById('drv-spd')?.textContent || ''));
     assert.match(await page.textContent('#drv-gps'), /650/);
-    await page.click('.drive-top [data-act=driveSet]');
+    await pick('.drive-top [data-act=driveSet]');
     await page.waitForSelector('#conduccion');
     assert.equal(await page.evaluate(() => document.documentElement.classList.contains('drive-on')), false, 'al ir a Ajustes sale del modo');
     assert.equal(await page.evaluate(() => globalThis.__gps), -1, 'y deja de escuchar el GPS'); // i18n: no
@@ -444,11 +444,11 @@ export default async () => {
     assert.equal((await alerts()).length, 0, 'atrás no lo añade otra vez');
     await page.evaluate(m => { location.hash = m.slice(m.indexOf('#avisos=')); }, msg); await page.waitForFunction(() => location.hash === '#mapa');
     // otra vez el mismo: no se repite
-    S = 6; await page.click('[data-act=gaPaste]'); await page.fill('#ga_in', 'Mira esto:\n' + msg); await page.click('#helpPanel [data-gin]');
+    S = 6; await pick('[data-act=gaPaste]'); await page.fill('#ga_in', 'Mira esto:\n' + msg); await page.click('#helpPanel [data-gin]');
     assert.match(await page.textContent('#toast'), /Ya tenías esos avisos/);
     assert.equal((await alerts()).length, 1);
     // pegado algo que no es: lo dice y no cierra
-    await page.click('[data-act=gaPaste]'); await page.fill('#ga_in', 'hola'); await page.click('#helpPanel [data-gin]');
+    await pick('[data-act=gaPaste]'); await page.fill('#ga_in', 'hola'); await page.click('#helpPanel [data-gin]');
     assert.match(await page.textContent('#toast'), /No hay avisos en ese texto/);
     await page.click('#helpPanel [data-help=close]');
     // en el mapa: su icono y su ficha, con «Ya no está»
@@ -465,12 +465,12 @@ export default async () => {
     assert.equal(await page.evaluate(() => globalThis.__said.filter(x => x.startsWith('Aviso del grupo')).length), 1, 'una vez');
     assert.ok(n >= 1);
     // 🔊 arriba lo apaga; en Ajustes, la casilla
-    S = 10; await page.click('[data-act=driveVoice]'); await page.waitForFunction(async () => !(await import('./js/model.js')).S.settings.voice);
+    S = 10; await pick('[data-act=driveVoice]'); await page.waitForFunction(async () => !(await import('./js/model.js')).S.settings.voice);
     await page.click('[data-act=driveOff]');
     S = 11; await goStub('ajustes'); await page.check('[data-ch=voiceSet]');
     await page.waitForFunction(() => globalThis.__said.includes('Avisos por voz activados.'));
     // quitar desde la lista
-    S = 12; await goStub('mapa'); await page.click('.ga-list [data-act=gaDel]');
+    S = 12; await goStub('mapa'); await pick('.ga-list [data-act=gaDel]');
     await page.waitForFunction(async () => !(await import('./js/model.js')).S.groupAlerts.length);
     await reset();
   } catch (e) { // lo que se ve al fallar: el último aviso y si hay ventana abierta
@@ -684,6 +684,53 @@ export default async () => {
     } finally {
       await page.evaluate(async n => { (await import('./js/apoyo.js')).setProOn(false); const {S, save} = await import('./js/model.js'); S.layers.splice(n); await save();
         (await import('./js/photos.js')).delPhoto('pto_prn'); delete window.print; }, before);
+    }
+  });
+
+  await ok('viñetas al grabar: marcar un giro con peligro hace el roadbook al parar; al seguirlo, su foto antes de llegar', async () => {
+    const before = (await page.evaluate(async () => (await import('./js/model.js')).S.layers.length));
+    try {
+      await go('enruta');
+      // GPS de pega que avanza 25 m al norte por lectura
+      await page.evaluate(() => { globalThis.__rr = 0; Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+        watchPosition: ok => { const t0 = Date.now(); clearInterval(globalThis.__rrT); globalThis.__rrT = setInterval(() => { const k = globalThis.__rr++;
+          ok({timestamp: t0 + k * 2000, coords: {latitude: 40.4 + k * 25 / 111195, longitude: -3.7, speed: 12.5, heading: 0, altitude: 650, accuracy: 5}}); }, 200); return 9; },
+        clearWatch: () => clearInterval(globalThis.__rrT), getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+      const recKm = () => page.evaluate(() => parseFloat((document.getElementById('drv-rec')?.textContent || '').split('·')[1]?.replace(',', '.') || '0'));
+      await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive [data-act=recToggle]');
+      await page.waitForFunction(() => globalThis.__rr > 1);
+      await page.click('[data-act=recToggle]'); await page.waitForSelector('#drv-rec');
+      await page.waitForFunction(() => parseFloat((document.getElementById('drv-rec')?.textContent || '').split('·')[1]?.replace(',', '.') || '0') >= 0.3);
+      await page.click('[data-act=markHere]'); await page.waitForSelector('.mark-edit .rb-mark'); await page.waitForTimeout(300);
+      await page.click('.rb-mark [data-act=markIcon][data-i="⬅"]'); await page.waitForSelector('.rb-mark [data-i="⬅"][aria-pressed=true]');
+      await page.click('.rb-mark [data-act=markDanger][data-n="2"]'); await page.waitForSelector('.rb-mark [data-n="2"][aria-pressed=true]');
+      const k0 = await recKm(); await page.waitForFunction(k => parseFloat((document.getElementById('drv-rec')?.textContent || '').split('·')[1]?.replace(',', '.') || '0') >= k + 0.3, k0);
+      await page.waitForTimeout(300); await page.click('[data-act=recToggle]'); await page.waitForSelector('#drv-rec', {state: 'detached'});
+      assert.match(await page.textContent('#toast'), /con su roadbook de 3 viñetas/);
+      await page.click('[data-act=driveOff]'); await page.evaluate(() => clearInterval(globalThis.__rrT));
+      const R = await page.evaluate(async () => structuredClone((await import('./js/model.js')).S.layers.at(-1)));
+      assert.deepEqual(R.rb.rows.map(r => [r.icon, r.danger]), [['🏁', 0], ['⬅', 2], ['🏁', 0]]);
+      // seguirla: con el GPS antes del giro, Navegar enseña la foto del punto marcado (la de la viñeta que viene)
+      await page.evaluate(async () => {
+        const {S, save} = await import('./js/model.js'), {putPhoto} = await import('./js/photos.js'), ly = S.layers.at(-1);
+        const c = document.createElement('canvas'); c.width = c.height = 8; await putPhoto('pto_rr', c.toDataURL('image/jpeg'));
+        ly.pts[0].photo = 'pto_rr'; S.layers.forEach(l => { delete l.follow; }); ly.follow = true;
+        S.settings.drive = {...(S.settings.drive || {}), truck: [{id: 'roadbook'}, {id: 'track'}]}; await save();
+        Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+          watchPosition: ok => { window.__fixAt = (lat, lon) => ok({timestamp: Date.now(), coords: {latitude: lat, longitude: lon, speed: 15, heading: 0, altitude: 600, accuracy: 5}}); return 5; },
+          clearWatch: () => {}, getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+      await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.drive-rb .rb-next');
+      await page.waitForFunction(() => window.__fixAt);
+      await page.evaluate(lat => window.__fixAt(lat, -3.7), R.lines[0][3][1]);
+      await page.waitForFunction(() => /⬅/.test(document.querySelector('.drive-rb .rb-next')?.textContent || ''));
+      await page.waitForSelector('.drive-rb .rb-media img[src^="blob:"]');
+      const img = await page.$('.drive-rb .rb-media img');
+      await page.evaluate(lat => window.__fixAt(lat, -3.7), R.lines[0][4][1]); await page.waitForTimeout(200);
+      assert.ok(await img.evaluate(e => e.isConnected), 'con cada lectura cambia la distancia, no la foto');
+      await page.click('[data-act=driveOff]');
+    } finally {
+      await page.evaluate(async n => { clearInterval(globalThis.__rrT); const {S, save} = await import('./js/model.js'); S.layers.splice(n); delete S.settings.drive?.truck; await save();
+        (await import('./js/photos.js')).delPhoto('pto_rr'); delete window.__fixAt; }, before);
     }
   });
 

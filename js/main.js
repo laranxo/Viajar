@@ -10,7 +10,7 @@ import {$, toast, shortName, esc} from './util.js';
 import {drawNav, autoHideHeader, goTo, screenOn, SECTIONS, HEADER, screensOf} from './nav.js';
 import {hiddenTabs, hiddenNote, hideBlocks} from './menu.js';
 import {initScrollNav} from './scrollnav.js';
-import {foldNotes, resetPages} from './components.js';
+import {foldNotes, resetPages, closeMenus} from './components.js';
 import {glueHelp} from './helpitems.js';
 import {foldBlocks, initFold, openForPrint} from './fold.js';
 import {maxify} from './maxi.js';
@@ -181,6 +181,7 @@ async function start() {
   setTimeout(() => prunePhotos(S).catch(e => logError(e)), 20000); // fotos de días ya borrados (p. ej. en otro móvil): con la app ya abierta
   setRenderer(draw);
   const main = $('#main');
+  document.addEventListener('click', closeMenus, true);
   main.addEventListener('click', dispatch('click', 'data-act'));
   main.addEventListener('change', dispatch('change', 'data-ch'));
   main.addEventListener('input', dispatch('input', 'data-in'));
