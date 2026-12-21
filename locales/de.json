@@ -3679,6 +3679,7 @@
   "drone.mx": "der Zoll entscheidet im Einzelfall, und Drohnen über 250 g müssen Höhe und Entfernung per Software begrenzen. Keine klare Regel für Touristen: bei der Botschaft fragen.",
   "drone.ban": "ohne vorherige Genehmigung der Behörden verboten, sie mitzunehmen oder zu fliegen: der Zoll beschlagnahmt sie und es gibt Geldstrafen. Zu Hause lassen oder die Genehmigung lange vorher beantragen.",
   "drone.banEg": "ohne vorherige Genehmigung des Verteidigungsministeriums verboten, sie einzuführen oder zu nutzen: bis zu 7 Jahre Haft oder 5.000 bis 50.000 ägyptische Pfund Strafe. Zu Hause lassen.",
+  "drone.banIr": "Nutzung verboten: Es kann mit Gefängnis enden (MAEC). Zu Hause lassen.",
   "drone.ask": "keine klare amtliche Regel für Reisende: vor der Mitnahme bei der Zivilluftfahrtbehörde oder der Botschaft fragen, denn an der Grenze kann sie zurückgehalten werden.",
   "drv.hm": "{h} h {m} min",
   "drv.light": "Tageslicht",

@@ -32,10 +32,11 @@ export const DRONE_SRC = {
 /** Países de la UE, Noruega e Islandia (EEE): normas comunes de la EASA (Agencia de la Unión Europea para la Seguridad Aérea). */
 const EU = [...EU_MEMBERS, 'NO', 'IS'];
 /** Prohibidos sin un permiso previo de las autoridades, con requisa en la aduana: rojo (Egipto, con cárcel, va en OWN). */
-const BANNED = {MA: 'ma', DZ: 'dz', TN: 'tn', AZ: 'az', UZ: 'uz', IR: 'ir'};
+const BANNED = {MA: 'ma', DZ: 'dz', TN: 'tn', AZ: 'az', UZ: 'uz'};
 /** Con norma propia: clave de texto drone.<k>, nivel, fuentes y si es dudosa. */
 const OWN = {
   EG: {k: 'banEg', lvl: 2, src: ['eg'], doubt: false}, // con cárcel: texto propio
+  IR: {k: 'banIr', lvl: 2, src: ['ir'], doubt: false}, // con cárcel: texto propio
   CH: {k: 'ch', lvl: 1, src: ['bazl'], doubt: false},
   GB: {k: 'gb', lvl: 1, src: ['caa'], doubt: false},
   US: {k: 'us', lvl: 1, src: ['faa', 'nps'], doubt: false},

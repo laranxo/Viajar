@@ -1112,7 +1112,7 @@ test('Mongolia e Irán: datos con fuente, Irán desaconsejado (sin ruta base, dr
   assert.ok(/Carnet de Passages/.test(val('IR.aduanas.importacion').value));
   assert.equal(val('IR.economia.fx_paralelo').value, val('IR.economia.fx_eur').value, 'en Irán vale el cambio de la calle');
   assert.ok(doubt(val('IR.combustible.gasoleo')), 'gasóleo subvencionado: dato dudoso para un turista');
-  assert.equal(droneRule('IR').k, 'ban');
+  assert.equal(droneRule('IR').k, 'banIr', 'drones en Irán: con cárcel, texto propio');
   assert.ok(DB.borders.some(x => x.a === 'AM' && x.b === 'IR' && x.status === 'abierta'), 'Agarak – Norduz');
   assert.equal(DB.borders.find(x => x.a === 'AZ' && x.b === 'IR').status, 'cerrada', 'Azerbaiyán cierra sus fronteras terrestres');
   for (const id of ['C_ULN', 'C_MRN', 'C_THR', 'C_TBZ', 'C_IFN']) assert.ok(DB.climate.some(x => x.id === id), `clima ${id}`);

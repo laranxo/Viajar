@@ -3679,6 +3679,7 @@
   "drone.mx": "la douane décide au cas par cas, et ceux de plus de 250 g doivent limiter la hauteur et la distance par logiciel. Pas de règle claire pour les touristes : demandez à l'ambassade.",
   "drone.ban": "interdit de l'emporter ou de le faire voler sans autorisation préalable des autorités : la douane le confisque et il y a des amendes. Laissez-le chez vous ou demandez l'autorisation longtemps à l'avance.",
   "drone.banEg": "interdit de l'importer ou de l'utiliser sans autorisation préalable du ministère de la Défense : jusqu'à 7 ans de prison ou une amende de 5 000 à 50 000 livres égyptiennes. Laissez-le chez vous.",
+  "drone.banIr": "interdit de l’utiliser : cela peut finir en prison (MAEC). Laissez-le chez vous.",
   "drone.ask": "pas de règle officielle claire pour les voyageurs : demandez à l'aviation civile ou à l'ambassade avant de l'emporter, car il peut être retenu à la frontière.",
   "drv.hm": "{h} h {m} min",
   "drv.light": "Jour",
