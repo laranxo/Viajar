@@ -11,6 +11,9 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.284.0 · 2026-12-21
 - 🏍️ Al cambiar el tipo de un vehículo a moto o coche, el combustible pasa a gasolina (y a gasóleo al volver a camión, furgoneta…), salvo que lo hubieras elegido tú. (PR 212)
 
+## 2.282.0 · 2026-12-21
+- 🗂️ El primer bloque de Presupuesto, Gastos, Calendario, Combustible, Diario, Escenarios, Mantenimiento, Datos y Papeles lleva título con su «?» y se pliega como el resto (abierto de serie). En Gastos, «Apuntar un gasto o ingreso» tiene su título y nunca se pliega. (PR 211)
+
 ## 2.281.0 · 2026-12-21
 - 🛏️ El reparto de noches (camping, libre u hotel) pasa de Vehículo a Presupuesto › Parámetros, porque depende de cómo viajas: cambiar de vehículo ya no lo cambia. Se conserva el que tenías. El primer uso propone las típicas de tu tipo de vehículo. (PR 208)
 - 🚚 Los datos del vehículo van en bloques plegables con su título y su «?», como el resto: Identificación, Medidas y peso (con la clase de peaje y de ferri), Consumo y depósitos, y Agua y víveres. (PR 208)

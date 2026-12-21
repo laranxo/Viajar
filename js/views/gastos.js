@@ -1,7 +1,7 @@
 // Gastos reales: apuntes, comparación con lo previsto, previsión al ritmo real, CSV.
 import {html, tmd} from '../html.js';
 import {t} from '../i18n.js';
-import {hq} from '../helpitems.js';
+import {hq, titled} from '../helpitems.js';
 import {S, DB, journal, jName, journalScn} from '../model.js';
 import {startCountry, cname, ccur} from '../countries.js';
 import {readTable, prepare, toEntries, FIELD_NAMES, ownCsv} from '../importer.js';
@@ -39,14 +39,15 @@ export function view() {
   const ECATS = expenseCats(st);
   const country = all[0]?.country || daysOf(J.id).at(-1)?.country || startCountry(sc);
   return html`<h1>${t('exp.title')} <span class="small muted">· ${jName(J)}</span></h1>
+  ${titled('gastos.cifras')}
   <div class="kpis">
     ${kpi(eur(g.spent), t('exp.k.spent', {n: ex.length}))}${kpi(eur(g.lifePerDay), t('exp.k.perDay', {n: g.days}))}
     ${kpi(eur(planLifePerDay(R)), t('hoy.avg.plan'))}${kpi(g.ready ? eur(g.total) : '—', t('exp.k.forecast'))}
     ${kpi(g.ready ? eur(g.total - R.total) : '—', t('exp.k.dev'))}${M.earned ? kpi(eur(M.balance), t('exp.k.balance', {v: eur(M.earned)})) : ''}
     ${M.left != null ? kpi(eur(M.left), t('exp.k.left')) : ''}
-    ${hq('gastos.cifras', true)}
   </div>
   ${g.ready ? forecastLine(g) : ''}
+  <h2>${t('hq.gastos.apuntar.t')}</h2>
   ${quickForm({J, date: today(), country, cur: ccur(country), last: lastUsed(all, D), corner: hq('gastos.apuntar', true), dated: true, more: 'gastos.mas'})}
   ${calcCard(country, 'gastos.calc')}
   <div class="btns">${catsLink()}${hq('gastos.partidas')}</div>
