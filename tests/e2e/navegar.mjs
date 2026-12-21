@@ -632,6 +632,45 @@ export default async () => {
     }
   });
 
+  await ok('cruces de OpenStreetMap para el roadbook: descargar (con aviso si falla), guardar con la pista y generar con ellos sin conexión', async () => {
+    const L = () => page.evaluate(async () => structuredClone((await import('./js/model.js')).S.layers));
+    const before = (await L()).length, overpass = /\/api\/interpreter$/;
+    let calls = 0, fail = true;
+    // Overpass de pega: el camino de la pista, un cruce que la atraviesa en -3,95 y una cancela en -3,92
+    const N = (id, lon, lat, tags) => ({type: 'node', id, lat, lon, ...(tags ? {tags} : {})});
+    const els = [N(1, -4, 40), N(2, -3.95, 40), N(5, -3.92, 40, {barrier: 'gate'}), N(3, -3.88, 40), N(4, -3.88, 40.05), N(20, -3.95, 40.01), N(21, -3.95, 39.99),
+      {type: 'way', id: 10, nodes: [1, 2, 5, 3, 4], tags: {highway: 'track'}}, {type: 'way', id: 11, nodes: [20, 2, 21], tags: {highway: 'track'}}];
+    await page.route(overpass, r => { calls++; return fail ? r.fulfill({status: 504, body: ''}) : r.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify({elements: els})}); });
+    try {
+      await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.layers.forEach(l => { delete l.follow; });
+        S.layers.push({id: 'ly_osm', name: 'Pista osm', pts: [], lines: [[[-4, 40], [-3.95, 40], [-3.92, 40], [-3.88, 40], [-3.88, 40.05]]], fine: true, follow: true}); await save(); }); // i18n: no
+      await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForSelector('table.roadbook');
+      await page.click('[data-act=rbGen]'); await page.waitForSelector('.rb-gen [data-act=rbOsmGet]');
+      assert.match(await page.textContent('.rb-osm'), /OpenStreetMap \(ODbL\)/);
+      // si Overpass no contesta: aviso y nada guardado
+      await page.click('[data-act=rbOsmGet]');
+      await page.waitForFunction(() => /No se pudo descargar de OpenStreetMap/.test(document.querySelector('#toast')?.textContent || ''), null, {timeout: 90000});
+      assert.equal((await L()).find(l => l.id === 'ly_osm').rbOsm, undefined);
+      fail = false; calls = 0;
+      await page.click('[data-act=rbOsmGet]');
+      await page.waitForSelector('[data-ch=rbGenV][data-k=osm]:checked');
+      const o = (await L()).find(l => l.id === 'ly_osm').rbOsm;
+      assert.equal(calls, 1); assert.deepEqual(o.items.map(x => x.kind).sort(), ['gate', 'straight']);
+      // ya sin conexión: genera con lo guardado
+      await page.unroute(overpass); await page.route(overpass, r => { calls++; return r.abort(); });
+      await page.selectOption('[data-ch=rbGenP]', 'overland');
+      await page.click('[data-act=rbGenGo]'); await page.waitForSelector('.rb-edit .rb-ed');
+      const texts = await page.$$eval('.rb-edit [data-ch=rbText]', a => a.map(x => x.value));
+      assert.ok(texts.includes('Cruce: sigue recto') && texts.includes('Barrera o cancela'), texts.join(' | '));
+      assert.match(await page.textContent('.rb-edit'), /OSM/);
+      assert.equal(calls, 1, 'generar no vuelve a pedir nada');
+      await page.click('[data-act=rbDone]'); await page.click('.mapmodes [data-act=mapPlan]'); await page.waitForSelector('#lmap');
+    } finally {
+      await page.unroute(overpass);
+      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); await save(); }, before);
+    }
+  });
+
   await ok('potencia del mapa: Ajustes elige Ligero (sin animaciones ni relieve) o Completo, y Automático dice el nivel de ahora', async () => {
     await go('ajustes');
     const sel = '[data-ch=power]'; // i18n: no

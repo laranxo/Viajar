@@ -12,6 +12,7 @@ import {limitsQuery, parseLimits, routeVias, NODES_PER_QUERY, LIMITS_FORMAT, LIM
 import {landQuery, parseLand, padusUrl, parsePadus, landVerdict} from './land.js';
 import {net, POLITE_DELAY, osrmFor} from './net.js';
 import {pathsQuery, parsePaths, addPaths, PATHS_FORMAT} from './paths.js';
+import {osmChunks, osmQuery, parseOsm, osmFeatures} from './rbosm.js';
 
 /** Overpass trabaja hasta 90 s ([timeout:90] en las consultas): se le da algo más antes de cortar. */
 const OVERPASS_MS = 120000;
@@ -242,4 +243,20 @@ export async function updateLand(p) {
     ...landVerdict(o.json ? parseLand(o.json) : [], padus || [])};
   await save();
   return {error: o.json ? '' : o.error, land: S.live.land};
+}
+
+/**
+ * Cruces y obstáculos de OpenStreetMap a lo largo de la pista preparada T (roadbook, fase 3): un trozo por consulta,
+ * con la pausa de cortesía entre ellas; onStep(i, n) dice por cuál va. Devuelve {value: {items, cover}} o {error}.
+ */
+export async function trackOsm(T, onStep) {
+  const parts = osmChunks(T), jsons = [];
+  for (const [i, c] of parts.entries()) {
+    onStep?.(i + 1, parts.length);
+    if (i) await sleep(POLITE_DELAY);
+    const {json, error} = await overpass('roadbook', osmQuery(c));
+    if (error) return {error};
+    jsons.push(json);
+  }
+  return {value: osmFeatures(T, parseOsm(jsons))};
 }

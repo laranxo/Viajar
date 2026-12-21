@@ -5,7 +5,7 @@ import {html} from './html.js';
 import {t} from './i18n.js';
 import {S} from './model.js';
 import {on, commit, render} from './events.js';
-import {fmt, fmtDec, toast, download, slug, sure, toNum, APP_NAME} from './util.js';
+import {fmt, fmtDec, fdate, today, toast, download, slug, sure, toNum, APP_NAME} from './util.js';
 import {fuelPoints} from './geo.js';
 import {prepare} from './follow.js';
 import {trackRows} from './roadbook.js';
@@ -13,14 +13,19 @@ import {followed} from './roadbookui.js';
 import {newLayer} from './markui.js';
 import {toGpx, layerGpx} from './gpx.js';
 import {RB_ICONS, DANGER_MAX, RB_MAX, rbFrom, rbRowsOf, rbStale, setRow, addAfter, delRow, dupRow, resnap, history, remember, undo, redo,
-  dangerMark, capText, rbWaypoints, rbFile, readRbFile, rbMerge, pending, accept, acceptSure, discard} from './rbedit.js';
+  dangerMark, capText, rbWaypoints, rbFile, readRbFile, rbMerge, pending, accept, acceptSure, discard, rbSig} from './rbedit.js';
 import {RB_PROFILES, GAP_MIN, profileFor, suggest, confLevel} from './rbgen.js';
 import {driveGroup} from './drive.js';
+import {trackOsm} from './osmnet.js';
 
 /** Id de la pista cuyas viñetas se están editando (null: solo se miran) y su deshacer/rehacer (de esta sesión). */
 let editing = null, hist = history(), histOf = null;
-/** Opciones del generador mientras su panel está abierto ({p: perfil, angle, minGap, maxGap, fuel}), o null. */
+/** Opciones del generador mientras su panel está abierto ({p: perfil, angle, minGap, maxGap, fuel, osm}), o null. */
 let gen = null;
+/** Descarga de OpenStreetMap en marcha: {i, n} (trozo por el que va), o null. */
+let osmBusy = null;
+/** Cruces y obstáculos de OpenStreetMap guardados para la pista tal como está (los de otra forma de la pista no valen). */
+const osmOf = ly => ly?.rbOsm?.sig === rbSig(ly.lines) ? ly.rbOsm : null;
 /** Confianza desde la que «Aceptar las seguras» da por buena una propuesta (las que salen de datos: 1). */
 const SURE = 0.9;
 /** ¿Se están editando las viñetas de ly? (no si la pista cambió: antes hay que recolocarlas). */
@@ -59,11 +64,13 @@ const edRow = (r, i) => html`<li class="rb-ed" data-id="${r.id}"><div class="rb-
     <select data-ch="rbDanger" data-id="${r.id}" aria-label="${t('rb.danger')}">${Array.from({length: DANGER_MAX + 1}, (_, n) =>
       html`<option value="${n}"${n === (r.danger || 0) ? ' selected' : ''}>${n ? dangerMark(n) : t('rb.danger0')}</option>`)}</select></div>
   <input data-ch="rbNote" data-id="${r.id}" value="${r.note}" maxlength="${RB_MAX.note}" placeholder="${t('rb.note')}" aria-label="${t('rb.note')}">
-  ${r.auto ? html`<span class="btns rb-rev"><span class="rb-conf c-${confLevel(r.auto.c)}">${t(`rb.conf.${confLevel(r.auto.c)}`)} · ${Math.round(r.auto.c * 100)} %</span>
+  ${r.auto ? html`<span class="btns rb-rev">${confBadge(r.auto)}
     <button class="sm pri" data-act="rbOk" data-id="${r.id}">✓ ${t('rb.ok')}</button><button class="sm" data-act="rbNo" data-id="${r.id}">✕ ${t('rb.no')}</button></span>` : ''}
   <span class="btns"><button class="sm" data-act="rbAdd" data-id="${r.id}">＋ ${t('rb.add')}</button><button class="sm" data-act="rbDup" data-id="${r.id}">⧉ ${t('rb.dup')}</button>
     <button class="sm" data-act="rbDel" data-id="${r.id}" data-n="${i + 1}" aria-label="${t('rb.del', {n: i + 1})}">🗑</button></span></li>`;
 
+/** Confianza de una propuesta: en palabras, en % y, si sale de OpenStreetMap, «OSM» (su fuente). */
+const confBadge = a => html`<span class="rb-conf c-${confLevel(a.c)}">${t(`rb.conf.${confLevel(a.c)}`)} · ${Math.round(a.c * 100)} %${a.s === 'osm' ? ' · OSM' : ''}</span>`; // i18n: no
 /** El editor de las viñetas de ly (T: su pista preparada): deshacer, rehacer y listo arriba; cada viñeta debajo. */
 export function rbEditor(ly, T) {
   const h = H(ly), rows = rbRowsOf(ly.rb, T), n = pending(ly.rb);
@@ -84,12 +91,22 @@ export function rbGenPanel(ly) {
       html`<option value="${p}"${p === gen.p ? ' selected' : ''}>${t(`rb.gen.p.${p}`)}</option>`)}</select></label>
     <div class="rb-gen-f">${numIn('angle', '°')}${numIn('minGap', 'km')}${numIn('maxGap', 'km')}
     <label><input type="checkbox" data-ch="rbGenV" data-k="fuel" ${gen.fuel ? 'checked' : ''}> ⛽ ${t('rb.gen.fuel')}</label></div>
-    <p class="small muted">${t('rb.gen.note')}</p>
+    <p class="small muted">${t('rb.gen.note')}</p>${osmBlock(ly)}
     <div class="row"><button class="pri" data-act="rbGenGo">⚙️ ${t('rb.gen.go')}</button><button data-act="rbGen">${t('u.cancel')}</button></div></div>`;
 }
+/** Cruces de OpenStreetMap en el generador: usarlos (si están) y descargarlos (con conexión), con su fuente y fecha. */
+function osmBlock(ly) {
+  const o = osmOf(ly);
+  return html`<div class="rb-osm">${o ? html`<label><input type="checkbox" data-ch="rbGenV" data-k="osm" ${gen.osm ? 'checked' : ''}>
+    🗺 ${t('rb.osm.use', {date: fdate(o.date), n: o.items.length})}</label>` : ''}
+    ${osmBusy ? html`<p class="small">⏳ ${t('rb.osm.busy', {i: osmBusy.i, n: osmBusy.n})}</p>`
+      : html`<button class="sm" data-act="rbOsmGet">🗺 ${o ? t('rb.osm.again') : t('rb.osm.get')}</button>`}
+    <p class="small muted">${t('rb.osm.note')}</p></div>`;
+}
 /** Texto de una viñeta propuesta: el nombre del punto o de la pista, o el giro y su lado, o «Sigue». */
-const genText = (x, ly) => x.kind === 'start' || x.kind === 'end' ? ly.name : x.kind === 'pt' || x.kind === 'fuel' ? x.name || t('u.unnamed') : t(`rb.g.${x.kind}${x.side || ''}`);
-const genWith = p => ({p, ...RB_PROFILES[p]});
+const genText = (x, ly) => x.kind === 'start' || x.kind === 'end' ? ly.name : x.kind === 'pt' || x.kind === 'fuel' ? x.name || t('u.unnamed')
+  : t(`rb.g.${x.kind}${x.side || ''}`);
+const genWith = p => ({p, ...RB_PROFILES[p], osm: true});
 
 /** Cambia el roadbook de la pista que sigues con fn(rb, T, el) y lo guarda, apuntándolo para deshacer. */
 function change(el, fn) {
@@ -117,14 +134,15 @@ on('click', 'rbOkSure', el => change(el, rb => acceptSure(rb, SURE)));
 on('click', 'rbGen', () => { gen = gen ? null : genWith(profileFor(driveGroup(S.vehicle?.type))); render(); });
 on('change', 'rbGenP', el => { if (RB_PROFILES[el.value]) gen = genWith(el.value); render(); });
 on('change', 'rbGenV', el => {
-  const k = el.dataset.k; if (!gen || !(k in RB_PROFILES.rally)) return;
-  if (k === 'fuel') gen.fuel = el.checked;
+  const k = el.dataset.k; if (!gen || !(k in RB_PROFILES.rally || k === 'osm')) return;
+  if (k === 'fuel' || k === 'osm') gen[k] = el.checked;
   else { const v = toNum(el.value); gen[k] = Number.isFinite(v) && v > 0 ? Math.min(k === 'angle' ? 179 : 1000, Math.max(GAP_MIN[k] || 1, v)) : k === 'maxGap' ? null : RB_PROFILES[gen.p][k]; }
   render();
 });
 on('click', 'rbGenGo', () => {
   const ly = followed(); if (!ly || !gen || rbStale(ly)) return;
-  const T = prepare(ly, fuelPoints()), rows = suggest(T, gen).map(x => ({km: x.km, icon: x.icon, text: genText(x, ly), auto: {k: x.kind, c: x.conf}}));
+  const T = prepare(ly, fuelPoints()), o = gen.osm ? osmOf(ly) : null;
+  const rows = suggest(T, gen, o).map(x => ({km: x.km, icon: x.icon, text: genText(x, ly), auto: {k: x.kind, c: x.conf, ...(x.src ? {s: x.src} : {})}}));
   if (ly.rb) remember(H(ly), ly.rb); else fresh(ly);
   ly.rb = rbMerge(ly.rb, ly, T, rows, gen.minGap / 2);
   editing = ly.id; gen = null;
@@ -148,5 +166,18 @@ on('change', 'rbOpen', async el => {
   const ly = newLayer(x.name || f.name, x);
   S.layers.forEach(l => { delete l.follow; }); ly.follow = true; S.layers.push(ly);
   toast(t('rb.opened', {name: ly.name, n: x.rb.rows.length}));
+  return commit();
+});
+on('click', 'rbOsmGet', async () => {
+  const ly = followed(); if (!ly || osmBusy) return;
+  const sig = rbSig(ly.lines);
+  osmBusy = {i: 0, n: 1}; render();
+  const {value, error} = await trackOsm(prepare(ly), (i, n) => { osmBusy = {i, n}; render(); });
+  osmBusy = null;
+  if (error) { toast(t('rb.osm.fail', {error})); return render(); }
+  if (rbSig(ly.lines) !== sig) return render(); // la pista cambió mientras: no vale
+  ly.rbOsm = {sig, date: today(), ...value};
+  if (gen) gen.osm = true;
+  toast(t('rb.osm.done', {n: value.items.length}));
   return commit();
 });
