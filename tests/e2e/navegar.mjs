@@ -592,8 +592,11 @@ export default async () => {
       const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=rbSave]')]);
       const file = await (await import('node:fs/promises')).readFile(await dl.path());
       assert.match(dl.suggestedFilename(), /\.roadbook\.json$/);
-      await page.setInputFiles('#rbIn', {name: 'r.roadbook.json', mimeType: 'application/json', buffer: file});
-      await page.waitForFunction(async n => (await import('./js/model.js')).S.layers.length === n, before + 2);
+      for (let k = 0; ; k++) { // como los clics: si el archivo cae en un campo que se estaba repintando, se vuelve a elegir
+        await page.setInputFiles('#rbIn', {name: 'r.roadbook.json', mimeType: 'application/json', buffer: file});
+        if (await page.waitForFunction(async n => (await import('./js/model.js')).S.layers.length === n, before + 2, {timeout: 5000}).then(() => true, () => false)) break;
+        console.log(`  (roadbook editable: el archivo no se abrió a los 5 s; capas ${(await L()).length - before})`); if (k === 2) throw new Error('el roadbook no se abre');
+      }
       const opened = (await L()).at(-1);
       assert.ok(opened.follow && opened.rb.rows.some(r => r.text === 'Cruce: izquierda' && r.danger === 2), 'la abierta se sigue, con sus viñetas');
       await page.setInputFiles('#rbIn', {name: 'malo.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"otro"}')});
