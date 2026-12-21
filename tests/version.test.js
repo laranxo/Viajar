@@ -13,6 +13,12 @@ test('package.json, install.js y sw.js tienen la misma versión', () => {
   assert.equal(pick('sw.js', /const VERSION = '([^']+)'/), pkg);
 });
 
+test('el service worker encuentra la caché de la versión anterior (PREFIX sin número; se rompió al subir la caché en v2.266.0)', () => {
+  const C = pick('sw.js', /const C = '([^']+)'/), P = pick('sw.js', /PREFIX = '([^']+)'/);
+  assert.equal(P, 'xeito-overland-v');
+  assert.match(C.slice(P.length), /^\d+$/, 'C = PREFIX + número: al ordenar, la más nueva primero');
+});
+
 test('el service worker no se activa solo: espera a que el usuario acepte', () => {
   const sw = read('sw.js');
   assert.equal((sw.match(/skipWaiting\(\)/g) || []).length, 1, 'un único skipWaiting()');

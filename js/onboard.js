@@ -5,7 +5,7 @@ import {html, tmd} from './html.js';
 import {t} from './i18n.js';
 import {S, DB, scn, save, newScenario} from './model.js';
 import {typedVehicle} from './defaults.js';
-import {VTYPES} from './vehicles.js';
+import {VTYPES, travelProfile} from './vehicles.js';
 import {VEHICLE} from './valid.js';
 import {field, options} from './components.js';
 import {on, commit, setNum} from './events.js';
@@ -56,7 +56,7 @@ on('click', 'obNext', next);
 on('click', 'obVeh', el => {
   const k = el.dataset.k, vt = VTYPES[k];
   if (!vt) return;
-  S.settings.siteCats = [...vt.sites]; // perfil de viajero: lo que se busca en la ruta
+  travelProfile(S.settings, k); // perfil de viajero: lo que se busca en la ruta y dónde se duerme
   const v = typedVehicle(k, vt.label);
   // el de ejemplo se queda para comparar; el paso 2 solo sale recién instalada (isNew), así que uno que no es de
   // ejemplo es el que creaste aquí: cambiar de tipo lo cambia a él

@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
 import {defaultVehicle} from '../js/defaults.js';
 import {compute, fuelEur, ferryPrice} from '../js/calc.js';
-import {VTYPES, FUELS, typePreset, hasEngine, routeProfile, fuelKey, isAwd, vehicleWarnings, nightMix, tollClass, ferryClass, FERRY_CLASSES, shopKind} from '../js/vehicles.js';
+import {VTYPES, FUELS, typePreset, travelProfile, hasEngine, routeProfile, fuelKey, isAwd, vehicleWarnings, nightMix, tollClass, ferryClass, FERRY_CLASSES, shopKind} from '../js/vehicles.js';
 import {genericMaint} from '../js/maint.js';
 import {t as tr} from '../js/i18n.js';
 import {SITE_CATS} from '../js/sites.js';
@@ -24,6 +24,8 @@ test('cada tipo tiene valores típicos coherentes', () => {
     else assert.ok(!p.tanks.length && !p.cons && !p.reserve, `${k}: sin motor, sin depósito ni consumo`);
     assert.equal(typeof t.awd, 'boolean');
     assert.ok(t.sites.length && t.sites.every(c => SITE_CATS[c]), `${k}: sitios conocidos`);
+    assert.deepEqual(Object.keys(t.nights), ['camping', 'libre', 'hotel'], `${k}: reparto de noches típico`);
+    assert.ok(!('nights' in p), `${k}: las noches no son del vehículo`);
     assert.deepEqual(Object.keys(t.v).filter(f => !['fuel', 'occupants', 'trailer'].includes(f)).sort(), Object.keys(VTYPES.camion.v).sort(), `${k}: los mismos campos que el resto`);
   }
 });
@@ -75,9 +77,21 @@ test('sin 4x4, la ruta con pistas avisa en rojo; con gasolina por el Sáhara, av
 });
 
 test('noches: el reparto se normaliza y sin reparto todo es camping', () => {
-  assert.deepEqual(nightMix({nights: {camping: 30, libre: 30, hotel: 60}}), {camping: 0.25, libre: 0.25, hotel: 0.5});
-  assert.deepEqual(nightMix({nights: {camping: 0, libre: 0, hotel: 0}}), {camping: 1, libre: 0, hotel: 0});
+  assert.deepEqual(nightMix({camping: 30, libre: 30, hotel: 60}), {camping: 0.25, libre: 0.25, hotel: 0.5});
+  assert.deepEqual(nightMix({camping: 0, libre: 0, hotel: 0}), {camping: 1, libre: 0, hotel: 0});
   assert.deepEqual(nightMix({}), {camping: 1, libre: 0, hotel: 0});
+  assert.deepEqual(nightMix(), {camping: 1, libre: 0, hotel: 0});
+  assert.deepEqual(nightMix(null), {camping: 1, libre: 0, hotel: 0});
+});
+
+test('perfil de viajero: el tipo propone sitios y noches en los ajustes (una copia), no en el vehículo', () => {
+  const st = {};
+  travelProfile(st, 'coche');
+  assert.deepEqual(st.nights, {camping: 0, libre: 0, hotel: 100});
+  assert.deepEqual(st.siteCats, VTYPES.coche.sites);
+  st.nights.hotel = 5; st.siteCats.push('x');
+  assert.equal(VTYPES.coche.nights.hotel, 100, 'cambiar tus noches no cambia el tipo');
+  assert.ok(!VTYPES.coche.sites.includes('x'));
 });
 
 test('clase de peaje: por tipo, salvo que el vehículo diga otra', () => {
@@ -106,12 +120,16 @@ test('hotel: las noches de hotel suben la partida de vida y, sin precio, avisan'
   const sc = newScenario(DB.routes[0]);
   const vida = () => compute(sc).cost.vida;
   const camping = vida();
-  S.vehicle.nights = {camping: 0, libre: 100, hotel: 0};
+  S.settings.nights = {camping: 0, libre: 100, hotel: 0};
   const libre = vida();
-  S.vehicle.nights = {camping: 0, libre: 0, hotel: 100};
+  S.settings.nights = {camping: 0, libre: 0, hotel: 100};
   const R = compute(sc);
   assert.ok(libre < camping && camping < R.cost.vida);
   assert.ok(R.flags.has('hotel'), 'Marruecos no tiene precio de hotel: se usa el de Ajustes');
+  const id = S.vehicleId;
+  S.vehicles.push({...structuredClone(S.vehicle), id: 'otro', type: 'coche'}); S.vehicleId = 'otro'; // antes, un coche dormía en hotel
+  assert.equal(compute(sc).cost.vida, R.cost.vida, 'cambiar de vehículo no cambia cómo duermes');
+  S.vehicleId = id;
   setState(null);
 });
 
@@ -194,9 +212,9 @@ test('bicicleta: sin combustible, peajes, viñetas ni permiso; ruta, talleres y 
   setState(null);
 });
 
-test('valores típicos: copia propia, cambiar las noches de un vehículo no cambia su tipo', () => {
+test('valores típicos: copia propia, cambiar los depósitos de un vehículo no cambia su tipo', () => {
   const a = typePreset('furgoneta');
-  a.nights.hotel = 99;
-  assert.equal(typePreset('furgoneta').nights.hotel, VTYPES.furgoneta.v.nights.hotel);
-  assert.notEqual(VTYPES.furgoneta.v.nights.hotel, 99);
+  a.tanks.push(99);
+  assert.deepEqual(typePreset('furgoneta').tanks, VTYPES.furgoneta.v.tanks);
+  assert.ok(!VTYPES.furgoneta.v.tanks.includes(99));
 });

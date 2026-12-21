@@ -25,7 +25,7 @@ import {dayClimate, RISK_ICON, RISK_NAME} from '../climate.js';
 
 /** Km al día de las etapas: los tuyos o, si no, 5 horas a tu velocidad media. */
 /** Dónde se busca dormir: camping o área si duermes en el vehículo, hotel si duermes fuera. */
-const sleepCats = () => { const N = nightMix(S.vehicle); return [...(N.camping + N.libre > 0 ? ['pernocta'] : []), ...(N.hotel > 0 ? ['hotel'] : [])]; };
+const sleepCats = () => { const N = nightMix(S.settings.nights); return [...(N.camping + N.libre > 0 ? ['pernocta'] : []), ...(N.hotel > 0 ? ['hotel'] : [])]; };
 
 /** Dónde queda un sitio para dormir respecto al final de la etapa: «aquí», «3 km antes, desvío 2 km»… */
 function sleepWhere(x) {
