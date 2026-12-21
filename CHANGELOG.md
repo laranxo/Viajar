@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.316.0 · 2026-12-21
+- 🧭 GPX con ruta (rte): el GPX del escenario lleva también las paradas en orden como ruta, para OsmAnd, Garmin o Kurviger, que recalculan el camino. Al importar un GPX con ruta de otra app (Kurviger, Calimoto…), la ruta se guarda aparte de la pista, sale en Mapas y pistas («ruta de N puntos»), vuelve a salir en su GPX y «→ Paradas» la usa en su orden. (PR 996)
+
 ## 2.315.0 · 2026-12-21
 - ✔ Comprobada por mí: en Mapa › Mapas y pistas, cada pista se puede marcar como recorrida por ti hoy, y en el editor del roadbook, cada viñeta como vista sobre el terreno (con su día). Lo que grabas sale ya marcado. En la tabla del roadbook y en Navegar, la viñeta lleva un ✔. Es tuyo: no viaja en el archivo de roadbook ni en el GPX que pasas a otra persona, ni al sincronizar con un compañero. (PR 245)
 

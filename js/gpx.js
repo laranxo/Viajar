@@ -8,17 +8,38 @@ export const TRACK_COLORS = ['#7b4fc4', '#0891b2', '#be185d', '#4d7c0f', '#a1620
 /** Hora ISO de un punto de pista grabado ([lon, lat, segundos]); '' si no la tiene. */
 const when = s => Number.isFinite(s) ? new Date(s * 1000).toISOString().replace('.000Z', 'Z') : '';
 
-/** GPX 1.1 con puntos (wpt; type: su grupo en OsmAnd) y una pista con varios segmentos. lines: [[[lon,lat(,s)],...],...] */
-export function toGpx(name, lines, points) {
+/**
+ * GPX 1.1 con puntos (wpt; type: su grupo en OsmAnd), la ruta planificada (rte: route, las paradas en orden, para las
+ * apps que recalculan el camino, como OsmAnd, Garmin o Kurviger) y una pista con varios segmentos.
+ * lines: [[[lon,lat(,s)],...],...]; route: [{lat, lon, name}] o nada.
+ */
+export function toGpx(name, lines, points, route = null) {
   const wpt = points.map(p => `<wpt lat="${p.lat}" lon="${p.lon}"><name>${esc(p.name)}</name>${p.desc ? `<desc>${esc(p.desc)}</desc>` : ''}${p.type ? `<type>${esc(p.type)}</type>` : ''}</wpt>`).join('\n');
   const pt = ([lon, lat, s]) => when(s) ? `<trkpt lat="${lat}" lon="${lon}"><time>${when(s)}</time></trkpt>` : `<trkpt lat="${lat}" lon="${lon}"/>`;
   const segs = lines.map(l => '<trkseg>' + l.map(pt).join('') + '</trkseg>').join('');
   return ['<?xml version="1.0" encoding="UTF-8"?>', `<gpx version="1.1" creator="${esc(APP_NAME)}" xmlns="http://www.topografix.com/GPX/1/1">`, // i18n: no (formato GPX)
-    `<metadata><name>${esc(name)}</name></metadata>`, wpt, `<trk><name>${esc(name)}</name>${segs}</trk>`, '</gpx>'].join('\n');
+    `<metadata><name>${esc(name)}</name></metadata>`, wpt, rteXml(name, route), `<trk><name>${esc(name)}</name>${segs}</trk>`, '</gpx>'].join('\n');
+}
+/** La ruta (rte) de un GPX: sus puntos en orden, con nombre si lo tienen; '' sin ruta. */
+const rteXml = (name, route) => route?.length > 1 ? `<rte><name>${esc(name)}</name>${route.map(p => // i18n: no (formato GPX)
+  `<rtept lat="${p.lat}" lon="${p.lon}">${p.name ? `<name>${esc(p.name)}</name>` : ''}</rtept>`).join('')}</rte>` : '';
+/** Tope de puntos de la ruta (rte) de un GPX importado: las paradas o puntos de paso que se planificaron. */
+export const MAX_RTE_PTS = 500;
+/** Largo máximo del nombre de un punto importado. */
+const NAME_MAX = 120;
+/** ¿Coordenadas válidas (y no el 0,0 de un punto sin posición)? */
+const okPt = p => Number.isFinite(p.lat) && Number.isFinite(p.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180 && !(p.lat === 0 && p.lon === 0);
+/**
+ * De la ruta de un GPX importado, los puntos que se hacen paradas: los que tienen nombre, con el primero y el último;
+ * si ninguno lo tiene (puntos de forma de Kurviger o Calimoto), todos.
+ */
+export function rteStops(rte) {
+  const named = (rte || []).filter((p, i) => p.name || i === 0 || i === rte.length - 1);
+  return named.length > 2 ? named : rte || [];
 }
 
 /** GPX de una pista de Mapas y pistas (grabada o importada): sus líneas y sus puntos, con el nombre de la pista si no tienen. */
-export const layerGpx = ly => toGpx(ly.name, ly.lines, ly.pts.map(p => ({lat: p.lat, lon: p.lon, name: p.name || ly.name})));
+export const layerGpx = ly => toGpx(ly.name, ly.lines, ly.pts.map(p => ({lat: p.lat, lon: p.lon, name: p.name || ly.name})), ly.rte);
 /**
  * KML 2.2 para Organic Maps (y Google Earth): la ruta como líneas y los puntos en carpetas por tipo, cada uno con el
  * color de Organic Maps que traiga (p.color: estilo placemark-<color>, que la app reconoce por su nombre).
@@ -55,7 +76,8 @@ export function budget(lines, max = MAX_TRACK_PTS) {
 
 /**
  * Lee puntos y líneas de un GPX o KML. Si los puntos traen hora, times = lineTimes (duración, km en movimiento y fecha),
- * medido antes de aclarar las líneas, que se guardan sin horas.
+ * medido antes de aclarar las líneas, que se guardan sin horas. La ruta planificada de un GPX (rte), aparte, en orden:
+ * rte = [{lat, lon, name}] (hasta MAX_RTE_PTS), para hacerla paradas; si no hay pista (trk), también es la línea.
  */
 export function parseGeo(text) {
   const doc = new DOMParser().parseFromString(text, 'application/xml');
@@ -80,7 +102,9 @@ export function parseGeo(text) {
     });
   });
   const times = timed.length ? lineTimes(timed) : null;
-  return {pts: pts.filter(p => !isNaN(p.lat) && !isNaN(p.lon)).slice(0, 3000), lines: budget(lines), ...(times?.total ? {times} : {})};
+  const rte = [...doc.querySelectorAll('rtept')].map(p => ({lat: +p.getAttribute('lat'), lon: +p.getAttribute('lon'), name: name(p).trim().slice(0, NAME_MAX)})) // i18n: no
+    .filter(okPt).slice(0, MAX_RTE_PTS).map(p => p.name ? p : {lat: p.lat, lon: p.lon});
+  return {pts: pts.filter(p => !isNaN(p.lat) && !isNaN(p.lon)).slice(0, 3000), lines: budget(lines), ...(times?.total ? {times} : {}), ...(rte.length > 1 ? {rte} : {})};
 }
 
 /** La pista al revés (para recorrerla en el otro sentido): el orden de las líneas y el de sus puntos, sin tocar la entrada. */

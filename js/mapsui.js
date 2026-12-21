@@ -49,7 +49,7 @@ export const mapsBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h
 /** Una pista importada: su color, nombre y tamaño, y 👁 verla o no, ⇄ darle la vuelta, ✔ comprobada por mí, → Paradas y ✕ quitarla. */
 const trackRow = (l, i) => html`<li class="trk${l.hide ? ' off' : ''}"><span class="lg" style="background:${l.color || COLORS.user}"></span>
   <b>${l.name}</b> <span class="small muted">${l.recOn ? '⏺ ' + t('rec.on') + ' · ' : ''}${l.lines.length ? fmt(linesKm(l.lines), 1) + ' km · ' : ''}
-    ${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}${l.hide ? ' · ' + t('map.trk.hidden') : ''}${
+    ${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}${l.rte?.length ? ' · ' + t('map.trk.rte', {n: l.rte.length}) : ''}${l.hide ? ' · ' + t('map.trk.hidden') : ''}${
   isDay(l.checked) ? ' · ✔ ' + t('map.trk.checkedOn', {date: fdate(l.checked)}) : ''}</span>
   ${outingTag(l, i)}${fitLine(l, i)}
   <span class="btns"><button class="sm" data-act="layerHide" data-i="${i}" aria-pressed="${!l.hide}">${l.hide ? '🚫 ' + t('map.trk.show') : '👁 ' + t('map.trk.hide')}</button>
@@ -121,9 +121,9 @@ export async function fillZones() {
 on('click', 'tripExport', async el => { const f = await tripFile(scn(), el.dataset.k); download(f.name, f.text, f.mime); });
 on('change', 'gpxImport', async el => {
   const f = el.files[0]; if (!f) return;
-  const {pts, lines, times} = parseGeo(await f.text());
+  const {pts, lines, times, rte} = parseGeo(await f.text());
   if (!pts.length && !lines.length) return toast(t('map.gpx.empty'));
-  const ly = newLayer(f.name, {pts, lines, ...(times ? {times} : {})}); S.layers.push(ly); askOuting(ly); act('gpx-importado');
+  const ly = newLayer(f.name, {pts, lines, ...(times ? {times} : {}), ...(rte ? {rte} : {})}); S.layers.push(ly); askOuting(ly); act('gpx-importado');
   toast(t('map.gpx.done', {pts: pts.length, lines: lines.length}));
   return commit();
 });
@@ -139,7 +139,7 @@ on('click', 'layerCheck', el => {
   return commit();
 });
 // grabando no se le da la vuelta: lo siguiente se uniría al principio
-on('click', 'layerFlip', el => { const ly = S.layers[+el.dataset.i]; if (!ly || ly.recOn) return; ly.lines = flipLines(ly.lines); ly.pts = [...ly.pts].reverse(); toast(t('map.trk.flipped')); return commit(); });
+on('click', 'layerFlip', el => { const ly = S.layers[+el.dataset.i]; if (!ly || ly.recOn) return; ly.lines = flipLines(ly.lines); ly.pts = [...ly.pts].reverse(); if (ly.rte) ly.rte = [...ly.rte].reverse(); toast(t('map.trk.flipped')); return commit(); });
 on('click', 'layerFollow', el => { // una sola a la vez: la que sigues en Navegar (y se ve, aunque estuviera oculta)
   const ly = S.layers[+el.dataset.i]; if (!ly || ly.recOn) return;
   const go = !ly.follow; S.layers.forEach(l => { delete l.follow; }); if (go) { ly.follow = true; ly.hide = false; toast(t('map.trk.followOn')); }
