@@ -86,6 +86,24 @@ export async function create(name, current) {
   return keepDevice(current, await move(p.id, current, {list: [...profiles().list, p]}) || {});
 }
 
+/** Perfil del viaje de ejemplo (js/ejemplo.js), si ya está creado. */
+export const exampleProfile = () => profiles().list.find(p => p.example);
+/** ¿Estás en el perfil de ejemplo? */
+export const inExample = () => !!activeProfile().example;
+
+/**
+ * Perfil nuevo para el viaje de ejemplo, marcado como tal y recordando de qué perfil vienes (para volver con un toque).
+ * Devuelve su estado vacío (con lo del móvil): quien llama lo rellena (fillExample) y lo guarda.
+ */
+export async function createExample(name, current) {
+  const from = profiles().active, st = await create(name, current);
+  Object.assign(activeProfile(), {example: true, from});
+  await saveList();
+  return st;
+}
+/** Perfil al que volver desde el ejemplo: del que viniste o, si ya no está, el primero que no es de ejemplo. */
+export const returnProfile = () => { const L = profiles().list, P = activeProfile(); return L.find(p => p.id === P.from && !p.example) || L.find(p => !p.example); };
+
 /** Cambia el nombre del perfil activo (un nombre vacío no cambia nada). */
 export async function rename(name) {
   if (!name) return;

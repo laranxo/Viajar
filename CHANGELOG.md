@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.293.0 · 2026-12-21
+- 🎓 Viaje de ejemplo para aprender: «Ver un viaje de ejemplo» (en Ayuda › Tutoriales, Ajustes › Perfiles y al acabar el primer uso) abre un viaje inventado a Marruecos que va por el día 9. Trae ruta con noches, diario con gastos en euros y dírhams, repostajes, presupuesto, papeles que caducan, fronteras marcadas, mantenimiento con una avería, convoy con un segundo vehículo, gastos repartidos entre cuatro y avisos del grupo. (PR por llegar)
+- 🔒 Va en un perfil aparte: tus datos no se tocan. Arriba, «Volver a mi perfil» te devuelve a ellos y «Empezar de nuevo» deja el ejemplo como al principio. (PR por llegar)
+
 ## 2.287.0 · 2026-12-21
 - 🇩🇪 Seis países nuevos: Alemania, Bélgica, Países Bajos, Luxemburgo, Dinamarca e Irlanda, con gasóleo, cambio, visado, peajes y zonas ambientales (pegatina verde alemana, registro en Bruselas, Amberes y Gante), seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 215)
 - 🗺️ Dos rutas base nuevas: Europa central en un mes (París, Bruselas, Ámsterdam, Copenhague por el puente de Storebælt, Berlín y Múnich) e Irlanda en dos semanas con el ferri Bilbao–Rosslare. (PR 215)
