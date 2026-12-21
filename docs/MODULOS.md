@@ -46,7 +46,9 @@ aquí** en su grupo.
 | `js/expenses.js` | Apuntar un gasto o ingreso (`addExpense`) con su cambio de moneda (`rateFor`), el día del diario, el mantenimiento y la foto. |
 | `js/apoyo.js` | Códigos de apoyo y Pro firmados y comprobados en el móvil, sin servidor: qué funciones da cada uno, código del móvil, códigos anulados (`data/pro.json`) y modo administrador. |
 | `js/admin.js` | Herramientas del administrador sin servidor: usuarios (GoatCounter), códigos regalados, `data/pro.json` listo para publicar y peticiones de contenido a GitHub. |
-| `js/photos.js` | Fotos de tickets, documentos y días del diario (de 1 a 6 por día), reducidas y guardadas en binario aparte del estado. |
+| `js/photos.js` | Fotos de tickets, documentos y días del diario (de 1 a 6 por día), reducidas y guardadas en binario aparte del estado; las del diario a 2560 px con su Exif (`compressDay`) y su original opcional (`origId`). |
+| `js/originals.js` | Originales de las fotos del diario según el ajuste del móvil (no, dentro de la app o en una carpeta con File System Access), «Pasar a la carpeta» y el texto del espacio (`spaceText`: lo que ocupa la app y lo que deja el navegador). |
+| `js/originalsui.js` | Ajustes › Fotos del diario (`photosBox`, `fillOriginals`) y el botón «Pasar a la carpeta» (`moveBtn`), también en Hoy. |
 | `js/book.js` | Libro del viaje (Pro): el diario con sus fotos, mapa del recorrido, km y gasto, en pantalla o en un solo archivo HTML. |
 | `js/netlog.js` | Último acierto y fallo de cada servicio en línea. |
 
@@ -82,7 +84,7 @@ aquí** en su grupo.
 | `js/rbprint.js` | Roadbook en papel: documento en A4, rollo de 148 mm (Pro) o PDF con coordenadas y fotos (Pro). Sin DOM. |
 | `js/rbprintui.js` | Imprime el roadbook: pone el documento solo para el papel, con el tamaño de hoja de su formato, y lo quita al acabar. |
 | `js/rbcheck.js` | Asistente de revisión del roadbook: giros sin viñeta, flechas al revés, viñetas casi encima, tramos largos sin ninguna, propuestas sin revisar y sin texto. Sin DOM. |
-| `js/exif.js` | Fotos del diario: hora y GPS de la foto (JPEG) y, sin GPS, su lugar por la hora en lo grabado. Sin DOM. |
+| `js/exif.js` | Fotos del diario: hora y GPS de la foto (JPEG) y, sin GPS, su lugar por la hora en lo grabado; copia la cabecera Exif a la foto reducida (`exifSegment`, `withExif`). Sin DOM. |
 | `js/follow.js` | Seguir una pista GPX en Mapa › Navegar: dónde caes en ella, km que quedan, fuera de pista, al revés y puntos cercanos (sin conexión). Simplifica las pistas al importarlas. |
 
 ## Motor de cálculo y lógica (sin DOM)
