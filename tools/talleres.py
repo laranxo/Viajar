@@ -214,7 +214,7 @@ WARN = {
 }
 
 # Asistencia Iveco 24 h en Europa (número gratuito único). Países de Europa, de la ruta de los Balcanes y Turquía, Reino Unido y los Alpes.
-IANS_COUNTRIES = ["ES","FR","IT","SI","HR","BA","RS","ME","XK","AL","MK","BG","GR","TR","GB","CH","AT","DE","BE","NL","LU","DK","IE","SE","FI","NO","PL","CZ","SK","HU","LT","LV","EE"]
+IANS_COUNTRIES = ["ES","FR","IT","SI","HR","BA","RS","ME","XK","AL","MK","BG","GR","TR","GB","CH","AT","DE","BE","NL","LU","DK","IE","SE","FI","NO","PL","CZ","SK","HU","LT","LV","EE","RO","MD","CY","MT","LI","MC","SM"]
 
 # Resumen por país para la ficha de país (categoría mantenimiento, clave iveco): valor, fuente, estado, fiabilidad, notas
 SUMMARY = {
@@ -249,7 +249,7 @@ SUMMARY = {
         "los recambios llegan en barco."),
  **{c: ("Red oficial Iveco en todo el país (sin concesionario concreto verificado). Asistencia 24 h gratis 00800 48326 000","ti_eu","estimado","media",
           "Iveco cita más de 1.800 puntos de asistencia en Europa (2022). El localizador de Iveco no se pudo consultar desde aquí: "
-          "busca el más cercano en dealerlocator.iveco.com o con «Buscar en OpenStreetMap» en Mantenimiento.") for c in ("GB", "CH", "AT", "DE", "BE", "NL", "LU", "DK", "IE", "SE", "FI", "NO", "PL", "CZ", "SK", "HU", "LT", "LV", "EE")},
+          "busca el más cercano en dealerlocator.iveco.com o con «Buscar en OpenStreetMap» en Mantenimiento.") for c in ("GB", "CH", "AT", "DE", "BE", "NL", "LU", "DK", "IE", "SE", "FI", "NO", "PL", "CZ", "SK", "HU", "LT", "LV", "EE", "RO", "MD", "CY", "MT", "LI", "MC", "SM")},
 }
 # Países sin concesionario verificado: quedan pendientes con esta nota (ahora ninguno)
 PENDING = []
@@ -264,7 +264,7 @@ CONSULTADO_16 = "2026-12-16"
 def consultado(src):
     """Fecha de consulta de una fuente de este módulo."""
     return "2026-12-18" if src in SRC_18 else CONSULTADO_16 if src in SRC_16 else CONSULTADO
-NON_EU = ("BA", "RS", "ME", "XK", "AL", "MK", "TR", "GB", "CH", "NO")
+NON_EU = ("BA", "RS", "ME", "XK", "AL", "MK", "TR", "GB", "CH", "NO", "MD", "LI", "MC", "SM")
 
 
 def sources():

@@ -9,6 +9,8 @@
 # seguridad del MAEC) va aparte.
 
 from db_europa import ES_FOOD_DAY, ES_PLI, ES_HOTEL, ES_PLI_HOT, hotel_note
+from db_europa import PLI_FOOD as PLI_FOOD_SUR, PLI_HOTEL as PLI_HOTEL_SUR
+from db_gb_alpes import PLI_FOOD as PLI_FOOD_ALP, PLI_HOTEL as PLI_HOTEL_ALP
 
 HOY = "2026-12-21"
 SRC = {
@@ -89,11 +91,29 @@ SRC = {
  "adac_lv": ("ADAC – Maut in Lettland", "https://www.adac.de/reise-freizeit/maut-vignette/lettland/", "D"),
  "adac_ee": ("ADAC – Maut in Estland", "https://www.adac.de/reise-freizeit/maut-vignette/estland/", "D"),
  "fh_hel_tll": ("Ferryhopper – Ferry Helsinki–Tallinn (horarios y precios de 2027)", "https://www.ferryhopper.com/en/ferry-routes/direct/helsinki-tallinn", "C"),
+ # Bloque 4: Rumanía, Moldavia, Chipre, Malta, Liechtenstein, Mónaco y San Marino
+ "maec_ro": ("MAEC – Recomendaciones de viaje Rumanía (vigentes a 21-12-2026, act. 01-09-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Rumania", "A"),
+ "maec_md": ("MAEC – Recomendaciones de viaje Moldavia (vigentes a 16-12-2026, act. 24-06-2025)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Moldavia", "A"),
+ "maec_cy": ("MAEC – Recomendaciones de viaje Chipre (vigentes a 16-12-2026, act. 05-10-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Chipre", "A"),
+ "maec_mt": ("MAEC – Recomendaciones de viaje Malta (vigentes a 21-12-2026, act. 25-11-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Malta", "A"),
+ "maec_li": ("MAEC – Recomendaciones de viaje Liechtenstein (vigentes a 10-12-2026, act. 09-07-2025)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Liechtenstein", "A"),
+ "maec_mc": ("MAEC – Recomendaciones de viaje Mónaco (vigentes a 21-12-2026, act. 04-06-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Monaco", "A"),
+ "maec_sm": ("MAEC – Recomendaciones de viaje San Marino (vigentes a 21-12-2026, act. 07-03-2025)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=San-Marino", "A"),
+ "adac_ro": ("ADAC – Vignette Rumänien (precios de 2026)", "https://www.adac.de/reise-freizeit/maut-vignette/rumaenien/", "D"),
+ "adac_md": ("ADAC – Vignette Moldau", "https://www.adac.de/reise-freizeit/maut-vignette/moldau/", "D"),
+ "bnr_1812": ("Banco Nacional de Rumanía – cambio oficial del 18-12-2026: 5,3491 RON el euro y 0,2666 RON el leu moldavo (vía curs-valutar-bnr.ro)", "https://www.curs-valutar-bnr.ro/curs-valutar-18-decembrie-2026", "C"),
+ "anre_md": ("ANRE (Moldavia) – precios máximos del 19 al 21-12-2026 (vía Logos Press, 18-12-2026)", "https://logos-pres.md/noutati/motorina-devine-mai-ieftina-decat-benzina/", "C"),
+ "mfa_md": ("Ministerio de Exteriores de Moldavia – Visas: requisitos (Carta Verde para entrar en coche)", "https://www.mfa.gov.md/en/node/346", "A"),
+ "vama_md": ("IPN – El Servicio de Aduanas explica las normas de los vehículos con matrícula extranjera (14-04-2023)", "https://ipn.md/en/customs-service-explains-new-rules-for-bringing-in-vehicles-with-7967_1096380.html", "C"),
+ "fh_pzl_mt": ("Ferryhopper – Ferry Pozzallo–Malta (precios «desde»)", "https://www.ferryhopper.com/en/ferry-routes/direct/pozzallo-malta", "C"),
+ "scandro": ("Scandro Holding – Price list ship 2025 (Sigmalive: las tarifas de 2026 no cambian)", "https://scandroholding.com/wp-content/uploads/2025/03/PRICELIST-SHIP-2025-ENG.pdf", "B"),
+ "sl_lms": ("Sigmalive – El ferri Chipre–Grecia vuelve en 2026 con el AF Marina (15-04-2026)", "https://en.sigmalive.com/cyprus-greece-ferry-service-returns-for-2026-season-with-af-marina/", "C"),
 }
 
 DE, BE, NL, LU, DK, IE = "DE", "BE", "NL", "LU", "DK", "IE"
 SE, FI, NO, IS = "SE", "FI", "NO", "IS"
 PL, CZ, SK, HU, LT, LV, EE = "PL", "CZ", "SK", "HU", "LT", "LV", "EE"
+RO, MD, CY, MT, LI, MC, SM = "RO", "MD", "CY", "MT", "LI", "MC", "SM"
 COUNTRIES = {
  DE: {"name": "Alemania", "cur": "EUR", "region": "ue"},
  BE: {"name": "Bélgica", "cur": "EUR", "region": "ue"},
@@ -112,18 +132,27 @@ COUNTRIES = {
  LT: {"name": "Lituania", "cur": "EUR", "region": "ue"},
  LV: {"name": "Letonia", "cur": "EUR", "region": "ue"},
  EE: {"name": "Estonia", "cur": "EUR", "region": "ue"},
+ RO: {"name": "Rumanía", "cur": "RON", "region": "ue"},
+ CY: {"name": "Chipre", "cur": "EUR", "region": "ue"},
+ MT: {"name": "Malta", "cur": "EUR", "region": "ue"},
+ MD: {"name": "Moldavia", "cur": "MDL", "region": "resto_europa"},
+ LI: {"name": "Liechtenstein", "cur": "CHF", "region": "resto_europa"},
+ MC: {"name": "Mónaco", "cur": "EUR", "region": "resto_europa"},
+ SM: {"name": "San Marino", "cur": "EUR", "region": "resto_europa"},
 }
 # Gasóleo y gasolina 95 (€/l con impuestos), Weekly Oil Bulletin del 14-12-2026
 FUEL = {DE: (2.080, 1.925), BE: (2.041, 1.703), NL: (2.048, 2.082), LU: (1.748, 1.591), DK: (1.879, 2.029), IE: (1.917, 1.730),
         SE: (1.958, 1.613), FI: (2.268, 1.914), PL: (1.516, 1.303), CZ: (1.640, 1.541), SK: (1.761, 1.542), HU: (1.807, 1.574),
-        LT: (2.078, 1.669), LV: (1.856, 1.655), EE: (1.870, 1.636)}
+        LT: (2.078, 1.669), LV: (1.856, 1.655), EE: (1.870, 1.636), RO: (1.848, 1.672), CY: (1.867, 1.475), MT: (1.210, 1.340)}
 # Monedas propias: unidades por 1 EUR del BCE (18-12-2026)
-FX = {"DKK": 7.4756, "SEK": 11.2830, "NOK": 10.7000, "ISK": 136.40, "PLN": 4.4383, "CZK": 24.500, "HUF": 365.70}
+FX = {"DKK": 7.4756, "SEK": 11.2830, "NOK": 10.7000, "ISK": 136.40, "PLN": 4.4383, "CZK": 24.500, "HUF": 365.70, "RON": 5.3497, "MDL": 20.064}
+# Fuente del cambio si no es el BCE (que no publica el leu moldavo)
+FX_SRC = {"MDL": "bnr_1812"}
 # Nivel de precios (UE = 100) de alimentos y de restaurantes y hoteles, Eurostat-OCDE 2025 (fuentes pli_2025 y pli_2025_hot)
 PLI_FOOD = {DE: 102, BE: 105, NL: 99, LU: 122, DK: 121, IE: 116, SE: 110, FI: 108, NO: 133, IS: 156,
-            PL: 90, CZ: 90, SK: 83, HU: 95, LT: 103, LV: 108, EE: 110}
+            PL: 90, CZ: 90, SK: 83, HU: 95, LT: 103, LV: 108, EE: 110, RO: 80, CY: 100, MT: 113}
 PLI_HOTEL = {DE: 108, BE: 117, NL: 120, LU: 119, DK: 142, IE: 118, SE: 123, FI: 122, NO: 140, IS: 173,
-             PL: 81, CZ: 70, SK: 85, HU: 82, LT: 83, LV: 87, EE: 88}
+             PL: 81, CZ: 70, SK: 85, HU: 82, LT: 83, LV: 87, EE: 88, RO: 59, CY: 85, MT: 91}
 # Camping: PiNCAMP 2026 (2 adultos + 1 niño, parcela de autocaravana, temporada alta); sin cifra del país, la media europea
 CAMPING = {DE: 41, NL: 43, DK: 51, NO: 38, SE: 40}
 CAMPING_EU = 49
@@ -132,13 +161,31 @@ DIVISAS = {DK: "Corona danesa (DKK), casi fija al euro. El MAEC dice que los no 
            SE: "Corona sueca (SEK). Casi nadie acepta efectivo: comercios, restaurantes y transportes piden tarjeta (MAEC).",
            PL: "Esloti (PLN). Algunos comercios solo aceptan efectivo: mejor sacarlo en cajeros que en las casas de cambio (kantor) de aeropuertos y zonas turísticas (MAEC).",
            CZ: "Corona checa (CZK). Cambiar solo en bancos u oficinas oficiales mirando el tipo anunciado; nunca a particulares en la calle (MAEC).",
-           HU: "Forinto (HUF). Algunos comercios pequeños solo aceptan efectivo; evitar cambiar en el aeropuerto y en la calle (MAEC)."}
+           HU: "Forinto (HUF). Algunos comercios pequeños solo aceptan efectivo; evitar cambiar en el aeropuerto y en la calle (MAEC).",
+           RO: "Leu rumano (RON). Rechaza la conversión a euros en el datáfono y no cambies en el aeropuerto de Bucarest (MAEC).",
+           CY: "Euro. Algunos comercios y taxis no aceptan tarjeta: lleva efectivo. En el norte la moneda es la lira turca, aunque casi todos aceptan euros (MAEC)."}
 
 
 def maec(k, upd, worst, txt):
     """Ficha de seguridad del MAEC (fuente k de SRC, fecha de actualización, peor nivel y resumen)."""
     return {"source_name": "MAEC – Recomendaciones de viaje", "url": SRC[k][1], "source_type": "A", "updated": upd,
             "consulted": HOY, "worst": worst, "summary": txt, "status": "confirmado"}
+
+
+def vida_pli(d, c, food, hotel, like=None, src=None):
+    """Comida y hotel de un país por su nivel de precios (Eurostat-OCDE 2025) frente a España. like: país cuyo nivel se usa
+    cuando el propio no está en las tablas (microestados y Moldavia), con fiabilidad baja; src: fuente de ese nivel."""
+    if like:
+        why = f"Sin cifra propia en Eurostat-OCDE: se usa el nivel de precios de {like}. Tómalo como orientación."
+        d(c, "vida", "comida_pp_dia", "Comida por persona y día (comprando en tiendas)", round(ES_FOOD_DAY * food / ES_PLI, 2), "/persona/día", "EUR", src or "pli_2025",
+          "estimado", "baja", why)
+        d(c, "vida", "hotel_noche", "Hotel, habitación por noche (precio medio de todos los hoteles)", round(ES_HOTEL * hotel / ES_PLI_HOT), "/noche", "EUR",
+          src or "pli_2025_hot", "estimado", "baja", why)
+        return
+    d(c, "vida", "comida_pp_dia", "Comida por persona y día (comprando en tiendas)", round(ES_FOOD_DAY * food / ES_PLI, 2), "/persona/día", "EUR", "pli_2025", "estimado", "media",
+      f"Gasto medio en comida en casa en España, 6,18 €/persona/día (INE 2025), por el nivel de precios de alimentos de {c} ({food}) frente a España (95), Eurostat-OCDE 2025.")
+    d(c, "vida", "hotel_noche", "Hotel, habitación por noche (precio medio de todos los hoteles)", round(ES_HOTEL * hotel / ES_PLI_HOT), "/noche", "EUR",
+      "pli_2025_hot", "estimado", "media", hotel_note(c, hotel))
 
 
 def basics(g, c):
@@ -148,8 +195,8 @@ def basics(g, c):
     d, cur = g["d"], COUNTRIES[c]["cur"]
     if cur == "EUR":
         d(c, "economia", "fx_eur", "Moneda", 1, "EUR/EUR", "EUR", "ue_libre", "confirmado", "alta", "Euro.")
-    else:
-        d(c, "economia", "fx_eur", f"Tipo de cambio oficial ({cur} por 1 EUR)", FX[cur], f"{cur}/EUR", cur, "ecb_1812", "confirmado", "alta",
+    elif cur in FX:
+        d(c, "economia", "fx_eur", f"Tipo de cambio oficial ({cur} por 1 EUR)", FX[cur], f"{cur}/EUR", cur, FX_SRC.get(cur, "ecb_1812"), "confirmado", "alta",
           "Se actualiza automáticamente al abrir la app con conexión. La tarjeta se acepta casi en todas partes.")
     if COUNTRIES[c]["region"] == "ue":
         d(c, "economia", "divisas", "Dinero en frontera", "Declarar 10.000 € o más en efectivo al entrar o salir de la UE", "", "", "ue_cash", "confirmado", "alta",
@@ -163,10 +210,8 @@ def basics(g, c):
         d(c, "aduanas", "importacion", "Importación temporal del vehículo", "No hace falta: vehículo matriculado en la UE", "", "", "ue_libre", "confirmado", "alta", "")
         d(c, "aduanas", "coste", "Coste de importación temporal", 0, "", "EUR", "ue_libre", "confirmado", "alta", "")
         d(c, "seguros", "carta_verde", "¿Vale la Carta Verde?", True, "", "", "race_cv", "confirmado", "alta", "Con matrícula de la UE la propia matrícula prueba el seguro.")
-    d(c, "vida", "comida_pp_dia", "Comida por persona y día (comprando en tiendas)", round(ES_FOOD_DAY * PLI_FOOD[c] / ES_PLI, 2), "/persona/día", "EUR", "pli_2025", "estimado", "media",
-      f"Gasto medio en comida en casa en España, 6,18 €/persona/día (INE 2025), por el nivel de precios de alimentos de {c} ({PLI_FOOD[c]}) frente a España (95), Eurostat-OCDE 2025.")
-    d(c, "vida", "hotel_noche", "Hotel, habitación por noche (precio medio de todos los hoteles)", round(ES_HOTEL * PLI_HOTEL[c] / ES_PLI_HOT), "/noche", "EUR",
-      "pli_2025_hot", "estimado", "media", hotel_note(c, PLI_HOTEL[c]))
+    if c in PLI_FOOD:
+        vida_pli(d, c, PLI_FOOD[c], PLI_HOTEL[c])
     pc = "Media de PiNCAMP de 2026 en temporada alta para 2 adultos y 1 niño con parcela de autocaravana: para 2 adultos y fuera de temporada será menos."
     if c in CAMPING:
         d(c, "vida", "camping_noche", "Camping por noche", CAMPING[c], "/noche", "EUR", "pincamp", "estimado", "media", pc)
@@ -303,6 +348,7 @@ def add(g):
     ]
     add_norte(g)
     add_este(g)
+    add_sur(g)
     g["HOY"] = prev
 
 
@@ -594,4 +640,140 @@ def add_este(g):
             ["PUT", "HAM", "autopista"], ["HAM", "AMS", "autopista"], ["AMS", "BRU", "autopista"], ["BRU", "PAR", "autopista"], ["PAR", "BOD", "autopista"],
             ["BOD", "BIO", "autopista"]],
             "days": {"FR": 4, BE: 1, NL: 1, DE: 3, PL: 4, LT: 5, LV: 4, EE: 5, FI: 2, SE: 3, DK: 2}},
+    ]
+
+
+def copia(g, c, like, ids, why):
+    """Copia a c los datos ids de su vecino like (microestados sin cifra propia), con la fuente del vecino, estimado y baja."""
+    for k in ids:
+        x = next(x for x in g["data"] if x["id"] == f"{like}.{k}")
+        cat, key = k.split(".")
+        g["d"](c, cat, key, x["label"], x["value"], x["unit"], x["currency"], x["source"], "estimado", "baja", why)
+
+
+def add_sur(g):
+    """Bloque 4: Rumanía, Moldavia, Chipre y Malta, y los microestados Liechtenstein, Mónaco y San Marino (el Vaticano no va:
+    no se entra con vehículo). Con la rovinieta rumana, la viñeta moldava, los ferris a Malta y Chipre y la ruta base de
+    Rumanía y Moldavia."""
+    d, b, f = g["d"], g["b"], g["f"]
+
+    # ---------- Moldavia (fuera de la UE): lo que en la UE da basics() ----------
+    d(MD, "economia", "divisas", "Dinero en frontera", "Divisas sin límite al entrar si se declaran; al salir, menos de 10.000 € en efectivo", "", "", "maec_md",
+      "confirmado", "alta", "Leu moldavo (MDL). Cambiar solo en casas de cambio autorizadas (MAEC).")
+    nf = "Precio máximo fijado por la ANRE del 19 al 21-12-2026; cambia cada pocos días."
+    d(MD, "combustible", "gasoleo", "Gasóleo (precio por litro)", 28.01, "/l", "MDL", "anre_md", "confirmado", "media", nf)
+    d(MD, "combustible", "gasolina", "Gasolina 95 (precio por litro)", 28.10, "/l", "MDL", "anre_md", "confirmado", "media", nf)
+    d(MD, "visados", "visado", "Visado", "No: 90 días en 180 con DNI o pasaporte (lleva los dos, en sitios distintos)", "", "", "maec_md", "confirmado", "alta", "", nat="ES")
+    d(MD, "visados", "coste", "Coste del visado", 0, "", "EUR", "maec_md", "confirmado", "alta", "", nat="ES")
+    d(MD, "aduanas", "importacion", "Importación temporal del vehículo", "Hasta 180 días en 12 meses con el permiso de circulación original", "", "", "vama_md",
+      "confirmado", "media", "Norma de aduanas desde el 01-01-2023 para vehículos con matrícula extranjera de particulares (IPN, 2023). Además, viñeta (ver Carreteras).")
+    d(MD, "aduanas", "coste", "Coste de importación temporal", 0, "", "EUR", "vama_md", "confirmado", "media", "")
+    d(MD, "seguros", "carta_verde", "¿Vale la Carta Verde?", True, "", "", "mfa_md", "confirmado", "alta", "Moldavia pide la Carta Verde para entrar en coche: comprueba que «MD» no está tachado.")
+    vida_pli(d, MD, PLI_FOOD[RO], PLI_HOTEL[RO], like="Rumanía")
+
+    # ---------- Microestados: lo que no tienen propio, el de su vecino ----------
+    for c, like, name, k, cur_note in ((LI, "CH", "Suiza", "maec_li", "Franco suizo (CHF); algunos comercios y cajeros del centro aceptan o dan euros (MAEC)."),
+                                       (MC, "FR", "Francia", "maec_mc", "Euro."), (SM, "IT", "Italia", "maec_sm", "Euro, por acuerdo con Italia: no es de la zona euro, pero lo usa (MAEC).")):
+        why = f"Sin cifra propia: la de {name}. Tómalo como orientación."
+        copia(g, c, like, ["combustible.gasoleo", "combustible.gasolina"] + (["economia.fx_eur"] if c == LI else []), why)
+        d(c, "economia", "divisas", "Dinero en frontera", "Sin control de efectivo en la frontera con su vecino", "", "", k, "estimado", "media", cur_note)
+        d(c, "visados", "visado", "Visado", f"No: se entra por {name} (DNI o pasaporte)", "", "", k, "confirmado", "alta", "", nat="ES")
+        d(c, "visados", "coste", "Coste del visado", 0, "", "EUR", k, "confirmado", "alta", "", nat="ES")
+        d(c, "aduanas", "importacion", "Importación temporal del vehículo", f"No hace falta: unión aduanera con {name}", "", "", k, "confirmado", "media",
+          "Liechtenstein está en el territorio aduanero suizo: al venir de Austria hay aduana suiza." if c == LI else "")
+        d(c, "aduanas", "coste", "Coste de importación temporal", 0, "", "EUR", k, "confirmado", "media", "")
+        d(c, "seguros", "carta_verde", "¿Vale la Carta Verde?", True, "", "", "race_cv", "estimado", "media", f"Va con la de {name}: comprueba que tu póliza lo cubre.")
+        food = (PLI_FOOD_ALP if like == "CH" else PLI_FOOD_SUR)[like]
+        hotel = (PLI_HOTEL_ALP if like == "CH" else PLI_HOTEL_SUR)[like]
+        vida_pli(d, c, food, hotel, like=name)
+
+    # ---------- Carreteras ----------
+    d(RO, "carreteras", "peajes", "Peajes y normas", "Rovinieta (viñeta electrónica) en todas las carreteras nacionales hasta 3,5 t; motos gratis; algunos puentes del Danubio, aparte", "", "", "adac_ro",
+      "confirmado", "media",
+      "Se compra en gasolineras OMV, Petrom y MOL, en Correos o por internet (MAEC). Precios para Euro 6; desde octubre de 2026 cuesta más con motores más viejos (ADAC no da cuánto). "
+      "Más de 3,5 t: peaje por km (TollRo) para camiones; no está claro para autocaravanas pesadas. Puentes, un sentido: Fetești–Cernavodă 19 RON, Giurgeni–Vadu Oii 11 RON, "
+      "Calafat–Vidin 6 €, Giurgiu–Ruse 2 € (más de 3,5 t, 12 €), motos gratis. Alcohol cero; osos en los bosques: no salgas del vehículo si ves uno (MAEC).")
+    d(MD, "carreteras", "peajes", "Peajes y normas", "Viñeta electrónica obligatoria para vehículos con matrícula extranjera (motos no)", "", "", "adac_md",
+      "confirmado", "media",
+      "Se compra en gasolineras, en el banco Moldova Agroindbank o por internet (vinieta.gov.md). Con remolque, el doble; más de 3,5 t, más cara (ADAC no da precio): "
+      "la app usa la de coche. Alcohol cero; luces y neumáticos de invierno del 01-11 al 31-03; mejor no conducir de noche fuera de las ciudades (MAEC).")
+    d(CY, "carreteras", "peajes", "Peajes y normas", "Sin peajes. Se circula por la IZQUIERDA", "", "", "maec_cy", "confirmado", "alta",
+      "Al norte se cruza solo por los pasos de la Línea Verde (Ayios Dometios, Ayios Nikolaos, Pergamos, Zodhia, Limnitis, Dherynia y Lefka) con un seguro aparte que se paga en el paso. "
+      "Accidentes muy frecuentes (MAEC).")
+    d(MT, "carreteras", "peajes", "Peajes y normas", "Sin peajes. Se circula por la IZQUIERDA", "", "", "maec_mt", "confirmado", "alta",
+      "Carreteras estrechas, algunas en mal estado y con mala señalización; 50 en ciudad y 80 en carretera. Para ir a Gozo en ferri, comprueba que el seguro lo cubre (MAEC).")
+    d(LI, "carreteras", "peajes", "Peajes y normas", "Sin autopistas; la viñeta suiza solo si llegas por autopista suiza", "", "", "maec_li", "confirmado", "media",
+      "Más de 3,5 t: la tasa suiza de pesados también vale aquí (territorio aduanero suizo). En primavera, aludes y corrimientos de tierra; en verano, tormentas fuertes (MAEC).")
+    d(MC, "carreteras", "peajes", "Peajes y normas", "Sin peajes propios (la autopista A8 francesa de llegada sí es de pago)", "", "", "maec_mc", "estimado", "media",
+      "Calles estrechas y empinadas: mejor dejar el vehículo grande fuera y entrar en transporte público.")
+    d(SM, "carreteras", "peajes", "Peajes y normas", "Sin peajes", "", "", "maec_sm", "estimado", "media",
+      "La carretera desde Rímini sube al monte Titano; en el centro histórico no se entra con vehículo. Precios más bajos que en Italia (MAEC).")
+    for c, cur, src, passes, max_kg, note in (
+            (RO, "RON", "adac_ro", {"10dias": 30, "mes": 48, "2meses": 76, "anual": 254}, 3500, "Por encima, peaje por km (TollRo) para camiones: no entra en el presupuesto."),
+            (MD, "EUR", "adac_md", {"semana": 4, "mes": 16}, None, "")):
+        per = {"semana": ("7 días", "/semana"), "10dias": ("10 días", "/10 días"), "mes": ("1 mes", "/mes"), "2meses": ("2 meses", "/2 meses"), "anual": ("1 año", "/año")}
+        for p, v in passes.items():
+            d(c, "carreteras", f"vineta_{p}", f"Viñeta (hasta 3,5 t), {per[p][0]}", v, per[p][1], cur, src, "confirmado", "media", "Precio de 2026 según ADAC.")
+        if max_kg:
+            d(c, "carreteras", "vineta_max_kg", "Peso máximo con viñeta", max_kg, "kg", "", src, "confirmado", "media", note)
+
+    # ---------- Seguridad del MAEC ----------
+    g["safety"].update({
+        RO: maec("maec_ro", "2026-09-01", "bajo", "País seguro. En Bucarest, evitar partes de Ferentari y Rahova y, de noche, los alrededores de la estación Gara de Nord. "
+                 "Carteristas; copias de tarjetas en hostelería; drogas en bebidas en el ocio nocturno. Muchos osos pardos: pregunta a SALVAMONT antes de ir al monte. Emergencias 112."),
+        MD: maec("maec_md", "2025-06-24", "alto", "Evitar Transnistria (al este del río Dniéster): apenas hay ayuda consular. Carteristas en aglomeraciones; prohibido fotografiar "
+                 "instalaciones militares o policiales; controles de policía frecuentes; evitar manifestaciones. Policía 902; ambulancia 903."),
+        CY: maec("maec_cy", "2026-10-05", "alto", "Evitar la Línea Verde (zona de separación con campos de minas). Riesgo medio en el norte ocupado, con zonas militares turcas "
+                 "prohibidas, y en las bases británicas. Criminalidad baja; en el norte, cobros indebidos con tarjeta. Emergencias 112."),
+        MT: maec("maec_mt", "2026-11-25", "medio", "Criminalidad baja. Riesgo medio de noche en Paceville–St Julian's (agresiones, robos y drogas en las bebidas). "
+                 "Carteristas en discotecas, playas y autobuses. Emergencias 112."),
+        LI: maec("maec_li", "2025-07-09", "bajo", "País muy seguro. Aludes y corrimientos de tierra en el deshielo y tormentas fuertes en verano. Emergencias 112; policía 117."),
+        MC: maec("maec_mc", "2026-06-04", "bajo", "Sin zonas de riesgo: las precauciones normales en zonas turísticas. El consulado de España más cercano está en Marsella."),
+        SM: maec("maec_sm", "2025-03-07", "bajo", "Sin zonas de riesgo ni restricciones. La embajada de España está en Roma."),
+    })
+
+    # ---------- Lugares ----------
+    g["places"] += [{"id": p[0], "name": p[1], "country": p[2], "lat": p[3], "lon": p[4], "type": p[5], "region": ""} for p in [
+        ("TSR", "Timișoara", RO, 45.75, 21.23, "ciudad"), ("CLJ", "Cluj-Napoca", RO, 46.77, 23.59, "ciudad"), ("SGM", "Sighetu Marmației (Maramureș)", RO, 47.93, 23.89, "ciudad"),
+        ("IAS", "Iași", RO, 47.16, 27.59, "ciudad"), ("BUH", "Bucarest", RO, 44.43, 26.10, "ciudad"), ("BRV", "Brașov", RO, 45.65, 25.61, "ciudad"),
+        ("SBZ", "Sibiu", RO, 45.79, 24.15, "ciudad"), ("KIV", "Chisináu", MD, 47.01, 28.86, "ciudad"),
+        ("PIR", "El Pireo", "GR", 37.94, 23.64, "puerto"), ("LMS", "Limasol", CY, 34.68, 33.04, "puerto"), ("NIC", "Nicosia", CY, 35.17, 33.36, "ciudad"),
+        ("PFO", "Pafos", CY, 34.77, 32.42, "ciudad"), ("PZL", "Pozzallo", "IT", 36.73, 14.85, "puerto"), ("VLT", "La Valeta", MT, 35.90, 14.51, "puerto"),
+        ("VDZ", "Vaduz", LI, 47.14, 9.52, "ciudad"), ("MCM", "Mónaco", MC, 43.74, 7.42, "ciudad"), ("SMR", "San Marino", SM, 43.94, 12.45, "ciudad"),
+    ]]
+
+    # ---------- Fronteras ----------
+    sch = "Frontera interior Schengen: sin controles fijos."
+    g["borders"] += [
+        b("HU", RO, "Borș – Ártánd, Nădlac – Csanádpalota y otros", "abierta", "ec_schengen", sch + " Rovinieta rumana antes de la primera carretera nacional."),
+        b("BG", RO, "Ruse – Giurgiu, Vidin – Calafat y otros", "abierta", "ec_schengen", sch + " Puentes del Danubio de pago."),
+        b("RS", RO, "Porțile de Fier I (Đerdap) y otros", "abierta", "ec_schengen", "Entrada o salida de Schengen y de la UE: pasaportes y aduana."),
+        b(RO, MD, "Albița – Leușeni, Sculeni y otros", "abierta", "maec_md",
+          "Salida de la UE y de Schengen: pasaporte o DNI, aduana, Carta Verde y viñeta moldava. No entres en Transnistria."),
+        b("CH", LI, "Buchs – Schaan, Sargans – Balzers y otros", "abierta", "maec_li", "Sin controles: misma aduana y moneda que Suiza."),
+        b("AT", LI, "Feldkirch-Tisis – Schaanwald", "abierta", "maec_li", sch + " Aduana suiza: Liechtenstein está en el territorio aduanero suizo."),
+        b("FR", MC, "Mónaco (sin frontera física)", "abierta", "maec_mc", "Sin controles."),
+        b("IT", SM, "Dogana – Serravalle y otros", "abierta", "maec_sm", "Sin controles."),
+    ]
+
+    # ---------- Ferris ----------
+    xeito = g["XEITO_NOTE"]
+    g["ferries"] += [
+        f("F_PZL_VLT", "PZL", "VLT", "Virtu Ferries", 1.75, "hasta 3 diarios", 155, "fh_pzl_mt",
+          xeito + "Camper desde 155 €, coche desde 105 €, moto desde 78 € (Ferryhopper).", car=(105, "fh_pzl_mt")),
+        f("F_PIR_LMS", "PIR", "LMS", "Scandro Holdings (AF Marina)", 30, "1-2 semanales", 141, "scandro",
+          xeito + "Autocaravana de hasta 5 m, 141 € con tasas; coche, 134 €; moto, 93 €; cada adulto, desde 51 € en camarote (tarifas de 2025, que en 2026 no cambian). "
+          "El único ferri con vehículos a la República de Chipre: 22 viajes de ida y vuelta del 29-05 al 01-09-2026 (Sigmalive). "
+          "Al norte llegan ferris desde Turquía, pero el MAEC recomienda entrar y salir siempre por la zona de la República.",
+          season="finales de mayo a principios de septiembre", ref_len=5, car=(134, "scandro")),
+    ]
+
+    # ---------- Rutas predefinidas ----------
+    g["routes"] += [
+        {"id": "R_RUMANIA", "name": "Rumanía y Moldavia (Bilbao … Budapest … Transilvania … Maramureș … Chisináu … Bucarest … Brașov … Sibiu)", "legs": [
+            ["BIO", "BOD", "autopista"], ["BOD", "SXB", "autopista"], ["SXB", "MUC", "autopista"], ["MUC", "VIE", "autopista"], ["VIE", "BPS", "autopista"],
+            ["BPS", "CLJ", "autopista"], ["CLJ", "SGM", "convencional"], ["SGM", "IAS", "convencional"], ["IAS", "KIV", "convencional"], ["KIV", "BUH", "convencional"],
+            ["BUH", "BRV", "convencional"], ["BRV", "SBZ", "convencional"], ["SBZ", "TSR", "autopista"], ["TSR", "BPS", "autopista"], ["BPS", "VIE", "autopista"],
+            ["VIE", "MUC", "autopista"], ["MUC", "SXB", "autopista"], ["SXB", "BOD", "autopista"], ["BOD", "BIO", "autopista"]],
+            "days": {"FR": 4, "DE": 4, "AT": 2, "HU": 3, RO: 14, MD: 3}},
     ]

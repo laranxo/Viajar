@@ -1264,6 +1264,73 @@
      "consulted": "2026-12-21"
     }
    ]
+  },
+  "R_RUMANIA": {
+   "summary": {
+    "es": "Rumanía y Moldavia en unas cinco semanas desde Bilbao: Budapest, Transilvania (Cluj, Sibiu, Brașov), las iglesias de madera de Maramureș, Iași, Chisináu, Bucarest y vuelta por Timișoara. Rovinieta rumana y viñeta moldava, ya en el presupuesto. Entre Moldavia y Rumanía hay aduana de la UE; no entres en Transnistria. Osos en los bosques: duerme en sitios con gente. Mejor de mayo a octubre.",
+    "en": "Romania and Moldova in about five weeks from Bilbao: Budapest, Transylvania (Cluj, Sibiu, Brașov), the wooden churches of Maramureș, Iași, Chișinău, Bucharest and back via Timișoara. Romanian rovinieta and Moldovan vignette, already in the budget. Between Moldova and Romania there are EU customs; do not enter Transnistria. Bears in the forests: sleep where there are people. Best from May to October.",
+    "fr": "La Roumanie et la Moldavie en cinq semaines environ depuis Bilbao : Budapest, la Transylvanie (Cluj, Sibiu, Brașov), les églises en bois du Maramureș, Iași, Chișinău, Bucarest et retour par Timișoara. Rovinieta roumaine et vignette moldave, déjà dans le budget. Entre la Moldavie et la Roumanie, douane de l’UE ; n’entrez pas en Transnistrie. Ours dans les forêts : dormez là où il y a du monde. Idéal de mai à octobre.",
+    "de": "Rumänien und Moldau in etwa fünf Wochen ab Bilbao: Budapest, Siebenbürgen (Cluj, Sibiu, Brașov), die Holzkirchen der Maramureș, Iași, Chișinău, Bukarest und zurück über Timișoara. Rumänische Rovinieta und moldauische Vignette, schon im Budget. Zwischen Moldau und Rumänien gibt es EU-Zoll; nicht nach Transnistrien fahren. Bären in den Wäldern: dort schlafen, wo Menschen sind. Am besten von Mai bis Oktober.",
+    "it": "Romania e Moldavia in circa cinque settimane da Bilbao: Budapest, la Transilvania (Cluj, Sibiu, Brașov), le chiese di legno del Maramureș, Iași, Chișinău, Bucarest e ritorno da Timișoara. Rovinieta rumena e vignetta moldava, già nel budget. Tra Moldavia e Romania c’è la dogana UE; non entrare in Transnistria. Orsi nei boschi: dormi dove c’è gente. Meglio da maggio a ottobre."
+   },
+   "see": [
+    {
+     "place": "SBZ",
+     "what": {
+      "es": "Sibiu y la carretera Transfăgărășan (abierta de julio a octubre)",
+      "en": "Sibiu and the Transfăgărășan road (open July to October)",
+      "fr": "Sibiu et la route Transfăgărășan (ouverte de juillet à octobre)",
+      "de": "Sibiu und die Transfăgărășan-Straße (Juli bis Oktober offen)",
+      "it": "Sibiu e la strada Transfăgărășan (aperta da luglio a ottobre)"
+     }
+    },
+    {
+     "place": "BRV",
+     "what": {
+      "es": "Brașov, el castillo de Bran y la iglesia fortificada de Prejmer",
+      "en": "Brașov, Bran Castle and the fortified church of Prejmer",
+      "fr": "Brașov, le château de Bran et l’église fortifiée de Prejmer",
+      "de": "Brașov, Schloss Bran und die Kirchenburg Tartlau",
+      "it": "Brașov, il castello di Bran e la chiesa fortificata di Prejmer"
+     }
+    },
+    {
+     "place": "SGM",
+     "what": {
+      "es": "las iglesias de madera de Maramureș y el Cementerio Alegre de Săpânța",
+      "en": "the wooden churches of Maramureș and the Merry Cemetery of Săpânța",
+      "fr": "les églises en bois du Maramureș et le Cimetière joyeux de Săpânța",
+      "de": "die Holzkirchen der Maramureș und der Fröhliche Friedhof von Săpânța",
+      "it": "le chiese di legno del Maramureș e il Cimitero allegro di Săpânța"
+     }
+    },
+    {
+     "place": "KIV",
+     "what": {
+      "es": "Chisináu y las bodegas de Cricova y Mileștii Mici",
+      "en": "Chișinău and the wine cellars of Cricova and Mileștii Mici",
+      "fr": "Chișinău et les caves de Cricova et Mileștii Mici",
+      "de": "Chișinău und die Weinkeller von Cricova und Mileștii Mici",
+      "it": "Chișinău e le cantine di Cricova e Mileștii Mici"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Romania",
+     "url": "https://en.wikivoyage.org/wiki/Romania",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    },
+    {
+     "source_name": "Wikivoyage – Moldova",
+     "url": "https://en.wikivoyage.org/wiki/Moldova",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    }
+   ]
   }
  }
 }

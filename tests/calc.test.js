@@ -950,6 +950,38 @@ test('Polonia, Chequia, Eslovaquia, Hungría y bálticos: ficha con fuente, viñ
   assert.ok(B.byCountry.PL.peajes > 0 && !B.byCountry.DE?.peajes, 'peaje de la A2 en Polonia');
 });
 
+test('Rumanía, Moldavia, Chipre, Malta y microestados: ficha con fuente, rovinieta y viñeta moldava, ferris a Malta y Chipre y ruta base', async () => {
+  const {isSchengen, isEU} = await import('../js/countries.js');
+  const {vignette} = await import('../js/rules.js');
+  const val = id => DB.data.find(d => d.id === id);
+  const keys = ['economia.fx_eur', 'economia.divisas', 'combustible.gasoleo', 'combustible.gasolina', 'visados.visado.ES', 'aduanas.importacion', 'seguros.carta_verde',
+    'carreteras.peajes', 'vida.comida_pp_dia', 'vida.hotel_noche', 'vida.camping_noche', 'mantenimiento.iveco'];
+  for (const c of ['RO', 'MD', 'CY', 'MT', 'LI', 'MC', 'SM']) {
+    for (const k of keys) {
+      if (k === 'economia.fx_eur' && ['MC', 'SM'].includes(c)) continue; // euro: sin cambio
+      const x = val(`${c}.${k}`); assert.ok(x && x.value != null && /^https:\/\//.test(x.url), `${c}.${k}`);
+    }
+    assert.ok(DB.safety[c]?.summary && DB.safety[c].url, `seguridad de ${c}`);
+  }
+  assert.ok(['RO', 'CY', 'MT'].every(isEU) && !['MD', 'LI', 'MC', 'SM'].some(isEU));
+  assert.ok(isSchengen('RO') && isSchengen('MT') && isSchengen('LI') && !isSchengen('CY') && !isSchengen('MD'));
+  assert.ok(['LI', 'MC', 'SM'].every(c => doubt(val(`${c}.combustible.gasoleo`))), 'microestados: el gasóleo del vecino, como dato dudoso');
+  assert.ok(doubt(val('MD.vida.comida_pp_dia')), 'Moldavia: comida con el nivel de Rumanía, dudoso');
+  // Rumanía: 10 días 30 RON; motos gratis; más de 3,5 t, por km
+  const car = {type: 'autocaravana', mma: 3500}, moto = {type: 'moto'}, truck = {type: 'camion', mma: 9000, axles: 2};
+  assert.ok(Math.abs(vignette('RO', 10, car).eur - 30 / 5.3497) < 0.01);
+  assert.equal(vignette('RO', 10, moto), null);
+  assert.deepEqual(vignette('RO', 3, truck), {eur: null, heavy: true});
+  assert.equal(vignette('MD', 20, car).eur, 12, 'Moldavia: 20 días = tres semanas (12 €), más barato que el mes (16 €)');
+  for (const id of ['F_PZL_VLT', 'F_PIR_LMS']) assert.ok(DB.ferries.find(x => x.id === id)?.price_camper_from_eur > 0, id);
+  const r = DB.routes.find(x => x.id === 'R_RUMANIA');
+  r.legs.forEach(([a, b], i) => { assert.ok(place(a) && place(b), `${a}–${b}`); if (i) assert.equal(r.legs[i - 1][1], a, 'tramos seguidos'); });
+  assert.equal(r.legs[0][0], r.legs.at(-1)[1], 'vuelve a donde empieza');
+  const R = compute(newScenario(r));
+  assert.ok(['RO', 'MD', 'HU'].every(c => [...R.visited].includes(c)));
+  assert.ok(R.cost.peajes > 0, 'rovinieta, viñetas húngara, austriaca y moldava');
+});
+
 test('Canadá y México: región de Norteamérica, rutas base con sus fronteras y el ferri de Baja', () => {
   for (const c of ['CA', 'MX']) assert.equal(DB.countries[c].region, 'america', c);
   const ids = r => DB.routes.find(x => x.id === r).legs.flat();

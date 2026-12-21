@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mapa ligero sin conexión de los países que Natural Earth 1:10m deja sin carreteras (hoy, Andorra), de OpenStreetMap.
+"""Mapa ligero sin conexión de los países que Natural Earth 1:10m deja sin carreteras (Andorra y los microestados), de OpenStreetMap.
 
 Natural Earth no tiene ninguna carretera de Andorra a escala 1:10m, así que su paquete se hace con las carreteras
 principales (motorway, trunk, primary → clase 1; secondary → 2; tertiary → 3) y las poblaciones (city, town, village)
@@ -14,7 +14,7 @@ import datetime, json, os, sys, time, urllib.parse, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_offline import simplify, TOL  # misma simplificación que el resto de zonas
 
-ZONES = {"AD": "Andorra"}  # zona (código ISO del país): nombre
+ZONES = {"AD": "Andorra", "LI": "Liechtenstein", "MC": "Mónaco", "SM": "San Marino"}  # zona (código ISO del país): nombre
 SERVERS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"]
 CLASS = {"motorway": 1, "trunk": 1, "primary": 1, "secondary": 2, "tertiary": 3}
 SOURCE = "OpenStreetMap vía Overpass API (ODbL · © colaboradores de OpenStreetMap)"

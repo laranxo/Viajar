@@ -588,6 +588,104 @@
   "towns": 6
  },
  {
+  "zone": "RO",
+  "name": "Rumanía",
+  "bbox": [
+   20.24,
+   43.67,
+   29.71,
+   48.26
+  ],
+  "file": "data/offline/RO.json",
+  "bytes": 32405,
+  "roads": 172,
+  "towns": 41
+ },
+ {
+  "zone": "MD",
+  "name": "Moldavia",
+  "bbox": [
+   26.62,
+   45.45,
+   30.13,
+   48.48
+  ],
+  "file": "data/offline/MD.json",
+  "bytes": 8134,
+  "roads": 41,
+  "towns": 5
+ },
+ {
+  "zone": "CY",
+  "name": "Chipre",
+  "bbox": [
+   32.3,
+   34.57,
+   34.05,
+   35.18
+  ],
+  "file": "data/offline/CY.json",
+  "bytes": 5345,
+  "roads": 74,
+  "towns": 2
+ },
+ {
+  "zone": "MT",
+  "name": "Malta",
+  "bbox": [
+   14.18,
+   35.82,
+   14.57,
+   36.08
+  ],
+  "file": "data/offline/MT.json",
+  "bytes": 325,
+  "roads": 1,
+  "towns": 1
+ },
+ {
+  "zone": "LI",
+  "name": "Liechtenstein",
+  "bbox": [
+   9.48,
+   47.06,
+   9.61,
+   47.27
+  ],
+  "file": "data/offline/LI.json",
+  "bytes": 263,
+  "roads": 1,
+  "towns": 1
+ },
+ {
+  "zone": "MC",
+  "name": "Mónaco",
+  "bbox": [
+   7.38,
+   43.73,
+   7.44,
+   43.77
+  ],
+  "file": "data/offline/MC.json",
+  "bytes": 207,
+  "roads": 0,
+  "towns": 1
+ },
+ {
+  "zone": "SM",
+  "name": "San Marino",
+  "bbox": [
+   12.4,
+   43.89,
+   12.51,
+   43.99
+  ],
+  "file": "data/offline/SM.json",
+  "bytes": 362,
+  "roads": 1,
+  "towns": 1
+ },
+ {
   "zone": "CA",
   "name": "Canadá",
   "bbox": [
