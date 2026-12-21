@@ -460,6 +460,8 @@ img.ph-none{display:none}
 .stoplist .leg .row input{width:90px}
 details.smenu{position:relative}details.smenu>summary{list-style:none}details.smenu>summary::-webkit-details-marker{display:none}
 details.smenu .menu{position:absolute;inset-inline-end:0;top:100%;width:max-content;z-index:20;display:grid;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px #0003;white-space:nowrap}
+details.cats-more>summary{list-style:none;display:inline-flex}details.cats-more>summary::-webkit-details-marker{display:none}
+details.smenu .menu>*{justify-content:flex-start;text-align:start}details.smenu .menu .danger{color:var(--bad)}details.smenu>summary.btn{cursor:pointer} /* «⋯ Más»: frases a la izquierda; borrar, en rojo y la última */
 .addstop .row{margin-top:6px;align-items:center}.routebar{align-items:flex-end}.routebar .btns>button{flex:0 0 auto;min-width:36px}
 .stoplist .leg label{display:grid;gap:2px;font-size:0.75rem;color:var(--mut)}.stoplist .leg .row{gap:8px;align-items:flex-start}
 /* Mapa: paradas que se arrastran, «+» de cada tramo, mover con el centro y pantalla completa con la hoja de paradas */
@@ -503,6 +505,7 @@ details.smenu .menu{position:absolute;inset-inline-end:0;top:100%;width:max-cont
 /* más mapa (Manu 2026-12-20): la barra, una línea con aviso corto y botones de icono; con mapa, encima del mapa */
 .drive-top.mini{flex-wrap:nowrap;gap:6px}
 .navmap .drive-top{position:absolute;z-index:900;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;pointer-events:none}
+.navmap .drive-top:has(details[open]){z-index:950} /* su menú «⋯», por encima de la siguiente parada */
 .navmap .drive-top>*{pointer-events:auto}
 .drive-top.mini .chip{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px;padding:4px 6px 4px 12px;border-radius:999px;
   font-size:0.8125rem;background:color-mix(in srgb,var(--card) 92%,transparent);color:var(--ink);box-shadow:0 2px 6px #0003}

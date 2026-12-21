@@ -11,7 +11,7 @@ import {legKm, legKey, parseLocation, nearestCountry, GUESS_KM, cachedRoute} fro
 import {routeProfile, hasEngine} from './vehicles.js';
 import {CURVE_SRC} from './curves.js';
 import {updateLegs, findPlaces, reverseGeocode, AVOID, curvyRoute} from './online.js';
-import {options, actionBar, NUM_INPUT, link} from './components.js';
+import {options, actionBar, NUM_INPUT, link, moreMenu, dangerItem} from './components.js';
 import {on, commit, render} from './events.js';
 import {$, esc, toast, fmt, fmtDec, days, sleep, numOrNull, sum} from './util.js';
 import {stopsOf, editStops, rememberLegs, insertStop, removeStop, replaceStop, moveStop, reverseStops, roundTrip, loopPoints, insertLoop, trimBefore, trimAfter, optimizeStops,
@@ -45,12 +45,15 @@ export function routeBar(sc = scn()) {
   const n = src.length, real = src.filter(x => x === 'osrm').length, est = src.filter(x => x === 'estimado').length, many = stopsOf(sc).length;
   // con su nombre corto a la vista: un símbolo solo (⇅ ↺ ⚡) no se entendía y en el móvil no hay «title» al pasar el ratón
   const btn = (act, icon, label, off) => html`<button class="sm" data-act="${act}" title="${t(label)}" ${off ? 'disabled' : ''}>${icon} ${t(label + '.s')}</button>`; // i18n: claves stops.*
+  // lo que cambia el orden de todas las paradas, junto en «Ordenar ▾» con su frase entera (reglas de los botones)
+  const item = (act, icon, label, off) => html`<button class="sm" data-act="${act}" ${off ? 'disabled' : ''}>${icon} ${t(label)}</button>`; // i18n: claves stops.*
   return html`${actionBar(t('ruta.realCount', {real, n}) + (est ? ' · ' + t('ruta.estCount', {n: est}) : ''), html`<button class="pri" data-act="legsReal">${t('ruta.real')}</button>`)}
   <div class="row routebar">
     <div><label for="eng">${t('map.engine')}</label><select id="eng" data-ch="routeEngine">${options([['osrm', t('map.engine.osrm')], ['ors', t('map.engine.ors')]], sc.engine || 'osrm')}</select></div>
     ${hasEngine(S.vehicle) ? html`<div><label for="avd">${t('map.avoid')}</label>
       <select id="avd" data-ch="routeAvoid">${options(avoidOpts(), sc.avoid || '')}</select></div>` : ''}
-    <div class="btns">${btn('routeUndo', '↶', 'stops.undo', !canUndo(sc))}${btn('routeRedo', '↷', 'stops.redo', !canRedo(sc))}${btn('routeReverse', '⇅', 'stops.reverse', many < 2)}${btn('routeRound', '↺', 'stops.round', many < 2)}${btn('routeOptimize', '⚡', 'stops.optimize', many < 4)}</div>
+    <div class="btns">${btn('routeUndo', '↶', 'stops.undo', !canUndo(sc))}${btn('routeRedo', '↷', 'stops.redo', !canRedo(sc))}
+      ${moreMenu([item('routeReverse', '⇅', 'stops.reverse', many < 2), item('routeRound', '↺', 'stops.round', many < 2), item('routeOptimize', '⚡', 'stops.optimize', many < 4)], {text: `${t('stops.order')} ▾`})}</div>
   </div>
   ${needsKey(sc) ? html`<div class="warn small">${th('map.orsKey', {settings: html`<a href="#ajustes">${t('nav.tab.ajustes')}</a>`})}</div>` : ''}
   ${carRouteNote(sc)}${curvyNote(sc)}`;
@@ -107,12 +110,14 @@ export function stopsList(sc = scn()) {
   return html`<ol class="stoplist">${ids.map((id, i) => { const p = place(id), l = sc.legs[i], r = R.legs.find(x => x.i === i) || {};
     return html`<li class="stop" data-s="${i}"><span class="drag" data-drag aria-hidden="true">⠿</span><b class="num">${i + 1}</b>
       <span class="nm">${p?.name || id} <span class="small muted">${p ? cname(p.country) : ''}${ids.indexOf(id) < i ? ` · ${t('stops.again', {n: ids.indexOf(id) + 1})}` : ''}</span></span>
-      <span class="btns"><button class="sm" data-act="stopUp" aria-label="${t('stops.up')}" ${i ? '' : 'disabled'}>↑</button><button class="sm" data-act="stopDel" aria-label="${t('stops.del')}">✕</button>
-      <details class="smenu"><summary class="btn sm" aria-label="${t('stops.more')}">⋯</summary><div class="menu">
-        <a class="btn sm" href="#mapa" data-act="placeMap" data-id="${id}">${t('ruta.seeMap')}</a>
-        ${i ? html`<button class="sm" data-act="stopTrimBefore">${t('stops.trimBefore')}</button>` : ''}
-        ${i < ids.length - 1 ? html`<button class="sm" data-act="stopTrimAfter">${t('stops.trimAfter')}</button>` : ''}
-        <button class="sm" data-act="stopLoop">🔁 ${t('stops.loop')}</button></div></details></span></li>
+      <span class="btns">${moreMenu([ // en la fila solo «⋯»: se arrastra con ⠿ y lo demás va dentro, con su frase
+        html`<a class="btn sm" href="#mapa" data-act="placeMap" data-id="${id}">🗺️ ${t('ruta.seeMap')}</a>`,
+        i ? html`<button class="sm" data-act="stopUp">↑ ${t('stops.up')}</button>` : '',
+        i < ids.length - 1 ? html`<button class="sm" data-act="stopDown">↓ ${t('stops.down')}</button>` : '',
+        i ? html`<button class="sm" data-act="stopTrimBefore">${t('stops.trimBefore')}</button>` : '',
+        i < ids.length - 1 ? html`<button class="sm" data-act="stopTrimAfter">${t('stops.trimAfter')}</button>` : '',
+        html`<button class="sm" data-act="stopLoop">🔁 ${t('stops.loop')}</button>`,
+        dangerItem('stopDel', t('stops.del'))], {label: t('stops.more')})}</span></li>
     ${l ? html`<li class="leg" data-i="${i}"><details><summary>${legSummary(l, r)}</summary>${legFields(l, r)}</details></li>` : ''}`; })}</ol>`;
 }
 
@@ -213,6 +218,7 @@ on('click', 'stopAdd', el => addPoint(+el.dataset.lat, +el.dataset.lon, el.datas
 const stopIndex = el => +el.closest('[data-s]').dataset.s;
 const change = fn => { editStops(scn(), fn); return commit(); };
 on('click', 'stopUp', el => { const i = stopIndex(el); return change(ids => moveStop(ids, i, i - 1)); });
+on('click', 'stopDown', el => { const i = stopIndex(el); return change(ids => moveStop(ids, i, i + 1)); });
 on('click', 'stopDel', el => { const i = stopIndex(el); return change(ids => removeStop(ids, i)); });
 on('click', 'stopTrimBefore', el => { const i = stopIndex(el); return change(ids => trimBefore(ids, i)); });
 on('click', 'stopTrimAfter', el => { const i = stopIndex(el); return change(ids => trimAfter(ids, i)); });

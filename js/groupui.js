@@ -4,6 +4,7 @@
 import {html} from './html.js';
 import {t} from './i18n.js';
 import {hq} from './helpitems.js';
+import {moreMenu, dangerItem} from './components.js';
 import {S, save} from './model.js';
 import {on, commit, render} from './events.js';
 import {showPanel} from './panel.js';
@@ -125,9 +126,9 @@ function openPaste() {
 /** Una línea de aviso: tipo, nota, quién y cuándo, hasta cuándo, y sus botones. */
 const row = (a, now) => html`<li class="${isLive(a, now) ? '' : 'off'}"><span><b>${kindName(a.kind)}</b>${a.note ? html` · ${a.note}` : ''}
   <span class="small muted">· ${a.by || t('ga.by.none')} · ${fdate(a.at, 'when')} · ${isLive(a, now) ? untilText(a) : t('ga.expired')}</span></span>
-  <span class="btns"><a class="btn sm" href="${geoUrl(a)}" aria-label="${t('site.openApp')}">📍</a>
-    ${isLive(a, now) ? html`<button class="sm" data-act="gaSendOne" data-id="${a.id}" aria-label="${t('ga.sendOne')}">📤</button>` : ''}
-    <button class="sm" data-act="gaDel" data-id="${a.id}" aria-label="${t('ga.del')}">✕</button></span></li>`;
+  <span class="btns">${moreMenu([html`<a class="btn sm" href="${geoUrl(a)}">📍 ${t('site.openApp')}</a>`,
+    isLive(a, now) ? html`<button class="sm" data-act="gaSendOne" data-id="${a.id}">📤 ${t('ga.sendOne')}</button>` : '',
+    dangerItem('gaDel', t('ga.del'), `data-id="${esc(a.id)}"`)])}</span></li>`;
 
 /** Bloque «Avisos del grupo» (Mapa › Sitios): avisar donde estás, enviar, pegar los recibidos y la lista. */
 export function groupCard(now = Date.now()) {
@@ -136,7 +137,7 @@ export function groupCard(now = Date.now()) {
   <div class="card">
     <div class="row"><button class="pri" data-act="gaHere">📢 ${t('ga.here')}</button>
       <button data-act="gaSend" ${live.length ? '' : 'disabled'}>📤 ${t('ga.send', {n: live.length})}</button>
-      <button data-act="gaPaste">📥 ${t('ga.paste')}</button></div>
+      ${moreMenu([html`<button class="sm" data-act="gaPaste">📋 ${t('ga.paste')}</button>`])}</div>
     ${live.length ? html`<ul class="stops dl ga-list">${live.map(a => row(a, now))}</ul>` : html`<p class="small muted">${t('ga.empty')}</p>`}
     ${old ? html`<p class="small muted">${t('ga.old', {n: old})} <button class="sm" data-act="gaClean">${t('ga.clean')}</button></p>` : ''}
   </div>`;
