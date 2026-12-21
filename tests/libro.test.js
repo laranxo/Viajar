@@ -141,7 +141,7 @@ test('archivo HTML: una foto que no es imagen (copia manipulada) no entra; una q
 
 test('fotos del día: van en la copia y en los perfiles; no viajan al enviar el diario; sus ids se limpian', async () => {
   const J = await trip();
-  assert.deepEqual(dayPhotoIds(S.days), ['dia_a']);
+  assert.deepEqual(dayPhotoIds(S.days), ['dia_a', 'dia_a~o'], 'con su original (si lo hay)');
   assert.ok(photoItems(S).some(x => x.id === 'dia_a' && x.photo), 'la copia «con fotos» las lleva');
   const pkg = packJournal(J.id);
   assert.ok(pkg.days.every(d => !('photos' in d)), 'el paquete no lleva ids de fotos que no viajan');

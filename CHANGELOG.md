@@ -13,6 +13,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - ⚙ En Ajustes › Modo conducción eliges qué se ve en cada viñeta grande (número, parcial, dibujo, texto, nota, CAP, coordenadas, la próxima y la que acabas de pasar) y cuántas a la vez. (PR 239)
 - ✍️ El editor de viñetas ya no enseña el dibujo del cruce con vehículos que no lo usan (como en la tabla y en Navegar: solo moto y 4x4). (PR 239)
 
+## 2.309.0 · 2026-12-21
+- 📷 Las fotos del diario se guardan con buena calidad para el libro impreso: hasta 2560 px (antes 1280) y con la fecha y el GPS de la foto dentro del archivo. (PR 235)
+- 🗂 Ajustes › Fotos del diario: puedes guardar también el original tal cual, dentro de la app (va en la copia con fotos) o en una carpeta del móvil que eliges (Chrome y Edge), donde sigue aunque borres la app. (PR 235)
+- 💾 Junto a las fotos y en Ajustes sale cuánto ocupa la app y cuánto le deja el navegador, y avisa si queda poco sitio. El libre real del móvil solo lo dicen sus ajustes (Almacenamiento). (PR 235)
+
 ## 2.308.0 · 2026-12-21
 - 🏔️ Cinco países nuevos de la ruta de la seda: Kazajistán, Uzbekistán, Kirguistán, Tayikistán y Turkmenistán. Gasóleo, cambio, visado, aduana, seguro de cada país, tasas de entrada de Turkmenistán, seguridad, clima, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 230)
 - 🗺️ Ruta base nueva: Asia central en unas siete semanas desde Almaty, con el lago Issyk-Kul, Song-Kul, Taskent, Samarcanda, Bujará y Jiva. (PR 230)

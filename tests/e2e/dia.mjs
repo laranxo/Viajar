@@ -349,7 +349,7 @@ export default async () => {
     await page.setInputFiles('#h_photo', [{name: 'a.png', mimeType: 'image/png', buffer: await shot('#c4621d', 2000, 1500)}, {name: 'b.png', mimeType: 'image/png', buffer: await shot('#0e7c86', 800, 600)}]);
     await page.waitForFunction(() => document.querySelectorAll('#hf img[data-ph]').length === 2 && [...document.querySelectorAll('#hf img[data-ph]')].every(i => i.complete && i.naturalWidth > 0), null, {timeout: 8000});
     assert.match(await page.textContent('main'), /Fotos del día \(2 de 6\)/);
-    assert.equal(await page.$eval('#hf img[data-ph]', i => i.naturalWidth), 1280, 'reducida como las de los tickets');
+    assert.equal(await page.$eval('#hf img[data-ph]', i => i.naturalWidth), 2000, 'con buena calidad: por debajo de 2560 px no se reduce');
     await page.waitForFunction(() => /MB/.test(document.querySelector('#h_space')?.textContent || ''), null, {timeout: 5000});
     assert.equal(await page.inputValue('#h_n'), 'Primer día\nCena en el puerto', 'texto largo de varias líneas, guardado al añadir las fotos');
     await page.click('[data-act=dayPhotoSee]'); await page.waitForSelector('.photo-view img');

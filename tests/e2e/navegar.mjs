@@ -1000,6 +1000,54 @@ export default async () => {
     await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.layers = S.layers.filter(l => l.id !== 'ly_ph'); await save(); });
   });
 
+  await ok('fotos del diario: guardan la fecha y el GPS, el original va en la app o en una carpeta y se ve el espacio', async () => {
+    const img = new Uint8Array(Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 3000; c.height = 2000; c.getContext('2d').fillRect(0, 0, 3000, 2000);
+      const u = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/jpeg'))).arrayBuffer()); let x = ''; u.forEach(b => { x += String.fromCharCode(b); }); return btoa(x); }), 'base64'));
+    const file = Buffer.from(jpeg({gps: [[36, 30, 0], 'N', [5, 30, 0], 'W'], image: img}));
+    // Ajustes › Fotos del diario: el original, dentro de la app
+    await go('ajustes'); await page.click('[data-act=setJump][data-g=data]');
+    await page.evaluate(() => { const s = document.querySelector('#fotos')?.closest('details'); if (s) s.open = true; });
+    assert.match(await page.textContent('main'), /2560 px/);
+    await page.selectOption('select[data-ch=origMode]', 'app');
+    await page.waitForFunction(() => /La app ocupa .+Almacenamiento/.test(document.getElementById('stPhotos')?.textContent || ''), null, {timeout: 5000});
+    await go('hoy');
+    await page.setInputFiles('#h_photo', [{name: 'gps.jpg', mimeType: 'image/jpeg', buffer: file}]);
+    await page.waitForFunction(() => document.querySelectorAll('#hf img[data-ph]').length >= 1, null, {timeout: 8000});
+    const got = await page.evaluate(async () => {
+      const {S} = await import('./js/model.js'), {today} = await import('./js/util.js'), P = await import('./js/photos.js'), {readExif} = await import('./js/exif.js');
+      const id = S.days.find(x => x.date === today()).photos.at(-1), b = await P.getPhoto(id), o = await P.getPhoto(P.origId(id));
+      const bmp = await createImageBitmap(b);
+      return {w: bmp.width, gps: readExif(await b.arrayBuffer()), orig: o && o.size, name: o?.name};
+    });
+    assert.equal(got.w, 2560, 'reducida a 2560 px');
+    assert.deepEqual([got.gps.lat, got.gps.lon], [36.5, -5.5], 'con el GPS de la original');
+    assert.equal(got.orig, file.length, 'el original, tal cual');
+    assert.match(got.name, /^\d{4}-\d\d-\d\d_gps\.jpg$/);
+    await page.waitForFunction(() => /Guarda 1 original/.test(document.getElementById('h_space')?.textContent || ''), null, {timeout: 5000});
+    page.once('dialog', d => d.accept()); await page.click('[data-act=dayPhotoDel]'); await page.waitForTimeout(300);
+    assert.deepEqual(await page.evaluate(async () => (await import('./js/originals.js')).storedOriginals()), [], 'al quitar la foto, su original también');
+    // en una carpeta (la del navegador, OPFS, en lugar del selector): donde hay File System Access
+    if (await page.evaluate(() => typeof FileSystemHandle !== 'undefined' && typeof FileSystemHandle.prototype.queryPermission === 'function' && typeof FileSystemFileHandle.prototype.createWritable === 'function')) {
+      await page.evaluate(() => { window.showDirectoryPicker = () => navigator.storage.getDirectory(); });
+      await go('ajustes'); await page.click('[data-act=setJump][data-g=data]');
+      await page.selectOption('select[data-ch=origMode]', 'carpeta');
+      await page.click('[data-act=origPick]');
+      await page.waitForFunction(() => /Carpeta/.test(document.getElementById('origDir')?.textContent || ''), null, {timeout: 5000});
+      await go('hoy');
+      await page.setInputFiles('#h_photo', [{name: 'gps.jpg', mimeType: 'image/jpeg', buffer: file}]);
+      await page.waitForFunction(() => document.querySelectorAll('#hf img[data-ph]').length >= 1, null, {timeout: 8000});
+      const inDir = await page.evaluate(async () => { const d = await navigator.storage.getDirectory(), out = {};
+        for await (const [n, h] of d.entries()) if (h.kind === 'file' && /_gps\.jpg$/.test(n)) out[n] = (await h.getFile()).size;
+        return out; });
+      assert.deepEqual(Object.values(inDir), [file.length], 'escrito en la carpeta, tal cual');
+      assert.deepEqual(await page.evaluate(async () => (await import('./js/originals.js')).storedOriginals()), [], 'y no ocupa en la app');
+      page.once('dialog', d => d.accept()); await page.click('[data-act=dayPhotoDel]'); await page.waitForTimeout(300);
+      await page.evaluate(async names => { const d = await navigator.storage.getDirectory(); for (const n of names) await d.removeEntry(n); }, Object.keys(inDir));
+    }
+    // dejarlo como estaba
+    await page.evaluate(async () => { (await import('./js/originals.js')).setOrigMode(''); await (await import('./js/store.js')).del('orig:carpeta'); delete window.showDirectoryPicker; });
+  });
+
   await ok('modo guantes: en Ajustes, botones y casillas de al menos 48 px en todas partes; se mantiene al recargar (C-10)', async () => {
     await go('ajustes');
     const h = sel => page.evaluate(s => Math.round(document.querySelector(s).getBoundingClientRect().height), sel);
