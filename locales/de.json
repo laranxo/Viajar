@@ -3076,7 +3076,7 @@
   "hq.combustible.cifras.what": "Verbrauchte und getankte Liter, Kosten, Kapazität mit Reserve und Liter bei Abfahrt und Ankunft.",
   "hq.combustible.cifras.use": "Gib an, mit wie viel Kraftstoff du losfährst: Das ändert den ersten Tankstopp und die Ersparnis.",
   "hq.combustible.ahorro.t": "Ersparnis durch kluges Tanken",
-  "hq.combustible.ahorro.what": "Vergleicht die optimierte Simulation mit dem Volltanken jedes Mal, wenn der nächste Abschnitt dich unter die Reserve brächte, ohne auf Preise zu achten. Was am Ende übrig bleibt, wird zum letzten Preis bewertet.",
+  "hq.combustible.ahorro.what": "Vergleicht die optimierte Simulation mit dem Volltanken jedes Mal, wenn der nächste Abschnitt dich unter die Reserve brächte, ohne auf Preise zu achten.\n- Was am Ende übrig bleibt, wird zum letzten Preis bewertet.\n- Ist Volltanken auf deiner Route gleich teuer oder billiger, schlägt die Simulation Volltanken vor und die Ersparnis ist 0.",
   "hq.combustible.ahorro.use": "Folge der Tabelle der simulierten Tankstopps, um diese Ersparnis zu erreichen.",
   "hq.combustible.repostajes.t": "Simulierte Tankstopps",
   "hq.combustible.repostajes.what": "Wo, wie viele Liter, Preis vor Ort und in €/l, Kosten und Status der Angabe.\n- Liegt ein günstigerer Halt in Reichweite, wird nur das Nötige gekauft, um ihn zu erreichen; sonst wird vollgetankt.\n- Es wird nicht wenig getankt, wenn man mit Reserve ankommt, und nicht dort, wo keine Tankstelle verzeichnet ist.\n- In Spanien, Frankreich und Italien steht unter jedem Ort die günstigste Tankstelle im Umkreis von 15 km mit ihrem offiziellen Tagespreis (nach „Jetzt aktualisieren“ mit Verbindung).",

@@ -30,6 +30,7 @@ SRC = {
  "iveco_ge": ("IVECO Georgia – Nota de prensa: GT Group, socio de IVECO en Georgia, da el servicio y los recambios (07-2019)",
               "https://www.iveco.com/georgia/press-room/release/Documents/2019/IVECO-delivers-15-Eurocargo-to-Tbilservice-in-Georgia.pdf", "B"),
  "spyur_am": ("Spyur – IVECO Service Armenia, representante oficial de IVECO (Masis)", "https://www.spyur.am/am/companies/iveco-service-armenia/55890", "D"),
+ "fcdo_az": ("GOV.UK – Azerbaijan: entry requirements (act. 15-12-2026)", "https://www.gov.uk/foreign-travel-advice/azerbaijan/entry-requirements", "A"),
  "caliber_az": ("Caliber.az – Az-Tex-Import planea fabricar camiones IVECO en Sumgait (16-08-2024)", "https://caliber.az/en/post/azerbaijan-to-launch-iveco-truck-production", "C"),
 }
 HOY = "2026-12-21"
@@ -161,6 +162,8 @@ def add(g):
         b(GE, AZ, "Puente Rojo (Krasny Most)", "cerrada", "maec_ge", "Cerrada al turismo desde 2020; Azerbaiyán no deja entrar a quien haya estado en Nagorno-Karabaj sin su permiso."),
         b(AM, AZ, "Toda la frontera", "cerrada", "maec_am", "Cerrada y muy militarizada, con incidentes armados: no te acerques a menos de 5 km (MAEC)."),
         b("TR", AM, "Toda la frontera", "cerrada", "maec_am", "Cerrada: de Turquía a Armenia se pasa por Georgia."),
+        b("TR", AZ, "Dilucu – Sadarak (Najicheván)", "cerrada", "fcdo_az",
+          "La entrada en Azerbaiyán por tierra está restringida (GOV.UK). Ni el MAEC ni GOV.UK nombran este paso: confirma antes de ir.", rel="baja"),
     ]
 
     # ---------- Temporadas ----------

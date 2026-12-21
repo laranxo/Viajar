@@ -3076,7 +3076,7 @@
   "hq.combustible.cifras.what": "Litres consommés et achetés, coût, capacité avec la réserve, et litres au départ et à l’arrivée.",
   "hq.combustible.cifras.use": "Indiquez avec combien de carburant vous partez : cela change le premier plein et l’économie.",
   "hq.combustible.ahorro.t": "Économie en faisant le plein malin",
-  "hq.combustible.ahorro.what": "Compare la simulation optimisée au plein fait chaque fois que l’étape suivante vous laisserait sous la réserve, sans regarder les prix. Ce qui reste à la fin est valorisé au dernier prix.",
+  "hq.combustible.ahorro.what": "Compare la simulation optimisée au plein fait chaque fois que l’étape suivante vous laisserait sous la réserve, sans regarder les prix.\n- Ce qui reste à la fin est valorisé au dernier prix.\n- Si faire le plein revient au même ou moins cher sur votre itinéraire, la simulation propose de faire le plein et l’économie est de 0.",
   "hq.combustible.ahorro.use": "Suivez le tableau des pleins simulés pour obtenir cette économie.",
   "hq.combustible.repostajes.t": "Pleins simulés",
   "hq.combustible.repostajes.what": "Où, combien de litres, prix local et en €/l, coût et état de la donnée.\n- Si un arrêt moins cher est à portée, il achète juste de quoi l’atteindre ; sinon, il fait le plein.\n- Il ne fait pas un petit plein s’il arrive avec de la marge, ni là où aucune station n’est recensée.\n- En Espagne, en France et en Italie, sous chaque lieu, la station-service la moins chère à moins de 15 km avec son prix officiel du jour (après « Mettre à jour » avec une connexion).",

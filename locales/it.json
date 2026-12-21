@@ -3076,7 +3076,7 @@
   "hq.combustible.cifras.what": "Litri consumati e riforniti, costo, capacità con la riserva, e litri alla partenza e all’arrivo.",
   "hq.combustible.cifras.use": "Inserisci con quanto carburante parti: cambia il primo rifornimento e il risparmio.",
   "hq.combustible.ahorro.t": "Risparmio rifornendo con giudizio",
-  "hq.combustible.ahorro.what": "Confronta la simulazione ottimizzata con il fare il pieno ogni volta che la tratta successiva ti lascerebbe sotto la riserva, senza guardare i prezzi. Quello che avanza alla fine si valuta all’ultimo prezzo.",
+  "hq.combustible.ahorro.what": "Confronta la simulazione ottimizzata con il fare il pieno ogni volta che la tratta successiva ti lascerebbe sotto la riserva, senza guardare i prezzi.\n- Quello che avanza alla fine si valuta all’ultimo prezzo.\n- Se sul tuo percorso fare il pieno costa uguale o meno, la simulazione propone il pieno e il risparmio è 0.",
   "hq.combustible.ahorro.use": "Segui la tabella dei rifornimenti simulati per ottenere quel risparmio.",
   "hq.combustible.repostajes.t": "Rifornimenti simulati",
   "hq.combustible.repostajes.what": "Dove, quanti litri, prezzo locale e in €/l, costo e stato del dato.\n- Se c’è una sosta più economica a portata, compra il giusto per arrivarci; altrimenti fa il pieno.\n- Non rifornisce poco se arriva con margine, né dove non risulta un distributore.\n- In Spagna, Francia e Italia, sotto ogni luogo, il distributore più economico entro 15 km con il suo prezzo ufficiale del giorno (dopo «Aggiorna ora» con la connessione).",

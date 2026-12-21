@@ -1057,7 +1057,7 @@ test('Cáucaso: Georgia, Armenia y Azerbaiyán con fuente, sin Carta Verde, fron
   const border = (a, b) => DB.borders.filter(x => (x.a === a && x.b === b) || (x.a === b && x.b === a)).map(x => x.status);
   assert.deepEqual(border('TR', 'GE'), ['abierta']);
   assert.deepEqual(border('GE', 'AM'), ['abierta']);
-  for (const [a, b] of [['GE', 'AZ'], ['AM', 'AZ'], ['TR', 'AM']]) assert.deepEqual(border(a, b), ['cerrada'], `${a}-${b}`);
+  for (const [a, b] of [['GE', 'AZ'], ['AM', 'AZ'], ['TR', 'AM'], ['TR', 'AZ']]) assert.deepEqual(border(a, b), ['cerrada'], `${a}-${b}`);
   const r = DB.routes.find(x => x.id === 'R_CAUCASO');
   r.legs.forEach(([a, b], i) => { assert.ok(place(a) && place(b), `${a}–${b}`); if (i) assert.equal(r.legs[i - 1][1], a, 'tramos seguidos'); });
   assert.equal(r.legs[0][0], r.legs.at(-1)[1], 'vuelve a Ankara');
@@ -1065,6 +1065,15 @@ test('Cáucaso: Georgia, Armenia y Azerbaiyán con fuente, sin Carta Verde, fron
   const R = compute(newScenario(r));
   assert.ok(['TR', 'GE', 'AM'].every(c => [...R.visited].includes(c)));
   assert.ok(R.cost.seguros > 0 && R.cost.aduanas > 0, `seguros georgiano y armenio, impuesto ecológico armenio: ${JSON.stringify(R.cost)}`);
+});
+
+test('si llenar sale mejor que el plan voraz, se propone llenar: el ahorro nunca es negativo', () => {
+  for (const route of DB.routes) {
+    const p = compute(newScenario(route)).fuelCompare;
+    assert.ok(p.saving >= -1e-9, `${route.name}: ${p.saving}`);
+  }
+  const r = compute(newScenario(DB.routes.find(x => x.id === 'R_CAUCASO'))).fuelCompare;
+  assert.ok(Math.abs(r.saving) < 1e-6 && r.opt === r.base, 'en la ruta del Cáucaso llenar sale mejor: se propone llenar');
 });
 
 test('Canadá y México: región de Norteamérica, rutas base con sus fronteras y el ferri de Baja', () => {

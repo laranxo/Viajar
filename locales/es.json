@@ -3076,7 +3076,7 @@
   "hq.combustible.cifras.what": "Litros consumidos y repostados, coste, capacidad con la reserva, y litros al salir y al llegar.",
   "hq.combustible.cifras.use": "Pon con cuánto combustible sales: cambia el primer repostaje y el ahorro.",
   "hq.combustible.ahorro.t": "Ahorro por repostar con cabeza",
-  "hq.combustible.ahorro.what": "Compara la simulación optimizada con llenar cada vez que el siguiente tramo te dejaría bajo la reserva, sin mirar precios. Lo que sobra al final se valora al último precio.",
+  "hq.combustible.ahorro.what": "Compara la simulación optimizada con llenar cada vez que el siguiente tramo te dejaría bajo la reserva, sin mirar precios.\n- Lo que sobra al final se valora al último precio.\n- Si en tu ruta llenar sale igual o más barato, la simulación propone llenar y el ahorro es 0.",
   "hq.combustible.ahorro.use": "Sigue la tabla de repostajes simulados para conseguir ese ahorro.",
   "hq.combustible.repostajes.t": "Repostajes simulados",
   "hq.combustible.repostajes.what": "Dónde, cuántos litros, precio local y en €/l, coste y estado del dato.\n- Si hay una parada más barata al alcance, compra lo justo para llegar a ella; si no, llena.\n- No reposta poco si llega con margen, ni donde no consta gasolinera.\n- En España, Francia e Italia, debajo de cada sitio, la gasolinera más barata a menos de 15 km con su precio oficial del día (tras «Actualizar ahora» con conexión).",

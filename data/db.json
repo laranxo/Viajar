@@ -23280,6 +23280,12 @@
    "type": "D",
    "consulted": "2026-12-21"
   },
+  "fcdo_az": {
+   "name": "GOV.UK – Azerbaijan: entry requirements (act. 15-12-2026)",
+   "url": "https://www.gov.uk/foreign-travel-advice/azerbaijan/entry-requirements",
+   "type": "A",
+   "consulted": "2026-12-21"
+  },
   "caliber_az": {
    "name": "Caliber.az – Az-Tex-Import planea fabricar camiones IVECO en Sumgait (16-08-2024)",
    "url": "https://caliber.az/en/post/azerbaijan-to-launch-iveco-truck-production",
@@ -66716,6 +66722,21 @@
    "source_type": "A",
    "reliability": "media",
    "notes": "Cerrada: de Turquía a Armenia se pasa por Georgia.",
+   "schengen": ""
+  },
+  {
+   "id": "B_TR_AZ_Dilucu",
+   "a": "TR",
+   "b": "AZ",
+   "name": "Dilucu – Sadarak (Najicheván)",
+   "status": "cerrada",
+   "source": "fcdo_az",
+   "source_name": "GOV.UK – Azerbaijan: entry requirements (act. 15-12-2026)",
+   "url": "https://www.gov.uk/foreign-travel-advice/azerbaijan/entry-requirements",
+   "consulted": "2026-12-21",
+   "source_type": "A",
+   "reliability": "baja",
+   "notes": "La entrada en Azerbaiyán por tierra está restringida (GOV.UK). Ni el MAEC ni GOV.UK nombran este paso: confirma antes de ir.",
    "schengen": ""
   },
   {

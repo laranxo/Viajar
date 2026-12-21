@@ -3076,7 +3076,7 @@
   "hq.combustible.cifras.what": "Litres used and refuelled, cost, capacity with the reserve, and litres at departure and arrival.",
   "hq.combustible.cifras.use": "Enter how much fuel you leave with: it changes the first refuel and the saving.",
   "hq.combustible.ahorro.t": "Savings from smart refuelling",
-  "hq.combustible.ahorro.what": "Compares the optimised simulation with filling up each time the next leg would leave you below the reserve, without looking at prices. What's left at the end is valued at the last price.",
+  "hq.combustible.ahorro.what": "Compares the optimised simulation with filling up each time the next leg would leave you below the reserve, without looking at prices.\n- What's left at the end is valued at the last price.\n- If filling up comes out the same or cheaper on your route, the simulation suggests filling up and the saving is 0.",
   "hq.combustible.ahorro.use": "Follow the table of simulated refuels to get that saving.",
   "hq.combustible.repostajes.t": "Simulated refuels",
   "hq.combustible.repostajes.what": "Where, how many litres, local price and €/l, cost and data status.\n- If a cheaper stop is within reach, it buys just enough to get there; otherwise it fills up.\n- It doesn't refuel a little if it arrives with margin, nor where no fuel station is recorded.\n- In Spain, France and Italy, under each place, the cheapest fuel station within 15 km with its official price of the day (after “Update now” with a connection).",
