@@ -20,7 +20,7 @@ export const FOLDED = [
   'paises.datos', 'paises.fronteras', 'paises.ferris', 'paises.lugares', 'paises.nuevo',
   'datos.tipos', 'datos.historico', 'datos.notas',
   'ajustes.accesibilidad', 'ajustes.menu', 'ajustes.conduccion', 'ajustes.calculos', 'ajustes.partidas', 'ajustes.servicios', 'ajustes.perfiles', 'ajustes.copia',
-  'ajustes.movil', 'ajustes.instalar', 'ajustes.apoyo', 'ajustes.acerca', 'ajustes.privacidad'
+  'ajustes.fotos', 'ajustes.movil', 'ajustes.instalar', 'ajustes.apoyo', 'ajustes.acerca', 'ajustes.privacidad'
 ];
 
 const HEAD = /^H[1-4]$/;
