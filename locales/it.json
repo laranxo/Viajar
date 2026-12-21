@@ -3886,6 +3886,7 @@
   "rb.chk.empty": "Senza testo: di’ cosa c’è",
   "rb.chk.see": "Vedi",
   "rb.chk.add": "Aggiungi",
+  "rb.full": "Il roadbook ha già {n} caselle, il massimo: cancellane una prima di aggiungerne un’altra.",
   "drv.item.roadbook": "Roadbook (caselle successive)",
   "drv.item.mark": "Segnare un punto e registrare il percorso",
   "mark.here": "Segna",

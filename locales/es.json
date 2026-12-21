@@ -3886,6 +3886,7 @@
   "rb.chk.empty": "Sin texto: di qué hay",
   "rb.chk.see": "Ver",
   "rb.chk.add": "Añadir",
+  "rb.full": "El roadbook ya tiene {n} viñetas, el máximo: borra alguna antes de añadir otra.",
   "drv.item.roadbook": "Roadbook (siguientes casillas)",
   "drv.item.mark": "Marcar un punto y grabar el recorrido",
   "mark.here": "Marcar",

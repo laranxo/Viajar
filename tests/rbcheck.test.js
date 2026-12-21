@@ -32,6 +32,17 @@ test('la flecha al revés, casi encima, tramo largo, propuesta sin revisar y sin
   assert.deepEqual(by('side'), ['b'], 'a la derecha, pero la pista gira a la izquierda');
   assert.deepEqual(by('close'), ['b2']); assert.deepEqual(by('empty'), ['d']); assert.deepEqual(by('auto'), ['e']);
   const gap = L.find(x => x.k === 'gap'); assert.ok(gap && gap.to === T.total && T.total - gap.km > 10);
+  assert.deepEqual(rbCheck(rows, T).filter(x => x.k === 'gap'), [], 'sin maxGap (en carretera), sin tramos largos');
   assert.ok(L.every((x, i) => !i || x.km >= L[i - 1].km), 'en orden de km');
   assert.deepEqual(rbCheck(rows, null), []);
+});
+
+test('también desde la salida y hasta la llegada; sin viñetas, toda la pista; lo descartado y las curvas del mapa no vuelven', () => {
+  const gaps = rows => rbCheck(rows, T, {maxGap: 5}).filter(x => x.k === 'gap').map(x => [Math.round(x.km), Math.round(x.to)]);
+  assert.deepEqual(gaps([]), [[0, Math.round(T.total)]]);
+  assert.deepEqual(gaps([row('m', 8, '⬆', '')]), [[0, 8], [8, Math.round(T.total)]]);
+  const rows = [row('a', 0, '🏁', ''), row('z', T.total, '🏁', '')], turns = o => rbCheck(rows, T, o).filter(x => x.k === 'turn').length;
+  assert.equal(turns({no: [{km: corner1 + 0.01, k: 'turn'}]}), 1, 'el giro que descartaste no se vuelve a pedir');
+  assert.equal(turns({osm: {items: [], cover: [[0, corner1 + 0.5]]}}), 1, 'donde el mapa tiene caminos y ningún cruce, es una curva');
+  assert.equal(turns({osm: {items: [{km: corner1, kind: 'xturn'}], cover: [[0, corner1 + 0.5]]}}), 2, 'con cruce, sí');
 });

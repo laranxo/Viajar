@@ -3886,6 +3886,7 @@
   "rb.chk.empty": "No text: say what is there",
   "rb.chk.see": "See",
   "rb.chk.add": "Add",
+  "rb.full": "The roadbook already has {n} notes, the maximum: delete one before adding another.",
   "drv.item.roadbook": "Roadbook (next boxes)",
   "drv.item.mark": "Mark a point and record your route",
   "mark.here": "Mark",

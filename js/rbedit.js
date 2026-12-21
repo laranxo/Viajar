@@ -124,17 +124,20 @@ export function rbMerge(rb, ly, T, rows, near) {
 
 /** Viñeta nueva después de la viñeta id: a medio camino de la siguiente (o 100 m más allá, si es la última). */
 export function addAfter(rb, T, id) {
+  if (rbFull(rb)) return rb;
   const R = sorted(rb.rows), i = R.findIndex(r => r.id === id), a = R[i], b = R[i + 1];
   const km = !a ? 0 : b ? (a.km + b.km) / 2 : a.km + 0.1;
   return withRows(rb, [...rb.rows, newRow(T, km)]);
 }
+/** ¿Lleno? (RB_MAX.rows viñetas): añadir otra se niega, para no perder la última (la llegada) al recortar. */
+export const rbFull = rb => rb.rows.length >= RB_MAX.rows;
 /** Viñeta nueva en km con x (icono, texto…): la que propone el asistente de revisión. */
-export const addAt = (rb, T, km, x) => withRows(rb, [...rb.rows, newRow(T, km, x)]);
+export const addAt = (rb, T, km, x) => rbFull(rb) ? rb : withRows(rb, [...rb.rows, newRow(T, km, x)]);
 /** El roadbook sin la viñeta id. */
 export const delRow = (rb, id) => withRows(rb, rb.rows.filter(r => r.id !== id));
 /** Copia de la viñeta id justo detrás (mismos km). */
 export function dupRow(rb, id) {
-  const i = rb.rows.findIndex(r => r.id === id); if (i < 0) return rb;
+  const i = rb.rows.findIndex(r => r.id === id); if (i < 0 || rbFull(rb)) return rb;
   const rows = [...rb.rows]; rows.splice(i + 1, 0, {...rb.rows[i], id: 'rb_' + uid()});
   return withRows(rb, rows);
 }

@@ -13,7 +13,7 @@ import {followed, osmOf} from './roadbookui.js';
 import {newLayer} from './markui.js';
 import {toGpx, layerGpx} from './gpx.js';
 import {RB_ICONS, DANGER_MAX, RB_MAX, rbFrom, rbRowsOf, rbStale, setRow, addAfter, delRow, dupRow, resnap, history, remember, undo, redo,
-  dangerMark, capText, rbWaypoints, rbFile, readRbFile, rbMerge, pending, accept, acceptSure, discard, rbSig, cleanSyms, symAdd, symFields, addAt}
+  dangerMark, capText, rbWaypoints, rbFile, readRbFile, rbMerge, pending, accept, acceptSure, discard, rbSig, cleanSyms, symAdd, symFields, addAt, rbFull}
   from './rbedit.js';
 import {tulipOf, tulipSvg} from './tulip.js';
 import {allowPro} from './apoyoui.js';
@@ -94,13 +94,13 @@ const confBadge = a => html`<span class="rb-conf c-${confLevel(a.c)}">${t(`rb.co
 export function rbEditor(ly, T) {
   const h = H(ly), o = osmOf(ly), foot = driveGroup(S.vehicle?.type) === 'foot', rows = rbRowsOf(ly.rb, T).map(r => ({...r, tulip: tulipOf(T, r.km, o, foot)})), n = pending(ly.rb), syms = mySyms();
   const pend = n ? html`<div class="row actbar rb-pend"><span>${t('rb.pending', {n})}</span><button class="sm pri" data-act="rbOkSure">✓ ${t('rb.okSure')}</button></div>` : '';
-  return html`${pend}${checkCard(T, rows, o)}<div class="row actbar rb-ed-bar"><button class="sm" data-act="rbUndo" ${h.past.length ? '' : 'disabled'}>↶ ${t('rb.undo')}</button>
+  return html`${pend}${checkCard(T, rows, o, ly.rb.no)}<div class="row actbar rb-ed-bar"><button class="sm" data-act="rbUndo" ${h.past.length ? '' : 'disabled'}>↶ ${t('rb.undo')}</button>
     <button class="sm" data-act="rbRedo" ${h.future.length ? '' : 'disabled'}>↷ ${t('rb.redo')}</button>${rows.length ? '' : html`<button class="sm" data-act="rbAdd">＋ ${t('rb.add')}</button>`}
     <button class="sm pri" data-act="rbDone">✓ ${t('rb.done')}</button></div>
     <ol class="rb-edit">${rows.map((r, i) => edRow(r, i, syms))}</ol>${symList(syms)}`;
 }
 /** Distancia máxima sin viñetas para el asistente: la del perfil de tu vehículo (como el generador). */
-const gapFor = () => RB_PROFILES[profileFor(driveGroup(S.vehicle?.type))].maxGap || 10;
+const gapFor = () => RB_PROFILES[profileFor(driveGroup(S.vehicle?.type))].maxGap || Infinity; // en carretera, sin «Sigue»
 /** Qué dice cada aviso del asistente de revisión. */
 const checkText = x => x.k === 'turn' ? `${x.icon} ${t(`rb.g.${x.kind}${x.side}`)} · ${t('rb.chk.turn')}`
   : x.k === 'gap' ? t('rb.chk.gap', {from: fmt(x.km, 1), to: fmt(x.to, 1), km: fmt(x.to - x.km, 1)}) : t(`rb.chk.${x.k}`);
@@ -108,8 +108,8 @@ const checkText = x => x.k === 'turn' ? `${x.icon} ${t(`rb.g.${x.kind}${x.side}`
  * 🔎 Revisión antes de salir (rbcheck.js): cada cosa con sus km y «Ver» (va a la viñeta) o «＋ Añadir» (una viñeta
  * para el giro sin ella o a mitad de un tramo largo). Abierta si hay algo; si no, «todo en orden».
  */
-function checkCard(T, rows, o) {
-  const list = rbCheck(rows, T, {maxGap: gapFor(), osm: o});
+function checkCard(T, rows, o, no) {
+  const list = rbCheck(rows, T, {maxGap: gapFor(), osm: o, no});
   return html`<details class="card rb-check"${list.length ? ' open' : ''}><summary>🔎 ${list.length ? t('rb.chk.n', {n: list.length}) : t('rb.chk.ok')}</summary>
     ${list.length ? html`<ul>${list.map(x => html`<li><span><b>km ${fmt(x.km, 2)}</b> ${checkText(x)}</span>${x.id
       ? html`<button class="sm" data-act="rbGo" data-id="${x.id}">${t('rb.chk.see')}</button>`
@@ -160,8 +160,10 @@ on('change', 'rbNote', field('note'));
 on('change', 'rbIcon', field('icon'));
 on('change', 'rbDanger', field('danger'));
 on('change', 'rbKm', el => change(el, (rb, T) => { const v = toNum(el.value); return Number.isFinite(v) ? setRow(rb, T, el.dataset.id, {km: v}) : (render(), rb); }));
-on('click', 'rbAdd', el => change(el, (rb, T) => addAfter(rb, T, el.dataset.id)));
-on('click', 'rbDup', el => change(el, rb => dupRow(rb, el.dataset.id)));
+/** Añadir con el roadbook lleno no hace nada: se avisa (y se dice el tope). */
+const room = rb => rbFull(rb) ? (toast(t('rb.full', {n: RB_MAX.rows})), false) : true;
+on('click', 'rbAdd', el => change(el, (rb, T) => room(rb) ? addAfter(rb, T, el.dataset.id) : rb));
+on('click', 'rbDup', el => change(el, rb => room(rb) ? dupRow(rb, el.dataset.id) : rb));
 on('click', 'rbDel', el => change(el, rb => sure(t('rb.n', {n: el.dataset.n})) ? delRow(rb, el.dataset.id) : rb));
 on('change', 'rbSym', el => { const x = mySyms()[+el.value]; if (x && allowPro('simbolos')) change(el, (rb, T) => setRow(rb, T, el.dataset.id, symFields(x))); else render(); });
 on('click', 'rbSymSave', el => {
@@ -180,7 +182,7 @@ on('click', 'rbGo', el => { // a la viñeta: se ve y se puede escribir en ella
   const f = document.querySelector(`.rb-edit [data-ch=rbText][data-id="${CSS.escape(el.dataset.id)}"]`); // i18n: no (selector)
   f?.scrollIntoView({block: 'center'}); f?.focus({preventScroll: true});
 });
-on('click', 'rbFill', el => change(el, (rb, T) => { const km = +el.dataset.km; return Number.isFinite(km) ? addAt(rb, T, km, {icon: el.dataset.i, text: el.dataset.t}) : rb; }));
+on('click', 'rbFill', el => change(el, (rb, T) => { const km = +el.dataset.km; return Number.isFinite(km) && room(rb) ? addAt(rb, T, km, {icon: el.dataset.i, text: el.dataset.t}) : rb; }));
 on('click', 'rbUndo', () => { const ly = followed(), rb = ly && undo(H(ly), ly.rb); if (rb) { ly.rb = rb; return commit(); } });
 on('click', 'rbRedo', () => { const ly = followed(), rb = ly && redo(H(ly), ly.rb); if (rb) { ly.rb = rb; return commit(); } });
 on('click', 'rbDone', () => { editing = null; render(); });
