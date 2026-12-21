@@ -7,18 +7,20 @@ import {EU_MEMBERS} from './countries.js';
 export const RADIO_SRC = {
   cept: {name: 'CEPT, ECC/DEC/(15)05 (PMR446)', url: 'https://docdb.cept.org/document/448', date: '2026-12-17'}, // i18n: no
   frs: {name: 'FCC, Family Radio Service', url: 'https://www.fcc.gov/wireless/bureau-divisions/mobility-division/family-radio-service-frs', date: '2026-12-17'}, // i18n: no
-  gmrs: {name: 'FCC, GMRS', url: 'https://www.fcc.gov/wireless/bureau-divisions/mobility-division/general-mobile-radio-service-gmrs', date: '2026-12-17'} // i18n: no
+  gmrs: {name: 'FCC, GMRS', url: 'https://www.fcc.gov/wireless/bureau-divisions/mobility-division/general-mobile-radio-service-gmrs', date: '2026-12-17'}, // i18n: no
+  mic: {name: 'MIC (Japón), radios extranjeras', url: 'https://www.soumu.go.jp/soutsu/tokai/denpa/osirase/gaikokumusen.html', date: '2026-12-21'} // i18n: no
 };
 /** Países de la UE: PMR446 sin licencia, armonizado por la CEPT. */
 const EU = EU_MEMBERS;
 /** Otros miembros de la CEPT en la app: la misma decisión, pero cada país decide si la aplica: confírmalo. */
 const CEPT = ['AD', 'CH', 'GB', 'NO', 'IS', 'LI', 'MC', 'SM', 'MD', 'BA', 'ME', 'MK', 'RS', 'AL', 'TR'];
 
-/** Regla de un país: {k: clave de texto radio.<k>, lvl 0 verde, 1 ámbar, src: claves de RADIO_SRC (puede ir vacía)}. */
+/** Regla de un país: {k: clave de texto radio.<k>, lvl 0 verde, 1 ámbar, 2 rojo, src: claves de RADIO_SRC (puede ir vacía)}. */
 export function radioRule(c) {
   if (EU.includes(c)) return {k: 'eu', lvl: 0, src: ['cept']};
   if (CEPT.includes(c)) return {k: 'cept', lvl: 1, src: ['cept']};
   if (c === 'US') return {k: 'us', lvl: 1, src: ['frs', 'gmrs']};
+  if (c === 'JP') return {k: 'jp', lvl: 2, src: ['mic']}; // sin la marca técnica japonesa, prohibida (multa o cárcel)
   return {k: 'ask', lvl: 1, src: []};
 }
 

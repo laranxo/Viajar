@@ -84,6 +84,11 @@ def reglas(c, n):
         return ("No para turismo; te dan de 1 a 180 días a criterio del agente", 983, "MXN", "uno_dni", 180, "Derecho de no inmigrante, el mismo para todos los pasaportes.")
     if c == "GB":
         return ("No, pero hace falta ETA (permiso de viaje por internet) y pasaporte", 20, "GBP", "ho_eta", 180, "")
+    if c == "JP":
+        return ("No, para turismo de hasta 90 días (pasaporte)", 0, "JPY", None, 90, "")
+    if c == "KR":
+        return ("No, para turismo de hasta 90 días (pasaporte); mira si tu pasaporte necesita K-ETA, el permiso por internet", 0, "KRW", None, 90,
+                "Corea dejó de pedir la K-ETA a algunos países por un tiempo: compruébalo en la web oficial (k-eta.go.kr) antes de viajar.")
     raise KeyError(c)
 
 

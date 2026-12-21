@@ -36,10 +36,10 @@ test('con otra moneda propia, todo lleva su paréntesis y el dato de un país pa
 });
 
 test('sin cambio para tu moneda, la cifra sale sin paréntesis (nunca NaN)', () => {
-  fresh(); S.settings.homeCur = 'JPY';
+  fresh(); S.settings.homeCur = 'BRL';
   assert.equal(eur(50), '50 €');
-  assert.equal(convert(1, 'EUR', 'JPY'), null);
-  assert.equal(rateSource('JPY'), null);
+  assert.equal(convert(1, 'EUR', 'BRL'), null);
+  assert.equal(rateSource('BRL'), null);
 });
 
 test('cambio paralelo: solo para la moneda de su país, nunca para la tuya', () => {

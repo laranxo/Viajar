@@ -1424,6 +1424,114 @@
       "maxzoom": 12,
       "maxMB": 5
     },
+    "JP-HOK": {
+      "name": "Japón: Hokkaido (Sapporo, Hakodate)",
+      "country": "JP",
+      "bbox": [
+        139.3,
+        41.3,
+        145.9,
+        45.6
+      ],
+      "maxzoom": 12,
+      "maxMB": 80
+    },
+    "JP-TOH": {
+      "name": "Japón: Tohoku (Sendai, Aomori)",
+      "country": "JP",
+      "bbox": [
+        139.4,
+        37.0,
+        142.1,
+        41.6
+      ],
+      "maxzoom": 12,
+      "maxMB": 80
+    },
+    "JP-KAN": {
+      "name": "Japón: Kanto (Tokio, Yokohama, Nikkō)",
+      "country": "JP",
+      "bbox": [
+        138.3,
+        34.8,
+        141.0,
+        37.2
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "JP-CHU": {
+      "name": "Japón: Chubu (Niigata, Kanazawa, monte Fuji, Nagoya)",
+      "country": "JP",
+      "bbox": [
+        135.9,
+        34.5,
+        139.9,
+        38.6
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "JP-KIN": {
+      "name": "Japón: Kansai (Kioto, Osaka)",
+      "country": "JP",
+      "bbox": [
+        134.2,
+        33.4,
+        136.9,
+        35.8
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "JP-CHG": {
+      "name": "Japón: Chugoku y Shikoku (Hiroshima)",
+      "country": "JP",
+      "bbox": [
+        130.8,
+        32.7,
+        134.8,
+        35.7
+      ],
+      "maxzoom": 12,
+      "maxMB": 80
+    },
+    "JP-KYU": {
+      "name": "Japón: Kyushu (Fukuoka)",
+      "country": "JP",
+      "bbox": [
+        128.9,
+        30.9,
+        132.1,
+        34.3
+      ],
+      "maxzoom": 12,
+      "maxMB": 80
+    },
+    "KR-N": {
+      "name": "Corea del Sur norte (Seúl)",
+      "country": "KR",
+      "bbox": [
+        125.0,
+        36.0,
+        129.6,
+        38.7
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "KR-S": {
+      "name": "Corea del Sur sur (Busan, Gyeongju, Jeonju, Jeju)",
+      "country": "KR",
+      "bbox": [
+        125.0,
+        33.1,
+        129.6,
+        36.3
+      ],
+      "maxzoom": 12,
+      "maxMB": 80
+    },
     "CA-AB": {
       "name": "Alberta (Calgary, Banff, Jasper, Edmonton)",
       "country": "CA",

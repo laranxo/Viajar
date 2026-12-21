@@ -124,14 +124,18 @@ export function tollClass(V) {
 
 /**
  * Precio de un peaje de la base (tolls) para el vehículo: la moto, su precio aparte si lo hay (moto); el resto, por clase
- * (classes[tollClass − 1], como en Marruecos o en las autopistas polacas) o, si el peaje cobra por largo (by_length:
- * límites en m, como el puente de Storebælt: hasta 6, 6-10, más de 10), por el largo del vehículo. Sin clase que
- * encaje, el precio general (cost).
+ * (classes[tollClass − 1], como en Marruecos o en las autopistas polacas; las clases de más, por ejes), por el largo si el
+ * peaje cobra por largo (by_length: límites en m, como el puente de Storebælt: hasta 6, 6-10, más de 10) o por la MMA
+ * (by_mma, Japón). Sin clase que encaje, el precio general (cost).
  */
 export function tollPrice(toll, V) {
   if (V.type === 'moto' && toll.moto != null) return toll.moto;
   if (toll.by_length) return toll.classes[toll.by_length.filter(m => +V.length > m).length] ?? toll.cost;
-  return toll.classes?.[tollClass(V) - 1] ?? toll.cost;
+  // por peso (by_mma: límites en kg, como NEXCO en Japón: hasta 3,5 t, hasta 8 t, 8 t o más; con 4 ejes o más, la cuarta clase)
+  if (toll.by_mma && +V.mma) return toll.classes[+V.axles >= 4 && toll.classes.length > 3 ? 3 : toll.by_mma.filter(m => +V.mma > m).length] ?? toll.cost;
+  const c = tollClass(V);
+  // con más clases que las tres de siempre, las siguientes son de 4 y 5 ejes o más (Corea)
+  return toll.classes?.[c === 3 && toll.classes.length > 3 ? Math.min(toll.classes.length, +V.axles) - 1 : c - 1] ?? toll.cost;
 }
 
 /**
