@@ -172,6 +172,7 @@ aquí** en su grupo.
 | `js/ics.js` | Recordatorios en el calendario del móvil (D-10): archivo .ics con caducidades, último día de visado e importación por país, plan de regreso y mantenimiento con fecha, cada uno con su alarma. |
 | `js/landui.js` | Bloque «¿Puedo dormir aquí?» de En ruta (GPS) y botón en la ficha de cualquier punto del Mapa. |
 | `js/datosui.js` | Ajustes › Mis datos: copia de seguridad, restaurar con «Deshacer», sincronizar, perfiles y «Este móvil» (`fillDevice`). |
+| `js/ejemplofotos.js` | Fotos del viaje de ejemplo (`drawExamplePhotos`): un dibujo por día hecho en un `<canvas>` (nada se descarga), con «Ejemplo» escrito. |
 | `js/ejemploui.js` | Botón «Ver un viaje de ejemplo» (Ajustes › Perfiles, Ayuda › Tutoriales y primer uso), banda «Volver a mi perfil» / «Empezar de nuevo» y sus manejadores. |
 | `js/exportall.js` | «📦 Llevarme todo»: un ZIP con la copia, cada ruta en GPX y KML, cada diario (gastos y días en CSV, recorrido en GPX), las pistas y un LEEME (`allFiles`, `allZip`). |
 | `js/outings.js` | Salidas: una pista de Mapas y pistas colgada de un día del Diario (`layer.day`) con su medio (`layer.mode`, `MODES`); `cleanOutings` quita días o medios que no valen al abrir; una salida de un día borrado se lee como pista suelta (`outingDay`), sin tocarla, para que sincronizar no la pierda. |

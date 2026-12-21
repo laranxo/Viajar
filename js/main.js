@@ -18,7 +18,7 @@ import {a11yPass, initA11y} from './a11y.js';
 import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate, VERSION} from './install.js';
 import {openChangelog} from './changelog.js';
 import {onboard} from './onboard.js';
-import {exampleBar} from './ejemploui.js';
+import {exampleBar, freshenExample} from './ejemploui.js';
 import * as panel from './views/panel.js';
 import * as ruta from './views/ruta.js';
 import * as gastos from './views/gastos.js';
@@ -177,6 +177,7 @@ async function start() {
   await loadDB(false);
   if (!DB) { window.xoStarted = true; $('#main').textContent = t('app.noDb'); return; }
   if (ensureScenario() + adoptBase() + fitAll()) await save(); // rutas base: días en noches por parada (js/fitdays.js)
+  await freshenExample().catch(e => logError(e)); // el viaje de ejemplo, al día (otro día o versión nueva)
   setTimeout(() => prunePhotos(S).catch(e => logError(e)), 20000); // fotos de días ya borrados (p. ej. en otro móvil): con la app ya abierta
   setRenderer(draw);
   const main = $('#main');
