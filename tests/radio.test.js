@@ -21,7 +21,7 @@ test('plan de la ruta: agrupa países y pone primero lo que pide cuidado', () =>
 test('cada país de la app en su grupo; fuentes con URL y textos en los cinco idiomas', () => {
   const db = JSON.parse(fs.readFileSync(new URL('../data/db.json', import.meta.url)));
   const by = k => Object.keys(db.countries).filter(c => radioRule(c).k === k).sort();
-  assert.deepEqual(by('eu'), ['AT', 'BG', 'ES', 'FR', 'GR', 'HR', 'IT', 'PT', 'SI']);
+  assert.deepEqual(by('eu'), ['AT', 'BE', 'BG', 'DE', 'DK', 'ES', 'FR', 'GR', 'HR', 'IE', 'IT', 'LU', 'NL', 'PT', 'SI']);
   assert.deepEqual(by('cept'), ['AD', 'AL', 'BA', 'CH', 'GB', 'ME', 'MK', 'RS', 'TR']);
   assert.deepEqual(by('us'), ['US']);
   assert.deepEqual(by('ask'), ['CA', 'DZ', 'EG', 'LY', 'MA', 'MR', 'MX', 'TN', 'XK'], 'sin norma pública clara para viajeros: preguntar');

@@ -21,9 +21,11 @@ export const schengenSince = c => DB?.schengen?.since?.[c] || DB?.countries[c]?.
 export const isSchengen = c => !!schengenSince(c);
 /** País de la UE (unión aduanera): al entrar desde fuera hay aduana de la UE. */
 export const isEU = c => !!(DB?.schengen?.eu?.includes(c) || DB?.countries[c]?.eu);
+/** Los 27 países de la UE (también los que aún no están en la base): 112, pasaporte de animales y PMR446 comunes. */
+export const EU_MEMBERS = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT',
+  'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK'];
 /** Pasaportes con libre circulación en Schengen (UE, EEE y Suiza): sin EES ni límite de 90 días en 180. */
-export const FREE_MOVEMENT = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT',
-  'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK', 'IS', 'LI', 'NO', 'CH'];
+export const FREE_MOVEMENT = [...EU_MEMBERS, 'IS', 'LI', 'NO', 'CH'];
 /** País de origen o de paso hacia los puertos (España, Francia, Portugal, Andorra): no se le cuentan días ni gastos de estancia. */
 export const isHome = c => DB.countries[c]?.region === 'europa';
 /** País que usa el euro: no hay cambio de moneda, así que tampoco comisión de cambio. */

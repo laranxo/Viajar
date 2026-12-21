@@ -3,6 +3,7 @@
 // Recomendación de los parques nacionales de EE. UU. (NPS) en zonas remotas. Sin DOM: se prueba con node --test.
 import {t} from './i18n.js';
 import {fmt, fdate} from './util.js';
+import {EU_MEMBERS} from './countries.js';
 
 /**
  * Teléfonos de emergencia de cada país, con su fuente: g general (112, 911), p policía, a ambulancia, f bomberos,
@@ -13,7 +14,7 @@ import {fmt, fdate} from './util.js';
 const MAEC = c => ({name: 'MAEC, recomendaciones de viaje', url: `https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=${c}`}); // i18n: no
 const EU = {name: 'Comisión Europea, 112', url: 'https://digital-strategy.ec.europa.eu/en/policies/112'}; // i18n: no
 export const EMERGENCY = {
-  ...Object.fromEntries(['ES', 'FR', 'PT', 'IT', 'SI', 'HR', 'BG', 'GR', 'AT'].map(c => [c, {g: '112', src: EU}])),
+  ...Object.fromEntries(EU_MEMBERS.map(c => [c, {g: '112', src: EU}])),
   US: {g: '911', src: {name: 'FCC, The Nation’s 911 System', url: 'https://www.fcc.gov/node/25869'}}, // i18n: no
   CA: {g: '911', src: {name: 'CRTC, 9-1-1 services', url: 'https://crtc.gc.ca/eng/phone/911/'}}, // i18n: no
   MX: {g: '911', gd: '088', src: MAEC('Mexico')}, // i18n: no (nombre del país en la URL del MAEC)

@@ -92,7 +92,7 @@ test('journalScn y startCountry: el escenario del diario y su país de salida', 
   assert.equal(startCountry({legs: [{a: 'NOEXISTE'}]}), 'ES');
   S.settings.nationality = 'FR';
   assert.equal(startCountry(null), 'FR');
-  S.settings.nationality = 'DE';
+  S.settings.nationality = 'AR';
   assert.equal(startCountry(null), 'ES', 'si tu país no está en la base, España');
 });
 

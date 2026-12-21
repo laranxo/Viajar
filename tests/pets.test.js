@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {petPlan, PET_SRC, PET_EU, PET_LISTED} from '../js/pets.js';
+import {petPlan, PET_SRC, PET_EU, PET_LISTED, PET_TAPEWORM} from '../js/pets.js';
 
 const keys = p => p.map(x => x.k);
 
@@ -26,6 +26,15 @@ test('Balcanes de la lista y EE. UU.: vuelta sin análisis; EE. UU. con las norm
   assert.deepEqual(p.find(x => x.k === 'entry').cc, ['BA', 'ME', 'AL'], 'EE. UU. ya tiene su aviso');
 });
 
+test('Irlanda, Reino Unido, Finlandia, Malta y Noruega: perros con tratamiento contra la tenia de 1 a 5 días antes', () => {
+  const p = petPlan(['ES', 'FR', 'IE', 'GB']);
+  assert.deepEqual(keys(p), ['eu', 'listed', 'tapeworm', 'entry']);
+  const tp = p.find(x => x.k === 'tapeworm');
+  assert.deepEqual(tp.cc, ['IE', 'GB']); assert.equal(tp.lvl, 1); assert.equal(tp.src, 'tape');
+  assert.ok(PET_EU.includes('IE') && !keys(petPlan(['DE', 'DK'])).includes('tapeworm'), 'Alemania y Dinamarca no lo piden');
+  assert.deepEqual([...PET_TAPEWORM].sort(), ['FI', 'GB', 'IE', 'MT', 'NO']);
+});
+
 test('todos los países de la app están clasificados; fuentes con URL y textos en los cinco idiomas', () => {
   const db = JSON.parse(fs.readFileSync(new URL('../data/db.json', import.meta.url)));
   const titer = Object.keys(db.countries).filter(c => petPlan([c])[0].k === 'titer').sort();
@@ -35,6 +44,6 @@ test('todos los países de la app están clasificados; fuentes con URL y textos 
   for (const s of Object.values(PET_SRC)) assert.match(s.url, /^https:\/\//);
   for (const l of ['es', 'en', 'fr', 'de', 'it']) {
     const L = JSON.parse(fs.readFileSync(new URL(`../locales/${l}.json`, import.meta.url)));
-    for (const k of ['eu', 'titer', 'listed', 'us', 'entry']) assert.ok(L[`pet.${k}`], `${l} pet.${k}`);
+    for (const k of ['eu', 'titer', 'listed', 'tapeworm', 'us', 'entry']) assert.ok(L[`pet.${k}`], `${l} pet.${k}`);
   }
 });

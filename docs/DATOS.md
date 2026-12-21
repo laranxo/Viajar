@@ -20,7 +20,7 @@ worker* la pide **red primero**, así que una base nueva llega a todos sin versi
 | `borders` | Pasos fronterizos y fronteras enteras con su estado (abierta, cerrada, restringida…) y fuente. `schengen`: `interior` (entre dos países Schengen), `exterior` o vacío; `tmp_control`: control temporal notificado a la Comisión Europea (`by`, `until`, `source`), que la app deja de enseñar pasada la fecha. |
 | `schengen` | Los 29 países del espacio Schengen con el año en que entraron de pleno (`since`, p. ej. `HR: 2023`), los 27 de la UE (`eu`, unión aduanera) y fuente; también los que no están en la app, para reconocer los que añade el usuario. Lo usan Fronteras, Países y `model.isSchengen` / `schengenSince` / `isEU` (también como `countries.XX.schengen` y `countries.XX.eu`). |
 | `ferries` | Líneas de ferri: puertos, navieras, horas, temporada y precios por tipo de vehículo con su base de cálculo. |
-| `tolls` | Peajes por tramo y clase de vehículo. |
+| `tolls` | Peajes por tramo y clase de vehículo (`classes`); con `by_length` (límites en m) se cobra por el largo y `moto` aparte (`vehicles.tollPrice`). |
 | `routes` | Rutas de ejemplo; un perfil nuevo empieza con un escenario por cada una. |
 | `fuel_points` | Gasolineras conocidas en zonas con poco combustible (Sáhara, Mauritania). |
 | `climate` | Estaciones climáticas: máximas y mínimas de cada mes (normales 1991-2020) y lluvia, viento, sol y punto de rocío de NASA POWER. |
@@ -71,6 +71,7 @@ E experiencia verificable de viajeros · F estimación estadística · U dato de
 | `db_europa.py` | Italia, Balcanes, Turquía y combustible de la Península, Francia y Andorra | Lo importa `build_db.py` |
 | `db_america.py` | Norteamérica: Estados Unidos, Canadá y México | Lo importa `build_db.py` |
 | `db_gb_alpes.py` | Reino Unido, Suiza y Austria (viñetas por pases `vineta_dia`, `_10dias`, `_2meses`, `_anual` y tasa suiza de pesados `vineta_pesado_*`) | Lo importa `build_db.py` |
+| `db_europa_resto.py` | Alemania, Bélgica, Países Bajos, Luxemburgo, Dinamarca e Irlanda: datos comunes de la UE (`ue_basics`: gasóleo del Weekly Oil Bulletin, comida y hotel de Eurostat, camping de PiNCAMP), peajes y zonas ambientales, puente de Storebælt, ferris a Irlanda y Dinamarca y rutas base R_CENTRO y R_IE | Lo importa `build_db.py` |
 | `visados.py` | Visados para pasaporte portugués, francés, italiano, alemán, británico y estadounidense (requisito y días de Wikipedia; coste del trámite, igual para todos) | Lo importa `build_db.py` |
 | `seguridad.py` | Fichas del MAEC (`safety`) | Lo importa `build_db.py` |
 | `talleres.py` | Talleres y recambios Iveco (`workshops`, con `brand: "iveco"`) | Lo importa `build_db.py` |

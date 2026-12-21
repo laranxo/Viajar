@@ -3,6 +3,7 @@
 // de volar. Sin DOM ni red: tabla con su fuente oficial y la fecha en que se consultó. Donde no hay una norma oficial
 // clara para viajeros o las fuentes no dicen lo mismo, la regla lleva doubt y la app lo enseña como «Dato dudoso».
 import {planBy} from './radio.js';
+import {EU_MEMBERS} from './countries.js';
 
 /** Fuentes oficiales con la fecha en que se consultaron. */
 export const DRONE_SRC = {
@@ -21,8 +22,8 @@ export const DRONE_SRC = {
   tn: {name: 'Idaraty (Tunisie)', url: 'https://idaraty.tn/fr/procedures/permission-de-piloter-un-drone-en-tunisie', date: '2026-12-21'} // i18n: no
 };
 
-/** Países de la app en la UE: normas comunes de la EASA (Agencia de la Unión Europea para la Seguridad Aérea). */
-const EU = ['ES', 'FR', 'PT', 'IT', 'SI', 'HR', 'BG', 'GR', 'AT'];
+/** Países de la UE: normas comunes de la EASA (Agencia de la Unión Europea para la Seguridad Aérea). */
+const EU = EU_MEMBERS;
 /** Prohibidos sin un permiso previo de las autoridades, con requisa en la aduana: rojo (Egipto, con cárcel, va en OWN). */
 const BANNED = {MA: 'ma', DZ: 'dz', TN: 'tn'};
 /** Con norma propia: clave de texto drone.<k>, nivel, fuentes y si es dudosa. */

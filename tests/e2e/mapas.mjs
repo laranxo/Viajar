@@ -118,7 +118,7 @@ export default async () => {
     page.once('dialog', d => d.accept()); await page.click('[data-act=mapDel][data-set=relief][data-c=MA-N]'); await page.waitForTimeout(500);
     // mapa ligero: misma fila, por orden alfabético del idioma y con «en tu ruta»
     const zs = await page.$$eval('#zones li.mz > b', b => b.map(x => x.textContent.replace(/\s+/g, ' ').trim()));
-    assert.deepEqual(zs.slice(0, 3), ['Albania', 'Andorra', 'Argelia']); assert.ok(zs.includes('Marruecos en tu ruta'));
+    assert.deepEqual(zs.slice(0, 3), ['Albania', 'Alemania', 'Andorra']); assert.ok(zs.includes('Marruecos en tu ruta'));
     assert.match(await page.textContent('#zones li.mz:has([data-z=AD])'), /OpenStreetMap/, 'Andorra dice su fuente (ODbL)');
     assert.deepEqual(await page.$$eval('main h2', h => h.map(x => x.textContent.match(/Mapa \S+ sin conexión/)?.[0]).filter(Boolean)), ['Mapa detallado sin conexión', 'Mapa ligero sin conexión']);
     // en inglés, otro orden (en un móvil aparte, para no tocar el idioma del resto de pruebas)
