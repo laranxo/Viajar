@@ -20,6 +20,7 @@ import {zoneIndex, savedZones, saveZone, removeZone, routeZones} from './offline
 import {$, fmt, fdate, list, toast, download, shortName, slug, sure} from './util.js';
 import {OWN_BASE, RELIEF_LAYER, baseName, layerName, COLORS} from './mapdefs.js';
 import {act} from './stats.js';
+import {askOuting, outingAsk, outingTag} from './outingsui.js';
 
 /** Mapas sin conexión (detallado y ligero) y pistas (GPX y KML): en la página, debajo del mapa, y en la pestaña «Mapas y pistas». */
 export const mapsBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h2>
@@ -40,13 +41,14 @@ export const mapsBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h
     <div class="row"><button data-act="tripExport" data-k="gpx">${t('map.gpx.scenario')}</button><button data-act="tripExport" data-k="kml">${t('map.kml.scenario')}</button>
       <label class="btn" for="gpxIn">${t('map.gpx.import')}</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden></div>
     <div class="small muted note">${tmd('map.gpx.note')}</div>
-    ${S.layers.length ? html`<h3>${t('map.imported')}</h3><ul class="stops dl tracks">${S.layers.map(trackRow)}</ul>` : ''}
+    ${S.layers.length ? html`<h3>${t('map.imported')}</h3>${outingAsk()}<ul class="stops dl tracks">${S.layers.map(trackRow)}</ul>` : ''}
   </div>`;
 
 /** Una pista importada: su color, nombre y tamaño, y 👁 verla o no, ⇄ darle la vuelta, → Paradas y ✕ quitarla. */
 const trackRow = (l, i) => html`<li class="trk${l.hide ? ' off' : ''}"><span class="lg" style="background:${l.color || COLORS.user}"></span>
   <b>${l.name}</b> <span class="small muted">${l.recOn ? '⏺ ' + t('rec.on') + ' · ' : ''}${l.lines.length ? fmt(linesKm(l.lines), 1) + ' km · ' : ''}
     ${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}${l.hide ? ' · ' + t('map.trk.hidden') : ''}</span>
+  ${outingTag(l, i)}
   <span class="btns"><button class="sm" data-act="layerHide" data-i="${i}" aria-pressed="${!l.hide}">${l.hide ? '🚫 ' + t('map.trk.show') : '👁 ' + t('map.trk.hide')}</button>
   <button class="sm" data-act="layerFollow" data-i="${i}" aria-pressed="${!!l.follow}" ${l.lines.length && !l.recOn ? '' : 'disabled'}>🧭 ${l.follow ? t('map.trk.following') : t('map.trk.follow')}</button>
   <button class="sm" data-act="layerFlip" data-i="${i}" ${l.recOn ? 'disabled' : ''}>⇄ ${t('map.trk.flip')}</button>
@@ -115,9 +117,9 @@ export async function fillZones() {
 on('click', 'tripExport', async el => { const f = await tripFile(scn(), el.dataset.k); download(f.name, f.text, f.mime); });
 on('change', 'gpxImport', async el => {
   const f = el.files[0]; if (!f) return;
-  const {pts, lines} = parseGeo(await f.text());
+  const {pts, lines, times} = parseGeo(await f.text());
   if (!pts.length && !lines.length) return toast(t('map.gpx.empty'));
-  S.layers.push(newLayer(f.name, {pts, lines})); act('gpx-importado');
+  const ly = newLayer(f.name, {pts, lines, ...(times ? {times} : {})}); S.layers.push(ly); askOuting(ly); act('gpx-importado');
   toast(t('map.gpx.done', {pts: pts.length, lines: lines.length}));
   return commit();
 });

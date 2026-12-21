@@ -161,6 +161,7 @@ aquí** en su grupo.
 | `js/datosui.js` | Ajustes › Mis datos: copia de seguridad, restaurar con «Deshacer», sincronizar, perfiles y «Este móvil» (`fillDevice`). |
 | `js/exportall.js` | «📦 Llevarme todo»: un ZIP con la copia, cada ruta en GPX y KML, cada diario (gastos y días en CSV, recorrido en GPX), las pistas y un LEEME (`allFiles`, `allZip`). |
 | `js/outings.js` | Salidas: una pista de Mapas y pistas colgada de un día del Diario (`layer.day`) con su medio (`layer.mode`, `MODES`); `cleanOutings` quita días o medios que no valen al abrir; una salida de un día borrado se lee como pista suelta (`outingDay`), sin tocarla, para que sincronizar no la pierda. |
+| `js/outingsui.js` | Salidas en pantalla: «¿Es una salida de hoy?» tras grabar o importar (Hoy y Mapas y pistas), el medio en la fila de la pista y las salidas de cada día en el Diario. |
 | `js/netui.js` | Ajustes › Conexión y privacidad: servicios en línea, estado de las conexiones con «Probar» y privacidad (`statsNote`). |
 | `js/mapsui.js` | Mapa › «Mapas y pistas»: mapas sin conexión y relieve (`fillMaps`), zonas ligeras (`fillZones`), GPX y KML, y las pistas con sus botones. |
 | `js/catsui.js` | Ajustes › Partidas. |

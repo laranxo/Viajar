@@ -107,6 +107,8 @@ export const localDay = (d = new Date()) => { const x = new Date(d); return `${x
 export const today = () => localDay();
 /** Horas desde la fecha y hora iso hasta now. */
 export const hoursAgo = (iso, now = new Date()) => (now - new Date(iso)) / 36e5;
+/** Una duración en milisegundos como «2 h 05 min». */
+export const hm = ms => { const m = Math.max(0, Math.round(ms / 6e4)); return t('drv.hm', {h: Math.floor(m / 60), m: String(m % 60).padStart(2, '0')}); };
 /** Días enteros desde d (AAAA-MM-DD, a la hora local, o fecha y hora) hasta now. */
 export const daysSince = (d, now = new Date()) => Math.floor((now - new Date(/^\d{4}-\d\d-\d\d$/.test(d) ? d + 'T00:00:00' : d)) / 864e5);
 /** Identificador corto al azar (7 caracteres) para registros nuevos. */

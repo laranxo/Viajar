@@ -12,7 +12,7 @@ import {compute} from './calc.js';
 import {quickIndex, savedMaps, routeMapsTodo} from './basemap.js';
 import {on, commit, render} from './events.js';
 import {goTo} from './nav.js';
-import {fmt, fdate, here, mapLink, shareText, toast, toNum} from './util.js';
+import {fmt, fdate, here, hm, mapLink, shareText, toast, toNum} from './util.js';
 import {imperial, toImperial, localizeHtml} from './units.js';
 import {link, NUM_INPUT} from './components.js';
 import {reliefAhead} from './relief.js';
@@ -41,7 +41,6 @@ const AHEAD_KM = 400;
 const big = (label, value, sub = '', cls = '') => html`<div class="${cls}"><small>${label}</small><b>${value}</b>${sub ? html`<span>${sub}</span>` : ''}</div>`;
 const grid = (...cells) => html`<div class="drive-kpis">${cells}</div>`;
 /** Diferencia de horas «2 h 05 min». */
-const hm = ms => { const m = Math.max(0, Math.round(ms / 6e4)); return t('drv.hm', {h: Math.floor(m / 60), m: String(m % 60).padStart(2, '0')}); };
 
 /** Dónde estás: el GPS si es reciente; si no, el punto del tramo según el cuentakilómetros. Con el país. */
 export function placeNow(L, kmIn, now = Date.now(), F = fix) {
