@@ -9,8 +9,8 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.297.0 · 2026-12-21
-- 🖨 Roadbook en papel: en Mapa › 📋 Roadbook, Imprimir lo saca en A4 con el dibujo de cada cruce, km, parcial, peligro, nota y CAP (gratis). Desde el diálogo se guarda también en PDF. (PR 994)
-- 🧻 Rollo de 148 mm para los portarrollos de moto y 4x4, y 📄 PDF con las coordenadas y la foto de cada casilla (Xeito Pro). (PR 994)
+- 🖨 Roadbook en papel: en Mapa › 📋 Roadbook, Imprimir lo saca en A4 con el dibujo de cada cruce, km, parcial, peligro, nota y CAP (gratis). Desde el diálogo se guarda también en PDF. (PR 227)
+- 🧻 Rollo de 148 mm para los portarrollos de moto y 4x4, y 📄 PDF con las coordenadas y la foto de cada casilla (Xeito Pro). (PR 227)
 
 ## 2.295.0 · 2026-12-21
 - ✍️ Dibujo del cruce: en 4x4 y moto, cada viñeta del roadbook lleva su dibujo como en un roadbook de rally (llegas desde abajo, la flecha es por dónde sigues y las líneas finas, los otros caminos de OpenStreetMap). Sale en la tabla, en el editor y en Navegar. (PR 224)
