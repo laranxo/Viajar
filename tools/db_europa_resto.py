@@ -1,9 +1,11 @@
 # Resto de Europa para data/db.json (pedido por Manu el 2026-12-21, lote 1 de «añadir Rusia, Europa y Asia»).
 # Lo llama tools/build_db.py con add(globals()). Mismo formato que tools/db_gb_alpes.py: cada dato con fuente, URL,
 # fecha de consulta, tipo (A-F), fiabilidad y estado.
-# Bloque 1 (este PR): Alemania, Bélgica, Países Bajos, Luxemburgo, Dinamarca e Irlanda, todos de la UE («ue»).
+# Bloque 1: Alemania, Bélgica, Países Bajos, Luxemburgo, Dinamarca e Irlanda, todos de la UE («ue»).
+# Bloque 2: Suecia y Finlandia (UE) y Noruega e Islandia (Espacio Económico Europeo y Schengen, fuera de la UE y de su
+# unión aduanera: región «resto_europa», como Suiza).
 # Lo común de un país de la UE (moneda, efectivo, visado, aduana, Carta Verde, combustible, comida y hotel) sale de
-# fuentes europeas comunes con ue_basics(); lo propio de cada país (peajes, zonas ambientales, puentes, camping,
+# fuentes europeas comunes con basics(); lo propio de cada país (peajes, zonas ambientales, puentes, camping,
 # seguridad del MAEC) va aparte.
 
 from db_europa import ES_FOOD_DAY, ES_PLI, ES_HOTEL, ES_PLI_HOT, hotel_note
@@ -41,9 +43,36 @@ SRC = {
  "fh_bio_ros": ("Ferryhopper – Bilbao–Rosslare", "https://www.ferryhopper.com/en/ferry-routes/direct/bilbao-rosslare", "C"),
  "fh_cbg_ros": ("Ferryhopper – Cherbourg–Rosslare", "https://www.ferryhopper.com/en/ferry-routes/direct/cherbourg-rosslare", "C"),
  "fh_hhd_dub": ("Ferryhopper – Holyhead–Dublín", "https://www.ferryhopper.com/en/ferry-routes/direct/holyhead-dublin", "C"),
+ # Suecia
+ "maec_se": ("MAEC – Recomendaciones de viaje Suecia (vigentes a 13-12-2026, act. 04-12-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Suecia", "A"),
+ "ts_cong": ("Transportstyrelsen – Congestion taxes in Stockholm and Gothenburg", "https://www.transportstyrelsen.se/en/road/vehicles/taxes-and-fees/road-tolls/congestion-taxes-in-stockholm-and-gothenburg", "A"),
+ "ts_infra": ("Transportstyrelsen – Infrastructure charges (Motala, Sundsvall y Skurubron)", "https://www.transportstyrelsen.se/infrastructure-charge", "A"),
+ "vs_se": ("Vansloth – Sweden by campervan (revisado 19-09-2026)", "https://www.vansloth.com/country-guides/sweden/", "E"),
+ "fh_sto_tku": ("Ferryhopper – Estocolmo–Turku", "https://www.ferryhopper.com/en/ferry-routes/direct/stockholm-turku", "C"),
+ # Finlandia
+ "maec_fi": ("MAEC – Recomendaciones de viaje Finlandia (vigentes a 20-12-2026, act. 08-06-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Finlandia", "A"),
+ "vs_fi": ("Vansloth – Finland by campervan (revisado 19-09-2026)", "https://www.vansloth.com/country-guides/finland/", "E"),
+ # Noruega
+ "maec_no": ("MAEC – Recomendaciones de viaje Noruega (vigentes a 19-12-2026, act. 09-12-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Noruega", "A"),
+ "ssb_no": ("Statistics Norway (SSB) – precio medio de noviembre de 2026 (vía fuel-prices.eu)", "https://www.fuel-prices.eu/Norway/", "B"),
+ "autopass_ext": ("AutoPASS – Driving a foreign registered vehicle in Norway", "https://autopass.no/en/user/foreign-vehicles-2", "A"),
+ "adac_no": ("ADAC – Maut in Norwegen", "https://www.adac.de/reise-freizeit/maut-vignette/norwegen/", "D"),
+ "skatt_no": ("Skatteetaten – Using a foreign-registered vehicle in Norway", "https://www.skatteetaten.no/en/Person/cars-and-other-vehicles/foreign-registered-vehicle/", "A"),
+ "vs_no": ("Vansloth – Norway by campervan (revisado 18-09-2026)", "https://www.vansloth.com/country-guides/norway/", "E"),
+ "fh_hir_krs": ("Ferryhopper – Hirtshals–Kristiansand", "https://www.ferryhopper.com/en/ferry-routes/direct/hirtshals-kristiansand", "C"),
+ # Islandia
+ "maec_is": ("MAEC – Recomendaciones de viaje Islandia (vigentes a 20-12-2026, act. 10-07-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Islandia", "A"),
+ "rc_is": ("Reykjavik Cars – Gas prices in Iceland (julio de 2026)", "https://www.reykjavikcars.com/blog/driving-iceland/gas-prices-iceland", "E"),
+ "isl_km": ("Island.is – Kilometer fee on vehicles temporarily imported to Iceland", "https://island.is/en/kilometer-fee-on-vehicles-temporarily-imported-to-iceland", "A"),
+ "isl_km_heavy": ("Island.is – Kilometer fee: heavy vehicles from 3.5-10 tonnes", "https://island.is/en/kilometer-fee-on-vehicles-temporarily-imported-to-iceland/heavy-vehicles-from-3-5-10-tonnes", "A"),
+ "isl_tmp": ("Island.is – Temporary import of vehicle with foreign registration plates", "https://island.is/en/temporary-import-of-vehicle-with-foreign-registration-plates", "A"),
+ "adac_is": ("ADAC – Maut in Island", "https://www.adac.de/reise-freizeit/maut-vignette/island", "D"),
+ "vs_is": ("Vansloth – Iceland by campervan (revisado 19-09-2026)", "https://www.vansloth.com/country-guides/iceland/", "E"),
+ "smyril": ("Smyril Line – Ferry to Iceland (precios «desde», ida y vuelta)", "https://www.smyrilline.com/iceland/", "C"),
 }
 
 DE, BE, NL, LU, DK, IE = "DE", "BE", "NL", "LU", "DK", "IE"
+SE, FI, NO, IS = "SE", "FI", "NO", "IS"
 COUNTRIES = {
  DE: {"name": "Alemania", "cur": "EUR", "region": "ue"},
  BE: {"name": "Bélgica", "cur": "EUR", "region": "ue"},
@@ -51,41 +80,55 @@ COUNTRIES = {
  LU: {"name": "Luxemburgo", "cur": "EUR", "region": "ue"},
  DK: {"name": "Dinamarca", "cur": "DKK", "region": "ue"},
  IE: {"name": "Irlanda", "cur": "EUR", "region": "ue"},
+ SE: {"name": "Suecia", "cur": "SEK", "region": "ue"},
+ FI: {"name": "Finlandia", "cur": "EUR", "region": "ue"},
+ NO: {"name": "Noruega", "cur": "NOK", "region": "resto_europa"},
+ IS: {"name": "Islandia", "cur": "ISK", "region": "resto_europa"},
 }
 # Gasóleo y gasolina 95 (€/l con impuestos), Weekly Oil Bulletin del 14-12-2026
-FUEL = {DE: (2.080, 1.925), BE: (2.041, 1.703), NL: (2.048, 2.082), LU: (1.748, 1.591), DK: (1.879, 2.029), IE: (1.917, 1.730)}
+FUEL = {DE: (2.080, 1.925), BE: (2.041, 1.703), NL: (2.048, 2.082), LU: (1.748, 1.591), DK: (1.879, 2.029), IE: (1.917, 1.730),
+        SE: (1.958, 1.613), FI: (2.268, 1.914)}
 # Monedas propias: unidades por 1 EUR del BCE (18-12-2026)
-FX = {"DKK": 7.4756}
+FX = {"DKK": 7.4756, "SEK": 11.2830, "NOK": 10.7000, "ISK": 136.40}
 # Nivel de precios (UE = 100) de alimentos y de restaurantes y hoteles, Eurostat-OCDE 2025 (fuentes pli_2025 y pli_2025_hot)
-PLI_FOOD = {DE: 102, BE: 105, NL: 99, LU: 122, DK: 121, IE: 116}
-PLI_HOTEL = {DE: 108, BE: 117, NL: 120, LU: 119, DK: 142, IE: 118}
+PLI_FOOD = {DE: 102, BE: 105, NL: 99, LU: 122, DK: 121, IE: 116, SE: 110, FI: 108, NO: 133, IS: 156}
+PLI_HOTEL = {DE: 108, BE: 117, NL: 120, LU: 119, DK: 142, IE: 118, SE: 123, FI: 122, NO: 140, IS: 173}
 # Camping: PiNCAMP 2026 (2 adultos + 1 niño, parcela de autocaravana, temporada alta); sin cifra del país, la media europea
-CAMPING = {DE: 41, NL: 43, DK: 51}
+CAMPING = {DE: 41, NL: 43, DK: 51, NO: 38, SE: 40}
 CAMPING_EU = 49
 # Nota del efectivo en frontera donde hay algo propio (la regla de la UE es la misma)
-DIVISAS = {DK: "Corona danesa (DKK), casi fija al euro. El MAEC dice que los no residentes pueden sacar hasta 75.000 DKK (unos 10.000 €) sin declarar."}
+DIVISAS = {DK: "Corona danesa (DKK), casi fija al euro. El MAEC dice que los no residentes pueden sacar hasta 75.000 DKK (unos 10.000 €) sin declarar.",
+           SE: "Corona sueca (SEK). Casi nadie acepta efectivo: comercios, restaurantes y transportes piden tarjeta (MAEC)."}
 
 
-def ue_basics(g, c):
-    """Lo común de un país de la UE: moneda, efectivo, visado (pasaporte español), aduana, Carta Verde, combustible,
-    comida y hotel por nivel de precios, y camping (PiNCAMP o, sin cifra del país, la media europea como dato dudoso)."""
+def maec(k, upd, worst, txt):
+    """Ficha de seguridad del MAEC (fuente k de SRC, fecha de actualización, peor nivel y resumen)."""
+    return {"source_name": "MAEC – Recomendaciones de viaje", "url": SRC[k][1], "source_type": "A", "updated": upd,
+            "consulted": HOY, "worst": worst, "summary": txt, "status": "confirmado"}
+
+
+def basics(g, c):
+    """Lo común de un país de Europa: moneda, comida y hotel por nivel de precios y camping (PiNCAMP o, sin cifra del país,
+    la media europea como dato dudoso); en los de la UE, además, efectivo, visado (pasaporte español), aduana, Carta Verde
+    y combustible del Weekly Oil Bulletin. Noruega e Islandia (fuera de la UE) llevan esos en add_norte()."""
     d, cur = g["d"], COUNTRIES[c]["cur"]
     if cur == "EUR":
         d(c, "economia", "fx_eur", "Moneda", 1, "EUR/EUR", "EUR", "ue_libre", "confirmado", "alta", "Euro.")
     else:
         d(c, "economia", "fx_eur", f"Tipo de cambio oficial ({cur} por 1 EUR)", FX[cur], f"{cur}/EUR", cur, "ecb_1812", "confirmado", "alta",
           "Se actualiza automáticamente al abrir la app con conexión. La tarjeta se acepta casi en todas partes.")
-    d(c, "economia", "divisas", "Dinero en frontera", "Declarar 10.000 € o más en efectivo al entrar o salir de la UE", "", "", "ue_cash", "confirmado", "alta",
-      DIVISAS.get(c, "Entre países de la UE no hay que declarar (salvo normas nacionales)."))
-    diesel, petrol = FUEL[c]
-    wk = "Precio medio nacional con impuestos, semana del 14-12-2026."
-    d(c, "combustible", "gasoleo", "Gasóleo (precio por litro)", diesel, "/l", "EUR", "wob_1412", "confirmado", "alta", wk)
-    d(c, "combustible", "gasolina", "Gasolina 95 (precio por litro)", petrol, "/l", "EUR", "wob_1412", "confirmado", "alta", wk)
-    d(c, "visados", "visado", "Visado", "No: ciudadano de la UE (DNI o pasaporte)", "", "", "ue_libre", "confirmado", "alta", "", nat="ES")
-    d(c, "visados", "coste", "Coste del visado", 0, "", "EUR", "ue_libre", "confirmado", "alta", "", nat="ES")
-    d(c, "aduanas", "importacion", "Importación temporal del vehículo", "No hace falta: vehículo matriculado en la UE", "", "", "ue_libre", "confirmado", "alta", "")
-    d(c, "aduanas", "coste", "Coste de importación temporal", 0, "", "EUR", "ue_libre", "confirmado", "alta", "")
-    d(c, "seguros", "carta_verde", "¿Vale la Carta Verde?", True, "", "", "race_cv", "confirmado", "alta", "Con matrícula de la UE la propia matrícula prueba el seguro.")
+    if COUNTRIES[c]["region"] == "ue":
+        d(c, "economia", "divisas", "Dinero en frontera", "Declarar 10.000 € o más en efectivo al entrar o salir de la UE", "", "", "ue_cash", "confirmado", "alta",
+          DIVISAS.get(c, "Entre países de la UE no hay que declarar (salvo normas nacionales)."))
+        diesel, petrol = FUEL[c]
+        wk = "Precio medio nacional con impuestos, semana del 14-12-2026."
+        d(c, "combustible", "gasoleo", "Gasóleo (precio por litro)", diesel, "/l", "EUR", "wob_1412", "confirmado", "alta", wk)
+        d(c, "combustible", "gasolina", "Gasolina 95 (precio por litro)", petrol, "/l", "EUR", "wob_1412", "confirmado", "alta", wk)
+        d(c, "visados", "visado", "Visado", "No: ciudadano de la UE (DNI o pasaporte)", "", "", "ue_libre", "confirmado", "alta", "", nat="ES")
+        d(c, "visados", "coste", "Coste del visado", 0, "", "EUR", "ue_libre", "confirmado", "alta", "", nat="ES")
+        d(c, "aduanas", "importacion", "Importación temporal del vehículo", "No hace falta: vehículo matriculado en la UE", "", "", "ue_libre", "confirmado", "alta", "")
+        d(c, "aduanas", "coste", "Coste de importación temporal", 0, "", "EUR", "ue_libre", "confirmado", "alta", "")
+        d(c, "seguros", "carta_verde", "¿Vale la Carta Verde?", True, "", "", "race_cv", "confirmado", "alta", "Con matrícula de la UE la propia matrícula prueba el seguro.")
     d(c, "vida", "comida_pp_dia", "Comida por persona y día (comprando en tiendas)", round(ES_FOOD_DAY * PLI_FOOD[c] / ES_PLI, 2), "/persona/día", "EUR", "pli_2025", "estimado", "media",
       f"Gasto medio en comida en casa en España, 6,18 €/persona/día (INE 2025), por el nivel de precios de alimentos de {c} ({PLI_FOOD[c]}) frente a España (95), Eurostat-OCDE 2025.")
     d(c, "vida", "hotel_noche", "Hotel, habitación por noche (precio medio de todos los hoteles)", round(ES_HOTEL * PLI_HOTEL[c] / ES_PLI_HOT), "/noche", "EUR",
@@ -105,7 +148,7 @@ def add(g):
         g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY}
     g["countries"].update(COUNTRIES)
     for c in COUNTRIES:
-        ue_basics(g, c)
+        basics(g, c)
 
     # ---------- Carreteras ----------
     d(DE, "carreteras", "peajes", "Peajes y normas", "Autopistas gratis para coches y autocaravanas; el peaje de camiones (Lkw-Maut) es para los de mercancías de más de 3,5 t", "", "", "adac_maut_wm",
@@ -145,8 +188,6 @@ def add(g):
       "antes de las 20 h del día siguiente; si no, recargo de 4 € y luego mucho más. Carreteras rurales estrechas (MAEC).")
 
     # ---------- Seguridad del MAEC ----------
-    maec = lambda k, upd, worst, txt: {"source_name": "MAEC – Recomendaciones de viaje", "url": SRC[k][1], "source_type": "A", "updated": upd,
-                                       "consulted": HOY, "worst": worst, "summary": txt, "status": "confirmado"}
     g["safety"].update({
         DE: maec("maec_de", "2026-06-23", "bajo", "Zona sin problemas, con las precauciones habituales. Hurtos en grandes ciudades, en zonas turísticas y junto a las estaciones "
                  "de tren principales. Multas de tráfico estrictas, sobre todo por alcohol. Emergencias 112; policía 110."),
@@ -226,4 +267,144 @@ def add(g):
             ["GWY", "DUB", "autopista"], ["DUB", "ROS", "autopista"], ["ROS", "BIO", "ferry"]],
             "days": {IE: 14}},
     ]
+    add_norte(g)
     g["HOY"] = prev
+
+
+def add_norte(g):
+    """Bloque 2: Suecia, Finlandia, Noruega e Islandia, con el puente de Øresund, los ferris a Noruega, Finlandia e
+    Islandia y las rutas base del Cabo Norte y de Islandia."""
+    d, b, f = g["d"], g["b"], g["f"]
+
+    # ---------- Noruega e Islandia: lo que en la UE da basics() ----------
+    d(NO, "economia", "divisas", "Dinero en frontera", "Declarar más de 25.000 NOK en efectivo (formulario de Aduanas)", "", "", "maec_no", "confirmado", "alta",
+      "Corona noruega (NOK). La tarjeta se acepta casi en todas partes.")
+    d(IS, "economia", "divisas", "Dinero en frontera", "Divisas libres; coronas islandesas (ISK) solo hasta 8.000 por persona", "", "", "maec_is", "confirmado", "alta",
+      "Las tarjetas españolas suelen funcionar en los cajeros. En las gasolineras sin personal hace falta tarjeta con PIN de 4 cifras; con «depósito lleno» "
+      "retienen 20.000-30.000 ISK unos días (Reykjavik Cars).")
+    nf = "Media de noviembre de 2026 (Statistics Norway): en las estaciones sin personal, más barato."
+    d(NO, "combustible", "gasoleo", "Gasóleo (precio por litro)", 26.46, "/l", "NOK", "ssb_no", "confirmado", "media", nf)
+    d(NO, "combustible", "gasolina", "Gasolina 95 (precio por litro)", 23.40, "/l", "NOK", "ssb_no", "confirmado", "media", nf)
+    nis = ("Las fuentes no coinciden: Reykjavik Cars, julio de 2026, gasóleo 217-246 ISK y gasolina 195-229 ISK (Costco, 205 y 180, con carné de socio); "
+           "DailyFuels, 21-12-2026, 326 y 262 ISK sin decir de dónde salen. Desde el 01-01-2026 se paga aparte una tasa por km (ver Carreteras), por eso bajó el litro.")
+    d(IS, "combustible", "gasoleo", "Gasóleo (precio por litro)", 246, "/l", "ISK", "rc_is", "contradictorio", "baja", nis)
+    d(IS, "combustible", "gasolina", "Gasolina 95 (precio por litro)", 229, "/l", "ISK", "rc_is", "contradictorio", "baja", nis)
+    for c, k in ((NO, "maec_no"), (IS, "maec_is")):
+        d(c, "visados", "visado", "Visado", "No: libre circulación del Espacio Económico Europeo y Schengen (DNI o pasaporte)", "", "", k, "confirmado", "alta", "", nat="ES")
+        d(c, "visados", "coste", "Coste del visado", 0, "", "EUR", k, "confirmado", "alta", "", nat="ES")
+        d(c, "seguros", "carta_verde", "¿Vale la Carta Verde?", True, "", "", "race_cv", "confirmado", "alta",
+          "Con matrícula de la UE la propia matrícula prueba el seguro (Espacio Económico Europeo).")
+    d(NO, "aduanas", "importacion", "Importación temporal del vehículo", "Sin trámites ni impuestos si vives fuera de Noruega y es para tu uso", "", "", "skatt_no",
+      "confirmado", "alta",
+      "Noruega no está en la unión aduanera de la UE: al entrar hay aduana. Límites del MAEC: 1 l de bebidas de más del 22 %, 1,5 l de vino, 2 l de cerveza, "
+      "200 cigarrillos y 10 kg de carne, lácteos o huevos (solo del EEE). Snus, tabaco calentado y cigarrillos electrónicos con nicotina, prohibidos sin receta.")
+    d(NO, "aduanas", "coste", "Coste de importación temporal", 0, "", "EUR", "skatt_no", "confirmado", "alta", "")
+    d(IS, "aduanas", "importacion", "Importación temporal del vehículo", "Hasta 12 meses, para tu uso; formulario E9 antes de viajar (Smyril Line)", "", "", "isl_tmp",
+      "confirmado", "alta",
+      "Islandia no está en la unión aduanera de la UE. El vehículo tiene que llegar como mucho un mes después que tú y solo lo conducen quienes viven fuera.")
+    d(IS, "aduanas", "coste", "Tasa por km al entrar (hasta 3,5 t, 21-30 días)", 24325, "", "ISK", "isl_km", "confirmado", "alta",
+      "Tasa fija de hasta 30 días: 13.900 ISK hasta 10 días, 20.850 de 11 a 20 y 24.325 de 21 o más (motos 8.300, 12.450 y 14.525). "
+      "De 3,5 a 10 t, más según el peso: 34.475-46.130 ISK por 21 días o más (island.is). Más de 30 días: 6,95 ISK por km hasta 3,5 t, con el cuentakilómetros "
+      "apuntado al entrar y al salir. De 10 t o más, por km según el peso, sin cifra publicada.")
+
+    # ---------- Carreteras ----------
+    d(SE, "carreteras", "peajes", "Peajes y normas", "Sin viñeta ni peajes de autopista; tasa de congestión en Estocolmo y Gotemburgo y tasa de algunos puentes", "", "",
+      "ts_cong", "confirmado", "alta",
+      "Estocolmo: hasta 135 SEK al día del 1 de marzo a San Juan y del 15 de agosto al 30 de noviembre, 105 SEK el resto. Gotemburgo: 9-22 SEK por paso, hasta 60 al día. "
+      "Puentes: Motala 5 SEK (11 más de 3,5 t), Sundsvall 9 (20), Skurubron 4. Las motos no pagan. A las matrículas extranjeras les llega la factura de EPASS24 "
+      "(regístrate en epass24.com); si se paga tarde, 500 SEK más. Neumáticos de invierno del 1 de diciembre al 31 de marzo si hay condiciones invernales; luces siempre.")
+    d(SE, "vida", "libre", "Acampada libre", "El derecho de acceso (allemansrätten) es a pie: no vale para dormir en autocaravana en el campo", "", "", "vs_se",
+      "confirmado", "media", "Se puede dormir en el vehículo donde se puede aparcar (de serie, 24 h seguidas en días laborables salvo señal). Prohibido salir de la carretera.")
+    d(FI, "carreteras", "peajes", "Peajes y normas", "Sin peajes ni viñeta; los ferris de la red de carreteras son gratis", "", "", "vs_fi", "confirmado", "alta",
+      "Más de 3,5 t, 80 km/h como máximo. Neumáticos de invierno obligatorios del 1 de noviembre al 31 de marzo si las condiciones lo piden (MAEC). "
+      "Alces y renos en la carretera todo el año: si atropellas uno, para y llama al 112. La frontera con Rusia está cerrada desde julio de 2024.")
+    d(FI, "vida", "libre", "Acampada libre", "El derecho de acceso (jokamiehenoikeus) es a pie: no vale para la autocaravana", "", "", "vs_fi",
+      "confirmado", "media", "Dormir en un vehículo bien aparcado cuenta como aparcar, sin límite de tiempo en la ley de tráfico. Prohibido meterse en el campo sin permiso del dueño.")
+    d(NO, "carreteras", "peajes", "Peajes y normas", "Peajes automáticos (AutoPASS) en carreteras, puentes, túneles y ciudades; regístrate antes en Epass24", "", "",
+      "autopass_ext", "confirmado", "alta",
+      "Sin registrarte, la factura llega a casa con un recargo de 8,67 € (España) por buscar al dueño. Con un contrato y etiqueta AutoPASS, un 20 % menos. "
+      "Una autocaravana de más de 3,5 t paga como camión salvo que tenga contrato AutoPASS (ADAC). Muchos ferris de carretera, de pago, por el largo del vehículo. "
+      "Neumáticos de invierno del 1 de noviembre a finales de abril; los camiones, 7 juegos de cadenas; luces siempre; alcohol 0,2. Multas muy altas: 13.450 NOK por "
+      "25 km/h de más en una carretera de 60 (MAEC).")
+    d(NO, "vida", "libre", "Acampada libre", "En tienda, a 150 m de las casas y 2 noches por sitio; con autocaravana, solo donde se puede aparcar", "", "", "vs_no",
+      "estimado", "media", "Las fuentes no lo dejan claro para autocaravanas; sacar mesa, sillas o toldo ya cuenta como acampar. Los municipios pueden prohibirlo.")
+    d(IS, "carreteras", "peajes", "Peajes y normas", "Tasa por km desde 2026 (ver Aduanas) y túnel de Vaðlaheiði (Akureyri); prohibido salir de la carretera", "", "",
+      "adac_is", "confirmado", "alta",
+      "Vaðlaheiðargöng: 2.216 ISK coche o autocaravana de hasta 3,5 t, 3.087 ISK de 3,5 a 7,5 t, motos gratis; se paga en veggjald.is hasta 24 h después. "
+      "Las carreteras F (de montaña) abren en julio y piden un 4x4 de verdad; ningún seguro cubre los daños al vadear un río. Conducir fuera de la carretera: multa "
+      "de 350.000 ISK o más y hasta 4 años de cárcel. 90 km/h en asfalto, 80 en grava; luces siempre; no conducir de noche (MAEC).")
+    d(IS, "vida", "libre", "Acampada libre", "Prohibido dormir en autocaravana fuera de campings o zonas urbanas sin permiso del dueño del terreno", "", "", "vs_is",
+      "confirmado", "alta", "Ley de conservación de la naturaleza de 2015. En tienda, una noche en terreno sin cultivar.")
+
+    # ---------- Seguridad del MAEC ----------
+    g["safety"].update({
+        SE: maec("maec_se", "2026-12-04", "medio", "Alerta terrorista 3 de 5. Mucha delincuencia: robos en zonas turísticas, estaciones y transporte, y tiroteos entre bandas. "
+                 "Riesgo medio en la periferia y zonas industriales de Estocolmo, Gotemburgo y Malmö. Prohibido fotografiar objetos protegidos (carteles amarillos). "
+                 "Controles en las fronteras con Dinamarca y Alemania: lleva el documento. Emergencias 112."),
+        FI: maec("maec_fi", "2026-06-08", "bajo", "Sin zonas de riesgo. Robos en grandes ciudades, puertos y estaciones. La frontera con Rusia está cerrada a todo tráfico "
+                 "desde julio de 2024 y no se puede entrar en la zona fronteriza (hasta 3 km) sin permiso. Alces en la carretera todo el año. Emergencias 112."),
+        NO: maec("maec_no", "2026-12-09", "bajo", "País seguro, sin restricciones; aumentan los pequeños robos en el centro de Oslo y Bergen, en hoteles y en coches. "
+                 "Los mayores riesgos son el tiempo y los deportes de aventura: avisa a alguien antes de salir. La mitad norte está en el círculo polar. Emergencias 112."),
+        IS: maec("maec_is", "2026-07-10", "medio", "Evitar la zona volcánica de la península de Reykjanes, Vatnajökull y Skaftafell (cierres por inundaciones y gases) y las "
+                 "cuevas de hielo en verano. Riesgo medio en las fumarolas de Namaskard y en la playa de Reynisfjara (corrientes). Tiempo muy cambiante; muchas carreteras "
+                 "de montaña solo abren en verano. Emergencias 112."),
+    })
+
+    # ---------- Lugares ----------
+    g["places"] += [{"id": p[0], "name": p[1], "country": p[2], "lat": p[3], "lon": p[4], "type": p[5], "region": ""} for p in [
+        ("HIR", "Hirtshals", DK, 57.59, 9.96, "puerto"),
+        ("MAL", "Malmö", SE, 55.60, 13.00, "ciudad"), ("STH", "Estocolmo", SE, 59.33, 18.07, "puerto"), ("KRN", "Kiruna", SE, 67.86, 20.23, "ciudad"),
+        ("TKU", "Turku", FI, 60.45, 22.27, "puerto"), ("HEL", "Helsinki", FI, 60.17, 24.94, "ciudad"), ("ROV", "Rovaniemi", FI, 66.50, 25.73, "ciudad"),
+        ("NKP", "Cabo Norte", NO, 71.17, 25.78, "ciudad"), ("TOS", "Tromsø", NO, 69.65, 18.96, "ciudad"), ("SVJ", "Svolvær (Lofoten)", NO, 68.23, 14.57, "ciudad"),
+        ("TRD", "Trondheim", NO, 63.43, 10.40, "ciudad"), ("BGO", "Bergen", NO, 60.39, 5.32, "ciudad"), ("OSL", "Oslo", NO, 59.91, 10.75, "ciudad"),
+        ("KRS", "Kristiansand", NO, 58.15, 8.00, "puerto"),
+        ("SEY", "Seyðisfjörður", IS, 65.26, -14.01, "puerto"), ("AKU", "Akureyri", IS, 65.68, -18.09, "ciudad"), ("REK", "Reikiavik", IS, 64.15, -21.94, "ciudad"),
+        ("VIK", "Vík", IS, 63.42, -19.01, "ciudad"), ("HFN", "Höfn", IS, 64.25, -15.21, "ciudad"),
+    ]]
+
+    # ---------- Peajes por tramo: puente de Øresund ----------
+    g["tolls"].append({"a": "CPH", "b": "MAL", "classes": [470, 940, 1655], "by_length": [6, 10], "moto": 240, "cur": "DKK", "source": "or_prices", "cost": 940,
+                       "notes": "Puente de Øresund, un sentido, en cabina: hasta 6 m, de 6 a 10 m y de más de 10 m; moto, 240 DKK. Desde el 01-01-2027, 480, 960, 1.670 y 245 DKK. "
+                                "Por internet o con ØresundGO, menos."})
+
+    # ---------- Fronteras ----------
+    sch = "Frontera interior Schengen: sin controles fijos."
+    ad_no = " Noruega no está en la unión aduanera de la UE: aduana (alcohol, tabaco y comida con límites)."
+    g["borders"] += [
+        b(DK, SE, "Copenhague – Malmö (puente de Øresund) y ferris Helsingør – Helsingborg", "abierta", "ec_ctrl", sch + " Puente de peaje."),
+        b(SE, NO, "Svinesund y otros", "abierta", "ec_ctrl", sch + ad_no),
+        b(SE, FI, "Haparanda – Tornio y otros", "abierta", "ec_ctrl", sch),
+        b(FI, NO, "Karigasniemi, Utsjoki, Kilpisjärvi y otros", "abierta", "ec_schengen", sch + ad_no),
+    ]
+
+    # ---------- Ferris ----------
+    xeito = g["XEITO_NOTE"]
+    g["ferries"] += [
+        f("F_STH_TKU", "STH", "TKU", "Viking Line, Tallink Silja", 11, "hasta 3 diarios", 145, "fh_sto_tku",
+          xeito + "Camper desde 145 €, coche desde 35 € (Ferryhopper). Cruza el archipiélago de Åland.", car=(35, "fh_sto_tku")),
+        f("F_KRS_HIR", "KRS", "HIR", "Color Line, Fjord Line", 3, "3-6 diarios", None, "fh_hir_krs",
+          xeito + "Coche desde unos 70 € (Ferryhopper); camper sin precio publicado.", car=(70, "fh_hir_krs")),
+        f("F_HIR_SEY", "HIR", "SEY", "Smyril Line", 64, "1 semanal", 1171, "smyril",
+          xeito + "Ida y vuelta para 2 personas con camarote interior y camper de más de 2,5 m de alto y 7 m de largo, desde 2.342 € (la mitad por sentido); "
+          "con coche, desde 599 € por persona (mayo y junio). Para en las Feroe. Sin barcos a Islandia en invierno.",
+          season="abril a mediados de noviembre", ref_len=7, car=(599, "smyril"),
+          high=(1171, 7, "Smyril Line: la mitad de la ida y vuelta de un camper de más de 2,5 m de alto y 7 m de largo con 2 personas", "smyril", "media")),
+    ]
+
+    # ---------- Rutas predefinidas ----------
+    g["routes"] += [
+        {"id": "R_NORTE", "name": "Escandinavia y Cabo Norte (Bilbao … Copenhague … Estocolmo … Helsinki … Cabo Norte … Lofoten … Bergen … Kristiansand)", "legs": [
+            ["BIO", "BOD", "autopista"], ["BOD", "PAR", "autopista"], ["PAR", "BRU", "autopista"], ["BRU", "AMS", "autopista"], ["AMS", "HAM", "autopista"],
+            ["HAM", "AAR", "autopista"], ["AAR", "CPH", "autopista"], ["CPH", "MAL", "autopista"], ["MAL", "STH", "autopista"], ["STH", "TKU", "ferry"], ["TKU", "HEL", "autopista"],
+            ["HEL", "ROV", "convencional"], ["ROV", "NKP", "convencional"], ["NKP", "TOS", "convencional"], ["TOS", "SVJ", "convencional"],
+            ["SVJ", "TRD", "convencional"], ["TRD", "BGO", "convencional"], ["BGO", "OSL", "convencional"], ["OSL", "KRS", "autopista"], ["KRS", "HIR", "ferry"],
+            ["HIR", "HAM", "autopista"], ["HAM", "AMS", "autopista"], ["AMS", "BRU", "autopista"], ["BRU", "PAR", "autopista"], ["PAR", "BOD", "autopista"],
+            ["BOD", "BIO", "autopista"]],
+            "days": {"FR": 4, BE: 2, NL: 2, DE: 3, DK: 3, SE: 6, FI: 8, NO: 24}},
+        {"id": "R_IS", "name": "Islandia (Bilbao … Hirtshals–Seyðisfjörður … Akureyri … Reikiavik … Vík … Höfn)", "legs": [
+            ["BIO", "BOD", "autopista"], ["BOD", "PAR", "autopista"], ["PAR", "BRU", "autopista"], ["BRU", "AMS", "autopista"], ["AMS", "HAM", "autopista"],
+            ["HAM", "HIR", "autopista"], ["HIR", "SEY", "ferry"], ["SEY", "AKU", "convencional"], ["AKU", "REK", "convencional"], ["REK", "VIK", "convencional"],
+            ["VIK", "HFN", "convencional"], ["HFN", "SEY", "convencional"], ["SEY", "HIR", "ferry"], ["HIR", "HAM", "autopista"], ["HAM", "AMS", "autopista"],
+            ["AMS", "BRU", "autopista"], ["BRU", "PAR", "autopista"], ["PAR", "BOD", "autopista"], ["BOD", "BIO", "autopista"]],
+            "days": {"FR": 4, BE: 2, NL: 2, DE: 2, DK: 2, IS: 21}},
+    ]

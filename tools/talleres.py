@@ -28,6 +28,7 @@ SRC = {
  "iv_ians": ("IVECO – Número único de Iveco Assistance Non-Stop (2008)", "https://www.iveco.com/global/Press/PressReleases/2008/New-single-number-for-Iveco-Assistance-NonStop", "A"),
  "iv_eth_ians": ("IVECO – Assistance Non-Stop (página de servicio)", "https://www.iveco.com/ethiopia-en/Services/Pages/after-sales-assistance-non-stop.aspx", "A"),
  "ti_eu": ("Trasporti-Italia – Iveco: más de 1.800 puntos de asistencia en Europa (01-09-2022)", "https://trasporti-italia.com/?p=53160", "C"),
+ "isl_verk": ("Island.is – List of approved car repair workshops (Islandia)", "https://island.is/en/authorised-rights-workshop", "A"),
  "bulauto": ("Bulauto – contacto (importador Iveco en Bulgaria)", "https://bulauto-bulgaria.com/en/company/contact-us/", "C"),
  "vrisko_gr": ("Vrisko.gr – Truck Center Iveco Parts (Salónica)", "https://www.vrisko.gr/advdetails/71bbd6a64g_d43c6bc5j_6dfd4__61_06da5b30gah604f213i0g406210c_503g", "D"),
  "yell_slodes": ("Yell.rs (Páginas Amarillas de Serbia) – Slodes", "https://yell.rs/profil/slodes/", "D"),
@@ -213,7 +214,7 @@ WARN = {
 }
 
 # Asistencia Iveco 24 h en Europa (número gratuito único). Países de Europa, de la ruta de los Balcanes y Turquía, Reino Unido y los Alpes.
-IANS_COUNTRIES = ["ES","FR","IT","SI","HR","BA","RS","ME","XK","AL","MK","BG","GR","TR","GB","CH","AT","DE","BE","NL","LU","DK","IE"]
+IANS_COUNTRIES = ["ES","FR","IT","SI","HR","BA","RS","ME","XK","AL","MK","BG","GR","TR","GB","CH","AT","DE","BE","NL","LU","DK","IE","SE","FI","NO"]
 
 # Resumen por país para la ficha de país (categoría mantenimiento, clave iveco): valor, fuente, estado, fiabilidad, notas
 SUMMARY = {
@@ -243,9 +244,12 @@ SUMMARY = {
  "MK": ("Concesionario y taller oficial único: Cargomax (Miladinovci, Skopje)","cmx_mk","confirmado","alta",""),
  "ME": ("Concesionario y taller Iveco: BEN-KOV (Danilovgrad, junto a Podgorica, y Tivat, en la costa)","iv_dl","confirmado","alta",""),
  "XK": ("Concesionario y taller Iveco: Cargomax Prishtina (Glogovac / Komoran)","iv_dl","confirmado","alta",""),
+ "IS": ("Sin concesionario Iveco verificado: talleres de camiones en Reikiavik y Akureyri","isl_verk","estimado","baja",
+        "No se encontró representante de Iveco en Islandia. La lista oficial de talleres autorizados está en island.is. Lleva filtros, correas y juntas de casa: "
+        "los recambios llegan en barco."),
  **{c: ("Red oficial Iveco en todo el país (sin concesionario concreto verificado). Asistencia 24 h gratis 00800 48326 000","ti_eu","estimado","media",
           "Iveco cita más de 1.800 puntos de asistencia en Europa (2022). El localizador de Iveco no se pudo consultar desde aquí: "
-          "busca el más cercano en dealerlocator.iveco.com o con «Buscar en OpenStreetMap» en Mantenimiento.") for c in ("GB", "CH", "AT", "DE", "BE", "NL", "LU", "DK", "IE")},
+          "busca el más cercano en dealerlocator.iveco.com o con «Buscar en OpenStreetMap» en Mantenimiento.") for c in ("GB", "CH", "AT", "DE", "BE", "NL", "LU", "DK", "IE", "SE", "FI", "NO")},
 }
 # Países sin concesionario verificado: quedan pendientes con esta nota (ahora ninguno)
 PENDING = []
@@ -260,7 +264,7 @@ CONSULTADO_16 = "2026-12-16"
 def consultado(src):
     """Fecha de consulta de una fuente de este módulo."""
     return "2026-12-18" if src in SRC_18 else CONSULTADO_16 if src in SRC_16 else CONSULTADO
-NON_EU = ("BA", "RS", "ME", "XK", "AL", "MK", "TR", "GB", "CH")
+NON_EU = ("BA", "RS", "ME", "XK", "AL", "MK", "TR", "GB", "CH", "NO")
 
 
 def sources():

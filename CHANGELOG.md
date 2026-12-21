@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.289.0 · 2026-12-21
+- 🇳🇴 Cuatro países nuevos: Noruega, Suecia, Finlandia e Islandia, con gasóleo, cambio, visado, peajes (AutoPASS, tasas de Estocolmo y Gotemburgo, tasa por km islandesa), seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR NNN)
+- 🗺️ Dos rutas base nuevas: Escandinavia y el Cabo Norte, e Islandia con el ferri de Smyril Line desde Dinamarca. (PR NNN)
+- ⛴ Ferris nuevos a Noruega, Finlandia e Islandia y el puente de Øresund en peajes, según el largo de tu vehículo. (PR NNN)
+
 ## 2.287.0 · 2026-12-21
 - 🇩🇪 Seis países nuevos: Alemania, Bélgica, Países Bajos, Luxemburgo, Dinamarca e Irlanda, con gasóleo, cambio, visado, peajes y zonas ambientales (pegatina verde alemana, registro en Bruselas, Amberes y Gante), seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 215)
 - 🗺️ Dos rutas base nuevas: Europa central en un mes (París, Bruselas, Ámsterdam, Copenhague por el puente de Storebælt, Berlín y Múnich) e Irlanda en dos semanas con el ferri Bilbao–Rosslare. (PR 215)

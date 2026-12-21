@@ -8,7 +8,8 @@ import {EU_MEMBERS} from './countries.js';
 /**
  * Teléfonos de emergencia de cada país, con su fuente: g general (112, 911), p policía, a ambulancia, f bomberos,
  * gd gendarmería o guardia nacional, pc protección civil, tp policía turística, m rescate de montaña.
- * 112 en toda la UE (Comisión Europea), 911 en EE. UU. (FCC) y Canadá (CRTC), 999 en el Reino Unido (GOV.UK; el 112 también vale) y los de Suiza (ch.ch); el resto, de las recomendaciones de viaje
+ * 112 en toda la UE (Comisión Europea), 911 en EE. UU. (FCC) y Canadá (CRTC), 999 en el Reino Unido (GOV.UK; el 112 también vale)
+ * y los de Suiza (ch.ch); Noruega e Islandia, 112 (MAEC); el resto, de las recomendaciones de viaje
  * del Ministerio de Asuntos Exteriores (MAEC), salvo Kosovo (GOV.UK, el MAEC no tiene ficha propia).
  */
 const MAEC = c => ({name: 'MAEC, recomendaciones de viaje', url: `https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=${c}`}); // i18n: no
@@ -33,7 +34,9 @@ export const EMERGENCY = {
   MK: {g: '112', p: '192', f: '193', a: '194', src: MAEC('Macedonia-del-Norte')}, // i18n: no (nombre del país en la URL del MAEC)
   TR: {g: '112', src: MAEC('Turquia')}, // i18n: no (nombre del país en la URL del MAEC)
   GB: {g: '999', src: {name: 'GOV.UK, 999 and 112: the UK’s national emergency numbers', url: 'https://gov.uk/guidance/999-and-112-the-uks-national-emergency-numbers'}}, // i18n: no
-  CH: {g: '112', p: '117', f: '118', a: '144', src: {name: 'ch.ch, Emergencies and danger', url: 'https://www.ch.ch/en/safety-and-justice/emergencies-and-danger'}} // i18n: no
+  CH: {g: '112', p: '117', f: '118', a: '144', src: {name: 'ch.ch, Emergencies and danger', url: 'https://www.ch.ch/en/safety-and-justice/emergencies-and-danger'}}, // i18n: no
+  NO: {g: '112', a: '113', src: MAEC('Noruega')}, // i18n: no (nombre del país en la URL del MAEC)
+  IS: {g: '112', src: MAEC('Islandia')} // i18n: no (nombre del país en la URL del MAEC)
 };
 const KINDS = ['g', 'p', 'a', 'f', 'gd', 'pc', 'tp', 'm'];
 /** {num (el general o, si no hay, la policía), list: [{k, num}], src} del país, o null si la app no lo sabe. */

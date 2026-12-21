@@ -434,6 +434,62 @@
   "towns": 15
  },
  {
+  "zone": "SE",
+  "name": "Suecia",
+  "bbox": [
+   11.15,
+   55.35,
+   24.16,
+   69.04
+  ],
+  "file": "data/offline/SE.json",
+  "bytes": 56477,
+  "roads": 253,
+  "towns": 31
+ },
+ {
+  "zone": "FI",
+  "name": "Finlandia",
+  "bbox": [
+   20.62,
+   59.82,
+   31.54,
+   70.06
+  ],
+  "file": "data/offline/FI.json",
+  "bytes": 50255,
+  "roads": 245,
+  "towns": 20
+ },
+ {
+  "zone": "NO",
+  "name": "Noruega",
+  "bbox": [
+   -9.1,
+   58.02,
+   33.63,
+   80.48
+  ],
+  "file": "data/offline/NO.json",
+  "bytes": 48084,
+  "roads": 179,
+  "towns": 28
+ },
+ {
+  "zone": "IS",
+  "name": "Islandia",
+  "bbox": [
+   -24.48,
+   63.41,
+   -13.56,
+   66.53
+  ],
+  "file": "data/offline/IS.json",
+  "bytes": 20523,
+  "roads": 84,
+  "towns": 5
+ },
+ {
   "zone": "CA",
   "name": "Canadá",
   "bbox": [

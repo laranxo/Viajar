@@ -851,6 +851,40 @@ test('Alemania, Benelux, Dinamarca e Irlanda: ficha completa con fuente, Schenge
   assert.ok([...I.visited].includes('IE'), 'la ruta de Irlanda cuenta días en Irlanda');
 });
 
+test('Suecia, Finlandia, Noruega e Islandia: ficha con fuente, Noruega e Islandia fuera de la UE, Øresund, ferris y tasa islandesa en el presupuesto', async () => {
+  const {isSchengen, isEU, isEurope} = await import('../js/countries.js');
+  const {tollPrice} = await import('../js/vehicles.js');
+  const val = id => DB.data.find(d => d.id === id);
+  const keys = ['economia.fx_eur', 'economia.divisas', 'combustible.gasoleo', 'combustible.gasolina', 'visados.visado.ES', 'aduanas.importacion', 'seguros.carta_verde',
+    'carreteras.peajes', 'vida.comida_pp_dia', 'vida.hotel_noche', 'vida.camping_noche', 'vida.libre', 'mantenimiento.iveco'];
+  for (const c of ['SE', 'FI', 'NO', 'IS']) {
+    for (const k of keys) { const x = val(`${c}.${k}`); assert.ok(x && x.value != null && /^https:\/\//.test(x.url), `${c}.${k}`); }
+    assert.ok(DB.safety[c]?.summary && DB.safety[c].url, `seguridad de ${c}`);
+    assert.ok(isSchengen(c) && isEurope(c), `${c}: Schengen y matrícula de la UE como seguro`);
+    assert.equal(isEU(c), ['SE', 'FI'].includes(c), `${c}: UE`);
+    assert.equal(insuranceCost(c, 30).eur, 0, `${c}: seguro sin coste extra`);
+  }
+  assert.equal(DB.countries.NO.region, 'resto_europa');
+  assert.deepEqual(['SE', 'NO', 'IS'].map(c => DB.countries[c].cur), ['SEK', 'NOK', 'ISK']);
+  assert.ok(doubt(val('IS.combustible.gasoleo')), 'Islandia: las fuentes del gasóleo no coinciden');
+  assert.ok(doubt(val('IS.mantenimiento.iveco')), 'Islandia: sin red Iveco verificada');
+  const or = DB.tolls.find(x => x.a === 'CPH' && x.b === 'MAL');
+  assert.deepEqual([4.8, 7.5, 12].map(length => tollPrice(or, {type: 'camper', length, axles: 2})), [470, 940, 1655]);
+  const sey = DB.ferries.find(x => x.id === 'F_HIR_SEY');
+  assert.ok(sey.price_high_eur === 1171 && /noviembre/.test(sey.season), 'Smyril Line: camper alto con su precio y sin barcos en invierno');
+  for (const id of ['R_NORTE', 'R_IS']) {
+    const r = DB.routes.find(x => x.id === id);
+    r.legs.forEach(([a, b], i) => { assert.ok(place(a) && place(b), `${id}: ${a}–${b}`); if (i) assert.equal(r.legs[i - 1][1], a, `${id}: tramos seguidos`); });
+    assert.equal(r.legs[0][0], r.legs.at(-1)[1], `${id}: vuelve a donde empieza`);
+  }
+  const N = compute(newScenario(DB.routes.find(r => r.id === 'R_NORTE')));
+  assert.ok(['SE', 'FI', 'NO'].every(c => [...N.visited].includes(c)));
+  assert.ok(N.cost.peajes > 0 && N.cost.ferris > 0, 'puentes daneses y de Øresund, y ferris Estocolmo–Turku y Kristiansand–Hirtshals');
+  const I = compute(newScenario(DB.routes.find(r => r.id === 'R_IS')));
+  assert.ok(I.cost.ferris > 1000, `dos travesías a Islandia: ${I.cost.ferris}`);
+  assert.ok(I.cost.aduanas > 100, `tasa por km de Islandia (24.325 ISK): ${I.cost.aduanas}`);
+});
+
 test('Canadá y México: región de Norteamérica, rutas base con sus fronteras y el ferri de Baja', () => {
   for (const c of ['CA', 'MX']) assert.equal(DB.countries[c].region, 'america', c);
   const ids = r => DB.routes.find(x => x.id === r).legs.flat();

@@ -12,7 +12,7 @@ export const RADIO_SRC = {
 /** Países de la UE: PMR446 sin licencia, armonizado por la CEPT. */
 const EU = EU_MEMBERS;
 /** Otros miembros de la CEPT en la app: la misma decisión, pero cada país decide si la aplica: confírmalo. */
-const CEPT = ['AD', 'CH', 'GB', 'BA', 'ME', 'MK', 'RS', 'AL', 'TR'];
+const CEPT = ['AD', 'CH', 'GB', 'NO', 'IS', 'BA', 'ME', 'MK', 'RS', 'AL', 'TR'];
 
 /** Regla de un país: {k: clave de texto radio.<k>, lvl 0 verde, 1 ámbar, src: claves de RADIO_SRC (puede ir vacía)}. */
 export function radioRule(c) {

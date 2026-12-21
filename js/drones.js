@@ -22,8 +22,8 @@ export const DRONE_SRC = {
   tn: {name: 'Idaraty (Tunisie)', url: 'https://idaraty.tn/fr/procedures/permission-de-piloter-un-drone-en-tunisie', date: '2026-12-21'} // i18n: no
 };
 
-/** Países de la UE: normas comunes de la EASA (Agencia de la Unión Europea para la Seguridad Aérea). */
-const EU = EU_MEMBERS;
+/** Países de la UE, Noruega e Islandia (EEE): normas comunes de la EASA (Agencia de la Unión Europea para la Seguridad Aérea). */
+const EU = [...EU_MEMBERS, 'NO', 'IS'];
 /** Prohibidos sin un permiso previo de las autoridades, con requisa en la aduana: rojo (Egipto, con cárcel, va en OWN). */
 const BANNED = {MA: 'ma', DZ: 'dz', TN: 'tn'};
 /** Con norma propia: clave de texto drone.<k>, nivel, fuentes y si es dudosa. */
