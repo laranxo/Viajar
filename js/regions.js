@@ -1,10 +1,11 @@
 // La base por regiones (pedido por Manu el 2026-12-21: que la app descargue solo los datos de las regiones que uses).
-// tools/split_db.mjs parte data/db.json en data/db/core.json (lo común) y un archivo por región con los datos, el clima y
-// los talleres de sus países; model.loadDB junta el núcleo con las regiones que hacen falta. Sin dependencias de la
+// tools/split_db.mjs parte data/db.json en data/db/core.json (lo común) y un archivo por región con los datos de sus
+// países (el clima y los talleres, poco pesados, van en el núcleo: la estación o el taller más cercano no depende de
+// qué regiones haya); model.loadDB junta el núcleo con las regiones que hacen falta. Sin dependencias de la
 // app: lo usan también las herramientas y las pruebas.
 
 /** Colecciones que se parten por país (cada registro lleva «country»): lo que más pesa de la base. */
-export const REGION_COLS = ['data', 'climate', 'workshops'];
+export const REGION_COLS = ['data'];
 /** Región que siempre se baja: la de casa (España, Portugal, Francia y Andorra). */
 export const HOME_REGION = 'europa';
 /** Carpeta de los archivos partidos. */

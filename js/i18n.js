@@ -55,6 +55,7 @@ export async function setLang(code) {
     try { d = (await import(`../locales/${code}.json`, {with: {type: 'json'}})).default; } catch { code = 'es'; }
     if (code !== 'es') db = await loadDbDict(code);
   }
+  dbLoads++; // una carga de setDbRegions que aún no acabó ya no vale
   useDict(code, d, db);
   if (globalThis.document?.documentElement) Object.assign(document.documentElement, {lang: code, dir: dir()});
 }
@@ -69,8 +70,12 @@ async function loadDbDict(code) {
 /** La base en uso lleva estas regiones: carga sus textos en el idioma actual (antes de traducirla). */
 export async function setDbRegions(regions) {
   dbRegions = [...regions];
-  if (lang !== 'es') dbd = await loadDbDict(lang);
+  const n = ++dbLoads, code = lang;
+  if (code === 'es') return;
+  const d = await loadDbDict(code);
+  if (n === dbLoads && code === lang) dbd = d; // otra carga o un cambio de idioma más nuevo manda
 }
+let dbLoads = 0;
 
 /** Objeto {id: nombre} cuyos nombres salen de las claves «prefijo.id» en el idioma de cada momento (getters
  *  enumerables: valen Object.entries, {...x} y x[id]). Para listas fijas de opciones (partidas, terrenos, pagos…). */

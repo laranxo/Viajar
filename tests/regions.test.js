@@ -101,7 +101,22 @@ test('la app baja el núcleo y solo las regiones de sus rutas; una ruta nueva po
     assert.deepEqual(M.DB.meta.loaded, ['asia', 'europa', 'norte_africa']);
     assert.ok(M.datum('JP.combustible.gasoleo') && M.datum('MA.combustible.gasoleo'));
     assert.equal(await M.ensureRegions(), false, 'ya está: no vuelve a pedir nada');
+    // dos cambios seguidos (dos casillas en Ajustes): una región no se junta dos veces
+    S.settings.regions = ['america']; const n = M.DB.data.length;
+    const [x, y] = await Promise.all([M.ensureRegions(), M.ensureRegions(), M.loadDB(false)]);
+    assert.ok(x && !y);
+    assert.equal(new Set(M.DB.data.map(d => d.id)).size, M.DB.data.length, 'sin datos repetidos');
+    assert.ok(M.DB.data.length > n && M.DB.meta.loaded.includes('america'));
+    // la región elegida se queda aunque ya no se pida (otro perfil, otra copia): no se borra del móvil
+    S.settings.regions = []; await M.loadDB(false);
+    assert.ok(M.DB.meta.loaded.includes('america'));
   } finally { net.restore(); }
+});
+
+test('regiones elegidas: una lista de verdad (una copia rara no rompe las casillas) y de este móvil', async () => {
+  const st = structuredClone(fresh()); st.settings.regions = 'america';
+  M.setState(st);
+  assert.deepEqual(M.S.settings.regions, []);
 });
 
 test('sin red para una región, se usa la que ya estaba guardada en el móvil', async () => {

@@ -23,11 +23,11 @@ export const setRenderer = fn => { renderFn = fn; };
 /** Repinta la pantalla actual sin guardar. */
 export const render = () => renderFn();
 /** Guarda el estado y repinta; devuelve false si no se pudo guardar. Antes cuadra los escenarios de ruta base sin tocar (js/fitdays.js). */
-export async function commit() { fitAll(); const ok = await save(); render(); await moreRegions(); return ok; }
+export async function commit() { fitAll(); const ok = await save(); render(); moreRegions(); return ok; }
 /** Igual, pero tras cambiar datos de la base (ferris, fronteras, lugares, datos añadidos). */
-export async function commitData() { applyUserEdits(); fitAll(); await save(); render(); await moreRegions(); }
+export async function commitData() { applyUserEdits(); fitAll(); await save(); render(); moreRegions(); }
 /** Si la ruta o los ajustes piden una región de la base que aún no está (js/regions.js), la baja y repinta. */
-async function moreRegions() { if (await ensureRegions().catch(() => false)) render(); }
+export async function moreRegions() { if (await ensureRegions().catch(() => false)) render(); }
 
 /**
  * Cambio de un campo numérico con su regla (js/valid.js). Si el valor vale, lo guarda con apply(v) y repinta;

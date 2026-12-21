@@ -18,7 +18,7 @@ const H = {
   "icon-192.png": "871780badf75",
   "icon-512.png": "d04b24488cee",
   "apple-touch-icon.png": "4404c77dfac1",
-  "js/regions.js": "b341bc4a344b",
+  "js/regions.js": "523af0b478ec",
   "js/offline.js": "f19122bba67b",
   "vendor/leaflet.js": "db49d009c841",
   "vendor/leaflet.css": "a78371028241",
@@ -27,10 +27,10 @@ const H = {
   "vendor/images/marker-icon.png": "574c3a5cca85",
   "vendor/images/marker-icon-2x.png": "00179c4c1ee8",
   "vendor/images/marker-shadow.png": "264f5c640339",
-  "js/main.js": "4b5861274980",
+  "js/main.js": "4c7161dc67d2",
   "js/route.js": "86ac414e1852",
   "js/stopsui.js": "1a9ba71638c7",
-  "js/i18n.js": "fa59e430dac0",
+  "js/i18n.js": "a9a85272fe17",
   "js/dbtext.js": "ef8b99194757",
   "js/brands.js": "1384dc4b5360",
   "locales/es.json": "e2d3bcbd423f",
@@ -81,8 +81,8 @@ const H = {
   "js/quickexp.js": "d0cd89ddb8de",
   "js/install.js": "8a47a7c5b071",
   "js/photos.js": "671034099c22",
-  "js/profiles.js": "37eab1304e9a",
-  "js/sync.js": "6e1f11e622ed",
+  "js/profiles.js": "46e42df720bd",
+  "js/sync.js": "a1acfb044489",
   "js/formalities.js": "98dc9f5d5820",
   "js/views/fronteras.js": "98c25bb7c295",
   "js/climate.js": "b1894e7708dd",
@@ -114,7 +114,7 @@ const H = {
   "js/migrate.js": "f38ba66f462b",
   "js/html.js": "7fa1b7fe8220",
   "js/store.js": "5a14d85d6060",
-  "js/model.js": "3e0ed4a5be2d",
+  "js/model.js": "6fac24ce0b59",
   "js/defaults.js": "faa1c8ed991b",
   "js/countries.js": "b2ff63bf2bb9",
   "js/geo.js": "fe01ebddbb73",
@@ -126,7 +126,7 @@ const H = {
   "js/pumpprices.js": "48a5f6212007",
   "js/weathernet.js": "52074445e30e",
   "js/gpx.js": "8d9630da7cdb",
-  "js/events.js": "4bfaed1eac6e",
+  "js/events.js": "3d6b4335182f",
   "js/components.js": "388bd35aff73",
   "js/mapsvg.js": "db67b46baa3c",
   "js/twofinger.js": "c49e61f366e8",
@@ -226,6 +226,8 @@ async function install() {
     if (!n.ok) throw new Error(u);
     return c.put(u, n);
   }));
+  // las regiones de datos que ya tenía este móvil (data/db/, js/regions.js) y no están en CORE: sin perderlas sin conexión
+  if (old) await Promise.all((await old.keys()).filter(q => new URL(q.url).pathname.includes('/data/db/')).map(async q => !await c.match(q) && c.put(q, await old.match(q))));
   await c.put(HASHES, new Response(JSON.stringify(H)));
 }
 self.addEventListener('message', e => {

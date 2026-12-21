@@ -3,7 +3,7 @@
 // js/countries.js. DB y S se exportan como enlaces vivos: los demás módulos siempre ven el valor actual.
 import * as store from './store.js';
 import {t, dbDict, onLang, setDbRegions} from './i18n.js';
-import {DB_DIR, neededRegions, mergeDb, partOf} from './regions.js';
+import {DB_DIR, HOME_REGION, neededRegions, mergeDb, partOf} from './regions.js';
 import {translateDb} from './dbtext.js';
 import {today, uid} from './util.js';
 import {logNet, fetchWithin} from './netlog.js';
@@ -53,7 +53,7 @@ function normalize(s) {
   if (!st.settings.drive || typeof st.settings.drive !== 'object') st.settings.drive = null; // datos de Navegar por grupo de vehículo: drive.js los limpia al leer
   // lo plegado y desplegado ya no se guarda (vale solo en la visita a cada pantalla, js/fold.js): lo de versiones anteriores se va
   delete st.settings.folds; delete st.settings.blockOpen;
-  for (const k of ['hiddenTabs', 'hiddenBlocks']) st.settings[k] = Array.isArray(st.settings[k]) ? st.settings[k].filter(x => typeof x === 'string') : [];
+  for (const k of ['hiddenTabs', 'hiddenBlocks', 'regions']) st.settings[k] = Array.isArray(st.settings[k]) ? st.settings[k].filter(x => typeof x === 'string') : [];
   // sin vehículos (primera vez): el Xeito como ejemplo, marcado para avisar de que no es el suyo
   const list = st.vehicles?.length ? st.vehicles : [{...defaultVehicle(), example: true}];
   st.vehicles = list.map((v, i) => {
@@ -164,11 +164,18 @@ export const regionsNeeded = (db = baseDB) => neededRegions(db, S, countriesWith
  * de la guardada en el móvil. Con network = true pide lo último a la red (con tiempo máximo); con false, lo que dé el
  * service worker, que no hace esperar a una red lenta.
  */
-export async function loadDB(network) {
+export const loadDB = network => oneAtATime(() => loadDBNow(network));
+/** Las cargas de la base, de una en una: dos a la vez juntarían la misma región dos veces o perderían la última. */
+let dbBusy = Promise.resolve();
+const oneAtATime = f => (dbBusy = dbBusy.then(f, f));
+async function loadDBNow(network) {
   let cached = await store.get('db').catch(() => null); // la base guardada solo es el respaldo de la descargada
   if (!validDb(cached)) cached = null;
+  // las regiones que ya tenía el móvil se piden a la vez que el núcleo (sin red lenta en cadena) y no se pierden
+  const had = cached?.meta?.loaded || [HOME_REGION], early = new Map(had.map(r => [r, fetchRegion(r, network)]));
   const core = await fetchPart('core.json', network, validDb);
-  const db = await assemble(core, cached, network, core && regionsNeeded(core));
+  const regions = core && [...new Set([...regionsNeeded(core), ...had.filter(r => core.meta.regions?.includes(r))])].sort();
+  const db = await assemble(core, cached, regions, r => early.get(r) || fetchRegion(r, network));
   if (core && cached && db.meta.version !== cached.meta.version) recordDbChanges(cached, db);
   if (core) await store.set('db', db).catch(() => { /* sin espacio: se usa la base recién descargada igualmente */ });
   await setDbRegions(db?.meta?.loaded || [...new Set(Object.values(db?.countries || {}).map(c => c.region).filter(Boolean))]); // sin «loaded»: base entera de antes
@@ -177,20 +184,22 @@ export async function loadDB(network) {
   for (const [c, x] of Object.entries(db?.safety || {})) S.safetySeen[c] ||= x.updated;
 }
 /** Junta el núcleo con sus regiones; las que no se pueden bajar, de la base guardada (si las tenía). Sin núcleo, la guardada. */
-async function assemble(core, cached, network, regions) {
+async function assemble(core, cached, regions, get) {
   if (!core) return cached;
-  const parts = await Promise.all(regions.map(async r => await fetchPart(r + '.json', network, x => x?.region === r) || partOf(cached, r)));
+  const parts = await Promise.all(regions.map(async r => await get(r) || partOf(cached, r)));
   return mergeDb(core, parts.filter(Boolean));
 }
+const fetchRegion = (r, network) => fetchPart(r + '.json', network, x => x?.region === r);
 /**
  * Baja las regiones que faltan (una ruta nueva por otro continente, una región elegida en Ajustes) y las junta a la base
  * en uso. true si ha añadido alguna (hay que repintar).
  */
-export async function ensureRegions() {
+export const ensureRegions = () => oneAtATime(addRegions);
+async function addRegions() {
   if (!baseDB?.meta.loaded) return false; // sin «loaded»: una base entera de antes, que ya lo tiene todo
   const have = new Set(baseDB.meta.loaded || []), want = regionsNeeded().filter(r => !have.has(r));
   if (!want.length) return false;
-  const parts = (await Promise.all(want.map(r => fetchPart(r + '.json', false, x => x?.region === r)))).filter(Boolean);
+  const parts = (await Promise.all(want.map(r => fetchRegion(r, false)))).filter(Boolean);
   if (!parts.length) return false;
   const db = mergeDb(baseDB, parts);
   db.meta.loaded = [...have, ...db.meta.loaded].sort();

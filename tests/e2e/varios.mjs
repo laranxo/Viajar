@@ -123,7 +123,7 @@ export default async () => {
       await p.waitForFunction(() => /Sin conexión/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
       await ctx.setOffline(false);
       // con la red muy lenta (una raya, el wifi de un camping) arranca con la copia guardada, sin esperar a la red
-      for (const f of ['data/db.json', 'data/map.json', 'data/pro.json']) DELAY.set(f, 15000);
+      for (const f of ['data/db/core.json', 'data/db/europa.json', 'data/db/core.en.json', 'data/map.json', 'data/pro.json']) DELAY.set(f, 15000);
       const t0 = Date.now();
       await p.reload(); await p.waitForSelector('main h1', {timeout: 10000});
       assert.ok(Date.now() - t0 < 8000, `arranca en ${Date.now() - t0} ms con la red lenta`);
