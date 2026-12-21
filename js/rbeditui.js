@@ -7,7 +7,7 @@ import {S} from './model.js';
 import {on, commit, render} from './events.js';
 import {fmt, fmtDec, fdate, today, toast, download, slug, sure, toNum, APP_NAME} from './util.js';
 import {fuelPoints} from './geo.js';
-import {prepare} from './follow.js';
+import {prepare, snap, PT_KM} from './follow.js';
 import {trackRows} from './roadbook.js';
 import {followed, osmOf} from './roadbookui.js';
 import {newLayer} from './markui.js';
@@ -37,9 +37,13 @@ const fresh = ly => { hist = history(); histOf = ly.id; };
 
 /**
  * GPX de una pista para «⬇ GPX»: con roadbook, sus viñetas como puntos (ya llevan los puntos de la pista que quedaron:
- * así no salen dos veces); sin él, sus puntos (gpx.layerGpx).
+ * así no salen dos veces) y los puntos lejos de ella (a PT_KM o más, que nunca son viñetas); sin él, sus puntos (gpx.layerGpx).
  */
-export const rbGpx = ly => ly?.rb ? toGpx(ly.name, ly.lines, rbWaypoints(rbRowsOf(ly.rb, prepare(ly), rbStale(ly)), t('u.unnamed'))) : layerGpx(ly);
+export function rbGpx(ly) {
+  if (!ly?.rb) return layerGpx(ly);
+  const T = prepare(ly), far = (ly.pts || []).filter(p => snap(T, p).off >= PT_KM).map(p => ({lat: p.lat, lon: p.lon, name: p.name || ly.name}));
+  return toGpx(ly.name, ly.lines, [...rbWaypoints(rbRowsOf(ly.rb, T, rbStale(ly)), t('u.unnamed')), ...far]);
+}
 
 /** Aviso si la pista cambió desde que se hicieron sus viñetas, con «Recolocar». */
 export const rbStaleNote = ly => rbStale(ly) ? html`<div class="warn rb-stale"><p>⚠ ${t('rb.stale')}</p>

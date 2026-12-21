@@ -289,6 +289,7 @@ function patch(el, h) {
 /** Fotos y notas de voz del roadbook en Navegar, leídas una vez por sesión (de este móvil). */
 const media = new Map();
 async function rbMedia(root = document.getElementById('drv-rb')) {
+  for (const c of root?.firstElementChild?.children || []) c.xoSrc ??= c.outerHTML; // lo pintado por render(), antes de su foto
   for (const el of root?.querySelectorAll('img[data-ph]:not([src]),audio[data-au]:not([src])') || []) { // i18n: no (selector)
     const id = el.dataset.ph || el.dataset.au;
     if (!media.has(id)) media.set(id, getPhoto(id).then(b => b && (el.tagName === 'IMG' ? isImage(b) : /^audio\//.test(b.type)) ? URL.createObjectURL(b) : null).catch(() => null));

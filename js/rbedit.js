@@ -3,7 +3,7 @@
 // por sus km y por su posición (lat, lon): si la pista cambia (le das la vuelta, la recortas), las viñetas se recolocan
 // por su posición y se avisa para revisarlas, sin cambiar nada sin que lo pidas. Sin DOM ni red.
 import {uid, haversine} from './util.js';
-import {snap} from './follow.js';
+import {snap, PT_KM} from './follow.js';
 import {capAt} from './roadbook.js';
 import {budget, flipLines} from './gpx.js';
 import {hash} from './migrate.js';
@@ -56,6 +56,8 @@ const pick = x => {
   if (x.text != null) o.text = String(x.text).slice(0, RB_MAX.text);
   if (x.note != null) o.note = String(x.note).slice(0, RB_MAX.note);
   if (x.danger != null) o.danger = Math.min(DANGER_MAX, Math.max(0, Math.round(+x.danger) || 0));
+  // foto y nota de voz de lo marcado al grabar: solo ids de puntos marcados (rec.MARK_PREFIX), guardados en este móvil
+  for (const k of ['photo', 'audio']) if (typeof x[k] === 'string' && /^pto_\w{1,40}$/.test(x[k])) o[k] = x[k];
   return o;
 };
 /** En orden de km (los que caen en el mismo km, como estaban). */
@@ -69,7 +71,8 @@ const withRows = (rb, rows, lines) => ({...rb, sig: lines ? rbSig(lines) : rb.si
  * Los ids salen de la pista y de cada casilla: si dos móviles lo hacen con la misma pista, al sincronizar no se repiten.
  */
 export const rbFrom = (ly, T, rows) => withRows({v: 1}, rows.map((r, i) =>
-  newRow(T, r.km, {icon: RB_ICONS.includes(r.icon) ? r.icon : '📍', text: r.name, danger: r.danger}, 'rb_' + hash(JSON.stringify([ly.id, rbSig(ly.lines), i, r.km, r.name])))), ly.lines);
+  newRow(T, r.km, {icon: RB_ICONS.includes(r.icon) ? r.icon : '📍', text: r.name, danger: r.danger, photo: r.photo, audio: r.audio},
+    'rb_' + hash(JSON.stringify([ly.id, rbSig(ly.lines), i, r.km, r.name])))), ly.lines);
 
 /**
  * Cambia campos de una viñeta (km, icono, texto, nota, peligro); si cambian los km, su posición va con ellos. Tocar
@@ -188,11 +191,12 @@ export const RB_REC = ['⬆', '⬅', '➡', '↖', '↗', '↩', '↪', '⚠', '
 export function recRows(ly, T) {
   // el ⚠️ de los puntos marcados es el ⚠ de las viñetas (sin el selector de emoji); los demás iconos de punto, 📍 con su nombre
   const icon = p => String(p.icon || '').replace(/\uFE0F/g, '');
-  const pts = (ly.pts || []).filter(p => p.at), marked = pts.some(p => RB_REC.includes(icon(p)) || p.danger);
-  if (!marked || !T?.total) return null;
-  const at = pts.map(p => ({p, ...snap(T, p)})).filter(x => x.off < 0.2); // marcados junto a la pista (siempre, al grabar)
+  if (!T?.total) return null;
+  // los marcados junto a la pista (como sus casillas de siempre), con su foto y su voz aunque estén unos metros fuera
+  const at = (ly.pts || []).filter(p => p.at).map(p => ({p, ...snap(T, p)})).filter(x => x.off < PT_KM);
+  if (!at.some(({p}) => RB_REC.includes(icon(p)) || p.danger)) return null;
   return [{km: 0, icon: '🏁', name: ly.name}, ...at.map(({p, along}) => ({km: along, icon: icon(p), danger: p.danger,
-    name: RB_REC.includes(icon(p)) ? '' : p.name})), {km: T.total, icon: '🏁', name: ly.name}];
+    name: RB_REC.includes(icon(p)) ? '' : p.name, photo: p.photo, audio: p.audio})), {km: T.total, icon: '🏁', name: ly.name}];
 }
 
 /** Tope de «Mis símbolos» (biblioteca personal, Pro): viñetas tipo que repites (icono, texto y peligro). */
