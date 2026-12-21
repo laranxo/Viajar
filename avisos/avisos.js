@@ -2,10 +2,14 @@
 // y enseña los cambios recientes de todos los países, agrupados por país. Sin innerHTML: todo el texto va como texto.
 const API = 'https://huggingface.co/datasets/Laranxo/viajar-avisos/resolve/main/seguridad.json';
 const DAYS = 30;
-const NAMES = {ES: 'España', FR: 'Francia', PT: 'Portugal', AD: 'Andorra', IT: 'Italia', MA: 'Marruecos', MR: 'Mauritania', DZ: 'Argelia',
+/** Nombre de cada país de la app (la página no carga data/db.json): uno que falte no sale en la lista. */
+export const NAMES = {ES: 'España', FR: 'Francia', PT: 'Portugal', AD: 'Andorra', IT: 'Italia', MA: 'Marruecos', MR: 'Mauritania', DZ: 'Argelia',
   TN: 'Túnez', LY: 'Libia', EG: 'Egipto', SI: 'Eslovenia', HR: 'Croacia', BA: 'Bosnia y Herzegovina', RS: 'Serbia', ME: 'Montenegro',
   XK: 'Kosovo', AL: 'Albania', MK: 'Macedonia del Norte', BG: 'Bulgaria', GR: 'Grecia', TR: 'Turquía', US: 'Estados Unidos',
-  CA: 'Canadá', MX: 'México', GB: 'Reino Unido', CH: 'Suiza', AT: 'Austria'};
+  CA: 'Canadá', MX: 'México', GB: 'Reino Unido', CH: 'Suiza', AT: 'Austria', DE: 'Alemania', BE: 'Bélgica', NL: 'Países Bajos',
+  LU: 'Luxemburgo', DK: 'Dinamarca', IE: 'Irlanda', SE: 'Suecia', FI: 'Finlandia', NO: 'Noruega', IS: 'Islandia', PL: 'Polonia',
+  CZ: 'Chequia', SK: 'Eslovaquia', HU: 'Hungría', LT: 'Lituania', LV: 'Letonia', EE: 'Estonia', RO: 'Rumanía', MD: 'Moldavia',
+  CY: 'Chipre', MT: 'Malta', LI: 'Liechtenstein', MC: 'Mónaco', SM: 'San Marino', JP: 'Japón', KR: 'Corea del Sur'};
 const LEVELS = ['', 'tomar las precauciones normales', 'extremar la precaución', 'reconsiderar el viaje', 'no viajar'];
 
 const isDay = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
@@ -50,4 +54,4 @@ async function main() {
     estado.textContent = `No se han podido cargar los avisos (${e.message}). Prueba más tarde o mira las fuentes de abajo.`;
   }
 }
-if (globalThis.document?.getElementById) main();
+if (globalThis.document?.getElementById?.('lista')) main(); // solo en la página (los módulos se ejecutan con el HTML ya leído)

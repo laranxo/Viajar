@@ -2,6 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
 import {fresh} from './helpers.mjs';
 import {S} from '../js/model.js';
 import {cleanSecurity, securityNews, SEC_DAYS} from '../js/safety.js';
@@ -115,4 +116,10 @@ assert changed == ['GR'] and 'formato' in note, (changed, note)  # web cambiada:
 print('ok')
 `;
   assert.equal(execFileSync('python3', ['-I', '-c', py], {cwd: new URL('..', import.meta.url).pathname}).toString().trim().split('\n').at(-1), 'ok');
+});
+
+test('la página pública de avisos sabe el nombre de cada país de la app (sin él, sus cambios no salen)', async () => {
+  const {NAMES} = await import('../avisos/avisos.js');
+  const db = JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url)));
+  assert.deepEqual(Object.keys(db.countries).filter(c => !NAMES[c]), []);
 });
