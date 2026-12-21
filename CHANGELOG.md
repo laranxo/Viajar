@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.275.0 · 2026-12-21
-- 💨 Nueva ficha «Viento» en Navegar: dice si el viento te da de cara, de costado o de cola según tu rumbo, con su fuerza y rachas, y avisa en rojo si las rachas laterales pasan del límite de tu vehículo. Sale de serie en camión, autocaravana, moto y bici. (PR XXX)
+- 💨 Nueva ficha «Viento» en Navegar: dice si el viento te da de cara, de costado o de cola según tu rumbo, con su fuerza y rachas, y se pone en rojo si las rachas pasan del límite de tu vehículo (más bajo si te da de costado). Sale de serie en camión, autocaravana, moto y bici. (PR 206)
 
 ## 2.274.0 · 2026-12-21
 - 📋 El roadbook se adapta al vehículo: en 4x4 y moto, estilo rally con el CAP (rumbo) de cada casilla; en camión y autocaravana, las bajadas fuertes; en bici, las subidas y la hora de paso a tu velocidad. (PR 205)
