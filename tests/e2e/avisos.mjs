@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Tiempo y avisos (NWS, Canadá, EFFIS), unidades, restricciones, dónde dormir, mascotas, parques, plan de regreso y tipos de vehículo.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {assert, gc, go, keepOpen, ok, page} from './comun.mjs';
+import {assert, errors, gc, go, keepOpen, ok, page} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -138,6 +138,8 @@ export default async () => {
     await go('enruta');
     assert.match(await page.locator('main .warn.bad', {hasText: 'para tu vehículo'}).textContent(), /A \d+ km, para tu vehículo: ↕️ gálibo 3,2 m/);
     // Navegar (camión): ficha «Gálibo y peso» con la siguiente; y en el roadbook, una casilla ⚠
+    // (sin mapa: al salir enseguida, WebKit corta las teselas a medio bajar y pmtiles lo da como error sin capturar)
+    await page.evaluate(async () => { (await import('./js/model.js')).S.settings.driveMap = false; });
     await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
     assert.match(await page.textContent('.drive'), /Gálibo y peso\s*en \d+ km\s*↕️ gálibo 3,2 m/);
     await page.click('[data-act=driveOff]');
@@ -159,8 +161,6 @@ export default async () => {
     assert.match(await page.textContent('main'), /\d+ tramos? sin comprobar: OSRM no encuentra carretera/);
     assert.doesNotMatch(await page.textContent('main'), /Nada en la ruta prohibido/);
     // y en Navegar, «Gálibo y peso» tampoco da ✓ con tramos sin comprobar
-    // (sin mapa: al salir enseguida, WebKit corta las teselas a medio bajar y pmtiles lo da como error sin capturar)
-    await page.evaluate(async () => { (await import('./js/model.js')).S.settings.driveMap = false; });
     await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
     assert.match(await page.textContent('.drive'), /Gálibo y peso\s*—\s*Sin comprobar/);
     await page.click('[data-act=driveOff]');
@@ -168,6 +168,36 @@ export default async () => {
     await go('panel'); // la siguiente prueba abre Ruta: que no esté ya en ella
     await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.vehicle.height = 3.5; delete m.S.live.limits; await e.commit(); });
     await page.unroute(/router\.project-osrm\.org\/.*annotations=nodes/); await page.unroute(/\/api\/interpreter$/);
+  });
+
+  await ok('tipo de camino: en bici, Ruta pide los nodos al OSRM de bici y las vías a Overpass, y enseña km de asfalto, tierra y la dificultad', async () => {
+    const bike = /routing\.openstreetmap\.de\/routed-bike\/.*annotations=nodes/;
+    let osrm = 0;
+    await page.route(bike, r => { osrm++; return r.fulfill({contentType: 'application/json', body: JSON.stringify({routes: [{legs: [{annotation: {nodes: [1, 2, 3, 4]}}]}]})}); });
+    await page.route(/\/api\/interpreter$/, r => r.fulfill({contentType: 'application/json', body: /way\(bn\.n\)/.test(decodeURIComponent(r.request().postData() || '')) ? JSON.stringify({elements: [
+      {type: 'node', id: 1, lat: 36, lon: -5.4}, {type: 'node', id: 2, lat: 36.05, lon: -5.4}, {type: 'node', id: 3, lat: 36.1, lon: -5.4}, {type: 'node', id: 4, lat: 36.15, lon: -5.4},
+      {type: 'way', id: 10, nodes: [1, 2], tags: {highway: 'secondary', surface: 'asphalt'}},
+      {type: 'way', id: 11, nodes: [2, 3, 4], tags: {highway: 'path', sac_scale: 'mountain_hiking'}},
+      {type: 'way', id: 12, nodes: [9, 3], tags: {highway: 'track'}}]}) : '{"elements":[]}'}));
+    try {
+      await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.vehicle.type = 'bici'; delete m.S.live.paths; await e.commit(); });
+      await go('ruta');
+      assert.equal(await page.locator('main [data-hq="ruta.camino"]').count(), 1);
+      assert.doesNotMatch(await page.textContent('main'), /Restricciones para tu vehículo/);
+      await page.click('[data-act=limitsGet]');
+      await page.waitForFunction(() => /Tipo de camino guardado/.test(document.querySelector('#toast').textContent), null, {timeout: 15000});
+      await page.waitForTimeout(300);
+      const main = await page.textContent('main');
+      assert.match(main, /Toda la ruta: 🛣️ \d+ km de asfalto · 🥾 \d+ km de sendero · dificultad hasta T2 \(escala SAC\)/);
+      assert.doesNotMatch(main, /km de tierra/, 'la pista que solo cruza la ruta no cuenta');
+      assert.ok(osrm > 0, 'nodos del OSRM de bici');
+      await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.vehicle.type = 'pie'; await e.commit(); });
+      assert.doesNotMatch(await page.textContent('main'), /Toda la ruta:/, 'lo de la bici no vale a pie: va por otras vías');
+    } finally {
+      await go('panel');
+      await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.vehicle.type = 'camion'; delete m.S.live.paths; await e.commit(); });
+      await page.unroute(bike); await page.unroute(/\/api\/interpreter$/);
+    }
   });
 
   await ok('¿puedo dormir aquí?: en EE. UU. junta PAD-US y OpenStreetMap (BLM en verde, con su norma y fuente), sin PAD-US lo dice, y en el Mapa un punto en zona militar sale en rojo en su ficha', async () => {
@@ -350,12 +380,12 @@ export default async () => {
     for (const sel of ['select[data-k=fuel]', '#vehAwd', '#vehToll', 'input[data-ch=tanks]', 'input[data-k=cons]', 'input[data-ch=factor]'])
       assert.equal(await page.locator(sel).count(), 0, `en bici no sale ${sel}`);
     await go('combustible');
-    assert.match(await page.textContent('main'), /La bici no gasta combustible/);
+    assert.match(await page.textContent('main'), /Sin motor no hay combustible/);
     assert.doesNotMatch(await page.textContent('main'), /Combustible al salir/);
     await go('enruta');
     assert.equal(await page.locator('#tr_l').count(), 0, 'En ruta no pide litros');
     await go('panel');
-    assert.match(await page.textContent('main'), /en bici, 15 km\/h/);
+    assert.match(await page.textContent('main'), /15 km\/h de media/);
     await go('mantenimiento');
     assert.match(await page.textContent('main'), /limpiar y engrasar/);
     assert.match(await page.textContent('[data-act=wsOsm]'), /talleres de bici/);
@@ -367,6 +397,29 @@ export default async () => {
     assert.equal(await page.inputValue('input[data-ch=tanks]'), '200');
     await page.selectOption('#vehSel', 'v1'); await page.waitForTimeout(300);
   });
+
+  await ok('a pie: ruta a pie, sin medidas ni combustible, 20 km al día, ferri de pasajero, refugios y equipo de montaña', async () => { try {
+    await go('vehiculo');
+    await page.click('[data-act=vehAdd]'); await page.click('[data-act=vehNew][data-k=pie]'); await page.waitForTimeout(300);
+    assert.equal(await page.inputValue('#vehType'), 'pie');
+    const main = await page.textContent('main');
+    assert.match(main, /Ruta calculada a pie/);
+    assert.match(main, /se estima como pasajero a pie/);
+    assert.match(main, /Peso total con equipaje/);
+    for (const sel of ['input[data-k=length]', 'input[data-k=height]', 'input[data-k=tyres]', '#vehRent', '#vehAwd', 'select[data-k=fuel]', 'input[data-ch=tanks]'])
+      assert.equal(await page.locator(sel).count(), 0, `a pie no sale ${sel}`);
+    assert.deepEqual(await page.evaluate(async () => (await import('./js/model.js')).S.settings.siteCats), ['pernocta', 'agua', 'refugio', 'comida'], 'busca refugios de serie');
+    await go('combustible');
+    assert.match(await page.textContent('main'), /Sin motor no hay combustible/);
+    assert.equal(await page.evaluate(async () => { const {S} = await import('./js/model.js'), {stageKm} = await import('./js/fitdays.js'), k = S.settings.stageKm;
+      S.settings.stageKm = null; const n = stageKm(); S.settings.stageKm = k; return n; }), 20, '4 km/h de media: 20 km al día si no pones otro máximo');
+    await go('panel');
+    assert.match(await page.textContent('main'), /4 km\/h de media/);
+    await go('mantenimiento');
+    assert.match(await page.textContent('main'), /Impermeabilizar botas y chubasquero/);
+    assert.match(await page.textContent('[data-act=wsOsm]'), /talleres de calzado y montaña/);
+    assert.deepEqual(errors, []);
+  } finally { await go('vehiculo'); await page.selectOption('#vehSel', 'v1'); await page.waitForTimeout(300); } });
 
   await ok('viaje en grupo: el camper y la moto van con el Xeito; Combustible compara la autonomía de todos', async () => {
     await go('vehiculo');

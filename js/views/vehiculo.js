@@ -12,7 +12,7 @@ import {fmt, sum, uid, toast, toNum, list} from '../util.js';
 import {SITE_CATS} from '../sites.js';
 import {askForum} from '../forum.js';
 import {convoyOthers} from '../convoy.js';
-import {VTYPES, FUELS, typePreset, vtype, hasEngine, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
+import {VTYPES, FUELS, typePreset, vtype, hasEngine, isFoot, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
 
 const typeOpts = () => Object.entries(VTYPES).map(([k, x]) => [k, `${x.icon} ${x.label}`]);
 const byType = () => t('veh.byType');
@@ -28,20 +28,24 @@ const GROUPS = [
   ['vehiculo.consumo', [['cons'], ['reserve'], ['speed'], ['occupants'], ['load']]],
   ['vehiculo.agua', [['water'], ['waterPP'], ['foodDays']]]
 ];
-/** Campos que no tienen sentido sin motor (bici): motor, potencia, ejes, consumo, reserva y carga. */
+/** Campos que no tienen sentido sin motor (bici y a pie): motor, potencia, ejes, consumo, reserva y carga. */
 const ENGINE_ONLY = new Set(['engine', 'power', 'axles', 'cons', 'reserve', 'load']);
+/** Y a pie tampoco las medidas, el peso en báscula ni los neumáticos. */
+const FOOT_HIDE = new Set([...ENGINE_ONLY, 'length', 'width', 'height', 'weight', 'scale', 'tyres']);
+/** Nombre de un campo: sin motor, el peso es el total con el equipaje y el agua, la que se lleva encima. */
+const fieldName = (k, V, engine) => k === 'mma' && V.type === 'caravana' ? t('veh.f.mmaTrain') : !engine && (k === 'mma' || k === 'water') ? t(`veh.f.${k}.body`) : t(`veh.f.${k}`);
 /**
  * Un bloque de datos del vehículo (GROUPS) con su título: en Medidas, la caravana, la clase de peaje y la de ferri (salen
- * de las medidas); en Consumo, los depósitos (en bici, «Velocidad y ocupantes» y lo que no paga).
+ * de las medidas); en Consumo, los depósitos (sin motor, «Velocidad y ocupantes» y lo que no paga).
  */
 function group([hid, fields], V, engine) {
-  const id = hid.split('.')[1], ch = 'data-ch="vehicle"';
+  const id = hid.split('.')[1], ch = 'data-ch="vehicle"', hide = isFoot(V) ? FOOT_HIDE : engine ? new Set() : ENGINE_ONLY;
   const toll = () => html`<div><label for="vehToll">${t('veh.toll', {n: tollClass(V)})}</label><select id="vehToll" data-ch="vehToll">${options([['', byType()], ...[1, 2, 3].map(n => [String(n), t('veh.toll.cls', {n})])], V.tollClass ? String(V.tollClass) : '')}</select></div>`;
   const extra = id === 'medidas' ? html`${V.type === 'caravana' ? field('trailer', t('veh.f.trailer'), V.trailer, 'number', [], ch) : ''}${engine ? toll() : ''}`
     : id === 'consumo' && engine ? field('tanks', t('veh.f.tanks'), V.tanks.join(' + '), 'text', [], 'data-ch="tanks"') : '';
   const note = id === 'medidas' ? t('veh.ferry', {cls: FERRY_CLASSES[ferryClass(V)].label}) : id === 'consumo' && !engine ? t('veh.bike') : '';
   return html`<h2>${t(`veh.g.${id}${id === 'consumo' && !engine ? '.bike' : ''}`)} ${hq(hid)}</h2>
-  <div class="card row">${fields.filter(([k]) => engine || !ENGINE_ONLY.has(k)).map(([k, type = 'number']) => field(k, k === 'mma' && V.type === 'caravana' ? t('veh.f.mmaTrain') : t(`veh.f.${k}`), V[k], type, [], ch))}${extra}</div>
+  <div class="card row">${fields.filter(([k]) => !hide.has(k)).map(([k, type = 'number']) => field(k, fieldName(k, V, engine), V[k], type, [], ch))}${extra}</div>
   ${note ? html`<p class="small muted">${note}</p>` : ''}`;
 }
 
@@ -62,7 +66,8 @@ export function view() {
     <div><label for="vehType">${t('veh.type')}</label><select id="vehType" data-ch="vehType">${options(TYPE_OPTS, V.type)}</select></div>
     ${engine ? html`${field('fuel', t('er.fuel'), V.fuel, 'select', Object.entries(FUELS), 'data-ch="vehicle"')}
     <div><label for="vehAwd">${vtype(V).awd ? t('veh.awd.yes') : t('veh.awd.no')}</label><select id="vehAwd" data-ch="vehAwd">${options([['', byType()], ['1', t('u.yes')], ['0', t('u.no')]], V.awd == null ? '' : V.awd ? '1' : '0')}</select></div>` : ''}
-    <div><label for="vehRent">${t('veh.rental')}</label><select id="vehRent" data-ch="vehRent">${options([['0', t('u.no')], ['1', t('u.yes')]], V.rental ? '1' : '0')}</select></div>
+    ${isFoot(V) ? '' : html`<div><label for="vehRent">${t('veh.rental')}</label>
+      <select id="vehRent" data-ch="vehRent">${options([['0', t('u.no')], ['1', t('u.yes')]], V.rental ? '1' : '0')}</select></div>`}
     <button data-act="vehPreset">${t('veh.preset')}</button>
     ${hq('vehiculo.tipo', true)}
   </div>

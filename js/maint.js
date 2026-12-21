@@ -69,6 +69,9 @@ GENERIC.todoterreno = [...CAR, ['diferenciales', 60000, null]];
 GENERIC.camper = GENERIC.furgoneta;
 GENERIC.bici = [['engrase', 300, null], ['cadenaBici', 3000, null], ['pastillas', 2000, null], ['neumaticos2', 500, null],
   ['radios', 1000, null], ['cables', null, 12], ['bujes', null, 12]];
+// a pie: el equipo (botas y bastones por km; lo demás, una vez al año o cada temporada)
+GENERIC.pie = [['botas', 1000, null], ['impermeable', null, 12], ['tienda', null, 12], ['filtro', null, 6], ['botiquin', null, 12],
+  ['bastones', 1500, null]];
 /** Plan orientativo de un tipo de vehículo (vacío si no hay, como el camión, que tiene el plan del manual Iveco). */
 export const genericMaint = type => ({...emptyMaint(), plan: GENERIC[type] ? 'generico' : '',
   tasks: (GENERIC[type] || []).map(([id, every, months, key = id]) => ({id, name: t(`maint.gen.${key}`), every, months, lastKm: null, lastDate: '', parts: '', src: t('maint.genSrc')}))}); // i18n: claves maint.gen.*

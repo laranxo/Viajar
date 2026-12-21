@@ -86,12 +86,21 @@ test('sin sitio para otro vehículo (Pro encendida, gratis en el límite): no se
   assert.match(toasts.at(-1), /\d/, 'avisa del límite');
 });
 
+test('Vehículo a pie: solo el peso total con el equipaje en Medidas, sin peaje', async () => {
+  fresh();
+  await click('vehNew', {k: 'pie'});
+  const h = String(vehiculo.view());
+  assert.match(h, /<h2>Medidas y peso [^]*Peso total con equipaje/);
+  assert.doesNotMatch(h, /data-k="length"|id="vehToll"|data-ch="tanks"/);
+  assert.match(h, /<h2>Velocidad y ocupantes /);
+});
+
 test('Vehículo en bici: «Velocidad y ocupantes», sin peaje ni depósitos, y lo que no paga', async () => {
   fresh();
   await click('vehNew', {k: 'bici'});
   const h = String(vehiculo.view());
   assert.match(h, /<h2>Velocidad y ocupantes /);
-  assert.match(h, /En bici no hay combustible, peajes, viñetas ni permiso de conducir\./);
+  assert.match(h, /Sin motor no hay combustible, peajes, viñetas ni permiso de conducir\./);
   assert.match(h, /Ferris: se estima como/);
   assert.doesNotMatch(h, /id="vehToll"|data-ch="tanks"|data-k="cons"/);
 });

@@ -13,6 +13,29 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🚚 Los datos del vehículo van en bloques plegables con su título y su «?», como el resto: Identificación, Medidas y peso (con la clase de peaje y de ferri), Consumo y depósitos, y Agua y víveres. (PR 208)
 - ⬇️ Las actualizaciones vuelven a descargar solo los archivos que cambian (desde la 2.266.0 se bajaba la app entera cada vez). (PR 208)
 
+## 2.280.0 · 2026-12-21
+- 🔁 Vuelta circular: en Ruta o Mapa, ⋯ de una parada › «Vuelta circular de un día desde aquí» añade una vuelta de tus km por día que vuelve a esa parada sin repetir camino. Si no te gusta, «↶ Deshacer» y otra vez: gira hacia otro lado. Sin clave ni botones nuevos. (PR 197)
+
+## 2.279.1 · 2026-12-21
+- Por dentro: en Safari, las teselas de relieve que se dejan de ver al cambiar de pantalla ya no dejan errores sin capturar; y una prueba vigila que la app, al actualizarse, baje solo lo que cambia. (PR 209)
+
+## 2.279.0 · 2026-12-21
+- 🏍️ En moto (y en coche), «Evitar» tiene «buscar curvas»: la app compara hasta 3 rutas por tramo y se queda con la más revirada, y dice los metros de curva por km. (PR 196)
+- 🧤 El equipo obligatorio por país incluye el de moto: en Francia, guantes homologados para piloto y pasajero. (PR 196)
+- 📥 La ayuda del Mapa explica cómo importar rutas de autor (bikepacking.com, EuroVelo, Wikiloc) para uso personal. (PR 196)
+
+## 2.278.0 · 2026-12-21
+- 🚲 En bici y a pie, «Comprobar la ruta» dice cuántos km de cada tramo van por asfalto, tierra o sendero y la dificultad más alta (escala SAC de senderismo, T1 a T6), con datos de OpenStreetMap. (PR 195)
+- 🛒 Nueva categoría de sitios «Tienda de comida» (supermercados y tiendas de barrio), encendida de serie en bici y a pie. (PR 195)
+- ↗ Las etapas dicen cuántos metros se sube cada día. (PR 195)
+
+## 2.277.0 · 2026-12-21
+- 🥾 Nuevo tipo «A pie» en Vehículo y en el primer uso: la ruta va por caminos, senderos y calles peatonales; sin combustible, peajes, viñetas ni medidas del vehículo; unos 20 km al día de serie (a 4 km/h de media). (PR 194)
+- A pie, el relieve suma una hora por cada 600 m de subida (regla de Naismith) y solo avisa de la altitud; el ferri se calcula como billete de pasajero. (PR 194)
+- Sitios útiles: nueva categoría «Refugio de montaña» (de serie a pie) que también sirve para dormir en las etapas. El equipaje propone botas, bastones y mochila, y Mantenimiento trae un plan para el equipo de montaña. (PR 194)
+- Los textos que antes decían «en bici» valen ahora para cualquier viaje sin motor. (PR 194)
+
+
 ## 2.276.0 · 2026-12-21
 - 🚛 Nueva ficha «Gálibo y peso» en Navegar: la siguiente restricción de altura, anchura o peso de la ruta que afecta a tu vehículo y a cuántos km está, en rojo si no pasas. Sale de serie en camión y autocaravana. (PR 207)
 - 📋 El roadbook marca también esas restricciones (⚠) en su km, para verlas antes de llegar. (PR 207)

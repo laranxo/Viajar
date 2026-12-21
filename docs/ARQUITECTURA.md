@@ -238,7 +238,7 @@ en línea enseña y comprueba con «Probar conexiones ahora».
 | Servicio | Para qué | Módulo |
 |---|---|---|
 | open.er-api.com y currency-api (jsDelivr) | Tipos de cambio del día y por fecha | `online.js` |
-| OSRM (router.project-osrm.org; bici: routing.openstreetmap.de) | Km reales, trazado y nodos para las restricciones | `online.js`, `track.js`, `osmnet.js` |
+| OSRM (router.project-osrm.org; bici y a pie: routing.openstreetmap.de) | Km reales, trazado y nodos para las restricciones | `online.js`, `track.js`, `osmnet.js` |
 | OpenRouteService (clave gratuita del usuario) | Ruta de camión con medidas y peso, o bici | `online.js` |
 | Nominatim | Buscar lugares y dirección inversa | `online.js` |
 | API de notas de OpenStreetMap | Avisar de un sitio cerrado, sin agua o donde no se puede dormir: nota anónima en el punto del sitio, solo cuando el usuario la manda | `osmnote.js` |
@@ -257,7 +257,7 @@ normas prohíben el uso sin conexión.
 ### Condiciones de uso de los servidores de rutas (B-21, revisadas el 2026-12-18)
 
 - **OSRM de demostración** (`router.project-osrm.org`, que hoy lleva FOSSGIS, y `routing.openstreetmap.de` para la
-  bici): [condiciones](https://routing.openstreetmap.de/about.html) y
+  bici y a pie): [condiciones](https://routing.openstreetmap.de/about.html) y
   [normas del servidor de demostración](https://github.com/Project-OSRM/osrm-backend/wiki/Api-usage-policy).
   - Como mucho una petición por segundo y sin uso intensivo: la app espera `POLITE_DELAY` (1,1 s) entre peticiones,
     pide solo lo que falta y lo guarda.

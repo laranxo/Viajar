@@ -1,6 +1,6 @@
 {
  "meta": {
-  "version": "2026-12-18.8",
+  "version": "2026-12-20.2",
   "generated": "2026-12-12",
   "region": "Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)",
   "notes": [
@@ -43101,6 +43101,9 @@
    ],
    "bici": [
     "bicicletas"
+   ],
+   "pie": [
+    "caminantes"
    ]
   }
  },
@@ -43134,6 +43137,9 @@
     "vest"
    ],
    "heavy": [],
+   "moto": [
+    "helmet"
+   ],
    "winter": {
     "from": "11-01",
     "to": "03-31",

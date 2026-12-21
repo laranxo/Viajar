@@ -2,7 +2,7 @@
 # país (sección de equipo de seguridad). Solo lo que dice la fuente; países sin fuente oficial publicada, fuera.
 # items: claves de la lista de equipaje (locales pack.i.*) que se exigen a todos los vehículos de motor;
 # heavy: además, para camiones y autobuses de más de 3,5 t; winter: invierno (from/to = mes-día; sign: donde lo marca
-# la señal; heavy: solo >3,5 t; snow: con nieve). checked: «Last checked» de la página.
+# la señal; heavy: solo >3,5 t; snow: con nieve); moto: además, para motos. checked: «Last checked» de la página.
 YE = "https://europa.eu/youreurope/citizens/travel/driving-abroad/road-rules-and-safety/{}/index_en.htm"
 SOURCE = "Comisión Europea, Your Europe: normas de tráfico"
 CONSULTED = "2026-12-18"
@@ -18,5 +18,7 @@ _EQ = {
     "GR": ("greece", "2026-10-01", ["triangles", "firstAid", "extinguisher"], [], None),
     "AT": ("austria", "2024-10-29", ["firstAid", "triangles", "vest"], [], {"from": "11-01", "to": "04-15", "heavy": True}),
 }
-EQUIPMENT = {c: {"items": items, "heavy": heavy, **({"winter": w} if w else {}), "source": SOURCE, "url": YE.format(slug),
+# motos: Francia, «All motorcycle and moped riders (including passengers) must wear certified gloves» (casco y guantes)
+MOTO = {"FR": ["helmet"]}
+EQUIPMENT = {c: {"items": items, "heavy": heavy, **({"moto": MOTO[c]} if c in MOTO else {}), **({"winter": w} if w else {}), "source": SOURCE, "url": YE.format(slug),
                  "checked": checked, "consulted": CONSULTED} for c, (slug, checked, items, heavy, w) in _EQ.items()}

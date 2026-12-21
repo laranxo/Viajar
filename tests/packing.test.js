@@ -18,9 +18,12 @@ test('las sugerencias dependen del vehículo y de la ruta', () => {
   assert.ok(!car.includes('sandTracks') && !car.includes('purifier') && !car.includes('tubes'));
   const desert = keys({...base, offroad: true, sand: true, away: true});
   for (const k of ['strap', 'shovel', 'sandTracks', 'jerrycan', 'purifier', 'repellent', 'adapter']) assert.ok(desert.includes(k), k);
-  const bike = keys({...base, engine: false, car: false});
+  const bike = keys({...base, engine: false, car: false, bike: true});
   assert.ok(bike.includes('tubes') && bike.includes('pump') && bike.includes('helmet'));
-  assert.ok(!bike.includes('triangles') && !bike.includes('filters') && !bike.includes('compressor'));
+  assert.ok(!bike.includes('triangles') && !bike.includes('filters') && !bike.includes('compressor') && !bike.includes('boots'));
+  const foot = keys({...base, engine: false, car: false, foot: true});
+  for (const k of ['boots', 'poles', 'backpack', 'tent', 'mat']) assert.ok(foot.includes(k), k);
+  for (const k of ['tubes', 'pump', 'helmet', 'lock', 'bikeRepair', 'vest', 'chain']) assert.ok(!foot.includes(k), k);
   const hotel = keys({...base, camp: false});
   assert.ok(!hotel.includes('stove') && !hotel.includes('sleepingBag'));
   for (const x of packTemplate(base)) { assert.ok(PACK_GROUPS.includes(x.g)); assert.doesNotMatch(x.name, /^pack\./, 'cada sugerencia tiene su texto'); }
@@ -77,7 +80,8 @@ test('equipo obligatorio por país: lo de la ruta, lo de más de 3,5 t solo con 
   assert.deepEqual(requiredGear(truck, ['ES', 'MA'], E).extinguisher, ['ES'], 'extintor en España para más de 3,5 t');
   assert.equal(requiredGear(car, ['ES'], E).extinguisher, undefined);
   assert.deepEqual(requiredGear({type: 'bici'}, ['FR'], E), {}, 'en bici, nada');
-  assert.deepEqual(Object.keys(requiredGear({type: 'moto'}, ['FR', 'SI'], E)), ['vest'], 'en moto, solo el chaleco (lo demás es de coche)');
+  assert.deepEqual(requiredGear({type: 'moto'}, ['FR', 'SI'], E), {vest: ['FR', 'SI'], helmet: ['FR']}, 'en moto, el chaleco y, en Francia, los guantes (lo demás es de coche)');
+  assert.equal(requiredGear(car, ['FR'], E).helmet, undefined, 'los guantes de Francia son solo para motos');
   assert.deepEqual(requiredGear(car, ['SI', 'HR'], E).bulbs, ['SI', 'HR']);
   // las bombillas solo se proponen si algún país de la ruta las pide
   assert.ok(!packTemplate({car: true, engine: true, required: {}}).some(x => x.k === 'bulbs'));

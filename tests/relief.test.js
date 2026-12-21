@@ -6,7 +6,8 @@ import {fresh, scenario} from './helpers.mjs';
 import {S} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {tileOf, terrarium, TERRAIN, sampleLine, profileStats, reliefEffect, vehicleMass, climbSpeed, legRelief, reliefWarnings, reliefAhead, needsRelief, BIKE_W, stepFor, MAX_POINTS, STEP_KM, BASE_M_KM} from '../js/relief.js';
-import {updateLegs} from '../js/online.js';
+import {updateLegs, engineMode} from '../js/online.js';
+import {typePreset} from '../js/vehicles.js';
 import {elevations, ELEVATION_LIMIT, png} from '../js/elevnet.js';
 import {passTag} from '../js/components.js';
 
@@ -82,6 +83,17 @@ test('en bici: el relieve no gasta litros pero sí horas (con BIKE_W vatios) y a
   assert.equal(reliefWarnings(legs, {type: 'coche', mma: 1900}).length, 0);
 });
 
+test('a pie: una hora más por cada 600 m de subida (Naismith) y solo avisa de la altitud', () => {
+  const st = profileStats(PASS), P = {type: 'pie', mma: 90, speed: 4};
+  const E = reliefEffect(st, P);
+  assert.equal(E.liters, 0);
+  near(E.hours, st.up / 600, 1e-9, 'regla de Naismith');
+  assert.equal(climbSpeed(P, .1), null);
+  const leg = (top, extra = {}) => [{A: {name: 'A'}, B: {name: 'B'}, relief: {...st, maxUp: {grade: .3, at: 1}, descents: [{km: 12, grade: .1, dh: 1200}], top, ...extra}}];
+  assert.equal(reliefWarnings(leg(500), P).length, 0, 'cuestas fuertes y bajadas largas son lo normal a pie');
+  assert.equal(reliefWarnings(leg(2600), P).length, 1, 'la altitud sí');
+});
+
 test('en la ruta: el perfil se lee en el sentido del tramo, suma litros, quita el factor montaña y avisa', () => {
   fresh();
   const sc = scenario([['RAK', 'OZZ', 'montana'], ['OZZ', 'RAK', 'montana']], {MA: 5});
@@ -129,6 +141,10 @@ test('por delante: la subida y la bajada fuerte en los próximos km, escaladas a
   near(A[0].in, 20, 1, 'la subida empieza a 20 km (perfil de 32 km en un tramo de 64)');
   assert.deepEqual(reliefAhead(legs, 0, 30, 5).map(x => x.kind), ['up'], 'dentro de la subida: en 0 km');
   assert.equal(reliefAhead(legs, 0, 30, 5)[0].in, 0);
+  const type = S.vehicle.type;
+  S.vehicle.type = 'pie';
+  assert.deepEqual(reliefAhead(legs, 0, 0, 150).map(x => x.kind), ['up'], 'a pie la bajada larga no es aviso');
+  S.vehicle.type = type;
 });
 
 test('qué tramos piden perfil: sin trazado, sin relieve o con fallo de otro día', () => {
@@ -158,7 +174,7 @@ function fakeNet({tiles = true, meteo = true} = {}) {
   globalThis.fetch = async url => {
     calls.push(url);
     const json = o => ({ok: true, status: 200, json: async () => o}), no = status => ({ok: false, status, json: async () => ({})});
-    if (url.includes('router.project-osrm.org')) return json({routes: [{distance: 30000, duration: 1800, geometry: {coordinates: [[-8, 31.6], [-7.9, 31.4], [-7.7, 31.5]]}}]});
+    if (/router\.project-osrm\.org|routing\.openstreetmap\.de/.test(url)) return json({routes: [{distance: 30000, duration: 1800, geometry: {coordinates: [[-8, 31.6], [-7.9, 31.4], [-7.7, 31.5]]}}]});
     if (url.includes('elevation-tiles-prod')) return tiles ? {ok: true, status: 200, blob: async () => FLAT} : no(503);
     const n = new URL(url).searchParams.get('latitude').split(',').length;
     if (url.includes('open-meteo')) return meteo === true ? json({elevation: Array.from({length: n}, (_, i) => 400 + i)}) : no(meteo === 'busy' ? 429 : 503);
@@ -244,6 +260,49 @@ test('Calcular km reales trae también el perfil y no repite un tramo que ya lo 
   calls = fakeNet(); await updateLegs(sc); assert.equal(calls.length, 0);
   // el botón «Calcular km reales» sí lo reintenta en el día
   calls = fakeNet(); await updateLegs(sc, null, {retry: true}); assert.ok(S.live.osrm['RAK>OZZ'].relief.z.length);
+});
+
+test('a pie la ruta se pide al servidor a pie de FOSSGIS y un trazado de coche se vuelve a pedir', async () => {
+  fresh();
+  const sc = scenario([['RAK', 'OZZ']], {MA: 3});
+  S.live.osrm['RAK>OZZ'] = {km: 32, geom: [[-8, 31.6], [-6.9, 30.9]], engine: 'OSRM coche', date: '2027-01-01', relief: PASS};
+  S.vehicle.type = 'pie';
+  const calls = fakeNet();
+  assert.equal(await updateLegs(sc), 1);
+  assert.match(calls[0], /routing\.openstreetmap\.de\/routed-foot\//);
+  assert.doesNotMatch(calls[0], /exclude=/, 'a pie no se evita nada');
+  assert.equal(S.live.osrm['RAK>OZZ'].engine, 'OSRM a pie');
+  assert.equal(engineMode('OSRM a pie'), 'foot'); assert.equal(engineMode('ORS bici'), 'bike'); assert.equal(engineMode('ORS camión'), 'motor');
+  const again = fakeNet();
+  assert.equal(await updateLegs(sc), 0);
+  assert.equal(again.length, 0, 'ya está a pie: no se repite');
+});
+
+test('buscar curvas: sin autopistas, alternativas de OSRM y se queda con la más revirada', async () => {
+  fresh();
+  const sc = scenario([['RAK', 'OZZ']], {MA: 3});
+  sc.avoid = 'curvas';
+  Object.assign(S.vehicle, typePreset('moto'));
+  const straight = [[-8, 31.6], [-7.7, 31.5]];
+  const zigzag = Array.from({length: 60}, (_, i) => [-8 + i * 0.0003, 31.6 + (i % 2) * 0.0002]); // curvas cerradas seguidas
+  const calls = [];
+  globalThis.fetch = async url => {
+    calls.push(url);
+    if (url.includes('router.project-osrm.org')) return {ok: true, status: 200, json: async () => ({routes: [straight, zigzag].map((c, i) => ({distance: 30000 + i, duration: 1800, geometry: {coordinates: c}}))})};
+    return {ok: false, status: 503, json: async () => ({})};
+  };
+  await updateLegs(sc);
+  assert.match(calls[0], /overview=full/); assert.match(calls[0], /exclude=motorway/); assert.match(calls[0], /alternatives=3/);
+  const e = S.live.osrm['RAK>OZZ'];
+  assert.equal(e.km, 30); assert.equal(e.curvy.of, 2);
+  assert.ok(e.curvy.perKm > 300, `la revirada: ${e.curvy.perKm} m en curva por km`);
+  assert.equal(e.avoid, 'curvas');
+  // un camión no deja sus límites: solo evita autopistas, sin alternativas
+  Object.assign(S.vehicle, typePreset('camion'));
+  delete S.live.osrm['RAK>OZZ']; calls.length = 0;
+  await updateLegs(sc);
+  assert.match(calls[0], /exclude=motorway/); assert.doesNotMatch(calls[0], /alternatives/);
+  assert.equal(S.live.osrm['RAK>OZZ'].curvy, undefined);
 });
 
 test('se ve en Ruta (cifras, perfil y fuente), en el Panel y en En ruta', async () => {

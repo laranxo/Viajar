@@ -18,14 +18,19 @@ import {askForum} from '../forum.js';
 import {sitesOnRoute, allSites} from '../sitesui.js';
 import {limitsView} from '../limitsui.js';
 import {SITE_CATS, siteName} from '../sites.js';
-import {nightMix} from '../vehicles.js';
+import {nightMix, hasEngine, isFoot} from '../vehicles.js';
+import {NAISMITH} from '../paths.js';
 import {profileSvg} from '../mapsvg.js';
 import {RELIEF_SRC, vehicleMass, climbSpeed, pct} from '../relief.js';
 import {dayClimate, RISK_ICON, RISK_NAME} from '../climate.js';
 
 /** Km al día de las etapas: los tuyos o, si no, 5 horas a tu velocidad media. */
 /** Dónde se busca dormir: camping o área si duermes en el vehículo, hotel si duermes fuera. */
-const sleepCats = () => { const N = nightMix(S.settings.nights); return [...(N.camping + N.libre > 0 ? ['pernocta'] : []), ...(N.hotel > 0 ? ['hotel'] : [])]; };
+const sleepCats = () => {
+  const N = nightMix(S.settings.nights);
+  // los refugios, si se buscan, también son para dormir (con cualquier reparto de noches)
+  return [...N.camping + N.libre > 0 ? ['pernocta'] : [], ...S.settings.siteCats?.includes('refugio') ? ['refugio'] : [], ...N.hotel > 0 ? ['hotel'] : []];
+};
 
 /** Dónde queda un sitio para dormir respecto al final de la etapa: «aquí», «3 km antes, desvío 2 km»… */
 function sleepWhere(x) {
@@ -51,10 +56,11 @@ function reliefView(R) {
   <div class="kpis">
     ${kpi(`↗ ${fmt(T.up)} m`, t('relief.up', {down: fmt(T.down)}))}
     ${kpi(`${fmt(T.top)} m`, t('relief.top', {leg: `${T.topLeg.A.name} → ${T.topLeg.B.name}`}))}
-    ${kpi(`+${fmt(T.liters)} l`, t('relief.liters'))}
+    ${hasEngine(V) ? kpi(`+${fmt(T.liters)} l`, t('relief.liters')) : ''}
     ${kpi(T.hours != null ? `+${fmt(T.hours, 1)} h` : '—', T.hours != null ? t('relief.hours') : t('relief.noPower'))}
   </div>
-  <p class="small muted">${t('relief.mass', {kg: fmt(M.kg), src: t(`relief.mass.${M.src}`)})}${v6 != null ? ' ' + t('relief.speeds', {v6: fmt(v6), v10: fmt(v10)}) : ''}${T.n < T.of ? ' ' + t('relief.partial', {n: T.n, of: T.of}) : ''}</p>
+  <p class="small muted">${isFoot(V) ? th('relief.foot', {src: link(NAISMITH.src.url, NAISMITH.src.name)})
+    : t('relief.mass', {kg: fmt(M.kg), src: t(`relief.mass.${M.src}`)})}${v6 != null ? ' ' + t('relief.speeds', {v6: fmt(v6), v10: fmt(v10)}) : ''}${T.n < T.of ? ' ' + t('relief.partial', {n: T.n, of: T.of}) : ''}</p>
   ${legs.map(r => { const st = r.relief, c = r.climb; return html`<details class="card"><summary>${r.i + 1}. ${r.A.name} → ${r.B.name} · ↗ ${fmt(st.up)} m · ↘ ${fmt(st.down)} m · ${t('relief.leg', {top: fmt(st.top), max: pct(st.maxUp?.grade || 0)})}${c.liters >= 0.5 ? ` · +${fmt(c.liters)} l` : ''}${c.hours >= 0.05 ? ` · +${fmt(c.hours, 1)} h` : ''}</summary>
     ${raw(profileSvg(st, t('relief.profile', {from: r.A.name, to: r.B.name})))}
     ${st.climbs.length || st.descents.length ? html`<ul class="dense small">${st.climbs.map(x => html`<li>${passTag(x)}${t('relief.climb', segVals(x))}</li>`)}${st.descents.map(x => html`<li>${passTag(x)}${t('relief.descent', segVals(x))}</li>`)}</ul>` : ''}
@@ -72,7 +78,7 @@ function stageClimate(s) {
 
 /** Una etapa en una línea: fecha, km (o noche en el ferri, o descanso), de dónde a dónde, luz del día y clima.
  *  La usan Ruta (con dónde dormir debajo) y el Cuaderno de ruta. */
-export const stageLine = s => html`<b>${fdate(s.date, 'weekday', 'UTC')}</b> · ${s.rest ? t('ruta.restDay', {at: s.to}) : html`${s.ferry ? t('ruta.ferryNight') : `${fmt(s.km)} km`} · ${s.from} → ${s.to}${s.ferries ? ' ' + t('ruta.withFerry') : ''}`}
+export const stageLine = s => html`<b>${fdate(s.date, 'weekday', 'UTC')}</b> · ${s.rest ? t('ruta.restDay', {at: s.to}) : html`${s.ferry ? t('ruta.ferryNight') : `${fmt(s.km)} km${s.up >= 50 ? ` · ↗ ${fmt(Math.round(s.up / 10) * 10)} m` : ''}`} · ${s.from} → ${s.to}${s.ferries ? ' ' + t('ruta.withFerry') : ''}`}
     ${s.sun?.rise ? html` <span class="small muted">☀ ${s.sun.rise}–${s.sun.set}</span>` : ''}${stageClimate(s)}`;
 
 /** Aviso si las etapas (con sus noches) y los días por país no cuadran, con el botón para pasar los de las etapas. */

@@ -8,14 +8,17 @@ import {TERRAINS} from './defaults.js';
 import {cname, isEurope} from './countries.js';
 import {compute} from './calc.js';
 import {legKm, legKey, parseLocation, nearestCountry, GUESS_KM, cachedRoute} from './geo.js';
-import {routeProfile} from './vehicles.js';
-import {updateLegs, findPlaces, reverseGeocode, AVOID} from './online.js';
-import {options, actionBar, NUM_INPUT} from './components.js';
+import {routeProfile, hasEngine} from './vehicles.js';
+import {CURVE_SRC} from './curves.js';
+import {updateLegs, findPlaces, reverseGeocode, AVOID, curvyRoute} from './online.js';
+import {options, actionBar, NUM_INPUT, link} from './components.js';
 import {on, commit, render} from './events.js';
-import {$, esc, toast, fmt, fmtDec, days, sleep, numOrNull} from './util.js';
-import {stopsOf, editStops, rememberLegs, insertStop, removeStop, replaceStop, moveStop, reverseStops, roundTrip, trimBefore, trimAfter, optimizeStops,
+import {$, esc, toast, fmt, fmtDec, days, sleep, numOrNull, sum} from './util.js';
+import {stopsOf, editStops, rememberLegs, insertStop, removeStop, replaceStop, moveStop, reverseStops, roundTrip, loopPoints, insertLoop, trimBefore, trimAfter, optimizeStops,
   undo, redo, canUndo, canRedo} from './route.js';
 import {mapFocus} from './track.js';
+import {POLITE_DELAY} from './net.js';
+import {stageKm} from './fitdays.js';
 import {loadWorld, countryAt} from './mapsvg.js';
 
 /** Dónde va la próxima parada: 'best', 'start', 'end' o el índice de la parada delante de la que va. */
@@ -45,11 +48,24 @@ export function routeBar(sc = scn()) {
   return html`${actionBar(t('ruta.realCount', {real, n}) + (est ? ' · ' + t('ruta.estCount', {n: est}) : ''), html`<button class="pri" data-act="legsReal">${t('ruta.real')}</button>`)}
   <div class="row routebar">
     <div><label for="eng">${t('map.engine')}</label><select id="eng" data-ch="routeEngine">${options([['osrm', t('map.engine.osrm')], ['ors', t('map.engine.ors')]], sc.engine || 'osrm')}</select></div>
-    <div><label for="avd">${t('map.avoid')}</label><select id="avd" data-ch="routeAvoid">${options(AVOID.map(k => [k, t(`map.avoid.${k || 'none'}`)]), sc.avoid || '')}</select></div>
+    ${hasEngine(S.vehicle) ? html`<div><label for="avd">${t('map.avoid')}</label>
+      <select id="avd" data-ch="routeAvoid">${options(avoidOpts(), sc.avoid || '')}</select></div>` : ''}
     <div class="btns">${btn('routeUndo', '↶', 'stops.undo', !canUndo(sc))}${btn('routeRedo', '↷', 'stops.redo', !canRedo(sc))}${btn('routeReverse', '⇅', 'stops.reverse', many < 2)}${btn('routeRound', '↺', 'stops.round', many < 2)}${btn('routeOptimize', '⚡', 'stops.optimize', many < 4)}</div>
   </div>
-  ${sc.engine === 'ors' && !S.settings.orsKey ? html`<div class="warn small">${th('map.orsKey', {settings: html`<a href="#ajustes">${t('nav.tab.ajustes')}</a>`})}</div>` : ''}
-  ${carRouteNote(sc)}`;
+  ${needsKey(sc) ? html`<div class="warn small">${th('map.orsKey', {settings: html`<a href="#ajustes">${t('nav.tab.ajustes')}</a>`})}</div>` : ''}
+  ${carRouteNote(sc)}${curvyNote(sc)}`;
+}
+
+/** Qué se puede evitar: «buscar curvas» solo con perfil de turismo (moto, coche). */
+const avoidOpts = () => AVOID.filter(k => k !== 'curvas' || curvyRoute({avoid: k})).map(k => [k, t(`map.avoid.${k || 'none'}`)]);
+/** ¿Falta la clave de ORS? Con «buscar curvas» no se usa ORS: no hace falta. */
+const needsKey = sc => sc.engine === 'ors' && !S.settings.orsKey && !curvyRoute(sc);
+/** Con «buscar curvas»: cómo se elige la ruta y cuántos metros en curva por km tienen los tramos ya calculados. */
+function curvyNote(sc) {
+  if (!curvyRoute(sc)) return '';
+  const c = sc.legs.map(l => cachedRoute(l)).filter(r => r?.curvy), km = sum(c.map(r => r.km));
+  const m = km ? sum(c.map(r => r.curvy.perKm * r.km)) / km : null;
+  return html`<p class="small muted">${th('map.curvy.note', {src: link(CURVE_SRC.url, CURVE_SRC.name)})}${m != null ? ' ' + t('map.curvy.avg', {m: fmt(m), n: c.length}) : ''}</p>`;
 }
 
 /**
@@ -95,7 +111,8 @@ export function stopsList(sc = scn()) {
       <details class="smenu"><summary class="btn sm" aria-label="${t('stops.more')}">⋯</summary><div class="menu">
         <a class="btn sm" href="#mapa" data-act="placeMap" data-id="${id}">${t('ruta.seeMap')}</a>
         ${i ? html`<button class="sm" data-act="stopTrimBefore">${t('stops.trimBefore')}</button>` : ''}
-        ${i < ids.length - 1 ? html`<button class="sm" data-act="stopTrimAfter">${t('stops.trimAfter')}</button>` : ''}</div></details></span></li>
+        ${i < ids.length - 1 ? html`<button class="sm" data-act="stopTrimAfter">${t('stops.trimAfter')}</button>` : ''}
+        <button class="sm" data-act="stopLoop">🔁 ${t('stops.loop')}</button></div></details></span></li>
     ${l ? html`<li class="leg" data-i="${i}"><details><summary>${legSummary(l, r)}</summary>${legFields(l, r)}</details></li>` : ''}`; })}</ol>`;
 }
 
@@ -199,6 +216,32 @@ on('click', 'stopUp', el => { const i = stopIndex(el); return change(ids => move
 on('click', 'stopDel', el => { const i = stopIndex(el); return change(ids => removeStop(ids, i)); });
 on('click', 'stopTrimBefore', el => { const i = stopIndex(el); return change(ids => trimBefore(ids, i)); });
 on('click', 'stopTrimAfter', el => { const i = stopIndex(el); return change(ids => trimAfter(ids, i)); });
+// 🔁 vuelta circular de un día desde la parada; si no te gusta, ↶ Deshacer y otra vez: gira 90° cada vez. Sin puntos en el
+// mar ni fuera de los países de la app (prueba los cuatro lados) y con una petición por segundo a Nominatim.
+let loopTurn = 0, looping = false;
+on('click', 'stopLoop', async el => {
+  if (looping) return;
+  const i = stopIndex(el), sc = scn(), P = place(stopsOf(sc)[i]), km = stageKm(), loop = [];
+  if (!P) return;
+  looping = true;
+  try {
+    await loadWorld();
+    const onLand = q => DB.countries[countryAt(q.lat, q.lon)];
+    let pts = null;
+    for (let k = 0; k < 4 && !pts; k++) { const c = loopPoints(P, km, loopTurn++); if (c.every(onLand)) pts = c; }
+    if (!pts) return toast(t('stops.loopSea', {name: P.name}));
+    for (const [k, q] of pts.entries()) {
+      if (k && navigator.onLine) await sleep(POLITE_DELAY); // Nominatim: una petición por segundo
+      const x = await pointPlace(q.lat, q.lon, '', '', EXACT);
+      if (!x) return commit();
+      loop.push(x.id);
+    }
+    if (scn() !== sc || stopsOf(sc)[i] !== P.id) return; // la ruta cambió mientras tanto: no se mete donde no toca
+    editStops(sc, ids => insertLoop(ids, i, loop));
+    toast(t('stops.loopDone', {km: fmt(km), name: P.name}));
+    return commit();
+  } finally { looping = false; }
+});
 on('click', 'routeReverse', () => change(reverseStops));
 on('click', 'routeRound', () => change(roundTrip));
 on('click', 'routeOptimize', () => change(optimizeStops));
@@ -227,7 +270,7 @@ on('change', 'routeAvoid', el => routeOption('avoid', el.value));
 on('click', 'legsReal', async () => {
   if (!navigator.onLine) return toast(t('u.offline'));
   const sc = scn();
-  if (sc.engine === 'ors' && !S.settings.orsKey) return toast(t('map.needKey'));
+  if (needsKey(sc)) return toast(t('map.needKey'));
   toast(t('u.computing'));
   // el botón reintenta también los tramos cuyas alturas fallaron hoy
   let stop = '';
