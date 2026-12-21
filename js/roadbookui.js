@@ -80,7 +80,8 @@ const COLS = {
 };
 /** Una casilla: las columnas de la forma, icono, nombre y el terreno que sigue. */
 const row = (r, cols, cls = '') => html`<tr class="${cls}">${cols.map(([, f]) => html`<td class="num">${f(r)}</td>`)}
-  <td class="ic">${r.tulip ? html`<span class="rb-tul">${raw(tulipSvg(r.tulip, 40))}${r.icon}</span>` : r.icon}</td><td>${rbDanger(r)}${rbName(r)}${rbNote(r)}${r.terrain && r.terrain !== 'convencional' ? html` <small class="muted">→ ${TERRAINS[r.terrain]}</small>` : ''}</td></tr>`;
+  <td class="ic">${r.tulip ? html`<span class="rb-tul">${raw(tulipSvg(r.tulip, 40))}${r.icon}</span>` : r.icon}</td><td>${
+    rbDanger(r)}${rbName(r)}${rbNote(r)}${r.terrain && r.terrain !== 'convencional' ? html` <small class="muted">→ ${TERRAINS[r.terrain]}</small>` : ''}</td></tr>`;
 /** La tabla entera, en la forma del vehículo; at: km donde estás (la siguiente casilla, marcada) o null; idx: la que viene, si ya se sabe. */
 export const rbTable = (rows, at = null, leg = null, idx = null) => {
   const n = idx ?? (at == null ? -1 : nextRow(rows, at, leg)), st = rbStyle(), cols = COLS[st];
@@ -101,7 +102,8 @@ export function rbItem(rows, at, leg = null, idx = null, hand = false) {
   const [a, ...rest] = ahead, st = rbStyle();
   // en rally, el CAP de la casilla; en bici, cuánto falta a tu media
   const extra = st === 'rally' && a.cap != null ? ` · ${t('rb.cap')} ${cap(a)}` : st === 'time' ? ` · ≈ ${eta({km: Math.max(0, a.km - at)})} h` : ''; // i18n: no (unidad)
-  return html`<div class="drive-rb"><div class="rb-next"><small>${t('rb.next')}</small><b>${a.tulip ? raw(tulipSvg(a.tulip, 64)) : ''}${a.icon} ${km(Math.max(0, a.km - at))}</b><span>${rbDanger(a)}${rbName(a)}${extra}${rbNote(a)}</span></div>
+  return html`<div class="drive-rb"><div class="rb-next"><small>${t('rb.next')}</small><b>${
+    a.tulip ? raw(tulipSvg(a.tulip, 64)) : ''}${a.icon} ${km(Math.max(0, a.km - at))}</b><span>${rbDanger(a)}${rbName(a)}${extra}${rbNote(a)}</span></div>
     ${rest.length ? html`<ol class="rb-more">${rest.map(r => html`<li><b>${r.icon} ${km(Math.max(0, r.km - at))}</b> ${rbDanger(r)}${rbName(r)}</li>`)}</ol>` : ''}
     ${ctl}<details class="rb-all"${open ? ' open' : ''}><summary data-act="rbAll">📋 ${t('rb.all', {n: rows.length})}</summary>${open ? rbTable(rows, at, leg, idx) : ''}</details></div>`;
 }

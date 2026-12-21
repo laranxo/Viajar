@@ -163,7 +163,7 @@ const H = {
   "js/groupalerts.js": "f48a4b59bdbb",
   "js/groupui.js": "e03da7182359",
   "js/roadbook.js": "fabe1ae91ad2",
-  "js/roadbookui.js": "18e417cec4ca",
+  "js/roadbookui.js": "06237509d83f",
   "js/rbeditui.js": "97bba73876a4",
   "js/rbedit.js": "ca016de3ec33",
   "js/rbgen.js": "bc65256ccd9b",
