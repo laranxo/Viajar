@@ -21,6 +21,7 @@ SRC = {
  "jibai_2026": ("Bestcalendar – Tabla del seguro obligatorio (jibaiseki) desde el 01-11-2026", "https://bestcalendar.jp/tools/jibaiseki-ryokin", "C"),
  "uk_jp_ship": ("Autoshippers – Car shipping UK to Japan (precios 2026)", "https://autoshippers.co.uk/car_shipping_uk_japan.htm", "E"),
  "mlit_toll": ("MLIT – Tarifas de las autopistas de NEXCO (150 yenes por viaje + 24,6 por km, sin impuestos)", "https://www.mlit.go.jp/road/toukei_chousa/road_db/pdf/2024/6-1-8.pdf", "A"),
+ "dp_jp_cls": ("Drive Plaza (NEXCO) – Clases de vehículo de las autopistas", "https://driveplaza.com/traffic/division/", "A"),
  "wp_jp_exp": ("Wikipedia – Expressways of Japan (clases de vehículo y límites)", "https://en.wikipedia.org/wiki/Expressways_of_Japan", "B"),
  "kr_toll": ("Toss Feed – Cómo se calcula el peaje de las autopistas coreanas (900 wones + 44-74 por km)", "https://toss.im/tossfeed/article/motorway-tolls", "C"),
  "kr_toll_2026": ("Newsis – Peajes de las autopistas congelados desde hace años (10-07-2026)", "https://www.newsis.com/view/NISX20260710_0003703992", "C"),
@@ -122,7 +123,7 @@ def add(g):
     # ---------- Carreteras ----------
     d(JP, "carreteras", "peajes", "Peajes y normas", "Autopistas de peaje caras, por km; se conduce por la IZQUIERDA", "", "", "mlit_toll", "confirmado", "alta",
       "Tarifa NEXCO: 150 yenes por viaje + 24,6 por km, más el 10 % de IVA; 25 % menos entre 100 y 200 km y 30 % a partir de 200. Cerca de las grandes ciudades, 1,2 veces más. "
-      "Clases: motos 0,8 veces el turismo, vehículos medianos (camiones pequeños) 1,2 y grandes (más de 8 t, como el Xeito) 1,65 (Wikipedia). "
+      "Clases: motos 0,8 veces el turismo, camiones de menos de 8 t 1,2, de 8 t o más (como el Xeito) 1,65 y de 4 ejes o más 2,75 (Wikipedia, Drive Plaza). "
       "Se paga en efectivo o con tarjeta en las cabinas «一般»; la tarjeta ETC es para residentes. Permiso internacional de Ginebra 1949 (lo da la DGT) con el carné español, "
       "solo para estancias de menos de 90 días (MAEC).")
     d(KR, "carreteras", "peajes", "Peajes y normas", "Autopistas de peaje baratas: 900 wones + 44-74 por km según la clase; las motos no pueden ir por autopista", "", "", "kr_toll",
@@ -165,16 +166,20 @@ def add(g):
     g["places"] += [{"id": p[0], "name": p[1], "country": p[2], "lat": p[3], "lon": p[4], "type": p[5], "region": ""} for p in rows]
 
     # ---------- Peajes por tramo ----------
-    # classes = [turismo, mediano (clase 2 de la app: autocaravanas y camiones de 2 ejes), grande (3 ejes o más)]
-    jp_note = "Estimado con la fórmula de NEXCO y unos {km} km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Más de 8 t (como el Xeito), 1,65 veces el turismo."
+    # Japón: classes = [普通車 hasta 3,5 t, 中型車 hasta 8 t (×1,2), 大型車 8 t o más (×1,65), 特大車 4 ejes o más (×2,75)], por la MMA (by_mma)
+    jp_note = ("Estimado con la fórmula de NEXCO y unos {km} km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). "
+               "Camiones de menos de 8 t, 1,2 veces el turismo; de 8 t o más (como el Xeito), 1,65; de 4 ejes o más, 2,75 (Drive Plaza).")
     for a, bb, km in [("YOK", "NIK", 150), ("NIK", "SDJ", 250), ("SDJ", "AOJ", 360), ("HKD", "SPK", 200), ("AOJ", "NII", 300), ("NII", "KNZ", 270),
                       ("KNZ", "KYO", 230), ("KYO", "OSA", 50), ("OSA", "HIJ", 330), ("HIJ", "HKT", 280), ("HKT", "OSA", 610), ("OSA", "FJK", 400), ("FJK", "YOK", 100)]:
         t = toll_jp(km)
-        g["tolls"].append({"a": a, "b": bb, "classes": [t(1), t(1.2), t(1.65)], "moto": t(0.8), "cur": "JPY", "source": "mlit_toll", "cost": t(1),
+        g["tolls"].append({"a": a, "b": bb, "classes": [t(1), t(1.2), t(1.65), t(2.75)], "by_mma": [3500, 7999], "moto": t(0.8), "cur": "JPY",
+                           "source": "mlit_toll", "cost": t(1),
                            "notes": jp_note.format(km=km)})
-    kr_note = "Estimado con la fórmula de Korea Expressway (900 wones + km × tarifa de la clase) y unos {km} km. Las motos no pueden ir por autopista: van por carreteras nacionales, gratis."
+    # Corea: clases 1-5 de Korea Expressway (la 3, camiones de 3 ejes; 4 y 5, de 4 y de 5 ejes o más)
+    kr_note = ("Estimado con la fórmula de Korea Expressway (900 wones + km × tarifa de la clase: 44,3, 45,2, 47,0; 4 ejes 62,9; 5 o más 74,4) y unos {km} km. "
+               "Las motos no pueden ir por autopista: van por carreteras nacionales, gratis.")
     for a, bb, km in [("PUS", "GJU", 80), ("GJU", "SEL", 340), ("SEL", "JNJ", 220), ("JNJ", "PUS", 260)]:
-        g["tolls"].append({"a": a, "b": bb, "classes": [toll_kr(km, 44.3), toll_kr(km, 45.2), toll_kr(km, 47.0)], "moto": 0, "cur": "KRW", "source": "kr_toll",
+        g["tolls"].append({"a": a, "b": bb, "classes": [toll_kr(km, r) for r in (44.3, 45.2, 47.0, 62.9, 74.4)], "moto": 0, "cur": "KRW", "source": "kr_toll",
                            "cost": toll_kr(km, 44.3), "notes": kr_note.format(km=km)})
 
     # ---------- Ferris ----------

@@ -22067,6 +22067,12 @@
    "type": "A",
    "consulted": "2026-12-21"
   },
+  "dp_jp_cls": {
+   "name": "Drive Plaza (NEXCO) – Clases de vehículo de las autopistas",
+   "url": "https://driveplaza.com/traffic/division/",
+   "type": "A",
+   "consulted": "2026-12-21"
+  },
   "wp_jp_exp": {
    "name": "Wikipedia – Expressways of Japan (clases de vehículo y límites)",
    "url": "https://en.wikipedia.org/wiki/Expressways_of_Japan",
@@ -40624,7 +40630,7 @@
    "source_type": "A",
    "reliability": "alta",
    "status": "confirmado",
-   "notes": "Tarifa NEXCO: 150 yenes por viaje + 24,6 por km, más el 10 % de IVA; 25 % menos entre 100 y 200 km y 30 % a partir de 200. Cerca de las grandes ciudades, 1,2 veces más. Clases: motos 0,8 veces el turismo, vehículos medianos (camiones pequeños) 1,2 y grandes (más de 8 t, como el Xeito) 1,65 (Wikipedia). Se paga en efectivo o con tarjeta en las cabinas «一般»; la tarjeta ETC es para residentes. Permiso internacional de Ginebra 1949 (lo da la DGT) con el carné español, solo para estancias de menos de 90 días (MAEC).",
+   "notes": "Tarifa NEXCO: 150 yenes por viaje + 24,6 por km, más el 10 % de IVA; 25 % menos entre 100 y 200 km y 30 % a partir de 200. Cerca de las grandes ciudades, 1,2 veces más. Clases: motos 0,8 veces el turismo, camiones de menos de 8 t 1,2, de 8 t o más (como el Xeito) 1,65 y de 4 ejes o más 2,75 (Wikipedia, Drive Plaza). Se paga en efectivo o con tarjeta en las cabinas «一般»; la tarjeta ETC es para residentes. Permiso internacional de Ginebra 1949 (lo da la DGT) con el carné español, solo para estancias de menos de 90 días (MAEC).",
    "history": []
   },
   {
@@ -64492,13 +64498,18 @@
    "classes": [
     3890,
     4630,
-    6300
+    6300,
+    10400
+   ],
+   "by_mma": [
+    3500,
+    7999
    ],
    "moto": 3140,
    "cur": "JPY",
    "source": "mlit_toll",
    "cost": 3890,
-   "notes": "Estimado con la fórmula de NEXCO y unos 150 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Más de 8 t (como el Xeito), 1,65 veces el turismo."
+   "notes": "Estimado con la fórmula de NEXCO y unos 150 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Camiones de menos de 8 t, 1,2 veces el turismo; de 8 t o más (como el Xeito), 1,65; de 4 ejes o más, 2,75 (Drive Plaza)."
   },
   {
    "a": "NIK",
@@ -64506,13 +64517,18 @@
    "classes": [
     5850,
     6980,
-    9540
+    9540,
+    15790
+   ],
+   "by_mma": [
+    3500,
+    7999
    ],
    "moto": 4710,
    "cur": "JPY",
    "source": "mlit_toll",
    "cost": 5850,
-   "notes": "Estimado con la fórmula de NEXCO y unos 250 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Más de 8 t (como el Xeito), 1,65 veces el turismo."
+   "notes": "Estimado con la fórmula de NEXCO y unos 250 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Camiones de menos de 8 t, 1,2 veces el turismo; de 8 t o más (como el Xeito), 1,65; de 4 ejes o más, 2,75 (Drive Plaza)."
   },
   {
    "a": "SDJ",
@@ -64520,13 +64536,18 @@
    "classes": [
     7930,
     9480,
-    12980
+    12980,
+    21520
+   ],
+   "by_mma": [
+    3500,
+    7999
    ],
    "moto": 6380,
    "cur": "JPY",
    "source": "mlit_toll",
    "cost": 7930,
-   "notes": "Estimado con la fórmula de NEXCO y unos 360 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Más de 8 t (como el Xeito), 1,65 veces el turismo."
+   "notes": "Estimado con la fórmula de NEXCO y unos 360 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Camiones de menos de 8 t, 1,2 veces el turismo; de 8 t o más (como el Xeito), 1,65; de 4 ejes o más, 2,75 (Drive Plaza)."
   },
   {
    "a": "HKD",
@@ -64534,13 +64555,18 @@
    "classes": [
     4900,
     5850,
-    7980
+    7980,
+    13190
+   ],
+   "by_mma": [
+    3500,
+    7999
    ],
    "moto": 3950,
    "cur": "JPY",
    "source": "mlit_toll",
    "cost": 4900,
-   "notes": "Estimado con la fórmula de NEXCO y unos 200 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Más de 8 t (como el Xeito), 1,65 veces el turismo."
+   "notes": "Estimado con la fórmula de NEXCO y unos 200 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Camiones de menos de 8 t, 1,2 veces el turismo; de 8 t o más (como el Xeito), 1,65; de 4 ejes o más, 2,75 (Drive Plaza)."
   },
   {
    "a": "AOJ",
@@ -64548,13 +64574,18 @@
    "classes": [
     6790,
     8120,
-    11100
+    11100,
+    18400
+   ],
+   "by_mma": [
+    3500,
+    7999
    ],
    "moto": 5470,
    "cur": "JPY",
    "source": "mlit_toll",
    "cost": 6790,
-   "notes": "Estimado con la fórmula de NEXCO y unos 300 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Más de 8 t (como el Xeito), 1,65 veces el turismo."
+   "notes": "Estimado con la fórmula de NEXCO y unos 300 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Camiones de menos de 8 t, 1,2 veces el turismo; de 8 t o más (como el Xeito), 1,65; de 4 ejes o más, 2,75 (Drive Plaza)."
   },
   {
    "a": "NII",
@@ -64562,13 +64593,18 @@
    "classes": [
     6230,
     7440,
-    10170
+    10170,
+    16830
+   ],
+   "by_mma": [
+    3500,
+    7999
    ],
    "moto": 5010,
    "cur": "JPY",
    "source": "mlit_toll",
    "cost": 6230,
-   "notes": "Estimado con la fórmula de NEXCO y unos 270 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Más de 8 t (como el Xeito), 1,65 veces el turismo."
+   "notes": "Estimado con la fórmula de NEXCO y unos 270 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Camiones de menos de 8 t, 1,2 veces el turismo; de 8 t o más (como el Xeito), 1,65; de 4 ejes o más, 2,75 (Drive Plaza)."
   },
   {
    "a": "KNZ",
@@ -64576,13 +64612,18 @@
    "classes": [
     5470,
     6530,
-    8920
+    8920,
+    14750
+   ],
+   "by_mma": [
+    3500,
+    7999
    ],
    "moto": 4410,
    "cur": "JPY",
    "source": "mlit_toll",
    "cost": 5470,
-   "notes": "Estimado con la fórmula de NEXCO y unos 230 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Más de 8 t (como el Xeito), 1,65 veces el turismo."
+   "notes": "Estimado con la fórmula de NEXCO y unos 230 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Camiones de menos de 8 t, 1,2 veces el turismo; de 8 t o más (como el Xeito), 1,65; de 4 ejes o más, 2,75 (Drive Plaza)."
   },
   {
    "a": "KYO",
@@ -64590,13 +64631,18 @@
    "classes": [
     1520,
     1790,
-    2400
+    2400,
+    3890
+   ],
+   "by_mma": [
+    3500,
+    7999
    ],
    "moto": 1250,
    "cur": "JPY",
    "source": "mlit_toll",
    "cost": 1520,
-   "notes": "Estimado con la fórmula de NEXCO y unos 50 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Más de 8 t (como el Xeito), 1,65 veces el turismo."
+   "notes": "Estimado con la fórmula de NEXCO y unos 50 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Camiones de menos de 8 t, 1,2 veces el turismo; de 8 t o más (como el Xeito), 1,65; de 4 ejes o más, 2,75 (Drive Plaza)."
   },
   {
    "a": "OSA",
@@ -64604,13 +64650,18 @@
    "classes": [
     7360,
     8800,
-    12040
+    12040,
+    19960
+   ],
+   "by_mma": [
+    3500,
+    7999
    ],
    "moto": 5920,
    "cur": "JPY",
    "source": "mlit_toll",
    "cost": 7360,
-   "notes": "Estimado con la fórmula de NEXCO y unos 330 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Más de 8 t (como el Xeito), 1,65 veces el turismo."
+   "notes": "Estimado con la fórmula de NEXCO y unos 330 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Camiones de menos de 8 t, 1,2 veces el turismo; de 8 t o más (como el Xeito), 1,65; de 4 ejes o más, 2,75 (Drive Plaza)."
   },
   {
    "a": "HIJ",
@@ -64618,13 +64669,18 @@
    "classes": [
     6420,
     7670,
-    10480
+    10480,
+    17350
+   ],
+   "by_mma": [
+    3500,
+    7999
    ],
    "moto": 5170,
    "cur": "JPY",
    "source": "mlit_toll",
    "cost": 6420,
-   "notes": "Estimado con la fórmula de NEXCO y unos 280 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Más de 8 t (como el Xeito), 1,65 veces el turismo."
+   "notes": "Estimado con la fórmula de NEXCO y unos 280 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Camiones de menos de 8 t, 1,2 veces el turismo; de 8 t o más (como el Xeito), 1,65; de 4 ejes o más, 2,75 (Drive Plaza)."
   },
   {
    "a": "HKT",
@@ -64632,13 +64688,18 @@
    "classes": [
     12670,
     15170,
-    20790
+    20790,
+    34540
+   ],
+   "by_mma": [
+    3500,
+    7999
    ],
    "moto": 10170,
    "cur": "JPY",
    "source": "mlit_toll",
    "cost": 12670,
-   "notes": "Estimado con la fórmula de NEXCO y unos 610 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Más de 8 t (como el Xeito), 1,65 veces el turismo."
+   "notes": "Estimado con la fórmula de NEXCO y unos 610 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Camiones de menos de 8 t, 1,2 veces el turismo; de 8 t o más (como el Xeito), 1,65; de 4 ejes o más, 2,75 (Drive Plaza)."
   },
   {
    "a": "OSA",
@@ -64646,13 +64707,18 @@
    "classes": [
     8690,
     10390,
-    14230
+    14230,
+    23610
+   ],
+   "by_mma": [
+    3500,
+    7999
    ],
    "moto": 6980,
    "cur": "JPY",
    "source": "mlit_toll",
    "cost": 8690,
-   "notes": "Estimado con la fórmula de NEXCO y unos 400 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Más de 8 t (como el Xeito), 1,65 veces el turismo."
+   "notes": "Estimado con la fórmula de NEXCO y unos 400 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Camiones de menos de 8 t, 1,2 veces el turismo; de 8 t o más (como el Xeito), 1,65; de 4 ejes o más, 2,75 (Drive Plaza)."
   },
   {
    "a": "FJK",
@@ -64660,13 +64726,18 @@
    "classes": [
     2870,
     3410,
-    4630
+    4630,
+    7610
+   ],
+   "by_mma": [
+    3500,
+    7999
    ],
    "moto": 2330,
    "cur": "JPY",
    "source": "mlit_toll",
    "cost": 2870,
-   "notes": "Estimado con la fórmula de NEXCO y unos 100 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Más de 8 t (como el Xeito), 1,65 veces el turismo."
+   "notes": "Estimado con la fórmula de NEXCO y unos 100 km de autopista de peaje; el precio exacto, en el buscador de rutas de NEXCO (drivetraffic.jp). Camiones de menos de 8 t, 1,2 veces el turismo; de 8 t o más (como el Xeito), 1,65; de 4 ejes o más, 2,75 (Drive Plaza)."
   },
   {
    "a": "PUS",
@@ -64674,13 +64745,15 @@
    "classes": [
     4400,
     4500,
-    4700
+    4700,
+    5900,
+    6900
    ],
    "moto": 0,
    "cur": "KRW",
    "source": "kr_toll",
    "cost": 4400,
-   "notes": "Estimado con la fórmula de Korea Expressway (900 wones + km × tarifa de la clase) y unos 80 km. Las motos no pueden ir por autopista: van por carreteras nacionales, gratis."
+   "notes": "Estimado con la fórmula de Korea Expressway (900 wones + km × tarifa de la clase: 44,3, 45,2, 47,0; 4 ejes 62,9; 5 o más 74,4) y unos 80 km. Las motos no pueden ir por autopista: van por carreteras nacionales, gratis."
   },
   {
    "a": "GJU",
@@ -64688,13 +64761,15 @@
    "classes": [
     16000,
     16300,
-    16900
+    16900,
+    22300,
+    26200
    ],
    "moto": 0,
    "cur": "KRW",
    "source": "kr_toll",
    "cost": 16000,
-   "notes": "Estimado con la fórmula de Korea Expressway (900 wones + km × tarifa de la clase) y unos 340 km. Las motos no pueden ir por autopista: van por carreteras nacionales, gratis."
+   "notes": "Estimado con la fórmula de Korea Expressway (900 wones + km × tarifa de la clase: 44,3, 45,2, 47,0; 4 ejes 62,9; 5 o más 74,4) y unos 340 km. Las motos no pueden ir por autopista: van por carreteras nacionales, gratis."
   },
   {
    "a": "SEL",
@@ -64702,13 +64777,15 @@
    "classes": [
     10600,
     10800,
-    11200
+    11200,
+    14700,
+    17300
    ],
    "moto": 0,
    "cur": "KRW",
    "source": "kr_toll",
    "cost": 10600,
-   "notes": "Estimado con la fórmula de Korea Expressway (900 wones + km × tarifa de la clase) y unos 220 km. Las motos no pueden ir por autopista: van por carreteras nacionales, gratis."
+   "notes": "Estimado con la fórmula de Korea Expressway (900 wones + km × tarifa de la clase: 44,3, 45,2, 47,0; 4 ejes 62,9; 5 o más 74,4) y unos 220 km. Las motos no pueden ir por autopista: van por carreteras nacionales, gratis."
   },
   {
    "a": "JNJ",
@@ -64716,13 +64793,15 @@
    "classes": [
     12400,
     12700,
-    13100
+    13100,
+    17300,
+    20200
    ],
    "moto": 0,
    "cur": "KRW",
    "source": "kr_toll",
    "cost": 12400,
-   "notes": "Estimado con la fórmula de Korea Expressway (900 wones + km × tarifa de la clase) y unos 260 km. Las motos no pueden ir por autopista: van por carreteras nacionales, gratis."
+   "notes": "Estimado con la fórmula de Korea Expressway (900 wones + km × tarifa de la clase: 44,3, 45,2, 47,0; 4 ejes 62,9; 5 o más 74,4) y unos 260 km. Las motos no pueden ir por autopista: van por carreteras nacionales, gratis."
   }
  ],
  "routes": [

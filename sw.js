@@ -139,7 +139,7 @@ const H = {
   "js/views/gastos.js": "0dd9013806b6",
   "js/views/paises.js": "3b3698a35964",
   "js/views/vehiculo.js": "7e78588b291d",
-  "js/vehicles.js": "89c417df95fa",
+  "js/vehicles.js": "e73873572847",
   "js/rules.js": "6c6f06af9c93",
   "js/stages.js": "6cc0b7bf7871",
   "js/fitdays.js": "53316ddc033e",

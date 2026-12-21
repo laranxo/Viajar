@@ -1018,6 +1018,14 @@ test('Japón y Corea del Sur: ficha con fuente, peajes por km según la clase, m
   assert.ok(jp.classes[0] < jp.classes[1] && jp.classes[1] < jp.classes[2] && jp.moto < jp.classes[0]);
   assert.equal(tollPrice(kr, {type: 'moto'}), 0);
   assert.equal(tollPrice(kr, {type: 'coche'}), kr.classes[0]);
+  // Japón por la MMA (NEXCO): autocaravana de 3,5 t como turismo, camión de 6 t ×1,2, el Xeito (10 t) ×1,65, 4 ejes ×2,75
+  assert.deepEqual([{type: 'autocaravana', mma: 3500, axles: 2}, {type: 'camion', mma: 6000, axles: 2}, {type: 'camion', mma: 10000, axles: 2}, {type: 'camion', mma: 20000, axles: 4}]
+    .map(V => tollPrice(jp, V)), jp.classes);
+  // Corea por ejes: 3 ejes clase 3, 4 ejes clase 4, 5 o más clase 5
+  assert.deepEqual([3, 4, 6].map(axles => tollPrice(kr, {type: 'camion', mma: 20000, axles})), kr.classes.slice(2));
+  // las autopistas de tres clases (Marruecos, Polonia) no cambian con 4 ejes
+  const a2 = DB.tolls.find(x => x.a === 'BLN' && x.b === 'WAW');
+  assert.equal(tollPrice(a2, {type: 'camion', mma: 20000, axles: 4}), a2.cost);
   assert.equal(DB.ferries.find(x => x.id === 'F_AOJ_HKD').ref_len, 6);
   assert.equal(DB.ferries.find(x => x.id === 'F_HKT_PUS').price_camper_from_eur, null, 'Fukuoka–Busan: sin tarifa publicada para coches');
   const r = DB.routes.find(x => x.id === 'R_JAPON_COREA');
