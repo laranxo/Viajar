@@ -12,6 +12,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🧭 Navegar con tus viñetas: la siguiente cambia al PASARLA, no al acercarte, así que dos cruces seguidos no se saltan; un salto del GPS (túnel, ida y vuelta) no la mueve. Aviso una vez al acercarte, con su peligro. (PR 222)
 - ◀ ▶ y el mando (↑ ↓) mueven las viñetas a mano; en Ajustes › Modo conducción eliges avanzar con el GPS y a mano, solo con el GPS o solo a mano. (PR 222)
 
+## 2.291.0 · 2026-12-21
+- 🇵🇱 Siete países nuevos: Polonia, Chequia, Eslovaquia, Hungría, Lituania, Letonia y Estonia, con gasóleo, cambio, visado, viñetas (también para moto y autocaravana de más de 3,5 t), autopistas privadas polacas, seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 221)
+- 🗺️ Dos rutas base nuevas: Europa del Este (Polonia, Chequia, Eslovaquia y Hungría) y el Báltico hasta Tallin, con el ferri Tallin–Helsinki. (PR 221)
+
 ## 2.290.0 · 2026-12-21
 - 🗺 Cruces de OpenStreetMap en el roadbook: en ⚙️ Generar viñetas, «Descargar cruces de OpenStreetMap» trae, con conexión y una vez, los caminos junto a la pista. El generador sabe entonces dónde hay un cruce y si sigues recto, giras o tomas una bifurcación, y avisa de rotondas, vados, puentes, túneles, barreras y cambios de firme. Se guarda con la pista y funciona sin conexión. (PR 220)
 - 🔎 Lo que sale del mapa lleva «OSM» y la fecha de descarga; un giro sin cruce cerca queda como Dudoso, porque es una curva. (PR 220)

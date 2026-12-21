@@ -1120,6 +1120,150 @@
      "consulted": "2026-12-21"
     }
    ]
+  },
+  "R_ESTE": {
+   "summary": {
+    "es": "Europa del Este en algo más de tres semanas desde Bilbao: Múnich, Český Krumlov, Praga, Breslavia, Cracovia, Zakopane y los Altos Tatras, Budapest, el lago Balaton, Bratislava y Viena. Viñetas en Chequia, Eslovaquia, Hungría y Austria y peaje en la autopista de Cracovia, ya en el presupuesto. Mejor de mayo a septiembre.",
+    "en": "Eastern Europe in just over three weeks from Bilbao: Munich, Český Krumlov, Prague, Wrocław, Kraków, Zakopane and the High Tatras, Budapest, Lake Balaton, Bratislava and Vienna. Vignettes in Czechia, Slovakia, Hungary and Austria and a toll on the Kraków motorway, already in the budget. Best from May to September.",
+    "fr": "L’Europe de l’Est en un peu plus de trois semaines depuis Bilbao : Munich, Český Krumlov, Prague, Wrocław, Cracovie, Zakopane et les Hautes Tatras, Budapest, le lac Balaton, Bratislava et Vienne. Vignettes en Tchéquie, Slovaquie, Hongrie et Autriche et péage sur l’autoroute de Cracovie, déjà dans le budget. Idéal de mai à septembre.",
+    "de": "Osteuropa in gut drei Wochen ab Bilbao: München, Český Krumlov, Prag, Breslau, Krakau, Zakopane und die Hohe Tatra, Budapest, der Balaton, Bratislava und Wien. Vignetten in Tschechien, der Slowakei, Ungarn und Österreich und Maut auf der Autobahn nach Krakau, schon im Budget. Am besten von Mai bis September.",
+    "it": "L’Europa dell’Est in poco più di tre settimane da Bilbao: Monaco di Baviera, Český Krumlov, Praga, Breslavia, Cracovia, Zakopane e gli Alti Tatra, Budapest, il lago Balaton, Bratislava e Vienna. Vignette in Cechia, Slovacchia, Ungheria e Austria e pedaggio sull’autostrada di Cracovia, già nel budget. Meglio da maggio a settembre."
+   },
+   "see": [
+    {
+     "place": "PRA",
+     "what": {
+      "es": "Praga: el Puente de Carlos, el Castillo y la Ciudad Vieja",
+      "en": "Prague: Charles Bridge, the Castle and the Old Town",
+      "fr": "Prague : le pont Charles, le Château et la Vieille Ville",
+      "de": "Prag: Karlsbrücke, Burg und Altstadt",
+      "it": "Praga: il Ponte Carlo, il Castello e la Città Vecchia"
+     }
+    },
+    {
+     "place": "CKY",
+     "what": {
+      "es": "Český Krumlov: el pueblo medieval en un meandro del Moldava",
+      "en": "Český Krumlov: the medieval town on a bend of the Vltava",
+      "fr": "Český Krumlov : la ville médiévale dans un méandre de la Vltava",
+      "de": "Český Krumlov: die mittelalterliche Stadt in einer Moldauschleife",
+      "it": "Český Krumlov: il borgo medievale in un’ansa della Moldava"
+     }
+    },
+    {
+     "place": "KRK",
+     "what": {
+      "es": "Cracovia: la plaza del Mercado y Wawel; Auschwitz y la mina de sal de Wieliczka cerca",
+      "en": "Kraków: the Market Square and Wawel; Auschwitz and the Wieliczka salt mine nearby",
+      "fr": "Cracovie : la place du Marché et le Wawel ; Auschwitz et la mine de sel de Wieliczka tout près",
+      "de": "Krakau: Marktplatz und Wawel; Auschwitz und das Salzbergwerk Wieliczka in der Nähe",
+      "it": "Cracovia: la piazza del Mercato e il Wawel; Auschwitz e la miniera di sale di Wieliczka vicino"
+     }
+    },
+    {
+     "place": "POP",
+     "what": {
+      "es": "los Altos Tatras: lagos de montaña y rutas a pie",
+      "en": "the High Tatras: mountain lakes and hiking trails",
+      "fr": "les Hautes Tatras : lacs de montagne et randonnées",
+      "de": "die Hohe Tatra: Bergseen und Wanderwege",
+      "it": "gli Alti Tatra: laghi di montagna e sentieri"
+     }
+    },
+    {
+     "place": "BPS",
+     "what": {
+      "es": "Budapest: el Danubio, el Parlamento y los baños termales",
+      "en": "Budapest: the Danube, the Parliament and the thermal baths",
+      "fr": "Budapest : le Danube, le Parlement et les bains thermaux",
+      "de": "Budapest: die Donau, das Parlament und die Thermalbäder",
+      "it": "Budapest: il Danubio, il Parlamento e le terme"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Central Europe",
+     "url": "https://en.wikivoyage.org/wiki/Central_Europe",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    },
+    {
+     "source_name": "Wikivoyage – High Tatras",
+     "url": "https://en.wikivoyage.org/wiki/High_Tatras",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    }
+   ]
+  },
+  "R_BALTICO": {
+   "summary": {
+    "es": "El Báltico en unas cinco semanas desde Bilbao: Berlín, Varsovia, Vilna, Kaunas, la península de Curlandia desde Klaipėda, Riga, Pärnu y Tallin; ferri a Helsinki, ferri nocturno de Turku a Estocolmo y vuelta por Malmö, Copenhague y el ferri a Puttgarden. Peaje en la autopista A2 de Polonia. No te acerques a las fronteras con Rusia y Bielorrusia. Mejor de junio a agosto.",
+    "en": "The Baltic in about five weeks from Bilbao: Berlin, Warsaw, Vilnius, Kaunas, the Curonian Spit from Klaipėda, Riga, Pärnu and Tallinn; ferry to Helsinki, overnight ferry from Turku to Stockholm and back via Malmö, Copenhagen and the ferry to Puttgarden. Toll on Poland’s A2 motorway. Keep away from the borders with Russia and Belarus. Best from June to August.",
+    "fr": "La Baltique en cinq semaines environ depuis Bilbao : Berlin, Varsovie, Vilnius, Kaunas, l’isthme de Courlande depuis Klaipėda, Riga, Pärnu et Tallinn ; ferry vers Helsinki, ferry de nuit de Turku à Stockholm et retour par Malmö, Copenhague et le ferry vers Puttgarden. Péage sur l’autoroute A2 en Pologne. Ne vous approchez pas des frontières avec la Russie et la Biélorussie. Idéal de juin à août.",
+    "de": "Das Baltikum in etwa fünf Wochen ab Bilbao: Berlin, Warschau, Vilnius, Kaunas, die Kurische Nehrung ab Klaipėda, Riga, Pärnu und Tallinn; Fähre nach Helsinki, Nachtfähre von Turku nach Stockholm und zurück über Malmö, Kopenhagen und die Fähre nach Puttgarden. Maut auf der polnischen A2. Halte dich von den Grenzen zu Russland und Belarus fern. Am besten von Juni bis August.",
+    "it": "Il Baltico in circa cinque settimane da Bilbao: Berlino, Varsavia, Vilnius, Kaunas, l’istmo dei Curi da Klaipėda, Riga, Pärnu e Tallinn; traghetto per Helsinki, traghetto notturno da Turku a Stoccolma e ritorno da Malmö, Copenaghen e il traghetto per Puttgarden. Pedaggio sull’autostrada A2 in Polonia. Stai lontano dai confini con Russia e Bielorussia. Meglio da giugno ad agosto."
+   },
+   "see": [
+    {
+     "place": "VNO",
+     "what": {
+      "es": "Vilna: el casco viejo barroco y Užupis",
+      "en": "Vilnius: the baroque Old Town and Užupis",
+      "fr": "Vilnius : la vieille ville baroque et Užupis",
+      "de": "Vilnius: die barocke Altstadt und Užupis",
+      "it": "Vilnius: il centro storico barocco e Užupis"
+     }
+    },
+    {
+     "place": "KLJ",
+     "what": {
+      "es": "la península de Curlandia: dunas y pinares entre el mar y la laguna (entrada de pago)",
+      "en": "the Curonian Spit: dunes and pine forests between the sea and the lagoon (paid entry)",
+      "fr": "l’isthme de Courlande : dunes et pinèdes entre la mer et la lagune (entrée payante)",
+      "de": "die Kurische Nehrung: Dünen und Kiefernwälder zwischen Meer und Haff (Eintritt)",
+      "it": "l’istmo dei Curi: dune e pinete tra il mare e la laguna (ingresso a pagamento)"
+     }
+    },
+    {
+     "place": "RIX",
+     "what": {
+      "es": "Riga: el casco viejo y el art nouveau",
+      "en": "Riga: the Old Town and its art nouveau",
+      "fr": "Riga : la vieille ville et l’Art nouveau",
+      "de": "Riga: Altstadt und Jugendstil",
+      "it": "Riga: il centro storico e l’art nouveau"
+     }
+    },
+    {
+     "place": "TLL",
+     "what": {
+      "es": "Tallin: la ciudad medieval amurallada",
+      "en": "Tallinn: the walled medieval town",
+      "fr": "Tallinn : la ville médiévale fortifiée",
+      "de": "Tallinn: die mittelalterliche Stadt mit Stadtmauer",
+      "it": "Tallinn: la città medievale murata"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Baltic states",
+     "url": "https://en.wikivoyage.org/wiki/Baltic_states",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    },
+    {
+     "source_name": "Wikivoyage – Curonian Spit",
+     "url": "https://en.wikivoyage.org/wiki/Curonian_Spit",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    }
+   ]
   }
  }
 }

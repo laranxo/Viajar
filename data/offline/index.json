@@ -490,6 +490,104 @@
   "towns": 5
  },
  {
+  "zone": "PL",
+  "name": "Polonia",
+  "bbox": [
+   14.13,
+   49.02,
+   24.11,
+   54.84
+  ],
+  "file": "data/offline/PL.json",
+  "bytes": 49435,
+  "roads": 436,
+  "towns": 24
+ },
+ {
+  "zone": "CZ",
+  "name": "Chequia",
+  "bbox": [
+   12.09,
+   48.58,
+   18.83,
+   51.04
+  ],
+  "file": "data/offline/CZ.json",
+  "bytes": 10414,
+  "roads": 95,
+  "towns": 12
+ },
+ {
+  "zone": "SK",
+  "name": "Eslovaquia",
+  "bbox": [
+   16.86,
+   47.76,
+   22.54,
+   49.6
+  ],
+  "file": "data/offline/SK.json",
+  "bytes": 5838,
+  "roads": 48,
+  "towns": 7
+ },
+ {
+  "zone": "HU",
+  "name": "Hungría",
+  "bbox": [
+   16.09,
+   45.75,
+   22.88,
+   48.55
+  ],
+  "file": "data/offline/HU.json",
+  "bytes": 13892,
+  "roads": 89,
+  "towns": 20
+ },
+ {
+  "zone": "LT",
+  "name": "Lituania",
+  "bbox": [
+   20.9,
+   53.89,
+   26.78,
+   56.41
+  ],
+  "file": "data/offline/LT.json",
+  "bytes": 7430,
+  "roads": 57,
+  "towns": 5
+ },
+ {
+  "zone": "LV",
+  "name": "Letonia",
+  "bbox": [
+   21.01,
+   55.67,
+   28.2,
+   58.06
+  ],
+  "file": "data/offline/LV.json",
+  "bytes": 8896,
+  "roads": 60,
+  "towns": 5
+ },
+ {
+  "zone": "EE",
+  "name": "Estonia",
+  "bbox": [
+   21.85,
+   57.53,
+   28.15,
+   59.64
+  ],
+  "file": "data/offline/EE.json",
+  "bytes": 8037,
+  "roads": 46,
+  "towns": 6
+ },
+ {
   "zone": "CA",
   "name": "Canadá",
   "bbox": [

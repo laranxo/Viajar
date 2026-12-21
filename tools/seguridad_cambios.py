@@ -60,7 +60,9 @@ COUNTRIES = {
     'DE': ('Alemania', 'germany', ['deu']), 'BE': ('Belgica', 'belgium', ['bel']), 'NL': ('Paises-Bajos', 'netherlands', ['nld']),
     'LU': ('Luxemburgo', 'luxembourg', ['lux']), 'DK': ('Dinamarca', 'denmark', ['dnk']), 'IE': ('Irlanda', 'ireland', ['irl']),
     'SE': ('Suecia', 'sweden', ['swe']), 'FI': ('Finlandia', 'finland', ['fin']), 'NO': ('Noruega', 'norway', ['nor']),
-    'IS': ('Islandia', 'iceland', ['isl']),
+    'IS': ('Islandia', 'iceland', ['isl']), 'PL': ('Polonia', 'poland', ['pol']), 'CZ': ('Republica-checa', 'czech-republic', ['cze']),
+    'SK': ('Eslovaquia', 'slovakia', ['svk']), 'HU': ('Hungria', 'hungary', ['hun']), 'LT': ('Lituania', 'lithuania', ['ltu']),
+    'LV': ('Letonia', 'latvia', ['lva']), 'EE': ('Estonia', 'estonia', ['est']),
 }
 
 
@@ -165,13 +167,15 @@ def rss_items(raw):
 US_TAG = {'ES': 'SP', 'FR': 'FR', 'PT': 'PO', 'AD': 'AN', 'IT': 'IT', 'MA': 'MO', 'MR': 'MR', 'DZ': 'AG', 'TN': 'TS', 'LY': 'LY', 'EG': 'EG',
           'SI': 'SI', 'HR': 'HR', 'BA': 'BK', 'RS': 'RI', 'ME': 'MJ', 'XK': 'KV', 'AL': 'AL', 'MK': 'MK', 'BG': 'BU', 'GR': 'GR', 'TR': 'TU',
           'CA': 'CA', 'MX': 'MX', 'GB': 'UK', 'CH': 'SZ', 'AT': 'AU',
-          'DE': 'GM', 'BE': 'BE', 'NL': 'NL', 'LU': 'LU', 'DK': 'DA', 'IE': 'EI', 'SE': 'SW', 'FI': 'FI', 'NO': 'NO', 'IS': 'IC'}
+          'DE': 'GM', 'BE': 'BE', 'NL': 'NL', 'LU': 'LU', 'DK': 'DA', 'IE': 'EI', 'SE': 'SW', 'FI': 'FI', 'NO': 'NO', 'IS': 'IC',
+          'PL': 'PL', 'CZ': 'EZ', 'SK': 'LO', 'HU': 'HU', 'LT': 'LH', 'LV': 'LG', 'EE': 'EN'}
 US_NAME = {'ES': 'Spain', 'FR': 'France', 'PT': 'Portugal', 'AD': 'Andorra', 'IT': 'Italy', 'MA': 'Morocco', 'MR': 'Mauritania', 'DZ': 'Algeria',
            'TN': 'Tunisia', 'LY': 'Libya', 'EG': 'Egypt', 'SI': 'Slovenia', 'HR': 'Croatia', 'BA': 'Bosnia and Herzegovina', 'RS': 'Serbia',
            'ME': 'Montenegro', 'XK': 'Kosovo', 'AL': 'Albania', 'MK': 'North Macedonia', 'BG': 'Bulgaria', 'GR': 'Greece', 'TR': 'Turkey',
            'CA': 'Canada', 'MX': 'Mexico', 'GB': 'United Kingdom', 'CH': 'Switzerland', 'AT': 'Austria',
            'DE': 'Germany', 'BE': 'Belgium', 'NL': 'Netherlands', 'LU': 'Luxembourg', 'DK': 'Denmark', 'IE': 'Ireland',
-           'SE': 'Sweden', 'FI': 'Finland', 'NO': 'Norway', 'IS': 'Iceland'}
+           'SE': 'Sweden', 'FI': 'Finland', 'NO': 'Norway', 'IS': 'Iceland',
+           'PL': 'Poland', 'CZ': 'Czechia', 'SK': 'Slovakia', 'HU': 'Hungary', 'LT': 'Lithuania', 'LV': 'Latvia', 'EE': 'Estonia'}
 
 
 def us_levels(raw):

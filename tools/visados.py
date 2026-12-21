@@ -12,7 +12,8 @@ NATS = ["PT", "FR", "IT", "DE", "GB", "US"]
 # El español está en los demás scripts; aquí, solo lo que le faltaba (su país, Francia y Portugal)
 ES_EXTRA = ["ES", "FR", "PT"]
 # Países de la UE y de Schengen de la base (Suiza, Noruega e Islandia van aparte: Schengen y libre circulación, pero no UE)
-SCHENGEN_UE = ["ES", "FR", "PT", "IT", "SI", "HR", "BG", "GR", "AT", "DE", "BE", "NL", "LU", "DK", "SE", "FI"]
+SCHENGEN_UE = ["ES", "FR", "PT", "IT", "SI", "HR", "BG", "GR", "AT", "DE", "BE", "NL", "LU", "DK", "SE", "FI",
+               "PL", "CZ", "SK", "HU", "LT", "LV", "EE"]
 SCHENGEN_LIBRE = ("CH", "NO", "IS")
 BALCANES = ["BA", "RS", "ME", "XK", "AL", "MK"]
 NAME = {"PT": "Portuguese", "FR": "French", "IT": "Italian", "DE": "German", "GB": "British", "US": "United_States"}
