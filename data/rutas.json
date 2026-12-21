@@ -1562,6 +1562,56 @@
      "consulted": "2026-12-21"
     }
    ]
+  },
+  "R_MONGOLIA": {
+   "summary": {
+    "es": "Tres semanas por el centro y el norte de Mongolia desde Ulán Bator: Jarjorin (la antigua Karakórum, con el monasterio de Erdene Zuu), Tsetserleg, Mörön y el lago Jövsgöl, con vuelta por Bulgan. Pocas carreteras asfaltadas y muchas pistas: lleva gasóleo de sobra, porque en el campo falta a menudo. Sin Carta Verde: seguro válido en el país. Exención de visado de 30 días en 2026. Mejor de junio a septiembre: el invierno es durísimo.",
+    "en": "Three weeks through central and northern Mongolia from Ulaanbaatar: Kharkhorin (the old Karakorum, with Erdene Zuu monastery), Tsetserleg, Mörön and Lake Khövsgöl, returning via Bulgan. Few paved roads and many tracks: carry plenty of diesel, as it often runs out in the countryside. No Green Card: carry insurance valid in the country. 30-day visa exemption in 2026. Best from June to September: winter is extremely harsh.",
+    "fr": "Trois semaines dans le centre et le nord de la Mongolie depuis Oulan-Bator : Kharkhorin (l’ancienne Karakorum, avec le monastère d’Erdene Zuu), Tsetserleg, Mörön et le lac Khövsgöl, retour par Bulgan. Peu de routes goudronnées et beaucoup de pistes : emportez beaucoup de gazole, il manque souvent à la campagne. Pas de Carte verte : une assurance valable dans le pays. Exemption de visa de 30 jours en 2026. Mieux de juin à septembre : l’hiver est très rude.",
+    "de": "Drei Wochen durch die Mitte und den Norden der Mongolei ab Ulaanbaatar: Charchorin (das alte Karakorum mit dem Kloster Erdene Zuu), Tsetserleg, Mörön und der Khövsgöl-See, zurück über Bulgan. Wenige Asphaltstraßen und viele Pisten: Nimm reichlich Diesel mit, auf dem Land fehlt er oft. Keine Grüne Karte: eine im Land gültige Versicherung. 30 Tage visumfrei im Jahr 2026. Am besten von Juni bis September: Der Winter ist extrem hart.",
+    "it": "Tre settimane nel centro e nel nord della Mongolia da Ulan Bator: Kharkhorin (l’antica Karakorum, con il monastero di Erdene Zuu), Tsetserleg, Mörön e il lago Khövsgöl, con ritorno per Bulgan. Poche strade asfaltate e molte piste: porta gasolio in abbondanza, perché in campagna manca spesso. Niente Carta Verde: un’assicurazione valida nel paese. Esenzione dal visto di 30 giorni nel 2026. Meglio da giugno a settembre: l’inverno è durissimo."
+   },
+   "see": [
+    {
+     "place": "KKN",
+     "what": {
+      "es": "monasterio de Erdene Zuu",
+      "en": "Erdene Zuu monastery",
+      "fr": "monastère d’Erdene Zuu",
+      "de": "Kloster Erdene Zuu",
+      "it": "monastero di Erdene Zuu"
+     }
+    },
+    {
+     "place": "TSE",
+     "what": {
+      "es": "monasterio de Zayain Gegeen",
+      "en": "Zayain Gegeen monastery",
+      "fr": "monastère de Zayain Gegeen",
+      "de": "Kloster Zayain Gegeen",
+      "it": "monastero di Zayain Gegeen"
+     }
+    },
+    {
+     "place": "KHT",
+     "what": {
+      "es": "lago Jövsgöl y sus orillas",
+      "en": "Lake Khövsgöl and its shores",
+      "fr": "le lac Khövsgöl et ses rives",
+      "de": "der Khövsgöl-See und seine Ufer",
+      "it": "il lago Khövsgöl e le sue rive"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Mongolia",
+     "url": "https://en.wikivoyage.org/wiki/Mongolia",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    }
+   ]
   }
  }
 }
