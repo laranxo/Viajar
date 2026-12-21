@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.308.0 · 2026-12-21
+- 🏔️ Cinco países nuevos de la ruta de la seda: Kazajistán, Uzbekistán, Kirguistán, Tayikistán y Turkmenistán. Gasóleo, cambio, visado, aduana, seguro de cada país, tasas de entrada de Turkmenistán, seguridad, clima, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 230)
+- 🗺️ Ruta base nueva: Asia central en unas siete semanas desde Almaty, con el lago Issyk-Kul, Song-Kul, Taskent, Samarcanda, Bujará y Jiva. (PR 230)
+- 🚁 Los drones no entran en Uzbekistán; Turkmenistán solo con visado de tránsito de 5 días o con agencia. (PR 230)
+
 ## 2.307.0 · 2026-12-21
 - 🔎 Revisión del roadbook antes de salir: al editar, la app señala giros fuertes de la pista sin viñeta, flechas que dicen el lado contrario, viñetas casi encima de otra, tramos largos sin ninguna, propuestas sin revisar y viñetas sin texto. «Ver» va a la viñeta y «＋ Añadir» pone la que falta. (PR 236)
 

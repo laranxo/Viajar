@@ -19,6 +19,8 @@ export const DRONE_SRC = {
   ma: {name: 'GOV.UK, Morocco', url: 'https://www.gov.uk/foreign-travel-advice/morocco/safety-and-security', date: '2026-12-21'}, // i18n: no
   az: {name: 'MAEC, Azerbaiyán: recomendaciones de viaje', date: '2026-12-21', // i18n: no
     url: 'https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Azerbaiyan'}, // i18n: no
+  uz: {name: 'MAEC, Uzbekistán: recomendaciones de viaje', date: '2026-12-21', // i18n: no
+    url: 'https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Uzbekistan'}, // i18n: no
   dz: {name: 'GOV.UK, Algeria', url: 'https://www.gov.uk/foreign-travel-advice/algeria/safety-and-security', date: '2026-12-21'}, // i18n: no
   eg: {name: 'GOV.UK, Egypt', url: 'https://www.gov.uk/foreign-travel-advice/egypt/safety-and-security', date: '2026-12-21'}, // i18n: no
   tn: {name: 'Idaraty (Tunisie)', url: 'https://idaraty.tn/fr/procedures/permission-de-piloter-un-drone-en-tunisie', date: '2026-12-21'}, // i18n: no
@@ -28,7 +30,7 @@ export const DRONE_SRC = {
 /** Países de la UE, Noruega e Islandia (EEE): normas comunes de la EASA (Agencia de la Unión Europea para la Seguridad Aérea). */
 const EU = [...EU_MEMBERS, 'NO', 'IS'];
 /** Prohibidos sin un permiso previo de las autoridades, con requisa en la aduana: rojo (Egipto, con cárcel, va en OWN). */
-const BANNED = {MA: 'ma', DZ: 'dz', TN: 'tn', AZ: 'az'};
+const BANNED = {MA: 'ma', DZ: 'dz', TN: 'tn', AZ: 'az', UZ: 'uz'};
 /** Con norma propia: clave de texto drone.<k>, nivel, fuentes y si es dudosa. */
 const OWN = {
   EG: {k: 'banEg', lvl: 2, src: ['eg'], doubt: false}, // con cárcel: texto propio

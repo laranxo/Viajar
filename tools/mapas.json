@@ -1852,6 +1852,86 @@
       ],
       "maxzoom": 12,
       "maxMB": 45
+    },
+    "KZ-SE": {
+      "name": "Kazajistán sureste (Almaty, Shymkent, Turkestán)",
+      "country": "KZ",
+      "bbox": [
+        66.0,
+        40.5,
+        85.0,
+        46.5
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "KZ-N": {
+      "name": "Kazajistán norte (Astaná, Karagandá, Semey)",
+      "country": "KZ",
+      "bbox": [
+        60.0,
+        46.5,
+        87.4,
+        55.5
+      ],
+      "maxzoom": 11,
+      "maxMB": 80
+    },
+    "KZ-O": {
+      "name": "Kazajistán oeste (Aktau, Atyrau, Aktobe)",
+      "country": "KZ",
+      "bbox": [
+        46.4,
+        40.5,
+        66.0,
+        51.8
+      ],
+      "maxzoom": 11,
+      "maxMB": 60
+    },
+    "UZ": {
+      "name": "Uzbekistán",
+      "bbox": [
+        55.9,
+        37.1,
+        73.2,
+        45.6
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "KG": {
+      "name": "Kirguistán",
+      "bbox": [
+        69.2,
+        39.1,
+        80.3,
+        43.3
+      ],
+      "maxzoom": 12,
+      "maxMB": 70
+    },
+    "TJ": {
+      "name": "Tayikistán",
+      "bbox": [
+        67.3,
+        36.6,
+        75.2,
+        41.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 60
+    },
+    "TM": {
+      "name": "Turkmenistán",
+      "bbox": [
+        52.4,
+        35.1,
+        66.7,
+        42.8
+      ],
+      "maxzoom": 11,
+      "maxMB": 45
     }
   }
 }
