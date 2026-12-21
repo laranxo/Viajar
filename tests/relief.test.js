@@ -7,6 +7,7 @@ import {S} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {tileOf, terrarium, TERRAIN, sampleLine, profileStats, reliefEffect, vehicleMass, climbSpeed, legRelief, reliefWarnings, reliefAhead, needsRelief, BIKE_W, stepFor, MAX_POINTS, STEP_KM, BASE_M_KM} from '../js/relief.js';
 import {updateLegs, engineMode} from '../js/online.js';
+import {typePreset} from '../js/vehicles.js';
 import {elevations, ELEVATION_LIMIT, png} from '../js/elevnet.js';
 import {passTag} from '../js/components.js';
 
@@ -275,6 +276,33 @@ test('a pie la ruta se pide al servidor a pie de FOSSGIS y un trazado de coche s
   const again = fakeNet();
   assert.equal(await updateLegs(sc), 0);
   assert.equal(again.length, 0, 'ya está a pie: no se repite');
+});
+
+test('buscar curvas: sin autopistas, alternativas de OSRM y se queda con la más revirada', async () => {
+  fresh();
+  const sc = scenario([['RAK', 'OZZ']], {MA: 3});
+  sc.avoid = 'curvas';
+  Object.assign(S.vehicle, typePreset('moto'));
+  const straight = [[-8, 31.6], [-7.7, 31.5]];
+  const zigzag = Array.from({length: 60}, (_, i) => [-8 + i * 0.0003, 31.6 + (i % 2) * 0.0002]); // curvas cerradas seguidas
+  const calls = [];
+  globalThis.fetch = async url => {
+    calls.push(url);
+    if (url.includes('router.project-osrm.org')) return {ok: true, status: 200, json: async () => ({routes: [straight, zigzag].map((c, i) => ({distance: 30000 + i, duration: 1800, geometry: {coordinates: c}}))})};
+    return {ok: false, status: 503, json: async () => ({})};
+  };
+  await updateLegs(sc);
+  assert.match(calls[0], /overview=full/); assert.match(calls[0], /exclude=motorway/); assert.match(calls[0], /alternatives=3/);
+  const e = S.live.osrm['RAK>OZZ'];
+  assert.equal(e.km, 30); assert.equal(e.curvy.of, 2);
+  assert.ok(e.curvy.perKm > 300, `la revirada: ${e.curvy.perKm} m en curva por km`);
+  assert.equal(e.avoid, 'curvas');
+  // un camión no deja sus límites: solo evita autopistas, sin alternativas
+  Object.assign(S.vehicle, typePreset('camion'));
+  delete S.live.osrm['RAK>OZZ']; calls.length = 0;
+  await updateLegs(sc);
+  assert.match(calls[0], /exclude=motorway/); assert.doesNotMatch(calls[0], /alternatives/);
+  assert.equal(S.live.osrm['RAK>OZZ'].curvy, undefined);
 });
 
 test('se ve en Ruta (cifras, perfil y fuente), en el Panel y en En ruta', async () => {

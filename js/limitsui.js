@@ -8,7 +8,7 @@ import {S, scn} from './model.js';
 import {legKey} from './geo.js';
 import {routeKey} from './sites.js';
 import {routeLimits, LIMITS_FORMAT} from './limits.js';
-import {addPaths, PATHS_FORMAT} from './paths.js';
+import {addPaths, PATHS_FORMAT, SURFACE_SRC, SAC_SRC} from './paths.js';
 import {updateLimits, limitsProgress} from './osmnet.js';
 import {envelope} from './convoy.js';
 import {hasEngine, routeProfile} from './vehicles.js';
@@ -50,30 +50,33 @@ const pathLine = P => Object.keys(PATH_ICON).filter(k => P[k] >= 0.5).map(k => `
 function pathsView(R, legs) {
   const L = savedPaths(R.legs), have = L ? legs.filter(r => L.legs[legKey(r.l)]) : [], tot = addPaths(have.map(r => L.legs[legKey(r.l)]));
   return html`<h2>${t('paths.title')} ${hq('ruta.camino')}</h2>
-  <div class="btns"><button class="sm" data-act="limitsGet" ${limitsProgress.now ? 'disabled' : ''}>${btnText(L, 'paths')}</button></div>
-  ${L ? html`<p class="small muted">${t('lim.checked', {n: have.length, total: legs.length, date: fdate(L.date)})} · ${link(L.url, L.source)}</p>` : ''}
-  ${L?.noRoad?.length ? html`<div class="warn small">⚠️ ${t('lim.noRoad', {n: L.noRoad.length})}</div>` : ''}
+  ${checkHead(L, have.length, legs.length, 'paths', [SURFACE_SRC, SAC_SRC])}
   ${have.length ? html`<p><b>${t('paths.total')}</b> ${pathLine(tot)}</p>
   <ul class="dense small">${have.map(r => html`<li>${r.A.name} → ${r.B.name}: ${pathLine(L.legs[legKey(r.l)])}</li>`)}</ul>
   ${tot.guess >= 1 ? html`<p class="small muted">${t('paths.guess', {km: fmt(tot.guess)})}</p>` : ''}` : ''}`;
 }
 
-/** Bloque de Ruta: botón, estado y la lista de lo que no vale para el vehículo, tramo a tramo. */
+/** Botón «Comprobar», cuántos tramos van comprobados (con sus fuentes) y los tramos sin carretera: común a restricciones y caminos. */
+function checkHead(L, done, total, key, srcs = []) {
+  return html`<div class="btns"><button class="sm" data-act="limitsGet" ${limitsProgress.now ? 'disabled' : ''}>${btnText(L, key)}</button></div>
+  ${L ? html`<p class="small muted">${t('lim.checked', {n: done, total, date: fdate(L.date)})} · ${
+    [{url: L.url, name: L.source}, ...srcs].map((x, i) => html`${i ? ' · ' : ''}${link(x.url, x.name)}`)}</p>` : ''}
+  ${L?.noRoad?.length ? html`<div class="warn small">⚠️ ${t('lim.noRoad', {n: L.noRoad.length})}</div>` : ''}`;
+}
+
+/** Bloque de Ruta: botón, estado y la lista de lo que no vale para el vehículo, tramo a tramo (sin motor, el tipo de camino). */
 export function limitsView(R) {
   const legs = R.legs.filter(r => r.l.terrain !== 'ferry');
   if (!legs.length) return '';
+  if (!hasEngine(S.vehicle)) return pathsView(R, legs);
   const L = savedLimits(R.legs), V = envelope(S.vehicle), list = L ? limitsOf(R.legs) : [];
   const done = L ? legs.filter(r => L.legs[legKey(r.l)]).length : 0;
-  if (!hasEngine(V)) return pathsView(R, legs);
   return html`<h2>${t('lim.title')} ${hq('ruta.restricciones')}</h2>
-  ${html`
   <p class="small muted">${t('lim.yours', {h: fmtDec(+V.height || 0), w: fmtDec(+V.width || 0), l: fmtDec(+V.length || 0), tn: fmtDec(((+V.mma || +V.weight) || 0) / 1000)})}</p>
-  <div class="btns"><button class="sm" data-act="limitsGet" ${limitsProgress.now ? 'disabled' : ''}>${btnText(L)}</button></div>
-  ${L ? html`<p class="small muted">${t('lim.checked', {n: done, total: legs.length, date: fdate(L.date)})} · ${link(L.url, L.source)}</p>` : ''}
-  ${L?.noRoad?.length ? html`<div class="warn small">⚠️ ${t('lim.noRoad', {n: L.noRoad.length})}</div>` : ''}
+  ${checkHead(L, done, legs.length)}
   ${L && done === legs.length && !list.length ? html`<div class="warn info small">🟢 ${t('lim.none')}</div>` : ''}
   ${list.length ? html`<ul class="dense small">${list.map(x => html`<li class="${x.issues.some(i => i.lvl > 1) ? 'bad' : ''}">${x.issues.map(issueText).join(' · ')} — ${x.name ? html`<b>${x.name}</b>, ` : ''}${t('lim.where', {from: R.legs[x.i].A.name, to: R.legs[x.i].B.name, km: fmt(x.km)})} · ${link(osm(x.id), 'OSM')}</li>`)}</ul>
-  <p class="small muted">${t('lim.note')}</p>` : ''}`}`;
+  <p class="small muted">${t('lim.note')}</p>` : ''}`;
 }
 
 /** Línea de En ruta: lo que no vale para el vehículo en los próximos km (ahead: km desde donde estás al inicio de cada tramo). */

@@ -3,7 +3,7 @@
 // Sin DOM: se prueba con node --test.
 import {t} from './i18n.js';
 import {uid} from './util.js';
-import {hasEngine, isFoot, isAwd, isTruck, AWD_TERRAINS, HGV_KG} from './vehicles.js';
+import {hasEngine, isFoot, vtype, isAwd, isTruck, AWD_TERRAINS, HGV_KG} from './vehicles.js';
 
 /** Grupos en el orden en que salen; su nombre, en locales/ (pack.g.*). */
 export const PACK_GROUPS = ['papeles', 'vehiculo', 'recambios', 'agua', 'dormir', 'ropa', 'salud', 'electro'];
@@ -15,7 +15,7 @@ export const PACK_GROUPS = ['papeles', 'vehiculo', 'recambios', 'agua', 'dormir'
 export function packContext(V, R, isEurope, equipment = {}) {
   const terrains = new Set((R?.legs || []).map(r => r.l.terrain));
   return {required: requiredGear(V, R?.crossed || R?.visited || [], equipment), engine: hasEngine(V), moto: V.type === 'moto', car: hasEngine(V) && V.type !== 'moto',
-    foot: isFoot(V), bike: !hasEngine(V) && !isFoot(V),
+    foot: isFoot(V), bike: vtype(V).kind === 'bike',
     offroad: isAwd(V) || AWD_TERRAINS.some(x => terrains.has(x)), sand: terrains.has('arena'),
     away: (R?.visited || []).some(c => !isEurope(c)), camp: (+V.nights?.camping || 0) + (+V.nights?.libre || 0) > 0};
 }
@@ -23,7 +23,8 @@ export function packContext(V, R, isEurope, equipment = {}) {
 const MOTO_GEAR = ['vest'];
 /**
  * Equipo obligatorio en los países de la ruta (db.json equipment, D-16): {clave de pack.i.*: [países]}. Solo con motor;
- * lo de más de 3,5 t (heavy), si el vehículo es un camión o su MMA pasa de 3,5 t (siempre la del vehículo del usuario).
+ * lo de más de 3,5 t (heavy), si el vehículo es un camión o su MMA pasa de 3,5 t (siempre la del vehículo del usuario);
+ * a una moto, el chaleco y lo propio de las motos (moto: en Francia, guantes homologados).
  */
 export function requiredGear(V, countries, equipment) {
   const out = {};
@@ -31,8 +32,9 @@ export function requiredGear(V, countries, equipment) {
   const heavy = isTruck(V) || +V.mma > HGV_KG, moto = V.type === 'moto';
   for (const c of countries) {
     const e = equipment?.[c]; if (!e) continue;
-    // la fuente da el equipo de los coches (y lo de >3,5 t): a una moto solo se le aplica el chaleco
-    for (const k of [...e.items || [], ...heavy ? e.heavy || [] : []]) if (!moto || MOTO_GEAR.includes(k)) (out[k] ||= []).includes(c) || out[k].push(c);
+    // la fuente da el equipo de los coches (y lo de >3,5 t): a una moto solo se le aplica el chaleco y lo suyo (moto)
+    const own = moto ? e.moto || [] : [];
+    for (const k of [...e.items || [], ...heavy ? e.heavy || [] : [], ...own]) if (!moto || MOTO_GEAR.includes(k) || own.includes(k)) (out[k] ||= []).includes(c) || out[k].push(c);
   }
   return out;
 }

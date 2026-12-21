@@ -12,6 +12,7 @@ import {logNet} from './netlog.js';
 import {pendingSegments, trackPoints} from './track.js';
 import {mapsUrl, reliefUrl} from './basemap.js';
 import {routeProfile} from './vehicles.js';
+import {curviest} from './curves.js';
 import {sampleLine, needsRelief, stepFor, TERRAIN, tileOf} from './relief.js';
 import {windUrl, dustUrl} from './meteo.js';
 import {ALERT_SRC, nwsUrl, ecccUrl, firesUrl} from './alerts.js';
@@ -72,9 +73,17 @@ export async function updateFx() {
   return 0;
 }
 
-/** Qué se puede evitar al calcular la ruta, y cómo se pide a cada servicio. */
-export const AVOID = ['', 'autopistas', 'peajes']; // nombres: map.avoid.*
-const AVOID_ORS = {autopistas: 'highways', peajes: 'tollways'}, AVOID_OSRM = {autopistas: 'motorway', peajes: 'toll'};
+/**
+ * Qué se puede evitar al calcular la ruta, y cómo se pide a cada servicio. «curvas» (para la moto) evita las autopistas
+ * y, de las rutas alternativas de OSRM, se queda con la más revirada (js/curves.js); siempre con OSRM y solo con perfil
+ * de turismo (curvyRoute).
+ */
+export const AVOID = ['', 'autopistas', 'peajes', 'curvas']; // nombres: map.avoid.*
+const AVOID_ORS = {autopistas: 'highways', peajes: 'tollways'}, AVOID_OSRM = {autopistas: 'motorway', peajes: 'toll', curvas: 'motorway'};
+/** ¿Se buscan curvas en este escenario con este vehículo? Solo con perfil de turismo: el camión no deja sus límites. */
+export const curvyRoute = (sc, V = S.vehicle) => sc?.avoid === 'curvas' && routeProfile(V) === 'car';
+/** Rutas alternativas que se piden a OSRM para buscar la de más curvas (el servidor da como mucho las que encuentra). */
+export const CURVY_ALTS = 3;
 /**
  * Ruta por carretera entre dos puntos: OpenRouteService si hay clave y se pide (camión con medidas y peso,
  * turismo o bici, según el vehículo), si no OSRM coche (o bici). Con full, devuelve además la geometría completa («full», sin
@@ -84,7 +93,10 @@ export async function routePair(a, b, engine = 'osrm', avoid = '', full = false)
   const V = S.vehicle, prof = routeProfile(V), hgv = prof === 'hgv', osrm = OSRM_BY[prof];
   if (osrm) avoid = ''; // en bici o a pie ya no se va por autopistas; esos servicios no admiten «evitar»
   const out = (km, s, coords, name) => ({km: Math.round(km / 1000), hours: +(s / 3600).toFixed(1), geom: thin(coords), engine: name, ...full && {full: coords}});
-  if (engine === 'ors' && S.settings.orsKey) {
+  // buscar curvas es para motos y coches (OSRM coche): un camión sigue con sus medidas y peso y solo evita autopistas
+  const curvy = curvyRoute({avoid}, V);
+  if (avoid === 'curvas' && !curvy) avoid = 'autopistas';
+  if (engine === 'ors' && S.settings.orsKey && !curvy) {
     const options = {...hgv && {vehicle_type: 'hgv', profile_params: {restrictions: {
       height: +V.height || 3.5, width: +V.width || 2.5, length: +V.length || 7.5, weight: (+V.mma || 12000) / 1000}}}, ...avoid && {avoid_features: [AVOID_ORS[avoid]]}};
     const body = {coordinates: [[a.lon, a.lat], [b.lon, b.lat]], ...Object.keys(options).length && {options}};
@@ -93,11 +105,15 @@ export async function routePair(a, b, engine = 'osrm', avoid = '', full = false)
     const f = (await r.json()).features[0];
     return out(f.properties.summary.distance, f.properties.summary.duration, f.geometry.coordinates, ORS_NAME[prof]);
   }
-  const r = await net('km', `${osrmFor(prof)}${a.lon},${a.lat};${b.lon},${b.lat}?overview=${full ? 'full' : 'simplified'}&geometries=geojson${avoid ? '&exclude=' + AVOID_OSRM[avoid] : ''}`);
+  // con curvas hace falta el trazado completo: el simplificado quita justo las curvas
+  const r = await net('km', `${osrmFor(prof)}${a.lon},${a.lat};${b.lon},${b.lat}?overview=${full || curvy ? 'full' : 'simplified'}&geometries=geojson${
+    avoid ? '&exclude=' + AVOID_OSRM[avoid] : ''}${curvy ? '&alternatives=' + CURVY_ALTS : ''}`);
   if (!r.ok) throw new Error('OSRM ' + r.status);
-  const route = (await r.json()).routes?.[0];
+  const routes = (await r.json()).routes || [], best = curvy ? curviest(routes.map(x => x.geometry.coordinates)) : {i: 0}, route = routes[best.i];
   if (!route) throw new Error(t('net.noRoute'));
-  return out(route.distance, route.duration, route.geometry.coordinates, OSRM_NAME[prof] || 'OSRM coche'); // i18n: no
+  const coords = route.geometry.coordinates;
+  return {...out(route.distance, route.duration, coords, OSRM_NAME[prof] || 'OSRM coche'), // i18n: no
+    ...curvy && {curvy: {perKm: Math.round(best.perKm), of: routes.length}}};
 }
 
 
