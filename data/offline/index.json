@@ -644,48 +644,6 @@
   "towns": 1
  },
  {
-  "zone": "LI",
-  "name": "Liechtenstein",
-  "bbox": [
-   9.48,
-   47.06,
-   9.61,
-   47.27
-  ],
-  "file": "data/offline/LI.json",
-  "bytes": 263,
-  "roads": 1,
-  "towns": 1
- },
- {
-  "zone": "MC",
-  "name": "Mónaco",
-  "bbox": [
-   7.38,
-   43.73,
-   7.44,
-   43.77
-  ],
-  "file": "data/offline/MC.json",
-  "bytes": 207,
-  "roads": 0,
-  "towns": 1
- },
- {
-  "zone": "SM",
-  "name": "San Marino",
-  "bbox": [
-   12.4,
-   43.89,
-   12.51,
-   43.99
-  ],
-  "file": "data/offline/SM.json",
-  "bytes": 362,
-  "roads": 1,
-  "towns": 1
- },
- {
   "zone": "CA",
   "name": "Canadá",
   "bbox": [
@@ -726,6 +684,51 @@
   "bytes": 57953,
   "roads": 1575,
   "towns": 41,
+  "license": "ODbL · © colaboradores de OpenStreetMap"
+ },
+ {
+  "zone": "LI",
+  "name": "Liechtenstein",
+  "bbox": [
+   9.49,
+   47.05,
+   9.61,
+   47.25
+  ],
+  "file": "data/offline/LI.json",
+  "bytes": 25836,
+  "roads": 702,
+  "towns": 21,
+  "license": "ODbL · © colaboradores de OpenStreetMap"
+ },
+ {
+  "zone": "MC",
+  "name": "Mónaco",
+  "bbox": [
+   7.41,
+   43.73,
+   7.44,
+   43.75
+  ],
+  "file": "data/offline/MC.json",
+  "bytes": 15930,
+  "roads": 439,
+  "towns": 1,
+  "license": "ODbL · © colaboradores de OpenStreetMap"
+ },
+ {
+  "zone": "SM",
+  "name": "San Marino",
+  "bbox": [
+   12.4,
+   43.89,
+   12.56,
+   43.99
+  ],
+  "file": "data/offline/SM.json",
+  "bytes": 22302,
+  "roads": 575,
+  "towns": 13,
   "license": "ODbL · © colaboradores de OpenStreetMap"
  }
 ]
