@@ -15,9 +15,9 @@ import {quickForm} from '../quickexp.js';
 import {addExpense} from '../expenses.js';
 import {getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
-import {kpi, options, NUM_INPUT, paged} from '../components.js';
+import {kpi, options, NUM_INPUT, paged, moreMenu, dangerItem} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {$, fmt, fdate, list, today, toast, shortName, geoUrl, toNum, shareText, sure} from '../util.js';
+import {$, esc, fmt, fdate, list, today, toast, shortName, geoUrl, toNum, shareText, sure} from '../util.js';
 import {eur, paid} from '../money.js';
 import {peopleOf, parsePeople, balances, weightOf, splitSummary} from '../split.js';
 
@@ -48,7 +48,7 @@ export function view() {
   </div>
   ${g.ready ? forecastLine(g) : ''}
   <h2>${t('hq.gastos.apuntar.t')}</h2>
-  ${quickForm({J, date: today(), country, cur: ccur(country), last: lastUsed(all, D), corner: hq('gastos.apuntar', true), dated: true, more: 'gastos.mas'})}
+  ${quickForm({J, date: today(), country, cur: ccur(country), last: lastUsed(all, D), corner: hq('gastos.apuntar', true), dated: true, more: 'gastos.mas', cats: false})}
   ${calcCard(country, 'gastos.calc')}
   <div class="btns">${catsLink()}${hq('gastos.partidas')}</div>
   <h2>${t('exp.vs')} <span class="small muted">· ${shortName(sc.name)}</span> ${hq('gastos.real')}</h2>
@@ -59,11 +59,12 @@ export function view() {
   ${splitCard(J, all)}
   <h2>${t('exp.entries', {n: all.length})} ${hq('gastos.apuntes')}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th>${t('hoy.th.cat')}</th><th class="n">${t('hoy.amount')}</th><th>${t('hoy.country')}</th><th>${t('hoy.pay')}</th><th>${t('exp.th.notes')}</th></tr></thead><tbody>
-  ${pg.rows.map(e => html`<tr class="${e.kind === 'ingreso' ? 'inc' : ''}"><td><span class="tt">${fdate(e.date)}</span><button class="sm" data-act="expDel" data-id="${e.id}" aria-label="${t('hoy.del')}">✕</button></td><td>${catCell(e, st)}</td><td class="n">${paid(e)}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${PAY[e.pay] || ''}</td>
+  ${pg.rows.map(e => html`<tr class="${e.kind === 'ingreso' ? 'inc' : ''}" data-row="expCatEdit" data-id="${e.id}"><td><span class="tt">${fdate(e.date)}</span>${moreMenu([
+    html`<button class="sm" data-act="expCatEdit" data-id="${e.id}">✎ ${t('exp.catEdit')}</button>`, dangerItem('expDel', t('hoy.del'), `data-id="${esc(e.id)}"`)])}</td><td>${catCell(e, st)}</td><td class="n">${paid(e)}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${PAY[e.pay] || ''}</td>
     <td class="wide">${e.by ? html`<span class="small">${e.for?.length ? t('split.paidFor', {by: e.by, for: list(e.for)}) : t('split.paid', {by: e.by})}</span> ` : ''}${e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}" aria-label="${t('exp.seePhoto')}">📷</button> ` : ''}${e.lat != null ? html`<a href="${geoUrl(e)}">📍</a> ` : ''}${e.notes || ''}${e.cur !== 'EUR' ? html`<span class="small muted"> · ${t('exp.rate', {v: fmt(e.rate, 4)})} ${RATE_KEY[e.rateKind] ? t(`exp.rk.${RATE_KEY[e.rateKind]}`) : ''}</span>` : ''}${e.liters ? ` · ${fmt(e.liters, 1)} l` : ''}${e.odo ? ` · ${fmt(e.odo)} km${e.full === false ? ' ' + t('exp.notFull') : ''}` : ''}</td></tr>`)}
   </tbody></table></div>
   ${pg.more}
-  <div class="blk"><div class="btns"><button class="sm" data-act="csvCopy">${t('exp.csv')}</button><label class="btn" for="csvin">${t('exp.import')}</label><input type="file" id="csvin" data-ch="impFile" accept=".csv,.xlsx,text/csv" hidden>${hq('gastos.importar')}</div>
+  <div class="blk"><div class="btns"><button class="sm" data-act="csvCopy">📋 ${t('exp.csv')}</button><label class="btn" for="csvin">📂 ${t('exp.import')}</label><input type="file" id="csvin" data-ch="impFile" accept=".csv,.xlsx,text/csv" hidden>${hq('gastos.importar')}</div>
   ${imp ? importCard(st) : html`<div class="small muted note">${tmd('exp.import.note')}</div>`}</div>`;
 }
 
@@ -71,11 +72,11 @@ export function view() {
 let imp = null;
 const impCtx = st => ({countries: DB.countries, cats: expenseCats(st), income: incomeCats(st), defCur: 'EUR'});
 
-/** Apunte cuya partida se está cambiando (✎ en la lista). */
+/** Apunte cuya partida se está cambiando (al tocar la fila, o ⋯ › ✎, en la lista). */
 let catEdit = null;
 const catCell = (e, st) => catEdit === e.id
   ? html`<select data-ch="expCat" data-id="${e.id}" aria-label="${t('hoy.th.cat')}">${options(Object.entries(catsOf(st, kindOfEntry(e), {pick: true, keep: e.cat})), e.cat)}</select>`
-  : html`${e.kind === 'ingreso' ? '＋ ' : ''}${catName(e, st)} <button class="sm" data-act="expCatEdit" data-id="${e.id}" aria-label="${t('exp.catEdit')}">✎</button>`;
+  : html`${e.kind === 'ingreso' ? '＋ ' : ''}${catName(e, st)}`;
 on('click', 'expCatEdit', el => { catEdit = el.dataset.id; render(); });
 on('change', 'expCat', el => {
   const e = S.expenses.find(x => x.id === el.dataset.id);
