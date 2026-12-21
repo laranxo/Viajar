@@ -9,9 +9,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.317.0 · 2026-12-21
-- 🐎 Mongolia: gasóleo, cambio, exención de visado de 30 días en 2026, aduana sin Carnet de Passages, seguridad, clima y mapas sin conexión, cada dato con su fuente. Ruta base nueva de tres semanas desde Ulán Bator por Jarjorin, Tsetserleg y el lago Jövsgöl. (PR N)
-- 🇮🇷 Irán, solo con datos y avisos: el Ministerio de Asuntos Exteriores (MAEC) desaconseja completamente viajar. Carnet de Passages obligatorio, visado previo, tarjetas extranjeras que no funcionan, drones prohibidos y el cambio de la calle con el cambio «Paralelo» de Ajustes. Sin ruta base. (PR N)
-- 🛂 Fronteras de Irán con Armenia (Agarak – Norduz), Turquía (Gürbulak – Bazargan) y Turkmenistán, y la de Azerbaiyán, cerrada. (PR N)
+- 🐎 Mongolia: gasóleo, cambio, exención de visado de 30 días en 2026, aduana sin Carnet de Passages, seguridad, clima y mapas sin conexión, cada dato con su fuente. Ruta base nueva de tres semanas desde Ulán Bator por Jarjorin, Tsetserleg y el lago Jövsgöl. (PR 240)
+- 🇮🇷 Irán, solo con datos y avisos: el Ministerio de Asuntos Exteriores (MAEC) desaconseja completamente viajar. Carnet de Passages obligatorio, visado previo, tarjetas extranjeras que no funcionan, drones prohibidos y el cambio de la calle con el cambio «Paralelo» de Ajustes. Sin ruta base. (PR 240)
+- 🛂 Fronteras de Irán con Armenia (Agarak – Norduz), Turquía (Gürbulak – Bazargan) y Turkmenistán, y la de Azerbaiyán, cerrada. (PR 240)
 
 ## 2.308.0 · 2026-12-21
 - 🏔️ Cinco países nuevos de la ruta de la seda: Kazajistán, Uzbekistán, Kirguistán, Tayikistán y Turkmenistán. Gasóleo, cambio, visado, aduana, seguro de cada país, tasas de entrada de Turkmenistán, seguridad, clima, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 230)
