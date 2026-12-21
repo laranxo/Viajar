@@ -17,12 +17,8 @@ import {RB_ICONS, DANGER_MAX, RB_MAX, rbFrom, rbRowsOf, rbStale, setRow, addAfte
   from './rbedit.js';
 import {tulipOf, tulipSvg} from './tulip.js';
 import {allowPro} from './apoyoui.js';
-<<<<<<< HEAD
 import {RB_PROFILES, GAP_MIN, profileFor, suggest, confLevel, genText} from './rbgen.js';
-=======
-import {RB_PROFILES, GAP_MIN, profileFor, suggest, confLevel} from './rbgen.js';
 import {rbCheck} from './rbcheck.js';
->>>>>>> acd747a (Roadbook fase 8: asistente de revisión antes de salir)
 import {driveGroup} from './drive.js';
 import {trackOsm} from './osmnet.js';
 
