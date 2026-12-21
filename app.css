@@ -492,7 +492,7 @@ details.smenu .menu>*{justify-content:flex-start;text-align:start}.danger{color:
   .mapfull .leaflet-right{right:min(420px,42vw)}
 }
 /* pistas importadas: color, nombre y botones */
-.tracks .trk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.tracks .trk .btns{margin-left:auto}
+.tracks .trk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.tracks .trk .btns{margin-left:auto}.stops.dl.tracks .trk>.btns{flex:0 1 auto;max-width:100%} /* con muchos botones, que bajen de línea y no se salgan del móvil */
 .tracks .trk.off{opacity:.7}
 /* Navegar: el modo conducción con el mapa encima (en horizontal o pantalla ancha, a la izquierda) */
 .navi{position:fixed;inset:0;z-index:2000;display:grid;grid-template-rows:minmax(0,64fr) minmax(0,36fr);background:var(--bg)}
@@ -699,7 +699,7 @@ table.roadbook tr.done{opacity:.45}table.roadbook tr.next{background:var(--soft)
 .rb-gen-f{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.rb-gen-f input.num{width:5em}
 .rb-conf{font-size:.8125rem;padding:2px 8px;border-radius:10px;border:1px solid var(--line)}
 .rb-conf.c-sure{color:var(--ok)}.rb-conf.c-likely{color:var(--warn)}.rb-conf.c-doubt{color:var(--bad)}
-.rb-auto{color:var(--warn);font-weight:700}.rb-pend{align-items:center;gap:8px}
+.rb-auto{color:var(--warn);font-weight:700}.rb-ok{color:var(--ok);font-weight:700}.rb-pend{align-items:center;gap:8px}
 @media print{.rb-ed-bar,.rb-edit,.rb-stale,.rb-gen,.rb-pend{display:none}}
 /* Tablero (Manu 2026-12-20, aprovechar el espacio): fichas en 3 columnas con el mapa y 2 sin él, etiqueta corta de una línea;
    con el mapa, la siguiente parada y Marcar/Grabar van encima del mapa (el mapa sigue con el 64 % de la pantalla) */

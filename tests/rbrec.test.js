@@ -45,3 +45,11 @@ test('⬇ GPX con roadbook: sus viñetas y los puntos lejos de la pista (que nun
   const g = rbGpx(L);
   assert.equal((g.match(/<wpt /g) || []).length, 4, 'salida, giro, llegada y la fuente'); assert.match(g, /Fuente lejos/);
 });
+
+test('lo grabado sale «comprobado por mí» el día de la grabación; el archivo para otra persona no lo lleva', () => {
+  const day = new Date(2026, 11, 21, 10).getTime();
+  const L = ly([{...at(2), name: '⬅', icon: '⬅', at: day + 60000}, {...at(1), name: '⚠', icon: '⚠', at: day}]);
+  const T = prepare(L), rb = rbFrom(L, T, recRows(L, T));
+  assert.ok(rb.rows.every(r => r.ok === '2026-12-21'), JSON.stringify(rb.rows.map(r => r.ok)));
+  assert.ok(readRbFile(rbFile({...L, rb}, 'App'), prepare).rb.rows.every(r => r.ok === undefined));
+});

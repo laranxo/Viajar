@@ -5,7 +5,7 @@ import {t} from './i18n.js';
 import {S} from './model.js';
 import {TERRAINS} from './defaults.js';
 import {on, render, commit} from './events.js';
-import {fmt, today, toast} from './util.js';
+import {fmt, fdate, today, toast} from './util.js';
 import {imperial} from './units.js';
 import {trackOsm} from './osmnet.js';
 import {pointsAlongLeg, fuelPoints} from './geo.js';
@@ -89,8 +89,9 @@ export const km = v => `${fmt(v, v < 10 ? 1 : 0)} km`; // i18n: no (unidad)
 const rbName = r => r.kind === 'up' || r.kind === 'down'
   ? `${r.kind === 'up' ? t('drv.climb') : t('drv.descent')} ${fmt(r.len, 1)} km · ${fmt(r.grade * 100, 1)} %${r.name ? ` · ${r.name}` : ''}` // i18n: no (unidades)
   : r.name || (r.kind === 'rb' ? '' : t('u.unnamed'));
-/** Peligro (! a !!!) y nota de una viñeta de tu roadbook; «?» si es una propuesta sin revisar que no es segura. */
+/** Peligro (! a !!!) y nota de una viñeta de tu roadbook; «?» si es una propuesta sin revisar que no es segura; ✔ si la comprobaste. */
 const rbDanger = r => html`${r.auto && r.auto.c < 0.9 ? html`<small class="rb-auto" title="${t('rb.unreviewed')}">?</small> ` : ''}${
+  r.ok ? html`<small class="rb-ok" title="${t('rb.checked', {date: fdate(r.ok)})}">✔</small> ` : ''}${
   r.danger ? html`<b class="rb-danger d${r.danger}">${dangerMark(r.danger)}</b> ` : ''}`;
 const rbNote = r => r.note ? html` <small class="muted rb-note">${r.note}</small>` : '';
 /** CAP como en un roadbook: tres cifras y el signo de grado. */

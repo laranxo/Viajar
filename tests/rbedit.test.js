@@ -178,3 +178,15 @@ test('lleno (RB_MAX.rows): añadir, duplicar o añadir en un km no hace nada (no
   assert.ok(rbFull(rb));
   assert.equal(addAt(rb, T, 1, {icon: '⬅'}), rb); assert.equal(addAfter(rb, T, 'r0'), rb); assert.equal(dupRow(rb, 'r0'), rb);
 });
+
+test('✔ comprobada por mí: se pone con su día y se quita; solo días válidos; en el GPX va en la descripción', async () => {
+  const {rbCheck, isDay} = await import('../js/rbedit.js');
+  const ly = layer(), T = prepare(ly), rb = rbFrom(ly, T, trackRows(T)), id = rb.rows[1].id;
+  const on = rbCheck(rb, id, '2026-12-21');
+  assert.equal(on.rows[1].ok, '2026-12-21'); assert.equal(on.rows[0].ok, undefined);
+  assert.ok(!('ok' in rbCheck(on, id, '').rows[1]), 'otra vez: se quita');
+  assert.ok(!('ok' in rbCheck(rb, id, '21/12/2026').rows[1]), 'un día raro no se guarda');
+  assert.ok(!isDay('2026-1-2') && isDay('2026-01-02'));
+  assert.equal(setRow(rb, T, id, {ok: '<b>'}).rows[1].ok, undefined, 'editar no mete cualquier cosa');
+  assert.match(rbWaypoints(rbRowsOf(on, T))[1].desc, /✔ 2026-12-21/);
+});

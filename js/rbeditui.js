@@ -13,7 +13,7 @@ import {followed, osmOf, rbStyle, loadOsm, osmLoading} from './roadbookui.js';
 import {newLayer} from './markui.js';
 import {toGpx, layerGpx} from './gpx.js';
 import {RB_ICONS, DANGER_MAX, RB_MAX, rbFrom, rbRowsOf, rbStale, setRow, addAfter, delRow, dupRow, resnap, history, remember, undo, redo,
-  dangerMark, capText, rbWaypoints, rbFile, readRbFile, rbMerge, pending, accept, acceptSure, discard, rbSig, cleanSyms, symAdd, symFields, addAt, rbFull}
+  dangerMark, capText, rbWaypoints, rbFile, readRbFile, rbMerge, pending, accept, acceptSure, discard, rbSig, cleanSyms, symAdd, symFields, addAt, rbFull, rbCheck as rbOk}
   from './rbedit.js';
 import {tulipOf, tulipSvg} from './tulip.js';
 import {allowPro} from './apoyoui.js';
@@ -66,7 +66,7 @@ const symPick = (id, syms) => syms.length ? html`<select data-ch="rbSym" data-id
   <option value="">★ ${t('rb.sym.pick')}</option>${syms.map((x, i) => html`<option value="${i}">${x.icon} ${x.text}${x.danger ? ` ${dangerMark(x.danger)}` : ''}</option>`)}</select>` : '';
 /**
  * Una viñeta en el editor: número, dibujo del cruce, km, CAP y parcial; icono, texto, peligro y nota; de mis símbolos
- * o guardarla como uno; añadir detrás, duplicar y borrar.
+ * o guardarla como uno; ✔ comprobada por mí, añadir detrás, duplicar y borrar.
  */
 const edRow = (r, i, syms) => html`<li class="rb-ed" data-id="${r.id}"><div class="rb-ed-h">${r.tulip ? raw(tulipSvg(r.tulip, 40)) : ''}<b>${t('rb.n', {n: i + 1})}</b>
     <label>km <input class="num" inputmode="decimal" data-ch="rbKm" data-id="${r.id}" value="${fmt(r.km, 2)}"></label>
@@ -79,7 +79,8 @@ const edRow = (r, i, syms) => html`<li class="rb-ed" data-id="${r.id}"><div clas
   <span class="btns rb-sym">${symPick(r.id, syms)}<button class="sm" data-act="rbSymSave" data-id="${r.id}" ${r.text?.trim() ? '' : 'disabled'}>☆ ${t('rb.sym.save')}</button></span>
   ${r.auto ? html`<span class="btns rb-rev">${confBadge(r.auto)}
     <button class="sm pri" data-act="rbOk" data-id="${r.id}">✓ ${t('rb.ok')}</button><button class="sm" data-act="rbNo" data-id="${r.id}">✕ ${t('rb.no')}</button></span>` : ''}
-  <span class="btns"><button class="sm" data-act="rbAdd" data-id="${r.id}">＋ ${t('rb.add')}</button><button class="sm" data-act="rbDup" data-id="${r.id}">⧉ ${t('rb.dup')}</button>
+  <span class="btns"><button class="sm" data-act="rbCheck" data-id="${r.id}" aria-pressed="${String(!!r.ok)}">✔ ${r.ok ? t('rb.checked', {date: fdate(r.ok)}) : t('rb.check')}</button>
+    <button class="sm" data-act="rbAdd" data-id="${r.id}">＋ ${t('rb.add')}</button><button class="sm" data-act="rbDup" data-id="${r.id}">⧉ ${t('rb.dup')}</button>
     <button class="sm" data-act="rbDel" data-id="${r.id}" data-n="${i + 1}" aria-label="${t('rb.del', {n: i + 1})}">🗑</button></span></li>`;
 
 /** Confianza de una propuesta: en palabras, en % y, si sale de OpenStreetMap, «OSM» (su fuente). */
@@ -159,6 +160,7 @@ on('change', 'rbKm', el => change(el, (rb, T) => { const v = toNum(el.value); re
 /** Añadir con el roadbook lleno no hace nada: se avisa (y se dice el tope). */
 const room = rb => rbFull(rb) ? (toast(t('rb.full', {n: RB_MAX.rows})), false) : true;
 on('click', 'rbAdd', el => change(el, (rb, T) => room(rb) ? addAfter(rb, T, el.dataset.id) : rb));
+on('click', 'rbCheck', el => change(el, rb => rbOk(rb, el.dataset.id, rb.rows.find(r => r.id === el.dataset.id)?.ok ? '' : today())));
 on('click', 'rbDup', el => change(el, rb => room(rb) ? dupRow(rb, el.dataset.id) : rb));
 on('click', 'rbDel', el => change(el, rb => sure(t('rb.n', {n: el.dataset.n})) ? delRow(rb, el.dataset.id) : rb));
 on('change', 'rbSym', el => { const x = mySyms()[+el.value]; if (x && allowPro('simbolos')) change(el, (rb, T) => setRow(rb, T, el.dataset.id, symFields(x))); else render(); });
