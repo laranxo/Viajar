@@ -1408,6 +1408,83 @@
      "consulted": "2026-12-21"
     }
    ]
+  },
+  "R_CAUCASO": {
+   "summary": {
+    "es": "Georgia y Armenia en unas siete semanas desde Ankara: costa del mar Negro hasta Trabzon y el paso de Sarpi, Batumi, Kutaisi y las torres de Svanetia (Mestia), Tiflis, la carretera militar hasta Kazbegi y los viñedos de Kajetia (Sighnaghi); luego Armenia por Sadakhlo: Dilijan, el lago Sevan, Ereván y Gyumri, y vuelta por Georgia y Turquía. Azerbaiyán queda fuera: sus fronteras terrestres están cerradas, y la de Turquía con Armenia también. Seguro obligatorio en Georgia y en Armenia, e impuesto ecológico armenio en el presupuesto. Mejor de mayo a octubre: en invierno, neumáticos de invierno obligatorios en Georgia y puertos de montaña con nieve.",
+    "en": "Georgia and Armenia in about seven weeks from Ankara: the Black Sea coast to Trabzon and the Sarpi crossing, Batumi, Kutaisi and the towers of Svaneti (Mestia), Tbilisi, the Military Road to Kazbegi and the vineyards of Kakheti (Sighnaghi); then Armenia via Sadakhlo: Dilijan, Lake Sevan, Yerevan and Gyumri, and back through Georgia and Turkey. Azerbaijan is left out: its land borders are closed, as is the Turkey–Armenia border. Compulsory insurance in Georgia and Armenia, and the Armenian ecological tax, are in the budget. Best from May to October: in winter, winter tyres are compulsory in Georgia and mountain passes have snow.",
+    "fr": "La Géorgie et l’Arménie en sept semaines environ depuis Ankara : côte de la mer Noire jusqu’à Trébizonde et le passage de Sarpi, Batoumi, Koutaïssi et les tours de Svanétie (Mestia), Tbilissi, la route militaire jusqu’à Kazbegi et les vignobles de Kakhétie (Sighnaghi) ; puis l’Arménie par Sadakhlo : Dilijan, le lac Sevan, Erevan et Gyumri, et retour par la Géorgie et la Turquie. L’Azerbaïdjan reste à l’écart : ses frontières terrestres sont fermées, comme celle entre la Turquie et l’Arménie. Assurance obligatoire en Géorgie et en Arménie, et taxe écologique arménienne dans le budget. Mieux de mai à octobre : en hiver, pneus hiver obligatoires en Géorgie et cols enneigés.",
+    "de": "Georgien und Armenien in etwa sieben Wochen ab Ankara: die Schwarzmeerküste bis Trabzon und der Übergang Sarpi, Batumi, Kutaissi und die Wehrtürme Swanetiens (Mestia), Tiflis, die Heerstraße nach Kasbegi und die Weinberge Kachetiens (Signagi); dann Armenien über Sadachlo: Dilidschan, der Sewansee, Jerewan und Gjumri, und zurück über Georgien und die Türkei. Aserbaidschan bleibt außen vor: Seine Landgrenzen sind geschlossen, ebenso die zwischen der Türkei und Armenien. Pflichtversicherung in Georgien und Armenien sowie die armenische Umweltabgabe sind im Budget. Am besten von Mai bis Oktober: Im Winter sind in Georgien Winterreifen Pflicht und die Pässe verschneit.",
+    "it": "Georgia e Armenia in circa sette settimane da Ankara: la costa del mar Nero fino a Trebisonda e il valico di Sarpi, Batumi, Kutaisi e le torri della Svanezia (Mestia), Tbilisi, la strada militare fino a Kazbegi e i vigneti della Cachezia (Sighnaghi); poi l’Armenia da Sadakhlo: Dilijan, il lago Sevan, Erevan e Gyumri, e ritorno per Georgia e Turchia. L’Azerbaigian resta fuori: le sue frontiere terrestri sono chiuse, come quella tra Turchia e Armenia. Assicurazione obbligatoria in Georgia e Armenia, e tassa ecologica armena nel budget. Meglio da maggio a ottobre: d’inverno, pneumatici invernali obbligatori in Georgia e passi di montagna innevati."
+   },
+   "see": [
+    {
+     "place": "MES",
+     "what": {
+      "es": "torres defensivas de Svanetia (Patrimonio Mundial)",
+      "en": "Svan defensive towers (World Heritage)",
+      "fr": "tours défensives de Svanétie (patrimoine mondial)",
+      "de": "Wehrtürme Swanetiens (Welterbe)",
+      "it": "torri difensive della Svanezia (Patrimonio mondiale)"
+     }
+    },
+    {
+     "place": "STE",
+     "what": {
+      "es": "iglesia de Gergeti bajo el Kazbek",
+      "en": "Gergeti church below Mount Kazbek",
+      "fr": "église de Guerguéti sous le Kazbek",
+      "de": "Kirche Gergeti unter dem Kasbek",
+      "it": "chiesa di Gergeti sotto il Kazbek"
+     }
+    },
+    {
+     "place": "TBS",
+     "what": {
+      "es": "casco viejo y baños de azufre",
+      "en": "old town and sulphur baths",
+      "fr": "vieille ville et bains sulfureux",
+      "de": "Altstadt und Schwefelbäder",
+      "it": "città vecchia e bagni sulfurei"
+     }
+    },
+    {
+     "place": "SEV",
+     "what": {
+      "es": "monasterio de Sevanavank sobre el lago",
+      "en": "Sevanavank monastery above the lake",
+      "fr": "monastère de Sevanavank au-dessus du lac",
+      "de": "Kloster Sewanawank über dem See",
+      "it": "monastero di Sevanavank sul lago"
+     }
+    },
+    {
+     "place": "EVN",
+     "what": {
+      "es": "vista del Ararat y monasterio de Geghard",
+      "en": "view of Mount Ararat and Geghard monastery",
+      "fr": "vue sur l’Ararat et monastère de Geghard",
+      "de": "Blick auf den Ararat und Kloster Geghard",
+      "it": "vista sull’Ararat e monastero di Geghard"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Georgia (country)",
+     "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    },
+    {
+     "source_name": "Wikivoyage – Armenia",
+     "url": "https://en.wikivoyage.org/wiki/Armenia",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    }
+   ]
   }
  }
 }

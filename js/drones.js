@@ -17,6 +17,8 @@ export const DRONE_SRC = {
   rs: {name: 'CAD Serbia, foreign drone operations', url: 'https://cad.gov.rs/strana/36291/Frequently-Asked-Questions-FAQ-Regarding-Foreign-Drone-Operations-in-the-Republic-of-Serbia?lang=en', date: '2026-12-21'}, // i18n: no
   tr: {name: 'SHGM (Türkiye), importation of UAV', url: 'https://web.shgm.gov.tr/en/s/2227-importation-of-unmanned-aerial-vehicle', date: '2026-12-21'}, // i18n: no
   ma: {name: 'GOV.UK, Morocco', url: 'https://www.gov.uk/foreign-travel-advice/morocco/safety-and-security', date: '2026-12-21'}, // i18n: no
+  az: {name: 'MAEC, Azerbaiyán: recomendaciones de viaje', date: '2026-12-21', // i18n: no
+    url: 'https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Azerbaiyan'}, // i18n: no
   dz: {name: 'GOV.UK, Algeria', url: 'https://www.gov.uk/foreign-travel-advice/algeria/safety-and-security', date: '2026-12-21'}, // i18n: no
   eg: {name: 'GOV.UK, Egypt', url: 'https://www.gov.uk/foreign-travel-advice/egypt/safety-and-security', date: '2026-12-21'}, // i18n: no
   tn: {name: 'Idaraty (Tunisie)', url: 'https://idaraty.tn/fr/procedures/permission-de-piloter-un-drone-en-tunisie', date: '2026-12-21'}, // i18n: no
@@ -26,7 +28,7 @@ export const DRONE_SRC = {
 /** Países de la UE, Noruega e Islandia (EEE): normas comunes de la EASA (Agencia de la Unión Europea para la Seguridad Aérea). */
 const EU = [...EU_MEMBERS, 'NO', 'IS'];
 /** Prohibidos sin un permiso previo de las autoridades, con requisa en la aduana: rojo (Egipto, con cárcel, va en OWN). */
-const BANNED = {MA: 'ma', DZ: 'dz', TN: 'tn'};
+const BANNED = {MA: 'ma', DZ: 'dz', TN: 'tn', AZ: 'az'};
 /** Con norma propia: clave de texto drone.<k>, nivel, fuentes y si es dudosa. */
 const OWN = {
   EG: {k: 'banEg', lvl: 2, src: ['eg'], doubt: false}, // con cárcel: texto propio
