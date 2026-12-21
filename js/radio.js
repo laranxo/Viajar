@@ -3,28 +3,38 @@
 // países de la CEPT, el PMR446 (446 MHz, 0,5 W) es de uso y transporte libres. Sin DOM ni red: tabla con su fuente.
 import {EU_MEMBERS} from './countries.js';
 
-/** Fuentes oficiales (consultadas el 2026-12-17). */
+/** Fuentes oficiales con la fecha en que se consultaron. */
 export const RADIO_SRC = {
-  cept: {name: 'CEPT, ECC/DEC/(15)05 (PMR446)', url: 'https://docdb.cept.org/document/448'}, // i18n: no
-  frs: {name: 'FCC, Family Radio Service', url: 'https://www.fcc.gov/wireless/bureau-divisions/mobility-division/family-radio-service-frs'}, // i18n: no
-  gmrs: {name: 'FCC, GMRS', url: 'https://www.fcc.gov/wireless/bureau-divisions/mobility-division/general-mobile-radio-service-gmrs'} // i18n: no
+  cept: {name: 'CEPT, ECC/DEC/(15)05 (PMR446)', url: 'https://docdb.cept.org/document/448', date: '2026-12-17'}, // i18n: no
+  frs: {name: 'FCC, Family Radio Service', url: 'https://www.fcc.gov/wireless/bureau-divisions/mobility-division/family-radio-service-frs', date: '2026-12-17'}, // i18n: no
+  gmrs: {name: 'FCC, GMRS', url: 'https://www.fcc.gov/wireless/bureau-divisions/mobility-division/general-mobile-radio-service-gmrs', date: '2026-12-17'} // i18n: no
 };
 /** Países de la UE: PMR446 sin licencia, armonizado por la CEPT. */
 const EU = EU_MEMBERS;
 /** Otros miembros de la CEPT en la app: la misma decisión, pero cada país decide si la aplica: confírmalo. */
 const CEPT = ['AD', 'CH', 'GB', 'BA', 'ME', 'MK', 'RS', 'AL', 'TR'];
 
-/** Regla de un país: {k: clave de texto radio.<k>, lvl 0 verde, 1 ámbar, src clave de RADIO_SRC o ''}. */
+/** Regla de un país: {k: clave de texto radio.<k>, lvl 0 verde, 1 ámbar, src: claves de RADIO_SRC (puede ir vacía)}. */
 export function radioRule(c) {
-  if (EU.includes(c)) return {k: 'eu', lvl: 0, src: 'cept'};
-  if (CEPT.includes(c)) return {k: 'cept', lvl: 1, src: 'cept'};
-  if (c === 'US') return {k: 'us', lvl: 1, src: 'frs'};
-  return {k: 'ask', lvl: 1, src: ''};
+  if (EU.includes(c)) return {k: 'eu', lvl: 0, src: ['cept']};
+  if (CEPT.includes(c)) return {k: 'cept', lvl: 1, src: ['cept']};
+  if (c === 'US') return {k: 'us', lvl: 1, src: ['frs', 'gmrs']};
+  return {k: 'ask', lvl: 1, src: []};
 }
 
-/** Reglas para los países de la ruta, agrupadas: [{k, lvl, src, cc: [países]}], las de más cuidado primero. */
-export function radioPlan(visited = []) {
+/**
+ * Reglas de una tabla por país (rule(c) → {k, lvl, …}) para los países de la ruta, agrupadas por regla:
+ * [{…regla, cc: [países], src: fuentes de todos sin repetir}], las de más cuidado primero. La usan los walkies y los drones (js/drones.js).
+ */
+export function planBy(rule, visited = []) {
   const groups = new Map();
-  for (const c of new Set(visited)) { const r = radioRule(c); if (!groups.has(r.k)) groups.set(r.k, {...r, cc: []}); groups.get(r.k).cc.push(c); }
+  for (const c of new Set(visited)) {
+    const r = rule(c), g = groups.get(r.k) || groups.set(r.k, {...r, src: [], cc: []}).get(r.k);
+    g.cc.push(c);
+    for (const s of r.src) if (!g.src.includes(s)) g.src.push(s); // cada país del grupo puede traer su fuente
+  }
   return [...groups.values()].sort((a, b) => b.lvl - a.lvl);
 }
+
+/** Walkies para los países de la ruta (ver planBy). */
+export const radioPlan = visited => planBy(radioRule, visited);
