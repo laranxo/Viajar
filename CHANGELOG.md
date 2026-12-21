@@ -12,6 +12,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🎓 Viaje de ejemplo para aprender: «Ver un viaje de ejemplo» (en Ayuda › Tutoriales, Ajustes › Perfiles y al acabar el primer uso) abre un viaje inventado a Marruecos que va por el día 9. Trae ruta con noches, diario con gastos en euros y dírhams, repostajes, presupuesto, papeles que caducan, fronteras marcadas, mantenimiento con una avería, convoy con un segundo vehículo, gastos repartidos entre cuatro y avisos del grupo. (PR 219)
 - 🔒 Va en un perfil aparte: tus datos no se tocan. Arriba, «Volver a mi perfil» te devuelve a ellos y «Empezar de nuevo» deja el ejemplo como al principio. (PR 219)
 
+## 2.290.0 · 2026-12-21
+- 🗺 Cruces de OpenStreetMap en el roadbook: en ⚙️ Generar viñetas, «Descargar cruces de OpenStreetMap» trae, con conexión y una vez, los caminos junto a la pista. El generador sabe entonces dónde hay un cruce y si sigues recto, giras o tomas una bifurcación, y avisa de rotondas, vados, puentes, túneles, barreras y cambios de firme. Se guarda con la pista y funciona sin conexión. (PR 220)
+- 🔎 Lo que sale del mapa lleva «OSM» y la fecha de descarga; un giro sin cruce cerca queda como Dudoso, porque es una curva. (PR 220)
+
 ## 2.289.0 · 2026-12-21
 - 🇳🇴 Cuatro países nuevos: Noruega, Suecia, Finlandia e Islandia, con gasóleo, cambio, visado, peajes (AutoPASS, tasas de Estocolmo y Gotemburgo, tasa por km islandesa), seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 217)
 - 🗺️ Dos rutas base nuevas: Escandinavia y el Cabo Norte, e Islandia con el ferri de Smyril Line desde Dinamarca. (PR 217)
