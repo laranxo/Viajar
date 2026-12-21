@@ -9,9 +9,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.304.0 · 2026-12-21
-- 📷 Las fotos del diario se guardan con buena calidad para el libro impreso: hasta 2560 px (antes 1280) y con la fecha y el GPS de la foto dentro del archivo. (PR XXX)
-- 🗂 Ajustes › Fotos del diario: puedes guardar también el original tal cual, dentro de la app (va en la copia con fotos) o en una carpeta del móvil que eliges (Chrome y Edge), donde sigue aunque borres la app. (PR XXX)
-- 💾 Junto a las fotos y en Ajustes sale cuánto ocupa la app y cuánto le deja el navegador, y avisa si queda poco sitio. El libre real del móvil solo lo dicen sus ajustes (Almacenamiento). (PR XXX)
+- 📷 Las fotos del diario se guardan con buena calidad para el libro impreso: hasta 2560 px (antes 1280) y con la fecha y el GPS de la foto dentro del archivo. (PR 235)
+- 🗂 Ajustes › Fotos del diario: puedes guardar también el original tal cual, dentro de la app (va en la copia con fotos) o en una carpeta del móvil que eliges (Chrome y Edge), donde sigue aunque borres la app. (PR 235)
+- 💾 Junto a las fotos y en Ajustes sale cuánto ocupa la app y cuánto le deja el navegador, y avisa si queda poco sitio. El libre real del móvil solo lo dicen sus ajustes (Almacenamiento). (PR 235)
 
 ## 2.303.0 · 2026-12-21
 - 🔘 Botones más claros: lo que no hace falta a la vista va en un menú «⋯» con frases completas, y borrar queda el último y en rojo. (PR 232)
