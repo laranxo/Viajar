@@ -44,6 +44,7 @@ import {has as hasPro} from '../apoyo.js';
 import {rbEditing, rbEditor, rbButtons, rbStaleNote, rbGenPanel} from '../rbeditui.js';
 import {prepare} from '../follow.js';
 import {groupCard, gaLink, gaAtSite, gaPopup, mapAlerts} from '../groupui.js';
+import {goLink, goalNow, goalName} from '../goalui.js';
 import {tripContext, refreshAhead} from './enruta.js';
 import {BASES, SITES_LAYER, GROUP_LAYER, OFFLINE_BASE, OWN_BASE, RELIEF_LAYER, LAYERS, DEFAULT_LAYERS, baseName, layerName, COLORS} from '../mapdefs.js';
 import {mapsBlocks, fillMaps, fillZones} from '../mapsui.js';
@@ -146,7 +147,8 @@ function sitesCard() {
 }
 
 /* ---------- Leaflet ---------- */
-const popupPlace = (p, add = true) => `<b>${esc(p.name)}</b><br>${esc(cname(p.country))} · ${esc(has(`place.${p.type}`) ? t(`place.${p.type}`) : p.type)}<br><a href="${geoUrl(p)}">${esc(t('map.openApp'))}</a>` +
+const popupPlace = (p, add = true) => `<b>${esc(p.name)}</b><br>${esc(cname(p.country))} · ${esc(has(`place.${p.type}`) ? t(`place.${p.type}`) : p.type)}`
+  + `<br><a href="${geoUrl(p)}">${esc(t('map.openApp'))}</a> · ${goLink(p)}` +
   (add ? '<br>' + addButton(p) : '');
 const toLatLng = coords => coords.map(([lon, lat]) => [lat, lon]);
 const dot = (L, lat, lon, color, r = 5, op = .95) => L.circleMarker([lat, lon], {radius: r, color: '#fff', weight: 1.5, fillColor: color, fillOpacity: op, opacity: Math.min(1, op + .05)});
@@ -219,7 +221,17 @@ function buildLayers(L) {
     ly.pts.forEach(p => user.addLayer((p.icon ? L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'mark-ic', html: esc(p.icon), iconSize: [30, 30]})}) : dot(L, p.lat, p.lon, color))
       .bindPopup(popupPlace({name: p.name || ly.name, lat: p.lat, lon: p.lon, country: nearestCountry(p.lat, p.lon), type: 'importado'}) + markExtra(p, S.layers.indexOf(ly)))));
   });
+  drawGoal(L, user);
   return g;
+}
+
+/** El destino de «🎯 Ir aquí» (o volver a la pista): su marca y, si se pidió, el camino por carretera hasta él, a rayas. */
+function drawGoal(L, group) {
+  const gl = goalNow();
+  if (!gl) return;
+  if (gl.road?.geom?.length > 1) group.addLayer(L.polyline(toLatLng(gl.road.geom), {color: COLORS.route, weight: 5, dashArray: '8 8', interactive: false}));
+  group.addLayer(L.marker([gl.lat, gl.lon], {zIndexOffset: 1500, keyboard: false, icon: L.divIcon({className: 'mark-ic', html: '🎯', iconSize: [30, 30]})}) // i18n: no (icono)
+    .bindTooltip(esc(goalName(gl))));
 }
 
 /** Lo de un punto marcado en Navegar: su foto, su nota de voz y quitarlo. */
@@ -324,7 +336,8 @@ export async function after() {
   // tocar (o mantener pulsado) el mapa: salir, parada o llegar aquí
   map.on('click contextmenu', e => { // i18n: no (eventos de Leaflet)
     const lat = +e.latlng.lat.toFixed(5), lon = +e.latlng.lng.toFixed(5);
-    L.popup().setLatLng(e.latlng).setContent(`<b>${lat}, ${lon}</b><br>${addButtons({lat, lon})}<br><a href="${geoUrl({lat, lon})}">${esc(t('map.openOsmAnd'))}</a><br>${landButton({lat, lon})}`
+    L.popup().setLatLng(e.latlng).setContent(`<b>${lat}, ${lon}</b><br>${addButtons({lat, lon})}<br><a href="${geoUrl({lat, lon})}">${esc(t('map.openOsmAnd'))}</a>`
+      + ` · ${goLink({lat, lon})}<br>${landButton({lat, lon})}`
       + `<br>${gaLink({lat, lon})}`).openOn(map);
   });
   // pantalla completa; en Navegar, ◎ vuelve a seguir tu posición

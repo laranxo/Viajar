@@ -8,6 +8,15 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.318.0 · 2026-12-21
+- 📋 Roadbook más sencillo: a la vista solo «✎ Editar viñetas» e «🖨️ Imprimir»; lo demás (rollo, PDF, crear viñetas automáticas, guardar o abrir una copia, GPX para otro GPS y borrar mis viñetas) en «⋯», con frases completas. (PR 243)
+- 🔘 Mismos iconos para lo mismo en toda la app: 💾 guardar, 📂 abrir, 📤 enviar, ✕ borrar y ↻ actualizar; los botones que eran solo un dibujo (📍, ☆, 🎬, 📷) ya dicen qué hacen. (PR 243)
+- ⋯ Pistas, sitios, partidas de gasto, apuntes de Gastos y copias de seguridad: lo de cada fila, en su «⋯». Si abajo no cabe, el menú se abre hacia arriba. (PR 243)
+
+## 2.311.0 · 2026-12-21
+- ↩ Al salirte de la pista que sigues, Navegar pregunta «¿Y ahora?»: volver a la pista por lo más corto, seguir hasta su siguiente punto sin volver al que te saltaste o no avisar hasta que vuelvas. (PR 238)
+- 🎯 Ir aquí: toca un punto del mapa, un sitio o una parada y Navegar te dice hacia dónde girar y a cuántos km está en línea recta, también sin conexión y fuera de camino. Con conexión, «🛣 Por carretera» calcula el camino para tu vehículo y lo pinta a rayas. (PR 238)
+
 ## 2.310.0 · 2026-12-21
 - 🏁 Viñetas grandes en moto y 4x4: Navegar enseña el roadbook como uno de rally (DMD2), con el km total enorme, su número, el parcial en recuadro, el dibujo del cruce, el texto y el CAP; debajo, a cuántos km está la próxima. En horizontal, el parcial, la brújula y lo demás van a la izquierda; con mapa, el mapa queda a un lado. (PR 239)
 - ⚙ En Ajustes › Modo conducción eliges qué se ve en cada viñeta grande (número, parcial, dibujo, texto, nota, CAP, coordenadas, la próxima y la que acabas de pasar) y cuántas a la vez. (PR 239)

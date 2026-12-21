@@ -62,15 +62,22 @@ export function moreMenu(items, {text = '', label = t('u.menu'), cls = ''} = {})
 }
 /** Opción de un menú que deshace trabajo o borra: la última y en rojo (regla 6). */
 export const dangerItem = (act, label, attrs = '') => html`<button class="sm danger" data-act="${act}" ${raw(attrs)}>✕ ${label}</button>`;
-/** Al abrir un menú «⋯ Más», lo mueve a lo ancho lo justo para que quepa entero en la pantalla (main.js escucha «toggle»). */
+/**
+ * Al abrir un menú «⋯ Más», lo mueve a lo ancho lo justo para que quepa entero; si por abajo lo tapa el menú fijo de
+ * abajo, sube la página lo que falte o, si ya no se puede bajar más, lo abre hacia arriba (main.js escucha «toggle»).
+ */
 export function fitMenu(e) {
   const d = e.target;
   if (!d.matches?.('details.smenu') || !d.open) return; // i18n: no (selector)
   const m = d.querySelector('.menu'); // i18n: no (selector)
-  m.style.translate = '';
-  const r = m.getBoundingClientRect(), w = document.documentElement.clientWidth;
-  const dx = r.left < 8 ? 8 - r.left : r.right > w - 8 ? w - 8 - r.right : 0;
+  m.style.translate = ''; d.classList.remove('up');
+  let r = m.getBoundingClientRect();
+  const w = document.documentElement.clientWidth, dx = r.left < 8 ? 8 - r.left : r.right > w - 8 ? w - 8 - r.right : 0;
   if (dx) m.style.translate = `${Math.round(dx)}px 0`; // i18n: no (estilo)
+  const nav = document.getElementById('secs')?.getBoundingClientRect(), low = (nav?.height && nav.top < innerHeight ? nav.top : innerHeight) - 8;
+  const need = r.bottom - low; if (need <= 0) return;
+  const room = document.documentElement.scrollHeight - innerHeight - scrollY;
+  if (room >= need) scrollBy(0, need); else if (d.getBoundingClientRect().top - r.height > 70) d.classList.add('up');
 }
 /** Cierra los menús «⋯ Más» abiertos al elegir una de sus opciones o al tocar fuera (main.js lo escucha en todo el documento). */
 export function closeMenus(e) {
