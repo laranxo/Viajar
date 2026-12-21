@@ -8,7 +8,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.285.0 · 2026-12-21
+## 2.286.0 · 2026-12-21
 - ✏️ Roadbook editable: en Mapa › 📋 Roadbook, «Hacer editable» convierte las casillas de la pista que sigues en tus viñetas. Cambia km, icono, texto, peligro (! a !!!) y nota; añade, duplica o borra, con deshacer y rehacer. La pista (el GPX) no se toca. (PR 214)
 - 📌 Si le das la vuelta a la pista o cambia, la app lo avisa y «Recolocar» pone cada viñeta en su sitio por su posición. (PR 214)
 - 📂 El roadbook se guarda en un archivo con su pista para otro móvil u otra persona, y sale en GPX con las viñetas como puntos para otras apps. Navegar enseña tus viñetas con su peligro y su nota. (PR 214)
