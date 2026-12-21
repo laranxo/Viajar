@@ -10,6 +10,7 @@ import {fillExample, EXAMPLE_JOURNAL} from './ejemplo.js';
 import {exampleProfile, inExample, createExample, markExample, returnProfile, switchTo, create, keepDevice, dropPhotos, profName, activeProfile} from './profiles.js';
 import {photoItems} from './photos.js';
 import {items} from './backup.js';
+import {drawExamplePhotos} from './ejemplofotos.js';
 
 /** Botón que abre el viaje de ejemplo (o vuelve a él si ya está creado). cls: clases del botón. */
 export const exampleBtn = (cls = 'sm') => inExample() ? '' : html`<button class="${cls}" data-act="exOpen">🎓 ${exampleProfile() ? t('ej.go') : t('ej.open')}</button>`;
@@ -30,23 +31,27 @@ async function refill() {
   Object.assign(S.settings, {welcomed: true, noticeOk: true});
   S.live.backup = {items: items(S)};
   await dropPhotos(photos);
+  await drawExamplePhotos().catch(() => 0); // sin fotos (sin lienzo o sin sitio) el ejemplo vale igual
   await markExample({day: today()});
 }
 
 /** Pone en uso otro estado (o el ya puesto, sin st), lo guarda, abre el Panel y avisa (solo si se guardó). */
 async function use(st, msg) {
   if (st) useState(st);
-  if (!await commit()) return;
+  if (!await commit()) return false;
   if (location.hash !== '#panel') location.hash = 'panel';
   toast(msg);
+  return true;
 }
 
 /** Uno a la vez: dos toques seguidos cambiarían de perfil dos veces a medias y podrían mezclar los datos. */
 let busy = false;
 const once = fn => async () => { if (busy) return; busy = true; try { await fn(); } finally { busy = false; } };
 
-on('click', 'exOpen', once(async () => {
-  if (!await save()) return; // sin guardar lo de ahora no se cambia de perfil
+/** Abre el viaje de ejemplo (lo crea o lo rehace si hace falta). Devuelve true si quedó abierto y guardado. */
+async function openExample() {
+  if (inExample()) return true;
+  if (!await save()) return false; // sin guardar lo de ahora no se cambia de perfil
   const P = exampleProfile(), from = activeProfile().id;
   if (P) useState(await switchTo(P.id, S));
   else useState(await createExample(t('ej.profile'), S));
@@ -55,7 +60,10 @@ on('click', 'exOpen', once(async () => {
   const fresh = P && P.day === today() && S.journals.some(j => j.id === EXAMPLE_JOURNAL);
   if (!fresh) await refill();
   return use(null, fresh ? t('ej.opened') : t('ej.created'));
-}));
+}
+/** Abre el ejemplo y, ya en él, hace then() (p. ej. empezar un tutorial). Un toque a la vez. */
+export const withExample = then => once(async () => { if (await openExample()) await then?.(); })();
+on('click', 'exOpen', () => withExample());
 on('click', 'exLeave', once(async () => {
   if (!await save()) return;
   const P = returnProfile();
