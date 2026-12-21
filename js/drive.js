@@ -53,9 +53,10 @@ export function offroadOrder(ids) {
 }
 /**
  * Lo guardado para un grupo: S.settings.drive es {grupo: [{id, on}]}. Lo de antes (una sola lista para todos, hasta
- * la v2.254) vale para el vehículo de ahora: es el que tenía quien lo eligió.
+ * la v2.254) vale para el vehículo de ahora: es el que tenía quien lo eligió. A pie iba con la bici hasta la v2.283: sin
+ * lista propia, usa la de la bici.
  */
-const savedFor = (saved, group) => Array.isArray(saved) ? saved : byGroup(saved)[group];
+const savedFor = (saved, group) => Array.isArray(saved) ? saved : byGroup(saved)[group] ?? (group === 'foot' ? byGroup(saved).bike : undefined);
 /** Lo guardado por grupo ({} si no lo es: nada o la lista de antes). */
 const byGroup = s => s && typeof s === 'object' && !Array.isArray(s) ? s : {};
 

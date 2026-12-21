@@ -197,10 +197,15 @@ export function legRelief(l) {
   return (m[rev ? 'r' : 'f'] ??= profileStats(rev ? {...p, z: [...p.z].reverse()} : p));
 }
 
-/** Metros de curva por km de un tramo, en el sentido desde → hasta (curves.js curveSegs), o null si no se guardaron. */
+/**
+ * Curvas de un tramo en el sentido desde → hasta, como trozos {at, km, v} (km desde la salida, largo y m de curva por
+ * km; curves.js curveSegs) o null si no se guardaron. Guardado en el otro sentido, se da la vuelta.
+ */
 export function legCurves(l) {
   const own = S.live.osrm[legKey(l)], rev = !own && S.live.osrm[`${l.b}>${l.a}`], c = (own || rev)?.relief?.curves;
-  return c?.length ? (rev ? [...c].reverse() : c) : null;
+  if (!c?.v?.length || !(c.km > 0)) return null;
+  const segs = c.v.map((v, s) => ({at: s, km: Math.min(1, c.km - s), v}));
+  return rev ? segs.reverse().map(x => ({...x, at: c.km - x.at - x.km})) : segs;
 }
 /**
  * Curvas por delante, desde el tramo i, kmIn km dentro de él, hasta max km: el primer trecho seguido de km con
@@ -214,13 +219,11 @@ export function curvesAhead(legs, i, kmIn, max = 30) {
     const r = legs[j];
     if (r.l.terrain === 'ferry' || !(r.km > 0)) { base += r.km || 0; continue; }
     const c = legCurves(r.l); if (!c) return run && end();
-    const k = r.km / c.length;
-    for (let s = 0; s < c.length; s++) {
-      const at = base + s * k;
-      if (at + k <= 0) continue;
-      if (at >= max) break;
-      const len = Math.min(k, at + k, max - at); // el km en el que estás cuenta lo que queda de él
-      if (c[s] >= CURVY_M_KM) { run ??= {in: Math.max(0, at), km: 0, m: 0}; run.km += len; run.m += c[s] * len; }
+    const k = r.km / (c.at(-1).at + c.at(-1).km); // el trazado y los km del tramo pueden no cuadrar del todo
+    for (const g of c) {
+      const at = base + g.at * k, len = Math.min(g.km * k, at + g.km * k, max - at); // del km en el que estás, lo que queda
+      if (len <= 0) { if (at >= max) break; continue; }
+      if (g.v >= CURVY_M_KM) { run ??= {in: Math.max(0, at), km: 0, m: 0}; run.km += len; run.m += g.v * len; }
       else if (run) return end();
     }
     base += r.km;

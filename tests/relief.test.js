@@ -328,13 +328,15 @@ test('se ve en Ruta (cifras, perfil y fuente), en el Panel y en En ruta', async 
 
 test('curvas por delante (moto): el primer trecho revirado, «nada» si no hay y null sin el dato', () => {
   const l = {a: 'X', b: 'Y', terrain: 'convencional'}, legs = [{l, km: 20}];
-  const old = S.live.osrm;
-  S.live.osrm = {'X>Y': {relief: {curves: [0, 0, 0, 0, 0, 400, 500, 300, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}}};
+  const old = S.live.osrm, v = [0, 0, 0, 0, 0, 400, 500, 300, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  S.live.osrm = {'X>Y': {relief: {curves: {km: 20, v}}}};
   assert.deepEqual(curvesAhead(legs, 0, 0), {in: 5, km: 3, perKm: 400});
   assert.deepEqual(curvesAhead(legs, 0, 6.5), {in: 0, km: 1.5, perKm: (500 * 0.5 + 300) / 1.5}, 'ya dentro: lo que queda');
   assert.deepEqual(curvesAhead(legs, 0, 9), {none: true});
-  S.live.osrm = {'Y>X': {relief: {curves: [0, 400, ...Array(18).fill(0)]}}};
-  assert.equal(curvesAhead(legs, 0, 0).in, 18, 'guardado en el otro sentido: se da la vuelta');
+  // guardado en el otro sentido, con un último trozo de medio km: se da la vuelta y cuadra con los km
+  S.live.osrm = {'Y>X': {relief: {curves: {km: 19.5, v: [0, 400, ...Array(18).fill(0)]}}}};
+  const back = curvesAhead(legs, 0, 0);
+  assert.ok(Math.abs(back.in - 17.95) < 0.01 && Math.abs(back.km - 1.026) < 0.01, JSON.stringify(back));
   S.live.osrm = {'X>Y': {relief: {}}};
   assert.equal(curvesAhead(legs, 0, 0), null, 'sin el dato');
   S.live.osrm = old;

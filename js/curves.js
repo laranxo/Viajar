@@ -48,15 +48,25 @@ export function curviest(lines) {
 export const CURVY_M_KM = 250;
 /**
  * Metros de curva por km, de km en km de una línea completa [[lon, lat]] (no la simplificada: la simplificación se
- * come las curvas). Se guarda con el trazado del tramo y Navegar lo lee por delante (relief.js curvesAhead).
+ * come las curvas): {km: largo de la línea, v: [m/km de cada km]}; el último trozo es lo que sobra. Los bordes de cada
+ * km se interpolan, así un tramo recto largo dibujado con dos puntos no hace un trozo de muchos km. Se guarda con el
+ * trazado del tramo y Navegar lo lee por delante (relief.js curvesAhead).
  */
 export function curveSegs(line = [], segKm = 1) {
-  const out = [];
-  let part = [line[0]], km = 0;
+  const v = [];
+  if (line.length < 2) return {km: 0, v};
+  let part = [line[0]], into = 0, km = 0;
   for (let i = 1; i < line.length; i++) {
-    part.push(line[i]);
-    km += haversine({lat: line[i - 1][1], lon: line[i - 1][0]}, {lat: line[i][1], lon: line[i][0]});
-    if (km >= segKm || i === line.length - 1) { out.push(Math.round(curviness(part).perKm)); part = [line[i]]; km = 0; }
+    let a = line[i - 1];
+    const b = line[i];
+    let d = haversine({lat: a[1], lon: a[0]}, {lat: b[1], lon: b[0]});
+    while (into + d >= segKm) { // el borde del km cae en esta arista: se corta ahí
+      const f = (segKm - into) / d, cut = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+      part.push(cut); v.push(Math.round(curviness(part).perKm));
+      km += segKm; d -= segKm - into; a = cut; part = [cut]; into = 0;
+    }
+    part.push(b); into += d;
   }
-  return out;
+  if (into > 0.01) { v.push(Math.round(curviness(part).perKm)); km += into; }
+  return {km: Math.round(km * 1000) / 1000, v};
 }

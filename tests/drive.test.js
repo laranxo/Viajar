@@ -31,6 +31,9 @@ test('datos del modo conducción: de serie según el vehículo; lo guardado se l
   assert.equal(driveGroup('pie'), 'foot');
   const foot = driveItems(null, 'foot').map(x => x.id);
   assert.ok(!['fuel', 'limits', 'gauge', 'speed', 'curves'].some(id => foot.includes(id)), 'a pie: sin combustible, límites, gálibos ni velocidad');
+  // a pie iba con la bici: sin lista propia, se usa la de la bici (lo que no aplica se quita)
+  const fromBike = driveItems({bike: [{id: 'water', on: true}, {id: 'next', on: false}]}, 'foot');
+  assert.deepEqual(fromBike.slice(0, 2), [{id: 'water', on: true}, {id: 'next', on: false}]);
   // grupo de cada tipo de vehículo: ninguno sin grupo propio
   for (const type of Object.keys(VTYPES)) assert.ok(DRIVE_PRESETS[driveGroup(type)], type);
   assert.equal(driveGroup('camper'), 'home');

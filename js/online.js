@@ -139,11 +139,15 @@ export async function updateLegs(sc, onProgress, {retry = false, onWait, onStop}
     const engine = old ? (old.engine?.startsWith('ORS') ? 'ors' : 'osrm') : sc.engine || 'osrm', avoid = (old ? old.avoid : sc.avoid) || '';
     try {
       const {full, ...route} = await routePair(A, B, engine, avoid, true);
+      // guardado en el otro sentido (b>a): lo que se mide de a a b se da la vuelta antes de guardarlo con él
+      const rev = !!old && !S.live.osrm[legKey(l)], line = rev ? [...full].reverse() : full;
       let relief;
-      try {
-        const step = stepFor(route.km), {points, km} = sampleLine(full, step);
-        relief = {...await elevations(points, onWait), step, km, date: day, curves: curveSegs(full)}; // curvas: Navegar en moto
+      if (old && !needsRelief(l, old, day, retry)) relief = old.relief; // solo faltaban las curvas: el perfil se queda
+      else try {
+        const step = stepFor(route.km), {points, km} = sampleLine(line, step);
+        relief = {...await elevations(points, onWait), step, km, date: day};
       } catch (e) { relief = {failed: day, why: e.message}; }
+      relief = {...relief, curves: curveSegs(line)}; // curvas km a km: Navegar en moto
       // un tramo que ya tenía km conserva su trazado y sus km (y los sitios útiles ya descargados para él): solo gana el perfil
       if (old) old.relief = relief; else S.live.osrm[legKey(l)] = {...route, date: day, relief, ...avoid && {avoid}};
       if (!old) n++;

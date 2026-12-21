@@ -80,11 +80,14 @@ test('tipo de camino de un tramo: cada par de nodos con la vía que los une; las
   assert.match(pathsQuery([1, 2]), /node\(id:1,2\)->\.n;.+way\(bn\.n\)\["highway"\]/);
 });
 
-test('curvas de km en km: recta 0, curva cerrada por encima del umbral de Navegar', () => {
+test('curvas de km en km: recta 0, curva cerrada por encima del umbral de Navegar; bordes interpolados', () => {
   const line = [...straight(3), ...arc(160, 360, 3).map(([x, y]) => [x + 3000 / M, y])]; // 3 km rectos y una vuelta de 1 km
   const c = curveSegs(line);
-  assert.ok(c.length >= 3, `km a km (${c.length})`);
-  assert.equal(c[0], 0, 'la recta no tiene curvas');
-  assert.ok(c.at(-1) >= CURVY_M_KM, `la vuelta sí (${c.at(-1)})`);
-  assert.deepEqual(curveSegs([]), []);
+  assert.ok(Math.abs(c.km - 4) < 0.05, `largo (${c.km})`);
+  assert.equal(c.v.length, 4, 'km a km');
+  assert.deepEqual(c.v.slice(0, 3), [0, 0, 0], 'la recta no tiene curvas');
+  assert.ok(c.v[3] >= CURVY_M_KM, `la vuelta sí (${c.v[3]})`);
+  // una recta de 10 km dibujada con dos puntos son 10 trozos de 1 km, no uno
+  assert.equal(curveSegs([[0, 0], [10000 / M, 0]]).v.length, 10);
+  assert.deepEqual(curveSegs([]), {km: 0, v: []});
 });
