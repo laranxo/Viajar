@@ -6,10 +6,11 @@ import {t} from './i18n.js';
 import {S, save, useState} from './model.js';
 import {on, commit} from './events.js';
 import {toast, today} from './util.js';
-import {fillExample, EXAMPLE_JOURNAL} from './ejemplo.js';
-import {exampleProfile, inExample, createExample, markExample, returnProfile, switchTo, create, keepDevice, dropPhotos, profName, activeProfile} from './profiles.js';
+import {fillExample, EXAMPLE_JOURNAL, EXAMPLE_V} from './ejemplo.js';
+import {exampleProfile, inExample, markExample, returnProfile, switchTo, create, keepDevice, dropPhotos, profName, activeProfile} from './profiles.js';
 import {photoItems} from './photos.js';
 import {items} from './backup.js';
+import {drawExamplePhotos} from './ejemplofotos.js';
 
 /** Botón que abre el viaje de ejemplo (o vuelve a él si ya está creado). cls: clases del botón. */
 export const exampleBtn = (cls = 'sm') => inExample() ? '' : html`<button class="${cls}" data-act="exOpen">🎓 ${exampleProfile() ? t('ej.go') : t('ej.open')}</button>`;
@@ -30,32 +31,46 @@ async function refill() {
   Object.assign(S.settings, {welcomed: true, noticeOk: true});
   S.live.backup = {items: items(S)};
   await dropPhotos(photos);
-  await markExample({day: today()});
+  await drawExamplePhotos().catch(() => 0); // sin fotos (sin lienzo o sin sitio) el ejemplo vale igual
+  await markExample({day: today(), v: EXAMPLE_V});
+}
+/** El ejemplo abierto está al día: rellenado hoy, con esta versión del contenido y sin vaciar (se cerró la app antes de guardarlo). */
+const upToDate = P => P?.day === today() && P.v === EXAMPLE_V && S.journals.some(j => j.id === EXAMPLE_JOURNAL);
+/** Al abrir la app ya en el ejemplo: si es de otro día o de una versión anterior, se rehace (siempre va por el día 9 y trae lo último). */
+export async function freshenExample() {
+  if (!inExample() || upToDate(exampleProfile())) return;
+  await refill();
+  await commit();
 }
 
 /** Pone en uso otro estado (o el ya puesto, sin st), lo guarda, abre el Panel y avisa (solo si se guardó). */
 async function use(st, msg) {
   if (st) useState(st);
-  if (!await commit()) return;
+  if (!await commit()) return false;
   if (location.hash !== '#panel') location.hash = 'panel';
   toast(msg);
+  return true;
 }
 
 /** Uno a la vez: dos toques seguidos cambiarían de perfil dos veces a medias y podrían mezclar los datos. */
 let busy = false;
-const once = fn => async () => { if (busy) return; busy = true; try { await fn(); } finally { busy = false; } };
+const once = fn => async () => { if (busy) return false; busy = true; try { return await fn(); } finally { busy = false; } };
 
-on('click', 'exOpen', once(async () => {
-  if (!await save()) return; // sin guardar lo de ahora no se cambia de perfil
+/** Abre el viaje de ejemplo (lo crea o lo rehace si hace falta). Devuelve true si quedó abierto y guardado. */
+async function openExample() {
+  if (inExample()) return true;
+  if (!await save()) return false; // sin guardar lo de ahora no se cambia de perfil
   const P = exampleProfile(), from = activeProfile().id;
   if (P) useState(await switchTo(P.id, S));
-  else useState(await createExample(t('ej.profile'), S));
+  else useState(await create(t('ej.profile'), S)); // markExample (abajo) lo marca como ejemplo
   await markExample({from}); // «Volver a mi perfil» lleva al perfil desde el que lo abriste
-  // nuevo, vacío (se cerró la app antes de guardarlo) o de otro día: se rehace, para que siempre vaya por el día 9
-  const fresh = P && P.day === today() && S.journals.some(j => j.id === EXAMPLE_JOURNAL);
+  const fresh = upToDate(P); // nuevo, vacío, de otro día o de una versión anterior: se rehace
   if (!fresh) await refill();
   return use(null, fresh ? t('ej.opened') : t('ej.created'));
-}));
+}
+/** Abre el ejemplo y luego hace `then` (p. ej. empezar un tutorial). Un toque a la vez. Da false si no se abrió (otra acción en curso o no se pudo guardar). */
+export const withExample = then => once(async () => { const ok = await openExample(); if (ok) await then?.(); return ok; })();
+on('click', 'exOpen', () => withExample());
 on('click', 'exLeave', once(async () => {
   if (!await save()) return;
   const P = returnProfile();

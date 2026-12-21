@@ -35,11 +35,23 @@ export default async () => {
       assert.match(await p.textContent('main'), /Arena blanda/);
       await p.click('[data-act=rbEdit]'); await p.waitForTimeout(300);
       assert.ok(await p.locator('[data-act=rbOk]').count() > 0, 'propuestas con ✓ Vale');
+      // fotos dibujadas en los días del diario (sin descargar nada)
+      assert.ok(await p.evaluate(async () => { const {S} = await import('./js/model.js'); const {getPhoto} = await import('./js/photos.js');
+        const ids = S.days.flatMap(d => d.photos || []); return ids.length >= 5 && !!(await getPhoto(ids[0]))?.size; }), 'fotos en los días');
       await p.goto(URL0 + '#mantenimiento'); await p.waitForTimeout(400);
       assert.match(await p.textContent('main'), /Pinchazo reparado/, 'historial del vehículo');
       await p.click('[data-act=exLeave]'); await p.waitForTimeout(600);
       assert.equal(await p.locator('.ej-bar').count(), 0);
       assert.deepEqual(await S(), before, 'tus datos como estaban');
+      // un tutorial desde tu perfil: «🎓 Con el viaje de ejemplo» lo abre y sigue el mismo tutorial dentro
+      await p.goto(URL0 + '#ayuda'); await p.waitForTimeout(400);
+      await p.click('#ay-tutoriales [data-act=tour][data-t=diario]'); await p.waitForTimeout(400);
+      await p.click('#tour [data-tour=ex]'); await p.waitForTimeout(1500);
+      assert.ok(await p.isVisible('.ej-bar'), 'ya en el ejemplo');
+      assert.match(await p.textContent('#tour .tour-h'), /1\/\d/, 'el tutorial empieza otra vez');
+      assert.equal(await p.locator('#tour [data-tour=ex]').count(), 0, 'dentro del ejemplo no se ofrece');
+      await p.click('#tour [data-tour=x]');
+      await p.click('[data-act=exLeave]'); await p.waitForTimeout(600);
       assert.deepEqual(errs, []);
     } finally { await ctx.close(); }
   });

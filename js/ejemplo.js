@@ -20,10 +20,13 @@ import {fillLayers} from './ejemplopista.js';
 /** Ruta base del ejemplo y tramo en el que va «hoy» (Merzouga → Uarzazat). */
 export const EXAMPLE_ROUTE = 'R_MA';
 export const EXAMPLE_LEG = 4;
+/** Versión del contenido: súbela al cambiar lo que trae el ejemplo, y los ejemplos ya abiertos se rehacen solos. */
+export const EXAMPLE_V = 3;
 /** Días que lleva de viaje. */
 export const EXAMPLE_DAYS = 8;
 /** Cambio inventado del dírham (MAD por euro): el del propio usuario («tu cambio»), sin conexión. */
-export const MAD_RATE = 10.8;
+const MAD_RATE = 10.8;
+const ODO = 153195; // cuentakilómetros de hoy: último repostaje, mantenimiento y viaje
 /** Id del diario del ejemplo: si falta, el perfil de ejemplo está sin rellenar. */
 export const EXAMPLE_JOURNAL = 'ej_j1'; // i18n: no (id)
 /** Viajeros del Xeito y del Land Cruiser del convoy (nombres inventados, iguales en todos los idiomas). */
@@ -59,7 +62,7 @@ const ENTRIES = [
   [6, 'generales', 400, 'MAD', 'MRZ', 'camel', {pay: 'efectivo', by: 2}],
   [6, 'vida', 200, 'MAD', 'MRZ', 'market', {pay: 'efectivo', by: 0}],
   [6, 'vida', 150, 'MAD', 'MRZ', 'camping', {sleep: 'camping', pay: 'efectivo', by: 1}],
-  [7, FUEL_CAT, 875, 'MAD', 'MRZ', 'fuelMA', {liters: 70, odo: 153195, full: true, terrain: 'pista', pay: 'efectivo', by: 0}],
+  [7, FUEL_CAT, 875, 'MAD', 'MRZ', 'fuelMA', {liters: 70, odo: ODO, full: true, terrain: 'pista', pay: 'efectivo', by: 0}],
   [7, 'vida', 150, 'MAD', 'MRZ', 'camping', {sleep: 'camping', pay: 'efectivo', by: 3}],
   [7, 'reembolso', 25, 'EUR', 'MRZ', 'refund', {pay: 'efectivo'}]
 ];
@@ -90,7 +93,7 @@ export function fillExample(now = Date.now()) {
     saveDay(S.days, {journal: J.id, date: at(now, k), country: p?.country, odo, notes: t(`ej.day.${key}`),
       place: kind ? {kind, name: p?.name || '', lat: p?.lat, lon: p?.lon} : {}}, () => id('day', k));
   }
-  S.trip = {[sc.id]: {i: EXAMPLE_LEG, odo: 153195}};
+  S.trip = {[sc.id]: {i: EXAMPLE_LEG, odo: ODO}};
   S.ret = {due: `${at(now, EXAMPLE_DAYS + 1)}T20:00`, plate: '1234 XEI', via: t('ej.ret.via')}; // i18n: no (matrícula inventada)
   fillLayers(id('day', 6), k => at(now, k)); // la pista de las dunas, puntos marcados y el paseo del día 6
   papers(now);
@@ -103,14 +106,14 @@ function vehicles(now) {
   const V = S.vehicle;
   delete V.example;
   const m = V.maint;
-  Object.assign(m, {odo: 153195, odoDate: at(now, 7)});
+  Object.assign(m, {odo: ODO, odoDate: at(now, 7)});
   // revisión hecha antes de salir y un par de tareas que tocan pronto
   for (const x of m.tasks) Object.assign(x, x.id === 'refrigerante' ? {lastKm: 95000} : {lastKm: 150000, lastDate: at(now, -10)});
   m.log = [
     {id: id('log', 1), kind: 'revision', date: at(now, -10), km: 150000, title: t('ej.log.service'), place: t('ej.log.home'), cost: 480, cur: 'EUR'},
     {id: id('log', 2), kind: 'averia', date: at(now, 5), km: 153150, title: t('ej.log.puncture'), place: 'Rissani'}, // i18n: no (lugar)
     {id: id('log', 3), kind: 'arreglo', date: at(now, 5), km: 153160, title: t('ej.log.fix'), place: 'Rissani', // i18n: no (lugar)
-      fix: t('ej.log.fixHow'), shop: t('ej.log.shop'), expense: id('e', 13)} // el gasto del pinchazo (ENTRIES[13])
+      fix: t('ej.log.fixHow'), shop: t('ej.log.shop'), expense: id('e', ENTRIES.findIndex(e => e[5] === 'puncture'))} // el gasto del pinchazo
   ];
   const friend = {...typedVehicle('todoterreno', t('ej.veh.friend')), id: id('veh', 2), make: 'Toyota Land Cruiser HZJ78', year: 2004, // i18n: no (modelo)
     tanks: [90, 90], cons: 13, occupants: 2, awd: true};

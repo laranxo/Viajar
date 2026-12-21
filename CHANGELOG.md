@@ -8,10 +8,15 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.300.0 · 2026-12-21
+## 2.301.0 · 2026-12-21
 - ▸ Países: al cambiar de país ya no se abre un apartado de datos que no abriste. Cada categoría (Seguros, Visados…) se recuerda por su nombre; antes, por su puesto en la lista. (PR 231)
 - ▾ «Desplegar todo» y «Plegar todo» valen solo mientras estás en la pantalla: al volver, sale como la dejaste y no con todo abierto. Lo que abres o pliegas tocando un título se sigue recordando. (PR 231)
 - 🧹 Al actualizar, todas las pantallas vuelven a salir plegadas como de serie, una sola vez: lo que dejó abierto «Desplegar todo» no se distinguía de lo que abriste tú. (PR 231)
+
+## 2.300.0 · 2026-12-21
+- 🎓 Cada tutorial guiado trae «Con el viaje de ejemplo»: lo abre y sigue el tutorial con datos de muestra, sin tocar los tuyos. (PR 229)
+- 📷 Los días del viaje de ejemplo traen fotos dibujadas, así ves cómo quedan en el Diario y en el Libro del viaje. (PR 229)
+- 🔄 Si ya tenías abierto el viaje de ejemplo, se pone al día solo al abrir la app tras una versión nueva (antes solo cambiaba al día siguiente). (PR 229)
 
 ## 2.299.0 · 2026-12-21
 - 🇬🇪 Tres países nuevos de la ruta de la seda: Georgia, Armenia y Azerbaiyán, en una región nueva, Cáucaso y Asia central. Gasóleo, cambio, visado, aduana, seguro obligatorio georgiano y armenio, impuesto ecológico armenio, seguridad, clima, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 228)
