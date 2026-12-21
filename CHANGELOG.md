@@ -9,8 +9,8 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.292.0 · 2026-12-21
-- 🧭 Navegar con tus viñetas: la siguiente cambia al PASARLA, no al acercarte, así que dos cruces seguidos no se saltan; un salto del GPS (túnel, ida y vuelta) no la mueve. Aviso una vez al acercarte, con su peligro. (PR 996)
-- ◀ ▶ y el mando (↑ ↓) mueven las viñetas a mano; en Ajustes › Modo conducción eliges avanzar con el GPS y a mano, solo con el GPS o solo a mano. (PR 996)
+- 🧭 Navegar con tus viñetas: la siguiente cambia al PASARLA, no al acercarte, así que dos cruces seguidos no se saltan; un salto del GPS (túnel, ida y vuelta) no la mueve. Aviso una vez al acercarte, con su peligro. (PR 222)
+- ◀ ▶ y el mando (↑ ↓) mueven las viñetas a mano; en Ajustes › Modo conducción eliges avanzar con el GPS y a mano, solo con el GPS o solo a mano. (PR 222)
 
 ## 2.290.0 · 2026-12-21
 - 🗺 Cruces de OpenStreetMap en el roadbook: en ⚙️ Generar viñetas, «Descargar cruces de OpenStreetMap» trae, con conexión y una vez, los caminos junto a la pista. El generador sabe entonces dónde hay un cruce y si sigues recto, giras o tomas una bifurcación, y avisa de rotondas, vados, puentes, túneles, barreras y cambios de firme. Se guarda con la pista y funciona sin conexión. (PR 220)
