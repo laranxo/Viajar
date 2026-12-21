@@ -5,14 +5,14 @@ import {hq, titled} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, journal, jName, save} from '../model.js';
 import {cname} from '../countries.js';
-import {kpi, options, chart, actionBar, paged} from '../components.js';
+import {kpi, options, chart, actionBar, paged, moreMenu, dangerItem} from '../components.js';
 import {openDay} from './hoy.js';
 import {on, commit, render} from '../events.js';
 import {allowPro} from '../apoyoui.js';
 import {dayPhotoIds} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
 import {screenOn} from '../nav.js';
-import {$, fmt, fdate, today, uid, toast, download, geoUrl, shareFile, thin, sure} from '../util.js';
+import {$, esc, fmt, fdate, today, uid, toast, download, geoUrl, shareFile, thin, sure} from '../util.js';
 import {eur} from '../money.js';
 import {GROUPS, METRICS, KINDS, SLEEP, PAY, chartData, summary, daysWithKm, newJournal, defaultCharts, entriesOf, daysOf, packJournal, mergeJournal, daily, averages, fileName, nightLabel} from '../journal.js';
 import {catsOf, catName} from '../cats.js';
@@ -59,9 +59,11 @@ export function view() {
   </tbody></table></div>` : ''}
 
   <h2>${t('j.days', {n: D.length})} ${hq('diario.dias')}</h2>
-  <div class="btns"><a class="btn sm pri" href="#hoy" data-act="dayEdit" data-date="${today()}">${t('j.today')}</a>${screenOn('libro') ? html`<a class="btn sm" href="#libro">📕 ${t('nav.tab.libro')}</a>` : ''}</div>
+  <div class="btns"><a class="btn sm pri" href="#hoy" data-act="dayEdit" data-date="${today()}">＋ ${t('j.today')}</a>${screenOn('libro') ? html`<a class="btn sm" href="#libro">📕 ${t('nav.tab.libro')}</a>` : ''}</div>
   ${D.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.date')}</th><th class="n">${t('j.th.kmDay')}</th><th class="n">${t('j.th.odo')}</th><th>${t('hoy.country')}</th><th>${t('track.night')}</th><th>${t('j.th.note')}</th></tr></thead><tbody>
-  ${pg.rows.map(d => html`<tr><td><span class="tt">${fdate(d.date)}</span><a class="btn sm" href="#hoy" data-act="dayEdit" data-date="${d.date}" aria-label="${t('j.fixDay', {date: fdate(d.date)})}">✎</a><button class="sm" data-act="dayDel" data-id="${d.id}" aria-label="${t('j.delDay')}">✕</button></td><td class="n">${d.km != null ? fmt(d.km) : '—'}</td><td class="n">${d.odo ? fmt(d.odo) : '—'}</td><td>${cname(d.country)}</td>
+  ${pg.rows.map(d => html`<tr data-row="dayEdit" data-date="${d.date}"><td><span class="tt">${fdate(d.date)}</span>${moreMenu([
+    html`<a class="btn sm" href="#hoy" data-act="dayEdit" data-date="${d.date}">✎ ${t('j.fixDay', {date: fdate(d.date)})}</a>`,
+    dangerItem('dayDel', t('j.delDay'), `data-id="${esc(d.id)}"`)])}</td><td class="n">${d.km != null ? fmt(d.km) : '—'}</td><td class="n">${d.odo ? fmt(d.odo) : '—'}</td><td>${cname(d.country)}</td>
     <td>${nightLabel(d.place)}${d.place?.lat != null ? html` <a href="${geoUrl(d.place)}">📍</a>` : ''}</td><td class="wide">${d.photos?.length ? html`<a href="#hoy" data-act="dayEdit" data-date="${d.date}" aria-label="${t('j.photos', {n: d.photos.length})}">📷${d.photos.length}</a> ` : ''}${dayOutings(d)}${d.notes || ''}</td></tr>`)}
   </tbody></table></div>${pg.more}` : html`<p class="small muted">${t('j.days.none')}</p>`}
 
@@ -79,8 +81,10 @@ export function view() {
 function trackCard(E, D) {
   const pts = trackPoints(E, D), T = pts.length > 1 ? trackSummary(pts, E, D, S.live.track) : null, X = journal().trace;
   return html`<h2>${t('map.layer.real')} ${hq('diario.recorrida')}</h2>
-  ${actionBar('', html`${T ? html`<button class="pri" data-act="jTrace">${t('j.track.trace')}</button>` : ''}${T || X ? html`<a class="btn" href="#mapa" data-act="jTrackMap">${t('j.track.map')}</a>` : ''}
-    <label class="btn" for="jTraceIn">${t('j.gpxin.import')}</label><input type="file" id="jTraceIn" data-ch="jTraceImport" accept=".gpx,application/gpx+xml" hidden>`)}
+  ${actionBar('', T || X ? html`<a class="btn pri" href="#mapa" data-act="jTrackMap">🗺️ ${t('j.track.map')}</a>
+    ${moreMenu([T ? html`<button class="sm" data-act="jTrace">↻ ${t('j.track.trace')}</button>` : '', html`<label class="btn sm" for="jTraceIn">${t('j.gpxin.import')}</label>`])}`
+    : html`<label class="btn" for="jTraceIn">${t('j.gpxin.import')}</label>`)}
+  <input type="file" id="jTraceIn" data-ch="jTraceImport" accept=".gpx,application/gpx+xml" hidden>
   ${T ? html`<div class="kpis">
     ${kpi(fmt(T.km) + ' km', t('j.track.points', {n: T.points}))}${kpi(fmt(T.roadKm) + ' km', t('j.track.road'))}
     ${kpi(T.odo ? fmt(T.odo) + ' km' : '—', t('j.track.odo'))}
@@ -155,7 +159,7 @@ on('click', 'jDel', () => {
 });
 
 /* ---------- Días ---------- */
-// los días se apuntan y se corrigen en Hoy: ✎ lo abre con la fecha de ese día
+// los días se apuntan y se corrigen en Hoy: tocar el día (o ⋯ › ✎) lo abre con la fecha de ese día
 on('click', 'dayEdit', el => openDay(el.dataset.date));
 on('click', 'dayDel', el => {
   const d = S.days.find(x => x.id === el.dataset.id);

@@ -461,7 +461,8 @@ img.ph-none{display:none}
 details.smenu{position:relative}details.smenu>summary{list-style:none}details.smenu>summary::-webkit-details-marker{display:none}
 details.smenu .menu{position:absolute;inset-inline-end:0;top:100%;width:max-content;z-index:20;display:grid;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px #0003;white-space:nowrap}
 details.cats-more>summary{list-style:none;display:inline-flex}details.cats-more>summary::-webkit-details-marker{display:none}
-details.smenu .menu>*{justify-content:flex-start;text-align:start}details.smenu .menu .danger{color:var(--bad)}details.smenu>summary.btn{cursor:pointer} /* «⋯ Más»: frases a la izquierda; borrar, en rojo y la última */
+[data-row]{cursor:pointer} /* lista: tocar la fila la abre */
+details.smenu .menu>*{justify-content:flex-start;text-align:start}.danger{color:var(--bad)}details.smenu>summary.btn{cursor:pointer} /* «⋯ Más»: frases a la izquierda; borrar, en rojo y la última */
 .addstop .row{margin-top:6px;align-items:center}.routebar{align-items:flex-end}.routebar .btns>button{flex:0 0 auto;min-width:36px}
 .stoplist .leg label{display:grid;gap:2px;font-size:0.75rem;color:var(--mut)}.stoplist .leg .row{gap:8px;align-items:flex-start}
 /* Mapa: paradas que se arrastran, «+» de cada tramo, mover con el centro y pantalla completa con la hoja de paradas */

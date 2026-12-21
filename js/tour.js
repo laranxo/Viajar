@@ -117,7 +117,7 @@ export const TUTORIALS = {
     ['calendario', '#start'],
     ['calendario', head('calendario.epoca')],
     ['calendario', '[data-act=icsGet]'],
-    ['escenarios', '[data-act=scnDup]'],
+    ['escenarios', 'main .btns > details.smenu'], // i18n: no (selector: «＋ Escenario ▾»)
     ['cuaderno', head('cuaderno.notas')]
   ]),
   mantenimiento: tour('mantenimiento', [

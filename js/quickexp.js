@@ -33,8 +33,9 @@ function catsByUse(st) {
  * Formulario de apuntar. J: diario; date: fecha del apunte (en Hoy, la del día que miras); country y cur: los de
  * partida; last: lastUsed(); odo: cuentakilómetros de referencia (placeholder); city: sitio del día.
  * dated: con la fecha, el cuentakilómetros y la noche (Gastos). corner: «?» en la esquina; more: el «?» de «Más».
+ * cats: «✎ Partidas» bajo los botones de partida (no entre ellos: no es una partida); Gastos lo tiene aparte.
  */
-export function quickForm({J, date, country, cur, last = {}, odo = '', city = '', dated = false, corner = '', more}) {
+export function quickForm({J, date, country, cur, last = {}, odo = '', city = '', dated = false, corner = '', more, cats = true}) {
   const st = S.settings, people = peopleOf(J);
   return html`<form id="qf" class="card" data-sub="quick" data-date="${date}">${corner}<button hidden disabled aria-hidden="true"></button>
     <div class="row qamt">
@@ -61,7 +62,8 @@ export function quickForm({J, date, country, cur, last = {}, odo = '', city = ''
     </div>
     <div class="chips">${catsByUse(st).map(c => c.k === FUEL_CAT
       ? html`<button class="chip" name="cat" value="${c.k}" data-fuel aria-controls="q_fuel" aria-expanded="false">⛽ ${c.name}</button>`
-      : html`<button class="chip" name="cat" value="${c.k}">${c.name}</button>`)}${catsLink('chip')}</div>
+      : html`<button class="chip" name="cat" value="${c.k}">${c.name}</button>`)}</div>
+    ${cats ? html`<div class="row tight">${catsLink()}</div>` : ''}
     <details class="fx"><summary class="small">${dated ? t('exp.moreFields') : t('hoy.more')} ${hq(more)}</summary><div class="row">
       <div><label for="q_c">${t('hoy.country')}</label><select id="q_c" data-ch="conv" data-conv="country">${countryOptions(country)}</select></div>
       <div><label for="q_pay">${t('hoy.pay')}</label><select id="q_pay">${options(Object.entries(PAY), last.pay || 'efectivo')}</select></div>
