@@ -113,6 +113,29 @@ export default async () => {
     await restore();
   });
 
+  await ok('vuelta circular: ⋯ › 🔁 en una parada mete una vuelta de un día que vuelve a ella; ↶ Deshacer y otra vez gira', async () => {
+    await page.route('https://nominatim.openstreetmap.org/**', r => r.abort()); // el país, con el mapa de fronteras
+    const ids = () => page.evaluate(async () => (await import('./js/route.js')).stopsOf((await import('./js/model.js')).scn()));
+    const saved = await page.evaluate(async () => { const M = await import('./js/model.js'), sc = M.scn(), old = structuredClone({legs: sc.legs, origin: sc.origin ?? null});
+      sc.legs = [{a: 'TNM', b: 'RAK', terrain: 'convencional', km: null, toll: null, ferryEur: null}]; return old; });
+    try {
+      await go('ruta'); await go('mapa'); await page.waitForTimeout(600);
+      const loop = async () => { const before = (await ids()).join(); await page.locator('main .stoplist .stop[data-s="1"] [data-act=stopLoop]').dispatchEvent('click');
+        for (let k = 0; k < 40 && (await ids()).join() === before; k++) await page.waitForTimeout(250); return ids(); };
+      const L = await loop();
+      assert.equal(L.length, 6); assert.deepEqual([L[0], L[1], L[5]], ['TNM', 'RAK', 'RAK'], 'vuelve a Marrakech');
+      assert.match(await page.textContent('#toast'), /Vuelta circular de unos \d+ km \(un día\) desde Marrakech/);
+      await page.click('[data-act=routeUndo]'); await page.waitForTimeout(300);
+      assert.deepEqual(await ids(), ['TNM', 'RAK'], 'se deshace de una vez');
+      const L2 = await loop();
+      assert.equal(L2.length, 6); assert.notDeepEqual(L2.slice(2, 5), L.slice(2, 5), 'la segunda gira hacia otro lado');
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.unroute('https://nominatim.openstreetmap.org/**');
+      await page.evaluate(async o => { const M = await import('./js/model.js'); Object.assign(M.scn(), o); await M.save(); }, saved);
+    }
+  });
+
   await ok('partidas: «✎ Partidas» lleva a Ajustes; crear, renombrar, ocultar y fusionar', async () => {
     await go('gastos');
     await page.click('[data-act=goCats]'); await page.waitForTimeout(400);

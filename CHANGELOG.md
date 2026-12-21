@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.280.0 · 2026-12-21
+- 🔁 Vuelta circular: en Ruta o Mapa, ⋯ de una parada › «Vuelta circular de un día desde aquí» añade una vuelta de tus km por día que vuelve a esa parada sin repetir camino. Si no te gusta, «↶ Deshacer» y otra vez: gira hacia otro lado. Sin clave ni botones nuevos. (PR 197)
+
 ## 2.279.1 · 2026-12-21
 - Por dentro: en Safari, las teselas de relieve que se dejan de ver al cambiar de pantalla ya no dejan errores sin capturar; y una prueba vigila que la app, al actualizarse, baje solo lo que cambia. (PR 209)
 
