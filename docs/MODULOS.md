@@ -159,6 +159,7 @@ aquí** en su grupo.
 | `js/ics.js` | Recordatorios en el calendario del móvil (D-10): archivo .ics con caducidades, último día de visado e importación por país, plan de regreso y mantenimiento con fecha, cada uno con su alarma. |
 | `js/landui.js` | Bloque «¿Puedo dormir aquí?» de En ruta (GPS) y botón en la ficha de cualquier punto del Mapa. |
 | `js/datosui.js` | Ajustes › Mis datos: copia de seguridad, restaurar con «Deshacer», sincronizar, perfiles y «Este móvil» (`fillDevice`). |
+| `js/exportall.js` | «📦 Llevarme todo»: un ZIP con la copia, cada ruta en GPX y KML, cada diario (gastos y días en CSV, recorrido en GPX), las pistas y un LEEME (`allFiles`, `allZip`). |
 | `js/netui.js` | Ajustes › Conexión y privacidad: servicios en línea, estado de las conexiones con «Probar» y privacidad (`statsNote`). |
 | `js/mapsui.js` | Mapa › «Mapas y pistas»: mapas sin conexión y relieve (`fillMaps`), zonas ligeras (`fillZones`), GPX y KML, y las pistas con sus botones. |
 | `js/catsui.js` | Ajustes › Partidas. |

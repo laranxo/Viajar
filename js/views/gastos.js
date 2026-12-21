@@ -4,7 +4,7 @@ import {t} from '../i18n.js';
 import {hq} from '../helpitems.js';
 import {S, DB, journal, jName, journalScn} from '../model.js';
 import {startCountry, cname, ccur} from '../countries.js';
-import {readTable, prepare, toEntries, FIELD_NAMES, OWN_COLUMNS} from '../importer.js';
+import {readTable, prepare, toEntries, FIELD_NAMES, ownCsv} from '../importer.js';
 import {colName} from '../xlsx.js';
 import {PAY, money, entriesOf, daysOf, daily, forecast, planLifePerDay, lastUsed} from '../journal.js';
 import {realConsumption} from '../consumo.js';
@@ -144,19 +144,8 @@ on('click', 'photoSee', async el => {
   if (p) showPhoto(p, `${e?.date || ''} · ${fmt(e?.amount, 2)} ${e?.cur || ''}`); else toast(t('doc.photo.none'));
 });
 on('click', 'expDel', async el => { if (!sure()) return; S.expenses = S.expenses.filter(x => x.id !== el.dataset.id); await delPhoto(el.dataset.id); return commit(); });
-/**
- * Celda de CSV (RFC 4180): entre comillas si lleva «;», comillas o saltos de línea; un texto que empieza por = + - @
- * lleva delante «'» para que Excel no lo abra como fórmula (A-21). Los números van tal cual.
- */
-export function csvCell(v) {
-  if (v == null) return '';
-  if (typeof v === 'number') return String(v);
-  let s = String(v);
-  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
-  return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
 on('click', 'csvCopy', async () => {
-  const csv = [OWN_COLUMNS.join(';'), ...entriesOf(journal().id).map(e => [e.date, e.country, e.city, e.cat, e.amount, e.cur, e.rate, e.notes || '', e.kind, e.pay || ''].map(csvCell).join(';'))].join('\n');
+  const csv = ownCsv(entriesOf(journal().id));
   try { await navigator.clipboard.writeText(csv); toast(t('exp.csv.ok')); } catch { toast(t('exp.csv.fail')); }
 });
 on('change', 'impFile', async el => {

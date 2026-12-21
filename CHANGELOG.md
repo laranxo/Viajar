@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.270.0 · 2026-12-21
+- 📦 Ajustes › Mis datos › «Llevarme todo» baja un ZIP con todo lo tuyo en formatos abiertos: la copia completa, cada ruta en GPX y KML, cada diario (gastos y días en CSV, el recorrido en GPX) y tus pistas, con un LEEME que dice qué abre cada archivo. Sin cuenta y sin conexión. (PR 996)
+
 ## 2.269.0 · 2026-12-21
 - 🔒 Ajustes › Privacidad empieza con «Nuestra promesa»: sin cuenta, tus datos solo en tu móvil, sin anuncios, lo gratis sigue gratis y te llevas todo cuando quieras. Debajo, «Qué sale de tu móvil, servicio a servicio» dice qué se envía, a quién y cuándo. (PR 201)
 

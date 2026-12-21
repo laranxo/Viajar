@@ -156,7 +156,7 @@ En la app, este aviso sale una vez en el Panel (hasta pulsar «Entendido»), res
 
 ## Privacidad y contador de usuarios
 
-**Promesa (Ajustes › Privacidad):** sin cuenta; tus datos solo en tu móvil; sin anuncios ni venta de datos; lo que hoy es gratis sigue gratis, y usar la app sin conexión y la seguridad nunca serán de pago; exportas todo cuando quieras (copia, GPX, KML y Excel); si algún día tienes Pro y lo dejas, no pierdes nada. En Ajustes › Privacidad, «Qué sale de tu móvil, servicio a servicio» lista cada envío (`set.flows` en `locales/`): al añadir un servicio nuevo, añádelo ahí.
+**Promesa (Ajustes › Privacidad):** sin cuenta; tus datos solo en tu móvil; sin anuncios ni venta de datos; lo que hoy es gratis sigue gratis, y usar la app sin conexión y la seguridad nunca serán de pago; exportas todo cuando quieras (Ajustes › Mis datos › «Llevarme todo»: un ZIP con la copia, GPX, KML y CSV); si algún día tienes Pro y lo dejas, no pierdes nada. En Ajustes › Privacidad, «Qué sale de tu móvil, servicio a servicio» lista cada envío (`set.flows` en `locales/`): al añadir un servicio nuevo, añádelo ahí.
 
 Tus datos (viajes, gastos, diario, fotos, papeles) se guardan solo en el móvil: no hay cuentas ni servidor propio. Con conexión, la app pide datos a los servicios públicos de la tabla de arriba y de Ajustes › Conexiones.
 
