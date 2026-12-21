@@ -50,6 +50,9 @@ export function hq(id, corner = false) {
   return html`<button type="button" class="hq${corner ? ' corner' : ''}" data-hq="${id}" aria-label="${t('hq.aria', {t: x.t})}" title="${t('hq.title')}">?</button>`;
 }
 
+/** Título (h2) de un bloque: el nombre de su ayuda y su «?». Con el «?» en el título, el bloque se pliega (js/fold.js). */
+export const titled = id => { const q = hq(id); return html`<h2>${item(id).t} ${q}</h2>`; };
+
 /**
  * Pega cada «?» a la última palabra que le precede (envueltos en un .nobr), para que nunca salte solo a la línea
  * siguiente en títulos y párrafos estrechos (móvil, textos largos en inglés o francés). Si esa palabra está en un
