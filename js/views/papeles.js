@@ -14,6 +14,7 @@ import {dropPhotos} from '../profiles.js';
 import {docTemplates, docStatus, DOC_CLASS} from '../docs.js';
 import {petPlan, PET_SRC} from '../pets.js';
 import {radioPlan, RADIO_SRC} from '../radio.js';
+import {dronePlan, DRONE_SRC} from '../drones.js';
 import {link, field} from '../components.js';
 import {PACK_GROUPS, packContext, packTemplate, missingItems, packProgress} from '../packing.js';
 
@@ -97,9 +98,14 @@ function petView(R) {
   <label class="small"><input type="checkbox" data-ch="petSet" ${on ? 'checked' : ''}> ${t('pet.with')}</label>
   ${on ? petPlan(R.visited).map(x => html`<div class="warn ${PET_LVL[x.lvl]} small">${t(`pet.${x.k}`, {list: (x.cc || []).map(cname).join(', ')})}${x.src ? html` <span class="muted">(${link(PET_SRC[x.src].url, PET_SRC[x.src].name)})</span>` : ''}</div>`) : ''}`;
 }
-/** Walkies y emisoras: qué se puede usar sin licencia en los países de la ruta, con su fuente. */
+/** Un grupo de países con su regla (walkies o drones): color, «Dato dudoso» si toca, texto y fuentes con su fecha. */
+const ruleRow = (x, text, SRC) => { const src = x.src.map(k => SRC[k]); return html`<div class="warn ${PET_LVL[x.lvl]} small"><b>${x.cc.map(cname).join(', ')}</b>: ${text}${x.doubt ? html` <b>${t('doubt.title')}</b>` : ''}${src.length ? html` <span class="muted">(${src.map((s, i) => html`${i ? ' · ' : ''}${link(s.url, s.name)}`)}, ${t('pc.consulted', {date: fdate(src.map(s => s.date).sort().at(-1))})})</span>` : ''}</div>`; };
+/** Walkies, emisoras y drones: qué se puede llevar y usar en los países de la ruta, con su fuente. */
 const radioView = R => html`<h2>📻 ${t('radio.title')} ${hq('papeles.radio')}</h2>
-  ${radioPlan(R.visited).map(x => html`<div class="warn ${PET_LVL[x.lvl]} small"><b>${x.cc.map(cname).join(', ')}</b>: ${t(`radio.${x.k}`)}${x.src ? html` <span class="muted">(${link(RADIO_SRC[x.src].url, RADIO_SRC[x.src].name)}${x.k === 'us' ? html` · ${link(RADIO_SRC.gmrs.url, RADIO_SRC.gmrs.name)}` : ''})</span>` : ''}</div>`)}`;
+  ${radioPlan(R.visited).map(x => ruleRow(x, t(`radio.${x.k}`), RADIO_SRC))}
+  ${R.visited.length ? html`<h3 class="small">🛸 ${t('drone.title')}</h3>
+  ${dronePlan(R.visited).map(x => ruleRow(x, t(`drone.${x.k}`), DRONE_SRC))}
+  <p class="small muted">${t('drone.zones')}</p>` : ''}`;
 on('change', 'petSet', el => { S.settings.pet = el.checked; return commit(); });
 
 /** Grupos abiertos: siguen abiertos al marcar, añadir o quitar (cada cambio repinta la pantalla). */

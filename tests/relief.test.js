@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {fresh, scenario} from './helpers.mjs';
 import {S} from '../js/model.js';
 import {compute} from '../js/calc.js';
-import {tileOf, terrarium, TERRAIN, sampleLine, profileStats, reliefEffect, vehicleMass, climbSpeed, legRelief, reliefWarnings, reliefAhead, needsRelief, BIKE_W, stepFor, MAX_POINTS, STEP_KM, BASE_M_KM} from '../js/relief.js';
+import {tileOf, terrarium, TERRAIN, sampleLine, profileStats, reliefEffect, vehicleMass, climbSpeed, legRelief, reliefWarnings, reliefAhead, curvesAhead, needsRelief, BIKE_W, stepFor, MAX_POINTS, STEP_KM, BASE_M_KM} from '../js/relief.js';
 import {updateLegs, engineMode} from '../js/online.js';
 import {typePreset} from '../js/vehicles.js';
 import {elevations, ELEVATION_LIMIT, png} from '../js/elevnet.js';
@@ -142,6 +142,11 @@ test('por delante: la subida y la bajada fuerte en los próximos km, escaladas a
   assert.deepEqual(reliefAhead(legs, 0, 30, 5).map(x => x.kind), ['up'], 'dentro de la subida: en 0 km');
   assert.equal(reliefAhead(legs, 0, 30, 5)[0].in, 0);
   const type = S.vehicle.type;
+  // subida por colores: la pendiente de cada km, al 10 % (perfil sintético), que suma lo que dura la subida
+  const bar = A[0].bar;
+  assert.ok(bar.length > 5 && bar.filter(g => g.grade > 0.07 && g.grade < 0.13).length >= bar.length - 2, 'km a km, cerca del 10 % (salvo los bordes)');
+  near(bar.reduce((a, g) => a + g.km, 0), A[0].km, 2.5, 'lo que dura la subida');
+  assert.equal(A[1].bar, undefined, 'las bajadas no llevan barra');
   S.vehicle.type = 'pie';
   assert.deepEqual(reliefAhead(legs, 0, 0, 150).map(x => x.kind), ['up'], 'a pie la bajada larga no es aviso');
   S.vehicle.type = type;
@@ -319,4 +324,20 @@ test('se ve en Ruta (cifras, perfil y fuente), en el Panel y en En ruta', async 
   assert.match(String(panel.view()), /↗ [\d.]+ m.*subida acumulada · techo/s);
   assert.match(String(enruta.view()), /⛰ Subida en 10 km/);
   assert.equal(sc.legs.length, 1);
+});
+
+test('curvas por delante (moto): el primer trecho revirado, «nada» si no hay y null sin el dato', () => {
+  const l = {a: 'X', b: 'Y', terrain: 'convencional'}, legs = [{l, km: 20}];
+  const old = S.live.osrm, v = [0, 0, 0, 0, 0, 400, 500, 300, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  S.live.osrm = {'X>Y': {relief: {curves: {km: 20, v}}}};
+  assert.deepEqual(curvesAhead(legs, 0, 0), {in: 5, km: 3, perKm: 400});
+  assert.deepEqual(curvesAhead(legs, 0, 6.5), {in: 0, km: 1.5, perKm: (500 * 0.5 + 300) / 1.5}, 'ya dentro: lo que queda');
+  assert.deepEqual(curvesAhead(legs, 0, 9), {none: true});
+  // guardado en el otro sentido, con un último trozo de medio km: se da la vuelta y cuadra con los km
+  S.live.osrm = {'Y>X': {relief: {curves: {km: 19.5, v: [0, 400, ...Array(18).fill(0)]}}}};
+  const back = curvesAhead(legs, 0, 0);
+  assert.ok(Math.abs(back.in - 17.95) < 0.01 && Math.abs(back.km - 1.026) < 0.01, JSON.stringify(back));
+  S.live.osrm = {'X>Y': {relief: {}}};
+  assert.equal(curvesAhead(legs, 0, 0), null, 'sin el dato');
+  S.live.osrm = old;
 });

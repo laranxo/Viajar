@@ -119,7 +119,8 @@ aquí** en su grupo.
 | `js/alerts.js` | Avisos oficiales (NWS, Environment Canada) e incendios (NIFC en EE. UU., EFFIS en el resto) (URL y lectura de respuestas). |
 | `js/retplan.js` | Plan de regreso «Si no vuelvo» (`S.ret`: texto para compartir, estado y horas que faltan) y teléfonos de emergencia de los 25 países con su fuente (`EMERGENCY`, `emergency()`). |
 | `js/pets.js` | Viajar con perro, gato o hurón: normas de la UE, vuelta a la UE con o sin análisis de anticuerpos (Reglamento (UE) 2026/636), CDC para EE. UU.; `petPlan()` para los países de la ruta. |
-| `js/radio.js` | Walkies y emisoras por país: PMR446 sin licencia en la UE y la CEPT (ECC/DEC/(15)05), FRS y GMRS en EE. UU. (FCC); `radioPlan()` para los países de la ruta. |
+| `js/radio.js` | Walkies y emisoras por país: PMR446 sin licencia en la UE y la CEPT (ECC/DEC/(15)05), FRS y GMRS en EE. UU. (FCC); `radioPlan()` para los países de la ruta y `planBy()`, que agrupa cualquier tabla por país. |
+| `js/drones.js` | Drones por país: normas de la EASA en la UE, prohibidos sin permiso (Marruecos, Argelia, Egipto, Túnez), norma propia (Suiza, Reino Unido, EE. UU., Canadá, Serbia…) y «Dato dudoso» donde no hay norma clara; `dronePlan()` para los países de la ruta. |
 
 ## Red y mapas
 

@@ -13,6 +13,16 @@ Cómo se escribe (lo comprueba `npm test`):
 - 📌 Si le das la vuelta a la pista o cambia, la app lo avisa y «Recolocar» pone cada viñeta en su sitio por su posición. (PR 214)
 - 📂 El roadbook se guarda en un archivo con su pista para otro móvil u otra persona, y sale en GPX con las viñetas como puntos para otras apps. Navegar enseña tus viñetas con su peligro y su nota. (PR 214)
 
+## 2.284.0 · 2026-12-21
+- 🥾 Navegar a pie tiene sus datos de serie: la hora para volver con luz, la subida que viene, el agua y el rumbo; sin combustible, límites ni velocidad. Avisa de que te sales de la senda a 50 m, y el roadbook va por horas y subidas. Si tenías algo elegido para a pie, se mantiene. (PR 210)
+- 🌗 Nueva ficha «Volver» (de serie a pie; también en bici y 4x4): hasta qué hora puedes seguir y aún volver con luz por donde viniste a la parada de salida. (PR 210)
+- ⛰️ La subida que viene en Navegar lleva una barra por colores, km a km según la pendiente, como el ClimbPro de Garmin. (PR 210)
+- 🏍️ En moto, la nueva ficha «Curvas» dice dónde empieza el próximo trecho revirado y cuántos km dura. El dato se guarda con «Calcular km reales». (PR 210)
+- Arreglado: el perfil de altura de un tramo guardado en sentido contrario ya no queda al revés al volver a calcularlo. (PR 210)
+
+## 2.283.0 · 2026-12-21
+- 🛸 Papeles › «Walkies, emisoras y drones»: para cada país de la ruta, si puedes llevar y volar un dron. En rojo, donde está prohibido sin permiso previo y la aduana lo requisa (Marruecos, Argelia, Egipto, Túnez); en verde, la UE (registro como operador si pesa 250 g o más o lleva cámara); en ámbar, Suiza, Reino Unido, EE. UU. (prohibido en los parques nacionales), Canadá, Serbia, Turquía y México, y «Dato dudoso» donde no hay norma oficial clara. Cada norma con su fuente oficial y la fecha en que se consultó. (PR 213)
+
 ## 2.282.0 · 2026-12-21
 - 🗂️ El primer bloque de Presupuesto, Gastos, Calendario, Combustible, Diario, Escenarios, Mantenimiento, Datos y Papeles lleva título con su «?» y se pliega como el resto (abierto de serie). En Gastos, «Apuntar un gasto o ingreso» tiene su título y nunca se pliega. (PR 211)
 

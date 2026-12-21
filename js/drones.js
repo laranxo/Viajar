@@ -1,0 +1,52 @@
+// Drones en la ruta: si se pueden llevar y volar en cada país. En muchos países de la app están prohibidos sin un permiso
+// previo y la aduana los requisa (Marruecos, Argelia, Egipto, Túnez); en otros hay que registrarse o pedir permiso antes
+// de volar. Sin DOM ni red: tabla con su fuente oficial y la fecha en que se consultó. Donde no hay una norma oficial
+// clara para viajeros o las fuentes no dicen lo mismo, la regla lleva doubt y la app lo enseña como «Dato dudoso».
+import {planBy} from './radio.js';
+
+/** Fuentes oficiales con la fecha en que se consultaron. */
+export const DRONE_SRC = {
+  easa: {name: 'EASA, Reglamento (UE) 2019/947', url: 'https://www.easa.europa.eu/en/domains/drones-air-mobility/operating-drone/open-category-low-risk-civil-drones', date: '2026-12-21'}, // i18n: no
+  bazl: {name: 'BAZL / OFAC (Suiza)', url: 'https://www.bazl.admin.ch/bazl/en/home/drohnen/open.html', date: '2026-12-21'}, // i18n: no
+  caa: {name: 'UK CAA, The Drone Code', url: 'https://www.caa.co.uk/drones/open-category/drone-code/getting-what-you-need-to-fly-legally/', date: '2026-12-21'}, // i18n: no
+  faa: {name: 'FAA, Recreational Flyers', url: 'https://www.faa.gov/uas/recreational_flyers', date: '2026-12-21'}, // i18n: no
+  nps: {name: 'National Park Service', url: 'https://www.nps.gov/articles/uncrewed-aircraft-in-the-national-parks.htm', date: '2026-12-21'}, // i18n: no
+  tc: {name: 'Transport Canada, foreign pilots', url: 'https://tc.canada.ca/en/aviation/drone-safety/drone-pilot-licensing/get-permission-special-drone-operations/get-permission-fly-drone-foreign-pilot', date: '2026-12-21'}, // i18n: no
+  mx: {name: 'SRE, Embajada de México', url: 'https://embamex.sre.gob.mx/india/en/avisos/115-drones', date: '2026-12-21'}, // i18n: no
+  rs: {name: 'CAD Serbia, foreign drone operations', url: 'https://cad.gov.rs/strana/36291/Frequently-Asked-Questions-FAQ-Regarding-Foreign-Drone-Operations-in-the-Republic-of-Serbia?lang=en', date: '2026-12-21'}, // i18n: no
+  tr: {name: 'SHGM (Türkiye), importation of UAV', url: 'https://web.shgm.gov.tr/en/s/2227-importation-of-unmanned-aerial-vehicle', date: '2026-12-21'}, // i18n: no
+  ma: {name: 'GOV.UK, Morocco', url: 'https://www.gov.uk/foreign-travel-advice/morocco/safety-and-security', date: '2026-12-21'}, // i18n: no
+  dz: {name: 'GOV.UK, Algeria', url: 'https://www.gov.uk/foreign-travel-advice/algeria/safety-and-security', date: '2026-12-21'}, // i18n: no
+  eg: {name: 'GOV.UK, Egypt', url: 'https://www.gov.uk/foreign-travel-advice/egypt/safety-and-security', date: '2026-12-21'}, // i18n: no
+  tn: {name: 'Idaraty (Tunisie)', url: 'https://idaraty.tn/fr/procedures/permission-de-piloter-un-drone-en-tunisie', date: '2026-12-21'} // i18n: no
+};
+
+/** Países de la app en la UE: normas comunes de la EASA (Agencia de la Unión Europea para la Seguridad Aérea). */
+const EU = ['ES', 'FR', 'PT', 'IT', 'SI', 'HR', 'BG', 'GR', 'AT'];
+/** Prohibidos sin un permiso previo de las autoridades, con requisa en la aduana: rojo (Egipto, con cárcel, va en OWN). */
+const BANNED = {MA: 'ma', DZ: 'dz', TN: 'tn'};
+/** Con norma propia: clave de texto drone.<k>, nivel, fuentes y si es dudosa. */
+const OWN = {
+  EG: {k: 'banEg', lvl: 2, src: ['eg'], doubt: false}, // con cárcel: texto propio
+  CH: {k: 'ch', lvl: 1, src: ['bazl'], doubt: false},
+  GB: {k: 'gb', lvl: 1, src: ['caa'], doubt: false},
+  US: {k: 'us', lvl: 1, src: ['faa', 'nps'], doubt: false},
+  CA: {k: 'ca', lvl: 1, src: ['tc'], doubt: false},
+  RS: {k: 'rs', lvl: 1, src: ['rs'], doubt: false},
+  TR: {k: 'tr', lvl: 1, src: ['tr'], doubt: true},
+  MX: {k: 'mx', lvl: 1, src: ['mx'], doubt: true}
+};
+
+/**
+ * Regla de un país: {k: clave de texto drone.<k>, lvl 0 verde, 1 ámbar, 2 rojo, src: claves de DRONE_SRC,
+ * doubt: true si no hay una norma oficial clara para viajeros (se enseña como «Dato dudoso»)}.
+ * Sin norma clara (AD, AL, BA, ME, MK, XK, MR, LY): preguntar antes de llevarlo.
+ */
+export function droneRule(c) {
+  if (EU.includes(c)) return {k: 'eu', lvl: 0, src: ['easa'], doubt: false};
+  if (BANNED[c]) return {k: 'ban', lvl: 2, src: [BANNED[c]], doubt: false};
+  return OWN[c] || {k: 'ask', lvl: 1, src: [], doubt: true};
+}
+
+/** Drones para los países de la ruta, agrupados y lo prohibido primero (ver planBy de js/radio.js). */
+export const dronePlan = visited => planBy(droneRule, visited);
