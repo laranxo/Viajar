@@ -21,7 +21,7 @@ import {fillLayers} from './ejemplopista.js';
 export const EXAMPLE_ROUTE = 'R_MA';
 export const EXAMPLE_LEG = 4;
 /** Versión del contenido: súbela al cambiar lo que trae el ejemplo, y los ejemplos ya abiertos se rehacen solos. */
-export const EXAMPLE_V = 3;
+export const EXAMPLE_V = 4;
 /** Días que lleva de viaje. */
 export const EXAMPLE_DAYS = 8;
 /** Cambio inventado del dírham (MAD por euro): el del propio usuario («tu cambio»), sin conexión. */
