@@ -37,9 +37,11 @@ const optSwitch = k => html`<label class="btn"><input type="checkbox" data-ch="s
 export function privacyBox() {
   const code = statsCode(), dnt = privacySignal(), last = lastSent();
   return html`<h2 id="privacidad">${t('set.privacy')} ${hq('ajustes.privacidad')}</h2>
+  <div class="card"><h3>${t('set.promise.t')}</h3>${tmd('set.promise')}</div>
   <div class="card">
     ${tmd('set.privacyData')}
     <div class="small muted note">${tmd('set.privacyNet', {list: list(Object.values(SERVICES))})}</div>
+    <details class="small"><summary>${t('set.flows.t')}</summary>${tmd('set.flows')}</details>
     ${optSwitch('autoUpdate')}
     <div class="small muted note">${tmd('set.autoUpdateWhat')}</div>
     ${optSwitch('autoTrace')}
