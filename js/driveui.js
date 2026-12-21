@@ -33,10 +33,13 @@ import {fuelPoints} from './geo.js';
 import {markItem, recFix, recNeedsGps, stopVoice} from './markui.js';
 import {rbRows, rbItem, rbStyle, followed, km} from './roadbookui.js';
 import {rbNav, rbStep, rbMove, rbWarn, RB_ADVANCE} from './rbnav.js';
+import {rbSig} from './rbedit.js';
 import {groupItem, groupNear, forgetNear, voiceOn} from './groupui.js';
 import {distText} from './groupalerts.js';
 import {speak, stopSpeaking, forgetSaid, unlockSpeech, canSpeak} from './voice.js';
 import {odoNew, odoStep, odoAdjust, odoReset, chronoMs, chronoToggle, chronoReset, clock, toward} from './odo.js';
+import {backGoal, skipGoal, reached, rejoined, staleGoal, arriveM} from './goal.js';
+import {goalNow, setGoal, goalName, goalTitle, goalButtons} from './goalui.js';
 
 /** Km de ruta que se miran por delante para dormir, agua y puertos. */
 const AHEAD_KM = 400;
@@ -231,6 +234,9 @@ export function paintGps(f) {
   if (F) rbPaint(F); // por la pista, la siguiente casilla cambia con el GPS (por la ruta, con «Llegué»)
   const k = document.getElementById('drv-cmp');
   if (k) k.innerHTML = localizeHtml(String(compassBody(cmpStop, F)), S.settings);
+  if (f && goalDone(f, F)) return render(); // llegaste o volviste a la pista: fuera el destino
+  const gl = document.getElementById('drv-goal');
+  if (gl) gl.innerHTML = localizeHtml(String(goalBody()), S.settings);
 }
 
 /** Roadbook: por la pista que sigues (dónde vas en ella) o por la ruta (km hechos, routeKm, y el tramo, leg). */
@@ -340,14 +346,44 @@ let cmpStop = null;
 /** Dato «Brújula»: tu rumbo (si te mueves) y hacia dónde queda el siguiente punto, con la flecha de cuánto girar. */
 function compassBody(stop, F = following()) {
   cmpStop = stop;
-  const n = F?.st?.next;
-  const target = n ? {lat: n.lat, lon: n.lon, name: n.name || t('u.unnamed')} : stop ? {lat: stop.lat, lon: stop.lon, name: stop.name} : null;
+  const n = F?.st?.next, g = goalNow(); // con un destino puesto (🎯), la brújula apunta allí
+  const target = g ? {lat: g.lat, lon: g.lon, name: goalName(g)} : n ? {lat: n.lat, lon: n.lon, name: n.name || t('u.unnamed')}
+    : stop ? {lat: stop.lat, lon: stop.lon, name: stop.name} : null;
   const h = fresh() ? heading(fix) : null, w = fresh() ? toward(fix, target, h) : null;
-  const arrow = deg => html`<span class="drive-arrow" style="transform:rotate(${Math.round(deg)}deg)" aria-hidden="true">⬆</span>`;
   // la flecha solo con rumbo (en marcha): parado no se sabe hacia dónde mira el vehículo
   return grid(big(t('odo.heading'), h != null ? html`${compass(h)} ${fmt(h)}°` : '—', h != null ? '' : t('odo.heading.still')),
     big(target ? t('odo.to', {name: target.name}) : t('odo.to.none'), w ? html`${w.turn != null ? arrow(w.turn) : ''} ${km(w.km)}` : '—',
       w ? `${compass(w.deg)} ${fmt(w.deg)}°` : t('drv.gps.wait')));
+}
+
+/** Flecha que gira lo que hay que girar (grados, negativo a la izquierda). */
+const arrow = deg => html`<span class="drive-arrow" style="transform:rotate(${Math.round(deg)}deg)" aria-hidden="true">⬆</span>`;
+
+/* ---------- Ir hacia un punto (🎯) y qué hacer al salirte de la pista ---------- */
+/** Dato fijo arriba con un destino puesto: hacia dónde girar, km en línea recta y rumbo; debajo, el camino por carretera y quitarlo. */
+function goalBody() {
+  const g = goalNow();
+  if (!g) return '';
+  const h = fresh() ? heading(fix) : null, w = fresh() ? toward(fix, g, h) : null;
+  return html`${grid(big(goalTitle(g), w ? html`${w.turn != null ? arrow(w.turn) : ''} ${km(w.km)}` : '—', w ? `${compass(w.deg)} ${fmt(w.deg)}° · ${t('goal.line')}` : t('drv.gps.wait')))}
+    ${goalButtons(g)}`;
+}
+/** El destino con su sitio para repintarlo con cada lectura (vacío sin destino). */
+const goalItem = () => goalNow() ? html`<div id="drv-goal" class="drive-goal">${goalBody()}</div>` : '';
+/**
+ * Con cada lectura: si llegaste al punto o volviste a la pista (tras «Volver» o «Seguir»), avisa y quita el destino.
+ * Al seguir hasta el siguiente punto, la pista sigue desde allí. Devuelve true si lo quitó (hay que repintar).
+ */
+function goalDone(f, F) {
+  const g = goalNow();
+  if (!g) return false;
+  const back = F?.st && rejoined(g, F.st);
+  if (!back && !(g.kind === 'point' && reached(f, g, arriveM(group())))) return false;
+  if (back && g.kind === 'skip') prev = g.along;
+  const msg = back ? t('goal.rejoined') : t('goal.arrived', {name: goalName(g)});
+  setGoal(null); toast(msg); navigator.vibrate?.(200);
+  if (voiceOn()) speak(msg, {urgent: true});
+  return true;
 }
 
 /* ---------- Seguir una pista (fase 3) ---------- */
@@ -357,10 +393,11 @@ export {followed}; // la pista que sigues (roadbookui.js): «🧭 Seguir» en Ma
 /** La pista que sigues ({T: preparada, st: dónde estás en ella o null sin GPS}); null si no sigues ninguna. */
 function following() {
   const ly = followed();
-  if (!ly) return (prep = null);
-  if (prep?.src !== ly.lines) { prep = prepare(ly, fuelPoints()); prep.src = ly.lines; prev = null; done = new Set(); was = {}; } // otra pista o invertida: de cero
+  if (!ly) { if (staleGoal(goalNow(), null)) setGoal(null); return (prep = null); } // volver o seguir sin pista: fuera
+  if (prep?.src !== ly.lines) { prep = prepare(ly, fuelPoints()); prep.src = ly.lines; prep.sig = rbSig(ly.lines); prev = null; done = new Set(); was = {}; } // otra pista o invertida: de cero
+  if (staleGoal(goalNow(), prep.sig)) setGoal(null); // volver o seguir de otra pista, o de esta antes de invertirla
   const st = fresh() ? followState(prep, {...fix, heading: heading(fix)}, prev, offM(group(), S.settings.folOff) / 1000 * (prep.coarse ? 5 : 1)) : null;
-  if (st && !st.out) prev = st.along;
+  if (st && !st.out) { prev = st.along; quiet = false; }
   return {T: prep, st};
 }
 /** Aviso con sonido y vibración: al acercarte a un punto, al salirte de la pista y al ir al revés (una vez por cada vez). */
@@ -374,7 +411,7 @@ function alarms({T, st}) {
   // fuera de pista y al revés, a la segunda lectura seguida (un salto del GPS no pita); el final, a la primera
   const n = k => (was[k] = st[k] ? (was[k] || 0) + 1 : 0);
   if (v) msgs.unshift(t('rb.warn', {km: fmt(Math.max(0, v.km - st.along), 1), what: `${v.icon} ${v.name || ''}`.trim()}));
-  if (n('out') === 2) msgs.push(t('fol.out', {m: fmt(st.off * 1000)}));
+  if (n('out') === 2 && !quiet) msgs.push(t('fol.out', {m: fmt(st.off * 1000)}));
   if (n('wrong') === 2) msgs.push(t('fol.wrong'));
   if (n('end') === 1) msgs.push(t('fol.end'));
   if (!msgs.length) return;
@@ -402,11 +439,28 @@ function trackBody(F) {
   const {T, st} = F, n = st?.next;
   return html`${grid(big(t('fol.left'), st ? fmt(st.left, st.left < 10 ? 1 : 0) + ' km' : fmt(T.total) + ' km', T.name),
     big(n ? (n.kind === 'fuel' ? '⛽ ' : '📍 ') + (n.name || t('u.unnamed')) : t('fol.next'), n ? fmt(n.km, n.km < 10 ? 1 : 0) + ' km' : '—', st ? '' : t('drv.gps.wait')))}
-    ${st?.out ? html`<div class="warn bad">⚠ ${t('fol.out', {m: fmt(st.off * 1000)})}</div>` : ''}
+    ${st?.out ? html`<div class="warn bad">⚠ ${t('fol.out', {m: fmt(st.off * 1000)})}${offAsk(F)}</div>` : ''}
     ${st?.wrong ? html`<div class="warn bad">↩ ${t('fol.wrong')}</div>` : ''}
     ${st?.end ? html`<div class="warn">🏁 ${t('fol.end')}</div>` : ''}
     ${T.coarse ? html`<p class="small muted">${t('fol.coarse')}</p>` : ''}`;
 }
+/**
+ * Al salirte de la pista, «¿Y ahora?»: volver a ella por lo más corto, seguir hasta su siguiente punto (sin volver al
+ * que te saltaste) o no avisar más hasta que vuelvas. Nada si ya elegiste.
+ */
+function offAsk({T, st}) {
+  if (quiet) return html` · ${t('fol.quiet')}`;
+  if (['back', 'skip'].includes(goalNow()?.kind)) return '';
+  const sk = skipGoal(T, Math.max(prev ?? 0, st.along));
+  return html`<div class="btns"><b>${t('fol.what')}</b><button class="sm" data-act="offBack">↩ ${t('fol.back')}</button>
+    <button class="sm" data-act="offSkip">⏭ ${sk.end ? t('fol.skipEnd') : t('fol.skip', {name: sk.name || t('u.unnamed')})}</button>
+    <button class="sm" data-act="offQuiet">🔕 ${t('fol.quietBtn')}</button></div>`;
+}
+/** «No avisar» al salirte: hasta volver a la pista, sin pitidos ni «¿Y ahora?». */
+let quiet = false;
+on('click', 'offBack', () => { const F = following(); if (F?.st) { setGoal(backGoal(F.T, F.st)); render(); } });
+on('click', 'offSkip', () => { const F = following(); if (F?.st) { setGoal(skipGoal(F.T, Math.max(prev ?? 0, F.st.along))); render(); } });
+on('click', 'offQuiet', () => { quiet = true; render(); });
 /** Dato «Pista que sigues»: vacío si no sigues ninguna. */
 const trackItem = () => { const F = following(); return F ? html`<div id="drv-trk" class="drive-trk">${trackBody(F)}</div>` : ''; };
 
@@ -450,8 +504,9 @@ export function driveEmpty(top = true) {
   // sin ruta (p. ej. solo un roadbook GPX): la pista, el parcial y la brújula (hacia el siguiente punto de la pista)
   const more = ids.filter(id => id === 'mark' || id === 'trip' || ['compass', 'roadbook'].includes(id) && followed())
     .map(id => ITEMS[id]());
-  if (tr || more.length || recNeedsGps()) startGps(paintGps, paintGps);
-  return html`<section class="${driveCls()}" aria-label="${t('er.drive')}">${top ? driveTop() : ''}${tr || html`<p class="muted">${t('er.noLegs')}</p>`}${more}</section>`;
+  if (tr || more.length || recNeedsGps() || goalNow()) startGps(paintGps, paintGps);
+  const none = tr || goalNow() ? '' : html`<p class="muted">${t('er.noLegs')}</p>`;
+  return html`<section class="${driveCls()}" aria-label="${t('er.drive')}">${top ? driveTop() : ''}${goalItem()}${tr || ''}${none}${more}</section>`;
 }
 
 /** Km a los que Navegar lo dice por voz: llegar a la parada, la última gasolinera antes de la reserva y la frontera. */
@@ -479,11 +534,13 @@ export function routeCues(C, now = Date.now()) {
 export function driveView(C, top = true) {
   rough = offroad(C.L.l.terrain);
   const ids = shownItems();
-  const gps = ['speed', 'trip', 'compass', 'mark', 'group'].some(x => ids.includes(x)) || ['track', 'roadbook'].some(x => ids.includes(x)) && followed() || recNeedsGps();
+  const gps = ['speed', 'trip', 'compass', 'mark', 'group'].some(x => ids.includes(x)) || ['track', 'roadbook'].some(x => ids.includes(x)) && followed()
+    || recNeedsGps() || !!goalNow();
   if (gps) startGps(paintGps, paintGps); // también cada poco: sin lecturas (túnel) pasa a «—»
   if (voiceOn()) routeCues(C).filter(c => ids.includes(c.item)).forEach(c => speak(c.text, {key: c.key}));
   return html`<section class="${driveCls()}" aria-label="${t('er.drive')}">
   ${top ? driveTop() : ''}
+  ${goalItem()}
   ${ids.map(id => ITEMS[id](C))}
   <div class="drive-btns"><button data-act="tripMove" data-d="-1" ${C.i ? '' : 'disabled'}>◀ ${t('er.prev')}</button>
     <button class="pri" data-act="tripMove" data-d="1" ${C.i < C.R.legs.length - 1 ? '' : 'disabled'}>${t('er.arrived')} ▶</button></div>

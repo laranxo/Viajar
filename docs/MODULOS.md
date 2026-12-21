@@ -63,6 +63,8 @@ aquí** en su grupo.
 | `js/xlsx.js` | Excel `.xlsx` mínimo sin librerías. |
 | `js/gpx.js` | Exportar e importar GPX/KML (OsmAnd y otras apps). |
 | `js/odo.js` | Cuentakilómetros parcial con − y +, cronómetro y brújula hacia el siguiente punto del modo conducción (fase 4 de Navegar; sin conexión). |
+| `js/goal.js` | Ir hacia un punto por rumbo y distancia, y qué hacer al salirte de una pista (volver por lo más corto o seguir hasta su siguiente punto); sin conexión ni DOM. |
+| `js/goalui.js` | «🎯 Ir aquí» en las fichas del mapa, el destino guardado en este móvil y su camino por carretera (OSRM u ORS, con conexión). |
 | `js/power.js` | Potencia del móvil para el mapa: Ligero, Normal o Completo (automático por núcleos, memoria, ahorro de datos, batería y tirones al pintar; se puede forzar en Ajustes). |
 | `js/rec.js` | Grabar el recorrido en Navegar (puntos del GPS sin saltos ni ruido, líneas nuevas tras un hueco) y las fotos y notas de voz de los puntos marcados. Sin DOM. |
 | `js/voice.js` | Voz del móvil (Web Speech) para los avisos por voz de Navegar y leer en voz alta: parte los textos largos en frases, quita emojis, elige la voz del idioma y no repite un aviso (`key`). |
