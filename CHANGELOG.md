@@ -11,6 +11,9 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.280.0 · 2026-12-21
 - 🔁 Vuelta circular: en Ruta o Mapa, ⋯ de una parada › «Vuelta circular de un día desde aquí» añade una vuelta de tus km por día que vuelve a esa parada sin repetir camino. Si no te gusta, «↶ Deshacer» y otra vez: gira hacia otro lado. Sin clave ni botones nuevos. (PR 197)
 
+## 2.279.1 · 2026-12-21
+- Por dentro: en Safari, las teselas de relieve que se dejan de ver al cambiar de pantalla ya no dejan errores sin capturar; y una prueba vigila que la app, al actualizarse, baje solo lo que cambia. (PR 209)
+
 ## 2.279.0 · 2026-12-21
 - 🏍️ En moto (y en coche), «Evitar» tiene «buscar curvas»: la app compara hasta 3 rutas por tramo y se queda con la más revirada, y dice los metros de curva por km. (PR 196)
 - 🧤 El equipo obligatorio por país incluye el de moto: en Francia, guantes homologados para piloto y pasajero. (PR 196)

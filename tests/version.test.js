@@ -77,3 +77,10 @@ test('las huellas de sw.js están al día (una versión nueva solo descarga lo q
   assert.ok(Object.keys(hashes(sw)).length > 100 && !Object.keys(hashes(sw)).some(u => u.startsWith('data/')), 'huellas de todo menos data/');
   assert.ok(withHashes(sw) === sw, 'huellas desactualizadas: ejecuta npm run huellas');
 });
+
+test('la caché nueva encuentra la anterior: PREFIX es el nombre sin número (si no, cada versión lo baja todo; A-07)', () => {
+  const sw = read('sw.js'), c = pick('sw.js', /const C = '([^']+)'/), prefix = pick('sw.js', /PREFIX = '([^']+)'/);
+  assert.match(c, /^xeito-overland-v\d+$/);
+  assert.equal(prefix, 'xeito-overland-v', 'al subir la caché, cambia solo la línea de C');
+  assert.ok(sw.includes('k.startsWith(PREFIX)'));
+});
