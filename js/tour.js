@@ -4,6 +4,8 @@
 import {reveal} from './fold.js';
 import {APP_NAME} from './util.js';
 import {t} from './i18n.js';
+import {inExample} from './profiles.js';
+import {withExample} from './ejemploui.js';
 
 /** Tutorial: nombre y pasos [pestaña, selector CSS del control (opcional), botón que se pulsa antes (opcional)]; títulos y
  *  textos en locales/ (tour.<nombre>.*), leídos al pintarse: salen en el idioma de cada momento. */
@@ -174,6 +176,10 @@ function show() {
       const a = e.target.closest('[data-tour]')?.dataset.tour;
       if (a === 'x') end();
       else if (a === 'prev' && state.i > 0) { state.i--; show(); }
+      else if (a === 'ex') { // el mismo tutorial, ya en el ejemplo; si no se abre, vuelve el tutorial donde estaba
+        const name = state.name; end();
+        withExample(() => startTour(name)).then(ok => ok || startTour(name), () => startTour(name));
+      }
       else if (a === 'next') { if (state.i < TUTORIALS[state.name].steps.length - 1) { state.i++; show(); } else end(); }
     });
     document.body.appendChild(box);
@@ -190,6 +196,8 @@ function show() {
   const p = document.createElement('p'); p.textContent = st.text;
   const nav = document.createElement('div'); nav.className = 'row';
   if (state.i > 0) { const b = document.createElement('button'); b.className = 'sm'; b.dataset.tour = 'prev'; b.textContent = t('tour.prev'); nav.appendChild(b); }
+  // al empezar, fuera del ejemplo: hacerlo con el viaje de ejemplo, que tiene algo en cada pantalla
+  if (state.i === 0 && !inExample()) { const e = document.createElement('button'); e.className = 'sm'; e.dataset.tour = 'ex'; e.textContent = '🎓 ' + t('ej.tour'); nav.appendChild(e); }
   const n = document.createElement('button'); n.className = 'sm pri'; n.dataset.tour = 'next'; n.textContent = last ? t('tour.end') : t('tour.next'); nav.appendChild(n); // i18n: no (clases)
   box.append(head, p, nav);
   refreshTour();

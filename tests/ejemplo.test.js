@@ -9,8 +9,8 @@ import * as M from '../js/model.js';
 import * as store from '../js/store.js';
 import * as P from '../js/profiles.js';
 import {handler, setRenderer} from '../js/events.js';
-import {fillExample, missingPlaces, EXAMPLE_ROUTE, EXAMPLE_LEG, EXAMPLE_DAYS, PEOPLE} from '../js/ejemplo.js';
-import {exampleBar, exampleBtn} from '../js/ejemploui.js';
+import {fillExample, missingPlaces, EXAMPLE_ROUTE, EXAMPLE_LEG, EXAMPLE_DAYS, PEOPLE, EXAMPLE_V} from '../js/ejemplo.js';
+import {exampleBar, exampleBtn, freshenExample} from '../js/ejemploui.js';
 import {convoyOthers} from '../js/convoy.js';
 import {liveAlerts} from '../js/groupalerts.js';
 import {tripNumbers} from '../js/tripnow.js';
@@ -176,6 +176,17 @@ test('abrir el ejemplo crea un perfil aparte; volver deja tus datos como estaban
   await handler('click', 'exLeave')();
   assert.equal(P.profName(P.activeProfile()), 'Otro');
   assert.notEqual(P.activeProfile().id, mine);
+
+  // con la app cerrada dentro del ejemplo y una versión nueva del contenido: al abrirla se rehace solo (lo de antes se va)
+  await handler('click', 'exOpen')();
+  M.S.expenses.push(entry({id: 'viejo'}));
+  await freshenExample();
+  assert.ok(M.S.expenses.some(e => e.id === 'viejo'), 'al día: no se toca');
+  P.exampleProfile().v = EXAMPLE_V - 1;
+  await freshenExample();
+  assert.ok(!M.S.expenses.some(e => e.id === 'viejo') && M.S.expenses.length > 10, 'versión anterior: rehecho');
+  assert.equal(P.exampleProfile().v, EXAMPLE_V);
+  await handler('click', 'exLeave')();
 });
 
 test('dos toques seguidos en «Ver un viaje de ejemplo» crean un solo perfil', async () => {

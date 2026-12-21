@@ -91,15 +91,6 @@ export const exampleProfile = () => profiles().list.find(p => p.example);
 /** ¿Estás en el perfil de ejemplo? */
 export const inExample = () => !!activeProfile().example;
 
-/**
- * Perfil nuevo para el viaje de ejemplo, marcado como tal y recordando de qué perfil vienes (para volver con un toque).
- * Devuelve su estado vacío (con lo del móvil): quien llama lo rellena (fillExample) y lo guarda.
- */
-export async function createExample(name, current) {
-  const from = profiles().active, st = await create(name, current);
-  await markExample({from});
-  return st;
-}
 /** Marca el perfil activo como el de ejemplo con más datos ({from, day}: de dónde vienes y el día en que se rellenó) y lo guarda. */
 export async function markExample(o) {
   Object.assign(activeProfile(), {example: true}, o);
