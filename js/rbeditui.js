@@ -183,8 +183,10 @@ on('click', 'rbGo', el => { // a la viñeta: se ve y se puede escribir en ella
   f?.scrollIntoView({block: 'center'}); f?.focus({preventScroll: true});
 });
 on('click', 'rbFill', el => change(el, (rb, T) => { const km = +el.dataset.km; return Number.isFinite(km) && room(rb) ? addAt(rb, T, km, {icon: el.dataset.i, text: el.dataset.t}) : rb; }));
-on('click', 'rbUndo', () => { const ly = followed(), rb = ly && undo(H(ly), ly.rb); if (rb) { ly.rb = rb; return commit(); } });
-on('click', 'rbRedo', () => { const ly = followed(), rb = ly && redo(H(ly), ly.rb); if (rb) { ly.rb = rb; return commit(); } });
+/** Deshacer o rehacer (f: undo o redo de rbedit.js). */
+const hop = f => () => { const ly = followed(), rb = ly && f(H(ly), ly.rb); if (rb) { ly.rb = rb; return commit(); } };
+on('click', 'rbUndo', hop(undo));
+on('click', 'rbRedo', hop(redo));
 on('click', 'rbDone', () => { editing = null; render(); });
 on('click', 'rbOk', el => change(el, rb => accept(rb, el.dataset.id)));
 on('click', 'rbNo', el => change(el, rb => discard(rb, el.dataset.id))); // descartar una propuesta (se deshace con ↶)

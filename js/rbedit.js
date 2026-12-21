@@ -23,10 +23,15 @@ export const RB_FORMAT = 'xeito-roadbook'; // i18n: no (formato)
  */
 export const rbSig = lines => {
   const L = lines || [];
+  if (sigs.has(L)) return sigs.get(L); // cada cambio de la pista es un lines nuevo: la firma de uno vale siempre
   let n = 0, k = 0;
   for (const l of L) for (const p of l) { n++; k = (k + n * Math.round(p[0] * 1e5 + 3 * p[1] * 1e5)) % 2147483647; }
-  return `${L.length}:${n}:${k}`; // i18n: no (firma)
+  const s = `${L.length}:${n}:${k}`; // i18n: no (firma)
+  if (lines) sigs.set(lines, s);
+  return s;
 };
+/** Firmas ya hechas por pista (se pide muchas veces en cada pintado). */
+const sigs = new WeakMap();
 /** ¿Se hizo el roadbook con otra forma de la pista? (sus km pueden no valer: se recolocan por posición). */
 export const rbStale = ly => !!ly?.rb && ly.rb.sig !== rbSig(ly.lines);
 
