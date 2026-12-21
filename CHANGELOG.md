@@ -13,6 +13,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🗂 Ajustes › Fotos del diario: puedes guardar también el original tal cual, dentro de la app (va en la copia con fotos) o en una carpeta del móvil que eliges (Chrome y Edge), donde sigue aunque borres la app. (PR 235)
 - 💾 Junto a las fotos y en Ajustes sale cuánto ocupa la app y cuánto le deja el navegador, y avisa si queda poco sitio. El libre real del móvil solo lo dicen sus ajustes (Almacenamiento). (PR 235)
 
+## 2.306.0 · 2026-12-21
+- ▸ Al volver a una pantalla, sus bloques salen otra vez como vienen de serie (los secundarios, plegados), aunque los abrieras la última vez. Lo que abres o pliegas, también los grupos por país, vale mientras sigues en ella. (PR 237)
+
 ## 2.305.0 · 2026-12-21
 - 👆 Listas más limpias: en Diario toca un día para corregirlo, en Gastos toca un apunte para cambiar su partida y en Mantenimiento toca un apunte del historial para editarlo; borrar queda en su «⋯», en rojo. (PR 234)
 - 🧾 Mantenimiento: un solo «＋ Apuntar avería o arreglo» (eliges el tipo dentro) y «💾 Guardar en Excel». (PR 234)
