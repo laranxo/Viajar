@@ -539,15 +539,24 @@ export default async () => {
       await page.click('[data-act=rbMake]'); await page.waitForSelector('.rb-edit .rb-ed');
       assert.equal(await page.locator('.rb-edit .rb-ed').count(), 3, 'salida, Mitad y llegada');
       const id = await page.getAttribute('.rb-edit .rb-ed:nth-child(2)', 'data-id');
-      await page.fill(`[data-ch=rbText][data-id="${id}"]`, 'Cruce: izquierda'); await page.press(`[data-ch=rbText][data-id="${id}"]`, 'Tab');
-      await page.waitForFunction(async i => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_rb').rb.rows.find(r => r.id === i)?.text === 'Cruce: izquierda', id);
-      await page.selectOption(`[data-ch=rbDanger][data-id="${id}"]`, '2');
-      await page.selectOption(`[data-ch=rbIcon][data-id="${id}"]`, '⬅');
-      await page.fill(`[data-ch=rbNote][data-id="${id}"]`, 'Barro tras la lluvia'); await page.press(`[data-ch=rbNote][data-id="${id}"]`, 'Tab');
-      await page.waitForFunction(async i => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_rb').rb.rows.find(r => r.id === i)?.note, id);
+      // cada cambio guarda y luego repinta (commit: en WebKit, guardar en IndexedDB tarda): se espera al repintado, marcando
+      // el editor de antes, para no tocar un botón que va a desaparecer; si el campo cambió antes de salir, se repite
+      const mark = () => page.evaluate(() => { document.querySelector('.rb-edit').xoOld = 1; });
+      const painted = () => page.waitForFunction(() => document.querySelector('.rb-edit') && !document.querySelector('.rb-edit').xoOld);
+      const edit = async (ch, v, k, want) => {
+        for (let n = 0; ; n++) {
+          await mark(); await page.fill(`[data-ch=${ch}][data-id="${id}"]`, v); await page.press(`[data-ch=${ch}][data-id="${id}"]`, 'Tab');
+          const done = await page.waitForFunction(async ([i, k, w]) => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_rb').rb.rows
+            .find(r => r.id === i)?.[k] === w, [id, k, want], {timeout: 5000}).then(() => true, () => false);
+          if (done) return painted(); if (n === 2) throw new Error(`${ch} no se guardó`);
+        }
+      };
+      const pick = async (ch, v) => { await mark(); await page.selectOption(`[data-ch=${ch}][data-id="${id}"]`, v); await painted(); };
+      await edit('rbText', 'Cruce: izquierda', 'text', 'Cruce: izquierda');
+      await pick('rbDanger', '2'); await pick('rbIcon', '⬅');
+      await edit('rbNote', 'Barro tras la lluvia', 'note', 'Barro tras la lluvia');
       // km con coma decimal: se recoloca y se reordena
-      await page.fill(`[data-ch=rbKm][data-id="${id}"]`, '1,5'); await page.press(`[data-ch=rbKm][data-id="${id}"]`, 'Tab');
-      await page.waitForFunction(async i => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_rb').rb.rows.find(r => r.id === i)?.km === 1.5, id);
+      await edit('rbKm', '1,5', 'km', 1.5);
       // añadir detrás y deshacer; rehacer y deshacer otra vez
       await page.click(`[data-act=rbAdd][data-id="${id}"]`); await page.waitForFunction(() => document.querySelectorAll('.rb-edit .rb-ed').length === 4);
       await page.click('[data-act=rbUndo]'); await page.waitForFunction(() => document.querySelectorAll('.rb-edit .rb-ed').length === 3);
@@ -636,6 +645,45 @@ export default async () => {
     } finally {
       await setType('camion');
       await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); delete S.settings.rbSyms; delete S.settings.drive?.moto; await save(); }, before);
+    }
+  });
+
+  await ok('imprimir el roadbook: A4 con el dibujo del cruce, rollo de 148 mm y PDF con la foto del punto (Pro), y luego la página entera', async () => {
+    const before = (await page.evaluate(async () => (await import('./js/model.js')).S.layers.length));
+    try {
+      await page.evaluate(async () => {
+        const {S, save} = await import('./js/model.js'), {putPhoto} = await import('./js/photos.js');
+        const c = document.createElement('canvas'); c.width = c.height = 8; await putPhoto('pto_prn', c.toDataURL('image/jpeg'));
+        S.layers.forEach(l => { delete l.follow; });
+        S.layers.push({id: 'ly_prn', name: 'Pista papel', pts: [{lat: 40, lon: -4 + 2 / 85.39, name: 'Esquina', photo: 'pto_prn'}],
+          lines: [[[-4, 40], [-4 + 2 / 85.39, 40], [-4 + 2 / 85.39, 40 + 1 / 111.03]]], fine: true, follow: true});
+        await save();
+        // print() de mentira: guarda lo que saldría en el papel y la hoja
+        window.print = () => { const b = document.getElementById('rbPrint'); window.__paper = {html: b?.innerHTML || '', on: document.documentElement.classList.contains('rbp-on')}; };
+      }); // i18n: no
+      await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForSelector('table.roadbook');
+      const paper = async k => { await page.evaluate(() => { window.__paper = null; }); await page.click(`[data-act=rbPrint][data-k=${k}]`);
+        await page.waitForFunction(() => window.__paper); return page.evaluate(() => window.__paper); };
+      let p = await paper('a4');
+      assert.ok(p.on); assert.match(p.html, /@page\{size:A4/); assert.equal((p.html.match(/class="rbp-box"/g) || []).length, 3, 'salida, Esquina y llegada');
+      assert.match(p.html, /Pista papel/); assert.match(p.html, /class="rb-tulip"/, 'el dibujo también en camión'); assert.doesNotMatch(p.html, /<img/);
+      await page.evaluate(() => dispatchEvent(new Event('pointerdown')));
+      assert.equal(await page.$('#rbPrint'), null, 'al volver a tocar la app, la página vuelve a imprimirse entera');
+      assert.equal(await page.evaluate(() => document.documentElement.classList.contains('rbp-on')), false);
+      p = await paper('roll'); assert.match(p.html, /@page\{size:148mm 210mm/); assert.match(p.html, /rbp-roll/);
+      p = await paper('pdf'); assert.match(p.html, /<img class="rbp-ph" src="blob:/, 'la foto del punto marcado'); assert.match(p.html, /40\.00000, -3\.97658/);
+      assert.match(p.html, /class="rbp-head"/); await page.evaluate(() => dispatchEvent(new Event('pointerdown')));
+      // con Pro encendida y sin código: rollo y PDF avisan; A4 sigue gratis
+      await page.evaluate(async () => { (await import('./js/apoyo.js')).setProOn(true); (await import('./js/events.js')).render(); });
+      assert.match(await page.textContent('[data-act=rbPrint][data-k=roll]'), /★/);
+      await page.evaluate(() => { window.__paper = null; }); await page.click('[data-act=rbPrint][data-k=roll]');
+      await page.waitForFunction(() => /Xeito Pro/.test(document.querySelector('#toast')?.textContent || ''));
+      assert.equal(await page.evaluate(() => window.__paper), null);
+      p = await paper('a4'); assert.match(p.html, /rbp-a4/);
+      await go('panel'); assert.equal(await page.$('#rbPrint'), null, 'ni al cambiar de pantalla');
+    } finally {
+      await page.evaluate(async n => { (await import('./js/apoyo.js')).setProOn(false); const {S, save} = await import('./js/model.js'); S.layers.splice(n); await save();
+        (await import('./js/photos.js')).delPhoto('pto_prn'); delete window.print; }, before);
     }
   });
 

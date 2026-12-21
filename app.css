@@ -670,6 +670,16 @@ table.roadbook tr.done{opacity:.45}table.roadbook tr.next{background:var(--soft)
 .rb-tulip .arm{opacity:.45}.rb-tulip .dot,.rb-tulip .head{fill:currentColor;stroke:none}.rb-tulip .ring{stroke-width:2.5}
 .rb-tul{display:inline-flex;align-items:center;gap:2px}.rb-next .rb-tulip{margin-right:6px}
 .rb-sym select{max-width:12rem}.rb-syms ul{list-style:none;padding:0;margin:4px 0}.rb-syms li{display:flex;align-items:center;gap:8px;padding:2px 0}
+/* Editor de roadbooks, fase 6: roadbook en papel (js/rbprint.js). Solo sale al imprimir; mientras, lo demás no */
+#rbPrint{display:none}
+@media print{html.rbp-on body>*:not(#rbPrint){display:none!important}html.rbp-on #rbPrint{display:block}html.rbp-on body{background:#fff}}
+.rbp{color:#000;font:12pt/1.3 system-ui,sans-serif}.rbp h1{font-size:16pt;margin:0 0 2mm}.rbp-head p{margin:0 0 3mm}
+.rbp-box{display:grid;grid-template-columns:20mm auto 1fr;gap:3mm;align-items:center;border:1px solid #000;margin-top:-1px;padding:2mm;break-inside:avoid}
+.rbp-km{display:flex;flex-direction:column;text-align:right}.rbp-km b{font-size:15pt}
+.rbp-tul{display:flex;align-items:center;gap:2mm}.rbp-tul .rb-tulip{color:#000}.rbp-ic{font-size:16pt}
+.rbp-what{display:flex;flex-direction:column;gap:1mm}.rbp-danger{color:#b00020}.rbp-note{font-style:italic}
+.rbp-ph{max-width:100%;max-height:60mm;object-fit:contain;margin-top:1mm}.rbp-foot{font-size:9pt;margin-top:3mm}
+.rbp-roll{font-size:14pt}.rbp-roll .rbp-box{grid-template-columns:24mm auto 1fr}.rbp-roll .rbp-km b{font-size:18pt}
 /* Editor de roadbooks, fase 1: tus viñetas (peligro, nota y el editor de cada una) */
 .rb-danger{color:var(--bad);letter-spacing:-1px}.rb-note{display:block}
 .rb-edit{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}

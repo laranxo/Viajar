@@ -15,6 +15,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - ⛺ Sitios útiles: hoteles, talleres, GLP y los demás menos usados, plegados en «＋ N más» hasta que eliges alguno. (PR 232)
 - 🧭 Navegar: arriba solo ✕ y «⋯», con «Sin mapa», la voz y los datos de la pantalla escritos. (PR 232)
 
+## 2.302.0 · 2026-12-21
+- 🖨 Roadbook en papel: en Mapa › 📋 Roadbook, Imprimir lo saca en A4 con el dibujo de cada cruce, km, parcial, peligro, nota y CAP (gratis). Desde el diálogo se guarda también en PDF. (PR 227)
+- 🧻 Rollo de 148 mm para los portarrollos de moto y 4x4, y 📄 PDF con las coordenadas y la foto de cada casilla (Xeito Pro). (PR 227)
+
 ## 2.301.0 · 2026-12-21
 - ▸ Países: al cambiar de país ya no se abre un apartado de datos que no abriste. Cada categoría (Seguros, Visados…) se recuerda por su nombre; antes, por su puesto en la lista. (PR 231)
 - ▾ «Desplegar todo» y «Plegar todo» valen solo mientras estás en la pantalla: al volver, sale como la dejaste y no con todo abierto. Lo que abres o pliegas tocando un título se sigue recordando. (PR 231)
