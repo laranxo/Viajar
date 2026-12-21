@@ -14,7 +14,7 @@ import {newLayer} from './markui.js';
 import {toGpx, layerGpx} from './gpx.js';
 import {RB_ICONS, DANGER_MAX, RB_MAX, rbFrom, rbRowsOf, rbStale, setRow, addAfter, delRow, dupRow, resnap, history, remember, undo, redo,
   dangerMark, capText, rbWaypoints, rbFile, readRbFile, rbMerge, pending, accept, acceptSure, discard, rbSig} from './rbedit.js';
-import {RB_PROFILES, GAP_MIN, profileFor, suggest, confLevel} from './rbgen.js';
+import {RB_PROFILES, GAP_MIN, profileFor, suggest, confLevel, genText} from './rbgen.js';
 import {driveGroup} from './drive.js';
 import {trackOsm} from './osmnet.js';
 
@@ -104,8 +104,6 @@ function osmBlock(ly) {
     <p class="small muted">${t('rb.osm.note')}</p></div>`;
 }
 /** Texto de una viñeta propuesta: el nombre del punto o de la pista, o el giro y su lado, o «Sigue». */
-const genText = (x, ly) => x.kind === 'start' || x.kind === 'end' ? ly.name : x.kind === 'pt' || x.kind === 'fuel' ? x.name || t('u.unnamed')
-  : t(`rb.g.${x.kind}${x.side || ''}`);
 const genWith = p => ({p, ...RB_PROFILES[p], osm: true});
 
 /** Cambia el roadbook de la pista que sigues con fn(rb, T, el) y lo guarda, apuntándolo para deshacer. */
