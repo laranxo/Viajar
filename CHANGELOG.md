@@ -8,9 +8,12 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.265.0 · 2026-12-20
+## 2.266.0 · 2026-12-21
 - 📅 Las fechas salen igual en toda la app, cortas y con el mes en letras en tu idioma («20 dic 2026»; con hora, «20 dic 2026, 18:30»). Antes unas pantallas ponían «20/12/2026», otras «20/12/26» y en las fuentes de algunos datos salía «2026-12-20». (PR 190)
 
+## 2.265.0 · 2026-12-20
+- 🚐 En los sitios útiles, «Tu vehículo › Solo donde cabe» quita los que, según OpenStreetMap o iOverlander, no admiten tu altura, tu largo, tu peso o las autocaravanas. Con convoy cuenta el más grande, y tus ★ siguen a la vista. (PR 193)
+- «No admite autocaravanas» ya no sale como aviso si viajas en coche, moto o bici. (PR 193)
 
 ## 2.264.0 · 2026-12-20
 - ♿ Nuevo en Ajustes › Accesibilidad: tamaño de letra del 100 % al 200 % (las pantallas se recolocan para que todo se siga viendo), contraste alto, menos movimiento, 🔊 leer en voz alta las ventanas de ayuda y el modo guantes. La app también sigue lo que ya tenga puesto el móvil: letra grande, contraste alto y menos animaciones. (PR 189)

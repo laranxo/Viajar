@@ -96,6 +96,12 @@ const FC = (id, k) => ({k, get label() { return t(`ferryCls.${id}`); }}); // i18
 export const FERRY_CLASSES = {bici: FC('bici', 15 / 55), moto: FC('moto', 28 / 55), coche: FC('coche', 1), cocheLargo: FC('cocheLargo', 60 / 55), cocheAlto: FC('cocheAlto', 61 / 55),
   cocheAltoLargo: FC('cocheAltoLargo', 66 / 55), camper: FC('camper', 98 / 55), alto: FC('alto', 146 / 55)};
 export const FERRY_CLASS_SRC = {get name() { return t('ferryCls.src'); }, url: 'https://www.lameridionale.fr/sites/default/files/media/document/2026-03/2603_laMeridionale_grille_tarifaire-Maroc.pdf'};
+/**
+ * ¿Se duerme dentro? Camión, autocaravana, furgoneta o caravana: a los que afecta «no admite autocaravanas» en un sitio.
+ * Un convoy (envelope en js/convoy.js) lo dice en V.livesIn si lo cumple cualquiera de sus vehículos.
+ */
+export const livesIn = V => V.livesIn ?? (isTruck(V) || ['autocaravana', 'furgoneta', 'caravana'].includes(V.type));
+
 /** Clase del vehículo en las tarifas de ferri (FERRY_CLASSES), por motor, tipo, altura y largo. */
 export function ferryClass(V) {
   const h = +V.height || 0, long = (+V.length || 0) > 4.5;
