@@ -24,6 +24,15 @@ export const SPEED = {
   GR: {src: YE('greece', '2026-10-01'), car: [50, 90, '130/110'], moto: [50, 90, '130/110'], trailer: [50, 80, '100/90'], heavy: [50, 80, '85/80']},
   AT: {src: YE('austria', '2024-10-29'), car: [50, 100, 130], moto: [50, 100, 130], trailer: [50, '70/80', '80/100'], heavy: [50, 70, 80]},
   CH: {src: YE('switzerland', '2024-09-18'), car: [50, 80, '120/100'], moto: [50, 80, '120/100'], trailer: [50, 80, 80], heavy: [50, 80, 80]},
+  // Alemania: 130 en autopista es recomendado (no hay límite general); más de 7,5 t, 60 fuera de poblado
+  DE: {src: YE('germany', '2025-07-01'), car: [50, 100, 130], moto: [50, 100, 130], trailer: [50, 80, 80], heavy: [50, 80, 80], heavy7: [50, 60, 80]},
+  // Bélgica: fuera de poblado 70 en Flandes y 90 en Valonia y Bruselas
+  BE: {src: YE('belgium', '2024-09-18'), car: [50, '70/90', 120], moto: [50, '70/90', 120], trailer: [50, '70/90', 120], heavy: [50, '70/90', 90], heavy7: [50, 60, 90]},
+  // Países Bajos: la fuente da el límite de autopista en una imagen sin número (100 de día y 130 de noche, según la señal)
+  NL: {src: YE('netherlands', '2024-09-18'), car: [50, 80, '100/130'], moto: [50, 80, '100/130'], trailer: [50, 80, 90], heavy: [50, 80, 80]},
+  LU: {src: YE('luxembourg', '2024-09-18'), car: [50, 90, 130], moto: [50, 90, 130], trailer: [50, 75, 90], heavy: [50, 75, 90]},
+  DK: {src: YE('denmark', '2025-04-24'), car: [50, 80, 130], moto: [50, 80, 130], trailer: [50, 80, 80], heavy: [50, 80, 80]},
+  IE: {src: YE('ireland', '2024-09-18'), car: [50, '80/100', 120], moto: [50, '80/100', 120], trailer: [50, 80, 80], heavy: [50, 80, 90]},
   // GOV.UK: carretera de un carril por sentido / de dos (60/70 mph); camiones de más de 7,5 t en Inglaterra y Gales
   GB: {src: {name: 'GOV.UK, Speed limits', url: 'https://www.gov.uk/speed-limits', date: '2026-12-18'}, unit: 'mph', sure: true, // i18n: no
     car: [30, '60/70', 70], moto: [30, '60/70', 70], trailer: [30, '50/60', 60], heavy: [30, '50/60', 70], heavy7: [30, '50/60', 60], motorhome: [30, '50/60', 70]}

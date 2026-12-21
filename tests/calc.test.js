@@ -685,9 +685,11 @@ test('mapas: cada zona cabe en el móvil, tiene país conocido y la suma cabe en
   }
   // Los mapas van a Hugging Face (desde PR 17), no a GitHub Pages: el límite real es el tiempo del workflow (timeout-minutes).
   // Medido el 17-12-2026: las 21 primeras zonas de EE. UU. (hasta 90 MB, unos 1.600 MB) se recortaron en 5 minutos de 120,
-  // y las 24 de Canadá y México (unos 1.000 MB) en otros pocos minutos: 7.000 MB de tope deja mucho margen.
+  // y las 24 de Canadá y México (unos 1.000 MB) en otros pocos minutos; las 106 zonas (5.170 MB reales), en 12 minutos.
+  // 12.000 MB de tope (la suma de los máximos, no lo que ocupan) cabe de sobra en el tiempo; el límite de verdad es el
+  // espacio público gratis de Hugging Face, sin cifra fija: subir el tope solo al añadir países (2026-12-21, resto de Europa).
   const total = zones.reduce((a, [, z]) => a + (z.maxMB ?? cfg.maxMB), 0);
-  assert.ok(total <= 7000, `${total} MB de mapas`);
+  assert.ok(total <= 12000, `${total} MB de mapas`);
 });
 
 test('Balcanes y Turquía: los datos dudosos avisan con «Dato dudoso»', () => {
@@ -803,6 +805,42 @@ test('Reino Unido, Suiza y Austria: ficha completa con fuente, ferris y túnel, 
     assert.ok(Object.entries(maps).some(([k, z]) => (z.country || k) === c), `mapa detallado de ${c}`);
     assert.ok(off.some(z => z.zone === c), `mapa ligero de ${c}`);
   }
+});
+
+test('Alemania, Benelux, Dinamarca e Irlanda: ficha completa con fuente, Schengen salvo Irlanda, puentes y ferris en el presupuesto, mapas', async () => {
+  const {isSchengen, isEU, EU_MEMBERS, FREE_MOVEMENT} = await import('../js/countries.js');
+  const val = id => DB.data.find(d => d.id === id);
+  const keys = ['economia.fx_eur', 'combustible.gasoleo', 'combustible.gasolina', 'visados.visado.ES', 'aduanas.importacion', 'seguros.carta_verde',
+    'carreteras.peajes', 'vida.comida_pp_dia', 'vida.hotel_noche', 'vida.camping_noche', 'mantenimiento.iveco'];
+  const NEW = ['DE', 'BE', 'NL', 'LU', 'DK', 'IE'];
+  const maps = JSON.parse(readFileSync(new URL('../tools/mapas.json', import.meta.url))).countries;
+  const off = JSON.parse(readFileSync(new URL('../data/offline/index.json', import.meta.url)));
+  for (const c of NEW) {
+    for (const k of keys) { const x = val(`${c}.${k}`); assert.ok(x && x.value != null && /^https:\/\//.test(x.url), `${c}.${k}`); }
+    assert.ok(DB.safety[c]?.summary && DB.safety[c].url, `seguridad de ${c}`);
+    assert.equal(DB.countries[c].region, 'ue', c);
+    assert.ok(isEU(c) && EU_MEMBERS.includes(c), `${c} en la UE`);
+    assert.equal(insuranceCost(c, 30).eur, 0, `${c}: seguro sin coste extra`);
+    assert.equal(isSchengen(c), c !== 'IE', `${c}: Schengen`);
+    assert.ok(Object.entries(maps).some(([k, z]) => (z.country || k) === c), `mapa detallado de ${c}`);
+    assert.ok(off.some(z => z.zone === c), `mapa ligero de ${c}`);
+  }
+  assert.equal(EU_MEMBERS.length, 27);
+  assert.ok(FREE_MOVEMENT.includes('NO') && FREE_MOVEMENT.includes('IE'));
+  assert.equal(DB.countries.DK.cur, 'DKK');
+  assert.match(val('IE.visados.visado.ES').value, /^No/, 'Irlanda: sin visado para españoles');
+  assert.match(val('IE.carreteras.peajes').value, /IZQUIERDA/);
+  for (const id of ['R_CENTRO', 'R_IE']) {
+    const r = DB.routes.find(x => x.id === id);
+    for (const [a, b] of r.legs) assert.ok(place(a) && place(b), `${id}: ${a}–${b}`);
+    assert.equal(r.legs[0][0], r.legs.at(-1)[1], `${id}: vuelve a donde empieza`);
+  }
+  const C = compute(newScenario(DB.routes.find(r => r.id === 'R_CENTRO')));
+  assert.ok(C.cost.peajes > 0, 'el puente de Storebælt entra en peajes');
+  assert.ok(C.cost.ferris > 0, 'el ferri Rødby–Puttgarden entra en ferris');
+  const I = compute(newScenario(DB.routes.find(r => r.id === 'R_IE')));
+  assert.ok(I.cost.ferris > 0, 'los ferris Bilbao–Rosslare entran en ferris');
+  assert.ok([...I.visited].includes('IE'), 'la ruta de Irlanda cuenta días en Irlanda');
 });
 
 test('Canadá y México: región de Norteamérica, rutas base con sus fronteras y el ferri de Baja', () => {

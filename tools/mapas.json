@@ -968,6 +968,162 @@
       "maxzoom": 12,
       "maxMB": 90
     },
+    "DE-NO": {
+      "name": "Alemania noroeste (Hamburgo, Bremen, Baja Sajonia, Schleswig-Holstein; puerto de Puttgarden)",
+      "country": "DE",
+      "bbox": [
+        6.6,
+        52.2,
+        11.4,
+        55.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "DE-NE": {
+      "name": "Alemania noreste (Berlín, Brandeburgo, Mecklemburgo, Rostock)",
+      "country": "DE",
+      "bbox": [
+        10.9,
+        51.8,
+        15.1,
+        54.7
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "DE-O": {
+      "name": "Alemania oeste (Renania del Norte-Westfalia: Colonia, Düsseldorf, el Ruhr, Aquisgrán)",
+      "country": "DE",
+      "bbox": [
+        5.8,
+        50.3,
+        9.5,
+        52.6
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "DE-C": {
+      "name": "Alemania centro (Hesse, Turingia y Sajonia-Anhalt sur: Fráncfort, Kassel, Erfurt)",
+      "country": "DE",
+      "bbox": [
+        7.7,
+        49.4,
+        12.0,
+        51.9
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "DE-SA": {
+      "name": "Sajonia (Leipzig, Dresde, Montes Metálicos)",
+      "country": "DE",
+      "bbox": [
+        11.8,
+        50.1,
+        15.1,
+        51.9
+      ],
+      "maxzoom": 12,
+      "maxMB": 70
+    },
+    "DE-SO": {
+      "name": "Alemania suroeste (Baden-Wurtemberg, Renania-Palatinado, Sarre: Stuttgart, Selva Negra, Mosela)",
+      "country": "DE",
+      "bbox": [
+        6.0,
+        47.5,
+        10.6,
+        50.3
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "DE-BY": {
+      "name": "Baviera (Múnich, Núremberg, Alpes bávaros)",
+      "country": "DE",
+      "bbox": [
+        8.9,
+        47.2,
+        13.9,
+        50.6
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "BE": {
+      "name": "Bélgica (Bruselas, Brujas, Gante, Amberes, Ardenas)",
+      "country": "BE",
+      "bbox": [
+        2.5,
+        49.4,
+        6.45,
+        51.55
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "LU": {
+      "name": "Luxemburgo",
+      "country": "LU",
+      "bbox": [
+        5.7,
+        49.4,
+        6.55,
+        50.2
+      ],
+      "maxzoom": 13,
+      "maxMB": 20
+    },
+    "NL": {
+      "name": "Países Bajos (Ámsterdam, Róterdam, Utrecht, Frisia)",
+      "country": "NL",
+      "bbox": [
+        3.3,
+        50.7,
+        7.3,
+        53.6
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "DK-J": {
+      "name": "Dinamarca oeste (Jutlandia y Fionia: Aarhus, Odense, Skagen, Hirtshals)",
+      "country": "DK",
+      "bbox": [
+        8.0,
+        54.7,
+        11.0,
+        57.8
+      ],
+      "maxzoom": 12,
+      "maxMB": 70
+    },
+    "DK-E": {
+      "name": "Dinamarca este (Selandia, Copenhague, Lolland, Bornholm; puerto de Rødby)",
+      "country": "DK",
+      "bbox": [
+        10.8,
+        54.5,
+        15.2,
+        56.2
+      ],
+      "maxzoom": 12,
+      "maxMB": 70
+    },
+    "IE": {
+      "name": "Irlanda (Dublín, Rosslare, Cork, Kerry, Galway, Donegal)",
+      "country": "IE",
+      "bbox": [
+        -10.7,
+        51.3,
+        -5.9,
+        55.5
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
     "CA-AB": {
       "name": "Alberta (Calgary, Banff, Jasper, Edmonton)",
       "country": "CA",

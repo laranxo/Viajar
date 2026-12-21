@@ -506,11 +506,12 @@ seasons = [
 # ---------- Seguridad (MAEC), países de Europa (Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria) y Norteamérica ----------
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from seguridad import SAFETY
-import db_europa, db_america, db_gb_alpes, visados
+import db_europa, db_america, db_gb_alpes, db_europa_resto, visados
 safety = dict(SAFETY)
 db_europa.add(globals())
 db_america.add(globals())
 db_gb_alpes.add(globals())
+db_europa_resto.add(globals())  # resto de Europa (lote 1, 2026-12-21)
 visados.add(globals())  # pasaportes de PT, FR, IT, DE, GB y US (B-19)
 
 # Lluvia, viento, sol y punto de rocío de NASA POWER (tools/clima.py, lo descarga el workflow «Clima»).
@@ -599,8 +600,11 @@ new_b = [
 ]
 for x in new_b: x["consulted"] = SCH_DAY
 borders += new_b
-# Controles temporales en fronteras interiores vigentes (lista de la Comisión, consultada el 18-12-2026)
-TMP = [("FR", {"ES", "IT", "CH"}, "2027-04-30"), ("IT", {"SI"}, "2027-06-18"), ("AT", {"SI"}, "2027-03-15")]
+# Controles temporales en fronteras interiores vigentes (lista de la Comisión, consultada el 21-12-2026; Noruega solo
+# los pone en los puertos con ferris de Schengen, que no son fronteras de la base)
+TMP = [("FR", {"ES", "IT", "CH", "BE", "DE", "LU"}, "2027-04-30"), ("IT", {"SI"}, "2027-06-18"), ("AT", {"SI", "SK", "CZ", "HU"}, "2027-03-15"),
+       ("DE", {"FR", "LU", "BE", "NL", "DK", "AT", "CH", "CZ", "PL"}, "2027-03-15"), ("PL", {"DE", "LT"}, "2027-03-30"),
+       ("DK", {"DE"}, "2027-05-11"), ("SE", {"DK", "NO", "FI"}, "2027-05-11")]
 for x in borders:
     a, bb = x["a"] in SCHENGEN, x["b"] in SCHENGEN
     x["schengen"] = "interior" if a and bb else "exterior" if a or bb else ""
@@ -616,7 +620,7 @@ DATA_DATES = {"LY.aduanas.coste": "2010-09", "LY.seguros.coste": "2010-09", "EG.
 for x in data:
     if x["id"] in DATA_DATES: x["data_date"] = DATA_DATES[x["id"]]
 assert set(DATA_DATES) <= {x["id"] for x in data}, "DATA_DATES nombra datos que no existen"
-db = {"meta":{"version":"2026-12-20.2","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-21.1","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria, Alemania, Benelux, Dinamarca, Irlanda y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "schengen":{"since":SCHENGEN,"eu":sorted(EU),"source":"ec_schengen","consulted":SCH_DAY},
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"brands":brands,"forum":forum,"feedback":feedback,"stats":stats,"equipment":EQUIPMENT}

@@ -1,6 +1,6 @@
 {
  "note": "Fichas de las rutas base (Ruta › Cargar ruta base y Cuaderno de ruta): texto, qué ver y fuentes. Km, días, terreno, fronteras y mejor época los calcula la app con sus propios datos y fuentes. Se edita aquí; la app lo lee al abrir con conexión.",
- "updated": "2026-12-18",
+ "updated": "2026-12-21",
  "routes": {
   "R_MA": {
    "summary": {
@@ -829,6 +829,137 @@
      "source_type": "E",
      "reliability": "media",
      "consulted": "2026-12-18"
+    }
+   ]
+  },
+  "R_CENTRO": {
+   "summary": {
+    "es": "Europa central en un mes desde Bilbao, sin ferris largos: París, Luxemburgo, Bruselas y Brujas, Ámsterdam, Hamburgo, Dinamarca por el puente de Storebælt hasta Copenhague, el ferri corto de Rødby a Puttgarden, Berlín, Múnich y vuelta por Estrasburgo. Autopistas casi sin peajes, salvo los puentes daneses; en Alemania hace falta la pegatina verde para entrar en muchas ciudades.",
+    "en": "Central Europe in a month from Bilbao, without long ferries: Paris, Luxembourg, Brussels and Bruges, Amsterdam, Hamburg, Denmark over the Great Belt bridge to Copenhagen, the short Rødby–Puttgarden ferry, Berlin, Munich and back via Strasbourg. Motorways almost without tolls, except the Danish bridges; in Germany you need the green sticker to enter many cities.",
+    "fr": "L’Europe centrale en un mois depuis Bilbao, sans long ferry : Paris, Luxembourg, Bruxelles et Bruges, Amsterdam, Hambourg, le Danemark par le pont du Grand Belt jusqu’à Copenhague, le court ferry Rødby–Puttgarden, Berlin, Munich et retour par Strasbourg. Autoroutes presque sans péage, sauf les ponts danois ; en Allemagne, la vignette verte est obligatoire pour entrer dans beaucoup de villes.",
+    "de": "Mitteleuropa in einem Monat ab Bilbao, ohne lange Fähren: Paris, Luxemburg, Brüssel und Brügge, Amsterdam, Hamburg, Dänemark über die Storebælt-Brücke bis Kopenhagen, die kurze Fähre Rødby–Puttgarden, Berlin, München und zurück über Straßburg. Autobahnen fast ohne Maut, außer den dänischen Brücken; in Deutschland braucht man für viele Städte die grüne Umweltplakette.",
+    "it": "L’Europa centrale in un mese da Bilbao, senza traghetti lunghi: Parigi, Lussemburgo, Bruxelles e Bruges, Amsterdam, Amburgo, la Danimarca sul ponte dello Storebælt fino a Copenaghen, il breve traghetto Rødby–Puttgarden, Berlino, Monaco e ritorno da Strasburgo. Autostrade quasi senza pedaggi, salvo i ponti danesi; in Germania serve il bollino verde per entrare in molte città."
+   },
+   "see": [
+    {
+     "place": "BRG",
+     "what": {
+      "es": "canales y casco medieval",
+      "en": "canals and medieval old town",
+      "fr": "canaux et vieille ville médiévale",
+      "de": "Grachten und mittelalterliche Altstadt",
+      "it": "canali e centro medievale"
+     }
+    },
+    {
+     "place": "AMS",
+     "what": {
+      "es": "canales y museos",
+      "en": "canals and museums",
+      "fr": "canaux et musées",
+      "de": "Grachten und Museen",
+      "it": "canali e musei"
+     }
+    },
+    {
+     "place": "CPH",
+     "what": {
+      "es": "Nyhavn y el centro a pie",
+      "en": "Nyhavn and the centre on foot",
+      "fr": "Nyhavn et le centre à pied",
+      "de": "Nyhavn und die Innenstadt zu Fuß",
+      "it": "Nyhavn e il centro a piedi"
+     }
+    },
+    {
+     "place": "BLN",
+     "what": {
+      "es": "Puerta de Brandeburgo y restos del Muro",
+      "en": "Brandenburg Gate and remains of the Wall",
+      "fr": "porte de Brandebourg et vestiges du Mur",
+      "de": "Brandenburger Tor und Reste der Mauer",
+      "it": "Porta di Brandeburgo e resti del Muro"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Benelux",
+     "url": "https://en.wikivoyage.org/wiki/Benelux",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    },
+    {
+     "source_name": "Wikivoyage – Denmark",
+     "url": "https://en.wikivoyage.org/wiki/Denmark",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    },
+    {
+     "source_name": "Wikivoyage – Germany",
+     "url": "https://en.wikivoyage.org/wiki/Germany",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    }
+   ]
+  },
+  "R_IE": {
+   "summary": {
+    "es": "Irlanda en dos semanas con el ferri Bilbao–Rosslare: Cork, el anillo de Kerry desde Killarney, la costa oeste hasta Galway y Dublín. Se circula por la izquierda, las carreteras rurales son estrechas y la acampada libre necesita permiso del dueño del terreno.",
+    "en": "Ireland in two weeks with the Bilbao–Rosslare ferry: Cork, the Ring of Kerry from Killarney, the west coast up to Galway and Dublin. You drive on the left, rural roads are narrow and wild camping needs the landowner’s permission.",
+    "fr": "L’Irlande en deux semaines avec le ferry Bilbao–Rosslare : Cork, l’anneau du Kerry depuis Killarney, la côte ouest jusqu’à Galway et Dublin. On roule à gauche, les routes rurales sont étroites et le camping sauvage demande l’accord du propriétaire.",
+    "de": "Irland in zwei Wochen mit der Fähre Bilbao–Rosslare: Cork, der Ring of Kerry ab Killarney, die Westküste bis Galway und Dublin. Es herrscht Linksverkehr, die Landstraßen sind eng und wildes Campen braucht die Erlaubnis des Grundbesitzers.",
+    "it": "L’Irlanda in due settimane con il traghetto Bilbao–Rosslare: Cork, l’anello del Kerry da Killarney, la costa ovest fino a Galway e Dublino. Si guida a sinistra, le strade di campagna sono strette e il campeggio libero richiede il permesso del proprietario."
+   },
+   "see": [
+    {
+     "place": "KIR",
+     "what": {
+      "es": "anillo de Kerry y parque nacional de Killarney",
+      "en": "Ring of Kerry and Killarney National Park",
+      "fr": "anneau du Kerry et parc national de Killarney",
+      "de": "Ring of Kerry und Killarney-Nationalpark",
+      "it": "anello del Kerry e parco nazionale di Killarney"
+     }
+    },
+    {
+     "place": "GWY",
+     "what": {
+      "es": "acantilados de Moher y Connemara cerca",
+      "en": "Cliffs of Moher and Connemara nearby",
+      "fr": "falaises de Moher et Connemara à proximité",
+      "de": "Cliffs of Moher und Connemara in der Nähe",
+      "it": "scogliere di Moher e Connemara vicino"
+     }
+    },
+    {
+     "place": "DUB",
+     "what": {
+      "es": "Dublín: Trinity College, el barrio de Temple Bar y la bahía",
+      "en": "Dublin: Trinity College, Temple Bar and the bay",
+      "fr": "Dublin : Trinity College, le quartier de Temple Bar et la baie",
+      "de": "Dublin: Trinity College, das Viertel Temple Bar und die Bucht",
+      "it": "Dublino: il Trinity College, il quartiere di Temple Bar e la baia"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Ireland",
+     "url": "https://en.wikivoyage.org/wiki/Ireland",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    },
+    {
+     "source_name": "Vansloth – Ireland by campervan (revisado 18-09-2026)",
+     "url": "https://www.vansloth.com/country-guides/ireland/",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
     }
    ]
   }

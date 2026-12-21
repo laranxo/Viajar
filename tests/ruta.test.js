@@ -106,9 +106,9 @@ test('un GPX importado pasa a paradas: sus puntos con nombre o el inicio y el fi
   fresh(); clearHistory();
   const sc = scenario([['ALG', 'TNM', 'ferry']]);
   const {layerStops} = await import('../js/stopsui.js');
-  await layerStops({name: 'favoritos', pts: [{lat: 35.891, lon: -5.501, name: 'Puerto'}, {lat: 34.021, lon: -6.835, name: 'Rabat centro'}, {lat: 33.9, lon: -6.9, name: 'Mi camping'}, {lat: 52.52, lon: 13.4, name: 'Berlín'}], lines: []});
+  await layerStops({name: 'favoritos', pts: [{lat: 35.891, lon: -5.501, name: 'Puerto'}, {lat: 34.021, lon: -6.835, name: 'Rabat centro'}, {lat: 33.9, lon: -6.9, name: 'Mi camping'}, {lat: -34.6, lon: -58.38, name: 'Buenos Aires'}], lines: []});
   const ids = stopsOf(sc);
-  assert.equal(ids.length, 4, 'el puerto ya era la llegada; Berlín no está en la app');
+  assert.equal(ids.length, 4, 'el puerto ya era la llegada; Buenos Aires no está en la app');
   assert.equal(ids[1], 'TNM');
   assert.equal(place(ids[2]).name, 'Rabat', 'reutiliza el lugar de la base a menos de 1 km');
   assert.equal(place(ids[3]).name, 'Mi camping');

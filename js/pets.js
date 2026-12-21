@@ -2,6 +2,7 @@
 // es lo que más se olvida (desde muchos países hace falta un análisis de sangre hecho meses antes de salir). Es la idea
 // de los perros en el overland de Norteamérica (CDC) llevada a todos los países con fuentes oficiales.
 // Sin DOM ni red: tablas con su fuente y el plan para los países de una ruta.
+import {EU_MEMBERS} from './countries.js';
 
 /** Fuentes oficiales (consultadas el 2026-12-17). */
 export const PET_SRC = {
@@ -9,8 +10,8 @@ export const PET_SRC = {
   list: {name: 'European Commission, Regulation (EU) 2026/636', url: 'https://food.ec.europa.eu/animals/movement-pets/eu-legislation/listing-territories-and-non-eu-countries_en'}, // i18n: no
   us: {name: 'CDC', url: 'https://www.cdc.gov/importation/dogs/rabies-free-low-risk-countries.html'} // i18n: no
 };
-/** Países de la app en la UE: dentro, con el pasaporte europeo de animal de compañía. */
-export const PET_EU = ['ES', 'FR', 'PT', 'IT', 'SI', 'HR', 'BG', 'GR', 'AT'];
+/** Países de la UE: dentro, con el pasaporte europeo de animal de compañía. */
+export const PET_EU = EU_MEMBERS;
 /**
  * Países fuera de la UE de las listas de los anexos I y II del Reglamento (UE) 2026/636: desde ellos se vuelve a la UE
  * sin análisis de anticuerpos de la rabia. Desde los demás (MA, MR, DZ, TN, LY, EG, XK, AL, TR…) hace falta.
