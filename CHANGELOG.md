@@ -8,11 +8,15 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.298.0 · 2026-12-21
+## 2.299.0 · 2026-12-21
 - 🇬🇪 Tres países nuevos de la ruta de la seda: Georgia, Armenia y Azerbaiyán, en una región nueva, Cáucaso y Asia central. Gasóleo, cambio, visado, aduana, seguro obligatorio georgiano y armenio, impuesto ecológico armenio, seguridad, clima, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 228)
 - 🚧 Azerbaiyán tiene cerradas sus fronteras terrestres: la app lo avisa y ninguna ruta base entra. (PR 228)
 - 🗺️ Ruta base nueva: Georgia y Armenia en unas siete semanas desde Ankara, con Svanetia, Kazbegi, el lago Sevan y Ereván. (PR 228)
 - ⛽ Combustible: si en tu ruta llenar sale mejor que el plan optimizado (ida y vuelta con la última gasolinera más cara), la simulación propone llenar y el ahorro ya no sale negativo. (PR 228)
+
+## 2.297.0 · 2026-12-21
+- 🗺️ El viaje de ejemplo trae ahora una pista por las dunas de Merzouga con su roadbook a medio revisar: viñetas con peligro (! a !!!) y nota, y giros propuestos por el generador esperando ✓ Vale o ✕ Descartar. Ábrelo en Mapa › 📋 Roadbook y prueba a editarlo. (PR 225)
+- 📍 También puntos marcados por el camino y un paseo a pie grabado, colgado de un día del Diario. (PR 225)
 
 ## 2.296.0 · 2026-12-21
 - 🇯🇵 Dos países nuevos fuera de Europa: Japón y Corea del Sur, en una región nueva, Asia. Gasóleo, cambio, visado, Carnet de Passages y seguro obligatorio japonés, peajes de autopista según tu vehículo, seguridad, clima, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 226)

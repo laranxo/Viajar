@@ -4040,5 +4040,19 @@
   "ej.day.d4": "Arrival in Merzouga. First dunes.",
   "ej.day.d5": "Track across the erg: a puncture, fixed in Rissani.",
   "ej.day.d6": "Rest day in Merzouga.",
-  "ej.day.d7": "Refuel and get ready to leave for Ouarzazate."
+  "ej.day.d7": "Refuel and get ready to leave for Ouarzazate.",
+  "ej.ly.dunes": "Merzouga dunes track (sample)",
+  "ej.ly.walk": "Walk to the big dune",
+  "ej.pt.well": "Well",
+  "ej.pt.auberge": "Erg guesthouse",
+  "ej.pt.oasis": "Palm grove",
+  "ej.mark.camp": "Good spot to sleep",
+  "ej.mark.water": "Tap with drinking water",
+  "ej.mark.soft": "Soft sand: lower tyre pressure",
+  "ej.rb.start": "Leave the campsite, track north",
+  "ej.rb.sand": "Soft sand",
+  "ej.rb.sand.note": "Drop to 2 bar before going in; don't stop on the climb.",
+  "ej.rb.ford": "Wadi ford",
+  "ej.rb.ford.note": "After rain it carries water: check the bottom on foot before crossing.",
+  "ej.rb.view": "Big dune viewpoint"
 }

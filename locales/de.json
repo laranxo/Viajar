@@ -4040,5 +4040,19 @@
   "ej.day.d4": "Ankunft in Merzouga. Erste Dünen.",
   "ej.day.d5": "Piste durch den Erg: Reifenpanne, in Rissani repariert.",
   "ej.day.d6": "Ruhetag in Merzouga.",
-  "ej.day.d7": "Tanken und die Abfahrt nach Ouarzazate vorbereiten."
+  "ej.day.d7": "Tanken und die Abfahrt nach Ouarzazate vorbereiten.",
+  "ej.ly.dunes": "Dünenpiste von Merzouga (Beispiel)",
+  "ej.ly.walk": "Spaziergang zur großen Düne",
+  "ej.pt.well": "Brunnen",
+  "ej.pt.auberge": "Herberge am Erg",
+  "ej.pt.oasis": "Palmenhain",
+  "ej.mark.camp": "Guter Schlafplatz",
+  "ej.mark.water": "Brunnen mit Trinkwasser",
+  "ej.mark.soft": "Weicher Sand: Luftdruck senken",
+  "ej.rb.start": "Vom Campingplatz los, Piste nach Norden",
+  "ej.rb.sand": "Weicher Sand",
+  "ej.rb.sand.note": "Vorher auf 2 bar ablassen; im Anstieg nicht anhalten.",
+  "ej.rb.ford": "Furt im Wadi",
+  "ej.rb.ford.note": "Nach Regen führt es Wasser: den Grund vor dem Durchfahren zu Fuß prüfen.",
+  "ej.rb.view": "Aussichtspunkt große Düne"
 }
