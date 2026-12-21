@@ -539,15 +539,21 @@ export default async () => {
       await page.click('[data-act=rbMake]'); await page.waitForSelector('.rb-edit .rb-ed');
       assert.equal(await page.locator('.rb-edit .rb-ed').count(), 3, 'salida, Mitad y llegada');
       const id = await page.getAttribute('.rb-edit .rb-ed:nth-child(2)', 'data-id');
-      await page.fill(`[data-ch=rbText][data-id="${id}"]`, 'Cruce: izquierda'); await page.press(`[data-ch=rbText][data-id="${id}"]`, 'Tab');
-      await page.waitForFunction(async i => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_rb').rb.rows.find(r => r.id === i)?.text === 'Cruce: izquierda', id);
+      // escribir y salir del campo; si un repintado tardío (WebKit) cambia el campo justo antes de salir, se repite
+      const edit = async (ch, v, k, want) => {
+        for (let n = 0; ; n++) {
+          await page.fill(`[data-ch=${ch}][data-id="${id}"]`, v); await page.press(`[data-ch=${ch}][data-id="${id}"]`, 'Tab');
+          const done = await page.waitForFunction(async ([i, k, w]) => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_rb').rb.rows
+            .find(r => r.id === i)?.[k] === w, [id, k, want], {timeout: 5000}).then(() => true, () => false);
+          if (done) return; if (n === 2) throw new Error(`${ch} no se guardó`);
+        }
+      };
+      await edit('rbText', 'Cruce: izquierda', 'text', 'Cruce: izquierda');
       await page.selectOption(`[data-ch=rbDanger][data-id="${id}"]`, '2');
       await page.selectOption(`[data-ch=rbIcon][data-id="${id}"]`, '⬅');
-      await page.fill(`[data-ch=rbNote][data-id="${id}"]`, 'Barro tras la lluvia'); await page.press(`[data-ch=rbNote][data-id="${id}"]`, 'Tab');
-      await page.waitForFunction(async i => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_rb').rb.rows.find(r => r.id === i)?.note, id);
+      await edit('rbNote', 'Barro tras la lluvia', 'note', 'Barro tras la lluvia');
       // km con coma decimal: se recoloca y se reordena
-      await page.fill(`[data-ch=rbKm][data-id="${id}"]`, '1,5'); await page.press(`[data-ch=rbKm][data-id="${id}"]`, 'Tab');
-      await page.waitForFunction(async i => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_rb').rb.rows.find(r => r.id === i)?.km === 1.5, id);
+      await edit('rbKm', '1,5', 'km', 1.5);
       // añadir detrás y deshacer; rehacer y deshacer otra vez
       await page.click(`[data-act=rbAdd][data-id="${id}"]`); await page.waitForFunction(() => document.querySelectorAll('.rb-edit .rb-ed').length === 4);
       await page.click('[data-act=rbUndo]'); await page.waitForFunction(() => document.querySelectorAll('.rb-edit .rb-ed').length === 3);
