@@ -254,7 +254,7 @@ test('clima para planificar: estaciones de la Península, riesgos del mes, clima
   const d = dayClimate({lat: 31.1, lon: -4.0, country: 'MA'}, new Date('2027-07-15T12:00:00Z'));
   assert.equal(d.m, 6);
   assert.ok(d.risks.some(([k]) => k === 'hot'), 'Merzouga en julio: calor (estación de Errachidia)');
-  assert.equal(dayClimate({lat: 60, lon: 30}, new Date()), null, 'sin estación cerca, sin clima');
+  assert.equal(dayClimate({lat: 40, lon: -40}, new Date()), null, 'sin estación cerca (en medio del Atlántico), sin clima');
   const R = compute(newScenario(DB.routes.find(r => r.id === 'R_TRANS')));
   const places = R.legs.filter(r => r.l.terrain !== 'ferry').flatMap(r => [r.A, r.B]);
   const M = departureMonths(R.cal, places, '2026-12-13', c => c);
