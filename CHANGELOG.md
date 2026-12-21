@@ -8,7 +8,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.310.0 · 2026-12-21
+## 2.306.0 · 2026-12-21
 - ▸ Al volver a una pantalla, sus bloques salen otra vez como vienen de serie (los secundarios, plegados), aunque los abrieras la última vez. Lo que abres o pliegas, también los grupos por país, vale mientras sigues en ella. (PR 237)
 
 ## 2.305.0 · 2026-12-21
