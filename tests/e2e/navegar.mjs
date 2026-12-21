@@ -599,8 +599,12 @@ export default async () => {
       }
       const opened = (await L()).at(-1);
       assert.ok(opened.follow && opened.rb.rows.some(r => r.text === 'Cruce: izquierda' && r.danger === 2), 'la abierta se sigue, con sus viñetas');
-      await page.setInputFiles('#rbIn', {name: 'malo.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"otro"}')});
-      await page.waitForFunction(() => /no es un roadbook/.test(document.querySelector('#toast')?.textContent || ''));
+      for (let k = 0; ; k++) { // el repintado tras abrir el bueno puede cambiar el campo justo al elegir este
+        await page.setInputFiles('#rbIn', {name: 'malo.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"otro"}')});
+        if (await page.waitForFunction(() => /no es un roadbook/.test(document.querySelector('#toast')?.textContent || ''), null, {timeout: 5000})
+          .then(() => true, () => false)) break;
+        console.log('  (roadbook editable: sin aviso del archivo malo a los 5 s)'); if (k === 2) throw new Error('sin aviso de archivo que no es roadbook');
+      }
       assert.equal((await L()).length, before + 2, 'un archivo que no es roadbook no añade nada');
       // darle la vuelta a la pista: aviso y recolocar
       await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); const {flipLines} = await import('./js/gpx.js'); const {render} = await import('./js/events.js');
