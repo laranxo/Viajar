@@ -27,16 +27,16 @@ const H = {
   "vendor/images/marker-icon-2x.png": "00179c4c1ee8",
   "vendor/images/marker-shadow.png": "264f5c640339",
   "js/main.js": "0f008701e213",
-  "js/route.js": "200b5fa76755",
-  "js/stopsui.js": "ede92accdcac",
+  "js/route.js": "86ac414e1852",
+  "js/stopsui.js": "9718928fb283",
   "js/i18n.js": "5cce3a004eb2",
   "js/dbtext.js": "ef8b99194757",
   "js/brands.js": "1384dc4b5360",
-  "locales/es.json": "235c50222c9c",
-  "locales/en.json": "552f38c65531",
-  "locales/fr.json": "8de3e8135d62",
-  "locales/de.json": "7b182a09b0fa",
-  "locales/it.json": "217b65bbbcf1",
+  "locales/es.json": "e566cc429a4e",
+  "locales/en.json": "5d6c7deba6fe",
+  "locales/fr.json": "82563a40ee2b",
+  "locales/de.json": "553558bed0bf",
+  "locales/it.json": "f7a2b2b43832",
   "js/money.js": "0a185c8b0c3c",
   "js/fxcalc.js": "e13d48428ce5",
   "js/theme.js": "4be14c12f79d",
@@ -191,7 +191,7 @@ const H = {
   "js/curves.js": "fad844c4c775",
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
-  "CHANGELOG.md": "fd25309f1504"
+  "CHANGELOG.md": "35c0973ffbc5"
 };
 const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v';
 // Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día

@@ -14,6 +14,8 @@ Cómo se escribe (lo comprueba `npm test`):
 - ⛰️ La subida que viene en Navegar lleva una barra por colores, km a km según la pendiente, como el ClimbPro de Garmin. (PR 210)
 - 🏍️ En moto, la nueva ficha «Curvas» dice dónde empieza el próximo trecho revirado y cuántos km dura. El dato se guarda con «Calcular km reales». (PR 210)
 - Arreglado: el perfil de altura de un tramo guardado en sentido contrario ya no queda al revés al volver a calcularlo. (PR 210)
+## 2.280.0 · 2026-12-21
+- 🔁 Vuelta circular: en Ruta o Mapa, ⋯ de una parada › «Vuelta circular de un día desde aquí» añade una vuelta de tus km por día que vuelve a esa parada sin repetir camino. Si no te gusta, «↶ Deshacer» y otra vez: gira hacia otro lado. Sin clave ni botones nuevos. (PR 197)
 
 ## 2.279.1 · 2026-12-21
 - Por dentro: en Safari, las teselas de relieve que se dejan de ver al cambiar de pantalla ya no dejan errores sin capturar; y una prueba vigila que la app, al actualizarse, baje solo lo que cambia. (PR 209)

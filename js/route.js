@@ -3,7 +3,7 @@
 // (km, peaje, ferri, tipo de vía, noches). Sin DOM: se prueba con node --test.
 import {place, newScenario} from './model.js';
 import {findFerry} from './geo.js';
-import {haversine} from './util.js';
+import {haversine, KM_LAT, kmLon} from './util.js';
 
 /** Tramo nuevo entre dos lugares: «Ferri» si hay una línea de ferri entre ellos. */
 export const newLeg = (a, b, terrain = 'convencional') => ({a, b, terrain: findFerry(a, b) ? 'ferry' : terrain === 'ferry' ? 'convencional' : terrain, km: null, toll: null, ferryEur: null});
@@ -70,6 +70,19 @@ export function moveStop(ids, from, to) {
 export const reverseStops = ids => [...ids].reverse();
 /** Ida y vuelta: vuelve a la salida por el mismo camino (si ya acaba en la salida, no cambia). */
 export const roundTrip = ids => ids.length < 2 || ids.at(-1) === ids[0] ? ids : [...ids, ...ids.slice(0, -1).reverse()];
+/** Una carretera es más larga que la circunferencia en línea recta: con este factor la vuelta sale de unos km km. */
+const LOOP_WIND = 1.3;
+/**
+ * Vuelta circular de unos km km desde p: tres puntos en una circunferencia que pasa por p, hacia el norte (turn 0),
+ * el este (1), el sur (2) o el oeste (3). La ruta va p → los tres → p, sin repetir camino.
+ */
+export function loopPoints(p, km, turn = 0) {
+  const r = km / (2 * Math.PI * LOOP_WIND), th = (turn % 4) * Math.PI / 2, kx = kmLon(p.lat, 0.1);
+  const c = {lat: p.lat + r * Math.cos(th) / KM_LAT, lon: p.lon + r * Math.sin(th) / kx};
+  return [1, 2, 3].map(k => { const a = th + Math.PI + k * Math.PI / 2; return {lat: +(c.lat + r * Math.cos(a) / KM_LAT).toFixed(5), lon: +(c.lon + r * Math.sin(a) / kx).toFixed(5)}; });
+}
+/** Mete una vuelta circular (los lugares loop) tras la parada i, que vuelve a ella y sigue la ruta. */
+export const insertLoop = (ids, i, loop) => [...ids.slice(0, i + 1), ...loop, ids[i], ...ids.slice(i + 1)];
 /** Quita las paradas anteriores a la i (la i pasa a ser la salida). */
 export const trimBefore = (ids, i) => ids.slice(i);
 /** Quita las paradas posteriores a la i (la i pasa a ser la llegada). */
