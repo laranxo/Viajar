@@ -1232,6 +1232,102 @@
       "maxzoom": 12,
       "maxMB": 70
     },
+    "PL-N": {
+      "name": "Polonia norte (Gdańsk, Poznań, Varsovia, Masuria)",
+      "country": "PL",
+      "bbox": [
+        14.1,
+        52.0,
+        24.2,
+        54.9
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "PL-S": {
+      "name": "Polonia sur (Breslavia, Cracovia, Tatras)",
+      "country": "PL",
+      "bbox": [
+        14.1,
+        49.0,
+        24.2,
+        52.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "CZ": {
+      "name": "Chequia",
+      "country": "CZ",
+      "bbox": [
+        12.0,
+        48.5,
+        18.9,
+        51.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "SK": {
+      "name": "Eslovaquia (Bratislava, Altos Tatras)",
+      "country": "SK",
+      "bbox": [
+        16.8,
+        47.7,
+        22.6,
+        49.7
+      ],
+      "maxzoom": 12,
+      "maxMB": 70
+    },
+    "HU": {
+      "name": "Hungría (Budapest, Balaton)",
+      "country": "HU",
+      "bbox": [
+        16.1,
+        45.7,
+        22.9,
+        48.6
+      ],
+      "maxzoom": 12,
+      "maxMB": 80
+    },
+    "LT": {
+      "name": "Lituania (Vilna, Kaunas, Curlandia)",
+      "country": "LT",
+      "bbox": [
+        20.9,
+        53.9,
+        26.9,
+        56.5
+      ],
+      "maxzoom": 12,
+      "maxMB": 70
+    },
+    "LV": {
+      "name": "Letonia (Riga, Jūrmala)",
+      "country": "LV",
+      "bbox": [
+        20.9,
+        55.6,
+        28.3,
+        58.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 60
+    },
+    "EE": {
+      "name": "Estonia (Tallin, Tartu, islas)",
+      "country": "EE",
+      "bbox": [
+        21.7,
+        57.5,
+        28.3,
+        59.7
+      ],
+      "maxzoom": 12,
+      "maxMB": 60
+    },
     "CA-AB": {
       "name": "Alberta (Calgary, Banff, Jasper, Edmonton)",
       "country": "CA",
