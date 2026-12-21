@@ -95,6 +95,13 @@ STATIONS = [
     ("C_VNO", "Vilna", "LT", 54.69, 25.28, "Vilnius"),
     ("C_RIX", "Riga", "LV", 56.95, 24.11, "Riga"),
     ("C_TLL", "Tallin", "EE", 59.44, 24.75, "Tallinn"),
+    # Bloque 4: Rumanía, Moldavia, Chipre y Malta (2026-12-21); los microestados usan la estación vecina
+    ("C_BUH", "Bucarest", "RO", 44.43, 26.10, "Bucharest"),
+    ("C_CLJ", "Cluj-Napoca", "RO", 46.77, 23.59, "Cluj-Napoca"),
+    ("C_CND", "Constanza", "RO", 44.18, 28.65, "Constanța"),
+    ("C_KIV", "Chișinău", "MD", 47.01, 28.86, "Chișinău"),
+    ("C_NIC", "Nicosia", "CY", 35.17, 33.36, "Nicosia"),
+    ("C_VLT", "La Valeta", "MT", 35.90, 14.51, "Valletta"),
     ("C_HAL", "Halifax", "CA", 44.65, -63.58, "Halifax, Nova Scotia"),
     ("C_YQB", "Quebec", "CA", 46.81, -71.21, "Template:Quebec City weatherbox"),
     ("C_YUL", "Montreal", "CA", 45.50, -73.57, "Montreal"),

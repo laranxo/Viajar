@@ -1328,6 +1328,102 @@
       "maxzoom": 12,
       "maxMB": 60
     },
+    "RO-O": {
+      "name": "Rumanía oeste (Transilvania, Banato, Maramureș)",
+      "country": "RO",
+      "bbox": [
+        20.2,
+        44.6,
+        25.2,
+        48.3
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "RO-E": {
+      "name": "Rumanía este (Bucarest, Moldavia rumana, delta del Danubio)",
+      "country": "RO",
+      "bbox": [
+        25.0,
+        43.6,
+        29.8,
+        48.3
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "MD": {
+      "name": "Moldavia",
+      "country": "MD",
+      "bbox": [
+        26.6,
+        45.4,
+        30.2,
+        48.5
+      ],
+      "maxzoom": 12,
+      "maxMB": 50
+    },
+    "CY": {
+      "name": "Chipre",
+      "country": "CY",
+      "bbox": [
+        32.2,
+        34.5,
+        34.6,
+        35.7
+      ],
+      "maxzoom": 12,
+      "maxMB": 40
+    },
+    "MT": {
+      "name": "Malta",
+      "country": "MT",
+      "bbox": [
+        14.1,
+        35.8,
+        14.6,
+        36.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 20
+    },
+    "LI": {
+      "name": "Liechtenstein",
+      "country": "LI",
+      "bbox": [
+        9.45,
+        47.04,
+        9.65,
+        47.28
+      ],
+      "maxzoom": 12,
+      "maxMB": 10
+    },
+    "MC": {
+      "name": "Mónaco",
+      "country": "MC",
+      "bbox": [
+        7.4,
+        43.72,
+        7.44,
+        43.76
+      ],
+      "maxzoom": 12,
+      "maxMB": 5
+    },
+    "SM": {
+      "name": "San Marino",
+      "country": "SM",
+      "bbox": [
+        12.39,
+        43.89,
+        12.52,
+        44.0
+      ],
+      "maxzoom": 12,
+      "maxMB": 5
+    },
     "CA-AB": {
       "name": "Alberta (Calgary, Banff, Jasper, Edmonton)",
       "country": "CA",

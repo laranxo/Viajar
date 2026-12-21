@@ -35,6 +35,8 @@ _EQ = {
     "LT": ("lithuania", "2026-04-24", ["extinguisher", "triangles", "firstAid", "vest"], [], {"from": "11-10", "to": "03-31"}),
     "LV": ("latvia", "2024-09-18", ["triangles", "firstAid", "extinguisher"], [], {"from": "12-01", "to": "03-01"}),
     "EE": ("estonia", "2024-09-18", ["extinguisher", "triangles", "vest"], [], {"from": "12-01", "to": "03-01"}),
+    # Bloque 4. Chipre y Malta no van: sus páginas no piden equipo en el vehículo (Malta, solo en los de alquiler)
+    "RO": ("romania", "2024-09-18", ["triangles", "extinguisher"], ["vest"], {"snow": True}),
 }
 # motos: Francia, «All motorcycle and moped riders (including passengers) must wear certified gloves» (casco y guantes)
 MOTO = {"FR": ["helmet"], "BE": ["helmet", "boots"]}  # Bélgica: guantes, chaqueta y pantalón largos y botas que tapen el tobillo

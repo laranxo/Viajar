@@ -124,7 +124,7 @@ export default async () => {
   await ok('Países agrupados por región: Turquía con aviso de antigüedad, HGS y MAEC; Reino Unido por la izquierda y con ETA; tasa suiza de pesados', async () => {
     await go('paises');
     const groups = await page.$$eval('select[data-ch=country] optgroup', g => g.map(x => x.label));
-    assert.deepEqual(groups.slice(0, 6), ['Salida (España, Francia, Portugal, Andorra)', 'Norte de África', 'Unión Europea', 'Resto de Europa (Reino Unido y Suiza)', 'Balcanes (fuera de la UE)', 'Turquía']);
+    assert.deepEqual(groups.slice(0, 7), ['Salida (España, Francia, Portugal, Andorra)', 'Norte de África', 'Unión Europea', 'Resto de Europa (fuera de la UE)', 'Europa del Este (fuera de la UE)', 'Balcanes (fuera de la UE)', 'Turquía']);
     await page.selectOption('select[data-ch=country]', 'TR'); await page.waitForTimeout(300);
     const t = await page.textContent('main');
     assert.match(t, /Antigüedad máxima/); assert.match(t, /HGS/); assert.match(t, /MAEC/);

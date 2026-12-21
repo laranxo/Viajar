@@ -588,6 +588,62 @@
   "towns": 6
  },
  {
+  "zone": "RO",
+  "name": "Rumanía",
+  "bbox": [
+   20.24,
+   43.67,
+   29.71,
+   48.26
+  ],
+  "file": "data/offline/RO.json",
+  "bytes": 32405,
+  "roads": 172,
+  "towns": 41
+ },
+ {
+  "zone": "MD",
+  "name": "Moldavia",
+  "bbox": [
+   26.62,
+   45.45,
+   30.13,
+   48.48
+  ],
+  "file": "data/offline/MD.json",
+  "bytes": 8134,
+  "roads": 41,
+  "towns": 5
+ },
+ {
+  "zone": "CY",
+  "name": "Chipre",
+  "bbox": [
+   32.3,
+   34.57,
+   34.05,
+   35.18
+  ],
+  "file": "data/offline/CY.json",
+  "bytes": 5345,
+  "roads": 74,
+  "towns": 2
+ },
+ {
+  "zone": "MT",
+  "name": "Malta",
+  "bbox": [
+   14.18,
+   35.82,
+   14.57,
+   36.08
+  ],
+  "file": "data/offline/MT.json",
+  "bytes": 325,
+  "roads": 1,
+  "towns": 1
+ },
+ {
   "zone": "CA",
   "name": "Canadá",
   "bbox": [
@@ -625,9 +681,54 @@
    42.63
   ],
   "file": "data/offline/AD.json",
-  "bytes": 59531,
-  "roads": 1620,
+  "bytes": 57953,
+  "roads": 1575,
   "towns": 41,
+  "license": "ODbL · © colaboradores de OpenStreetMap"
+ },
+ {
+  "zone": "LI",
+  "name": "Liechtenstein",
+  "bbox": [
+   9.49,
+   47.05,
+   9.61,
+   47.25
+  ],
+  "file": "data/offline/LI.json",
+  "bytes": 25836,
+  "roads": 702,
+  "towns": 21,
+  "license": "ODbL · © colaboradores de OpenStreetMap"
+ },
+ {
+  "zone": "MC",
+  "name": "Mónaco",
+  "bbox": [
+   7.41,
+   43.73,
+   7.44,
+   43.75
+  ],
+  "file": "data/offline/MC.json",
+  "bytes": 15930,
+  "roads": 439,
+  "towns": 1,
+  "license": "ODbL · © colaboradores de OpenStreetMap"
+ },
+ {
+  "zone": "SM",
+  "name": "San Marino",
+  "bbox": [
+   12.4,
+   43.89,
+   12.56,
+   43.99
+  ],
+  "file": "data/offline/SM.json",
+  "bytes": 22302,
+  "roads": 575,
+  "towns": 13,
   "license": "ODbL · © colaboradores de OpenStreetMap"
  }
 ]
