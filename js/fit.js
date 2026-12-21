@@ -12,8 +12,8 @@ import {pointAt} from './rbedit.js';
 /** De dónde salen las escalas (cada dato con su fuente). */
 export const FIT_SRC = [{name: 'OpenStreetMap, Key:smoothness', url: 'https://wiki.openstreetmap.org/wiki/Key:smoothness'}, // i18n: no
   {name: 'OpenStreetMap, Key:tracktype', url: 'https://wiki.openstreetmap.org/wiki/Key:tracktype'}]; // i18n: no
-/** Etiquetas de OSM de un camino que cuentan para la aptitud: se guardan solo estas, para que la pista pese poco. */
-export const FIT_KEYS = [...LIMIT_KEYS, 'highway', 'tracktype', 'smoothness', 'surface', 'width', 'est_width', 'motorcycle']; // i18n: no
+/** Etiquetas de OSM de un camino que cuentan para la aptitud: se guardan solo estas, para que la pista pese poco (los vados van aparte, por puntos: trackFit). */
+export const FIT_KEYS = [...LIMIT_KEYS.filter(k => !['ford', 'depth'].includes(k)), 'highway', 'tracktype', 'smoothness', 'surface', 'width', 'est_width', 'motorcycle']; // i18n: no
 /** Las etiquetas de un camino que cuentan (texto corto), sin las demás. */
 export const fitTags = (tags = {}) => Object.fromEntries(FIT_KEYS.filter(k => tags[k] != null).map(k => [k, String(tags[k]).slice(0, 40)]));
 
@@ -60,7 +60,7 @@ export function wayFit(tags = {}, V) {
   if (c === 'bike' && hw === 'steps') why.push({kind: 'path', lvl: 2});
   const w = Math.min(...['width', 'est_width'].map(k => osmMeters(tags[k])).filter(x => x != null)), mine = +V.width || 0;
   if (motor && Number.isFinite(w) && mine > 0 && !tags.maxwidth && w < mine + WIDTH_MARGIN) why.push({kind: 'width', limit: w, mine, lvl: w < mine ? 2 : 1});
-  why.push(...wayIssues(tags, V).filter(x => x.kind !== 'ford')); // los vados van aparte, por puntos (trackFit)
+  why.push(...wayIssues(tags, V));
   const known = SMOOTH.includes(tags.smoothness) || TRACK.includes(tags.tracktype) || PAVED.test(tags.surface || ''); // un valor raro no cuenta
   if (!why.length && hw === 'track' && !known && c !== 'foot') return {lvl: -1, why: [{kind: 'nodata', lvl: -1}]};
   return {lvl: Math.max(0, ...why.map(x => x.lvl)), why};

@@ -13,7 +13,7 @@ import {followed, osmOf, rbStyle, loadOsm, osmLoading} from './roadbookui.js';
 import {newLayer} from './markui.js';
 import {toGpx, layerGpx} from './gpx.js';
 import {RB_ICONS, DANGER_MAX, RB_MAX, rbFrom, rbRowsOf, rbStale, setRow, addAfter, delRow, dupRow, resnap, history, remember, undo, redo,
-  dangerMark, capText, rbWaypoints, rbFile, readRbFile, rbMerge, pending, accept, acceptSure, discard, rbSig, cleanSyms, symAdd, symFields, addAt, rbFull, rbCheck as rbOk}
+  dangerMark, capText, rbWaypoints, rbFile, readRbFile, rbMerge, pending, accept, acceptSure, discard, cleanSyms, symAdd, symFields, addAt, rbFull, rbCheck as rbOk}
   from './rbedit.js';
 import {tulipOf, tulipSvg} from './tulip.js';
 import {allowPro} from './apoyoui.js';
@@ -25,7 +25,6 @@ import {driveGroup} from './drive.js';
 let editing = null, hist = history(), histOf = null;
 /** Opciones del generador mientras su panel está abierto ({p: perfil, angle, minGap, maxGap, fuel, osm}), o null. */
 let gen = null;
-/** Descarga de OpenStreetMap en marcha: {i, n} (trozo por el que va), o null. */
 /** Confianza desde la que «Aceptar las seguras» da por buena una propuesta (las que salen de datos: 1). */
 const SURE = 0.9;
 /** ¿Se están editando las viñetas de ly? (no si la pista cambió: antes hay que recolocarlas). */

@@ -2,7 +2,7 @@
 // pista se guardan en la propia capa (ly.rb), APARTE de sus líneas, que nunca se tocan. Cada viñeta va atada a la pista
 // por sus km y por su posición (lat, lon): si la pista cambia (le das la vuelta, la recortas), las viñetas se recolocan
 // por su posición y se avisa para revisarlas, sin cambiar nada sin que lo pidas. Sin DOM ni red.
-import {uid, haversine, localDay} from './util.js';
+import {uid, haversine, localDay, isDay} from './util.js';
 import {snap, PT_KM} from './follow.js';
 import {capAt} from './roadbook.js';
 import {budget, flipLines} from './gpx.js';
@@ -67,11 +67,9 @@ const pick = x => {
   if (isDay(x.ok)) o.ok = x.ok; // «comprobada por mí»: el día en que la viste sobre el terreno
   return o;
 };
-/** ¿Es un día «AAAA-MM-DD»? */
-export const isDay = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
 /**
  * Marca la viñeta id como comprobada por ti sobre el terreno el día day («AAAA-MM-DD»), o le quita la marca (day
- * vacío). Es tuya: no viaja en el archivo de roadbook a otra persona (readRbFile la quita).
+ * vacío). Es tuya: no sale del móvil (rbShared la quita del archivo y al sincronizar; readRbFile, de lo recibido).
  */
 export function rbCheck(rb, id, day) {
   return withRows(rb, rb.rows.map(r => {
@@ -255,10 +253,10 @@ export const rbWaypoints = (rows, unnamed = '') => rows.map((r, i) => ({lat: r.l
   name: `${i + 1} ${r.icon} ${r.text || unnamed}`.trim(),
   desc: [`km ${r.km.toFixed(2)}`, r.cap != null ? `CAP ${capText(r.cap)}` : '', dangerMark(r.danger), r.note].filter(Boolean).join(' · ')})); // i18n: no (unidades)
 
+/** El roadbook tal como sale a otro móvil o a otra persona: sin «comprobada por mí» (es de quien la comprobó). */
+export const rbShared = rb => rb && Array.isArray(rb.rows) ? {...rb, rows: rb.rows.map(r => { if (!r || typeof r !== 'object') return r; const {ok: _o, ...x} = r; return x; })} : rb;
 /** Archivo de roadbook (JSON): la pista (líneas y puntos) y sus viñetas, para pasarlo a otro móvil o a otra persona. */
-// sin «comprobada por mí»: es de quien la comprobó, no de quien recibe el archivo
-export const rbFile = (ly, app) => JSON.stringify({format: RB_FORMAT, v: 1, app, name: ly.name, lines: ly.lines, pts: ly.pts,
-  rb: ly.rb && {...ly.rb, rows: ly.rb.rows.map(({ok: _o, ...r}) => r)}});
+export const rbFile = (ly, app) => JSON.stringify({format: RB_FORMAT, v: 1, app, name: ly.name, lines: ly.lines, pts: ly.pts, rb: rbShared(ly.rb)});
 
 const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
 const coord = p => Array.isArray(p) && num(p[0], -180, 180) && num(p[1], -90, 90);

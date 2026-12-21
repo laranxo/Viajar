@@ -180,7 +180,7 @@ test('lleno (RB_MAX.rows): añadir, duplicar o añadir en un km no hace nada (no
 });
 
 test('✔ comprobada por mí: se pone con su día y se quita; solo días válidos; no sale en el GPX ni en el archivo', async () => {
-  const {rbCheck, isDay} = await import('../js/rbedit.js');
+  const {rbCheck} = await import('../js/rbedit.js'), {isDay} = await import('../js/util.js');
   const ly = layer(), T = prepare(ly), rb = rbFrom(ly, T, trackRows(T)), id = rb.rows[1].id;
   const on = rbCheck(rb, id, '2026-12-21');
   assert.equal(on.rows[1].ok, '2026-12-21'); assert.equal(on.rows[0].ok, undefined);

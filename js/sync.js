@@ -10,6 +10,7 @@
 import {uid, today} from './util.js';
 import {t} from './i18n.js';
 import {migrate, versionOf, STATE_VERSION} from './migrate.js';
+import {rbShared} from './rbedit.js';
 
 export const TYPE = 'xeito-sync';
 /** Lo que no viaja: ajustes del móvil, datos en línea, lo que cada uno tiene elegido en pantalla, el propio registro y la
@@ -51,7 +52,7 @@ const travelLayer = l => {
   if (!isObj(l)) return l;
   const {recOn: _r, last: _l, checked: _c, ...x} = l;
   if (Array.isArray(x.pts)) x.pts = x.pts.map(p => { if (!isObj(p)) return p; const {photo: _p, audio: _a, ...y} = p; return y; });
-  if (isObj(x.rb) && Array.isArray(x.rb.rows)) x.rb = {...x.rb, rows: x.rb.rows.map(r => { if (!isObj(r)) return r; const {ok: _o, ...y} = r; return y; })};
+  if (isObj(x.rb)) x.rb = rbShared(x.rb);
   return x;
 };
 /** Lo «comprobado por mí» de la pista m de aquí, vuelto a la juntada l: el de la pista y el de cada viñeta (por su id). */
