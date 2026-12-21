@@ -15,15 +15,15 @@ const JUNCTION = new Set(['straight', 'fork', 'xturn', 'roundabout']);
 /**
  * Dibujo de la viñeta en km de la pista T (follow.prepare): {t: giro en grados (0 recto, + derecha), arms: los otros
  * caminos (grados respecto a por dónde llegas), round: rotonda}, o null en la salida y la llegada (no hay cruce).
- * osm: los cruces descargados ({items}) o null.
+ * osm: los cruces descargados ({items}) o null; foot: a pie (cuentan los cruces con senderos, que en vehículo no lo son).
  */
-export function tulipOf(T, km, osm = null) {
+export function tulipOf(T, km, osm = null, foot = false) {
   if (!T?.total || !(km > 2 * SPAN) || !(km < T.total - 2 * SPAN)) return null;
   // por dónde llegas y por dónde sigues, sin el trozo de junto a la viñeta (puede estar unos metros antes o después del vértice)
   const a = pointAt(T, km - 2 * SPAN), b = pointAt(T, km - SPAN / 2), c = pointAt(T, km + SPAN / 2), d = pointAt(T, km + 2 * SPAN);
   if (!a || !b || !c || !d) return null;
   let x = null;
-  for (const it of osm?.items || []) if (JUNCTION.has(it.kind) && Math.abs(it.km - km) < NEAR && (!x || Math.abs(it.km - km) < Math.abs(x.km - km))) x = it;
+  for (const it of osm?.items || []) if (JUNCTION.has(it.kind) && (foot || !it.foot) && Math.abs(it.km - km) < NEAR && (!x || Math.abs(it.km - km) < Math.abs(x.km - km))) x = it;
   return {t: Math.round(turn(bearing(a, b), bearing(c, d))), arms: (x?.arms || []).filter(Number.isFinite), round: x?.kind === 'roundabout'};
 }
 

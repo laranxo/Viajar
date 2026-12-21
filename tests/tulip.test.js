@@ -22,6 +22,9 @@ test('los otros caminos y la rotonda salen del cruce de OpenStreetMap más cerca
   assert.deepEqual(tulipOf(T, 2, osm).arms, [0, 90]);
   assert.deepEqual(tulipOf(T, 1, osm), {...tulipOf(T, 1, osm), arms: [-90], round: true}, 'solo ángulos válidos');
   assert.deepEqual(tulipOf(T, 1.5, osm).arms, [], 'lejos de un cruce, sin otros caminos');
+  const paths = {items: [{km: 2, kind: 'straight', foot: true, arms: [-90, 90]}]};
+  assert.deepEqual(tulipOf(T, 2, paths).arms, [], 'en vehículo, los senderos no son otros caminos');
+  assert.deepEqual(tulipOf(T, 2, paths, true).arms, [-90, 90], 'a pie, sí');
 });
 
 test('el SVG: flecha, otros caminos y rotonda, solo con números, y oculto al lector de pantalla', () => {
@@ -35,10 +38,12 @@ test('el SVG: flecha, otros caminos y rotonda, solo con números, y oculto al le
 
 test('Mis símbolos: limpios (de otro móvil o a mano), sin repetir, el último primero y con tope', () => {
   assert.deepEqual(cleanSyms([{icon: '⚠', text: 'Piedras', danger: 2, note: 'x'}, {icon: '<b>', text: 'x'}, {icon: '⛽', text: '  '}, null, 'a']),
-    [{icon: '⚠', text: 'Piedras', danger: 2, note: 'x'}]);
+    [{id: cleanSyms([{icon: '⚠', text: 'piedras ', danger: 2}])[0].id, icon: '⚠', text: 'Piedras', danger: 2, note: 'x'}]);
   assert.deepEqual(cleanSyms('nada'), []);
   let L = symAdd([], {icon: '⚠', text: 'Piedras', danger: 2, note: 'no va'});
-  assert.deepEqual(L, [{icon: '⚠', text: 'Piedras', danger: 2}]);
+  assert.deepEqual(L.map(({id: _, ...x}) => x), [{icon: '⚠', text: 'Piedras', danger: 2}]);
+  assert.match(L[0].id, /^sy_/, 'con id (sincronizar junta los de dos móviles uno a uno)');
+  assert.equal(symAdd([], {icon: '⚠', text: 'Piedras', danger: 2})[0].id, L[0].id, 'el mismo símbolo, el mismo id en otro móvil');
   L = symAdd(L, {icon: '🌊', text: 'Vado'}); L = symAdd(L, {icon: '⚠', text: 'piedras ', danger: 2});
   assert.deepEqual(L.map(x => x.icon), ['⚠', '🌊'], 'el mismo no se repite y sube arriba');
   assert.equal(symAdd(L, {icon: '⚠', text: ''}), null);
@@ -46,4 +51,12 @@ test('Mis símbolos: limpios (de otro móvil o a mano), sin repetir, el último 
   const many = Array.from({length: SYMS_MAX + 5}, (_, i) => ({icon: '📍', text: `P${i}`}));
   assert.equal(symAdd(many, {icon: '⛽', text: 'Gasolina'}).length, SYMS_MAX);
   assert.deepEqual(symFields({icon: '🌊', text: 'Vado'}), {icon: '🌊', text: 'Vado', danger: 0});
+});
+
+test('Mis símbolos de dos móviles se juntan al sincronizar (uno a uno, por su id)', async () => {
+  const {fresh} = await import('./helpers.mjs'), {pack, mergeSync, syncInfo} = await import('../js/sync.js');
+  const phone = (name, syms) => { const st = structuredClone(fresh()); syncInfo(st).name = name; st.settings.rbSyms = syms; return st; };
+  const A = phone('A', symAdd([], {icon: '⚠', text: 'Piedras'})), B = phone('B', symAdd([], {icon: '🌊', text: 'Vado'}));
+  const got = mergeSync(A, pack(B, {}).pkg, {}).state.settings.rbSyms.map(x => x.text).sort();
+  assert.deepEqual(got, ['Piedras', 'Vado']);
 });

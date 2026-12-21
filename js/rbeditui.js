@@ -83,7 +83,7 @@ const edRow = (r, i, syms) => html`<li class="rb-ed" data-id="${r.id}"><div clas
 const confBadge = a => html`<span class="rb-conf c-${confLevel(a.c)}">${t(`rb.conf.${confLevel(a.c)}`)} · ${Math.round(a.c * 100)} %${a.s === 'osm' ? ' · OSM' : ''}</span>`; // i18n: no
 /** El editor de las viñetas de ly (T: su pista preparada): deshacer, rehacer y listo arriba; cada viñeta debajo. */
 export function rbEditor(ly, T) {
-  const h = H(ly), o = osmOf(ly), rows = rbRowsOf(ly.rb, T).map(r => ({...r, tulip: tulipOf(T, r.km, o)})), n = pending(ly.rb), syms = mySyms();
+  const h = H(ly), o = osmOf(ly), foot = driveGroup(S.vehicle?.type) === 'foot', rows = rbRowsOf(ly.rb, T).map(r => ({...r, tulip: tulipOf(T, r.km, o, foot)})), n = pending(ly.rb), syms = mySyms();
   const pend = n ? html`<div class="row actbar rb-pend"><span>${t('rb.pending', {n})}</span><button class="sm pri" data-act="rbOkSure">✓ ${t('rb.okSure')}</button></div>` : '';
   return html`${pend}<div class="row actbar rb-ed-bar"><button class="sm" data-act="rbUndo" ${h.past.length ? '' : 'disabled'}>↶ ${t('rb.undo')}</button>
     <button class="sm" data-act="rbRedo" ${h.future.length ? '' : 'disabled'}>↷ ${t('rb.redo')}</button>${rows.length ? '' : html`<button class="sm" data-act="rbAdd">＋ ${t('rb.add')}</button>`}
