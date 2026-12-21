@@ -9,8 +9,8 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.291.0 · 2026-12-21
-- 🇵🇱 Siete países nuevos: Polonia, Chequia, Eslovaquia, Hungría, Lituania, Letonia y Estonia, con gasóleo, cambio, visado, viñetas (también para moto y autocaravana de más de 3,5 t), autopistas privadas polacas, seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 218)
-- 🗺️ Dos rutas base nuevas: Europa del Este (Polonia, Chequia, Eslovaquia y Hungría) y el Báltico hasta Tallin, con el ferri Tallin–Helsinki. (PR 218)
+- 🇵🇱 Siete países nuevos: Polonia, Chequia, Eslovaquia, Hungría, Lituania, Letonia y Estonia, con gasóleo, cambio, visado, viñetas (también para moto y autocaravana de más de 3,5 t), autopistas privadas polacas, seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 221)
+- 🗺️ Dos rutas base nuevas: Europa del Este (Polonia, Chequia, Eslovaquia y Hungría) y el Báltico hasta Tallin, con el ferri Tallin–Helsinki. (PR 221)
 
 ## 2.289.0 · 2026-12-21
 - 🇳🇴 Cuatro países nuevos: Noruega, Suecia, Finlandia e Islandia, con gasóleo, cambio, visado, peajes (AutoPASS, tasas de Estocolmo y Gotemburgo, tasa por km islandesa), seguridad, clima, equipo obligatorio, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 217)
