@@ -11,6 +11,9 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.307.0 · 2026-12-21
 - 🔎 Revisión del roadbook antes de salir: al editar, la app señala giros fuertes de la pista sin viñeta, flechas que dicen el lado contrario, viñetas casi encima de otra, tramos largos sin ninguna, propuestas sin revisar y viñetas sin texto. «Ver» va a la viñeta y «＋ Añadir» pone la que falta. (PR 236)
 
+## 2.306.0 · 2026-12-21
+- ▸ Al volver a una pantalla, sus bloques salen otra vez como vienen de serie (los secundarios, plegados), aunque los abrieras la última vez. Lo que abres o pliegas, también los grupos por país, vale mientras sigues en ella. (PR 237)
+
 ## 2.305.0 · 2026-12-21
 - 👆 Listas más limpias: en Diario toca un día para corregirlo, en Gastos toca un apunte para cambiar su partida y en Mantenimiento toca un apunte del historial para editarlo; borrar queda en su «⋯», en rojo. (PR 234)
 - 🧾 Mantenimiento: un solo «＋ Apuntar avería o arreglo» (eliges el tipo dentro) y «💾 Guardar en Excel». (PR 234)
