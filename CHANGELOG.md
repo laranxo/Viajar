@@ -9,8 +9,8 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.304.0 · 2026-12-21
-- ⏺ Viñetas al grabar: en Navegar, mientras grabas, 📍 Marcar y luego «📋 Viñeta» (giro, peligro, vado…) con su peligro (! a !!!), foto y nota de voz. Al parar, la pista grabada trae su roadbook hecho. (PR 993)
-- 📷 Al seguir un roadbook, Navegar enseña la foto y la nota de voz de la siguiente viñeta antes de llegar. (PR 993)
+- ⏺ Viñetas al grabar: en Navegar, mientras grabas, 📍 Marcar y luego «📋 Viñeta» (giro, peligro, vado…) con su peligro (! a !!!), foto y nota de voz. Al parar, la pista grabada trae su roadbook hecho. (PR 233)
+- 📷 Al seguir un roadbook, Navegar enseña la foto y la nota de voz de la siguiente viñeta antes de llegar. (PR 233)
 
 ## 2.302.0 · 2026-12-21
 - 🖨 Roadbook en papel: en Mapa › 📋 Roadbook, Imprimir lo saca en A4 con el dibujo de cada cruce, km, parcial, peligro, nota y CAP (gratis). Desde el diálogo se guarda también en PDF. (PR 227)
