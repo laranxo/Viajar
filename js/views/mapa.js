@@ -25,7 +25,7 @@ import {stopsOf} from '../route.js';
 import {logNet} from '../netlog.js';
 import {quickIndexes, savedMaps, ownBaseLayer, reliefLayer} from '../basemap.js';
 import {zoneIndex, savedZones, loadZone} from '../offline.js';
-import {SITE_CATS} from '../sites.js';
+import {SITE_CATS, siteAge} from '../sites.js';
 import {GROUP_KINDS} from '../groupalerts.js';
 import {imperial, localizeDom} from '../units.js';
 import {fuelName} from '../vehicles.js';
@@ -138,7 +138,9 @@ function sitesCard() {
 const popupPlace = (p, add = true) => `<b>${esc(p.name)}</b><br>${esc(cname(p.country))} · ${esc(has(`place.${p.type}`) ? t(`place.${p.type}`) : p.type)}<br><a href="${geoUrl(p)}">${esc(t('map.openApp'))}</a>` +
   (add ? '<br>' + addButton(p) : '');
 const toLatLng = coords => coords.map(([lon, lat]) => [lat, lon]);
-const dot = (L, lat, lon, color, r = 5) => L.circleMarker([lat, lon], {radius: r, color: '#fff', weight: 1.5, fillColor: color, fillOpacity: .95});
+const dot = (L, lat, lon, color, r = 5, op = .95) => L.circleMarker([lat, lon], {radius: r, color: '#fff', weight: 1.5, fillColor: color, fillOpacity: op, opacity: Math.min(1, op + .05)});
+/** Opacidad de los sitios con dato viejo en el mapa. */
+const OLD_OPACITY = .35;
 const polygons = (iso, fn) => getWorld().filter(c => c.iso === iso || !iso).forEach(c => c.p.forEach(poly => {
   const ll = []; for (let i = 0; i < poly.length; i += 2) ll.push([poly[i + 1], poly[i]]); fn(ll, c);
 }));
@@ -148,7 +150,8 @@ function buildLayers(L) {
   const g = Object.fromEntries(LAYERS.map(n => [n, L.layerGroup()]));
   const {route, places, ferries, borders, fuel, refuels, imported: user, stations, prices: pumps, zones: offline, [TRACK_LAYER]: real, [SITES_LAYER]: sites, [GROUP_LAYER]: ga} = g;
   const shown = fewer(mapSites(R.legs), s => isFav(s.id), powerOpts().sites); // en Ligero, menos a la vez (los ★ siempre)
-  shown.forEach(s => sites.addLayer(dot(L, s.lat, s.lon, SITE_CATS[s.cat].color, isFav(s.id) ? 8 : 5).bindPopup(sitePopup(s)))); // ★: más grandes
+  // ★: más grandes; dato de más de SITE_OLD_YEARS años sin revisar: más claros, para que se vea de un vistazo
+  shown.forEach(s => sites.addLayer(dot(L, s.lat, s.lon, SITE_CATS[s.cat].color, isFav(s.id) ? 8 : 5, siteAge(s)?.old ? OLD_OPACITY : undefined).bindPopup(sitePopup(s))));
   const gaIcon = a => L.divIcon({className: 'mark-ic ga-ic', html: esc(GROUP_KINDS[a.kind].icon), iconSize: [30, 30]}); // i18n: no (clase CSS)
   mapAlerts().forEach(a => ga.addLayer(L.marker([a.lat, a.lon], {zIndexOffset: 800, icon: gaIcon(a)}).bindPopup(gaPopup(a)))); // avisos del grupo
   drawTrack(L, real);

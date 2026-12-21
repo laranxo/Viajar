@@ -5,7 +5,7 @@ import {fresh} from './helpers.mjs';
 import {S, scn} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {handler} from '../js/events.js';
-import {allSites, isFav, favList, mapSites, siteRow, sitesOnRoute, favsAhead, favAlerts, FAV_AHEAD_KM} from '../js/sitesui.js';
+import {allSites, isFav, favList, mapSites, siteRow, sitePopup, siteFacts, sitesOnRoute, favsAhead, favAlerts, FAV_AHEAD_KM} from '../js/sitesui.js';
 
 test('☆ guarda el sitio con su nota y sigue aunque desaparezca de la descarga', async () => {
   fresh();
@@ -64,4 +64,16 @@ test('«Tu vehículo › Solo donde cabe» quita los sitios que no admiten tus m
   await handler('change', 'siteFit')({value: ''});
   assert.equal(S.settings.siteFit, false);
   assert.equal(ids().length, 3);
+});
+
+test('el aviso de dato viejo va aparte, en rojo, en la lista y en el mapa', () => {
+  fresh();
+  const s = {id: 'OSM_node_7', cat: 'pernocta', svc: [], lat: 40, lon: -3, kind: 'camp_site', name: 'Viejo', chk: '2019-05', fee: 'no'};
+  const f = siteFacts(s);
+  assert.match(f.old, /dato viejo: revisado por última vez en 2019-05/);
+  assert.doesNotMatch(f.text, /2019-05/, 'no se repite en la descripción');
+  assert.match(String(siteRow({p: s, off: 0}, 3)), /class="small bad">⚠ dato viejo/);
+  assert.match(sitePopup(s), /<b>⚠ dato viejo/);
+  const n = siteFacts({...s, chk: new Date().toISOString().slice(0, 7)});
+  assert.equal(n.old, ''); assert.match(n.text, /revisado \d{4}-\d{2}/, 'el reciente sigue en la descripción');
 });

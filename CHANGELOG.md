@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.267.0 · 2026-12-21
+- ⚠ Los sitios que nadie ha revisado en OpenStreetMap en más de 3 años lo avisan en rojo, en su propia línea, y en el mapa salen más claros: pueden estar cerrados. (PR 199)
+
 ## 2.266.0 · 2026-12-21
 - 📅 Las fechas salen igual en toda la app, cortas y con el mes en letras en tu idioma («20 dic 2026»; con hora, «20 dic 2026, 18:30»). Antes unas pantallas ponían «20/12/2026», otras «20/12/26» y en las fuentes de algunos datos salía «2026-12-20». (PR 190)
 
