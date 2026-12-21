@@ -670,7 +670,7 @@ table.roadbook tr.done{opacity:.45}table.roadbook tr.next{background:var(--soft)
 /* Editor de roadbooks, fase 6: roadbook en papel (js/rbprint.js). Solo sale al imprimir; mientras, lo demás no */
 #rbPrint{display:none}
 @media print{html.rbp-on body>*:not(#rbPrint){display:none!important}html.rbp-on #rbPrint{display:block}html.rbp-on body{background:#fff}}
-.rbp{color:#000;font:12pt/1.3 system-ui,sans-serif}.rbp h1{font-size:16pt;margin:0 0 2mm}.rbp header p{margin:0 0 3mm}
+.rbp{color:#000;font:12pt/1.3 system-ui,sans-serif}.rbp h1{font-size:16pt;margin:0 0 2mm}.rbp-head p{margin:0 0 3mm}
 .rbp-box{display:grid;grid-template-columns:20mm auto 1fr;gap:3mm;align-items:center;border:1px solid #000;margin-top:-1px;padding:2mm;break-inside:avoid}
 .rbp-km{display:flex;flex-direction:column;text-align:right}.rbp-km b{font-size:15pt}
 .rbp-tul{display:flex;align-items:center;gap:2mm}.rbp-tul .rb-tulip{color:#000}.rbp-ic{font-size:16pt}

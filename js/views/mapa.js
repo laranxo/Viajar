@@ -36,7 +36,7 @@ import {loadPrices, pricesAlong, PRICE_SRC} from '../pumpprices.js';
 import {loadMapLibs} from '../maplibs.js';
 import {driving, stopDrive, startGps, fix} from '../drive.js';
 import {driveView, driveEmpty, driveTop, driveMap, paintGps, fresh, heading, followed} from '../driveui.js';
-import {rbRows, rbTable, RB_FUEL_KM, osmOf} from '../roadbookui.js';
+import {rbRows, rbTable, rbLabel, RB_FUEL_KM, osmOf} from '../roadbookui.js';
 import {rbPrint} from '../rbprintui.js';
 import {tulipOf} from '../tulip.js';
 import {pointAt} from '../rbedit.js';
@@ -425,7 +425,7 @@ on('click', 'mapPlan', () => { rbOpen = false; render(); });
 on('click', 'rbPrint', el => {
   // en papel, cada casilla con su posición y el dibujo de su cruce (también en coche o camión: el papel es de rally)
   const ly = followed(), T = ly ? prepare(ly, fuelPoints()) : null, o = osmOf(ly);
-  const rows = rbRows(compute(scn()).legs, T).map(r => T ? {...pointAt(T, r.km), ...r, tulip: r.tulip ?? tulipOf(T, r.km, o)} : r);
+  const rows = rbRows(compute(scn()).legs, T).map(r => ({...(T ? {...pointAt(T, r.km), ...r, tulip: r.tulip ?? tulipOf(T, r.km, o)} : r), label: rbLabel(r)}));
   return rbPrint(el.dataset.k, rows, ly?.name || scn().name || t('rb.title'), ly);
 });
 on('click', 'mapFull', () => { S.settings.mapFull = !isFull(); save(); render(); });

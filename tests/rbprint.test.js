@@ -34,3 +34,8 @@ test('rollo: 148 mm de ancho; cada formato con su hoja y quién lo puede usar', 
   assert.match(doc('roll'), /class="rbp rbp-roll"/);
   assert.deepEqual(Object.fromEntries(Object.entries(PRINTS).map(([k, v]) => [k, v.feature])), {a4: null, roll: 'rollo', pdf: 'rbpdf'});
 });
+
+test('el texto de la tabla (subidas, bajadas, terreno) cuando lo hay', () => {
+  const h = String(printDoc('a4', {title: 'R', rows: [{km: 0, d: 0, icon: '⬇', name: '', label: 'Bajada 8,0 km · 7,0 %'}], date: '', app: ''}));
+  assert.match(h, /<b>Bajada 8,0 km · 7,0 %<\/b>/); assert.doesNotMatch(h, /<header/, 'sin <header>: al imprimir la app los esconde');
+});

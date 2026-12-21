@@ -658,12 +658,12 @@ export default async () => {
       let p = await paper('a4');
       assert.ok(p.on); assert.match(p.html, /@page\{size:A4/); assert.equal((p.html.match(/class="rbp-box"/g) || []).length, 3, 'salida, Esquina y llegada');
       assert.match(p.html, /Pista papel/); assert.match(p.html, /class="rb-tulip"/, 'el dibujo también en camión'); assert.doesNotMatch(p.html, /<img/);
-      await page.evaluate(() => dispatchEvent(new Event('afterprint')));
-      assert.equal(await page.$('#rbPrint'), null, 'al acabar, la página vuelve a imprimirse entera');
+      await page.evaluate(() => dispatchEvent(new Event('pointerdown')));
+      assert.equal(await page.$('#rbPrint'), null, 'al volver a tocar la app, la página vuelve a imprimirse entera');
       assert.equal(await page.evaluate(() => document.documentElement.classList.contains('rbp-on')), false);
       p = await paper('roll'); assert.match(p.html, /@page\{size:148mm 210mm/); assert.match(p.html, /rbp-roll/);
       p = await paper('pdf'); assert.match(p.html, /<img class="rbp-ph" src="blob:/, 'la foto del punto marcado'); assert.match(p.html, /40\.00000, -3\.97658/);
-      await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+      assert.match(p.html, /class="rbp-head"/); await page.evaluate(() => dispatchEvent(new Event('pointerdown')));
       // con Pro encendida y sin código: rollo y PDF avisan; A4 sigue gratis
       await page.evaluate(async () => { (await import('./js/apoyo.js')).setProOn(true); (await import('./js/events.js')).render(); });
       assert.match(await page.textContent('[data-act=rbPrint][data-k=roll]'), /★/);
@@ -671,7 +671,7 @@ export default async () => {
       await page.waitForFunction(() => /Xeito Pro/.test(document.querySelector('#toast')?.textContent || ''));
       assert.equal(await page.evaluate(() => window.__paper), null);
       p = await paper('a4'); assert.match(p.html, /rbp-a4/);
-      await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+      await go('panel'); assert.equal(await page.$('#rbPrint'), null, 'ni al cambiar de pantalla');
     } finally {
       await page.evaluate(async n => { (await import('./js/apoyo.js')).setProOn(false); const {S, save} = await import('./js/model.js'); S.layers.splice(n); await save();
         (await import('./js/photos.js')).delPhoto('pto_prn'); delete window.print; }, before);

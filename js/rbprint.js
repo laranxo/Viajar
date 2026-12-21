@@ -30,14 +30,17 @@ export function rowPhoto(r, pts = []) {
 
 /** Km como en un roadbook: con dos decimales (en papel se comprueba con el parcial). */
 const kmT = v => fmt(v, 2);
-/** Una casilla: número, km y parcial; dibujo e icono; peligro, texto, nota y CAP; en el PDF, coordenadas y foto. */
+/**
+ * Una casilla: número, km y parcial; dibujo e icono; peligro, texto (label: el de la tabla en pantalla, con subidas,
+ * bajadas y terreno; si no, name), nota y CAP; en el PDF, coordenadas y foto.
+ */
 function box(r, i, k, src) {
   const P = PRINTS[k], cap = r.cap != null ? `${t('rb.cap')} ${capText(r.cap)}` : '';
   const where = k === 'pdf' && r.lat != null ? html`<small class="rbp-ll">${r.lat.toFixed(5)}, ${r.lon.toFixed(5)}</small>` : ''; // i18n: no
   const img = k === 'pdf' && src ? html`<img class="rbp-ph" src="${src}" alt="${t('rbp.photo', {n: i + 1})}">` : '';
   return html`<div class="rbp-box"><div class="rbp-km"><small>${i + 1}</small><b>${kmT(r.km)}</b>${i ? html`<small>+${kmT(r.d)}</small>` : ''}</div>
     <div class="rbp-tul">${r.tulip ? raw(tulipSvg(r.tulip, P.tulip)) : ''}<span class="rbp-ic">${r.icon}</span></div>
-    <div class="rbp-what">${r.danger ? html`<b class="rbp-danger">${dangerMark(r.danger)}</b> ` : ''}<b>${r.name || ''}</b>
+    <div class="rbp-what">${r.danger ? html`<b class="rbp-danger">${dangerMark(r.danger)}</b> ` : ''}<b>${r.label ?? r.name ?? ''}</b>
       ${r.note ? html`<span class="rbp-note">${r.note}</span>` : ''}${cap ? html`<small>${cap}</small>` : ''}${where}${img}</div></div>`;
 }
 
@@ -48,8 +51,9 @@ function box(r, i, k, src) {
  */
 export function printDoc(k, {title, rows, photos = new Map(), pts = [], osm = null, date, app}) {
   const total = rows.at(-1)?.km || 0;
-  return html`<article class="rbp rbp-${k}"><header><h1>📋 ${title}</h1>
-    <p>${t('rbp.sum', {km: fmt(total, 1), n: rows.length, date})}</p></header>
+  // sin <header>: al imprimir, la app esconde los suyos
+  return html`<article class="rbp rbp-${k}"><div class="rbp-head"><h1>📋 ${title}</h1>
+    <p>${t('rbp.sum', {km: fmt(total, 1), n: rows.length, date})}</p></div>
     ${rows.map((r, i) => box(r, i, k, photos.get(rowPhoto(r, pts))))}
     <p class="rbp-foot">${t('rbp.foot', {app, date})}${osm ? ` · ${t('rbp.osm', {date: osm})}` : ''}</p></article>`;
 }
