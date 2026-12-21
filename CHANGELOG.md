@@ -12,6 +12,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - ↩ Al salirte de la pista que sigues, Navegar pregunta «¿Y ahora?»: volver a la pista por lo más corto, seguir hasta su siguiente punto sin volver al que te saltaste o no avisar hasta que vuelvas. (PR 238)
 - 🎯 Ir aquí: toca un punto del mapa, un sitio o una parada y Navegar te dice hacia dónde girar y a cuántos km está en línea recta, también sin conexión y fuera de camino. Con conexión, «🛣 Por carretera» calcula el camino para tu vehículo y lo pinta a rayas. (PR 238)
 
+## 2.310.0 · 2026-12-21
+- 🏁 Viñetas grandes en moto y 4x4: Navegar enseña el roadbook como uno de rally (DMD2), con el km total enorme, su número, el parcial en recuadro, el dibujo del cruce, el texto y el CAP; debajo, a cuántos km está la próxima. En horizontal, el parcial, la brújula y lo demás van a la izquierda; con mapa, el mapa queda a un lado. (PR 239)
+- ⚙ En Ajustes › Modo conducción eliges qué se ve en cada viñeta grande (número, parcial, dibujo, texto, nota, CAP, coordenadas, la próxima y la que acabas de pasar) y cuántas a la vez. (PR 239)
+- ✍️ El editor de viñetas ya no enseña el dibujo del cruce con vehículos que no lo usan (como en la tabla y en Navegar: solo moto y 4x4). (PR 239)
+
 ## 2.309.0 · 2026-12-21
 - 📷 Las fotos del diario se guardan con buena calidad para el libro impreso: hasta 2560 px (antes 1280) y con la fecha y el GPS de la foto dentro del archivo. (PR 235)
 - 🗂 Ajustes › Fotos del diario: puedes guardar también el original tal cual, dentro de la app (va en la copia con fotos) o en una carpeta del móvil que eliges (Chrome y Edge), donde sigue aunque borres la app. (PR 235)
