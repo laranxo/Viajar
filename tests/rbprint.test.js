@@ -1,7 +1,8 @@
 // Roadbook en papel (js/rbprint.js): A4, rollo de 148 mm y PDF con coordenadas y fotos.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PRINTS, PHOTO_KM, printDoc, pageCss, rowPhoto} from '../js/rbprint.js';
+import {PRINTS, printDoc, pageCss, rowPhoto} from '../js/rbprint.js';
+import {MEDIA_KM} from '../js/rbedit.js';
 
 const rows = [
   {km: 0, d: 0, icon: '🏁', name: 'Salida', lat: 40, lon: -4},
@@ -22,7 +23,7 @@ test('A4: una casilla por viñeta con km, parcial, dibujo, peligro, nota y CAP; 
 
 test('PDF: coordenadas y la foto de cada casilla (la suya o la del punto marcado más cercano, a menos de 50 m)', () => {
   const pts = [{lat: 40, lon: -3.98555, photo: 'pto_a'}, {lat: 40.01, lon: -4, photo: 'pto_lejos'}];
-  assert.equal(rowPhoto(rows[1], pts), 'pto_a'); assert.equal(rowPhoto(rows[0], pts), null, `a más de ${PHOTO_KM * 1000} m, no`);
+  assert.equal(rowPhoto(rows[1], pts), 'pto_a'); assert.equal(rowPhoto(rows[0], pts), null, `a más de ${MEDIA_KM * 1000} m, no`);
   assert.equal(rowPhoto(rows[2], pts), 'pto_b', 'la suya primero'); assert.equal(rowPhoto({km: 1}, pts), null, 'sin posición');
   const h = doc('pdf', {pts, photos: new Map([['pto_a', 'blob:x/1'], ['pto_b', 'blob:x/2']]), osm: '20/12/2026'});
   assert.match(h, /40\.00000, -3\.98550/); assert.equal((h.match(/<img class="rbp-ph" src="blob:x\/\d"/g) || []).length, 2);

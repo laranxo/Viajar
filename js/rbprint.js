@@ -3,9 +3,9 @@
 // guarda en PDF desde su diálogo): sin servidor. Aquí, el documento; js/rbprintui.js lo imprime.
 import {html, raw} from './html.js';
 import {t} from './i18n.js';
-import {fmt, haversine} from './util.js';
+import {fmt} from './util.js';
 import {tulipSvg} from './tulip.js';
-import {dangerMark, capText} from './rbedit.js';
+import {dangerMark, capText, rowMedia} from './rbedit.js';
 
 /**
  * Formatos: feature (de js/apoyo.js FEATURES; null = gratis), page (tamaño de la hoja para @page), margin y tulip (px
@@ -16,17 +16,8 @@ export const PRINTS = {
   roll: {feature: 'rollo', page: '148mm 210mm', margin: '5mm', tulip: 64}, // i18n: no (tamaño de hoja)
   pdf: {feature: 'rbpdf', page: 'A4', margin: '10mm', tulip: 110}
 };
-/** Una foto de un punto de la pista vale para la viñeta si está a menos de esto (km). */
-export const PHOTO_KM = 0.05;
-
-/** Id de la foto de una viñeta: la suya (viñetas hechas al grabar) o la del punto marcado de la pista más cercano. */
-export function rowPhoto(r, pts = []) {
-  if (r.photo) return r.photo;
-  if (r.lat == null) return null;
-  let best = null, d0 = PHOTO_KM;
-  for (const p of pts) if (p?.photo && p.lat != null) { const d = haversine(r, p); if (d <= d0) { d0 = d; best = p.photo; } }
-  return best;
-}
+/** Id de la foto de una viñeta: la suya o la del punto marcado de la pista más cercano (rbedit.rowMedia). */
+export const rowPhoto = (r, pts = []) => rowMedia(r, pts, 'photo');
 
 /** Km como en un roadbook: con dos decimales (en papel se comprueba con el parcial). */
 const kmT = v => fmt(v, 2);

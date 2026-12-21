@@ -13,7 +13,7 @@ import {driveGroup} from './drive.js';
 import {savedLimits, limitsOf, issuesText} from './limitsui.js';
 import {kmBefore} from './trip.js';
 import {hasEngine} from './vehicles.js';
-import {rbRowsOf, rbStale, rbSig, dangerMark, capText} from './rbedit.js';
+import {rbRowsOf, rbStale, rbSig, rowMedia, dangerMark, capText} from './rbedit.js';
 import {tulipOf, tulipSvg} from './tulip.js';
 
 /** Gasolineras a menos de estos km del trazado de un tramo. */
@@ -43,7 +43,10 @@ const RELIEF = {truck: ['down'], home: ['down'], bike: ['up'], foot: ['up']};
 export function rbRows(legs, T = null) {
   const ly = followed();
   if (T || ly) {
-    const P = T || prepare(ly, fuelPoints()), rows = ly?.rb ? rbRowsOf(ly.rb, P, rbStale(ly)) : trackRows(P);
+    const P = T || prepare(ly, fuelPoints());
+    // tus viñetas, con la foto y la nota de voz de lo que marcaste allí (al grabar)
+    const rows = ly?.rb ? rbRowsOf(ly.rb, P, rbStale(ly)).map(r => ({...r, photo: rowMedia(r, ly.pts, 'photo'), audio: rowMedia(r, ly.pts, 'audio')}))
+      : trackRows(P);
     if (rbStyle() !== 'rally') return rows;
     const o = osmOf(ly); // en rally (4x4 y moto), cada casilla con el dibujo de su cruce
     return rows.map(r => ({...r, tulip: tulipOf(P, r.km, o)}));
@@ -92,7 +95,8 @@ export const rbTable = (rows, at = null, leg = null, idx = null) => {
 };
 
 /**
- * Dato «Roadbook» de Navegar: la siguiente casilla en grande (a cuántos km) y las dos de después; debajo, todas.
+ * Dato «Roadbook» de Navegar: la siguiente casilla en grande (a cuántos km), su foto y su nota de voz (de lo marcado al
+ * grabar: la ves antes de llegar) y las dos de después; debajo, todas.
  * leg: el tramo, por la ruta; idx: la que viene si ya se sabe (por la pista, rbnav.js); hand: con ◀ ▶ para pasarlas a mano.
  */
 export function rbItem(rows, at, leg = null, idx = null, hand = false) {
@@ -104,8 +108,14 @@ export function rbItem(rows, at, leg = null, idx = null, hand = false) {
   const [a, ...rest] = ahead, st = rbStyle();
   // en rally, el CAP de la casilla; en bici, cuánto falta a tu media
   const extra = st === 'rally' && a.cap != null ? ` · ${t('rb.cap')} ${cap(a)}` : st === 'time' ? ` · ≈ ${eta({km: Math.max(0, a.km - at)})} h` : ''; // i18n: no (unidad)
+<<<<<<< HEAD
   return html`<div class="drive-rb"><div class="rb-next"><small>${t('rb.next')}</small><b>${
     a.tulip ? raw(tulipSvg(a.tulip, 64)) : ''}${a.icon} ${km(Math.max(0, a.km - at))}</b><span>${rbDanger(a)}${rbName(a)}${extra}${rbNote(a)}</span></div>
+=======
+  return html`<div class="drive-rb"><div class="rb-next"><small>${t('rb.next')}</small><b>${a.tulip ? raw(tulipSvg(a.tulip, 64)) : ''}${a.icon} ${km(Math.max(0, a.km - at))}</b><span>${rbDanger(a)}${rbName(a)}${extra}${rbNote(a)}</span></div>
+    ${a.photo || a.audio ? html`<div class="rb-media">${a.photo ? html`<img data-ph="${a.photo}" alt="${t('rb.photo', {n: n + 1})}">` : ''}${
+      a.audio ? html`<audio controls preload="none" data-au="${a.audio}" aria-label="${t('rb.voice', {n: n + 1})}"></audio>` : ''}</div>` : ''}
+>>>>>>> b5d1415 (Roadbook fase 7: viñetas al grabar (giro, peligro, foto y voz) y su foto y voz en Navegar antes de llegar)
     ${rest.length ? html`<ol class="rb-more">${rest.map(r => html`<li><b>${r.icon} ${km(Math.max(0, r.km - at))}</b> ${rbDanger(r)}${rbName(r)}</li>`)}</ol>` : ''}
     ${ctl}<details class="rb-all"${open ? ' open' : ''}><summary data-act="rbAll">📋 ${t('rb.all', {n: rows.length})}</summary>${open ? rbTable(rows, at, leg, idx) : ''}</details></div>`;
 }
