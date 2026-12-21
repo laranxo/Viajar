@@ -901,6 +901,44 @@ test('Suecia, Finlandia, Noruega e Islandia: ficha con fuente, Noruega e Islandi
   }
 });
 
+test('Polonia, Chequia, Eslovaquia, Hungría y bálticos: ficha con fuente, viñetas por días, autopistas polacas con precio de moto y rutas base', async () => {
+  const {isSchengen, isEU} = await import('../js/countries.js');
+  const {tollPrice} = await import('../js/vehicles.js');
+  const {vignette} = await import('../js/rules.js');
+  const val = id => DB.data.find(d => d.id === id);
+  const keys = ['economia.fx_eur', 'economia.divisas', 'combustible.gasoleo', 'combustible.gasolina', 'visados.visado.ES', 'aduanas.importacion', 'seguros.carta_verde',
+    'carreteras.peajes', 'vida.comida_pp_dia', 'vida.hotel_noche', 'vida.camping_noche', 'mantenimiento.iveco'];
+  for (const c of ['PL', 'CZ', 'SK', 'HU', 'LT', 'LV', 'EE']) {
+    for (const k of keys) { const x = val(`${c}.${k}`); assert.ok(x && x.value != null && /^https:\/\//.test(x.url), `${c}.${k}`); }
+    assert.ok(DB.safety[c]?.summary && DB.safety[c].url, `seguridad de ${c}`);
+    assert.ok(isSchengen(c) && isEU(c), `${c}: UE y Schengen`);
+  }
+  assert.deepEqual(['PL', 'CZ', 'HU', 'SK'].map(c => DB.countries[c].cur), ['PLN', 'CZK', 'HUF', 'EUR']);
+  const car = {type: 'autocaravana', mma: 3500}, moto = {type: 'moto'}, truck = {type: 'camion', mma: 9000, axles: 2};
+  // Chequia: 10 días = 300 CZK; motos gratis; más de 3,5 t, peaje por km fuera del presupuesto
+  assert.ok(Math.abs(vignette('CZ', 10, car).eur - 300 / 24.5) < 0.01);
+  assert.equal(vignette('CZ', 3, moto), null);
+  assert.deepEqual(vignette('CZ', 3, truck), {eur: null, heavy: true});
+  // Eslovaquia: autocaravanas de cualquier peso con viñeta; Hungría: D2 por encima de 3,5 t
+  assert.equal(vignette('SK', 30, truck).eur, 17.1);
+  assert.ok(Math.abs(vignette('HU', 10, truck).eur - 10040 / 365.7) < 0.01 && vignette('HU', 10, truck).heavy === 'time');
+  assert.ok(Math.abs(vignette('HU', 1, moto).eur - 2770 / 365.7) < 0.01);
+  assert.equal(vignette('PL', 5, car), null, 'Polonia: sin viñeta');
+  const a2 = DB.tolls.find(x => x.a === 'BLN' && x.b === 'WAW');
+  assert.deepEqual([{type: 'coche'}, {type: 'camper', axles: 2}, moto].map(V => tollPrice(a2, V)), [138, 247, 78]);
+  for (const id of ['R_ESTE', 'R_BALTICO']) {
+    const r = DB.routes.find(x => x.id === id);
+    r.legs.forEach(([a, b], i) => { assert.ok(place(a) && place(b), `${id}: ${a}–${b}`); if (i) assert.equal(r.legs[i - 1][1], a, `${id}: tramos seguidos`); });
+    assert.equal(r.legs[0][0], r.legs.at(-1)[1], `${id}: vuelve a donde empieza`);
+  }
+  const E = compute(newScenario(DB.routes.find(r => r.id === 'R_ESTE')));
+  assert.ok(['CZ', 'PL', 'SK', 'HU'].every(c => [...E.visited].includes(c)));
+  assert.ok(E.cost.peajes > 0, 'viñetas y la A4 de Cracovia en peajes');
+  const B = compute(newScenario(DB.routes.find(r => r.id === 'R_BALTICO')));
+  assert.ok(['PL', 'LT', 'LV', 'EE', 'FI'].every(c => [...B.visited].includes(c)));
+  assert.ok(B.cost.ferris > 0, 'ferris Tallin–Helsinki, Turku–Estocolmo y Rødby–Puttgarden');
+});
+
 test('Canadá y México: región de Norteamérica, rutas base con sus fronteras y el ferri de Baja', () => {
   for (const c of ['CA', 'MX']) assert.equal(DB.countries[c].region, 'america', c);
   const ids = r => DB.routes.find(x => x.id === r).legs.flat();

@@ -27,6 +27,14 @@ _EQ = {
     "SE": ("sweden", "2024-09-18", ["triangles"], [], {"from": "12-01", "to": "03-31", "snow": True}),
     "FI": ("finland", "2024-09-18", ["triangles"], [], {"snow": True}),
     "NO": ("norway", "2024-09-18", ["triangles", "vest"], [], {"from": "11-15", "to": "03-31", "heavy": True}),
+    # Bloque 3. Estonia pide además un calzo de rueda (no está en la lista de equipaje); Letonia, «señal de emergencia» (triángulo)
+    "PL": ("poland", "2024-09-18", ["extinguisher", "triangles"], [], None),
+    "CZ": ("czechia", "2024-09-18", ["firstAid"], [], {"from": "11-01", "to": "03-31", "snow": True}),
+    "SK": ("slovakia", "2024-09-18", ["vest", "triangles"], [], {"snow": True}),
+    "HU": ("hungary", "2024-09-18", ["triangles"], [], None),
+    "LT": ("lithuania", "2026-04-24", ["extinguisher", "triangles", "firstAid", "vest"], [], {"from": "11-10", "to": "03-31"}),
+    "LV": ("latvia", "2024-09-18", ["triangles", "firstAid", "extinguisher"], [], {"from": "12-01", "to": "03-01"}),
+    "EE": ("estonia", "2024-09-18", ["extinguisher", "triangles", "vest"], [], {"from": "12-01", "to": "03-01"}),
 }
 # motos: Francia, «All motorcycle and moped riders (including passengers) must wear certified gloves» (casco y guantes)
 MOTO = {"FR": ["helmet"], "BE": ["helmet", "boots"]}  # Bélgica: guantes, chaqueta y pantalón largos y botas que tapen el tobillo
