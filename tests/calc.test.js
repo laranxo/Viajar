@@ -1037,6 +1037,45 @@ test('Japón y Corea del Sur: ficha con fuente, peajes por km según la clase, m
   assert.ok(R.cost.peajes > 0 && R.cost.ferris > 0);
 });
 
+test('Cáucaso: Georgia, Armenia y Azerbaiyán con fuente, sin Carta Verde, fronteras cerradas con Azerbaiyán y ruta base', async () => {
+  const {isSchengen, isEU, isEurope} = await import('../js/countries.js');
+  const val = id => DB.data.find(d => d.id === id);
+  const keys = ['economia.fx_eur', 'economia.divisas', 'combustible.gasoleo', 'combustible.gasolina', 'visados.visado.ES', 'aduanas.importacion', 'seguros.carta_verde',
+    'seguros.coste', 'carreteras.peajes', 'vida.comida_pp_dia', 'vida.hotel_noche', 'vida.camping_noche', 'mantenimiento.iveco'];
+  for (const c of ['GE', 'AM', 'AZ']) {
+    for (const k of keys) { const x = val(`${c}.${k}`); assert.ok(x && (x.status === 'pendiente' || (x.value != null && /^https:\/\//.test(x.url))), `${c}.${k}`); }
+    assert.equal(DB.countries[c].region, 'ruta_seda');
+    assert.ok(!isEU(c) && !isSchengen(c) && !isEurope(c), `${c}: fuera de Europa, la app pregunta por la Carta Verde`);
+    assert.equal(val(`${c}.seguros.carta_verde`).value, false);
+    assert.ok(DB.safety[c]?.summary && DB.safety[c].url, `seguridad de ${c}`);
+  }
+  assert.equal(val('GE.visados.dias_max.ES').value, 365);
+  assert.equal(val('AM.visados.ventana.ES').value, 365, 'Armenia: 180 días por año');
+  assert.equal(val('AZ.visados.coste.ES').value, 26, 'visado electrónico estándar (evisa.gov.az)');
+  assert.ok(doubt(val('GE.combustible.gasoleo')), 'gasóleo georgiano de marzo con subidas del 60 %: dato dudoso');
+  assert.equal(val('AZ.seguros.coste').status, 'pendiente', 'sin fuente del seguro azerí: no se inventa');
+  const border = (a, b) => DB.borders.filter(x => (x.a === a && x.b === b) || (x.a === b && x.b === a)).map(x => x.status);
+  assert.deepEqual(border('TR', 'GE'), ['abierta']);
+  assert.deepEqual(border('GE', 'AM'), ['abierta']);
+  for (const [a, b] of [['GE', 'AZ'], ['AM', 'AZ'], ['TR', 'AM'], ['TR', 'AZ']]) assert.deepEqual(border(a, b), ['cerrada'], `${a}-${b}`);
+  const r = DB.routes.find(x => x.id === 'R_CAUCASO');
+  r.legs.forEach(([a, b], i) => { assert.ok(place(a) && place(b), `${a}–${b}`); if (i) assert.equal(r.legs[i - 1][1], a, 'tramos seguidos'); });
+  assert.equal(r.legs[0][0], r.legs.at(-1)[1], 'vuelve a Ankara');
+  assert.ok(!r.legs.flatMap(([a, b]) => [a, b]).some(p => place(p).country === 'AZ'), 'no entra en Azerbaiyán: fronteras terrestres cerradas');
+  const R = compute(newScenario(r));
+  assert.ok(['TR', 'GE', 'AM'].every(c => [...R.visited].includes(c)));
+  assert.ok(R.cost.seguros > 0 && R.cost.aduanas > 0, `seguros georgiano y armenio, impuesto ecológico armenio: ${JSON.stringify(R.cost)}`);
+});
+
+test('si llenar sale mejor que el plan voraz, se propone llenar: el ahorro nunca es negativo', () => {
+  for (const route of DB.routes) {
+    const p = compute(newScenario(route)).fuelCompare;
+    assert.ok(p.saving >= -1e-9, `${route.name}: ${p.saving}`);
+  }
+  const r = compute(newScenario(DB.routes.find(x => x.id === 'R_CAUCASO'))).fuelCompare;
+  assert.ok(Math.abs(r.saving) < 1e-6 && r.opt === r.base, 'en la ruta del Cáucaso llenar sale mejor: se propone llenar');
+});
+
 test('Canadá y México: región de Norteamérica, rutas base con sus fronteras y el ferri de Baja', () => {
   for (const c of ['CA', 'MX']) assert.equal(DB.countries[c].region, 'america', c);
   const ids = r => DB.routes.find(x => x.id === r).legs.flat();

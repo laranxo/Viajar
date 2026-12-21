@@ -46,7 +46,7 @@ test('Islandia: en rojo, permiso y cuarentena para entrar; Noruega, como la UE',
 test('todos los países de la app están clasificados; fuentes con URL y textos en los cinco idiomas', () => {
   const db = JSON.parse(fs.readFileSync(new URL('../data/db.json', import.meta.url)));
   const titer = Object.keys(db.countries).filter(c => petPlan([c]).some(x => x.k === 'titer')).sort();
-  assert.deepEqual(titer, ['AL', 'DZ', 'EG', 'KR', 'LY', 'MA', 'MD', 'MR', 'TN', 'TR', 'XK'], 'solo los que no están en la lista de la UE piden el análisis');
+  assert.deepEqual(titer, ['AL', 'AM', 'AZ', 'DZ', 'EG', 'GE', 'KR', 'LY', 'MA', 'MD', 'MR', 'TN', 'TR', 'XK'], 'solo los que no están en la lista de la UE piden el análisis');
   for (const c of Object.keys(db.countries)) assert.ok(PET_EU.includes(c) || PET_LISTED.includes(c) || titer.includes(c), c);
   assert.ok(['GB', 'CH', 'CA', 'MX'].every(c => PET_LISTED.includes(c)) && PET_EU.includes('AT'), 'Reino Unido, Suiza, Canadá y México en la lista; Austria en la UE');
   for (const s of Object.values(PET_SRC)) assert.match(s.url, /^https:\/\//);

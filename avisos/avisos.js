@@ -9,7 +9,8 @@ export const NAMES = {ES: 'España', FR: 'Francia', PT: 'Portugal', AD: 'Andorra
   CA: 'Canadá', MX: 'México', GB: 'Reino Unido', CH: 'Suiza', AT: 'Austria', DE: 'Alemania', BE: 'Bélgica', NL: 'Países Bajos',
   LU: 'Luxemburgo', DK: 'Dinamarca', IE: 'Irlanda', SE: 'Suecia', FI: 'Finlandia', NO: 'Noruega', IS: 'Islandia', PL: 'Polonia',
   CZ: 'Chequia', SK: 'Eslovaquia', HU: 'Hungría', LT: 'Lituania', LV: 'Letonia', EE: 'Estonia', RO: 'Rumanía', MD: 'Moldavia',
-  CY: 'Chipre', MT: 'Malta', LI: 'Liechtenstein', MC: 'Mónaco', SM: 'San Marino', JP: 'Japón', KR: 'Corea del Sur'};
+  CY: 'Chipre', MT: 'Malta', LI: 'Liechtenstein', MC: 'Mónaco', SM: 'San Marino', JP: 'Japón', KR: 'Corea del Sur',
+  GE: 'Georgia', AM: 'Armenia', AZ: 'Azerbaiyán'};
 const LEVELS = ['', 'tomar las precauciones normales', 'extremar la precaución', 'reconsiderar el viaje', 'no viajar'];
 
 const isDay = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
