@@ -9,11 +9,11 @@
  * viñetas y máxima sin ninguna (km; null: sin «Sigue») y si se meten las gasolineras.
  */
 export const RB_PROFILES = {
-  rally: {angle: 25, minGap: 0.1, maxGap: 2, fuel: false},
-  adventure: {angle: 35, minGap: 0.2, maxGap: 5, fuel: true},
-  overland: {angle: 45, minGap: 0.3, maxGap: 10, fuel: true},
-  touring: {angle: 60, minGap: 1, maxGap: null, fuel: true},
-  hiking: {angle: 40, minGap: 0.1, maxGap: 1.5, fuel: false}
+  rally: {angle: 25, minGap: 0.1, maxGap: 2, fuel: false, straight: true},
+  adventure: {angle: 35, minGap: 0.2, maxGap: 5, fuel: true, straight: true},
+  overland: {angle: 45, minGap: 0.3, maxGap: 10, fuel: true, straight: true},
+  touring: {angle: 60, minGap: 1, maxGap: null, fuel: true, straight: false},
+  hiking: {angle: 40, minGap: 0.1, maxGap: 1.5, fuel: false, straight: true}
 };
 /** Lo menos que se admite (km) entre viñetas y sin viñeta: menos, saldrían miles de viñetas sin sentido. */
 export const GAP_MIN = {minGap: 0.02, maxGap: 0.1};
@@ -76,20 +76,31 @@ export function findTurns(T, {angle, minGap}) {
   return kept.sort((a, b) => a.km - b.km).map(({rank: _r, ...x}) => x);
 }
 
+/** Confianza de lo que sale de OpenStreetMap (rbosm.js): datos, pero el mapa puede no estar al día. */
+export const OSM_CONF = 0.95;
+/** Un giro de la forma de la pista sin cruce de OpenStreetMap a menos de esto (km) es una curva: dudoso. */
+const NO_JUNCTION = 0.06, CURVE_CONF = 0.35;
 /**
  * Viñetas propuestas para la pista T con el perfil P (o sus valores cambiados): salida y llegada, puntos con nombre
  * de la pista, gasolineras (si el perfil las lleva), giros y, donde pasan más de maxGap km sin nada, «Sigue».
- * Cada una: {km, kind, conf, icon, name?, side?, angle?}; las de datos (salida, puntos) con confianza 1.
+ * Con osm (rbosm.osmFeatures, descargado antes): cruces (recto solo si el perfil lo lleva), rotondas, vados, puentes,
+ * túneles, barreras y firme, con su fuente; y los giros sin cruce cerca quedan como dudosos (son curvas).
+ * Cada una: {km, kind, conf, icon, name?, side?, angle?, src?}; las de datos (salida, puntos) con confianza 1.
  */
-export function suggest(T, P0) {
+export function suggest(T, P0, osm = null) {
   if (!T?.total) return [];
   const P = {...P0, minGap: Math.max(GAP_MIN.minGap, +P0.minGap || 0), maxGap: P0.maxGap > 0 ? Math.max(GAP_MIN.maxGap, P0.maxGap) : null};
   const rows = [{km: 0, kind: 'start', conf: 1, icon: '🏁'},
     ...T.pts.filter(x => (x.kind !== 'fuel' || P.fuel) && x.along > 0.05 && x.along < T.total - 0.05)
       .map(x => ({km: x.along, kind: x.kind === 'fuel' ? 'fuel' : 'pt', conf: 1, icon: x.kind === 'fuel' ? '⛽' : '📍', name: x.name})),
     {km: T.total, kind: 'end', conf: 1, icon: '🏁'}];
-  // un giro junto a un punto de la pista ya tiene viñeta: el punto
-  const turns = findTurns(T, P).filter(x => !rows.some(r => Math.abs(r.km - x.km) < P.minGap));
+  const map = (osm || []).filter(x => P.straight || x.kind !== 'straight').map(x => ({...x, conf: OSM_CONF, src: 'osm'}))
+    .filter(x => !rows.some(r => Math.abs(r.km - x.km) < Math.min(P.minGap, 0.05)));
+  const junction = km => (osm || []).some(x => ['straight', 'fork', 'xturn', 'roundabout'].includes(x.kind) && Math.abs(x.km - km) < NO_JUNCTION);
+  // un giro junto a un punto de la pista o a lo del mapa ya tiene viñeta; sin cruce en el mapa, es una curva
+  const turns = findTurns(T, P).filter(x => ![...rows, ...map].some(r => Math.abs(r.km - x.km) < P.minGap) && !junction(x.km))
+    .map(x => osm ? {...x, conf: Math.min(x.conf, CURVE_CONF)} : x);
+  rows.push(...map);
   const all = [...rows, ...turns].sort((a, b) => a.km - b.km);
   if (!(P.maxGap > 0)) return all;
   const go = [];

@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.290.0 · 2026-12-21
+- 🗺 Cruces de OpenStreetMap en el roadbook: en ⚙️ Generar viñetas, «Descargar cruces de OpenStreetMap» trae, con conexión y una vez, los caminos junto a la pista. El generador sabe entonces dónde hay un cruce y si sigues recto, giras o tomas una bifurcación, y avisa de rotondas, vados, puentes, túneles, barreras y cambios de firme. Se guarda con la pista y funciona sin conexión. (PR 997)
+- 🔎 Lo que sale del mapa lleva «OSM» y la fecha de descarga; un giro sin cruce cerca queda como Dudoso, porque es una curva. (PR 997)
+
 ## 2.288.0 · 2026-12-21
 - ⚙️ Generar viñetas: en Mapa › 📋 Roadbook, la app propone las viñetas de la pista que sigues según un perfil (Rally, Aventura, Overland, Carretera o Senderismo; de serie, el de tu vehículo): salida, llegada, puntos, gasolineras, giros y «Sigue» cuando pasan muchos km sin nada. Funciona sin conexión. (PR 216)
 - 🔎 Cada propuesta dice su confianza (Seguro, Probable o Dudoso): un giro brusco suele ser un cruce y uno suave, una curva de la carretera. Revísalas con ✓ Vale o ✕ Descartar, o «Aceptar las seguras»; generar otra vez no toca lo ya revisado. (PR 216)
