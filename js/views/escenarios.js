@@ -9,6 +9,7 @@ import {on, commit} from '../events.js';
 import {allowAdd} from '../apoyoui.js';
 import {fmt, uid, toast, shortName, sure} from '../util.js';
 import {eur} from '../money.js';
+import {act} from '../stats.js';
 
 /** Filas de la comparación: [clave de su nombre (scn.row.<clave>), valor, formato]. */
 const ROWS = [
@@ -37,7 +38,7 @@ export function view() {
 }
 
 on('click', 'scnDup', () => { if (!allowAdd('escenarios', S.scenarios.length)) return; const c = structuredClone(scn()); c.id = uid(); c.name = t('scn.copy', {name: c.name}); S.scenarios.push(c); S.active = c.id; return commit(); });
-on('click', 'scnNew', () => { if (!allowAdd('escenarios', S.scenarios.length)) return; const c = newScenario(DB.routes[0]); S.scenarios.push(c); S.active = c.id; location.hash = '#ruta'; return commit(); });
+on('click', 'scnNew', () => { if (!allowAdd('escenarios', S.scenarios.length)) return; const c = newScenario(DB.routes[0]); S.scenarios.push(c); S.active = c.id; act('escenario-nuevo'); location.hash = '#ruta'; return commit(); });
 on('click', 'scnUse', el => { S.active = el.dataset.id; return commit(); });
 on('click', 'scnDel', el => {
   if (S.scenarios.length < 2) return toast(t('scn.keepOne'));

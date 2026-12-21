@@ -137,5 +137,12 @@ export async function prunePhotos(current) {
   return gone.length;
 }
 
+/** Los demás perfiles de este móvil, guardados aparte: [{name, state}] (estado tal cual, sin normalizar), para «Llevarme todo». */
+export async function otherStates() {
+  const rest = profiles().list.filter(p => p.id !== R.active);
+  const states = await Promise.all(rest.map(p => store.get(stash('state', p.id))));
+  return rest.map((p, i) => ({name: profName(p), state: states[i]})).filter(x => x.state);
+}
+
 /** Apuntes y días de un estado, para el aviso de borrar. */
 export const records = st => (st.expenses?.length || 0) + (st.days?.length || 0);

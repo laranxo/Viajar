@@ -58,7 +58,7 @@ function brandCard(b, c) {
 }
 
 const tel = p => { const n = telOf((p || '').split('/')[0]); return n ? html`<a href="tel:${n}">${p}</a>` : p || '—'; };
-const src = w => w.source === 'usuario' ? t('ws.mine') : html`${link(w.url, w.source_name)} · ${w.consulted} · ${t('u.reliability', {r: rel(w.reliability)})}`;
+const src = w => w.source === 'usuario' ? t('ws.mine') : html`${link(w.url, w.source_name)} · ${fdate(w.consulted)} · ${t('u.reliability', {r: rel(w.reliability)})}`;
 
 function form(w = {}) {
   return html`<div class="card row" id="wsf">
@@ -97,7 +97,7 @@ export function workshopsView() {
   </tbody></table></div>` : html`<p class="muted">${t('ws.none', {c: cname(c)})}</p>`}
   ${adding ? form() : ''}
   <div class="btns"><button class="sm" data-act="wsOsm" data-c="${c}" ${busy ? 'disabled' : ''}>${busy ? t('hoy.locating') : (b ? t('ws.osmBrand', {kind: SHOP_LABELS[shopKind(S.vehicle)], b: b.name}) : t('ws.osm', {kind: SHOP_LABELS[shopKind(S.vehicle)]}))}</button><button class="sm" data-act="wsNew">${t('ws.new')}</button></div>
-  ${osm ? html`<p class="small muted">${t('ws.osm.saved', {n: osm.items.length, kind: SHOP_LABELS[osm.kind || 'camion'], c: cname(c), date: fdate(osm.date, 'num')})}${osm.brand ? ' ' + t('ws.osm.savedBrand', {n: osm.items.filter(w => w.mark).length, b: b.name}) : ''}</p>` : ''}`;
+  ${osm ? html`<p class="small muted">${t('ws.osm.saved', {n: osm.items.length, kind: SHOP_LABELS[osm.kind || 'camion'], c: cname(c), date: fdate(osm.date)})}${osm.brand ? ' ' + t('ws.osm.savedBrand', {n: osm.items.filter(w => w.mark).length, b: b.name}) : ''}</p>` : ''}`;
 }
 
 on('click', 'wsCountry', el => { sel = el.dataset.c; editing = null; adding = false; render(); });

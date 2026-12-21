@@ -10,6 +10,7 @@ import {on, render} from './events.js';
 import {fdate, toast, shareText, list} from './util.js';
 import {DONATE, SUPPORTERS, LIMITS, canAdd, has, supporter, isPro, notice, useCode, forget, deviceId, offerSupport} from './apoyo.js';
 import {COLORS, getColors, setColors, applyTheme} from './theme.js';
+import {act} from './stats.js';
 
 /** Línea ☕ al final de la pantalla: no sale en Ajustes (tiene su bloque) ni a quien ya apoya. */
 export function supportFoot(screen) {
@@ -75,6 +76,7 @@ async function applyCode(text) {
   const r = await useCode(text);
   if (r.error) return toast(t(`apoyo.err.${r.error}`));
   applyTheme();
+  if (r.pro) act('pro-activado');
   toast(r.kind === 'author' ? t('apoyo.authorOk') : (r.pro ? t('apoyo.okPro', {name: r.name}) : t('apoyo.ok', {name: r.name})));
 }
 

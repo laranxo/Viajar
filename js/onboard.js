@@ -13,6 +13,7 @@ import {tourActive, startTour} from './tour.js';
 import {uid} from './util.js';
 import {rememberLegs, applyRoute} from './route.js';
 import {canAdd} from './apoyo.js';
+import {act} from './stats.js';
 
 /**
  * ¿Recién instalada? Solo el vehículo de ejemplo y nada apuntado. Los pasos 2 y 3 cambian el vehículo y la ruta en uso:
@@ -30,7 +31,7 @@ const SIZES = ['length', 'height', 'mma'];
 /** Tarjeta del paso en que vas, solo en el Panel y hasta terminar (welcomed); '' si no toca. */
 export function onboard(name) {
   if (S.settings.welcomed || name !== 'panel' || tourActive()) return '';
-  const n = step(), dots = html`<p class="ob-dots" aria-label="${t('ob.step', {n: Math.min(n, 3)})}">${[1, 2, 3].map(i => html`<span class="${i <= n ? 'on' : ''}"></span>`)}</p>`;
+  const n = step(), dots = html`<p class="ob-dots" role="img" aria-label="${t('ob.step', {n: Math.min(n, 3)})}">${[1, 2, 3].map(i => html`<span class="${i <= n ? 'on' : ''}"></span>`)}</p>`;
   const card = (title, body) => html`<div class="card welcome ob">${n <= 3 ? dots : ''}<h3>${title}</h3>${body}</div>`;
   if (n === 1) return card(t('app.welcome.title'), html`${tmd('ob.1')}
     <div class="row"><button class="pri" data-act="obNotice">${t('ob.1.ok')}</button><button data-act="goTo" data-tab="ajustes" data-id="aviso">${t('ob.1.full')}</button></div>`);
@@ -79,7 +80,7 @@ on('change', 'obRoute', el => {
 });
 /** Ruta vacía: un escenario nuevo sin paradas (los de ejemplo se quedan); se empieza en Ruta añadiendo paradas. */
 on('click', 'obEmpty', () => {
-  if (canAdd('escenarios', S.scenarios.length)) { const sc = newScenario(null); S.scenarios.push(sc); S.active = sc.id; }
+  if (canAdd('escenarios', S.scenarios.length)) { const sc = newScenario(null); S.scenarios.push(sc); S.active = sc.id; act('escenario-nuevo'); }
   else { const sc = scn(); rememberLegs(sc); Object.assign(sc, {legs: [], origin: null, days: {}, name: t('scn.untitled')}); delete sc.base; } // sin sitio: la en uso, con Deshacer
   return next();
 });

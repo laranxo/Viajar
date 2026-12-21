@@ -57,9 +57,9 @@ const lastTab = {};
 export function renderNav(tab, available) {
   const sec = sectionOf(tab);
   return {
-    tabs: String(html`${sec.tabs.filter(x => available[x]).map(x => html`<a href="#${x}" class="${x === tab ? 'on' : ''}">${tabLabel(x)}</a>`)}`),
+    tabs: String(html`${sec.tabs.filter(x => available[x]).map(x => html`<a href="#${x}" class="${x === tab ? 'on' : ''}" aria-current="${x === tab ? 'page' : 'false'}">${tabLabel(x)}</a>`)}`),
     secs: String(html`${SECTIONS.filter(s => s.tabs.some(x => available[x])).map(s =>
-      html`<a href="#${lastTab[s.id] && available[lastTab[s.id]] ? lastTab[s.id] : s.tabs.find(x => available[x])}" class="${s === sec ? 'on' : ''}"><span aria-hidden="true">${s.icon}</span>${secLabel(s)}</a>`)}`)
+      html`<a href="#${lastTab[s.id] && available[lastTab[s.id]] ? lastTab[s.id] : s.tabs.find(x => available[x])}" class="${s === sec ? 'on' : ''}" aria-current="${s === sec}"><span aria-hidden="true">${s.icon}</span>${secLabel(s)}</a>`)}`)
   };
 }
 
@@ -73,6 +73,7 @@ export function drawNav(tab, available) {
   for (const [x, id] of Object.entries(HEADER.btn)) {
     const b = document.getElementById(id);
     b.classList.toggle('on', x === tab);
+    if (x === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); // i18n: no (atributo)
     if (b.tagName === 'A') b.hidden = !available[x];
   }
 }

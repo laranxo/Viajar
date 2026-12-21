@@ -9,7 +9,7 @@ import {readFileSync, readdirSync} from 'node:fs';
 import {literals} from './jsscan.mjs';
 import {fresh} from './helpers.mjs';
 import {t, useDict, LANGS, systemLang, findKeys, labels} from '../js/i18n.js';
-import {fmt, fdate, month, toNum, parseValue, curName} from '../js/util.js';
+import {fmt, fdate, DATE, month, toNum, parseValue, curName} from '../js/util.js';
 import {feedbackContent} from '../js/feedback.js';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -137,7 +137,9 @@ test('formatos con Intl según el idioma: números, fechas, meses y números esc
   assert.equal(fmt(12345), '12.345');
   assert.equal(fmt(-0.001, 2), '0,00', 'sin «-0»');
   assert.equal(fdate('2026-12-13'), '13 dic 2026');
-  assert.equal(fdate('2026-12-13', 'num'), '13/12/2026');
+  assert.equal(fdate('2026-12-13', 'stamp').replace(/\d\d:\d\d/, 'hh:mm'), '13 dic 2026, hh:mm', 'con hora: la misma fecha y la hora detrás');
+  assert.equal(fdate('primavera 2025'), 'primavera 2025', 'un texto que no es fecha sale tal cual');
+  assert.ok(!Object.keys(DATE).some(k => DATE[k].month === 'numeric'), 'una sola forma: el mes siempre con letras (Manu 2026-12-20)');
   assert.equal(fdate(Date.UTC(2026, 5, 1, 12), 'time', 'Africa/Casablanca'), '13:00');
   assert.equal(fdate(null), '—');
   assert.equal(month(0), 'ene');
@@ -161,13 +163,12 @@ test('formatos con Intl según el idioma: números, fechas, meses y números esc
     useDict('de', {});
     assert.equal(fmt(1234.5, 1), '1.234,5', 'en alemán, punto de miles también con 4 cifras');
     assert.equal(fdate('2026-12-13'), '13. Dez. 2026');
-    assert.equal(fdate('2026-12-13', 'num'), '13.12.2026');
     assert.equal(month(0), 'Jan');
     assert.equal(toNum('1,5'), 1.5, 'en alemán la coma es decimal');
     assert.equal(systemLang(['de-AT', 'en-GB']), 'de');
     useDict('it', {});
     assert.equal(fmt(12345.5, 1), '12.345,5', 'en italiano, punto de miles y coma decimal');
-    assert.equal(fdate('2026-12-13', 'num'), '13/12/2026');
+    assert.equal(fdate('2026-12-13'), '13 dic 2026');
     assert.equal(toNum('1,5'), 1.5, 'en italiano la coma es decimal');
     assert.equal(systemLang(['it-CH', 'en-GB']), 'it');
   } finally { useDict('es', ES); }

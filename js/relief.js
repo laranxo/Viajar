@@ -263,7 +263,7 @@ export function reliefTotals(legs) {
  * (0 si ya estás en ella), km, dh, grade, top}. R.legs = legs de compute().
  */
 export function reliefAhead(legs, i, kmIn, max = 150) {
-  const out = [], downs = !isFoot(S.vehicle); // a pie las bajadas largas no son un aviso (reliefWarnings)
+  const out = [], downs = !isFoot(S?.vehicle); // a pie las bajadas largas no son un aviso (reliefWarnings)
   let base = -kmIn;
   for (let j = i; j < legs.length && base < max; j++) {
     const r = legs[j], st = r.relief;

@@ -26,6 +26,8 @@ aquí** en su grupo.
 | `js/onewin.js` | Una sola ventana guarda a la vez (candados Web Locks; si no hay, BroadcastChannel): al abrir la app en otra ventana o pestaña, las demás dejan de guardar y ofrecen «Usar aquí». |
 | `js/backup.js` | Copia de seguridad: archivo sin la clave ORS, fecha de la última copia (`S.live.backup`, va dentro del propio archivo) y recordatorio en Panel y Hoy con «Hacer copia», «Compartir copia» y «Más tarde». |
 | `js/theme.js` | Modo claro u oscuro y gama de colores (`data-tema`, `data-modo`, `data-colores` en `<html>`). |
+| `js/a11y.js` | Accesibilidad de este móvil: tamaño de letra (`SIZES`, `style.fontSize` en `<html>`), contraste alto y menos movimiento (`data-contraste`, `data-quieto`, también si los pide el sistema); `a11yPass()` saca los «?» de los `<summary>` y hace alcanzables los botones de archivo; `smoothOk()`. |
+| `js/a11yui.js` | Ajustes › Accesibilidad (`a11yBox()`) con la declaración de accesibilidad. «Leer en voz alta» (`getOpt('read')`) pone en las ventanas de `js/panel.js` un botón que las lee con `js/voice.js`. |
 | `js/twofinger.js` | Mapas dentro de una página que se desplaza: un dedo mueve la página, dos el mapa. |
 
 ## Modelo, guardado y perfiles
@@ -159,6 +161,9 @@ aquí** en su grupo.
 | `js/ics.js` | Recordatorios en el calendario del móvil (D-10): archivo .ics con caducidades, último día de visado e importación por país, plan de regreso y mantenimiento con fecha, cada uno con su alarma. |
 | `js/landui.js` | Bloque «¿Puedo dormir aquí?» de En ruta (GPS) y botón en la ficha de cualquier punto del Mapa. |
 | `js/datosui.js` | Ajustes › Mis datos: copia de seguridad, restaurar con «Deshacer», sincronizar, perfiles y «Este móvil» (`fillDevice`). |
+| `js/exportall.js` | «📦 Llevarme todo»: un ZIP con la copia, cada ruta en GPX y KML, cada diario (gastos y días en CSV, recorrido en GPX), las pistas y un LEEME (`allFiles`, `allZip`). |
+| `js/outings.js` | Salidas: una pista de Mapas y pistas colgada de un día del Diario (`layer.day`) con su medio (`layer.mode`, `MODES`); `cleanOutings` quita días o medios que no valen al abrir; una salida de un día borrado se lee como pista suelta (`outingDay`), sin tocarla, para que sincronizar no la pierda. |
+| `js/outingsui.js` | Salidas en pantalla: «¿Es una salida de hoy?» tras grabar o importar (Hoy y Mapas y pistas), el medio en la fila de la pista y las salidas de cada día en el Diario. |
 | `js/netui.js` | Ajustes › Conexión y privacidad: servicios en línea, estado de las conexiones con «Probar» y privacidad (`statsNote`). |
 | `js/mapsui.js` | Mapa › «Mapas y pistas»: mapas sin conexión y relieve (`fillMaps`), zonas ligeras (`fillZones`), GPX y KML, y las pistas con sus botones. |
 | `js/catsui.js` | Ajustes › Partidas. |

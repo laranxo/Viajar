@@ -138,7 +138,7 @@ export function tripDue(m, legs, start, end) {
         acc += r.km;
       }
       out.push({t: shownTask(task), s, atKm: s.left, where});
-    } else if (s.due && end && s.due <= end) out.push({t: shownTask(task), s, atKm: null, where: t('maint.where.date', {date: fdate(s.due, 'num')})});
+    } else if (s.due && end && s.due <= end) out.push({t: shownTask(task), s, atKm: null, where: t('maint.where.date', {date: fdate(s.due)})});
   }
   return out.sort((a, b) => (a.atKm ?? 1e9) - (b.atKm ?? 1e9));
 }
