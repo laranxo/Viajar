@@ -213,7 +213,7 @@ export default async () => {
     await page.click('[data-act=siteCat][data-k=dinero]'); await page.waitForTimeout(300);
     // un camping con agua sale también al buscar solo agua
     await page.click('[data-act=siteCat][data-k=pernocta]'); await stopsCount(camps);
-    assert.equal(await page.locator('main details ul.stops li').count(), camps);
+    assert.equal(await page.locator('main details ul.stops li').count(), camps, 'solo agua: los campings con agua siguen');
     await page.click('[data-act=siteCat][data-k=pernocta]'); await page.waitForTimeout(300);
     // campings públicos: 🏛 con su gestor, reserva y web; «Solo públicos o gratis» deja solo esos para dormir
     const main0 = await page.textContent('main');
@@ -230,7 +230,7 @@ export default async () => {
     assert.match(links[0][0].url, /^https:\/\/www\.recreation\.gov\/search\?q=Goblin%20Valley$/); assert.deepEqual(links[1], []);
     await page.selectOption('#sitePub', '');
     await stopsCount(camps);
-    assert.equal(await page.locator('main details ul.stops li').count(), camps);
+    assert.equal(await page.locator('main details ul.stops li').count(), camps, 'otra vez todos los sitios');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
     // «Tu vehículo › Solo donde cabe»: el camping de 3 m de altura máxima desaparece para el camión de 3,5 m, y vuelve al quitarlo
     await page.selectOption('#siteFit', '1');
@@ -242,9 +242,9 @@ export default async () => {
     assert.equal(await page.locator('main details ul.stops li').count(), camps);
     // marcar un sitio como cerrado: deja de salir y se puede deshacer
     await page.locator('main details ul.stops li [data-act=siteClosed]').first().dispatchEvent('click'); await stopsCount(camps - 1);
-    assert.equal(await page.locator('main details ul.stops li').count(), camps - 1);
+    assert.equal(await page.locator('main details ul.stops li').count(), camps - 1, 'cerrado: uno menos');
     await page.click('[data-act=siteUnmark]'); await stopsCount(camps);
-    assert.equal(await page.locator('main details ul.stops li').count(), camps);
+    assert.equal(await page.locator('main details ul.stops li').count(), camps, 'deshacer cerrado');
     // ⚑ avisar a OpenStreetMap (D-13): la nota lleva el punto del sitio y el motivo, y queda con su enlace
     let posted = null;
     await page.route('https://api.openstreetmap.org/**', r => { posted = r.request().postData(); r.fulfill({status: 200, contentType: 'application/json', body: '{"properties":{"id":4242}}'}); });

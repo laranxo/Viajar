@@ -193,7 +193,7 @@ const H = {
   "js/changelog.js": "b2b346081cfa",
   "CHANGELOG.md": "f0407122af7b"
 };
-const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v318';
+const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v';
 // Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día
 // solos) y solo descarga lo demás (A-07). cache: 'reload' salta la caché HTTP del navegador.
 self.addEventListener('install', e => { e.waitUntil(install()); });
