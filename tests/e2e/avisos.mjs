@@ -141,12 +141,6 @@ export default async () => {
     await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
     assert.match(await page.textContent('.drive'), /Gálibo y peso\s*en \d+ km\s*↕️ gálibo 3,2 m/);
     await page.click('[data-act=driveOff]');
-    // si la comprobación se cortó (tramos sin datos), no dice «nada para tu vehículo»: dice que falta comprobar
-    await page.evaluate(async () => { const {S} = await import('./js/model.js'); window.__limLegs = S.live.limits.legs; S.live.limits.legs = {}; });
-    await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
-    assert.match(await page.textContent('.drive'), /Gálibo y peso\s*—\s*Sin comprobar/);
-    await page.click('[data-act=driveOff]');
-    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.live.limits.legs = window.__limLegs; delete window.__limLegs; });
     await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForSelector('table.roadbook');
     assert.match(await page.textContent('table.roadbook'), /⚠\s*↕️ gálibo 3,2 m.*Puente del tren/);
     await page.click('.mapmodes [data-act=mapPlan]'); await page.waitForSelector('#lmap');
@@ -164,6 +158,10 @@ export default async () => {
     await page.waitForTimeout(300);
     assert.match(await page.textContent('main'), /\d+ tramos? sin comprobar: OSRM no encuentra carretera/);
     assert.doesNotMatch(await page.textContent('main'), /Nada en la ruta prohibido/);
+    // y en Navegar, «Gálibo y peso» tampoco da ✓ con tramos sin comprobar
+    await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
+    assert.match(await page.textContent('.drive'), /Gálibo y peso\s*—\s*Sin comprobar/);
+    await page.click('[data-act=driveOff]');
     await go('panel'); // la siguiente prueba abre Ruta: que no esté ya en ella
     await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.vehicle.height = 3.5; delete m.S.live.limits; await e.commit(); });
     await page.unroute(/router\.project-osrm\.org\/.*annotations=nodes/); await page.unroute(/\/api\/interpreter$/);
