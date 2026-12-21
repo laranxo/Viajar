@@ -4038,5 +4038,19 @@
   "ej.day.d4": "Llegada a Merzouga. Primeras dunas.",
   "ej.day.d5": "Pista por el erg: pinchazo, arreglado en Rissani.",
   "ej.day.d6": "Día de descanso en Merzouga.",
-  "ej.day.d7": "Repostar y preparar la salida hacia Uarzazat."
+  "ej.day.d7": "Repostar y preparar la salida hacia Uarzazat.",
+  "ej.ly.dunes": "Pista de las dunas de Merzouga (ejemplo)",
+  "ej.ly.walk": "Paseo a la duna grande",
+  "ej.pt.well": "Pozo",
+  "ej.pt.auberge": "Albergue del erg",
+  "ej.pt.oasis": "Palmeral",
+  "ej.mark.camp": "Buen sitio para dormir",
+  "ej.mark.water": "Fuente con agua potable",
+  "ej.mark.soft": "Arena blanda: bajar presión",
+  "ej.rb.start": "Salida del camping, pista al norte",
+  "ej.rb.sand": "Arena blanda",
+  "ej.rb.sand.note": "Bajar presión a 2 bar antes de entrar; no parar en la subida.",
+  "ej.rb.ford": "Vado del uadi",
+  "ej.rb.ford.note": "Tras lluvia lleva agua: mirar el fondo a pie antes de cruzar.",
+  "ej.rb.view": "Mirador de la duna grande"
 }

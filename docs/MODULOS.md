@@ -107,6 +107,7 @@ aquí** en su grupo.
 | `js/tripnow.js` | En ruta con lo guardado: tramo elegido (`tripSaved`), cuentakilómetros, dónde vas (`whereNow`), cifras de En ruta (`tripNumbers`) y puntos por delante. |
 | `js/journal.js` | Diario: viajes, días, gastos e ingresos y análisis. |
 | `js/ejemplo.js` | Viaje de ejemplo (`fillExample`): rellena un perfil recién creado con un viaje inventado a Marruecos en marcha (ruta, diario, gastos, papeles, mantenimiento, convoy, avisos del grupo). |
+| `js/ejemplopista.js` | Mapa del viaje de ejemplo (`fillLayers`): pista inventada por las dunas de Merzouga con su roadbook a medio revisar (viñetas propias con peligro y nota, propuestas del generador por revisar), puntos marcados y un paseo a pie colgado de un día del diario. |
 | `js/cats.js` | Partidas de gasto e ingreso: de serie y propias. |
 | `js/split.js` | Gastos repartidos entre personas y transferencias para quedar en paz. |
 | `js/mapdefs.js` | Fondos, capas y colores del Mapa (`BASES`, `LAYERS`, `COLORS`, `layerName`). |

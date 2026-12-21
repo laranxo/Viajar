@@ -3,6 +3,7 @@
 // (sin conexión): un giro brusco (todo en pocos metros) suele ser un cruce; uno que se reparte en cientos de metros,
 // una curva de la carretera. Sin el mapa no se sabe si hay otro camino: por eso se dice con qué confianza y la fase 3
 // lo completa con los cruces de OpenStreetMap. Sin DOM ni red.
+import {t} from './i18n.js';
 
 /**
  * Perfiles (como piden los usuarios de DMD2 y Rally Navigator): ángulo mínimo de giro (grados), distancia mínima entre
@@ -113,6 +114,10 @@ export function suggest(T, P0, osm = null) {
     for (let k = 1; k <= n; k++) go.push({km: r.km + (b.km - r.km) * k / (n + 1), kind: 'go', conf: 1, icon: '⬆'}); });
   return [...all, ...go].sort((a, b) => a.km - b.km);
 }
+
+/** Texto de una propuesta: el nombre de la pista en la salida y la llegada, el del punto o gasolinera, o el del giro. */
+export const genText = (x, ly) => x.kind === 'start' || x.kind === 'end' ? ly.name : x.kind === 'pt' || x.kind === 'fuel' ? x.name || t('u.unnamed')
+  : t(`rb.g.${x.kind}${x.side || ''}`);
 
 /** Confianza en palabras (clave de texto): seguro (datos), probable o dudoso. */
 export const confLevel = c => c >= 0.9 ? 'sure' : c >= 0.6 ? 'likely' : 'doubt';

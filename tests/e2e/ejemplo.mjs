@@ -29,6 +29,12 @@ export default async () => {
         assert.ok(await p.locator(sel).count() > 0, `${tab}: ${sel}`);
         assert.ok(await p.isVisible('.ej-bar'), `${tab}: banda`);
       }
+      // el roadbook de la pista de las dunas, con viñetas tuyas y propuestas por revisar
+      await p.goto(URL0 + '#mapa'); await p.waitForTimeout(500);
+      await p.click('[data-act=mapRoadbook]'); await p.waitForTimeout(500);
+      assert.match(await p.textContent('main'), /Arena blanda/);
+      await p.click('[data-act=rbEdit]'); await p.waitForTimeout(300);
+      assert.ok(await p.locator('[data-act=rbOk]').count() > 0, 'propuestas con ✓ Vale');
       await p.goto(URL0 + '#mantenimiento'); await p.waitForTimeout(400);
       assert.match(await p.textContent('main'), /Pinchazo reparado/, 'historial del vehículo');
       await p.click('[data-act=exLeave]'); await p.waitForTimeout(600);

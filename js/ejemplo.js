@@ -15,6 +15,7 @@ import {newAlert} from './groupalerts.js';
 import {compute} from './calc.js';
 import {checklist} from './formalities.js';
 import {unfit} from './fitdays.js';
+import {fillLayers} from './ejemplopista.js';
 
 /** Ruta base del ejemplo y tramo en el que va «hoy» (Merzouga → Uarzazat). */
 export const EXAMPLE_ROUTE = 'R_MA';
@@ -91,6 +92,7 @@ export function fillExample(now = Date.now()) {
   }
   S.trip = {[sc.id]: {i: EXAMPLE_LEG, odo: 153195}};
   S.ret = {due: `${at(now, EXAMPLE_DAYS + 1)}T20:00`, plate: '1234 XEI', via: t('ej.ret.via')}; // i18n: no (matrícula inventada)
+  fillLayers(id('day', 6), k => at(now, k)); // la pista de las dunas, puntos marcados y el paseo del día 6
   papers(now);
   alerts(now);
   borders();

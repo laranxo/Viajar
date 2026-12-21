@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.297.0 · 2026-12-21
+- 🗺️ El viaje de ejemplo trae ahora una pista por las dunas de Merzouga con su roadbook a medio revisar: viñetas con peligro (! a !!!) y nota, y giros propuestos por el generador esperando ✓ Vale o ✕ Descartar. Ábrelo en Mapa › 📋 Roadbook y prueba a editarlo. (PR 225)
+- 📍 También puntos marcados por el camino y un paseo a pie grabado, colgado de un día del Diario. (PR 225)
+
 ## 2.296.0 · 2026-12-21
 - 🇯🇵 Dos países nuevos fuera de Europa: Japón y Corea del Sur, en una región nueva, Asia. Gasóleo, cambio, visado, Carnet de Passages y seguro obligatorio japonés, peajes de autopista según tu vehículo, seguridad, clima, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 226)
 - 🗺️ Ruta base nueva: Japón y Corea del Sur en unos tres meses, de Hokkaidō a Kyūshū y con el ferri Fukuoka–Busan. (PR 226)
