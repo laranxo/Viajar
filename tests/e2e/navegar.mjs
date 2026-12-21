@@ -105,7 +105,7 @@ export default async () => {
     // un botón secundario sobre el fondo de la página se ve como botón (blanco con sombra), igual que dentro de una tarjeta
     if (!await page.evaluate(() => document.documentElement.dataset.modo === 'oscuro')) {
       await go('escenarios');
-      const sh = await page.$eval('main .btns > details.smenu > summary', e => getComputedStyle(e).boxShadow);
+      const sh = await page.$eval('main details.smenu:has([data-act=scnDup]) > summary', e => getComputedStyle(e).boxShadow);
       assert.notEqual(sh, 'none', 'botón visible sobre el fondo'); // i18n: no
       await go('mapa'); await page.waitForSelector('.leaflet-control-attribution');
     }

@@ -35,7 +35,7 @@ export default async () => {
     assert.equal(await page.locator('#dayf').count(), 0, 'Diario ya no tiene formulario propio');
     assert.match((await page.textContent('main')).replace(/\s+/g, ' '), /320 km/);
     // ✎ abre Hoy con ese día para corregirlo
-    await page.click('tr[data-row=dayEdit][data-date="2027-01-01"] td:last-child'); await page.waitForTimeout(400);
+    await page.click('tr[data-row=dayEdit][data-date="2027-01-01"] .tt'); await page.waitForTimeout(400);
     assert.equal(new URL(page.url()).hash, '#hoy');
     assert.equal(await page.inputValue('#h_date'), '2027-01-01');
     assert.equal(await page.inputValue('#h_odo'), '100000');
@@ -100,7 +100,7 @@ export default async () => {
     await go('escenarios');
     // el activo (la copia) lleva ★ y su ⋯ no ofrece «Usar»; los demás, en el ⋯ junto a su nombre
     assert.equal(await page.locator(`[data-act=scnUse][data-id="${dup.id}"]`).count(), 0);
-    assert.equal(await page.locator('table.cmp thead th:has-text("★")').count(), 1, 'el activo, con ★');
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll('table.cmp thead th')].filter(th => th.firstChild?.textContent.includes('★')).length), 1, 'el activo, con ★');
     // como todo lo que se borra en la app: pregunta con la ventana del móvil, y sin confirmar no se borra
     let asked = ''; page.once('dialog', d => { asked = d.message(); d.dismiss(); });
     await pick(`[data-act=scnDel][data-id="${dup.id}"]`); await page.waitForTimeout(200);

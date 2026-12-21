@@ -160,7 +160,7 @@ on('click', 'jDel', () => {
 
 /* ---------- Días ---------- */
 // los días se apuntan y se corrigen en Hoy: tocar el día (o ⋯ › ✎) lo abre con la fecha de ese día
-on('click', 'dayEdit', el => openDay(el.dataset.date));
+on('click', 'dayEdit', el => { openDay(el.dataset.date); if (el.tagName !== 'A') location.hash = '#hoy'; }); // la fila no es un enlace: lleva a Hoy
 on('click', 'dayDel', el => {
   const d = S.days.find(x => x.id === el.dataset.id);
   if (!d || !confirm(d.photos?.length ? t('j.confirmDelDayPh', {n: d.photos.length}) : t('j.confirmDelDay'))) return;
