@@ -1,6 +1,6 @@
 // Pruebas de pantalla: En ruta, modo conducción, Mapa y Navegar (seguir GPX, parcial, puntos, roadbook, potencia) y modo guantes.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {HF0, URL0, assert, browser, go, jpeg, ok, page, readFile} from './comun.mjs';
+import {HF0, URL0, assert, browser, go, jpeg, ok, page, pick, readFile} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -73,13 +73,13 @@ export default async () => {
     assert.ok(await page.isVisible('.mapmodes'), 'vuelve al Mapa en Planificar'); // i18n: no
     // «Sin mapa»: solo los datos, a toda la pantalla; se recuerda
     await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.drive');
-    await page.click('[data-act=driveMap]'); await page.waitForFunction(() => !document.querySelector('.navi') && document.querySelector('.drive'));
+    await pick('[data-act=driveMap]'); await page.waitForFunction(() => !document.querySelector('.navi') && document.querySelector('.drive'));
     const big = await page.evaluate(() => { const r = document.querySelector('.drive').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1; });
     assert.ok(big, 'sin mapa, ocupa toda la pantalla');
     // sin mapa, la misma barra corta de arriba y 2 fichas por fila
     assert.ok(await page.$('.drive > .drive-top .chip .hq') && await page.$('.drive > .drive-top [data-act=driveOff][aria-label]'), 'barra corta sin mapa');
     assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.drive')).gridTemplateColumns.split(' ').length), 2, 'sin mapa, 2 columnas'); // i18n: no
-    await page.click('[data-act=driveMap]'); await page.waitForSelector('.navi #lmap');
+    await pick('[data-act=driveMap]'); await page.waitForSelector('.navi #lmap');
     await page.click('[data-act=driveOff]'); await page.waitForSelector('.drive', {state: 'detached'});
     // Esc y cambiar de pantalla también lo cierran
     await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
@@ -230,7 +230,7 @@ export default async () => {
     await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
     await page.waitForFunction(() => /72/.test(document.getElementById('drv-spd')?.textContent || ''));
     assert.match(await page.textContent('#drv-gps'), /650/);
-    await page.click('.drive-top [data-act=driveSet]');
+    await pick('.drive-top [data-act=driveSet]');
     await page.waitForSelector('#conduccion');
     assert.equal(await page.evaluate(() => document.documentElement.classList.contains('drive-on')), false, 'al ir a Ajustes sale del modo');
     assert.equal(await page.evaluate(() => globalThis.__gps), -1, 'y deja de escuchar el GPS'); // i18n: no
@@ -444,11 +444,11 @@ export default async () => {
     assert.equal((await alerts()).length, 0, 'atrás no lo añade otra vez');
     await page.evaluate(m => { location.hash = m.slice(m.indexOf('#avisos=')); }, msg); await page.waitForFunction(() => location.hash === '#mapa');
     // otra vez el mismo: no se repite
-    S = 6; await page.click('[data-act=gaPaste]'); await page.fill('#ga_in', 'Mira esto:\n' + msg); await page.click('#helpPanel [data-gin]');
+    S = 6; await pick('[data-act=gaPaste]'); await page.fill('#ga_in', 'Mira esto:\n' + msg); await page.click('#helpPanel [data-gin]');
     assert.match(await page.textContent('#toast'), /Ya tenías esos avisos/);
     assert.equal((await alerts()).length, 1);
     // pegado algo que no es: lo dice y no cierra
-    await page.click('[data-act=gaPaste]'); await page.fill('#ga_in', 'hola'); await page.click('#helpPanel [data-gin]');
+    await pick('[data-act=gaPaste]'); await page.fill('#ga_in', 'hola'); await page.click('#helpPanel [data-gin]');
     assert.match(await page.textContent('#toast'), /No hay avisos en ese texto/);
     await page.click('#helpPanel [data-help=close]');
     // en el mapa: su icono y su ficha, con «Ya no está»
@@ -465,12 +465,12 @@ export default async () => {
     assert.equal(await page.evaluate(() => globalThis.__said.filter(x => x.startsWith('Aviso del grupo')).length), 1, 'una vez');
     assert.ok(n >= 1);
     // 🔊 arriba lo apaga; en Ajustes, la casilla
-    S = 10; await page.click('[data-act=driveVoice]'); await page.waitForFunction(async () => !(await import('./js/model.js')).S.settings.voice);
+    S = 10; await pick('[data-act=driveVoice]'); await page.waitForFunction(async () => !(await import('./js/model.js')).S.settings.voice);
     await page.click('[data-act=driveOff]');
     S = 11; await goStub('ajustes'); await page.check('[data-ch=voiceSet]');
     await page.waitForFunction(() => globalThis.__said.includes('Avisos por voz activados.'));
     // quitar desde la lista
-    S = 12; await goStub('mapa'); await page.click('.ga-list [data-act=gaDel]');
+    S = 12; await goStub('mapa'); await pick('.ga-list [data-act=gaDel]');
     await page.waitForFunction(async () => !(await import('./js/model.js')).S.groupAlerts.length);
     await reset();
   } catch (e) { // lo que se ve al fallar: el último aviso y si hay ventana abierta

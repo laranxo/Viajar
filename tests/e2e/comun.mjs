@@ -96,4 +96,10 @@ export const ok = (name, fn) => process.env.ONLY && !process.env.ONLY.split('|')
 
 /** Todas las pantallas del menú (secciones, cabecera y subpantallas), leídas de js/nav.js en la página. */
 export const allTabs = () => page.evaluate(async () => { const n = await import('./js/nav.js'); return [...[...n.SECTIONS, n.HEADER].flatMap(s => s.tabs), ...n.SECTIONS.flatMap(s => s.sub || [])]; });
+/** Pulsa una opción que puede ir dentro de un menú «⋯ Más» (details.smenu): primero abre el menú si está cerrado. */
+export async function pick(sel, pg = page) {
+  const b = pg.locator(sel).first(), menu = b.locator('xpath=ancestor::details[contains(@class,"smenu")][1]');
+  if (await menu.count() && !await menu.evaluate(d => d.open)) await menu.locator('summary').click();
+  await b.click();
+}
 export {assert, readFile, join, jpeg};

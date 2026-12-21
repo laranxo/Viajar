@@ -15,7 +15,7 @@ import {goTo} from './nav.js';
 import {fmt, fdate, hoursAgo, here, hm, mapLink, shareText, toast, toNum} from './util.js';
 import {getPhoto, isImage} from './photos.js';
 import {imperial, toImperial, localizeHtml} from './units.js';
-import {link, NUM_INPUT} from './components.js';
+import {link, NUM_INPUT, moreMenu} from './components.js';
 import {reliefAhead, curvesAhead} from './relief.js';
 import {walkHours} from './paths.js';
 import {sitesAhead} from './sites.js';
@@ -430,16 +430,16 @@ export const driveMap = () => S.settings.driveMap !== false;
 
 /**
  * Barra de arriba del modo conducción, con o sin mapa: una línea corta con ? (si la pantalla se queda encendida y que
- * con ella apagada el GPS se para; el texto entero, en la ayuda) y botones solo con icono: 🗺️, ⚙ y ✕
- * (Manu 2026-12-20: más mapa y menos huecos).
+ * con ella apagada el GPS se para; el texto entero, en la ayuda), ✕ para salir y el resto en «⋯» con su frase:
+ * con o sin mapa, voz y los datos de la pantalla (Manu 2026-12-20: más mapa y menos huecos; 2026-12-21: botones claros).
  */
 export function driveTop() {
   const map = driveMap() ? t('drv.map.off') : t('drv.map.on');
   return html`<div class="drive-top mini"><span class="chip${awake() ? '' : ' warn'}">
     <span>⚠️ ${awake() ? t('drv.chip') : t('drv.chip.sleep')}</span>${hq('enruta.conduccion', true)}</span>
-    <span class="btns"><button data-act="driveMap" aria-pressed="${driveMap()}" aria-label="${map}" title="${map}">🗺️</button>
-    ${canSpeak() ? html`<button data-act="driveVoice" aria-pressed="${voiceOn()}" aria-label="${t('vc.toggle')}" title="${t('vc.toggle')}">${voiceOn() ? '🔊' : '🔇'}</button>` : ''}
-    <button data-act="driveSet" aria-label="${t('drv.set.title')}" title="${t('drv.set.title')}">⚙</button>
+    <span class="btns">${moreMenu([html`<button class="sm" data-act="driveMap" aria-pressed="${driveMap()}">🗺️ ${map}</button>`,
+      canSpeak() ? html`<button class="sm" data-act="driveVoice" aria-pressed="${voiceOn()}">${voiceOn() ? html`🔇 ${t('vc.mute')}` : html`🔊 ${t('vc.unmute')}`}</button>` : '',
+      html`<button class="sm" data-act="driveSet">⚙ ${t('drv.set.title')}</button>`])}
     <button class="pri" data-act="driveOff" aria-label="${t('er.drive.exit')}" title="${t('er.drive.exit')}">✕</button></span></div>`;
 }
 

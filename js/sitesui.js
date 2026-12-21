@@ -55,13 +55,21 @@ export function sitesOnRoute(legs, cats = siteCats(), km = siteKm()) {
 
 /** Con «Para dormir: solo públicos o gratis», los de pernocta que valen: gestionados por un organismo público o gratis. */
 export const pubOk = s => s.cat !== 'pernocta' || !!s.pub || s.fee === 'no';
-/** Filtros: categorías (botones que se encienden) y distancia máxima a la ruta. */
-export const siteFilters = () => html`<div class="chips sm" role="group" aria-label="${t('site.what')}">${Object.entries(SITE_CATS).filter(([k, c]) => !c.local || ioSites()?.items.some(s => s.cat === k)).map(([k, c]) =>
-  html`<button class="chip" data-act="siteCat" data-k="${k}" aria-pressed="${siteCats().includes(k)}">${c.icon} ${c.label}</button>`)}</div>
+/**
+ * Filtros: categorías (botones que se encienden) y distancia máxima a la ruta. A la vista, las de siempre y las
+ * elegidas; las opcionales (opt) sin elegir, plegadas en «＋ N más» para que no sean catorce botones seguidos.
+ */
+export const siteFilters = () => {
+  const picked = siteCats(), all = Object.entries(SITE_CATS).filter(([k, c]) => !c.local || ioSites()?.items.some(s => s.cat === k));
+  const chip = ([k, c]) => html`<button class="chip" data-act="siteCat" data-k="${k}" aria-pressed="${picked.includes(k)}">${c.icon} ${c.label}</button>`;
+  const more = all.filter(([k, c]) => c.opt && !picked.includes(k));
+  return html`<div class="chips sm" role="group" aria-label="${t('site.what')}">${all.filter(x => !more.includes(x)).map(chip)}</div>
+  ${more.length ? html`<details class="cats-more"><summary class="btn sm">＋ ${t('site.moreCats', {n: more.length})}</summary><div class="chips sm">${more.map(chip)}</div></details>` : ''}
   <div class="row tight"><div><label for="siteKm">${t('site.within')}</label><select id="siteKm" data-ch="siteKm">${options(SITE_KM_OPTIONS.map(k => [String(k), t('site.kmRoute', {km: fmt(k)})]), String(siteKm()))}</select></div>
   <div><label for="sitePub">${t('site.pubFilter')}</label><select id="sitePub" data-ch="sitePub">${options([['', t('site.pubAll')], ['1', t('site.pubOnly')]], S.settings.sitePub ? '1' : '')}</select></div>
   <div><label for="siteFit">${t('site.fitFilter')}</label><select id="siteFit" data-ch="siteFit">
     ${options([['', t('site.fitAll')], ['1', t('site.fitOnly')]], S.settings.siteFit ? '1' : '')}</select></div></div>`;
+};
 
 /** Descripción corta: icono, tipo, precio, servicios y avisos (texto plano, también sirve para el mapa); old: el aviso de dato viejo, aparte. */
 export function siteFacts(s, V = envelope(S.vehicle)) { // con convoy, las medidas del más grande

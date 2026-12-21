@@ -50,6 +50,25 @@ export const kpi = (value, label) => {
 export const cols2 = (top, side, rest, kind = '') =>
   html`<div class="cols2 ${kind}"><div class="c-top">${top}</div><div class="c-side">${side}</div><div class="c-rest">${rest}</div></div>`;
 /**
+ * Menú «⋯ Más» (reglas de los botones, docs/DISENO.md): lo que no hace falta a la vista, en una lista de frases
+ * completas que se abre al tocarlo. items: botones o enlaces ya hechos (los vacíos no cuentan); sin ninguno, nada.
+ * text: rótulo a la vista («Ordenar ▾»); sin él, solo «⋯» con su nombre para el lector de pantalla.
+ */
+export function moreMenu(items, {text = '', label = t('u.menu'), cls = ''} = {}) {
+  const list = items.filter(Boolean);
+  if (!list.length) return '';
+  return html`<details class="smenu${cls ? ' ' + cls : ''}"><summary class="btn sm" aria-label="${text || label}" ${text ? '' : html`title="${label}"`}>${text || '⋯'}</summary><div class="menu">${list}</div></details>`;
+}
+/** Opción de un menú que deshace trabajo o borra: la última y en rojo (regla 6). */
+export const dangerItem = (act, label, attrs = '') => html`<button class="sm danger" data-act="${act}" ${raw(attrs)}>✕ ${label}</button>`;
+/** Cierra los menús «⋯ Más» abiertos al elegir una de sus opciones o al tocar fuera (main.js lo escucha en todo el documento). */
+export function closeMenus(e) {
+  for (const d of document.querySelectorAll('details.smenu[open]')) { // i18n: no (selector)
+    if (!d.contains(e.target) || e.target.closest('.menu button, .menu a, .menu label')) d.open = false; // i18n: no (selector)
+  }
+}
+
+/**
  * Botones que actúan sobre todo un bloque (calcular, probar, actualizar…), justo debajo de su título y no al final:
  * con listas largas no hay que bajar hasta abajo para pulsarlos. info = texto corto a la izquierda (estado, cuenta).
  */
