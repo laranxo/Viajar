@@ -59,6 +59,18 @@ export function limitsAhead(R, W, kmIn, max = 150) {
   return limitsOf(R.legs).filter(x => x.i >= W && start[x.i] + x.km >= 0 && start[x.i] + x.km <= max).map(x => ({...x, ahead: Math.round(start[x.i] + x.km)}));
 }
 
+/** ¿Queda sin comprobar algún tramo por carretera de los próximos max km? (si se cortó la comprobación o no hay vía). */
+export function limitsGap(R, W, kmIn, max = 150) {
+  const L = savedLimits(R.legs);
+  if (!L) return true;
+  let base = -kmIn;
+  return R.legs.some((r, j) => {
+    if (j < W) return false;
+    const a = base; base += r.km || 0;
+    return a <= max && base >= 0 && r.l.terrain !== 'ferry' && !L.legs[legKey(r.l)];
+  });
+}
+
 on('click', 'limitsGet', async () => {
   if (!navigator.onLine) return toast(t('site.offline'));
   const run = updateLimits(scn());

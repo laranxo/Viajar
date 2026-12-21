@@ -22,7 +22,7 @@ import {kmBefore} from './trip.js';
 import {sunAt, tzAt, pointAtKm} from './stages.js';
 import {emergency} from './retplan.js';
 import {speedLimits} from './speedlimits.js';
-import {savedLimits, limitsAhead, issuesText} from './limitsui.js';
+import {limitsAhead, limitsGap, issuesText} from './limitsui.js';
 import {compass, windSide, sideName, gustLimits} from './meteo.js';
 import {vtype, isAwd, hasEngine, AWD_TERRAINS} from './vehicles.js';
 import {DRIVE_IDS, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem, awake, fix, FIX_MIN, fresh, startGps, startDrive, stopDrive, driving, onDriveStop} from './drive.js';
@@ -118,9 +118,9 @@ const ITEMS = {
       big(x.kind === 'up' ? `+${v.m} m` : `−${v.m} m`, `${v.pct} %`, t('drv.climb.len', v), x.kind === 'up' ? '' : 'alarm'));
   },
   gauge: C => { // gálibo, ancho, largo y peso por delante: las restricciones de OpenStreetMap que comprobaste en Ruta
-    if (!savedLimits(C.R.legs)) return grid(big(t('drv.gauge'), '—', t('drv.gauge.none')));
     const x = limitsAhead(C.R, C.i, C.kmIn)[0];
-    if (!x) return grid(big(t('drv.gauge'), '✓', t('drv.gauge.ok')));
+    // ✓ solo si se comprobó todo lo que viene: un tramo sin comprobar no es «nada prohibido» (B-05)
+    if (!x) return limitsGap(C.R, C.i, C.kmIn) ? grid(big(t('drv.gauge'), '—', t('drv.gauge.none'))) : grid(big(t('drv.gauge'), '✓', t('drv.gauge.ok')));
     return grid(big(t('drv.gauge'), t('drv.in', {km: fmt(x.ahead)}), issuesText(x), x.issues.some(i => i.lvl > 1) ? 'alarm' : ''));
   },
   wind: () => {
@@ -446,8 +446,9 @@ on('click', 'driveMap', () => { S.settings.driveMap = !driveMap(); return commit
 on('click', 'driveOn', () => { // un solo pintado: el del cambio de pantalla o, ya en Mapa, este (startDrive repinta al tener la pantalla encendida)
   if (followed() && S.settings.folSound !== false) unlockAudio(); // el pitido de los avisos necesita este toque
   if (voiceOn()) unlockSpeech(); // y la voz también
-  if (!S.settings.drvBgSeen) { S.settings.drvBgSeen = true; save(); setTimeout(() => toast(t('drv.bg')), 800); } // el aviso entero, la primera vez
-  setTimeout(mapsCheck, 1500); // después de entrar: no retrasa la pantalla completa ni el bloqueo de pantalla
+  const bg = !S.settings.drvBgSeen; // el aviso entero, la primera vez
+  if (bg) { S.settings.drvBgSeen = true; save(); setTimeout(() => toast(t('drv.bg')), 800); }
+  setTimeout(mapsCheck, bg ? 5000 : 1500); // después de entrar (no retrasa la pantalla completa) y sin tapar el aviso de arriba
   const p = startDrive(render); if (location.hash !== '#mapa') location.hash = 'mapa'; else render(); return p;
 });
 /**
@@ -459,7 +460,7 @@ export async function missingMaps(crossed) {
   return (await routeMapsTodo(crossed, [await quickIndex(), null])).filter(x => x[0] === 'maps').map(x => x[2].name || cname(x[1]));
 }
 /** Al entrar en Navegar, dice qué mapas sin conexión faltan para la ruta. */
-const mapsCheck = () => missingMaps(compute(scn()).crossed).then(n => { if (n.length) toast(t('drv.mapsMissing', {c: n.join(', ')})); }, () => {});
+const mapsCheck = () => driving() && missingMaps(compute(scn()).crossed).then(n => { if (n.length && driving()) toast(t('drv.mapsMissing', {c: n.join(', ')})); }, () => {});
 /** Guarda el parcial si ha sumado desde el último guardado (al salir o al irse a otra app). */
 on('click', 'driveOff', () => { flushSoon(); stopVoice(); stopDrive(); render(); });
 // al salir de Navegar, por donde sea: calla y olvida lo dicho (al volver, lo que siga en pie se dice otra vez)
