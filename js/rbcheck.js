@@ -1,7 +1,7 @@
 // Asistente de revisión del roadbook (fase 8 del editor de roadbooks, Manu 2026-12-21): antes de salir, lo que
 // conviene mirar en tus viñetas. Giros fuertes de la pista sin viñeta, viñetas cuya flecha dice lo contrario que la
 // pista, viñetas casi encima de otra, tramos largos sin ninguna, propuestas sin revisar y viñetas sin texto. Sin DOM.
-import {findTurns, turnKind, isCurve} from './rbgen.js';
+import {findTurns, turnKind, isCurve, TURN_NEAR} from './rbgen.js';
 import {tulipOf} from './tulip.js';
 
 /** Flechas de giro y hacia qué lado giran (L izquierda, R derecha): una viñeta así debe girar como la pista. */
@@ -22,7 +22,7 @@ export const CHECK = {turn: 70, near: 0.08, close: 0.03, against: 30};
  */
 export function rbCheck(rows, T, {maxGap = Infinity, osm = null, no = []} = {}) {
   if (!T?.total) return [];
-  const out = [], near = list => x => list.some(r => Math.abs(r.km - x.km) <= CHECK.near);
+  const out = [], near = list => x => list.some(r => Math.abs(r.km - x.km) <= TURN_NEAR); // una viñeta en el sitio del giro lo cubre
   // los giros que ya descartaste (✕) o que el mapa dice que son curvas (sin cruce) no se vuelven a pedir
   for (const x of findTurns(T, {angle: CHECK.turn, minGap: CHECK.near * 2})) {
     if (x.km < CHECK.near || x.km > T.total - CHECK.near || near(rows)(x) || near(no || [])(x) || isCurve(osm, x.km)) continue;

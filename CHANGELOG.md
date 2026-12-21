@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.313.0 · 2026-12-21
+- ↪ El dibujo del cruce dice lo mismo que el texto: las viñetas propuestas en un giro van en la esquina, no 100 m antes o después (con el ruido del GPS el dibujo salía recto). El viaje de ejemplo se rehace solo con sus viñetas bien puestas. (PR 242)
+- 📱 Navegar en vertical con el roadbook grande y mapa: 📍 Marcar y ⏺ Grabar, solo con su icono arriba a la derecha; la siguiente parada, en una línea abajo (no tapa tu posición); los créditos del mapa, en una línea que se despliega al tocarla; ⋯ y ✕ del mismo tamaño. (PR 242)
+
 ## 2.312.0 · 2026-12-21
 - 🚦 ¿Apta para mi vehículo?: en Mapa › Mapas y pistas, cada pista dice cuántos km son aptos, dudosos o no aptos para tu vehículo y por qué (estado del firme, tipo de pista, ancho del camino, gálibo, peso, acceso y «solo 4x4»). Lo que el mapa no dice queda «sin dato». En el mapa, los trozos dudosos y no aptos van en ámbar y rojo, y en Navegar sale el siguiente. (PR 241)
 - 🗺️ Los caminos de OpenStreetMap junto a una pista se encuentran también en rectas largas sin puntos en medio, y una acera junto a la carretera ya no se toma por el camino. (PR 241)

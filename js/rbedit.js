@@ -7,6 +7,7 @@ import {snap, PT_KM} from './follow.js';
 import {capAt} from './roadbook.js';
 import {budget, flipLines} from './gpx.js';
 import {hash} from './migrate.js';
+import {TURN_NEAR} from './rbgen.js';
 
 /** Iconos de una viñeta (la fase 5 añade el dibujo del cruce): recto, giros, rotonda, peligros, vado, puente, barrera… */
 export const RB_ICONS = ['📍', '⬆', '⬅', '➡', '↖', '↗', '↙', '↘', '↩', '↪', '🛣', '🔄', '⚠', '🌊', '🌉', '🚧', '🪨', '⛽', '⛺', '📷', '🏁'];
@@ -101,6 +102,8 @@ export const accept = (rb, id) => withRows(rb, rb.rows.map(r => r.id === id ? re
 export const acceptSure = (rb, min) => withRows(rb, rb.rows.map(r => r.auto && r.auto.c >= min ? reviewed(r) : r));
 /** Propuestas descartadas que se recuerdan (para no volver a proponerlas al generar otra vez). */
 const NO_MAX = 1000;
+/** Clases de las propuestas de giro (rbgen.turnKind). */
+const TURNS = new Set(['slight', 'turn', 'sharp']);
 /** Descarta la propuesta id: se borra y se recuerda dónde estaba y qué era, para no volver a proponerla. */
 export function discard(rb, id) {
   const r = rb.rows.find(x => x.id === id); if (!r) return rb;
@@ -114,7 +117,9 @@ export function discard(rb, id) {
  */
 export function rbMerge(rb, ly, T, rows, near) {
   const mine = rb ? rb.rows.filter(r => !r.auto) : [], no = rb?.no || [], sig = rbSig(ly.lines), used = new Set(mine.map(r => r.id));
-  const close = (list, x, k) => list.some(r => Math.abs(r.km - x.km) < near && (k == null || r.k === k));
+  // un giro propuesto puede caer hasta TURN_NEAR de donde caía antes (rbgen lo lleva a su esquina): lo de entonces vale igual
+  const tol = x => TURNS.has(x.auto?.k) ? Math.max(near, TURN_NEAR) : near;
+  const close = (list, x, k) => list.some(r => Math.abs(r.km - x.km) < tol(x) && (k == null || r.k === k));
   let add = rows.filter(x => !close(mine, x) && !close(no, x, x.auto?.k ?? ''));
   const room = Math.max(0, RB_MAX.rows - mine.length), ends = x => x.auto?.k === 'start' || x.auto?.k === 'end';
   if (add.length > room) add = [...add].sort((a, b) => ends(b) - ends(a) || (b.auto?.c ?? 0) - (a.auto?.c ?? 0)).slice(0, room);

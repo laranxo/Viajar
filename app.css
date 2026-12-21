@@ -513,7 +513,9 @@ details.smenu .menu>*{justify-content:flex-start;text-align:start}.danger{color:
 .drive-top.mini .chip>span{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drive-top.mini .chip>.hq{position:relative;top:auto;right:auto;margin:0;flex:none;width:24px;height:24px;min-height:0;padding:0;font-size:0.8125rem;box-shadow:none}
 .drive-top.mini .chip.warn{border:2px solid var(--warn)}
-.drive-top.mini .btns{gap:6px;flex-wrap:nowrap;flex:none}
+.drive-top.mini .btns{gap:6px;flex-wrap:nowrap;flex:none;align-items:center}
+/* ⋯ y ✕ iguales: 44 px, con su signo en el centro */
+.drive-top.mini .btns>button,.drive-top.mini .btns>.smenu>summary{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 10px;line-height:1}
 .drive-top.mini :is(button,.btn):not(.hq){min-height:44px;min-width:44px;padding:0 10px;font-size:1.125rem;border-radius:12px;background:var(--card);box-shadow:0 2px 6px #0003}
 .drive-top.mini button.pri:not(.hq){background:var(--acc);color:var(--on-acc)}
 .navi .leaflet-top{top:calc(60px + env(safe-area-inset-top))}
@@ -877,6 +879,28 @@ button.hq{width:24px;height:24px} /* mínimo de WCAG 2.2 (2.5.8): 24 px */
 .navi .drive:has(.rb-cards) .drive-mark{bottom:calc(70% + 24px)}
 /* el mapa queda bajo: la próxima parada deja sitio a los botones de marcar, a la derecha */
 .navi .drive:has(.rb-cards) .drive-next{right:72px}
+/* Manu 2026-12-21 (Doogee S98 Pro, 411 px, letra grande): en vertical el mapa queda bajo (30 %). Marcar y grabar, solo
+   con su icono, en fila arriba a la derecha; la siguiente parada, en una línea abajo (no tapa tu posición, en el centro);
+   sin + y − (se amplía con dos dedos); y los créditos, en una línea que se despliega al tocarla */
+@media (orientation:portrait) and (max-width:759px),(orientation:portrait) and (max-height:599px){
+  .navi .drive:has(.rb-cards) .drive-mark{top:calc(60px + env(safe-area-inset-top));bottom:auto}
+  .navi .drive:has(.rb-cards) .drive-mark>.btns{flex-direction:row}
+  .navi .drive:has(.rb-cards) .drive-mark>.btns>button{min-height:48px;min-width:48px;padding:0 10px;font-size:1.25rem}
+  .navi .drive:has(.rb-cards) .drive-mark>.btns .lbl{display:none}
+  .navi .drive:has(.rb-cards) .drive-mark .mark-edit{top:calc(100% + 8px);bottom:auto}
+  .navi .drive:has(.rb-cards) .drive-next{top:auto;bottom:calc(70% + 58px)}
+  .navi:has(.rb-cards) .leaflet-bottom.leaflet-left{bottom:20px} /* la escala, encima de la línea de créditos */
+  .navi:has(.rb-cards) .drive-next>div{padding:4px 10px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+  .navi:has(.rb-cards) .drive-next>div>:is(b,span){min-width:0;overflow:hidden;text-overflow:ellipsis}.navi:has(.rb-cards) .drive-next>div>b{flex:none;max-width:75%}
+  .navi:has(.rb-cards) .drive-next>div>small{display:none}
+  .navi:has(.rb-cards) .drive .drive-next>div>b{font-size:1.125rem}
+  .navi:has(.rb-cards) .leaflet-top{top:calc(116px + env(safe-area-inset-top))}
+  .navi:has(.rb-cards) .leaflet-control-zoom{display:none}
+  .navi:has(.rb-cards) .leaflet-control-attribution{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 16px)}
+  .navi:has(.rb-cards) .leaflet-control-attribution:is(:hover,:focus-within){white-space:normal}
+}
+/* pantalla baja (mapa de menos de ~200 px): la siguiente parada, sin llegar a la fila de botones, y sin ◎ ni capas (no caben) */
+@media (orientation:portrait) and (max-height:700px){.navi .drive:has(.rb-cards) .drive-next{right:120px}.navi:has(.rb-cards) .leaflet-top{display:none}}
 @media(orientation:landscape),(min-width:760px) and (min-height:600px){
   .navi:has(.rb-cards){grid-template-rows:none;grid-template-columns:minmax(0,28%) minmax(0,1fr)}
   .navi .drive:has(.rb-cards) .drive-mark{right:auto;left:max(8px,calc(28% - 132px));bottom:36px}
