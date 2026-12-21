@@ -165,6 +165,21 @@ export const undo = (h, cur) => { if (!h.past.length) return null; h.future.push
 /** Rehace lo deshecho (o null). */
 export const redo = (h, cur) => { if (!h.future.length) return null; h.past.push(cur); return h.future.pop(); };
 
+/** Tope de «Mis símbolos» (biblioteca personal, Pro): viñetas tipo que repites (icono, texto y peligro). */
+export const SYMS_MAX = 40;
+/** Mis símbolos tal como están en Ajustes, limpios (vienen también de otro móvil al sincronizar): solo lo que vale. */
+export const cleanSyms = list => (Array.isArray(list) ? list : []).map(x => x && typeof x === 'object' ? pick(x) : null)
+  .filter(x => x?.icon && x.text?.trim()).slice(0, SYMS_MAX);
+const symKey = x => `${x.icon} ${x.text.trim().toLowerCase()} ${x.danger || 0}`;
+/** Añade la viñeta r a mis símbolos (primero, sin repetir el mismo icono, texto y peligro). null si no tiene texto. */
+export function symAdd(list, r) {
+  const x = pick({icon: r.icon, text: r.text, danger: r.danger || 0});
+  if (!x.icon || !x.text?.trim()) return null;
+  return [x, ...cleanSyms(list).filter(y => symKey(y) !== symKey(x))].slice(0, SYMS_MAX);
+}
+/** Lo que pone un símbolo en una viñeta (para setRow): icono, texto y peligro. */
+export const symFields = x => ({icon: x.icon, text: x.text, danger: x.danger || 0});
+
 /** Marca de peligro como en un roadbook de rally: '', '!', '!!' o '!!!'. */
 export const dangerMark = n => '!'.repeat(Math.min(DANGER_MAX, Math.max(0, n | 0)));
 /** CAP en tres cifras con el signo de grado ('' si no hay). */

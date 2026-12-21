@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.295.0 · 2026-12-21
+- ✍️ Dibujo del cruce: en 4x4 y moto, cada viñeta del roadbook lleva su dibujo como en un roadbook de rally (llegas desde abajo, la flecha es por dónde sigues y las líneas finas, los otros caminos de OpenStreetMap). Sale en la tabla, en el editor y en Navegar. (PR 995)
+- ★ Mis símbolos (Xeito Pro): ☆ guarda una viñeta (icono, texto y peligro) para ponerla otra vez en un toque; viajan con tus ajustes. (PR 995)
+
 ## 2.292.0 · 2026-12-21
 - 🧭 Navegar con tus viñetas: la siguiente cambia al PASARLA, no al acercarte, así que dos cruces seguidos no se saltan; un salto del GPS (túnel, ida y vuelta) no la mueve. Aviso una vez al acercarte, con su peligro. (PR 222)
 - ◀ ▶ y el mando (↑ ↓) mueven las viñetas a mano; en Ajustes › Modo conducción eliges avanzar con el GPS y a mano, solo con el GPS o solo a mano. (PR 222)

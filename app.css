@@ -660,6 +660,11 @@ table.roadbook tr.done{opacity:.45}table.roadbook tr.next{background:var(--soft)
 .drive-rb .rb-all>summary{cursor:pointer;padding:8px 4px;font-weight:600}
 .navi .drive-rb .rb-next>b{font-size:clamp(22px,7vw,30px)}
 .drive-rb .rb-hand{display:flex;gap:8px}.drive-rb .rb-hand button{flex:1;font-size:1.5rem;min-height:48px}
+/* Editor de roadbooks, fase 5: dibujo del cruce (tulip) y Mis símbolos */
+.rb-tulip{vertical-align:middle;flex:none;stroke:currentColor;stroke-linecap:round;fill:none}
+.rb-tulip .arm{opacity:.45}.rb-tulip .dot,.rb-tulip .head{fill:currentColor;stroke:none}.rb-tulip .ring{stroke-width:2.5}
+.rb-tul{display:inline-flex;align-items:center;gap:2px}.rb-next .rb-tulip{margin-right:6px}
+.rb-sym select{max-width:12rem}.rb-syms ul{list-style:none;padding:0;margin:4px 0}.rb-syms li{display:flex;align-items:center;gap:8px;padding:2px 0}
 /* Editor de roadbooks, fase 1: tus viñetas (peligro, nota y el editor de cada una) */
 .rb-danger{color:var(--bad);letter-spacing:-1px}.rb-note{display:block}
 .rb-edit{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
