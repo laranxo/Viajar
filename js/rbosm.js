@@ -98,7 +98,7 @@ export function osmFeatures(T, data, r = OSM_R) {
   // vados y barreras sueltos (nodos con etiquetas)
   for (const n of nodes.values()) {
     const g = n.tags; if (!g) continue;
-    const kind = g.ford && g.ford !== 'no' ? 'ford' : GATES[g.barrier]; if (!kind) continue;
+    const kind = g.ford && g.ford !== 'no' ? 'ford' : Object.hasOwn(GATES, g.barrier || '') ? GATES[g.barrier] : null; if (!kind) continue;
     const km = near(n); if (km != null) out.push({km, kind, icon: kind === 'ford' ? '🌊' : '🚧'});
   }
   const {items, cover} = alongWays(T, ways, nodes, rk);

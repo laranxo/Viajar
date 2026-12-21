@@ -167,7 +167,7 @@ const H = {
   "js/rbeditui.js": "826650506f85",
   "js/rbedit.js": "97ab809281a1",
   "js/rbgen.js": "bc65256ccd9b",
-  "js/rbosm.js": "3a290dbf9ce4",
+  "js/rbosm.js": "0e452504bdf6",
   "js/exif.js": "72a3df4803f3",
   "js/power.js": "4a11ad0d7223",
   "js/speedlimits.js": "76449a59fe3e",
