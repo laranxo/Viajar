@@ -15,6 +15,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🚚 Vehículo: duplicar y borrar, en el «⋯» junto a «＋ Añadir mi vehículo». (PR 234)
 - ✎ «Partidas» ya no va entre las partidas de Hoy, sino debajo; Diario › Ruta recorrida y Datos, con un botón principal y el resto en «⋯». (PR 234)
 
+## 2.304.0 · 2026-12-21
+- ⏺ Viñetas al grabar: en Navegar, mientras grabas, 📍 Marcar y luego «📋 Viñeta» (giro, peligro, vado…) con su peligro (! a !!!), foto y nota de voz. Al parar, la pista grabada trae su roadbook hecho. (PR 233)
+- 📷 Al seguir un roadbook, Navegar enseña la foto y la nota de voz de la siguiente viñeta antes de llegar. (PR 233)
+
 ## 2.303.0 · 2026-12-21
 - 🔘 Botones más claros: lo que no hace falta a la vista va en un menú «⋯» con frases completas, y borrar queda el último y en rojo. (PR 232)
 - 🗺️ Paradas: cada parada lleva solo «⋯» (ver en el mapa, subir, bajar, recortar, vuelta circular y quitar); «Ordenar ▾» junta invertir, ida y vuelta y menos km. (PR 232)

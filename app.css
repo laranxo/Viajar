@@ -681,6 +681,9 @@ table.roadbook tr.done{opacity:.45}table.roadbook tr.next{background:var(--soft)
 .rbp-what{display:flex;flex-direction:column;gap:1mm}.rbp-danger{color:#b00020}.rbp-note{font-style:italic}
 .rbp-ph{max-width:100%;max-height:60mm;object-fit:contain;margin-top:1mm}.rbp-foot{font-size:9pt;margin-top:3mm}
 .rbp-roll{font-size:14pt}.rbp-roll .rbp-box{grid-template-columns:24mm auto 1fr}.rbp-roll .rbp-km b{font-size:18pt}
+/* Editor de roadbooks, fase 7: viñetas al grabar y su foto y voz en Navegar */
+.rb-mark small{width:100%}.drive-rb .rb-media{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.drive-rb .rb-media img{max-width:100%;max-height:28vh;object-fit:contain;border-radius:8px;align-self:flex-start}.drive-rb .rb-media audio{width:100%}
 /* Editor de roadbooks, fase 1: tus viñetas (peligro, nota y el editor de cada una) */
 .rb-danger{color:var(--bad);letter-spacing:-1px}.rb-note{display:block}
 .rb-edit{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
