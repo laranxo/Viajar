@@ -12,6 +12,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - ↩ Al salirte de la pista que sigues, Navegar pregunta «¿Y ahora?»: volver a la pista por lo más corto, seguir hasta su siguiente punto sin volver al que te saltaste o no avisar hasta que vuelvas. (PR 238)
 - 🎯 Ir aquí: toca un punto del mapa, un sitio o una parada y Navegar te dice hacia dónde girar y a cuántos km está en línea recta, también sin conexión y fuera de camino. Con conexión, «🛣 Por carretera» calcula el camino para tu vehículo y lo pinta a rayas. (PR 238)
 
+## 2.308.0 · 2026-12-21
+- 🏔️ Cinco países nuevos de la ruta de la seda: Kazajistán, Uzbekistán, Kirguistán, Tayikistán y Turkmenistán. Gasóleo, cambio, visado, aduana, seguro de cada país, tasas de entrada de Turkmenistán, seguridad, clima, fronteras y mapas sin conexión. Cada dato con su fuente. (PR 230)
+- 🗺️ Ruta base nueva: Asia central en unas siete semanas desde Almaty, con el lago Issyk-Kul, Song-Kul, Taskent, Samarcanda, Bujará y Jiva. (PR 230)
+- 🚁 Los drones no entran en Uzbekistán; Turkmenistán solo con visado de tránsito de 5 días o con agencia. (PR 230)
+
 ## 2.307.0 · 2026-12-21
 - 🔎 Revisión del roadbook antes de salir: al editar, la app señala giros fuertes de la pista sin viñeta, flechas que dicen el lado contrario, viñetas casi encima de otra, tramos largos sin ninguna, propuestas sin revisar y viñetas sin texto. «Ver» va a la viñeta y «＋ Añadir» pone la que falta. (PR 236)
 

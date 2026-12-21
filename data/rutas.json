@@ -1485,6 +1485,83 @@
      "consulted": "2026-12-21"
     }
    ]
+  },
+  "R_ASIA_CENTRAL": {
+   "summary": {
+    "es": "Kazajistán, Kirguistán y Uzbekistán en unas siete semanas desde Almaty: el lago Issyk-Kul (Karakol y Cholpon-Ata), las yurtas del lago Song-Kul desde Kochkor, Bishkek, Shymkent y Taskent, y la ruta de la seda de Uzbekistán: Samarcanda, Bujará y Jiva, con vuelta por el mismo camino. Sin Carta Verde: seguro de cada país en la frontera. En Uzbekistán hay que registrarse cada 3 noches y hay poco gasóleo en el interior. Mejor de mayo a octubre: en invierno, la estepa y los puertos de montaña son muy duros.",
+    "en": "Kazakhstan, Kyrgyzstan and Uzbekistan in about seven weeks from Almaty: Lake Issyk-Kul (Karakol and Cholpon-Ata), the yurts of Lake Song-Kul from Kochkor, Bishkek, Shymkent and Tashkent, and the Silk Road in Uzbekistan: Samarkand, Bukhara and Khiva, returning the same way. No Green Card: buy each country’s insurance at the border. In Uzbekistan you must register every 3 nights and diesel is scarce inland. Best from May to October: in winter the steppe and mountain passes are very hard.",
+    "fr": "Le Kazakhstan, le Kirghizistan et l’Ouzbékistan en sept semaines environ depuis Almaty : le lac Issyk-Koul (Karakol et Tcholpon-Ata), les yourtes du lac Song-Koul depuis Kotchkor, Bichkek, Chymkent et Tachkent, et la route de la soie ouzbèke : Samarcande, Boukhara et Khiva, retour par le même chemin. Pas de Carte verte : l’assurance de chaque pays à la frontière. En Ouzbékistan il faut s’enregistrer toutes les 3 nuits et le gazole est rare à l’intérieur. Mieux de mai à octobre : en hiver, la steppe et les cols sont très durs.",
+    "de": "Kasachstan, Kirgistan und Usbekistan in etwa sieben Wochen ab Almaty: der Issyk-Kul (Karakol und Tscholpon-Ata), die Jurten am Song-Kul ab Kotschkor, Bischkek, Schymkent und Taschkent sowie Usbekistans Seidenstraße: Samarkand, Buchara und Chiwa, zurück auf demselben Weg. Keine Grüne Karte: die Versicherung jedes Landes an der Grenze. In Usbekistan muss man sich alle 3 Nächte registrieren, im Landesinneren gibt es wenig Diesel. Am besten von Mai bis Oktober: Im Winter sind Steppe und Pässe sehr hart.",
+    "it": "Kazakistan, Kirghizistan e Uzbekistan in circa sette settimane da Almaty: il lago Issyk-Kul (Karakol e Cholpon-Ata), le yurte del lago Song-Kul da Kochkor, Bishkek, Shymkent e Tashkent, e la via della seta uzbeka: Samarcanda, Bukhara e Khiva, con ritorno per la stessa strada. Niente Carta Verde: l’assicurazione di ogni paese alla frontiera. In Uzbekistan bisogna registrarsi ogni 3 notti e il gasolio scarseggia all’interno. Meglio da maggio a ottobre: d’inverno la steppa e i passi di montagna sono molto duri."
+   },
+   "see": [
+    {
+     "place": "KRL",
+     "what": {
+      "es": "cañones de Jeti-Ögüz y la mezquita dungana",
+      "en": "Jeti-Ögüz canyons and the Dungan mosque",
+      "fr": "canyons de Djety-Oguz et la mosquée dounganne",
+      "de": "Schluchten von Dschety-Ögüz und die Dunganen-Moschee",
+      "it": "canyon di Jeti-Ögüz e la moschea dungana"
+     }
+    },
+    {
+     "place": "KCK",
+     "what": {
+      "es": "yurtas en el lago Song-Kul (verano)",
+      "en": "yurts at Lake Song-Kul (summer)",
+      "fr": "yourtes au lac Song-Koul (été)",
+      "de": "Jurten am Song-Kul (Sommer)",
+      "it": "yurte sul lago Song-Kul (estate)"
+     }
+    },
+    {
+     "place": "SKD",
+     "what": {
+      "es": "el Registán y Shah-i-Zinda",
+      "en": "the Registan and Shah-i-Zinda",
+      "fr": "le Régistan et Shah-i-Zinda",
+      "de": "der Registan und Schah-i-Sinda",
+      "it": "il Registan e Shah-i-Zinda"
+     }
+    },
+    {
+     "place": "BHK",
+     "what": {
+      "es": "casco antiguo y el minarete Kalyan",
+      "en": "old town and the Kalyan minaret",
+      "fr": "vieille ville et minaret Kalon",
+      "de": "Altstadt und Kalon-Minarett",
+      "it": "città vecchia e il minareto Kalyan"
+     }
+    },
+    {
+     "place": "KHV",
+     "what": {
+      "es": "la ciudad amurallada de Itchan Kala",
+      "en": "the walled city of Itchan Kala",
+      "fr": "la ville fortifiée d’Itchan Kala",
+      "de": "die ummauerte Stadt Itchan Kala",
+      "it": "la città murata di Itchan Kala"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Kyrgyzstan",
+     "url": "https://en.wikivoyage.org/wiki/Kyrgyzstan",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    },
+    {
+     "source_name": "Wikivoyage – Uzbekistan",
+     "url": "https://en.wikivoyage.org/wiki/Uzbekistan",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-21"
+    }
+   ]
   }
  }
 }
