@@ -734,6 +734,34 @@ export default async () => {
     }
   });
 
+  await ok('revisión del roadbook: avisa del giro sin viñeta y del texto que falta; «＋ Añadir» y «Ver» los resuelven', async () => {
+    const before = (await page.evaluate(async () => (await import('./js/model.js')).S.layers.length));
+    try {
+      await page.evaluate(async () => {
+        const {S, save} = await import('./js/model.js'), {prepare} = await import('./js/follow.js'), {rbFrom} = await import('./js/rbedit.js');
+        S.layers.forEach(l => { delete l.follow; });
+        const ly = {id: 'ly_chk', name: 'Pista L', pts: [], lines: [[[-4, 40], [-4 + 2 / 85.39, 40], [-4 + 2 / 85.39, 40 + 1 / 111.03]]], fine: true, follow: true};
+        const T = prepare(ly);
+        ly.rb = rbFrom(ly, T, [{km: 0, icon: '🏁', name: 'Salida'}, {km: 1, icon: '📍', name: ''}, {km: T.total, icon: '🏁', name: 'Fin'}]);
+        S.layers.push(ly); await save(); }); // i18n: no
+      await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.click('[data-act=rbEdit]');
+      await page.waitForSelector('.rb-check[open]');
+      assert.match(await page.textContent('.rb-check summary'), /2 por mirar/);
+      assert.match(await page.textContent('.rb-check'), /⬅ Gira a la izquierda · la pista gira y no hay viñeta/);
+      await page.click('.rb-check [data-act=rbFill]');
+      await page.waitForFunction(() => document.querySelectorAll('.rb-edit .rb-ed').length === 4);
+      assert.match(await page.textContent('.rb-check summary'), /1 por mirar/);
+      await page.click('.rb-check [data-act=rbGo]');
+      await page.waitForFunction(() => document.activeElement?.dataset?.ch === 'rbText');
+      await page.keyboard.type('Pozo'); await page.keyboard.press('Tab');
+      await page.waitForFunction(() => /todo en orden/.test(document.querySelector('.rb-check summary')?.textContent || ''));
+      assert.equal(await page.$('.rb-check[open]'), null, 'sin nada que mirar, plegada');
+      await page.click('[data-act=rbDone]');
+    } finally {
+      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); await save(); }, before);
+    }
+  });
+
   await ok('generar viñetas: perfil de serie del vehículo, propuestas con su confianza, aceptar las seguras, vale y descartar', async () => {
     const L = () => page.evaluate(async () => structuredClone((await import('./js/model.js')).S.layers));
     const before = (await L()).length;

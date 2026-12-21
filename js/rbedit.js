@@ -128,6 +128,8 @@ export function addAfter(rb, T, id) {
   const km = !a ? 0 : b ? (a.km + b.km) / 2 : a.km + 0.1;
   return withRows(rb, [...rb.rows, newRow(T, km)]);
 }
+/** Viñeta nueva en km con x (icono, texto…): la que propone el asistente de revisión. */
+export const addAt = (rb, T, km, x) => withRows(rb, [...rb.rows, newRow(T, km, x)]);
 /** El roadbook sin la viñeta id. */
 export const delRow = (rb, id) => withRows(rb, rb.rows.filter(r => r.id !== id));
 /** Copia de la viñeta id justo detrás (mismos km). */
