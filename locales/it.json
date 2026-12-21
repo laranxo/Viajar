@@ -1905,7 +1905,7 @@
   "pc.reg.europa": "Partenza (Spagna, Francia, Portogallo, Andorra)",
   "pc.reg.norte_africa": "Nord Africa",
   "pc.reg.ue": "Unione Europea",
-  "pc.reg.resto_europa": "Resto d’Europa (Regno Unito e Svizzera)",
+  "pc.reg.resto_europa": "Resto d’Europa (fuori dall’UE)",
   "pc.reg.balcanes": "Balcani (fuori dall’UE)",
   "pc.reg.este": "Europa orientale (fuori dall’UE)",
   "pc.reg.turquia": "Turchia",
