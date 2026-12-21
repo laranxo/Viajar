@@ -37,6 +37,8 @@ import {loadMapLibs} from '../maplibs.js';
 import {driving, stopDrive, startGps, fix} from '../drive.js';
 import {driveView, driveEmpty, driveTop, driveMap, paintGps, fresh, heading, followed} from '../driveui.js';
 import {rbRows, rbTable, RB_FUEL_KM} from '../roadbookui.js';
+import {rbEditing, rbEditor, rbButtons, rbStaleNote} from '../rbeditui.js';
+import {prepare} from '../follow.js';
 import {groupCard, gaLink, gaAtSite, gaPopup, mapAlerts} from '../groupui.js';
 import {tripContext, refreshAhead} from './enruta.js';
 import {BASES, SITES_LAYER, GROUP_LAYER, OFFLINE_BASE, OWN_BASE, RELIEF_LAYER, LAYERS, DEFAULT_LAYERS, baseName, layerName, COLORS} from '../mapdefs.js';
@@ -70,12 +72,13 @@ const modes = () => html`<nav class="mapmodes seg" aria-label="${t('map.modes')}
 let rbOpen = false;
 /** Mapa › 📋 Roadbook: la ruta (o la pista que sigues) como lista de casillas, para mirarla o imprimirla. */
 function rbView() {
-  const ly = followed(), rows = rbRows(compute(scn()).legs);
+  const ly = followed(), T = ly ? prepare(ly, fuelPoints()) : null, rows = rbRows(compute(scn()).legs, T);
+  const from = ly?.rb ? t('rb.from.mine', {name: ly.name, n: ly.rb.rows.length}) : ly ? t('rb.from.track', {name: ly.name}) : t('rb.from.route', {km: RB_FUEL_KM});
   return html`<h1>${t('map.title')}</h1>${modes()}
   <h2>📋 ${t('rb.title')} ${hq('mapa.roadbook')}</h2>
-  <p class="small muted">${ly ? t('rb.from.track', {name: ly.name}) : t('rb.from.route', {km: RB_FUEL_KM})}</p>
-  ${rows.length ? html`<div class="card">${rbTable(rows)}</div>
-    ${actionBar('', html`<button data-act="rbPrint">🖨 ${t('rb.print')}</button>`)}` : html`<p class="muted">${t('map.tab.noRoute')}</p>`}`;
+  <p class="small muted">${from}</p>${rbStaleNote(ly)}
+  ${rbEditing(ly) ? rbEditor(ly, T) : rows.length ? html`<div class="card">${rbTable(rows)}</div>` : html`<p class="muted">${t('map.tab.noRoute')}</p>`}
+  ${actionBar('', html`${rows.length && !rbEditing(ly) ? html`<button data-act="rbPrint">🖨 ${t('rb.print')}</button>` : ''}${rbButtons(ly)}`)}`;
 }
 
 /** Lo que va en cada pestaña de la hoja: la ruta (buscar y paradas), los sitios útiles y los mapas y pistas. */
@@ -129,7 +132,7 @@ function sitesCard() {
     ${sitesStatus()}
     ${favList()}
     ${n ? R.legs.map((r, k) => byLeg[k].length ? html`<details><summary>${r.A.name} → ${r.B.name} <span class="small muted">· ${byLeg[k].length}</span></summary>
-      <ul class="stops dl">${byLeg[k].map(x => siteRow(x, x.along))}</ul></details>` : '') : ''}
+      <ul class="stops dl sitelegs">${byLeg[k].map(x => siteRow(x, x.along))}</ul></details>` : '') : ''}
     <div class="small muted note">${tmd('map.sites.note', {layer: layerName(SITES_LAYER)})}</div>
   </div>`;
 }

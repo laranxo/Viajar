@@ -192,15 +192,15 @@ export default async () => {
     assert.match(await page.textContent('main'), /Sitios útiles en la ruta/);
     await page.waitForSelector('[data-act=sitesGet]:has-text("Seguir descargando")', {timeout: 60000});
     assert.match(await page.textContent('main'), /Descarga a medias: 1 de \d+ partes \(OpenStreetMap: /);
-    const partial = await page.locator('main details ul.stops li').count();
+    const partial = await page.locator('main ul.sitelegs li').count();
     assert.ok(partial > 0, 'lo de la primera parte ya se ve');
     failAfter = Infinity;
     await page.click('[data-act=sitesGet]');
     await page.waitForSelector('[data-act=sitesGet]:has-text("Actualizar sitios")', {timeout: 10000});
     assert.match(await page.textContent('main'), /sitios de OpenStreetMap \(ODbL\) a menos de 20 km/);
-    const camps = await page.locator('main details ul.stops li').count();
+    const camps = await page.locator('main ul.sitelegs li').count();
     // tras cada filtro, espera a que la lista se repinte (en Actions 300 ms no siempre bastan)
-    const stopsCount = n => page.waitForFunction(n => document.querySelectorAll('main details ul.stops li').length === n, n, {timeout: 5000}).catch(() => {});
+    const stopsCount = n => page.waitForFunction(n => document.querySelectorAll('main ul.sitelegs li').length === n, n, {timeout: 5000}).catch(() => {});
     assert.ok(camps > partial, 'sigue desde donde se quedó');
     assert.doesNotMatch(await page.textContent('main'), /Descarga a medias/);
     assert.ok(camps > 0, 'lista por tramo');
@@ -209,10 +209,10 @@ export default async () => {
     assert.doesNotMatch(await page.textContent('main details'), /Cajero/);
     await page.click('[data-act=siteCat][data-k=dinero]'); await page.waitForTimeout(300);
     assert.equal(await page.getAttribute('[data-act=siteCat][data-k=dinero]', 'aria-pressed'), 'true');
-    assert.ok(await page.locator('main details ul.stops li').count() > camps);
+    assert.ok(await page.locator('main ul.sitelegs li').count() > camps);
     await page.click('[data-act=siteCat][data-k=dinero]'); await stopsCount(camps); // sin cajeros otra vez antes del siguiente filtro
     // un camping con agua sale también al buscar solo agua
-    const rows = () => page.evaluate(() => [...document.querySelectorAll('main details ul.stops li')].map(li => li.closest('details').querySelector('summary').textContent.trim().slice(0, 40) + ' | ' + li.textContent.trim().slice(0, 60)));
+    const rows = () => page.evaluate(() => [...document.querySelectorAll('main ul.sitelegs li')].map(li => li.closest('details').querySelector('summary').textContent.trim().slice(0, 40) + ' | ' + li.textContent.trim().slice(0, 60)));
     const before = await rows();
     await page.click('[data-act=siteCat][data-k=pernocta]'); await stopsCount(camps);
     const after = await rows();
@@ -221,37 +221,37 @@ export default async () => {
     // campings públicos: 🏛 con su gestor, reserva y web; «Solo públicos o gratis» deja solo esos para dormir
     const main0 = await page.textContent('main');
     assert.match(main0, /🏛 público \(Parque Nacional de Prueba\) · .*reserva obligatoria/);
-    assert.ok(await page.locator('main details ul.stops li a[href="https://example.org/reservas"]', {hasText: 'Reservar o ver normas'}).count() > 0);
+    assert.ok(await page.locator('main ul.sitelegs li a[href="https://example.org/reservas"]', {hasText: 'Reservar o ver normas'}).count() > 0);
     await page.selectOption('#sitePub', '1');
-    await page.waitForFunction(n => document.querySelectorAll('main details ul.stops li').length < n, camps, {timeout: 5000}).catch(() => {});
-    const pubs = await page.locator('main details ul.stops li').count();
+    await page.waitForFunction(n => document.querySelectorAll('main ul.sitelegs li').length < n, camps, {timeout: 5000}).catch(() => {});
+    const pubs = await page.locator('main ul.sitelegs li').count();
     assert.ok(pubs > 0 && pubs < camps, 'solo los públicos');
-    assert.equal(await page.locator('main details ul.stops li', {hasText: '🏛 público'}).count(), pubs);
+    assert.equal(await page.locator('main ul.sitelegs li', {hasText: '🏛 público'}).count(), pubs);
     // en EE. UU., un camping público sin web enlaza a la búsqueda de Recreation.gov; fuera, nada
     const links = await page.evaluate(async () => { const u = await import('./js/sitesui.js'), s = {id: 'OSM_node_9', cat: 'pernocta', pub: 1, name: 'Goblin Valley'};
       return [u.siteLinks({...s, lat: 38.5, lon: -110.5}), u.siteLinks({...s, lat: 40.4, lon: -3.7})]; });
     assert.match(links[0][0].url, /^https:\/\/www\.recreation\.gov\/search\?q=Goblin%20Valley$/); assert.deepEqual(links[1], []);
     await page.selectOption('#sitePub', '');
     await stopsCount(camps);
-    assert.equal(await page.locator('main details ul.stops li').count(), camps, 'otra vez todos los sitios');
+    assert.equal(await page.locator('main ul.sitelegs li').count(), camps, 'otra vez todos los sitios');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
     // «Tu vehículo › Solo donde cabe»: el camping de 3 m de altura máxima desaparece para el camión de 3,5 m, y vuelve al quitarlo
     await page.selectOption('#siteFit', '1');
-    await page.waitForFunction(n => document.querySelectorAll('main details ul.stops li').length < n, camps, {timeout: 5000}).catch(() => {});
-    assert.ok(await page.locator('main details ul.stops li').count() < camps, 'quita los que no caben');
-    assert.doesNotMatch(await page.textContent('main details ul.stops'), /No cabe/);
+    await page.waitForFunction(n => document.querySelectorAll('main ul.sitelegs li').length < n, camps, {timeout: 5000}).catch(() => {});
+    assert.ok(await page.locator('main ul.sitelegs li').count() < camps, 'quita los que no caben');
+    assert.doesNotMatch(await page.textContent('main ul.sitelegs'), /No cabe/);
     await page.selectOption('#siteFit', '');
-    await page.waitForFunction(n => document.querySelectorAll('main details ul.stops li').length === n, camps, {timeout: 5000}).catch(() => {});
-    assert.equal(await page.locator('main details ul.stops li').count(), camps);
+    await page.waitForFunction(n => document.querySelectorAll('main ul.sitelegs li').length === n, camps, {timeout: 5000}).catch(() => {});
+    assert.equal(await page.locator('main ul.sitelegs li').count(), camps);
     // marcar un sitio como cerrado: deja de salir y se puede deshacer
-    await page.locator('main details ul.stops li [data-act=siteClosed]').first().dispatchEvent('click'); await stopsCount(camps - 1);
-    assert.equal(await page.locator('main details ul.stops li').count(), camps - 1, 'cerrado: uno menos');
+    await page.locator('main ul.sitelegs li [data-act=siteClosed]').first().dispatchEvent('click'); await stopsCount(camps - 1);
+    assert.equal(await page.locator('main ul.sitelegs li').count(), camps - 1, 'cerrado: uno menos');
     await page.click('[data-act=siteUnmark]'); await stopsCount(camps);
-    assert.equal(await page.locator('main details ul.stops li').count(), camps, 'deshacer cerrado');
+    assert.equal(await page.locator('main ul.sitelegs li').count(), camps, 'deshacer cerrado');
     // ⚑ avisar a OpenStreetMap (D-13): la nota lleva el punto del sitio y el motivo, y queda con su enlace
     let posted = null;
     await page.route('https://api.openstreetmap.org/**', r => { posted = r.request().postData(); r.fulfill({status: 200, contentType: 'application/json', body: '{"properties":{"id":4242}}'}); });
-    await page.locator('main details ul.stops li [data-act=siteNote]').first().dispatchEvent('click'); await page.waitForTimeout(200);
+    await page.locator('main ul.sitelegs li [data-act=siteNote]').first().dispatchEvent('click'); await page.waitForTimeout(200);
     await page.click('#helpPanel [data-nk=nowater]'); await page.fill('#osmn_text', 'grifo seco');
     await page.click('#helpPanel [data-nsend]'); await page.waitForTimeout(500);
     assert.match(posted, /^lat=[-\d.]+&lon=[-\d.]+&text=No\+water\+available/);

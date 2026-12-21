@@ -71,6 +71,8 @@ aquí** en su grupo.
 | `js/markui.js` | Navegar: 📍 marcar un punto con un toque (luego icono, foto y nota de voz) y ⏺ grabar el recorrido como una pista más de Mapas y pistas. |
 | `js/roadbook.js` | Roadbook: la ruta o la pista que sigues como casillas (km totales y parciales, icono, nombre) y cuál viene. Sin DOM. |
 | `js/roadbookui.js` | Roadbook en pantalla: las siguientes casillas en Navegar y la lista entera en Mapa › 📋 Roadbook (para imprimir). |
+| `js/rbedit.js` | Roadbook editable: tus viñetas (km, posición, icono, texto, peligro y nota) guardadas aparte de la pista, recolocar si la pista cambia, deshacer, archivo propio y GPX. Sin DOM. |
+| `js/rbeditui.js` | Editor del roadbook en Mapa › 📋 Roadbook: hacer editable, cambiar, añadir, duplicar y borrar viñetas, deshacer y abrir o guardar el archivo. |
 | `js/exif.js` | Fotos del diario: hora y GPS de la foto (JPEG) y, sin GPS, su lugar por la hora en lo grabado. Sin DOM. |
 | `js/follow.js` | Seguir una pista GPX en Mapa › Navegar: dónde caes en ella, km que quedan, fuera de pista, al revés y puntos cercanos (sin conexión). Simplifica las pistas al importarlas. |
 

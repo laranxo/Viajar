@@ -659,6 +659,14 @@ table.roadbook tr.done{opacity:.45}table.roadbook tr.next{background:var(--soft)
 .drive-rb .rb-more b{display:block;font-size:1.25rem}
 .drive-rb .rb-all>summary{cursor:pointer;padding:8px 4px;font-weight:600}
 .navi .drive-rb .rb-next>b{font-size:clamp(22px,7vw,30px)}
+/* Editor de roadbooks, fase 1: tus viñetas (peligro, nota y el editor de cada una) */
+.rb-danger{color:var(--bad);letter-spacing:-1px}.rb-note{display:block}
+.rb-edit{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rb-ed{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.rb-ed-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.rb-ed-h input.num{width:6.5em}
+.rb-ed-f{display:grid;grid-template-columns:auto 1fr auto;gap:6px}.rb-ed-f select:first-child{font-size:1.25rem}
+.rb-ed .btns{display:flex;flex-wrap:wrap;gap:6px}
+@media print{.rb-ed-bar,.rb-edit,.rb-stale{display:none}}
 /* Tablero (Manu 2026-12-20, aprovechar el espacio): fichas en 3 columnas con el mapa y 2 sin él, etiqueta corta de una línea;
    con el mapa, la siguiente parada y Marcar/Grabar van encima del mapa (el mapa sigue con el 64 % de la pantalla) */
 .drive{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));grid-auto-rows:max-content;align-content:start;gap:8px}

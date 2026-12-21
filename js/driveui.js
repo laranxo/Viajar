@@ -235,7 +235,8 @@ export function paintGps(f) {
 /** Roadbook: por la pista que sigues (dónde vas en ella) o por la ruta (km hechos, routeKm, y el tramo, leg). */
 /** Las casillas de la pista que sigues, hechas una vez por pista preparada (no con cada lectura del GPS). */
 let rbCache = null;
-const trackRb = T => rbCache?.T === T ? rbCache.rows : (rbCache = {T, rows: rbRows(null, T)}).rows;
+/** …y otra vez si cambian las viñetas de su roadbook (js/rbedit.js: cada cambio es un roadbook nuevo). */
+const trackRb = T => { const rb = followed()?.rb; return rbCache?.T === T && rbCache.rb === rb ? rbCache.rows : (rbCache = {T, rb, rows: rbRows(null, T)}).rows; };
 function rbBody(legs, routeKm, leg, F = following()) {
   // sin lectura reciente (túnel, esperando al GPS), donde ibas; nunca vuelve al principio
   return F ? rbItem(trackRb(F.T), F.st ? F.st.along : prev ?? 0) : legs ? rbItem(rbRows(legs), routeKm, leg) : '';
