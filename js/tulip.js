@@ -3,14 +3,12 @@
 // El giro sale de la pista; los otros caminos, de los cruces de OpenStreetMap descargados (js/rbosm.js). Sin DOM.
 import {bearing} from './util.js';
 import {pointAt} from './rbedit.js';
-import {turn} from './rbgen.js';
+import {turn, JUNCTIONS} from './rbgen.js';
 
 /** Metros (en km) antes y después de la viñeta con los que se mide por dónde llegas y por dónde sigues. */
 const SPAN = 0.03;
 /** Un cruce de OpenStreetMap vale para la viñeta si está a menos de esto (km). */
 const NEAR = 0.04;
-/** Lo que se dibuja como cruce (lo demás de OSM, vados o puentes, no tiene ramales). */
-const JUNCTION = new Set(['straight', 'fork', 'xturn', 'roundabout']);
 
 /**
  * Dibujo de la viñeta en km de la pista T (follow.prepare): {t: giro en grados (0 recto, + derecha), arms: los otros
@@ -23,7 +21,7 @@ export function tulipOf(T, km, osm = null, foot = false) {
   const a = pointAt(T, km - 2 * SPAN), b = pointAt(T, km - SPAN / 2), c = pointAt(T, km + SPAN / 2), d = pointAt(T, km + 2 * SPAN);
   if (!a || !b || !c || !d) return null;
   let x = null;
-  for (const it of osm?.items || []) if (JUNCTION.has(it.kind) && (foot || !it.foot) && Math.abs(it.km - km) < NEAR && (!x || Math.abs(it.km - km) < Math.abs(x.km - km))) x = it;
+  for (const it of osm?.items || []) if (JUNCTIONS.has(it.kind) && (foot || !it.foot) && Math.abs(it.km - km) < NEAR && (!x || Math.abs(it.km - km) < Math.abs(x.km - km))) x = it;
   return {t: Math.round(turn(bearing(a, b), bearing(c, d))), arms: (x?.arms || []).filter(Number.isFinite), round: x?.kind === 'roundabout'};
 }
 

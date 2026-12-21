@@ -12,6 +12,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - ↩ Al salirte de la pista que sigues, Navegar pregunta «¿Y ahora?»: volver a la pista por lo más corto, seguir hasta su siguiente punto sin volver al que te saltaste o no avisar hasta que vuelvas. (PR 238)
 - 🎯 Ir aquí: toca un punto del mapa, un sitio o una parada y Navegar te dice hacia dónde girar y a cuántos km está en línea recta, también sin conexión y fuera de camino. Con conexión, «🛣 Por carretera» calcula el camino para tu vehículo y lo pinta a rayas. (PR 238)
 
+## 2.307.0 · 2026-12-21
+- 🔎 Revisión del roadbook antes de salir: al editar, la app señala giros fuertes de la pista sin viñeta, flechas que dicen el lado contrario, viñetas casi encima de otra, tramos largos sin ninguna, propuestas sin revisar y viñetas sin texto. «Ver» va a la viñeta y «＋ Añadir» pone la que falta. (PR 236)
+
 ## 2.306.0 · 2026-12-21
 - ▸ Al volver a una pantalla, sus bloques salen otra vez como vienen de serie (los secundarios, plegados), aunque los abrieras la última vez. Lo que abres o pliegas, también los grupos por país, vale mientras sigues en ella. (PR 237)
 

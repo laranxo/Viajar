@@ -170,3 +170,11 @@ test('los mismos datos dan las mismas viñetas en dos móviles (al sincronizar n
   const rb = rbFrom(ly, T, trackRows(T)), mixed = {...rb, rows: [rb.rows[2], rb.rows[0], rb.rows[1]]};
   near(addAfter(mixed, T, rb.rows[0].id).rows[1].km, rb.rows[1].km / 2, 1e-3);
 });
+
+test('lleno (RB_MAX.rows): añadir, duplicar o añadir en un km no hace nada (no se pierde la llegada)', async () => {
+  const {addAt, addAfter, dupRow, rbFull} = await import('../js/rbedit.js');
+  const ly = {id: 'ly_f', name: 'F', lines: LINES, pts: [], fine: true}, T = prepare(ly);
+  const rb = {v: 1, sig: 'x', rows: Array.from({length: RB_MAX.rows}, (_, i) => ({id: 'r' + i, km: i * T.total / RB_MAX.rows, icon: '📍', text: '', danger: 0, note: ''}))};
+  assert.ok(rbFull(rb));
+  assert.equal(addAt(rb, T, 1, {icon: '⬅'}), rb); assert.equal(addAfter(rb, T, 'r0'), rb); assert.equal(dupRow(rb, 'r0'), rb);
+});

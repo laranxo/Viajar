@@ -30,9 +30,8 @@ export const turn = (a, b) => ((b - a + 540) % 360) - 180;
 
 /** Icono y clase de un giro por su ángulo: ligero, giro o media vuelta, a un lado u otro. */
 export function turnKind(a) {
-  const R = a > 0, x = Math.abs(a);
-  return x < 60 ? {kind: 'slight', side: R ? 'R' : 'L', icon: R ? '↗' : '↖'} : x < 135 ? {kind: 'turn', side: R ? 'R' : 'L', icon: R ? '➡' : '⬅'}
-    : {kind: 'sharp', side: R ? 'R' : 'L', icon: R ? '↪' : '↩'};
+  const R = a > 0, x = Math.abs(a), side = R ? 'R' : 'L';
+  return x < 60 ? {kind: 'slight', side, icon: R ? '↗' : '↖'} : x < 135 ? {kind: 'turn', side, icon: R ? '➡' : '⬅'} : {kind: 'sharp', side, icon: R ? '↪' : '↩'};
 }
 
 /**
@@ -81,10 +80,14 @@ export function findTurns(T, {angle, minGap}) {
 export const OSM_CONF = 0.95;
 /** Un giro de la forma de la pista sin cruce de OpenStreetMap a menos de esto (km) es una curva: dudoso. */
 const NO_JUNCTION = 0.06, CURVE_CONF = 0.35;
-/** Clases de cruce de rbosm.osmFeatures. */
-const JUNCTIONS = ['straight', 'fork', 'xturn', 'roundabout'];
+/** Clases de cruce de rbosm.osmFeatures (las usan también su dibujo, js/tulip.js, y rbosm para no repetir cruces). */
+export const JUNCTIONS = new Set(['straight', 'fork', 'xturn', 'roundabout']);
 /** ¿Hay caminos del mapa junto a la pista en el km? (cover: tramos [desde, hasta] de rbosm.osmFeatures). */
 const covered = (cover, km) => (cover || []).some(([a, b]) => km >= a - 0.05 && km <= b + 0.05);
+/** ¿Hay un cruce del mapa (osm: {items} de rbosm.osmFeatures) a menos de NO_JUNCTION del km? */
+const junctionAt = (osm, km) => (osm?.items || []).some(x => JUNCTIONS.has(x.kind) && Math.abs(x.km - km) < NO_JUNCTION);
+/** Un giro de la pista en km es una curva si el mapa tiene caminos allí y ningún cruce cerca. */
+export const isCurve = (osm, km) => covered(osm?.cover, km) && !junctionAt(osm, km);
 /**
  * Viñetas propuestas para la pista T con el perfil P (o sus valores cambiados): salida y llegada, puntos con nombre
  * de la pista, gasolineras (si el perfil las lleva), giros y, donde pasan más de maxGap km sin nada, «Sigue».
@@ -102,10 +105,9 @@ export function suggest(T, P0, osm = null) {
     {km: T.total, kind: 'end', conf: 1, icon: '🏁'}];
   const items = (osm?.items || []).filter(x => (P.straight || x.kind !== 'straight') && (P.foot || !x.foot));
   const map = items.map(({foot: _f, ...x}) => ({...x, conf: OSM_CONF, src: 'osm'})).filter(x => !rows.some(r => Math.abs(r.km - x.km) < Math.min(P.minGap, 0.05)));
-  const junction = km => (osm?.items || []).some(x => JUNCTIONS.includes(x.kind) && Math.abs(x.km - km) < NO_JUNCTION);
   // un giro junto a un punto de la pista o a lo del mapa ya tiene viñeta; donde hay mapa y no cruce, es una curva
-  const turns = findTurns(T, P).filter(x => ![...rows, ...map].some(r => Math.abs(r.km - x.km) < P.minGap) && !junction(x.km))
-    .map(x => covered(osm?.cover, x.km) ? {...x, conf: Math.min(x.conf, CURVE_CONF)} : x);
+  const turns = findTurns(T, P).filter(x => ![...rows, ...map].some(r => Math.abs(r.km - x.km) < P.minGap) && !junctionAt(osm, x.km))
+    .map(x => isCurve(osm, x.km) ? {...x, conf: Math.min(x.conf, CURVE_CONF)} : x);
   rows.push(...map);
   const all = [...rows, ...turns].sort((a, b) => a.km - b.km);
   if (!(P.maxGap > 0)) return all;
