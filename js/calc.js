@@ -174,7 +174,10 @@ function calc(sc, hk) {
     if (g.liters > usable) warn.push(['bad', t('w.gapShort', v)]);
     else if (g.liters > 0.8 * usable) warn.push(['warn', t('w.gapTight', v)]);
   }
-  const sim = simulateFuel(legs, stops, cap, reserve, fuel0, 'opt');
+  // el plan voraz no siempre acierta (ida y vuelta con la última gasolinera más cara): si llenar sale mejor, se propone llenar
+  const fill = simulateFuel(legs, stops, cap, reserve, fuel0, 'llenar'), greedy = simulateFuel(legs, stops, cap, reserve, fuel0, 'opt');
+  const net = s => s.cost - s.fuelEnd * fuelLastPrice(stops);
+  const sim = net(fill) < net(greedy) - 1e-9 ? fill : greedy;
   legs.forEach((r, i) => { r.fuelEnd = sim.track[i]; });
   // salir con poco desde un lugar sin gasolinera: el primer tramo bajo la reserva sin haber repostado antes y sin
   // salir lleno (un tramo más largo que el depósito ya lo avisa w.gapShort, y ahí salir con más no sirve)
@@ -185,7 +188,7 @@ function calc(sc, hk) {
   }
   topic('combustible');
   sim.refuels.forEach(x => { add(x.country, 'combustible', x.eur); if (x.flag === 'supuesto') flags.add('fuel'); });
-  const fuelCompare = compareFuel(sim, simulateFuel(legs, stops, cap, reserve, fuel0, 'llenar'), stops);
+  const fuelCompare = compareFuel(sim, fill, stops);
 
   /* Países, días y calendario */
   const seq = [];
@@ -302,9 +305,12 @@ function borderWarnings(a, b, warn) {
   if (bs.status === 'desconocida') warn.push(['warn', t('w.borderUnknown', {a: cname(a), b: cname(b)})]);
 }
 
+/** Precio al que se valora el combustible que sobra al final: el de la última gasolinera de la ruta. */
+const fuelLastPrice = stops => (stops.filter(Boolean).at(-1) || {eur: S.settings.defFuelEur}).eur;
+
 /** Ahorro de la estrategia optimizada; el combustible sobrante se valora al último precio para comparar en igualdad. */
 function compareFuel(opt, base, stops) {
-  const lastPrice = (stops.filter(Boolean).at(-1) || {eur: S.settings.defFuelEur}).eur;
+  const lastPrice = fuelLastPrice(stops);
   const net = s => s.cost - s.fuelEnd * lastPrice;
   return {opt: opt.cost, base: base.cost, endOpt: opt.fuelEnd, endBase: base.fuelEnd, lastPrice,
     saving: net(base) - net(opt), savingPct: net(base) ? (net(base) - net(opt)) / net(base) * 100 : 0,

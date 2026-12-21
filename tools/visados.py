@@ -26,7 +26,7 @@ ID_UE = "DNI o pasaporte"
 # Fuente de los días donde Wikipedia no los da: la misma que el pasaporte español
 DIAS_TRAMITE = {"DZ": "so_dz", "LY": "bdv_ly"}
 # Costes que en el pasaporte español ya son estimados
-DUDOSOS = {"so_dz", "so_ly", "uno_dni"}
+DUDOSOS = {"so_dz", "so_ly", "uno_dni", "evisa_az"}
 
 
 def reglas(c, n):
@@ -84,6 +84,13 @@ def reglas(c, n):
         return ("No para turismo; te dan de 1 a 180 días a criterio del agente", 983, "MXN", "uno_dni", 180, "Derecho de no inmigrante, el mismo para todos los pasaportes.")
     if c == "GB":
         return ("No, pero hace falta ETA (permiso de viaje por internet) y pasaporte", 20, "GBP", "ho_eta", 180, "")
+    if c == "GE":
+        return ("No, hasta un año" + doc, 0, "GEL", None, 365, "Desde el 01-01-2026 hace falta un seguro médico de viaje (30.000 GEL como mínimo).")
+    if c == "AM":
+        return ("No, hasta 180 días al año (pasaporte)", 0, "AMD", None, 180, "")
+    if c == "AZ":
+        return ("Sí: visado electrónico (evisa.gov.az) antes de viajar", 26, "USD", "evisa_az", 30,
+                "Precio del visado estándar de 30 días. Las fronteras terrestres están cerradas: solo se entra en avión o en ferri.")
     if c == "JP":
         return ("No, para turismo de hasta 90 días (pasaporte)", 0, "JPY", None, 90, "")
     if c == "KR":
@@ -110,6 +117,8 @@ def add(g):
                 d(c, "visados", "dias_max", "Estancia máxima", days, "días", "", tramite or wiki, "estimado" if tramite else "confirmado", "baja" if tramite else "media", "", nat=n, on=ON)
             if c == "TR" or (days and c in ("MD", "CY")):  # 90 días en 180
                 d(c, "visados", "ventana", "Periodo en el que se suman las estancias", 180, "días", "", wiki, "confirmado", "media", "", nat=n, on=ON)
+            elif c == "AM":  # 180 días al año
+                d(c, "visados", "ventana", "Periodo en el que se suman las estancias", 365, "días", "", wiki, "confirmado", "media", "", nat=n, on=ON)
     for c in ES_EXTRA:  # mismas reglas que los demás pasaportes de la UE
         txt, eur, cur, *_ = reglas(c, "ES")
         base = "wiki_visa_es" if c == "ES" else "ue_libre"

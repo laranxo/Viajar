@@ -672,6 +672,48 @@
   "towns": 23
  },
  {
+  "zone": "GE",
+  "name": "Georgia",
+  "bbox": [
+   39.98,
+   41.07,
+   46.67,
+   43.57
+  ],
+  "file": "data/offline/GE.json",
+  "bytes": 14582,
+  "roads": 96,
+  "towns": 7
+ },
+ {
+  "zone": "AM",
+  "name": "Armenia",
+  "bbox": [
+   43.44,
+   38.87,
+   46.58,
+   41.29
+  ],
+  "file": "data/offline/AM.json",
+  "bytes": 6439,
+  "roads": 53,
+  "towns": 8
+ },
+ {
+  "zone": "AZ",
+  "name": "Azerbaiyán",
+  "bbox": [
+   44.77,
+   38.4,
+   50.37,
+   41.89
+  ],
+  "file": "data/offline/AZ.json",
+  "bytes": 16816,
+  "roads": 160,
+  "towns": 17
+ },
+ {
   "zone": "CA",
   "name": "Canadá",
   "bbox": [
