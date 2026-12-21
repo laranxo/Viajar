@@ -26,16 +26,18 @@ export const savedPaths = legs => { const L = sameRoute(legs); return L?.prof ==
 /** Restricciones de la ruta para el vehículo activo (con convoy, las medidas del más grande). */
 export const limitsOf = legs => routeLimits(legs, savedLimits(legs)?.legs, envelope(S.vehicle), legKey);
 
-const ICON = {height: '↕️', width: '↔️', length: '📏', weight: '⚖️', axle: '⚖️', hgv: '🚚', motor: '⛔', '4wd': '🛻'};
+const ICON = {height: '↕️', width: '↔️', length: '📏', weight: '⚖️', axle: '⚖️', hgv: '🚚', motor: '⛔', '4wd': '🛻', ford: '🌊'};
+/** Clave del texto de un vado: más hondo que tu vadeo, justo, con profundidad pero sin tu vadeo, o sin profundidad. */
+const fordKey = x => x.lvl > 1 ? '' : x.tight ? '.tight' : x.limit != null ? '.depth' : '.soft';
 /** Una restricción en una línea: qué limita, el límite y lo tuyo. */
 export function issueText(x) {
   const m = ['weight', 'axle'].includes(x.kind) ? {limit: fmtDec(x.limit / 1000), mine: fmtDec(x.mine / 1000)} : {limit: fmtDec(x.limit), mine: fmtDec(x.mine)};
-  const soft = x.lvl < 2 && ['hgv', '4wd'].includes(x.kind) ? '.soft' : x.tight ? '.tight' : x.load ? '.load' : '';
+  const soft = x.kind === 'ford' ? fordKey(x) : x.lvl < 2 && ['hgv', '4wd'].includes(x.kind) ? '.soft' : x.tight ? '.tight' : x.load ? '.load' : '';
   return `${ICON[x.kind]} ${t(`lim.${x.kind}${soft}`, m)}`;
 }
 /** Todas las restricciones de una vía en una línea. */
 export const issuesText = x => x.issues.map(issueText).join(' · ');
-const osm = id => `https://www.openstreetmap.org/way/${id}`;
+const osm = x => `https://www.openstreetmap.org/${x.node ? 'node' : 'way'}/${x.id}`;
 const btnText = (L, k = 'lim') => limitsProgress.now ? t('lim.checking', {i: limitsProgress.now.i, n: limitsProgress.now.total}) : L ? t(`${k}.again`) : t(`${k}.check`);
 limitsProgress.listeners.add(() => {
   const b = document.querySelector('[data-act=limitsGet]'), engine = hasEngine(S.vehicle);
@@ -75,7 +77,7 @@ export function limitsView(R) {
   <p class="small muted">${t('lim.yours', {h: fmtDec(+V.height || 0), w: fmtDec(+V.width || 0), l: fmtDec(+V.length || 0), tn: fmtDec(((+V.mma || +V.weight) || 0) / 1000)})}</p>
   ${checkHead(L, done, legs.length)}
   ${L && done === legs.length && !list.length ? html`<div class="warn info small">🟢 ${t('lim.none')}</div>` : ''}
-  ${list.length ? html`<ul class="dense small">${list.map(x => html`<li class="${x.issues.some(i => i.lvl > 1) ? 'bad' : ''}">${x.issues.map(issueText).join(' · ')} — ${x.name ? html`<b>${x.name}</b>, ` : ''}${t('lim.where', {from: R.legs[x.i].A.name, to: R.legs[x.i].B.name, km: fmt(x.km)})} · ${link(osm(x.id), 'OSM')}</li>`)}</ul>
+  ${list.length ? html`<ul class="dense small">${list.map(x => html`<li class="${x.issues.some(i => i.lvl > 1) ? 'bad' : ''}">${x.issues.map(issueText).join(' · ')} — ${x.name ? html`<b>${x.name}</b>, ` : ''}${t('lim.where', {from: R.legs[x.i].A.name, to: R.legs[x.i].B.name, km: fmt(x.km)})} · ${link(osm(x), 'OSM')}</li>`)}</ul>
   <p class="small muted">${t('lim.note')}</p>` : ''}`;
 }
 

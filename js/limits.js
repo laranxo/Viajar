@@ -10,9 +10,10 @@ import {hasEngine, isAwd, isTruck, HGV_KG} from './vehicles.js';
 
 /** Etiquetas de OpenStreetMap que se miran. */
 export const LIMIT_KEYS = ['maxheight', 'maxheight:physical', 'maxwidth', 'maxwidth:physical', 'maxlength', // i18n: no (etiquetas de OSM)
-  'maxweight', 'maxweightrating', 'maxweight:hgv', 'maxaxleload', 'hgv', 'motor_vehicle', 'vehicle', 'access', '4wd_only']; // i18n: no
+  'maxweight', 'maxweightrating', 'maxweight:hgv', 'maxaxleload', 'hgv', 'motor_vehicle', 'vehicle', 'access', '4wd_only',
+  'ford', 'depth']; // i18n: no
 /** Formato de lo guardado: si sube, se descarga otra vez. */
-export const LIMITS_FORMAT = 2; // 2: con peso para camiones, por eje y access (B-10)
+export const LIMITS_FORMAT = 2; // 2: con peso para camiones, por eje y access (B-10); los vados no lo suben: lo guardado sigue valiendo
 /** Nodos por consulta: una consulta por tramo, partida si el tramo es muy largo. */
 export const NODES_PER_QUERY = 6000;
 export const LIMITS_SOURCE = {source: 'OpenStreetMap (ODbL) · OSRM', url: 'https://www.openstreetmap.org/copyright'}; // i18n: no
@@ -35,7 +36,8 @@ export function routeVias(route, a, b) {
 }
 
 /** Consulta de Overpass: las vías con alguna de esas etiquetas que pasan por los nodos (con sus nodos y coordenadas). */
-export const limitsQuery = ids => `[out:json][timeout:120];node(id:${ids.join(',')});way(bn)[~"^(${LIMIT_KEYS.join('|')})$"~"."];out body geom;`; // i18n: no (consulta)
+// y los nodos de la ruta que son un vado (en OSM, casi todos los vados están en el nodo donde el camino cruza el agua)
+export const limitsQuery = ids => `[out:json][timeout:120];node(id:${ids.join(',')})->.r;way(bn.r)[~"^(${LIMIT_KEYS.join('|')})$"~"."];out body geom;node.r[ford];out body;`; // i18n: no (consulta)
 
 /** Peso de una etiqueta (maxweight) en kg: «7.5», «7,5 t», «12000 kg», «10 st» (toneladas cortas), «20000 lbs». */
 export function osmKg(v) {
@@ -47,11 +49,16 @@ export function osmKg(v) {
 
 /**
  * Respuesta de Overpass + nodos del tramo en orden → vías de la ruta con restricción, en el orden de la ruta:
- * [{id, tags (solo las de LIMIT_KEYS y el nombre), at (fracción del tramo, 0-1), lat, lon}].
+ * [{id, tags (solo las de LIMIT_KEYS y el nombre), at (fracción del tramo, 0-1), lat, lon}], y los vados en un nodo
+ * de la ruta con node: true.
  */
 export function parseLimits(json, routeIds) {
   const pos = new Map(routeIds.map((id, i) => [id, i])), n = Math.max(1, routeIds.length - 1);
   return (json?.elements || []).flatMap(w => {
+    if (w.type === 'node' && isFord(w.tags) && pos.has(w.id)) { // un vado en un nodo de la ruta
+      const tags = Object.fromEntries(['ford', 'depth', 'name'].filter(k => w.tags[k] != null).map(k => [k, w.tags[k]]));
+      return [{id: w.id, node: true, tags, at: +(pos.get(w.id) / n).toFixed(4), lat: +(+w.lat).toFixed(5), lon: +(+w.lon).toFixed(5)}];
+    }
     if (w.type !== 'way' || !w.nodes) return [];
     // dos nodos seguidos de la vía también seguidos en la ruta (en un sentido u otro): la ruta va por ella
     // (se queda el primero en el sentido de la ruta: por donde entra en la vía)
@@ -72,13 +79,33 @@ const NO_MOTOR = ['no', 'private', 'agricultural', 'forestry', 'agricultural;for
 // acceso para vehículos de motor: manda la etiqueta más concreta (motor_vehicle, luego vehicle, luego access), como en OSM
 const motorAccess = tags => tags.motor_vehicle ?? tags.vehicle ?? tags.access;
 /** ¿La vía tiene alguna restricción para algún vehículo? Las que solo dicen «se puede pasar» (access=yes…) no se guardan. */
-export const restrictive = tags => LIMIT_KEYS.some(k => tags[k] != null && !['hgv', 'motor_vehicle', 'vehicle', 'access', '4wd_only'].includes(k)) ||
-  NO_MOTOR.includes(motorAccess(tags)) || ['no', 'destination'].includes(tags.hgv) || ['yes', 'recommended'].includes(tags['4wd_only']);
+export const restrictive = tags => LIMIT_KEYS.some(k => tags[k] != null && !['hgv', 'motor_vehicle', 'vehicle', 'access', '4wd_only', 'ford', 'depth'].includes(k)) ||
+  isFord(tags) || NO_MOTOR.includes(motorAccess(tags)) || ['no', 'destination'].includes(tags.hgv) || ['yes', 'recommended'].includes(tags['4wd_only']);
+/** ¿Es un vado (ford=yes, stepping_stones…; no ford=no)? */
+export const isFord = tags => !!tags?.ford && tags.ford !== 'no';
+/** Fuente de la profundidad de los vados (etiqueta depth en el vado). */
+export const FORD_SRC = {name: 'OpenStreetMap, Key:ford', url: 'https://wiki.openstreetmap.org/wiki/Key:ford'}; // i18n: no
+/** Parte de tu altura de vadeo por encima de la cual un vado con profundidad conocida es «justo» (el agua sube con la lluvia). */
+export const FORD_MARGIN = 0.75;
+/**
+ * Un vado para el vehículo V: depth, su profundidad en el mapa (m, o null); V.ford, la altura de vadeo que puso el
+ * usuario (la del manual de su vehículo). Más hondo que tu vadeo: no pasas (lvl 2); por encima de FORD_MARGIN de él:
+ * justo (lvl 1, tight); sin profundidad o sin tu vadeo: mira antes (lvl 1); más somero: nada (null).
+ * Devuelve {kind: 'ford', lvl, limit?, mine?, tight?}.
+ */
+export function fordIssue(depth, V) {
+  const mine = +V?.ford > 0 ? +V.ford : 0, d = depth != null && Number.isFinite(+depth) ? +depth : null;
+  if (d != null && mine) return d > mine ? {kind: 'ford', limit: d, mine, lvl: 2} : d > mine * FORD_MARGIN ? {kind: 'ford', limit: d, mine, lvl: 1, tight: true} : null;
+  return {kind: 'ford', lvl: 1, ...d != null ? {limit: d} : {}, ...mine ? {mine} : {}};
+}
+/** Profundidad de un vado según sus etiquetas de OSM (m), o null. */
+export const fordDepth = tags => osmMeters(tags?.depth);
+
 /** Margen en metros por debajo del cual un gálibo, un ancho o un largo se avisa como «justo» (B-04). */
 export const TIGHT_M = 0.10;
 /**
  * Lo que no vale para este vehículo en una vía: [{kind, limit, mine, lvl, tight?, load?}] (lvl 2: no pasas; 1: ojo).
- * kind: height, width, length, weight (limit y mine en m o kg), hgv, motor, 4wd.
+ * kind: height, width, length, weight (limit y mine en m o kg), hgv, motor, 4wd y ford (vado: fordIssue).
  * Medidas: por debajo de lo tuyo, no pasas; igual o con menos de TIGHT_M de margen, «justo» (tight).
  * Peso: se compara con la MMA que pusiste y con el peso en orden de marcha (B-02): por debajo de los dos, no pasas;
  * entre uno y otro, depende de la carga (load). Las medidas son siempre las del vehículo del usuario.
@@ -108,17 +135,19 @@ export function wayIssues(tags, V) {
   else if (heavy && tags.hgv === 'destination') out.push({kind: 'hgv', lvl: 1});
   if (hasEngine(V) && NO_MOTOR.includes(motorAccess(tags)) && !(heavy && OPEN.includes(tags.hgv))) out.push({kind: 'motor', lvl: 2});
   if (!isAwd(V) && hasEngine(V) && ['yes', 'recommended'].includes(tags['4wd_only'])) out.push({kind: '4wd', lvl: tags['4wd_only'] === 'yes' ? 2 : 1});
+  const ford = isFord(tags) && fordIssue(fordDepth(tags), V);
+  if (ford) out.push(ford);
   return out;
 }
 
 /**
  * Restricciones de la ruta para el vehículo: por cada vía guardada que no vale, una línea con el tramo y los km
  * desde el inicio del tramo. legs: R.legs de compute(); saved: S.live.limits.legs ({legKey: [vías]}).
- * Devuelve [{i (tramo), km, lat, lon, id, name, issues}] en el orden de la ruta.
+ * Devuelve [{i (tramo), km, lat, lon, id, node? (un nodo de OSM: un vado), name, issues}] en el orden de la ruta.
  */
 export function routeLimits(legs, saved, V, keyOf) {
   return legs.flatMap((r, i) => (saved?.[keyOf(r.l)] || []).flatMap(w => {
     const issues = wayIssues(w.tags, V);
-    return issues.length ? [{i, km: Math.round(w.at * (r.km || 0)), lat: w.lat, lon: w.lon, id: w.id, name: w.tags.name || w.tags.ref || '', issues}] : [];
+    return issues.length ? [{i, km: Math.round(w.at * (r.km || 0)), lat: w.lat, lon: w.lon, id: w.id, ...w.node ? {node: true} : {}, name: w.tags.name || w.tags.ref || '', issues}] : [];
   }));
 }
