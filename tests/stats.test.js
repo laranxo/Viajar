@@ -134,3 +134,13 @@ test('las acciones se apuntan donde toca: copia y viaje nuevo (GPX, grabar y Pro
   await S.sendStats(); // si dos salen a la vez, la segunda espera a la siguiente vuelta
   assert.deepEqual(events().sort(), ['accion-copia', 'accion-escenario-nuevo']);
 });
+
+test('Ajustes › Privacidad: la promesa y qué sale del móvil, servicio a servicio, con cada servicio que usa la app', () => {
+  reset();
+  const v = String(ajustes.view());
+  assert.match(v, /Nuestra promesa: tus datos y tu dinero[\s\S]*Sin cuenta[\s\S]*Lo que hoy es gratis sigue gratis[\s\S]*no pierdes nada/);
+  assert.match(v, /<details class="small"><summary>Qué sale de tu móvil, servicio a servicio<\/summary>/);
+  for (const name of ['OSRM', 'OpenRouteService', 'Overpass', 'Nominatim', 'Open-Meteo', 'Copernicus', 'Hugging Face', 'ExchangeRate-API', 'GoatCounter', '⚑'])
+    assert.ok(v.includes(name), `falta ${name}`);
+  assert.match(v, /«Dibujar mi recorrido real por carretera», apagado de serie/, 'con el nombre real de la casilla');
+});

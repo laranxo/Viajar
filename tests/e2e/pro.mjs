@@ -322,6 +322,11 @@ export default async () => {
     await page.click('[data-s=autoUpdate]'); await page.waitForTimeout(200);
     assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.autoUpdate), true, 'se enciende en Ajustes'); // i18n: no
     await page.click('[data-s=autoUpdate]'); await page.waitForTimeout(200);
+    // la promesa a la vista y, plegado, qué sale del móvil servicio a servicio
+    assert.match(await page.textContent('main'), /Nuestra promesa: tus datos y tu dinero/);
+    await page.click('summary:has-text("Qué sale de tu móvil")');
+    assert.ok(await page.isVisible('text=Nominatim (OpenStreetMap)'), 'se despliega');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
     await page.click('main .hq[data-hq="ajustes.privacidad"]');
     assert.match(await page.textContent('#helpPanel'), /GoatCounter/);
     await page.keyboard.press('Escape');
