@@ -227,8 +227,7 @@ export function paintGps(f) {
   if (c) c.innerHTML = localizeHtml(String(trackBody(F)), S.settings); // millas si se eligen, como en el pintado entero
   if (f) { odoFix(f); recFix(f); }
   if (shownItems().includes('group')) groupNear(f); // avisos del grupo cercanos: la lista y, al acercarte, el aviso
-  const r = F && document.getElementById('drv-rb'); // por la pista, la siguiente casilla cambia con el GPS (por la ruta, con «Llegué»)
-  if (r) r.innerHTML = localizeHtml(String(rbBody(null, 0, null, F)), S.settings);
+  if (F) rbPaint(F); // por la pista, la siguiente casilla cambia con el GPS (por la ruta, con «Llegué»)
   const k = document.getElementById('drv-cmp');
   if (k) k.innerHTML = localizeHtml(String(compassBody(cmpStop, F)), S.settings);
 }
@@ -243,13 +242,13 @@ let rbCache = null;
 const trackRb = T => {
   const rb = followed()?.rb;
   if (rbCache?.T === T && rbCache.rb === rb) return rbCache.rows;
-  rbCache = {T, rb, rows: rbRows(null, T), nav: rbNav()};
+  rbCache = {T, rb, rows: rbRows(null, T), nav: rbNav(T.total)};
   return rbCache.rows;
 };
 /** Cómo avanzan las viñetas (Ajustes › Modo conducción): con el GPS y a mano (de serie), solo GPS o solo a mano. */
 const rbAdvance = () => RB_ADVANCE.includes(S.settings.rbAdv) ? S.settings.rbAdv : 'both';
 /** La viñeta que viene por la pista que sigues (índice en sus casillas), con la lectura de ahora si la hay. */
-const rbAt = F => rbStep(rbCache.nav, trackRb(F.T), F.st ? F.st.along : null, rbAdvance());
+const rbAt = F => rbStep(rbCache.nav, trackRb(F.T), F.st ? F.st.along : prev, rbAdvance());
 function rbBody(legs, routeKm, leg, F = following()) {
   // sin lectura reciente (túnel, esperando al GPS), donde ibas; nunca vuelve al principio
   if (!F) return legs ? rbItem(rbRows(legs), routeKm, leg) : '';
@@ -261,8 +260,14 @@ function rbHand(d) {
   const F = following(); if (!F || rbAdvance() === 'gps') return false;
   const rows = trackRb(F.T); rbAt(F);
   rbMove(rbCache.nav, rows, d, F.st?.along ?? prev);
-  const r = document.getElementById('drv-rb');
-  if (r) r.innerHTML = localizeHtml(String(rbBody(null, 0, null, F)), S.settings); else render();
+  if (!rbPaint(F)) render();
+  return true;
+}
+/** Repinta la casilla del roadbook solo si cambió (con cada lectura se cambiaría ◀ ▶ bajo el dedo y el toque se perdería). */
+function rbPaint(F) {
+  const r = document.getElementById('drv-rb'); if (!r) return false;
+  const h = localizeHtml(String(rbBody(null, 0, null, F)), S.settings);
+  if (r.xoHtml !== h) { r.innerHTML = h; r.xoHtml = h; }
   return true;
 }
 on('click', 'rbHand', el => { rbHand(+el.dataset.d); });
