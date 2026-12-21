@@ -27,6 +27,7 @@ test('de uno en uno: aviso, vehículo con sus medidas, ruta base y tutorial; sol
   await click('obVeh', {k: 'furgoneta'});
   assert.equal(S.vehicles.length, n, 'cambiar de tipo no crea otro');
   assert.equal(S.vehicle.type, 'furgoneta');
+  assert.deepEqual(S.settings.nights, {camping: 50, libre: 50, hotel: 0}, 'el tipo propone cómo se duerme (Presupuesto › Parámetros)');
   h = String(onboard('panel'));
   assert.equal([...h.matchAll(/data-ch="obSize"/g)].length, 3, 'largo, alto y MMA');
   await handler('change', 'obSize')(input('3,1', {k: 'height'}));

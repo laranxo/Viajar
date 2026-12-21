@@ -85,7 +85,7 @@ on('click', 'iceImg', async () => {
 });
 
 /* ---------- Lista de equipaje ---------- */
-const ctx = R => packContext(S.vehicle, R, isEurope, DB.equipment);
+const ctx = R => packContext(S.vehicle, R, isEurope, DB.equipment, S.settings.nights);
 /** La lista del usuario; la primera vez, las sugerencias para su vehículo y su ruta. */
 const packing = R => (S.packing ??= packTemplate(ctx(R)));
 const PET_LVL = ['info', '', 'bad'];

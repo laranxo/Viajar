@@ -98,3 +98,15 @@ test('7: cada pista con id que sale de su contenido (igual en dos móviles), sin
   assert.notEqual(a.layers[2].id, a.layers[0].id);
   assert.equal(a.layers[3].id, 'ya');
 });
+
+test('7 → 8: el reparto de noches pasa del vehículo activo a los ajustes (Presupuesto) y sale de todos los vehículos', () => {
+  const s = migrate({v: 7, vehicleId: 'b', settings: {budget: 3},
+    vehicles: [{id: 'a', nights: {camping: 100, libre: 0, hotel: 0}}, {id: 'b', nights: {camping: 10, libre: 30, hotel: 60}}]});
+  assert.equal(s.v, STATE_VERSION);
+  assert.deepEqual(s.settings.nights, {camping: 10, libre: 30, hotel: 60}, 'el del vehículo activo');
+  assert.equal(s.settings.budget, 3);
+  assert.ok(s.vehicles.every(v => !('nights' in v)));
+  assert.deepEqual(migrate({v: 7, vehicles: [{id: 'a', nights: {hotel: 100}}]}).settings.nights, {hotel: 100}, 'sin activo guardado: el primero; sin ajustes, los crea');
+  assert.equal(migrate({v: 7, vehicles: [{id: 'a'}], settings: {}}).settings.nights, undefined, 'sin reparto: el de serie');
+  assert.equal(migrate({v: 7, vehicles: [null, 'x']}).v, STATE_VERSION, 'vehículos raros no la rompen');
+});

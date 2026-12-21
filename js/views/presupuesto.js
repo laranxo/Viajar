@@ -9,7 +9,8 @@ import {expenseCats} from '../cats.js';
 import {compute, parkPass} from '../calc.js';
 import {kpi, warnings, warnList, field, sourcesTable, cols2} from '../components.js';
 import {on, commit, setNum} from '../events.js';
-import {HYP as HYP_RULES} from '../valid.js';
+import {HYP as HYP_RULES, NIGHT} from '../valid.js';
+import {NIGHTS} from '../vehicles.js';
 import {sum} from '../util.js';
 import {eur} from '../money.js';
 
@@ -42,11 +43,13 @@ export function view() {
   ${['opt', 'des'].map(h => html`<div class="card"><h3>${t(`bud.${h}`)}</h3><div class="row">${HYP.map(k => field(k, t(`bud.h.${k}`), st.hyp[h][k], 'number', [], `data-h="${h}" data-ch="hyp"`))}</div></div>`)}
   <h2>${t('bud.params')} ${hq('presupuesto.parametros')}</h2>
   <div class="card row">
+    ${Object.entries(NIGHTS).map(([k, l]) => field(k, l + ' (%)', st.nights[k], 'number', [], 'data-ch="nights"'))}
     ${PARAMS.map(k => field(k, t(`bud.p.${k}`), st[k], 'number', [], `data-s="${k}" data-ch="setting"`))}
     ${greenCardCountries(R.visited).map(c => field('gc' + c, t('bud.gc', {c: cname(c), code: c}), (st.greenCard || []).includes(c) ? '1' : '0', 'select', [['1', t('u.yes')], ['0', t('bud.gc.no')]], `data-c="${c}" data-ch="greenCard"`))}
     ${parkCountries(R.visited).length ? field('parks', t('bud.parks', {list: parkCountries(R.visited).map(cname).join(', ')}), st.parks === false ? '0' : '1', 'select', [['1', t('bud.parks.yes')], ['0', t('bud.parks.no')]], 'data-ch="parks"') : ''}
     ${field('dzEscort', t('bud.escort'), st.dzEscort ? '1' : '0', 'select', [['1', t('bud.escort.yes')], ['0', t('bud.escort.no')]], 'data-ch="escort"')}
   </div>
+  <p class="small muted">${t('bud.nights')}</p>
   <h2>${t('bud.byCountry')} ${hq('presupuesto.paises')}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.country')}</th><th class="n">${t('j.th.days')}</th><th class="n">${t('bud.total')}</th><th class="n">${t('j.th.perDay')}</th><th>${t('bud.th.top')}</th></tr></thead><tbody>
   ${Object.entries(R.byCountry).map(([c, o]) => { const tot = sum(Object.values(o)), top = Object.keys(o).sort((a, b) => o[b] - o[a])[0];
@@ -68,5 +71,6 @@ on('change', 'greenCard', el => {
 });
 /** Países de la ruta con pase de parques nacionales en la base (con la casilla quitada, también). */
 const parkCountries = visited => visited.filter(c => parkPass(c, 1, {}) > 0);
+on('change', 'nights', el => setNum(el, NIGHT, v => { S.settings.nights[el.dataset.k] = v; }));
 on('change', 'parks', el => { S.settings.parks = el.value === '1'; return commit(); });
 on('change', 'escort', el => { S.settings.dzEscort = el.value === '1'; return commit(); });

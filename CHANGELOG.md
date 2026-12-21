@@ -14,6 +14,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - ⛰️ La subida que viene en Navegar lleva una barra por colores, km a km según la pendiente, como el ClimbPro de Garmin. (PR 210)
 - 🏍️ En moto, la nueva ficha «Curvas» dice dónde empieza el próximo trecho revirado y cuántos km dura. El dato se guarda con «Calcular km reales». (PR 210)
 - Arreglado: el perfil de altura de un tramo guardado en sentido contrario ya no queda al revés al volver a calcularlo. (PR 210)
+## 2.281.0 · 2026-12-21
+- 🛏️ El reparto de noches (camping, libre u hotel) pasa de Vehículo a Presupuesto › Parámetros, porque depende de cómo viajas: cambiar de vehículo ya no lo cambia. Se conserva el que tenías. El primer uso propone las típicas de tu tipo de vehículo. (PR 208)
+- 🚚 Los datos del vehículo van en bloques plegables con su título y su «?», como el resto: Identificación, Medidas y peso (con la clase de peaje y de ferri), Consumo y depósitos, y Agua y víveres. (PR 208)
+- ⬇️ Las actualizaciones vuelven a descargar solo los archivos que cambian (desde la 2.266.0 se bajaba la app entera cada vez). (PR 208)
+
 ## 2.280.0 · 2026-12-21
 - 🔁 Vuelta circular: en Ruta o Mapa, ⋯ de una parada › «Vuelta circular de un día desde aquí» añade una vuelta de tus km por día que vuelve a esa parada sin repetir camino. Si no te gusta, «↶ Deshacer» y otra vez: gira hacia otro lado. Sin clave ni botones nuevos. (PR 197)
 

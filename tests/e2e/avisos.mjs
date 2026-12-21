@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Tiempo y avisos (NWS, Canadá, EFFIS), unidades, restricciones, dónde dormir, mascotas, parques, plan de regreso y tipos de vehículo.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {assert, errors, gc, go, ok, page} from './comun.mjs';
+import {assert, errors, gc, go, keepOpen, ok, page} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -326,8 +326,25 @@ export default async () => {
     assert.equal(await page.inputValue('input[data-ch=tanks]'), '20');
     assert.match(await page.textContent('main'), /Ruta calculada como turismo/);
     assert.match(await page.textContent('main'), /se estima como moto/);
-    assert.equal(await page.inputValue('input[data-ch=nights][data-k=hotel]'), '60', 'la moto duerme casi siempre en hotel');
+    assert.equal(await page.locator('input[data-ch=nights]').count(), 0, 'las noches no son del vehículo');
     assert.match(await page.textContent('label[for=vehToll]'), /clase 1/);
+    assert.deepEqual(await page.$$eval('main h2', hs => hs.slice(0, 4).map(h => h.textContent.replace(/[▸▾?]/g, '').trim())), ['Identificación', 'Medidas y peso', 'Consumo y depósitos', 'Agua y víveres']);
+    assert.ok(await page.isVisible('input[data-k=cons]'), 'los datos salen abiertos de serie');
+    await keepOpen(false); // las pruebas despliegan solas lo plegado: aquí no
+    await page.click('main .fold-h:has([data-hq="vehiculo.consumo"]) > .fold-b'); await page.waitForTimeout(200);
+    assert.ok(!(await page.isVisible('input[data-k=cons]')), 'tocar su título pliega el bloque');
+    assert.ok(await page.isVisible('input[data-k=water]'), 'solo ese');
+    await page.click('main .fold-h:has([data-hq="vehiculo.consumo"]) > .fold-b'); await page.waitForTimeout(200);
+    assert.ok(await page.isVisible('input[data-k=cons]'));
+    await keepOpen(true);
+    await go('presupuesto');
+    const hotel = await page.inputValue('input[data-ch=nights][data-k=hotel]');
+    assert.notEqual(hotel, '60', 'añadir una moto no cambia cómo duermes (las noches típicas de moto son 60 % hotel)');
+    await page.fill('input[data-ch=nights][data-k=hotel]', '10'); await page.press('input[data-ch=nights][data-k=hotel]', 'Tab'); await page.waitForTimeout(300);
+    await go('vehiculo'); await page.selectOption('#vehSel', {index: 0}); await page.waitForTimeout(300);
+    await go('presupuesto');
+    assert.equal(await page.inputValue('input[data-ch=nights][data-k=hotel]'), '10', 'cambiar de vehículo no cambia cómo duermes');
+    await go('vehiculo'); await page.selectOption('#vehSel', {index: n}); await page.waitForTimeout(300);
     await go('mantenimiento');
     assert.match(await page.textContent('main'), /Cadena[^]*limpiar, engrasar y tensar/);
     assert.match(await page.textContent('main'), /Plan orientativo/);

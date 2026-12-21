@@ -8,7 +8,7 @@ import {fuelKey} from './vehicles.js';
 import {uid, today} from './util.js';
 
 /** Versión del estado que escribe esta versión de la app. */
-export const STATE_VERSION = 7;
+export const STATE_VERSION = 8;
 
 const MIGRATIONS = {
   /** 1 → 2: un único vehículo en «vehicle» pasa a la lista «vehicles»; cada apunte con diario y tipo. */
@@ -88,6 +88,16 @@ const MIGRATIONS = {
     if (Array.isArray(s.layers)) s.layers.forEach(l => { if (!l || typeof l !== 'object' || l.id != null) return;
       const h = 'ly_' + hash(JSON.stringify([l.name, l.lines?.[0]?.[0], l.pts?.[0], l.lines?.length, l.pts?.length])); // i18n: no (id)
       seen[h] = (seen[h] || 0) + 1; l.id = seen[h] > 1 ? `${h}_${seen[h]}` : h; });
+  },
+  /**
+   * 7 → 8: el reparto de noches (camping, libre, hotel) deja de ser del vehículo y pasa a Presupuesto › Parámetros
+   * (S.settings.nights), porque depende de cómo se viaja (Manu, 2026-12-21). Se queda el del vehículo activo; si no
+   * tenía, el de serie (todo camping, como calculaba antes).
+   */
+  8(s) {
+    const V = Array.isArray(s.vehicles) ? s.vehicles : [], act = V.find(v => v?.id === s.vehicleId) || V[0];
+    if (act?.nights && typeof act.nights === 'object') (s.settings ||= {}).nights ??= {...act.nights};
+    V.forEach(v => { if (v && typeof v === 'object') delete v.nights; });
   }
 };
 /** Resumen corto de un texto (FNV-1a de 32 bits, en base 36). */

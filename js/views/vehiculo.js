@@ -12,18 +12,21 @@ import {fmt, sum, uid, toast, toNum, list} from '../util.js';
 import {SITE_CATS} from '../sites.js';
 import {askForum} from '../forum.js';
 import {convoyOthers} from '../convoy.js';
-import {VTYPES, FUELS, NIGHTS, typePreset, vtype, hasEngine, isFoot, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
+import {VTYPES, FUELS, typePreset, vtype, hasEngine, isFoot, routeProfile, tollClass, ferryClass, FERRY_CLASSES} from '../vehicles.js';
 
 const typeOpts = () => Object.entries(VTYPES).map(([k, x]) => [k, `${x.icon} ${x.label}`]);
 const byType = () => t('veh.byType');
 /** Selector de tipo abierto tras pulsar «＋ Añadir mi vehículo». */
 let picking = false;
-/** Campos del vehículo por bloques: [campo (nombre en veh.f.*), tipo]. */
+/**
+ * Datos del vehículo en bloques plegables, cada uno con su título (veh.g.*) y su «?», abiertos de serie:
+ * [id del «?», campos: [campo (nombre en veh.f.*), tipo]].
+ */
 const GROUPS = [
-  [['name', 'text'], ['make', 'text'], ['year'], ['engine', 'text'], ['power']],
-  [['length'], ['width'], ['height'], ['weight'], ['scale'], ['mma'], ['axles'], ['tyres', 'text']],
-  [['cons'], ['reserve'], ['speed'], ['occupants'], ['load']],
-  [['water'], ['waterPP'], ['foodDays']]
+  ['vehiculo.ident', [['name', 'text'], ['make', 'text'], ['year'], ['engine', 'text'], ['power']]],
+  ['vehiculo.medidas', [['length'], ['width'], ['height'], ['weight'], ['scale'], ['mma'], ['axles'], ['tyres', 'text']]],
+  ['vehiculo.consumo', [['cons'], ['reserve'], ['speed'], ['occupants'], ['load']]],
+  ['vehiculo.agua', [['water'], ['waterPP'], ['foodDays']]]
 ];
 /** Campos que no tienen sentido sin motor (bici y a pie): motor, potencia, ejes, consumo, reserva y carga. */
 const ENGINE_ONLY = new Set(['engine', 'power', 'axles', 'cons', 'reserve', 'load']);
@@ -31,17 +34,24 @@ const ENGINE_ONLY = new Set(['engine', 'power', 'axles', 'cons', 'reserve', 'loa
 const FOOT_HIDE = new Set([...ENGINE_ONLY, 'length', 'width', 'height', 'weight', 'scale', 'tyres']);
 /** Nombre de un campo: sin motor, el peso es el total con el equipaje y el agua, la que se lleva encima. */
 const fieldName = (k, V, engine) => k === 'mma' && V.type === 'caravana' ? t('veh.f.mmaTrain') : !engine && (k === 'mma' || k === 'water') ? t(`veh.f.${k}.body`) : t(`veh.f.${k}`);
-/** Un bloque de campos del vehículo (GROUPS), con los propios de la caravana y los depósitos donde tocan. */
-function group(g, V, engine) {
-  const ch = 'data-ch="vehicle"', hide = isFoot(V) ? FOOT_HIDE : engine ? new Set() : ENGINE_ONLY;
-  return html`<div class="card row">${g.filter(([k]) => !hide.has(k)).map(([k, type = 'number']) => field(k, fieldName(k, V, engine), V[k], type, [], ch))}${
-    g === GROUPS[1] && V.type === 'caravana' ? field('trailer', t('veh.f.trailer'), V.trailer, 'number', [], ch) : ''}${
-    g === GROUPS[2] && engine ? field('tanks', t('veh.f.tanks'), V.tanks.join(' + '), 'text', [], 'data-ch="tanks"') : ''}</div>`;
+/**
+ * Un bloque de datos del vehículo (GROUPS) con su título: en Medidas, la caravana, la clase de peaje y la de ferri (salen
+ * de las medidas); en Consumo, los depósitos (sin motor, «Velocidad y ocupantes» y lo que no paga).
+ */
+function group([hid, fields], V, engine) {
+  const id = hid.split('.')[1], ch = 'data-ch="vehicle"', hide = isFoot(V) ? FOOT_HIDE : engine ? new Set() : ENGINE_ONLY;
+  const toll = () => html`<div><label for="vehToll">${t('veh.toll', {n: tollClass(V)})}</label><select id="vehToll" data-ch="vehToll">${options([['', byType()], ...[1, 2, 3].map(n => [String(n), t('veh.toll.cls', {n})])], V.tollClass ? String(V.tollClass) : '')}</select></div>`;
+  const extra = id === 'medidas' ? html`${V.type === 'caravana' ? field('trailer', t('veh.f.trailer'), V.trailer, 'number', [], ch) : ''}${engine ? toll() : ''}`
+    : id === 'consumo' && engine ? field('tanks', t('veh.f.tanks'), V.tanks.join(' + '), 'text', [], 'data-ch="tanks"') : '';
+  const note = id === 'medidas' ? t('veh.ferry', {cls: FERRY_CLASSES[ferryClass(V)].label}) : id === 'consumo' && !engine ? t('veh.bike') : '';
+  return html`<h2>${t(`veh.g.${id}${id === 'consumo' && !engine ? '.bike' : ''}`)} ${hq(hid)}</h2>
+  <div class="card row">${fields.filter(([k]) => !hide.has(k)).map(([k, type = 'number']) => field(k, fieldName(k, V, engine), V[k], type, [], ch))}${extra}</div>
+  ${note ? html`<p class="small muted">${note}</p>` : ''}`;
 }
 
-/** Pinta Vehículo: vehículo activo, tipo, datos, noches, factores de consumo y convoy. */
+/** Pinta Vehículo: vehículo activo, tipo, datos (en bloques), factores de consumo y convoy. */
 export function view() {
-  const V = S.vehicle, engine = hasEngine(V), cls = FERRY_CLASSES[ferryClass(V)].label;
+  const V = S.vehicle, engine = hasEngine(V);
   const TYPE_OPTS = typeOpts();
   return html`<h1>${t('nav.tab.vehiculo')}</h1>
   ${V.example ? html`<div class="warn info">${t('veh.example')} <button class="sm" data-act="vehMine">${t('veh.example.mine')}</button></div>` : ''}
@@ -61,13 +71,8 @@ export function view() {
     <button data-act="vehPreset">${t('veh.preset')}</button>
     ${hq('vehiculo.tipo', true)}
   </div>
-  <p class="small muted">${t(`veh.route.${routeProfile(V)}`)} ${hq('vehiculo.datos')}</p>
+  <p class="small muted">${t(`veh.route.${routeProfile(V)}`)}</p>
   ${GROUPS.map(g => group(g, V, engine))}
-  <h2>${t('veh.nights')} ${hq('vehiculo.noches')}</h2>
-  <div class="card row">${Object.entries(NIGHTS).map(([k, l]) => field(k, l + ' (%)', V.nights[k], 'number', [], 'data-ch="nights"'))}
-    ${engine ? html`<div><label for="vehToll">${t('veh.toll', {n: tollClass(V)})}</label><select id="vehToll" data-ch="vehToll">${options([['', byType()], ...[1, 2, 3].map(n => [String(n), t('veh.toll.cls', {n})])], V.tollClass ? String(V.tollClass) : '')}</select></div>` : ''}
-  </div>
-  <p class="small muted">${engine ? t('veh.nights.note', {cls}) : t('veh.nights.bike', {cls})}</p>
   ${engine ? html`<h2>${t('veh.factors')} ${hq('vehiculo.factores')}</h2>
   <p class="small muted">${t('veh.factors.note')}</p>
   <div class="card row">${Object.keys(V.factors).map(k => field(k, TERRAINS[k], V.factors[k], 'number', [], 'data-ch="factor"'))}</div>
@@ -86,12 +91,14 @@ on('change', 'tanks', el => {
   if (!tanks.length) { toast(t('veh.tanks.bad')); return render(); }
   mine(); S.vehicle.tanks = tanks; return commit();
 });
-on('change', 'nights', el => { S.vehicle.nights[el.dataset.k] = Math.max(0, toNum(el.value) || 0); return commit(); });
 on('change', 'vehToll', el => { S.vehicle.tollClass = +el.value || null; return commit(); });
 on('change', 'factor', el => setNum(el, FACTOR, v => { S.vehicle.factors[el.dataset.k] = v; }));
 
-/** Vehículo nuevo (de un tipo o copia). Gratis hasta LIMITS.vehiculos propios; el de ejemplo no cuenta. */
-const addVehicle = v => { if (!allowAdd('vehiculos', S.vehicles.filter(x => !x.example).length)) return; delete v.example; v.id = uid(); S.vehicles.push(v); S.vehicleId = v.id; picking = false; return commit(); };
+/**
+ * Vehículo nuevo (de un tipo o copia). Gratis hasta LIMITS.vehiculos propios; el de ejemplo no cuenta. then: lo que
+ * cambia además al añadirlo (nada si no se puede añadir).
+ */
+const addVehicle = (v, then) => { if (!allowAdd('vehiculos', S.vehicles.filter(x => !x.example).length)) return; then?.(); delete v.example; v.id = uid(); S.vehicles.push(v); S.vehicleId = v.id; picking = false; return commit(); };
 /** Tocar cualquier dato del vehículo de ejemplo lo hace del usuario: deja de avisar. */
 const mine = () => { delete S.vehicle.example; };
 on('change', 'vehSel', el => { S.vehicleId = el.value; return commit(); });
@@ -101,9 +108,12 @@ on('click', 'vehMine', () => { mine(); return commit(); });
 on('click', 'vehNew', el => {
   const k = el.dataset.k, vt = VTYPES[k];
   if (!vt) return;
-  S.settings.siteCats = [...vt.sites]; // perfil de viajero: lo que se busca en la ruta
-  toast(t('veh.sites', {list: list(vt.sites.map(k => SITE_CATS[k].label.toLowerCase()))}));
-  return addVehicle(typedVehicle(k, `${vt.label} ${S.vehicles.length + 1}`));
+  // perfil de viajero: lo que se busca en la ruta. Las noches no: son de cómo viajas (Presupuesto) y un vehículo más
+  // (el de un amigo para el convoy, por ejemplo) no las cambia; solo las propone el primer uso (js/onboard.js)
+  return addVehicle(typedVehicle(k, `${vt.label} ${S.vehicles.length + 1}`), () => {
+    S.settings.siteCats = [...vt.sites];
+    toast(t('veh.sites', {list: list(vt.sites.map(k => SITE_CATS[k].label.toLowerCase()))}));
+  });
 });
 on('change', 'vehType', el => { S.vehicle.type = el.value; return commit(); });
 on('change', 'vehRent', el => { S.vehicle.rental = el.value === '1'; return commit(); });
