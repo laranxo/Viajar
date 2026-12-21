@@ -242,7 +242,7 @@ function retView(L) {
 
 /** De dónde sale la posición: el cuentakilómetros de Hoy (con sus avisos) o el tramo elegido a mano. */
 function odoNote(R, W) {
-  const hoy = html`<a href="#hoy">${t('nav.tab.hoy')}</a>`, odo = W.now && {km: fmt(W.now.odo), date: fdate(W.now.date, 'num')};
+  const hoy = html`<a href="#hoy">${t('nav.tab.hoy')}</a>`, odo = W.now && {km: fmt(W.now.odo), date: fdate(W.now.date)};
   if (!W.now) return html`<p class="small muted">${th('er.odo.none', {hoy})}</p>`;
   if (!W.auto) return html`<div class="warn info">${t('er.odo.pick', {...odo, field: t('er.iAm')})}</div>`;
   const done = W.km - kmBefore(R.legs, W.from.i);

@@ -112,7 +112,7 @@ function fillsTable(C) {
   return html`${C.skipped ? html`<div class="warn">${t('fuel.fills.skipped', {n: C.skipped})}</div>` : ''}
   ${C.segments.length ? html`<details class="card"><summary>${t('fuel.fills', {n: C.segments.length})}</summary>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.fills.th')}</th><th class="n">km</th><th class="n">${t('j.x.liters')}</th><th class="n">l/100 km</th></tr></thead><tbody>
-  ${[...C.segments].reverse().map(x => html`<tr><td>${fdate(x.from, 'num')} → ${fdate(x.to, 'num')}</td><td class="n">${fmt(x.km)}</td><td class="n">${fmt(x.liters, 1)}</td><td class="n">${fmt(x.l100, 1)}</td></tr>`)}
+  ${[...C.segments].reverse().map(x => html`<tr><td>${fdate(x.from)} → ${fdate(x.to)}</td><td class="n">${fmt(x.km)}</td><td class="n">${fmt(x.liters, 1)}</td><td class="n">${fmt(x.l100, 1)}</td></tr>`)}
   </tbody></table></div></details>` : ''}`;
 }
 
@@ -146,7 +146,7 @@ function fuelAlong(R, V) {
   ${long.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.th.long')}</th><th class="n">km</th><th class="n">${t('j.x.liters')}</th></tr></thead><tbody>
     ${long.map(g => html`<tr><td>${g.from} → ${g.to}</td><td class="n">${fmt(g.km)}</td><td class="n ${g.l > usable ? 'bad' : ''}">${fmt(g.l)}</td></tr>`)}</tbody></table></div>` : ''}
   ${extra.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.th.station')}</th><th class="n">km</th><th>${t('fuel.sup.state')}</th><th>${t('fuel.th.src')}</th></tr></thead><tbody>
-    ${extra.map(x => html`<tr><td>${x.name}</td><td class="n">${fmt(x.km)}</td><td>${STATION_KEY[x.kind] ? t(`fuel.st.${STATION_KEY[x.kind]}`) : x.kind}</td><td class="small wide">${x.src ? html`${x.src.source_type ? x.src.source_type + ' · ' : ''}${link(x.src.url, x.src.source_name)}${x.src.consulted ? ' · ' + x.src.consulted : ''}` : '—'}</td></tr>`)}</tbody></table></div>` : html`<p class="muted">${t('fuel.where.none')}</p>`}`;
+    ${extra.map(x => html`<tr><td>${x.name}</td><td class="n">${fmt(x.km)}</td><td>${STATION_KEY[x.kind] ? t(`fuel.st.${STATION_KEY[x.kind]}`) : x.kind}</td><td class="small wide">${x.src ? html`${x.src.source_type ? x.src.source_type + ' · ' : ''}${link(x.src.url, x.src.source_name)}${x.src.consulted ? ' · ' + fdate(x.src.consulted) : ''}` : '—'}</td></tr>`)}</tbody></table></div>` : html`<p class="muted">${t('fuel.where.none')}</p>`}`;
 }
 
 on('click', 'consApply', el => {

@@ -28,7 +28,7 @@ export function view() {
   const order = {vencido: 0, viaje: 1, pronto: 2, ok: 3, sinfecha: 4};
   const rows = list.map(d => ({d, s: docStatus(d, end)})).sort((a, b) => order[a.s.st] - order[b.s.st]);
   return html`<h1>${t('nav.tab.papeles')}</h1>
-  <p class="small muted">${t('doc.back', {date: fdate(end, 'num')})} ${hq('papeles.lista')}</p>
+  <p class="small muted">${t('doc.back', {date: fdate(end)})} ${hq('papeles.lista')}</p>
   ${rows.map(({d, s}) => { const cls = DOC_CLASS[s.st], txt = t(`doc.st.${s.st}`); return html`<details class="task ${cls}" id="doc_${d.id}">
     <summary><span class="dot ${cls}" title="${txt}"></span><span class="tn">${d.name}${d.who ? html` <span class="small muted">· ${d.who}</span>` : ''}</span><span class="tl">${d.expires ? fdate(d.expires, 'month') : txt}</span></summary>
     <div class="row tight">
@@ -72,7 +72,7 @@ function iceView(R) {
   </details>
   ${iceFilled(I) ? html`<div class="btns"><button class="sm pri" data-act="iceShow">🛂 ${t('doc.show')}</button><button class="sm" data-act="iceImg">🖼 ${t('ice.img')}</button></div>` : ''}
   <h3 class="small">${t('ice.embassy')}</h3>
-  ${es ? html`<ul class="dense small">${cs.map(c => html`<li>${cname(c)}: ${link(DB.safety[c].url, t('ice.embassyLink'))} <span class="muted">(${DB.safety[c].source_name}, ${fdate(DB.safety[c].consulted || DB.safety[c].updated, 'num')})</span></li>`)}</ul>
+  ${es ? html`<ul class="dense small">${cs.map(c => html`<li>${cname(c)}: ${link(DB.safety[c].url, t('ice.embassyLink'))} <span class="muted">(${DB.safety[c].source_name}, ${fdate(DB.safety[c].consulted || DB.safety[c].updated)})</span></li>`)}</ul>
     <p class="small muted">${t('ice.embassyNote')}</p>` : html`<p class="small muted">${t('ice.embassyOther')}</p>`}`;
 }
 on('change', 'iceSet', el => { ice()[el.dataset.k] = el.value.trim(); return commit(); });
@@ -117,7 +117,7 @@ function gearNote(R) {
   if (!cc.length) return '';
   return html`<div class="small">
     ${known.filter(c => E[c].winter).map(c => html`<p>❄️ <b>${cname(c)}</b>: ${winterText(E[c].winter)}</p>`)}
-    ${known.length ? html`<p class="muted">⚖ ${t('pack.src')} ${known.map((c, i) => html`${i ? ' · ' : ''}${link(E[c].url, cname(c))} (${fdate(E[c].checked, 'num')})`)}</p>` : ''}
+    ${known.length ? html`<p class="muted">⚖ ${t('pack.src')} ${known.map((c, i) => html`${i ? ' · ' : ''}${link(E[c].url, cname(c))} (${fdate(E[c].checked)})`)}</p>` : ''}
     ${unknown.length ? html`<p class="muted">${t('pack.noSrc', {list: unknown.map(cname).join(', ')})}</p>` : ''}</div>`;
 }
 

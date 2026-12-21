@@ -69,7 +69,7 @@ test('fuente del cambio: la descarga del día o la base, con fecha', () => {
   assert.equal(rateSource('EUR'), null);
   assert.match(rateSource('MAD'), /^1 € = [\d,]+ MAD · .+/);
   S.live.fx.MAD = {rate: 10.5, date: '2026-12-13', src: 'Prueba', url: ''};
-  assert.equal(rateSource('MAD'), '1 € = 10,50 MAD · Prueba, 2026-12-13');
+  assert.equal(rateSource('MAD'), '1 € = 10,50 MAD · Prueba, 13 dic 2026');
 });
 
 test('al apuntar: lo que vale el importe en euros y en tu moneda, con tu cambio si lo pones', () => {
