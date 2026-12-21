@@ -18,6 +18,7 @@ import {a11yPass, initA11y} from './a11y.js';
 import {initInstall, promptInstall, onInstallChange, canInstall, isIOS, isInstalled, askUpdate, pendingVersion, applyUpdate, postponeUpdate, VERSION} from './install.js';
 import {openChangelog} from './changelog.js';
 import {onboard} from './onboard.js';
+import {exampleBar} from './ejemploui.js';
 import * as panel from './views/panel.js';
 import * as ruta from './views/ruta.js';
 import * as gastos from './views/gastos.js';
@@ -77,7 +78,8 @@ function draw() {
   // al repintar la misma pantalla, las fichas abiertas (<details id>) siguen abiertas: escribir en una no la cierra
   const keep = changed ? [] : [...document.querySelectorAll('#main details[open][id]')].map(d => d.id); // i18n: no (selector)
   paintPass(true);
-  try { $('#main').innerHTML = localizeHtml(first + String(first || tourActive() ? '' : statsNote(name)) + String(hiddenNote(name)) + String(v.view()), S.settings); } // millas, galones… si se eligen
+  const top = String(exampleBar()) + first + String(first || tourActive() ? '' : statsNote(name)) + String(hiddenNote(name)); // banda del ejemplo y avisos
+  try { $('#main').innerHTML = localizeHtml(top + String(v.view()), S.settings); } // millas, galones… si se eligen
   finally { paintPass(false); }
   foldNotes($('#main'));
   glueHelp($('#main')); // después de plegar las notas: el «?» ya está en su sitio
