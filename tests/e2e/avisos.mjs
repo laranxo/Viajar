@@ -264,6 +264,36 @@ export default async () => {
     const radio = await page.evaluate(async v => (await import('./js/radio.js')).radioPlan(v), visited);
     assert.ok(radio.length > 0);
     for (const x of radio) assert.equal(await page.locator('main .warn', {hasText: x.k === 'ask' ? 'no hay una norma pública clara' : x.k === 'eu' ? 'PMR446 (446 MHz, 0,5 W) sin licencia' : x.k === 'cept' ? 'según la decisión de la CEPT' : 'FRS sin licencia'}).count(), 1, x.k);
+    // drones: en el mismo bloque, una línea por grupo, lo prohibido en rojo, lo dudoso con su aviso y la fuente con fecha
+    assert.match(main, /🛸 Drones/);
+    assert.match(main, /nunca cerca de aeropuertos/);
+    const drones = await page.evaluate(async v => (await import('./js/drones.js')).dronePlan(v), visited);
+    assert.ok(drones.length > 0);
+    const DRONE_TXT = {eu: 'normas comunes de la UE', ban: 'prohibido llevarlo o volarlo', banEg: 'Ministerio de Defensa', ask: 'no hay una norma oficial clara', ch: 'aplica las normas de la UE desde 2023', gb: 'Flyer ID', us: 'TRUST', ca: 'SFOC-RPAS', rs: 'Dirección de Aviación Civil', tr: 'SHGM', mx: 'caso por caso'};
+    for (const x of drones) {
+      const row = page.locator('main .warn', {hasText: DRONE_TXT[x.k]});
+      assert.equal(await row.count(), 1, x.k);
+      const txt = await row.textContent();
+      assert.equal(/Dato dudoso/.test(txt), x.doubt, `${x.k}: «Dato dudoso» solo si no hay norma clara`);
+      if (x.src.length) assert.match(txt, /consultado \d/, `${x.k}: fuente con fecha`);
+      if (x.lvl === 2) assert.match(await row.getAttribute('class'), /\bbad\b/, 'prohibido en rojo');
+    }
+    // con una ruta por muchos países: cada grupo en su línea y con su color, Egipto aparte y lo dudoso marcado
+    const old = await page.evaluate(async () => { const M = await import('./js/model.js'), sc = M.scn(), o = structuredClone({legs: sc.legs, days: sc.days});
+      const L = (a, b) => ({a, b, terrain: 'convencional', km: 500, toll: null, ferryEur: null});
+      sc.legs = [L('ALG', 'TNM'), L('TNM', 'ALX'), L('ALX', 'TIA'), L('TIA', 'BEG'), L('BEG', 'EDR'), L('EDR', 'BWI')]; sc.days = {...sc.days, ES: 3}; await M.save(); return o; });
+    await page.reload(); await page.waitForTimeout(500); // misma pantalla: repintar con la ruta nueva
+    const rows = async txt => (await page.locator('main .warn', {hasText: txt}).allTextContents()).join('|');
+    assert.match(await rows('prohibido llevarlo o volarlo'), /^Marruecos: prohibido/, 'Egipto no va con Marruecos');
+    assert.match(await rows('Ministerio de Defensa'), /^Egipto: .*7 años de cárcel.*GOV\.UK, Egypt, consultado/);
+    assert.match(await rows('no hay una norma oficial clara'), /^Albania: no hay .*Dato dudoso\./);
+    assert.match(await rows('SHGM'), /Dato dudoso\./);
+    assert.doesNotMatch(await rows('Dirección de Aviación Civil'), /Dato dudoso/);
+    assert.match(await rows('TRUST'), /FAA, Recreational Flyers · National Park Service, consultado/, 'dos fuentes en una línea');
+    const many = await page.evaluate(async () => (await import('./js/drones.js')).dronePlan((await import('./js/calc.js')).compute((await import('./js/model.js')).scn()).visited));
+    for (const x of many) assert.match(await page.locator('main .warn', {hasText: DRONE_TXT[x.k]}).getAttribute('class'), [/\binfo\b/, /^warn\s+small$/, /\bbad\b/][x.lvl], `${x.k}: color de su nivel`);
+    await page.evaluate(async o => { const M = await import('./js/model.js'); Object.assign(M.scn(), o); await M.save(); }, old);
+    await page.reload(); await page.waitForTimeout(500);
     await page.uncheck('[data-ch=petSet]'); await page.waitForTimeout(300);
     assert.doesNotMatch(await page.textContent('main'), /pasaporte europeo para animales/);
   });
