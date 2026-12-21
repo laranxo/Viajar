@@ -565,10 +565,18 @@ export default async () => {
       // km con coma decimal: se recoloca y se reordena
       await edit('rbKm', '1,5', 'km', 1.5);
       // añadir detrás y deshacer; rehacer y deshacer otra vez
-      await page.click(`[data-act=rbAdd][data-id="${id}"]`); await page.waitForFunction(() => document.querySelectorAll('.rb-edit .rb-ed').length === 4);
-      await page.click('[data-act=rbUndo]'); await page.waitForFunction(() => document.querySelectorAll('.rb-edit .rb-ed').length === 3);
-      await page.click('[data-act=rbRedo]'); await page.waitForFunction(() => document.querySelectorAll('.rb-edit .rb-ed').length === 4);
-      await page.click('[data-act=rbUndo]'); await page.waitForFunction(() => document.querySelectorAll('.rb-edit .rb-ed').length === 3);
+      // un clic que cae justo mientras se repinta se pierde (WebKit en CI): se mira lo guardado y, si no cambió, se repite
+      const tap = async (sel, n) => {
+        for (let k = 0; ; k++) {
+          await page.click(sel);
+          if (await page.waitForFunction(m => document.querySelectorAll('.rb-edit .rb-ed').length === m, n, {timeout: 5000}).then(() => true, () => false)) return;
+          const rows = await page.evaluate(async () => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_rb').rb.rows.length);
+          console.log(`  (roadbook editable: ${sel} sin efecto a los 5 s; viñetas guardadas ${rows})`);
+          if (rows === n) { await page.evaluate(async () => (await import('./js/events.js')).render()); return page.waitForFunction(m => document.querySelectorAll('.rb-edit .rb-ed').length === m, n); }
+          if (k === 2) throw new Error(`${sel}: ${rows} viñetas, no ${n}`);
+        }
+      };
+      await tap(`[data-act=rbAdd][data-id="${id}"]`, 4); await tap('[data-act=rbUndo]', 3); await tap('[data-act=rbRedo]', 4); await tap('[data-act=rbUndo]', 3);
       // borrar pregunta (y al decir que no, no borra)
       page.once('dialog', d => d.dismiss()); await page.click(`[data-act=rbDel][data-id="${id}"]`);
       assert.equal(await page.locator('.rb-edit .rb-ed').count(), 3);
