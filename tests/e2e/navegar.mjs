@@ -363,6 +363,8 @@ export default async () => {
     S = 12; await page.waitForFunction(() => parseFloat((document.getElementById('drv-rec')?.textContent || '').split('·')[1]?.replace(',', '.') || '0') >= 0.2);
     S = 13; await page.click('[data-act=markHere]'); // grabando, el punto va a la grabación
     S = 14; await page.waitForSelector('.mark-edit');
+    // marcar repinta Navegar y el mapa; en WebKit, si el toque cae mientras se repinta, el botón cambia entre pulsar y soltar
+    await page.waitForTimeout(500);
     S = 15; await page.click('[data-act=recToggle]'); await page.waitForSelector('#drv-rec', {state: 'detached'});
     assert.match(await page.textContent('#toast'), /guardado \(\d+[,.]\d km\)/);
     const R = (await layers()).find(l => l.name.startsWith('⏺'));
