@@ -951,8 +951,9 @@ test('Polonia, Chequia, Eslovaquia, Hungría y bálticos: ficha con fuente, viñ
 });
 
 test('Rumanía, Moldavia, Chipre, Malta y microestados: ficha con fuente, rovinieta y viñeta moldava, ferris a Malta y Chipre y ruta base', async () => {
-  const {isSchengen, isEU} = await import('../js/countries.js');
-  const {vignette} = await import('../js/rules.js');
+  const {isSchengen, isEU, isEurope} = await import('../js/countries.js');
+  const {vignette, ruleWarnings} = await import('../js/rules.js');
+  const {stayLimits} = await import('../js/calc.js');
   const val = id => DB.data.find(d => d.id === id);
   const keys = ['economia.fx_eur', 'economia.divisas', 'combustible.gasoleo', 'combustible.gasolina', 'visados.visado.ES', 'aduanas.importacion', 'seguros.carta_verde',
     'carreteras.peajes', 'vida.comida_pp_dia', 'vida.hotel_noche', 'vida.camping_noche', 'mantenimiento.iveco'];
@@ -965,6 +966,17 @@ test('Rumanía, Moldavia, Chipre, Malta y microestados: ficha con fuente, rovini
   }
   assert.ok(['RO', 'CY', 'MT'].every(isEU) && !['MD', 'LI', 'MC', 'SM'].some(isEU));
   assert.ok(isSchengen('RO') && isSchengen('MT') && isSchengen('LI') && !isSchengen('CY') && !isSchengen('MD'));
+  // Mónaco y San Marino: sin controles con Francia e Italia (dentro para la frontera y los 90/180)
+  assert.ok(isSchengen('MC') && isSchengen('SM'));
+  for (const [a, b] of [['FR', 'MC'], ['IT', 'SM']]) assert.equal(DB.borders.find(x => [x.a, x.b].sort().join() === [a, b].sort().join())?.schengen, 'interior', `${a}-${b}`);
+  // Moldavia fuera de la Carta Verde automática de la UE: pregunta por la Carta Verde y, si no la cubre, seguro de frontera (sin precio)
+  assert.ok(!isEurope('MD'));
+  assert.equal(insuranceCost('MD', 10, {greenCard: ['MD']}).eur, 0);
+  assert.equal(insuranceCost('MD', 10, {greenCard: []}).how, 'pendiente');
+  // 90 días en 180 con pasaporte español y 180 días del vehículo
+  const cal = [{c: 'MD', n: 60, from: new Date(2027, 0, 1)}, {c: 'MD', n: 60, from: new Date(2027, 3, 1)}];
+  const lim = stayLimits('MD', 'ES', {MD: 120}, cal);
+  assert.ok(lim.winOver && !lim.visaOver && lim.imax === 180, 'dos estancias de 60 días en 4 meses pasan de 90');
   assert.ok(['LI', 'MC', 'SM'].every(c => doubt(val(`${c}.combustible.gasoleo`))), 'microestados: el gasóleo del vecino, como dato dudoso');
   assert.ok(doubt(val('MD.vida.comida_pp_dia')), 'Moldavia: comida con el nivel de Rumanía, dudoso');
   // Rumanía: 10 días 30 RON; motos gratis; más de 3,5 t, por km
@@ -973,6 +985,9 @@ test('Rumanía, Moldavia, Chipre, Malta y microestados: ficha con fuente, rovini
   assert.equal(vignette('RO', 10, moto), null);
   assert.deepEqual(vignette('RO', 3, truck), {eur: null, heavy: true});
   assert.equal(vignette('MD', 20, car).eur, 12, 'Moldavia: 20 días = tres semanas (12 €), más barato que el mes (16 €)');
+  assert.equal(vignette('MD', 20, {type: 'caravana', mma: 3500, trailer: 1300}).eur, 24, 'Moldavia: el remolque paga otra viñeta');
+  assert.deepEqual(vignette('MD', 20, truck), {eur: 12, heavy: 'doubt'}, 'más de 3,5 t: la de coche, como dato dudoso');
+  assert.ok(ruleWarnings(truck, ['MD'], false).some(([, x]) => /3[.,]?500/.test(x) && /Moldavia/.test(x)), 'aviso de viñeta de pesado sin precio');
   for (const id of ['F_PZL_VLT', 'F_PIR_LMS']) assert.ok(DB.ferries.find(x => x.id === id)?.price_camper_from_eur > 0, id);
   const r = DB.routes.find(x => x.id === 'R_RUMANIA');
   r.legs.forEach(([a, b], i) => { assert.ok(place(a) && place(b), `${a}–${b}`); if (i) assert.equal(r.legs[i - 1][1], a, 'tramos seguidos'); });

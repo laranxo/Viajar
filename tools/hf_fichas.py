@@ -17,7 +17,7 @@ APP_URL = 'https://laranxo.github.io/Viajar/'
 REPO_URL = 'https://github.com/laranxo/viajar'
 # las regiones de data/db.json, agrupadas como se cuentan al usuario
 GROUPS = OrderedDict([
-    ('Europa', ('europa', 'ue', 'resto_europa')),
+    ('Europa', ('europa', 'ue', 'resto_europa', 'este')),
     ('Balcanes y Turquía', ('balcanes', 'turquia')),
     ('Norte de África', ('norte_africa',)),
     ('Norteamérica', ('america',)),

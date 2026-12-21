@@ -103,7 +103,7 @@ def add(g):
                 days = DIAS.get((c, n), days)
                 tramite = DIAS_TRAMITE.get(c) if (c, n) not in DIAS else None  # Wikipedia no da los días: los del visado, como el español
                 d(c, "visados", "dias_max", "Estancia máxima", days, "días", "", tramite or wiki, "estimado" if tramite else "confirmado", "baja" if tramite else "media", "", nat=n, on=ON)
-            if c == "TR":
+            if c == "TR" or (days and c in ("MD", "CY")):  # 90 días en 180
                 d(c, "visados", "ventana", "Periodo en el que se suman las estancias", 180, "días", "", wiki, "confirmado", "media", "", nat=n, on=ON)
     for c in ES_EXTRA:  # mismas reglas que los demás pasaportes de la UE
         txt, eur, cur, *_ = reglas(c, "ES")

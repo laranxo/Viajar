@@ -100,6 +100,7 @@ SRC = {
  "maec_mc": ("MAEC – Recomendaciones de viaje Mónaco (vigentes a 21-12-2026, act. 04-06-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Monaco", "A"),
  "maec_sm": ("MAEC – Recomendaciones de viaje San Marino (vigentes a 21-12-2026, act. 07-03-2025)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=San-Marino", "A"),
  "adac_ro": ("ADAC – Vignette Rumänien (precios de 2026)", "https://www.adac.de/reise-freizeit/maut-vignette/rumaenien/", "D"),
+ "tolls_md": ("Tolls.eu – Viñeta de Moldavia: precios de 2026 (28-02-2026)", "https://www.tolls.eu/moldova", "C"),
  "adac_md": ("ADAC – Vignette Moldau", "https://www.adac.de/reise-freizeit/maut-vignette/moldau/", "D"),
  "bnr_1812": ("Banco Nacional de Rumanía – cambio oficial del 18-12-2026: 5,3491 RON el euro y 0,2666 RON el leu moldavo (vía curs-valutar-bnr.ro)", "https://www.curs-valutar-bnr.ro/curs-valutar-18-decembrie-2026", "C"),
  "anre_md": ("ANRE (Moldavia) – precios máximos del 19 al 21-12-2026 (vía Logos Press, 18-12-2026)", "https://logos-pres.md/noutati/motorina-devine-mai-ieftina-decat-benzina/", "C"),
@@ -135,7 +136,7 @@ COUNTRIES = {
  RO: {"name": "Rumanía", "cur": "RON", "region": "ue"},
  CY: {"name": "Chipre", "cur": "EUR", "region": "ue"},
  MT: {"name": "Malta", "cur": "EUR", "region": "ue"},
- MD: {"name": "Moldavia", "cur": "MDL", "region": "resto_europa"},
+ MD: {"name": "Moldavia", "cur": "MDL", "region": "este"},
  LI: {"name": "Liechtenstein", "cur": "CHF", "region": "resto_europa"},
  MC: {"name": "Mónaco", "cur": "EUR", "region": "resto_europa"},
  SM: {"name": "San Marino", "cur": "EUR", "region": "resto_europa"},
@@ -544,7 +545,7 @@ def add_este(g):
               "Por encima, las autocaravanas pagan la viñeta D2 (ya en el presupuesto) y los camiones, peaje por km (HU-GO).")
     # La U solo la paga el remolque de un vehículo D2; el coche con caravana (D1) no (Hungary-vignette.eu, preguntas frecuentes)
     for k, v in {"dia": 5550, "10dias": 6900, "mes": 11170, "anual": 61760}.items():
-        d(HU, "carreteras", f"vineta_remolque_{k}", f"Viñeta U del remolque de una D2, {per[k][0]}", v, per[k][1], "HUF", "nmf_hu", "confirmado", "alta",
+        d(HU, "carreteras", f"vineta_pesado_remolque_{k}", f"Viñeta U del remolque de una D2, {per[k][0]}", v, per[k][1], "HUF", "nmf_hu", "confirmado", "alta",
           "Precio oficial de 2026. Solo el remolque que lleva un vehículo D2 (más de 3,5 t); el coche con caravana va con la D1 y no la paga (Hungary-vignette.eu).")
     d(PL, "carreteras", "vineta_max_kg", "Peso máximo sin peaje por km", 3500, "kg", "", "adac_pl", "confirmado", "media",
       "Por encima, también autocaravanas: e-TOLL por km en autopistas, vías rápidas y muchas nacionales; no entra en el presupuesto.")
@@ -667,7 +668,12 @@ def add_sur(g):
     d(MD, "visados", "coste", "Coste del visado", 0, "", "EUR", "maec_md", "confirmado", "alta", "", nat="ES")
     d(MD, "aduanas", "importacion", "Importación temporal del vehículo", "Hasta 180 días en 12 meses con el permiso de circulación original", "", "", "vama_md",
       "confirmado", "media", "Norma de aduanas desde el 01-01-2023 para vehículos con matrícula extranjera de particulares (IPN, 2023). Además, viñeta (ver Carreteras).")
+    d(MD, "visados", "dias_max", "Estancia máxima", 90, "días", "", "maec_md", "confirmado", "alta", "", nat="ES")
+    d(MD, "visados", "ventana", "Periodo en el que se suman las estancias", 180, "días", "", "maec_md", "confirmado", "alta", "", nat="ES")
+    d(MD, "aduanas", "dias_max", "Días máximos del vehículo", 180, "días", "", "vama_md", "confirmado", "media", "En 12 meses.")
     d(MD, "aduanas", "coste", "Coste de importación temporal", 0, "", "EUR", "vama_md", "confirmado", "media", "")
+    d(MD, "seguros", "coste", "Seguro fronterizo si la Carta Verde no cubre el país", None, "/15 días", "EUR", "mfa_md", "pendiente", "baja",
+      "Si «MD» está tachado en tu Carta Verde, hay que contratar el seguro de frontera al entrar; no hay precio oficial publicado: pregúntalo en el paso.")
     d(MD, "seguros", "carta_verde", "¿Vale la Carta Verde?", True, "", "", "mfa_md", "confirmado", "alta", "Moldavia pide la Carta Verde para entrar en coche: comprueba que «MD» no está tachado.")
     vida_pli(d, MD, PLI_FOOD[RO], PLI_HOTEL[RO], like="Rumanía")
 
@@ -695,8 +701,8 @@ def add_sur(g):
       "Calafat–Vidin 6 €, Giurgiu–Ruse 2 € (más de 3,5 t, 12 €), motos gratis. Alcohol cero; osos en los bosques: no salgas del vehículo si ves uno (MAEC).")
     d(MD, "carreteras", "peajes", "Peajes y normas", "Viñeta electrónica obligatoria para vehículos con matrícula extranjera (motos no)", "", "", "adac_md",
       "confirmado", "media",
-      "Se compra en gasolineras, en el banco Moldova Agroindbank o por internet (vinieta.gov.md). Con remolque, el doble; más de 3,5 t, más cara (ADAC no da precio): "
-      "la app usa la de coche. Alcohol cero; luces y neumáticos de invierno del 01-11 al 31-03; mejor no conducir de noche fuera de las ciudades (MAEC).")
+      "Se compra en gasolineras, en el banco Moldova Agroindbank o por internet (vinieta.gov.md). El remolque paga otra viñeta igual (ya en el presupuesto); "
+      "más de 3,5 t, más cara (ni ADAC ni Tolls.eu dan precio): la app usa la de coche y lo avisa. Alcohol cero; luces y neumáticos de invierno del 01-11 al 31-03; mejor no conducir de noche fuera de las ciudades (MAEC).")
     d(CY, "carreteras", "peajes", "Peajes y normas", "Sin peajes. Se circula por la IZQUIERDA", "", "", "maec_cy", "confirmado", "alta",
       "Al norte se cruza solo por los pasos de la Línea Verde (Ayios Dometios, Ayios Nikolaos, Pergamos, Zodhia, Limnitis, Dherynia y Lefka) con un seguro aparte que se paga en el paso. "
       "Accidentes muy frecuentes (MAEC).")
@@ -716,6 +722,13 @@ def add_sur(g):
             d(c, "carreteras", f"vineta_{p}", f"Viñeta (hasta 3,5 t), {per[p][0]}", v, per[p][1], cur, src, "confirmado", "media", "Precio de 2026 según ADAC.")
         if max_kg:
             d(c, "carreteras", "vineta_max_kg", "Peso máximo con viñeta", max_kg, "kg", "", src, "confirmado", "media", note)
+    for p, v in {"semana": 4, "mes": 16}.items():
+        d(MD, "carreteras", f"vineta_remolque_{p}", f"Viñeta del remolque, {per[p][0]}", v, per[p][1], "EUR", "tolls_md", "confirmado", "media",
+          "El remolque de un coche paga otra viñeta de la misma categoría (Tolls.eu, precios de 2026).")
+    d(MD, "carreteras", "vineta_max_kg", "Peso máximo con la viñeta de coche", 3500, "kg", "", "tolls_md", "confirmado", "media",
+      "Por encima, viñeta más cara; ni ADAC ni Tolls.eu dan el precio (vinieta.gov.md): la app usa la de coche y avisa.")
+    d(MD, "carreteras", "vineta_pesado_sin_precio", "Viñeta de más de 3,5 t sin precio conocido", True, "", "", "tolls_md", "estimado", "baja",
+      "Dato dudoso: mira el precio en vinieta.gov.md antes de ir.")
 
     # ---------- Seguridad del MAEC ----------
     g["safety"].update({
