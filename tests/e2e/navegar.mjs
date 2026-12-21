@@ -591,6 +591,47 @@ export default async () => {
     }
   });
 
+  await ok('generar viñetas: perfil de serie del vehículo, propuestas con su confianza, aceptar las seguras, vale y descartar', async () => {
+    const L = () => page.evaluate(async () => structuredClone((await import('./js/model.js')).S.layers));
+    const before = (await L()).length;
+    try {
+      // 10 km al este y luego al norte: un giro a la izquierda
+      await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.layers.forEach(l => { delete l.follow; });
+        S.layers.push({id: 'ly_gen', name: 'Pista gen', pts: [], lines: [[[-4, 40], [-3.88, 40], [-3.88, 40.05]]], fine: true, follow: true}); await save(); }); // i18n: no
+      await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForSelector('table.roadbook');
+      await page.click('[data-act=rbGen]'); await page.waitForSelector('.rb-gen');
+      assert.equal(await page.inputValue('[data-ch=rbGenP]'), 'touring', 'el camión de ejemplo: carretera');
+      await page.selectOption('[data-ch=rbGenP]', 'rally');
+      await page.waitForFunction(() => document.querySelector('[data-ch=rbGenV][data-k=maxGap]')?.value === '2');
+      await page.fill('[data-ch=rbGenV][data-k=maxGap]', '4'); await page.press('[data-ch=rbGenV][data-k=maxGap]', 'Tab');
+      await page.waitForFunction(() => document.querySelector('[data-ch=rbGenV][data-k=maxGap]')?.value === '4');
+      await page.click('[data-act=rbGenGo]'); await page.waitForSelector('.rb-edit .rb-ed');
+      assert.match(await page.textContent('.rb-pend'), /por revisar/);
+      const txt = await page.textContent('.rb-edit');
+      assert.match(txt, /Probable|Dudoso/); assert.match(txt, /Seguro/);
+      assert.match(await page.inputValue('.rb-edit [data-ch=rbText] >> nth=0'), /Pista gen/);
+      assert.ok((await page.$$eval('.rb-edit [data-ch=rbText]', a => a.map(x => x.value))).includes('Gira a la izquierda'));
+      const rb = (await L()).find(l => l.id === 'ly_gen').rb;
+      assert.ok(rb.rows.some(r => r.auto?.k === 'go'), 'con «Sigue» cada 4 km como mucho');
+      await page.click('[data-act=rbOkSure]');
+      await page.waitForFunction(async () => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_gen').rb.rows.filter(r => r.auto).length === 1);
+      // la tabla marca con «?» lo que falta por revisar
+      await page.click('[data-act=rbDone]'); await page.waitForSelector('table.roadbook .rb-auto');
+      await page.click('[data-act=rbEdit]'); await page.waitForSelector('.rb-edit [data-act=rbOk]');
+      await page.click('.rb-edit [data-act=rbOk]'); await page.waitForSelector('.rb-pend', {state: 'detached'});
+      // generar otra vez no toca lo revisado; descartar quita una propuesta
+      const n = (await L()).find(l => l.id === 'ly_gen').rb.rows.length;
+      await page.click('[data-act=rbGen]'); await page.click('[data-act=rbGenGo]');
+      await page.waitForFunction(async n => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_gen').rb.rows.length >= n, n);
+      assert.equal((await L()).find(l => l.id === 'ly_gen').rb.rows.filter(r => !r.auto).length, n, 'lo revisado sigue igual');
+      const pend = await page.locator('.rb-edit [data-act=rbNo]').count();
+      if (pend) { await page.click('.rb-edit [data-act=rbNo] >> nth=0'); await page.waitForFunction(p => document.querySelectorAll('.rb-edit [data-act=rbNo]').length === p - 1, pend); }
+      await page.click('[data-act=rbDone]'); await page.click('.mapmodes [data-act=mapPlan]'); await page.waitForSelector('#lmap');
+    } finally {
+      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); await save(); }, before);
+    }
+  });
+
   await ok('potencia del mapa: Ajustes elige Ligero (sin animaciones ni relieve) o Completo, y Automático dice el nivel de ahora', async () => {
     await go('ajustes');
     const sel = '[data-ch=power]'; // i18n: no

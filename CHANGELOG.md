@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.288.0 · 2026-12-21
+- ⚙️ Generar viñetas: en Mapa › 📋 Roadbook, la app propone las viñetas de la pista que sigues según un perfil (Rally, Aventura, Overland, Carretera o Senderismo; de serie, el de tu vehículo): salida, llegada, puntos, gasolineras, giros y «Sigue» cuando pasan muchos km sin nada. Funciona sin conexión. (PR 216)
+- 🔎 Cada propuesta dice su confianza (Seguro, Probable o Dudoso): un giro brusco suele ser un cruce y uno suave, una curva de la carretera. Revísalas con ✓ Vale o ✕ Descartar, o «Aceptar las seguras»; generar otra vez no toca lo ya revisado. (PR 216)
+
 ## 2.286.0 · 2026-12-21
 - ✏️ Roadbook editable: en Mapa › 📋 Roadbook, «Hacer editable» convierte las casillas de la pista que sigues en tus viñetas. Cambia km, icono, texto, peligro (! a !!!) y nota; añade, duplica o borra, con deshacer y rehacer. La pista (el GPX) no se toca. (PR 214)
 - 📌 Si le das la vuelta a la pista o cambia, la app lo avisa y «Recolocar» pone cada viñeta en su sitio por su posición. (PR 214)
