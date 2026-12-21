@@ -671,6 +671,56 @@ export default async () => {
     }
   });
 
+  await ok('navegar con tus viñetas: avanzan al pasarlas (no por cercanía ni por un salto), ◀ ▶ y mando, aviso y solo a mano', async () => {
+    const before = (await page.evaluate(async () => (await import('./js/model.js')).S.layers.length));
+    const lon = km => -4 + km / 85.39, rbNext = () => page.textContent('.drive-rb .rb-next');
+    try {
+      await go('mapa');
+      await page.evaluate(() => { Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+        watchPosition: ok => { window.__fixAt = (lat, lon, heading) => ok({timestamp: Date.now(), coords: {latitude: lat, longitude: lon, speed: 15, heading, altitude: 600, accuracy: 5}}); return 5; },
+        clearWatch: () => {}, getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+      await page.evaluate(async () => {
+        const {S, save} = await import('./js/model.js'), {prepare} = await import('./js/follow.js'), {rbFrom} = await import('./js/rbedit.js');
+        S.layers.forEach(l => { delete l.follow; });
+        const ly = {id: 'ly_nav', name: 'Pista nav', pts: [], lines: [[[-4, 40], [-3.8, 40]]], fine: true, follow: true}, T = prepare(ly);
+        ly.rb = rbFrom(ly, T, [{km: 0, icon: '🏁', name: 'Salida'}, {km: 2, icon: '⬅', name: 'Cruce A'}, {km: 2.05, icon: '➡', name: 'Cruce B'}, {km: 8, icon: '⬆', name: 'Pozo C'}, {km: T.total, icon: '🏁', name: 'Fin'}]);
+        S.layers.push(ly); S.settings.drive = {...(S.settings.drive || {}), truck: ['roadbook', 'track']}; await save(); }); // i18n: no
+      await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.drive-rb .rb-next');
+      await page.waitForFunction(() => window.__fixAt);
+      await page.evaluate(x => window.__fixAt(40, x, 90), lon(1));
+      await page.waitForFunction(() => /Cruce A/.test(document.querySelector('.drive-rb .rb-next')?.textContent || ''));
+      await page.waitForFunction(() => /En 1(,0)? km: ⬅ Cruce A/.test(document.querySelector('#toast')?.textContent || ''));
+      // a 10 m de A aún no la pasó; pasada A, viene B aunque esté a 50 m
+      for (const k of [1.5, 1.995]) { await page.evaluate(x => window.__fixAt(40, x, 90), lon(k)); await page.waitForTimeout(200); }
+      assert.match(await rbNext(), /Cruce A/);
+      await page.evaluate(x => window.__fixAt(40, x, 90), lon(2.03));
+      await page.waitForFunction(() => /Cruce B/.test(document.querySelector('.drive-rb .rb-next')?.textContent || ''));
+      await page.evaluate(x => window.__fixAt(40, x, 90), lon(2.1));
+      await page.waitForFunction(() => /Pozo C/.test(document.querySelector('.drive-rb .rb-next')?.textContent || ''));
+      // un salto suelto del GPS no la mueve; si se repite, sí
+      await page.evaluate(x => window.__fixAt(40, x, 90), lon(15)); await page.waitForTimeout(200);
+      assert.match(await rbNext(), /Pozo C/);
+      await page.evaluate(x => window.__fixAt(40, x, 90), lon(15.1));
+      await page.waitForFunction(() => /Fin/.test(document.querySelector('.drive-rb .rb-next')?.textContent || ''));
+      // a mano: ◀ y ↑ del mando vuelven atrás; ▶ adelante
+      await page.click('.drive-rb [data-act=rbHand][data-d="-1"]'); await page.waitForFunction(() => /Pozo C/.test(document.querySelector('.drive-rb .rb-next')?.textContent || ''));
+      await page.evaluate(() => document.activeElement?.blur?.()); await page.keyboard.press('ArrowUp');
+      await page.waitForFunction(() => /Cruce B/.test(document.querySelector('.drive-rb .rb-next')?.textContent || ''));
+      await page.evaluate(x => window.__fixAt(40, x, 90), lon(15.2)); await page.waitForTimeout(200);
+      assert.match(await rbNext(), /Cruce B/, 'lo que vuelves a mirar se queda');
+      await page.keyboard.press('ArrowDown'); await page.waitForFunction(() => /Pozo C/.test(document.querySelector('.drive-rb .rb-next')?.textContent || ''));
+      await page.click('[data-act=driveOff]');
+      // solo con el GPS: sin ◀ ▶
+      await go('ajustes'); await page.selectOption('[data-ch=rbAdv]', 'gps');
+      await page.waitForFunction(async () => (await import('./js/model.js')).S.settings.rbAdv === 'gps');
+      await go('mapa'); await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.drive-rb .rb-next');
+      assert.equal(await page.$('.drive-rb [data-act=rbHand]'), null);
+      await page.click('[data-act=driveOff]');
+    } finally {
+      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); delete S.settings.rbAdv; delete S.settings.drive?.truck; await save(); delete window.__fixAt; }, before);
+    }
+  });
+
   await ok('potencia del mapa: Ajustes elige Ligero (sin animaciones ni relieve) o Completo, y Automático dice el nivel de ahora', async () => {
     await go('ajustes');
     const sel = '[data-ch=power]'; // i18n: no
