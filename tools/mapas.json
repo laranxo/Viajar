@@ -2004,6 +2004,90 @@
       ],
       "maxzoom": 12,
       "maxMB": 95
+    },
+    "JO": {
+      "name": "Jordania (Amán, mar Muerto, Petra, Wadi Rum, Áqaba)",
+      "country": "JO",
+      "bbox": [
+        34.9,
+        29.1,
+        39.3,
+        33.4
+      ],
+      "maxzoom": 12,
+      "maxMB": 60
+    },
+    "SA-NO": {
+      "name": "Arabia Saudí noroeste (Tabuk, AlUla, paso de Durra)",
+      "country": "SA",
+      "bbox": [
+        34.5,
+        25.5,
+        40.0,
+        29.6
+      ],
+      "maxzoom": 12,
+      "maxMB": 60
+    },
+    "SA-C": {
+      "name": "Arabia Saudí centro y este (Riad, Al Batha)",
+      "country": "SA",
+      "bbox": [
+        44.5,
+        22.5,
+        52.0,
+        26.0
+      ],
+      "maxzoom": 12,
+      "maxMB": 60
+    },
+    "SA-RK": {
+      "name": "Arabia Saudí: carretera del Empty Quarter hasta Omán",
+      "country": "SA",
+      "bbox": [
+        50.0,
+        19.0,
+        55.7,
+        22.8
+      ],
+      "maxzoom": 12,
+      "maxMB": 30
+    },
+    "AE": {
+      "name": "Emiratos Árabes Unidos (Dubái, Abu Dabi, Hatta)",
+      "country": "AE",
+      "bbox": [
+        51.5,
+        22.6,
+        56.4,
+        26.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 80
+    },
+    "OM-N": {
+      "name": "Omán norte (Mascate, Nizwa, Sur, Wahiba)",
+      "country": "OM",
+      "bbox": [
+        55.8,
+        21.5,
+        59.9,
+        26.4
+      ],
+      "maxzoom": 12,
+      "maxMB": 80
+    },
+    "OM-S": {
+      "name": "Omán sur (Dhofar, Salalah)",
+      "country": "OM",
+      "bbox": [
+        51.9,
+        16.6,
+        57.0,
+        19.5
+      ],
+      "maxzoom": 12,
+      "maxMB": 40
     }
   }
 }

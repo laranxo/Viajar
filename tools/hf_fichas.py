@@ -21,6 +21,7 @@ GROUPS = OrderedDict([
     ('Balcanes y Turquía', ('balcanes', 'turquia')),
     ('Norte de África', ('norte_africa',)),
     ('Cáucaso y Asia central', ('ruta_seda',)),
+    ('Oriente Medio', ('oriente_medio',)),
     ('Asia', ('asia',)),
     ('Norteamérica', ('america',)),
 ])

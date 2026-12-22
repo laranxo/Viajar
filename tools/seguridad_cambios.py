@@ -71,6 +71,8 @@ COUNTRIES = {
     'KZ': ('Kazajstan', 'kazakhstan', ['kaz']), 'UZ': ('Uzbekistan', 'uzbekistan', ['uzb']), 'KG': ('Kirguistan', 'kyrgyzstan', ['kgz']),
     'TJ': ('Tayikistan', 'tajikistan', ['tjk']), 'TM': ('Turkmenistan', 'turkmenistan', ['tkm']),
     'MN': ('Mongolia', 'mongolia', ['mng']), 'IR': ('Iran', 'iran', ['irn']),
+    'JO': ('Jordania', 'jordan', ['jor']), 'SA': ('Arabia-Saudi', 'saudi-arabia', ['sau']),
+    'AE': ('Emiratos-Arabes-Unidos', 'united-arab-emirates', ['are']), 'OM': ('Oman', 'oman', ['omn']),
 }
 
 
@@ -178,7 +180,8 @@ US_TAG = {'ES': 'SP', 'FR': 'FR', 'PT': 'PO', 'AD': 'AN', 'IT': 'IT', 'MA': 'MO'
           'DE': 'GM', 'BE': 'BE', 'NL': 'NL', 'LU': 'LU', 'DK': 'DA', 'IE': 'EI', 'SE': 'SW', 'FI': 'FI', 'NO': 'NO', 'IS': 'IC',
           'PL': 'PL', 'CZ': 'EZ', 'SK': 'LO', 'HU': 'HU', 'LT': 'LH', 'LV': 'LG', 'EE': 'EN',
           'RO': 'RO', 'MD': 'MD', 'CY': 'CY', 'MT': 'MT', 'LI': 'LS', 'MC': 'MN', 'SM': 'SM', 'JP': 'JA', 'KR': 'KS', 'GE': 'GG', 'AM': 'AM', 'AZ': 'AJ',
-          'KZ': 'KZ', 'UZ': 'UZ', 'KG': 'KG', 'TJ': 'TI', 'TM': 'TX', 'MN': 'MG', 'IR': 'IR'}
+          'KZ': 'KZ', 'UZ': 'UZ', 'KG': 'KG', 'TJ': 'TI', 'TM': 'TX', 'MN': 'MG', 'IR': 'IR',
+          'JO': 'JO', 'SA': 'SA', 'AE': 'AE', 'OM': 'MU'}
 US_NAME = {'ES': 'Spain', 'FR': 'France', 'PT': 'Portugal', 'AD': 'Andorra', 'IT': 'Italy', 'MA': 'Morocco', 'MR': 'Mauritania', 'DZ': 'Algeria',
            'TN': 'Tunisia', 'LY': 'Libya', 'EG': 'Egypt', 'SI': 'Slovenia', 'HR': 'Croatia', 'BA': 'Bosnia and Herzegovina', 'RS': 'Serbia',
            'ME': 'Montenegro', 'XK': 'Kosovo', 'AL': 'Albania', 'MK': 'North Macedonia', 'BG': 'Bulgaria', 'GR': 'Greece', 'TR': 'Turkey',
@@ -187,7 +190,8 @@ US_NAME = {'ES': 'Spain', 'FR': 'France', 'PT': 'Portugal', 'AD': 'Andorra', 'IT
            'SE': 'Sweden', 'FI': 'Finland', 'NO': 'Norway', 'IS': 'Iceland',
            'PL': 'Poland', 'CZ': 'Czechia', 'SK': 'Slovakia', 'HU': 'Hungary', 'LT': 'Lithuania', 'LV': 'Latvia', 'EE': 'Estonia',
            'RO': 'Romania', 'MD': 'Moldova', 'CY': 'Cyprus', 'MT': 'Malta', 'LI': 'Liechtenstein', 'MC': 'Monaco', 'SM': 'San Marino', 'JP': 'Japan', 'KR': 'South Korea', 'GE': 'Georgia', 'AM': 'Armenia', 'AZ': 'Azerbaijan',
-           'KZ': 'Kazakhstan', 'UZ': 'Uzbekistan', 'KG': 'Kyrgyzstan', 'TJ': 'Tajikistan', 'TM': 'Turkmenistan', 'MN': 'Mongolia', 'IR': 'Iran'}
+           'KZ': 'Kazakhstan', 'UZ': 'Uzbekistan', 'KG': 'Kyrgyzstan', 'TJ': 'Tajikistan', 'TM': 'Turkmenistan', 'MN': 'Mongolia', 'IR': 'Iran',
+           'JO': 'Jordan', 'SA': 'Saudi Arabia', 'AE': 'United Arab Emirates', 'OM': 'Oman'}
 
 
 def us_levels(raw):
