@@ -1,0 +1,34 @@
+# TEMPORAL: medir las pruebas en paralelo; se quita antes de fusionar
+name: Medir
+on:
+  push:
+    branches: [claude/project-thread-1zahbd]
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    name: medir ${{ matrix.browser }} ${{ matrix.n }}
+    runs-on: ubuntu-latest
+    # Imagen oficial de Playwright, con los navegadores y sus dependencias ya puestos: instalarlos con apt se quedaba
+    # hasta 25 min parado con el espejo de Ubuntu lento. Su versión y la del paquete «playwright» tienen que ser la misma.
+    container:
+      image: mcr.microsoft.com/playwright:v${{ matrix.playwright }}-resolute
+      options: --user 1001 --ipc=host
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        n: [1, 2, 3, 4, 5]
+        playwright: ['1.66.1']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Paquetes de las pruebas de pantalla
+        run: npm install --no-save --no-package-lock playwright@${{ matrix.playwright }} axe-core
+      - name: Pruebas de pantalla (${{ matrix.browser }})
+        run: node tests/e2e.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}
