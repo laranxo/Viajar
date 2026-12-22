@@ -11,7 +11,9 @@ import {realConsumption} from '../consumo.js';
 import {compute} from '../calc.js';
 import {quickForm} from '../quickexp.js';
 import {calcCard} from '../fxcalc.js';
-import {compress, putPhoto, getPhoto, showPhoto, fillPhotos, dayPhotoId, DAY_MAX} from '../photos.js';
+import {compressDay, putPhoto, getPhoto, showPhoto, fillPhotos, dayPhotoId, origId, DAY_MAX, EXIF_HEAD} from '../photos.js';
+import {keepOriginal, storedOriginals, spaceText, isFull, origMode} from '../originals.js';
+import {moveBtn} from '../originalsui.js';
 import {dropPhotos} from '../profiles.js';
 import {readExif, placeByTime} from '../exif.js';
 import {storageSpace} from '../restore.js';
@@ -82,7 +84,7 @@ function dayPhotos(day) {
     ${hq('hoy.fotos')}<div class="ph-row">${ids.map((id, i) => html`<span class="ph"><button type="button" class="ph-see" data-act="dayPhotoSee" data-id="${id}" aria-label="${t('hoy.photo.see', {n: i + 1})}"><img data-ph="${id}" alt=""></button><button type="button" class="sm" data-act="dayPhotoDel" data-id="${id}" aria-label="${t('hoy.photo.del', {n: i + 1})}">✕</button></span>`)}
     ${ids.length < DAY_MAX ? room ? html`<label class="btn sm" for="h_photo">📷 ${t('hoy.photo.add')}</label><input type="file" id="h_photo" accept="image/*" multiple data-ch="dayPhoto" hidden>`
     : html`<button type="button" class="sm" data-act="dayPhotoPro">📷 ${t('hoy.photo.add')}</button>` : ''}</div>
-    <span id="h_space" class="small muted" aria-live="polite"></span></div>`;
+    <span id="h_space" class="small muted" aria-live="polite"></span><span id="h_orig"></span></div>`;
 }
 
 /** Medias del viaje frente al día que se mira: €, litros, km, l/100 km y cada partida (real y previsto). */
@@ -103,15 +105,19 @@ function pace(J, E, D, d0, st) {
   </tbody></table></div>` : ''}`;
 }
 
-/** Miniaturas del día y espacio que ocupa la app en el móvil (las fotos son lo que más pesa). */
+/**
+ * Miniaturas del día, espacio que ocupa la app (las fotos son lo que más pesa) y, con los originales en una carpeta,
+ * los que esperan en la app a pasar a ella (el navegador pide un toque para escribir).
+ */
 export async function after() {
   await fillPhotos($('#hf'));
-  const sp = $('#hf img[data-ph]') && await storageSpace(), el = $('#h_space'); // i18n: no (selector)
-  if (!sp || !el?.isConnected) return;
-  const pct = sp.quota ? Math.round(sp.usage / sp.quota * 100) : 0;
-  el.textContent = t('hoy.photo.space', {used: megas(sp.usage), quota: megas(sp.quota), pct});
-  el.classList.toggle('bad', pct >= 80 || sp.free < 200 * 1048576);
+  if (!$('#hf img[data-ph]')) return; // i18n: no (selector)
+  const [sp, orig] = await Promise.all([storageSpace(), storedOriginals()]), el = $('#h_space'), box = $('#h_orig');
+  const info = spaceText(sp, orig.length);
+  if (info && el?.isConnected) { el.textContent = info.text; el.classList.toggle('bad', info.low); }
+  if (box?.isConnected && origMode() === 'carpeta') box.innerHTML = moveBtn(orig.length);
 }
+
 
 // al añadir o quitar una foto se repinta Hoy: antes, lo escrito en «El día» (texto, noche…) pasa al día para no perderlo
 const dayPhotoOf = id => S.days.find(d => d.photos?.includes(id));
@@ -120,12 +126,14 @@ on('change', 'dayPhoto', async el => {
   const files = [...el.files]; el.value = '';
   if (!files.length) return;
   const d = formDay(), ids = d.photos ||= [], J = journal().id;
-  let n = 0, moved = 0;
+  let n = 0, moved = 0, out = 0;
+  const sp = await storageSpace();
+  if (spaceText(sp)?.low) toast(t('orig.low', {free: megas(Math.max(0, sp.free))}));
   for (const f of files) {
     // fase 7: la hora en que se hizo y dónde (de la foto o, si no lo trae, de lo grabado a esa hora)
     // solo la hora de la propia foto: la del archivo suele ser la de elegirla o recibirla (iPhone, WhatsApp)
     // el EXIF va al principio del archivo (64 KB como mucho): no hace falta leer la foto entera
-    const ex = await f.slice(0, 128 * 1024).arrayBuffer().then(readExif).catch(() => ({})), time = ex.time ?? null;
+    const ex = await f.slice(0, EXIF_HEAD).arrayBuffer().then(readExif).catch(() => ({})), time = ex.time ?? null;
     const tp = ex.lat == null && placeByTime(time, S.layers);
     const pos = ex.lat != null ? {lat: ex.lat, lon: ex.lon, by: 'exif'} : tp ? {...tp, by: 'track'} : null;
     // de otro día del diario que ya existe (y con sitio): va a ese día
@@ -133,12 +141,14 @@ on('change', 'dayPhoto', async el => {
     const to = other && (other.photos?.length || 0) < DAY_MAX && canAdd('fotos', other.photos?.length || 0) ? other : d, list = to.photos ||= [];
     if (list.length >= DAY_MAX || !allowAdd('fotos', list.length)) break;
     try {
-      const id = dayPhotoId(); await putPhoto(id, await compress(f)); list.push(id); n++;
+      const id = dayPhotoId(); await putPhoto(id, await compressDay(f)); list.push(id); n++;
       if (pos) (to.photoAt ||= {})[id] = {lat: pos.lat, lon: pos.lon, by: pos.by, ...time && {t: time}};
       if (to !== d) moved++;
-    } catch { toast(t('doc.photo.fail')); break; }
+      // el original, después de la foto: si no cabe, la foto del día ya está guardada y se avisa
+      try { if (await keepOriginal(id, f, to.date) === 'pendiente') out++; } catch (e) { toast(isFull(e) ? t('orig.full') : t('orig.fail')); }
+    } catch (e) { toast(isFull(e) ? t('orig.full') : t('doc.photo.fail')); break; }
   }
-  if (n) toast(t('hoy.photo.added', {n}) + (moved ? ' ' + t('hoy.photo.moved', {n: moved}) : ''));
+  if (n) toast(t('hoy.photo.added', {n}) + (moved ? ' ' + t('hoy.photo.moved', {n: moved}) : '') + (out ? ' ' + t('orig.waiting', {n: out}) : ''));
   if (files.length > n && ids.length >= DAY_MAX) toast(t('hoy.photo.max', {max: DAY_MAX}));
   return commit();
 });
@@ -150,7 +160,7 @@ on('click', 'dayPhotoDel', async el => {
   if ($('#hf')) formDay(); // i18n: no (selector)
   d.photos = d.photos.filter(x => x !== el.dataset.id);
   if (d.photoAt) delete d.photoAt[el.dataset.id];
-  await dropPhotos([el.dataset.id]);
+  await dropPhotos([el.dataset.id, origId(el.dataset.id)]);
   return commit();
 });
 on('change', 'hoyDate', el => { date = el.value || today(); spot = null; render(); });

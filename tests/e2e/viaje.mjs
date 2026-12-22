@@ -171,6 +171,12 @@ export default async () => {
     assert.match(gpx.txt, /<name>Noche 1: [^<]+<\/name>/);
     assert.match(gpx.txt, /<name>Frontera España → Marruecos<\/name>/); // i18n: no
     assert.match(gpx.txt, /<trkseg><trkpt /);
+    // las paradas en orden como ruta (rte), para las apps que recalculan el camino; la app la lee aparte, en su orden
+    assert.match(gpx.txt, /<rte><name>[^<]*<\/name><rtept lat="[-\d.]+" lon="[-\d.]+"><name>[^<]+<\/name><\/rtept>/);
+    assert.ok(gpx.txt.indexOf('<rte>') < gpx.txt.indexOf('<trk>'), 'en el orden de GPX 1.1: wpt, rte, trk');
+    const rte = await page.evaluate(async a => { const {parseGeo} = await import('./js/gpx.js'), {scn} = await import('./js/model.js'), {compute} = await import('./js/calc.js');
+      const L = compute(scn()).legs; return [parseGeo(a).rte.map(p => p.name), [L[0].A.name, ...L.map(r => r.B.name)]]; }, gpx.txt);
+    assert.deepEqual(rte[0], rte[1]);
     const kml = await get('kml');
     assert.match(kml.name, /\.kml$/);
     assert.match(kml.txt, /<kml xmlns="http:\/\/www\.opengis\.net\/kml\/2\.2">/);

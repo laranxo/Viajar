@@ -280,7 +280,7 @@ details.more[open]>summary::after{content:'menos';font-size:0.75rem}
 details.more>p{margin-top:0}
 .stops.dl{padding:0;list-style:none;margin:6px 0}
 .stops.dl li>span{min-width:0;flex:1}
-.stops.dl li>button,.stops.dl li>.btns{flex:none}
+.stops.dl li>button{flex:none}.stops.dl li>.btns{flex:0 1 auto;max-width:100%} /* con muchos botones, que bajen de línea y no se salgan del móvil */
 /* Listas largas en bloques plegables por país o categoría (foldGroups, components.js). Mapa: en cada zona, nombre y tamaño a la izquierda, botones apilados a la derecha y lo que abarca debajo a todo el ancho (pantallas estrechas) */
 details.grp{margin:0;border-bottom:1px solid var(--line)}details.grp>summary{padding:8px 0;font-weight:400}details.grp>:not(summary){margin:0 0 8px;padding-left:10px;border-left:2px solid var(--line)}
 .stops.dl li.mz{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:start}
@@ -513,7 +513,9 @@ details.smenu .menu>*{justify-content:flex-start;text-align:start}.danger{color:
 .drive-top.mini .chip>span{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drive-top.mini .chip>.hq{position:relative;top:auto;right:auto;margin:0;flex:none;width:24px;height:24px;min-height:0;padding:0;font-size:0.8125rem;box-shadow:none}
 .drive-top.mini .chip.warn{border:2px solid var(--warn)}
-.drive-top.mini .btns{gap:6px;flex-wrap:nowrap;flex:none}
+.drive-top.mini .btns{gap:6px;flex-wrap:nowrap;flex:none;align-items:center}
+/* ⋯ y ✕ iguales: 44 px, con su signo en el centro */
+.drive-top.mini .btns>button,.drive-top.mini .btns>.smenu>summary{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 10px;line-height:1}
 .drive-top.mini :is(button,.btn):not(.hq){min-height:44px;min-width:44px;padding:0 10px;font-size:1.125rem;border-radius:12px;background:var(--card);box-shadow:0 2px 6px #0003}
 .drive-top.mini button.pri:not(.hq){background:var(--acc);color:var(--on-acc)}
 .navi .leaflet-top{top:calc(60px + env(safe-area-inset-top))}
@@ -697,7 +699,7 @@ table.roadbook tr.done{opacity:.45}table.roadbook tr.next{background:var(--soft)
 .rb-gen-f{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.rb-gen-f input.num{width:5em}
 .rb-conf{font-size:.8125rem;padding:2px 8px;border-radius:10px;border:1px solid var(--line)}
 .rb-conf.c-sure{color:var(--ok)}.rb-conf.c-likely{color:var(--warn)}.rb-conf.c-doubt{color:var(--bad)}
-.rb-auto{color:var(--warn);font-weight:700}.rb-pend{align-items:center;gap:8px}
+.rb-auto{color:var(--warn);font-weight:700}.rb-ok{color:var(--ok);font-weight:700}.rb-pend{align-items:center;gap:8px}
 @media print{.rb-ed-bar,.rb-edit,.rb-stale,.rb-gen,.rb-pend{display:none}}
 /* Tablero (Manu 2026-12-20, aprovechar el espacio): fichas en 3 columnas con el mapa y 2 sin él, etiqueta corta de una línea;
    con el mapa, la siguiente parada y Marcar/Grabar van encima del mapa (el mapa sigue con el 64 % de la pantalla) */
@@ -845,3 +847,69 @@ button.hq{width:24px;height:24px} /* mínimo de WCAG 2.2 (2.5.8): 24 px */
 :root[data-grande] .row>.nobr{flex:1 1 auto}:root[data-grande] :is(h1,h2,h3,h4) .nobr{white-space:normal}:root[data-grande] :is(h1,h2,h3,h4){hyphens:auto}
 :root[data-grande] .set-find .set-jump{flex-wrap:wrap}
 .panel-read{margin:0 0 8px}
+/* Roadbook de rally en Navegar (moto y 4x4, Manu 2026-12-21 «viñetas mucho más grandes», como DMD2): tarjetas con el km total
+   enorme, su número y el parcial en recuadro, el dibujo del cruce, el texto y el CAP; lo demás (parcial, brújula…) al lado.
+   Las letras van con el ancho del roadbook (cqw), no de la pantalla: con mapa al lado o sin él, caben igual */
+#drv-rb:has(.rb-rally){container-type:inline-size}
+.rb-rally .rb-cards{list-style:none;margin:0;padding:0;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}
+.rb-card{display:grid;grid-template-columns:minmax(0,32fr) minmax(0,30fr) minmax(0,38fr);min-height:clamp(100px,21vh,200px)}
+.rb-rally.no-tul .rb-km>b{font-size:max(18px,min(calc(60cqw / var(--n,5)),12vh,76px))}
+.rb-rally.no-tul .rb-card{grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
+.rb-card+.rb-card{border-top:2px solid var(--ink)}.rb-card>div{position:relative;min-width:0;padding:4px 8px}.rb-card>div+div{border-left:2px solid var(--ink)}
+.rb-card.next{background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.rb-km>b{display:block;font-size:max(18px,min(calc(44cqw / var(--n,5)),12vh,76px));font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rb-num{position:absolute;left:0;bottom:0;background:var(--ink);color:var(--bg);padding:1px 7px;font-weight:700;font-size:clamp(13px,4cqw,20px)}
+.rb-part{position:absolute;right:6px;bottom:6px;border:2px solid var(--ink);padding:0 6px;font-weight:700;font-size:clamp(15px,min(6.5cqw,6vh),34px);font-variant-numeric:tabular-nums}
+.rb-tul{display:flex;align-items:center;justify-content:center}.rb-card .rb-tulip{width:100%;height:100%;max-height:clamp(84px,19vh,190px)}
+.rb-card .rb-ic{font-size:clamp(36px,12cqw,84px)}
+.rb-txt{display:flex;flex-direction:column;justify-content:space-between;gap:4px;font-weight:700;font-size:clamp(14px,4.6cqw,26px);line-height:1.15;overflow-wrap:anywhere}
+.rb-txt .rb-note{font-weight:400;font-size:.8em}
+.rb-capb{align-self:flex-start;border:2px solid var(--ink);padding:0 6px;font-size:clamp(16px,min(6.5cqw,6.5vh),36px);font-variant-numeric:tabular-nums}
+.rb-ll{font-weight:400;font-size:clamp(10px,2.6cqw,14px);border:1px solid var(--ink);padding:0 4px;align-self:flex-end;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* la que acabas de pasar: una franja baja, sin recuadros */
+.rb-card.done{opacity:.5;min-height:0}.rb-card.done .rb-km>b{font-size:clamp(20px,7cqw,40px)}
+.rb-card.done :is(.rb-part,.rb-capb,.rb-ll,.rb-note,.rb-num){display:none}.rb-card.done .rb-tulip{max-height:clamp(32px,6vh,56px)}
+.rb-card.done .rb-ic{font-size:clamp(20px,6cqw,40px)}.rb-card.done .rb-txt{font-size:clamp(12px,3.6cqw,18px)}
+.rb-to{display:flex;align-items:baseline;gap:8px;padding:4px 10px;border:2px solid var(--ink);border-radius:10px;background:var(--card)}
+.rb-to>b{font-size:clamp(26px,9cqw,52px);font-variant-numeric:tabular-nums}.rb-to>small{text-transform:uppercase}
+.rb-parts{display:flex;flex-wrap:wrap;gap:4px 14px}
+/* con el roadbook de rally, más sitio para él: primero (tras la barra), el mapa baja al 30 % y, apaisado, va a un lado */
+.drive:has(.rb-cards)>.drive-top{order:-2}.drive:has(.rb-cards)>#drv-rb{order:-1}
+.navi:has(.rb-cards){grid-template-rows:minmax(0,30fr) minmax(0,70fr)}
+.navi .drive:has(.rb-cards) .drive-mark{bottom:calc(70% + 24px)}
+/* el mapa queda bajo: la próxima parada deja sitio a los botones de marcar, a la derecha */
+.navi .drive:has(.rb-cards) .drive-next{right:72px}
+/* Manu 2026-12-21 (Doogee S98 Pro, 411 px, letra grande): en vertical el mapa queda bajo (30 %). Marcar y grabar, solo
+   con su icono, en fila arriba a la derecha; la siguiente parada, en una línea abajo (no tapa tu posición, en el centro);
+   sin + y − (se amplía con dos dedos); y los créditos, en una línea que se despliega al tocarla */
+@media (orientation:portrait) and (max-width:759px),(orientation:portrait) and (max-height:599px){
+  .navi .drive:has(.rb-cards) .drive-mark{top:calc(60px + env(safe-area-inset-top));bottom:auto}
+  .navi .drive:has(.rb-cards) .drive-mark>.btns{flex-direction:row}
+  .navi .drive:has(.rb-cards) .drive-mark>.btns>button{min-height:48px;min-width:48px;padding:0 10px;font-size:1.25rem}
+  .navi .drive:has(.rb-cards) .drive-mark>.btns .lbl{display:none}
+  .navi .drive:has(.rb-cards) .drive-mark .mark-edit{top:calc(100% + 8px);bottom:auto}
+  .navi .drive:has(.rb-cards) .drive-next{top:auto;bottom:calc(70% + 58px)}
+  .navi:has(.rb-cards) .leaflet-bottom.leaflet-left{bottom:20px} /* la escala, encima de la línea de créditos */
+  .navi:has(.rb-cards) .drive-next>div{padding:4px 10px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+  .navi:has(.rb-cards) .drive-next>div>:is(b,span){min-width:0;overflow:hidden;text-overflow:ellipsis}.navi:has(.rb-cards) .drive-next>div>b{flex:none;max-width:75%}
+  .navi:has(.rb-cards) .drive-next>div>small{display:none}
+  .navi:has(.rb-cards) .drive .drive-next>div>b{font-size:1.125rem}
+  .navi:has(.rb-cards) .leaflet-top{top:calc(116px + env(safe-area-inset-top))}
+  .navi:has(.rb-cards) .leaflet-control-zoom{display:none}
+  .navi:has(.rb-cards) .leaflet-control-attribution{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 16px)}
+  .navi:has(.rb-cards) .leaflet-control-attribution:is(:hover,:focus-within){white-space:normal}
+}
+/* pantalla baja (mapa de menos de ~200 px): la siguiente parada, sin llegar a la fila de botones, y sin ◎ ni capas (no caben) */
+@media (orientation:portrait) and (max-height:700px){.navi .drive:has(.rb-cards) .drive-next{right:120px}.navi:has(.rb-cards) .leaflet-top{display:none}}
+@media(orientation:landscape),(min-width:760px) and (min-height:600px){
+  .navi:has(.rb-cards){grid-template-rows:none;grid-template-columns:minmax(0,28%) minmax(0,1fr)}
+  .navi .drive:has(.rb-cards) .drive-mark{right:auto;left:max(8px,calc(28% - 132px));bottom:36px}
+  .navi .drive:has(.rb-cards) .drive-next{right:auto;width:calc(28% - 16px)}
+  /* sin mapa: lo demás en una columna a la izquierda, como los totalizadores y la brújula de DMD2; con mapa, el mapa es esa columna */
+  .drive:has(.rb-cards):not(.navi .drive){grid-template-columns:minmax(140px,28%) minmax(0,1fr);grid-auto-flow:row dense}
+  .drive:has(.rb-cards):not(.navi .drive)>*,.drive:has(.rb-cards):not(.navi .drive) .drive-kpis>div{grid-column:1}
+  .drive:has(.rb-cards):not(.navi .drive)>:is(.drive-top,.drive-btns){grid-column:1/-1}
+  .drive:has(.rb-cards):not(.navi .drive)>#drv-rb{grid-column:2;grid-row:2/span 40}
+  .drive:has(.rb-cards):not(.navi .drive) .drive-odo>div:first-child{grid-column:1}
+  .drive:has(.rb-cards) .rb-card:not(.done){min-height:clamp(88px,27vh,200px)}
+}

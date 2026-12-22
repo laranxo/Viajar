@@ -1,6 +1,8 @@
 // Mapa › «Mapas y pistas»: mapas sin conexión (detallado con su relieve y zonas ligeras) para descargar o quitar,
 // exportar la ruta en GPX o KML e importar pistas, con sus botones (ver, seguir, dar la vuelta, a paradas, quitar).
 // La pantalla (views/mapa.js) los pinta debajo del mapa y en la pestaña de la hoja; las listas se rellenan tras pintar.
+import {fitLine} from './fitui.js';
+import {packButtons} from './trippackui.js';
 import {html, tmd} from './html.js';
 import {t} from './i18n.js';
 import {hq} from './helpitems.js';
@@ -18,7 +20,7 @@ import {on, commit, render} from './events.js';
 import {layerStops} from './stopsui.js';
 import {mapIndex, mapIndexes, mapsState, downloadMap, removeMap, routeMapsTodo} from './basemap.js';
 import {zoneIndex, savedZones, saveZone, removeZone, routeZones} from './offline.js';
-import {$, fmt, fdate, list, toast, download, shortName, slug, sure} from './util.js';
+import {$, fmt, fdate, list, toast, download, shortName, slug, sure, today, isDay} from './util.js';
 import {OWN_BASE, RELIEF_LAYER, baseName, layerName, COLORS} from './mapdefs.js';
 import {act} from './stats.js';
 import {askOuting, outingAsk, outingTag} from './outingsui.js';
@@ -40,19 +42,22 @@ export const mapsBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h
   <h2>${t('map.gpx')} ${hq('mapa.gpx')}</h2>
   <div class="card">
     <div class="row"><button data-act="tripExport" data-k="gpx">${t('map.gpx.scenario')}</button><button data-act="tripExport" data-k="kml">${t('map.kml.scenario')}</button>
-      <label class="btn" for="gpxIn">${t('map.gpx.import')}</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden></div>
+      <label class="btn" for="gpxIn">${t('map.gpx.import')}</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden>
+      ${packButtons()}</div>
     <div class="small muted note">${tmd('map.gpx.note')}</div>
     ${S.layers.length ? html`<h3>${t('map.imported')}</h3>${outingAsk()}<ul class="stops dl tracks">${S.layers.map(trackRow)}</ul>` : ''}
   </div>`;
 
-/** Una pista importada: su color, nombre y tamaño, y 👁 verla o no, ⇄ darle la vuelta, → Paradas y ✕ quitarla. */
+/** Una pista importada: su color, nombre y tamaño, y 👁 verla o no, ⇄ darle la vuelta, ✔ comprobada por mí, → Paradas y ✕ quitarla. */
 const trackRow = (l, i) => html`<li class="trk${l.hide ? ' off' : ''}"><span class="lg" style="background:${l.color || COLORS.user}"></span>
   <b>${l.name}</b> <span class="small muted">${l.recOn ? '⏺ ' + t('rec.on') + ' · ' : ''}${l.lines.length ? fmt(linesKm(l.lines), 1) + ' km · ' : ''}
-    ${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}${l.hide ? ' · ' + t('map.trk.hidden') : ''}</span>
-  ${outingTag(l, i)}
+    ${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}${l.rte?.length ? ' · ' + t('map.trk.rte', {n: l.rte.length}) : ''}${l.hide ? ' · ' + t('map.trk.hidden') : ''}${
+  isDay(l.checked) ? ' · ✔ ' + t('map.trk.checkedOn', {date: fdate(l.checked)}) : ''}</span>
+  ${outingTag(l, i)}${fitLine(l, i)}
   <span class="btns"><button class="sm" data-act="layerHide" data-i="${i}" aria-pressed="${!l.hide}">${l.hide ? '🚫 ' + t('map.trk.show') : '👁 ' + t('map.trk.hide')}</button>
   <button class="sm" data-act="layerFollow" data-i="${i}" aria-pressed="${!!l.follow}" ${l.lines.length && !l.recOn ? '' : 'disabled'}>🧭 ${l.follow ? t('map.trk.following') : t('map.trk.follow')}</button>
   <button class="sm" data-act="layerFlip" data-i="${i}" ${l.recOn ? 'disabled' : ''}>⇄ ${t('map.trk.flip')}</button>
+  <button class="sm" data-act="layerCheck" data-i="${i}" aria-pressed="${String(isDay(l.checked))}" ${l.recOn ? 'disabled' : ''}>✔ ${t('map.trk.check')}</button>
   <button class="sm" data-act="layerStops" data-i="${i}">${t('map.gpx.toStops')}</button>
   <button class="sm" data-act="layerGpx" data-i="${i}">⬇ GPX</button>
   <button class="sm" data-act="layerDel" data-i="${i}" aria-label="${t('map.layerDel')}">✕</button></span></li>`;
@@ -118,9 +123,9 @@ export async function fillZones() {
 on('click', 'tripExport', async el => { const f = await tripFile(scn(), el.dataset.k); download(f.name, f.text, f.mime); });
 on('change', 'gpxImport', async el => {
   const f = el.files[0]; if (!f) return;
-  const {pts, lines, times} = parseGeo(await f.text());
+  const {pts, lines, times, rte} = parseGeo(await f.text());
   if (!pts.length && !lines.length) return toast(t('map.gpx.empty'));
-  const ly = newLayer(f.name, {pts, lines, ...(times ? {times} : {})}); S.layers.push(ly); askOuting(ly); act('gpx-importado');
+  const ly = newLayer(f.name, {pts, lines, ...(times ? {times} : {}), ...(rte ? {rte} : {})}); S.layers.push(ly); askOuting(ly); act('gpx-importado');
   toast(t('map.gpx.done', {pts: pts.length, lines: lines.length}));
   return commit();
 });
@@ -129,8 +134,14 @@ on('click', 'layerDel', async el => { if (!S.layers[+el.dataset.i] || !sure(S.la
 on('click', 'layerGpx', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return;
   download(`${slug(ly.name) || 'pista'}.gpx`, rbGpx(ly), 'application/gpx+xml'); });
 on('click', 'layerHide', el => { const ly = S.layers[+el.dataset.i]; if (!ly) return; ly.hide = !ly.hide; return commit(); });
+// «comprobada por mí»: la recorriste y sabes cómo está (hoy); otra vez, se quita
+on('click', 'layerCheck', el => {
+  const ly = S.layers[+el.dataset.i]; if (!ly || ly.recOn) return;
+  if (isDay(ly.checked)) delete ly.checked; else { ly.checked = today(); toast(t('map.trk.checked')); }
+  return commit();
+});
 // grabando no se le da la vuelta: lo siguiente se uniría al principio
-on('click', 'layerFlip', el => { const ly = S.layers[+el.dataset.i]; if (!ly || ly.recOn) return; ly.lines = flipLines(ly.lines); ly.pts = [...ly.pts].reverse(); toast(t('map.trk.flipped')); return commit(); });
+on('click', 'layerFlip', el => { const ly = S.layers[+el.dataset.i]; if (!ly || ly.recOn) return; ly.lines = flipLines(ly.lines); ly.pts = [...ly.pts].reverse(); if (ly.rte) ly.rte = [...ly.rte].reverse(); toast(t('map.trk.flipped')); return commit(); });
 on('click', 'layerFollow', el => { // una sola a la vez: la que sigues en Navegar (y se ve, aunque estuviera oculta)
   const ly = S.layers[+el.dataset.i]; if (!ly || ly.recOn) return;
   const go = !ly.follow; S.layers.forEach(l => { delete l.follow; }); if (go) { ly.follow = true; ly.hide = false; toast(t('map.trk.followOn')); }

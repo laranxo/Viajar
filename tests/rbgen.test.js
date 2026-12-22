@@ -29,6 +29,40 @@ test('un giro brusco de 90° (cruce) sale con confianza alta; recto, nada', () =
   assert.deepEqual(findTurns(prepare(track([...seg([0, 0], [4, 0]), [4, 0]])), P), []);
 });
 
+test('la viñeta va en la esquina aunque la pista vaya con ruido: el texto y el dibujo del cruce dicen lo mismo (Manu 2026-12-21)', async () => {
+  const {tulipOf} = await import('../js/tulip.js');
+  // un punto cada 100 m con un vaivén de ~9 m (como un GPS o el ejemplo de Merzouga): 2 km al este, gira 60° a la derecha
+  const wob = (a, b) => seg(a, b, 0.1).map(([x, y], i) => i ? [x + 0.009 * Math.sin(i * 0.9), y + 0.009 * Math.sin(i * 0.9)] : [x, y]);
+  const T = prepare(track([...wob([0, 0], [2, 0]), ...wob([2, 0], [2 + 2 * Math.cos(-Math.PI / 3), 2 * Math.sin(-Math.PI / 3)]), [3, -1.732]]));
+  const [x] = findTurns(T, P);
+  assert.ok(Math.abs(x.km - 2) < 0.02, `en la esquina, no 100 m antes o después (km ${x.km})`);
+  assert.equal(x.side, 'R');
+  const d = tulipOf(T, x.km).t;
+  assert.ok(d > 30 && Math.sign(d) === Math.sign(x.angle), `el dibujo gira como el texto (${d}° frente a ${x.angle}°)`);
+});
+
+test('en una pista limpia, la viñeta va en el vértice; dos giros seguidos, cada uno en su esquina', async () => {
+  const {tulipOf} = await import('../js/tulip.js');
+  const leg = (a, deg, km) => [a[0] + km * Math.cos(deg * Math.PI / 180), a[1] + km * Math.sin(deg * Math.PI / 180)];
+  // 2 km al este y gira 50° a la derecha
+  const T = prepare(track([...seg([0, 0], [2, 0]), ...seg([2, 0], leg([2, 0], -50, 2)), leg([2, 0], -50, 2)]));
+  const [x] = findTurns(T, RB_PROFILES.rally);
+  assert.ok(Math.abs(x.km - 2) < 0.011, `en el vértice (km ${x.km})`);
+  assert.ok(Math.abs(tulipOf(T, x.km).t - 50) < 5, 'el dibujo, los mismos 50°');
+  // 50° a la derecha en el km 2 y 90° a la derecha 160 m después: dos viñetas, cada una en su sitio
+  const c = leg([2, 0], -50, 0.16), d = leg(c, -140, 2);
+  const R = findTurns(prepare(track([...seg([0, 0], [2, 0]), ...seg([2, 0], c), ...seg(c, d), d])), RB_PROFILES.rally);
+  assert.equal(R.length, 2, JSON.stringify(R));
+  assert.ok(Math.abs(R[0].km - 2) < 0.011 && Math.abs(R[1].km - 2.16) < 0.011, JSON.stringify(R));
+});
+
+test('un giro descartado antes no vuelve aunque ahora caiga hasta 150 m más allá (en su esquina)', () => {
+  const ly = track([...seg([0, 0], [3, 0]), [3, 0]]), T = prepare(ly);
+  const rb = {v: 1, rows: [], no: [{km: 1.3, k: 'turn'}]};
+  const at = km => rbMerge(rb, ly, T, [{km, icon: '➡', text: 'x', auto: {k: 'turn', c: 0.5}}], 0.05).rows.length;
+  assert.equal(at(1.42), 0); assert.equal(at(1.6), 1);
+});
+
 test('una curva suave y larga (la carretera) no es un cruce: confianza baja o nada; en zigzag suave, nada', () => {
   // arco de 90° con 400 m de radio (~630 m de curva)
   const arc = Array.from({length: 64}, (_, i) => { const a = i / 63 * Math.PI / 2; return [1 + 0.4 * Math.sin(a), 0.4 - 0.4 * Math.cos(a)]; });

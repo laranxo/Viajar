@@ -10,6 +10,7 @@
 import {uid, today} from './util.js';
 import {t} from './i18n.js';
 import {migrate, versionOf, STATE_VERSION} from './migrate.js';
+import {rbShared} from './rbedit.js';
 
 export const TYPE = 'xeito-sync';
 /** Lo que no viaja: ajustes del móvil, datos en línea, lo que cada uno tiene elegido en pantalla, el propio registro y la
@@ -18,7 +19,7 @@ const SKIP_TOP = new Set(['live', 'sync', 'active', 'vehicleId', 'journalId', 'i
 /** Clave del almacén con los envíos guardados (es de cada perfil). */
 export const SENT = 'sync:sent';
 const SKIP_SETTINGS = new Set(['orsKey', 'mapsUrl', 'offlineZones', 'mapBase', 'mapLayers', 'mapLayersAll', 'mapFull', 'driveMap', 'drvBgSeen', 'odo', 'power', 'powerSlow',
-  'charts', 'hiddenTabs', 'autoUpdate', 'autoTrace', 'privacyNoted', 'voice']);
+  'charts', 'hiddenTabs', 'autoUpdate', 'autoTrace', 'privacyNoted', 'voice', 'goal']);
 /** Envíos de este móvil que se guardan para usarlos de base (los más recientes). */
 const KEEP_SENT = 5;
 /** Listas en las que un registro igual salvo el id es el mismo (los escenarios y el vehículo de ejemplo de cada móvil). */
@@ -44,19 +45,31 @@ export function payload(st) {
 }
 /**
  * Una pista o capa de puntos tal como viaja: sin lo que es de este móvil (la grabación en marcha, su última lectura y
- * las fotos y notas de voz de los puntos marcados, que se quedan aquí). Lo recibido pasa también por aquí.
+ * las fotos y notas de voz de los puntos marcados, que se quedan aquí) ni lo «comprobado por mí» de la pista y de sus
+ * viñetas (lo comprobó quien lleva este móvil, no el compañero). Lo recibido pasa también por aquí.
  */
 const travelLayer = l => {
   if (!isObj(l)) return l;
-  const {recOn: _r, last: _l, ...x} = l;
+  const {recOn: _r, last: _l, checked: _c, ...x} = l;
   if (Array.isArray(x.pts)) x.pts = x.pts.map(p => { if (!isObj(p)) return p; const {photo: _p, audio: _a, ...y} = p; return y; });
+  if (isObj(x.rb)) x.rb = rbShared(x.rb);
   return x;
 };
-/** Tras juntar: a cada pista de aquí le vuelve lo suyo (grabación en marcha y fotos y voz de sus puntos, por su hora). */
+/** Lo «comprobado por mí» de la pista m de aquí, vuelto a la juntada l: el de la pista y el de cada viñeta (por su id). */
+function localChecks(m, l) {
+  const ok = new Map((m.rb?.rows || []).filter(r => r?.ok).map(r => [r.id, r.ok]));
+  const rb = ok.size && isObj(l.rb) && Array.isArray(l.rb.rows) ? {...l.rb, rows: l.rb.rows.map(r => ok.has(r?.id) ? {...r, ok: ok.get(r.id)} : r)} : l.rb;
+  return {...l, ...m.checked ? {checked: m.checked} : {}, ...rb !== l.rb ? {rb} : {}};
+}
+/**
+ * Tras juntar: a cada pista de aquí le vuelve lo suyo (grabación en marcha, fotos y voz de sus puntos, por su hora, y
+ * lo comprobado por mí).
+ */
 function localLayers(mine, merged) {
   const L = new Map((mine || []).filter(l => isObj(l) && l.id != null).map(l => [l.id, l]));
-  return merged.map(l => {
-    const m = isObj(l) && L.get(l.id); if (!m) return l;
+  return merged.map(l0 => {
+    const m = isObj(l0) && L.get(l0.id); if (!m) return l0;
+    const l = localChecks(m, l0);
     const media = new Map((m.pts || []).filter(p => p?.at && (p.photo || p.audio)).map(p => [p.at, p]));
     // cada foto a un solo punto (el primero con esa hora): uno repetido no comparte la de aquí y no la borra al quitarlo
     const pts = Array.isArray(l.pts) ? l.pts.map(p => { const q = media.get(p?.at); if (!q) return p; media.delete(p.at);

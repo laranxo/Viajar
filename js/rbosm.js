@@ -7,6 +7,8 @@ import {bearing, segDist} from './util.js';
 import {snap} from './follow.js';
 import {pointAt} from './rbedit.js';
 import {turn, turnKind, JUNCTIONS} from './rbgen.js';
+import {fitTags} from './fit.js';
+import {fordDepth, isFord} from './limits.js';
 
 /** Metros a cada lado de la pista en los que se buscan caminos (el GPS y los mapas no coinciden al metro). */
 export const OSM_R = 20;
@@ -64,9 +66,10 @@ const GATES = {gate: 'gate', lift_gate: 'gate', swing_gate: 'gate', chain: 'gate
  * Lo que dice OpenStreetMap a lo largo de la pista T (follow.prepare), con data = parseOsm(…): {items: [{km, kind, …}]
  * en orden, cover: tramos [desde, hasta] (km) con algún camino del mapa junto a la pista}. Clases: cruce donde sigues recto ('straight'), giras ('xturn', con side y angle) o tomas una bifurcación
  * ('fork', side), rotonda, vado, puente, túnel, barrera ('gate', 'cattle') y cambio de firme ('unpaved', 'paved').
+ * ways: por qué camino va la pista, [[desde, hasta, etiquetas que cuentan para la aptitud (js/fit.js)]] en km.
  */
 export function osmFeatures(T, data, r = OSM_R) {
-  if (!T?.total || !data) return {items: [], cover: []};
+  if (!T?.total || !data) return {items: [], cover: [], ways: []};
   const rk = r / 1000, out = [], {nodes, ways} = data;
   const near = p => { const s = snap(T, p); return s.off <= rk && s.along > 0.05 && s.along < T.total - 0.05 ? s.along : null; };
   // ramales de cada nodo: hacia el nodo anterior y el siguiente de cada camino que pasa por él (sin aceras ni entradas)
@@ -98,16 +101,17 @@ export function osmFeatures(T, data, r = OSM_R) {
   // vados y barreras sueltos (nodos con etiquetas)
   for (const n of nodes.values()) {
     const g = n.tags; if (!g) continue;
-    const kind = g.ford && g.ford !== 'no' ? 'ford' : Object.hasOwn(GATES, g.barrier || '') ? GATES[g.barrier] : null; if (!kind) continue;
-    const km = near(n); if (km != null) out.push({km, kind, icon: kind === 'ford' ? '🌊' : '🚧'});
+    const kind = isFord(g) ? 'ford' : Object.hasOwn(GATES, g.barrier || '') ? GATES[g.barrier] : null; if (!kind) continue;
+    const km = near(n), depth = kind === 'ford' ? fordDepth(g) : null;
+    if (km != null) out.push({km, kind, icon: kind === 'ford' ? '🌊' : '🚧', ...depth != null ? {depth} : {}});
   }
-  const {items, cover} = alongWays(T, ways, nodes, rk);
+  const {items, cover, runs} = alongWays(T, ways, nodes, rk);
   out.push(...items);
   // un sitio, una cosa: lo primero de cada clase a menos de 40 m, y una sola rotonda por rotonda (tiene muchos nodos)
   const res = [];
   for (const x of out.sort((a, b) => a.km - b.km)) if (!res.some(y => (y.kind === x.kind || isJunction(y) && isJunction(x)) && Math.abs(y.km - x.km) < 0.04
     || x.ring && y.ring === x.ring)) res.push(x);
-  return {items: res.map(({ring: _r, ...x}) => ({...x, km: +x.km.toFixed(3)})), cover};
+  return {items: res.map(({ring: _r, ...x}) => ({...x, km: +x.km.toFixed(3)})), cover, ways: runs};
 }
 
 const isJunction = x => JUNCTIONS.has(x.kind);
@@ -130,33 +134,43 @@ function alongWays(T, ways, nodes, rk) {
   const cell = 0.005, grid = new Map(), key = (la, lo) => `${Math.floor(la / cell)}:${Math.floor(lo / cell)}`;
   for (const w of ways) for (let k = 1; k < w.nodes.length; k++) {
     const a = nodes.get(w.nodes[k - 1]), b = nodes.get(w.nodes[k]); if (!a || !b) continue;
-    const ks = new Set([key(a.lat, a.lon), key(b.lat, b.lon)]);
+    // en todas las celdas por las que pasa (en el desierto hay rectas de km sin nodos en medio), no solo en las de sus puntas
+    const n = Math.ceil(Math.max(Math.abs(b.lat - a.lat), Math.abs(b.lon - a.lon)) / cell), ks = new Set();
+    for (let i = 0; i <= n; i++) ks.add(key(a.lat + (b.lat - a.lat) * i / Math.max(n, 1), a.lon + (b.lon - a.lon) * i / Math.max(n, 1)));
     for (const c of ks) { const l = grid.get(c) || []; l.push({a, b, w}); grid.set(c, l); }
   }
   // el camino por el que va la pista: el de antes si sigue cerca; si no, el más cerca que vaya en su dirección (no uno
   // que la cruza por encima o por debajo: un puente sobre ella no es un puente por el que pasa)
+  // las aceras y carriles bici junto a una carretera no cuentan si la carretera está a mano (para la aptitud, js/fit.js)
   const wayAt = (p, dir, prev) => {
-    let best = null;
+    let road = null, any = null, again = false;
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const s of grid.get(`${Math.floor(p.lat / cell) + i}:${Math.floor(p.lon / cell) + j}`) || []) {
       const {d} = segDist(p, s.a, s.b); if (d > rk) continue;
-      if (s.w === prev) return s.w;
+      if (s.w === prev) { again = true; continue; }
       const a = Math.abs(turn(bearing(s.a, s.b), dir)); if (a > 35 && a < 145) continue;
-      if (!best || d < best.d) best = {d, w: s.w};
+      if (!any || d < any.d) any = {d, w: s.w};
+      if (!footOnly(s.w.tags) && !ignored(s.w.tags) && (!road || d < road.d)) road = {d, w: s.w};
     }
-    return best?.w || null;
+    if (again && (!road || !footOnly(prev.tags) && !ignored(prev.tags))) return prev;
+    return road?.w || any?.w || null;
   };
-  const out = [], cover = [];
-  let prev = null, surf = null, surfFrom = 0, cand = null;
+  const out = [], cover = [], runs = [];
+  let prev = null, surf = null, surfFrom = 0, cand = null, run = null;
   for (let km = 0; km <= T.total; km += STEP) {
     const dir = bearing(pointAt(T, Math.max(0, km - 0.015)), pointAt(T, Math.min(T.total, km + 0.015)));
     const w = wayAt(pointAt(T, km), dir, prev), g = w?.tags || {};
     if (w) { const c = cover.at(-1); if (c && km - c[1] <= STEP * 1.5) c[1] = +km.toFixed(3); else cover.push([+km.toFixed(3), +km.toFixed(3)]); }
+    if (w) { // trozos seguidos por caminos con las mismas etiquetas: lo que hace falta para saber si cabe tu vehículo
+      const ft = fitTags(w.tags), sig = JSON.stringify(ft), end = +Math.min(T.total, km + STEP).toFixed(3);
+      if (run?.sig === sig && km - run.r[1] <= STEP * 0.5) run.r[1] = end; else { run = {sig, r: [+km.toFixed(3), end, ft]}; runs.push(run.r); }
+    }
     const flag = k => g[k] && g[k] !== 'no' && !(prev?.tags[k] && prev.tags[k] !== 'no');
     if (w && km > 0.05) {
       if (flag('bridge')) out.push({km, kind: 'bridge', icon: '🌉'});
       if (flag('tunnel')) out.push({km, kind: 'tunnel', icon: '⚠'});
-      if (flag('ford')) out.push({km, kind: 'ford', icon: '🌊'});
     }
+    // un vado cuenta también si la pista empieza en él (para la aptitud, js/fit.js: los vados van por estos puntos)
+    if (w && flag('ford')) { const depth = fordDepth(g); out.push({km, kind: 'ford', icon: '🌊', ...depth != null ? {depth} : {}}); }
     if (w) prev = w;
     const s = w ? surfaceOf(g) : null;
     if (s == null) continue;
@@ -167,5 +181,5 @@ function alongWays(T, ways, nodes, rk) {
     if (cand > 0.05 && cand - surfFrom >= SURFACE_KEEP) out.push({km: cand, kind: s, icon: s === 'unpaved' ? '🪨' : '🛣'});
     surf = s; surfFrom = cand; cand = null;
   }
-  return {items: out, cover};
+  return {items: out, cover, runs};
 }

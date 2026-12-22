@@ -101,6 +101,8 @@ export const toNum = v => {
 /** Número de un campo con toNum, o null si está vacío o no es un número (nunca NaN). */
 export const numOrNull = v => { const n = toNum(v); return Number.isFinite(n) ? n : null; };
 
+/** ¿Es un día «AAAA-MM-DD»? */
+export const isDay = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
 /** Fecha local (AAAA-MM-DD) de un momento (Date o lo que acepte new Date). */
 export const localDay = (d = new Date()) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
 /** Fecha local de hoy en formato AAAA-MM-DD. */
@@ -159,8 +161,8 @@ export const telOf = p => String(p || '').replace(/[^\d+]/g, '');
 /** Texto apto para un nombre de archivo: letras sin tilde y cifras, lo demás «_» (algún navegador descarta un nombre con tildes). */
 export const slug = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '');
 
-/** Bytes en MB, para el espacio que ocupa la app (Ajustes, fotos del día en Hoy). */
-export const megas = b => fmt(b / 1e6, b < 1e8 ? 1 : 0) + ' MB'; // i18n: no (unidad)
+/** Bytes en MB (o en GB desde 1 GB), para el espacio que ocupa la app (Ajustes, fotos del día en Hoy). */
+export const megas = b => b >= 1e9 ? fmt(b / 1e9, 1) + ' GB' : fmt(b / 1e6, b < 1e8 ? 1 : 0) + ' MB'; // i18n: no (unidad)
 
 /** Distancia en línea recta (km) entre dos puntos {lat, lon}. */
 export function haversine(a, b) {
