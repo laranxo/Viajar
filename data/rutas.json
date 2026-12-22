@@ -1719,6 +1719,187 @@
      "consulted": "2026-12-22"
     }
    ]
+  },
+  "R_RAJASTAN": {
+   "summary": {
+    "es": "Dos semanas por el norte de la India desde Delhi: el Taj Mahal en Agra, Jaipur y sus fuertes, y Udaipur entre lagos, con vuelta a Delhi por autopista. Por tierra desde Europa no se llega: la frontera con Pakistán está cerrada, así que el vehículo viaja en barco. Carnet de Passages y aviso a la FIAA; sin Carta Verde. El permiso español no vale en la India. Peajes sin efectivo (FASTag o UPI). El MAEC pide no acercarse a la frontera con Pakistán en Rajastán y no conducir de noche. Mejor de octubre a marzo.",
+    "en": "Two weeks through northern India from Delhi: the Taj Mahal in Agra, Jaipur and its forts, and Udaipur among its lakes, returning to Delhi by motorway. You cannot drive here from Europe: the border with Pakistan is closed, so the vehicle travels by ship. Carnet de Passages and notice to the FIAA; no Green Card. The Spanish licence is not valid in India. Cashless tolls (FASTag or UPI). Spain’s foreign ministry asks you to keep away from the Pakistan border in Rajasthan and not to drive at night. Best from October to March.",
+    "fr": "Deux semaines dans le nord de l’Inde depuis Delhi : le Taj Mahal à Agra, Jaipur et ses forts, et Udaipur entre ses lacs, retour à Delhi par l’autoroute. Impossible d’y arriver par la route depuis l’Europe : la frontière avec le Pakistan est fermée, le véhicule voyage donc en bateau. Carnet de Passages et avis à la FIAA ; pas de Carte verte. Le permis espagnol n’est pas valable en Inde. Péages sans espèces (FASTag ou UPI). Le ministère espagnol demande de ne pas approcher la frontière pakistanaise au Rajasthan et de ne pas conduire de nuit. Idéal d’octobre à mars.",
+    "de": "Zwei Wochen durch Nordindien ab Delhi: das Taj Mahal in Agra, Jaipur und seine Festungen und Udaipur zwischen Seen, zurück nach Delhi über die Autobahn. Aus Europa kommt man auf dem Landweg nicht hin: Die Grenze zu Pakistan ist geschlossen, das Fahrzeug reist also per Schiff. Carnet de Passages und Meldung bei der FIAA; keine Grüne Karte. Der spanische Führerschein gilt in Indien nicht. Maut ohne Bargeld (FASTag oder UPI). Das spanische Außenministerium rät, sich in Rajasthan von der Grenze zu Pakistan fernzuhalten und nachts nicht zu fahren. Am besten von Oktober bis März.",
+    "it": "Due settimane nel nord dell’India da Delhi: il Taj Mahal ad Agra, Jaipur e i suoi forti, e Udaipur tra i laghi, con ritorno a Delhi in autostrada. Dall’Europa non ci si arriva via terra: la frontiera con il Pakistan è chiusa, quindi il veicolo viaggia in nave. Carnet de Passages e avviso alla FIAA; niente Carta verde. La patente spagnola non vale in India. Pedaggi senza contanti (FASTag o UPI). Il ministero degli Esteri spagnolo chiede di stare lontani dalla frontiera con il Pakistan in Rajasthan e di non guidare di notte. Meglio da ottobre a marzo."
+   },
+   "see": [
+    {
+     "place": "AGR",
+     "what": {
+      "es": "el Taj Mahal y el fuerte de Agra",
+      "en": "the Taj Mahal and Agra Fort",
+      "fr": "le Taj Mahal et le fort d’Agra",
+      "de": "das Taj Mahal und das Rote Fort von Agra",
+      "it": "il Taj Mahal e il forte di Agra"
+     }
+    },
+    {
+     "place": "JAI",
+     "what": {
+      "es": "el fuerte de Amber y el Palacio de los Vientos",
+      "en": "Amber Fort and the Palace of the Winds",
+      "fr": "le fort d’Amber et le palais des Vents",
+      "de": "das Fort Amber und der Palast der Winde",
+      "it": "il forte di Amber e il Palazzo dei Venti"
+     }
+    },
+    {
+     "place": "UDR",
+     "what": {
+      "es": "el Palacio de la Ciudad sobre el lago Pichola",
+      "en": "the City Palace on Lake Pichola",
+      "fr": "le City Palace au bord du lac Pichola",
+      "de": "der Stadtpalast am Pichola-See",
+      "it": "il City Palace sul lago Pichola"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Rajasthan",
+     "url": "https://en.wikivoyage.org/wiki/Rajasthan",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
+    },
+    {
+     "source_name": "Wikivoyage – Agra",
+     "url": "https://en.wikivoyage.org/wiki/Agra",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
+    }
+   ]
+  },
+  "R_NEPAL": {
+   "summary": {
+    "es": "Tres semanas de Delhi a Katmandú: Varanasi junto al Ganges, la frontera de Sunauli, Lumbini (donde nació Buda), Pokhara bajo los Annapurnas, la selva de Chitwan y el valle de Katmandú. Visado de Nepal en la frontera, con dólares en efectivo. Carreteras de montaña estrechas y lentas: no conduzcas de noche. El MAEC pide evitar la zona de las inundaciones al norte de Katmandú (Rasuwa, Nuwakot, Dhading). En el monzón (junio a septiembre), desprendimientos. Mejor de octubre a noviembre y de febrero a abril.",
+    "en": "Three weeks from Delhi to Kathmandu: Varanasi on the Ganges, the Sunauli border, Lumbini (the Buddha’s birthplace), Pokhara below the Annapurnas, the Chitwan jungle and the Kathmandu valley. Nepal visa at the border, with cash dollars. Narrow, slow mountain roads: do not drive at night. Spain’s foreign ministry asks you to avoid the flood area north of Kathmandu (Rasuwa, Nuwakot, Dhading). In the monsoon (June to September), landslides. Best in October and November and from February to April.",
+    "fr": "Trois semaines de Delhi à Katmandou : Varanasi au bord du Gange, la frontière de Sunauli, Lumbini (lieu de naissance du Bouddha), Pokhara sous les Annapurnas, la jungle de Chitwan et la vallée de Katmandou. Visa népalais à la frontière, avec des dollars en espèces. Routes de montagne étroites et lentes : ne conduisez pas de nuit. Le ministère espagnol demande d’éviter la zone des inondations au nord de Katmandou (Rasuwa, Nuwakot, Dhading). Pendant la mousson (juin à septembre), glissements de terrain. Idéal en octobre et novembre et de février à avril.",
+    "de": "Drei Wochen von Delhi nach Kathmandu: Varanasi am Ganges, die Grenze bei Sunauli, Lumbini (Geburtsort Buddhas), Pokhara unter den Annapurnas, der Dschungel von Chitwan und das Kathmandutal. Nepal-Visum an der Grenze, mit Dollar in bar. Enge, langsame Bergstraßen: nachts nicht fahren. Das spanische Außenministerium rät, das Überschwemmungsgebiet nördlich von Kathmandu (Rasuwa, Nuwakot, Dhading) zu meiden. Im Monsun (Juni bis September) Erdrutsche. Am besten im Oktober und November und von Februar bis April.",
+    "it": "Tre settimane da Delhi a Kathmandu: Varanasi sul Gange, la frontiera di Sunauli, Lumbini (dove nacque il Buddha), Pokhara sotto gli Annapurna, la giungla di Chitwan e la valle di Kathmandu. Visto del Nepal alla frontiera, con dollari in contanti. Strade di montagna strette e lente: non guidare di notte. Il ministero degli Esteri spagnolo chiede di evitare la zona delle alluvioni a nord di Kathmandu (Rasuwa, Nuwakot, Dhading). Nel monsone (da giugno a settembre), frane. Meglio a ottobre e novembre e da febbraio ad aprile."
+   },
+   "see": [
+    {
+     "place": "VNS",
+     "what": {
+      "es": "los ghats del Ganges al amanecer",
+      "en": "the Ganges ghats at dawn",
+      "fr": "les ghats du Gange à l’aube",
+      "de": "die Ghats am Ganges bei Sonnenaufgang",
+      "it": "i ghat del Gange all’alba"
+     }
+    },
+    {
+     "place": "PKR",
+     "what": {
+      "es": "el lago Phewa y el amanecer sobre los Annapurnas desde Sarangkot",
+      "en": "Phewa Lake and sunrise over the Annapurnas from Sarangkot",
+      "fr": "le lac Phewa et le lever du soleil sur les Annapurnas depuis Sarangkot",
+      "de": "der Phewa-See und der Sonnenaufgang über den Annapurnas von Sarangkot",
+      "it": "il lago Phewa e l’alba sugli Annapurna da Sarangkot"
+     }
+    },
+    {
+     "place": "CTW",
+     "what": {
+      "es": "el parque nacional de Chitwan (rinocerontes)",
+      "en": "Chitwan National Park (rhinos)",
+      "fr": "le parc national de Chitwan (rhinocéros)",
+      "de": "der Chitwan-Nationalpark (Nashörner)",
+      "it": "il parco nazionale di Chitwan (rinoceronti)"
+     }
+    },
+    {
+     "place": "KTM",
+     "what": {
+      "es": "las plazas Durbar de Katmandú, Patan y Bhaktapur",
+      "en": "the Durbar Squares of Kathmandu, Patan and Bhaktapur",
+      "fr": "les places Durbar de Katmandou, Patan et Bhaktapur",
+      "de": "die Durbar-Plätze von Kathmandu, Patan und Bhaktapur",
+      "it": "le piazze Durbar di Kathmandu, Patan e Bhaktapur"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Nepal",
+     "url": "https://en.wikivoyage.org/wiki/Nepal",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
+    },
+    {
+     "source_name": "Wikivoyage – Varanasi",
+     "url": "https://en.wikivoyage.org/wiki/Varanasi",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
+    }
+   ]
+  },
+  "R_KARAKORUM": {
+   "summary": {
+    "es": "AVISO DEL MAEC: «buena parte del territorio pakistaní no es seguro»; desaconseja absolutamente Baluchistán (la entrada por tierra desde Irán) y llama «especialmente desaconsejable» al tramo por carretera entre Abbottabad y Gilgit, que esta ruta recorre. Dos semanas y media de Lahore a Passu por la carretera del Karakórum: Islamabad, el valle del Indo, Gilgit y Hunza, bajo picos de más de 7.000 m. Desprendimientos que cortan la carretera durante horas. Entrada a Gilgit-Baltistán: 2.000 PKR. Carnet de Passages o garantía bancaria. Drones prohibidos. Mejor de mayo a octubre.",
+    "en": "SPAIN’S FOREIGN MINISTRY WARNS: «much of Pakistan’s territory is not safe»; it advises absolutely against Balochistan (the overland way in from Iran) and calls the road stretch between Abbottabad and Gilgit, which this route follows, «especially inadvisable». Two and a half weeks from Lahore to Passu along the Karakoram Highway: Islamabad, the Indus valley, Gilgit and Hunza, below peaks over 7,000 m. Landslides block the road for hours. Entry to Gilgit-Baltistan: 2,000 PKR. Carnet de Passages or bank guarantee. Drones banned. Best from May to October.",
+    "fr": "AVERTISSEMENT DU MINISTÈRE ESPAGNOL : «une bonne partie du territoire pakistanais n’est pas sûre» ; il déconseille absolument le Baloutchistan (l’entrée par la route depuis l’Iran) et juge «particulièrement déconseillé» le tronçon routier entre Abbottabad et Gilgit, que suit cet itinéraire. Deux semaines et demie de Lahore à Passu par la route du Karakoram : Islamabad, la vallée de l’Indus, Gilgit et la Hunza, sous des sommets de plus de 7 000 m. Glissements de terrain qui coupent la route pendant des heures. Entrée au Gilgit-Baltistan : 2 000 PKR. Carnet de Passages ou garantie bancaire. Drones interdits. Idéal de mai à octobre.",
+    "de": "WARNUNG DES SPANISCHEN AUSSENMINISTERIUMS: «Ein Großteil des pakistanischen Gebiets ist nicht sicher»; es rät absolut von Belutschistan ab (dem Landweg aus dem Iran) und nennt den Straßenabschnitt zwischen Abbottabad und Gilgit, dem diese Route folgt, «besonders nicht ratsam». Zweieinhalb Wochen von Lahore nach Passu über den Karakorum-Highway: Islamabad, das Industal, Gilgit und Hunza, unter Gipfeln von über 7.000 m. Erdrutsche sperren die Straße stundenlang. Einfahrt nach Gilgit-Baltistan: 2.000 PKR. Carnet de Passages oder Bankgarantie. Drohnen verboten. Am besten von Mai bis Oktober.",
+    "it": "AVVISO DEL MINISTERO DEGLI ESTERI SPAGNOLO: «buona parte del territorio pakistano non è sicura»; sconsiglia in assoluto il Belucistan (l’ingresso via terra dall’Iran) e definisce «particolarmente sconsigliabile» il tratto stradale tra Abbottabad e Gilgit, che questo percorso segue. Due settimane e mezza da Lahore a Passu lungo la strada del Karakorum: Islamabad, la valle dell’Indo, Gilgit e la Hunza, sotto cime di oltre 7.000 m. Frane che bloccano la strada per ore. Ingresso nel Gilgit-Baltistan: 2.000 PKR. Carnet de Passages o garanzia bancaria. Droni vietati. Meglio da maggio a ottobre."
+   },
+   "see": [
+    {
+     "place": "LHE",
+     "what": {
+      "es": "el fuerte y la mezquita Badshahi de Lahore",
+      "en": "Lahore Fort and the Badshahi Mosque",
+      "fr": "le fort de Lahore et la mosquée Badshahi",
+      "de": "das Fort von Lahore und die Badshahi-Moschee",
+      "it": "il forte di Lahore e la moschea Badshahi"
+     }
+    },
+    {
+     "place": "KRM",
+     "what": {
+      "es": "los fuertes de Baltit y Altit y el valle de Hunza",
+      "en": "Baltit and Altit forts and the Hunza valley",
+      "fr": "les forts de Baltit et d’Altit et la vallée de la Hunza",
+      "de": "die Festungen Baltit und Altit und das Hunzatal",
+      "it": "i forti di Baltit e Altit e la valle della Hunza"
+     }
+    },
+    {
+     "place": "PSU",
+     "what": {
+      "es": "los conos de Passu y el lago Attabad",
+      "en": "the Passu Cones and Attabad Lake",
+      "fr": "les cônes de Passu et le lac Attabad",
+      "de": "die Passu-Kegel und der Attabad-See",
+      "it": "i coni di Passu e il lago Attabad"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Karakoram Highway",
+     "url": "https://en.wikivoyage.org/wiki/Karakoram_Highway",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
+    },
+    {
+     "source_name": "Wikivoyage – Hunza Valley",
+     "url": "https://en.wikivoyage.org/wiki/Hunza_Valley",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
+    }
+   ]
   }
  }
 }

@@ -70,8 +70,8 @@ export function rbRows(legs, T = null) {
     const rows = ly?.rb ? rbRowsOf(ly.rb, P, rbStale(ly)).map(r => ({...r, photo: rowMedia(r, ly.pts, 'photo'), audio: rowMedia(r, ly.pts, 'audio')}))
       : trackRows(P);
     if (rbStyle() !== 'rally') return rows;
-    const o = osmOf(ly); // en rally (4x4 y moto), cada casilla con el dibujo de su cruce
-    return rows.map(r => ({...r, tulip: tulipOf(P, r.km, o)}));
+    const o = osmOf(ly); // en rally (4x4 y moto), cada casilla con el dibujo de su cruce: el tuyo o el de la pista
+    return rows.map(r => ({...r, tulip: r.tul || tulipOf(P, r.km, o)}));
   }
   const rows = routeRows(legs, l => pointsAlongLeg(l, fuelPoints(), RB_FUEL_KM)), kinds = RELIEF[driveGroup(S.vehicle?.type)];
   if (!rows.length) return rows;

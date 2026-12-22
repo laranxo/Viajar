@@ -10,7 +10,7 @@ export const DB_FIELDS = {
   meta: ['region', 'notes'],
   data: ['label', 'value', 'notes'],
   sources: ['name'],
-  safety: ['summary', 'source_name'],
+  safety: ['summary', 'source_name', 'avoid.text'],
   fuel_points: ['name', 'notes', 'source_name'],
   climate: ['name', 'period', 'source_name', 'power.source_name'],
   seasons: ['name', 'text', 'source_name'],

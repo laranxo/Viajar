@@ -2088,6 +2088,90 @@
       ],
       "maxzoom": 12,
       "maxMB": 40
+    },
+    "IN-N": {
+      "name": "India norte (Delhi, Agra, Jaipur)",
+      "country": "IN",
+      "bbox": [
+        74.5,
+        25.5,
+        79.5,
+        29.5
+      ],
+      "maxzoom": 12,
+      "maxMB": 95
+    },
+    "IN-RJ": {
+      "name": "India Rajastán sur (Udaipur, Ajmer)",
+      "country": "IN",
+      "bbox": [
+        72.5,
+        23.5,
+        76.5,
+        26.5
+      ],
+      "maxzoom": 12,
+      "maxMB": 95
+    },
+    "IN-UP": {
+      "name": "India Uttar Pradesh este (Lucknow, Varanasi, Gorakhpur)",
+      "country": "IN",
+      "bbox": [
+        79.5,
+        24.8,
+        84.5,
+        28.0
+      ],
+      "maxzoom": 12,
+      "maxMB": 95
+    },
+    "NP-O": {
+      "name": "Nepal oeste y centro (Lumbini, Pokhara)",
+      "country": "NP",
+      "bbox": [
+        80.0,
+        26.8,
+        84.2,
+        30.5
+      ],
+      "maxzoom": 12,
+      "maxMB": 60
+    },
+    "NP-E": {
+      "name": "Nepal este (Chitwan, Katmandú)",
+      "country": "NP",
+      "bbox": [
+        84.2,
+        26.3,
+        88.3,
+        28.5
+      ],
+      "maxzoom": 12,
+      "maxMB": 80
+    },
+    "PK-P": {
+      "name": "Pakistán Punjab norte (Lahore, Islamabad)",
+      "country": "PK",
+      "bbox": [
+        72.5,
+        31.0,
+        75.0,
+        34.0
+      ],
+      "maxzoom": 12,
+      "maxMB": 95
+    },
+    "PK-KKH": {
+      "name": "Pakistán Karakórum (Abbottabad, Chilas, Gilgit, Hunza)",
+      "country": "PK",
+      "bbox": [
+        72.5,
+        34.0,
+        75.8,
+        37.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 60
     }
   }
 }

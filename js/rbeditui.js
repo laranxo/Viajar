@@ -68,7 +68,9 @@ export function rbButtons(ly, print = {}) {
 const mySyms = () => cleanSyms(S.settings.rbSyms);
 /** Elegir uno de mis símbolos para la viñeta id (pone su icono, texto y peligro). */
 const symPick = (id, syms) => syms.length ? html`<select data-ch="rbSym" data-id="${id}" aria-label="${t('rb.sym.pick')}">
-  <option value="">★ ${t('rb.sym.pick')}</option>${syms.map((x, i) => html`<option value="${i}">${x.icon} ${x.text}${x.danger ? ` ${dangerMark(x.danger)}` : ''}</option>`)}</select>` : '';
+  <option value="">★ ${t('rb.sym.pick')}</option>${syms.map((x, i) => html`<option value="${i}">${symName(x)}${x.danger ? ` ${dangerMark(x.danger)}` : ''}</option>`)}</select>` : '';
+/** Nombre de un símbolo: icono y texto, y «✎ flecha» si lleva tu dibujo del cruce. */
+const symName = x => `${x.icon} ${x.text}${x.tul ? ` ✎ ${t('rb.tul.short')}` : ''}`.replace(/\s+/g, ' ');
 /**
  * Una viñeta en el editor: número, dibujo del cruce, km, CAP y parcial; icono, texto, peligro y nota; de mis símbolos
  * o guardarla como uno; ✔ comprobada por mí, añadir detrás, duplicar y borrar.
@@ -81,20 +83,45 @@ const edRow = (r, i, syms) => html`<li class="rb-ed" data-id="${r.id}"><div clas
     <select data-ch="rbDanger" data-id="${r.id}" aria-label="${t('rb.danger')}">${Array.from({length: DANGER_MAX + 1}, (_, n) =>
       html`<option value="${n}"${n === (r.danger || 0) ? ' selected' : ''}>${n ? dangerMark(n) : t('rb.danger0')}</option>`)}</select></div>
   <input data-ch="rbNote" data-id="${r.id}" value="${r.note}" maxlength="${RB_MAX.note}" placeholder="${t('rb.note')}" aria-label="${t('rb.note')}">
-  <span class="btns rb-sym">${symPick(r.id, syms)}<button class="sm" data-act="rbSymSave" data-id="${r.id}" ${r.text?.trim() ? '' : 'disabled'}>☆ ${t('rb.sym.save')}</button></span>
+  ${r.tulip ? tulEditor(r) : ''}
+  <span class="btns rb-sym">${symPick(r.id, syms)}<button class="sm" data-act="rbSymSave" data-id="${r.id}" ${r.text?.trim() || r.tul ? '' : 'disabled'}>☆ ${
+    t('rb.sym.save')}</button></span>
   ${r.auto ? html`<span class="btns rb-rev">${confBadge(r.auto)}
     <button class="sm pri" data-act="rbOk" data-id="${r.id}">✓ ${t('rb.ok')}</button><button class="sm" data-act="rbNo" data-id="${r.id}">✕ ${t('rb.no')}</button></span>` : ''}
   <span class="btns"><button class="sm" data-act="rbCheck" data-id="${r.id}" aria-pressed="${String(!!r.ok)}">✔ ${r.ok ? t('rb.checked', {date: fdate(r.ok)}) : t('rb.check')}</button>
     <button class="sm" data-act="rbAdd" data-id="${r.id}">＋ ${t('rb.add')}</button>${moreMenu([html`<button class="sm" data-act="rbDup" data-id="${r.id}">⧉ ${t('rb.dup')}</button>`,
       dangerItem('rbDel', t('rb.del', {n: i + 1}), `data-id="${esc(r.id)}" data-n="${i + 1}"`)], {label: t('rb.n', {n: i + 1})})}</span></li>`;
 
+/** Por dónde sigues, a elegir de un toque: giros como los del generador (rbgen) y sus nombres. */
+const TUL_GO = [[-135, 'sharpL'], [-90, 'turnL'], [-45, 'slightL'], [0, 'go'], [45, 'slightR'], [90, 'turnR'], [135, 'sharpR']];
+/** Otros caminos del cruce, de 45 en 45 (por donde llegas, abajo, no). */
+const TUL_ARMS = [[-135, '↙'], [-90, '←'], [-45, '↖'], [0, '↑'], [45, '↗'], [90, '→'], [135, '↘']]; // i18n: no (flechas)
+/**
+ * La flecha grande del cruce, a tu gusto (Manu 2026-12-22): por dónde sigues (y ±15°), los otros caminos y rotonda;
+ * «Automática» vuelve a la que sale de la pista y de OpenStreetMap. r.tulip: el dibujo de ahora; r.tul: el tuyo.
+ */
+const tulEditor = r => {
+  const d = r.tulip, near = (a, v) => Math.abs(((a - v) % 360 + 540) % 360 - 180) < 22.5;
+  const b = (k, v, on, label, inner) => html`<button class="sm" data-act="rbTul" data-id="${r.id}" data-k="${k}" data-v="${v}"
+    aria-pressed="${String(on)}" aria-label="${label}" title="${label}">${inner}</button>`;
+  return html`<details class="rb-tulx"${tulOpen.has(r.id) ? ' open' : ''}><summary data-act="rbTulOpen" data-id="${r.id}">✎ ${t('rb.tul')}${
+    r.tul ? html` <small>· ${t('rb.tul.mine')}</small>` : ''}</summary>
+    <div class="rb-tulx-p">${raw(tulipSvg(d, 96))}<div>
+      <small>${t('rb.tul.go')}</small><div class="btns">${TUL_GO.map(([v, k]) => b('t', v, near(d.t, v), t(`rb.g.${k}`), raw(tulipSvg({t: v, arms: []}, 28))))}</div>
+      <div class="btns">${b('n', -15, false, t('rb.tul.l15'), '↶ 15°')}${b('n', 15, false, t('rb.tul.r15'), '15° ↷')}${
+        b('round', 1, !!d.round, t('rb.g.roundabout'), `◯ ${t('rb.g.roundabout')}`)}</div>
+      <small>${t('rb.tul.arms')}</small><div class="btns">${TUL_ARMS.map(([v, g]) => b('a', v, d.arms.some(a => near(a, v)), `${t('rb.tul.arms')} ${g}`, g))}</div>
+      ${r.tul ? html`<button class="sm" data-act="rbTul" data-id="${r.id}" data-k="auto">↺ ${t('rb.tul.auto')}</button>` : ''}</div></div></details>`;
+};
+/** Viñetas con su flecha abierta para cambiarla (se quedan abiertas al repintar). */
+const tulOpen = new Set();
 /** Confianza de una propuesta: en palabras, en % y, si sale de OpenStreetMap, «OSM» (su fuente). */
 const confBadge = a => html`<span class="rb-conf c-${confLevel(a.c)}">${t(`rb.conf.${confLevel(a.c)}`)} · ${Math.round(a.c * 100)} %${a.s === 'osm' ? ' · OSM' : ''}</span>`; // i18n: no
 /** El editor de las viñetas de ly (T: su pista preparada): deshacer, rehacer y listo arriba; cada viñeta debajo. */
 export function rbEditor(ly, T) {
   // el dibujo del cruce, como en la tabla y en Navegar: solo en estilo rally (moto y 4x4)
   const h = H(ly), o = osmOf(ly), foot = driveGroup(S.vehicle?.type) === 'foot', rally = rbStyle() === 'rally',
-    rows = rbRowsOf(ly.rb, T).map(r => rally ? {...r, tulip: tulipOf(T, r.km, o, foot)} : r), n = pending(ly.rb), syms = mySyms();
+    rows = rbRowsOf(ly.rb, T).map(r => rally ? {...r, tulip: r.tul || tulipOf(T, r.km, o, foot)} : r), n = pending(ly.rb), syms = mySyms();
   const pend = n ? html`<div class="row actbar rb-pend"><span>${t('rb.pending', {n})}</span><button class="sm pri" data-act="rbOkSure">✓ ${t('rb.okSure')}</button></div>` : '';
   return html`${pend}${checkCard(T, rows, o, ly.rb.no)}<div class="row actbar rb-ed-bar"><button class="sm" data-act="rbUndo" ${h.past.length ? '' : 'disabled'}>↶ ${t('rb.undo')}</button>
     <button class="sm" data-act="rbRedo" ${h.future.length ? '' : 'disabled'}>↷ ${t('rb.redo')}</button>${rows.length ? '' : html`<button class="sm" data-act="rbAdd">＋ ${t('rb.add')}</button>`}
@@ -120,8 +147,9 @@ function checkCard(T, rows, o, no) {
 }
 /** Mis símbolos, con ✕ para quitar cada uno (debajo del editor, plegado). */
 const symList = syms => syms.length ? html`<details class="rb-syms"><summary>★ ${t('rb.sym.mine', {n: syms.length})}</summary>
-  <ul>${syms.map((x, i) => html`<li>${x.icon} ${x.text}${x.danger ? html` <b class="rb-danger">${dangerMark(x.danger)}</b>` : ''}
-    <button class="sm danger" data-act="rbSymDel" data-i="${i}" aria-label="${t('rb.sym.del', {name: x.text})}" title="${t('rb.sym.del', {name: x.text})}">✕</button></li>`)}</ul></details>` : '';
+  <ul>${syms.map((x, i) => html`<li>${x.tul ? raw(tulipSvg(x.tul, 32)) : ''}${x.icon} ${x.text}${x.danger ? html` <b class="rb-danger">${dangerMark(x.danger)}</b>` : ''}
+    <button class="sm danger" data-act="rbSymDel" data-i="${i}" aria-label="${t('rb.sym.del', {name: symName(x)})}" title="${t('rb.sym.del', {name: symName(x)})}">✕</button>
+    </li>`)}</ul></details>` : '';
 
 /** Panel del generador: perfil, ángulo mínimo, distancias mínima y máxima entre viñetas y gasolineras; luego «Generar». */
 export function rbGenPanel(ly) {
@@ -168,16 +196,31 @@ on('click', 'rbAdd', el => change(el, (rb, T) => room(rb) ? addAfter(rb, T, el.d
 on('click', 'rbCheck', el => change(el, rb => rbOk(rb, el.dataset.id, rb.rows.find(r => r.id === el.dataset.id)?.ok ? '' : today())));
 on('click', 'rbDup', el => change(el, rb => room(rb) ? dupRow(rb, el.dataset.id) : rb));
 on('click', 'rbDel', el => change(el, rb => sure(t('rb.n', {n: el.dataset.n})) ? delRow(rb, el.dataset.id) : rb));
+on('click', 'rbTulOpen', el => { const id = el.dataset.id; setTimeout(() => el.parentElement.open ? tulOpen.add(id) : tulOpen.delete(id)); }); // tras abrirse
+/** Cambia la flecha de la viñeta: parte de la que se ve (la tuya o la de la pista) y la deja como tuya. */
+on('click', 'rbTul', el => change(el, (rb, T) => {
+  const ly = followed(), r = rb.rows.find(x => x.id === el.dataset.id), {k} = el.dataset, v = +el.dataset.v;
+  if (!r) return rb;
+  if (k === 'auto') return setRow(rb, T, r.id, {tul: null});
+  const d = r.tul || tulipOf(T, r.km, osmOf(ly), driveGroup(S.vehicle?.type) === 'foot') || {t: 0, arms: []};
+  const x = {t: d.t, arms: d.arms || [], round: !!d.round};
+  // un camino cuenta como el del botón si cae a menos de 22,5° (los de OpenStreetMap no van de 45 en 45): se quita
+  const near = a => Math.abs(((a - v) % 360 + 540) % 360 - 180) < 22.5;
+  if (k === 't') x.t = v; else if (k === 'n') x.t = Math.max(-165, Math.min(165, Math.round(x.t / 15) * 15 + v)); // sin saltar de lado
+  else if (k === 'round') x.round = !x.round;
+  else if (k === 'a') x.arms = x.arms.some(near) ? x.arms.filter(a => !near(a)) : [...x.arms, v];
+  return setRow(rb, T, r.id, {tul: x});
+}));
 on('change', 'rbSym', el => { const x = mySyms()[+el.value]; if (x && allowPro('simbolos')) change(el, (rb, T) => setRow(rb, T, el.dataset.id, symFields(x))); else render(); });
 on('click', 'rbSymSave', el => {
   const r = followed()?.rb?.rows.find(x => x.id === el.dataset.id), list = r && allowPro('simbolos') ? symAdd(S.settings.rbSyms, r) : null;
   if (!list) return;
-  S.settings.rbSyms = list; toast(t('rb.sym.saved', {name: r.text.trim()}));
+  S.settings.rbSyms = list; toast(t('rb.sym.saved', {name: r.text.trim() || `${r.icon} ${t('rb.tul')}`}));
   return commit();
 });
 on('click', 'rbSymDel', el => {
   const syms = mySyms(), x = syms[+el.dataset.i];
-  if (!x || !sure(`★ ${x.text}`)) return;
+  if (!x || !sure(`★ ${symName(x)}`)) return;
   S.settings.rbSyms = syms.filter((_, i) => i !== +el.dataset.i);
   return commit();
 });
