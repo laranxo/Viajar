@@ -302,6 +302,22 @@ export default async () => {
     const txt = await page.textContent('main');
     for (const h of ['El viaje', 'Etapas por días', 'Países y seguridad', 'Fronteras', 'Dónde se va el dinero', 'Papeles']) assert.ok(txt.includes(h), h);
     assert.ok(await page.locator('#map path').count() > 0, 'mapa de la ruta dibujado');
+    // todo desplegado al entrar; móvil: cifras en una fila, mapa bajo y sin índice; pantalla ancha: índice y mapa tras las etapas (Manu 2026-12-22)
+    await keepOpen(false); await go('panel'); await go('cuaderno');
+    const lay = () => page.evaluate(() => { const y = s => document.querySelector(s).getBoundingClientRect().top, k = [...document.querySelectorAll('.cdn .kpi')].map(e => Math.round(e.getBoundingClientRect().top));
+      return {closed: document.querySelectorAll('main .fold-h:not(.fold-open)').length, idx: !!document.querySelector('.cdn-idx').offsetParent, row: new Set(k).size, mapH: document.querySelector('#map').getBoundingClientRect().height, mapFirst: y('#map') < y('#cdn-etapas')}; });
+    assert.deepEqual(await lay(), {closed: 0, idx: false, row: 1, mapH: 230, mapFirst: true}, 'móvil');
+    await page.setViewportSize({width: 1280, height: 800});
+    try {
+      const w = await lay();
+      assert.deepEqual([w.closed, w.idx, w.mapFirst], [0, true, false], 'pantalla ancha');
+      assert.ok(w.mapH > 300, 'mapa grande en pantalla ancha');
+      await page.click('main .fold-h:has([data-hq="cuaderno.fronteras"]) > .fold-b'); // plegado a mano: el índice lo abre
+      await page.click('.cdn-idx [data-id="cdn-fronteras"]'); await page.waitForTimeout(300);
+      assert.equal(await page.getAttribute('#cdn-fronteras .fold-b', 'aria-expanded'), 'true');
+      const top = await page.evaluate(() => document.querySelector('#cdn-fronteras').getBoundingClientRect().top);
+      assert.ok(top >= 0 && top < 200, 'el índice lleva al apartado: ' + top);
+    } finally { await page.setViewportSize({width: 400, height: 850}); await keepOpen(true); }
     await page.fill('#cdnNotes', 'Llamar al camping'); await page.dispatchEvent('#cdnNotes', 'change'); await page.waitForTimeout(300);
     await go('panel'); await go('cuaderno');
     assert.equal(await page.inputValue('#cdnNotes'), 'Llamar al camping', 'las notas se guardan con el escenario');
@@ -315,10 +331,10 @@ export default async () => {
     assert.deepEqual(await page.evaluate(() => window.__printed), {open: true, notes: 'Llamar al camping y al ferri'}, 'todo desplegado y las notas al día antes de imprimir');
     await page.emulateMedia({media: 'print'});
     const shown = await page.evaluate(() => ({tools: !!document.querySelector('.cdn-tools').offsetParent, notes: !!document.querySelector('.cdn-notes-print').offsetParent, area: !!document.querySelector('#cdnNotes').offsetParent,
-      hidden: [...document.querySelectorAll('main .fold-off:not(.cdn-notes)')].filter(e => !e.offsetParent).length, kpi: getComputedStyle(document.querySelector('.cdn .kpi b')).color}));
+      hidden: [...document.querySelectorAll('main .fold-off:not(.cdn-notes)')].filter(e => !e.offsetParent).length, kpi: getComputedStyle(document.querySelector('.cdn .kpi b')).color, idx: !!document.querySelector('.cdn-idx').offsetParent, bigMap: document.querySelector('#map').getBoundingClientRect().height > 300}));
     await page.emulateMedia({media: 'screen'});
     assert.ok(folded > 0, 'el bloque se plegó');
-    assert.deepEqual(shown, {tools: false, notes: true, area: false, hidden: 0, kpi: 'rgb(0, 0, 0)'}, 'en papel: sin botones, notas como texto, lo plegado a la vista y cifras en negro');
+    assert.deepEqual(shown, {tools: false, notes: true, area: false, hidden: 0, kpi: 'rgb(0, 0, 0)', idx: false, bigMap: true}, 'en papel: sin botones ni índice, notas como texto, lo plegado a la vista, cifras en negro y el mapa grande');
     await page.click('main .fold-h:has([data-hq="cuaderno.fronteras"]) > .fold-b'); await page.waitForTimeout(200);
     await keepOpen(true);
     await go('panel'); await go('cuaderno');
