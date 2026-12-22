@@ -186,6 +186,7 @@ estado antiguo real.
 | | `img:<id>` | Fotos de tickets y documentos, en binario `{type, buf}` | `photos.js` |
 | | `sync:sent` | Últimos envíos para sincronizar por archivo | `sync.js` |
 | localStorage | `xo.<clave>` | Respaldo de todo lo anterior solo si el navegador no tiene IndexedDB (si lo tiene pero no abre, se rechaza: nunca se guarda aparte) | `store.js` |
+| | `xo.mapas` | Mapas que faltan a los que ya se dijo que no, por viaje (cada móvil tiene los suyos) | `mapask.js` |
 | | `xo.ventana` | Marca de este almacenamiento en el nombre de los candados de ventana (solo compiten las ventanas con los mismos datos) | `onewin.js` |
 | | tema, idioma, registro de errores, borrador de sugerencia, código de apoyo | Cosas pequeñas del móvil, que no van en la copia de seguridad | `theme.js`, `i18n.js`, `errors.js`, `feedback.js`, `apoyo.js` |
 | Cache Storage | `xeito-overland-vNNN` | Archivos de la app de esta versión (`CORE`) y `data/` | `sw.js` |

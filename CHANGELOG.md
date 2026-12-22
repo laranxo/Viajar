@@ -12,8 +12,23 @@ Cómo se escribe (lo comprueba `npm test`):
 - Actualizar la app gasta menos de la mitad: solo baja los textos de tu idioma (y los del español, que son los originales), y los datos de países y fronteras solo cuando cambian. (PR N)
 - Instalarla por primera vez también gasta la mitad, y si una actualización se corta sigue por donde iba en vez de empezar de cero. (PR N)
 - Antes de bajar mapas de 10 MB o más con datos móviles o con el ahorro de datos, pregunta (en Android; en iPhone no se puede saber). (PR N)
+- «Descargar las de mi ruta» y «¿Listo para desconectar?» bajan solo los mapas de las zonas por las que pasas, no los de todo el país: de Algeciras a Tánger ya no entra Canarias. Las que quedan fuera lo dicen en la lista y se bajan una a una. (PR N)
 - Para cambiar a otro idioma hace falta conexión la primera vez; si no la hay, lo dice. (PR N)
 - Al añadir un país, los mapas detallados que ya tienes no piden «Actualizar»: se renuevan todos cada tres meses. (PR 265)
+
+## 2.337.0 · 2026-12-22
+- El aviso de mapas sin descargar ya no tapa la pantalla: al empezar a navegar, una línea («Te faltan 2 mapas de tu ruta») con «Descargar», que dice cuánto ocupan, y «Ahora no». Tocando la línea ves cuáles son. (PR 263)
+- Sale hasta que contestas, una vez por viaje, y otra solo si la ruta pasa a necesitar otros mapas; si te quedas sin cobertura antes, te lo dice y te los ofrece al volver la conexión. Al salir de Navegar se quita. (PR 263)
+- Cuenta solo los mapas de las zonas por las que pasa la ruta, no los de todo el país: de Algeciras a Tánger ya no pide el de Canarias. (PR 263)
+- Todos los avisos breves ocupan dos líneas como mucho y usan el ancho de la pantalla; si el texto es más largo, «Ver todo» lo abre. (PR 263)
+- En Navegar y en el mapa a pantalla completa los avisos breves quedaban escondidos detrás y solo se veían al salir: ahora salen encima, sin tapar «Llegué». (PR 263)
+- En modo oscuro, «Ahora no» del aviso de versión nueva se lee bien. (PR 263)
+
+## 2.336.0 · 2026-12-22
+- 🔎 Buscar sin conexión en lo guardado: «Añadir parada» busca también en lo que tienes en el móvil (lugares, ★ Mis sitios, también por su nota, sitios útiles descargados o de iOverlander, también por categoría como «agua» o «taller», puntos de tus pistas y viñetas de tus roadbooks), sin tildes ni mayúsculas. Sin conexión es lo único que busca; con ella, salen unos pocos debajo de los de OpenStreetMap. Cada resultado lleva 🎯 Ir aquí. (PR 264)
+
+## 2.335.0 · 2026-12-22
+- 🧭 Navegar con viñetas grandes y mapa: la siguiente parada y ⋯ ✕ van pegados arriba del todo, y el aviso «Pantalla apagada=no GPS», con el ⚠️ más pequeño, en el borde de abajo del mapa, en la misma línea que los créditos (al tocarlos se ven enteros). Sin barras de desplazamiento grises y sin que asome nada bajo Anterior/Llegué. (PR 262)
 
 ## 2.334.0 · 2026-12-22
 - Por dentro: repaso del código de los países nuevos (piezas comunes para las fichas de Exteriores, los costes de vida y la lista de la UE y Schengen, avisos del plan por país en una tabla, mapa sin conexión que se genera más rápido) y pruebas que vigilan que cada país tenga teléfonos de emergencia, zona horaria y revisión automática de seguridad. No cambia nada de lo que ves. (PR 261)

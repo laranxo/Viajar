@@ -6,6 +6,7 @@ import {t} from './i18n.js';
 import {S} from './model.js';
 import {ccur, cname} from './countries.js';
 import {fmt, fdate, list, hoursAgo, daysSince} from './util.js';
+import {routeZoneTest} from './routezones.js';
 import {routeMapsState, downloadMap, sumBytes} from './basemap.js';
 import {zoneIndex, savedZones, saveZone, routeZones} from './offline.js';
 import {sitesFresh} from './sites.js';
@@ -77,7 +78,8 @@ const INDEX_WAIT = 4000;
 /** Datos que readyItems necesita y se leen de forma asíncrona: mapas y zonas del mapa ligero de la ruta. */
 export async function readyData(R) {
   const [maps, index] = await Promise.all([routeMapsState(R.crossed, INDEX_WAIT).catch(() => []), zoneIndex()]);
-  return {maps, zones: routeZones(index, R.crossed).map(z => ({...z, saved: savedZones().includes(z.zone)}))};
+  const on = routeZoneTest(R);
+  return {maps: maps.filter(([, , info]) => on(info)), zones: routeZones(index, R.crossed).map(z => ({...z, saved: savedZones().includes(z.zone)}))};
 }
 
 const ICON = {ok: '✅', warn: '⚠️', bad: '❌', info: 'ℹ️'};

@@ -41,7 +41,7 @@ export default async () => {
     // más mapa: casi dos tercios de la pantalla; encima, una línea corta (con ? a la ayuda) y los botones de icono
     const share = await page.evaluate(() => document.querySelector('.navmap').getBoundingClientRect().height / innerHeight);
     assert.ok(share > 0.6, `el mapa ocupa ${share}`); // i18n: no
-    assert.match(await page.textContent('.navmap .drive-top .chip'), /Pantalla apagada = sin GPS/); // i18n: no
+    assert.match(await page.textContent('.navmap .drive-top .chip'), /Pantalla apagada=no GPS/); // i18n: no
     assert.ok(await page.$('.navmap .drive-top .chip .hq') && await page.$('.navmap [data-act=driveOff][aria-label]'), 'con ? y ✕');
     // el aviso entero, la primera vez
     await page.waitForFunction(() => /Con la pantalla apagada o en otra app, el GPS se para\. Actualmente, se está trabajando en ello/.test(document.querySelector('#toast')?.textContent || ''));
@@ -713,10 +713,12 @@ export default async () => {
         return {n: btn.length, size: btn.map(e => [Math.round(r(e).width), Math.round(r(e).height)].join('×')).filter(x => x !== '40×40'),
           out: all.filter(a => a.left < map.left || a.right > map.right + 0.5 || a.top < map.top || a.bottom > map.bottom).length,
           over: all.some((a, k) => all.some((b, m) => m > k && hit(a, b))), cty: getComputedStyle(document.querySelector('.navi .drive-next .cty')).display,
-          b: c ? parseFloat(getComputedStyle(c).borderTopWidth) : 0, low: c ? r(c).top > map.top + map.height / 2 : true}; });
+          b: c ? parseFloat(getComputedStyle(c).borderTopWidth) : 0, low: c ? Math.abs(r(c).bottom - r(c.offsetParent).bottom) < 1 || r(c).bottom - r(c.offsetParent).bottom : true,
+          up: r(document.querySelector('.navi .drive-next')).top - map.top, bar: getComputedStyle(document.querySelector('.navi .drive')).scrollbarWidth}; });
       assert.ok(ui.n >= 5, `◎, marcar, grabar, ⋯ y ✕ (y capas si hay varios mapas): ${ui.n}`); assert.deepEqual(ui.size, [], 'todos de 40 px');
       assert.equal(ui.out, 0, 'todo dentro del mapa'); assert.ok(!ui.over, 'nada se pisa'); assert.equal(ui.cty, 'none', 'la parada, sin el país');
-      assert.equal(ui.b, 0, 'el aviso, sin marco'); assert.ok(ui.low, 'el aviso, abajo (no estorba)');
+      assert.equal(ui.b, 0, 'el aviso, sin marco'); assert.ok(ui.low === true, `el aviso, en el borde de abajo del mapa (${ui.low})`);
+      assert.ok(ui.up <= 6, `la parada, arriba del todo (${ui.up} px)`); assert.equal(ui.bar, 'none', 'sin barras de desplazamiento');
       await page.click('[data-act=driveOff]');
       // qué se ve, a tu gusto (Ajustes › Modo conducción): sin CAP, sin la pasada, con coordenadas y dos a la vez
       await go('ajustes'); await page.waitForSelector('[data-ch=rbPart][data-id=cap]');

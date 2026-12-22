@@ -167,11 +167,13 @@ aquí** en su grupo.
 | `js/feedback.js` | «💡 Sugerir o avisar» por correo o en el foro. |
 | `js/changelog.js` | Novedades: lee `CHANGELOG.md`. |
 | `js/stopsui.js` | Paradas de la ruta (Ruta y Mapa): añadir, ordenar, barra de la ruta. |
+| `js/findlocal.js` | Buscar sin conexión en lo guardado: lugares, ★ Mis sitios, sitios útiles, puntos y viñetas de tus pistas (sin DOM). |
 | `js/routeinfoui.js` | Ficha de la ruta base en Ruta y en el Cuaderno (`routeSheet`). |
 | `js/maplibs.js` | Carga las librerías del mapa (Leaflet, PMTiles, protomaps-leaflet) solo al abrir Mapa (A-15). |
 | `js/osmnote.js` | Avisar a OpenStreetMap desde la ficha de un sitio (D-13): nota anónima de OSM en el punto del sitio, en cola sin conexión (`S.osmNotes`, no se sincroniza). |
 | `js/sitesui.js` | Filtros, fichas y descarga de los sitios útiles (Mapa y En ruta). |
 | `js/limitsui.js` | Bloque «Restricciones para tu vehículo» en Ruta (botón y lista por tramo) y aviso de En ruta en los próximos 150 km. |
+| `js/routezones.js` | Qué zonas de los mapas detallados pisa la ruta (`routeZoneTest`). |
 | `js/metered.js` | Pregunta antes de una descarga grande con datos móviles o ahorro de datos (`okBig`). |
 | `js/ready.js` | «¿Listo para desconectar?» en En ruta (D-01): comprueba mapas, relieve, sitios, restricciones, tiempo, cambio, copia, plan de regreso y papeles con foto, y descarga lo que falta. |
 | `js/drive.js` | Modo conducción (D-15), que se abre en Mapa › Navegar: pantalla completa si se puede y pantalla encendida (Wake Lock), que se pide otra vez al volver a la app; lista de datos elegibles (`DRIVE_ITEMS`, `driveItems()`, `moveItem()`) y GPS mientras está abierto (`startGps`, `fix`). |
@@ -190,6 +192,7 @@ aquí** en su grupo.
 | `js/outings.js` | Salidas: una pista de Mapas y pistas colgada de un día del Diario (`layer.day`) con su medio (`layer.mode`, `MODES`); `cleanOutings` quita días o medios que no valen al abrir; una salida de un día borrado se lee como pista suelta (`outingDay`), sin tocarla, para que sincronizar no la pierda. |
 | `js/outingsui.js` | Salidas en pantalla: «¿Es una salida de hoy?» tras grabar o importar (Hoy y Mapas y pistas), el medio en la fila de la pista y las salidas de cada día en el Diario. |
 | `js/netui.js` | Ajustes › Conexión y privacidad: servicios en línea, estado de las conexiones con «Probar» y privacidad (`statsNote`). |
+| `js/mapask.js` | «Te faltan N mapas de tu ruta» (`#ask`): una vez por viaje al entrar en Navegar o al perder la cobertura, con las zonas que pisa la ruta y su descarga. |
 | `js/mapsui.js` | Mapa › «Mapas y pistas»: mapas sin conexión y relieve (`fillMaps`), zonas ligeras (`fillZones`), GPX y KML, y las pistas con sus botones. |
 | `js/catsui.js` | Ajustes › Partidas. |
 | `js/apoyoui.js` | Línea ☕ al pie, bloque de apoyo en Ajustes y gamas de colores. |
@@ -234,7 +237,7 @@ Cada una exporta `view()` y, si los necesita, `after()`, `leave()` y `enabled()`
 
 | Archivo | Qué es |
 |---|---|
-| `index.html` | Esqueleto: cabecera, `#main`, menú de secciones, `#toast` y `#upd`. |
+| `index.html` | Esqueleto: cabecera, `#main`, menú de secciones, `#floats` (`#toast` y `#ask`) y `#upd`. |
 | `app.css` | Todos los estilos (ver [DISENO.md](DISENO.md)). |
 | `sw.js` | *Service worker*: caché sin conexión y actualización con pregunta. |
 | `manifest.webmanifest` | Nombre, iconos y acceso directo «Apuntar hoy» de la app instalada. |

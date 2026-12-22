@@ -7,6 +7,7 @@ import {loadProfiles, prunePhotos} from './profiles.js';
 import {updateAll, loadRouteInfo} from './online.js';
 import {setRenderer, handler, render, commit, on} from './events.js';
 import {$, toast, shortName, esc} from './util.js';
+import {initMapAsk} from './mapask.js';
 import {drawNav, autoHideHeader, goTo, screenOn, SECTIONS, HEADER, screensOf} from './nav.js';
 import {hiddenTabs, hiddenNote, hideBlocks} from './menu.js';
 import {initScrollNav} from './scrollnav.js';
@@ -201,6 +202,7 @@ async function start() {
   window.addEventListener('hashchange', async () => { await linkAlerts(); if (!await linkCode()) render(); }); // #apoyo=código lleva a Ajustes; #avisos=… al Mapa
   window.addEventListener('online', () => { flushNotes(); if (autoUpdate()) updateAll(false, render); else render(); }); // y el aviso de conexión al día
   window.addEventListener('offline', render);
+  initMapAsk(); // «Te faltan N mapas de tu ruta»
   // imprimir desde el menú del navegador también: la pantalla se prepara (beforePrint) y se despliega lo plegado
   window.addEventListener('beforeprint', () => { current?.beforePrint?.(); openForPrint(); });
   labelStackedTables();

@@ -24,6 +24,7 @@ import {$, fmt, fdate, list, toast, download, shortName, slug, sure, today, isDa
 import {OWN_BASE, RELIEF_LAYER, baseName, layerName, COLORS} from './mapdefs.js';
 import {act} from './stats.js';
 import {okBig} from './metered.js';
+import {routeZoneTest} from './routezones.js';
 import {askOuting, outingAsk, outingTag} from './outingsui.js';
 
 /** Mapas sin conexión (detallado y ligero) y pistas (GPX y KML): en la página, debajo del mapa, y en la pestaña «Mapas y pistas». */
@@ -77,17 +78,17 @@ const SETS = ['maps', 'relief'];
 const bothStates = async indexes => { const [maps, relief] = await Promise.all(SETS.map((s, i) => mapsState(indexes[i], s))); return {maps, relief}; };
 /** Mapas y relieve guardados (o a medias) que ya no están en el índice publicado: [[set, código]]. */
 const orphanList = st => SETS.flatMap(s => st[s].orphans.map(c => [s, c]));
-/** Fila de una zona del mapa detallado, con su relieve. */
-function mapRow(c, m, rel, {maps, relief}) {
+/** Fila de una zona del mapa detallado, con su relieve. off: es de un país de tu ruta, pero no pasas por ella. */
+function mapRow(c, m, rel, {maps, relief}, off) {
   const got = maps.saved.includes(c), part = maps.partial.includes(c), shaded = relief.saved.includes(c);
   return zoneRow({name: shortName(m.name), where: m.name.match(/\((.*)\)/)?.[1],
-    info: html`${t('map.own.size', {mb: fmt(m.bytes / 1e6), z: m.maxzoom})}<span id="mp_${c}"></span>`,
+    info: html`${t('map.own.size', {mb: fmt(m.bytes / 1e6), z: m.maxzoom})}${off ? ' · ' + t('map.offRoute') : ''}<span id="mp_${c}"></span>`,
     btns: html`${maps.stale.includes(c) ? updButton('maps', c, m) : ''}${relief.stale.includes(c) ? updButton('relief', c, rel.countries[c]) : ''}${setButton('maps', c, got, got ? t('map.own.remove') : part ? t('map.own.resume') : t('map.own.get'))}${part ? html`<button class="sm" data-act="mapDel" data-set="maps" data-c="${c}">${t('map.own.discard')}</button>` : ''}${rel?.countries[c] ? setButton('relief', c, shaded,
       shaded ? t('map.relief.remove') : t('map.relief.get', {mb: fmt(rel.countries[c].bytes / 1e6, 1)})) : ''}`});
 }
 
 /** Lo que falta por descargar de tu ruta en el mapa detallado (mapa y relieve de cada zona). */
-const routeMaps = indexes => routeMapsTodo(compute(scn()).crossed, indexes);
+const routeMaps = async (indexes, R = compute(scn())) => { const on = routeZoneTest(R); return (await routeMapsTodo(R.crossed, indexes)).filter(([, , info]) => on(info)); };
 
 /** Lista de mapas propios agrupada por país (plegable), con su relieve, y su estado (se rellena tras dibujar). */
 export async function fillMaps() {
@@ -95,7 +96,7 @@ export async function fillMaps() {
   if (!box) return;
   const indexes = await mapIndexes(), [idx, rel] = indexes;
   if (!idx) { box.innerHTML = String(html`<p class="muted">${navigator.onLine ? t('map.own.none') : t('map.own.noneOffline')}</p>`); return; }
-  const visited = compute(scn()).crossed, [st, todo] = await Promise.all([bothStates(indexes), routeMaps(indexes)]), mine = st.maps.saved;
+  const R = compute(scn()), visited = R.crossed, on = routeZoneTest(R), [st, todo] = await Promise.all([bothStates(indexes), routeMaps(indexes, R)]), mine = st.maps.saved;
   // guardados que ya no se publican (p. ej. un país que ahora va en zonas): se avisa y se borran solo si lo pides (B-16)
   const orphans = orphanList(st).map(([, c]) => c);
   const mb = zs => fmt(sumBytes(zs.map(([, m]) => m)) / 1e6);
@@ -103,7 +104,7 @@ export async function fillMaps() {
     open: k => visited.includes(k), // sin tocar, abiertos los de tu ruta
     info: (k, zs) => { const got = zs.filter(([c]) => mine.includes(c)).length;
       return html`${visited.includes(k) ? html`<span class="st">${t('map.inRoute')}</span> ` : ''}<span class="small muted">${[zs.length > 1 ? t('map.own.zones', {n: zs.length}) : '', t('map.own.mb', {mb: mb(zs)}), got ? t('map.own.got', {n: got}) : ''].filter(Boolean).join(' · ')}</span>`; },
-    body: zs => html`<ul class="stops dl">${zs.map(([c, m]) => mapRow(c, m, rel, st))}</ul>`})}
+    body: (zs, k) => html`<ul class="stops dl">${zs.map(([c, m]) => mapRow(c, m, rel, st, visited.includes(k) && !on(m)))}</ul>`})}
     ${orphans.length ? html`<div class="warn small">${t('map.own.orphans', {n: orphans.length, list: [...new Set(orphans)].join(', ')})} <button class="sm" data-act="mapsOrphans">${t('map.own.orphansDel')}</button></div>` : ''}
     <p class="small muted">${t('map.own.copy', {date: fdate(isoDay(idx.build))})} · ${idx.source} · ${idx.license}</p>
     ${rel ? html`<p class="small muted">${t('map.relief.copy', {date: fdate(rel.generated)})} · ${rel.license}</p>` : ''}`);

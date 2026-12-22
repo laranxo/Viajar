@@ -78,10 +78,71 @@ export default async () => {
     } finally { CDN_FAIL.after = Infinity; CDN_FAIL.size = 0; await page.evaluate(async () => { (await import('./js/basemap.js')).DL.part = 8 * 2 ** 20; }); }
   });
 
-  await ok('Navegar avisa de los mapas sin conexión que faltan para la ruta (solo si usas mapas guardados)', async () => {
-    const miss = c => page.evaluate(async x => (await import('./js/driveui.js')).missingMaps(x), c);
-    assert.deepEqual(await miss(['MA']), [], 'Marruecos norte ya está');
-    assert.deepEqual(await miss(['MA', 'DZ']), ['Hoggar (prueba)']);
+  await ok('Navegar pregunta una vez por viaje por los mapas que faltan: una línea, la lista al tocar, y se va al salir', async () => {
+    // Marruecos norte ya está descargado; el sur se publica con el mismo archivo y la ruta de prueba lo pisa
+    MAPS['MA-S'] = MAPS['MA-N'];
+    const all = JSON.parse(MAP_INDEX), mk = (name, country, bbox) => ({...all.countries['MA-N'], name, country, bbox, file: 'MA-S.pmtiles'});
+    all.countries['MA-S'] = mk('Marruecos sur (Agadir, Uarzazat; prueba)', 'MA', [-13.2, 27.6, -1, 31]);
+    all.countries['MA-X'] = mk('Marruecos lejos (prueba)', 'MA', [40, 0, 41, 1]);
+    HF_INDEX.maps = JSON.stringify(all);
+    const ask = () => page.evaluate(async () => { await (await import('./js/mapask.js')).askMaps(); });
+    const seen = () => page.isVisible('#ask');
+    // rastro de lo guardado paso a paso, para el mensaje si falla
+    const trail = [], step = async k => { trail.push(`${k}: ${await page.evaluate(async () => { const was = window.e2eMark; window.e2eMark = 1; const c = await caches.open('xeito-maps-v1');
+      return JSON.stringify({recargada: !was, cachés: await caches.keys(), claves: (await c.keys()).map(k => new URL(k.url).pathname), uso: await navigator.storage?.estimate?.().catch(() => null)}); })}`); };
+    let active = null; // aquí y no en la página: en WebKit, ir a otro # puede recargarla
+    try {
+      active = await page.evaluate(async () => { const B = await import('./js/basemap.js'), {S, DB, newScenario, save} = await import('./js/model.js'), was = S.active; await B.mapIndex();
+        const id = n => DB.places.find(p => p.country === 'MA' && p.name.startsWith(n)).id, sc = newScenario(null);
+        sc.name = 'Mapas e2e'; sc.legs = [{a: id('Marrakech'), b: id('Agadir'), terrain: 'convencional', km: null, toll: null, ferryEur: null}]; S.scenarios.push(sc); S.active = sc.id; await save(); return was; });
+      const miss = () => page.evaluate(async () => { const [{missingMaps}, {compute}, {scn}] = await Promise.all(['mapask', 'calc', 'model'].map(m => import(`./js/${m}.js`))); return (await missingMaps(compute(scn()))).map(x => x[0]); });
+      assert.deepEqual(await miss(), ['MA-S'], 'solo la zona que pisa la ruta y no está guardada');
+      await step('antes'); await go('mapa'); await step('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForTimeout(1800); await step('roadbook');
+      assert.equal(await seen(), false, 'al abrir el roadbook, nada');
+      await page.click('.mapmodes [data-act=mapPlan]'); await step('planificar'); await page.click('.mapmodes [data-act=driveOn]'); await step('navegar');
+      await page.waitForSelector('#ask:not([hidden])', {timeout: 9000}).catch(async e => { throw new Error(`${e.message} · ${await page.evaluate(async () => { const {scn} = await import('./js/model.js'), {driving} = await import('./js/drive.js'), B = await import('./js/basemap.js');
+        return JSON.stringify({viaje: scn()?.name, driving: driving(), online: navigator.onLine, hash: location.hash, saved: await B.savedMaps(), idx: Object.keys((await B.quickIndex())?.countries || {}), asked: localStorage.getItem('xo.mapas')}); })} · faltan ${await miss()} · ${trail.join(' · ')}`); });
+      const txt = (await page.textContent('#ask summary')).trim();
+      assert.equal(txt, '🗺️ Te falta 1 mapa de tu ruta para ir sin cobertura');
+      assert.match(await page.textContent('#ask [data-ask=get]'), /^Descargar · [\d,.]+ MB$/);
+      assert.equal(await page.isVisible('#ask li'), false, 'la lista, plegada');
+      await page.click('#ask summary'); assert.match(await page.textContent('#ask li'), /^Marruecos sur [\d,.]+ MB$/, 'nombre corto, sin ciudades'); // i18n: no
+      await page.click('[data-act=driveOff]'); assert.equal(await seen(), false, 'al salir de Navegar se quita');
+      await ask(); assert.equal(await seen(), true, 'sin contestar, se vuelve a preguntar');
+      await page.evaluate(() => { dispatchEvent(new Event('online')); }); await page.waitForTimeout(200); assert.equal(await seen(), true, 'un corte de cobertura no se la lleva');
+      await page.click('#ask [data-ask=no]'); await ask(); assert.equal(await seen(), false, 'contestada, una vez por viaje');
+      // sin cobertura antes de preguntar: lo dice, y al volver ofrece descargar
+      await page.evaluate(() => localStorage.removeItem('xo.mapas'));
+      await page.context().setOffline(true); await page.waitForSelector('#ask:not([hidden])', {timeout: 5000});
+      assert.match(await page.textContent('#ask'), /Sin cobertura: te falta 1 mapa/); assert.equal(await page.$('#ask [data-ask=get]'), null, 'sin red no ofrece descargar');
+      await page.context().setOffline(false); await page.waitForSelector('#ask [data-ask=get]', {timeout: 5000});
+      await page.click('#ask [data-ask=get]');
+      await page.waitForFunction(() => /No se pudo descargar|1 mapa descargado/.test(document.querySelector('#toast').textContent), null, {timeout: 30000});
+      assert.match(await page.textContent('#toast'), /1 mapa descargado: ya lo tienes sin cobertura/); assert.equal(await seen(), false);
+      assert.deepEqual(await miss(), []);
+      await page.evaluate(async () => (await import('./js/basemap.js')).removeMap({file: 'MA-S.pmtiles'}));
+      await ask(); assert.equal(await seen(), true, 'si borras el mapa, vuelve a preguntar'); await page.click('#ask [data-ask=no]');
+    } finally {
+      HF_INDEX.maps = null; delete MAPS['MA-S']; await page.context().setOffline(false);
+      await page.evaluate(async active => { const {S, save} = await import('./js/model.js'), B = await import('./js/basemap.js'); S.scenarios = S.scenarios.filter(s => s.name !== 'Mapas e2e'); if (active) S.active = active; localStorage.removeItem('xo.mapas'); await B.removeMap({file: 'MA-S.pmtiles'}); await B.mapIndex(); await save(); }, active);
+      await page.evaluate(async () => (await import('./js/events.js')).render());
+    }
+    assert.deepEqual(errors, []);
+  });
+
+  await ok('avisos breves: dos líneas como mucho y a lo ancho; lo largo, con «Ver todo»', async () => {
+    const say = m => page.evaluate(async m => { (await import('./js/util.js')).toast(m); const r = document.querySelector('#toast'), p = r.querySelector('span'); return {h: p.clientHeight / parseFloat(getComputedStyle(p).lineHeight || 0) || p.clientHeight / 24, w: r.getBoundingClientRect().width / innerWidth, all: !!r.querySelector('button')}; }, m);
+    assert.equal((await say('Guardado.')).all, false);
+    const long = 'Descargado: ' + 'Andalucía oriental y Murcia (Málaga, Granada, Almería), '.repeat(8), x = await say(long);
+    assert.ok(x.all && x.w > 0.8 && x.h < 2.7, JSON.stringify(x));
+    // con botón propio («Avisar»), que estrecha el texto: nada queda cortado sin «Ver todo»
+    const cut = await page.evaluate(async () => { (await import('./js/util.js')).toast('⚠ Algo ha fallado (Failed to fetch). Queda apuntado en Ajustes', {kind: 'fallo', about: 'x', label: 'Avisar'});
+      const el = document.querySelector('#toast'), p = el.querySelector('span'); return {over: p.scrollHeight > p.clientHeight + 2, n: el.querySelectorAll('button').length}; });
+    assert.equal(cut.n, cut.over ? 2 : 1, JSON.stringify(cut)); await say(long);
+    const before = await page.$eval('#toast', e => e.clientHeight);
+    await page.click('#toast button'); assert.equal(await page.textContent('#toast button'), 'Cerrar');
+    assert.ok(await page.$eval('#toast', e => e.clientHeight) > before * 2, 'entero'); // i18n: no
+    await page.click('#toast button'); assert.equal(await page.isVisible('#toast'), false);
   });
 
   await ok('relieve sin conexión: capa de sombreado sobre el fondo, se descarga por zona y se ve sin conexión', async () => {
