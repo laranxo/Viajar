@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Tutoriales, versión nueva, instalar en iPhone, foro, campos numéricos, Países, nacionalidad, moneda y relieve.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {DELAY, OVERRIDE, ROOT, SEEN, SHOTS, URL0, assert, browser, go, join, ok, page, readFile} from './comun.mjs';
+import {DELAY, OVERRIDE, ROOT, SEEN, SHOTS, URL0, assert, browser, go, join, ok, page, readFile, openFolds} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -23,6 +23,7 @@ export default async () => {
     const V = 'https://huggingface.co/datasets/Laranxo/viajar-videos/resolve/main/', mp4 = [];
     const open = async index => { // página nueva: la lista se pide una vez por sesión
       const p = await browser.newPage({viewport: {width: 400, height: 850}, serviceWorkers: 'block', locale: 'es-ES'});
+      await openFolds(p); // al entrar, todo sale plegado: las pruebas tocan lo de dentro
       await p.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(V), r => r.abort());
       await p.route(V + '**', r => r.request().url().endsWith('.mp4') ? mp4.push(r) // el vídeo espera hasta que la prueba lo suelte
         : r.request().url().endsWith('/es/index.json') && index ? r.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify(index)})

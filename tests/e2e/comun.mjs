@@ -83,9 +83,11 @@ export const until = async (fn, arg, ms = 15000) => { for (const end = Date.now(
 export const go = async hash => { await page.goto(URL0 + '#' + hash); await page.waitForTimeout(500); };
 // Las pruebas tocan lo que hay dentro de los bloques: se despliegan solos al pintarse (queda recordado, como si el
 // usuario los abriera). La prueba de los bloques plegables (js/fold.js) lo apaga con keepOpen(false) para verlos como salen.
-await page.addInitScript(() => { if (window === top && location.protocol === 'http:') new MutationObserver(() => {
+/** Lo mismo en una página aparte (browser.newPage), antes de abrirla: al entrar en cada pantalla todo sale plegado. */
+export const openFolds = pg => pg.addInitScript(() => { if (window === top && location.protocol === 'http:') new MutationObserver(() => {
   if (sessionStorage.e2eFolds !== 'no') document.querySelectorAll('main .fold-h:not(.fold-open) > .fold-b').forEach(b => b.click());
 }).observe(document, {childList: true, subtree: true}); });
+await openFolds(page);
 // sin medir los tirones del mapa (js/power.js): en el servidor de pruebas pinta a ratos lento y lo pasaría a Ligero
 await page.addInitScript(() => { window.xoPaintCheck = false; });
 export const keepOpen = on => page.evaluate(on => { sessionStorage.e2eFolds = on ? '' : 'no'; }, on);
