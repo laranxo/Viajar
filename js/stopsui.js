@@ -2,9 +2,9 @@
 // «Añadir parada» (pueblo, dirección, coordenadas, enlace o tu ubicación), la lista de paradas con sus tramos plegados
 // (se ordenan arrastrando ⠿) y la barra de la ruta (km reales, motor, deshacer, invertir, ida y vuelta, ordenar).
 import {rteStops} from './gpx.js';
-import {html, th} from './html.js';
+import {html, th, raw} from './html.js';
 import {t, has} from './i18n.js';
-import {S, DB, scn, place, ensurePlace} from './model.js';
+import {S, DB, scn, place, ensurePlace, allPlaces} from './model.js';
 import {TERRAINS} from './defaults.js';
 import {cname, isEurope} from './countries.js';
 import {compute} from './calc.js';
@@ -21,6 +21,9 @@ import {mapFocus} from './track.js';
 import {POLITE_DELAY} from './net.js';
 import {stageKm} from './fitdays.js';
 import {loadWorld, countryAt} from './mapsvg.js';
+import {findSaved} from './findlocal.js';
+import {SITE_CATS} from './sites.js';
+import {goLink} from './goalui.js';
 
 /** Dónde va la próxima parada: 'best', 'start', 'end' o el índice de la parada delante de la que va. */
 let where = 'best', found = [];
@@ -204,11 +207,22 @@ on('submit', 'stopSearch', async () => {
   const pos = parseLocation(q);
   if (pos) return addPoint(pos.lat, pos.lon);
   ul.innerHTML = String(html`<li class="muted">${t('map.searching')}</li>`);
-  const r = await findPlaces(q);
+  const r = await findPlaces(q), mine = savedFound(q);
   if (r.offline && navigator.onLine) toast(t('map.searchOffline'));
-  found = r.results;
-  ul.innerHTML = String(found.length ? html`${found.map((x, i) => html`<li><span>${x.name}</span><button class="sm pri" data-act="stopPick" data-i="${i}">${t('stops.add')}</button></li>`)}` : html`<li class="muted">${t('map.noResults')}</li>`);
+  // con conexión, lo de OpenStreetMap y debajo unos pocos de lo tuyo (los lugares ya salen arriba); sin ella, solo lo tuyo
+  const local = r.results.length ? mine.filter(x => x.icon !== '📍').slice(0, SAVED_TOO) : mine;
+  found = [...r.results, ...local];
+  const li = (x, i) => html`<li><span>${x.icon ? x.icon + ' ' : ''}${x.name}</span>
+    <span class="btns">${raw(goLink({...x, name: x.short}))}<button class="sm pri" data-act="stopPick" data-i="${i}">${t('stops.add')}</button></span></li>`;
+  const mineList = local.length ? html`<li class="muted small">💾 ${t('map.find.saved')}</li>${local.map((x, i) => li(x, r.results.length + i))}` : '';
+  ul.innerHTML = String(found.length ? html`${r.results.map(li)}${mineList}`
+    : html`<li class="muted">${t('map.noResults')}</li>`);
 });
+/** Con conexión, cuántos de lo guardado salen debajo de los de OpenStreetMap. */
+const SAVED_TOO = 5;
+/** Lo guardado en el móvil que encaja con la búsqueda: lugares, ★ Mis sitios, sitios útiles, puntos y viñetas de tus pistas. */
+const savedFound = q => findSaved(q, {places: allPlaces(), favs: Object.values(S.siteFavs || {}),
+  sites: [...S.live.osmSites?.items || [], ...S.ioSites?.items || []], layers: S.layers || []}, {cat: k => SITE_CATS[k] || {}, cname});
 on('click', 'stopPick', el => { const x = found[+el.dataset.i]; if (!x) return; found = []; return addPoint(x.lat, x.lon, x.short, x.country); });
 on('click', 'stopHere', () => {
   if (!navigator.geolocation) return toast(t('stops.noGps'));

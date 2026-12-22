@@ -13,6 +13,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🔢 Los números, siempre con el decimal de tu idioma, también dentro de los campos (Vehículo, Presupuesto, Países, Ajustes). El cambio ya no repite la moneda («10,95 MAD/EUR»), la gráfica del Diario pone «14 dic» y cada gasto enseña su importe y la equivalencia en euros sin partirlos. (PR 267)
 - ✎ Más sitio para escribir: buscador de paradas, nombres, notas de varias líneas en Papeles y Países, y recambios. En Ajustes › Partidas, «Fusionar en…» pasa a su «⋯». El botón «Desplegar todo» y las flechas son más pequeños, y en Datos cada «Coste del visado» dice de qué pasaporte es. (PR 267)
 
+## 2.336.0 · 2026-12-22
+- 🔎 Buscar sin conexión en lo guardado: «Añadir parada» busca también en lo que tienes en el móvil (lugares, ★ Mis sitios, también por su nota, sitios útiles descargados o de iOverlander, también por categoría como «agua» o «taller», puntos de tus pistas y viñetas de tus roadbooks), sin tildes ni mayúsculas. Sin conexión es lo único que busca; con ella, salen unos pocos debajo de los de OpenStreetMap. Cada resultado lleva 🎯 Ir aquí. (PR 264)
+
 ## 2.335.0 · 2026-12-22
 - 🧭 Navegar con viñetas grandes y mapa: la siguiente parada y ⋯ ✕ van pegados arriba del todo, y el aviso «Pantalla apagada=no GPS», con el ⚠️ más pequeño, en el borde de abajo del mapa, en la misma línea que los créditos (al tocarlos se ven enteros). Sin barras de desplazamiento grises y sin que asome nada bajo Anterior/Llegué. (PR 262)
 

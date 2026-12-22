@@ -256,4 +256,30 @@ export default async () => {
     assert.equal(await p.evaluate(() => scrollY), y1, 'con dos dedos la página no se mueve');
     await ctx.close();
   });
+  await ok('🔎 buscar sin conexión en lo guardado: lugares, ★ mis sitios por su nota, sitios por categoría, puntos de pistas y viñetas', async () => {
+    await page.route('https://nominatim.openstreetmap.org/**', r => r.abort()); // sin respuesta: como sin conexión
+    const saved = await page.evaluate(async () => {
+      const M = await import('./js/model.js'), S = M.S, sc = M.scn(), old = structuredClone({legs: sc.legs, origin: sc.origin ?? null, favs: S.siteFavs, layers: S.layers});
+      S.siteFavs = {OSM_node_9: {s: {id: 'OSM_node_9', cat: 'agua', svc: [], name: 'Fuente del Moro', lat: 31.6, lon: -7.95}, note: 'buena para llenar', date: '2026-12-22'}};
+      S.layers = [...S.layers, {id: 'ly_fl', name: 'Pista del Atlas', color: '#0891b2', lines: [[[-7.9, 31.1], [-7.8, 31.2]]], fine: true,
+        pts: [{lat: 31.1, lon: -7.9, name: 'Vado del Tizi'}], rb: {v: 1, sig: 'x', rows: [{id: 'r1', km: 1, lat: 31.15, lon: -7.85, icon: '⚠️', text: 'Pozo seco', danger: 0, note: ''}]}}];
+      sc.legs = [{a: 'TNM', b: 'RAK', terrain: 'convencional', km: null, toll: null, ferryEur: null}]; await M.save(); return old; });
+    await go('ruta');
+    const search = async q => { await page.fill('#sq', q); await page.click('form[data-sub=stopSearch] button.pri'); 
+      await page.waitForFunction(() => !document.querySelector('#sres').textContent.includes('…'));
+      return page.$$eval('#sres li', ls => ls.map(l => l.textContent.replace(/\s+/g, ' ').trim())); };
+    let r = await search('llenar');
+    assert.match(r.join('|'), /💾 En lo guardado/, 'sin conexión: lo guardado');
+    assert.match(r[1], /🚰 ★ Fuente del Moro · buena para llenar/, 'mi sitio, por su nota');
+    assert.ok(await page.locator('#sres [data-act=goHere]').count() >= 1, '🎯 Ir aquí en cada uno');
+    r = await search('tizi'); assert.match(r[1], /📌 Vado del Tizi · Pista del Atlas/, 'punto de una pista');
+    r = await search('pozo'); assert.match(r[1], /📋 ⚠️ Pozo seco · Pista del Atlas/, 'viñeta del roadbook');
+    r = await search('marrakech'); assert.match(r[1], /📍 Marrakech/i, 'lugar de la app');
+    r = await search('zzzz'); assert.deepEqual(r, ['Sin resultados.']);
+    await search('tizi'); await page.click('#sres [data-act=stopPick][data-i="0"]'); await page.waitForTimeout(500);
+    const last = await page.evaluate(async () => { const M = await import('./js/model.js'), R = await import('./js/route.js'); return M.place(R.stopsOf(M.scn()).at(-1)); });
+    assert.deepEqual([last.name, last.lat, last.lon], ['Vado del Tizi', 31.1, -7.9], 'se añade a la ruta');
+    await page.unroute('https://nominatim.openstreetmap.org/**');
+    await page.evaluate(async o => { const M = await import('./js/model.js'); Object.assign(M.scn(), {legs: o.legs, origin: o.origin}); M.S.siteFavs = o.favs; M.S.layers = o.layers; await M.save(); }, saved);
+  });
 };
