@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.334.0 · 2026-12-22
-- Por dentro: repaso del código de los países nuevos (piezas comunes para las fichas de Exteriores, los costes de vida y la lista de la UE y Schengen, avisos del plan por país en una tabla, mapa sin conexión que se genera más rápido) y pruebas que vigilan que cada país tenga teléfonos de emergencia, zona horaria y revisión automática de seguridad. No cambia nada de lo que ves. (PR 999)
+- Por dentro: repaso del código de los países nuevos (piezas comunes para las fichas de Exteriores, los costes de vida y la lista de la UE y Schengen, avisos del plan por país en una tabla, mapa sin conexión que se genera más rápido) y pruebas que vigilan que cada país tenga teléfonos de emergencia, zona horaria y revisión automática de seguridad. No cambia nada de lo que ves. (PR 261)
 
 ## 2.333.0 · 2026-12-22
 - Rusia, Bielorrusia y Ucrania, con moneda, gasóleo, visado, aduanas, seguro, coste de vida, fronteras y el aviso de Exteriores, pero sin rutas: el MAEC aconseja valorar no viajar a Rusia y no viajar a Ucrania bajo ninguna circunstancia, y la UE prohíbe llevar a Rusia y Bielorrusia turismos de más de 1.900 cm³, híbridos y eléctricos: el plan lo avisa en rojo. (PR 260)
