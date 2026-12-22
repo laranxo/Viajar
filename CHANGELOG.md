@@ -24,6 +24,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - En Navegar y en el mapa a pantalla completa los avisos breves quedaban escondidos detrás y solo se veían al salir: ahora salen encima, sin tapar «Llegué». (PR 263)
 - En modo oscuro, «Ahora no» del aviso de versión nueva se lee bien. (PR 263)
 
+## 2.339.0 · 2026-12-22
+- 🧭 Navegar se abre mucho antes con conexión: el mapa prepara solo las zonas que se ven, y no las de todos los países a la vez. También se nota al abrir el Mapa. (PR 269)
+
 ## 2.338.0 · 2026-12-22
 - ⚒️ Soldador y 🔵 AdBlue: dos categorías nuevas al buscar sitios útiles por la ruta (en «＋ N más»). Soldador: talleres de soldadura y cerrajería metálica de OpenStreetMap, para arreglar un chasis, un soporte o un enganche roto. AdBlue: gasolineras que lo venden (el aditivo de muchos diésel modernos); una gasolinera con GLP y AdBlue sale en las dos. (PR 268)
 
