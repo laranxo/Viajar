@@ -24,7 +24,7 @@ const TZ = {ES: 'Europe/Madrid', FR: 'Europe/Paris', IT: 'Europe/Rome', PT: 'Eur
   MN: 'Asia/Ulaanbaatar', IR: 'Asia/Tehran', JO: 'Asia/Amman', SA: 'Asia/Riyadh', AE: 'Asia/Dubai', OM: 'Asia/Muscat', IN: 'Asia/Kolkata', NP: 'Asia/Kathmandu', PK: 'Asia/Karachi', TH: 'Asia/Bangkok', MY: 'Asia/Kuala_Lumpur', LA: 'Asia/Vientiane', KH: 'Asia/Phnom_Penh', VN: 'Asia/Ho_Chi_Minh', ID: 'Asia/Jakarta', CN: 'Asia/Shanghai', KW: 'Asia/Kuwait', QA: 'Asia/Qatar', BH: 'Asia/Bahrain', LB: 'Asia/Beirut', IL: 'Asia/Jerusalem', IQ: 'Asia/Baghdad', SY: 'Asia/Damascus', YE: 'Asia/Aden'}; // i18n: no
 
 /**
- * Zona horaria IANA de un punto en los países con varias (EE. UU., Canadá, México): por longitud y unas pocas cajas
+ * Zona horaria IANA de un punto en los países con varias (EE. UU., Canadá, México, Rusia): por longitud y unas pocas cajas
  * (Arizona sin horario de verano, Saskatchewan, Quintana Roo, Sonora, Baja California…). Aproximado cerca de las
  * fronteras entre zonas: la hora del sol puede ir una hora desviada ahí. Los cambios de hora los pone el navegador
  * (su copia de la base de zonas horarias IANA, tz database). Hallazgo B-08: antes salía en UTC.
@@ -50,6 +50,12 @@ export function tzAt(country, lat, lon) {
     if (box(26.3, 32.5, -115, -108.4)) return 'America/Hermosillo'; // i18n: no (zona IANA)
     if (lon < -105.5 && lat > 20.5 && lat < 28) return 'America/Mazatlan'; // i18n: no (zona IANA)
     return 'America/Mexico_City'; // i18n: no (zona IANA)
+  }
+  if (country === 'RU') {
+    if (box(54, 55.4, 19.5, 23)) return 'Europe/Kaliningrad'; // i18n: no (zona IANA)
+    const z = [[49.5, 'Europe/Moscow'], [54, 'Europe/Samara'], [73, 'Asia/Yekaterinburg'], [82, 'Asia/Omsk'], [98, 'Asia/Novosibirsk'], // i18n: no (zonas IANA)
+      [112, 'Asia/Irkutsk'], [130, 'Asia/Yakutsk'], [147, 'Asia/Vladivostok'], [160, 'Asia/Magadan']]; // i18n: no (zonas IANA)
+    return z.find(([w]) => lon < w)?.[1] || 'Asia/Kamchatka'; // i18n: no (zona IANA)
   }
   return TZ[country] || 'UTC';
 }

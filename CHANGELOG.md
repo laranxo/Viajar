@@ -9,8 +9,8 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.333.0 · 2026-12-22
-- Rusia, Bielorrusia y Ucrania, con moneda, gasóleo, visado, aduanas, seguro, coste de vida, fronteras y el aviso de Exteriores, pero sin rutas: el MAEC aconseja valorar no viajar a Rusia y no viajar a Ucrania bajo ninguna circunstancia, y la UE prohíbe llevar a Rusia y Bielorrusia turismos de más de 1.900 cm³, híbridos y eléctricos. (PR 999)
-- Mapa sin conexión ligero de los tres países. (PR 999)
+- Rusia, Bielorrusia y Ucrania, con moneda, gasóleo, visado, aduanas, seguro, coste de vida, fronteras y el aviso de Exteriores, pero sin rutas: el MAEC aconseja valorar no viajar a Rusia y no viajar a Ucrania bajo ninguna circunstancia, y la UE prohíbe llevar a Rusia y Bielorrusia turismos de más de 1.900 cm³, híbridos y eléctricos: el plan lo avisa en rojo. (PR 999)
+- Mapa sin conexión ligero de los tres países; Kaliningrado cuenta como Rusia y Crimea como Ucrania, y la hora del sol sigue los once husos de Rusia. (PR 999)
 
 ## 2.332.0 · 2026-12-22
 - Kuwait, Catar, Baréin, Líbano, Israel, Irak, Siria y Yemen, con moneda, gasóleo, visado, aduanas, seguro, coste de vida y el aviso de Exteriores, pero sin rutas: el MAEC pide aplazar el viaje a los tres del Golfo y desaconseja los otros cinco. (PR 259)

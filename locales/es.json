@@ -2532,6 +2532,7 @@
   "w.vn": "Vietnam: el permiso de conducir internacional español no vale allí, así que no puedes conducir legalmente (MAEC). Además, el vehículo solo entra con agencia y permiso del Ministerio de Seguridad Pública.",
   "w.cn": "China: con vehículo propio, solo con una agencia china (guía todo el viaje, matrícula y permiso de conducir chinos, ruta aprobada; de 3 a 6 meses de trámite). El permiso internacional no vale.",
   "w.cnLong": "China: tu vehículo mide {m} m y el permiso de conducir temporal chino es para vehículos de menos de 6 m (dato dudoso): confírmalo con la agencia.",
+  "w.eu833": "{c}: la UE prohíbe sacar hacia Rusia y Bielorrusia turismos de gasolina o gasóleo de más de 1.900 cm³, híbridos y eléctricos (Reglamento 833/2014): las aduanas de la UE los devuelven en la frontera. Para camiones y autocaravanas, dato dudoso: pregúntalo en la aduana de salida.",
   "w.eg": "Egipto: probablemente exige Carnet de Passage (garantía, no gasto) y no hay acceso por tierra para extranjeros.",
   "w.isKm": "Dato dudoso: Islandia cobra la tasa por km según el peso y los días; para tu vehículo o tu estancia no hay cifra publicada y se cuenta {isk} ISK. Confírmala en island.is antes de ir.",
   "w.greenCard": "{c}: la Carta Verde puede valer allí. Si tu póliza cubre «{code}» sin tachar, márcalo en Presupuesto y se quita el seguro fronterizo ({eur}).",

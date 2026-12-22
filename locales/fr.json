@@ -2532,6 +2532,7 @@
   "w.vn": "Vietnam : le permis de conduire international espagnol n’y est pas valable, vous ne pouvez donc pas conduire légalement (ministère espagnol). En outre, le véhicule n’entre qu’avec une agence et un permis du ministère de la Sécurité publique.",
   "w.cn": "Chine : avec votre propre véhicule, uniquement via une agence chinoise (guide pour tout le voyage, plaques et permis chinois, itinéraire approuvé ; 3 à 6 mois de démarches). Le permis international n’est pas valable.",
   "w.cnLong": "Chine : votre véhicule mesure {m} m et le permis de conduire temporaire chinois vaut pour les véhicules de moins de 6 m (donnée douteuse) : vérifiez avec l’agence.",
+  "w.eu833": "{c} : l’UE interdit d’emmener vers la Russie et la Biélorussie les voitures essence ou diesel de plus de 1 900 cm³, hybrides et électriques (règlement 833/2014) : les douanes de l’UE les refoulent à la frontière. Pour les camions et camping-cars, donnée douteuse : demande à la douane de sortie.",
   "w.eg": "Égypte : exige probablement un Carnet de Passages (garantie, pas une dépense) et il n’y a pas d’accès par voie terrestre pour les étrangers.",
   "w.isKm": "Donnée douteuse : l’Islande facture la taxe au km selon le poids et les jours ; il n’y a pas de chiffre publié pour votre véhicule ou votre séjour, on compte {isk} ISK. Vérifiez-la sur island.is avant de partir.",
   "w.greenCard": "{c} : la carte verte peut y être valable. Si votre police couvre « {code} » non barré, cochez-le dans Budget et l’assurance frontière est retirée ({eur}).",

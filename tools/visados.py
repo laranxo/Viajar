@@ -173,9 +173,13 @@ def reglas(c, n):
     if c == "YE":
         return ("Sí, antes de viajar en una embajada de Yemen", None, "USD", None, None, "Rechazan la entrada con sellos de Israel en el pasaporte.")
     if c == "RU":
+        if n in ("GB", "US"):  # fuera de la lista del visado electrónico
+            return ("Sí: visado en la embajada o el consulado", None, "USD", None, None, "")
         return ("Sí: visado electrónico por internet, una entrada y 30 días; solo por los pasos de la lista", None, "USD", None, 30,
                 "No vale para entrar por Bielorrusia, Noruega ni Kazajistán.")
     if c == "BY":
+        if n == "US":
+            return ("Sí: visado electrónico por internet, 30 días", None, "USD", None, 30, "Comprueba por qué pasos de frontera vale antes de ir en tu vehículo.")
         return ("No, hasta 30 días (pasaporte) hasta el 31-12-2026", 0, "BYN", None, 30, "Registro en los 5 primeros días laborables.")
     if c == "UA":
         return ("No, hasta 90 días en 180 (pasaporte)", 0, "UAH", None, 90, "")

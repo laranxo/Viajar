@@ -1165,6 +1165,16 @@ test('Rusia, Bielorrusia y Ucrania: datos con fuente, avisos del MAEC, sanciones
   for (const [a, b] of [['PL', 'UA'], ['LT', 'RU'], ['BY', 'RU']]) assert.equal(border(a, b).status, 'restringida', `${a}-${b}`);
   assert.equal(droneRule('RU').k, 'ban');
   assert.ok(PET_LISTED.includes('RU') && PET_LISTED.includes('BY') && !PET_LISTED.includes('UA'), 'Ucrania pide la prueba de anticuerpos de la rabia');
+  const world = JSON.parse(readFileSync(new URL('../data/map.json', import.meta.url)));
+  const at = (lat, lon) => world.find(c => c.p.some(poly => { let k = false; for (let i = 0, j = poly.length - 2; i < poly.length; j = i, i += 2) {
+    const [xi, yi, xj, yj] = [poly[i], poly[i + 1], poly[j], poly[j + 1]];
+    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) k = !k; } return k; }))?.iso;
+  assert.equal(at(54.71, 20.51), 'RU', 'Kaliningrado es Rusia');
+  S.customPlaces.push({id: 'U_MSK', name: 'Moscú', country: 'RU', lat: 55.75, lon: 37.62, type: 'ciudad'});
+  const ru = newScenario({id: 'x', name: 'x', legs: [['WAW', 'U_MSK', 'autopista']], days: {PL: 2, RU: 5}});
+  assert.ok(compute(ru).warn.some(([k, txt]) => k === 'bad' && /833\/2014/.test(txt)), 'aviso rojo de las sanciones de la UE en el plan');
+  S.customPlaces.pop();
+  assert.equal(at(44.95, 34.1), 'UA', 'Crimea es Ucrania (España y el MAEC)');
 });
 
 test('Resto de Oriente Medio: datos con fuente, avisos del MAEC visibles, fronteras y sin rutas', async () => {

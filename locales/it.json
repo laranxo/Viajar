@@ -2532,6 +2532,7 @@
   "w.vn": "Vietnam: la patente internazionale spagnola lì non vale, quindi non puoi guidare legalmente (ministero degli Esteri spagnolo). Inoltre il veicolo entra solo tramite un’agenzia con il permesso del ministero della Pubblica sicurezza.",
   "w.cn": "Cina: con il proprio veicolo, solo tramite un’agenzia cinese (guida per tutto il viaggio, targhe e patente cinesi, percorso approvato; da 3 a 6 mesi di pratiche). La patente internazionale non vale.",
   "w.cnLong": "Cina: il tuo veicolo è lungo {m} m e la patente temporanea cinese vale per veicoli sotto i 6 m (dato dubbio): verificalo con l’agenzia.",
+  "w.eu833": "{c}: l’UE vieta di portare in Russia e Bielorussia auto a benzina o gasolio oltre 1.900 cm³, ibride ed elettriche (regolamento 833/2014): le dogane UE le respingono alla frontiera. Per camion e camper, dato dubbio: chiedi alla dogana di uscita.",
   "w.eg": "Egitto: probabilmente richiede il Carnet de Passage (garanzia, non spesa) e non c’è accesso via terra per gli stranieri.",
   "w.isKm": "Dato dubbio: l’Islanda fa pagare la tassa al km secondo peso e giorni; per il tuo veicolo o il tuo soggiorno non c’è una cifra pubblicata e si contano {isk} ISK. Verificala su island.is prima di partire.",
   "w.greenCard": "{c}: la Carta Verde può valere lì. Se la tua polizza copre «{code}» non barrato, segnalo in Budget e si toglie l’assicurazione di frontiera ({eur}).",

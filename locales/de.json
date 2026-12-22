@@ -2532,6 +2532,7 @@
   "w.vn": "Vietnam: Der spanische internationale Führerschein gilt dort nicht, du darfst also nicht legal fahren (spanisches Außenministerium). Außerdem kommt das Fahrzeug nur über eine Agentur mit Genehmigung des Ministeriums für öffentliche Sicherheit ins Land.",
   "w.cn": "China: mit eigenem Fahrzeug nur über eine chinesische Agentur (Guide für die ganze Reise, chinesische Kennzeichen und Fahrerlaubnis, genehmigte Route; 3 bis 6 Monate Vorlauf). Der internationale Führerschein gilt nicht.",
   "w.cnLong": "China: Dein Fahrzeug ist {m} m lang und die vorläufige chinesische Fahrerlaubnis gilt für Fahrzeuge unter 6 m (zweifelhafte Angabe): Kläre es mit der Agentur.",
+  "w.eu833": "{c}: Die EU verbietet, Pkw mit Benzin- oder Dieselmotor über 1.900 cm³, Hybride und Elektroautos nach Russland und Belarus zu bringen (Verordnung 833/2014): der EU-Zoll weist sie an der Grenze zurück. Bei Lkw und Wohnmobilen unsicher: frag beim Ausreisezoll.",
   "w.eg": "Ägypten: verlangt wahrscheinlich ein Carnet de Passages (Sicherheit, keine Ausgabe), und auf dem Landweg gibt es für Ausländer keinen Zugang.",
   "w.isKm": "Zweifelhafte Angabe: Island berechnet die Kilometergebühr nach Gewicht und Tagen; für Ihr Fahrzeug oder Ihren Aufenthalt gibt es keine veröffentlichte Zahl, daher werden {isk} ISK gerechnet. Vor der Reise auf island.is prüfen.",
   "w.greenCard": "{c}: Die Grüne Karte kann dort gelten. Wenn deine Police „{code}“ nicht durchgestrichen abdeckt, markiere es unter Budget, dann entfällt die Grenzversicherung ({eur}).",

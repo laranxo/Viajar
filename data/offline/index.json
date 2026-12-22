@@ -1095,15 +1095,15 @@
   "zone": "RU",
   "name": "Rusia",
   "bbox": [
-   27.35,
+   19.6,
    41.2,
    180,
    77.73
   ],
   "file": "data/offline/RU.json",
-  "bytes": 708955,
-  "roads": 4656,
-  "towns": 540
+  "bytes": 717421,
+  "roads": 4709,
+  "towns": 548
  },
  {
   "zone": "BY",
@@ -1124,14 +1124,14 @@
   "name": "Ucrania",
   "bbox": [
    22.13,
-   45.23,
+   44.39,
    40.13,
    52.35
   ],
   "file": "data/offline/UA.json",
-  "bytes": 70487,
-  "roads": 483,
-  "towns": 49
+  "bytes": 75225,
+  "roads": 514,
+  "towns": 55
  },
  {
   "zone": "AM",
