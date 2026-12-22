@@ -1,6 +1,9 @@
 // Pruebas de pantalla: Mapas y relieve sin conexión, y listas por país en Fuentes.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {CDN_FAIL, DL_HITS, HF0, HF_INDEX, HITS, MAPS, MAP_INDEX, SHOTS, URL0, assert, browser, errors, go, ok, page} from './comun.mjs';
+import {mkdtemp, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {CDN_FAIL, DL_HITS, HF0, HF_INDEX, HITS, MAPS, MAP_INDEX, SHOTS, URL0, assert, browser, engine, errors, go, ok, page} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -69,17 +72,6 @@ export default async () => {
     HF_INDEX.maps = JSON.stringify(all);
     const ask = () => page.evaluate(async () => { await (await import('./js/mapask.js')).askMaps(); });
     const seen = () => page.isVisible('#ask');
-    // Lo guardado, paso a paso. En el WebKit de las pruebas la caché se ha vaciado a mitad: con un testigo que la app no
-    // conoce se distingue si lo borra la app (falla) o lo pierde el navegador (se dice y se vuelve a descargar).
-    const kept = async k => {
-      const st = await page.evaluate(async () => { const again = !window.e2eMark; window.e2eMark = 1; const c = await caches.open('xeito-maps-v1');
-        return {recargada: again, mapa: (await c.keys()).some(r => r.url.endsWith('/MA-N.pmtiles')), testigo: await caches.has('e2e-testigo'), caches: await caches.keys()}; });
-      if (st.mapa) return true;
-      console.log(`  ⚠ caché de mapas vacía en «${k}»: ${JSON.stringify(st)}`);
-      assert.equal(st.testigo, false, `la app ha borrado un mapa guardado en «${k}»`);
-      await keep(); return false;
-    };
-    const keep = () => page.evaluate(async () => { const B = await import('./js/basemap.js'); await (await caches.open('e2e-testigo')).put('x', new Response('x')); await B.downloadMap((await B.mapIndex()).countries['MA-N']); });
     let active = null; // aquí y no en la página: en WebKit, ir a otro # puede recargarla
     try {
       active = await page.evaluate(async () => { const B = await import('./js/basemap.js'), {S, DB, newScenario, save} = await import('./js/model.js'), was = S.active; await B.mapIndex();
@@ -87,11 +79,12 @@ export default async () => {
         sc.name = 'Mapas e2e'; sc.legs = [{a: id('Marrakech'), b: id('Agadir'), terrain: 'convencional', km: null, toll: null, ferryEur: null}]; S.scenarios.push(sc); S.active = sc.id; await save(); return was; });
       const miss = () => page.evaluate(async () => { const [{missingMaps}, {compute}, {scn}] = await Promise.all(['mapask', 'calc', 'model'].map(m => import(`./js/${m}.js`))); return (await missingMaps(compute(scn()))).map(x => x[0]); });
       assert.deepEqual(await miss(), ['MA-S'], 'solo la zona que pisa la ruta y no está guardada');
-      await kept('antes'); await page.evaluate(async () => { await (await caches.open('e2e-testigo')).put('x', new Response('x')); });
-      await go('mapa'); await kept('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForTimeout(1800); await kept('roadbook');
+      // por el Panel: ir a #mapa estando ya en #mapa recarga la página, y el WebKit de las pruebas (sin disco, como en
+      // navegación privada) pierde entonces los mapas guardados. Que en uno normal siguen ahí lo mira la prueba siguiente.
+      await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForTimeout(1800);
       assert.equal(await seen(), false, 'al abrir el roadbook, nada');
-      await page.click('.mapmodes [data-act=mapPlan]'); await kept('planificar'); await page.click('.mapmodes [data-act=driveOn]');
-      await page.waitForSelector('#ask:not([hidden])', {timeout: 9000}).catch(async e => { if (await kept('navegar')) throw e; await ask(); await page.waitForSelector('#ask:not([hidden])', {timeout: 3000}); });
+      await page.click('.mapmodes [data-act=mapPlan]'); await page.click('.mapmodes [data-act=driveOn]');
+      await page.waitForSelector('#ask:not([hidden])', {timeout: 9000});
       const txt = (await page.textContent('#ask summary')).trim();
       assert.equal(txt, '🗺️ Te falta 1 mapa de tu ruta para ir sin cobertura');
       assert.match(await page.textContent('#ask [data-ask=get]'), /^Descargar · [\d,.]+ MB$/);
@@ -115,10 +108,25 @@ export default async () => {
     } finally {
       HF_INDEX.maps = null; delete MAPS['MA-S']; await page.context().setOffline(false);
       await page.evaluate(async active => { const {S, save} = await import('./js/model.js'), B = await import('./js/basemap.js'); S.scenarios = S.scenarios.filter(s => s.name !== 'Mapas e2e'); if (active) S.active = active; localStorage.removeItem('xo.mapas'); await B.removeMap({file: 'MA-S.pmtiles'}); await B.mapIndex(); await save(); }, active);
-      await kept('final'); await page.evaluate(() => caches.delete('e2e-testigo'));
       await page.evaluate(async () => (await import('./js/events.js')).render());
     }
     assert.deepEqual(errors, []);
+  });
+
+  await ok('un mapa guardado sigue en el móvil tras recargar y tras cerrar y abrir la app (navegador normal, con disco)', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'xeito-')), opts = {serviceWorkers: 'block', locale: 'es-ES'};
+    const open = async () => { const ctx = await engine.launchPersistentContext(dir, opts), p = await ctx.newPage();
+      await p.route(u => !u.href.startsWith(URL0) && !u.href.startsWith(HF0) && u.protocol !== 'blob:', r => r.abort());
+      await p.goto(URL0 + '#mapa'); await p.waitForSelector('.mapmodes'); return {ctx, p}; };
+    const saved = p => p.evaluate(async () => { const c = await caches.open('xeito-maps-v1'), r = await c.match('maps/MA-N.pmtiles'); return {maps: await (await import('./js/basemap.js')).savedMaps(), size: r ? (await r.blob()).size : 0}; });
+    const want = {maps: ['MA-N'], size: MAPS['MA-N'].length};
+    let a = await open();
+    try {
+      await a.p.evaluate(async url => { const {S} = await import('./js/model.js'), B = await import('./js/basemap.js'); S.settings.mapsUrl = url; await B.downloadMap((await B.mapIndex()).countries['MA-N']); }, HF0 + 'resolve/main');
+      assert.deepEqual(await saved(a.p), want, 'descargado');
+      await a.p.reload(); await a.p.waitForSelector('.mapmodes'); assert.deepEqual(await saved(a.p), want, 'tras recargar');
+      await a.ctx.close(); a = await open(); assert.deepEqual(await saved(a.p), want, 'tras cerrar y abrir la app');
+    } finally { await a.ctx.close(); await rm(dir, {recursive: true, force: true}); }
   });
 
   await ok('avisos breves: dos líneas como mucho y a lo ancho; lo largo, con «Ver todo»', async () => {

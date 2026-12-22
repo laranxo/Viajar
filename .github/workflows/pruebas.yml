@@ -32,12 +32,6 @@ jobs:
       - name: Navegador para las pruebas de pantalla (${{ matrix.browser }})
         run: npm install --no-save --no-package-lock playwright axe-core && npx playwright install --with-deps ${{ matrix.browser }}
       - name: Pruebas de pantalla (${{ matrix.browser }})
-        run: |
-          if [ "$BROWSER" = webkit ]; then # TEMPORAL: solo el diagnóstico de los mapas que desaparecen
-            git fetch -q --depth 1 origin main && git worktree add -q /tmp/main FETCH_HEAD
-            cp tests/diag-webkit.mjs /tmp/main/tests/ && ln -s "$PWD/node_modules" /tmp/main/node_modules
-            echo '======== rama'; timeout 400 node tests/diag-webkit.mjs; echo '======== main'; timeout 400 node /tmp/main/tests/diag-webkit.mjs; exit 1
-          fi
-          node tests/e2e.mjs
+        run: node tests/e2e.mjs
         env:
           BROWSER: ${{ matrix.browser }}
