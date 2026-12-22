@@ -287,7 +287,7 @@ export default async () => {
       const M = await import('./js/model.js'), sc = M.scn(), old = structuredClone({legs: sc.legs, origin: sc.origin ?? null, avoid: sc.avoid ?? ''});
       sc.legs = [{a: 'TNM', b: 'RAK', terrain: 'convencional', km: null, toll: null, ferryEur: null}, {a: 'RAK', b: 'ERR', terrain: 'convencional', km: null, toll: null, ferryEur: null}];
       sc.avoid = ''; M.S.live.osrm['TNM>RAK'] = {km: 580, geom: [[-5.8, 35.8], [-8, 31.6]], engine: 'OSRM coche', date: '2026-12-22'}; await M.save(); return old; });
-    await go('ruta');
+    await go('panel'); await go('ruta'); // desde otra pantalla: ir a #ruta estando ya en Ruta no repinta
     const leg = page.locator('main li.leg[data-i="0"]');
     await leg.locator('summary').click();
     assert.equal(await leg.locator('select[data-ch=legAvoid]').inputValue(), '*', 'de serie, como toda la ruta');
@@ -309,7 +309,7 @@ export default async () => {
       const M = await import('./js/model.js'), sc = M.scn(), old = structuredClone({legs: sc.legs, origin: sc.origin ?? null, stageKm: M.S.settings.stageKm ?? null});
       sc.legs = [{a: 'TNM', b: 'RAK', terrain: 'convencional', km: 300, toll: null, ferryEur: null}, {a: 'RAK', b: 'ERR', terrain: 'convencional', km: 400, toll: null, ferryEur: null}];
       M.S.settings.stageKm = 500; await M.save(); return old; });
-    await go('ruta');
+    await go('panel'); await go('ruta'); // desde otra pantalla: ir a #ruta estando ya en Ruta no repinta
     const stagesTxt = () => page.locator('main ol.dense').first().textContent();
     assert.doesNotMatch(await stagesTxt(), /⏱/);
     const leg = page.locator('main li.leg[data-i="0"]');
