@@ -87,8 +87,9 @@ def add(g):
         x = rate * EUR_USD
         val = round(x, 4) if rate < 10 else round(x, 2) if rate < 1000 else int(round(x))
         shown = usd(rate) if rate < 1000 else f"{rate:,}".replace(",", ".")
+        live = "No se actualiza solo: los servicios de cambio dan otro." if c in (SY, YE) else "Se actualiza solo al abrir la app con conexión."
         d(c, "economia", "fx_eur", f"Tipo de cambio ({cur} por 1 EUR)", val, f"{cur}/EUR", cur, src, "estimado", "baja" if dud else "media",
-          f"{note}: 1 USD = {shown} {cur}, por el del euro del 18-12-2026 (BCE). Se actualiza solo al abrir la app con conexión.")
+          f"{note}: 1 USD = {shown} {cur}, por el del euro del 18-12-2026 (BCE). {live}")
     d(IL, "economia", "fx_eur", "Tipo de cambio (ILS por 1 EUR)", 3.5508, "ILS/EUR", "ILS", "bdi_ils", "confirmado", "alta",
       "Cambio de referencia del BCE del 18-12-2026. Se actualiza solo al abrir la app con conexión.")
     d(KW, "economia", "divisas", "Dinero en frontera", "Declarar más de 3.000 KWD en moneda, divisas u oro", "", "", "maec_kw", "confirmado", "alta",
@@ -134,14 +135,15 @@ def add(g):
         if days:
             d(c, "visados", "dias_max", "Estancia máxima", days, "días", "", dsrc or src, status, rel, "", nat="ES")
     visa(KW, "Sí: a la llegada o por internet", 3, "KWD", "maec_kw", 90, "Los visados de turista no permiten trabajar.")
-    visa(QA, "No: permiso de entrada gratis a la llegada (pasaporte)", 0, "QAR", "maec_qa", None,
-         "Más de 30 días: seguro médico obligatorio, desde 50 QAR.")
+    visa(QA, "No: permiso de entrada gratis a la llegada, 90 días (pasaporte)", 0, "QAR", "maec_qa", 90,
+         "Más de 30 días: seguro médico obligatorio, desde 50 QAR. Dato dudoso: el MAEC no da los días; 90 son los que da Wikipedia al pasaporte español.",
+         dsrc="wiki_visa_es", status="estimado", rel="media")
     visa(BH, "Sí: por internet (evisa.gov.bh) o en la frontera; dos semanas, prorrogables otras dos", None, "BHD", "maec_bh", 14)
     visa(LB, "Sí: sello gratis de un mes a la llegada al aeropuerto de Beirut; desde Siria por tierra, en general 48 horas", 0, "LBP", "maec_lb", 30,
          "Si te quedas más, multa.")
     visa(IL, "No, hasta 90 días (pasaporte); antes, la autorización electrónica ETA-IL", 25, "ILS", "maec_il", 90,
          "La ETA-IL vale 2 años o hasta que caduque el pasaporte. Comprueba en la web oficial si sigue en vigor.")
-    visa(IQ, "Sí, por internet antes de viajar (aplicación oficial); para ir solo al Kurdistán, no", 160, "USD", "maec_iq", 60,
+    visa(IQ, "Sí, por internet antes de viajar (aplicación oficial); el Kurdistán tiene el suyo, a la llegada, que no vale para el resto de Irak", 160, "USD", "maec_iq", 60,
          "Dato dudoso: el MAEC da unos 160 USD; Mad or Nomad (2023), 75 USD y 60 días para Irak federal, y 70 USD y 30 días para el Kurdistán. "
          "El visado del Kurdistán no vale para el resto de Irak.", status="estimado", rel="baja", dsrc="mon_iq")
     visa(SY, "Sí: visado electrónico (evisa.sy) o a la llegada", None, "USD", "maec_sy", 15,
@@ -231,6 +233,8 @@ def add(g):
     g["borders"] += [
         b("SA", QA, "Salwa – Abu Samra", "abierta", "maec_qa", "La única frontera terrestre de Catar. El MAEC pide aplazar el viaje.", rel="media"),
         b("SA", BH, "Puente del rey Fahd", "abierta", "maec_bh", "Abierta, con incidencias a diario. El MAEC pide aplazar el viaje.", rel="media"),
+        b("SA", KW, "Al Khafji – Nuwaiseeb", "abierta", "maec_kw",
+          "Dato dudoso: el MAEC no habla de esta frontera; es el paso de la costa con Arabia Saudí. El MAEC pide aplazar el viaje.", rel="baja"),
         b(KW, IQ, "Abdali – Safwan", "restringida", "maec_iq",
           "El MAEC desaconseja completamente viajar a Irak. En 2023 abría hacia las 9:00, todos los días menos el viernes (Lost With Purpose).", rel="baja"),
         b("JO", IL, "Puente Sheikh Hussein y Áqaba – Eilat", "restringida", "maec_il",

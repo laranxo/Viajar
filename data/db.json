@@ -58618,7 +58618,7 @@
    "source_type": "E",
    "reliability": "media",
    "status": "estimado",
-   "notes": "Libra nueva, sin dos ceros desde 2026; dato dudoso: 1 USD = 111 SYP, por el del euro del 18-12-2026 (BCE). Se actualiza solo al abrir la app con conexión.",
+   "notes": "Libra nueva, sin dos ceros desde 2026; dato dudoso: 1 USD = 111 SYP, por el del euro del 18-12-2026 (BCE). No se actualiza solo: los servicios de cambio dan otro.",
    "history": []
   },
   {
@@ -58639,7 +58639,7 @@
    "source_type": "E",
    "reliability": "baja",
    "status": "estimado",
-   "notes": "Dato dudoso: cambio de Adén de enero de 2025; en Saná, unos 530 rials por dólar: 1 USD = 2.150 YER, por el del euro del 18-12-2026 (BCE). Se actualiza solo al abrir la app con conexión.",
+   "notes": "Dato dudoso: cambio de Adén de enero de 2025; en Saná, unos 530 rials por dólar: 1 USD = 2.150 YER, por el del euro del 18-12-2026 (BCE). No se actualiza solo: los servicios de cambio dan otro.",
    "history": []
   },
   {
@@ -59215,7 +59215,7 @@
    "category": "visados",
    "key": "visado",
    "label": "Visado",
-   "value": "No: permiso de entrada gratis a la llegada (pasaporte)",
+   "value": "No: permiso de entrada gratis a la llegada, 90 días (pasaporte)",
    "unit": "",
    "currency": "",
    "nationality": "ES",
@@ -59225,9 +59225,9 @@
    "consulted": "2026-12-22",
    "valid_until": "",
    "source_type": "A",
-   "reliability": "alta",
-   "status": "confirmado",
-   "notes": "Más de 30 días: seguro médico obligatorio, desde 50 QAR.",
+   "reliability": "media",
+   "status": "estimado",
+   "notes": "Más de 30 días: seguro médico obligatorio, desde 50 QAR. Dato dudoso: el MAEC no da los días; 90 son los que da Wikipedia al pasaporte español.",
    "history": []
   },
   {
@@ -59246,8 +59246,29 @@
    "consulted": "2026-12-22",
    "valid_until": "",
    "source_type": "A",
-   "reliability": "alta",
-   "status": "confirmado",
+   "reliability": "media",
+   "status": "estimado",
+   "notes": "",
+   "history": []
+  },
+  {
+   "id": "QA.visados.dias_max.ES",
+   "country": "QA",
+   "category": "visados",
+   "key": "dias_max",
+   "label": "Estancia máxima",
+   "value": 90,
+   "unit": "días",
+   "currency": "",
+   "nationality": "ES",
+   "source": "wiki_visa_es",
+   "source_name": "Wikipedia – Visa requirements for Spanish citizens",
+   "url": "https://www.wikiwand.com/en/Visa_requirements_for_Spanish_citizens",
+   "consulted": "2026-12-22",
+   "valid_until": "",
+   "source_type": "B",
+   "reliability": "media",
+   "status": "estimado",
    "notes": "",
    "history": []
   },
@@ -59446,7 +59467,7 @@
    "category": "visados",
    "key": "visado",
    "label": "Visado",
-   "value": "Sí, por internet antes de viajar (aplicación oficial); para ir solo al Kurdistán, no",
+   "value": "Sí, por internet antes de viajar (aplicación oficial); el Kurdistán tiene el suyo, a la llegada, que no vale para el resto de Irak",
    "unit": "",
    "currency": "",
    "nationality": "ES",
@@ -96391,6 +96412,21 @@
    "source_type": "A",
    "reliability": "media",
    "notes": "Abierta, con incidencias a diario. El MAEC pide aplazar el viaje.",
+   "schengen": ""
+  },
+  {
+   "id": "B_SA_KW_Al",
+   "a": "SA",
+   "b": "KW",
+   "name": "Al Khafji – Nuwaiseeb",
+   "status": "abierta",
+   "source": "maec_kw",
+   "source_name": "MAEC – Recomendaciones de viaje Kuwait (vigentes a 21-12-2026, act. 15-12-2026)",
+   "url": "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Kuwait",
+   "consulted": "2026-12-22",
+   "source_type": "A",
+   "reliability": "baja",
+   "notes": "Dato dudoso: el MAEC no habla de esta frontera; es el paso de la costa con Arabia Saudí. El MAEC pide aplazar el viaje.",
    "schengen": ""
   },
   {
