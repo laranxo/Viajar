@@ -202,7 +202,7 @@ export async function dayRates(date) {
 
 /**
  * Pone el cambio del día de su fecha a los gastos que no lo tienen (apuntados sin conexión, sin cambio propio).
- * No toca los de modo paralelo (Argelia, Libia) ni los que llevan cambio puesto a mano.
+ * No toca los de modo paralelo (Argelia, Libia, Irán) ni los que llevan cambio puesto a mano.
  */
 export async function fixExpenseRates(expenses = S.expenses) {
   const todo = expenses.filter(e => e.rateKind === 'pendiente' && e.cur !== 'EUR');

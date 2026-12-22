@@ -67,6 +67,8 @@ ZONES = {  # zona: (nombre, países de map.json que incluye)
     "KG": ("Kirguistán", ["KG"]),
     "TJ": ("Tayikistán", ["TJ"]),
     "TM": ("Turkmenistán", ["TM"]),
+    "MN": ("Mongolia", ["MN"]),
+    "IR": ("Irán", ["IR"]),
     "AM": ("Armenia", ["AM"]),
     "AZ": ("Azerbaiyán", ["AZ"]),
     "CA": ("Canadá", ["CA"]),

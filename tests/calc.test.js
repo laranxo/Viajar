@@ -1096,6 +1096,35 @@ test('Asia central: cinco países con fuente, Turkmenistán solo en tránsito, d
   assert.ok(!R.warn.some(([k]) => k === 'bad'), JSON.stringify(R.warn.filter(([k]) => k === 'bad')));
 });
 
+test('Mongolia e Irán: datos con fuente, Irán desaconsejado (sin ruta base, drones prohibidos, cambio de la calle) y ruta base desde Ulán Bator', async () => {
+  const {droneRule} = await import('../js/drones.js');
+  const val = id => DB.data.find(d => d.id === id);
+  const keys = ['economia.fx_eur', 'economia.divisas', 'combustible.gasoleo', 'combustible.gasolina', 'visados.visado.ES', 'aduanas.importacion', 'seguros.carta_verde',
+    'seguros.coste', 'carreteras.peajes', 'vida.comida_pp_dia', 'vida.hotel_noche', 'vida.camping_noche', 'mantenimiento.iveco'];
+  for (const c of ['MN', 'IR']) {
+    for (const k of keys) { const x = val(`${c}.${k}`); assert.ok(x && (x.status === 'pendiente' || (x.value != null && /^https:\/\//.test(x.url))), `${c}.${k}`); }
+    assert.equal(DB.countries[c].region, 'ruta_seda');
+    assert.ok(DB.safety[c]?.summary && DB.safety[c].url, `seguridad de ${c}`);
+  }
+  assert.equal(DB.safety.IR.worst, 'extremo', 'el MAEC desaconseja completamente viajar a Irán');
+  assert.equal(val('IR.seguros.carta_verde').value, true, 'Irán está en el sistema de la Carta Verde');
+  assert.equal(val('MN.seguros.carta_verde').value, false);
+  assert.ok(/Carnet de Passages/.test(val('IR.aduanas.importacion').value));
+  assert.equal(val('IR.economia.fx_paralelo').value, val('IR.economia.fx_eur').value, 'en Irán vale el cambio de la calle');
+  assert.ok(doubt(val('IR.combustible.gasoleo')), 'gasóleo subvencionado: dato dudoso para un turista');
+  assert.equal(droneRule('IR').k, 'banIr', 'drones en Irán: con cárcel, texto propio');
+  assert.ok(DB.borders.some(x => x.a === 'AM' && x.b === 'IR' && x.status === 'abierta'), 'Agarak – Norduz');
+  assert.equal(DB.borders.find(x => x.a === 'AZ' && x.b === 'IR').status, 'cerrada', 'Azerbaiyán cierra sus fronteras terrestres');
+  for (const id of ['C_ULN', 'C_MRN', 'C_THR', 'C_TBZ', 'C_IFN']) assert.ok(DB.climate.some(x => x.id === id), `clima ${id}`);
+  assert.ok(!DB.routes.some(r => r.legs.flatMap(([a, b]) => [a, b]).some(p => place(p).country === 'IR')), 'ninguna ruta base entra en Irán');
+  const r = DB.routes.find(x => x.id === 'R_MONGOLIA');
+  r.legs.forEach(([a, b], i) => { assert.ok(place(a) && place(b), `${a}–${b}`); if (i) assert.equal(r.legs[i - 1][1], a, 'tramos seguidos'); });
+  assert.equal(r.legs[0][0], r.legs.at(-1)[1], 'vuelve a Ulán Bator');
+  const R = compute(newScenario(r));
+  assert.ok([...R.visited].includes('MN'));
+  assert.ok(!R.warn.some(([k]) => k === 'bad'), JSON.stringify(R.warn.filter(([k]) => k === 'bad')));
+});
+
 test('si llenar sale mejor que el plan voraz, se propone llenar: el ahorro nunca es negativo', () => {
   for (const route of DB.routes) {
     const p = compute(newScenario(route)).fuelCompare;
