@@ -63,3 +63,14 @@ test('budget: una pista con muchos puntos se aclara por igual en todas sus líne
   const small = [l(5)];
   assert.equal(budget(small), small, 'por debajo del tope, igual');
 });
+
+test('ruta (rte): las paradas en orden entre los puntos y la pista, con su nombre escapado; sin ruta, nada', async () => {
+  const {rteStops} = await import('../js/gpx.js');
+  const g = toGpx('Viaje', [[[1, 2], [3, 4]]], [], [{lat: 2, lon: 1, name: 'A & B'}, {lat: 4, lon: 3}]);
+  assert.match(g, /<rte><name>Viaje<\/name><rtept lat="2" lon="1"><name>A &amp; B<\/name><\/rtept><rtept lat="4" lon="3"><\/rtept><\/rte>\n<trk>/);
+  assert.doesNotMatch(toGpx('x', [], [], [{lat: 1, lon: 1}]), /<rte>/, 'un solo punto no es una ruta');
+  assert.doesNotMatch(toGpx('x', [], []), /<rte>/);
+  assert.deepEqual(rteStops([{name: 'A'}, {}, {name: 'B'}, {}, {}]), [{name: 'A'}, {name: 'B'}, {}], 'con nombre y los extremos');
+  assert.equal(rteStops([{}, {}, {}, {}]).length, 4, 'sin nombres, todos');
+  assert.deepEqual(rteStops(undefined), []);
+});

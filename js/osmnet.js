@@ -195,7 +195,7 @@ async function byChunks(ids, query, parse) {
 /** Vías con restricción de los nodos ids. */
 async function limitWays(ids) {
   const {value, error} = await byChunks(ids, limitsQuery, json => parseLimits(json, ids));
-  return value ? {value: [...new Map(value.flat().map(w => [w.id, w])).values()].sort((a, b) => a.at - b.at)} : {error};
+  return value ? {value: [...new Map(value.flat().map(w => [`${w.node ? 'n' : 'w'}${w.id}`, w])).values()].sort((a, b) => a.at - b.at)} : {error};
 }
 /** Km por tipo de camino de los nodos ids. */
 async function pathKm(ids) {

@@ -66,6 +66,10 @@ aquí** en su grupo.
 | `js/xlsx.js` | Excel `.xlsx` mínimo sin librerías. |
 | `js/gpx.js` | Exportar e importar GPX/KML (OsmAnd y otras apps). |
 | `js/odo.js` | Cuentakilómetros parcial con − y +, cronómetro y brújula hacia el siguiente punto del modo conducción (fase 4 de Navegar; sin conexión). |
+| `js/goal.js` | Ir hacia un punto por rumbo y distancia, y qué hacer al salirte de una pista (volver por lo más corto o seguir hasta su siguiente punto); sin conexión ni DOM. |
+| `js/goalui.js` | «🎯 Ir aquí» en las fichas del mapa, el destino guardado en este móvil y su camino por carretera (OSRM u ORS, con conexión). |
+| `js/fit.js` | ¿Puede ir tu vehículo por una pista? Apto, dudoso, no apto o sin dato por trozos, con smoothness, tracktype, ancho y los límites de OSM (sin conexión ni DOM). |
+| `js/fitui.js` | «🚦 ¿Apta para mi vehículo?» en Mapas y pistas, los trozos en ámbar y rojo en el mapa y el siguiente en Navegar. |
 | `js/power.js` | Potencia del móvil para el mapa: Ligero, Normal o Completo (automático por núcleos, memoria, ahorro de datos, batería y tirones al pintar; se puede forzar en Ajustes). |
 | `js/rec.js` | Grabar el recorrido en Navegar (puntos del GPS sin saltos ni ruido, líneas nuevas tras un hueco) y las fotos y notas de voz de los puntos marcados. Sin DOM. |
 | `js/voice.js` | Voz del móvil (Web Speech) para los avisos por voz de Navegar y leer en voz alta: parte los textos largos en frases, quita emojis, elige la voz del idioma y no repite un aviso (`key`). |
@@ -172,6 +176,8 @@ aquí** en su grupo.
 | `js/driveui.js` | Pantalla del modo conducción (con o sin mapa, `driveMap()`; aviso de que el GPS se para con la pantalla apagada) con los datos elegidos en su orden (llegada con luz `lightPlan()`, litros, frontera, puerto, velocidad, límites, emergencias, dormir, agua, hora, posición) y la tarjeta de Ajustes › Modo conducción. |
 | `js/speedlimits.js` | Límites de velocidad genéricos por país y clase de vehículo con su fuente oficial (Comisión Europea, GOV.UK); sin dato donde no hay fuente (`SPEED`, `speedClass()`, `speedLimits()`). |
 | `js/tripexport.js` | Ruta del escenario en GPX (OsmAnd) y KML (Organic Maps) con paradas, ferris, repostajes, noches, ★ Mis sitios, restricciones y fronteras por grupos (D-07). |
+| `js/trippack.js` | «📦 Paquete del viaje»: el escenario (paradas con coordenadas, tramos, días) y las pistas que se ven, sin nada personal, y su lectura limpia. Sin DOM. |
+| `js/trippackui.js` | Botones «📦 Guardar paquete del viaje» y «Abrir paquete» en Mapa: lo abre como escenario nuevo. |
 | `js/ice.js` | Ficha de emergencia (ICE, D-04): campos, líneas con contenido e imagen para la pantalla de bloqueo. |
 | `js/ics.js` | Recordatorios en el calendario del móvil (D-10): archivo .ics con caducidades, último día de visado e importación por país, plan de regreso y mantenimiento con fecha, cada uno con su alarma. |
 | `js/landui.js` | Bloque «¿Puedo dormir aquí?» de En ruta (GPS) y botón en la ficha de cualquier punto del Mapa. |

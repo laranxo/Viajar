@@ -101,6 +101,8 @@ export const toNum = v => {
 /** Número de un campo con toNum, o null si está vacío o no es un número (nunca NaN). */
 export const numOrNull = v => { const n = toNum(v); return Number.isFinite(n) ? n : null; };
 
+/** ¿Es un día «AAAA-MM-DD»? */
+export const isDay = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
 /** Fecha local (AAAA-MM-DD) de un momento (Date o lo que acepte new Date). */
 export const localDay = (d = new Date()) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
 /** Fecha local de hoy en formato AAAA-MM-DD. */

@@ -24,12 +24,12 @@ let picking = false;
  */
 const GROUPS = [
   ['vehiculo.ident', [['name', 'text'], ['make', 'text'], ['year'], ['engine', 'text'], ['power']]],
-  ['vehiculo.medidas', [['length'], ['width'], ['height'], ['weight'], ['scale'], ['mma'], ['axles'], ['tyres', 'text']]],
+  ['vehiculo.medidas', [['length'], ['width'], ['height'], ['ford'], ['weight'], ['scale'], ['mma'], ['axles'], ['tyres', 'text']]],
   ['vehiculo.consumo', [['cons'], ['reserve'], ['speed'], ['occupants'], ['load']]],
   ['vehiculo.agua', [['water'], ['waterPP'], ['foodDays']]]
 ];
-/** Campos que no tienen sentido sin motor (bici y a pie): motor, potencia, ejes, consumo, reserva y carga. */
-const ENGINE_ONLY = new Set(['engine', 'power', 'axles', 'cons', 'reserve', 'load']);
+/** Campos que no tienen sentido sin motor (bici y a pie): motor, potencia, ejes, vadeo, consumo, reserva y carga. */
+const ENGINE_ONLY = new Set(['engine', 'power', 'axles', 'ford', 'cons', 'reserve', 'load']);
 /** Y a pie tampoco las medidas, el peso en báscula ni los neumáticos. */
 const FOOT_HIDE = new Set([...ENGINE_ONLY, 'length', 'width', 'height', 'weight', 'scale', 'tyres']);
 /** Nombre de un campo: sin motor, el peso es el total con el equipaje y el agua, la que se lleva encima. */

@@ -295,7 +295,9 @@ export const routeCountries = sc => sc?.legs.flatMap(l => [place(l.a)?.country, 
  * Devuelve el lugar.
  */
 export function ensurePlace({name, country, lat, lon}, tol = 0.01) {
-  let p = allPlaces().find(x => Math.abs(x.lat - lat) < tol && Math.abs(x.lon - lon) < tol);
+  // de los que hay a menos de tol, el del mismo nombre o, si no, el más cerca (un pueblo y su puerto no se vuelven uno)
+  const d = x => Math.hypot(x.lat - lat, x.lon - lon);
+  let p = allPlaces().filter(x => Math.abs(x.lat - lat) < tol && Math.abs(x.lon - lon) < tol).sort((a, b) => (b.name === name) - (a.name === name) || d(a) - d(b))[0];
   if (!p) { p = {id: 'U_' + uid(), name, country, lat, lon, type: 'usuario', region: ''}; S.customPlaces.push(p); }
   return p;
 }

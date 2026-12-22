@@ -13,6 +13,30 @@ Cómo se escribe (lo comprueba `npm test`):
 - ⚙ Ajustes › Regiones de datos: qué regiones tienes en el móvil, cuánto pesa cada una y casillas para bajar otras aunque no estén en tus rutas (para consultarlas sin conexión). (PR 999)
 - 🌍 En Países, un país de una región que aún no tienes lo dice y trae un botón para bajarla. (PR 999)
 
+## 2.317.0 · 2026-12-21
+- 📦 Paquete del viaje: en Mapa › OsmAnd, Organic Maps y archivos GPX, «Guardar paquete del viaje» hace un archivo con la ruta del escenario (paradas, tipo de vía, noches, peajes y ferris que pusiste, días por país) y las pistas que se ven, con sus puntos, su ruta y su roadbook, para repetir el viaje o pasárselo a otra persona. No lleva nada tuyo: ni gastos, ni diario, ni vehículo, ni notas, ni horas, ni fotos. «Abrir paquete» lo crea como escenario nuevo sin tocar los tuyos. (PR 247)
+
+## 2.316.0 · 2026-12-21
+- 🧭 GPX con ruta (rte): el GPX del escenario lleva también las paradas en orden como ruta, para OsmAnd, Garmin o Kurviger, que recalculan el camino. Al importar un GPX con ruta de otra app (Kurviger, Calimoto…), la ruta se guarda aparte de la pista, sale en Mapas y pistas («ruta de N puntos»), vuelve a salir en su GPX y «→ Paradas» la usa en su orden. (PR 246)
+
+## 2.315.0 · 2026-12-21
+- ✔ Comprobada por mí: en Mapa › Mapas y pistas, cada pista se puede marcar como recorrida por ti hoy, y en el editor del roadbook, cada viñeta como vista sobre el terreno (con su día). Lo que grabas sale ya marcado. En la tabla del roadbook y en Navegar, la viñeta lleva un ✔. Es tuyo: no viaja en el archivo de roadbook ni en el GPX que pasas a otra persona, ni al sincronizar con un compañero. (PR 245)
+
+## 2.314.0 · 2026-12-21
+- 🌊 Vados: en Vehículo › Medidas y peso puedes poner la altura de vadeo de tu vehículo (la del manual). Cada vado de una pista y de la ruta se compara con la profundidad que dice OpenStreetMap: más hondo, rojo; casi a tu límite o sin profundidad conocida, ámbar «mira antes». Salen en la lista de la pista, como un círculo en el mapa y, en Navegar, el siguiente por delante. Con convoy manda el que menos vadea. (PR 244)
+
+## 2.313.0 · 2026-12-21
+- ↪ El dibujo del cruce dice lo mismo que el texto: las viñetas propuestas en un giro van en la esquina, no 100 m antes o después (con el ruido del GPS el dibujo salía recto). El viaje de ejemplo se rehace solo con sus viñetas bien puestas. (PR 242)
+- 📱 Navegar en vertical con el roadbook grande y mapa: 📍 Marcar y ⏺ Grabar, solo con su icono arriba a la derecha; la siguiente parada, en una línea abajo (no tapa tu posición); los créditos del mapa, en una línea que se despliega al tocarla; ⋯ y ✕ del mismo tamaño. (PR 242)
+
+## 2.312.0 · 2026-12-21
+- 🚦 ¿Apta para mi vehículo?: en Mapa › Mapas y pistas, cada pista dice cuántos km son aptos, dudosos o no aptos para tu vehículo y por qué (estado del firme, tipo de pista, ancho del camino, gálibo, peso, acceso y «solo 4x4»). Lo que el mapa no dice queda «sin dato». En el mapa, los trozos dudosos y no aptos van en ámbar y rojo, y en Navegar sale el siguiente. (PR 241)
+- 🗺️ Los caminos de OpenStreetMap junto a una pista se encuentran también en rectas largas sin puntos en medio, y una acera junto a la carretera ya no se toma por el camino. (PR 241)
+
+## 2.311.0 · 2026-12-21
+- ↩ Al salirte de la pista que sigues, Navegar pregunta «¿Y ahora?»: volver a la pista por lo más corto, seguir hasta su siguiente punto sin volver al que te saltaste o no avisar hasta que vuelvas. (PR 238)
+- 🎯 Ir aquí: toca un punto del mapa, un sitio o una parada y Navegar te dice hacia dónde girar y a cuántos km está en línea recta, también sin conexión y fuera de camino. Con conexión, «🛣 Por carretera» calcula el camino para tu vehículo y lo pinta a rayas. (PR 238)
+
 ## 2.310.0 · 2026-12-21
 - 🏁 Viñetas grandes en moto y 4x4: Navegar enseña el roadbook como uno de rally (DMD2), con el km total enorme, su número, el parcial en recuadro, el dibujo del cruce, el texto y el CAP; debajo, a cuántos km está la próxima. En horizontal, el parcial, la brújula y lo demás van a la izquierda; con mapa, el mapa queda a un lado. (PR 239)
 - ⚙ En Ajustes › Modo conducción eliges qué se ve en cada viñeta grande (número, parcial, dibujo, texto, nota, CAP, coordenadas, la próxima y la que acabas de pasar) y cuántas a la vez. (PR 239)

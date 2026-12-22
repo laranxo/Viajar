@@ -12,8 +12,11 @@ export const convoyOthers = (st = S) => st.vehicles.filter(v => v.id !== st.vehi
 /** Nombre de un vehículo para los avisos. */
 const vname = v => v.name || t('u.unnamed');
 
+/** Altura de vadeo del convoy: la menor; 0 (sin dato) si a alguno con motor le falta. */
+const ford = vs => { const l = vs.filter(hasEngine).map(v => +v.ford || 0); return l.length && !l.includes(0) ? Math.min(...l) : 0; };
 /**
- * Medidas del más grande del convoy para ver si cabe en un sitio (siteLimits): la mayor altura, largo, anchura y MMA.
+ * Medidas del más grande del convoy para ver si cabe en un sitio (siteLimits): la mayor altura, largo, anchura y MMA,
+ * y el menor vadeo.
  * Sin convoy, el vehículo tal cual.
  */
 export function envelope(V, others = convoyOthers()) {
@@ -21,7 +24,7 @@ export function envelope(V, others = convoyOthers()) {
   // el mayor del convoy; en peso, de cada vehículo el dato que tenga (MMA o, sin ella, en marcha, y al revés)
   const max = (k, alt) => Math.max(...[V, ...others].map(v => +v[k] || (alt ? +v[alt] : 0) || 0)) || V[k];
   return {...V, height: max('height'), length: max('length'), width: max('width'), mma: max('mma', 'weight'), weight: max('weight', 'mma'),
-    livesIn: [V, ...others].some(livesIn)};
+    livesIn: [V, ...others].some(livesIn), ford: ford([V, ...others])};
 }
 
 /**

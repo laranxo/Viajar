@@ -1,6 +1,6 @@
 // Seguridad por país: recomendaciones de viaje del Ministerio de Asuntos Exteriores (MAEC), con fecha y enlace.
 import {t, labels} from './i18n.js';
-import {fdate} from './util.js';
+import {fdate, isDay} from './util.js';
 
 /** Peor zona de riesgo que señala el MAEC en el país. */
 export const LEVELS = labels('risk', ['bajo', 'medio', 'alto', 'extremo']); // i18n: claves risk.*
@@ -39,7 +39,6 @@ export const SEC_DAYS = 30;
 /** Horas a partir de las cuales se vuelve a pedir al abrir En ruta. */
 export const SEC_STALE = 3;
 
-const isDay = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
 const clip = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 
 /** El seguridad.json publicado, limpio: solo países de dos letras, fechas AAAA-MM-DD y textos cortos. null si no vale. */

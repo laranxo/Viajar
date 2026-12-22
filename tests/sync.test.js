@@ -214,3 +214,17 @@ test('la pista que se graba aquí no se invierte ni se sigue desde otro móvil',
   assert.equal(A.st.layers[0].follow, undefined);
   assert.equal(A.st.layers[0].recOn, true);
 });
+
+test('«comprobada por mí» de la pista y de sus viñetas no viaja al compañero, y aquí se conserva al juntar', () => {
+  const A = phone('A'), B = phone('B');
+  send(A, B); send(B, A);
+  A.st.layers = [{id: 'ly_c', name: 'Pista', pts: [], lines: [[[1, 2], [1.1, 2.1]]], checked: '2026-12-21',
+    rb: {v: 1, sig: 'x', rows: [{id: 'rb_1', km: 0, lat: 2, lon: 1, icon: '🏁', text: '', danger: 0, note: '', ok: '2026-12-21'}]}}];
+  send(A, B);
+  assert.equal(B.st.layers[0].checked, undefined);
+  assert.equal(B.st.layers[0].rb.rows[0].ok, undefined);
+  B.st.layers[0].rb.rows[0].note = 'barro'; // el compañero cambia la viñeta y lo manda: A conserva su marca
+  send(B, A);
+  assert.equal(A.st.layers[0].checked, '2026-12-21');
+  assert.deepEqual([A.st.layers[0].rb.rows[0].ok, A.st.layers[0].rb.rows[0].note], ['2026-12-21', 'barro']);
+});

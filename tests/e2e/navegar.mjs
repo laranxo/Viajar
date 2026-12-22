@@ -380,12 +380,15 @@ export default async () => {
     const R = (await layers()).find(l => l.name.startsWith('⏺'));
     assert.ok(R && !R.recOn && R.lines[0].length > 3 && R.pts.length === 1, 'pista con su línea y su punto');
     assert.ok(R.lines[0].every(p => p.length === 3), 'cada punto con su hora');
+    assert.match(R.checked || '', /^20\d\d-\d\d-\d\d$/, 'lo grabado sale comprobado por ti hoy');
     assert.equal((await layers()).length, before + 2);
     S = 16; await page.click('[data-act=driveOff]');
     // en Mapa › Mapas y pistas, con ⬇ GPX
     S = 17; await go('mapa'); await page.waitForSelector('.tracks .trk');
     assert.match(await page.textContent('.tracks'), /Puntos marcados/);
     const i = (await layers()).findIndex(l => l.name.startsWith('⏺'));
+    // los botones de la pista bajan de línea y caben en el móvil (no se salen por la derecha)
+    assert.ok(await page.$$eval('.tracks .trk .btns button', bs => bs.every(b => b.getBoundingClientRect().right <= innerWidth + 1)));
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click(`.tracks [data-act=layerGpx][data-i="${i}"]`)]);
     const txt = await readFile(await dl.path(), 'utf8');
     assert.match(txt, /<time>20\d\d-\d\d-\d\dT[\d:]+Z<\/time>/); assert.match(txt, /<wpt /);
@@ -562,6 +565,10 @@ export default async () => {
       await edit('rbText', 'Cruce: izquierda', 'text', 'Cruce: izquierda');
       await pick('rbDanger', '2'); await pick('rbIcon', '⬅');
       await edit('rbNote', 'Barro tras la lluvia', 'note', 'Barro tras la lluvia');
+      // ✔ comprobada por mí: la viste sobre el terreno hoy
+      await mark(); await page.click(`[data-act=rbCheck][data-id="${id}"]`); await painted();
+      assert.match(await page.textContent(`[data-act=rbCheck][data-id="${id}"]`), /Comprobada el \d/);
+      assert.equal(await page.getAttribute(`[data-act=rbCheck][data-id="${id}"]`, 'aria-pressed'), 'true');
       // km con coma decimal: se recoloca y se reordena
       await edit('rbKm', '1,5', 'km', 1.5);
       // añadir detrás y deshacer; rehacer y deshacer otra vez
@@ -582,7 +589,7 @@ export default async () => {
       assert.equal(await page.locator('.rb-edit .rb-ed').count(), 3);
       await page.click('[data-act=rbDone]'); await page.waitForSelector('table.roadbook');
       const tb = await page.textContent('table.roadbook');
-      assert.match(tb, /!!\s*Cruce: izquierda/); assert.match(tb, /Barro tras la lluvia/); assert.match(tb, /⬅/);
+      assert.match(tb, /✔\s*!!\s*Cruce: izquierda/); assert.match(tb, /Barro tras la lluvia/); assert.match(tb, /⬅/);
       assert.deepEqual((await L()).find(l => l.id === 'ly_rb').lines, gpxBefore, 'la pista no se toca');
       // GPX con las viñetas como puntos
       const [g] = await Promise.all([page.waitForEvent('download'), page.click('.actbar [data-act=layerGpx]')]);
@@ -671,6 +678,14 @@ export default async () => {
       const big = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.rb-card.next .rb-km>b')).fontSize));
       assert.ok(big >= 40, `km total en grande (${big} px)`);
       assert.ok(await page.evaluate(() => [...document.querySelectorAll('.rb-km>b')].every(b => b.scrollWidth <= b.parentElement.clientWidth)), 'el km cabe en su casilla');
+      // en vertical con mapa (Manu, Doogee S98 Pro): marcar y grabar no tapan la siguiente parada ni la posición; créditos en una línea
+      const lay = await page.evaluate(() => { const r = s => document.querySelector(s)?.getBoundingClientRect(), m = r('.navi .drive-mark>.btns'), n = r('.navi .drive-next'),
+        map = r('#lmap'), a = document.querySelector('.navi .leaflet-control-attribution');
+        return m && n && map && {over: !(m.bottom <= n.top || n.bottom <= m.top || m.right <= n.left || n.right <= m.left), mid: n.top > map.top + map.height / 2 + 12 || n.bottom < map.top + map.height / 2 - 12,
+          one: !a || a.scrollHeight < 2.2 * parseFloat(getComputedStyle(a).fontSize) * 1.4, lbl: getComputedStyle(document.querySelector('.navi .drive-mark .lbl')).display, box: r('.navi .drive-mark').height - m.height}; });
+      if (lay) { assert.ok(!lay.over, 'botones de marcar fuera de la siguiente parada'); assert.ok(lay.mid, 'la siguiente parada no tapa el centro del mapa');
+        assert.ok(lay.one, 'créditos en una línea'); assert.equal(lay.lbl, 'none', 'marcar y grabar, solo con su icono');
+        assert.ok(lay.box < 2, 'la caja de los botones no se estira por el mapa (taparía toques y el panel de marcar)'); }
       await page.click('[data-act=driveOff]');
       // qué se ve, a tu gusto (Ajustes › Modo conducción): sin CAP, sin la pasada, con coordenadas y dos a la vez
       await go('ajustes'); await page.waitForSelector('[data-ch=rbPart][data-id=cap]');
@@ -945,6 +960,189 @@ export default async () => {
       await page.click('[data-act=driveOff]');
     } finally {
       await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); delete S.settings.rbAdv; delete S.settings.drive?.truck; await save(); delete window.__fixAt; }, before);
+    }
+  });
+
+  await ok('al salirte de la pista, «¿Y ahora?»: seguir al siguiente punto, volver o no avisar; y 🎯 Ir aquí con su camino por carretera', async () => {
+    const before = (await page.evaluate(async () => (await import('./js/model.js')).S.layers.length));
+    const lon = km => -4 + km / 85.39, fixAt = (lat, x) => page.evaluate(([a, b]) => window.__fixAt(a, b, 90), [lat, x]);
+    const goal = () => page.evaluate(() => document.querySelector('#drv-goal')?.textContent || '');
+    const toastIs = re => page.waitForFunction(re => new RegExp(re).test(document.querySelector('#toast')?.textContent || ''), re.source);
+    try {
+      await go('mapa');
+      await page.evaluate(() => { Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+        watchPosition: ok => { window.__fixAt = (lat, lon, heading) => ok({timestamp: Date.now(), coords: {latitude: lat, longitude: lon, speed: 15, heading, altitude: 600, accuracy: 5}}); return 5; },
+        clearWatch: () => {}, getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+      await page.evaluate(async () => {
+        const {S, save} = await import('./js/model.js');
+        S.layers.forEach(l => { delete l.follow; }); delete S.settings.goal;
+        S.layers.push({id: 'ly_off', name: 'Pista off', pts: [{lat: 40, lon: -3.95, name: 'Pozo'}], lines: [[[-4, 40], [-3.9, 40], [-3.8, 40]]], fine: true, follow: true});
+        S.settings.drive = {...(S.settings.drive || {}), truck: [{id: 'track'}, {id: 'compass'}]}; await save(); }); // i18n: no
+      await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('#drv-trk');
+      await page.waitForFunction(() => window.__fixAt);
+      await fixAt(40, lon(2));
+      // a 1 km de la pista, dos lecturas: fuera, con sus tres salidas
+      await fixAt(40.01, lon(2.2)); await fixAt(40.01, lon(2.3));
+      await page.waitForSelector('#drv-trk [data-act=offSkip]');
+      assert.match(await page.textContent('#drv-trk'), /¿Y ahora\?.*Volver a la pista.*Seguir hasta Pozo.*No avisar/s);
+      // seguir hasta el siguiente punto: arriba el destino, la brújula apunta allí; al llegar a la pista junto a él, se quita
+      await page.click('#drv-trk [data-act=offSkip]');
+      await page.waitForFunction(() => /Seguir hasta Pozo/.test(document.querySelector('#drv-goal')?.textContent || ''));
+      await fixAt(40.01, lon(2.4));
+      assert.match(await goal(), /km/);
+      assert.match(await page.textContent('#drv-cmp'), /Hacia Pozo/);
+      assert.equal(await page.$('#drv-trk [data-act=offSkip]'), null, 'ya elegiste: sin preguntar otra vez');
+      await fixAt(40, lon(4.27));
+      await toastIs(/De nuevo en la pista/);
+      await page.waitForFunction(() => !document.querySelector('#drv-goal'));
+      // no avisar: sin preguntas hasta volver; al volver, otra vez
+      await fixAt(40.01, lon(5)); await fixAt(40.01, lon(5.1));
+      await page.waitForSelector('#drv-trk [data-act=offQuiet]'); await page.click('#drv-trk [data-act=offQuiet]');
+      await page.waitForFunction(() => /sin avisos/.test(document.querySelector('#drv-trk')?.textContent || ''));
+      assert.equal(await page.$('#drv-trk [data-act=offBack]'), null);
+      await fixAt(40, lon(5.2)); await fixAt(40.01, lon(5.3)); await fixAt(40.01, lon(5.4));
+      await page.waitForSelector('#drv-trk [data-act=offBack]');
+      // volver por lo más corto: el punto de la pista debajo de ti
+      await page.click('#drv-trk [data-act=offBack]');
+      await page.waitForFunction(() => /Volver a la pista/.test(document.querySelector('#drv-goal')?.textContent || ''));
+      assert.match(await goal(), /1(,\d)? km/, 'a 1 km en línea recta');
+      await fixAt(40, lon(5.4));
+      await page.waitForFunction(() => !document.querySelector('#drv-goal'));
+      await page.click('[data-act=driveOff]');
+      // 🎯 Ir aquí desde la ficha de un punto cualquiera del mapa: entra en Navegar con el destino arriba
+      await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.layers.forEach(l => { delete l.follow; }); await save(); });
+      await go('panel'); await go('mapa'); await page.waitForSelector('#lmap .leaflet-map-pane', {state: 'attached'}); await page.waitForTimeout(300);
+      const box = await page.locator('#lmap').boundingBox();
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 3);
+      await page.click('.leaflet-popup [data-act=goHere]');
+      await page.waitForSelector('#drv-goal');
+      assert.match(await goal(), /Hacia Punto elegido/);
+      const g = await page.evaluate(async () => (await import('./js/model.js')).S.settings.goal);
+      // con conexión, el camino por carretera (con el servicio de rutas, aquí de prueba), a rayas en el mapa
+      await page.route('**/route/v1/**', r => r.fulfill({contentType: 'application/json', body: JSON.stringify({routes: [{distance: 12345, duration: 900,
+        geometry: {coordinates: [[g.lon + 0.05, g.lat], [g.lon, g.lat]]}}]})}));
+      await page.waitForFunction(() => window.__fixAt);
+      await fixAt(g.lat, g.lon + 0.05);
+      await page.click('#drv-goal [data-act=goalRoad]');
+      await page.waitForFunction(() => /12 km por carretera/.test(document.querySelector('#drv-goal')?.textContent || ''));
+      assert.ok((await page.evaluate(async () => (await import('./js/model.js')).S.settings.goal.road.geom.length)) === 2);
+      // al llegar, se quita solo
+      await fixAt(g.lat, g.lon + 0.0005);
+      await toastIs(/Has llegado a Punto elegido/);
+      await page.waitForFunction(async () => !(await import('./js/model.js')).S.settings.goal);
+      // el destino no viaja al sincronizar (es de este móvil)
+      assert.ok(await page.evaluate(async () => { const s = await import('./js/sync.js'); const {S} = await import('./js/model.js');
+        S.settings.goal = {lat: 1, lon: 2, name: '', kind: 'point'}; const out = !('goal' in s.payload(S).settings); delete S.settings.goal; return out; }));
+      await page.click('[data-act=driveOff]');
+    } finally {
+      await page.unroute('**/route/v1/**');
+      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); delete S.settings.goal; delete S.settings.drive?.truck; await save(); delete window.__fixAt; }, before);
+    }
+  });
+
+  await ok('🚦 ¿apta para mi vehículo?: trozos aptos, dudosos y no aptos según el vehículo, en el mapa y el siguiente en Navegar', async () => {
+    const before = (await page.evaluate(async () => (await import('./js/model.js')).S.layers.length)), overpass = /\/api\/interpreter$/;
+    // la pista va por una carretera (-4 a -3,95), una pista de 2 m de ancho (-3,95 a -3,9) y una pista muy mala (-3,9 a -3,85)
+    const N = (id, lon) => ({type: 'node', id, lat: 40, lon});
+    const els = [N(1, -4), N(2, -3.95), N(3, -3.9), N(4, -3.85), {type: 'way', id: 10, nodes: [1, 2], tags: {highway: 'tertiary', name: 'Carretera'}},
+      {type: 'way', id: 11, nodes: [2, 3], tags: {highway: 'track', tracktype: 'grade2', width: '2'}}, {type: 'way', id: 12, nodes: [3, 4], tags: {highway: 'track', smoothness: 'very_bad'}}];
+    await page.route(overpass, r => r.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify({elements: els})}));
+    const sum = () => page.textContent('.tracks .trk:last-child .fitl summary');
+    try {
+      await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.layers.forEach(l => { delete l.follow; });
+        S.layers.push({id: 'ly_fit', name: 'Pista fit', pts: [], lines: [[[-4, 40], [-3.95, 40], [-3.9, 40], [-3.85, 40]]], fine: true});
+        Object.assign(S.vehicle, {type: 'camion', awd: true, width: 2.5}); S.settings.drive = {...(S.settings.drive || {}), truck: [{id: 'track'}]}; await save(); }); // i18n: no
+      await go('panel'); await go('mapa');
+      await page.click('.tracks .trk:last-child [data-act=fitGet]');
+      await page.waitForSelector('.tracks .trk:last-child .fitl summary');
+      // camión 4x4 de 2,5 m: la pista de 2 m no; la muy mala, sí (es un todoterreno)
+      assert.match(await sum(), /Para tu .*Camión.*: 🟢 8,5 km aptos · 🔴 4,3 km no aptos/);
+      await page.click('.tracks .trk:last-child .fitl summary');
+      assert.match(await page.textContent('.tracks .trk:last-child .fitparts'), /km 4,3 a 8,[56]: ↔️ camino de 2 m y tu vehículo mide 2,5 m de ancho/);
+      assert.match(await page.textContent('.tracks .trk:last-child .fitl'), /Dato dudoso.*Key:smoothness/s);
+      // el mismo camino sin 4x4: la pista muy mala tampoco; sin pedir nada más (ya va sin conexión)
+      await page.unroute(overpass); await page.route(overpass, r => r.abort());
+      await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.vehicle.awd = false; await save(); });
+      await go('panel'); await go('mapa');
+      assert.match(await sum(), /🔴 8,5 km no aptos/);
+      // en Navegar, siguiendo la pista: el siguiente trozo no apto por delante
+      await page.evaluate(() => { Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+        watchPosition: ok => { window.__fixAt = (lat, lon) => ok({timestamp: Date.now(), coords: {latitude: lat, longitude: lon, speed: 15, heading: 90, altitude: 600, accuracy: 5}}); return 5; },
+        clearWatch: () => {}, getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+      await page.click('.tracks .trk:last-child [data-act=layerFollow]');
+      await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('#drv-trk');
+      await page.waitForFunction(() => window.__fixAt);
+      await page.evaluate(() => window.__fixAt(40, -3.99));
+      await page.waitForFunction(() => /No apta en 3,4 km: ↔️ camino de 2 m/.test(document.querySelector('#drv-trk')?.textContent || ''));
+      await page.click('[data-act=driveOff]');
+    } finally {
+      await page.unroute(overpass);
+      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); S.vehicle.awd = true; delete S.settings.drive?.truck; await save(); delete window.__fixAt; }, before);
+    }
+  });
+
+  await ok('🌊 vados de la pista contra la altura de vadeo de Vehículo: en la lista, en el mapa y el siguiente en Navegar', async () => {
+    const before = (await page.evaluate(async () => (await import('./js/model.js')).S.layers.length)), overpass = /\/api\/interpreter$/;
+    // una pista buena con un vado de 0,8 m en medio (km 4,3) y otro sin profundidad al final
+    const N = (id, lon, tags) => ({type: 'node', id, lat: 40, lon, ...tags ? {tags} : {}});
+    const els = [N(1, -4), N(2, -3.9), N(3, -3.85), {type: 'way', id: 10, nodes: [1, 2, 3], tags: {highway: 'track', tracktype: 'grade1'}},
+      N(5, -3.95, {ford: 'yes', depth: '0.8'}), N(6, -3.86, {ford: 'yes'})];
+    await page.route(overpass, r => r.fulfill({status: 200, contentType: 'application/json', body: JSON.stringify({elements: els})}));
+    const fitl = () => page.textContent('.tracks .trk:last-child .fitl');
+    try {
+      await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.layers.forEach(l => { delete l.follow; });
+        S.layers.push({id: 'ly_ford', name: 'Pista vado', pts: [], lines: [[[-4, 40], [-3.9, 40], [-3.85, 40]]], fine: true});
+        Object.assign(S.vehicle, {type: 'camion', awd: true, width: 2.5, ford: null}); S.settings.drive = {...(S.settings.drive || {}), truck: [{id: 'track'}]}; await save(); }); // i18n: no
+      // la altura de vadeo se pone en Vehículo › Medidas y peso
+      await go('vehiculo');
+      await page.fill('[data-ch=vehicle][data-k=ford]', '0,6'); await page.press('[data-ch=vehicle][data-k=ford]', 'Tab');
+      await page.waitForFunction(async () => (await import('./js/model.js')).S.vehicle.ford === 0.6);
+      await go('mapa');
+      await page.click('.tracks .trk:last-child [data-act=fitGet]');
+      await page.waitForSelector('.tracks .trk:last-child .fitl summary');
+      assert.match(await page.textContent('.tracks .trk:last-child .fitl summary'), /🌊 vados: 2/);
+      await page.click('.tracks .trk:last-child .fitl summary');
+      assert.match(await fitl(), /🔴 km 4,3: 🌊 vado de 0,8 m: más hondo que tu altura de vadeo \(0,6 m\)/);
+      assert.match(await fitl(), /🟡 km 1[12],[0-9]: 🌊 vado sin profundidad conocida: mira antes de cruzar/);
+      assert.match(await fitl(), /cambia con la lluvia.*Key:ford/s);
+      // en el mapa (lienzo de Leaflet): cada vado que hay que mirar, un círculo de su color con lo que pasa
+      const drawn = await page.evaluate(async () => { const {S} = await import('./js/model.js'), {fitDraw} = await import('./js/fitui.js'), out = [];
+        const L = {polyline: () => ({bindTooltip: () => null}), circleMarker: (ll, o) => ({bindTooltip: tip => out.push([o.color, tip])})};
+        fitDraw(L, {addLayer: () => {}}, S.layers.at(-1), c => c.map(([lon, lat]) => [lat, lon])); return out; });
+      assert.deepEqual(drawn.map(d => d[0]), ['#d62828', '#e8a317']);
+      assert.match(drawn[0][1], /km 4,3: 🌊 vado de 0,8 m/);
+      // en Navegar, siguiendo la pista: el vado por delante
+      await page.evaluate(() => { Object.defineProperty(navigator, 'geolocation', {configurable: true, value: {
+        watchPosition: ok => { window.__fixAt = (lat, lon) => ok({timestamp: Date.now(), coords: {latitude: lat, longitude: lon, speed: 15, heading: 90, altitude: 600, accuracy: 5}}); return 5; },
+        clearWatch: () => {}, getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
+      await page.click('.tracks .trk:last-child [data-act=layerFollow]');
+      await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('#drv-trk');
+      await page.waitForFunction(() => window.__fixAt);
+      await page.evaluate(() => window.__fixAt(40, -3.99));
+      await page.waitForFunction(() => /No apta en 3,4 km: 🌊 vado de 0,8 m/.test(document.querySelector('#drv-trk')?.textContent || ''));
+      await page.click('[data-act=driveOff]');
+    } finally {
+      await page.unroute(overpass);
+      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); S.vehicle.ford = null; delete S.settings.drive?.truck; await save(); delete window.__fixAt; }, before);
+    }
+  });
+
+  await ok('✔ pista comprobada por mí: se marca con el día de hoy en Mapas y pistas y se quita', async () => {
+    const before = (await page.evaluate(async () => (await import('./js/model.js')).S.layers.length));
+    try {
+      await page.evaluate(async () => { const {S, save} = await import('./js/model.js');
+        S.layers.push({id: 'ly_ok', name: 'Pista ok', pts: [], lines: [[[-4, 40], [-3.9, 40]]], fine: true}); await save(); }); // i18n: no
+      await go('panel'); await go('mapa');
+      const btn = '.tracks .trk:last-child [data-act=layerCheck]';
+      assert.equal(await page.getAttribute(btn, 'aria-pressed'), 'false');
+      await page.click(btn);
+      await page.waitForFunction(() => /comprobada por ti el \d/.test(document.querySelector('.tracks .trk:last-child')?.textContent || ''));
+      assert.equal(await page.getAttribute(btn, 'aria-pressed'), 'true');
+      assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.layers.at(-1).checked), await page.evaluate(async () => (await import('./js/util.js')).today()));
+      await page.click(btn);
+      await page.waitForFunction(async () => !('checked' in (await import('./js/model.js')).S.layers.at(-1)));
+    } finally {
+      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); await save(); }, before);
     }
   });
 
