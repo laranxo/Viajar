@@ -1,6 +1,7 @@
 // La ruta del escenario activo como paradas: la única forma de crearla y cambiarla. La usan Ruta y el Mapa.
 // «Añadir parada» (pueblo, dirección, coordenadas, enlace o tu ubicación), la lista de paradas con sus tramos plegados
 // (se ordenan arrastrando ⠿) y la barra de la ruta (km reales, motor, deshacer, invertir, ida y vuelta, ordenar).
+import {rteStops} from './gpx.js';
 import {html, th} from './html.js';
 import {t, has} from './i18n.js';
 import {S, DB, scn, place, ensurePlace} from './model.js';
@@ -179,7 +180,9 @@ export const MAX_LAYER_STOPS = 100;
 /** Puntos de un GPX o KML importado como paradas al final de la ruta: sus puntos o, si solo trae trazas, su inicio y su final. */
 export async function layerStops(ly) {
   await loadWorld();
-  const pts = (ly.pts.length ? ly.pts : [ly.lines[0]?.[0], ly.lines.at(-1)?.at(-1)].filter(Boolean).map(([lon, lat]) => ({lat, lon}))).slice(0, MAX_LAYER_STOPS);
+  // la ruta planificada (rte) si la trae, en su orden; si no, sus puntos; si no, el principio y el final de la pista
+  const pts = (ly.rte?.length ? rteStops(ly.rte) : ly.pts.length ? ly.pts : [ly.lines[0]?.[0], ly.lines.at(-1)?.at(-1)].filter(Boolean).map(([lon, lat]) => ({lat, lon})))
+    .slice(0, MAX_LAYER_STOPS);
   const ids = [];
   for (const x of pts) {
     // con nombre y cerca de un lugar conocido no hace falta preguntar a OpenStreetMap de qué país es

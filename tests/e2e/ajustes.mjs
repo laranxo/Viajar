@@ -116,6 +116,26 @@ export default async () => {
     await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.layers = m.S.layers.filter(l => l.name !== 'kayak.gpx'); m.S.days = m.S.days.filter(d => d.date !== '2026-11-05'); await m.save(); });
   });
 
+  await ok('GPX con ruta (rte) de otra app: se guarda aparte de la pista, en su orden, y «→ Paradas» usa sus puntos con nombre', async () => {
+    await go('mapa');
+    const rp = (lat, lon, n) => `<rtept lat="${lat}" lon="${lon}">${n ? `<name>${n}</name>` : ''}</rtept>`;
+    // la ruta de Kurviger: Madrid, un punto de forma sin nombre, Toledo; y un rtept roto que no cuenta
+    const gpx = `<?xml version="1.0"?><gpx version="1.1"><rte><name>Plan</name>${rp(40.4168, -3.7038, 'Madrid')}${rp(40.2, -3.9)}${rp('x', 1, 'Roto')}${rp(39.8628, -4.0273, 'Toledo &lt;b&gt;')}</rte>
+      <trk><trkseg><trkpt lat="40.4" lon="-3.7"/><trkpt lat="39.9" lon="-4"/></trkseg></trk></gpx>`; // i18n: no
+    await page.setInputFiles('#gpxIn', {name: 'plan.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(gpx)});
+    await page.waitForFunction(async () => (await import('./js/model.js')).S.layers.some(l => l.name === 'plan.gpx'));
+    const ly = await page.evaluate(async () => (await import('./js/model.js')).S.layers.find(l => l.name === 'plan.gpx'));
+    assert.deepEqual(ly.rte, [{lat: 40.4168, lon: -3.7038, name: 'Madrid'}, {lat: 40.2, lon: -3.9}, {lat: 39.8628, lon: -4.0273, name: 'Toledo <b>'}]);
+    assert.equal(ly.lines.length, 1, 'la línea es la de la pista (trk), no la ruta');
+    assert.match(await page.textContent('.tracks .trk:last-child'), /ruta de 3 puntos/);
+    // y sale otra vez en su GPX
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('.tracks .trk:last-child [data-act=layerGpx]')]);
+    assert.match(await readFile(await dl.path(), 'utf8'), /<rte><name>plan\.gpx<\/name><rtept lat="40\.4168" lon="-3\.7038"><name>Madrid<\/name><\/rtept><rtept lat="40\.2" lon="-3\.9"><\/rtept>.*Toledo &lt;b&gt;/);
+    const stops = await page.evaluate(async () => (await import('./js/gpx.js')).rteStops([{name: 'A'}, {}, {name: 'B'}, {}, {}]).length);
+    assert.equal(stops, 3, 'los que tienen nombre y los dos extremos');
+    await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.layers = m.S.layers.filter(l => l.name !== 'plan.gpx'); await m.save(); });
+  });
+
   await ok('llevarme todo: un ZIP con la copia, las rutas, los diarios y un LEEME, sin la clave de ORS', async () => {
     await go('ajustes');
     await page.fill('[data-ch=orsKey]', 'clave-secreta'); await page.dispatchEvent('[data-ch=orsKey]', 'change'); await page.waitForTimeout(200);
