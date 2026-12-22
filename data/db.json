@@ -31364,6 +31364,12 @@
    "type": "E",
    "consulted": "2026-12-22"
   },
+  "cn_tolls": {
+   "name": "Sohu – Cobro por ejes de los camiones en las autopistas chinas: resumen de 22 provincias (2020)",
+   "url": "https://www.sohu.com/a/364985672_343156",
+   "type": "D",
+   "consulted": "2026-12-22"
+  },
   "naveco": {
    "name": "IVECO – NAVECO, la empresa conjunta de IVECO en Nankín (07-07-2017)",
    "url": "https://www.iveco.com/global/Press/PressReleases/2017/IVECO-joint-venture-NAVECO-inaugurates-new-manufacturing-plant-in-Nanjing-China",
@@ -92507,6 +92513,108 @@
    "source": "kr_toll",
    "cost": 12400,
    "notes": "Estimado con la fórmula de Korea Expressway (900 wones + km × tarifa de la clase: 44,3, 45,2, 47,0; 4 ejes 62,9; 5 o más 74,4) y unos 260 km. Las motos no pueden ir por autopista: van por carreteras nacionales, gratis."
+  },
+  {
+   "a": "ERL",
+   "b": "PEK",
+   "classes": [
+    315,
+    630,
+    945,
+    1232,
+    1484,
+    1701
+   ],
+   "moto": 0,
+   "cur": "CNY",
+   "source": "cn_tolls",
+   "cost": 315,
+   "notes": "Estimado: cada provincia fija su tarifa. Unos 700 km a 0,45 yuanes/km los turismos, 0,90 los camiones de 2 ejes de 6 m o 4,5 t o más (como el Xeito), 1,35 los de 3 ejes, 1,76 los de 4, 2,12 los de 5 y 2,43 los de 6 o más; se paga con ETC o en la cabina. Las motos no pueden ir por autopista."
+  },
+  {
+   "a": "PEK",
+   "b": "XIY",
+   "classes": [
+    495,
+    990,
+    1485,
+    1936,
+    2332,
+    2673
+   ],
+   "moto": 0,
+   "cur": "CNY",
+   "source": "cn_tolls",
+   "cost": 495,
+   "notes": "Estimado: cada provincia fija su tarifa. Unos 1100 km a 0,45 yuanes/km los turismos, 0,90 los camiones de 2 ejes de 6 m o 4,5 t o más (como el Xeito), 1,35 los de 3 ejes, 1,76 los de 4, 2,12 los de 5 y 2,43 los de 6 o más; se paga con ETC o en la cabina. Las motos no pueden ir por autopista."
+  },
+  {
+   "a": "XIY",
+   "b": "CTU",
+   "classes": [
+    324,
+    648,
+    972,
+    1267,
+    1526,
+    1750
+   ],
+   "moto": 0,
+   "cur": "CNY",
+   "source": "cn_tolls",
+   "cost": 324,
+   "notes": "Estimado: cada provincia fija su tarifa. Unos 720 km a 0,45 yuanes/km los turismos, 0,90 los camiones de 2 ejes de 6 m o 4,5 t o más (como el Xeito), 1,35 los de 3 ejes, 1,76 los de 4, 2,12 los de 5 y 2,43 los de 6 o más; se paga con ETC o en la cabina. Las motos no pueden ir por autopista."
+  },
+  {
+   "a": "CTU",
+   "b": "KMG",
+   "classes": [
+    382,
+    765,
+    1148,
+    1496,
+    1802,
+    2066
+   ],
+   "moto": 0,
+   "cur": "CNY",
+   "source": "cn_tolls",
+   "cost": 382,
+   "notes": "Estimado: cada provincia fija su tarifa. Unos 850 km a 0,45 yuanes/km los turismos, 0,90 los camiones de 2 ejes de 6 m o 4,5 t o más (como el Xeito), 1,35 los de 3 ejes, 1,76 los de 4, 2,12 los de 5 y 2,43 los de 6 o más; se paga con ETC o en la cabina. Las motos no pueden ir por autopista."
+  },
+  {
+   "a": "KMG",
+   "b": "JHG",
+   "classes": [
+    234,
+    468,
+    702,
+    915,
+    1102,
+    1264
+   ],
+   "moto": 0,
+   "cur": "CNY",
+   "source": "cn_tolls",
+   "cost": 234,
+   "notes": "Estimado: cada provincia fija su tarifa. Unos 520 km a 0,45 yuanes/km los turismos, 0,90 los camiones de 2 ejes de 6 m o 4,5 t o más (como el Xeito), 1,35 los de 3 ejes, 1,76 los de 4, 2,12 los de 5 y 2,43 los de 6 o más; se paga con ETC o en la cabina. Las motos no pueden ir por autopista."
+  },
+  {
+   "a": "JHG",
+   "b": "MHN",
+   "classes": [
+    86,
+    171,
+    256,
+    334,
+    403,
+    462
+   ],
+   "moto": 0,
+   "cur": "CNY",
+   "source": "cn_tolls",
+   "cost": 86,
+   "notes": "Estimado: cada provincia fija su tarifa. Unos 190 km a 0,45 yuanes/km los turismos, 0,90 los camiones de 2 ejes de 6 m o 4,5 t o más (como el Xeito), 1,35 los de 3 ejes, 1,76 los de 4, 2,12 los de 5 y 2,43 los de 6 o más; se paga con ETC o en la cabina. Las motos no pueden ir por autopista."
   }
  ],
  "routes": [

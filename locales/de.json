@@ -1992,7 +1992,7 @@
   "pc.reg.este": "Osteuropa (außerhalb der EU)",
   "pc.reg.turquia": "Türkei",
   "pc.reg.america": "Nordamerika (Anreise per Ro-Ro-Schiff)",
-  "pc.reg.asia": "Ostasien (Japan und Südkorea, Anreise per Ro-Ro-Schiff)",
+  "pc.reg.asia": "Ostasien (Japan und Südkorea, per Ro-Ro-Schiff; China nur mit Agentur und Führer)",
   "pc.reg.ruta_seda": "Kaukasus und Zentralasien (die Seidenstraße)",
   "pc.reg.oriente_medio": "Naher Osten und Arabische Halbinsel",
   "pc.reg.subcontinente": "Indischer Subkontinent",

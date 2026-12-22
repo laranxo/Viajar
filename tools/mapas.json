@@ -2384,22 +2384,22 @@
         101.3,
         26.0,
         103.5,
-        29.5
+        30.1
       ],
       "maxzoom": 12,
-      "maxMB": 60
+      "maxMB": 65
     },
     "CN-KM": {
       "name": "China Kunming",
       "country": "CN",
       "bbox": [
-        101.8,
+        101.5,
         24.3,
         103.5,
         26.0
       ],
       "maxzoom": 12,
-      "maxMB": 70
+      "maxMB": 75
     },
     "CN-XS": {
       "name": "China Xishuangbanna (Pu’er, Jinghong, Mohan)",
@@ -2407,11 +2407,11 @@
       "bbox": [
         100.3,
         21.0,
-        102.0,
+        102.6,
         24.3
       ],
       "maxzoom": 12,
-      "maxMB": 60
+      "maxMB": 65
     }
   }
 }

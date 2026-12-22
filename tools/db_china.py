@@ -21,6 +21,7 @@ SRC = {
            "https://www.cathaypacific.com/cx/en_CA/inspiration/travel/guide-driving-china.html", "D"),
  "dawn_khj": ("Dawn – El paso de Khunjerab abre todo el año al comercio y a los viajeros (23-04-2025)", "https://www.dawn.com/news/1906063", "D"),
  "byt_cn": ("Budget Your Trip – China: gasto medio de los viajeros", "https://www.budgetyourtrip.com/china", "E"),
+ "cn_tolls": ("Sohu – Cobro por ejes de los camiones en las autopistas chinas: resumen de 22 provincias (2020)", "https://www.sohu.com/a/364985672_343156", "D"),
  "naveco": ("IVECO – NAVECO, la empresa conjunta de IVECO en Nankín (07-07-2017)",
             "https://www.iveco.com/global/Press/PressReleases/2017/IVECO-joint-venture-NAVECO-inaugurates-new-manufacturing-plant-in-Nanjing-China", "C"),
 }
@@ -93,6 +94,16 @@ def add(g):
         b("MN", CN, "Zamyn-Üüd – Erenhot", "restringida", "yx_cn", agencia, rel="media"),
         b(CN, "LA", "Mohan – Boten", "restringida", "yx_cn", agencia, rel="media"),
     ]
+
+    # Peajes de autopista: cada provincia fija su tarifa; se estima con 0,45 yuanes/km la clase 1 (turismo, o camión de 2 ejes de menos
+    # de 6 m y 4,5 t) y las proporciones por ejes de Sichuan (1 : 2 : 3 : 3,9 : 4,7 : 5,4). Clase 2 = camión de 2 ejes de 6 m o 4,5 t o más.
+    cn_note = ("Estimado: cada provincia fija su tarifa. Unos {km} km a 0,45 yuanes/km los turismos, 0,90 los camiones de 2 ejes de 6 m o "
+               "4,5 t o más (como el Xeito), 1,35 los de 3 ejes, 1,76 los de 4, 2,12 los de 5 y 2,43 los de 6 o más; se paga con ETC o en "
+               "la cabina. Las motos no pueden ir por autopista.")
+    for a, bb, km in [("ERL", "PEK", 700), ("PEK", "XIY", 1100), ("XIY", "CTU", 720), ("CTU", "KMG", 850), ("KMG", "JHG", 520), ("JHG", "MHN", 190)]:
+        cls = [round(km * r) for r in (0.45, 0.90, 1.35, 1.76, 2.12, 2.43)]
+        g["tolls"].append({"a": a, "b": bb, "classes": cls, "moto": 0, "cur": "CNY", "source": "cn_tolls", "cost": cls[0],
+                           "notes": cn_note.format(km=km)})
 
     g["routes"].append({"id": "R_CHINA_PAMIR", "name": "China por el Pamir (Osh … Kashgar … Khunjerab … Passu)", "legs": [
         ["OSH", "SRY", "montana"], ["SRY", "KHG", "montana"], ["KHG", "TXK", "montana"], ["TXK", "SST", "montana"], ["SST", "PSU", "montana"]],

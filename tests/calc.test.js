@@ -1168,6 +1168,13 @@ test('China: datos con fuente, solo con agencia y guía (aviso en el plan), paso
     S.vehicle.length = 7.5;
     R = compute(newScenario(r));
     assert.ok(R.warn.some(([k, txt]) => k === 'warn' && /7,5 m/.test(txt)), `${id}: aviso del permiso temporal para menos de 6 m`);
+    if (id === 'R_CHINA_MEKONG') {
+      const toll = R.legs.filter(l => l.toll > 0);
+      assert.equal(toll.length, 6, 'peaje en los seis tramos de autopista china');
+      assert.ok(toll.every(l => l.A.country === 'CN'), 'peajes en China');
+    }
+    S.vehicle.length = 6; // la furgoneta de serie mide 6 m justos: el permiso es para menos de 6 m
+    assert.ok(compute(newScenario(r)).warn.some(([, txt]) => /menos de 6 m/.test(txt)), `${id}: 6 m justos también avisa`);
   }
   S.vehicle.length = len;
   const rutas = JSON.parse(readFileSync(new URL('../data/rutas.json', import.meta.url)));

@@ -1992,7 +1992,7 @@
   "pc.reg.este": "Eastern Europe (outside the EU)",
   "pc.reg.turquia": "Turkey",
   "pc.reg.america": "North America (by Ro-Ro ship)",
-  "pc.reg.asia": "East Asia (Japan and South Korea, by Ro-Ro ship)",
+  "pc.reg.asia": "East Asia (Japan and South Korea, by Ro-Ro ship; China, only with an agency and a guide)",
   "pc.reg.ruta_seda": "Caucasus and Central Asia (the Silk Road)",
   "pc.reg.oriente_medio": "Middle East and the Arabian Peninsula",
   "pc.reg.subcontinente": "Indian subcontinent",

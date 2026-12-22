@@ -33,11 +33,11 @@ const H = {
   "js/i18n.js": "a9a85272fe17",
   "js/dbtext.js": "35fbd33b485a",
   "js/brands.js": "1384dc4b5360",
-  "locales/es.json": "8624fdcb5815",
-  "locales/en.json": "5c973f1a7234",
-  "locales/fr.json": "0bf616e3cfc9",
-  "locales/de.json": "77d489a6b180",
-  "locales/it.json": "9463c50b14e2",
+  "locales/es.json": "9028ef7c3054",
+  "locales/en.json": "4ac0890c727d",
+  "locales/fr.json": "41df2d0c3764",
+  "locales/de.json": "0c4fe0503044",
+  "locales/it.json": "8f76f0aed8c8",
   "js/money.js": "0a185c8b0c3c",
   "js/fxcalc.js": "e13d48428ce5",
   "js/theme.js": "4be14c12f79d",
@@ -118,7 +118,7 @@ const H = {
   "js/defaults.js": "512cd5b622c7",
   "js/countries.js": "b2ff63bf2bb9",
   "js/geo.js": "fe01ebddbb73",
-  "js/calc.js": "4842dda90d20",
+  "js/calc.js": "93f3c5268709",
   "js/online.js": "5c37d89d1c46",
   "js/net.js": "aa0f746ddc2c",
   "js/elevnet.js": "82769344d62c",
@@ -215,7 +215,7 @@ const H = {
   "js/curves.js": "fad844c4c775",
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
-  "CHANGELOG.md": "f971e076c543"
+  "CHANGELOG.md": "7c9cb5b0ade8"
 };
 const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v';
 // Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día
