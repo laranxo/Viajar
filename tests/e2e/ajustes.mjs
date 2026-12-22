@@ -129,7 +129,7 @@ export default async () => {
     assert.equal(ly.lines.length, 1, 'la línea es la de la pista (trk), no la ruta');
     assert.match(await page.textContent('.tracks .trk:last-child'), /ruta de 3 puntos/);
     // y sale otra vez en su GPX
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('.tracks .trk:last-child [data-act=layerGpx]')]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), pick('.tracks .trk:last-child [data-act=layerGpx]')]);
     assert.match(await readFile(await dl.path(), 'utf8'), /<rte><name>plan\.gpx<\/name><rtept lat="40\.4168" lon="-3\.7038"><name>Madrid<\/name><\/rtept><rtept lat="40\.2" lon="-3\.9"><\/rtept>.*Toledo &lt;b&gt;/);
     const stops = await page.evaluate(async () => (await import('./js/gpx.js')).rteStops([{name: 'A'}, {}, {name: 'B'}, {}, {}]).length);
     assert.equal(stops, 3, 'los que tienen nombre y los dos extremos');
