@@ -266,7 +266,11 @@ const coord = p => Array.isArray(p) && num(p[0], -180, 180) && num(p[1], -90, 90
  */
 export function readRbFile(text, prep) {
   let o; try { o = JSON.parse(text); } catch { return null; }
-  if (o?.format !== RB_FORMAT || !Array.isArray(o.lines)) return null;
+  return o?.format === RB_FORMAT ? readRb(o, prep) : null;
+}
+/** Lo mismo que readRbFile con el objeto ya leído (sin mirar su formato): {name, lines, pts, rb} limpios, o null. */
+export function readRb(o, prep) {
+  if (!Array.isArray(o?.lines)) return null;
   const lines = budget(o.lines.filter(Array.isArray).map(l => l.filter(coord).map(p => [p[0], p[1]])).filter(l => l.length > 1));
   if (!lines.length) return null;
   const pts = (Array.isArray(o.pts) ? o.pts : []).filter(p => num(p?.lat, -90, 90) && num(p?.lon, -180, 180)).slice(0, 3000)

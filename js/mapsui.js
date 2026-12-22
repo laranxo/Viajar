@@ -2,6 +2,7 @@
 // exportar la ruta en GPX o KML e importar pistas, con sus botones (ver, seguir, dar la vuelta, a paradas, quitar).
 // La pantalla (views/mapa.js) los pinta debajo del mapa y en la pestaña de la hoja; las listas se rellenan tras pintar.
 import {fitLine} from './fitui.js';
+import {packButtons} from './trippackui.js';
 import {html, tmd} from './html.js';
 import {t} from './i18n.js';
 import {hq} from './helpitems.js';
@@ -41,7 +42,8 @@ export const mapsBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h
   <h2>${t('map.gpx')} ${hq('mapa.gpx')}</h2>
   <div class="card">
     <div class="row"><button data-act="tripExport" data-k="gpx">${t('map.gpx.scenario')}</button><button data-act="tripExport" data-k="kml">${t('map.kml.scenario')}</button>
-      <label class="btn" for="gpxIn">${t('map.gpx.import')}</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden></div>
+      <label class="btn" for="gpxIn">${t('map.gpx.import')}</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden>
+      ${packButtons()}</div>
     <div class="small muted note">${tmd('map.gpx.note')}</div>
     ${S.layers.length ? html`<h3>${t('map.imported')}</h3>${outingAsk()}<ul class="stops dl tracks">${S.layers.map(trackRow)}</ul>` : ''}
   </div>`;

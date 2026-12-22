@@ -136,6 +136,31 @@ export default async () => {
     await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.layers = m.S.layers.filter(l => l.name !== 'plan.gpx'); await m.save(); });
   });
 
+  await ok('📦 paquete del viaje: guarda la ruta y las pistas que se ven sin nada personal, y se abre como escenario nuevo', async () => {
+    await page.evaluate(async () => { const {S, save} = await import('./js/model.js');
+      S.layers.push({id: 'ly_pk', name: 'Pista paquete', pts: [{lat: 40, lon: -3.9, name: 'Fuente', at: 1766300600000, photo: 'pto_x'}],
+        lines: [[[-4, 40, 1766300000], [-3.9, 40, 1766300600]]], fine: true, checked: '2026-12-21'}); await save(); }); // i18n: no
+    await go('panel'); await go('mapa');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=tripPack]')]);
+    assert.match(dl.suggestedFilename(), /\.xeito-viaje\.json$/);
+    const txt = await readFile(await dl.path(), 'utf8'), o = JSON.parse(txt);
+    const sc = await page.evaluate(async () => { const {scn} = await import('./js/model.js'), {stopsOf} = await import('./js/route.js'); return {n: stopsOf(scn()).length, name: scn().name, id: scn().id, count: (await import('./js/model.js')).S.scenarios.length}; });
+    assert.equal(o.stops.length, sc.n); assert.ok(o.layers.some(l => l.name === 'Pista paquete'));
+    for (const bad of ['pto_x', '1766300', '"checked"', '"expenses"', '"vehicle"', '"journal']) assert.ok(!txt.includes(bad), `no lleva ${bad}`);
+    // abrirlo: escenario nuevo y activo, con las mismas paradas, y la pista otra vez
+    await page.setInputFiles('#packIn', {name: 'viaje.xeito-viaje.json', mimeType: 'application/json', buffer: Buffer.from(txt)});
+    await page.waitForFunction(n => import('./js/model.js').then(m => m.S.scenarios.length === n + 1), sc.count);
+    const after = await page.evaluate(async () => { const {S, scn, place} = await import('./js/model.js'), {stopsOf} = await import('./js/route.js');
+      return {name: scn().name, stops: stopsOf(scn()).map(id => place(id)?.name), layers: S.layers.filter(l => l.name === 'Pista paquete').length}; });
+    assert.equal(after.name, sc.name); assert.deepEqual(after.stops, o.stops.map(s => s.name)); assert.equal(after.layers, 2);
+    assert.match(await page.textContent('#toast'), /abierto como escenario nuevo/);
+    // un archivo que no es un paquete lo dice
+    await page.setInputFiles('#packIn', {name: 'otro.json', mimeType: 'application/json', buffer: Buffer.from('{"type":"otro"}')});
+    await page.waitForFunction(() => /no es un paquete de viaje/.test(document.getElementById('toast').textContent));
+    await page.evaluate(async ([n, id]) => { const m = await import('./js/model.js'); m.S.scenarios.splice(n); m.S.active = id;
+      m.S.layers = m.S.layers.filter(l => l.name !== 'Pista paquete'); await m.save(); }, [sc.count, sc.id]);
+  });
+
   await ok('llevarme todo: un ZIP con la copia, las rutas, los diarios y un LEEME, sin la clave de ORS', async () => {
     await go('ajustes');
     await page.fill('[data-ch=orsKey]', 'clave-secreta'); await page.dispatchEvent('[data-ch=orsKey]', 'change'); await page.waitForTimeout(200);
