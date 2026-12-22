@@ -1,6 +1,7 @@
 // Importar gastos antiguos (Excel .xlsx o CSV, por ejemplo exportados de TripCoin) a un diario.
 // Sin DOM: se prueba con node --test. Las columnas se adivinan por su cabecera y el usuario puede corregirlas.
 import {t, labels} from './i18n.js';
+import {fold} from './util.js';
 
 /** Campos de un apunte y palabras de cabecera que los delatan (español, inglés, francés, alemán e italiano). */
 export const FIELDS = { // i18n: no (palabras que se buscan en las cabeceras)
@@ -23,7 +24,7 @@ export const FIELD_NAMES = labels('imp.f', ['date', 'amount', 'cur', 'rate', 'eu
 const PAY_WORDS = [['efectivo', /efect|cash|liquide|metal|contant|^bar(geld|zahlung)?$/], ['tarjeta', /tarj|card|cart[ae]|karte|visa|master/], ['transferencia', /transf|bank|banco|wire|uberweis|bonific/]];
 const payOf = s => !s ? null : PAY_WORDS.find(([, re]) => re.test(norm(s)))?.[0] || 'otro';
 
-const norm = s => String(s ?? '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const norm = s => fold(String(s ?? '').trim());
 
 /** CSV con separador ; , o tabulador (el que más aparezca en la cabecera) y comillas dobles. */
 export function parseCsv(text) {
