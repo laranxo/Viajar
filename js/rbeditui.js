@@ -40,7 +40,7 @@ const fresh = ly => { hist = history(); histOf = ly.id; };
 export function rbGpx(ly) {
   if (!ly?.rb) return layerGpx(ly);
   const T = prepare(ly), far = (ly.pts || []).filter(p => snap(T, p).off >= PT_KM).map(p => ({lat: p.lat, lon: p.lon, name: p.name || ly.name}));
-  return toGpx(ly.name, ly.lines, [...rbWaypoints(rbRowsOf(ly.rb, T, rbStale(ly)), t('u.unnamed')), ...far]);
+  return toGpx(ly.name, ly.lines, [...rbWaypoints(rbRowsOf(ly.rb, T, rbStale(ly)), t('u.unnamed')), ...far], ly.rte);
 }
 
 /** Aviso si la pista cambió desde que se hicieron sus viñetas, con «Recolocar». */

@@ -28,7 +28,7 @@ function borderPoint(line, to) {
   return {lon: line[b][0], lat: line[b][1]};
 }
 
-/** Trazado y puntos del escenario sc: {name, lines: [[[lon, lat]…]…], pts: [{lat, lon, name, desc, type, color}]}. */
+/** Trazado y puntos del escenario sc: {name, lines: [[[lon, lat]…]…], pts: [{lat, lon, name, desc, type, color}], route: las paradas en orden}. */
 async function tripGeo(sc) {
   await loadWorld(); // fronteras de Natural Earth para situar los pasos de frontera
   const R = compute(sc), lines = [], seen = new Set(), geom = [], by = Object.fromEntries(Object.keys(GEO_TYPES).map(k => [k, []]));
@@ -46,12 +46,14 @@ async function tripGeo(sc) {
     const at = x.via === 'ferri' ? x.B : borderPoint(geom[x.i] || [], x.to) || x.B;
     add('border', at, t('geo.border', {from: cname(x.from), to: cname(x.to)}), x.via === 'ferri' ? x.B.name : t('geo.borderAprox'));
   }
-  return {name: sc.name, lines, pts: Object.values(by).flat()};
+  // las paradas en orden, como ruta (rte) del GPX: las apps que recalculan el camino la siguen por ellas
+  const route = R.legs.length ? [R.legs[0].A, ...R.legs.map(r => r.B)].filter(p => Number.isFinite(p?.lat) && Number.isFinite(p?.lon)).map(p => ({lat: p.lat, lon: p.lon, name: p.name})) : [];
+  return {name: sc.name, lines, pts: Object.values(by).flat(), route};
 }
 
 /** Archivo del escenario: {name, text, mime} en GPX ('gpx', OsmAnd) o KML ('kml', Organic Maps). */
 export async function tripFile(sc, kind = 'gpx') {
   const g = await tripGeo(sc), base = slug(sc.name).slice(0, 60) || 'ruta'; // i18n: no (nombre de archivo)
   return kind === 'kml' ? {name: base + '.kml', text: toKml(g.name, g.lines, g.pts), mime: 'application/vnd.google-earth.kml+xml'}
-    : {name: base + '.gpx', text: toGpx(g.name, g.lines, g.pts), mime: 'application/gpx+xml'};
+    : {name: base + '.gpx', text: toGpx(g.name, g.lines, g.pts, g.route), mime: 'application/gpx+xml'};
 }
