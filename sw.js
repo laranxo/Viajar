@@ -38,7 +38,7 @@ const H = {
   "js/i18n.js": "ddd6b3add43d",
   "js/dbtext.js": "35fbd33b485a",
   "js/brands.js": "1beb88252dab",
-  "locales/es.json": "85633bc5043e",
+  "locales/es.json": "255db3714957",
   "js/money.js": "0a185c8b0c3c",
   "js/fxcalc.js": "e13d48428ce5",
   "js/theme.js": "4be14c12f79d",
@@ -200,7 +200,7 @@ const H = {
   "js/maint.js": "5e87749805d1",
   "js/views/mantenimiento.js": "e408cadbc8cb",
   "js/workshops.js": "3c0d281a2427",
-  "js/sites.js": "2dec75863d48",
+  "js/sites.js": "3e0ca67afe62",
   "js/sitesui.js": "f46b0a1e5006",
   "js/maplibs.js": "db39e25e6d72",
   "js/osmnote.js": "9fa8477fca2c",
@@ -219,11 +219,11 @@ const H = {
   "js/curves.js": "fad844c4c775",
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
-  "CHANGELOG.md": "c88ddd688e5a",
-  "locales/en.json": "1e850f9e6a1e",
-  "locales/fr.json": "6d7c8fc7c4b9",
-  "locales/de.json": "6b2be1af9f79",
-  "locales/it.json": "3b04b7877f46"
+  "CHANGELOG.md": "0080431951b6",
+  "locales/en.json": "37d4856f357a",
+  "locales/fr.json": "b45aad53891c",
+  "locales/de.json": "cac15ebd6974",
+  "locales/it.json": "5581dba1e3e8"
 };
 const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v', HASH = 'x-huella';
 const scoped = req => new URL(req.url).href.slice(self.registration.scope.length).split(/[?#]/)[0];
