@@ -2172,6 +2172,90 @@
       ],
       "maxzoom": 12,
       "maxMB": 60
+    },
+    "MY-N": {
+      "name": "Malasia peninsular norte (Kuala Lumpur, Cameron Highlands, Penang)",
+      "country": "MY",
+      "bbox": [
+        99.6,
+        2.5,
+        103.5,
+        6.8
+      ],
+      "maxzoom": 12,
+      "maxMB": 95
+    },
+    "TH-S": {
+      "name": "Tailandia sur (Hat Yai, Krabi)",
+      "country": "TH",
+      "bbox": [
+        97.5,
+        6.4,
+        101.2,
+        10.0
+      ],
+      "maxzoom": 12,
+      "maxMB": 80
+    },
+    "TH-C": {
+      "name": "Tailandia centro (Bangkok, Hua Hin, Ayutthaya)",
+      "country": "TH",
+      "bbox": [
+        98.8,
+        11.5,
+        101.5,
+        15.2
+      ],
+      "maxzoom": 12,
+      "maxMB": 95
+    },
+    "TH-N": {
+      "name": "Tailandia norte (Sukhothai, Chiang Mai, Chiang Rai)",
+      "country": "TH",
+      "bbox": [
+        97.8,
+        16.5,
+        101.0,
+        20.5
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "LA-N": {
+      "name": "Laos norte (Huay Xai, Luang Prabang, Vientián)",
+      "country": "LA",
+      "bbox": [
+        100.0,
+        17.5,
+        103.5,
+        21.0
+      ],
+      "maxzoom": 12,
+      "maxMB": 50
+    },
+    "LA-S": {
+      "name": "Laos sur (Thakhek, Pakse, Si Phan Don)",
+      "country": "LA",
+      "bbox": [
+        103.5,
+        13.6,
+        107.0,
+        17.9
+      ],
+      "maxzoom": 12,
+      "maxMB": 45
+    },
+    "KH": {
+      "name": "Camboya (Stung Treng, Nom Pen, Siem Reap)",
+      "country": "KH",
+      "bbox": [
+        102.3,
+        10.4,
+        107.7,
+        14.7
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
     }
   }
 }

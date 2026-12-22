@@ -34,6 +34,10 @@ export const DRONE_SRC = {
   pk: {name: 'ProPakistani, prohibición de drones (28-02-2026)', date: '2026-12-22', // i18n: no
     url: 'https://propakistani.pk/2026/02/28/government-imposes-nationwide-ban-on-drones/'}, // i18n: no
   np: {name: 'CAAN (Nepal), drones', url: 'https://caanepal.gov.np/functions/general-aviation/drones', date: '2026-12-22'}, // i18n: no
+  th: {name: 'MAEC, Tailandia: recomendaciones de viaje', date: '2026-12-22', // i18n: no
+    url: 'https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Tailandia'}, // i18n: no
+  vn: {name: 'MAEC, Vietnam: recomendaciones de viaje', date: '2026-12-22', // i18n: no
+    url: 'https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Vietnam'}, // i18n: no
   dz: {name: 'GOV.UK, Algeria', url: 'https://www.gov.uk/foreign-travel-advice/algeria/safety-and-security', date: '2026-12-21'}, // i18n: no
   eg: {name: 'GOV.UK, Egypt', url: 'https://www.gov.uk/foreign-travel-advice/egypt/safety-and-security', date: '2026-12-21'}, // i18n: no
   tn: {name: 'Idaraty (Tunisie)', url: 'https://idaraty.tn/fr/procedures/permission-de-piloter-un-drone-en-tunisie', date: '2026-12-21'}, // i18n: no
@@ -51,6 +55,8 @@ const OWN = {
   OM: {k: 'banOm', lvl: 2, src: ['om'], doubt: false}, // sin permiso, cárcel: texto propio
   PK: {k: 'banPk', lvl: 2, src: ['pk'], doubt: false}, // prohibidos en todo el país desde 2026: texto propio
   NP: {k: 'np', lvl: 1, src: ['np'], doubt: false},
+  TH: {k: 'th', lvl: 1, src: ['th'], doubt: false},
+  VN: {k: 'vn', lvl: 2, src: ['vn'], doubt: false}, // sin permiso previo, no se vuela
   JO: {k: 'jo', lvl: 1, src: ['jo'], doubt: false},
   AE: {k: 'ae', lvl: 1, src: ['ae'], doubt: false},
   CH: {k: 'ch', lvl: 1, src: ['bazl'], doubt: false},

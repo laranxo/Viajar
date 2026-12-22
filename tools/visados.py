@@ -26,7 +26,7 @@ ID_UE = "DNI o pasaporte"
 # Fuente de los días donde Wikipedia no los da: la misma que el pasaporte español
 DIAS_TRAMITE = {"DZ": "so_dz", "LY": "bdv_ly"}
 # Costes que en el pasaporte español ya son estimados
-DUDOSOS = {"so_dz", "so_ly", "uno_dni", "evisa_az", "adv_tm", "iati_ir", "wego_pk"}
+DUDOSOS = {"so_dz", "so_ly", "uno_dni", "evisa_az", "adv_tm", "iati_ir", "wego_pk", "lao_voa"}
 
 
 def reglas(c, n):
@@ -133,6 +133,22 @@ def reglas(c, n):
                     "Turista, una entrada, válido 3 meses. El visado gratuito (VPA) está suspendido desde 2026.")
         return ("Sí: visado electrónico por internet (visa.nadra.gov.pk)", None, "USD", None, None,
                 "El visado gratuito (VPA) está suspendido desde 2026.")
+    if c == "TH":
+        return ("No, hasta 30 días (pasaporte); por tierra, como mucho 2 entradas al año", 0, "THB", None, 30, "Prorrogables otros 30 en Inmigración.")
+    if c == "MY":
+        return ("No, hasta 90 días (pasaporte); rellena la tarjeta digital MDAC en los 3 días antes de llegar", 0, "MYR", None, 90, "")
+    if c == "LA":
+        return ("Sí: e-Visa por internet (laoevisa.gov.la) o a la llegada en algunos pasos", 40, "USD", "lao_voa", 30,
+                "A la llegada, entre 30 y 45 USD según el pasaporte y el paso.")
+    if c == "KH":
+        return ("Sí: e-Visa por internet (evisa.gov.kh) o en la frontera", 30, "USD", "kpmg_kh", 30, "Un mes, prorrogable una vez.")
+    if c == "VN":
+        if n in ("PT", "US"):  # fuera de la exención de 45 días
+            return ("Sí: e-Visa por internet (evisa.gov.vn), hasta 90 días", None, "USD", None, 90, "")
+        return ("No, hasta 45 días (pasaporte) hasta el 14-03-2028; para más, e-Visa", 0, "VND", None, 45, "")
+    if c == "ID":
+        return ("Sí: a la llegada o por internet (e-VoA), 30 días prorrogables otros 30", 500000, "IDR", "maec_id", 30,
+                "Bali cobra además una tasa turística de 150.000 IDR.")
     if c == "JP":
         return ("No, para turismo de hasta 90 días (pasaporte)", 0, "JPY", None, 90, "")
     if c == "KR":

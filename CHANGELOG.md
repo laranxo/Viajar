@@ -8,6 +8,12 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.330.0 · 2026-12-22
+- Sudeste asiático: Tailandia, Malasia, Laos, Camboya, Vietnam e Indonesia, con su moneda, gasóleo, visados, aduanas, seguro, coste de vida, talleres, drones, clima y los avisos de Exteriores. (PR 999)
+- Tres rutas base nuevas: Malasia y Tailandia (Kuala Lumpur … Bangkok), Tailandia y Laos (Bangkok … Vientián) y Laos y Camboya (Vientián … Angkor). Cada ficha empieza con el aviso de Exteriores. (PR 999)
+- Tailandia solo deja entrar un vehículo extranjero con el permiso FVP, que pide una agencia; la frontera entre Tailandia y Camboya está cerrada, así que a Camboya se entra desde Laos. (PR 999)
+- Vietnam e Indonesia, solo con datos: Vietnam no reconoce el permiso de conducir internacional español y a Indonesia solo se llega en barco. (PR 999)
+
 ## 2.328.0 · 2026-12-22
 - ▸ Al entrar en cualquier pantalla, todas sus secciones salen plegadas, solo con su título: toca la que quieras ver. Siguen abiertos los avisos, el cuentakilómetros de Mantenimiento y cualquier sección con algo urgente (reserva, regreso atrasado, papel caducado, mantenimiento vencido). (PR 254)
 

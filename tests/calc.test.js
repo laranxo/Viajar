@@ -1140,6 +1140,47 @@ test('India, Nepal y Pakistán: datos con fuente, aviso del MAEC sobre el Karak�
   for (const l of ['es', 'en', 'fr', 'de', 'it']) assert.match(rutas.routes.R_KARAKORUM.summary[l], /Abbottabad.*Gilgit/, `${l}: el aviso del MAEC abre la ficha`);
 });
 
+test('Sudeste asiático: datos con fuente, avisos del MAEC, Vietnam e Indonesia sin ruta, Tailandia–Camboya cerrada y rutas base', async () => {
+  const {droneRule} = await import('../js/drones.js');
+  const val = id => DB.data.find(d => d.id === id);
+  const keys = ['economia.fx_eur', 'combustible.gasoleo', 'combustible.gasolina', 'visados.visado.ES', 'aduanas.importacion', 'seguros.carta_verde',
+    'seguros.coste', 'carreteras.peajes', 'vida.comida_pp_dia', 'vida.hotel_noche', 'vida.camping_noche', 'mantenimiento.iveco'];
+  const SEA = ['TH', 'MY', 'LA', 'KH', 'VN', 'ID'];
+  for (const c of SEA) {
+    for (const k of keys) { const x = val(`${c}.${k}`); assert.ok(x && (x.status === 'pendiente' || (x.value != null && /^https:\/\//.test(x.url))), `${c}.${k}`); }
+    assert.equal(DB.countries[c].region, 'sudeste_asiatico');
+    assert.equal(val(`${c}.seguros.carta_verde`).value, false, `${c} no está en la Carta Verde`);
+    const camp = val(`${c}.vida.camping_noche`);
+    assert.ok(camp.status === 'pendiente' || camp.value > 0, `${c}: acampada sin precio cero (calc lo tomaría por gratis)`);
+    assert.ok(DB.safety[c]?.url.startsWith('https://www.exteriores.gob.es/'), `${c}: ficha del MAEC`);
+  }
+  for (const c of ['TH', 'KH', 'ID']) assert.equal(DB.safety[c].worst, 'alto', `${c}: zonas que el MAEC pide evitar, con aviso en el plan`);
+  for (const c of ['TH', 'KH']) assert.match(DB.safety[c].summary, /frontera entre Tailandia y Camboya/);
+  assert.match(DB.safety.VN.summary, /no reconoce el permiso de conducir internacional español/, 'Vietnam: no se puede conducir, a la vista');
+  assert.match(val('TH.aduanas.importacion').value, /FVP/);
+  assert.equal(DB.borders.find(x => x.a === 'TH' && x.b === 'KH').status, 'cerrada', 'Tailandia–Camboya, cerrada');
+  assert.equal(DB.borders.find(x => x.a === 'LA' && x.b === 'KH').status, 'abierta', 'a Camboya se entra desde Laos');
+  assert.ok(doubt(val('LA.aduanas.importacion')) && doubt(val('KH.aduanas.importacion')), 'Carnet en Laos y Camboya: dato de viajeros de 2014');
+  assert.equal(droneRule('TH').k, 'th');
+  assert.equal(droneRule('VN').k, 'vn');
+  for (const id of ['C_KUL', 'C_BKK', 'C_CNX', 'C_LPQ', 'C_VTE', 'C_PNH', 'C_REP', 'C_HAN', 'C_CGK']) assert.ok(DB.climate.some(x => x.id === id), `clima ${id}`);
+  const ids = ['R_MALASIA_TAILANDIA', 'R_TAILANDIA_LAOS', 'R_LAOS_CAMBOYA'];
+  for (const r of DB.routes) for (const c of ['VN', 'ID']) assert.ok(!(c in (r.days || {})), `${r.id}: sin ruta base por ${c}`);
+  for (const id of ids) {
+    const r = DB.routes.find(x => x.id === id);
+    r.legs.forEach(([a, b], i) => { assert.ok(place(a) && place(b), `${a}–${b}`); if (i) assert.equal(r.legs[i - 1][1], a, 'tramos seguidos'); });
+    const R = compute(newScenario(r));
+    assert.ok(!R.warn.some(([k]) => k === 'bad'), `${id}: ${JSON.stringify(R.warn.filter(([k]) => k === 'bad'))}`);
+    assert.ok(R.total > 0, id);
+    // las tres pasan por Tailandia o Camboya: el aviso del MAEC sale en el plan
+    assert.ok(R.warn.some(([k, txt]) => k === 'warn' && /zonas de riesgo alto/.test(txt)), `${id}: aviso del MAEC en el plan`);
+  }
+  assert.deepEqual(compute(newScenario(DB.routes.find(x => x.id === 'R_LAOS_CAMBOYA'))).visited, ['LA', 'KH']);
+  const rutas = JSON.parse(readFileSync(new URL('../data/rutas.json', import.meta.url)));
+  for (const id of ids) for (const l of ['es', 'en', 'fr', 'de', 'it']) assert.ok(rutas.routes[id].summary[l].length > 200, `${id} ${l}`);
+  for (const l of ['es', 'en', 'fr', 'de', 'it']) assert.match(rutas.routes.R_LAOS_CAMBOYA.summary[l], /Preah Vihear/, `${l}: el aviso del MAEC abre la ficha`);
+});
+
 test('Oriente Medio: datos con fuente, aviso del MAEC en los cuatro, drones y rutas base por Jordania y por los Emiratos y Omán', async () => {
   const {droneRule} = await import('../js/drones.js');
   const val = id => DB.data.find(d => d.id === id);
