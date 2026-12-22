@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.331.0 · 2026-12-22
+- China, con su moneda, gasóleo, visado (30 días sin visado hasta finales de 2028), aduanas, seguro, coste de vida, talleres, drones, clima y el aviso de Exteriores. (PR 999)
+- Con vehículo propio, China solo se cruza con una agencia china y un guía todo el viaje: el plan lo avisa en cuanto la ruta pasa por China, y también si tu vehículo mide más de 6 m. (PR 999)
+- Dos rutas de ejemplo con agencia: por el Pamir (Osh … Kashgar … Khunjerab … Passu) y de Mongolia al Mekong (Ulán Bator … Pekín … Kunming … Luang Prabang). (PR 999)
+
 ## 2.330.0 · 2026-12-22
 - Sudeste asiático: Tailandia, Malasia, Laos, Camboya, Vietnam e Indonesia, con su moneda, gasóleo, visados, aduanas, seguro, coste de vida, talleres, drones, clima y los avisos de Exteriores. (PR 257)
 - Tres rutas base nuevas: Malasia y Tailandia (Kuala Lumpur … Bangkok), Tailandia y Laos (Bangkok … Vientián) y Laos y Camboya (Vientián … Angkor). Cada ficha empieza con el aviso de Exteriores. (PR 257)

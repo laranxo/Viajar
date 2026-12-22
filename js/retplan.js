@@ -65,7 +65,8 @@ export const EMERGENCY = {
   LA: {p: '1191', a: '1195', f: '1190', src: {name: 'GOV.UK, Laos: getting help', url: 'https://www.gov.uk/foreign-travel-advice/laos/getting-help'}}, // i18n: no
   KH: {p: '117', a: '119', f: '118', src: {name: 'GOV.UK, Cambodia: getting help', url: 'https://www.gov.uk/foreign-travel-advice/cambodia/getting-help'}}, // i18n: no
   VN: {p: '113', f: '114', a: '115', src: MAEC('Vietnam')}, // i18n: no (nombre del país en la URL del MAEC)
-  ID: {p: '110', f: '113', a: '118', src: MAEC('Indonesia')} // i18n: no (nombre del país en la URL del MAEC)
+  ID: {p: '110', f: '113', a: '118', src: MAEC('Indonesia')}, // i18n: no (nombre del país en la URL del MAEC)
+  CN: {p: '110', a: '120', f: '119', src: MAEC('China')} // i18n: no (nombre del país en la URL del MAEC)
 };
 const KINDS = ['g', 'p', 'a', 'f', 'gd', 'pc', 'tp', 'm'];
 /** {num (el general o, si no hay, la policía), list: [{k, num}], src} del país, o null si la app no lo sabe. */

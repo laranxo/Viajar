@@ -35,6 +35,7 @@ test('cada país de la app en su grupo; fuentes oficiales con URL y fecha; texto
   assert.deepEqual(by('np'), ['NP'], 'Nepal: registro en la CAAN');
   assert.deepEqual(by('th'), ['TH'], 'Tailandia: registro en la CAAT');
   assert.deepEqual(by('vn'), ['VN'], 'Vietnam: permiso previo');
+  assert.deepEqual(by('cn'), ['CN'], 'China: registro con nombre real');
   assert.deepEqual(by('jp'), ['JP'], 'Japón: registro desde 100 g');
   assert.deepEqual(by('ask'), ['AD', 'AL', 'AM', 'BA', 'GE', 'ID', 'KG', 'KH', 'KR', 'KZ', 'LA', 'LI', 'LY', 'MC', 'MD', 'ME', 'MK', 'MN', 'MR', 'MY', 'SA', 'SM', 'TJ', 'TM', 'XK'], 'sin norma oficial clara para viajeros: Dato dudoso');
   const used = new Set(Object.keys(db.countries).flatMap(c => droneRule(c).src));
