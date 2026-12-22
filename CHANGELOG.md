@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.325.0 · 2026-12-22
+- ▸ Al entrar en cualquier pantalla, todas sus secciones salen plegadas, solo con su título: toca la que quieras ver. Siguen abiertos los avisos, el cuentakilómetros de Mantenimiento y cualquier sección con algo urgente (reserva, regreso atrasado, papel caducado, mantenimiento vencido). (PR 253)
+
 ## 2.323.0 · 2026-12-22
 - 🕌 Cuatro países nuevos en Oriente Medio: Jordania, Arabia Saudí, Emiratos Árabes Unidos y Omán, con gasóleo, cambio, visados, aduanas, seguro de cada país (ninguno tiene Carta Verde), coste de vida, talleres IVECO y teléfonos de emergencia. El aviso de Exteriores, que pide aplazar el viaje a los cuatro por el conflicto regional, sale en cada uno. (PR 250)
 - 🗺️ Dos rutas base nuevas: Jordania en diez días (mar Muerto, Petra, Wadi Rum y Áqaba) y Emiratos y Omán en dos semanas y media (Dubái, Mascate, Sur, las dunas de Wahiba y Nizwa), con sus fichas, mapas sin conexión y clima. (PR 250)

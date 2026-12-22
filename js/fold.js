@@ -1,27 +1,9 @@
-// Bloques plegables (pedido por Manu el 2026-12-13): los bloques largos o de consulta salen plegados, solo con su
-// título, y se despliegan al tocarlo. Así cada pantalla empieza más corta y hay menos que desplazar. Lo que el usuario
-// abre o cierra vale mientras sigue en la pantalla: al volver a ella sale otra vez como de serie (Manu 2026-12-21).
-// Nunca se pliegan avisos, fuentes ni lo que se apunta a diario.
+// Bloques plegables (pedido por Manu el 2026-12-13): todo bloque con su «?» en el título sale plegado, solo con su
+// título, y se despliega al tocarlo. Así cada pantalla empieza corta y hay menos que desplazar. Lo que el usuario abre
+// vale mientras sigue en la pantalla: al volver a ella, todo plegado otra vez (Manu 2026-12-21 y 2026-12-22: «doy al
+// botón plegar todo, y al volver a esa pantalla, aparecen secciones desplegadas»). Nunca se pliegan avisos, fuentes ni
+// lo que se apunta a diario: no llevan el «?» en un título, o salen abiertos (OPEN).
 import {t} from './i18n.js';
-
-/**
- * Bloques que empiezan plegados, por el id de su «?». Cada id debe tener su «?» en un título h2/h3 (la e2e lo comprueba).
- * Si un id sale varias veces en la pantalla (como los apartados de datos de Países), se pliegan todos.
- */
-export const FOLDED = [
-  'mapa.propio', 'mapa.zonas', 'mapa.gpx',
-  'escenarios.variables',
-  'diario.exportar', 'diario.compartir',
-  'presupuesto.hipotesis', 'presupuesto.parametros', 'presupuesto.paises', 'presupuesto.garantias',
-  'gastos.real',
-  'vehiculo.factores',
-  'combustible.ahorro', 'combustible.paises', 'combustible.autonomia', 'combustible.agua',
-  'mantenimiento.talleres',
-  'paises.datos', 'paises.fronteras', 'paises.ferris', 'paises.lugares', 'paises.nuevo',
-  'datos.tipos', 'datos.historico', 'datos.notas',
-  'ajustes.accesibilidad', 'ajustes.menu', 'ajustes.conduccion', 'ajustes.calculos', 'ajustes.partidas', 'ajustes.servicios', 'ajustes.perfiles', 'ajustes.copia',
-  'ajustes.fotos', 'ajustes.movil', 'ajustes.regiones', 'ajustes.instalar', 'ajustes.apoyo', 'ajustes.acerca', 'ajustes.privacidad'
-];
 
 const HEAD = /^H[1-4]$/;
 /**
@@ -43,19 +25,27 @@ export function foldParts(btn, root) {
 /** Lo abierto o plegado en la visita a la pantalla (clave → abierto): bloques tocados, abiertos por un enlace o un
  *  tutorial (reveal), «Desplegar todo» / «Plegar todo» y grupos de foldGroups (js/components.js). Sigue así al repintarla
  *  (al escribir, al cambiar de país en Países…), no se guarda y se olvida al cambiar de pantalla: al volver, todo sale
- *  como de serie (Manu 2026-12-21: «que las secciones aparezcan plegadas al volver, no como ahora que recuerda la
+ *  plegado (Manu 2026-12-21: «que las secciones aparezcan plegadas al volver, no como ahora que recuerda la
  *  última situación»). */
 const visit = new Map();
 let visitOn = null;
-/** Antes de pintar una pantalla: si es otra, empieza una visita nueva (todo como de serie). */
+/** Antes de pintar una pantalla: si es otra, empieza una visita nueva (todo plegado). */
 export const startVisit = screen => { if (visitOn !== screen) { visit.clear(); visitOn = screen; } };
 /** Lo abierto o plegado en esta visita (undefined si no se tocó), para los grupos de foldGroups. */
 export const visitOpen = key => visit.get(key);
 /** Apunta lo abierto o plegado en esta visita, sin guardarlo. */
 export const setVisitOpen = (key, open) => { visit.set(key, open); };
 
-/** ¿Está abierto el bloque? Lo de esta visita; si no se tocó, abierto salvo los de FOLDED. */
-const isOpen = (key, id) => visit.get(key) ?? !FOLDED.includes(id);
+/** Bloques de avisos (nunca se esconden) y el cuentakilómetros de Mantenimiento (se apunta a diario), por el id de su
+ *  «?»: salen abiertos al entrar, aunque se pueden plegar durante la visita. Cada id debe tener su «?» en un título h2/h3 (la e2e lo comprueba). */
+export const OPEN = ['panel.avisos', 'presupuesto.avisos', 'cuaderno.avisos', 'paises.seguridad', 'mapa.grupo', 'mantenimiento.km'];
+/** Lo urgente (aviso grave, tarea o papel vencido, mantenimiento atrasado): el bloque que lo lleve sale abierto, sea cual
+ *  sea (reserva en En ruta, plan de regreso, pasaporte caducado…). */
+export const URGENT = '.warn.bad, li.bad, .task.bad, .dot.bad'; // i18n: no (selector)
+
+/** ¿Está abierto el bloque? Lo de esta visita (tocándolo, con «Desplegar todo», un enlace o un tutorial); si no se
+ *  tocó, los de avisos y los que llevan algo urgente. */
+const isOpen = (key, id, body) => visit.get(key) ?? (OPEN.includes(id) || body.some(e => e.matches(URGENT) || e.querySelector(URGENT)));
 
 /** Clave de un bloque en la visita: su id; si el id se repite en la pantalla, el apartado que diga su título
  *  (data-fold, p. ej. la categoría en los datos de Países) o, si no lo dice, el orden (id#n). Con el orden solo, al
@@ -98,7 +88,7 @@ export function foldBlocks(root, screen) {
     parts.head.classList.add('fold-h');
     const b = {...parts, btn, key, name: headName(parts.head)};
     blocks.set(parts.head, b);
-    show(b, isOpen(key, id));
+    show(b, isOpen(key, id, parts.body));
   }
   syncAll();
 }

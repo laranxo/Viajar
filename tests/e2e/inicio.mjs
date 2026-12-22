@@ -101,21 +101,25 @@ export default async () => {
     assert.deepEqual(errors, []);
   });
 
-  await ok('bloques plegados: salen con ▸ y su «?», se despliegan al tocar el título o todos a la vez, al volver salen como de serie y los enlaces los abren', async () => {
-    const reset = () => go('panel'); // otra pantalla: lo plegado y desplegado vuelve a como viene de serie
+  await ok('bloques plegados: salen con ▸ y su «?», se despliegan al tocar el título o todos a la vez, al entrar salen plegados (salvo los avisos) y los enlaces los abren', async () => {
+    const reset = async () => { await go('foro'); await go('panel'); }; // otra pantalla: todo vuelve a salir plegado
     await keepOpen(false); await reset();
     try {
-      // cada bloque de FOLDED sale plegado en su pantalla, con el «?» a la vista
-      const folded = await page.evaluate(async () => (await import('./js/fold.js')).FOLDED);
-      for (const tab of new Set(folded.map(id => id.split('.')[0]))) {
-        await go(tab);
-        for (const id of folded.filter(x => x.startsWith(tab + '.'))) {
-          const st = await page.evaluate(id => { const q = document.querySelector(`main .hq[data-hq="${id}"]`), h = q?.closest('.fold-h');
-            return h && {open: h.classList.contains('fold-open'), q: q.offsetParent !== null, body: [...h.parentElement.querySelectorAll('.fold-off')].length}; }, id);
-          assert.ok(st, id + ': sin título plegable');
-          assert.deepEqual([st.open, st.q, st.body > 0], [false, true, true], id);
+      // al entrar en cada pantalla, todo bloque con título sale plegado, con el «?» a la vista; los de avisos (OPEN), abiertos
+      // (Manu 2026-12-22: «doy al botón plegar todo, y al volver a esa pantalla, aparecen secciones desplegadas»)
+      const {OPEN, URGENT} = await page.evaluate(async () => { const f = await import('./js/fold.js'); return {OPEN: f.OPEN, URGENT: f.URGENT}; }), seenOpen = new Set();
+      for (const tab of tabs) {
+        await go(tab === 'foro' ? 'panel' : 'foro'); await go(tab); // entrar de nuevo, aunque ya estuviera en ella
+        const st = await page.evaluate(async U => { const {foldParts} = await import('./js/fold.js'), main = document.querySelector('main');
+          return [...main.querySelectorAll('.fold-h')].map(h => { const q = h.querySelector('.hq'), {body} = foldParts(q, main);
+            // lo que llega después de pintar (aria-live, como «Listo para salir») no cuenta
+            return {id: q.dataset.hq, open: h.classList.contains('fold-open'), q: q.offsetParent !== null, urgent: body.some(e => [...e.querySelectorAll(U), ...e.matches(U) ? [e] : []].some(x => !x.closest('[aria-live]')))}; }); }, URGENT);
+        for (const b of st) {
+          assert.deepEqual([b.open, b.q], [OPEN.includes(b.id) || b.urgent, true], `${tab}: ${b.id}`);
+          if (b.open) seenOpen.add(b.id);
         }
       }
+      for (const id of OPEN) if (!seenOpen.has(id)) { await go(id.split('.')[0]); assert.ok(await page.locator(`main .fold-h.fold-open .hq[data-hq="${id}"]`).count(), id + ': sin título plegable abierto'); }
       // Ajustes empieza corta; tocar el título despliega, sigue así al repintar, al volver sale plegado y vuelve a plegar
       await go('ajustes');
       const tall = () => page.evaluate(() => document.documentElement.scrollHeight / innerHeight);

@@ -11,8 +11,8 @@ preprocesador) y en las piezas de `js/components.js`.
    su zona de toque a 40 px aunque se dibujen pequeños.
 3. **Ayuda solo en «?».** Las pantallas no llevan párrafos de instrucciones: cada bloque tiene un «?» que abre su
    explicación, y las notas largas se pliegan en una línea con «más» (`foldNotes`).
-4. **Menos que desplazar.** Los bloques de consulta salen plegados (`js/fold.js`); nunca se pliegan avisos, fuentes ni
-   lo que se apunta a diario.
+4. **Menos que desplazar.** Al entrar en una pantalla, todo bloque con su «?» en el título sale plegado (`js/fold.js`);
+   los de avisos salen abiertos (`OPEN`) y nunca se pliegan fuentes ni lo que se apunta a diario.
 5. **Accesible.** Contraste suficiente en los dos modos, foco visible (`outline` de 3 px del acento), animaciones
    apagadas con `prefers-reduced-motion` y zona segura del iPhone respetada (`env(safe-area-inset-*)`).
 
