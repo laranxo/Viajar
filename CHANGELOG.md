@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.338.0 · 2026-12-22
-- ⚒️ Soldador y 🔵 AdBlue: dos categorías nuevas al buscar sitios útiles por la ruta (en «＋ N más»). Soldador: talleres de soldadura y cerrajería metálica de OpenStreetMap, para arreglar un chasis, un soporte o un enganche roto. AdBlue: gasolineras que lo venden (el aditivo de muchos diésel modernos); una gasolinera con GLP y AdBlue sale en las dos. (PR 993)
+- ⚒️ Soldador y 🔵 AdBlue: dos categorías nuevas al buscar sitios útiles por la ruta (en «＋ N más»). Soldador: talleres de soldadura y cerrajería metálica de OpenStreetMap, para arreglar un chasis, un soporte o un enganche roto. AdBlue: gasolineras que lo venden (el aditivo de muchos diésel modernos); una gasolinera con GLP y AdBlue sale en las dos. (PR 268)
 
 ## 2.336.0 · 2026-12-22
 - 🔎 Buscar sin conexión en lo guardado: «Añadir parada» busca también en lo que tienes en el móvil (lugares, ★ Mis sitios, también por su nota, sitios útiles descargados o de iOverlander, también por categoría como «agua» o «taller», puntos de tus pistas y viñetas de tus roadbooks), sin tildes ni mayúsculas. Sin conexión es lo único que busca; con ella, salen unos pocos debajo de los de OpenStreetMap. Cada resultado lleva 🎯 Ir aquí. (PR 264)
