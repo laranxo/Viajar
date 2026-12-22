@@ -686,6 +686,12 @@ export default async () => {
       if (lay) { assert.ok(!lay.over, 'botones de marcar fuera de la siguiente parada'); assert.ok(lay.mid, 'la siguiente parada no tapa el centro del mapa');
         assert.ok(lay.one, 'créditos en una línea'); assert.equal(lay.lbl, 'none', 'marcar y grabar, solo con su icono');
         assert.ok(lay.box < 2, 'la caja de los botones no se estira por el mapa (taparía toques y el panel de marcar)'); }
+      // Manu 2026-12-22: todo a la vista sin deslizar; ◀ ▶ junto a «Siguiente casilla» (no junto a Anterior/Llegué); ◎ sin tapar
+      const fit = await page.evaluate(() => { const r = s => document.querySelector(s)?.getBoundingClientRect(), f = r('.navi [data-act=navFollow]'), n = r('.navi .drive-next');
+        return {rb: r('#drv-rb').bottom, btns: r('.navi .drive-btns').top, hand: document.querySelectorAll('.rb-rally .rb-to>[data-act=rbHand]').length,
+          over: !!(f && n && !(f.bottom <= n.top || n.bottom <= f.top || f.right <= n.left || n.right <= f.left))}; });
+      assert.ok(fit.rb <= fit.btns + 1, `el roadbook cabe encima de Anterior/Llegué sin deslizar (${fit.rb} > ${fit.btns})`);
+      assert.equal(fit.hand, 2, '◀ ▶ a los lados de «Siguiente casilla»'); assert.ok(!fit.over, 'la siguiente parada no tapa ◎');
       await page.click('[data-act=driveOff]');
       // qué se ve, a tu gusto (Ajustes › Modo conducción): sin CAP, sin la pasada, con coordenadas y dos a la vez
       await go('ajustes'); await page.waitForSelector('[data-ch=rbPart][data-id=cap]');
@@ -701,7 +707,7 @@ export default async () => {
       const kmTxt = await page.textContent('.rb-card.next .rb-km>b');
       await page.evaluate(async () => { const {S} = await import('./js/model.js'); const {render} = await import('./js/events.js'); S.settings.units = 'imperial'; render(); });
       await page.waitForFunction(k => document.querySelector('.rb-card.next .rb-km>b')?.textContent !== k, kmTxt);
-      assert.match(await page.textContent('.rb-rally .rb-to small:last-child'), /^mi$/);
+      assert.match(await page.textContent('.rb-rally .rb-to small:last-of-type'), /^mi$/);
       const mi = n => parseFloat(n.replace(/\./g, '').replace(',', '.'));
       assert.ok(Math.abs(mi(await page.textContent('.rb-card.next .rb-km>b')) - mi(kmTxt) / 1.609344) < 0.01, 'km de la viñeta en millas');
       await page.evaluate(async () => { const {S} = await import('./js/model.js'); const {render} = await import('./js/events.js'); delete S.settings.units; render(); });

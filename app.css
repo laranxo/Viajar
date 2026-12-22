@@ -888,7 +888,7 @@ button.hq{width:24px;height:24px} /* mínimo de WCAG 2.2 (2.5.8): 24 px */
   .navi .drive:has(.rb-cards) .drive-mark>.btns>button{min-height:48px;min-width:48px;padding:0 10px;font-size:1.25rem}
   .navi .drive:has(.rb-cards) .drive-mark>.btns .lbl{display:none}
   .navi .drive:has(.rb-cards) .drive-mark .mark-edit{top:calc(100% + 8px);bottom:auto}
-  .navi .drive:has(.rb-cards) .drive-next{top:auto;bottom:calc(70% + 58px)}
+  .navi .drive:has(.rb-cards) .drive-next{top:calc(60px + env(safe-area-inset-top));right:120px} /* arriba, junto a marcar y grabar: no tapa ◎ */
   .navi:has(.rb-cards) .leaflet-bottom.leaflet-left{bottom:20px} /* la escala, encima de la línea de créditos */
   .navi:has(.rb-cards) .drive-next>div{padding:4px 10px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
   .navi:has(.rb-cards) .drive-next>div>:is(b,span){min-width:0;overflow:hidden;text-overflow:ellipsis}.navi:has(.rb-cards) .drive-next>div>b{flex:none;max-width:75%}
@@ -899,8 +899,31 @@ button.hq{width:24px;height:24px} /* mínimo de WCAG 2.2 (2.5.8): 24 px */
   .navi:has(.rb-cards) .leaflet-control-attribution{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 16px)}
   .navi:has(.rb-cards) .leaflet-control-attribution:is(:hover,:focus-within){white-space:normal}
 }
-/* pantalla baja (mapa de menos de ~200 px): la siguiente parada, sin llegar a la fila de botones, y sin ◎ ni capas (no caben) */
-@media (orientation:portrait) and (max-height:700px){.navi .drive:has(.rb-cards) .drive-next{right:120px}.navi:has(.rb-cards) .leaflet-top{display:none}}
+/* Manu 2026-12-22: todo a la vista sin deslizar. El roadbook llena lo que dejan los demás datos y los botones de abajo
+   (fila 1fr de la rejilla), y las viñetas se reparten su alto: el km y el dibujo no encogen (van por el ancho), solo el
+   hueco vacío. ◀ ▶ van a los lados de «Siguiente casilla» (ver roadbookui.rbRally). Con muchos datos elegidos, se desliza */
+@media (orientation:portrait){
+  .navi .drive:has(.rb-cards){grid-template-rows:max(300px,calc(100% - 64px - env(safe-area-inset-bottom)))}
+  .navi .drive:has(.rb-cards)>#drv-rb{min-height:0;display:flex;flex-direction:column}
+  .navi #drv-rb>.rb-rally{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px}
+  .navi .rb-rally>.rb-cards{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto}
+  /* se reparten el alto; una nota larga se corta con «…» (entera en «Todo el roadbook»). Si aun así no cabe (foto grande), se desliza */
+  .navi .rb-rally .rb-card:not(.done){flex:1 1 0;min-height:76px;grid-template-rows:minmax(0,1fr);overflow:hidden}
+  .navi .rb-rally .rb-card:not(.done) .rb-note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .navi .rb-rally>.rb-media{flex:0 1 auto;min-height:0;overflow:hidden}.navi .rb-rally>.rb-media img{max-height:16vh}
+  .navi .rb-rally .rb-card.done{flex:none}
+  .navi .rb-rally .rb-tul{min-height:0;overflow:hidden}.navi .rb-rally .rb-card:not(.done) .rb-tulip{max-height:100%;height:100%}
+  .navi .rb-rally>:not(.rb-cards,.rb-media){flex:none}
+  .navi .rb-rally .rb-to>b{font-size:clamp(22px,7cqw,44px)}.navi .rb-rally .rb-to>small{font-size:0.75rem;line-height:1.2;min-width:0}
+  .navi .rb-rally>.rb-all>summary{padding:4px;font-size:0.9375rem}
+}
+.rb-to>.sm{min-height:44px;min-width:48px;padding-inline:8px;font-size:1.25rem;align-self:center}.rb-to>.sm:last-child{margin-left:auto}
+/* pantalla baja (mapa de menos de ~200 px): sin ◎ ni capas (no caben) y dos casillas por delante, para que el km y el
+   dibujo no encojan */
+@media (orientation:portrait) and (max-height:700px){
+  .navi:has(.rb-cards) .leaflet-top{display:none}
+  .navi .rb-rally .rb-card:not(.done)~.rb-card:not(.done)~.rb-card:not(.done){display:none}
+}
 @media(orientation:landscape),(min-width:760px) and (min-height:600px){
   .navi:has(.rb-cards){grid-template-rows:none;grid-template-columns:minmax(0,28%) minmax(0,1fr)}
   .navi .drive:has(.rb-cards) .drive-mark{right:auto;left:max(8px,calc(28% - 132px));bottom:36px}

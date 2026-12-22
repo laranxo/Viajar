@@ -14,6 +14,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🛂 Fronteras de Jordania con Arabia Saudí (Durra), de Arabia Saudí con los Emiratos (Al Batha) y con Omán (la carretera del Empty Quarter), de los Emiratos con Omán (Hatta) y el ferri de Nuweiba a Áqaba desde Egipto. (PR 250)
 - 🚁 Drones: en Omán, sin permiso, cárcel; en Jordania, solo con permiso previo; en los Emiratos, registrándolos en la aviación civil. Las mascotas que vuelven de los Emiratos no necesitan el análisis de anticuerpos de la rabia. (PR 250)
 
+## 2.322.0 · 2026-12-22
+- 📱 Navegar en vertical con las viñetas grandes cabe entero sin deslizar, también con letra grande: las viñetas se reparten el alto que queda, sin encoger el km ni el dibujo. En pantallas bajas salen dos por delante. (PR 251)
+- ◀ ▶ para pasar de viñeta van a los lados de «Siguiente casilla», separados de «◀ Anterior» y «Llegué ▶» (las paradas). La siguiente parada sube arriba y ya no tapa ◎. (PR 251)
+- Lejos de la pista, «Siguiente casilla» dice «—» en vez de «0,00 km». (PR 251)
+
 ## 2.321.0 · 2026-12-22
 - Por dentro: los cálculos del modo conducción (dónde estás, llegar con luz, hora de dar la vuelta y avisos por voz) pasan a su propio archivo, con más pruebas. No cambia nada de lo que ves. (PR 248)
 
