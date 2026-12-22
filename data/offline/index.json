@@ -840,6 +840,48 @@
   "towns": 9
  },
  {
+  "zone": "IN",
+  "name": "India",
+  "bbox": [
+   68.17,
+   6.75,
+   97.34,
+   35.5
+  ],
+  "file": "data/offline/IN.json",
+  "bytes": 147433,
+  "roads": 662,
+  "towns": 210
+ },
+ {
+  "zone": "NP",
+  "name": "Nepal",
+  "bbox": [
+   80.05,
+   26.36,
+   88.16,
+   30.39
+  ],
+  "file": "data/offline/NP.json",
+  "bytes": 8479,
+  "roads": 24,
+  "towns": 17
+ },
+ {
+  "zone": "PK",
+  "name": "Pakistán",
+  "bbox": [
+   60.84,
+   23.75,
+   77.05,
+   37.04
+  ],
+  "file": "data/offline/PK.json",
+  "bytes": 49282,
+  "roads": 253,
+  "towns": 41
+ },
+ {
   "zone": "AM",
   "name": "Armenia",
   "bbox": [
