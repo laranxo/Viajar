@@ -1190,21 +1190,6 @@
   "towns": 187
  },
  {
-  "zone": "MC",
-  "name": "Mónaco",
-  "bbox": [
-   7.41,
-   43.73,
-   7.44,
-   43.75
-  ],
-  "file": "data/offline/MC.json",
-  "bytes": 15930,
-  "roads": 439,
-  "towns": 1,
-  "license": "ODbL · © colaboradores de OpenStreetMap"
- },
- {
   "zone": "AD",
   "name": "Andorra",
   "bbox": [
@@ -1235,6 +1220,21 @@
   "license": "ODbL · © colaboradores de OpenStreetMap"
  },
  {
+  "zone": "MC",
+  "name": "Mónaco",
+  "bbox": [
+   7.41,
+   43.73,
+   7.44,
+   43.75
+  ],
+  "file": "data/offline/MC.json",
+  "bytes": 15930,
+  "roads": 439,
+  "towns": 1,
+  "license": "ODbL · © colaboradores de OpenStreetMap"
+ },
+ {
   "zone": "SM",
   "name": "San Marino",
   "bbox": [
@@ -1244,8 +1244,8 @@
    43.99
   ],
   "file": "data/offline/SM.json",
-  "bytes": 22004,
-  "roads": 567,
+  "bytes": 21966,
+  "roads": 566,
   "towns": 13,
   "license": "ODbL · © colaboradores de OpenStreetMap"
  }
