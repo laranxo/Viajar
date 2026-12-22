@@ -101,7 +101,8 @@ const TUL_ARMS = [[-135, '↙'], [-90, '←'], [-45, '↖'], [0, '↑'], [45, '�
  * «Automática» vuelve a la que sale de la pista y de OpenStreetMap. r.tulip: el dibujo de ahora; r.tul: el tuyo.
  */
 const tulEditor = r => {
-  const d = r.tulip, near = (a, v) => Math.abs(((a - v) % 360 + 540) % 360 - 180) < 22.5, b = (k, v, on, label, inner) => html`<button class="sm" data-act="rbTul" data-id="${r.id}" data-k="${k}" data-v="${v}"
+  const d = r.tulip, near = (a, v) => Math.abs(((a - v) % 360 + 540) % 360 - 180) < 22.5;
+  const b = (k, v, on, label, inner) => html`<button class="sm" data-act="rbTul" data-id="${r.id}" data-k="${k}" data-v="${v}"
     aria-pressed="${String(on)}" aria-label="${label}" title="${label}">${inner}</button>`;
   return html`<details class="rb-tulx"${tulOpen.has(r.id) ? ' open' : ''}><summary data-act="rbTulOpen" data-id="${r.id}">✎ ${t('rb.tul')}${
     r.tul ? html` <small>· ${t('rb.tul.mine')}</small>` : ''}</summary>
