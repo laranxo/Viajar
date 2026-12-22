@@ -314,7 +314,7 @@ cada PR y en cada push a `main`.
 | Workflow | Cuándo | Qué hace |
 |---|---|---|
 | `pruebas.yml` | Cada PR y push a `main` | Todas las pruebas |
-| `mapas.yml` | A mano o al cambiar `tools/mapas.json` | Recorta el mapa base de Protomaps por zona y lo sube a Hugging Face (secreto `HF_TOKEN`) |
+| `mapas.yml` | Al cambiar `tools/mapas.json`, cada tres meses o a mano | Recorta el mapa base de Protomaps por zona y lo sube a Hugging Face (secreto `HF_TOKEN`). Solo las zonas nuevas o cambiadas (`tools/mapas_plan.mjs`), para que las ya descargadas no pidan «Actualizar»; todas, cada trimestre |
 | `relieve.yml` | A mano o al cambiar `tools/relieve.json`, `tools/relieve.py` o `tools/mapas.json` | Sombreado de relieve por zona con Copernicus DEM, a Hugging Face |
 | `fichas-hf.yml` | A mano o al cambiar `tools/mapas.json`, `tools/relieve.json`, `tools/hf_fichas.py` o `data/db.json` | Sube a Hugging Face la descripción (README) de los mapas y del relieve con la lista real de países y zonas |
 | `clima.yml` | A mano o al cambiar `tools/clima.py` o `tools/estaciones.py` | Descarga las normales de NASA POWER en `tools/clima_power.json` |
