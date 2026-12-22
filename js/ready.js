@@ -6,7 +6,7 @@ import {t} from './i18n.js';
 import {S} from './model.js';
 import {ccur, cname} from './countries.js';
 import {fmt, fdate, list, hoursAgo, daysSince} from './util.js';
-import {routeMapsState, downloadMap} from './basemap.js';
+import {routeMapsState, downloadMap, sumBytes} from './basemap.js';
 import {zoneIndex, savedZones, saveZone, routeZones} from './offline.js';
 import {sitesFresh} from './sites.js';
 import {savedSites, siteCats} from './sitesui.js';
@@ -39,7 +39,7 @@ export function readyItems(R, {maps = [], zones = []} = {}, now = new Date()) {
     const zs = maps.filter(x => x[0] === set);
     if (!zs.length) continue;
     const miss = zs.filter(x => !x[3]), countries = x => x.map(([, c, m]) => m.country || c);
-    add(set, miss.length ? 'bad' : 'ok', miss.length ? t(`ready.${set}.miss`, {list: names(countries(miss)), mb: fmt(miss.reduce((s, x) => s + x[2].bytes, 0) / 1e6)})
+    add(set, miss.length ? 'bad' : 'ok', miss.length ? t(`ready.${set}.miss`, {list: names(countries(miss)), mb: fmt(sumBytes(miss.map(x => x[2])) / 1e6)})
       : t(`ready.${set}.ok`, {list: names(countries(zs))}));
   }
   if (zones.length) {
@@ -88,6 +88,9 @@ export function readyList(items) {
   ${get || bk ? html`<div class="btns">${get ? html`<button class="sm pri" data-act="readyGet">${t('ready.get')}</button>` : ''}${bk ? html`<a class="btn sm" href="#ajustes">${t('ready.backup.do')}</a>` : ''}</div>`
     : html`<div class="warn info small">🟢 ${t('ready.all')}</div>`}`;
 }
+
+/** Lo que pesan los mapas y el relieve que faltan (maps de readyData). */
+export const missingBytes = maps => sumBytes(maps.filter(x => !x[3]).map(x => x[2]));
 
 /**
  * Descarga lo que falta para la ruta: mapas y relieve de sus zonas, mapa ligero, sitios, restricciones, tiempo de

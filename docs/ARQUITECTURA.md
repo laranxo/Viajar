@@ -189,6 +189,7 @@ estado antiguo real.
 | | `xo.ventana` | Marca de este almacenamiento en el nombre de los candados de ventana (solo compiten las ventanas con los mismos datos) | `onewin.js` |
 | | tema, idioma, registro de errores, borrador de sugerencia, código de apoyo | Cosas pequeñas del móvil, que no van en la copia de seguridad | `theme.js`, `i18n.js`, `errors.js`, `feedback.js`, `apoyo.js` |
 | Cache Storage | `xeito-overland-vNNN` | Archivos de la app de esta versión (`CORE`) y `data/` | `sw.js` |
+| | `xeito-idioma-v1` | Idioma en uso, para que `sw.js` guarde solo sus textos | `i18n.js` |
 | | `xeito-offline-v1` | Paquetes de carreteras y poblaciones por zona | `offline.js` |
 | | `xeito-maps-v1` | Mapas propios y relieve descargados (`.pmtiles`) | `basemap.js` |
 
@@ -209,15 +210,16 @@ Perfiles, copias y sincronización:
 
 | Petición | Estrategia |
 |---|---|
-| Archivos de la app (`CORE`) | De la caché de **esta** versión; red solo si falta algo. |
-| `data/` y `maps/` | Red primero (`no-cache`) para estar al día; sin red, o si a los 3 s no ha contestado, la copia guardada, marcada con `x-sw-cache: 1` (la descarga sigue y se guarda para la próxima vez). Las peticiones `no-cache`/`no-store` de la app («Actualizar ahora») esperan a la red. |
+| Archivos de la app (`CORE`) y textos del idioma en uso | De la caché de **esta** versión; red solo si falta algo (otro idioma, la primera vez). |
+| `data/` y `maps/` | Red primero (`no-cache`) para estar al día: se pide `data/huellas.json` y solo se baja lo que cambió (GitHub Pages cambia el ETag de todos los archivos en cada publicación, así que preguntar uno a uno los bajaba enteros); sin red, o si a los 3 s no ha contestado, la copia guardada, marcada con `x-sw-cache: 1` (la descarga sigue y se guarda para la próxima vez). Las peticiones `no-cache`/`no-store` de la app («Actualizar ahora») esperan a la red. |
 | `.pmtiles` y otros orígenes (APIs, Hugging Face) | No pasan por la caché del *service worker*. |
 
 Flujo de una versión nueva:
 
 1. Un push a `main` publica la app en Pages con `VERSION` y el nombre de caché nuevos en `sw.js`.
 2. `install.js` comprueba si hay versión nueva al abrir, al volver a la app y al recuperar la conexión (como mucho una
-   vez por hora). El *service worker* nuevo copia de la caché anterior los archivos con la misma huella (`H`, `npm run huellas`) y los datos, descarga solo los que cambiaron y **espera**.
+   vez por hora). El *service worker* nuevo copia de la caché anterior los archivos con la misma huella (`H`, `npm run huellas`) y los datos, descarga solo los que cambiaron y **espera**. De los
+   idiomas, solo guarda el que se usa (lo apunta `i18n.js`) y el español. Si se corta, el siguiente intento sigue por donde iba.
 3. La app enseña «Hay una versión nueva» con «Actualizar», «Más tarde» y «Qué trae» (lee `CHANGELOG.md` de la caché
    nueva, `changelog.js`).
 4. Solo con «Actualizar» se manda `skipWaiting` y se recarga; `activate` borra las cachés viejas (no las de mapas).

@@ -14,7 +14,7 @@ import {on, commit, render, setNum} from '../events.js';
 import {SETTINGS} from '../valid.js';
 import {toast, curName, regionName, list, APP_NAME} from '../util.js';
 import {VERSION, isInstalled, isIOS, canInstall, promptInstall, checkUpdate, updateReady, pendingVersion, applyUpdate, offlineState} from '../install.js';
-import {t, labels, translateDom, LANGS, chosenLang, chooseLang, systemLang} from '../i18n.js';
+import {t, labels, translateDom, LANGS, getLang, chosenLang, chooseLang, systemLang} from '../i18n.js';
 import {THEMES, getTheme, setTheme} from '../theme.js';
 import {a11yBox} from '../a11yui.js';
 import {POWER_LEVELS, autoLevel, deviceInfo} from '../power.js';
@@ -179,7 +179,10 @@ on('change', 'dbRegion', el => {
   if (!el.checked) S.settings.regions = mine.filter(x => x !== r); // sus datos se quitan la próxima vez que se abra la app
   return commit(); // al guardar se baja la región si falta (events.moreRegions)
 });
-on('change', 'lang', async el => { await chooseLang(el.value); translateDom(); render(); });
+on('change', 'lang', async el => { await chooseLang(el.value); translateDom(); render();
+  // sus textos no estaban en el móvil y no han llegado: queda elegido y entra cuando haya conexión
+  if (getLang() !== (chosenLang() || systemLang())) toast(t('set.lang.needNet'));
+});
 on('click', 'theme', el => { setTheme(el.dataset.v); render(); });
 /** Potencia: uno fijo o automático; volver a automático lo vuelve a medir (olvida que fue a tirones). */
 on('change', 'power', el => { if (el.value) S.settings.power = el.value; else delete S.settings.power; delete S.settings.powerSlow; return commit(); });

@@ -76,6 +76,10 @@ export async function mapsState(index, set = 'maps') {
   const sizes = await Promise.all(saved.map(c => index.countries[c] && cache.match(SETS[set].local + index.countries[c].file).then(r => r?.headers.get('x-bytes'))));
   return {saved, partial, stale: saved.filter((c, i) => sizes[i] && +sizes[i] !== index.countries[c].bytes), orphans: [...saved, ...partial].filter(c => !index.countries[c])};
 }
+/** Fecha ISO de una copia del mapa base («20261222» → «2026-12-22»). */
+export const isoDay = build => String(build).replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3');
+/** Lo que ocupan juntos varios mapas (sus fichas del índice). */
+export const sumBytes = infos => infos.reduce((s, m) => s + m.bytes, 0);
 /** Zonas o países con el archivo guardado en el móvil. */
 export const savedMaps = async (set = 'maps') => (await mapsState(null, set)).saved;
 

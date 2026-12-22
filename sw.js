@@ -1,14 +1,18 @@
 // Service worker: la app funciona sin conexión.
 // - Archivos de la app (código, estilos, iconos): de su copia guardada. Una versión nueva se descarga sola, pero
 //   espera a que el usuario acepte («Actualizar» en el aviso o en Ajustes › Acerca de) antes de usarse.
-// - Datos (data/, y maps/ si los mapas propios se sirven desde la propia web): red primero para que estén al día,
-//   copia guardada si no hay red. Los mapas propios vienen de Hugging Face (otro origen: no pasan por aquí) y
+// - Datos (data/, y maps/ si los mapas propios se sirven desde la propia web): red primero para que estén al día
+//   (solo se baja lo que cambió, por su huella), copia guardada si no hay red. Los mapas propios vienen de Hugging Face (otro origen: no pasan por aquí) y
 //   los descargados se guardan aparte, en xeito-maps-v1 (js/basemap.js).
-const VERSION = '2.334.0'; // igual que package.json y js/install.js
-const C = 'xeito-overland-v376';
-const CORE = ['./', 'index.html', 'app.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'data/db/core.json', 'data/pro.json', 'data/db/core.en.json', 'data/db/core.fr.json', 'data/db/core.de.json', 'data/db/core.it.json', 'data/db/europa.json', 'js/regions.js', 'data/map.json', 'data/offline/index.json', 'js/offline.js', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/images/layers.png', 'vendor/images/layers-2x.png', 'vendor/images/marker-icon.png', 'vendor/images/marker-icon-2x.png', 'vendor/images/marker-shadow.png',
-  'js/main.js', 'js/route.js', 'js/stopsui.js', 'js/i18n.js', 'js/dbtext.js', 'js/brands.js', 'locales/es.json', 'locales/en.json', 'locales/fr.json', 'locales/de.json', 'locales/it.json', 'js/money.js', 'js/fxcalc.js', 'js/theme.js', 'js/a11y.js', 'js/a11yui.js', 'js/apoyo.js', 'js/apoyoui.js', 'js/admin.js', 'js/adminui.js', 'js/stats.js', 'js/nav.js', 'js/menu.js', 'js/fold.js', 'js/maxi.js', 'js/scrollnav.js', 'js/trip.js', 'js/views/enruta.js', 'js/consumo.js', 'js/newcountry.js', 'js/journal.js', 'js/cats.js', 'js/catsui.js', 'js/track.js', 'js/xlsx.js', 'js/netlog.js', 'js/docs.js', 'js/packing.js', 'js/share.js', 'js/split.js', 'js/basemap.js', 'vendor/pmtiles.js', 'vendor/protomaps-leaflet.js', 'js/supplies.js', 'js/convoy.js', 'js/safety.js', 'js/safetyui.js', 'js/importer.js', 'js/views/papeles.js', 'js/views/diario.js', 'js/views/hoy.js', 'js/quickexp.js', 'js/install.js', 'js/photos.js', 'js/profiles.js', 'js/sync.js', 'js/formalities.js', 'js/views/fronteras.js', 'js/climate.js', 'js/help.js', 'js/helpitems.js', 'js/panel.js', 'js/feedback.js', 'js/views/ayuda.js', 'js/views/cuaderno.js', 'js/views/libro.js', 'js/book.js', 'js/routeinfo.js', 'js/routeinfoui.js', 'js/restore.js', 'js/expenses.js', 'js/tripnow.js', 'data/rutas.json', 'js/tour.js', 'js/videos.js', 'js/onboard.js', 'js/ejemplo.js', 'js/ejemplopista.js', 'js/ejemplofotos.js', 'js/ejemploui.js', 'js/util.js', 'js/local.js', 'js/errors.js', 'js/onewin.js', 'js/backup.js', 'js/migrate.js', 'js/html.js', 'js/store.js', 'js/model.js', 'js/defaults.js', 'js/countries.js', 'js/geo.js', 'js/calc.js', 'js/online.js', 'js/net.js', 'js/elevnet.js', 'js/osmnet.js', 'js/pumpprices.js', 'js/weathernet.js', 'js/gpx.js', 'js/events.js', 'js/components.js', 'js/mapsvg.js', 'js/twofinger.js', 'js/views/panel.js', 'js/views/mapa.js', 'js/mapsui.js', 'js/mapdefs.js', 'js/views/ruta.js', 'js/views/combustible.js', 'js/views/presupuesto.js', 'js/views/calendario.js', 'js/views/escenarios.js', 'js/views/gastos.js', 'js/views/paises.js', 'js/views/vehiculo.js', 'js/vehicles.js', 'js/rules.js', 'js/stages.js', 'js/fitdays.js', 'js/meteo.js', 'js/alerts.js', 'js/retplan.js', 'js/radio.js', 'js/drones.js', 'js/pets.js', 'js/landui.js', 'js/land.js', 'js/limitsui.js', 'js/limits.js', 'js/ready.js', 'js/ics.js', 'js/drive.js', 'js/driveplan.js', 'js/driveui.js', 'js/follow.js', 'js/odo.js', 'js/goal.js', 'js/goalui.js', 'js/fit.js', 'js/fitui.js', 'js/originals.js', 'js/originalsui.js', 'js/rbcheck.js', 'js/rec.js', 'js/markui.js', 'js/voice.js', 'js/groupalerts.js', 'js/groupui.js', 'js/roadbook.js', 'js/roadbookui.js', 'js/rbeditui.js', 'js/rbedit.js', 'js/rbgen.js', 'js/rbosm.js', 'js/rbprintui.js', 'js/rbprint.js', 'js/tulip.js', 'js/rbnav.js', 'js/exif.js', 'js/power.js', 'js/speedlimits.js', 'js/tripexport.js', 'js/trippack.js', 'js/trippackui.js', 'js/ice.js', 'js/units.js', 'js/maint.js', 'js/views/mantenimiento.js', 'js/workshops.js', 'js/sites.js', 'js/sitesui.js', 'js/maplibs.js', 'js/osmnote.js', 'js/ioverlander.js', 'js/views/datos.js', 'js/views/ajustes.js', 'js/datosui.js', 'js/exportall.js', 'js/outings.js', 'js/outingsui.js', 'js/netui.js', 'js/views/foro.js', 'js/forum.js', 'js/valid.js', 'js/relief.js', 'js/curves.js', 'js/paths.js', 'js/changelog.js', 'CHANGELOG.md'];
-// Huella de cada archivo de la app (npm run huellas; lo comprueba npm test). Los datos (data/) no llevan.
+const VERSION = '2.341.0'; // igual que package.json y js/install.js
+const C = 'xeito-overland-v383';
+const CORE = ['./', 'index.html', 'app.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'data/db/core.json', 'data/pro.json', 'data/db/europa.json', 'js/regions.js', 'data/map.json', 'data/offline/index.json', 'js/offline.js', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/images/layers.png', 'vendor/images/layers-2x.png', 'vendor/images/marker-icon.png', 'vendor/images/marker-icon-2x.png', 'vendor/images/marker-shadow.png',
+  'js/main.js', 'js/route.js', 'js/stopsui.js', 'js/i18n.js', 'js/dbtext.js', 'js/brands.js', 'locales/es.json', 'js/money.js', 'js/fxcalc.js', 'js/theme.js', 'js/a11y.js', 'js/a11yui.js', 'js/apoyo.js', 'js/apoyoui.js', 'js/admin.js', 'js/adminui.js', 'js/stats.js', 'js/nav.js', 'js/menu.js', 'js/fold.js', 'js/maxi.js', 'js/scrollnav.js', 'js/trip.js', 'js/views/enruta.js', 'js/consumo.js', 'js/newcountry.js', 'js/journal.js', 'js/cats.js', 'js/catsui.js', 'js/track.js', 'js/xlsx.js', 'js/netlog.js', 'js/docs.js', 'js/packing.js', 'js/share.js', 'js/split.js', 'js/basemap.js', 'vendor/pmtiles.js', 'vendor/protomaps-leaflet.js', 'js/supplies.js', 'js/convoy.js', 'js/safety.js', 'js/safetyui.js', 'js/importer.js', 'js/views/papeles.js', 'js/views/diario.js', 'js/views/hoy.js', 'js/quickexp.js', 'js/install.js', 'js/photos.js', 'js/profiles.js', 'js/sync.js', 'js/formalities.js', 'js/views/fronteras.js', 'js/climate.js', 'js/help.js', 'js/helpitems.js', 'js/panel.js', 'js/feedback.js', 'js/views/ayuda.js', 'js/views/cuaderno.js', 'js/views/libro.js', 'js/book.js', 'js/routeinfo.js', 'js/routeinfoui.js', 'js/restore.js', 'js/expenses.js', 'js/tripnow.js', 'data/rutas.json', 'js/tour.js', 'js/videos.js', 'js/onboard.js', 'js/ejemplo.js', 'js/ejemplopista.js', 'js/ejemplofotos.js', 'js/ejemploui.js', 'js/util.js', 'js/local.js', 'js/errors.js', 'js/onewin.js', 'js/backup.js', 'js/migrate.js', 'js/html.js', 'js/store.js', 'js/model.js', 'js/defaults.js', 'js/countries.js', 'js/geo.js', 'js/calc.js', 'js/online.js', 'js/net.js', 'js/metered.js', 'js/elevnet.js', 'js/osmnet.js', 'js/pumpprices.js', 'js/weathernet.js', 'js/gpx.js', 'js/events.js', 'js/components.js', 'js/mapsvg.js', 'js/twofinger.js', 'js/views/panel.js', 'js/views/mapa.js', 'js/mapsui.js', 'js/mapdefs.js', 'js/views/ruta.js', 'js/views/combustible.js', 'js/views/presupuesto.js', 'js/views/calendario.js', 'js/views/escenarios.js', 'js/views/gastos.js', 'js/views/paises.js', 'js/views/vehiculo.js', 'js/vehicles.js', 'js/rules.js', 'js/stages.js', 'js/fitdays.js', 'js/meteo.js', 'js/alerts.js', 'js/retplan.js', 'js/radio.js', 'js/drones.js', 'js/pets.js', 'js/landui.js', 'js/land.js', 'js/limitsui.js', 'js/limits.js', 'js/ready.js', 'js/ics.js', 'js/drive.js', 'js/driveplan.js', 'js/driveui.js', 'js/follow.js', 'js/odo.js', 'js/goal.js', 'js/goalui.js', 'js/fit.js', 'js/fitui.js', 'js/originals.js', 'js/originalsui.js', 'js/rbcheck.js', 'js/rec.js', 'js/markui.js', 'js/voice.js', 'js/groupalerts.js', 'js/groupui.js', 'js/roadbook.js', 'js/roadbookui.js', 'js/rbeditui.js', 'js/rbedit.js', 'js/rbgen.js', 'js/rbosm.js', 'js/rbprintui.js', 'js/rbprint.js', 'js/tulip.js', 'js/rbnav.js', 'js/exif.js', 'js/power.js', 'js/speedlimits.js', 'js/tripexport.js', 'js/trippack.js', 'js/trippackui.js', 'js/ice.js', 'js/units.js', 'js/maint.js', 'js/views/mantenimiento.js', 'js/workshops.js', 'js/sites.js', 'js/sitesui.js', 'js/maplibs.js', 'js/osmnote.js', 'js/ioverlander.js', 'js/views/datos.js', 'js/views/ajustes.js', 'js/datosui.js', 'js/exportall.js', 'js/outings.js', 'js/outingsui.js', 'js/netui.js', 'js/views/foro.js', 'js/forum.js', 'js/valid.js', 'js/relief.js', 'js/curves.js', 'js/paths.js', 'js/changelog.js', 'CHANGELOG.md'];
+// Idiomas de la app además del español (que va en CORE): solo se baja y se guarda el que se usa (locales/ y los textos
+// comunes de la base; los de cada región, al pedirlos la página). Cuál es lo apunta js/i18n.js en su propia caché.
+const LANGS = ['en', 'fr', 'de', 'it'], LANG_CACHE = 'xeito-idioma-v1';
+const langFiles = l => [`locales/${l}.json`, `data/db/core.${l}.json`];
+// Huella de cada archivo de la app (npm run huellas; lo comprueba npm test). Las de los datos van en data/huellas.json: cambian sin versión nueva.
 const H = {
   "./": "17b3fa9a780d",
   "index.html": "17b3fa9a780d",
@@ -30,14 +34,10 @@ const H = {
   "js/main.js": "e9ecf871b992",
   "js/route.js": "86ac414e1852",
   "js/stopsui.js": "86f21d32c60d",
-  "js/i18n.js": "a9a85272fe17",
+  "js/i18n.js": "293ab02b2d8e",
   "js/dbtext.js": "35fbd33b485a",
   "js/brands.js": "1384dc4b5360",
-  "locales/es.json": "3eb623c58d5c",
-  "locales/en.json": "2d17a4abfaf3",
-  "locales/fr.json": "6af47888653a",
-  "locales/de.json": "eaece2e16c81",
-  "locales/it.json": "f4eabcf1ebea",
+  "locales/es.json": "c9060ffb0826",
   "js/money.js": "0a185c8b0c3c",
   "js/fxcalc.js": "e13d48428ce5",
   "js/theme.js": "4be14c12f79d",
@@ -46,7 +46,7 @@ const H = {
   "js/apoyo.js": "9a606a05df52",
   "js/apoyoui.js": "45370384479e",
   "js/admin.js": "cc22038eeac4",
-  "js/adminui.js": "e89ccfde8af4",
+  "js/adminui.js": "69e9506f6da1",
   "js/stats.js": "640f21da48bc",
   "js/nav.js": "4f0bf56248d0",
   "js/menu.js": "46d812664be3",
@@ -54,7 +54,7 @@ const H = {
   "js/maxi.js": "4f4e77793155",
   "js/scrollnav.js": "e07496841468",
   "js/trip.js": "9d148ca470a5",
-  "js/views/enruta.js": "fe3db663f80e",
+  "js/views/enruta.js": "2b2a86889619",
   "js/consumo.js": "765b740f91ad",
   "js/newcountry.js": "0a712d9ef130",
   "js/journal.js": "ea73bd658244",
@@ -67,7 +67,7 @@ const H = {
   "js/packing.js": "0318e5492b8b",
   "js/share.js": "bb43b9982073",
   "js/split.js": "317e63500936",
-  "js/basemap.js": "f152ed9fdacd",
+  "js/basemap.js": "59d7659c1569",
   "vendor/pmtiles.js": "caf981bc46f6",
   "vendor/protomaps-leaflet.js": "26af014f7b1a",
   "js/supplies.js": "c76276f31171",
@@ -79,7 +79,7 @@ const H = {
   "js/views/diario.js": "def130ffd95f",
   "js/views/hoy.js": "8c07117dd3c8",
   "js/quickexp.js": "d0cd89ddb8de",
-  "js/install.js": "63586b797489",
+  "js/install.js": "775b6702be94",
   "js/photos.js": "671034099c22",
   "js/profiles.js": "46e42df720bd",
   "js/sync.js": "f038337f9c3a",
@@ -121,6 +121,7 @@ const H = {
   "js/calc.js": "677b8ab07916",
   "js/online.js": "0601fe0c21d8",
   "js/net.js": "aa0f746ddc2c",
+  "js/metered.js": "588695d9d3ad",
   "js/elevnet.js": "82769344d62c",
   "js/osmnet.js": "aaa044eef1a0",
   "js/pumpprices.js": "48a5f6212007",
@@ -132,7 +133,7 @@ const H = {
   "js/twofinger.js": "c49e61f366e8",
   "js/views/panel.js": "03d77280ad8e",
   "js/views/mapa.js": "59759f7dac94",
-  "js/mapsui.js": "f2cb18874dbe",
+  "js/mapsui.js": "947198856618",
   "js/mapdefs.js": "0c73afafa2a6",
   "js/views/ruta.js": "d2231e1eb86d",
   "js/views/combustible.js": "913024200747",
@@ -156,7 +157,7 @@ const H = {
   "js/land.js": "91f725a1950d",
   "js/limitsui.js": "9da4c7b8dae6",
   "js/limits.js": "1f5dcdf2bfe9",
-  "js/ready.js": "965d1bab0467",
+  "js/ready.js": "bf859a16f771",
   "js/ics.js": "74179312a3fb",
   "js/drive.js": "0427440b76f7",
   "js/driveplan.js": "f2f5b3e26e60",
@@ -202,7 +203,7 @@ const H = {
   "js/osmnote.js": "9fa8477fca2c",
   "js/ioverlander.js": "17e39aabe8d2",
   "js/views/datos.js": "aef068d50840",
-  "js/views/ajustes.js": "a545d80354a4",
+  "js/views/ajustes.js": "9be5a7d17952",
   "js/datosui.js": "5b6be09b9679",
   "js/exportall.js": "dba679e9d4f8",
   "js/outings.js": "f7cb34466a2b",
@@ -215,36 +216,74 @@ const H = {
   "js/curves.js": "fad844c4c775",
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
-  "CHANGELOG.md": "a083ec357eaa"
+  "CHANGELOG.md": "ceadf998d7c4",
+  "locales/en.json": "f988aba3edef",
+  "locales/fr.json": "82cf3faedbcb",
+  "locales/de.json": "21d41b394c64",
+  "locales/it.json": "a11a2381463a"
 };
-const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v';
+const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v', HASH = 'x-huella';
+const scoped = req => new URL(req.url).href.slice(self.registration.scope.length).split(/[?#]/)[0];
+/** Copia de una respuesta con la huella de su contenido en una cabecera: la de H o data/huellas.json si está al día. */
+async function stamped(r) {
+  const body = await r.arrayBuffer(), sum = new Uint8Array(await crypto.subtle.digest('SHA-256', body));
+  return new Response(body, {headers: {'content-type': r.headers.get('content-type') || '', [HASH]: [...sum].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 12)}});
+}
+/** Idiomas que hay que guardar: el que usa la app o, si aún no lo ha apuntado, el del móvil (al venir de una versión que no lo apuntaba, todos: no se sabe cuál). */
+async function langsUsed(updating) {
+  const m = await (await caches.open(LANG_CACHE)).match('idioma'), used = m && await m.text();
+  if (used) return LANGS.filter(l => l === used);
+  if (updating) return LANGS;
+  const known = (self.navigator.languages || []).map(l => l.slice(0, 2).toLowerCase()).find(l => l === 'es' || LANGS.includes(l));
+  return LANGS.filter(l => l === known);
+}
 // Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día
-// solos) y solo descarga lo demás (A-07). cache: 'reload' salta la caché HTTP del navegador.
+// solos) y solo descarga lo demás (A-07). cache: 'no-cache' pregunta al servidor si cambió: al instalar no vuelve a bajar
+// lo que acaba de pedir la página. Si algo falla, lo ya bajado se queda y el siguiente intento sigue por donde iba.
 self.addEventListener('install', e => { e.waitUntil(install()); });
 async function install() {
   const c = await caches.open(C), olds = (await caches.keys()).filter(k => k.startsWith(PREFIX) && k !== C)
     .sort((a, b) => b.slice(PREFIX.length) - a.slice(PREFIX.length));
   let old = null, oldH = {};
   for (const k of olds) { const o = await caches.open(k), m = await o.match(HASHES); if (m) { old = o; oldH = await m.json(); break; } }
-  await Promise.all(CORE.map(async u => {
-    const r = old && (u.startsWith('data/') || (H[u] && oldH[u] === H[u])) && await old.match(u);
-    if (r) return c.put(u, r);
-    const n = await fetch(new Request(u, {cache: 'reload'}));
+  const langs = await langsUsed(!!old), real = {...H};
+  const results = await Promise.allSettled([...CORE, ...langs.flatMap(langFiles)].map(async u => {
+    const data = u.startsWith('data/'), had = (await c.match(u))?.headers.get(HASH); // de un intento cortado
+    if (had && (data || had === H[u])) return;
+    const r = old && (data || (H[u] && oldH[u] === H[u])) && await old.match(u);
+    if (r) return c.put(u, data && !r.headers.get(HASH) ? await stamped(r) : r);
+    const n = await fetch(new Request(u, {cache: 'no-cache'}));
     if (!n.ok) throw new Error(u);
-    return c.put(u, n);
+    const s = await stamped(n);
+    real[u] = s.headers.get(HASH); // la de verdad: si el servidor aún daba el archivo de antes, la próxima versión lo pide otra vez
+    return c.put(u, s);
   }));
-  // las regiones de datos que ya tenía este móvil (data/db/, js/regions.js) y no están en CORE: sin perderlas sin conexión
-  if (old) await Promise.all((await old.keys()).filter(q => new URL(q.url).pathname.includes('/data/db/')).map(async q => !await c.match(q) && c.put(q, await old.match(q))));
-  await c.put(HASHES, new Response(JSON.stringify(H)));
+  const bad = results.find(x => x.status === 'rejected');
+  if (bad) throw bad.reason;
+  // los demás datos que ya tenía este móvil (regiones de js/regions.js, mapa ligero) y no están en CORE: sin perderlos sin
+  // conexión, menos los textos de idiomas que ya no se usan
+  const unused = LANGS.filter(l => !langs.includes(l)).map(l => `.${l}.json`);
+  if (old) await Promise.all((await old.keys()).filter(q => { const p = scoped(q); return p.startsWith('data/') && !unused.some(x => p.endsWith(x)); })
+    .map(async q => { if (await c.match(q)) return; const r = await old.match(q); return c.put(q, r.headers.get(HASH) ? r : await stamped(r)); }));
+  await c.put(HASHES, new Response(JSON.stringify(real)));
 }
 self.addEventListener('message', e => {
   if (e.data === 'skipWaiting') self.skipWaiting(); // el usuario aceptó la actualización
   else if (e.data === 'version') e.ports[0]?.postMessage(VERSION);
   // ¿Está guardado todo para abrirla sin conexión? (Ajustes: «✓ Lista sin conexión»; A-13)
-  else if (e.data === 'offline') e.waitUntil(caches.open(C).then(c => Promise.all(CORE.map(u => c.match(u, {ignoreSearch: true}))))
+  else if (e.data === 'offline') e.waitUntil(Promise.all([caches.open(C), langsUsed(false)])
+    .then(([c, langs]) => Promise.all([...CORE, ...langs.flatMap(langFiles)].map(u => c.match(u, {ignoreSearch: true}))))
     .then(r => e.ports[0]?.postMessage({v: VERSION, missing: r.filter(x => !x).length})));
 });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== 'xeito-offline-v1' && x !== 'xeito-maps-v1').map(x => caches.delete(x)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(activate()); });
+async function activate() {
+  const c = await caches.open(C);
+  // si cambiaste de idioma con esta versión ya descargada, sus textos están en la caché de la anterior
+  for (const u of (await langsUsed(false)).flatMap(langFiles)) if (!await c.match(u)) { const r = await caches.match(u); if (r) await c.put(u, r); }
+  const mine = [C, LANG_CACHE, 'xeito-offline-v1', 'xeito-maps-v1'];
+  await Promise.all((await caches.keys()).filter(x => !mine.includes(x)).map(x => caches.delete(x)));
+  return self.clients.claim();
+}
 // copia guardada marcada con x-sw-cache, para que la app sepa que no vino de la red (comprobador de conexiones)
 const fromCache = r => new Response(r.body, {status: r.status, statusText: r.statusText, headers: [...r.headers, ['x-sw-cache', '1']]});
 // Carpetas de datos (base, mapas): cambian sin nueva versión de la app, así que van por red primero.
@@ -263,7 +302,30 @@ const keep = (req, r) => {
   return caches.open(C).then(c => c.put(req, cp));
 };
 const put = (req, r) => { keep(req, r); return r; };
-// Datos: red primero; sin red, la copia guardada (aquí o en la caché de datos sin conexión). Con la red muy lenta
+/** Guarda un archivo de datos con su huella. */
+const keepData = (req, r) => {
+  if (!r.ok) return null;
+  const cp = r.clone();
+  return stamped(cp).then(s => caches.open(C).then(c => c.put(req, s)));
+};
+// Huellas de los datos publicados (data/huellas.json, 4 KB): GitHub Pages da por cambiados todos los archivos en cada
+// publicación, así que preguntar uno a uno los bajaba enteros otra vez (0,5 MB). La misma respuesta vale HASHES_MS: al abrir
+// se piden una docena de archivos a la vez.
+const HASHES_MS = 10000;
+let list = {at: 0, p: null};
+function published() {
+  if (!list.p || Date.now() - list.at > HASHES_MS) {
+    list = {at: Date.now(), p: fetch('data/huellas.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => { list.p = null; return null; })};
+  }
+  return list.p;
+}
+/** La copia guardada de un archivo de datos si es igual que la publicada (o undefined: hay que bajarlo). */
+async function current(req) {
+  const [h, r] = await Promise.all([published(), caches.open(C).then(c => c.match(req, {ignoreSearch: true}))]);
+  const want = h?.[scoped(req)];
+  return want && r?.headers.get(HASH) === want ? r : undefined;
+}
+// Datos: red primero (solo se baja lo que cambió); sin red, la copia guardada (aquí o en la caché de datos sin conexión). Con la red muy lenta
 // (una raya de cobertura, el wifi de un camping), a los SLOW ms se usa la copia guardada para que la app arranque;
 // la descarga sigue y la deja guardada para la próxima vez. Las actualizaciones pedidas a propósito (cache
 // 'no-store', p. ej. «Actualizar ahora») esperan a la red: la app ya está abierta y ellas ponen su límite. No vale
@@ -276,7 +338,7 @@ const fromNetwork = e => new Promise(resolve => {
   const end = r => { if (!done && r) { done = true; clearTimeout(timer); resolve(r); } };
   const saved = () => caches.match(req, {ignoreSearch: true}).then(r => r && fromCache(r));
   let saving = null;
-  const net = fetch(req, {cache: 'no-cache'}).then(r => { saving = keep(req, r); return r; });
+  const net = current(req).catch(() => undefined).then(have => have || fetch(req, {cache: 'no-cache'}).then(r => { saving = keepData(req, r); return r; }));
   e.waitUntil(net.then(() => saving).catch(() => {})); // que el service worker siga vivo hasta guardar la descarga entera
   net.then(end, () => saved().then(r => end(r || Response.error())));
   if (req.cache !== 'no-store') timer = setTimeout(() => saved().then(end), SLOW);

@@ -8,6 +8,13 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.341.0 · 2026-12-22
+- Actualizar la app gasta menos de la mitad: solo baja los textos de tu idioma (y los del español, que son los originales), y los datos de países y fronteras solo cuando cambian. (PR N)
+- Instalarla por primera vez también gasta la mitad, y si una actualización se corta sigue por donde iba en vez de empezar de cero. (PR N)
+- Antes de bajar mapas de 10 MB o más con datos móviles o con el ahorro de datos, pregunta (en Android; en iPhone no se puede saber). (PR N)
+- Para cambiar a otro idioma hace falta conexión la primera vez; si no la hay, lo dice. (PR N)
+- Al añadir un país, los mapas detallados que ya tienes no piden «Actualizar»: se renuevan todos cada tres meses. (PR 265)
+
 ## 2.334.0 · 2026-12-22
 - Por dentro: repaso del código de los países nuevos (piezas comunes para las fichas de Exteriores, los costes de vida y la lista de la UE y Schengen, avisos del plan por país en una tabla, mapa sin conexión que se genera más rápido) y pruebas que vigilan que cada país tenga teléfonos de emergencia, zona horaria y revisión automática de seguridad. No cambia nada de lo que ves. (PR 261)
 

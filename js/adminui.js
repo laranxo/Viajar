@@ -152,7 +152,7 @@ on('click', 'adminUpdate', async () => {
   if (!navigator.onLine) return toast(t('apoyo.offline'));
   await loadRemote();
   const idx = await mapIndex();
-  maps = idx?.generated ? fdate(idx.generated) : '—';
+  maps = idx?.build ? fdate(isoDay(idx.build)) : '—'; // la copia más antigua que queda, como en el Mapa
   await updateAll(true, render);
 });
 on('click', 'adminGo', el => goTo('ajustes', el.dataset.v));

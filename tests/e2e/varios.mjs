@@ -1,6 +1,7 @@
 // Pruebas de pantalla: Tutoriales, versión nueva, instalar en iPhone, foro, campos numéricos, Países, nacionalidad, moneda y relieve.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {DELAY, OVERRIDE, ROOT, SEEN, SHOTS, URL0, assert, browser, go, join, ok, page, readFile, openFolds} from './comun.mjs';
+import {createHash} from 'node:crypto';
+import {DELAY, FAIL, OVERRIDE, ROOT, SEEN, SHOTS, URL0, assert, browser, go, join, ok, page, readFile, openFolds} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -151,6 +152,61 @@ export default async () => {
       assert.ok(await p.locator('#upd').isHidden(), 'tras actualizar no vuelve a preguntar');
       assert.deepEqual(errs, []);
     } finally { OVERRIDE.clear(); await ctx.close(); }
+  });
+
+  await ok('descargas: solo tu idioma, solo los datos que cambian, y una actualización cortada sigue por donde iba', async () => {
+    const ctx = await browser.newContext({viewport: {width: 400, height: 850}, locale: 'en-GB'});
+    const p = await ctx.newPage();
+    await p.route(u => !u.href.startsWith(URL0), r => r.abort());
+    const ask = msg => p.evaluate(m => new Promise(res => { const ch = new MessageChannel(); ch.port1.onmessage = e => res(e.data); navigator.serviceWorker.controller.postMessage(m, [ch.port2]); }), msg);
+    const cached = () => p.evaluate(async () => { const n = (await caches.keys()).filter(k => k.startsWith('xeito-overland-v')); const c = await caches.open(n.at(-1)); return (await c.keys()).map(k => new URL(k.url).pathname.slice(1)); });
+    const seen = async f => { SEEN.files = new Set(); await f(); const s = [...SEEN.files]; SEEN.files = null; return s; };
+    const open = async () => { await p.reload(); await p.waitForFunction(() => window.xoStarted, null, {timeout: 15000}); await p.waitForTimeout(500); };
+    const LANG_FILE = /^(locales|data\/db)\/.*?(en|fr|de|it)\.json$/;
+    const langs = files => [...new Set(files.map(f => LANG_FILE.exec(f)?.[2]).filter(Boolean))].sort();
+    const update = (v, more = s => s) => readFile(join(ROOT, 'sw.js'), 'utf8').then(s => OVERRIDE.set('sw.js', more(s.replace(/const VERSION = '[^']+'/, `const VERSION = '${v}.0.0'`)
+      .replace(/const C = '[^']+'/, `const C = 'xeito-overland-v${v}000'`).replace(/"app.css": "[^"]+"/, `"app.css": "v${v}"`).replace(/"js\/ice.js": "[^"]+"/, `"js/ice.js": "v${v}"`))));
+    const search = () => p.evaluate(async () => (await import('./js/install.js')).checkUpdate());
+    const accept = async v => { await Promise.all([p.waitForEvent('load', {timeout: 15000}), p.evaluate(async () => (await import('./js/install.js')).applyUpdate())]);
+      await p.waitForFunction(() => window.xoStarted && navigator.serviceWorker.controller, null, {timeout: 15000}); assert.equal(await ask('version'), `${v}.0.0`); };
+    try {
+      await p.goto(URL0); await p.waitForFunction(() => window.xoStarted && navigator.serviceWorker.controller, null, {timeout: 20000});
+      assert.deepEqual(langs(await cached()), ['en'], 'primera instalación: solo inglés (el español va siempre)');
+      assert.equal((await ask('offline')).missing, 0);
+      await open(); // con el service worker: guarda también los datos de las regiones
+      const newList = () => p.waitForTimeout(10500); // la lista de huellas vale 10 s
+      await newList();
+      // publicar sin cambios en los datos no baja ninguno (GitHub Pages los daría todos por nuevos)
+      assert.deepEqual((await seen(open)).filter(f => f.startsWith('data/')), ['data/huellas.json']);
+      // cambia uno: se baja solo ese y se usa
+      const h = JSON.parse(await readFile(join(ROOT, 'data/huellas.json'), 'utf8')), map = '[]\n';
+      OVERRIDE.set('data/map.json', map); OVERRIDE.set('data/huellas.json', JSON.stringify({...h, 'data/map.json': createHash('sha256').update(map).digest('hex').slice(0, 12)}));
+      await newList();
+      const readMap = () => p.evaluate(async () => (await fetch('data/map.json')).text());
+      assert.deepEqual((await seen(async () => { assert.equal(await readMap(), map); })).filter(f => f.startsWith('data/')).sort(), ['data/huellas.json', 'data/map.json']);
+      assert.deepEqual(await seen(async () => { assert.equal(await readMap(), map); }), [], 'la segunda vez, de la copia');
+      // versión nueva que se corta: el siguiente intento no repite lo que ya bajó
+      await update(8); FAIL.add('js/ice.js');
+      assert.deepEqual((await seen(async () => { assert.equal(await search(), 'offline'); })).filter(f => f !== 'sw.js').sort(), ['app.css', 'js/ice.js']);
+      FAIL.clear();
+      // (aquí las huellas de sw.js son las de verdad: con las inventadas de antes nada valdría)
+      const css = createHash('sha256').update(await readFile(join(ROOT, 'app.css'))).digest('hex').slice(0, 12);
+      await update(8, s => s.replace('"app.css": "v8"', `"app.css": "${css}"`));
+      assert.deepEqual((await seen(async () => { assert.equal(await search(), 'ready'); })).filter(f => f !== 'sw.js'), ['js/ice.js'], 'app.css ya estaba');
+      // cambiar de idioma con esa versión ya descargada: al aceptarla, sus textos siguen ahí sin conexión
+      await p.evaluate(async () => (await import('./js/i18n.js')).chooseLang('fr'));
+      await ctx.setOffline(true); await accept(8);
+      assert.equal(await p.evaluate(() => document.documentElement.lang), 'fr');
+      await ctx.setOffline(false);
+      // y la siguiente ya solo lleva el francés
+      await update(9); assert.equal(await search(), 'ready'); await accept(9);
+      assert.deepEqual(langs(await cached()), ['fr']);
+      // un idioma que no está en el móvil, sin conexión: se queda en español y lo dice
+      await ctx.setOffline(true); await p.evaluate(() => { location.hash = '#ajustes'; }); await p.waitForSelector('[data-ch=lang]', {state: 'attached'});
+      await p.evaluate(() => { const s = document.querySelector('[data-ch=lang]'); s.value = 'de'; s.dispatchEvent(new Event('change', {bubbles: true})); });
+      await p.waitForFunction(() => /Sin conexión no se pueden bajar los textos/.test(document.querySelector('#toast').textContent), null, {timeout: 10000});
+      assert.equal(await p.evaluate(() => document.documentElement.lang), 'es');
+    } finally { OVERRIDE.clear(); FAIL.clear(); SEEN.files = null; await ctx.close(); }
   });
 
   await ok('iPhone: botón «Instalar app» lleva a los pasos de Safari; instalada no sale', async () => {

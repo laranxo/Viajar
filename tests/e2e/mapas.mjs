@@ -37,6 +37,24 @@ export default async () => {
     assert.deepEqual(errors, []);
   });
 
+  await ok('mapa propio: con datos móviles pregunta antes de una descarga grande, y decir que no no baja nada', async () => {
+    await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url; }, HF0 + 'resolve/main');
+    const conn = type => page.evaluate(t => Object.defineProperty(navigator, 'connection', {configurable: true, value: t ? {type: t} : undefined}), type);
+    HF_INDEX.maps = MAP_INDEX.replace(/"bytes":6655494/, '"bytes":66554940'); // Andorra, como si ocupara 67 MB
+    const asked = [], no = d => { asked.push(d.message()); d.dismiss(); };
+    page.on('dialog', no);
+    try {
+      await go('panel'); await go('mapa'); await page.waitForSelector('[data-act=mapGet][data-c=AD]', {state: 'attached', timeout: 10000});
+      const n = HITS.resolve;
+      await conn('cellular'); await page.evaluate(() => document.querySelector('[data-act=mapGet][data-set=maps][data-c=AD]').click()); await page.waitForTimeout(500);
+      assert.equal(asked.length, 1); assert.match(asked[0], /datos móviles.*67 MB/);
+      assert.equal(HITS.resolve, n, 'no ha bajado nada');
+      assert.ok(await page.locator('[data-act=mapGet][data-set=maps][data-c=AD]').isEnabled());
+      await conn('wifi'); await page.evaluate(() => document.querySelector('[data-act=mapGet][data-set=maps][data-c=AD]').click()); await page.waitForTimeout(500);
+      assert.equal(asked.length, 1, 'con wifi no pregunta');
+    } finally { HF_INDEX.maps = null; await conn(''); page.off('dialog', no); }
+  });
+
   await ok('mapa propio: una descarga cortada sigue por donde iba (A-16)', async () => {
     await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url; }, HF0 + 'resolve/main');
     await page.evaluate(async n => { const B = await import('./js/basemap.js'); B.DL.part = Math.ceil(n / 4); await B.removeMap({file: 'MA-N.pmtiles'}); }, MAPS['MA-N'].length);

@@ -46,10 +46,14 @@ const listeners = new Set();
 /** Avisa de cada cambio de idioma (p. ej. para vaciar las cachés de formateadores de util.js). */
 export const onLang = fn => listeners.add(fn);
 
+/** Apunta para el service worker el idioma en uso: solo guarda los textos de ese y del español (sw.js, LANG_CACHE). */
+const noteLang = code => globalThis.caches?.open('xeito-idioma-v1').then(c => c.put('idioma', new Response(code))).catch(() => { /* sin caché: guarda el del móvil */ }); // i18n: no (nombres de caché)
+
 /** Cambia el idioma: carga sus textos y los de la base de datos (de la red o de la copia guardada por el service
  *  worker). Sin archivo de textos, español; sin el de la base, la base sale en español. */
 export async function setLang(code) {
   code = LANGS[code] ? code : 'es';
+  noteLang(code);
   let d = ES, db = {};
   if (code !== 'es') {
     try { d = (await import(`../locales/${code}.json`, {with: {type: 'json'}})).default; } catch { code = 'es'; }

@@ -28,7 +28,8 @@ jobs:
         # también si alguna zona falló: se suben las que salieron
         if: ${{ !cancelled() }}
         run: |
-          git add data/offline
+          node tools/huellas.mjs # data/huellas.json: sin ella los móviles no bajarían el cambio
+          git add data/offline data/huellas.json
           git diff --cached --quiet && { echo "Sin cambios"; exit 0; }
           git -c user.name='github-actions[bot]' -c user.email='41898699+github-actions[bot]@users.noreply.github.com' commit -m 'Mapa ligero: zonas de OpenStreetMap'
           git push

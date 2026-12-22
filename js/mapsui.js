@@ -18,11 +18,12 @@ import {tripFile} from './tripexport.js';
 import {actionBar, foldGroups, abc, moreMenu, dangerItem} from './components.js';
 import {on, commit, render} from './events.js';
 import {layerStops} from './stopsui.js';
-import {mapIndex, mapIndexes, mapsState, downloadMap, removeMap, routeMapsTodo} from './basemap.js';
+import {mapIndex, mapIndexes, isoDay, sumBytes, mapsState, downloadMap, removeMap, routeMapsTodo} from './basemap.js';
 import {zoneIndex, savedZones, saveZone, removeZone, routeZones} from './offline.js';
 import {$, fmt, fdate, list, toast, download, shortName, slug, sure, today, isDay} from './util.js';
 import {OWN_BASE, RELIEF_LAYER, baseName, layerName, COLORS} from './mapdefs.js';
 import {act} from './stats.js';
+import {okBig} from './metered.js';
 import {askOuting, outingAsk, outingTag} from './outingsui.js';
 
 /** Mapas sin conexión (detallado y ligero) y pistas (GPX y KML): en la página, debajo del mapa, y en la pestaña «Mapas y pistas». */
@@ -97,17 +98,17 @@ export async function fillMaps() {
   const visited = compute(scn()).crossed, [st, todo] = await Promise.all([bothStates(indexes), routeMaps(indexes)]), mine = st.maps.saved;
   // guardados que ya no se publican (p. ej. un país que ahora va en zonas): se avisa y se borran solo si lo pides (B-16)
   const orphans = orphanList(st).map(([, c]) => c);
-  const mb = zs => fmt(zs.reduce((s, [, m]) => s + m.bytes, 0) / 1e6);
+  const mb = zs => fmt(sumBytes(zs.map(([, m]) => m)) / 1e6);
   box.innerHTML = String(html`${foldGroups('mapa.propio', Object.entries(idx.countries).sort((a, b) => abc(a[1].name, b[1].name)), ([c, m]) => m.country || c, {
     open: k => visited.includes(k), // sin tocar, abiertos los de tu ruta
     info: (k, zs) => { const got = zs.filter(([c]) => mine.includes(c)).length;
       return html`${visited.includes(k) ? html`<span class="st">${t('map.inRoute')}</span> ` : ''}<span class="small muted">${[zs.length > 1 ? t('map.own.zones', {n: zs.length}) : '', t('map.own.mb', {mb: mb(zs)}), got ? t('map.own.got', {n: got}) : ''].filter(Boolean).join(' · ')}</span>`; },
     body: zs => html`<ul class="stops dl">${zs.map(([c, m]) => mapRow(c, m, rel, st))}</ul>`})}
     ${orphans.length ? html`<div class="warn small">${t('map.own.orphans', {n: orphans.length, list: [...new Set(orphans)].join(', ')})} <button class="sm" data-act="mapsOrphans">${t('map.own.orphansDel')}</button></div>` : ''}
-    <p class="small muted">${t('map.own.copy', {date: fdate(idx.build.replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'))})} · ${idx.source} · ${idx.license}</p>
+    <p class="small muted">${t('map.own.copy', {date: fdate(isoDay(idx.build))})} · ${idx.source} · ${idx.license}</p>
     ${rel ? html`<p class="small muted">${t('map.relief.copy', {date: fdate(rel.generated)})} · ${rel.license}</p>` : ''}`);
   const btn = $('[data-act=mapsRoute]');
-  if (btn) { btn.hidden = false; btn.disabled = !todo.length; btn.textContent = todo.length ? t('map.own.route', {mb: fmt(todo.reduce((s, [, , m]) => s + m.bytes, 0) / 1e6)}) : t('map.own.routeDone'); }
+  if (btn) { btn.hidden = false; btn.disabled = !todo.length; btn.textContent = todo.length ? t('map.own.route', {mb: fmt(sumBytes(todo.map(([, , m]) => m)) / 1e6)}) : t('map.own.routeDone'); }
 }
 
 /** Sección de zonas sin conexión (se rellena tras dibujar). */
@@ -161,6 +162,7 @@ on('click', 'zonesRoute', async () => {
 /* ---------- Mapa propio y relieve ---------- */
 on('click', 'mapsRoute', async el => {
   const todo = await routeMaps();
+  if (!okBig(sumBytes(todo.map(([, , info]) => info)))) return;
   el.disabled = true;
   try {
     for (const [set, c, info] of todo) {
@@ -181,6 +183,7 @@ const mapInfo = async (c, set) => (await mapIndex(set))?.countries[c];
 on('click', 'mapGet', async el => {
   const {c, set} = el.dataset, info = await mapInfo(c, set), out = $('#mp_' + c);
   if (!info) return toast(t('map.none'));
+  if (!okBig(info.bytes)) return;
   el.disabled = true;
   try {
     await downloadMap(info, p => { if (out) out.textContent = ` · ${Math.round(p * 100)} %`; }, set);
