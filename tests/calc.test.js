@@ -450,6 +450,8 @@ test('diario: km por día, resumen por país y gráficos configurables', () => {
   assert.deepEqual(bal.map(r => r.v), [-60, -40, -50]);
   assert.ok(bal.every(r => /^\d{1,2} \p{L}+$/u.test(r.label)), `cada día, «13 dic» y no «2026-12-13»: ${bal.map(r => r.label)}`);
   const byMonth = chartData(['2027-02-03', '2026-12-30'].map(date => ({date, kind: 'gasto', cat: 'vida', eur: 10, country: 'MA'})), [], {by: 'month', kind: 'gasto', metric: 'total'}, S.settings);
+  const twoYears = chartData(['2026-12-13', '2025-12-13'].map(date => ({date, kind: 'gasto', cat: 'vida', eur: 10, country: 'MA'})), [], {by: 'day', kind: 'gasto', metric: 'total'}, S.settings);
+  assert.deepEqual(twoYears.map(r => r.label), ['13 dic 2025', '13 dic 2026'], 'con dos años, cada día lleva el suyo');
   assert.deepEqual(byMonth.map(r => r.label), ['dic 2026', 'feb 2027'], 'por mes: en orden de fecha y con el mes en letras');
   const perDay = chartData(E, days, {by: 'country', kind: 'gasto', metric: 'perDay'}, S.settings);
   assert.equal(perDay.find(r => r.label === 'Marruecos').v, 50);

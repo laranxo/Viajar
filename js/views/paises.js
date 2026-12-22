@@ -49,7 +49,7 @@ function ferryCard(f) {
   return html`<div class="card"><b>${name}</b> ${badge(f.status)}
     <p class="small">${f.operators} · ${f.hours ? fmt(f.hours, 1) + ' h' : t('pc.f.noHours')} · ${f.frequency} · ${f.price_camper_from_eur ? t('pc.f.camper', {v: eur(f.price_camper_from_eur)}) : t('pc.f.camperNone')}${f.price_high_eur ? ' · ' + t('pc.f.high', {h: fmt(FERRY_HIGH_M, 1), len: fmtDec(f.high_max_len), v: eur(f.price_high_eur)}) : ''}</p>
     ${ferryForVehicle(f)}${doubtful}${f.price_high_eur != null && doubt({reliability: f.high_reliability}) ? html`<div class="warn">${t('pc.f.highDoubt', {why: doubt({reliability: f.high_reliability})})}</div>` : ''}
-    <p class="small">${f.notes}</p><p class="small muted src">${t('pc.src', {type: f.source_type})}: ${link(f.url, f.source_name)}${f.high_url ? html` · ${t('pc.f.highSrc')}: ${link(f.high_url, f.high_source)} (${f.high_basis})` : ''}${f.freight ? html` · ${t('pc.f.freight')}: ${link(f.freight.url, t('pc.f.freightSrc', {date: f.freight.valid_from}))}` : ''} ${doubtful ? '' : feedbackBtn(t('pc.report'), 'dato', aboutData(about))}</p>
+    <p class="small nl">${f.notes}</p><p class="small muted src">${t('pc.src', {type: f.source_type})}: ${link(f.url, f.source_name)}${f.high_url ? html` · ${t('pc.f.highSrc')}: ${link(f.high_url, f.high_source)} (${f.high_basis})` : ''}${f.freight ? html` · ${t('pc.f.freight')}: ${link(f.freight.url, t('pc.f.freightSrc', {date: f.freight.valid_from}))}` : ''} ${doubtful ? '' : feedbackBtn(t('pc.report'), 'dato', aboutData(about))}</p>
     <details><summary class="small">${t('pc.f.edit')}</summary><div class="row" data-ferry="${f.id}">
       ${field('operators', t('pc.f.operators'), f.operators, 'long')}${field('price_camper_from_eur', t('pc.f.price'), f.price_camper_from_eur)}${field('ref_len', t('pc.f.refLen'), f.ref_len)}${field('price_high_eur', t('pc.f.priceHigh'), f.price_high_eur)}${field('high_max_len', t('pc.f.highLen'), f.high_max_len)}${field('hours', t('pc.f.hours'), f.hours)}
       ${field('frequency', t('pc.f.freq'), f.frequency, 'long')}${field('season', t('pc.f.season'), f.season, 'long')}${field('notes', t('exp.th.notes'), f.notes, 'area')}
@@ -62,7 +62,7 @@ function dataCard(x) {
     <div class="row spread"><b>${x.label}</b>${badge(d.status)}</div>
     <div class="big">${showValue(d, x)}</div>
     ${doubtful}
-    ${d.notes ? html`<p class="small">${d.notes}</p>` : ''}
+    ${d.notes ? html`<p class="small nl">${d.notes}</p>` : ''}
     <p class="small muted src">${source(x)} ${doubtful ? '' : feedbackBtn(t('pc.report'), 'dato', aboutData({...d, label: x.label}))}</p>
     <details><summary class="small">${t('pc.ov')}</summary><div class="row" data-id="${x.id}">
       ${field('value', t('pc.ov.value'), inputNum(ov?.value), 'text')}${field('note', t('pc.ov.note'), ov?.note, 'long')}
@@ -82,7 +82,7 @@ function safetyCard(c) {
   return html`<h2>${t('pc.safety')} ${hq('paises.seguridad')}</h2><div class="card">
     <div class="row spread"><b>${t('pc.s.worst')}: ${LEVELS[x.worst] || x.worst}</b>${badge(x.status)}</div>
     ${seen && seen !== x.updated ? html`<div class="warn">${t('pc.s.new', {date: fdate(x.updated), seen: fdate(seen)})} <button class="sm" data-act="safetySeen" data-c="${c}">${t('pc.s.seen')}</button></div>` : ''}
-    <p class="small">${x.summary}</p>
+    <p class="small nl">${x.summary}</p>
     <p class="small muted src">${t('pc.src', {type: x.source_type})}: ${link(x.url, x.source_name)} · ${t('pc.s.srcDates', {date: fdate(x.updated), consulted: fdate(x.consulted)})}</p>
     ${edit}</div>`;
 }
@@ -132,7 +132,7 @@ export function view() {
 
   <h2>${t('nav.tab.fronteras')} ${hq('paises.fronteras')}</h2>
   ${schengenLine(c)}
-  ${borders.length ? borders.map(b => html`<div class="warn ${b.status === 'cerrada' ? 'bad' : 'info'}"><b>${b.name}</b>: ${borderState(b.status)}. ${b.notes} ${tmpControl(b)}<span class="small muted">(${link(b.url, b.source_name)})</span>
+  ${borders.length ? borders.map(b => html`<div class="warn ${b.status === 'cerrada' ? 'bad' : 'info'}"><b>${b.name}</b>: ${borderState(b.status)}. <span class="nl">${b.notes}</span> ${tmpControl(b)}<span class="small muted">(${link(b.url, b.source_name)})</span>
     <details><summary class="small">${t('pc.edit')}</summary><div class="row" data-border="${b.id}">${field('status', t('fuel.sup.state'), b.status, 'select', borderStates())}${field('notes', t('exp.th.notes'), b.notes, 'area')}
     <button class="sm" data-act="borderSave">${t('ws.save')}</button>${S.edit.borders[b.id] ? html`<button class="sm" data-act="borderReset">${t('ws.reset')}</button>` : ''}</div></details></div>`) : html`<p class="muted">${t('pc.noData')}</p>`}
   <details class="card"><summary>${t('pc.b.add')}</summary><div class="row" id="nb">

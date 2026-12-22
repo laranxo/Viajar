@@ -5,7 +5,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readdirSync} from 'node:fs';
 import {fresh, entry} from './helpers.mjs';
-import {S, DB, newScenario} from '../js/model.js';
+import {S, DB, newScenario, applyUserEdits} from '../js/model.js';
 import {defaultVehicle} from '../js/defaults.js';
 import {handler} from '../js/events.js';
 import {VTYPES, typePreset} from '../js/vehicles.js';
@@ -177,4 +177,13 @@ test('Datos: el coste de un visado dice para qué pasaporte es', () => {
   const h = String(VIEWS.datos.view());
   assert.match(h, /Coste del visado · España/);
   assert.doesNotMatch(h, /<li>Coste del visado<\/li>/);
+});
+
+test('Países: unas notas de varias líneas se enseñan con sus saltos', () => {
+  fresh();
+  const f = DB.ferries.find(x => ['from', 'to'].some(k => DB.places.find(p => p.id === x[k])?.country === 'MA'));
+  S.edit.ferries[f.id] = {notes: 'Llegar 2 h antes\nPedir cotización'};
+  const h = String((applyUserEdits(), VIEWS.paises.view()));
+  assert.match(h, /<p class="small nl">Llegar 2 h antes\nPedir cotización<\/p>/);
+  assert.match(h, /<textarea[^>]*data-k="notes"[^>]*>Llegar 2 h antes\nPedir cotización<\/textarea>/);
 });

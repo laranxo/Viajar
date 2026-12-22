@@ -167,6 +167,7 @@ details.task .tn{flex:1;font-size:0.875rem;line-height:1.25}
 details.task .tl{font-size:0.8125rem;white-space:nowrap;color:var(--mut)}
 details.task.bad .tl{color:var(--bad);font-weight:600}details.task.warn .tl{color:var(--warn);font-weight:600}
 details.task[open]{padding-bottom:8px}details.task:is(.warn,.bad){padding-inline:10px 4px}details.task textarea{width:100%}
+.nl{white-space:pre-line} /* notas de varias líneas (campo area): con los saltos que escribiste */
 :is(.row,.wide-field)+.btns{margin-top:8px}
 ul.checks li.pk{display:flex;align-items:center;gap:8px;padding:4px 0}ul.checks li.pk label{flex:1;color:var(--ink);font-size:0.875rem;margin:0}details.task.ok .tl{color:var(--ok);font-weight:600}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--mut)}
@@ -768,7 +769,7 @@ table.roadbook tr.done{opacity:.45}table.roadbook tr.next{background:var(--soft)
 .mapmodes{grid-auto-columns:1fr}
 
 /* Móvil: aprovechar el espacio en toda la app (Manu 2026-12-20). Cabecera en una fila (marca corta «XO», escenario e iconos),
-   título pequeño, resúmenes en tira, importe, moneda y 🧮 en una fila y partidas de 4 en 4 */
+   título pequeño, resúmenes en tira, importe, moneda y 🧮 en una fila y partidas de 3 en 3 (de 4 en 4 «Combustible» se partía) */
 @media(max-width:600px){
   main>h1{font-size:1.125rem;margin:2px 0 4px}
   h2{margin:12px 0 4px}
