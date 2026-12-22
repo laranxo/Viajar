@@ -11,8 +11,11 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.343.0 · 2026-12-22
 - ⏱ Horas de visita por parada: al tocar un tramo, «Visita (h)» apunta cuánto tiempo pasas en su parada de llegada. Las etapas lo cuentan (cada hora quita a ese día lo de una hora al volante); si no cabe, el día acaba allí y el resto de la visita va a la mañana siguiente. Sale en el tramo plegado, en cada etapa y en el paquete del viaje. (PR 275)
 
-## 2.342.1 · 2026-12-22
+## 2.342.2 · 2026-12-22
 - 🗺️ Al salir de Navegar o cerrar un mapa ya no aparece a veces el aviso de que algo ha fallado, y con mala cobertura el relieve que no llega deja de llenar el registro de errores de Ajustes. (PR 274)
+
+## 2.342.1 · 2026-12-22
+- 🧭 Navegar: lo que abren las capas, 📍 Marcar (tipo, foto y voz) y ⋯ sale en una hoja opaca abajo, con botones grandes y ✕, en vez de apretado y transparente dentro del mapa. Igual en horizontal, tablet, ordenador, «Sin mapa» y con guantes. En Planificar, la lista de capas va con los colores del tema. (PR 273)
 
 ## 2.342.0 · 2026-12-22
 - ⛔ Evitar por tramo: al tocar un tramo de la ruta, «Evitar» deja que solo ese tramo evite autopistas o peajes (o nada), aunque toda la ruta diga otra cosa. Plegado, el tramo lo dice; «Como toda la ruta» lo quita. Al partir un tramo, los dos nuevos evitan lo mismo, y el paquete del viaje lo lleva. (PR 271)
