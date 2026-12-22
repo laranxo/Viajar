@@ -16,7 +16,7 @@ on:
         type: boolean
         default: true
       zonas:
-        description: 'Medir o rehacer estas zonas, separadas por comas; vale el principio del nombre («US-» = todas las de EE. UU.)'
+        description: 'Medir o rehacer estas zonas, separadas por comas; vale el principio del código («US-» = todas las de EE. UU.)'
         type: string
         default: ''
       todas:
@@ -53,6 +53,7 @@ jobs:
           echo "No hay copias recientes del mapa base"; exit 1
       - name: Qué zonas hay que recortar
         env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
           ZONAS: ${{ inputs.zonas }}
           TODAS: ${{ github.event_name == 'schedule' || inputs.todas || false }}
           PUBLICAR: ${{ github.event_name != 'workflow_dispatch' || inputs.publicar }}
@@ -95,6 +96,7 @@ jobs:
           from huggingface_hub import HfApi
           repo, plan = json.load(open('tools/mapas.json'))['repo'], json.load(open('/tmp/plan.json'))
           api, msg = HfApi(), 'Mapas sin conexión: copia ' + os.environ['BUILD']
+          api.create_repo(repo, repo_type='dataset', exist_ok=True)
           # un solo commit con los mapas nuevos e index.json; borra solo los de zonas que ya no están en tools/mapas.json
           api.upload_folder(repo_id=repo, repo_type='dataset', folder_path='maps', delete_patterns=plan['drop'] or None, commit_message=msg)
           # deja solo la última copia: las anteriores no sirven y se regeneran cuando haga falta

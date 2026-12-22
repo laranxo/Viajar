@@ -6,6 +6,11 @@
 import {readFileSync, writeFileSync} from 'node:fs';
 
 const HF = 'https://huggingface.co/';
+/** Días tras los que una zona se rehace aunque no haya cambiado: solo cuenta si se perdió la renovación trimestral (en la
+ *  cola de Actions, un push nuevo sustituye a la que esperaba); la recoge la siguiente publicación. */
+const MAX_DAYS = 100;
+/** Días desde una copia del mapa base (AAAAMMDD) hasta now. */
+const daysOld = (build, now) => (now - Date.parse(String(build).replace(/(\d{4})(\d\d)(\d\d)/, '$1-$2-$3'))) / 864e5;
 /** Zoom y tamaño máximos (bytes) que pide la configuración para una zona. */
 const limits = (cfg, z) => ({top: z.maxzoom ?? cfg.maxzoom, lim: (z.maxMB ?? cfg.maxMB) * 1e6});
 /** ¿Vale para la zona z lo ya publicado p? (el mismo recorte, zoom y tope; las de antes de apuntar «top» y «lim», si caben) */
@@ -17,17 +22,18 @@ function valid(cfg, z, p) {
 /**
  * Reparte las zonas de tools/mapas.json (cfg) según el índice publicado (pub, o null) y los archivos que hay de verdad en
  * el repositorio de datos (files): make = [{code, bbox, top, lim}] por recortar, keep = {código: ficha} que se quedan y
- * drop = archivos de zonas que ya no existen. all: todas otra vez (renovación); zones: además, estas (vale el principio
- * del código); measure: solo medir las elegidas (o todas), sin contar con lo publicado.
+ * drop = archivos de zonas que ya no existen. all: todas otra vez (renovación); zones: además, estas (un código entero, o
+ * el principio de varios: «US-»); measure: solo medir las elegidas (o todas), sin contar con lo publicado.
  */
-export function planMaps(cfg, pub, files, {all = false, zones = [], measure = false} = {}) {
-  const make = [], keep = {}, picked = c => zones.some(p => c.startsWith(p));
+export function planMaps(cfg, pub, files, {all = false, zones = [], measure = false, now = new Date()} = {}) {
+  const make = [], keep = {}, picked = c => zones.some(p => cfg.countries[p] ? c === p : c.startsWith(p)); // «ES-N» no es también «ES-NO»
   for (const [code, z] of Object.entries(cfg.countries)) {
-    const p = pub?.countries?.[code], redo = measure ? !zones.length || picked(code) : all || picked(code) || !valid(cfg, z, p) || !files.includes(p.file);
+    const p = pub?.countries?.[code], build = p?.build || pub?.build;
+    const redo = measure ? !zones.length || picked(code) : all || picked(code) || !valid(cfg, z, p) || !files.includes(p.file) || daysOld(build, now) > MAX_DAYS;
     if (redo) make.push({code, bbox: z.bbox, ...limits(cfg, z)});
-    else if (!measure) keep[code] = {...p, build: p.build || pub.build};
+    else if (!measure) keep[code] = {...p, build};
   }
-  return {make, keep, drop: measure ? [] : files.filter(f => f.endsWith('.pmtiles') && !cfg.countries[f.slice(0, -8)])};
+  return {make, keep, generated: pub?.generated, drop: measure ? [] : files.filter(f => f.endsWith('.pmtiles') && !cfg.countries[f.slice(0, -8)])};
 }
 
 /**
@@ -47,12 +53,19 @@ export function mapsIndex(cfg, keep, made, build, generated) {
     url: 'https://docs.protomaps.com/basemaps/downloads', license: 'ODbL · © colaboradores de OpenStreetMap', countries};
 }
 
-/** JSON de una dirección de Hugging Face; null si no existe. Otro fallo para el workflow: sin índice se reharía todo. */
-async function getJson(url) {
-  const r = await fetch(url);
-  if (r.status === 404) return null;
-  if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
-  return r.json();
+/**
+ * JSON de una dirección de Hugging Face; null si no existe. Con HF_TOKEN: sin él, el límite va por IP y las de Actions son
+ * compartidas. Si está saturado se reintenta; si sigue fallando, para el workflow: sin índice se reharía todo.
+ */
+export async function getJson(url, {wait = 20000, tries = 5} = {}) {
+  const token = process.env.HF_TOKEN;
+  for (let i = 1; ; i++) {
+    const r = await fetch(url, {headers: token ? {authorization: `Bearer ${token}`} : {}}).catch(e => ({status: 0, why: e.message}));
+    if (r.ok) return r.json();
+    if (r.status === 404) return null;
+    if (i >= tries || r.status && r.status !== 429 && r.status < 500) throw new Error(`${url}: ${r.why || 'HTTP ' + r.status}`);
+    await new Promise(res => setTimeout(res, wait * i));
+  }
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -65,6 +78,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     writeFileSync(planFile, JSON.stringify(plan));
     console.log(`Por recortar: ${plan.make.map(z => z.code).join(', ') || 'nada'} · se quedan ${Object.keys(plan.keep).length} · se borran: ${plan.drop.join(', ') || 'ninguna'}`);
   } else if (cmd === 'indice') {
-    writeFileSync(indexFile, JSON.stringify(mapsIndex(cfg, read(planFile).keep, read(madeFile), env.BUILD, new Date().toISOString().slice(0, 10)), null, 2) + '\n');
+    const plan = read(planFile), made = read(madeFile);
+    const generated = !Object.keys(made).length && plan.generated || new Date().toISOString().slice(0, 10); // sin mapas nuevos, la fecha de antes
+    writeFileSync(indexFile, JSON.stringify(mapsIndex(cfg, plan.keep, made, env.BUILD, generated), null, 2) + '\n');
   } else { console.error('Uso: node tools/mapas_plan.mjs plan|indice …'); process.exit(1); }
 }

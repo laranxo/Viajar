@@ -3,7 +3,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {planMaps, mapsIndex} from '../tools/mapas_plan.mjs';
+import {planMaps as plan, mapsIndex, getJson} from '../tools/mapas_plan.mjs';
 
 const cfg = {maxzoom: 13, maxMB: 95, countries: {
   'ES-S': {name: 'España sur', country: 'ES', bbox: [-7, 36, -1, 39]},
@@ -15,6 +15,8 @@ const pub = {build: '20261201', countries: {
   'ES-S': {name: 'España sur', country: 'ES', file: 'ES-S.pmtiles', bytes: 9e7, maxzoom: 13, bbox: [-7, 36, -1, 39]},
   MA: {name: 'Marruecos', country: 'MA', file: 'MA.pmtiles', bytes: 5e7, maxzoom: 11, bbox: [-13, 27, -1, 36]}
 }};
+const NOW = new Date('2026-12-22');
+const planMaps = (c, p, f, o) => plan(c, p, f, {now: NOW, ...o});
 const codes = p => p.make.map(z => z.code);
 const plus = (more, base = cfg) => ({...base, countries: {...base.countries, ...more}});
 
@@ -48,13 +50,29 @@ test('renovación (todas), zonas elegidas, primera publicación y zonas que se q
   assert.deepEqual(codes(planMaps(cfg, pub, files, {all: true})), ['ES-S', 'MA']);
   assert.deepEqual(codes(planMaps(cfg, pub, files, {zones: ['ES-']})), ['ES-S']);
   assert.deepEqual(codes(planMaps(cfg, null, [])), ['ES-S', 'MA']);
+  const near = plus({'ES-SE': {name: 'Sureste', bbox: [-3, 36, 0, 39]}});
+  assert.deepEqual(codes(planMaps(near, null, [], {zones: ['ES-S'], measure: true})), ['ES-S'], 'un código entero no arrastra a los que empiezan igual');
+  assert.deepEqual(codes(planMaps(cfg, pub, files, {now: new Date('2027-03-20')})), ['ES-S', 'MA'], 'si se perdió la renovación, la recoge la siguiente');
+  assert.deepEqual(codes(planMaps(cfg, pub, files, {now: new Date('2027-03-02')})), []);
   const p = planMaps({...cfg, countries: {MA: cfg.countries.MA}}, pub, files);
   assert.deepEqual([codes(p), p.drop], [[], ['ES-S.pmtiles']], 'solo borra mapas, nunca README ni index.json');
 });
 
 test('solo medir: las zonas elegidas (o todas), sin borrar ni quedarse con nada', () => {
-  assert.deepEqual(planMaps(cfg, null, [], {zones: ['MA'], measure: true}), {make: [{code: 'MA', bbox: [-13, 27, -1, 36], top: 12, lim: 60e6}], keep: {}, drop: []});
+  assert.deepEqual(planMaps(cfg, null, [], {zones: ['MA'], measure: true}), {make: [{code: 'MA', bbox: [-13, 27, -1, 36], top: 12, lim: 60e6}], keep: {}, generated: undefined, drop: []});
   assert.equal(planMaps(cfg, pub, files, {measure: true}).make.length, 2);
+});
+
+test('Hugging Face saturado: se reintenta con el token; si no existe, null; otro fallo para (sin índice se reharía todo)', async () => {
+  const real = globalThis.fetch, had = process.env.HF_TOKEN, asked = [];
+  process.env.HF_TOKEN = 'x';
+  const reply = (...codes) => { asked.length = 0; globalThis.fetch = async (u, o) => { asked.push(o.headers.authorization); const s = codes.shift(); return new Response(s === 200 ? '{"a":1}' : '', {status: s}); }; };
+  try {
+    reply(429, 503, 200); assert.deepEqual(await getJson('https://x', {wait: 0}), {a: 1}); assert.deepEqual(asked, ['Bearer x', 'Bearer x', 'Bearer x']);
+    reply(404); assert.equal(await getJson('https://x', {wait: 0}), null);
+    reply(401); await assert.rejects(getJson('https://x', {wait: 0}), /401/);
+    reply(429, 429); await assert.rejects(getJson('https://x', {wait: 0, tries: 2}), /429/);
+  } finally { globalThis.fetch = real; if (had === undefined) delete process.env.HF_TOKEN; else process.env.HF_TOKEN = had; }
 });
 
 test('el workflow Mapas usa el plan y no borra todos los mapas al subir', () => {
