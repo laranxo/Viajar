@@ -6,7 +6,7 @@ import {fresh, scenario} from './helpers.mjs';
 import {S} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {tileOf, terrarium, TERRAIN, sampleLine, profileStats, reliefEffect, vehicleMass, climbSpeed, legRelief, reliefWarnings, reliefAhead, curvesAhead, needsRelief, BIKE_W, stepFor, MAX_POINTS, STEP_KM, BASE_M_KM} from '../js/relief.js';
-import {updateLegs, engineMode} from '../js/online.js';
+import {updateLegs, engineMode, legAvoid} from '../js/online.js';
 import {typePreset} from '../js/vehicles.js';
 import {elevations, ELEVATION_LIMIT, png} from '../js/elevnet.js';
 import {passTag} from '../js/components.js';
@@ -252,7 +252,7 @@ test('Calcular km reales trae también el perfil y no repite un tramo que ya lo 
   calls = fakeNet();
   assert.equal(await updateLegs(sc), 0); assert.equal(calls.length, 0);
   // tramo con km de antes del relieve: se vuelve a pedir y gana el perfil, sin contar como km nuevos
-  Object.assign(S.live.osrm['RAK>OZZ'], {km: 31, geom: [[-8, 31.6], [-7.7, 31.5]], avoid: 'peajes'}); delete S.live.osrm['RAK>OZZ'].relief;
+  sc.avoid = 'peajes'; Object.assign(S.live.osrm['RAK>OZZ'], {km: 31, geom: [[-8, 31.6], [-7.7, 31.5]], avoid: 'peajes'}); delete S.live.osrm['RAK>OZZ'].relief;
   calls = fakeNet();
   assert.equal(await updateLegs(sc), 0); assert.ok(S.live.osrm['RAK>OZZ'].relief.z.length);
   assert.equal(S.live.osrm['RAK>OZZ'].km, 31, 'conserva sus km y su trazado'); assert.equal(S.live.osrm['RAK>OZZ'].geom.length, 2);
@@ -340,4 +340,31 @@ test('curvas por delante (moto): el primer trecho revirado, «nada» si no hay y
   S.live.osrm = {'X>Y': {relief: {}}};
   assert.equal(curvesAhead(legs, 0, 0), null, 'sin el dato');
   S.live.osrm = old;
+});
+
+test('⛔ evitar por tramo: el tramo manda sobre la ruta, también si no evita nada', async () => {
+  fresh();
+  const sc = scenario([['RAK', 'OZZ'], ['OZZ', 'ERR']], {MA: 3});
+  sc.avoid = 'autopistas'; sc.legs[1].avoid = 'peajes';
+  let calls = fakeNet(); await updateLegs(sc);
+  assert.match(calls.find(c => c.includes('osrm')), /exclude=motorway/, 'el primero, lo de la ruta');
+  assert.match(calls.filter(c => c.includes('osrm'))[1], /exclude=toll/, 'el segundo, lo suyo');
+  assert.equal(S.live.osrm['OZZ>ERR'].avoid, 'peajes');
+  assert.equal(legAvoid(sc, sc.legs[0]), 'autopistas');
+  sc.legs[1].avoid = ''; delete S.live.osrm['OZZ>ERR'];
+  calls = fakeNet(); await updateLegs(sc);
+  assert.doesNotMatch(calls.find(c => c.includes('osrm')), /exclude/, "'' = nada, aunque la ruta evite autopistas");
+});
+
+test('⛔ un trazado con otro «evitar» que el del tramo se vuelve a pedir; la vuelta no coge el de la ida', async () => {
+  fresh();
+  const sc = scenario([['RAK', 'OZZ'], ['OZZ', 'RAK']], {MA: 3});
+  sc.legs[0].avoid = 'peajes';
+  let calls = fakeNet(); await updateLegs(sc);
+  const osrm = () => calls.filter(c => c.includes('osrm'));
+  assert.equal(osrm().length, 2, 'la vuelta (sin evitar) no usa el trazado de la ida (sin peajes)');
+  assert.match(osrm()[0], /exclude=toll/); assert.doesNotMatch(osrm()[1], /exclude/);
+  delete sc.legs[0].avoid; // p. ej. «Deshacer»: el trazado sin peajes ya no vale
+  calls = fakeNet(); await updateLegs(sc);
+  assert.equal(osrm().length, 1); assert.equal(S.live.osrm['RAK>OZZ'].avoid, undefined);
 });
