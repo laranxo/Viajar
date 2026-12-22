@@ -23,6 +23,10 @@ const TZ = {ES: 'Europe/Madrid', FR: 'Europe/Paris', IT: 'Europe/Rome', PT: 'Eur
   KZ: 'Asia/Almaty', UZ: 'Asia/Tashkent', KG: 'Asia/Bishkek', TJ: 'Asia/Dushanbe', TM: 'Asia/Ashgabat', // i18n: no
   MN: 'Asia/Ulaanbaatar', IR: 'Asia/Tehran', JO: 'Asia/Amman', SA: 'Asia/Riyadh', AE: 'Asia/Dubai', OM: 'Asia/Muscat', IN: 'Asia/Kolkata', NP: 'Asia/Kathmandu', PK: 'Asia/Karachi', TH: 'Asia/Bangkok', MY: 'Asia/Kuala_Lumpur', LA: 'Asia/Vientiane', KH: 'Asia/Phnom_Penh', VN: 'Asia/Ho_Chi_Minh', ID: 'Asia/Jakarta', CN: 'Asia/Shanghai', KW: 'Asia/Kuwait', QA: 'Asia/Qatar', BH: 'Asia/Bahrain', LB: 'Asia/Beirut', IL: 'Asia/Jerusalem', IQ: 'Asia/Baghdad', SY: 'Asia/Damascus', YE: 'Asia/Aden'}; // i18n: no
 
+// Rusia de oeste a este: [longitud a la que acaba la zona, zona IANA]
+const RU_TZ = [[49.5, 'Europe/Moscow'], [54, 'Europe/Samara'], [73, 'Asia/Yekaterinburg'], [82, 'Asia/Omsk'], [98, 'Asia/Novosibirsk'], // i18n: no (zonas IANA)
+  [112, 'Asia/Irkutsk'], [130, 'Asia/Yakutsk'], [147, 'Asia/Vladivostok'], [160, 'Asia/Magadan']]; // i18n: no (zonas IANA)
+
 /**
  * Zona horaria IANA de un punto en los países con varias (EE. UU., Canadá, México, Rusia): por longitud y unas pocas cajas
  * (Arizona sin horario de verano, Saskatchewan, Quintana Roo, Sonora, Baja California…). Aproximado cerca de las
@@ -53,17 +57,16 @@ export function tzAt(country, lat, lon) {
   }
   if (country === 'RU') {
     if (box(54, 55.4, 19.5, 23)) return 'Europe/Kaliningrad'; // i18n: no (zona IANA)
-    const z = [[49.5, 'Europe/Moscow'], [54, 'Europe/Samara'], [73, 'Asia/Yekaterinburg'], [82, 'Asia/Omsk'], [98, 'Asia/Novosibirsk'], // i18n: no (zonas IANA)
-      [112, 'Asia/Irkutsk'], [130, 'Asia/Yakutsk'], [147, 'Asia/Vladivostok'], [160, 'Asia/Magadan']]; // i18n: no (zonas IANA)
-    return z.find(([w]) => lon < w)?.[1] || 'Asia/Kamchatka'; // i18n: no (zona IANA)
+    return RU_TZ.find(([w]) => lon < w)?.[1] || 'Asia/Kamchatka'; // i18n: no (zona IANA)
   }
   return TZ[country] || 'UTC';
 }
 
+const tzFmt = new Map(); // un formateador por zona: crearlo cuesta más que usarlo
 /** Minutos de diferencia de una zona horaria con UTC ahora mismo (con el horario de verano que toque). */
 export function tzOffset(tz, now = new Date()) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric'}) // i18n: no (solo para leer números)
-    .formatToParts(now).map(x => [x.type, +x.value]));
+  if (!tzFmt.has(tz)) tzFmt.set(tz, new Intl.DateTimeFormat('en-US', {timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric'})); // i18n: no (solo para leer números)
+  const p = Object.fromEntries(tzFmt.get(tz).formatToParts(now).map(x => [x.type, +x.value]));
   return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - now.getTime()) / 6e4);
 }
 

@@ -4,6 +4,7 @@ import json, os, sys, datetime
 import talleres  # recambios Iveco y talleres por país (tools/talleres.py)
 import marcas  # buscador de concesionarios y asistencia 24 h por marca (tools/marcas.py)
 import concesionarios  # concesionarios de otras marcas donde escasean (tools/concesionarios.py)
+from paises import EU, SCHENGEN, SCHENGEN_OPEN  # miembros de la UE y de Schengen (tools/paises.py)
 from equipo import EQUIPMENT  # equipo obligatorio por país (tools/equipo.py, D-16)
 HOY = "2026-12-12"
 OUT = sys.argv[1]
@@ -590,13 +591,7 @@ stats = {"goatcounter":"xeito-overland"}
 # los Balcanes no UE, Turquía, el Norte de África y América. Las fronteras con «schengen» = interior o exterior las
 # usan Fronteras (trámites) y Países; «tmp_control» = controles temporales notificados a la Comisión (la app deja de
 # enseñarlos pasada la fecha). Revisar en cada revisión mensual: https://home-affairs.ec.europa.eu (lista de notificaciones).
-# Los 29 miembros, también los que aún no están en la app (un país que añade el usuario, p. ej. Alemania, se reconoce).
-SCHENGEN = {"BE": 1995, "DE": 1995, "ES": 1995, "FR": 1995, "LU": 1995, "NL": 1995, "PT": 1995, "AT": 1997, "IT": 1997,
-            "GR": 2000, "DK": 2001, "FI": 2001, "IS": 2001, "NO": 2001, "SE": 2001, "CZ": 2007, "EE": 2007, "HU": 2007,
-            "LT": 2007, "LV": 2007, "MT": 2007, "PL": 2007, "SI": 2007, "SK": 2007, "CH": 2008, "LI": 2011, "HR": 2023,
-            "BG": 2025, "RO": 2025}
-EU = {"AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IT", "LT", "LU", "LV",
-      "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK"}
+# Miembros de la UE y de Schengen (SCHENGEN, EU, SCHENGEN_OPEN): tools/paises.py.
 for c in countries:
     if c in SCHENGEN: countries[c]["schengen"] = SCHENGEN[c]
     if c in EU: countries[c]["eu"] = True
@@ -617,8 +612,6 @@ borders += new_b
 TMP = [("FR", {"ES", "IT", "CH", "BE", "DE", "LU"}, "2027-04-30"), ("IT", {"SI"}, "2027-06-18"), ("AT", {"SI", "SK", "CZ", "HU"}, "2027-03-15"),
        ("DE", {"FR", "LU", "BE", "NL", "DK", "AT", "CH", "CZ", "PL"}, "2027-03-15"), ("PL", {"DE", "LT"}, "2027-03-30"),
        ("DK", {"DE"}, "2027-05-11"), ("SE", {"DK", "NO", "FI"}, "2027-05-11")]
-# Mónaco y San Marino no son miembros, pero no tienen controles con Francia e Italia (js/countries.js SCHENGEN_OPEN)
-SCHENGEN_OPEN = {"MC", "SM"}
 for x in borders:
     a, bb = x["a"] in SCHENGEN or x["a"] in SCHENGEN_OPEN, x["b"] in SCHENGEN or x["b"] in SCHENGEN_OPEN
     x["schengen"] = "interior" if a and bb else "exterior" if a or bb else ""

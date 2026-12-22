@@ -4,6 +4,7 @@
 # Con vehículo propio, China solo se cruza con una agencia china: guía todo el viaje, matrícula y permiso de conducir chinos temporales
 # y la ruta aprobada de antemano (de 3 a 6 meses de trámite). El permiso internacional no vale. Dos rutas de ejemplo, las dos con agencia:
 # el paso del Pamir (Kirguistán … Kashgar … Khunjerab … Pakistán) y de Mongolia al Mekong (Ulán Bator … Pekín … Kunming … Laos).
+from db_comun import registrar
 
 MAEC = "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc="
 SRC = {
@@ -33,9 +34,7 @@ AVISO_CN = ("Con vehículo propio, China solo se cruza con una agencia china: un
 
 def add(g):
     d, b, P = g["d"], g["b"], g["P"]
-    prev, g["HOY"] = g["HOY"], HOY  # fecha de consulta de estos datos (d() y b() leen HOY de build_db); se restaura al final
-    for k, v in SRC.items():
-        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY}
+    prev = registrar(g, HOY, SRC)  # HOY de estos datos; se restaura al final
     g["countries"][CN] = {"name": "China", "cur": "CNY", "region": "asia"}
 
     d(CN, "economia", "fx_eur", "Tipo de cambio (CNY por 1 EUR)", 7.1757, "CNY/EUR", "CNY", "bdi_cny", "confirmado", "alta",

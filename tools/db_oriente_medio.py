@@ -4,6 +4,7 @@
 # Región «oriente_medio». Se llega por Egipto (ferri Nuweiba–Áqaba, solo pasajeros según Ferryscanner: dudoso con vehículo) o
 # por mar; Siria e Irak no están en la base. Cambio: las cuatro monedas van atadas al dólar (MAEC), pasadas a euros con el
 # cambio de referencia del BCE del 18-12-2026 (1 EUR = 1,0704 USD, Banca d'Italia).
+from db_comun import EUR_USD, maec, registrar
 
 SRC = {
  "maec_jo": ("MAEC – Recomendaciones de viaje Jordania (vigentes a 20-12-2026, act. 11-12-2026)",
@@ -59,7 +60,6 @@ JO, SA, AE, OM = "JO", "SA", "AE", "OM"
 REG = "oriente_medio"
 COUNTRIES = {JO: {"name": "Jordania", "cur": "JOD", "region": REG}, SA: {"name": "Arabia Saudí", "cur": "SAR", "region": REG},
              AE: {"name": "Emiratos Árabes Unidos", "cur": "AED", "region": REG}, OM: {"name": "Omán", "cur": "OMR", "region": REG}}
-EUR_USD = 1.0704  # BCE, 18-12-2026
 # Monedas atadas al dólar (MAEC): unidades de cada una por 1 USD
 PEG = {JO: (0.709, "JOD", "maec_jo"), SA: (3.75, "SAR", "maec_sa"), AE: (3.67, "AED", "maec_ae"), OM: (0.385, "OMR", "maec_om")}
 AVISO = "El MAEC aconseja aplazar el viaje salvo que sea necesario: por el conflicto regional, todas las zonas son de riesgo."
@@ -67,9 +67,7 @@ AVISO = "El MAEC aconseja aplazar el viaje salvo que sea necesario: por el confl
 
 def add(g):
     d, b, P = g["d"], g["b"], g["P"]
-    prev, g["HOY"] = g["HOY"], HOY  # fecha de consulta de estos datos (d() y b() leen HOY de build_db); se restaura al final
-    for k, v in SRC.items():
-        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY}
+    prev = registrar(g, HOY, SRC)  # HOY de estos datos; se restaura al final
     g["countries"].update(COUNTRIES)
 
     # ---------- Moneda ----------
@@ -238,8 +236,7 @@ def add(g):
 
     # ---------- Seguridad ----------
     def safety(c, updated, summary):
-        g["safety"][c] = {"source_name": "MAEC – Recomendaciones de viaje", "url": SRC["maec_" + c.lower()][1], "source_type": "A", "updated": updated,
-                          "consulted": HOY, "worst": "alto", "summary": AVISO + " " + summary, "status": "confirmado"}
+        g["safety"][c] = maec(SRC["maec_" + c.lower()][1], updated, "alto", AVISO + " " + summary, HOY)
     safety(JO, "2026-12-11", "Se desaconseja absolutamente ir a las fronteras con Siria e Irak (células terroristas) y cerca de bases militares. Evita "
            "manifestaciones. Drones solo con permiso previo. Policía 191, emergencias 911, bomberos 193.")
     safety(SA, "2026-12-04", "Fronteras terrestres abiertas. Alcohol prohibido (cárcel) y nada de cerdo; no fotografíes edificios oficiales ni a mujeres. "

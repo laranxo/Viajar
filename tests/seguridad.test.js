@@ -123,3 +123,24 @@ test('la página pública de avisos sabe el nombre de cada país de la app (sin 
   const db = JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url)));
   assert.deepEqual(Object.keys(db.countries).filter(c => !NAMES[c]), []);
 });
+
+test('cada país de la app está en la revisión automática de seguridad (MAEC, Reino Unido y EE. UU.)', () => {
+  const py = `
+import json, sys
+sys.path.insert(0, 'tools')
+import seguridad_cambios as s
+db = json.load(open('data/db.json'))
+# EE. UU. no se da aviso a sí mismo: US_TAG y US_NAME no lo llevan
+print(json.dumps({k: sorted(c for c in db['countries'] if c not in getattr(s, k) and not (c == 'US' and k != 'COUNTRIES')) for k in ('COUNTRIES', 'US_TAG', 'US_NAME')}))
+`;
+  const out = JSON.parse(execFileSync('python3', ['-I', '-c', py], {cwd: new URL('..', import.meta.url).pathname}).toString().trim().split('\n').at(-1));
+  assert.deepEqual(out, {COUNTRIES: [], US_TAG: [], US_NAME: []});
+});
+
+test('cada país de la app tiene teléfonos de emergencia y zona horaria', async () => {
+  const {EMERGENCY} = await import('../js/retplan.js');
+  const {tzAt} = await import('../js/stages.js');
+  const db = JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url)));
+  assert.deepEqual(Object.keys(db.countries).filter(c => !EMERGENCY[c]?.src), [], 'sin teléfonos de emergencia con fuente');
+  assert.deepEqual(Object.keys(db.countries).filter(c => tzAt(c, 0, 0) === 'UTC'), [], 'sin zona horaria: la hora del sol saldría en UTC');
+});

@@ -4,6 +4,7 @@
 # El MAEC pide valorar no viajar a Rusia, viajar con precaución en Bielorrusia (sin acercarse a las fronteras) y no viajar a Ucrania bajo
 # ninguna circunstancia. La UE prohíbe sacar hacia Rusia y Bielorrusia turismos de más de 1.900 cm³, híbridos y eléctricos (Reglamento
 # 833/2014, anexo XXIII): Lituania los devuelve en la frontera. Sin mapas de Hugging Face nuevos: no hay rutas por estos países.
+from db_comun import COMIDA, EUR_USD, fichas_maec, iveco_sin_red, registrar, vida_cota
 
 MAEC = "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc="
 SRC = {
@@ -29,18 +30,13 @@ RU, BY, UA = "RU", "BY", "UA"
 REG = "este"
 COUNTRIES = {RU: {"name": "Rusia", "cur": "RUB", "region": REG}, BY: {"name": "Bielorrusia", "cur": "BYN", "region": REG},
              UA: {"name": "Ucrania", "cur": "UAH", "region": REG}}
-EUR_USD = 1.0704  # BCE, 18-12-2026
 SANCION = ("La UE prohíbe sacar hacia Rusia y Bielorrusia turismos de gasolina o gasóleo de más de 1.900 cm³, híbridos y eléctricos (Reglamento "
            "833/2014, anexo XXIII): Lituania los devuelve en la frontera. Dato dudoso para camiones y autocaravanas: pregúntalo en la aduana de salida.")
-COMIDA = "Estimado como 1,5 veces una comida en restaurante barato ({}): una comida fuera y compra para el resto del día."
-COTA = "Dato dudoso: sin precio de camping con fuente, se toma el del hotel como cota alta para que el presupuesto no lo dé por gratis."
 
 
 def add(g):
     d, b, P = g["d"], g["b"], g["P"]
-    prev, g["HOY"] = g["HOY"], HOY  # fecha de consulta de estos datos (d() y b() leen HOY de build_db); se restaura al final
-    for k, v in SRC.items():
-        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY}
+    prev = registrar(g, HOY, SRC)  # HOY de estos datos; se restaura al final
     g["countries"].update(COUNTRIES)
 
     # ---------- Moneda ----------
@@ -123,15 +119,10 @@ def add(g):
         (UA, 20, 40, "USD", "twh_ua", "Dato dudoso: unos 20 USD al día con poco presupuesto (Travel with Hello, 2026).", "twh_ua",
          "Dato dudoso: habitación en pensión u hotel sencillo, de 30 a 50 USD."),
     ]
-    for c, food, hotel, cur, fs, fn, hs, hn in vida:
-        d(c, "vida", "comida_pp_dia", "Comida por persona y día", food, "/persona/día", cur, fs, "estimado", "baja", fn)
-        d(c, "vida", "hotel_noche", "Hotel, habitación doble por noche", hotel, "/noche", cur, hs, "estimado", "baja", hn)
-        d(c, "vida", "camping_noche", "Pernocta por noche (sin camping con precio: hotel)", hotel, "/noche", cur, hs, "estimado", "baja", COTA)
+    vida_cota(d, vida)
 
     # ---------- Mantenimiento ----------
-    for c in COUNTRIES:
-        d(c, "mantenimiento", "iveco", "Recambios Iveco y talleres de camión", "Sin concesionario con fuente: búscalo en el buscador oficial de IVECO", "", "",
-          "iveco_dl2", "estimado", "baja", "También puedes usar «Buscar talleres en OpenStreetMap» en Mantenimiento.")
+    iveco_sin_red(d, COUNTRIES, "iveco_dl2")
 
     # ---------- Fronteras ----------
     g["borders"] += [
@@ -166,9 +157,7 @@ def add(g):
          for c, n in (("PL", "Polonia"), ("SK", "Eslovaquia"), ("HU", "Hungría"), ("RO", "Rumanía"), ("MD", "Moldavia"))]
 
     # ---------- Seguridad ----------
-    def safety(c, updated, worst, summary):
-        g["safety"][c] = {"source_name": "MAEC – Recomendaciones de viaje", "url": SRC["maec_" + c.lower()][1], "source_type": "A", "updated": updated,
-                          "consulted": HOY, "worst": worst, "summary": summary, "status": "confirmado"}
+    safety = fichas_maec(g, SRC, HOY)
     safety(RU, "2026-06-08", "alto", "El MAEC recomienda valorar no viajar a Rusia. Riesgo alto en las provincias de la frontera con Ucrania (Rostov, Vorónezh, "
            "Bélgorod, Kursk, Briansk), Crimea, Abjasia, Osetia del Sur y el Cáucaso Norte; precaución en Stávropol y Krasnodar. Drones prohibidos: "
            "son contrabando. Tarjetas Visa y Mastercard, inútiles. Emergencias 112; emergencia consular (Moscú) +7 903 136 39 02.")
