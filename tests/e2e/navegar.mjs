@@ -705,10 +705,18 @@ export default async () => {
           over: !!(f && n && !(f.bottom <= n.top || n.bottom <= f.top || f.right <= n.left || n.right <= f.left))}; });
       assert.ok(fit.rb <= fit.btns + 1, `el roadbook cabe encima de Anterior/Llegué sin deslizar (${fit.rb} > ${fit.btns})`);
       assert.equal(fit.hand, 2, '◀ ▶ a los lados de «Siguiente casilla»'); assert.ok(!fit.over, 'la siguiente parada no tapa ◎');
-      // Manu 2026-12-22: el aviso de pantalla apagada, sin marco, y la barra de arriba fina (más mapa a la vista)
-      const top = await page.evaluate(() => { const c = document.querySelector('.navi .drive-top .chip.warn');
-        return {h: document.querySelector('.navi .drive-top').getBoundingClientRect().height, b: c ? parseFloat(getComputedStyle(c).borderTopWidth) : 0}; });
-      assert.equal(top.b, 0, 'el aviso, sin marco'); assert.ok(top.h <= 42, `la barra de arriba, fina (${top.h} px)`);
+      // Manu 2026-12-22 (opción B): botones de 40 px sin pisarse y dentro del mapa; la parada sin el país; el aviso, sin marco y abajo
+      const ui = await page.evaluate(() => { const r = e => e.getBoundingClientRect(), map = r(document.querySelector('#lmap')), q = s => [...document.querySelectorAll('.navi ' + s)];
+        const btn = [...q('[data-act=navFollow]'), ...q('.leaflet-control-layers-toggle'), ...q('.drive-mark>.btns>button'), ...q('.drive-top .btns>:is(button,.smenu>summary)')];
+        const all = [...btn, ...q('.drive-next'), ...q('.drive-top .chip')].map(r), c = document.querySelector('.navi .drive-top .chip.warn');
+        const hit = (a, b) => !(a.bottom <= b.top || b.bottom <= a.top || a.right <= b.left || b.right <= a.left);
+        return {n: btn.length, size: btn.map(e => [Math.round(r(e).width), Math.round(r(e).height)].join('×')).filter(x => x !== '40×40'),
+          out: all.filter(a => a.left < map.left || a.right > map.right + 0.5 || a.top < map.top || a.bottom > map.bottom).length,
+          over: all.some((a, k) => all.some((b, m) => m > k && hit(a, b))), cty: getComputedStyle(document.querySelector('.navi .drive-next .cty')).display,
+          b: c ? parseFloat(getComputedStyle(c).borderTopWidth) : 0, low: c ? r(c).top > map.top + map.height / 2 : true}; });
+      assert.ok(ui.n >= 5, `◎, marcar, grabar, ⋯ y ✕ (y capas si hay varios mapas): ${ui.n}`); assert.deepEqual(ui.size, [], 'todos de 40 px');
+      assert.equal(ui.out, 0, 'todo dentro del mapa'); assert.ok(!ui.over, 'nada se pisa'); assert.equal(ui.cty, 'none', 'la parada, sin el país');
+      assert.equal(ui.b, 0, 'el aviso, sin marco'); assert.ok(ui.low, 'el aviso, abajo (no estorba)');
       await page.click('[data-act=driveOff]');
       // qué se ve, a tu gusto (Ajustes › Modo conducción): sin CAP, sin la pasada, con coordenadas y dos a la vez
       await go('ajustes'); await page.waitForSelector('[data-ch=rbPart][data-id=cap]');
