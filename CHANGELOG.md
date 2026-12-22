@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.329.0 · 2026-12-22
-- 🧭 Navegar con viñetas grandes y mapa: arriba, la siguiente parada (sin el país) y ⋯ ✕; a la derecha, una columna con 📍 Marcar, ⏺ Grabar, capas y ◎, todos de 40 px y con el mismo estilo (en pantallas bajas, de dos en dos para que quepa ◎). El aviso de la pantalla apagada va pequeño abajo a la izquierda. Igual en horizontal y en tablet, por el ancho del mapa. (PR 999)
+- 🧭 Navegar con viñetas grandes y mapa: arriba, la siguiente parada (sin el país) y ⋯ ✕; a la derecha, una columna con 📍 Marcar, ⏺ Grabar, capas y ◎, todos de 40 px y con el mismo estilo (en pantallas bajas, de dos en dos para que quepa ◎). El aviso de la pantalla apagada va pequeño abajo a la izquierda. Igual en horizontal y en tablet, por el ancho del mapa. (PR 256)
 
 ## 2.328.0 · 2026-12-22
 - ▸ Al entrar en cualquier pantalla, todas sus secciones salen plegadas, solo con su título: toca la que quieras ver. Siguen abiertos los avisos, el cuentakilómetros de Mantenimiento y cualquier sección con algo urgente (reserva, regreso atrasado, papel caducado, mantenimiento vencido). (PR 254)
