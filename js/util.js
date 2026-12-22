@@ -138,12 +138,28 @@ export const parseValue = v => {
 export const sure = what => confirm(what ? t('u.delAsk', {what}) : t('u.delAskThis'));
 
 let toastTimer;
-/** Aviso breve abajo. fb = {kind, about, label}: añade un botón que abre «Sugerir o avisar» (feedback.js) y dura más. */
+/** Aviso breve abajo, de dos líneas como mucho (Manu 2026-12-22). fb = {kind, about, label}: añade un botón que abre «Sugerir o avisar» (feedback.js) y dura más. */
 export function toast(msg, fb) {
-  const t = $('#toast'); if (!t) return;
-  t.textContent = msg; t.style.display = 'block';
-  if (fb) t.insertAdjacentHTML?.('beforeend', ` <button type="button" class="sm" data-fb="${esc(fb.kind)}" data-about="${esc(fb.about || '')}">${esc(fb.label)}</button>`);
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.style.display = 'none'; }, fb ? 8000 : 3500);
+  const el = $('#toast'); if (!el) return;
+  el.textContent = msg; el.style.display = 'flex';
+  const long = twoLines(el, msg, fb && ` <button type="button" class="sm" data-fb="${esc(fb.kind)}" data-about="${esc(fb.about || '')}">${esc(fb.label)}</button>`);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.display = 'none'; }, fb || long ? 8000 : 3500);
+}
+/** Deja el aviso (con su botón extra, si lo lleva) en dos líneas; si no cabe, añade «Ver todo», que lo abre entero y lo deja hasta tocarlo otra vez. true si no cabía. */
+function twoLines(el, msg, extra) {
+  if (!el.replaceChildren) return false; // sin página (pruebas)
+  const p = document.createElement('span'); p.className = 'two'; p.textContent = msg;
+  el.replaceChildren(p);
+  if (extra) el.insertAdjacentHTML('beforeend', extra); // antes de medir: estrecha el texto
+  if (p.scrollHeight <= p.clientHeight + 2) return false;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sm'; b.textContent = t('u.seeAll'); // i18n: no (atributos)
+  b.onclick = () => {
+    clearTimeout(toastTimer);
+    if (!p.classList.contains('two')) { el.style.display = 'none'; return; }
+    p.classList.remove('two'); b.textContent = t('u.close');
+  };
+  el.append(b);
+  return true;
 }
 
 /** Descarga un texto (o un Blob) como archivo con ese nombre y tipo MIME; luego libera su memoria. */

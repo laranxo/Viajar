@@ -122,3 +122,13 @@ test('vuelta circular: tres puntos en un círculo que pasa por la salida, del ta
   assert.deepEqual(insertLoop(['a', 'b', 'c'], 1, ['x', 'y', 'z']), ['a', 'b', 'x', 'y', 'z', 'b', 'c']);
   assert.deepEqual(insertLoop(['a'], 0, ['x', 'y', 'z']), ['a', 'x', 'y', 'z', 'a']);
 });
+
+test('lineInBox: ve la línea que cruza un rectángulo sin tener dentro ningún punto', async () => {
+  const {lineInBox} = await import('../js/geo.js'), P = (lon, lat) => ({lon, lat}), box = [0, 0, 10, 10];
+  assert.equal(lineInBox([P(-5, 5), P(15, 5)], box), true);
+  assert.equal(lineInBox([P(-5, 8), P(3, 16)], box), false);
+  assert.equal(lineInBox([P(5, 5)], box), true);
+  assert.equal(lineInBox([P(11, -5), P(11, 20)], box), false);
+  assert.equal(lineInBox([P(-9, -9), P(-5, -5), P(4, 4)], box), true);
+  assert.equal(lineInBox([], box), false);
+});

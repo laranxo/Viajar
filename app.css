@@ -88,8 +88,18 @@ button.fold-b{position:relative;border:0;background:none;box-shadow:none;padding
 .fold-off{display:none!important}
 #upd{position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;z-index:1500;background:#2b2a26;color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #upd p{margin:2px 0 8px}
-#upd button:not(.pri){color:#2b2a26}
-#toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2b2a26;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:1001;max-width:90vw} /* encima de ↑ ↓ y «Plegar todo» (C-14) */
+/* avisos flotantes, uno encima de otro: el breve (#toast, dos líneas como mucho) y la pregunta de los mapas (#ask) */
+#floats{position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:1001;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none} /* encima de ↑ ↓ y «Plegar todo» (C-14) */
+#floats>*{pointer-events:auto;box-sizing:border-box;max-width:min(100%,560px);background:#2b2a26;color:#fff;padding:10px 16px;border-radius:10px}
+html.drive-on #floats,body.mapfull-on #floats{z-index:2100}html.drive-on #floats{bottom:calc(68px + env(safe-area-inset-bottom))} /* Navegar y el mapa a pantalla completa tapan todo: los avisos, encima (y sin tapar «Llegué») */
+/* con una hoja abierta abajo en Navegar (capas, 📍 marcar o ⋯), los avisos pasan arriba, bajo la barra, para no taparla */
+html.drive-on body:has(.navi .leaflet-control-layers-expanded,.drive .mark-edit,.drive-top details.smenu[open]) #floats{top:calc(54px + env(safe-area-inset-top));bottom:auto}
+#toast{display:none;align-items:center;gap:10px;max-height:60dvh;overflow:auto}#toast button{flex:none}
+.two{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#ask{width:100%;box-shadow:0 6px 24px rgba(0,0,0,.35)}#ask p{margin:0}#ask details{margin:0}
+#ask summary{list-style:none;display:flex;gap:8px;align-items:center;min-height:32px;font-weight:400}#ask summary::-webkit-details-marker{display:none}
+#ask summary::after{content:'▾';margin-inline-start:auto;font-size:1.25rem}#ask details[open]>summary::after{content:'▴'}
+#ask ul{margin:4px 0;padding-inline-start:28px;max-height:30dvh;overflow:auto}#ask .row{margin:8px 0 0}
 #otherWin{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--bg) 94%,transparent);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}#otherWin p{max-width:32em;font-size:1.05rem}#otherWin button{min-height:48px;padding:0 24px}
 a{color:var(--acc)}
 @media(max-width:600px){table{font-size:0.8125rem}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:0.75rem;font-family:Inter,Roboto,system-ui,sans-serif}.stack td:empty{display:none}.bars .b{grid-template-columns:7em 1fr 5em}}
@@ -396,7 +406,7 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 /* Imprimir o guardar en PDF (Ayuda completa, Cuaderno de ruta): sin menús ni botones flotantes, lo plegado a la vista
    y tinta negra sobre blanco en los dos temas (el navegador no imprime los fondos de serie) */
 @media print{
-  header,#secs,#upd,#jump,.ay-tools,.ay-index,.ay-up,.hq,#helpPanel,.maxb,#toast,.apoyo-pie{display:none!important}
+  header,#secs,#upd,#jump,.ay-tools,.ay-index,.ay-up,.hq,#helpPanel,.maxb,#floats,.apoyo-pie{display:none!important}
   body{background:#fff;color:#000}.ay-screen{break-inside:auto}.ay-item{break-inside:avoid}
   #main .fold-off:not(.blk-off):not(.cdn-notes){display:revert!important} /* lo plegado sí; lo oculto en Ajustes › Menú, no */
   #main,#main *{color:#000!important;background:none!important;box-shadow:none!important;text-shadow:none!important}
@@ -407,6 +417,28 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 /* Cuaderno de ruta (js/views/cuaderno.js): en pantalla las notas se escriben; en papel o PDF salen como texto */
 .cdn-notes{width:100%;box-sizing:border-box}.cdn-notes-print{display:none;white-space:pre-wrap}
 @media print{.cdn-tools,.cdn-notes{display:none!important}.cdn-notes-print:not(:empty){display:block}}
+/* Cuaderno de ruta (Manu 2026-12-22, «B en el móvil y con índice en el ordenador»): en el móvil, las cifras en una fila y el
+   mapa bajo, para ver algo más que cifras y mapa al abrirlo; en pantallas anchas, índice arriba y el mapa tras las etapas (en el
+   ordenador, junto a ellas).
+   En papel, como siempre: mapa grande arriba y sin índice. */
+.cdn-idx{display:none}
+@media screen and (max-width:759.98px),screen and (max-height:599.98px){
+  .cdn .kpis{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+  .cdn .kpi{padding:6px;min-width:0}.cdn .kpi b{font-size:1.0625rem}
+  .cdn .kpi span{font-size:.75rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .cdn-map #map{height:230px}
+}
+@media screen and (min-width:760px) and (min-height:600px){
+  .cdn-idx{display:flex;margin:8px 0}
+  .cdn-a{display:grid;grid-template-columns:minmax(0,1fr);column-gap:16px;grid-auto-flow:row dense}
+  .cdn-a>*{grid-column:1/-1}.cdn-a>.cdn-map{order:1;margin-top:8px}
+}
+/* en el ordenador, el mapa junto a las etapas, quieto al bajar por ellas */
+@media screen and (min-width:1100px) and (min-height:600px){
+  .cdn-a{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .cdn-a>.cdn-st{grid-column:1}
+  .cdn-a>.cdn-map{grid-column:2;align-self:start;position:sticky;top:calc(64px + env(safe-area-inset-top));margin:0}
+}
 /* Fotos del día en Hoy (D-06): miniaturas con su ✕ y «Añadir fotos» */
 .day-ph .ph-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.day-ph .ph{display:inline-flex;align-items:flex-start;gap:2px}
 .ph-see{padding:0;border:0;background:none;min-height:0}.ph-see img{width:64px;height:64px;object-fit:cover;border-radius:6px;display:block;background:var(--line)}
@@ -427,7 +459,7 @@ img.ph-none{display:none}
 @media (max-width:520px){.seg.fb-kinds{grid-auto-flow:row;grid-template-columns:1fr 1fr}}
 #fb_seen{width:100%}
 .warn [data-fb],.src [data-fb]{padding:2px 8px;min-height:0;font-size:0.75rem}
-#toast [data-fb]{margin-left:8px;padding:4px 10px;min-height:0}
+#toast button{padding:4px 10px;min-height:0}
 .profile{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:8px;margin:.3rem 0}
 /* Mejor época (Calendario): 12 meses de salida en 6 columnas en el móvil y 12 en pantalla ancha; tiras mes a mes por zona */
 .mgrid12{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
@@ -572,7 +604,7 @@ body.maxi-on #jump{display:none}
   #tabs{justify-content:flex-start;gap:6px;padding:0 16px 10px}
   #tabs a{flex:none;padding:7px 18px}
   .bar{padding:10px 18px}
-  #jump,#upd,#toast{bottom:calc(16px + env(safe-area-inset-bottom))}
+  #jump,#upd,#floats{bottom:calc(16px + env(safe-area-inset-bottom))}
   html{scroll-padding-bottom:16px}
   #lmap{height:max(420px,calc(100dvh - 230px))}
   .mapfull #lmap{height:100%}

@@ -58,7 +58,7 @@ en `.kpi b` (24 px; 17 px en el móvil en oscuro). Números alineados a la derec
 ┌ nav#secs ────────────────────────────────────────┐  fijo abajo (a la izquierda en tablet y ordenador)
 │ Ruta · Viaje · Dinero · Vehículo · Países         │
 └──────────────────────────────────────────────────┘
-  #toast (mensajes breves) · #upd (aviso de versión nueva)
+  #toast (mensajes breves: dos líneas como mucho, el resto con «Ver todo») · #ask (mapas que faltan) · #upd (aviso de versión nueva)
 ```
 
 ## Piezas

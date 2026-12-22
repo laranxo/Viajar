@@ -33,7 +33,8 @@
 </header>
 <main id="main"><p class="muted" data-i18n="app.loading">Cargando…</p></main>
 <nav id="secs" data-i18n-aria-label="app.sections" aria-label="Secciones"></nav>
-<div id="toast" role="status" aria-live="polite"></div>
+<div id="floats"><div id="toast" role="status" aria-live="polite"></div>
+<div id="ask" aria-live="polite" hidden></div></div>
 <div id="upd" role="alertdialog" aria-labelledby="updT" hidden></div>
 <script>/* Vigilante de arranque: si a los 45 s (más que el tiempo máximo de la red, 30 s) la app no ha arrancado (un archivo que no llega, un fallo, un navegador
 demasiado antiguo), lo dice y ofrece «Reintentar» y «Descargar mis datos» (lo guardado en el móvil, tal cual: se

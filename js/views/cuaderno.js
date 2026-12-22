@@ -63,10 +63,22 @@ function papers(end) {
     return html`<li><b>${d.name}</b>${d.who ? ` (${d.who})` : ''}: ${d.expires ? fdate(d.expires) : '—'} · <span class="${DOC_CLASS[s.st]}">${t(`doc.st.${s.st}`)}</span></li>`; })}</ul>`;
 }
 
-/** Pinta el Cuaderno de ruta del escenario activo. */
+/** Apartados del cuaderno a los que lleva el índice, por su «?» (cuaderno.<id>) y el id de su título (cdn-<id>). */
+const PARTS = ['ruta', 'notas', 'etapas', 'paises', 'fronteras', 'avisos', 'dinero', 'papeles', 'fuentes'];
+
+/** Índice de las pantallas anchas (Manu 2026-12-22: «con índice en el ordenador»): un botón por apartado, que lo
+ *  despliega y lleva a él (goTo), con el mapa el primero. En el móvil no sale (app.css): ahí el mapa va arriba, bajo. */
+function index(sheet) {
+  const ids = PARTS.filter(id => id !== 'ruta' || sheet);
+  return html`<nav class="btns cdn-idx" aria-label="${t('cdn.index')}"><button class="sm" data-act="goTo" data-tab="cuaderno" data-id="map">🗺️ ${t('panel.map')}</button>${ids.map(id => html`<button class="sm" data-act="goTo" data-tab="cuaderno" data-id="cdn-${id}">${t(`hq.cuaderno.${id}.t`)}</button>`)}</nav>`; // i18n: claves hq.cuaderno.*.t
+}
+
+/** Pinta el Cuaderno de ruta del escenario activo: en el móvil, las cifras en una fila y el mapa bajo, para ver algo
+ *  más que cifras y mapa al abrirlo; en pantallas anchas, el índice arriba y el mapa tras las etapas, y en el ordenador junto a ellas (app.css, .cdn-a).
+ *  Todo sale desplegado (js/fold.js, OPEN_SCREENS): es para leerlo de un tirón. */
 export function view() {
   const sc = scn(); if (!sc) return html`<p>${t('sc.none')}</p>`;
-  const R = compute(sc), V = S.vehicle;
+  const R = compute(sc), V = S.vehicle, sheet = routeSheet(sc, R, hq('cuaderno.ruta'));
   return html`<div class="cdn">
   <div class="btns cdn-tools"><button class="sm pri" data-act="cdnPrint">🖨️ ${t('cdn.print')}</button><button class="sm" data-act="sharePlan">📤 ${t('share.btn')}</button><a class="btn sm" href="#panel">${t('cdn.back')}</a></div>
   <h1>📖 ${sc.name}</h1>
@@ -79,24 +91,27 @@ export function view() {
     ${kpi(fmt(R.kmTotal) + ' km', R.visited.map(cname).join(', '))}
     ${hasEngine(V) ? kpi(fmt(R.litersTotal) + ' l', t('cdn.liters')) : ''}
   </div>
-  <div class="blk"><svg id="map" role="img" aria-label="${t('panel.map')}"></svg></div>
-  ${routeSheet(sc, R, hq('cuaderno.ruta'))}
-  <h2>${t('cdn.notes')} ${hq('cuaderno.notas')}</h2>
+  ${index(sheet)}
+  <div class="cdn-a">
+  <div class="blk cdn-map"><svg id="map" role="img" aria-label="${t('panel.map')}"></svg></div>
+  ${sheet ? html`<div id="cdn-ruta">${sheet}</div>` : ''}
+  <h2 id="cdn-notas">${t('cdn.notes')} ${hq('cuaderno.notas')}</h2>
   <textarea id="cdnNotes" class="cdn-notes" data-ch="cdnNotes" rows="4" placeholder="${t('cdn.notes.ph')}">${sc.notes || ''}</textarea>
   <p class="cdn-notes-print">${sc.notes || ''}</p>
-  <h2>${t('ruta.stages')} ${hq('cuaderno.etapas')}</h2>
-  ${stagesList(R)}
-  <h2>${t('cdn.countries')} ${hq('cuaderno.paises')}</h2>
+  <h2 id="cdn-etapas">${t('ruta.stages')} ${hq('cuaderno.etapas')}</h2>
+  <div class="cdn-st">${stagesList(R)}</div>
+  </div>
+  <h2 id="cdn-paises">${t('cdn.countries')} ${hq('cuaderno.paises')}</h2>
   ${countries(R)}
-  <h2>${t('nav.tab.fronteras')} ${hq('cuaderno.fronteras')}</h2>
+  <h2 id="cdn-fronteras">${t('nav.tab.fronteras')} ${hq('cuaderno.fronteras')}</h2>
   ${borders(R)}
-  <h2>${t('panel.warnings')} ${hq('cuaderno.avisos')}</h2>
+  <h2 id="cdn-avisos">${t('panel.warnings')} ${hq('cuaderno.avisos')}</h2>
   ${R.warn.length || R.flags.size ? warnings(R, {flat: true}) : html`<p class="muted">${t('panel.noWarnings')}</p>`}
-  <h2>${t('panel.money')} ${hq('cuaderno.dinero')}</h2>
+  <h2 id="cdn-dinero">${t('panel.money')} ${hq('cuaderno.dinero')}</h2>
   ${costBars(R.cost)}
-  <h2>${t('nav.tab.papeles')} ${hq('cuaderno.papeles')}</h2>
+  <h2 id="cdn-papeles">${t('nav.tab.papeles')} ${hq('cuaderno.papeles')}</h2>
   ${papers(R.cal.at(-1)?.to)}
-  ${sourcesTable(R, null, 'cuaderno.fuentes')}
+  <div id="cdn-fuentes">${sourcesTable(R, null, 'cuaderno.fuentes')}</div>
   <div class="small muted note">${tmd('app.notice')}</div>
   <p class="small muted">${t('cdn.foot', {app: t('app.name'), date: fdate(new Date()), url: globalThis.location ? location.origin + location.pathname : ''})}</p>
   </div>`;
