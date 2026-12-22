@@ -28,6 +28,11 @@ export function cleanTul(x) {
     .filter(a => a !== t && a !== 180).sort((a, b) => a - b).slice(0, 8);
   return {t, arms, round: !!x.round};
 }
+/**
+ * Tu flecha vista desde el otro lado (la pista al revés): llegas por donde salías y sales por donde llegabas (el giro,
+ * al lado contrario); los otros caminos, girados con ella.
+ */
+export const flipTul = d => cleanTul({t: -d.t, arms: d.arms.map(a => a - d.t - 180), round: d.round});
 /** Topes al editar y al abrir un archivo: viñetas, letras del texto y de la nota. */
 export const RB_MAX = {rows: 2000, text: 120, note: 500};
 /** Formato del archivo de roadbook propio (JSON con la pista y sus viñetas). */
@@ -190,7 +195,10 @@ export function dupRow(rb, id) {
  */
 export function resnap(rb, T, lines) {
   const flipped = T.line.length > 0 && rb.sig === rbSig(flipLines(linesOf(T))), hint = r => flipped ? T.total - r.km : r.km;
-  return withRows(rb, rb.rows.map(r => { const s = snap(T, r, hint(r)); return s.off === Infinity ? r : {...r, km: clampKm(T, s.along)}; }), lines);
+  return withRows(rb, rb.rows.map(r => {
+    const s = snap(T, r, hint(r)), x = flipped && r.tul ? {...r, tul: flipTul(r.tul)} : r;
+    return s.off === Infinity ? x : {...x, km: clampKm(T, s.along)};
+  }), lines);
 }
 /** Las líneas [[lon, lat], …] de una pista preparada (se parte donde no hay rumbo: el salto entre dos líneas). */
 const linesOf = T => T.line.reduce((L, p, i) => { if (!i || T.dir[i] == null) L.push([]); L.at(-1).push([p.lon, p.lat]); return L; }, []);

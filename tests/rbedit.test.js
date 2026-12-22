@@ -218,3 +218,13 @@ test('flecha del cruce a tu gusto (Manu 2026-12-22): se limpia, se guarda en la 
   assert.equal(cleanSyms([{icon: '⬆', text: 'Recto', danger: 0}])[0].id, cleanSyms([{icon: '⬆', text: 'Recto', danger: 0, tul: null}])[0].id,
     'los símbolos de antes conservan su id (sincronizar no los duplica)');
 });
+
+test('tu flecha al dar la vuelta a la pista: gira al otro lado y los otros caminos van con ella', async () => {
+  const {flipTul} = await import('../js/rbedit.js');
+  assert.deepEqual(flipTul({t: 90, arms: [0], round: false}), {t: -90, arms: [90], round: false}, 'a la derecha con un camino recto: al revés, a la izquierda y ese camino a la derecha');
+  assert.deepEqual(flipTul(flipTul({t: 45, arms: [-90, 135], round: true})), {t: 45, arms: [-90, 135], round: true}, 'dos vueltas, como estaba');
+  const ly = layer(), T = prepare(ly); ly.rb = rbFrom(ly, T, trackRows(T));
+  const id = ly.rb.rows[1].id; ly.rb = setRow(ly.rb, T, id, {tul: {t: 90, arms: [0]}});
+  ly.lines = flipLines(ly.lines); const T2 = prepare(ly);
+  assert.deepEqual(resnap(ly.rb, T2, ly.lines).rows.find(r => r.id === id).tul, {t: -90, arms: [90], round: false});
+});

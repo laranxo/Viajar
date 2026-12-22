@@ -101,15 +101,15 @@ const TUL_ARMS = [[-135, '↙'], [-90, '←'], [-45, '↖'], [0, '↑'], [45, '�
  * «Automática» vuelve a la que sale de la pista y de OpenStreetMap. r.tulip: el dibujo de ahora; r.tul: el tuyo.
  */
 const tulEditor = r => {
-  const d = r.tulip, b = (k, v, on, label, inner) => html`<button class="sm" data-act="rbTul" data-id="${r.id}" data-k="${k}" data-v="${v}"
+  const d = r.tulip, near = (a, v) => Math.abs(((a - v) % 360 + 540) % 360 - 180) < 22.5, b = (k, v, on, label, inner) => html`<button class="sm" data-act="rbTul" data-id="${r.id}" data-k="${k}" data-v="${v}"
     aria-pressed="${String(on)}" aria-label="${label}" title="${label}">${inner}</button>`;
   return html`<details class="rb-tulx"${tulOpen.has(r.id) ? ' open' : ''}><summary data-act="rbTulOpen" data-id="${r.id}">✎ ${t('rb.tul')}${
     r.tul ? html` <small>· ${t('rb.tul.mine')}</small>` : ''}</summary>
     <div class="rb-tulx-p">${raw(tulipSvg(d, 96))}<div>
-      <small>${t('rb.tul.go')}</small><div class="btns">${TUL_GO.map(([v, k]) => b('t', v, d.t === v, t(`rb.g.${k}`), raw(tulipSvg({t: v, arms: []}, 28))))}</div>
+      <small>${t('rb.tul.go')}</small><div class="btns">${TUL_GO.map(([v, k]) => b('t', v, near(d.t, v), t(`rb.g.${k}`), raw(tulipSvg({t: v, arms: []}, 28))))}</div>
       <div class="btns">${b('n', -15, false, t('rb.tul.l15'), '↶ 15°')}${b('n', 15, false, t('rb.tul.r15'), '15° ↷')}${
         b('round', 1, !!d.round, t('rb.g.roundabout'), `◯ ${t('rb.g.roundabout')}`)}</div>
-      <small>${t('rb.tul.arms')}</small><div class="btns">${TUL_ARMS.map(([v, g]) => b('a', v, d.arms.includes(v), `${t('rb.tul.arms')} ${g}`, g))}</div>
+      <small>${t('rb.tul.arms')}</small><div class="btns">${TUL_ARMS.map(([v, g]) => b('a', v, d.arms.some(a => near(a, v)), `${t('rb.tul.arms')} ${g}`, g))}</div>
       ${r.tul ? html`<button class="sm" data-act="rbTul" data-id="${r.id}" data-k="auto">↺ ${t('rb.tul.auto')}</button>` : ''}</div></div></details>`;
 };
 /** Viñetas con su flecha abierta para cambiarla (se quedan abiertas al repintar). */
@@ -203,9 +203,11 @@ on('click', 'rbTul', el => change(el, (rb, T) => {
   if (k === 'auto') return setRow(rb, T, r.id, {tul: null});
   const d = r.tul || tulipOf(T, r.km, osmOf(ly), driveGroup(S.vehicle?.type) === 'foot') || {t: 0, arms: []};
   const x = {t: d.t, arms: d.arms || [], round: !!d.round};
-  if (k === 't') x.t = v; else if (k === 'n') x.t = Math.round(x.t / 15) * 15 + v;
+  // un camino cuenta como el del botón si cae a menos de 22,5° (los de OpenStreetMap no van de 45 en 45): se quita
+  const near = a => Math.abs(((a - v) % 360 + 540) % 360 - 180) < 22.5;
+  if (k === 't') x.t = v; else if (k === 'n') x.t = Math.max(-165, Math.min(165, Math.round(x.t / 15) * 15 + v)); // sin saltar de lado
   else if (k === 'round') x.round = !x.round;
-  else if (k === 'a') x.arms = x.arms.includes(v) ? x.arms.filter(a => a !== v) : [...x.arms, v];
+  else if (k === 'a') x.arms = x.arms.some(near) ? x.arms.filter(a => !near(a)) : [...x.arms, v];
   return setRow(rb, T, r.id, {tul: x});
 }));
 on('change', 'rbSym', el => { const x = mySyms()[+el.value]; if (x && allowPro('simbolos')) change(el, (rb, T) => setRow(rb, T, el.dataset.id, symFields(x))); else render(); });
