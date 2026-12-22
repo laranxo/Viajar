@@ -174,6 +174,9 @@ export const validRate = v => typeof v === 'number' && Number.isFinite(v) && v >
 /** Teléfono para un enlace tel: (solo cifras y +). */
 export const telOf = p => String(p || '').replace(/[^\d+]/g, '');
 
+/** Minúsculas y sin tildes, para comparar o buscar texto («Citroën» = «citroen», «Ávila» = «avila»). */
+export const fold = s => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
 /** Texto apto para un nombre de archivo: letras sin tilde y cifras, lo demás «_» (algún navegador descarta un nombre con tildes). */
 export const slug = s => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '');
 
