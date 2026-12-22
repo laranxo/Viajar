@@ -191,3 +191,30 @@ test('✔ comprobada por mí: se pone con su día y se quita; solo días válido
   assert.doesNotMatch(rbWaypoints(rbRowsOf(on, T))[1].desc, /✔|2026/);
   assert.doesNotMatch(rbFile({...ly, rb: on}, 'App'), /"ok"/);
 });
+
+test('flecha del cruce a tu gusto (Manu 2026-12-22): se limpia, se guarda en la viñeta, viaja en el archivo y vuelve a la automática', async () => {
+  const {cleanTul, symAdd, symFields, cleanSyms} = await import('../js/rbedit.js');
+  assert.deepEqual(cleanTul({t: 97, arms: [-91, 180, 97, 'x', -90], round: 1}), {t: 90, arms: [-90], round: true}, 'de 15 en 15°, sin repetir ni por donde llegas');
+  assert.equal(cleanTul({t: 180}).t, 165, 'la salida no puede ser por donde llegas');
+  assert.equal(cleanTul({t: 'a'}), null); assert.equal(cleanTul(null), null);
+  const ly = layer(), T = prepare(ly), rb = rbFrom(ly, T, trackRows(T)), id = rb.rows[1].id;
+  const mine = setRow(rb, T, id, {tul: {t: -45, arms: [90]}});
+  assert.deepEqual(mine.rows[1].tul, {t: -45, arms: [90], round: false});
+  assert.deepEqual(setRow(mine, T, id, {text: 'Cruce'}).rows[1].tul, mine.rows[1].tul, 'cambiar otra cosa no la toca');
+  assert.equal('tul' in setRow(mine, T, id, {tul: null}).rows[1], false, 'tul: null vuelve a la automática');
+  assert.equal('tul' in setRow(rb, T, id, {tul: {t: 'mal'}}).rows[1], false, 'una flecha que no vale no se guarda');
+  // en el archivo del roadbook, con su flecha
+  ly.rb = mine;
+  const back = readRbFile(rbFile(ly, 'App'), prepare);
+  assert.deepEqual(back.rb.rows.find(r => r.km === mine.rows[1].km)?.tul, mine.rows[1].tul);
+  // Mis símbolos: una flecha sola (sin texto) vale; ponerla no borra el texto de la viñeta
+  const syms = symAdd([], {icon: '↗', text: '', danger: 0, tul: mine.rows[1].tul});
+  assert.equal(syms.length, 1); assert.deepEqual(syms[0].tul, mine.rows[1].tul);
+  assert.equal(symAdd([], {icon: '↗', text: ' ', danger: 0}), null, 'sin texto ni flecha, no');
+  assert.deepEqual(symFields(syms[0]), {icon: '↗', danger: 0, tul: mine.rows[1].tul});
+  const conTexto = symAdd(syms, {icon: '↗', text: 'Pozo', danger: 1});
+  assert.equal(conTexto.length, 2, 'con texto y sin flecha es otro símbolo'); assert.equal('tul' in symFields(conTexto[0]), false);
+  assert.equal(cleanSyms([{icon: '⬆', text: 'Recto', danger: 0}])[0].id, cleanSyms([{icon: '⬆', text: 'Recto', danger: 0}])[0].id);
+  assert.equal(cleanSyms([{icon: '⬆', text: 'Recto', danger: 0}])[0].id, cleanSyms([{icon: '⬆', text: 'Recto', danger: 0, tul: null}])[0].id,
+    'los símbolos de antes conservan su id (sincronizar no los duplica)');
+});

@@ -942,3 +942,8 @@ button.hq{width:24px;height:24px} /* mínimo de WCAG 2.2 (2.5.8): 24 px */
   .drive:has(.rb-cards):not(.navi .drive) .drive-odo>div:first-child{grid-column:1}
   .drive:has(.rb-cards) .rb-card:not(.done){min-height:clamp(88px,27vh,200px)}
 }
+/* La flecha del cruce, a tu gusto (Manu 2026-12-22): el dibujo a la izquierda y los toques al lado */
+.rb-tulx>summary{cursor:pointer;font-weight:600;padding:4px 0}
+.rb-tulx-p{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}.rb-tulx-p>div{flex:1 1 14rem;display:flex;flex-direction:column;gap:4px}
+.rb-tulx .btns>button{min-width:44px;min-height:44px;padding:2px 6px}.rb-tulx .btns>button[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+.rb-tulx .rb-tulip{flex:none}

@@ -662,6 +662,19 @@ export default async () => {
       // quitar pregunta
       await page.click('.rb-syms summary'); page.once('dialog', d => d.accept()); await page.click('[data-act=rbSymDel][data-i="0"]');
       await page.waitForFunction(async () => !(await import('./js/model.js')).S.settings.rbSyms.length);
+      // la flecha grande a tu gusto (Manu 2026-12-22): por dónde sigues, otros caminos y vuelta a la automática
+      const tulOf = i => page.evaluate(async x => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_tul').rb.rows.find(r => r.id === x)?.tul ?? null, i);
+      await page.click(`summary[data-act=rbTulOpen][data-id="${a}"]`);
+      await page.click(`[data-act=rbTul][data-id="${a}"][data-k=t][data-v="90"]`);
+      await page.waitForFunction(async x => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_tul').rb.rows.find(r => r.id === x)?.tul?.t === 90, a);
+      assert.deepEqual(await tulOf(a), {t: 90, arms: [0], round: false}, 'parte de la de la pista (sus caminos), sin un camino donde ahora sigues');
+      assert.ok(await page.$(`.rb-ed[data-id="${a}"] details.rb-tulx[open]`), 'sigue abierta tras el cambio');
+      await page.click(`[data-act=rbTul][data-id="${a}"][data-k=n][data-v="-15"]`); await page.click(`[data-act=rbTul][data-id="${a}"][data-k=a][data-v="-90"]`);
+      await page.waitForFunction(async x => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_tul').rb.rows.find(r => r.id === x)?.tul?.arms?.includes(-90), a);
+      assert.deepEqual(await tulOf(a), {t: 75, arms: [-90, 0], round: false});
+      assert.match(await page.textContent(`.rb-ed[data-id="${a}"] .rb-tulx summary`), /dibujada por ti/);
+      await page.click(`[data-act=rbTul][data-id="${a}"][data-k=auto]`);
+      await page.waitForFunction(async x => !(await import('./js/model.js')).S.layers.find(l => l.id === 'ly_tul').rb.rows.find(r => r.id === x)?.tul, a);
       await page.click('[data-act=rbDone]');
       // en Navegar, viñetas grandes como un roadbook de rally: km total, número, parcial, dibujo, texto y CAP
       // (con el GPS en la salida: una lectura reciente de otra prueba, lejos, daría la pista por acabada)

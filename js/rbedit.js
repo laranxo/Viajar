@@ -13,6 +13,21 @@ import {TURN_NEAR} from './rbgen.js';
 export const RB_ICONS = ['📍', '⬆', '⬅', '➡', '↖', '↗', '↙', '↘', '↩', '↪', '🛣', '🔄', '⚠', '🌊', '🌉', '🚧', '🪨', '⛽', '⛺', '📷', '🏁'];
 /** Peligro de una viñeta: 0 (ninguno) a 3, escrito como en los roadbooks de rally (! a !!!). */
 export const DANGER_MAX = 3;
+/** El dibujo del cruce hecho a mano va de 15 en 15 grados. */
+export const TUL_STEP = 15;
+/** Grados a TUL_STEP, entre -165 y 180 (0 recto, + a la derecha, 180 por donde llegas). */
+const snapDeg = v => { let d = Math.round(+v / TUL_STEP) * TUL_STEP % 360; if (d > 180) d -= 360; if (d <= -180) d += 360; return d; };
+/**
+ * Dibujo del cruce hecho por ti (Manu 2026-12-22), limpio: {t: por dónde sigues, arms: los otros caminos, round:
+ * rotonda}, como tulip.tulipOf; o null si no vale. Por donde llegas (180°) no puede ser ni la salida ni otro camino.
+ */
+export function cleanTul(x) {
+  if (!x || typeof x !== 'object' || !Number.isFinite(+x.t)) return null;
+  const t = Math.max(-165, Math.min(165, snapDeg(x.t)));
+  const arms = [...new Set((Array.isArray(x.arms) ? x.arms : []).filter(a => Number.isFinite(+a)).map(snapDeg))]
+    .filter(a => a !== t && a !== 180).sort((a, b) => a - b).slice(0, 8);
+  return {t, arms, round: !!x.round};
+}
 /** Topes al editar y al abrir un archivo: viñetas, letras del texto y de la nota. */
 export const RB_MAX = {rows: 2000, text: 120, note: 500};
 /** Formato del archivo de roadbook propio (JSON con la pista y sus viñetas). */
@@ -65,6 +80,7 @@ const pick = x => {
   // foto y nota de voz de lo marcado al grabar: solo ids de puntos marcados (rec.MARK_PREFIX), guardados en este móvil
   for (const k of ['photo', 'audio']) if (typeof x[k] === 'string' && /^pto_\w{1,40}$/.test(x[k])) o[k] = x[k];
   if (isDay(x.ok)) o.ok = x.ok; // «comprobada por mí»: el día en que la viste sobre el terreno
+  const tul = cleanTul(x.tul); if (tul) o.tul = tul; // el dibujo del cruce, si lo hiciste tú (si no, sale de la pista)
   return o;
 };
 /**
@@ -93,14 +109,17 @@ export const rbFrom = (ly, T, rows) => withRows({v: 1}, rows.map((r, i) =>
     'rb_' + hash(JSON.stringify([ly.id, rbSig(ly.lines), i, r.km, r.name])))), ly.lines);
 
 /**
- * Cambia campos de una viñeta (km, icono, texto, nota, peligro); si cambian los km, su posición va con ellos. Tocar
+ * Cambia campos de una viñeta (km, icono, texto, nota, peligro, dibujo del cruce tul; tul: null lo quita); si cambian
+ * los km, su posición va con ellos. Tocar
  * una viñeta propuesta por el generador la da por revisada.
  */
 export function setRow(rb, T, id, x) {
   return withRows(rb, rb.rows.map(r => {
     if (r.id !== id) return r;
     const k = x.km != null && Number.isFinite(+x.km) ? clampKm(T, x.km) : null;
-    return {...reviewed(r), ...pick(x), ...(k != null && k !== r.km ? {km: k, ...pointAt(T, k)} : {})};
+    const y = {...reviewed(r), ...pick(x), ...(k != null && k !== r.km ? {km: k, ...pointAt(T, k)} : {})};
+    if (x.tul === null) delete y.tul; // tul: null vuelve al dibujo automático (el de la pista)
+    return y;
   }));
 }
 
@@ -228,20 +247,29 @@ export function recRows(ly, T) {
     name: RB_REC.includes(icon(p)) ? '' : p.name, photo: p.photo, audio: p.audio, ok})), {km: T.total, icon: '🏁', name: ly.name, ok}];
 }
 
-/** Tope de «Mis símbolos» (biblioteca personal, Pro): viñetas tipo que repites (icono, texto y peligro). */
+/** Tope de «Mis símbolos» (biblioteca personal, Pro): viñetas tipo que repites (icono, texto, peligro y tu flecha). */
 export const SYMS_MAX = 40;
-const symKey = x => `${x.icon} ${x.text.trim().toLowerCase()} ${x.danger || 0}`;
-/** Un símbolo con su id, sacado de lo que dice: el mismo símbolo en dos móviles es el mismo y sincronizar los junta. */
-const sym = x => { const o = pick(x); return o.icon && o.text?.trim() ? {id: 'sy_' + hash(symKey(o)), ...o} : null; }; // i18n: no (prefijo de id)
+const symKey = x => `${x.icon} ${(x.text || '').trim().toLowerCase()} ${x.danger || 0}${x.tul ? ` ${JSON.stringify(x.tul)}` : ''}`;
+/**
+ * Un símbolo con su id, sacado de lo que dice: el mismo símbolo en dos móviles es el mismo y sincronizar los junta.
+ * Vale con texto o con una flecha tuya (un dibujo de cruce que repites, sin texto).
+ */
+const sym = x => {
+  const o = pick(x);
+  return o.icon && (o.text?.trim() || o.tul) ? {id: 'sy_' + hash(symKey(o)), text: '', ...o} : null; // i18n: no (prefijo de id)
+};
 /** Mis símbolos tal como están en Ajustes, limpios (vienen también de otro móvil al sincronizar): solo lo que vale. */
 export const cleanSyms = list => (Array.isArray(list) ? list : []).map(x => x && typeof x === 'object' ? sym(x) : null).filter(Boolean).slice(0, SYMS_MAX);
-/** Añade la viñeta r a mis símbolos (primero, sin repetir el mismo icono, texto y peligro). null si no tiene texto. */
+/** Añade la viñeta r a mis símbolos (primero, sin repetir el mismo). null si no tiene texto ni flecha tuya. */
 export function symAdd(list, r) {
-  const x = sym({icon: r.icon, text: r.text, danger: r.danger || 0});
+  const x = sym({icon: r.icon, text: r.text, danger: r.danger || 0, tul: r.tul});
   return x && [x, ...cleanSyms(list).filter(y => y.id !== x.id)].slice(0, SYMS_MAX);
 }
-/** Lo que pone un símbolo en una viñeta (para setRow): icono, texto y peligro. */
-export const symFields = x => ({icon: x.icon, text: x.text, danger: x.danger || 0});
+/**
+ * Lo que pone un símbolo en una viñeta (para setRow): icono, peligro, su texto y su flecha (un símbolo sin texto, solo
+ * flecha, deja el texto de la viñeta; uno sin flecha, su dibujo).
+ */
+export const symFields = x => ({icon: x.icon, danger: x.danger || 0, ...(x.text ? {text: x.text} : {}), ...(x.tul ? {tul: x.tul} : {})});
 
 /** Marca de peligro como en un roadbook de rally: '', '!', '!!' o '!!!'. */
 export const dangerMark = n => '!'.repeat(Math.min(DANGER_MAX, Math.max(0, n | 0)));
