@@ -110,6 +110,7 @@ test('Ajustes › Partidas: lista y botones; Hoy y Gastos sin las ocultas y con 
   assert.match(a, /data-act="catHide"[^>]*data-k="visados" data-h="">👁 Mostrar al apuntar/, 'la oculta ofrece volver a mostrarla');
   assert.match(a, /data-act="catHide"[^>]*data-k="vida" data-h="1">🙈 Ocultar al apuntar/);
   assert.ok(!/data-ch="catMerge"[^>]*data-k="combustible"/.test(a), 'combustible sin «Fusionar en…»');
+  assert.match(a, /<div class="menu">(?:(?!<\/div>)[^])*data-ch="catMerge"[^>]*data-k="vida"/, '«Fusionar en…», dentro del «⋯»');
   assert.match(a, /1 apunte</);
   for (const h of [String(hoy()), String(gastos())]) {
     assert.match(h, /data-act="goCats"/);

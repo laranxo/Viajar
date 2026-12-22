@@ -8,7 +8,7 @@ import {field, options, isNum, moreMenu, dangerItem} from '../components.js';
 import {on, commit, render, setNum} from '../events.js';
 import {allowAdd} from '../apoyoui.js';
 import {VEHICLE, FACTOR} from '../valid.js';
-import {fmt, sum, uid, toast, toNum, list} from '../util.js';
+import {fmt, sum, uid, toast, toNum, inputNum, list} from '../util.js';
 import {SITE_CATS} from '../sites.js';
 import {askForum} from '../forum.js';
 import {convoyOthers} from '../convoy.js';
@@ -23,7 +23,7 @@ let picking = false;
  * [id del «?», campos: [campo (nombre en veh.f.*), tipo]].
  */
 const GROUPS = [
-  ['vehiculo.ident', [['name', 'text'], ['make', 'text'], ['year'], ['engine', 'text'], ['power']]],
+  ['vehiculo.ident', [['name', 'long'], ['make', 'long'], ['year'], ['engine', 'long'], ['power']]],
   ['vehiculo.medidas', [['length'], ['width'], ['height'], ['ford'], ['weight'], ['scale'], ['mma'], ['axles'], ['tyres', 'text']]],
   ['vehiculo.consumo', [['cons'], ['reserve'], ['speed'], ['occupants'], ['load']]],
   ['vehiculo.agua', [['water'], ['waterPP'], ['foodDays']]]
@@ -42,7 +42,7 @@ function group([hid, fields], V, engine) {
   const id = hid.split('.')[1], ch = 'data-ch="vehicle"', hide = isFoot(V) ? FOOT_HIDE : engine ? new Set() : ENGINE_ONLY;
   const toll = () => html`<div><label for="vehToll">${t('veh.toll', {n: tollClass(V)})}</label><select id="vehToll" data-ch="vehToll">${options([['', byType()], ...[1, 2, 3].map(n => [String(n), t('veh.toll.cls', {n})])], V.tollClass ? String(V.tollClass) : '')}</select></div>`;
   const extra = id === 'medidas' ? html`${V.type === 'caravana' ? field('trailer', t('veh.f.trailer'), V.trailer, 'number', [], ch) : ''}${engine ? toll() : ''}`
-    : id === 'consumo' && engine ? field('tanks', t('veh.f.tanks'), V.tanks.join(' + '), 'text', [], 'data-ch="tanks"') : '';
+    : id === 'consumo' && engine ? field('tanks', t('veh.f.tanks'), V.tanks.map(inputNum).join(' + '), 'text', [], 'data-ch="tanks"') : '';
   const note = id === 'medidas' ? t('veh.ferry', {cls: FERRY_CLASSES[ferryClass(V)].label}) : id === 'consumo' && !engine ? t('veh.bike') : '';
   return html`<h2>${t(`veh.g.${id}${id === 'consumo' && !engine ? '.bike' : ''}`)} ${hq(hid)}</h2>
   <div class="card row">${fields.filter(([k]) => !hide.has(k)).map(([k, type = 'number']) => field(k, fieldName(k, V, engine), V[k], type, [], ch))}${extra}</div>
@@ -63,7 +63,7 @@ export function view() {
   </div>
   ${picking ? html`<div class="card"><p class="small">${t('veh.add.pick')}</p><div class="btns">${TYPE_OPTS.map(([k, l]) => html`<button data-act="vehNew" data-k="${k}">${l}</button>`)}</div></div>` : ''}
   <div class="card row">
-    <div><label for="vehType">${t('veh.type')}</label><select id="vehType" data-ch="vehType">${options(TYPE_OPTS, V.type)}</select></div>
+    <div class="wide-field"><label for="vehType">${t('veh.type')}</label><select id="vehType" data-ch="vehType">${options(TYPE_OPTS, V.type)}</select></div>
     ${engine ? html`${field('fuel', t('er.fuel'), V.fuel, 'select', Object.entries(FUELS), 'data-ch="vehicle"')}
     <div><label for="vehAwd">${vtype(V).awd ? t('veh.awd.yes') : t('veh.awd.no')}</label><select id="vehAwd" data-ch="vehAwd">${options([['', byType()], ['1', t('u.yes')], ['0', t('u.no')]], V.awd == null ? '' : V.awd ? '1' : '0')}</select></div>` : ''}
     ${isFoot(V) ? '' : html`<div><label for="vehRent">${t('veh.rental')}</label>

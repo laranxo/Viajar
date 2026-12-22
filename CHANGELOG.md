@@ -11,6 +11,11 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.344.0 · 2026-12-22
 - 📖 Cuaderno de ruta más cómodo: sale con todo desplegado. En el móvil, las cifras van en una fila y el mapa, bajo (⛶ lo agranda), y al abrirlo ya se ve el viaje y no solo cifras y mapa. En el ordenador o la tableta, un índice arriba lleva a cada apartado, y el mapa va junto a las etapas y se queda a la vista al bajar por ellas (en la tableta, tras las etapas). Al imprimir, el mapa sigue saliendo grande. (PR 272)
 
+## 2.341.0 · 2026-12-22
+- 📱 Repaso de todas las pantallas en el móvil. Mantenimiento ya no enseña «<b>» en «Próximo a los…»; en Mapa, cada pista importada tiene su nombre y sus datos a todo el ancho; el aviso de seguridad del Cuaderno de ruta y las cifras de «¿De dónde sale cada dato?» van en su propia línea; y las partidas al apuntar, en 3 columnas, con «Combustible» entero. (PR 267)
+- 🔢 Los números, siempre con el decimal de tu idioma, también dentro de los campos (Vehículo, Presupuesto, Países, Ajustes). El cambio ya no repite la moneda («10,95 MAD/EUR»), la gráfica del Diario pone «14 dic» y cada gasto enseña su importe y la equivalencia en euros sin partirlos. (PR 267)
+- ✎ Más sitio para escribir: buscador de paradas, nombres, notas de varias líneas en Papeles y Países, y recambios. En Ajustes › Partidas, «Fusionar en…» pasa a su «⋯». El botón «Desplegar todo» y las flechas son más pequeños, y en Datos cada «Coste del visado» dice de qué pasaporte es. (PR 267)
+
 ## 2.340.0 · 2026-12-22
 - 📋 Una pantalla con una sola sección, como el Roadbook de Mapa o el Foro, la abre ya desplegada: plegada parecía vacía. El resto sigue saliendo plegado al entrar. (PR 266)
 - 📖 El Cuaderno de ruta se abre también desde la pantalla Ruta, arriba, junto al nombre del escenario (además de en el Panel). (PR 266)
@@ -281,7 +286,6 @@ Cómo se escribe (lo comprueba `npm test`):
 - Sitios útiles: nueva categoría «Refugio de montaña» (de serie a pie) que también sirve para dormir en las etapas. El equipaje propone botas, bastones y mochila, y Mantenimiento trae un plan para el equipo de montaña. (PR 194)
 - Los textos que antes decían «en bici» valen ahora para cualquier viaje sin motor. (PR 194)
 
-
 ## 2.276.0 · 2026-12-21
 - 🚛 Nueva ficha «Gálibo y peso» en Navegar: la siguiente restricción de altura, anchura o peso de la ruta que afecta a tu vehículo y a cuántos km está, en rojo si no pasas. Sale de serie en camión y autocaravana. (PR 207)
 - 📋 El roadbook marca también esas restricciones (⚠) en su km, para verlas antes de llegar. (PR 207)
@@ -327,6 +331,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - ♿ Nuevo en Ajustes › Accesibilidad: tamaño de letra del 100 % al 200 % (las pantallas se recolocan para que todo se siga viendo), contraste alto, menos movimiento, 🔊 leer en voz alta las ventanas de ayuda y el modo guantes. La app también sigue lo que ya tenga puesto el móvil: letra grande, contraste alto y menos animaciones. (PR 189)
 - La app funciona mejor con TalkBack y VoiceOver (los lectores de pantalla de Android e iPhone) y con teclado: dice en qué pestaña estás, cada bloque plegable tiene su nombre, los «?» de los títulos plegables se pueden tocar aparte, las ventanas de ayuda no pierden el foco y los botones de elegir archivo se alcanzan con el tabulador. (PR 189)
 - Textos y enlaces con más contraste en modo claro, y la declaración de accesibilidad en Ajustes › Accesibilidad. (PR 189)
+
 ## 2.262.0 · 2026-12-20
 - 🧭 Al seguir una pista, el aviso de fuera de pista y el de punto cercano van según tu vehículo: en camión o autocaravana avisan antes (unos 90 o 75 segundos a tu velocidad, al menos 2 o 1,5 km), en bici o a pie de más cerca. Si escribes tus propios valores en Ajustes › Modo conducción, mandan los tuyos. (PR 188)
 - ⏺ Si estabas grabando y la pantalla se apagó, al volver Navegar te dice cuántos minutos estuvo parada la grabación. (PR 188)
