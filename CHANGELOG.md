@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.343.0 · 2026-12-22
-- 📋 Una pantalla con una sola sección, como el Roadbook de Mapa o el Foro, la abre ya desplegada: plegada parecía vacía. El resto sigue saliendo plegado al entrar. (PR 264)
+- 📋 Una pantalla con una sola sección, como el Roadbook de Mapa o el Foro, la abre ya desplegada: plegada parecía vacía. El resto sigue saliendo plegado al entrar. (PR 266)
 
 ## 2.334.0 · 2026-12-22
 - Por dentro: repaso del código de los países nuevos (piezas comunes para las fichas de Exteriores, los costes de vida y la lista de la UE y Schengen, avisos del plan por país en una tabla, mapa sin conexión que se genera más rápido) y pruebas que vigilan que cada país tenga teléfonos de emergencia, zona horaria y revisión automática de seguridad. No cambia nada de lo que ves. (PR 261)
