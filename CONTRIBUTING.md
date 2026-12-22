@@ -47,7 +47,8 @@ No hay paso de compilación ni dependencias en tiempo de ejecución: lo que hay 
    (receta siguiente).
 5. Añádela a [docs/MODULOS.md](docs/MODULOS.md).
 6. `tests/views.test.js` la pinta sola en `npm test`; añade sus flujos al grupo de `tests/e2e/` que le toca
-   (lo común, como `page`, `go` u `ok`, está en `tests/e2e/comun.mjs`).
+   (lo común, como `page`, `go` u `ok`, está en `tests/e2e/comun.mjs`). Cada grupo empieza con la app recién abierta y sin
+   datos: no puede contar con lo que haga otro. Para correr solo uno: `node tests/e2e.mjs ruta`.
 
 ### Un bloque nuevo dentro de una pantalla
 

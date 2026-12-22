@@ -1,5 +1,5 @@
 // Pruebas de pantalla: Gastos y Diario del día, Hoy, En ruta con el cuentakilómetros, gasolineras, talleres, sitios útiles, Cuaderno, Libro, rutas base, equipaje y mis sitios.
-// Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
+// Las corre tests/e2e.mjs, con su propio navegador y sus datos.
 import {assert, errors, go, keepOpen, ok, page, pick} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
@@ -488,9 +488,10 @@ export default async () => {
     assert.match(main, /No cabe: no apto para vehículos grandes según iOverlander/);
     assert.doesNotMatch(main, /Cerrado IO/);
     assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.ioSites.items.length), 1, 'guardado en el estado del móvil');
-    page.once('dialog', d => d.accept());
     await go('mapa');
-    await page.$eval('#ioverlander', d => { d.open = true; }); await page.click('[data-act=ioDel]'); await page.waitForTimeout(300);
+    await page.$eval('#ioverlander', d => { d.open = true; });
+    page.once('dialog', d => d.accept()); // justo antes: si algo falla arriba, no queda uno pendiente que rompa la prueba siguiente
+    await page.click('[data-act=ioDel]'); await page.waitForTimeout(300);
     assert.doesNotMatch(await page.textContent('main'), /Playa IO/);
   });
 

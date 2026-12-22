@@ -1,5 +1,5 @@
 // Pruebas de pantalla: Mapas y relieve sin conexión, y listas por país en Fuentes.
-// Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
+// Las corre tests/e2e.mjs, con su propio navegador y sus datos.
 import {mkdtemp, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -264,7 +264,9 @@ export default async () => {
       S.settings.mapsUrl = 'https://zona.invalid/resolve/main/'; S.settings.reliefUrl = 'https://zona.invalid/relieve/resolve/main/';
       window.__z = {}; b.RETRY.every = 500;
       window.__colors = () => Math.max(0, ...[...document.querySelectorAll('#zmap canvas')].filter(c => c.width).map(c => { // colores distintos en el mapa: 1, liso
-        const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return new Set(Array.from({length: 400}, (_, i) => d.slice(i * 640, i * 640 + 4).join())).size; }));
+        const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; 
+        // solo lo ya pintado: una tesela en marcha es transparente (y más pequeña), y contaba como otro color
+        return new Set(Array.from({length: 400}, (_, i) => d.slice(i * 640, i * 640 + 4)).filter(p => p[3]).map(p => p.join())).size; }));
       for (const [id, make] of [['zmap', () => b.ownBaseLayer(L, idx)], ['zrel', () => b.reliefLayer(L, idx, 'tilePane')]]) {
         const d = document.createElement('div'); d.id = id; d.style.cssText = 'width:300px;height:300px'; document.body.append(d);
         window.__z[id] = L.map(d).setView([34, -5], 6); (await make()).addTo(window.__z[id]);

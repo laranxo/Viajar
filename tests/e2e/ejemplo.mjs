@@ -1,6 +1,6 @@
 // Pruebas de pantalla del viaje de ejemplo (js/ejemplo.js): se abre con un botón, cada pantalla tiene algo que enseñar,
 // la banda cabe en el móvil y «Volver a mi perfil» deja tus datos como estaban. En su propia pestaña: no toca el estado común.
-import {URL0, assert, browser, ok, openFolds} from './comun.mjs';
+import {URL0, assert, browser, ok, openExample, openFolds} from './comun.mjs';
 
 /** Corre las pruebas del grupo. */
 export default async () => {
@@ -15,7 +15,7 @@ export default async () => {
     try {
       await p.goto(URL0 + '#ayuda'); await p.waitForTimeout(600);
       const before = await S();
-      await p.click('[data-act=exOpen]'); await p.waitForTimeout(800);
+      await openExample(p);
       assert.match(p.url(), /#panel$/);
       assert.ok(await p.isVisible('.ej-bar'), 'banda del ejemplo');
       const bar = await p.evaluate(() => { const r = document.querySelector('.ej-bar').getBoundingClientRect(); return {w: r.right, h: r.height, sw: document.documentElement.scrollWidth}; });
@@ -66,7 +66,7 @@ export default async () => {
       await p.route(u => !u.href.startsWith(URL0), r => r.abort());
       const box = sel => p.locator(sel).first().evaluate(e => { const r = e.getBoundingClientRect(); return {w: r.width, h: r.height, x: r.x, right: r.right}; });
       try {
-        await at('ayuda'); await p.click('[data-act=exOpen]'); await p.waitForTimeout(800);
+        await openExample(p);
         await at('mapa');
         const lg = await box('.tracks .trk .lg'), name = await box('.tracks .trk .tn'), data = await box('.tracks .trk .tk');
         assert.deepEqual([lg.w, lg.h], [12, 12], 'el color de la pista, un cuadrado');

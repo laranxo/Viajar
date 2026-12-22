@@ -1,5 +1,5 @@
 // Pruebas de pantalla: Arranque, dos ventanas, archivos con código, recordatorio de copia, coma decimal, rutas base y fichas de seguridad.
-// Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
+// Las corre tests/e2e.mjs, con su propio navegador y sus datos.
 import {FAIL, HF0, URL0, assert, browser, go, ok, page, readFile} from './comun.mjs';
 
 // Una ventana nueva tarda en arrancar (más en Actions): espera a que el estado esté cargado, no un tiempo fijo.

@@ -8,7 +8,7 @@
 // Necesita el paquete «axe-core» (como «playwright», sin guardarlo: npm install --no-save axe-core).
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {page, go, ok, errors, allTabs, assert} from './comun.mjs';
+import {page, go, ok, errors, allTabs, assert, openExample, started} from './comun.mjs';
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -36,6 +36,7 @@ const overflow = page => page.evaluate(() => {
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
+  await openExample(); // con gastos, diario y papeles: vacías, las pantallas enseñan mucho menos
   const tabs = await allTabs();
   const setLocal = kv => page.evaluate(kv => { for (const [k, v] of Object.entries(kv)) v ? localStorage.setItem(k, v) : localStorage.removeItem(k); }, kv);
   const reset = async () => { await setLocal({'xo.letra': '', 'xo.contraste': '', 'xo.quieto': ''}); await page.emulateMedia({colorScheme: 'light', contrast: 'no-preference', reducedMotion: 'no-preference'}); };
@@ -81,7 +82,7 @@ export default async () => {
       assert.ok(await page.evaluate(() => document.documentElement.hasAttribute('data-grande')), '150 %: pantallas recolocadas');
       await page.locator('input[data-ch=a11y][data-k=contrast]').check(); await page.waitForTimeout(300);
       await page.locator('input[data-ch=a11y][data-k=calm]').check(); await page.waitForTimeout(300);
-      await page.reload(); await page.waitForTimeout(300);
+      await page.reload(); await started(); await page.waitForTimeout(300);
       // index.html lo aplica antes de pintar (sin destello) y js/a11y.js lo mantiene
       assert.deepEqual(await page.evaluate(() => { const r = document.documentElement; return [r.style.fontSize, r.hasAttribute('data-contraste'), r.hasAttribute('data-quieto')]; }), ['150%', true, true]);
       await page.locator('input[data-ch=a11y][data-k=contrast]').uncheck(); await page.waitForTimeout(300);
@@ -117,7 +118,7 @@ export default async () => {
       await page.click('#helpBtn'); await page.waitForSelector('#helpPanel');
       assert.equal(await page.locator('#helpPanel .panel-read').count(), 0, 'sin el ajuste, sin botón');
       await page.keyboard.press('Escape');
-    } finally { await page.reload(); await page.waitForTimeout(300); }
+    } finally { await page.reload(); await started(); await page.waitForTimeout(300); }
     assert.deepEqual(errors, []);
   });
 
@@ -136,7 +137,7 @@ export default async () => {
     await page.keyboard.press('Escape'); await page.waitForTimeout(200);
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'helpBtn');
     // «Saltar al contenido»: primer elemento con el tabulador
-    await go('panel'); await page.reload(); await page.waitForTimeout(500); await page.keyboard.press('Tab');
+    await go('panel'); await page.reload(); await started(); await page.waitForTimeout(500); await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'skip');
     await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'main');

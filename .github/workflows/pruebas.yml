@@ -1,5 +1,6 @@
 # Pruebas en cada PR y en cada push a main: npm test (unitarias), npm run check (sintaxis) y las pruebas de pantalla
 # en Chromium (Android) y en WebKit (el motor de Safari, el único navegador del iPhone). Gratis en GitHub Actions.
+# Un push a main con el mismo código que un PR ya probado en verde no las repite.
 # Los mapas reales están en Hugging Face; la prueba del mapa usa tests/fixtures/MA-N.pmtiles.
 name: Pruebas
 on:
@@ -13,24 +14,70 @@ concurrency:
   group: pruebas-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  pruebas:
+  # ¿El código que entra en main es, archivo por archivo, el de un PR con todo en verde? Ante la duda, se prueba.
+  previo:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    # WebKit instala sus dependencias con apt: con el espejo de Ubuntu lento, solo eso pasó de 20 min (PR 82)
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        browser: [chromium, webkit]
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    outputs:
+      probado: ${{ steps.ver.outputs.probado }}
+    steps:
+      - id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          tree() { gh api "repos/$REPO/git/commits/$1" --jq .tree.sha; }
+          head=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq "[.[] | select(.merge_commit_sha == \"$SHA\")][0].head.sha // empty")
+          [ -n "$head" ] || { echo "No viene de un PR: se prueba"; exit 0; }
+          # en variables sueltas: si GitHub no contesta, el paso falla aquí y se prueba
+          a=$(tree "$head"); b=$(tree "$SHA")
+          [ -n "$a" ] && [ "$a" = "$b" ] || { echo "El código no es el del PR: se prueba"; exit 0; }
+          verdes=$(gh api "repos/$REPO/commits/$head/check-runs?per_page=100" --jq '[.check_runs[] | select(.app.slug == "github-actions" and .conclusion == "success") | .name | select(. == "unitarias" or . == "pruebas (chromium)" or . == "pruebas (webkit)")] | unique | length')
+          [ "$verdes" = 3 ] || { echo "El PR no lo tiene todo en verde: se prueba"; exit 0; }
+          echo "Mismo código que $head, ya en verde: no se repite"
+          echo "probado=si" >> "$GITHUB_OUTPUT"
+  # Fuera de la imagen de Playwright: algunas unitarias usan python3, que allí no está
+  unitarias:
+    needs: previo
+    if: ${{ !cancelled() && needs.previo.outputs.probado != 'si' }}
+    name: unitarias
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Unitarias y sintaxis
-        if: matrix.browser == 'chromium'
-        run: npm test && npm run check
-      - name: Navegador para las pruebas de pantalla (${{ matrix.browser }})
-        run: npm install --no-save --no-package-lock playwright axe-core && npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm test && npm run check
+  pruebas:
+    needs: previo
+    if: ${{ !cancelled() && needs.previo.outputs.probado != 'si' }}
+    name: pruebas (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    # Imagen oficial de Playwright, con los navegadores y sus dependencias ya puestos: instalarlos con apt se quedaba
+    # hasta 25 min parado con el espejo de Ubuntu lento. Su versión y la del paquete «playwright» tienen que ser la misma.
+    container:
+      image: mcr.microsoft.com/playwright:v${{ matrix.playwright }}-resolute
+      options: --user 1001 --ipc=host
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+        playwright: ['1.66.1']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Paquetes de las pruebas de pantalla
+        run: npm install --no-save --no-package-lock playwright@${{ matrix.playwright }} axe-core
       - name: Pruebas de pantalla (${{ matrix.browser }})
         run: node tests/e2e.mjs
         env:
