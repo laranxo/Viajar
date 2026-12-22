@@ -57,7 +57,8 @@ const climbBar = bar => html`<div class="climb-bar" aria-hidden="true">${bar.map
 const WIND_OLD_H = 3;
 /** Cada dato: (contexto) → HTML. C: {R, T, i, kmIn, toNext, engine, fuel, real, L, at, strips}. */
 const ITEMS = {
-  next: C => html`<div class="drive-next">${big(t('er.drive.next'), C.L.B.name, `${C.L.l.terrain === 'ferry' ? '⛴ ' + TERRAINS.ferry : fmt(C.toNext) + ' km'} · ${cname(C.L.B.country)}`)}</div>`,
+  next: C => html`<div class="drive-next">${big(t('er.drive.next'), C.L.B.name,
+    html`${C.L.l.terrain === 'ferry' ? '⛴ ' + TERRAINS.ferry : fmt(C.toNext) + ' km'}<span class="cty"> · ${cname(C.L.B.country)}</span>`)}</div>`,
   light: C => {
     const P = lightPlan(C.R.legs, C.i, C.kmIn, C.toNext, S.vehicle.speed, C.at), tz = tzAt(C.at.country, C.at.lat, C.at.lon), h = x => fdate(x, 'time', tz);
     if (P.polar) return grid(big(t('drv.light'), '—', t('drv.polar')));
