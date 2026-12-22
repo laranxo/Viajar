@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Tiempo y avisos (NWS, Canadá, EFFIS), unidades, restricciones, dónde dormir, mascotas, parques, plan de regreso y tipos de vehículo.
-// Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {assert, errors, gc, go, keepOpen, ok, page} from './comun.mjs';
+// Las corre tests/e2e.mjs, con su propio navegador y sus datos.
+import {assert, errors, gc, go, keepOpen, ok, page, started} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -282,7 +282,7 @@ export default async () => {
     const old = await page.evaluate(async () => { const M = await import('./js/model.js'), sc = M.scn(), o = structuredClone({legs: sc.legs, days: sc.days});
       const L = (a, b) => ({a, b, terrain: 'convencional', km: 500, toll: null, ferryEur: null});
       sc.legs = [L('ALG', 'TNM'), L('TNM', 'ALX'), L('ALX', 'TIA'), L('TIA', 'BEG'), L('BEG', 'EDR'), L('EDR', 'BWI')]; sc.days = {...sc.days, ES: 3}; await M.save(); return o; });
-    await page.reload(); await page.waitForTimeout(500); // misma pantalla: repintar con la ruta nueva
+    await page.reload(); await started(); await page.waitForTimeout(500); // misma pantalla: repintar con la ruta nueva
     const rows = async txt => (await page.locator('main .warn', {hasText: txt}).allTextContents()).join('|');
     assert.match(await rows('prohibido llevarlo o volarlo'), /^Marruecos: prohibido/, 'Egipto no va con Marruecos');
     assert.match(await rows('Ministerio de Defensa'), /^Egipto: .*7 años de cárcel.*GOV\.UK, Egypt, consultado/);
@@ -293,7 +293,7 @@ export default async () => {
     const many = await page.evaluate(async () => (await import('./js/drones.js')).dronePlan((await import('./js/calc.js')).compute((await import('./js/model.js')).scn()).visited));
     for (const x of many) assert.match(await page.locator('main .warn', {hasText: DRONE_TXT[x.k]}).getAttribute('class'), [/\binfo\b/, /^warn\s+small$/, /\bbad\b/][x.lvl], `${x.k}: color de su nivel`);
     await page.evaluate(async o => { const M = await import('./js/model.js'); Object.assign(M.scn(), o); await M.save(); }, old);
-    await page.reload(); await page.waitForTimeout(500);
+    await page.reload(); await started(); await page.waitForTimeout(500);
     await page.uncheck('[data-ch=petSet]'); await page.waitForTimeout(300);
     assert.doesNotMatch(await page.textContent('main'), /pasaporte europeo para animales/);
   });

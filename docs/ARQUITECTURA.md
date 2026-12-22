@@ -304,18 +304,19 @@ dos «?» juntos.
 | Orden | Qué comprueba | Dónde |
 |---|---|---|
 | `npm test` | Lógica sin navegador (`node --test`): cálculo, rutas, diario, sincronizar, idiomas, ayuda, versiones… También pinta todas las pantallas con un DOM mínimo (`tests/helpers.mjs`) y comprueba que no salen `NaN` ni `undefined`, que cada `data-act` tiene manejador y cada número su regla. | `tests/*.test.js` |
-| `npm run e2e` | Navegador real (Playwright, Chromium) a tamaño de móvil, sin red exterior: todas las pantallas, flujos principales, tutoriales, actualización, mapas con un `.pmtiles` de prueba. | `tests/e2e.mjs` corre en orden los grupos de `tests/e2e/` (uno por pantalla o tema) con lo común de `tests/e2e/comun.mjs` |
+| `npm run e2e` | Navegador real (Playwright, Chromium) a tamaño de móvil, sin red exterior: todas las pantallas, flujos principales, tutoriales, actualización, mapas con un `.pmtiles` de prueba. | `tests/e2e.mjs` corre los grupos de `tests/e2e/` (uno por pantalla o tema), tres a la vez y cada uno con su navegador y sus datos (reparto en `tests/e2epool.mjs`), con lo común de `tests/e2e/comun.mjs` |
 | `npm run e2e:webkit` | Lo mismo en WebKit, el motor de Safari en iPhone. | `tests/e2e.mjs` y `tests/e2e/` |
 | `npm run check` | Sintaxis de todos los módulos. | `package.json` |
 
 GitHub Actions (`.github/workflows/pruebas.yml`) pasa `npm test`, `npm run check` y la e2e en Chromium y WebKit en
-cada PR y en cada push a `main`.
+cada PR, con los navegadores de la imagen oficial de Playwright (la versión se cambia en un solo sitio, `matrix.playwright`).
+Al fusionar en `main` solo las repite si el código no es idéntico al de un PR con todo en verde.
 
 ## Flujos de GitHub Actions
 
 | Workflow | Cuándo | Qué hace |
 |---|---|---|
-| `pruebas.yml` | Cada PR y push a `main` | Todas las pruebas |
+| `pruebas.yml` | Cada PR y push a `main` | Todas las pruebas (en `main`, solo si ese código no se probó ya en su PR) |
 | `mapas.yml` | Al cambiar `tools/mapas.json`, cada tres meses o a mano | Recorta el mapa base de Protomaps por zona y lo sube a Hugging Face (secreto `HF_TOKEN`). Solo las zonas nuevas o cambiadas (`tools/mapas_plan.mjs`), para que las ya descargadas no pidan «Actualizar»; todas, cada trimestre |
 | `relieve.yml` | A mano o al cambiar `tools/relieve.json`, `tools/relieve.py` o `tools/mapas.json` | Sombreado de relieve por zona con Copernicus DEM, a Hugging Face |
 | `fichas-hf.yml` | A mano o al cambiar `tools/mapas.json`, `tools/relieve.json`, `tools/hf_fichas.py` o `data/db.json` | Sube a Hugging Face la descripción (README) de los mapas y del relieve con la lista real de países y zonas |

@@ -1,5 +1,5 @@
 // Pruebas de pantalla: Ruta y Mapa (una sola ruta, editar en el mapa), partidas, sugerencias, flechas y mapa con dos dedos.
-// Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
+// Las corre tests/e2e.mjs, con su propio navegador y sus datos.
 import {ENGINE, URL0, assert, browser, errors, go, ok, page, pick} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */

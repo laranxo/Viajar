@@ -1,5 +1,5 @@
 // Pruebas de pantalla: Consumo, Diario, Hoy, Países, GPX y KML, clima, recordatorios, Papeles y Panel.
-// Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
+// Las corre tests/e2e.mjs, con su propio navegador y sus datos.
 import {assert, go, ok, page, readFile, pick, until} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */

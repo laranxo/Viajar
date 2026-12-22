@@ -1,9 +1,9 @@
 // Pruebas de pantalla: Tutoriales, versión nueva, instalar en iPhone, foro, campos numéricos, Países, nacionalidad, moneda y relieve.
-// Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
+// Las corre tests/e2e.mjs, con su propio navegador y sus datos.
 import {mkdtemp, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {shortHash} from '../../tools/huellas.mjs';
-import {DELAY, FAIL, OVERRIDE, ROOT, SEEN, SHOTS, URL0, askSw, assert, browser, engine, go, join, ok, page, readFile, openFolds} from './comun.mjs';
+import {DELAY, FAIL, OVERRIDE, ROOT, SEEN, SHOTS, URL0, askSw, assert, browser, engine, go, join, ok, page, readFile, openFolds, started} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -119,7 +119,7 @@ export default async () => {
       await check();
       await p.waitForFunction(() => /última versión/.test(document.querySelector('#toast').textContent), null, {timeout: 10000});
       // la app se abre sin conexión (todo sale de la copia guardada)
-      await ctx.setOffline(true); await p.reload(); await p.waitForTimeout(800);
+      await ctx.setOffline(true); await p.reload(); await started(p); await p.waitForTimeout(800);
       assert.match(await p.textContent('main'), /Acerca de/);
       await check();
       await p.waitForFunction(() => /Sin conexión/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
@@ -240,17 +240,17 @@ export default async () => {
     await p.route(u => !u.href.startsWith(URL0), r => r.abort());
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     try {
-      await p.goto(URL0 + '#panel'); await p.waitForTimeout(500);
+      await p.goto(URL0 + '#panel'); await started(p); await p.waitForTimeout(500);
       // sin instalar, «Instalar» no empuja fuera ⚙ ni «?» y el escenario se lee: a 390 y 320 px, en español y en alemán (C-01, C-04)
       const fits = () => p.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect();
         return {inst: r('#instBtn').width, help: r('#helpBtn').right <= innerWidth, set: r('#setBtn').right <= innerWidth, scn: r('#scnSel').width}; });
       for (const [w, lang] of [[390, 'es'], [320, 'es'], [320, 'de']]) {
         await p.setViewportSize({width: w, height: 700});
-        if (lang !== 'es') { await p.evaluate(async l => { await (await import('./js/i18n.js')).chooseLang(l); }, lang); await p.reload(); await p.waitForTimeout(500); }
+        if (lang !== 'es') { await p.evaluate(async l => { await (await import('./js/i18n.js')).chooseLang(l); }, lang); await p.reload(); await started(p); await p.waitForTimeout(500); }
         const f = await fits();
         assert.ok(f.inst > 0 && f.inst <= 40 && f.help && f.set && f.scn >= 100, `cabecera a ${w} px en ${lang}: ${JSON.stringify(f)}`);
       }
-      await p.evaluate(async () => { await (await import('./js/i18n.js')).chooseLang(''); }); await p.reload(); await p.waitForTimeout(500);
+      await p.evaluate(async () => { await (await import('./js/i18n.js')).chooseLang(''); }); await p.reload(); await started(p); await p.waitForTimeout(500);
       await p.setViewportSize({width: 390, height: 844});
       await p.click('#instBtn'); await p.waitForTimeout(300);
       assert.equal(await p.evaluate(() => location.hash), '#ajustes');
@@ -259,7 +259,7 @@ export default async () => {
       assert.ok(await p.evaluate(() => document.querySelector('#instalar').getBoundingClientRect().top < innerHeight), 'se ve el apartado');
       // abierta desde la pantalla de inicio (navigator.standalone): ni botón ni pasos
       await p.addInitScript(() => Object.defineProperty(navigator, 'standalone', {value: true}));
-      await p.reload(); await p.waitForTimeout(500);
+      await p.reload(); await started(p); await p.waitForTimeout(500);
       assert.ok(await p.locator('#instBtn').isHidden());
       assert.match(await p.textContent('#instalar + .card'), /app instalada/);
       assert.deepEqual(errs, []);

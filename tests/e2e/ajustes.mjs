@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Ajustes, Novedades, copias, perfiles, sincronizar, errores, listas largas, Papeles, ficha de emergencia, vehículo, apariencia y CSV.
-// Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {URL0, assert, browser, chooseFile, errors, go, ok, page, pick, readFile, until} from './comun.mjs';
+// Las corre tests/e2e.mjs, con su propio navegador y sus datos.
+import {URL0, assert, browser, chooseFile, errors, go, ok, page, pick, readFile, until, started} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -225,7 +225,7 @@ export default async () => {
     await page.waitForFunction(() => /Prueba e2e/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
     assert.equal(await count(), 0, 'el perfil nuevo empieza vacío');
     assert.match(await page.textContent('main'), /La copia es solo del perfil «Prueba e2e»\. Tienes 2 perfiles/, 'avisa de que la copia es de un perfil (A-11)');
-    await page.reload(); await page.waitForTimeout(800); // al volver a abrir sigue en el perfil nuevo
+    await page.reload(); await started(); await page.waitForTimeout(800); // al volver a abrir sigue en el perfil nuevo
     assert.equal(await page.locator('[data-ch=profSel] option:checked').textContent(), 'Prueba e2e');
     assert.equal(await count(), 0);
     await page.selectOption('[data-ch=profSel]', {label: 'Mi perfil'}); await page.waitForTimeout(400);
@@ -404,7 +404,7 @@ export default async () => {
     await page.click('[data-act=theme][data-v=claro]'); await page.waitForTimeout(200);
     const light = await bg();
     assert.notEqual(light, sysDark);
-    await page.reload(); await page.waitForTimeout(500);
+    await page.reload(); await started(); await page.waitForTimeout(500);
     assert.equal(await page.evaluate(() => document.documentElement.dataset.tema), 'claro');
     assert.equal(await page.evaluate(() => document.documentElement.dataset.modo), 'claro');
     assert.equal(await bg(), light);

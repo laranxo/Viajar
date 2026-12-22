@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Primer uso, menú, bloques plegables, ayuda, cabecera y pestañas.
-// Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {URL0, allTabs, assert, browser, errors, go, keepOpen, ok, page} from './comun.mjs';
+// Las corre tests/e2e.mjs, con su propio navegador y sus datos.
+import {URL0, allTabs, assert, browser, errors, go, keepOpen, ok, page, started} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -141,7 +141,7 @@ export default async () => {
       assert.equal(await page.isVisible(body), true, 'sigue abierto al repintar');
       await go('panel'); await go('ajustes');
       assert.equal(await page.isVisible(body), false, 'al volver, plegado como de serie (Manu 2026-12-21)');
-      await page.waitForTimeout(300); await page.reload(); await page.waitForTimeout(500);
+      await page.waitForTimeout(300); await page.reload(); await started(); await page.waitForTimeout(500);
       assert.equal(await page.isVisible(body), false, 'nada se guarda');
       await page.click('#instalar .fold-b'); await page.click('#instalar .fold-b');
       assert.equal(await page.isVisible(body), false);

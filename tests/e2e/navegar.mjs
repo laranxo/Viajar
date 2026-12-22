@@ -1,6 +1,6 @@
 // Pruebas de pantalla: En ruta, modo conducción, Mapa y Navegar (seguir GPX, parcial, puntos, roadbook, potencia) y modo guantes.
-// Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {HF0, URL0, assert, browser, chooseFile, go, jpeg, ok, page, pick, readFile, until} from './comun.mjs';
+// Las corre tests/e2e.mjs, con su propio navegador y sus datos.
+import {HF0, URL0, assert, browser, chooseFile, go, jpeg, ok, page, pick, readFile, until, started} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -218,18 +218,21 @@ export default async () => {
     // en Ajustes › Modo conducción: a cuántos metros avisa (lo de fuera de los límites se ajusta al borde) y el pitido
     // cada cambio vuelve a pintar Ajustes: se espera a que se guarde antes del siguiente (si no, se pierde lo escrito)
     const setIs = (k, v) => until(async ([k, v]) => (await import('./js/model.js')).S.settings[k] === v, [k, v]);
-    await go('ajustes'); await page.fill('[data-ch=folSet][data-k=folOff]', '5000'); await page.dispatchEvent('[data-ch=folSet][data-k=folOff]', 'change');
-    await setIs('folOff', 2000);
-    await page.uncheck('[data-ch=folSound]'); await setIs('folSound', false);
-    // la distancia con decimales admite la coma, como todos los campos de números de la app
-    await page.fill('[data-ch=folSet][data-k=folNear]', '0,5'); await page.dispatchEvent('[data-ch=folSet][data-k=folNear]', 'change');
-    await setIs('folNear', 0.5);
-    // vacío: vuelve a lo del vehículo (el camión, 100 m), que sale de muestra en el campo
-    await page.fill('[data-ch=folSet][data-k=folOff]', ''); await page.dispatchEvent('[data-ch=folSet][data-k=folOff]', 'change');
-    await until(async () => !('folOff' in (await import('./js/model.js')).S.settings));
-    assert.equal(await page.getAttribute('[data-ch=folSet][data-k=folOff]', 'placeholder'), '100');
-    assert.match(await page.textContent('#conduccion + .card'), /90 s/);
-    await page.evaluate(async () => { const M = await import('./js/model.js'); delete M.S.settings.folOff; delete M.S.settings.folSound; delete M.S.settings.folNear; await M.save(); });
+    // y escribir y avisar van en un solo paso: entre los dos, el repintado del cambio anterior borraba lo escrito
+    const write = (k, v) => page.evaluate(([k, v]) => { const el = document.querySelector(`[data-ch=folSet][data-k=${k}]`); el.value = v; el.dispatchEvent(new Event('change', {bubbles: true})); }, [k, v]);
+    try {
+      await go('ajustes'); await write('folOff', '5000'); await setIs('folOff', 2000);
+      await page.uncheck('[data-ch=folSound]'); await setIs('folSound', false);
+      // la distancia con decimales admite la coma, como todos los campos de números de la app
+      await write('folNear', '0,5'); await setIs('folNear', 0.5);
+      // vacío: vuelve a lo del vehículo (el camión, 100 m), que sale de muestra en el campo
+      await write('folOff', '');
+      await until(async () => !('folOff' in (await import('./js/model.js')).S.settings));
+      assert.equal(await page.getAttribute('[data-ch=folSet][data-k=folOff]', 'placeholder'), '100');
+      assert.match(await page.textContent('#conduccion + .card'), /90 s/);
+    } finally { // que un fallo aquí no cambie los avisos de las pruebas siguientes
+      await page.evaluate(async () => { const M = await import('./js/model.js'); delete M.S.settings.folOff; delete M.S.settings.folSound; delete M.S.settings.folNear; await M.save(); });
+    }
   });
 
   await ok('Navegar abre rápido aunque Hugging Face tarde: el índice de mapas no se espera cada vez', async () => {
@@ -1332,7 +1335,7 @@ export default async () => {
     assert.ok(await h('button.sm') >= 48 && await h('button.sm') > before, 'botones pequeños más grandes'); // i18n: no
     assert.ok(await h('main button:not(.hq):not(.fold-b):not(.maxb)') >= 48);
     assert.ok(await h('input[data-ch=a11y][data-k=gloves]') >= 26, 'casilla grande'); // i18n: no
-    await page.reload(); await page.waitForTimeout(500);
+    await page.reload(); await started(); await page.waitForTimeout(500);
     assert.ok(await page.evaluate(() => document.documentElement.hasAttribute('data-guantes')), 'se mantiene al recargar'); // i18n: no
     await go('enruta');
     assert.ok(await h('[data-act=driveOn]') >= 48);
