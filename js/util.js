@@ -139,15 +139,15 @@ let toastTimer;
 export function toast(msg, fb) {
   const el = $('#toast'); if (!el) return;
   el.textContent = msg; el.style.display = 'flex';
-  const long = twoLines(el, msg);
-  if (fb) el.insertAdjacentHTML?.('beforeend', ` <button type="button" class="sm" data-fb="${esc(fb.kind)}" data-about="${esc(fb.about || '')}">${esc(fb.label)}</button>`);
+  const long = twoLines(el, msg, fb && ` <button type="button" class="sm" data-fb="${esc(fb.kind)}" data-about="${esc(fb.about || '')}">${esc(fb.label)}</button>`);
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.style.display = 'none'; }, fb || long ? 8000 : 3500);
 }
-/** Deja el aviso en dos líneas; si no cabe, añade «Ver todo», que lo abre entero y lo deja hasta tocarlo otra vez. true si no cabía. */
-function twoLines(el, msg) {
+/** Deja el aviso (con su botón extra, si lo lleva) en dos líneas; si no cabe, añade «Ver todo», que lo abre entero y lo deja hasta tocarlo otra vez. true si no cabía. */
+function twoLines(el, msg, extra) {
   if (!el.replaceChildren) return false; // sin página (pruebas)
   const p = document.createElement('span'); p.className = 'two'; p.textContent = msg;
   el.replaceChildren(p);
+  if (extra) el.insertAdjacentHTML('beforeend', extra); // antes de medir: estrecha el texto
   if (p.scrollHeight <= p.clientHeight + 2) return false;
   const b = document.createElement('button'); b.type = 'button'; b.className = 'sm'; b.textContent = t('u.seeAll'); // i18n: no (atributos)
   b.onclick = () => {

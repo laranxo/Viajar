@@ -202,6 +202,7 @@ async function start() {
   window.addEventListener('hashchange', async () => { await linkAlerts(); if (!await linkCode()) render(); }); // #apoyo=código lleva a Ajustes; #avisos=… al Mapa
   window.addEventListener('online', () => { flushNotes(); if (autoUpdate()) updateAll(false, render); else render(); }); // y el aviso de conexión al día
   window.addEventListener('offline', render);
+  initMapAsk(); // «Te faltan N mapas de tu ruta»
   // imprimir desde el menú del navegador también: la pantalla se prepara (beforePrint) y se despliega lo plegado
   window.addEventListener('beforeprint', () => { current?.beforePrint?.(); openForPrint(); });
   labelStackedTables();
@@ -252,5 +253,4 @@ autoHideHeader();
 initScrollNav();
 initFold();
 initInstall();
-initMapAsk();
 start();

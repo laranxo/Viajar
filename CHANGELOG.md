@@ -10,7 +10,7 @@ Cómo se escribe (lo comprueba `npm test`):
 
 ## 2.340.0 · 2026-12-22
 - El aviso de mapas sin descargar ya no tapa la pantalla: al empezar a navegar, una línea («Te faltan 2 mapas de tu ruta») con «Descargar», que dice cuánto ocupan, y «Ahora no». Tocando la línea ves cuáles son. (PR 263)
-- Sale una vez por viaje, y otra solo si la ruta pasa a necesitar otros mapas; si te quedas sin cobertura antes, te lo dice y te los ofrece al volver la conexión. Al salir de Navegar se quita. (PR 263)
+- Sale hasta que contestas, una vez por viaje, y otra solo si la ruta pasa a necesitar otros mapas; si te quedas sin cobertura antes, te lo dice y te los ofrece al volver la conexión. Al salir de Navegar se quita. (PR 263)
 - Cuenta solo los mapas de las zonas por las que pasa la ruta, no los de todo el país: de Algeciras a Tánger ya no pide el de Canarias. (PR 263)
 - Todos los avisos breves ocupan dos líneas como mucho y usan el ancho de la pantalla; si el texto es más largo, «Ver todo» lo abre. (PR 263)
 - En Navegar y en el mapa a pantalla completa los avisos breves quedaban escondidos detrás y solo se veían al salir: ahora salen encima, sin tapar «Llegué». (PR 263)

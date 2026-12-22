@@ -85,9 +85,11 @@ export default async () => {
       assert.equal(await page.isVisible('#ask li'), false, 'la lista, plegada');
       await page.click('#ask summary'); assert.match(await page.textContent('#ask li'), /^Marruecos sur [\d,.]+ MB$/, 'nombre corto, sin ciudades'); // i18n: no
       await page.click('[data-act=driveOff]'); assert.equal(await seen(), false, 'al salir de Navegar se quita');
-      await ask(); assert.equal(await seen(), false, 'una vez por viaje');
+      await ask(); assert.equal(await seen(), true, 'sin contestar, se vuelve a preguntar');
+      await page.evaluate(() => { dispatchEvent(new Event('online')); }); await page.waitForTimeout(200); assert.equal(await seen(), true, 'un corte de cobertura no se la lleva');
+      await page.click('#ask [data-ask=no]'); await ask(); assert.equal(await seen(), false, 'contestada, una vez por viaje');
       // sin cobertura antes de preguntar: lo dice, y al volver ofrece descargar
-      await page.evaluate(async () => { (await import('./js/model.js')).S.settings.mapsAsked = {}; });
+      await page.evaluate(() => localStorage.removeItem('xo.mapas'));
       await page.context().setOffline(true); await page.waitForSelector('#ask:not([hidden])', {timeout: 5000});
       assert.match(await page.textContent('#ask'), /Sin cobertura: te falta 1 mapa/); assert.equal(await page.$('#ask [data-ask=get]'), null, 'sin red no ofrece descargar');
       await page.context().setOffline(false); await page.waitForSelector('#ask [data-ask=get]', {timeout: 5000});
@@ -95,9 +97,11 @@ export default async () => {
       await page.waitForFunction(() => /No se pudo descargar|1 mapa descargado/.test(document.querySelector('#toast').textContent), null, {timeout: 30000});
       assert.match(await page.textContent('#toast'), /1 mapa descargado: ya lo tienes sin cobertura/); assert.equal(await seen(), false);
       assert.deepEqual(await miss(), []);
+      await page.evaluate(async () => (await import('./js/basemap.js')).removeMap({file: 'MA-S.pmtiles'}));
+      await ask(); assert.equal(await seen(), true, 'si borras el mapa, vuelve a preguntar'); await page.click('#ask [data-ask=no]');
     } finally {
       HF_INDEX.maps = null; delete MAPS['MA-S']; await page.context().setOffline(false);
-      await page.evaluate(async () => { const {S, save} = await import('./js/model.js'), B = await import('./js/basemap.js'); S.scenarios = S.scenarios.filter(s => s.name !== 'Mapas e2e'); S.active = window.e2eActive; delete S.settings.mapsAsked; await B.removeMap({file: 'MA-S.pmtiles'}); await B.mapIndex(); await save(); });
+      await page.evaluate(async () => { const {S, save} = await import('./js/model.js'), B = await import('./js/basemap.js'); S.scenarios = S.scenarios.filter(s => s.name !== 'Mapas e2e'); S.active = window.e2eActive; localStorage.removeItem('xo.mapas'); await B.removeMap({file: 'MA-S.pmtiles'}); await B.mapIndex(); await save(); });
       await page.evaluate(async () => (await import('./js/events.js')).render());
     }
     assert.deepEqual(errors, []);
@@ -108,6 +112,10 @@ export default async () => {
     assert.equal((await say('Guardado.')).all, false);
     const long = 'Descargado: ' + 'Andalucía oriental y Murcia (Málaga, Granada, Almería), '.repeat(8), x = await say(long);
     assert.ok(x.all && x.w > 0.8 && x.h < 2.7, JSON.stringify(x));
+    // con botón propio («Avisar»), que estrecha el texto: nada queda cortado sin «Ver todo»
+    const cut = await page.evaluate(async () => { (await import('./js/util.js')).toast('⚠ Algo ha fallado (Failed to fetch). Queda apuntado en Ajustes', {kind: 'fallo', about: 'x', label: 'Avisar'});
+      const el = document.querySelector('#toast'), p = el.querySelector('span'); return {over: p.scrollHeight > p.clientHeight + 2, n: el.querySelectorAll('button').length}; });
+    assert.equal(cut.n, cut.over ? 2 : 1, JSON.stringify(cut)); await say(long);
     const before = await page.$eval('#toast', e => e.clientHeight);
     await page.click('#toast button'); assert.equal(await page.textContent('#toast button'), 'Cerrar');
     assert.ok(await page.$eval('#toast', e => e.clientHeight) > before * 2, 'entero'); // i18n: no
