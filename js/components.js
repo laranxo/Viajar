@@ -70,6 +70,7 @@ export function fitMenu(e) {
   const d = e.target;
   if (!d.matches?.('details.smenu') || !d.open) return; // i18n: no (selector)
   const m = d.querySelector('.menu'); // i18n: no (selector)
+  if (getComputedStyle(m).position === 'fixed') return; // en Navegar, hoja abajo: ya cabe (app.css)
   m.style.translate = ''; d.classList.remove('up');
   // todo lo que se mide, antes de escribir (una sola vez de cálculo); #secs solo tapa si está abajo (en tablet va a un lado)
   const r = m.getBoundingClientRect(), w = document.documentElement.clientWidth, top = d.getBoundingClientRect().top,

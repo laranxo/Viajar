@@ -322,7 +322,12 @@ export async function after() {
   Object.entries(layers).forEach(([n, l]) => { if (visible.includes(n)) l.addTo(map); });
   // el control de capas enseña los nombres en el idioma actual; lo guardado son los identificadores
   const named = (o, name) => Object.fromEntries(Object.entries(o).map(([id, l]) => [name(id), l]));
-  L.control.layers(named(bases, baseName), named(layers, layerName)).addTo(map);
+  const lc = L.control.layers(named(bases, baseName), named(layers, layerName)).addTo(map);
+  // ✕ para cerrar la lista (en Navegar sale como hoja abajo, fuera del mapa: Manu 2026-12-22)
+  const x = document.createElement('button');
+  Object.assign(x, {type: 'button', className: 'sheet-x', textContent: '✕', title: t('u.close')}); x.setAttribute('aria-label', t('u.close'));
+  x.addEventListener('click', e => { e.stopPropagation(); lc.collapse(); });
+  lc.getContainer().querySelector('.leaflet-control-layers-list')?.prepend(x); // i18n: no (selector)
   L.control.scale({metric: !imperial(S.settings), imperial: imperial(S.settings)}).addTo(map);
   map.on('popupopen tooltipopen', e => localizeDom((e.popup || e.tooltip).getElement(), S.settings)); // i18n: no (eventos) · millas, galones…
   // fotos y voz de los puntos marcados
