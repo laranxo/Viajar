@@ -139,6 +139,8 @@ export function addToRoute(p, at = where) {
   return commit();
 }
 
+/** País de un punto sin conexión: por las fronteras del mapa del mundo (cargado) o, cerca de la costa, el del lugar conocido más cercano. */
+export const offlineCountry = (lat, lon) => countryAt(lat, lon) || nearestCountry(lat, lon, GUESS_KM);
 /**
  * Lugar para un punto (coordenadas y, si se sabe, nombre y país): con conexión busca su nombre y país en OpenStreetMap;
  * sin ella, el país del lugar conocido más cercano. Solo países que tiene la app (si no, avisa y devuelve null).
@@ -147,7 +149,7 @@ export async function pointPlace(lat, lon, name = '', cc = '', tol = 0.01) {
   if (!name || !DB.countries[cc]) {
     // sin conexión: el país por sus fronteras (mapa sin conexión) o, cerca de la costa, el del lugar conocido más cercano
     await loadWorld();
-    let r = {cc: countryAt(lat, lon) || nearestCountry(lat, lon, GUESS_KM), name: ''};
+    let r = {cc: offlineCountry(lat, lon), name: ''};
     if (navigator.onLine) { try { r = await reverseGeocode(lat, lon); } catch { /* respaldo sin conexión */ } }
     name = name.split(',')[0] || r.name || `${fmt(lat, 4)} ${fmt(lon, 4)}`; // «Pueblo, provincia, país» → «Pueblo»
     cc = DB.countries[cc] ? cc : r.cc;
@@ -186,7 +188,7 @@ export async function layerStops(ly) {
   const ids = [];
   for (const x of pts) {
     // con nombre y cerca de un lugar conocido no hace falta preguntar a OpenStreetMap de qué país es
-    const cc = x.name ? countryAt(x.lat, x.lon) || nearestCountry(x.lat, x.lon, GUESS_KM) : null, p = await pointPlace(x.lat, x.lon, x.name || '', cc || '');
+    const cc = x.name ? offlineCountry(x.lat, x.lon) : null, p = await pointPlace(x.lat, x.lon, x.name || '', cc || '');
     if (p && p.id !== ids.at(-1)) ids.push(p.id);
     if (!cc && navigator.onLine) await sleep(1100); // Nominatim: una petición por segundo como mucho
   }

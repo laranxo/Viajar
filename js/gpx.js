@@ -24,11 +24,17 @@ export function toGpx(name, lines, points, route = null) {
 const rteXml = (name, route) => route?.length > 1 ? `<rte><name>${esc(name)}</name>${route.map(p => // i18n: no (formato GPX)
   `<rtept lat="${p.lat}" lon="${p.lon}">${p.name ? `<name>${esc(p.name)}</name>` : ''}</rtept>`).join('')}</rte>` : '';
 /** Tope de puntos de la ruta (rte) de un GPX importado: las paradas o puntos de paso que se planificaron. */
-export const MAX_RTE_PTS = 500;
+const MAX_RTE_PTS = 500;
 /** Largo máximo del nombre de un punto importado. */
 const NAME_MAX = 120;
 /** ¿Coordenadas válidas (y no el 0,0 de un punto sin posición)? */
 const okPt = p => Number.isFinite(p.lat) && Number.isFinite(p.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180 && !(p.lat === 0 && p.lon === 0);
+/** Ruta (rte) limpia: puntos {lat, lon, name?} con coordenadas válidas y nombre corto, hasta MAX_RTE_PTS; [] si no queda una ruta (dos puntos o más). */
+export function cleanRte(list) {
+  const r = (Array.isArray(list) ? list : []).filter(p => p && okPt(p)).slice(0, MAX_RTE_PTS)
+    .map(p => { const name = typeof p.name === 'string' ? p.name.trim().slice(0, NAME_MAX) : ''; return name ? {lat: p.lat, lon: p.lon, name} : {lat: p.lat, lon: p.lon}; });
+  return r.length > 1 ? r : [];
+}
 /**
  * De la ruta de un GPX importado, los puntos que se hacen paradas: los que tienen nombre, con el primero y el último;
  * si ninguno lo tiene (puntos de forma de Kurviger o Calimoto), todos.
@@ -102,9 +108,8 @@ export function parseGeo(text) {
     });
   });
   const times = timed.length ? lineTimes(timed) : null;
-  const rte = [...doc.querySelectorAll('rtept')].map(p => ({lat: +p.getAttribute('lat'), lon: +p.getAttribute('lon'), name: name(p).trim().slice(0, NAME_MAX)})) // i18n: no
-    .filter(okPt).slice(0, MAX_RTE_PTS).map(p => p.name ? p : {lat: p.lat, lon: p.lon});
-  return {pts: pts.filter(p => !isNaN(p.lat) && !isNaN(p.lon)).slice(0, 3000), lines: budget(lines), ...(times?.total ? {times} : {}), ...(rte.length > 1 ? {rte} : {})};
+  const rte = cleanRte([...doc.querySelectorAll('rtept')].map(p => ({lat: +p.getAttribute('lat'), lon: +p.getAttribute('lon'), name: name(p)}))); // i18n: no
+  return {pts: pts.filter(p => !isNaN(p.lat) && !isNaN(p.lon)).slice(0, 3000), lines: budget(lines), ...(times?.total ? {times} : {}), ...(rte.length ? {rte} : {})};
 }
 
 /** La pista al revés (para recorrerla en el otro sentido): el orden de las líneas y el de sus puntos, sin tocar la entrada. */
