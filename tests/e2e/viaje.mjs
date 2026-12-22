@@ -163,7 +163,7 @@ export default async () => {
   await ok('ruta a GPX (OsmAnd) y KML (Organic Maps): paradas, ferris, repostajes, noches, ★ Mis sitios con nota y fronteras, por grupos (D-07)', async () => {
     await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.siteFavs = {OSM_node_1: {s: {id: 'OSM_node_1', lat: 35.1, lon: -5.2, name: 'Área E2E', cat: 'pernocta'}, note: 'Agua & sombra <ok>', date: '2026-12-18'}}; }); // i18n: no
     await go('panel'); await go('mapa');
-    const get = async k => { const [dl] = await Promise.all([page.waitForEvent('download'), page.click(`[data-act=tripExport][data-k=${k}]`)]); return {name: dl.suggestedFilename(), txt: await readFile(await dl.path(), 'utf8')}; };
+    const get = async k => { const [dl] = await Promise.all([page.waitForEvent('download'), pick(`[data-act=tripExport][data-k=${k}]`)]); return {name: dl.suggestedFilename(), txt: await readFile(await dl.path(), 'utf8')}; };
     const gpx = await get('gpx');
     assert.match(gpx.name, /\.gpx$/);
     for (const g of ['Paradas', 'Ferris', 'Noches', 'Mis sitios', 'Fronteras']) assert.match(gpx.txt, new RegExp(`<type>${g}</type>`), `grupo ${g}`); // i18n: no

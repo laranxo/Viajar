@@ -12,9 +12,10 @@ import {newLayer} from './markui.js';
 import {loadWorld} from './mapsvg.js';
 import {offlineCountry} from './stopsui.js';
 
-/** Botones del paquete: guardar el del escenario activo y abrir uno. */
-export const packButtons = () => html`<button data-act="tripPack">📦 ${t('pack.save')}</button>
-  <label class="btn" for="packIn">📦 ${t('pack.open')}</label><input type="file" id="packIn" data-ch="packImport" accept=".json,application/json" hidden>`;
+/** Opciones del paquete para un menú «⋯»: guardar el del escenario activo y abrir uno (con el campo packInput fuera del menú). */
+export const packItems = () => [html`<button class="sm" data-act="tripPack">💾 ${t('pack.save')}</button>`, html`<label class="btn sm" for="packIn">📂 ${t('pack.open')}</label>`];
+/** Campo de archivo oculto de «📂 Abrir paquete». */
+export const packInput = html`<input type="file" id="packIn" data-ch="packImport" accept=".json,application/json" hidden>`;
 
 on('click', 'tripPack', () => {
   const sc = scn(), o = packTrip(sc, place, S.layers.filter(l => !l.hide), APP_NAME);

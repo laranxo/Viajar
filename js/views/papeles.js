@@ -7,7 +7,7 @@ import {isEurope, cname} from '../countries.js';
 import {hasEngine} from '../vehicles.js';
 import {compute} from '../calc.js';
 import {on, commit} from '../events.js';
-import {uid, toast, fdate, shareFile, telOf, sure} from '../util.js';
+import {uid, esc, toast, fdate, shareFile, telOf, sure} from '../util.js';
 import {ICE_FIELDS, normIce, iceFilled, iceImage} from '../ice.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhotos, docPhotoId as photoKey, docFileId, isPdfId, DOC_FILES, PDF_MAX} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
@@ -15,7 +15,7 @@ import {docTemplates, docStatus, DOC_CLASS} from '../docs.js';
 import {petPlan, PET_SRC} from '../pets.js';
 import {radioPlan, RADIO_SRC} from '../radio.js';
 import {dronePlan, DRONE_SRC} from '../drones.js';
-import {link, field} from '../components.js';
+import {link, field, dangerItem} from '../components.js';
 import {PACK_GROUPS, packContext, packTemplate, missingItems, packProgress} from '../packing.js';
 
 /** Botón «📞 Llamar» a un teléfono (en su propio párrafo con p), o nada si no hay número. */
@@ -47,9 +47,9 @@ export function view() {
     ${s.st === 'viaje' || s.st === 'vencido' ? html`<div class="warn bad">${t('doc.renew', {st: txt})}</div>` : ''}
     <div class="btns">
       <label class="btn sm" for="dp_${d.id}">📷 ${d.photo ? t('doc.photo.change') : t('doc.photo')}</label><input type="file" id="dp_${d.id}" accept="image/*" capture="environment" data-ch="docPhoto" data-id="${d.id}" hidden>
-      ${(d.files?.length || 0) < DOC_FILES ? html`<label class="btn sm" for="df_${d.id}">🖼 ${t('doc.file.add')}</label><input type="file" id="df_${d.id}" accept="image/*,application/pdf" ${MANY} data-ch="docFiles" data-id="${d.id}" hidden>` : ''}
+      ${(d.files?.length || 0) < DOC_FILES ? html`<label class="btn sm" for="df_${d.id}">📂 ${t('doc.file.add')}</label><input type="file" id="df_${d.id}" accept="image/*,application/pdf" ${MANY} data-ch="docFiles" data-id="${d.id}" hidden>` : ''}
       ${d.photo || d.files?.length ? html`<button class="sm pri" data-act="docSee" data-id="${d.id}">🛂 ${t('doc.show')}</button>` : ''}
-      <button class="sm" data-act="docDel" data-id="${d.id}">${t('u.remove')}</button>
+      ${dangerItem('docDel', t('u.remove'), `data-id="${esc(d.id)}"`)}
     </div>
   </details>`; })}
   <div class="btns"><button class="sm" data-act="docAdd">${t('doc.add')}</button></div>
@@ -72,7 +72,7 @@ function iceView(R) {
       ${callBtn(c.phone)}</div>`)}
     ${callBtn(I.insPhone, true)}
   </details>
-  ${iceFilled(I) ? html`<div class="btns"><button class="sm pri" data-act="iceShow">🛂 ${t('doc.show')}</button><button class="sm" data-act="iceImg">🖼 ${t('ice.img')}</button></div>` : ''}
+  ${iceFilled(I) ? html`<div class="btns"><button class="sm pri" data-act="iceShow">🛂 ${t('doc.show')}</button><button class="sm" data-act="iceImg">💾 ${t('ice.img')}</button></div>` : ''}
   <h3 class="small">${t('ice.embassy')}</h3>
   ${es ? html`<ul class="dense small">${cs.map(c => html`<li>${cname(c)}: ${link(DB.safety[c].url, t('ice.embassyLink'))} <span class="muted">(${DB.safety[c].source_name}, ${fdate(DB.safety[c].consulted || DB.safety[c].updated)})</span></li>`)}</ul>
     <p class="small muted">${t('ice.embassyNote')}</p>` : html`<p class="small muted">${t('ice.embassyOther')}</p>`}`;
