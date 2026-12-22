@@ -82,6 +82,7 @@ ZONES = {  # zona: (nombre, países de map.json que incluye)
     "KH": ("Camboya", ["KH"]),
     "VN": ("Vietnam", ["VN"]),
     "ID": ("Indonesia", ["ID"]),
+    "CN": ("China", ["CN"]),
     "AM": ("Armenia", ["AM"]),
     "AZ": ("Azerbaiyán", ["AZ"]),
     "CA": ("Canadá", ["CA"]),

@@ -2101,6 +2101,130 @@
      "consulted": "2026-12-22"
     }
    ]
+  },
+  "R_CHINA_PAMIR": {
+   "summary": {
+    "es": "SOLO CON AGENCIA: China no deja cruzar con vehículo propio sin una agencia china, que pone un guía todo el viaje, saca la matrícula y el permiso de conducir chinos y hace aprobar la ruta (de 3 a 6 meses de trámite); el permiso internacional no vale. El MAEC pide precaución en Xinjiang (riesgo medio, muchos controles de policía). En Pakistán, el MAEC avisa de que buena parte del país no es seguro. Una semana de Osh a Passu: el paso de Irkeshtam, Kashgar, el lago Karakul, Tashkurgan y el paso de Khunjerab (4.693 m) hacia el valle de Hunza. La agencia espera en las dos fronteras. Mejor de mayo a octubre.",
+    "en": "AGENCY ONLY: China does not let you cross with your own vehicle without a Chinese agency, which provides a guide for the whole trip, gets Chinese plates and a driving permit and has the route approved (3 to 6 months of paperwork); the international driving permit is not valid. Spain’s foreign ministry asks for caution in Xinjiang (medium risk, many police checks). In Pakistan, it warns that much of the country is not safe. One week from Osh to Passu: the Irkeshtam pass, Kashgar, Karakul Lake, Tashkurgan and the Khunjerab pass (4,693 m) down to the Hunza valley. The agency waits at both borders. Best from May to October.",
+    "fr": "UNIQUEMENT AVEC UNE AGENCE : la Chine ne laisse pas passer un véhicule personnel sans une agence chinoise, qui fournit un guide pour tout le voyage, obtient plaques et permis chinois et fait approuver l’itinéraire (3 à 6 mois de démarches) ; le permis international n’est pas valable. Le ministère espagnol demande la prudence au Xinjiang (risque moyen, nombreux contrôles de police). Au Pakistan, il prévient qu’une bonne partie du pays n’est pas sûre. Une semaine d’Osh à Passu : le col d’Irkeshtam, Kashgar, le lac Karakul, Tashkurgan et le col de Khunjerab (4 693 m) vers la vallée de la Hunza. L’agence attend aux deux frontières. Idéal de mai à octobre.",
+    "de": "NUR MIT AGENTUR: China lässt kein eigenes Fahrzeug ohne chinesische Agentur durch; sie stellt einen Guide für die ganze Reise, besorgt chinesische Kennzeichen und Fahrerlaubnis und lässt die Route genehmigen (3 bis 6 Monate Vorlauf); der internationale Führerschein gilt nicht. Das spanische Außenministerium mahnt in Xinjiang zur Vorsicht (mittleres Risiko, viele Polizeikontrollen). Für Pakistan warnt es, dass ein Großteil des Landes nicht sicher ist. Eine Woche von Osh nach Passu: der Irkeschtam-Pass, Kaschgar, der Karakul-See, Taschkurgan und der Khunjerab-Pass (4.693 m) hinunter ins Hunzatal. Die Agentur wartet an beiden Grenzen. Am besten von Mai bis Oktober.",
+    "it": "SOLO CON AGENZIA: la Cina non fa passare un veicolo proprio senza un’agenzia cinese, che fornisce una guida per tutto il viaggio, ottiene targhe e patente cinesi e fa approvare il percorso (da 3 a 6 mesi di pratiche); la patente internazionale non vale. Il ministero degli Esteri spagnolo chiede prudenza nello Xinjiang (rischio medio, molti controlli di polizia). In Pakistan avverte che buona parte del paese non è sicura. Una settimana da Osh a Passu: il passo di Irkeshtam, Kashgar, il lago Karakul, Tashkurgan e il passo di Khunjerab (4.693 m) verso la valle della Hunza. L’agenzia aspetta a entrambe le frontiere. Meglio da maggio a ottobre."
+   },
+   "see": [
+    {
+     "place": "OSH",
+     "what": {
+      "es": "la montaña sagrada de Sulaimán-Too y el bazar",
+      "en": "the sacred Sulaiman-Too mountain and the bazaar",
+      "fr": "la montagne sacrée de Soulaïman-Too et le bazar",
+      "de": "der heilige Berg Sulaiman-Too und der Basar",
+      "it": "la montagna sacra di Sulaiman-Too e il bazar"
+     }
+    },
+    {
+     "place": "KHG",
+     "what": {
+      "es": "la ciudad vieja y el mercado del domingo",
+      "en": "the old city and the Sunday market",
+      "fr": "la vieille ville et le marché du dimanche",
+      "de": "die Altstadt und der Sonntagsmarkt",
+      "it": "la città vecchia e il mercato della domenica"
+     }
+    },
+    {
+     "place": "TXK",
+     "what": {
+      "es": "el fuerte de piedra y el lago Karakul de camino",
+      "en": "the stone fort and Karakul Lake on the way",
+      "fr": "le fort de pierre et le lac Karakul en chemin",
+      "de": "das Steinfort und unterwegs der Karakul-See",
+      "it": "il forte di pietra e il lago Karakul lungo la strada"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Karakoram Highway",
+     "url": "https://en.wikivoyage.org/wiki/Karakoram_Highway",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
+    },
+    {
+     "source_name": "Wikivoyage – Kashgar",
+     "url": "https://en.wikivoyage.org/wiki/Kashgar",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
+    }
+   ]
+  },
+  "R_CHINA_MEKONG": {
+   "summary": {
+    "es": "SOLO CON AGENCIA: China no deja cruzar con vehículo propio sin una agencia china, que pone un guía todo el viaje, saca la matrícula y el permiso de conducir chinos y hace aprobar la ruta (de 3 a 6 meses de trámite); el permiso internacional no vale. El MAEC no señala zonas de riesgo alto en esta ruta. Tres semanas y media de Ulán Bator a Luang Prabang: el Gobi hasta Erenhot, Pekín y la Gran Muralla, los guerreros de terracota de Xi’an, los pandas de Chengdú, Kunming y Xishuangbanna, y la frontera de Mohan hacia Laos. La agencia espera en las dos fronteras. Mejor en primavera y otoño.",
+    "en": "AGENCY ONLY: China does not let you cross with your own vehicle without a Chinese agency, which provides a guide for the whole trip, gets Chinese plates and a driving permit and has the route approved (3 to 6 months of paperwork); the international driving permit is not valid. Spain’s foreign ministry marks no high-risk areas on this route. Three and a half weeks from Ulaanbaatar to Luang Prabang: the Gobi to Erenhot, Beijing and the Great Wall, the terracotta warriors of Xi’an, the pandas of Chengdu, Kunming and Xishuangbanna, and the Mohan border into Laos. The agency waits at both borders. Best in spring and autumn.",
+    "fr": "UNIQUEMENT AVEC UNE AGENCE : la Chine ne laisse pas passer un véhicule personnel sans une agence chinoise, qui fournit un guide pour tout le voyage, obtient plaques et permis chinois et fait approuver l’itinéraire (3 à 6 mois de démarches) ; le permis international n’est pas valable. Le ministère espagnol ne signale pas de zone à risque élevé sur cet itinéraire. Trois semaines et demie d’Oulan-Bator à Luang Prabang : le Gobi jusqu’à Erenhot, Pékin et la Grande Muraille, les guerriers de terre cuite de Xi’an, les pandas de Chengdu, Kunming et le Xishuangbanna, et la frontière de Mohan vers le Laos. L’agence attend aux deux frontières. Idéal au printemps et en automne.",
+    "de": "NUR MIT AGENTUR: China lässt kein eigenes Fahrzeug ohne chinesische Agentur durch; sie stellt einen Guide für die ganze Reise, besorgt chinesische Kennzeichen und Fahrerlaubnis und lässt die Route genehmigen (3 bis 6 Monate Vorlauf); der internationale Führerschein gilt nicht. Das spanische Außenministerium nennt auf dieser Route keine Gebiete mit hohem Risiko. Dreieinhalb Wochen von Ulaanbaatar nach Luang Prabang: die Gobi bis Erenhot, Peking und die Große Mauer, die Terrakotta-Armee von Xi’an, die Pandas von Chengdu, Kunming und Xishuangbanna und die Grenze bei Mohan nach Laos. Die Agentur wartet an beiden Grenzen. Am besten im Frühling und Herbst.",
+    "it": "SOLO CON AGENZIA: la Cina non fa passare un veicolo proprio senza un’agenzia cinese, che fornisce una guida per tutto il viaggio, ottiene targhe e patente cinesi e fa approvare il percorso (da 3 a 6 mesi di pratiche); la patente internazionale non vale. Il ministero degli Esteri spagnolo non segnala zone ad alto rischio su questo percorso. Tre settimane e mezzo da Ulan Bator a Luang Prabang: il Gobi fino a Erenhot, Pechino e la Grande Muraglia, i guerrieri di terracotta di Xi’an, i panda di Chengdu, Kunming e lo Xishuangbanna, e la frontiera di Mohan verso il Laos. L’agenzia aspetta a entrambe le frontiere. Meglio in primavera e in autunno."
+   },
+   "see": [
+    {
+     "place": "PEK",
+     "what": {
+      "es": "la Ciudad Prohibida y la Gran Muralla en Mutianyu",
+      "en": "the Forbidden City and the Great Wall at Mutianyu",
+      "fr": "la Cité interdite et la Grande Muraille à Mutianyu",
+      "de": "die Verbotene Stadt und die Große Mauer bei Mutianyu",
+      "it": "la Città Proibita e la Grande Muraglia a Mutianyu"
+     }
+    },
+    {
+     "place": "XIY",
+     "what": {
+      "es": "los guerreros de terracota y la muralla de la ciudad",
+      "en": "the terracotta warriors and the city wall",
+      "fr": "les guerriers de terre cuite et les remparts",
+      "de": "die Terrakotta-Armee und die Stadtmauer",
+      "it": "i guerrieri di terracotta e le mura della città"
+     }
+    },
+    {
+     "place": "CTU",
+     "what": {
+      "es": "el centro de cría de pandas gigantes",
+      "en": "the giant panda breeding centre",
+      "fr": "le centre d’élevage des pandas géants",
+      "de": "die Aufzuchtstation der Großen Pandas",
+      "it": "il centro di riproduzione dei panda giganti"
+     }
+    },
+    {
+     "place": "JHG",
+     "what": {
+      "es": "los jardines tropicales y los pueblos dai",
+      "en": "the tropical gardens and Dai villages",
+      "fr": "les jardins tropicaux et les villages dai",
+      "de": "die tropischen Gärten und die Dörfer der Dai",
+      "it": "i giardini tropicali e i villaggi dai"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Beijing",
+     "url": "https://en.wikivoyage.org/wiki/Beijing",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
+    },
+    {
+     "source_name": "Wikivoyage – Xishuangbanna",
+     "url": "https://en.wikivoyage.org/wiki/Xishuangbanna",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
+    }
+   ]
   }
  }
 }

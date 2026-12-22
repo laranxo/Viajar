@@ -1,5 +1,5 @@
 """Estaciones climáticas añadidas para planificar desde casa (pedido por Manu 2026-12-13): Península, Francia y Andorra,
-más puntos del Magreb, Libia y Egipto donde la estación más cercana quedaba lejos, Estados Unidos, Reino Unido, Suiza y Austria (2026-12-17) el resto de Europa, Japón, Corea del Sur, el Cáucaso, Asia central, Mongolia e Irán (2026-12-21) Oriente Medio, el subcontinente indio y el sudeste asiático (2026-12-22).
+más puntos del Magreb, Libia y Egipto donde la estación más cercana quedaba lejos, Estados Unidos, Reino Unido, Suiza y Austria (2026-12-17) el resto de Europa, Japón, Corea del Sur, el Cáucaso, Asia central, Mongolia e Irán (2026-12-21) Oriente Medio, el subcontinente indio, el sudeste asiático y China (2026-12-22).
 
 Máximas y mínimas: tabla «Climate data» de Wikipedia de cada ciudad (tools/clima.py las lee en GitHub Actions, porque
 el contenedor de Claude no llega a Wikipedia). Lluvia, viento, sol y punto de rocío: NASA POWER, como el resto.
@@ -154,6 +154,12 @@ STATIONS = [
     ("C_SGN", "Ciudad Ho Chi Minh", "VN", 10.78, 106.70, "Ho Chi Minh City"),
     ("C_CGK", "Yakarta", "ID", -6.21, 106.85, "Jakarta"),
     ("C_DPS", "Denpasar", "ID", -8.65, 115.22, "Denpasar"),
+    ("C_KHG", "Kashgar", "CN", 39.47, 75.99, "Kashgar"),
+    ("C_PEK", "Pekín", "CN", 39.90, 116.40, "Beijing"),
+    ("C_XIY", "Xi’an", "CN", 34.34, 108.94, "Xi'an"),
+    ("C_CTU", "Chengdú", "CN", 30.66, 104.07, "Chengdu"),
+    ("C_KMG", "Kunming", "CN", 25.04, 102.71, "Kunming"),
+    ("C_JHG", "Jinghong", "CN", 22.01, 100.80, "Jinghong"),
     ("C_HAL", "Halifax", "CA", 44.65, -63.58, "Halifax, Nova Scotia"),
     ("C_YQB", "Quebec", "CA", 46.81, -71.21, "Template:Quebec City weatherbox"),
     ("C_YUL", "Montreal", "CA", 45.50, -73.57, "Montreal"),

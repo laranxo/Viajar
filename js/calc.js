@@ -395,6 +395,10 @@ function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   if (c === 'DZ' && st.dzEscort) add(c, 'aduanas', (val('DZ.aduanas.escolta_dia') || 0) * days[c]);
   if (c === 'LY') warn.push(['bad', t('w.ly'), 'seguridad']);
   if (c === 'VN') warn.push(['bad', t('w.vn'), 'seguridad']); // el permiso internacional español no vale allí (MAEC)
+  if (c === 'CN') { // solo con agencia y guía; el permiso temporal chino es para menos de 6 m y 9 plazas
+    warn.push(['warn', t('w.cn'), 'seguridad']);
+    if (+S.vehicle.length >= 6) warn.push(['warn', t('w.cnLong', {m: fmtDec(+S.vehicle.length)}), 'seguridad']);
+  }
   if (c === 'EG') warn.push(['warn', t('w.eg'), 'seguridad']);
   const ins = insuranceCost(c, days[c], st);
   if (ins.eur != null) add(c, 'seguros', ins.eur); else flags.add('seguro');

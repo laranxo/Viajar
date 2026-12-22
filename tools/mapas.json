@@ -2280,6 +2280,138 @@
       ],
       "maxzoom": 12,
       "maxMB": 45
+    },
+    "MN-S": {
+      "name": "Mongolia sureste (Choir, Sainshand, Zamyn-Üüd)",
+      "country": "MN",
+      "bbox": [
+        106.5,
+        43.3,
+        112.2,
+        45.2
+      ],
+      "maxzoom": 12,
+      "maxMB": 20
+    },
+    "CN-KS": {
+      "name": "China Kashgar y Tashkurgan",
+      "country": "CN",
+      "bbox": [
+        73.9,
+        36.8,
+        76.5,
+        39.9
+      ],
+      "maxzoom": 12,
+      "maxMB": 45
+    },
+    "CN-NM": {
+      "name": "China Mongolia Interior (Erenhot, Zhangjiakou)",
+      "country": "CN",
+      "bbox": [
+        111.5,
+        40.6,
+        116.0,
+        43.9
+      ],
+      "maxzoom": 12,
+      "maxMB": 70
+    },
+    "CN-BJ": {
+      "name": "China Pekín y Shijiazhuang",
+      "country": "CN",
+      "bbox": [
+        113.5,
+        37.8,
+        117.2,
+        40.6
+      ],
+      "maxzoom": 12,
+      "maxMB": 95
+    },
+    "CN-SX": {
+      "name": "China Shanxi (Taiyuan, Linfen)",
+      "country": "CN",
+      "bbox": [
+        110.5,
+        35.5,
+        113.8,
+        38.2
+      ],
+      "maxzoom": 12,
+      "maxMB": 80
+    },
+    "CN-XA": {
+      "name": "China Xi’an",
+      "country": "CN",
+      "bbox": [
+        107.5,
+        33.5,
+        111.2,
+        35.5
+      ],
+      "maxzoom": 12,
+      "maxMB": 90
+    },
+    "CN-QL": {
+      "name": "China Qinling (Hanzhong, Guangyuan)",
+      "country": "CN",
+      "bbox": [
+        104.8,
+        31.8,
+        108.0,
+        33.5
+      ],
+      "maxzoom": 12,
+      "maxMB": 60
+    },
+    "CN-CD": {
+      "name": "China Chengdú",
+      "country": "CN",
+      "bbox": [
+        103.0,
+        29.5,
+        105.5,
+        31.8
+      ],
+      "maxzoom": 12,
+      "maxMB": 95
+    },
+    "CN-SC": {
+      "name": "China Sichuan sur (Ya’an, Xichang, Panzhihua)",
+      "country": "CN",
+      "bbox": [
+        101.3,
+        26.0,
+        103.5,
+        30.1
+      ],
+      "maxzoom": 12,
+      "maxMB": 65
+    },
+    "CN-KM": {
+      "name": "China Kunming",
+      "country": "CN",
+      "bbox": [
+        101.5,
+        24.3,
+        103.5,
+        26.0
+      ],
+      "maxzoom": 12,
+      "maxMB": 75
+    },
+    "CN-XS": {
+      "name": "China Xishuangbanna (Pu’er, Jinghong, Mohan)",
+      "country": "CN",
+      "bbox": [
+        100.3,
+        21.0,
+        102.6,
+        24.3
+      ],
+      "maxzoom": 12,
+      "maxMB": 65
     }
   }
 }

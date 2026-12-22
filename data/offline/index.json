@@ -966,6 +966,20 @@
   "towns": 97
  },
  {
+  "zone": "CN",
+  "name": "China",
+  "bbox": [
+   73.61,
+   18.22,
+   134.75,
+   53.56
+  ],
+  "file": "data/offline/CN.json",
+  "bytes": 1174750,
+  "roads": 11880,
+  "towns": 396
+ },
+ {
   "zone": "AM",
   "name": "Armenia",
   "bbox": [

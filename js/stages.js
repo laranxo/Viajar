@@ -21,7 +21,7 @@ const TZ = {ES: 'Europe/Madrid', FR: 'Europe/Paris', IT: 'Europe/Rome', PT: 'Eur
   LI: 'Europe/Vaduz', MC: 'Europe/Monaco', SM: 'Europe/San_Marino', JP: 'Asia/Tokyo', KR: 'Asia/Seoul', // i18n: no
   GE: 'Asia/Tbilisi', AM: 'Asia/Yerevan', AZ: 'Asia/Baku', // i18n: no
   KZ: 'Asia/Almaty', UZ: 'Asia/Tashkent', KG: 'Asia/Bishkek', TJ: 'Asia/Dushanbe', TM: 'Asia/Ashgabat', // i18n: no
-  MN: 'Asia/Ulaanbaatar', IR: 'Asia/Tehran', JO: 'Asia/Amman', SA: 'Asia/Riyadh', AE: 'Asia/Dubai', OM: 'Asia/Muscat', IN: 'Asia/Kolkata', NP: 'Asia/Kathmandu', PK: 'Asia/Karachi', TH: 'Asia/Bangkok', MY: 'Asia/Kuala_Lumpur', LA: 'Asia/Vientiane', KH: 'Asia/Phnom_Penh', VN: 'Asia/Ho_Chi_Minh', ID: 'Asia/Jakarta'}; // i18n: no
+  MN: 'Asia/Ulaanbaatar', IR: 'Asia/Tehran', JO: 'Asia/Amman', SA: 'Asia/Riyadh', AE: 'Asia/Dubai', OM: 'Asia/Muscat', IN: 'Asia/Kolkata', NP: 'Asia/Kathmandu', PK: 'Asia/Karachi', TH: 'Asia/Bangkok', MY: 'Asia/Kuala_Lumpur', LA: 'Asia/Vientiane', KH: 'Asia/Phnom_Penh', VN: 'Asia/Ho_Chi_Minh', ID: 'Asia/Jakarta', CN: 'Asia/Shanghai'}; // i18n: no
 
 /**
  * Zona horaria IANA de un punto en los países con varias (EE. UU., Canadá, México): por longitud y unas pocas cajas

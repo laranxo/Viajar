@@ -269,7 +269,7 @@ export default async () => {
     assert.match(main, /nunca cerca de aeropuertos/);
     const drones = await page.evaluate(async v => (await import('./js/drones.js')).dronePlan(v), visited);
     assert.ok(drones.length > 0);
-    const DRONE_TXT = {eu: 'normas comunes de la UE', ban: 'prohibido llevarlo o volarlo', banEg: 'Ministerio de Defensa', banIr: 'puede acabar en cárcel', banOm: 'al menos 3 años de cárcel', banPk: 'desde febrero de 2026', np: 'CAAN', th: 'CAAT', vn: 'permiso previo', jo: 'Comisión de Aviación Civil', ae: 'GCAA', ask: 'no hay una norma oficial clara', ch: 'aplica las normas de la UE desde 2023', gb: 'Flyer ID', us: 'TRUST', ca: 'SFOC-RPAS', rs: 'Dirección de Aviación Civil', tr: 'SHGM', mx: 'caso por caso'};
+    const DRONE_TXT = {eu: 'normas comunes de la UE', ban: 'prohibido llevarlo o volarlo', banEg: 'Ministerio de Defensa', banIr: 'puede acabar en cárcel', banOm: 'al menos 3 años de cárcel', banPk: 'desde febrero de 2026', np: 'CAAN', th: 'CAAT', vn: 'permiso previo', cn: 'nombre real', jo: 'Comisión de Aviación Civil', ae: 'GCAA', ask: 'no hay una norma oficial clara', ch: 'aplica las normas de la UE desde 2023', gb: 'Flyer ID', us: 'TRUST', ca: 'SFOC-RPAS', rs: 'Dirección de Aviación Civil', tr: 'SHGM', mx: 'caso por caso'};
     for (const x of drones) {
       const row = page.locator('main .warn', {hasText: DRONE_TXT[x.k]});
       assert.equal(await row.count(), 1, x.k);

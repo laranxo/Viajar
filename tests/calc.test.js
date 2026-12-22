@@ -692,11 +692,11 @@ test('mapas: cada zona cabe en el móvil, tiene país conocido y la suma cabe en
   // Los mapas van a Hugging Face (desde PR 17), no a GitHub Pages: el límite real es el tiempo del workflow (timeout-minutes).
   // Medido el 17-12-2026: las 21 primeras zonas de EE. UU. (hasta 90 MB, unos 1.600 MB) se recortaron en 5 minutos de 120,
   // y las 24 de Canadá y México (unos 1.000 MB) en otros pocos minutos; las 106 zonas (5.170 MB reales), en 12 minutos.
-  // 13.000 MB de tope (la suma de los máximos, no lo que ocupan) cabe de sobra en el tiempo; el límite de verdad es el
+  // 14.000 MB de tope (la suma de los máximos, no lo que ocupan) cabe de sobra en el tiempo; el límite de verdad es el
   // espacio público gratis de Hugging Face, sin cifra fija: subir el tope solo al añadir países (2026-12-21, resto de Europa;
-  // 2026-12-22, de 12.000 a 13.000 MB con India, Nepal y Pakistán, sin quitar zoom).
+  // 2026-12-22, de 12.000 a 13.000 MB con India, Nepal y Pakistán, y a 14.000 con China, sin quitar zoom).
   const total = zones.reduce((a, [, z]) => a + (z.maxMB ?? cfg.maxMB), 0);
-  assert.ok(total <= 13000, `${total} MB de mapas`);
+  assert.ok(total <= 14000, `${total} MB de mapas`);
 });
 
 test('Balcanes y Turquía: los datos dudosos avisan con «Dato dudoso»', () => {
@@ -1138,6 +1138,47 @@ test('India, Nepal y Pakistán: datos con fuente, aviso del MAEC sobre el Karak�
   assert.deepEqual(compute(newScenario(DB.routes.find(x => x.id === 'R_NEPAL'))).visited, ['IN', 'NP']);
   const rutas = JSON.parse(readFileSync(new URL('../data/rutas.json', import.meta.url)));
   for (const l of ['es', 'en', 'fr', 'de', 'it']) assert.match(rutas.routes.R_KARAKORUM.summary[l], /Abbottabad.*Gilgit/, `${l}: el aviso del MAEC abre la ficha`);
+});
+
+test('China: datos con fuente, solo con agencia y guía (aviso en el plan), pasos restringidos y rutas de ejemplo', async () => {
+  const {droneRule} = await import('../js/drones.js');
+  const val = id => DB.data.find(d => d.id === id);
+  for (const k of ['economia.fx_eur', 'combustible.gasoleo', 'combustible.gasolina', 'visados.visado.ES', 'aduanas.importacion', 'aduanas.coste',
+    'seguros.carta_verde', 'seguros.coste', 'carreteras.peajes', 'vida.comida_pp_dia', 'vida.hotel_noche', 'vida.camping_noche', 'mantenimiento.iveco']) {
+    const x = val(`CN.${k}`); assert.ok(x && (x.status === 'pendiente' || (x.value != null && /^https:\/\//.test(x.url))), `CN.${k}`);
+  }
+  assert.ok(val('CN.vida.camping_noche').value > 0, 'acampada sin precio cero');
+  const ids = DB.places.map(p => p.id);
+  assert.deepEqual(ids.filter((x, i) => ids.indexOf(x) !== i), [], 'cada lugar con su id: uno repetido mezcla países y distancias');
+  assert.match(val('CN.aduanas.importacion').value, /agencia china/);
+  assert.ok(doubt(val('CN.aduanas.coste')), 'coste de agencia: dato dudoso');
+  assert.match(DB.safety.CN.summary, /guía va contigo todo el viaje/, 'el aviso del guía, a la vista');
+  for (const x of DB.borders.filter(x => x.a === 'CN' || x.b === 'CN')) assert.equal(x.status, 'restringida', `${x.a}-${x.b}: solo con agencia`);
+  assert.equal(droneRule('CN').k, 'cn');
+  for (const id of ['C_KHG', 'C_PEK', 'C_XIY', 'C_CTU', 'C_KMG']) assert.ok(DB.climate.some(x => x.id === id), `clima ${id}`);
+  const len = S.vehicle.length;
+  for (const id of ['R_CHINA_PAMIR', 'R_CHINA_MEKONG']) {
+    const r = DB.routes.find(x => x.id === id);
+    r.legs.forEach(([a, b], i) => { assert.ok(place(a) && place(b), `${a}–${b}`); if (i) assert.equal(r.legs[i - 1][1], a, 'tramos seguidos'); });
+    S.vehicle.length = 5;
+    let R = compute(newScenario(r));
+    assert.ok(R.warn.some(([k, txt]) => k === 'warn' && /agencia china/.test(txt)), `${id}: aviso de agencia y guía`);
+    assert.ok(!R.warn.some(([, txt]) => /menos de 6 m/.test(txt)), `${id}: un vehículo de 5 m no avisa del largo`);
+    assert.ok(R.total > 0, id);
+    S.vehicle.length = 7.5;
+    R = compute(newScenario(r));
+    assert.ok(R.warn.some(([k, txt]) => k === 'warn' && /7,5 m/.test(txt)), `${id}: aviso del permiso temporal para menos de 6 m`);
+    if (id === 'R_CHINA_MEKONG') {
+      const toll = R.legs.filter(l => l.toll > 0);
+      assert.equal(toll.length, 6, 'peaje en los seis tramos de autopista china');
+      assert.ok(toll.every(l => l.A.country === 'CN'), 'peajes en China');
+    }
+    S.vehicle.length = 6; // la furgoneta de serie mide 6 m justos: el permiso es para menos de 6 m
+    assert.ok(compute(newScenario(r)).warn.some(([, txt]) => /menos de 6 m/.test(txt)), `${id}: 6 m justos también avisa`);
+  }
+  S.vehicle.length = len;
+  const rutas = JSON.parse(readFileSync(new URL('../data/rutas.json', import.meta.url)));
+  for (const id of ['R_CHINA_PAMIR', 'R_CHINA_MEKONG']) for (const l of ['es', 'en', 'fr', 'de', 'it']) assert.match(rutas.routes[id].summary[l], /^[A-ZÀ-Ü ]+:/, `${id} ${l}: empieza por el aviso de la agencia`);
 });
 
 test('Sudeste asiático: datos con fuente, avisos del MAEC, Vietnam e Indonesia sin ruta, Tailandia–Camboya cerrada y rutas base', async () => {

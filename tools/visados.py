@@ -149,6 +149,10 @@ def reglas(c, n):
     if c == "ID":
         return ("Sí: a la llegada o por internet (e-VoA), 30 días prorrogables otros 30", 500000, "IDR", "maec_id", 30,
                 "Bali cobra además una tasa turística de 150.000 IDR.")
+    if c == "CN":
+        if n == "US":
+            return ("Sí: visado en la embajada o el consulado", None, "USD", None, None, "")
+        return ("No, hasta 30 días (pasaporte) hasta el 31-12-2028", 0, "CNY", None, 30, "")
     if c == "JP":
         return ("No, para turismo de hasta 90 días (pasaporte)", 0, "JPY", None, 90, "")
     if c == "KR":
