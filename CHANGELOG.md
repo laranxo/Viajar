@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.325.0 · 2026-12-22
-- ▸ Al entrar en cualquier pantalla, todas sus secciones salen plegadas, solo con su título: toca la que quieras ver. Siguen abiertos los avisos, el cuentakilómetros de Mantenimiento y cualquier sección con algo urgente (reserva, regreso atrasado, papel caducado, mantenimiento vencido). (PR 253)
+- ▸ Al entrar en cualquier pantalla, todas sus secciones salen plegadas, solo con su título: toca la que quieras ver. Siguen abiertos los avisos, el cuentakilómetros de Mantenimiento y cualquier sección con algo urgente (reserva, regreso atrasado, papel caducado, mantenimiento vencido). (PR 254)
 
 ## 2.324.0 · 2026-12-22
 - 🗺️ Navegar con mapa: el aviso «La pantalla se apaga: sin GPS» va sin marco y la barra de arriba es más fina y más pegada al borde. (PR 252)
