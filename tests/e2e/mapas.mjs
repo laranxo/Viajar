@@ -118,6 +118,13 @@ export default async () => {
       assert.match(await page.textContent('#ask [data-ask=get]'), /^Descargar · [\d,.]+ MB$/);
       assert.equal(await page.isVisible('#ask li'), false, 'la lista, plegada');
       await page.click('#ask summary'); assert.match(await page.textContent('#ask li'), /^Marruecos sur [\d,.]+ MB$/, 'nombre corto, sin ciudades'); // i18n: no
+      // con una hoja abierta abajo (⋯), la pregunta pasa arriba y no la tapa
+      const box = sel => page.$eval(sel, e => { const {top, bottom} = e.getBoundingClientRect(); return {top, bottom}; });
+      assert.ok((await box('#ask')).top > 400, 'abajo, sin hoja');
+      await page.click('.drive-top details.smenu > summary'); await page.waitForTimeout(200);
+      if (SHOTS) await page.screenshot({path: `${SHOTS}/aviso-con-hoja.png`});
+      assert.ok((await box('#ask')).bottom <= (await box('.drive-top details.smenu .menu')).top, 'no tapa la hoja');
+      await page.click('.drive-top .sheet-x');
       await page.click('[data-act=driveOff]'); assert.equal(await seen(), false, 'al salir de Navegar se quita');
       await ask(); assert.equal(await seen(), true, 'sin contestar, se vuelve a preguntar');
       await page.evaluate(() => { dispatchEvent(new Event('online')); }); await page.waitForTimeout(200); assert.equal(await seen(), true, 'un corte de cobertura no se la lleva');

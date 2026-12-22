@@ -61,6 +61,7 @@ export function markItem() {
     <button data-act="recToggle" class="${ly ? 'rec-on' : ''}" aria-pressed="${!!ly}">${ly ? html`<span id="drv-rec">${recLabel(ly)}</span>`
       : html`⏺ <span class="lbl">${t('rec.start')}</span>`}</button></div>
     ${L ? html`<div class="mark-edit" aria-label="${t('mark.edit')}"><small>${t('mark.last', {name: L.p.name})}</small>
+      <button class="sheet-x" data-act="markDone" aria-label="${t('u.close')}" title="${t('u.close')}">✕</button>
       <div class="btns">${MARK_ICONS.map(i => iconBtn(L, i))}</div>${ly === L.ly ? rbMarks(L) : ''}
       <div class="btns"><label class="btn sm" for="mk_photo">📷 ${L.p.photo ? t('mark.photo.again') : t('mark.photo')}</label>
         <input type="file" id="mk_photo" accept="image/*" capture="environment" data-ch="markPhoto" hidden>

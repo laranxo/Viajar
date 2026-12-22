@@ -455,7 +455,8 @@ export function driveTop() {
     <span><i class="ic">⚠️</i> ${awake() ? t('drv.chip') : t('drv.chip.sleep')}</span>${hq('enruta.conduccion', true)}</span>
     <span class="btns">${moreMenu([html`<button class="sm" data-act="driveMap" aria-pressed="${driveMap()}">🗺️ ${map}</button>`,
       canSpeak() ? html`<button class="sm" data-act="driveVoice" aria-pressed="${voiceOn()}">${voiceOn() ? html`🔇 ${t('vc.mute')}` : html`🔊 ${t('vc.unmute')}`}</button>` : '',
-      html`<button class="sm" data-act="driveSet">⚙ ${t('drv.set.title')}</button>`])}
+      html`<button class="sm" data-act="driveSet">⚙ ${t('drv.set.title')}</button>`,
+      html`<button class="sm sheet-x" aria-label="${t('u.close')}" title="${t('u.close')}">✕</button>`])}
     <button class="pri" data-act="driveOff" aria-label="${t('er.drive.exit')}" title="${t('er.drive.exit')}">✕</button></span></div>`;
 }
 
