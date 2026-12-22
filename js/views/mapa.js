@@ -62,6 +62,8 @@ const isFull = () => !!S.settings.mapFull;
  * (una pestaña): se reutiliza el mapa tal cual, sin rehacer sus capas ni cerrar su ficha abierta.
  */
 let drawMe = null, follow = true, centered = false, wasNav = false, keep = false;
+/** Acercamiento con el que Navegar se centra en ti la primera vez: se ve la calle. */
+const NAV_ZOOM = 14;
 /** Tu posición en Navegar: un punto o, si te mueves, una flecha que gira con el rumbo (las dos en el mismo dibujo). */
 const ME_ICON = '<i><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="11"/><path d="M17 3 30 30 17 23 4 30Z"/></svg></i>'; // i18n: no (dibujo)
 /** Pestañas de la hoja del mapa a pantalla completa (nombre: map.tab.<id>). */
@@ -333,6 +335,8 @@ export async function after() {
   mapFocus.track = false;
   const focus = place(mapFocus.place); mapFocus.place = null;
   if (focus) map.setView([focus.lat, focus.lon], 13); // «Ver en el mapa» de un lugar: centrado y con su ficha abierta
+  // al entrar en Navegar con el GPS ya listo, directo a tu posición: sin preparar antes la ruta entera
+  else if (nav && follow && !centered && fresh()) map.setView([fix.lat, fix.lon], Math.max(lastView?.z ?? 0, NAV_ZOOM));
   else if (lastView) map.setView(lastView.c, lastView.z); // repintado tras un cambio: el mismo encuadre
   else if (bounds.isValid()) map.fitBounds(bounds, fitPad()); else map.setView([30, 2], 4);
   if (focus) placeMarker(L, focus);
@@ -373,7 +377,7 @@ function gpsMark(L) {
     recGrow();
     if (!follow) return;
     // te sigue con el acercamiento que elijas; solo la primera vez (y con ◎) se acerca hasta ver la calle. Quieto, no se repinta
-    const z = centered ? map.getZoom() : Math.max(map.getZoom(), 14), dy = belowTop(map); centered = true;
+    const z = centered ? map.getZoom() : Math.max(map.getZoom(), NAV_ZOOM), dy = belowTop(map); centered = true;
     const want = map.getSize().divideBy(2).add([0, dy]);
     if (z !== map.getZoom() || map.latLngToContainerPoint(ll).distanceTo(want) > 3) map.setView(map.unproject(map.project(ll, z).subtract([0, dy]), z), z, {animate: false});
   };
