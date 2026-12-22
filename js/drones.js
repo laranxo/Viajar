@@ -40,6 +40,8 @@ export const DRONE_SRC = {
     url: 'https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Vietnam'}, // i18n: no
   cn: {name: 'Caixin, China obliga a registrar los drones con nombre real (12-12-2025)', date: '2026-12-22', // i18n: no
     url: 'https://www.caixinglobal.com/2025-12-12/china-mandates-real-name-registration-for-drones-to-curb-illegal-flights-102392419.html'}, // i18n: no
+  lb: {name: 'MAEC, Líbano: recomendaciones de viaje', date: '2026-12-22', // i18n: no
+    url: 'https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Libano'}, // i18n: no
   dz: {name: 'GOV.UK, Algeria', url: 'https://www.gov.uk/foreign-travel-advice/algeria/safety-and-security', date: '2026-12-21'}, // i18n: no
   eg: {name: 'GOV.UK, Egypt', url: 'https://www.gov.uk/foreign-travel-advice/egypt/safety-and-security', date: '2026-12-21'}, // i18n: no
   tn: {name: 'Idaraty (Tunisie)', url: 'https://idaraty.tn/fr/procedures/permission-de-piloter-un-drone-en-tunisie', date: '2026-12-21'}, // i18n: no
@@ -61,6 +63,7 @@ const OWN = {
   VN: {k: 'vn', lvl: 2, src: ['vn'], doubt: false}, // sin permiso previo, no se vuela
   CN: {k: 'cn', lvl: 1, src: ['cn'], doubt: true}, // registro con nombre real desde 2026; para turistas, sin norma clara
   JO: {k: 'jo', lvl: 1, src: ['jo'], doubt: false},
+  LB: {k: 'lb', lvl: 1, src: ['lb'], doubt: false}, // permiso previo del Ministerio de Defensa
   AE: {k: 'ae', lvl: 1, src: ['ae'], doubt: false},
   CH: {k: 'ch', lvl: 1, src: ['bazl'], doubt: false},
   GB: {k: 'gb', lvl: 1, src: ['caa'], doubt: false},

@@ -42,3 +42,14 @@ test('si el salto se repite otro día (una devaluación de verdad), se acepta; e
   await withRates({EGP: 52}, updateFx);
   assert.equal(S.live.fx.EGP.rate, 52, 'al día siguiente sigue igual: entra');
 });
+
+test('la libra siria y el rial yemení no se actualizan en vivo: los servicios de cambio dan otra libra u otro rial', async () => {
+  fresh();
+  const base = {SYP: fxRate('SYP'), YER: fxRate('YER')};
+  await withRates({SYP: 13900, YER: 285, MAD: 10.8}, updateFx);
+  assert.equal(S.live.fx.SYP, undefined);
+  assert.equal(S.live.fx.YER, undefined);
+  assert.equal(S.live.fx.MAD.rate, 10.8, 'el resto, sí');
+  assert.deepEqual({SYP: fxRate('SYP'), YER: fxRate('YER')}, base, 'siguen los de la base');
+  assert.ok(base.SYP > 100 && base.SYP < 200, 'libras nuevas');
+});

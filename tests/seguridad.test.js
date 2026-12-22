@@ -108,7 +108,7 @@ c4, changed, _ = s.build({'c': c3}, today, lambda u: calls.append(u) or fetch(u)
 assert c4 == c3 and not changed, 'sin respuesta, lo de antes'
 assert sum('trc=' in u for u in calls) == s.MAEC_FAILS, calls
 down.clear(); texts.clear()
-for name in ['Francia', 'Italia', 'Grecia', 'Portugal', 'Andorra', 'Marruecos', 'Mauritania', 'Argelia', 'Libia', 'Egipto', 'Eslovenia', 'Croacia', 'Serbia', 'Montenegro', 'Bulgaria', 'Suiza', 'Austria', 'Alemania', 'Belgica', 'Suecia', 'Noruega', 'Polonia', 'Hungria', 'Lituania', 'Rumania', 'Malta', 'Georgia', 'Armenia', 'Azerbaiyan', 'Kazajstan', 'Uzbekistan', 'Kirguistan', 'Tayikistan', 'Turkmenistan', 'Mongolia', 'Iran', 'Tailandia', 'Malasia', 'Laos', 'Camboya', 'Vietnam', 'Indonesia', 'China']:
+for name in ['Kuwait', 'Catar', 'Bahrein', 'Libano', 'Israel', 'Irak', 'Siria', 'Yemen', 'Francia', 'Italia', 'Grecia', 'Portugal', 'Andorra', 'Marruecos', 'Mauritania', 'Argelia', 'Libia', 'Egipto', 'Eslovenia', 'Croacia', 'Serbia', 'Montenegro', 'Bulgaria', 'Suiza', 'Austria', 'Alemania', 'Belgica', 'Suecia', 'Noruega', 'Polonia', 'Hungria', 'Lituania', 'Rumania', 'Malta', 'Georgia', 'Armenia', 'Azerbaiyan', 'Kazajstan', 'Uzbekistan', 'Kirguistan', 'Tayikistan', 'Turkmenistan', 'Mongolia', 'Iran', 'Tailandia', 'Malasia', 'Laos', 'Camboya', 'Vietnam', 'Indonesia', 'China']:
     texts[name] = 'web nueva'
 texts['nuevas'] = 'Grecia'
 _, changed, note = s.build(prev, today, fetch, nop)

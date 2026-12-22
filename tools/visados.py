@@ -153,6 +153,25 @@ def reglas(c, n):
         if n == "US":
             return ("Sí: visado en la embajada o el consulado", None, "USD", None, None, "")
         return ("No, hasta 30 días (pasaporte) hasta el 31-12-2028", 0, "CNY", None, 30, "")
+    if c == "KW":
+        return ("Sí: a la llegada o por internet", 3, "KWD", "maec_kw", 90, "")
+    if c == "QA":
+        if n in UE_NATS:
+            return ("No: permiso de entrada gratis a la llegada, 90 días (pasaporte)", 0, "QAR", None, 90, "Más de 30 días: seguro médico obligatorio.")
+        return ("No: permiso de entrada gratis a la llegada, 30 días (pasaporte)", 0, "QAR", None, 30, "Más de 30 días: seguro médico obligatorio.")
+    if c == "BH":
+        return ("Sí: por internet (evisa.gov.bh) o en la frontera", None, "BHD", None, 14, "")
+    if c == "LB":
+        return ("Sí: sello gratis de un mes a la llegada al aeropuerto de Beirut", 0, "LBP", None, 30, "Desde Siria por tierra, en general 48 horas.")
+    if c == "IL":
+        return ("No, hasta 90 días (pasaporte); antes, la autorización electrónica ETA-IL", 25, "ILS", "maec_il", 90, "")
+    if c == "IQ":
+        return ("Sí, por internet o a la llegada; para ir solo al Kurdistán, visado propio del Kurdistán", None, "USD", None, None,
+                "El visado del Kurdistán no vale para el resto de Irak.")
+    if c == "SY":
+        return ("Sí: visado electrónico (evisa.sy) o a la llegada", None, "USD", None, None, "")
+    if c == "YE":
+        return ("Sí, antes de viajar en una embajada de Yemen", None, "USD", None, None, "Rechazan la entrada con sellos de Israel en el pasaporte.")
     if c == "JP":
         return ("No, para turismo de hasta 90 días (pasaporte)", 0, "JPY", None, 90, "")
     if c == "KR":

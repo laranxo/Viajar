@@ -27,6 +27,11 @@ import {ROUTES_FILE, setRouteInfo, hasRouteInfo} from './routeinfo.js';
 
 /** Salto máximo creíble del cambio de una divisa entre dos descargas (0,5 = 50 %). */
 const FX_JUMP = 0.5;
+/**
+ * Divisas que no se actualizan en vivo: la libra siria (la base va en libras nuevas, sin dos ceros desde 2026) y el rial yemení
+ * (dos cambios, Adén y Saná). Los servicios de cambio pueden dar otra cosa y los precios saldrían 10 o 100 veces mal.
+ */
+export const FX_BASE_ONLY = ['SYP', 'YER'];
 const FX_SOURCES = [ // i18n: no (nombres de los servicios)
   {name: 'ExchangeRate-API (open.er-api.com)', url: 'https://open.er-api.com/v6/latest/EUR', pick: j => j.rates}, // i18n: no
   {name: 'fawazahmed0 currency-api (jsDelivr)', // i18n: no
@@ -54,7 +59,7 @@ export async function updateFx() {
     try {
       const r = await net('fx', src.url, {cache: 'no-store'}); if (!r.ok) continue;
       const rates = src.pick(await r.json()); let n = 0;
-      currencies().filter(c => c !== 'EUR').forEach(c => {
+      currencies().filter(c => c !== 'EUR' && !FX_BASE_ONLY.includes(c)).forEach(c => {
         const v = +rates[c], old = S.live.fx[c], prev = validRate(old?.rate) ? old.rate : null;
         if (!validRate(v)) return; // solo números mayores que 0: uno raro haría desaparecer gastos del total (B-12)
         // un salto de más del 50 % de un día para otro es casi siempre un error de la fuente: se apunta y se sigue con el anterior

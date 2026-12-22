@@ -980,6 +980,118 @@
   "towns": 396
  },
  {
+  "zone": "KW",
+  "name": "Kuwait",
+  "bbox": [
+   46.53,
+   28.53,
+   48.44,
+   30.1
+  ],
+  "file": "data/offline/KW.json",
+  "bytes": 4105,
+  "roads": 68,
+  "towns": 4
+ },
+ {
+  "zone": "QA",
+  "name": "Catar",
+  "bbox": [
+   50.75,
+   24.56,
+   51.61,
+   26.15
+  ],
+  "file": "data/offline/QA.json",
+  "bytes": 2816,
+  "roads": 38,
+  "towns": 1
+ },
+ {
+  "zone": "BH",
+  "name": "Baréin",
+  "bbox": [
+   50.45,
+   25.81,
+   50.62,
+   26.25
+  ],
+  "file": "data/offline/BH.json",
+  "bytes": 479,
+  "roads": 5,
+  "towns": 1
+ },
+ {
+  "zone": "LB",
+  "name": "Líbano",
+  "bbox": [
+   35.11,
+   33.08,
+   36.58,
+   34.68
+  ],
+  "file": "data/offline/LB.json",
+  "bytes": 7060,
+  "roads": 74,
+  "towns": 6
+ },
+ {
+  "zone": "IL",
+  "name": "Israel",
+  "bbox": [
+   34.25,
+   29.48,
+   35.89,
+   33.42
+  ],
+  "file": "data/offline/IL.json",
+  "bytes": 11074,
+  "roads": 146,
+  "towns": 4
+ },
+ {
+  "zone": "IQ",
+  "name": "Irak",
+  "bbox": [
+   38.77,
+   29.06,
+   48.55,
+   37.37
+  ],
+  "file": "data/offline/IQ.json",
+  "bytes": 36068,
+  "roads": 261,
+  "towns": 27
+ },
+ {
+  "zone": "SY",
+  "name": "Siria",
+  "bbox": [
+   35.76,
+   32.32,
+   42.36,
+   37.3
+  ],
+  "file": "data/offline/SY.json",
+  "bytes": 34096,
+  "roads": 362,
+  "towns": 20
+ },
+ {
+  "zone": "YE",
+  "name": "Yemen",
+  "bbox": [
+   42.55,
+   12.32,
+   54.51,
+   19.0
+  ],
+  "file": "data/offline/YE.json",
+  "bytes": 25433,
+  "roads": 130,
+  "towns": 19
+ },
+ {
   "zone": "AM",
   "name": "Armenia",
   "bbox": [

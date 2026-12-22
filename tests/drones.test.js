@@ -30,6 +30,7 @@ test('cada país de la app en su grupo; fuentes oficiales con URL y fecha; texto
   assert.deepEqual(by('banIr'), ['IR'], 'Irán, con cárcel: texto propio');
   assert.deepEqual(by('banOm'), ['OM'], 'Omán, sin permiso cárcel: texto propio');
   assert.deepEqual(by('jo'), ['JO'], 'Jordania: permiso previo');
+  assert.deepEqual(by('lb'), ['LB'], 'Líbano: permiso previo del Ministerio de Defensa');
   assert.deepEqual(by('ae'), ['AE'], 'Emiratos: registro en la GCAA');
   assert.deepEqual(by('banPk'), ['PK'], 'Pakistán: prohibidos en todo el país desde 2026');
   assert.deepEqual(by('np'), ['NP'], 'Nepal: registro en la CAAN');
@@ -37,7 +38,7 @@ test('cada país de la app en su grupo; fuentes oficiales con URL y fecha; texto
   assert.deepEqual(by('vn'), ['VN'], 'Vietnam: permiso previo');
   assert.deepEqual(by('cn'), ['CN'], 'China: registro con nombre real');
   assert.deepEqual(by('jp'), ['JP'], 'Japón: registro desde 100 g');
-  assert.deepEqual(by('ask'), ['AD', 'AL', 'AM', 'BA', 'GE', 'ID', 'KG', 'KH', 'KR', 'KZ', 'LA', 'LI', 'LY', 'MC', 'MD', 'ME', 'MK', 'MN', 'MR', 'MY', 'SA', 'SM', 'TJ', 'TM', 'XK'], 'sin norma oficial clara para viajeros: Dato dudoso');
+  assert.deepEqual(by('ask'), ['AD', 'AL', 'AM', 'BA', 'BH', 'GE', 'ID', 'IL', 'IQ', 'KG', 'KH', 'KR', 'KW', 'KZ', 'LA', 'LI', 'LY', 'MC', 'MD', 'ME', 'MK', 'MN', 'MR', 'MY', 'QA', 'SA', 'SM', 'SY', 'TJ', 'TM', 'XK', 'YE'], 'sin norma oficial clara para viajeros: Dato dudoso');
   const used = new Set(Object.keys(db.countries).flatMap(c => droneRule(c).src));
   assert.deepEqual([...used].sort(), Object.keys(DRONE_SRC).sort(), 'toda fuente se usa y toda regla tiene la suya');
   for (const s of Object.values(DRONE_SRC)) { assert.match(s.url, /^https:\/\//); assert.match(s.date, /^\d{4}-\d{2}-\d{2}$/); }

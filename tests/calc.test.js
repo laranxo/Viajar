@@ -1140,6 +1140,33 @@ test('India, Nepal y Pakistán: datos con fuente, aviso del MAEC sobre el Karak�
   for (const l of ['es', 'en', 'fr', 'de', 'it']) assert.match(rutas.routes.R_KARAKORUM.summary[l], /Abbottabad.*Gilgit/, `${l}: el aviso del MAEC abre la ficha`);
 });
 
+test('Resto de Oriente Medio: datos con fuente, avisos del MAEC visibles, fronteras y sin rutas', async () => {
+  const {droneRule} = await import('../js/drones.js');
+  const val = id => DB.data.find(d => d.id === id);
+  const ME = ['KW', 'QA', 'BH', 'LB', 'IL', 'IQ', 'SY', 'YE'];
+  for (const c of ME) {
+    assert.equal(DB.countries[c].region, 'oriente_medio', c);
+    for (const k of ['economia.fx_eur', 'combustible.gasoleo', 'combustible.gasolina', 'visados.visado.ES', 'seguros.carta_verde', 'carreteras.peajes',
+      'vida.comida_pp_dia', 'vida.hotel_noche', 'vida.camping_noche', 'mantenimiento.iveco']) {
+      const x = val(`${c}.${k}`); assert.ok(x && x.value != null && /^https:\/\//.test(x.url), `${c}.${k}`);
+    }
+    assert.ok(val(`${c}.vida.camping_noche`).value > 0, `${c}: acampada sin precio cero`);
+    assert.ok(doubt(val(`${c}.vida.camping_noche`)), `${c}: el hotel como cota de la acampada es dato dudoso`);
+    assert.match(DB.safety[c].summary, /MAEC/, `${c}: aviso de Exteriores`);
+    assert.ok(!DB.routes.some(r => r.legs.some(([a, b]) => [a, b].some(id => DB.places.find(p => p.id === id)?.country === c))), `${c}: sin rutas`);
+  }
+  for (const c of ['KW', 'QA', 'BH']) assert.equal(DB.safety[c].worst, 'alto', `${c}: aplazar el viaje`);
+  for (const c of ['LB', 'IL', 'IQ', 'SY', 'YE']) assert.equal(DB.safety[c].worst, 'extremo', `${c}: desaconsejado`);
+  assert.match(DB.safety.YE.summary, /bajo cualquier circunstancia/);
+  for (const id of ['IQ.visados.visado.ES', 'LB.aduanas.importacion', 'IQ.aduanas.importacion', 'YE.combustible.gasoleo']) assert.ok(doubt(val(id)), `${id}: dato dudoso`);
+  const border = (a, b) => DB.borders.find(x => (x.a === a && x.b === b) || (x.a === b && x.b === a));
+  for (const [a, b] of [['IL', 'LB'], ['IL', 'SY'], ['SA', 'YE'], ['OM', 'YE']]) assert.equal(border(a, b).status, 'cerrada', `${a}-${b}`);
+  for (const [a, b] of [['JO', 'IL'], ['TR', 'IQ'], ['JO', 'SY'], ['SY', 'LB'], ['KW', 'IQ']]) assert.equal(border(a, b).status, 'restringida', `${a}-${b}`);
+  for (const [a, b] of [['SA', 'QA'], ['SA', 'BH']]) assert.equal(border(a, b).status, 'abierta', `${a}-${b}`);
+  assert.equal(droneRule('LB').k, 'lb');
+  assert.equal(val('IL.seguros.carta_verde').value, true, 'Israel está en la Carta Verde');
+});
+
 test('China: datos con fuente, solo con agencia y guía (aviso en el plan), pasos restringidos y rutas de ejemplo', async () => {
   const {droneRule} = await import('../js/drones.js');
   const val = id => DB.data.find(d => d.id === id);
