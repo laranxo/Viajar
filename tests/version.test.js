@@ -91,7 +91,9 @@ test('las huellas de los datos (data/huellas.json) están al día: con ellas la 
   for (const f of ['data/db/core.json', 'data/db/europa.de.json', 'data/offline/ES.json', 'data/map.json', 'data/rutas.json']) assert.match(h[f], /^[0-9a-f]{12}$/, f);
   assert.ok(!h['data/pro.json'], 'lo publica el administrador a mano en GitHub: sin huella, se pide siempre');
   assert.ok(!h['data/db.json'], 'la base entera no la baja la app');
-  assert.match(read('.github/workflows/mapa-ligero.yml'), /tools\/huellas\.mjs/, 'el workflow que cambia datos sin versión nueva las rehace');
+  const dir = new URL('../.github/workflows/', import.meta.url), writers = readdirSync(dir).filter(f => /git add .*\bdata\//.test(readFileSync(new URL(f, dir), 'utf8')));
+  assert.ok(writers.includes('mapa-ligero.yml'));
+  for (const f of writers) assert.match(readFileSync(new URL(f, dir), 'utf8'), /tools\/huellas\.mjs[\s\S]*git add .*data\/huellas\.json/, `${f} cambia datos sin versión nueva: tiene que rehacer las huellas`);
 });
 
 test('sw.js no lleva en CORE los textos de los demás idiomas (cada uno baja el suyo), pero sí su lista y sus huellas', async () => {
