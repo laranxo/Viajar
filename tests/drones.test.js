@@ -25,12 +25,14 @@ test('cada país de la app en su grupo; fuentes oficiales con URL y fecha; texto
   const by = k => Object.keys(db.countries).filter(c => droneRule(c).k === k).sort();
   assert.deepEqual(by('eu'), ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU', 'IE', 'IS', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'NO', 'PL', 'PT',
     'RO', 'SE', 'SI', 'SK']);
-  assert.deepEqual(by('ban'), ['AZ', 'DZ', 'MA', 'TN', 'UZ']);
+  assert.deepEqual(by('ban'), ['AZ', 'DZ', 'IN', 'MA', 'TN', 'UZ']);
   assert.deepEqual(by('banEg'), ['EG']);
   assert.deepEqual(by('banIr'), ['IR'], 'Irán, con cárcel: texto propio');
   assert.deepEqual(by('banOm'), ['OM'], 'Omán, sin permiso cárcel: texto propio');
   assert.deepEqual(by('jo'), ['JO'], 'Jordania: permiso previo');
   assert.deepEqual(by('ae'), ['AE'], 'Emiratos: registro en la GCAA');
+  assert.deepEqual(by('banPk'), ['PK'], 'Pakistán: prohibidos en todo el país desde 2026');
+  assert.deepEqual(by('np'), ['NP'], 'Nepal: registro en la CAAN');
   assert.deepEqual(by('jp'), ['JP'], 'Japón: registro desde 100 g');
   assert.deepEqual(by('ask'), ['AD', 'AL', 'AM', 'BA', 'GE', 'KG', 'KR', 'KZ', 'LI', 'LY', 'MC', 'MD', 'ME', 'MK', 'MN', 'MR', 'SA', 'SM', 'TJ', 'TM', 'XK'], 'sin norma oficial clara para viajeros: Dato dudoso');
   const used = new Set(Object.keys(db.countries).flatMap(c => droneRule(c).src));

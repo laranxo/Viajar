@@ -205,7 +205,7 @@ function calc(sc, hk) {
   warn.push(...climateWarnings(climate, cname)); topic('clima');
   warn.push(...maintWarnings(V.maint, legs, st.start, cal.at(-1)?.to)); topic('vehiculo');
   warn.push(...ageWarnings(visited, +V.year, cal), ...docWarnings(S.docs, cal.at(-1)?.to)); topic('papeles');
-  warn.push(...safetyWarnings(DB.safety, visited, S.safetySeen, cname)); topic('seguridad');
+  warn.push(...safetyWarnings(DB.safety, visited, S.safetySeen, cname, legs.flatMap(r => [r.A.id, r.B.id]))); topic('seguridad');
   warn.push(...ruleWarnings(V, seq, legs.some(r => r.l.terrain === 'ferry'))); topic('papeles');
   warn.push(...reliefWarnings(legs, V)); topic('ruta');
   // viñetas: también en los países de paso (al menos una semana)

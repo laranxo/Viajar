@@ -1,5 +1,5 @@
 """Estaciones climáticas añadidas para planificar desde casa (pedido por Manu 2026-12-13): Península, Francia y Andorra,
-más puntos del Magreb, Libia y Egipto donde la estación más cercana quedaba lejos, Estados Unidos, Reino Unido, Suiza y Austria (2026-12-17) el resto de Europa, Japón, Corea del Sur, el Cáucaso, Asia central, Mongolia e Irán (2026-12-21) y Oriente Medio (2026-12-22).
+más puntos del Magreb, Libia y Egipto donde la estación más cercana quedaba lejos, Estados Unidos, Reino Unido, Suiza y Austria (2026-12-17) el resto de Europa, Japón, Corea del Sur, el Cáucaso, Asia central, Mongolia e Irán (2026-12-21) Oriente Medio y el subcontinente indio (2026-12-22).
 
 Máximas y mínimas: tabla «Climate data» de Wikipedia de cada ciudad (tools/clima.py las lee en GitHub Actions, porque
 el contenedor de Claude no llega a Wikipedia). Lluvia, viento, sol y punto de rocío: NASA POWER, como el resto.
@@ -131,6 +131,15 @@ STATIONS = [
     ("C_DXB", "Dubái", "AE", 25.20, 55.27, "Climate of Dubai"),
     ("C_MCT", "Mascate", "OM", 23.59, 58.41, "Muscat"),
     ("C_SLL", "Salalah", "OM", 17.02, 54.09, "Salalah"),
+    ("C_DEL", "Nueva Delhi", "IN", 28.61, 77.21, "New Delhi"),
+    ("C_JAI", "Jaipur", "IN", 26.92, 75.79, "Jaipur"),
+    ("C_UDR", "Udaipur", "IN", 24.58, 73.71, "Udaipur"),
+    ("C_VNS", "Varanasi", "IN", 25.32, 82.97, "Varanasi"),
+    ("C_KTM", "Katmandú", "NP", 27.71, 85.32, "Kathmandu"),
+    ("C_PKR", "Pokhara", "NP", 28.21, 83.99, "Pokhara"),
+    ("C_LHE", "Lahore", "PK", 31.55, 74.34, "Lahore"),
+    ("C_ISB", "Islamabad", "PK", 33.69, 73.05, "Islamabad"),
+    ("C_GIL", "Gilgit", "PK", 35.92, 74.31, "Gilgit"),
     ("C_HAL", "Halifax", "CA", 44.65, -63.58, "Halifax, Nova Scotia"),
     ("C_YQB", "Quebec", "CA", 46.81, -71.21, "Template:Quebec City weatherbox"),
     ("C_YUL", "Montreal", "CA", 45.50, -73.57, "Montreal"),

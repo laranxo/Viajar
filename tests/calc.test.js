@@ -547,6 +547,12 @@ test('seguridad MAEC: avisa del riesgo alto o extremo y de fichas cambiadas', ()
   assert.equal(safetyWarnings(sf, ['LY'])[0][0], 'bad');
   assert.equal(safetyWarnings(sf, ['MR'])[0][0], 'warn');
   assert.equal(safetyWarnings(sf, ['MA'], {MA: '2026-01-01'}).length, 1, 'ficha nueva desde la que viste');
+  // tramo concreto desaconsejado: aviso rojo solo si la ruta pasa por alguno de sus lugares
+  const pk = {PK: {worst: 'alto', updated: '2026-11-27', avoid: {places: ['ABT', 'GIL'], text: 'tramo'}}};
+  assert.deepEqual(safetyWarnings(pk, ['PK'], {}, c => c, ['LHE', 'ISB']).map(([k]) => k), ['warn']);
+  assert.deepEqual(safetyWarnings(pk, ['PK'], {}, c => c, ['ISB', 'GIL']).map(([k]) => k), ['bad', 'warn']);
+  assert.match(safetyWarnings(pk, ['PK'], {}, c => c, ['GIL'])[0][1], /tramo/);
+  assert.deepEqual(safetyWarnings(pk, ['PK']).map(([k]) => k), ['warn'], 'sin lugares, sin aviso de tramo');
   assert.ok(db.safety.MA.url.startsWith('https://www.exteriores.gob.es/'), 'cada ficha lleva su enlace');
   for (const x of Object.values(db.safety)) assert.ok(x.updated && x.consulted && x.summary && LEVELS[x.worst]);
 });
@@ -686,10 +692,11 @@ test('mapas: cada zona cabe en el móvil, tiene país conocido y la suma cabe en
   // Los mapas van a Hugging Face (desde PR 17), no a GitHub Pages: el límite real es el tiempo del workflow (timeout-minutes).
   // Medido el 17-12-2026: las 21 primeras zonas de EE. UU. (hasta 90 MB, unos 1.600 MB) se recortaron en 5 minutos de 120,
   // y las 24 de Canadá y México (unos 1.000 MB) en otros pocos minutos; las 106 zonas (5.170 MB reales), en 12 minutos.
-  // 12.000 MB de tope (la suma de los máximos, no lo que ocupan) cabe de sobra en el tiempo; el límite de verdad es el
-  // espacio público gratis de Hugging Face, sin cifra fija: subir el tope solo al añadir países (2026-12-21, resto de Europa).
+  // 13.000 MB de tope (la suma de los máximos, no lo que ocupan) cabe de sobra en el tiempo; el límite de verdad es el
+  // espacio público gratis de Hugging Face, sin cifra fija: subir el tope solo al añadir países (2026-12-21, resto de Europa;
+  // 2026-12-22, de 12.000 a 13.000 MB con India, Nepal y Pakistán, sin quitar zoom).
   const total = zones.reduce((a, [, z]) => a + (z.maxMB ?? cfg.maxMB), 0);
-  assert.ok(total <= 12000, `${total} MB de mapas`);
+  assert.ok(total <= 13000, `${total} MB de mapas`);
 });
 
 test('Balcanes y Turquía: los datos dudosos avisan con «Dato dudoso»', () => {
@@ -1094,6 +1101,43 @@ test('Asia central: cinco países con fuente, Turkmenistán solo en tránsito, d
   const R = compute(newScenario(r));
   assert.ok(['KZ', 'KG', 'UZ'].every(c => [...R.visited].includes(c)));
   assert.ok(!R.warn.some(([k]) => k === 'bad'), JSON.stringify(R.warn.filter(([k]) => k === 'bad')));
+});
+
+test('India, Nepal y Pakistán: datos con fuente, aviso del MAEC sobre el Karakórum, Wagah cerrada y rutas base', async () => {
+  const {droneRule} = await import('../js/drones.js');
+  const val = id => DB.data.find(d => d.id === id);
+  const keys = ['economia.fx_eur', 'economia.divisas', 'combustible.gasoleo', 'combustible.gasolina', 'visados.visado.ES', 'aduanas.importacion', 'seguros.carta_verde',
+    'seguros.coste', 'carreteras.peajes', 'vida.comida_pp_dia', 'vida.hotel_noche', 'vida.camping_noche', 'mantenimiento.iveco'];
+  for (const c of ['IN', 'NP', 'PK']) {
+    for (const k of keys) { const x = val(`${c}.${k}`); assert.ok(x && (x.status === 'pendiente' || (x.value != null && /^https:\/\//.test(x.url))), `${c}.${k}`); }
+    assert.equal(DB.countries[c].region, 'subcontinente');
+    assert.equal(val(`${c}.seguros.carta_verde`).value, false, `${c} no está en la Carta Verde`);
+  }
+  assert.equal(DB.safety.PK.worst, 'alto');
+  assert.match(DB.safety.PK.summary, /Abbottabad y Gilgit/, 'el tramo desaconsejado, a la vista');
+  for (const c of ['IN', 'NP']) assert.equal(DB.safety[c].worst, 'alto', `${c}: zonas que el MAEC pide evitar, con aviso en el plan`);
+  // la rupia nepalí va atada a la india
+  assert.ok(Math.abs(val('NP.economia.fx_eur').value - 1.6 * val('IN.economia.fx_eur').value) < 0.01);
+  assert.equal(DB.borders.find(x => x.a === 'IN' && x.b === 'PK').status, 'cerrada', 'Wagah, cerrada desde 2025');
+  const taftan = DB.borders.find(x => x.a === 'IR' && x.b === 'PK');
+  assert.ok(taftan.status === 'restringida' && doubt(taftan), 'Taftan: Baluchistán, absolutamente desaconsejado');
+  assert.equal(droneRule('PK').k, 'banPk');
+  assert.equal(droneRule('IN').k, 'ban');
+  for (const id of ['C_DEL', 'C_JAI', 'C_VNS', 'C_KTM', 'C_PKR', 'C_LHE', 'C_ISB', 'C_GIL']) assert.ok(DB.climate.some(x => x.id === id), `clima ${id}`);
+  const avoid = R => R.warn.filter(([k, txt]) => k === 'bad' && /Abbottabad y Gilgit/.test(txt));
+  for (const id of ['R_RAJASTAN', 'R_NEPAL', 'R_KARAKORUM']) {
+    const r = DB.routes.find(x => x.id === id);
+    r.legs.forEach(([a, b], i) => { assert.ok(place(a) && place(b), `${a}–${b}`); if (i) assert.equal(r.legs[i - 1][1], a, 'tramos seguidos'); });
+    const R = compute(newScenario(r));
+    // el único aviso rojo: el tramo del Karakórum que el MAEC desaconseja, y solo en la ruta que pasa por él
+    assert.deepEqual(R.warn.filter(([k]) => k === 'bad'), avoid(R), JSON.stringify(R.warn.filter(([k]) => k === 'bad')));
+    assert.equal(avoid(R).length, id === 'R_KARAKORUM' ? 1 : 0, `${id}: aviso del tramo Abbottabad–Gilgit`);
+    assert.ok(R.warn.some(([k, txt]) => k === 'warn' && /zonas de riesgo alto/.test(txt)), `${id}: aviso del MAEC en el plan`);
+    assert.ok(R.total > 0, id);
+  }
+  assert.deepEqual(compute(newScenario(DB.routes.find(x => x.id === 'R_NEPAL'))).visited, ['IN', 'NP']);
+  const rutas = JSON.parse(readFileSync(new URL('../data/rutas.json', import.meta.url)));
+  for (const l of ['es', 'en', 'fr', 'de', 'it']) assert.match(rutas.routes.R_KARAKORUM.summary[l], /Abbottabad.*Gilgit/, `${l}: el aviso del MAEC abre la ficha`);
 });
 
 test('Oriente Medio: datos con fuente, aviso del MAEC en los cuatro, drones y rutas base por Jordania y por los Emiratos y Omán', async () => {

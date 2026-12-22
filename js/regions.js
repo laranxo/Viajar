@@ -12,7 +12,7 @@ export const HOME_REGION = 'europa';
 export const DB_DIR = 'data/db/';
 
 /** Orden de las regiones en las listas (Países, Ajustes); «usuario» = países que añadiste tú. */
-export const REGION_ORDER = ['europa', 'norte_africa', 'ue', 'resto_europa', 'este', 'balcanes', 'turquia', 'ruta_seda', 'oriente_medio', 'asia', 'america', 'usuario'];
+export const REGION_ORDER = ['europa', 'norte_africa', 'ue', 'resto_europa', 'este', 'balcanes', 'turquia', 'ruta_seda', 'oriente_medio', 'subcontinente', 'asia', 'america', 'usuario'];
 
 /** Región de un país según la base (vacío si no tiene, p. ej. un país tuyo). */
 export const regionOf = (db, c) => db?.countries?.[c]?.region || '';
