@@ -29,6 +29,8 @@ if (cmd === 'faltan') {
     const lines = Object.entries(dicts[l]).map(([s, v]) => `${JSON.stringify(s)}: ${JSON.stringify(v)}`);
     writeFileSync(new URL(`data/db.${l}.json`, root), `{\n${lines.join(',\n')}\n}\n`); // una línea por texto: diffs legibles
   }
+  const {splitFiles} = await import('./split_db.mjs'); // y los archivos que baja la app (data/db/)
+  for (const [f, txt] of Object.entries(splitFiles(read('data/db.json'), dicts))) writeFileSync(new URL(`data/db/${f}`, root), txt);
 }
 for (const l of OTHER) {
   const lack = texts.filter(s => !dicts[l][s]).length, extra = Object.keys(dicts[l]).filter(s => !texts.includes(s)).length;

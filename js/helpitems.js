@@ -27,7 +27,7 @@ const KEYS = {
   paises: ['pais', 'seguridad', 'datos', 'fronteras', 'ferris', 'lugares', 'nuevo'],
   datos: ['estados', 'base', 'tipos', 'pendientes', 'viejos', 'historico', 'notas'],
   ajustes: ['buscar', 'apariencia', 'accesibilidad', 'menu', 'conduccion', 'calculos', 'partidas', 'servicios', 'conexiones', 'perfiles', 'sincronizar',
-    'copia', 'privacidad', 'fotos', 'movil', 'instalar', 'apoyo', 'admin', 'acerca'],
+    'copia', 'privacidad', 'fotos', 'movil', 'regiones', 'instalar', 'apoyo', 'admin', 'acerca'],
   foro: ['foro', 'temas'],
   libro: ['portada', 'mapa', 'paises', 'dias', 'archivo'],
   cuaderno: ['portada', 'ruta', 'notas', 'etapas', 'paises', 'fronteras', 'avisos', 'dinero', 'papeles', 'fuentes'],

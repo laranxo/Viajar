@@ -1,8 +1,9 @@
-// Modelo: base de datos (data/db.json), estado del usuario, su carga y guardado, y consultas sobre ambos (datos con
+// Modelo: base de datos (data/db/: núcleo y regiones, js/regions.js), estado del usuario, su carga y guardado, y consultas sobre ambos (datos con
 // fuente, lugares, diarios y escenarios). Los valores de serie están en js/defaults.js y lo de los países en
 // js/countries.js. DB y S se exportan como enlaces vivos: los demás módulos siempre ven el valor actual.
 import * as store from './store.js';
-import {t, dbDict, onLang} from './i18n.js';
+import {t, dbDict, onLang, setDbRegions} from './i18n.js';
+import {DB_DIR, HOME_REGION, neededRegions, mergeDb, partOf} from './regions.js';
 import {translateDb} from './dbtext.js';
 import {today, uid} from './util.js';
 import {logNet, fetchWithin} from './netlog.js';
@@ -52,7 +53,7 @@ function normalize(s) {
   if (!st.settings.drive || typeof st.settings.drive !== 'object') st.settings.drive = null; // datos de Navegar por grupo de vehículo: drive.js los limpia al leer
   // lo plegado y desplegado ya no se guarda (vale solo en la visita a cada pantalla, js/fold.js): lo de versiones anteriores se va
   delete st.settings.folds; delete st.settings.blockOpen;
-  for (const k of ['hiddenTabs', 'hiddenBlocks']) st.settings[k] = Array.isArray(st.settings[k]) ? st.settings[k].filter(x => typeof x === 'string') : [];
+  for (const k of ['hiddenTabs', 'hiddenBlocks', 'regions']) st.settings[k] = Array.isArray(st.settings[k]) ? st.settings[k].filter(x => typeof x === 'string') : [];
   // sin vehículos (primera vez): el Xeito como ejemplo, marcado para avisar de que no es el suyo
   const list = st.vehicles?.length ? st.vehicles : [{...defaultVehicle(), example: true}];
   st.vehicles = list.map((v, i) => {
@@ -145,26 +146,67 @@ export function save() {
  */
 export const validDb = d => !!d && typeof d === 'object' && typeof d.meta?.version === 'string' && d.countries && typeof d.countries === 'object'
   && ['data', 'places', 'borders', 'ferries'].every(k => Array.isArray(d[k]));
-/**
- * Carga la base: la descargada si vale; si no, la guardada en el móvil. Con network = true pide la última a la red
- * (con tiempo máximo); con false, la que dé el service worker, que no hace esperar a una red lenta.
- */
-export async function loadDB(network) {
-  let fresh = null;
+/** Pide un archivo de la base (data/db/) y lo apunta en el registro de conexiones; null si no llega o no es JSON. */
+async function fetchPart(file, network, check = x => !!x) {
   try {
-    const r = await fetchWithin('data/db.json', {cache: network ? 'no-store' : 'default'}) // no-store: el service worker espera a la red (sw.js);
-    if (r.ok) fresh = await r.json();
-    if (!validDb(fresh)) fresh = null;
-    const cached = r.headers.get('x-sw-cache');
-    if (network) logNet(S.live, 'db', !!fresh && !cached, cached ? t('net.cached') : !r.ok ? 'HTTP ' + r.status : fresh ? '' : t('net.incomplete'));
-  } catch (e) { if (network) logNet(S.live, 'db', false, e.message); }
+    const r = await fetchWithin(DB_DIR + file, {cache: network ? 'no-store' : 'default'}); // no-store: el service worker espera a la red (sw.js)
+    const x = r.ok ? await r.json() : null, cached = r.headers.get('x-sw-cache');
+    if (network) logNet(S.live, 'db', check(x) && !cached, cached ? t('net.cached') : !r.ok ? 'HTTP ' + r.status : check(x) ? '' : t('net.incomplete'));
+    return check(x) ? x : null;
+  } catch (e) { if (network) logNet(S.live, 'db', false, e.message); return null; }
+}
+/** Países de la ruta de un escenario con los lugares de la base que se está montando (aún no está en uso). */
+const countriesWith = places => sc => { const by = new Map(places.concat(S?.customPlaces || []).map(p => [p.id, p.country])); return (sc?.legs || []).flatMap(l => [by.get(l.a), by.get(l.b)]); };
+/** Regiones que necesita ahora la base en uso (js/regions.js): la de casa, las elegidas y las de tus rutas. */
+export const regionsNeeded = (db = baseDB) => neededRegions(db, S, countriesWith(db?.places || []));
+/**
+ * Carga la base: el núcleo (data/db/core.json) y las regiones que hacen falta, descargados si valen; lo que no llegue,
+ * de la guardada en el móvil. Con network = true pide lo último a la red (con tiempo máximo); con false, lo que dé el
+ * service worker, que no hace esperar a una red lenta.
+ */
+export const loadDB = network => oneAtATime(() => loadDBNow(network));
+/** Las cargas de la base, de una en una: dos a la vez juntarían la misma región dos veces o perderían la última. */
+let dbBusy = Promise.resolve();
+const oneAtATime = f => (dbBusy = dbBusy.then(f, f));
+async function loadDBNow(network) {
   let cached = await store.get('db').catch(() => null); // la base guardada solo es el respaldo de la descargada
   if (!validDb(cached)) cached = null;
-  if (fresh && cached && fresh.meta.version !== cached.meta.version) recordDbChanges(cached, fresh);
-  if (fresh) await store.set('db', fresh).catch(() => { /* sin espacio: se usa la base recién descargada igualmente */ });
-  setBaseDB(fresh || cached);
+  // las regiones que ya tenía el móvil se piden a la vez que el núcleo (sin red lenta en cadena) y no se pierden
+  const had = cached?.meta?.loaded || [HOME_REGION], early = new Map(had.map(r => [r, fetchRegion(r, network)]));
+  const core = await fetchPart('core.json', network, validDb);
+  const regions = core && [...new Set([...regionsNeeded(core), ...had.filter(r => core.meta.regions?.includes(r))])].sort();
+  const db = await assemble(core, cached, regions, r => early.get(r) || fetchRegion(r, network));
+  if (core && cached && db.meta.version !== cached.meta.version) recordDbChanges(cached, db);
+  if (core) await store.set('db', db).catch(() => { /* sin espacio: se usa la base recién descargada igualmente */ });
+  await setDbRegions(db?.meta?.loaded || [...new Set(Object.values(db?.countries || {}).map(c => c.region).filter(Boolean))]); // sin «loaded»: base entera de antes
+  setBaseDB(db);
   // La primera ficha de seguridad que llega cuenta como vista; desde ahí se avisa de cada cambio.
-  for (const [c, x] of Object.entries((fresh || cached)?.safety || {})) S.safetySeen[c] ||= x.updated;
+  for (const [c, x] of Object.entries(db?.safety || {})) S.safetySeen[c] ||= x.updated;
+}
+/** Junta el núcleo con sus regiones; las que no se pueden bajar, de la base guardada (si las tenía). Sin núcleo, la guardada. */
+async function assemble(core, cached, regions, get) {
+  if (!core) return cached;
+  const parts = await Promise.all(regions.map(async r => await get(r) || partOf(cached, r)));
+  return mergeDb(core, parts.filter(Boolean));
+}
+const fetchRegion = (r, network) => fetchPart(r + '.json', network, x => x?.region === r);
+/**
+ * Baja las regiones que faltan (una ruta nueva por otro continente, una región elegida en Ajustes) y las junta a la base
+ * en uso. true si ha añadido alguna (hay que repintar).
+ */
+export const ensureRegions = () => oneAtATime(addRegions);
+async function addRegions() {
+  if (!baseDB?.meta.loaded) return false; // sin «loaded»: una base entera de antes, que ya lo tiene todo
+  const have = new Set(baseDB.meta.loaded || []), want = regionsNeeded().filter(r => !have.has(r));
+  if (!want.length) return false;
+  const parts = (await Promise.all(want.map(r => fetchRegion(r, false)))).filter(Boolean);
+  if (!parts.length) return false;
+  const db = mergeDb(baseDB, parts);
+  db.meta.loaded = [...have, ...db.meta.loaded].sort();
+  await store.set('db', db).catch(() => { /* sin espacio: vale para esta vez */ });
+  await setDbRegions(db.meta.loaded);
+  setBaseDB(db);
+  return true;
 }
 /** Cambios de datos que se guardan (Fuentes y datos enseña los últimos 60): sin límite, el estado crecía siempre (A-17). */
 const DB_HISTORY_MAX = 500;

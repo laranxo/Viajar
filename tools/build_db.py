@@ -641,3 +641,7 @@ if os.path.exists(OUT):
 json.dump(db, open(OUT,"w"), ensure_ascii=False, indent=1)
 from collections import Counter
 print(len(data),"datos", Counter(x["status"] for x in data), len(places),"lugares", len(ferries),"ferris")
+# La app no baja data/db.json entera: baja data/db/ (núcleo y regiones, tools/split_db.mjs), que se rehace aquí
+if os.path.abspath(OUT) == os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "db.json")):
+    import subprocess
+    subprocess.run(["node", os.path.join(os.path.dirname(os.path.abspath(__file__)), "split_db.mjs")], check=True)

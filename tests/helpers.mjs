@@ -16,12 +16,16 @@ const realFetch = globalThis.fetch;
 globalThis.fetch = (url, ...a) => url === 'data/map.json' ? Promise.resolve({json: async () => JSON.parse(readFileSync(new URL('../data/map.json', import.meta.url)))}) : realFetch(url, ...a);
 
 const M = await import('../js/model.js');
+const I = await import('../js/i18n.js');
 export const db = JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url)));
+/** La base entera lleva todas las regiones: sus textos se cargan todos al cambiar de idioma (js/regions.js). */
+const ALL_REGIONS = [...new Set(Object.values(db.countries).map(c => c.region))];
 
 /** Estado nuevo (como el de alguien que acaba de instalar la app) sobre la base real, con un escenario de la primera ruta. */
 export function fresh(state = null) {
   M.setState(state === null ? null : structuredClone(state));
   M.setBaseDB(db);
+  I.setDbRegions(ALL_REGIONS).catch(() => {}); // en español no carga nada: queda puesto al momento
   if (!M.S.scenarios.length) { M.S.scenarios.push(M.newScenario()); M.S.active = M.S.scenarios[0].id; }
   toasts.length = 0; els.clear();
   return M.S;

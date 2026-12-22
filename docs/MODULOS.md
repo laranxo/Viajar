@@ -58,6 +58,7 @@ aquí** en su grupo.
 |---|---|
 | `js/i18n.js` | Idiomas: `t()`, carga de `locales/`, formatos con `Intl` y textos que faltan. |
 | `js/dbtext.js` | Traduce los textos de `data/db.json` con `data/db.<idioma>.json`. |
+| `js/regions.js` | La base por regiones: parte `data/db.json` en `data/db/core.json` y un archivo por región (`tools/split_db.mjs`), y elige las regiones que baja la app (la de salida, las de tus rutas y las de Ajustes). |
 | `js/units.js` | Unidades imperiales de EE. UU. (Ajustes › Unidades): convierte al pintar las cifras métricas del HTML (`localizeHtml`, `localizeDom`); los cálculos y los campos siguen en métrico. |
 | `js/util.js` | Utilidades: `$`, `fmt`, fechas, `toast`, descargas, distancias, `APP_NAME`. |
 | `js/html.js` | Plantilla `html` con escapado automático, `raw()`, `th()`, y `tmd()`/`md()` para textos largos con párrafos y viñetas. |

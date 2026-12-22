@@ -279,7 +279,7 @@ const overpassProbe = key => overpass(key, '[out:json][timeout:10];node(1);out i
  */
 export async function probeAll() {
   const tries = {
-    db: () => fetch('data/db.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'db', r.ok && !r.headers.get('x-sw-cache'), r.headers.get('x-sw-cache') ? t('net.cached') : r.ok ? '' : 'HTTP ' + r.status); return r; }),
+    db: () => fetch('data/db/core.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'db', r.ok && !r.headers.get('x-sw-cache'), r.headers.get('x-sw-cache') ? t('net.cached') : r.ok ? '' : 'HTTP ' + r.status); return r; }),
     fx: () => net('fx', FX_SOURCES[0].url, {cache: 'no-store'}),
     fxday: () => net('fxday', `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json`),
     km: () => net('km', `${OSRM}-5.60,35.89;-5.50,35.78?overview=false`),
