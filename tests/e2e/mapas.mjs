@@ -97,7 +97,13 @@ export default async () => {
         sc.name = 'Mapas e2e'; sc.legs = [{a: id('Marrakech'), b: id('Agadir'), terrain: 'convencional', km: null, toll: null, ferryEur: null}]; S.scenarios.push(sc); S.active = sc.id; await save(); return was; });
       const miss = () => page.evaluate(async () => { const [{missingMaps}, {compute}, {scn}] = await Promise.all(['mapask', 'calc', 'model'].map(m => import(`./js/${m}.js`))); return (await missingMaps(compute(scn()))).map(x => x[0]); });
       assert.deepEqual(await miss(), ['MA-S'], 'solo la zona que pisa la ruta y no está guardada');
-      await step('antes'); await go('mapa'); await step('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForTimeout(1800); await step('roadbook');
+      await step('antes'); await go('mapa'); await step('mapa');
+      // en la lista, la zona del país que la ruta no pisa lo dice, y la otra no; el botón de la ruta tampoco la cuenta
+      await page.evaluate(async () => (await import('./js/events.js')).render());
+      await page.waitForSelector('#ownmaps li.mz:has([data-c=MA-X])', {state: 'attached', timeout: 9000});
+      const row = c => page.textContent(`#ownmaps li.mz:has([data-c=${c}])`);
+      assert.match(await row('MA-X'), /fuera de tu ruta/); assert.doesNotMatch(await row('MA-S'), /fuera de tu ruta/);
+      await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForTimeout(1800); await step('roadbook');
       assert.equal(await seen(), false, 'al abrir el roadbook, nada');
       await page.click('.mapmodes [data-act=mapPlan]'); await step('planificar'); await page.click('.mapmodes [data-act=driveOn]'); await step('navegar');
       await page.waitForSelector('#ask:not([hidden])', {timeout: 9000}).catch(async e => { throw new Error(`${e.message} · ${await page.evaluate(async () => { const {scn} = await import('./js/model.js'), {driving} = await import('./js/drive.js'), B = await import('./js/basemap.js');
