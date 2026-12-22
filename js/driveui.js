@@ -5,11 +5,9 @@
 import {html} from './html.js';
 import {t} from './i18n.js';
 import {hq} from './helpitems.js';
-import {S, save, saveSoon, flushSoon, scn} from './model.js';
+import {S, save, saveSoon, flushSoon} from './model.js';
 import {TERRAINS} from './defaults.js';
 import {cname} from './countries.js';
-import {compute} from './calc.js';
-import {quickIndex, savedMaps, routeMapsTodo} from './basemap.js';
 import {on, commit, render} from './events.js';
 import {goTo} from './nav.js';
 import {fmt, fdate, hoursAgo, here, hm, mapLink, shareText, toast, toNum} from './util.js';
@@ -39,6 +37,7 @@ import {odoNew, odoStep, odoAdjust, odoReset, chronoMs, chronoToggle, chronoRese
 import {backGoal, skipGoal, reached, rejoined, staleGoal, arriveM} from './goal.js';
 import {goalNow, setGoal, goalName, goalTitle, goalButtons} from './goalui.js';
 import {fitNext} from './fitui.js';
+import {askOnDrive} from './mapask.js';
 import {lightPlan, backBy, heading, routeCues} from './driveplan.js';
 
 /** Km de ruta que se miran por delante para dormir, agua y puertos. */
@@ -550,19 +549,9 @@ on('click', 'driveOn', () => { // un solo pintado: el del cambio de pantalla o, 
   if (voiceOn()) unlockSpeech(); // y la voz también
   const bg = !S.settings.drvBgSeen; // el aviso entero, la primera vez
   if (bg) { S.settings.drvBgSeen = true; save(); setTimeout(() => toast(t('drv.bg')), 800); }
-  setTimeout(mapsCheck, bg ? 5000 : 1500); // después de entrar (no retrasa la pantalla completa) y sin tapar el aviso de arriba
+  setTimeout(askOnDrive, bg ? 5000 : 1500); // después de entrar (no retrasa la pantalla completa) y sin tapar el aviso de arriba
   const p = startDrive(render); if (location.hash !== '#mapa') location.hash = 'mapa'; else render(); return p;
 });
-/**
- * Nombres de los mapas sin conexión que faltan para los países crossed, si usas mapas guardados (sin ninguno guardado,
- * navegas con conexión: []). Los usuarios de Sygic y onX se quejan de mapas que «no estaban» sin cobertura.
- */
-export async function missingMaps(crossed) {
-  if (!(await savedMaps()).length) return [];
-  return (await routeMapsTodo(crossed, [await quickIndex(), null])).filter(x => x[0] === 'maps').map(x => x[2].name || cname(x[1]));
-}
-/** Al entrar en Navegar, dice qué mapas sin conexión faltan para la ruta. */
-const mapsCheck = () => driving() && missingMaps(compute(scn()).crossed).then(n => { if (n.length && driving()) toast(t('drv.mapsMissing', {c: n.join(', ')})); }, () => {});
 /** Guarda el parcial si ha sumado desde el último guardado (al salir o al irse a otra app). */
 on('click', 'driveOff', () => { flushSoon(); stopVoice(); stopDrive(); render(); });
 // al salir de Navegar, por donde sea: calla y olvida lo dicho (al volver, lo que siga en pie se dice otra vez)

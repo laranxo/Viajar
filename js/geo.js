@@ -68,6 +68,18 @@ export function legLine(l) {
   return rev ? line.reverse() : line;
 }
 
+/** ¿Pasa la línea [{lat, lon}] por el rectángulo [oeste, sur, este, norte]? Mira cada trozo entero, no solo sus puntas (Liang-Barsky). */
+export function lineInBox(line, [w, s, e, n]) {
+  return line.some((p, i) => {
+    const q = line[i + 1] || p, dx = q.lon - p.lon, dy = q.lat - p.lat;
+    let a = 0, b = 1; // parte del trozo que queda dentro
+    for (const [d, room] of [[-dx, p.lon - w], [dx, e - p.lon], [-dy, p.lat - s], [dy, n - p.lat]]) {
+      if (!d) { if (room < 0) return false; } else if (d < 0) a = Math.max(a, room / d); else b = Math.min(b, room / d);
+    }
+    return a <= b;
+  });
+}
+
 /** Km acumulados a lo largo de una línea [{lat, lon}]. */
 const cumKm = line => line.reduce((c, p, i) => (c.push(i ? c[i - 1] + haversine(line[i - 1], p) : 0), c), []);
 

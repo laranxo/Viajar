@@ -189,6 +189,7 @@ aquí** en su grupo.
 | `js/outings.js` | Salidas: una pista de Mapas y pistas colgada de un día del Diario (`layer.day`) con su medio (`layer.mode`, `MODES`); `cleanOutings` quita días o medios que no valen al abrir; una salida de un día borrado se lee como pista suelta (`outingDay`), sin tocarla, para que sincronizar no la pierda. |
 | `js/outingsui.js` | Salidas en pantalla: «¿Es una salida de hoy?» tras grabar o importar (Hoy y Mapas y pistas), el medio en la fila de la pista y las salidas de cada día en el Diario. |
 | `js/netui.js` | Ajustes › Conexión y privacidad: servicios en línea, estado de las conexiones con «Probar» y privacidad (`statsNote`). |
+| `js/mapask.js` | «Te faltan N mapas de tu ruta» (`#ask`): una vez por viaje al entrar en Navegar o al perder la cobertura, con las zonas que pisa la ruta y su descarga. |
 | `js/mapsui.js` | Mapa › «Mapas y pistas»: mapas sin conexión y relieve (`fillMaps`), zonas ligeras (`fillZones`), GPX y KML, y las pistas con sus botones. |
 | `js/catsui.js` | Ajustes › Partidas. |
 | `js/apoyoui.js` | Línea ☕ al pie, bloque de apoyo en Ajustes y gamas de colores. |
@@ -233,7 +234,7 @@ Cada una exporta `view()` y, si los necesita, `after()`, `leave()` y `enabled()`
 
 | Archivo | Qué es |
 |---|---|
-| `index.html` | Esqueleto: cabecera, `#main`, menú de secciones, `#toast` y `#upd`. |
+| `index.html` | Esqueleto: cabecera, `#main`, menú de secciones, `#floats` (`#toast` y `#ask`) y `#upd`. |
 | `app.css` | Todos los estilos (ver [DISENO.md](DISENO.md)). |
 | `sw.js` | *Service worker*: caché sin conexión y actualización con pregunta. |
 | `manifest.webmanifest` | Nombre, iconos y acceso directo «Apuntar hoy» de la app instalada. |

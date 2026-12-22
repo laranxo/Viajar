@@ -8,6 +8,14 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.340.0 · 2026-12-22
+- El aviso de mapas sin descargar ya no tapa la pantalla: al empezar a navegar, una línea («Te faltan 2 mapas de tu ruta») con «Descargar», que dice cuánto ocupan, y «Ahora no». Tocando la línea ves cuáles son. (PR 263)
+- Sale una vez por viaje, y otra solo si la ruta pasa a necesitar otros mapas; si te quedas sin cobertura antes, te lo dice y te los ofrece al volver la conexión. Al salir de Navegar se quita. (PR 263)
+- Cuenta solo los mapas de las zonas por las que pasa la ruta, no los de todo el país: de Algeciras a Tánger ya no pide el de Canarias. (PR 263)
+- Todos los avisos breves ocupan dos líneas como mucho y usan el ancho de la pantalla; si el texto es más largo, «Ver todo» lo abre. (PR 263)
+- En Navegar y en el mapa a pantalla completa los avisos breves quedaban escondidos detrás y solo se veían al salir: ahora salen encima, sin tapar «Llegué». (PR 263)
+- En modo oscuro, «Ahora no» del aviso de versión nueva se lee bien. (PR 263)
+
 ## 2.333.0 · 2026-12-22
 - Rusia, Bielorrusia y Ucrania, con moneda, gasóleo, visado, aduanas, seguro, coste de vida, fronteras y el aviso de Exteriores, pero sin rutas: el MAEC aconseja valorar no viajar a Rusia y no viajar a Ucrania bajo ninguna circunstancia, y la UE prohíbe llevar a Rusia y Bielorrusia turismos de más de 1.900 cm³, híbridos y eléctricos: el plan lo avisa en rojo. (PR 260)
 - Mapa sin conexión ligero de los tres países; Kaliningrado cuenta como Rusia y Crimea como Ucrania, y la hora del sol sigue los once husos de Rusia. (PR 260)
