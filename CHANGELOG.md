@@ -13,6 +13,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Tres rutas base nuevas: Malasia y Tailandia (Kuala Lumpur … Bangkok), Tailandia y Laos (Bangkok … Vientián) y Laos y Camboya (Vientián … Angkor). Cada ficha empieza con el aviso de Exteriores. (PR 999)
 - Tailandia solo deja entrar un vehículo extranjero con el permiso FVP, que pide una agencia; la frontera entre Tailandia y Camboya está cerrada, así que a Camboya se entra desde Laos. (PR 999)
 - Vietnam e Indonesia, solo con datos: Vietnam no reconoce el permiso de conducir internacional español y a Indonesia solo se llega en barco. (PR 999)
+
 ## 2.329.0 · 2026-12-22
 - 🧭 Navegar con viñetas grandes y mapa: arriba, la siguiente parada (sin el país) y ⋯ ✕; a la derecha, una columna con 📍 Marcar, ⏺ Grabar, capas y ◎, todos de 40 px y con el mismo estilo (en pantallas bajas, de dos en dos para que quepa ◎). El aviso de la pantalla apagada va pequeño abajo a la izquierda. Igual en horizontal y en tablet, por el ancho del mapa. (PR 256)
 
