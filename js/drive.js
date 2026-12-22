@@ -6,6 +6,7 @@
 // (velocidad, rumbo y altitud) solo se escucha mientras el modo está en marcha y el dato «Velocidad» se ve.
 
 import {VTYPES} from './vehicles.js';
+import {isFresh} from './driveplan.js';
 
 /** Todos los datos del modo conducción, en el orden en que se ofrecen los que no salen de serie. */
 export const DRIVE_IDS = ['next', 'mark', 'track', 'trip', 'light', 'back', 'fuel', 'border', 'climb', 'curves', 'gauge', 'wind', 'speed', 'limits',
@@ -90,10 +91,8 @@ export function moveItem(list, id, d) {
 
 /** Última lectura del GPS: {lat, lon, speed (km/h o null), heading (grados o null), alt (m o null), acc, at}. */
 export let fix = null;
-/** Una lectura del GPS vale para «dónde estás» durante estos minutos. */
-export const FIX_MIN = 2;
 /** Si hay una lectura del GPS reciente (de los últimos FIX_MIN minutos). */
-export const fresh = () => !!fix && Date.now() - fix.at < FIX_MIN * 6e4;
+export const fresh = () => isFresh(fix);
 let watch = null, tick = null, onFix = () => {};
 /** Cada cuánto se repinta lo del GPS aunque no lleguen lecturas (para que una velocidad vieja pase a «—»). */
 export const GPS_TICK_MS = 15000;

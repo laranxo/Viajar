@@ -103,7 +103,7 @@ aquí** en su grupo.
 | `js/consumo.js` | Consumo real de lleno a lleno a partir de los repostajes. |
 | `js/climate.js` | Clima normal según las fechas (máx/mín, lluvia, viento, sol, bochorno) y mejor época. |
 | `js/relief.js` | Perfil de altura, desnivel, pendientes y su efecto en litros y horas. |
-| `js/stages.js` | Etapas por días con dónde dormir y sol; noches por parada que cuadran con los días por país. |
+| `js/stages.js` | Etapas por días con dónde dormir y sol; noches por parada que cuadran con los días por país; zona horaria de un punto (`tzAt()`) y su diferencia con UTC (`tzOffset()`). |
 | `js/curves.js` | Curvas de una carretera (método de Adam Franco) para elegir la ruta más revirada en moto. Sin DOM. |
 | `js/paths.js` | Firme de una vía de OSM (asfalto, tierra, sendero), escala SAC y tiempo a pie (regla de Naismith). Sin DOM. |
 | `js/fitdays.js` | Rutas base sin tocar: reparte sus días por país en noches por parada para que cuadren con las etapas. |
@@ -114,6 +114,7 @@ aquí** en su grupo.
 | `js/formalities.js` | Trámites ordenados de cada frontera. |
 | `js/safety.js` | Seguridad por país (MAEC) y cambios recientes en las fichas oficiales (MAEC, Reino Unido y EE. UU.). |
 | `js/trip.js` | En ruta: dónde estás del viaje y qué viene después. |
+| `js/driveplan.js` | Cálculos del modo conducción: dónde estás (`placeNow()`, GPS reciente `isFresh()`), llegar con luz (`lightPlan()`), hora de dar la vuelta (`backBy()`), rumbo del GPS (`heading()`) y avisos por voz de la ruta (`routeCues()`). |
 | `js/tripnow.js` | En ruta con lo guardado: tramo elegido (`tripSaved`), cuentakilómetros, dónde vas (`whereNow`), cifras de En ruta (`tripNumbers`) y puntos por delante. |
 | `js/journal.js` | Diario: viajes, días, gastos e ingresos y análisis. |
 | `js/ejemplo.js` | Viaje de ejemplo (`fillExample`): rellena un perfil recién creado con un viaje inventado a Marruecos en marcha (ruta, diario, gastos, papeles, mantenimiento, convoy, avisos del grupo). |
@@ -173,7 +174,7 @@ aquí** en su grupo.
 | `js/limitsui.js` | Bloque «Restricciones para tu vehículo» en Ruta (botón y lista por tramo) y aviso de En ruta en los próximos 150 km. |
 | `js/ready.js` | «¿Listo para desconectar?» en En ruta (D-01): comprueba mapas, relieve, sitios, restricciones, tiempo, cambio, copia, plan de regreso y papeles con foto, y descarga lo que falta. |
 | `js/drive.js` | Modo conducción (D-15), que se abre en Mapa › Navegar: pantalla completa si se puede y pantalla encendida (Wake Lock), que se pide otra vez al volver a la app; lista de datos elegibles (`DRIVE_ITEMS`, `driveItems()`, `moveItem()`) y GPS mientras está abierto (`startGps`, `fix`). |
-| `js/driveui.js` | Pantalla del modo conducción (con o sin mapa, `driveMap()`; aviso de que el GPS se para con la pantalla apagada) con los datos elegidos en su orden (llegada con luz `lightPlan()`, litros, frontera, puerto, velocidad, límites, emergencias, dormir, agua, hora, posición) y la tarjeta de Ajustes › Modo conducción. |
+| `js/driveui.js` | Pantalla del modo conducción (con o sin mapa, `driveMap()`; aviso de que el GPS se para con la pantalla apagada) con los datos elegidos en su orden (llegada con luz, litros, frontera, puerto, velocidad, límites, emergencias, dormir, agua, hora, posición) y la tarjeta de Ajustes › Modo conducción. Los cálculos, en `js/driveplan.js`. |
 | `js/speedlimits.js` | Límites de velocidad genéricos por país y clase de vehículo con su fuente oficial (Comisión Europea, GOV.UK); sin dato donde no hay fuente (`SPEED`, `speedClass()`, `speedLimits()`). |
 | `js/tripexport.js` | Ruta del escenario en GPX (OsmAnd) y KML (Organic Maps) con paradas, ferris, repostajes, noches, ★ Mis sitios, restricciones y fronteras por grupos (D-07). |
 | `js/trippack.js` | «📦 Paquete del viaje»: el escenario (paradas con coordenadas, tramos, días) y las pistas que se ven, sin nada personal, y su lectura limpia. Sin DOM. |

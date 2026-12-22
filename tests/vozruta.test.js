@@ -1,10 +1,10 @@
-// Avisos por voz de la ruta en Navegar (routeCues de js/driveui.js): llegar a la parada, la última gasolinera antes de
+// Avisos por voz de la ruta en Navegar (routeCues de js/driveplan.js): llegar a la parada, la última gasolinera antes de
 // la reserva, la frontera y no llegar con luz, cada uno con su clave para decirlo una vez. Ejecutar: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh} from './helpers.mjs';
 import {S} from '../js/model.js';
-import {routeCues, CUE_KM} from '../js/driveui.js';
+import {routeCues, CUE_KM} from '../js/driveplan.js';
 import {sunAt} from '../js/stages.js';
 
 const at = {lat: 34, lon: -5, country: 'MA'};
