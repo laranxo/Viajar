@@ -128,7 +128,7 @@ STATIONS = [
     ("C_AQJ", "Áqaba", "JO", 29.53, 35.01, "Aqaba"),
     ("C_TUU", "Tabuk", "SA", 28.38, 36.57, "Tabuk, Saudi Arabia"),
     ("C_RUH", "Riad", "SA", 24.71, 46.68, "Riyadh"),
-    ("C_DXB", "Dubái", "AE", 25.20, 55.27, "Dubai"),
+    ("C_DXB", "Dubái", "AE", 25.20, 55.27, "Climate of Dubai"),
     ("C_MCT", "Mascate", "OM", 23.59, 58.41, "Muscat"),
     ("C_SLL", "Salalah", "OM", 17.02, 54.09, "Salalah"),
     ("C_HAL", "Halifax", "CA", 44.65, -63.58, "Halifax, Nova Scotia"),
