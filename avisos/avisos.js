@@ -11,7 +11,7 @@ export const NAMES = {ES: 'España', FR: 'Francia', PT: 'Portugal', AD: 'Andorra
   CZ: 'Chequia', SK: 'Eslovaquia', HU: 'Hungría', LT: 'Lituania', LV: 'Letonia', EE: 'Estonia', RO: 'Rumanía', MD: 'Moldavia',
   CY: 'Chipre', MT: 'Malta', LI: 'Liechtenstein', MC: 'Mónaco', SM: 'San Marino', JP: 'Japón', KR: 'Corea del Sur',
   GE: 'Georgia', AM: 'Armenia', AZ: 'Azerbaiyán',
-  KZ: 'Kazajistán', UZ: 'Uzbekistán', KG: 'Kirguistán', TJ: 'Tayikistán', TM: 'Turkmenistán', MN: 'Mongolia', IR: 'Irán', JO: 'Jordania', SA: 'Arabia Saudí', AE: 'Emiratos Árabes Unidos', OM: 'Omán', IN: 'India', NP: 'Nepal', PK: 'Pakistán', TH: 'Tailandia', MY: 'Malasia', LA: 'Laos', KH: 'Camboya', VN: 'Vietnam', ID: 'Indonesia', CN: 'China'};
+  KZ: 'Kazajistán', UZ: 'Uzbekistán', KG: 'Kirguistán', TJ: 'Tayikistán', TM: 'Turkmenistán', MN: 'Mongolia', IR: 'Irán', JO: 'Jordania', SA: 'Arabia Saudí', AE: 'Emiratos Árabes Unidos', OM: 'Omán', IN: 'India', NP: 'Nepal', PK: 'Pakistán', TH: 'Tailandia', MY: 'Malasia', LA: 'Laos', KH: 'Camboya', VN: 'Vietnam', ID: 'Indonesia', CN: 'China', KW: 'Kuwait', QA: 'Catar', BH: 'Baréin', LB: 'Líbano', IL: 'Israel', IQ: 'Irak', SY: 'Siria', YE: 'Yemen'};
 const LEVELS = ['', 'tomar las precauciones normales', 'extremar la precaución', 'reconsiderar el viaje', 'no viajar'];
 
 const isDay = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);

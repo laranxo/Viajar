@@ -66,7 +66,15 @@ export const EMERGENCY = {
   KH: {p: '117', a: '119', f: '118', src: {name: 'GOV.UK, Cambodia: getting help', url: 'https://www.gov.uk/foreign-travel-advice/cambodia/getting-help'}}, // i18n: no
   VN: {p: '113', f: '114', a: '115', src: MAEC('Vietnam')}, // i18n: no (nombre del país en la URL del MAEC)
   ID: {p: '110', f: '113', a: '118', src: MAEC('Indonesia')}, // i18n: no (nombre del país en la URL del MAEC)
-  CN: {p: '110', a: '120', f: '119', src: MAEC('China')} // i18n: no (nombre del país en la URL del MAEC)
+  CN: {p: '110', a: '120', f: '119', src: MAEC('China')}, // i18n: no (nombre del país en la URL del MAEC)
+  KW: {g: '112', src: MAEC('Kuwait')}, // i18n: no (nombre del país en la URL del MAEC)
+  QA: {g: '999', src: MAEC('Catar')}, // i18n: no (nombre del país en la URL del MAEC)
+  BH: {g: '999', src: MAEC('Bahrein')}, // i18n: no (nombre del país en la URL del MAEC)
+  LB: {g: '112', f: '175', src: MAEC('Libano')}, // i18n: no (nombre del país en la URL del MAEC)
+  IL: {p: '100', a: '101', f: '102', src: MAEC('Israel')}, // i18n: no (nombre del país en la URL del MAEC)
+  IQ: {p: '104', a: '150', f: '115', src: MAEC('Irak')}, // i18n: no (nombre del país en la URL del MAEC)
+  SY: {p: '112', a: '110', f: '113', src: {name: 'Wikipedia, List of emergency telephone numbers', url: 'https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers'}}, // i18n: no
+  YE: {p: '194', a: '191', f: '191', src: {name: 'GOV.UK, Yemen: getting help', url: 'https://www.gov.uk/foreign-travel-advice/yemen/getting-help'}} // i18n: no
 };
 const KINDS = ['g', 'p', 'a', 'f', 'gd', 'pc', 'tp', 'm'];
 /** {num (el general o, si no hay, la policía), list: [{k, num}], src} del país, o null si la app no lo sabe. */

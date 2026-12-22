@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.332.0 · 2026-12-22
+- Kuwait, Catar, Baréin, Líbano, Israel, Irak, Siria y Yemen, con moneda, gasóleo, visado, aduanas, seguro, coste de vida y el aviso de Exteriores, pero sin rutas: el MAEC pide aplazar el viaje a los tres del Golfo y desaconseja los otros cinco. (PR 999)
+- Sus fronteras, con su estado (Israel con el Líbano y Siria, y Yemen, cerradas), los teléfonos de emergencia, los drones en el Líbano (con permiso del Ministerio de Defensa) y el mapa sin conexión. (PR 999)
+
 ## 2.331.0 · 2026-12-22
 - China, con su moneda, gasóleo, visado (30 días sin visado hasta finales de 2028), aduanas, seguro, coste de vida, talleres, drones, clima y el aviso de Exteriores. (PR 258)
 - Con vehículo propio, China solo se cruza con una agencia china y un guía todo el viaje: el plan lo avisa en cuanto la ruta pasa por China, y también si tu vehículo mide 6 m o más. (PR 258)
