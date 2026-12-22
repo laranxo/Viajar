@@ -273,6 +273,8 @@ export default async () => {
     });
     await page.waitForTimeout(1500);
     assert.equal(await seen('zrel', 'img[src^="blob:"]'), 0, 'sin red no hay relieve');
+    const dump = () => page.evaluate(() => [...document.querySelectorAll('#zmap canvas')].map(c => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, m = {}; for (let i = 0; i < d.length; i += 4) { const k = d.slice(i, i + 4).join(); (m[k] ??= [0, i / 4 % c.width, i / 4 / c.width | 0])[0]++; } return [c.width, c.height, c.style.cssText, c.className, Object.entries(m).slice(0, 6)]; }));
+    for (let i = 0; i < 4; i++) { console.log('DIAG', JSON.stringify(await dump())); await page.waitForTimeout(400); }
     assert.ok(await page.evaluate(() => window.__colors()) <= 1, 'ni mapa');
     down = false; // sin mover el mapa: lo vuelve a pedir solo
     await until(() => document.querySelectorAll('#zrel img[src^="blob:"]').length > 0);

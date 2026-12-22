@@ -20,7 +20,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        browser: [webkit]
+        v: [todo, con, sin, cssmain, jsmain]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,6 +33,14 @@ jobs:
       - name: Navegador para las pruebas de pantalla (${{ matrix.browser }})
         run: npm install --no-save --no-package-lock playwright axe-core && npx playwright install --with-deps ${{ matrix.browser }}
       - name: Pruebas de pantalla (${{ matrix.browser }})
-        run: node tests/e2e.mjs
+        run: |
+          git fetch -q --depth 1 origin main
+          case ${{ matrix.v }} in
+            con) export ONLY="mapa|relieve|créditos";;
+            sin) export ONLY="mapa |mapa propio|relieve";;
+            cssmain) git checkout FETCH_HEAD -- app.css;;
+            jsmain) git checkout FETCH_HEAD -- tests/e2e/navegar.mjs;;
+          esac
+          node tests/e2e.mjs
         env:
           BROWSER: ${{ matrix.browser }}
