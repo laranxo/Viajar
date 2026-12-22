@@ -109,6 +109,15 @@ def rings(country):
         yield [(poly[i], poly[i + 1]) for i in range(0, len(poly) - 1, 2)]
 
 
+def box(ring):
+    xs = [p[0] for p in ring]; ys = [p[1] for p in ring]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def inbox(p, b):
+    return b[0] <= p[0] <= b[2] and b[1] <= p[1] <= b[3]
+
+
 def inside(pt, ring):
     x, y, c = pt[0], pt[1], False
     j = len(ring) - 1
@@ -146,25 +155,22 @@ def lines(geom):
 
 def main(roads_path, towns_path, map_path, out_dir):
     world = {c["iso"]: c for c in json.load(open(map_path))}
-    roads = json.load(open(roads_path))["features"]
+    # cada tramo de carretera una sola vez: (punto medio, clase, línea); cada zona solo mira cuáles caen dentro
+    roads = [(ln[len(ln) // 2], CLASS.get(f["properties"].get("type"), 3), ln)
+             for f in json.load(open(roads_path))["features"] for ln in lines(f["geometry"])]
     towns = json.load(open(towns_path))["features"]
     os.makedirs(out_dir, exist_ok=True)
     index = []
     for zone, (name, isos) in ZONES.items():
-        polys = [r for iso in isos for r in rings(world[iso])]
-        xs = [p[0] for r in polys for p in r]; ys = [p[1] for r in polys for p in r]
-        bbox = [min(xs), min(ys), max(xs), max(ys)]
-        inb = lambda p: bbox[0] <= p[0] <= bbox[2] and bbox[1] <= p[1] <= bbox[3]
-        inz = lambda p: inb(p) and any(inside(p, r) for r in polys)
+        polys = [(r, box(r)) for iso in isos for r in rings(world[iso])]  # cada anillo con su caja: las islas se descartan rápido
+        bbox = [min(b[0] for _, b in polys), min(b[1] for _, b in polys), max(b[2] for _, b in polys), max(b[3] for _, b in polys)]
+        inz = lambda p: inbox(p, bbox) and any(inbox(p, b) and inside(p, r) for r, b in polys)
         out_roads = []
-        for f in roads:
-            cls = CLASS.get(f["properties"].get("type"), 3)
-            for ln in lines(f["geometry"]):
-                mid = ln[len(ln) // 2]
-                if not inz(mid):
-                    continue
-                s = simplify([(round(x, 3), round(y, 3)) for x, y in ln], TOL)
-                out_roads.append([cls, [list(p) for p in s]])
+        for mid, cls, ln in roads:
+            if not inz(mid):
+                continue
+            s = simplify([(round(x, 3), round(y, 3)) for x, y in ln], TOL)
+            out_roads.append([cls, [list(p) for p in s]])
         out_towns = []
         for f in towns:
             pr = f["properties"]

@@ -6,15 +6,18 @@
 # - En la UE y Schengen, los ciudadanos de la UE circulan libres (Directiva 2004/38/CE); británicos y estadounidenses,
 #   90 días en 180 en todo Schengen (la app suma las estancias: calc.js schengenWarnings).
 
+from paises import EU, SCHENGEN, SCHENGEN_OPEN
+
 ON = "2026-12-18"
 UE_NATS = {"ES", "PT", "FR", "IT", "DE"}
 NATS = ["PT", "FR", "IT", "DE", "GB", "US"]
 # El español está en los demás scripts; aquí, solo lo que le faltaba (su país, Francia y Portugal)
 ES_EXTRA = ["ES", "FR", "PT"]
-# Países de la UE y de Schengen de la base (Suiza, Noruega e Islandia van aparte: Schengen y libre circulación, pero no UE)
-SCHENGEN_UE = ["ES", "FR", "PT", "IT", "SI", "HR", "BG", "GR", "AT", "DE", "BE", "NL", "LU", "DK", "SE", "FI",
-               "PL", "CZ", "SK", "HU", "LT", "LV", "EE", "RO", "MT"]
-SCHENGEN_LIBRE = ("CH", "NO", "IS", "LI")
+# Países de la UE en Schengen, y de Schengen sin ser de la UE (Suiza, Noruega, Islandia y Liechtenstein: libre circulación)
+SCHENGEN_UE = EU & SCHENGEN.keys()
+SCHENGEN_LIBRE = SCHENGEN.keys() - EU
+# Donde un ciudadano de la UE entra sin trámite: la UE, Schengen, y Mónaco y San Marino (sin controles con Francia e Italia)
+LIBRE_UE = EU | SCHENGEN.keys() | SCHENGEN_OPEN
 BALCANES = ["BA", "RS", "ME", "XK", "AL", "MK"]
 NAME = {"PT": "Portuguese", "FR": "French", "IT": "Italian", "DE": "German", "GB": "British", "US": "United_States"}
 SRC = {f"wiki_visa_{n.lower()}": (f"Wikipedia – Visa requirements for {NAME[n].replace('_', ' ')} citizens",
@@ -199,7 +202,7 @@ def add(g):
         wiki = f"wiki_visa_{n.lower()}"
         for c in g["countries"]:
             txt, eur, cur, src, days, note = reglas(c, n)
-            libre = n in UE_NATS and (c in SCHENGEN_UE or c in SCHENGEN_LIBRE or c in ("IE", "CY", "MC", "SM"))
+            libre = n in UE_NATS and c in LIBRE_UE
             base = "ue_libre" if libre else wiki
             d(c, "visados", "visado", "Visado", txt, "", "", base, "confirmado", "alta" if libre else "media", note, nat=n, on=ON)
             if eur is None:  # sin precio con fuente (visado de Irán para británicos y estadounidenses)

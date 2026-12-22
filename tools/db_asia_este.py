@@ -5,6 +5,7 @@
 # (aduanas.envio) y la ruta base empieza y acaba en Yokohama, con el ferri Fukuoka–Busan para pasar a Corea.
 # Peajes por tramo: las autopistas de los dos países cobran por km con una fórmula pública; aquí se calcula con los km
 # aproximados del tramo (estimado: el buscador de cada operador da el precio exacto).
+from db_comun import registrar
 
 SRC = {
  "maec_jp": ("MAEC – Recomendaciones de viaje Japón (vigentes a 21-12-2026, act. 18-06-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Japon", "A"),
@@ -55,9 +56,7 @@ def toll_kr(km, rate):
 
 def add(g):
     d, b, f = g["d"], g["b"], g["f"]
-    prev, g["HOY"] = g["HOY"], HOY  # fecha de consulta de estos datos (d(), b() y f() leen HOY de build_db); se restaura al final
-    for k, v in SRC.items():
-        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY}
+    prev = registrar(g, HOY, SRC)  # HOY de estos datos; se restaura al final
     g["countries"].update(COUNTRIES)
 
     # ---------- Moneda ----------
