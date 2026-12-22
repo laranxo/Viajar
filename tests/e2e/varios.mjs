@@ -165,7 +165,12 @@ export default async () => {
     const update = (v, more = s => s) => readFile(join(ROOT, 'sw.js'), 'utf8').then(s => OVERRIDE.set('sw.js', more(s.replace(/const VERSION = '[^']+'/, `const VERSION = '${v}.0.0'`)
       .replace(/const C = '[^']+'/, `const C = 'xeito-overland-v${v}000'`).replace(/"app.css": "[^"]+"/, `"app.css": "v${v}"`).replace(/"js\/ice.js": "[^"]+"/, `"js/ice.js": "v${v}"`))));
     const search = () => p.evaluate(async () => (await import('./js/install.js')).checkUpdate());
-    const accept = async v => { await Promise.all([p.waitForEvent('load', {timeout: 15000}), p.evaluate(async () => (await import('./js/install.js')).applyUpdate())]);
+    const accept = async v => { const st = () => p.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); return JSON.stringify({w: r?.waiting?.state, a: r?.active?.state, i: r?.installing?.state, ctl: navigator.serviceWorker.controller?.state, keys: await caches.keys(), on: navigator.onLine, started: window.xoStarted, mark: window.dbgMark, len: document.body.textContent.length}); }).catch(e => 'ERR ' + e.message);
+      await p.evaluate(() => { window.dbgMark = 1; navigator.serviceWorker.addEventListener('controllerchange', () => console.log('DBG controllerchange')); });
+      const lg = m => console.log('DBG consola', m.text()), fl = r => console.log('DBG fallo', r.url(), r.failure()?.errorText); p.on('console', lg); p.on('requestfailed', fl);
+      console.log('DBG antes', v, await st());
+      const tick = (async () => { for (const s of [1, 3, 8, 14]) { await new Promise(r => setTimeout(r, s === 1 ? 1000 : s === 3 ? 2000 : s === 8 ? 5000 : 6000)); console.log('DBG', v, s, 's', await Promise.race([st(), new Promise(r => setTimeout(() => r('sin respuesta'), 900))])); } })();
+      await Promise.all([p.waitForEvent('load', {timeout: 15000}), p.evaluate(async () => (await import('./js/install.js')).applyUpdate())]).catch(async e => { await tick; await ctx.setOffline(false); await p.waitForTimeout(4000); console.log('DBG con red', await st()); throw e; });
       await p.waitForFunction(() => window.xoStarted && navigator.serviceWorker.controller, null, {timeout: 15000}); assert.equal(await ask('version'), `${v}.0.0`); };
     try {
       await p.goto(URL0); await p.waitForFunction(() => window.xoStarted && navigator.serviceWorker.controller, null, {timeout: 20000});

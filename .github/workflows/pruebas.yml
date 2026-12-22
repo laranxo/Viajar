@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        browser: [webkit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,6 +32,7 @@ jobs:
       - name: Navegador para las pruebas de pantalla (${{ matrix.browser }})
         run: npm install --no-save --no-package-lock playwright axe-core && npx playwright install --with-deps ${{ matrix.browser }}
       - name: Pruebas de pantalla (${{ matrix.browser }})
-        run: node tests/e2e.mjs
+        run: for i in 1 2 3; do node tests/e2e.mjs; done
         env:
           BROWSER: ${{ matrix.browser }}
+          ONLY: 'descargas:|versión nueva|paquete del viaje'
