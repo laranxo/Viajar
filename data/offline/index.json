@@ -756,6 +756,34 @@
   "towns": 12
  },
  {
+  "zone": "MN",
+  "name": "Mongolia",
+  "bbox": [
+   87.74,
+   41.6,
+   119.9,
+   52.12
+  ],
+  "file": "data/offline/MN.json",
+  "bytes": 59258,
+  "roads": 231,
+  "towns": 24
+ },
+ {
+  "zone": "IR",
+  "name": "Irán",
+  "bbox": [
+   44.02,
+   25.1,
+   63.31,
+   39.77
+  ],
+  "file": "data/offline/IR.json",
+  "bytes": 100290,
+  "roads": 490,
+  "towns": 61
+ },
+ {
   "zone": "AM",
   "name": "Armenia",
   "bbox": [
