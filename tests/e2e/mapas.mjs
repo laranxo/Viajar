@@ -3,7 +3,7 @@
 import {mkdtemp, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {CDN_FAIL, DL_HITS, HF0, HF_INDEX, HITS, MAPS, MAP_INDEX, SHOTS, URL0, assert, browser, conn, engine, errors, go, ok, page} from './comun.mjs';
+import {CDN_FAIL, DL_HITS, HF0, HF_INDEX, HITS, MAPS, MAP_INDEX, SHOTS, URL0, assert, browser, conn, engine, errors, go, ok, page, until} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -247,6 +247,42 @@ export default async () => {
       return tiles;
     });
     assert.ok(made > 0, 'pide teselas de relieve');
+    assert.deepEqual(errors.slice(n), []);
+  });
+
+  await ok('zona de mapa y de relieve que no llega a la primera (mala cobertura): sale al volver la conexión, sin cerrar el mapa', async () => {
+    const n = errors.length; let down = true;
+    await page.route(/^https:\/\/zona\.invalid\//, async r => { // la misma zona de prueba, en otra dirección que se corta y vuelve
+      if (down) return r.abort();
+      const u = new URL(r.request().url()), f = await fetch(HF0 + u.pathname.slice(1).replace('corte', 'MA-N'), {headers: {range: r.request().headers().range || ''}});
+      return r.fulfill({status: f.status, headers: {'access-control-allow-origin': '*', 'content-type': 'application/octet-stream', 'content-range': f.headers.get('content-range') || ''}, body: Buffer.from(await f.arrayBuffer())});
+    });
+    const seen = (id, sel) => page.evaluate(([id, sel]) => document.querySelectorAll(`#${id} ${sel}`).length, [id, sel]);
+    await page.evaluate(async () => {
+      const L = await (await import('./js/maplibs.js')).loadMapLibs(), b = await import('./js/basemap.js'), {S} = await import('./js/model.js');
+      const old = [S.settings.mapsUrl, S.settings.reliefUrl], idx = {countries: {'MA-C': {file: 'corte.pmtiles', maxzoom: 6, bbox: [-10, 30, 0, 37]}}}; // otro nombre: el MA-N ya está descargado
+      S.settings.mapsUrl = 'https://zona.invalid/resolve/main/'; S.settings.reliefUrl = 'https://zona.invalid/relieve/resolve/main/';
+      window.__z = {}; b.RETRY.every = 500;
+      window.__colors = () => Math.max(0, ...[...document.querySelectorAll('#zmap canvas')].filter(c => c.width).map(c => { // colores distintos en el mapa: 1, liso
+        const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return new Set(Array.from({length: 400}, (_, i) => d.slice(i * 640, i * 640 + 4).join())).size; }));
+      for (const [id, make] of [['zmap', () => b.ownBaseLayer(L, idx)], ['zrel', () => b.reliefLayer(L, idx, 'tilePane')]]) {
+        const d = document.createElement('div'); d.id = id; d.style.cssText = 'width:300px;height:300px'; document.body.append(d);
+        window.__z[id] = L.map(d).setView([34, -5], 6); (await make()).addTo(window.__z[id]);
+      }
+      [S.settings.mapsUrl, S.settings.reliefUrl] = old;
+    });
+    await page.waitForTimeout(1500);
+    assert.equal(await seen('zrel', 'img[src^="blob:"]'), 0, 'sin red no hay relieve');
+    assert.ok(await page.evaluate(() => window.__colors()) <= 1, 'ni mapa');
+    down = false; // sin mover el mapa: lo vuelve a pedir solo
+    await until(() => document.querySelectorAll('#zrel img[src^="blob:"]').length > 0);
+    await until(() => window.__colors() > 1);
+    // un corte después no borra lo pintado
+    const kept = await seen('zrel', 'img[src^="blob:"]'); down = true;
+    await page.evaluate(() => Object.values(window.__z).forEach(m => m.panBy([40, 0], {animate: false}))); await page.waitForTimeout(1500);
+    assert.ok(await seen('zrel', 'img[src^="blob:"]') >= kept && await page.evaluate(() => window.__colors()) > 1, 'lo pintado sigue');
+    await page.evaluate(() => Object.entries(window.__z).forEach(([id, m]) => { m.remove(); document.getElementById(id).remove(); }));
+    await page.evaluate(async () => { (await import('./js/basemap.js')).RETRY.every = 10e3; }); await page.unroute(/^https:\/\/zona\.invalid\//);
     assert.deepEqual(errors.slice(n), []);
   });
 

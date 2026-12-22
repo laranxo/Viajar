@@ -43,8 +43,9 @@ export function recFix(f) {
   const grew = r.lines !== ly.lines;
   ly.lines = r.lines; ly.last = r.last;
   if (!grew) return false;
-  const el = document.getElementById('drv-rec');
-  if (el) el.textContent = recLabel(ly);
+  // se cambia el texto que ya hay, sin poner otro nodo: si se cambiaba bajo el dedo, el iPhone perdía el toque en «Parar»
+  const el = document.getElementById('drv-rec')?.firstChild;
+  if (el) el.data = recLabel(ly);
   saveSoon();
   return true;
 }
