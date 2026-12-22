@@ -23,6 +23,12 @@ export const DRONE_SRC = {
     url: 'https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Uzbekistan'}, // i18n: no
   ir: {name: 'MAEC, Irán: recomendaciones de viaje', date: '2026-12-21', // i18n: no
     url: 'https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Iran'}, // i18n: no
+  jo: {name: 'MAEC, Jordania: recomendaciones de viaje', date: '2026-12-22', // i18n: no
+    url: 'https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=jordania'}, // i18n: no
+  ae: {name: 'MAEC, Emiratos Árabes Unidos: recomendaciones de viaje', date: '2026-12-22', // i18n: no
+    url: 'https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Emiratos%20Arabes%20Unidos'}, // i18n: no
+  om: {name: 'MAEC, Omán: recomendaciones de viaje', date: '2026-12-22', // i18n: no
+    url: 'https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=oman'}, // i18n: no
   dz: {name: 'GOV.UK, Algeria', url: 'https://www.gov.uk/foreign-travel-advice/algeria/safety-and-security', date: '2026-12-21'}, // i18n: no
   eg: {name: 'GOV.UK, Egypt', url: 'https://www.gov.uk/foreign-travel-advice/egypt/safety-and-security', date: '2026-12-21'}, // i18n: no
   tn: {name: 'Idaraty (Tunisie)', url: 'https://idaraty.tn/fr/procedures/permission-de-piloter-un-drone-en-tunisie', date: '2026-12-21'}, // i18n: no
@@ -37,6 +43,9 @@ const BANNED = {MA: 'ma', DZ: 'dz', TN: 'tn', AZ: 'az', UZ: 'uz'};
 const OWN = {
   EG: {k: 'banEg', lvl: 2, src: ['eg'], doubt: false}, // con cárcel: texto propio
   IR: {k: 'banIr', lvl: 2, src: ['ir'], doubt: false}, // con cárcel: texto propio
+  OM: {k: 'banOm', lvl: 2, src: ['om'], doubt: false}, // sin permiso, cárcel: texto propio
+  JO: {k: 'jo', lvl: 1, src: ['jo'], doubt: false},
+  AE: {k: 'ae', lvl: 1, src: ['ae'], doubt: false},
   CH: {k: 'ch', lvl: 1, src: ['bazl'], doubt: false},
   GB: {k: 'gb', lvl: 1, src: ['caa'], doubt: false},
   US: {k: 'us', lvl: 1, src: ['faa', 'nps'], doubt: false},

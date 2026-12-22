@@ -1,5 +1,5 @@
 """Estaciones climáticas añadidas para planificar desde casa (pedido por Manu 2026-12-13): Península, Francia y Andorra,
-más puntos del Magreb, Libia y Egipto donde la estación más cercana quedaba lejos, Estados Unidos, Reino Unido, Suiza y Austria (2026-12-17) el resto de Europa, Japón, Corea del Sur, el Cáucaso, Asia central, Mongolia e Irán (2026-12-21).
+más puntos del Magreb, Libia y Egipto donde la estación más cercana quedaba lejos, Estados Unidos, Reino Unido, Suiza y Austria (2026-12-17) el resto de Europa, Japón, Corea del Sur, el Cáucaso, Asia central, Mongolia e Irán (2026-12-21) y Oriente Medio (2026-12-22).
 
 Máximas y mínimas: tabla «Climate data» de Wikipedia de cada ciudad (tools/clima.py las lee en GitHub Actions, porque
 el contenedor de Claude no llega a Wikipedia). Lluvia, viento, sol y punto de rocío: NASA POWER, como el resto.
@@ -124,6 +124,13 @@ STATIONS = [
     ("C_THR", "Teherán", "IR", 35.69, 51.39, "Tehran"),
     ("C_TBZ", "Tabriz", "IR", 38.08, 46.29, "Tabriz"),
     ("C_IFN", "Isfahán", "IR", 32.65, 51.67, "Isfahan"),
+    ("C_AMM", "Amán", "JO", 31.95, 35.93, "Amman"),
+    ("C_AQJ", "Áqaba", "JO", 29.53, 35.01, "Aqaba"),
+    ("C_TUU", "Tabuk", "SA", 28.38, 36.57, "Tabuk, Saudi Arabia"),
+    ("C_RUH", "Riad", "SA", 24.71, 46.68, "Riyadh"),
+    ("C_DXB", "Dubái", "AE", 25.20, 55.27, "Climate of Dubai"),
+    ("C_MCT", "Mascate", "OM", 23.59, 58.41, "Muscat"),
+    ("C_SLL", "Salalah", "OM", 17.02, 54.09, "Salalah"),
     ("C_HAL", "Halifax", "CA", 44.65, -63.58, "Halifax, Nova Scotia"),
     ("C_YQB", "Quebec", "CA", 46.81, -71.21, "Template:Quebec City weatherbox"),
     ("C_YUL", "Montreal", "CA", 45.50, -73.57, "Montreal"),
