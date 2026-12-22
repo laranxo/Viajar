@@ -17,7 +17,7 @@ const TZ = {ES: 'Europe/Madrid', FR: 'Europe/Paris', IT: 'Europe/Rome', PT: 'Eur
   GB: 'Europe/London', CH: 'Europe/Zurich', AT: 'Europe/Vienna', DE: 'Europe/Berlin', BE: 'Europe/Brussels', NL: 'Europe/Amsterdam', // i18n: no
   LU: 'Europe/Luxembourg', DK: 'Europe/Copenhagen', IE: 'Europe/Dublin', SE: 'Europe/Stockholm', FI: 'Europe/Helsinki', NO: 'Europe/Oslo', // i18n: no
   IS: 'Atlantic/Reykjavik', PL: 'Europe/Warsaw', CZ: 'Europe/Prague', SK: 'Europe/Bratislava', HU: 'Europe/Budapest', LT: 'Europe/Vilnius', // i18n: no
-  LV: 'Europe/Riga', EE: 'Europe/Tallinn', RO: 'Europe/Bucharest', MD: 'Europe/Chisinau', CY: 'Asia/Nicosia', MT: 'Europe/Malta', // i18n: no
+  LV: 'Europe/Riga', EE: 'Europe/Tallinn', RO: 'Europe/Bucharest', MD: 'Europe/Chisinau', RU: 'Europe/Moscow', BY: 'Europe/Minsk', UA: 'Europe/Kyiv', CY: 'Asia/Nicosia', MT: 'Europe/Malta', // i18n: no
   LI: 'Europe/Vaduz', MC: 'Europe/Monaco', SM: 'Europe/San_Marino', JP: 'Asia/Tokyo', KR: 'Asia/Seoul', // i18n: no
   GE: 'Asia/Tbilisi', AM: 'Asia/Yerevan', AZ: 'Asia/Baku', // i18n: no
   KZ: 'Asia/Almaty', UZ: 'Asia/Tashkent', KG: 'Asia/Bishkek', TJ: 'Asia/Dushanbe', TM: 'Asia/Ashgabat', // i18n: no

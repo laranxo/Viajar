@@ -40,6 +40,8 @@ export const DRONE_SRC = {
     url: 'https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Vietnam'}, // i18n: no
   cn: {name: 'Caixin, China obliga a registrar los drones con nombre real (12-12-2025)', date: '2026-12-22', // i18n: no
     url: 'https://www.caixinglobal.com/2025-12-12/china-mandates-real-name-registration-for-drones-to-curb-illegal-flights-102392419.html'}, // i18n: no
+  ru: {name: 'MAEC, Rusia: recomendaciones de viaje', date: '2026-12-22', // i18n: no
+    url: 'https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Rusia'}, // i18n: no
   lb: {name: 'MAEC, Líbano: recomendaciones de viaje', date: '2026-12-22', // i18n: no
     url: 'https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc=Libano'}, // i18n: no
   dz: {name: 'GOV.UK, Algeria', url: 'https://www.gov.uk/foreign-travel-advice/algeria/safety-and-security', date: '2026-12-21'}, // i18n: no
@@ -51,7 +53,7 @@ export const DRONE_SRC = {
 /** Países de la UE, Noruega e Islandia (EEE): normas comunes de la EASA (Agencia de la Unión Europea para la Seguridad Aérea). */
 const EU = [...EU_MEMBERS, 'NO', 'IS'];
 /** Prohibidos sin un permiso previo de las autoridades, con requisa en la aduana: rojo (Egipto, con cárcel, va en OWN). */
-const BANNED = {MA: 'ma', DZ: 'dz', TN: 'tn', AZ: 'az', UZ: 'uz', IN: 'in'};
+const BANNED = {MA: 'ma', DZ: 'dz', TN: 'tn', AZ: 'az', UZ: 'uz', IN: 'in', RU: 'ru'};
 /** Con norma propia: clave de texto drone.<k>, nivel, fuentes y si es dudosa. */
 const OWN = {
   EG: {k: 'banEg', lvl: 2, src: ['eg'], doubt: false}, // con cárcel: texto propio

@@ -1140,6 +1140,33 @@ test('India, Nepal y Pakistán: datos con fuente, aviso del MAEC sobre el Karak�
   for (const l of ['es', 'en', 'fr', 'de', 'it']) assert.match(rutas.routes.R_KARAKORUM.summary[l], /Abbottabad.*Gilgit/, `${l}: el aviso del MAEC abre la ficha`);
 });
 
+test('Rusia, Bielorrusia y Ucrania: datos con fuente, avisos del MAEC, sanciones de la UE, fronteras y sin rutas', async () => {
+  const {droneRule} = await import('../js/drones.js');
+  const {PET_LISTED} = await import('../js/pets.js');
+  const val = id => DB.data.find(d => d.id === id);
+  for (const c of ['RU', 'BY', 'UA']) {
+    assert.equal(DB.countries[c].region, 'este', c);
+    for (const k of ['economia.fx_eur', 'combustible.gasoleo', 'combustible.gasolina', 'visados.visado.ES', 'aduanas.importacion', 'seguros.carta_verde',
+      'carreteras.peajes', 'vida.comida_pp_dia', 'vida.hotel_noche', 'vida.camping_noche', 'mantenimiento.iveco']) {
+      const x = val(`${c}.${k}`); assert.ok(x && x.value != null && /^https:\/\//.test(x.url), `${c}.${k}`);
+    }
+    assert.ok(val(`${c}.vida.camping_noche`).value > 0, `${c}: acampada sin precio cero`);
+    assert.match(DB.safety[c].summary, /MAEC/, `${c}: aviso de Exteriores`);
+    assert.ok(!DB.routes.some(r => r.legs.some(([a, b]) => [a, b].some(id => DB.places.find(p => p.id === id)?.country === c))), `${c}: sin rutas`);
+  }
+  assert.equal(DB.safety.RU.worst, 'alto');
+  assert.equal(DB.safety.BY.worst, 'medio');
+  assert.equal(DB.safety.UA.worst, 'extremo');
+  assert.match(DB.safety.UA.summary, /bajo ninguna circunstancia/);
+  for (const c of ['RU', 'BY']) assert.match(val(`${c}.aduanas.importacion`).notes, /833\/2014/, `${c}: sanción de la UE a los coches`);
+  assert.equal(val('RU.seguros.carta_verde').value, false, 'Rusia ya no está en la Carta Verde');
+  const border = (a, b) => DB.borders.find(x => (x.a === a && x.b === b) || (x.a === b && x.b === a));
+  for (const [a, b] of [['FI', 'RU'], ['EE', 'RU'], ['BY', 'UA'], ['RU', 'UA']]) assert.equal(border(a, b).status, 'cerrada', `${a}-${b}`);
+  for (const [a, b] of [['PL', 'UA'], ['LT', 'RU'], ['BY', 'RU']]) assert.equal(border(a, b).status, 'restringida', `${a}-${b}`);
+  assert.equal(droneRule('RU').k, 'ban');
+  assert.ok(PET_LISTED.includes('RU') && PET_LISTED.includes('BY') && !PET_LISTED.includes('UA'), 'Ucrania pide la prueba de anticuerpos de la rabia');
+});
+
 test('Resto de Oriente Medio: datos con fuente, avisos del MAEC visibles, fronteras y sin rutas', async () => {
   const {droneRule} = await import('../js/drones.js');
   const val = id => DB.data.find(d => d.id === id);

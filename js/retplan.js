@@ -38,6 +38,9 @@ export const EMERGENCY = {
   NO: {g: '112', a: '113', src: MAEC('Noruega')}, // i18n: no (nombre del país en la URL del MAEC)
   IS: {g: '112', src: MAEC('Islandia')}, // i18n: no (nombre del país en la URL del MAEC)
   MD: {p: '902', f: '901', a: '903', src: MAEC('Moldavia')}, // i18n: no (nombre del país en la URL del MAEC)
+  RU: {g: '112', p: '102', a: '103', f: '101', src: {name: 'Wikipedia, List of emergency telephone numbers', url: 'https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers'}}, // i18n: no
+  BY: {p: '102', a: '103', f: '101', src: {name: 'Wikipedia, List of emergency telephone numbers', url: 'https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers'}}, // i18n: no
+  UA: {g: '112', p: '102', a: '103', f: '101', src: MAEC('Ucrania')}, // i18n: no (nombre del país en la URL del MAEC)
   LI: {g: '112', p: '117', f: '118', a: '144', src: MAEC('Liechtenstein')}, // i18n: no (nombre del país en la URL del MAEC)
   MC: {g: '112', src: {name: 'GOV.UK, Monaco: getting help', url: 'https://www.gov.uk/foreign-travel-advice/monaco/getting-help'}}, // i18n: no
   SM: {g: '112', p: '113', a: '118', f: '115', src: {name: 'GOV.UK, San Marino: getting help', url: 'https://www.gov.uk/foreign-travel-advice/san-marino/getting-help'}}, // i18n: no
