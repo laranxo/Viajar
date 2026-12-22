@@ -1,5 +1,5 @@
 // Sitios útiles a lo largo de la ruta (OpenStreetMap): dónde dormir, coger agua, vaciar, ducharse, lavar, gas, dinero y, si se eligen, hoteles,
-// talleres, GLP, parques infantiles, refugios de montaña y tiendas de comida.
+// talleres, soldadores, GLP, AdBlue, parques infantiles, refugios de montaña y tiendas de comida.
 // Sin DOM ni red: aquí se arma la consulta, se leen los resultados y se cruzan con la ruta. Se prueba con node --test.
 import {haversine, fmtDec, daysSince, KM_LAT, kmLon} from './util.js';
 import {t, has} from './i18n.js';
@@ -20,7 +20,11 @@ export const SITE_CATS = {
   // opcionales (opt): en Europa hay miles por ruta, así que solo se descargan si se eligen
   hotel: {icon: '🛏️', color: '#b23a48', opt: true, tags: [['tourism', 'hotel'], ['tourism', 'guest_house'], ['tourism', 'hostel'], ['tourism', 'motel']]},
   taller: {icon: '🔧', color: '#5b6b2e', opt: true, tags: [['shop', 'car_repair'], ['shop', 'motorcycle_repair'], ['shop', 'motorcycle'], ['shop', 'tyres']]},
+  // soldador o cerrajero de metal: el arreglo de un chasis, un soporte o un enganche roto en ruta (craft de OpenStreetMap)
+  soldador: {icon: '⚒️', color: '#4a5560', opt: true, tags: [['craft', 'welder'], ['craft', 'metal_construction']]},
   glp: {icon: '⛽', color: '#8a4fbf', opt: true, tags: [['fuel:lpg', 'yes']]},
+  // gasolineras con AdBlue (el aditivo del gasóleo de muchos camiones, autocaravanas y coches diésel modernos)
+  adblue: {icon: '🔵', color: '#1d4ed8', opt: true, tags: [['fuel:adblue', 'yes']]},
   parque: {icon: '🛝', color: '#d4498b', opt: true, tags: [['leisure', 'playground']]},
   // refugios de montaña, guardados o libres (de serie a pie)
   refugio: {icon: '🛖', color: '#8d6e63', opt: true, tags: [['tourism', 'alpine_hut'], ['tourism', 'wilderness_hut']]},
@@ -64,13 +68,15 @@ const AGENCY = /national park|forest service|bureau of land management|\bblm\b|u
 export const isPublicOp = g => /^(public|government|state|municipal|national|federal|regional|local_authority)$/.test(g['operator:type'] || g['owner:type'] || '') || AGENCY.test(`${g.operator || ''} ${g.owner || ''}`);
 /** Categoría principal de un elemento de OpenStreetMap según sus etiquetas, o null. */
 export const mainCat = g => Object.entries(SITE_CATS).find(([, c]) => c.tags.some(([k, v]) => g[k] === v))?.[0] ?? null;
-/** Servicios que ofrece además un camping o área (agua, vaciado, duchas, lavandería). */
+/** Servicios que ofrece además un camping o área (agua, vaciado, duchas, lavandería) o una gasolinera (AdBlue) o un taller (soldador). */
 function services(g) {
   const s = [];
   if (yes(g.drinking_water) || yes(g.water_point)) s.push('agua');
   if (yes(g.sanitary_dump_station)) s.push('vaciado');
   if (yes(g.shower) || (g.shower && g.shower !== 'no')) s.push('ducha');
   if (yes(g.laundry) || yes(g.washing_machine)) s.push('lavanderia');
+  if (yes(g['fuel:adblue'])) s.push('adblue'); // una gasolinera con GLP y AdBlue sale en los dos
+  if (SITE_CATS.soldador.tags.some(([k, v]) => g[k] === v)) s.push('soldador'); // y un taller que también suelda
   return s;
 }
 
