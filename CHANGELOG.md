@@ -8,7 +8,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.347.0 · 2026-12-22
+## 2.342.1 · 2026-12-22
 - 🧭 Navegar: lo que abren las capas, 📍 Marcar (tipo, foto y voz) y ⋯ sale en una hoja opaca abajo, con botones grandes y ✕, en vez de apretado y transparente dentro del mapa. Igual en horizontal, tablet, ordenador, «Sin mapa» y con guantes. En Planificar, la lista de capas va con los colores del tema. (PR 273)
 
 ## 2.342.0 · 2026-12-22
