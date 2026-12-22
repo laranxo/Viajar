@@ -135,7 +135,7 @@ const LEVEL = [['info', '🟢'], ['', '🟡'], ['bad', '🔴']];
  */
 function windStrip(cc) {
   const M = S.live.wind, [offName, offUrl] = officialWarnings(cc, DB.countries[cc]?.region);
-  const btns = html`<span class="btns"><button class="sm" data-act="windGet">📍 ${t('u.update')}</button>${link(offUrl, t('er.wind.official', {name: offName}))}${hq('enruta.viento')}</span>`;
+  const btns = html`<span class="btns"><button class="sm" data-act="windGet">↻ ${t('u.update')}</button>${link(offUrl, t('er.wind.official', {name: offName}))}${hq('enruta.viento')}</span>`;
   if (!M?.points?.length) return html`<div class="warn info small">💨 ${navigator.onLine ? t('er.wind.auto') : t('er.wind.offline')} ${btns}</div>`;
   const sum = windSummary(M.points, S.vehicle), p = M.points[0], n = p.now, [cls, dot] = LEVEL[sum.lvl], age = hoursAgo(M.at);
   const side = n && windSide(n.dir, p.bearing);
@@ -233,7 +233,7 @@ function retView(L) {
     <div><label for="ret_due">${t('ret.due')}</label><input id="ret_due" type="datetime-local" data-ch="retSet" data-k="due" value="${P.due || ''}"></div>
     <div><label for="ret_plate">${t('ret.plate')}</label><input id="ret_plate" data-ch="retSet" data-k="plate" value="${P.plate || ''}" placeholder="${t('ret.plate.ph')}"></div>
     <div class="wide"><label for="ret_via">${t('ret.via')}</label><input id="ret_via" data-ch="retSet" data-k="via" value="${P.via || ''}" placeholder="${t('ret.via.ph')}"></div>
-    <div class="btns wide"><button class="sm pri" data-act="retSend">📨 ${t('ret.send')}</button>${P.sent ? html`<button class="sm" data-act="retOk">✅ ${t('ret.ok')}</button>` : ''}</div>
+    <div class="btns wide"><button class="sm pri" data-act="retSend">📤 ${t('ret.send')}</button>${P.sent ? html`<button class="sm" data-act="retOk">✅ ${t('ret.ok')}</button>` : ''}</div>
   </div>
   <p class="small">${E ? html`☎ ${th('ret.sos', {num: html`${E.list.map((x, k) => html`${k ? ' · ' : ''}${x.k === 'g' ? '' : t(`ret.k.${x.k}`) + ' '}<a href="tel:${x.num}"><b>${x.num}</b></a>`)}`, country: cname(L.A.country)})} <span class="muted">(${link(E.src.url, E.src.name)})</span>` : html`<span class="muted">${t('ret.sos.none', {country: cname(L.A.country)})}</span>`}</p>
   <details><summary class="small">${t('ret.tips')}</summary><ul class="dense small">${Array.from({length: TIPS}, (_, k) => html`<li>${t(`ret.tip.${k + 1}`)}</li>`)}</ul>

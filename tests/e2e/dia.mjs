@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Gastos y Diario del día, Hoy, En ruta con el cuentakilómetros, gasolineras, talleres, sitios útiles, Cuaderno, Libro, rutas base, equipaje y mis sitios.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {assert, errors, go, keepOpen, ok, page} from './comun.mjs';
+import {assert, errors, go, keepOpen, ok, page, pick} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -270,9 +270,9 @@ export default async () => {
     assert.ok(await page.locator('main ul.stops li a[href^="geo:"]').count() > 0, 'sitios por delante con enlace a la app de mapas');
     // ★ el primero por delante: si está a menos de 150 km, sale arriba en el aviso de Mis sitios
     const first = page.locator('main ul.stops li').first(), [, firstName, firstKm] = /^\S+ (.+?) · (?:a ([\d.]+) km|aquí)/.exec((await first.textContent()).trim());
-    await first.locator('[data-act=siteFav]').click(); await page.waitForTimeout(300);
+    await first.locator('details.smenu > summary').click(); await first.locator('[data-act=siteFav]').click(); await page.waitForTimeout(300);
     if ((firstKm ? +firstKm.replace('.', '') : 0) <= 150) assert.match(await page.textContent('#favAhead'), new RegExp(firstName));
-    await page.locator('main ul.stops li [data-act=siteFav]').first().click(); await page.waitForTimeout(300);
+    await pick('main ul.stops li [data-act=siteFav]'); await page.waitForTimeout(300);
     assert.equal(await page.locator('#favAhead').count(), 0, 'sin míos, sin aviso');
     // el agua de Combustible cuenta los campings con agua junto a la ruta
     await go('combustible');
@@ -492,7 +492,7 @@ export default async () => {
     await page.$eval('#ioverlander', d => { d.open = true; }); await page.click('[data-act=ioDel]'); await page.waitForTimeout(300);
     assert.match(await page.textContent('main'), /Fuente Fav/, 'sigue en la lista aunque ya no esté importado');
     await page.$eval('#missitios', d => { d.open = true; }); // sigue abierta tras repintar
-    await page.locator('#missitios [data-act=siteFav]').first().click(); await page.waitForTimeout(300);
+    await pick('#missitios [data-act=siteFav]'); await page.waitForTimeout(300);
     assert.doesNotMatch(await page.textContent('main'), /Fuente Fav/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desbordar a lo ancho');
   });

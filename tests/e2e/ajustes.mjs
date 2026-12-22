@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Ajustes, Novedades, copias, perfiles, sincronizar, errores, listas largas, Papeles, ficha de emergencia, vehículo, apariencia y CSV.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {URL0, assert, browser, errors, go, ok, page, readFile, until} from './comun.mjs';
+import {URL0, assert, browser, errors, go, ok, page, pick, readFile, until} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -129,7 +129,7 @@ export default async () => {
     assert.equal(ly.lines.length, 1, 'la línea es la de la pista (trk), no la ruta');
     assert.match(await page.textContent('.tracks .trk:last-child'), /ruta de 3 puntos/);
     // y sale otra vez en su GPX
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('.tracks .trk:last-child [data-act=layerGpx]')]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), pick('.tracks .trk:last-child [data-act=layerGpx]')]);
     assert.match(await readFile(await dl.path(), 'utf8'), /<rte><name>plan\.gpx<\/name><rtept lat="40\.4168" lon="-3\.7038"><name>Madrid<\/name><\/rtept><rtept lat="40\.2" lon="-3\.9"><\/rtept>.*Toledo &lt;b&gt;/);
     const stops = await page.evaluate(async () => (await import('./js/gpx.js')).rteStops([{name: 'A'}, {}, {name: 'B'}, {}, {}]).length);
     assert.equal(stops, 3, 'los que tienen nombre y los dos extremos');
@@ -141,7 +141,7 @@ export default async () => {
       S.layers.push({id: 'ly_pk', name: 'Pista paquete', pts: [{lat: 40, lon: -3.9, name: 'Fuente', at: 1766300600000, photo: 'pto_x'}],
         lines: [[[-4, 40, 1766300000], [-3.9, 40, 1766300600]]], fine: true, checked: '2026-12-21'}); await save(); }); // i18n: no
     await go('panel'); await go('mapa');
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=tripPack]')]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), pick('[data-act=tripPack]')]);
     assert.match(dl.suggestedFilename(), /\.xeito-viaje\.json$/);
     const txt = await readFile(await dl.path(), 'utf8'), o = JSON.parse(txt);
     const sc = await page.evaluate(async () => { const {scn} = await import('./js/model.js'), {stopsOf} = await import('./js/route.js'); return {n: stopsOf(scn()).length, name: scn().name, id: scn().id, count: (await import('./js/model.js')).S.scenarios.length}; });
@@ -165,7 +165,7 @@ export default async () => {
     await go('ajustes');
     await page.fill('[data-ch=orsKey]', 'clave-secreta'); await page.dispatchEvent('[data-ch=orsKey]', 'change'); await page.waitForTimeout(200);
     await page.evaluate(async () => { const m = await import('./js/model.js'); m.S.expenses.push({id: 'e2e-todo', journal: m.S.journalId, kind: 'gasto', date: '2027-01-10', country: 'MA', cat: 'vida', amount: 5, cur: 'EUR', rate: 1, eur: 5}); await m.save(); });
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=exportAll]')]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), pick('[data-act=exportAll]')]);
     assert.match(dl.suggestedFilename(), /^xeito-overland-todo-\d{4}-\d{2}-\d{2}\.zip$/);
     const z = await readFile(await dl.path()), txt = z.toString('latin1');
     assert.equal(z.subarray(0, 2).toString(), 'PK');

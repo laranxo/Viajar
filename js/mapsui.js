@@ -2,7 +2,7 @@
 // exportar la ruta en GPX o KML e importar pistas, con sus botones (ver, seguir, dar la vuelta, a paradas, quitar).
 // La pantalla (views/mapa.js) los pinta debajo del mapa y en la pestaña de la hoja; las listas se rellenan tras pintar.
 import {fitLine} from './fitui.js';
-import {packButtons} from './trippackui.js';
+import {packItems, packInput} from './trippackui.js';
 import {html, tmd} from './html.js';
 import {t} from './i18n.js';
 import {hq} from './helpitems.js';
@@ -15,7 +15,7 @@ import {linesKm, markMedia} from './rec.js';
 import {newLayer} from './markui.js';
 import {dropPhotos} from './profiles.js';
 import {tripFile} from './tripexport.js';
-import {actionBar, foldGroups, abc} from './components.js';
+import {actionBar, foldGroups, abc, moreMenu, dangerItem} from './components.js';
 import {on, commit, render} from './events.js';
 import {layerStops} from './stopsui.js';
 import {mapIndex, mapIndexes, mapsState, downloadMap, removeMap, routeMapsTodo} from './basemap.js';
@@ -41,9 +41,9 @@ export const mapsBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h
   </div>
   <h2>${t('map.gpx')} ${hq('mapa.gpx')}</h2>
   <div class="card">
-    <div class="row"><button data-act="tripExport" data-k="gpx">${t('map.gpx.scenario')}</button><button data-act="tripExport" data-k="kml">${t('map.kml.scenario')}</button>
-      <label class="btn" for="gpxIn">${t('map.gpx.import')}</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden>
-      ${packButtons()}</div>
+    <div class="row"><label class="btn" for="gpxIn">📂 ${t('map.gpx.import')}</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden>
+      <button data-act="tripExport" data-k="gpx">💾 ${t('map.gpx.scenario')}</button>
+      ${moreMenu([html`<button class="sm" data-act="tripExport" data-k="kml">💾 ${t('map.kml.scenario')}</button>`, ...packItems()])}${packInput}</div>
     <div class="small muted note">${tmd('map.gpx.note')}</div>
     ${S.layers.length ? html`<h3>${t('map.imported')}</h3>${outingAsk()}<ul class="stops dl tracks">${S.layers.map(trackRow)}</ul>` : ''}
   </div>`;
@@ -54,16 +54,16 @@ const trackRow = (l, i) => html`<li class="trk${l.hide ? ' off' : ''}"><span cla
     ${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}${l.rte?.length ? ' · ' + t('map.trk.rte', {n: l.rte.length}) : ''}${l.hide ? ' · ' + t('map.trk.hidden') : ''}${
   isDay(l.checked) ? ' · ✔ ' + t('map.trk.checkedOn', {date: fdate(l.checked)}) : ''}</span>
   ${outingTag(l, i)}${fitLine(l, i)}
-  <span class="btns"><button class="sm" data-act="layerHide" data-i="${i}" aria-pressed="${!l.hide}">${l.hide ? '🚫 ' + t('map.trk.show') : '👁 ' + t('map.trk.hide')}</button>
-  <button class="sm" data-act="layerFollow" data-i="${i}" aria-pressed="${!!l.follow}" ${l.lines.length && !l.recOn ? '' : 'disabled'}>🧭 ${l.follow ? t('map.trk.following') : t('map.trk.follow')}</button>
-  <button class="sm" data-act="layerFlip" data-i="${i}" ${l.recOn ? 'disabled' : ''}>⇄ ${t('map.trk.flip')}</button>
-  <button class="sm" data-act="layerCheck" data-i="${i}" aria-pressed="${String(isDay(l.checked))}" ${l.recOn ? 'disabled' : ''}>✔ ${t('map.trk.check')}</button>
-  <button class="sm" data-act="layerStops" data-i="${i}">${t('map.gpx.toStops')}</button>
-  <button class="sm" data-act="layerGpx" data-i="${i}">⬇ GPX</button>
-  <button class="sm" data-act="layerDel" data-i="${i}" aria-label="${t('map.layerDel')}">✕</button></span></li>`;
+  <span class="btns"><button class="sm" data-act="layerFollow" data-i="${i}" aria-pressed="${!!l.follow}" ${l.lines.length && !l.recOn ? '' : 'disabled'}>🧭 ${l.follow ? t('map.trk.following') : t('map.trk.follow')}</button>
+  <button class="sm" data-act="layerHide" data-i="${i}" aria-pressed="${!l.hide}">${l.hide ? '🚫 ' + t('map.trk.show') : '👁 ' + t('map.trk.hide')}</button>
+  ${moreMenu([html`<button class="sm" data-act="layerCheck" data-i="${i}" aria-pressed="${String(isDay(l.checked))}" ${l.recOn ? 'disabled' : ''}>✔ ${t('map.trk.check')}</button>`,
+    html`<button class="sm" data-act="layerFlip" data-i="${i}" ${l.recOn ? 'disabled' : ''}>⇄ ${t('map.trk.flipLong')}</button>`,
+    html`<button class="sm" data-act="layerStops" data-i="${i}">${t('map.gpx.toStops')}</button>`,
+    html`<button class="sm" data-act="layerGpx" data-i="${i}">💾 ${t('map.trk.gpx')}</button>`,
+    dangerItem('layerDel', t('map.layerDel'), `data-i="${i}"`)], {label: t('map.trk.more', {name: l.name})})}</span></li>`;
 
 /** Botón para descargar o quitar el mapa (set 'maps') o el relieve ('relief') de una zona. */
-const setButton = (set, c, on, label) => html`<button class="sm ${on ? '' : 'pri'}" data-act="${on ? 'mapDel' : 'mapGet'}" data-set="${set}" data-c="${c}">${label}</button>`;
+const setButton = (set, c, on, label) => html`<button class="sm ${on ? 'danger' : 'pri'}" data-act="${on ? 'mapDel' : 'mapGet'}" data-set="${set}" data-c="${c}">${label}</button>`;
 
 /** Fila de una zona (mapa detallado o ligero): nombre y tamaño a la izquierda, botones apilados a la derecha y, si hay, lo que abarca debajo, a todo el ancho. */
 const zoneRow = ({name, route, info, btns, where}) => html`<li class="mz"><b>${name}${route ? html` <span class="st">${t('map.inRoute')}</span>` : ''}</b>

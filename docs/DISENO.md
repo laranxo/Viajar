@@ -93,7 +93,11 @@ Reglas pedidas por Manu el 2026-12-21 (como OsmAnd, demasiados botones confunden
 1. Cada bloque, como mucho un botón principal (`.pri`) y dos más a la vista; el resto en «⋯ Más» (`moreMenu`).
 2. Verbo y cosa: «Guardar copia del roadbook», no «Archivo». La explicación larga, en el «?».
 3. Solo icono, solo cinco: ✕ borrar, ✎ editar, ⋯ más, «?» ayuda y ⛶ ampliar, siempre con `aria-label` o `title`.
+   Excepciones: mover (↑ ↓), pasar (◀ ▶), los de dentro de un campo (🧮 ⇄) y el parcial y el crono de Navegar (− + ⏸),
+   que se tocan conduciendo.
 4. Un icono por verbo: ＋ añadir · ✎ editar · ✕ borrar · 💾 guardar en archivo · 📂 abrir archivo · 📤 compartir o enviar · 🖨️ imprimir · 📍 donde estoy · ↻ actualizar o descargar datos.
+   Los iconos de una cosa (📍 ubicación, 📷 foto, ⛽ repostaje, 📋 portapapeles, ☆ ★ favorito) pueden ir con cualquier verbo.
+   `tests/botones.test.js` comprueba las reglas 3 y 4 en los botones del código y en lo que la ayuda cita entre «».
 5. En las listas se toca la fila para abrirla; Editar y Borrar van dentro.
 6. Lo que borra o deshace trabajo va el último del menú y en rojo (`dangerItem`), y borrar sigue preguntando.
 
