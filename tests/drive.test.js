@@ -1,4 +1,4 @@
-// Modo conducción: datos elegibles, llegar con luz y límites de velocidad (js/drive.js, js/driveui.js, js/speedlimits.js). Ejecutar: npm test
+// Modo conducción: datos elegibles, llegar con luz y límites de velocidad (js/drive.js, js/driveplan.js, js/speedlimits.js). Ejecutar: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -7,7 +7,7 @@ import {compute} from '../js/calc.js';
 import {tripNow} from '../js/trip.js';
 import {DRIVE_IDS, DRIVE_PRESETS, OFFROAD, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem} from '../js/drive.js';
 import {VTYPES} from '../js/vehicles.js';
-import {lightPlan, placeNow, backBy} from '../js/driveui.js';
+import {lightPlan, placeNow, backBy} from '../js/driveplan.js';
 import {SPEED, speedClass, speedLimits} from '../js/speedlimits.js';
 import {sunAt} from '../js/stages.js';
 import {has} from '../js/i18n.js';
@@ -112,11 +112,11 @@ test('llegar con luz: hora de llegada con tu media, luz que queda, aviso de noch
 
 test('dónde estás: el GPS si es reciente; si no, el punto del tramo; el país, el de la mitad en la que vas', () => {
   const L = {km: 100, l: {terrain: 'ferry'}, A: {lat: 1, lon: 2, country: 'ES'}, B: {lat: 3, lon: 4, country: 'FR'}};
-  assert.deepEqual(placeNow(L, 10, 1000, null), {lat: 1, lon: 2, country: 'ES', gps: false});
-  assert.equal(placeNow(L, 60, 1000, null).country, 'FR');
+  assert.deepEqual(placeNow(L, 10, null, 1000), {lat: 1, lon: 2, country: 'ES', gps: false});
+  assert.equal(placeNow(L, 60, null, 1000).country, 'FR');
   const F = {lat: 5, lon: 6, at: 1000};
-  assert.deepEqual(placeNow(L, 10, 1000 + 60e3, F), {lat: 5, lon: 6, country: 'ES', gps: true});
-  assert.equal(placeNow(L, 10, 1000 + 3 * 60e3, F).gps, false, 'una lectura de hace 3 min ya no vale');
+  assert.deepEqual(placeNow(L, 10, F, 1000 + 60e3), {lat: 5, lon: 6, country: 'ES', gps: true});
+  assert.equal(placeNow(L, 10, F, 1000 + 3 * 60e3).gps, false, 'una lectura de hace 3 min ya no vale');
 });
 
 test('límites de velocidad: clase según tu vehículo, con fuente oficial; sin fuente no se inventan', () => {

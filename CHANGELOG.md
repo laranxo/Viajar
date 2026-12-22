@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.321.0 · 2026-12-22
+- Por dentro: los cálculos del modo conducción (dónde estás, llegar con luz, hora de dar la vuelta y avisos por voz) pasan a su propio archivo, con más pruebas. No cambia nada de lo que ves. (PR ?)
+
 ## 2.317.0 · 2026-12-21
 - 📦 Paquete del viaje: en Mapa › OsmAnd, Organic Maps y archivos GPX, «Guardar paquete del viaje» hace un archivo con la ruta del escenario (paradas, tipo de vía, noches, peajes y ferris que pusiste, días por país) y las pistas que se ven, con sus puntos, su ruta y su roadbook, para repetir el viaje o pasárselo a otra persona. No lleva nada tuyo: ni gastos, ni diario, ni vehículo, ni notas, ni horas, ni fotos. «Abrir paquete» lo crea como escenario nuevo sin tocar los tuyos. (PR 247)
 

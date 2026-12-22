@@ -53,6 +53,13 @@ export function tzAt(country, lat, lon) {
   return TZ[country] || 'UTC';
 }
 
+/** Minutos de diferencia de una zona horaria con UTC ahora mismo (con el horario de verano que toque). */
+export function tzOffset(tz, now = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric'}) // i18n: no (solo para leer números)
+    .formatToParts(now).map(x => [x.type, +x.value]));
+  return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - now.getTime()) / 6e4);
+}
+
 /** Punto a km del inicio de un tramo, sobre su trazado (o la recta entre lugares), escalado a sus km de carretera. */
 export function pointAtKm(l, km, legKmTotal) {
   const line = legLine(l);

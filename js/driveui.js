@@ -17,17 +17,16 @@ import {getPhoto, isImage} from './photos.js';
 import {imperial, toImperial, localizeHtml} from './units.js';
 import {link, NUM_INPUT, moreMenu} from './components.js';
 import {reliefAhead, curvesAhead} from './relief.js';
-import {walkHours} from './paths.js';
 import {sitesAhead} from './sites.js';
 import {sitesOnRoute} from './sitesui.js';
 import {kmBefore} from './trip.js';
-import {sunAt, tzAt, pointAtKm} from './stages.js';
+import {tzAt, tzOffset} from './stages.js';
 import {emergency} from './retplan.js';
 import {speedLimits} from './speedlimits.js';
 import {limitsAhead, limitsGap, issuesText} from './limitsui.js';
 import {compass, windSide, sideName, gustLimits} from './meteo.js';
-import {vtype, isAwd, isFoot, hasEngine, AWD_TERRAINS} from './vehicles.js';
-import {DRIVE_IDS, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem, awake, fix, FIX_MIN, fresh, startGps, startDrive, stopDrive, driving, onDriveStop} from './drive.js';
+import {vtype, isAwd, hasEngine, AWD_TERRAINS} from './vehicles.js';
+import {DRIVE_IDS, offroadOrder, driveGroup, driveItems, saveItems, resetItems, moveItem, awake, fix, fresh, startGps, startDrive, stopDrive, driving, onDriveStop} from './drive.js';
 import {prepare, followState, newNear, offM, nearKm, followBy} from './follow.js';
 import {fuelPoints} from './geo.js';
 import {markItem, recFix, recNeedsGps, stopVoice} from './markui.js';
@@ -35,12 +34,12 @@ import {rbRows, rbItem, rbStyle, followed, km, RB_PARTS, RB_COUNTS, rbHide, rbCo
 import {rbNav, rbStep, rbMove, rbWarn, RB_ADVANCE} from './rbnav.js';
 import {rbSig} from './rbedit.js';
 import {groupItem, groupNear, forgetNear, voiceOn} from './groupui.js';
-import {distText} from './groupalerts.js';
 import {speak, stopSpeaking, forgetSaid, unlockSpeech, canSpeak} from './voice.js';
 import {odoNew, odoStep, odoAdjust, odoReset, chronoMs, chronoToggle, chronoReset, clock, toward} from './odo.js';
 import {backGoal, skipGoal, reached, rejoined, staleGoal, arriveM} from './goal.js';
 import {goalNow, setGoal, goalName, goalTitle, goalButtons} from './goalui.js';
 import {fitNext} from './fitui.js';
+import {lightPlan, backBy, heading, routeCues} from './driveplan.js';
 
 /** Km de ruta que se miran por delante para dormir, agua y puertos. */
 const AHEAD_KM = 400;
@@ -48,53 +47,7 @@ const AHEAD_KM = 400;
 /** Casilla grande: título pequeño, valor en grande y una línea debajo. */
 const big = (label, value, sub = '', cls = '') => html`<div class="${cls}"><small>${label}</small><b>${value}</b>${sub ? html`<span>${sub}</span>` : ''}</div>`;
 const grid = (...cells) => html`<div class="drive-kpis">${cells}</div>`;
-/** Diferencia de horas «2 h 05 min». */
 
-/** Dónde estás: el GPS si es reciente; si no, el punto del tramo según el cuentakilómetros. Con el país. */
-export function placeNow(L, kmIn, now = Date.now(), F = fix) {
-  const cc = kmIn > (L.km || 0) / 2 ? L.B.country : L.A.country;
-  if (F && now - F.at < FIX_MIN * 6e4) return {lat: F.lat, lon: F.lon, country: cc, gps: true};
-  const p = L.l.terrain === 'ferry' ? null : pointAtKm(L.l, kmIn, L.km);
-  return {...(p || L.A), country: cc, gps: false};
-}
-
-/**
- * Llegar con luz: hora estimada de llegada a la siguiente parada con tu velocidad media, puesta de sol donde estás
- * y la última parada a la que llegas antes de que oscurezca. Sin DOM: se prueba con node --test.
- * Devuelve {eta, set, rise, night, polar, dark, reach: {name, km} | null} (instantes en ms).
- */
-export function lightPlan(legs, i, kmIn, toNext, speed, at, now = Date.now()) {
-  // el día solar de donde estás (no el de UTC: en América o Asia la fecha UTC ya puede ser otra)
-  const day = ms => new Date(ms + at.lon * 240e3), sun = sunAt(day(now), at.lat, at.lon);
-  if (sun.polar) return {polar: true};
-  const v = +speed > 0 ? +speed : null, ferry = legs[i]?.l.terrain === 'ferry';
-  const eta = v && !ferry ? now + toNext / v * 36e5 : null;
-  // ya de noche: cuándo amanece (hoy si aún no ha salido el sol; si no, mañana)
-  const night = now >= sun.set || now < sun.rise;
-  const rise = now < sun.rise ? sun.rise : sunAt(day(now + 864e5), at.lat, at.lon).rise;
-  // con la luz que queda, la parada más lejana de las siguientes a la que llegas
-  let reach = null;
-  if (v && !night) {
-    const can = (sun.set - now) / 36e5 * v, base = kmBefore(legs, i) + kmIn;
-    for (let k = i; k < legs.length; k++) {
-      if (legs[k].l.terrain === 'ferry') break; // el ferri tiene su hora: ahí se para la cuenta
-      const km = kmBefore(legs, k + 1) - base;
-      if (km > can) break;
-      reach = {name: legs[k].B.name, km};
-    }
-  }
-  return {eta, set: sun.set, rise, night, dark: eta != null && !night && eta > sun.set, reach};
-}
-
-/**
- * Hora límite para dar la vuelta y llegar con luz a donde saliste (kmDone: km hechos en el tramo; se vuelve por el
- * mismo camino, a pie con la regla de Naismith y si no a tu velocidad media). Lo que sigas andando hasta esa hora
- * también hay que deshacerlo: con h horas de vuelta desde aquí, la hora es now + (puesta − now − h) / 2.
- */
-export function backBy(set, kmDone, V, now = Date.now()) {
-  const h = isFoot(V) ? walkHours(kmDone) : +V?.speed > 0 ? kmDone / V.speed : 0;
-  return now + (set - now - h * 36e5) / 2;
-}
 /** Nivel de una pendiente para pintarla (ClimbPro de Garmin): menos del 3 %, 6 %, 9 %, 12 % y más. */
 const gradeLevel = g => [0.03, 0.06, 0.09, 0.12].filter(x => g >= x).length;
 /** Barra de la subida que viene, de km en km y por colores. */
@@ -188,7 +141,7 @@ const ITEMS = {
     const tz = tzAt(C.at.country, C.at.lat, C.at.lon), B = C.T.nextBorder;
     let sub = t('drv.tz.same');
     if (B) {
-      const tz2 = tzAt(B.to, B.B.lat, B.B.lon), d = offset(tz2) - offset(tz);
+      const tz2 = tzAt(B.to, B.B.lat, B.B.lon), d = tzOffset(tz2) - tzOffset(tz);
       if (d) sub = t('drv.tz.change', {c: cname(B.to), d: (d > 0 ? '+' : '−') + fmt(Math.abs(d) / 60, 1)});
     }
     return grid(big(t('drv.time'), fdate(Date.now(), 'time', tz), sub));
@@ -201,13 +154,6 @@ const ITEMS = {
   compass: C => html`<div id="drv-cmp">${compassBody(C?.L.B ?? null)}</div>`
 };
 
-/** Minutos de diferencia de una zona horaria con UTC ahora mismo (con el horario de verano que toque). */
-function offset(tz, now = new Date()) {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric'}) // i18n: no (solo para leer números)
-    .formatToParts(now).map(x => [x.type, +x.value]));
-  return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - now.getTime()) / 6e4);
-}
-
 /** Siguiente sitio de una categoría por delante (de los ya descargados en Mapa). */
 function siteCell(C, cat, label) {
   const x = sitesAhead(sitesOnRoute(C.R.legs, [cat]), C.R.legs, C.i, C.kmIn, 1, AHEAD_KM)[0];
@@ -217,8 +163,6 @@ function siteCell(C, cat, label) {
 /** Velocidad del GPS («— km/h» sin lectura reciente), ya en millas si se usan. */
 const units = s => imperial(S.settings) ? toImperial(s) : s;
 export {fresh}; // ¿lectura del GPS reciente? (drive.js)
-/** El rumbo de una lectura, solo si te mueves (parado, el GPS da rumbos al azar); si no, null. */
-export const heading = f => f.heading != null && f.speed > 3 ? f.heading : null;
 const gpsSpeed = () => units(fresh() && fix.speed != null ? `${fmt(fix.speed)} km/h` : '— km/h'); // i18n: no (unidad)
 const gpsLine = () => !fresh() ? t('drv.gps.wait') : [heading(fix) != null ? `🧭 ${compass(fix.heading)}` : '',
   fix.alt != null ? units(`⛰ ${fmt(fix.alt)} m`) : ''].filter(Boolean).join(' · ') || t('drv.gps.ok');
@@ -511,27 +455,6 @@ export function driveEmpty(top = true) {
   if (tr || more.length || recNeedsGps() || goalNow()) startGps(paintGps, paintGps);
   const none = tr || goalNow() ? '' : html`<p class="muted">${t('er.noLegs')}</p>`;
   return html`<section class="${driveCls()}" aria-label="${t('er.drive')}">${top ? driveTop() : ''}${goalItem()}${tr || ''}${none}${more}</section>`;
-}
-
-/** Km a los que Navegar lo dice por voz: llegar a la parada, la última gasolinera antes de la reserva y la frontera. */
-export const CUE_KM = {stop: 2, fuel: 25, border: 15};
-/**
- * Lo que Navegar dice por voz al pintarse (al entrar, con «Llegué» o al cambiar los litros), si está puesta: [{item, key, text}]
- * (item: el dato de Navegar del que sale; si no se ve, no se dice).
- * Llegar a la parada, la última gasolinera antes de la reserva (o que no hay ninguna), la frontera y no llegar con luz.
- * Cada clave se dice una vez por salida a Navegar. C: el contexto de En ruta (ver ITEMS). Sin DOM: se prueba con node --test.
- */
-export function routeCues(C, now = Date.now()) {
-  const out = [], T = C.T, B = T.nextBorder, name = C.L.B.name;
-  if (C.L.l.terrain !== 'ferry' && C.toNext <= CUE_KM.stop) out.push({item: 'next', key: `stop:${C.i}`, text: t('vc.stop', {name, d: distText(C.toNext, imperial(S.settings))})});
-  if (C.engine && T.fuelLast && T.toLast <= CUE_KM.fuel) out.push({item: 'fuel', key: `fuel:${Math.round(T.fuelLast.km)}`, text: t('vc.fuel', {name: T.fuelLast.name || t('u.unnamed'), d: distText(T.toLast, imperial(S.settings))})});
-  if (C.engine && !T.fuelLast) out.push({item: 'fuel', key: `fuel:none:${C.i}`, text: t('vc.fuel.none')});
-  if (B) {
-    const km = B.i === C.i ? C.toNext : Math.max(0, kmBefore(C.R.legs, B.i) - T.km);
-    if (km <= CUE_KM.border) out.push({item: 'border', key: `border:${B.i}`, text: t('vc.border', {c: cname(B.to), d: distText(km, imperial(S.settings))})});
-  }
-  if (lightPlan(C.R.legs, C.i, C.kmIn, C.toNext, S.vehicle.speed, C.at, now).dark) out.push({item: 'light', key: `dark:${C.i}`, text: t('vc.dark', {name})});
-  return out;
 }
 
 /** Pinta el modo conducción con los datos elegidos. C: el contexto de En ruta (tripContext; ver ITEMS). top: con la barra (sin mapa). */

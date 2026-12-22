@@ -23,7 +23,8 @@ import {emergency, retText, okText, retStatus, TIPS, TIPS_SRC} from '../retplan.
 import {limitsAhead, issueText} from '../limitsui.js';
 import {landView} from '../landui.js';
 import {readyItems, readyData, readyList, getMissing} from '../ready.js';
-import {placeNow} from '../driveui.js';
+import {placeNow} from '../driveplan.js';
+import {fix} from '../drive.js';
 import {tripSaved, odoNow, whereNow, tripNumbers, aheadCountries, aheadPoints} from '../tripnow.js';
 import {ALERT_SRC, ALERTS_STALE, EFFIS_DAYS, FIRE_KM, FIRE_STEPS, alertsSummary} from '../alerts.js';
 import {METEO_SRC, DUST_SRC, GUST_SRC, METEO_DAYS, WIND_HOURS, WIND_STALE, WIND_STEPS, DUST_LIMITS, meteoIcon, meteoWarnings,
@@ -54,7 +55,7 @@ export function tripContext(R = compute(scn())) {
   if (!C) return null;
   const {L, kmIn, i} = C;
   return {...C,
-    st: stationFor(L.A), at: placeNow(L, kmIn),
+    st: stationFor(L.A), at: placeNow(L, kmIn, fix),
     get strips() { return this._s ??= {wind: windStrip(L.A.country), alerts: alertsStrip(), limits: limitsStrip(R, i, kmIn)}; }};
 }
 

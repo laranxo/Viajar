@@ -86,6 +86,17 @@ test('hora del sol en la zona horaria del país o del punto, no en UTC (B-08)', 
   assert.equal(tzAt('CH', 46.9, 7.4), 'Europe/Zurich');
 });
 
+test('diferencia de una zona horaria con UTC, con el horario de verano que toque (hora local en Navegar)', async () => {
+  const {tzOffset} = await import('../js/stages.js');
+  const winter = new Date('2027-01-15T12:00:00Z'), summer = new Date('2027-07-15T12:00:00Z');
+  assert.equal(tzOffset('UTC', winter), 0);
+  assert.equal(tzOffset('Europe/Madrid', winter), 60);
+  assert.equal(tzOffset('Europe/Madrid', summer), 120, 'horario de verano');
+  assert.equal(tzOffset('Africa/Casablanca', winter) - tzOffset('Europe/Madrid', winter), -60, 'de España a Marruecos, una hora menos');
+  assert.equal(tzOffset('America/Phoenix', summer), -420, 'Arizona no cambia de hora');
+  assert.equal(tzOffset('Asia/Kolkata', winter), 330, 'media hora');
+});
+
 test('subida de cada etapa: la de los trozos del perfil que caen en el día, en proporción', () => {
   // tramo de 40 km con perfil de 20 km (escala ×0,5): sube 100 m en cada km del 5 al 15 del perfil
   const segs = Array.from({length: 20}, (_, i) => ({at: i, km: 1, dh: i >= 5 && i < 15 ? 100 : -10}));
