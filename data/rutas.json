@@ -1,6 +1,6 @@
 {
  "note": "Fichas de las rutas base (Ruta › Cargar ruta base y Cuaderno de ruta): texto, qué ver y fuentes. Km, días, terreno, fronteras y mejor época los calcula la app con sus propios datos y fuentes. Se edita aquí; la app lo lee al abrir con conexión.",
- "updated": "2026-12-21",
+ "updated": "2026-12-22",
  "routes": {
   "R_MA": {
    "summary": {
@@ -1610,6 +1610,113 @@
      "source_type": "E",
      "reliability": "media",
      "consulted": "2026-12-21"
+    }
+   ]
+  },
+  "R_JORDANIA": {
+   "summary": {
+    "es": "Diez días por Jordania desde Amán: el mar Muerto, la carretera del Rey hasta Petra, el desierto de Wadi Rum y Áqaba en el mar Rojo, con vuelta por la autopista del desierto. Ojo: el MAEC aconseja aplazar el viaje por el conflicto regional. Sin Carta Verde: seguro jordano y tasa de circulación (55 JOD) en la frontera. El Jordan Pass incluye el visado y la entrada a Petra y Wadi Rum. Mejor en primavera y otoño.",
+    "en": "Ten days through Jordan from Amman: the Dead Sea, the King’s Highway to Petra, the Wadi Rum desert and Aqaba on the Red Sea, returning on the Desert Highway. Note: Spain’s foreign ministry advises postponing travel because of the regional conflict. No Green Card: Jordanian insurance and a road fee (55 JOD) at the border. The Jordan Pass includes the visa and entry to Petra and Wadi Rum. Best in spring and autumn.",
+    "fr": "Dix jours en Jordanie depuis Amman : la mer Morte, la route des Rois jusqu’à Petra, le désert du Wadi Rum et Aqaba sur la mer Rouge, retour par l’autoroute du désert. Attention : le ministère espagnol conseille de reporter le voyage à cause du conflit régional. Pas de Carte verte : assurance jordanienne et taxe de circulation (55 JOD) à la frontière. Le Jordan Pass inclut le visa et l’entrée à Petra et au Wadi Rum. Mieux au printemps et en automne.",
+    "de": "Zehn Tage durch Jordanien ab Amman: das Tote Meer, die Königsstraße nach Petra, die Wüste Wadi Rum und Akaba am Roten Meer, zurück über die Wüstenautobahn. Achtung: Das spanische Außenministerium rät wegen des regionalen Konflikts, die Reise zu verschieben. Keine Grüne Karte: jordanische Versicherung und Straßengebühr (55 JOD) an der Grenze. Der Jordan Pass enthält das Visum und den Eintritt in Petra und Wadi Rum. Am besten im Frühling und Herbst.",
+    "it": "Dieci giorni in Giordania da Amman: il Mar Morto, la strada dei Re fino a Petra, il deserto del Wadi Rum e Aqaba sul Mar Rosso, con ritorno per l’autostrada del deserto. Attenzione: il ministero degli Esteri spagnolo consiglia di rimandare il viaggio per il conflitto regionale. Niente Carta Verde: assicurazione giordana e tassa di circolazione (55 JOD) alla frontiera. Il Jordan Pass include il visto e l’ingresso a Petra e al Wadi Rum. Meglio in primavera e in autunno."
+   },
+   "see": [
+    {
+     "place": "DSE",
+     "what": {
+      "es": "flotar en el mar Muerto",
+      "en": "floating in the Dead Sea",
+      "fr": "flotter dans la mer Morte",
+      "de": "im Toten Meer treiben",
+      "it": "galleggiare nel Mar Morto"
+     }
+    },
+    {
+     "place": "PTR",
+     "what": {
+      "es": "la ciudad nabatea de Petra (el Siq, el Tesoro y el Monasterio)",
+      "en": "the Nabataean city of Petra (the Siq, the Treasury and the Monastery)",
+      "fr": "la cité nabatéenne de Petra (le Siq, le Trésor et le Monastère)",
+      "de": "die Nabatäerstadt Petra (der Siq, das Schatzhaus und das Kloster)",
+      "it": "la città nabatea di Petra (il Siq, il Tesoro e il Monastero)"
+     }
+    },
+    {
+     "place": "WRM",
+     "what": {
+      "es": "el desierto de Wadi Rum",
+      "en": "the Wadi Rum desert",
+      "fr": "le désert du Wadi Rum",
+      "de": "die Wüste Wadi Rum",
+      "it": "il deserto del Wadi Rum"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Jordan",
+     "url": "https://en.wikivoyage.org/wiki/Jordan",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
+    }
+   ]
+  },
+  "R_OMAN": {
+   "summary": {
+    "es": "Dos semanas y media desde Dubái: Hatta y su frontera, Mascate, la costa hasta Sur, las dunas de Wahiba (pista de arena: neumáticos a baja presión) y Nizwa al pie de las montañas de Hajar, con vuelta a Mascate. Ojo: el MAEC aconseja aplazar el viaje por el conflicto regional. Sin Carta Verde: seguro de cada país en la frontera. Visado de Omán gratis hasta 14 días. Mejor de noviembre a marzo; nunca acampes en un wadi.",
+    "en": "Two and a half weeks from Dubai: Hatta and its border, Muscat, the coast to Sur, the Wahiba dunes (a sand track: lower your tyre pressure) and Nizwa at the foot of the Hajar mountains, returning to Muscat. Note: Spain’s foreign ministry advises postponing travel because of the regional conflict. No Green Card: each country’s insurance at the border. Oman visa-free for up to 14 days. Best from November to March; never camp in a wadi.",
+    "fr": "Deux semaines et demie depuis Dubaï : Hatta et sa frontière, Mascate, la côte jusqu’à Sur, les dunes de Wahiba (piste de sable : dégonflez les pneus) et Nizwa au pied des monts Hajar, retour à Mascate. Attention : le ministère espagnol conseille de reporter le voyage à cause du conflit régional. Pas de Carte verte : assurance de chaque pays à la frontière. Oman sans visa jusqu’à 14 jours. Mieux de novembre à mars ; ne campez jamais dans un wadi.",
+    "de": "Zweieinhalb Wochen ab Dubai: Hatta und seine Grenze, Maskat, die Küste bis Sur, die Dünen der Wahiba (Sandpiste: Reifendruck senken) und Nizwa am Fuß des Hadschar-Gebirges, zurück nach Maskat. Achtung: Das spanische Außenministerium rät wegen des regionalen Konflikts, die Reise zu verschieben. Keine Grüne Karte: Versicherung jedes Landes an der Grenze. Oman bis 14 Tage visumfrei. Am besten von November bis März; nie in einem Wadi zelten.",
+    "it": "Due settimane e mezza da Dubai: Hatta e la sua frontiera, Mascate, la costa fino a Sur, le dune di Wahiba (pista di sabbia: abbassa la pressione delle gomme) e Nizwa ai piedi dei monti Hajar, con ritorno a Mascate. Attenzione: il ministero degli Esteri spagnolo consiglia di rimandare il viaggio per il conflitto regionale. Niente Carta Verde: assicurazione di ogni paese alla frontiera. Oman senza visto fino a 14 giorni. Meglio da novembre a marzo; non campeggiare mai in un wadi."
+   },
+   "see": [
+    {
+     "place": "MCT",
+     "what": {
+      "es": "la Gran Mezquita del sultán Qabús y el zoco de Mutrah",
+      "en": "the Sultan Qaboos Grand Mosque and Mutrah souq",
+      "fr": "la grande mosquée du sultan Qabous et le souk de Mutrah",
+      "de": "die Sultan-Qabus-Moschee und der Suk von Mutrah",
+      "it": "la Grande Moschea del sultano Qabus e il suq di Mutrah"
+     }
+    },
+    {
+     "place": "WHB",
+     "what": {
+      "es": "las dunas de Wahiba (Sharqiya Sands)",
+      "en": "the Wahiba dunes (Sharqiya Sands)",
+      "fr": "les dunes de Wahiba (Sharqiya Sands)",
+      "de": "die Dünen der Wahiba (Sharqiya Sands)",
+      "it": "le dune di Wahiba (Sharqiya Sands)"
+     }
+    },
+    {
+     "place": "NZW",
+     "what": {
+      "es": "el fuerte de Nizwa y el mercado de cabras de los viernes",
+      "en": "Nizwa fort and the Friday goat market",
+      "fr": "le fort de Nizwa et le marché aux chèvres du vendredi",
+      "de": "das Fort von Nizwa und der Ziegenmarkt am Freitag",
+      "it": "il forte di Nizwa e il mercato delle capre del venerdì"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Oman",
+     "url": "https://en.wikivoyage.org/wiki/Oman",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
+    },
+    {
+     "source_name": "Wikivoyage – United Arab Emirates",
+     "url": "https://en.wikivoyage.org/wiki/United_Arab_Emirates",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
     }
    ]
   }

@@ -12,6 +12,12 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🗺️ Navegar con mapa: el aviso «La pantalla se apaga: sin GPS» va sin marco y la barra de arriba es más fina y más pegada al borde. (PR 252)
 - ⬆️ En vertical con las viñetas grandes, todos los botones del mapa van arriba del todo en dos filas: ◎, el aviso, ⋯ y ✕; la siguiente parada, capas, 📍 y ⏺. ⋯ ✕ y 📍 ⏺ van alineados y más pequeños (40 px), y tu posición queda por debajo de ellos, sin taparse. (PR 252)
 
+## 2.323.0 · 2026-12-22
+- 🕌 Cuatro países nuevos en Oriente Medio: Jordania, Arabia Saudí, Emiratos Árabes Unidos y Omán, con gasóleo, cambio, visados, aduanas, seguro de cada país (ninguno tiene Carta Verde), coste de vida, talleres IVECO y teléfonos de emergencia. El aviso de Exteriores, que pide aplazar el viaje a los cuatro por el conflicto regional, sale en cada uno. (PR 250)
+- 🗺️ Dos rutas base nuevas: Jordania en diez días (mar Muerto, Petra, Wadi Rum y Áqaba) y Emiratos y Omán en dos semanas y media (Dubái, Mascate, Sur, las dunas de Wahiba y Nizwa), con sus fichas, mapas sin conexión y clima. (PR 250)
+- 🛂 Fronteras de Jordania con Arabia Saudí (Durra), de Arabia Saudí con los Emiratos (Al Batha) y con Omán (la carretera del Empty Quarter), de los Emiratos con Omán (Hatta) y el ferri de Nuweiba a Áqaba desde Egipto. (PR 250)
+- 🚁 Drones: en Omán, sin permiso, cárcel; en Jordania, solo con permiso previo; en los Emiratos, registrándolos en la aviación civil. Las mascotas que vuelven de los Emiratos no necesitan el análisis de anticuerpos de la rabia. (PR 250)
+
 ## 2.322.0 · 2026-12-22
 - 📱 Navegar en vertical con las viñetas grandes cabe entero sin deslizar, también con letra grande: las viñetas se reparten el alto que queda, sin encoger el km ni el dibujo. En pantallas bajas salen dos por delante. (PR 251)
 - ◀ ▶ para pasar de viñeta van a los lados de «Siguiente casilla», separados de «◀ Anterior» y «Llegué ▶» (las paradas). La siguiente parada sube arriba y ya no tapa ◎. (PR 251)

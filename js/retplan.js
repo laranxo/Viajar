@@ -52,7 +52,11 @@ export const EMERGENCY = {
   TJ: {g: '112', p: '102', a: '103', f: '101', src: MAEC('Tayikistan')}, // i18n: no (nombre del país en la URL del MAEC)
   TM: {p: '02', a: '03', f: '01', src: MAEC('Turkmenistan')}, // i18n: no (nombre del país en la URL del MAEC)
   MN: {p: '102', a: '103', f: '101', src: MAEC('Mongolia')}, // i18n: no (nombre del país en la URL del MAEC)
-  IR: {p: '110', a: '115', f: '125', src: MAEC('Iran')} // i18n: no (nombre del país en la URL del MAEC)
+  IR: {p: '110', a: '115', f: '125', src: MAEC('Iran')}, // i18n: no (nombre del país en la URL del MAEC)
+  JO: {g: '911', p: '191', f: '193', tp: '190', src: MAEC('jordania')}, // i18n: no (nombre del país en la URL del MAEC)
+  SA: {p: '999', src: MAEC('Arabia%20Saudi')}, // i18n: no (nombre del país en la URL del MAEC)
+  AE: {p: '999', a: '998', f: '997', src: MAEC('Emiratos%20Arabes%20Unidos')}, // i18n: no (nombre del país en la URL del MAEC)
+  OM: {g: '9999', src: MAEC('oman')} // i18n: no (nombre del país en la URL del MAEC)
 };
 const KINDS = ['g', 'p', 'a', 'f', 'gd', 'pc', 'tp', 'm'];
 /** {num (el general o, si no hay, la policía), list: [{k, num}], src} del país, o null si la app no lo sabe. */

@@ -784,6 +784,62 @@
   "towns": 61
  },
  {
+  "zone": "JO",
+  "name": "Jordania",
+  "bbox": [
+   34.95,
+   29.19,
+   39.29,
+   33.37
+  ],
+  "file": "data/offline/JO.json",
+  "bytes": 14483,
+  "roads": 122,
+  "towns": 9
+ },
+ {
+  "zone": "SA",
+  "name": "Arabia Saudí",
+  "bbox": [
+   34.62,
+   16.37,
+   55.64,
+   32.12
+  ],
+  "file": "data/offline/SA.json",
+  "bytes": 65636,
+  "roads": 391,
+  "towns": 30
+ },
+ {
+  "zone": "AE",
+  "name": "Emiratos Árabes Unidos",
+  "bbox": [
+   51.57,
+   22.62,
+   56.39,
+   26.07
+  ],
+  "file": "data/offline/AE.json",
+  "bytes": 4952,
+  "roads": 46,
+  "towns": 5
+ },
+ {
+  "zone": "OM",
+  "name": "Omán",
+  "bbox": [
+   51.98,
+   16.65,
+   59.84,
+   26.36
+  ],
+  "file": "data/offline/OM.json",
+  "bytes": 13293,
+  "roads": 83,
+  "towns": 9
+ },
+ {
   "zone": "AM",
   "name": "Armenia",
   "bbox": [

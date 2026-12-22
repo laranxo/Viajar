@@ -1096,6 +1096,35 @@ test('Asia central: cinco países con fuente, Turkmenistán solo en tránsito, d
   assert.ok(!R.warn.some(([k]) => k === 'bad'), JSON.stringify(R.warn.filter(([k]) => k === 'bad')));
 });
 
+test('Oriente Medio: datos con fuente, aviso del MAEC en los cuatro, drones y rutas base por Jordania y por los Emiratos y Omán', async () => {
+  const {droneRule} = await import('../js/drones.js');
+  const val = id => DB.data.find(d => d.id === id);
+  const keys = ['economia.fx_eur', 'economia.divisas', 'combustible.gasoleo', 'combustible.gasolina', 'visados.visado.ES', 'aduanas.importacion', 'seguros.carta_verde',
+    'seguros.coste', 'carreteras.peajes', 'vida.comida_pp_dia', 'vida.hotel_noche', 'vida.camping_noche', 'mantenimiento.iveco'];
+  for (const c of ['JO', 'SA', 'AE', 'OM']) {
+    for (const k of keys) { const x = val(`${c}.${k}`); assert.ok(x && (x.status === 'pendiente' || (x.value != null && /^https:\/\//.test(x.url))), `${c}.${k}`); }
+    assert.equal(DB.countries[c].region, 'oriente_medio');
+    assert.equal(DB.safety[c].worst, 'alto', `${c}: el MAEC aconseja aplazar el viaje`);
+    assert.match(DB.safety[c].summary, /aplazar el viaje/);
+    assert.equal(val(`${c}.seguros.carta_verde`).value, false, `${c} no está en la Carta Verde`);
+  }
+  // monedas atadas al dólar: el cambio sale del dólar y del euro del BCE
+  assert.ok(Math.abs(val('SA.economia.fx_eur').value - 3.75 * 1.0704) < 0.001);
+  assert.ok(doubt(val('OM.vida.camping_noche')), 'Omán: acampada libre, Lonely Planet y MAEC no dicen lo mismo');
+  assert.equal(droneRule('OM').k, 'banOm', 'drones en Omán: cárcel sin permiso');
+  assert.ok(DB.borders.some(x => x.a === 'SA' && x.b === 'OM' && x.status === 'abierta'), 'Empty Quarter');
+  assert.ok(DB.borders.some(x => x.a === 'AE' && x.b === 'OM' && x.status === 'abierta'), 'Hatta – Al Wajajah');
+  for (const id of ['C_AMM', 'C_AQJ', 'C_RUH', 'C_DXB', 'C_MCT', 'C_SLL']) assert.ok(DB.climate.some(x => x.id === id), `clima ${id}`);
+  for (const id of ['R_JORDANIA', 'R_OMAN']) {
+    const r = DB.routes.find(x => x.id === id);
+    r.legs.forEach(([a, b], i) => { assert.ok(place(a) && place(b), `${a}–${b}`); if (i) assert.equal(r.legs[i - 1][1], a, 'tramos seguidos'); });
+    const R = compute(newScenario(r));
+    assert.ok(!R.warn.some(([k]) => k === 'bad'), JSON.stringify(R.warn.filter(([k]) => k === 'bad')));
+    assert.ok(R.total > 0, id);
+  }
+  assert.ok(compute(newScenario(DB.routes.find(x => x.id === 'R_OMAN'))).visited.includes('AE'), 'empieza en Dubái');
+});
+
 test('Mongolia e Irán: datos con fuente, Irán desaconsejado (sin ruta base, drones prohibidos, cambio de la calle) y ruta base desde Ulán Bator', async () => {
   const {droneRule} = await import('../js/drones.js');
   const val = id => DB.data.find(d => d.id === id);

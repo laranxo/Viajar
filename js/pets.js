@@ -24,7 +24,7 @@ export const PET_QUARANTINE = ['IS'];
  * Países fuera de la UE de las listas de los anexos I y II del Reglamento (UE) 2026/636: desde ellos se vuelve a la UE
  * sin análisis de anticuerpos de la rabia. Desde los demás (MA, MR, DZ, TN, LY, EG, XK, AL, TR, MD, KR…) hace falta.
  */
-export const PET_LISTED = ['AD', 'LI', 'MC', 'SM', 'BA', 'ME', 'MK', 'RS', 'CH', 'GB', 'US', 'CA', 'MX', 'JP'];
+export const PET_LISTED = ['AD', 'LI', 'MC', 'SM', 'BA', 'ME', 'MK', 'RS', 'CH', 'GB', 'US', 'CA', 'MX', 'JP', 'AE'];
 /**
  * Libres de la tenia Echinococcus multilocularis (Reglamento Delegado (UE) 1152/2011; el Reino Unido mantiene la norma):
  * los perros entran con un tratamiento del veterinario de 1 a 5 días antes, apuntado en el pasaporte.

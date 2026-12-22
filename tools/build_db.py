@@ -508,7 +508,7 @@ seasons = [
 # ---------- Seguridad (MAEC), países de Europa (Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria) y Norteamérica ----------
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from seguridad import SAFETY
-import db_europa, db_america, db_gb_alpes, db_europa_resto, db_asia_este, db_caucaso, db_asia_central, db_mongolia_iran, visados
+import db_europa, db_america, db_gb_alpes, db_europa_resto, db_asia_este, db_caucaso, db_asia_central, db_mongolia_iran, db_oriente_medio, visados
 safety = dict(SAFETY)
 db_europa.add(globals())
 db_america.add(globals())
@@ -518,6 +518,7 @@ db_asia_este.add(globals())  # Japón y Corea del Sur (2026-12-21)
 db_caucaso.add(globals())  # Georgia, Armenia y Azerbaiyán (2026-12-21)
 db_asia_central.add(globals())  # Kazajistán, Uzbekistán, Kirguistán, Tayikistán y Turkmenistán (2026-12-21)
 db_mongolia_iran.add(globals())  # Mongolia e Irán (2026-12-21)
+db_oriente_medio.add(globals())  # Jordania, Arabia Saudí, Emiratos y Omán (2026-12-22)
 visados.add(globals())  # pasaportes de PT, FR, IT, DE, GB y US (B-19)
 
 # Lluvia, viento, sol y punto de rocío de NASA POWER (tools/clima.py, lo descarga el workflow «Clima»).
@@ -629,7 +630,7 @@ DATA_DATES = {"LY.aduanas.coste": "2010-09", "LY.seguros.coste": "2010-09", "EG.
 for x in data:
     if x["id"] in DATA_DATES: x["data_date"] = DATA_DATES[x["id"]]
 assert set(DATA_DATES) <= {x["id"] for x in data}, "DATA_DATES nombra datos que no existen"
-db = {"meta":{"version":"2026-12-21.8","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria, Alemania, Benelux, Dinamarca, Irlanda, Escandinavia, Finlandia, Islandia, Polonia, Chequia, Eslovaquia, Hungría, países bálticos, Rumanía, Moldavia, Chipre, Malta, microestados, Japón, Corea del Sur, el Cáucaso (Georgia, Armenia, Azerbaiyán), Asia central (Kazajistán, Uzbekistán, Kirguistán, Tayikistán, Turkmenistán), Mongolia, Irán y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
+db = {"meta":{"version":"2026-12-22.1","generated":HOY,"region":"Península ibérica, Francia, Norte de África, Italia, Balcanes, Turquía, Reino Unido, Suiza, Austria, Alemania, Benelux, Dinamarca, Irlanda, Escandinavia, Finlandia, Islandia, Polonia, Chequia, Eslovaquia, Hungría, países bálticos, Rumanía, Moldavia, Chipre, Malta, microestados, Japón, Corea del Sur, el Cáucaso (Georgia, Armenia, Azerbaiyán), Asia central (Kazajistán, Uzbekistán, Kirguistán, Tayikistán, Turkmenistán), Mongolia, Irán, Oriente Medio (Jordania, Arabia Saudí, Emiratos, Omán) y Norteamérica (Estados Unidos, Canadá y México)","notes":notes},"safety":safety,"fuel_points":fuel_points,"climate":climate,"seasons":seasons,
       "sources":sources,"countries":countries,"data":data,"places":places,"borders":borders,
       "schengen":{"since":SCHENGEN,"eu":sorted(EU),"source":"ec_schengen","consulted":SCH_DAY},
       "ferries":ferries,"tolls":tolls,"routes":routes,"workshops":workshops,"brands":brands,"forum":forum,"feedback":feedback,"stats":stats,"equipment":EQUIPMENT}

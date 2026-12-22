@@ -110,6 +110,17 @@ def reglas(c, n):
             return ("Sí, y solo con un guía autorizado todo el viaje", None, "EUR", None, None, "Rechazan la entrada con sellos de Israel en el pasaporte.")
         return ("Sí: en la embajada o a la llegada en cinco aeropuertos; en frontera terrestre, no", 50, "EUR", "iati_ir", 30,
                 "Precio en la embajada de Madrid: en otras embajadas puede cambiar. Rechazan la entrada con sellos de Israel en el pasaporte.")
+    if c == "JO":
+        return ("Sí: por internet o en la frontera; con el Jordan Pass (3 noches o más) va incluido", 40, "JOD", "maec_jo", 30, "Una entrada.")
+    if c == "SA":
+        return ("Sí: visado de turista por internet (visitsaudi.com) o al llegar, también en frontera terrestre", 380, "SAR", "maec_sa", 90,
+                "Un año de validez con varias entradas y hasta 90 días por viaje.")
+    if c == "AE":
+        if n in UE_NATS:
+            return ("No, hasta 90 días en 180 (pasaporte)", 0, "AED", None, 90, "")
+        return ("No: sello gratis a la llegada, 30 días (pasaporte)", 0, "AED", None, 30, "")
+    if c == "OM":
+        return ("No, hasta 14 días (pasaporte); para más, visado electrónico o a la llegada", 0, "OMR", None, 14, "")
     if c == "JP":
         return ("No, para turismo de hasta 90 días (pasaporte)", 0, "JPY", None, 90, "")
     if c == "KR":
