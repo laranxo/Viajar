@@ -16,6 +16,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - En Navegar y en el mapa a pantalla completa los avisos breves quedaban escondidos detrás y solo se veían al salir: ahora salen encima, sin tapar «Llegué». (PR 263)
 - En modo oscuro, «Ahora no» del aviso de versión nueva se lee bien. (PR 263)
 
+## 2.344.0 · 2026-12-22
+- 📖 Cuaderno de ruta más cómodo: sale con todo desplegado. En el móvil, las cifras van en una fila y el mapa, bajo (⛶ lo agranda), y al abrirlo ya se ve el viaje y no solo cifras y mapa. En el ordenador o la tableta, un índice arriba lleva a cada apartado, y el mapa va junto a las etapas y se queda a la vista al bajar por ellas (en la tableta, tras las etapas). Al imprimir, el mapa sigue saliendo grande. (PR 272)
+
 ## 2.343.0 · 2026-12-22
 - ⏱ Horas de visita por parada: al tocar un tramo, «Visita (h)» apunta cuánto tiempo pasas en su parada de llegada. Las etapas lo cuentan (cada hora quita a ese día lo de una hora al volante); si no cabe, el día acaba allí y el resto de la visita va a la mañana siguiente. Sale en el tramo plegado, en cada etapa y en el paquete del viaje. (PR 275)
 

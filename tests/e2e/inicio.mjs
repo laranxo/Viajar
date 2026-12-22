@@ -107,7 +107,7 @@ export default async () => {
     try {
       // al entrar en cada pantalla, todo bloque con título sale plegado, con el «?» a la vista; los de avisos (OPEN), abiertos
       // (Manu 2026-12-22: «doy al botón plegar todo, y al volver a esa pantalla, aparecen secciones desplegadas»)
-      const {OPEN, URGENT} = await page.evaluate(async () => { const f = await import('./js/fold.js'); return {OPEN: f.OPEN, URGENT: f.URGENT}; }), seenOpen = new Set();
+      const {OPEN, OPEN_SCREENS, URGENT} = await page.evaluate(async () => { const f = await import('./js/fold.js'); return {OPEN: f.OPEN, OPEN_SCREENS: f.OPEN_SCREENS, URGENT: f.URGENT}; }), seenOpen = new Set();
       for (const tab of tabs) {
         await go(tab === 'foro' ? 'panel' : 'foro'); await go(tab); // entrar de nuevo, aunque ya estuviera en ella
         const st = await page.evaluate(async U => { const {foldParts} = await import('./js/fold.js'), main = document.querySelector('main');
@@ -115,7 +115,7 @@ export default async () => {
             // lo que llega después de pintar (aria-live, como «Listo para salir») no cuenta
             return {id: q.dataset.hq, open: h.classList.contains('fold-open'), q: q.offsetParent !== null, urgent: body.some(e => [...e.querySelectorAll(U), ...e.matches(U) ? [e] : []].some(x => !x.closest('[aria-live]')))}; }); }, URGENT);
         for (const b of st) {
-          assert.deepEqual([b.open, b.q], [OPEN.includes(b.id) || b.urgent || st.length === 1, true], `${tab}: ${b.id}`); // una sola sección: abierta
+          assert.deepEqual([b.open, b.q], [OPEN_SCREENS.includes(tab) || OPEN.includes(b.id) || b.urgent || st.length === 1, true], `${tab}: ${b.id}`); // una sola sección: abierta
           if (b.open) seenOpen.add(b.id);
         }
       }

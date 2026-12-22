@@ -12,7 +12,7 @@ const CORE = ['./', 'index.html', 'app.css', 'manifest.webmanifest', 'icon.svg',
 const H = {
   "./": "54fe5cbbbd5f",
   "index.html": "54fe5cbbbd5f",
-  "app.css": "39cd745b3514",
+  "app.css": "af34b4698f1c",
   "manifest.webmanifest": "c419652fb094",
   "icon.svg": "7878f1b4a618",
   "icon-192.png": "871780badf75",
@@ -34,11 +34,11 @@ const H = {
   "js/i18n.js": "a9a85272fe17",
   "js/dbtext.js": "35fbd33b485a",
   "js/brands.js": "1beb88252dab",
-  "locales/es.json": "d9590d6a9be7",
-  "locales/en.json": "248f9e02a9ad",
-  "locales/fr.json": "4f49acf62903",
-  "locales/de.json": "204f232c15ca",
-  "locales/it.json": "33c268d6a60c",
+  "locales/es.json": "61a333696aad",
+  "locales/en.json": "ba283aa0859b",
+  "locales/fr.json": "636c5ad39cb8",
+  "locales/de.json": "e9e125885c52",
+  "locales/it.json": "5a3209cd1083",
   "js/money.js": "0a185c8b0c3c",
   "js/fxcalc.js": "e13d48428ce5",
   "js/theme.js": "4be14c12f79d",
@@ -51,7 +51,7 @@ const H = {
   "js/stats.js": "640f21da48bc",
   "js/nav.js": "4f0bf56248d0",
   "js/menu.js": "46d812664be3",
-  "js/fold.js": "92a9a68a077f",
+  "js/fold.js": "b74c58388527",
   "js/maxi.js": "4f4e77793155",
   "js/scrollnav.js": "e07496841468",
   "js/trip.js": "9d148ca470a5",
@@ -92,7 +92,7 @@ const H = {
   "js/panel.js": "5c362928054c",
   "js/feedback.js": "c3a7efbf5eca",
   "js/views/ayuda.js": "673a20d446a8",
-  "js/views/cuaderno.js": "55fe2aad5afe",
+  "js/views/cuaderno.js": "c131b47c8a0f",
   "js/views/libro.js": "c37afe4eb9fd",
   "js/book.js": "05f4f6be91fe",
   "js/routeinfo.js": "7d3c8b1cc876",
@@ -217,7 +217,7 @@ const H = {
   "js/curves.js": "fad844c4c775",
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
-  "CHANGELOG.md": "9313345777f5"
+  "CHANGELOG.md": "c2ede1c5e3eb"
 };
 const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v';
 // Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día
