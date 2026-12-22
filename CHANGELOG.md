@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.317.0 · 2026-12-21
-- 📦 Paquete del viaje: en Mapa › OsmAnd, Organic Maps y archivos GPX, «Guardar paquete del viaje» hace un archivo con la ruta del escenario (paradas, tipo de vía, noches, peajes y ferris que pusiste, días por país) y las pistas que se ven, con sus puntos, su ruta y su roadbook, para repetir el viaje o pasárselo a otra persona. No lleva nada tuyo: ni gastos, ni diario, ni vehículo, ni notas, ni horas, ni fotos. «Abrir paquete» lo crea como escenario nuevo sin tocar los tuyos. (PR 995)
+- 📦 Paquete del viaje: en Mapa › OsmAnd, Organic Maps y archivos GPX, «Guardar paquete del viaje» hace un archivo con la ruta del escenario (paradas, tipo de vía, noches, peajes y ferris que pusiste, días por país) y las pistas que se ven, con sus puntos, su ruta y su roadbook, para repetir el viaje o pasárselo a otra persona. No lleva nada tuyo: ni gastos, ni diario, ni vehículo, ni notas, ni horas, ni fotos. «Abrir paquete» lo crea como escenario nuevo sin tocar los tuyos. (PR 247)
 
 ## 2.316.0 · 2026-12-21
 - 🧭 GPX con ruta (rte): el GPX del escenario lleva también las paradas en orden como ruta, para OsmAnd, Garmin o Kurviger, que recalculan el camino. Al importar un GPX con ruta de otra app (Kurviger, Calimoto…), la ruta se guarda aparte de la pista, sale en Mapas y pistas («ruta de N puntos»), vuelve a salir en su GPX y «→ Paradas» la usa en su orden. (PR 246)
