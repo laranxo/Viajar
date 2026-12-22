@@ -11,12 +11,12 @@ import {haversine} from '../js/util.js';
 test('las paradas salen de los tramos y los tramos de las paradas, conservando los datos de los que no cambian', () => {
   fresh();
   const sc = scenario([['ALG', 'TNM', 'ferry'], ['TNM', 'FEZ', 'autopista']]);
-  sc.legs[1].km = 333; sc.legs[1].nights = 2;
+  sc.legs[1].km = 333; sc.legs[1].nights = 2; sc.legs[1].visit = 3;
   assert.deepEqual(stopsOf(sc), ['ALG', 'TNM', 'FEZ']);
   setStops(sc, ['ALG', 'TNM', 'RBA', 'FEZ']);
   assert.equal(sc.legs[0].terrain, 'ferry', 'el ferri sigue igual');
   assert.deepEqual([sc.legs[1].a, sc.legs[1].b, sc.legs[1].terrain, sc.legs[1].km], ['TNM', 'RBA', 'autopista', null], 'el tramo partido hereda el tipo de vía');
-  assert.equal(sc.legs[2].nights, 2, 'las noches siguen en la misma llegada');
+  assert.deepEqual([sc.legs[2].nights, sc.legs[2].visit], [2, 3], 'las noches y la visita siguen en la misma llegada');
   sc.legs[1].avoid = 'peajes'; sc.legs[2].avoid = '';
   setStops(sc, ['ALG', 'TNM', 'MEK', 'RBA', 'FEZ']);
   assert.deepEqual(sc.legs.map(l => l.avoid), [undefined, 'peajes', 'peajes', ''], 'los dos trozos de un tramo partido evitan lo mismo');

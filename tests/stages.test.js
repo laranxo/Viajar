@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB} from '../js/model.js';
 import {compute} from '../js/calc.js';
-import {stages, sunTimes, pointAtKm, FERRY_NIGHT_H, climbIn} from '../js/stages.js';
+import {stages, sunTimes, pointAtKm, FERRY_NIGHT_H, climbIn, VISIT_MAX} from '../js/stages.js';
 
 setState(null);
 setBaseDB(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))));
@@ -112,4 +112,40 @@ test('subida de cada etapa: la de los trozos del perfil que caen en el día, en 
   const leg = (a, b) => ({l: {a, b, terrain: 'convencional'}, A: {name: a, lat: 40, lon: -3}, B: {name: b, lat: 40.3, lon: -3}, km: 40, relief: {km: 20, segs}});
   const list = stages([leg('A', 'B'), leg('B', 'C')], 20, '2027-01-10');
   assert.deepEqual(list.map(s => Math.round(s.up)), [500, 500, 500, 500]);
+});
+
+test('⏱ horas de visita: gastan día, el que no cabe acaba en la parada y lo que sobra va a la mañana siguiente', () => {
+  const A = {name: 'A', lat: 40, lon: -4, country: 'ES'}, B = {name: 'B', lat: 40, lon: -3, country: 'ES'}, C = {name: 'C', lat: 40, lon: -2, country: 'ES'};
+  const leg = (a, b, km, extra = {}) => ({A: a, B: b, km, l: {terrain: 'convencional', ...extra}});
+  // 500 km al día = 5 h: 100 km por hora de visita
+  let st = stages([leg(A, B, 100, {visit: 2}), leg(B, C, 200)], 500, '2027-05-01');
+  assert.equal(st.length, 1); assert.equal(st[0].km, 300); assert.equal(st[0].visit, 2);
+  st = stages([leg(A, B, 300, {visit: 3}), leg(B, C, 400)], 500, '2027-05-01');
+  assert.deepEqual(st.map(s => [s.to, s.km, Math.round((s.visit || 0) * 10) / 10]), [['B', 300, 2], ['C', 400, 1]], 'el día acaba en B; 1 h de visita a la mañana');
+  st = stages([leg(A, B, 300), leg(B, C, 400)], 500, '2027-05-01');
+  assert.equal(st.length, 2); assert.equal(st[0].visit, undefined);
+  assert.ok(!('busy' in st[0]), 'lo interno no sale');
+  const h = st => Math.round(st.reduce((a, s) => a + (s.visit || 0), 0) * 10) / 10;
+  st = stages([leg(A, B, 100, {visit: 99}), leg(B, C, 100)], 500, '2027-05-01');
+  assert.equal(h(st), VISIT_MAX, 'como mucho VISIT_MAX horas, todas contadas');
+  st = stages([leg(A, B, 425, {visit: 12})], 500, '2027-05-01');
+  assert.deepEqual(st.map(s => [s.km, Math.round(s.visit * 100) / 100]), [[425, 0.75], [0, 5], [0, 5], [0, 1.25]], 'una visita larga llena días enteros en la parada');
+  st = stages([leg(A, B, 570, {visit: 0.5}), leg(B, C, 100)], 500, '2027-05-01');
+  assert.ok(st.every(s => !(s.visit < 0)) && h(st) === 0.5, 'tras un día largo, la visita entera al día siguiente');
+  st = stages([leg(A, B, 300, {visit: 5})], 500, '2027-05-01');
+  assert.equal(st.length, 2); assert.equal(h(st), 5, 'al final de la ruta no se pierde');
+  st = stages([leg(A, B, 300, {visit: 4, nights: 1}), leg(B, C, 100)], 500, '2027-05-01');
+  assert.ok(st[1].rest, 'con noche en la parada, la visita cabe en ella');
+  st = stages([leg(A, B, 425, {visit: 12, nights: 1})], 500, '2027-05-01');
+  assert.equal(h(st), 12, 'con noches tampoco se pierde nada'); assert.equal(st.length, 4);
+  const ferry = (a, b, hours, extra = {}) => ({A: a, B: b, km: 0, ferry: {hours}, l: {terrain: 'ferry', ...extra}});
+  st = stages([leg(A, B, 300, {visit: 5}), ferry(B, C, 10)], 500, '2027-05-01');
+  assert.deepEqual(st.map(s => [s.from, !!s.ferry, Math.round((s.visit || 0) * 10) / 10]), [['A', false, 2], ['B', true, 3]], 'la mañana de visita, el día de embarcar');
+  st = stages([leg(A, B, 300, {visit: 5}), ferry(B, C, 2)], 500, '2027-05-01');
+  assert.deepEqual(st.map(s => [s.from, s.to, Math.round((s.visit || 0) * 10) / 10, s.ferries || 0]), [['A', 'B', 2, 0], ['B', 'C', 3, 1]], 'antes de cruzar, no al otro lado');
+  st = stages([leg(A, B, 300, {visit: 5}), ferry(B, C, 2, {nights: 1}), leg(C, A, 100)], 500, '2027-05-01');
+  assert.ok(st.filter(s => s.rest).every(s => !s.visit), 'un descanso al otro lado no se lleva la visita de antes');
+  assert.equal(h(st), 5);
+  st = stages([leg(A, B, 300), ferry(B, C, 2, {visit: 8})], 500, '2027-05-01');
+  assert.equal(h(st), 0, 'en un ferri no hay visita');
 });
