@@ -8,7 +8,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.348.0 · 2026-12-22
+## 2.341.1 · 2026-12-22
 - 🗺️ Al salir de Navegar o cerrar un mapa ya no aparece a veces el aviso de que algo ha fallado, y con mala cobertura el relieve que no llega deja de llenar el registro de errores de Ajustes. (PR 274)
 
 ## 2.341.0 · 2026-12-22
