@@ -1,7 +1,9 @@
 // Pruebas de pantalla: Tutoriales, versión nueva, instalar en iPhone, foro, campos numéricos, Países, nacionalidad, moneda y relieve.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
+import {mkdtemp, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
 import {shortHash} from '../../tools/huellas.mjs';
-import {DELAY, FAIL, OVERRIDE, ROOT, SEEN, SHOTS, URL0, askSw, assert, browser, go, join, ok, page, readFile, openFolds} from './comun.mjs';
+import {DELAY, FAIL, OVERRIDE, ROOT, SEEN, SHOTS, URL0, askSw, assert, browser, engine, go, join, ok, page, readFile, openFolds} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -153,7 +155,8 @@ export default async () => {
   });
 
   await ok('descargas: solo tu idioma, solo los datos que cambian, y una actualización cortada sigue por donde iba', async () => {
-    const ctx = await browser.newContext({viewport: {width: 400, height: 850}, locale: 'en-GB'});
+    // navegador normal, con disco: el WebKit de las pruebas en modo privado pierde parte de lo guardado al recargar
+    const dir = await mkdtemp(join(tmpdir(), 'xeito-')), ctx = await engine.launchPersistentContext(dir, {viewport: {width: 400, height: 850}, locale: 'en-GB'});
     const p = await ctx.newPage();
     await p.route(u => !u.href.startsWith(URL0), r => r.abort());
     const ask = msg => askSw(p, msg);
@@ -170,7 +173,7 @@ export default async () => {
       const lg = m => console.log('DBG consola', m.text()), fl = r => console.log('DBG fallo', r.url(), r.failure()?.errorText); p.on('console', lg); p.on('requestfailed', fl);
       console.log('DBG antes', v, await st());
       const tick = (async () => { for (const s of [1, 3, 8, 14]) { await new Promise(r => setTimeout(r, s === 1 ? 1000 : s === 3 ? 2000 : s === 8 ? 5000 : 6000)); console.log('DBG', v, s, 's', await Promise.race([st(), new Promise(r => setTimeout(() => r('sin respuesta'), 900))])); } })();
-      await Promise.all([p.waitForEvent('load', {timeout: 15000}), p.evaluate(async () => (await import('./js/install.js')).applyUpdate())]).catch(async e => { await tick; await ctx.setOffline(false); await p.waitForTimeout(4000); console.log('DBG con red', await st()); throw e; });
+      await Promise.all([p.waitForEvent('load', {timeout: 15000}), p.evaluate(async () => (await import('./js/install.js')).applyUpdate())]).catch(async e => { await tick; await ctx.setOffline(false); await p.waitForTimeout(4000); console.log('DBG con red', await st(), await p.evaluate(async () => { const c = await caches.open((await caches.keys()).find(k => k.startsWith('xeito-overland'))); const ks = await c.keys(); const out = {n: ks.length}; for (const u of ['./', 'index.html', 'app.css', 'js/ice.js']) { try { const r = await c.match(u); out[u] = r ? (await r.text()).length : null; } catch (e) { out[u] = String(e); } } return JSON.stringify(out); })); throw e; });
       await p.waitForFunction(() => window.xoStarted && navigator.serviceWorker.controller, null, {timeout: 15000}); assert.equal(await ask('version'), `${v}.0.0`); };
     try {
       await p.goto(URL0); await p.waitForFunction(() => window.xoStarted && navigator.serviceWorker.controller, null, {timeout: 20000});
@@ -221,7 +224,7 @@ export default async () => {
       const now = await oldTexts();
       await p.evaluate(async () => { const n = (await caches.keys()).find(k => k.startsWith('xeito-overland-v')), c = await caches.open(n), r = await c.match('locales/fr.json'); await c.put('locales/fr.json', new Response(await r.text(), {headers: {'content-type': 'application/json', 'x-huella': 'vieja'}})); });
       await open(); assert.equal(await oldTexts(), now, 'los textos se ponen al día');
-    } finally { OVERRIDE.clear(); FAIL.clear(); SEEN.files = null; await ctx.close(); }
+    } finally { OVERRIDE.clear(); FAIL.clear(); SEEN.files = null; await ctx.close(); await rm(dir, {recursive: true, force: true}); }
   });
 
   await ok('iPhone: botón «Instalar app» lleva a los pasos de Safari; instalada no sale', async () => {
