@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.342.0 · 2026-12-22
-- ⛔ Evitar por tramo: al tocar un tramo de la ruta, «Evitar» deja que solo ese tramo evite autopistas o peajes (o nada), aunque toda la ruta diga otra cosa. Plegado, el tramo lo dice; «Como toda la ruta» lo quita. Al partir un tramo, los dos nuevos evitan lo mismo, y el paquete del viaje lo lleva. (PR 992)
+- ⛔ Evitar por tramo: al tocar un tramo de la ruta, «Evitar» deja que solo ese tramo evite autopistas o peajes (o nada), aunque toda la ruta diga otra cosa. Plegado, el tramo lo dice; «Como toda la ruta» lo quita. Al partir un tramo, los dos nuevos evitan lo mismo, y el paquete del viaje lo lleva. (PR 271)
 
 ## 2.341.0 · 2026-12-22
 - 📱 Repaso de todas las pantallas en el móvil. Mantenimiento ya no enseña «<b>» en «Próximo a los…»; en Mapa, cada pista importada tiene su nombre y sus datos a todo el ancho; el aviso de seguridad del Cuaderno de ruta y las cifras de «¿De dónde sale cada dato?» van en su propia línea; y las partidas al apuntar, en 3 columnas, con «Combustible» entero. (PR 267)
