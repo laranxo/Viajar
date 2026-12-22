@@ -10,7 +10,7 @@ import {fdate, toast, shareText, sure} from './util.js';
 import {DB} from './model.js';
 import {goTo} from './nav.js';
 import {updateAll} from './online.js';
-import {mapIndex} from './basemap.js';
+import {mapIndex, isoDay} from './basemap.js';
 import {forumUrl} from './forum.js';
 import {statsCode} from './stats.js';
 import {applyTheme} from './theme.js';

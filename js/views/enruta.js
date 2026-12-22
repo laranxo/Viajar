@@ -267,8 +267,8 @@ async function fillReady() {
 on('click', 'readyGet', async el => {
   if (!navigator.onLine) return toast(t('er.wx.needNet'));
   const sc = scn(), R = compute(sc), W = whereNow(R, tripSaved());
-  if (!okBig(missingBytes((await readyData(R)).maps))) return;
-  el.disabled = true;
+  el.disabled = true; // ya: con mala cobertura, mirar qué falta tarda, y un segundo toque lo bajaría todo dos veces
+  if (!okBig(missingBytes((await readyData(R)).maps))) { el.disabled = false; return; }
   const fails = await getMissing(R, sc, nextStops(R, W.i), txt => { el.textContent = txt; });
   toast(fails.length ? t('ready.fail', {list: list(fails.map(k => t(`ready.step.${k}`)))}) : t('ready.done'));
   return commit();

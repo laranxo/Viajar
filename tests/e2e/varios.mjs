@@ -125,7 +125,7 @@ export default async () => {
       await p.waitForFunction(() => /Sin conexión/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
       await ctx.setOffline(false);
       // con la red muy lenta (una raya, el wifi de un camping) arranca con la copia guardada, sin esperar a la red
-      for (const f of ['data/db/core.json', 'data/db/europa.json', 'data/db/core.en.json', 'data/map.json', 'data/pro.json']) DELAY.set(f, 15000);
+      for (const f of ['data/db/core.json', 'data/db/europa.json', 'data/db/core.en.json', 'data/map.json', 'data/pro.json', 'data/huellas.json']) DELAY.set(f, 10000);
       const t0 = Date.now();
       await p.reload(); await p.waitForSelector('main h1', {timeout: 10000});
       assert.ok(Date.now() - t0 < 8000, `arranca en ${Date.now() - t0} ms con la red lenta`);
@@ -177,7 +177,7 @@ export default async () => {
       const newList = () => p.waitForTimeout(10500); // la lista de huellas vale 10 s
       await newList();
       // publicar sin cambios en los datos no baja ninguno (GitHub Pages los daría todos por nuevos)
-      assert.deepEqual((await seen(open)).filter(f => f.startsWith('data/')), ['data/huellas.json']);
+      assert.deepEqual((await seen(open)).filter(f => f.startsWith('data/')), ['data/huellas.json', 'data/pro.json'], 'y data/pro.json, que se edita a mano');
       // cambia uno: se baja solo ese y se usa
       const h = JSON.parse(await readFile(join(ROOT, 'data/huellas.json'), 'utf8')), map = '[]\n';
       OVERRIDE.set('data/map.json', map); OVERRIDE.set('data/huellas.json', JSON.stringify({...h, 'data/map.json': createHash('sha256').update(map).digest('hex').slice(0, 12)}));
@@ -193,10 +193,15 @@ export default async () => {
       const css = createHash('sha256').update(await readFile(join(ROOT, 'app.css'))).digest('hex').slice(0, 12);
       await update(8, s => s.replace('"app.css": "v8"', `"app.css": "${css}"`));
       assert.deepEqual((await seen(async () => { assert.equal(await search(), 'ready'); })).filter(f => f !== 'sw.js'), ['js/ice.js'], 'app.css ya estaba');
+      // los datos que se pongan al día mientras espera no se pierden al aceptarla
+      const later = '[1]\n'; OVERRIDE.set('data/map.json', later); OVERRIDE.set('data/huellas.json', JSON.stringify({...h, 'data/map.json': createHash('sha256').update(later).digest('hex').slice(0, 12)}));
+      await newList(); assert.equal(await readMap(), later);
       // cambiar de idioma con esa versión ya descargada: al aceptarla, sus textos siguen ahí sin conexión
       await p.evaluate(async () => (await import('./js/i18n.js')).chooseLang('fr'));
       await ctx.setOffline(true); await accept(8);
       assert.equal(await p.evaluate(() => document.documentElement.lang), 'fr');
+      assert.equal(await readMap(), later);
+      assert.ok((await cached()).includes('data/db/europa.fr.json'), 'y los textos de sus regiones');
       await ctx.setOffline(false);
       // y la siguiente ya solo lleva el francés
       await update(9); assert.equal(await search(), 'ready'); await accept(9);

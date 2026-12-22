@@ -88,7 +88,8 @@ test('las huellas de los datos (data/huellas.json) están al día: con ellas la 
   const {dataHashes} = await import('../tools/huellas.mjs');
   assert.ok(read('data/huellas.json') === dataHashes(), 'huellas desactualizadas: ejecuta npm run huellas');
   const h = JSON.parse(dataHashes());
-  for (const f of ['data/db/core.json', 'data/db/europa.de.json', 'data/offline/ES.json', 'data/map.json', 'data/rutas.json', 'data/pro.json']) assert.match(h[f], /^[0-9a-f]{12}$/, f);
+  for (const f of ['data/db/core.json', 'data/db/europa.de.json', 'data/offline/ES.json', 'data/map.json', 'data/rutas.json']) assert.match(h[f], /^[0-9a-f]{12}$/, f);
+  assert.ok(!h['data/pro.json'], 'lo publica el administrador a mano en GitHub: sin huella, se pide siempre');
   assert.ok(!h['data/db.json'], 'la base entera no la baja la app');
   assert.match(read('.github/workflows/mapa-ligero.yml'), /tools\/huellas\.mjs/, 'el workflow que cambia datos sin versión nueva las rehace');
 });

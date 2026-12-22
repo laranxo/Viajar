@@ -14,8 +14,9 @@ const hash = f => createHash('sha256').update(readFileSync(ROOT + f)).digest('he
 /** Huellas {archivo: sha-256 corto} de los archivos de la app que no son datos: los de CORE y los textos de cada idioma. */
 export const hashes = sw => Object.fromEntries([...coreOf(sw).filter(u => !u.startsWith('data/')), ...langsOf(sw).map(l => `locales/${l}.json`)]
   .map(u => [u, hash(u === './' ? 'index.html' : u)]));
-/** data/huellas.json: las de los datos que baja la app (no data/db.json ni sus traducciones enteras, que son para las herramientas). */
-export const dataHashes = () => JSON.stringify(Object.fromEntries([...['map.json', 'pro.json', 'rutas.json'],
+/** data/huellas.json: las de los datos que baja la app (no data/db.json ni sus
+ *  traducciones enteras, que son para las herramientas; ni data/pro.json, que se edita a mano en GitHub y se pide siempre). */
+export const dataHashes = () => JSON.stringify(Object.fromEntries([...['map.json', 'rutas.json'],
   ...['db', 'offline'].flatMap(d => readdirSync(ROOT + 'data/' + d).filter(f => f.endsWith('.json')).map(f => `${d}/${f}`))]
   .sort().map(f => ['data/' + f, hash('data/' + f)])), null, 1) + '\n';
 /** sw.js con la línea de huellas al día. */

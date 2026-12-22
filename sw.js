@@ -46,7 +46,7 @@ const H = {
   "js/apoyo.js": "9a606a05df52",
   "js/apoyoui.js": "45370384479e",
   "js/admin.js": "cc22038eeac4",
-  "js/adminui.js": "69e9506f6da1",
+  "js/adminui.js": "2d3b46dec4c8",
   "js/stats.js": "640f21da48bc",
   "js/nav.js": "4f0bf56248d0",
   "js/menu.js": "46d812664be3",
@@ -54,7 +54,7 @@ const H = {
   "js/maxi.js": "4f4e77793155",
   "js/scrollnav.js": "e07496841468",
   "js/trip.js": "9d148ca470a5",
-  "js/views/enruta.js": "2b2a86889619",
+  "js/views/enruta.js": "a98d8e1a9f7e",
   "js/consumo.js": "765b740f91ad",
   "js/newcountry.js": "0a712d9ef130",
   "js/journal.js": "ea73bd658244",
@@ -224,8 +224,10 @@ const H = {
 };
 const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v', HASH = 'x-huella';
 const scoped = req => new URL(req.url).href.slice(self.registration.scope.length).split(/[?#]/)[0];
-/** Copia de una respuesta con la huella de su contenido en una cabecera: la de H o data/huellas.json si está al día. */
+const huella = r => r?.headers.get(HASH);
+/** La respuesta con la huella de su contenido en una cabecera (si ya la lleva, tal cual): se compara con H o data/huellas.json. */
 async function stamped(r) {
+  if (huella(r)) return r;
   const body = await r.arrayBuffer(), sum = new Uint8Array(await crypto.subtle.digest('SHA-256', body));
   return new Response(body, {headers: {'content-type': r.headers.get('content-type') || '', [HASH]: [...sum].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 12)}});
 }
@@ -237,35 +239,38 @@ async function langsUsed(updating) {
   const known = (self.navigator.languages || []).map(l => l.slice(0, 2).toLowerCase()).find(l => l === 'es' || LANGS.includes(l));
   return LANGS.filter(l => l === known);
 }
-// Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día
-// solos) y solo descarga lo demás (A-07). cache: 'no-cache' pregunta al servidor si cambió: al instalar no vuelve a bajar
-// lo que acaba de pedir la página. Si algo falla, lo ya bajado se queda y el siguiente intento sigue por donde iba.
+/** Las cachés completas de otras versiones, de la más nueva a la más vieja: la última es la de la versión en uso. */
+async function others() {
+  const out = [];
+  for (const k of (await caches.keys()).filter(k => k.startsWith(PREFIX) && k !== C).sort((a, b) => b.slice(PREFIX.length) - a.slice(PREFIX.length))) {
+    const o = await caches.open(k);
+    if (await o.match(HASHES)) out.push(o);
+  }
+  return out;
+}
+// Una versión nueva copia de las cachés de las anteriores lo que no cambió (misma huella; los datos, que se ponen al día
+// solos, de la versión en uso) y solo descarga lo demás (A-07). cache: 'no-cache' pregunta al servidor si cambió: al
+// instalar no vuelve a bajar lo que acaba de pedir la página. Si algo falla, lo ya bajado se queda y el siguiente intento
+// sigue por donde iba.
 self.addEventListener('install', e => { e.waitUntil(install()); });
 async function install() {
-  const c = await caches.open(C), olds = (await caches.keys()).filter(k => k.startsWith(PREFIX) && k !== C)
-    .sort((a, b) => b.slice(PREFIX.length) - a.slice(PREFIX.length));
-  let old = null, oldH = {};
-  for (const k of olds) { const o = await caches.open(k), m = await o.match(HASHES); if (m) { old = o; oldH = await m.json(); break; } }
-  const langs = await langsUsed(!!old), real = {...H};
-  const results = await Promise.allSettled([...CORE, ...langs.flatMap(langFiles)].map(async u => {
-    const data = u.startsWith('data/'), had = (await c.match(u))?.headers.get(HASH); // de un intento cortado
-    if (had && (data || had === H[u])) return;
-    const r = old && (data || (H[u] && oldH[u] === H[u])) && await old.match(u);
-    if (r) return c.put(u, data && !r.headers.get(HASH) ? await stamped(r) : r);
+  const c = await caches.open(C), olds = await others();
+  const add = async u => {
+    const data = u.startsWith('data/');
+    for (const o of data ? [olds.at(-1), c] : [c, ...olds]) {
+      const m = await o?.match(u), r = m && await stamped(m);
+      if (r && (data || huella(r) === H[u])) return o === c && huella(m) ? undefined : c.put(u, r);
+    }
     const n = await fetch(new Request(u, {cache: 'no-cache'}));
     if (!n.ok) throw new Error(u);
-    const s = await stamped(n);
-    real[u] = s.headers.get(HASH); // la de verdad: si el servidor aún daba el archivo de antes, la próxima versión lo pide otra vez
-    return c.put(u, s);
-  }));
-  const bad = results.find(x => x.status === 'rejected');
-  if (bad) throw bad.reason;
-  // los demás datos que ya tenía este móvil (regiones de js/regions.js, mapa ligero) y no están en CORE: sin perderlos sin
-  // conexión, menos los textos de idiomas que ya no se usan
-  const unused = LANGS.filter(l => !langs.includes(l)).map(l => `.${l}.json`);
-  if (old) await Promise.all((await old.keys()).filter(q => { const p = scoped(q); return p.startsWith('data/') && !unused.some(x => p.endsWith(x)); })
-    .map(async q => { if (await c.match(q)) return; const r = await old.match(q); return c.put(q, r.headers.get(HASH) ? r : await stamped(r)); }));
-  await c.put(HASHES, new Response(JSON.stringify(real)));
+    return c.put(u, await stamped(n));
+  };
+  // todos, aunque uno falle: lo que llegue ya está para el siguiente intento
+  const all = async files => { const bad = (await Promise.allSettled(files.map(add))).find(x => x.status === 'rejected'); if (bad) throw bad.reason; };
+  const langs = await langsUsed(olds.length > 0);
+  await all([...CORE, ...langs.flatMap(langFiles)]);
+  await all((await langsUsed(olds.length > 0)).filter(l => !langs.includes(l)).flatMap(langFiles)); // elegido mientras se instalaba
+  await c.put(HASHES, new Response(JSON.stringify(H))); // completa
 }
 self.addEventListener('message', e => {
   if (e.data === 'skipWaiting') self.skipWaiting(); // el usuario aceptó la actualización
@@ -276,10 +281,18 @@ self.addEventListener('message', e => {
     .then(r => e.ports[0]?.postMessage({v: VERSION, missing: r.filter(x => !x).length})));
 });
 self.addEventListener('activate', e => { e.waitUntil(activate()); });
+/**
+ * El usuario aceptó: de la versión que se usaba hasta ahora se trae lo que no se debe perder sin conexión: sus datos (más al
+ * día que los copiados al descargar esta: regiones de js/regions.js y mapa ligero incluidos) y los textos del idioma, si se
+ * cambió con esta ya descargada. Los de idiomas que ya no se usan, no.
+ */
 async function activate() {
-  const c = await caches.open(C);
-  // si cambiaste de idioma con esta versión ya descargada, sus textos están en la caché de la anterior
-  for (const u of (await langsUsed(false)).flatMap(langFiles)) if (!await c.match(u)) { const r = await caches.match(u); if (r) await c.put(u, r); }
+  const c = await caches.open(C), prev = (await others()).at(-1), langs = await langsUsed(false);
+  const unused = LANGS.filter(l => !langs.includes(l)).map(l => `.${l}.json`);
+  await Promise.all((await prev?.keys() || []).map(async q => {
+    const p = scoped(q);
+    if (p.startsWith('data/') ? !unused.some(x => p.endsWith(x)) : langs.some(l => p === `locales/${l}.json`) && !await c.match(q)) await c.put(q, await stamped(await prev.match(q)));
+  })).catch(() => { /* sin espacio: se bajan otra vez */ });
   const mine = [C, LANG_CACHE, 'xeito-offline-v1', 'xeito-maps-v1'];
   await Promise.all((await caches.keys()).filter(x => !mine.includes(x)).map(x => caches.delete(x)));
   return self.clients.claim();
@@ -295,22 +308,16 @@ self.addEventListener('fetch', e => {
   if (u.pathname.endsWith('.pmtiles')) return; // mapas propios: se leen por rangos o desde su caché (basemap.js)
   e.respondWith(DATA.some(d => u.href.startsWith(d)) ? fromNetwork(e) : fromApp(e.request));
 });
-/** Guarda en la caché de esta versión una respuesta buena; devuelve la promesa del guardado (o null). */
+/** Guarda en la caché de esta versión una respuesta buena, con su huella; devuelve la promesa del guardado (o null). */
 const keep = (req, r) => {
   if (!r.ok) return null;
   const cp = r.clone(); // ya: luego la página empieza a leer r y no se podría copiar
-  return caches.open(C).then(c => c.put(req, cp));
+  return Promise.all([caches.open(C), stamped(cp)]).then(([c, s]) => c.put(req, s));
 };
 const put = (req, r) => { keep(req, r); return r; };
-/** Guarda un archivo de datos con su huella. */
-const keepData = (req, r) => {
-  if (!r.ok) return null;
-  const cp = r.clone();
-  return stamped(cp).then(s => caches.open(C).then(c => c.put(req, s)));
-};
 // Huellas de los datos publicados (data/huellas.json, 4 KB): GitHub Pages da por cambiados todos los archivos en cada
 // publicación, así que preguntar uno a uno los bajaba enteros otra vez (0,5 MB). La misma respuesta vale HASHES_MS: al abrir
-// se piden una docena de archivos a la vez.
+// se piden una docena de archivos a la vez. data/pro.json no está en la lista: se edita a mano en GitHub y se pide siempre.
 const HASHES_MS = 10000;
 let list = {at: 0, p: null};
 function published() {
@@ -323,7 +330,7 @@ function published() {
 async function current(req) {
   const [h, r] = await Promise.all([published(), caches.open(C).then(c => c.match(req, {ignoreSearch: true}))]);
   const want = h?.[scoped(req)];
-  return want && r?.headers.get(HASH) === want ? r : undefined;
+  return want && huella(r) === want ? r : undefined;
 }
 // Datos: red primero (solo se baja lo que cambió); sin red, la copia guardada (aquí o en la caché de datos sin conexión). Con la red muy lenta
 // (una raya de cobertura, el wifi de un camping), a los SLOW ms se usa la copia guardada para que la app arranque;
@@ -338,7 +345,7 @@ const fromNetwork = e => new Promise(resolve => {
   const end = r => { if (!done && r) { done = true; clearTimeout(timer); resolve(r); } };
   const saved = () => caches.match(req, {ignoreSearch: true}).then(r => r && fromCache(r));
   let saving = null;
-  const net = current(req).catch(() => undefined).then(have => have || fetch(req, {cache: 'no-cache'}).then(r => { saving = keepData(req, r); return r; }));
+  const net = current(req).catch(() => undefined).then(have => have || fetch(req, {cache: 'no-cache'}).then(r => { saving = keep(req, r); return r; }));
   e.waitUntil(net.then(() => saving).catch(() => {})); // que el service worker siga vivo hasta guardar la descarga entera
   net.then(end, () => saved().then(r => end(r || Response.error())));
   if (req.cache !== 'no-store') timer = setTimeout(() => saved().then(end), SLOW);

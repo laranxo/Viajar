@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Apoyo, Pro, administrador, fotos en binario, idiomas, privacidad y pantallas grandes.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {ROOT, URL0, allTabs, assert, browser, errors, gc, go, join, ok, page, readFile, send, pick, openFolds} from './comun.mjs';
+import {HF0, ROOT, URL0, allTabs, assert, browser, errors, gc, go, join, ok, page, readFile, send, pick, openFolds} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -142,6 +142,20 @@ export default async () => {
     assert.match(pub.opened, /github\.com\/laranxo\/viajar\/edit\/main\/data\/pro\.json/);
     await page.click('[data-act=adminNoticeOff]'); await page.waitForTimeout(200);
     assert.equal(await page.inputValue('#admin_aviso'), '');
+    // «Actualizar» lo técnico: la fecha de los mapas es la de la copia (el índice de prueba dice 20260101). Con red solo al
+    // pulsar: lo demás que actualiza tiene sus pruebas
+    const tech = await page.evaluate(async url => {
+      const {S} = await import('./js/model.js'), old = S.settings.mapsUrl;
+      let n = 0;
+      S.settings.mapsUrl = url;
+      Object.defineProperty(navigator, 'onLine', {configurable: true, get: () => !n++});
+      document.querySelector('[data-act=adminUpdate]').click();
+      for (let i = 0; i < 50 && n < 2; i++) await new Promise(r => setTimeout(r, 100));
+      delete navigator.onLine; S.settings.mapsUrl = old;
+      (await import('./js/events.js')).render();
+      return document.querySelector('#main').textContent;
+    }, HF0 + 'resolve/main');
+    assert.match(tech, /mapas del 1 ene 2026|mapas del 0?1[/-]0?1[/-]2026/);
     await page.click('[data-act=adminDiscard]'); await page.waitForTimeout(200);
     assert.match(await page.textContent('#admin ~ .card'), /Nada pendiente/);
     // el aviso publicado sale arriba del Panel (en rojo si es grave) y no después de su fecha
