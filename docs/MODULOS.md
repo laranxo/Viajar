@@ -169,7 +169,7 @@ aquí** en su grupo.
 | `js/stopsui.js` | Paradas de la ruta (Ruta y Mapa): añadir, ordenar, barra de la ruta. |
 | `js/findlocal.js` | Buscar sin conexión en lo guardado: lugares, ★ Mis sitios, sitios útiles, puntos y viñetas de tus pistas (sin DOM). |
 | `js/routeinfoui.js` | Ficha de la ruta base en Ruta y en el Cuaderno (`routeSheet`). |
-| `js/maplibs.js` | Carga las librerías del mapa (Leaflet, PMTiles, protomaps-leaflet) solo al abrir Mapa (A-15). |
+| `js/maplibs.js` | Carga las librerías del mapa (Leaflet, PMTiles, protomaps-leaflet) solo al abrir Mapa (A-15) y evita que Leaflet repinte un mapa ya quitado. |
 | `js/osmnote.js` | Avisar a OpenStreetMap desde la ficha de un sitio (D-13): nota anónima de OSM en el punto del sitio, en cola sin conexión (`S.osmNotes`, no se sincroniza). |
 | `js/sitesui.js` | Filtros, fichas y descarga de los sitios útiles (Mapa y En ruta). |
 | `js/limitsui.js` | Bloque «Restricciones para tu vehículo» en Ruta (botón y lista por tramo) y aviso de En ruta en los próximos 150 km. |

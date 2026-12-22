@@ -193,6 +193,27 @@ export default async () => {
     assert.deepEqual(errors, []);
   });
 
+  await ok('mapa que se cierra a medio pintar o con el relieve sin llegar: ningún error sin capturar', async () => {
+    const n = errors.length;
+    const made = await page.evaluate(async () => {
+      const L = await (await import('./js/maplibs.js')).loadMapLibs(), {reliefLayer} = await import('./js/basemap.js'), {S} = await import('./js/model.js');
+      const box = () => { const d = document.createElement('div'); d.style.cssText = 'width:300px;height:300px'; document.body.append(d); return d; };
+      // un trazo cambia (repintado pedido), el mapa se mueve (repinta en el acto) y se quita, todo en el mismo fotograma
+      const a = box(), m = L.map(a, {renderer: L.canvas()}).setView([34, -5], 6), line = L.polyline([[34, -5], [35, -6]]).addTo(m);
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      line.setStyle({color: 'red'}); m.setView([34.5, -5.5], 7, {animate: false}); m.remove(); a.remove();
+      // relieve publicado en el índice cuyo archivo no llega
+      const old = S.settings.reliefUrl, b = box(); S.settings.reliefUrl = 'https://relieve.invalid/';
+      const r = L.map(b).setView([34, -5], 6), layer = await reliefLayer(L, {countries: {'MA-N': {file: 'MA-N.pmtiles', maxzoom: 6, bbox: [-10, 30, 0, 37]}}}, 'tilePane');
+      let tiles = 0; const add = L.GridLayer.prototype._addTile; L.GridLayer.prototype._addTile = function (...x) { tiles++; return add.apply(this, x); };
+      layer.addTo(r); L.GridLayer.prototype._addTile = add; S.settings.reliefUrl = old;
+      await new Promise(ok => setTimeout(ok, 1500)); r.remove(); b.remove();
+      return tiles;
+    });
+    assert.ok(made > 0, 'pide teselas de relieve');
+    assert.deepEqual(errors.slice(n), []);
+  });
+
   await ok('mapas sin conexión: el detallado por países (orden del idioma, los de tu ruta abiertos, se pliegan durante la visita), «Descargar las de mi ruta», la misma fila en el ligero y nombres paralelos', async () => {
     await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url + 'resolve/main'; S.settings.reliefUrl = url + 'relieve/resolve/main'; }, HF0);
     await go('panel'); await go('mapa'); await page.waitForTimeout(1500);

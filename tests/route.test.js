@@ -17,6 +17,12 @@ test('las paradas salen de los tramos y los tramos de las paradas, conservando l
   assert.equal(sc.legs[0].terrain, 'ferry', 'el ferri sigue igual');
   assert.deepEqual([sc.legs[1].a, sc.legs[1].b, sc.legs[1].terrain, sc.legs[1].km], ['TNM', 'RBA', 'autopista', null], 'el tramo partido hereda el tipo de vía');
   assert.equal(sc.legs[2].nights, 2, 'las noches siguen en la misma llegada');
+  sc.legs[1].avoid = 'peajes'; sc.legs[2].avoid = '';
+  setStops(sc, ['ALG', 'TNM', 'MEK', 'RBA', 'FEZ']);
+  assert.deepEqual(sc.legs.map(l => l.avoid), [undefined, 'peajes', 'peajes', ''], 'los dos trozos de un tramo partido evitan lo mismo');
+  setStops(sc, ['ALG', 'TNM', 'RBA', 'FEZ']);
+  setStops(sc, ['FEZ', 'RBA', 'TNM', 'ALG']);
+  assert.deepEqual(sc.legs.map(l => l.avoid), ['', 'peajes', undefined], 'al invertir, cada tramo evita lo mismo que a la ida');
   setStops(sc, ['ALG']);
   assert.deepEqual([sc.legs.length, sc.origin, stopsOf(sc)], [0, 'ALG', ['ALG']], 'una sola parada: la salida');
   setStops(sc, []);
