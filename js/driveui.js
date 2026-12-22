@@ -452,7 +452,7 @@ export const driveMap = () => S.settings.driveMap !== false;
 export function driveTop() {
   const map = driveMap() ? t('drv.map.off') : t('drv.map.on');
   return html`<div class="drive-top mini"><span class="chip${awake() ? '' : ' warn'}">
-    <span>⚠️ ${awake() ? t('drv.chip') : t('drv.chip.sleep')}</span>${hq('enruta.conduccion', true)}</span>
+    <span><i class="ic">⚠️</i> ${awake() ? t('drv.chip') : t('drv.chip.sleep')}</span>${hq('enruta.conduccion', true)}</span>
     <span class="btns">${moreMenu([html`<button class="sm" data-act="driveMap" aria-pressed="${driveMap()}">🗺️ ${map}</button>`,
       canSpeak() ? html`<button class="sm" data-act="driveVoice" aria-pressed="${voiceOn()}">${voiceOn() ? html`🔇 ${t('vc.mute')}` : html`🔊 ${t('vc.unmute')}`}</button>` : '',
       html`<button class="sm" data-act="driveSet">⚙ ${t('drv.set.title')}</button>`])}
