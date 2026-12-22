@@ -1122,7 +1122,7 @@ test('Oriente Medio: datos con fuente, aviso del MAEC en los cuatro, drones y ru
     assert.ok(!R.warn.some(([k]) => k === 'bad'), JSON.stringify(R.warn.filter(([k]) => k === 'bad')));
     assert.ok(R.total > 0, id);
   }
-  assert.ok(compute(newScenario(DB.routes.find(x => x.id === 'R_OMAN'))).visited.has('AE'), 'empieza en Dubái');
+  assert.ok(compute(newScenario(DB.routes.find(x => x.id === 'R_OMAN'))).visited.includes('AE'), 'empieza en Dubái');
 });
 
 test('Mongolia e Irán: datos con fuente, Irán desaconsejado (sin ruta base, drones prohibidos, cambio de la calle) y ruta base desde Ulán Bator', async () => {
