@@ -2529,6 +2529,7 @@
   "w.schengen": "Schengen area: with your passport, adding up the Schengen countries you spend {n} days in {win}; the limit is {max} in any {win}-day period.",
   "w.vehOver": "{c}: {n} days exceeds the vehicle's maximum temporary import ({max}).",
   "w.ly": "Libya: only with an agency, an invitation and mandatory escorts. Agency cost pending.",
+  "w.vn": "Vietnam: the Spanish international driving permit is not valid there, so you cannot drive legally (Spain’s foreign ministry). Also, the vehicle only enters through an agency with a Ministry of Public Security permit.",
   "w.eg": "Egypt: probably requires a Carnet de Passage (a guarantee, not an expense) and there is no land access for foreigners.",
   "w.isKm": "Doubtful figure: Iceland charges the km fee by weight and days; there is no published figure for your vehicle or stay, so {isk} ISK is counted. Check it on island.is before you go.",
   "w.greenCard": "{c}: the Green Card may be valid there. If your policy covers “{code}” not crossed out, tick it in Budget and the border insurance is removed ({eur}).",

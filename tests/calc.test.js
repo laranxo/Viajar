@@ -1176,6 +1176,13 @@ test('Sudeste asiático: datos con fuente, avisos del MAEC, Vietnam e Indonesia 
     assert.ok(R.warn.some(([k, txt]) => k === 'warn' && /zonas de riesgo alto/.test(txt)), `${id}: aviso del MAEC en el plan`);
   }
   assert.deepEqual(compute(newScenario(DB.routes.find(x => x.id === 'R_LAOS_CAMBOYA'))).visited, ['LA', 'KH']);
+  // el permiso FVP (unos 500 USD de agencia) cuenta en el presupuesto de Tailandia
+  assert.ok(val('TH.aduanas.coste').value > 0 && doubt(val('TH.aduanas.coste')));
+  // pasar por Vietnam avisa en rojo: un español no puede conducir allí
+  S.customPlaces.push({id: 'U_HAN', name: 'Hanói', country: 'VN', lat: 21.03, lon: 105.85, type: 'ciudad'});
+  const vn = newScenario({id: 'x', name: 'x', legs: [['VTE', 'U_HAN', 'convencional']], days: {LA: 2, VN: 3}});
+  assert.ok(compute(vn).warn.some(([k, txt]) => k === 'bad' && /Vietnam/.test(txt)), 'aviso rojo de Vietnam');
+  S.customPlaces.pop();
   const rutas = JSON.parse(readFileSync(new URL('../data/rutas.json', import.meta.url)));
   for (const id of ids) for (const l of ['es', 'en', 'fr', 'de', 'it']) assert.ok(rutas.routes[id].summary[l].length > 200, `${id} ${l}`);
   for (const l of ['es', 'en', 'fr', 'de', 'it']) assert.match(rutas.routes.R_LAOS_CAMBOYA.summary[l], /Preah Vihear/, `${l}: el aviso del MAEC abre la ficha`);

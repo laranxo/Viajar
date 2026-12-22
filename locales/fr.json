@@ -2529,6 +2529,7 @@
   "w.schengen": "Espace Schengen : avec votre passeport, en additionnant les pays Schengen vous passez {n} jours sur {win} ; le maximum est de {max} sur toute période de {win} jours.",
   "w.vehOver": "{c} : {n} jours dépasse le maximum d’importation temporaire du véhicule ({max}).",
   "w.ly": "Libye : uniquement avec agence, invitation et escortes obligatoires. Coût de l’agence en attente.",
+  "w.vn": "Vietnam : le permis de conduire international espagnol n’y est pas valable, vous ne pouvez donc pas conduire légalement (ministère espagnol). En outre, le véhicule n’entre qu’avec une agence et un permis du ministère de la Sécurité publique.",
   "w.eg": "Égypte : exige probablement un Carnet de Passages (garantie, pas une dépense) et il n’y a pas d’accès par voie terrestre pour les étrangers.",
   "w.isKm": "Donnée douteuse : l’Islande facture la taxe au km selon le poids et les jours ; il n’y a pas de chiffre publié pour votre véhicule ou votre séjour, on compte {isk} ISK. Vérifiez-la sur island.is avant de partir.",
   "w.greenCard": "{c} : la carte verte peut y être valable. Si votre police couvre « {code} » non barré, cochez-le dans Budget et l’assurance frontière est retirée ({eur}).",

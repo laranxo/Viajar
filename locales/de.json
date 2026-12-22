@@ -2529,6 +2529,7 @@
   "w.schengen": "Schengen-Raum: Mit deinem Pass verbringst du zusammengezählt {n} Tage in {win} in Schengen-Ländern; erlaubt sind {max} in jedem Zeitraum von {win} Tagen.",
   "w.vehOver": "{c}: {n} Tage überschreiten die maximale vorübergehende Einfuhr des Fahrzeugs ({max}).",
   "w.ly": "Libyen: nur mit Agentur, Einladung und verpflichtender Eskorte. Kosten der Agentur ausstehend.",
+  "w.vn": "Vietnam: Der spanische internationale Führerschein gilt dort nicht, du darfst also nicht legal fahren (spanisches Außenministerium). Außerdem kommt das Fahrzeug nur über eine Agentur mit Genehmigung des Ministeriums für öffentliche Sicherheit ins Land.",
   "w.eg": "Ägypten: verlangt wahrscheinlich ein Carnet de Passages (Sicherheit, keine Ausgabe), und auf dem Landweg gibt es für Ausländer keinen Zugang.",
   "w.isKm": "Zweifelhafte Angabe: Island berechnet die Kilometergebühr nach Gewicht und Tagen; für Ihr Fahrzeug oder Ihren Aufenthalt gibt es keine veröffentlichte Zahl, daher werden {isk} ISK gerechnet. Vor der Reise auf island.is prüfen.",
   "w.greenCard": "{c}: Die Grüne Karte kann dort gelten. Wenn deine Police „{code}“ nicht durchgestrichen abdeckt, markiere es unter Budget, dann entfällt die Grenzversicherung ({eur}).",

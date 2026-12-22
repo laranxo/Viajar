@@ -394,6 +394,7 @@ function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   if (lim.vehOver) warn.push(['bad', t('w.vehOver', {c: cname(c), n: fmt(days[c]), max: lim.imax})]);
   if (c === 'DZ' && st.dzEscort) add(c, 'aduanas', (val('DZ.aduanas.escolta_dia') || 0) * days[c]);
   if (c === 'LY') warn.push(['bad', t('w.ly'), 'seguridad']);
+  if (c === 'VN') warn.push(['bad', t('w.vn'), 'seguridad']); // el permiso internacional español no vale allí (MAEC)
   if (c === 'EG') warn.push(['warn', t('w.eg'), 'seguridad']);
   const ins = insuranceCost(c, days[c], st);
   if (ins.eur != null) add(c, 'seguros', ins.eur); else flags.add('seguro');

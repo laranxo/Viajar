@@ -128,11 +128,15 @@ def add(g):
       "", "", "dlt_fvp", "confirmado", "alta",
       "Sin él no pasas la frontera. Pídelo al menos 30 días hábiles antes (ADAC). Con agencia, unos 500 USD con el seguro (Mad or Nomad, "
       "dato de viajeros); la agencia responde de ti mientras estés en el país.")
+    d(TH, "aduanas", "coste", "Coste de importación temporal", 500, "", "USD", "mn_fvp", "estimado", "baja",
+      "Dato dudoso: precio de agencia que cuentan los viajeros, con el seguro, por un permiso de 30 días; para más días, un segundo permiso.")
     d(TH, "aduanas", "dias_max", "Días máximos del vehículo", 30, "días", "", "dlt_fvp", "confirmado", "alta",
       "30 días por permiso y como mucho 60 al año.")
     d(MY, "aduanas", "importacion", "Importación temporal del vehículo", "Carnet de Passages y permiso de circulación (ICP) del Automobile Association of Malaysia",
       "", "", "cs_my", "estimado", "baja",
       "Dato dudoso: experiencia de viajeros de 2013 (ICP de 150 MYR para 3 meses, en Shah Alam). Confírmalo antes de ir.")
+    d(MY, "aduanas", "coste", "Coste de importación temporal", 150, "", "MYR", "cs_my", "estimado", "baja",
+      "Dato dudoso: el permiso ICP en 2013, para 3 meses.")
     d(LA, "aduanas", "importacion", "Importación temporal del vehículo", "Carnet de Passages, sellado en la aduana de la frontera", "", "", "cs_la",
       "estimado", "baja", "Dato dudoso: experiencia de viajeros de 2014. No está claro que Laos haya firmado el convenio del Carnet; confírmalo en la frontera.")
     d(KH, "aduanas", "importacion", "Importación temporal del vehículo", "Carnet de Passages", "", "", "cs_kh", "estimado", "baja",

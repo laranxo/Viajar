@@ -2529,6 +2529,7 @@
   "w.schengen": "Espacio Schengen: con tu pasaporte, sumando los países Schengen pasas {n} días en {win}; el máximo es {max} en cualquier periodo de {win} días.",
   "w.vehOver": "{c}: {n} días supera el máximo de importación temporal del vehículo ({max}).",
   "w.ly": "Libia: solo con agencia, invitación y escoltas obligatorias. Coste de agencia pendiente.",
+  "w.vn": "Vietnam: el permiso de conducir internacional español no vale allí, así que no puedes conducir legalmente (MAEC). Además, el vehículo solo entra con agencia y permiso del Ministerio de Seguridad Pública.",
   "w.eg": "Egipto: probablemente exige Carnet de Passage (garantía, no gasto) y no hay acceso por tierra para extranjeros.",
   "w.isKm": "Dato dudoso: Islandia cobra la tasa por km según el peso y los días; para tu vehículo o tu estancia no hay cifra publicada y se cuenta {isk} ISK. Confírmala en island.is antes de ir.",
   "w.greenCard": "{c}: la Carta Verde puede valer allí. Si tu póliza cubre «{code}» sin tachar, márcalo en Presupuesto y se quita el seguro fronterizo ({eur}).",
