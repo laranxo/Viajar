@@ -343,13 +343,13 @@ export default async () => {
     await page.setViewportSize({width: 400, height: 850});
   });
 
-  await ok('aprovechar el espacio en el móvil: cabecera en una fila, importe, moneda y 🧮 juntos y partidas de 4 en 4', async () => {
+  await ok('aprovechar el espacio en el móvil: cabecera en una fila, importe, moneda y 🧮 juntos y partidas de 3 en 3', async () => {
     await go('hoy');
     const L = await page.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), mid = b => b.top + b.height / 2;
       const tops = [...document.querySelectorAll('#qf .chips:not([hidden]) .chip')].map(c => Math.round(c.getBoundingClientRect().top));
       return {w: innerWidth, head: Math.abs(mid(r('.brand')) - mid(r('#scnSel'))) < 6, xo: getComputedStyle(document.querySelector('.brand'), '::before').content.includes('XO'),
         calc: Math.abs(r('#qf .qamt .calc-in').bottom - r('#q_cur').bottom) < 6, perRow: tops.filter(x => x === tops[0]).length}; });
-    assert.deepEqual(L, {w: 400, head: true, xo: true, calc: true, perRow: 4}, 'tablero de Hoy'); // i18n: no
+    assert.deepEqual(L, {w: 400, head: true, xo: true, calc: true, perRow: 3}, 'tablero de Hoy'); // i18n: no
     // el 🧮 del formulario sigue abriendo la calculadora con el importe
     await page.fill('#q_amt', '12'); await page.click('#qf [data-act=calcFrom]');
     await page.waitForFunction(() => document.querySelector('#fxcalc')?.open && document.querySelector('#cx_amt')?.value === '12');

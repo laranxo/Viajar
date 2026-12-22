@@ -394,7 +394,8 @@ def f(id_, a, bb, ops, hours, freq, camper, src, notes, season="todo el año", s
 # y hasta 10 m cuesta 2,65 veces un coche bajo de menos de 4,5 m, tanto en el mínimo (146/55) como en el máximo (1261/476).
 # Se aplica ese factor al precio «desde» de coche con conductor del comparador: estimación prudente (incluye conductor).
 R_ALTO = 2.65
-alto = lambda car, src, txt="": (int(round(car * R_ALTO / 5) * 5), 10, f"estimado: coche desde {car} € × {R_ALTO} (relación camping-car alto/coche de la tarifa de La Méridionale){txt}", src, "baja")
+R_ALTO_ES = str(R_ALTO).replace('.', ',')  # en el texto, con coma decimal
+alto = lambda car, src, txt="": (int(round(car * R_ALTO / 5) * 5), 10, f"estimado: coche desde {car} € × {R_ALTO_ES} (relación camping-car alto/coche de la tarifa de La Méridionale){txt}", src, "baja")
 XEITO_NOTE = "El Xeito (7,5 m × 3,5 m alto) puede ir con tarifa de vehículo alto o camión: pedir cotización. "
 ferries = [
  f("F_ALG_TNM","ALG","TNM","DFDS/FRS, Baleària, Trasmediterránea, Armas, AML",1.75,"30-40 diarios",110,"vf_ma",

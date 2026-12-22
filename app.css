@@ -92,10 +92,11 @@ button.fold-b{position:relative;border:0;background:none;box-shadow:none;padding
 #toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2b2a26;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:1001;max-width:90vw} /* encima de ↑ ↓ y «Plegar todo» (C-14) */
 #otherWin{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,var(--bg) 94%,transparent);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}#otherWin p{max-width:32em;font-size:1.05rem}#otherWin button{min-height:48px;padding:0 24px}
 a{color:var(--acc)}
-@media(max-width:600px){table{font-size:0.8125rem}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:0.75rem}.stack td:empty{display:none}.bars .b{grid-template-columns:7em 1fr 5em}}
+@media(max-width:600px){table{font-size:0.8125rem}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:0.75rem;font-family:Inter,Roboto,system-ui,sans-serif}.stack td:empty{display:none}.bars .b{grid-template-columns:7em 1fr 5em}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #lmap{width:100%;height:min(70vh,640px);border-radius:12px;border:1px solid var(--line);z-index:1}
 .srch{display:flex;gap:6px}.srch input{flex:1}
+@media(max-width:600px){.look .row>div{flex-basis:100%}.addstop .srch{flex-wrap:wrap}.addstop .srch input{flex:1 1 100%}.addstop .srch button{flex:1 1 auto}}
 .res{list-style:none;padding:0;margin:6px 0}.res li{padding:8px;border-bottom:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .stops li{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}
 .map-hint{position:absolute;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;font-weight:600;color:#fff;background:rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity .25s}.map-hint.on{opacity:1}
@@ -104,7 +105,7 @@ a{color:var(--acc)}
 .lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:4px}
 .spread{justify-content:space-between}.big{font-size:1.125rem;margin:4px 0}
 td.bad,span.bad{color:var(--bad);font-weight:600}
-label.btn{margin:0;display:inline-flex;align-items:center;color:var(--ink)}
+label.btn{margin:0;display:inline-flex;align-items:center;color:var(--ink)}label.btn>input{flex:none;margin:0;margin-inline-end:8px}
 .hdr-r{display:flex;gap:6px;align-items:center;min-width:0}
 .hdr-r select{min-width:0}
 #instBtn{flex:none;padding:6px 10px;display:inline-flex;gap:6px;align-items:center}
@@ -153,7 +154,7 @@ ul.checks{list-style:none;padding:0;margin:6px 0}ul.checks li{padding:8px 0;bord
 /* Comparación de escenarios: columnas estrechas que caben en el móvil, etiqueta fija a la izquierda */
 table.cmp th,table.cmp td{padding:5px 6px}
 table.cmp thead th{white-space:normal;line-height:1.2;min-width:4.5em;max-width:7em;vertical-align:bottom}
-table.cmp td.n{white-space:nowrap}
+table.cmp td.n{white-space:nowrap}table.cmp th .smenu{width:fit-content;margin-inline:auto}
 table.cmp tbody td:first-child,table.cmp thead th:first-child{position:sticky;left:0;background:var(--bg);font-size:0.75rem;max-width:6.5em;white-space:normal;box-shadow:6px 0 6px -4px rgb(0 0 0/.25)} /* la sombra dice que hay más a la derecha (C-07) */
 table.cmp button.sm{padding:4px 7px;min-height:34px}
 /* Mantenimiento: lista compacta de tareas */
@@ -165,7 +166,9 @@ details.task>summary::-webkit-details-marker{display:none}
 details.task .tn{flex:1;font-size:0.875rem;line-height:1.25}
 details.task .tl{font-size:0.8125rem;white-space:nowrap;color:var(--mut)}
 details.task.bad .tl{color:var(--bad);font-weight:600}details.task.warn .tl{color:var(--warn);font-weight:600}
-details.task[open]{padding-bottom:8px}
+details.task[open]{padding-bottom:8px}details.task:is(.warn,.bad){padding-inline:10px 4px}details.task textarea{width:100%}
+.nl{white-space:pre-line} /* notas de varias líneas (campo area): con los saltos que escribiste */
+:is(.row,.wide-field)+.btns{margin-top:8px}
 ul.checks li.pk{display:flex;align-items:center;gap:8px;padding:4px 0}ul.checks li.pk label{flex:1;color:var(--ink);font-size:0.875rem;margin:0}details.task.ok .tl{color:var(--ok);font-weight:600}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--mut)}
 /* .dot.warn sin el recuadro de los avisos .warn */
@@ -191,7 +194,7 @@ ul.dense{padding-left:18px;margin:4px 0}ul.dense li{margin:3px 0}
 }
 .mgrid{display:grid;grid-template-columns:7.5em 1fr;gap:4px 8px;align-items:end}
 .mgrid>div:nth-child(2){grid-column:1/-1;grid-row:2}
-.mgrid input,.mgrid select{width:100%}
+.mgrid input,.mgrid select{width:100%}.mgrid.jr{grid-template-columns:1fr auto}
 .retgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;align-items:end}
 .retgrid input{width:100%;min-width:0}.retgrid .wide{grid-column:1/-1}
 .svc{font-size:0.6875rem;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:0 4px;flex:none}
@@ -209,7 +212,7 @@ ul.dense{padding-left:18px;margin:4px 0}ul.dense li{margin:3px 0}
 /* Ajustes › Partidas: una fila por partida, nombre editable y sus botones */
 .catlist{list-style:none;margin:0;padding:0}.catlist li{display:flex;align-items:center;gap:4px;padding:3px 0;border-bottom:1px solid var(--line)}
 .catlist li:last-child{border-bottom:0}.catlist input{flex:1 1 auto;min-width:0}.catlist li>span{flex:none;font-size:0.75rem;white-space:nowrap}
-.catlist button,.catlist select{flex:none}.catlist select{width:3.2em;padding-inline:6px;text-overflow:clip}.catlist li.off input{opacity:.55;text-decoration:line-through}
+.catlist button{flex:none}.catlist .menu select{width:100%}.catlist li.off input{opacity:.55;text-decoration:line-through}
 table.cmp .btns{justify-content:flex-end}table.cmp .btns>button{flex:0 0 auto}
 /* Todas las tablas apiladas del móvil en 4 columnas (etiqueta, valor, etiqueta, valor); el primer dato hace de título de la ficha */
 @media(max-width:600px){
@@ -221,9 +224,11 @@ table.cmp .btns{justify-content:flex-end}table.cmp .btns>button{flex:0 0 auto}
   .stack td:first-child{padding-inline-start:0;font-weight:600}
   .stack td:first-child::before{content:none}
   /* una etiqueta de estado («confirmado») no cabe al lado de su nombre en 320 px: va debajo (C-07) */
-  .stack td.n{white-space:normal}.stack td:has(>.st){padding-inline-start:0}.stack td:has(>.st)::before{float:none;display:block;width:auto;margin:0}
+  .stack td.n{white-space:normal}.stack td:not(.wide):has(>.st){padding-inline-start:0}.stack td:not(.wide):has(>.st)::before{float:none;display:block;width:auto;margin:0}
   /* tablas de tres cifras (optimista, probable, desfavorable): tres columnas con la etiqueta encima, que en alemán o
      inglés no cabe a la izquierda y se montaba sobre la cifra */
+  /* importe con su equivalencia (amount): bajo la fecha y a todo el ancho, para que ninguna cifra se parta */
+  .stack td.amt{grid-column:1/-1;order:-1}.stack tr:has(>.amt)>td:first-child{order:-2}.stack td.amt>small.ref{display:inline}
   .stack.v3 tr{grid-template-columns:repeat(3,minmax(0,1fr))}
   .stack.v3 td{padding-inline-start:0}.stack.v3 td::before{float:none;display:block;width:auto;margin:0}
 }
@@ -253,8 +258,8 @@ body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
 /* y a su izquierda, abajo, «▾ Desplegar todo» o «▸ Plegar todo» (js/fold.js), con texto para que se entienda a simple vista */
 #jump{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(66px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:flex-end;gap:8px}
 #jump .arr{display:flex;flex-direction:column;gap:8px}
-#jump button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;font-size:1.375rem;line-height:1;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 3px 12px rgb(0 0 0/.22);opacity:.92}
-#jump button.fold-all{width:auto;border-radius:22px;padding:0 14px;font-size:0.9375rem;font-weight:600;color:var(--acc);white-space:nowrap}
+#jump button{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:1.25rem;line-height:1;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 3px 12px rgb(0 0 0/.22);opacity:.92}
+#jump button.fold-all{width:auto;height:34px;border-radius:17px;padding:0 12px;font-size:0.8125rem;font-weight:600;color:var(--acc);white-space:nowrap}
 #jump button[hidden]{display:none}
 #jump{transition:opacity .2s,transform .2s}#jump.away{opacity:0;transform:translateY(16px);pointer-events:none}
 @media(prefers-reduced-motion:reduce){#jump{transition:none}}
@@ -267,7 +272,7 @@ svg.cols rect{fill:var(--acc)}svg.cols rect.neg{fill:var(--bad)}
 .chart-cfg{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:4px;align-items:end;margin-bottom:6px}
 .chart-cfg select{width:100%;font-size:0.875rem;padding:5px}
 @media(max-width:600px){.bars .b{grid-template-columns:7.5em 1fr 5.5em;font-size:0.8125rem}}
-.wide-field{flex:1 1 100%!important}.wide-field input{width:100%}
+.wide-field{flex:1 1 100%!important}.wide-field :is(input,textarea){width:100%}
 p,.wide{overflow-wrap:anywhere}
 /* Pestañas de la sección: siempre en una sola línea, repartiendo el ancho (el texto se ajusta en pantallas estrechas) */
 #tabs{flex-wrap:nowrap;gap:2px;padding:0 4px 6px}
@@ -299,7 +304,7 @@ details.grp{margin:0;border-bottom:1px solid var(--line)}details.grp>summary{pad
 .convline{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0;min-height:24px}.convline:has(>[data-conv=out]:empty){display:none}
 .qamt>.calc-in{flex:none;align-self:end;min-height:52px;min-width:52px;padding:0;font-size:1.375rem}
 .fxrow>div{flex:1 1 6em}.fxrow>div:first-child{flex-basis:100%}
-.kpi b small.ref{display:block;font-size:.6em;font-weight:500;opacity:.8}.fxrow>button{flex:none;align-self:end;min-height:40px}
+.n>small.ref{display:block;font-size:.85em;opacity:.8}.kpi b small.ref{display:block;font-size:.6em;font-weight:500;opacity:.8}.fxrow>button{flex:none;align-self:end;min-height:40px}
 .fxq{display:grid;grid-template-columns:repeat(auto-fill,minmax(11em,1fr));gap:2px 16px;margin:6px 0}
 .fxq div{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px solid var(--line)}.fxq span{color:var(--mut)}
 details.filt>summary{font-weight:400}
@@ -376,7 +381,7 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
 @media(max-width:600px){:where(:root[data-modo=oscuro]){h1{font-size:1.0625rem}.brand{font-size:0.8125rem}.kpi b{font-size:1.0625rem}}}
 /* «?» de cada bloque (js/helpitems.js): pequeño, junto al título o en la esquina de su tarjeta; el toque alcanza 40 px */
 button.hq{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-height:0;padding:0;margin:0 0 0 4px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--acc);font:700 0.8125rem/1 system-ui,sans-serif;vertical-align:.15em;box-shadow:none}
-span.nobr{white-space:nowrap}
+:is(span,small).nobr{white-space:nowrap}
 .btns>.nobr,.row>.nobr{display:flex;align-items:center;gap:inherit;flex:1 1 auto}.row>.nobr{flex:none}.btns>.nobr>:not(.hq){flex:1 1 auto}table.cmp .btns>.nobr{flex:0 0 auto}
 button.hq::after{content:"";position:absolute;inset:-9px}
 .btns>button.hq,.row>button.hq{flex:none;align-self:center}
@@ -492,7 +497,8 @@ details.smenu .menu>*{justify-content:flex-start;text-align:start}.danger{color:
   .mapfull .leaflet-right{right:min(420px,42vw)}
 }
 /* pistas importadas: color, nombre y botones */
-.tracks .trk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.tracks .trk .btns{margin-left:auto}
+/* Pistas importadas: el nombre con su color en la primera línea, los datos debajo a todo el ancho y los botones al final */
+.tracks .trk{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}.tracks .trk>:is(.tn,.tk){flex:1 1 100%;overflow-wrap:anywhere}.tracks .trk .btns{margin-inline-start:auto}
 .tracks .trk.off{opacity:.7}
 /* Navegar: el modo conducción con el mapa encima (en horizontal o pantalla ancha, a la izquierda) */
 .navi{position:fixed;inset:0;z-index:2000;display:grid;grid-template-rows:minmax(0,64fr) minmax(0,36fr);background:var(--bg)}
@@ -763,7 +769,7 @@ table.roadbook tr.done{opacity:.45}table.roadbook tr.next{background:var(--soft)
 .mapmodes{grid-auto-columns:1fr}
 
 /* Móvil: aprovechar el espacio en toda la app (Manu 2026-12-20). Cabecera en una fila (marca corta «XO», escenario e iconos),
-   título pequeño, resúmenes en tira, importe, moneda y 🧮 en una fila y partidas de 4 en 4 */
+   título pequeño, resúmenes en tira, importe, moneda y 🧮 en una fila y partidas de 3 en 3 (de 4 en 4 «Combustible» se partía) */
 @media(max-width:600px){
   main>h1{font-size:1.125rem;margin:2px 0 4px}
   h2{margin:12px 0 4px}
@@ -779,11 +785,10 @@ table.roadbook tr.done{opacity:.45}table.roadbook tr.next{background:var(--soft)
   #qf .qamt :is(input,select){width:100%;min-width:0;min-height:44px}
   #qf .qamt #q_amt{font-size:1.25rem}
   #qf .qamt>.calc-in{min-height:44px;min-width:44px;font-size:1.25rem}
-  #qf .chips{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  #qf .chips{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
   #qf .chips .chip{min-height:44px;padding:2px 3px;font-size:0.8125rem;letter-spacing:-.2px;border-radius:10px;hyphens:auto}
 }
 @media(max-width:399px){#qf .qamt:has(#q_date){flex-wrap:wrap}#qf .qamt>div:has(#q_date){flex:1 1 100%}}
-@media(max-width:359px){#qf .chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:430px) and (min-width:341px){
   .bar{flex-wrap:nowrap}
   .hdr-r{flex:1 1 auto}
