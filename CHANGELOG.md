@@ -12,6 +12,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - 📋 Una pantalla con una sola sección, como el Roadbook de Mapa o el Foro, la abre ya desplegada: plegada parecía vacía. El resto sigue saliendo plegado al entrar. (PR 266)
 - 📖 El Cuaderno de ruta se abre también desde la pantalla Ruta, arriba, junto al nombre del escenario (además de en el Panel). (PR 266)
 
+## 2.339.0 · 2026-12-22
+- 🧭 Navegar se abre mucho antes con conexión: el mapa prepara solo las zonas que se ven, y no las de todos los países a la vez. También se nota al abrir el Mapa. (PR 269)
+
 ## 2.338.0 · 2026-12-22
 - ⚒️ Soldador y 🔵 AdBlue: dos categorías nuevas al buscar sitios útiles por la ruta (en «＋ N más»). Soldador: talleres de soldadura y cerrajería metálica de OpenStreetMap, para arreglar un chasis, un soporte o un enganche roto. AdBlue: gasolineras que lo venden (el aditivo de muchos diésel modernos); una gasolinera con GLP y AdBlue sale en las dos. (PR 268)
 
