@@ -13,6 +13,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🔘 Mismos iconos para lo mismo en toda la app: 💾 guardar, 📂 abrir, 📤 enviar, ✕ borrar y ↻ actualizar; los botones que eran solo un dibujo (📍, ☆, 🎬, 📷) ya dicen qué hacen. (PR 243)
 - ⋯ Pistas, sitios, partidas de gasto, apuntes de Gastos y copias de seguridad: lo de cada fila, en su «⋯». Si abajo no cabe, el menú se abre hacia arriba. (PR 243)
 
+## 2.318.0 · 2026-12-21
+- 🐎 Mongolia: gasóleo, cambio, exención de visado de 30 días en 2026, aduana sin Carnet de Passages, seguridad, clima y mapas sin conexión, cada dato con su fuente. Ruta base nueva de tres semanas desde Ulán Bator por Jarjorin, Tsetserleg y el lago Jövsgöl. (PR 240)
+- 🇮🇷 Irán, solo con datos y avisos: el Ministerio de Asuntos Exteriores (MAEC) desaconseja completamente viajar. Carnet de Passages obligatorio, visado previo, tarjetas extranjeras que no funcionan, drones prohibidos y el cambio de la calle con el cambio «Paralelo» de Ajustes. Sin ruta base. (PR 240)
+- 🛂 Fronteras de Irán con Armenia (Agarak – Norduz), Turquía (Gürbulak – Bazargan) y Turkmenistán, y la de Azerbaiyán, cerrada. (PR 240)
+
 ## 2.317.0 · 2026-12-21
 - 📦 Paquete del viaje: en Mapa › OsmAnd, Organic Maps y archivos GPX, «Guardar paquete del viaje» hace un archivo con la ruta del escenario (paradas, tipo de vía, noches, peajes y ferris que pusiste, días por país) y las pistas que se ven, con sus puntos, su ruta y su roadbook, para repetir el viaje o pasárselo a otra persona. No lleva nada tuyo: ni gastos, ni diario, ni vehículo, ni notas, ni horas, ni fotos. «Abrir paquete» lo crea como escenario nuevo sin tocar los tuyos. (PR 247)
 
