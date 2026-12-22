@@ -882,6 +882,90 @@
   "towns": 41
  },
  {
+  "zone": "TH",
+  "name": "Tailandia",
+  "bbox": [
+   97.37,
+   5.64,
+   105.64,
+   20.42
+  ],
+  "file": "data/offline/TH.json",
+  "bytes": 82457,
+  "roads": 679,
+  "towns": 78
+ },
+ {
+  "zone": "MY",
+  "name": "Malasia",
+  "bbox": [
+   99.65,
+   0.86,
+   119.27,
+   7.35
+  ],
+  "file": "data/offline/MY.json",
+  "bytes": 32288,
+  "roads": 215,
+  "towns": 31
+ },
+ {
+  "zone": "LA",
+  "name": "Laos",
+  "bbox": [
+   100.11,
+   13.92,
+   107.65,
+   22.5
+  ],
+  "file": "data/offline/LA.json",
+  "bytes": 38933,
+  "roads": 251,
+  "towns": 13
+ },
+ {
+  "zone": "KH",
+  "name": "Camboya",
+  "bbox": [
+   102.32,
+   10.41,
+   107.61,
+   14.71
+  ],
+  "file": "data/offline/KH.json",
+  "bytes": 28918,
+  "roads": 221,
+  "towns": 18
+ },
+ {
+  "zone": "VN",
+  "name": "Vietnam",
+  "bbox": [
+   102.13,
+   8.58,
+   109.44,
+   23.35
+  ],
+  "file": "data/offline/VN.json",
+  "bytes": 67951,
+  "roads": 536,
+  "towns": 57
+ },
+ {
+  "zone": "ID",
+  "name": "Indonesia",
+  "bbox": [
+   95.21,
+   -10.91,
+   140.98,
+   5.91
+  ],
+  "file": "data/offline/ID.json",
+  "bytes": 133695,
+  "roads": 672,
+  "towns": 97
+ },
+ {
   "zone": "AM",
   "name": "Armenia",
   "bbox": [

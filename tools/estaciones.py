@@ -1,5 +1,5 @@
 """Estaciones climáticas añadidas para planificar desde casa (pedido por Manu 2026-12-13): Península, Francia y Andorra,
-más puntos del Magreb, Libia y Egipto donde la estación más cercana quedaba lejos, Estados Unidos, Reino Unido, Suiza y Austria (2026-12-17) el resto de Europa, Japón, Corea del Sur, el Cáucaso, Asia central, Mongolia e Irán (2026-12-21) Oriente Medio y el subcontinente indio (2026-12-22).
+más puntos del Magreb, Libia y Egipto donde la estación más cercana quedaba lejos, Estados Unidos, Reino Unido, Suiza y Austria (2026-12-17) el resto de Europa, Japón, Corea del Sur, el Cáucaso, Asia central, Mongolia e Irán (2026-12-21) Oriente Medio, el subcontinente indio y el sudeste asiático (2026-12-22).
 
 Máximas y mínimas: tabla «Climate data» de Wikipedia de cada ciudad (tools/clima.py las lee en GitHub Actions, porque
 el contenedor de Claude no llega a Wikipedia). Lluvia, viento, sol y punto de rocío: NASA POWER, como el resto.
@@ -140,6 +140,20 @@ STATIONS = [
     ("C_LHE", "Lahore", "PK", 31.55, 74.34, "Lahore"),
     ("C_ISB", "Islamabad", "PK", 33.69, 73.05, "Islamabad"),
     ("C_GIL", "Gilgit", "PK", 35.92, 74.31, "Gilgit"),
+    ("C_KUL", "Kuala Lumpur", "MY", 3.15, 101.69, "Kuala Lumpur"),
+    ("C_PEN", "George Town", "MY", 5.41, 100.33, "George Town, Penang"),
+    ("C_BKK", "Bangkok", "TH", 13.75, 100.50, "Bangkok"),
+    ("C_KBV", "Krabi", "TH", 8.09, 98.91, "Krabi"),
+    ("C_CNX", "Chiang Mai", "TH", 18.79, 98.98, "Chiang Mai"),
+    ("C_LPQ", "Luang Prabang", "LA", 19.89, 102.14, "Luang Prabang"),
+    ("C_VTE", "Vientián", "LA", 17.97, 102.61, "Vientiane"),
+    ("C_PKZ", "Pakse", "LA", 15.12, 105.80, "Pakse"),
+    ("C_PNH", "Nom Pen", "KH", 11.56, 104.92, "Phnom Penh"),
+    ("C_REP", "Siem Reap", "KH", 13.36, 103.86, "Siem Reap"),
+    ("C_HAN", "Hanói", "VN", 21.03, 105.85, "Hanoi"),
+    ("C_SGN", "Ciudad Ho Chi Minh", "VN", 10.78, 106.70, "Ho Chi Minh City"),
+    ("C_CGK", "Yakarta", "ID", -6.21, 106.85, "Jakarta"),
+    ("C_DPS", "Denpasar", "ID", -8.65, 115.22, "Denpasar"),
     ("C_HAL", "Halifax", "CA", 44.65, -63.58, "Halifax, Nova Scotia"),
     ("C_YQB", "Quebec", "CA", 46.81, -71.21, "Template:Quebec City weatherbox"),
     ("C_YUL", "Montreal", "CA", 45.50, -73.57, "Montreal"),

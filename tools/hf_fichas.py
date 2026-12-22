@@ -23,6 +23,7 @@ GROUPS = OrderedDict([
     ('Cáucaso y Asia central', ('ruta_seda',)),
     ('Oriente Medio', ('oriente_medio',)),
     ('Subcontinente indio', ('subcontinente',)),
+    ('Sudeste asiático', ('sudeste_asiatico',)),
     ('Asia', ('asia',)),
     ('Norteamérica', ('america',)),
 ])

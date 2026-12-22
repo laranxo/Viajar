@@ -59,7 +59,13 @@ export const EMERGENCY = {
   OM: {g: '9999', src: MAEC('oman')}, // i18n: no (nombre del país en la URL del MAEC)
   IN: {g: '112', p: '100', f: '101', a: '102', src: MAEC('India')}, // i18n: no (nombre del país en la URL del MAEC)
   NP: {p: '100', f: '101', src: MAEC('nepal')}, // i18n: no (nombre del país en la URL del MAEC)
-  PK: {p: '15', src: MAEC('Pakistan')} // i18n: no (nombre del país en la URL del MAEC)
+  PK: {p: '15', src: MAEC('Pakistan')}, // i18n: no (nombre del país en la URL del MAEC)
+  TH: {g: '191', a: '1669', f: '199', tp: '1155', src: {name: 'GOV.UK, Thailand: getting help', url: 'https://www.gov.uk/foreign-travel-advice/thailand/getting-help'}}, // i18n: no
+  MY: {p: '999', a: '999', f: '994', src: {name: 'GOV.UK, Malaysia: getting help', url: 'https://www.gov.uk/foreign-travel-advice/malaysia/getting-help'}}, // i18n: no
+  LA: {p: '1191', a: '1195', f: '1190', src: {name: 'GOV.UK, Laos: getting help', url: 'https://www.gov.uk/foreign-travel-advice/laos/getting-help'}}, // i18n: no
+  KH: {p: '117', a: '119', f: '118', src: {name: 'GOV.UK, Cambodia: getting help', url: 'https://www.gov.uk/foreign-travel-advice/cambodia/getting-help'}}, // i18n: no
+  VN: {p: '113', f: '114', a: '115', src: MAEC('Vietnam')}, // i18n: no (nombre del país en la URL del MAEC)
+  ID: {p: '110', f: '113', a: '118', src: MAEC('Indonesia')} // i18n: no (nombre del país en la URL del MAEC)
 };
 const KINDS = ['g', 'p', 'a', 'f', 'gd', 'pc', 'tp', 'm'];
 /** {num (el general o, si no hay, la policía), list: [{k, num}], src} del país, o null si la app no lo sabe. */

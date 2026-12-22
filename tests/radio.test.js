@@ -26,7 +26,7 @@ test('cada país de la app en su grupo; fuentes con URL y textos en los cinco id
   assert.deepEqual(by('cept'), ['AD', 'AL', 'BA', 'CH', 'GB', 'IS', 'LI', 'MC', 'MD', 'ME', 'MK', 'NO', 'RS', 'SM', 'TR']);
   assert.deepEqual(by('us'), ['US']);
   assert.deepEqual(by('jp'), ['JP'], 'Japón: solo radios con su marca técnica');
-  assert.deepEqual(by('ask'), ['AE', 'AM', 'AZ', 'CA', 'DZ', 'EG', 'GE', 'IN', 'IR', 'JO', 'KG', 'KR', 'KZ', 'LY', 'MA', 'MN', 'MR', 'MX', 'NP', 'OM', 'PK', 'SA', 'TJ', 'TM', 'TN', 'UZ', 'XK'], 'sin norma pública clara para viajeros: preguntar');
+  assert.deepEqual(by('ask'), ['AE', 'AM', 'AZ', 'CA', 'DZ', 'EG', 'GE', 'ID', 'IN', 'IR', 'JO', 'KG', 'KH', 'KR', 'KZ', 'LA', 'LY', 'MA', 'MN', 'MR', 'MX', 'MY', 'NP', 'OM', 'PK', 'SA', 'TH', 'TJ', 'TM', 'TN', 'UZ', 'VN', 'XK'], 'sin norma pública clara para viajeros: preguntar');
   for (const s of Object.values(RADIO_SRC)) { assert.match(s.url, /^https:\/\//); assert.match(s.date, /^\d{4}-\d{2}-\d{2}$/); }
   for (const l of ['es', 'en', 'fr', 'de', 'it']) {
     const L = JSON.parse(fs.readFileSync(new URL(`../locales/${l}.json`, import.meta.url)));

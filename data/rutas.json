@@ -1900,6 +1900,207 @@
      "consulted": "2026-12-22"
     }
    ]
+  },
+  "R_MALASIA_TAILANDIA": {
+   "summary": {
+    "es": "AVISO DEL MAEC: en Tailandia, no viajar al sur profundo (Yala, Pattani y Narathiwat) salvo por razones excepcionales, y evitar la frontera con Camboya, con combates y los pasos cerrados. Esta ruta no pasa por ellos. Tres semanas de Kuala Lumpur a Bangkok: los cultivos de té de Cameron Highlands, George Town en Penang, Hat Yai, Krabi y su costa, y Hua Hin. Para entrar en Tailandia hace falta el permiso FVP, que solo pide una agencia tailandesa (30 días por permiso). Sin Carta Verde. Se conduce por la izquierda. Mejor de noviembre a abril.",
+    "en": "SPAIN’S FOREIGN MINISTRY WARNS: in Thailand, do not travel to the deep south (Yala, Pattani and Narathiwat) except for exceptional reasons, and avoid the border with Cambodia, where there is fighting and the crossings are closed. This route does not go through them. Three weeks from Kuala Lumpur to Bangkok: the tea estates of the Cameron Highlands, George Town on Penang, Hat Yai, Krabi and its coast, and Hua Hin. To enter Thailand you need the FVP permit, which only a Thai agency can apply for (30 days per permit). No Green Card. Driving is on the left. Best from November to April.",
+    "fr": "AVERTISSEMENT DU MINISTÈRE ESPAGNOL : en Thaïlande, ne pas aller dans l’extrême sud (Yala, Pattani et Narathiwat) sauf raison exceptionnelle, et éviter la frontière avec le Cambodge, où il y a des combats et où les passages sont fermés. Cet itinéraire n’y passe pas. Trois semaines de Kuala Lumpur à Bangkok : les plantations de thé des Cameron Highlands, George Town à Penang, Hat Yai, Krabi et sa côte, et Hua Hin. Pour entrer en Thaïlande, il faut le permis FVP, que seule une agence thaïlandaise peut demander (30 jours par permis). Pas de Carte verte. On roule à gauche. Idéal de novembre à avril.",
+    "de": "WARNUNG DES SPANISCHEN AUSSENMINISTERIUMS: In Thailand nicht in den tiefen Süden (Yala, Pattani und Narathiwat) reisen, außer aus außergewöhnlichen Gründen, und die Grenze zu Kambodscha meiden, wo gekämpft wird und die Übergänge geschlossen sind. Diese Route führt nicht dorthin. Drei Wochen von Kuala Lumpur nach Bangkok: die Teeplantagen der Cameron Highlands, George Town auf Penang, Hat Yai, Krabi und seine Küste und Hua Hin. Für die Einreise nach Thailand braucht man die FVP-Genehmigung, die nur eine thailändische Agentur beantragen kann (30 Tage pro Genehmigung). Keine Grüne Karte. Es herrscht Linksverkehr. Am besten von November bis April.",
+    "it": "AVVISO DEL MINISTERO DEGLI ESTERI SPAGNOLO: in Thailandia, non andare nel profondo sud (Yala, Pattani e Narathiwat) salvo ragioni eccezionali, ed evitare la frontiera con la Cambogia, dove si combatte e i valichi sono chiusi. Questo percorso non ci passa. Tre settimane da Kuala Lumpur a Bangkok: le piantagioni di tè delle Cameron Highlands, George Town a Penang, Hat Yai, Krabi e la sua costa, e Hua Hin. Per entrare in Thailandia serve il permesso FVP, che solo un’agenzia thailandese può chiedere (30 giorni per permesso). Niente Carta verde. Si guida a sinistra. Meglio da novembre ad aprile."
+   },
+   "see": [
+    {
+     "place": "CMH",
+     "what": {
+      "es": "las plantaciones de té",
+      "en": "the tea plantations",
+      "fr": "les plantations de thé",
+      "de": "die Teeplantagen",
+      "it": "le piantagioni di tè"
+     }
+    },
+    {
+     "place": "PEN",
+     "what": {
+      "es": "el casco viejo de George Town (Patrimonio de la Humanidad)",
+      "en": "George Town’s old quarter (World Heritage)",
+      "fr": "la vieille ville de George Town (patrimoine mondial)",
+      "de": "die Altstadt von George Town (Welterbe)",
+      "it": "il centro storico di George Town (patrimonio dell’umanità)"
+     }
+    },
+    {
+     "place": "KBV",
+     "what": {
+      "es": "las playas y los farallones de Railay",
+      "en": "the beaches and cliffs of Railay",
+      "fr": "les plages et falaises de Railay",
+      "de": "die Strände und Felsen von Railay",
+      "it": "le spiagge e le falesie di Railay"
+     }
+    },
+    {
+     "place": "BKK",
+     "what": {
+      "es": "el Gran Palacio y Wat Pho",
+      "en": "the Grand Palace and Wat Pho",
+      "fr": "le Grand Palais et le Wat Pho",
+      "de": "der Große Palast und Wat Pho",
+      "it": "il Grande Palazzo e il Wat Pho"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Cameron Highlands",
+     "url": "https://en.wikivoyage.org/wiki/Cameron_Highlands",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
+    },
+    {
+     "source_name": "Wikivoyage – Krabi Province",
+     "url": "https://en.wikivoyage.org/wiki/Krabi_Province",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
+    }
+   ]
+  },
+  "R_TAILANDIA_LAOS": {
+   "summary": {
+    "es": "AVISO DEL MAEC: en Laos, quedan bombas sin explotar cerca de la frontera con Vietnam y en Xieng Khouang (no salgas de los caminos), y un accidente con heridos puede llevar al extranjero a la cárcel aunque no tenga la culpa. Tres semanas de Bangkok a Vientián: Ayutthaya, Sukhothai, Chiang Mai y Chiang Rai, el puente de la Amistad IV hacia Huay Xai, y las montañas de Luang Prabang y Vang Vieng. En Tailandia, el permiso FVP de una agencia (30 días por permiso); en Laos, e-Visa o visado en la frontera, y en la aduana, el Carnet de Passages (dato dudoso). Carreteras de montaña muy malas: no conduzcas de noche. Mejor de noviembre a febrero.",
+    "en": "SPAIN’S FOREIGN MINISTRY WARNS: in Laos there are still unexploded bombs near the Vietnamese border and in Xieng Khouang (do not leave the paths), and an accident with injuries can send a foreigner to prison even if not at fault. Three weeks from Bangkok to Vientiane: Ayutthaya, Sukhothai, Chiang Mai and Chiang Rai, the Friendship Bridge IV to Huay Xai, and the mountains of Luang Prabang and Vang Vieng. In Thailand, the FVP permit from an agency (30 days per permit); in Laos, an e-Visa or a visa at the border, and at customs the Carnet de Passages (doubtful data). Very poor mountain roads: do not drive at night. Best from November to February.",
+    "fr": "AVERTISSEMENT DU MINISTÈRE ESPAGNOL : au Laos, il reste des bombes non explosées près de la frontière vietnamienne et au Xieng Khouang (ne quittez pas les chemins), et un accident avec blessés peut mener un étranger en prison même s’il n’est pas fautif. Trois semaines de Bangkok à Vientiane : Ayutthaya, Sukhothai, Chiang Mai et Chiang Rai, le pont de l’Amitié IV vers Huay Xai, et les montagnes de Luang Prabang et de Vang Vieng. En Thaïlande, le permis FVP d’une agence (30 jours par permis) ; au Laos, e-Visa ou visa à la frontière, et à la douane le Carnet de Passages (donnée douteuse). Routes de montagne très mauvaises : ne conduisez pas de nuit. Idéal de novembre à février.",
+    "de": "WARNUNG DES SPANISCHEN AUSSENMINISTERIUMS: In Laos liegen nahe der Grenze zu Vietnam und in Xieng Khouang noch Blindgänger (die Wege nicht verlassen), und ein Unfall mit Verletzten kann einen Ausländer ins Gefängnis bringen, auch ohne Schuld. Drei Wochen von Bangkok nach Vientiane: Ayutthaya, Sukhothai, Chiang Mai und Chiang Rai, die Freundschaftsbrücke IV nach Huay Xai und die Berge um Luang Prabang und Vang Vieng. In Thailand die FVP-Genehmigung einer Agentur (30 Tage pro Genehmigung); in Laos E-Visum oder Visum an der Grenze und beim Zoll das Carnet de Passages (zweifelhafte Angabe). Sehr schlechte Bergstraßen: nachts nicht fahren. Am besten von November bis Februar.",
+    "it": "AVVISO DEL MINISTERO DEGLI ESTERI SPAGNOLO: in Laos restano bombe inesplose vicino alla frontiera con il Vietnam e nello Xieng Khouang (non lasciare i sentieri), e un incidente con feriti può portare uno straniero in carcere anche senza colpa. Tre settimane da Bangkok a Vientiane: Ayutthaya, Sukhothai, Chiang Mai e Chiang Rai, il ponte dell’Amicizia IV verso Huay Xai, e le montagne di Luang Prabang e Vang Vieng. In Thailandia, il permesso FVP di un’agenzia (30 giorni per permesso); in Laos, e-Visa o visto alla frontiera, e in dogana il Carnet de Passages (dato dubbio). Strade di montagna pessime: non guidare di notte. Meglio da novembre a febbraio."
+   },
+   "see": [
+    {
+     "place": "AYU",
+     "what": {
+      "es": "los templos de la antigua capital",
+      "en": "the temples of the old capital",
+      "fr": "les temples de l’ancienne capitale",
+      "de": "die Tempel der alten Hauptstadt",
+      "it": "i templi dell’antica capitale"
+     }
+    },
+    {
+     "place": "SKT",
+     "what": {
+      "es": "el parque histórico de Sukhothai",
+      "en": "Sukhothai Historical Park",
+      "fr": "le parc historique de Sukhothai",
+      "de": "der Geschichtspark Sukhothai",
+      "it": "il parco storico di Sukhothai"
+     }
+    },
+    {
+     "place": "CNX",
+     "what": {
+      "es": "la ciudad vieja y el Doi Suthep",
+      "en": "the old city and Doi Suthep",
+      "fr": "la vieille ville et le Doi Suthep",
+      "de": "die Altstadt und der Doi Suthep",
+      "it": "la città vecchia e il Doi Suthep"
+     }
+    },
+    {
+     "place": "LPQ",
+     "what": {
+      "es": "los templos y la procesión de los monjes al amanecer",
+      "en": "the temples and the monks’ procession at dawn",
+      "fr": "les temples et la procession des moines à l’aube",
+      "de": "die Tempel und die Prozession der Mönche im Morgengrauen",
+      "it": "i templi e la processione dei monaci all’alba"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Northern Thailand",
+     "url": "https://en.wikivoyage.org/wiki/Northern_Thailand",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
+    },
+    {
+     "source_name": "Wikivoyage – Luang Prabang",
+     "url": "https://en.wikivoyage.org/wiki/Luang_Prabang",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
+    }
+   ]
+  },
+  "R_LAOS_CAMBOYA": {
+   "summary": {
+    "es": "AVISO DEL MAEC: en Camboya, evita la frontera con Tailandia (combates y pasos cerrados) y el templo de Preah Vihear, y no salgas de los caminos marcados: quedan minas. Por eso a Camboya se entra desde Laos, por el único paso entre los dos países (Nong Nok Khien – Trapeang Kriel). Tres semanas de Vientián a Angkor: Thakhek, Pakse, las 4.000 islas del Mekong, Kratie y sus delfines, Nom Pen y los templos de Siem Reap. Visados de Laos y Camboya en dólares; en la aduana, el Carnet de Passages (dato dudoso). Muchos accidentes: no conduzcas de noche. Mejor de noviembre a febrero.",
+    "en": "SPAIN’S FOREIGN MINISTRY WARNS: in Cambodia, avoid the border with Thailand (fighting and closed crossings) and the Preah Vihear temple, and do not leave marked paths: there are still mines. That is why you enter Cambodia from Laos, at the only crossing between the two countries (Nong Nok Khien – Trapeang Kriel). Three weeks from Vientiane to Angkor: Thakhek, Pakse, the 4,000 islands of the Mekong, Kratie and its dolphins, Phnom Penh and the temples of Siem Reap. Laos and Cambodia visas in dollars; at customs, the Carnet de Passages (doubtful data). Many accidents: do not drive at night. Best from November to February.",
+    "fr": "AVERTISSEMENT DU MINISTÈRE ESPAGNOL : au Cambodge, évitez la frontière avec la Thaïlande (combats et passages fermés) et le temple de Preah Vihear, et ne quittez pas les chemins balisés : il reste des mines. C’est pourquoi on entre au Cambodge depuis le Laos, par le seul passage entre les deux pays (Nong Nok Khien – Trapeang Kriel). Trois semaines de Vientiane à Angkor : Thakhek, Pakse, les 4 000 îles du Mékong, Kratie et ses dauphins, Phnom Penh et les temples de Siem Reap. Visas du Laos et du Cambodge en dollars ; à la douane, le Carnet de Passages (donnée douteuse). Beaucoup d’accidents : ne conduisez pas de nuit. Idéal de novembre à février.",
+    "de": "WARNUNG DES SPANISCHEN AUSSENMINISTERIUMS: In Kambodscha die Grenze zu Thailand (Kämpfe und geschlossene Übergänge) und den Tempel Preah Vihear meiden und markierte Wege nicht verlassen: Es liegen noch Minen. Deshalb geht es von Laos nach Kambodscha, über den einzigen Übergang zwischen beiden Ländern (Nong Nok Khien – Trapeang Kriel). Drei Wochen von Vientiane nach Angkor: Thakhek, Pakse, die 4.000 Inseln des Mekong, Kratie und seine Delfine, Phnom Penh und die Tempel von Siem Reap. Visa für Laos und Kambodscha in Dollar; beim Zoll das Carnet de Passages (zweifelhafte Angabe). Viele Unfälle: nachts nicht fahren. Am besten von November bis Februar.",
+    "it": "AVVISO DEL MINISTERO DEGLI ESTERI SPAGNOLO: in Cambogia, evita la frontiera con la Thailandia (combattimenti e valichi chiusi) e il tempio di Preah Vihear, e non lasciare i sentieri segnati: restano mine. Per questo in Cambogia si entra dal Laos, dall’unico valico tra i due paesi (Nong Nok Khien – Trapeang Kriel). Tre settimane da Vientiane ad Angkor: Thakhek, Pakse, le 4.000 isole del Mekong, Kratie e i suoi delfini, Phnom Penh e i templi di Siem Reap. Visti di Laos e Cambogia in dollari; in dogana, il Carnet de Passages (dato dubbio). Molti incidenti: non guidare di notte. Meglio da novembre a febbraio."
+   },
+   "see": [
+    {
+     "place": "DDT",
+     "what": {
+      "es": "las cascadas de Khone Phapheng",
+      "en": "the Khone Phapheng falls",
+      "fr": "les chutes de Khone Phapheng",
+      "de": "die Khone-Phapheng-Fälle",
+      "it": "le cascate di Khone Phapheng"
+     }
+    },
+    {
+     "place": "KRT",
+     "what": {
+      "es": "los delfines del Irawadi en el Mekong",
+      "en": "the Irrawaddy dolphins in the Mekong",
+      "fr": "les dauphins de l’Irrawaddy dans le Mékong",
+      "de": "die Irrawaddy-Delfine im Mekong",
+      "it": "i delfini dell’Irrawaddy nel Mekong"
+     }
+    },
+    {
+     "place": "PNH",
+     "what": {
+      "es": "el Palacio Real y el museo Tuol Sleng",
+      "en": "the Royal Palace and the Tuol Sleng museum",
+      "fr": "le Palais royal et le musée Tuol Sleng",
+      "de": "der Königspalast und das Tuol-Sleng-Museum",
+      "it": "il Palazzo Reale e il museo Tuol Sleng"
+     }
+    },
+    {
+     "place": "REP",
+     "what": {
+      "es": "Angkor Wat, el Bayon y Ta Prohm",
+      "en": "Angkor Wat, the Bayon and Ta Prohm",
+      "fr": "Angkor Vat, le Bayon et Ta Prohm",
+      "de": "Angkor Wat, der Bayon und Ta Prohm",
+      "it": "Angkor Wat, il Bayon e Ta Prohm"
+     }
+    }
+   ],
+   "sources": [
+    {
+     "source_name": "Wikivoyage – Southern Laos",
+     "url": "https://en.wikivoyage.org/wiki/Southern_Laos",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
+    },
+    {
+     "source_name": "Wikivoyage – Angkor Archaeological Park",
+     "url": "https://en.wikivoyage.org/wiki/Angkor_Archaeological_Park",
+     "source_type": "E",
+     "reliability": "media",
+     "consulted": "2026-12-22"
+    }
+   ]
   }
  }
 }
