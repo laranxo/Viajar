@@ -41,7 +41,7 @@ export default async () => {
     const idx = JSON.parse(MAP_INDEX), far = 60; // 60 zonas lejos de la ruta (Asia), como al añadir países
     for (let i = 0; i < far; i++) idx.countries[`ZZ-${i}`] = {name: `Lejos ${i}`, country: 'ZZ', file: `ZZ-${i}.pmtiles`, bytes: 1e6, maxzoom: 6, bbox: [90 + i, 20, 91 + i, 40]};
     const layers = () => page.$$eval('.leaflet-tile-pane > .leaflet-layer', l => l.length);
-    const zoom = async (k, n) => { for (let i = 0; i < n && await page.$(`.leaflet-control-zoom-${k}:not(.leaflet-disabled)`); i++) { await page.click(`.leaflet-control-zoom-${k}`); await page.waitForTimeout(350); } };
+    const zoom = async (k, n) => { for (let i = 0; i < n && await page.$(`.leaflet-control-zoom-${k}:not(.leaflet-disabled)`); i++) { await page.$eval(`.leaflet-control-zoom-${k}`, b => b.click()); await page.waitForTimeout(350); } }; // sin ratón: en WebKit, el menú de capas abierto lo tapa
     try {
       HF_INDEX.maps = JSON.stringify(idx);
       await page.evaluate(async () => { (await import('./js/model.js')).S.settings.mapBase = 'own'; await (await import('./js/basemap.js')).mapIndex(); });
