@@ -4,6 +4,7 @@
 # seguro). Al Reino Unido se llega en ferri desde Santander, Bilbao, Caen o Calais, o en tren por el túnel (LeShuttle).
 # Viñetas: pases por días, meses o año (vineta_dia, _10dias, _2meses, _anual; js/rules.js elige el más barato).
 # Suiza cobra a los pesados de más de 3,5 t una tasa por día de estancia (PSVA, vineta_pesado_…); Austria, por km (GO-Box).
+from db_comun import maec as ficha_maec, registrar
 
 from db_europa import ES_FOOD_DAY, ES_PLI, ES_HOTEL, ES_PLI_HOT, hotel_note
 
@@ -53,9 +54,7 @@ PLI_HOTEL = {CH: 163, AT: 117}
 
 def add(g):
     d, b, f = g["d"], g["b"], g["f"]
-    prev, g["HOY"] = g["HOY"], HOY  # fecha de consulta de estos datos (d(), b() y f() leen HOY de build_db); se restaura al final
-    for k, v in SRC.items():
-        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY}
+    prev = registrar(g, HOY, SRC)  # HOY de estos datos; se restaura al final
     g["countries"].update(COUNTRIES)
     upd = "Se actualiza automáticamente al abrir la app con conexión."
 
@@ -227,8 +226,7 @@ def add(g):
     ]
 
     # ---------- Seguridad (MAEC) ----------
-    maec = lambda k, upd, worst, txt: {"source_name": "MAEC – Recomendaciones de viaje", "url": SRC[k][1], "source_type": "A", "updated": upd,
-                                       "consulted": HOY, "worst": worst, "summary": txt, "status": "confirmado"}
+    maec = lambda k, upd, worst, txt: ficha_maec(SRC[k][1], upd, worst, txt, HOY)
     g["safety"].update({
         GB: maec("maec_gb", "2026-05-06", "medio", "País seguro en general. Riesgo medio en barrios periféricos de grandes ciudades (Londres, Manchester, Liverpool, Birmingham, "
                  "Edimburgo, Belfast). Alerta terrorista «Severe» (alta) desde el 30 de abril. Hurtos en zonas turísticas de Londres y Edimburgo. Se circula por la izquierda: cuidado al cruzar."),

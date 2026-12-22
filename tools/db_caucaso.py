@@ -4,6 +4,7 @@
 # Región «ruta_seda» (Cáucaso y Asia central): fuera de la Carta Verde automática de la UE (isEurope), así que la app pregunta
 # si tu Carta Verde cubre el país o suma el seguro de frontera. Se llega por carretera desde Turquía (Sarpi). Azerbaiyán tiene
 # cerradas todas sus fronteras terrestres (MAEC, 2026): está para los datos y los avisos, y ninguna ruta base entra.
+from db_comun import registrar
 
 SRC = {
  "maec_ge": ("MAEC – Recomendaciones de viaje Georgia (vigentes a 27-10-2026, act. 30-04-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Georgia", "A"),
@@ -41,9 +42,7 @@ COUNTRIES = {GE: {"name": "Georgia", "cur": "GEL", "region": "ruta_seda"}, AM: {
 
 def add(g):
     d, b, P = g["d"], g["b"], g["P"]
-    prev, g["HOY"] = g["HOY"], HOY  # fecha de consulta de estos datos (d() y b() leen HOY de build_db); se restaura al final
-    for k, v in SRC.items():
-        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY}
+    prev = registrar(g, HOY, SRC)  # HOY de estos datos; se restaura al final
     g["countries"].update(COUNTRIES)
 
     # ---------- Moneda ----------

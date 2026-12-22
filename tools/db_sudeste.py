@@ -6,6 +6,7 @@
 # Vietnam no reconoce el permiso internacional español y pide agencia y permiso del Ministerio de Seguridad Pública; a Indonesia
 # solo se llega en barco.
 # Cambio: THB, MYR e IDR del BCE (Banca d'Italia, 18-12-2026); LAK, KHR y VND de cotizaciones de mercado (el BCE no las publica).
+from db_comun import fichas_maec, registrar
 
 MAEC = "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc="
 SRC = {
@@ -62,9 +63,7 @@ AVISO_VN = ("Vietnam no reconoce el permiso de conducir internacional español: 
 
 def add(g):
     d, b, P = g["d"], g["b"], g["P"]
-    prev, g["HOY"] = g["HOY"], HOY  # fecha de consulta de estos datos (d() y b() leen HOY de build_db); se restaura al final
-    for k, v in SRC.items():
-        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY}
+    prev = registrar(g, HOY, SRC)  # HOY de estos datos; se restaura al final
     g["countries"].update(COUNTRIES)
 
     # ---------- Moneda ----------
@@ -238,9 +237,7 @@ def add(g):
         "days": {LA: 8, KH: 12}})
 
     # ---------- Seguridad ----------
-    def safety(c, updated, worst, summary):
-        g["safety"][c] = {"source_name": "MAEC – Recomendaciones de viaje", "url": SRC["maec_" + c.lower()][1], "source_type": "A", "updated": updated,
-                          "consulted": HOY, "worst": worst, "summary": summary, "status": "confirmado"}
+    safety = fichas_maec(g, SRC, HOY)
     # «alto»: el MAEC señala zonas que hay que evitar; sale como aviso en el plan.
     safety(TH, "2026-09-03", "alto",
            AVISO_TH_KH + " En el sur profundo (Yala, Pattani y Narathiwat), no viajar salvo por razones excepcionales: atentados. "

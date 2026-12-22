@@ -5,6 +5,7 @@
 # Cómo llega el vehículo: por Rusia (el MAEC pide valorar no ir) o, desde el lote siguiente, por Irán y Turkmenistán; el ferri
 # del Caspio sale de Bakú y Azerbaiyán tiene las fronteras terrestres cerradas. La ruta base empieza en Almaty, como la de
 # Japón empieza en Yokohama. Turkmenistán solo con visado de tránsito (5 días) o con agencia: ninguna ruta base entra.
+from db_comun import fichas_maec, registrar
 
 SRC = {
  "maec_kz": ("MAEC – Recomendaciones de viaje Kazajistán (vigentes a 21-12-2026, act. 18-11-2026)", "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-Recomendaciones-de-viaje.aspx?trc=Kazajstan", "A"),
@@ -52,9 +53,7 @@ EUR_KZT, KZT_100UZS, KZT_KGS, KZT_TJS, USD_KZT = 496.17, 3.81, 5.29, 50.22, 463.
 
 def add(g):
     d, b, P = g["d"], g["b"], g["P"]
-    prev, g["HOY"] = g["HOY"], HOY  # fecha de consulta de estos datos (d() y b() leen HOY de build_db); se restaura al final
-    for k, v in SRC.items():
-        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY}
+    prev = registrar(g, HOY, SRC)  # HOY de estos datos; se restaura al final
     g["countries"].update(COUNTRIES)
 
     # ---------- Moneda ----------
@@ -239,9 +238,7 @@ def add(g):
         "days": {KZ: 8, KG: 18, UZ: 20}})
 
     # ---------- Seguridad ----------
-    def safety(c, updated, worst, summary):
-        g["safety"][c] = {"source_name": "MAEC – Recomendaciones de viaje", "url": SRC["maec_" + c.lower()][1], "source_type": "A", "updated": updated, "consulted": HOY,
-                          "worst": worst, "summary": summary, "status": "confirmado"}
+    safety = fichas_maec(g, SRC, HOY)
     safety(KZ, "2026-11-18", "alto", "Viajar con precaución. No vayas a Baikonur (riesgo alto); Semey y las fronteras con Uzbekistán y Kirguistán, riesgo medio. "
            "Carteristas en transporte y mercados. Cerca de la frontera, fuera de las carreteras, hace falta permiso. Emergencias 112.")
     safety(UZ, "2026-10-29", "alto", "No vayas bajo ningún concepto a la frontera con Afganistán. Precaución en las zonas de montaña y fronterizas con Kirguistán y "

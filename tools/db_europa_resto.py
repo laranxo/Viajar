@@ -7,6 +7,7 @@
 # Lo común de un país de la UE (moneda, efectivo, visado, aduana, Carta Verde, combustible, comida y hotel) sale de
 # fuentes europeas comunes con basics(); lo propio de cada país (peajes, zonas ambientales, puentes, camping,
 # seguridad del MAEC) va aparte.
+from db_comun import maec as ficha_maec, registrar
 
 from db_europa import ES_FOOD_DAY, ES_PLI, ES_HOTEL, ES_PLI_HOT, hotel_note
 from db_europa import PLI_FOOD as PLI_FOOD_SUR, PLI_HOTEL as PLI_HOTEL_SUR
@@ -169,8 +170,7 @@ DIVISAS = {DK: "Corona danesa (DKK), casi fija al euro. El MAEC dice que los no 
 
 def maec(k, upd, worst, txt):
     """Ficha de seguridad del MAEC (fuente k de SRC, fecha de actualización, peor nivel y resumen)."""
-    return {"source_name": "MAEC – Recomendaciones de viaje", "url": SRC[k][1], "source_type": "A", "updated": upd,
-            "consulted": HOY, "worst": worst, "summary": txt, "status": "confirmado"}
+    return ficha_maec(SRC[k][1], upd, worst, txt, HOY)
 
 
 def vida_pli(d, c, food, hotel, like=None, src=None):
@@ -223,9 +223,7 @@ def basics(g, c):
 
 def add(g):
     d, b, f = g["d"], g["b"], g["f"]
-    prev, g["HOY"] = g["HOY"], HOY  # fecha de consulta de estos datos (d(), b() y f() leen HOY de build_db); se restaura al final
-    for k, v in SRC.items():
-        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY}
+    prev = registrar(g, HOY, SRC)  # HOY de estos datos; se restaura al final
     g["countries"].update(COUNTRIES)
     for c in COUNTRIES:
         basics(g, c)

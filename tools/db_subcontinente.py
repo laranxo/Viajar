@@ -4,6 +4,7 @@
 # Región «subcontinente». Por tierra desde Europa solo se llega cruzando Baluchistán (Irán–Pakistán por Taftan, que el MAEC desaconseja
 # absolutamente) y la frontera India–Pakistán (Wagah) está cerrada desde el 23-04-2025: India y Nepal se recorren juntos, Pakistán aparte.
 # Cambio: INR del BCE (Banca d'Italia, 18-12-2026); NPR atada a la INR (1 INR = 1,6 NPR, Nepal Rastra Bank); PKR del State Bank of Pakistan.
+from db_comun import fichas_maec, registrar
 
 SRC = {
  "maec_in": ("MAEC – Recomendaciones de viaje India (vigentes a 22-12-2026, act. 04-09-2026)",
@@ -68,9 +69,7 @@ AVISO_PK = ("El MAEC avisa: «buena parte del territorio pakistaní no es seguro
 
 def add(g):
     d, b, P = g["d"], g["b"], g["P"]
-    prev, g["HOY"] = g["HOY"], HOY  # fecha de consulta de estos datos (d() y b() leen HOY de build_db); se restaura al final
-    for k, v in SRC.items():
-        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY}
+    prev = registrar(g, HOY, SRC)  # HOY de estos datos; se restaura al final
     g["countries"].update(COUNTRIES)
 
     # ---------- Moneda ----------
@@ -218,11 +217,7 @@ def add(g):
         "days": {PK: 16}})
 
     # ---------- Seguridad ----------
-    def safety(c, updated, worst, summary, avoid=None):
-        g["safety"][c] = {"source_name": "MAEC – Recomendaciones de viaje", "url": SRC["maec_" + c.lower()][1], "source_type": "A", "updated": updated,
-                          "consulted": HOY, "worst": worst, "summary": summary, "status": "confirmado"}
-        if avoid:  # tramo que el MAEC desaconseja en concreto: aviso rojo si la ruta pasa por esos lugares (js/safety.js)
-            g["safety"][c]["avoid"] = avoid
+    safety = fichas_maec(g, SRC, HOY)
     # «alto»: el MAEC señala zonas que hay que evitar (como en Turquía o México); sale como aviso en el plan.
     safety(IN, "2026-09-04", "alto",
            "El MAEC pide viajar con precaución y no ir a algunas zonas: el valle de Cachemira y Jammu (salvo la ciudad), Manipur (solo en avión, nunca "
