@@ -68,7 +68,7 @@ const H = {
   "js/packing.js": "0318e5492b8b",
   "js/share.js": "bb43b9982073",
   "js/split.js": "317e63500936",
-  "js/basemap.js": "bc282f996207",
+  "js/basemap.js": "c8724b39faa1",
   "vendor/pmtiles.js": "caf981bc46f6",
   "vendor/protomaps-leaflet.js": "26af014f7b1a",
   "js/supplies.js": "c76276f31171",

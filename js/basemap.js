@@ -296,16 +296,16 @@ function zonesLayer(L, zones, options) {
 /**
  * Las zonas del índice que se pueden leer (guardadas o con conexión), para zonesLayer; layer(fuente, opciones, info): su
  * capa. El orden donde se pisan no depende de cuál se vio antes: las guardadas, encima de las que se leen de la red (que
- * sin cobertura pintan el fondo liso), y luego el del índice.
+ * sin cobertura pintan el fondo liso), y luego el del índice. dataZoom(z, info): zoom de los datos en el zoom z del mapa.
  */
-async function readable(index, set, layer) {
+async function readable(index, set, layer, dataZoom) {
   const all = Object.entries(index.countries), got = await Promise.all(all.map(([c, info]) => source(c, info, set)));
   return all.flatMap(([, info], i) => got[i] ? {bbox: info.bbox, lost: new Set(), next: 0, wait: 0,
     make() { return layer(noteLost(got[i].src, this.lost), {bounds: bounds(info.bbox), zIndex: i + 1 + (got[i].saved ? all.length : 0)}, info); },
     again() {
       const now = Date.now();
       if (now < this.next) return; // el último intento aún puede estar en marcha
-      if (!redoLost(this.layer, this.lost)) { this.wait = 0; return; }
+      if (!redoLost(this.layer, this.lost, z => dataZoom(z, info))) { this.wait = 0; return; }
       this.wait = Math.min(this.wait * 2 || RETRY.every, RETRY.max); this.next = now + this.wait;
     }} : []);
 }
@@ -317,27 +317,26 @@ const noteLost = (src, lost) => ({
     throw e;
   })
 });
-/** ¿La tesela de datos key («z/x/y») se ve en la del mapa c ({z, x, y})? El mapa detallado pinta cada una en varias más cercanas. */
-export function tileIn(key, c) {
-  const [z, x, y] = key.split('/').map(Number), n = c.z - z;
-  return n >= 0 ? c.x >> n === x && c.y >> n === y : x >> -n === c.x && y >> -n === c.y;
-}
-/** Vuelve a pedir solo las teselas del zoom de ahora a las que les falta algo; las demás no se tocan. Devuelve si había alguna. */
-function redoLost(layer, lost) {
-  let any = false;
+/** Tesela de datos, «z/x/y», con la que se pinta la del mapa {z, x, y}; dataZoom(z): zoom de los datos en el zoom z del mapa. */
+export function dataKey({z, x, y}, dataZoom) { const d = dataZoom(z), n = z - d; return `${d}/${x >> n}/${y >> n}`; }
+/** Vuelve a pedir solo las teselas del zoom de ahora cuyos datos no llegaron; las demás no se tocan. Devuelve si había alguna. */
+function redoLost(layer, lost, dataZoom) {
+  const redone = new Set();
   for (const k of lost.size ? Object.keys(layer._tiles) : []) {
-    const c = layer._wrapCoords(layer._keyToTileCoords(k)), miss = c.z === layer._tileZoom && [...lost].some(x => tileIn(x, c));
-    if (miss) { any = true; layer._removeTile(k); }
+    const c = layer._wrapCoords(layer._keyToTileCoords(k)), d = dataKey(c, dataZoom);
+    if (c.z === layer._tileZoom && lost.has(d)) { redone.add(d); layer._removeTile(k); }
   }
-  if (any) { lost.clear(); layer._update(); }
-  return any;
+  redone.forEach(d => lost.delete(d));
+  if (redone.size) layer._update();
+  return redone.size > 0;
 }
 
 /** Capa de Leaflet con los países disponibles (los descargados aunque no haya red); en el mapa, solo los que se ven. */
 export async function ownBaseLayer(L, index) {
   if (!index || !window.protomapsL || !window.pmtiles) return L.layerGroup();
   const zones = await readable(index, 'maps', (url, opts, info) => window.protomapsL.leafletLayer({...opts, url, flavor: 'light', lang: getLang(),
-    maxDataZoom: info.maxzoom, attribution: ''})); // los créditos, en la capa que las junta
+    maxDataZoom: info.maxzoom, attribution: ''}), // los créditos, en la capa que las junta
+  (z, info) => Math.max(0, Math.min(z - 1, info.maxzoom))); // protomaps pinta cada tesela con la de un zoom menos
   return zonesLayer(L, zones, {attribution: attribution()});
 }
 
@@ -366,7 +365,7 @@ export async function reliefLayer(L, index, pane) {
   if (!index || !window.pmtiles?.leafletRasterLayer) return L.layerGroup();
   // Las teselas de relieve son decoración: alt vacío para que el lector de pantalla no las lea (WCAG 1.1.1; PMTiles no lo pone)
   const zones = await readable(index, 'relief', (src, opts, info) => window.pmtiles.leafletRasterLayer(quietTiles(src, e => logError(e, info.file, false)),
-    {...opts, pane, maxNativeZoom: info.maxzoom, maxZoom: RELIEF_ZOOM}).on('tileloadstart', e => { e.tile.alt = ''; }));
+    {...opts, pane, maxNativeZoom: info.maxzoom, maxZoom: RELIEF_ZOOM}).on('tileloadstart', e => { e.tile.alt = ''; }), z => z);
   return zonesLayer(L, zones, {attribution: reliefAttribution(), maxZoom: RELIEF_ZOOM});
 }
 /** Zoom hasta el que se amplía el relieve (el del mapa de OpenStreetMap). */
