@@ -305,12 +305,12 @@ export default async () => {
     // todo desplegado al entrar; móvil: cifras en una fila, mapa bajo y sin índice; pantalla ancha: índice y mapa tras las etapas (Manu 2026-12-22)
     await keepOpen(false); await go('panel'); await go('cuaderno');
     const lay = () => page.evaluate(() => { const y = s => document.querySelector(s).getBoundingClientRect().top, k = [...document.querySelectorAll('.cdn .kpi')].map(e => Math.round(e.getBoundingClientRect().top));
-      return {closed: document.querySelectorAll('main .fold-h:not(.fold-open)').length, idx: !!document.querySelector('.cdn-idx').offsetParent, row: new Set(k).size, mapH: document.querySelector('#map').getBoundingClientRect().height, mapFirst: y('#map') < y('#cdn-etapas')}; });
-    assert.deepEqual(await lay(), {closed: 0, idx: false, row: 1, mapH: 230, mapFirst: true}, 'móvil');
+      return {closed: document.querySelectorAll('main .fold-h:not(.fold-open)').length, idx: !!document.querySelector('.cdn-idx').offsetParent, row: new Set(k).size, mapH: document.querySelector('#map').getBoundingClientRect().height, mapFirst: y('#map') < y('#cdn-etapas'), side: document.querySelector('#map').getBoundingClientRect().left >= document.querySelector('.cdn-st').getBoundingClientRect().right}; });
+    assert.deepEqual(await lay(), {closed: 0, idx: false, row: 1, mapH: 230, mapFirst: true, side: false}, 'móvil');
     await page.setViewportSize({width: 1280, height: 800});
     try {
       const w = await lay();
-      assert.deepEqual([w.closed, w.idx, w.mapFirst], [0, true, false], 'pantalla ancha');
+      assert.deepEqual([w.closed, w.idx, w.mapFirst, w.side], [0, true, false, true], 'ordenador: índice y el mapa junto a las etapas');
       assert.ok(w.mapH > 300, 'mapa grande en pantalla ancha');
       await page.click('main .fold-h:has([data-hq="cuaderno.fronteras"]) > .fold-b'); // plegado a mano: el índice lo abre
       await page.click('.cdn-idx [data-id="cdn-fronteras"]'); await page.waitForTimeout(300);

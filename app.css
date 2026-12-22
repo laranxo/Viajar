@@ -403,7 +403,8 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 .cdn-notes{width:100%;box-sizing:border-box}.cdn-notes-print{display:none;white-space:pre-wrap}
 @media print{.cdn-tools,.cdn-notes{display:none!important}.cdn-notes-print:not(:empty){display:block}}
 /* Cuaderno de ruta (Manu 2026-12-22, «B en el móvil y con índice en el ordenador»): en el móvil, las cifras en una fila y el
-   mapa bajo, para ver algo más que cifras y mapa al abrirlo; en pantallas anchas, índice arriba y el mapa tras las etapas.
+   mapa bajo, para ver algo más que cifras y mapa al abrirlo; en pantallas anchas, índice arriba y el mapa tras las etapas (en el
+   ordenador, junto a ellas).
    En papel, como siempre: mapa grande arriba y sin índice. */
 .cdn-idx{display:none}
 @media screen and (max-width:759.98px),screen and (max-height:599.98px){
@@ -414,7 +415,14 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 }
 @media screen and (min-width:760px) and (min-height:600px){
   .cdn-idx{display:flex;margin:8px 0}
-  .cdn-a{display:flex;flex-direction:column}.cdn-a>.cdn-map{order:1;margin-top:8px}
+  .cdn-a{display:grid;grid-template-columns:minmax(0,1fr);column-gap:16px;grid-auto-flow:row dense}
+  .cdn-a>*{grid-column:1/-1}.cdn-a>.cdn-map{order:1;margin-top:8px}
+}
+/* en el ordenador, el mapa junto a las etapas, quieto al bajar por ellas */
+@media screen and (min-width:1100px) and (min-height:600px){
+  .cdn-a{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .cdn-a>.cdn-st{grid-column:1}
+  .cdn-a>.cdn-map{grid-column:2;align-self:start;position:sticky;top:calc(64px + env(safe-area-inset-top));margin:0}
 }
 /* Fotos del día en Hoy (D-06): miniaturas con su ✕ y «Añadir fotos» */
 .day-ph .ph-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.day-ph .ph{display:inline-flex;align-items:flex-start;gap:2px}

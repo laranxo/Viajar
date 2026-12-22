@@ -74,7 +74,7 @@ function index(sheet) {
 }
 
 /** Pinta el Cuaderno de ruta del escenario activo: en el móvil, las cifras en una fila y el mapa bajo, para ver algo
- *  más que cifras y mapa al abrirlo; en pantallas anchas, el índice arriba y el mapa tras las etapas (app.css, .cdn-a).
+ *  más que cifras y mapa al abrirlo; en pantallas anchas, el índice arriba y el mapa tras las etapas, y en el ordenador junto a ellas (app.css, .cdn-a).
  *  Todo sale desplegado (js/fold.js, OPEN_SCREENS): es para leerlo de un tirón. */
 export function view() {
   const sc = scn(); if (!sc) return html`<p>${t('sc.none')}</p>`;
@@ -99,7 +99,7 @@ export function view() {
   <textarea id="cdnNotes" class="cdn-notes" data-ch="cdnNotes" rows="4" placeholder="${t('cdn.notes.ph')}">${sc.notes || ''}</textarea>
   <p class="cdn-notes-print">${sc.notes || ''}</p>
   <h2 id="cdn-etapas">${t('ruta.stages')} ${hq('cuaderno.etapas')}</h2>
-  ${stagesList(R)}
+  <div class="cdn-st">${stagesList(R)}</div>
   </div>
   <h2 id="cdn-paises">${t('cdn.countries')} ${hq('cuaderno.paises')}</h2>
   ${countries(R)}
