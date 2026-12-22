@@ -190,6 +190,7 @@ export default async () => {
       await newList();
       const readMap = () => p.evaluate(async () => (await fetch('data/map.json')).text());
       assert.deepEqual((await seen(async () => { assert.equal(await readMap(), map); })).filter(f => f.startsWith('data/')).sort(), ['data/huellas.json', 'data/map.json']);
+      await p.waitForTimeout(1000); // se guarda aparte, sin hacer esperar a la página
       assert.deepEqual(await seen(async () => { assert.equal(await readMap(), map); }), [], 'la segunda vez, de la copia');
       // versión nueva que se corta: el siguiente intento no repite lo que ya bajó
       await update(8); FAIL.add('js/ice.js');

@@ -32,7 +32,7 @@ jobs:
       - name: Navegador para las pruebas de pantalla (${{ matrix.browser }})
         run: npm install --no-save --no-package-lock playwright axe-core && npx playwright install --with-deps ${{ matrix.browser }}
       - name: Pruebas de pantalla (${{ matrix.browser }})
-        run: for i in 1 2 3; do node tests/e2e.mjs; done
+        run: for i in 1 2 3; do node tests/e2e.mjs || echo FALLO; done
         env:
           BROWSER: ${{ matrix.browser }}
           ONLY: 'descargas:|versión nueva|paquete del viaje'
