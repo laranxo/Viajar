@@ -11,6 +11,9 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.336.0 · 2026-12-22
 - 🔎 Buscar sin conexión en lo guardado: «Añadir parada» busca también en lo que tienes en el móvil (lugares, ★ Mis sitios, también por su nota, sitios útiles descargados o de iOverlander, también por categoría como «agua» o «taller», puntos de tus pistas y viñetas de tus roadbooks), sin tildes ni mayúsculas. Sin conexión es lo único que busca; con ella, salen unos pocos debajo de los de OpenStreetMap. Cada resultado lleva 🎯 Ir aquí. (PR 264)
 
+## 2.335.0 · 2026-12-22
+- 🧭 Navegar con viñetas grandes y mapa: la siguiente parada y ⋯ ✕ van pegados arriba del todo, y el aviso «Pantalla apagada=no GPS», con el ⚠️ más pequeño, en el borde de abajo del mapa, en la misma línea que los créditos (al tocarlos se ven enteros). Sin barras de desplazamiento grises y sin que asome nada bajo Anterior/Llegué. (PR 262)
+
 ## 2.334.0 · 2026-12-22
 - Por dentro: repaso del código de los países nuevos (piezas comunes para las fichas de Exteriores, los costes de vida y la lista de la UE y Schengen, avisos del plan por país en una tabla, mapa sin conexión que se genera más rápido) y pruebas que vigilan que cada país tenga teléfonos de emergencia, zona horaria y revisión automática de seguridad. No cambia nada de lo que ves. (PR 261)
 
