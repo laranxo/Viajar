@@ -194,7 +194,11 @@ async function start() {
   document.addEventListener('click', closeMenus, true);
   document.addEventListener('toggle', fitMenu, true); // «toggle» no sube: se escucha al bajar
   main.addEventListener('click', dispatch('click', 'data-act'));
-  main.addEventListener('change', dispatch('change', 'data-ch'));
+  const changed = dispatch('change', 'data-ch');
+  main.addEventListener('change', changed);
+  // Elegir un archivo o hacer una foto lleva su tiempo: si mientras se repinta la pantalla (vuelve la cobertura, llega un
+  // aviso), el campo ya no está en ella y su «change» no sube hasta aquí; se escucha en el propio campo para no perderlo.
+  main.addEventListener('click', e => { if (e.target.type === 'file') e.target.onchange = ev => { if (!ev.target.isConnected) changed(ev); }; }); // i18n: no
   main.addEventListener('input', dispatch('input', 'data-in'));
   main.addEventListener('submit', dispatch('submit', 'data-sub'));
   $('#scnSel').addEventListener('change', e => { S.active = e.target.value; commit(); });

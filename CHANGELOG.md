@@ -14,6 +14,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Antes de bajar mapas de 10 MB o más con datos móviles o con el ahorro de datos, pregunta (en Android; en iPhone no se puede saber). (PR 270)
 - «Descargar las de mi ruta» y «¿Listo para desconectar?» bajan solo los mapas de las zonas por las que pasas, no los de todo el país: de Algeciras a Tánger ya no entra Canarias. Las que quedan fuera lo dicen en la lista y se bajan una a una. (PR 270)
 - Para cambiar a otro idioma hace falta conexión la primera vez; si no la hay, lo dice. (PR 270)
+- Si la pantalla se actualiza mientras eliges un archivo o haces una foto (vuelve la cobertura, por ejemplo), ya no se pierde: vale para pistas, copias, tiques, fotos y papeles. (PR 270)
 - Al añadir un país, los mapas detallados que ya tienes no piden «Actualizar»: se renuevan todos cada tres meses. (PR 265)
 
 ## 2.345.0 · 2026-12-22

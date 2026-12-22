@@ -1,6 +1,6 @@
 // Pruebas de pantalla: En ruta, modo conducción, Mapa y Navegar (seguir GPX, parcial, puntos, roadbook, potencia) y modo guantes.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {HF0, URL0, assert, browser, go, jpeg, ok, page, pick, readFile} from './comun.mjs';
+import {HF0, URL0, assert, browser, chooseFile, go, jpeg, ok, page, pick, readFile, until} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -599,19 +599,12 @@ export default async () => {
       const [dl] = await Promise.all([page.waitForEvent('download'), pick('[data-act=rbSave]')]);
       const file = await (await import('node:fs/promises')).readFile(await dl.path());
       assert.match(dl.suggestedFilename(), /\.roadbook\.json$/);
-      for (let k = 0; ; k++) { // como los clics: si el archivo cae en un campo que se estaba repintando, se vuelve a elegir
-        await page.setInputFiles('#rbIn', {name: 'r.roadbook.json', mimeType: 'application/json', buffer: file});
-        if (await page.waitForFunction(async n => (await import('./js/model.js')).S.layers.length === n, before + 2, {timeout: 5000}).then(() => true, () => false)) break;
-        console.log(`  (roadbook editable: el archivo no se abrió a los 5 s; capas ${(await L()).length - before})`); if (k === 2) throw new Error('el roadbook no se abre');
-      }
+      await chooseFile('rbIn', {name: 'r.roadbook.json', mimeType: 'application/json', buffer: file});
+      await until(async n => (await import('./js/model.js')).S.layers.length === n, before + 2);
       const opened = (await L()).at(-1);
       assert.ok(opened.follow && opened.rb.rows.some(r => r.text === 'Cruce: izquierda' && r.danger === 2), 'la abierta se sigue, con sus viñetas');
-      for (let k = 0; ; k++) { // el repintado tras abrir el bueno puede cambiar el campo justo al elegir este
-        await page.setInputFiles('#rbIn', {name: 'malo.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"otro"}')});
-        if (await page.waitForFunction(() => /no es un roadbook/.test(document.querySelector('#toast')?.textContent || ''), null, {timeout: 5000})
-          .then(() => true, () => false)) break;
-        console.log('  (roadbook editable: sin aviso del archivo malo a los 5 s)'); if (k === 2) throw new Error('sin aviso de archivo que no es roadbook');
-      }
+      await chooseFile('rbIn', {name: 'malo.json', mimeType: 'application/json', buffer: Buffer.from('{"format":"otro"}')});
+      await page.waitForFunction(() => /no es un roadbook/.test(document.querySelector('#toast')?.textContent || ''), null, {timeout: 10000});
       assert.equal((await L()).length, before + 2, 'un archivo que no es roadbook no añade nada');
       // darle la vuelta a la pista: aviso y recolocar
       await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); const {flipLines} = await import('./js/gpx.js'); const {render} = await import('./js/events.js');

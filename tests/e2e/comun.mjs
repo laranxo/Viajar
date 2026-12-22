@@ -104,6 +104,11 @@ export async function pick(sel, pg = page) {
   if (await menu.count() && !await menu.evaluate(d => d.open)) await menu.locator('summary').click();
   await b.click();
 }
+/** Elige archivos como una persona: toca el botón del campo id y los da en el selector. mid(): qué pasa con el selector abierto. */
+export async function chooseFile(id, files, mid = () => {}) {
+  const [ch] = await Promise.all([page.waitForEvent('filechooser'), pick(`label[for=${id}]`)]);
+  await mid(); await ch.setFiles(files);
+}
 /** Pregunta algo al service worker de pg y espera su respuesta. */
 export const askSw = (pg, msg) => pg.evaluate(m => new Promise(res => { const ch = new MessageChannel(); ch.port1.onmessage = e => res(e.data); navigator.serviceWorker.controller.postMessage(m, [ch.port2]); }), msg);
 /** Hace creer a la página principal que va por 'wifi' o 'cellular' ('' = el navegador no lo dice, como en iPhone). */
