@@ -373,12 +373,22 @@ function gpsMark(L) {
     recGrow();
     if (!follow) return;
     // te sigue con el acercamiento que elijas; solo la primera vez (y con ◎) se acerca hasta ver la calle. Quieto, no se repinta
-    const z = centered ? map.getZoom() : Math.max(map.getZoom(), 14); centered = true;
-    if (z !== map.getZoom() || map.latLngToContainerPoint(ll).distanceTo(map.getSize().divideBy(2)) > 3) map.setView(ll, z, {animate: false});
+    const z = centered ? map.getZoom() : Math.max(map.getZoom(), 14), dy = belowTop(map); centered = true;
+    const want = map.getSize().divideBy(2).add([0, dy]);
+    if (z !== map.getZoom() || map.latLngToContainerPoint(ll).distanceTo(want) > 3) map.setView(map.unproject(map.project(ll, z).subtract([0, dy]), z), z, {animate: false});
   };
   map.on('dragstart', () => { follow = false; }); // arrastrarlo para mirar más allá: deja de seguirte hasta ◎ (i18n: no, evento)
   drawn = 0; listenGps();
   if (fresh()) drawMe(fix);
+}
+/** Cuánto bajar tu posición del centro del mapa para que no la tapen el aviso, la siguiente parada y los botones de arriba (px). */
+function belowTop(map) {
+  const box = map.getContainer().getBoundingClientRect(), h = map.getSize().y;
+  // solo lo que está encima del mapa y en su mitad de arriba (en horizontal van al lado; sin viñetas, marcar va abajo)
+  const over = [...document.querySelectorAll('.navi :is(.drive-top,.drive-next,.drive-mark)')].map(e => e.getBoundingClientRect()) // i18n: no (selector)
+    .filter(r => r.height && r.left < box.right && r.right > box.left && r.top < box.top + h / 2);
+  const low = Math.max(box.top, ...over.map(r => r.bottom));
+  return Math.round(Math.min(Math.max(0, low - box.top) / 2, h / 4));
 }
 // un punto marcado o una grabación nueva en Navegar: el siguiente pintado rehace el mapa (con el mismo encuadre)
 globalThis.addEventListener?.(LAYERS_EVENT, () => { drawMe = null; });
