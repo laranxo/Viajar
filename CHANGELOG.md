@@ -10,6 +10,7 @@ Cómo se escribe (lo comprueba `npm test`):
 
 ## 2.343.0 · 2026-12-22
 - 📋 Una pantalla con una sola sección, como el Roadbook de Mapa o el Foro, la abre ya desplegada: plegada parecía vacía. El resto sigue saliendo plegado al entrar. (PR 266)
+- 📖 El Cuaderno de ruta se abre también desde la pantalla Ruta, arriba, junto al nombre del escenario (además de en el Panel). (PR 266)
 
 ## 2.335.0 · 2026-12-22
 - 🧭 Navegar con viñetas grandes y mapa: la siguiente parada y ⋯ ✕ van pegados arriba del todo, y el aviso «Pantalla apagada=no GPS», con el ⚠️ más pequeño, en el borde de abajo del mapa, en la misma línea que los créditos (al tocarlos se ven enteros). Sin barras de desplazamiento grises y sin que asome nada bajo Anterior/Llegué. (PR 262)

@@ -108,12 +108,14 @@ function stagesView(R) {
 }
 
 /** Pinta Ruta: nombre del escenario, paradas y tramos, relieve, etapas por días y días por país. */
+// arriba, a la vista sin desplegar nada, también el Cuaderno de ruta (no solo en el Panel; Manu 2026-12-22)
 export function view() {
   const sc = scn(), R = compute(sc);
   return html`<h1>${t('nav.tab.ruta')}</h1>
   <div class="card row">
     <div><label for="nm">${t('ruta.name')}</label><input id="nm" data-ch="scnName" value="${sc.name}" style="width:min(420px,80vw)"></div>
     <div><label for="preset">${t('ruta.preset')}</label><select id="preset" data-ch="preset"><option value="">—</option>${options(DB.routes.map(r => [r.id, r.name]))}</select></div>
+    <a class="btn sm" href="#cuaderno">📖 ${t('nav.tab.cuaderno')}</a>
     ${hq('ruta.nombre', true)}
   </div>
   ${routeSheet(sc, R, hq('ruta.ficha'))}
