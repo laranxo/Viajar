@@ -66,8 +66,10 @@ const yes = v => v === 'yes' || v === 'designated';
 const AGENCY = /national park|forest service|bureau of land management|\bblm\b|usace|corps of engineers|fish and wildlife|state park|state forest|provincial park|parks canada|parcs canada|county|city of|parque nacional|parque natural|parc national|parc naturel|parco nazionale|parco naturale|nationalpark|naturpark|ayuntamiento|concello|ajuntament|udala|c[aâ]mara municipal|munic[ií]pi|commune|mairie|comune|gemeinde|općina|opcina|opština|opstina|bashkia|belediyesi|onf\b|office national des for[eê]ts|forestal|xunta|junta de|generalitat|gobierno|governo|gouvernement/i; // i18n: no (nombres de organismos en OSM)
 /** ¿Lo gestiona un organismo público? operator:type (o owner:type) público, o el gestor o dueño es uno de AGENCY. */
 export const isPublicOp = g => /^(public|government|state|municipal|national|federal|regional|local_authority)$/.test(g['operator:type'] || g['owner:type'] || '') || AGENCY.test(`${g.operator || ''} ${g.owner || ''}`);
+/** true si las etiquetas de OpenStreetMap g son de la categoría k. */
+const inCat = (g, k) => SITE_CATS[k].tags.some(([t, v]) => g[t] === v);
 /** Categoría principal de un elemento de OpenStreetMap según sus etiquetas, o null. */
-export const mainCat = g => Object.entries(SITE_CATS).find(([, c]) => c.tags.some(([k, v]) => g[k] === v))?.[0] ?? null;
+export const mainCat = g => Object.keys(SITE_CATS).find(k => inCat(g, k)) ?? null;
 /** Servicios que ofrece además un camping o área (agua, vaciado, duchas, lavandería) o una gasolinera (AdBlue) o un taller (soldador). */
 function services(g) {
   const s = [];
@@ -75,8 +77,8 @@ function services(g) {
   if (yes(g.sanitary_dump_station)) s.push('vaciado');
   if (yes(g.shower) || (g.shower && g.shower !== 'no')) s.push('ducha');
   if (yes(g.laundry) || yes(g.washing_machine)) s.push('lavanderia');
-  if (yes(g['fuel:adblue'])) s.push('adblue'); // una gasolinera con GLP y AdBlue sale en los dos
-  if (SITE_CATS.soldador.tags.some(([k, v]) => g[k] === v)) s.push('soldador'); // y un taller que también suelda
+  // una gasolinera con GLP y AdBlue sale en los dos, y un taller que también suelda
+  for (const k of ['adblue', 'soldador']) if (inCat(g, k)) s.push(k);
   return s;
 }
 
