@@ -6,7 +6,7 @@ import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
 import {compute} from '../js/calc.js';
 import {haversine} from '../js/util.js';
 import {livesIn} from '../js/vehicles.js';
-import {siteAge, osmMeters, parseOsmSites, siteLimits, siteIn, siteName, routeBoxes, sitesQuery, sitesByLeg, sitesAhead, routeKey, sitesKey, mainCat, siteUrl, SITE_CATS} from '../js/sites.js';
+import {siteAge, osmMeters, parseOsmSites, siteLimits, siteIn, siteName, routeBoxes, sitesQuery, sitesByLeg, sitesAhead, routeKey, sitesKey, mainCat, siteUrl, SITE_CATS, OPT_CATS} from '../js/sites.js';
 
 setState(null);
 setBaseDB(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))));
@@ -22,7 +22,7 @@ test('lee medidas de OpenStreetMap en metros o en pies', () => {
 test('cada categoría tiene filtro de Overpass y se reconoce al leer', () => {
   const tags = {pernocta: {tourism: 'caravan_site'}, agua: {amenity: 'water_point'}, vaciado: {amenity: 'sanitary_dump_station'}, ducha: {amenity: 'shower'},
     lavanderia: {shop: 'laundry'}, gas: {shop: 'gas'}, dinero: {amenity: 'atm'}, paso: {mountain_pass: 'yes', name: 'Tizi n\'Tichka'}, hotel: {tourism: 'guest_house'}, taller: {shop: 'motorcycle_repair'},
-    glp: {amenity: 'fuel', 'fuel:lpg': 'yes'}, parque: {leisure: 'playground'}, refugio: {tourism: 'wilderness_hut'}, comida: {shop: 'convenience'}};
+    soldador: {craft: 'welder'}, glp: {amenity: 'fuel', 'fuel:lpg': 'yes'}, adblue: {amenity: 'fuel', 'fuel:adblue': 'yes'}, parque: {leisure: 'playground'}, refugio: {tourism: 'wilderness_hut'}, comida: {shop: 'convenience'}};
   assert.deepEqual(Object.keys(tags), Object.keys(SITE_CATS).filter(k => !SITE_CATS[k].local), 'las locales (iOverlander) no se piden a OpenStreetMap');
   for (const [k, t] of Object.entries(tags)) {
     assert.equal(mainCat(t), k);
@@ -188,4 +188,16 @@ test('«no admite autocaravanas» solo cuenta si duermes dentro del vehículo', 
   assert.ok(!livesIn({type: 'coche'}) && !livesIn({type: 'moto'}) && !livesIn({type: 'bici'}));
   assert.deepEqual(siteLimits({motorhome: 'no'}, {type: 'coche', height: 1.5, length: 4.5, mma: 1800}), []);
   assert.deepEqual(siteLimits({motorhome: 'no'}, {type: 'autocaravana', height: 3, length: 7, mma: 3500}), ['no admite autocaravanas']);
+});
+
+test('🔧 soldador y 🔵 AdBlue: opcionales; una gasolinera con GLP y AdBlue sale en los dos', () => {
+  assert.ok(OPT_CATS.includes('soldador') && OPT_CATS.includes('adblue'));
+  assert.equal(mainCat({craft: 'metal_construction'}), 'soldador');
+  const [w] = parseOsmSites({elements: [{type: 'node', id: 6, lat: 40, lon: -4, tags: {shop: 'car_repair', craft: 'welder'}}]});
+  assert.ok(siteIn(w, ['soldador']) && siteIn(w, ['taller']), 'un taller que suelda sale en los dos');
+  const [g] = parseOsmSites({elements: [{type: 'node', id: 5, lat: 40, lon: -4, tags: {amenity: 'fuel', 'fuel:lpg': 'yes', 'fuel:adblue': 'yes', name: 'Repsol'}}]});
+  assert.equal(g.cat, 'glp'); assert.deepEqual(g.svc, ['adblue']);
+  assert.ok(siteIn(g, ['adblue']) && siteIn(g, ['glp']) && !siteIn(g, ['taller']));
+  assert.match(sitesQuery([[39, -5, 41, -3]], ['soldador', 'adblue']), /\["craft"~"\^\(welder\|metal_construction\)\$"\].*\["fuel:adblue"~"\^\(yes\)\$"\]/);
+  assert.doesNotMatch(sitesQuery([[39, -5, 41, -3]], []), /craft|adblue/, 'sin elegirlos no se descargan');
 });
