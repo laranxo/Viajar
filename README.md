@@ -141,7 +141,7 @@ npm run check    # sintaxis de todos los módulos
 npm run serve    # servidor local en http://localhost:8765
 ```
 
-GitHub Actions (`.github/workflows/pruebas.yml`) pasa `npm test`, `npm run check` y `npm run e2e` en cada PR y en cada push a `main`.
+GitHub Actions (`.github/workflows/pruebas.yml`) pasa `npm test`, `npm run check` y `npm run e2e` en cada PR, y en `main` si el código no es idéntico al de un PR ya probado en verde.
 
 ## Regenerar la base de datos
 ```

@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Apoyo, Pro, administrador, fotos en binario, idiomas, privacidad y pantallas grandes.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {HF0, ROOT, URL0, allTabs, assert, browser, errors, gc, go, join, ok, page, readFile, send, pick, openFolds} from './comun.mjs';
+import {HF0, ROOT, URL0, allTabs, assert, browser, errors, gc, go, join, ok, page, readFile, send, pick, openFolds, openExample} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -315,7 +315,7 @@ export default async () => {
     assert.deepEqual(bad, []);
   });
   await ok('privacidad: el Panel avisa una vez, sin ventanas, de lo que la app hace sola al abrir', async () => {
-    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.settings.privacyNoted = false; delete S.settings.autoUpdate; delete S.settings.autoTrace; });
+    await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.settings.noticeOk = true; S.settings.privacyNoted = false; delete S.settings.autoUpdate; delete S.settings.autoTrace; });
     await go('ajustes'); await go('panel');
     await page.waitForSelector('[data-act=privacyOk]');
     assert.match(await page.textContent('main'), /no descarga nada sola al abrir[\s\S]*Actualizar ahora[\s\S]*Ajustes › Privacidad/);
@@ -326,7 +326,7 @@ export default async () => {
   });
 
   await ok('privacidad: el contador anónimo avisa una vez por periodo, sin cookies; la casilla lo apaga y en pruebas no envía nada', async () => {
-    assert.equal(gc.length, 0, 'en localhost, nada en todo el recorrido');
+    assert.equal(gc.length, 0, 'en localhost, nada en todo el grupo');
     await go('ajustes');
     assert.ok(await page.isVisible('#privacidad'));
     assert.ok(await page.isChecked('[data-ch=statsOn]'), 'encendido de serie');
@@ -379,6 +379,7 @@ export default async () => {
     await page.evaluate(() => localStorage.removeItem('xo.stats'));
   });
   await ok('tablet y ordenador: menú a la izquierda, Panel, Mapa y Presupuesto a dos columnas y ⛶ a pantalla completa', async () => {
+    await openExample(); // con contenido en todas las pantallas
     const rect = sel => page.$eval(sel, e => { const r = e.getBoundingClientRect(); return {l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height}; });
     const side = async (w, h) => {
       await page.setViewportSize({width: w, height: h}); await go('panel');

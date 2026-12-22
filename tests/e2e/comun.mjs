@@ -1,5 +1,5 @@
 // Lo común a las pruebas de pantalla (tests/e2e.mjs y tests/e2e/*.mjs): servidores de prueba, navegador, página y ayudantes.
-// Se carga una vez: el navegador y la página se comparten y cada grupo sigue con el estado que dejó el anterior.
+// Se carga una vez por grupo: sus pruebas comparten el navegador y la página, y cada una sigue con el estado que dejó la anterior.
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {extname, join, normalize} from 'node:path';
@@ -94,7 +94,14 @@ export const keepOpen = on => page.evaluate(on => { sessionStorage.e2eFolds = on
 // ONLY=texto npm run e2e corre solo las pruebas cuyo nombre lo contiene (para repetir las que fallan)
 // Por si una prueba deja a la página principal sin la ventana que guarda (js/onewin.js): al acabar, la recupera.
 const reclaim = async () => { if (await page.locator('#otherWin').count()) { console.log('  (la página principal recupera la ventana)'); await page.reload(); await page.waitForTimeout(500); } };
-export const ok = (name, fn) => process.env.ONLY && !process.env.ONLY.split('|').some(x => name.includes(x)) ? Promise.resolve() : fn().then(() => console.log('✓', name), e => { console.log('✗', name, '\n ', e.message, e.stack?.match(/tests\/e2e\/\w+\.mjs:\d+/)?.[0] || ''); process.exitCode = 1; }).then(reclaim);
+export const ok = (name, fn, always) => !always && process.env.ONLY && !process.env.ONLY.split('|').some(x => name.includes(x)) ? Promise.resolve() : fn().then(() => console.log('✓', name), e => { console.log('✗', name, '\n ', e.message, e.stack?.match(/tests\/e2e\/\w+\.mjs:\d+/)?.[0] || ''); process.exitCode = 1; }).then(reclaim);
+
+/** Abre el viaje de ejemplo en la página común, para mirar las pantallas con contenido: cada grupo empieza vacío. */
+export async function openExample() {
+  await go('ayuda');
+  await page.click('[data-act=exOpen]');
+  await until(async () => (await import('./js/profiles.js')).inExample() && location.hash === '#panel');
+}
 
 /** Todas las pantallas del menú (secciones, cabecera y subpantallas), leídas de js/nav.js en la página. */
 export const allTabs = () => page.evaluate(async () => { const n = await import('./js/nav.js'); return [...[...n.SECTIONS, n.HEADER].flatMap(s => s.tabs), ...n.SECTIONS.flatMap(s => s.sub || [])]; });

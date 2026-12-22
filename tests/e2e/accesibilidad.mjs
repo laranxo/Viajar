@@ -8,7 +8,7 @@
 // Necesita el paquete «axe-core» (como «playwright», sin guardarlo: npm install --no-save axe-core).
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {page, go, ok, errors, allTabs, assert} from './comun.mjs';
+import {page, go, ok, errors, allTabs, assert, openExample} from './comun.mjs';
 
 const AXE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -36,6 +36,7 @@ const overflow = page => page.evaluate(() => {
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
+  await openExample(); // con gastos, diario y papeles: vacías, las pantallas enseñan mucho menos
   const tabs = await allTabs();
   const setLocal = kv => page.evaluate(kv => { for (const [k, v] of Object.entries(kv)) v ? localStorage.setItem(k, v) : localStorage.removeItem(k); }, kv);
   const reset = async () => { await setLocal({'xo.letra': '', 'xo.contraste': '', 'xo.quieto': ''}); await page.emulateMedia({colorScheme: 'light', contrast: 'no-preference', reducedMotion: 'no-preference'}); };
