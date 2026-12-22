@@ -1148,6 +1148,8 @@ test('China: datos con fuente, solo con agencia y guía (aviso en el plan), paso
     const x = val(`CN.${k}`); assert.ok(x && (x.status === 'pendiente' || (x.value != null && /^https:\/\//.test(x.url))), `CN.${k}`);
   }
   assert.ok(val('CN.vida.camping_noche').value > 0, 'acampada sin precio cero');
+  const ids = DB.places.map(p => p.id);
+  assert.deepEqual(ids.filter((x, i) => ids.indexOf(x) !== i), [], 'cada lugar con su id: uno repetido mezcla países y distancias');
   assert.match(val('CN.aduanas.importacion').value, /agencia china/);
   assert.ok(doubt(val('CN.aduanas.coste')), 'coste de agencia: dato dudoso');
   assert.match(DB.safety.CN.summary, /guía va contigo todo el viaje/, 'el aviso del guía, a la vista');

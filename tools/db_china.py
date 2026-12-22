@@ -77,7 +77,7 @@ def add(g):
       "también puedes usar «Buscar talleres en OpenStreetMap» en Mantenimiento.")
 
     rows = [
-        ("OSH", "Osh", "KG", 40.53, 72.80), ("SRT", "Sary-Tash", "KG", 39.73, 73.25),
+        ("OSH", "Osh", "KG", 40.53, 72.80), ("SRY", "Sary-Tash", "KG", 39.73, 73.25),
         ("KHG", "Kashgar", CN, 39.47, 75.99), ("TXK", "Tashkurgan", CN, 37.77, 75.23), ("SST", "Sost", "PK", 36.69, 74.82),
         ("ZMU", "Zamyn-Üüd", "MN", 43.72, 111.90), ("ERL", "Erenhot", CN, 43.65, 111.98), ("PEK", "Pekín", CN, 39.90, 116.40),
         ("XIY", "Xi’an", CN, 34.34, 108.94), ("CTU", "Chengdú", CN, 30.66, 104.07), ("KMG", "Kunming", CN, 25.04, 102.71),
@@ -95,7 +95,7 @@ def add(g):
     ]
 
     g["routes"].append({"id": "R_CHINA_PAMIR", "name": "China por el Pamir (Osh … Kashgar … Khunjerab … Passu)", "legs": [
-        ["OSH", "SRT", "montana"], ["SRT", "KHG", "montana"], ["KHG", "TXK", "montana"], ["TXK", "SST", "montana"], ["SST", "PSU", "montana"]],
+        ["OSH", "SRY", "montana"], ["SRY", "KHG", "montana"], ["KHG", "TXK", "montana"], ["TXK", "SST", "montana"], ["SST", "PSU", "montana"]],
         "days": {"KG": 2, CN: 5, "PK": 1}})
     g["routes"].append({"id": "R_CHINA_MEKONG", "name": "De Mongolia al Mekong (Ulán Bator … Pekín … Xi’an … Kunming … Luang Prabang)", "legs": [
         ["ULN", "ZMU", "convencional"], ["ZMU", "ERL", "convencional"], ["ERL", "PEK", "autopista"], ["PEK", "XIY", "autopista"],

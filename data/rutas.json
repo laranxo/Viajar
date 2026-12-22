@@ -2112,6 +2112,16 @@
    },
    "see": [
     {
+     "place": "OSH",
+     "what": {
+      "es": "la montaña sagrada de Sulaimán-Too y el bazar",
+      "en": "the sacred Sulaiman-Too mountain and the bazaar",
+      "fr": "la montagne sacrée de Soulaïman-Too et le bazar",
+      "de": "der heilige Berg Sulaiman-Too und der Basar",
+      "it": "la montagna sacra di Sulaiman-Too e il bazar"
+     }
+    },
+    {
      "place": "KHG",
      "what": {
       "es": "la ciudad vieja y el mercado del domingo",
