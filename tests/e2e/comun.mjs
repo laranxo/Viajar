@@ -79,7 +79,7 @@ await page.route('https://*.goatcounter.com/**', r => { gc.push(r.request()); re
 export const errors = [];
 page.on('pageerror', e => { errors.push(e.message); console.log('  ⚠ pageerror:', e.stack || e.message); }); // en el registro, con la prueba en curso y la pila
 /** Espera a que fn (que puede ser asíncrona, p. ej. con import()) devuelva algo verdadero en la página. */
-export const until = async (fn, arg, ms = 15000) => { for (const end = Date.now() + ms; Date.now() < end; await page.waitForTimeout(100)) if (await page.evaluate(fn, arg)) return; throw new Error('until: ' + fn); };
+export const until = async (fn, arg, ms = 15000, pg = page) => { for (const end = Date.now() + ms; Date.now() < end; await pg.waitForTimeout(100)) if (await pg.evaluate(fn, arg)) return; throw new Error('until: ' + fn); };
 export const go = async hash => { await page.goto(URL0 + '#' + hash); await page.waitForTimeout(500); };
 // Las pruebas tocan lo que hay dentro de los bloques: se despliegan solos al pintarse (queda recordado, como si el
 // usuario los abriera). La prueba de los bloques plegables (js/fold.js) lo apaga con keepOpen(false) para verlos como salen.
@@ -96,11 +96,11 @@ export const keepOpen = on => page.evaluate(on => { sessionStorage.e2eFolds = on
 const reclaim = async () => { if (await page.locator('#otherWin').count()) { console.log('  (la página principal recupera la ventana)'); await page.reload(); await page.waitForTimeout(500); } };
 export const ok = (name, fn, always) => !always && process.env.ONLY && !process.env.ONLY.split('|').some(x => name.includes(x)) ? Promise.resolve() : fn().then(() => console.log('✓', name), e => { console.log('✗', name, '\n ', e.message, e.stack?.match(/tests\/e2e\/\w+\.mjs:\d+/)?.[0] || ''); process.exitCode = 1; }).then(reclaim);
 
-/** Abre el viaje de ejemplo en la página común, para mirar las pantallas con contenido: cada grupo empieza vacío. */
-export async function openExample() {
-  await go('ayuda');
-  await page.click('[data-act=exOpen]');
-  await until(async () => (await import('./js/profiles.js')).inExample() && location.hash === '#panel');
+/** Abre el viaje de ejemplo, para mirar las pantallas con contenido (cada grupo empieza vacío), y espera a que esté entero: con una espera fija, a ratos llegaba tarde y cambiaba de pantalla en medio de la prueba. */
+export async function openExample(pg = page) {
+  await pg.goto(URL0 + '#ayuda');
+  await pg.click('[data-act=exOpen]');
+  await until(async () => (await import('./js/profiles.js')).inExample() && location.hash === '#panel' && !!document.querySelector('.ej-bar'), null, 15000, pg);
 }
 
 /** Todas las pantallas del menú (secciones, cabecera y subpantallas), leídas de js/nav.js en la página. */

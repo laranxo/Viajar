@@ -191,18 +191,21 @@ export default async () => {
     // en Ajustes › Modo conducción: a cuántos metros avisa (lo de fuera de los límites se ajusta al borde) y el pitido
     // cada cambio vuelve a pintar Ajustes: se espera a que se guarde antes del siguiente (si no, se pierde lo escrito)
     const setIs = (k, v) => until(async ([k, v]) => (await import('./js/model.js')).S.settings[k] === v, [k, v]);
-    await go('ajustes'); await page.fill('[data-ch=folSet][data-k=folOff]', '5000'); await page.dispatchEvent('[data-ch=folSet][data-k=folOff]', 'change');
-    await setIs('folOff', 2000);
-    await page.uncheck('[data-ch=folSound]'); await setIs('folSound', false);
-    // la distancia con decimales admite la coma, como todos los campos de números de la app
-    await page.fill('[data-ch=folSet][data-k=folNear]', '0,5'); await page.dispatchEvent('[data-ch=folSet][data-k=folNear]', 'change');
-    await setIs('folNear', 0.5);
-    // vacío: vuelve a lo del vehículo (el camión, 100 m), que sale de muestra en el campo
-    await page.fill('[data-ch=folSet][data-k=folOff]', ''); await page.dispatchEvent('[data-ch=folSet][data-k=folOff]', 'change');
-    await until(async () => !('folOff' in (await import('./js/model.js')).S.settings));
-    assert.equal(await page.getAttribute('[data-ch=folSet][data-k=folOff]', 'placeholder'), '100');
-    assert.match(await page.textContent('#conduccion + .card'), /90 s/);
-    await page.evaluate(async () => { const M = await import('./js/model.js'); delete M.S.settings.folOff; delete M.S.settings.folSound; delete M.S.settings.folNear; await M.save(); });
+    // y escribir y avisar van en un solo paso: entre los dos, el repintado del cambio anterior borraba lo escrito
+    const write = (k, v) => page.evaluate(([k, v]) => { const el = document.querySelector(`[data-ch=folSet][data-k=${k}]`); el.value = v; el.dispatchEvent(new Event('change', {bubbles: true})); }, [k, v]);
+    try {
+      await go('ajustes'); await write('folOff', '5000'); await setIs('folOff', 2000);
+      await page.uncheck('[data-ch=folSound]'); await setIs('folSound', false);
+      // la distancia con decimales admite la coma, como todos los campos de números de la app
+      await write('folNear', '0,5'); await setIs('folNear', 0.5);
+      // vacío: vuelve a lo del vehículo (el camión, 100 m), que sale de muestra en el campo
+      await write('folOff', '');
+      await until(async () => !('folOff' in (await import('./js/model.js')).S.settings));
+      assert.equal(await page.getAttribute('[data-ch=folSet][data-k=folOff]', 'placeholder'), '100');
+      assert.match(await page.textContent('#conduccion + .card'), /90 s/);
+    } finally { // que un fallo aquí no cambie los avisos de las pruebas siguientes
+      await page.evaluate(async () => { const M = await import('./js/model.js'); delete M.S.settings.folOff; delete M.S.settings.folSound; delete M.S.settings.folNear; await M.save(); });
+    }
   });
 
   await ok('Navegar abre rápido aunque Hugging Face tarde: el índice de mapas no se espera cada vez', async () => {
