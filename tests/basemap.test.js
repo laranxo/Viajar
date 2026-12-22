@@ -1,7 +1,7 @@
 // Mapa propio (js/basemap.js): qué zonas se ponen en el mapa según lo que se ve.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {inView} from '../js/basemap.js';
+import {inView, quietTiles} from '../js/basemap.js';
 
 const ES = [-9.4, 36, 3.4, 43.8];
 const view = (w, s, e, n) => ({w, s, e, n});
@@ -22,4 +22,17 @@ test('también en las copias del mundo a los lados, y con el mundo entero a la v
   assert.ok(!inView(ES, view(174, 38, 178, 42)));
   assert.ok(inView([170, -20, 179, -15], view(-185, -30, -175, 0)), 'al pasar de −180°');
   assert.ok(inView(ES, view(-400, -85, 400, 85)));
+});
+
+test('relieve que no llega: la tesela queda sin pintar, sin error sin capturar; la que llega pasa igual', async () => {
+  const told = [], bad = quietTiles({getHeader: () => Promise.reject(new TypeError('Load failed')), getZxy: () => Promise.reject(new TypeError('Load failed'))}, e => told.push(e.message));
+  assert.deepEqual(await bad.getHeader(), {});
+  await assert.rejects(bad.getZxy(1, 2, 3), {name: 'AbortError', message: 'Load failed'}); // el único que calla pmtiles
+  assert.deepEqual(told, [], 'la falta de red no se apunta');
+  const gone = quietTiles({getHeader: () => Promise.reject(new Error('HTTP 404')), getZxy: () => Promise.reject(new Error('HTTP 404'))}, e => told.push(e.message));
+  await gone.getHeader(); await assert.rejects(gone.getZxy(1, 2, 3), {name: 'AbortError'});
+  assert.deepEqual(told, ['HTTP 404'], 'un archivo que falta se apunta, una vez');
+  const asked = [], good = quietTiles({getHeader: async () => ({tileType: 2}), getZxy: async (...a) => { asked.push(a); return {data: 'x'}; }});
+  assert.deepEqual([await good.getHeader(), await good.getZxy(6, 1, 2, 'señal')], [{tileType: 2}, {data: 'x'}]);
+  assert.deepEqual(asked, [[6, 1, 2, 'señal']]);
 });

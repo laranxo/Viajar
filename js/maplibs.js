@@ -13,8 +13,17 @@ const script = src => new Promise((ok, ko) => {
   document.head.append(s);
 });
 
+/** Leaflet 1.9 deja a veces un repintado del lienzo pedido para el siguiente fotograma cuando el mapa ya se ha quitado (al
+ * mover el mapa repinta en el acto y se olvida de anular el que tenía pendiente): sin lienzo, ese repintado no hace nada.
+ * Antes daba «this._ctx.clearRect» y salía el aviso de fallo al cerrar Navegar. */
+function guardCanvas(L) {
+  const redraw = L.Canvas.prototype._redraw;
+  if (redraw.guarded) return;
+  L.Canvas.include({_redraw: Object.assign(function () { if (this._ctx) redraw.call(this); }, {guarded: true})});
+}
+
 /** Carga lo que falte de las librerías del mapa. Devuelve window.L, o null si Leaflet no llegó (el mapa lo dice). */
 export function loadMapLibs() {
   return (loading ??= Promise.all(LIBS.filter(([, there]) => !there()).map(([src]) => script(src).catch(() => { /* se reintenta la próxima vez */ })))
-    .then(() => { loading = null; return globalThis.L?.map ? globalThis.L : null; }));
+    .then(() => { loading = null; if (!globalThis.L?.map) return null; guardCanvas(globalThis.L); return globalThis.L; }));
 }
