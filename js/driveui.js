@@ -203,19 +203,22 @@ const trackRb = T => {
 const rbShown = () => !!followed()?.rb && shownItems().includes('roadbook');
 /** Cómo avanzan las viñetas (Ajustes › Modo conducción): con el GPS y a mano (de serie), solo GPS o solo a mano. */
 const rbAdvance = () => RB_ADVANCE.includes(S.settings.rbAdv) ? S.settings.rbAdv : 'both';
-/** La viñeta que viene por la pista que sigues (índice en sus casillas), con la lectura de ahora si la hay. */
-const rbAt = F => rbStep(rbCache.nav, trackRb(F.T), F.st ? F.st.along : prev, rbAdvance());
+/** Dónde vas en la pista: la lectura de ahora si estás en ella; fuera, donde ibas (null si nunca pasaste por ella: lejos). */
+const rbPos = F => F.st && !F.st.out ? F.st.along : prev;
+/** La viñeta que viene por la pista que sigues (índice en sus casillas), con la misma posición que su distancia. */
+const rbAt = F => rbStep(rbCache.nav, trackRb(F.T), rbPos(F), rbAdvance());
 function rbBody(legs, routeKm, leg, F = following()) {
   // sin lectura reciente (túnel, esperando al GPS), donde ibas; nunca vuelve al principio
   if (!F) return legs ? rbItem(rbRows(legs), routeKm, leg) : '';
   const rows = trackRb(F.T);
-  return rbItem(rows, F.st ? F.st.along : prev ?? 0, null, rbAt(F), rbAdvance() !== 'gps');
+  // si nunca pasaste por la pista (lejos), no se sabe: «—», no 0,00
+  return rbItem(rows, rbPos(F), null, rbAt(F), rbAdvance() !== 'gps');
 }
 /** ◀ ▶ (o ↑ ↓ del mando): la viñeta anterior o la siguiente, a mano. */
 function rbHand(d) {
   const F = following(); if (!F || rbAdvance() === 'gps') return false;
   const rows = trackRb(F.T); rbAt(F);
-  rbMove(rbCache.nav, rows, d, F.st?.along ?? prev);
+  rbMove(rbCache.nav, rows, d, rbPos(F));
   if (!rbPaint(F)) render();
   return true;
 }
@@ -237,7 +240,18 @@ function patch(el, h) {
   if (!now || !old || now.className !== old.className || now.children.length !== old.children.length) {
     [...now?.children || []].forEach(mark); return el.replaceChildren(tpl.content);
   }
-  [...now.children].forEach((c, i) => { const o = old.children[i]; if ((o.xoSrc ?? o.outerHTML) !== c.outerHTML) o.replaceWith(mark(c)); });
+  [...now.children].forEach((c, i) => sync(old.children[i], c, mark));
+}
+/** Lo de fuera de un elemento sin sus hijos (etiqueta, atributos y texto suelto). */
+const shell = c => c.cloneNode(false).outerHTML + [...c.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('|');
+/** Cambia o por c solo donde difieren: si solo cambia un hijo (los km de «Siguiente casilla»), ◀ ▶ a su lado no se rehacen bajo el dedo. */
+function sync(o, c, mark) {
+  if ((o.xoSrc ?? o.outerHTML) === c.outerHTML) return;
+  // (lo que lleva foto o voz se cambia entero: su src lo puso rbMedia y no está en lo pintado)
+  if (o.children.length && o.children.length === c.children.length && !o.querySelector('img,audio') && shell(o) === shell(c)) {
+    [...c.children].forEach((k, i) => sync(o.children[i], k, mark)); if (o.xoSrc != null) o.xoSrc = c.outerHTML; return;
+  }
+  o.replaceWith(mark(c));
 }
 /** Fotos y notas de voz del roadbook en Navegar, leídas una vez por sesión (de este móvil). */
 const media = new Map();
