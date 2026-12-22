@@ -282,4 +282,26 @@ export default async () => {
     await page.unroute('https://nominatim.openstreetmap.org/**');
     await page.evaluate(async o => { const M = await import('./js/model.js'); Object.assign(M.scn(), {legs: o.legs, origin: o.origin}); M.S.siteFavs = o.favs; M.S.layers = o.layers; await M.save(); }, saved);
   });
+  await ok('⛔ evitar por tramo: un tramo evita peajes aunque la ruta no, lo dice plegado y se vuelve a trazar; «como toda la ruta» lo quita', async () => {
+    const saved = await page.evaluate(async () => {
+      const M = await import('./js/model.js'), sc = M.scn(), old = structuredClone({legs: sc.legs, origin: sc.origin ?? null, avoid: sc.avoid ?? ''});
+      sc.legs = [{a: 'TNM', b: 'RAK', terrain: 'convencional', km: null, toll: null, ferryEur: null}, {a: 'RAK', b: 'ERR', terrain: 'convencional', km: null, toll: null, ferryEur: null}];
+      sc.avoid = ''; M.S.live.osrm['TNM>RAK'] = {km: 580, geom: [[-5.8, 35.8], [-8, 31.6]], engine: 'OSRM coche', date: '2026-12-22'}; await M.save(); return old; });
+    await go('ruta');
+    const leg = page.locator('main li.leg[data-i="0"]');
+    await leg.locator('summary').click();
+    assert.equal(await leg.locator('select[data-ch=legAvoid]').inputValue(), '*', 'de serie, como toda la ruta');
+    assert.match(await leg.locator('select[data-ch=legAvoid] option[value="*"]').textContent(), /Como toda la ruta \(Nada\)/);
+    await leg.locator('select[data-ch=legAvoid]').selectOption('peajes'); await page.waitForTimeout(300);
+    const st = () => page.evaluate(async () => { const M = await import('./js/model.js'); return {avoid: M.scn().legs.map(l => l.avoid ?? null), cached: !!M.S.live.osrm['TNM>RAK']}; });
+    assert.deepEqual(await st(), {avoid: ['peajes', null], cached: false}, 'solo ese tramo, y su trazado se vuelve a pedir');
+    assert.match(await page.locator('main li.leg[data-i="0"] summary').textContent(), /⛔ Peajes/);
+    assert.doesNotMatch(await page.locator('main li.leg[data-i="1"] summary').textContent(), /⛔/);
+    await page.locator('main li.leg[data-i="0"] summary').click().catch(() => {});
+    const sel = page.locator('main li.leg[data-i="0"] select[data-ch=legAvoid]');
+    if (!await sel.isVisible()) await page.locator('main li.leg[data-i="0"] summary').click();
+    await sel.selectOption('*'); await page.waitForTimeout(300);
+    assert.deepEqual((await st()).avoid, [null, null], '«como toda la ruta» quita lo suyo');
+    await page.evaluate(async o => { const M = await import('./js/model.js'); Object.assign(M.scn(), o); await M.save(); }, saved);
+  });
 };
