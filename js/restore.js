@@ -63,6 +63,7 @@ export const storageSpace = () => store.space();
 export function backupProblem(o) {
   if (!o || typeof o !== 'object' || Array.isArray(o)) return t('set.bad.notBackup');
   if (o.type === 'xeito-diario') return t('set.bad.journal');
+  if (o.type === 'xeito-viaje') return t('set.bad.trip'); // i18n: no (formato, js/trippack.js)
   if (!Array.isArray(o.scenarios)) return t('set.bad.noScen');
   if (versionOf(o) > STATE_VERSION) return t('set.bad.newer');
   const notList = ['expenses', 'journals', 'days', 'vehicles', 'docs'].find(k => o[k] != null && !Array.isArray(o[k]));
