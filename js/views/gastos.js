@@ -15,7 +15,7 @@ import {quickForm} from '../quickexp.js';
 import {addExpense} from '../expenses.js';
 import {getPhoto, delPhoto, showPhoto} from '../photos.js';
 import {compute} from '../calc.js';
-import {kpi, options, NUM_INPUT, paged, moreMenu, dangerItem, mapsItem} from '../components.js';
+import {kpi, amount, options, NUM_INPUT, paged, moreMenu, dangerItem, mapsItem} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, esc, fmt, fdate, list, today, toast, shortName, toNum, shareText, sure} from '../util.js';
 import {eur, paid} from '../money.js';
@@ -62,7 +62,7 @@ export function view() {
   ${pg.rows.map(e => html`<tr class="${e.kind === 'ingreso' ? 'inc' : ''}" data-row="expCatEdit" data-id="${e.id}"><td><span class="tt">${fdate(e.date)}</span>${moreMenu([
     html`<button class="sm" data-act="expCatEdit" data-id="${e.id}">✎ ${t('exp.catEdit')}</button>`,
     e.photo ? html`<button class="sm" data-act="photoSee" data-id="${e.id}">📷 ${t('exp.seePhoto')}</button>` : '',
-    e.lat != null ? mapsItem(e) : '', dangerItem('expDel', t('hoy.del'), `data-id="${esc(e.id)}"`)])}</td><td>${catCell(e, st)}</td><td class="n">${paid(e)}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${PAY[e.pay] || ''}</td>
+    e.lat != null ? mapsItem(e) : '', dangerItem('expDel', t('hoy.del'), `data-id="${esc(e.id)}"`)])}</td><td>${catCell(e, st)}</td><td class="n amt">${amount(paid(e))}</td><td>${cname(e.country)} ${e.city || ''}</td><td>${PAY[e.pay] || ''}</td>
     <td class="wide">${e.by ? html`<span class="small">${e.for?.length ? t('split.paidFor', {by: e.by, for: list(e.for)}) : t('split.paid', {by: e.by})}</span> ` : ''}${e.photo ? '📷 ' : ''}${e.lat != null ? '📍 ' : ''}${e.notes || ''}${e.cur !== 'EUR' ? html`<span class="small muted"> · ${t('exp.rate', {v: fmt(e.rate, 4)})} ${RATE_KEY[e.rateKind] ? t(`exp.rk.${RATE_KEY[e.rateKind]}`) : ''}</span>` : ''}${e.liters ? ` · ${fmt(e.liters, 1)} l` : ''}${e.odo ? ` · ${fmt(e.odo)} km${e.full === false ? ' ' + t('exp.notFull') : ''}` : ''}</td></tr>`)}
   </tbody></table></div>
   ${pg.more}

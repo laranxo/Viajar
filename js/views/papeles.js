@@ -34,13 +34,13 @@ export function view() {
   ${rows.map(({d, s}) => { const cls = DOC_CLASS[s.st], txt = t(`doc.st.${s.st}`); return html`<details class="task ${cls}" id="doc_${d.id}">
     <summary><span class="dot ${cls}" title="${txt}"></span><span class="tn">${d.name}${d.who ? html` <span class="small muted">· ${d.who}</span>` : ''}</span><span class="tl">${d.expires ? fdate(d.expires, 'month') : txt}</span></summary>
     <div class="row tight">
-      <div><label>${t('doc.f.name')}</label><input data-ch="docSet" data-id="${d.id}" data-k="name" value="${d.name}"></div>
+      <div class="wide-field"><label>${t('doc.f.name')}</label><input data-ch="docSet" data-id="${d.id}" data-k="name" value="${d.name}"></div>
       <div><label>${t('doc.f.who')}</label><input data-ch="docSet" data-id="${d.id}" data-k="who" value="${d.who || ''}"></div>
       <div><label>${t('doc.f.expires')}</label><input type="date" data-ch="docSet" data-id="${d.id}" data-k="expires" value="${d.expires || ''}"></div>
       <div><label>${t('doc.f.margin')}</label><input type="number" inputmode="numeric" data-ch="docSet" data-id="${d.id}" data-k="margin" value="${d.margin || ''}"></div>
       <div><label>${t('doc.f.number')}</label><input data-ch="docSet" data-id="${d.id}" data-k="number" value="${d.number || ''}"></div>
       <div><label>${t('doc.f.phone')}</label><input type="tel" data-ch="docSet" data-id="${d.id}" data-k="phone" value="${d.phone || ''}"></div>
-      <div class="wide-field"><label>${t('doc.f.notes')}</label><input data-ch="docSet" data-id="${d.id}" data-k="notes" value="${d.notes || ''}"></div>
+      <div class="wide-field"><label>${t('doc.f.notes')}</label><textarea rows="2" data-ch="docSet" data-id="${d.id}" data-k="notes">${d.notes || ''}</textarea></div>
     </div>
     ${callBtn(d.phone, true)}
     ${d.files?.length ? html`<p class="small">${d.files.map((f, i) => html`<span class="docf">${isPdfId(f) ? PDF_TAG : '🖼'} ${i + 2} <button class="sm" data-act="docFileDel" data-id="${d.id}" data-f="${f}" aria-label="${t('u.remove')}">✕</button></span> `)}</p>` : ''}
