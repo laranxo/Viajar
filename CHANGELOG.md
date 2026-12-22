@@ -11,6 +11,12 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.344.0 · 2026-12-22
 - 📖 Cuaderno de ruta más cómodo: sale con todo desplegado. En el móvil, las cifras van en una fila y el mapa, bajo (⛶ lo agranda), y al abrirlo ya se ve el viaje y no solo cifras y mapa. En el ordenador o la tableta, un índice arriba lleva a cada apartado, y el mapa va junto a las etapas y se queda a la vista al bajar por ellas (en la tableta, tras las etapas). Al imprimir, el mapa sigue saliendo grande. (PR 272)
 
+## 2.342.2 · 2026-12-22
+- 🗺️ Al salir de Navegar o cerrar un mapa ya no aparece a veces el aviso de que algo ha fallado, y con mala cobertura el relieve que no llega deja de llenar el registro de errores de Ajustes. (PR 274)
+
+## 2.342.1 · 2026-12-22
+- 🧭 Navegar: lo que abren las capas, 📍 Marcar (tipo, foto y voz) y ⋯ sale en una hoja opaca abajo, con botones grandes y ✕, en vez de apretado y transparente dentro del mapa. Igual en horizontal, tablet, ordenador, «Sin mapa» y con guantes. En Planificar, la lista de capas va con los colores del tema. (PR 273)
+
 ## 2.342.0 · 2026-12-22
 - ⛔ Evitar por tramo: al tocar un tramo de la ruta, «Evitar» deja que solo ese tramo evite autopistas o peajes (o nada), aunque toda la ruta diga otra cosa. Plegado, el tramo lo dice; «Como toda la ruta» lo quita. Al partir un tramo, los dos nuevos evitan lo mismo, y el paquete del viaje lo lleva. (PR 271)
 
