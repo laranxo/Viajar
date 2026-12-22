@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Consumo, Diario, Hoy, Países, GPX y KML, clima, recordatorios, Papeles y Panel.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {assert, go, ok, page, readFile, pick} from './comun.mjs';
+import {assert, go, ok, page, readFile, pick, until} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -9,7 +9,7 @@ export default async () => {
     // formulario, se pierde lo escrito. Se espera a que termine (fallaba a veces con el ordenador cargado).
     const t0 = new Date().toISOString();
     await go('gastos');
-    await page.waitForFunction(async t0 => (await import('./js/model.js')).S.live.lastUpdate > t0, t0, {timeout: 20000}).catch(() => {});
+    await until(async t0 => (await import('./js/model.js')).S.live.lastUpdate > t0, t0, 20000).catch(() => {});
     for (const [odo, l, t] of [[100000, 80, ''], [100500, 110, 'pista']]) {
       // el mismo apunte rápido que en Hoy: importe, ⛽ Combustible abre litros, km, lleno y terreno
       await page.fill('#q_amt', '100'); await page.click('#qf button[data-fuel]');

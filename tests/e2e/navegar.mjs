@@ -1,6 +1,6 @@
 // Pruebas de pantalla: En ruta, modo conducción, Mapa y Navegar (seguir GPX, parcial, puntos, roadbook, potencia) y modo guantes.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {HF0, URL0, assert, browser, go, jpeg, ok, page, pick, readFile} from './comun.mjs';
+import {HF0, URL0, assert, browser, go, jpeg, ok, page, pick, readFile, until} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -190,7 +190,7 @@ export default async () => {
     await page.evaluate(async () => { const M = await import('./js/model.js'); M.S.layers.pop(); await M.save(); delete window.__fixAt; });
     // en Ajustes › Modo conducción: a cuántos metros avisa (lo de fuera de los límites se ajusta al borde) y el pitido
     // cada cambio vuelve a pintar Ajustes: se espera a que se guarde antes del siguiente (si no, se pierde lo escrito)
-    const setIs = (k, v) => page.waitForFunction(async ([k, v]) => (await import('./js/model.js')).S.settings[k] === v, [k, v]);
+    const setIs = (k, v) => until(async ([k, v]) => (await import('./js/model.js')).S.settings[k] === v, [k, v]);
     await go('ajustes'); await page.fill('[data-ch=folSet][data-k=folOff]', '5000'); await page.dispatchEvent('[data-ch=folSet][data-k=folOff]', 'change');
     await setIs('folOff', 2000);
     await page.uncheck('[data-ch=folSound]'); await setIs('folSound', false);
@@ -199,7 +199,7 @@ export default async () => {
     await setIs('folNear', 0.5);
     // vacío: vuelve a lo del vehículo (el camión, 100 m), que sale de muestra en el campo
     await page.fill('[data-ch=folSet][data-k=folOff]', ''); await page.dispatchEvent('[data-ch=folSet][data-k=folOff]', 'change');
-    await page.waitForFunction(async () => !('folOff' in (await import('./js/model.js')).S.settings));
+    await until(async () => !('folOff' in (await import('./js/model.js')).S.settings));
     assert.equal(await page.getAttribute('[data-ch=folSet][data-k=folOff]', 'placeholder'), '100');
     assert.match(await page.textContent('#conduccion + .card'), /90 s/);
     await page.evaluate(async () => { const M = await import('./js/model.js'); delete M.S.settings.folOff; delete M.S.settings.folSound; delete M.S.settings.folNear; await M.save(); });
@@ -266,7 +266,7 @@ export default async () => {
       await go('ajustes');
       assert.match(await page.textContent('#conduccion + .card'), /Moto/);
       await page.check('[data-ch=driveItem][data-id=time]');
-      await page.waitForFunction(async () => (await import('./js/driveui.js')).shownItems().includes('time'));
+      await until(async () => (await import('./js/driveui.js')).shownItems().includes('time'));
       await go('enruta'); await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive');
       assert.ok(await page.evaluate(() => document.querySelector('section.drive').classList.contains('g-moto')), 'fichas grandes (grupo moto)');
       await page.click('[data-act=driveOff]');
@@ -353,6 +353,8 @@ export default async () => {
       clearWatch: () => clearInterval(globalThis.__recT), getCurrentPosition: (ok, ko) => ko()}}); }); // i18n: no
     const layers = () => page.evaluate(async () => structuredClone((await import('./js/model.js')).S.layers));
     const before = (await layers()).length;
+    // el aviso de «Con la pantalla apagada…» sale una vez, 0,8 s después de entrar, y taparía el de «Punto guardado»
+    await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.settings.drvBgSeen = true; await save(); });
     S = 1; await page.click('[data-act=driveOn]'); await page.waitForSelector('.drive [data-act=markHere]');
     S = 2; await page.waitForFunction(() => globalThis.__rec > 1);
     S = 3; await page.click('[data-act=markHere]');
@@ -377,7 +379,9 @@ export default async () => {
     const png = Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = c.height = 8;
       const u = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer()); let x = ''; u.forEach(b => { x += String.fromCharCode(b); }); return btoa(x); }), 'base64');
     S = 8; await page.setInputFiles('#mk_photo', {name: 'sitio.png', mimeType: 'image/png', buffer: png});
-    S = 9; await page.waitForFunction(async () => (await import('./js/model.js')).S.layers.find(l => l.marks)?.pts[0]?.photo?.startsWith('pto_'));
+    S = 9; await until(async () => (await import('./js/model.js')).S.layers.find(l => l.marks)?.pts[0]?.photo?.startsWith('pto_'));
+    // y a que Navegar se repinte con ella: en WebKit, si el toque en ✓ cae a mitad del repintado, el botón cambia entre pulsar y soltar
+    await page.waitForSelector('label[for=mk_photo]:has-text("Otra foto")');
     let L = (await layers()).find(l => l.marks);
     assert.match(L.pts[0].name, /^⛺ /); assert.equal(L.pts[0].icon, '⛺');
     S = 10; await page.click('[data-act=markDone]'); await page.waitForSelector('.mark-edit', {state: 'detached'});
@@ -414,7 +418,7 @@ export default async () => {
     S = 20; await page.waitForFunction(() => document.querySelector('.leaflet-popup img.mark-ph')?.src.startsWith('blob:'));
     const ph = L.pts[0].photo;
     S = 21; page.once('dialog', d => d.accept()); await page.click('.leaflet-popup [data-act=markDel]');
-    S = 22; await page.waitForFunction(async () => !(await import('./js/model.js')).S.layers.find(l => l.marks)?.pts.length);
+    S = 22; await until(async () => !(await import('./js/model.js')).S.layers.find(l => l.marks)?.pts.length);
     assert.equal(await page.evaluate(async id => (await import('./js/photos.js')).getPhoto(id), ph), null, 'la foto se borra con el punto');
     // dejarlo como estaba
     await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); await save(); }, before);
@@ -483,13 +487,13 @@ export default async () => {
     assert.equal(await page.evaluate(() => globalThis.__said.filter(x => x.startsWith('Aviso del grupo')).length), 1, 'una vez');
     assert.ok(n >= 1);
     // 🔊 arriba lo apaga; en Ajustes, la casilla
-    S = 10; await pick('[data-act=driveVoice]'); await page.waitForFunction(async () => !(await import('./js/model.js')).S.settings.voice);
+    S = 10; await pick('[data-act=driveVoice]'); await until(async () => !(await import('./js/model.js')).S.settings.voice);
     await page.click('[data-act=driveOff]');
     S = 11; await goStub('ajustes'); await page.check('[data-ch=voiceSet]');
     await page.waitForFunction(() => globalThis.__said.includes('Avisos por voz activados.'));
     // quitar desde la lista
     S = 12; await goStub('mapa'); await pick('.ga-list [data-act=gaDel]');
-    await page.waitForFunction(async () => !(await import('./js/model.js')).S.groupAlerts.length);
+    await until(async () => !(await import('./js/model.js')).S.groupAlerts.length);
     await reset();
   } catch (e) { // lo que se ve al fallar: el último aviso y si hay ventana abierta
     const seen = await page.evaluate(() => `${document.getElementById('toast')?.textContent || ''} | ventana: ${!!document.getElementById('helpPanel')}`).catch(() => '');
@@ -534,11 +538,11 @@ export default async () => {
     await page.evaluate(() => document.activeElement?.blur?.());
     const odoKm = () => page.evaluate(async () => (await import('./js/model.js')).S.settings.odo?.km ?? 0);
     await page.keyboard.press('ArrowRight'); await page.keyboard.press('+');
-    await page.waitForFunction(async () => Math.abs(((await import('./js/model.js')).S.settings.odo?.km ?? 0) - 0.2) < 1e-6);
+    await until(async () => Math.abs(((await import('./js/model.js')).S.settings.odo?.km ?? 0) - 0.2) < 1e-6);
     await page.keyboard.press('ArrowLeft');
-    await page.waitForFunction(async () => Math.abs(((await import('./js/model.js')).S.settings.odo?.km ?? 0) - 0.1) < 1e-6);
+    await until(async () => Math.abs(((await import('./js/model.js')).S.settings.odo?.km ?? 0) - 0.1) < 1e-6);
     await page.keyboard.press('Enter');
-    await page.waitForFunction(async () => ((await import('./js/model.js')).S.settings.odo?.km ?? 1) === 0);
+    await until(async () => ((await import('./js/model.js')).S.settings.odo?.km ?? 1) === 0);
     assert.equal(await odoKm(), 0);
     await page.click('[data-act=driveOff]');
     await page.keyboard.press('ArrowRight'); await page.waitForTimeout(200);
@@ -665,31 +669,31 @@ export default async () => {
       await page.click('[data-act=rbEdit]'); await page.waitForSelector('.rb-edit .rb-ed .rb-tulip');
       const [a, b] = await page.$$eval('.rb-edit .rb-ed', l => [l[2].dataset.id, l[1].dataset.id]);
       await page.selectOption(`[data-ch=rbDanger][data-id="${a}"]`, '2');
-      await page.waitForFunction(async i => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_tul').rb.rows.find(r => r.id === i)?.danger === 2, a);
+      await until(async i => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_tul').rb.rows.find(r => r.id === i)?.danger === 2, a);
       assert.ok(await page.$eval(`[data-act=rbSymSave][data-id="${b}"]`, e => e.disabled), 'sin texto no se guarda');
       await page.click(`[data-act=rbSymSave][data-id="${a}"]`);
       await page.waitForFunction(() => /Cruce/.test(document.querySelector('#toast')?.textContent || ''));
       await page.waitForSelector(`[data-ch=rbSym][data-id="${b}"]`);
       await page.selectOption(`[data-ch=rbSym][data-id="${b}"]`, '0');
-      await page.waitForFunction(async i => { const r = (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_tul').rb.rows.find(x => x.id === i);
+      await until(async i => { const r = (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_tul').rb.rows.find(x => x.id === i);
         return r?.icon === '⬅' && r.text === 'Cruce' && r.danger === 2; }, b);
       assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.settings.rbSyms.length), 1);
       // quitar pregunta
       await page.click('.rb-syms summary'); page.once('dialog', d => d.accept()); await page.click('[data-act=rbSymDel][data-i="0"]');
-      await page.waitForFunction(async () => !(await import('./js/model.js')).S.settings.rbSyms.length);
+      await until(async () => !(await import('./js/model.js')).S.settings.rbSyms.length);
       // la flecha grande a tu gusto (Manu 2026-12-22): por dónde sigues, otros caminos y vuelta a la automática
       const tulOf = i => page.evaluate(async x => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_tul').rb.rows.find(r => r.id === x)?.tul ?? null, i);
       await page.click(`summary[data-act=rbTulOpen][data-id="${a}"]`);
       await page.click(`[data-act=rbTul][data-id="${a}"][data-k=t][data-v="90"]`);
-      await page.waitForFunction(async x => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_tul').rb.rows.find(r => r.id === x)?.tul?.t === 90, a);
+      await until(async x => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_tul').rb.rows.find(r => r.id === x)?.tul?.t === 90, a);
       assert.deepEqual(await tulOf(a), {t: 90, arms: [0], round: false}, 'parte de la de la pista (sus caminos), sin un camino donde ahora sigues');
       assert.ok(await page.$(`.rb-ed[data-id="${a}"] details.rb-tulx[open]`), 'sigue abierta tras el cambio');
       await page.click(`[data-act=rbTul][data-id="${a}"][data-k=n][data-v="-15"]`); await page.click(`[data-act=rbTul][data-id="${a}"][data-k=a][data-v="-90"]`);
-      await page.waitForFunction(async x => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_tul').rb.rows.find(r => r.id === x)?.tul?.arms?.includes(-90), a);
+      await until(async x => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_tul').rb.rows.find(r => r.id === x)?.tul?.arms?.includes(-90), a);
       assert.deepEqual(await tulOf(a), {t: 75, arms: [-90, 0], round: false});
       assert.match(await page.textContent(`.rb-ed[data-id="${a}"] .rb-tulx summary`), /dibujada por ti/);
       await page.click(`[data-act=rbTul][data-id="${a}"][data-k=auto]`);
-      await page.waitForFunction(async x => !(await import('./js/model.js')).S.layers.find(l => l.id === 'ly_tul').rb.rows.find(r => r.id === x)?.tul, a);
+      await until(async x => !(await import('./js/model.js')).S.layers.find(l => l.id === 'ly_tul').rb.rows.find(r => r.id === x)?.tul, a);
       await page.click('[data-act=rbDone]');
       // en Navegar, viñetas grandes como un roadbook de rally: km total, número, parcial, dibujo, texto y CAP
       // (con el GPS en la salida: una lectura reciente de otra prueba, lejos, daría la pista por acabada)
@@ -740,7 +744,7 @@ export default async () => {
       assert.equal(await page.isChecked('[data-ch=rbPart][data-id=coord]'), false, 'las coordenadas, de serie no');
       for (const x of ['cap', 'past', 'coord']) await page.click(`[data-ch=rbPart][data-id=${x}]`);
       await page.selectOption('[data-ch=rbCount]', '2');
-      await page.waitForFunction(async () => { const {S} = await import('./js/model.js'); return S.settings.rbCount === 2 && S.settings.rbHide?.includes('past'); });
+      await until(async () => { const {S} = await import('./js/model.js'); return S.settings.rbCount === 2 && S.settings.rbHide?.includes('past'); });
       await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.rb-rally .rb-card.next .rb-tulip');
       assert.equal(await page.locator('.rb-rally .rb-card').count(), 2);
       assert.equal(await page.$('.rb-rally .rb-capb'), null, 'sin CAP');
@@ -905,7 +909,7 @@ export default async () => {
       const rb = (await L()).find(l => l.id === 'ly_gen').rb;
       assert.ok(rb.rows.some(r => r.auto?.k === 'go'), 'con «Sigue» cada 4 km como mucho');
       await page.click('[data-act=rbOkSure]');
-      await page.waitForFunction(async () => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_gen').rb.rows.filter(r => r.auto).length === 1);
+      await until(async () => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_gen').rb.rows.filter(r => r.auto).length === 1);
       // la tabla marca con «?» lo que falta por revisar
       await page.click('[data-act=rbDone]'); await page.waitForSelector('table.roadbook .rb-auto');
       await page.click('[data-act=rbEdit]'); await page.waitForSelector('.rb-edit [data-act=rbOk]');
@@ -913,7 +917,7 @@ export default async () => {
       // generar otra vez no toca lo revisado; descartar quita una propuesta
       const n = (await L()).find(l => l.id === 'ly_gen').rb.rows.length;
       await pick('[data-act=rbGen]'); await page.click('[data-act=rbGenGo]');
-      await page.waitForFunction(async n => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_gen').rb.rows.length >= n, n);
+      await until(async n => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_gen').rb.rows.length >= n, n);
       assert.equal((await L()).find(l => l.id === 'ly_gen').rb.rows.filter(r => !r.auto).length, n, 'lo revisado sigue igual');
       const pend = await page.locator('.rb-edit [data-act=rbNo]').count();
       if (pend) { await page.click('.rb-edit [data-act=rbNo] >> nth=0'); await page.waitForFunction(p => document.querySelectorAll('.rb-edit [data-act=rbNo]').length === p - 1, pend); }
@@ -1003,7 +1007,7 @@ export default async () => {
       await page.click('[data-act=driveOff]');
       // solo con el GPS: sin ◀ ▶
       await go('ajustes'); await page.selectOption('[data-ch=rbAdv]', 'gps');
-      await page.waitForFunction(async () => (await import('./js/model.js')).S.settings.rbAdv === 'gps');
+      await until(async () => (await import('./js/model.js')).S.settings.rbAdv === 'gps');
       await go('mapa'); await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.drive-rb .rb-next');
       assert.equal(await page.$('.drive-rb [data-act=rbHand]'), null);
       await page.click('[data-act=driveOff]');
@@ -1078,7 +1082,7 @@ export default async () => {
       // al llegar, se quita solo
       await fixAt(g.lat, g.lon + 0.0005);
       await toastIs(/Has llegado a Punto elegido/);
-      await page.waitForFunction(async () => !(await import('./js/model.js')).S.settings.goal);
+      await until(async () => !(await import('./js/model.js')).S.settings.goal);
       // el destino no viaja al sincronizar (es de este móvil)
       assert.ok(await page.evaluate(async () => { const s = await import('./js/sync.js'); const {S} = await import('./js/model.js');
         S.settings.goal = {lat: 1, lon: 2, name: '', kind: 'point'}; const out = !('goal' in s.payload(S).settings); delete S.settings.goal; return out; }));
@@ -1145,7 +1149,7 @@ export default async () => {
       // la altura de vadeo se pone en Vehículo › Medidas y peso
       await go('vehiculo');
       await page.fill('[data-ch=vehicle][data-k=ford]', '0,6'); await page.press('[data-ch=vehicle][data-k=ford]', 'Tab');
-      await page.waitForFunction(async () => (await import('./js/model.js')).S.vehicle.ford === 0.6);
+      await until(async () => (await import('./js/model.js')).S.vehicle.ford === 0.6);
       await go('mapa');
       await page.click('.tracks .trk:last-child [data-act=fitGet]');
       await page.waitForSelector('.tracks .trk:last-child .fitl summary');
@@ -1189,7 +1193,7 @@ export default async () => {
       assert.equal(await page.getAttribute(btn, 'aria-pressed'), 'true');
       assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.layers.at(-1).checked), await page.evaluate(async () => (await import('./js/util.js')).today()));
       await pick(btn);
-      await page.waitForFunction(async () => !('checked' in (await import('./js/model.js')).S.layers.at(-1)));
+      await until(async () => !('checked' in (await import('./js/model.js')).S.layers.at(-1)));
     } finally {
       await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); await save(); }, before);
     }
@@ -1200,7 +1204,7 @@ export default async () => {
     const sel = '[data-ch=power]'; // i18n: no
     assert.match(await page.textContent(`${sel} option[value=""]`), /Automático \(ahora: (Ligero|Normal|Completo)\)/);
     await page.selectOption(sel, 'lite');
-    await page.waitForFunction(async () => (await import('./js/model.js')).S.settings.power === 'lite');
+    await until(async () => (await import('./js/model.js')).S.settings.power === 'lite');
     await go('mapa'); await page.waitForSelector('#lmap.leaflet-container');
     assert.equal(await page.$eval('#lmap', e => e.classList.contains('leaflet-fade-anim')), false, 'Ligero: sin animaciones');
     assert.equal(await page.evaluate(async () => (await import('./js/power.js')).powerOpts().relief), false);
@@ -1218,7 +1222,7 @@ export default async () => {
     await page.evaluate(() => { window.requestAnimationFrame = window.__raf; window.xoPaintCheck = false; }); // lo de antes, para las pruebas siguientes
     // volver a Automático olvida los tirones medidos y no se sincroniza
     await go('ajustes'); await page.selectOption(sel, 'normal'); await page.selectOption(sel, '');
-    await page.waitForFunction(async () => { const st = (await import('./js/model.js')).S.settings; return !('power' in st) && !st.powerSlow; });
+    await until(async () => { const st = (await import('./js/model.js')).S.settings; return !('power' in st) && !st.powerSlow; });
   });
 
   await ok('fotos del día en el mapa: por el GPS de la foto o, sin él, por la hora en lo grabado (fase 7)', async () => {

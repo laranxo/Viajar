@@ -105,7 +105,8 @@ export default async () => {
       navigator.serviceWorker.controller.postMessage('version', [ch.port2]);
     }));
     // «Buscar actualizaciones» en el centro de la pantalla: abajo lo tapan el menú y el aviso «¿Actualizar?» (WebKit lo deja al borde)
-    const check = () => p.locator('[data-act=appCheck]').evaluate(b => { b.scrollIntoView({block: 'center'}); b.click(); });
+    // (buscarlo y pulsarlo de una vez: si la pantalla se repinta en medio, se pulsaría uno que ya no está)
+    const check = () => p.evaluate(() => { const b = document.querySelector('[data-act=appCheck]'); b.scrollIntoView({block: 'center'}); b.click(); });
     try {
       await p.goto(URL0 + '#ajustes');
       await p.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 15000});
