@@ -1,7 +1,7 @@
 // Mapa propio (js/basemap.js): qué zonas se ponen en el mapa según lo que se ve.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {inView, quietTiles} from '../js/basemap.js';
+import {inView, quietTiles, tileIn} from '../js/basemap.js';
 
 const ES = [-9.4, 36, 3.4, 43.8];
 const view = (w, s, e, n) => ({w, s, e, n});
@@ -35,4 +35,10 @@ test('relieve que no llega: la tesela queda sin pintar, sin error sin capturar; 
   const asked = [], good = quietTiles({getHeader: async () => ({tileType: 2}), getZxy: async (...a) => { asked.push(a); return {data: 'x'}; }});
   assert.deepEqual([await good.getHeader(), await good.getZxy(6, 1, 2, 'señal')], [{tileType: 2}, {data: 'x'}]);
   assert.deepEqual(asked, [[6, 1, 2, 'señal']]);
+});
+
+test('una tesela de datos que no llegó: en qué teselas del mapa se ve (el mapa detallado pinta cada una en varias)', () => {
+  assert.ok(tileIn('6/31/25', {z: 6, x: 31, y: 25})); assert.ok(!tileIn('6/31/25', {z: 6, x: 31, y: 26}));
+  assert.ok(tileIn('6/31/25', {z: 7, x: 63, y: 50})); assert.ok(tileIn('6/31/25', {z: 9, x: 255, y: 207}));
+  assert.ok(!tileIn('6/31/25', {z: 7, x: 64, y: 50})); assert.ok(tileIn('6/31/25', {z: 5, x: 15, y: 12}));
 });

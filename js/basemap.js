@@ -208,8 +208,7 @@ export const routeMapsTodo = async (R, indexes) => (await routeMapsState(R, 0, i
 // Direcciones ya resueltas, compartidas por todas las capas: repintar el Mapa no vuelve a pedir la redirección.
 const resolved = new Map();
 class RedirectedSource {
-  /** lost(): se llama cuando una lectura no llega por la red (tras repetirla). */
-  constructor(url, lost) { this.url = url; this.lost = lost; }
+  constructor(url) { this.url = url; }
   getKey() { return this.url; }
   async getBytes(offset, length, signal, etag) {
     for (let retry = false; ; retry = true) {
@@ -227,7 +226,7 @@ class RedirectedSource {
         // «TypeError: Load failed» y la capa de relieve de pmtiles solo calla los AbortError: se pasa como tal.
         if (signal?.aborted) throw e?.name === 'AbortError' ? e : new DOMException(e?.message || 'aborted', 'AbortError'); // i18n: no
         if (resolved.get(this.url) === src) resolved.delete(this.url);
-        if (retry) { if (e?.name === 'TypeError') this.lost(); throw e; } // i18n: no (sin red, fetch da TypeError)
+        if (retry) throw e;
       }
     }
   }
@@ -245,8 +244,8 @@ function tileCache() {
   return cache;
 }
 
-/** Fuente PMTiles de una zona, {src, saved}: la copia del móvil si existe (lee trozos del archivo), si no la web por rangos (lost(): una lectura no llegó); null si no hay. */
-async function source(c, info, set, lost) {
+/** Fuente PMTiles de una zona, {src, saved}: la copia del móvil si existe (lee trozos del archivo), si no la web por rangos; null si no hay. */
+async function source(c, info, set) {
   const hit = await (await caches.open(CACHE)).match(SETS[set].local + info.file);
   if (hit) {
     // El archivo se lee la primera vez que se pide una tesela suya: solo ocupan memoria los mapas que se ven
@@ -255,7 +254,7 @@ async function source(c, info, set, lost) {
     return {saved: true, src: new window.pmtiles.PMTiles({getKey: () => set + c,
       getBytes: async (offset, length) => ({data: await (await (blob ??= hit.blob())).slice(offset, offset + length).arrayBuffer()})})};
   }
-  return navigator.onLine ? {saved: false, src: new window.pmtiles.PMTiles(new RedirectedSource(setUrl(set) + info.file, lost), tileCache())} : null;
+  return navigator.onLine ? {saved: false, src: new window.pmtiles.PMTiles(new RedirectedSource(setUrl(set) + info.file), tileCache())} : null;
 }
 const bounds = b => [[b[1], b[0]], [b[3], b[2]]];
 
@@ -297,28 +296,48 @@ function zonesLayer(L, zones, options) {
 /**
  * Las zonas del índice que se pueden leer (guardadas o con conexión), para zonesLayer; layer(fuente, opciones, info): su
  * capa. El orden donde se pisan no depende de cuál se vio antes: las guardadas, encima de las que se leen de la red (que
- * sin cobertura pintan el fondo liso), y luego el del índice. reload(capa): vuelve a pedir lo que no llegó.
+ * sin cobertura pintan el fondo liso), y luego el del índice.
  */
-async function readable(index, set, layer, reload) {
-  const all = Object.entries(index.countries), gone = all.map(() => ({bad: false, next: 0, wait: 0}));
-  const got = await Promise.all(all.map(([c, info], i) => source(c, info, set, () => { gone[i].bad = true; })));
-  return all.flatMap(([, info], i) => got[i] ? {bbox: info.bbox,
-    make() { return layer(got[i].src, {bounds: bounds(info.bbox), zIndex: i + 1 + (got[i].saved ? all.length : 0)}, info); },
+async function readable(index, set, layer) {
+  const all = Object.entries(index.countries), got = await Promise.all(all.map(([c, info]) => source(c, info, set)));
+  return all.flatMap(([, info], i) => got[i] ? {bbox: info.bbox, lost: new Set(), next: 0, wait: 0,
+    make() { return layer(noteLost(got[i].src, this.lost), {bounds: bounds(info.bbox), zIndex: i + 1 + (got[i].saved ? all.length : 0)}, info); },
     again() {
-      const g = gone[i], now = Date.now();
-      if (now < g.next) return; // el último intento aún puede estar en marcha
-      if (!g.bad) { g.wait = 0; return; }
-      g.bad = false; g.wait = Math.min(g.wait * 2 || RETRY.every, RETRY.max); g.next = now + g.wait;
-      reload(this.layer);
+      const now = Date.now();
+      if (now < this.next) return; // el último intento aún puede estar en marcha
+      if (!redoLost(this.layer, this.lost)) { this.wait = 0; return; }
+      this.wait = Math.min(this.wait * 2 || RETRY.every, RETRY.max); this.next = now + this.wait;
     }} : []);
+}
+/** La misma fuente, apuntando en lost («z/x/y») las teselas que no llegan por falta de red y borrando las que sí. */
+const noteLost = (src, lost) => ({
+  getHeader: () => src.getHeader(),
+  getZxy: (z, x, y, signal) => src.getZxy(z, x, y, signal).then(d => { lost.delete(`${z}/${x}/${y}`); return d; }, e => {
+    if (!signal?.aborted && e?.name === 'TypeError') lost.add(`${z}/${x}/${y}`); // i18n: no (sin red, fetch da TypeError)
+    throw e;
+  })
+});
+/** ¿La tesela de datos key («z/x/y») se ve en la del mapa c ({z, x, y})? El mapa detallado pinta cada una en varias más cercanas. */
+export function tileIn(key, c) {
+  const [z, x, y] = key.split('/').map(Number), n = c.z - z;
+  return n >= 0 ? c.x >> n === x && c.y >> n === y : x >> -n === c.x && y >> -n === c.y;
+}
+/** Vuelve a pedir solo las teselas del zoom de ahora a las que les falta algo; las demás no se tocan. Devuelve si había alguna. */
+function redoLost(layer, lost) {
+  let any = false;
+  for (const k of lost.size ? Object.keys(layer._tiles) : []) {
+    const c = layer._wrapCoords(layer._keyToTileCoords(k)), miss = c.z === layer._tileZoom && [...lost].some(x => tileIn(x, c));
+    if (miss) { any = true; layer._removeTile(k); }
+  }
+  if (any) { lost.clear(); layer._update(); }
+  return any;
 }
 
 /** Capa de Leaflet con los países disponibles (los descargados aunque no haya red); en el mapa, solo los que se ven. */
 export async function ownBaseLayer(L, index) {
   if (!index || !window.protomapsL || !window.pmtiles) return L.layerGroup();
   const zones = await readable(index, 'maps', (url, opts, info) => window.protomapsL.leafletLayer({...opts, url, flavor: 'light', lang: getLang(),
-    maxDataZoom: info.maxzoom, attribution: ''}), // los créditos, en la capa que las junta
-  layer => { layer.clearLayout(); layer.rerenderTiles(); }); // lo que ya llegó sale de su memoria, sin volver a la red
+    maxDataZoom: info.maxzoom, attribution: ''})); // los créditos, en la capa que las junta
   return zonesLayer(L, zones, {attribution: attribution()});
 }
 
@@ -329,14 +348,12 @@ export async function ownBaseLayer(L, index) {
  * (archivo que ya no está o dañado) se pasa a broken, una vez por zona.
  */
 export function quietTiles(src, broken) {
-  let told = false; const lost = new Set();
+  let told = false;
   const fail = e => { if (!told && !['AbortError', 'TypeError'].includes(e?.name)) { told = true; broken(e); } }; // i18n: no (sin red, fetch da TypeError)
   return {
     getHeader: () => src.getHeader().catch(e => { fail(e); return {}; }),
-    lost, // teselas que no llegaron, «z/x/y» (redoLost)
-    getZxy: (z, x, y, signal) => src.getZxy(z, x, y, signal).catch(e => {
-      fail(e); if (!signal?.aborted) lost.add(`${z}/${x}/${y}`);
-      throw e?.name === 'AbortError' ? e : new DOMException(e?.message || '', 'AbortError'); // i18n: no
+    getZxy: (...a) => src.getZxy(...a).catch(e => {
+      fail(e); throw e?.name === 'AbortError' ? e : new DOMException(e?.message || '', 'AbortError'); // i18n: no
     })
   };
 }
@@ -348,21 +365,9 @@ export function quietTiles(src, broken) {
 export async function reliefLayer(L, index, pane) {
   if (!index || !window.pmtiles?.leafletRasterLayer) return L.layerGroup();
   // Las teselas de relieve son decoración: alt vacío para que el lector de pantalla no las lea (WCAG 1.1.1; PMTiles no lo pone)
-  const zones = await readable(index, 'relief', (src, opts, info) => {
-    const tiles = quietTiles(src, e => logError(e, info.file, false));
-    const layer = window.pmtiles.leafletRasterLayer(tiles, {...opts, pane, maxNativeZoom: info.maxzoom, maxZoom: RELIEF_ZOOM});
-    layer.lost = tiles.lost;
-    return layer.on('tileloadstart', e => { e.tile.alt = ''; }); // i18n: no (evento de Leaflet)
-  }, redoLost);
+  const zones = await readable(index, 'relief', (src, opts, info) => window.pmtiles.leafletRasterLayer(quietTiles(src, e => logError(e, info.file, false)),
+    {...opts, pane, maxNativeZoom: info.maxzoom, maxZoom: RELIEF_ZOOM}).on('tileloadstart', e => { e.tile.alt = ''; }));
   return zonesLayer(L, zones, {attribution: reliefAttribution(), maxZoom: RELIEF_ZOOM});
-}
-/** Vuelve a pedir solo las teselas de relieve que no llegaron; las demás no se tocan. */
-function redoLost(layer) {
-  for (const k of Object.keys(layer._tiles)) {
-    const c = layer._wrapCoords(layer._keyToTileCoords(k));
-    if (layer.lost.has(`${c.z}/${c.x}/${c.y}`)) layer._removeTile(k);
-  }
-  layer.lost.clear(); layer._update();
 }
 /** Zoom hasta el que se amplía el relieve (el del mapa de OpenStreetMap). */
 const RELIEF_ZOOM = 19;
