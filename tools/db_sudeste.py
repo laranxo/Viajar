@@ -41,6 +41,7 @@ SRC = {
  "byt_la": ("Budget Your Trip – Laos: gasto medio de los viajeros", "https://www.budgetyourtrip.com/laos", "E"),
  "byt_kh": ("Budget Your Trip – Camboya: gasto medio de los viajeros", "https://www.budgetyourtrip.com/cambodia", "E"),
  "byt_id": ("Budget Your Trip – Indonesia: gasto medio de los viajeros", "https://www.budgetyourtrip.com/indonesia", "E"),
+ "byt_han": ("Budget Your Trip – Hanói: gasto medio de los viajeros", "https://www.budgetyourtrip.com/vietnam/hanoi", "E"),
  "iveco_sea": ("IVECO – Red de concesionarios y talleres del sudeste asiático", "https://www.iveco.com/asia/discover-iveco/dealer-networks-and-service-points", "C"),
  "iveco_my": ("IVECO Malasia", "https://www.iveco.com/MALAYSIA", "C"),
  "ssk_th": ("The Nation – SSK, distribuidor de IVECO en Tailandia", "https://nationthailand.com/tech/30243069", "D"),
@@ -166,7 +167,7 @@ def add(g):
 
     # ---------- Coste de vida ----------
     vida = {TH: ("byt_th", 472, 2022), MY: ("byt_my", 64, 327), LA: ("byt_la", 120610, 248277), KH: ("byt_kh", 48214, 101074),
-            ID: ("byt_id", 188083, 670071)}
+            ID: ("byt_id", 188083, 670071), VN: ("byt_han", 331977, 1254792)}
     for c, (s, comida, hotel) in vida.items():
         cur = COUNTRIES[c]["cur"]
         d(c, "vida", "comida_pp_dia", "Comida por persona y día", comida, "/persona/día", cur, s, "estimado", "baja", "Gasto medio de los viajeros, sin fecha.")
@@ -174,9 +175,6 @@ def add(g):
         d(c, "vida", "camping_noche", "Acampada por noche (como mucho, lo de un hotel)", hotel, "/noche", cur, s, "estimado", "baja",
           "Dato dudoso: no hay precios de acampada con fuente. Se cuenta el precio medio del hotel (Budget Your Trip) para no quedarse "
           "corto: cambia la cifra por lo que te cobren.")
-    for k, label, unit in (("comida_pp_dia", "Comida por persona y día", "/persona/día"), ("hotel_noche", "Hotel, habitación doble por noche", "/noche"),
-                           ("camping_noche", "Acampada por noche", "/noche")):
-        P(VN, "vida", k, label, unit, "VND", "Sin precio con fuente.")
 
     # ---------- Mantenimiento ----------
     taller = "Confirma el taller antes de ir; también puedes usar «Buscar talleres en OpenStreetMap» en Mantenimiento."

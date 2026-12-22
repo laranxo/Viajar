@@ -148,7 +148,7 @@ const H = {
   "js/fitdays.js": "53316ddc033e",
   "js/meteo.js": "acaec65a470d",
   "js/alerts.js": "3650349b35e4",
-  "js/retplan.js": "c6418b84db66",
+  "js/retplan.js": "033938d215be",
   "js/radio.js": "9e9b41a49a75",
   "js/drones.js": "58130ab0e847",
   "js/pets.js": "e09e99719be3",
