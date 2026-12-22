@@ -9,10 +9,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.326.0 · 2026-12-22
-- 🛕 Tres países nuevos en el subcontinente indio: India, Nepal y Pakistán, con gasóleo, cambio, visados, Carnet de Passages, peajes, coste de vida, talleres y teléfonos de emergencia. Ninguno tiene Carta Verde. (PR 999)
-- ⚠️ El aviso de Exteriores sale claro: en Pakistán, «buena parte del territorio no es seguro», Baluchistán totalmente desaconsejado y el tramo de la carretera del Karakórum entre Abbottabad y Gilgit «especialmente desaconsejable»; en la India y Nepal, las zonas que conviene evitar. (PR 999)
-- 🗺️ Tres rutas base nuevas: el Rajastán en dos semanas (Delhi, Agra, Jaipur, Udaipur), de Delhi a Katmandú por Varanasi, Lumbini, Pokhara y Chitwan, y la carretera del Karakórum de Lahore a Hunza, con el aviso al principio de su ficha. Con mapas sin conexión y clima. (PR 999)
-- 🛂 Fronteras: Sunauli entre la India y Nepal, Wagah cerrada desde 2025 y Taftan con Irán, desaconsejado. Drones prohibidos en Pakistán, requisados en la India y con registro en Nepal. (PR 999)
+- 🛕 Tres países nuevos en el subcontinente indio: India, Nepal y Pakistán, con gasóleo, cambio, visados, Carnet de Passages, peajes, coste de vida, talleres y teléfonos de emergencia. Ninguno tiene Carta Verde. (PR 253)
+- ⚠️ El aviso de Exteriores sale claro: en Pakistán, «buena parte del territorio no es seguro», Baluchistán totalmente desaconsejado y el tramo de la carretera del Karakórum entre Abbottabad y Gilgit «especialmente desaconsejable», con un aviso en rojo en el plan si tu ruta pasa por él; en la India y Nepal, las zonas que conviene evitar, también en los avisos del plan. (PR 253)
+- 🗺️ Tres rutas base nuevas: el Rajastán en dos semanas (Delhi, Agra, Jaipur, Udaipur), de Delhi a Katmandú por Varanasi, Lumbini, Pokhara y Chitwan, y la carretera del Karakórum de Lahore a Hunza, con el aviso al principio de su ficha. Con mapas sin conexión y clima. (PR 253)
+- 🛂 Fronteras: Sunauli entre la India y Nepal, Wagah cerrada desde 2025 y Taftan con Irán, desaconsejado. Drones prohibidos en Pakistán, requisados en la India y con registro en Nepal. (PR 253)
 
 ## 2.323.0 · 2026-12-22
 - 🕌 Cuatro países nuevos en Oriente Medio: Jordania, Arabia Saudí, Emiratos Árabes Unidos y Omán, con gasóleo, cambio, visados, aduanas, seguro de cada país (ninguno tiene Carta Verde), coste de vida, talleres IVECO y teléfonos de emergencia. El aviso de Exteriores, que pide aplazar el viaje a los cuatro por el conflicto regional, sale en cada uno. (PR 250)

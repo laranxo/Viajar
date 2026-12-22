@@ -6,16 +6,18 @@ import {fdate, isDay} from './util.js';
 export const LEVELS = labels('risk', ['bajo', 'medio', 'alto', 'extremo']); // i18n: claves risk.*
 
 /**
- * Avisos para el panel: países del viaje con zonas de riesgo alto o extremo,
+ * Avisos para el panel: países del viaje con zonas de riesgo alto o extremo, el tramo concreto que el MAEC desaconseja
+ * si la ruta pasa por él (avoid: {places: [ids de lugares], text}, p. ej. el Karakórum entre Abbottabad y Gilgit),
  * y fichas que el MAEC ha actualizado desde la última vez que las marcaste como vistas.
- * seen: {país: fecha 'updated' que viste}.
+ * seen: {país: fecha 'updated' que viste}; stops: ids de los lugares de la ruta.
  */
-export function safetyWarnings(safety, countries, seen = {}, cname = c => c) {
-  const w = [];
+export function safetyWarnings(safety, countries, seen = {}, cname = c => c, stops = []) {
+  const w = [], on = new Set(stops);
   for (const c of countries) {
     const x = safety?.[c];
     if (!x) continue;
     const v = {c: cname(c), date: fdate(x.updated), seen: fdate(seen[c])};
+    if (x.avoid?.places?.some(p => on.has(p))) w.push(['bad', t('safety.w.avoid', {...v, txt: x.avoid.text})]);
     if (x.worst === 'extremo') w.push(['bad', t('safety.w.extreme', v)]);
     else if (x.worst === 'alto') w.push(['warn', t('safety.w.high', v)]);
     if (seen[c] && seen[c] !== x.updated) w.push(['warn', t('safety.w.new', v)]);

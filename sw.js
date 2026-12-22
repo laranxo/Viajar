@@ -31,13 +31,13 @@ const H = {
   "js/route.js": "86ac414e1852",
   "js/stopsui.js": "86f21d32c60d",
   "js/i18n.js": "a9a85272fe17",
-  "js/dbtext.js": "ef8b99194757",
+  "js/dbtext.js": "35fbd33b485a",
   "js/brands.js": "1384dc4b5360",
-  "locales/es.json": "02fd8968690b",
-  "locales/en.json": "9eea820cb5c9",
-  "locales/fr.json": "1a3e89b3d412",
-  "locales/de.json": "d4dc9657f5ac",
-  "locales/it.json": "4ff0fdbff20a",
+  "locales/es.json": "ccdfa07dbf0f",
+  "locales/en.json": "8fa70490bee3",
+  "locales/fr.json": "911d389b953a",
+  "locales/de.json": "976f771aa7cc",
+  "locales/it.json": "6aabec24385d",
   "js/money.js": "0a185c8b0c3c",
   "js/fxcalc.js": "e13d48428ce5",
   "js/theme.js": "4be14c12f79d",
@@ -72,7 +72,7 @@ const H = {
   "vendor/protomaps-leaflet.js": "26af014f7b1a",
   "js/supplies.js": "c76276f31171",
   "js/convoy.js": "ec5925e8cdc5",
-  "js/safety.js": "45c9683f0e01",
+  "js/safety.js": "148960c94f06",
   "js/safetyui.js": "3192b6cf31bd",
   "js/importer.js": "dca47dbcd819",
   "js/views/papeles.js": "96aabd406d29",
@@ -118,7 +118,7 @@ const H = {
   "js/defaults.js": "512cd5b622c7",
   "js/countries.js": "b2ff63bf2bb9",
   "js/geo.js": "fe01ebddbb73",
-  "js/calc.js": "9a5dd7745ebc",
+  "js/calc.js": "26efbec4a478",
   "js/online.js": "5c37d89d1c46",
   "js/net.js": "aa0f746ddc2c",
   "js/elevnet.js": "82769344d62c",
@@ -215,7 +215,7 @@ const H = {
   "js/curves.js": "fad844c4c775",
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
-  "CHANGELOG.md": "f3e11227876a"
+  "CHANGELOG.md": "f9bb0a7c61b6"
 };
 const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v';
 // Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día

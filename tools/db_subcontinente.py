@@ -149,17 +149,19 @@ def add(g):
     # ---------- Coste de vida ----------
     d(IN, "vida", "comida_pp_dia", "Comida por persona y día", 468, "/persona/día", "INR", "byt_in", "estimado", "baja", "Gasto medio de los viajeros, sin fecha.")
     d(IN, "vida", "hotel_noche", "Hotel, habitación doble por noche", 2350, "/noche", "INR", "byt_in", "estimado", "baja", "Gasto medio de los viajeros, sin fecha.")
-    d(IN, "vida", "camping_noche", "Acampada por noche", 0, "/noche", "INR", "tripoto_in", "estimado", "baja",
-      "Dato dudoso: no hay normas sobre acampar ni apenas campings; en sitios públicos la policía o los guardas forestales pueden hacerte irte. "
-      "Los terrenos privados cobran a veces lo mismo que una habitación.")
+    d(IN, "vida", "camping_noche", "Acampada por noche (como mucho, lo de un hotel)", 2350, "/noche", "INR", "tripoto_in", "estimado", "baja",
+      "Dato dudoso: no hay normas sobre acampar ni apenas campings; en sitios públicos la policía o los guardas forestales pueden hacerte irte, y "
+      "los terrenos privados cobran a veces lo mismo que una habitación. Se cuenta el precio medio del hotel (Budget Your Trip) para no quedarse corto.")
     d(NP, "vida", "comida_pp_dia", "Comida por persona y día", 880, "/persona/día", "NPR", "byt_np", "estimado", "baja", "Gasto medio de los viajeros, sin fecha.")
     d(NP, "vida", "hotel_noche", "Hotel, habitación doble por noche", 2818, "/noche", "NPR", "byt_np", "estimado", "baja", "Gasto medio de los viajeros, sin fecha.")
-    d(NP, "vida", "camping_noche", "Acampada por noche", 0, "/noche", "NPR", "ntb_camp", "estimado", "baja",
-      "Dato dudoso: hay campings en Nagarkot, Pokhara, Chitlang o Shivapuri, pero sin precio publicado; cuenta lo que te cobren.")
+    d(NP, "vida", "camping_noche", "Acampada por noche (como mucho, lo de un hotel)", 2818, "/noche", "NPR", "ntb_camp", "estimado", "baja",
+      "Dato dudoso: hay campings en Nagarkot, Pokhara, Chitlang o Shivapuri, pero sin precio publicado. Se cuenta el precio medio del hotel "
+      "(Budget Your Trip) para no quedarse corto: cambia la cifra por lo que te cobren.")
     d(PK, "vida", "comida_pp_dia", "Comida por persona y día", 2975, "/persona/día", "PKR", "byt_pk", "estimado", "baja", "Gasto medio de los viajeros, sin fecha.")
     d(PK, "vida", "hotel_noche", "Hotel, habitación doble por noche", 10619, "/noche", "PKR", "byt_pk", "estimado", "baja", "Gasto medio de los viajeros, sin fecha.")
-    d(PK, "vida", "camping_noche", "Acampada por noche", 0, "/noche", "PKR", "gb_camp", "estimado", "baja",
-      "Dato dudoso: en Gilgit-Baltistán solo en zonas de acampada y con permiso del Departamento de Turismo, que no publica el precio.")
+    d(PK, "vida", "camping_noche", "Acampada por noche (como mucho, lo de un hotel)", 5309, "/noche", "PKR", "gb_camp", "estimado", "baja",
+      "Dato dudoso: en Gilgit-Baltistán solo en zonas de acampada y con permiso del Departamento de Turismo, que no publica el precio. Se cuenta "
+      "el precio medio de una noche de hotel para una persona (Budget Your Trip) para no quedarse corto.")
 
     # ---------- Mantenimiento ----------
     taller = "Confirma el taller antes de ir; también puedes usar «Buscar talleres en OpenStreetMap» en Mantenimiento."
@@ -189,7 +191,7 @@ def add(g):
           "El paso más usado hacia Lumbini y Pokhara. Otros: Raxaul–Birgunj, Banbasa–Gaddachauki y Rupaidiha–Jamunaha. Visado de Nepal en la frontera.",
           rel="media"),
         b(IN, PK, "Attari – Wagah", "cerrada", "maec_in", "Cerrada por la India desde el 23-04-2025, tras el atentado de Pahalgam (MAEC).", rel="alta"),
-        b("IR", PK, "Mirjaveh – Taftan", "abierta", "maec_pk",
+        b("IR", PK, "Mirjaveh – Taftan", "restringida", "maec_pk",
           "Dato dudoso: el MAEC desaconseja absolutamente Baluchistán y cualquier ruta por tierra con Irán; hace falta un permiso especial (NOC) y "
           "sin él pueden negarte la entrada.", rel="baja"),
     ]
@@ -207,25 +209,31 @@ def add(g):
         ["DEL", "AGR", "autopista"], ["AGR", "JAI", "autopista"], ["JAI", "UDR", "autopista"], ["UDR", "DEL", "autopista"]],
         "days": {IN: 14}})
     g["routes"].append({"id": "R_NEPAL", "name": "India y Nepal (Delhi … Varanasi … Lumbini … Pokhara … Chitwan … Katmandú)", "legs": [
-        ["DEL", "VNS", "autopista"], ["VNS", "BWA", "convencional"], ["BWA", "LUM", "convencional"], ["LUM", "PKR", "convencional"],
-        ["PKR", "CTW", "convencional"], ["CTW", "KTM", "convencional"]],
+        ["DEL", "VNS", "autopista"], ["VNS", "BWA", "convencional"], ["BWA", "LUM", "convencional"], ["LUM", "PKR", "montana"],
+        ["PKR", "CTW", "montana"], ["CTW", "KTM", "montana"]],
         "days": {IN: 5, NP: 16}})
     g["routes"].append({"id": "R_KARAKORUM", "name": "Pakistán: carretera del Karakórum (Lahore … Islamabad … Gilgit … Hunza … Passu)", "legs": [
-        ["LHE", "ISB", "autopista"], ["ISB", "ABT", "autopista"], ["ABT", "BSM", "convencional"], ["BSM", "CHL", "convencional"],
-        ["CHL", "GIL", "convencional"], ["GIL", "KRM", "convencional"], ["KRM", "PSU", "convencional"]],
+        ["LHE", "ISB", "autopista"], ["ISB", "ABT", "autopista"], ["ABT", "BSM", "montana"], ["BSM", "CHL", "montana"],
+        ["CHL", "GIL", "montana"], ["GIL", "KRM", "montana"], ["KRM", "PSU", "montana"]],
         "days": {PK: 16}})
 
     # ---------- Seguridad ----------
-    def safety(c, updated, worst, summary):
+    def safety(c, updated, worst, summary, avoid=None):
         g["safety"][c] = {"source_name": "MAEC – Recomendaciones de viaje", "url": SRC["maec_" + c.lower()][1], "source_type": "A", "updated": updated,
                           "consulted": HOY, "worst": worst, "summary": summary, "status": "confirmado"}
-    safety(IN, "2026-09-04", "medio",
+        if avoid:  # tramo que el MAEC desaconseja en concreto: aviso rojo si la ruta pasa por esos lugares (js/safety.js)
+            g["safety"][c]["avoid"] = avoid
+    # «alto»: el MAEC señala zonas que hay que evitar (como en Turquía o México); sale como aviso en el plan.
+    safety(IN, "2026-09-04", "alto",
            "El MAEC pide viajar con precaución y no ir a algunas zonas: el valle de Cachemira y Jammu (salvo la ciudad), Manipur (solo en avión, nunca "
            "por carretera), la franja de la frontera con Pakistán en Punjab, Rajastán y Gujarat, y las zonas rurales del noreste y de la guerrilla "
            "naxalita. Drones: si te descubren uno, te retienen el pasaporte, te lo confiscan y te multan. Policía 100 (112 desde el móvil), bomberos 101, ambulancia 102.")
-    safety(NP, "2026-09-07", "medio",
+    safety(NP, "2026-09-07", "alto",
            "El MAEC pide viajar con precaución y no ir a la zona de las inundaciones: Rasuwa, Gorkha, Nuwakot y Dhading, y las orillas del Bhote Koshi "
            "y el Trishuli. Hay protestas que empiezan de golpe (graves en septiembre de 2025): evítalas. Policía 100, bomberos 101.")
     safety(PK, "2026-11-27", "alto", AVISO_PK + " Islamabad es la zona de menos riesgo; Punjab, Sindh y Gilgit-Baltistán, de riesgo medio. "
-           "Policía y ambulancia 15.")
+           "Policía y ambulancia 15.",
+           {"places": ["ABT", "BSM", "CHL", "GIL"],
+            "text": "en la carretera del Karakórum, el tramo entre Abbottabad y Gilgit es «especialmente desaconsejable», y los desprendimientos "
+                    "lo cortan durante horas."})
     g["HOY"] = prev
