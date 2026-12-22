@@ -13,6 +13,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - 🔢 Los números, siempre con el decimal de tu idioma, también dentro de los campos (Vehículo, Presupuesto, Países, Ajustes). El cambio ya no repite la moneda («10,95 MAD/EUR»), la gráfica del Diario pone «14 dic» y cada gasto enseña su importe y la equivalencia en euros sin partirlos. (PR 267)
 - ✎ Más sitio para escribir: buscador de paradas, nombres, notas de varias líneas en Papeles y Países, y recambios. En Ajustes › Partidas, «Fusionar en…» pasa a su «⋯». El botón «Desplegar todo» y las flechas son más pequeños, y en Datos cada «Coste del visado» dice de qué pasaporte es. (PR 267)
 
+## 2.339.0 · 2026-12-22
+- 🧭 Navegar se abre mucho antes con conexión: el mapa prepara solo las zonas que se ven, y no las de todos los países a la vez. También se nota al abrir el Mapa. (PR 269)
+
 ## 2.338.0 · 2026-12-22
 - ⚒️ Soldador y 🔵 AdBlue: dos categorías nuevas al buscar sitios útiles por la ruta (en «＋ N más»). Soldador: talleres de soldadura y cerrajería metálica de OpenStreetMap, para arreglar un chasis, un soporte o un enganche roto. AdBlue: gasolineras que lo venden (el aditivo de muchos diésel modernos); una gasolinera con GLP y AdBlue sale en las dos. (PR 268)
 
