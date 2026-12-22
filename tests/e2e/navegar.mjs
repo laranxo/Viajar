@@ -692,6 +692,10 @@ export default async () => {
           over: !!(f && n && !(f.bottom <= n.top || n.bottom <= f.top || f.right <= n.left || n.right <= f.left))}; });
       assert.ok(fit.rb <= fit.btns + 1, `el roadbook cabe encima de Anterior/Llegué sin deslizar (${fit.rb} > ${fit.btns})`);
       assert.equal(fit.hand, 2, '◀ ▶ a los lados de «Siguiente casilla»'); assert.ok(!fit.over, 'la siguiente parada no tapa ◎');
+      // Manu 2026-12-22: el aviso de pantalla apagada, sin marco, y la barra de arriba fina (más mapa a la vista)
+      const top = await page.evaluate(() => { const c = document.querySelector('.navi .drive-top .chip.warn');
+        return {h: document.querySelector('.navi .drive-top').getBoundingClientRect().height, b: c ? parseFloat(getComputedStyle(c).borderTopWidth) : 0}; });
+      assert.equal(top.b, 0, 'el aviso, sin marco'); assert.ok(top.h <= 42, `la barra de arriba, fina (${top.h} px)`);
       await page.click('[data-act=driveOff]');
       // qué se ve, a tu gusto (Ajustes › Modo conducción): sin CAP, sin la pasada, con coordenadas y dos a la vez
       await go('ajustes'); await page.waitForSelector('[data-ch=rbPart][data-id=cap]');
