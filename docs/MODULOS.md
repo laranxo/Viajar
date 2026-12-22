@@ -167,6 +167,7 @@ aquí** en su grupo.
 | `js/feedback.js` | «💡 Sugerir o avisar» por correo o en el foro. |
 | `js/changelog.js` | Novedades: lee `CHANGELOG.md`. |
 | `js/stopsui.js` | Paradas de la ruta (Ruta y Mapa): añadir, ordenar, barra de la ruta. |
+| `js/findlocal.js` | Buscar sin conexión en lo guardado: lugares, ★ Mis sitios, sitios útiles, puntos y viñetas de tus pistas (sin DOM). |
 | `js/routeinfoui.js` | Ficha de la ruta base en Ruta y en el Cuaderno (`routeSheet`). |
 | `js/maplibs.js` | Carga las librerías del mapa (Leaflet, PMTiles, protomaps-leaflet) solo al abrir Mapa (A-15). |
 | `js/osmnote.js` | Avisar a OpenStreetMap desde la ficha de un sitio (D-13): nota anónima de OSM en el punto del sitio, en cola sin conexión (`S.osmNotes`, no se sincroniza). |

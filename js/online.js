@@ -1,8 +1,8 @@
 // Lo que necesita conexión y no tiene módulo propio: divisas, km reales (OSRM/ORS), ruta recorrida, búsqueda de
 // lugares, «Actualizar ahora» y la comprobación de conexiones. Alturas en elevnet.js, Overpass en osmnet.js y tiempo
 // y avisos en weathernet.js.
-import {S, place, routeCountries, loadDB, save, scn, journal, allPlaces, optIn} from './model.js';
-import {currencies, cname} from './countries.js';
+import {S, place, routeCountries, loadDB, save, scn, journal, optIn} from './model.js';
+import {currencies} from './countries.js';
 import {entriesOf, daysOf} from './journal.js';
 import {fitAll} from './fitdays.js';
 import {legKey, cachedRoute} from './geo.js';
@@ -260,14 +260,12 @@ export async function searchPlaces(q) {
   return (await r.json()).map(x => ({name: x.display_name, short: x.name || x.display_name.split(',')[0], lat: +x.lat, lon: +x.lon, country: (x.address?.country_code || '').toUpperCase()}));
 }
 /**
- * Busca un lugar: con conexión en Nominatim; sin conexión, si falla o si no encuentra nada, en los lugares guardados.
- * offline: true si no se pudo preguntar a Nominatim (para avisar).
+ * Busca un lugar en Nominatim si hay conexión: {results, offline}; offline: true si no se pudo preguntar (sin conexión o
+ * si falla), para buscar solo en lo guardado y avisar.
  */
 export async function findPlaces(q) {
-  let results = [], offline = !navigator.onLine;
-  if (!offline) { try { results = await searchPlaces(q); } catch { offline = true; } }
-  if (!results.length) { const k = q.toLowerCase(); results = allPlaces().filter(p => p.name.toLowerCase().includes(k)).map(p => ({name: `${p.name}, ${cname(p.country)}`, short: p.name, lat: p.lat, lon: p.lon, country: p.country})); }
-  return {results, offline};
+  if (!navigator.onLine) return {results: [], offline: true};
+  try { return {results: await searchPlaces(q), offline: false}; } catch { return {results: [], offline: true}; }
 }
 /** País y nombre del sitio en esas coordenadas (Nominatim): {cc, name}. */
 export async function reverseGeocode(lat, lon) {

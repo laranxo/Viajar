@@ -2,9 +2,8 @@
 // Sin DOM. Sirve para cualquier marca: si no hay ficha, la marca es la primera palabra y se busca por su nombre en
 // OpenStreetMap (online.updateOsmShops) y en la web (webSearchUrl).
 import {shopKind} from './vehicles.js';
+import {fold} from './util.js';
 
-/** Minúsculas y sin tildes, para comparar marcas («Citroën» = «citroen»). */
-const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 /** Marcas de dos palabras sin ficha propia (sus concesionarios en la base llevan este id). */
 const TWO_WORDS = {'land rover': 'land_rover', 'range rover': 'land_rover'}; // i18n: no (marcas)
 /** Palabras de «Marca y modelo» tal como las escribió el usuario. */
