@@ -1,6 +1,6 @@
 // Pruebas de pantalla: En ruta, modo conducción, Mapa y Navegar (seguir GPX, parcial, puntos, roadbook, potencia) y modo guantes.
-// Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {HF0, URL0, assert, browser, chooseFile, go, jpeg, ok, page, pick, readFile, until} from './comun.mjs';
+// Las corre tests/e2e.mjs, con su propio navegador y sus datos.
+import {HF0, URL0, assert, browser, chooseFile, go, jpeg, ok, page, pick, readFile, until, started} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -1308,7 +1308,7 @@ export default async () => {
     assert.ok(await h('button.sm') >= 48 && await h('button.sm') > before, 'botones pequeños más grandes'); // i18n: no
     assert.ok(await h('main button:not(.hq):not(.fold-b):not(.maxb)') >= 48);
     assert.ok(await h('input[data-ch=a11y][data-k=gloves]') >= 26, 'casilla grande'); // i18n: no
-    await page.reload(); await page.waitForTimeout(500);
+    await page.reload(); await started(); await page.waitForTimeout(500);
     assert.ok(await page.evaluate(() => document.documentElement.hasAttribute('data-guantes')), 'se mantiene al recargar'); // i18n: no
     await go('enruta');
     assert.ok(await h('[data-act=driveOn]') >= 48);

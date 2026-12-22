@@ -19,9 +19,9 @@ jobs:
       fail-fast: false
       matrix:
         browser: [chromium, webkit]
-        n: [1, 2, 3, 4, 5, 6, 7, 8]
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
         playwright: ['1.66.1']
-        exclude: [{browser: chromium, n: 5}, {browser: chromium, n: 6}, {browser: chromium, n: 7}, {browser: chromium, n: 8}]
+        exclude: [{browser: chromium, n: 3}, {browser: chromium, n: 4}, {browser: chromium, n: 5}, {browser: chromium, n: 6}, {browser: chromium, n: 7}, {browser: chromium, n: 8}, {browser: chromium, n: 9}, {browser: chromium, n: 10}]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

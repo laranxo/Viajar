@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Apoyo, Pro, administrador, fotos en binario, idiomas, privacidad y pantallas grandes.
-// Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {HF0, ROOT, URL0, allTabs, assert, browser, errors, gc, go, join, ok, page, readFile, send, pick, openFolds, openExample} from './comun.mjs';
+// Las corre tests/e2e.mjs, con su propio navegador y sus datos.
+import {HF0, ROOT, URL0, allTabs, assert, browser, errors, gc, go, join, ok, page, readFile, send, pick, openFolds, openExample, started} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -30,7 +30,7 @@ export default async () => {
     assert.ok((await page.evaluate(() => window.e2eToasts)).some(x => /Sin conexión/.test(x)), 'avisa sin conexión');
     await page.context().setOffline(false);
     // no se puede quitar: sin ✕ ni casilla, y si un móvil la tenía quitada (versión anterior), vuelve a salir
-    await page.evaluate(() => localStorage.setItem('xo.apoyo.pie', 'no')); await page.reload(); await page.waitForTimeout(800);
+    await page.evaluate(() => localStorage.setItem('xo.apoyo.pie', 'no')); await page.reload(); await started(); await page.waitForTimeout(800);
     await go('panel');
     assert.equal(await page.locator('#main > .apoyo-pie').count(), 1);
     assert.equal(await page.evaluate(() => localStorage.getItem('xo.apoyo.pie')), null);
@@ -43,7 +43,7 @@ export default async () => {
     assert.equal(await colores(), 'desierto');
     const bar = await page.evaluate(() => document.querySelector('meta[name=theme-color]').content);
     assert.ok(['#b4532a', '#0f1113'].includes(bar), bar);
-    await page.reload(); await page.waitForTimeout(800);
+    await page.reload(); await started(); await page.waitForTimeout(800);
     assert.equal(await colores(), 'desierto');
     await go('panel');
     assert.equal(await page.locator('.apoyo-pie').count(), 0, 'a quien apoya no se le ofrece');
@@ -62,7 +62,7 @@ export default async () => {
     const dev = await page.evaluate(async () => (await import('./js/apoyo.js')).deviceId());
     assert.match(dev, /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
     assert.ok((await page.textContent('#apoyo ~ .card')).includes(dev), 'el código del móvil se ve para mandarlo al autor');
-    await page.reload(); await page.waitForTimeout(800);
+    await page.reload(); await started(); await page.waitForTimeout(800);
     assert.equal(await page.evaluate(async () => (await import('./js/apoyo.js')).deviceId()), dev, 'el mismo al volver a abrir');
     // Pro para otro móvil (firmado con una clave de prueba: aquí basta con que se rechace por el móvil antes que por la firma no)
     const why = await page.evaluate(async d => { const a = await import('./js/apoyo.js'); return a.problem('x.y', {v: 1, n: 'A', p: ['pro'], i: '2026-12-17', d}); }, dev === 'ABCD-2345' ? 'WXYZ-6789' : 'ABCD-2345');
@@ -255,7 +255,7 @@ export default async () => {
     await p.selectOption('[data-ch=lang]', 'fr'); await p.waitForTimeout(500);
     assert.deepEqual(await look(), {lang: 'fr', h1: 'Réglages', secs: ['Itinéraire', 'Voyage', 'Argent', 'Véhicule', 'Pays']});
     assert.equal(await p.inputValue('[data-ch=lang]'), 'fr');
-    await p.reload(); await p.waitForTimeout(500);
+    await p.reload(); await started(p); await p.waitForTimeout(500);
     assert.equal((await look()).h1, 'Réglages', 'se recuerda al volver a abrir');
     await p.goto(URL0 + '#gastos'); await p.waitForTimeout(400);
     assert.match(await p.textContent('main'), /Dépenses/);
@@ -363,7 +363,7 @@ export default async () => {
     await page.evaluate(() => { const o = JSON.parse(localStorage.getItem('xo.stats')); delete o.sent; localStorage.setItem('xo.stats', JSON.stringify(o)); });
     await send();
     assert.equal(gc.length, 0);
-    await page.reload(); await page.waitForTimeout(800); await go('ajustes');
+    await page.reload(); await started(); await page.waitForTimeout(800); await go('ajustes');
     assert.equal(await page.isChecked('[data-ch=statsOn]'), false);
     await page.check('[data-ch=statsOn]'); await page.waitForTimeout(300);
     assert.equal(gc.length, 0, 'en localhost, ni al volver a encenderla');
