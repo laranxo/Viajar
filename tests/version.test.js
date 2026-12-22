@@ -84,6 +84,28 @@ test('las huellas de sw.js están al día (una versión nueva solo descarga lo q
   assert.ok(withHashes(sw) === sw, 'huellas desactualizadas: ejecuta npm run huellas');
 });
 
+test('las huellas de los datos (data/huellas.json) están al día: con ellas la app solo baja los que cambiaron: npm run huellas', async () => {
+  const {dataHashes} = await import('../tools/huellas.mjs');
+  assert.ok(read('data/huellas.json') === dataHashes(), 'huellas desactualizadas: ejecuta npm run huellas');
+  const h = JSON.parse(dataHashes());
+  for (const f of ['data/db/core.json', 'data/db/europa.de.json', 'data/offline/ES.json', 'data/map.json', 'data/rutas.json']) assert.match(h[f], /^[0-9a-f]{12}$/, f);
+  assert.ok(!h['data/pro.json'], 'lo publica el administrador a mano en GitHub: sin huella, se pide siempre');
+  assert.ok(!h['data/db.json'], 'la base entera no la baja la app');
+  const dir = new URL('../.github/workflows/', import.meta.url), writers = readdirSync(dir).filter(f => /git add .*\bdata\//.test(readFileSync(new URL(f, dir), 'utf8')));
+  assert.ok(writers.includes('mapa-ligero.yml'));
+  for (const f of writers) assert.match(readFileSync(new URL(f, dir), 'utf8'), /tools\/huellas\.mjs[\s\S]*git add .*data\/huellas\.json/, `${f} cambia datos sin versión nueva: tiene que rehacer las huellas`);
+});
+
+test('sw.js no lleva en CORE los textos de los demás idiomas (cada uno baja el suyo), pero sí su lista y sus huellas', async () => {
+  const {coreOf, langsOf, hashes} = await import('../tools/huellas.mjs'), {LANGS} = await import('../js/i18n.js');
+  const sw = read('sw.js'), other = Object.keys(LANGS).filter(l => l !== 'es');
+  assert.deepEqual(langsOf(sw), other);
+  assert.deepEqual(coreOf(sw).filter(u => other.some(l => u.endsWith(`${l}.json`))), []);
+  assert.ok(coreOf(sw).includes('locales/es.json'));
+  for (const l of other) assert.ok(hashes(sw)[`locales/${l}.json`], l);
+  assert.equal(pick('sw.js', /LANG_CACHE = '([^']+)'/), pick('js/i18n.js', /caches\?\.open\('([^']+)'/), 'la misma caché en los dos');
+});
+
 test('la caché nueva encuentra la anterior: PREFIX es el nombre sin número (si no, cada versión lo baja todo; A-07)', () => {
   const sw = read('sw.js'), c = pick('sw.js', /const C = '([^']+)'/), prefix = pick('sw.js', /PREFIX = '([^']+)'/);
   assert.match(c, /^xeito-overland-v\d+$/);

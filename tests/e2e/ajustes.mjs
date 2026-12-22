@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Ajustes, Novedades, copias, perfiles, sincronizar, errores, listas largas, Papeles, ficha de emergencia, vehículo, apariencia y CSV.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {URL0, assert, browser, errors, go, ok, page, pick, readFile, until} from './comun.mjs';
+import {URL0, assert, browser, chooseFile, errors, go, ok, page, pick, readFile, until} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -148,14 +148,17 @@ export default async () => {
     assert.equal(o.stops.length, sc.n); assert.ok(o.layers.some(l => l.name === 'Pista paquete'));
     for (const bad of ['pto_x', '1766300', '"checked"', '"expenses"', '"vehicle"', '"journal']) assert.ok(!txt.includes(bad), `no lleva ${bad}`);
     // abrirlo: escenario nuevo y activo, con las mismas paradas, y la pista otra vez
-    await page.setInputFiles('#packIn', {name: 'viaje.xeito-viaje.json', mimeType: 'application/json', buffer: Buffer.from(txt)});
-    await page.waitForFunction(n => import('./js/model.js').then(m => m.S.scenarios.length === n + 1), sc.count);
+    // con el selector de archivos abierto la pantalla se repinta (vuelve la cobertura): el campo tocado ya no está, pero el archivo no se pierde
+    await chooseFile('packIn', {name: 'viaje.xeito-viaje.json', mimeType: 'application/json', buffer: Buffer.from(txt)}, async () => {
+      const old = await page.evaluateHandle(() => document.querySelector('#packIn')); await page.evaluate(() => dispatchEvent(new Event('online')));
+      await page.waitForFunction(el => !el.isConnected, old, {timeout: 5000}); });
+    await until(async n => (await import('./js/model.js')).S.scenarios.length === n + 1, sc.count);
     const after = await page.evaluate(async () => { const {S, scn, place} = await import('./js/model.js'), {stopsOf} = await import('./js/route.js');
       return {name: scn().name, stops: stopsOf(scn()).map(id => place(id)?.name), layers: S.layers.filter(l => l.name === 'Pista paquete').length}; });
     assert.equal(after.name, sc.name); assert.deepEqual(after.stops, o.stops.map(s => s.name)); assert.equal(after.layers, 2);
     assert.match(await page.textContent('#toast'), /abierto como escenario nuevo/);
     // un archivo que no es un paquete lo dice
-    await page.setInputFiles('#packIn', {name: 'otro.json', mimeType: 'application/json', buffer: Buffer.from('{"type":"otro"}')});
+    await chooseFile('packIn', {name: 'otro.json', mimeType: 'application/json', buffer: Buffer.from('{"type":"otro"}')});
     await page.waitForFunction(() => /no es un paquete de viaje/.test(document.getElementById('toast').textContent));
     await page.evaluate(async ([n, id]) => { const m = await import('./js/model.js'); m.S.scenarios.splice(n); m.S.active = id;
       m.S.layers = m.S.layers.filter(l => l.name !== 'Pista paquete'); await m.save(); }, [sc.count, sc.id]);

@@ -104,7 +104,7 @@ Cada PR que cambia la app sube la versión (`MAJOR.MINOR.PATCH`) en tres sitios 
 | `js/install.js` | `VERSION` |
 | `sw.js` | `VERSION` y el número de la caché `C` (`xeito-overland-vNNN`) |
 | `CHANGELOG.md` | Apartado `## x.y.z · AAAA-MM-DD` arriba, una línea por cambio contada para el usuario, con `(PR n)` |
-| `sw.js` | Huellas `H` de los archivos: `npm run huellas` (al final, tras tocar cualquier archivo de `CORE`). Con ellas una versión nueva solo descarga lo que cambió; `npm test` falla si no están al día |
+| `sw.js`, `data/huellas.json` | Huellas de los archivos de la app (`H`) y de los datos: `npm run huellas` (al final, tras tocar cualquier archivo de `CORE`, `locales/` o `data/`). Con ellas una versión nueva solo descarga lo que cambió; `npm test` falla si no están al día |
 
 Si dos PR chocan de versión, el que entra después sube la suya y mueve su apartado arriba. Un PR que solo cambia
 documentación o pruebas no sube versión.

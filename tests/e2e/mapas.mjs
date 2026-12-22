@@ -3,7 +3,7 @@
 import {mkdtemp, rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {CDN_FAIL, DL_HITS, HF0, HF_INDEX, HITS, MAPS, MAP_INDEX, SHOTS, URL0, assert, browser, engine, errors, go, ok, page} from './comun.mjs';
+import {CDN_FAIL, DL_HITS, HF0, HF_INDEX, HITS, MAPS, MAP_INDEX, SHOTS, URL0, assert, browser, conn, engine, errors, go, ok, page} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -38,6 +38,23 @@ export default async () => {
       assert.ok((await page.evaluate(async () => (await import('./js/basemap.js')).savedMaps())).includes('MA-N'), 'no se borra sin preguntar'); // i18n: no
     } finally { HF_INDEX.maps = null; }
     assert.deepEqual(errors, []);
+  });
+
+  await ok('mapa propio: con datos móviles pregunta antes de una descarga grande, y decir que no no baja nada', async () => {
+    await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url; }, HF0 + 'resolve/main');
+    HF_INDEX.maps = MAP_INDEX.replace(/"bytes":6655494/, '"bytes":66554940'); // Andorra, como si ocupara 67 MB
+    const asked = [], no = d => { asked.push(d.message()); d.dismiss(); };
+    page.on('dialog', no);
+    try {
+      await go('panel'); await go('mapa'); await page.waitForSelector('[data-act=mapGet][data-c=AD]', {state: 'attached', timeout: 10000});
+      const n = HITS.resolve;
+      await conn('cellular'); await page.evaluate(() => document.querySelector('[data-act=mapGet][data-set=maps][data-c=AD]').click()); await page.waitForTimeout(500);
+      assert.equal(asked.length, 1); assert.match(asked[0], /datos móviles.*67 MB/);
+      assert.equal(HITS.resolve, n, 'no ha bajado nada');
+      assert.ok(await page.locator('[data-act=mapGet][data-set=maps][data-c=AD]').isEnabled());
+      await conn('wifi'); await page.evaluate(() => document.querySelector('[data-act=mapGet][data-set=maps][data-c=AD]').click()); await page.waitForTimeout(500);
+      assert.equal(asked.length, 1, 'con wifi no pregunta');
+    } finally { HF_INDEX.maps = null; await conn(''); page.off('dialog', no); }
   });
 
   await ok('mapa propio: solo se ponen en el mapa las zonas que se ven, en Planificar y en Navegar, y cambian al moverlo', async () => {
@@ -109,7 +126,12 @@ export default async () => {
       assert.deepEqual(await miss(), ['MA-S'], 'solo la zona que pisa la ruta y no está guardada');
       // por el Panel: ir a #mapa estando ya en #mapa recarga la página, y el WebKit de las pruebas (sin disco, como en
       // navegación privada) pierde entonces los mapas guardados. Que en uno normal siguen ahí lo mira la prueba siguiente.
-      await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForTimeout(1800);
+      await go('panel'); await go('mapa');
+      // en la lista, la zona del país que la ruta no pisa lo dice, y la otra no; el botón de la ruta tampoco la cuenta
+      await page.waitForSelector('#ownmaps li.mz:has([data-c=MA-X])', {state: 'attached', timeout: 9000});
+      const row = c => page.textContent(`#ownmaps li.mz:has([data-c=${c}])`);
+      assert.match(await row('MA-X'), /fuera de tu ruta/); assert.doesNotMatch(await row('MA-S'), /fuera de tu ruta/);
+      await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForTimeout(1800);
       assert.equal(await seen(), false, 'al abrir el roadbook, nada');
       await page.click('.mapmodes [data-act=mapPlan]'); await page.click('.mapmodes [data-act=driveOn]');
       await page.waitForSelector('#ask:not([hidden])', {timeout: 9000});
@@ -129,6 +151,13 @@ export default async () => {
       await ask(); assert.equal(await seen(), true, 'sin contestar, se vuelve a preguntar');
       await page.evaluate(() => { dispatchEvent(new Event('online')); }); await page.waitForTimeout(200); assert.equal(await seen(), true, 'un corte de cobertura no se la lleva');
       await page.click('#ask [data-ask=no]'); await ask(); assert.equal(await seen(), false, 'contestada, una vez por viaje');
+      // con datos móviles y mapas grandes pregunta ahí mismo: un confirm() sacaría de pantalla completa, y de Navegar, en Android
+      const small = HF_INDEX.maps, fresh = () => page.evaluate(async () => { await (await import('./js/basemap.js')).mapIndex(); localStorage.removeItem('xo.mapas'); });
+      const big = JSON.parse(small); big.countries['MA-S'].bytes = 90e6; HF_INDEX.maps = JSON.stringify(big);
+      await fresh(); await conn('cellular'); await ask(); await page.click('#ask [data-ask=get]');
+      assert.match(await page.textContent('#ask'), /datos móviles.*90 MB/); assert.ok(await page.isVisible('#ask [data-ask=yes]'));
+      await page.click('#ask [data-ask=no]'); assert.equal(await seen(), false);
+      HF_INDEX.maps = small; await conn(''); await fresh();
       // sin cobertura antes de preguntar: lo dice, y al volver ofrece descargar
       await page.evaluate(() => localStorage.removeItem('xo.mapas'));
       await page.context().setOffline(true); await page.waitForSelector('#ask:not([hidden])', {timeout: 5000});

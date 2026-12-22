@@ -8,6 +8,15 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.346.0 · 2026-12-22
+- Actualizar la app gasta menos de la mitad: solo baja los textos de tu idioma (y los del español, que son los originales), y los datos de países y fronteras solo cuando cambian. (PR 270)
+- Instalarla por primera vez también gasta la mitad, y si una actualización se corta sigue por donde iba en vez de empezar de cero. (PR 270)
+- Antes de bajar mapas de 10 MB o más con datos móviles o con el ahorro de datos, pregunta (en Android; en iPhone no se puede saber). (PR 270)
+- «Descargar las de mi ruta» y «¿Listo para desconectar?» bajan solo los mapas de las zonas por las que pasas, no los de todo el país: de Algeciras a Tánger ya no entra Canarias. Las que quedan fuera lo dicen en la lista y se bajan una a una. (PR 270)
+- Para cambiar a otro idioma hace falta conexión la primera vez; si no la hay, lo dice. (PR 270)
+- Si la pantalla se actualiza mientras eliges un archivo o haces una foto (vuelve la cobertura, por ejemplo), ya no se pierde: vale para pistas, copias, tiques, fotos y papeles. (PR 270)
+- Al añadir un país, los mapas detallados que ya tienes no piden «Actualizar»: se renuevan todos cada tres meses. (PR 265)
+
 ## 2.345.0 · 2026-12-22
 - El aviso de mapas sin descargar ya no tapa la pantalla: al empezar a navegar, una línea («Te faltan 2 mapas de tu ruta») con «Descargar», que dice cuánto ocupan, y «Ahora no». Tocando la línea ves cuáles son. (PR 263)
 - Sale hasta que contestas, una vez por viaje, y otra solo si la ruta pasa a necesitar otros mapas; si te quedas sin cobertura antes, te lo dice y te los ofrece al volver la conexión. Al salir de Navegar se quita. (PR 263)

@@ -22,7 +22,8 @@ import {SEC_STALE} from '../safety.js';
 import {emergency, retText, okText, retStatus, TIPS, TIPS_SRC} from '../retplan.js';
 import {limitsAhead, issueText} from '../limitsui.js';
 import {landView} from '../landui.js';
-import {readyItems, readyData, readyList, getMissing} from '../ready.js';
+import {readyItems, readyData, readyList, getMissing, missingBytes} from '../ready.js';
+import {okBig} from '../metered.js';
 import {placeNow} from '../driveplan.js';
 import {fix} from '../drive.js';
 import {tripSaved, odoNow, whereNow, tripNumbers, aheadCountries, aheadPoints} from '../tripnow.js';
@@ -266,8 +267,10 @@ async function fillReady() {
 on('click', 'readyGet', async el => {
   if (!navigator.onLine) return toast(t('er.wx.needNet'));
   const sc = scn(), R = compute(sc), W = whereNow(R, tripSaved());
-  el.disabled = true;
-  const fails = await getMissing(R, sc, nextStops(R, W.i), txt => { el.textContent = txt; });
+  el.disabled = true; // ya: con mala cobertura, mirar qué falta tarda, y un segundo toque lo bajaría todo dos veces
+  const data = await readyData(R);
+  if (!okBig(missingBytes(data.maps))) { el.disabled = false; return; }
+  const fails = await getMissing(R, sc, data, nextStops(R, W.i), txt => { el.textContent = txt; });
   toast(fails.length ? t('ready.fail', {list: list(fails.map(k => t(`ready.step.${k}`)))}) : t('ready.done'));
   return commit();
 });

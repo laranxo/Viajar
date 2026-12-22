@@ -179,7 +179,9 @@ on('change', 'dbRegion', el => {
   if (!el.checked) S.settings.regions = mine.filter(x => x !== r); // sus datos se quitan la próxima vez que se abra la app
   return commit(); // al guardar se baja la región si falta (events.moreRegions)
 });
-on('change', 'lang', async el => { await chooseLang(el.value); translateDom(); render(); });
+on('change', 'lang', async el => { const ok = await chooseLang(el.value); translateDom(); render();
+  if (!ok) toast(t('set.lang.needNet')); // sus textos no estaban en el móvil y no han llegado: sigue como estaba
+});
 on('click', 'theme', el => { setTheme(el.dataset.v); render(); });
 /** Potencia: uno fijo o automático; volver a automático lo vuelve a medir (olvida que fue a tirones). */
 on('change', 'power', el => { if (el.value) S.settings.power = el.value; else delete S.settings.power; delete S.settings.powerSlow; return commit(); });

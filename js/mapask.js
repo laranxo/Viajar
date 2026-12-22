@@ -6,9 +6,9 @@ import {html} from './html.js';
 import {t} from './i18n.js';
 import {scn} from './model.js';
 import {compute} from './calc.js';
-import {cachedRoute, legLine, lineInBox} from './geo.js';
+import {bigMobile} from './metered.js';
 import {localJson, localPutJson} from './local.js';
-import {quickIndex, savedMaps, routeMapsTodo, downloadMap} from './basemap.js';
+import {quickIndex, savedMaps, routeMapsTodo, downloadMap, sumBytes} from './basemap.js';
 import {driving, onDriveStop} from './drive.js';
 import {LAYERS_EVENT} from './markui.js';
 import {render} from './events.js';
@@ -16,10 +16,8 @@ import {$, fmt, shortName, toast} from './util.js';
 
 /** Lo que espera la pregunta sin que la toques (ms); con la lista abierta o descargando, no se va sola. */
 const ASK_MS = 20000;
-/** Margen en grados de un tramo sin km reales, como parte de su largo en línea recta. */
-const DETOUR = 0.2;
 const mb = bytes => fmt(bytes / 1e6);
-const sumBytes = todo => todo.reduce((s, [, m]) => s + m.bytes, 0);
+const bytesOf = todo => sumBytes(todo.map(([, m]) => m));
 
 /**
  * Mapas detallados que faltan en el móvil para la ruta R (compute()): [[código, info]], solo las zonas que pisa (no todo
@@ -27,11 +25,7 @@ const sumBytes = todo => todo.reduce((s, [, m]) => s + m.bytes, 0);
  */
 export async function missingMaps(R) {
   if (!(await savedMaps()).length) return [];
-  // de un ferri, solo sus puertos; sin km reales calculados, la recta con margen, porque la carretera da rodeos
-  const lines = R.legs.flatMap(r => r.l.terrain === 'ferry' ? [[[r.A], 0], [[r.B], 0]]
-    : [[legLine(r.l), cachedRoute(r.l)?.geom?.length ? 0 : Math.max(0.3, Math.hypot(r.A.lat - r.B.lat, r.A.lon - r.B.lon) * DETOUR)]]);
-  return (await routeMapsTodo(R.crossed, [await quickIndex(), null]))
-    .filter(([, , m]) => !m.bbox || lines.some(([l, pad]) => lineInBox(l, m.bbox.map((x, i) => i < 2 ? x - pad : x + pad)))).map(([, c, m]) => [c, m]);
+  return (await routeMapsTodo(R, [await quickIndex(), null])).map(([, c, m]) => [c, m]);
 }
 
 /** Descarga en marcha, temporizador de la pregunta y viajes a los que ya se dijo que faltan mapas estando sin conexión. */
@@ -70,12 +64,17 @@ export async function askMaps(still = () => true) {
   const done = () => { if (!off) setAsked(sc.id, todo.map(([c]) => c)); hide(); }; // contestada: no se repite. Si te vas sin contestar, sí
   const names = html`<details><summary><span>🗺️ ${off ? t('map.ask.off', {n: todo.length}) : t('map.ask', {n: todo.length})}</span></summary>
     <ul>${todo.map(([, m]) => html`<li>${shortName(m.name)} <small>${t('map.own.mb', {mb: mb(m.bytes)})}</small></li>`)}</ul></details>`;
-  show(names, off ? [['no', t('rb.ok')]] : [['get', t('map.ask.get', {mb: mb(sumBytes(todo))}), true], ['no', t('app.welcome.later')]]);
+  const bytes = bytesOf(todo), size = {mb: mb(bytes)}, btns = k => [[k, t('map.ask.get', size), true], ['no', t('app.welcome.later')]];
+  show(names, off ? [['no', t('rb.ok')]] : btns('get'));
   const el = $('#ask');
   el.querySelector('details').ontoggle = () => clearTimeout(timer); // la estás leyendo: se queda
   el.onclick = e => {
     const k = e.target.closest('[data-ask]')?.dataset.ask;
-    if (k === 'get') return getMaps(todo);
+    if (k === 'get' && bigMobile(bytes)) { // aquí y no con confirm(): en Android sacaría de pantalla completa, y con ella de Navegar
+      clearTimeout(timer);
+      return show(html`<p>${t('map.mobileAsk', size)}</p>`, btns('yes'));
+    }
+    if (k === 'get' || k === 'yes') return getMaps(todo);
     if (k) busy ? hide() : done(); // «Ocultar» no es una respuesta: la descarga puede cortarse
   };
   clearTimeout(timer); timer = setTimeout(done, ASK_MS);
@@ -84,7 +83,7 @@ export async function askMaps(still = () => true) {
 /** Descarga los mapas uno tras otro contando por dónde va; si falla o se corta, la próxima vez se vuelve a preguntar (y sigue por donde iba). */
 async function getMaps(todo) {
   clearTimeout(timer); busy = true;
-  const total = sumBytes(todo);
+  const total = bytesOf(todo);
   let done = 0;
   show(html`<p aria-live="off">⬇️ ${t('map.ask.doing')} <span id="askPct">0 %</span></p>`, [['no', t('map.trk.hide')]]);
   try {
