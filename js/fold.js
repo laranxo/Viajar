@@ -2,7 +2,7 @@
 // título, y se despliega al tocarlo. Así cada pantalla empieza corta y hay menos que desplazar. Lo que el usuario abre
 // vale mientras sigue en la pantalla: al volver a ella, todo plegado otra vez (Manu 2026-12-21 y 2026-12-22: «doy al
 // botón plegar todo, y al volver a esa pantalla, aparecen secciones desplegadas»). Nunca se pliegan avisos, fuentes ni
-// lo que se apunta a diario: no llevan el «?» en un título, o salen abiertos (OPEN).
+// lo que se apunta a diario: no llevan el «?» en un título, o salen abiertos (OPEN). Si solo hay una sección, sale abierta.
 import {t} from './i18n.js';
 
 const HEAD = /^H[1-4]$/;
@@ -74,7 +74,7 @@ const blocks = new WeakMap();
  * bloque entero (también tocando el título). El «?» sigue a la vista con el bloque plegado.
  */
 export function foldBlocks(root, screen) {
-  const seen = {};
+  const seen = {}, made = [];
   for (const q of root.querySelectorAll('.hq[data-hq]')) {
     const id = q.dataset.hq;
     if (!id.startsWith(screen + '.')) continue;
@@ -89,7 +89,12 @@ export function foldBlocks(root, screen) {
     const b = {...parts, btn, key, name: headName(parts.head)};
     blocks.set(parts.head, b);
     show(b, isOpen(key, id, parts.body));
+    made.push(b);
   }
+  // una sola sección a la vista (el Roadbook de Mapa, el Foro…): sale abierta, que plegada la pantalla parece vacía
+  // (Manu 2026-12-22: «al pulsar en roadbook, como aparece la sección plegada, la pantalla no aparenta nada»)
+  const shown = made.filter(b => !b.head.closest('.blk-off')); // i18n: no (selector)
+  if (shown.length === 1 && !visit.has(shown[0].key)) show(shown[0], true);
   syncAll();
 }
 
