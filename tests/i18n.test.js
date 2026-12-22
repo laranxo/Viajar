@@ -9,7 +9,7 @@ import {readFileSync, readdirSync} from 'node:fs';
 import {literals} from './jsscan.mjs';
 import {fresh} from './helpers.mjs';
 import {t, useDict, LANGS, systemLang, findKeys, labels} from '../js/i18n.js';
-import {fmt, fdate, DATE, month, toNum, parseValue, curName} from '../js/util.js';
+import {fmt, fdate, DATE, month, toNum, inputNum, parseValue, curName} from '../js/util.js';
 import {feedbackContent} from '../js/feedback.js';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -131,6 +131,8 @@ test('t(): valores, plurales y reserva en español', () => {
   useDict('es', ES);
 });
 
+/** Números que pasan por un campo y vuelven: consumos, cambios, coordenadas y cifras de miles. */
+const ROUND = [0, 1.15, 7.5, 1.234, 10.946, 1200.5, 95000, 1234567, -9.123456, 42.881, 0.05];
 test('formatos con Intl según el idioma: números, fechas, meses y números escritos', () => {
   useDict('es', ES);
   assert.equal(fmt(1234.5, 1), '1234,5'); // en español, los números de 4 cifras van sin punto de miles
@@ -148,12 +150,17 @@ test('formatos con Intl según el idioma: números, fechas, meses y números esc
   assert.ok(Number.isNaN(toNum('')));
   assert.equal(toNum('1.200,50'), 1200.5, 'con los dos, el último es el decimal'); assert.equal(toNum('1.500.000'), 1500000);
   assert.ok(Number.isNaN(toNum('aprox 300')));
+  assert.equal(inputNum(1.15), '1,15', 'un campo enseña el decimal del idioma'); assert.equal(inputNum(1234567.5), '1234567,5', 'sin puntos de miles');
+  assert.equal(inputNum(null), ''); assert.equal(inputNum(undefined), ''); assert.equal(inputNum('abc'), 'abc'); assert.equal(inputNum(0), '0');
+  for (const n of ROUND) assert.equal(toNum(inputNum(n)), n, `al guardar sin tocarlo, ${n} sigue igual`);
   assert.equal(parseValue('sí'), true);
   try {
     useDict('en', {});
     assert.equal(fmt(1234.5, 1), '1,234.5');
     assert.equal(fdate('2026-12-13'), 'Dec 13, 2026');
     assert.equal(month(0), 'Jan');
+    assert.equal(inputNum(1.15), '1.15');
+    for (const n of ROUND) assert.equal(toNum(inputNum(n)), n, `en inglés, ${n} sigue igual`);
     assert.equal(toNum('1,500'), 1500, 'en inglés la coma seguida de 3 cifras es de miles');
     assert.equal(toNum('12,5'), 12.5, 'con el teclado en español y la app en inglés, «12,5» no es 125');
     assert.equal(toNum('12,50'), 12.5); assert.equal(toNum('1,200.50'), 1200.5); assert.ok(Number.isNaN(toNum('1,2,3')));
@@ -164,6 +171,7 @@ test('formatos con Intl según el idioma: números, fechas, meses y números esc
     assert.equal(fmt(1234.5, 1), '1.234,5', 'en alemán, punto de miles también con 4 cifras');
     assert.equal(fdate('2026-12-13'), '13. Dez. 2026');
     assert.equal(month(0), 'Jan');
+    for (const n of ROUND) assert.equal(toNum(inputNum(n)), n, `en alemán, ${n} sigue igual`);
     assert.equal(toNum('1,5'), 1.5, 'en alemán la coma es decimal');
     assert.equal(systemLang(['de-AT', 'en-GB']), 'de');
     useDict('it', {});

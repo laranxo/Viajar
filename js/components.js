@@ -6,7 +6,7 @@ import {CATS} from './defaults.js';
 import {cname} from './countries.js';
 import {on, render} from './events.js';
 import {expenseCats} from './cats.js';
-import {fmt, fdate, uid, numOrNull, geoUrl} from './util.js';
+import {fmt, fmtDec, fdate, uid, numOrNull, inputNum, geoUrl} from './util.js';
 import {eur} from './money.js';
 import {hq} from './helpitems.js';
 import {visitOpen, setVisitOpen} from './fold.js';
@@ -36,9 +36,16 @@ on('click', 'grpFold', el => { setVisitOpen(el.dataset.k, !el.parentElement.open
 export const badge = s => html`<span class="st st-${s}">${has(`st.${s}`) ? t(`st.${s}`) : s}</span>`;
 /** Fiabilidad de una fuente (alta, media, baja) en el idioma actual; si no es una de esas, tal cual. */
 export const rel = r => (r && has(`rel.${r}`) ? t(`rel.${r}`) : r) || '—';
+/** «875,00 MAD (≈ 81,02 €)» (js/money.js) en sus dos partes: la cifra y, si la lleva, la equivalencia en tu moneda. */
+const splitRef = v => typeof v === 'string' ? v.split(/ (?=\(≈ )/) : [v];
+/** Importe en una tabla: la equivalencia en tu moneda, en su propia línea, y ninguna de las dos cifras partida. */
+export const amount = value => {
+  const [main, ref] = splitRef(value);
+  return html`<span class="nobr">${main}</span>${ref ? html` <small class="ref nobr">${ref}</small>` : ''}`;
+};
 /** Cifra destacada; lo que va entre paréntesis en tu moneda («(≈ 57 USD)», js/money.js) sale debajo, más pequeño. */
 export const kpi = (value, label) => {
-  const [main, ref] = typeof value === 'string' ? value.split(/ (?=\(≈ )/) : [value];
+  const [main, ref] = splitRef(value);
   return html`<div class="kpi"><b>${main}${ref ? html`<small class="ref">${ref}</small>` : ''}</b><span>${label}</span></div>`;
 };
 /**
@@ -158,7 +165,8 @@ export const countryOptions = (sel, extra = []) => options(Object.keys(DB.countr
 export const NUM_INPUT = raw('type="text" inputmode="decimal" autocomplete="off" data-num'); // i18n: no
 
 /**
- * Campo de formulario con etiqueta. type: text, number, date, select (opts = [[valor, texto]]).
+ * Campo de formulario con etiqueta. type: text, number, date, select (opts = [[valor, texto]]); long: texto a todo el
+ * ancho de la fila (nombres, direcciones); url: dirección web; area: texto de varias líneas (notas), los dos también a todo el ancho.
  * attrs: atributos extra ya preparados, p. ej. data-ch.
  */
 export function field(key, label, value, type = 'number', opts = [], attrs = '') {
@@ -166,9 +174,11 @@ export function field(key, label, value, type = 'number', opts = [], attrs = '')
   const input = type === 'select'
     ? html`<select id="${id}" data-k="${key}" ${raw(attrs)}>${options(opts, value)}</select>`
     : type === 'number'
-      ? html`<input id="${id}" data-k="${key}" ${NUM_INPUT} value="${value ?? ''}" ${raw(attrs)}>` // i18n: no
-      : html`<input id="${id}" data-k="${key}" type="${type}" step="any" value="${value ?? ''}" ${raw(attrs)}>`;
-  return html`<div><label for="${id}">${label}</label>${input}</div>`;
+      ? html`<input id="${id}" data-k="${key}" ${NUM_INPUT} value="${inputNum(value)}" ${raw(attrs)}>` // i18n: no
+      : type === 'area'
+        ? html`<textarea id="${id}" data-k="${key}" rows="3" ${raw(attrs)}>${value ?? ''}</textarea>`
+        : html`<input id="${id}" data-k="${key}" type="${type === 'long' ? 'text' : type}" step="any" value="${value ?? ''}" ${raw(attrs)}>`;
+  return html`<div${['long', 'area', 'url'].includes(type) ? raw(' class="wide-field"') : ''}><label for="${id}">${label}</label>${input}</div>`;
 }
 /**
  * Botones de elegir uno (.seg) con su título encima, como un campo: así cada grupo se distingue del de al lado.
@@ -188,6 +198,19 @@ export function readFields(el) {
 }
 
 /**
+ * Valor de un dato de la base con su moneda y su unidad («15,2 MAD /l», «Sí», «10,946 MAD/EUR»), o null si no lo tiene.
+ * dec: decimales; sin él, los que ya tenga. Los cambios (fx_…) ya llevan las dos monedas en la unidad: no se repite.
+ */
+export function datumValue(d, dec) {
+  if (d.value == null) return null;
+  if (typeof d.value === 'boolean') return t(d.value ? 'u.yes' : 'u.no'); // i18n: claves u.yes, u.no
+  if (typeof d.value !== 'number') return d.value;
+  return [dec == null ? fmtDec(d.value) : fmt(d.value, dec), isRate(d) ? '' : d.currency, dbText(d.unit || '')].filter(Boolean).join(' ');
+}
+/** ¿Es un cambio de moneda (fx_eur, fx_paralelo)? Ya es una relación entre monedas: ni se convierte ni lleva moneda aparte. */
+export const isRate = d => /^fx_/.test(d.key || '');
+
+/**
  * «¿De dónde sale cada dato?»: todas las cifras que ha usado el cálculo, con su fuente, fecha y estado.
  * only: filtra los datos por categoría (p. ej. ['combustible']); sin él, todos. help: clave de su «?» (helpitems.js).
  */
@@ -197,13 +220,13 @@ export function sourcesTable(R, only, help) {
   const curs = [...new Set(R.visited.map(c => DB.countries[c]?.cur).filter(c => c && c !== 'EUR' && S.live.fx[c]))];
   const kmSrc = {};
   R.legs.forEach(r => { if (r.kmSrc !== 'ferri') kmSrc[r.kmSrc] = (kmSrc[r.kmSrc] || 0) + 1; });
-  const row = d => html`<tr><td>${d.label || d.id}</td><td class="n">${d.value === true ? t('u.yes') : d.value === false ? t('u.no') : d.value ?? '—'} ${dbText(d.unit || '')}</td><td>${badge(d.status)}</td><td class="small wide">${src(d)}</td></tr>`;
+  const row = d => html`<tr><td>${d.label || d.id}</td><td class="n wide">${datumValue(d) ?? '—'}</td><td class="wide">${badge(d.status)}</td><td class="small wide">${src(d)}</td></tr>`;
   const table = rows => html`<div class="scroll"><table class="stack"><thead><tr><th>${t('src.datum')}</th><th class="n">${t('src.value')}</th><th>${t('src.status')}</th><th>${t('src.source')}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   const src = x => html`${x.source_type ? html`<b>${x.source_type}</b> · ` : ''}${link(x.url, x.source_name || '—')}${x.consulted ? html` · ${fdate(x.consulted)}` : ''}${x.reliability ? html` · ${t('u.reliability', {r: rel(x.reliability)})}` : ''}`;
   // lo general (datos sin país, ferris, cambios de moneda y km) arriba; lo de cada país, en su bloque plegable
-  const ferryRows = ferries.map(r => html`<tr><td>${t('src.ferry', {a: r.A.name, b: r.B.name})}</td><td class="n">${eur(r.ferryEur)}</td><td>${badge(r.ferryHow === 'usuario' ? 'usuario' : 'estimado')}</td><td class="small wide">${r.ferry ? src(r.ferry) : t('src.noFerry')}</td></tr>`);
-  const fxRows = curs.map(c => html`<tr><td>${t('src.fx', {cur: c})}</td><td class="n">${S.live.fx[c].rate}</td><td>${badge('confirmado')}</td><td class="small wide">${link(S.live.fx[c].url, S.live.fx[c].src)} · ${t('src.fxAuto', {date: S.live.fx[c].date})}</td></tr>`);
-  const kmRow = html`<tr><td>${t('src.km')}</td><td class="n">${R.legs.length}</td><td>${badge(kmSrc.estimado ? 'estimado' : 'confirmado')}</td><td class="small wide">${Object.entries(kmSrc).map(([k, n]) => `${n} × ${has(`km.${k}`) ? t(`km.${k}`) : k}`).join(' · ')}</td></tr>`;
+  const ferryRows = ferries.map(r => html`<tr><td>${t('src.ferry', {a: r.A.name, b: r.B.name})}</td><td class="n wide">${eur(r.ferryEur)}</td><td class="wide">${badge(r.ferryHow === 'usuario' ? 'usuario' : 'estimado')}</td><td class="small wide">${r.ferry ? src(r.ferry) : t('src.noFerry')}</td></tr>`);
+  const fxRows = curs.map(c => html`<tr><td>${t('src.fx', {cur: c})}</td><td class="n wide">${fmt(S.live.fx[c].rate, 4)}</td><td class="wide">${badge('confirmado')}</td><td class="small wide">${link(S.live.fx[c].url, S.live.fx[c].src)} · ${t('src.fxAuto', {date: fdate(S.live.fx[c].date)})}</td></tr>`);
+  const kmRow = html`<tr><td>${t('src.km')}</td><td class="n wide">${R.legs.length}</td><td class="wide">${badge(kmSrc.estimado ? 'estimado' : 'confirmado')}</td><td class="small wide">${Object.entries(kmSrc).map(([k, n]) => `${n} × ${has(`km.${k}`) ? t(`km.${k}`) : k}`).join(' · ')}</td></tr>`;
   const general = [...used.filter(d => !d.country).map(row), ...ferryRows, ...fxRows, ...(only ? [] : [kmRow])];
   return html`<details class="card"><summary>${t('src.title', {n: used.length + ferries.length + curs.length})} ${help ? hq(help) : ''}</summary>
   <p class="small muted">${t('src.types')}</p>

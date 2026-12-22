@@ -56,4 +56,42 @@ export default async () => {
       assert.deepEqual(errs, []);
     } finally { await ctx.close(); }
   });
+
+  await ok('móvil de 411 px con el viaje de ejemplo: cifras enteras, decimales con coma y nada aplastado, a 100 y 130 %', async () => {
+    for (const letter of [100, 130]) {
+      const ctx = await browser.newContext({viewport: {width: 411, height: 796}, serviceWorkers: 'block', locale: 'es-ES'});
+      await ctx.addInitScript(l => { if (l !== 100) localStorage.setItem('xo.letra', l); }, letter);
+      const p = await ctx.newPage(), at = async tab => { await p.goto(URL0 + '#' + tab); await p.waitForTimeout(400); };
+      await openFolds(p);
+      await p.route(u => !u.href.startsWith(URL0), r => r.abort());
+      const box = sel => p.locator(sel).first().evaluate(e => { const r = e.getBoundingClientRect(); return {w: r.width, h: r.height, x: r.x, right: r.right}; });
+      try {
+        await at('ayuda'); await p.click('[data-act=exOpen]'); await p.waitForTimeout(800);
+        await at('mapa');
+        const lg = await box('.tracks .trk .lg'), name = await box('.tracks .trk .tn'), data = await box('.tracks .trk .tk');
+        assert.deepEqual([lg.w, lg.h], [12, 12], 'el color de la pista, un cuadrado');
+        assert.ok(name.w > 300 && data.w > 300, `nombre y datos a todo el ancho: ${name.w}, ${data.w}`);
+        await at('gastos');
+        const cut = await p.evaluate(() => [...document.querySelectorAll('.stack .amt .nobr')].filter(e => { const r = e.getBoundingClientRect(); return r.right > innerWidth - 8 || e.getClientRects().length > 1; }).map(e => e.textContent));
+        assert.deepEqual(cut, [], 'importes enteros');
+        assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector('#qf .chips')).gridTemplateColumns.split(' ').length), 3, 'partidas en 3 columnas');
+        await at('cuaderno');
+        const risk = await p.evaluate(() => { const e = [...document.querySelectorAll('table.stack td.small.wide')].find(x => x.offsetWidth); return e.offsetWidth / e.closest('tr').offsetWidth; });
+        assert.ok(risk > 0.95, `seguridad a todo el ancho: ${risk}`);
+        await at('ruta'); assert.ok((await box('#sq')).w > 320, 'buscador de paradas a todo el ancho');
+        await at('mantenimiento');
+        const pad = await p.evaluate(() => { const d = document.querySelector('details.task:is(.warn,.bad)'); d.open = true; return d.querySelector('input').getBoundingClientRect().x - d.getBoundingClientRect().x; });
+        assert.ok(pad >= 8, `los campos no tocan el borde: ${pad}`);
+        for (const tab of ['paises', 'presupuesto', 'vehiculo', 'diario', 'ajustes']) {
+          await at(tab);
+          const bad = await p.evaluate(() => {
+            const main = document.querySelector('main'), dot = /(?<![\d.])\d+\.\d{1,2}(?![\d.])/;
+            return {num: [...main.querySelectorAll('input[data-num]')].map(e => e.value).filter(v => dot.test(v)),
+              text: [...main.querySelectorAll('td.n, .cols-x')].map(e => e.textContent).filter(x => dot.test(x) || /\d{4}-\d\d-\d\d/.test(x)), over: document.documentElement.scrollWidth - innerWidth};
+          });
+          assert.deepEqual(bad, {num: [], text: [], over: 0}, `${tab} al ${letter} %`);
+        }
+      } finally { await ctx.close(); }
+    }
+  });
 };
