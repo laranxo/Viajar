@@ -123,7 +123,7 @@ export default async () => {
     const gpx = `<?xml version="1.0"?><gpx version="1.1"><rte><name>Plan</name>${rp(40.4168, -3.7038, 'Madrid')}${rp(40.2, -3.9)}${rp('x', 1, 'Roto')}${rp(39.8628, -4.0273, 'Toledo &lt;b&gt;')}</rte>
       <trk><trkseg><trkpt lat="40.4" lon="-3.7"/><trkpt lat="39.9" lon="-4"/></trkseg></trk></gpx>`; // i18n: no
     await page.setInputFiles('#gpxIn', {name: 'plan.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(gpx)});
-    await page.waitForFunction(async () => (await import('./js/model.js')).S.layers.some(l => l.name === 'plan.gpx'));
+    await until(async () => (await import('./js/model.js')).S.layers.some(l => l.name === 'plan.gpx'));
     const ly = await page.evaluate(async () => (await import('./js/model.js')).S.layers.find(l => l.name === 'plan.gpx'));
     assert.deepEqual(ly.rte, [{lat: 40.4168, lon: -3.7038, name: 'Madrid'}, {lat: 40.2, lon: -3.9}, {lat: 39.8628, lon: -4.0273, name: 'Toledo <b>'}]);
     assert.equal(ly.lines.length, 1, 'la línea es la de la pista (trk), no la ruta');
