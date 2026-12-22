@@ -8,7 +8,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.340.0 · 2026-12-22
+## 2.337.0 · 2026-12-22
 - El aviso de mapas sin descargar ya no tapa la pantalla: al empezar a navegar, una línea («Te faltan 2 mapas de tu ruta») con «Descargar», que dice cuánto ocupan, y «Ahora no». Tocando la línea ves cuáles son. (PR 263)
 - Sale hasta que contestas, una vez por viaje, y otra solo si la ruta pasa a necesitar otros mapas; si te quedas sin cobertura antes, te lo dice y te los ofrece al volver la conexión. Al salir de Navegar se quita. (PR 263)
 - Cuenta solo los mapas de las zonas por las que pasa la ruta, no los de todo el país: de Algeciras a Tánger ya no pide el de Canarias. (PR 263)
