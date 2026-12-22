@@ -304,4 +304,22 @@ export default async () => {
     assert.deepEqual((await st()).avoid, [null, null], '«como toda la ruta» quita lo suyo');
     await page.evaluate(async o => { const M = await import('./js/model.js'); Object.assign(M.scn(), o); await M.save(); }, saved);
   });
+  await ok('⏱ horas de visita: se apuntan en el tramo, salen plegadas y las etapas las cuentan (el día que no cabe acaba en la parada)', async () => {
+    const saved = await page.evaluate(async () => {
+      const M = await import('./js/model.js'), sc = M.scn(), old = structuredClone({legs: sc.legs, origin: sc.origin ?? null, stageKm: M.S.settings.stageKm ?? null});
+      sc.legs = [{a: 'TNM', b: 'RAK', terrain: 'convencional', km: 300, toll: null, ferryEur: null}, {a: 'RAK', b: 'ERR', terrain: 'convencional', km: 400, toll: null, ferryEur: null}];
+      M.S.settings.stageKm = 500; await M.save(); return old; });
+    await go('ruta');
+    const stagesTxt = () => page.locator('main ol.dense').first().textContent();
+    assert.doesNotMatch(await stagesTxt(), /⏱/);
+    const leg = page.locator('main li.leg[data-i="0"]');
+    await leg.locator('summary').click();
+    await leg.locator('input[data-f=visit]').fill('3'); await leg.locator('input[data-f=visit]').dispatchEvent('change'); await page.waitForTimeout(300);
+    assert.equal(await page.evaluate(async () => (await import('./js/model.js')).scn().legs[0].visit), 3);
+    assert.match(await page.locator('main li.leg[data-i="0"] summary').textContent(), /⏱ 3 h/);
+    const txt = await stagesTxt();
+    assert.match(txt, /300 km · ⏱ 2 h/, 'día 1: llega y visita lo que cabe');
+    assert.match(txt, /400 km · ⏱ 1 h/, 'día 2: el resto de la visita por la mañana');
+    await page.evaluate(async o => { const M = await import('./js/model.js'); Object.assign(M.scn(), {legs: o.legs, origin: o.origin}); M.S.settings.stageKm = o.stageKm; await M.save(); }, saved);
+  });
 };

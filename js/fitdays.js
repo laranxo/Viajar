@@ -5,10 +5,10 @@
 import {S, DB, place, newScenario} from './model.js';
 import {compute} from './calc.js';
 import {legKm, findFerry} from './geo.js';
-import {fitNights} from './stages.js';
+import {fitNights, DRIVE_H} from './stages.js';
 
-/** Máximo de km al día de las etapas: el tuyo o 5 horas a la velocidad de crucero del vehículo. */
-export const stageKm = () => +S.settings.stageKm > 0 ? +S.settings.stageKm : Math.round((+S.vehicle.speed || 70) * 5 / 10) * 10;
+/** Máximo de km al día de las etapas: el tuyo o DRIVE_H horas a la velocidad de crucero del vehículo. */
+export const stageKm = () => +S.settings.stageKm > 0 ? +S.settings.stageKm : Math.round((+S.vehicle.speed || 70) * DRIVE_H / 10) * 10;
 
 /**
  * Lo que decide el reparto: km al día, días de la ruta base, factor de km de la hipótesis y, de cada tramo, sus km,

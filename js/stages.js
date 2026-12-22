@@ -7,6 +7,10 @@ import {haversine, fdate} from './util.js';
 const SNAP = 0.15;
 /** Un ferri de estas horas o más se pasa de noche a bordo: es una etapa. */
 export const FERRY_NIGHT_H = 8;
+/** Horas al volante de un día de serie (tus km al día, si no los cambias, son estas horas a la velocidad del vehículo). */
+export const DRIVE_H = 5;
+/** Horas de visita que se pueden apuntar en una parada (más es quedarse: noches). */
+export const VISIT_MAX = 12;
 /** Pernoctas que se buscan alrededor del final de etapa: hasta BACK km antes y AHEAD km después. */
 export const STAGE_BACK = 40, STAGE_AHEAD = 15;
 
@@ -109,18 +113,29 @@ export function sunTimes(date, lat, lon, country) {
  * Etapas de la ruta. legs: R.legs (con km, A, B y l.terrain); kmDay: máximo de km al día; start: fecha de salida;
  * byLeg: sitesByLeg() con las categorías de pernocta (una lista por tramo, con «along» en km desde su inicio).
  * Un ferri de noche es una etapa propia. Las noches de un tramo (l.nights) son días de descanso en su destino, sin conducir
- * (rest: true). Cada etapa: {day, date, km, up, from, to, at: {lat, lon, country}, sleep: [sitios], sun, rest?}.
+ * (rest: true). Las horas de visita en su destino (l.visit) gastan día: cada hora, la parte de tus km al día de una hora al
+ * volante (kmDay / DRIVE_H). Lo que no cabe el día de llegada, el día acaba allí y la visita sigue en sus noches, en días
+ * enteros en la parada y, lo último, la mañana del día siguiente, antes de salir de ella.
+ * Cada etapa: {day, date, km, up, from, to, at: {lat, lon, country}, sleep: [sitios], sun, rest?, visit? (horas)}.
  * up: metros de subida del día, de los perfiles de relieve de sus tramos (r.relief); 0 si aún no hay perfil.
  */
 export function stages(legs, kmDay, start, byLeg = []) {
   const out = [];
   if (!legs.length || !(kmDay > 0)) return out;
-  let cur = null, date = new Date((start || new Date().toISOString().slice(0, 10)) + 'T12:00:00Z');
-  const open = name => { cur = {day: out.length + 1, date: new Date(date), km: 0, up: 0, from: name}; };
+  // carry: lo que queda de una visita para la mañana siguiente en su parada ({km, P, sleep})
+  let cur = null, date = new Date((start || new Date().toISOString().slice(0, 10)) + 'T12:00:00Z'), carry = null;
+  const kmH = kmDay / DRIVE_H;
+  // busy: km del día que se van en visitas
+  const open = name => { cur = {day: out.length + 1, date: new Date(date), km: 0, up: 0, from: name, busy: 0}; };
   const close = (to, at, near) => {
-    Object.assign(cur, {to, at, sleep: near, sun: at ? sunTimes(cur.date, at.lat, at.lon, at.country) : null});
-    out.push(cur); date = new Date(date.getTime() + 864e5); cur = null;
+    const {busy: _b, ...day} = cur;
+    out.push(Object.assign(day, {to, at, sleep: near, sun: at ? sunTimes(cur.date, at.lat, at.lon, at.country) : null}));
+    date = new Date(date.getTime() + 864e5); cur = null;
   };
+  /** Mete km de visita en el día en curso (y sus horas, para enseñarlas). */
+  const spend = km => { if (km > 0) { cur.busy += km; cur.visit = (cur.visit || 0) + km / kmH; } };
+  /** La mañana de visita que quedaba: empieza el día en su parada (antes de salir de ella). */
+  const morning = () => { if (!carry) return; if (!cur) open(carry.P.name); spend(carry.km); carry = null; };
   /** Pernoctas cerca del km «pos» del tramo i (y, si es su final, al principio del siguiente), las más cercanas primero. */
   const near = (i, pos) => {
     const list = (byLeg[i] || []).map(x => ({...x, d: x.along - pos}))
@@ -130,49 +145,62 @@ export function stages(legs, kmDay, start, byLeg = []) {
   };
   const place = P => ({lat: P.lat, lon: P.lon, country: P.country});
   const mid = (r, pos) => `km ${Math.round(pos)} entre ${r.A.name} y ${r.B.name}`;
-  /** Días de descanso en el destino del tramo i: acaba allí el día en curso y añade una etapa sin km por noche. */
-  const rest = (i, r) => {
-    const n = Math.max(0, Math.round(+r.l.nights || 0));
-    if (!n) return;
-    const sleep = r.l.terrain === 'ferry' ? [] : near(i, +r.km || 0);
-    if (cur) close(r.B.name, place(r.B), sleep);
-    for (let k = 0; k < n; k++) { open(r.B.name); cur.rest = true; close(r.B.name, place(r.B), sleep); }
+  /**
+   * Llegada al destino del tramo i: su visita (lo que cabe en el día; si no cabe, o el día ya está casi lleno, el día acaba
+   * allí) y sus noches, días de descanso que siguen la visita; lo que aún sobra llena días enteros en la parada y lo
+   * último queda para la mañana siguiente (carry).
+   */
+  const arrive = (i, r) => {
+    const n = Math.max(0, Math.round(+r.l.nights || 0)), sleep = r.l.terrain === 'ferry' ? [] : near(i, +r.km || 0), B = r.B;
+    let vk = r.l.terrain === 'ferry' ? 0 : Math.min(Math.max(+r.l.visit || 0, 0), VISIT_MAX) * kmH; // en un ferri no se apunta visita
+    if (cur) { const take = Math.min(vk, Math.max(0, kmDay - cur.km - cur.busy)); spend(take); vk -= take; }
+    if (cur && (n || vk > 0 || cur.km + cur.busy >= (1 - SNAP) * kmDay)) close(B.name, place(B), sleep);
+    for (let k = 0; k < n; k++) { open(B.name); cur.rest = true; const v = Math.min(vk, kmDay); spend(v); vk -= v; close(B.name, place(B), sleep); }
+    for (; vk >= (1 - SNAP) * kmDay; vk -= kmDay) { open(B.name); spend(Math.min(vk, kmDay)); close(B.name, place(B), sleep); }
+    if (vk > 0) carry = {km: vk, P: B, sleep};
   };
   legs.forEach((r, i) => {
     if (r.l.terrain === 'ferry') {
       // un ferri de noche (8 h o más) es una etapa; uno corto se cruza dentro de la etapa del día
       if (!(+r.ferry?.hours >= FERRY_NIGHT_H)) {
         // recién cerrado el día en el puerto: se cruza al final de ese mismo día
+        morning(); // la visita que quedaba en el puerto, antes de cruzar
         const day = cur || out.at(-1) || (open(r.A.name), cur);
         day.ferries = (day.ferries || 0) + 1;
         if (day !== cur) day.to = r.B.name;
-        rest(i, r);
+        arrive(i, r);
         return;
       }
-      if (cur?.km) close(r.A.name, place(r.A), near(i - 1, legs[i - 1]?.km || 0));
-      open(r.A.name); cur.ferry = true;
+      if (cur?.km || cur?.busy) close(r.A.name, place(r.A), near(i - 1, legs[i - 1]?.km || 0));
+      morning(); // la visita que quedaba en el puerto, el día de embarcar
+      if (!cur) open(r.A.name);
+      cur.ferry = true;
       close(r.B.name, place(r.B), []);
-      rest(i, r);
+      arrive(i, r);
       return;
     }
     let pos = 0;
     const km = +r.km || 0;
+    const here = () => { const p = pointAtKm(r.l, pos, km); return p && {...p, country: pos < km / 2 ? r.A.country : r.B.country}; };
+    morning(); // la visita que quedaba en la salida del tramo, antes de salir
     while (true) {
       if (!cur) open(pos ? mid(r, pos) : r.A.name);
-      const room = kmDay - cur.km, left = km - pos;
-      // el final del tramo cabe en el día (o se pasa poco): se llega hasta el lugar y, si el día ya está casi lleno, se duerme allí
+      const room = kmDay - cur.km - cur.busy, left = km - pos;
+      // el final del tramo cabe en el día (o se pasa poco): se llega hasta el lugar, se visita y, si el día ya está casi
+      // lleno, se duerme allí (lo que no cupo de la visita, a los días siguientes)
       if (left <= room + SNAP * kmDay) {
         cur.km += left; cur.up += climbIn(r, pos, km);
-        if (cur.km >= (1 - SNAP) * kmDay) close(r.B.name, place(r.B), near(i, km));
-        rest(i, r);
+        arrive(i, r);
         break;
       }
+      // el día ya se fue en la visita: se duerme donde se está
+      if (room <= 0) { close(pos ? mid(r, pos) : r.A.name, pos ? here() : place(r.A), near(i, pos)); continue; }
       cur.up += climbIn(r, pos, pos + room);
-      pos += room; cur.km = kmDay;
-      const p = pointAtKm(r.l, pos, km);
-      close(mid(r, pos), p && {...p, country: pos < km / 2 ? r.A.country : r.B.country}, near(i, pos));
+      pos += room; cur.km += room;
+      close(mid(r, pos), here(), near(i, pos));
     }
   });
+  if (carry) { const {P, sleep} = carry; morning(); close(P.name, place(P), sleep); } // la última mañana de visita
   if (cur) {
     const i = legs.findLastIndex(r => r.l.terrain !== 'ferry'), r = legs.at(-1);
     close(r.B.name, place(r.B), i === legs.length - 1 ? near(i, legs[i].km) : []);

@@ -16,6 +16,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - En Navegar y en el mapa a pantalla completa los avisos breves quedaban escondidos detrás y solo se veían al salir: ahora salen encima, sin tapar «Llegué». (PR 263)
 - En modo oscuro, «Ahora no» del aviso de versión nueva se lee bien. (PR 263)
 
+## 2.343.0 · 2026-12-22
+- ⏱ Horas de visita por parada: al tocar un tramo, «Visita (h)» apunta cuánto tiempo pasas en su parada de llegada. Las etapas lo cuentan (cada hora quita a ese día lo de una hora al volante); si no cabe, el día acaba allí y el resto de la visita va a la mañana siguiente. Sale en el tramo plegado, en cada etapa y en el paquete del viaje. (PR 275)
+
 ## 2.342.2 · 2026-12-22
 - 🗺️ Al salir de Navegar o cerrar un mapa ya no aparece a veces el aviso de que algo ha fallado, y con mala cobertura el relieve que no llega deja de llenar el registro de errores de Ajustes. (PR 274)
 
