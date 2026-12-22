@@ -8,7 +8,7 @@ import {snap} from './follow.js';
 import {pointAt} from './rbedit.js';
 import {turn, turnKind, JUNCTIONS} from './rbgen.js';
 import {fitTags} from './fit.js';
-import {fordDepth} from './limits.js';
+import {fordDepth, isFord} from './limits.js';
 
 /** Metros a cada lado de la pista en los que se buscan caminos (el GPS y los mapas no coinciden al metro). */
 export const OSM_R = 20;
@@ -101,7 +101,7 @@ export function osmFeatures(T, data, r = OSM_R) {
   // vados y barreras sueltos (nodos con etiquetas)
   for (const n of nodes.values()) {
     const g = n.tags; if (!g) continue;
-    const kind = g.ford && g.ford !== 'no' ? 'ford' : Object.hasOwn(GATES, g.barrier || '') ? GATES[g.barrier] : null; if (!kind) continue;
+    const kind = isFord(g) ? 'ford' : Object.hasOwn(GATES, g.barrier || '') ? GATES[g.barrier] : null; if (!kind) continue;
     const km = near(n), depth = kind === 'ford' ? fordDepth(g) : null;
     if (km != null) out.push({km, kind, icon: kind === 'ford' ? '🌊' : '🚧', ...depth != null ? {depth} : {}});
   }
@@ -161,8 +161,8 @@ function alongWays(T, ways, nodes, rk) {
     const w = wayAt(pointAt(T, km), dir, prev), g = w?.tags || {};
     if (w) { const c = cover.at(-1); if (c && km - c[1] <= STEP * 1.5) c[1] = +km.toFixed(3); else cover.push([+km.toFixed(3), +km.toFixed(3)]); }
     if (w) { // trozos seguidos por caminos con las mismas etiquetas: lo que hace falta para saber si cabe tu vehículo
-      const g = fitTags(w.tags), sig = JSON.stringify(g), end = +Math.min(T.total, km + STEP).toFixed(3);
-      if (run?.sig === sig && km - run.end <= STEP * 0.5) { run.end = end; run.r[1] = end; } else { run = {sig, end, r: [+km.toFixed(3), end, g]}; runs.push(run.r); }
+      const ft = fitTags(w.tags), sig = JSON.stringify(ft), end = +Math.min(T.total, km + STEP).toFixed(3);
+      if (run?.sig === sig && km - run.r[1] <= STEP * 0.5) run.r[1] = end; else { run = {sig, r: [+km.toFixed(3), end, ft]}; runs.push(run.r); }
     }
     const flag = k => g[k] && g[k] !== 'no' && !(prev?.tags[k] && prev.tags[k] !== 'no');
     if (w && km > 0.05) {

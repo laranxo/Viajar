@@ -376,7 +376,10 @@
     "one": "{n} estimée",
     "other": "{n} estimées"
   },
-  "ruta.carRoute": {"one": "{n} étape calculée comme une voiture (OSRM) : elle ne tient pas compte de vos {h} m de haut ni de vos {tn} t. Pour un itinéraire poids lourd, choisissez OpenRouteService plus haut, avec votre clé gratuite dans {settings}, et recalculez les km.", "other": "{n} étapes calculées comme une voiture (OSRM) : elles ne tiennent pas compte de vos {h} m de haut ni de vos {tn} t. Pour un itinéraire poids lourd, choisissez OpenRouteService plus haut, avec votre clé gratuite dans {settings}, et recalculez les km."},
+  "ruta.carRoute": {
+    "one": "{n} étape calculée comme une voiture (OSRM) : elle ne tient pas compte de vos {h} m de haut ni de vos {tn} t. Pour un itinéraire poids lourd, choisissez OpenRouteService plus haut, avec votre clé gratuite dans {settings}, et recalculez les km.",
+    "other": "{n} étapes calculées comme une voiture (OSRM) : elles ne tiennent pas compte de vos {h} m de haut ni de vos {tn} t. Pour un itinéraire poids lourd, choisissez OpenRouteService plus haut, avec votre clé gratuite dans {settings}, et recalculez les km."
+  },
   "relief.title": "Relief",
   "relief.none": "Pas encore de profil d’altitude : touchez « Calculer les km réels » avec une connexion. Il est enregistré avec l’itinéraire et fonctionne ensuite hors ligne.",
   "relief.failed": {
@@ -465,6 +468,9 @@
   "map.trk.hide": "Masquer",
   "map.trk.gpx": "Exporter le GPX",
   "map.trk.flipLong": "Inverser la trace",
+  "map.trk.check": "Vérifiée",
+  "map.trk.checked": "✔ Piste vérifiée par toi aujourd'hui",
+  "map.trk.checkedOn": "vérifiée par toi le {date}",
   "map.trk.flipped": "Trace inversée. Attention : elle peut prendre des rues à sens unique à contresens.",
   "map.trk.follow": "Suivre",
   "map.trk.more": "Plus pour {name}",
@@ -1446,7 +1452,10 @@
   "j.gpxin.delAsk": "Retirer la trace importée de ce carnet ? Vos saisies et nuits ne changent pas.",
   "j.gpxin.big": "Le fichier dépasse {mb} Mo : exportez-le en plusieurs parties (par exemple, un fichier par semaine).",
   "j.gpxin.empty": "Le fichier ne contient pas de trace enregistrée (points de trace ou d’itinéraire).",
-  "j.gpxin.done": {"one": "Trace importée : {km} km sur {n} jour.", "other": "Trace importée : {km} km sur {n} jours."},
+  "j.gpxin.done": {
+    "one": "Trace importée : {km} km sur {n} jour.",
+    "other": "Trace importée : {km} km sur {n} jours."
+  },
   "j.merged": "« {name} » : {e} saisies et {d} journées nouvelles.",
   "j.badFile": "Fichier non valide.",
   "fx.src.parallel": "taux parallèle de la base",
@@ -1995,7 +2004,10 @@
   "pc.f.freight": "Plafond fret",
   "pc.f.freightSrc": "tarif fret GNV du {date}",
   "pc.report": "⚑ Signaler",
-  "pc.ov.mine": {"one": "Vous avez {n} donnée corrigée par vous.", "other": "Vous avez {n} données corrigées par vous."},
+  "pc.ov.mine": {
+    "one": "Vous avez {n} donnée corrigée par vous.",
+    "other": "Vous avez {n} données corrigées par vous."
+  },
   "pc.ov.send": "📤 Les envoyer à l’auteur",
   "pc.f.edit": "Modifier le ferry",
   "pc.f.operators": "Compagnies",
@@ -2205,7 +2217,10 @@
   "bk.title": "Sauvegarde",
   "bk.last": "Dernière sauvegarde : {date}.",
   "bk.never": "Vous n’avez encore fait aucune sauvegarde.",
-  "bk.due": {"one": "Votre dernière sauvegarde date de {days} jours et vous avez {n} nouvelle saisie non sauvegardée. Si vous perdez ou cassez votre téléphone, seul ce qui est sauvegardé est conservé.", "other": "Votre dernière sauvegarde date de {days} jours et vous avez {n} nouvelles saisies non sauvegardées. Si vous perdez ou cassez votre téléphone, seul ce qui est sauvegardé est conservé."},
+  "bk.due": {
+    "one": "Votre dernière sauvegarde date de {days} jours et vous avez {n} nouvelle saisie non sauvegardée. Si vous perdez ou cassez votre téléphone, seul ce qui est sauvegardé est conservé.",
+    "other": "Votre dernière sauvegarde date de {days} jours et vous avez {n} nouvelles saisies non sauvegardées. Si vous perdez ou cassez votre téléphone, seul ce qui est sauvegardé est conservé."
+  },
   "bk.dueNever": "Vous n’avez encore aucune sauvegarde de vos {n} saisies. Si vous perdez ou cassez votre téléphone, seul ce qui est sauvegardé est conservé : gardez-la hors du téléphone (e-mail, cloud, autre téléphone).",
   "bk.now": "Sauvegarder",
   "bk.share": "Partager la sauvegarde",
@@ -2427,7 +2442,10 @@
   "net.firesEu": "Incendies récents en Europe et en Afrique (EFFIS)",
   "net.security": "Changements des conseils de sécurité (MAEC, Royaume-Uni et États-Unis)",
   "net.prices": "Prix par station-service (Espagne, France et Italie)",
-  "upd.prices": {"one": "prix des stations-service de {n} pays", "other": "prix des stations-service de {n} pays"},
+  "upd.prices": {
+    "one": "prix des stations-service de {n} pays",
+    "other": "prix des stations-service de {n} pays"
+  },
   "net.search": "Recherche de lieux",
   "net.tiles": "Plan des rues",
   "net.maps": "Carte détaillée hors ligne",
@@ -2595,8 +2613,14 @@
   "osmn.empty": "Écrivez ce qui ne va pas avec le lieu.",
   "osmn.sent": "Signalement envoyé à OpenStreetMap : merci, c’est mieux pour tous.",
   "osmn.queued": "Hors connexion : le signalement partira tout seul au retour du réseau.",
-  "osmn.list": {"one": "{n} signalement à OpenStreetMap", "other": "{n} signalements à OpenStreetMap"},
-  "osmn.wait": {"one": "{n} en attente de connexion", "other": "{n} en attente de connexion"},
+  "osmn.list": {
+    "one": "{n} signalement à OpenStreetMap",
+    "other": "{n} signalements à OpenStreetMap"
+  },
+  "osmn.wait": {
+    "one": "{n} en attente de connexion",
+    "other": "{n} en attente de connexion"
+  },
   "site.downloading": "Téléchargement {i} sur {n}…",
   "lim.title": "Restrictions pour votre véhicule",
   "paths.title": "Type de chemin",
@@ -2629,7 +2653,10 @@
   "lim.length.tight": "longueur max. {limit} m : juste (vous {mine} m)",
   "lim.weight.load": "poids max. {limit} t : dépend de la charge (votre PTAC {mine} t)",
   "lim.axle.load": "charge max. par essieu {limit} t : vérifiez vos essieux (votre PTAC {mine} t)",
-  "lim.noRoad": {"one": "{n} étape non vérifiée : OSRM ne trouve pas de route (piste ou désert). Les restrictions y sont inconnues : vérifiez-les vous-même.", "other": "{n} étapes non vérifiées : OSRM ne trouve pas de route (pistes ou désert). Les restrictions y sont inconnues : vérifiez-les vous-même."},
+  "lim.noRoad": {
+    "one": "{n} étape non vérifiée : OSRM ne trouve pas de route (piste ou désert). Les restrictions y sont inconnues : vérifiez-les vous-même.",
+    "other": "{n} étapes non vérifiées : OSRM ne trouve pas de route (pistes ou désert). Les restrictions y sont inconnues : vérifiez-les vous-même."
+  },
   "lim.hgv": "interdit aux poids lourds",
   "lim.hgv.soft": "poids lourds : desserte locale",
   "lim.motor": "interdit aux véhicules à moteur",
@@ -2898,10 +2925,10 @@
   "hq.mapa.zonas.use": "- Un pays par ligne, par ordre alphabétique dans la langue de l’application ; ceux de votre itinéraire indiquent « sur votre itinéraire ».\n- « Enregistrer » sur chacun, ou « Enregistrer les zones de mon itinéraire », au-dessus de la liste, d’un coup.\n- Pour naviguer rue par rue hors ligne, utilisez OsmAnd et ses cartes.",
   "hq.mapa.gpx.t": "OsmAnd, Organic Maps et GPX",
   "hq.mapa.gpx.what": "GPX et KML sont les formats d’itinéraires et de points lus par OsmAnd, Organic Maps, Google Earth et les GPS. Ceux du scénario contiennent l’itinéraire et, en groupes colorés, arrêts, ferrys, pleins, nuits des étapes, ★ Mes lieux avec votre note, restrictions pour votre véhicule et frontières.",
-  "hq.mapa.gpx.use": "- « Exporter en GPX (OsmAnd) » ou « Exporter en KML (Organic Maps) » et ouvrez-le dans cette appli.\n- Les restrictions y sont si vous les avez vérifiées dans Itinéraire ; le point d’une frontière terrestre est approximatif.\n- « Importer un GPX ou KML » ajoute vos traces ou favoris à la carte comme calque ; « ⋯ › → Transformer en arrêts de l’itinéraire » place ses points (ou, s’il n’a que des traces, leur début et leur fin) à la fin de votre itinéraire, jusqu’à 100, et « ⋯ › ✕ Retirer la trace » la retire.\n- Chaque trace importée a sa couleur ; « 👁 Masquer » l’enlève de la carte sans l’effacer et « ⋯ › ⇄ Inverser la trace » la retourne (attention aux rues à sens unique).\n- «🧭 Suivre» choisit la trace pour «🧭 Naviguer» : tu vois les km restants et le point suivant, et elle t’avertit (message, vibration et bip) si tu en sors, si tu vas à contresens et à l’approche de ses points et des stations proches. Une seule à la fois.\n- Tes parcours enregistrés dans Naviguer (⏺ Enregistrer) et tes points marqués (📍) apparaissent ici aussi ; ⋯ › 💾 Exporter le GPX les exporte pour OsmAnd ou une autre app. Les photos et notes vocales des points restent sur ce téléphone (elles vont dans la sauvegarde avec photos).\n- Quand vous arrêtez d’enregistrer ou importez une trace, l’appli demande « Est-ce une sortie d’aujourd’hui ? » avec le moyen que suggère la vitesse (à pied, vélo, moto, kayak ou autre) : un toucher l’enregistre dans ce jour du Journal. Sur la trace, vous pouvez changer le moyen ou la retirer du jour.\n- Itinéraires d’auteur : télécharge le GPX d’un itinéraire publié (bikepacking.com, EuroVelo, Wikiloc, ton club…) et importe-le ici ; il reste seulement sur ton téléphone pour le suivre dans Naviguer. Respecte les conditions de chaque site : elles permettent en général l’usage personnel, pas de le republier.\n- 🚦 « Praticable pour mon véhicule ? » (sur chaque piste, en ligne une fois) : télécharge les chemins OpenStreetMap qu'elle emprunte et dit combien de km sont praticables 🟢, douteux 🟡 ou non praticables 🔴 pour votre véhicule et pourquoi : état du revêtement, type de piste, largeur du chemin face à la vôtre, gabarit, poids, accès et « 4x4 seulement ». Un 4x4 passe là où une voiture ou un camping-car ne passe pas. Ce que la carte ne dit pas reste ⚪ « sans donnée », jamais praticable par supposition. Sur la carte, les tronçons douteux et non praticables sont en ambre et rouge ; dans Naviguer, en suivant la piste, le suivant s'affiche. Donnée douteuse : vérifiez toujours sur le terrain.\n- 🌊 Gués : chaque gué de la piste est comparé à ton « Gué max. » (Véhicule › Dimensions et poids) : plus profond, rouge ; proche de ta limite ou sans profondeur sur la carte, orange « vérifie avant ». Sur la carte, un cercle ; dans Naviguer, le suivant. L'eau monte avec la pluie : vérifie toujours avant de traverser.",
+  "hq.mapa.gpx.use": "- « Exporter en GPX (OsmAnd) » ou « Exporter en KML (Organic Maps) » et ouvrez-le dans cette appli.\n- Les restrictions y sont si vous les avez vérifiées dans Itinéraire ; le point d’une frontière terrestre est approximatif.\n- « Importer un GPX ou KML » ajoute vos traces ou favoris à la carte comme calque ; « ⋯ › → Transformer en arrêts de l’itinéraire » place ses points (ou, s’il n’a que des traces, leur début et leur fin) à la fin de votre itinéraire, jusqu’à 100, et « ⋯ › ✕ Retirer la trace » la retire.\n- Chaque trace importée a sa couleur ; « 👁 Masquer » l’enlève de la carte sans l’effacer et « ⋯ › ⇄ Inverser la trace » la retourne (attention aux rues à sens unique).\n- «🧭 Suivre» choisit la trace pour «🧭 Naviguer» : tu vois les km restants et le point suivant, et elle t’avertit (message, vibration et bip) si tu en sors, si tu vas à contresens et à l’approche de ses points et des stations proches. Une seule à la fois.\n- Tes parcours enregistrés dans Naviguer (⏺ Enregistrer) et tes points marqués (📍) apparaissent ici aussi ; ⋯ › 💾 Exporter le GPX les exporte pour OsmAnd ou une autre app. Les photos et notes vocales des points restent sur ce téléphone (elles vont dans la sauvegarde avec photos).\n- Quand vous arrêtez d’enregistrer ou importez une trace, l’appli demande « Est-ce une sortie d’aujourd’hui ? » avec le moyen que suggère la vitesse (à pied, vélo, moto, kayak ou autre) : un toucher l’enregistre dans ce jour du Journal. Sur la trace, vous pouvez changer le moyen ou la retirer du jour.\n- Itinéraires d’auteur : télécharge le GPX d’un itinéraire publié (bikepacking.com, EuroVelo, Wikiloc, ton club…) et importe-le ici ; il reste seulement sur ton téléphone pour le suivre dans Naviguer. Respecte les conditions de chaque site : elles permettent en général l’usage personnel, pas de le republier.\n- 🚦 « Praticable pour mon véhicule ? » (sur chaque piste, en ligne une fois) : télécharge les chemins OpenStreetMap qu'elle emprunte et dit combien de km sont praticables 🟢, douteux 🟡 ou non praticables 🔴 pour votre véhicule et pourquoi : état du revêtement, type de piste, largeur du chemin face à la vôtre, gabarit, poids, accès et « 4x4 seulement ». Un 4x4 passe là où une voiture ou un camping-car ne passe pas. Ce que la carte ne dit pas reste ⚪ « sans donnée », jamais praticable par supposition. Sur la carte, les tronçons douteux et non praticables sont en ambre et rouge ; dans Naviguer, en suivant la piste, le suivant s'affiche. Donnée douteuse : vérifiez toujours sur le terrain.\n- 🌊 Gués : chaque gué de la piste est comparé à ton « Gué max. » (Véhicule › Dimensions et poids) : plus profond, rouge ; proche de ta limite ou sans profondeur sur la carte, orange « vérifie avant ». Sur la carte, un cercle ; dans Naviguer, le suivant. L'eau monte avec la pluie : vérifie toujours avant de traverser.\n- ✔ « Vérifiée » : marque la piste comme parcourue par toi aujourd'hui (celles que tu enregistres sont déjà marquées). Elle distingue ce que tu as vu de tes yeux de ce que dit la carte ou le fichier d'un autre ; touche encore pour l'enlever.",
   "hq.mapa.roadbook.t": "📋 Roadbook",
   "hq.mapa.roadbook.what": "L’itinéraire en liste de cases, comme un roadbook de rallye :\n- Km depuis le départ, km depuis la case précédente, une icône (🏁 départ et arrivée, 📍 arrêt ou point, 🛂 frontière, ⛴ port ou ferry, ⛽ station) et le nom.\n- Si tu suis une trace GPX (🧭 Suivre), il vient de ses points ; sinon, des arrêts et des stations à moins de 2 km du tracé.\n- Après chaque arrêt, le terrain qui suit (piste, montagne…).\n- Selon ton véhicule : 4x4 et moto, avec le CAP de chaque case de la trace (cap en sortant) ; camion et camping-car, avec les longues descentes ; vélo et à pied, avec les montées et le temps depuis le départ à ta moyenne au lieu du partiel.\n- ✎ Modifier les cases (le bouton principal) : la première fois, les cases de la trace que tu suis deviennent les tiennes. Change km, icône, texte, danger (! à !!!) et note ; ajoute, duplique ou supprime ; ↶ annule et ↷ rétablit.\n- La trace (le GPX) n’est jamais modifiée : les cases sont gardées à part, liées à leurs km et à leur position.\n- Si tu inverses ou changes la trace, c’est signalé ; 📌 Replacer remet chaque case à sa place selon sa position.\n- ⋯ › ＋ Créer des cases automatiques propose les cases de la trace selon un profil (Rallye, Aventure, Overland, Route ou Randonnée ; par défaut, celui de ton véhicule) : départ, arrivée, points, stations, virages et « Continue » après beaucoup de km sans rien.\n- Il ne regarde que la forme de la trace, hors ligne : il ne sait pas s’il y a un autre chemin. Chaque proposition indique donc sa confiance (Sûr, Probable ou Douteux).\n- 🗺 En ligne, « Télécharger les carrefours d’OpenStreetMap » récupère les chemins près de la trace : on sait alors où il y a un carrefour et si tu vas tout droit, tournes ou prends une bifurcation, et où il y a ronds-points, gués, ponts, tunnels, barrières et changements de revêtement. Ce qui vient de là porte « OSM ».\n- Avec ces données, un virage sans carrefour proche est une courbe et reste Douteux.",
-  "hq.mapa.roadbook.use": "- Carte › 📋 Roadbook l’affiche en entier ; 🖨️ Imprimer le met sur papier. Le reste est dans « ⋯ ».\n- Dans Naviguer, la donnée « Roadbook » (à activer dans Réglages › Mode conduite) montre la case suivante en grand, à combien de km, et les deux suivantes ; « Tout le roadbook » ouvre la liste, le passé en gris.\n- Sur une trace il avance avec le GPS ; sur l’itinéraire, avec « Arrivé ▶ ».\n- Fonctionne hors ligne.\n- ⋯ › 💾 Enregistrer une copie du roadbook enregistre la trace avec ses cases pour un autre téléphone ou une autre personne ; ⋯ › 📂 Ouvrir un roadbook enregistré la charge, prête à suivre dans Naviguer.\n- ⋯ › 💾 Exporter un GPX pour un autre GPS les emporte comme points vers d’autres apps (numéro, icône et texte ; km, CAP, danger et note dans la description).\n- ⋯ › ✕ Supprimer mes cases (le dernier, en rouge ; demande avant) supprime tes cases et revient à celles de la trace.\n- Dans ＋ Créer des cases automatiques, change le virage minimum et les distances entre cases s’il y en a trop ou trop peu.\n- Vérifie chaque proposition : ✓ OK, ✕ Écarter ou modifie-la (la modifier la valide). « Accepter les sûres » valide celles qui viennent de données. Générer de nouveau ne change que ce que tu n’as pas vérifié.\n- Dans le tableau et dans Naviguer, « ? » marque ce qui n’est pas encore vérifié.\n- Télécharge les carrefours d’OpenStreetMap avant de partir : ils sont gardés avec la trace et le générateur les utilise hors ligne. Un chemin sur la carte n’est pas forcément légal ou praticable.\n- Dans Naviguer, en suivant une trace avec tes cases : la suivante avance quand tu la DÉPASSES, pas quand tu t’approches (deux carrefours de suite ne sont pas sautés), et un saut du GPS ne la bouge pas. ◀ ▶ ou ↑ ↓ de la télécommande passent à la précédente ou à la suivante ; ce que tu choisis à la main reste environ 300 m, puis le GPS reprend la main. Si tu dépasses un carrefour et fais demi-tour, il revient. Prévient une fois à l’approche de chaque case.\n- En 4x4 et à moto, chaque case porte le dessin de son carrefour, comme dans un roadbook de rallye : tu arrives par le bas, la flèche épaisse est ta direction et les traits fins, les autres chemins (ils viennent des carrefours OpenStreetMap téléchargés ; sans eux, seulement le virage).\n- ☆ Enregistrer comme symbole garde une case (icône, texte et danger) dans « Mes symboles » pour la remettre d’un geste (Xeito Pro). Ils voyagent avec tes réglages quand tu synchronises.\n- 🖨️ Imprimer sort le roadbook en A4, avec le dessin de chaque carrefour. ⋯ › 🖨️ Imprimer sur rouleau de 148 mm le prépare pour les porte-rouleaux moto et 4x4, et ⋯ › 💾 Enregistrer un PDF avec photos ajoute les coordonnées et la photo de chaque case (celle de son point marqué) ; les deux font partie de Xeito Pro (★). Dans la fenêtre d’impression tu peux choisir « Enregistrer en PDF ».\n- Pendant l’enregistrement dans Naviguer, 📍 Marquer puis « 📋 Case » (virage, danger, gué…) et ! à !!! : en arrêtant l’enregistrement, son roadbook est fait avec ces cases, leur photo et leur note vocale. En le suivant, Naviguer montre la photo et la voix de la suivante avant d’y arriver.\n- 🔎 Vérification (en modifiant) : avant de partir, virages marqués de la piste sans case, flèches du mauvais côté, cases presque sur une autre, longs tronçons sans aucune (selon le profil de ton véhicule), propositions non vérifiées et cases sans texte. « Voir » va à la case ; « ＋ Ajouter » met celle qui manque.\n- En moto et en 4x4, Naviguer montre les cases en grand, comme un roadbook de rallye ; ce que montre chacune, dans Réglages › Mode conduite › Grandes cases. En portrait avec la carte, la carte reste en haut : 📍 Marquer et ⏺ Enregistrer n’affichent que leur icône, le prochain arrêt tient sur une ligne en bas et les crédits de la carte sur une ligne qui s’ouvre au toucher.",
+  "hq.mapa.roadbook.use": "- Carte › 📋 Roadbook l’affiche en entier ; 🖨️ Imprimer le met sur papier. Le reste est dans « ⋯ ».\n- Dans Naviguer, la donnée « Roadbook » (à activer dans Réglages › Mode conduite) montre la case suivante en grand, à combien de km, et les deux suivantes ; « Tout le roadbook » ouvre la liste, le passé en gris.\n- Sur une trace il avance avec le GPS ; sur l’itinéraire, avec « Arrivé ▶ ».\n- Fonctionne hors ligne.\n- ⋯ › 💾 Enregistrer une copie du roadbook enregistre la trace avec ses cases pour un autre téléphone ou une autre personne ; ⋯ › 📂 Ouvrir un roadbook enregistré la charge, prête à suivre dans Naviguer.\n- ⋯ › 💾 Exporter un GPX pour un autre GPS les emporte comme points vers d’autres apps (numéro, icône et texte ; km, CAP, danger et note dans la description).\n- ⋯ › ✕ Supprimer mes cases (le dernier, en rouge ; demande avant) supprime tes cases et revient à celles de la trace.\n- Dans ＋ Créer des cases automatiques, change le virage minimum et les distances entre cases s’il y en a trop ou trop peu.\n- Vérifie chaque proposition : ✓ OK, ✕ Écarter ou modifie-la (la modifier la valide). « Accepter les sûres » valide celles qui viennent de données. Générer de nouveau ne change que ce que tu n’as pas vérifié.\n- Dans le tableau et dans Naviguer, « ? » marque ce qui n’est pas encore vérifié.\n- Télécharge les carrefours d’OpenStreetMap avant de partir : ils sont gardés avec la trace et le générateur les utilise hors ligne. Un chemin sur la carte n’est pas forcément légal ou praticable.\n- Dans Naviguer, en suivant une trace avec tes cases : la suivante avance quand tu la DÉPASSES, pas quand tu t’approches (deux carrefours de suite ne sont pas sautés), et un saut du GPS ne la bouge pas. ◀ ▶ ou ↑ ↓ de la télécommande passent à la précédente ou à la suivante ; ce que tu choisis à la main reste environ 300 m, puis le GPS reprend la main. Si tu dépasses un carrefour et fais demi-tour, il revient. Prévient une fois à l’approche de chaque case.\n- En 4x4 et à moto, chaque case porte le dessin de son carrefour, comme dans un roadbook de rallye : tu arrives par le bas, la flèche épaisse est ta direction et les traits fins, les autres chemins (ils viennent des carrefours OpenStreetMap téléchargés ; sans eux, seulement le virage).\n- ☆ Enregistrer comme symbole garde une case (icône, texte et danger) dans « Mes symboles » pour la remettre d’un geste (Xeito Pro). Ils voyagent avec tes réglages quand tu synchronises.\n- 🖨️ Imprimer sort le roadbook en A4, avec le dessin de chaque carrefour. ⋯ › 🖨️ Imprimer sur rouleau de 148 mm le prépare pour les porte-rouleaux moto et 4x4, et ⋯ › 💾 Enregistrer un PDF avec photos ajoute les coordonnées et la photo de chaque case (celle de son point marqué) ; les deux font partie de Xeito Pro (★). Dans la fenêtre d’impression tu peux choisir « Enregistrer en PDF ».\n- Pendant l’enregistrement dans Naviguer, 📍 Marquer puis « 📋 Case » (virage, danger, gué…) et ! à !!! : en arrêtant l’enregistrement, son roadbook est fait avec ces cases, leur photo et leur note vocale. En le suivant, Naviguer montre la photo et la voix de la suivante avant d’y arriver.\n- 🔎 Vérification (en modifiant) : avant de partir, virages marqués de la piste sans case, flèches du mauvais côté, cases presque sur une autre, longs tronçons sans aucune (selon le profil de ton véhicule), propositions non vérifiées et cases sans texte. « Voir » va à la case ; « ＋ Ajouter » met celle qui manque.\n- En moto et en 4x4, Naviguer montre les cases en grand, comme un roadbook de rallye ; ce que montre chacune, dans Réglages › Mode conduite › Grandes cases. En portrait avec la carte, la carte reste en haut : 📍 Marquer et ⏺ Enregistrer n’affichent que leur icône, le prochain arrêt tient sur une ligne en bas et les crédits de la carte sur une ligne qui s’ouvre au toucher.\n- ✔ « Vérifiée » sur chaque case de l'éditeur : tu l'as vue sur le terrain ce jour-là (celles marquées en enregistrant le sont déjà). Dans le tableau et dans Naviguer, elle porte un ✔. Elle ne voyage pas dans le fichier de roadbook que tu passes à quelqu'un.",
   "hq.ruta.nombre.t": "Nom et itinéraire de base",
   "hq.ruta.nombre.what": "Le nom du scénario actif et les itinéraires de base fournis avec l’appli.",
   "hq.ruta.nombre.use": "- Changez le nom en tapant.\n- Choisir un itinéraire de base remplace les étapes, les jours et le nom du scénario actif : dupliquez-le d’abord dans Scénarios si vous voulez le garder.\n- Au chargement, ses jours par pays sont répartis en nuits aux arrêts selon vos km par jour, pour que les étapes durent autant (les jours de passage dans d’autres pays comptent aussi).\n- Ils sont répartis à nouveau tout seuls si les km réels, vos km par jour ou le véhicule changent, jusqu’à ce que vous changiez vous-même arrêts, nuits ou jours.",
@@ -3856,15 +3883,27 @@
   "orig.noDir": "Aucun dossier choisi : en attendant, les originaux restent dans l’appli.",
   "orig.denied": "Pas d’autorisation pour écrire dans le dossier.",
   "orig.noName": "Aucun nom de fichier libre dans le dossier.",
-  "orig.move": {"one": "Passer {n} original dans le dossier", "other": "Passer {n} originaux dans le dossier"},
-  "orig.moved": {"one": "{n} original passé dans le dossier.", "other": "{n} originaux passés dans le dossier."},
+  "orig.move": {
+    "one": "Passer {n} original dans le dossier",
+    "other": "Passer {n} originaux dans le dossier"
+  },
+  "orig.moved": {
+    "one": "{n} original passé dans le dossier.",
+    "other": "{n} originaux passés dans le dossier."
+  },
   "orig.moveSome": "Passés : {n}. {bad} n’ont pas pu passer : ils restent dans l’appli.",
-  "orig.waiting": {"one": "{n} original attend de passer dans le dossier.", "other": "{n} originaux attendent de passer dans le dossier."},
+  "orig.waiting": {
+    "one": "{n} original attend de passer dans le dossier.",
+    "other": "{n} originaux attendent de passer dans le dossier."
+  },
   "orig.fail": "L’original n’a pas pu être enregistré (la photo du jour l’est).",
   "orig.full": "Plus de place sur le téléphone : supprimez des photos ou des cartes inutiles ou libérez de l’espace.",
   "orig.low": "Il reste peu de place pour l’appli ({free}) : faites une sauvegarde et libérez de l’espace.",
   "orig.used": "L’appli occupe {used} (photos et cartes comprises).",
-  "orig.inApp": {"one": "Elle garde {n} original.", "other": "Elle garde {n} originaux."},
+  "orig.inApp": {
+    "one": "Elle garde {n} original.",
+    "other": "Elle garde {n} originaux."
+  },
   "orig.free": "Le navigateur lui laisse jusqu’à {free} de plus.",
   "orig.realFree": "Le navigateur ne donne pas l’espace libre réel du téléphone : regardez-le dans les réglages du téléphone (Stockage).",
   "orig.unknown": "Ce navigateur ne dit pas combien occupe l’appli.",
@@ -3889,6 +3928,8 @@
   "rb.redo": "Rétablir",
   "rb.add": "Ajouter après",
   "rb.dup": "Dupliquer",
+  "rb.check": "Vérifiée",
+  "rb.checked": "Vérifiée le {date}",
   "rb.del": "Supprimer la case {n}",
   "rb.n": "Case {n}",
   "rb.text": "Ce qu’il y a",
@@ -3899,14 +3940,20 @@
   "rb.file": "Enregistrer une copie du roadbook",
   "rb.gpx": "Exporter un GPX pour un autre GPS",
   "rb.open": "Ouvrir un roadbook enregistré",
-  "rb.opened": {"one": "Roadbook « {name} » ouvert ({n} case) : tu le suis dans Naviguer.", "other": "Roadbook « {name} » ouvert ({n} cases) : tu le suis dans Naviguer."},
+  "rb.opened": {
+    "one": "Roadbook « {name} » ouvert ({n} case) : tu le suis dans Naviguer.",
+    "other": "Roadbook « {name} » ouvert ({n} cases) : tu le suis dans Naviguer."
+  },
   "rb.bad": "Ce fichier n’est pas un roadbook de l’app.",
   "rb.drop": "Supprimer mes cases",
   "rb.mine": "tes cases de « {name} »",
   "rb.stale": "La trace a changé depuis que tu as fait ses cases (par exemple, tu l’as inversée). Elles sont placées selon leur position : vérifie-les et touche Replacer pour les garder ainsi.",
   "rb.fix": "Replacer",
   "rb.fixed": "Cases replacées sur la trace.",
-  "rb.from.mine": {"one": "Tes cases de la trace « {name} » ({n}). La trace n’est pas modifiée.", "other": "Tes cases de la trace « {name} » ({n}). La trace n’est pas modifiée."},
+  "rb.from.mine": {
+    "one": "Tes cases de la trace « {name} » ({n}). La trace n’est pas modifiée.",
+    "other": "Tes cases de la trace « {name} » ({n}). La trace n’est pas modifiée."
+  },
   "rb.gen": "Créer des cases automatiques",
   "rb.gen.profile": "Profil",
   "rb.gen.p.rally": "Rallye (nombreuses et précises)",
@@ -3920,7 +3967,10 @@
   "rb.gen.fuel": "Stations",
   "rb.gen.note": "Seulement d’après la forme de la trace, hors ligne : un virage brusque est souvent un carrefour, un virage doux une courbe. Chaque proposition indique sa confiance : vérifie-les. Ce que tu as déjà vérifié est gardé.",
   "rb.gen.go": "Générer",
-  "rb.gen.done": {"one": "{n} case proposée à vérifier.", "other": "{n} cases proposées à vérifier."},
+  "rb.gen.done": {
+    "one": "{n} case proposée à vérifier.",
+    "other": "{n} cases proposées à vérifier."
+  },
   "rb.g.slightL": "Légèrement à gauche",
   "rb.g.slightR": "Légèrement à droite",
   "rb.g.turnL": "Tourne à gauche",
@@ -3928,7 +3978,10 @@
   "rb.g.sharpL": "Très serré à gauche",
   "rb.g.sharpR": "Très serré à droite",
   "rb.g.go": "Continue",
-  "rb.pending": {"one": "{n} proposition à vérifier", "other": "{n} propositions à vérifier"},
+  "rb.pending": {
+    "one": "{n} proposition à vérifier",
+    "other": "{n} propositions à vérifier"
+  },
   "rb.okSure": "Accepter les sûres",
   "rb.ok": "OK",
   "rb.no": "Écarter",
@@ -3953,7 +4006,10 @@
   "rb.osm.again": "Télécharger de nouveau",
   "rb.osm.use": "Utiliser les carrefours et obstacles d’OpenStreetMap ({date}, {n})",
   "rb.osm.busy": "Téléchargement depuis OpenStreetMap : {i} sur {n}…",
-  "rb.osm.done": {"one": "OpenStreetMap : {n} carrefour ou obstacle sur la trace.", "other": "OpenStreetMap : {n} carrefours et obstacles sur la trace."},
+  "rb.osm.done": {
+    "one": "OpenStreetMap : {n} carrefour ou obstacle sur la trace.",
+    "other": "OpenStreetMap : {n} carrefours et obstacles sur la trace."
+  },
   "rb.osm.fail": "Impossible de télécharger depuis OpenStreetMap : {error}",
   "rb.osm.note": "En ligne, une fois : les chemins à 20 m de la trace. Gardé avec la trace, puis ça marche hors ligne. Données © OpenStreetMap (ODbL) : la carte peut ne pas être à jour et ne dit pas si une piste est légale ou praticable.",
   "rb.warn": "Dans {km} km : {what}",

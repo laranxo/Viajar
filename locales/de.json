@@ -376,7 +376,10 @@
     "one": "{n} geschätzt",
     "other": "{n} geschätzt"
   },
-  "ruta.carRoute": {"one": "{n} Etappe als Pkw berechnet (OSRM): ohne deine {h} m Höhe und {tn} t. Für eine Lkw-Route wähle oben OpenRouteService, mit deinem kostenlosen Schlüssel in {settings}, und berechne die km neu.", "other": "{n} Etappen als Pkw berechnet (OSRM): ohne deine {h} m Höhe und {tn} t. Für eine Lkw-Route wähle oben OpenRouteService, mit deinem kostenlosen Schlüssel in {settings}, und berechne die km neu."},
+  "ruta.carRoute": {
+    "one": "{n} Etappe als Pkw berechnet (OSRM): ohne deine {h} m Höhe und {tn} t. Für eine Lkw-Route wähle oben OpenRouteService, mit deinem kostenlosen Schlüssel in {settings}, und berechne die km neu.",
+    "other": "{n} Etappen als Pkw berechnet (OSRM): ohne deine {h} m Höhe und {tn} t. Für eine Lkw-Route wähle oben OpenRouteService, mit deinem kostenlosen Schlüssel in {settings}, und berechne die km neu."
+  },
   "relief.title": "Höhenprofil",
   "relief.none": "Noch kein Höhenprofil: Tippe mit Internet auf „Echte km berechnen“. Es wird mit der Route gespeichert und funktioniert danach offline.",
   "relief.failed": {
@@ -465,6 +468,9 @@
   "map.trk.hide": "Ausblenden",
   "map.trk.gpx": "GPX exportieren",
   "map.trk.flipLong": "Track umkehren",
+  "map.trk.check": "Geprüft",
+  "map.trk.checked": "✔ Piste heute von dir geprüft",
+  "map.trk.checkedOn": "von dir geprüft am {date}",
   "map.trk.flipped": "Track umgekehrt. Achtung: Er kann gegen die Fahrtrichtung durch Einbahnstraßen führen.",
   "map.trk.follow": "Folgen",
   "map.trk.more": "Mehr zu {name}",
@@ -1446,7 +1452,10 @@
   "j.gpxin.delAsk": "Den importierten Track aus diesem Tagebuch entfernen? Deine Einträge und Nächte bleiben.",
   "j.gpxin.big": "Die Datei ist größer als {mb} MB: exportiere sie in Teilen (zum Beispiel eine Datei pro Woche).",
   "j.gpxin.empty": "Die Datei enthält keinen aufgezeichneten Track (Track- oder Routenpunkte).",
-  "j.gpxin.done": {"one": "Track importiert: {km} km an {n} Tag.", "other": "Track importiert: {km} km an {n} Tagen."},
+  "j.gpxin.done": {
+    "one": "Track importiert: {km} km an {n} Tag.",
+    "other": "Track importiert: {km} km an {n} Tagen."
+  },
   "j.merged": "„{name}“: {e} neue Einträge und {d} neue Tage.",
   "j.badFile": "Ungültige Datei.",
   "fx.src.parallel": "Parallelkurs aus der Datenbank",
@@ -1995,7 +2004,10 @@
   "pc.f.freight": "Obergrenze Frachttarif",
   "pc.f.freightSrc": "GNV-Frachttarif ab {date}",
   "pc.report": "⚑ Melden",
-  "pc.ov.mine": {"one": "Du hast {n} Angabe selbst korrigiert.", "other": "Du hast {n} Angaben selbst korrigiert."},
+  "pc.ov.mine": {
+    "one": "Du hast {n} Angabe selbst korrigiert.",
+    "other": "Du hast {n} Angaben selbst korrigiert."
+  },
   "pc.ov.send": "📤 An den Autor schicken",
   "pc.f.edit": "Fähre bearbeiten",
   "pc.f.operators": "Reedereien",
@@ -2205,7 +2217,10 @@
   "bk.title": "Sicherung",
   "bk.last": "Letzte Sicherung: {date}.",
   "bk.never": "Du hast noch keine Sicherung gemacht.",
-  "bk.due": {"one": "Deine letzte Sicherung ist {days} Tage alt und du hast {n} neuen Eintrag ohne Sicherung. Wenn du dein Handy verlierst oder es kaputtgeht, bleibt nur, was gesichert ist.", "other": "Deine letzte Sicherung ist {days} Tage alt und du hast {n} neue Einträge ohne Sicherung. Wenn du dein Handy verlierst oder es kaputtgeht, bleibt nur, was gesichert ist."},
+  "bk.due": {
+    "one": "Deine letzte Sicherung ist {days} Tage alt und du hast {n} neuen Eintrag ohne Sicherung. Wenn du dein Handy verlierst oder es kaputtgeht, bleibt nur, was gesichert ist.",
+    "other": "Deine letzte Sicherung ist {days} Tage alt und du hast {n} neue Einträge ohne Sicherung. Wenn du dein Handy verlierst oder es kaputtgeht, bleibt nur, was gesichert ist."
+  },
   "bk.dueNever": "Du hast noch keine Sicherung deiner {n} Einträge. Wenn du dein Handy verlierst oder es kaputtgeht, bleibt nur, was gesichert ist: bewahre sie außerhalb des Handys auf (E-Mail, Cloud, anderes Handy).",
   "bk.now": "Jetzt sichern",
   "bk.share": "Sicherung teilen",
@@ -2427,7 +2442,10 @@
   "net.firesEu": "Aktuelle Waldbrände in Europa und Afrika (EFFIS)",
   "net.security": "Änderungen der Reise- und Sicherheitshinweise (MAEC, Vereinigtes Königreich und USA)",
   "net.prices": "Preis pro Tankstelle (Spanien, Frankreich und Italien)",
-  "upd.prices": {"one": "Tankstellenpreise für {n} Land", "other": "Tankstellenpreise für {n} Länder"},
+  "upd.prices": {
+    "one": "Tankstellenpreise für {n} Land",
+    "other": "Tankstellenpreise für {n} Länder"
+  },
   "net.search": "Ortssuche",
   "net.tiles": "Straßenkarte",
   "net.maps": "Detaillierte Offline-Karte",
@@ -2595,8 +2613,14 @@
   "osmn.empty": "Schreib, was mit dem Platz nicht stimmt.",
   "osmn.sent": "Meldung an OpenStreetMap gesendet: danke, so wird es für alle besser.",
   "osmn.queued": "Ohne Netz: Die Meldung geht von selbst raus, sobald die Verbindung zurück ist.",
-  "osmn.list": {"one": "{n} Meldung an OpenStreetMap", "other": "{n} Meldungen an OpenStreetMap"},
-  "osmn.wait": {"one": "{n} wartet auf Verbindung", "other": "{n} warten auf Verbindung"},
+  "osmn.list": {
+    "one": "{n} Meldung an OpenStreetMap",
+    "other": "{n} Meldungen an OpenStreetMap"
+  },
+  "osmn.wait": {
+    "one": "{n} wartet auf Verbindung",
+    "other": "{n} warten auf Verbindung"
+  },
   "site.downloading": "Lade {i} von {n}…",
   "lim.title": "Einschränkungen für dein Fahrzeug",
   "paths.title": "Art des Weges",
@@ -2629,7 +2653,10 @@
   "lim.length.tight": "max. Länge {limit} m: knapp (du {mine} m)",
   "lim.weight.load": "max. Gewicht {limit} t: hängt von der Beladung ab (dein zGG {mine} t)",
   "lim.axle.load": "max. Achslast {limit} t: prüfe deine Achsen (dein zGG {mine} t)",
-  "lim.noRoad": {"one": "{n} Etappe nicht geprüft: OSRM findet keine Straße (Piste oder Wüste). Die Beschränkungen dort sind unbekannt: prüfe sie selbst.", "other": "{n} Etappen nicht geprüft: OSRM findet keine Straße (Pisten oder Wüste). Die Beschränkungen dort sind unbekannt: prüfe sie selbst."},
+  "lim.noRoad": {
+    "one": "{n} Etappe nicht geprüft: OSRM findet keine Straße (Piste oder Wüste). Die Beschränkungen dort sind unbekannt: prüfe sie selbst.",
+    "other": "{n} Etappen nicht geprüft: OSRM findet keine Straße (Pisten oder Wüste). Die Beschränkungen dort sind unbekannt: prüfe sie selbst."
+  },
   "lim.hgv": "Lkw verboten",
   "lim.hgv.soft": "Lkw nur für Anlieger",
   "lim.motor": "Kraftfahrzeuge verboten",
@@ -2898,10 +2925,10 @@
   "hq.mapa.zonas.use": "- Ein Land pro Zeile, alphabetisch in der Sprache der App; die Länder deiner Route sind mit „auf deiner Route“ markiert.\n- „Speichern“ bei jedem, oder „Gebiete meiner Route speichern“ über der Liste, alle auf einmal.\n- Zum Navigieren Straße für Straße ohne Internet nutze OsmAnd mit seinen Karten.",
   "hq.mapa.gpx.t": "OsmAnd, Organic Maps und GPX",
   "hq.mapa.gpx.what": "GPX und KML sind die Formate für Routen und Punkte, die OsmAnd, Organic Maps, Google Earth und GPS-Geräte lesen. Die des Szenarios enthalten die Route und, in farbigen Gruppen, Halte, Fähren, Tankstopps, Etappennächte, ★ Meine Orte mit deiner Notiz, Beschränkungen für dein Fahrzeug und Grenzen.",
-  "hq.mapa.gpx.use": "- „Als GPX exportieren (OsmAnd)“ oder „Als KML exportieren (Organic Maps)“ und in dieser App öffnen.\n- Beschränkungen sind dabei, wenn du sie in Route geprüft hast; der Punkt einer Landgrenze ist ungefähr.\n- „GPX oder KML importieren“ fügt deine Tracks oder Favoriten als Ebene zur Karte hinzu; „⋯ › → In Routenhalte umwandeln“ setzt ihre Punkte (oder, wenn sie nur Spuren enthält, deren Anfang und Ende) ans Ende deiner Route, bis zu 100, und „⋯ › ✕ Track entfernen“ entfernt ihn.\n- Jeder importierte Track hat seine Farbe; „👁 Ausblenden“ nimmt ihn von der Karte, ohne ihn zu löschen, und „⋯ › ⇄ Track umkehren“ dreht ihn um (Vorsicht bei Einbahnstraßen).\n- «🧭 Folgen» wählt den Track für «🧭 Navigieren»: Du siehst die Rest-km und den nächsten Punkt und wirst gewarnt (Meldung, Vibration, Piepton), wenn du ihn verlässt, falsch herum fährst oder dich seinen Punkten und nahen Tankstellen näherst. Immer nur einer.\n- Deine in Navigieren aufgezeichneten Strecken (⏺ Aufzeichnen) und markierten Punkte (📍) erscheinen auch hier; ⋯ › 💾 GPX exportieren exportiert sie für OsmAnd oder eine andere App. Fotos und Sprachnotizen der Punkte bleiben auf diesem Handy (sie kommen in die Sicherung mit Fotos).\n- Wenn du eine Aufzeichnung beendest oder einen Track importierst, fragt die App „Ist das ein Ausflug von heute?“ mit der Art, die die Geschwindigkeit nahelegt (zu Fuß, Rad, Motorrad, Kajak oder andere): ein Tippen speichert ihn an diesem Tagebuch-Tag. Am Track kannst du die Art ändern oder ihn vom Tag entfernen.\n- Routen von Autoren: lade das GPX einer veröffentlichten Route herunter (bikepacking.com, EuroVelo, Wikiloc, dein Verein…) und importiere es hier; es bleibt nur auf deinem Handy, damit du ihm in Navigieren folgen kannst. Beachte die Bedingungen jeder Seite: meist ist die private Nutzung erlaubt, nicht das erneute Veröffentlichen.\n- 🚦 „Für mein Fahrzeug geeignet?“ (bei jeder Spur, einmal online): lädt die OpenStreetMap-Wege, über die sie führt, und sagt, wie viele km für dein Fahrzeug geeignet 🟢, fraglich 🟡 oder nicht geeignet 🔴 sind und warum: Belagzustand, Pistentyp, Wegbreite gegen deine, Durchfahrtshöhe, Gewicht, Zufahrt und „nur 4x4“. Ein 4x4 kommt durch, wo ein Auto oder Wohnmobil nicht durchkommt. Was die Karte nicht sagt, bleibt ⚪ „ohne Angabe“, nie geeignet aus Vermutung. Auf der Karte sind fragliche und ungeeignete Abschnitte gelb und rot; in Navigieren erscheint beim Folgen der Spur der nächste. Fraglicher Wert: immer vor Ort prüfen.\n- 🌊 Furten: jede Furt der Piste wird mit deiner «Max. Wattiefe» (Fahrzeug › Maße und Gewicht) verglichen: tiefer, rot; nahe an deiner Grenze oder ohne Tiefe auf der Karte, gelb «vorher prüfen». Auf der Karte als Kreis, in Navigieren die nächste. Wasser steigt mit Regen: immer vor dem Durchfahren prüfen.",
+  "hq.mapa.gpx.use": "- „Als GPX exportieren (OsmAnd)“ oder „Als KML exportieren (Organic Maps)“ und in dieser App öffnen.\n- Beschränkungen sind dabei, wenn du sie in Route geprüft hast; der Punkt einer Landgrenze ist ungefähr.\n- „GPX oder KML importieren“ fügt deine Tracks oder Favoriten als Ebene zur Karte hinzu; „⋯ › → In Routenhalte umwandeln“ setzt ihre Punkte (oder, wenn sie nur Spuren enthält, deren Anfang und Ende) ans Ende deiner Route, bis zu 100, und „⋯ › ✕ Track entfernen“ entfernt ihn.\n- Jeder importierte Track hat seine Farbe; „👁 Ausblenden“ nimmt ihn von der Karte, ohne ihn zu löschen, und „⋯ › ⇄ Track umkehren“ dreht ihn um (Vorsicht bei Einbahnstraßen).\n- «🧭 Folgen» wählt den Track für «🧭 Navigieren»: Du siehst die Rest-km und den nächsten Punkt und wirst gewarnt (Meldung, Vibration, Piepton), wenn du ihn verlässt, falsch herum fährst oder dich seinen Punkten und nahen Tankstellen näherst. Immer nur einer.\n- Deine in Navigieren aufgezeichneten Strecken (⏺ Aufzeichnen) und markierten Punkte (📍) erscheinen auch hier; ⋯ › 💾 GPX exportieren exportiert sie für OsmAnd oder eine andere App. Fotos und Sprachnotizen der Punkte bleiben auf diesem Handy (sie kommen in die Sicherung mit Fotos).\n- Wenn du eine Aufzeichnung beendest oder einen Track importierst, fragt die App „Ist das ein Ausflug von heute?“ mit der Art, die die Geschwindigkeit nahelegt (zu Fuß, Rad, Motorrad, Kajak oder andere): ein Tippen speichert ihn an diesem Tagebuch-Tag. Am Track kannst du die Art ändern oder ihn vom Tag entfernen.\n- Routen von Autoren: lade das GPX einer veröffentlichten Route herunter (bikepacking.com, EuroVelo, Wikiloc, dein Verein…) und importiere es hier; es bleibt nur auf deinem Handy, damit du ihm in Navigieren folgen kannst. Beachte die Bedingungen jeder Seite: meist ist die private Nutzung erlaubt, nicht das erneute Veröffentlichen.\n- 🚦 „Für mein Fahrzeug geeignet?“ (bei jeder Spur, einmal online): lädt die OpenStreetMap-Wege, über die sie führt, und sagt, wie viele km für dein Fahrzeug geeignet 🟢, fraglich 🟡 oder nicht geeignet 🔴 sind und warum: Belagzustand, Pistentyp, Wegbreite gegen deine, Durchfahrtshöhe, Gewicht, Zufahrt und „nur 4x4“. Ein 4x4 kommt durch, wo ein Auto oder Wohnmobil nicht durchkommt. Was die Karte nicht sagt, bleibt ⚪ „ohne Angabe“, nie geeignet aus Vermutung. Auf der Karte sind fragliche und ungeeignete Abschnitte gelb und rot; in Navigieren erscheint beim Folgen der Spur der nächste. Fraglicher Wert: immer vor Ort prüfen.\n- 🌊 Furten: jede Furt der Piste wird mit deiner «Max. Wattiefe» (Fahrzeug › Maße und Gewicht) verglichen: tiefer, rot; nahe an deiner Grenze oder ohne Tiefe auf der Karte, gelb «vorher prüfen». Auf der Karte als Kreis, in Navigieren die nächste. Wasser steigt mit Regen: immer vor dem Durchfahren prüfen.\n- ✔ «Geprüft»: markiert die Piste als heute von dir gefahren (aufgezeichnete sind schon markiert). So unterscheidest du, was du selbst gesehen hast, von dem, was die Karte oder eine fremde Datei sagt; nochmal tippen entfernt es.",
   "hq.mapa.roadbook.t": "📋 Roadbook",
   "hq.mapa.roadbook.what": "Die Route als Liste von Feldern, wie ein Rallye-Roadbook:\n- Km ab Start, km ab dem vorigen Feld, ein Symbol (🏁 Start und Ziel, 📍 Halt oder Punkt, 🛂 Grenze, ⛴ Hafen oder Fähre, ⛽ Tankstelle) und der Name.\n- Folgst du einem GPX-Track (🧭 Folgen), kommt es aus seinen Punkten; sonst aus den Halten der Route und Tankstellen bis 2 km von der Linie.\n- Nach jedem Halt das folgende Gelände (Piste, Berg…).\n- Je nach Fahrzeug: 4x4 und Motorrad mit dem CAP jedes Kastens des Tracks (Kurs beim Verlassen); Lkw und Wohnmobil mit langen Gefällen; Fahrrad und zu Fuß mit Anstiegen und der Zeit ab Start bei deinem Schnitt statt der Teilstrecke.\n- ✎ Felder bearbeiten (der Hauptknopf): beim ersten Mal werden die Felder des Tracks, dem du folgst, zu deinen. Ändere km, Symbol, Text, Gefahr (! bis !!!) und Notiz; füge hinzu, dupliziere oder lösche; ↶ macht rückgängig, ↷ wiederholt.\n- Der Track (das GPX) wird nie verändert: die Felder liegen getrennt, an ihre km und Position gebunden.\n- Drehst du den Track um oder ändert er sich, wird es gemeldet; 📌 Neu setzen setzt jedes Feld nach seiner Position.\n- ⋯ › ＋ Automatische Felder erstellen schlägt die Felder des Tracks nach Profil vor (Rallye, Abenteuer, Overland, Straße oder Wandern; vorgegeben das deines Fahrzeugs): Start, Ziel, Punkte, Tankstellen, Abzweige und „Weiter“ nach vielen km ohne etwas.\n- Es sieht nur die Form des Tracks, offline: es weiß nicht, ob es einen anderen Weg gibt. Deshalb zeigt jeder Vorschlag seine Sicherheit (Sicher, Wahrscheinlich oder Zweifelhaft).\n- 🗺 Online holt „Kreuzungen von OpenStreetMap laden“ die Wege neben dem Track: so ist bekannt, wo eine Kreuzung ist und ob du geradeaus fährst, abbiegst oder eine Gabelung nimmst, und wo Kreisverkehre, Furten, Brücken, Tunnel, Schranken und Belagwechsel sind. Was von dort kommt, trägt „OSM“.\n- Mit diesen Daten ist ein Knick ohne Kreuzung in der Nähe eine Kurve und bleibt Zweifelhaft.",
-  "hq.mapa.roadbook.use": "- Karte › 📋 Roadbook zeigt alles; 🖨️ Drucken bringt es auf Papier. Der Rest steckt in „⋯“.\n- In Navigieren zeigt der Eintrag „Roadbook“ (in Einstellungen › Fahrmodus einschalten) das nächste Feld groß, wie viele km entfernt, und die zwei danach; „Ganzes Roadbook“ öffnet die Liste, Erledigtes grau.\n- Auf einem Track geht es mit dem GPS weiter; auf der Route mit „Angekommen ▶“.\n- Funktioniert offline.\n- ⋯ › 💾 Kopie des Roadbooks speichern sichert den Track mit seinen Feldern für ein anderes Handy oder eine andere Person; ⋯ › 📂 Gespeichertes Roadbook öffnen lädt ihn, bereit zum Folgen in Navigieren.\n- ⋯ › 💾 GPX für ein anderes GPS exportieren bringt sie als Punkte in andere Apps (Nummer, Symbol und Text; km, CAP, Gefahr und Notiz in der Beschreibung).\n- ⋯ › ✕ Meine Felder löschen (zuletzt, in Rot; fragt vorher) löscht deine Felder und zeigt wieder die des Tracks.\n- In ＋ Automatische Felder erstellen änderst du Mindestabbiegung und Abstände, wenn es zu viele oder zu wenige werden.\n- Prüfe jeden Vorschlag: ✓ OK, ✕ Verwerfen oder ändere ihn (Ändern gilt als geprüft). „Sichere übernehmen“ übernimmt die aus Daten. Erneutes Erzeugen ändert nur Ungeprüftes.\n- In der Tabelle und in Navigieren markiert „?“ noch nicht geprüfte Vorschläge.\n- Lade die Kreuzungen von OpenStreetMap vor der Abfahrt: sie werden mit dem Track gespeichert und der Generator nutzt sie offline. Ein Weg auf der Karte ist nicht unbedingt erlaubt oder befahrbar.\n- In Navigieren, wenn du einem Track mit deinen Feldern folgst: das nächste schaltet weiter, wenn du es PASSIERST, nicht beim Annähern (zwei Kreuzungen hintereinander werden nicht übersprungen), und ein GPS-Sprung bewegt es nicht. ◀ ▶ oder ↑ ↓ der Fernbedienung gehen zum vorigen oder nächsten; was du von Hand wählst, bleibt etwa 300 m, dann übernimmt wieder das GPS. Fährst du an einer Kreuzung vorbei und kehrst um, erscheint sie wieder. Es warnt einmal beim Annähern an jedes Feld.\n- Im 4x4 und auf dem Motorrad zeigt jedes Feld die Zeichnung seiner Kreuzung wie in einem Rallye-Roadbook: du kommst von unten, der dicke Pfeil zeigt, wohin es geht, die dünnen Linien sind die anderen Wege (aus den geladenen OpenStreetMap-Kreuzungen; ohne sie nur die Abbiegung).\n- ☆ Als Symbol speichern legt ein Feld (Symbol, Text und Gefahr) in „Meine Symbole“ ab, um es mit einem Tipp wieder zu setzen (Xeito Pro). Sie reisen beim Synchronisieren mit deinen Einstellungen.\n- 🖨️ Drucken gibt das Roadbook in A4 aus, mit der Zeichnung jeder Kreuzung. ⋯ › 🖨️ Auf 148-mm-Rolle drucken bereitet es für Rollenhalter an Motorrad und 4x4 vor, und ⋯ › 💾 PDF mit Fotos speichern fügt die Koordinaten und das Foto jedes Feldes hinzu (das seines markierten Punkts); beides gehört zu Xeito Pro (★). Im Druckdialog kannst du „Als PDF speichern“ wählen.\n- Während der Aufnahme in Navigieren 📍 Markieren und dann „📋 Feld“ (Abbiegung, Gefahr, Furt…) und ! bis !!!: beim Beenden der Aufnahme ist sein Roadbook mit diesen Feldern, ihrem Foto und ihrer Sprachnotiz fertig. Folgst du ihm, zeigt Navigieren Foto und Stimme des nächsten, bevor du ankommst.\n- 🔎 Prüfung (beim Bearbeiten): vor der Abfahrt starke Abbiegungen der Piste ohne Feld, Pfeile zur falschen Seite, Felder fast auf einem anderen, lange Abschnitte ohne eines (nach dem Profil deines Fahrzeugs), ungeprüfte Vorschläge und Felder ohne Text. „Ansehen“ geht zum Feld; „＋ Hinzufügen“ setzt das fehlende.\n- Auf dem Motorrad und im 4x4 zeigt Navigieren die Felder groß wie ein Rallye-Roadbook; was jedes zeigt, unter Einstellungen › Fahrmodus › Große Felder. Hochkant mit Karte steht die Karte oben: 📍 Markieren und ⏺ Aufzeichnen zeigen nur ihr Symbol, der nächste Halt steht in einer Zeile unten und die Kartennachweise in einer Zeile, die sich beim Antippen öffnet.",
+  "hq.mapa.roadbook.use": "- Karte › 📋 Roadbook zeigt alles; 🖨️ Drucken bringt es auf Papier. Der Rest steckt in „⋯“.\n- In Navigieren zeigt der Eintrag „Roadbook“ (in Einstellungen › Fahrmodus einschalten) das nächste Feld groß, wie viele km entfernt, und die zwei danach; „Ganzes Roadbook“ öffnet die Liste, Erledigtes grau.\n- Auf einem Track geht es mit dem GPS weiter; auf der Route mit „Angekommen ▶“.\n- Funktioniert offline.\n- ⋯ › 💾 Kopie des Roadbooks speichern sichert den Track mit seinen Feldern für ein anderes Handy oder eine andere Person; ⋯ › 📂 Gespeichertes Roadbook öffnen lädt ihn, bereit zum Folgen in Navigieren.\n- ⋯ › 💾 GPX für ein anderes GPS exportieren bringt sie als Punkte in andere Apps (Nummer, Symbol und Text; km, CAP, Gefahr und Notiz in der Beschreibung).\n- ⋯ › ✕ Meine Felder löschen (zuletzt, in Rot; fragt vorher) löscht deine Felder und zeigt wieder die des Tracks.\n- In ＋ Automatische Felder erstellen änderst du Mindestabbiegung und Abstände, wenn es zu viele oder zu wenige werden.\n- Prüfe jeden Vorschlag: ✓ OK, ✕ Verwerfen oder ändere ihn (Ändern gilt als geprüft). „Sichere übernehmen“ übernimmt die aus Daten. Erneutes Erzeugen ändert nur Ungeprüftes.\n- In der Tabelle und in Navigieren markiert „?“ noch nicht geprüfte Vorschläge.\n- Lade die Kreuzungen von OpenStreetMap vor der Abfahrt: sie werden mit dem Track gespeichert und der Generator nutzt sie offline. Ein Weg auf der Karte ist nicht unbedingt erlaubt oder befahrbar.\n- In Navigieren, wenn du einem Track mit deinen Feldern folgst: das nächste schaltet weiter, wenn du es PASSIERST, nicht beim Annähern (zwei Kreuzungen hintereinander werden nicht übersprungen), und ein GPS-Sprung bewegt es nicht. ◀ ▶ oder ↑ ↓ der Fernbedienung gehen zum vorigen oder nächsten; was du von Hand wählst, bleibt etwa 300 m, dann übernimmt wieder das GPS. Fährst du an einer Kreuzung vorbei und kehrst um, erscheint sie wieder. Es warnt einmal beim Annähern an jedes Feld.\n- Im 4x4 und auf dem Motorrad zeigt jedes Feld die Zeichnung seiner Kreuzung wie in einem Rallye-Roadbook: du kommst von unten, der dicke Pfeil zeigt, wohin es geht, die dünnen Linien sind die anderen Wege (aus den geladenen OpenStreetMap-Kreuzungen; ohne sie nur die Abbiegung).\n- ☆ Als Symbol speichern legt ein Feld (Symbol, Text und Gefahr) in „Meine Symbole“ ab, um es mit einem Tipp wieder zu setzen (Xeito Pro). Sie reisen beim Synchronisieren mit deinen Einstellungen.\n- 🖨️ Drucken gibt das Roadbook in A4 aus, mit der Zeichnung jeder Kreuzung. ⋯ › 🖨️ Auf 148-mm-Rolle drucken bereitet es für Rollenhalter an Motorrad und 4x4 vor, und ⋯ › 💾 PDF mit Fotos speichern fügt die Koordinaten und das Foto jedes Feldes hinzu (das seines markierten Punkts); beides gehört zu Xeito Pro (★). Im Druckdialog kannst du „Als PDF speichern“ wählen.\n- Während der Aufnahme in Navigieren 📍 Markieren und dann „📋 Feld“ (Abbiegung, Gefahr, Furt…) und ! bis !!!: beim Beenden der Aufnahme ist sein Roadbook mit diesen Feldern, ihrem Foto und ihrer Sprachnotiz fertig. Folgst du ihm, zeigt Navigieren Foto und Stimme des nächsten, bevor du ankommst.\n- 🔎 Prüfung (beim Bearbeiten): vor der Abfahrt starke Abbiegungen der Piste ohne Feld, Pfeile zur falschen Seite, Felder fast auf einem anderen, lange Abschnitte ohne eines (nach dem Profil deines Fahrzeugs), ungeprüfte Vorschläge und Felder ohne Text. „Ansehen“ geht zum Feld; „＋ Hinzufügen“ setzt das fehlende.\n- Auf dem Motorrad und im 4x4 zeigt Navigieren die Felder groß wie ein Rallye-Roadbook; was jedes zeigt, unter Einstellungen › Fahrmodus › Große Felder. Hochkant mit Karte steht die Karte oben: 📍 Markieren und ⏺ Aufzeichnen zeigen nur ihr Symbol, der nächste Halt steht in einer Zeile unten und die Kartennachweise in einer Zeile, die sich beim Antippen öffnet.\n- ✔ «Geprüft» bei jeder Zelle im Editor: du hast sie an dem Tag vor Ort gesehen (beim Aufzeichnen markierte sind es schon). In der Tabelle und in Navigieren trägt sie ein ✔. Sie reist nicht in der Roadbook-Datei mit, die du jemandem gibst.",
   "hq.ruta.nombre.t": "Name und Basisroute",
   "hq.ruta.nombre.what": "Der Name des aktiven Szenarios und die Basisrouten, die die App mitbringt.",
   "hq.ruta.nombre.use": "- Ändere den Namen durch Schreiben.\n- Eine Basisroute zu wählen ersetzt Abschnitte, Tage und Namen des aktiven Szenarios: Dupliziere es vorher unter Szenarien, wenn du es behalten willst.\n- Beim Laden werden ihre Tage pro Land nach deinen km pro Tag als Nächte auf die Halte verteilt, damit die Etappen gleich lang dauern (Durchfahrtstage in anderen Ländern zählen mit).\n- Sie werden von selbst neu verteilt, wenn sich die echten km, deine km pro Tag oder das Fahrzeug ändern, bis du selbst Halte, Nächte oder Tage änderst.",
@@ -3856,15 +3883,27 @@
   "orig.noDir": "Noch kein Ordner gewählt: bis dahin warten die Originale in der App.",
   "orig.denied": "Keine Erlaubnis, in den Ordner zu schreiben.",
   "orig.noName": "Im Ordner gibt es keinen freien Dateinamen.",
-  "orig.move": {"one": "{n} Original in den Ordner verschieben", "other": "{n} Originale in den Ordner verschieben"},
-  "orig.moved": {"one": "{n} Original in den Ordner verschoben.", "other": "{n} Originale in den Ordner verschoben."},
+  "orig.move": {
+    "one": "{n} Original in den Ordner verschieben",
+    "other": "{n} Originale in den Ordner verschieben"
+  },
+  "orig.moved": {
+    "one": "{n} Original in den Ordner verschoben.",
+    "other": "{n} Originale in den Ordner verschoben."
+  },
   "orig.moveSome": "Verschoben: {n}. {bad} ließen sich nicht verschieben: Sie bleiben in der App.",
-  "orig.waiting": {"one": "{n} Original wartet auf den Ordner.", "other": "{n} Originale warten auf den Ordner."},
+  "orig.waiting": {
+    "one": "{n} Original wartet auf den Ordner.",
+    "other": "{n} Originale warten auf den Ordner."
+  },
   "orig.fail": "Das Original ließ sich nicht speichern (das Tagesfoto ist gespeichert).",
   "orig.full": "Kein Platz mehr auf dem Handy: Lösche ungenutzte Fotos oder Karten oder gib Speicher frei.",
   "orig.low": "Wenig Platz für die App ({free}): Mach eine Sicherung und gib Speicher frei.",
   "orig.used": "Die App belegt {used} (mit Fotos und Karten).",
-  "orig.inApp": {"one": "Sie speichert {n} Original.", "other": "Sie speichert {n} Originale."},
+  "orig.inApp": {
+    "one": "Sie speichert {n} Original.",
+    "other": "Sie speichert {n} Originale."
+  },
   "orig.free": "Der Browser erlaubt ihr bis zu {free} mehr.",
   "orig.realFree": "Den echten freien Speicher des Handys nennt der Browser nicht: Sieh in den Einstellungen des Handys nach (Speicher).",
   "orig.unknown": "Dieser Browser sagt nicht, wie viel die App belegt.",
@@ -3889,6 +3928,8 @@
   "rb.redo": "Wiederholen",
   "rb.add": "Danach einfügen",
   "rb.dup": "Duplizieren",
+  "rb.check": "Geprüft",
+  "rb.checked": "Geprüft am {date}",
   "rb.del": "Feld {n} löschen",
   "rb.n": "Feld {n}",
   "rb.text": "Was dort ist",
@@ -3899,14 +3940,20 @@
   "rb.file": "Kopie des Roadbooks speichern",
   "rb.gpx": "GPX für ein anderes GPS exportieren",
   "rb.open": "Gespeichertes Roadbook öffnen",
-  "rb.opened": {"one": "Roadbook „{name}“ geöffnet ({n} Feld): du folgst ihm in Navigieren.", "other": "Roadbook „{name}“ geöffnet ({n} Felder): du folgst ihm in Navigieren."},
+  "rb.opened": {
+    "one": "Roadbook „{name}“ geöffnet ({n} Feld): du folgst ihm in Navigieren.",
+    "other": "Roadbook „{name}“ geöffnet ({n} Felder): du folgst ihm in Navigieren."
+  },
   "rb.bad": "Diese Datei ist kein Roadbook der App.",
   "rb.drop": "Meine Felder löschen",
   "rb.mine": "deine Felder von „{name}“",
   "rb.stale": "Der Track hat sich geändert, seit du seine Felder gemacht hast (zum Beispiel umgedreht). Sie werden nach ihrer Position gesetzt: prüfe sie und tippe auf Neu setzen, um sie so zu speichern.",
   "rb.fix": "Neu setzen",
   "rb.fixed": "Felder auf dem Track neu gesetzt.",
-  "rb.from.mine": {"one": "Deine Felder des Tracks „{name}“ ({n}). Der Track bleibt unverändert.", "other": "Deine Felder des Tracks „{name}“ ({n}). Der Track bleibt unverändert."},
+  "rb.from.mine": {
+    "one": "Deine Felder des Tracks „{name}“ ({n}). Der Track bleibt unverändert.",
+    "other": "Deine Felder des Tracks „{name}“ ({n}). Der Track bleibt unverändert."
+  },
   "rb.gen": "Automatische Felder erstellen",
   "rb.gen.profile": "Profil",
   "rb.gen.p.rally": "Rallye (viele und genau)",
@@ -3920,7 +3967,10 @@
   "rb.gen.fuel": "Tankstellen",
   "rb.gen.note": "Nur aus der Form des Tracks, offline: ein scharfer Knick ist meist eine Kreuzung, ein sanfter eine Kurve. Jeder Vorschlag zeigt seine Sicherheit: prüfe sie. Bereits Geprüftes bleibt.",
   "rb.gen.go": "Erzeugen",
-  "rb.gen.done": {"one": "{n} vorgeschlagenes Feld zu prüfen.", "other": "{n} vorgeschlagene Felder zu prüfen."},
+  "rb.gen.done": {
+    "one": "{n} vorgeschlagenes Feld zu prüfen.",
+    "other": "{n} vorgeschlagene Felder zu prüfen."
+  },
   "rb.g.slightL": "Halb links",
   "rb.g.slightR": "Halb rechts",
   "rb.g.turnL": "Links abbiegen",
@@ -3928,7 +3978,10 @@
   "rb.g.sharpL": "Scharf links",
   "rb.g.sharpR": "Scharf rechts",
   "rb.g.go": "Weiter",
-  "rb.pending": {"one": "{n} Vorschlag zu prüfen", "other": "{n} Vorschläge zu prüfen"},
+  "rb.pending": {
+    "one": "{n} Vorschlag zu prüfen",
+    "other": "{n} Vorschläge zu prüfen"
+  },
   "rb.okSure": "Sichere übernehmen",
   "rb.ok": "OK",
   "rb.no": "Verwerfen",
@@ -3953,7 +4006,10 @@
   "rb.osm.again": "Neu laden",
   "rb.osm.use": "Kreuzungen und Hindernisse von OpenStreetMap nutzen ({date}, {n})",
   "rb.osm.busy": "Lade von OpenStreetMap: {i} von {n}…",
-  "rb.osm.done": {"one": "OpenStreetMap: {n} Kreuzung oder Hindernis am Track.", "other": "OpenStreetMap: {n} Kreuzungen und Hindernisse am Track."},
+  "rb.osm.done": {
+    "one": "OpenStreetMap: {n} Kreuzung oder Hindernis am Track.",
+    "other": "OpenStreetMap: {n} Kreuzungen und Hindernisse am Track."
+  },
   "rb.osm.fail": "Laden von OpenStreetMap fehlgeschlagen: {error}",
   "rb.osm.note": "Online, einmal: die Wege bis 20 m vom Track. Wird mit dem Track gespeichert und geht dann offline. Daten © OpenStreetMap (ODbL): die Karte kann veraltet sein und sagt nicht, ob eine Piste erlaubt oder befahrbar ist.",
   "rb.warn": "In {km} km: {what}",

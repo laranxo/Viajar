@@ -4,7 +4,7 @@ import {html} from './html.js';
 import {t} from './i18n.js';
 import {S, saveSoon} from './model.js';
 import {on, commit, render} from './events.js';
-import {fmt, fdate, here, toast, uid} from './util.js';
+import {fmt, fdate, here, toast, uid, today} from './util.js';
 import {fix, fresh, driving} from './drive.js';
 import {MAX_TRACK_PTS, TRACK_COLORS} from './gpx.js';
 import {recording, recStep, recGap, linesKm, MARK_ICONS, MARK_PREFIX} from './rec.js';
@@ -150,6 +150,7 @@ on('click', 'recToggle', () => {
       // con viñetas marcadas al grabar, su roadbook queda hecho (Mapa › 📋 Roadbook, al seguir la pista)
       const T = ly.lines.length ? prepare(ly) : null, rows = recRows(ly, T);
       if (rows) ly.rb = rbFrom(ly, T, rows);
+      ly.checked = today(); // la grabaste tú: comprobada por ti
       const v = {name: ly.name, km: fmt(linesKm(ly.lines), 1), n: rows?.length};
       toast(rows ? t('rec.savedRb', v) : t('rec.saved', v));
       askOuting(ly);
