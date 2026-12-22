@@ -92,7 +92,7 @@ export function legSummary(l, r) {
   const k = legKm(l), ferry = l.terrain === 'ferry';
   return [ferry ? TERRAINS.ferry : `${fmt(k.km)} km${k.src === 'estimado' ? ' ≈' : ''} · ${TERRAINS[l.terrain] || l.terrain}`,
     ferry && r.ferryEur ? `${fmt(r.ferryEur)} €` : !ferry && r.toll ? t('stops.toll', {v: fmt(r.toll)}) : '',
-    l.nights ? days(l.nights) : ''].filter(Boolean).join(' · ');
+    l.nights ? days(l.nights) : '', l.avoid != null && !ferry ? `⛔ ${t(`map.avoid.${l.avoid || 'none'}`)}` : ''].filter(Boolean).join(' · ');
 }
 
 /** Los datos de un tramo: tipo de vía, km, peaje o ferri y noches en la llegada. */
@@ -104,8 +104,13 @@ export function legFields(l, r) {
       <span class="small muted">${k.src === 'osrm' ? t('ruta.kmReal', {date: k.date}) : has(`st.${k.src}`) ? t(`st.${k.src}`) : k.src}</span></div>`}
     <div><label>${ferry ? t('ruta.ferryEur') : t('ruta.tollEur')}<input ${NUM_INPUT} data-f="${ferry ? 'ferryEur' : 'toll'}" data-ch="leg" placeholder="${ferry ? (r.ferryEur ? Math.round(r.ferryEur) : '?') : (r.toll ? Math.round(r.toll) : 0)}" value="${inputNum(ferry ? l.ferryEur : l.toll)}"></label></div>
     <div><label>${t('ruta.nights')}<input type="number" min="0" inputmode="numeric" data-f="nights" data-ch="leg" placeholder="0" value="${l.nights ?? ''}"></label></div>
+    ${ferry || !hasEngine(S.vehicle) ? '' : html`<div><label>${t('map.avoid')}<select data-ch="legAvoid">${options(legAvoidOpts(), l.avoid ?? SAME)}</select></label></div>`}
   </div>`;
 }
+/** En el desplegable de un tramo, «como toda la ruta» (sin valor propio). */
+const SAME = '*';
+/** Qué se puede evitar en un tramo: lo de toda la ruta (dice qué es) o algo solo para él. */
+const legAvoidOpts = () => [[SAME, t('map.avoid.same', {v: t(`map.avoid.${scn()?.avoid || 'none'}`)})], ...avoidOpts()];
 
 /** Lista de paradas numeradas con su tramo plegado entre cada dos. */
 export function stopsList(sc = scn()) {
@@ -290,6 +295,17 @@ function routeOption(k, v) {
   toast(t('stops.recalc'));
   return commit();
 }
+// ⛔ evitar solo en un tramo (o volver a lo de toda la ruta): se vuelve a pedir su trazado (el del tramo al revés, si es
+// de otro tramo de la ruta, se queda: es la vuelta, con lo suyo)
+on('change', 'legAvoid', el => {
+  const sc = scn(), l = sc.legs[+el.closest('[data-i]').dataset.i];
+  rememberLegs(sc);
+  if (el.value === SAME) delete l.avoid; else l.avoid = el.value;
+  delete S.live.osrm[legKey(l)];
+  if (!sc.legs.some(x => x.a === l.b && x.b === l.a)) delete S.live.osrm[`${l.b}>${l.a}`];
+  toast(t('stops.recalc'));
+  return commit();
+});
 on('change', 'routeEngine', el => routeOption('engine', el.value));
 on('change', 'routeAvoid', el => routeOption('avoid', el.value));
 on('click', 'legsReal', async () => {
