@@ -9,8 +9,8 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.324.0 · 2026-12-22
-- 🗺️ Navegar con mapa: el aviso «La pantalla se apaga: sin GPS» va sin marco y la barra de arriba es más fina y más pegada al borde. (PR 999)
-- ⬆️ En vertical con las viñetas grandes, todos los botones del mapa van arriba del todo en dos filas: ◎, el aviso, ⋯ y ✕; la siguiente parada, capas, 📍 y ⏺. ⋯ ✕ y 📍 ⏺ van alineados y más pequeños (40 px), y tu posición queda por debajo de ellos, sin taparse. (PR 999)
+- 🗺️ Navegar con mapa: el aviso «La pantalla se apaga: sin GPS» va sin marco y la barra de arriba es más fina y más pegada al borde. (PR 252)
+- ⬆️ En vertical con las viñetas grandes, todos los botones del mapa van arriba del todo en dos filas: ◎, el aviso, ⋯ y ✕; la siguiente parada, capas, 📍 y ⏺. ⋯ ✕ y 📍 ⏺ van alineados y más pequeños (40 px), y tu posición queda por debajo de ellos, sin taparse. (PR 252)
 
 ## 2.322.0 · 2026-12-22
 - 📱 Navegar en vertical con las viñetas grandes cabe entero sin deslizar, también con letra grande: las viñetas se reparten el alto que queda, sin encoger el km ni el dibujo. En pantallas bajas salen dos por delante. (PR 251)
