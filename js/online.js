@@ -139,7 +139,7 @@ export async function updateLegs(sc, onProgress, {retry = false, onWait, onStop}
   const noCurves = r => S.vehicle?.type === 'moto' && !!r?.relief?.z && !r.relief.curves;
   // trazado con otro «evitar» que el que toca ahora al tramo (deshacer, ida y vuelta, otro escenario): se vuelve a pedir
   const otherAvoid = (l, r) => !!r && (r.avoid || '') !== legAvoid(sc, l);
-  const todo = sc.legs.filter(l => otherMode(cachedRoute(l)) || otherAvoid(l, cachedRoute(l)) || needsRelief(l, cachedRoute(l), day, retry) || noCurves(cachedRoute(l)));
+  const todo = sc.legs.filter(l => { const r = cachedRoute(l); return otherMode(r) || otherAvoid(l, r) || needsRelief(l, r, day, retry) || noCurves(r); });
   let n = 0, k = 0;
   for (const l of todo) {
     const A = place(l.a), B = place(l.b); if (!A || !B) continue;

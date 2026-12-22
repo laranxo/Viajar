@@ -9,6 +9,7 @@ import {AVOID} from './online.js';
 import {stopsOf} from './route.js';
 import {readRb, rbShared} from './rbedit.js';
 import {cleanRte} from './gpx.js';
+import {VISIT_MAX} from './stages.js';
 
 export const PACK_TYPE = 'xeito-viaje'; // i18n: no (formato)
 /** Topes de lo que se lee de un paquete (paradas, pistas y largo de los textos). */
@@ -52,7 +53,7 @@ export function packTrip(sc, place, layers, app) {
   // una parada que ya no está en la base (tras actualizar los datos) no va: si fuera, el paquete no se podría abrir
   const {stops, legs} = keepStops(all, (sc.legs || []).map(l => ({terrain: l.terrain, ...l.nights ? {nights: l.nights} : {},
     ...l.km != null ? {km: l.km} : {}, ...l.toll != null ? {toll: l.toll} : {}, ...l.ferryEur != null ? {ferryEur: l.ferryEur} : {},
-    ...l.avoid != null ? {avoid: l.avoid} : {}})), Boolean);
+    ...l.visit ? {visit: l.visit} : {}, ...l.avoid != null ? {avoid: l.avoid} : {}})), Boolean);
   return {type: PACK_TYPE, v: 1, app, name: sc.name, stops, legs, days: sc.days || {},
     ...sc.engine ? {engine: sc.engine} : {}, ...sc.avoid ? {avoid: sc.avoid} : {},
     layers: layers.filter(ly => !ly.recOn && ly.lines?.length).map(packLayer)};
@@ -60,7 +61,7 @@ export function packTrip(sc, place, layers, app) {
 
 /**
  * Lee un paquete (texto JSON) y lo deja limpio, o null si no es uno: {name, stops: [{name, country, lat, lon}],
- * legs: [{terrain, nights?, km?, toll?, ferryEur?, avoid?}] (uno menos que paradas), days, engine?, avoid?, layers: [{name,
+ * legs: [{terrain, nights?, km?, toll?, ferryEur?, visit?, avoid?}] (uno menos que paradas), days, engine?, avoid?, layers: [{name,
  * color?, lines, pts, rte?, rb?}]}. prep: follow.prepare (para colocar las viñetas en su pista). Todo lo raro se cae.
  */
 export function readTrip(text, prep) {
@@ -73,7 +74,7 @@ export function readTrip(text, prep) {
   const legs = stops.slice(1).map((_, i) => { const l = raw[i] || {};
     return {terrain: Object.hasOwn(TERRAINS, l.terrain) ? l.terrain : 'convencional', ...num(l.nights, 1, 365) ? {nights: Math.round(l.nights)} : {},
       ...num(l.km, 0, 20000) ? {km: l.km} : {}, ...num(l.toll, 0, 10000) ? {toll: l.toll} : {}, ...num(l.ferryEur, 0, 10000) ? {ferryEur: l.ferryEur} : {},
-      ...AVOID.includes(l.avoid) ? {avoid: l.avoid} : {}}; });
+      ...num(l.visit, 0.1, VISIT_MAX) && l.terrain !== 'ferry' ? {visit: l.visit} : {}, ...AVOID.includes(l.avoid) ? {avoid: l.avoid} : {}}; });
   const days = Object.fromEntries(Object.entries(o.days && typeof o.days === 'object' ? o.days : {})
     .filter(([c, n]) => /^[A-Z]{2}$/.test(c) && num(n, 0, 365)).slice(0, 100).map(([c, n]) => [c, Math.round(n)]));
   const layers = (Array.isArray(o.layers) ? o.layers : []).slice(0, PACK_MAX.layers).flatMap(x => {

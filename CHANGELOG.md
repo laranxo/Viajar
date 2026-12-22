@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.343.0 · 2026-12-22
+- ⏱ Horas de visita por parada: al tocar un tramo, «Visita (h)» apunta cuánto tiempo pasas en su parada de llegada. Las etapas lo cuentan (cada hora quita a ese día lo de una hora al volante); si no cabe, el día acaba allí y el resto de la visita va a la mañana siguiente. Sale en el tramo plegado, en cada etapa y en el paquete del viaje. (PR 991)
+
 ## 2.342.0 · 2026-12-22
 - ⛔ Evitar por tramo: al tocar un tramo de la ruta, «Evitar» deja que solo ese tramo evite autopistas o peajes (o nada), aunque toda la ruta diga otra cosa. Plegado, el tramo lo dice; «Como toda la ruta» lo quita. Al partir un tramo, los dos nuevos evitan lo mismo, y el paquete del viaje lo lleva. (PR 271)
 

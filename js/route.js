@@ -1,6 +1,6 @@
 // La ruta de un escenario como lista de paradas. Se guarda como tramos seguidos (legs[i].b === legs[i + 1].a), que es lo
 // que usan los cálculos; aquí se editan las paradas y se rehacen los tramos conservando los datos de los que no cambian
-// (km, peaje, ferri, tipo de vía, noches, lo que se evita en ese tramo). Sin DOM: se prueba con node --test.
+// (km, peaje, ferri, tipo de vía, noches y visita en la llegada, lo que se evita en ese tramo). Sin DOM: se prueba con node --test.
 import {place, newScenario} from './model.js';
 import {findFerry} from './geo.js';
 import {haversine, KM_LAT, kmLon} from './util.js';
@@ -21,7 +21,7 @@ export function stopsOf(sc) {
 const legLike = (legs, a, b) => legs.find(l => l.a === b && l.b === a) || legs.find(l => l.a === a) || legs.find(l => l.b === b);
 /**
  * Rehace los tramos para estas paradas. Un tramo entre las mismas dos paradas se conserva tal cual; uno nuevo hereda el
- * tipo de vía del tramo que salía de su parada de salida, las noches del que llegaba a su parada de llegada y lo que
+ * tipo de vía del tramo que salía de su parada de salida, las noches y horas de visita del que llegaba a su parada de llegada y lo que
  * evitaba el mismo tramo al revés o el que partió (legLike).
  */
 export function setStops(sc, ids) {
@@ -30,8 +30,8 @@ export function setStops(sc, ids) {
   const kept = pairs.map(([a, b]) => take(l => l.a === a && l.b === b));
   sc.legs = pairs.map(([a, b], i) => {
     if (kept[i]) return kept[i];
-    const from = old.find(l => l.a === a), to = take(l => l.b === b && l.nights), avoid = legLike(orig, a, b)?.avoid;
-    return {...newLeg(a, b, from?.terrain), ...to?.nights && {nights: to.nights}, ...avoid != null && {avoid}};
+    const from = old.find(l => l.a === a), to = take(l => l.b === b && (l.nights || l.visit)), avoid = legLike(orig, a, b)?.avoid;
+    return {...newLeg(a, b, from?.terrain), ...to?.nights && {nights: to.nights}, ...to?.visit && !findFerry(a, b) && {visit: to.visit}, ...avoid != null && {avoid}};
   });
   sc.origin = ids.length === 1 ? ids[0] : null;
   return sc;
