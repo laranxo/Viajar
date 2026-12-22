@@ -4,6 +4,7 @@
 // Con conexión se leen por partes desde allí; descargados, quedan enteros en el móvil y funcionan sin cobertura.
 // Nada de teselas de terceros guardadas. Cada juego («set»: 'maps' o 'relief') tiene su dirección y su índice.
 import {logNet} from './netlog.js';
+import {logError} from './errors.js';
 import {S} from './model.js';
 import {routeZones} from './offline.js';
 import {space} from './store.js';
@@ -289,13 +290,28 @@ export async function ownBaseLayer(L, index) {
 }
 
 /**
+ * Fuente de relieve para la capa de pmtiles, que solo calla los AbortError y no recoge el fallo de la cabecera: con mala
+ * cobertura, cada tesela que no llega era un error sin capturar en el registro de Ajustes. Lo que no llega se queda sin
+ * pintar (y debajo sigue el relieve menos detallado que ya hubiera), como una tesela cancelada. Lo que no es de la red
+ * (archivo que ya no está o dañado) se pasa a broken, una vez por zona.
+ */
+export function quietTiles(src, broken) {
+  let told = false;
+  const fail = e => { if (!told && !['AbortError', 'TypeError'].includes(e?.name)) { told = true; broken(e); } }; // i18n: no (sin red, fetch da TypeError)
+  return {
+    getHeader: () => src.getHeader().catch(e => { fail(e); return {}; }),
+    getZxy: (...a) => src.getZxy(...a).catch(e => { fail(e); throw e?.name === 'AbortError' ? e : new DOMException(e?.message || '', 'AbortError'); }) // i18n: no
+  };
+}
+
+/**
  * Capa de sombreado de relieve: una por zona a la vista (las descargadas aunque no haya red), en el panel «pane» del
  * mapa, que la pinta en modo multiplicar (el blanco del llano no tapa nada). Pasado su zoom máximo se amplían sus teselas.
  */
 export async function reliefLayer(L, index, pane) {
   if (!index || !window.pmtiles?.leafletRasterLayer) return L.layerGroup();
   // Las teselas de relieve son decoración: alt vacío para que el lector de pantalla no las lea (WCAG 1.1.1; PMTiles no lo pone)
-  const zones = await readable(index, 'relief', (src, opts, info) => window.pmtiles.leafletRasterLayer(src,
+  const zones = await readable(index, 'relief', (src, opts, info) => window.pmtiles.leafletRasterLayer(quietTiles(src, e => logError(e, info.file, false)),
     {...opts, pane, maxNativeZoom: info.maxzoom, maxZoom: RELIEF_ZOOM}).on('tileloadstart', e => { e.tile.alt = ''; }));
   return zonesLayer(L, zones, {attribution: reliefAttribution(), maxZoom: RELIEF_ZOOM});
 }
