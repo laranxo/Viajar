@@ -214,12 +214,22 @@ export default async () => {
       await p.waitForFunction(() => /Sans connexion, impossible de télécharger les textes/.test(document.querySelector('#toast').textContent), null, {timeout: 10000});
       assert.equal(await p.evaluate(() => document.documentElement.lang), 'fr');
       await open(); assert.equal(await p.evaluate(() => document.documentElement.lang), 'fr', 'y al volver a abrirla');
-      await ctx.setOffline(false);
+      // al volver la conexión, sin recargar, ya se puede (el navegador recuerda el import() que falló); si faltan los textos de la base, no
+      const pickDe = () => p.evaluate(async () => (await import('./js/i18n.js')).chooseLang('de'));
+      assert.equal(await pickDe(), false); await ctx.setOffline(false); FAIL.add('data/db/core.de.json');
+      assert.equal(await pickDe(), false, 'a medias, no'); assert.equal(await p.evaluate(() => document.documentElement.lang), 'fr');
+      FAIL.clear(); assert.equal(await pickDe(), true); assert.equal(await p.evaluate(() => document.documentElement.lang), 'de');
+      await p.evaluate(async () => (await import('./js/i18n.js')).chooseLang('fr'));
       // textos de la versión anterior en la caché de esta (activate los trae si el idioma se eligió con esta ya descargada): con red, los de ahora
       const oldTexts = () => p.evaluate(async () => { const n = (await caches.keys()).find(k => k.startsWith('xeito-overland-v')), c = await caches.open(n); return (await c.match('locales/fr.json')).headers.get('x-huella'); });
       const now = await oldTexts();
       await p.evaluate(async () => { const n = (await caches.keys()).find(k => k.startsWith('xeito-overland-v')), c = await caches.open(n), r = await c.match('locales/fr.json'); await c.put('locales/fr.json', new Response(await r.text(), {headers: {'content-type': 'application/json', 'x-huella': 'vieja'}})); });
       await open(); assert.equal(await oldTexts(), now, 'los textos se ponen al día');
+      // si lo publicado ya es de otra versión, se piden una vez y no en cada arranque
+      await p.evaluate(async () => { const n = (await caches.keys()).find(k => k.startsWith('xeito-overland-v')), c = await caches.open(n), r = await c.match('locales/fr.json'); await c.put('locales/fr.json', new Response(await r.text(), {headers: {'content-type': 'application/json', 'x-huella': 'vieja'}})); });
+      OVERRIDE.set('locales/fr.json', await readFile(join(ROOT, 'locales/fr.json'), 'utf8') + ' ');
+      assert.ok((await seen(open)).includes('locales/fr.json')); await p.waitForTimeout(500);
+      assert.ok(!(await seen(open)).includes('locales/fr.json'), 'la segunda vez, de la copia');
     } finally { OVERRIDE.clear(); FAIL.clear(); SEEN.files = null; await ctx.close(); await rm(dir, {recursive: true, force: true}); }
   });
 

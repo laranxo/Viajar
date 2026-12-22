@@ -50,15 +50,20 @@ export const onLang = fn => listeners.add(fn);
 /** Apunta para el service worker el idioma en uso: solo guarda los textos de ese y del español (sw.js, LANG_CACHE). */
 const noteLang = code => globalThis.caches?.open('xeito-idioma-v1').then(c => c.put('idioma', new Response(code))).catch(() => { /* sin caché: guarda el del móvil */ }); // i18n: no (nombres de caché)
 
+/** Un archivo de textos (ruta desde js/). Si import() falla, con fetch(): Chrome recuerda el fallo y no lo pediría otra vez al volver la conexión. */
+const loadJson = path => import(path, {with: {type: 'json'}}).then(m => m.default,
+  () => fetch(new URL(path, import.meta.url)).then(r => { if (!r.ok) throw new Error(path); return r.json(); }));
+
 /** Cambia el idioma: carga sus textos y los de la base de datos (de la red o de la copia guardada por el service
- *  worker). Sin archivo de textos, español (o, con keep, no cambia nada y devuelve false); sin el de la base, la base sale en español. */
+ *  worker). Sin archivo de textos, español; sin el de la base, la base sale en español. Con keep, si falta uno de los dos no cambia nada y devuelve false. */
 export async function setLang(code, keep = false) {
   code = LANGS[code] ? code : 'es';
   const want = code;
   let d = ES, db = {};
   if (code !== 'es') {
-    try { d = (await import(`../locales/${code}.json`, {with: {type: 'json'}})).default; } catch { if (keep) return false; code = 'es'; }
-    if (code !== 'es') db = await loadDbDict(code);
+    try { d = await loadJson(`../locales/${code}.json`); } catch { if (keep) return false; code = 'es'; }
+    if (code !== 'es') db = await loadDbDict(code, keep);
+    if (!db) return false;
   }
   dbLoads++; // una carga de setDbRegions que aún no acabó ya no vale
   useDict(code, d, db);
@@ -69,10 +74,11 @@ export async function setLang(code, keep = false) {
 
 /** Regiones de la base en uso (model.loadDB): sus textos se cargan con los del núcleo (data/db/, js/regions.js). */
 let dbRegions = [];
-/** Textos de la base en un idioma: los del núcleo y los de cada región en uso. Lo que no se pueda bajar, en español. */
-async function loadDbDict(code) {
-  const parts = await Promise.allSettled(['core', ...dbRegions].map(p => import(`../data/db/${p}.${code}.json`, {with: {type: 'json'}})));
-  return Object.assign({}, ...parts.filter(p => p.status === 'fulfilled').map(p => p.value.default));
+/** Textos de la base en un idioma: los del núcleo y los de cada región en uso. Lo que no se pueda bajar, en español (con strict, null si falta el del núcleo). */
+async function loadDbDict(code, strict = false) {
+  const parts = await Promise.allSettled(['core', ...dbRegions].map(p => loadJson(`../data/db/${p}.${code}.json`)));
+  if (strict && parts[0].status === 'rejected') return null;
+  return Object.assign({}, ...parts.filter(p => p.status === 'fulfilled').map(p => p.value));
 }
 /** La base en uso lleva estas regiones: carga sus textos en el idioma actual (antes de traducirla). */
 export async function setDbRegions(regions) {
