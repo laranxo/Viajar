@@ -26,7 +26,7 @@ ID_UE = "DNI o pasaporte"
 # Fuente de los días donde Wikipedia no los da: la misma que el pasaporte español
 DIAS_TRAMITE = {"DZ": "so_dz", "LY": "bdv_ly"}
 # Costes que en el pasaporte español ya son estimados
-DUDOSOS = {"so_dz", "so_ly", "uno_dni", "evisa_az", "adv_tm", "iati_ir"}
+DUDOSOS = {"so_dz", "so_ly", "uno_dni", "evisa_az", "adv_tm", "iati_ir", "wego_pk"}
 
 
 def reglas(c, n):
@@ -121,6 +121,18 @@ def reglas(c, n):
         return ("No: sello gratis a la llegada, 30 días (pasaporte)", 0, "AED", None, 30, "")
     if c == "OM":
         return ("No, hasta 14 días (pasaporte); para más, visado electrónico o a la llegada", 0, "OMR", None, 14, "")
+    if c == "IN":
+        return ("Sí: e-Tourist Visa por internet (30 días, dos entradas)", 25, "USD", "evisa_in", 30,
+                "De abril a junio, 10 USD; más un 3 % de comisión del banco. Pídelo solo en la web oficial (indianvisaonline.gov.in).")
+    if c == "NP":
+        return ("Sí: a la llegada (aeropuerto y pasos terrestres) o en la embajada", 50, "USD", "ntb_np", 30,
+                "30 días, varias entradas; 15 días, 30 USD; 90 días, 125 USD. Lleva dólares en efectivo.")
+    if c == "PK":
+        if ue:
+            return ("Sí: visado electrónico por internet (visa.nadra.gov.pk)", 35, "USD", "wego_pk", None,
+                    "Turista, una entrada, válido 3 meses. El visado gratuito (VPA) está suspendido desde 2026.")
+        return ("Sí: visado electrónico por internet (visa.nadra.gov.pk)", None, "USD", None, None,
+                "El visado gratuito (VPA) está suspendido desde 2026.")
     if c == "JP":
         return ("No, para turismo de hasta 90 días (pasaporte)", 0, "JPY", None, 90, "")
     if c == "KR":
