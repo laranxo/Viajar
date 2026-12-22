@@ -4,6 +4,7 @@
 # Región «ruta_seda». Mongolia no tiene frontera con ningún país de la base (solo con Rusia y China): la ruta base empieza en
 # Ulán Bator, como la de Asia central en Almaty. Irán: el MAEC desaconseja completamente viajar (guerra de 2026); se añaden los
 # datos y las fronteras (Armenia, Turquía, Turkmenistán y Azerbaiyán) para quien lo necesite, sin ruta base.
+from db_comun import fichas_maec, registrar
 
 SRC = {
  "maec_mn": ("MAEC – Recomendaciones de viaje Mongolia (vigentes a 21-12-2026, act. 20-01-2026)",
@@ -37,9 +38,7 @@ EUR_IRR = 3275000  # mercado libre de Teherán, 04-12-2026
 
 def add(g):
     d, b, P = g["d"], g["b"], g["P"]
-    prev, g["HOY"] = g["HOY"], HOY  # fecha de consulta de estos datos (d() y b() leen HOY de build_db); se restaura al final
-    for k, v in SRC.items():
-        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY}
+    prev = registrar(g, HOY, SRC)  # HOY de estos datos; se restaura al final
     g["countries"].update(COUNTRIES)
 
     # ---------- Moneda ----------
@@ -152,9 +151,7 @@ def add(g):
         "days": {MN: 21}})
 
     # ---------- Seguridad ----------
-    def safety(c, updated, worst, summary):
-        g["safety"][c] = {"source_name": "MAEC – Recomendaciones de viaje", "url": SRC["maec_" + c.lower()][1], "source_type": "A", "updated": updated, "consulted": HOY,
-                          "worst": worst, "summary": summary, "status": "confirmado"}
+    safety = fichas_maec(g, SRC, HOY)
     safety(MN, "2026-01-20", "medio", "Viajar con precaución, sin zonas que evitar. Fuera de las ciudades ha habido robos y agresiones a extranjeros; carteristas en "
            "Tsagaan Sar y Naadam. A menos de 100 km de la frontera hace falta permiso. Policía 102, urgencias 103, bomberos 101.")
     safety(IR, "2026-04-13", "extremo", "Se desaconseja completamente viajar a Irán por el conflicto regional; quien esté allí, que se quede en casa. Riesgo alto en "

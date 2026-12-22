@@ -377,6 +377,18 @@ export function schengenWarnings(cal, nat) {
   return n > SCHENGEN_DAYS ? [['bad', t('w.schengen', {n, max: SCHENGEN_DAYS, win: SCHENGEN_WINDOW})]] : [];
 }
 
+/** Avisos fijos del plan por país: [nivel, texto, tema]. */
+const sanctions = c => [['bad', t('w.eu833', {c: cname(c)}), 'aduanas']]; // sanciones de la UE: Reglamento 833/2014, anexo XXIII
+const COUNTRY_WARN = {
+  LY: () => [['bad', t('w.ly'), 'seguridad']],
+  VN: () => [['bad', t('w.vn'), 'seguridad']], // el permiso internacional español no vale allí (MAEC)
+  CN: () => [['warn', t('w.cn'), 'seguridad'], // solo con agencia y guía; el permiso temporal chino, para menos de 6 m
+    ...+S.vehicle.length >= 6 ? [['warn', t('w.cnLong', {m: fmtDec(+S.vehicle.length)}), 'seguridad']] : []],
+  RU: sanctions,
+  BY: sanctions,
+  EG: () => [['warn', t('w.eg'), 'seguridad']]
+};
+
 function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   const nat = st.nationality, cur = ccur(c);
   const visa = datum(`${c}.visados.coste.${nat}`);
@@ -393,14 +405,7 @@ function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
   } else if (imp && imp.status !== 'pendiente' && imp.value) add(c, 'aduanas', toEur(imp.value, imp.currency || 'EUR', c));
   if (lim.vehOver) warn.push(['bad', t('w.vehOver', {c: cname(c), n: fmt(days[c]), max: lim.imax})]);
   if (c === 'DZ' && st.dzEscort) add(c, 'aduanas', (val('DZ.aduanas.escolta_dia') || 0) * days[c]);
-  if (c === 'LY') warn.push(['bad', t('w.ly'), 'seguridad']);
-  if (c === 'VN') warn.push(['bad', t('w.vn'), 'seguridad']); // el permiso internacional español no vale allí (MAEC)
-  if (c === 'CN') { // solo con agencia y guía; el permiso temporal chino es para menos de 6 m y 9 plazas
-    warn.push(['warn', t('w.cn'), 'seguridad']);
-    if (+S.vehicle.length >= 6) warn.push(['warn', t('w.cnLong', {m: fmtDec(+S.vehicle.length)}), 'seguridad']);
-  }
-  if (c === 'RU' || c === 'BY') warn.push(['bad', t('w.eu833', {c: cname(c)}), 'aduanas']); // sanciones de la UE: Reglamento 833/2014, anexo XXIII
-  if (c === 'EG') warn.push(['warn', t('w.eg'), 'seguridad']);
+  if (COUNTRY_WARN[c]) warn.push(...COUNTRY_WARN[c](c));
   const ins = insuranceCost(c, days[c], st);
   if (ins.eur != null) add(c, 'seguros', ins.eur); else flags.add('seguro');
   if (ins.cv && ins.how !== 'carta verde') warn.push(['warn', t('w.greenCard', {c: cname(c), code: c, eur: ins.eur != null ? eur(ins.eur, 0, c) : t('w.pricePending')}), 'dinero']); // i18n: no (ins.how es un identificador)

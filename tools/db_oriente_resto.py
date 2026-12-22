@@ -3,6 +3,7 @@
 # tools/db_oriente_medio.py: cada dato con fuente, URL, fecha de consulta, tipo (A-F), fiabilidad y estado.
 # Región «oriente_medio». El MAEC pide aplazar el viaje a Kuwait, Catar y Baréin, desaconseja Líbano salvo extrema necesidad y desaconseja
 # por completo Israel, Irak, Siria y Yemen (este, «bajo cualquier circunstancia»). Sin mapas sin conexión: no hay rutas por estos países.
+from db_comun import COMIDA, EUR_USD, fichas_maec, iveco_sin_red, registrar, vida_cota
 
 MAEC = "https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/Detalle-recomendaciones-de-viaje.aspx?trc="
 SRC = {
@@ -61,17 +62,12 @@ COUNTRIES = {KW: {"name": "Kuwait", "cur": "KWD", "region": REG}, QA: {"name": "
              BH: {"name": "Baréin", "cur": "BHD", "region": REG}, LB: {"name": "Líbano", "cur": "LBP", "region": REG},
              IL: {"name": "Israel", "cur": "ILS", "region": REG}, IQ: {"name": "Irak", "cur": "IQD", "region": REG},
              SY: {"name": "Siria", "cur": "SYP", "region": REG}, YE: {"name": "Yemen", "cur": "YER", "region": REG}}
-EUR_USD = 1.0704  # BCE, 18-12-2026
-COMIDA = "Estimado como 1,5 veces una comida en restaurante barato ({}): una comida fuera y compra para el resto del día."
-COTA = "Dato dudoso: sin precio de camping con fuente, se toma el del hotel como cota alta para que el presupuesto no lo dé por gratis."
 ISRAEL = "Te pueden negar la entrada si llevas sellos o visados de Israel en el pasaporte."
 
 
 def add(g):
     d, b, P = g["d"], g["b"], g["P"]
-    prev, g["HOY"] = g["HOY"], HOY  # fecha de consulta de estos datos (d() y b() leen HOY de build_db); se restaura al final
-    for k, v in SRC.items():
-        g["sources"][k] = {"name": v[0], "url": v[1], "type": v[2], "consulted": HOY}
+    prev = registrar(g, HOY, SRC)  # HOY de estos datos; se restaura al final
     g["countries"].update(COUNTRIES)
     usd = lambda x: str(x).replace(".", ",")
 
@@ -218,16 +214,10 @@ def add(g):
         (YE, 2920, 84, "YER", "nb_ye", COMIDA.format("1.946 YER, rango 943-4.000, Numbeo 21-11-2026") + " Dato dudoso: Yemen tiene dos cambios.", "kayak_ye",
          "Dato dudoso: precio medio de Kayak, en dólares."),
     ]
-    for c, food, hotel, cur, fs, fn, hs, hn in vida:
-        hcur = "USD" if c in (KW, YE) else cur  # los hoteles de Kuwait y Yemen, en dólares como en su fuente
-        d(c, "vida", "comida_pp_dia", "Comida por persona y día", food, "/persona/día", cur, fs, "estimado", "baja", fn)
-        d(c, "vida", "hotel_noche", "Hotel, habitación doble por noche", hotel, "/noche", hcur, hs, "estimado", "baja", hn)
-        d(c, "vida", "camping_noche", "Pernocta por noche (sin camping con precio: hotel)", hotel, "/noche", hcur, hs, "estimado", "baja", COTA)
+    vida_cota(d, vida, lambda c, cur: "USD" if c in (KW, YE) else cur)  # los hoteles de Kuwait y Yemen, en dólares como en su fuente
 
     # ---------- Mantenimiento ----------
-    for c in COUNTRIES:
-        d(c, "mantenimiento", "iveco", "Recambios Iveco y talleres de camión", "Sin concesionario con fuente: búscalo en el buscador oficial de IVECO", "", "",
-          "iveco_dl", "estimado", "baja", "También puedes usar «Buscar talleres en OpenStreetMap» en Mantenimiento.")
+    iveco_sin_red(d, COUNTRIES, "iveco_dl")
 
     # ---------- Fronteras ----------
     g["borders"] += [
@@ -256,9 +246,7 @@ def add(g):
     ]
 
     # ---------- Seguridad ----------
-    def safety(c, updated, worst, summary):
-        g["safety"][c] = {"source_name": "MAEC – Recomendaciones de viaje", "url": SRC["maec_" + c.lower()][1], "source_type": "A", "updated": updated,
-                          "consulted": HOY, "worst": worst, "summary": summary, "status": "confirmado"}
+    safety = fichas_maec(g, SRC, HOY)
     aplazar = "El MAEC aconseja aplazar el viaje: por el conflicto regional, todas las zonas son de riesgo."
     safety(KW, "2026-12-15", "alto", aplazar + " Evita las fronteras, las islas de acceso restringido y los desiertos minados; riesgo medio en Al Jahra, "
            "Sulaibiya, Jleeb Al Shuyoukh y Umm al Haimam. Alcohol y cerdo, prohibidos. Emergencias 112.")
