@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.344.0 · 2026-12-22
-- 📖 Cuaderno de ruta más cómodo: sale con todo desplegado. En el móvil, las cifras van en una fila y el mapa, bajo (⛶ lo agranda), y al abrirlo ya se ve el viaje y no solo cifras y mapa. En el ordenador o la tableta, un índice arriba lleva a cada apartado, y el mapa va junto a las etapas y se queda a la vista al bajar por ellas (en la tableta, tras las etapas). Al imprimir, el mapa sigue saliendo grande. (PR 999)
+- 📖 Cuaderno de ruta más cómodo: sale con todo desplegado. En el móvil, las cifras van en una fila y el mapa, bajo (⛶ lo agranda), y al abrirlo ya se ve el viaje y no solo cifras y mapa. En el ordenador o la tableta, un índice arriba lleva a cada apartado, y el mapa va junto a las etapas y se queda a la vista al bajar por ellas (en la tableta, tras las etapas). Al imprimir, el mapa sigue saliendo grande. (PR 272)
 
 ## 2.340.0 · 2026-12-22
 - 📋 Una pantalla con una sola sección, como el Roadbook de Mapa o el Foro, la abre ya desplegada: plegada parecía vacía. El resto sigue saliendo plegado al entrar. (PR 266)
