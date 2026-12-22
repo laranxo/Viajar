@@ -9,9 +9,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.320.0 · 2026-12-21
-- 📦 La app baja solo los datos de los países que usas: siempre los de Europa occidental, y los de cada otra región (UE, Balcanes, norte de África, ruta de la seda, Asia oriental, Norteamérica…) cuando una ruta pasa por ella. Así la primera carga y cada actualización pesan menos, aunque la app tenga más países. (PR 999)
-- ⚙ Ajustes › Regiones de datos: qué regiones tienes en el móvil, cuánto pesa cada una y casillas para bajar otras aunque no estén en tus rutas (para consultarlas sin conexión). (PR 999)
-- 🌍 En Países, un país de una región que aún no tienes lo dice y trae un botón para bajarla. (PR 999)
+- 📦 La app baja solo los datos de los países que usas: siempre los de Europa occidental, y los de cada otra región (UE, Balcanes, norte de África, ruta de la seda, Asia oriental, Norteamérica…) cuando una ruta pasa por ella. Así la primera carga y cada actualización pesan menos, aunque la app tenga más países. (PR 249)
+- ⚙ Ajustes › Regiones de datos: qué regiones tienes en el móvil, cuánto pesa cada una y casillas para bajar otras aunque no estén en tus rutas (para consultarlas sin conexión). (PR 249)
+- 🌍 En Países, un país de una región que aún no tienes lo dice y trae un botón para bajarla. (PR 249)
 
 ## 2.318.0 · 2026-12-21
 - 🐎 Mongolia: gasóleo, cambio, exención de visado de 30 días en 2026, aduana sin Carnet de Passages, seguridad, clima y mapas sin conexión, cada dato con su fuente. Ruta base nueva de tres semanas desde Ulán Bator por Jarjorin, Tsetserleg y el lago Jövsgöl. (PR 240)
