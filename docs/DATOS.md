@@ -99,6 +99,7 @@ E experiencia verificable de viajeros · F estimación estadística · U dato de
 | `mapa_ligero_osm.py` | `data/offline/AD.json` y su entrada en `data/offline/index.json` (OpenStreetMap, ODbL) | Workflow Mapa ligero (`.github/workflows/mapa-ligero.yml`) |
 | `mapas.json` | Zonas del mapa propio (PMTiles de Protomaps) | Workflow Mapas |
 | `relieve.json`, `relieve.py` | Sombreado de relieve por zona (Copernicus DEM) | Workflow Relieve |
+| `mapas_plan.mjs` | Qué zonas del mapa propio hay que recortar (nuevas o cambiadas) e índice publicado | Workflow Mapas |
 | `hf_fichas.py` | Descripción (README) de los mapas y del relieve en Hugging Face, con los países y zonas de `mapas.json` | Workflow Fichas HF (`.github/workflows/fichas-hf.yml`) |
 | `videos.mjs` | Vídeos de los tutoriales con voz y subtítulos (`<idioma>/<tutorial>.mp4`, `.vtt`, `index.json`, `youtube.md`) para Hugging Face | Workflow Vídeos (`.github/workflows/videos.yml`) |
 | `db_textos.mjs` | Qué textos de la base faltan por traducir | `node tools/db_textos.mjs` |

@@ -2,8 +2,11 @@
 # (datos de OpenStreetMap, licencia ODbL, se cita en la app). Gratis: corre en GitHub Actions y se sube al
 # repositorio de datos de Hugging Face de tools/mapas.json («repo»), no a git: así el repositorio y GitHub Pages
 # no crecen con cada copia. Necesita el secreto HF_TOKEN (token de Hugging Face con permiso de escritura).
-# Se lanza a mano (Actions › Mapas › Run workflow) o al cambiar tools/mapas.json o este archivo. A mano se puede
-# desmarcar «publicar» para solo medir las zonas (p. ej. desde una rama, antes de fusionar) sin tocar los mapas publicados.
+# Solo recorta las zonas nuevas o cambiadas (tools/mapas_plan.mjs): rehacer las demás hacía que la app ofreciera
+# «Actualizar» en todos los mapas ya descargados cada vez que se añadía un país. Todas se renuevan cada tres meses.
+# Se lanza al cambiar tools/mapas.json o este archivo, el día 1 de cada trimestre o a mano (Actions › Mapas › Run
+# workflow). A mano se puede desmarcar «publicar» para solo medir las zonas (p. ej. desde una rama, antes de fusionar)
+# sin tocar los mapas publicados.
 name: Mapas
 on:
   workflow_dispatch:
@@ -13,12 +16,18 @@ on:
         type: boolean
         default: true
       zonas:
-        description: 'Solo estas zonas, separadas por comas; vale el principio del nombre («US-» = todas las de EE. UU.). Solo para medir: publicar borra las que falten'
+        description: 'Medir o rehacer estas zonas, separadas por comas; vale el principio del nombre («US-» = todas las de EE. UU.)'
         type: string
         default: ''
+      todas:
+        description: 'Rehacer todas (quien ya las tenga descargadas verá «Actualizar» en cada una)'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '23 3 1 1,4,7,10 *' # renovación con el OpenStreetMap del día
   push:
     branches: [main]
-    paths: ['tools/mapas.json', '.github/workflows/mapas.yml']
+    paths: ['tools/mapas.json', 'tools/mapas_plan.mjs', '.github/workflows/mapas.yml']
 permissions:
   contents: read
 concurrency: mapas
@@ -42,33 +51,30 @@ jobs:
             if curl -sfI "https://build.protomaps.com/$D.pmtiles" >/dev/null; then echo "BUILD=$D" >> "$GITHUB_ENV"; echo "Copia $D"; exit 0; fi
           done
           echo "No hay copias recientes del mapa base"; exit 1
-      - name: Recortar por país
+      - name: Qué zonas hay que recortar
         env:
           ZONAS: ${{ inputs.zonas }}
+          TODAS: ${{ github.event_name == 'schedule' || inputs.todas || false }}
           PUBLICAR: ${{ github.event_name != 'workflow_dispatch' || inputs.publicar }}
         run: |
-          # publicar con solo unas zonas borraría en Hugging Face todas las demás
-          [ -z "$ZONAS" ] || [ "$PUBLICAR" != true ] || { echo "Con «zonas» hay que desmarcar «publicar»"; exit 1; }
+          node tools/mapas_plan.mjs plan /tmp/plan.json
+          # sin zonas que recortar ni archivos que quitar, el índice se publica igual (nombres nuevos): pesa 60 KB
+      - name: Recortar por zona
+        run: |
           mkdir -p maps && rm -f maps/*.pmtiles
-          cfg=tools/mapas.json
-          maxz=$(jq .maxzoom $cfg); minz=$(jq .minzoom $cfg)
-          echo '{}' > /tmp/out.json
-          for c in $(jq -r --arg z "$ZONAS" '.countries | keys[] | select(. as $k | $z == "" or ($z | split(",") | any(. as $p | $k | startswith($p))))' $cfg); do
-            bbox=$(jq -r --arg c "$c" '.countries[$c].bbox | join(",")' $cfg)
-            top=$(jq -r --arg c "$c" --argjson d "$maxz" '.countries[$c].maxzoom // $d' $cfg)
-            lim=$(( $(jq -r --arg c "$c" --argjson d "$(jq .maxMB $cfg)" '.countries[$c].maxMB // $d' $cfg) * 1000000 ))
-            for z in $(seq $top -1 $minz); do
-              ./pmtiles extract "https://build.protomaps.com/$BUILD.pmtiles" "maps/$c.pmtiles" --bbox="$bbox" --maxzoom=$z
+          minz=$(jq .minzoom tools/mapas.json)
+          echo '{}' > /tmp/hechas.json
+          while IFS=$'\t' read -r c bbox top lim; do
+            for z in $(seq "$top" -1 "$minz"); do
+              ./pmtiles extract "https://build.protomaps.com/$BUILD.pmtiles" "maps/$c.pmtiles" --bbox="$bbox" --maxzoom="$z" < /dev/null
               size=$(stat -c %s "maps/$c.pmtiles")
               echo "$c zoom $z: $size bytes"
               [ "$size" -le "$lim" ] && break
             done
             [ "$size" -le "$lim" ] || { echo "$c no cabe ni con zoom $minz"; exit 1; }
-            jq --arg c "$c" --argjson z "$z" --argjson b "$size" --argjson bb "[$bbox]" --arg n "$(jq -r --arg c "$c" '.countries[$c].name' $cfg)" --arg cc "$(jq -r --arg c "$c" '.countries[$c].country // $c' $cfg)" \
-              '.[$c] = {name: $n, country: $cc, file: ($c + ".pmtiles"), bytes: $b, maxzoom: $z, bbox: $bb}' /tmp/out.json > /tmp/o2.json && mv /tmp/o2.json /tmp/out.json
-          done
-          jq -n --arg build "$BUILD" --arg at "$(date -u +%Y-%m-%d)" --slurpfile c /tmp/out.json \
-            '{build: $build, generated: $at, source: "Protomaps, mapa base diario a partir de OpenStreetMap", url: "https://docs.protomaps.com/basemaps/downloads", license: "ODbL · © colaboradores de OpenStreetMap", countries: $c[0]}' > maps/index.json
+            jq --arg c "$c" --argjson z "$z" --argjson b "$size" '.[$c] = {bytes: $b, maxzoom: $z}' /tmp/hechas.json > /tmp/h2.json && mv /tmp/h2.json /tmp/hechas.json
+          done < <(jq -r '.make[] | [.code, (.bbox | join(",")), .top, .lim] | @tsv' /tmp/plan.json)
+          node tools/mapas_plan.mjs indice /tmp/plan.json /tmp/hechas.json maps/index.json
           cat maps/index.json
       # Python propio del workflow, para instalar huggingface_hub con pip sin depender del Python del sistema
       - uses: actions/setup-python@v5
@@ -84,8 +90,13 @@ jobs:
         run: |
           [ -n "$HF_TOKEN" ] || { echo "Falta el secreto HF_TOKEN (Settings › Secrets and variables › Actions)"; exit 1; }
           python -m pip install --quiet 'huggingface_hub[hf_xet]'
-          repo=$(jq -r .repo tools/mapas.json)
-          # un solo commit con todos los mapas e index.json; borra los de zonas que ya no están en tools/mapas.json
-          hf upload "$repo" maps . --repo-type dataset --delete '*.pmtiles' --commit-message "Mapas sin conexión: copia $BUILD"
+          python - <<'EOF'
+          import json, os
+          from huggingface_hub import HfApi
+          repo, plan = json.load(open('tools/mapas.json'))['repo'], json.load(open('/tmp/plan.json'))
+          api, msg = HfApi(), 'Mapas sin conexión: copia ' + os.environ['BUILD']
+          # un solo commit con los mapas nuevos e index.json; borra solo los de zonas que ya no están en tools/mapas.json
+          api.upload_folder(repo_id=repo, repo_type='dataset', folder_path='maps', delete_patterns=plan['drop'] or None, commit_message=msg)
           # deja solo la última copia: las anteriores no sirven y se regeneran cuando haga falta
-          python -c "import sys; from huggingface_hub import HfApi; HfApi().super_squash_history(sys.argv[1], repo_type='dataset', commit_message='Mapas sin conexión: copia $BUILD')" "$repo"
+          api.super_squash_history(repo, repo_type='dataset', commit_message=msg)
+          EOF
