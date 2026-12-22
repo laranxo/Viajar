@@ -1092,6 +1092,48 @@
   "towns": 19
  },
  {
+  "zone": "RU",
+  "name": "Rusia",
+  "bbox": [
+   19.6,
+   41.2,
+   180,
+   77.73
+  ],
+  "file": "data/offline/RU.json",
+  "bytes": 717421,
+  "roads": 4709,
+  "towns": 548
+ },
+ {
+  "zone": "BY",
+  "name": "Bielorrusia",
+  "bbox": [
+   23.18,
+   51.27,
+   32.71,
+   56.15
+  ],
+  "file": "data/offline/BY.json",
+  "bytes": 24759,
+  "roads": 179,
+  "towns": 15
+ },
+ {
+  "zone": "UA",
+  "name": "Ucrania",
+  "bbox": [
+   22.13,
+   44.39,
+   40.13,
+   52.35
+  ],
+  "file": "data/offline/UA.json",
+  "bytes": 75225,
+  "roads": 514,
+  "towns": 55
+ },
+ {
   "zone": "AM",
   "name": "Armenia",
   "bbox": [

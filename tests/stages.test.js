@@ -78,6 +78,10 @@ test('hora del sol en la zona horaria del país o del punto, no en UTC (B-08)', 
   assert.match(s.set, /^20:[45]\d|^21:0\d/, `y se pone ≈ 20:45, no ${s.set}`);
   assert.equal(tzAt('US', 33.45, -112.07), 'America/Phoenix', 'Arizona, sin horario de verano');
   assert.equal(tzAt('US', 40.71, -74.0), 'America/New_York');
+  assert.equal(tzAt('RU', 54.71, 20.51), 'Europe/Kaliningrad');
+  assert.equal(tzAt('RU', 55.75, 37.62), 'Europe/Moscow');
+  assert.equal(tzAt('RU', 55.03, 82.92), 'Asia/Novosibirsk');
+  assert.equal(tzAt('RU', 43.12, 131.89), 'Asia/Vladivostok');
   assert.equal(tzAt('CA', 49.28, -123.12), 'America/Vancouver');
   assert.equal(tzAt('CA', 50.45, -104.6), 'America/Regina');
   assert.equal(tzAt('MX', 21.16, -86.85), 'America/Cancun');

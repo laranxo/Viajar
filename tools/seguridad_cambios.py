@@ -63,7 +63,7 @@ COUNTRIES = {
     'IS': ('Islandia', 'iceland', ['isl']), 'PL': ('Polonia', 'poland', ['pol']), 'CZ': ('Republica-checa', 'czech-republic', ['cze']),
     'SK': ('Eslovaquia', 'slovakia', ['svk']), 'HU': ('Hungria', 'hungary', ['hun']), 'LT': ('Lituania', 'lithuania', ['ltu']),
     'LV': ('Letonia', 'latvia', ['lva']), 'EE': ('Estonia', 'estonia', ['est']),
-    'RO': ('Rumania', 'romania', ['rou']), 'MD': ('Moldavia', 'moldova', ['mda']), 'CY': ('Chipre', 'cyprus', ['cyp']),
+    'RO': ('Rumania', 'romania', ['rou']), 'MD': ('Moldavia', 'moldova', ['mda']), 'RU': ('Rusia', 'russia', ['rus']), 'BY': ('Bielorrusia', 'belarus', ['blr']), 'UA': ('Ucrania', 'ukraine', ['ukr']), 'CY': ('Chipre', 'cyprus', ['cyp']),
     'MT': ('Malta', 'malta', ['mlt']), 'LI': ('Liechtenstein', 'liechtenstein', ['lie']), 'MC': ('Monaco', 'monaco', ['mco']),
     'SM': ('San-Marino', 'san-marino', ['smr']),
     'JP': ('Japon', 'japan', ['jpn']), 'KR': ('Corea', 'south-korea', ['kor']),
@@ -186,7 +186,7 @@ US_TAG = {'ES': 'SP', 'FR': 'FR', 'PT': 'PO', 'AD': 'AN', 'IT': 'IT', 'MA': 'MO'
           'CA': 'CA', 'MX': 'MX', 'GB': 'UK', 'CH': 'SZ', 'AT': 'AU',
           'DE': 'GM', 'BE': 'BE', 'NL': 'NL', 'LU': 'LU', 'DK': 'DA', 'IE': 'EI', 'SE': 'SW', 'FI': 'FI', 'NO': 'NO', 'IS': 'IC',
           'PL': 'PL', 'CZ': 'EZ', 'SK': 'LO', 'HU': 'HU', 'LT': 'LH', 'LV': 'LG', 'EE': 'EN',
-          'RO': 'RO', 'MD': 'MD', 'CY': 'CY', 'MT': 'MT', 'LI': 'LS', 'MC': 'MN', 'SM': 'SM', 'JP': 'JA', 'KR': 'KS', 'GE': 'GG', 'AM': 'AM', 'AZ': 'AJ',
+          'RO': 'RO', 'MD': 'MD', 'RU': 'RS', 'BY': 'BO', 'UA': 'UP', 'CY': 'CY', 'MT': 'MT', 'LI': 'LS', 'MC': 'MN', 'SM': 'SM', 'JP': 'JA', 'KR': 'KS', 'GE': 'GG', 'AM': 'AM', 'AZ': 'AJ',
           'KZ': 'KZ', 'UZ': 'UZ', 'KG': 'KG', 'TJ': 'TI', 'TM': 'TX', 'MN': 'MG', 'IR': 'IR',
           'JO': 'JO', 'SA': 'SA', 'AE': 'AE', 'OM': 'MU', 'IN': 'IN', 'NP': 'NP', 'PK': 'PK', 'TH': 'TH', 'MY': 'MY', 'LA': 'LA', 'KH': 'CB', 'VN': 'VM', 'ID': 'ID', 'CN': 'CH', 'KW': 'KU', 'QA': 'QA', 'BH': 'BA', 'LB': 'LE', 'IL': 'IS', 'IQ': 'IZ', 'SY': 'SY', 'YE': 'YM'}
 US_NAME = {'ES': 'Spain', 'FR': 'France', 'PT': 'Portugal', 'AD': 'Andorra', 'IT': 'Italy', 'MA': 'Morocco', 'MR': 'Mauritania', 'DZ': 'Algeria',
@@ -196,7 +196,7 @@ US_NAME = {'ES': 'Spain', 'FR': 'France', 'PT': 'Portugal', 'AD': 'Andorra', 'IT
            'DE': 'Germany', 'BE': 'Belgium', 'NL': 'Netherlands', 'LU': 'Luxembourg', 'DK': 'Denmark', 'IE': 'Ireland',
            'SE': 'Sweden', 'FI': 'Finland', 'NO': 'Norway', 'IS': 'Iceland',
            'PL': 'Poland', 'CZ': 'Czechia', 'SK': 'Slovakia', 'HU': 'Hungary', 'LT': 'Lithuania', 'LV': 'Latvia', 'EE': 'Estonia',
-           'RO': 'Romania', 'MD': 'Moldova', 'CY': 'Cyprus', 'MT': 'Malta', 'LI': 'Liechtenstein', 'MC': 'Monaco', 'SM': 'San Marino', 'JP': 'Japan', 'KR': 'South Korea', 'GE': 'Georgia', 'AM': 'Armenia', 'AZ': 'Azerbaijan',
+           'RO': 'Romania', 'MD': 'Moldova', 'RU': 'Russia', 'BY': 'Belarus', 'UA': 'Ukraine', 'CY': 'Cyprus', 'MT': 'Malta', 'LI': 'Liechtenstein', 'MC': 'Monaco', 'SM': 'San Marino', 'JP': 'Japan', 'KR': 'South Korea', 'GE': 'Georgia', 'AM': 'Armenia', 'AZ': 'Azerbaijan',
            'KZ': 'Kazakhstan', 'UZ': 'Uzbekistan', 'KG': 'Kyrgyzstan', 'TJ': 'Tajikistan', 'TM': 'Turkmenistan', 'MN': 'Mongolia', 'IR': 'Iran',
            'JO': 'Jordan', 'SA': 'Saudi Arabia', 'AE': 'United Arab Emirates', 'OM': 'Oman', 'IN': 'India', 'NP': 'Nepal', 'PK': 'Pakistan', 'TH': 'Thailand', 'MY': 'Malaysia', 'LA': 'Laos', 'KH': 'Cambodia', 'VN': 'Vietnam', 'ID': 'Indonesia', 'CN': 'China', 'KW': 'Kuwait', 'QA': 'Qatar', 'BH': 'Bahrain', 'LB': 'Lebanon', 'IL': 'Israel', 'IQ': 'Iraq', 'SY': 'Syria', 'YE': 'Yemen'}
 

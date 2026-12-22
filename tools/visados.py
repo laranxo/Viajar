@@ -172,6 +172,17 @@ def reglas(c, n):
         return ("Sí: visado electrónico (evisa.sy) o a la llegada", None, "USD", None, None, "")
     if c == "YE":
         return ("Sí, antes de viajar en una embajada de Yemen", None, "USD", None, None, "Rechazan la entrada con sellos de Israel en el pasaporte.")
+    if c == "RU":
+        if n in ("GB", "US"):  # fuera de la lista del visado electrónico
+            return ("Sí: visado en la embajada o el consulado", None, "USD", None, None, "")
+        return ("Sí: visado electrónico por internet, una entrada y 30 días; solo por los pasos de la lista", None, "USD", None, 30,
+                "No vale para entrar por Bielorrusia, Noruega ni Kazajistán.")
+    if c == "BY":
+        if n == "US":
+            return ("Sí: visado electrónico por internet, 30 días", None, "USD", None, 30, "Comprueba por qué pasos de frontera vale antes de ir en tu vehículo.")
+        return ("No, hasta 30 días (pasaporte) hasta el 31-12-2026", 0, "BYN", None, 30, "Registro en los 5 primeros días laborables.")
+    if c == "UA":
+        return ("No, hasta 90 días en 180 (pasaporte)", 0, "UAH", None, 90, "")
     if c == "JP":
         return ("No, para turismo de hasta 90 días (pasaporte)", 0, "JPY", None, 90, "")
     if c == "KR":
@@ -199,7 +210,7 @@ def add(g):
                 days = DIAS.get((c, n), days)
                 tramite = DIAS_TRAMITE.get(c) if (c, n) not in DIAS else None  # Wikipedia no da los días: los del visado, como el español
                 d(c, "visados", "dias_max", "Estancia máxima", days, "días", "", tramite or wiki, "estimado" if tramite else "confirmado", "baja" if tramite else "media", "", nat=n, on=ON)
-            if c == "TR" or (days and c in ("MD", "CY")):  # 90 días en 180
+            if c == "TR" or (days and c in ("MD", "CY", "UA")):  # 90 días en 180
                 d(c, "visados", "ventana", "Periodo en el que se suman las estancias", 180, "días", "", wiki, "confirmado", "media", "", nat=n, on=ON)
             elif c == "AM":  # 180 días al año
                 d(c, "visados", "ventana", "Periodo en el que se suman las estancias", 365, "días", "", wiki, "confirmado", "media", "", nat=n, on=ON)

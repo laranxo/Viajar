@@ -399,6 +399,7 @@ function countryCosts(c, {days, cal, occ, H, st, add, warn, flags}) {
     warn.push(['warn', t('w.cn'), 'seguridad']);
     if (+S.vehicle.length >= 6) warn.push(['warn', t('w.cnLong', {m: fmtDec(+S.vehicle.length)}), 'seguridad']);
   }
+  if (c === 'RU' || c === 'BY') warn.push(['bad', t('w.eu833', {c: cname(c)}), 'aduanas']); // sanciones de la UE: Reglamento 833/2014, anexo XXIII
   if (c === 'EG') warn.push(['warn', t('w.eg'), 'seguridad']);
   const ins = insuranceCost(c, days[c], st);
   if (ins.eur != null) add(c, 'seguros', ins.eur); else flags.add('seguro');

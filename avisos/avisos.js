@@ -8,7 +8,7 @@ export const NAMES = {ES: 'España', FR: 'Francia', PT: 'Portugal', AD: 'Andorra
   XK: 'Kosovo', AL: 'Albania', MK: 'Macedonia del Norte', BG: 'Bulgaria', GR: 'Grecia', TR: 'Turquía', US: 'Estados Unidos',
   CA: 'Canadá', MX: 'México', GB: 'Reino Unido', CH: 'Suiza', AT: 'Austria', DE: 'Alemania', BE: 'Bélgica', NL: 'Países Bajos',
   LU: 'Luxemburgo', DK: 'Dinamarca', IE: 'Irlanda', SE: 'Suecia', FI: 'Finlandia', NO: 'Noruega', IS: 'Islandia', PL: 'Polonia',
-  CZ: 'Chequia', SK: 'Eslovaquia', HU: 'Hungría', LT: 'Lituania', LV: 'Letonia', EE: 'Estonia', RO: 'Rumanía', MD: 'Moldavia',
+  CZ: 'Chequia', SK: 'Eslovaquia', HU: 'Hungría', LT: 'Lituania', LV: 'Letonia', EE: 'Estonia', RO: 'Rumanía', MD: 'Moldavia', RU: 'Rusia', BY: 'Bielorrusia', UA: 'Ucrania',
   CY: 'Chipre', MT: 'Malta', LI: 'Liechtenstein', MC: 'Mónaco', SM: 'San Marino', JP: 'Japón', KR: 'Corea del Sur',
   GE: 'Georgia', AM: 'Armenia', AZ: 'Azerbaiyán',
   KZ: 'Kazajistán', UZ: 'Uzbekistán', KG: 'Kirguistán', TJ: 'Tayikistán', TM: 'Turkmenistán', MN: 'Mongolia', IR: 'Irán', JO: 'Jordania', SA: 'Arabia Saudí', AE: 'Emiratos Árabes Unidos', OM: 'Omán', IN: 'India', NP: 'Nepal', PK: 'Pakistán', TH: 'Tailandia', MY: 'Malasia', LA: 'Laos', KH: 'Camboya', VN: 'Vietnam', ID: 'Indonesia', CN: 'China', KW: 'Kuwait', QA: 'Catar', BH: 'Baréin', LB: 'Líbano', IL: 'Israel', IQ: 'Irak', SY: 'Siria', YE: 'Yemen'};
