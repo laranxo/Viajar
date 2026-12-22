@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Apoyo, Pro, administrador, fotos en binario, idiomas, privacidad y pantallas grandes.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {ROOT, URL0, allTabs, assert, browser, errors, gc, go, join, ok, page, readFile, send, pick} from './comun.mjs';
+import {ROOT, URL0, allTabs, assert, browser, errors, gc, go, join, ok, page, readFile, send, pick, openFolds} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -230,6 +230,7 @@ export default async () => {
   await ok('idiomas: sale en el del móvil, se elige en Ajustes, cambia todo al momento (también los datos de los países), se recuerda y «Como el móvil» vuelve', async () => {
     const ctx = await browser.newContext({viewport: {width: 400, height: 850}, serviceWorkers: 'block', locale: 'en-GB'});
     const p = await ctx.newPage();
+    await openFolds(p); // al entrar, todo sale plegado: las pruebas tocan lo de dentro
     await p.route(u => !u.href.startsWith(URL0), r => r.abort());
     p.on('pageerror', e => errors.push(e.message));
     const look = async () => ({lang: await p.evaluate(() => document.documentElement.lang), h1: await p.textContent('main h1'),

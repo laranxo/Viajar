@@ -1,12 +1,13 @@
 // Pruebas de pantalla del viaje de ejemplo (js/ejemplo.js): se abre con un botón, cada pantalla tiene algo que enseñar,
 // la banda cabe en el móvil y «Volver a mi perfil» deja tus datos como estaban. En su propia pestaña: no toca el estado común.
-import {URL0, assert, browser, ok} from './comun.mjs';
+import {URL0, assert, browser, ok, openFolds} from './comun.mjs';
 
 /** Corre las pruebas del grupo. */
 export default async () => {
   await ok('viaje de ejemplo: se abre desde la Ayuda en un perfil aparte, llena las pantallas y se vuelve a tus datos', async () => {
     const ctx = await browser.newContext({viewport: {width: 320, height: 640}, serviceWorkers: 'block', locale: 'es-ES'});
     const p = await ctx.newPage();
+    await openFolds(p); // al entrar, todo sale plegado: las pruebas tocan lo de dentro
     await p.route(u => !u.href.startsWith(URL0), r => r.abort());
     const errs = []; p.on('pageerror', e => errs.push(e.message));
     p.on('dialog', d => d.accept());

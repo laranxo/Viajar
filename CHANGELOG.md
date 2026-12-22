@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.328.0 · 2026-12-22
+- ▸ Al entrar en cualquier pantalla, todas sus secciones salen plegadas, solo con su título: toca la que quieras ver. Siguen abiertos los avisos, el cuentakilómetros de Mantenimiento y cualquier sección con algo urgente (reserva, regreso atrasado, papel caducado, mantenimiento vencido). (PR 254)
+
 ## 2.327.0 · 2026-12-22
 - ✎ La flecha grande de cada viñeta (en 4x4 y moto) se cambia en «Editar viñetas › ✎ Flecha del cruce»: por dónde sigues (y de 15 en 15°), los otros caminos y rotonda; «↺ Automática» vuelve a la de la pista. Va con la viñeta y en el archivo del roadbook. (PR 255)
 - ★ «Guardar como símbolo» guarda también tu flecha, aunque la viñeta no tenga texto: tus flechas, en «Mis símbolos» (Xeito Pro). (PR 255)
