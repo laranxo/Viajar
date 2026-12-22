@@ -100,6 +100,9 @@ export const toNum = v => {
 
 /** Número de un campo con toNum, o null si está vacío o no es un número (nunca NaN). */
 export const numOrNull = v => { const n = toNum(v); return Number.isFinite(n) ? n : null; };
+/** Valor de un campo de números: con el decimal del idioma y sin separador de miles, para que toNum lea lo mismo al
+ *  guardar («1.234» en español sería 1,234). Lo que no es un número (vacío, un texto), tal cual. */
+export const inputNum = v => typeof v === 'number' ? String(v).replace('.', decSep()) : v ?? '';
 
 /** ¿Es un día «AAAA-MM-DD»? */
 export const isDay = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);

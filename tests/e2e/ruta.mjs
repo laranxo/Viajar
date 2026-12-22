@@ -155,6 +155,7 @@ export default async () => {
     assert.equal(await page.locator(`#qf button.chip[value=${k}]`).count(), 0, 'oculta: no sale al apuntar');
     await go('ajustes');
     page.once('dialog', d => d.accept());
+    await page.locator('.catlist li', {has: page.locator(`[data-ch=catName][data-k=${k}]`)}).locator('details.smenu > summary').click();
     await page.selectOption(`select[data-ch=catMerge][data-k=${k}]`, 'vida'); await page.waitForTimeout(300);
     assert.ok(!((await st()).customCats || {})[k], 'fusionada en Gastos de vida');
   });

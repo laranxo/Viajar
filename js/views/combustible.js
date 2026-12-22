@@ -13,7 +13,7 @@ import {hasEngine} from '../vehicles.js';
 import {kpi, badge, link, sourcesTable, NUM_INPUT} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {pricesOf, loadPrices, cheapestNear, priceSources} from '../pumpprices.js';
-import {fmt, fdate, sum, toast, days} from '../util.js';
+import {fmt, fdate, sum, toast, days, inputNum} from '../util.js';
 import {eur, two} from '../money.js';
 
 /** La gasolinera más barata cerca de un repostaje, con su precio oficial del día (España, Francia e Italia; D-11). */
@@ -46,7 +46,7 @@ export function view() {
     ${kpi(`${fmt(R.fuel0)} → ${fmt(R.fuelEnd)} l`, t('fuel.k.startEnd'))}
   </div>
   <div class="card row">
-    <div><label for="if">${t('fuel.initial')}</label><input ${NUM_INPUT} id="if" data-s="initialFuel" data-ch="setting" value="${S.settings.initialFuel}"></div>
+    <div><label for="if">${t('fuel.initial')}</label><input ${NUM_INPUT} id="if" data-s="initialFuel" data-ch="setting" value="${inputNum(S.settings.initialFuel)}"></div>
   </div>
   <h2>${t('fuel.saving')} ${hq('combustible.ahorro')}</h2>
   <div class="kpis">

@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.344.0 · 2026-12-22
+- 📱 Repaso de todas las pantallas en el móvil. Mantenimiento ya no enseña «<b>» en «Próximo a los…»; en Mapa, cada pista importada tiene su nombre y sus datos a todo el ancho; el aviso de seguridad del Cuaderno de ruta y las cifras de «¿De dónde sale cada dato?» van en su propia línea; y las partidas al apuntar, en 3 columnas, con «Combustible» entero. (PR 267)
+- 🔢 Los números, siempre con el decimal de tu idioma, también dentro de los campos (Vehículo, Presupuesto, Países, Ajustes). El cambio ya no repite la moneda («10,95 MAD/EUR»), la gráfica del Diario pone «14 dic» y cada gasto enseña su importe y la equivalencia en euros sin partirlos. (PR 267)
+- ✎ Más sitio para escribir: buscador de paradas, nombres, notas de varias líneas en Papeles y Países, y recambios. En Ajustes › Partidas, «Fusionar en…» pasa a su «⋯». El botón «Desplegar todo» y las flechas son más pequeños, y en Datos cada «Coste del visado» dice de qué pasaporte es. (PR 267)
+
 ## 2.335.0 · 2026-12-22
 - 🧭 Navegar con viñetas grandes y mapa: la siguiente parada y ⋯ ✕ van pegados arriba del todo, y el aviso «Pantalla apagada=no GPS», con el ⚠️ más pequeño, en el borde de abajo del mapa, en la misma línea que los créditos (al tocarlos se ven enteros). Sin barras de desplazamiento grises y sin que asome nada bajo Anterior/Llegué. (PR 262)
 

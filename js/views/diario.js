@@ -32,7 +32,7 @@ export function view() {
   const J = journal(), E = entriesOf(J.id), D = daysOf(J.id), M = summary(E, D), st = S.settings, pg = paged('days', daysWithKm(D).reverse());
   const charts = st.charts ??= defaultCharts();
   return html`<h1>${t('nav.tab.diario')} <span class="small muted">· ${jName(J)}</span></h1>
-  <div class="card mgrid">
+  <div class="card mgrid jr">
     <div><label for="j_sel">${t('j.journal')}</label><select id="j_sel" data-ch="jSel">${options(S.journals.map(j => [j.id, jName(j)]), J.id)}</select></div>
     <div><label for="j_sc">${t('j.compare')}</label><select id="j_sc" data-ch="jScn">${options([['', t('j.active')], ...S.scenarios.map(s => [s.id, s.name])], J.scenario || '')}</select></div>
     <div class="btns"><button class="sm" data-act="jNew">＋ ${t('j.journal')}</button>${S.journals.length > 1 ? html`<button class="sm" data-act="jDel" aria-label="${t('j.del')}">✕</button>` : ''}${hq('diario.diario')}</div>

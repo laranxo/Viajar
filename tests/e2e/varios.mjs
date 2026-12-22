@@ -244,11 +244,11 @@ export default async () => {
     const arena = page.locator('input[data-k=arena]');
     await arena.fill('0'); await arena.press('Tab'); await page.waitForTimeout(300);
     assert.match(await toastNow(), /entre 0,1 y 10/);
-    assert.equal(await page.inputValue('input[data-k=arena]'), '1.6');
+    assert.equal(await page.inputValue('input[data-k=arena]'), '1,6');
     await go('presupuesto');
     const fuel = page.locator('input[data-h=opt][data-k=fuel]');
     await fuel.fill(''); await fuel.press('Tab'); await page.waitForTimeout(300);
-    assert.equal(await page.inputValue('input[data-h=opt][data-k=fuel]'), '0.95');
+    assert.equal(await page.inputValue('input[data-h=opt][data-k=fuel]'), '0,95');
   });
 
   await ok('Países: España, Portugal, Francia y Andorra se pueden consultar', async () => {

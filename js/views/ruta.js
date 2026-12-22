@@ -112,7 +112,7 @@ export function view() {
   const sc = scn(), R = compute(sc);
   return html`<h1>${t('nav.tab.ruta')}</h1>
   <div class="card row">
-    <div><label for="nm">${t('ruta.name')}</label><input id="nm" data-ch="scnName" value="${sc.name}" style="width:min(420px,80vw)"></div>
+    <div class="wide-field"><label for="nm">${t('ruta.name')}</label><input id="nm" data-ch="scnName" value="${sc.name}"></div>
     <div><label for="preset">${t('ruta.preset')}</label><select id="preset" data-ch="preset"><option value="">—</option>${options(DB.routes.map(r => [r.id, r.name]))}</select></div>
     ${hq('ruta.nombre', true)}
   </div>

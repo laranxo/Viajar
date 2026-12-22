@@ -9,6 +9,7 @@ import {S, DB, newScenario} from '../js/model.js';
 import {defaultVehicle} from '../js/defaults.js';
 import {handler} from '../js/events.js';
 import {VTYPES, typePreset} from '../js/vehicles.js';
+import {datumValue, amount, field} from '../js/components.js';
 import {VEHICLE, SETTINGS, HYP} from '../js/valid.js';
 import {LANGS, setLang, missing} from '../js/i18n.js';
 
@@ -120,4 +121,60 @@ test('nunca dos «?» seguidos: cada sitio tiene una sola ayuda (pedido por Manu
   const TWO = /data-hq="([^"]+)"[^>]*>\?<\/button>\s*<button[^>]*data-hq="([^"]+)"/g;
   const bad = renderAll().flatMap(([n, h]) => [...h.matchAll(TWO)].map(m => `${n}: ${m[1]} + ${m[2]}`));
   assert.deepEqual(bad, [], '«?» juntos; une sus textos en js/helpitems.js');
+});
+
+test('Mantenimiento: «Próximo a los…» con su negrita, sin enseñar etiquetas HTML', () => {
+  fresh();
+  const m = S.vehicle.maint; m.odo = 95000;
+  Object.assign(m.tasks[0], {lastKm: 90000, every: 10000});
+  const h = String(VIEWS.mantenimiento.view());
+  assert.match(h, /<b>100\.000 km<\/b>/);
+  assert.doesNotMatch(h, /&lt;\w/);
+});
+
+test('ninguna pantalla enseña HTML escapado, con un diario lleno', () => {
+  fresh(); populate();
+  for (const [n, h] of renderAll()) assert.doesNotMatch(h, /&lt;\/?(b|span|a|small)\b/, n);
+});
+
+test('campos de números de todas las pantallas: decimales con la coma del idioma', () => {
+  fresh(); populate();
+  S.settings.initialFuel = 80.5; S.vehicle.tanks = [140.5, 60]; for (const l of S.scenarios[0].legs) if (l.terrain !== 'ferry') Object.assign(l, {km: 12.5, toll: 3.4});
+  for (const [n, h] of renderAll()) {
+    for (const [f] of h.matchAll(/<input[^>]*data-num[^>]*>/g)) assert.doesNotMatch(f, / value="-?\d+\.\d/, `${n}: ${f}`);
+  }
+  assert.match(String(VIEWS.vehiculo.view()), /value="140,5 \+ 60"/);
+  assert.match(String(VIEWS.combustible.view()), /value="80,5"/);
+  assert.match(String(VIEWS.ruta.view()), /value="12,5"/);
+});
+
+test('valor de un dato: decimales del idioma, moneda una sola vez y unidad', () => {
+  fresh();
+  assert.equal(datumValue({key: 'fx_eur', value: 10.946, currency: 'MAD', unit: 'MAD/EUR'}), '10,946 MAD/EUR', 'sin «MAD MAD/EUR»');
+  assert.equal(datumValue({key: 'gasoleo', value: 15.2, currency: 'MAD', unit: '/l'}), '15,2 MAD /l');
+  assert.equal(datumValue({key: 'gasoleo', value: 15.2, currency: 'MAD', unit: '/l'}, 2), '15,20 MAD /l');
+  assert.equal(datumValue({key: 'x', value: 30}), '30');
+  assert.equal(datumValue({key: 'x', value: true}), 'Sí'); assert.equal(datumValue({key: 'x', value: false}), 'No');
+  assert.equal(datumValue({key: 'x', value: 'gratis'}), 'gratis'); assert.equal(datumValue({key: 'x', value: null}), null);
+  assert.doesNotMatch(String(VIEWS.paises.view()), /MAD MAD\/EUR/);
+});
+
+test('importe en una tabla: la equivalencia aparte y ninguna cifra se parte', () => {
+  assert.equal(String(amount('875,00 MAD (≈ 81,02 €)')), '<span class="nobr">875,00 MAD</span> <small class="ref nobr">(≈ 81,02 €)</small>');
+  assert.equal(String(amount('12,00 €')), '<span class="nobr">12,00 €</span>');
+});
+
+test('campos largos: long y url a todo el ancho; area, con varias líneas y su texto escapado', () => {
+  assert.match(String(field('name', 'Nombre', 'Mi camión', 'long')), /^<div class="wide-field">.*type="text".*value="Mi camión"/);
+  assert.match(String(field('u', 'Web', '', 'url')), /^<div class="wide-field">.*type="url"/);
+  assert.match(String(field('notes', 'Notas', 'a < b\nc', 'area')), /^<div class="wide-field">.*<textarea[^>]*data-k="notes"[^>]*>a &lt; b\nc<\/textarea>/);
+  assert.match(String(field('x', 'X', null, 'area')), /><\/textarea>/);
+  assert.match(String(field('n', 'N', 1.5)), /^<div><label/);
+});
+
+test('Datos: el coste de un visado dice para qué pasaporte es', () => {
+  fresh();
+  const h = String(VIEWS.datos.view());
+  assert.match(h, /Coste del visado · España/);
+  assert.doesNotMatch(h, /<li>Coste del visado<\/li>/);
 });

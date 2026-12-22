@@ -80,14 +80,15 @@ export function lastUsed(entries, days) {
 
 /** Clave de agrupación de un apunte. */
 const week = date => { const d = new Date(date + 'T12:00:00'), y = new Date(d.getFullYear(), 0, 1); return t('j.week', {y: d.getFullYear(), n: String(Math.ceil(((d - y) / 864e5 + y.getDay() + 1) / 7)).padStart(2, '0')}); };
-/** Formas de agrupar los apuntes en los gráficos. label: «Por partida»… (j.by.*). */
-const group = (id, key, time = false) => ({key, time, get label() { return t(`j.by.${id}`); }});
+/** Formas de agrupar los apuntes en los gráficos. label: «Por partida»… (j.by.*); show: cómo se escribe cada grupo (una
+ *  fecha, «13 dic» o «dic 2026»; se ordena por key, no por lo que se ve). */
+const group = (id, key, time = false, show = k => k) => ({key, time, show, get label() { return t(`j.by.${id}`); }});
 export const GROUPS = {
   cat: group('cat', (e, st) => catName(e, st)),
   country: group('country', e => cname(e.country)),
-  day: group('day', e => e.date, true),
+  day: group('day', e => e.date, true, k => fdate(k, 'dm')),
   week: group('week', e => week(e.date), true),
-  month: group('month', e => e.date.slice(0, 7), true),
+  month: group('month', e => e.date.slice(0, 7), true, k => fdate(k + '-01', 'month')),
   pay: group('pay', e => PAY[e.pay] || t('pay.none'))
 };
 export const METRICS = labels('metric', ['total', 'perDay', 'pct']); // i18n: claves metric.*
@@ -208,7 +209,7 @@ export function chartData(entries, days, cfg, st) {
   const total = sum(Object.values(acc));
   let rows = Object.entries(acc).map(([label, v]) => ({label,
     v: cfg.metric === 'pct' ? (total ? v / total * 100 : 0) : cfg.metric === 'perDay' ? v / Math.max(1, daysBy[label]?.size || 1) : v}));
-  rows = G.time ? rows.sort((a, b) => a.label.localeCompare(b.label)) : rows.sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+  rows = G.time ? rows.sort((a, b) => a.label.localeCompare(b.label)).map(r => ({...r, label: G.show(r.label)})) : rows.sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
   return rows;
 }
 

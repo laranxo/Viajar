@@ -43,7 +43,7 @@ function countries(R) {
   return html`<div class="scroll"><table class="stack"><thead><tr><th>${t('cal.country')}</th><th>${t('cal.in')}</th><th>${t('cal.out')}</th><th class="n">${t('cal.days')}</th><th>${t('cdn.safety')}</th></tr></thead><tbody>
   ${R.cal.map(x => { const s = DB.safety?.[x.c];
     return html`<tr><td>${cname(x.c)}</td><td>${fdate(x.from)}</td><td>${fdate(x.to)}</td><td class="n">${x.n}</td>
-      <td class="small">${s ? html`<b>${LEVELS[s.worst] || s.worst}</b> · ${s.summary} <span class="muted">(${link(s.url, s.source_name)}, ${fdate(s.updated)})</span>` : '—'}</td></tr>`; })}
+      <td class="small wide">${s ? html`<b>${LEVELS[s.worst] || s.worst}</b> · ${s.summary} <span class="muted">(${link(s.url, s.source_name)}, ${fdate(s.updated)})</span>` : '—'}</td></tr>`; })}
   </tbody></table></div>`;
 }
 

@@ -6,10 +6,10 @@ import {askForum} from '../forum.js';
 import {S, DB, datum, place, allPlaces, baseValue, doubt, logDbChange, correctionsText} from '../model.js';
 import {cname, ccur, isHome, schengenSince} from '../countries.js';
 import {movePlace} from '../geo.js';
-import {badge, link, field, readFields, placeOptions, options, doubtNote, aboutData, rel} from '../components.js';
+import {badge, datumValue, isRate, link, field, readFields, placeOptions, options, doubtNote, aboutData, rel} from '../components.js';
 import {feedbackBtn} from '../feedback.js';
 import {on, commit, commitData, render} from '../events.js';
-import {fmt, fdate, today, uid, toast, parseValue, sure} from '../util.js';
+import {fmt, fmtDec, fdate, today, uid, toast, parseValue, inputNum, sure} from '../util.js';
 import {eur, homeParen} from '../money.js';
 import {ferryPrice, FERRY_HIGH_M} from '../calc.js';
 import {checkLatLon} from '../valid.js';
@@ -36,12 +36,8 @@ let selected = null, adding = false;
 
 const showValue = (d, x) => {
   if (d.value == null) return html`<span class="muted">${t('ws.pending')}</span>`;
-  if (typeof d.value === 'boolean') return d.value ? t('u.yes') : t('u.no');
-  if (typeof d.value !== 'number') return d.value;
-  const n = fmt(d.value, d.value % 1 ? 2 : 0), cur = x.currency;
-  // los cambios (fx_…) ya son una relación entre monedas: no se convierten
-  const also = cur && !/^fx_/.test(x.key) ? homeParen(d.value, cur, d.value % 1 ? 2 : 0, x.country) : '';
-  return `${n} ${cur || ''} ${dbText(x.unit || '')}${also}`;
+  const dec = d.value % 1 ? 2 : 0, text = datumValue({...x, value: d.value}, dec);
+  return typeof d.value === 'number' && x.currency && !isRate(x) ? text + homeParen(d.value, x.currency, dec, x.country) : text;
 };
 const source = x => x.source
   ? html`${t('pc.src', {type: x.source_type})}: ${link(x.url, x.source_name)} · ${t('pc.consulted', {date: fdate(x.consulted)})} · ${t('u.reliability', {r: rel(x.reliability)})}`
@@ -51,12 +47,12 @@ const source = x => x.source
 function ferryCard(f) {
   const name = `${place(f.from)?.name} ⇄ ${place(f.to)?.name}`, about = {...f, label: t('pc.ferry', {name})}, doubtful = doubtNote(about);
   return html`<div class="card"><b>${name}</b> ${badge(f.status)}
-    <p class="small">${f.operators} · ${f.hours ? fmt(f.hours, 1) + ' h' : t('pc.f.noHours')} · ${f.frequency} · ${f.price_camper_from_eur ? t('pc.f.camper', {v: eur(f.price_camper_from_eur)}) : t('pc.f.camperNone')}${f.price_high_eur ? ' · ' + t('pc.f.high', {h: fmt(FERRY_HIGH_M, 1), len: f.high_max_len, v: eur(f.price_high_eur)}) : ''}</p>
+    <p class="small">${f.operators} · ${f.hours ? fmt(f.hours, 1) + ' h' : t('pc.f.noHours')} · ${f.frequency} · ${f.price_camper_from_eur ? t('pc.f.camper', {v: eur(f.price_camper_from_eur)}) : t('pc.f.camperNone')}${f.price_high_eur ? ' · ' + t('pc.f.high', {h: fmt(FERRY_HIGH_M, 1), len: fmtDec(f.high_max_len), v: eur(f.price_high_eur)}) : ''}</p>
     ${ferryForVehicle(f)}${doubtful}${f.price_high_eur != null && doubt({reliability: f.high_reliability}) ? html`<div class="warn">${t('pc.f.highDoubt', {why: doubt({reliability: f.high_reliability})})}</div>` : ''}
     <p class="small">${f.notes}</p><p class="small muted src">${t('pc.src', {type: f.source_type})}: ${link(f.url, f.source_name)}${f.high_url ? html` · ${t('pc.f.highSrc')}: ${link(f.high_url, f.high_source)} (${f.high_basis})` : ''}${f.freight ? html` · ${t('pc.f.freight')}: ${link(f.freight.url, t('pc.f.freightSrc', {date: f.freight.valid_from}))}` : ''} ${doubtful ? '' : feedbackBtn(t('pc.report'), 'dato', aboutData(about))}</p>
     <details><summary class="small">${t('pc.f.edit')}</summary><div class="row" data-ferry="${f.id}">
-      ${field('operators', t('pc.f.operators'), f.operators, 'text')}${field('price_camper_from_eur', t('pc.f.price'), f.price_camper_from_eur)}${field('ref_len', t('pc.f.refLen'), f.ref_len)}${field('price_high_eur', t('pc.f.priceHigh'), f.price_high_eur)}${field('high_max_len', t('pc.f.highLen'), f.high_max_len)}${field('hours', t('pc.f.hours'), f.hours)}
-      ${field('frequency', t('pc.f.freq'), f.frequency, 'text')}${field('season', t('pc.f.season'), f.season, 'text')}${field('notes', t('exp.th.notes'), f.notes, 'text')}
+      ${field('operators', t('pc.f.operators'), f.operators, 'long')}${field('price_camper_from_eur', t('pc.f.price'), f.price_camper_from_eur)}${field('ref_len', t('pc.f.refLen'), f.ref_len)}${field('price_high_eur', t('pc.f.priceHigh'), f.price_high_eur)}${field('high_max_len', t('pc.f.highLen'), f.high_max_len)}${field('hours', t('pc.f.hours'), f.hours)}
+      ${field('frequency', t('pc.f.freq'), f.frequency, 'long')}${field('season', t('pc.f.season'), f.season, 'long')}${field('notes', t('exp.th.notes'), f.notes, 'area')}
       <button class="sm" data-act="ferrySave">${t('ws.save')}</button>${S.edit.ferries[f.id] ? html`<button class="sm" data-act="ferryReset">${t('ws.reset')}</button>` : ''}</div></details></div>`;
 }
 
@@ -69,7 +65,7 @@ function dataCard(x) {
     ${d.notes ? html`<p class="small">${d.notes}</p>` : ''}
     <p class="small muted src">${source(x)} ${doubtful ? '' : feedbackBtn(t('pc.report'), 'dato', aboutData({...d, label: x.label}))}</p>
     <details><summary class="small">${t('pc.ov')}</summary><div class="row" data-id="${x.id}">
-      ${field('value', t('pc.ov.value'), ov?.value, 'text')}${field('note', t('pc.ov.note'), ov?.note, 'text')}
+      ${field('value', t('pc.ov.value'), inputNum(ov?.value), 'text')}${field('note', t('pc.ov.note'), ov?.note, 'long')}
       <button class="sm" data-act="ovSave">${t('ws.save')}</button>${ov ? html`<button class="sm" data-act="ovReset">${t('pc.ov.reset')}</button>` : ''}
     </div></details>
   </div>`;
@@ -80,7 +76,7 @@ function safetyCard(c) {
   const x = DB.safety?.[c], seen = S.safetySeen[c];
   const edit = html`<details><summary class="small">${t('ws.fix')}</summary><div class="row" data-c="${c}">
     ${field('worst', t('pc.s.worst'), x?.worst, 'select', Object.entries(LEVELS))}${field('updated', t('pc.s.date'), x?.updated, 'date')}
-    <div class="wide-field">${field('summary', t('pc.s.summary'), x?.summary, 'text')}</div>
+    ${field('summary', t('pc.s.summary'), x?.summary, 'area')}
     <button class="sm" data-act="safetySave">${t('ws.save')}</button>${S.edit.safety[c] ? html`<button class="sm" data-act="safetyReset">${t('ws.reset')}</button>` : ''}</div></details>`;
   if (!x) return html`<h2>${t('pc.safety')} ${hq('paises.seguridad')}</h2><div class="card"><span class="muted">${t('pc.s.none')}</span>${edit}</div>`;
   return html`<h2>${t('pc.safety')} ${hq('paises.seguridad')}</h2><div class="card">
@@ -137,23 +133,23 @@ export function view() {
   <h2>${t('nav.tab.fronteras')} ${hq('paises.fronteras')}</h2>
   ${schengenLine(c)}
   ${borders.length ? borders.map(b => html`<div class="warn ${b.status === 'cerrada' ? 'bad' : 'info'}"><b>${b.name}</b>: ${borderState(b.status)}. ${b.notes} ${tmpControl(b)}<span class="small muted">(${link(b.url, b.source_name)})</span>
-    <details><summary class="small">${t('pc.edit')}</summary><div class="row" data-border="${b.id}">${field('status', t('fuel.sup.state'), b.status, 'select', borderStates())}${field('notes', t('exp.th.notes'), b.notes, 'text')}
+    <details><summary class="small">${t('pc.edit')}</summary><div class="row" data-border="${b.id}">${field('status', t('fuel.sup.state'), b.status, 'select', borderStates())}${field('notes', t('exp.th.notes'), b.notes, 'area')}
     <button class="sm" data-act="borderSave">${t('ws.save')}</button>${S.edit.borders[b.id] ? html`<button class="sm" data-act="borderReset">${t('ws.reset')}</button>` : ''}</div></details></div>`) : html`<p class="muted">${t('pc.noData')}</p>`}
   <details class="card"><summary>${t('pc.b.add')}</summary><div class="row" id="nb">
-    ${field('b', t('pc.b.neighbour'), '', 'select', Object.keys(DB.countries).concat(NEIGHBOURS).map(x => [x, cname(x)]))}${field('name', t('pc.b.name'), '', 'text')}
-    ${field('status', t('fuel.sup.state'), 'abierta', 'select', borderStates())}${field('notes', t('pc.notesSrc'), '', 'text')}<button class="sm pri" data-act="borderAdd" data-c="${c}">${t('u.add')}</button></div></details>
+    ${field('b', t('pc.b.neighbour'), '', 'select', Object.keys(DB.countries).concat(NEIGHBOURS).map(x => [x, cname(x)]))}${field('name', t('pc.b.name'), '', 'long')}
+    ${field('status', t('fuel.sup.state'), 'abierta', 'select', borderStates())}${field('notes', t('pc.notesSrc'), '', 'area')}<button class="sm pri" data-act="borderAdd" data-c="${c}">${t('u.add')}</button></div></details>
 
   <h2>${t('cat.ferris')} ${hq('paises.ferris')}</h2>
   ${ferries.length ? ferries.map(ferryCard) : html`<p class="muted">${t('pc.f.none')}</p>`}
   <details class="card"><summary>${t('pc.f.add')}</summary><div class="row" id="nf">
     <div><label for="nf_from">${t('pc.f.from')}</label><select id="nf_from" data-k="from">${placeOptions(null, ports)}</select></div>
     <div><label for="nf_to">${t('pc.f.to')}</label><select id="nf_to" data-k="to">${placeOptions(null, ports)}</select></div>
-    ${field('operators', t('pc.f.operators'), '', 'text')}${field('price_camper_from_eur', t('pc.f.priceEur'), '')}${field('hours', t('pc.f.hours'), '')}${field('notes', t('pc.notesSrc'), '', 'text')}
+    ${field('operators', t('pc.f.operators'), '', 'long')}${field('price_camper_from_eur', t('pc.f.priceEur'), '')}${field('hours', t('pc.f.hours'), '')}${field('notes', t('pc.notesSrc'), '', 'area')}
     <button class="sm pri" data-act="ferryAdd">${t('u.add')}</button></div></details>
 
   <h2>${t('pc.places')} ${hq('paises.lugares')}</h2>
   <details class="card"><summary>${t('pc.pl.edit', {c: cname(c)})}</summary>
-    ${allPlaces().filter(p => p.country === c).map(p => html`<div class="row" data-place="${p.id}">${field('name', t('u.name'), p.name, 'text')}${field('lat', t('u.lat'), p.lat)}${field('lon', t('u.lon'), p.lon)}
+    ${allPlaces().filter(p => p.country === c).map(p => html`<div class="row" data-place="${p.id}">${field('name', t('u.name'), p.name, 'long')}${field('lat', t('u.lat'), p.lat)}${field('lon', t('u.lon'), p.lon)}
       ${field('type', t('veh.type'), p.type, 'select', placeTypes)}
       ${field('fuel', t('er.fuel'), p.fuel === false ? 'no' : p.fuel === 'escaso' ? 'escaso' : 'si', 'select', [['si', t('pc.pl.fuelYes')], ['escaso', t('pc.pl.fuelScarce')], ['no', t('pc.pl.fuelNo')]])}
       <button class="sm" data-act="placeSave">${t('ws.save')}</button><a class="btn sm" href="#mapa" data-act="placeMap" data-id="${p.id}">${t('ruta.seeMap')}</a></div>`)}
@@ -161,8 +157,8 @@ export function view() {
 
   <h2>${t('pc.new')} ${hq('paises.nuevo')}</h2>
   <div class="card row" id="nd">
-    ${field('category', t('bud.th.cat'), 'vida', 'select', Object.entries(CATEGORIES))}${field('label', t('pc.new.what'), '', 'text')}${field('value', t('src.value'), '', 'text')}
-    ${field('unit', t('pc.new.unit'), '', 'text')}${field('currency', t('hoy.cur'), ccur(c), 'text')}${field('notes', t('pc.new.src'), '', 'text')}
+    ${field('category', t('bud.th.cat'), 'vida', 'select', Object.entries(CATEGORIES))}${field('label', t('pc.new.what'), '', 'long')}${field('value', t('src.value'), '', 'text')}
+    ${field('unit', t('pc.new.unit'), '', 'text')}${field('currency', t('hoy.cur'), ccur(c), 'text')}${field('notes', t('pc.new.src'), '', 'area')}
     <button class="sm pri" data-act="dataAdd" data-c="${c}">${t('u.add')}</button>
   </div>
   ${S.customData.some(x => x.country === c) ? html`<p class="small">${t('pc.new.mine')} ${S.customData.filter(x => x.country === c).map(x => html`${x.label} <button class="sm" data-act="dataDel" data-id="${x.id}" aria-label="${t('pc.new.del')}">✕</button> `)}</p>` : ''}`;
@@ -232,7 +228,7 @@ on('click', 'dataDel', el => { if (!sure(S.customData.find(x => x.id === el.data
 function ferryForVehicle(f) {
   const V = S.vehicle, p = ferryPrice(f, V, 'pro'), d = ferryPrice(f, V, 'des');
   if (p.eur == null) return '';
-  const how = {desde: () => t('pc.fv.from'), escalado: () => p.refAssumed ? t('pc.fv.scaledAssumed', {m: p.ref}) : t('pc.fv.scaled', {m: p.ref}), carga: () => t('pc.fv.freight'), alto: () => t('pc.fv.high', {m: p.ref}),
+  const how = {desde: () => t('pc.fv.from'), escalado: () => p.refAssumed ? t('pc.fv.scaledAssumed', {m: fmtDec(p.ref)}) : t('pc.fv.scaled', {m: fmtDec(p.ref)}), carga: () => t('pc.fv.freight'), alto: () => t('pc.fv.high', {m: fmtDec(p.ref)}),
     clase: () => th('pc.fv.class', {cls: FERRY_CLASSES[p.cls]?.label, base: p.base, k: fmt(FERRY_CLASSES[p.cls]?.k, 2), src: link(FERRY_CLASS_SRC.url, t('pc.fv.classSrc'))})};
   return html`<p class="small">${th('pc.fv', {name: V.name, size: `${fmt(V.length, 1)} × ${fmt(V.height, 1)} m`, v: html`<b>${eur(p.eur)}</b>`, how: how[p.how]?.() ?? p.how})}${d.how === 'carga' ? html` · ${th('pc.fv.truck', {v: html`<b>${eur(d.eur)}</b>`})}` : ''}${p.high && p.how !== 'alto' ? ' · ' + t('pc.fv.checkHigh') : ''}.</p>`;
 }

@@ -27,9 +27,9 @@ function group(st, kind) {
   <ul class="catlist">${catRows(st, kind, S.expenses).map(r => html`<li class="${r.hidden ? 'off' : ''}">
     <input value="${r.name}" placeholder="${r.base || ''}" data-ch="catName" ${attrs(r)} aria-label="${t('cats.name')}">
     <span class="small muted">${t('cats.n', {n: r.n})}</span>
-    ${FIXED.includes(r.k) ? '' : html`<select class="sm" data-ch="catMerge" ${attrs(r)} aria-label="${t('cats.merge', {name: r.name})}">${options([['', t('cats.mergeIn')], ...names.filter(([k]) => k !== r.k)], '')}</select>`}
     ${moreMenu([html`<button class="sm" data-act="catHide" ${attrs(r)} data-h="${r.hidden ? '' : 1}">${r.hidden ? `👁 ${t('cats.show')}` : `🙈 ${t('cats.hide')}`}</button>`,
       r.base && r.name !== r.base ? html`<button class="sm" data-act="catReset" ${attrs(r)}>↺ ${t('cats.reset', {name: r.base})}</button>` : '',
+      FIXED.includes(r.k) ? '' : html`<select class="sm" data-ch="catMerge" ${attrs(r)} aria-label="${t('cats.merge', {name: r.name})}">${options([['', t('cats.mergeIn')], ...names.filter(([k]) => k !== r.k)], '')}</select>`,
       r.base ? '' : dangerItem('catDel', t('cats.del', {name: r.name}), attrs(r))], {label: t('cats.more', {name: r.name})})}
   </li>`)}</ul>
   <div class="btns"><input id="cat_new_${kind}" placeholder="${t(`cats.eg.${kind}`)}" aria-label="${t('cats.new')}"><button class="sm" data-act="catAdd" data-kind="${kind}">${t('cats.add')}</button></div></div>`;
