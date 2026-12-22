@@ -87,16 +87,13 @@ function mapRow(c, m, rel, {maps, relief}, off) {
       shaded ? t('map.relief.remove') : t('map.relief.get', {mb: fmt(rel.countries[c].bytes / 1e6, 1)})) : ''}`});
 }
 
-/** Lo que falta por descargar de tu ruta en el mapa detallado (mapa y relieve de cada zona). */
-const routeMaps = async (indexes, R = compute(scn())) => { const on = routeZoneTest(R); return (await routeMapsTodo(R.crossed, indexes)).filter(([, , info]) => on(info)); };
-
 /** Lista de mapas propios agrupada por país (plegable), con su relieve, y su estado (se rellena tras dibujar). */
 export async function fillMaps() {
   const box = $('#ownmaps');
   if (!box) return;
   const indexes = await mapIndexes(), [idx, rel] = indexes;
   if (!idx) { box.innerHTML = String(html`<p class="muted">${navigator.onLine ? t('map.own.none') : t('map.own.noneOffline')}</p>`); return; }
-  const R = compute(scn()), visited = R.crossed, on = routeZoneTest(R), [st, todo] = await Promise.all([bothStates(indexes), routeMaps(indexes, R)]), mine = st.maps.saved;
+  const R = compute(scn()), visited = R.crossed, on = routeZoneTest(R), [st, todo] = await Promise.all([bothStates(indexes), routeMapsTodo(R, indexes)]), mine = st.maps.saved;
   // guardados que ya no se publican (p. ej. un país que ahora va en zonas): se avisa y se borran solo si lo pides (B-16)
   const orphans = orphanList(st).map(([, c]) => c);
   const mb = zs => fmt(sumBytes(zs.map(([, m]) => m)) / 1e6);
@@ -162,7 +159,7 @@ on('click', 'zonesRoute', async () => {
 
 /* ---------- Mapa propio y relieve ---------- */
 on('click', 'mapsRoute', async el => {
-  const todo = await routeMaps();
+  const todo = await routeMapsTodo(compute(scn()));
   if (!okBig(sumBytes(todo.map(([, , info]) => info)))) return;
   el.disabled = true;
   try {

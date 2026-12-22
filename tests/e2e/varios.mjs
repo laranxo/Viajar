@@ -1,7 +1,7 @@
 // Pruebas de pantalla: Tutoriales, versión nueva, instalar en iPhone, foro, campos numéricos, Países, nacionalidad, moneda y relieve.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {createHash} from 'node:crypto';
-import {DELAY, FAIL, OVERRIDE, ROOT, SEEN, SHOTS, URL0, assert, browser, go, join, ok, page, readFile, openFolds} from './comun.mjs';
+import {shortHash} from '../../tools/huellas.mjs';
+import {DELAY, FAIL, OVERRIDE, ROOT, SEEN, SHOTS, URL0, askSw, assert, browser, go, join, ok, page, readFile, openFolds} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -101,12 +101,10 @@ export default async () => {
     const p = await ctx.newPage();
     await p.route(u => !u.href.startsWith(URL0), r => r.abort());
     const errs = []; p.on('pageerror', e => errs.push(e.message));
-    const swVersion = () => p.evaluate(() => new Promise(res => {
-      const ch = new MessageChannel(); ch.port1.onmessage = e => res(e.data);
-      navigator.serviceWorker.controller.postMessage('version', [ch.port2]);
-    }));
+    const swVersion = () => askSw(p, 'version');
     // «Buscar actualizaciones» en el centro de la pantalla: abajo lo tapan el menú y el aviso «¿Actualizar?» (WebKit lo deja al borde)
-    const check = () => p.locator('[data-act=appCheck]').evaluate(b => { b.scrollIntoView({block: 'center'}); b.click(); });
+    // (buscarlo y pulsarlo de una vez: si la pantalla se repinta en medio, se pulsaría uno que ya no está)
+    const check = () => p.evaluate(() => { const b = document.querySelector('[data-act=appCheck]'); b.scrollIntoView({block: 'center'}); b.click(); });
     try {
       await p.goto(URL0 + '#ajustes');
       await p.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 15000});
@@ -158,7 +156,7 @@ export default async () => {
     const ctx = await browser.newContext({viewport: {width: 400, height: 850}, locale: 'en-GB'});
     const p = await ctx.newPage();
     await p.route(u => !u.href.startsWith(URL0), r => r.abort());
-    const ask = msg => p.evaluate(m => new Promise(res => { const ch = new MessageChannel(); ch.port1.onmessage = e => res(e.data); navigator.serviceWorker.controller.postMessage(m, [ch.port2]); }), msg);
+    const ask = msg => askSw(p, msg);
     const cached = () => p.evaluate(async () => { const n = (await caches.keys()).filter(k => k.startsWith('xeito-overland-v')); const c = await caches.open(n.at(-1)); return (await c.keys()).map(k => new URL(k.url).pathname.slice(1)); });
     const seen = async f => { SEEN.files = new Set(); await f(); const s = [...SEEN.files]; SEEN.files = null; return s; };
     const open = async () => { await p.reload(); await p.waitForFunction(() => window.xoStarted, null, {timeout: 15000}); await p.waitForTimeout(500); };
@@ -180,7 +178,7 @@ export default async () => {
       assert.deepEqual((await seen(open)).filter(f => f.startsWith('data/')), ['data/huellas.json', 'data/pro.json'], 'y data/pro.json, que se edita a mano');
       // cambia uno: se baja solo ese y se usa
       const h = JSON.parse(await readFile(join(ROOT, 'data/huellas.json'), 'utf8')), map = '[]\n';
-      OVERRIDE.set('data/map.json', map); OVERRIDE.set('data/huellas.json', JSON.stringify({...h, 'data/map.json': createHash('sha256').update(map).digest('hex').slice(0, 12)}));
+      OVERRIDE.set('data/map.json', map); OVERRIDE.set('data/huellas.json', JSON.stringify({...h, 'data/map.json': shortHash(map)}));
       await newList();
       const readMap = () => p.evaluate(async () => (await fetch('data/map.json')).text());
       assert.deepEqual((await seen(async () => { assert.equal(await readMap(), map); })).filter(f => f.startsWith('data/')).sort(), ['data/huellas.json', 'data/map.json']);
@@ -190,11 +188,11 @@ export default async () => {
       assert.deepEqual((await seen(async () => { assert.equal(await search(), 'offline'); })).filter(f => f !== 'sw.js').sort(), ['app.css', 'js/ice.js']);
       FAIL.clear();
       // (aquí las huellas de sw.js son las de verdad: con las inventadas de antes nada valdría)
-      const css = createHash('sha256').update(await readFile(join(ROOT, 'app.css'))).digest('hex').slice(0, 12);
+      const css = shortHash(await readFile(join(ROOT, 'app.css')));
       await update(8, s => s.replace('"app.css": "v8"', `"app.css": "${css}"`));
       assert.deepEqual((await seen(async () => { assert.equal(await search(), 'ready'); })).filter(f => f !== 'sw.js'), ['js/ice.js'], 'app.css ya estaba');
       // los datos que se pongan al día mientras espera no se pierden al aceptarla
-      const later = '[1]\n'; OVERRIDE.set('data/map.json', later); OVERRIDE.set('data/huellas.json', JSON.stringify({...h, 'data/map.json': createHash('sha256').update(later).digest('hex').slice(0, 12)}));
+      const later = '[1]\n'; OVERRIDE.set('data/map.json', later); OVERRIDE.set('data/huellas.json', JSON.stringify({...h, 'data/map.json': shortHash(later)}));
       await newList(); assert.equal(await readMap(), later);
       // cambiar de idioma con esa versión ya descargada: al aceptarla, sus textos siguen ahí sin conexión
       await p.evaluate(async () => (await import('./js/i18n.js')).chooseLang('fr'));

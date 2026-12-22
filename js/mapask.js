@@ -6,7 +6,6 @@ import {html} from './html.js';
 import {t} from './i18n.js';
 import {scn} from './model.js';
 import {compute} from './calc.js';
-import {routeZoneTest} from './routezones.js';
 import {bigMobile} from './metered.js';
 import {localJson, localPutJson} from './local.js';
 import {quickIndex, savedMaps, routeMapsTodo, downloadMap, sumBytes} from './basemap.js';
@@ -26,8 +25,7 @@ const bytesOf = todo => sumBytes(todo.map(([, m]) => m));
  */
 export async function missingMaps(R) {
   if (!(await savedMaps()).length) return [];
-  const on = routeZoneTest(R);
-  return (await routeMapsTodo(R.crossed, [await quickIndex(), null])).filter(([, , m]) => on(m)).map(([, c, m]) => [c, m]);
+  return (await routeMapsTodo(R, [await quickIndex(), null])).map(([, c, m]) => [c, m]);
 }
 
 /** Descarga en marcha, temporizador de la pregunta y viajes a los que ya se dijo que faltan mapas estando sin conexión. */
@@ -66,14 +64,15 @@ export async function askMaps(still = () => true) {
   const done = () => { if (!off) setAsked(sc.id, todo.map(([c]) => c)); hide(); }; // contestada: no se repite. Si te vas sin contestar, sí
   const names = html`<details><summary><span>🗺️ ${off ? t('map.ask.off', {n: todo.length}) : t('map.ask', {n: todo.length})}</span></summary>
     <ul>${todo.map(([, m]) => html`<li>${shortName(m.name)} <small>${t('map.own.mb', {mb: mb(m.bytes)})}</small></li>`)}</ul></details>`;
-  show(names, off ? [['no', t('rb.ok')]] : [['get', t('map.ask.get', {mb: mb(bytesOf(todo))}), true], ['no', t('app.welcome.later')]]);
+  const bytes = bytesOf(todo), size = {mb: mb(bytes)}, btns = k => [[k, t('map.ask.get', size), true], ['no', t('app.welcome.later')]];
+  show(names, off ? [['no', t('rb.ok')]] : btns('get'));
   const el = $('#ask');
   el.querySelector('details').ontoggle = () => clearTimeout(timer); // la estás leyendo: se queda
   el.onclick = e => {
     const k = e.target.closest('[data-ask]')?.dataset.ask;
-    if (k === 'get' && bigMobile(bytesOf(todo))) { // aquí y no con confirm(): en Android sacaría de pantalla completa, y con ella de Navegar
+    if (k === 'get' && bigMobile(bytes)) { // aquí y no con confirm(): en Android sacaría de pantalla completa, y con ella de Navegar
       clearTimeout(timer);
-      return show(html`<p>${t('map.mobileAsk', {mb: mb(bytesOf(todo))})}</p>`, [['yes', t('map.ask.get', {mb: mb(bytesOf(todo))}), true], ['no', t('app.welcome.later')]]);
+      return show(html`<p>${t('map.mobileAsk', size)}</p>`, btns('yes'));
     }
     if (k === 'get' || k === 'yes') return getMaps(todo);
     if (k) busy ? hide() : done(); // «Ocultar» no es una respuesta: la descarga puede cortarse

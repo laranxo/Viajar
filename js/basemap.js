@@ -6,6 +6,7 @@
 import {logNet} from './netlog.js';
 import {S} from './model.js';
 import {routeZones} from './offline.js';
+import {routeZoneTest} from './routezones.js';
 import {space} from './store.js';
 import {t, getLang} from './i18n.js';
 import {html, th} from './html.js';
@@ -181,20 +182,21 @@ export const removeMap = async (info, set = 'maps') => { const cache = await cac
 export const mapIndexes = (wait = 0) => Promise.all([mapIndex('maps', wait), mapIndex('relief', wait)]);
 /** Los dos índices sin esperar a la red (ver quickIndex): para pintar el mapa. */
 export const quickIndexes = () => Promise.all([quickIndex('maps'), quickIndex('relief')]);
-/** Mapa detallado y relieve de cada zona de los países visited: [[set, código, info, guardado]] ([] sin índice
+/** Mapa detallado y relieve de cada zona que pisa la ruta R (compute()): [[set, código, info, guardado]] ([] sin índice
  * publicado). indexes: [idx, rel] ya leídos (si no, se piden con wait). */
-export async function routeMapsState(visited, wait = 0, indexes) {
+export async function routeMapsState(R, wait = 0, indexes) {
   const [idx, rel] = indexes || await mapIndexes(wait), out = [];
   if (!idx) return out;
   const [maps, relief] = await Promise.all([savedMaps(), rel ? savedMaps('relief') : []]), have = {maps, relief};
-  for (const [c, m] of routeZones(Object.entries(idx.countries), visited, ([c, m]) => m.country || c)) {
+  for (const [c, m] of routeZones(Object.entries(idx.countries), R.crossed, ([c, m]) => m.country || c)) {
     out.push(['maps', c, m, have.maps.includes(c)]);
     if (rel?.countries[c]) out.push(['relief', c, rel.countries[c], have.relief.includes(c)]);
   }
-  return out;
+  const on = routeZoneTest(R);
+  return out.filter(([, , info]) => on(info));
 }
-/** Lo que falta por descargar del mapa detallado de los países visited: [[set, código, info]] (indexes como en routeMapsState). */
-export const routeMapsTodo = async (visited, indexes) => (await routeMapsState(visited, 0, indexes)).filter(x => !x[3]);
+/** Lo que falta por descargar del mapa detallado de la ruta R: [[set, código, info]] (indexes como en routeMapsState). */
+export const routeMapsTodo = async (R, indexes) => (await routeMapsState(R, 0, indexes)).filter(x => !x[3]);
 
 /**
  * Lectura por rangos que sigue la redirección una sola vez: Hugging Face manda cada archivo a una dirección

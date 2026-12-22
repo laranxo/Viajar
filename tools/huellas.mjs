@@ -10,7 +10,9 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 export const coreOf = sw => JSON.parse(sw.match(/const CORE = (\[[^\]]*\]);/)[1].replace(/'/g, '"'));
 /** Idiomas que sw.js guarda solo si se usan. */
 export const langsOf = sw => JSON.parse(sw.match(/const LANGS = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
-const hash = f => createHash('sha256').update(readFileSync(ROOT + f)).digest('hex').slice(0, 12);
+/** Huella corta de un contenido (la misma cuenta que stamped() en sw.js). */
+export const shortHash = body => createHash('sha256').update(body).digest('hex').slice(0, 12);
+const hash = f => shortHash(readFileSync(ROOT + f));
 /** Huellas {archivo: sha-256 corto} de los archivos de la app que no son datos: los de CORE y los textos de cada idioma. */
 export const hashes = sw => Object.fromEntries([...coreOf(sw).filter(u => !u.startsWith('data/')), ...langsOf(sw).map(l => `locales/${l}.json`)]
   .map(u => [u, hash(u === './' ? 'index.html' : u)]));

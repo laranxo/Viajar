@@ -6,7 +6,6 @@ import {t} from './i18n.js';
 import {S} from './model.js';
 import {ccur, cname} from './countries.js';
 import {fmt, fdate, list, hoursAgo, daysSince} from './util.js';
-import {routeZoneTest} from './routezones.js';
 import {routeMapsState, downloadMap, sumBytes} from './basemap.js';
 import {zoneIndex, savedZones, saveZone, routeZones} from './offline.js';
 import {sitesFresh} from './sites.js';
@@ -30,7 +29,7 @@ const names = cs => list([...new Set(cs)].map(cname));
 
 /**
  * Estado de lo que hace falta sin conexión para la ruta R (compute()): [{k, st, text}], st 'ok', 'warn', 'bad' o
- * 'info' (no imprescindible). maps: routeMapsState(R.crossed); zones: [{zone, saved}] del mapa ligero de la ruta.
+ * 'info' (no imprescindible). maps: routeMapsState(R); zones: [{zone, saved}] del mapa ligero de la ruta.
  * Cuenta todos los países por los que pasa la ruta, también los de paso sin días (B-15).
  */
 export function readyItems(R, {maps = [], zones = []} = {}, now = new Date()) {
@@ -40,7 +39,7 @@ export function readyItems(R, {maps = [], zones = []} = {}, now = new Date()) {
     const zs = maps.filter(x => x[0] === set);
     if (!zs.length) continue;
     const miss = zs.filter(x => !x[3]), countries = x => x.map(([, c, m]) => m.country || c);
-    add(set, miss.length ? 'bad' : 'ok', miss.length ? t(`ready.${set}.miss`, {list: names(countries(miss)), mb: fmt(sumBytes(miss.map(x => x[2])) / 1e6)})
+    add(set, miss.length ? 'bad' : 'ok', miss.length ? t(`ready.${set}.miss`, {list: names(countries(miss)), mb: fmt(missingBytes(zs) / 1e6)})
       : t(`ready.${set}.ok`, {list: names(countries(zs))}));
   }
   if (zones.length) {
@@ -77,9 +76,8 @@ export const canGet = items => items.some(x => x.st !== 'ok' && x.st !== 'info' 
 const INDEX_WAIT = 4000;
 /** Datos que readyItems necesita y se leen de forma asíncrona: mapas y zonas del mapa ligero de la ruta. */
 export async function readyData(R) {
-  const [maps, index] = await Promise.all([routeMapsState(R.crossed, INDEX_WAIT).catch(() => []), zoneIndex()]);
-  const on = routeZoneTest(R);
-  return {maps: maps.filter(([, , info]) => on(info)), zones: routeZones(index, R.crossed).map(z => ({...z, saved: savedZones().includes(z.zone)}))};
+  const [maps, index] = await Promise.all([routeMapsState(R, INDEX_WAIT).catch(() => []), zoneIndex()]);
+  return {maps, zones: routeZones(index, R.crossed).map(z => ({...z, saved: savedZones().includes(z.zone)}))};
 }
 
 const ICON = {ok: '✅', warn: '⚠️', bad: '❌', info: 'ℹ️'};
@@ -95,12 +93,12 @@ export function readyList(items) {
 export const missingBytes = maps => sumBytes(maps.filter(x => !x[3]).map(x => x[2]));
 
 /**
- * Descarga lo que falta para la ruta: mapas y relieve de sus zonas, mapa ligero, sitios, restricciones, tiempo de
+ * Descarga lo que falta para la ruta (según readyData(R)): mapas y relieve de sus zonas, mapa ligero, sitios, restricciones, tiempo de
  * meteoPts y cambio de moneda. Sigue aunque falle una parte; onStep(texto) cuenta por dónde va. Devuelve los fallos.
  */
-export async function getMissing(R, sc, meteoPts, onStep = () => {}) {
+export async function getMissing(R, sc, {maps, zones}, meteoPts, onStep = () => {}) {
   const fails = [], step = async (k, fn) => { onStep(t(`ready.step.${k}`)); try { if (await fn() === false) fails.push(k); } catch { fails.push(k); } };
-  const {maps, zones} = await readyData(R), items = readyItems(R, {maps, zones}), due = k => items.some(x => x.k === k && x.st !== 'ok');
+  const items = readyItems(R, {maps, zones}), due = k => items.some(x => x.k === k && x.st !== 'ok');
   for (const [set, c, info] of maps.filter(x => !x[3])) {
     await step(set, () => downloadMap(info, p => onStep(`${t(`ready.step.${set}`)} ${cname(info.country || c)} ${Math.round(p * 100)} %`), set));
   }

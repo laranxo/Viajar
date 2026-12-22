@@ -4,8 +4,8 @@
 // - Datos (data/, y maps/ si los mapas propios se sirven desde la propia web): red primero para que estén al día
 //   (solo se baja lo que cambió, por su huella), copia guardada si no hay red. Los mapas propios vienen de Hugging Face (otro origen: no pasan por aquí) y
 //   los descargados se guardan aparte, en xeito-maps-v1 (js/basemap.js).
-const VERSION = '2.345.0'; // igual que package.json y js/install.js
-const C = 'xeito-overland-v387';
+const VERSION = '2.346.0'; // igual que package.json y js/install.js
+const C = 'xeito-overland-v388';
 const CORE = ['./', 'index.html', 'app.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'data/db/core.json', 'data/pro.json', 'data/db/europa.json', 'js/regions.js', 'data/map.json', 'data/offline/index.json', 'js/offline.js', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/images/layers.png', 'vendor/images/layers-2x.png', 'vendor/images/marker-icon.png', 'vendor/images/marker-icon-2x.png', 'vendor/images/marker-shadow.png',
   'js/main.js', 'js/route.js', 'js/stopsui.js', 'js/findlocal.js', 'js/i18n.js', 'js/dbtext.js', 'js/brands.js', 'locales/es.json', 'js/money.js', 'js/fxcalc.js', 'js/theme.js', 'js/a11y.js', 'js/a11yui.js', 'js/apoyo.js', 'js/apoyoui.js', 'js/admin.js', 'js/adminui.js', 'js/stats.js', 'js/nav.js', 'js/menu.js', 'js/fold.js', 'js/maxi.js', 'js/scrollnav.js', 'js/trip.js', 'js/views/enruta.js', 'js/consumo.js', 'js/newcountry.js', 'js/journal.js', 'js/cats.js', 'js/catsui.js', 'js/track.js', 'js/xlsx.js', 'js/netlog.js', 'js/docs.js', 'js/packing.js', 'js/share.js', 'js/split.js', 'js/basemap.js', 'vendor/pmtiles.js', 'vendor/protomaps-leaflet.js', 'js/supplies.js', 'js/convoy.js', 'js/safety.js', 'js/safetyui.js', 'js/importer.js', 'js/views/papeles.js', 'js/views/diario.js', 'js/views/hoy.js', 'js/quickexp.js', 'js/install.js', 'js/photos.js', 'js/profiles.js', 'js/sync.js', 'js/formalities.js', 'js/views/fronteras.js', 'js/climate.js', 'js/help.js', 'js/helpitems.js', 'js/panel.js', 'js/feedback.js', 'js/views/ayuda.js', 'js/views/cuaderno.js', 'js/views/libro.js', 'js/book.js', 'js/routeinfo.js', 'js/routeinfoui.js', 'js/restore.js', 'js/expenses.js', 'js/tripnow.js', 'data/rutas.json', 'js/tour.js', 'js/videos.js', 'js/onboard.js', 'js/ejemplo.js', 'js/ejemplopista.js', 'js/ejemplofotos.js', 'js/ejemploui.js', 'js/util.js', 'js/local.js', 'js/errors.js', 'js/onewin.js', 'js/backup.js', 'js/migrate.js', 'js/html.js', 'js/store.js', 'js/model.js', 'js/defaults.js', 'js/countries.js', 'js/geo.js', 'js/calc.js', 'js/online.js', 'js/net.js', 'js/metered.js', 'js/elevnet.js', 'js/osmnet.js', 'js/pumpprices.js', 'js/weathernet.js', 'js/gpx.js', 'js/events.js', 'js/components.js', 'js/mapsvg.js', 'js/twofinger.js', 'js/views/panel.js', 'js/views/mapa.js', 'js/mapsui.js', 'js/mapask.js', 'js/routezones.js', 'js/mapdefs.js', 'js/views/ruta.js', 'js/views/combustible.js', 'js/views/presupuesto.js', 'js/views/calendario.js', 'js/views/escenarios.js', 'js/views/gastos.js', 'js/views/paises.js', 'js/views/vehiculo.js', 'js/vehicles.js', 'js/rules.js', 'js/stages.js', 'js/fitdays.js', 'js/meteo.js', 'js/alerts.js', 'js/retplan.js', 'js/radio.js', 'js/drones.js', 'js/pets.js', 'js/landui.js', 'js/land.js', 'js/limitsui.js', 'js/limits.js', 'js/ready.js', 'js/ics.js', 'js/drive.js', 'js/driveplan.js', 'js/driveui.js', 'js/follow.js', 'js/odo.js', 'js/goal.js', 'js/goalui.js', 'js/fit.js', 'js/fitui.js', 'js/originals.js', 'js/originalsui.js', 'js/rbcheck.js', 'js/rec.js', 'js/markui.js', 'js/voice.js', 'js/groupalerts.js', 'js/groupui.js', 'js/roadbook.js', 'js/roadbookui.js', 'js/rbeditui.js', 'js/rbedit.js', 'js/rbgen.js', 'js/rbosm.js', 'js/rbprintui.js', 'js/rbprint.js', 'js/tulip.js', 'js/rbnav.js', 'js/exif.js', 'js/power.js', 'js/speedlimits.js', 'js/tripexport.js', 'js/trippack.js', 'js/trippackui.js', 'js/ice.js', 'js/units.js', 'js/maint.js', 'js/views/mantenimiento.js', 'js/workshops.js', 'js/sites.js', 'js/sitesui.js', 'js/maplibs.js', 'js/osmnote.js', 'js/ioverlander.js', 'js/views/datos.js', 'js/views/ajustes.js', 'js/datosui.js', 'js/exportall.js', 'js/outings.js', 'js/outingsui.js', 'js/netui.js', 'js/views/foro.js', 'js/forum.js', 'js/valid.js', 'js/relief.js', 'js/curves.js', 'js/paths.js', 'js/changelog.js', 'CHANGELOG.md'];
 // Idiomas de la app además del español (que va en CORE): solo se baja y se guarda el que se usa (locales/ y los textos
@@ -55,7 +55,7 @@ const H = {
   "js/maxi.js": "4f4e77793155",
   "js/scrollnav.js": "e07496841468",
   "js/trip.js": "9d148ca470a5",
-  "js/views/enruta.js": "a98d8e1a9f7e",
+  "js/views/enruta.js": "bc66aad3b551",
   "js/consumo.js": "765b740f91ad",
   "js/newcountry.js": "0a712d9ef130",
   "js/journal.js": "ea73bd658244",
@@ -68,7 +68,7 @@ const H = {
   "js/packing.js": "0318e5492b8b",
   "js/share.js": "bb43b9982073",
   "js/split.js": "317e63500936",
-  "js/basemap.js": "59d7659c1569",
+  "js/basemap.js": "9df67e4cbc06",
   "vendor/pmtiles.js": "caf981bc46f6",
   "vendor/protomaps-leaflet.js": "26af014f7b1a",
   "js/supplies.js": "c76276f31171",
@@ -80,7 +80,7 @@ const H = {
   "js/views/diario.js": "def130ffd95f",
   "js/views/hoy.js": "8c07117dd3c8",
   "js/quickexp.js": "d0cd89ddb8de",
-  "js/install.js": "07c5eb536c88",
+  "js/install.js": "f436cdc2c69d",
   "js/photos.js": "671034099c22",
   "js/profiles.js": "46e42df720bd",
   "js/sync.js": "f038337f9c3a",
@@ -134,8 +134,8 @@ const H = {
   "js/twofinger.js": "c49e61f366e8",
   "js/views/panel.js": "03d77280ad8e",
   "js/views/mapa.js": "59759f7dac94",
-  "js/mapsui.js": "7ce6a405c3fc",
-  "js/mapask.js": "8496f63639f1",
+  "js/mapsui.js": "a8d1ee88621d",
+  "js/mapask.js": "f98e1d701c01",
   "js/routezones.js": "55dba1eb20fa",
   "js/mapdefs.js": "0c73afafa2a6",
   "js/views/ruta.js": "d2231e1eb86d",
@@ -160,7 +160,7 @@ const H = {
   "js/land.js": "91f725a1950d",
   "js/limitsui.js": "9da4c7b8dae6",
   "js/limits.js": "1f5dcdf2bfe9",
-  "js/ready.js": "e6914d278bec",
+  "js/ready.js": "143b9e2d421f",
   "js/ics.js": "74179312a3fb",
   "js/drive.js": "0427440b76f7",
   "js/driveplan.js": "f2f5b3e26e60",
@@ -219,7 +219,7 @@ const H = {
   "js/curves.js": "fad844c4c775",
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
-  "CHANGELOG.md": "eff307f15d03",
+  "CHANGELOG.md": "c88ddd688e5a",
   "locales/en.json": "1e850f9e6a1e",
   "locales/fr.json": "6d7c8fc7c4b9",
   "locales/de.json": "6b2be1af9f79",
@@ -293,8 +293,10 @@ async function activate() {
   const c = await caches.open(C), prev = (await others()).at(-1), langs = await langsUsed(!!prev);
   const unused = LANGS.filter(l => !langs.includes(l)).map(l => `.${l}.json`);
   await Promise.all((await prev?.keys() || []).map(async q => {
-    const p = scoped(q);
-    if (p.startsWith('data/') ? !unused.some(x => p.endsWith(x)) : langs.some(l => p === `locales/${l}.json`) && !await c.match(q)) await c.put(q, await stamped(await prev.match(q)));
+    const p = scoped(q), data = p.startsWith('data/');
+    if (data ? unused.some(x => p.endsWith(x)) : !langs.some(l => p === `locales/${l}.json`)) return;
+    const [have, m] = await Promise.all([c.match(q), prev.match(q).then(stamped)]);
+    if (!have || data && huella(have) !== huella(m)) await c.put(q, m); // lo que ya está igual no se reescribe: retrasaría la recarga
   })).catch(() => { /* sin espacio: se bajan otra vez */ });
   const mine = [C, LANG_CACHE, 'xeito-offline-v1', 'xeito-maps-v1'];
   await Promise.all((await caches.keys()).filter(x => !mine.includes(x)).map(x => caches.delete(x)));
@@ -322,25 +324,27 @@ const put = (req, r) => { keep(req, r); return r; };
 // publicación, así que preguntar uno a uno los bajaba enteros otra vez (0,5 MB). La misma respuesta vale HASHES_MS: al abrir
 // se piden una docena de archivos a la vez. data/pro.json no está en la lista: se edita a mano en GitHub y se pide siempre.
 const HASHES_MS = 10000;
-let list = {at: 0, p: null};
+let list = {at: 0, p: null, wait: false};
 function published() {
   if (!list.p || Date.now() - list.at > HASHES_MS) {
-    list = {at: Date.now(), p: fetch('data/huellas.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => { list.p = null; return null; })};
+    const l = list = {at: Date.now(), wait: true, p: fetch('data/huellas.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => { l.p = null; return null; }).finally(() => { l.wait = false; })};
   }
   return list.p;
 }
 /** La copia guardada de un archivo de datos si es igual que la publicada (o undefined: hay que bajarlo). */
 async function current(req) {
-  const [h, r] = await Promise.all([published(), caches.open(C).then(c => c.match(req, {ignoreSearch: true}))]);
-  const want = h?.[scoped(req)];
-  return want && huella(r) === want ? r : undefined;
+  const h = published(), r = await caches.open(C).then(c => c.match(req, {ignoreSearch: true}));
+  if (!huella(r)) return undefined; // sin copia no hay nada que comparar
+  return huella(r) === (await h)?.[scoped(req)] ? r : undefined;
 }
 // Datos: red primero (solo se baja lo que cambió); sin red, la copia guardada (aquí o en la caché de datos sin conexión). Con la red muy lenta
 // (una raya de cobertura, el wifi de un camping), a los SLOW ms se usa la copia guardada para que la app arranque;
 // la descarga sigue y la deja guardada para la próxima vez. Las actualizaciones pedidas a propósito (cache
 // 'no-store', p. ej. «Actualizar ahora») esperan a la red: la app ya está abierta y ellas ponen su límite. No vale
 // 'no-cache': Safari lo pone en todo lo que pide la página al recargarla, y entonces no arrancaría con la red lenta.
+// Los SLOW ms cuentan desde que se pidió la lista de huellas, no para cada archivo: la app los pide por tandas y se sumarían.
 const SLOW = 3000;
+const slowLeft = () => list.wait ? Math.max(0, SLOW - (Date.now() - list.at)) : SLOW;
 const fromNetwork = e => new Promise(resolve => {
   const req = e.request;
   let done = false;
@@ -351,7 +355,7 @@ const fromNetwork = e => new Promise(resolve => {
   const net = current(req).catch(() => undefined).then(have => have || fetch(req, {cache: 'no-cache'}).then(r => { saving = keep(req, r); return r; }));
   e.waitUntil(net.then(() => saving).catch(() => {})); // que el service worker siga vivo hasta guardar la descarga entera
   net.then(end, () => saved().then(r => end(r || Response.error())));
-  if (req.cache !== 'no-store') timer = setTimeout(() => saved().then(end), SLOW);
+  if (req.cache !== 'no-store') timer = setTimeout(() => saved().then(end), slowLeft());
 });
 /** ¿Son los textos de un idioma de la versión anterior? (los trajo activate(): se eligió ese idioma con esta ya descargada) */
 const oldLang = (req, r) => { const p = scoped(req); return p.startsWith('locales/') && !!huella(r) && huella(r) !== H[p]; };

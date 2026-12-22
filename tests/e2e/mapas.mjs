@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Mapas y relieve sin conexión, y listas por país en Fuentes.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {CDN_FAIL, DL_HITS, HF0, HF_INDEX, HITS, MAPS, MAP_INDEX, SHOTS, URL0, assert, browser, errors, go, ok, page} from './comun.mjs';
+import {CDN_FAIL, DL_HITS, HF0, HF_INDEX, HITS, MAPS, MAP_INDEX, SHOTS, URL0, assert, browser, conn, errors, go, ok, page} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -39,7 +39,6 @@ export default async () => {
 
   await ok('mapa propio: con datos móviles pregunta antes de una descarga grande, y decir que no no baja nada', async () => {
     await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url; }, HF0 + 'resolve/main');
-    const conn = type => page.evaluate(t => Object.defineProperty(navigator, 'connection', {configurable: true, value: t ? {type: t} : undefined}), type);
     HF_INDEX.maps = MAP_INDEX.replace(/"bytes":6655494/, '"bytes":66554940'); // Andorra, como si ocupara 67 MB
     const asked = [], no = d => { asked.push(d.message()); d.dismiss(); };
     page.on('dialog', no);
@@ -119,7 +118,6 @@ export default async () => {
       await page.click('#ask [data-ask=no]'); await ask(); assert.equal(await seen(), false, 'contestada, una vez por viaje');
       // con datos móviles y mapas grandes pregunta ahí mismo: un confirm() sacaría de pantalla completa, y de Navegar, en Android
       const small = HF_INDEX.maps, fresh = () => page.evaluate(async () => { await (await import('./js/basemap.js')).mapIndex(); localStorage.removeItem('xo.mapas'); });
-      const conn = type => page.evaluate(v => Object.defineProperty(navigator, 'connection', {configurable: true, value: v ? {type: v} : undefined}), type);
       const big = JSON.parse(small); big.countries['MA-S'].bytes = 90e6; HF_INDEX.maps = JSON.stringify(big);
       await fresh(); await conn('cellular'); await ask(); await page.click('#ask [data-ask=get]');
       assert.match(await page.textContent('#ask'), /datos móviles.*90 MB/); assert.ok(await page.isVisible('#ask [data-ask=yes]'));
