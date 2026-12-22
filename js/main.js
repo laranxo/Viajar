@@ -1,5 +1,5 @@
 // Arranque, navegación por pestañas (#hash) y despacho de eventos.
-import {S, DB, loadState, loadDB, save, ensureScenario, stopSaving, optIn} from './model.js';
+import {S, DB, loadState, loadDB, save, ensureScenario, ensureRegions, stopSaving, optIn} from './model.js';
 import {paintPass} from './calc.js';
 import {claimWindow} from './onewin.js';
 import {adoptBase, fitAll} from './fitdays.js';
@@ -185,6 +185,7 @@ async function start() {
   await loadDB(false);
   if (!DB) { window.xoStarted = true; $('#main').textContent = t('app.noDb'); return; }
   if (ensureScenario() + adoptBase() + fitAll()) await save(); // rutas base: días en noches por parada (js/fitdays.js)
+  await ensureRegions().catch(() => false); // las regiones de las rutas recién creadas (primera vez: las de ejemplo; js/regions.js)
   await freshenExample().catch(e => logError(e)); // el viaje de ejemplo, al día (otro día o versión nueva)
   setTimeout(() => prunePhotos(S).catch(e => logError(e)), 20000); // fotos de días ya borrados (p. ej. en otro móvil): con la app ya abierta
   setRenderer(draw);

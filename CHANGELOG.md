@@ -11,6 +11,11 @@ Cómo se escribe (lo comprueba `npm test`):
 ## 2.321.0 · 2026-12-22
 - Por dentro: los cálculos del modo conducción (dónde estás, llegar con luz, hora de dar la vuelta y avisos por voz) pasan a su propio archivo, con más pruebas. No cambia nada de lo que ves. (PR 248)
 
+## 2.320.0 · 2026-12-21
+- 📦 La app baja solo los datos de los países que usas: siempre los de Europa occidental, y los de cada otra región (UE, Balcanes, norte de África, ruta de la seda, Asia oriental, Norteamérica…) cuando una ruta pasa por ella. Así la primera carga y cada actualización pesan menos, aunque la app tenga más países. (PR 249)
+- ⚙ Ajustes › Regiones de datos: qué regiones tienes en el móvil, cuánto pesa cada una y casillas para bajar otras aunque no estén en tus rutas (para consultarlas sin conexión). (PR 249)
+- 🌍 En Países, un país de una región que aún no tienes lo dice y trae un botón para bajarla. (PR 249)
+
 ## 2.319.0 · 2026-12-21
 - 📋 Roadbook más sencillo: a la vista solo «✎ Editar viñetas» e «🖨️ Imprimir»; lo demás (rollo, PDF, crear viñetas automáticas, guardar o abrir una copia, GPX para otro GPS y borrar mis viñetas) en «⋯», con frases completas. (PR 243)
 - 🔘 Mismos iconos para lo mismo en toda la app: 💾 guardar, 📂 abrir, 📤 enviar, ✕ borrar y ↻ actualizar; los botones que eran solo un dibujo (📍, ☆, 🎬, 📷) ya dicen qué hacen. (PR 243)
