@@ -111,7 +111,12 @@ a{color:var(--acc)}
 .stops li{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}
 .map-hint{position:absolute;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;font-weight:600;color:#fff;background:rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity .25s}.map-hint.on{opacity:1}
 .leaflet-popup-content{font-size:0.875rem}.leaflet-container{font:inherit}
-.leaflet-container .leaflet-control-attribution{font-size:0.625rem} /* la misma línea corta en Planificar y Navegar: solo los créditos de los datos */
+/* créditos del mapa, iguales en todos los mapas y modos (Manu 2026-12-22): una línea pequeña en la esquina de abajo a la
+   derecha, hasta el 38 %; al tocarla se ven enteros, y solo entonces responden sus enlaces (el primer toque la despliega) */
+.leaflet-container .leaflet-control-attribution{font-size:0.625rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%;cursor:pointer}
+.leaflet-container .leaflet-bottom.leaflet-right{left:0}
+.leaflet-container .leaflet-control-attribution:focus-within{white-space:normal;max-width:100%;background:#fff}
+.leaflet-container .leaflet-control-attribution:not(:focus-within) a{pointer-events:none}
 .lg{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:4px}
 .spread{justify-content:space-between}.big{font-size:1.125rem;margin:4px 0}
 td.bad,span.bad{color:var(--bad);font-weight:600}
@@ -519,6 +524,7 @@ details.smenu .menu>*{justify-content:flex-start;text-align:start}.danger{color:
 .mapmodes>button[disabled]{opacity:1;cursor:default}
 .mapfull .mapmodes{position:absolute;z-index:700;top:calc(8px + env(safe-area-inset-top));left:56px;right:56px;margin:0 auto;box-shadow:0 2px 8px #0003}
 .mapfull .movebar{top:calc(64px + env(safe-area-inset-top))}
+.mapfull .leaflet-bottom{bottom:calc(var(--tabs,48px) + 18px + env(safe-area-inset-bottom))} /* escala y créditos, encima de las pestañas de la hoja */
 .sheet-tabs{position:sticky;top:0;z-index:1}
 .sheet-body{padding:8px 2px 0}
 .sheet-body>h2:first-child{margin-top:4px}
@@ -527,6 +533,7 @@ details.smenu .menu>*{justify-content:flex-start;text-align:start}.danger{color:
   .mapfull .sheet{inset:0 0 0 auto;width:min(420px,42vw);max-height:none;border-radius:0;box-shadow:-4px 0 16px #0003;padding-top:calc(8px + env(safe-area-inset-top))}
   .mapfull .mapmodes{right:calc(min(420px,42vw) + 56px)}
   .mapfull .leaflet-right{right:min(420px,42vw)}
+  .mapfull .leaflet-bottom{bottom:env(safe-area-inset-bottom)}
 }
 /* pistas importadas: color, nombre y botones */
 /* Pistas importadas: el nombre con su color en la primera línea, los datos debajo a todo el ancho y los botones al final */
@@ -914,11 +921,8 @@ button.hq{width:24px;height:24px} /* mínimo de WCAG 2.2 (2.5.8): 24 px */
 .drive:has(.rb-cards)>.drive-top{order:-2}.drive:has(.rb-cards)>#drv-rb{order:-1}
 .navi:has(.rb-cards){grid-template-rows:minmax(0,30fr) minmax(0,70fr)}
 .navi .drive:has(.rb-cards) .drive-mark{bottom:calc(70% + 24px)}
-/* con viñetas grandes, sin + y − (se amplía con dos dedos) y los créditos en una línea que se despliega al tocarla */
+/* con viñetas grandes, sin + y − (se amplía con dos dedos) */
 .navi:has(.rb-cards) .leaflet-control-zoom{display:none}
-.navi:has(.rb-cards) .leaflet-bottom.leaflet-right{left:0}
-.navi:has(.rb-cards) .leaflet-control-attribution{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%}
-.navi:has(.rb-cards) .leaflet-control-attribution:is(:hover,:focus-within){white-space:normal;max-width:100%} /* al tocarla, entera */
 /* Manu 2026-12-22 (eligió la B): arriba la siguiente parada en una línea (sin el país) y ⋯ ✕; a la derecha, la columna
    📍 ⏺ capas ◎ (en pantallas bajas, de dos en dos para que ◎ quepa); el aviso de la pantalla, pequeño abajo a la izquierda.
    Todos los botones de 40 px con el mismo fondo, radio y sombra. drive-top se deshace (contents) para colocar sus dos partes */
@@ -931,6 +935,8 @@ button.hq{width:24px;height:24px} /* mínimo de WCAG 2.2 (2.5.8): 24 px */
   padding:0 1px 0 6px;border-radius:0 8px 0 0;font-size:0.75rem;line-height:18px;background:color-mix(in srgb,var(--card) 88%,transparent)}
 .navi:has(.rb-cards) .drive-top.mini .chip>.hq{width:16px;height:16px;font-size:0.625rem}
 .drive-top .chip .ic{font-style:normal}.navi:has(.rb-cards) .drive-top.mini .chip .ic{font-size:0.75em} /* ⚠️ más pequeño (Manu) */
+.navi:has(.rb-cards):has(.leaflet-control-attribution:focus-within) .drive-top.mini .chip,
+.navi:not(:has(.rb-cards)):has(.leaflet-control-attribution:focus-within) .drive-mark{visibility:hidden} /* créditos abiertos: que el aviso o Marcar y Grabar no los tapen */
 .navi:has(.rb-cards) .leaflet-bottom.leaflet-left{bottom:22px} /* la escala, encima de esa línea */
 .navi .drive:has(.rb-cards) .drive-next{top:4px;left:8px;right:100px}
 .navi:has(.rb-cards) .drive-next .cty{display:none}

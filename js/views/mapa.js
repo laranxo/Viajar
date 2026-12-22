@@ -264,6 +264,12 @@ function drawTrack(L, group) {
         + `<br><span class="small muted">${esc(at.by === 'exif' ? t('ph.by.exif') : t('ph.by.track'))}</span>`)); }));
 }
 
+/** Pantalla completa: apunta en --tabs el alto de las pestañas de la hoja (cambia con la letra), para que la escala y los créditos queden justo encima (app.css). */
+function liftCorners() {
+  const tabs = $('.mapfull .sheet-tabs'); // i18n: no (selector)
+  if (tabs) new ResizeObserver(() => tabs.closest('.mapfull')?.style.setProperty('--tabs', `${tabs.offsetHeight}px`)).observe(tabs);
+}
+
 /** Crea el mapa Leaflet con sus capas (mapa propio, relieve, ruta, lugares, sitios, GPX) y rellena las listas de zonas y mapas. */
 export async function after() {
   const nav = driving(), full = isFull() && !rbOpen; // el roadbook es una página: se desplaza
@@ -275,6 +281,7 @@ export async function after() {
   // reutilizar en Navegar solo un mapa hecho para Navegar (drawMe): al entrar, el de Planificar aún puede estar a medio cambiar
   const el = $('#lmap'), reuse = map && (keep || nav && drawMe); keep = false;
   if (!el) return;
+  if (full) liftCorners();
   // solo cambió la hoja, o Navegar sigue (otro tramo, avisos nuevos): el mismo mapa en su sitio nuevo, sin rehacer sus capas
   if (reuse) { el.replaceWith(map.getContainer()); map.invalidateSize(); if (nav) listenGps(); else { fillZones(); fillMaps(); } return; }
   fillZones(); // las listas de zonas y mapas para guardar no necesitan Leaflet: salen aunque tarde o falle
@@ -292,7 +299,10 @@ export async function after() {
   const alone = full || nav, anim = P.anim;
   L.Polyline.mergeOptions({smoothFactor: P.smooth}); // cuánto se simplifican las líneas al pintarlas, según la potencia
   map = L.map(el, {preferCanvas: true, zoomAnimation: anim, fadeAnimation: anim, markerZoomAnimation: anim, ...alone ? {} : twoFingerOptions()});
-  map.attributionControl.setPrefix(false); // solo los créditos de los datos, como en Navegar (OpenStreetMap los pide; Leaflet no)
+  map.attributionControl.setPrefix(false); // solo los créditos de los datos (OpenStreetMap los pide; Leaflet no)
+  // una línea pequeña que se despliega al tocarla o con el teclado (ver app.css)
+  const credits = map.attributionControl.getContainer();
+  credits.tabIndex = 0; credits.setAttribute('role', 'group'); credits.setAttribute('aria-label', t('map.credits'));
   if (!alone) twoFingerHint(map);
   // sombreado de relieve encima del fondo y debajo de las capas, multiplicando: el blanco del llano no tapa nada
   Object.assign(map.createPane(RELIEF_LAYER).style, {zIndex: 250, mixBlendMode: 'multiply', pointerEvents: 'none'});

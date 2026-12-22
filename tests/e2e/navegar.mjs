@@ -96,6 +96,33 @@ export default async () => {
     await page.click('[data-act=driveOff]'); await page.waitForSelector('.drive', {state: 'detached'});
   });
 
+  await ok('créditos del mapa: la misma línea pequeña abajo a la derecha en Planificar, a pantalla completa y en Navegar; al tocarla, enteros', async () => {
+    const at = () => page.evaluate(() => { const r = s => document.querySelector(s)?.getBoundingClientRect(), a = document.querySelector('.leaflet-control-attribution'), b = a.getBoundingClientRect(), m = r('#lmap'), s = r('.leaflet-control-scale'), sh = r('.mapfull .sheet');
+      return {h: b.height, share: b.width / m.width, right: m.right - b.right, down: (sh ? sh.top : m.bottom) - b.bottom, clear: s.right <= b.left && s.bottom <= (sh ? sh.top : m.bottom), cut: a.scrollWidth > a.clientWidth + 1}; });
+    const check = async where => {
+      await page.waitForSelector('.leaflet-control-attribution');
+      await page.$eval('.leaflet-control-attribution', e => { e.append(' · relieve de prueba con una atribución muy larga '.repeat(4)); }); // i18n: no
+      await until(() => { const s = document.querySelector('.mapfull .sheet'); return !s || document.querySelector('.leaflet-control-attribution').getBoundingClientRect().bottom <= s.getBoundingClientRect().top + 1; });
+      const a = await at();
+      assert.ok(a.h < 20 && a.share <= .39 && a.cut, `${where}: una línea corta ${JSON.stringify(a)}`); // i18n: no
+      assert.ok(a.right < 2 && Math.abs(a.down) < 2 && a.clear, `${where}: pegada abajo a la derecha, sin tapar la escala ${JSON.stringify(a)}`); // i18n: no
+      const url = page.url();
+      await page.click('.leaflet-control-attribution');
+      const b = await at();
+      assert.ok(!b.cut && b.h > a.h && b.share > .9, `${where}: al tocarla, entera ${JSON.stringify(b)}`); // i18n: no
+      assert.equal(page.url(), url, 'el primer toque no abre ningún enlace');
+      await page.$eval('.leaflet-control-attribution', e => e.blur());
+      assert.ok((await at()).h < 20, `${where}: vuelve a una línea`); // i18n: no
+    };
+    await go('mapa'); await check('Planificar'); // i18n: no
+    await page.$eval('[data-act=mapFull]', b => b.click()); await page.waitForSelector('.mapfull');
+    if (await page.$('.mapfull .sheet-body')) await page.click('.sheet-tabs [aria-selected=true]');
+    await page.waitForSelector('.mapfull .sheet-body', {state: 'detached'}); await check('pantalla completa');
+    await page.$eval('.mapfull [data-act=mapFull]', b => b.click()); await page.waitForSelector('.mapfull', {state: 'detached'});
+    await page.click('.mapmodes [data-act=driveOn]'); await page.waitForSelector('.navi #lmap .leaflet-control-scale'); await check('Navegar'); // i18n: no
+    await page.click('[data-act=driveOff]'); await page.waitForSelector('.drive', {state: 'detached'});
+  });
+
   await ok('un solo Mapa: pestañas de la hoja, pistas importadas (color, ocultar, invertir) y Navegar con tu posición que sigue el GPS', async () => {
     await go('mapa');
     // créditos del mapa: la misma línea corta que en Navegar (sin «Leaflet», letra pequeña)

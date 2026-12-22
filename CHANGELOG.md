@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.348.0 · 2026-12-22
+- Los créditos del mapa son iguales en todos los mapas: una línea pequeña abajo a la derecha, que ya no tapa el mapa ni la escala. Tócala para verlos enteros. (PR 278)
+- En el mapa a pantalla completa, la escala y los créditos quedan encima de las pestañas de abajo; antes se escondían detrás. (PR 278)
+
 ## 2.347.0 · 2026-12-22
 - 🗺️ Con mala cobertura, una zona del mapa o del relieve que no llegaba se quedaba en blanco hasta cerrar y volver a abrir el mapa. Ahora se vuelve a pedir sola mientras la miras y aparece al volver la conexión; lo que ya se veía no se borra. (PR 277)
 - ⏹ En iPhone, el toque en «Parar» la grabación ya no se pierde si justo cambia el número de km. (PR 277)
