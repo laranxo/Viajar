@@ -63,3 +63,10 @@ function cycles() {
 }
 
 for (const [name, rule] of Object.entries(RULES)) test(name, () => assert.deepEqual(rule().filter(([, x]) => x.length), []));
+
+// Playwright recibe la promesa, que siempre vale, y da la espera por cumplida al instante: la prueba seguía sin esperar (PR 276)
+test('las pruebas de pantalla esperan con until(), no con waitForFunction de una función asíncrona', () => {
+  const bad = readdirSync(url('tests/e2e/')).flatMap(f => read('tests/e2e/' + f).split('\n')
+    .flatMap((l, i) => /waitForFunction\((async\b|[^,]*=>\s*import\()/.test(l) ? [`${f}:${i + 1}`] : []));
+  assert.deepEqual(bad, []);
+});

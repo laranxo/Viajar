@@ -415,6 +415,10 @@ export default async () => {
     // grabar
     S = 11; await page.click('[data-act=recToggle]'); await page.waitForSelector('#drv-rec');
     S = 12; await page.waitForFunction(() => parseFloat((document.getElementById('drv-rec')?.textContent || '').split('·')[1]?.replace(',', '.') || '0') >= 0.2);
+    // el número cambia con cada lectura sin cambiar de nodo: en WebKit, si cambia bajo el dedo, el toque en «Parar» se perdía
+    assert.ok(await page.evaluate(async () => { const el = document.getElementById('drv-rec'), n = el.firstChild, was = el.textContent;
+      for (const end = Date.now() + 8000; el.textContent === was && Date.now() < end;) await new Promise(r => setTimeout(r, 50));
+      return el.textContent !== was && el.firstChild === n; }), 'mismo nodo de texto');
     S = 13; await page.click('[data-act=markHere]'); // grabando, el punto va a la grabación
     S = 14; await page.waitForSelector('.mark-edit');
     // marcar repinta Navegar y el mapa; en WebKit, si el toque cae mientras se repinta, el botón cambia entre pulsar y soltar
@@ -602,8 +606,8 @@ export default async () => {
       const edit = async (ch, v, k, want) => {
         for (let n = 0; ; n++) {
           await mark(); await page.fill(`[data-ch=${ch}][data-id="${id}"]`, v); await page.press(`[data-ch=${ch}][data-id="${id}"]`, 'Tab');
-          const done = await page.waitForFunction(async ([i, k, w]) => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_rb').rb.rows
-            .find(r => r.id === i)?.[k] === w, [id, k, want], {timeout: 5000}).then(() => true, () => false);
+          const done = await until(async ([i, k, w]) => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_rb').rb.rows
+            .find(r => r.id === i)?.[k] === w, [id, k, want], 5000).then(() => true, () => false);
           if (done) return painted(); if (n === 2) throw new Error(`${ch} no se guardó`);
         }
       };

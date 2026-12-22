@@ -1,7 +1,7 @@
 // Mapa propio (js/basemap.js): qué zonas se ponen en el mapa según lo que se ve.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {inView, quietTiles} from '../js/basemap.js';
+import {inView, quietTiles, dataKey} from '../js/basemap.js';
 
 const ES = [-9.4, 36, 3.4, 43.8];
 const view = (w, s, e, n) => ({w, s, e, n});
@@ -35,4 +35,12 @@ test('relieve que no llega: la tesela queda sin pintar, sin error sin capturar; 
   const asked = [], good = quietTiles({getHeader: async () => ({tileType: 2}), getZxy: async (...a) => { asked.push(a); return {data: 'x'}; }});
   assert.deepEqual([await good.getHeader(), await good.getZxy(6, 1, 2, 'señal')], [{tileType: 2}, {data: 'x'}]);
   assert.deepEqual(asked, [[6, 1, 2, 'señal']]);
+});
+
+test('con qué datos se pinta cada tesela del mapa: solo esa se vuelve a pedir si no llegaron', () => {
+  const relief = z => z, map = z => Math.max(0, Math.min(z - 1, 6));
+  assert.equal(dataKey({z: 6, x: 31, y: 25}, relief), '6/31/25');
+  assert.equal(dataKey({z: 6, x: 31, y: 25}, map), '5/15/12');
+  assert.equal(dataKey({z: 9, x: 255, y: 207}, map), '6/31/25', 'pasado el zoom máximo de los datos');
+  assert.equal(dataKey({z: 0, x: 0, y: 0}, map), '0/0/0');
 });
