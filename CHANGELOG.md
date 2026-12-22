@@ -9,7 +9,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.347.0 · 2026-12-22
-- 🧭 Navegar: lo que abren las capas, 📍 Marcar (tipo, foto y voz) y ⋯ sale en una hoja opaca abajo, con botones grandes y ✕, en vez de apretado y transparente dentro del mapa. Igual en horizontal, tablet, ordenador, «Sin mapa» y con guantes. En Planificar, la lista de capas va con los colores del tema. (PR 999)
+- 🧭 Navegar: lo que abren las capas, 📍 Marcar (tipo, foto y voz) y ⋯ sale en una hoja opaca abajo, con botones grandes y ✕, en vez de apretado y transparente dentro del mapa. Igual en horizontal, tablet, ordenador, «Sin mapa» y con guantes. En Planificar, la lista de capas va con los colores del tema. (PR 273)
 
 ## 2.339.0 · 2026-12-22
 - 🧭 Navegar se abre mucho antes con conexión: el mapa prepara solo las zonas que se ven, y no las de todos los países a la vez. También se nota al abrir el Mapa. (PR 269)
