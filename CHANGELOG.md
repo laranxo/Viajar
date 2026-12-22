@@ -9,8 +9,8 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.327.0 · 2026-12-22
-- ✎ La flecha grande de cada viñeta (en 4x4 y moto) se cambia en «Editar viñetas › ✎ Flecha del cruce»: por dónde sigues (y de 15 en 15°), los otros caminos y rotonda; «↺ Automática» vuelve a la de la pista. Va con la viñeta y en el archivo del roadbook. (PR 999)
-- ★ «Guardar como símbolo» guarda también tu flecha, aunque la viñeta no tenga texto: tus flechas, en «Mis símbolos» (Xeito Pro). (PR 999)
+- ✎ La flecha grande de cada viñeta (en 4x4 y moto) se cambia en «Editar viñetas › ✎ Flecha del cruce»: por dónde sigues (y de 15 en 15°), los otros caminos y rotonda; «↺ Automática» vuelve a la de la pista. Va con la viñeta y en el archivo del roadbook. (PR 255)
+- ★ «Guardar como símbolo» guarda también tu flecha, aunque la viñeta no tenga texto: tus flechas, en «Mis símbolos» (Xeito Pro). (PR 255)
 
 ## 2.324.0 · 2026-12-22
 - 🗺️ Navegar con mapa: el aviso «La pantalla se apaga: sin GPS» va sin marco y la barra de arriba es más fina y más pegada al borde. (PR 252)
