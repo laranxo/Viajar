@@ -117,6 +117,14 @@ export default async () => {
       await ask(); assert.equal(await seen(), true, 'sin contestar, se vuelve a preguntar');
       await page.evaluate(() => { dispatchEvent(new Event('online')); }); await page.waitForTimeout(200); assert.equal(await seen(), true, 'un corte de cobertura no se la lleva');
       await page.click('#ask [data-ask=no]'); await ask(); assert.equal(await seen(), false, 'contestada, una vez por viaje');
+      // con datos móviles y mapas grandes pregunta ahí mismo: un confirm() sacaría de pantalla completa, y de Navegar, en Android
+      const small = HF_INDEX.maps, fresh = () => page.evaluate(async () => { await (await import('./js/basemap.js')).mapIndex(); localStorage.removeItem('xo.mapas'); });
+      const conn = type => page.evaluate(v => Object.defineProperty(navigator, 'connection', {configurable: true, value: v ? {type: v} : undefined}), type);
+      const big = JSON.parse(small); big.countries['MA-S'].bytes = 90e6; HF_INDEX.maps = JSON.stringify(big);
+      await fresh(); await conn('cellular'); await ask(); await page.click('#ask [data-ask=get]');
+      assert.match(await page.textContent('#ask'), /datos móviles.*90 MB/); assert.ok(await page.isVisible('#ask [data-ask=yes]'));
+      await page.click('#ask [data-ask=no]'); assert.equal(await seen(), false);
+      HF_INDEX.maps = small; await conn(''); await fresh();
       // sin cobertura antes de preguntar: lo dice, y al volver ofrece descargar
       await page.evaluate(() => localStorage.removeItem('xo.mapas'));
       await page.context().setOffline(true); await page.waitForSelector('#ask:not([hidden])', {timeout: 5000});

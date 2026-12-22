@@ -2172,7 +2172,7 @@
   "set.unitsMetric": "Metrisch (km, l, kg, °C)",
   "set.unitsImperial": "US-amerikanisch (mi, gal, lb, °F)",
   "set.langAuto": "Wie das Handy ({lang})",
-  "set.lang.needNet": "Ohne Verbindung können die Texte dieser Sprache nicht geladen werden. Die App bleibt auf Spanisch und wechselt, wenn du sie mit Verbindung öffnest.",
+  "set.lang.needNet": "Ohne Verbindung können die Texte dieser Sprache nicht geladen werden. Wähle sie noch einmal, wenn du Verbindung hast.",
   "set.mode": "Heller oder dunkler Modus",
   "set.gloves": "Handschuhmodus",
   "set.glovesWhat": "Größere Schaltflächen, Kästchen, Felder und Menü mit mehr Abstand, um sie mit Handschuhen, bei Kälte oder unterwegs zu tippen. Auf diesem Handy gespeichert.",

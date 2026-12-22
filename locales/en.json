@@ -2172,7 +2172,7 @@
   "set.unitsMetric": "Metric (km, l, kg, °C)",
   "set.unitsImperial": "US customary (mi, gal, lb, °F)",
   "set.langAuto": "Same as the phone ({lang})",
-  "set.lang.needNet": "The texts for that language cannot be downloaded without a connection. The app stays in Spanish and will switch when you open it online.",
+  "set.lang.needNet": "The texts for that language cannot be downloaded without a connection. Choose it again when you are online.",
   "set.mode": "Light or dark mode",
   "set.gloves": "Gloves mode",
   "set.glovesWhat": "Bigger, more spaced buttons, boxes, fields and menu, to tap them with gloves, in the cold or on the move. Saved on this phone.",

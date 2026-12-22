@@ -33,11 +33,12 @@ export function chosenLang() {
   const v = localGet(LANG_KEY);
   return LANGS[v] ? v : '';
 }
-/** Elige idioma ('' = el del móvil), lo guarda y lo carga. */
+/** Elige idioma ('' = el del móvil), lo carga y lo guarda. false si sus textos no están en el móvil y no hay conexión: todo sigue como estaba. */
 export async function chooseLang(code) {
   code = LANGS[code] ? code : '';
+  if (!await setLang(code || systemLang(), true)) return false;
   localPut(LANG_KEY, code);
-  await setLang(code || systemLang());
+  return true;
 }
 /** Al arrancar: el idioma elegido o, si no hay, el del móvil. */
 export const startLang = () => setLang(chosenLang() || systemLang());
@@ -50,18 +51,20 @@ export const onLang = fn => listeners.add(fn);
 const noteLang = code => globalThis.caches?.open('xeito-idioma-v1').then(c => c.put('idioma', new Response(code))).catch(() => { /* sin caché: guarda el del móvil */ }); // i18n: no (nombres de caché)
 
 /** Cambia el idioma: carga sus textos y los de la base de datos (de la red o de la copia guardada por el service
- *  worker). Sin archivo de textos, español; sin el de la base, la base sale en español. */
-export async function setLang(code) {
+ *  worker). Sin archivo de textos, español (o, con keep, no cambia nada y devuelve false); sin el de la base, la base sale en español. */
+export async function setLang(code, keep = false) {
   code = LANGS[code] ? code : 'es';
-  noteLang(code);
+  const want = code;
   let d = ES, db = {};
   if (code !== 'es') {
-    try { d = (await import(`../locales/${code}.json`, {with: {type: 'json'}})).default; } catch { code = 'es'; }
+    try { d = (await import(`../locales/${code}.json`, {with: {type: 'json'}})).default; } catch { if (keep) return false; code = 'es'; }
     if (code !== 'es') db = await loadDbDict(code);
   }
   dbLoads++; // una carga de setDbRegions que aún no acabó ya no vale
   useDict(code, d, db);
+  noteLang(want); // el que se quiere, aunque hoy no haya podido cargarse
   if (globalThis.document?.documentElement) Object.assign(document.documentElement, {lang: code, dir: dir()});
+  return true;
 }
 
 /** Regiones de la base en uso (model.loadDB): sus textos se cargan con los del núcleo (data/db/, js/regions.js). */

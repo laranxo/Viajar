@@ -8,7 +8,7 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
-## 2.341.0 · 2026-12-22
+## 2.344.0 · 2026-12-22
 - Actualizar la app gasta menos de la mitad: solo baja los textos de tu idioma (y los del español, que son los originales), y los datos de países y fronteras solo cuando cambian. (PR N)
 - Instalarla por primera vez también gasta la mitad, y si una actualización se corta sigue por donde iba en vez de empezar de cero. (PR N)
 - Antes de bajar mapas de 10 MB o más con datos móviles o con el ahorro de datos, pregunta (en Android; en iPhone no se puede saber). (PR N)

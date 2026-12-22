@@ -206,11 +206,18 @@ export default async () => {
       // y la siguiente ya solo lleva el francés
       await update(9); assert.equal(await search(), 'ready'); await accept(9);
       assert.deepEqual(langs(await cached()), ['fr']);
-      // un idioma que no está en el móvil, sin conexión: se queda en español y lo dice
+      // un idioma que no está en el móvil, sin conexión: sigue en el que estaba y lo dice
       await ctx.setOffline(true); await p.evaluate(() => { location.hash = '#ajustes'; }); await p.waitForSelector('[data-ch=lang]', {state: 'attached'});
       await p.evaluate(() => { const s = document.querySelector('[data-ch=lang]'); s.value = 'de'; s.dispatchEvent(new Event('change', {bubbles: true})); });
-      await p.waitForFunction(() => /Sin conexión no se pueden bajar los textos/.test(document.querySelector('#toast').textContent), null, {timeout: 10000});
-      assert.equal(await p.evaluate(() => document.documentElement.lang), 'es');
+      await p.waitForFunction(() => /Sans connexion, impossible de télécharger les textes/.test(document.querySelector('#toast').textContent), null, {timeout: 10000});
+      assert.equal(await p.evaluate(() => document.documentElement.lang), 'fr');
+      await open(); assert.equal(await p.evaluate(() => document.documentElement.lang), 'fr', 'y al volver a abrirla');
+      await ctx.setOffline(false);
+      // textos de la versión anterior en la caché de esta (activate los trae si el idioma se eligió con esta ya descargada): con red, los de ahora
+      const oldTexts = () => p.evaluate(async () => { const n = (await caches.keys()).find(k => k.startsWith('xeito-overland-v')), c = await caches.open(n); return (await c.match('locales/fr.json')).headers.get('x-huella'); });
+      const now = await oldTexts();
+      await p.evaluate(async () => { const n = (await caches.keys()).find(k => k.startsWith('xeito-overland-v')), c = await caches.open(n), r = await c.match('locales/fr.json'); await c.put('locales/fr.json', new Response(await r.text(), {headers: {'content-type': 'application/json', 'x-huella': 'vieja'}})); });
+      await open(); assert.equal(await oldTexts(), now, 'los textos se ponen al día');
     } finally { OVERRIDE.clear(); FAIL.clear(); SEEN.files = null; await ctx.close(); }
   });
 

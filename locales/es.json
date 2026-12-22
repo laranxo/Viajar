@@ -2172,7 +2172,7 @@
   "set.unitsMetric": "Métricas (km, l, kg, °C)",
   "set.unitsImperial": "Imperiales de EE. UU. (mi, gal, lb, °F)",
   "set.langAuto": "Como el móvil ({lang})",
-  "set.lang.needNet": "Sin conexión no se pueden bajar los textos de ese idioma. La app sigue en español y cambiará cuando la abras con conexión.",
+  "set.lang.needNet": "Sin conexión no se pueden bajar los textos de ese idioma. Elígelo otra vez cuando tengas conexión.",
   "set.mode": "Modo claro u oscuro",
   "set.gloves": "Modo guantes",
   "set.glovesWhat": "Botones, casillas, campos y menú más grandes y separados, para tocarlos con guantes, con frío o en marcha. Se guarda en este móvil.",

@@ -2172,7 +2172,7 @@
   "set.unitsMetric": "Métriques (km, l, kg, °C)",
   "set.unitsImperial": "Impériales des États-Unis (mi, gal, lb, °F)",
   "set.langAuto": "Comme le téléphone ({lang})",
-  "set.lang.needNet": "Sans connexion, impossible de télécharger les textes de cette langue. L’application reste en espagnol et changera quand vous l’ouvrirez avec une connexion.",
+  "set.lang.needNet": "Sans connexion, impossible de télécharger les textes de cette langue. Choisissez-la de nouveau quand vous aurez une connexion.",
   "set.mode": "Mode clair ou sombre",
   "set.gloves": "Mode gants",
   "set.glovesWhat": "Boutons, cases, champs et menu plus grands et espacés, pour les toucher avec des gants, par temps froid ou en roulant. Enregistré sur ce téléphone.",
