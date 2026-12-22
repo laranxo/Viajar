@@ -20,7 +20,7 @@ export function view() {
   const back = html`<a class="btn sm" href="#diario">${t('lb.back')}</a>`;
   if (!screenOn('libro')) return html`<h1>📕 ${t('nav.tab.libro')}</h1><p>${t('pro.only.libro')}</p><div class="btns">${back}</div>`;
   return html`<div class="lb">
-  <div class="btns lb-tools"><button class="sm pri" data-act="lbPrint">🖨️ ${t('cdn.print')}</button><button class="sm" data-act="lbFile">⬇️ ${t('lb.file')}</button>${hq('libro.archivo')}${back}</div>
+  <div class="btns lb-tools"><button class="sm pri" data-act="lbPrint">🖨️ ${t('cdn.print')}</button><button class="sm" data-act="lbFile">💾 ${t('lb.file')}</button>${hq('libro.archivo')}${back}</div>
   ${bookBody(B = bookData(journal()), raw('<div id="lbMap" class="blk lb-map-box"></div>'), hq)}
   </div>`;
 }

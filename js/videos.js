@@ -30,7 +30,7 @@ export async function loadVideos(done) {
 export function videoBtn(name) {
   if (!list?.videos[name] || !TUTORIALS[name]) return '';
   const a = t('video.aria', {name: TUTORIALS[name].title});
-  return html`<button class="sm" data-act="tourVideo" data-t="${name}" aria-label="${a}" title="${a}">🎬</button>`;
+  return html`<button class="sm" data-act="tourVideo" data-t="${name}" aria-label="${a}">🎬 ${t('video.btn')}</button>`;
 }
 /** Pone 🎬 junto a los botones de tutorial que ya están en pantalla (la lista llega después de pintarla). */
 export const addVideoBtns = root => root.querySelectorAll('[data-act=tour]').forEach(b => {

@@ -13,6 +13,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - ⚙ Ajustes › Regiones de datos: qué regiones tienes en el móvil, cuánto pesa cada una y casillas para bajar otras aunque no estén en tus rutas (para consultarlas sin conexión). (PR 249)
 - 🌍 En Países, un país de una región que aún no tienes lo dice y trae un botón para bajarla. (PR 249)
 
+## 2.319.0 · 2026-12-21
+- 📋 Roadbook más sencillo: a la vista solo «✎ Editar viñetas» e «🖨️ Imprimir»; lo demás (rollo, PDF, crear viñetas automáticas, guardar o abrir una copia, GPX para otro GPS y borrar mis viñetas) en «⋯», con frases completas. (PR 243)
+- 🔘 Mismos iconos para lo mismo en toda la app: 💾 guardar, 📂 abrir, 📤 enviar, ✕ borrar y ↻ actualizar; los botones que eran solo un dibujo (📍, ☆, 🎬, 📷) ya dicen qué hacen. (PR 243)
+- ⋯ Pistas, sitios, partidas de gasto, apuntes de Gastos y copias de seguridad: lo de cada fila, en su «⋯». Si abajo no cabe, el menú se abre hacia arriba. (PR 243)
+
 ## 2.318.0 · 2026-12-21
 - 🐎 Mongolia: gasóleo, cambio, exención de visado de 30 días en 2026, aduana sin Carnet de Passages, seguridad, clima y mapas sin conexión, cada dato con su fuente. Ruta base nueva de tres semanas desde Ulán Bator por Jarjorin, Tsetserleg y el lago Jövsgöl. (PR 240)
 - 🇮🇷 Irán, solo con datos y avisos: el Ministerio de Asuntos Exteriores (MAEC) desaconseja completamente viajar. Carnet de Passages obligatorio, visado previo, tarjetas extranjeras que no funcionan, drones prohibidos y el cambio de la calle con el cambio «Paralelo» de Ajustes. Sin ruta base. (PR 240)

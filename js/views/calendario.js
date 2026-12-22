@@ -81,7 +81,7 @@ export function view() {
       <td class="${L.visaOver || L.winOver ? 'bad' : ''}">${L.vmax ? (L.win ? t('cal.window', {n: L.vmax, win: L.win}) : t('u.maxDays', {n: L.vmax})) : '—'}</td><td class="${L.vehOver ? 'bad' : ''}">${!L.imax ? '—' : L.vehOver ? t('cal.total', {max: t('u.maxDays', {n: L.imax}), n: R.days[x.c]}) : t('u.maxDays', {n: L.imax})}</td></tr>`; })}
   </tbody></table></div>
   <p class="small muted">${t('cal.split')}</p>
-  <div class="btns"><button class="sm" data-act="icsGet">📅 ${t('cal.ics')}</button>${hq('calendario.recordatorios')}</div></div>
+  <div class="btns"><button class="sm" data-act="icsGet">💾 ${t('cal.ics')}</button>${hq('calendario.recordatorios')}</div></div>
   <h2>${t('cal.climate')} ${hq('calendario.clima')}</h2>
   <p class="small muted">${t('cal.climate.note')} ${t('cal.climate.tap')}</p>
   <div class="clim-list"><div class="clim-h small muted" aria-hidden="true"><span>${t('cal.station')}</span><span class="n">${t('cal.maxMin')}</span>

@@ -5,7 +5,7 @@ import {html, tmd} from './html.js';
 import {hq} from './helpitems.js';
 import {feedbackBtn} from './feedback.js';
 import {S, save, useState} from './model.js';
-import {field, actionBar} from './components.js';
+import {field, actionBar, moreMenu, dangerItem} from './components.js';
 import {on, commit, render} from './events.js';
 import {today, toast, download, shareFile, fdate} from './util.js';
 import {backupProblem, restoreBackup, undoRestore, dropPrev, syncOut, syncIn, storageInfo} from './restore.js';
@@ -24,8 +24,11 @@ import {fillOriginals} from './originalsui.js';
 /** Copia de seguridad: descargar, compartir, fotos, copiar y restaurar. */
 export const backupBox = () => html`<h2 id="copia">${t('set.backup')} ${hq('ajustes.copia')}</h2>
   <p class="small">${lastBackupLine()}</p>
-  <div class="card row"><button class="pri" data-act="backupDownload">${t('set.bkDown')}</button>${navigator.canShare ? html`<button data-act="bkShare">${t('bk.share')}</button>` : ''}<button data-act="backupPhotos">${t('set.bkPhotos')}</button><button data-act="exportAll">${t('all.btn')}</button><button data-act="backupCopy">${t('set.bkCopy')}</button>
-    <label class="btn" for="imp">${t('set.bkRestore')}</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden>
+  <div class="card row"><button class="pri" data-act="backupDownload">💾 ${t('set.bkDown')}</button>
+    <label class="btn" for="imp">📂 ${t('set.bkRestore')}</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden>
+    ${moreMenu([navigator.canShare ? html`<button class="sm" data-act="bkShare">📤 ${t('bk.share')}</button>` : '',
+      html`<button class="sm" data-act="backupPhotos">💾 ${t('set.bkPhotos')}</button>`, html`<button class="sm" data-act="exportAll">💾 ${t('all.btn')}</button>`,
+      html`<button class="sm" data-act="backupCopy">📋 ${t('set.bkCopy')}</button>`])}
     ${S.live.restoredAt ? html`<button data-act="backupUndo">${t('sync.undo', {date: fdate(S.live.restoredAt)})}</button>` : ''}</div>
   <p class="small muted">${t('set.bkNote')}</p>
   ${profiles().list.length > 1 ? html`<p class="warn info">${t('set.bkProfile', {name: profName(activeProfile()), n: profiles().list.length})}</p>` : ''}`;
@@ -79,7 +82,7 @@ export function profilesBox() {
   return html`<h2>${t('prof.title')} ${hq('ajustes.perfiles')}</h2>
   <div class="card">
     <div class="row">${field('prof', t('prof.active'), P.id, 'select', R.list.map(p => [p.id, profName(p)]), 'data-ch="profSel"')}</div>
-    <div class="btns"><button class="pri sm" data-act="profForm" data-v="new">${t('prof.new')}</button><button class="sm" data-act="profForm" data-v="rename">${t('prof.rename')}</button><button class="sm" data-act="profDel">${t('prof.del')}</button>${exampleBtn()}</div>
+    <div class="btns"><button class="pri sm" data-act="profForm" data-v="new">${t('prof.new')}</button><button class="sm" data-act="profForm" data-v="rename">✎ ${t('prof.rename')}</button>${dangerItem('profDel', t('prof.del'))}${exampleBtn()}</div>
     ${profForm ? html`<form class="btns" data-sub="profSave"><input id="prof_name" aria-label="${t('prof.name')}" placeholder="${t('prof.nameEg')}" value="${profForm === 'rename' ? P.name : ''}" required><button class="pri sm">${profForm === 'new' ? t('prof.create') : t('prof.save')}</button></form>` : ''}
     <div class="small muted note">${tmd('prof.note')}</div>
   </div>`;
@@ -115,7 +118,7 @@ export function syncBox() {
   return html`<h2>${t('sync.title')} ${hq('ajustes.sincronizar')}</h2>
   <div class="card">
     <div class="row"><div><label for="sync_name">${t('sync.name')}</label><input id="sync_name" value="${me.name || ''}" placeholder="${t('sync.nameEg')}" data-ch="syncName"></div></div>
-    <div class="btns"><button class="pri sm" data-act="syncSend">📤 ${t('sync.send')}</button><label class="btn sm" for="sync_in">📥 ${t('sync.receive')}</label><input type="file" id="sync_in" data-ch="syncRecv" accept=".json,application/json" hidden></div>
+    <div class="btns"><button class="pri sm" data-act="syncSend">📤 ${t('sync.send')}</button><label class="btn sm" for="sync_in">📂 ${t('sync.receive')}</label><input type="file" id="sync_in" data-ch="syncRecv" accept=".json,application/json" hidden></div>
     ${peers.length ? html`<ul class="dense small">${peers.map(p => html`<li>${t('sync.peer', {name: p.name || t('sync.anon'), date: fdate(p.inDate)})}</li>`)}</ul>` : ''}
     <div class="small muted note">${tmd('sync.note')}</div>
   </div>`;

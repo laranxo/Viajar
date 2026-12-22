@@ -84,12 +84,12 @@ function rbView() {
   <h2>📋 ${t('rb.title')} ${hq('mapa.roadbook')}</h2>
   <p class="small muted">${from}</p>${rbStaleNote(ly)}${rbGenPanel(ly)}
   ${rbEditing(ly) ? rbEditor(ly, T) : rows.length ? html`<div class="card">${rbTable(rows)}</div>` : html`<p class="muted">${t('map.tab.noRoute')}</p>`}
-  ${actionBar('', html`${rows.length && !rbEditing(ly) ? printButtons() : ''}${rbButtons(ly)}`)}`;
+  ${actionBar('', rbButtons(ly, rows.length && !rbEditing(ly) ? printButtons() : {}))}`;
 }
-/** Imprimir: A4 (gratis), rollo de 148 mm y PDF con fotos (Xeito Pro: ★ si no se tiene). */
-const printButtons = () => html`<button data-act="rbPrint" data-k="a4">🖨 ${t('rb.print')}</button>
-  <button data-act="rbPrint" data-k="roll">🧻 ${t('rbp.roll')}${hasPro('rollo') ? '' : ' ★'}</button>
-  <button data-act="rbPrint" data-k="pdf">📄 ${t('rbp.pdf')}${hasPro('rbpdf') ? '' : ' ★'}</button>`;
+/** Imprimir: A4 (gratis) a la vista; rollo de 148 mm y PDF con fotos (Xeito Pro: ★ si no se tiene), en el «⋯». */
+const printButtons = () => ({main: html`<button data-act="rbPrint" data-k="a4">🖨️ ${t('rb.print')}</button>`, more: [
+  html`<button class="sm" data-act="rbPrint" data-k="roll">🖨️ ${t('rbp.roll')}${hasPro('rollo') ? '' : ' ★'}</button>`,
+  html`<button class="sm" data-act="rbPrint" data-k="pdf">💾 ${t('rbp.pdf')}${hasPro('rbpdf') ? '' : ' ★'}</button>`]});
 
 /** Lo que va en cada pestaña de la hoja: la ruta (buscar y paradas), los sitios útiles y los mapas y pistas. */
 const TAB_BODY = {route: () => html`${addStopForm()}${routeBar()}${stopsList()}`, 

@@ -34,7 +34,7 @@ export function addStopForm(sc = scn()) {
     ...ids.slice(1).map((id, i) => [String(i + 1), t('stops.where.before', {n: i + 2, name: place(id)?.name || id})])];
   return html`<div class="card addstop">
     <form class="srch" data-sub="stopSearch"><input id="sq" placeholder="${t('stops.ph')}" aria-label="${t('stops.add')}" autocomplete="off">
-      <button class="pri">${t('stops.add')}</button><button type="button" data-act="stopHere" aria-label="${t('stops.here')}" title="${t('stops.here')}">📍</button></form>
+      <button class="pri">${t('stops.add')}</button><button type="button" data-act="stopHere" aria-label="${t('stops.here')}">📍 ${t('stops.hereBtn')}</button></form>
     ${ids.length ? html`<div class="row small"><label for="swhere">${t('stops.where')}</label><select id="swhere" data-ch="stopWhere">${options(ids.length < 2 ? spots.slice(1, 3) : spots, sel)}</select></div>` : ''}
     <ul class="res" id="sres"></ul>
   </div>`;

@@ -103,7 +103,7 @@ const tmpControl = b => b.tmp_control?.until >= today() ? html`<b>${t('pc.sch.tm
 /** «Tienes N correcciones» con el botón para mandarlas todas al autor por correo o foro (D-14). */
 function correctionsLine() {
   const n = Object.keys(S.overrides).length, b = n && feedbackBtn(t('pc.ov.send'), 'dato', correctionsText());
-  return b ? html`<p class="small">✏️ ${t('pc.ov.mine', {n})} ${b}</p>` : '';
+  return b ? html`<p class="small">✎ ${t('pc.ov.mine', {n})} ${b}</p>` : '';
 }
 /** Aviso si los datos de la región del país aún no están en el móvil (js/regions.js), con el botón para bajarlos. */
 function regionLine(c) {

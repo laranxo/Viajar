@@ -119,7 +119,7 @@ export default async () => {
     await page.waitForSelector('.tracks .trk');
     const color = await page.evaluate(async () => (await import('./js/model.js')).S.layers.at(-1).color);
     assert.match(color, /^#[0-9a-f]{6}$/, 'cada pista con su color');
-    await page.click('.tracks .trk:last-child [data-act=layerFlip]');
+    await pick('.tracks .trk:last-child [data-act=layerFlip]');
     const first = await page.evaluate(async () => (await import('./js/model.js')).S.layers.at(-1).lines[0][0]);
     assert.deepEqual(first, [-5.3, 34.2], 'invertida: empieza por el final');
     await page.click('.tracks .trk:last-child [data-act=layerHide]');
@@ -388,8 +388,8 @@ export default async () => {
     assert.match(await page.textContent('.tracks'), /Puntos marcados/);
     const i = (await layers()).findIndex(l => l.name.startsWith('⏺'));
     // los botones de la pista bajan de línea y caben en el móvil (no se salen por la derecha)
-    assert.ok(await page.$$eval('.tracks .trk .btns button', bs => bs.every(b => b.getBoundingClientRect().right <= innerWidth + 1)));
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.click(`.tracks [data-act=layerGpx][data-i="${i}"]`)]);
+    assert.ok(await page.$$eval('.tracks .trk .btns > button, .tracks .trk .btns > details > summary', bs => bs.every(b => b.getBoundingClientRect().right <= innerWidth + 1)));
+    const [dl] = await Promise.all([page.waitForEvent('download'), pick(`.tracks [data-act=layerGpx][data-i="${i}"]`)]);
     const txt = await readFile(await dl.path(), 'utf8');
     assert.match(txt, /<time>20\d\d-\d\d-\d\dT[\d:]+Z<\/time>/); assert.match(txt, /<wpt /);
     // el punto con su foto en el mapa y quitarlo borra la foto
@@ -561,9 +561,9 @@ export default async () => {
           if (done) return painted(); if (n === 2) throw new Error(`${ch} no se guardó`);
         }
       };
-      const pick = async (ch, v) => { await mark(); await page.selectOption(`[data-ch=${ch}][data-id="${id}"]`, v); await painted(); };
+      const choose = async (ch, v) => { await mark(); await page.selectOption(`[data-ch=${ch}][data-id="${id}"]`, v); await painted(); };
       await edit('rbText', 'Cruce: izquierda', 'text', 'Cruce: izquierda');
-      await pick('rbDanger', '2'); await pick('rbIcon', '⬅');
+      await choose('rbDanger', '2'); await choose('rbIcon', '⬅');
       await edit('rbNote', 'Barro tras la lluvia', 'note', 'Barro tras la lluvia');
       // ✔ comprobada por mí: la viste sobre el terreno hoy
       await mark(); await page.click(`[data-act=rbCheck][data-id="${id}"]`); await painted();
@@ -585,18 +585,18 @@ export default async () => {
       };
       await tap(`[data-act=rbAdd][data-id="${id}"]`, 4); await tap('[data-act=rbUndo]', 3); await tap('[data-act=rbRedo]', 4); await tap('[data-act=rbUndo]', 3);
       // borrar pregunta (y al decir que no, no borra)
-      page.once('dialog', d => d.dismiss()); await page.click(`[data-act=rbDel][data-id="${id}"]`);
+      page.once('dialog', d => d.dismiss()); await pick(`[data-act=rbDel][data-id="${id}"]`);
       assert.equal(await page.locator('.rb-edit .rb-ed').count(), 3);
       await page.click('[data-act=rbDone]'); await page.waitForSelector('table.roadbook');
       const tb = await page.textContent('table.roadbook');
       assert.match(tb, /✔\s*!!\s*Cruce: izquierda/); assert.match(tb, /Barro tras la lluvia/); assert.match(tb, /⬅/);
       assert.deepEqual((await L()).find(l => l.id === 'ly_rb').lines, gpxBefore, 'la pista no se toca');
       // GPX con las viñetas como puntos
-      const [g] = await Promise.all([page.waitForEvent('download'), page.click('.actbar [data-act=layerGpx]')]);
+      const [g] = await Promise.all([page.waitForEvent('download'), pick('.actbar [data-act=layerGpx]')]);
       const gpx = await (await import('node:fs/promises')).readFile(await g.path(), 'utf8');
       assert.match(gpx, /<type>roadbook<\/type>/); assert.match(gpx, /⬅ Cruce: izquierda/); assert.match(gpx, /km 1\.50 · CAP 090° · !! · Barro/);
       // archivo de roadbook: se guarda y se abre como pista nueva que sigues
-      const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=rbSave]')]);
+      const [dl] = await Promise.all([page.waitForEvent('download'), pick('[data-act=rbSave]')]);
       const file = await (await import('node:fs/promises')).readFile(await dl.path());
       assert.match(dl.suggestedFilename(), /\.roadbook\.json$/);
       for (let k = 0; ; k++) { // como los clics: si el archivo cae en un campo que se estaba repintando, se vuelve a elegir
@@ -620,7 +620,7 @@ export default async () => {
       assert.equal(await page.$('[data-act=rbEdit]'), null, 'no se edita hasta recolocar');
       await page.click('[data-act=rbFix]'); await page.waitForSelector('.rb-stale', {state: 'detached'});
       // volver al automático (pregunta)
-      page.once('dialog', d => d.accept()); await page.click('[data-act=rbDrop]');
+      page.once('dialog', d => d.accept()); await pick('[data-act=rbDrop]');
       await page.waitForSelector('[data-act=rbMake]');
       assert.equal((await L()).at(-1).rb, undefined);
       await page.click('.mapmodes [data-act=mapPlan]'); await page.waitForSelector('#lmap');
@@ -733,7 +733,7 @@ export default async () => {
         window.print = () => { const b = document.getElementById('rbPrint'); window.__paper = {html: b?.innerHTML || '', on: document.documentElement.classList.contains('rbp-on')}; };
       }); // i18n: no
       await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForSelector('table.roadbook');
-      const paper = async k => { await page.evaluate(() => { window.__paper = null; }); await page.click(`[data-act=rbPrint][data-k=${k}]`);
+      const paper = async k => { await page.evaluate(() => { window.__paper = null; }); await pick(`[data-act=rbPrint][data-k=${k}]`);
         await page.waitForFunction(() => window.__paper); return page.evaluate(() => window.__paper); };
       let p = await paper('a4');
       assert.ok(p.on); assert.match(p.html, /@page\{size:A4/); assert.equal((p.html.match(/class="rbp-box"/g) || []).length, 3, 'salida, Esquina y llegada');
@@ -747,7 +747,7 @@ export default async () => {
       // con Pro encendida y sin código: rollo y PDF avisan; A4 sigue gratis
       await page.evaluate(async () => { (await import('./js/apoyo.js')).setProOn(true); (await import('./js/events.js')).render(); });
       assert.match(await page.textContent('[data-act=rbPrint][data-k=roll]'), /★/);
-      await page.evaluate(() => { window.__paper = null; }); await page.click('[data-act=rbPrint][data-k=roll]');
+      await page.evaluate(() => { window.__paper = null; }); await pick('[data-act=rbPrint][data-k=roll]');
       await page.waitForFunction(() => /Xeito Pro/.test(document.querySelector('#toast')?.textContent || ''));
       assert.equal(await page.evaluate(() => window.__paper), null);
       p = await paper('a4'); assert.match(p.html, /rbp-a4/);
@@ -841,7 +841,7 @@ export default async () => {
       await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.layers.forEach(l => { delete l.follow; });
         S.layers.push({id: 'ly_gen', name: 'Pista gen', pts: [], lines: [[[-4, 40], [-3.88, 40], [-3.88, 40.05]]], fine: true, follow: true}); await save(); }); // i18n: no
       await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForSelector('table.roadbook');
-      await page.click('[data-act=rbGen]'); await page.waitForSelector('.rb-gen');
+      await pick('[data-act=rbGen]'); await page.waitForSelector('.rb-gen');
       assert.equal(await page.inputValue('[data-ch=rbGenP]'), 'touring', 'el camión de ejemplo: carretera');
       await page.selectOption('[data-ch=rbGenP]', 'rally');
       await page.waitForFunction(() => document.querySelector('[data-ch=rbGenV][data-k=maxGap]')?.value === '2');
@@ -863,7 +863,7 @@ export default async () => {
       await page.click('.rb-edit [data-act=rbOk]'); await page.waitForSelector('.rb-pend', {state: 'detached'});
       // generar otra vez no toca lo revisado; descartar quita una propuesta
       const n = (await L()).find(l => l.id === 'ly_gen').rb.rows.length;
-      await page.click('[data-act=rbGen]'); await page.click('[data-act=rbGenGo]');
+      await pick('[data-act=rbGen]'); await page.click('[data-act=rbGenGo]');
       await page.waitForFunction(async n => (await import('./js/model.js')).S.layers.find(l => l.id === 'ly_gen').rb.rows.length >= n, n);
       assert.equal((await L()).find(l => l.id === 'ly_gen').rb.rows.filter(r => !r.auto).length, n, 'lo revisado sigue igual');
       const pend = await page.locator('.rb-edit [data-act=rbNo]').count();
@@ -887,7 +887,7 @@ export default async () => {
       await page.evaluate(async () => { const {S, save} = await import('./js/model.js'); S.layers.forEach(l => { delete l.follow; });
         S.layers.push({id: 'ly_osm', name: 'Pista osm', pts: [], lines: [[[-4, 40], [-3.95, 40], [-3.92, 40], [-3.88, 40], [-3.88, 40.05]]], fine: true, follow: true}); await save(); }); // i18n: no
       await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForSelector('table.roadbook');
-      await page.click('[data-act=rbGen]'); await page.waitForSelector('.rb-gen [data-act=rbOsmGet]');
+      await pick('[data-act=rbGen]'); await page.waitForSelector('.rb-gen [data-act=rbOsmGet]');
       assert.match(await page.textContent('.rb-osm'), /OpenStreetMap \(ODbL\)/);
       // si Overpass no contesta: aviso y nada guardado
       await page.click('[data-act=rbOsmGet]');
@@ -1135,11 +1135,11 @@ export default async () => {
       await go('panel'); await go('mapa');
       const btn = '.tracks .trk:last-child [data-act=layerCheck]';
       assert.equal(await page.getAttribute(btn, 'aria-pressed'), 'false');
-      await page.click(btn);
+      await pick(btn);
       await page.waitForFunction(() => /comprobada por ti el \d/.test(document.querySelector('.tracks .trk:last-child')?.textContent || ''));
       assert.equal(await page.getAttribute(btn, 'aria-pressed'), 'true');
       assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.layers.at(-1).checked), await page.evaluate(async () => (await import('./js/util.js')).today()));
-      await page.click(btn);
+      await pick(btn);
       await page.waitForFunction(async () => !('checked' in (await import('./js/model.js')).S.layers.at(-1)));
     } finally {
       await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); await save(); }, before);

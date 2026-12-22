@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Ruta y Mapa (una sola ruta, editar en el mapa), partidas, sugerencias, flechas y mapa con dos dedos.
 // Las corre tests/e2e.mjs en orden; cada grupo sigue con el estado que dejó el anterior.
-import {ENGINE, URL0, assert, browser, errors, go, ok, page} from './comun.mjs';
+import {ENGINE, URL0, assert, browser, errors, go, ok, page, pick} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -147,9 +147,9 @@ export default async () => {
     const st = () => page.evaluate(async () => (await import('./js/model.js')).S.settings);
     const k = Object.entries((await st()).customCats).find(([, n]) => n === 'Visitas')?.[0];
     assert.ok(k, 'renombrada');
-    await page.click(`[data-act=catHide][data-k=${k}]`); await page.waitForTimeout(300);
+    await pick(`[data-act=catHide][data-k=${k}]`); await page.waitForTimeout(300);
     assert.ok((await st()).hiddenCats.includes(k), 'oculta');
-    assert.ok(await page.locator(`[data-act=catHide][data-k=${k}]`).isVisible(), 'el bloque sigue abierto al repintar: no salta arriba de Ajustes');
+    assert.ok(await page.locator(`[data-ch=catName][data-k=${k}]`).isVisible(), 'el bloque sigue abierto al repintar: no salta arriba de Ajustes');
     assert.ok(await page.evaluate(() => scrollY > 0), 'se queda en las partidas');
     await go('gastos');
     assert.equal(await page.locator(`#qf button.chip[value=${k}]`).count(), 0, 'oculta: no sale al apuntar');
