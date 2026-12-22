@@ -115,10 +115,17 @@ export default async () => {
             // lo que llega después de pintar (aria-live, como «Listo para salir») no cuenta
             return {id: q.dataset.hq, open: h.classList.contains('fold-open'), q: q.offsetParent !== null, urgent: body.some(e => [...e.querySelectorAll(U), ...e.matches(U) ? [e] : []].some(x => !x.closest('[aria-live]')))}; }); }, URGENT);
         for (const b of st) {
-          assert.deepEqual([b.open, b.q], [OPEN.includes(b.id) || b.urgent, true], `${tab}: ${b.id}`);
+          assert.deepEqual([b.open, b.q], [OPEN.includes(b.id) || b.urgent || st.length === 1, true], `${tab}: ${b.id}`); // una sola sección: abierta
           if (b.open) seenOpen.add(b.id);
         }
       }
+      // el Roadbook de Mapa es una sola sección: al pulsar su botón sale abierta (Manu 2026-12-22: «la pantalla no aparenta nada»)
+      await go('mapa'); await page.click('[data-act=mapRoadbook]'); await page.waitForTimeout(300);
+      assert.equal(await page.getAttribute('main .fold-h:has([data-hq="mapa.roadbook"]) .fold-b', 'aria-expanded'), 'true', 'Roadbook abierto');
+      await page.click('[data-act=mapPlan]'); await page.waitForTimeout(300);
+      // el Cuaderno de ruta también se abre desde Ruta, sin desplegar nada (Manu 2026-12-22)
+      await go('ruta'); await page.click('main a[href="#cuaderno"]'); await page.waitForTimeout(400);
+      assert.match(page.url(), /#cuaderno$/);
       for (const id of OPEN) if (!seenOpen.has(id)) { await go(id.split('.')[0]); assert.ok(await page.locator(`main .fold-h.fold-open .hq[data-hq="${id}"]`).count(), id + ': sin título plegable abierto'); }
       // Ajustes empieza corta; tocar el título despliega, sigue así al repintar, al volver sale plegado y vuelve a plegar
       await go('ajustes');
@@ -336,13 +343,13 @@ export default async () => {
     await page.setViewportSize({width: 400, height: 850});
   });
 
-  await ok('aprovechar el espacio en el móvil: cabecera en una fila, importe, moneda y 🧮 juntos y partidas de 4 en 4', async () => {
+  await ok('aprovechar el espacio en el móvil: cabecera en una fila, importe, moneda y 🧮 juntos y partidas de 3 en 3', async () => {
     await go('hoy');
     const L = await page.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), mid = b => b.top + b.height / 2;
       const tops = [...document.querySelectorAll('#qf .chips:not([hidden]) .chip')].map(c => Math.round(c.getBoundingClientRect().top));
       return {w: innerWidth, head: Math.abs(mid(r('.brand')) - mid(r('#scnSel'))) < 6, xo: getComputedStyle(document.querySelector('.brand'), '::before').content.includes('XO'),
         calc: Math.abs(r('#qf .qamt .calc-in').bottom - r('#q_cur').bottom) < 6, perRow: tops.filter(x => x === tops[0]).length}; });
-    assert.deepEqual(L, {w: 400, head: true, xo: true, calc: true, perRow: 4}, 'tablero de Hoy'); // i18n: no
+    assert.deepEqual(L, {w: 400, head: true, xo: true, calc: true, perRow: 3}, 'tablero de Hoy'); // i18n: no
     // el 🧮 del formulario sigue abriendo la calculadora con el importe
     await page.fill('#q_amt', '12'); await page.click('#qf [data-act=calcFrom]');
     await page.waitForFunction(() => document.querySelector('#fxcalc')?.open && document.querySelector('#cx_amt')?.value === '12');

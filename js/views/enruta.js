@@ -10,7 +10,7 @@ import {compute} from '../calc.js';
 import {stationFor, monthPower, muggy} from '../climate.js';
 import {kpi, options, link, actionBar, passTag, NUM_INPUT} from '../components.js';
 import {on, commit} from '../events.js';
-import {fmt, toast, here, haversine, fdate, month, list, days, shareText, numOrNull, hoursAgo} from '../util.js';
+import {fmt, toast, here, haversine, fdate, month, list, days, shareText, numOrNull, inputNum, hoursAgo} from '../util.js';
 import {reliefAhead} from '../relief.js';
 import {eur} from '../money.js';
 import {kmBefore} from '../trip.js';
@@ -68,7 +68,7 @@ export function view() {
   const FS = {ok: 'info', justo: '', no: 'bad'}; // clase del aviso; texto en er.fuel.*
   return html`<h1>${t('nav.tab.enruta')}</h1>
   <div class="card mgrid">
-    ${engine ? html`<div><label for="tr_l">${t('er.litersNow')}</label><input id="tr_l" ${NUM_INPUT} data-ch="tripFuel" value="${real?.from === 'manual' && !real.used ? P.fuel : ''}" placeholder="${fmt(fuel)}"></div>` : ''}
+    ${engine ? html`<div><label for="tr_l">${t('er.litersNow')}</label><input id="tr_l" ${NUM_INPUT} data-ch="tripFuel" value="${real?.from === 'manual' && !real.used ? inputNum(P.fuel) : ''}" placeholder="${fmt(fuel)}"></div>` : ''}
     <div><label for="tr_i">${t('er.iAm')}</label><select id="tr_i" data-ch="tripLeg">${options(R.legs.map((r, k) => [String(k), `${k + 1}. ${r.A.name}`]), String(i))}</select></div>
     <div class="btns"><button class="sm" data-act="tripMove" data-d="-1" ${i ? '' : 'disabled'}>◀ ${t('er.prev')}</button><button class="sm pri" data-act="tripMove" data-d="1" ${i < R.legs.length - 1 ? '' : 'disabled'}>${t('er.arrived')} ▶</button>${hq('enruta.donde')}</div>
   </div>

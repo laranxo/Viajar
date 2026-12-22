@@ -62,7 +62,7 @@ export function view() {
       <div><label for="mt_${x.id}_every">${t('maint.f.every')}${x.oil && m.sulphur ? ' ×½' : ''}</label><input type="number" inputmode="numeric" data-ch="mTask" data-id="${x.id}" id="mt_${x.id}_every" data-k="every" value="${x.every ?? ''}"></div>
       <div><label for="mt_${x.id}_months">${t('maint.f.months')}</label><input type="number" inputmode="numeric" data-ch="mTask" data-id="${x.id}" id="mt_${x.id}_months" data-k="months" value="${x.months ?? ''}"></div>
     </div>
-    <p class="small">${s.nextKm != null ? th('maint.next', {km: html`<b>${fmt(s.nextKm)} km</b>`, every: fmt(interval(x, m))}) + ' ' : ''}${s.due ? t('maint.byDate', {date: fdate(s.due)}) + ' ' : ''}</p>
+    <p class="small">${s.nextKm != null ? html`${th('maint.next', {km: html`<b>${fmt(s.nextKm)} km</b>`, every: fmt(interval(x, m))})} ` : ''}${s.due ? t('maint.byDate', {date: fdate(s.due)}) + ' ' : ''}</p>
     <label for="mt_${x.id}_parts">${t('maint.f.parts')}</label><textarea rows="2" data-ch="mTask" data-id="${x.id}" id="mt_${x.id}_parts" data-k="parts">${x.parts || ''}</textarea>
     <p class="small muted">${x.svc ? t('maint.svc', {svc: x.svc}) + ' · ' : ''}${x.src || t('maint.own')}${x.parts && x.svc ? ' · ' + t('maint.partsFile') : ''}</p>
     <div class="row tight"><button class="sm pri" data-act="mDone" data-id="${x.id}">${t('maint.done')}</button><button class="sm danger" data-act="mDel" data-id="${x.id}">✕ ${t('maint.del')}</button></div>

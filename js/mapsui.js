@@ -51,8 +51,8 @@ export const mapsBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h
   </div>`;
 
 /** Una pista importada: su color, nombre y tamaño, y 👁 verla o no, ⇄ darle la vuelta, ✔ comprobada por mí, → Paradas y ✕ quitarla. */
-const trackRow = (l, i) => html`<li class="trk${l.hide ? ' off' : ''}"><span class="lg" style="background:${l.color || COLORS.user}"></span>
-  <b>${l.name}</b> <span class="small muted">${l.recOn ? '⏺ ' + t('rec.on') + ' · ' : ''}${l.lines.length ? fmt(linesKm(l.lines), 1) + ' km · ' : ''}
+const trackRow = (l, i) => html`<li class="trk${l.hide ? ' off' : ''}"><b class="tn"><span class="lg" style="background:${l.color || COLORS.user}"></span>${l.name}</b>
+  <span class="small muted tk">${l.recOn ? '⏺ ' + t('rec.on') + ' · ' : ''}${l.lines.length ? fmt(linesKm(l.lines), 1) + ' km · ' : ''}
     ${t('map.imported.size', {pts: l.pts.length, lines: l.lines.length})}${l.rte?.length ? ' · ' + t('map.trk.rte', {n: l.rte.length}) : ''}${l.hide ? ' · ' + t('map.trk.hidden') : ''}${
   isDay(l.checked) ? ' · ✔ ' + t('map.trk.checkedOn', {date: fdate(l.checked)}) : ''}</span>
   ${outingTag(l, i)}${fitLine(l, i)}
