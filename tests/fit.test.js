@@ -112,7 +112,7 @@ test('vados de la pista: cada uno contra tu vadeo (con convoy, el peor); no tiñ
   const items = [{km: 1, kind: 'ford', depth: 0.5}, {km: 2, kind: 'gate'}, {km: 3, kind: 'ford'}, {km: 4, kind: 'ford', depth: 0.2}];
   assert.deepEqual(fordsFit(items, [V]).map(f => [f.from, f.lvl, f.why[0]?.tight || false]), [[1, 0, false], [3, 1, false], [4, 0, false]]);
   assert.deepEqual(fordsFit(items, [V, moto]).map(f => f.lvl), [2, 1, 0], 'la moto manda: 0,5 m es más que sus 0,3 m');
-  const F = trackFit([[0, 5, {highway: 'track', tracktype: 'grade2', ford: 'yes'}]], [V], 5, items);
+  const F = trackFit([[0, 5, fitTags({highway: 'track', tracktype: 'grade2', ford: 'yes', depth: '2'})]], [V], 5, items);
   assert.deepEqual(F.parts.map(p => p.lvl), [0], 'el vado va por su punto, no por todo el camino');
   assert.equal(F.fords.length, 3);
   assert.deepEqual(trackFit([], [V], 1).fords, [], 'sin items, sin vados');

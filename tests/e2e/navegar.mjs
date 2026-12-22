@@ -380,12 +380,15 @@ export default async () => {
     const R = (await layers()).find(l => l.name.startsWith('⏺'));
     assert.ok(R && !R.recOn && R.lines[0].length > 3 && R.pts.length === 1, 'pista con su línea y su punto');
     assert.ok(R.lines[0].every(p => p.length === 3), 'cada punto con su hora');
+    assert.match(R.checked || '', /^20\d\d-\d\d-\d\d$/, 'lo grabado sale comprobado por ti hoy');
     assert.equal((await layers()).length, before + 2);
     S = 16; await page.click('[data-act=driveOff]');
     // en Mapa › Mapas y pistas, con ⬇ GPX
     S = 17; await go('mapa'); await page.waitForSelector('.tracks .trk');
     assert.match(await page.textContent('.tracks'), /Puntos marcados/);
     const i = (await layers()).findIndex(l => l.name.startsWith('⏺'));
+    // los botones de la pista bajan de línea y caben en el móvil (no se salen por la derecha)
+    assert.ok(await page.$$eval('.tracks .trk .btns button', bs => bs.every(b => b.getBoundingClientRect().right <= innerWidth + 1)));
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click(`.tracks [data-act=layerGpx][data-i="${i}"]`)]);
     const txt = await readFile(await dl.path(), 'utf8');
     assert.match(txt, /<time>20\d\d-\d\d-\d\dT[\d:]+Z<\/time>/); assert.match(txt, /<wpt /);
@@ -562,6 +565,10 @@ export default async () => {
       await edit('rbText', 'Cruce: izquierda', 'text', 'Cruce: izquierda');
       await pick('rbDanger', '2'); await pick('rbIcon', '⬅');
       await edit('rbNote', 'Barro tras la lluvia', 'note', 'Barro tras la lluvia');
+      // ✔ comprobada por mí: la viste sobre el terreno hoy
+      await mark(); await page.click(`[data-act=rbCheck][data-id="${id}"]`); await painted();
+      assert.match(await page.textContent(`[data-act=rbCheck][data-id="${id}"]`), /Comprobada el \d/);
+      assert.equal(await page.getAttribute(`[data-act=rbCheck][data-id="${id}"]`, 'aria-pressed'), 'true');
       // km con coma decimal: se recoloca y se reordena
       await edit('rbKm', '1,5', 'km', 1.5);
       // añadir detrás y deshacer; rehacer y deshacer otra vez
@@ -582,7 +589,7 @@ export default async () => {
       assert.equal(await page.locator('.rb-edit .rb-ed').count(), 3);
       await page.click('[data-act=rbDone]'); await page.waitForSelector('table.roadbook');
       const tb = await page.textContent('table.roadbook');
-      assert.match(tb, /!!\s*Cruce: izquierda/); assert.match(tb, /Barro tras la lluvia/); assert.match(tb, /⬅/);
+      assert.match(tb, /✔\s*!!\s*Cruce: izquierda/); assert.match(tb, /Barro tras la lluvia/); assert.match(tb, /⬅/);
       assert.deepEqual((await L()).find(l => l.id === 'ly_rb').lines, gpxBefore, 'la pista no se toca');
       // GPX con las viñetas como puntos
       const [g] = await Promise.all([page.waitForEvent('download'), page.click('.actbar [data-act=layerGpx]')]);
@@ -1117,6 +1124,25 @@ export default async () => {
     } finally {
       await page.unroute(overpass);
       await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); S.vehicle.ford = null; delete S.settings.drive?.truck; await save(); delete window.__fixAt; }, before);
+    }
+  });
+
+  await ok('✔ pista comprobada por mí: se marca con el día de hoy en Mapas y pistas y se quita', async () => {
+    const before = (await page.evaluate(async () => (await import('./js/model.js')).S.layers.length));
+    try {
+      await page.evaluate(async () => { const {S, save} = await import('./js/model.js');
+        S.layers.push({id: 'ly_ok', name: 'Pista ok', pts: [], lines: [[[-4, 40], [-3.9, 40]]], fine: true}); await save(); }); // i18n: no
+      await go('panel'); await go('mapa');
+      const btn = '.tracks .trk:last-child [data-act=layerCheck]';
+      assert.equal(await page.getAttribute(btn, 'aria-pressed'), 'false');
+      await page.click(btn);
+      await page.waitForFunction(() => /comprobada por ti el \d/.test(document.querySelector('.tracks .trk:last-child')?.textContent || ''));
+      assert.equal(await page.getAttribute(btn, 'aria-pressed'), 'true');
+      assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.layers.at(-1).checked), await page.evaluate(async () => (await import('./js/util.js')).today()));
+      await page.click(btn);
+      await page.waitForFunction(async () => !('checked' in (await import('./js/model.js')).S.layers.at(-1)));
+    } finally {
+      await page.evaluate(async n => { const {S, save} = await import('./js/model.js'); S.layers.splice(n); await save(); }, before);
     }
   });
 

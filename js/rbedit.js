@@ -2,7 +2,7 @@
 // pista se guardan en la propia capa (ly.rb), APARTE de sus líneas, que nunca se tocan. Cada viñeta va atada a la pista
 // por sus km y por su posición (lat, lon): si la pista cambia (le das la vuelta, la recortas), las viñetas se recolocan
 // por su posición y se avisa para revisarlas, sin cambiar nada sin que lo pidas. Sin DOM ni red.
-import {uid, haversine} from './util.js';
+import {uid, haversine, localDay, isDay} from './util.js';
 import {snap, PT_KM} from './follow.js';
 import {capAt} from './roadbook.js';
 import {budget, flipLines} from './gpx.js';
@@ -64,8 +64,20 @@ const pick = x => {
   if (x.danger != null) o.danger = Math.min(DANGER_MAX, Math.max(0, Math.round(+x.danger) || 0));
   // foto y nota de voz de lo marcado al grabar: solo ids de puntos marcados (rec.MARK_PREFIX), guardados en este móvil
   for (const k of ['photo', 'audio']) if (typeof x[k] === 'string' && /^pto_\w{1,40}$/.test(x[k])) o[k] = x[k];
+  if (isDay(x.ok)) o.ok = x.ok; // «comprobada por mí»: el día en que la viste sobre el terreno
   return o;
 };
+/**
+ * Marca la viñeta id como comprobada por ti sobre el terreno el día day («AAAA-MM-DD»), o le quita la marca (day
+ * vacío). Es tuya: no sale del móvil (rbShared la quita del archivo y al sincronizar; readRbFile, de lo recibido).
+ */
+export function rbCheck(rb, id, day) {
+  return withRows(rb, rb.rows.map(r => {
+    if (r.id !== id) return r;
+    const {ok: _o, ...x} = reviewed(r);
+    return isDay(day) ? {...x, ok: day} : x;
+  }));
+}
 /** En orden de km (los que caen en el mismo km, como estaban). */
 const sorted = rows => rows.map((r, i) => [r, i]).sort((a, b) => a[0].km - b[0].km || a[1] - b[1]).map(([r]) => r);
 /** Roadbook con estas viñetas, para la pista de ahora (lines: su firma). */
@@ -77,7 +89,7 @@ const withRows = (rb, rows, lines) => ({...rb, sig: lines ? rbSig(lines) : rb.si
  * Los ids salen de la pista y de cada casilla: si dos móviles lo hacen con la misma pista, al sincronizar no se repiten.
  */
 export const rbFrom = (ly, T, rows) => withRows({v: 1}, rows.map((r, i) =>
-  newRow(T, r.km, {icon: RB_ICONS.includes(r.icon) ? r.icon : '📍', text: r.name, danger: r.danger, photo: r.photo, audio: r.audio},
+  newRow(T, r.km, {icon: RB_ICONS.includes(r.icon) ? r.icon : '📍', text: r.name, danger: r.danger, photo: r.photo, audio: r.audio, ok: r.ok},
     'rb_' + hash(JSON.stringify([ly.id, rbSig(ly.lines), i, r.km, r.name])))), ly.lines);
 
 /**
@@ -201,7 +213,8 @@ export function rowMedia(r, pts, k) {
 export const RB_REC = ['⬆', '⬅', '➡', '↖', '↗', '↩', '↪', '⚠', '🌊', '🚧', '🪨'];
 /**
  * Viñetas de una pista recién grabada (T: su pista preparada) si marcaste alguna al grabar (icono de RB_REC o
- * peligro): salida, cada punto marcado con su icono y peligro, y llegada; si no, null (son puntos sin más).
+ * peligro): salida, cada punto marcado con su icono y peligro, y llegada, todas comprobadas por ti el día de la
+ * grabación (ok); si no, null (son puntos sin más).
  */
 export function recRows(ly, T) {
   // el ⚠️ de los puntos marcados es el ⚠ de las viñetas (sin el selector de emoji); los demás iconos de punto, 📍 con su nombre
@@ -210,8 +223,9 @@ export function recRows(ly, T) {
   // los marcados junto a la pista (como sus casillas de siempre), con su foto y su voz aunque estén unos metros fuera
   const at = (ly.pts || []).filter(p => p.at).map(p => ({p, ...snap(T, p)})).filter(x => x.off < PT_KM);
   if (!at.some(({p}) => RB_REC.includes(icon(p)) || p.danger)) return null;
-  return [{km: 0, icon: '🏁', name: ly.name}, ...at.map(({p, along}) => ({km: along, icon: icon(p), danger: p.danger,
-    name: RB_REC.includes(icon(p)) ? '' : p.name, photo: p.photo, audio: p.audio})), {km: T.total, icon: '🏁', name: ly.name}];
+  const ok = localDay(Math.min(...at.map(x => x.p.at))); // lo grabaste tú: comprobado ese día
+  return [{km: 0, icon: '🏁', name: ly.name, ok}, ...at.map(({p, along}) => ({km: along, icon: icon(p), danger: p.danger,
+    name: RB_REC.includes(icon(p)) ? '' : p.name, photo: p.photo, audio: p.audio, ok})), {km: T.total, icon: '🏁', name: ly.name, ok}];
 }
 
 /** Tope de «Mis símbolos» (biblioteca personal, Pro): viñetas tipo que repites (icono, texto y peligro). */
@@ -239,8 +253,10 @@ export const rbWaypoints = (rows, unnamed = '') => rows.map((r, i) => ({lat: r.l
   name: `${i + 1} ${r.icon} ${r.text || unnamed}`.trim(),
   desc: [`km ${r.km.toFixed(2)}`, r.cap != null ? `CAP ${capText(r.cap)}` : '', dangerMark(r.danger), r.note].filter(Boolean).join(' · ')})); // i18n: no (unidades)
 
+/** El roadbook tal como sale a otro móvil o a otra persona: sin «comprobada por mí» (es de quien la comprobó). */
+export const rbShared = rb => rb && Array.isArray(rb.rows) ? {...rb, rows: rb.rows.map(r => { if (!r || typeof r !== 'object') return r; const {ok: _o, ...x} = r; return x; })} : rb;
 /** Archivo de roadbook (JSON): la pista (líneas y puntos) y sus viñetas, para pasarlo a otro móvil o a otra persona. */
-export const rbFile = (ly, app) => JSON.stringify({format: RB_FORMAT, v: 1, app, name: ly.name, lines: ly.lines, pts: ly.pts, rb: ly.rb});
+export const rbFile = (ly, app) => JSON.stringify({format: RB_FORMAT, v: 1, app, name: ly.name, lines: ly.lines, pts: ly.pts, rb: rbShared(ly.rb)});
 
 const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
 const coord = p => Array.isArray(p) && num(p[0], -180, 180) && num(p[1], -90, 90);
@@ -257,8 +273,8 @@ export function readRbFile(text, prep) {
     .map(p => ({lat: p.lat, lon: p.lon, name: String(p.name ?? '').slice(0, RB_MAX.text)}));
   const ly = {name: String(o.name ?? '').slice(0, RB_MAX.text), lines, pts}, T = prep(ly);
   const rows = (Array.isArray(o.rb?.rows) ? o.rb.rows : []).filter(r => num(r?.lat, -90, 90) && num(r?.lon, -180, 180)).slice(0, RB_MAX.rows)
-    // sin foto ni voz: son de otro móvil
-    .map(r => ({id: 'rb_' + uid(), km: num(r.km, 0, 1e5) ? r.km : 0, lat: r.lat, lon: r.lon, icon: '📍', text: '', danger: 0, note: '', ...pick({...r, photo: 0, audio: 0}),
+    // sin foto ni voz (son de otro móvil) ni «comprobada por mí» (la comprobó otro)
+    .map(r => ({id: 'rb_' + uid(), km: num(r.km, 0, 1e5) ? r.km : 0, lat: r.lat, lon: r.lon, icon: '📍', text: '', danger: 0, note: '', ...pick({...r, photo: 0, audio: 0, ok: 0}),
       ...(num(r.auto?.c, 0, 1) ? {auto: {k: String(r.auto.k ?? '').slice(0, 12), c: r.auto.c, ...(r.auto.s === 'osm' ? {s: 'osm'} : {})}} : {})}));
   const no = (Array.isArray(o.rb?.no) ? o.rb.no : []).filter(x => num(x?.km, 0, 1e5)).slice(-NO_MAX).map(x => ({km: x.km, k: String(x.k ?? '').slice(0, 12)}));
   return {...ly, rb: {...resnap({v: 1, sig: rbSig(lines), rows}, T, lines), ...(no.length ? {no} : {})}};

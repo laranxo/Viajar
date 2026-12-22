@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.315.0 · 2026-12-21
+- ✔ Comprobada por mí: en Mapa › Mapas y pistas, cada pista se puede marcar como recorrida por ti hoy, y en el editor del roadbook, cada viñeta como vista sobre el terreno (con su día). Lo que grabas sale ya marcado. En la tabla del roadbook y en Navegar, la viñeta lleva un ✔. Es tuyo: no viaja en el archivo de roadbook ni en el GPX que pasas a otra persona, ni al sincronizar con un compañero. (PR 245)
+
 ## 2.314.0 · 2026-12-21
 - 🌊 Vados: en Vehículo › Medidas y peso puedes poner la altura de vadeo de tu vehículo (la del manual). Cada vado de una pista y de la ruta se compara con la profundidad que dice OpenStreetMap: más hondo, rojo; casi a tu límite o sin profundidad conocida, ámbar «mira antes». Salen en la lista de la pista, como un círculo en el mapa y, en Navegar, el siguiente por delante. Con convoy manda el que menos vadea. (PR 244)
 

@@ -376,7 +376,10 @@
     "one": "{n} estimated",
     "other": "{n} estimated"
   },
-  "ruta.carRoute": {"one": "{n} leg calculated as a car (OSRM): it ignores your {h} m height and {tn} t. For a truck route, choose OpenRouteService above, with your free key in {settings}, and recalculate the km.", "other": "{n} legs calculated as a car (OSRM): they ignore your {h} m height and {tn} t. For a truck route, choose OpenRouteService above, with your free key in {settings}, and recalculate the km."},
+  "ruta.carRoute": {
+    "one": "{n} leg calculated as a car (OSRM): it ignores your {h} m height and {tn} t. For a truck route, choose OpenRouteService above, with your free key in {settings}, and recalculate the km.",
+    "other": "{n} legs calculated as a car (OSRM): they ignore your {h} m height and {tn} t. For a truck route, choose OpenRouteService above, with your free key in {settings}, and recalculate the km."
+  },
   "relief.title": "Terrain",
   "relief.none": "No elevation profile yet: tap “Calculate real km” with a connection. It is saved with the route and then works offline.",
   "relief.failed": {
@@ -463,6 +466,9 @@
   "map.trk.show": "Show",
   "map.trk.hide": "Hide",
   "map.trk.flip": "Reverse",
+  "map.trk.check": "Checked",
+  "map.trk.checked": "✔ Track checked by you today",
+  "map.trk.checkedOn": "checked by you on {date}",
   "map.trk.flipped": "Track reversed. Careful: it may go the wrong way down one-way streets.",
   "map.trk.follow": "Follow",
   "map.trk.following": "Following",
@@ -1443,7 +1449,10 @@
   "j.gpxin.delAsk": "Remove the imported track from this journal? Your entries and nights don't change.",
   "j.gpxin.big": "The file is over {mb} MB: export it in parts (for example, one file per week).",
   "j.gpxin.empty": "There is no recorded track in the file (track or route points).",
-  "j.gpxin.done": {"one": "Track imported: {km} km over {n} day.", "other": "Track imported: {km} km over {n} days."},
+  "j.gpxin.done": {
+    "one": "Track imported: {km} km over {n} day.",
+    "other": "Track imported: {km} km over {n} days."
+  },
   "j.merged": "“{name}”: {e} new entries and {d} new days.",
   "j.badFile": "Invalid file.",
   "fx.src.parallel": "parallel rate from the database",
@@ -1990,7 +1999,10 @@
   "pc.f.freight": "Freight ceiling",
   "pc.f.freightSrc": "GNV freight fare from {date}",
   "pc.report": "⚑ Report",
-  "pc.ov.mine": {"one": "You have {n} figure you corrected.", "other": "You have {n} figures you corrected."},
+  "pc.ov.mine": {
+    "one": "You have {n} figure you corrected.",
+    "other": "You have {n} figures you corrected."
+  },
   "pc.ov.send": "📨 Send them to the author",
   "pc.f.edit": "Edit ferry",
   "pc.f.operators": "Ferry companies",
@@ -2200,7 +2212,10 @@
   "bk.title": "Backup",
   "bk.last": "Last backup: {date}.",
   "bk.never": "You haven't made a backup yet.",
-  "bk.due": {"one": "Your last backup is {days} days old and you have {n} new entry without a backup. If you lose or break your phone, only what is in a backup is saved.", "other": "Your last backup is {days} days old and you have {n} new entries without a backup. If you lose or break your phone, only what is in a backup is saved."},
+  "bk.due": {
+    "one": "Your last backup is {days} days old and you have {n} new entry without a backup. If you lose or break your phone, only what is in a backup is saved.",
+    "other": "Your last backup is {days} days old and you have {n} new entries without a backup. If you lose or break your phone, only what is in a backup is saved."
+  },
   "bk.dueNever": "You have no backup of your {n} entries yet. If you lose or break your phone, only what is in a backup is saved: keep it off the phone (email, cloud, another phone).",
   "bk.now": "Back up now",
   "bk.share": "Share backup",
@@ -2422,7 +2437,10 @@
   "net.firesEu": "Recent wildfires in Europe and Africa (EFFIS)",
   "net.security": "Changes in travel safety advice (MAEC, UK and US)",
   "net.prices": "Price per fuel station (Spain, France and Italy)",
-  "upd.prices": {"one": "fuel station prices for {n} country", "other": "fuel station prices for {n} countries"},
+  "upd.prices": {
+    "one": "fuel station prices for {n} country",
+    "other": "fuel station prices for {n} countries"
+  },
   "net.search": "Place search",
   "net.tiles": "Street map",
   "net.maps": "Detailed offline map",
@@ -2588,8 +2606,14 @@
   "osmn.empty": "Write what is wrong with the site.",
   "osmn.sent": "Report sent to OpenStreetMap: thanks, it gets better for everyone.",
   "osmn.queued": "Offline: the report will go out by itself when the connection is back.",
-  "osmn.list": {"one": "{n} report to OpenStreetMap", "other": "{n} reports to OpenStreetMap"},
-  "osmn.wait": {"one": "{n} waiting for a connection", "other": "{n} waiting for a connection"},
+  "osmn.list": {
+    "one": "{n} report to OpenStreetMap",
+    "other": "{n} reports to OpenStreetMap"
+  },
+  "osmn.wait": {
+    "one": "{n} waiting for a connection",
+    "other": "{n} waiting for a connection"
+  },
   "site.downloading": "Downloading {i} of {n}…",
   "lim.title": "Restrictions for your vehicle",
   "paths.title": "Type of path",
@@ -2622,7 +2646,10 @@
   "lim.length.tight": "max. length {limit} m: tight (you {mine} m)",
   "lim.weight.load": "max. weight {limit} t: depends on the load (your GVWR {mine} t)",
   "lim.axle.load": "max axle load {limit} t: check your axles (your GVWR {mine} t)",
-  "lim.noRoad": {"one": "{n} leg not checked: OSRM finds no road (track or desert). Restrictions there are unknown: check them yourself.", "other": "{n} legs not checked: OSRM finds no road (tracks or desert). Restrictions there are unknown: check them yourself."},
+  "lim.noRoad": {
+    "one": "{n} leg not checked: OSRM finds no road (track or desert). Restrictions there are unknown: check them yourself.",
+    "other": "{n} legs not checked: OSRM finds no road (tracks or desert). Restrictions there are unknown: check them yourself."
+  },
   "lim.hgv": "no trucks",
   "lim.hgv.soft": "trucks for local access only",
   "lim.motor": "no motor vehicles",
@@ -2891,10 +2918,10 @@
   "hq.mapa.zonas.use": "- One country per row, in alphabetical order in the app's language; those on your route say “on your route”.\n- “Save” on each one, or “Save the zones on my route”, above the list, in one go.\n- To navigate street by street offline, use OsmAnd with its maps.",
   "hq.mapa.gpx.t": "OsmAnd, Organic Maps and GPX",
   "hq.mapa.gpx.what": "GPX and KML are the route and waypoint formats read by OsmAnd, Organic Maps, Google Earth and GPS units. The scenario's files carry the route and, in coloured groups, stops, ferries, refuels, stage nights, ★ My places with your note, restrictions for your vehicle and borders.",
-  "hq.mapa.gpx.use": "- “Export to GPX (OsmAnd)” or “Export to KML (Organic Maps)” and open it in that app.\n- Restrictions are included if you checked them in Route; a land border point is approximate.\n- “Import GPX or KML” adds your tracks or favourites to the map as a layer; “→ Stops” puts its points (or, if it only has tracks, their start and end) at the end of your route, up to 100, and ✕ removes the layer.\n- Each imported track has its own colour; «👁 Hide» takes it off the map without deleting it and «⇄ Reverse» turns it around (careful with one-way streets).\n- «🧭 Follow» picks the track for «🧭 Navigate»: you see the km left and the next point, and it warns you (message, vibration and beep) if you leave it, go the wrong way, or near its points and the fuel stations beside it. One at a time.\n- Your routes recorded in Navigate (⏺ Record) and your marked points (📍) also show here; ⬇ GPX exports them for OsmAnd or another app. The points’ photos and voice notes stay on this phone (they go in the backup with photos).\n- When you stop recording or import a track, the app asks “Is this an outing from today?” with the mode its speed suggests (on foot, bike, motorbike, kayak or other): one tap saves it on that Journal day. On the track you can change the mode or remove it from the day.\n- Author routes: download the GPX of a published route (bikepacking.com, EuroVelo, Wikiloc, your club…) and import it here; it stays only on your phone so you can follow it in Navigate. Respect each site’s terms: they usually allow personal use, not republishing.\n- 🚦 “Suitable for my vehicle?” (on each track, online once): downloads the OpenStreetMap ways it follows and says how many km are suitable 🟢, doubtful 🟡 or not suitable 🔴 for your vehicle and why: surface condition, track type, way width against yours, clearance, weight, access and “4x4 only”. A 4x4 gets through where a car or a motorhome cannot. What the map does not say stays ⚪ “no data”, never suitable by guesswork. On the map, doubtful and unsuitable stretches are amber and red; in Navigate, while following the track, the next one shows. It is doubtful data: always check it on the ground.\n- 🌊 Fords: each ford on the track is compared with your «Max. wading» (Vehicle › Dimensions and weight): deeper, red; close to your limit or with no depth on the map, amber «check before». On the map they show as a circle and Navigate shows the next one. Water rises with rain: always check before crossing.",
+  "hq.mapa.gpx.use": "- “Export to GPX (OsmAnd)” or “Export to KML (Organic Maps)” and open it in that app.\n- Restrictions are included if you checked them in Route; a land border point is approximate.\n- “Import GPX or KML” adds your tracks or favourites to the map as a layer; “→ Stops” puts its points (or, if it only has tracks, their start and end) at the end of your route, up to 100, and ✕ removes the layer.\n- Each imported track has its own colour; «👁 Hide» takes it off the map without deleting it and «⇄ Reverse» turns it around (careful with one-way streets).\n- «🧭 Follow» picks the track for «🧭 Navigate»: you see the km left and the next point, and it warns you (message, vibration and beep) if you leave it, go the wrong way, or near its points and the fuel stations beside it. One at a time.\n- Your routes recorded in Navigate (⏺ Record) and your marked points (📍) also show here; ⬇ GPX exports them for OsmAnd or another app. The points’ photos and voice notes stay on this phone (they go in the backup with photos).\n- When you stop recording or import a track, the app asks “Is this an outing from today?” with the mode its speed suggests (on foot, bike, motorbike, kayak or other): one tap saves it on that Journal day. On the track you can change the mode or remove it from the day.\n- Author routes: download the GPX of a published route (bikepacking.com, EuroVelo, Wikiloc, your club…) and import it here; it stays only on your phone so you can follow it in Navigate. Respect each site’s terms: they usually allow personal use, not republishing.\n- 🚦 “Suitable for my vehicle?” (on each track, online once): downloads the OpenStreetMap ways it follows and says how many km are suitable 🟢, doubtful 🟡 or not suitable 🔴 for your vehicle and why: surface condition, track type, way width against yours, clearance, weight, access and “4x4 only”. A 4x4 gets through where a car or a motorhome cannot. What the map does not say stays ⚪ “no data”, never suitable by guesswork. On the map, doubtful and unsuitable stretches are amber and red; in Navigate, while following the track, the next one shows. It is doubtful data: always check it on the ground.\n- 🌊 Fords: each ford on the track is compared with your «Max. wading» (Vehicle › Dimensions and weight): deeper, red; close to your limit or with no depth on the map, amber «check before». On the map they show as a circle and Navigate shows the next one. Water rises with rain: always check before crossing.\n- ✔ «Checked»: marks the track as driven by you today (the ones you record come already marked). It tells what you have seen with your own eyes from what the map or someone else's file says; tap again to remove it.",
   "hq.mapa.roadbook.t": "📋 Roadbook",
   "hq.mapa.roadbook.what": "The route as a list of boxes, like a rally roadbook:\n- Km from the start, km from the previous box, an icon (🏁 start and finish, 📍 stop or point, 🛂 border, ⛴ port or ferry, ⛽ fuel station) and the name.\n- If you follow a GPX track (🧭 Follow), it comes from its points; otherwise from the route stops and fuel stations within 2 km of the line.\n- After each stop, the terrain ahead (track, mountain…).\n- By vehicle: 4x4 and motorbike, with the CAP of each box of the track (heading leaving it); truck and motorhome, with long descents; bicycle and on foot, with climbs and time from the start at your average instead of the trip distance.\n- ✏️ Make editable: the boxes of the track you follow become your notes. Change km, icon, text, danger (! to !!!) and remark; add, duplicate or delete; ↶ undoes and ↷ redoes.\n- The track (the GPX) is never changed: notes are stored apart, tied to their km and position.\n- If you reverse or change the track, it tells you; 📌 Re-place puts each note back by its position.\n- ⚙️ Generate notes suggests the track's notes by profile (Rally, Adventure, Overland, Road or Hiking; by default, your vehicle's): start, finish, points, fuel stations, turns and “Continue” after many km with nothing.\n- It only looks at the track's shape, offline: it does not know if there is another path. So each suggestion shows its confidence (Sure, Likely or Doubtful).\n- 🗺 Online, “Download junctions from OpenStreetMap” fetches the paths next to the track: it then knows where there is a junction and whether you go straight, turn or take a fork, and where there are roundabouts, fords, bridges, tunnels, barriers and surface changes. What comes from there shows “OSM”.\n- With that data, a turn with no junction nearby is a bend and stays Doubtful.",
-  "hq.mapa.roadbook.use": "- Map › 📋 Roadbook shows it all; 🖨 Print puts it on paper.\n- In Navigate, the “Roadbook” item (turn it on in Settings › Driving mode) shows the next box large, how many km away, and the two after it; “Whole roadbook” opens the list with what you passed in grey.\n- Along a track it moves with the GPS; along the route, with “Arrived ▶”.\n- Works offline.\n- ⬇ File saves the track with its notes for another phone or person; 📂 Open roadbook loads it, ready to follow in Navigate.\n- ⬇ GPX with notes takes them as points to other apps (number, icon and text; km, CAP, danger and remark in the description).\n- ↺ Back to automatic deletes your notes and returns to the track's boxes.\n- In ⚙️ Generate notes, change the minimum turn and the distances between notes if you get too many or too few.\n- Review each suggestion: ✓ OK, ✕ Discard or edit it (editing marks it reviewed). “Accept the sure ones” accepts those that come from data. Generating again only changes what you have not reviewed.\n- In the table and in Navigate, “?” marks suggestions you have not reviewed yet.\n- Download the OpenStreetMap junctions before you leave: they are saved with the track and the generator uses them offline. A path on the map is not necessarily legal or passable.\n- In Navigate, following a track with your notes: the next one advances when you PASS it, not when you get close (two junctions in a row are not skipped), and a GPS jump does not move it. ◀ ▶ or the remote's ↑ ↓ go to the previous or next; what you pick by hand stays for about 300 m, then the GPS takes over again. If you overshoot a junction and turn back, it shows again. It warns once as you approach each note.\n- In a 4x4 or on a motorbike, each note shows its junction drawing, as in a rally roadbook: you arrive from the bottom, the thick arrow is where you go and the thin lines are the other roads (from the downloaded OpenStreetMap junctions; without them, only the turn).\n- ☆ Save as symbol keeps a note (icon, text and danger) in “My symbols” to reuse it in one tap (Xeito Pro). They travel with your settings when you sync.\n- 🖨 Print gives the roadbook on A4, with each junction drawing. 🧻 148 mm roll prepares it for motorbike and 4x4 roll holders, and 📄 PDF with photos adds the coordinates and the photo of each box (from its marked point); both are Xeito Pro (★). In the print dialog you can choose “Save as PDF”.\n- While recording in Navigate, 📍 Mark and then “📋 Note” (turn, danger, ford…) and ! to !!!: when you stop recording, its roadbook is made with those notes, their photo and voice note. When you follow it, Navigate shows the photo and voice of the next one before you get there.\n- 🔎 Review (when editing): before you go, sharp turns of the track without a note, arrows pointing the wrong way, notes almost on top of another, long stretches without any (by your vehicle profile), unreviewed proposals and notes without text. “See” takes you to the note; “＋ Add” adds the missing one.\n- On a motorbike and in a 4x4, Navigate shows the boxes large, like a rally roadbook; what each one shows, in Settings › Driving mode › Large boxes. In portrait with the map, the map sits on top: 📍 Mark and ⏺ Record show only their icon, the next stop is one line at the bottom and the map credits are one line that opens when you tap it.",
+  "hq.mapa.roadbook.use": "- Map › 📋 Roadbook shows it all; 🖨 Print puts it on paper.\n- In Navigate, the “Roadbook” item (turn it on in Settings › Driving mode) shows the next box large, how many km away, and the two after it; “Whole roadbook” opens the list with what you passed in grey.\n- Along a track it moves with the GPS; along the route, with “Arrived ▶”.\n- Works offline.\n- ⬇ File saves the track with its notes for another phone or person; 📂 Open roadbook loads it, ready to follow in Navigate.\n- ⬇ GPX with notes takes them as points to other apps (number, icon and text; km, CAP, danger and remark in the description).\n- ↺ Back to automatic deletes your notes and returns to the track's boxes.\n- In ⚙️ Generate notes, change the minimum turn and the distances between notes if you get too many or too few.\n- Review each suggestion: ✓ OK, ✕ Discard or edit it (editing marks it reviewed). “Accept the sure ones” accepts those that come from data. Generating again only changes what you have not reviewed.\n- In the table and in Navigate, “?” marks suggestions you have not reviewed yet.\n- Download the OpenStreetMap junctions before you leave: they are saved with the track and the generator uses them offline. A path on the map is not necessarily legal or passable.\n- In Navigate, following a track with your notes: the next one advances when you PASS it, not when you get close (two junctions in a row are not skipped), and a GPS jump does not move it. ◀ ▶ or the remote's ↑ ↓ go to the previous or next; what you pick by hand stays for about 300 m, then the GPS takes over again. If you overshoot a junction and turn back, it shows again. It warns once as you approach each note.\n- In a 4x4 or on a motorbike, each note shows its junction drawing, as in a rally roadbook: you arrive from the bottom, the thick arrow is where you go and the thin lines are the other roads (from the downloaded OpenStreetMap junctions; without them, only the turn).\n- ☆ Save as symbol keeps a note (icon, text and danger) in “My symbols” to reuse it in one tap (Xeito Pro). They travel with your settings when you sync.\n- 🖨 Print gives the roadbook on A4, with each junction drawing. 🧻 148 mm roll prepares it for motorbike and 4x4 roll holders, and 📄 PDF with photos adds the coordinates and the photo of each box (from its marked point); both are Xeito Pro (★). In the print dialog you can choose “Save as PDF”.\n- While recording in Navigate, 📍 Mark and then “📋 Note” (turn, danger, ford…) and ! to !!!: when you stop recording, its roadbook is made with those notes, their photo and voice note. When you follow it, Navigate shows the photo and voice of the next one before you get there.\n- 🔎 Review (when editing): before you go, sharp turns of the track without a note, arrows pointing the wrong way, notes almost on top of another, long stretches without any (by your vehicle profile), unreviewed proposals and notes without text. “See” takes you to the note; “＋ Add” adds the missing one.\n- On a motorbike and in a 4x4, Navigate shows the boxes large, like a rally roadbook; what each one shows, in Settings › Driving mode › Large boxes. In portrait with the map, the map sits on top: 📍 Mark and ⏺ Record show only their icon, the next stop is one line at the bottom and the map credits are one line that opens when you tap it.\n- ✔ «Checked» on each cell in the editor: you saw it on the ground that day (those you mark while recording come that way). In the table and in Navigate it shows a ✔. It does not travel in the roadbook file you give to someone else.",
   "hq.ruta.nombre.t": "Name and base route",
   "hq.ruta.nombre.what": "The active scenario's name and the base routes that come with the app.",
   "hq.ruta.nombre.use": "- Change the name by typing.\n- Choosing a base route replaces the legs, days and name of the active scenario: duplicate it first in Scenarios if you want to keep it.\n- When you load it, its days per country are spread as nights at the stops according to your km per day, so the stages last the same (days passing through other countries count too).\n- They are spread again by themselves if the real km, your km per day or the vehicle change, until you change stops, nights or days yourself.",
@@ -3848,15 +3875,27 @@
   "orig.noDir": "You have not chosen a folder yet: until then, the originals wait in the app.",
   "orig.denied": "No permission to write to the folder.",
   "orig.noName": "There is no free file name in the folder.",
-  "orig.move": {"one": "Move {n} original to the folder", "other": "Move {n} originals to the folder"},
-  "orig.moved": {"one": "{n} original moved to the folder.", "other": "{n} originals moved to the folder."},
+  "orig.move": {
+    "one": "Move {n} original to the folder",
+    "other": "Move {n} originals to the folder"
+  },
+  "orig.moved": {
+    "one": "{n} original moved to the folder.",
+    "other": "{n} originals moved to the folder."
+  },
   "orig.moveSome": "Moved: {n}. {bad} could not be moved: they stay in the app.",
-  "orig.waiting": {"one": "{n} original is waiting to go to the folder.", "other": "{n} originals are waiting to go to the folder."},
+  "orig.waiting": {
+    "one": "{n} original is waiting to go to the folder.",
+    "other": "{n} originals are waiting to go to the folder."
+  },
   "orig.fail": "The original could not be saved (the day photo is saved).",
   "orig.full": "The phone is out of space: delete photos or maps you don't use, or free up space on the phone.",
   "orig.low": "Little space left for the app ({free}): make a backup and free up space.",
   "orig.used": "The app takes up {used} (photos and maps included).",
-  "orig.inApp": {"one": "It keeps {n} original.", "other": "It keeps {n} originals."},
+  "orig.inApp": {
+    "one": "It keeps {n} original.",
+    "other": "It keeps {n} originals."
+  },
   "orig.free": "The browser lets it use up to {free} more.",
   "orig.realFree": "The browser does not tell the phone's real free space: check it in the phone settings (Storage).",
   "orig.unknown": "This browser does not tell how much the app takes up.",
@@ -3882,6 +3921,8 @@
   "rb.redo": "Redo",
   "rb.add": "Add after",
   "rb.dup": "Duplicate",
+  "rb.check": "Checked",
+  "rb.checked": "Checked on {date}",
   "rb.del": "Delete note {n}",
   "rb.n": "Note {n}",
   "rb.text": "What's there",
@@ -3892,14 +3933,20 @@
   "rb.file": "File",
   "rb.gpx": "GPX with notes",
   "rb.open": "Open roadbook",
-  "rb.opened": {"one": "Roadbook “{name}” opened ({n} note): you follow it in Navigate.", "other": "Roadbook “{name}” opened ({n} notes): you follow it in Navigate."},
+  "rb.opened": {
+    "one": "Roadbook “{name}” opened ({n} note): you follow it in Navigate.",
+    "other": "Roadbook “{name}” opened ({n} notes): you follow it in Navigate."
+  },
   "rb.bad": "That file is not a roadbook from the app.",
   "rb.drop": "Back to automatic",
   "rb.mine": "your notes for “{name}”",
   "rb.stale": "The track changed since you made its notes (for example, you reversed it). They are placed by their position: check them and tap Re-place to save them that way.",
   "rb.fix": "Re-place",
   "rb.fixed": "Notes re-placed on the track.",
-  "rb.from.mine": {"one": "Your notes for the track “{name}” ({n}). The track is not changed.", "other": "Your notes for the track “{name}” ({n}). The track is not changed."},
+  "rb.from.mine": {
+    "one": "Your notes for the track “{name}” ({n}). The track is not changed.",
+    "other": "Your notes for the track “{name}” ({n}). The track is not changed."
+  },
   "rb.gen": "Generate notes",
   "rb.gen.profile": "Profile",
   "rb.gen.p.rally": "Rally (many and precise)",
@@ -3913,7 +3960,10 @@
   "rb.gen.fuel": "Fuel stations",
   "rb.gen.note": "Only from the track's shape, offline: a sharp turn is usually a junction and a smooth one a bend. Each suggestion shows its confidence: review them. What you already reviewed is kept.",
   "rb.gen.go": "Generate",
-  "rb.gen.done": {"one": "{n} suggested note to review.", "other": "{n} suggested notes to review."},
+  "rb.gen.done": {
+    "one": "{n} suggested note to review.",
+    "other": "{n} suggested notes to review."
+  },
   "rb.g.slightL": "Bear left",
   "rb.g.slightR": "Bear right",
   "rb.g.turnL": "Turn left",
@@ -3921,7 +3971,10 @@
   "rb.g.sharpL": "Sharp left",
   "rb.g.sharpR": "Sharp right",
   "rb.g.go": "Continue",
-  "rb.pending": {"one": "{n} suggestion to review", "other": "{n} suggestions to review"},
+  "rb.pending": {
+    "one": "{n} suggestion to review",
+    "other": "{n} suggestions to review"
+  },
   "rb.okSure": "Accept the sure ones",
   "rb.ok": "OK",
   "rb.no": "Discard",
@@ -3946,7 +3999,10 @@
   "rb.osm.again": "Download again",
   "rb.osm.use": "Use junctions and obstacles from OpenStreetMap ({date}, {n})",
   "rb.osm.busy": "Downloading from OpenStreetMap: {i} of {n}…",
-  "rb.osm.done": {"one": "OpenStreetMap: {n} junction or obstacle on the track.", "other": "OpenStreetMap: {n} junctions and obstacles on the track."},
+  "rb.osm.done": {
+    "one": "OpenStreetMap: {n} junction or obstacle on the track.",
+    "other": "OpenStreetMap: {n} junctions and obstacles on the track."
+  },
   "rb.osm.fail": "Could not download from OpenStreetMap: {error}",
   "rb.osm.note": "Online, once: the paths within 20 m of the track. Saved with the track, then it works offline. Data © OpenStreetMap (ODbL): the map may be out of date and does not say whether a track is legal or passable.",
   "rb.warn": "In {km} km: {what}",
