@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.345.0 · 2026-12-22
+- 🧭 Navegar se abre mucho antes con conexión: el mapa prepara solo las zonas que se ven, y no las de todos los países a la vez. También se nota al abrir el Mapa. (PR 000)
+
 ## 2.335.0 · 2026-12-22
 - 🧭 Navegar con viñetas grandes y mapa: la siguiente parada y ⋯ ✕ van pegados arriba del todo, y el aviso «Pantalla apagada=no GPS», con el ⚠️ más pequeño, en el borde de abajo del mapa, en la misma línea que los créditos (al tocarlos se ven enteros). Sin barras de desplazamiento grises y sin que asome nada bajo Anterior/Llegué. (PR 262)
 

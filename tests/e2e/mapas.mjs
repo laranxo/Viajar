@@ -37,6 +37,34 @@ export default async () => {
     assert.deepEqual(errors, []);
   });
 
+  await ok('mapa propio: solo se ponen en el mapa las zonas que se ven, en Planificar y en Navegar, y cambian al moverlo', async () => {
+    const idx = JSON.parse(MAP_INDEX), far = 60; // 60 zonas lejos de la ruta (Asia), como al añadir países
+    for (let i = 0; i < far; i++) idx.countries[`ZZ-${i}`] = {name: `Lejos ${i}`, country: 'ZZ', file: `ZZ-${i}.pmtiles`, bytes: 1e6, maxzoom: 6, bbox: [90 + i, 20, 91 + i, 40]};
+    const layers = () => page.$$eval('.leaflet-tile-pane > .leaflet-layer', l => l.length);
+    const zoom = async (k, n) => { for (let i = 0; i < n && await page.$(`.leaflet-control-zoom-${k}:not(.leaflet-disabled)`); i++) { await page.click(`.leaflet-control-zoom-${k}`); await page.waitForTimeout(350); } };
+    try {
+      HF_INDEX.maps = JSON.stringify(idx);
+      await page.evaluate(async () => { (await import('./js/model.js')).S.settings.mapBase = 'own'; await (await import('./js/basemap.js')).mapIndex(); });
+      await go('panel'); await go('mapa'); await page.waitForSelector('.leaflet-tile-pane > .leaflet-layer', {state: 'attached', timeout: 10000});
+      const near = await layers();
+      assert.ok(near > 0 && near < 10, `Planificar: ${near} capas`); // i18n: no
+      assert.match(await page.textContent('.leaflet-control-attribution'), /OpenStreetMap/, 'los créditos, a la vista');
+      await zoom('out', 12);
+      assert.ok(await layers() >= far, `con el mundo a la vista, todas: ${await layers()}`); // i18n: no
+      const z = await page.$$eval('.leaflet-tile-pane > .leaflet-layer', l => l.map(x => +x.style.zIndex));
+      // MA-N está descargado: encima de las que se leen de la red, se viera cuando se viera
+      assert.equal(new Set(z).size, z.length, 'cada zona con su sitio'); // i18n: no
+      assert.ok(z[0] === Math.max(...z) && z[0] > far + 3, `la descargada, encima: ${z}`); // i18n: no
+      await zoom('in', 7);
+      assert.ok(await layers() < 10, `al acercarse, solo las cercanas: ${await layers()}`); // i18n: no
+      await go('panel'); await go('mapa'); await page.click('.mapmodes [data-act=driveOn]');
+      await page.waitForSelector('.navi .leaflet-tile-pane > .leaflet-layer', {state: 'attached', timeout: 10000});
+      assert.ok(await layers() < 10, `Navegar: ${await layers()} capas`); // i18n: no
+      await page.click('[data-act=driveOff]');
+    } finally { HF_INDEX.maps = null; await page.evaluate(async () => { await (await import('./js/basemap.js')).mapIndex(); }); }
+    assert.deepEqual(errors, []);
+  });
+
   await ok('mapa propio: una descarga cortada sigue por donde iba (A-16)', async () => {
     await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url; }, HF0 + 'resolve/main');
     await page.evaluate(async n => { const B = await import('./js/basemap.js'); B.DL.part = Math.ceil(n / 4); await B.removeMap({file: 'MA-N.pmtiles'}); }, MAPS['MA-N'].length);

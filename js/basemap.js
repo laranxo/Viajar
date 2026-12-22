@@ -225,42 +225,79 @@ class RedirectedSource {
   }
 }
 
-/** Fuente PMTiles: la copia del móvil si existe (lee trozos del archivo), si no la web por rangos. */
-async function source(c, info, set = 'maps') {
+/** Fuente PMTiles de una zona, {src, saved}: la copia del móvil si existe (lee trozos del archivo), si no la web por rangos; null si no hay. */
+async function source(c, info, set) {
   const hit = await (await caches.open(CACHE)).match(SETS[set].local + info.file);
   if (hit) {
     // El archivo se lee la primera vez que se pide una tesela suya: solo ocupan memoria los mapas que se ven
     // (cada uno puede pasar de 80 MB y iOS cierra la app si usa demasiada).
     let blob = null;
-    return new window.pmtiles.PMTiles({getKey: () => set + c, getBytes: async (offset, length) => ({data: await (await (blob ??= hit.blob())).slice(offset, offset + length).arrayBuffer()})});
+    return {saved: true, src: new window.pmtiles.PMTiles({getKey: () => set + c,
+      getBytes: async (offset, length) => ({data: await (await (blob ??= hit.blob())).slice(offset, offset + length).arrayBuffer()})})};
   }
-  return navigator.onLine ? new window.pmtiles.PMTiles(new RedirectedSource(setUrl(set) + info.file)) : null;
+  return navigator.onLine ? {saved: false, src: new window.pmtiles.PMTiles(new RedirectedSource(setUrl(set) + info.file))} : null;
 }
 const bounds = b => [[b[1], b[0]], [b[3], b[2]]];
 
-/** Capa de Leaflet con todos los países disponibles (los descargados aunque no haya red). */
+/** Cuánto más allá de lo que se ve (en tamaños de pantalla) se preparan las zonas, para que al mover el mapa ya estén. */
+const ZONE_PAD = 0.5;
+/** ¿Toca la zona [oeste, sur, este, norte] lo que se ve ({w, s, e, n})? También en las copias del mundo (longitudes de más de ±180°). */
+export const inView = ([w, s, e, n], v) => s <= v.n && n >= v.s && Math.floor((v.e - w) / 360) >= Math.ceil((v.w - e) / 360);
+/**
+ * Capa que solo tiene en el mapa las zonas que tocan lo que se ve (zones: [{bbox, make}]; make() crea su capa la primera
+ * vez) y las cambia al moverlo. Con las 203 zonas de mapa y las 203 de relieve puestas a la vez, entrar en Navegar
+ * bloqueaba el móvil varios segundos (2026-12-22): Leaflet recalcula la página por cada capa de teselas.
+ * options: attribution (créditos, siempre a la vista) y maxZoom (límite del mapa, haya o no zonas a la vista).
+ */
+function zonesLayer(L, zones, options) {
+  const Zones = L.Layer.extend({
+    options,
+    beforeAdd(map) { map._addZoomLimit(this); },
+    onAdd(map) { map.on('moveend', this.sync, this); this.sync(); }, // i18n: no (evento de Leaflet)
+    onRemove(map) {
+      map.off('moveend', this.sync, this); // i18n: no (evento de Leaflet)
+      map._removeZoomLimit(this);
+      zones.forEach(z => z.layer?.removeFrom(map));
+    },
+    sync() {
+      const map = this._map, b = map.getBounds().pad(ZONE_PAD), v = {w: b.getWest(), s: b.getSouth(), e: b.getEast(), n: b.getNorth()};
+      for (const z of zones) {
+        if (inView(z.bbox, v)) (z.layer ??= z.make()).addTo(map);
+        else z.layer?.removeFrom(map);
+      }
+    }
+  });
+  return new Zones();
+}
+/**
+ * Las zonas del índice que se pueden leer (guardadas o con conexión), para zonesLayer; layer(fuente, opciones, info): su
+ * capa. El orden donde se pisan no depende de cuál se vio antes: las guardadas, encima de las que se leen de la red (que
+ * sin cobertura pintan el fondo liso), y luego el del índice.
+ */
+async function readable(index, set, layer) {
+  const all = Object.entries(index.countries), got = await Promise.all(all.map(([c, info]) => source(c, info, set)));
+  return all.flatMap(([, info], i) => got[i] ? {bbox: info.bbox,
+    make: () => layer(got[i].src, {bounds: bounds(info.bbox), zIndex: i + 1 + (got[i].saved ? all.length : 0)}, info)} : []);
+}
+
+/** Capa de Leaflet con los países disponibles (los descargados aunque no haya red); en el mapa, solo los que se ven. */
 export async function ownBaseLayer(L, index) {
-  const group = L.layerGroup();
-  if (!index || !window.protomapsL || !window.pmtiles) return group;
-  for (const [c, info] of Object.entries(index.countries)) {
-    const url = await source(c, info);
-    if (url) group.addLayer(window.protomapsL.leafletLayer({url, flavor: 'light', lang: getLang(), maxDataZoom: info.maxzoom, attribution: attribution(), bounds: bounds(info.bbox)}));
-  }
-  return group;
+  if (!index || !window.protomapsL || !window.pmtiles) return L.layerGroup();
+  const zones = await readable(index, 'maps', (url, opts, info) => window.protomapsL.leafletLayer({...opts, url, flavor: 'light', lang: getLang(),
+    maxDataZoom: info.maxzoom, attribution: ''})); // los créditos, en la capa que las junta
+  return zonesLayer(L, zones, {attribution: attribution()});
 }
 
 /**
- * Capa de sombreado de relieve: una por zona (las descargadas aunque no haya red), en el panel «pane» del mapa,
- * que la pinta en modo multiplicar (el blanco del llano no tapa nada). Pasado su zoom máximo se amplían sus teselas.
+ * Capa de sombreado de relieve: una por zona a la vista (las descargadas aunque no haya red), en el panel «pane» del
+ * mapa, que la pinta en modo multiplicar (el blanco del llano no tapa nada). Pasado su zoom máximo se amplían sus teselas.
  */
 export async function reliefLayer(L, index, pane) {
-  const group = L.layerGroup();
-  if (!index || !window.pmtiles?.leafletRasterLayer) return group;
-  for (const [c, info] of Object.entries(index.countries)) {
-    const src = await source(c, info, 'relief');
-    // Las teselas de relieve son decoración: alt vacío para que el lector de pantalla no las lea (WCAG 1.1.1; PMTiles no lo pone)
-    if (src) group.addLayer(window.pmtiles.leafletRasterLayer(src, {pane, maxNativeZoom: info.maxzoom, maxZoom: 19, bounds: bounds(info.bbox), attribution: reliefAttribution()})
-      .on('tileloadstart', e => { e.tile.alt = ''; }));
-  }
-  return group;
+  if (!index || !window.pmtiles?.leafletRasterLayer) return L.layerGroup();
+  // Las teselas de relieve son decoración: alt vacío para que el lector de pantalla no las lea (WCAG 1.1.1; PMTiles no lo pone)
+  const zones = await readable(index, 'relief', (src, opts, info) => window.pmtiles.leafletRasterLayer(src,
+    {...opts, pane, maxNativeZoom: info.maxzoom, maxZoom: RELIEF_ZOOM}).on('tileloadstart', e => { e.tile.alt = ''; }));
+  return zonesLayer(L, zones, {attribution: reliefAttribution(), maxZoom: RELIEF_ZOOM});
 }
+/** Zoom hasta el que se amplía el relieve (el del mapa de OpenStreetMap). */
+const RELIEF_ZOOM = 19;
