@@ -69,9 +69,17 @@ export default async () => {
     HF_INDEX.maps = JSON.stringify(all);
     const ask = () => page.evaluate(async () => { await (await import('./js/mapask.js')).askMaps(); });
     const seen = () => page.isVisible('#ask');
-    // rastro de lo guardado paso a paso, para el mensaje si falla
-    const trail = [], step = async k => { trail.push(`${k}: ${await page.evaluate(async () => { const was = window.e2eMark; window.e2eMark = 1; const c = await caches.open('xeito-maps-v1');
-      return JSON.stringify({recargada: !was, cachés: await caches.keys(), claves: (await c.keys()).map(k => new URL(k.url).pathname), uso: await navigator.storage?.estimate?.().catch(() => null)}); })}`); };
+    // Lo guardado, paso a paso. En el WebKit de las pruebas la caché se ha vaciado a mitad: con un testigo que la app no
+    // conoce se distingue si lo borra la app (falla) o lo pierde el navegador (se dice y se vuelve a descargar).
+    const kept = async k => {
+      const st = await page.evaluate(async () => { const again = !window.e2eMark; window.e2eMark = 1; const c = await caches.open('xeito-maps-v1');
+        return {recargada: again, mapa: (await c.keys()).some(r => r.url.endsWith('/MA-N.pmtiles')), testigo: await caches.has('e2e-testigo'), caches: await caches.keys()}; });
+      if (st.mapa) return true;
+      console.log(`  ⚠ caché de mapas vacía en «${k}»: ${JSON.stringify(st)}`);
+      assert.equal(st.testigo, false, `la app ha borrado un mapa guardado en «${k}»`);
+      await keep(); return false;
+    };
+    const keep = () => page.evaluate(async () => { const B = await import('./js/basemap.js'); await (await caches.open('e2e-testigo')).put('x', new Response('x')); await B.downloadMap((await B.mapIndex()).countries['MA-N']); });
     let active = null; // aquí y no en la página: en WebKit, ir a otro # puede recargarla
     try {
       active = await page.evaluate(async () => { const B = await import('./js/basemap.js'), {S, DB, newScenario, save} = await import('./js/model.js'), was = S.active; await B.mapIndex();
@@ -79,11 +87,11 @@ export default async () => {
         sc.name = 'Mapas e2e'; sc.legs = [{a: id('Marrakech'), b: id('Agadir'), terrain: 'convencional', km: null, toll: null, ferryEur: null}]; S.scenarios.push(sc); S.active = sc.id; await save(); return was; });
       const miss = () => page.evaluate(async () => { const [{missingMaps}, {compute}, {scn}] = await Promise.all(['mapask', 'calc', 'model'].map(m => import(`./js/${m}.js`))); return (await missingMaps(compute(scn()))).map(x => x[0]); });
       assert.deepEqual(await miss(), ['MA-S'], 'solo la zona que pisa la ruta y no está guardada');
-      await step('antes'); await go('mapa'); await step('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForTimeout(1800); await step('roadbook');
+      await kept('antes'); await page.evaluate(async () => { await (await caches.open('e2e-testigo')).put('x', new Response('x')); });
+      await go('mapa'); await kept('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForTimeout(1800); await kept('roadbook');
       assert.equal(await seen(), false, 'al abrir el roadbook, nada');
-      await page.click('.mapmodes [data-act=mapPlan]'); await step('planificar'); await page.click('.mapmodes [data-act=driveOn]'); await step('navegar');
-      await page.waitForSelector('#ask:not([hidden])', {timeout: 9000}).catch(async e => { throw new Error(`${e.message} · ${await page.evaluate(async () => { const {scn} = await import('./js/model.js'), {driving} = await import('./js/drive.js'), B = await import('./js/basemap.js');
-        return JSON.stringify({viaje: scn()?.name, driving: driving(), online: navigator.onLine, hash: location.hash, saved: await B.savedMaps(), idx: Object.keys((await B.quickIndex())?.countries || {}), asked: localStorage.getItem('xo.mapas')}); })} · faltan ${await miss()} · ${trail.join(' · ')}`); });
+      await page.click('.mapmodes [data-act=mapPlan]'); await kept('planificar'); await page.click('.mapmodes [data-act=driveOn]');
+      await page.waitForSelector('#ask:not([hidden])', {timeout: 9000}).catch(async e => { if (await kept('navegar')) throw e; await ask(); await page.waitForSelector('#ask:not([hidden])', {timeout: 3000}); });
       const txt = (await page.textContent('#ask summary')).trim();
       assert.equal(txt, '🗺️ Te falta 1 mapa de tu ruta para ir sin cobertura');
       assert.match(await page.textContent('#ask [data-ask=get]'), /^Descargar · [\d,.]+ MB$/);
@@ -107,6 +115,7 @@ export default async () => {
     } finally {
       HF_INDEX.maps = null; delete MAPS['MA-S']; await page.context().setOffline(false);
       await page.evaluate(async active => { const {S, save} = await import('./js/model.js'), B = await import('./js/basemap.js'); S.scenarios = S.scenarios.filter(s => s.name !== 'Mapas e2e'); if (active) S.active = active; localStorage.removeItem('xo.mapas'); await B.removeMap({file: 'MA-S.pmtiles'}); await B.mapIndex(); await save(); }, active);
+      await kept('final'); await page.evaluate(() => caches.delete('e2e-testigo'));
       await page.evaluate(async () => (await import('./js/events.js')).render());
     }
     assert.deepEqual(errors, []);
