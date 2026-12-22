@@ -34,11 +34,11 @@ const H = {
   "js/i18n.js": "a9a85272fe17",
   "js/dbtext.js": "35fbd33b485a",
   "js/brands.js": "1beb88252dab",
-  "locales/es.json": "0ba122344751",
-  "locales/en.json": "7e7e850f38d2",
-  "locales/fr.json": "f943d5740cf3",
-  "locales/de.json": "c9794e10c775",
-  "locales/it.json": "97fa4a8c33ca",
+  "locales/es.json": "1150d99fce28",
+  "locales/en.json": "71acb3340044",
+  "locales/fr.json": "42686ab20390",
+  "locales/de.json": "2fdec43b5d35",
+  "locales/it.json": "bf5db096756a",
   "js/money.js": "0a185c8b0c3c",
   "js/fxcalc.js": "e13d48428ce5",
   "js/theme.js": "4be14c12f79d",
@@ -51,7 +51,7 @@ const H = {
   "js/stats.js": "640f21da48bc",
   "js/nav.js": "4f0bf56248d0",
   "js/menu.js": "46d812664be3",
-  "js/fold.js": "a7f42128c1ec",
+  "js/fold.js": "92a9a68a077f",
   "js/maxi.js": "4f4e77793155",
   "js/scrollnav.js": "e07496841468",
   "js/trip.js": "9d148ca470a5",
@@ -135,7 +135,7 @@ const H = {
   "js/views/mapa.js": "63763669b7e3",
   "js/mapsui.js": "8ce5b147c72a",
   "js/mapdefs.js": "0c73afafa2a6",
-  "js/views/ruta.js": "b011cd346ab4",
+  "js/views/ruta.js": "54a254d43d2e",
   "js/views/combustible.js": "5db84b4376a2",
   "js/views/presupuesto.js": "42701ad2aed7",
   "js/views/calendario.js": "c24fc6b8cece",
@@ -216,7 +216,7 @@ const H = {
   "js/curves.js": "fad844c4c775",
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
-  "CHANGELOG.md": "9e141d8d9ce6"
+  "CHANGELOG.md": "aa5260c99785"
 };
 const HASHES = 'sw-huellas', PREFIX = 'xeito-overland-v';
 // Una versión nueva copia de la caché de la anterior lo que no cambió (misma huella; los datos, que se ponen al día
