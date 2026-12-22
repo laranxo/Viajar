@@ -41,7 +41,7 @@ export default async () => {
     // más mapa: casi dos tercios de la pantalla; encima, una línea corta (con ? a la ayuda) y los botones de icono
     const share = await page.evaluate(() => document.querySelector('.navmap').getBoundingClientRect().height / innerHeight);
     assert.ok(share > 0.6, `el mapa ocupa ${share}`); // i18n: no
-    assert.match(await page.textContent('.navmap .drive-top .chip'), /Pantalla apagada = sin GPS/); // i18n: no
+    assert.match(await page.textContent('.navmap .drive-top .chip'), /Pantalla apagada=no GPS/); // i18n: no
     assert.ok(await page.$('.navmap .drive-top .chip .hq') && await page.$('.navmap [data-act=driveOff][aria-label]'), 'con ? y ✕');
     // el aviso entero, la primera vez
     await page.waitForFunction(() => /Con la pantalla apagada o en otra app, el GPS se para\. Actualmente, se está trabajando en ello/.test(document.querySelector('#toast')?.textContent || ''));

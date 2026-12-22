@@ -894,6 +894,7 @@ button.hq{width:24px;height:24px} /* mínimo de WCAG 2.2 (2.5.8): 24 px */
 .navi:has(.rb-cards) .drive-top.mini .chip{position:absolute;z-index:900;left:0;bottom:0;margin:0;max-width:62%;min-height:0;gap:2px;
   padding:0 1px 0 6px;border-radius:0 8px 0 0;font-size:0.75rem;line-height:18px;background:color-mix(in srgb,var(--card) 88%,transparent)}
 .navi:has(.rb-cards) .drive-top.mini .chip>.hq{width:16px;height:16px;font-size:0.625rem}
+.drive-top .chip .ic{font-style:normal}.navi:has(.rb-cards) .drive-top.mini .chip .ic{font-size:0.75em} /* ⚠️ más pequeño (Manu) */
 .navi:has(.rb-cards) .leaflet-bottom.leaflet-left{bottom:22px} /* la escala, encima de esa línea */
 .navi .drive:has(.rb-cards) .drive-next{top:4px;left:8px;right:100px}
 .navi:has(.rb-cards) .drive-next .cty{display:none}
