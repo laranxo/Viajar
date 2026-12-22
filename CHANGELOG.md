@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.327.0 · 2026-12-22
+- ✎ La flecha grande de cada viñeta (en 4x4 y moto) se cambia en «Editar viñetas › ✎ Flecha del cruce»: por dónde sigues (y de 15 en 15°), los otros caminos y rotonda; «↺ Automática» vuelve a la de la pista. Va con la viñeta y en el archivo del roadbook. (PR 255)
+- ★ «Guardar como símbolo» guarda también tu flecha, aunque la viñeta no tenga texto: tus flechas, en «Mis símbolos» (Xeito Pro). (PR 255)
+
 ## 2.326.0 · 2026-12-22
 - 🛕 Tres países nuevos en el subcontinente indio: India, Nepal y Pakistán, con gasóleo, cambio, visados, Carnet de Passages, peajes, coste de vida, talleres y teléfonos de emergencia. Ninguno tiene Carta Verde. (PR 253)
 - ⚠️ El aviso de Exteriores sale claro: en Pakistán, «buena parte del territorio no es seguro», Baluchistán totalmente desaconsejado y el tramo de la carretera del Karakórum entre Abbottabad y Gilgit «especialmente desaconsejable», con un aviso en rojo en el plan si tu ruta pasa por él; en la India y Nepal, las zonas que conviene evitar, también en los avisos del plan. (PR 253)

@@ -451,7 +451,7 @@ on('click', 'mapPlan', () => { rbOpen = false; render(); });
 on('click', 'rbPrint', el => {
   // en papel, cada casilla con su posición y el dibujo de su cruce (también en coche o camión: el papel es de rally)
   const ly = followed(), T = ly ? prepare(ly, fuelPoints()) : null, o = osmOf(ly);
-  const rows = rbRows(compute(scn()).legs, T).map(r => ({...(T ? {...pointAt(T, r.km), ...r, tulip: r.tulip ?? tulipOf(T, r.km, o)} : r), label: rbLabel(r)}));
+  const rows = rbRows(compute(scn()).legs, T).map(r => ({...(T ? {...pointAt(T, r.km), ...r, tulip: r.tulip ?? r.tul ?? tulipOf(T, r.km, o)} : r), label: rbLabel(r)}));
   return rbPrint(el.dataset.k, rows, ly?.name || scn().name || t('rb.title'), ly);
 });
 on('click', 'mapFull', () => { S.settings.mapFull = !isFull(); save(); render(); });
