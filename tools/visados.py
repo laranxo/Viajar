@@ -26,7 +26,7 @@ ID_UE = "DNI o pasaporte"
 # Fuente de los días donde Wikipedia no los da: la misma que el pasaporte español
 DIAS_TRAMITE = {"DZ": "so_dz", "LY": "bdv_ly"}
 # Costes que en el pasaporte español ya son estimados
-DUDOSOS = {"so_dz", "so_ly", "uno_dni", "evisa_az", "adv_tm"}
+DUDOSOS = {"so_dz", "so_ly", "uno_dni", "evisa_az", "adv_tm", "iati_ir"}
 
 
 def reglas(c, n):
@@ -101,6 +101,15 @@ def reglas(c, n):
         return ("No, hasta 30 días (pasaporte); el Pamir (GBAO) pide un permiso aparte", 0, "TJS", None, 30, "")
     if c == "TM":
         return ("Sí: de tránsito (5 días) con carta de invitación, o de turista con agencia", 20, "USD", "adv_tm", 5, "Más 14 USD de migración al llegar.")
+    if c == "MN":  # exención temporal de 2026 para la UE y el Reino Unido; Estados Unidos, 90 días de siempre
+        if n == "US":
+            return ("No, hasta 90 días (pasaporte); registro a partir de 30", 0, "MNT", None, 90, "")
+        return ("No, hasta 30 días (pasaporte) hasta el 31-12-2026", 0, "MNT", None, 30, "Exención temporal de 2026: comprueba si sigue después.")
+    if c == "IR":
+        if n in ("GB", "US"):
+            return ("Sí, y solo con un guía autorizado todo el viaje", None, "EUR", None, None, "Rechazan la entrada con sellos de Israel en el pasaporte.")
+        return ("Sí: en la embajada o a la llegada en cinco aeropuertos; en frontera terrestre, no", 50, "EUR", "iati_ir", 30,
+                "Precio en la embajada de Madrid: en otras embajadas puede cambiar. Rechazan la entrada con sellos de Israel en el pasaporte.")
     if c == "JP":
         return ("No, para turismo de hasta 90 días (pasaporte)", 0, "JPY", None, 90, "")
     if c == "KR":
@@ -120,7 +129,10 @@ def add(g):
             libre = n in UE_NATS and (c in SCHENGEN_UE or c in SCHENGEN_LIBRE or c in ("IE", "CY", "MC", "SM"))
             base = "ue_libre" if libre else wiki
             d(c, "visados", "visado", "Visado", txt, "", "", base, "confirmado", "alta" if libre else "media", note, nat=n, on=ON)
-            d(c, "visados", "coste", "Coste del visado", eur, "", cur, src or base, "estimado" if src in DUDOSOS else "confirmado", "alta" if libre else "media", "", nat=n, on=ON)
+            if eur is None:  # sin precio con fuente (visado de Irán para británicos y estadounidenses)
+                g["P"](c, "visados", "coste", "Coste del visado", "", cur, "Sin precio con fuente.", nat=n)
+            else:
+                d(c, "visados", "coste", "Coste del visado", eur, "", cur, src or base, "estimado" if src in DUDOSOS else "confirmado", "alta" if libre else "media", "", nat=n, on=ON)
             if days:
                 days = DIAS.get((c, n), days)
                 tramite = DIAS_TRAMITE.get(c) if (c, n) not in DIAS else None  # Wikipedia no da los días: los del visado, como el español
