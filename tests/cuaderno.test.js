@@ -21,7 +21,11 @@ test('lleva el viaje entero: fechas, vehículo del usuario, etapas, países, fro
   assert.match(v, /Del 10 ene 2027 al /);
   assert.match(v, /Mi furgo · largo 6,20 m · ancho 2,10 m · alto 2,90 m · MMA 3500 kg · 3 a bordo/, 'medidas del vehículo activo, nunca las del ejemplo');
   assert.doesNotMatch(v, /vehículo de ejemplo/);
-  for (const h of ['El viaje', 'Notas', 'Etapas por días', 'Países y seguridad', 'Fronteras', 'Avisos y datos pendientes', 'Dónde se va el dinero', 'Papeles']) assert.match(v, new RegExp(`<h2>${h} `), h);
+  for (const h of ['El viaje', 'Notas', 'Etapas por días', 'Países y seguridad', 'Fronteras', 'Avisos y datos pendientes', 'Dónde se va el dinero', 'Papeles']) assert.match(v, new RegExp(`<h2( id="cdn-[a-z]+")?>${h} `), h);
+  // índice (pantallas anchas): un botón por apartado que lleva a su id; sin ficha de ruta base, sin «Sobre la ruta»
+  const idx = [...v.matchAll(/data-act="goTo" data-tab="cuaderno" data-id="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(idx, ['map', 'cdn-notas', 'cdn-etapas', 'cdn-paises', 'cdn-fronteras', 'cdn-avisos', 'cdn-dinero', 'cdn-papeles', 'cdn-fuentes']);
+  for (const id of idx) assert.match(v, new RegExp(`id="${id}"`), id);
   assert.match(v, /data-hq="cuaderno\.fuentes"/, 'fuentes con su «?»');
   assert.match(v, /<td>Marruecos<\/td>/);
   assert.match(v, /MAEC – Recomendaciones de viaje/, 'seguridad con su fuente');

@@ -9,7 +9,7 @@ import {cachedRoute} from '../geo.js';
 import {options, kpi, link, passTag} from '../components.js';
 import {addStopForm, routeBar, stopsList} from '../stopsui.js';
 import {on, commit} from '../events.js';
-import {fmt, fdate, list, days} from '../util.js';
+import {fmt, fmtDec, fdate, list, days} from '../util.js';
 import {stages, stageDays} from '../stages.js';
 import {stageKm, unfit} from '../fitdays.js';
 import {routeSheet} from '../routeinfoui.js';
@@ -76,9 +76,14 @@ function stageClimate(s) {
   return html` <span class="small">🌡 ${fmt(c.tmax)}/${fmt(c.tmin)} °C${risks.length ? html` ${risks}` : ''} <span class="muted">(${link(c.s.url, c.s.name)})</span></span>`;
 }
 
+/** Horas de visita de un día de etapa (de media en media hora), o nada. */
+const visitTxt = s => s.visit >= 0.25 ? `⏱ ${fmtDec(Math.round(s.visit * 2) / 2)} h` : '';
+/** Lo que se hace en un día de etapa: km, subida y horas de visita. */
+const stageDo = s => [`${fmt(s.km)} km`, s.up >= 50 ? `↗ ${fmt(Math.round(s.up / 10) * 10)} m` : '', visitTxt(s)].filter(Boolean).join(' · ');
 /** Una etapa en una línea: fecha, km (o noche en el ferri, o descanso), de dónde a dónde, luz del día y clima.
  *  La usan Ruta (con dónde dormir debajo) y el Cuaderno de ruta. */
-export const stageLine = s => html`<b>${fdate(s.date, 'weekday', 'UTC')}</b> · ${s.rest ? t('ruta.restDay', {at: s.to}) : html`${s.ferry ? t('ruta.ferryNight') : `${fmt(s.km)} km${s.up >= 50 ? ` · ↗ ${fmt(Math.round(s.up / 10) * 10)} m` : ''}`} · ${s.from} → ${s.to}${s.ferries ? ' ' + t('ruta.withFerry') : ''}`}
+export const stageLine = s => html`<b>${fdate(s.date, 'weekday', 'UTC')}</b> · ${s.rest ? [t('ruta.restDay', {at: s.to}), visitTxt(s)].filter(Boolean).join(' · ')
+  : html`${s.ferry ? [visitTxt(s), t('ruta.ferryNight')].filter(Boolean).join(' · ') : stageDo(s)} · ${s.from} → ${s.to}${s.ferries ? ' ' + t('ruta.withFerry') : ''}`}
     ${s.sun?.rise ? html` <span class="small muted">☀ ${s.sun.rise}–${s.sun.set}</span>` : ''}${stageClimate(s)}`;
 
 /** Aviso si las etapas (con sus noches) y los días por país no cuadran, con el botón para pasar los de las etapas. */

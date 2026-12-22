@@ -85,6 +85,8 @@ export async function updateFx() {
  */
 export const AVOID = ['', 'autopistas', 'peajes', 'curvas']; // nombres: map.avoid.*
 const AVOID_ORS = {autopistas: 'highways', peajes: 'tollways'}, AVOID_OSRM = {autopistas: 'motorway', peajes: 'toll', curvas: 'motorway'};
+/** Qué se evita en un tramo: lo suyo si lo tiene (l.avoid, aunque sea '' = nada) o lo del escenario. */
+export const legAvoid = (sc, l) => l.avoid ?? sc?.avoid ?? '';
 /** ¿Se buscan curvas en este escenario con este vehículo? Solo con perfil de turismo: el camión no deja sus límites. */
 export const curvyRoute = (sc, V = S.vehicle) => sc?.avoid === 'curvas' && routeProfile(V) === 'car';
 /** Rutas alternativas que se piden a OSRM para buscar la de más curvas (el servidor da como mucho las que encuentra). */
@@ -135,13 +137,15 @@ export async function updateLegs(sc, onProgress, {retry = false, onWait, onStop}
   const otherMode = r => !!r && engineMode(r.engine) !== mode;
   // en moto, también los tramos con perfil de antes de guardar las curvas (Navegar las dice por delante)
   const noCurves = r => S.vehicle?.type === 'moto' && !!r?.relief?.z && !r.relief.curves;
-  const todo = sc.legs.filter(l => otherMode(cachedRoute(l)) || needsRelief(l, cachedRoute(l), day, retry) || noCurves(cachedRoute(l)));
+  // trazado con otro «evitar» que el que toca ahora al tramo (deshacer, ida y vuelta, otro escenario): se vuelve a pedir
+  const otherAvoid = (l, r) => !!r && (r.avoid || '') !== legAvoid(sc, l);
+  const todo = sc.legs.filter(l => { const r = cachedRoute(l); return otherMode(r) || otherAvoid(l, r) || needsRelief(l, r, day, retry) || noCurves(r); });
   let n = 0, k = 0;
   for (const l of todo) {
     const A = place(l.a), B = place(l.b); if (!A || !B) continue;
-    // un tramo que ya tiene trazado se repite igual; uno nuevo, con el motor y lo que se evita del escenario
-    const cached = cachedRoute(l), old = otherMode(cached) ? null : cached;
-    const engine = old ? (old.engine?.startsWith('ORS') ? 'ors' : 'osrm') : sc.engine || 'osrm', avoid = (old ? old.avoid : sc.avoid) || '';
+    // un tramo que ya tiene trazado se repite igual; uno nuevo, con el motor del escenario y lo que se evita en él
+    const cached = cachedRoute(l), old = otherMode(cached) || otherAvoid(l, cached) ? null : cached;
+    const engine = old ? (old.engine?.startsWith('ORS') ? 'ors' : 'osrm') : sc.engine || 'osrm', avoid = legAvoid(sc, l);
     try {
       const {full, ...route} = await routePair(A, B, engine, avoid, true);
       // guardado en el otro sentido (b>a): lo que se mide de a a b se da la vuelta antes de guardarlo con él

@@ -7,7 +7,7 @@ import {prepare} from '../js/follow.js';
 const P = {a: {id: 'a', name: 'Tarifa', country: 'ES', lat: 36.01, lon: -5.6}, b: {id: 'b', name: 'Tánger', country: 'MA', lat: 35.77, lon: -5.8},
   c: {id: 'c', name: 'Chefchaouen', country: 'MA', lat: 35.17, lon: -5.26}};
 const sc = {id: 's1', name: 'Marruecos', notes: 'mi nota privada', days: {MA: 10, ES: 1}, engine: 'osrm', avoid: 'peajes',
-  legs: [{a: 'a', b: 'b', terrain: 'ferry', km: null, toll: null, ferryEur: 180}, {a: 'b', b: 'c', terrain: 'pista', km: 120, toll: null, ferryEur: null, nights: 2}]};
+  legs: [{a: 'a', b: 'b', terrain: 'ferry', km: null, toll: null, ferryEur: 180}, {a: 'b', b: 'c', terrain: 'pista', km: 120, toll: null, ferryEur: null, nights: 2, visit: 1.5, avoid: ''}]};
 const ly = {id: 'ly1', name: 'Rif', color: '#7b4fc4', checked: '2026-12-21', times: {total: 1}, mode: 'moto', day: 'd1',
   lines: [[[-5.3, 35.2, 1766300000], [-5.25, 35.2, 1766300600], [-5.2, 35.2, 1766301200]]],
   pts: [{lat: 35.2, lon: -5.25, name: 'Fuente', at: 1766300600000, photo: 'pto_x', audio: 'pto_y', icon: '💧'}],
@@ -18,7 +18,7 @@ test('el paquete lleva la ruta y las pistas que se ven, y nada personal', () => 
   const o = packTrip(sc, id => P[id], [ly, {...ly, id: 'rec', recOn: true}, {id: 'pts', name: 'Solo puntos', lines: [], pts: []}], 'App');
   assert.equal(o.type, PACK_TYPE); assert.equal(o.name, 'Marruecos');
   assert.deepEqual(o.stops.map(s => s.name), ['Tarifa', 'Tánger', 'Chefchaouen']);
-  assert.deepEqual(o.legs, [{terrain: 'ferry', ferryEur: 180}, {terrain: 'pista', nights: 2, km: 120}]);
+  assert.deepEqual(o.legs, [{terrain: 'ferry', ferryEur: 180}, {terrain: 'pista', nights: 2, km: 120, visit: 1.5, avoid: ''}], 'con lo que evita el tramo (aunque sea nada)');
   assert.deepEqual([o.days, o.engine, o.avoid], [{MA: 10, ES: 1}, 'osrm', 'peajes']);
   assert.equal(o.layers.length, 1, 'sin la que se graba ni la de puntos sin línea');
   const txt = JSON.stringify(o);
@@ -36,7 +36,7 @@ test('ida y vuelta: se lee lo mismo; lo raro se cae y lo que no es un paquete, n
   assert.equal(readTrip('{"type":"otro"}', prepare), null); assert.equal(readTrip('no json', prepare), null);
   assert.equal(readTrip(JSON.stringify({...o, stops: [...o.stops, {lat: 'x', lon: 1}]}), prepare), null, 'una parada rota descolocaría los tramos');
   const evil = readTrip(JSON.stringify({...o, name: 'x'.repeat(500), engine: 'javascript:', avoid: '<b>', days: {MA: 5, xx: 3, ES: -1, __proto__: 1},
-    legs: [{terrain: '<img>', km: 'NaN', toll: 1e9}, {terrain: 'pista', nights: 9999}],
+    legs: [{terrain: '<img>', km: 'NaN', toll: 1e9, avoid: '<b>'}, {terrain: 'pista', nights: 9999, visit: 99}],
     stops: o.stops.map(s => ({...s, country: 'Marruecos'})), layers: [{...o.layers[0], color: 'red;background:url(x)', rte: 'nope'}, {lines: 'x'}]}), prepare);
   assert.equal(evil.name.length, PACK_MAX.text);
   assert.equal(evil.engine, undefined); assert.equal(evil.avoid, undefined);

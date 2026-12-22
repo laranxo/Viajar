@@ -92,6 +92,8 @@ button.fold-b{position:relative;border:0;background:none;box-shadow:none;padding
 #floats{position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:1001;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none} /* encima de ↑ ↓ y «Plegar todo» (C-14) */
 #floats>*{pointer-events:auto;box-sizing:border-box;max-width:min(100%,560px);background:#2b2a26;color:#fff;padding:10px 16px;border-radius:10px}
 html.drive-on #floats,body.mapfull-on #floats{z-index:2100}html.drive-on #floats{bottom:calc(68px + env(safe-area-inset-bottom))} /* Navegar y el mapa a pantalla completa tapan todo: los avisos, encima (y sin tapar «Llegué») */
+/* con una hoja abierta abajo en Navegar (capas, 📍 marcar o ⋯), los avisos pasan arriba, bajo la barra, para no taparla */
+html.drive-on body:has(.navi .leaflet-control-layers-expanded,.drive .mark-edit,.drive-top details.smenu[open]) #floats{top:calc(54px + env(safe-area-inset-top));bottom:auto}
 #toast{display:none;align-items:center;gap:10px;max-height:60dvh;overflow:auto}#toast button{flex:none}
 .two{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #ask{width:100%;box-shadow:0 6px 24px rgba(0,0,0,.35)}#ask p{margin:0}#ask details{margin:0}
@@ -384,7 +386,7 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
   #secs a.on{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
   #secs a.on span{filter:none}
   .warn{background:#1c1a14}
-  #lmap{filter:brightness(.85) contrast(1.05)}
+  #lmap .leaflet-tile-pane{filter:brightness(.85) contrast(1.05)} /* solo el mapa: un filtro en #lmap haría que las hojas fijas (capas en Navegar) se quedaran dentro del mapa */
 }
 @media(max-width:600px){:where(:root[data-modo=oscuro]){h1{font-size:1.0625rem}.brand{font-size:0.8125rem}.kpi b{font-size:1.0625rem}}}
 /* «?» de cada bloque (js/helpitems.js): pequeño, junto al título o en la esquina de su tarjeta; el toque alcanza 40 px */
@@ -415,6 +417,28 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 /* Cuaderno de ruta (js/views/cuaderno.js): en pantalla las notas se escriben; en papel o PDF salen como texto */
 .cdn-notes{width:100%;box-sizing:border-box}.cdn-notes-print{display:none;white-space:pre-wrap}
 @media print{.cdn-tools,.cdn-notes{display:none!important}.cdn-notes-print:not(:empty){display:block}}
+/* Cuaderno de ruta (Manu 2026-12-22, «B en el móvil y con índice en el ordenador»): en el móvil, las cifras en una fila y el
+   mapa bajo, para ver algo más que cifras y mapa al abrirlo; en pantallas anchas, índice arriba y el mapa tras las etapas (en el
+   ordenador, junto a ellas).
+   En papel, como siempre: mapa grande arriba y sin índice. */
+.cdn-idx{display:none}
+@media screen and (max-width:759.98px),screen and (max-height:599.98px){
+  .cdn .kpis{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+  .cdn .kpi{padding:6px;min-width:0}.cdn .kpi b{font-size:1.0625rem}
+  .cdn .kpi span{font-size:.75rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .cdn-map #map{height:230px}
+}
+@media screen and (min-width:760px) and (min-height:600px){
+  .cdn-idx{display:flex;margin:8px 0}
+  .cdn-a{display:grid;grid-template-columns:minmax(0,1fr);column-gap:16px;grid-auto-flow:row dense}
+  .cdn-a>*{grid-column:1/-1}.cdn-a>.cdn-map{order:1;margin-top:8px}
+}
+/* en el ordenador, el mapa junto a las etapas, quieto al bajar por ellas */
+@media screen and (min-width:1100px) and (min-height:600px){
+  .cdn-a{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .cdn-a>.cdn-st{grid-column:1}
+  .cdn-a>.cdn-map{grid-column:2;align-self:start;position:sticky;top:calc(64px + env(safe-area-inset-top));margin:0}
+}
 /* Fotos del día en Hoy (D-06): miniaturas con su ✕ y «Añadir fotos» */
 .day-ph .ph-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.day-ph .ph{display:inline-flex;align-items:flex-start;gap:2px}
 .ph-see{padding:0;border:0;background:none;min-height:0}.ph-see img{width:64px;height:64px;object-fit:cover;border-radius:6px;display:block;background:var(--line)}
@@ -767,8 +791,7 @@ table.roadbook tr.done{opacity:.45}table.roadbook tr.next{background:var(--soft)
 .navi .drive-mark>.btns{display:flex;flex-direction:column;gap:8px}
 .navi .drive-mark>.btns>button{min-height:56px;min-width:56px;border-radius:28px;box-shadow:0 2px 10px #0004;background:var(--card);font-size:0.9375rem;padding:0 14px}
 .navi .drive-mark>.btns>button.rec-on{background:var(--bad);color:#fff}
-.navi .drive-mark .mark-edit{position:absolute;right:0;bottom:calc(100% + 8px);width:min(300px,calc(100vw - 16px));box-shadow:0 2px 10px #0004}
-.navi .drive-mark .mark-edit>.btns:first-of-type{display:grid;grid-template-columns:repeat(4,1fr)}
+.drive .drive-mark .mark-edit>.btns:first-of-type{display:grid;grid-template-columns:repeat(4,1fr)}
 @media(orientation:landscape),(min-width:760px) and (min-height:600px){
   .navi .drive-next{right:calc(max(340px,42%) + 8px)}
   .navi .drive-mark{right:calc(max(340px,42%) + 8px);bottom:24px}
@@ -926,7 +949,6 @@ button.hq{width:24px;height:24px} /* mínimo de WCAG 2.2 (2.5.8): 24 px */
 .navi .drive:has(.rb-cards) .drive-mark>.btns{flex-direction:column;gap:6px}
 .navi .drive:has(.rb-cards) .drive-mark>.btns>button{min-height:40px;min-width:40px;width:40px;height:40px;padding:0;font-size:1.125rem;border-radius:12px}
 .navi .drive:has(.rb-cards) .drive-mark>.btns .lbl{display:none}
-.navi .drive:has(.rb-cards) .drive-mark .mark-edit{top:calc(100% + 8px);bottom:auto}
 .navi:has(.rb-cards) .leaflet-top.leaflet-right{top:142px;right:8px}
 .navi:has(.rb-cards) .leaflet-top.leaflet-left{top:188px;left:auto;right:8px}
 .navi:has(.rb-cards) .drive-next>div{min-height:40px;padding:2px 12px;border-radius:999px;align-items:center;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
@@ -981,3 +1003,34 @@ button.hq{width:24px;height:24px} /* mínimo de WCAG 2.2 (2.5.8): 24 px */
 .rb-tulx-p{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}.rb-tulx-p>div{flex:1 1 14rem;display:flex;flex-direction:column;gap:4px}
 .rb-tulx .btns>button{min-width:44px;min-height:44px;padding:2px 6px}.rb-tulx .btns>button[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
 .rb-tulx .rb-tulip{flex:none}
+/* Manu 2026-12-22: en Navegar, lo que abre un botón del mapa (capas, 📍 marcar con sus tipos, foto y voz, y ⋯) sale en una
+   hoja opaca que sube desde abajo, por encima del roadbook y no apretada en el mapa: botones grandes y ✕ arriba a la derecha.
+   En pantallas anchas, centrada y como mucho de 480 px. El botón que la abre sigue a la vista. Igual en «Sin mapa» (.drive) */
+.sheet-x{display:none}
+:is(.navi .leaflet-control-layers-expanded .leaflet-control-layers-list,.drive .drive-mark .mark-edit,:is(.navi,.drive) .drive-top details.smenu[open] .menu){
+  position:fixed;z-index:2100;left:0;right:0;bottom:0;top:auto;inset-inline-end:0;width:auto;max-width:480px;margin:0 auto;translate:none;
+  height:auto!important;max-height:min(70vh,560px);overflow-y:auto; /* !important: Leaflet pone un alto en línea a la lista */
+  box-sizing:border-box;padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+  background:var(--card);color:var(--ink);border:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -6px 24px #0007;font-size:1rem}
+:is(.navi .leaflet-control-layers-list,.drive .mark-edit,:is(.navi,.drive) .drive-top .smenu .menu)>.sheet-x{display:inline-flex;align-items:center;justify-content:center;
+  position:absolute;top:10px;right:10px;width:44px;height:44px;min-height:44px;margin:0;padding:0;
+  border-radius:12px;font-size:1.25rem;background:var(--soft,var(--line));color:var(--ink);border:0;z-index:1}
+.navi .leaflet-control-layers-expanded .leaflet-control-layers-list{padding-top:62px}
+:is(.navi,.drive) .drive-top details.smenu[open] .menu{display:grid;gap:8px;padding-top:62px}
+:is(.navi,.drive) .drive-top details.smenu[open] .menu>button:not(.sheet-x){min-height:52px;width:100%;font-size:1.0625rem;justify-content:flex-start;border-radius:12px}
+/* capas: el botón sigue a la vista y cada mapa o capa, en una fila grande y legible */
+.navi .leaflet-control-layers-expanded .leaflet-control-layers-toggle{display:block}
+.navi .leaflet-control-layers-expanded{padding:0}
+.navi .leaflet-control-layers-expanded .leaflet-control-layers-list label{display:flex;align-items:center;gap:10px;min-height:48px;font-size:1.0625rem;
+  border-bottom:1px solid var(--line)}
+.navi .leaflet-control-layers-list label>span,.navi .leaflet-control-layers-list label>div{display:flex;align-items:center;gap:10px}
+.navi .leaflet-control-layers-list input{width:22px;height:22px;margin:0;accent-color:var(--acc)}
+.navi .leaflet-control-layers-separator{display:none}
+/* 📍 marcar: el punto, sus tipos (4 en fila), foto, voz y listo, grandes */
+.drive .drive-mark .mark-edit{display:flex;flex-direction:column;gap:10px}
+.drive .drive-mark .mark-edit>small{font-size:0.9375rem;padding-right:52px;min-height:44px;display:flex;align-items:center}
+.drive .drive-mark .mark-edit .btns>:is(button,.btn){min-height:52px;font-size:1.25rem}
+.drive .drive-mark .mark-edit>.btns:last-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+.drive .drive-mark .mark-edit>.btns:last-child>:is(button,.btn){font-size:1rem}
+/* en Planificar, la lista de capas con los colores del tema (en oscuro, texto claro sobre fondo oscuro) */
+.leaflet-control-layers-expanded{background:var(--card);color:var(--ink);border-color:var(--line)}

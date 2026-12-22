@@ -3,6 +3,7 @@
 // vale mientras sigue en la pantalla: al volver a ella, todo plegado otra vez (Manu 2026-12-21 y 2026-12-22: «doy al
 // botón plegar todo, y al volver a esa pantalla, aparecen secciones desplegadas»). Nunca se pliegan avisos, fuentes ni
 // lo que se apunta a diario: no llevan el «?» en un título, o salen abiertos (OPEN). Si solo hay una sección, sale abierta.
+// El Cuaderno de ruta sale entero desplegado (OPEN_SCREENS).
 import {t} from './i18n.js';
 
 const HEAD = /^H[1-4]$/;
@@ -42,10 +43,12 @@ export const OPEN = ['panel.avisos', 'presupuesto.avisos', 'cuaderno.avisos', 'p
 /** Lo urgente (aviso grave, tarea o papel vencido, mantenimiento atrasado): el bloque que lo lleve sale abierto, sea cual
  *  sea (reserva en En ruta, plan de regreso, pasaporte caducado…). */
 export const URGENT = '.warn.bad, li.bad, .task.bad, .dot.bad'; // i18n: no (selector)
+/** Pantallas que salen con todo desplegado: el Cuaderno de ruta es para leerlo de un tirón (Manu 2026-12-22). */
+export const OPEN_SCREENS = ['cuaderno'];
 
 /** ¿Está abierto el bloque? Lo de esta visita (tocándolo, con «Desplegar todo», un enlace o un tutorial); si no se
- *  tocó, los de avisos y los que llevan algo urgente. */
-const isOpen = (key, id, body) => visit.get(key) ?? (OPEN.includes(id) || body.some(e => e.matches(URGENT) || e.querySelector(URGENT)));
+ *  tocó, todos en OPEN_SCREENS y, en las demás, los de avisos y los que llevan algo urgente. */
+const isOpen = (key, id, body, screen) => visit.get(key) ?? (OPEN_SCREENS.includes(screen) || OPEN.includes(id) || body.some(e => e.matches(URGENT) || e.querySelector(URGENT)));
 
 /** Clave de un bloque en la visita: su id; si el id se repite en la pantalla, el apartado que diga su título
  *  (data-fold, p. ej. la categoría en los datos de Países) o, si no lo dice, el orden (id#n). Con el orden solo, al
@@ -88,7 +91,7 @@ export function foldBlocks(root, screen) {
     parts.head.classList.add('fold-h');
     const b = {...parts, btn, key, name: headName(parts.head)};
     blocks.set(parts.head, b);
-    show(b, isOpen(key, id, parts.body));
+    show(b, isOpen(key, id, parts.body, screen));
     made.push(b);
   }
   // una sola sección a la vista (el Roadbook de Mapa, el Foro…): sale abierta, que plegada la pantalla parece vacía

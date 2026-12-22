@@ -360,6 +360,19 @@ export default async () => {
     assert.match(await page.textContent('#toast'), /Punto guardado en «📍 Puntos marcados»/);
     S = 5; await page.click('.mark-edit [data-act=markIcon][data-i="⛺"]');
     S = 6; await page.waitForSelector('.mark-edit [data-i="⛺"][aria-pressed=true]');
+    // Manu 2026-12-22: lo que abre un botón del mapa sale en una hoja opaca abajo (no apretada en el mapa), con ✕; igual el menú ⋯ y las capas
+    const sheet = s => page.evaluate(q => { const e = document.querySelector(q), r = e?.getBoundingClientRect(), c = e && getComputedStyle(e);
+      return e ? [c.position, Math.round(innerHeight - r.bottom), c.backgroundColor !== 'rgba(0, 0, 0, 0)', !!e.querySelector(':scope>.sheet-x')].join() : 'no'; }, s);
+    assert.equal(await sheet('.navi .mark-edit'), 'fixed,0,true,true', 'marcar, en hoja abajo');
+    await page.click('.navi .drive-top .smenu>summary');
+    assert.equal(await sheet('.navi .drive-top .smenu[open] .menu'), 'fixed,0,true,true', '⋯, en hoja abajo');
+    await page.click('.navi .drive-top .smenu .sheet-x'); assert.equal(await page.$('.navi .drive-top .smenu[open]'), null, '✕ cierra el menú');
+    if (await page.$('.navi .leaflet-control-layers-toggle')) {
+      await page.hover('.navi .leaflet-control-layers-toggle');
+      assert.equal(await sheet('.navi .leaflet-control-layers-expanded .leaflet-control-layers-list'), 'fixed,0,true,true', 'capas, en hoja abajo');
+      await page.click('.navi .leaflet-control-layers .sheet-x'); await page.mouse.move(1, 1);
+      assert.equal(await page.$('.navi .leaflet-control-layers-expanded'), null, '✕ cierra las capas');
+    }
     S = 7; await page.waitForFunction(() => [...document.querySelectorAll('.navi .mark-ic')].some(x => x.textContent === '⛺'), null, {timeout: 8000}); // en el mapa de Navegar al momento
     const png = Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = c.height = 8;
       const u = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer()); let x = ''; u.forEach(b => { x += String.fromCharCode(b); }); return btoa(x); }), 'base64');
@@ -375,7 +388,9 @@ export default async () => {
     S = 14; await page.waitForSelector('.mark-edit');
     // marcar repinta Navegar y el mapa; en WebKit, si el toque cae mientras se repinta, el botón cambia entre pulsar y soltar
     await page.waitForTimeout(500);
-    S = 15; await page.click('[data-act=recToggle]'); await page.waitForSelector('#drv-rec', {state: 'detached'});
+    // la hoja del punto tapa la parte de abajo: se cierra con ✕ (el punto sigue en la grabación) y luego se para
+    S = 15; await page.click('.mark-edit .sheet-x'); await page.waitForSelector('.mark-edit', {state: 'detached'});
+    await page.click('[data-act=recToggle]'); await page.waitForSelector('#drv-rec', {state: 'detached'});
     assert.match(await page.textContent('#toast'), /guardado \(\d+[,.]\d km\)/);
     const R = (await layers()).find(l => l.name.startsWith('⏺'));
     assert.ok(R && !R.recOn && R.lines[0].length > 3 && R.pts.length === 1, 'pista con su línea y su punto');
@@ -802,6 +817,7 @@ export default async () => {
       await page.click('.rb-mark [data-act=markIcon][data-i="⬅"]'); await page.waitForSelector('.rb-mark [data-i="⬅"][aria-pressed=true]');
       await page.click('.rb-mark [data-act=markDanger][data-n="2"]'); await page.waitForSelector('.rb-mark [data-n="2"][aria-pressed=true]');
       const k0 = await recKm(); await page.waitForFunction(k => parseFloat((document.getElementById('drv-rec')?.textContent || '').split('·')[1]?.replace(',', '.') || '0') >= k + 0.3, k0);
+      await page.click('.mark-edit .sheet-x'); await page.waitForSelector('.mark-edit', {state: 'detached'}); // la hoja del punto, cerrada con ✕
       await page.waitForTimeout(300); await page.click('[data-act=recToggle]'); await page.waitForSelector('#drv-rec', {state: 'detached'});
       assert.match(await page.textContent('#toast'), /con su roadbook de 3 viñetas/);
       await page.click('[data-act=driveOff]'); await page.evaluate(() => clearInterval(globalThis.__rrT));
