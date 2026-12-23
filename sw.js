@@ -124,7 +124,7 @@ const H = {
   "js/net.js": "aa0f746ddc2c",
   "js/metered.js": "23d477b7781e",
   "js/elevnet.js": "82769344d62c",
-  "js/osmnet.js": "84a82ebc72e1",
+  "js/osmnet.js": "24752c1fb210",
   "js/pumpprices.js": "48a5f6212007",
   "js/weathernet.js": "52074445e30e",
   "js/gpx.js": "3ecfe0245a23",

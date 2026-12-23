@@ -26,15 +26,18 @@ const OVERPASS = ['https://overpass.private.coffee/api/interpreter', 'https://ov
 const OSM_FUEL_MAX_DAYS = 30;
 
 const BUSY_WAIT = [0, 8000, 20000]; // esperas antes de cada ronda por los servidores (ms)
-let overpassFirst = 0; // índice en OVERPASS del último servidor que contestó bien
+/** Tras un fallo del principal se empieza por el de reserva este rato (ms); luego se vuelve a probar el principal. */
+const RESERVE_MS = 10 * 60000;
+let overpassFirst = 0, reserveUntil = 0; // índice en OVERPASS del último servidor que contestó bien y hasta cuándo vale
 /**
  * Consulta a Overpass (el buscador de datos de OpenStreetMap), probando cada servidor público y empezando por el
- * último que contestó. Si todos fallan (429, 502, 504…), se espera y se da otra ronda. Una respuesta cortada por tiempo
+ * último que contestó (si es el de reserva, solo RESERVE_MS). Si todos fallan (429, 502, 504…), se espera y se da otra ronda. Una respuesta cortada por tiempo
  * llega con código 200 pero con «remark» de error: no vale, porque faltarían datos.
  * Devuelve {json} o {error} con el motivo del último fallo (y el servidor).
  */
 export async function overpass(key, q, waits = BUSY_WAIT) {
   let error = t('net.noResp');
+  if (Date.now() >= reserveUntil) overpassFirst = 0;
   for (const wait of waits) {
     if (wait) await sleep(wait);
     for (const url of [...OVERPASS.slice(overpassFirst), ...OVERPASS.slice(0, overpassFirst)]) {
@@ -44,7 +47,9 @@ export async function overpass(key, q, waits = BUSY_WAIT) {
         if (!r.ok) { error = `${r.status === 429 ? t('net.busy429') : r.status === 504 ? t('net.busy504') : 'HTTP ' + r.status} (${host})`; continue; }
         const json = await r.json();
         if (/error/i.test(json.remark || '')) { error = `${t('net.incomplete')} (${host}): ${json.remark.slice(0, 80)}`; logNet(S.live, key, false, error); continue; }
-        overpassFirst = OVERPASS.indexOf(url);
+        const at = OVERPASS.indexOf(url);
+        if (at !== overpassFirst) reserveUntil = at ? Date.now() + RESERVE_MS : 0;
+        overpassFirst = at;
         return {json};
       } catch (e) { error = `${e.message || t('net.noResp')} (${host})`; }
     }
