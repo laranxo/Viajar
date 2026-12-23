@@ -245,7 +245,7 @@ en línea enseña y comprueba con «Probar conexiones ahora».
 | OpenRouteService (clave gratuita del usuario) | Ruta de camión con medidas y peso, o bici | `online.js` |
 | Nominatim | Buscar lugares y dirección inversa | `online.js` |
 | API de notas de OpenStreetMap | Avisar de un sitio cerrado, sin agua o donde no se puede dormir: nota anónima en el punto del sitio, solo cuando el usuario la manda | `osmnote.js` |
-| Overpass (tres servidores públicos) | Gasolineras, sitios útiles, talleres y restricciones de OpenStreetMap; cruces, vados, puentes, barreras y firme a lo largo de una pista para el roadbook (solo al pulsar «Descargar») | `osmnet.js`, `sites.js`, `rbosm.js` |
+| Overpass (dos servidores públicos) | Gasolineras, sitios útiles, talleres y restricciones de OpenStreetMap; cruces, vados, puentes, barreras y firme a lo largo de una pista para el roadbook (solo al pulsar «Descargar») | `osmnet.js`, `sites.js`, `rbosm.js` |
 | AWS Terrain Tiles; respaldo Open-Meteo (Copernicus DEM) | Perfil de altura de cada tramo | `elevnet.js`, `relief.js` |
 | Open-Meteo | Previsión, viento, rachas, tormentas y polvo | `meteo.js`, `weathernet.js` |
 | NWS, Environment Canada, NIFC | Avisos oficiales e incendios en EE. UU. y Canadá | `alerts.js` |
@@ -257,7 +257,7 @@ en línea enseña y comprueba con «Probar conexiones ahora».
 Los fondos de mapa de terceros (OpenStreetMap, OpenTopoMap, Esri) se ven con conexión pero **no se guardan**: sus
 normas prohíben el uso sin conexión.
 
-### Condiciones de uso de los servidores de rutas (B-21, revisadas el 2026-12-18)
+### Condiciones de uso de los servidores (B-21 y A-18; rutas, 2026-12-18; Overpass y Esri, 2026-12-23)
 
 - **OSRM de demostración** (`router.project-osrm.org`, que hoy lleva FOSSGIS, y `routing.openstreetmap.de` para la
   bici y a pie): [condiciones](https://routing.openstreetmap.de/about.html) y
@@ -271,8 +271,20 @@ normas prohíben el uso sin conexión.
 - **OpenRouteService** (HeiGIT): cada usuario pone su propia clave gratuita, con el cupo diario y por minuto que le
   enseña su cuenta ([planes](https://openrouteservice.org/plans/)). La app pide un tramo cada 1,1 s; si el servicio
   contesta 429 (cupo) o 403 (clave), para y lo dice (`ruta.quota`) en vez de seguir tramo a tramo.
-- **Esri World Imagery** (fondo «Satélite»): solo se ve con conexión y no se guarda. Usarlo fuera de ArcGIS sin cuenta
-  es una decisión abierta de Manu (auditoría, B-21); no se ha tocado.
+- **Overpass** ([lista de servidores](https://wiki.openstreetmap.org/wiki/Overpass_API)):
+  - `overpass.private.coffee` ([condiciones](https://osm.hpi.de/overpass/index.html)): cualquier proyecto, también comercial.
+  - `overpass-api.de`, solo de reserva: desaconseja usarlo en apps y no admite las comerciales. **Hay que quitarlo antes de
+    encender Pro.**
+  - VK (`maps.vk.com`): quitado. La UE [sancionó a la empresa el 2026-07-13](https://eur-lex.europa.eu/eli/reg_impl/2026/1708/oj/eng)
+    (Reglamento de Ejecución 2026/1708, inmovilización de fondos).
+- **Esri World Imagery** (fondo «Satélite»): solo se ve con conexión y no se guarda.
+  - Sin cuenta, el servicio abierto exige licencia de ArcGIS y no admite uso comercial
+    ([respuesta en el foro de Esri](https://community.esri.com/t5/arcgis-location-platform-developers-ques/inquiry-about-world-imagery/td-p/1569266)).
+  - Con una cuenta gratuita de ArcGIS Location Platform: [2 millones de teselas al mes](https://location.arcgis.com/pricing/)
+    y, sin activar el pago por uso, [se corta al agotarlas](https://location.arcgis.com/help/billing/) hasta el mes siguiente.
+  - La clave (`ESRI_KEY` en `js/mapdefs.js`) es pública a propósito: se limita a mapas base y a `https://laranxo.github.io`.
+    Dura un año como mucho: al renovarla, cambia también `ESRI_KEY_UNTIL`. Sin clave o caducada, el fondo no sale.
+  - Créditos obligatorios: «Powered by Esri», con enlace, y los proveedores de las imágenes.
 
 ## Idiomas
 

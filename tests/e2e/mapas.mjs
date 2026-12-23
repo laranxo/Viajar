@@ -85,6 +85,18 @@ export default async () => {
     assert.deepEqual(errors, []);
   });
 
+  await ok('satélite sin clave de Esri: no sale en el selector y, si era el fondo elegido, se ve otro mapa', async () => {
+    const prev = await page.evaluate(async () => { const {S} = await import('./js/model.js'), b = S.settings.mapBase; S.settings.mapBase = 'sat'; return b; });
+    try {
+      await go('panel'); await go('mapa');
+      await page.waitForSelector('.leaflet-tile-pane > .leaflet-layer', {state: 'attached', timeout: 10000});
+      const names = await page.$$eval('.leaflet-control-layers-base label', l => l.map(x => x.textContent.trim()));
+      assert.ok(names.length >= 3 && !names.some(n => /Esri/.test(n)), names.join(' · '));
+      assert.equal(await page.$$eval('.leaflet-control-layers-base input:checked', i => i.length), 1, 'hay un fondo puesto');
+    } finally { await page.evaluate(async b => { (await import('./js/model.js')).S.settings.mapBase = b; }, prev); }
+    assert.deepEqual(errors, []);
+  });
+
   await ok('mapa propio: una descarga cortada sigue por donde iba (A-16)', async () => {
     await page.evaluate(async url => { const {S} = await import('./js/model.js'); S.settings.mapsUrl = url; }, HF0 + 'resolve/main');
     await page.evaluate(async n => { const B = await import('./js/basemap.js'); B.DL.part = Math.ceil(n / 4); await B.removeMap({file: 'MA-N.pmtiles'}); }, MAPS['MA-N'].length);

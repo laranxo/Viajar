@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.350.0 · 2026-12-23
+- 🛰️ El fondo «Satélite» del mapa no sale por ahora: la forma en que se usaba no cumplía las condiciones de Esri. Volverá con una clave gratuita. Si lo tenías elegido, verás el callejero o el mapa propio. (PR 282)
+- La búsqueda de sitios, talleres y límites en OpenStreetMap ya no usa el servidor de VK, empresa sancionada por la Unión Europea. Quedan dos servidores. (PR 282)
+
 ## 2.349.0 · 2026-12-23
 - 📢 En «Aviso para el grupo», los 11 tipos de aviso ya no se pisan: salen en dos columnas, con su icono y su texto enteros. «Vale durante» ocupa una sola línea y «Cancelar» ya no queda suelto. (PR 281)
 - Lo mismo en «Avisar a OpenStreetMap» y en los perfiles del menú (Ajustes): con letra grande o en pantallas estrechas, algún texto se salía de su botón. (PR 281)
