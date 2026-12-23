@@ -74,6 +74,8 @@ en `.kpi b` (24 px; 17 px en el móvil en oscuro). Números alineados a la derec
 | Fila de campos | `.row` (`.row.tight`) | Campos y botones en línea que bajan si no caben. |
 | Barra de acciones | `actionBar(info, botones)` | Texto breve a la izquierda y botones a la derecha. |
 | Campo | `field(clave, etiqueta, valor, tipo)`, `segField` | Campos con su etiqueta; los numéricos con su regla de `valid.js`. Un nombre o una dirección, tipo `long` (a todo el ancho); una nota, `area` (varias líneas). |
+| Elegir una de varias | `.seg`; con 4 opciones o más, `.seg.many` | Botones con una sola opción marcada. `.many` los pone en dos columnas en el móvil para que ningún texto se salga ni se pise. |
+| Botones al pie de una hoja | `.row.acts` | Tres o más: en el móvil, el principal a lo ancho y los demás repartidos. |
 | Número en un campo | `inputNum(valor)` | Con el decimal del idioma y sin miles, como lo lee `toNum`; `field` ya lo hace. |
 | Valor de un dato | `datumValue(dato)` | Con el decimal del idioma, su moneda y su unidad. |
 | Importe en una tabla | `amount(paid(apunte))` en una celda `n amt` | La cifra y su equivalencia, sin partirse, en su propia línea en el móvil. |

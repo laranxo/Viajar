@@ -47,11 +47,11 @@ export function openAlertForm(p) {
   const dayOpt = d => html`<option value="${d}" ${d === kDays(kinds[0]) ? 'selected' : ''}>${d ? days(d) : t('ga.forever')}</option>`;
   const close = showPanel(String(html`<h2>📢 ${t('ga.new')}</h2>
     <p class="small"><b>${p.name || `${fmt(p.lat, 5)}, ${fmt(p.lon, 5)}`}</b></p>
-    <div class="seg ga-kinds" role="group" aria-label="${t('ga.kind')}">${kinds.map((k, i) => html`<button class="sm" data-gk="${k}" aria-pressed="${String(!i)}">${kindName(k)}</button>`)}</div>
+    <div class="seg many ga-kinds" role="group" aria-label="${t('ga.kind')}">${kinds.map((k, i) => html`<button class="sm" data-gk="${k}" aria-pressed="${String(!i)}">${kindName(k)}</button>`)}</div>
     <label for="ga_note">${t('ga.note')}</label><textarea id="ga_note" rows="2" maxlength="${NOTE_MAX}" placeholder="${t('ga.note.ph')}"></textarea>
-    <label for="ga_days">${t('ga.valid')}</label><select id="ga_days">${GROUP_DAYS.map(dayOpt)}</select>
+    <div class="ga-valid"><label for="ga_days">${t('ga.valid')}</label><select id="ga_days">${GROUP_DAYS.map(dayOpt)}</select></div>
     <p class="small muted">${t('ga.privacy')}</p>
-    <div class="row"><button class="sm pri" data-gsave="send">📤 ${t('ga.saveSend')}</button><button class="sm" data-gsave="1">${t('ga.save')}</button>
+    <div class="row acts"><button class="sm pri" data-gsave="send">📤 ${t('ga.saveSend')}</button><button class="sm" data-gsave="1">${t('ga.save')}</button>
       <button class="sm" data-help="close">${t('u.cancel')}</button></div>`));
   const box = document.getElementById('helpPanel'), sel = box.querySelector('#ga_days');
   let kind = kinds[0], touched = false;

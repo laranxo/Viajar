@@ -340,6 +340,18 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
 .seg>button{border:0;background:transparent;min-height:40px;padding:6px 4px;font-size:0.875rem}
 .seg>button:not([aria-pressed=true]):not([aria-selected=true]),.steps button{box-shadow:none}
+/* «Aviso para el grupo» (js/groupui.js): 11 tipos en filas, con los iconos en columna, y «Vale durante» en una línea */
+.seg.ga-kinds{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(10em,1fr))}
+.seg.ga-kinds>button{justify-content:flex-start;text-align:start;padding-inline:10px}
+.ga-valid{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:4px 0}.ga-valid>select{flex:1 1 8em;width:auto}
+/* Tres botones al pie de una hoja: en el móvil, el principal a lo ancho y los demás repartidos, sin dejar uno suelto */
+.acts>button{flex:1 1 auto}@media (max-width:520px){.acts>.pri{flex-basis:100%}}
+/* Cuatro opciones o más (.many): en el móvil, dos columnas para que ningún texto se salga ni se pise; si son impares, la última a lo ancho */
+@media (max-width:520px){
+  .seg.many{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .seg.many>button{white-space:normal;overflow-wrap:break-word;hyphens:auto}
+  .seg.many>button:last-child:nth-child(odd){grid-column:1/-1}
+}
 .seg>button:is([aria-pressed=true],[aria-selected=true]){background:var(--acc);color:var(--on-acc);font-weight:600}
 :where(:root:not([data-modo=oscuro])){
   header{border-radius:0 0 18px 18px;box-shadow:0 4px 14px color-mix(in srgb,var(--acc-deep) 25%,transparent)}
@@ -460,8 +472,6 @@ img.ph-none{display:none}
 .help-box textarea{width:100%;box-sizing:border-box;margin:4px 0 6px}
 .fb-tech{white-space:pre-wrap;word-break:break-word;font-size:0.75rem;max-height:9em;overflow:auto;margin:4px 0}
 .fb-line{margin:10px 0 0}
-/* 4 tipos de mensaje: en el móvil, 2×2 para que «Traducción» quepa sin cortarse */
-@media (max-width:520px){.seg.fb-kinds{grid-auto-flow:row;grid-template-columns:1fr 1fr}}
 #fb_seen{width:100%}
 .warn [data-fb],.src [data-fb]{padding:2px 8px;min-height:0;font-size:0.75rem}
 #toast button{padding:4px 10px;min-height:0}

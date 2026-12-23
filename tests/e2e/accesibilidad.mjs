@@ -5,6 +5,7 @@
 // - Los ajustes de Accesibilidad se aplican y se recuerdan; los del sistema se respetan.
 // - Teclado y lector de pantalla: pestaña actual, pliegues con nombre, «?» fuera de los <summary>, ventana de ayuda que
 //   retiene el foco, botones de archivo alcanzables.
+// - Botones de elegir uno (.seg): ningún texto se sale de su botón, en los 5 idiomas y con la letra al 130 %.
 // Necesita el paquete «axe-core» (como «playwright», sin guardarlo: npm install --no-save axe-core).
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
@@ -152,6 +153,47 @@ export default async () => {
     await page.evaluate(() => document.getElementById('imp').addEventListener('click', e => { e.preventDefault(); window.e2eFile = true; }, {once: true}));
     await page.keyboard.press('Enter');
     assert.ok(await page.evaluate(() => window.e2eFile), 'Intro abre el selector de archivo');
+    assert.deepEqual(errors, []);
+  });
+  await ok('botones de elegir uno: ningún texto se sale ni se pisa en el móvil (5 idiomas, letra normal y al 130 %)', async () => {
+    const vp = page.viewportSize();
+    /** Botones de los .seg a la vista cuyo texto se sale del botón. */
+    const spill = () => page.evaluate(() => [...document.querySelectorAll('.seg>button')].filter(b => {
+      const r = document.createRange(); r.selectNodeContents(b);
+      const x = r.getBoundingClientRect(), o = b.getBoundingClientRect();
+      return o.width && (x.left < o.left - 1 || x.right > o.right + 1 || x.top < o.top - 1 || x.bottom > o.bottom + 1);
+    }).map(b => b.textContent.trim()));
+    const SHEETS = { // hoja → la abre y dice cuántas opciones tiene
+      grupo: async () => { (await import('./js/groupui.js')).openAlertForm({lat: 40.1757, lon: -3.68931}); return 11; },
+      osm: async () => { (await import('./js/osmnote.js')).openNote({name: 'Fuente'}); return 4; },
+      sugerir: async () => { (await import('./js/feedback.js')).openFeedback(); return 4; }
+    };
+    try {
+      for (const lang of ['es', 'en', 'fr', 'de', 'it']) for (const [width, size] of [[411, ''], [360, ''], [360, '130']]) {
+        const at = `${lang}, ${width} px${size && `, ${size} %`}`;
+        await page.setViewportSize({width, height: 796});
+        await page.evaluate(([l, s]) => { localStorage['xo.idioma'] = l; if (s) localStorage['xo.letra'] = s; else delete localStorage['xo.letra']; }, [lang, size]);
+        await go('ajustes'); await page.reload(); await started();
+        assert.equal(await page.evaluate(() => document.documentElement.lang), lang);
+        assert.ok(await page.$('[data-act=menuProfile]'), 'los perfiles del menú');
+        assert.deepEqual(await spill(), [], `Ajustes (${at})`);
+        for (const [name, open] of Object.entries(SHEETS)) {
+          const n = await page.evaluate(open);
+          assert.equal(await page.locator('#helpPanel .seg>button').count(), n, name);
+          assert.deepEqual(await spill(), [], `${name} (${at})`);
+          if (name === 'grupo' && width === 411) { // todo a la vista sin desplazar, y «Guardar» y «Cancelar» en la misma línea
+            const [fits, top1, top2] = await page.evaluate(() => { const b = document.querySelector('.help-box'), y = s => b.querySelector(s).getBoundingClientRect().top;
+              return [b.scrollHeight <= b.clientHeight + 1, y('[data-gsave="1"]'), y('.acts [data-help=close]')]; });
+            assert.ok(fits, `la hoja cabe entera (${at})`); assert.equal(top1, top2, at);
+          }
+          await page.click('#helpPanel .acts [data-help=close], #helpPanel .row [data-help=close]');
+          await page.waitForSelector('#helpPanel', {state: 'detached'});
+        }
+      }
+    } finally {
+      await page.evaluate(() => { delete localStorage['xo.idioma']; delete localStorage['xo.letra']; });
+      await page.setViewportSize(vp); await go('panel'); await page.reload(); await started();
+    }
     assert.deepEqual(errors, []);
   });
 };

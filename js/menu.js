@@ -116,7 +116,7 @@ export function menuCard() {
     ? html`<p class="small"><b>${name}</b></p><div class="btns">${tabs.filter(x => OPTIONAL.includes(x)).map(tab)}</div>` : '';
   return html`<h2>${t('menu.title')} ${hq('ajustes.menu')}</h2>
   <div class="card">
-    <div class="seg" role="group" aria-label="${t('menu.profile')}">${[...Object.keys(PROFILES), ...(prof === 'medida' ? ['medida'] : [])].map(id =>
+    <div class="seg many" role="group" aria-label="${t('menu.profile')}">${[...Object.keys(PROFILES), ...(prof === 'medida' ? ['medida'] : [])].map(id =>
       html`<button data-act="menuProfile" data-p="${id}" aria-pressed="${id === prof}" ${id === 'medida' ? 'disabled' : ''}>${t(`menu.p.${id}`)}</button>`)}</div>
     ${SECTIONS.map(s => group(`${s.icon} ${secLabel(s)}`, s.tabs))}${group(t('menu.header'), HEADER.tabs)}
     ${menuWarnings(hidden).map(k => html`<p class="warn small">${t(k)}</p>`)}

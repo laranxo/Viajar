@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.349.0 · 2026-12-23
+- 📢 En «Aviso para el grupo», los 11 tipos de aviso ya no se pisan: salen en dos columnas, con su icono y su texto enteros. «Vale durante» ocupa una sola línea y «Cancelar» ya no queda suelto. (PR 281)
+- Lo mismo en «Avisar a OpenStreetMap» y en los perfiles del menú (Ajustes): con letra grande o en pantallas estrechas, algún texto se salía de su botón. (PR 281)
+
 ## 2.348.0 · 2026-12-22
 - Los créditos del mapa son iguales en todos los mapas: una línea pequeña abajo a la derecha, que ya no tapa el mapa ni la escala. Tócala para verlos enteros. (PR 278)
 - En el mapa a pantalla completa, la escala y los créditos quedan encima de las pestañas de abajo; antes se escondían detrás. (PR 278)
