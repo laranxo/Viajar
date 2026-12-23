@@ -97,7 +97,7 @@ export function feedbackContent(kind, about) {
   const mail = feedbackEmail(), forum = ideasSlug(), online = globalThis.navigator?.onLine !== false, tr = kind === 'traduccion';
   return html`<h2>${t('fb.title')}</h2>
   <p class="small muted">${t('fb.intro')}</p>
-  <div class="seg fb-kinds" role="group" aria-label="${t('fb.kind')}">${KINDS.map(k => html`<button type="button" data-fbk="${k}" aria-pressed="${k === kind}">${t(`fb.kind.${k}`)}</button>`)}</div>
+  <div class="seg many" role="group" aria-label="${t('fb.kind')}">${KINDS.map(k => html`<button type="button" data-fbk="${k}" aria-pressed="${k === kind}">${t(`fb.kind.${k}`)}</button>`)}</div>
   ${about ? html`<p class="small"><b>${t('fb.about')}</b> <span id="fb_about">${about}</span></p>` : ''}
   <div id="fb_tr" ${tr ? '' : 'hidden'}><label for="fb_seen">${t('fb.seen')}</label>
     <input id="fb_seen" placeholder="${t('fb.seen.ph')}"></div>
@@ -105,7 +105,7 @@ export function feedbackContent(kind, about) {
   <textarea id="fb_text" rows="5" placeholder="${tr ? t('fb.better.ph') : t('fb.text.ph')}">${draft.get()}</textarea>
   <label class="small"><input type="checkbox" id="fb_tech" checked> ${t('fb.tech')}</label>
   <details class="small"><summary>${t('fb.tech.see')}</summary><pre id="fb_techtxt" class="fb-tech">${techInfo(kind)}</pre></details>
-  <div class="row">${mail ? html`<button class="sm pri" data-fbsend="mail">${t('fb.send.mail')}</button>` : ''}
+  <div class="row acts">${mail ? html`<button class="sm pri" data-fbsend="mail">${t('fb.send.mail')}</button>` : ''}
     ${forum ? html`<button class="sm${mail ? '' : ' pri'}" data-fbsend="foro"${online ? '' : ' disabled'}>${t('fb.send.forum')}</button>` : ''}
     ${isAuthor() ? html`<button class="sm" data-fbsend="github">${t('fb.send.github')}</button>` : ''}
     <button class="sm" data-help="close">${t('u.cancel')}</button></div>

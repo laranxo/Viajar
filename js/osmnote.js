@@ -67,7 +67,7 @@ export const noteUrl = x => typeof x.sent === 'number' ? `https://www.openstreet
 export function openNote(site) {
   const close = showPanel(String(html`<h2>⚑ ${t('osmn.title')}</h2>
     <p class="small"><b>${site.name || ''}</b></p>
-    <div class="seg" role="group">${NOTE_KINDS.map((k, i) => html`<button class="sm" data-nk="${k}" aria-pressed="${String(!i)}">${t(`osmn.k.${k}`)}</button>`)}</div>
+    <div class="seg many" role="group">${NOTE_KINDS.map((k, i) => html`<button class="sm" data-nk="${k}" aria-pressed="${String(!i)}">${t(`osmn.k.${k}`)}</button>`)}</div>
     <label for="osmn_text">${t('osmn.text')}</label><textarea id="osmn_text" rows="3" placeholder="${t('osmn.ph')}"></textarea>
     <p class="small muted">${t('osmn.privacy')}</p>
     <div class="row"><button class="sm pri" data-nsend="1">${t('osmn.send')}</button><button class="sm" data-help="close">${t('u.cancel')}</button></div>`));
