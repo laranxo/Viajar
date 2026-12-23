@@ -121,7 +121,7 @@ aquí** en su grupo.
 | `js/ejemplopista.js` | Mapa del viaje de ejemplo (`fillLayers`): pista inventada por las dunas de Merzouga con su roadbook a medio revisar (viñetas propias con peligro y nota, propuestas del generador por revisar), puntos marcados y un paseo a pie colgado de un día del diario. |
 | `js/cats.js` | Partidas de gasto e ingreso: de serie y propias. |
 | `js/split.js` | Gastos repartidos entre personas y transferencias para quedar en paz. |
-| `js/mapdefs.js` | Fondos, capas y colores del Mapa (`BASES`, `LAYERS`, `COLORS`, `layerName`). |
+| `js/mapdefs.js` | Fondos (con la clave gratuita de Esri para «Satélite»), capas y colores del Mapa (`BASES`, `satBase`, `LAYERS`, `COLORS`, `layerName`). |
 | `js/track.js` | Ruta realmente recorrida a partir de las ubicaciones guardadas. |
 | `js/packing.js` | Lista de equipaje según el vehículo y la ruta. |
 | `js/share.js` | Resumen del plan en texto para compartir. |

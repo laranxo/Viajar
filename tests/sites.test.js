@@ -158,11 +158,11 @@ test('Overpass: si un servidor falla (502) prueba el siguiente y la próxima vez
   };
   try {
     assert.equal(await updateOsmShops('MA'), 1);
-    assert.deepEqual(hosts, ['overpass.private.coffee', 'maps.vk.com']);
+    assert.deepEqual(hosts, ['overpass.private.coffee', 'overpass-api.de']);
     assert.equal(S.live.net.shops.ok, true, 'el estado de las conexiones queda en verde');
     hosts.length = 0;
     await updateOsmShops('TN');
-    assert.deepEqual(hosts, ['maps.vk.com'], 'empieza por el último que contestó');
+    assert.deepEqual(hosts, ['overpass-api.de'], 'empieza por el último que contestó');
   } finally { globalThis.fetch = keep; }
 });
 

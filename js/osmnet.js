@@ -17,10 +17,11 @@ import {osmChunks, osmQuery, parseOsm, osmFeatures} from './rbosm.js';
 /** Overpass trabaja hasta 90 s ([timeout:90] en las consultas): se le da algo más antes de cortar. */
 const OVERPASS_MS = 120000;
 /**
- * Servidores públicos de Overpass sin clave (wiki de OSM, «Overpass API», consultada el 2026-12-14). overpass-api.de va
- * el último: pide que las apps no lo usen de diario y a menudo da 502/504. kumi.systems es hoy private.coffee.
+ * Servidores públicos de Overpass sin clave (wiki de OSM, «Overpass API», consultada el 2026-12-23). overpass-api.de va
+ * el último: pide que las apps no lo usen de diario (y no admite las comerciales) y a menudo da 502/504. kumi.systems es
+ * hoy private.coffee. El de VK no se usa: la UE sancionó a la empresa el 2026-07-13 (docs/ARQUITECTURA.md).
  */
-const OVERPASS = ['https://overpass.private.coffee/api/interpreter', 'https://maps.vk.com/osm/tools/overpass/api/interpreter', 'https://overpass-api.de/api/interpreter'];
+const OVERPASS = ['https://overpass.private.coffee/api/interpreter', 'https://overpass-api.de/api/interpreter'];
 /** Días que vale la descarga de gasolineras de OpenStreetMap en las zonas de suministro escaso. */
 const OSM_FUEL_MAX_DAYS = 30;
 
