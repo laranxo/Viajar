@@ -11,7 +11,7 @@ import {t, getLang} from './i18n.js';
 import {logNet} from './netlog.js';
 import {pendingSegments, trackPoints} from './track.js';
 import {mapsUrl, reliefUrl} from './basemap.js';
-import {routeProfile} from './vehicles.js';
+import {routeProfile, hasEngine} from './vehicles.js';
 import {curviest, curveSegs} from './curves.js';
 import {sampleLine, needsRelief, stepFor, TERRAIN, tileOf} from './relief.js';
 import {windUrl, dustUrl} from './meteo.js';
@@ -291,9 +291,11 @@ export async function probeAll() {
     fx: () => net('fx', FX_SOURCES[0].url, {cache: 'no-store'}),
     fxday: () => net('fxday', `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json`),
     km: () => net('km', `${OSRM}-5.60,35.89;-5.50,35.78?overview=false`),
+    // la lista de los archivos por país; Overpass, solo donde es lo primero que se pide
+    sites: () => net('sites', SITES_INDEX), fuel: () => net('fuel', SITES_INDEX), shops: () => net('shops', SITES_INDEX),
+    limits: () => hasEngine(S.vehicle) ? net('limits', SITES_INDEX) : overpassProbe('limits'), // en bici o a pie, el tipo de camino
     // Overpass: la consulta más pequeña posible, por los mismos servidores y en el mismo orden que las descargas de verdad
-    fuel: () => overpassProbe('fuel'), shops: () => overpassProbe('shops'), limits: () => overpassProbe('limits'), land: () => overpassProbe('land'),
-    sites: () => net('sites', SITES_INDEX), // la lista de los archivos por país
+    land: () => overpassProbe('land'),
     padus: () => net('padus', padusUrl({lat: 38.5, lon: -110.5})),
     meteo: () => net('meteo', windUrl([{lat: 35.78, lon: -5.81}])),
     relief: () => net('relief', meteoElevUrl([{lat: 35.78, lon: -5.81}])),

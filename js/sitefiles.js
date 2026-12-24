@@ -27,9 +27,13 @@ const siteGroups = cats => ['base', ...OPT_CATS.filter(k => cats.includes(k))];
 /** Natural Earth separa el Sáhara Occidental (EH); en la app sus lugares son de Marruecos. */
 const OWNER = {EH: 'MA'};
 const ownerOf = f => OWNER[f.f.slice(0, 2)] || f.f.slice(0, 2);
+/** Grupo de los límites y vados (tools/sitios.mjs). No va con los países guardados enteros: para saber por qué vías pasa la ruta hace falta conexión. */
+const LIMITS = 'limites';
 /** Archivos de la lista publicada ({files: {grupo: [{f, b, cells}]}}) en una sola lista: [{path, group, c (país), bytes, cells}]. */
 const filesOf = index => Object.entries(index.files).filter(([g]) => /^[a-z]+$/.test(g)).flatMap(([group, fs]) => fs.filter(f => /^[A-Z]{2}(-\d+)?$/.test(f.f))
   .map(f => ({path: `${group}/${f.f}.json.gz`, group, c: ownerOf(f), bytes: +f.b || 0, cells: f.cells})));
+/** Los que se guardan con un país entero. */
+const wholeOf = index => filesOf(index).filter(f => f.group !== LIMITS);
 /** Los de esos grupos que hacen falta para esos rectángulos. */
 export const pickFiles = (files, boxes, groups) => files.filter(f => groups.includes(f.group) && boxes.some(b => touches(b, f.cells)));
 const sumOf = files => files.reduce((n, f) => n + f.bytes, 0);
@@ -48,10 +52,28 @@ export function cleanSites(items) {
   });
 }
 
+const TYPES = ['node', 'way', 'relation']; // i18n: no
+const isRaw = e => TYPES.includes(e?.type) && Number.isSafeInteger(e.id) && Number.isFinite(e.lat) && Number.isFinite(e.lon);
+/** Etiquetas de OpenStreetMap que son texto, recortadas. */
+const cleanTags = tags => Object.fromEntries(Object.entries(tags || {}).map(([k, v]) => [k, str(v, 300)]).filter(([, v]) => v));
 /** Elementos de OpenStreetMap (gasolineras, talleres) como los da Overpass, sin los que no tienen id o posición. */
-export function cleanRaw(items) {
-  return (Array.isArray(items) ? items : []).flatMap(e => ['node', 'way', 'relation'].includes(e?.type) && Number.isSafeInteger(e.id) && Number.isFinite(e.lat) && Number.isFinite(e.lon)
-    ? [{type: e.type, id: e.id, lat: e.lat, lon: e.lon, tags: Object.fromEntries(Object.entries(e.tags || {}).flatMap(([k, v]) => str(v, 300) ? [[k, str(v, 300)]] : []))}] : []);
+export const cleanRaw = items => (Array.isArray(items) ? items : []).filter(isRaw).map(e => ({type: e.type, id: e.id, lat: e.lat, lon: e.lon, tags: cleanTags(e.tags)}));
+
+/**
+ * Vías con límites y vados de un archivo (limitItem de tools/sitios.mjs) que pasan por los nodos route (Set), como los da
+ * Overpass con «out geom»: la posición de los nodos de en medio se calcula en línea recta entre las dos puntas.
+ */
+export function cleanLimits(items, route) {
+  return (Array.isArray(items) ? items : []).flatMap(x => {
+    if (!Number.isSafeInteger(x?.id) || !Number.isFinite(x.lat) || !Number.isFinite(x.lon)) return [];
+    if (!x.n) return route.has(x.id) ? [{type: 'node', id: x.id, lat: x.lat, lon: x.lon, tags: cleanTags(x.t)}] : [];
+    if (!Array.isArray(x.n) || !Array.isArray(x.e) || !x.e.every(Number.isFinite)) return [];
+    let id = 0, last = false, on = false;
+    const nodes = x.n.map(d => { id += d; const here = route.has(id); on ||= here && last; last = here; return id; });
+    if (!on) return []; // hacen falta dos nodos seguidos: las que solo se cruzan no cuentan
+    const m = nodes.length - 1, at = (a, b, k) => a + (b - a) * k / m;
+    return [{type: 'way', id: x.id, tags: cleanTags(x.t), nodes, geometry: nodes.map((_, k) => ({lat: at(x.lat, x.e[0], k), lon: at(x.lon, x.e[1], k)}))}];
+  });
 }
 
 /** JSON de unos bytes comprimidos con gzip (o sin comprimir, si el servidor ya los abrió). */
@@ -94,7 +116,7 @@ export const needsSave = (P, saved, c) => !!P?.sizes[c] && !(saved[c]?.date >= P
 /** Lo publicado: {date, sizes: {país: bytes}} de los países enteros, o null sin conexión. */
 export async function publishedCountries() {
   const index = await getIndex('sites').catch(() => null), sizes = {};
-  for (const f of index ? filesOf(index) : []) sizes[f.c] = (sizes[f.c] || 0) + f.bytes;
+  for (const f of index ? wholeOf(index) : []) sizes[f.c] = (sizes[f.c] || 0) + f.bytes;
   return index && {date: index.date, sizes};
 }
 /**
@@ -104,7 +126,7 @@ export async function publishedCountries() {
 export async function saveCountries(countries, {ask = () => true, onStep = () => {}} = {}) {
   // sin IndexedDB llenarían el localStorage y no se podría guardar el viaje
   if (!await store.native()) throw new Error('IndexedDB'); // i18n: no
-  const index = await getIndex('sites'), all = filesOf(index);
+  const index = await getIndex('sites'), all = wholeOf(index);
   const todo = countries.map(c => [c, all.filter(f => f.c === c)]).filter(([, fs]) => fs.length);
   const total = todo.reduce((n, [, fs]) => n + fs.length, 0), done = [];
   if (!ask(sumOf(todo.flatMap(([, fs]) => fs)))) return {stop: true};
@@ -199,3 +221,13 @@ export const shopsFromFiles = (country, kind, keep, opts = {}) => readFiles(all 
   if (!mine.length) throw new Error(country); // no se publica: que se pregunte a Overpass
   return mine.filter(f => f.group === SHOP_FILES[kind]);
 }, items => cleanRaw(items.filter(e => keep(e?.tags || {}))), {key: 'shops', need: [country], ...opts});
+/**
+ * Límites, vados y vías prohibidas de la ruta: route, los nodos de OpenStreetMap por los que pasa (Set), y boxes, los
+ * rectángulos por los que buscar. {date, items (como los da Overpass)}, {stop: true} o un error (readFiles).
+ */
+export const limitsFromFiles = (boxes, route, opts = {}) => readFiles(all => {
+  if (!all.some(f => f.group === LIMITS)) throw new Error(LIMITS); // no se publican: no es que no haya límites
+  return pickFiles(all, boxes, [LIMITS]);
+}, items => cleanLimits(items, route), {key: 'limits', ...opts});
+/** ¿Están publicados los límites? Se mira antes de pedir por dónde va cada tramo. */
+export const hasLimits = () => getIndex('limits').then(index => filesOf(index).some(f => f.group === LIMITS), () => false);

@@ -129,7 +129,7 @@ aquí** en su grupo.
 | `js/newcountry.js` | Ficha estándar de un país nuevo creado desde la app. |
 | `js/importer.js` | Importar gastos de Excel o CSV. |
 | `js/sites.js` | Sitios útiles de OpenStreetMap a lo largo de la ruta (consulta y filtrado). |
-| `js/limits.js` | Restricciones de la ruta para el vehículo (gálibos, anchos, largos, pesos, prohibido a camiones o motor, solo 4x4): consulta de Overpass por los nodos de OSRM, lectura y comparación con el vehículo. |
+| `js/limits.js` | Restricciones de la ruta para el vehículo (gálibos, anchos, largos, pesos, prohibido a camiones o motor, solo 4x4): qué vías van en los archivos por país, consulta de Overpass por los nodos de OSRM, lectura y comparación con el vehículo. |
 | `js/land.js` | «¿Puedo dormir aquí?»: zonas de OpenStreetMap que contienen un punto (Overpass `is_in`) y, en EE. UU., gestor de PAD-US; tipo de terreno, norma general y fuente (`LAND_RULES`, `landVerdict`). |
 | `js/ioverlander.js` | Sitios de iOverlander importados por el usuario (solo en su móvil). |
 | `js/meteo.js` | Previsión y viento en ruta con Open-Meteo (URL y lectura de respuestas). |
@@ -146,9 +146,9 @@ aquí** en su grupo.
 | `js/online.js` | Divisas, km (OSRM/ORS), ruta recorrida, Nominatim, `updateAll()` y la comprobación de conexiones. |
 | `js/net.js` | Lo común a las conexiones: `net()` (anotada en el registro), `POLITE_DELAY` y OSRM. |
 | `js/elevnet.js` | Alturas por la red: teselas Terrarium y Open-Meteo, al ritmo que piden. |
-| `js/osmnet.js` | Sitios por la ruta, gasolineras, tiendas y talleres, de los archivos por país (`sitefiles.js`) o, si fallan, de Overpass; y, solo de Overpass, restricciones y «¿Puedo dormir aquí?». |
+| `js/osmnet.js` | Sitios por la ruta, gasolineras, tiendas y talleres y restricciones, de los archivos por país (`sitefiles.js`) o, si fallan, de Overpass; y, solo de Overpass, tipo de camino y «¿Puedo dormir aquí?». |
 | `js/offsitesui.js` | Mapa › «Sitios sin conexión»: guardar y quitar países enteros (sitios, gasolineras y talleres). |
-| `js/sitefiles.js` | Archivos de sitios, gasolineras y talleres por país y categoría en Hugging Face (`Laranxo/viajar-sitios`, workflow Sitios): cuáles pisa la ruta, descarga y limpieza; y los países guardados enteros (IndexedDB, `pois:`). |
+| `js/sitefiles.js` | Archivos de sitios, gasolineras, talleres y límites por país y categoría en Hugging Face (`Laranxo/viajar-sitios`, workflow Sitios): cuáles pisa la ruta, descarga y limpieza; y los países guardados enteros (IndexedDB, `pois:`). |
 | `js/pumpprices.js` | Precio de cada gasolinera de España, Francia e Italia (D-11): baja el archivo del país de Hugging Face, lo guarda en IndexedDB y da la más barata cerca de un punto o las de la ruta. |
 | `js/weathernet.js` | Tiempo, viento, polvo y avisos oficiales (Open-Meteo, NWS, Environment Canada, NIFC, EFFIS). |
 | `js/basemap.js` | Mapa propio y relieve en PMTiles desde Hugging Face, por rangos o descargados. |

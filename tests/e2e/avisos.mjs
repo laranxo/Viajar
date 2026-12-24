@@ -146,6 +146,22 @@ export default async () => {
     await go('mapa'); await page.click('.mapmodes [data-act=mapRoadbook]'); await page.waitForSelector('table.roadbook');
     assert.match(await page.textContent('table.roadbook'), /⚠\s*↕️ gálibo 3,2 m.*Puente del tren/);
     await page.click('.mapmodes [data-act=mapPlan]'); await page.waitForSelector('#lmap');
+    // con los archivos por país: una sola lectura para toda la ruta, sin Overpass y con la fecha de los datos
+    const base = /viajar-sitios\/resolve\/main\/v\d+\//, asked = [], cells = Object.fromEntries([...Array(180)].map((_, i) => [i - 90, [-180, 179]]));
+    await page.route(base, async r => {
+      const u = r.request().url(), k = u.replace(/^.*\/v\d+\//, '').replace('.json.gz', ''), {gzipSync} = await import('node:zlib'), date = '2026-12-14'; asked.push(k);
+      const file = [{f: 'ES', b: 1000, cells}], o = k === 'index' ? {date, fmt: +/\/v(\d+)\//.exec(u)[1], files: {base: file, limites: file}} : {date, items: [{id: 79, lat: 36.1, lon: -5.4, t: {maxheight: '3.1', name: 'Túnel viejo'}, n: [3, 1], e: [36.11, -5.41]}]};
+      return r.fulfill({contentType: 'application/gzip', headers: {'Access-Control-Allow-Origin': '*'}, body: gzipSync(JSON.stringify(o))});
+    });
+    const nodes = /router\.project-osrm\.org\/.*annotations=nodes/;
+    await page.route(nodes, r => r.fulfill({contentType: 'application/json', body: JSON.stringify({routes: [{geometry: {coordinates: [[-5.4, 36.1], [-5.41, 36.11]]}, legs: [{annotation: {nodes: [1, 2, 3, 4, 5, 6]}}]}]})}));
+    await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); delete m.S.live.limits; await e.commit(); });
+    await go('ruta'); await page.click('[data-act=limitsGet]');
+    await page.waitForFunction(() => /Túnel viejo/.test(document.querySelector('main').textContent), null, {timeout: 20000});
+    assert.match(await page.textContent('main'), /gálibo 3,1 m .*Túnel viejo[\s\S]*/);
+    assert.match(await page.textContent('main'), /Datos de OpenStreetMap del 14/);
+    assert.equal(asked.filter(k => k === 'limites/ES').length, 1); assert.equal(ovp, before, 'sin Overpass');
+    await page.unroute(base);
     // otro vehículo: se compara sin descargar de nuevo
     await page.evaluate(async () => { const m = await import('./js/model.js'), e = await import('./js/events.js'); m.S.vehicle.height = 2; await e.commit(); });
     await go('ruta');

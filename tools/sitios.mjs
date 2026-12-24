@@ -10,6 +10,7 @@ import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {createInterface} from 'node:readline';
 import {gunzipSync, gzipSync} from 'node:zlib';
 import {pathToFileURL} from 'node:url';
+import {LIMIT_KEYS, FILE_TAGS, inFiles, isFord} from '../js/limits.js';
 import {SITE_CATS, OPT_CATS, SITES_FORMAT, SITES_SOURCE, downloadCats, parseOsmSites} from '../js/sites.js';
 
 /** Sitios por archivo como mucho: un país con más se parte en trozos de oeste a este (el móvil lo abre entero en memoria). */
@@ -29,6 +30,8 @@ export const RAW = {
 };
 const KEEP = ['amenity', 'shop', 'fuel:diesel', 'service:bicycle:repair', 'name', 'brand', 'operator', 'addr:city', 'addr:street', 'addr:housenumber',
   'phone', 'contact:phone', 'opening_hours'];
+/** Grupo de los límites, vados y vías prohibidas de la ruta (js/limits.js). */
+export const LIMITS = 'limites';
 /** Países de Natural Earth sin código ISO propio que cuentan como otro. */
 const ALIAS = {CYN: 'CY', CNM: 'CY', ESB: 'CY', WSB: 'CY', SOL: 'SO'};
 /** Lo que no cae en ningún país (islotes, mar): se publica igual, porque la app busca por casillas y no por país. */
@@ -39,7 +42,8 @@ export function filters() {
   const by = new Map();
   const raw = Object.values(RAW).flatMap(o => Object.entries(o).flatMap(([k, vs]) => vs.map(v => [k, v])));
   for (const [k, v] of [...downloadCats(OPT_CATS).flatMap(c => SITE_CATS[c].tags), ...raw]) by.set(k, (by.get(k) || new Set()).add(v));
-  return [...by].map(([k, vs]) => `nwr/${k}=${[...vs].join(',')}`);
+  return [...[...by].map(([k, vs]) => `nwr/${k}=${[...vs].join(',')}`),
+    ...Object.entries(FILE_TAGS).map(([k, vs]) => `${k === 'ford' ? 'nw' : 'w'}/${k}${vs.length ? '=' + vs.join(',') : ''}`)];
 }
 
 const unesc = s => s.replace(/%([0-9a-f]+)%/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)));
@@ -126,11 +130,35 @@ export function rawItem(e) {
   return lat == null ? null : {type: e.type, id: e.id, lat: +lat.toFixed(5), lon: +lon.toFixed(5), tags: Object.fromEntries(KEEP.filter(k => e.tags[k]).map(k => [k, e.tags[k]]))};
 }
 
+/** ¿Es una vía con alguna restricción o un vado en un nodo? */
+export const isLimit = e => e.type === 'node' ? isFord(e.tags) : e.type === 'way' && inFiles(e.tags);
+/**
+ * Límite de una vía o vado de un nodo, sin lo que sobra (son millones): {id, lat, lon, t (etiquetas)} y, en las vías, n (sus
+ * nodos: el primero y, de los demás, la diferencia con el anterior) y e (la otra punta: [lat, lon]). La app sabe por n si
+ * la ruta va por ella. null si no tiene posición.
+ */
+export function limitItem(e) {
+  const t = Object.fromEntries([...LIMIT_KEYS, 'name', 'ref'].filter(k => e.tags[k]).map(k => [k, e.tags[k]])), r = x => +x.toFixed(5);
+  if (e.type === 'node') return e.lat == null ? null : {id: e.id, lat: r(e.lat), lon: r(e.lon), t};
+  const a = e.nodes?.[0], b = e.nodes?.at(-1);
+  if (a?.lat == null || b.lat == null || e.nodes.length < 2) return null;
+  return {id: e.id, lat: r(a.lat), lon: r(a.lon), t, n: e.nodes.map((x, i) => i ? x.id - e.nodes[i - 1].id : x.id), e: [r(b.lat), r(b.lon)]};
+}
+/** Nodos de los que hace falta la posición: de los sitios, todos; de una vía que solo es un límite, las dos puntas. */
+export function neededNodes(e) {
+  const ids = (e.nodes || []).map(n => 'n' + n.id);
+  if (e.type === 'way' && !groupsOf(e.tags).length && !rawGroupsOf(e.tags).length) {
+    if (isLimit(e)) return [ids[0], ids.at(-1)];
+    if (Object.entries(FILE_TAGS).some(([k, vs]) => e.tags[k] && (!vs.length || vs.includes(e.tags[k])))) return []; // aparcamientos y fincas privadas
+  }
+  return [...ids, ...(e.members || []).filter(m => m[0] === 'n')];
+}
+
 const cellOf = s => [Math.floor(s.lat), Math.floor(s.lon)];
-/** Casillas de 1° con algún sitio: {latitud: [desde, hasta, desde, hasta…]} (longitudes seguidas, los dos extremos incluidos). */
+/** Casillas de 1° con algún sitio (o alguna punta de una vía con límites): {latitud: [desde, hasta, desde, hasta…]} (longitudes seguidas, los dos extremos incluidos). */
 export function packCells(items) {
   const rows = {};
-  for (const [la, lo] of items.map(cellOf)) (rows[la] ||= new Set()).add(lo);
+  for (const [la, lo] of items.flatMap(s => s.e ? [cellOf(s), cellOf({lat: s.e[0], lon: s.e[1]})] : [cellOf(s)])) (rows[la] ||= new Set()).add(lo);
   return Object.fromEntries(Object.entries(rows).map(([la, set]) => [la, [...set].sort((a, b) => a - b).reduce((out, lo) => {
     if (out.at(-1) === lo - 1) out[out.length - 1] = lo; else out.push(lo, lo);
     return out;
@@ -167,6 +195,8 @@ Copia de OpenStreetMap del ${date}. Se renueva cada mes.
 - \`v${SITES_FORMAT}/index.json.gz\`: lista de archivos, con su país, número de sitios, bytes y casillas de 1° en las que hay alguno.
 - \`v${SITES_FORMAT}/<categoría>/<país>.json.gz\`: los sitios. «base» son las categorías que la app descarga siempre;
   \`gasolineras\`, \`motor\`, \`moto\`, \`bici\` y \`pie\` llevan las etiquetas de OpenStreetMap tal cual.
+- \`limites\`: vías con altura, ancho, largo o peso máximos, prohibidas o solo 4x4, y vados. \`t\` son sus etiquetas; \`n\`, sus
+  nodos (el primero y las diferencias); \`lat\`, \`lon\` y \`e\`, las dos puntas.
 
 Los hace y sube el workflow \`.github/workflows/sitios.yml\` de [laranxo/viajar](https://github.com/laranxo/viajar), con
 \`tools/sitios.sh\`. No se editan a mano.
@@ -193,11 +223,11 @@ export function writeFiles(groups, dir, date) {
 
 /** Mínimo de sitios en el mundo por grupo (la mitad de lo que había el 2026-12-14, a ojo de una muestra). */
 const MIN = {base: 400000, hotel: 350000, taller: 150000, soldador: 5000, glp: 14000, adblue: 2500, parque: 350000, refugio: 14000, comida: 650000,
-  gasolineras: 250000, motor: 150000, moto: 15000, bici: 40000, pie: 8000};
+  limites: 1500000, gasolineras: 250000, motor: 150000, moto: 15000, bici: 40000, pie: 8000};
 /** Qué falta en un índice: grupos con muchos menos sitios de los esperados y países de la app sin archivo «base». */
 export function missing(index, countries = Object.keys(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))).countries)) {
   const F = index.files, have = new Set((F[BASE] || []).map(f => f.c));
-  return [...[BASE, ...OPT_CATS, ...Object.keys(RAW)].filter(g => (F[g] || []).reduce((n, f) => n + f.n, 0) < (MIN[g] || 1)), ...countries.filter(c => !have.has(c))];
+  return [...[BASE, ...OPT_CATS, ...Object.keys(RAW), LIMITS].filter(g => (F[g] || []).reduce((n, f) => n + f.n, 0) < (MIN[g] || 1)), ...countries.filter(c => !have.has(c))];
 }
 
 /** Parte de los sitios que puede quedarse sin posición sin que sea señal de una copia incompleta. */
@@ -211,8 +241,7 @@ async function main([cmd, ...args]) {
   if (cmd === 'miembros') { for await (const l of lines()) for (const m of parseOpl(l).members || []) if (m[0] === 'w') say(m); return; }
   if (cmd === 'nodos') {
     for await (const l of lines()) {
-      const e = parseOpl(l);
-      const ids = [...(e.nodes || []).map(n => 'n' + n.id), ...(e.members || []).filter(m => m[0] === 'n')];
+      const ids = neededNodes(parseOpl(l));
       if (ids.length) say(ids.join('\n'));
     }
     return;
@@ -226,7 +255,15 @@ async function main([cmd, ...args]) {
   const [geo, dir, date] = args, find = countryFinder(JSON.parse(readFileSync(geo))), center = centers(), groups = {};
   let lost = 0, all = 0;
   for await (const l of lines()) {
-    const e = center(parseOpl(l)), g = groupsOf(e.tags), raw = rawGroupsOf(e.tags);
+    let e = parseOpl(l);
+    const g = groupsOf(e.tags), raw = rawGroupsOf(e.tags), limit = isLimit(e);
+    if (limit) {
+      const x = limitItem(e);
+      all++;
+      if (x) ((groups[LIMITS] ||= {})[find(x.lon, x.lat)] ||= []).push(x); else lost++;
+      if (!g.length && !raw.length) continue; // son millones: no se guarda su rectángulo por si fuera parte de una relación
+    }
+    e = center(e);
     if (!g.length && !raw.length) continue;
     all++;
     const r = rawItem(e);
