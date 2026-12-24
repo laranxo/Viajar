@@ -101,6 +101,7 @@ E experiencia verificable de viajeros · F estimación estadística · U dato de
 | `relieve.json`, `relieve.py` | Sombreado de relieve por zona (Copernicus DEM) | Workflow Relieve |
 | `mapas_plan.mjs` | Qué zonas del mapa propio hay que recortar (nuevas o cambiadas) e índice publicado | Workflow Mapas |
 | `sitios.sh`, `sitios.mjs`, `planeta.py` | Sitios útiles de OpenStreetMap de todo el mundo, por país y categoría, con la misma lectura que la app (`js/sites.js`) | Workflow Sitios |
+| `sitios_publicado.mjs` | Nada: lee los sitios publicados con el código de la app y comprueba que están bien | Workflow Sitios publicados |
 | `hf_fichas.py` | Descripción (README) de los mapas y del relieve en Hugging Face, con los países y zonas de `mapas.json` | Workflow Fichas HF (`.github/workflows/fichas-hf.yml`) |
 | `videos.mjs` | Vídeos de los tutoriales con voz y subtítulos (`<idioma>/<tutorial>.mp4`, `.vtt`, `index.json`, `youtube.md`) para Hugging Face | Workflow Vídeos (`.github/workflows/videos.yml`) |
 | `db_textos.mjs` | Qué textos de la base faltan por traducir | `node tools/db_textos.mjs` |

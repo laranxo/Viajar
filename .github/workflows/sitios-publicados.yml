@@ -1,0 +1,24 @@
+# Comprueba con el código de la app los sitios publicados en Hugging Face (tools/sitios_publicado.mjs), tras cada
+# publicación del workflow Sitios y en los PR que cambian cómo se leen. Solo lee: no sube nada.
+name: Sitios publicados
+on:
+  workflow_run:
+    workflows: [Sitios]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+  pull_request:
+    paths: ['js/sitefiles.js', 'tools/sitios_publicado.mjs', '.github/workflows/sitios-publicados.yml']
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/sitios_publicado.mjs
