@@ -16,6 +16,8 @@ import {openNote, noteUrl} from './osmnote.js';
 import {gaLink, gaAtSite} from './groupui.js';
 import {goLink} from './goalui.js';
 import {okBig} from './metered.js';
+import {allSaved} from './sitefiles.js';
+import {compute} from './calc.js';
 
 /** Sitios guardados ({key, date, items}) o null. */
 export const savedSites = () => S.live.osmSites || null;
@@ -242,7 +244,7 @@ on('change', 'siteKm', el => { S.settings.siteKm = +el.value; return commit(); }
 on('change', 'sitePub', el => { S.settings.sitePub = el.value === '1'; return commit(); });
 on('change', 'siteFit', el => { S.settings.siteFit = el.value === '1'; return commit(); });
 on('click', 'sitesGet', async () => {
-  if (!navigator.onLine) return toast(t('site.offline'));
+  if (!navigator.onLine && !await allSaved(compute(scn()).crossed)) return toast(t('site.offline'));
   const run = updateOsmSites(scn(), {force: true, ask: okBig});
   render(); // el botón pasa a «Descargando…»
   const {n, error, stop} = await run;

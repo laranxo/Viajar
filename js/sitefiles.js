@@ -1,6 +1,8 @@
 // Sitios útiles desde los archivos por país y categoría que el workflow Sitios sube cada mes a Hugging Face
 // (tools/sitios.mjs): el móvil baja solo los que pisa la ruta, así que no depende de los servidores públicos de Overpass
-// ni les manda por dónde pasas. Los archivos llegan de fuera: se lee solo lo que la app entiende.
+// ni les manda por dónde pasas. También se pueden guardar países enteros, para buscar en ellos sin cobertura.
+// Los archivos llegan de fuera: se lee solo lo que la app entiende.
+import * as store from './store.js';
 import {net} from './net.js';
 import {SITE_CATS, OPT_CATS, SITES_FORMAT} from './sites.js';
 
@@ -19,11 +21,17 @@ const touches = ([s, w, n, e], cells) => {
   }
   return false;
 };
-/** Archivos que hacen falta para esos rectángulos: el de las categorías de siempre y el de cada opcional elegida. [{path, bytes}] */
-export function pickFiles(index, boxes, cats = []) {
-  return ['base', ...OPT_CATS.filter(k => cats.includes(k))].flatMap(g => (index.files[g] || [])
-    .filter(f => /^[A-Z]{2}(-\d+)?$/.test(f.f) && boxes.some(b => touches(b, f.cells))).map(f => ({path: `${g}/${f.f}.json.gz`, bytes: +f.b || 0})));
-}
+/** Grupos de archivos de los sitios de la ruta: el de las categorías de siempre y el de cada opcional elegida. */
+const siteGroups = cats => ['base', ...OPT_CATS.filter(k => cats.includes(k))];
+/** Archivos de una lista ({files: {grupo: [{f, c, b, cells}]}}) de esos grupos que cumplen ok(f): [{path, group, c, bytes, cells}]. */
+const filesOf = (index, groups, ok) => groups.flatMap(g => (index.files[g] || []).filter(f => /^[A-Z]{2}(-\d+)?$/.test(f.f) && ok(f))
+  .map(f => ({path: `${g}/${f.f}.json.gz`, group: g, c: f.f.slice(0, 2), bytes: +f.b || 0, cells: f.cells})));
+/** Archivos que hacen falta para esos rectángulos. [{path, group, c, bytes, cells}] */
+export const pickFiles = (index, boxes, groups) => filesOf(index, groups, f => boxes.some(b => touches(b, f.cells)));
+
+/** Archivos de un país: de esos grupos o, sin ellos, de todos. */
+const countryFiles = (index, c, groups = Object.keys(index.files).filter(g => /^[a-z]+$/.test(g))) => filesOf(index, groups, f => f.f.slice(0, 2) === c);
+const sumOf = files => files.reduce((n, f) => n + f.bytes, 0);
 
 const str = (v, n) => typeof v === 'string' && v ? v.slice(0, n) : undefined;
 const num = v => Number.isFinite(v) ? v : undefined;
@@ -39,33 +47,140 @@ export function cleanSites(items) {
   });
 }
 
-/** Lee un JSON comprimido con gzip (o sin comprimir, si el servidor ya lo abrió). Lanza un error si no se puede. */
-async function readGz(url) {
-  // «no-cache»: si no ha cambiado, el navegador usa su copia; si ha cambiado, no mezcla un archivo viejo con la lista nueva
-  const r = await net('sites', url, {cache: 'no-cache'}); // i18n: no
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  const b = await r.arrayBuffer(), head = new Uint8Array(b, 0, Math.min(2, b.byteLength));
+/** Elementos de OpenStreetMap (gasolineras, talleres) como los da Overpass, sin los que no tienen id o posición. */
+export function cleanRaw(items) {
+  return (Array.isArray(items) ? items : []).flatMap(e => ['node', 'way', 'relation'].includes(e?.type) && Number.isSafeInteger(e.id) && Number.isFinite(e.lat) && Number.isFinite(e.lon)
+    ? [{type: e.type, id: e.id, lat: e.lat, lon: e.lon, tags: Object.fromEntries(Object.entries(e.tags || {}).flatMap(([k, v]) => str(v, 300) ? [[k, str(v, 300)]] : []))}] : []);
+}
+
+/** JSON de unos bytes comprimidos con gzip (o sin comprimir, si el servidor ya los abrió). */
+async function parseGz(b) {
+  const head = new Uint8Array(b, 0, Math.min(2, b.byteLength));
   if (head[0] !== 0x1f || head[1] !== 0x8b) return JSON.parse(new TextDecoder().decode(b));
   return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).json(); // i18n: no
 }
+/** Bytes de una dirección. Lanza un error si no se puede. */
+async function getBytes(url, key) {
+  // «no-cache»: si no ha cambiado, el navegador usa su copia; si ha cambiado, no mezcla un archivo viejo con la lista nueva
+  const r = await net(key, url, {cache: 'no-cache'}); // i18n: no
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.arrayBuffer();
+}
+const dateOk = d => /^\d{4}-\d\d-\d\d$/.test(d);
+/** Lista de archivos publicados. Lanza un error si no llega o es de otro formato. */
+async function getIndex(key) {
+  const index = await parseGz(await getBytes(SITES_INDEX, key));
+  if (index.fmt !== SITES_FORMAT || !index.files?.base?.length || !dateOk(index.date)) throw new Error('v' + index.fmt);
+  return index;
+}
+/** Contenido de un archivo publicado con la fecha date. Lanza un error si es de otra: los trozos de un país pueden no ser los de la lista. */
+async function getItems(bytes, path, date) {
+  const o = await parseGz(bytes);
+  if (!Array.isArray(o.items) || o.date !== date) throw new Error(path);
+  return o.items;
+}
+
+/* ---------- Países enteros guardados en el móvil ---------- */
+/** Clave en IndexedDB de la lista de países guardados: {país: {date, fmt, bytes, files: [{path, group, c, bytes, cells}]}}. */
+const SAVED = 'pois:lista';
+const fileKey = path => 'pois:' + path;
+/** Países guardados enteros: {país: {date, fmt, bytes, files}} ({} si no hay o no se puede leer). */
+export const savedCountries = async () => await store.get(SAVED).catch(() => null) || {};
+/** Lo publicado: {date, sizes: {país: bytes}} de los países enteros, o null sin conexión. */
+export async function publishedCountries() {
+  const index = await getIndex('sites').catch(() => null), sizes = {};
+  for (const f of index ? filesOf(index, Object.keys(index.files), () => true) : []) sizes[f.c] = (sizes[f.c] || 0) + f.bytes;
+  return index && {date: index.date, sizes};
+}
+/**
+ * Guarda enteros esos países, con todas las categorías, gasolineras y talleres. ask(bytes): si devuelve false, no baja nada.
+ * onStep(i, n): por qué archivo va. Devuelve los países guardados, {stop: true} o lanza un error: el que falla se queda como estaba.
+ */
+export async function saveCountries(countries, {ask = () => true, onStep = () => {}} = {}) {
+  // sin IndexedDB llenarían el localStorage y no se podría guardar el viaje
+  if (!await store.native()) throw new Error('IndexedDB'); // i18n: no
+  const index = await getIndex('sites');
+  const todo = countries.map(c => [c, countryFiles(index, c)]).filter(([, fs]) => fs.length);
+  const total = todo.reduce((n, [, fs]) => n + fs.length, 0), done = [];
+  if (!ask(sumOf(todo.flatMap(([, fs]) => fs)))) return {stop: true};
+  let i = 0;
+  for (const [c, files] of todo) {
+    const ops = [];
+    for (const f of files) {
+      onStep(++i, total);
+      const b = await getBytes(SITES_URL + f.path, 'sites');
+      await getItems(b, f.path, index.date);
+      ops.push([fileKey(f.path), b]);
+    }
+    // archivos y lista en una sola transacción: un país está entero o no está
+    const list = await savedCountries(), old = (list[c]?.files || []).map(f => f.path).filter(p => !files.some(f => f.path === p));
+    list[c] = {date: index.date, fmt: SITES_FORMAT, bytes: sumOf(files), files};
+    await store.batch([...ops, ...old.map(p => [fileKey(p), undefined]), [SAVED, list]]);
+    done.push(c);
+  }
+  return done;
+}
+/** Borra del móvil un país guardado. */
+export async function dropCountry(c) {
+  const {[c]: gone, ...list} = await savedCountries();
+  if (gone) await store.batch([...gone.files.map(f => [fileKey(f.path), undefined]), [SAVED, list]]);
+}
+
+/** Países guardados que esta versión sabe leer. */
+const readable = async () => Object.fromEntries(Object.entries(await savedCountries()).filter(([, s]) => s.fmt === SITES_FORMAT));
+/** ¿Están guardados enteros todos esos países? Entonces se puede buscar en ellos sin conexión. */
+export const allSaved = async countries => { const saved = await readable(); return countries.length > 0 && countries.every(c => saved[c]); };
 
 /**
- * Sitios de los archivos que caen en los rectángulos de la ruta, con las categorías opcionales elegidas.
- * ask(bytes): si devuelve false, no baja nada; onStep(i, n): por qué archivo va. Devuelve {date (de los datos), items} o
- * {stop: true}. Lanza un error si falta el índice o algún archivo: a medias no vale, porque faltaría un país.
+ * Lo que interesa (pickItems(items)) de los archivos que elige pick(index): los publicados, sin volver a bajar los guardados
+ * que sean de la misma fecha. Si no hay red, algo falla o ask dice que no, los guardados, si están enteros los países de
+ * need. ask(bytes) y onStep(i, n), como en saveCountries. Devuelve {date (de los datos), items} o {stop: true}; lanza un
+ * error si falta algún archivo: a medias no vale, porque faltaría un país.
  */
-export async function sitesFromFiles(boxes, cats, {ask = () => true, onStep = () => {}} = {}) {
-  const index = await readGz(SITES_INDEX);
-  if (index.fmt !== SITES_FORMAT || !index.files?.base?.length) throw new Error('v' + index.fmt);
-  const files = pickFiles(index, boxes, cats), found = new Map();
-  if (!ask(files.reduce((n, f) => n + f.bytes, 0))) return {stop: true};
-  // de uno en uno: cada archivo ocupa varios MB en memoria hasta quedarse con lo de la ruta
-  for (const [i, f] of files.entries()) {
-    onStep(i + 1, files.length);
-    const {date, items} = await readGz(SITES_URL + f.path);
-    // si se publican otros a mitad, los trozos de un país pueden no ser los de la lista
-    if (!Array.isArray(items) || date !== index.date) throw new Error(f.path);
-    for (const s of cleanSites(items.filter(p => inBoxes(p, boxes)))) found.set(s.id, s);
+async function readFiles(pick, pickItems, {key, need = [], ask = () => true, onStep = () => {}}) {
+  const have = Object.values(await readable()).flatMap(s => s.files.map(f => ({...f, date: s.date})));
+  /** Lee esos archivos de uno en uno: cada uno ocupa varios MB en memoria hasta quedarse con lo que interesa. */
+  const read = async files => {
+    const items = [];
+    for (const [i, f] of files.entries()) {
+      onStep(i + 1, files.length);
+      const b = f.local && await store.get(fileKey(f.path)).catch(() => null);
+      for (const x of pickItems(await getItems(b || await getBytes(SITES_URL + f.path, key), f.path, f.date))) items.push(x);
+    }
+    return items;
+  };
+  const published = async () => {
+    const index = await getIndex(key);
+    const files = pick(index).map(f => ({...f, date: index.date, local: have.some(x => x.path === f.path && x.date === index.date)}));
+    if (!ask(sumOf(files.filter(f => !f.local)))) return {stop: true};
+    return {date: index.date, items: await read(files)};
+  };
+  const got = await published().catch(error => ({error}));
+  if (got.items) return got;
+  if (await allSaved(need)) {
+    const groups = {};
+    for (const f of have) (groups[f.group] ||= []).push({f: f.path.split('/')[1].replace('.json.gz', ''), b: f.bytes, cells: f.cells});
+    const files = pick({files: groups}).map(f => ({...f, local: true, date: have.find(x => x.path === f.path).date}));
+    // la fecha más antigua: la que hay que decir si los países se guardaron en meses distintos
+    return {date: files.map(f => f.date).sort()[0] || '', items: await read(files)};
   }
-  return {date: /^\d{4}-\d\d-\d\d$/.test(index.date) ? index.date : '', items: [...found.values()]};
+  if (got.error) throw got.error;
+  return got;
 }
+
+/**
+ * Sitios de los archivos que caen en los rectángulos de la ruta, con las categorías opcionales elegidas. opts: need (los
+ * países de la ruta), ask y onStep. Devuelve {date, items}, {stop: true} o un error (readFiles).
+ */
+export async function sitesFromFiles(boxes, cats, opts = {}) {
+  const r = await readFiles(I => pickFiles(I, boxes, siteGroups(cats)), items => cleanSites(items.filter(p => inBoxes(p, boxes))), {key: 'sites', ...opts});
+  return r.items ? {...r, items: [...new Map(r.items.map(s => [s.id, s])).values()]} : r; // el mismo sitio puede estar en dos categorías
+}
+/** Gasolineras del rectángulo, como las da Overpass: {date, items}, {stop: true} o un error (readFiles). */
+export const fuelFromFiles = (box, opts = {}) =>
+  readFiles(I => pickFiles(I, [box], ['gasolineras']), items => cleanRaw(items.filter(p => inBoxes(p, [box]))), {key: 'fuel', ...opts});
+/** Archivo de talleres y tiendas de cada tipo de vehículo (shopKind). */
+export const SHOP_FILES = {camion: 'motor', coche: 'motor', moto: 'moto', bici: 'bici', pie: 'pie'};
+/** Talleres y tiendas de un país para un tipo de vehículo que cumplen keep(tags): {date, items}, {stop: true} o un error (readFiles). */
+export const shopsFromFiles = (country, kind, keep, opts = {}) =>
+  readFiles(I => countryFiles(I, country, [SHOP_FILES[kind]]), items => cleanRaw(items).filter(e => keep(e.tags)), {key: 'shops', need: [country], ...opts});

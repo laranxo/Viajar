@@ -7,8 +7,10 @@ import {S, DB, datum, scn, place} from './model.js';
 import {cname} from './countries.js';
 import {badge, link, field, readFields, doubtNote, rel} from './components.js';
 import {on, commit, commitData, render} from './events.js';
-import {uid, today, toast, fdate, telOf} from './util.js';
+import {uid, today, toast, fdate, telOf, fmt} from './util.js';
 import {updateOsmShops} from './osmnet.js';
+import {allSaved} from './sitefiles.js';
+import {okBig} from './metered.js';
 import {shopKind, SHOP_LABELS} from './vehicles.js';
 import {brandOf, webSearchUrl} from './brands.js';
 
@@ -97,7 +99,7 @@ export function workshopsView() {
   </tbody></table></div>` : html`<p class="muted">${t('ws.none', {c: cname(c)})}</p>`}
   ${adding ? form() : ''}
   <div class="btns"><button class="sm" data-act="wsOsm" data-c="${c}" ${busy ? 'disabled' : ''}>${busy ? t('hoy.locating') : (b ? t('ws.osmBrand', {kind: SHOP_LABELS[shopKind(S.vehicle)], b: b.name}) : t('ws.osm', {kind: SHOP_LABELS[shopKind(S.vehicle)]}))}</button><button class="sm" data-act="wsNew">${t('ws.new')}</button></div>
-  ${osm ? html`<p class="small muted">${t('ws.osm.saved', {n: osm.items.length, kind: SHOP_LABELS[osm.kind || 'camion'], c: cname(c), date: fdate(osm.date)})}${osm.brand ? ' ' + t('ws.osm.savedBrand', {n: osm.items.filter(w => w.mark).length, b: b.name}) : ''}</p>` : ''}`;
+  ${osm ? html`<p class="small muted">${t('ws.osm.saved', {n: osm.items.length, kind: SHOP_LABELS[osm.kind || 'camion'], c: cname(c), date: fdate(osm.date)})}${osm.data ? ' ' + t('site.dataDate', {date: fdate(osm.data)}) : ''}${osm.total > osm.items.length ? ' ' + (osm.brand ? t('ws.osm.cutBrand', {n: fmt(osm.total)}) : t('ws.osm.cut', {n: fmt(osm.total)})) : ''}${osm.brand ? ' ' + t('ws.osm.savedBrand', {n: osm.items.filter(w => w.mark).length, b: b.name}) : ''}</p>` : ''}`;
 }
 
 on('click', 'wsCountry', el => { sel = el.dataset.c; editing = null; adding = false; render(); });
@@ -126,10 +128,11 @@ on('click', 'wsDel', el => {
   return commitData();
 });
 on('click', 'wsOsm', async el => {
-  if (!navigator.onLine) return toast(t('ws.needNet'));
+  if (!navigator.onLine && !await allSaved([el.dataset.c])) return toast(t('ws.needNet'));
   busy = true; render();
-  const n = await updateOsmShops(el.dataset.c);
+  const n = await updateOsmShops(el.dataset.c, {ask: okBig});
   busy = false;
+  if (n === undefined) return render();
   toast(n == null ? t('ws.osm.fail') : t('ws.osm.done', {n}));
   return commit();
 });

@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.352.0 · 2026-12-24
+- 📴 Nuevo en Mapa, «Sitios sin conexión»: guarda países enteros (sitios útiles, gasolineras y talleres) y búscalos sin cobertura, aunque cambies de ruta. Dice lo que ocupa cada uno y de qué fecha son los datos, y se quitan cuando quieras. (PR 286)
+- ⛽ Las gasolineras de zonas escasas y los talleres por país salen también de los archivos propios; los servidores públicos de OpenStreetMap quedan de reserva. (PR 286)
+- En países con muchos talleres, la búsqueda guarda primero los de tu marca y los más cercanos a tu ruta, y dice cuántos hay en total. (PR 286)
+
 ## 2.351.0 · 2026-12-24
 - ⛺ Los sitios útiles de la ruta (campings, agua, vaciado, hoteles, talleres…) ya no dependen de los servidores públicos de OpenStreetMap, que a menudo están saturados: la app baja unos archivos propios, solo los de los países de tu ruta, que se renuevan cada mes. (PR 285)
 - Si esos archivos no se pueden bajar, los pide a los servidores públicos como hasta ahora. (PR 285)

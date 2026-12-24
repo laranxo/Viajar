@@ -153,7 +153,9 @@ test('Overpass: si un servidor falla (502) prueba el siguiente y la próxima vez
   globalThis.location ??= {href: 'http://localhost/'}; // netlog anota el servidor de los fallos
   const keep = globalThis.fetch, now = Date.now, hosts = [];
   globalThis.fetch = async url => {
-    const host = new URL(url).host; hosts.push(host);
+    const host = new URL(url).host;
+    if (host === 'huggingface.co') return {ok: false, status: 404}; // sin los archivos por país
+    hosts.push(host);
     return host === 'overpass.private.coffee' ? {ok: false, status: 502} : {ok: true, status: 200, json: async () => ({elements: [{type: 'node', id: 1, lat: 34, lon: -6, tags: {shop: 'truck_repair'}}]})};
   };
   try {

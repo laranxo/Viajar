@@ -1,11 +1,12 @@
 // OpenStreetMap por Overpass: gasolineras de zonas escasas, tiendas y talleres, sitios por la ruta, restricciones
 // (con los nodos de OSRM) y «¿Puedo dormir aquí?» (con PAD-US en EE. UU.).
-import {S, DB, place, save} from './model.js';
+import {S, DB, place, save, scn} from './model.js';
+import {compute} from './calc.js';
 import {legKey, legLine, cachedRoute, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
 import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, sitesFresh, BOXES_PER_QUERY, SITE_CORRIDOR, SITES_SOURCE, SITES_FORMAT, routeKey} from './sites.js';
 import {bigMobile} from './metered.js';
-import {sitesFromFiles, inBoxes} from './sitefiles.js';
-import {today, sleep} from './util.js';
+import {sitesFromFiles, fuelFromFiles, shopsFromFiles, inBoxes} from './sitefiles.js';
+import {today, sleep, haversine} from './util.js';
 import {t} from './i18n.js';
 import {logNet} from './netlog.js';
 import {shopKind, SHOP_LABELS, hasEngine, routeProfile} from './vehicles.js';
@@ -71,6 +72,8 @@ export function parseOsmFuel(json, date = today()) {
   }).filter(p => p.lat != null && p.diesel !== 'no');
 }
 
+/** Permiso de serie para bajar archivos sin preguntar: no con datos móviles si ocupan mucho. */
+const smallOnly = b => !bigMobile(b);
 /** Gasolineras de OpenStreetMap en las zonas de suministro escaso de la ruta (una vez al mes o si cambia la zona). */
 export async function updateOsmFuel(sc) {
   const pts = sc.legs.flatMap(l => [place(l.a), place(l.b)]).filter(isScarceZone);
@@ -78,7 +81,10 @@ export async function updateOsmFuel(sc) {
   const pad = 0.3, bbox = [Math.min(...pts.map(p => p.lat)) - pad, Math.min(...pts.map(p => p.lon)) - pad, Math.max(...pts.map(p => p.lat)) + pad, Math.max(...pts.map(p => p.lon)) + pad].map(x => +x.toFixed(2));
   const key = bbox.join(','), old = S.live.osmFuel;
   if (old?.key === key && (Date.now() - new Date(old.date)) / 864e5 < OSM_FUEL_MAX_DAYS) return 0;
-  const {json} = await overpass('fuel', `[out:json][timeout:90];nwr["amenity"="fuel"](${key});out center tags;`); // i18n: no (consulta)
+  // de los archivos por país; si no se pueden bajar, de Overpass. Con datos móviles, si ocupan mucho, otro día
+  const got = await fuelFromFiles(bbox, {need: [...new Set(pts.map(p => p.country))], ask: smallOnly}).catch(() => null);
+  if (got?.stop) return 0;
+  const {json} = got ? {json: {elements: got.items}} : await overpass('fuel', `[out:json][timeout:90];nwr["amenity"="fuel"](${key});out center tags;`); // i18n: no (consulta)
   if (!json) return 0;
   const points = parseOsmFuel(json);
   S.live.osmFuel = {key, date: today(), points};
@@ -102,10 +108,29 @@ export function parseOsmShops(json, country, date = today(), kind = 'camion', br
   }).filter(w => w.lat != null);
 }
 
+/** Tiendas de recambios que son de camión, por el nombre. */
+const TRUCK_PARTS = 'truck|camion|poids|kamion|tır|φορτηγ|شاحن'; // i18n: no (consulta)
+/** Lo mismo que SHOP_QUERIES, para los archivos por país: ¿sirven esas etiquetas para el tipo de taller? */
+const SHOP_TESTS = {
+  camion: g => ['truck_repair', 'truck'].includes(g.shop) || g.shop === 'car_parts' && new RegExp(TRUCK_PARTS, 'i').test(g.name || ''),
+  coche: g => ['car_repair', 'car_parts', 'tyres'].includes(g.shop),
+  moto: g => ['motorcycle_repair', 'motorcycle'].includes(g.shop),
+  bici: g => g.shop === 'bicycle' || g['service:bicycle:repair'] === 'yes',
+  pie: g => ['outdoor', 'shoe_repair'].includes(g.shop)
+};
+/** Talleres guardados por país como mucho: en Alemania hay decenas de miles. */
+export const SHOPS_MAX = 400;
+/** Los max mejores: primero los de la marca y, después, los más cercanos a la ruta de sc. */
+export function nearestShops(elements, brand, sc, max = SHOPS_MAX) {
+  if (elements.length <= max) return elements;
+  const line = (sc?.legs || []).flatMap(legLine), step = Math.max(1, Math.ceil(line.length / 100)), pts = line.filter((_, i) => i % step === 0);
+  const rank = new Map(elements.map(e => [e, [brand && hasBrand(e.tags, brand) ? 0 : 1, pts.length ? Math.min(...pts.map(p => haversine(p, e))) : 0]]));
+  return [...elements].sort((a, b) => rank.get(a)[0] - rank.get(b)[0] || rank.get(a)[1] - rank.get(b)[1]).slice(0, max);
+}
 /** Qué se busca en OpenStreetMap según el tipo de taller (shopKind del vehículo). */
 const SHOP_QUERIES = { // i18n: no (consultas de Overpass)
   camion: 'nwr(area.a)["shop"="truck_repair"];nwr(area.a)["shop"="truck"];' + // i18n: no
-    'nwr(area.a)["shop"="car_parts"]["name"~"truck|camion|poids|kamion|tır|φορτηγ|شاحن",i];', // i18n: no
+    `nwr(area.a)["shop"="car_parts"]["name"~"${TRUCK_PARTS}",i];`, // i18n: no
   coche: 'nwr(area.a)["shop"="car_repair"];nwr(area.a)["shop"="car_parts"];nwr(area.a)["shop"="tyres"];', // i18n: no
   moto: 'nwr(area.a)["shop"="motorcycle_repair"];nwr(area.a)["shop"="motorcycle"];', // i18n: no
   bici: 'nwr(area.a)["shop"="bicycle"];nwr(area.a)["service:bicycle:repair"="yes"];', // i18n: no
@@ -115,15 +140,20 @@ const SHOP_QUERIES = { // i18n: no (consultas de Overpass)
 export const brandQuery = b => { const re = brandRegex(b); return re ? `nwr(area.a)["shop"][~"^(name|brand|operator)$"~"${re}",i];` : ''; }; // i18n: no
 /**
  * Talleres y tiendas de recambios para el vehículo activo (de camión, coche, moto o bici; a pie, de montaña) en OpenStreetMap, en un país,
- * más los concesionarios y talleres de su marca. Se guardan con el tipo y la marca para no mezclar búsquedas.
+ * más los concesionarios y talleres de su marca. Salen de los archivos por país (js/sitefiles.js) y, si no se pueden bajar,
+ * de Overpass. Se guardan con el tipo y la marca para no mezclar búsquedas y, si hay más de SHOPS_MAX, los de la marca y los
+ * más cercanos a la ruta (total: cuántos había). ask(bytes): permiso para bajar los archivos. Devuelve cuántos guarda,
+ * null si no se pudo o undefined si ask dijo que no.
  */
-export async function updateOsmShops(country) {
+export async function updateOsmShops(country, {ask = smallOnly} = {}) {
   const kind = shopKind(S.vehicle), brand = brandOf(S.vehicle, DB.brands);
   const q = `[out:json][timeout:120];area["ISO3166-1"="${country}"][admin_level=2]->.a;(${SHOP_QUERIES[kind]}${brandQuery(brand)});out center tags 400;`; // i18n: no
-  const {json} = await overpass('shops', q);
+  const got = await shopsFromFiles(country, kind, g => SHOP_TESTS[kind](g) || !!g.shop && !!brand && hasBrand(g, brand), {ask}).catch(() => null);
+  if (got?.stop) return undefined;
+  const {json} = got ? {json: {elements: nearestShops(got.items, brand, scn())}} : await overpass('shops', q);
   if (!json) return null;
   const items = parseOsmShops(json, country, today(), kind, brand);
-  (S.live.osmShops ||= {})[country] = {date: today(), items, kind, brand: brand?.id || ''};
+  (S.live.osmShops ||= {})[country] = {date: today(), items, ...(got ? {data: got.date, total: got.items.length} : {}), kind, brand: brand?.id || ''};
   return items.length;
 }
 
@@ -150,7 +180,7 @@ function nearRoute(legs, found) {
   }));
   return found.filter(s => near.has(s.id));
 }
-async function fetchSites(sc, {force = false, ask = b => !bigMobile(b)} = {}) {
+async function fetchSites(sc, {force = false, ask = smallOnly} = {}) {
   const legs = sc?.legs.filter(l => l.terrain !== 'ferry') || [];
   if (!legs.length) return {n: 0};
   const cats = S.settings.siteCats || [], key = sitesKey(sc.legs, S.live.osrm, cats), old = S.live.osmSites;
@@ -159,7 +189,7 @@ async function fetchSites(sc, {force = false, ask = b => !bigMobile(b)} = {}) {
   const boxes = routeBoxes(legs.map(legLine).filter(l => l.length)), saved = {key, fmt: SITES_FORMAT, date: today(), ...SITES_SOURCE};
   sitesStep(0, 0); // el botón lo dice ya, mientras llega la lista de archivos
   // sin archivos (el motivo queda en «Probar conexiones»), se piden a Overpass
-  const got = await sitesFromFiles(boxes, cats, {ask, onStep: sitesStep}).catch(() => null);
+  const got = await sitesFromFiles(boxes, cats, {ask, onStep: sitesStep, need: compute(sc).crossed}).catch(() => null);
   if (!got) return sitesFromOverpass(legs, boxes, cats, saved);
   if (got.stop) return {n: 0, stop: true};
   S.live.osmSites = {...saved, data: got.date, items: nearRoute(legs, got.items)};
