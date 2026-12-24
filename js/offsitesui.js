@@ -12,7 +12,8 @@ import {$, fmt, fdate, list, toast, sure} from './util.js';
 import {okBig} from './metered.js';
 import {publishedCountries, savedCountries, saveCountries, dropCountry, needsSave} from './sitefiles.js';
 
-const mb = bytes => fmt(bytes / 1e6, bytes < 1e7 ? 1 : 0);
+/** Megas, con un decimal hasta 10; los países de pocos KB, como Mauritania, dicen 0,1 y no 0. */
+const mb = bytes => fmt(Math.max(bytes / 1e6, 0.1), bytes < 1e7 ? 1 : 0);
 /** Bloque de la pantalla; las filas las pone fillOffSites. */
 export const offSitesBlock = () => html`<h2>${t('off.title')} ${hq('mapa.fuera')}</h2>
   <div class="card"><p class="small">${t('off.note')}</p><div id="offsites"><p class="muted">${t('off.loading')}</p></div></div>`;
