@@ -245,7 +245,8 @@ en línea enseña y comprueba con «Probar conexiones ahora».
 | OpenRouteService (clave gratuita del usuario) | Ruta de camión con medidas y peso, o bici | `online.js` |
 | Nominatim | Buscar lugares y dirección inversa | `online.js` |
 | API de notas de OpenStreetMap | Avisar de un sitio cerrado, sin agua o donde no se puede dormir: nota anónima en el punto del sitio, solo cuando el usuario la manda | `osmnote.js` |
-| Overpass (dos servidores públicos) | Gasolineras, sitios útiles, talleres y restricciones de OpenStreetMap; cruces, vados, puentes, barreras y firme a lo largo de una pista para el roadbook (solo al pulsar «Descargar») | `osmnet.js`, `sites.js`, `rbosm.js` |
+| Hugging Face (`Laranxo/viajar-sitios`) | Sitios útiles de OpenStreetMap por país y categoría, de la copia mundial de cada mes | `sitefiles.js`, `osmnet.js` |
+| Overpass (dos servidores públicos) | Gasolineras, sitios útiles (solo si fallan los archivos), talleres y restricciones de OpenStreetMap; cruces, vados, puentes, barreras y firme a lo largo de una pista para el roadbook (solo al pulsar «Descargar») | `osmnet.js`, `sites.js`, `rbosm.js` |
 | AWS Terrain Tiles; respaldo Open-Meteo (Copernicus DEM) | Perfil de altura de cada tramo | `elevnet.js`, `relief.js` |
 | Open-Meteo | Previsión, viento, rachas, tormentas y polvo | `meteo.js`, `weathernet.js` |
 | NWS, Environment Canada, NIFC | Avisos oficiales e incendios en EE. UU. y Canadá | `alerts.js` |

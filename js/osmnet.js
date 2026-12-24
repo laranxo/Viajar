@@ -3,6 +3,7 @@
 import {S, DB, place, save} from './model.js';
 import {legKey, legLine, cachedRoute, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
 import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, sitesFresh, BOXES_PER_QUERY, SITE_CORRIDOR, SITES_SOURCE, SITES_FORMAT, routeKey} from './sites.js';
+import {sitesFromFiles, inBoxes} from './sitefiles.js';
 import {today, sleep} from './util.js';
 import {t} from './i18n.js';
 import {logNet} from './netlog.js';
@@ -130,39 +131,57 @@ let sitesRun = null;
 export const sitesProgress = {now: null, listeners: new Set()};
 /**
  * Sitios útiles (pernocta, agua, vaciado…) a menos de SITE_CORRIDOR km de la ruta del escenario, de OpenStreetMap.
- * Se piden por partes y cada parte se guarda en S.live.osmSites al llegar: si una falla, lo descargado se queda
- * (sirve sin conexión) y la próxima vez se sigue desde ahí. Sin force, solo si cambió la ruta, quedó a medias
- * o pasaron SITE_MAX_DAYS. Si ya hay una descarga en marcha (p. ej. la de al abrir la app), se espera a esa.
- * Devuelve {n, error}: sitios guardados y, si no se completó, el motivo.
+ * Salen de los archivos por país (js/sitefiles.js) y, si no se pueden bajar, de Overpass. Sin force, solo si cambió la
+ * ruta, quedó a medias o pasaron SITE_MAX_DAYS. ask(bytes): permiso para bajar los archivos (datos móviles). Si ya hay una
+ * descarga en marcha (p. ej. la de al abrir la app), se espera a esa.
+ * Devuelve {n, error, stop}: sitios guardados; si no se completó, el motivo, y stop si ask dijo que no.
  */
 export function updateOsmSites(sc, opts = {}) {
   return (sitesRun ??= fetchSites(sc, opts).finally(() => { sitesRun = null; sitesProgress.now = null; }));
 }
-async function fetchSites(sc, {force = false} = {}) {
+const sitesStep = (i, total) => { sitesProgress.now = {i, total}; sitesProgress.listeners.forEach(f => f()); };
+/** De los sitios found, los que están de verdad a menos de SITE_CORRIDOR km de algún tramo (los rectángulos y los archivos cogen de más). */
+function nearRoute(legs, found) {
+  const near = new Set(legs.flatMap(l => {
+    const line = legLine(l), boxes = line.length ? routeBoxes([line]) : [];
+    return pointsAlongLeg(l, found.filter(p => inBoxes(p, boxes)), SITE_CORRIDOR).map(x => x.p.id);
+  }));
+  return found.filter(s => near.has(s.id));
+}
+async function fetchSites(sc, {force = false, ask} = {}) {
   const legs = sc?.legs.filter(l => l.terrain !== 'ferry') || [];
   if (!legs.length) return {n: 0};
   const cats = S.settings.siteCats || [], key = sitesKey(sc.legs, S.live.osrm, cats), old = S.live.osmSites;
   const fresh = sitesFresh(old, sc.legs, S.live.osrm, cats);
   if (!force && fresh && !old.partial) return {n: 0};
-  const boxes = routeBoxes(legs.map(legLine).filter(l => l.length)), total = Math.ceil(boxes.length / BOXES_PER_QUERY);
+  const boxes = routeBoxes(legs.map(legLine).filter(l => l.length)), saved = {key, fmt: SITES_FORMAT, date: today(), ...SITES_SOURCE};
+  // sin archivos (el motivo queda en «Probar conexiones»), se piden a Overpass
+  const got = await sitesFromFiles(boxes, cats, {ask, onStep: sitesStep}).catch(() => null);
+  if (!got) return sitesFromOverpass(legs, boxes, cats, saved);
+  if (got.stop) return {n: 0, stop: true};
+  S.live.osmSites = {...saved, data: got.date, items: nearRoute(legs, got.items)};
+  await save();
+  return {n: S.live.osmSites.items.length};
+}
+/**
+ * Los sitios de la ruta, por partes, de Overpass: cada parte se guarda en S.live.osmSites al llegar. Si una falla, lo
+ * descargado se queda (sirve sin conexión) y la próxima vez, si tampoco hay archivos, se sigue desde ahí.
+ */
+async function sitesFromOverpass(legs, boxes, cats, saved) {
+  const old = S.live.osmSites, total = Math.ceil(boxes.length / BOXES_PER_QUERY);
   // se sigue una descarga a medias de esta misma ruta; si no, se empieza de cero (lo de antes se conserva hasta que llegue algo)
-  const resume = old?.key === key && old.fmt === SITES_FORMAT && old.partial && old.total === total;
+  const resume = old?.key === saved.key && old.fmt === SITES_FORMAT && old.partial && old.total === total;
   let part = resume ? old.next : 0, items = resume ? old.items : null;
-  const prog = i => { sitesProgress.now = {i, total}; sitesProgress.listeners.forEach(f => f()); };
   for (; part < total; part++) {
     if (part) await sleep(POLITE_DELAY);
-    prog(part + 1);
+    sitesStep(part + 1, total);
     const {json, error} = await overpass('sites', sitesQuery(boxes.slice(part * BOXES_PER_QUERY, (part + 1) * BOXES_PER_QUERY), cats));
     if (!json) {
       if (items) S.live.osmSites = {...S.live.osmSites, partial: true, next: part, total, error};
       return {n: items?.length || 0, error};
     }
-    // los rectángulos cogen de más: se queda lo que está de verdad a menos de SITE_CORRIDOR km de algún tramo
-    const found = parseOsmSites(json), near = new Set(legs.flatMap(l => pointsAlongLeg(l, found, SITE_CORRIDOR).map(x => x.p.id)));
-    const map = new Map((items || []).map(s => [s.id, s]));
-    found.forEach(s => { if (near.has(s.id)) map.set(s.id, s); });
-    items = [...map.values()];
-    S.live.osmSites = {key, fmt: SITES_FORMAT, date: today(), ...SITES_SOURCE, items, partial: part + 1 < total, next: part + 1, total};
+    items = [...new Map([...(items || []), ...nearRoute(legs, parseOsmSites(json))].map(s => [s.id, s])).values()];
+    S.live.osmSites = {...saved, items, partial: part + 1 < total, next: part + 1, total};
     await save(); // cada parte queda guardada aunque se cierre la app
   }
   return {n: items.length};

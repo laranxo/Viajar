@@ -20,6 +20,7 @@ import {padusUrl} from './land.js';
 import {net, POLITE_DELAY, OSRM, OSRM_BY, osrmFor} from './net.js';
 import {elevations, meteoElevUrl} from './elevnet.js';
 import {updateOsmFuel, updateOsmSites, overpass} from './osmnet.js';
+import {SITES_INDEX} from './sitefiles.js';
 import {updatePrices, PRICES_URL} from './pumpprices.js';
 import {updateSecurity} from './weathernet.js';
 import {SEC_SRC} from './safety.js';
@@ -291,7 +292,8 @@ export async function probeAll() {
     fxday: () => net('fxday', `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/eur.json`),
     km: () => net('km', `${OSRM}-5.60,35.89;-5.50,35.78?overview=false`),
     // Overpass: la consulta más pequeña posible, por los mismos servidores y en el mismo orden que las descargas de verdad
-    fuel: () => overpassProbe('fuel'), shops: () => overpassProbe('shops'), sites: () => overpassProbe('sites'), limits: () => overpassProbe('limits'), land: () => overpassProbe('land'),
+    fuel: () => overpassProbe('fuel'), shops: () => overpassProbe('shops'), limits: () => overpassProbe('limits'), land: () => overpassProbe('land'),
+    sites: () => net('sites', SITES_INDEX), // la lista de los archivos por país
     padus: () => net('padus', padusUrl({lat: 38.5, lon: -110.5})),
     meteo: () => net('meteo', windUrl([{lat: 35.78, lon: -5.81}])),
     relief: () => net('relief', meteoElevUrl([{lat: 35.78, lon: -5.81}])),

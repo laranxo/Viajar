@@ -15,6 +15,7 @@ import {livesIn} from './vehicles.js';
 import {openNote, noteUrl} from './osmnote.js';
 import {gaLink, gaAtSite} from './groupui.js';
 import {goLink} from './goalui.js';
+import {okBig} from './metered.js';
 
 /** Sitios guardados ({key, date, items}) o null. */
 export const savedSites = () => S.live.osmSites || null;
@@ -141,7 +142,7 @@ export function sitePopup(s) {
     ` · ${goLink({lat: s.lat, lon: s.lon, name: siteName(s)})}` +
     (s.desc ? `<br><span class="small">${esc(s.desc)}</span>` : '') +
     (isIo(s) ? `<br><span class="small">${esc(t('io.source'))}</span>`
-      : `<br><span class="small"><a href="${esc(siteUrl(s))}" target="_blank" rel="noopener">OpenStreetMap</a> (${esc(savedSites()?.date || '')}, ${esc(t('u.reliability', {r: rel(SITES_SOURCE.reliability)}))})</span>`); // i18n: no (marca)
+      : `<br><span class="small"><a href="${esc(siteUrl(s))}" target="_blank" rel="noopener">OpenStreetMap</a> (${esc(savedSites()?.data || savedSites()?.date || '')}, ${esc(t('u.reliability', {r: rel(SITES_SOURCE.reliability)}))})</span>`); // i18n: no (marca)
 }
 
 /** Texto del botón: el progreso si hay una descarga en marcha (también la automática al abrir la app). */
@@ -152,7 +153,7 @@ sitesProgress.listeners.add(() => { const b = document.querySelector('[data-act=
 /** Estado de la descarga y botón para hacerla, seguirla o renovarla. */
 export function sitesStatus() {
   const d = savedSites();
-  return html`<p class="small muted">${d ? html`${th('site.saved', {n: fmt(d.items.length), src: link(d.url, d.source_name), km: SITE_CORRIDOR, date: d.date, r: rel(d.reliability)})}${d.key !== routeSig() ? html` <b>${t('site.changed', {list: OPT_CATS.map(k => SITE_CATS[k].label.toLowerCase()).join(', ')})}</b>` : ''}`
+  return html`<p class="small muted">${d ? html`${th('site.saved', {n: fmt(d.items.length), src: link(d.url, d.source_name), km: SITE_CORRIDOR, date: d.date, r: rel(d.reliability)})}${d.data ? ` ${t('site.dataDate', {date: fdate(d.data)})}` : ''}${d.key !== routeSig() ? html` <b>${t('site.changed', {list: OPT_CATS.map(k => SITE_CATS[k].label.toLowerCase()).join(', ')})}</b>` : ''}`
     : t('site.none')}</p>
   ${d?.partial ? html`<div class="warn">${t('site.partial', {i: d.next, n: d.total, err: d.error ? ` (OpenStreetMap: ${d.error})` : ''})}</div>` : ''}
   <div class="btns"><button class="sm" data-act="sitesGet" ${sitesProgress.now ? 'disabled' : ''}>${btnText(d)}</button>${closedCount() ? html`<button class="sm" data-act="siteUnmark">${t('site.unmark', {n: closedCount()})}</button>` : ''}</div>
@@ -242,9 +243,10 @@ on('change', 'sitePub', el => { S.settings.sitePub = el.value === '1'; return co
 on('change', 'siteFit', el => { S.settings.siteFit = el.value === '1'; return commit(); });
 on('click', 'sitesGet', async () => {
   if (!navigator.onLine) return toast(t('site.offline'));
-  const run = updateOsmSites(scn(), {force: true});
+  const run = updateOsmSites(scn(), {force: true, ask: okBig});
   render(); // el botón pasa a «Descargando…»
-  const {n, error} = await run;
+  const {n, error, stop} = await run;
+  if (stop) return render();
   toast(error ? `OpenStreetMap: ${error}. ${n ? t('site.savedSome', {n: fmt(n)}) : t('site.keptOld')}` : t('site.found', {n: fmt(n)})); // i18n: no (marca)
   return commit();
 });
