@@ -5,7 +5,7 @@ import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
-import {filters, parseOpl, centers, countryFinder, groupsOf, packCells, splitItems, writeFiles, missing} from '../tools/sitios.mjs';
+import {filters, parseOpl, centers, countryFinder, groupsOf, rawGroupsOf, rawItem, RAW, packCells, splitItems, writeFiles, missing} from '../tools/sitios.mjs';
 import {SITE_CATS, OPT_CATS, SITES_FORMAT, downloadCats, parseOsmSites} from '../js/sites.js';
 
 test('los filtros de osmium cubren las etiquetas de todas las categorías que se descargan', () => {
@@ -50,6 +50,16 @@ test('cada sitio va al archivo de las de siempre y al de cada opcional que cumpl
   assert.deepEqual(groupsOf({amenity: 'fuel', 'fuel:lpg': 'yes', 'fuel:adblue': 'yes'}), ['glp', 'adblue']);
   assert.deepEqual(groupsOf({amenity: 'drinking_water', tourism: 'wilderness_hut'}), ['base', 'refugio']);
   assert.deepEqual(groupsOf({amenity: 'fuel'}), []);
+});
+
+test('gasolineras y talleres: con las etiquetas que lee la app, como los da Overpass', () => {
+  assert.deepEqual(rawGroupsOf({amenity: 'fuel', 'fuel:lpg': 'yes'}), ['gasolineras']);
+  assert.deepEqual(rawGroupsOf({shop: 'car_repair', 'service:bicycle:repair': 'yes'}), ['motor', 'bici']);
+  assert.deepEqual(rawGroupsOf({shop: 'bakery'}), []);
+  const e = {type: 'way', id: 3, center: {lat: 40.1234567, lon: -3}, timestamp: 'x', tags: {shop: 'truck', name: 'IVECO', wikidata: 'Q1', brand: ''}};
+  assert.deepEqual(rawItem(e), {type: 'way', id: 3, lat: 40.12346, lon: -3, tags: {shop: 'truck', name: 'IVECO'}});
+  assert.equal(rawItem({type: 'way', id: 3, tags: {}}), null);
+  for (const o of Object.values(RAW)) for (const [k, vs] of Object.entries(o)) for (const v of vs) assert.ok(filters().some(f => f.startsWith(`nwr/${k}=`) && f.includes(v)));
 });
 
 test('casillas de 1° por filas y países grandes partidos sin partir una casilla', () => {

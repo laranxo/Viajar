@@ -16,15 +16,29 @@ import {SITE_CATS, OPT_CATS, SITES_FORMAT, SITES_SOURCE, downloadCats, parseOsmS
 export const MAX_ITEMS = 40000;
 /** Grupo de las categorías que se descargan siempre, juntas en un archivo; cada opcional va en el suyo. */
 const BASE = 'base', BASE_CATS = downloadCats();
+/**
+ * Grupos que no son sitios de la ruta (gasolineras; talleres, tiendas y concesionarios de cada tipo de vehículo): se guardan
+ * como los da Overpass, con las etiquetas de KEEP, y la app los lee con las mismas funciones (js/osmnet.js).
+ */
+export const RAW = {
+  gasolineras: {amenity: ['fuel']},
+  motor: {shop: ['car_repair', 'car_parts', 'car', 'tyres', 'truck_repair', 'truck', 'caravan', 'trailer']},
+  moto: {shop: ['motorcycle_repair', 'motorcycle']},
+  bici: {shop: ['bicycle'], 'service:bicycle:repair': ['yes']},
+  pie: {shop: ['outdoor', 'shoe_repair']}
+};
+const KEEP = ['amenity', 'shop', 'fuel:diesel', 'service:bicycle:repair', 'name', 'brand', 'operator', 'addr:city', 'addr:street', 'addr:housenumber',
+  'phone', 'contact:phone', 'opening_hours'];
 /** Países de Natural Earth sin código ISO propio que cuentan como otro. */
 const ALIAS = {CYN: 'CY', CNM: 'CY', ESB: 'CY', WSB: 'CY', SOL: 'SO'};
 /** Lo que no cae en ningún país (islotes, mar): se publica igual, porque la app busca por casillas y no por país. */
 const NOWHERE = 'ZZ';
 
-/** Filtros de «osmium tags-filter» con todas las etiquetas de las categorías que se descargan. */
+/** Filtros de «osmium tags-filter» con todas las etiquetas de los archivos. */
 export function filters() {
   const by = new Map();
-  for (const [k, v] of downloadCats(OPT_CATS).flatMap(c => SITE_CATS[c].tags)) by.set(k, (by.get(k) || new Set()).add(v));
+  const raw = Object.values(RAW).flatMap(o => Object.entries(o).flatMap(([k, vs]) => vs.map(v => [k, v])));
+  for (const [k, v] of [...downloadCats(OPT_CATS).flatMap(c => SITE_CATS[c].tags), ...raw]) by.set(k, (by.get(k) || new Set()).add(v));
   return [...by].map(([k, vs]) => `nwr/${k}=${[...vs].join(',')}`);
 }
 
@@ -104,6 +118,14 @@ export function groupsOf(tags) {
   return [...(BASE_CATS.some(is) ? [BASE] : []), ...OPT_CATS.filter(is)];
 }
 
+/** Grupos de RAW en los que va un elemento con esas etiquetas. */
+export const rawGroupsOf = tags => Object.keys(RAW).filter(g => Object.entries(RAW[g]).some(([k, vs]) => vs.includes(tags[k])));
+/** Elemento como los de Overpass, con solo lo que lee la app, o null si no tiene posición. */
+export function rawItem(e) {
+  const {lat, lon} = e.center || e;
+  return lat == null ? null : {type: e.type, id: e.id, lat: +lat.toFixed(5), lon: +lon.toFixed(5), tags: Object.fromEntries(KEEP.filter(k => e.tags[k]).map(k => [k, e.tags[k]]))};
+}
+
 const cellOf = s => [Math.floor(s.lat), Math.floor(s.lon)];
 /** Casillas de 1° con algún sitio: {latitud: [desde, hasta, desde, hasta…]} (longitudes seguidas, los dos extremos incluidos). */
 export function packCells(items) {
@@ -143,7 +165,8 @@ de OpenStreetMap, en un archivo por país y categoría, para la app [Xeito Overl
 Copia de OpenStreetMap del ${date}. Se renueva cada mes.
 
 - \`v${SITES_FORMAT}/index.json.gz\`: lista de archivos, con su país, número de sitios, bytes y casillas de 1° en las que hay alguno.
-- \`v${SITES_FORMAT}/<categoría>/<país>.json.gz\`: los sitios. «base» son las categorías que la app descarga siempre.
+- \`v${SITES_FORMAT}/<categoría>/<país>.json.gz\`: los sitios. «base» son las categorías que la app descarga siempre;
+  \`gasolineras\`, \`motor\`, \`moto\`, \`bici\` y \`pie\` llevan las etiquetas de OpenStreetMap tal cual.
 
 Los hace y sube el workflow \`.github/workflows/sitios.yml\` de [laranxo/viajar](https://github.com/laranxo/viajar), con
 \`tools/sitios.sh\`. No se editan a mano.
@@ -169,11 +192,12 @@ export function writeFiles(groups, dir, date) {
 }
 
 /** Mínimo de sitios en el mundo por grupo (la mitad de lo que había el 2026-12-14, a ojo de una muestra). */
-const MIN = {base: 400000, hotel: 350000, taller: 150000, soldador: 5000, glp: 14000, adblue: 2500, parque: 350000, refugio: 14000, comida: 650000};
+const MIN = {base: 400000, hotel: 350000, taller: 150000, soldador: 5000, glp: 14000, adblue: 2500, parque: 350000, refugio: 14000, comida: 650000,
+  gasolineras: 250000, motor: 150000, moto: 15000, bici: 40000, pie: 8000};
 /** Qué falta en un índice: grupos con muchos menos sitios de los esperados y países de la app sin archivo «base». */
 export function missing(index, countries = Object.keys(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))).countries)) {
   const F = index.files, have = new Set((F[BASE] || []).map(f => f.c));
-  return [...[BASE, ...OPT_CATS].filter(g => (F[g] || []).reduce((n, f) => n + f.n, 0) < (MIN[g] || 1)), ...countries.filter(c => !have.has(c))];
+  return [...[BASE, ...OPT_CATS, ...Object.keys(RAW)].filter(g => (F[g] || []).reduce((n, f) => n + f.n, 0) < (MIN[g] || 1)), ...countries.filter(c => !have.has(c))];
 }
 
 /** Parte de los sitios que puede quedarse sin posición sin que sea señal de una copia incompleta. */
@@ -202,13 +226,14 @@ async function main([cmd, ...args]) {
   const [geo, dir, date] = args, find = countryFinder(JSON.parse(readFileSync(geo))), center = centers(), groups = {};
   let lost = 0, all = 0;
   for await (const l of lines()) {
-    const e = center(parseOpl(l)), g = groupsOf(e.tags);
-    if (!g.length) continue;
+    const e = center(parseOpl(l)), g = groupsOf(e.tags), raw = rawGroupsOf(e.tags);
+    if (!g.length && !raw.length) continue;
     all++;
-    const [s] = parseOsmSites({elements: [e]});
-    if (!s) { lost++; continue; }
-    const c = find(s.lon, s.lat);
-    for (const k of g) ((groups[k] ||= {})[c] ||= []).push(s);
+    const r = rawItem(e);
+    if (!r) { lost++; continue; }
+    const c = find(r.lon, r.lat), put = (k, x) => ((groups[k] ||= {})[c] ||= []).push(x);
+    if (g.length) { const [s] = parseOsmSites({elements: [e]}); g.forEach(k => put(k, s)); }
+    raw.forEach(k => put(k, r));
   }
   // sin posición solo quedan unas pocas relaciones raras: si son más, falta parte de los nodos
   say(`Sin posición: ${lost} de ${all}`);
