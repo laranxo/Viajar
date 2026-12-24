@@ -36,9 +36,9 @@ async function served(files, fn, {gz = true, index = {}, overpass = null, fail =
 }
 
 test('elige los archivos que tocan la ruta: los de siempre y solo los opcionales elegidos', () => {
-  const index = {files: {base: [entry('ES', [site(1, 40.5, -3.5)]), entry('FR', [site(2, 45.5, 2.5)]), entry('US-2', [site(3, 40.2, -100)]), {f: '../mal', cells: {40: [-4, -4]}}],
-    hotel: [entry('ES', [site(4, 40.5, -3.5)])], comida: [entry('ES', [site(5, 40.5, -3.5)])]}};
-  const paths = (b, cats = []) => pickFiles(index, b, ['base', ...cats]).map(f => f.path);
+  const all = (files => Object.entries(files).flatMap(([group, fs]) => fs.map(f => ({...f, group, path: `${group}/${f.f}.json.gz`}))))({base: [entry('ES', [site(1, 40.5, -3.5)]), entry('FR', [site(2, 45.5, 2.5)]), entry('US-2', [site(3, 40.2, -100)])],
+    hotel: [entry('ES', [site(4, 40.5, -3.5)])], comida: [entry('ES', [site(5, 40.5, -3.5)])]});
+  const paths = (b, cats = []) => pickFiles(all, b, ['base', ...cats]).map(f => f.path);
   assert.deepEqual(paths([[40.1, -3.9, 40.9, -3.1]]), ['base/ES.json.gz']);
   assert.deepEqual(paths([[40.1, -3.9, 40.9, -3.1]], ['hotel', 'agua']), ['base/ES.json.gz', 'hotel/ES.json.gz']);
   assert.deepEqual(paths([[39.5, -5.5, 41.5, -4.5]]), [], 'la casilla de al lado no cuenta');
@@ -75,6 +75,8 @@ test('un índice de otro formato o un archivo que falta es un error, no una list
   await served(files, () => assert.rejects(sitesFromFiles(boxes, [])), {fail: 'base/PT.json.gz'});
   await served(files, () => assert.rejects(sitesFromFiles(boxes, [])), {day: '2027-01-11'}); // publicados a mitad de la descarga
   await served({}, () => assert.rejects(sitesFromFiles(boxes, [])));
+  // un nombre de archivo raro en la lista no se pide
+  assert.deepEqual((await served({...files, 'base/..': [site(3, 40.5, -3.5)]}, () => sitesFromFiles(boxes, []))).asked, ['index.json.gz', 'base/ES.json.gz', 'base/PT.json.gz']);
 });
 
 test('sitios de la ruta: de los archivos, sin preguntar a Overpass; si fallan, de Overpass', async () => {
@@ -157,7 +159,7 @@ test('talleres de cada tipo de vehículo, con los de su marca, desde los archivo
     assert.deepEqual(await find('moto', ''), [7]);
     assert.deepEqual(await find('bici', ''), [8, 9]);
     assert.deepEqual(await find('pie', ''), [10]);
-    assert.equal((await served(files, () => updateOsmShops('MA', {ask: () => false}))).out, undefined, 'dice que no: no se busca');
+    assert.equal((await served(files, () => updateOsmShops('MA', {ask: () => false}))).out.stop, true, 'dice que no: no se busca');
   } finally { Object.assign(S.vehicle, old); }
 });
 
@@ -278,14 +280,14 @@ test('los datos guardados de otro mes no pisan unos más nuevos, y se renuevan e
   assert.deepEqual([S.live.osmSites.date, S.live.osmSites.data], ['2026-10-12', '2026-10-12']);
   assert.equal((await offline(() => updateOsmFuel(sc))).out, crossed.length, 'las gasolineras también, sin conexión');
   assert.equal(S.live.osmFuel.date, '2026-10-12');
-  assert.equal((await offline(() => updateOsmShops('MA'))).out, 1);
+  assert.equal((await offline(() => updateOsmShops('MA'))).out.n, 1);
   // con conexión, lo publicado
   await served(all(2), () => updateOsmSites(sc, {force: true}), now);
   await served(all(2), () => updateOsmShops('MA'), now);
   assert.equal(S.live.osmSites.data, '2026-12-14');
   // y sin ella otra vez, se queda lo nuevo
   assert.deepEqual((await offline(() => updateOsmSites(sc, {force: true}))).out, {n: 1});
-  assert.equal((await offline(() => updateOsmShops('MA'))).out, 1);
+  assert.equal((await offline(() => updateOsmShops('MA'))).out.n, 1);
   assert.deepEqual([S.live.osmSites.data, S.live.osmSites.items[0].id, S.live.osmShops.MA.data], ['2026-12-14', 'OSM_node_2', '2026-12-14']);
   // sin nada guardado ni conexión, se dice y no se pregunta a Overpass
   data.clear();
@@ -294,7 +296,7 @@ test('los datos guardados de otro mes no pisan unos más nuevos, y se renuevan e
   try {
     const r = await offline(() => updateOsmSites(sc, {force: true}));
     assert.deepEqual([r.out, r.n], [{n: 0, offline: true}, 1]);
-    assert.equal((await offline(() => updateOsmShops('MA'))).out, null);
+    assert.equal((await offline(() => updateOsmShops('MA'))).out.offline, true);
   } finally { Object.defineProperty(globalThis, 'navigator', nav); }
   assert.equal(S.live.osmSites.data, '2026-12-14');
 });

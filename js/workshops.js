@@ -128,9 +128,9 @@ on('click', 'wsDel', el => {
 });
 on('click', 'wsOsm', async el => {
   busy = true; render();
-  const n = await updateOsmShops(el.dataset.c, {ask: okBig});
+  const {n, error, stop, offline} = await updateOsmShops(el.dataset.c, {ask: okBig});
   busy = false;
-  if (n === undefined) return render();
-  toast(n == null ? navigator.onLine ? t('ws.osm.fail') : t('ws.needNet') : t('ws.osm.done', {n}));
+  if (stop) return render();
+  toast(offline ? t('ws.needNet') : error ? t('ws.osm.fail') : t('ws.osm.done', {n}));
   return commit();
 });

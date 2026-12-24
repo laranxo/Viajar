@@ -2,7 +2,7 @@
 // (con los nodos de OSRM) y «¿Puedo dormir aquí?» (con PAD-US en EE. UU.).
 import {S, DB, place, save, scn} from './model.js';
 import {compute} from './calc.js';
-import {legKey, legLine, cachedRoute, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
+import {legKey, legLine, lineInBox, cachedRoute, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
 import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, sitesFresh, BOXES_PER_QUERY, SITE_CORRIDOR, SITES_SOURCE, SITES_FORMAT, routeKey} from './sites.js';
 import {bigMobile} from './metered.js';
 import {sitesFromFiles, fuelFromFiles, shopsFromFiles, inBoxes} from './sitefiles.js';
@@ -88,7 +88,7 @@ export async function updateOsmFuel(sc) {
   // de los archivos por país; si no se pueden bajar, de Overpass. Con datos móviles, si ocupan mucho, otro día
   const need = [...new Set(pts.map(p => p.country))], lines = sc.legs.filter(l => [l.a, l.b].every(id => isScarceZone(place(id)))).map(legLine);
   const got = await fuelFromFiles(bbox, {need, lines, ask: smallOnly}).catch(() => null);
-  if (got?.stop || got && old?.key === key && older(got, old) || !got && offline()) return 0;
+  if (got ? got.stop || old?.key === key && older(got, old) : offline()) return 0;
   const {json} = got ? {json: {elements: got.items}} : await overpass('fuel', `[out:json][timeout:90];nwr["amenity"="fuel"](${key});out center tags;`); // i18n: no (consulta)
   if (!json) return 0;
   const points = parseOsmFuel(json);
@@ -115,15 +115,17 @@ export function parseOsmShops(json, country, date = today(), kind = 'camion', br
 }
 
 /** Tiendas de recambios que son de camión, por el nombre. */
-const TRUCK_PARTS = 'truck|camion|poids|kamion|tır|φορτηγ|شاحن'; // i18n: no (consulta)
-/** Lo mismo que SHOP_QUERIES, para los archivos por país: ¿sirven esas etiquetas para el tipo de taller? */
-const SHOP_TESTS = {
-  camion: g => ['truck_repair', 'truck'].includes(g.shop) || g.shop === 'car_parts' && new RegExp(TRUCK_PARTS, 'i').test(g.name || ''),
-  coche: g => ['car_repair', 'car_parts', 'tyres'].includes(g.shop),
-  moto: g => ['motorcycle_repair', 'motorcycle'].includes(g.shop),
-  bici: g => g.shop === 'bicycle' || g['service:bicycle:repair'] === 'yes',
-  pie: g => ['outdoor', 'shoe_repair'].includes(g.shop)
+const TRUCK_PARTS = /truck|camion|poids|kamion|tır|φορτηγ|شاحن/i; // i18n: no (consulta)
+/** Qué se busca en OpenStreetMap según el tipo de taller (shopKind del vehículo): [etiqueta, valor, nombre]. De aquí salen la consulta a Overpass y el filtro de los archivos por país. */
+const SHOP_TAGS = { // i18n: no (etiquetas de OpenStreetMap)
+  camion: [['shop', 'truck_repair'], ['shop', 'truck'], ['shop', 'car_parts', TRUCK_PARTS]], // i18n: no
+  coche: [['shop', 'car_repair'], ['shop', 'car_parts'], ['shop', 'tyres']], // i18n: no
+  moto: [['shop', 'motorcycle_repair'], ['shop', 'motorcycle']], // i18n: no
+  bici: [['shop', 'bicycle'], ['service:bicycle:repair', 'yes']], // i18n: no
+  pie: [['shop', 'outdoor'], ['shop', 'shoe_repair']] // i18n: no
 };
+const shopQuery = kind => SHOP_TAGS[kind].map(([k, v, name]) => `nwr(area.a)["${k}"="${v}"]${name ? `["name"~"${name.source}",i]` : ''};`).join(''); // i18n: no
+const shopTest = (kind, g) => SHOP_TAGS[kind].some(([k, v, name]) => g[k] === v && (!name || name.test(g.name || '')));
 /** Talleres guardados por país como mucho: en Alemania hay decenas de miles. */
 export const SHOPS_MAX = 400;
 /** Menor y mayor valor de una coordenada (k). */
@@ -139,42 +141,32 @@ export function nearestShops(elements, brand, sc, max = SHOPS_MAX) {
     line.forEach((p, i) => { if (i && (i === line.length - 1 || haversine(a, p) > 5)) { out.push([a, p]); a = p; } });
     return out;
   });
-  const inside = ([a, b]) => Math.max(a.lat, b.lat) >= s - 1 && Math.min(a.lat, b.lat) <= n + 1 && Math.max(a.lon, b.lon) >= w - 1 && Math.min(a.lon, b.lon) <= e + 1;
-  const near = segs.filter(inside), use = near.length ? near : segs;
-  const rank = new Map(elements.map(x => [x, [brand && hasBrand(x.tags, brand) ? 0 : 1, use.reduce((m, [a, b]) => Math.min(m, segDist(x, a, b).d), 1e9)]]));
-  return [...elements].sort((a, b) => rank.get(a)[0] - rank.get(b)[0] || rank.get(a)[1] - rank.get(b)[1]).slice(0, max);
+  const near = segs.filter(x => lineInBox(x, [w - 1, s - 1, e + 1, n + 1])), use = near.length ? near : segs;
+  return elements.map(x => ({x, other: brand && hasBrand(x.tags, brand) ? 0 : 1, km: use.reduce((m, [a, b]) => Math.min(m, segDist(x, a, b).d), 1e9)}))
+    .sort((a, b) => a.other - b.other || a.km - b.km).slice(0, max).map(r => r.x);
 }
-/** Qué se busca en OpenStreetMap según el tipo de taller (shopKind del vehículo). */
-const SHOP_QUERIES = { // i18n: no (consultas de Overpass)
-  camion: 'nwr(area.a)["shop"="truck_repair"];nwr(area.a)["shop"="truck"];' + // i18n: no
-    `nwr(area.a)["shop"="car_parts"]["name"~"${TRUCK_PARTS}",i];`, // i18n: no
-  coche: 'nwr(area.a)["shop"="car_repair"];nwr(area.a)["shop"="car_parts"];nwr(area.a)["shop"="tyres"];', // i18n: no
-  moto: 'nwr(area.a)["shop"="motorcycle_repair"];nwr(area.a)["shop"="motorcycle"];', // i18n: no
-  bici: 'nwr(area.a)["shop"="bicycle"];nwr(area.a)["service:bicycle:repair"="yes"];', // i18n: no
-  pie: 'nwr(area.a)["shop"="outdoor"];nwr(area.a)["shop"="shoe_repair"];' // i18n: no
-};
 /** Concesionarios, talleres y tiendas que llevan la marca del vehículo en el nombre (brands.brandRegex), en el área a. */
 export const brandQuery = b => { const re = brandRegex(b); return re ? `nwr(area.a)["shop"][~"^(name|brand|operator)$"~"${re}",i];` : ''; }; // i18n: no
 /**
  * Talleres y tiendas de recambios para el vehículo activo (de camión, coche, moto o bici; a pie, de montaña) en OpenStreetMap, en un país,
  * más los concesionarios y talleres de su marca. Salen de los archivos por país (js/sitefiles.js) y, si no se pueden bajar,
  * de Overpass. Se guardan con el tipo y la marca para no mezclar búsquedas y, si hay más de SHOPS_MAX, los de la marca y los
- * más cercanos a la ruta (total: cuántos había). ask(bytes): permiso para bajar los archivos. Devuelve cuántos guarda,
- * null si no se pudo o undefined si ask dijo que no.
+ * más cercanos a la ruta (total: cuántos había). ask(bytes): permiso para bajar los archivos. Devuelve {n (cuántos
+ * guarda), error (no se pudo), stop (ask dijo que no) u offline (sin conexión ni país guardado)}, como updateOsmSites.
  */
 export async function updateOsmShops(country, {ask = smallOnly} = {}) {
   const kind = shopKind(S.vehicle), brand = brandOf(S.vehicle, DB.brands);
-  const q = `[out:json][timeout:120];area["ISO3166-1"="${country}"][admin_level=2]->.a;(${SHOP_QUERIES[kind]}${brandQuery(brand)});out center tags 400;`; // i18n: no
-  const got = await shopsFromFiles(country, kind, g => SHOP_TESTS[kind](g) || !!g.shop && !!brand && hasBrand(g, brand), {ask}).catch(() => null);
-  if (got?.stop) return undefined;
-  if (!got && offline()) return null;
+  const q = `[out:json][timeout:120];area["ISO3166-1"="${country}"][admin_level=2]->.a;(${shopQuery(kind)}${brandQuery(brand)});out center tags 400;`; // i18n: no
+  const got = await shopsFromFiles(country, kind, g => shopTest(kind, g) || !!g.shop && !!brand && hasBrand(g, brand), {ask}).catch(() => null);
+  if (got?.stop) return {n: 0, stop: true};
+  if (!got && offline()) return {n: 0, offline: true};
   const old = S.live.osmShops?.[country];
-  if (got && old?.kind === kind && old.brand === (brand?.id || '') && older(got, old)) return old.items.length;
-  const {json} = got ? {json: {elements: nearestShops(got.items, brand, scn())}} : await overpass('shops', q);
-  if (!json) return null;
+  if (got && old?.kind === kind && old.brand === (brand?.id || '') && older(got, old)) return {n: old.items.length};
+  const {json, error} = got ? {json: {elements: nearestShops(got.items, brand, scn())}} : await overpass('shops', q);
+  if (!json) return {n: 0, error};
   const items = parseOsmShops(json, country, today(), kind, brand);
   (S.live.osmShops ||= {})[country] = {date: today(), items, ...(got ? {data: got.date, total: got.items.length} : {}), kind, brand: brand?.id || ''};
-  return items.length;
+  return {n: items.length};
 }
 
 let sitesRun = null;

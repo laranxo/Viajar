@@ -159,7 +159,7 @@ test('Overpass: si un servidor falla (502) prueba el siguiente y la próxima vez
     return host === 'overpass.private.coffee' ? {ok: false, status: 502} : {ok: true, status: 200, json: async () => ({elements: [{type: 'node', id: 1, lat: 34, lon: -6, tags: {shop: 'truck_repair'}}]})};
   };
   try {
-    assert.equal(await updateOsmShops('MA'), 1);
+    assert.deepEqual(await updateOsmShops('MA'), {n: 1});
     assert.deepEqual(hosts, ['overpass.private.coffee', 'overpass-api.de']);
     assert.equal(S.live.net.shops.ok, true, 'el estado de las conexiones queda en verde');
     hosts.length = 0;
