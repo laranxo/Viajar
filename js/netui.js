@@ -31,8 +31,9 @@ on('change', 'reliefUrl', el => { S.settings.reliefUrl = el.value.trim(); return
 /* ---------- Privacidad ---------- */
 /** Política de privacidad de GoatCounter, el contador de usuarios. */
 const GC_PRIVACY = 'https://www.goatcounter.com/help/privacy';
-/** Enlace a la política de privacidad, la página pública privacidad/ en el idioma de la app (español: index.html). */
-export const policyLink = () => html`<a href="privacidad/${getLang() === 'es' ? 'index' : getLang()}.html" target="_blank" rel="noopener">${t('set.policy')}</a>`;
+/** Enlace a la política de privacidad, la página pública privacidad/ en el idioma de la app (español: index.html). En esta
+ *  misma ventana: volver desde otra abriría una segunda app y esta dejaría de guardar (js/onewin.js). */
+export const policyLink = () => html`<a href="privacidad/${getLang() === 'es' ? 'index' : getLang()}.html">${t('set.policy')}</a>`;
 /** Interruptor de privacidad de este móvil (apagado de serie). */
 const optSwitch = k => html`<label class="btn"><input type="checkbox" data-ch="setFlag" data-s="${k}" ${optIn(k) ? 'checked' : ''}> ${t(`set.${k}`)}</label>`;
 /** Privacidad: contador anónimo de usuarios (GoatCounter) y los interruptores de lo que sale a la red. */

@@ -35,6 +35,7 @@
 <h2>2. Qué se guarda en tu móvil</h2>
 <ul>
   <li>Tus viajes, rutas, vehículos, gastos, diario, papeles, sitios, pistas GPX, ajustes, fotos y notas de voz. No hay servidor propio ni copia en la nube.</li>
+  <li><b>Datos de salud:</b> los de la Ficha de emergencia (grupo sanguíneo, alergias, medicación, enfermedades, seguro y contactos), solo si los escribes. Se quedan en el móvil y van en las copias de seguridad, no en los archivos para sincronizar.</li>
   <li><b>Ubicación:</b> solo si das permiso y con la app abierta. Sirve para situarte en el mapa, navegar, grabar el recorrido y rellenar dónde estás. Lo que grabas se queda en el móvil.</li>
   <li><b>Micrófono:</b> solo mientras grabas una nota de voz (un minuto como mucho). La nota no sale del móvil, salvo que la compartas o la incluyas en una copia.</li>
   <li><b>Cámara y archivos:</b> solo la foto que haces o el archivo que eliges.</li>
@@ -42,7 +43,7 @@
 </ul>
 <h2>3. Qué sale del móvil y a quién le llega</h2>
 <ul>
-  <li><b>Km por carretera:</b> las paradas de la ruta van a OSRM (FOSSGIS). Si pones tu propia clave de OpenRouteService (HeiGIT), van allí, con la clave y las medidas y el peso del vehículo.</li>
+  <li><b>Km por carretera:</b> las paradas de la ruta van a OSRM (FOSSGIS). Si pones tu propia clave de OpenRouteService (HeiGIT), van allí, con la clave y las medidas y el peso del vehículo. En Navegar, si pides el camino «Por carretera» a un destino, se manda <b>tu posición</b> a uno de los dos.</li>
   <li><b>Tu recorrido real:</b> los puntos de tu diario van a OSRM solo si pulsas «Trazar por carretera» o activas «Dibujar mi recorrido real por carretera».</li>
   <li><b>Tiempo, viento, avisos e incendios:</b> los puntos de la ruta y, si has dado permiso de ubicación, <b>tu posición</b> van a <a href="https://open-meteo.com/en/terms">Open-Meteo</a> y, en Norteamérica, a los servicios oficiales NWS (EE. UU.), Environment Canada y NIFC. En ruta y Navegar los renuevan solos mientras los usas con conexión.</li>
   <li><b>«¿Puedo dormir aquí?»:</b> el punto que tocas o <b>tu posición</b>, si lo pides para donde estás, van a los servidores Overpass (private.coffee y overpass-api.de) y, en EE. UU., al inventario de tierras públicas PAD-US, alojado en ArcGIS (Esri).</li>
@@ -64,8 +65,9 @@
 </ul>
 <h2>5. Lo que mandas tú</h2>
 <ul>
-  <li>Copias, partes, plan de regreso, avisos del grupo y archivos para sincronizar salen solo cuando los compartes, y llegan a quien elijas. Algunos llevan tu posición o todo tu viaje: mira a quién se los mandas.</li>
+  <li>Copias, partes, plan de regreso, avisos del grupo y archivos para sincronizar salen solo cuando los compartes, y llegan a quien elijas. Algunos llevan tu posición o todo tu viaje, y las copias, también la Ficha de emergencia con tus datos de salud: mira a quién se los mandas.</li>
   <li>Si escribes una sugerencia por correo, el autor recibe tu dirección, tu texto y, si no lo desmarcas, los datos técnicos que ves antes de enviar (versión, pantalla, navegador y últimos errores). El correo se guarda en Gmail (Google).</li>
+  <li>Si la publicas en el foro, el texto y esos mismos datos técnicos van al foro (Discourse) y, al publicarla, los puede ver cualquiera.</li>
   <li>Si pides un código Pro, el autor recibe el código anónimo de tu móvil.</li>
 </ul>
 <h2>6. Para qué se usan y con qué base legal</h2>
@@ -79,7 +81,8 @@
 <h2>7. Cuánto tiempo se guardan y cómo borrarlos</h2>
 <ul>
   <li><b>En tu móvil:</b> hasta que tú los borres. Puedes borrar cada viaje, gasto, foto o perfil en la app.</li>
-  <li><b>Todo de una vez:</b> en Android, borra los datos del sitio laranxo.github.io en los ajustes del navegador, o al desinstalar la app si te lo ofrece. En iPhone, elimina la app de la pantalla de inicio. No se puede deshacer: haz antes una copia si la quieres.</li>
+  <li><b>Todo de una vez:</b> en Android, borra los datos del sitio laranxo.github.io en los ajustes del navegador, o al desinstalar la app si te lo ofrece. En iPhone, elimina la app de la pantalla de inicio y, si también la usaste en Safari, borra laranxo.github.io (o github.io) en los datos de sitios web de los ajustes de Safari: cada uno guarda lo suyo. No se puede deshacer: haz antes una copia si la quieres.</li>
+  <li><b>Archivos fuera de la app:</b> las copias que exportaste y las fotos originales que elegiste guardar en una carpeta siguen en el móvil; bórralas a mano.</li>
   <li><b>Estadísticas:</b> solo totales, 25 meses como mucho.</li>
   <li><b>Correos:</b> el tiempo necesario para atenderlos, y se borran antes si lo pides a <a href="mailto:viajar.overland@gmail.com">viajar.overland@gmail.com</a>.</li>
   <li><b>Notas de OpenStreetMap y mensajes del foro:</b> son públicos y los guardan esos servicios; hay que pedirles a ellos que los borren.</li>

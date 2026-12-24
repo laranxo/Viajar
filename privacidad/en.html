@@ -35,6 +35,7 @@
 <h2>2. What is stored on your phone</h2>
 <ul>
   <li>Your trips, routes, vehicles, expenses, diary, papers, places, GPX tracks, settings, photos and voice notes. There is no server of our own and no cloud copy.</li>
+  <li><b>Health data:</b> what you write in the Emergency sheet (blood group, allergies, medication, illnesses, insurance and contacts), only if you fill it in. It stays on the phone and is included in backups, not in sync files.</li>
   <li><b>Location:</b> only if you allow it and while the app is open. It is used to place you on the map, navigate, record your track and fill in where you are. What you record stays on the phone.</li>
   <li><b>Microphone:</b> only while you record a voice note (one minute at most). The note does not leave the phone unless you share it or include it in a backup.</li>
   <li><b>Camera and files:</b> only the photo you take or the file you choose.</li>
@@ -42,7 +43,7 @@
 </ul>
 <h2>3. What leaves the phone and who receives it</h2>
 <ul>
-  <li><b>Road distances:</b> the route stops go to OSRM (FOSSGIS). If you add your own OpenRouteService (HeiGIT) key, they go there, with the key and the vehicle’s size and weight.</li>
+  <li><b>Road distances:</b> the route stops go to OSRM (FOSSGIS). If you add your own OpenRouteService (HeiGIT) key, they go there, with the key and the vehicle’s size and weight. In Navigate, if you ask for the way “By road” to a destination, <b>your position</b> is sent to one of the two.</li>
   <li><b>Your actual track:</b> the points in your diary go to OSRM only if you tap “Trace by road” or turn on “Draw my real route by road”.</li>
   <li><b>Weather, wind, alerts and fires:</b> the route points and, if you have allowed location, <b>your position</b> go to <a href="https://open-meteo.com/en/terms">Open-Meteo</a> and, in North America, to the official services NWS (US), Environment Canada and NIFC. On the road and Navigate refresh them by themselves while you use them online.</li>
   <li><b>“Can I sleep here?”:</b> the point you tap or <b>your position</b>, if you ask about where you are, go to the Overpass servers (private.coffee and overpass-api.de) and, in the US, to the PAD-US public land inventory, hosted on ArcGIS (Esri).</li>
@@ -64,8 +65,9 @@
 </ul>
 <h2>5. What you send yourself</h2>
 <ul>
-  <li>Backups, trip reports, return plans, group alerts and sync files leave only when you share them, and go to whoever you choose. Some contain your position or your whole trip: check who you send them to.</li>
+  <li>Backups, trip reports, return plans, group alerts and sync files leave only when you share them, and go to whoever you choose. Some contain your position or your whole trip, and backups also contain the Emergency sheet with your health data: check who you send them to.</li>
   <li>If you email a suggestion, the author receives your address, your text and, unless you untick it, the technical data you see before sending (version, screen, browser and latest errors). The email is kept in Gmail (Google).</li>
+  <li>If you publish it on the forum, the text and the same technical data go to the forum (Discourse) and, once posted, anyone can see them.</li>
   <li>If you ask for a Pro code, the author receives your phone’s anonymous code.</li>
 </ul>
 <h2>6. What it is used for and the legal basis</h2>
@@ -79,7 +81,8 @@
 <h2>7. How long it is kept and how to delete it</h2>
 <ul>
   <li><b>On your phone:</b> until you delete it. You can delete each trip, expense, photo or profile in the app.</li>
-  <li><b>Everything at once:</b> on Android, clear the data of the site laranxo.github.io in the browser’s settings, or when uninstalling the app if it offers to. On iPhone, delete the app from the Home Screen. This cannot be undone: make a backup first if you want one.</li>
+  <li><b>Everything at once:</b> on Android, clear the data of the site laranxo.github.io in the browser’s settings, or when uninstalling the app if it offers to. On iPhone, delete the app from the Home Screen and, if you also used it in Safari, remove laranxo.github.io (or github.io) from the website data in Safari’s settings: each keeps its own data. This cannot be undone: make a backup first if you want one.</li>
+  <li><b>Files outside the app:</b> backups you exported and original photos you chose to save in a folder stay on the phone; delete them by hand.</li>
   <li><b>Statistics:</b> totals only, for 25 months at most.</li>
   <li><b>Emails:</b> as long as needed to deal with them, and deleted sooner if you ask at <a href="mailto:viajar.overland@gmail.com">viajar.overland@gmail.com</a>.</li>
   <li><b>OpenStreetMap notes and forum posts:</b> they are public and kept by those services; you need to ask them to delete them.</li>

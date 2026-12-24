@@ -39,7 +39,7 @@ const H = {
   "js/i18n.js": "a51a8d7a2977",
   "js/dbtext.js": "35fbd33b485a",
   "js/brands.js": "1beb88252dab",
-  "locales/es.json": "df60232b941a",
+  "locales/es.json": "13e7ae20429d",
   "js/money.js": "0a185c8b0c3c",
   "js/fxcalc.js": "e13d48428ce5",
   "js/theme.js": "4be14c12f79d",
@@ -213,7 +213,7 @@ const H = {
   "js/exportall.js": "dba679e9d4f8",
   "js/outings.js": "f7cb34466a2b",
   "js/outingsui.js": "44369a8d9445",
-  "js/netui.js": "6710caf459f5",
+  "js/netui.js": "35b062db36b1",
   "js/views/foro.js": "db0549510389",
   "js/forum.js": "3992a3a78c2e",
   "js/valid.js": "b146ea232cac",
@@ -222,10 +222,10 @@ const H = {
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
   "CHANGELOG.md": "831ba3fd99d9",
-  "locales/en.json": "843e67bea3eb",
-  "locales/fr.json": "dfce4f20990b",
-  "locales/de.json": "efa1ad7b8fd2",
-  "locales/it.json": "0f7751f87d20"
+  "locales/en.json": "6895a4660f14",
+  "locales/fr.json": "d11d1b5de161",
+  "locales/de.json": "14405336d6f1",
+  "locales/it.json": "3123edeade45"
 };
 const HASHES = 'sw-huellas', USED = 'sw-en-uso', PREFIX = 'xeito-overland-v', HASH = 'x-huella';
 const scoped = req => new URL(req.url).href.slice(self.registration.scope.length).split(/[?#]/)[0];
@@ -315,14 +315,18 @@ async function activate() {
 const fromCache = r => new Response(r.body, {status: r.status, statusText: r.statusText, headers: [...r.headers, ['x-sw-cache', '1']]});
 // Carpetas de datos (base, mapas): cambian sin nueva versión de la app, así que van por red primero.
 const inScope = d => new URL(d, self.registration.scope).href, DATA = ['data/', 'maps/'].map(inScope);
-// Páginas públicas sueltas: siempre de la red, para que nadie lea una política o unos avisos viejos guardados.
+// Páginas públicas sueltas: siempre de la red, para que nadie lea una política o unos avisos viejos guardados. Sin red
+// se vuelve a la app: instalada no hay botón «atrás» para salir de la página de error.
 const PUBLIC = ['avisos/', 'privacidad/'].map(inScope);
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   // Las teselas de mapas externos no se guardan: sus normas (p. ej. OpenStreetMap) prohíben el uso sin conexión.
   if (u.origin !== location.origin || e.request.method !== 'GET') return; // APIs externas: siempre red
   if (u.pathname.endsWith('.pmtiles')) return; // mapas propios: se leen por rangos o desde su caché (basemap.js)
-  if (PUBLIC.some(d => u.href.startsWith(d))) return;
+  if (PUBLIC.some(d => u.href.startsWith(d))) {
+    if (e.request.mode === 'navigate') e.respondWith(fetch(e.request).catch(() => Response.redirect(self.registration.scope)));
+    return;
+  }
   e.respondWith(DATA.some(d => u.href.startsWith(d)) ? fromNetwork(e) : fromApp(e.request));
 });
 /** Guarda en la caché de esta versión una respuesta buena, con su huella (sin ella, si es de otra versión de la app: así oldLang no la pide en cada arranque); devuelve la promesa del guardado (o null). */

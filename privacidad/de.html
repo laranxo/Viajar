@@ -35,6 +35,7 @@
 <h2>2. Was auf deinem Handy gespeichert wird</h2>
 <ul>
   <li>Deine Reisen, Routen, Fahrzeuge, Ausgaben, dein Tagebuch, Papiere, Orte, GPX-Tracks, Einstellungen, Fotos und Sprachnotizen. Es gibt keinen eigenen Server und keine Kopie in der Cloud.</li>
+  <li><b>Gesundheitsdaten:</b> die Angaben im Notfallblatt (Blutgruppe, Allergien, Medikamente, Krankheiten, Versicherung und Kontakte), nur wenn du sie einträgst. Sie bleiben auf dem Handy und sind in Sicherungen enthalten, nicht in Dateien zum Synchronisieren.</li>
   <li><b>Standort:</b> nur wenn du es erlaubst und solange die App offen ist. Er dient dazu, dich auf der Karte zu zeigen, zu navigieren, die Strecke aufzuzeichnen und einzutragen, wo du bist. Aufzeichnungen bleiben auf dem Handy.</li>
   <li><b>Mikrofon:</b> nur während du eine Sprachnotiz aufnimmst (höchstens eine Minute). Die Notiz verlässt das Handy nicht, außer du teilst sie oder nimmst sie in eine Sicherung auf.</li>
   <li><b>Kamera und Dateien:</b> nur das Foto, das du machst, oder die Datei, die du auswählst.</li>
@@ -42,7 +43,7 @@
 </ul>
 <h2>3. Was das Handy verlässt und wer es bekommt</h2>
 <ul>
-  <li><b>Straßenkilometer:</b> Die Haltepunkte der Route gehen an OSRM (FOSSGIS). Wenn du deinen eigenen Schlüssel für OpenRouteService (HeiGIT) einträgst, gehen sie dorthin, zusammen mit dem Schlüssel und den Maßen und dem Gewicht des Fahrzeugs.</li>
+  <li><b>Straßenkilometer:</b> Die Haltepunkte der Route gehen an OSRM (FOSSGIS). Wenn du deinen eigenen Schlüssel für OpenRouteService (HeiGIT) einträgst, gehen sie dorthin, zusammen mit dem Schlüssel und den Maßen und dem Gewicht des Fahrzeugs. Wenn du in Navigieren den Weg «Über die Straße» zu einem Ziel abrufst, geht <b>deine Position</b> an einen der beiden.</li>
   <li><b>Deine tatsächliche Strecke:</b> Die Punkte aus deinem Tagebuch gehen nur dann an OSRM, wenn du auf «Auf der Straße berechnen» tippst oder «Meine echte Strecke auf der Straße zeichnen» einschaltest.</li>
   <li><b>Wetter, Wind, Warnungen und Brände:</b> Die Routenpunkte und, wenn du den Standort erlaubt hast, <b>deine Position</b> gehen an <a href="https://open-meteo.com/en/terms">Open-Meteo</a> und in Nordamerika an die amtlichen Dienste NWS (USA), Environment Canada und NIFC. Unterwegs und Navigieren aktualisieren sie von selbst, solange du sie mit Verbindung nutzt.</li>
   <li><b>«Darf ich hier schlafen?»:</b> Der angetippte Punkt oder <b>deine Position</b>, wenn du nach deinem Standort fragst, gehen an die Overpass-Server (private.coffee und overpass-api.de) und in den USA an das Verzeichnis öffentlicher Flächen PAD-US, das bei ArcGIS (Esri) liegt.</li>
@@ -64,8 +65,9 @@
 </ul>
 <h2>5. Was du selbst verschickst</h2>
 <ul>
-  <li>Sicherungen, Berichte, Rückkehrpläne, Gruppenwarnungen und Dateien zum Synchronisieren verlassen das Handy nur, wenn du sie teilst, und gehen an die Person deiner Wahl. Manche enthalten deine Position oder deine ganze Reise: Achte darauf, wem du sie schickst.</li>
+  <li>Sicherungen, Berichte, Rückkehrpläne, Gruppenwarnungen und Dateien zum Synchronisieren verlassen das Handy nur, wenn du sie teilst, und gehen an die Person deiner Wahl. Manche enthalten deine Position oder deine ganze Reise, Sicherungen auch das Notfallblatt mit deinen Gesundheitsdaten: Achte darauf, wem du sie schickst.</li>
   <li>Wenn du einen Vorschlag per E-Mail schickst, bekommt der Autor deine Adresse, deinen Text und, falls du das Häkchen nicht entfernst, die technischen Daten, die du vor dem Senden siehst (Version, Seite, Browser und letzte Fehler). Die E-Mail liegt bei Gmail (Google).</li>
+  <li>Wenn du ihn im Forum veröffentlichst, gehen der Text und dieselben technischen Daten an das Forum (Discourse) und sind danach für alle sichtbar.</li>
   <li>Wenn du einen Pro-Code anforderst, bekommt der Autor den anonymen Code deines Handys.</li>
 </ul>
 <h2>6. Wofür sie genutzt werden und auf welcher Rechtsgrundlage</h2>
@@ -79,7 +81,8 @@
 <h2>7. Wie lange sie gespeichert werden und wie du sie löschst</h2>
 <ul>
   <li><b>Auf deinem Handy:</b> bis du sie löschst. Jede Reise, Ausgabe, jedes Foto oder Profil kannst du in der App löschen.</li>
-  <li><b>Alles auf einmal:</b> Unter Android löschst du die Daten der Website laranxo.github.io in den Einstellungen des Browsers oder beim Deinstallieren der App, falls es angeboten wird. Auf dem iPhone löschst du die App vom Home-Bildschirm. Das lässt sich nicht rückgängig machen: Mach vorher eine Sicherung, wenn du eine willst.</li>
+  <li><b>Alles auf einmal:</b> Unter Android löschst du die Daten der Website laranxo.github.io in den Einstellungen des Browsers oder beim Deinstallieren der App, falls es angeboten wird. Auf dem iPhone löschst du die App vom Home-Bildschirm und, wenn du sie auch in Safari genutzt hast, laranxo.github.io (oder github.io) bei den Websitedaten in den Safari-Einstellungen: Beide speichern getrennt. Das lässt sich nicht rückgängig machen: Mach vorher eine Sicherung, wenn du eine willst.</li>
+  <li><b>Dateien außerhalb der App:</b> Exportierte Sicherungen und Originalfotos, die du in einem Ordner speichern lässt, bleiben auf dem Handy; lösche sie von Hand.</li>
   <li><b>Statistik:</b> nur Summen, höchstens 25 Monate.</li>
   <li><b>E-Mails:</b> so lange wie für die Bearbeitung nötig, und früher gelöscht, wenn du es unter <a href="mailto:viajar.overland@gmail.com">viajar.overland@gmail.com</a> verlangst.</li>
   <li><b>OpenStreetMap-Notizen und Forumsbeiträge:</b> Sie sind öffentlich und liegen bei diesen Diensten; die Löschung musst du dort verlangen.</li>

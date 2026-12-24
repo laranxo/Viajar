@@ -35,6 +35,7 @@
 <h2>2. Ce qui est enregistré sur votre téléphone</h2>
 <ul>
   <li>Vos voyages, itinéraires, véhicules, dépenses, journal, papiers, lieux, traces GPX, réglages, photos et notes vocales. Il n’y a ni serveur à nous ni copie dans le nuage.</li>
+  <li><b>Données de santé :</b> celles de la Fiche d’urgence (groupe sanguin, allergies, médicaments, maladies, assurance et contacts), seulement si vous les écrivez. Elles restent sur le téléphone et vont dans les copies de sauvegarde, pas dans les fichiers de synchronisation.</li>
   <li><b>Position :</b> seulement si vous l’autorisez et avec l’appli ouverte. Elle sert à vous situer sur la carte, naviguer, enregistrer le parcours et remplir où vous êtes. Ce que vous enregistrez reste sur le téléphone.</li>
   <li><b>Micro :</b> seulement pendant que vous enregistrez une note vocale (une minute au plus). La note ne quitte pas le téléphone, sauf si vous la partagez ou l’incluez dans une copie.</li>
   <li><b>Appareil photo et fichiers :</b> seulement la photo que vous prenez ou le fichier que vous choisissez.</li>
@@ -42,7 +43,7 @@
 </ul>
 <h2>3. Ce qui sort du téléphone et qui le reçoit</h2>
 <ul>
-  <li><b>Km par la route :</b> les étapes de l’itinéraire vont à OSRM (FOSSGIS). Si vous mettez votre propre clé OpenRouteService (HeiGIT), elles vont là-bas, avec la clé et les dimensions et le poids du véhicule.</li>
+  <li><b>Km par la route :</b> les étapes de l’itinéraire vont à OSRM (FOSSGIS). Si vous mettez votre propre clé OpenRouteService (HeiGIT), elles vont là-bas, avec la clé et les dimensions et le poids du véhicule. Dans Naviguer, si vous demandez le chemin « Par la route » vers une destination, <b>votre position</b> est envoyée à l’un des deux.</li>
   <li><b>Votre parcours réel :</b> les points de votre journal ne vont à OSRM que si vous touchez « Tracer par la route » ou activez « Tracer mon parcours réel par la route ».</li>
   <li><b>Météo, vent, alertes et incendies :</b> les points de l’itinéraire et, si vous avez autorisé la position, <b>votre position</b> vont à <a href="https://open-meteo.com/en/terms">Open-Meteo</a> et, en Amérique du Nord, aux services officiels NWS (États-Unis), Environnement Canada et NIFC. En route et Naviguer les renouvellent seuls pendant que vous les utilisez avec une connexion.</li>
   <li><b>« Puis-je dormir ici ? » :</b> le point que vous touchez ou <b>votre position</b>, si vous le demandez pour l’endroit où vous êtes, vont aux serveurs Overpass (private.coffee et overpass-api.de) et, aux États-Unis, à l’inventaire des terres publiques PAD-US, hébergé sur ArcGIS (Esri).</li>
@@ -64,8 +65,9 @@
 </ul>
 <h2>5. Ce que vous envoyez vous-même</h2>
 <ul>
-  <li>Les copies, rapports, plans de retour, alertes de groupe et fichiers de synchronisation ne sortent que quand vous les partagez, vers la personne de votre choix. Certains contiennent votre position ou tout votre voyage : vérifiez à qui vous les envoyez.</li>
+  <li>Les copies, rapports, plans de retour, alertes de groupe et fichiers de synchronisation ne sortent que quand vous les partagez, vers la personne de votre choix. Certains contiennent votre position ou tout votre voyage, et les copies contiennent aussi la Fiche d’urgence avec vos données de santé : vérifiez à qui vous les envoyez.</li>
   <li>Si vous envoyez une suggestion par e-mail, l’auteur reçoit votre adresse, votre texte et, sauf si vous décochez la case, les données techniques que vous voyez avant l’envoi (version, écran, navigateur et dernières erreurs). L’e-mail est conservé dans Gmail (Google).</li>
+  <li>Si vous la publiez sur le forum, le texte et ces mêmes données techniques vont au forum (Discourse) et, une fois publiés, tout le monde peut les voir.</li>
   <li>Si vous demandez un code Pro, l’auteur reçoit le code anonyme de votre téléphone.</li>
 </ul>
 <h2>6. À quoi elles servent et sur quelle base légale</h2>
@@ -79,7 +81,8 @@
 <h2>7. Combien de temps elles sont gardées et comment les effacer</h2>
 <ul>
   <li><b>Sur votre téléphone :</b> jusqu’à ce que vous les effaciez. Vous pouvez supprimer chaque voyage, dépense, photo ou profil dans l’appli.</li>
-  <li><b>Tout d’un coup :</b> sur Android, effacez les données du site laranxo.github.io dans les réglages du navigateur, ou en désinstallant l’appli si cela vous est proposé. Sur iPhone, supprimez l’appli de l’écran d’accueil. C’est irréversible : faites d’abord une copie si vous y tenez.</li>
+  <li><b>Tout d’un coup :</b> sur Android, effacez les données du site laranxo.github.io dans les réglages du navigateur, ou en désinstallant l’appli si cela vous est proposé. Sur iPhone, supprimez l’appli de l’écran d’accueil et, si vous l’avez aussi utilisée dans Safari, effacez laranxo.github.io (ou github.io) dans les données de sites web des réglages de Safari : chacun garde les siennes. C’est irréversible : faites d’abord une copie si vous y tenez.</li>
+  <li><b>Fichiers hors de l’appli :</b> les copies exportées et les photos originales que vous avez choisi de garder dans un dossier restent sur le téléphone ; effacez-les à la main.</li>
   <li><b>Statistiques :</b> uniquement des totaux, 25 mois au plus.</li>
   <li><b>E-mails :</b> le temps nécessaire pour y répondre, et effacés plus tôt si vous le demandez à <a href="mailto:viajar.overland@gmail.com">viajar.overland@gmail.com</a>.</li>
   <li><b>Notes OpenStreetMap et messages du forum :</b> ils sont publics et conservés par ces services ; c’est à eux qu’il faut demander de les effacer.</li>
