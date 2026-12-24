@@ -15,7 +15,7 @@ import {linesKm, markMedia} from './rec.js';
 import {newLayer} from './markui.js';
 import {dropPhotos} from './profiles.js';
 import {tripFile} from './tripexport.js';
-import {actionBar, foldGroups, abc, moreMenu, dangerItem} from './components.js';
+import {actionBar, foldGroups, abc, moreMenu, dangerItem, zoneRow} from './components.js';
 import {on, commit, render} from './events.js';
 import {layerStops} from './stopsui.js';
 import {mapIndex, mapIndexes, isoDay, sumBytes, mapsState, downloadMap, removeMap, routeMapsTodo} from './basemap.js';
@@ -24,6 +24,7 @@ import {$, fmt, fdate, list, toast, download, shortName, slug, sure, today, isDa
 import {OWN_BASE, RELIEF_LAYER, baseName, layerName, COLORS} from './mapdefs.js';
 import {act} from './stats.js';
 import {okBig} from './metered.js';
+import {offSitesBlock} from './offsitesui.js';
 import {routeZoneTest} from './routezones.js';
 import {askOuting, outingAsk, outingTag} from './outingsui.js';
 
@@ -41,6 +42,7 @@ export const mapsBlocks = () => html`<h2>${t('map.own')} ${hq('mapa.propio')}</h
     <ul class="stops dl" id="zones"><li class="muted">${t('map.zones.loading')}</li></ul>
     <div class="small muted note">${tmd('map.zones.osmand')}</div>
   </div>
+  ${offSitesBlock()}
   <h2>${t('map.gpx')} ${hq('mapa.gpx')}</h2>
   <div class="card">
     <div class="row"><label class="btn" for="gpxIn">📂 ${t('map.gpx.import')}</label><input type="file" id="gpxIn" data-ch="gpxImport" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml" hidden>
@@ -66,10 +68,6 @@ const trackRow = (l, i) => html`<li class="trk${l.hide ? ' off' : ''}"><b class=
 
 /** Botón para descargar o quitar el mapa (set 'maps') o el relieve ('relief') de una zona. */
 const setButton = (set, c, on, label) => html`<button class="sm ${on ? 'danger' : 'pri'}" data-act="${on ? 'mapDel' : 'mapGet'}" data-set="${set}" data-c="${c}">${label}</button>`;
-
-/** Fila de una zona (mapa detallado o ligero): nombre y tamaño a la izquierda, botones apilados a la derecha y, si hay, lo que abarca debajo, a todo el ancho. */
-const zoneRow = ({name, route, info, btns, where}) => html`<li class="mz"><b>${name}${route ? html` <span class="st">${t('map.inRoute')}</span>` : ''}</b>
-    <span class="small muted">${info}</span><span class="btns">${btns}</span>${where ? html`<span class="small muted mzw">${where}</span>` : ''}</li>`;
 
 /** «Actualizar (N MB)»: el archivo publicado cambió desde que lo descargaste (B-16). */
 const updButton = (set, c, info) => html`<button class="sm pri" data-act="mapGet" data-set="${set}" data-c="${c}">${set === 'relief' ? t('map.relief.update', {mb: fmt(info.bytes / 1e6, 1)}) : t('map.own.update', {mb: fmt(info.bytes / 1e6)})}</button>`;

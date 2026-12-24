@@ -3,7 +3,7 @@ import {html, th} from './html.js';
 import {S, scn} from './model.js';
 import {readIo, mergeIo, isIo} from './ioverlander.js';
 import {SITE_CATS, OPT_CATS, SITE_KM_OPTIONS, SITE_CORRIDOR, SITES_SOURCE, siteLimits, siteName, sitesByLeg, sitesAhead, routeKey, sitesKey, siteUrl, siteAge} from './sites.js';
-import {updateOsmSites, sitesProgress} from './osmnet.js';
+import {updateOsmSites, updateOsmFuel, sitesProgress} from './osmnet.js';
 import {addButton} from './stopsui.js';
 import {options, link, rel, moreMenu, dangerItem, mapsItem} from './components.js';
 import {on, commit, render} from './events.js';
@@ -242,11 +242,12 @@ on('change', 'siteKm', el => { S.settings.siteKm = +el.value; return commit(); }
 on('change', 'sitePub', el => { S.settings.sitePub = el.value === '1'; return commit(); });
 on('change', 'siteFit', el => { S.settings.siteFit = el.value === '1'; return commit(); });
 on('click', 'sitesGet', async () => {
-  if (!navigator.onLine) return toast(t('site.offline'));
   const run = updateOsmSites(scn(), {force: true, ask: okBig});
   render(); // el botón pasa a «Descargando…»
-  const {n, error, stop} = await run;
-  if (stop) return render();
+  const {n, error, stop, offline} = await run;
+  if (offline) toast(t('site.offline'));
+  if (stop || offline) return render();
+  await updateOsmFuel(scn()); // las gasolineras de zonas escasas, que sin conexión no se renuevan al abrir
   toast(error ? `OpenStreetMap: ${error}. ${n ? t('site.savedSome', {n: fmt(n)}) : t('site.keptOld')}` : t('site.found', {n: fmt(n)})); // i18n: no (marca)
   return commit();
 });

@@ -50,6 +50,7 @@ import {fitDraw} from '../fitui.js';
 import {tripContext, refreshAhead} from './enruta.js';
 import {BASES, SITES_LAYER, GROUP_LAYER, OFFLINE_BASE, OWN_BASE, RELIEF_LAYER, LAYERS, DEFAULT_LAYERS, baseName, layerName, COLORS} from '../mapdefs.js';
 import {mapsBlocks, fillMaps, fillZones} from '../mapsui.js';
+import {fillOffSites} from '../offsitesui.js';
 
 let map = null;
 /** Pestaña de la hoja, si la hoja está abierta, parada que se mueve con el centro del mapa y último encuadre. */
@@ -283,8 +284,8 @@ export async function after() {
   if (!el) return;
   if (full) liftCorners();
   // solo cambió la hoja, o Navegar sigue (otro tramo, avisos nuevos): el mismo mapa en su sitio nuevo, sin rehacer sus capas
-  if (reuse) { el.replaceWith(map.getContainer()); map.invalidateSize(); if (nav) listenGps(); else { fillZones(); fillMaps(); } return; }
-  fillZones(); // las listas de zonas y mapas para guardar no necesitan Leaflet: salen aunque tarde o falle
+  if (reuse) { el.replaceWith(map.getContainer()); map.invalidateSize(); if (nav) listenGps(); else { fillZones(); fillMaps(); fillOffSites(); } return; }
+  fillZones(); fillOffSites(); // las listas de zonas y mapas para guardar no necesitan Leaflet: salen aunque tarde o falle
   fillMaps();
   // librerías solo al abrir Mapa (A-15), a la vez que lo demás; el índice de mapas sin esperar a la red
   const [L, , [idx, rel]] = await Promise.all([loadMapLibs(), loadWorld(), quickIndexes(), loadPrices(routeCountries(scn()))]);

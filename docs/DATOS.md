@@ -178,7 +178,7 @@ Hugging Face con permiso de escritura) y dejan solo la última copia. Con «publ
 | Dato | Dónde queda | Nota |
 |---|---|---|
 | Km reales y trazado | `S.live.osrm` | Al abrir con conexión, para la ruta activa |
-| Gasolineras, sitios útiles y talleres de OpenStreetMap | `S.live.osmFuel`, `S.live.osmSites`, `S.live.osmShops` | Los sitios, de los archivos por país del workflow Sitios (o por partes de Overpass si fallan); se renuevan si cambia la ruta o pasan 30 días |
+| Gasolineras, sitios útiles y talleres de OpenStreetMap | `S.live.osmFuel`, `S.live.osmSites`, `S.live.osmShops` | De los archivos por país del workflow Sitios (o de Overpass si fallan). Los sitios se renuevan si cambia la ruta o pasan 30 días |
 | Sitios de iOverlander | `S.ioSites` | CSV que el usuario baja de su web (uso personal); nunca en `db.json` |
 | Tipos de cambio | `S.live.fx`, `S.live.fxHistory` | Diarios, con histórico |
 | Correcciones y datos propios | `S.overrides`, `S.edit`, `S.custom*` | Se aplican sobre la base; el original se conserva |

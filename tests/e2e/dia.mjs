@@ -305,13 +305,25 @@ export default async () => {
     const main = await page.textContent('main');
     assert.match(main, /Camping de archivo/);
     assert.match(main, new RegExp(`${pts.length} sitios de OpenStreetMap \\(ODbL\\)`));
-    assert.deepEqual(asked, ['index', 'base/ES'], 'los hoteles, solo si se eligen');
+    assert.deepEqual(asked.filter(f => f !== 'index'), ['base/ES'], 'los hoteles, solo si se eligen');
     assert.equal(osm, 0, 'no se pregunta a Overpass');
     await page.evaluate(() => document.querySelector('[data-act=siteCat][data-k=hotel]').click());
     await page.waitForFunction(() => /han cambiado desde entonces/.test(document.querySelector('main').textContent), null, {timeout: 5000});
     await page.click('[data-act=sitesGet]');
     await page.waitForFunction(() => /Hotel de archivo/.test(document.querySelector('main').textContent), null, {timeout: 15000});
-    assert.deepEqual(asked.slice(2), ['index', 'base/ES', 'hotel/ES']);
+    assert.deepEqual(asked.filter(f => f !== 'index').slice(1), ['base/ES', 'hotel/ES']);
+    // Sitios sin conexión: se guarda un país entero, se busca en él y se quita
+    const off = '#offsites li:has([data-c=ES])', shown = re => page.waitForFunction(x => new RegExp(x).test(document.querySelector('#offsites')?.textContent), re, {timeout: 15000});
+    await go('panel'); await go('mapa'); await page.waitForSelector(`${off} [data-act=offGet]`);
+    assert.match(await page.textContent('[data-act=offRoute]'), /^Guardar los de mi ruta · /);
+    await page.click(`${off} [data-act=offGet]`); await shown('✓ Guardado');
+    assert.match(await page.textContent(off), /datos del 14/);
+    const before = asked.length;
+    await page.click('[data-act=sitesGet]'); await page.waitForTimeout(1000);
+    assert.deepEqual(asked.slice(before).filter(f => f !== 'index'), [], 'lo guardado no se vuelve a bajar');
+    page.once('dialog', d => d.accept()); await page.click(`${off} [data-act=offDel]`);
+    await page.waitForSelector(`${off} [data-act=offDel]`, {state: 'detached'});
+    assert.deepEqual(await page.evaluate(async () => (await (await import('./js/store.js')).keys('pois:')).filter(k => k.endsWith('.gz'))), []);
     await page.evaluate(() => document.querySelector('[data-act=siteCat][data-k=hotel]').click());
     await page.unroute(base); await page.unroute(overpass);
   });

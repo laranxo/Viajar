@@ -100,6 +100,9 @@ export function closeMenus(e) {
  * con listas largas no hay que bajar hasta abajo para pulsarlos. info = texto corto a la izquierda (estado, cuenta).
  */
 export const actionBar = (info, btns) => html`<div class="row actbar">${info ? html`<span class="small muted">${info}</span>` : ''}${btns}</div>`;
+/** Fila de una zona (mapa detallado o ligero, sitios sin conexión): nombre y tamaño a la izquierda, botones apilados a la derecha y, si hay, lo que abarca debajo, a todo el ancho. */
+export const zoneRow = ({name, route, info, btns, where}) => html`<li class="mz"><b>${name}${route ? html` <span class="st">${t('map.inRoute')}</span>` : ''}</b>
+    <span class="small muted">${info}</span><span class="btns">${btns}</span>${where ? html`<span class="small muted mzw">${where}</span>` : ''}</li>`;
 /** Enlace externo en otra pestaña si la URL es https:// (con la clase cls, si se da); si no, solo el texto (nunca un enlace inseguro). */
 export const link = (url, text, cls = '') => /^https:\/\//.test(url || '') ? html`<a${cls ? html` class="${cls}"` : ''} href="${url}" target="_blank" rel="noopener">${text}</a>` : html`${text}`;
 /** Opción «📍 Abrir en la app de mapas» de un punto ({lat, lon}) para un menú «⋯». */

@@ -172,7 +172,7 @@ export function routeBoxes(lines, padKm = SITE_CORRIDOR) {
     const b = [Math.min(...la) - dLat, Math.min(...lo) - dLon, Math.max(...la) + dLat, Math.max(...lo) + dLon].map(x => +x.toFixed(2));
     out.set(b.join(','), b);
   };
-  for (const line of lines.map(densify)) {
+  for (const line of lines.map(l => densify(l))) {
     let chunk = [line[0]], km = 0;
     for (let i = 1; i < line.length; i++) {
       const d = haversine(line[i - 1], line[i]);
@@ -185,11 +185,11 @@ export function routeBoxes(lines, padKm = SITE_CORRIDOR) {
   return [...out.values()];
 }
 
-/** Parte los segmentos largos (tramos sin trazar, en línea recta) para que ningún trozo pase de CHUNK_KM. */
-function densify(line) {
+/** Parte los segmentos largos (tramos sin trazar, en línea recta) para que ningún trozo pase de stepKm. */
+export function densify(line, stepKm = CHUNK_KM / 2) {
   const out = line.slice(0, 1);
   for (let i = 1; i < line.length; i++) {
-    const a = line[i - 1], b = line[i], n = Math.ceil(haversine(a, b) / CHUNK_KM * 2); // trozos de media longitud: se agrupan sin pasarse
+    const a = line[i - 1], b = line[i], n = Math.ceil(haversine(a, b) / stepKm); // de serie, trozos de media longitud: se agrupan sin pasarse
     for (let k = 1; k < n; k++) out.push({lat: a.lat + (b.lat - a.lat) * k / n, lon: a.lon + (b.lon - a.lon) * k / n});
     out.push(b);
   }

@@ -185,6 +185,7 @@ estado antiguo real.
 | | `db` | Última `data/db.json` recibida (para comparar versiones) | `model.js` |
 | | `img:<id>` | Fotos de tickets y documentos, en binario `{type, buf}` | `photos.js` |
 | | `sync:sent` | Últimos envíos para sincronizar por archivo | `sync.js` |
+| IndexedDB, almacén `kv` | `pois:lista`, `pois:casillas` y `pois:<grupo>/<archivo>.json.gz` | Países guardados en Mapa › «Sitios sin conexión», tal como se publican (comprimidos); comunes a todos los perfiles | `sitefiles.js` |
 | localStorage | `xo.<clave>` | Respaldo de todo lo anterior solo si el navegador no tiene IndexedDB (si lo tiene pero no abre, se rechaza: nunca se guarda aparte) | `store.js` |
 | | `xo.mapas` | Mapas que faltan a los que ya se dijo que no, por viaje (cada móvil tiene los suyos) | `mapask.js` |
 | | `xo.ventana` | Marca de este almacenamiento en el nombre de los candados de ventana (solo compiten las ventanas con los mismos datos) | `onewin.js` |
@@ -245,8 +246,8 @@ en línea enseña y comprueba con «Probar conexiones ahora».
 | OpenRouteService (clave gratuita del usuario) | Ruta de camión con medidas y peso, o bici | `online.js` |
 | Nominatim | Buscar lugares y dirección inversa | `online.js` |
 | API de notas de OpenStreetMap | Avisar de un sitio cerrado, sin agua o donde no se puede dormir: nota anónima en el punto del sitio, solo cuando el usuario la manda | `osmnote.js` |
-| Hugging Face (`Laranxo/viajar-sitios`) | Sitios útiles de OpenStreetMap por país y categoría, de la copia mundial de cada mes | `sitefiles.js`, `osmnet.js` |
-| Overpass (dos servidores públicos) | Gasolineras, sitios útiles (solo si fallan los archivos), talleres y restricciones de OpenStreetMap; cruces, vados, puentes, barreras y firme a lo largo de una pista para el roadbook (solo al pulsar «Descargar») | `osmnet.js`, `sites.js`, `rbosm.js` |
+| Hugging Face (`Laranxo/viajar-sitios`) | Sitios útiles, gasolineras y talleres de OpenStreetMap por país, de la copia mundial de cada mes; se pueden guardar países enteros | `sitefiles.js`, `osmnet.js`, `offsitesui.js` |
+| Overpass (dos servidores públicos) | Restricciones de OpenStreetMap y, solo si fallan los archivos por país, sitios útiles, gasolineras y talleres; cruces, vados, puentes, barreras y firme a lo largo de una pista para el roadbook (solo al pulsar «Descargar») | `osmnet.js`, `sites.js`, `rbosm.js` |
 | AWS Terrain Tiles; respaldo Open-Meteo (Copernicus DEM) | Perfil de altura de cada tramo | `elevnet.js`, `relief.js` |
 | Open-Meteo | Previsión, viento, rachas, tormentas y polvo | `meteo.js`, `weathernet.js` |
 | NWS, Environment Canada, NIFC | Avisos oficiales e incendios en EE. UU. y Canadá | `alerts.js` |
