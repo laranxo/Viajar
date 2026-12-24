@@ -1,7 +1,7 @@
 // Lee los sitios publicados en Hugging Face con el mismo código que la app (js/sitefiles.js): que se puedan pedir desde la
 // web, que la lista y los archivos encajen y que en unas zonas conocidas haya sitios. Lo corre el workflow «Sitios publicados».
 // Uso: node tools/sitios_publicado.mjs
-import '../tests/helpers.mjs';
+import {fresh} from '../tests/helpers.mjs';
 import {sitesFromFiles, SITES_INDEX} from '../js/sitefiles.js';
 import {OPT_CATS} from '../js/sites.js';
 
@@ -14,6 +14,7 @@ const ZONES = {
   'Utah': [[37, -111, 39, -109], 100]
 };
 const WEB = 'https://laranxo.github.io';
+fresh(); // la app anota cada conexión en su estado
 
 const r = await fetch(SITES_INDEX, {headers: {Origin: WEB}}), cors = r.headers.get('access-control-allow-origin');
 console.log(`Lista: HTTP ${r.status}, ${(await r.arrayBuffer()).byteLength} bytes, permiso para la web: ${cors}`);
