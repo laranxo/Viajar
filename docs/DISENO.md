@@ -95,7 +95,8 @@ en `.kpi b` (24 px; 17 px en el móvil en oscuro). Números alineados a la derec
 
 Reglas pedidas por Manu el 2026-12-21 (como OsmAnd, demasiados botones confunden):
 
-1. Cada bloque, como mucho un botón principal (`.pri`) y dos más a la vista; el resto en «⋯ Más» (`moreMenu`).
+1. Cada bloque, como mucho un botón principal (`.pri`) y dos más a la vista; el resto en «⋯ Más» (`moreMenu`). En una fila
+   (`.row`), el último botón y su «⋯» van juntos con `withMenu(botón, menú)`, para que el «⋯» no baje solo de línea.
 2. Verbo y cosa: «Guardar copia del roadbook», no «Archivo». La explicación larga, en el «?».
 3. Solo icono, solo cinco: ✕ borrar, ✎ editar, ⋯ más, «?» ayuda y ⛶ ampliar, siempre con `aria-label` o `title`.
    Excepciones: mover (↑ ↓), pasar (◀ ▶), los de dentro de un campo (🧮 ⇄) y el parcial y el crono de Navegar (− + ⏸),

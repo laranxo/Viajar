@@ -9,7 +9,7 @@
 /* al saltar a un campo o enlace, que no quede bajo la barra de estado, las pestañas de arriba ni el menú de abajo */
 html{scroll-padding:calc(56px + env(safe-area-inset-top)) 0 calc(80px + env(safe-area-inset-bottom))}
 html{overflow-x:clip}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
-header{background:linear-gradient(135deg,var(--acc-l),var(--acc-deep));color:var(--hdr-ink)}
+header{background:var(--acc-l) linear-gradient(135deg,var(--acc-l),var(--acc-deep));color:var(--hdr-ink)} /* con color además del degradado: Safari 26 pinta con él la franja de la hora (ya no usa theme-color) */
 /* Zona segura (muesca, isla y barra de inicio del iPhone; en Android con pantalla completa): viewport-fit=cover en
    index.html deja la página bajo la barra de estado; la cabecera se aparta y body::before tapa esa franja al desplazar. */
 header{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
@@ -20,12 +20,12 @@ header.oculta{transform:translateY(-100%)}
 @media(prefers-reduced-motion:reduce){header{transition:none}}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--acc-l);z-index:1100}
 :root[data-modo=oscuro] body::before{background:#0f1113}
-.bar{display:flex;gap:10px;align-items:center;padding:8px 14px}
+.bar{display:flex;gap:10px;align-items:center;padding:8px 14px 2px} /* abajo, menos: el resto del hueco lo pone #tabs, que se queda solo arriba al desplazar */
 .tit{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex:none}
 .brand{font-size:1.1875rem;letter-spacing:.2px}
 .bar select{margin-left:auto;flex:1 1 auto;min-width:0;max-width:420px}
 #tabs{display:flex;gap:4px;overflow-x:auto;padding:0 8px 8px}
-#tabs:empty{min-height:44px}:root[data-modo=oscuro] #tabs:empty{min-height:37px} /* su sitio desde el principio: el contenido no salta al rellenarse (C-11) */
+#tabs:empty{min-height:50px}:root[data-modo=oscuro] #tabs:empty{min-height:43px} /* su sitio desde el principio: el contenido no salta al rellenarse (C-11) */
 #tabs a{flex:none;color:var(--hdr-mut);text-decoration:none;padding:8px 12px;border-radius:20px;white-space:nowrap;font-size:0.9375rem}
 #tabs a.on{background:var(--hdr-on-bg);color:var(--hdr-on);font-weight:700}
 #top .help-btn.on{background:var(--hdr-on-bg);color:var(--hdr-on)} /* Foro, Ajustes o Guía abiertos */
@@ -79,12 +79,17 @@ label{display:block;font-size:0.875rem;color:var(--mut);margin:6px 0 2px}
 .legs td{font-size:0.8125rem}
 .legs select{font-size:0.875rem;padding:4px}
 details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+/* El mismo triángulo en todos los plegables (títulos de bloque y <details>), dibujado: el carácter ▸ sale muy pequeño en iPhone
+   y el del navegador, negro y grande. Los <details> con su propio aspecto (clim, task, more, smenu, cats-more, #ask) no lo llevan. */
+summary{list-style:none}summary::-webkit-details-marker{display:none}
+.fold-b::before,details:not(.clim,.task,.more,.smenu,.cats-more,#ask *)>summary::before{content:'';display:inline-block;width:.6rem;height:.6rem;background:var(--acc);clip-path:polygon(15% 0,95% 50%,15% 100%);forced-color-adjust:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+details:not(.clim,.task,.more,.smenu,.cats-more,#ask *)>summary::before{margin-inline-end:.4rem}
+.fold-open>.fold-b::before,details[open]:not(.clim,.task,.more,.smenu,.cats-more,#ask *)>summary::before{clip-path:polygon(0 15%,100% 15%,50% 95%)}
 summary.small{padding-block:8px} /* p. ej. «Corregir con dato propio»: fácil de tocar con guantes (C-10) */
 /* Bloques plegables por su título (js/fold.js): ▸ plegado, ▾ abierto; el «?» sigue a la vista */
 .fold-h{cursor:pointer;-webkit-tap-highlight-color:transparent}
 button.fold-b{position:relative;border:0;background:none;box-shadow:none;padding:0;margin:0 .3em 0 0;width:.9em;min-width:0;min-height:0;font:inherit;color:var(--acc);cursor:pointer;display:inline-block;text-align:center}
-.fold-b::before{content:'▸'}.fold-b::after{content:'';position:absolute;inset:-10px -4px -10px -10px}
-.fold-open>.fold-b::before{content:'▾'}
+.fold-b::after{content:'';position:absolute;inset:-10px -4px -10px -10px}
 .fold-off{display:none!important}
 #upd{position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));max-width:460px;margin:0 auto;z-index:1500;background:#2b2a26;color:#fff;border-radius:12px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 #upd p{margin:2px 0 8px}
@@ -132,7 +137,7 @@ label.btn{margin:0;display:inline-flex;align-items:center;color:var(--ink)}label
   #instBtn .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 @media(max-width:430px){
-  .bar{flex-wrap:wrap;row-gap:4px;padding-top:6px;padding-bottom:6px}
+  .bar{flex-wrap:wrap;row-gap:4px;padding-top:6px;padding-bottom:0}
   .hdr-r{flex:1 1 100%}
   .hdr-r select{flex:1 1 auto;max-width:none}
 }
@@ -201,7 +206,7 @@ ul.dense{padding-left:18px;margin:4px 0}ul.dense li{margin:3px 0}
   label{font-size:0.8125rem;margin:4px 0 1px}
   input,select,textarea{padding:6px 7px}
   button,.btn{min-height:40px;padding:6px 12px}
-  .bar{padding:6px 10px;gap:8px}
+  .bar{padding:6px 10px 0;gap:8px}
   #tabs a{padding:6px 10px;font-size:0.875rem}
   #tabs{padding:0 6px 6px}
   .warn{padding:6px 8px;margin:4px 0}
@@ -290,7 +295,7 @@ svg.cols rect{fill:var(--acc)}svg.cols rect.neg{fill:var(--bad)}
 .wide-field{flex:1 1 100%!important}.wide-field :is(input,textarea){width:100%}
 p,.wide{overflow-wrap:anywhere}
 /* Pestañas de la sección: siempre en una sola línea, repartiendo el ancho (el texto se ajusta en pantallas estrechas) */
-#tabs{flex-wrap:nowrap;gap:2px;padding:0 4px 6px}
+#tabs{flex-wrap:nowrap;gap:2px;padding:6px 4px} /* también arriba: con la cabecera escondida, la activa no se pega al borde */
 #tabs a{flex:1 1 auto;min-width:0;text-align:center;padding:6px 4px;font-size:clamp(11.5px,3.7vw,15px);overflow:hidden;text-overflow:ellipsis}
 details.more>summary{cursor:pointer;list-style:none;font-size:0.75rem;color:var(--mut);margin:4px 0;min-height:24px}
 details.more>summary::-webkit-details-marker{display:none}
@@ -409,6 +414,7 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
 /* «?» de cada bloque (js/helpitems.js): pequeño, junto al título o en la esquina de su tarjeta; el toque alcanza 40 px */
 button.hq{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;min-height:0;padding:0;margin:0 0 0 4px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--acc);font:700 0.8125rem/1 system-ui,sans-serif;vertical-align:.15em;box-shadow:none}
 :is(span,small).nobr{white-space:nowrap}
+.with-menu{display:flex;align-items:center;gap:8px;max-width:100%}.with-menu>.smenu{flex:none;margin:0} /* withMenu: el botón parte su texto antes que sacar el «⋯» de la pantalla */
 .btns>.nobr,.row>.nobr{display:flex;align-items:center;gap:inherit;flex:1 1 auto}.row>.nobr{flex:none}.btns>.nobr>:not(.hq){flex:1 1 auto}table.cmp .btns>.nobr{flex:0 0 auto}
 button.hq::after{content:"";position:absolute;inset:-9px}
 .btns>button.hq,.row>button.hq{flex:none;align-self:center}
@@ -618,9 +624,9 @@ body.maxi-on #jump{display:none}
   #secs a{margin:0;border-radius:14px;font-size:0.75rem}
   #secs a span{font-size:1.4375rem}
   :where(:root[data-modo=oscuro]) #secs a.on{box-shadow:inset 3px 0 0 var(--acc)}
-  #tabs{justify-content:flex-start;gap:6px;padding:0 16px 10px}
+  #tabs{justify-content:flex-start;gap:6px;padding:6px 16px 10px}
   #tabs a{flex:none;padding:7px 18px}
-  .bar{padding:10px 18px}
+  .bar{padding:10px 18px 4px}
   #jump,#upd,#floats{bottom:calc(16px + env(safe-area-inset-bottom))}
   html{scroll-padding-bottom:16px}
   #lmap{height:max(420px,calc(100dvh - 230px))}

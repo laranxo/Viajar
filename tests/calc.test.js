@@ -1534,3 +1534,21 @@ test('un precio con fecha de hace más de 2 años sale como dudoso; una ley vige
   assert.equal(doubt({status: 'confirmado', reliability: 'alta', currency: 'EUR', data_date: String(new Date().getFullYear())}), '');
   assert.equal(doubt({status: 'confirmado', reliability: 'alta', data_date: '2004'}), '', 'sin moneda no es un precio');
 });
+
+test('mapa: un tramo estimado de ida y vuelta se dibuja una sola vez; con km reales, las dos', async () => {
+  const {legsToDraw} = await import('../js/geo.js'), {drawRoute} = await import('../js/mapsvg.js');
+  const [a, b, c] = [{a: 'RAK', b: 'AGA'}, {a: 'AGA', b: 'RAK'}, {a: 'RAK', b: 'CAS'}], old = S.live.osrm;
+  const P = {RAK: [-8, 31.6], AGA: [-9.6, 30.4], CAS: [-7.6, 33.6]}, pt = id => ({id, name: id, lon: P[id][0], lat: P[id][1]});
+  const draw = ls => legsToDraw(ls.map(l => ({l}))).map(r => r.l);
+  const dashes = () => { const svg = {setAttribute() {}}; drawRoute(svg, {visited: [], legs: [a, b, c].map(l => ({l, A: pt(l.a), B: pt(l.b)}))});
+    const lines = svg.innerHTML.match(/<path[^>]*stroke="#c4621d"[^>]*>/g); return [lines.length, lines.filter(x => x.includes('dasharray')).length]; };
+  try {
+    S.live.osrm = {};
+    assert.deepEqual(draw([a, b, c]), [b, c]);
+    const f = {...a, terrain: 'ferry'}; assert.deepEqual(draw([f, b]), [f, b], 'ida en ferri y vuelta por carretera: las dos');
+    assert.deepEqual(dashes(), [2, 2]);
+    S.live.osrm = {'RAK>AGA': {km: 250, geom: [P.RAK, P.AGA]}};
+    assert.deepEqual(draw([a, b, c]), [a, b, c]);
+    assert.deepEqual(dashes(), [3, 1]);
+  } finally { S.live.osrm = old; }
+});

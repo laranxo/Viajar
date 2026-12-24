@@ -333,6 +333,54 @@ export default async () => {
     assert.ok((await at(0)).bar > 30, 'arriba del todo, la cabecera entera');
   });
 
+  await ok('al bajar, la pestaña activa no queda pegada arriba (claro y oscuro)', async () => {
+    for (const theme of ['claro', 'oscuro']) {
+      await page.evaluate(m => { localStorage['xo.tema'] = m; }, theme);
+      await go('datos'); await page.reload(); await started();
+      await page.waitForFunction(() => document.documentElement.scrollHeight > 1500);
+      for (const y of [600, 500]) { await page.evaluate(y => scrollTo(0, y), y); await page.waitForTimeout(350); }
+      const top = await page.$eval('#tabs a.on', a => a.getBoundingClientRect().top);
+      assert.ok(top >= 4 && top <= 10, `${theme}: a ${top} px del borde`);
+      assert.notEqual(await page.$eval('#top', h => getComputedStyle(h).backgroundColor), 'rgba(0, 0, 0, 0)', 'la cabecera lleva color de fondo (franja de la hora en Safari 26)');
+    }
+    await page.evaluate(() => { delete localStorage['xo.tema']; }); await page.reload(); await started();
+  });
+
+  await ok('el «⋯» de una fila de botones va junto al último, no solo en otra línea, y los plegables llevan el mismo triángulo', async () => {
+    const vp = page.viewportSize();
+    try {
+      for (const width of [360, 390, 411]) {
+        await page.setViewportSize({width, height: 664});
+        for (const [tab, act] of [['mapa', 'gaPaste'], ['ajustes', 'backupCopy'], ['vehiculo', 'vehDup']]) {
+          await go(tab);
+          const d = await page.locator(`details.smenu:has([data-act=${act}])`).first().evaluate(m => {
+            const a = m.getBoundingClientRect(), b = m.previousElementSibling.getBoundingClientRect(); return {dy: Math.abs(a.bottom - b.bottom), dx: a.left - b.right, right: a.right};
+          });
+          assert.ok(d.dy <= 1 && d.dx >= 0 && d.dx < 12 && d.right <= width, `${tab} a ${width} px: ${JSON.stringify(d)}`);
+        }
+      }
+      // con letra grande y guantes, en los idiomas más largos, el botón parte su texto y el «⋯» sigue dentro de la pantalla
+      for (const lang of ['de', 'fr']) {
+        await page.evaluate(l => { localStorage['xo.idioma'] = l; localStorage['xo.letra'] = '130'; localStorage['xo.guantes'] = '1'; }, lang);
+        await page.setViewportSize({width: 360, height: 664});
+        await page.reload(); await started();
+        for (const [tab, act] of [['mapa', 'gaPaste'], ['ajustes', 'backupCopy'], ['vehiculo', 'vehDup']]) {
+          await page.evaluate(x => { location.hash = x; }, tab);
+          const right = await page.locator(`details.smenu:has([data-act=${act}])`).first().evaluate(m => m.getBoundingClientRect().right);
+          assert.ok(right > 0 && right <= 360, `${tab} en ${lang} al 130 % con guantes: ${right}`);
+        }
+      }
+      await page.evaluate(() => { for (const k of ['idioma', 'letra', 'guantes']) delete localStorage['xo.' + k]; });
+      await go('panel'); await page.reload(); await started();
+      const look = await page.evaluate(() => { const q = s => { const c = getComputedStyle(document.querySelector(s), '::before'); return [c.width, c.height, c.backgroundColor, c.clipPath].join(' '); };
+        const g = document.querySelector('details.grp'); g.open = false; const shut = q('details.grp>summary'); g.open = true; return {shut, open: q('details.grp>summary'), block: q('.fold-open>.fold-b')}; });
+      assert.equal(look.open, look.block, 'abierto, igual que el de un bloque'); assert.notEqual(look.shut, look.open, 'cerrado apunta a un lado');
+    } finally {
+      await page.evaluate(() => { for (const k of ['idioma', 'letra', 'guantes']) delete localStorage['xo.' + k]; });
+      await page.setViewportSize(vp); await page.reload(); await started();
+    }
+  });
+
   await ok('pestañas de cada sección en una sola línea y sin recortar (móvil de 320 px)', async () => {
     await page.setViewportSize({width: 320, height: 640});
     for (let i = 1; i <= 5; i++) {

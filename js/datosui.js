@@ -5,7 +5,7 @@ import {html, tmd} from './html.js';
 import {hq} from './helpitems.js';
 import {feedbackBtn} from './feedback.js';
 import {S, save, useState} from './model.js';
-import {field, actionBar, moreMenu, dangerItem} from './components.js';
+import {field, actionBar, moreMenu, withMenu, dangerItem} from './components.js';
 import {on, commit, render} from './events.js';
 import {today, toast, download, shareFile, fdate} from './util.js';
 import {backupProblem, restoreBackup, undoRestore, dropPrev, syncOut, syncIn, storageInfo} from './restore.js';
@@ -25,10 +25,10 @@ import {fillOriginals} from './originalsui.js';
 export const backupBox = () => html`<h2 id="copia">${t('set.backup')} ${hq('ajustes.copia')}</h2>
   <p class="small">${lastBackupLine()}</p>
   <div class="card row"><button class="pri" data-act="backupDownload">💾 ${t('set.bkDown')}</button>
-    <label class="btn" for="imp">📂 ${t('set.bkRestore')}</label><input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden>
-    ${moreMenu([navigator.canShare ? html`<button class="sm" data-act="bkShare">📤 ${t('bk.share')}</button>` : '',
+    <input type="file" id="imp" data-ch="backupRestore" accept=".json,application/json" hidden>
+    ${withMenu(html`<label class="btn" for="imp">📂 ${t('set.bkRestore')}</label>`, moreMenu([navigator.canShare ? html`<button class="sm" data-act="bkShare">📤 ${t('bk.share')}</button>` : '',
       html`<button class="sm" data-act="backupPhotos">💾 ${t('set.bkPhotos')}</button>`, html`<button class="sm" data-act="exportAll">💾 ${t('all.btn')}</button>`,
-      html`<button class="sm" data-act="backupCopy">📋 ${t('set.bkCopy')}</button>`])}
+      html`<button class="sm" data-act="backupCopy">📋 ${t('set.bkCopy')}</button>`]))}
     ${S.live.restoredAt ? html`<button data-act="backupUndo">${t('sync.undo', {date: fdate(S.live.restoredAt)})}</button>` : ''}</div>
   <p class="small muted">${t('set.bkNote')}</p>
   ${profiles().list.length > 1 ? html`<p class="warn info">${t('set.bkProfile', {name: profName(activeProfile()), n: profiles().list.length})}</p>` : ''}`;
