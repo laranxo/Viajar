@@ -9,7 +9,7 @@ import {cname} from '../countries.js';
 import {daysOf, entriesOf} from '../journal.js';
 import {trackPoints, trackSegments, pointText, TRACK_LAYER, mapFocus} from '../track.js';
 import {compute, fuelEur} from '../calc.js';
-import {cachedRoute, movePlace, nearestCountry, fuelPoints, ROAD_FACTOR} from '../geo.js';
+import {cachedRoute, oncePerLine, legsToDraw, movePlace, nearestCountry, fuelPoints, ROAD_FACTOR} from '../geo.js';
 import {recording, markMedia} from '../rec.js';
 import {LAYERS_EVENT, stopVoice} from '../markui.js';
 import {POWER, powerOpts, fewer, measurePaint, lowBattery} from '../power.js';
@@ -179,11 +179,11 @@ function buildLayers(L) {
       + gaAtSite(p) + '<br>' + gaLink({...p, name: '⛽ ' + p.name}))));
   pricesAlong(R.legs, S.vehicle.fuel).forEach(p => pumps.addLayer(dot(L, p.lat, p.lon, COLORS.refuel, 4) // precio por gasolinera (D-11)
     .bindTooltip(esc(t('map.priceTip', {name: p.name, v: eur(p.eur, 3), date: fdate(p.date)}) + ' · ' + (PRICE_SRC[p.src]?.name || '')))));
-  const sc = scn();
+  const sc = scn(), drawn = new Set(legsToDraw(R.legs));
   R.legs.forEach(r => {
     const o = cachedRoute(r.l), ferry = r.l.terrain === 'ferry', line = o?.geom ? toLatLng(o.geom) : [[r.A.lat, r.A.lon], [r.B.lat, r.B.lon]];
     // tocar el tramo abre su ficha, que se edita ahí mismo (los mismos campos que en Ruta)
-    route.addLayer(L.polyline(line, {color: ferry ? COLORS.ferry : COLORS.route, weight: 5, dashArray: ferry || !o ? '6 6' : null})
+    if (drawn.has(r)) route.addLayer(L.polyline(line, {color: ferry ? COLORS.ferry : COLORS.route, weight: 5, dashArray: ferry || !o ? '6 6' : null})
       .bindPopup(String(html`<div data-i="${r.i}"><b>${r.i + 1} → ${r.i + 2}. ${r.A.name} → ${r.B.name}</b><br>${legSummary(r.l, r)}${legFields(r.l, r)}</div>`)));
     if (ferry) return;
     // «+» en mitad del tramo: se arrastra para meter una parada ahí
@@ -251,7 +251,7 @@ const how = k => t(`map.how.${k}`, {f: fmt(ROAD_FACTOR, 2)});
 /** Ruta realmente recorrida con el diario activo: carretera trazada (continua) o línea recta (discontinua); pernoctas grandes, apuntes pequeños. */
 function drawTrack(L, group) {
   const J = journal(), pts = trackPoints(entriesOf(J.id), daysOf(J.id));
-  trackSegments(pts, S.live.track).forEach(s => group.addLayer(
+  oncePerLine(trackSegments(pts, S.live.track), s => s.how === 'carretera' ? null : [`${s.a.lat},${s.a.lon}`, `${s.b.lat},${s.b.lon}`]).forEach(s => group.addLayer(
     L.polyline(s.how === 'carretera' ? toLatLng(s.road.geom) : [[s.a.lat, s.a.lon], [s.b.lat, s.b.lon]], {color: COLORS.real, weight: 4, opacity: .85, dashArray: s.how === 'carretera' ? null : '6 6'})
       .bindTooltip(esc(`${fdate(s.a.date)} → ${fdate(s.b.date)} · ${fmt(s.km)} km ${how(s.how)}`))));
   // traza grabada en otra app e importada en el Diario (D-09): línea continua, más fina

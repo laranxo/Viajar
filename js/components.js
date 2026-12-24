@@ -67,6 +67,8 @@ export function moreMenu(items, {text = '', label = t('u.menu'), cls = ''} = {})
   if (!list.length) return '';
   return html`<details class="smenu${cls ? ' ' + cls : ''}"><summary class="btn sm" aria-label="${text || label}" ${text ? '' : html`title="${label}"`}>${text || '⋯'}</summary><div class="menu">${list}</div></details>`;
 }
+/** Un botón y el menú «⋯» que le sigue, siempre en la misma línea: si no caben, bajan los dos y el «⋯» no se queda solo. */
+export const withMenu = (btn, menu) => menu ? html`<span class="with-menu">${btn}${menu}</span>` : btn;
 /** Botón u opción de un menú que deshace trabajo o borra: «✕ …» en rojo y, en un menú, la última (regla 6). */
 export const dangerItem = (act, label, attrs = '') => html`<button class="sm danger" data-act="${act}" ${raw(attrs)}>✕ ${label}</button>`;
 /**

@@ -8,6 +8,13 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.355.0 · 2026-12-24
+- 🗺️ En el mapa del Panel, del Cuaderno de ruta y de Mapa, un tramo estimado que haces de ida y de vuelta ya sale discontinuo. Antes parecía continuo, como si tuviera kilómetros reales. (PR 289)
+- Al bajar por una pantalla, la pestaña activa ya no queda pegada al borde de arriba. (PR 289)
+- El botón «⋯» ya no se queda solo en una línea en Avisos del grupo, Copia de seguridad y Vehículo activo. (PR 289)
+- Todos los bloques que se despliegan llevan el mismo triángulo, también en iPhone, donde salía muy pequeño. (PR 289)
+- En iPhone con Safari 26, la franja de la hora toma el color de la cabecera. (PR 289)
+
 ## 2.354.0 · 2026-12-24
 - 🔒 Nueva página pública con la política de privacidad, en los cinco idiomas: qué se guarda en tu móvil, qué sale y a quién le llega, cómo borrarlo y tus derechos. Está en Ajustes › Privacidad y en Acerca de. (PR 288)
 - «Qué sale de tu móvil, servicio a servicio» es más completo: dice también cuándo se manda tu posición, el trozo de mapa que miras y la fecha de un gasto. (PR 288)

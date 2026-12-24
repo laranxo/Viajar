@@ -1,5 +1,5 @@
 // Mapa esquemático en SVG que funciona sin conexión (fronteras de Natural Earth).
-import {cachedRoute} from './geo.js';
+import {cachedRoute, legsToDraw} from './geo.js';
 import {esc} from './util.js';
 import {t} from './i18n.js';
 
@@ -62,7 +62,7 @@ export function drawRoute(svg, R) {
   const pts = R.legs.flatMap(r => [r.A, r.B]);
   const {P, path} = frame(pts, W, H);
   const out = land(path, new Set(R.visited));
-  R.legs.forEach(r => {
+  legsToDraw(R.legs).forEach(r => {
     const o = cachedRoute(r.l), ferry = r.l.terrain === 'ferry';
     const d = o?.geom ? path(o.geom) : path([[r.A.lon, r.A.lat], [r.B.lon, r.B.lat]]);
     out.push(`<path d="${d}" fill="none" stroke="${ferry ? '#2b6cb0' : '#c4621d'}" stroke-width="${ferry ? 2 : 3}" ${ferry || !o ? 'stroke-dasharray="6 4"' : ''} stroke-linecap="round"/>`);

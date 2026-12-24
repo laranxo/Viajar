@@ -23,6 +23,20 @@ export function movePlace(id, lat, lon) {
 /** Ruta calculada (OSRM/ORS) guardada para un tramo, en cualquier sentido. */
 export const cachedRoute = l => S.live.osrm[legKey(l)] || S.live.osrm[`${l.b}>${l.a}`];
 
+/**
+ * Tramos cuya línea hay que dibujar. Una línea recta discontinua que se hace de ida y de vuelta se pintaría dos veces: los guiones
+ * de una caen en los huecos de la otra y parece continua, como si tuviera km reales. De las que coinciden queda la última.
+ * ends(x): los dos extremos (claves) de una línea discontinua, o null si es continua (esas se dibujan siempre). kind(x): lo que
+ * las distingue aunque unan lo mismo (ida en ferri y vuelta por carretera: se ven las dos).
+ */
+export function oncePerLine(list, ends, kind = () => '') {
+  const last = new Map(), key = x => { const e = ends(x); return e && [...e.map(String).sort(), kind(x)].join('|'); };
+  list.forEach(x => { const k = key(x); if (k) last.set(k, x); });
+  return list.filter(x => { const k = key(x); return !k || last.get(k) === x; });
+}
+/** Tramos calculados (compute().legs) que se dibujan en un mapa: los rectos y discontinuos (estimado o ferri), una vez por línea. */
+export const legsToDraw = legs => oncePerLine(legs, ({l}) => cachedRoute(l)?.geom ? null : [l.a, l.b], ({l}) => l.terrain === 'ferry' ? 'ferry' : ''); // i18n: no
+
 /** Km de un tramo y de dónde salen: usuario, osrm o estimado. */
 export function legKm(l) {
   if (l.terrain === 'ferry') return {km: 0, src: 'ferri'};
