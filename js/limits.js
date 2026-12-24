@@ -1,8 +1,9 @@
 // Restricciones de la ruta para tu vehículo (OpenStreetMap): gálibos, anchos, largos y pesos máximos, prohibido a
 // camiones o a vehículos de motor y pistas solo 4x4, en las calles y pistas por las que pasa la ruta. Es la idea del
 // MVUM de los bosques de EE. UU. (qué pistas valen para cada vehículo) llevada a todos los países con datos libres.
-// Cómo: OSRM da los nodos de OpenStreetMap por los que pasa cada tramo (annotations=nodes) y Overpass devuelve las
-// vías con restricciones que contienen dos de esos nodos seguidos: las de la ruta, no las que solo la cruzan.
+// Cómo: OSRM da los nodos de OpenStreetMap por los que pasa cada tramo (annotations=nodes). De los archivos por país
+// (js/sitefiles.js) o, si fallan, de Overpass salen las vías con restricciones que contienen dos de esos nodos seguidos:
+// las de la ruta, no las que solo la cruzan.
 // Se guardan las vías con sus etiquetas (S.live.limits) y se comparan con el vehículo al pintar: si cambias de
 // vehículo, no hay que descargar de nuevo. Sin DOM ni red: aquí la consulta, la lectura y la comparación.
 import {osmMeters} from './sites.js';
@@ -47,12 +48,14 @@ export function osmKg(v) {
   return Math.round(+m[1] * ({kg: 1, st: 907.185, lb: 0.453592, lbs: 0.453592}[m[2]] ?? 1000));
 }
 
+/** Etiquetas que se guardan de una vía: las restricciones y el nombre. */
+export const limitTags = tags => Object.fromEntries([...LIMIT_KEYS, 'name', 'ref'].filter(k => tags[k]).map(k => [k, tags[k]]));
 /**
  * Respuesta de Overpass + nodos del tramo en orden → vías de la ruta con restricción, en el orden de la ruta:
  * [{id, tags (solo las de LIMIT_KEYS y el nombre), at (fracción del tramo, 0-1), lat, lon}], y los vados en un nodo
- * de la ruta con node: true.
+ * de la ruta con node: true. where(i): posición del nodo i de la ruta, para las vías que no traen la de todos sus nodos.
  */
-export function parseLimits(json, routeIds) {
+export function parseLimits(json, routeIds, where = () => ({})) {
   const pos = new Map(routeIds.map((id, i) => [id, i])), n = Math.max(1, routeIds.length - 1);
   return (json?.elements || []).flatMap(w => {
     if (w.type === 'node' && isFord(w.tags) && pos.has(w.id)) { // un vado en un nodo de la ruta
@@ -62,25 +65,42 @@ export function parseLimits(json, routeIds) {
     if (w.type !== 'way' || !w.nodes) return [];
     // dos nodos seguidos de la vía también seguidos en la ruta (en un sentido u otro): la ruta va por ella
     // (se queda el primero en el sentido de la ruta: por donde entra en la vía)
-    let hit = -1;
-    for (let k = 1; k < w.nodes.length && hit < 0; k++) {
+    let hit = -1, first = Infinity;
+    for (let k = 1; k < w.nodes.length; k++) {
       const a = pos.get(w.nodes[k - 1]), b = pos.get(w.nodes[k]);
-      if (a != null && b != null && Math.abs(a - b) === 1) hit = a < b ? k - 1 : k;
+      if (a == null || b == null || Math.abs(a - b) !== 1 || Math.min(a, b) > first) continue;
+      first = Math.min(a, b); hit = a < b ? k - 1 : k;
     }
     if (hit < 0) return [];
-    const tags = Object.fromEntries(Object.entries(w.tags || {}).filter(([k]) => LIMIT_KEYS.includes(k) || k === 'name' || k === 'ref'));
+    const tags = limitTags(w.tags || {});
     if (!restrictive(tags)) return [];
-    const g = w.geometry?.[hit] || {};
-    return [{id: w.id, tags, at: +(pos.get(w.nodes[hit]) / n).toFixed(4), lat: +(+g.lat).toFixed(5), lon: +(+g.lon).toFixed(5)}];
+    const g = w.geometry?.[hit] || where(first);
+    return [{id: w.id, tags, at: +(first / n).toFixed(4), lat: +(+g.lat).toFixed(5), lon: +(+g.lon).toFixed(5)}];
   }).sort((a, b) => a.at - b.at);
 }
 
 const NO_MOTOR = ['no', 'private', 'agricultural', 'forestry', 'agricultural;forestry'], OPEN = ['yes', 'designated']; // i18n: no (valores de OSM)
+const NO_HGV = ['no', 'destination'], ONLY_4WD = ['yes', 'recommended']; // i18n: no (valores de OSM)
 // acceso para vehículos de motor: manda la etiqueta más concreta (motor_vehicle, luego vehicle, luego access), como en OSM
 const motorAccess = tags => tags.motor_vehicle ?? tags.vehicle ?? tags.access;
 /** ¿La vía tiene alguna restricción para algún vehículo? Las que solo dicen «se puede pasar» (access=yes…) no se guardan. */
 export const restrictive = tags => LIMIT_KEYS.some(k => tags[k] != null && !['hgv', 'motor_vehicle', 'vehicle', 'access', '4wd_only', 'ford', 'depth'].includes(k)) ||
-  isFord(tags) || NO_MOTOR.includes(motorAccess(tags)) || ['no', 'destination'].includes(tags.hgv) || ['yes', 'recommended'].includes(tags['4wd_only']);
+  isFord(tags) || NO_MOTOR.includes(motorAccess(tags)) || NO_HGV.includes(tags.hgv) || ONLY_4WD.includes(tags['4wd_only']);
+/** Vías de coche en las que cuenta también lo prohibido a vehículos de motor; en las de servicio (entradas, fincas), solo lo demás. Los transbordadores de coches cuentan como vías. */
+const ROADS = /^((motorway|trunk|primary|secondary|tertiary)(_link)?|unclassified|residential|living_street|road|track)$/;
+/** ¿Va esta vía en los archivos por país? Las de coche con alguna restricción; de las de servicio, no las que solo están prohibidas. */
+export const inFiles = tags => ROADS.test(tags.highway) || tags.route === 'ferry' ? restrictive(tags)
+  : tags.highway === 'service' && restrictive({...tags, motor_vehicle: undefined, vehicle: undefined, access: undefined}); // i18n: no
+/** Etiquetas y valores que puede tener lo que va en los archivos ({etiqueta: [valores]}, sin valores = cualquiera), para filtrar OpenStreetMap. */
+export const FILE_TAGS = {...Object.fromEntries(LIMIT_KEYS.filter(k => k.startsWith('max')).map(k => [k, []])), ford: [], hgv: NO_HGV, '4wd_only': ONLY_4WD,
+  motor_vehicle: NO_MOTOR, vehicle: NO_MOTOR, access: NO_MOTOR};
+/**
+ * Grupo de los límites y vados en los archivos por país. Va aparte en la lista publicada (index.limites, no en files): las
+ * versiones que no lo conocen no lo ven, porque guardan con cada país todo lo que hay en files.
+ */
+export const LIMITS = 'limites';
+/** Todos los grupos de la lista publicada, también los límites: {grupo: [archivo]}. */
+export const groupsIn = index => ({...index.files, [LIMITS]: index[LIMITS] || []});
 /** ¿Es un vado (ford=yes, stepping_stones…; no ford=no)? */
 export const isFord = tags => !!tags?.ford && tags.ford !== 'no';
 /** Fuente de la profundidad de los vados (etiqueta depth en el vado). */

@@ -62,7 +62,7 @@ function pathsView(R, legs) {
 function checkHead(L, done, total, key, srcs = []) {
   return html`<div class="btns"><button class="sm" data-act="limitsGet" ${limitsProgress.now ? 'disabled' : ''}>${btnText(L, key)}</button></div>
   ${L ? html`<p class="small muted">${t('lim.checked', {n: done, total, date: fdate(L.date)})} · ${
-    [{url: L.url, name: L.source}, ...srcs].map((x, i) => html`${i ? ' · ' : ''}${link(x.url, x.name)}`)}</p>` : ''}
+    [{url: L.url, name: L.source}, ...srcs].map((x, i) => html`${i ? ' · ' : ''}${link(x.url, x.name)}`)}${L.data ? ' · ' + t('site.dataDate', {date: fdate(L.data)}) : ''}</p>` : ''}
   ${L?.noRoad?.length ? html`<div class="warn small">⚠️ ${t('lim.noRoad', {n: L.noRoad.length})}</div>` : ''}`;
 }
 

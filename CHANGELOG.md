@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.353.0 · 2026-12-24
+- 🚧 «Comprobar la ruta» (alturas, anchos, largos y pesos máximos, vías prohibidas, solo 4x4 y vados) ya no depende de los servidores públicos de OpenStreetMap: usa los archivos propios que se renuevan cada mes. Si fallan, los pide como hasta ahora. (PR 287)
+- La lista de restricciones dice de qué fecha son los datos. (PR 287)
+- Las entradas y los caminos de servicio privados pueden no avisarse. (PR 287)
+
 ## 2.352.0 · 2026-12-24
 - 📴 Nuevo en Mapa, «Sitios sin conexión»: guarda países enteros (sitios útiles, gasolineras y talleres) y búscalos sin cobertura, aunque cambies de ruta. Dice lo que ocupa cada uno y de qué fecha son los datos, y se quitan cuando quieras. (PR 286)
 - ⛽ Las gasolineras de zonas escasas y los talleres por país salen también de los archivos propios; los servidores públicos de OpenStreetMap quedan de reserva. (PR 286)

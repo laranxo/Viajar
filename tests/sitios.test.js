@@ -5,7 +5,8 @@ import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
-import {filters, parseOpl, centers, countryFinder, groupsOf, rawGroupsOf, rawItem, RAW, packCells, splitItems, writeFiles, missing} from '../tools/sitios.mjs';
+import {filters, parseOpl, centers, countryFinder, groupsOf, rawGroupsOf, rawItem, isLimit, limitItem, neededNodes, RAW, packCells, splitItems, writeFiles, missing} from '../tools/sitios.mjs';
+import {FILE_TAGS, LIMITS} from '../js/limits.js';
 import {SITE_CATS, OPT_CATS, SITES_FORMAT, downloadCats, parseOsmSites} from '../js/sites.js';
 
 test('los filtros de osmium cubren las etiquetas de todas las categorías que se descargan', () => {
@@ -62,6 +63,35 @@ test('gasolineras y talleres: con las etiquetas que lee la app, como los da Over
   for (const o of Object.values(RAW)) for (const [k, vs] of Object.entries(o)) for (const v of vs) assert.ok(filters().some(f => f.startsWith(`nwr/${k}=`) && f.includes(v)));
 });
 
+test('casillas: las de las dos puntas de una vía con límites', () => {
+  assert.deepEqual(packCells([{lat: 34.9, lon: -5.1, e: [35.1, -4.9]}, {lat: 34.2, lon: -5.5}]), {34: [-6, -5], 35: [-6, -5]}, 'todo el rectángulo entre las dos');
+});
+
+test('límites: vías de coche con alguna restricción y vados, con sus nodos y las dos puntas', () => {
+  const way = (tags, nodes = 'n10x1y2,n15x1.5y2,n12x2y3') => parseOpl(`w7 v1 T${Object.entries(tags).map(([k, v]) => `${k}=${v}`)} N${nodes}`);
+  const yes = [{highway: 'primary', maxheight: '3.5'}, {highway: 'track', access: 'no'}, {highway: 'residential', motor_vehicle: 'private'}, {highway: 'service', maxweight: '3.5'}, {highway: 'track', ford: 'yes'}, {highway: 'trunk_link', hgv: 'no'}, {highway: 'track', '4wd_only': 'yes'}, {route: 'ferry', maxweight: '3.5'}];
+  const no = [{highway: 'service', access: 'private'}, {highway: 'path', access: 'no'}, {highway: 'cycleway', maxwidth: '2'}, {amenity: 'parking', maxheight: '2'}, {highway: 'primary', access: 'yes'}, {highway: 'primary', access: 'no', motor_vehicle: 'yes'}, {highway: 'primary'}];
+  for (const x of yes) assert.ok(isLimit(way(x)), JSON.stringify(x));
+  for (const x of no) assert.ok(!isLimit(way(x)), JSON.stringify(x));
+  // todo lo que entra lo deja pasar algún filtro de osmium
+  for (const x of yes) assert.ok(Object.entries(FILE_TAGS).some(([k, vs]) => x[k] && (!vs.length || vs.includes(x[k]))), JSON.stringify(x));
+  assert.ok(filters().includes('nw/ford') && filters().includes('w/maxheight') && filters().includes('w/hgv=no,destination'));
+  assert.deepEqual(limitItem(way({highway: 'primary', maxheight: '3.5', name: 'Puente', lanes: '2'})), {id: 7, lat: 2, lon: 1, t: {maxheight: '3.5', name: 'Puente'}, n: [10, 5, -3], e: [3, 2]});
+  assert.equal(limitItem(way({highway: 'primary', maxheight: '3.5'}, 'n10xy,n12x2y3')), null, 'sin posición');
+  const ford = parseOpl('n5 v1 Tford=yes,depth=0.4 x1 y2');
+  assert.ok(isLimit(ford) && !isLimit(parseOpl('n5 v1 Tford=no x1 y2')));
+  assert.deepEqual(limitItem(ford), {id: 5, lat: 2, lon: 1, t: {ford: 'yes', depth: '0.4'}});
+  // posiciones que hay que buscar: dos por límite, ninguna de lo que no sirve y todas las de un sitio
+  assert.deepEqual(neededNodes(way({highway: 'primary', maxheight: '3.5'})), ['n10', 'n12']);
+  assert.deepEqual(neededNodes(way({highway: 'primary', maxheight: '3.5'}), true), ['n10', 'n15', 'n12'], 'parte de un camping: hace falta su centro');
+  assert.deepEqual(neededNodes(way({barrier: 'fence', access: 'private'}), true), ['n10', 'n15', 'n12']);
+  assert.deepEqual(neededNodes(way({amenity: 'parking', access: 'private'})), []);
+  assert.deepEqual(neededNodes(way({tourism: 'camp_site', access: 'private'})), ['n10', 'n15', 'n12']);
+  assert.deepEqual(neededNodes(way({}), true), ['n10', 'n15', 'n12'], 'parte de una relación');
+  assert.deepEqual(neededNodes(parseOpl('r9 v1 Ttourism=camp_site Mw7@outer,n5@')), ['n5']);
+  assert.ok(missing({files: {}}, []).includes(LIMITS));
+});
+
 test('casillas de 1° por filas y países grandes partidos sin partir una casilla', () => {
   const s = (lat, lon) => ({lat, lon});
   assert.deepEqual(packCells([s(40.5, -3.2), s(40.1, -4), s(40.9, 1.5), s(-0.5, 0)]), {40: [-4, -4 + 0, 1, 1], '-1': [0, 0]});
@@ -76,7 +106,7 @@ test('escribe los archivos y un índice que dice dónde está cada sitio', () =>
   const dir = mkdtempSync(join(tmpdir(), 'sitios-')), read = f => JSON.parse(gunzipSync(readFileSync(join(dir, `v${SITES_FORMAT}`, f))));
   try {
     const items = parseOsmSites({elements: [{type: 'node', id: 1, lat: 42.5, lon: 1.5, tags: {tourism: 'camp_site', name: 'Río'}}]});
-    writeFiles({base: {AD: items}, hotel: {}}, dir, '2026-12-14');
+    writeFiles({base: {AD: items.map(x => JSON.stringify(x))}, hotel: {}}, dir, '2026-12-14');
     const I = read('index.json.gz');
     assert.equal(I.date, '2026-12-14');
     assert.match(I.source, /ODbL/);

@@ -7,12 +7,13 @@ import {data, fail} from './fakeidb.mjs'; // los países enteros solo se guardan
 import './helpers.mjs';
 import {VTYPES} from '../js/vehicles.js';
 import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
-import {pickFiles, cleanSites, cleanRaw, sitesFromFiles, fuelFromFiles, shopsFromFiles, savedCountries, saveCountries, dropCountry, publishedCountries, inBoxes, SITES_URL, SITES_INDEX} from '../js/sitefiles.js';
-import {updateOsmSites, updateOsmFuel, updateOsmShops, nearestShops, SHOPS_MAX, sitesProgress} from '../js/osmnet.js';
+import {pickFiles, cleanSites, cleanRaw, cleanLimits, sitesFromFiles, fuelFromFiles, shopsFromFiles, savedCountries, saveCountries, dropCountry, publishedCountries, inBoxes, SITES_URL, SITES_INDEX} from '../js/sitefiles.js';
+import {updateOsmSites, updateOsmFuel, updateOsmShops, updateLimits, nearestShops, SHOPS_MAX, sitesProgress} from '../js/osmnet.js';
 import {routeBoxes, SITES_FORMAT, SITE_CATS} from '../js/sites.js';
 import {legLine} from '../js/geo.js';
 import {compute} from '../js/calc.js';
-import {packCells} from '../tools/sitios.mjs';
+import {packCells, limitItem} from '../tools/sitios.mjs';
+import {parseLimits} from '../js/limits.js';
 
 setState(null);
 setBaseDB(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))));
@@ -22,7 +23,7 @@ const entry = (f, items, b = 1000) => ({f, c: f.slice(0, 2), n: items.length, b,
 /** Imita Hugging Face y Overpass: files {ruta: items}; devuelve las direcciones pedidas. */
 async function served(files, fn, {gz = true, index = {}, overpass = null, fail = '', bytes = 1000, day = ''} = {}) {
   const real = globalThis.fetch, asked = [], I = {date: '2026-12-14', fmt: SITES_FORMAT, files: {}, ...index};
-  for (const [p, items] of Object.entries(files)) (I.files[p.split('/')[0]] ||= []).push(entry(p.split('/')[1], items, bytes));
+  for (const [p, items] of Object.entries(files)) ((p.startsWith('limites/') ? I : I.files)[p.split('/')[0]] ||= []).push(entry(p.split('/')[1], items, bytes));
   const reply = o => { const s = JSON.stringify(o); return new Response(gz ? gzipSync(s) : s); };
   globalThis.fetch = async url => {
     asked.push(String(url).replace(SITES_URL, ''));
@@ -299,4 +300,78 @@ test('los datos guardados de otro mes no pisan unos más nuevos, y se renuevan e
     assert.equal((await offline(() => updateOsmShops('MA'))).out.offline, true);
   } finally { Object.defineProperty(globalThis, 'navigator', nav); }
   assert.equal(S.live.osmSites.data, '2026-12-14');
+});
+
+/* ---------- Límites y vados ---------- */
+const limitWay = (id, nodes, tags, a = {lat: 34, lon: -6}, b = {lat: 34.1, lon: -5.9}) => limitItem({type: 'way', id, tags, nodes: nodes.map((n, i) => ({...(i ? i === nodes.length - 1 ? b : {} : a), id: n}))});
+
+test('límites de un archivo: solo las vías por las que va la ruta, como los daría Overpass', () => {
+  const items = [limitWay(1, [10, 11, 12], {maxheight: '3.5'}), limitWay(2, [12, 50, 13], {access: 'no'}), limitWay(3, [90, 91], {hgv: 'no'}), limitItem({type: 'node', id: 13, lat: 34, lon: -6, tags: {ford: 'yes'}}),
+    limitItem({type: 'node', id: 99, lat: 34, lon: -6, tags: {ford: 'yes'}}), null, {id: 4, lat: 1, lon: 1, n: 'x', e: [1, 1]}, {id: 5, lat: 1, lon: 1, n: [10, 1], e: ['a', 1]}, {id: '6', lat: 1, lon: 1}];
+  const route = [10, 11, 12, 13], got = cleanLimits(items, new Set(route));
+  assert.deepEqual(got.map(e => `${e.type} ${e.id}`), ['way 1', 'node 13'], 'la que solo se cruza (2), no');
+  assert.deepEqual(got[0].nodes, [10, 11, 12]);
+  assert.deepEqual(got[0].geometry[2], {lat: 34.1, lon: -5.9});
+  assert.equal(got[0].geometry[1], null);
+  assert.deepEqual(parseLimits({elements: got}, [11, 12], i => ({lat: 34.07 + i, lon: -5.9})).map(w => w.lat), [34.07], 'si entra por en medio, la posición de la ruta');
+  assert.deepEqual(parseLimits({elements: got}, route).map(w => [w.id, w.at, w.lat, w.lon]), [[1, 0, 34, -6], [13, 1, 34, -6]]);
+  assert.deepEqual(parseLimits({elements: got}, [...route].reverse())[1].lat, 34.1, 'en el otro sentido se entra por la otra punta');
+  assert.deepEqual(cleanLimits('x', new Set()), []);
+});
+
+test('comprobar la ruta: con los archivos, una sola lectura y sin Overpass; si no se puede, Overpass', async () => {
+  data.clear();
+  const type = S.vehicle.type; S.vehicle.type = 'camion';
+  const sc = newScenario(DB.routes.find(r => r.id === 'R_MA_MR'));
+  sc.legs = sc.legs.filter(l => l.terrain !== 'ferry').slice(0, 2);
+  const start = legLine(sc.legs[0])[0], limit = limitWay(1, [1, 2], {maxheight: '3'}, start, start), osm = {elements: [{type: 'way', id: 8, nodes: [2, 3], tags: {maxheight: '2'}, geometry: [{lat: 34, lon: -6}, {lat: 34, lon: -6}]}]};
+  const files = {'base/ES': [site(1, 40, -3)], 'limites/ES': [limit]}, coordinates = [[start.lon, start.lat], [start.lon + 0.1, start.lat]];
+  /** Como served, con OSRM: osrm(n) contesta a la petición n. */
+  const check = (fs, osrm, more) => served(fs, async () => {
+    const inner = globalThis.fetch; let n = 0;
+    globalThis.location ??= {href: 'http://localhost/'}; // netlog anota el servidor de los fallos
+    globalThis.fetch = async (url, o) => /annotations=nodes/.test(url) ? osrm(++n) : inner(url, o);
+    try { return await updateLimits(sc); } finally { globalThis.fetch = inner; }
+  }, more);
+  const road = () => Response.json({routes: [{geometry: {coordinates}, legs: [{annotation: {nodes: [1, 2, 3]}}]}]}), none = () => Response.json({code: 'NoRoute'}, {status: 400}); // i18n: no
+  S.live.limits = null;
+  let r = await check(files, road);
+  assert.deepEqual(r.out, {n: 2});
+  assert.deepEqual(r.asked, ['index.json.gz', 'limites/ES.json.gz'], 'los dos tramos, de una vez y sin Overpass');
+  assert.equal(S.live.limits.data, '2026-12-14');
+  assert.deepEqual(Object.values(S.live.limits.legs).map(l => l[0].id), [1, 1]);
+  // si ya está todo comprobado, no se pide nada ni se pierde la fecha de los datos
+  r = await check(files, () => assert.fail('sin OSRM')); // i18n: no
+  assert.deepEqual([r.out, r.asked, S.live.limits.data], [{n: 2}, [], '2026-12-14']);
+  // un tramo sin carretera queda sin comprobar, no «nada prohibido»
+  S.live.limits = null;
+  r = await check(files, n => n === 1 ? road() : none());
+  assert.deepEqual([r.out, S.live.limits.noRoad.length, Object.keys(S.live.limits.legs).length], [{n: 1}, 1, 1]);
+  // OSRM se corta en el segundo: lo del primero queda guardado y la siguiente vez se sigue por el segundo
+  S.live.limits = null;
+  r = await check(files, n => n === 1 ? road() : new Response('', {status: 500}));
+  assert.ok(r.out.error);
+  assert.equal(Object.keys(S.live.limits.legs).length, 1);
+  let calls = 0;
+  r = await check(files, () => { calls++; return road(); });
+  assert.deepEqual([r.out, calls], [{n: 2}, 1]);
+  // tramos comprobados en meses distintos: se dice la fecha más antigua; los que venían de Overpass, su día
+  for (const [saved, want] of [[{data: '2026-11-05'}, '2026-11-05'], [{date: '2026-12-01'}, '2026-12-01'], [{date: '2026-12-20'}, '2026-12-14']]) {
+    const {data: _, ...L} = S.live.limits;
+    S.live.limits = {...L, ...saved, legs: Object.fromEntries(Object.entries(L.legs).slice(0, 1))};
+    assert.deepEqual((await check(files, road)).out, {n: 2});
+    assert.equal(S.live.limits.data, want);
+  }
+  // sin archivos de límites publicados, o si fallan: Overpass, tramo a tramo
+  for (const [fs, more] of [[{'base/ES': files['base/ES']}, {}], [files, {fail: 'limites/ES.json.gz'}]]) {
+    S.live.limits = null;
+    r = await check(fs, road, {overpass: osm, ...more});
+    assert.deepEqual(r.out, {n: 2});
+    assert.equal(r.asked.filter(u => /interpreter/.test(u)).length, 2);
+    assert.equal(S.live.limits.data, undefined);
+    assert.equal(Object.values(S.live.limits.legs)[0][0].id, 8);
+  }
+  S.vehicle.type = type; S.live.limits = null;
+  // no van con los países guardados enteros: sin conexión no se sabe por qué vías pasa la ruta
+  assert.equal((await served(files, publishedCountries)).out.sizes.ES, 1000);
 });

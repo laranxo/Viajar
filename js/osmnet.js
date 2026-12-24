@@ -5,7 +5,7 @@ import {compute} from './calc.js';
 import {legKey, legLine, lineInBox, cachedRoute, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
 import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, sitesFresh, BOXES_PER_QUERY, SITE_CORRIDOR, SITES_SOURCE, SITES_FORMAT, routeKey} from './sites.js';
 import {bigMobile} from './metered.js';
-import {sitesFromFiles, fuelFromFiles, shopsFromFiles, inBoxes} from './sitefiles.js';
+import {sitesFromFiles, fuelFromFiles, shopsFromFiles, limitsFromFiles, hasLimits, inBoxes} from './sitefiles.js';
 import {today, sleep, haversine, segDist} from './util.js';
 import {t} from './i18n.js';
 import {logNet} from './netlog.js';
@@ -235,24 +235,25 @@ async function sitesFromOverpass(legs, boxes, cats, saved) {
   return {n: items.length};
 }
 
-/** Nodos de OpenStreetMap por los que pasa la ruta por los puntos pts ([lon, lat]) según OSRM (annotations=nodes), en orden. */
+/** Por dónde pasa la ruta por los puntos pts ([lon, lat]) según OSRM: {ids: nodos de OpenStreetMap en orden (annotations=nodes), line: su línea}. */
 async function osrmNodes(pts, prof) {
-  const r = await net('limits', `${osrmFor(prof)}${pts.map(p => p.join(',')).join(';')}?overview=false&annotations=nodes${pts.length > 2 ? '&continue_straight=false' : ''}`);
+  const r = await net('limits', `${osrmFor(prof)}${pts.map(p => p.join(',')).join(';')}?overview=full&geometries=geojson&annotations=nodes${pts.length > 2 ? '&continue_straight=false' : ''}`);
   // sin carretera, OSRM contesta 400 con NoRoute o NoSegment: no es un fallo, es un tramo que no se puede comprobar
-  if (r.status === 400 && ['NoRoute', 'NoSegment'].includes((await r.json().catch(() => ({}))).code)) return []; // i18n: no (códigos de OSRM)
+  if (r.status === 400 && ['NoRoute', 'NoSegment'].includes((await r.json().catch(() => ({}))).code)) return {ids: []}; // i18n: no (códigos de OSRM)
   if (!r.ok) throw new Error('OSRM ' + r.status); // i18n: no (marca)
-  return (await r.json()).routes?.[0]?.legs?.flatMap(l => l.annotation?.nodes || []) || [];
+  const route = (await r.json()).routes?.[0];
+  return {ids: route?.legs?.flatMap(l => l.annotation?.nodes || []) || [], line: (route?.geometry?.coordinates || []).map(([lon, lat]) => ({lat, lon}))};
 }
 /** Progreso de la comprobación de la ruta en marcha ({i, total}) o null. */
 export const limitsProgress = {now: null, listeners: new Set()};
 let limitsRun = null;
 /**
  * Comprueba la ruta en OpenStreetMap: con motor, las restricciones (js/limits.js); en bici o a pie, el tipo de camino
- * (js/paths.js). Por cada tramo, los nodos de OSRM y las vías de Overpass; cada tramo queda guardado al llegar y, si se
- * corta, la siguiente vez sigue por donde iba. Devuelve {n (vías con alguna restricción; 0 sin motor), error}.
+ * (js/paths.js). Por cada tramo, los nodos de OSRM y las vías: los límites, de los archivos por país (o de Overpass si
+ * fallan); los caminos, de Overpass. Cada tramo queda guardado al llegar y, si se corta, la siguiente vez sigue por ahí. Devuelve {n (vías con alguna restricción; 0 sin motor), error}.
  */
 export function updateLimits(sc) {
-  const run = () => hasEngine(S.vehicle) ? fetchLegs(sc, 'limits', LIMITS_FORMAT, LIMITS_SOURCE, limitWays) : fetchLegs(sc, 'paths', PATHS_FORMAT, LIMITS_SOURCE, pathKm);
+  const run = () => hasEngine(S.vehicle) ? fetchLegs(sc, 'limits', LIMITS_FORMAT, LIMITS_SOURCE, limitWays, limitFiles) : fetchLegs(sc, 'paths', PATHS_FORMAT, LIMITS_SOURCE, pathKm);
   return (limitsRun ??= run().then(r => ({n: countLimits(), ...r})).finally(() => { limitsRun = null; limitsProgress.now = null; limitsProgress.listeners.forEach(f => f()); }));
 }
 /** Overpass por trozos de NODES_PER_QUERY nodos con uno de solape (no se pierde la vía entre dos): parse(json, trozo) de cada uno, o {error}. */
@@ -265,7 +266,19 @@ async function byChunks(ids, query, parse) {
   }
   return {value: out};
 }
-/** Vías con restricción de los nodos ids. */
+/**
+ * Límites de los tramos de found ([{ids, line}]) a partir de los archivos por país: {date, value(tramo)}, o null si no se
+ * puede. cache: lo ya bajado en esta comprobación. Con datos móviles, si los archivos ocupan mucho, tampoco: Overpass gasta menos.
+ */
+async function limitFiles(found, cache) {
+  const lines = found.map(f => f.line).filter(l => l?.length > 1);
+  if (!lines.length || lines.length < found.length) return null; // sin la línea no se sabe qué archivos hacen falta
+  const got = await limitsFromFiles(routeBoxes(lines, LIMITS_MARGIN), new Set(found.flatMap(f => f.ids)), {ask: smallOnly, cache}).catch(() => null);
+  // la línea lleva un punto por nodo (alguno de más o de menos en los pasos intermedios)
+  const at = ({ids, line}) => i => line[Math.round(i * (line.length - 1) / Math.max(1, ids.length - 1))];
+  return got?.items ? {date: got.date, value: f => parseLimits({elements: got.items}, f.ids, at(f))} : null;
+}
+/** Vías con restricción de los nodos ids, de Overpass. */
 async function limitWays(ids) {
   const {value, error} = await byChunks(ids, limitsQuery, json => parseLimits(json, ids));
   return value ? {value: [...new Map(value.flat().map(w => [`${w.node ? 'n' : 'w'}${w.id}`, w])).values()].sort((a, b) => a.at - b.at)} : {error};
@@ -275,27 +288,53 @@ async function pathKm(ids) {
   const {value, error} = await byChunks(ids, pathsQuery, parsePaths);
   return value ? {value: addPaths(value)} : {error};
 }
+/** Margen (km) alrededor de la ruta para elegir los archivos de límites: interesa la propia vía, no lo de alrededor. */
+const LIMITS_MARGIN = 2;
+/** Tramos que se miran de una vez en los archivos: pocos, para no perder mucho si se corta. */
+const FILE_LEGS = 12;
 /**
  * Recorre los tramos de la ruta que faltan, guarda lo de cada uno en S.live[slot].legs y devuelve {error} si se corta.
  * Se guarda con el perfil de ruta (prof): el tipo de camino en bici no vale a pie, que va por otras vías.
+ * work(ids) busca lo de un tramo; files(tramos, cache), si se da, lo de varios a la vez (limitFiles) y, si no puede, work.
  */
-async function fetchLegs(sc, slot, fmt, src, work) {
+async function fetchLegs(sc, slot, fmt, src, work, files) {
   const legs = sc?.legs.filter(l => l.terrain !== 'ferry' && place(l.a) && place(l.b)) || [];
   const key = routeKey(sc?.legs || [], S.live.osrm), old = S.live[slot], prof = routeProfile(S.vehicle);
   const keep = old?.key === key && old.fmt === fmt && (slot === 'limits' || old.prof === prof) ? old.legs : {};
-  S.live[slot] = {key, fmt, prof, date: today(), ...src, legs: keep, total: legs.length, noRoad: []};
-  const todo = legs.filter(l => !keep[legKey(l)]);
-  for (const [i, l] of todo.entries()) {
-    limitsProgress.now = {i: legs.length - todo.length + i + 1, total: legs.length}; limitsProgress.listeners.forEach(f => f());
-    if (i) await sleep(POLITE_DELAY);
-    let ids;
-    try { ids = await osrmNodes(routeVias(cachedRoute(l), place(l.a), place(l.b)), prof); } catch (e) { return {error: e.message}; }
+  S.live[slot] = {key, fmt, prof, date: today(), ...src, ...(keep === old?.legs && old.data && {data: old.data}), legs: keep, total: legs.length, noRoad: []};
+  // la fecha más antigua de los datos: los tramos que ya estaban pueden ser de otro mes
+  let oldest = Object.keys(keep).length ? old.data || old.date : today();
+  const todo = legs.filter(l => !keep[legKey(l)]), cache = new Map();
+  const step = i => { limitsProgress.now = {i: legs.length - todo.length + i + 1, total: legs.length}; limitsProgress.listeners.forEach(f => f()); };
+  if (todo.length) step(0); // antes de la primera espera: el botón cambia al pulsarlo
+  if (files && todo.length && !await hasLimits(cache)) files = null;
+  for (let i = 0; i < todo.length;) {
+    const found = [];
+    let fail = '';
+    for (const l of todo.slice(i, i + (files ? FILE_LEGS : 1))) {
+      step(i);
+      if (i++) await sleep(POLITE_DELAY);
+      try { found.push({l, ...await osrmNodes(routeVias(cachedRoute(l), place(l.a), place(l.b)), prof)}); } catch (e) { fail = e.message; break; }
+    }
     // sin carretera (pista, desierto): sin comprobar, no «nada prohibido» (B-05); se vuelve a intentar la próxima vez
-    if (!ids.length) { S.live[slot].noRoad.push(legKey(l)); await save(); continue; }
-    const {value, error} = await work(ids);
-    if (error) return {error};
-    S.live[slot].legs[legKey(l)] = value;
+    const roads = found.filter(f => f.ids.length);
+    S.live[slot].noRoad.push(...found.filter(f => !f.ids.length).map(f => legKey(f.l)));
+    const got = files && roads.length ? await files(roads, cache) : null;
+    if (got) {
+      S.live[slot].data = oldest = [oldest, got.date].sort()[0];
+      for (const f of roads) S.live[slot].legs[legKey(f.l)] = got.value(f);
+    } else {
+      if (roads.length) files = null; // si fallan, no se insiste en cada grupo de tramos
+      for (const [n, f] of roads.entries()) {
+        if (n) await sleep(POLITE_DELAY);
+        const {value, error} = await work(f.ids);
+        if (error) return {error};
+        S.live[slot].legs[legKey(f.l)] = value;
+        await save();
+      }
+    }
     await save();
+    if (fail) return {error: fail};
   }
   return {};
 }
