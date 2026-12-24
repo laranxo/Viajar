@@ -121,6 +121,10 @@ export default async () => {
       // la app se abre sin conexión (todo sale de la copia guardada)
       await ctx.setOffline(true); await p.reload(); await started(p); await p.waitForTimeout(800);
       assert.match(await p.textContent('main'), /Acerca de/);
+      // la política de privacidad no se guarda (siempre la última): sin red, vuelve a la app en vez de a una página de error
+      await p.goto(URL0 + 'privacidad/index.html'); await started(p);
+      assert.equal(new URL(p.url()).pathname, new URL(URL0).pathname);
+      await p.goto(URL0 + '#ajustes'); await p.waitForSelector('[data-act=appCheck]', {state: 'attached'}); // puede estar en un bloque plegado
       await check();
       await p.waitForFunction(() => /Sin conexión/.test(document.querySelector('#toast').textContent), null, {timeout: 5000});
       await ctx.setOffline(false);

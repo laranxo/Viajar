@@ -8,6 +8,10 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.354.0 · 2026-12-24
+- 🔒 Nueva página pública con la política de privacidad, en los cinco idiomas: qué se guarda en tu móvil, qué sale y a quién le llega, cómo borrarlo y tus derechos. Está en Ajustes › Privacidad y en Acerca de. (PR 288)
+- «Qué sale de tu móvil, servicio a servicio» es más completo: dice también cuándo se manda tu posición, el trozo de mapa que miras y la fecha de un gasto. (PR 288)
+
 ## 2.353.0 · 2026-12-24
 - 🚧 «Comprobar la ruta» (alturas, anchos, largos y pesos máximos, vías prohibidas, solo 4x4 y vados) ya no depende de los servidores públicos de OpenStreetMap: usa los archivos propios que se renuevan cada mes. Si fallan, los pide como hasta ahora. (PR 287)
 - La lista de restricciones dice de qué fecha son los datos. (PR 287)

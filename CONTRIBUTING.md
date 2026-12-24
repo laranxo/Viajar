@@ -93,7 +93,7 @@ negritas o enlaces, `th()` o `tmd()` de `js/html.js`.
 
 Solo si es gratis, sin cuenta de pago y sus condiciones lo permiten. La consulta y la lectura de la respuesta en un
 módulo sin DOM (como `js/meteo.js`), la descarga en el módulo de red que le toque (`js/osmnet.js`, `js/weathernet.js`,
-`js/elevnet.js` o `js/online.js`) con `net()` de `js/net.js` para que quede en el comprobador de conexiones, y una fila en la tabla de servicios de [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+`js/elevnet.js` o `js/online.js`) con `net()` de `js/net.js` para que quede en el comprobador de conexiones, y una fila en la tabla de servicios de [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md). Dilo también en `set.flows` (`locales/`) y en las cinco páginas de `privacidad/`.
 
 ## Versión y novedades
 

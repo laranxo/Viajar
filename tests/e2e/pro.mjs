@@ -325,6 +325,23 @@ export default async () => {
     assert.equal(await page.$('[data-act=privacyOk]'), null, 'no vuelve a salir'); // i18n: no
   });
 
+  await ok('política de privacidad: se abre desde Ajustes, cambia de idioma, vuelve a la app y cabe en 320 px', async () => {
+    await go('ajustes');
+    const size = page.viewportSize();
+    await page.locator('main a[href="privacidad/index.html"]').first().click();
+    await page.setViewportSize({width: 320, height: 640});
+    for (const [name, title] of [[null, 'Política de privacidad'], ['English', 'Privacy policy'], ['Français', 'Politique de confidentialité'], ['Deutsch', 'Datenschutzerklärung'], ['Italiano', 'Informativa sulla privacy']]) {
+      if (name) await page.click(`nav a:has-text("${name}")`);
+      await page.waitForSelector(`h1:text-is("${title}")`);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${title}: sin desbordar`);
+    }
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('main')).maxWidth !== 'none'), true, 'con sus estilos');
+    await page.setViewportSize(size);
+    await page.click('.brand'); await started(page);
+    assert.equal(page.context().pages().length, 1, 'en la misma ventana: no abre una segunda app');
+    await go('ajustes');
+  });
+
   await ok('privacidad: el contador anónimo avisa una vez por periodo, sin cookies; la casilla lo apaga y en pruebas no envía nada', async () => {
     assert.equal(gc.length, 0, 'en localhost, nada en todo el grupo');
     await go('ajustes');
