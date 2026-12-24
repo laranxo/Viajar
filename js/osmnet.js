@@ -3,6 +3,7 @@
 import {S, DB, place, save} from './model.js';
 import {legKey, legLine, cachedRoute, nearestCountry, isScarceZone, pointsAlongLeg} from './geo.js';
 import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, sitesFresh, BOXES_PER_QUERY, SITE_CORRIDOR, SITES_SOURCE, SITES_FORMAT, routeKey} from './sites.js';
+import {bigMobile} from './metered.js';
 import {sitesFromFiles, inBoxes} from './sitefiles.js';
 import {today, sleep} from './util.js';
 import {t} from './i18n.js';
@@ -132,7 +133,8 @@ export const sitesProgress = {now: null, listeners: new Set()};
 /**
  * Sitios útiles (pernocta, agua, vaciado…) a menos de SITE_CORRIDOR km de la ruta del escenario, de OpenStreetMap.
  * Salen de los archivos por país (js/sitefiles.js) y, si no se pueden bajar, de Overpass. Sin force, solo si cambió la
- * ruta, quedó a medias o pasaron SITE_MAX_DAYS. ask(bytes): permiso para bajar los archivos (datos móviles). Si ya hay una
+ * ruta, quedó a medias o pasaron SITE_MAX_DAYS. ask(bytes): permiso para
+ * bajar los archivos; de serie, no con datos móviles si ocupan mucho. Si ya hay una
  * descarga en marcha (p. ej. la de al abrir la app), se espera a esa.
  * Devuelve {n, error, stop}: sitios guardados; si no se completó, el motivo, y stop si ask dijo que no.
  */
@@ -148,13 +150,14 @@ function nearRoute(legs, found) {
   }));
   return found.filter(s => near.has(s.id));
 }
-async function fetchSites(sc, {force = false, ask} = {}) {
+async function fetchSites(sc, {force = false, ask = b => !bigMobile(b)} = {}) {
   const legs = sc?.legs.filter(l => l.terrain !== 'ferry') || [];
   if (!legs.length) return {n: 0};
   const cats = S.settings.siteCats || [], key = sitesKey(sc.legs, S.live.osrm, cats), old = S.live.osmSites;
   const fresh = sitesFresh(old, sc.legs, S.live.osrm, cats);
   if (!force && fresh && !old.partial) return {n: 0};
   const boxes = routeBoxes(legs.map(legLine).filter(l => l.length)), saved = {key, fmt: SITES_FORMAT, date: today(), ...SITES_SOURCE};
+  sitesStep(0, 0); // el botón lo dice ya, mientras llega la lista de archivos
   // sin archivos (el motivo queda en «Probar conexiones»), se piden a Overpass
   const got = await sitesFromFiles(boxes, cats, {ask, onStep: sitesStep}).catch(() => null);
   if (!got) return sitesFromOverpass(legs, boxes, cats, saved);

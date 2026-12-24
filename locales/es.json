@@ -2661,6 +2661,7 @@
     "one": "{n} esperando conexión",
     "other": "{n} esperando conexión"
   },
+  "site.preparing": "Preparando la descarga…",
   "site.downloading": "Descargando {i} de {n}…",
   "lim.title": "Restricciones para tu vehículo",
   "paths.title": "Tipo de camino",

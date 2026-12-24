@@ -146,7 +146,7 @@ export function sitePopup(s) {
 }
 
 /** Texto del botón: el progreso si hay una descarga en marcha (también la automática al abrir la app). */
-const btnText = d => sitesProgress.now ? t('site.downloading', {i: sitesProgress.now.i, n: sitesProgress.now.total}) : d?.partial ? t('site.resume') : d ? t('site.update') : t('site.download');
+const btnText = d => sitesProgress.now ? !sitesProgress.now.total ? t('site.preparing') : t('site.downloading', {i: sitesProgress.now.i, n: sitesProgress.now.total}) : d?.partial ? t('site.resume') : d ? t('site.update') : t('site.download');
 // el progreso se pinta en el botón sin repintar la pantalla (no se pierde lo que estés escribiendo en otra)
 sitesProgress.listeners.add(() => { const b = document.querySelector('[data-act=sitesGet]'); if (b) { b.textContent = btnText(savedSites()); b.disabled = true; } });
 

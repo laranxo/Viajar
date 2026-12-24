@@ -16,6 +16,7 @@ import {hasEngine} from './vehicles.js';
 import {backupFresh} from './backup.js';
 import {updateFx} from './online.js';
 import {updateOsmSites, updateLimits} from './osmnet.js';
+import {okBig} from './metered.js';
 import {updateMeteo} from './weathernet.js';
 
 /** Días que vale el cambio de moneda guardado. */
@@ -103,7 +104,7 @@ export async function getMissing(R, sc, {maps, zones}, meteoPts, onStep = () => 
     await step(set, () => downloadMap(info, p => onStep(`${t(`ready.step.${set}`)} ${cname(info.country || c)} ${Math.round(p * 100)} %`), set));
   }
   if (due('zones')) await step('zones', async () => { for (const z of zones.filter(z => !z.saved)) await saveZone(z); });
-  if (due('sites')) await step('sites', async () => !(await updateOsmSites(sc)).error);
+  if (due('sites')) await step('sites', async () => { const r = await updateOsmSites(sc, {ask: okBig}); return !r.error && !r.stop; });
   if (due('limits')) await step('limits', async () => !(await updateLimits(sc)).error);
   if (due('meteo') && meteoPts.length) await step('meteo', () => updateMeteo(meteoPts));
   if (due('fx')) await step('fx', async () => await updateFx() > 0);

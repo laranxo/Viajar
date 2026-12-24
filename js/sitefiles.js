@@ -41,7 +41,8 @@ export function cleanSites(items) {
 
 /** Lee un JSON comprimido con gzip (o sin comprimir, si el servidor ya lo abrió). Lanza un error si no se puede. */
 async function readGz(url) {
-  const r = await net('sites', url);
+  // «no-cache»: si no ha cambiado, el navegador usa su copia; si ha cambiado, no mezcla un archivo viejo con la lista nueva
+  const r = await net('sites', url, {cache: 'no-cache'}); // i18n: no
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const b = await r.arrayBuffer(), head = new Uint8Array(b, 0, Math.min(2, b.byteLength));
   if (head[0] !== 0x1f || head[1] !== 0x8b) return JSON.parse(new TextDecoder().decode(b));
@@ -61,8 +62,9 @@ export async function sitesFromFiles(boxes, cats, {ask = () => true, onStep = ()
   // de uno en uno: cada archivo ocupa varios MB en memoria hasta quedarse con lo de la ruta
   for (const [i, f] of files.entries()) {
     onStep(i + 1, files.length);
-    const {items} = await readGz(SITES_URL + f.path);
-    if (!Array.isArray(items)) throw new Error(f.path);
+    const {date, items} = await readGz(SITES_URL + f.path);
+    // si se publican otros a mitad, los trozos de un país pueden no ser los de la lista
+    if (!Array.isArray(items) || date !== index.date) throw new Error(f.path);
     for (const s of cleanSites(items.filter(p => inBoxes(p, boxes)))) found.set(s.id, s);
   }
   return {date: /^\d{4}-\d\d-\d\d$/.test(index.date) ? index.date : '', items: [...found.values()]};

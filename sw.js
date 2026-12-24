@@ -38,7 +38,7 @@ const H = {
   "js/i18n.js": "a51a8d7a2977",
   "js/dbtext.js": "35fbd33b485a",
   "js/brands.js": "1beb88252dab",
-  "locales/es.json": "b7dcdb69d3bf",
+  "locales/es.json": "0a4c715d4e6f",
   "js/money.js": "0a185c8b0c3c",
   "js/fxcalc.js": "e13d48428ce5",
   "js/theme.js": "4be14c12f79d",
@@ -124,7 +124,7 @@ const H = {
   "js/net.js": "aa0f746ddc2c",
   "js/metered.js": "23d477b7781e",
   "js/elevnet.js": "82769344d62c",
-  "js/osmnet.js": "216954d27ef1",
+  "js/osmnet.js": "fe6f4b48f7ad",
   "js/pumpprices.js": "48a5f6212007",
   "js/weathernet.js": "52074445e30e",
   "js/gpx.js": "3ecfe0245a23",
@@ -160,7 +160,7 @@ const H = {
   "js/land.js": "91f725a1950d",
   "js/limitsui.js": "9da4c7b8dae6",
   "js/limits.js": "1f5dcdf2bfe9",
-  "js/ready.js": "143b9e2d421f",
+  "js/ready.js": "4f8b22174201",
   "js/ics.js": "74179312a3fb",
   "js/drive.js": "0427440b76f7",
   "js/driveplan.js": "f2f5b3e26e60",
@@ -201,8 +201,8 @@ const H = {
   "js/views/mantenimiento.js": "9ff64f69c3d5",
   "js/workshops.js": "3c0d281a2427",
   "js/sites.js": "410e02f630c0",
-  "js/sitefiles.js": "36551f85825e",
-  "js/sitesui.js": "fd1c7ed8fd53",
+  "js/sitefiles.js": "d083f83fee2e",
+  "js/sitesui.js": "afc6912b677e",
   "js/maplibs.js": "6322672051ba",
   "js/osmnote.js": "b66fd2b2a904",
   "js/ioverlander.js": "17e39aabe8d2",
@@ -221,10 +221,10 @@ const H = {
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
   "CHANGELOG.md": "3865483d2f30",
-  "locales/en.json": "90faaaea8bb4",
-  "locales/fr.json": "2b268ff5b13e",
-  "locales/de.json": "f09e1650db68",
-  "locales/it.json": "43275ee9e54b"
+  "locales/en.json": "0c13d5341e28",
+  "locales/fr.json": "19a458e7c83e",
+  "locales/de.json": "4250b1707d93",
+  "locales/it.json": "ef7306734824"
 };
 const HASHES = 'sw-huellas', USED = 'sw-en-uso', PREFIX = 'xeito-overland-v', HASH = 'x-huella';
 const scoped = req => new URL(req.url).href.slice(self.registration.scope.length).split(/[?#]/)[0];

@@ -6,7 +6,7 @@ import {gzipSync} from 'node:zlib';
 import './helpers.mjs';
 import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
 import {pickFiles, cleanSites, sitesFromFiles, inBoxes, SITES_URL, SITES_INDEX} from '../js/sitefiles.js';
-import {updateOsmSites} from '../js/osmnet.js';
+import {updateOsmSites, sitesProgress} from '../js/osmnet.js';
 import {routeBoxes, SITES_FORMAT, SITE_CATS} from '../js/sites.js';
 import {legLine} from '../js/geo.js';
 import {packCells} from '../tools/sitios.mjs';
@@ -15,17 +15,17 @@ setState(null);
 setBaseDB(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))));
 
 const site = (n, lat, lon, more = {}) => ({id: `OSM_node_${n}`, cat: 'pernocta', svc: [], lat, lon, kind: 'camp_site', ...more});
-const entry = (f, items) => ({f, c: f.slice(0, 2), n: items.length, b: 1000, cells: packCells(items)});
+const entry = (f, items, b = 1000) => ({f, c: f.slice(0, 2), n: items.length, b, cells: packCells(items)});
 /** Imita Hugging Face y Overpass: files {ruta: items}; devuelve las direcciones pedidas. */
-async function served(files, fn, {gz = true, index = {}, overpass = null, fail = ''} = {}) {
+async function served(files, fn, {gz = true, index = {}, overpass = null, fail = '', bytes = 1000, day = ''} = {}) {
   const real = globalThis.fetch, asked = [], I = {date: '2026-12-14', fmt: SITES_FORMAT, files: {}, ...index};
-  for (const [p, items] of Object.entries(files)) (I.files[p.split('/')[0]] ||= []).push(entry(p.split('/')[1], items));
+  for (const [p, items] of Object.entries(files)) (I.files[p.split('/')[0]] ||= []).push(entry(p.split('/')[1], items, bytes));
   const reply = o => { const s = JSON.stringify(o); return new Response(gz ? gzipSync(s) : s); };
   globalThis.fetch = async url => {
     asked.push(String(url).replace(SITES_URL, ''));
     if (fail && url.endsWith(fail)) return new Response('', {status: 404});
     if (url === SITES_INDEX) return reply(I);
-    if (url.startsWith(SITES_URL)) return reply({date: I.date, items: files[url.slice(SITES_URL.length).replace('.json.gz', '')]});
+    if (url.startsWith(SITES_URL)) return reply({date: day || I.date, items: files[url.slice(SITES_URL.length).replace('.json.gz', '')]});
     if (overpass) return Response.json(overpass);
     return new Response('', {status: 504});
   };
@@ -70,6 +70,7 @@ test('un índice de otro formato o un archivo que falta es un error, no una list
   const files = {'base/ES': [site(1, 40.5, -3.5)], 'base/PT': [site(2, 40.5, -8.5)]}, boxes = [[40, -9, 41, -3]];
   await served(files, () => assert.rejects(sitesFromFiles(boxes, [])), {index: {fmt: SITES_FORMAT + 1}});
   await served(files, () => assert.rejects(sitesFromFiles(boxes, [])), {fail: 'base/PT.json.gz'});
+  await served(files, () => assert.rejects(sitesFromFiles(boxes, [])), {day: '2027-01-11'}); // publicados a mitad de la descarga
   await served({}, () => assert.rejects(sitesFromFiles(boxes, [])));
 });
 
@@ -91,6 +92,15 @@ test('sitios de la ruta: de los archivos, sin preguntar a Overpass; si fallan, d
   r = await served(files, () => updateOsmSites(sc, {force: true, ask: () => false}));
   assert.deepEqual(r.out, {n: 0, stop: true});
   assert.equal(S.live.osmSites.items.length, 1);
+  // sola (al abrir) y con datos móviles: 25 MB no se bajan sin preguntar
+  const nav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', {value: {connection: {type: 'cellular'}}, configurable: true});
+  try { r = await served(files, () => updateOsmSites(sc, {force: true}), {bytes: 25e6}); } finally { Object.defineProperty(globalThis, 'navigator', nav); }
+  assert.deepEqual(r.out, {n: 0, stop: true});
+  assert.equal(r.asked.length, 1);
+  // el botón dice que está en ello desde el primer momento
+  await served(files, () => { const run = updateOsmSites(sc, {force: true}); assert.deepEqual(sitesProgress.now, {i: 0, total: 0}); return run; });
+  assert.equal(sitesProgress.now, null);
   // sin archivos: Overpass, con la fecha de hoy y sin la de los archivos
   S.live.osmSites = null;
   const short = {...sc, legs: sc.legs.filter(l => l.terrain !== 'ferry').slice(0, 1)};
