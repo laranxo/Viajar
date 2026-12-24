@@ -64,12 +64,12 @@ test('gasolineras y talleres: con las etiquetas que lee la app, como los da Over
 });
 
 test('casillas: las de las dos puntas de una vía con límites', () => {
-  assert.deepEqual(packCells([{lat: 34.9, lon: -5.1, e: [35.1, -4.9]}, {lat: 34.2, lon: -5.5}]), {34: [-6, -6], 35: [-5, -5]});
+  assert.deepEqual(packCells([{lat: 34.9, lon: -5.1, e: [35.1, -4.9]}, {lat: 34.2, lon: -5.5}]), {34: [-6, -5], 35: [-6, -5]}, 'todo el rectángulo entre las dos');
 });
 
 test('límites: vías de coche con alguna restricción y vados, con sus nodos y las dos puntas', () => {
   const way = (tags, nodes = 'n10x1y2,n15x1.5y2,n12x2y3') => parseOpl(`w7 v1 T${Object.entries(tags).map(([k, v]) => `${k}=${v}`)} N${nodes}`);
-  const yes = [{highway: 'primary', maxheight: '3.5'}, {highway: 'track', access: 'no'}, {highway: 'residential', motor_vehicle: 'private'}, {highway: 'service', maxweight: '3.5'}, {highway: 'track', ford: 'yes'}, {highway: 'trunk_link', hgv: 'no'}, {highway: 'track', '4wd_only': 'yes'}];
+  const yes = [{highway: 'primary', maxheight: '3.5'}, {highway: 'track', access: 'no'}, {highway: 'residential', motor_vehicle: 'private'}, {highway: 'service', maxweight: '3.5'}, {highway: 'track', ford: 'yes'}, {highway: 'trunk_link', hgv: 'no'}, {highway: 'track', '4wd_only': 'yes'}, {route: 'ferry', maxweight: '3.5'}];
   const no = [{highway: 'service', access: 'private'}, {highway: 'path', access: 'no'}, {highway: 'cycleway', maxwidth: '2'}, {amenity: 'parking', maxheight: '2'}, {highway: 'primary', access: 'yes'}, {highway: 'primary', access: 'no', motor_vehicle: 'yes'}, {highway: 'primary'}];
   for (const x of yes) assert.ok(isLimit(way(x)), JSON.stringify(x));
   for (const x of no) assert.ok(!isLimit(way(x)), JSON.stringify(x));
@@ -83,6 +83,8 @@ test('límites: vías de coche con alguna restricción y vados, con sus nodos y 
   assert.deepEqual(limitItem(ford), {id: 5, lat: 2, lon: 1, t: {ford: 'yes', depth: '0.4'}});
   // posiciones que hay que buscar: dos por límite, ninguna de lo que no sirve y todas las de un sitio
   assert.deepEqual(neededNodes(way({highway: 'primary', maxheight: '3.5'})), ['n10', 'n12']);
+  assert.deepEqual(neededNodes(way({highway: 'primary', maxheight: '3.5'}), true), ['n10', 'n15', 'n12'], 'parte de un camping: hace falta su centro');
+  assert.deepEqual(neededNodes(way({barrier: 'fence', access: 'private'}), true), ['n10', 'n15', 'n12']);
   assert.deepEqual(neededNodes(way({amenity: 'parking', access: 'private'})), []);
   assert.deepEqual(neededNodes(way({tourism: 'camp_site', access: 'private'})), ['n10', 'n15', 'n12']);
   assert.deepEqual(neededNodes(way({})), ['n10', 'n15', 'n12'], 'parte de una relación');

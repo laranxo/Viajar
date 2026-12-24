@@ -23,7 +23,7 @@ const entry = (f, items, b = 1000) => ({f, c: f.slice(0, 2), n: items.length, b,
 /** Imita Hugging Face y Overpass: files {ruta: items}; devuelve las direcciones pedidas. */
 async function served(files, fn, {gz = true, index = {}, overpass = null, fail = '', bytes = 1000, day = ''} = {}) {
   const real = globalThis.fetch, asked = [], I = {date: '2026-12-14', fmt: SITES_FORMAT, files: {}, ...index};
-  for (const [p, items] of Object.entries(files)) (I.files[p.split('/')[0]] ||= []).push(entry(p.split('/')[1], items, bytes));
+  for (const [p, items] of Object.entries(files)) ((p.startsWith('limites/') ? I : I.files)[p.split('/')[0]] ||= []).push(entry(p.split('/')[1], items, bytes));
   const reply = o => { const s = JSON.stringify(o); return new Response(gz ? gzipSync(s) : s); };
   globalThis.fetch = async url => {
     asked.push(String(url).replace(SITES_URL, ''));
@@ -312,7 +312,8 @@ test('límites de un archivo: solo las vías por las que va la ruta, como los da
   assert.deepEqual(got.map(e => `${e.type} ${e.id}`), ['way 1', 'node 13'], 'la que solo se cruza (2), no');
   assert.deepEqual(got[0].nodes, [10, 11, 12]);
   assert.deepEqual(got[0].geometry[2], {lat: 34.1, lon: -5.9});
-  assert.ok(Math.abs(got[0].geometry[1].lat - 34.05) < 1e-9);
+  assert.equal(got[0].geometry[1], null);
+  assert.deepEqual(parseLimits({elements: got}, [11, 12], i => ({lat: 34.07 + i, lon: -5.9})).map(w => w.lat), [34.07], 'si entra por en medio, la posición de la ruta');
   assert.deepEqual(parseLimits({elements: got}, route).map(w => [w.id, w.at, w.lat, w.lon]), [[1, 0, 34, -6], [13, 1, 34, -6]]);
   assert.deepEqual(parseLimits({elements: got}, [...route].reverse())[1].lat, 34.1, 'en el otro sentido se entra por la otra punta');
   assert.deepEqual(cleanLimits('x', new Set()), []);
@@ -336,7 +337,7 @@ test('comprobar la ruta: con los archivos, una sola lectura y sin Overpass; si n
   S.live.limits = null;
   let r = await check(files, road);
   assert.deepEqual(r.out, {n: 2});
-  assert.deepEqual(r.asked, ['index.json.gz', 'index.json.gz', 'limites/ES.json.gz'], 'los dos tramos, de una vez y sin Overpass');
+  assert.deepEqual(r.asked, ['index.json.gz', 'limites/ES.json.gz'], 'los dos tramos, de una vez y sin Overpass');
   assert.equal(S.live.limits.data, '2026-12-14');
   assert.deepEqual(Object.values(S.live.limits.legs).map(l => l[0].id), [1, 1]);
   // si ya está todo comprobado, no se pide nada ni se pierde la fecha de los datos
@@ -354,6 +355,13 @@ test('comprobar la ruta: con los archivos, una sola lectura y sin Overpass; si n
   let calls = 0;
   r = await check(files, () => { calls++; return road(); });
   assert.deepEqual([r.out, calls], [{n: 2}, 1]);
+  // tramos comprobados en meses distintos: se dice la fecha más antigua; los que venían de Overpass, su día
+  for (const [saved, want] of [[{data: '2026-11-05'}, '2026-11-05'], [{date: '2026-12-01'}, '2026-12-01'], [{date: '2026-12-20'}, '2026-12-14']]) {
+    const {data: _, ...L} = S.live.limits;
+    S.live.limits = {...L, ...saved, legs: Object.fromEntries(Object.entries(L.legs).slice(0, 1))};
+    assert.deepEqual((await check(files, road)).out, {n: 2});
+    assert.equal(S.live.limits.data, want);
+  }
   // sin archivos de límites publicados, o si fallan: Overpass, tramo a tramo
   for (const [fs, more] of [[{'base/ES': files['base/ES']}, {}], [files, {fail: 'limites/ES.json.gz'}]]) {
     S.live.limits = null;

@@ -27,10 +27,13 @@ const siteGroups = cats => ['base', ...OPT_CATS.filter(k => cats.includes(k))];
 /** Natural Earth separa el Sáhara Occidental (EH); en la app sus lugares son de Marruecos. */
 const OWNER = {EH: 'MA'};
 const ownerOf = f => OWNER[f.f.slice(0, 2)] || f.f.slice(0, 2);
-/** Grupo de los límites y vados (tools/sitios.mjs). No va con los países guardados enteros: para saber por qué vías pasa la ruta hace falta conexión. */
+/**
+ * Grupo de los límites y vados (tools/sitios.mjs), aparte en la lista (index.limites): las versiones que no lo conocen no lo
+ * ven. No va con los países guardados enteros: para saber por qué vías pasa la ruta hace falta conexión.
+ */
 const LIMITS = 'limites';
-/** Archivos de la lista publicada ({files: {grupo: [{f, b, cells}]}}) en una sola lista: [{path, group, c (país), bytes, cells}]. */
-const filesOf = index => Object.entries(index.files).filter(([g]) => /^[a-z]+$/.test(g)).flatMap(([group, fs]) => fs.filter(f => /^[A-Z]{2}(-\d+)?$/.test(f.f))
+/** Archivos de la lista publicada ({files: {grupo: [{f, b, cells}]}, limites: [{f, b, cells}]}) en una sola lista: [{path, group, c (país), bytes, cells}]. */
+const filesOf = index => Object.entries({...index.files, [LIMITS]: index[LIMITS] || []}).filter(([g]) => /^[a-z]+$/.test(g)).flatMap(([group, fs]) => fs.filter(f => /^[A-Z]{2}(-\d+)?$/.test(f.f))
   .map(f => ({path: `${group}/${f.f}.json.gz`, group, c: ownerOf(f), bytes: +f.b || 0, cells: f.cells})));
 /** Los que se guardan con un país entero. */
 const wholeOf = index => filesOf(index).filter(f => f.group !== LIMITS);
@@ -61,7 +64,7 @@ export const cleanRaw = items => (Array.isArray(items) ? items : []).filter(isRa
 
 /**
  * Vías con límites y vados de un archivo (limitItem de tools/sitios.mjs) que pasan por los nodos route (Set), como los da
- * Overpass con «out geom»: la posición de los nodos de en medio se calcula en línea recta entre las dos puntas.
+ * Overpass con «out geom», pero solo con la posición de las dos puntas (la de en medio, por la ruta: where en parseLimits).
  */
 export function cleanLimits(items, route) {
   return (Array.isArray(items) ? items : []).flatMap(x => {
@@ -71,8 +74,8 @@ export function cleanLimits(items, route) {
     let id = 0, last = false, on = false;
     const nodes = x.n.map(d => { id += d; const here = route.has(id); on ||= here && last; last = here; return id; });
     if (!on) return []; // hacen falta dos nodos seguidos: las que solo se cruzan no cuentan
-    const m = nodes.length - 1, at = (a, b, k) => a + (b - a) * k / m;
-    return [{type: 'way', id: x.id, tags: cleanTags(x.t), nodes, geometry: nodes.map((_, k) => ({lat: at(x.lat, x.e[0], k), lon: at(x.lon, x.e[1], k)}))}];
+    const end = nodes.length - 1, geometry = nodes.map((_, k) => k === 0 ? {lat: x.lat, lon: x.lon} : k === end ? {lat: x.e[0], lon: x.e[1]} : null);
+    return [{type: 'way', id: x.id, tags: cleanTags(x.t), nodes, geometry}];
   });
 }
 
@@ -94,6 +97,11 @@ async function getIndex(key) {
   const index = await parseGz(await getBytes(SITES_INDEX, key));
   if (index.fmt !== SITES_FORMAT || !index.files?.base?.length || !isDay(index.date)) throw new Error('v' + index.fmt);
   return index;
+}
+/** La lista, de cache (Map) si ya se bajó. */
+async function cachedIndex(key, cache) {
+  if (!cache.has(SITES_INDEX)) cache.set(SITES_INDEX, await getIndex(key));
+  return cache.get(SITES_INDEX);
 }
 /** Contenido de un archivo publicado con la fecha date. Lanza un error si es de otra: los trozos de un país pueden no ser los de la lista. */
 async function getItems(bytes, path, date) {
@@ -171,24 +179,27 @@ async function enough(saved, need, lines) {
  * Lo que interesa (pickItems(items)) de los archivos que elige pick(lista de archivos): los publicados, sin volver a bajar los guardados
  * que sean de la misma fecha. Si no hay red, algo falla o ask dice que no, los guardados, si bastan (enough, con need y
  * lines). ask(bytes) y onStep(i, n), como en saveCountries. Devuelve {date (de los datos), items, saved: true si no son los
- * publicados ahora} o {stop: true}; lanza un error si falta algún archivo: a medias no vale, porque faltaría un país.
+ * publicados ahora} o {stop: true}. Lanza un error si falta algún archivo: a medias no vale, porque faltaría un país.
+ * cache (Map), para varias lecturas seguidas: lo bajado (comprimido) no se vuelve a bajar.
  */
-async function readFiles(pick, pickItems, {key, need = [], lines = [], ask = () => true, onStep = () => {}}) {
+async function readFiles(pick, pickItems, {key, need = [], lines = [], ask = () => true, onStep = () => {}, cache = new Map()}) {
   const saved = await readable(), have = Object.values(saved).flatMap(s => s.files.map(f => ({...f, date: s.date})));
+  /** Bytes de un archivo publicado, de cache si ya se bajó. */
+  const fetched = async path => { if (!cache.has(path)) cache.set(path, await getBytes(SITES_URL + path, key)); return cache.get(path); };
   /** Lee esos archivos de uno en uno: cada uno ocupa varios MB en memoria hasta quedarse con lo que interesa. */
   const read = async files => {
     const items = [];
     for (const [i, f] of files.entries()) {
       onStep(i + 1, files.length);
       const b = f.local && await store.get(fileKey(f.path)).catch(() => null);
-      for (const x of pickItems(await getItems(b || await getBytes(SITES_URL + f.path, key), f.path, f.date))) items.push(x);
+      for (const x of pickItems(await getItems(b || await fetched(f.path), f.path, f.date))) items.push(x);
     }
     return items;
   };
   const published = async () => {
-    const index = await getIndex(key);
+    const index = await cachedIndex(key, cache);
     const files = pick(filesOf(index)).map(f => ({...f, date: index.date, local: have.some(x => x.path === f.path && x.date === index.date)}));
-    if (!ask(sumOf(files.filter(f => !f.local)))) return {stop: true};
+    if (!ask(sumOf(files.filter(f => !f.local && !cache.has(f.path))))) return {stop: true};
     return {date: index.date, items: await read(files)};
   };
   const got = await published().catch(error => ({error}));
@@ -229,5 +240,5 @@ export const limitsFromFiles = (boxes, route, opts = {}) => readFiles(all => {
   if (!all.some(f => f.group === LIMITS)) throw new Error(LIMITS); // no se publican: no es que no haya límites
   return pickFiles(all, boxes, [LIMITS]);
 }, items => cleanLimits(items, route), {key: 'limits', ...opts});
-/** ¿Están publicados los límites? Se mira antes de pedir por dónde va cada tramo. */
-export const hasLimits = () => getIndex('limits').then(index => filesOf(index).some(f => f.group === LIMITS), () => false);
+/** ¿Están publicados los límites? Se mira antes de pedir por dónde va cada tramo; la lista queda en cache (Map). */
+export const hasLimits = cache => cachedIndex('limits', cache).then(index => filesOf(index).some(f => f.group === LIMITS), () => false);

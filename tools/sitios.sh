@@ -30,7 +30,7 @@ sacar "$tmp/vias.ids" "$tmp/vias.pbf"
 
 paso '3/3 la posición de cada punto de esas vías'
 osmium merge "$tmp/sitios.pbf" "$tmp/vias.pbf" -O -o "$tmp/todo.pbf"
-osmium cat "$tmp/todo.pbf" -t way -t relation -f opl | node "$here/sitios.mjs" nodos | sort -u > "$tmp/nodos.ids"
+osmium cat "$tmp/todo.pbf" -t way -t relation -f opl | node "$here/sitios.mjs" nodos "$tmp/vias.ids" | sort -u > "$tmp/nodos.ids"
 sacar "$tmp/nodos.ids" "$tmp/nodos.pbf"
 
 paso 'Archivos por país'
@@ -38,5 +38,5 @@ curl -sSfL --retry 5 -o "$tmp/paises.geojson" https://raw.githubusercontent.com/
 osmium merge "$tmp/todo.pbf" "$tmp/nodos.pbf" -O -o "$tmp/con-nodos.pbf"
 fecha=$(sed -E 's/.*planet-([0-9]{2})([0-9]{2})([0-9]{2}).*/20\1-\2-\3/' <<< "$key")
 osmium add-locations-to-ways --keep-member-nodes --ignore-missing-nodes "$tmp/con-nodos.pbf" -f opl -o - \
-  | node --max-old-space-size=10000 "$here/sitios.mjs" crear "$tmp/paises.geojson" "$out" "$fecha"
+  | node --max-old-space-size=10000 "$here/sitios.mjs" crear "$tmp/paises.geojson" "$out" "$fecha" "$tmp/vias.ids"
 paso 'Hecho'

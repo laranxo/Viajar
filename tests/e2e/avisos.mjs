@@ -150,7 +150,7 @@ export default async () => {
     const base = /viajar-sitios\/resolve\/main\/v\d+\//, asked = [], cells = Object.fromEntries([...Array(180)].map((_, i) => [i - 90, [-180, 179]]));
     await page.route(base, async r => {
       const u = r.request().url(), k = u.replace(/^.*\/v\d+\//, '').replace('.json.gz', ''), {gzipSync} = await import('node:zlib'), date = '2026-12-14'; asked.push(k);
-      const file = [{f: 'ES', b: 1000, cells}], o = k === 'index' ? {date, fmt: +/\/v(\d+)\//.exec(u)[1], files: {base: file, limites: file}} : {date, items: [{id: 79, lat: 36.1, lon: -5.4, t: {maxheight: '3.1', name: 'Túnel viejo'}, n: [3, 1], e: [36.11, -5.41]}]};
+      const file = [{f: 'ES', b: 1000, cells}], o = k === 'index' ? {date, fmt: +/\/v(\d+)\//.exec(u)[1], files: {base: file}, limites: file} : {date, items: [{id: 79, lat: 36.1, lon: -5.4, t: {maxheight: '3.1', name: 'Túnel viejo'}, n: [3, 1], e: [36.11, -5.41]}]};
       return r.fulfill({contentType: 'application/gzip', headers: {'Access-Control-Allow-Origin': '*'}, body: gzipSync(JSON.stringify(o))});
     });
     const nodes = /router\.project-osrm\.org\/.*annotations=nodes/;
