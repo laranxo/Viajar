@@ -80,6 +80,12 @@ test('escribe los archivos y un índice que dice dónde está cada sitio', () =>
   } finally { rmSync(dir, {recursive: true}); }
 });
 
+test('la lectura del planeta conserva los nodos de las relaciones y no da por buena una lectura cortada', () => {
+  const sh = readFileSync(new URL('../tools/sitios.sh', import.meta.url), 'utf8');
+  assert.match(sh, /--keep-member-nodes/);
+  assert.match(sh, /set -euo pipefail[\s\S]*! -s "\$tmp\/errores"/);
+});
+
 test('el workflow no publica en un PR y comprueba antes de publicar', () => {
   const yml = readFileSync(new URL('../.github/workflows/sitios.yml', import.meta.url), 'utf8');
   assert.ok(yml.indexOf('sitios.mjs comprobar') < yml.indexOf('HfApi()'));

@@ -176,6 +176,9 @@ export function missing(index, countries = Object.keys(JSON.parse(readFileSync(n
   return [...[BASE, ...OPT_CATS].filter(g => (F[g] || []).reduce((n, f) => n + f.n, 0) < (MIN[g] || 1)), ...countries.filter(c => !have.has(c))];
 }
 
+/** Parte de los sitios que puede quedarse sin posición sin que sea señal de una copia incompleta. */
+const MAX_LOST = 0.005;
+
 const lines = () => createInterface({input: process.stdin, crlfDelay: Infinity});
 const say = s => process.stdout.write(s + '\n');
 
@@ -197,21 +200,24 @@ async function main([cmd, ...args]) {
   }
   if (cmd !== 'crear' || args.length !== 3) throw new Error('Uso: node tools/sitios.mjs filtros | miembros | nodos | comprobar CARPETA | crear paises.geojson CARPETA FECHA');
   const [geo, dir, date] = args, find = countryFinder(JSON.parse(readFileSync(geo))), center = centers(), groups = {};
-  let lost = 0;
+  let lost = 0, all = 0;
   for await (const l of lines()) {
     const e = center(parseOpl(l)), g = groupsOf(e.tags);
     if (!g.length) continue;
+    all++;
     const [s] = parseOsmSites({elements: [e]});
     if (!s) { lost++; continue; }
     const c = find(s.lon, s.lat);
     for (const k of g) ((groups[k] ||= {})[c] ||= []).push(s);
   }
-  const index = writeFiles(groups, dir, date), all = Object.entries(index.files);
-  for (const [g, fs] of all) say(`${g}: ${fs.length} archivos, ${fs.reduce((n, f) => n + f.n, 0)} sitios, ${(fs.reduce((n, f) => n + f.b, 0) / 1e6).toFixed(1)} MB`);
-  say(`Sin posición: ${lost}`);
+  // sin posición solo quedan unas pocas relaciones raras: si son más, falta parte de los nodos
+  say(`Sin posición: ${lost} de ${all}`);
+  if (lost > all * MAX_LOST) throw new Error('Demasiados sitios sin posición');
+  const index = writeFiles(groups, dir, date), files = Object.entries(index.files);
+  for (const [g, fs] of files) say(`${g}: ${fs.length} archivos, ${fs.reduce((n, f) => n + f.n, 0)} sitios, ${(fs.reduce((n, f) => n + f.b, 0) / 1e6).toFixed(1)} MB`);
   // tabla para el registro del workflow: así se ve de un vistazo si a un país le faltan sitios
   const by = {};
-  for (const [g, fs] of all) for (const f of fs) { const r = (by[f.c] ||= {}); r[g] = (r[g] || 0) + f.n; r.kB = (r.kB || 0) + f.b / 1e3; }
-  for (const [c, r] of Object.entries(by).sort((a, b) => b[1].kB - a[1].kB)) say(`${c} ${Math.round(r.kB)} kB: ${all.map(([g]) => `${g} ${r[g] || 0}`).join(', ')}`);
+  for (const [g, fs] of files) for (const f of fs) { const r = (by[f.c] ||= {}); r[g] = (r[g] || 0) + f.n; r.kB = (r.kB || 0) + f.b / 1e3; }
+  for (const [c, r] of Object.entries(by).sort((a, b) => b[1].kB - a[1].kB)) say(`${c} ${Math.round(r.kB)} kB: ${files.map(([g]) => `${g} ${r[g] || 0}`).join(', ')}`);
 }
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) await main(process.argv.slice(2));

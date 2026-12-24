@@ -10,12 +10,13 @@ tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 key=${PLANETA:-$(python3 "$here/planeta.py" ultima)}
 echo "Copia: $key"
 leer() { if [ -n "${PLANETA:-}" ]; then cat "$PLANETA"; else python3 "$here/planeta.py" "$key"; fi; }
-# osmium getid termina con 1 si falta algún objeto (en OpenStreetMap siempre hay alguna referencia rota): no es un fallo.
-# Si lo que se corta es la descarga, sí
+# osmium getid termina con 1, sin decir nada, si falta algún objeto (en OpenStreetMap siempre hay alguna referencia rota):
+# no es un fallo. Con cualquier mensaje (lectura cortada, disco lleno) o si falla la descarga, sí
 sacar() {
   local st
-  set +e; leer | osmium getid -F pbf -i "$1" -O -o "$2" -; st=("${PIPESTATUS[@]}"); set -e
-  [ "${st[0]}" -eq 0 ] && [ "${st[1]}" -le 1 ] || { echo "Lectura cortada: ${st[*]}"; exit 1; }
+  set +e; leer | osmium getid -F pbf -i "$1" -O -o "$2" - 2> "$tmp/errores"; st=("${PIPESTATUS[@]}"); set -e
+  cat "$tmp/errores"
+  [ "${st[0]}" -eq 0 ] && [ "${st[1]}" -le 1 ] && [ ! -s "$tmp/errores" ] || { echo "Lectura cortada: ${st[*]}"; exit 1; }
 }
 paso() { echo "$(date -u +%T) $1"; }
 
@@ -36,6 +37,6 @@ paso 'Archivos por país'
 curl -sSfL --retry 5 -o "$tmp/paises.geojson" https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_admin_0_countries.geojson
 osmium merge "$tmp/todo.pbf" "$tmp/nodos.pbf" -O -o "$tmp/con-nodos.pbf"
 fecha=$(sed -E 's/.*planet-([0-9]{2})([0-9]{2})([0-9]{2}).*/20\1-\2-\3/' <<< "$key")
-osmium add-locations-to-ways --ignore-missing-nodes "$tmp/con-nodos.pbf" -f opl -o - \
+osmium add-locations-to-ways --keep-member-nodes --ignore-missing-nodes "$tmp/con-nodos.pbf" -f opl -o - \
   | node --max-old-space-size=10000 "$here/sitios.mjs" crear "$tmp/paises.geojson" "$out" "$fecha"
 paso 'Hecho'
