@@ -5,8 +5,8 @@ import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {gunzipSync} from 'node:zlib';
-import {filters, parseOpl, centers, countryFinder, groupsOf, rawGroupsOf, rawItem, isLimit, limitItem, neededNodes, LIMITS, RAW, packCells, splitItems, writeFiles, missing} from '../tools/sitios.mjs';
-import {FILE_TAGS} from '../js/limits.js';
+import {filters, parseOpl, centers, countryFinder, groupsOf, rawGroupsOf, rawItem, isLimit, limitItem, neededNodes, RAW, packCells, splitItems, writeFiles, missing} from '../tools/sitios.mjs';
+import {FILE_TAGS, LIMITS} from '../js/limits.js';
 import {SITE_CATS, OPT_CATS, SITES_FORMAT, downloadCats, parseOsmSites} from '../js/sites.js';
 
 test('los filtros de osmium cubren las etiquetas de todas las categorías que se descargan', () => {
@@ -87,7 +87,7 @@ test('límites: vías de coche con alguna restricción y vados, con sus nodos y 
   assert.deepEqual(neededNodes(way({barrier: 'fence', access: 'private'}), true), ['n10', 'n15', 'n12']);
   assert.deepEqual(neededNodes(way({amenity: 'parking', access: 'private'})), []);
   assert.deepEqual(neededNodes(way({tourism: 'camp_site', access: 'private'})), ['n10', 'n15', 'n12']);
-  assert.deepEqual(neededNodes(way({})), ['n10', 'n15', 'n12'], 'parte de una relación');
+  assert.deepEqual(neededNodes(way({}), true), ['n10', 'n15', 'n12'], 'parte de una relación');
   assert.deepEqual(neededNodes(parseOpl('r9 v1 Ttourism=camp_site Mw7@outer,n5@')), ['n5']);
   assert.ok(missing({files: {}}, []).includes(LIMITS));
 });

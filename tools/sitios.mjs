@@ -10,7 +10,7 @@ import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {createInterface} from 'node:readline';
 import {gunzipSync, gzipSync} from 'node:zlib';
 import {pathToFileURL} from 'node:url';
-import {LIMIT_KEYS, FILE_TAGS, inFiles, isFord} from '../js/limits.js';
+import {FILE_TAGS, LIMITS, groupsIn, inFiles, isFord, limitTags} from '../js/limits.js';
 import {SITE_CATS, OPT_CATS, SITES_FORMAT, SITES_SOURCE, downloadCats, parseOsmSites} from '../js/sites.js';
 
 /** Sitios por archivo como mucho: un país con más se parte en trozos de oeste a este (el móvil lo abre entero en memoria). */
@@ -30,8 +30,6 @@ export const RAW = {
 };
 const KEEP = ['amenity', 'shop', 'fuel:diesel', 'service:bicycle:repair', 'name', 'brand', 'operator', 'addr:city', 'addr:street', 'addr:housenumber',
   'phone', 'contact:phone', 'opening_hours'];
-/** Grupo de los límites, vados y vías prohibidas de la ruta (js/limits.js). */
-export const LIMITS = 'limites';
 /** Países de Natural Earth sin código ISO propio que cuentan como otro. */
 const ALIAS = {CYN: 'CY', CNM: 'CY', ESB: 'CY', WSB: 'CY', SOL: 'SO'};
 /** Lo que no cae en ningún país (islotes, mar): se publica igual, porque la app busca por casillas y no por país. */
@@ -138,7 +136,7 @@ export const isLimit = e => e.type === 'node' ? isFord(e.tags) : e.type === 'way
  * la ruta va por ella. null si no tiene posición.
  */
 export function limitItem(e) {
-  const t = Object.fromEntries([...LIMIT_KEYS, 'name', 'ref'].filter(k => e.tags[k]).map(k => [k, e.tags[k]])), r = x => +x.toFixed(5);
+  const t = limitTags(e.tags), r = x => +x.toFixed(5);
   if (e.type === 'node') return e.lat == null ? null : {id: e.id, lat: r(e.lat), lon: r(e.lon), t};
   const a = e.nodes?.[0], b = e.nodes?.at(-1);
   if (a?.lat == null || b.lat == null || e.nodes.length < 2) return null;
@@ -146,12 +144,8 @@ export function limitItem(e) {
 }
 /** Nodos de los que hace falta la posición: de los sitios y de las vías que forman una relación (member), todos; de una vía que solo es un límite, las dos puntas. */
 export function neededNodes(e, member = false) {
-  const ids = (e.nodes || []).map(n => 'n' + n.id);
-  if (e.type === 'way' && !member && !groupsOf(e.tags).length && !rawGroupsOf(e.tags).length) {
-    if (isLimit(e)) return [ids[0], ids.at(-1)];
-    if (Object.entries(FILE_TAGS).some(([k, vs]) => e.tags[k] && (!vs.length || vs.includes(e.tags[k])))) return []; // aparcamientos y fincas privadas
-  }
-  return [...ids, ...(e.members || []).filter(m => m[0] === 'n')];
+  if (e.type === 'way' && !member && !groupsOf(e.tags).length && !rawGroupsOf(e.tags).length) return isLimit(e) ? ['n' + e.nodes[0].id, 'n' + e.nodes.at(-1).id] : [];
+  return [...(e.nodes || []).map(n => 'n' + n.id), ...(e.members || []).filter(m => m[0] === 'n')];
 }
 
 const cellOf = s => [Math.floor(s.lat), Math.floor(s.lon)];
@@ -213,7 +207,7 @@ Los hace y sube el workflow \`.github/workflows/sitios.yml\` de [laranxo/viajar]
 Datos © colaboradores de OpenStreetMap, licencia [ODbL](https://www.openstreetmap.org/copyright).
 `;
 
-/** Escribe en dir un archivo por grupo y país (v<formato>/<grupo>/<país>.json.gz) y el índice con las casillas de cada uno. Los límites van aparte en el índice (index.limites): la app 2.352.0 guarda con cada país todo lo que hay en files. */
+/** Escribe en dir un archivo por grupo y país (v<formato>/<grupo>/<país>.json.gz) y el índice con las casillas de cada uno (los límites, aparte: LIMITS). Vacía groups según escribe, para no llenar la memoria. */
 export function writeFiles(groups, dir, date) {
   const root = `${dir}/v${SITES_FORMAT}`, index = {date, fmt: SITES_FORMAT, source: SITES_SOURCE.source_name, url: SITES_SOURCE.url, files: {}};
   for (const [g, countries] of Object.entries(groups)) {
@@ -224,6 +218,7 @@ export function writeFiles(groups, dir, date) {
       writeFileSync(`${root}/${g}/${f}.json.gz`, body);
       list.push({f, c, n: items.length, b: body.length, cells: packCells(items)});
     }
+    delete groups[g];
   }
   writeFileSync(`${root}/index.json.gz`, gzipSync(JSON.stringify(index), {level: 9}));
   writeFileSync(`${dir}/README.md`, card(date));
@@ -235,7 +230,7 @@ const MIN = {base: 400000, hotel: 350000, taller: 150000, soldador: 5000, glp: 1
   limites: 1500000, gasolineras: 250000, motor: 150000, moto: 15000, bici: 40000, pie: 8000};
 /** Qué falta en un índice: grupos con muchos menos sitios de los esperados y países de la app sin archivo «base». */
 export function missing(index, countries = Object.keys(JSON.parse(readFileSync(new URL('../data/db.json', import.meta.url))).countries)) {
-  const F = {...index.files, [LIMITS]: index[LIMITS]}, have = new Set((F[BASE] || []).map(f => f.c));
+  const F = groupsIn(index), have = new Set((F[BASE] || []).map(f => f.c));
   return [...[BASE, ...OPT_CATS, ...Object.keys(RAW), LIMITS].filter(g => (F[g] || []).reduce((n, f) => n + f.n, 0) < (MIN[g] || 1)), ...countries.filter(c => !have.has(c))];
 }
 
@@ -274,8 +269,9 @@ async function main([cmd, ...args]) {
       const x = limitItem(e);
       all++;
       if (x) ((groups[LIMITS] ||= {})[find(x.lon, x.lat)] ||= []).push(x); else lost++;
-      if (!g.length && !raw.length && !members.has('w' + e.id)) continue; // son millones: solo se guarda el rectángulo de las que forman una relación
     }
+    // son millones: solo se guarda el rectángulo de los sitios y de las vías que forman una relación
+    if (e.type === 'way' && !g.length && !raw.length && !members.has('w' + e.id)) continue;
     e = center(e);
     if (!g.length && !raw.length) continue;
     all++;
@@ -288,7 +284,7 @@ async function main([cmd, ...args]) {
   // sin posición solo quedan unas pocas relaciones raras: si son más, falta parte de los nodos
   say(`Sin posición: ${lost} de ${all}`);
   if (lost > all * MAX_LOST) throw new Error('Demasiados sitios sin posición');
-  const index = writeFiles(groups, dir, date), files = [...Object.entries(index.files), [LIMITS, index[LIMITS] || []]];
+  const index = writeFiles(groups, dir, date), files = Object.entries(groupsIn(index));
   for (const [g, fs] of files) say(`${g}: ${fs.length} archivos, ${fs.reduce((n, f) => n + f.n, 0)} sitios, ${(fs.reduce((n, f) => n + f.b, 0) / 1e6).toFixed(1)} MB`);
   // tabla para el registro del workflow: así se ve de un vistazo si a un país le faltan sitios
   const by = {};

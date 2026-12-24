@@ -4,6 +4,7 @@
 // Los archivos llegan de fuera: se lee solo lo que la app entiende.
 import * as store from './store.js';
 import {net} from './net.js';
+import {LIMITS, groupsIn} from './limits.js';
 import {SITE_CATS, OPT_CATS, SITES_FORMAT, densify} from './sites.js';
 import {isDay} from './util.js';
 
@@ -27,15 +28,10 @@ const siteGroups = cats => ['base', ...OPT_CATS.filter(k => cats.includes(k))];
 /** Natural Earth separa el Sáhara Occidental (EH); en la app sus lugares son de Marruecos. */
 const OWNER = {EH: 'MA'};
 const ownerOf = f => OWNER[f.f.slice(0, 2)] || f.f.slice(0, 2);
-/**
- * Grupo de los límites y vados (tools/sitios.mjs), aparte en la lista (index.limites): las versiones que no lo conocen no lo
- * ven. No va con los países guardados enteros: para saber por qué vías pasa la ruta hace falta conexión.
- */
-const LIMITS = 'limites';
 /** Archivos de la lista publicada ({files: {grupo: [{f, b, cells}]}, limites: [{f, b, cells}]}) en una sola lista: [{path, group, c (país), bytes, cells}]. */
-const filesOf = index => Object.entries({...index.files, [LIMITS]: index[LIMITS] || []}).filter(([g]) => /^[a-z]+$/.test(g)).flatMap(([group, fs]) => fs.filter(f => /^[A-Z]{2}(-\d+)?$/.test(f.f))
+const filesOf = index => Object.entries(groupsIn(index)).filter(([g]) => /^[a-z]+$/.test(g)).flatMap(([group, fs]) => fs.filter(f => /^[A-Z]{2}(-\d+)?$/.test(f.f))
   .map(f => ({path: `${group}/${f.f}.json.gz`, group, c: ownerOf(f), bytes: +f.b || 0, cells: f.cells})));
-/** Los que se guardan con un país entero. */
+/** Los que se guardan con un país entero: los límites no, porque para saber por qué vías pasa la ruta hace falta conexión. */
 const wholeOf = index => filesOf(index).filter(f => f.group !== LIMITS);
 /** Los de esos grupos que hacen falta para esos rectángulos. */
 export const pickFiles = (files, boxes, groups) => files.filter(f => groups.includes(f.group) && boxes.some(b => touches(b, f.cells)));
@@ -72,8 +68,10 @@ export function cleanLimits(items, route) {
     if (!x.n) return route.has(x.id) ? [{type: 'node', id: x.id, lat: x.lat, lon: x.lon, tags: cleanTags(x.t)}] : [];
     if (!Array.isArray(x.n) || !Array.isArray(x.e) || !x.e.every(Number.isFinite)) return [];
     let id = 0, last = false, on = false;
-    const nodes = x.n.map(d => { id += d; const here = route.has(id); on ||= here && last; last = here; return id; });
+    for (const d of x.n) { id += d; const here = route.has(id); on ||= here && last; last = here; }
     if (!on) return []; // hacen falta dos nodos seguidos: las que solo se cruzan no cuentan
+    id = 0;
+    const nodes = x.n.map(d => id += d);
     const end = nodes.length - 1, geometry = nodes.map((_, k) => k === 0 ? {lat: x.lat, lon: x.lon} : k === end ? {lat: x.e[0], lon: x.e[1]} : null);
     return [{type: 'way', id: x.id, tags: cleanTags(x.t), nodes, geometry}];
   });
