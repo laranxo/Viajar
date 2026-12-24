@@ -106,7 +106,7 @@ test('escribe los archivos y un índice que dice dónde está cada sitio', () =>
   const dir = mkdtempSync(join(tmpdir(), 'sitios-')), read = f => JSON.parse(gunzipSync(readFileSync(join(dir, `v${SITES_FORMAT}`, f))));
   try {
     const items = parseOsmSites({elements: [{type: 'node', id: 1, lat: 42.5, lon: 1.5, tags: {tourism: 'camp_site', name: 'Río'}}]});
-    writeFiles({base: {AD: items}, hotel: {}}, dir, '2026-12-14');
+    writeFiles({base: {AD: items.map(x => JSON.stringify(x))}, hotel: {}}, dir, '2026-12-14');
     const I = read('index.json.gz');
     assert.equal(I.date, '2026-12-14');
     assert.match(I.source, /ODbL/);

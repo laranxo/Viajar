@@ -207,18 +207,23 @@ Los hace y sube el workflow \`.github/workflows/sitios.yml\` de [laranxo/viajar]
 Datos © colaboradores de OpenStreetMap, licencia [ODbL](https://www.openstreetmap.org/copyright).
 `;
 
-/** Escribe en dir un archivo por grupo y país (v<formato>/<grupo>/<país>.json.gz) y el índice con las casillas de cada uno (los límites, aparte: LIMITS). Vacía groups según escribe, para no llenar la memoria. */
+/** Los sitios de un país, que se quitan de countries: con el mundo entero, así solo hay un país abierto en memoria. */
+function take(countries, c) {
+  const items = countries[c].map(x => JSON.parse(x));
+  delete countries[c];
+  return items;
+}
+/** Escribe en dir, de groups ({grupo: {país: [sitio en JSON]}}), un archivo por grupo y país (v<formato>/<grupo>/<país>.json.gz) y el índice con las casillas de cada uno (los límites, aparte: LIMITS). Vacía groups según escribe, para no llenar la memoria. */
 export function writeFiles(groups, dir, date) {
   const root = `${dir}/v${SITES_FORMAT}`, index = {date, fmt: SITES_FORMAT, source: SITES_SOURCE.source_name, url: SITES_SOURCE.url, files: {}};
   for (const [g, countries] of Object.entries(groups)) {
     mkdirSync(`${root}/${g}`, {recursive: true});
     const list = g === LIMITS ? index[LIMITS] = [] : index.files[g] = [];
-    for (const c of Object.keys(countries).sort()) for (const [i, items] of splitItems(countries[c]).entries()) {
+    for (const c of Object.keys(countries).sort()) for (const [i, items] of splitItems(take(countries, c)).entries()) {
       const f = i ? `${c}-${i + 1}` : c, body = gzipSync(JSON.stringify({date, items}), {level: 9});
       writeFileSync(`${root}/${g}/${f}.json.gz`, body);
       list.push({f, c, n: items.length, b: body.length, cells: packCells(items)});
     }
-    delete groups[g];
   }
   writeFileSync(`${root}/index.json.gz`, gzipSync(JSON.stringify(index), {level: 9}));
   writeFileSync(`${dir}/README.md`, card(date));
@@ -240,12 +245,12 @@ const MAX_LOST = 0.005;
 const lines = () => createInterface({input: process.stdin, crlfDelay: Infinity});
 const say = s => process.stdout.write(s + '\n');
 
-/** Vías que forman las relaciones (lo que escribe «miembros»). */
+/** Vías y nodos que forman las relaciones (lo que escribe «miembros»). */
 const membersOf = file => new Set(readFileSync(file, 'utf8').split('\n'));
 
 async function main([cmd, ...args]) {
   if (cmd === 'filtros') return say(filters().join('\n'));
-  if (cmd === 'miembros') { for await (const l of lines()) for (const m of parseOpl(l).members || []) if (m[0] === 'w') say(m); return; }
+  if (cmd === 'miembros') { for await (const l of lines()) for (const m of parseOpl(l).members || []) if (m[0] !== 'r') say(m); return; }
   if (cmd === 'nodos') {
     const members = membersOf(args[0]);
     for await (const l of lines()) {
@@ -259,8 +264,10 @@ async function main([cmd, ...args]) {
     if (bad.length) throw new Error('Faltan sitios: ' + bad.join(', '));
     return say('Completo');
   }
-  if (cmd !== 'crear' || args.length !== 4) throw new Error('Uso: node tools/sitios.mjs filtros | miembros | nodos VIAS | comprobar CARPETA | crear paises.geojson CARPETA FECHA VIAS');
-  const [geo, dir, date, ways] = args, members = membersOf(ways), find = countryFinder(JSON.parse(readFileSync(geo))), center = centers(), groups = {};
+  if (cmd !== 'crear' || args.length !== 4) throw new Error('Uso: node tools/sitios.mjs filtros | miembros | nodos MIEMBROS | comprobar CARPETA | crear paises.geojson CARPETA FECHA MIEMBROS');
+  const [geo, dir, date, parts] = args, members = membersOf(parts), find = countryFinder(JSON.parse(readFileSync(geo))), center = centers(), groups = {};
+  /** Lo apunta en su grupo y país, como texto: ocupa menos que el objeto y no retiene en memoria la línea de la que salió. */
+  const put = (k, c, x) => ((groups[k] ||= {})[c] ||= []).push(JSON.stringify(x));
   let lost = 0, all = 0;
   for await (const l of lines()) {
     let e = parseOpl(l);
@@ -268,18 +275,18 @@ async function main([cmd, ...args]) {
     if (limit) {
       const x = limitItem(e);
       all++;
-      if (x) ((groups[LIMITS] ||= {})[find(x.lon, x.lat)] ||= []).push(x); else lost++;
+      if (x) put(LIMITS, find(x.lon, x.lat), x); else lost++;
     }
-    // son millones: solo se guarda el rectángulo de los sitios y de las vías que forman una relación
-    if (e.type === 'way' && !g.length && !raw.length && !members.has('w' + e.id)) continue;
+    // son millones: solo se guarda el rectángulo de lo que forma una relación
+    if (e.type !== 'relation' && !g.length && !raw.length && !members.has(e.type[0] + e.id)) continue;
     e = center(e);
     if (!g.length && !raw.length) continue;
     all++;
     const r = rawItem(e);
     if (!r) { lost++; continue; }
-    const c = find(r.lon, r.lat), put = (k, x) => ((groups[k] ||= {})[c] ||= []).push(x);
-    if (g.length) { const [s] = parseOsmSites({elements: [e]}); g.forEach(k => put(k, s)); }
-    raw.forEach(k => put(k, r));
+    const c = find(r.lon, r.lat);
+    if (g.length) { const [s] = parseOsmSites({elements: [e]}); g.forEach(k => put(k, c, s)); }
+    raw.forEach(k => put(k, c, r));
   }
   // sin posición solo quedan unas pocas relaciones raras: si son más, falta parte de los nodos
   say(`Sin posición: ${lost} de ${all}`);
