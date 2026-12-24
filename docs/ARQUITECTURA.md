@@ -245,7 +245,8 @@ en línea enseña y comprueba con «Probar conexiones ahora».
 | OpenRouteService (clave gratuita del usuario) | Ruta de camión con medidas y peso, o bici | `online.js` |
 | Nominatim | Buscar lugares y dirección inversa | `online.js` |
 | API de notas de OpenStreetMap | Avisar de un sitio cerrado, sin agua o donde no se puede dormir: nota anónima en el punto del sitio, solo cuando el usuario la manda | `osmnote.js` |
-| Overpass (dos servidores públicos) | Gasolineras, sitios útiles, talleres y restricciones de OpenStreetMap; cruces, vados, puentes, barreras y firme a lo largo de una pista para el roadbook (solo al pulsar «Descargar») | `osmnet.js`, `sites.js`, `rbosm.js` |
+| Hugging Face (`Laranxo/viajar-sitios`) | Sitios útiles de OpenStreetMap por país y categoría, de la copia mundial de cada mes | `sitefiles.js`, `osmnet.js` |
+| Overpass (dos servidores públicos) | Gasolineras, sitios útiles (solo si fallan los archivos), talleres y restricciones de OpenStreetMap; cruces, vados, puentes, barreras y firme a lo largo de una pista para el roadbook (solo al pulsar «Descargar») | `osmnet.js`, `sites.js`, `rbosm.js` |
 | AWS Terrain Tiles; respaldo Open-Meteo (Copernicus DEM) | Perfil de altura de cada tramo | `elevnet.js`, `relief.js` |
 | Open-Meteo | Previsión, viento, rachas, tormentas y polvo | `meteo.js`, `weathernet.js` |
 | NWS, Environment Canada, NIFC | Avisos oficiales e incendios en EE. UU. y Canadá | `alerts.js` |
@@ -332,6 +333,7 @@ Al fusionar en `main` solo las repite si el código no es idéntico al de un PR 
 | `mapas.yml` | Al cambiar `tools/mapas.json`, cada tres meses o a mano | Recorta el mapa base de Protomaps por zona y lo sube a Hugging Face (secreto `HF_TOKEN`). Solo las zonas nuevas o cambiadas (`tools/mapas_plan.mjs`), para que las ya descargadas no pidan «Actualizar»; todas, cada trimestre |
 | `relieve.yml` | A mano o al cambiar `tools/relieve.json`, `tools/relieve.py` o `tools/mapas.json` | Sombreado de relieve por zona con Copernicus DEM, a Hugging Face |
 | `sitios.yml` | El día 5 de cada mes, a mano y de prueba en los PR | Lee la copia mundial de OpenStreetMap (almacén oficial en Amazon), saca los sitios útiles con `tools/sitios.sh` y sube un archivo por país y categoría al dataset de Hugging Face `Laranxo/viajar-sitios` (secreto `HF_TOKEN`) |
+| `sitios-publicados.yml` | Tras cada `sitios.yml`, a mano y en los PR que tocan `js/sitefiles.js` | Lee lo publicado con el código de la app (`tools/sitios_publicado.mjs`) en cinco zonas conocidas y comprueba que hay sitios y que la web puede pedirlos |
 | `fichas-hf.yml` | A mano o al cambiar `tools/mapas.json`, `tools/relieve.json`, `tools/hf_fichas.py` o `data/db.json` | Sube a Hugging Face la descripción (README) de los mapas y del relieve con la lista real de países y zonas |
 | `clima.yml` | A mano o al cambiar `tools/clima.py` o `tools/estaciones.py` | Descarga las normales de NASA POWER en `tools/clima_power.json` |
 | `mapa-ligero.yml` | A mano o al cambiar `tools/mapa_ligero_osm.py` | Saca de OpenStreetMap (Overpass) el mapa ligero de los países sin carreteras en Natural Earth (Andorra) y lo sube a `data/offline/` en la misma rama |

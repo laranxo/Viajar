@@ -101,6 +101,7 @@ E experiencia verificable de viajeros · F estimación estadística · U dato de
 | `relieve.json`, `relieve.py` | Sombreado de relieve por zona (Copernicus DEM) | Workflow Relieve |
 | `mapas_plan.mjs` | Qué zonas del mapa propio hay que recortar (nuevas o cambiadas) e índice publicado | Workflow Mapas |
 | `sitios.sh`, `sitios.mjs`, `planeta.py` | Sitios útiles de OpenStreetMap de todo el mundo, por país y categoría, con la misma lectura que la app (`js/sites.js`) | Workflow Sitios |
+| `sitios_publicado.mjs` | Nada: lee los sitios publicados con el código de la app y comprueba que están bien | Workflow Sitios publicados |
 | `hf_fichas.py` | Descripción (README) de los mapas y del relieve en Hugging Face, con los países y zonas de `mapas.json` | Workflow Fichas HF (`.github/workflows/fichas-hf.yml`) |
 | `videos.mjs` | Vídeos de los tutoriales con voz y subtítulos (`<idioma>/<tutorial>.mp4`, `.vtt`, `index.json`, `youtube.md`) para Hugging Face | Workflow Vídeos (`.github/workflows/videos.yml`) |
 | `db_textos.mjs` | Qué textos de la base faltan por traducir | `node tools/db_textos.mjs` |
@@ -177,7 +178,7 @@ Hugging Face con permiso de escritura) y dejan solo la última copia. Con «publ
 | Dato | Dónde queda | Nota |
 |---|---|---|
 | Km reales y trazado | `S.live.osrm` | Al abrir con conexión, para la ruta activa |
-| Gasolineras, sitios útiles y talleres de OpenStreetMap | `S.live.osmFuel`, `S.live.osmSites`, `S.live.osmShops` | Por partes; se renuevan si cambia la ruta o pasan 30 días |
+| Gasolineras, sitios útiles y talleres de OpenStreetMap | `S.live.osmFuel`, `S.live.osmSites`, `S.live.osmShops` | Los sitios, de los archivos por país del workflow Sitios (o por partes de Overpass si fallan); se renuevan si cambia la ruta o pasan 30 días |
 | Sitios de iOverlander | `S.ioSites` | CSV que el usuario baja de su web (uso personal); nunca en `db.json` |
 | Tipos de cambio | `S.live.fx`, `S.live.fxHistory` | Diarios, con histórico |
 | Correcciones y datos propios | `S.overrides`, `S.edit`, `S.custom*` | Se aplican sobre la base; el original se conserva |

@@ -282,6 +282,40 @@ export default async () => {
     await page.unroute(overpass);
   });
 
+  await ok('sitios útiles de los archivos por país: sin Overpass, con la fecha de los datos y solo los opcionales elegidos', async () => {
+    const asked = [], base = /viajar-sitios\/resolve\/main\/v\d+\//, overpass = /\/api\/interpreter$/;
+    let osm = 0;
+    await page.route(overpass, r => { osm++; return r.fulfill({status: 504, body: ''}); });
+    // un camping en mitad de cada tramo, en un solo archivo que cubre el mundo
+    const pts = await page.evaluate(async () => { const [{scn}, {legLine}] = await Promise.all(['model', 'geo'].map(m => import(`./js/${m}.js`)));
+      return scn().legs.filter(l => l.terrain !== 'ferry').map(legLine).filter(l => l.length > 1).map(l => l[Math.floor(l.length / 2)]); });
+    const item = (p, i, cat, name) => ({id: `OSM_node_${900000 + i}`, cat, svc: [], name: `${name} ${i}`, lat: p.lat, lon: p.lon, kind: cat === 'hotel' ? 'hotel' : 'camp_site'});
+    const cells = Object.fromEntries([...Array(180)].map((_, i) => [i - 90, [-180, 179]])), date = '2026-12-14';
+    const body = {'base/ES': {date, items: pts.map((p, i) => item(p, i, 'pernocta', 'Camping de archivo'))}, 'hotel/ES': {date, items: pts.map((p, i) => item(p, 1000 + i, 'hotel', 'Hotel de archivo'))}};
+    const file = () => [{f: 'ES', c: 'ES', n: pts.length, b: 1000, cells}];
+    await page.route(base, async r => {
+      const f = new URL(r.request().url()).pathname.replace(/^.*\/v\d+\//, '').replace('.json.gz', ''); asked.push(f);
+      const {gzipSync} = await import('node:zlib');
+      const o = f === 'index' ? {date, fmt: +/\/v(\d+)\//.exec(r.request().url())[1], files: {base: file(), hotel: file()}} : body[f];
+      return o ? r.fulfill({contentType: 'application/gzip', headers: {'Access-Control-Allow-Origin': '*'}, body: gzipSync(JSON.stringify(o))}) : r.fulfill({status: 404, body: ''});
+    });
+    await go('mapa');
+    await page.click('[data-act=sitesGet]');
+    await page.waitForFunction(() => /Datos de OpenStreetMap del/.test(document.querySelector('main').textContent), null, {timeout: 15000});
+    const main = await page.textContent('main');
+    assert.match(main, /Camping de archivo/);
+    assert.match(main, new RegExp(`${pts.length} sitios de OpenStreetMap \\(ODbL\\)`));
+    assert.deepEqual(asked, ['index', 'base/ES'], 'los hoteles, solo si se eligen');
+    assert.equal(osm, 0, 'no se pregunta a Overpass');
+    await page.evaluate(() => document.querySelector('[data-act=siteCat][data-k=hotel]').click());
+    await page.waitForFunction(() => /han cambiado desde entonces/.test(document.querySelector('main').textContent), null, {timeout: 5000});
+    await page.click('[data-act=sitesGet]');
+    await page.waitForFunction(() => /Hotel de archivo/.test(document.querySelector('main').textContent), null, {timeout: 15000});
+    assert.deepEqual(asked.slice(2), ['index', 'base/ES', 'hotel/ES']);
+    await page.evaluate(() => document.querySelector('[data-act=siteCat][data-k=hotel]').click());
+    await page.unroute(base); await page.unroute(overpass);
+  });
+
   await ok('compartir el plan desde el Panel con la hoja de compartir del móvil', async () => {
     await go('panel');
     await page.evaluate(() => { navigator.share = async d => { window.__shared = d; }; });

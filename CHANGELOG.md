@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.351.0 · 2026-12-24
+- ⛺ Los sitios útiles de la ruta (campings, agua, vaciado, hoteles, talleres…) ya no dependen de los servidores públicos de OpenStreetMap, que a menudo están saturados: la app baja unos archivos propios, solo los de los países de tu ruta, que se renuevan cada mes. (PR 285)
+- Si esos archivos no se pueden bajar, los pide a los servidores públicos como hasta ahora. (PR 285)
+- Para buscar sitios, tu ruta ya no sale del móvil, y la lista dice de qué fecha son los datos. (PR 285)
+
 ## 2.350.0 · 2026-12-23
 - 🛰️ El fondo «Satélite» del mapa no sale por ahora: la forma en que se usaba no cumplía las condiciones de Esri. Volverá con una clave gratuita. Si lo tenías elegido, verás el callejero o el mapa propio. (PR 282)
 - La búsqueda de sitios, talleres y límites en OpenStreetMap ya no usa el servidor de VK, empresa sancionada por la Unión Europea. Quedan dos servidores. (PR 282)
