@@ -331,6 +331,7 @@ Al fusionar en `main` solo las repite si el código no es idéntico al de un PR 
 | `pruebas.yml` | Cada PR y push a `main` | Todas las pruebas (en `main`, solo si ese código no se probó ya en su PR) |
 | `mapas.yml` | Al cambiar `tools/mapas.json`, cada tres meses o a mano | Recorta el mapa base de Protomaps por zona y lo sube a Hugging Face (secreto `HF_TOKEN`). Solo las zonas nuevas o cambiadas (`tools/mapas_plan.mjs`), para que las ya descargadas no pidan «Actualizar»; todas, cada trimestre |
 | `relieve.yml` | A mano o al cambiar `tools/relieve.json`, `tools/relieve.py` o `tools/mapas.json` | Sombreado de relieve por zona con Copernicus DEM, a Hugging Face |
+| `sitios.yml` | El día 5 de cada mes, a mano y de prueba en los PR | Lee la copia mundial de OpenStreetMap (almacén oficial en Amazon), saca los sitios útiles con `tools/sitios.sh` y sube un archivo por país y categoría al dataset de Hugging Face `Laranxo/viajar-sitios` (secreto `HF_TOKEN`) |
 | `fichas-hf.yml` | A mano o al cambiar `tools/mapas.json`, `tools/relieve.json`, `tools/hf_fichas.py` o `data/db.json` | Sube a Hugging Face la descripción (README) de los mapas y del relieve con la lista real de países y zonas |
 | `clima.yml` | A mano o al cambiar `tools/clima.py` o `tools/estaciones.py` | Descarga las normales de NASA POWER en `tools/clima_power.json` |
 | `mapa-ligero.yml` | A mano o al cambiar `tools/mapa_ligero_osm.py` | Saca de OpenStreetMap (Overpass) el mapa ligero de los países sin carreteras en Natural Earth (Andorra) y lo sube a `data/offline/` en la misma rama |

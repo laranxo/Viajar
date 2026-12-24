@@ -1,0 +1,61 @@
+# Sitios útiles de OpenStreetMap (campings, agua, vaciado, hoteles, talleres…) en un archivo por país y categoría, para que
+# la app no dependa de los servidores públicos de Overpass. tools/sitios.sh lee la copia mundial semanal de OpenStreetMap
+# (almacén oficial en Amazon, datos abiertos) y se sube a Hugging Face Laranxo/viajar-sitios (secreto HF_TOKEN, el de
+# Mapas), aplastando el historial para que no crezca. Tarda más de una hora. En un PR que toque estos archivos solo se
+# prueba, sin subir; a mano también se puede desmarcar «publicar».
+name: Sitios
+on:
+  schedule:
+    - cron: '17 2 5 * *'
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: 'Subir a Hugging Face (desmárcalo para solo medir)'
+        type: boolean
+        default: true
+  pull_request:
+    paths: ['tools/sitios.sh', 'tools/sitios.mjs', 'tools/planeta.py', '.github/workflows/sitios.yml']
+permissions:
+  contents: read
+concurrency:
+  group: sitios-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  sitios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Herramienta osmium
+        run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool && osmium --version
+      - name: Sitios de todo el mundo
+        run: tools/sitios.sh sitios && du -sh sitios && find sitios -type f | wc -l
+      - name: Comprobar que no falta nada
+        # una copia cortada dejaría a la app sin sitios: mejor quedarse con los archivos del mes anterior
+        run: node tools/sitios.mjs comprobar sitios
+      - name: Publicar en Hugging Face
+        # en el calendario no hay inputs: publica siempre (en las expresiones de Actions, null == false)
+        if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.publicar) }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          [ -n "$HF_TOKEN" ] || { echo "Falta el secreto HF_TOKEN (Settings › Secrets and variables › Actions)"; exit 1; }
+          python -m pip install --quiet 'huggingface_hub[hf_xet]'
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          repo, api = 'Laranxo/viajar-sitios', HfApi()
+          version = next(d for d in os.listdir('sitios') if d.startswith('v'))
+          api.create_repo(repo, repo_type='dataset', exist_ok=True)
+          # un solo commit: el índice y los archivos cambian a la vez. Las carpetas de otros formatos se quedan (apps sin actualizar)
+          api.upload_folder(folder_path='sitios', repo_id=repo, repo_type='dataset', delete_patterns=[version + '/**'],
+                            commit_message='Sitios de OpenStreetMap')
+          api.super_squash_history(repo_id=repo, repo_type='dataset')
+          print('Publicado en https://huggingface.co/datasets/' + repo)
+          PY
