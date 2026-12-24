@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Politique de confidentialité · Xeito Overland</title>
+<meta name="description" content="Quelles données Xeito Overland enregistre, ce qui sort du téléphone, qui le reçoit et comment l’effacer.">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="es" href="index.html">
+<link rel="alternate" hreflang="en" href="en.html">
+<link rel="alternate" hreflang="fr" href="fr.html">
+<link rel="alternate" hreflang="de" href="de.html">
+<link rel="alternate" hreflang="it" href="it.html">
+<link rel="stylesheet" href="../avisos/avisos.css">
+</head>
+<body>
+<header><a href="../" class="brand"><img src="../icon.svg" alt="" width="28" height="28"> Xeito Overland</a></header>
+<main>
+<nav class="small" aria-label="Langues"><a href="index.html" hreflang="es" lang="es">Español</a> · <a href="en.html" hreflang="en" lang="en">English</a> · <span aria-current="page">Français</span> · <a href="de.html" hreflang="de" lang="de">Deutsch</a> · <a href="it.html" hreflang="it" lang="it">Italiano</a></nav>
+<h1>Politique de confidentialité</h1>
+<p class="muted small">En vigueur depuis le 24 décembre 2026.</p>
+<ul class="intro">
+  <li>Sans compte, sans publicité et sans vendre de données à personne.</li>
+  <li>Ce que vous notez (voyages, dépenses, journal, photos, papiers) est enregistré uniquement sur votre téléphone : l’auteur ne peut pas le voir.</li>
+  <li>Certaines fonctions demandent des données à d’autres services par internet et ne leur envoient que le nécessaire pour répondre. C’est parfois un point de votre itinéraire ou <b>votre position</b>. La liste complète est ci-dessous.</li>
+  <li>L’appli compte de façon anonyme combien de téléphones l’utilisent. Cela se désactive dans Réglages › Confidentialité.</li>
+</ul>
+<h2>1. Qui est responsable de vos données</h2>
+<ul>
+  <li>L’auteur de Xeito Overland, qui signe « laranxo » (<a href="https://github.com/laranxo/viajar">projet sur GitHub</a>). C’est un projet personnel.</li>
+  <li>Pour toute question ou demande sur la confidentialité : <a href="mailto:viajar.overland@gmail.com">viajar.overland@gmail.com</a>.</li>
+  <li>Cette politique vaut pour l’appli Xeito Overland et pour ses pages sur laranxo.github.io/Viajar.</li>
+</ul>
+<h2>2. Ce qui est enregistré sur votre téléphone</h2>
+<ul>
+  <li>Vos voyages, itinéraires, véhicules, dépenses, journal, papiers, lieux, traces GPX, réglages, photos et notes vocales. Il n’y a ni serveur à nous ni copie dans le nuage.</li>
+  <li><b>Position :</b> seulement si vous l’autorisez et avec l’appli ouverte. Elle sert à vous situer sur la carte, naviguer, enregistrer le parcours et remplir où vous êtes. Ce que vous enregistrez reste sur le téléphone.</li>
+  <li><b>Micro :</b> seulement pendant que vous enregistrez une note vocale (une minute au plus). La note ne quitte pas le téléphone, sauf si vous la partagez ou l’incluez dans une copie.</li>
+  <li><b>Appareil photo et fichiers :</b> seulement la photo que vous prenez ou le fichier que vous choisissez.</li>
+  <li>Vous pouvez refuser ou retirer chaque autorisation dans les réglages du téléphone ; le reste de l’appli continue de fonctionner.</li>
+</ul>
+<h2>3. Ce qui sort du téléphone et qui le reçoit</h2>
+<ul>
+  <li><b>Km par la route :</b> les étapes de l’itinéraire vont à OSRM (FOSSGIS). Si vous mettez votre propre clé OpenRouteService (HeiGIT), elles vont là-bas, avec la clé et les dimensions et le poids du véhicule.</li>
+  <li><b>Votre parcours réel :</b> les points de votre journal ne vont à OSRM que si vous touchez « Tracer par la route » ou activez « Tracer mon parcours réel par la route ».</li>
+  <li><b>Météo, vent, alertes et incendies :</b> les points de l’itinéraire et, si vous avez autorisé la position, <b>votre position</b> vont à <a href="https://open-meteo.com/en/terms">Open-Meteo</a> et, en Amérique du Nord, aux services officiels NWS (États-Unis), Environnement Canada et NIFC. En route et Naviguer les renouvellent seuls pendant que vous les utilisez avec une connexion.</li>
+  <li><b>« Puis-je dormir ici ? » :</b> le point que vous touchez ou <b>votre position</b>, si vous le demandez pour l’endroit où vous êtes, vont aux serveurs Overpass (private.coffee et overpass-api.de) et, aux États-Unis, à l’inventaire des terres publiques PAD-US, hébergé sur ArcGIS (Esri).</li>
+  <li><b>Chercher ou ajouter un lieu :</b> ce que vous tapez, le point que vous touchez ou <b>votre position</b>, si vous ajoutez l’endroit où vous êtes, vont à Nominatim (<a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a>).</li>
+  <li><b>Type de chemin, croisements du roadbook et, si les fichiers de l’appli échouent, lieux, garages, stations-service et limites :</b> des points ou des zones de votre itinéraire ou de votre trace vont aux serveurs Overpass.</li>
+  <li><b>Cartes et altitudes :</b> le morceau de carte que vous regardez ou que traverse l’itinéraire est demandé à OpenStreetMap, OpenTopoMap, <a href="https://huggingface.co/privacy">Hugging Face</a> ou AWS ; si les altitudes échouent, les points de l’itinéraire vont à Open-Meteo.</li>
+  <li><b>Change :</b> ExchangeRate-API et currency-api (sur jsDelivr et Cloudflare). Pour le taux du jour, on envoie la date de la dépense, jamais le montant.</li>
+  <li><b>L’appli, ses données et les vidéos :</b> elles se téléchargent depuis GitHub et Hugging Face. On les demande par pays ou par zone, donc ces services peuvent en déduire où vous allez.</li>
+  <li><b>Annonces vocales et lecture à voix haute :</b> c’est le téléphone qui lit. Si la voix choisie fonctionne par internet, le texte lu parvient à son fournisseur (par exemple, Google).</li>
+  <li><b>Signaler à OpenStreetMap (⚑) :</b> seulement si vous l’envoyez. Votre texte et la position du lieu sont publiés comme note anonyme visible par tous.</li>
+  <li><b>Forum, Ko-fi et autres liens :</b> en les ouvrant, vous entrez sur le site d’un tiers, avec sa propre politique et peut-être des cookies. L’écran Forum charge la liste des sujets de Discourse.</li>
+  <li>Tous ces services voient l’adresse IP de votre connexion et des données de base du navigateur, comme tout site web, et les traitent selon leur propre politique. Certains sont hors de l’Union européenne, par exemple aux États-Unis. L’appli ne leur envoie jamais votre nom, vos photos ni le montant de vos dépenses.</li>
+</ul>
+<h2>4. Statistiques anonymes</h2>
+<ul>
+  <li>Chaque téléphone envoie un signal à GoatCounter au plus une fois par jour, par semaine et par mois, avec la version, la langue et si l’appli est installée. Il signale aussi, au plus une fois par jour, si vous avez créé un voyage, fait une copie, importé un GPX, enregistré un parcours ou activé Pro.</li>
+  <li>GoatCounter ajoute le navigateur, le système et le pays, sans cookies et <a href="https://www.goatcounter.com/help/privacy">sans garder votre IP</a>. Cela ne permet pas de savoir qui vous êtes.</li>
+  <li>Cela se désactive dans Réglages › Confidentialité › « Envoyer des statistiques anonymes ». Si votre navigateur demande à ne pas être suivi (Do Not Track ou Global Privacy Control), rien n’est envoyé.</li>
+</ul>
+<h2>5. Ce que vous envoyez vous-même</h2>
+<ul>
+  <li>Les copies, rapports, plans de retour, alertes de groupe et fichiers de synchronisation ne sortent que quand vous les partagez, vers la personne de votre choix. Certains contiennent votre position ou tout votre voyage : vérifiez à qui vous les envoyez.</li>
+  <li>Si vous envoyez une suggestion par e-mail, l’auteur reçoit votre adresse, votre texte et, sauf si vous décochez la case, les données techniques que vous voyez avant l’envoi (version, écran, navigateur et dernières erreurs). L’e-mail est conservé dans Gmail (Google).</li>
+  <li>Si vous demandez un code Pro, l’auteur reçoit le code anonyme de votre téléphone.</li>
+</ul>
+<h2>6. À quoi elles servent et sur quelle base légale</h2>
+<ul>
+  <li>Fournir la fonction que vous demandez (km, météo, cartes, recherche) : c’est nécessaire pour vous rendre le service.</li>
+  <li>Utiliser votre position, l’appareil photo ou le micro : votre autorisation, que vous pouvez retirer quand vous voulez.</li>
+  <li>Compter les utilisateurs de façon anonyme : l’intérêt légitime de savoir si l’appli est utilisée. Vous pouvez vous y opposer en le désactivant.</li>
+  <li>Répondre à vos messages : l’intérêt légitime de vous aider et d’améliorer l’appli.</li>
+  <li>Il n’y a ni profilage, ni publicité, ni décision automatisée.</li>
+</ul>
+<h2>7. Combien de temps elles sont gardées et comment les effacer</h2>
+<ul>
+  <li><b>Sur votre téléphone :</b> jusqu’à ce que vous les effaciez. Vous pouvez supprimer chaque voyage, dépense, photo ou profil dans l’appli.</li>
+  <li><b>Tout d’un coup :</b> sur Android, effacez les données du site laranxo.github.io dans les réglages du navigateur, ou en désinstallant l’appli si cela vous est proposé. Sur iPhone, supprimez l’appli de l’écran d’accueil. C’est irréversible : faites d’abord une copie si vous y tenez.</li>
+  <li><b>Statistiques :</b> uniquement des totaux, 25 mois au plus.</li>
+  <li><b>E-mails :</b> le temps nécessaire pour y répondre, et effacés plus tôt si vous le demandez à <a href="mailto:viajar.overland@gmail.com">viajar.overland@gmail.com</a>.</li>
+  <li><b>Notes OpenStreetMap et messages du forum :</b> ils sont publics et conservés par ces services ; c’est à eux qu’il faut demander de les effacer.</li>
+</ul>
+<h2>8. Sécurité</h2>
+<ul>
+  <li>Toutes les connexions sont chiffrées (https).</li>
+  <li>Ce qui est enregistré sur le téléphone est protégé par le verrouillage du téléphone : l’appli n’ajoute pas d’autre mot de passe.</li>
+  <li>Les copies que vous exportez contiennent vos données non chiffrées : gardez-les en lieu sûr.</li>
+</ul>
+<h2>9. Vos droits</h2>
+<ul>
+  <li>Vous pouvez demander l’accès, la rectification, l’effacement, l’opposition, la limitation et la portabilité de vos données en écrivant à <a href="mailto:viajar.overland@gmail.com">viajar.overland@gmail.com</a>.</li>
+  <li>L’auteur n’a que les messages que vous lui envoyez. Le reste est sur votre téléphone : vous le voyez et le corrigez dans l’appli, et vous l’emportez dans Réglages › Mes données › « Tout emporter ».</li>
+  <li>Si vous pensez que quelque chose n’est pas fait correctement, vous pouvez saisir l’<a href="https://www.aepd.es">Agence espagnole de protection des données</a> ou l’autorité de votre pays.</li>
+</ul>
+<h2>10. Mineurs</h2>
+<ul>
+  <li>L’appli ne s’adresse pas aux enfants et ne recueille pas sciemment leurs données.</li>
+</ul>
+<h2>11. Changements de cette politique</h2>
+<ul>
+  <li>Si elle change, la date ci-dessus est mise à jour. Les changements importants figurent aussi dans les Nouveautés de l’appli.</li>
+</ul>
+<p class="small"><a href="../">Ouvrir Xeito Overland</a></p>
+</main>
+</body>
+</html>

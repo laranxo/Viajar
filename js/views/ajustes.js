@@ -27,7 +27,7 @@ import {adminCard} from '../adminui.js';
 import {reveal} from '../fold.js';
 import {backupBox, syncBox, profilesBox, deviceBox, fillDevice} from '../datosui.js';
 import {photosBox} from '../originalsui.js';
-import {onlineBox, netBox, privacyBox} from '../netui.js';
+import {onlineBox, netBox, privacyBox, policyLink} from '../netui.js';
 /** Licencia del código (LICENSE.md del repositorio). */
 const LICENSE = {url: 'https://github.com/laranxo/viajar/blob/main/LICENSE.md', name: 'PolyForm Noncommercial 1.0.0'}; // i18n: no (nombre propio)
 
@@ -101,7 +101,7 @@ const aboutBox = () => html`<h2 id="acerca">${t('set.about')} ${hq('ajustes.acer
     <div class="small" id="aviso">${tmd('app.notice')}</div>
     <p class="small muted">${t('set.aboutNote')}</p>
     ${thanksLine()}
-    <p class="small muted">${th('set.license', {lic: link(LICENSE.url, LICENSE.name)})}</p>
+    <p class="small muted">${th('set.license', {lic: link(LICENSE.url, LICENSE.name)})} · ${policyLink()}</p>
     <div class="row">${feedbackBtn(t('set.suggest'), 'idea', '', '')}</div></div>`;
 
 /** Grupos de Ajustes (n.º 8 de «más intuitiva», Manu 2026-12-20): id, clave del título set.grp.<id> y sus bloques. */

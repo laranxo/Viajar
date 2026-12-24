@@ -8,7 +8,7 @@ import {SERVICES, netState} from './netlog.js';
 import {field, link, actionBar} from './components.js';
 import {on, commit, render} from './events.js';
 import {toast, fdate, list} from './util.js';
-import {t} from './i18n.js';
+import {t, getLang} from './i18n.js';
 import {MAPS_URL, RELIEF_URL} from './basemap.js';
 import {statsCode, statsOn, setStatsOn, privacySignal, counting, noteSeen, markNoteSeen, lastSent, sendStats} from './stats.js';
 import {goTo} from './nav.js';
@@ -31,6 +31,8 @@ on('change', 'reliefUrl', el => { S.settings.reliefUrl = el.value.trim(); return
 /* ---------- Privacidad ---------- */
 /** Política de privacidad de GoatCounter, el contador de usuarios. */
 const GC_PRIVACY = 'https://www.goatcounter.com/help/privacy';
+/** Enlace a la política de privacidad, la página pública privacidad/ en el idioma de la app (español: index.html). */
+export const policyLink = () => html`<a href="privacidad/${getLang() === 'es' ? 'index' : getLang()}.html" target="_blank" rel="noopener">${t('set.policy')}</a>`;
 /** Interruptor de privacidad de este móvil (apagado de serie). */
 const optSwitch = k => html`<label class="btn"><input type="checkbox" data-ch="setFlag" data-s="${k}" ${optIn(k) ? 'checked' : ''}> ${t(`set.${k}`)}</label>`;
 /** Privacidad: contador anónimo de usuarios (GoatCounter) y los interruptores de lo que sale a la red. */
@@ -42,6 +44,7 @@ export function privacyBox() {
     ${tmd('set.privacyData')}
     <div class="small muted note">${tmd('set.privacyNet', {list: list(Object.values(SERVICES))})}</div>
     <details class="small"><summary>${t('set.flows.t')}</summary>${tmd('set.flows')}</details>
+    <p class="small">${policyLink()}</p>
     ${optSwitch('autoUpdate')}
     <div class="small muted note">${tmd('set.autoUpdateWhat')}</div>
     ${optSwitch('autoTrace')}

@@ -12,6 +12,7 @@ Vive **dentro de la app**, en todos sus idiomas (español, inglés, francés, al
 | Ayuda de cada pantalla, Ayuda completa con buscador, glosario e impresión | Botón «?» de la cabecera |
 | Primeros pasos y tutoriales guiados | En la Ayuda |
 | Novedades de cada versión | Ajustes › Acerca de, y «Qué trae» en el aviso de versión nueva (de [`CHANGELOG.md`](../CHANGELOG.md)) |
+| Política de privacidad | Página pública [`privacidad/`](../privacidad/index.html), en los cinco idiomas; enlazada en Ajustes › Privacidad y Acerca de |
 | Aviso sobre los datos | Panel (una vez), Países › Fuentes y Ajustes › Acerca de |
 
 Fuera de la app, el [README](../README.md) explica qué es, cómo instalarla en Android e iPhone, las fuentes de datos y

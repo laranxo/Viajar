@@ -1,4 +1,4 @@
-/* Página pública de avisos (avisos/index.html): los colores de la app, claro «Expedición moderna» y oscuro «Salpicadero nocturno». */
+/* Páginas públicas: avisos (avisos/index.html) y política de privacidad (privacidad/): los colores de la app, claro «Expedición moderna» y oscuro «Salpicadero nocturno». */
 :root { --bg: #f6f8f8; --fg: #1d2b2c; --card: #fff; --mut: #5b6b6c; --acc: #0e7c86; --bad: #b3261e; --line: #d8e1e2; }
 @media (prefers-color-scheme: dark) { :root { --bg: #14171a; --fg: #e8e6e1; --card: #1e2226; --mut: #a7a39a; --acc: #ffb020; --bad: #ff6b5e; --line: #33383d; } }
 * { box-sizing: border-box; }
