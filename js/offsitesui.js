@@ -3,7 +3,7 @@
 import {html} from './html.js';
 import {t} from './i18n.js';
 import {hq} from './helpitems.js';
-import {scn} from './model.js';
+import {scn, DB} from './model.js';
 import {cname} from './countries.js';
 import {compute} from './calc.js';
 import {actionBar, abc, options, zoneRow} from './components.js';
@@ -21,7 +21,7 @@ let pub = null, busy = '';
 /** Lo publicado; se pide una vez por sesión, y otra si falló. */
 const published = async () => pub ||= navigator.onLine ? await publishedCountries() : null;
 /** Países de la ruta activa con archivos publicados que faltan en el móvil o tienen una copia más antigua. */
-const routeTodo = (P, saved) => compute(scn()).crossed.filter(c => P?.sizes[c] && saved[c]?.date !== P.date);
+const routeTodo = (P, saved) => compute(scn()).crossed.filter(c => P?.sizes[c] && !(saved[c]?.date >= P.date));
 
 /** Filas: países de tu ruta y guardados, con lo que ocupan y su fecha, y un desplegable con los demás. */
 export async function fillOffSites() {
@@ -29,10 +29,10 @@ export async function fillOffSites() {
   const [P, saved] = await Promise.all([published(), savedCountries()]), box = $('#offsites');
   if (!box) return; // cambió de pantalla mientras llegaba la lista
   const mine = compute(scn()).crossed, todo = routeTodo(P, saved), size = cs => mb(cs.reduce((n, c) => n + P.sizes[c], 0));
-  const rows = [...new Set([...mine.filter(c => P?.sizes[c]), ...Object.keys(saved)])], rest = Object.keys(P?.sizes || {}).filter(c => !rows.includes(c));
+  const rows = [...new Set([...mine.filter(c => P?.sizes[c]), ...Object.keys(saved)])], rest = Object.keys(P?.sizes || {}).filter(c => DB.countries[c] && !rows.includes(c));
   const byName = cs => cs.map(c => [c, cname(c)]).sort((a, b) => abc(a[1], b[1])), off = busy ? 'disabled' : '';
   const get = (c, label) => html`<button class="sm pri" data-act="offGet" data-c="${c}" ${off}>${label}</button>`;
-  const row = ([c, name]) => { const s = saved[c], fresh = P?.sizes[c] && s?.date !== P.date;
+  const row = ([c, name]) => { const s = saved[c], fresh = P?.sizes[c] && !(s?.date >= P.date);
     return zoneRow({name, route: mine.includes(c), info: s ? t('off.saved', {mb: mb(s.bytes), date: fdate(s.date)}) : t('map.own.mb', {mb: size([c])}),
       btns: html`${!s ? get(c, t('map.zone.save')) : fresh ? get(c, t('map.own.update', {mb: size([c])})) : ''}${s ? html`<button class="sm danger" data-act="offDel" data-c="${c}" ${off}>${t('map.own.remove')}</button>` : ''}`}); };
   box.innerHTML = String(html`${P ? '' : html`<p class="muted">${t('off.none')}</p>`}
@@ -49,6 +49,7 @@ async function get(countries) {
   await fillOffSites();
   try {
     const done = await saveCountries(countries, {ask: okBig, onStep: (i, n) => { busy = t('site.downloading', {i, n}); const b = $('[data-act=offRoute]'); if (b) b.textContent = busy; }});
+    pub = null; // puede haber una lista más nueva que la de esta pantalla
     if (!done.stop) toast(t('off.done', {list: list(done.map(cname))}));
   } catch (e) { toast(navigator.onLine ? t('map.own.fail', {msg: e.message}) : t('map.zone.fail')); }
   busy = '';

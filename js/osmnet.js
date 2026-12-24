@@ -6,7 +6,7 @@ import {legKey, legLine, cachedRoute, nearestCountry, isScarceZone, pointsAlongL
 import {osmPoint, parseOsmSites, routeBoxes, sitesQuery, sitesKey, sitesFresh, BOXES_PER_QUERY, SITE_CORRIDOR, SITES_SOURCE, SITES_FORMAT, routeKey} from './sites.js';
 import {bigMobile} from './metered.js';
 import {sitesFromFiles, fuelFromFiles, shopsFromFiles, inBoxes} from './sitefiles.js';
-import {today, sleep, haversine} from './util.js';
+import {today, sleep, haversine, segDist} from './util.js';
 import {t} from './i18n.js';
 import {logNet} from './netlog.js';
 import {shopKind, SHOP_LABELS, hasEngine, routeProfile} from './vehicles.js';
@@ -72,6 +72,10 @@ export function parseOsmFuel(json, date = today()) {
   }).filter(p => p.lat != null && p.diesel !== 'no');
 }
 
+/** ¿Sin conexión? (en las pruebas sin navegador no se sabe: se intenta). */
+const offline = () => navigator.onLine === false;
+/** ¿Son los datos de los países guardados más antiguos que los que ya hay en old? Entonces se quedan los que hay. */
+const older = (got, old) => got.saved && !!old && got.date < (old.data || old.date);
 /** Permiso de serie para bajar archivos sin preguntar: no con datos móviles si ocupan mucho. */
 const smallOnly = b => !bigMobile(b);
 /** Gasolineras de OpenStreetMap en las zonas de suministro escaso de la ruta (una vez al mes o si cambia la zona). */
@@ -82,12 +86,14 @@ export async function updateOsmFuel(sc) {
   const key = bbox.join(','), old = S.live.osmFuel;
   if (old?.key === key && (Date.now() - new Date(old.date)) / 864e5 < OSM_FUEL_MAX_DAYS) return 0;
   // de los archivos por país; si no se pueden bajar, de Overpass. Con datos móviles, si ocupan mucho, otro día
-  const got = await fuelFromFiles(bbox, {need: [...new Set(pts.map(p => p.country))], ask: smallOnly}).catch(() => null);
-  if (got?.stop) return 0;
+  const need = [...new Set(pts.map(p => p.country))], lines = sc.legs.filter(l => [l.a, l.b].every(id => isScarceZone(place(id)))).map(legLine);
+  const got = await fuelFromFiles(bbox, {need, lines, ask: smallOnly}).catch(() => null);
+  if (got?.stop || got && old?.key === key && older(got, old) || !got && offline()) return 0;
   const {json} = got ? {json: {elements: got.items}} : await overpass('fuel', `[out:json][timeout:90];nwr["amenity"="fuel"](${key});out center tags;`); // i18n: no (consulta)
   if (!json) return 0;
   const points = parseOsmFuel(json);
-  S.live.osmFuel = {key, date: today(), points};
+  // de un país guardado, la fecha de los datos: si son viejos, se vuelve a mirar en cuanto haya conexión
+  S.live.osmFuel = {key, date: got?.saved ? got.date : today(), points, ...(got ? {data: got.date} : {})};
   return points.length;
 }
 
@@ -120,11 +126,22 @@ const SHOP_TESTS = {
 };
 /** Talleres guardados por país como mucho: en Alemania hay decenas de miles. */
 export const SHOPS_MAX = 400;
+/** Menor y mayor valor de una coordenada (k). */
+const range = (es, k) => es.reduce(([a, b], x) => [Math.min(a, x[k]), Math.max(b, x[k])], [180, -180]);
 /** Los max mejores: primero los de la marca y, después, los más cercanos a la ruta de sc. */
 export function nearestShops(elements, brand, sc, max = SHOPS_MAX) {
   if (elements.length <= max) return elements;
-  const line = (sc?.legs || []).flatMap(legLine), step = Math.max(1, Math.ceil(line.length / 100)), pts = line.filter((_, i) => i % step === 0);
-  const rank = new Map(elements.map(e => [e, [brand && hasBrand(e.tags, brand) ? 0 : 1, pts.length ? Math.min(...pts.map(p => haversine(p, e))) : 0]]));
+  // la línea de la ruta en trozos de unos 5 km, sin los que quedan lejos del país: hay decenas de miles de talleres que medir
+  const [s, n] = range(elements, 'lat'), [w, e] = range(elements, 'lon');
+  const segs = (sc?.legs || []).flatMap(l => {
+    const line = legLine(l), out = [];
+    let a = line[0];
+    line.forEach((p, i) => { if (i && (i === line.length - 1 || haversine(a, p) > 5)) { out.push([a, p]); a = p; } });
+    return out;
+  });
+  const inside = ([a, b]) => Math.max(a.lat, b.lat) >= s - 1 && Math.min(a.lat, b.lat) <= n + 1 && Math.max(a.lon, b.lon) >= w - 1 && Math.min(a.lon, b.lon) <= e + 1;
+  const near = segs.filter(inside), use = near.length ? near : segs;
+  const rank = new Map(elements.map(x => [x, [brand && hasBrand(x.tags, brand) ? 0 : 1, use.reduce((m, [a, b]) => Math.min(m, segDist(x, a, b).d), 1e9)]]));
   return [...elements].sort((a, b) => rank.get(a)[0] - rank.get(b)[0] || rank.get(a)[1] - rank.get(b)[1]).slice(0, max);
 }
 /** Qué se busca en OpenStreetMap según el tipo de taller (shopKind del vehículo). */
@@ -150,6 +167,9 @@ export async function updateOsmShops(country, {ask = smallOnly} = {}) {
   const q = `[out:json][timeout:120];area["ISO3166-1"="${country}"][admin_level=2]->.a;(${SHOP_QUERIES[kind]}${brandQuery(brand)});out center tags 400;`; // i18n: no
   const got = await shopsFromFiles(country, kind, g => SHOP_TESTS[kind](g) || !!g.shop && !!brand && hasBrand(g, brand), {ask}).catch(() => null);
   if (got?.stop) return undefined;
+  if (!got && offline()) return null;
+  const old = S.live.osmShops?.[country];
+  if (got && old?.kind === kind && old.brand === (brand?.id || '') && older(got, old)) return old.items.length;
   const {json} = got ? {json: {elements: nearestShops(got.items, brand, scn())}} : await overpass('shops', q);
   if (!json) return null;
   const items = parseOsmShops(json, country, today(), kind, brand);
@@ -189,10 +209,13 @@ async function fetchSites(sc, {force = false, ask = smallOnly} = {}) {
   const boxes = routeBoxes(legs.map(legLine).filter(l => l.length)), saved = {key, fmt: SITES_FORMAT, date: today(), ...SITES_SOURCE};
   sitesStep(0, 0); // el botón lo dice ya, mientras llega la lista de archivos
   // sin archivos (el motivo queda en «Probar conexiones»), se piden a Overpass
-  const got = await sitesFromFiles(boxes, cats, {ask, onStep: sitesStep, need: compute(sc).crossed}).catch(() => null);
+  const got = await sitesFromFiles(boxes, cats, {ask, onStep: sitesStep, need: compute(sc).crossed, lines: legs.map(legLine)}).catch(() => null);
+  if (!got && offline()) return {n: 0, offline: true};
   if (!got) return sitesFromOverpass(legs, boxes, cats, saved);
   if (got.stop) return {n: 0, stop: true};
-  S.live.osmSites = {...saved, data: got.date, items: nearRoute(legs, got.items)};
+  if (old?.key === key && old.fmt === SITES_FORMAT && !old.partial && older(got, old)) return {n: force ? old.items.length : 0};
+  // de los países guardados, la fecha de los datos: si son viejos, se vuelven a pedir en cuanto haya conexión
+  S.live.osmSites = {...saved, date: got.saved ? got.date : saved.date, data: got.date, items: nearRoute(legs, got.items)};
   await save();
   return {n: S.live.osmSites.items.length};
 }

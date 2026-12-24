@@ -23,14 +23,16 @@ const touches = ([s, w, n, e], cells) => {
 };
 /** Grupos de archivos de los sitios de la ruta: el de las categorías de siempre y el de cada opcional elegida. */
 const siteGroups = cats => ['base', ...OPT_CATS.filter(k => cats.includes(k))];
-/** Archivos de una lista ({files: {grupo: [{f, c, b, cells}]}}) de esos grupos que cumplen ok(f): [{path, group, c, bytes, cells}]. */
-const filesOf = (index, groups, ok) => groups.flatMap(g => (index.files[g] || []).filter(f => /^[A-Z]{2}(-\d+)?$/.test(f.f) && ok(f))
-  .map(f => ({path: `${g}/${f.f}.json.gz`, group: g, c: f.f.slice(0, 2), bytes: +f.b || 0, cells: f.cells})));
+/** Natural Earth separa el Sáhara Occidental (EH); en la app sus lugares son de Marruecos. */
+const OWNER = {EH: 'MA'};
+const ownerOf = f => OWNER[f.f.slice(0, 2)] || f.f.slice(0, 2);
+/** Archivos de una lista ({files: {grupo: [{f, b, cells}]}}) de esos grupos que cumplen ok: [{path, group, c (país), bytes, cells}]. */
+const filesOf = (index, groups, ok = () => true) => groups.flatMap(g => (index.files[g] || []).filter(f => /^[A-Z]{2}(-\d+)?$/.test(f.f))
+  .map(f => ({path: `${g}/${f.f}.json.gz`, group: g, c: ownerOf(f), bytes: +f.b || 0, cells: f.cells}))).filter(ok);
 /** Archivos que hacen falta para esos rectángulos. [{path, group, c, bytes, cells}] */
 export const pickFiles = (index, boxes, groups) => filesOf(index, groups, f => boxes.some(b => touches(b, f.cells)));
-
 /** Archivos de un país: de esos grupos o, sin ellos, de todos. */
-const countryFiles = (index, c, groups = Object.keys(index.files).filter(g => /^[a-z]+$/.test(g))) => filesOf(index, groups, f => f.f.slice(0, 2) === c);
+const countryFiles = (index, c, groups = Object.keys(index.files).filter(g => /^[a-z]+$/.test(g))) => filesOf(index, groups, f => f.c === c);
 const sumOf = files => files.reduce((n, f) => n + f.bytes, 0);
 
 const str = (v, n) => typeof v === 'string' && v ? v.slice(0, n) : undefined;
@@ -83,13 +85,16 @@ async function getItems(bytes, path, date) {
 /* ---------- Países enteros guardados en el móvil ---------- */
 /** Clave en IndexedDB de la lista de países guardados: {país: {date, fmt, bytes, files: [{path, group, c, bytes, cells}]}}. */
 const SAVED = 'pois:lista';
+/** Casillas de cada país ([{c, cells}], de la lista publicada): sin conexión dicen por qué países pasa la ruta. */
+const COVER = 'pois:casillas';
 const fileKey = path => 'pois:' + path;
-/** Países guardados enteros: {país: {date, fmt, bytes, files}} ({} si no hay o no se puede leer). */
-export const savedCountries = async () => await store.get(SAVED).catch(() => null) || {};
+const readSaved = async () => await store.get(SAVED) || {};
+/** Países guardados enteros: {país: {date, fmt, bytes, files}} ({} si no hay o no se puede leer: para guardar encima, readSaved). */
+export const savedCountries = () => readSaved().catch(() => ({}));
 /** Lo publicado: {date, sizes: {país: bytes}} de los países enteros, o null sin conexión. */
 export async function publishedCountries() {
   const index = await getIndex('sites').catch(() => null), sizes = {};
-  for (const f of index ? filesOf(index, Object.keys(index.files), () => true) : []) sizes[f.c] = (sizes[f.c] || 0) + f.bytes;
+  for (const f of index ? filesOf(index, Object.keys(index.files)) : []) sizes[f.c] = (sizes[f.c] || 0) + f.bytes;
   return index && {date: index.date, sizes};
 }
 /**
@@ -103,6 +108,7 @@ export async function saveCountries(countries, {ask = () => true, onStep = () =>
   const todo = countries.map(c => [c, countryFiles(index, c)]).filter(([, fs]) => fs.length);
   const total = todo.reduce((n, [, fs]) => n + fs.length, 0), done = [];
   if (!ask(sumOf(todo.flatMap(([, fs]) => fs)))) return {stop: true};
+  const cover = filesOf(index, ['base']).map(({c, cells}) => ({c, cells}));
   let i = 0;
   for (const [c, files] of todo) {
     const ops = [];
@@ -113,32 +119,45 @@ export async function saveCountries(countries, {ask = () => true, onStep = () =>
       ops.push([fileKey(f.path), b]);
     }
     // archivos y lista en una sola transacción: un país está entero o no está
-    const list = await savedCountries(), old = (list[c]?.files || []).map(f => f.path).filter(p => !files.some(f => f.path === p));
+    const list = await readSaved(), old = (list[c]?.files || []).map(f => f.path).filter(p => !files.some(f => f.path === p));
     list[c] = {date: index.date, fmt: SITES_FORMAT, bytes: sumOf(files), files};
-    await store.batch([...ops, ...old.map(p => [fileKey(p), undefined]), [SAVED, list]]);
+    await store.batch([...ops, ...old.map(p => [fileKey(p), undefined]), [SAVED, list], [COVER, cover]]);
     done.push(c);
   }
   return done;
 }
 /** Borra del móvil un país guardado. */
 export async function dropCountry(c) {
-  const {[c]: gone, ...list} = await savedCountries();
+  const {[c]: gone, ...list} = await readSaved();
   if (gone) await store.batch([...gone.files.map(f => [fileKey(f.path), undefined]), [SAVED, list]]);
 }
 
 /** Países guardados que esta versión sabe leer. */
 const readable = async () => Object.fromEntries(Object.entries(await savedCountries()).filter(([, s]) => s.fmt === SITES_FORMAT));
-/** ¿Están guardados enteros todos esos países? Entonces se puede buscar en ellos sin conexión. */
-export const allSaved = async countries => { const saved = await readable(); return countries.length > 0 && countries.every(c => saved[c]); };
+/** Puntos de una línea ([{lat, lon}]), con otros intermedios para que ningún salto pase de un cuarto de grado. */
+const dense = line => line.flatMap((p, i) => {
+  const q = line[i + 1], n = q ? Math.ceil(Math.max(Math.abs(q.lat - p.lat), Math.abs(q.lon - p.lon)) * 4) || 1 : 1;
+  return Array.from({length: n}, (_, k) => k ? {lat: p.lat + (q.lat - p.lat) * k / n, lon: p.lon + (q.lon - p.lon) * k / n} : p);
+});
+/**
+ * ¿Bastan los países guardados (saved)? Tienen que estar los de need y los que cruzan las líneas de lines, aunque no haya
+ * parada en ellos. En una casilla con varios países (una frontera) basta con uno: no se sabe en cuál de ellos está la línea.
+ */
+async function enough(saved, need, lines) {
+  if (!need.length || !need.every(c => saved[c])) return false;
+  const cover = await store.get(COVER).catch(() => null) || [], cells = new Map();
+  for (const p of lines.flatMap(dense)) cells.set(Math.floor(p.lat) + ',' + Math.floor(p.lon), [p.lat, p.lon, p.lat, p.lon]);
+  return [...cells.values()].every(b => { const here = cover.filter(f => touches(b, f.cells)); return !here.length || here.some(f => saved[f.c]); });
+}
 
 /**
  * Lo que interesa (pickItems(items)) de los archivos que elige pick(index): los publicados, sin volver a bajar los guardados
- * que sean de la misma fecha. Si no hay red, algo falla o ask dice que no, los guardados, si están enteros los países de
- * need. ask(bytes) y onStep(i, n), como en saveCountries. Devuelve {date (de los datos), items} o {stop: true}; lanza un
- * error si falta algún archivo: a medias no vale, porque faltaría un país.
+ * que sean de la misma fecha. Si no hay red, algo falla o ask dice que no, los guardados, si bastan (enough, con need y
+ * lines). ask(bytes) y onStep(i, n), como en saveCountries. Devuelve {date (de los datos), items, saved: true si no son los
+ * publicados ahora} o {stop: true}; lanza un error si falta algún archivo: a medias no vale, porque faltaría un país.
  */
-async function readFiles(pick, pickItems, {key, need = [], ask = () => true, onStep = () => {}}) {
-  const have = Object.values(await readable()).flatMap(s => s.files.map(f => ({...f, date: s.date})));
+async function readFiles(pick, pickItems, {key, need = [], lines = [], ask = () => true, onStep = () => {}}) {
+  const saved = await readable(), have = Object.values(saved).flatMap(s => s.files.map(f => ({...f, date: s.date})));
   /** Lee esos archivos de uno en uno: cada uno ocupa varios MB en memoria hasta quedarse con lo que interesa. */
   const read = async files => {
     const items = [];
@@ -157,12 +176,12 @@ async function readFiles(pick, pickItems, {key, need = [], ask = () => true, onS
   };
   const got = await published().catch(error => ({error}));
   if (got.items) return got;
-  if (await allSaved(need)) {
+  if (await enough(saved, need, lines)) {
     const groups = {};
     for (const f of have) (groups[f.group] ||= []).push({f: f.path.split('/')[1].replace('.json.gz', ''), b: f.bytes, cells: f.cells});
     const files = pick({files: groups}).map(f => ({...f, local: true, date: have.find(x => x.path === f.path).date}));
     // la fecha más antigua: la que hay que decir si los países se guardaron en meses distintos
-    return {date: files.map(f => f.date).sort()[0] || '', items: await read(files)};
+    return {date: files.map(f => f.date).sort()[0] || need.map(c => saved[c].date).sort()[0], items: await read(files), saved: true};
   }
   if (got.error) throw got.error;
   return got;
@@ -170,7 +189,7 @@ async function readFiles(pick, pickItems, {key, need = [], ask = () => true, onS
 
 /**
  * Sitios de los archivos que caen en los rectángulos de la ruta, con las categorías opcionales elegidas. opts: need (los
- * países de la ruta), ask y onStep. Devuelve {date, items}, {stop: true} o un error (readFiles).
+ * países de la ruta), lines (sus líneas), ask y onStep. Devuelve {date, items}, {stop: true} o un error (readFiles).
  */
 export async function sitesFromFiles(boxes, cats, opts = {}) {
   const r = await readFiles(I => pickFiles(I, boxes, siteGroups(cats)), items => cleanSites(items.filter(p => inBoxes(p, boxes))), {key: 'sites', ...opts});
@@ -182,5 +201,7 @@ export const fuelFromFiles = (box, opts = {}) =>
 /** Archivo de talleres y tiendas de cada tipo de vehículo (shopKind). */
 export const SHOP_FILES = {camion: 'motor', coche: 'motor', moto: 'moto', bici: 'bici', pie: 'pie'};
 /** Talleres y tiendas de un país para un tipo de vehículo que cumplen keep(tags): {date, items}, {stop: true} o un error (readFiles). */
-export const shopsFromFiles = (country, kind, keep, opts = {}) =>
-  readFiles(I => countryFiles(I, country, [SHOP_FILES[kind]]), items => cleanRaw(items).filter(e => keep(e.tags)), {key: 'shops', need: [country], ...opts});
+export const shopsFromFiles = (country, kind, keep, opts = {}) => readFiles(I => {
+  if (!countryFiles(I, country).length) throw new Error(country); // no se publica: que se pregunte a Overpass
+  return countryFiles(I, country, [SHOP_FILES[kind]]);
+}, items => cleanRaw(items).filter(e => keep(e.tags)), {key: 'shops', need: [country], ...opts});

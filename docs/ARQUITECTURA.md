@@ -185,7 +185,7 @@ estado antiguo real.
 | | `db` | Última `data/db.json` recibida (para comparar versiones) | `model.js` |
 | | `img:<id>` | Fotos de tickets y documentos, en binario `{type, buf}` | `photos.js` |
 | | `sync:sent` | Últimos envíos para sincronizar por archivo | `sync.js` |
-| IndexedDB, almacén `kv` | `pois:lista` y `pois:<grupo>/<archivo>.json.gz` | Países guardados en Mapa › «Sitios sin conexión», tal como se publican (comprimidos); comunes a todos los perfiles | `sitefiles.js` |
+| IndexedDB, almacén `kv` | `pois:lista`, `pois:casillas` y `pois:<grupo>/<archivo>.json.gz` | Países guardados en Mapa › «Sitios sin conexión», tal como se publican (comprimidos); comunes a todos los perfiles | `sitefiles.js` |
 | localStorage | `xo.<clave>` | Respaldo de todo lo anterior solo si el navegador no tiene IndexedDB (si lo tiene pero no abre, se rechaza: nunca se guarda aparte) | `store.js` |
 | | `xo.mapas` | Mapas que faltan a los que ya se dijo que no, por viaje (cada móvil tiene los suyos) | `mapask.js` |
 | | `xo.ventana` | Marca de este almacenamiento en el nombre de los candados de ventana (solo compiten las ventanas con los mismos datos) | `onewin.js` |

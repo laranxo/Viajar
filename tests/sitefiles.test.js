@@ -3,14 +3,15 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
-import {data} from './fakeidb.mjs'; // los países enteros solo se guardan con IndexedDB
+import {data, fail} from './fakeidb.mjs'; // los países enteros solo se guardan con IndexedDB
 import './helpers.mjs';
 import {VTYPES} from '../js/vehicles.js';
 import {setBaseDB, setState, newScenario, DB, S} from '../js/model.js';
-import {pickFiles, cleanSites, cleanRaw, sitesFromFiles, fuelFromFiles, shopsFromFiles, savedCountries, saveCountries, dropCountry, allSaved, publishedCountries, inBoxes, SITES_URL, SITES_INDEX} from '../js/sitefiles.js';
+import {pickFiles, cleanSites, cleanRaw, sitesFromFiles, fuelFromFiles, shopsFromFiles, savedCountries, saveCountries, dropCountry, publishedCountries, inBoxes, SITES_URL, SITES_INDEX} from '../js/sitefiles.js';
 import {updateOsmSites, updateOsmFuel, updateOsmShops, nearestShops, SHOPS_MAX, sitesProgress} from '../js/osmnet.js';
 import {routeBoxes, SITES_FORMAT, SITE_CATS} from '../js/sites.js';
 import {legLine} from '../js/geo.js';
+import {compute} from '../js/calc.js';
 import {packCells} from '../tools/sitios.mjs';
 
 setState(null);
@@ -168,6 +169,10 @@ test('con muchos talleres quedan los de la marca y los más cercanos a la ruta',
   assert.equal(got.length, SHOPS_MAX);
   assert.deepEqual(got.slice(0, 2).map(e => e.id), [9999, 9998]);
   assert.equal(nearestShops(many.slice(0, 5), null, sc).length, 5);
+  // a mitad de un tramo largo, lejos de sus dos extremos, cuenta la línea
+  const l = sc.legs.find(x => x.terrain !== 'ferry'), ln = legLine(l), a = ln[0], b = ln.at(-1), mid = raw(7777, (a.lat + b.lat) / 2, (a.lon + b.lon) / 2, {shop: 'truck'});
+  const around = many.map((x, i) => ({...x, lat: a.lat + 0.6 + i / 1e4, lon: a.lon + 0.6}));
+  assert.equal(nearestShops([...around, mid], null, {legs: [l]})[0].id, 7777);
   assert.equal(nearestShops(many, null, null).length, SHOPS_MAX, 'sin ruta');
 });
 
@@ -196,7 +201,6 @@ test('país entero guardado: se busca en él sin conexión, no se vuelve a bajar
   assert.deepEqual([r.out, steps], [['ES'], ['1/4', '2/4', '3/4', '4/4']]);
   const list = await savedCountries();
   assert.deepEqual([Object.keys(list), list.ES.date, list.ES.bytes, list.ES.files.length], [['ES'], '2026-12-14', 4000, 4]);
-  assert.deepEqual([await allSaved(['ES']), await allSaved(['ES', 'PT']), await allSaved([])], [true, false, false]);
   // sin conexión
   r = await offline(() => sitesFromFiles(box, ['hotel'], {need}));
   assert.deepEqual([ids(r.out), r.out.date], [['OSM_node_1', 'OSM_node_2'], '2026-12-14']);
@@ -209,7 +213,8 @@ test('país entero guardado: se busca en él sin conexión, no se vuelve a bajar
   // hay una copia más nueva: se usa; si se dice que no o falla, vale la guardada
   const next = {index: {date: '2027-01-11'}}, newer = {...files, 'base/ES': [site(8, 40.5, -3.5)]};
   assert.deepEqual(ids((await served(newer, () => sitesFromFiles(box, [], {need}), next)).out), ['OSM_node_8']);
-  assert.deepEqual(ids((await served(newer, () => sitesFromFiles(box, [], {need, ask: () => false}), next)).out), ['OSM_node_1']);
+  r = await served(newer, () => sitesFromFiles(box, [], {need, ask: () => false}), next);
+  assert.deepEqual([ids(r.out), r.out.date, r.out.saved], [['OSM_node_1'], '2026-12-14', true]);
   assert.deepEqual(ids((await served(newer, () => sitesFromFiles(box, [], {need}), {...next, fail: 'base/ES.json.gz'})).out), ['OSM_node_1']);
   // actualizar: si se corta a mitad, queda la copia anterior entera
   await served(newer, () => assert.rejects(saveCountries(['ES'])), {...next, fail: 'gasolineras/ES.json.gz'});
@@ -221,12 +226,75 @@ test('país entero guardado: se busca en él sin conexión, no se vuelve a bajar
   assert.deepEqual(ids((await offline(() => sitesFromFiles(box, ['hotel'], {need}))).out), ['OSM_node_8']);
   // guardado por una versión con otro formato: no se lee
   const L = data.get('pois:lista'); data.set('pois:lista', {ES: {...L.ES, fmt: SITES_FORMAT - 1}});
-  assert.equal(await allSaved(['ES']), false);
+  await offline(() => assert.rejects(sitesFromFiles(box, [], {need})));
   data.set('pois:lista', L);
   await dropCountry('ES'); await dropCountry('ES');
-  assert.deepEqual([...data.keys()].filter(k => k.startsWith('pois:')), ['pois:lista']);
+  assert.deepEqual([...data.keys()].filter(k => k.startsWith('pois:') && k.endsWith('.gz')), []);
   assert.deepEqual(await savedCountries(), {});
   // sin IndexedDB no se llena el localStorage del viaje
   const idb = globalThis.indexedDB; delete globalThis.indexedDB;
   try { await served(files, () => assert.rejects(saveCountries(['ES']))); } finally { globalThis.indexedDB = idb; }
+});
+
+test('sin conexión no se da por buena una ruta que cruza un país sin guardar, aunque no haya parada en él', async () => {
+  data.clear();
+  const files = {'base/ES': [site(1, 40.5, -3.5), site(2, 42.4, 2.9)], 'base/FR': [site(3, 42.6, 2.9), site(4, 43.5, 5.5)], 'base/IT': [site(5, 44.5, 8.5)]}, boxes = [[39, -4, 46, 10]];
+  const A = {lat: 40.5, lon: -3.5}, F = {lat: 42.4, lon: 2.9}, I = {lat: 44.5, lon: 8.5};
+  await served(files, () => saveCountries(['ES', 'IT']));
+  await offline(() => assert.rejects(sitesFromFiles(boxes, [], {need: ['ES', 'IT'], lines: [[A, F, {lat: 43.5, lon: 5.5}, I]]}), 'por Francia'));
+  await offline(() => assert.rejects(sitesFromFiles(boxes, [], {need: ['ES', 'IT'], lines: [[F, I]]}), 'también en línea recta, sin trazado'));
+  const r = await offline(() => sitesFromFiles(boxes, [], {need: ['ES'], lines: [[A, F]]}));
+  assert.ok(r.out.items.length, 'la casilla de la frontera, compartida con Francia, vale con España');
+});
+
+test('si no se puede leer la lista de países guardados, no se guarda encima', async () => {
+  data.clear();
+  const files = {'base/ES': [site(1, 40.5, -3.5)], 'base/PT': [site(2, 40.5, -8.5)]};
+  await served(files, () => saveCountries(['ES']));
+  fail.read = 2; // las dos veces que lo intenta store.js
+  await served(files, () => assert.rejects(saveCountries(['PT'])));
+  fail.read = 0;
+  assert.deepEqual(Object.keys(await savedCountries()), ['ES']);
+});
+
+test('el Sáhara Occidental va con Marruecos, como en la app', async () => {
+  data.clear();
+  const files = {'base/MA': [site(1, 34, -6)], 'base/EH': [site(2, 21.4, -16.9)], 'motor/EH': [raw(3, 23.7, -15.9, {shop: 'truck'})]};
+  assert.deepEqual((await served(files, publishedCountries)).out.sizes, {MA: 3000});
+  assert.deepEqual(ids((await served(files, () => shopsFromFiles('MA', 'camion', () => true))).out), [3]);
+  await served(files, () => saveCountries(['MA']));
+  assert.deepEqual(ids((await offline(() => sitesFromFiles([[21, -17, 22, -16]], [], {need: ['MA']}))).out), ['OSM_node_2']);
+  await served(files, () => assert.rejects(shopsFromFiles('ES', 'camion', () => true), 'un país sin archivos: que se pregunte a Overpass'));
+});
+
+test('los datos guardados de otro mes no pisan unos más nuevos, y se renuevan en cuanto se puede', async () => {
+  data.clear(); S.live.osmSites = null; S.live.osmFuel = null; S.live.osmShops = {};
+  const sc = newScenario(DB.routes.find(r => r.id === 'R_MA_MR')), crossed = compute(sc).crossed, p = legLine(sc.legs.find(l => l.terrain !== 'ferry'))[0];
+  const all = n => Object.fromEntries(crossed.flatMap(c => [[`base/${c}`, [site(n, p.lat, p.lon)]], [`gasolineras/${c}`, [raw(n, 21, -16.9, {amenity: 'fuel'})]], [`motor/${c}`, [raw(n, 34, -6, {shop: 'truck_repair'})]]]));
+  const old = {index: {date: '2026-10-12'}}, now = {index: {date: '2026-12-14'}};
+  await served(all(1), () => saveCountries(crossed), old);
+  // sin conexión: lo guardado, con la fecha de los datos, así que no pasa por recién descargado
+  assert.deepEqual((await offline(() => updateOsmSites(sc))).out, {n: 1});
+  assert.deepEqual([S.live.osmSites.date, S.live.osmSites.data], ['2026-10-12', '2026-10-12']);
+  assert.equal((await offline(() => updateOsmFuel(sc))).out, crossed.length, 'las gasolineras también, sin conexión');
+  assert.equal(S.live.osmFuel.date, '2026-10-12');
+  assert.equal((await offline(() => updateOsmShops('MA'))).out, 1);
+  // con conexión, lo publicado
+  await served(all(2), () => updateOsmSites(sc, {force: true}), now);
+  await served(all(2), () => updateOsmShops('MA'), now);
+  assert.equal(S.live.osmSites.data, '2026-12-14');
+  // y sin ella otra vez, se queda lo nuevo
+  assert.deepEqual((await offline(() => updateOsmSites(sc, {force: true}))).out, {n: 1});
+  assert.equal((await offline(() => updateOsmShops('MA'))).out, 1);
+  assert.deepEqual([S.live.osmSites.data, S.live.osmSites.items[0].id, S.live.osmShops.MA.data], ['2026-12-14', 'OSM_node_2', '2026-12-14']);
+  // sin nada guardado ni conexión, se dice y no se pregunta a Overpass
+  data.clear();
+  const nav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', {value: {onLine: false}, configurable: true});
+  try {
+    const r = await offline(() => updateOsmSites(sc, {force: true}));
+    assert.deepEqual([r.out, r.n], [{n: 0, offline: true}, 1]);
+    assert.equal((await offline(() => updateOsmShops('MA'))).out, null);
+  } finally { Object.defineProperty(globalThis, 'navigator', nav); }
+  assert.equal(S.live.osmSites.data, '2026-12-14');
 });

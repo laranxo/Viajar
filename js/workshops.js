@@ -9,7 +9,6 @@ import {badge, link, field, readFields, doubtNote, rel} from './components.js';
 import {on, commit, commitData, render} from './events.js';
 import {uid, today, toast, fdate, telOf, fmt} from './util.js';
 import {updateOsmShops} from './osmnet.js';
-import {allSaved} from './sitefiles.js';
 import {okBig} from './metered.js';
 import {shopKind, SHOP_LABELS} from './vehicles.js';
 import {brandOf, webSearchUrl} from './brands.js';
@@ -128,11 +127,10 @@ on('click', 'wsDel', el => {
   return commitData();
 });
 on('click', 'wsOsm', async el => {
-  if (!navigator.onLine && !await allSaved([el.dataset.c])) return toast(t('ws.needNet'));
   busy = true; render();
   const n = await updateOsmShops(el.dataset.c, {ask: okBig});
   busy = false;
   if (n === undefined) return render();
-  toast(n == null ? t('ws.osm.fail') : t('ws.osm.done', {n}));
+  toast(n == null ? navigator.onLine ? t('ws.osm.fail') : t('ws.needNet') : t('ws.osm.done', {n}));
   return commit();
 });

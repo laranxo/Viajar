@@ -323,7 +323,7 @@ export default async () => {
     assert.deepEqual(asked.slice(before).filter(f => f !== 'index'), [], 'lo guardado no se vuelve a bajar');
     page.once('dialog', d => d.accept()); await page.click(`${off} [data-act=offDel]`);
     await page.waitForSelector(`${off} [data-act=offDel]`, {state: 'detached'});
-    assert.deepEqual(await page.evaluate(async () => (await import('./js/store.js')).keys('pois:')), ['pois:lista']);
+    assert.deepEqual(await page.evaluate(async () => (await (await import('./js/store.js')).keys('pois:')).filter(k => k.endsWith('.gz'))), []);
     await page.evaluate(() => document.querySelector('[data-act=siteCat][data-k=hotel]').click());
     await page.unroute(base); await page.unroute(overpass);
   });
