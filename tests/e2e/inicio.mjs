@@ -381,6 +381,36 @@ export default async () => {
     }
   });
 
+  await ok('ninguna sección desaparece: con cualquier vehículo, sin ruta y sin apuntes, dice qué le falta', async () => {
+    const p = await browser.newPage({viewport: {width: 390, height: 664}, serviceWorkers: 'block', locale: 'es-ES'}), bad = [];
+    p.on('pageerror', e => bad.push(e.message));
+    await p.route(u => !u.href.startsWith(URL0), r => r.abort());
+    try {
+      await p.goto(URL0); await started(p);
+      const out = await p.evaluate(async () => {
+        const [{S, scn}, {typedVehicle}, {VTYPES}, {commit}] = await Promise.all(['model', 'defaults', 'vehicles', 'events'].map(x => import(`./js/${x}.js`)));
+        const TITLES = {mapa: ['mapa.sitios'], calendario: ['calendario.epoca', 'calendario.temporadas'], hoy: ['hoy.medias'], diario: ['diario.paises'], enruta: ['enruta.combustible', 'enruta.clima'],
+          vehiculo: ['vehiculo.factores'], mantenimiento: ['mantenimiento.viaje', 'mantenimiento.tareas'], combustible: ['combustible.agua']};
+        const see = async tab => { location.hash = tab; await new Promise(r => setTimeout(r, 150)); await commit(); }, lost = [];
+        for (const legs of [scn().legs, []]) for (const type of Object.keys(VTYPES)) {
+          Object.assign(S.vehicle, typedVehicle(type, type), {id: S.vehicle.id}); scn().legs = legs;
+          for (const [tab, ids] of Object.entries(TITLES)) {
+            await see(tab);
+            if (tab === 'enruta' && !legs.length) { if (!document.querySelector('main a.btn[href="#ruta"]')) lost.push(`${type}: En ruta sin botón`); continue; }
+            for (const id of ids) if (!document.querySelector(`main :is(h2, h3) .hq[data-hq="${id}"]`)) lost.push(`${type}, ${legs.length} tramos: ${id}`);
+          }
+          await see('ruta');
+          if (!document.querySelector('main .hq:is([data-hq="ruta.restricciones"], [data-hq="ruta.camino"])')) lost.push(`${type}: restricciones`);
+        }
+        await see('mapa');
+        const h = document.querySelector('[data-hq="mapa.sitios"]').closest('h2');
+        return {lost, line: getComputedStyle(h.nextElementSibling).display !== 'none' && h.nextElementSibling.textContent, fold: !!h.querySelector('.fold-b')};
+      });
+      assert.deepEqual(out, {lost: [], line: 'Añade paradas en Ruta para verlo.', fold: false});
+      assert.deepEqual(bad, []);
+    } finally { await p.close(); }
+  });
+
   await ok('pestañas de cada sección en una sola línea y sin recortar (móvil de 320 px)', async () => {
     await page.setViewportSize({width: 320, height: 640});
     for (let i = 1; i <= 5; i++) {

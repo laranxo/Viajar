@@ -1,7 +1,7 @@
 // Vehículo: todos los datos editables y factores de consumo por terreno.
 import {html, th} from '../html.js';
 import {t} from '../i18n.js';
-import {hq} from '../helpitems.js';
+import {missing, hq} from '../helpitems.js';
 import {S} from '../model.js';
 import {TERRAINS, typedVehicle} from '../defaults.js';
 import {field, options, isNum, moreMenu, withMenu, dangerItem} from '../components.js';
@@ -76,7 +76,7 @@ export function view() {
   ${engine ? html`<h2>${t('veh.factors')} ${hq('vehiculo.factores')}</h2>
   <p class="small muted">${t('veh.factors.note')}</p>
   <div class="card row">${Object.keys(V.factors).map(k => field(k, TERRAINS[k], V.factors[k], 'number', [], 'data-ch="factor"'))}</div>
-  <p class="small">${th('veh.range', {km: html`<b>${fmt((sum(V.tanks) - V.reserve) / V.cons * 100)} km</b>`})}</p>` : ''}
+  <p class="small">${th('veh.range', {km: html`<b>${fmt((sum(V.tanks) - V.reserve) / V.cons * 100)} km</b>`})}</p>` : missing('vehiculo.factores', t('veh.bike'))}
   ${convoyBlock()}
   ${askForum('compraventa', t('veh.forum'))}`;
 }

@@ -3,7 +3,7 @@
 // de camino de cada tramo (js/paths.js).
 import {html} from './html.js';
 import {t} from './i18n.js';
-import {hq} from './helpitems.js';
+import {missing, hq} from './helpitems.js';
 import {S, scn} from './model.js';
 import {legKey} from './geo.js';
 import {routeKey} from './sites.js';
@@ -69,7 +69,7 @@ function checkHead(L, done, total, key, srcs = []) {
 /** Bloque de Ruta: botón, estado y la lista de lo que no vale para el vehículo, tramo a tramo (sin motor, el tipo de camino). */
 export function limitsView(R) {
   const legs = R.legs.filter(r => r.l.terrain !== 'ferry');
-  if (!legs.length) return '';
+  if (!legs.length) return missing(hasEngine(S.vehicle) ? 'ruta.restricciones' : 'ruta.camino', t('need.route'));
   if (!hasEngine(S.vehicle)) return pathsView(R, legs);
   const L = savedLimits(R.legs), V = envelope(S.vehicle), list = L ? limitsOf(R.legs) : [];
   const done = L ? legs.filter(r => L.legs[legKey(r.l)]).length : 0;

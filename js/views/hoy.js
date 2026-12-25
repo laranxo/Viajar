@@ -2,7 +2,7 @@
 import {backupReminder} from '../backup.js';
 import {html} from '../html.js';
 import {t} from '../i18n.js';
-import {hq} from '../helpitems.js';
+import {missing, hq} from '../helpitems.js';
 import {S, journal, jName, journalScn} from '../model.js';
 import {ccur, startCountry} from '../countries.js';
 import {SLEEP, entriesOf, daysOf, daysWithKm, saveDay, bumpOdo, lastUsed, daily, averages, planLifePerDay, dayReport} from '../journal.js';
@@ -90,7 +90,7 @@ function dayPhotos(day) {
 /** Medias del viaje frente al día que se mira: €, litros, km, l/100 km y cada partida (real y previsto). */
 function pace(J, E, D, d0, st) {
   const rows = daily(E, D);
-  if (!rows.length) return '';
+  if (!rows.length) return missing('hoy.medias', t('need.log'));
   const A = averages(rows), W = averages(rows.filter(r => r.date <= d0).slice(-7)), day = rows.find(r => r.date === d0);
   const R = compute(journalScn(J)), C = realConsumption(E, D);
   const cats = expenseCats(st), keys = Object.keys(cats).filter(k => A.cats[k] || day?.cats[k] || R.cost[k]);

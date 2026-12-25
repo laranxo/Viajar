@@ -1,7 +1,7 @@
 // Mantenimiento: cuentakilómetros, plan del fabricante, estado de cada tarea, recambios para el viaje y talleres por país.
 import {html, th} from '../html.js';
-import {t} from '../i18n.js';
-import {hq, titled} from '../helpitems.js';
+import {getLang, t} from '../i18n.js';
+import {missing, hq, titled} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, DB, scn, journal} from '../model.js';
 import {currencies, ccur} from '../countries.js';
@@ -10,7 +10,7 @@ import {options, field, readFields, actionBar, countryOptions} from '../componen
 import {on, commit, render} from '../events.js';
 import {$, fmt, today, uid, toast, shortName, fdate, days, download, slug} from '../util.js';
 import {cash} from '../money.js';
-import {PLANS, GENERIC, defaultMaint, genericMaint, applyPlan, interval, taskStatus, tripDue, shownTask, LOG_KINDS, LOG_ICON, logRows, doneLog} from '../maint.js';
+import {PLANS, defaultMaint, genericMaint, applyPlan, interval, taskStatus, tripDue, shownTask, LOG_KINDS, LOG_ICON, logRows, doneLog} from '../maint.js';
 import {entriesOf, daysOf, lastUsed} from '../journal.js';
 import {addExpense} from '../expenses.js';
 import {xlsx} from '../xlsx.js';
@@ -33,6 +33,14 @@ function taskList(rows, one) {
     ${none.map(one)}</details>`;
 }
 
+/** Por qué «Toca en el viaje» no enseña nada: sin plan, sin cuentakilómetros, sin ruta o porque no toca nada. */
+const noTrip = (m, legs) => !m.tasks.length ? t('need.plan') : m.odo == null || m.odo === '' ? t('maint.needOdo') : legs.length ? t('need.maintNone') : t('need.route');
+
+/** «Tareas» de un vehículo sin plan: cargar el orientativo de su tipo, el del manual Iveco o empezar con una propia. */
+const noPlan = (V, iveco) => html`<h2 id="tareas">${t('maint.tasks')} ${hq('mantenimiento.plan')}</h2><div class="card miss"><p>${t('maint.none')}</p><div class="btns">
+    <button class="pri" data-act="mGeneric">${t('maint.loadGeneric', {type: getLang() === 'de' ? vtype(V).label : vtype(V).label.toLowerCase()})}</button>
+    ${iveco ? html`<button data-act="mLoad">${t('maint.loadIveco')}</button>` : ''}<button data-act="mAdd">${t('maint.add')}</button></div></div>`;
+
 /** Pinta Mantenimiento: cuentakilómetros, plan, qué toca en el viaje, tareas y talleres. */
 export function view() {
   const V = S.vehicle, m = V.maint, iveco = brandOf(V, DB.brands)?.id === 'iveco'; // el plan del manual es de un Iveco Eurocargo 4x4
@@ -48,11 +56,10 @@ export function view() {
     <div><label for="m_odo">${t('maint.odo')}</label><input id="m_odo" type="number" inputmode="numeric" data-ch="mOdo" value="${m.odo ?? ''}"></div>
     ${m.tasks.some(x => x.svc) ? html`<div><label for="m_plan">${t('maint.plan')}</label><select id="m_plan" data-ch="mPlan">${options(Object.entries(PLANS).map(([k, p]) => [k, p.name]), m.plan)}</select></div>
     <div><label for="m_s">${t('maint.sulphur')}</label><select id="m_s" data-ch="mSulphur">${options([['0', t('u.no')], ['1', t('maint.sulphur.yes')]], m.sulphur ? '1' : '0')}</select></div>` : ''}
-  </div>
-  ${!m.tasks.length ? html`<div class="card"><p>${t('maint.none')}</p>${GENERIC[V.type] ? html`<button class="pri" data-act="mGeneric">${t('maint.loadGeneric', {type: vtype(V).label.toLowerCase()})}</button> ` : ''}${iveco ? html`<button class="${GENERIC[V.type] ? '' : 'pri'}" data-act="mLoad">${t('maint.loadIveco')}</button> ` : ''}<button data-act="mAdd">${t('maint.add')}</button> ${hq('mantenimiento.plan')}</div>` : ''}</div>
+  </div></div>
   ${due.length ? html`<h2>${t('maint.trip')} <span class="small muted">· ${shortName(scn().name)}</span> ${hq('mantenimiento.viaje')}</h2>
-    <ul class="dense">${due.map(x => html`<li><b>${x.atKm === 0 ? t('maint.due.before') : x.atKm != null ? `km ${fmt(x.atKm)}` : t('maint.due.date')}</b> · ${x.t.name.split(':')[0]}${x.where && x.atKm ? html` <span class="muted">(${x.where})</span>` : ''}${x.t.parts ? html`<div class="small">${t('maint.take', {parts: x.t.parts})}</div>` : ''}</li>`)}</ul>` : ''}
-  ${m.tasks.length ? html`<h2>${t('maint.tasks')} ${hq('mantenimiento.tareas')}</h2>
+    <ul class="dense">${due.map(x => html`<li><b>${x.atKm === 0 ? t('maint.due.before') : x.atKm != null ? `km ${fmt(x.atKm)}` : t('maint.due.date')}</b> · ${x.t.name.split(':')[0]}${x.where && x.atKm ? html` <span class="muted">(${x.where})</span>` : ''}${x.t.parts ? html`<div class="small">${t('maint.take', {parts: x.t.parts})}</div>` : ''}</li>`)}</ul>` : missing('mantenimiento.viaje', noTrip(m, R.legs))}
+  ${!m.tasks.length ? noPlan(V, iveco) : html`<h2>${t('maint.tasks')} ${hq('mantenimiento.tareas')}</h2>
   ${taskList(rows, ({task: x, s}) => { const cls = ST[s.st], txt = t(`maint.st.${s.st}`); return html`<details class="task ${cls}" id="mtask_${x.id}">
     <summary><span class="dot ${cls}" title="${txt}"></span>${svcBadge(x, m)}<span class="tn">${x.name.split(':')[0]}</span><span class="tl">${s.left != null ? (s.left <= 0 ? t('maint.past', {km: fmt(-s.left)}) : `${fmt(s.left)} km`) : s.daysLeft != null ? days(s.daysLeft) : txt}</span></summary>
     ${x.name.includes(':') ? html`<p class="small">${x.name.split(':').slice(1).join(':').trim()}</p>` : ''}
@@ -69,7 +76,7 @@ export function view() {
   </details>`; })}
   <div class="row tight"><button class="sm" data-act="mAdd">${t('maint.add')}</button></div>
   ${PLANS[m.plan] ? html`<p class="small muted">${t('maint.manual', {note: PLANS[m.plan].note, km: fmt(PLANS[m.plan].first || 0)})}</p>` : ''}
-  ${m.plan === 'generico' ? html`<div class="warn info">${t('maint.generic')}</div>` : ''}` : ''}
+  ${m.plan === 'generico' ? html`<div class="warn info">${t('maint.generic')}${iveco ? html` <button class="sm" data-act="mLoad">${t('maint.loadIveco')}</button>` : ''}</div>` : ''}`}
   ${logView(m)}
   ${workshopsView()}
   ${askForum('vehiculo')}`;
@@ -162,4 +169,9 @@ on('click', 'mLogXlsx', () => {
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 });
 on('click', 'mGeneric', () => { const m = S.vehicle.maint; Object.assign(m, genericMaint(S.vehicle.type), {odo: m.odo, odoDate: m.odoDate}); return commit(); });
-on('click', 'mLoad', () => { const m = S.vehicle.maint; Object.assign(m, defaultMaint(), {odo: m.odo, odoDate: m.odoDate}); return commit(); });
+on('click', 'mLoad', () => {
+  const m = S.vehicle.maint;
+  if (m.tasks.length && !confirm(t('maint.loadAsk'))) return; // se pierden los km y fechas apuntados
+  Object.assign(m, defaultMaint(), {odo: m.odo, odoDate: m.odoDate});
+  return commit();
+});

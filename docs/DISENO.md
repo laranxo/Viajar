@@ -67,6 +67,7 @@ en `.kpi b` (24 px; 17 px en el móvil en oscuro). Números alineados a la derec
 |---|---|---|
 | Tarjeta | `.card` | Agrupar un bloque con su título. `.card.welcome` para avisos de primera vez. |
 | Cifras clave | `kpi(valor, etiqueta)` dentro de `.kpis` | Resumen arriba de una pantalla (rejilla que se adapta). |
+| Bloque sin datos | `missing(id del «?», texto)` | En vez de quitar un bloque porque falta algo (ruta, apuntes, motor…): su título y una línea que dice qué hace falta. No se pliega. |
 | Botón principal | `button.pri` | Una acción principal por bloque. |
 | Botón pequeño | `button.sm` | Acciones dentro de tablas y listas. |
 | Menú «⋯ Más» | `moreMenu(botones, {text})`, `dangerItem(acción, texto)` | Lo que no hace falta a la vista, con frases completas; borrar o deshacer trabajo, el último y en rojo. Se cierra al elegir o tocar fuera (`closeMenus`). |

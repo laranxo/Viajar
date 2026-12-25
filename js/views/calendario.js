@@ -1,7 +1,7 @@
 // Calendario: entradas y salidas por país con los límites de visado y de importación del vehículo.
 import {html} from '../html.js';
 import {t} from '../i18n.js';
-import {hq, titled} from '../helpitems.js';
+import {missing, hq, titled} from '../helpitems.js';
 import {S, scn} from '../model.js';
 import {cname} from '../countries.js';
 import {compute, stayLimits} from '../calc.js';
@@ -50,7 +50,7 @@ function bestTime(R) {
   const score = monthScore, best = Math.min(...months.map(score));
   const seen = new Map();
   places.forEach(p => { const s = stationFor(p); if (s && !seen.has(s.id)) seen.set(s.id, s); });
-  if (!months.length) return '';
+  if (!months.length) return missing('calendario.epoca', t('need.route'));
   return html`<h2>${t('cal.best')} ${hq('calendario.epoca')}</h2>
   <p class="small muted">${t('cal.best.note')}</p>
   <div class="mgrid12">${months.map(x => html`<button class="mchip ${LEVEL[x.bad ? 2 : x.warn ? 1 : 0]}" data-act="bestStart" data-d="${x.start}" aria-pressed="${x.m === now}"
@@ -88,5 +88,5 @@ export function view() {
     <span class="n">${t('cal.rainDays')}</span><span></span></div>
   ${R.climate.flatMap(st => st.stations.map(x => climateRow(cname(st.c), st.months, x)))}</div>
   ${bestTime(R)}
-  ${R.climate.some(st => st.seasons.length) ? html`<h3>${t('cal.seasons')} ${hq('calendario.temporadas')}</h3><ul>${R.climate.flatMap(st => st.seasons.map(se => html`<li><b>${cname(st.c)} · ${se.name}:</b> ${se.text} <span class="small muted">(${link(se.url, se.source_name)})</span></li>`))}</ul>` : ''}`;
+  ${R.climate.some(st => st.seasons.length) ? html`<h3>${t('cal.seasons')} ${hq('calendario.temporadas')}</h3><ul>${R.climate.flatMap(st => st.seasons.map(se => html`<li><b>${cname(st.c)} · ${se.name}:</b> ${se.text} <span class="small muted">(${link(se.url, se.source_name)})</span></li>`))}</ul>` : missing('calendario.temporadas', R.legs.length ? t('need.seasons') : t('need.route'))}`;
 }

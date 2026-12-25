@@ -1,7 +1,7 @@
 // Diario de viaje: diarios separados, días registrados (se apuntan y corrigen en Hoy), resumen, gráficos configurables y exportación.
 import {html, tmd} from '../html.js';
 import {t} from '../i18n.js';
-import {hq, titled} from '../helpitems.js';
+import {missing, hq, titled} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, journal, jName, save} from '../model.js';
 import {cname} from '../countries.js';
@@ -56,7 +56,7 @@ export function view() {
   ${M.byCountry.length ? html`<h2>${t('j.byCountry')} ${hq('diario.paises')}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.country')}</th><th class="n">${t('j.th.days')}</th><th class="n">${t('j.th.spent')}</th><th class="n">${t('j.th.perDay')}</th><th class="n">km</th><th class="n">${t('j.th.perKm')}</th><th class="n">${t('j.th.fuelKm')}</th><th class="n">l/100</th></tr></thead><tbody>
   ${M.byCountry.map(x => html`<tr><td>${cname(x.c)}</td><td class="n">${x.days}</td><td class="n">${eur(x.spent, 0, x.c)}</td><td class="n">${x.perDay != null ? eur(x.perDay, 0, x.c) : '—'}</td><td class="n">${fmt(x.km)}</td><td class="n">${x.perKm != null ? eur(x.perKm, 2, x.c) : '—'}</td><td class="n">${x.fuelPerKm != null ? eur(x.fuelPerKm, 3, x.c) : '—'}</td><td class="n">${x.l100 != null ? fmt(x.l100, 1) : '—'}</td></tr>`)}
-  </tbody></table></div>` : ''}
+  </tbody></table></div>` : missing('diario.paises', t('need.log'))}
 
   <h2>${t('j.days', {n: D.length})} ${hq('diario.dias')}</h2>
   <div class="btns"><a class="btn sm pri" href="#hoy" data-act="dayEdit" data-date="${today()}">＋ ${t('j.today')}</a>${screenOn('libro') ? html`<a class="btn sm" href="#libro">📕 ${t('nav.tab.libro')}</a>` : ''}</div>

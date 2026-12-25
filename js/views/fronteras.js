@@ -13,7 +13,8 @@ import {on, commit} from '../events.js';
 /** Pinta Fronteras: los trámites de cada cruce de la ruta, para ir marcando. */
 export function view() {
   const sc = scn(), R = compute(sc), list = checklist(R.legs);
-  if (!list.length) return html`<h1>${t('nav.tab.fronteras')}</h1><p class="muted">${t('fr.none')}</p>${askForum('fronteras')}`;
+  if (!list.length) return html`<h1>${t('nav.tab.fronteras')}</h1><p class="muted">${R.legs.length ? t('fr.none') : t('need.route')}</p>
+    ${R.legs.length ? '' : html`<div class="btns"><a class="btn pri" href="#ruta">${t('need.goRoute')}</a></div>`}${askForum('fronteras')}`;
   return html`<h1>${t('fr.title')}</h1>
   <p class="small muted">${t('fr.note')} ${hq('fronteras.lista')}</p>
   ${list.map(x => html`<details class="card"${x.done < x.steps.length ? ' open' : ''}>
