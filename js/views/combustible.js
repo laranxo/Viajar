@@ -1,7 +1,8 @@
 // Combustible: repostajes simulados, ahorro frente a llenar sin mirar precios y autonomía por tramo.
 import {html, th, tmd} from '../html.js';
 import {t} from '../i18n.js';
-import {hq, titled} from '../helpitems.js';
+import {missing, hq, titled} from '../helpitems.js';
+import {convoyOthers} from '../convoy.js';
 import {S, scn, journal, jName, routeCountries} from '../model.js';
 import {TERRAINS} from '../defaults.js';
 import {cname} from '../countries.js';
@@ -78,7 +79,7 @@ export function view() {
 
 /** Agua y víveres para el tramo más largo sin dónde reponer. */
 function suppliesBlock(N) {
-  if (!N) return '';
+  if (!N) return missing('combustible.agua', t('need.route'));
   const st = ok => ok == null ? html`<span class="muted">${t('fuel.sup.noData')}</span>` : ok ? '✅' : html`<b class="bad">${t('fuel.sup.short')}</b>`;
   return html`<h2>${t('fuel.sup')} ${hq('combustible.agua')}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('j.cfg.what')}</th><th class="n">${t('fuel.sup.need')}</th><th class="n">${t('fuel.sup.have')}</th><th>${t('fuel.sup.state')}</th></tr></thead><tbody>
@@ -118,7 +119,7 @@ function fillsTable(C) {
 
 /** En convoy: litros de cada vehículo en el tramo más largo sin gasolinera segura frente a su capacidad útil. */
 function convoyBlock(R) {
-  if (!R.convoy.length) return '';
+  if (!R.convoy.length) return missing('combustible.convoy', convoyOthers().length ? t('need.route') : t('need.convoy'));
   const g = R.fuelGap.max;
   return html`<h2>${t('convoy.fuel')} ${hq('combustible.convoy')}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('nav.tab.vehiculo')}</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('convoy.usable')}</th><th>${t('fuel.sup.state')}</th></tr></thead><tbody>
@@ -139,7 +140,7 @@ function fuelAlong(R, V) {
     if (km >= 250 && (sure[i].scarce || sure[i - 1].scarce)) long.push({from: sure[i - 1].name, to: sure[i].name, km, l});
   }
   const extra = along.filter(x => !['lugar', 'puerto', 'llegada'].includes(x.kind));
-  if (!extra.length && !long.length && !along.some(x => x.scarce)) return '';
+  if (!extra.length && !long.length && !along.some(x => x.scarce)) return missing('combustible.donde', R.legs.length ? t('need.scarce') : t('need.route'));
   return html`<h2>${t('fuel.where')} ${hq('combustible.donde')}</h2>
   ${max ? html`<div class="kpis">${kpi(fmt(max.km) + ' km', t('fuel.where.max', {from: max.from, to: max.to}))}${kpi(fmt(max.liters) + ' l', t('fuel.where.need', {l: fmt(usable)}))}</div>` : ''}
   <div class="small muted note">${tmd('fuel.where.note')}</div>

@@ -1,7 +1,7 @@
 // Ficha de país: todos los datos con su fuente, y edición de datos, ferris, fronteras y lugares.
 import {html, th} from '../html.js';
 import {t, labels, dbText} from '../i18n.js';
-import {hq} from '../helpitems.js';
+import {missing, hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, DB, datum, place, allPlaces, baseValue, doubt, logDbChange, correctionsText} from '../model.js';
 import {cname, ccur, isHome, schengenSince} from '../countries.js';
@@ -15,7 +15,7 @@ import {ferryPrice, FERRY_HIGH_M} from '../calc.js';
 import {checkLatLon} from '../valid.js';
 import {STD_FIELDS, fieldId, countryData} from '../newcountry.js';
 import {LEVELS} from '../safety.js';
-import {FERRY_CLASSES, FERRY_CLASS_SRC} from '../vehicles.js';
+import {FERRY_CLASSES, FERRY_CLASS_SRC, hasEngine} from '../vehicles.js';
 import {brandOf, otherBrandDatum} from '../brands.js';
 import {REGION_ORDER, regionMissing} from '../regions.js';
 
@@ -113,6 +113,9 @@ export function view() {
   const c = selected && list.includes(selected) ? selected : list.find(x => !isHome(x)) || list[0];
   const nat = S.settings.nationality;
   const b = brandOf(S.vehicle, DB.brands), items = countryItems(c, nat).filter(x => !otherBrandDatum(x, DB.brands, b));
+  const gap = cat => cat === 'mantenimiento' && hasEngine(S.vehicle) ? t('need.brand', {brand: b?.name || t('need.yourBrand')}) : t('need.country');
+  // un país creado a mano o de una región sin descargar ya lo dice arriba: sin repetirlo en cada categoría
+  const gaps = !DB.countries[c]?.custom && !regionMissing(DB, DB.countries[c]?.region);
   const borders = DB.borders.filter(b => b.a === c || b.b === c);
   const ferries = DB.ferries.filter(f => [place(f.from), place(f.to)].some(p => p?.country === c));
   const live = S.live.fx[ccur(c)];
@@ -128,7 +131,8 @@ export function view() {
   ${regionLine(c)}
   ${safetyCard(c)}
   ${Object.entries(CATEGORIES).map(([cat, title]) => { const L = items.filter(x => x.category === cat);
-    return L.length ? html`<h2 data-fold="${cat}">${cat === 'visados' ? t('pc.visas', {title, nat}) : title} ${hq('paises.datos')}</h2>${L.map(dataCard)}` : ''; })}
+    return L.length ? html`<h2 data-fold="${cat}">${cat === 'visados' ? t('pc.visas', {title, nat}) : title} ${hq('paises.datos')}</h2>${L.map(dataCard)}`
+      : gaps ? missing('paises.datos', gap(cat), {title, fold: cat}) : ''; })}
 
   <h2>${t('nav.tab.fronteras')} ${hq('paises.fronteras')}</h2>
   ${schengenLine(c)}

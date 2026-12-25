@@ -2,7 +2,7 @@
 // Avanza sola con el cuentakilómetros que apuntas en Hoy; el tramo se puede elegir a mano si te desvías.
 import {html, th} from '../html.js';
 import {t} from '../i18n.js';
-import {hq} from '../helpitems.js';
+import {missing, hq} from '../helpitems.js';
 import {S, DB, scn} from '../model.js';
 import {TERRAINS} from '../defaults.js';
 import {cname} from '../countries.js';
@@ -63,7 +63,7 @@ export function tripContext(R = compute(scn())) {
 /** Pinta En ruta: avisos, dónde estás, siguiente parada, combustible, sitios, frontera, mantenimiento, tiempo y clima. */
 export function view() {
   const C = tripContext();
-  if (!C) return html`<h1>${t('nav.tab.enruta')}</h1><p class="muted">${t('er.noLegs')}</p>`;
+  if (!C) return html`<h1>${t('nav.tab.enruta')}</h1><p class="muted">${t('need.enruta')}</p><div class="btns"><a class="btn pri" href="#ruta">${t('need.goRoute')}</a></div>`;
   const {R, W, T, L, i, kmIn, toNext, fuel, real, P, engine, st} = C, V = S.vehicle, month = new Date().getMonth();
   const FS = {ok: 'info', justo: '', no: 'bad'}; // clase del aviso; texto en er.fuel.*
   return html`<h1>${t('nav.tab.enruta')}</h1>
@@ -88,7 +88,7 @@ export function view() {
   <h2>${t('er.next', {name: L.B.name})} <span class="small muted">· ${cname(L.B.country)}</span> ${hq('enruta.siguiente')}</h2>
   <p>${L.l.terrain === 'ferry' ? html`⛴ ${TERRAINS.ferry}${L.ferryEur ? ` · ${eur(L.ferryEur)}` : ''}` : html`${fmt(L.km)} km · ${TERRAINS[L.l.terrain]}${engine ? ` · ${fmt(L.liters)} l` : ''}${L.toll ? ` · ${t('er.toll', {v: eur(L.toll, 2, L.A.country)})}` : ''}${W.auto ? ` · ${t('er.left', {km: fmt(toNext)})}` : ''}`}</p>
   ${reliefNext(R, i, kmIn)}
-  ${!engine ? '' : html`<h2>${t('er.fuel')} ${hq('enruta.combustible')}</h2>
+  ${!engine ? missing('enruta.combustible', t('veh.bike')) : html`<h2>${t('er.fuel')} ${hq('enruta.combustible')}</h2>
   ${T.fuelNext ? html`<div class="warn ${FS[T.fuelState] ?? ''}"><b>${FS[T.fuelState] != null ? t(`er.fuel.${T.fuelState}`) : ''}</b>. ${th('er.fuel.next', {name: html`<b>${T.fuelNext.name}</b>`, km: fmt(T.toFuel), l: fmt(T.need)})}</div>` : html`<p class="muted">${t('er.fuel.none')}</p>`}`}
   ${nearSites(R, i, kmIn)}
   ${landView()}
@@ -101,7 +101,7 @@ export function view() {
   ${!V.maint?.tasks?.length || V.maint.odo == null ? html`<p class="muted">${th('er.maint.setup', {link: html`<a href="#mantenimiento">${t('nav.tab.mantenimiento')}</a>`})}</p>`
     : T.maint.length || T.overdue.length ? html`<ul class="dense">${T.overdue.map(x => html`<li class="bad">${t('er.maint.over', {task: x.t.name.split(':')[0]})}</li>`)}${T.maint.map(x => html`<li>${x.inKm <= 0 ? t('er.maint.now', {task: x.t.name.split(':')[0]}) : t('er.maint.in', {km: fmt(x.inKm), task: x.t.name.split(':')[0]})}</li>`)}</ul>` : html`<p class="muted">${t('er.maint.none')}</p>`}
   ${meteoView(R, i)}
-  ${st ? climateNow(st, month) : ''}`;
+  ${st ? climateNow(st, month) : missing('enruta.clima', t('need.station'))}`;
 }
 
 

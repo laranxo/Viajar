@@ -50,6 +50,10 @@ export function hq(id, corner = false) {
   return html`<button type="button" class="hq${corner ? ' corner' : ''}" data-hq="${id}" aria-label="${t('hq.aria', {t: x.t})}" title="${t('hq.title')}">?</button>`;
 }
 
+/** Bloque que ahora no tiene nada que enseñar (falta la ruta, un apunte, un motor…): su título y, siempre a la vista, qué hace
+ *  falta para verlo. No desaparece sin más (Manu 2026-12-25: «faltan algunas secciones») y no se pliega (js/fold.js). */
+export const missing = (id, text, {title = item(id).t, fold = ''} = {}) =>
+  html`<h2${fold ? html` data-fold="${fold}"` : ''}>${title} ${hq(id)}</h2><p class="small muted miss">${text}</p>`;
 /** Título (h2) de un bloque: el nombre de su ayuda y su «?». Con el «?» en el título, el bloque se pliega (js/fold.js). */
 export const titled = id => { const q = hq(id); return html`<h2>${item(id).t} ${q}</h2>`; };
 

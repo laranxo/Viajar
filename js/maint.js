@@ -55,9 +55,17 @@ const emptyMaint = () => ({odo: null, odoDate: '', plan: '', sulphur: false, tas
 const CAR = [['aceite', 15000, 12], ['aire', 30000, 24], ['combustible', 30000, 24],
   ['frenosRev', 20000, 12], ['frenos', null, 24], ['refrigerante', 60000, 48],
   ['distribucion', 120000, 60], ['neumaticos', 5000, null]];
+const HOME = [['celula', null, 12], ['gas', null, 24]]; // lo de la vivienda, en cualquier vehículo que la lleve
+// camión de cualquier marca: a medio camino entre el uso gravoso y el de carretera del manual Iveco (PLANS), tirando a corto
+const TRUCK = [['aceite', 20000, 12], ['engraseChasis', 10000, 6], ['combustible', 20000, 12], ['aire', 40000, 24],
+  ['frenosRev', 20000, 12], ['frenos', null, 24, 'frenos2'], ['distribucion', 120000, 60],
+  ['secador', 100000, 24], ['refrigerante', 120000, 36], ['valvulas', 60000, null],
+  ['diferenciales', 60000, 36], ['baterias', null, 12], ['neumaticos', 5000, null]];
 export const GENERIC = {
+  camion: [...TRUCK, ...HOME],
+  camper: [...TRUCK, ...HOME],
   coche: CAR,
-  furgoneta: [...CAR, ['celula', null, 12], ['gas', null, 24]],
+  furgoneta: [...CAR, ...HOME],
   caravana: [...CAR, ['remolque', 10000, 12], ['neumCaravana', null, 72],
     ['celula', null, 12, 'celula2'], ['gas', null, 24]],
   moto: [['aceite', 6000, 12], ['cadena', 600, null], ['transmision', 25000, null],
@@ -66,15 +74,14 @@ export const GENERIC = {
 };
 GENERIC.autocaravana = GENERIC.furgoneta;
 GENERIC.todoterreno = [...CAR, ['diferenciales', 60000, null]];
-GENERIC.camper = GENERIC.furgoneta;
 GENERIC.bici = [['engrase', 300, null], ['cadenaBici', 3000, null], ['pastillas', 2000, null], ['neumaticos2', 500, null],
   ['radios', 1000, null], ['cables', null, 12], ['bujes', null, 12]];
 // a pie: el equipo (botas y bastones por km; lo demás, una vez al año o cada temporada)
 GENERIC.pie = [['botas', 1000, null], ['impermeable', null, 12], ['tienda', null, 12], ['filtro', null, 6], ['botiquin', null, 12],
   ['bastones', 1500, null]];
-/** Plan orientativo de un tipo de vehículo (vacío si no hay, como el camión, que tiene el plan del manual Iveco). */
-export const genericMaint = type => ({...emptyMaint(), plan: GENERIC[type] ? 'generico' : '',
-  tasks: (GENERIC[type] || []).map(([id, every, months, key = id]) => ({id, name: t(`maint.gen.${key}`), every, months, lastKm: null, lastDate: '', parts: '', src: t('maint.genSrc')}))}); // i18n: claves maint.gen.*
+/** Plan orientativo de un tipo de vehículo (todos tienen uno, sea cual sea la marca). */
+export const genericMaint = type => ({...emptyMaint(), plan: 'generico',
+  tasks: (GENERIC[type] || GENERIC.coche).map(([id, every, months, key = id]) => ({id, name: t(`maint.gen.${key}`), every, months, lastKm: null, lastDate: '', parts: '', src: t('maint.genSrc')}))}); // i18n: claves maint.gen.*
 
 /**
  * Tarea tal como se ve: los textos del ejemplo que se guardaron en español (al crear el vehículo, a veces antes de cargar

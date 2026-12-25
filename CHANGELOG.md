@@ -8,6 +8,12 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.356.0 · 2026-12-25
+- 🔧 Plan de mantenimiento orientativo para todos los tipos de vehículo y todas las marcas: faltaba el de los camiones, y el camión camper lleva ahora el de un camión. Con un Iveco puedes cambiarlo por el del manual del Eurocargo. (PR 290)
+- Ninguna sección desaparece sin decir por qué: si le falta algo (la ruta, un apunte, un plan…), deja su título con una línea que dice qué hace falta. En bici o a pie, Combustible y consumo explican que sin motor no hacen falta. (PR 290)
+- En ruta y Fronteras, sin paradas, llevan un botón para ir a Ruta. (PR 290)
+- En Países, las categorías sin datos dicen que no los hay; en Mantenimiento, dónde buscar talleres de tu marca. (PR 290)
+
 ## 2.355.0 · 2026-12-24
 - 🗺️ En el mapa del Panel, del Cuaderno de ruta y de Mapa, un tramo estimado que haces de ida y de vuelta ya sale discontinuo. Antes parecía continuo, como si tuviera kilómetros reales. (PR 289)
 - Al bajar por una pantalla, la pestaña activa ya no queda pegada al borde de arriba. (PR 289)

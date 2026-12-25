@@ -136,13 +136,13 @@ test('hotel: las noches de hotel suben la partida de vida y, sin precio, avisan'
 test('plan orientativo por tipo (con su aviso de fuente) y talleres de OpenStreetMap según el vehículo', () => {
   for (const k of Object.keys(VTYPES)) {
     const m = genericMaint(k);
-    if (k === 'camion') { assert.equal(m.tasks.length, 0, 'el camión usa el plan del manual Iveco'); continue; }
     assert.ok(m.tasks.length >= 5, k);
     assert.equal(m.plan, 'generico');
     assert.equal(new Set(m.tasks.map(t => t.id)).size, m.tasks.length, `${k}: sin ids repetidos`);
     assert.ok(m.tasks.every(t => t.src === tr('maint.genSrc') && (t.every || t.months)), `${k}: cada tarea con intervalo y fuente`);
   }
   assert.ok(genericMaint('moto').tasks.some(t => t.id === 'cadena'));
+  assert.ok(['camion', 'camper'].every(k => ['secador', 'frenos', 'distribucion'].every(id => genericMaint(k).tasks.some(t => t.id === id))), 'los camiones, de cualquier marca, con lo propio de un camión');
   assert.deepEqual(['moto', 'coche', 'autocaravana', 'camion'].map(t => shopKind(typePreset(t))), ['moto', 'coche', 'coche', 'camion']);
   assert.equal(shopKind({...typePreset('autocaravana'), mma: 5000}), 'camion');
 });

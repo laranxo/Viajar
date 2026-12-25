@@ -82,7 +82,7 @@ export function foldBlocks(root, screen) {
     const id = q.dataset.hq;
     if (!id.startsWith(screen + '.')) continue;
     const parts = foldParts(q, root);
-    if (!parts || !parts.body.length || blocks.has(parts.head)) continue;
+    if (!parts || !parts.body.length || blocks.has(parts.head) || parts.body[0].matches('.miss')) continue; // .miss: sin datos, solo dice qué falta (missing, js/helpitems.js)
     const n = seen[id] = (seen[id] ?? -1) + 1, key = foldKey(id, n, parts.head.dataset.fold);
     const btn = document.createElement('button');
     btn.type = 'button';

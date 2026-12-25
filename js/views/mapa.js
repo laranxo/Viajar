@@ -2,7 +2,7 @@
 // Fondos, búsqueda y rutas necesitan conexión; lo demás funciona sin ella.
 import {html, tmd} from '../html.js';
 import {t, has} from '../i18n.js';
-import {hq} from '../helpitems.js';
+import {missing, hq} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, DB, scn, journal, allPlaces, place, save, routeCountries} from '../model.js';
 import {cname} from '../countries.js';
@@ -137,7 +137,7 @@ export function view() {
 /** Sitios útiles a lo largo de la ruta del escenario: filtros, descarga y lista por tramo. */
 function sitesCard() {
   const R = compute(scn());
-  if (!R.legs.length) return '';
+  if (!R.legs.length) return missing('mapa.sitios', t('need.route'));
   const byLeg = sitesOnRoute(R.legs), n = byLeg.reduce((a, l) => a + l.length, 0);
   return html`<h2>${t('map.sites')} ${hq('mapa.sitios')}</h2>
   ${askForum('dormir')}
