@@ -31,7 +31,7 @@ import {imperial, localizeDom} from '../units.js';
 import {fuelName} from '../vehicles.js';
 import {sitesOnRoute, siteFilters, siteRow, sitesStatus, sitePopup, mapSites, favList, isFav} from '../sitesui.js';
 import {$, esc, fmt, fdate, toast, geoUrl, sure} from '../util.js';
-import {eur} from '../money.js';
+import {eur, pumpPrice} from '../money.js';
 import {loadPrices, pricesAlong, PRICE_SRC} from '../pumpprices.js';
 import {loadMapLibs} from '../maplibs.js';
 import {driving, stopDrive, startGps, fix} from '../drive.js';
@@ -178,7 +178,7 @@ function buildLayers(L) {
     .bindPopup(html`<b>⛽ ${p.name}</b><br>${t('map.diesel', {v: p.diesel})}${p.approx ? ' · ' + t('map.approx') : ''}<br>${p.notes}<br><span class="small">${p.source_name} (${fdate(p.consulted)})</span>`.toString()
       + gaAtSite(p) + '<br>' + gaLink({...p, name: '⛽ ' + p.name}))));
   pricesAlong(R.legs, S.vehicle.fuel).forEach(p => pumps.addLayer(dot(L, p.lat, p.lon, COLORS.refuel, 4) // precio por gasolinera (D-11)
-    .bindTooltip(esc(t('map.priceTip', {name: p.name, v: eur(p.eur, 3), date: fdate(p.date)}) + ' · ' + (PRICE_SRC[p.src]?.name || '')))));
+    .bindTooltip(esc(t('map.priceTip', {name: p.name, v: pumpPrice(p), date: fdate(p.date)}) + ' · ' + (PRICE_SRC[p.src]?.short || PRICE_SRC[p.src]?.name || '')))));
   const sc = scn(), drawn = new Set(legsToDraw(R.legs));
   R.legs.forEach(r => {
     const o = cachedRoute(r.l), ferry = r.l.terrain === 'ferry', line = o?.geom ? toLatLng(o.geom) : [[r.A.lat, r.A.lon], [r.B.lat, r.B.lon]];

@@ -40,7 +40,7 @@ function stationEur(avg, pl, mult, near) {
   return n ? pumpEur(n, mult) : avg;
 }
 /** El precio oficial de una gasolinera, con la forma de fuelEur. */
-const pumpEur = (n, mult) => ({eur: n.eur * mult, local: n.eur, cur: 'EUR', flag: 'confirmado', station: n});
+const pumpEur = (n, mult) => ({eur: n.eur * mult, local: n.local, cur: n.cur, flag: 'confirmado', station: n});
 
 /**
  * Los tramos partidos en las gasolineras baratas de la carretera, para poder parar en ellas: {legs, stops, pick}. Cada

@@ -261,7 +261,7 @@ test('aviso de los precios usados: países, día y dónde falta; nada si se elig
   sc.legs[0].b = 'MRS'; DB.places.some(p => p.id === 'MRS') || (sc.legs[0].b = DB.places.find(p => p.country === 'FR').id);
   assert.match(note(), /en España y Francia \(precios del 18 dic 2026\)/);
   sc.legs[0] = {...sc.legs[0], a: DB.places.find(p => p.country === 'TR').id, b: DB.places.filter(p => p.country === 'TR')[1].id};
-  assert.match(note(), /no para en España, Francia ni Italia/);
+  assert.match(note(), /no para en ningún país con precio de cada gasolinera \(España, Francia, Italia, Eslovenia, Islandia y Reino Unido\)/);
   S.settings.fuelNear = 0;
   assert.equal(note(), '');
 });

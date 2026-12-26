@@ -19,7 +19,7 @@ import {fmt, fdate, sum, toast, days, inputNum, list, geoUrl, $} from '../util.j
 import {TRACK_COLORS} from '../gpx.js';
 import {routeMap} from '../mapsvg.js';
 import {cachedRoute} from '../geo.js';
-import {eur, two} from '../money.js';
+import {eur, two, pumpPrice} from '../money.js';
 
 /** Opciones de este bloque y sus valores de serie, para volver a ellos. */
 const FUEL_KEYS = ['fuelMode', 'fuelNear', 'fuelMinStop', 'fuelMin', 'fuelMargin', 'fuelSkip'], DEF = defaultSettings();
@@ -35,7 +35,7 @@ const saved = v => Math.abs(v) < 0.5 ? '—' : eur(v);
 /** La gasolinera del plan (o la más barata cerca) de un repostaje, con su precio oficial del día; al tocarla, la app de mapas. */
 function nearLine(x, V) {
   const n = x.station || cheapestNear(pricesOf(x.country), x.place, V.fuel);
-  return n ? html`<br><a class="small" href="${geoUrl(n)}">${t(x.place.road ? 'fuel.near.road' : 'fuel.near', {km: fmt(n.km), name: n.name, v: eur(n.eur, 3), date: fdate(n.date)})}</a>` : '';
+  return n ? html`<br><a class="small" href="${geoUrl(n)}">${t(x.place.road ? 'fuel.near.road' : 'fuel.near', {km: fmt(n.km), name: n.name, v: pumpPrice(n), date: fdate(n.date)})}</a>` : '';
 }
 
 /** Un repostaje de la ruta: dónde, hasta dónde da, qué paradas te saltas y qué ahorras. */
@@ -67,7 +67,7 @@ const OLD_DAYS = 7;
 export function pricesNotice(R) {
   const km = S.settings.fuelNear, can = R.crossed.filter(c => PRICE_COUNTRIES.includes(c)), name = cs => list(cs.map(c => cname(c)));
   if (!km || !R.legs.length || !hasEngine(S.vehicle)) return '';
-  if (!can.length) return html`<p class="small muted">${t('fuel.near.noCountry')}</p>`;
+  if (!can.length) return html`<p class="small muted">${t('fuel.near.noCountry', {list: name(PRICE_COUNTRIES)})}</p>`;
   const has = can.filter(c => pricesOf(c)), miss = can.filter(c => !pricesOf(c)), date = has.map(c => pricesOf(c).date).sort()[0];
   const old = date && Date.now() - Date.parse(date) > OLD_DAYS * 864e5;
   const blind = has.length ? R.legs.filter(r => r.liters > 0 && !cachedRoute(r.l)?.geom && [r.A.country, r.B.country].some(c => has.includes(c))).length : 0;
@@ -140,7 +140,8 @@ function optionsBlock(R, plans) {
 /** Nota del precio por gasolinera con sus fuentes oficiales (cada licencia pide citarla), si hay alguno guardado. */
 function pricesNote(countries) {
   const src = priceSources(countries);
-  return src.length ? html`<div class="small muted note">${t('fuel.prices.note')} ${src.map((s, i) => html`${i ? ' · ' : ''}${link(s.url, s.name)}`)}</div>` : '';
+  return src.length ? html`<div class="small muted note">
+    ${t('fuel.prices.note', {list: list(PRICE_COUNTRIES.map(c => cname(c)))})} ${src.map((s, i) => html`${i ? ' · ' : ''}${link(s.url, s.name)}`)}</div>` : '';
 }
 
 /** Dibuja el mapa de la comparación con los planes marcados; devuelve cuáles son. */
