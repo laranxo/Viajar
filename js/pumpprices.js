@@ -65,11 +65,19 @@ export const priceSources = countries => [...new Set(countries.map(c => pricesOf
 /** Índice del precio en cada fila para el combustible del vehículo. */
 const col = fuel => fuel === 'gasolina' ? 3 : 2;
 
+/** Búsquedas ya hechas en cada archivo de precios (miles de filas): el presupuesto repite las mismas muchas veces. */
+const found = new WeakMap();
 /** La gasolinera más barata a menos de km de un punto, para ese combustible: {name, eur, km, date, lat, lon} o null. */
 export function cheapestNear(data, at, fuel, km = NEAR_KM) {
+  if (!data) return null;
+  const memo = found.get(data) || found.set(data, new Map()).get(data), key = [at.lat, at.lon, fuel, km].join();
+  if (!memo.has(key)) memo.set(key, nearest(data, at, fuel, km));
+  return memo.get(key);
+}
+function nearest(data, at, fuel, km) {
   const i = col(fuel), dLat = km / 111;
   let best = null;
-  for (const r of data?.s || []) {
+  for (const r of data.s) {
     if (r[i] == null || Math.abs(r[0] - at.lat) > dLat) continue;
     const d = haversine(at, {lat: r[0], lon: r[1]});
     if (d <= km && (!best || r[i] < best.eur)) best = {name: r[4], eur: r[i], km: d, date: r[5], lat: r[0], lon: r[1]};

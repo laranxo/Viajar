@@ -188,11 +188,11 @@ export function field(key, label, value, type = 'number', opts = [], attrs = '')
 }
 /**
  * Botones de elegir uno (.seg) con su título encima, como un campo: así cada grupo se distingue del de al lado.
- * buttons = los <button aria-pressed>; el título nombra el grupo para los lectores de pantalla (aria-labelledby).
+ * cls: otra clase para el grupo («chips sm», varias a la vez). buttons = los <button aria-pressed>; el título nombra el grupo para los lectores de pantalla (aria-labelledby).
  */
-export function segField(label, buttons) {
+export function segField(label, buttons, cls = 'seg') {
   const id = 'g_' + uid();
-  return html`<div class="segf"><span class="lbl" id="${id}">${label}</span><div class="seg" role="group" aria-labelledby="${id}">${buttons}</div></div>`;
+  return html`<div class="segf"><span class="lbl" id="${id}">${label}</span><div class="${cls}" role="group" aria-labelledby="${id}">${buttons}</div></div>`;
 }
 /** true si el campo es de números (type=number o de field(): texto con teclado decimal, data-num). */
 export const isNum = el => el.type === 'number' || el.dataset?.num != null;

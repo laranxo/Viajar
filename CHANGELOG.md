@@ -8,6 +8,15 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.357.0 · 2026-12-26
+- ⛽ Combustible: elige cómo repostar. Lo más barato, pocas paradas o llenar siempre, y cada botón dice cuánto ahorras y cuántas paradas haces en tu ruta. (PR 291)
+- 🗺️ «Comparar opciones»: marca casillas y ve en qué se diferencian los planes, en dinero, paradas y sobre un mapa. «Usar este» elige uno. (PR 291)
+- Marca los países o las paradas donde no quieres repostar y el plan se rehace. Si sin ellos no llegas, te lo dice. (PR 291)
+- En España, Francia e Italia, el plan puede usar el precio de la gasolinera más barata cerca de cada parada en vez de la media del país. (PR 291)
+- «Ruta de gasolineras» (antes «Repostajes simulados»): hasta dónde te da cada repostaje, qué paradas te saltas y qué ahorras. Toca la gasolinera para abrirla en tu app de mapas. (PR 291)
+- El ahorro dice qué países cruzas sin repostar, con combustible de dónde y cuánto te ahorras en cada uno. (PR 291)
+- El plan prueba todas las combinaciones de paradas y encuentra siempre la más barata; en moto y coche el repostaje mínimo se adapta al depósito. (PR 291)
+
 ## 2.356.0 · 2026-12-25
 - 🔧 Plan de mantenimiento orientativo para todos los tipos de vehículo y todas las marcas: faltaba el de los camiones, y el camión camper lleva ahora el de un camión. Con un Iveco puedes cambiarlo por el del manual del Eurocargo. (PR 290)
 - Ninguna sección desaparece sin decir por qué: si le falta algo (la ruta, un apunte, un plan…), deja su título con una línea que dice qué hace falta. En bici o a pie, Combustible y consumo explican que sin motor no hacen falta. (PR 290)
