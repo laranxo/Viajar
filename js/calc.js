@@ -15,7 +15,7 @@ import {supplyNeeds, supplyWarnings, waterGaps} from './supplies.js';
 import {convoyFuel, convoyWarnings} from './convoy.js';
 import {fuelKey, hasEngine, vehicleWarnings, tollPrice, ferryClass, FERRY_CLASSES, nightMix} from './vehicles.js';
 import {ruleWarnings, vignette, icelandKmFee} from './rules.js';
-import {planFuel, baseFuel, compareFuel, fuelSavings, autoMin} from './fuelplan.js';
+import {planFuel, compareFuel, fuelSavings, autoMin} from './fuelplan.js';
 import {pricesOf, cheapestNear} from './pumpprices.js';
 import {legRelief, reliefEffect, reliefWarnings, reliefTotals, withPasses} from './relief.js';
 
@@ -40,13 +40,17 @@ function stationEur(pl, mult, near) {
   return n ? {eur: n.eur * mult, local: n.eur, cur: 'EUR', flag: 'confirmado', station: n} : avg;
 }
 
-/** Lo que el usuario eligió en Combustible, listo para el plan de repostajes (js/fuelplan.js). */
-function fuelContext(legs, stops, {cap, reserve, fuel0, mult}) {
-  const st = S.settings, V = S.vehicle, near = +st.fuelNear || 0, skip = new Set(st.fuelSkip);
-  return {legs, stops, cap, reserve, fuel0, pick: near ? stops.map((s, i) => s && stationEur(legs[i].A, mult, near)) : stops,
-    min: st.fuelMin ?? autoMin(cap - reserve), minStop: +st.fuelMinStop || 0,
-    margin: Math.min((+st.fuelMargin || 0) * V.cons / 100 * (V.load || 1), Math.max(0, cap - reserve)),
+/** La ruta y el depósito (base: legs, stops, cap, reserve, fuel0, mult) con lo que el usuario eligió en Combustible (st), para js/fuelplan.js. */
+function fuelContext(base, st) {
+  const {legs, stops, mult} = base, near = +st.fuelNear || 0, skip = new Set(st.fuelSkip), V = S.vehicle;
+  return {...base, pick: near ? stops.map((s, i) => s && stationEur(legs[i].A, mult, near)) : stops,
+    min: st.fuelMin ?? autoMin(base.cap - base.reserve), minStop: +st.fuelMinStop || 0, margin: (+st.fuelMargin || 0) * V.cons / 100 * (V.load || 1),
     skip: i => skip.has(legs[i].A.country) || skip.has(skipKey(legs[i].A))};
+}
+/** El plan de repostajes de un cálculo R si se cambiaran esos ajustes (set), con su ahorro: para comparar sin tocar nada. */
+export function fuelOption(R, set) {
+  const st = {...S.settings, ...set}, c = fuelContext(R.fuelCtx, st), sim = planFuel(c, st.fuelMode);
+  return {...sim, ...compareFuel(c, sim)};
 }
 /** Cómo se guarda en S.settings.fuelSkip una parada donde no se quiere repostar (los países, con su código). */
 export const skipKey = pl => `p:${pl.id}`;
@@ -143,7 +147,7 @@ function calc(sc, hk) {
     if (g.liters > usable) warn.push(['bad', t('w.gapShort', v)]);
     else if (g.liters > 0.8 * usable) warn.push(['warn', t('w.gapTight', v)]);
   }
-  const fuelCtx = fuelContext(legs, stops, {cap, reserve, fuel0, mult: H.fuel});
+  const fuelCtx = fuelContext({legs, stops, cap, reserve, fuel0, mult: H.fuel}, st);
   const sim = planFuel(fuelCtx, st.fuelMode);
   legs.forEach((r, i) => { r.fuelEnd = sim.track[i]; });
   // salir con poco desde un lugar sin gasolinera: el primer tramo bajo la reserva sin haber repostado antes y sin
@@ -155,10 +159,6 @@ function calc(sc, hk) {
   }
   topic('combustible');
   sim.refuels.forEach(x => { add(x.country, 'combustible', x.eur); if (x.flag === 'supuesto') flags.add('fuel'); });
-  const fuelCompare = compareFuel(sim, baseFuel(fuelCtx), stops);
-  // precio medio donde se gasta cada litro: un tramo que cruza la frontera, a medias en cada país (como litC)
-  const fuelSaved = engine ? fuelSavings(fuelCtx, sim, legs.map(({A, B}) => (A.country === B.country ? [A] : [A, B])
-    .map((p, _, ps) => ({c: p.country, eur: fuelEur(p, H.fuel).eur, part: 1 / ps.length})))) : {stops: [], countries: {}};
 
   /* Países, días y calendario */
   const seq = [];
@@ -200,10 +200,14 @@ function calc(sc, hk) {
   const total = sum(Object.values(cost));
   const used = endTrace().map(datum).filter(Boolean);
   warn.push(...doubtWarnings(used)); topic('datos');
+  // precio medio donde se gasta cada litro: un tramo que cruza la frontera, a medias en cada país (como litC). Fuera de la
+  // traza: son precios para comparar, no datos del presupuesto que haya que avisar si son dudosos
+  const fuelSaved = fuelSavings(fuelCtx, sim, ({A, B}) => (A.country === B.country ? [A] : [A, B])
+    .map((p, _, ps) => ({c: p.country, eur: fuelEur(p, H.fuel).eur, part: 1 / ps.length})));
   const recurrent = sum(RECURRENT.map(k => cost[k]));
   return {legs, refuels: sim.refuels, cost, byCountry, kmC, litC, kmTotal, litersTotal: sum(legs.map(r => r.liters)),
     total, recurrent, punctual: total - recurrent, days, totalDays, visited, crossed, seq, cal, warn, flags,
-    fuel0, fuelEnd: sim.fuelEnd, cap, occ, fuelCompare, fuelCtx, fuelSaved, fuelGap, convoy: convoyFuel(V, fuelGap), supplies, climate, used, relief: reliefTotals(legs)};
+    fuel0, fuelEnd: sim.fuelEnd, cap, occ, fuelCompare: compareFuel(fuelCtx, sim), fuelCtx, fuelSaved, fuelTight: sim.tight, fuelGap, convoy: convoyFuel(V, fuelGap), supplies, climate, used, relief: reliefTotals(legs)};
 }
 
 /** Longitud (m) que se supone para un precio «desde» de autocaravana cuando la fuente no la da. */

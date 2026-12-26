@@ -157,9 +157,18 @@ export default async () => {
       assert.match(await text(), /Países que cruzas sin repostar.*Italia: gastas [\d.]+ l comprados en .+? y ahorras [\d.]+ €/);
       assert.match(await text(), /Da para [\d.]+ km, hasta /);
       assert.equal(await page.locator('[data-act=fuelReset]').count(), 0, 'todo de serie: nada que deshacer');
-      await page.click('[data-act=fuelSet][data-v=pocas]');
+      // comparar opciones: las casillas cambian lo que sale en el mapa y «Usar este» lo elige
+      const dots = () => page.locator('#map circle[r="5"], #map circle[r="8"], #map circle[r="11"]').count();
+      await page.waitForSelector('#map text'); assert.equal(await page.locator('[data-ch=fuelCmp]:checked').count(), 2);
+      const two = await dots();
+      await page.check('[data-ch=fuelCmp][data-id=fuelModelleno]'); await until(n => document.querySelectorAll('#map circle[stroke]').length > n, two);
+      for (const c of ['fuelModepocas', 'fuelModelleno', 'fuelModebarato']) await page.uncheck(`[data-ch=fuelCmp][data-id=${c}]`);
+      await until(() => !document.querySelector('#map circle[stroke]'));
+      await page.click('td [data-act=fuelSet][data-v=lleno]');
+      await until(async () => (await import('./js/model.js')).S.settings.fuelMode === 'lleno');
+      await page.click('.seg [data-act=fuelSet][data-v=pocas]');
       await page.waitForSelector('[data-s=fuelMinStop]');
-      assert.equal(await page.getAttribute('[data-act=fuelSet][data-v=pocas]', 'aria-pressed'), 'true');
+      assert.equal(await page.getAttribute('.seg [data-act=fuelSet][data-v=pocas]', 'aria-pressed'), 'true');
       await page.fill('[data-s=fuelMinStop]', '25,5'); await page.keyboard.press('Tab');
       await until(async () => (await import('./js/model.js')).S.settings.fuelMinStop === 25.5);
       // una parada: sale del plan, queda marcada entre los sitios donde no y se vuelve a poner desde ahí
@@ -172,7 +181,7 @@ export default async () => {
       await page.waitForSelector('.chip[data-k=TR][aria-pressed=true]');
       assert.deepEqual(await get('fuelSkip'), ['TR']);
       // precio por gasolinera sin descargar: lo dice y ofrece bajarlo
-      await page.click('[data-act=fuelSet][data-k=fuelNear][data-v="15"]');
+      await page.click('.seg [data-act=fuelSet][data-k=fuelNear][data-v="15"]');
       await page.waitForSelector('[data-act=fuelPrices]');
       await page.click('[data-act=fuelReset]');
       await page.waitForFunction(() => !document.querySelector('[data-act=fuelReset]'));

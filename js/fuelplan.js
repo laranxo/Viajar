@@ -31,10 +31,10 @@ const shortfall = (left, reserve, floor) => left < reserve - EPS ? PEN.reserve *
  * que compense) y skip(i) (true donde el usuario no quiere repostar: solo se hace si no hay otra forma de llegar).
  * Devuelve {refuels (con el tramo i donde se hace y forced si es donde no querías), cost, fuelEnd, track (litros al
  * final de cada tramo), penalty, low: [{i, left, bought}] tramos que acaban bajo la reserva (left < 0: te quedas
- * seco; bought: repostajes antes)}.
+ * seco; bought: repostajes antes), tight: tramos que llegan con la reserva pero sin el margen}.
  */
 export function simulateFuel(legs, stops, cap, reserve, fuel, mode = 'opt', {margin = 0, min = MIN_REFUEL_L, perStop = 0, skip = () => false} = {}) {
-  const T = {legs, stops, cap, reserve, floor: Math.min(cap, reserve + margin), min, perStop, skip};
+  const T = {legs, stops, cap, reserve, floor: Math.min(cap, reserve + margin), want: reserve + margin, min, perStop, skip};
   // litros desde la salida hasta el principio de cada tramo (cum[n] = toda la ruta)
   T.cum = legs.reduce((c, l) => (c.push(c.at(-1) + l.liters), c), [0]);
   return replay(T, fuel, mode === 'opt' ? cheapest(T, fuel) : fillUps(T, fuel));
@@ -72,7 +72,7 @@ function cheapest(T, fuel) {
     if (s) {
       const top = Math.min(cap, cum[n] - cum[i] + floor), levels = [top];
       for (let j = i + 1; j < n && cum[j] - cum[i] + floor < top; j++) if (stops[j]) levels.push(cum[j] - cum[i] + floor);
-      const need = toNext(T, i), fixed = perStop + (skip(i) ? PEN.skip : 0) + 0.01; // a igual coste, menos paradas
+      const need = toNext(T, i, j => skip(i) || !skip(j)), fixed = perStop + (skip(i) ? PEN.skip : 0) + 0.01; // a igual coste, menos paradas
       for (const x of states) {
         const spare = x.fuel - need >= floor - EPS, seen = new Set();
         for (const l of levels) {
@@ -98,8 +98,8 @@ function cheapest(T, fuel) {
 }
 
 /** Recorre la ruta con las compras decididas y apunta repostajes, litros por tramo y lo que se quedó corto. */
-function replay({legs, stops, reserve, floor, skip}, fuel, buys) {
-  const refuels = [], track = [], low = [];
+function replay({legs, stops, reserve, floor, want, skip}, fuel, buys) {
+  const refuels = [], track = [], low = [], tight = [];
   let cost = 0, penalty = 0;
   legs.forEach(({liters: need, A}, i) => {
     const s = stops[i], buy = buys[i];
@@ -111,11 +111,12 @@ function replay({legs, stops, reserve, floor, skip}, fuel, buys) {
     const left = fuel - need;
     // por debajo de la reserva o sin combustible (no había dónde repostar): se guarda para avisar, no se esconde (B-09)
     if (need > 0 && left < reserve - EPS) low.push({i, left, bought: refuels.length});
+    else if (need > 0 && left < want - EPS) tight.push(i);
     if (need > 0) penalty += shortfall(left, reserve, floor);
     fuel = Math.max(0, left);
     track.push(fuel);
   });
-  return {refuels, cost, fuelEnd: fuel, track, low, penalty};
+  return {refuels, cost, fuelEnd: fuel, track, low, tight, penalty};
 }
 
 /**
@@ -127,7 +128,7 @@ export function planFuel(c, mode) {
   const o = {margin: c.margin, min: c.min, perStop: Math.max(MIN_STOP_EUR, mode === 'pocas' ? c.minStop : 0), skip: c.skip};
   const run = m => simulateFuel(c.legs, c.pick, c.cap, c.reserve, c.fuel0, m, o), fill = run('llenar');
   if (mode === 'lleno') return fill;
-  const opt = run('opt'), last = lastPrice(c.stops), value = s => s.penalty + net(s, last) + s.refuels.length * o.perStop;
+  const opt = run('opt'), value = s => s.penalty + net(s, c.pick) + s.refuels.length * o.perStop;
   return value(fill) < value(opt) - 1e-9 ? fill : opt;
 }
 
@@ -136,24 +137,18 @@ export const baseFuel = c => simulateFuel(c.legs, c.stops, c.cap, c.reserve, c.f
 
 /** Precio al que se valora el combustible que sobra al final: el de la última parada con gasolinera de la ruta. */
 const lastPrice = stops => stops.filter(Boolean).at(-1)?.eur ?? 0;
-const net = (s, last) => s.cost - s.fuelEnd * last;
+const net = (s, prices) => s.cost - s.fuelEnd * lastPrice(prices);
 
-/** Ahorro de un plan frente a base; lo que sobra al llegar se valora al último precio para comparar en igualdad. */
-export function compareFuel(opt, base, stops) {
-  const last = lastPrice(stops), b = net(base, last), saving = b - net(opt, last);
-  return {opt: opt.cost, base: base.cost, endOpt: opt.fuelEnd, endBase: base.fuelEnd, lastPrice: last, saving,
-    savingPct: b ? saving / b * 100 : 0, stopsOpt: opt.refuels.length, stopsBase: base.refuels.length};
-}
-
-/** Lo que ahorra y cuántas veces para cada estrategia con el resto de opciones igual: {barato: {saving, stops}, …}. */
-export function fuelChoices(c) {
-  const base = baseFuel(c);
-  return Object.fromEntries(FUEL_MODES.map(m => { const f = compareFuel(planFuel(c, m), base, c.stops); return [m, {saving: f.saving, stops: f.stopsOpt}]; }));
+/** Ahorro de un plan frente a llenar sin mirar precios. Lo que sobra al llegar vale lo que costaría allí: a cada uno, su precio. */
+export function compareFuel(c, sim, base = baseFuel(c)) {
+  const b = net(base, c.stops), saving = b - net(sim, c.pick);
+  return {opt: sim.cost, base: base.cost, endOpt: sim.fuelEnd, endBase: base.fuelEnd, lastPrice: lastPrice(c.pick), saving,
+    savingPct: b ? saving / b * 100 : 0, stopsOpt: sim.refuels.length, stopsBase: base.refuels.length};
 }
 
 /**
  * De dónde sale el combustible que se gasta en cada sitio y qué se ahorra frente a comprarlo allí mismo. Se gasta
- * primero lo que se cargó primero. at[i] = [{c, eur, part}]: país, precio medio allí y parte del tramo i.
+ * primero lo que se cargó primero. at(leg) = [{c, eur, part}]: país, precio medio allí y parte del tramo.
  * Devuelve:
  * - stops: uno por repostaje, {saving, km, to (hasta dónde da), passed (paradas con gasolinera que te saltas)};
  * - countries: por país, {liters (gastados), bought (repostados allí), saving, own (l que ya llevabas al salir),
@@ -167,7 +162,7 @@ export function fuelSavings({legs, stops, fuel0}, sim, at) {
     if (stops[i]) C(leg.A.country).station = true;
     if (sim.refuels[k]?.i === i) { C(leg.A.country).bought += sim.refuels[k].liters; lots.push({l: sim.refuels[k].liters, r: k++}); }
     if (!(leg.liters > 0)) return;
-    for (const {c, eur, part} of at[i]) {
+    for (const {c, eur, part} of at(leg)) {
       const x = C(c);
       let need = leg.liters * part;
       x.liters += need;

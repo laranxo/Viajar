@@ -1,5 +1,5 @@
 // Arranque, navegación por pestañas (#hash) y despacho de eventos.
-import {S, DB, loadState, loadDB, save, ensureScenario, ensureRegions, stopSaving, optIn, scn, routeCountries} from './model.js';
+import {S, DB, loadState, loadDB, save, ensureScenario, ensureRegions, stopSaving, optIn, routeCountries} from './model.js';
 import {loadPrices} from './pumpprices.js';
 import {paintPass} from './calc.js';
 import {claimWindow} from './onewin.js';
@@ -93,8 +93,8 @@ function draw() {
   $('#main').insertAdjacentHTML('beforeend', String(supportFoot(name))); // después de plegar: que no caiga dentro de un bloque
   keep.forEach(id => { const d = document.getElementById(id); if (d) d.open = true; });
   v.after?.();
-  // con el plan a precio de gasolinera, todas las pantallas que enseñan el presupuesto necesitan esos precios
-  if (S.settings.fuelNear) loadPrices(routeCountries(scn())).then(n => n && render());
+  // con el plan a precio de gasolinera, todas las pantallas que enseñan el presupuesto necesitan esos precios (Escenarios, los de todos)
+  if (S.settings.fuelNear) loadPrices(S.scenarios.flatMap(routeCountries)).then(n => n && render());
   if (changed) scrollTo(0, 0); // otra pantalla: se abre arriba; al repintar la misma, se queda donde estaba
   refreshTour();
 }

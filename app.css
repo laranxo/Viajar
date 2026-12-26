@@ -502,7 +502,7 @@ img.ph-none{display:none}
 /* Grupo de botones con su título (components.segField): mismo aspecto que un <label>, separado del campo de encima */
 .segf{margin-top:10px}.segf>.lbl{display:block;font-size:0.875rem;color:var(--mut);margin:0 0 4px}
 @media(max-width:600px){.segf{margin-top:8px}.segf>.lbl{font-size:0.8125rem}}
-.seg .sw{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--sw);margin-right:5px;vertical-align:-.05em}
+:is(.seg,.stack) .sw{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--sw);margin-right:5px;vertical-align:-.05em}
 .apoyo-pie{margin:24px 0 4px;text-align:center}
 .apoyo-pie button{margin-left:6px}
 /* Paradas de la ruta (js/stopsui.js): lista numerada, tramos plegados entre paradas, arrastrar ⠿ y menú ⋯ */

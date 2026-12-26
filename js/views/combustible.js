@@ -9,13 +9,14 @@ import {cname} from '../countries.js';
 import {entriesOf, daysOf} from '../journal.js';
 import {realConsumption} from '../consumo.js';
 import {WATER_SRC, WATER_KM} from '../supplies.js';
-import {compute, skipKey} from '../calc.js';
-import {FUEL_MODES, FUEL_NEAR, MIN_STOP_EUR, fuelChoices, skippedCountries} from '../fuelplan.js';
+import {compute, skipKey, fuelOption} from '../calc.js';
+import {FUEL_MODES, FUEL_NEAR, MIN_STOP_EUR, skippedCountries} from '../fuelplan.js';
 import {hasEngine} from '../vehicles.js';
 import {kpi, badge, link, sourcesTable, field, segField, NUM_INPUT} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {pricesOf, loadPrices, updatePrices, cheapestNear, priceSources, PRICE_COUNTRIES} from '../pumpprices.js';
-import {fmt, fdate, sum, toast, days, inputNum, list, geoUrl} from '../util.js';
+import {fmt, fdate, sum, toast, days, inputNum, list, geoUrl, $} from '../util.js';
+import {routeMap} from '../mapsvg.js';
 import {eur, two} from '../money.js';
 
 /** Opciones de este bloque y sus valores de serie, para volver a ellos. */
@@ -60,12 +61,47 @@ function pricesHint(countries) {
   return miss.length ? html`<div class="warn">${t('fuel.near.missing', {list: list(miss.map(c => cname(c)))})} <button class="sm" data-act="fuelPrices">↻ ${t('fuel.near.get')}</button></div>` : '';
 }
 
-/** Lo que ahorra una estrategia, en su botón. */
-const modeSaving = v => Math.abs(v) < 0.5 ? t('fuel.mode.zero') : v > 0 ? t('fuel.mode.save', {v: eur(v)}) : t('fuel.mode.cost', {v: eur(-v)});
+/** Diferencia de dinero en palabras: la clave more si es a favor, «pagas X más» si es en contra y same si es la misma. */
+const diff = (v, more, same) => Math.abs(v) < 0.5 ? t(same) : v > 0 ? t(more, {v: eur(v)}) : t('fuel.mode.cost', {v: eur(-v)});
+
+/** Color de cada plan en el mapa de «Comparar opciones» (lejos del naranja de la ruta), por su orden. */
+const PLAN_COLORS = ['#1f6feb', '#b5179e', '#2e9d5b', '#6b4fbb', '#e8a23a', '#0f766e'];
+/** Planes marcados para el mapa en esta visita (null: el tuyo y otro) y lo último pintado, para after(). */
+let marked = null, drawn = null;
+
+/**
+ * Los planes que se pueden comparar, cada uno con un solo ajuste (k, v) distinto de los tuyos: las estrategias, los
+ * precios (si hay alguno por gasolinera guardado) y repostar en todas partes (si evitas algo). own: es el tuyo.
+ */
+function fuelPlans(R) {
+  const st = S.settings, priced = st.fuelNear || R.crossed.some(c => pricesOf(c));
+  return [...FUEL_MODES.map(v => ({k: 'fuelMode', v, name: t(`fuel.mode.${v}`)})),
+    ...FUEL_NEAR.filter(v => priced && v !== st.fuelNear).map(v => ({k: 'fuelNear', v, name: priceName(v)})),
+    ...st.fuelSkip.length ? [{k: 'fuelSkip', v: '', name: t('fuel.cmp.all')}] : []]
+    .map((x, i) => ({...x, id: x.k + x.v, color: PLAN_COLORS[i], own: st[x.k] === x.v, ...fuelOption(R, {[x.k]: x.v})}));
+}
+const priceName = km => km ? t('fuel.price.near', {km}) : t('fuel.price.avg');
+
+/** «Comparar opciones»: cada plan con su diferencia frente al tuyo; los marcados, además, en el mapa con su color. */
+function compareBlock(R, plans) {
+  if (!R.legs.length) return missing('combustible.comparar', t('need.route'));
+  const own = plans.find(x => x.own), other = plans.find(x => !x.own), on = marked || new Set([own.id, other.id]);
+  drawn = {R, marks: plans.filter(x => on.has(x.id)).map(x => ({color: x.color, places: x.refuels.map(r => r.place)}))};
+  return html`<h2>${t('fuel.cmp')} ${hq('combustible.comparar')}</h2>
+  <p class="small muted">${t('fuel.cmp.note')}</p>
+  <div class="cdn-map"><svg id="map" role="img" aria-label="${t('fuel.cmp')}"></svg></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.cmp.plan')}</th><th class="n">${t('fuel.cmp.diff')}</th><th class="n">${t('fuel.th.cost')}</th><th class="n">${t('fuel.cmp.stops')}</th><th class="n">${t('j.x.liters')}</th></tr></thead><tbody>
+  ${plans.map(x => html`<tr><td><label class="btn sm"><input type="checkbox" data-ch="fuelCmp" data-id="${x.id}" ${on.has(x.id) ? 'checked' : ''}> <span class="sw" style="--sw:${x.color}"></span><b>${x.name}</b></label>
+    ${x.own ? '' : html` <button class="sm" data-act="fuelSet" data-k="${x.k}" data-v="${x.v}">${t('fuel.cmp.use')}</button>`}
+    ${x.refuels.length ? html`<br><span class="small muted">${t('fuel.cmp.where', {list: list([...new Set(x.refuels.map(r => r.place.name))])})}</span>` : ''}</td>
+    <td class="n">${x.own ? t('fuel.cmp.own') : diff(x.saving - own.saving, 'fuel.cmp.more', 'fuel.cmp.same')}</td><td class="n">${eur(x.opt)}</td>
+    <td class="n">${fmt(x.stopsOpt)}</td><td class="n">${fmt(sum(x.refuels.map(r => r.liters)))}</td></tr>`)}
+  </tbody></table></div>`;
+}
 
 /** Cómo quieres repostar: con cuánto sales, estrategia (con lo que ahorra cada una), precios, dónde no y ajustes finos. */
-function optionsBlock(R) {
-  const st = S.settings, best = fuelChoices(R.fuelCtx), on = v => v ? 'true' : 'false';
+function optionsBlock(R, plans) {
+  const st = S.settings, on = v => v ? 'true' : 'false';
   const stops = Object.entries(R.fuelSaved.countries).filter(([, x]) => x.station).map(([c]) => c);
   const off = st.fuelSkip.filter(k => k.startsWith('p:')).map(k => ({k, p: place(k.slice(2))})).filter(x => x.p);
   const chip = (k, name) => html`<button class="chip" data-act="fuelSkip" data-k="${k}" aria-pressed="${on(st.fuelSkip.includes(k))}">${st.fuelSkip.includes(k) ? '✕ ' : ''}${name}</button>`;
@@ -75,17 +111,18 @@ function optionsBlock(R) {
     <div class="row"><div><label for="if">${t('fuel.initial')}</label>
       <input ${NUM_INPUT} id="if" data-s="initialFuel" data-ch="setting" value="${inputNum(st.initialFuel)}"></div>
     ${st.fuelMode === 'pocas' ? num('fuelMinStop', t('fuel.opt.minStop')) : ''}</div>
-    ${segField(t('fuel.mode'), FUEL_MODES.map(m => html`<button data-act="fuelSet" data-k="fuelMode" data-v="${m}" aria-pressed="${on(st.fuelMode === m)}">
-      ${t(`fuel.mode.${m}`)}<br><small>${modeSaving(best[m].saving)}<br>${t('fuel.mode.stops', {n: best[m].stops})}</small></button>`))}
+    ${segField(t('fuel.mode'), plans.filter(x => x.k === 'fuelMode').map(x => html`<button data-act="fuelSet" data-k="${x.k}" data-v="${x.v}" aria-pressed="${on(x.own)}">
+      ${x.name}<br><small>${diff(x.saving, 'fuel.mode.save', 'fuel.mode.zero')}<br>${t('fuel.mode.stops', {n: x.stopsOpt})}</small></button>`))}
     <p class="small muted">${t(`fuel.mode.${st.fuelMode}.what`, {v: MIN_STOP_EUR})}</p>
     ${segField(t('fuel.price'), FUEL_NEAR.map(km => html`<button data-act="fuelSet" data-k="fuelNear" data-v="${km}" aria-pressed="${on(st.fuelNear === km)}">
-      ${km ? t('fuel.price.near', {km}) : t('fuel.price.avg')}</button>`))}
+      ${priceName(km)}</button>`))}
     ${pricesHint(stops)}
     ${stops.length ? html`<div class="segf"><span class="lbl" id="fuelNo">${t('fuel.skip')}</span><div class="chips sm" role="group" aria-labelledby="fuelNo">
       ${stops.map(c => chip(c, cname(c)))}${off.map(({k, p}) => chip(k, p.name))}</div></div>` : ''}
     <details id="fuelMore"><summary>${t('fuel.opt.more')}</summary>
     <div class="row">${num('fuelMargin', t('fuel.opt.margin'))}${num('fuelMin', t('fuel.opt.min'), `placeholder="${R.fuelCtx.min}"`)}</div>
     <p class="small muted">${t('fuel.opt.more.note')}</p></details>
+    ${R.fuelTight.length ? html`<div class="warn">${t('fuel.opt.tight', {list: list([...new Set(R.fuelTight.map(i => R.legs[i].B.name))].slice(0, PASSED))})}</div>` : ''}
     ${FUEL_KEYS.some(k => String(st[k]) !== String(DEF[k])) ? html`<div class="row"><button class="sm" data-act="fuelReset">${t('fuel.opt.reset')}</button></div>` : ''}
   </div>`;
 }
@@ -96,14 +133,20 @@ function pricesNote(countries) {
   return src.length ? html`<div class="small muted note">${t('fuel.prices.note')} ${src.map((s, i) => html`${i ? ' · ' : ''}${link(s.url, s.name)}`)}</div>` : '';
 }
 
-/** Lee del móvil los precios por gasolinera de los países donde se reposta y repinta si había alguno. */
-export function after() { loadPrices(routeCountries(scn())).then(n => n && render()); }
+/** Dibuja el mapa de la comparación y lee del móvil los precios por gasolinera de la ruta (repinta si había alguno). */
+export function after() {
+  if ($('#map')) routeMap($('#map'), drawn.R, drawn.marks);
+  loadPrices(routeCountries(scn())).then(n => n && render());
+}
+/** Al salir se olvida lo marcado para comparar. */
+export function leave() { marked = null; }
 
 /** Pinta Combustible: repostajes simulados, ahorro, autonomía por tramo, agua y consumo real. */
 export function view() {
   const R = compute(scn()), V = S.vehicle, f = R.fuelCompare;
   // en bici no hay combustible: solo el agua y los víveres del tramo más largo sin dónde reponer
   if (!hasEngine(V)) return html`<h1>${t('nav.tab.combustible')}</h1><p class="muted">${t('fuel.bike')}</p>${suppliesBlock(R.supplies)}`;
+  const plans = fuelPlans(R);
   return html`<h1>${t('nav.tab.combustible')}</h1>
   ${titled('combustible.cifras')}
   <div class="kpis">
@@ -113,7 +156,8 @@ export function view() {
     ${kpi(fmt(R.cap) + ' l', t('fuel.k.cap', {tanks: V.tanks.join(' + '), r: V.reserve}))}
     ${kpi(`${fmt(R.fuel0)} → ${fmt(R.fuelEnd)} l`, t('fuel.k.startEnd'))}
   </div>
-  ${optionsBlock(R)}
+  ${optionsBlock(R, plans)}
+  ${compareBlock(R, plans)}
   <h2>${t('fuel.saving')} ${hq('combustible.ahorro')}</h2>
   <div class="kpis">
     ${kpi(eur(f.saving), t('fuel.k.saving', {pct: fmt(f.savingPct, 1)}))}
@@ -228,11 +272,16 @@ on('click', 'consApply', el => {
   return commit();
 });
 
-/** Estrategia o precio de los botones de «Cómo quieres repostar». */
+/** Pone un ajuste de repostaje: botones de «Cómo quieres repostar» y «Usar» de la comparación (fuelSkip, siempre vacío). */
 on('click', 'fuelSet', el => {
   const {k, v} = el.dataset;
-  S.settings[k] = k === 'fuelNear' ? +v : v;
+  S.settings[k] = k === 'fuelNear' ? +v : k === 'fuelSkip' ? [] : v;
   return commit();
+});
+/** Casillas de «Comparar opciones»: qué planes salen en el mapa. */
+on('change', 'fuelCmp', () => {
+  marked = new Set([...document.querySelectorAll('[data-ch=fuelCmp]:checked')].map(x => x.dataset.id));
+  render();
 });
 /** País o parada donde no quieres repostar: se quita o se vuelve a poner. */
 on('click', 'fuelSkip', el => {

@@ -10,6 +10,7 @@ Cómo se escribe (lo comprueba `npm test`):
 
 ## 2.357.0 · 2026-12-26
 - ⛽ Combustible: elige cómo repostar. Lo más barato, pocas paradas o llenar siempre, y cada botón dice cuánto ahorras y cuántas paradas haces en tu ruta. (PR 291)
+- 🗺️ «Comparar opciones»: marca casillas y ve en qué se diferencian los planes, en dinero, paradas y sobre un mapa. «Usar este» elige uno. (PR 291)
 - Marca los países o las paradas donde no quieres repostar y el plan se rehace. Si sin ellos no llegas, te lo dice. (PR 291)
 - En España, Francia e Italia, el plan puede usar el precio de la gasolinera más barata cerca de cada parada en vez de la media del país. (PR 291)
 - «Ruta de gasolineras» (antes «Repostajes simulados»): hasta dónde te da cada repostaje, qué paradas te saltas y qué ahorras. Toca la gasolinera para abrirla en tu app de mapas. (PR 291)

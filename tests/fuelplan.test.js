@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import './fakeidb.mjs';
 import {fresh} from './helpers.mjs';
 import {S, DB, setState, newScenario, place} from '../js/model.js';
-import {compute, skipKey, fuelEur} from '../js/calc.js';
-import {simulateFuel, planFuel, baseFuel, compareFuel, fuelChoices, fuelSavings, skippedCountries, autoMin, FUEL_MODES, MIN_STOP_EUR} from '../js/fuelplan.js';
+import {compute, skipKey, fuelEur, fuelOption} from '../js/calc.js';
+import {simulateFuel, planFuel, compareFuel, fuelSavings, skippedCountries, autoMin, FUEL_MODES, MIN_STOP_EUR} from '../js/fuelplan.js';
 import * as store from '../js/store.js';
 import {loadPrices} from '../js/pumpprices.js';
 
@@ -78,6 +78,7 @@ test('margen extra: se llega con él, y si no cabe manda la reserva', () => {
   const c = ctx([[200, 'ES'], [200, 'ES']], [1.5, 1.2], {margin: 60});
   for (const m of FUEL_MODES) planFuel(c, m).track.forEach(f => assert.ok(f >= 110 - 1e-6, `${m}: ${f}`));
   const tight = planFuel(ctx([[420, 'ES'], [100, 'ES']], [1.5, 1.2], {margin: 60}), 'barato');
+  assert.deepEqual(tight.tight, [0], 'y se dice en qué tramo');
   assert.ok(!tight.low.length, 'sin sitio para el margen, la reserva sigue intacta');
 });
 
@@ -90,7 +91,7 @@ test('repostaje mínimo de serie: 40 l, o un cuarto de lo útil en depósitos pe
 test('ahorro por países: lo que se gasta en cada uno, comprado dónde y a qué precio', () => {
   const L = [[100, 'ES'], [200, 'FR'], [100, 'DE']], c = ctx(L, [1.4, 1.8, 1.7], {fuel0: 100}), sim = planFuel(c, 'barato');
   assert.deepEqual(sim.refuels.map(x => x.country), ['ES']);
-  const F = fuelSavings(c, sim, L.map(([, k], i) => [{c: k, eur: c.stops[i].eur, part: 1}]));
+  const F = fuelSavings(c, sim, leg => [{c: leg.A.country, eur: c.stops[c.legs.indexOf(leg)].eur, part: 1}]);
   assert.deepEqual(skippedCountries(F.countries).map(x => x.c), ['FR', 'DE'], 'de más a menos ahorro');
   assert.ok(Math.abs(F.countries.FR.saving - 200 * 0.4) < 1e-6 && Math.abs(F.countries.DE.saving - 100 * 0.3) < 1e-6);
   assert.equal(Math.round(F.countries.FR.from.ES), 200);
@@ -101,14 +102,37 @@ test('ahorro por países: lo que se gasta en cada uno, comprado dónde y a qué 
   assert.deepEqual([s.to.name, s.km, s.passed.map(p => p.name)], ['P3', 2000, ['P1', 'P2']]);
 });
 
-test('comparación: frente a llenar a precio medio, y las tres estrategias de una vez', () => {
-  const c = ctx([[200, 'ES'], [200, 'ES'], [200, 'ES']], [1.8, 1.2, 1.6]);
-  const all = fuelChoices(c);
-  assert.deepEqual(Object.keys(all), FUEL_MODES);
-  assert.ok(all.barato.saving >= all.pocas.saving - MIN_STOP_EUR * 5 && all.barato.saving > 0);
-  assert.ok(Math.abs(all.lleno.saving) < 1e-9);
-  const cheap = {...c, pick: c.stops.map(s => ({...s, eur: s.eur - 0.1}))};
-  assert.ok(compareFuel(planFuel(cheap, 'lleno'), baseFuel(cheap), cheap.stops).saving > 0, 'elegir la gasolinera también ahorra');
+test('comparación: frente a llenar a precio medio; lo que sobra vale lo que costó y no es ganancia', () => {
+  const c = ctx([[200, 'ES'], [200, 'ES'], [200, 'ES']], [1.8, 1.2, 1.6]), saving = (x, m) => compareFuel(x, planFuel(x, m)).saving;
+  assert.ok(saving(c, 'barato') > 0 && saving(c, 'barato') >= saving(c, 'pocas') - 1e-9);
+  assert.ok(Math.abs(saving(c, 'lleno')) < 1e-9);
+  assert.ok(saving({...c, pick: c.stops.map(s => ({...s, eur: s.eur - 0.1}))}, 'lleno') > 0, 'elegir la gasolinera también ahorra');
+  // con gasolinera barata al salir no se llena de más al final del viaje
+  const end = ctx([[77, 'ES']], [1.7], {fuel0: 0}), r = planFuel({...end, pick: [st(1.5)]}, 'barato');
+  assert.equal(Math.round(r.refuels[0].liters), 127);
+});
+
+test('antes de un país que se evita se puede comprar poco: no obliga a llenar en la cara', () => {
+  const L = [[50, 'ES'], [100, 'ES'], [20, 'FR']];
+  const r = planFuel(ctx(L, [1.4, 2.1, 1.9], {fuel0: 210, skip: i => L[i][1] === 'FR'}), 'barato');
+  assert.ok(r.cost < 60, `${r.cost} €`);
+});
+
+test('comparar opciones: cambia un ajuste sin tocar los tuyos', () => {
+  fresh();
+  const R = compute(newScenario(DB.routes.find(r => r.id === 'R_NORTE'))), before = JSON.stringify(S.settings);
+  const [a, b, c] = FUEL_MODES.map(fuelMode => fuelOption(R, {fuelMode}));
+  assert.ok(Math.abs(a.saving - R.fuelCompare.saving) < 1e-9, 'el tuyo sale igual');
+  assert.ok(a.saving >= b.saving && b.saving > c.saving && b.stopsOpt < a.stopsOpt);
+  assert.ok(fuelOption(R, {fuelSkip: ['DE']}).refuels.every(x => x.country !== 'DE' || x.forced));
+  assert.equal(JSON.stringify(S.settings), before);
+});
+
+test('los precios que solo sirven para comparar no dan avisos de dato dudoso', () => {
+  fresh();
+  const sc = newScenario(null), W = () => compute(sc).used.map(d => d.id);
+  sc.legs = [{a: DB.places.find(p => p.country === 'TR').id, b: DB.places.find(p => p.country === 'GE').id, terrain: 'convencional'}]; sc.days = {};
+  assert.ok(!W().some(id => id.startsWith('GE.combustible')), 'en Georgia no se reposta');
 });
 
 test('en todas las rutas base: las opciones se respetan, nada sale NaN y el combustible cuadra', () => {

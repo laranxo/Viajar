@@ -21,13 +21,13 @@ export function countryAt(lat, lon) {
 }
 
 let watched = null;
-/** Dibuja la ruta del cálculo R en el <svg> de la pantalla (Panel, Cuaderno de ruta) y la redibuja cuando cambia de
+/** Dibuja la ruta del cálculo R (y marks, como en drawRoute) en el <svg> de la pantalla (Panel, Cuaderno, Combustible) y la redibuja cuando cambia de
  *  tamaño, con el mismo R (sin rehacer el cálculo). Solo un mapa a la vez: el de la pantalla anterior deja de vigilarse. */
-export async function routeMap(svg, R) {
+export async function routeMap(svg, R, marks) {
   watched?.disconnect(); watched = null;
   await loadWorld();
   if (!svg?.isConnected) return;
-  watched = new ResizeObserver(() => drawRoute(svg, R)); // al empezar a vigilar ya pinta una vez
+  watched = new ResizeObserver(() => drawRoute(svg, R, marks)); // al empezar a vigilar ya pinta una vez
   watched.observe(svg);
 }
 
@@ -56,8 +56,11 @@ function land(path, visited) {
   return out;
 }
 
-/** Dibuja la ruta del cálculo R en el <svg>, encuadrada en sus puntos (proyección Mercator). */
-export function drawRoute(svg, R) {
+/**
+ * Dibuja la ruta del cálculo R en el <svg>, encuadrada en sus puntos (proyección Mercator). Con marks ([{places, color}],
+ * p. ej. los repostajes de varios planes) solo se nombran esos lugares; el que está en varios lleva un anillo de cada color.
+ */
+export function drawRoute(svg, R, marks) {
   const W = svg.clientWidth || 600, H = svg.clientHeight || 400;
   const pts = R.legs.flatMap(r => [r.A, r.B]);
   const {P, path} = frame(pts, W, H);
@@ -67,11 +70,11 @@ export function drawRoute(svg, R) {
     const d = o?.geom ? path(o.geom) : path([[r.A.lon, r.A.lat], [r.B.lon, r.B.lat]]);
     out.push(`<path d="${d}" fill="none" stroke="${ferry ? '#2b6cb0' : '#c4621d'}" stroke-width="${ferry ? 2 : 3}" ${ferry || !o ? 'stroke-dasharray="6 4"' : ''} stroke-linecap="round"/>`);
   });
-  const seen = new Set();
-  pts.forEach(p => {
-    if (seen.has(p.id)) return; seen.add(p.id);
-    const [x, y] = P(p.lon, p.lat);
-    out.push(`<circle cx="${x}" cy="${y}" r="4" fill="#2b2a26" stroke="#fff" stroke-width="1.5"/><text x="${+x + 6}" y="${+y - 5}" font-size="11" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="3">${esc(p.name)}</text>`);
+  new Map(pts.map(p => [p.id, p])).forEach(p => {
+    const [x, y] = P(p.lon, p.lat), on = marks?.filter(m => m.places.some(q => q.id === p.id)).map(m => m.color) || ['#2b2a26'];
+    if (!on.length) return out.push(`<circle cx="${x}" cy="${y}" r="2.5" fill="var(--mut)"/>`);
+    on.forEach((c, i) => out.push(`<circle cx="${x}" cy="${y}" r="${(marks ? 5 : 4) + 3 * (on.length - 1 - i)}" fill="${c}" stroke="#fff" stroke-width="1.5"/>`));
+    out.push(`<text x="${+x + 6}" y="${+y - 5}" font-size="11" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="3">${esc(p.name)}</text>`);
   });
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = out.join('');
