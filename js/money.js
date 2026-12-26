@@ -46,6 +46,9 @@ export function eur(n, d = 0, country) {
   return local == null ? two(n, 'EUR', d) : two(local, cur, d, country);
 }
 
+/** Precio de un litro en una gasolinera, como en su cartel: «1,459 €», «1,509 GBP (≈ 1,734 €)». */
+export const pumpPrice = n => two(n.local, n.cur, n.local < 10 ? 3 : 1);
+
 /** Apunte real: el importe en la moneda en que se pagó y, entre paréntesis, en la tuya con el cambio guardado del apunte. */
 export function paid(e, d = 2) {
   const h = homeCur();

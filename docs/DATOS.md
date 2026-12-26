@@ -94,7 +94,7 @@ E experiencia verificable de viajeros · F estimación estadística · U dato de
 | `clima.py` | `tools/clima_power.json` con NASA POWER (1991-2020) | Workflow Clima (`.github/workflows/clima.yml`) |
 | `incendios.py` | `incendios.json` (EFFIS, últimos 7 días) para Hugging Face | Workflow Incendios (`.github/workflows/incendios.yml`) |
 | `seguridad_cambios.py` | `seguridad.json` (cambios recientes en las fichas del MAEC, GOV.UK y EE. UU.) para Hugging Face; abre una incidencia si cambia una ficha del MAEC | Workflow Seguridad (`.github/workflows/seguridad.yml`) |
-| `gasolineras.py` | `gasolineras/ES.json`, `FR.json` e `IT.json` (precio por gasolinera: MITECO, prix-carburants, MIMIT) para Hugging Face | Workflow Gasolineras (`.github/workflows/gasolineras.yml`) |
+| `gasolineras.py` | `gasolineras/XX.json` (precio por gasolinera en la moneda del país: MITECO, prix-carburants, MIMIT, goriva.si, Gasvaktin y Fuel Finder) para Hugging Face | Workflow Gasolineras (`.github/workflows/gasolineras.yml`) |
 | `build_offline.py` | `data/map.json` y `data/offline/<país>.json` (Natural Earth) | A mano, ver el README |
 | `mapa_ligero_osm.py` | `data/offline/AD.json` y su entrada en `data/offline/index.json` (OpenStreetMap, ODbL) | Workflow Mapa ligero (`.github/workflows/mapa-ligero.yml`) |
 | `mapas.json` | Zonas del mapa propio (PMTiles de Protomaps) | Workflow Mapas |
@@ -182,6 +182,21 @@ Hugging Face con permiso de escritura) y dejan solo la última copia. Con «publ
 | Sitios de iOverlander | `S.ioSites` | CSV que el usuario baja de su web (uso personal); nunca en `db.json` |
 | Tipos de cambio | `S.live.fx`, `S.live.fxHistory` | Diarios, con histórico |
 | Correcciones y datos propios | `S.overrides`, `S.edit`, `S.custom*` | Se aplican sobre la base; el original se conserva |
+
+## Precio por gasolinera: qué países están
+
+Revisado el 26-12-2026. La clase de cada país está en `KINDS` (`js/pumpprices.js`) y sale en el aviso de precios de Combustible y Presupuesto.
+
+| País | Clase | Fuente y condiciones |
+|---|---|---|
+| España, Francia, Italia | Oficial | Ministerio para la Transición Ecológica; prix-carburants.gouv.fr (Licence Ouverte 2.0); MIMIT (IODL 2.0) |
+| Eslovenia | Oficial, copia pública | goriva.si permite reutilizarlo citando «Vir: goriva.si»; se lee de github.com/stefanb/goriva-data, porque su servicio pide clave |
+| Reino Unido | Oficial, copia pública | Fuel Finder (Open Government Licence v3.0); se lee de fuelpricetoday.co.uk/data, porque bloquea a los servidores de GitHub |
+| Islandia | No oficial | Gasvaktin (licencia MIT) lee las webs de las petroleras |
+| Alemania, Austria, Portugal, Lituania, Corea del Sur | No se pueden usar | Tankerkönig prohíbe la copia en bloque; E-Control solo da las 5 más baratas por consulta; DGEG, sin uso comercial; todos los derechos reservados; Opinet, sin redistribución |
+| México, Croacia, Chipre, Canadá (solo Quebec) | Por aclarar | Publicados, sin confirmar su licencia |
+| Dinamarca | Por aclarar | Cada marca publica los suyos, en sitios distintos y sin condiciones de reutilización claras |
+| Los demás | No consta | No se han encontrado datos abiertos por gasolinera (no revisados uno a uno) |
 
 ## Licencias de los datos
 

@@ -1,11 +1,13 @@
-// Precio por gasolinera de España, Francia e Italia (js/pumpprices.js, D-11): descarga, limpieza, la más barata
+// Precio por gasolinera (js/pumpprices.js, D-11): descarga, limpieza, la más barata
 // cerca de un repostaje y las de la ruta.
+import {execFileSync} from 'node:child_process';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import './fakeidb.mjs'; // los precios solo se guardan con IndexedDB
 import {fresh} from './helpers.mjs';
 import {S, place} from '../js/model.js';
 import {today} from '../js/util.js';
+import {pumpPrice} from '../js/money.js';
 import {updatePrices, loadPrices, pricesOf, cheapestNear, pricesAlong, priceSources, PRICES_URL, PRICE_COUNTRIES, PRICE_SRC, ES_URL, fromMinistry} from '../js/pumpprices.js';
 import {data} from './fakeidb.mjs';
 
@@ -25,7 +27,7 @@ const withFetch = async (fn, body = FILE) => {
 
 test('solo baja los países de la ruta que tienen precio oficial, una vez al día, y limpia lo que llega', async () => {
   fresh();
-  assert.deepEqual(PRICE_COUNTRIES, ['ES', 'FR', 'IT']);
+  assert.deepEqual(PRICE_COUNTRIES, ['ES', 'FR', 'IT', 'SI', 'GB', 'IS']);
   let n;
   const calls = await withFetch(async () => { n = await updatePrices(['MA', 'ES', 'ES', 'PT']); });
   assert.equal(n, 1);
@@ -92,4 +94,42 @@ test('las de la ruta: a menos de 3 km del tramo', () => {
   const fr = pricesOf('FR'); fr.s.push([mid.lat, mid.lon - 0.01, 1.2, null, 'Francesa en la ruta', '2026-12-18']);
   assert.deepEqual(pricesAlong([{A, B: {...B, country: 'FR'}, l}], 'gasoleo').map(p => p.name).sort(), ['En la ruta', 'Francesa en la ruta']);
   assert.equal(pricesAlong([{A: {...A, country: 'MA'}, B: {...B, country: 'MA'}, l}], 'gasoleo').length, 0, 'sin precio oficial en el país');
+});
+
+test('otra moneda: se compara en euros con el cambio de la app y se enseña como en el surtidor', async () => {
+  fresh();
+  const york = {lat: 53.9, lon: -1.1, country: 'GB'};
+  S.live.fx = {GBP: {rate: 0.8}};
+  await withFetch(() => updatePrices(['GB']), {date: today(), src: 'fuel_finder', cur: 'GBP', s: [[53.9, -1.1, 1.6, 1.36, 'ASDA York', today()], [53.91, -1.1, 1.7, 1.5, 'BP York', today()]]});
+  const n = cheapestNear(pricesOf('GB'), york, 'gasoleo');
+  assert.deepEqual([n.name, n.eur, n.local, n.cur], ['ASDA York', 2, 1.6, 'GBP']);
+  assert.match(pumpPrice(n), /^1,600 GBP \(≈ 2,000 €\)$/);
+  S.live.fx.GBP.rate = 1;
+  assert.equal(cheapestNear(pricesOf('GB'), york, 'gasoleo').eur, 1.6, 'si cambia el cambio, cambia el precio en euros');
+  assert.equal(pumpPrice({local: 1.459, cur: 'EUR'}), '1,459 €');
+});
+
+test('tools/gasolineras.py: Reino Unido e Islandia, con el último precio de cada una, sin las de socios ni precios viejos', () => {
+  const code = `
+import datetime, gzip, json, sys, urllib.error
+sys.path.insert(0, 'tools')
+import gasolineras as g
+day = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).isoformat()
+IS = {'stations': [{'company': 'N1', 'name': 'Vik', 'diesel': 300.9, 'bensin95': None, 'geo': {'lat': 63.4, 'lon': -19}},
+                   {'company': 'Costco Iceland', 'name': 'x', 'diesel': 200, 'bensin95': 200, 'geo': {'lat': 64, 'lon': -21}}]}
+rows = [('a', 'B7_STANDARD', day(0), 160), ('a', 'B7_STANDARD', day(1), 150), ('a', 'E10', day(9), 136), ('b', 'E10', day(0), 100), ('c', 'E10', day(1), 140), ('c', 'B7_STANDARD', day(40), 90)]
+stations = [['node_id', 'name', 'brand', 'town', 'latitude', 'longitude', 'members_only', 'temporarily_closed'],
+            ['a', 'A', 'ASDA', 'York', 53.9, -1.1, 0, 0], ['b', 'B', 'Costco', 'York', 53.9, -1.1, 1, 0], ['c', 'C', '', 'York', 53.8, -1.1, 0, 0]]
+text = lambda rs: chr(10).join(','.join(map(str, r)) for r in rs).encode()
+def get(u):
+    if u.endswith('.atom'): return b'<f xmlns="http://www.w3.org/2005/Atom"><updated>2026-12-02T10:00:00Z</updated></f>'
+    if u.endswith('.gz'): return gzip.compress(text([('node_id', 'fuel', 'date', 'price_ppl')] + [r for r in rows if r[2][:7] in u]))
+    return text(stations) if u.endswith('.csv') else json.dumps(IS).encode()
+g.get = get
+d, gb = g.great_britain()
+print(json.dumps([g.iceland(), d == day(0), [r and r[:5] for r in gb]]))`;
+  const [is, last, gb] = JSON.parse(execFileSync('python3', ['-c', code], {encoding: 'utf8'}));
+  assert.deepEqual(is, ['2026-12-02', [[63.4, -19, 300.9, null, 'N1 Vik', '2026-12-02']]]);
+  assert.equal(last, true);
+  assert.deepEqual(gb, [[53.9, -1.1, 1.6, 1.36, 'ASDA York'], [53.8, -1.1, null, 1.4, 'C York']]);
 });

@@ -1,11 +1,12 @@
-// Precio de cada gasolinera de España, Francia e Italia (D-11), de datos abiertos oficiales. Los de Francia e Italia los sube
-// cada día a Hugging Face el workflow Gasolineras (tools/gasolineras.py); los de España se piden al Ministerio, que no
-// contesta a los servidores de GitHub. Se bajan solo los países de la ruta al actualizar y se guardan
+// Precio de cada gasolinera (D-11) en los países que lo publican con permiso para reutilizarlo (PRICE_COUNTRIES), en su moneda.
+// Los sube cada día a Hugging Face el workflow Gasolineras (tools/gasolineras.py); los de España se piden al Ministerio, que
+// no contesta a los servidores de GitHub. Se bajan solo los países de la ruta al actualizar y se guardan
 // en el móvil (IndexedDB, aparte del estado: son miles de puntos), así que sirven también sin conexión.
 import * as store from './store.js';
 import {net} from './net.js';
 import {okBig, bigMobile} from './metered.js';
 import {haversine, today} from './util.js';
+import {toEur} from './countries.js';
 import {pointsAlongLeg, cachedRoute, legKm} from './geo.js';
 
 /** Dónde publica el workflow Gasolineras un archivo por país. */
@@ -13,13 +14,28 @@ export const PRICES_URL = 'https://huggingface.co/datasets/Laranxo/viajar-avisos
 /** Precios de toda España en el servicio del Ministerio (contesta a la web desde diciembre de 2026) y lo que ocupan (bytes). */
 export const ES_URL = 'https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/';
 export const ES_BYTES = 12e6, ES_TIMEOUT = 60e3;
-/** Países con precio por gasolinera en datos abiertos que se pueden reutilizar. */
-export const PRICE_COUNTRIES = ['ES', 'FR', 'IT'];
-/** Fuente oficial de cada archivo (su clave src). */
+/**
+ * Qué se sabe del precio por gasolinera de cada país (revisado el 26-12-2026; el detalle, en docs/DATOS.md). Los usa la app:
+ * official (dato y origen oficiales), copy (dato oficial leído de una copia pública) y unofficial. No los usa: banned
+ * (publicados, pero sus condiciones o la forma de darlos no lo permiten) y unclear (falta aclarar el permiso o están repartidos).
+ */
+const KINDS = {official: ['ES', 'FR', 'IT'], copy: ['SI', 'GB'], unofficial: ['IS'],
+  banned: ['DE', 'AT', 'PT', 'LT', 'KR'], unclear: ['MX', 'HR', 'CY', 'DK', 'CA']};
+/** Clase de un país en KINDS; none si no nos consta que publique sus precios por gasolinera. */
+export const priceKind = c => Object.keys(KINDS).find(k => KINDS[k].includes(c)) || 'none';
+/** Todas las clases, en el orden en que se cuentan. */
+export const PRICE_KINDS = [...Object.keys(KINDS), 'none'];
+/** Países con precio por gasolinera en la app. */
+export const PRICE_COUNTRIES = [...KINDS.official, ...KINDS.copy, ...KINDS.unofficial];
+/** Fuente de cada archivo (su clave src). */
 export const PRICE_SRC = {
   miteco_eess: {name: 'Ministerio para la Transición Ecológica – Geoportal de gasolineras', url: 'https://geoportalgasolineras.es/'}, // i18n: no
   prix_carb: {name: 'prix-carburants.gouv.fr – Licence Ouverte 2.0', url: 'https://www.prix-carburants.gouv.fr/'}, // i18n: no
-  mimit_carb: {name: 'MIMIT – Osservaprezzi carburanti (IODL 2.0)', url: 'https://carburanti.mise.gov.it/'} // i18n: no
+  mimit_carb: {name: 'MIMIT – Osservaprezzi carburanti (IODL 2.0)', url: 'https://carburanti.mise.gov.it/'}, // i18n: no
+  goriva_si: {name: 'Vir: goriva.si', url: 'https://goriva.si/'}, // i18n: no
+  gasvaktin: {name: 'Gasvaktin (MIT)', url: 'https://gasvaktin.is/'}, // i18n: no
+  fuel_finder: {short: 'Fuel Finder (OGL v3.0)', url: 'https://fuelpricetoday.co.uk/data', // i18n: no
+    name: 'Contains public sector information licensed under the Open Government Licence v3.0. Data via fuelpricetoday.co.uk'} // i18n: no
 };
 /** Radio (km) en el que se busca la gasolinera más barata alrededor de un repostaje. */
 export const NEAR_KM = 10;
@@ -31,7 +47,7 @@ const KEY = c => `prices:${c}`;
 const mem = {};
 
 /** Solo filas con sitio y precios de verdad: el archivo llega de fuera. */
-const clean = j => Array.isArray(j?.s) ? {date: String(j.date || '').slice(0, 10), src: Object.hasOwn(PRICE_SRC, j.src) ? j.src : '',
+const clean = j => Array.isArray(j?.s) ? {date: String(j.date || '').slice(0, 10), src: Object.hasOwn(PRICE_SRC, j.src) ? j.src : '', cur: /^[A-Z]{3}$/.test(j.cur) ? j.cur : 'EUR',
   s: j.s.filter(r => Array.isArray(r) && Number.isFinite(r[0]) && Number.isFinite(r[1]) && [r[2], r[3]].some(Number.isFinite))
     .map(([lat, lon, d, p, name, date]) => [lat, lon, Number.isFinite(d) ? d : null, Number.isFinite(p) ? p : null, String(name || '').slice(0, 60), String(date || '').slice(0, 10)])} : null;
 
@@ -96,30 +112,35 @@ export const priceSources = countries => [...new Set(countries.map(c => pricesOf
 /** Índice del precio en cada fila para el combustible del vehículo. */
 const col = fuel => fuel === 'gasolina' ? 3 : 2;
 
+/** Euros por unidad de la moneda de un archivo, con el cambio en uso (null si no lo hay: sus precios no se pueden comparar). */
+const rate = d => toEur(1, d.cur || 'EUR');
+/** El precio de una fila: {eur, local (como en el surtidor), cur}. */
+const priceOf = (x, i, d) => ({eur: x[i] * rate(d), local: x[i], cur: d.cur || 'EUR'});
+
 /** Búsquedas ya hechas en cada archivo de precios (miles de filas): el presupuesto repite las mismas muchas veces. */
 const found = new WeakMap();
-/** La gasolinera más barata a menos de km de un punto, para ese combustible: {name, eur, km, date, lat, lon} o null. */
+/** La gasolinera más barata a menos de km de un punto, para ese combustible: {name, eur, local, cur, km, date, lat, lon} o null. */
 export function cheapestNear(data, at, fuel, km = NEAR_KM) {
-  if (!data) return null;
-  const memo = found.get(data) || found.set(data, new Map()).get(data), key = [at.lat, at.lon, fuel, km].join();
+  if (!data || !rate(data)) return null;
+  const memo = found.get(data) || found.set(data, new Map()).get(data), key = [at.lat, at.lon, fuel, km, rate(data)].join();
   if (!memo.has(key)) memo.set(key, nearest(data, at, fuel, km));
   return memo.get(key);
 }
 function nearest(data, at, fuel, km) {
   const i = col(fuel), dLat = km / 111;
-  let best = null;
+  let best = null, min = Infinity;
   for (const r of data.s) {
     if (r[i] == null || Math.abs(r[0] - at.lat) > dLat) continue;
     const d = haversine(at, {lat: r[0], lon: r[1]});
-    if (d <= km && (!best || r[i] < best.eur)) best = {name: r[4], eur: r[i], km: d, date: r[5], lat: r[0], lon: r[1]};
+    if (d <= km && r[i] < min) min = r[i], best = {name: r[4], ...priceOf(r, i, data), km: d, date: r[5], lat: r[0], lon: r[1]};
   }
   return best;
 }
 
-/** Gasolineras con precio de un tramo de compute(), a menos de km del trazado: [{p: {lat, lon, x (su fila), c (país), src}, off, along}]. */
+/** Gasolineras con precio de un tramo de compute(), a menos de km del trazado: [{p: {lat, lon, x (su fila), c (país), src, eur, local, cur}, off, along}]. */
 function stationsAlong(r, i, km) {
   // un tramo que cruza la frontera pasa por los dos países
-  const data = [...new Set([r.A.country, r.B.country])].map(c => ({c, d: pricesOf(c)})).filter(x => x.d);
+  const data = [...new Set([r.A.country, r.B.country])].map(c => ({c, d: pricesOf(c)})).filter(x => x.d && rate(x.d));
   if (!data.length) return [];
   // rectángulo del tramo con margen para las curvas de la carretera; solo lo de dentro se mide contra el trazado
   const line = cachedRoute(r.l)?.geom || [], lat = [r.A.lat, r.B.lat], lon = [r.A.lon, r.B.lon];
@@ -127,13 +148,13 @@ function stationsAlong(r, i, km) {
   const edge = (xs, f) => xs.reduce((a, b) => f(a, b)); // sin Math.min(...xs): un trazado largo desborda en Safari
   const s = edge(lat, Math.min) - BOX_PAD, n = edge(lat, Math.max) + BOX_PAD, w = edge(lon, Math.min) - BOX_PAD, e = edge(lon, Math.max) + BOX_PAD;
   return pointsAlongLeg(r.l, data.flatMap(({c, d}) => d.s.filter(x => x[i] != null && x[0] > s && x[0] < n && x[1] > w && x[1] < e)
-    .map(x => ({lat: x[0], lon: x[1], x, c, src: d.src}))), km);
+    .map(x => ({lat: x[0], lon: x[1], x, c, src: d.src, ...priceOf(x, i, d)}))), km);
 }
 
 /** Gasolineras con precio a menos de km del trazado de los tramos (para el Mapa), con el precio de ese combustible. */
 export function pricesAlong(legs, fuel, km = 3) {
   const i = col(fuel);
-  return legs.flatMap(r => stationsAlong(r, i, km).map(({p}) => ({lat: p.lat, lon: p.lon, name: p.x[4], eur: p.x[i], date: p.x[5], src: p.src})));
+  return legs.flatMap(r => stationsAlong(r, i, km).map(({p}) => ({lat: p.lat, lon: p.lon, name: p.x[4], eur: p.eur, local: p.local, cur: p.cur, date: p.x[5], src: p.src, c: p.c})));
 }
 
 /** Clave de una gasolinera de carretera donde no se quiere repostar (S.settings.fuelSkip): lleva el sitio y el nombre, para enseñarla sin buscarla. */
@@ -155,7 +176,7 @@ export function roadStops(r, fuel, near, skip, counted) {
   const geom = cachedRoute(r.l)?.geom;
   if (!geom?.length || !(r.km > 0)) return [];
   const memo = roads.get(geom) || roads.set(geom, new Map()).get(geom), data = [r.A.country, r.B.country].map(c => pricesOf(c));
-  const key = [r.l.a, r.km, fuel, near, counted, ...skip].join('|');
+  const key = [r.l.a, r.km, fuel, near, counted, ...data.map(d => d && rate(d)), ...skip].join('|');
   const was = memo.get(key);
   if (was && was.data.every((d, k) => d === data[k])) return was.out;
   const i = col(fuel), best = [], scale = r.km / (legKm(r.l).km || r.km);
@@ -164,8 +185,8 @@ export function roadStops(r, fuel, near, skip, counted) {
     const at = along * scale, k = Math.floor(at / ROAD_STEP), id = roadId(p);
     if ((counted[0] && mine(r.A, p)) || (counted[1] && mine(r.B, p))) continue;
     const avoid = skip.has(p.c) || skip.has(id), was = best[k];
-    if (was && (was.avoid === avoid ? was.station.eur <= p.x[i] : avoid)) continue;
-    best[k] = {at, avoid, place: {...roadPlace(id), country: p.c}, station: {name: p.x[4], eur: p.x[i], km: off, date: p.x[5], lat: p.lat, lon: p.lon}};
+    if (was && (was.avoid === avoid ? was.station.eur <= p.eur : avoid)) continue;
+    best[k] = {at, avoid, place: {...roadPlace(id), country: p.c}, station: {name: p.x[4], eur: p.eur, local: p.local, cur: p.cur, km: off, date: p.x[5], lat: p.lat, lon: p.lon}};
   }
   const out = best.filter(Boolean);
   memo.set(key, {data, out});
