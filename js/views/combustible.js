@@ -59,6 +59,8 @@ function skippedList(R) {
   })}${own.length ? html`<li>${t('fuel.pass.own', {list: list(own.map(x => cname(x.c)))})}</li>` : ''}</ul>`;
 }
 
+/** Lo que dice el botón «Descargar precios» mientras baja (vacío: no está bajando); vale aunque se cambie de pantalla. */
+let getting = '';
 /** Desde cuántos días unos precios guardados se consideran viejos y se ofrece bajarlos otra vez. */
 const OLD_DAYS = 7;
 /**
@@ -75,7 +77,8 @@ export function pricesNotice(R) {
   return html`<div class="card small" id="fuelPriceNote">⛽ ${can.length ? '' : t('fuel.near.noCountry', {list: name(PRICE_COUNTRIES)})}
     ${has.length ? t('fuel.near.on', {km, list: name(has), date: fdate(date)}) : ''}
     ${miss.length ? t('fuel.near.missing', {list: name(miss)}) : ''} ${blind ? t('fuel.near.blind', {n: blind}) : ''}
-    ${miss.length || old ? html`<button class="sm" data-act="fuelPrices">↻ ${t('fuel.near.get')}${can.includes('ES') ? ` (${fmt(ES_BYTES / 1e6)} MB)` : ''}</button>` : ''}
+    ${getting || miss.length || old ? html`<button class="sm" data-act="fuelPrices" ${getting ? 'disabled' : ''}>${getting
+      || `↻ ${t('fuel.near.get')}${can.includes('ES') ? ` (${fmt(ES_BYTES / 1e6)} MB)` : ''}`}</button>` : ''}
     <ul>${PRICE_KINDS.map(k => [k, R.crossed.filter(c => priceKind(c) === k)]).filter(([, cs]) => cs.length)
     .map(([k, cs]) => html`<li>${th(`fuel.src.${k}`, {list: html`<b>${name(cs)}</b>`})}</li>`)}</ul></div>`;
 }
@@ -305,9 +308,18 @@ on('click', 'fuelSkip', el => {
   return commit();
 });
 on('click', 'fuelReset', () => { FUEL_KEYS.forEach(k => { S.settings[k] = DEF[k]; }); return commit(); });
-on('click', 'fuelPrices', async el => {
+on('click', 'fuelPrices', async () => {
   if (!navigator.onLine) return toast(t('upd.offline'));
-  el.disabled = true;
-  if (!await updatePrices(routeCountries(scn()), true)) toast(t('fuel.near.fail'));
+  if (getting) return;
+  const say = msg => { getting = `⏳ ${msg}`; document.querySelectorAll('[data-act=fuelPrices]').forEach(b => { b.textContent = getting; b.disabled = true; }); };
+  const all = fmt(ES_BYTES / 1e6);
+  say(t('fuel.near.getting'));
+  let got;
+  try {
+    got = await updatePrices(routeCountries(scn()), true, b => say(t('fuel.near.gettingMb', {n: fmt(Math.min(b, ES_BYTES) / 1e6), all})));
+  } finally { getting = ''; }
+  const names = cs => list(cs.map(c => cname(c))), {came, failed} = got;
+  toast([came.length && t('fuel.near.done', {list: names(came)}), failed.length && t('fuel.near.fail', {list: names(failed)})].filter(Boolean).join(' ')
+    || t('fuel.near.fresh'));
   render();
 });

@@ -59,15 +59,29 @@ export function fromMinistry(j) {
     price(x['Precio Gasoleo A']), price(x['Precio Gasolina 95 E5']), `${x['Rótulo'] || ''} ${x['Localidad'] || ''}`.trim(), date])}; // i18n: no (campos del servicio)
 }
 
-/** Archivo de precios de un país. big: se puede bajar algo grande (España). */
-async function fetchPrices(c, big) {
+/** Tiempo (ms) sin recibir nada a partir del cual una descarga se da por cortada (net() solo limita lo que tarda en empezar). */
+const STALL = 30e3;
+/** El JSON de una respuesta, avisando con onStep de los bytes que lleva. Si se queda parada, se corta con un error. */
+export async function readJson(r, onStep, stall = STALL) {
+  if (!r.body?.getReader) return r.json();
+  const rd = r.body.getReader(), parts = [];
+  let n = 0, timer;
+  const next = () => Promise.race([rd.read(), new Promise((_, no) => { timer = setTimeout(() => no(new Error('stall')), stall); })]) // i18n: no
+    .finally(() => clearTimeout(timer));
+  try {
+    for (let x = await next(); !x.done; x = await next()) { parts.push(x.value); onStep?.(n += x.value.length); }
+  } catch (e) { rd.cancel().catch(() => {}); throw e; }
+  return new Response(new Blob(parts)).json();
+}
+
+/** Archivo de precios de un país. big: se puede bajar algo grande (España); onStep recibe los bytes que lleva. */
+async function fetchPrices(c, big, onStep) {
   if (c === 'ES' && big) try {
-    const late = new Promise((_, no) => { setTimeout(no, ES_TIMEOUT).unref?.(); }); // net() solo limita lo que tarda en empezar
-    const r = await net('prices', ES_URL, {}, ES_TIMEOUT), j = r.ok ? clean(fromMinistry(await Promise.race([r.json(), late]))) : null;
+    const r = await net('prices', ES_URL, {}, ES_TIMEOUT), j = r.ok ? clean(fromMinistry(await readJson(r, onStep))) : null;
     if (j?.s.length) return {...j, got: today()};
   } catch { /* sin respuesta: por si está en Hugging Face */ }
   const r = await net('prices', `${PRICES_URL}${c}.json`);
-  const j = r.ok ? clean(await r.json()) : null;
+  const j = r.ok ? clean(await readJson(r)) : null;
   return j && {...j, got: c === 'ES' ? '' : today()}; // el respaldo de España no cuenta como el de hoy: se vuelve a pedir al Ministerio
 }
 
@@ -82,28 +96,29 @@ export async function loadPrices(countries) {
 }
 
 /**
- * Baja los precios de los países de la ruta que los tengan (uno por país y día). Devuelve cuántos países bajó. Los de
+ * Baja los precios de los países de la ruta que los tengan (uno por país y día). Devuelve {came, failed}: los países que han llegado y los que no. Los de
  * España ocupan mucho: solos, únicamente si se sabe que hay wifi (el iPhone no lo dice); con «Descargar precios» (ask), siempre,
- * y con datos móviles se pregunta antes.
+ * y con datos móviles se pregunta antes. onStep(bytes) dice por dónde va España (0 al empezar).
  */
-export async function updatePrices(countries, ask = false) {
+export async function updatePrices(countries, ask = false, onStep) {
   // miles de puntos por país: sin IndexedDB llenarían el localStorage y no se podría guardar el viaje
-  if (!await store.native()) return 0;
   const todo = [...new Set(countries)].filter(c => PRICE_COUNTRIES.includes(c));
+  if (!await store.native()) return {came: [], failed: todo};
   await loadPrices(todo);
   const need = todo.filter(c => (ask ? mem[c]?.date : mem[c]?.got) !== today()), big = need.includes('ES') && (ask ? okBig(ES_BYTES) : !!navigator.connection?.type && !bigMobile(ES_BYTES));
+  if (big) onStep?.(0);
   // a la vez (cada país, de un servidor); el día de la descarga va con los datos, así que no se separan
   const got = await Promise.all(need.map(async c => {
     try {
-      const j = await fetchPrices(c, big);
+      const j = await fetchPrices(c, big, onStep);
       // el respaldo puede ser más viejo que lo guardado: no lo pisa y se vuelve a intentar
-      if (!j?.s.length || mem[c]?.date > j.date) return 0;
+      if (!j?.s.length || mem[c]?.date > j.date) return false;
       await store.set(KEY(c), j);
       mem[c] = j;
-      return 1;
-    } catch { return 0; } // sin red o sin archivo: se queda el guardado
+      return true;
+    } catch { return false; } // sin red o sin archivo: se queda el guardado
   }));
-  return got.reduce((a, b) => a + b, 0);
+  return {came: need.filter((_, i) => got[i]), failed: need.filter((_, i) => !got[i])};
 }
 
 /** Fuentes de los precios guardados de esos países, para citarlas (las licencias lo piden). */

@@ -8,7 +8,7 @@ import {fresh} from './helpers.mjs';
 import {S, place} from '../js/model.js';
 import {today} from '../js/util.js';
 import {pumpPrice} from '../js/money.js';
-import {updatePrices, loadPrices, pricesOf, cheapestNear, pricesAlong, priceSources, PRICES_URL, PRICE_COUNTRIES, PRICE_SRC, ES_URL, fromMinistry} from '../js/pumpprices.js';
+import {updatePrices, readJson, loadPrices, pricesOf, cheapestNear, pricesAlong, priceSources, PRICES_URL, PRICE_COUNTRIES, PRICE_SRC, ES_URL, fromMinistry} from '../js/pumpprices.js';
 import {data} from './fakeidb.mjs';
 
 globalThis.location ??= {href: 'http://localhost/'}; // net() anota el servidor de los fallos con location
@@ -30,22 +30,22 @@ test('solo baja los países de la ruta que tienen precio oficial, una vez al dí
   assert.deepEqual(PRICE_COUNTRIES, ['ES', 'FR', 'IT', 'SI', 'GB', 'IS']);
   let n;
   const calls = await withFetch(async () => { n = await updatePrices(['MA', 'ES', 'ES', 'PT']); });
-  assert.equal(n, 1);
+  assert.deepEqual(n, {came: ['ES'], failed: []});
   assert.deepEqual(calls, [`${PRICES_URL}ES.json`], 'ni Marruecos ni Portugal; sin saber si hay wifi, los 12 MB del Ministerio no se bajan solos');
   const es = pricesOf('ES');
   assert.equal(es.s.length, 4, 'fuera las filas sin sitio o sin ningún precio');
   assert.deepEqual(es.s.at(-1), [40.41, -3.7, null, 1.5, '<img src=x>', '2026-12-17'], 'precio que no es número → sin precio; el nombre se escapa al pintarlo');
   assert.equal(pricesOf('ES').got, '', 'el respaldo no cuenta como el de hoy');
   pricesOf('ES').got = today();
-  const again = await withFetch(async () => { assert.equal(await updatePrices(['ES']), 0); });
+  const again = await withFetch(async () => { assert.deepEqual(await updatePrices(['ES']), {came: [], failed: []}); });
   assert.equal(again.length, 0, 'el mismo día no se vuelve a bajar');
   assert.equal(await loadPrices(['ES']), false, 'ya leído: no hace falta repintar');
   assert.deepEqual(priceSources(['ES', 'MA']), [PRICE_SRC.miteco_eess], 'la fuente oficial, para citarla');
-  const fr = await withFetch(async () => { assert.equal(await updatePrices(['FR']), 1); }, {...FILE, src: 'prix_carb'});
+  const fr = await withFetch(async () => { assert.deepEqual((await updatePrices(['FR'])).came, ['FR']); }, {...FILE, src: 'prix_carb'});
   assert.equal(fr.length, 1);
   // sin IndexedDB no se guardan miles de puntos en el localStorage del viaje
   const idb = globalThis.indexedDB; delete globalThis.indexedDB;
-  try { assert.equal(await withFetch(async () => { assert.equal(await updatePrices(['IT']), 0); }).then(c => c.length), 0); }
+  try { assert.equal(await withFetch(async () => { assert.deepEqual((await updatePrices(['IT'])).failed, ['IT']); }).then(c => c.length), 0); }
   finally { globalThis.indexedDB = idb; }
 });
 
@@ -107,6 +107,21 @@ test('otra moneda: se compara en euros con el cambio de la app y se enseña como
   S.live.fx.GBP.rate = 1;
   assert.equal(cheapestNear(pricesOf('GB'), york, 'gasoleo').eur, 1.6, 'si cambia el cambio, cambia el precio en euros');
   assert.equal(pumpPrice({local: 1.459, cur: 'EUR'}), '1,459 €');
+});
+
+test('la descarga de España dice por dónde va', async () => {
+  fresh();
+  const raw = JSON.stringify({Fecha: '26/12/2026 9:30:00', ListaEESSPrecio: [{'Latitud': '40,4', 'Longitud (WGS84)': '-3,7', 'Precio Gasoleo A': '1,459', 'Rótulo': 'REPSOL', 'Localidad': 'ÁVILA'}]});
+  const real = globalThis.fetch, steps = [];
+  data.clear(); globalThis.fetch = async () => new Response(raw);
+  try { assert.deepEqual((await updatePrices(['ES'], true, n => steps.push(n))).came, ['ES']); } finally { globalThis.fetch = real; }
+  assert.deepEqual([steps[0], steps.at(-1)], [0, new TextEncoder().encode(raw).length]);
+  assert.equal(pricesOf('ES').s[0][4], 'REPSOL ÁVILA');
+  // una descarga que se queda parada se corta y no vuelve a avisar
+  let ctl, cut = false; const seen = [], body = new ReadableStream({start(c) { ctl = c; c.enqueue(new Uint8Array(3)); }, cancel() { cut = true; }});
+  await assert.rejects(readJson(new Response(body), n => seen.push(n), 20), /stall/);
+  assert.deepEqual([seen, cut], [[3], true]);
+  assert.throws(() => ctl.enqueue(new Uint8Array(3)));
 });
 
 test('tools/gasolineras.py: Reino Unido e Islandia, con el último precio de cada una, sin las de socios ni precios viejos', () => {
