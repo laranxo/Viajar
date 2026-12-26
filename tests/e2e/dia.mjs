@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Gastos y Diario del día, Hoy, En ruta con el cuentakilómetros, gasolineras, talleres, sitios útiles, Cuaderno, Libro, rutas base, equipaje y mis sitios.
 // Las corre tests/e2e.mjs, con su propio navegador y sus datos.
-import {assert, errors, go, keepOpen, ok, page, pick} from './comun.mjs';
+import {assert, errors, go, keepOpen, ok, until, page, pick} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -140,6 +140,49 @@ export default async () => {
       await page.evaluate(async ({prev, fuel, id}) => {
         const {S, save} = await import('./js/model.js');
         S.scenarios = S.scenarios.filter(x => x.id !== id); S.active = prev; S.settings.initialFuel = fuel; await save();
+      }, prev);
+    }
+  });
+
+  await ok('cómo quieres repostar: estrategia, países y paradas que se evitan, precio por gasolinera y volver a lo de serie', async () => {
+    const get = k => page.evaluate(async k => (await import('./js/model.js')).S.settings[k], k);
+    const prev = await page.evaluate(async () => {
+      const {newScenario, save, S, DB} = await import('./js/model.js'), prev = S.active, sc = newScenario(DB.routes.find(r => r.id === 'R_BALC_TR'));
+      S.scenarios.push(sc); S.active = sc.id; await save();
+      return {prev, id: sc.id};
+    });
+    const text = async () => (await page.textContent('main')).replace(/\s+/g, ' ');
+    try {
+      await go('combustible');
+      assert.match(await text(), /Países que cruzas sin repostar.*Italia: gastas [\d.]+ l comprados en .+? y ahorras [\d.]+ €/);
+      assert.match(await text(), /Da para [\d.]+ km, hasta /);
+      assert.equal(await page.locator('[data-act=fuelReset]').count(), 0, 'todo de serie: nada que deshacer');
+      await page.click('[data-act=fuelSet][data-v=pocas]');
+      await page.waitForSelector('[data-s=fuelMinStop]');
+      assert.equal(await page.getAttribute('[data-act=fuelSet][data-v=pocas]', 'aria-pressed'), 'true');
+      await page.fill('[data-s=fuelMinStop]', '25,5'); await page.keyboard.press('Tab');
+      await until(async () => (await import('./js/model.js')).S.settings.fuelMinStop === 25.5);
+      // una parada: sale del plan, queda marcada entre los sitios donde no y se vuelve a poner desde ahí
+      const place = page.locator('button[data-act=fuelSkip][data-k^="p:"]').first(), k = await place.getAttribute('data-k');
+      await place.click(); await page.waitForSelector(`.chip[data-k="${k}"][aria-pressed=true]`);
+      assert.equal(await page.locator(`td [data-k="${k}"]`).count(), 0, 'ya no está en la ruta de gasolineras');
+      await page.click(`.chip[data-k="${k}"]`); await page.waitForSelector(`td [data-k="${k}"]`);
+      // un país
+      await page.click('.chip[data-act=fuelSkip][data-k=TR]');
+      await page.waitForSelector('.chip[data-k=TR][aria-pressed=true]');
+      assert.deepEqual(await get('fuelSkip'), ['TR']);
+      // precio por gasolinera sin descargar: lo dice y ofrece bajarlo
+      await page.click('[data-act=fuelSet][data-k=fuelNear][data-v="15"]');
+      await page.waitForSelector('[data-act=fuelPrices]');
+      await page.click('[data-act=fuelReset]');
+      await page.waitForFunction(() => !document.querySelector('[data-act=fuelReset]'));
+      assert.deepEqual([await get('fuelMode'), await get('fuelNear'), await get('fuelSkip')], ['barato', 0, []]);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    } finally {
+      await page.evaluate(async ({prev, id}) => {
+        const {S, save} = await import('./js/model.js'), {defaultSettings} = await import('./js/defaults.js'), D = defaultSettings();
+        for (const k of ['fuelMode', 'fuelNear', 'fuelMinStop', 'fuelSkip']) S.settings[k] = D[k];
+        S.scenarios = S.scenarios.filter(x => x.id !== id); S.active = prev; await save();
       }, prev);
     }
   });

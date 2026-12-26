@@ -13,6 +13,7 @@ import {STATE_VERSION, migrate, versionOf} from './migrate.js';
 import {VEHICLE, FACTOR, HYP, SETTINGS, NIGHT, repair, safeIds} from './valid.js';
 import {VTYPES, typePreset} from './vehicles.js';
 import {defaultVehicle, defaultSettings, emptyState} from './defaults.js';
+import {FUEL_MODES, FUEL_NEAR} from './fuelplan.js';
 import {cleanAlert, purge} from './groupalerts.js';
 import {cleanOutings} from './outings.js';
 
@@ -53,7 +54,9 @@ function normalize(s) {
   if (!st.settings.drive || typeof st.settings.drive !== 'object') st.settings.drive = null; // datos de Navegar por grupo de vehículo: drive.js los limpia al leer
   // lo plegado y desplegado ya no se guarda (vale solo en la visita a cada pantalla, js/fold.js): lo de versiones anteriores se va
   delete st.settings.folds; delete st.settings.blockOpen;
-  for (const k of ['hiddenTabs', 'hiddenBlocks', 'regions']) st.settings[k] = Array.isArray(st.settings[k]) ? st.settings[k].filter(x => typeof x === 'string') : [];
+  for (const k of ['hiddenTabs', 'hiddenBlocks', 'regions', 'fuelSkip']) st.settings[k] = Array.isArray(st.settings[k]) ? st.settings[k].filter(x => typeof x === 'string') : [];
+  if (!FUEL_MODES.includes(st.settings.fuelMode)) st.settings.fuelMode = DS.fuelMode;
+  if (!FUEL_NEAR.includes(st.settings.fuelNear)) st.settings.fuelNear = DS.fuelNear;
   // sin vehículos (primera vez): el Xeito como ejemplo, marcado para avisar de que no es el suyo
   const list = st.vehicles?.length ? st.vehicles : [{...defaultVehicle(), example: true}];
   st.vehicles = list.map((v, i) => {

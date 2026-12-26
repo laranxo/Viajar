@@ -26,7 +26,7 @@ export const HYP = {fuel: req(0.1, 10), life: req(0.1, 10), km: req(0.1, 10), ex
 export const NIGHT = R(0, Infinity, {empty: 0});
 /** Ajustes numéricos (S.settings). */
 export const SETTINGS = {
-  initialFuel: R(0, 5000, {empty: 0}), budget: R(0, 1e8),
+  initialFuel: R(0, 5000, {empty: 0}), fuelMinStop: R(0, 1000, {empty: 0}), fuelMin: R(0, 5000), fuelMargin: R(0, 2000, {empty: 0}), budget: R(0, 1e8),
   maintKm: R(0, 100, {empty: 0}), healthDay: R(0, 1000, {empty: 0}), bankPct: R(0, 100, {empty: 0}), contingency: R(0, 1e7, {empty: 0}),
   defFuelEur: req(0.01, 20), defFood: req(0, 1000), defCamp: req(0, 1000), defHotel: req(0, 5000), defOther: req(0, 1000)
 };

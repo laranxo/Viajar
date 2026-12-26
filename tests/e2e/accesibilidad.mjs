@@ -177,6 +177,10 @@ export default async () => {
         assert.equal(await page.evaluate(() => document.documentElement.lang), lang);
         assert.ok(await page.$('[data-act=menuProfile]'), 'los perfiles del menú');
         assert.deepEqual(await spill(), [], `Ajustes (${at})`);
+        await go('combustible');
+        assert.equal(await page.locator('#main .seg>button').count(), 6, 'estrategia y precio');
+        assert.deepEqual(await spill(), [], `Combustible (${at})`);
+        await go('ajustes');
         for (const [name, open] of Object.entries(SHEETS)) {
           const n = await page.evaluate(open);
           assert.equal(await page.locator('#helpPanel .seg>button').count(), n, name);

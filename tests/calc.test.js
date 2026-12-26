@@ -3,7 +3,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {setBaseDB, setState, newScenario, DB, S, doubt, place} from '../js/model.js';
-import {simulateFuel, compute, paintPass, MIN_REFUEL_L, ferryPrice, insuranceCost, parkPass, fuelEur} from '../js/calc.js';
+import {simulateFuel, MIN_REFUEL_L} from '../js/fuelplan.js';
+import {compute, paintPass, ferryPrice, insuranceCost, parkPass, fuelEur} from '../js/calc.js';
 import {legKm} from '../js/geo.js';
 
 // Lotes de países: el dato con su id, cada dato con fuente (https) o pendiente, fronteras y países sin rutas

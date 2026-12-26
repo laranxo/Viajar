@@ -3,24 +3,91 @@ import {html, th, tmd} from '../html.js';
 import {t} from '../i18n.js';
 import {missing, hq, titled} from '../helpitems.js';
 import {convoyOthers} from '../convoy.js';
-import {S, scn, journal, jName, routeCountries} from '../model.js';
-import {TERRAINS} from '../defaults.js';
+import {S, scn, journal, jName, place, routeCountries} from '../model.js';
+import {TERRAINS, defaultSettings} from '../defaults.js';
 import {cname} from '../countries.js';
 import {entriesOf, daysOf} from '../journal.js';
 import {realConsumption} from '../consumo.js';
 import {WATER_SRC, WATER_KM} from '../supplies.js';
-import {compute, MIN_REFUEL_L} from '../calc.js';
+import {compute, skipKey} from '../calc.js';
+import {FUEL_MODES, FUEL_NEAR, MIN_STOP_EUR, fuelChoices, skippedCountries} from '../fuelplan.js';
 import {hasEngine} from '../vehicles.js';
-import {kpi, badge, link, sourcesTable, NUM_INPUT} from '../components.js';
+import {kpi, badge, link, sourcesTable, field, segField, NUM_INPUT} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {pricesOf, loadPrices, cheapestNear, priceSources} from '../pumpprices.js';
-import {fmt, fdate, sum, toast, days, inputNum} from '../util.js';
+import {pricesOf, loadPrices, updatePrices, cheapestNear, priceSources, PRICE_COUNTRIES} from '../pumpprices.js';
+import {fmt, fdate, sum, toast, days, inputNum, list, geoUrl} from '../util.js';
 import {eur, two} from '../money.js';
 
-/** La gasolinera más barata cerca de un repostaje, con su precio oficial del día (España, Francia e Italia; D-11). */
+/** Opciones de este bloque y sus valores de serie, para volver a ellos. */
+const FUEL_KEYS = ['fuelMode', 'fuelNear', 'fuelMinStop', 'fuelMin', 'fuelMargin', 'fuelSkip'], DEF = defaultSettings();
+/** Cuántas paradas saltadas se nombran en cada repostaje; el resto, en un «y N más». */
+const PASSED = 4;
+/** Lo que se ahorra (o se paga de más) en una celda; nada si son céntimos. */
+const saved = v => Math.abs(v) < 0.5 ? '—' : eur(v);
+
+/** La gasolinera del plan (o la más barata cerca) de un repostaje, con su precio oficial del día; al tocarla, la app de mapas. */
 function nearLine(x, V) {
-  const n = cheapestNear(pricesOf(x.country), x.place, V.fuel);
-  return n ? html`<br><span class="small">${t('fuel.near', {km: fmt(n.km), name: n.name, v: eur(n.eur, 3), date: fdate(n.date)})}</span>` : '';
+  const n = x.station || cheapestNear(pricesOf(x.country), x.place, V.fuel);
+  return n ? html`<br><a class="small" href="${geoUrl(n)}">${t('fuel.near', {km: fmt(n.km), name: n.name, v: eur(n.eur, 3), date: fdate(n.date)})}</a>` : '';
+}
+
+/** Un repostaje de la ruta: dónde, hasta dónde da, qué paradas te saltas y qué ahorras. */
+function stopRow(x, s, n, V) {
+  const more = s.passed.length - PASSED, names = s.passed.slice(0, PASSED).map(p => p.name);
+  if (more > 0) names.push(t('fuel.stop.more', {n: more}));
+  return html`<tr><td><b>${n}. ${x.place.name}</b> (${cname(x.country)})${nearLine(x, V)}
+    <br><span class="small muted">${t('fuel.stop.range', {km: fmt(s.km), to: s.to.name})}${names.length ? html` ${t('fuel.stop.passed', {list: list(names)})}` : ''}</span>
+    ${x.forced ? html`<br><span class="small bad">${t('fuel.stop.forced')}</span>` : html`<br><button class="sm" data-act="fuelSkip" data-k="${skipKey(x.place)}">${t('fuel.stop.skip')}</button>`}</td>
+    <td class="n">${fmt(x.liters)}</td><td class="n">${x.local != null ? two(x.local, x.cur, 2, x.country) : eur(x.eurL, 3)}</td>
+    <td class="n">${eur(x.eur, 0, x.country)}</td><td class="n">${saved(s.saving)}</td><td>${badge(x.flag)}</td></tr>`;
+}
+
+/** Países que cruzas sin repostar, con el combustible de dónde y lo que ahorras: una línea por país. */
+function skippedList(R) {
+  const all = skippedCountries(R.fuelSaved.countries), xs = all.filter(x => Object.keys(x.from).length), own = all.filter(x => !xs.includes(x));
+  if (!all.length) return html`<p class="small muted">${t('fuel.pass.none')}</p>`;
+  return html`<p><b>${t('fuel.pass.title')}</b></p><ul>${xs.map(x => {
+    const v = {c: html`<b>${cname(x.c)}</b>`, l: fmt(sum(Object.values(x.from))), from: list(Object.keys(x.from).map(c => cname(c))), v: html`<b>${eur(Math.abs(x.saving))}</b>`};
+    return html`<li>${th(Math.abs(x.saving) < 0.5 ? 'fuel.pass.same' : x.saving > 0 ? 'fuel.pass.save' : 'fuel.pass.cost', v)}</li>`;
+  })}${own.length ? html`<li>${t('fuel.pass.own', {list: list(own.map(x => cname(x.c)))})}</li>` : ''}</ul>`;
+}
+
+/** Precios por gasolinera elegidos pero sin descargar (o sin ningún país de la ruta que los dé): se dice y se ofrece bajarlos. */
+function pricesHint(countries) {
+  if (!S.settings.fuelNear) return '';
+  const can = countries.filter(c => PRICE_COUNTRIES.includes(c)), miss = can.filter(c => !pricesOf(c));
+  if (!can.length) return html`<p class="small muted">${t('fuel.near.noCountry')}</p>`;
+  return miss.length ? html`<div class="warn">${t('fuel.near.missing', {list: list(miss.map(c => cname(c)))})} <button class="sm" data-act="fuelPrices">↻ ${t('fuel.near.get')}</button></div>` : '';
+}
+
+/** Lo que ahorra una estrategia, en su botón. */
+const modeSaving = v => Math.abs(v) < 0.5 ? t('fuel.mode.zero') : v > 0 ? t('fuel.mode.save', {v: eur(v)}) : t('fuel.mode.cost', {v: eur(-v)});
+
+/** Cómo quieres repostar: con cuánto sales, estrategia (con lo que ahorra cada una), precios, dónde no y ajustes finos. */
+function optionsBlock(R) {
+  const st = S.settings, best = fuelChoices(R.fuelCtx), on = v => v ? 'true' : 'false';
+  const stops = Object.entries(R.fuelSaved.countries).filter(([, x]) => x.station).map(([c]) => c);
+  const off = st.fuelSkip.filter(k => k.startsWith('p:')).map(k => ({k, p: place(k.slice(2))})).filter(x => x.p);
+  const chip = (k, name) => html`<button class="chip" data-act="fuelSkip" data-k="${k}" aria-pressed="${on(st.fuelSkip.includes(k))}">${st.fuelSkip.includes(k) ? '✕ ' : ''}${name}</button>`;
+  const num = (k, label, attrs = '') => field(k, label, st[k], 'number', [], `data-s="${k}" data-ch="setting" ${attrs}`); // i18n: no
+  return html`<h2>${t('fuel.opt')} ${hq('combustible.opciones')}</h2>
+  <div class="card">
+    <div class="row"><div><label for="if">${t('fuel.initial')}</label>
+      <input ${NUM_INPUT} id="if" data-s="initialFuel" data-ch="setting" value="${inputNum(st.initialFuel)}"></div>
+    ${st.fuelMode === 'pocas' ? num('fuelMinStop', t('fuel.opt.minStop')) : ''}</div>
+    ${segField(t('fuel.mode'), FUEL_MODES.map(m => html`<button data-act="fuelSet" data-k="fuelMode" data-v="${m}" aria-pressed="${on(st.fuelMode === m)}">
+      ${t(`fuel.mode.${m}`)}<br><small>${modeSaving(best[m].saving)}<br>${t('fuel.mode.stops', {n: best[m].stops})}</small></button>`))}
+    <p class="small muted">${t(`fuel.mode.${st.fuelMode}.what`, {v: MIN_STOP_EUR})}</p>
+    ${segField(t('fuel.price'), FUEL_NEAR.map(km => html`<button data-act="fuelSet" data-k="fuelNear" data-v="${km}" aria-pressed="${on(st.fuelNear === km)}">
+      ${km ? t('fuel.price.near', {km}) : t('fuel.price.avg')}</button>`))}
+    ${pricesHint(stops)}
+    ${stops.length ? html`<div class="segf"><span class="lbl" id="fuelNo">${t('fuel.skip')}</span><div class="chips sm" role="group" aria-labelledby="fuelNo">
+      ${stops.map(c => chip(c, cname(c)))}${off.map(({k, p}) => chip(k, p.name))}</div></div>` : ''}
+    <details id="fuelMore"><summary>${t('fuel.opt.more')}</summary>
+    <div class="row">${num('fuelMargin', t('fuel.opt.margin'))}${num('fuelMin', t('fuel.opt.min'), `placeholder="${R.fuelCtx.min}"`)}</div>
+    <p class="small muted">${t('fuel.opt.more.note')}</p></details>
+    ${FUEL_KEYS.some(k => String(st[k]) !== String(DEF[k])) ? html`<div class="row"><button class="sm" data-act="fuelReset">${t('fuel.opt.reset')}</button></div>` : ''}
+  </div>`;
 }
 
 /** Nota del precio por gasolinera con sus fuentes oficiales (cada licencia pide citarla), si hay alguno guardado. */
@@ -46,27 +113,28 @@ export function view() {
     ${kpi(fmt(R.cap) + ' l', t('fuel.k.cap', {tanks: V.tanks.join(' + '), r: V.reserve}))}
     ${kpi(`${fmt(R.fuel0)} → ${fmt(R.fuelEnd)} l`, t('fuel.k.startEnd'))}
   </div>
-  <div class="card row">
-    <div><label for="if">${t('fuel.initial')}</label><input ${NUM_INPUT} id="if" data-s="initialFuel" data-ch="setting" value="${inputNum(S.settings.initialFuel)}"></div>
-  </div>
+  ${optionsBlock(R)}
   <h2>${t('fuel.saving')} ${hq('combustible.ahorro')}</h2>
   <div class="kpis">
     ${kpi(eur(f.saving), t('fuel.k.saving', {pct: fmt(f.savingPct, 1)}))}
     ${kpi(eur(f.opt), t('fuel.k.opt', {n: f.stopsOpt, l: fmt(f.endOpt)}))}
     ${kpi(eur(f.base), t('fuel.k.base', {n: f.stopsBase, l: fmt(f.endBase)}))}
   </div>
+  ${f.saving < -0.5 ? html`<div class="warn">${t('fuel.worse', {v: eur(-f.saving)})}</div>` : ''}
+  ${skippedList(R)}
   <div class="small muted note">${tmd('fuel.saving.note', {cap: fmt(R.cap), price: fmt(f.lastPrice, 3), l: fmt(R.fuel0)})}</div>
   <h2>${t('fuel.sim')} ${hq('combustible.repostajes')}</h2>
-  <div class="small muted note">${tmd('fuel.sim.note', {min: MIN_REFUEL_L})}</div>
-  <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.th.where')}</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('fuel.th.price')}</th><th class="n">${t('fuel.th.cost')}</th><th>${t('fuel.th.datum')}</th></tr></thead><tbody>
-  ${R.refuels.map(x => html`<tr><td>${x.place.name} (${cname(x.country)})${nearLine(x, V)}</td><td class="n">${fmt(x.liters)}</td><td class="n">${x.local != null ? two(x.local, x.cur, 2, x.country) : eur(x.eurL, 3)}</td><td class="n">${eur(x.eur, 0, x.country)}</td><td>${badge(x.flag)}</td></tr>`)}
+  <div class="small muted note">${tmd('fuel.sim.note', {min: fmt(R.fuelCtx.min)})}</div>
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.th.where')}</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('fuel.th.price')}</th><th class="n">${t('fuel.th.cost')}</th><th class="n">${t('fuel.th.saving')}</th><th>${t('fuel.th.datum')}</th></tr></thead><tbody>
+  ${R.refuels.map((x, i) => stopRow(x, R.fuelSaved.stops[i], i + 1, V))}
   </tbody></table></div>
   ${pricesNote(R.refuels.map(x => x.country))}
   ${fuelAlong(R, V)}
   ${convoyBlock(R)}
   <h2>${t('j.byCountry')} ${hq('combustible.paises')}</h2>
-  <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.country')}</th><th class="n">km</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('fuel.th.cost')}</th></tr></thead><tbody>
-  ${Object.keys(R.kmC).map(c => html`<tr><td>${cname(c)}</td><td class="n">${fmt(R.kmC[c])}</td><td class="n">${fmt(R.litC[c])}</td><td class="n">${eur(R.byCountry[c]?.combustible || 0, 0, c)}</td></tr>`)}
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.country')}</th><th class="n">km</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('fuel.th.bought')}</th><th class="n">${t('fuel.th.cost')}</th><th class="n">${t('fuel.th.saving')}</th></tr></thead><tbody>
+  ${Object.keys(R.kmC).map(c => html`<tr><td>${cname(c)}</td><td class="n">${fmt(R.kmC[c])}</td><td class="n">${fmt(R.litC[c])}</td><td class="n">${fmt(R.fuelSaved.countries[c]?.bought || 0)}</td>
+    <td class="n">${eur(R.byCountry[c]?.combustible || 0, 0, c)}</td><td class="n">${saved(R.fuelSaved.countries[c]?.saving || 0)}</td></tr>`)}
   </tbody></table></div>
   <h2>${t('fuel.range')} ${hq('combustible.autonomia')}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.th.leg')}</th><th>${t('veh.type')}</th><th class="n">km</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('fuel.th.arrive')}</th></tr></thead><tbody>
@@ -158,4 +226,25 @@ on('click', 'consApply', el => {
   else V.factors[ter] = Math.round(real / (V.cons * load) * 100) / 100;
   toast(t('fuel.real.set', {ter: TERRAINS[ter]}));
   return commit();
+});
+
+/** Estrategia o precio de los botones de «Cómo quieres repostar». */
+on('click', 'fuelSet', el => {
+  const {k, v} = el.dataset;
+  S.settings[k] = k === 'fuelNear' ? +v : v;
+  return commit();
+});
+/** País o parada donde no quieres repostar: se quita o se vuelve a poner. */
+on('click', 'fuelSkip', el => {
+  const k = el.dataset.k, was = S.settings.fuelSkip;
+  S.settings.fuelSkip = was.includes(k) ? was.filter(x => x !== k) : [...was, k];
+  if (!was.includes(k) && k.startsWith('p:')) toast(t('fuel.skip.done'));
+  return commit();
+});
+on('click', 'fuelReset', () => { const D = defaultSettings(); FUEL_KEYS.forEach(k => { S.settings[k] = D[k]; }); return commit(); });
+on('click', 'fuelPrices', async el => {
+  if (!navigator.onLine) return toast(t('upd.offline'));
+  el.disabled = true;
+  if (!await updatePrices(routeCountries(scn()))) toast(t('fuel.near.fail'));
+  render();
 });
