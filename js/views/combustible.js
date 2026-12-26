@@ -312,12 +312,14 @@ on('click', 'fuelPrices', async () => {
   if (!navigator.onLine) return toast(t('upd.offline'));
   if (getting) return;
   const say = msg => { getting = `⏳ ${msg}`; document.querySelectorAll('[data-act=fuelPrices]').forEach(b => { b.textContent = getting; b.disabled = true; }); };
-  const countries = [...new Set(routeCountries(scn()))].filter(c => PRICE_COUNTRIES.includes(c)), was = countries.map(pricesOf), all = fmt(ES_BYTES / 1e6);
+  const all = fmt(ES_BYTES / 1e6);
   say(t('fuel.near.getting'));
+  let got;
   try {
-    await updatePrices(countries, true, b => say(t('fuel.near.gettingMb', {n: fmt(Math.min(b, ES_BYTES) / 1e6), all})));
+    got = await updatePrices(routeCountries(scn()), true, b => say(t('fuel.near.gettingMb', {n: fmt(Math.min(b, ES_BYTES) / 1e6), all})));
   } finally { getting = ''; }
-  const names = cs => list(cs.map(c => cname(c))), came = countries.filter((c, i) => pricesOf(c) !== was[i]), miss = countries.filter(c => !pricesOf(c));
-  toast(!came.length ? t('fuel.near.fail') : miss.length ? t('fuel.near.missing', {list: names(miss)}) : t('fuel.near.done', {list: names(came)}));
+  const names = cs => list(cs.map(c => cname(c))), {came, failed} = got;
+  toast([came.length && t('fuel.near.done', {list: names(came)}), failed.length && t('fuel.near.fail', {list: names(failed)})].filter(Boolean).join(' ')
+    || t('fuel.near.fresh'));
   render();
 });

@@ -248,7 +248,7 @@ async function runUpdate(manual, done) {
   await updateSecurity(); // cambios en las fichas de seguridad (sale en En ruta y en el Panel)
   const nex = await fixExpenseRates();
   await save(); // lo de arriba, a salvo: los precios de España pueden tardar
-  const npp = sc ? await updatePrices(routeCountries(sc)) : 0; // precio por gasolinera (D-11)
+  const npp = sc ? (await updatePrices(routeCountries(sc))).came.length : 0; // precio por gasolinera (D-11)
   const J = journal(), nt = !optIn('autoTrace') ? 0 : (await traceTrack(trackPoints(entriesOf(J.id), daysOf(J.id)), {max: AUTO_TRACE})).done; // tus puntos reales, solo si lo permites (A-18)
   S.live.lastUpdate = new Date().toISOString();
   fitAll(); // con los km reales, las rutas base sin tocar vuelven a cuadrar sus días
