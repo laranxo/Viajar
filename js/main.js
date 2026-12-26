@@ -93,8 +93,8 @@ function draw() {
   $('#main').insertAdjacentHTML('beforeend', String(supportFoot(name))); // después de plegar: que no caiga dentro de un bloque
   keep.forEach(id => { const d = document.getElementById(id); if (d) d.open = true; });
   v.after?.();
-  // con el plan a precio de gasolinera, todas las pantallas que enseñan el presupuesto necesitan esos precios (Escenarios, los de todos)
-  if (S.settings.fuelNear) loadPrices(S.scenarios.flatMap(routeCountries)).then(n => n && render());
+  // Combustible enseña el precio por gasolinera; con el plan hecho a esos precios, todas las pantallas que enseñan el presupuesto los necesitan (Escenarios, los de todos)
+  if (S.settings.fuelNear || name === 'combustible') loadPrices(S.scenarios.flatMap(routeCountries)).then(n => n && render());
   if (changed) scrollTo(0, 0); // otra pantalla: se abre arriba; al repintar la misma, se queda donde estaba
   refreshTour();
 }

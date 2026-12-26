@@ -133,15 +133,15 @@ export function planFuel(c, mode) {
 }
 
 /** Con qué se compara: llenar los depósitos al acercarse a la reserva, a precio medio y sin ninguna opción. */
-export const baseFuel = c => simulateFuel(c.legs, c.stops, c.cap, c.reserve, c.fuel0, 'llenar');
+const baseFuel = c => simulateFuel(c.legs, c.stops, c.cap, c.reserve, c.fuel0, 'llenar');
 
 /** Precio al que se valora el combustible que sobra al final: el de la última parada con gasolinera de la ruta. */
 const lastPrice = stops => stops.filter(Boolean).at(-1)?.eur ?? 0;
 const net = (s, prices) => s.cost - s.fuelEnd * lastPrice(prices);
 
 /** Ahorro de un plan frente a llenar sin mirar precios. Lo que sobra al llegar vale lo que costaría allí: a cada uno, su precio. */
-export function compareFuel(c, sim, base = baseFuel(c)) {
-  const b = net(base, c.stops), saving = b - net(sim, c.pick);
+export function compareFuel(c, sim) {
+  const base = baseFuel(c), b = net(base, c.stops), saving = b - net(sim, c.pick);
   return {opt: sim.cost, base: base.cost, endOpt: sim.fuelEnd, endBase: base.fuelEnd, lastPrice: lastPrice(c.pick), saving,
     savingPct: b ? saving / b * 100 : 0, stopsOpt: sim.refuels.length, stopsBase: base.refuels.length};
 }

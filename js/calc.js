@@ -34,16 +34,16 @@ export function fuelEur(pl, mult = 1, fuel = S.vehicle.fuel) {
   return {eur: e * mult, local, cur, flag};
 }
 
-/** Igual que fuelEur, pero con la gasolinera más barata a menos de near km si hay precios oficiales guardados (ES, FR, IT). */
-function stationEur(pl, mult, near) {
-  const avg = fuelEur(pl, mult), n = near > 0 && cheapestNear(pricesOf(pl.country), pl, S.vehicle.fuel, near);
+/** El precio avg de un lugar (de fuelEur) o, si hay precios oficiales guardados (ES, FR, IT), el de la gasolinera más barata a menos de near km de distancia. */
+function stationEur(avg, pl, mult, near) {
+  const n = cheapestNear(pricesOf(pl.country), pl, S.vehicle.fuel, near);
   return n ? {eur: n.eur * mult, local: n.eur, cur: 'EUR', flag: 'confirmado', station: n} : avg;
 }
 
 /** La ruta y el depósito (base: legs, stops, cap, reserve, fuel0, mult) con lo que el usuario eligió en Combustible (st), para js/fuelplan.js. */
 function fuelContext(base, st) {
   const {legs, stops, mult} = base, near = +st.fuelNear || 0, skip = new Set(st.fuelSkip), V = S.vehicle;
-  return {...base, pick: near ? stops.map((s, i) => s && stationEur(legs[i].A, mult, near)) : stops,
+  return {...base, pick: near ? stops.map((s, i) => s && stationEur(s, legs[i].A, mult, near)) : stops,
     min: st.fuelMin ?? autoMin(base.cap - base.reserve), minStop: +st.fuelMinStop || 0, margin: (+st.fuelMargin || 0) * V.cons / 100 * (V.load || 1),
     skip: i => skip.has(legs[i].A.country) || skip.has(skipKey(legs[i].A))};
 }
@@ -54,6 +54,8 @@ export function fuelOption(R, set) {
 }
 /** Cómo se guarda en S.settings.fuelSkip una parada donde no se quiere repostar (los países, con su código). */
 export const skipKey = pl => `p:${pl.id}`;
+/** El lugar de una clave de skipKey (undefined si es un país o ya no existe). */
+export const skipPlace = k => k.startsWith('p:') ? place(k.slice(2)) : undefined;
 
 /**
  * Dónde se puede repostar a lo largo de la ruta y el tramo más largo sin combustible seguro.
@@ -126,8 +128,8 @@ function calc(sc, hk) {
     r.liters = engine ? km * V.cons / 100 * (f || 1) * (V.load || 1) : 0;
     if (rel) { r.relief = rel; r.climb = reliefEffect(rel, V); r.liters += r.climb.liters; }
     // un tramo que cruza frontera se reparte a medias entre los dos países
-    const parts = A.country === B.country ? [[A.country, 1]] : [[A.country, .5], [B.country, .5]];
-    parts.forEach(([c, p]) => { kmC[c] = (kmC[c] || 0) + km * p; litC[c] = (litC[c] || 0) + r.liters * p; });
+    r.parts = A.country === B.country ? [[A, 1]] : [[A, .5], [B, .5]];
+    r.parts.forEach(([{country: c}, p]) => { kmC[c] = (kmC[c] || 0) + km * p; litC[c] = (litC[c] || 0) + r.liters * p; });
     borderWarnings(A.country, B.country, warn); topic('seguridad');
     // «toll» y no «t»: con «const t» aquí, el t() de los avisos de arriba caía en la zona muerta (B-06)
     const toll = l.toll != null && l.toll !== '' ? {cost: +l.toll, cur: 'EUR'} : findToll(l.a, l.b);
@@ -200,10 +202,8 @@ function calc(sc, hk) {
   const total = sum(Object.values(cost));
   const used = endTrace().map(datum).filter(Boolean);
   warn.push(...doubtWarnings(used)); topic('datos');
-  // precio medio donde se gasta cada litro: un tramo que cruza la frontera, a medias en cada país (como litC). Fuera de la
-  // traza: son precios para comparar, no datos del presupuesto que haya que avisar si son dudosos
-  const fuelSaved = fuelSavings(fuelCtx, sim, ({A, B}) => (A.country === B.country ? [A] : [A, B])
-    .map((p, _, ps) => ({c: p.country, eur: fuelEur(p, H.fuel).eur, part: 1 / ps.length})));
+  // precio medio donde se gasta cada litro, fuera de la traza: es para comparar, no un dato del presupuesto del que avisar
+  const fuelSaved = fuelSavings(fuelCtx, sim, r => r.parts.map(([p, part]) => ({c: p.country, eur: fuelEur(p, H.fuel).eur, part})));
   const recurrent = sum(RECURRENT.map(k => cost[k]));
   return {legs, refuels: sim.refuels, cost, byCountry, kmC, litC, kmTotal, litersTotal: sum(legs.map(r => r.liters)),
     total, recurrent, punctual: total - recurrent, days, totalDays, visited, crossed, seq, cal, warn, flags,
