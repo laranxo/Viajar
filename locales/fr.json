@@ -582,7 +582,7 @@
   "map.layer.prices": "Prix par station-service (Espagne, France et Italie)",
   "map.priceTip": "{name} : {v}/l ({date})",
   "fuel.near": "⛽ La moins chère à {km} km : {name}, {v}/l ({date})",
-  "fuel.prices.note": "En Espagne, en France et en Italie, « Mettre à jour » télécharge avec une connexion le prix officiel de chaque station-service des pays de votre itinéraire : ici apparaissent les moins chères près de votre route et, sur la Carte, celles de l’itinéraire.",
+  "fuel.prices.note": "En Espagne, en France et en Italie, « Mettre à jour » télécharge avec une connexion le prix officiel de chaque station-service des pays de votre itinéraire : ici apparaissent les moins chères près de votre route et, sur la Carte, celles de l’itinéraire. Ceux de l’Espagne pèsent environ 12 Mo : ils ne se téléchargent qu’en wifi ou avec « Télécharger les prix ».",
   "map.approx": "position approximative",
   "map.camper": "Camping-car : {v}",
   "map.from": "à partir de {v}",
@@ -1803,7 +1803,7 @@
   "fuel.price": "Prix utilisé",
   "fuel.price.avg": "Moyenne du pays",
   "fuel.price.near": "Moins chères à {km} km",
-  "fuel.near.noCountry": "Votre route ne passe ni par l’Espagne, ni par la France, ni par l’Italie, les pays avec le prix de chaque station : on prend la moyenne.",
+  "fuel.near.noCountry": "Votre route ne s’arrête ni en Espagne, ni en France, ni en Italie, les pays avec le prix de chaque station : on prend la moyenne.",
   "fuel.near.on": "Le carburant est calculé avec les stations les moins chères à moins de {km} km de votre route en {list} (prix du {date}). Dans les autres pays, avec la moyenne. Le détour n’est pas compté.",
   "fuel.near.blind": {
     "one": "Sur {n} étape sans km réels, on ne sait pas par où vous passez : on cherche seulement près de ses arrêts. Corrigez-le dans Itinéraire, avec « Calculer les km réels ».",

@@ -244,10 +244,11 @@ async function runUpdate(manual, done) {
   let stop = '';
   const nl = sc ? await updateLegs(sc, (i, n) => toast(t('upd.km', {i, n})), {onStop: m => { stop = m; }}) : 0;
   const nfp = sc ? await updateOsmFuel(sc) : 0;
-  const npp = sc ? await updatePrices(routeCountries(sc), manual) : 0; // precio por gasolinera (D-11)
   const nsi = sc ? (await updateOsmSites(sc)).n : 0;
   await updateSecurity(); // cambios en las fichas de seguridad (sale en En ruta y en el Panel)
   const nex = await fixExpenseRates();
+  await save(); // lo de arriba, a salvo: los precios de España pueden tardar
+  const npp = sc ? await updatePrices(routeCountries(sc)) : 0; // precio por gasolinera (D-11)
   const J = journal(), nt = !optIn('autoTrace') ? 0 : (await traceTrack(trackPoints(entriesOf(J.id), daysOf(J.id)), {max: AUTO_TRACE})).done; // tus puntos reales, solo si lo permites (A-18)
   S.live.lastUpdate = new Date().toISOString();
   fitAll(); // con los km reales, las rutas base sin tocar vuelven a cuadrar sus días

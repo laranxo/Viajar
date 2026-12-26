@@ -14,7 +14,7 @@ import {FUEL_MODES, FUEL_NEAR, MIN_STOP_EUR, skippedCountries} from '../fuelplan
 import {hasEngine} from '../vehicles.js';
 import {kpi, badge, link, sourcesTable, field, segField, NUM_INPUT} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {pricesOf, updatePrices, cheapestNear, priceSources, PRICE_COUNTRIES} from '../pumpprices.js';
+import {pricesOf, updatePrices, cheapestNear, priceSources, PRICE_COUNTRIES, ES_BYTES} from '../pumpprices.js';
 import {fmt, fdate, sum, toast, days, inputNum, list, geoUrl, $} from '../util.js';
 import {TRACK_COLORS} from '../gpx.js';
 import {routeMap} from '../mapsvg.js';
@@ -73,7 +73,7 @@ export function pricesNotice(R) {
   const blind = has.length ? R.legs.filter(r => r.liters > 0 && !cachedRoute(r.l)?.geom && [r.A.country, r.B.country].some(c => has.includes(c))).length : 0;
   return html`<div class="card small" id="fuelPriceNote">⛽ ${has.length ? t('fuel.near.on', {km, list: name(has), date: fdate(date)}) : ''}
     ${miss.length ? t('fuel.near.missing', {list: name(miss)}) : ''} ${blind ? t('fuel.near.blind', {n: blind}) : ''}
-    ${miss.length || old ? html`<button class="sm" data-act="fuelPrices">↻ ${t('fuel.near.get')}</button>` : ''}</div>`;
+    ${miss.length || old ? html`<button class="sm" data-act="fuelPrices">↻ ${t('fuel.near.get')}${can.includes('ES') ? ` (${fmt(ES_BYTES / 1e6)} MB)` : ''}</button>` : ''}</div>`;
 }
 
 /** Diferencia de dinero en palabras: la clave more si es a favor, «pagas X más» si es en contra y same si es la misma. */
@@ -132,7 +132,7 @@ function optionsBlock(R, plans) {
     <details id="fuelMore"><summary>${t('fuel.opt.more')}</summary>
     <div class="row">${num('fuelMargin', t('fuel.opt.margin'))}${num('fuelMin', t('fuel.opt.min'), `placeholder="${R.fuelCtx.min}"`)}</div>
     <p class="small muted">${t('fuel.opt.more.note')}</p></details>
-    ${R.fuelTight.length ? html`<div class="warn">${t('fuel.opt.tight', {list: list([...new Set(R.fuelTight.map(i => R.legs[i].B.name))].slice(0, PASSED))})}</div>` : ''}
+    ${R.fuelTight.length ? html`<div class="warn">${t('fuel.opt.tight', {list: list([...new Set(R.fuelTight.map(i => R.fuelCtx.legs[i].B.name))].slice(0, PASSED))})}</div>` : ''}
     ${FUEL_KEYS.some(k => String(st[k]) !== String(DEF[k])) ? html`<div class="row"><button class="sm" data-act="fuelReset">${t('fuel.opt.reset')}</button></div>` : ''}
   </div>`;
 }
@@ -263,7 +263,7 @@ function fuelAlong(R, V) {
     const km = sure[i].km - sure[i - 1].km, l = sure[i].liters - sure[i - 1].liters;
     if (km >= 250 && (sure[i].scarce || sure[i - 1].scarce)) long.push({from: sure[i - 1].name, to: sure[i].name, km, l});
   }
-  const extra = along.filter(x => !['lugar', 'puerto', 'llegada'].includes(x.kind));
+  const extra = along.filter(x => !x.road && !['lugar', 'puerto', 'llegada'].includes(x.kind));
   if (!extra.length && !long.length && !along.some(x => x.scarce)) return missing('combustible.donde', R.legs.length ? t('need.scarce') : t('need.route'));
   return html`<h2>${t('fuel.where')} ${hq('combustible.donde')}</h2>
   ${max ? html`<div class="kpis">${kpi(fmt(max.km) + ' km', t('fuel.where.max', {from: max.from, to: max.to}))}${kpi(fmt(max.liters) + ' l', t('fuel.where.need', {l: fmt(usable)}))}</div>` : ''}

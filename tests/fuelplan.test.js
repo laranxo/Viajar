@@ -8,7 +8,7 @@ import {compute, skipKey, skipPlace, fuelEur, fuelOption} from '../js/calc.js';
 import {pricesNotice} from '../js/views/combustible.js';
 import {simulateFuel, planFuel, compareFuel, fuelSavings, skippedCountries, autoMin, FUEL_MODES, MIN_STOP_EUR} from '../js/fuelplan.js';
 import * as store from '../js/store.js';
-import {loadPrices, pricesOf} from '../js/pumpprices.js';
+import {loadPrices, pricesOf, roadStops} from '../js/pumpprices.js';
 
 const st = eur => eur == null ? null : {eur, local: eur, cur: 'EUR', flag: 'confirmado'};
 /** Tramos [litros, país]; el lugar de salida de cada uno se llama P0, P1… */
@@ -113,6 +113,14 @@ test('comparación: frente a llenar a precio medio; lo que sobra vale lo que cos
   assert.equal(Math.round(r.refuels[0].liters), 127);
 });
 
+test('quedarse seco no abarata: los litros que faltan cuentan en la comparación', () => {
+  // con la media solo se reposta en la salida y no llega; parando en la carretera, sí
+  const c = ctx([[30, 'ES'], [30, 'ES']], [1.5, null], {cap: 50, reserve: 7, fuel0: 50, min: 10}), pick = [st(1.5), st(1.4)];
+  const plan = planFuel({...c, pick}, 'barato');
+  assert.ok(plan.fuelEnd >= 7 - 1e-6 && compareFuel({...c, pick}, plan).saving > 0);
+  assert.ok(planFuel(c, 'barato').short > 0);
+});
+
 test('lo que ya llevabas o te sobra al llegar no es ahorro ni pérdida, sea cual sea el precio usado', () => {
   const full = ctx([[66, 'ES']], [1.7], {fuel0: 500});
   assert.equal(compareFuel(full, planFuel({...full, pick: [st(1.2)]}, 'barato')).saving, 0, 'nadie reposta: cero');
@@ -207,6 +215,20 @@ test('gasolineras de carretera: con el trazado real, el plan para en las baratas
   assert.ok(Math.abs(Object.values(R.fuelSaved.countries).reduce((a, c) => a + c.liters, 0) - R.litersTotal) < 0.01);
   assert.ok(Math.abs(R.fuelCompare.saving - fuelOption(R, {}).saving) < 1e-9);
   assert.ok(R.fuelCompare.saving > fuelOption(R, {fuelNear: 0}).saving, 'ahorra más que con la media');
+  // el tramo largo ya no es «sin gasolinera segura» y nada dice que no llegas
+  assert.equal(R.fuelGap.max.to === 'Barata de paso' || R.fuelGap.max.from === 'Barata de paso', true);
+  assert.ok(R.fuelGap.max.km < 800);
+  // un país que se evita no tapa a la gasolinera del otro en un tramo que cruza la frontera
+  const cross = {A, B: {...B, country: 'FR'}, l: sc.legs[0], km: 800};
+  pricesOf('ES').s.push([...at(.52), 0.8, 0.8, 'En el país evitado', '2026-12-18']);
+  await store.set('prices:FR', {date: '2026-12-18', src: 'prix_carb', s: [[...at(.53), 1.6, 1.6, 'Francesa', '2026-12-18']]}); await loadPrices(['FR']);
+  const names = skip => roadStops(cross, 'gasoleo', 10, new Set(skip), [true, true]).map(x => x.place.name);
+  assert.ok(names([]).includes('En el país evitado') && names(['ES']).includes('Francesa') && !names(['ES']).includes('En el país evitado'));
+  // cerca de una parada donde no se puede repostar, la gasolinera sí cuenta
+  pricesOf('ES').s.push([A.lat, A.lon + 0.01, 0.7, 0.7, 'Junto a la salida', '2026-12-18']);
+  const near = ok => roadStops({...cross, km: 799}, 'gasoleo', 10, new Set(), [ok, true]).some(x => x.place.name === 'Junto a la salida');
+  assert.deepEqual([near(true), near(false)], [false, true]);
+  pricesOf('ES').s.splice(-2); pricesOf('FR').s.length = 0;
   // el mismo tramo de vuelta: el trazado guardado vale en los dos sentidos
   const back = newScenario(null); back.legs = [{...sc.legs[0], a: 'BCN', b: 'ALM'}]; back.days = {ES: 3};
   assert.ok(compute(back).refuels.some(r => r.place.name === 'Barata de paso'));
@@ -224,9 +246,9 @@ test('aviso de los precios usados: países, día y dónde falta; nada si se elig
   assert.match(note(), /a menos de 10 km de tu ruta en España \(precios del 18 dic 2026\)/);
   assert.match(note(), /En 1 tramo sin km reales/);
   sc.legs[0].b = 'MRS'; DB.places.some(p => p.id === 'MRS') || (sc.legs[0].b = DB.places.find(p => p.country === 'FR').id);
-  assert.match(note(), /Faltan los precios de Francia: ahí se usa la media del país.*data-act="fuelPrices"/s);
+  assert.match(note(), /en España y Francia \(precios del 18 dic 2026\)/);
   sc.legs[0] = {...sc.legs[0], a: DB.places.find(p => p.country === 'TR').id, b: DB.places.filter(p => p.country === 'TR')[1].id};
-  assert.match(note(), /no pasa por España, Francia ni Italia/);
+  assert.match(note(), /no para en España, Francia ni Italia/);
   S.settings.fuelNear = 0;
   assert.equal(note(), '');
 });

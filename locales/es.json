@@ -582,7 +582,7 @@
   "map.layer.prices": "Precio por gasolinera (España, Francia e Italia)",
   "map.priceTip": "{name}: {v}/l ({date})",
   "fuel.near": "⛽ Más barata a {km} km: {name}, {v}/l ({date})",
-  "fuel.prices.note": "En España, Francia e Italia, «Actualizar ahora» baja con conexión el precio oficial de cada gasolinera de los países de tu ruta: aquí salen las más baratas cerca de tu ruta y en el Mapa, las de la ruta.",
+  "fuel.prices.note": "En España, Francia e Italia, «Actualizar ahora» baja con conexión el precio oficial de cada gasolinera de los países de tu ruta: aquí salen las más baratas cerca de tu ruta y en el Mapa, las de la ruta. Los de España ocupan unos 12 MB: solo se bajan con wifi o con «Descargar precios».",
   "map.approx": "posición aproximada",
   "map.camper": "Autocaravana: {v}",
   "map.from": "desde {v}",
@@ -1803,7 +1803,7 @@
   "fuel.price": "Precio que se usa",
   "fuel.price.avg": "Media del país",
   "fuel.price.near": "Baratas a {km} km",
-  "fuel.near.noCountry": "Tu ruta no pasa por España, Francia ni Italia, los países con precio de cada gasolinera: se usa la media.",
+  "fuel.near.noCountry": "Tu ruta no para en España, Francia ni Italia, los países con precio de cada gasolinera: se usa la media.",
   "fuel.near.on": "El combustible se calcula con las gasolineras más baratas a menos de {km} km de tu ruta en {list} (precios del {date}). En los demás países, con la media. El desvío hasta ellas no se cuenta.",
   "fuel.near.blind": {
     "one": "En {n} tramo sin km reales no se sabe por dónde vas: solo se buscan cerca de sus paradas. Se arregla en Ruta, con «Calcular km reales».",

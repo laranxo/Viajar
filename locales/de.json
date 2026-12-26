@@ -582,7 +582,7 @@
   "map.layer.prices": "Preis pro Tankstelle (Spanien, Frankreich und Italien)",
   "map.priceTip": "{name}: {v}/l ({date})",
   "fuel.near": "⛽ Am günstigsten in {km} km: {name}, {v}/l ({date})",
-  "fuel.prices.note": "In Spanien, Frankreich und Italien lädt „Jetzt aktualisieren“ mit Verbindung den offiziellen Preis jeder Tankstelle in den Ländern deiner Route: hier stehen die günstigsten an deiner Route, auf der Karte die entlang der Route.",
+  "fuel.prices.note": "In Spanien, Frankreich und Italien lädt „Jetzt aktualisieren“ mit Verbindung den offiziellen Preis jeder Tankstelle in den Ländern deiner Route: hier stehen die günstigsten an deiner Route, auf der Karte die entlang der Route. Die Preise für Spanien sind etwa 12 MB groß: Sie werden nur im WLAN oder mit „Preise herunterladen“ geladen.",
   "map.approx": "ungefähre Position",
   "map.camper": "Wohnmobil: {v}",
   "map.from": "ab {v}",
@@ -1803,7 +1803,7 @@
   "fuel.price": "Verwendeter Preis",
   "fuel.price.avg": "Schnitt im Land",
   "fuel.price.near": "Günstigste bis {km} km",
-  "fuel.near.noCountry": "Deine Route führt nicht durch Spanien, Frankreich oder Italien, die Länder mit Preisen je Tankstelle: Es gilt der Landesdurchschnitt.",
+  "fuel.near.noCountry": "Deine Route hält nicht in Spanien, Frankreich oder Italien, den Ländern mit Preisen je Tankstelle: Es gilt der Landesdurchschnitt.",
   "fuel.near.on": "Der Kraftstoff wird mit den günstigsten Tankstellen bis {km} km neben deiner Route berechnet: {list} (Preise vom {date}). In den anderen Ländern gilt der Durchschnitt. Der Umweg zählt nicht mit.",
   "fuel.near.blind": {
     "one": "Bei {n} Etappe ohne echte km ist die Straße unbekannt: Gesucht wird nur bei ihren Halten. Das behebst du unter Route mit „Echte km berechnen“.",

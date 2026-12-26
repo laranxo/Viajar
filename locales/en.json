@@ -582,7 +582,7 @@
   "map.layer.prices": "Price per fuel station (Spain, France and Italy)",
   "map.priceTip": "{name}: {v}/l ({date})",
   "fuel.near": "⛽ Cheapest {km} km away: {name}, {v}/l ({date})",
-  "fuel.prices.note": "In Spain, France and Italy, “Update now” downloads, when online, the official price of every fuel station in the countries on your route: here you see the cheapest near your route and, on the Map, those along the route.",
+  "fuel.prices.note": "In Spain, France and Italy, “Update now” downloads, when online, the official price of every fuel station in the countries on your route: here you see the cheapest near your route and, on the Map, those along the route. Those for Spain take about 12 MB: they only download on wifi or with “Download prices”.",
   "map.approx": "approximate position",
   "map.camper": "Motorhome: {v}",
   "map.from": "from {v}",
@@ -1803,7 +1803,7 @@
   "fuel.price": "Price used",
   "fuel.price.avg": "Country average",
   "fuel.price.near": "Cheapest within {km} km",
-  "fuel.near.noCountry": "Your route doesn't pass through Spain, France or Italy, the countries with a price for each station: the average is used.",
+  "fuel.near.noCountry": "Your route doesn't stop in Spain, France or Italy, the countries with a price for each station: the average is used.",
   "fuel.near.on": "Fuel is worked out with the cheapest stations within {km} km of your route in {list} (prices from {date}). In other countries, with the average. The detour to them isn't counted.",
   "fuel.near.blind": {
     "one": "On {n} leg without real km your road is unknown: stations are only searched near its stops. Fix it in Route with “Calculate real km”.",

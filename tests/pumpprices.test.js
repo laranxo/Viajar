@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import './fakeidb.mjs'; // los precios solo se guardan con IndexedDB
 import {fresh} from './helpers.mjs';
 import {S, place} from '../js/model.js';
+import {today} from '../js/util.js';
 import {updatePrices, loadPrices, pricesOf, cheapestNear, pricesAlong, priceSources, PRICES_URL, PRICE_COUNTRIES, PRICE_SRC, ES_URL, fromMinistry} from '../js/pumpprices.js';
 import {data} from './fakeidb.mjs';
 
@@ -28,11 +29,12 @@ test('solo baja los países de la ruta que tienen precio oficial, una vez al dí
   let n;
   const calls = await withFetch(async () => { n = await updatePrices(['MA', 'ES', 'ES', 'PT']); });
   assert.equal(n, 1);
-  assert.deepEqual(calls, [ES_URL, `${PRICES_URL}ES.json`], 'ni Marruecos ni Portugal; el Ministerio primero y, si no contesta con precios, Hugging Face');
+  assert.deepEqual(calls, [`${PRICES_URL}ES.json`], 'ni Marruecos ni Portugal; sin saber si hay wifi, los 12 MB del Ministerio no se bajan solos');
   const es = pricesOf('ES');
   assert.equal(es.s.length, 4, 'fuera las filas sin sitio o sin ningún precio');
   assert.deepEqual(es.s.at(-1), [40.41, -3.7, null, 1.5, '<img src=x>', '2026-12-17'], 'precio que no es número → sin precio; el nombre se escapa al pintarlo');
-  assert.ok(pricesOf('ES').got, 'el día de la descarga va con los datos');
+  assert.equal(pricesOf('ES').got, '', 'el respaldo no cuenta como el de hoy');
+  pricesOf('ES').got = today();
   const again = await withFetch(async () => { assert.equal(await updatePrices(['ES']), 0); });
   assert.equal(again.length, 0, 'el mismo día no se vuelve a bajar');
   assert.equal(await loadPrices(['ES']), false, 'ya leído: no hace falta repintar');
@@ -48,7 +50,8 @@ test('solo baja los países de la ruta que tienen precio oficial, una vez al dí
 test('España: lee la respuesta del Ministerio, con coma decimal, y con datos móviles pregunta antes', async () => {
   const raw = {Fecha: '6/12/2026 9:30:00', ListaEESSPrecio: [
     {'Latitud': '40,416800', 'Longitud (WGS84)': '-3,703800', 'Precio Gasoleo A': '1,459', 'Precio Gasolina 95 E5': '', 'Rótulo': 'REPSOL', 'Localidad': 'MADRID'},
-    {'Latitud': '40,5', 'Longitud (WGS84)': '-3,7', 'Precio Gasoleo A': '14,59', 'Precio Gasolina 95 E5': '1,5', 'Rótulo': 'BP', 'Localidad': 'MADRID'}]};
+    {'Latitud': '40,4', 'Longitud (WGS84)': '-3,7', 'Precio Gasoleo A': '1,1', 'Rótulo': 'COOP', 'Localidad': 'MADRID', 'Tipo Venta': 'R'},
+    {'Latitud': '40,5', 'Tipo Venta': 'P', 'Longitud (WGS84)': '-3,7', 'Precio Gasoleo A': '14,59', 'Precio Gasolina 95 E5': '1,5', 'Rótulo': 'BP', 'Localidad': 'MADRID'}]};
   assert.deepEqual(fromMinistry(raw), {date: '2026-12-06', src: 'miteco_eess', s: [
     [40.4168, -3.7038, 1.459, null, 'REPSOL MADRID', '2026-12-06'], [40.5, -3.7, null, 1.5, 'BP MADRID', '2026-12-06']]});
   const keep = pricesOf('ES').s, nav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
@@ -59,7 +62,11 @@ test('España: lee la respuesta del Ministerio, con coma decimal, y con datos m�
     assert.deepEqual(await withFetch(() => updatePrices(['ES']), {}), [`${PRICES_URL}ES.json`], 'sola, no gasta datos móviles');
     set({type: 'cellular'}, true);
     assert.deepEqual(await withFetch(() => updatePrices(['ES'], true), raw), [ES_URL]);
-    assert.equal(pricesOf('ES').date, '2026-12-06');
+    assert.deepEqual([pricesOf('ES').date, pricesOf('ES').got], ['2026-12-18', ''], 'uno más viejo no pisa lo guardado');
+    pricesOf('ES').date = '2026-12-01';
+    set({type: 'wifi'});
+    assert.deepEqual(await withFetch(() => updatePrices(['ES']), raw), [ES_URL], 'con wifi, solos');
+    assert.deepEqual([pricesOf('ES').date, pricesOf('ES').got], ['2026-12-06', today()]);
   } finally { Object.defineProperty(globalThis, 'navigator', nav); delete globalThis.confirm; }
   pricesOf('ES').s = keep;
 });

@@ -65,7 +65,7 @@ def spain():
     j = json.loads(get(ES_URL))
     d = datetime.datetime.strptime(j["Fecha"].split()[0], "%d/%m/%Y").date().isoformat()
     out = [row(x.get("Latitud"), x.get("Longitud (WGS84)"), num(x.get("Precio Gasoleo A")), num(x.get("Precio Gasolina 95 E5")),
-               f'{x.get("Rótulo", "")} {x.get("Localidad", "").title()}', d) for x in j["ListaEESSPrecio"]]
+               f'{x.get("Rótulo", "")} {x.get("Localidad", "").title()}', d) for x in j["ListaEESSPrecio"] if x.get("Tipo Venta") != "R"]  # R: venta restringida (solo socios)
     return d, out
 
 

@@ -10,7 +10,7 @@ Cómo se escribe (lo comprueba `npm test`):
 
 ## 2.358.0 · 2026-12-26
 - ⛽ De serie, el combustible se calcula con las gasolineras más baratas a menos de 10 km de tu ruta en España, Francia e Italia, también entre parada y parada. Un aviso en Combustible y en Presupuesto dice qué precios se usan, de qué día son y dónde se usa la media del país. (PR 292)
-- Los precios de las gasolineras de España vuelven a funcionar: el Ministerio cambió su dirección y no llegaban. Con datos móviles, la app pregunta antes de bajarlos, porque ocupan unos 12 MB. (PR 292)
+- Los precios de las gasolineras de España vuelven a funcionar: el Ministerio cambió su dirección y no llegaban. Ocupan unos 12 MB: se bajan solos con wifi, o cuando pulses «Descargar precios». No cuentan las gasolineras solo para socios. (PR 292)
 - En «Comparar opciones», el mapa enseña también las gasolineras de carretera de cada plan. (PR 292)
 
 ## 2.357.0 · 2026-12-26
