@@ -180,12 +180,14 @@ export default async () => {
       await page.click('.chip[data-act=fuelSkip][data-k=TR]');
       await page.waitForSelector('.chip[data-k=TR][aria-pressed=true]');
       assert.deepEqual(await get('fuelSkip'), ['TR']);
-      // precio por gasolinera sin descargar: lo dice y ofrece bajarlo
-      await page.click('.seg [data-act=fuelSet][data-k=fuelNear][data-v="15"]');
-      await page.waitForSelector('[data-act=fuelPrices]');
+      // de serie, las baratas a 10 km de la ruta: el aviso dice que faltan y ofrece bajarlas; con la media, no sale
+      assert.match(await page.textContent('#fuelPriceNote'), /Faltan los precios de .*media del país/s);
+      assert.ok(await page.isVisible('#fuelPriceNote [data-act=fuelPrices]'));
+      await page.click('.seg [data-act=fuelSet][data-k=fuelNear][data-v="0"]');
+      await page.waitForFunction(() => !document.querySelector('#fuelPriceNote'));
       await page.click('[data-act=fuelReset]');
       await page.waitForFunction(() => !document.querySelector('[data-act=fuelReset]'));
-      assert.deepEqual([await get('fuelMode'), await get('fuelNear'), await get('fuelSkip')], ['barato', 0, []]);
+      assert.deepEqual([await get('fuelMode'), await get('fuelNear'), await get('fuelSkip')], ['barato', 10, []]);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     } finally {
       await page.evaluate(async ({prev, id}) => {

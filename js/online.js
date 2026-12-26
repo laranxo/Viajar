@@ -244,7 +244,7 @@ async function runUpdate(manual, done) {
   let stop = '';
   const nl = sc ? await updateLegs(sc, (i, n) => toast(t('upd.km', {i, n})), {onStop: m => { stop = m; }}) : 0;
   const nfp = sc ? await updateOsmFuel(sc) : 0;
-  const npp = sc ? await updatePrices(routeCountries(sc)) : 0; // precio por gasolinera (D-11)
+  const npp = sc ? await updatePrices(routeCountries(sc), manual) : 0; // precio por gasolinera (D-11)
   const nsi = sc ? (await updateOsmSites(sc)).n : 0;
   await updateSecurity(); // cambios en las fichas de seguridad (sale en En ruta y en el Panel)
   const nex = await fixExpenseRates();
@@ -306,7 +306,7 @@ export async function probeAll() {
     fires: () => net('fires', firesUrl([{lat: 39.74, lon: -104.99}])),
     firesEu: () => net('firesEu', ALERT_SRC.effis.api),
     security: () => net('security', SEC_SRC.api, {method: 'HEAD'}),
-    prices: () => net('prices', `${PRICES_URL}ES.json`, {method: 'HEAD'}),
+    prices: () => net('prices', `${PRICES_URL}FR.json`, {method: 'HEAD'}),
     search: () => net('search', `${NOMINATIM}search?format=jsonv2&limit=1&q=Rabat`),
     maps: () => fetch(mapsUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'maps', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? t('net.notYetMaps') : '')); return r; }),
     shade: () => fetch(reliefUrl() + 'index.json', {cache: 'no-store'}).then(r => { logNet(S.live, 'shade', r.ok, r.ok ? '' : 'HTTP ' + r.status + (r.status === 404 ? t('net.notYetShade') : '')); return r; }),

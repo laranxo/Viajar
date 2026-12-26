@@ -8,6 +8,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.358.0 · 2026-12-26
+- ⛽ De serie, el combustible se calcula con las gasolineras más baratas a menos de 10 km de tu ruta en España, Francia e Italia, también entre parada y parada. Un aviso en Combustible y en Presupuesto dice qué precios se usan, de qué día son y dónde se usa la media del país. (PR 292)
+- Los precios de las gasolineras de España vuelven a funcionar: el Ministerio cambió su dirección y no llegaban. Con datos móviles, la app pregunta antes de bajarlos, porque ocupan unos 12 MB. (PR 292)
+- En «Comparar opciones», el mapa enseña también las gasolineras de carretera de cada plan. (PR 292)
+
 ## 2.357.0 · 2026-12-26
 - ⛽ Combustible: elige cómo repostar. Lo más barato, pocas paradas o llenar siempre, y cada botón dice cuánto ahorras y cuántas paradas haces en tu ruta. (PR 291)
 - 🗺️ «Comparar opciones»: marca casillas y ve en qué se diferencian los planes, en dinero, paradas y sobre un mapa. «Usar este» elige uno. (PR 291)

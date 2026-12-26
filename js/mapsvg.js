@@ -70,11 +70,12 @@ export function drawRoute(svg, R, marks) {
     const d = o?.geom ? path(o.geom) : path([[r.A.lon, r.A.lat], [r.B.lon, r.B.lat]]);
     out.push(`<path d="${d}" fill="none" stroke="${ferry ? '#2b6cb0' : '#c4621d'}" stroke-width="${ferry ? 2 : 3}" ${ferry || !o ? 'stroke-dasharray="6 4"' : ''} stroke-linecap="round"/>`);
   });
-  new Map(pts.map(p => [p.id, p])).forEach(p => {
+  new Map([...pts, ...(marks || []).flatMap(m => m.places)].map(p => [p.id, p])).forEach(p => {
     const [x, y] = P(p.lon, p.lat), on = marks?.filter(m => m.places.some(q => q.id === p.id)).map(m => m.color) || ['#2b2a26'];
     if (!on.length) return out.push(`<circle cx="${x}" cy="${y}" r="2.5" fill="var(--mut)"/>`);
     on.forEach((c, i) => out.push(`<circle cx="${x}" cy="${y}" r="${(marks ? 5 : 4) + 3 * (on.length - 1 - i)}" fill="${c}" stroke="#fff" stroke-width="1.5"/>`));
-    out.push(`<text x="${+x + 6}" y="${+y - 5}" font-size="11" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="3">${esc(p.name)}</text>`);
+    // las gasolineras de carretera (road) no se nombran: sus direcciones taparían el mapa
+    if (!p.road) out.push(`<text x="${+x + 6}" y="${+y - 5}" font-size="11" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="3">${esc(p.name)}</text>`);
   });
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = out.join('');

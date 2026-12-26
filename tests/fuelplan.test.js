@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import './fakeidb.mjs';
 import {fresh} from './helpers.mjs';
 import {S, DB, setState, newScenario, place} from '../js/model.js';
-import {compute, skipKey, fuelEur, fuelOption} from '../js/calc.js';
+import {compute, skipKey, skipPlace, fuelEur, fuelOption} from '../js/calc.js';
+import {pricesNotice} from '../js/views/combustible.js';
 import {simulateFuel, planFuel, compareFuel, fuelSavings, skippedCountries, autoMin, FUEL_MODES, MIN_STOP_EUR} from '../js/fuelplan.js';
 import * as store from '../js/store.js';
-import {loadPrices} from '../js/pumpprices.js';
+import {loadPrices, pricesOf} from '../js/pumpprices.js';
 
 const st = eur => eur == null ? null : {eur, local: eur, cur: 'EUR', flag: 'confirmado'};
 /** Tramos [litros, país]; el lugar de salida de cada uno se llama P0, P1… */
@@ -158,9 +159,9 @@ test('en todas las rutas base: las opciones se respetan, nada sale NaN y el comb
 
 test('ajustes: valores de serie, basura fuera y parada o país evitados de verdad en el cálculo', () => {
   fresh();
-  assert.deepEqual([S.settings.fuelMode, S.settings.fuelNear, S.settings.fuelSkip, S.settings.fuelMin], ['barato', 0, [], null]);
+  assert.deepEqual([S.settings.fuelMode, S.settings.fuelNear, S.settings.fuelSkip, S.settings.fuelMin], ['barato', 10, [], null]);
   setState({...JSON.parse(JSON.stringify(S)), settings: {...S.settings, fuelMode: 'gratis', fuelNear: 7, fuelSkip: ['FR', 3, null], fuelMinStop: -4, fuelMin: 'x', fuelMargin: NaN}});
-  assert.deepEqual([S.settings.fuelMode, S.settings.fuelNear, S.settings.fuelSkip, S.settings.fuelMin, S.settings.fuelMargin], ['barato', 0, ['FR'], null, 0]);
+  assert.deepEqual([S.settings.fuelMode, S.settings.fuelNear, S.settings.fuelSkip, S.settings.fuelMin, S.settings.fuelMargin], ['barato', 10, ['FR'], null, 0]);
   fresh();
   const sc = newScenario(DB.routes.find(r => r.id === 'R_BALC_TR')), first = compute(sc).refuels[0];
   S.settings.fuelSkip = [skipKey(first.place)];
@@ -177,14 +178,55 @@ test('precio por gasolinera: con precios guardados se paga ese; sin ellos, la me
   const p = place('ALM'), avg = fuelEur(p).eur;
   assert.equal(compute(sc).refuels[0].eurL, avg, 'sin precios descargados');
   await store.set('prices:ES', {date: '2026-12-18', src: 'miteco_eess', s: [
-    [p.lat + 0.09, p.lon, 1.001, 1.1, 'A 10 km', '2026-12-18'], [p.lat + 0.01, p.lon, 1.101, 1.2, 'A 1 km', '2026-12-18']]});
+    [p.lat + 0.08, p.lon, 1.001, 1.1, 'A 9 km', '2026-12-18'], [p.lat + 0.01, p.lon, 1.101, 1.2, 'A 1 km', '2026-12-18']]});
   await loadPrices(['ES']);
   const at5 = compute(sc);
   assert.deepEqual([at5.refuels[0].eurL, at5.refuels[0].station.name], [1.101, 'A 1 km']);
   assert.ok(at5.fuelCompare.saving > 0 && at5.fuelSaved.stops[0].saving > 0, 'elegirla ahorra frente a la media');
-  S.settings.fuelNear = 15;
-  assert.equal(compute(sc).refuels[0].station.name, 'A 10 km');
+  S.settings.fuelNear = 10;
+  assert.equal(compute(sc).refuels[0].station.name, 'A 9 km');
   assert.ok(compute(sc, 'des').refuels[0].eurL > 1.001, 'la hipótesis desfavorable también encarece la gasolinera');
   S.settings.fuelNear = 0;
   assert.equal(compute(sc).refuels[0].eurL, avg);
+});
+
+test('gasolineras de carretera: con el trazado real, el plan para en las baratas a menos de 10 km de la ruta', async () => {
+  const A = place('ALM'), B = place('BCN'), sc = newScenario(null), at = f => [A.lat + (B.lat - A.lat) * f, A.lon + (B.lon - A.lon) * f];
+  fresh();
+  sc.legs = [{a: 'ALM', b: 'BCN', terrain: 'convencional', km: null, toll: null, ferryEur: null}]; sc.days = {ES: 3};
+  Object.assign(S.settings, {initialFuel: 300, fuelMin: 0});
+  const [la, lo] = at(.5), es = pricesOf('ES');
+  es.s.push([la + 0.03, lo, 0.9, 0.9, 'Barata de paso', '2026-12-18'], [la + 0.5, lo, 0.5, 0.5, 'Lejos de la ruta', '2026-12-18']);
+  assert.ok(compute(sc).refuels.every(x => !x.place.road), 'sin trazado real no se sabe por dónde pasa la carretera');
+  S.live.osrm['ALM>BCN'] = {km: 800, geom: [0, .25, .5, .75, 1].map(f => at(f).reverse())};
+  Object.assign(S.vehicle, {tanks: [400], cons: 40, reserve: 50});
+  const R = compute(sc), x = R.refuels.find(r => r.place.road);
+  assert.equal(x.place.name, 'Barata de paso');
+  assert.ok(x.station.km < 10 && x.country === 'ES' && x.eurL === 0.9);
+  assert.ok(Math.abs(R.fuel0 + R.refuels.reduce((a, r) => a + r.liters, 0) - R.litersTotal - R.legs.at(-1).fuelEnd) < 0.01, 'el combustible cuadra al final del tramo');
+  assert.ok(Math.abs(Object.values(R.fuelSaved.countries).reduce((a, c) => a + c.liters, 0) - R.litersTotal) < 0.01);
+  assert.ok(Math.abs(R.fuelCompare.saving - fuelOption(R, {}).saving) < 1e-9);
+  assert.ok(R.fuelCompare.saving > fuelOption(R, {fuelNear: 0}).saving, 'ahorra más que con la media');
+  // el mismo tramo de vuelta: el trazado guardado vale en los dos sentidos
+  const back = newScenario(null); back.legs = [{...sc.legs[0], a: 'BCN', b: 'ALM'}]; back.days = {ES: 3};
+  assert.ok(compute(back).refuels.some(r => r.place.name === 'Barata de paso'));
+  // «No parar aquí»: se busca otra, y se puede volver a poner con su nombre
+  S.settings.fuelSkip = [skipKey(x.place)];
+  assert.ok(compute(sc).refuels.every(r => r.place.name !== 'Barata de paso'));
+  assert.equal(skipPlace(S.settings.fuelSkip[0]).name, 'Barata de paso');
+});
+
+test('aviso de los precios usados: países, día y dónde falta; nada si se elige la media', async () => {
+  fresh();
+  const sc = S.scenarios[0];
+  sc.legs = [{a: 'ALM', b: 'BCN', terrain: 'convencional', km: null, toll: null, ferryEur: null}]; sc.days = {ES: 3};
+  const note = () => String(pricesNotice(compute(sc)));
+  assert.match(note(), /a menos de 10 km de tu ruta en España \(precios del 18 dic 2026\)/);
+  assert.match(note(), /En 1 tramo sin km reales/);
+  sc.legs[0].b = 'MRS'; DB.places.some(p => p.id === 'MRS') || (sc.legs[0].b = DB.places.find(p => p.country === 'FR').id);
+  assert.match(note(), /Faltan los precios de Francia: ahí se usa la media del país.*data-act="fuelPrices"/s);
+  sc.legs[0] = {...sc.legs[0], a: DB.places.find(p => p.country === 'TR').id, b: DB.places.filter(p => p.country === 'TR')[1].id};
+  assert.match(note(), /no pasa por España, Francia ni Italia/);
+  S.settings.fuelNear = 0;
+  assert.equal(note(), '');
 });

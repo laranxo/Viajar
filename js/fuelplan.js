@@ -9,8 +9,8 @@ export const MIN_REFUEL_L = 40;
 export const autoMin = usable => Math.min(MIN_REFUEL_L, Math.max(1, Math.round(usable / 4)));
 /** Estrategias que se pueden elegir (S.settings.fuelMode). */
 export const FUEL_MODES = ['barato', 'pocas', 'lleno'];
-/** Con qué precio se calcula (S.settings.fuelNear): 0, el medio del país; si no, la gasolinera más barata a menos de esos km. */
-export const FUEL_NEAR = [0, 5, 15];
+/** Con qué precio se calcula (S.settings.fuelNear): 0, el medio del país; si no, las gasolineras más baratas a menos de esos km de la ruta. */
+export const FUEL_NEAR = [0, 5, 10];
 
 /** «Lo más barato» tampoco para por menos de esto (€): nadie se desvía a repostar por céntimos. */
 export const MIN_STOP_EUR = 2;

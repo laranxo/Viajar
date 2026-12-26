@@ -8,7 +8,7 @@ import {fuelKey} from './vehicles.js';
 import {uid, today} from './util.js';
 
 /** Versión del estado que escribe esta versión de la app. */
-export const STATE_VERSION = 8;
+export const STATE_VERSION = 9;
 
 const MIGRATIONS = {
   /** 1 → 2: un único vehículo en «vehicle» pasa a la lista «vehicles»; cada apunte con diario y tipo. */
@@ -98,7 +98,12 @@ const MIGRATIONS = {
     const V = Array.isArray(s.vehicles) ? s.vehicles : [], act = V.find(v => v?.id === s.vehicleId) || V[0];
     if (act?.nights && typeof act.nights === 'object') (s.settings ||= {}).nights ??= {...act.nights};
     V.forEach(v => { if (v && typeof v === 'object') delete v.nights; });
-  }
+  },
+  /**
+   * 8 → 9: de serie, el combustible se calcula con las gasolineras más baratas cerca de la ruta (Manu, 2026-12-26). El 0
+   * (media del país) que guardó la 2.357.0 era el valor de serie, no una elección, y el 15 ya no existe: se quitan.
+   */
+  9(s) { if (s.settings && s.settings.fuelNear !== 5) delete s.settings.fuelNear; }
 };
 /** Resumen corto de un texto (FNV-1a de 32 bits, en base 36). */
 /** Huella corta (FNV-1a en base 36) de un texto: ids que salen iguales en dos móviles con los mismos datos. */
