@@ -115,7 +115,7 @@ function compareBlock(R, plans) {
 /** Cómo quieres repostar: con cuánto sales, estrategia (con lo que ahorra cada una), precios, dónde no y ajustes finos. */
 function optionsBlock(R, plans) {
   const st = S.settings, off = st.fuelSkip.map(k => ({k, p: skipPlace(k)})).filter(x => x.p);
-  const stops = Object.entries(R.fuelSaved.countries).filter(([, x]) => x.station).map(([c]) => c);
+  const stops = Object.entries(R.fuelSaved.countries).filter(([c, x]) => x.station || x.bought || st.fuelSkip.includes(c)).map(([c]) => c);
   const chip = (k, name) => html`<button class="chip" data-act="fuelSkip" data-k="${k}" aria-pressed="${st.fuelSkip.includes(k)}">${st.fuelSkip.includes(k) ? '✕ ' : ''}${name}</button>`;
   const num = (k, label, attrs = '') => field(k, label, st[k], 'number', [], `data-s="${k}" data-ch="setting" ${attrs}`); // i18n: no
   return html`<h2>${t('fuel.opt')} ${hq('combustible.opciones')}</h2>

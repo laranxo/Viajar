@@ -48,10 +48,11 @@ async function fetchPrices(c, big) {
   if (c === 'ES' && big) try {
     const late = new Promise((_, no) => { setTimeout(no, ES_TIMEOUT).unref?.(); }); // net() solo limita lo que tarda en empezar
     const r = await net('prices', ES_URL, {}, ES_TIMEOUT), j = r.ok ? clean(fromMinistry(await Promise.race([r.json(), late]))) : null;
-    if (j?.s.length) return j;
+    if (j?.s.length) return {...j, got: today()};
   } catch { /* sin respuesta: por si está en Hugging Face */ }
   const r = await net('prices', `${PRICES_URL}${c}.json`);
-  return r.ok ? clean(await r.json()) : null;
+  const j = r.ok ? clean(await r.json()) : null;
+  return j && {...j, got: c === 'ES' ? '' : today()}; // el respaldo de España no cuenta como el de hoy: se vuelve a pedir al Ministerio
 }
 
 /** Precios guardados de un país ya leídos ({date, src, s}), o undefined si aún no se han leído del móvil. */
@@ -74,14 +75,13 @@ export async function updatePrices(countries, ask = false) {
   if (!await store.native()) return 0;
   const todo = [...new Set(countries)].filter(c => PRICE_COUNTRIES.includes(c));
   await loadPrices(todo);
-  const need = todo.filter(c => mem[c]?.got !== today()), big = need.includes('ES') && (ask ? okBig(ES_BYTES) : !!navigator.connection?.type && !bigMobile(ES_BYTES));
+  const need = todo.filter(c => (ask ? mem[c]?.date : mem[c]?.got) !== today()), big = need.includes('ES') && (ask ? okBig(ES_BYTES) : !!navigator.connection?.type && !bigMobile(ES_BYTES));
   // a la vez (cada país, de un servidor); el día de la descarga va con los datos, así que no se separan
   const got = await Promise.all(need.map(async c => {
     try {
       const j = await fetchPrices(c, big);
       // el respaldo puede ser más viejo que lo guardado: no lo pisa y se vuelve a intentar
       if (!j?.s.length || mem[c]?.date > j.date) return 0;
-      j.got = c === 'ES' && !big ? '' : today();
       await store.set(KEY(c), j);
       mem[c] = j;
       return 1;
@@ -147,8 +147,8 @@ export function roadPlace(k) {
 /** Lo ya buscado en cada trazado: el plan y sus comparaciones lo piden muchas veces. */
 const roads = new WeakMap();
 /**
- * Posibles paradas dentro de un tramo: la más barata de cada ROAD_STEP km a menos de near km de la carretera, sin las de
- * skip (Set de países y claves). counted: si se reposta en su salida y en su llegada; las de cerca de ellas ya cuentan allí.
+ * Posibles paradas dentro de un tramo: la más barata de cada ROAD_STEP km a menos de near km de la carretera; las de
+ * skip (Set de países y claves), solo donde no hay otra: el plan las usa si no se llega sin ellas. counted: si se reposta en su salida y en su llegada; las de cerca de ellas ya cuentan allí.
  * Sin trazado real no se sabe por dónde pasa la carretera: ninguna. Devuelve [{place, at (km desde el inicio), station}], por orden.
  */
 export function roadStops(r, fuel, near, skip, counted) {
@@ -163,8 +163,9 @@ export function roadStops(r, fuel, near, skip, counted) {
   for (const {p, off, along} of stationsAlong(r, i, near)) {
     const at = along * scale, k = Math.floor(at / ROAD_STEP), id = roadId(p);
     if ((counted[0] && mine(r.A, p)) || (counted[1] && mine(r.B, p))) continue;
-    if (skip.has(p.c) || skip.has(id) || best[k]?.station.eur <= p.x[i]) continue;
-    best[k] = {at, place: {...roadPlace(id), country: p.c}, station: {name: p.x[4], eur: p.x[i], km: off, date: p.x[5], lat: p.lat, lon: p.lon}};
+    const avoid = skip.has(p.c) || skip.has(id), was = best[k];
+    if (was && (was.avoid === avoid ? was.station.eur <= p.x[i] : avoid)) continue;
+    best[k] = {at, avoid, place: {...roadPlace(id), country: p.c}, station: {name: p.x[4], eur: p.x[i], km: off, date: p.x[5], lat: p.lat, lon: p.lon}};
   }
   const out = best.filter(Boolean);
   memo.set(key, {data, out});

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import './fakeidb.mjs';
 import {fresh} from './helpers.mjs';
 import {S, DB, setState, newScenario, place} from '../js/model.js';
-import {compute, skipKey, skipPlace, fuelEur, fuelOption} from '../js/calc.js';
+import {compute, skipKey, boughtInLeg, skipPlace, fuelEur, fuelOption} from '../js/calc.js';
 import {pricesNotice} from '../js/views/combustible.js';
 import {simulateFuel, planFuel, compareFuel, fuelSavings, skippedCountries, autoMin, FUEL_MODES, MIN_STOP_EUR} from '../js/fuelplan.js';
 import * as store from '../js/store.js';
@@ -236,6 +236,19 @@ test('gasolineras de carretera: con el trazado real, el plan para en las baratas
   S.settings.fuelSkip = [skipKey(x.place)];
   assert.ok(compute(sc).refuels.every(r => r.place.name !== 'Barata de paso'));
   assert.equal(skipPlace(S.settings.fuelSkip[0]).name, 'Barata de paso');
+  // lo que se evita se usa si no se llega sin ello, y se dice
+  Object.assign(S.vehicle, {tanks: [250]}); Object.assign(S.settings, {initialFuel: 250});
+  for (const skip of [[skipKey(x.place)], ['ES']]) {
+    S.settings.fuelSkip = skip;
+    const f = compute(sc).refuels.find(r => r.place.name === 'Barata de paso');
+    assert.ok(f?.forced, 'repostaje a la fuerza evitando ' + skip);
+  }
+  // a mitad de tramo, los litros del plan cuentan lo repostado por el camino
+  S.settings.fuelSkip = [];
+  const P = compute(sc), mid = P.refuels.find(r => r.place.road), early = P.refuels.filter(r => !r.place.road).reduce((a, r) => a + r.liters, 0);
+  assert.equal(boughtInLeg(P, 0, 0), 0);
+  assert.ok(Math.abs(boughtInLeg(P, 0, 10) - early) < 0.01);
+  assert.ok(Math.abs(boughtInLeg(P, 0, 700) - early - mid.liters) < 0.01);
 });
 
 test('aviso de los precios usados: países, día y dónde falta; nada si se elige la media', async () => {

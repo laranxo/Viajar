@@ -44,7 +44,7 @@ const pumpEur = (n, mult) => ({eur: n.eur * mult, local: n.eur, cur: 'EUR', flag
 
 /**
  * Los tramos partidos en las gasolineras baratas de la carretera, para poder parar en ellas: {legs, stops, pick}. Cada
- * trozo lleva en leg el tramo del que sale; cuts, por tramo, son esas gasolineras. En stops (precio medio) esas gasolineras no cuentan: son solo del plan.
+ * trozo lleva en leg el tramo del que sale y en at a cuántos km de su inicio empieza; cuts, por tramo, son esas gasolineras. En stops (precio medio) esas gasolineras no cuentan: son solo del plan.
  */
 function roadLegs({legs, stops, mult}, near, skip) {
   const out = {legs: [], stops: [], pick: [], cuts: []};
@@ -53,7 +53,7 @@ function roadLegs({legs, stops, mult}, near, skip) {
     out.cuts.push(cuts);
     [{at: 0, place: r.A}, ...cuts].forEach((c, k) => {
       const end = cuts[k], part = r.km ? ((end?.at ?? r.km) - c.at) / r.km : 1;
-      out.legs.push({A: c.place, B: end?.place || r.B, km: r.km * part, liters: r.liters * part, parts: r.parts, leg: i});
+      out.legs.push({A: c.place, B: end?.place || r.B, km: r.km * part, liters: r.liters * part, parts: r.parts, leg: i, at: c.at});
       out.stops.push(k ? null : stops[i]);
       out.pick.push(k ? pumpEur(c.station, mult) : stops[i] && stationEur(stops[i], r.A, mult, near));
     });
@@ -74,6 +74,11 @@ export function fuelOption(R, set) {
   const st = {...S.settings, ...set}, c = fuelContext(R.fuelCtx.base, st), sim = planFuel(c, st.fuelMode);
   return {...sim, ...compareFuel(c, sim)};
 }
+/** Litros que el plan de R ya ha repostado en el tramo i al llevar km recorridos en él (en su salida o por el camino). */
+export const boughtInLeg = (R, i, km) => sum(R.refuels.map(x => {
+  const {leg = x.i, at = 0} = R.fuelCtx.legs[x.i];
+  return leg === i && at < km ? x.liters : 0;
+}));
 /** Cómo se guarda en S.settings.fuelSkip una parada donde no se quiere repostar (los países, con su código). */
 export const skipKey = pl => pl.road ? pl.id : `p:${pl.id}`;
 /** El lugar de una clave de skipKey (undefined si es un país o ya no existe). */
