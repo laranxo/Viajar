@@ -183,6 +183,21 @@ Hugging Face con permiso de escritura) y dejan solo la última copia. Con «publ
 | Tipos de cambio | `S.live.fx`, `S.live.fxHistory` | Diarios, con histórico |
 | Correcciones y datos propios | `S.overrides`, `S.edit`, `S.custom*` | Se aplican sobre la base; el original se conserva |
 
+## Precio por gasolinera: qué países están
+
+Revisado el 26-12-2026. La clase de cada país está en `KINDS` (`js/pumpprices.js`) y sale en el aviso de precios de Combustible y Presupuesto.
+
+| País | Clase | Fuente y condiciones |
+|---|---|---|
+| España, Francia, Italia | Oficial | Ministerio para la Transición Ecológica; prix-carburants.gouv.fr (Licence Ouverte 2.0); MIMIT (IODL 2.0) |
+| Eslovenia | Oficial, copia pública | goriva.si permite reutilizarlo citando «Vir: goriva.si»; se lee de github.com/stefanb/goriva-data, porque su servicio pide clave |
+| Reino Unido | Oficial, copia pública | Fuel Finder (Open Government Licence v3.0); se lee de fuelpricetoday.co.uk/data, porque bloquea a los servidores de GitHub |
+| Islandia | No oficial | Gasvaktin (licencia MIT) lee las webs de las petroleras |
+| Alemania, Austria, Portugal, Lituania, Corea del Sur | No se pueden usar | Tankerkönig prohíbe la copia en bloque; E-Control solo da las 5 más baratas por consulta; DGEG, sin uso comercial; todos los derechos reservados; Opinet, sin redistribución |
+| México, Croacia, Chipre, Canadá (solo Quebec) | Por aclarar | Publicados, sin confirmar su licencia |
+| Dinamarca | Por aclarar | Cada marca publica los suyos, en sitios distintos y sin condiciones de reutilización claras |
+| Los demás | No consta | No se han encontrado datos abiertos por gasolinera (no revisados uno a uno) |
+
 ## Licencias de los datos
 
 Cada fuente de terceros sigue con su licencia (OpenStreetMap ODbL, Copernicus, NASA POWER dominio público, Natural

@@ -16,7 +16,7 @@ import {convoyFuel, convoyWarnings} from './convoy.js';
 import {fuelKey, hasEngine, vehicleWarnings, tollPrice, ferryClass, FERRY_CLASSES, nightMix} from './vehicles.js';
 import {ruleWarnings, vignette, icelandKmFee} from './rules.js';
 import {planFuel, compareFuel, fuelSavings, autoMin} from './fuelplan.js';
-import {pricesOf, cheapestNear, roadStops, roadPlace} from './pumpprices.js';
+import {pricesOf, cheapestNear, roadStops, roadPlace, priceKind} from './pumpprices.js';
 import {legRelief, reliefEffect, reliefWarnings, reliefTotals, withPasses} from './relief.js';
 
 /** Precio del combustible (el del vehículo activo si no se dice otro) en un lugar, en €/l, con el estado del dato. */
@@ -37,10 +37,10 @@ export function fuelEur(pl, mult = 1, fuel = S.vehicle.fuel) {
 /** El precio avg de un lugar (de fuelEur) o, si hay precios oficiales guardados, el de la gasolinera más barata a menos de near km de distancia. */
 function stationEur(avg, pl, mult, near) {
   const n = cheapestNear(pricesOf(pl.country), pl, S.vehicle.fuel, near);
-  return n ? pumpEur(n, mult) : avg;
+  return n ? pumpEur(n, mult, pl.country) : avg;
 }
-/** El precio oficial de una gasolinera, con la forma de fuelEur. */
-const pumpEur = (n, mult) => ({eur: n.eur * mult, local: n.local, cur: n.cur, flag: 'confirmado', station: n});
+/** El precio de una gasolinera del país c, con la forma de fuelEur. */
+const pumpEur = (n, mult, c) => ({eur: n.eur * mult, local: n.local, cur: n.cur, flag: priceKind(c) === 'unofficial' ? 'estimado' : 'confirmado', station: n});
 
 /**
  * Los tramos partidos en las gasolineras baratas de la carretera, para poder parar en ellas: {legs, stops, pick}. Cada
@@ -55,7 +55,7 @@ function roadLegs({legs, stops, mult}, near, skip) {
       const end = cuts[k], part = r.km ? ((end?.at ?? r.km) - c.at) / r.km : 1;
       out.legs.push({A: c.place, B: end?.place || r.B, km: r.km * part, liters: r.liters * part, parts: r.parts, leg: i, at: c.at});
       out.stops.push(k ? null : stops[i]);
-      out.pick.push(k ? pumpEur(c.station, mult) : stops[i] && stationEur(stops[i], r.A, mult, near));
+      out.pick.push(k ? pumpEur(c.station, mult, c.place.country) : stops[i] && stationEur(stops[i], r.A, mult, near));
     });
   });
   return out;

@@ -261,7 +261,11 @@ test('aviso de los precios usados: países, día y dónde falta; nada si se elig
   sc.legs[0].b = 'MRS'; DB.places.some(p => p.id === 'MRS') || (sc.legs[0].b = DB.places.find(p => p.country === 'FR').id);
   assert.match(note(), /en España y Francia \(precios del 18 dic 2026\)/);
   sc.legs[0] = {...sc.legs[0], a: DB.places.find(p => p.country === 'TR').id, b: DB.places.filter(p => p.country === 'TR')[1].id};
-  assert.match(note(), /no para en ningún país con precio de cada gasolinera \(España, Francia, Italia, Eslovenia, Islandia y Reino Unido\)/);
+  assert.match(note(), /no para en ningún país con precio de cada gasolinera \(España, Francia, Italia, Eslovenia, Reino Unido e Islandia\)/);
+  assert.match(note(), /<b>Turquía<\/b>: no está\. No nos consta/);
+  const kinds = cs => String(pricesNotice({...compute(sc), crossed: cs}));
+  assert.match(kinds(['ES', 'FR', 'GB', 'IS', 'DE', 'HR']),
+    /España y Francia<\/b>: precio oficial\..*Reino Unido<\/b>: precio oficial, leído de una copia.*Islandia<\/b>: precio no oficial.*Alemania<\/b>: no está\. Publica.*Croacia<\/b>: no está\. Falta aclarar/s);
   S.settings.fuelNear = 0;
   assert.equal(note(), '');
 });

@@ -14,8 +14,19 @@ export const PRICES_URL = 'https://huggingface.co/datasets/Laranxo/viajar-avisos
 /** Precios de toda España en el servicio del Ministerio (contesta a la web desde diciembre de 2026) y lo que ocupan (bytes). */
 export const ES_URL = 'https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/';
 export const ES_BYTES = 12e6, ES_TIMEOUT = 60e3;
-/** Países con precio por gasolinera en datos abiertos que se pueden reutilizar. */
-export const PRICE_COUNTRIES = ['ES', 'FR', 'IT', 'SI', 'IS', 'GB'];
+/**
+ * Qué se sabe del precio por gasolinera de cada país (revisado el 26-12-2026; el detalle, en docs/DATOS.md). Los usa la app:
+ * official (dato y origen oficiales), copy (dato oficial leído de una copia pública) y unofficial. No los usa: banned
+ * (publicados, pero sus condiciones o la forma de darlos no lo permiten) y unclear (falta aclarar el permiso o están repartidos).
+ */
+const KINDS = {official: ['ES', 'FR', 'IT'], copy: ['SI', 'GB'], unofficial: ['IS'],
+  banned: ['DE', 'AT', 'PT', 'LT', 'KR'], unclear: ['MX', 'HR', 'CY', 'DK', 'CA']};
+/** Clase de un país en KINDS; none si no nos consta que publique sus precios por gasolinera. */
+export const priceKind = c => Object.keys(KINDS).find(k => KINDS[k].includes(c)) || 'none';
+/** Todas las clases, en el orden en que se cuentan. */
+export const PRICE_KINDS = [...Object.keys(KINDS), 'none'];
+/** Países con precio por gasolinera en la app. */
+export const PRICE_COUNTRIES = [...KINDS.official, ...KINDS.copy, ...KINDS.unofficial];
 /** Fuente de cada archivo (su clave src). */
 export const PRICE_SRC = {
   miteco_eess: {name: 'Ministerio para la Transición Ecológica – Geoportal de gasolineras', url: 'https://geoportalgasolineras.es/'}, // i18n: no
@@ -143,7 +154,7 @@ function stationsAlong(r, i, km) {
 /** Gasolineras con precio a menos de km del trazado de los tramos (para el Mapa), con el precio de ese combustible. */
 export function pricesAlong(legs, fuel, km = 3) {
   const i = col(fuel);
-  return legs.flatMap(r => stationsAlong(r, i, km).map(({p}) => ({lat: p.lat, lon: p.lon, name: p.x[4], eur: p.eur, local: p.local, cur: p.cur, date: p.x[5], src: p.src})));
+  return legs.flatMap(r => stationsAlong(r, i, km).map(({p}) => ({lat: p.lat, lon: p.lon, name: p.x[4], eur: p.eur, local: p.local, cur: p.cur, date: p.x[5], src: p.src, c: p.c})));
 }
 
 /** Clave de una gasolinera de carretera donde no se quiere repostar (S.settings.fuelSkip): lleva el sitio y el nombre, para enseñarla sin buscarla. */

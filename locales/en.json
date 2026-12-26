@@ -1804,7 +1804,7 @@
   "fuel.price.avg": "Country average",
   "fuel.price.near": "Cheapest within {km} km",
   "fuel.near.noCountry": "Your route doesn't stop in any country with a price for each station ({list}): the average is used.",
-  "fuel.near.on": "Fuel is worked out with the cheapest stations within {km} km of your route in {list} (prices from {date}). In other countries, with the average. The detour to them isn't counted.",
+  "fuel.near.on": "Fuel is worked out with the cheapest stations within {km} km of your route in {list} (prices from {date}). The detour to them isn't counted.",
   "fuel.near.blind": {
     "one": "On {n} leg without real km your road is unknown: stations are only searched near its stops. Fix it in Route with “Calculate real km”.",
     "other": "On {n} legs without real km your road is unknown: stations are only searched near their stops. Fix it in Route with “Calculate real km”."
@@ -1813,6 +1813,13 @@
   "fuel.near.missing": "Prices for {list} are missing: the country average is used there.",
   "fuel.near.get": "Download prices",
   "fuel.near.fail": "The prices couldn't be downloaded. Try again later.",
+  "fuel.src.official": "{list}: official price.",
+  "fuel.src.copy": "{list}: official price, read from a public copy.",
+  "fuel.src.unofficial": "{list}: unofficial price, collected from the oil companies’ websites.",
+  "fuel.src.banned": "{list}: not included. Prices are published, but their terms don’t allow using them here; the country average is used.",
+  "fuel.src.unclear": "{list}: not included. It isn’t clear yet whether these prices can be used; the country average is used.",
+  "fuel.src.none": "{list}: not included. We know of no published price for each station; the country average is used.",
+  "fuel.src.tag": "unofficial",
   "fuel.skip": "Don't refuel in (tap the ones to avoid)",
   "fuel.skip.done": "Stop removed. Put it back in “How you want to refuel”.",
   "fuel.stop.range": "Lasts {km} km, as far as {to}.",

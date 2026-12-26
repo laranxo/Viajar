@@ -1804,7 +1804,7 @@
   "fuel.price.avg": "Schnitt im Land",
   "fuel.price.near": "Günstigste bis {km} km",
   "fuel.near.noCountry": "Deine Route hält in keinem Land mit Preisen je Tankstelle ({list}): Es gilt der Landesdurchschnitt.",
-  "fuel.near.on": "Der Kraftstoff wird mit den günstigsten Tankstellen bis {km} km neben deiner Route berechnet: {list} (Preise vom {date}). In den anderen Ländern gilt der Durchschnitt. Der Umweg zählt nicht mit.",
+  "fuel.near.on": "Der Kraftstoff wird mit den günstigsten Tankstellen bis {km} km neben deiner Route berechnet: {list} (Preise vom {date}). Der Umweg zählt nicht mit.",
   "fuel.near.blind": {
     "one": "Bei {n} Etappe ohne echte km ist die Straße unbekannt: Gesucht wird nur bei ihren Halten. Das behebst du unter Route mit „Echte km berechnen“.",
     "other": "Bei {n} Etappen ohne echte km ist die Straße unbekannt: Gesucht wird nur bei ihren Halten. Das behebst du unter Route mit „Echte km berechnen“."
@@ -1813,6 +1813,13 @@
   "fuel.near.missing": "Es fehlen die Preise für {list}: Dort gilt der Landesdurchschnitt.",
   "fuel.near.get": "Preise herunterladen",
   "fuel.near.fail": "Die Preise konnten nicht heruntergeladen werden. Versuch es später noch einmal.",
+  "fuel.src.official": "{list}: offizieller Preis.",
+  "fuel.src.copy": "{list}: offizieller Preis, aus einer öffentlichen Kopie gelesen.",
+  "fuel.src.unofficial": "{list}: inoffizieller Preis, von den Websites der Mineralölfirmen gesammelt.",
+  "fuel.src.banned": "{list}: nicht enthalten. Preise werden veröffentlicht, dürfen hier aber nach ihren Bedingungen nicht genutzt werden; es gilt der Landesdurchschnitt.",
+  "fuel.src.unclear": "{list}: nicht enthalten. Noch ist unklar, ob diese Preise genutzt werden dürfen; es gilt der Landesdurchschnitt.",
+  "fuel.src.none": "{list}: nicht enthalten. Uns sind keine veröffentlichten Preise je Tankstelle bekannt; es gilt der Landesdurchschnitt.",
+  "fuel.src.tag": "inoffiziell",
   "fuel.skip": "Nicht tanken in (antippen, was du meiden willst)",
   "fuel.skip.done": "Halt entfernt. Unter „Wie du tanken willst“ holst du ihn zurück.",
   "fuel.stop.range": "Reicht für {km} km, bis {to}.",

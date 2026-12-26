@@ -1804,7 +1804,7 @@
   "fuel.price.avg": "Media del país",
   "fuel.price.near": "Baratas a {km} km",
   "fuel.near.noCountry": "Tu ruta no para en ningún país con precio de cada gasolinera ({list}): se usa la media.",
-  "fuel.near.on": "El combustible se calcula con las gasolineras más baratas a menos de {km} km de tu ruta en {list} (precios del {date}). En los demás países, con la media. El desvío hasta ellas no se cuenta.",
+  "fuel.near.on": "El combustible se calcula con las gasolineras más baratas a menos de {km} km de tu ruta en {list} (precios del {date}). El desvío hasta ellas no se cuenta.",
   "fuel.near.blind": {
     "one": "En {n} tramo sin km reales no se sabe por dónde vas: solo se buscan cerca de sus paradas. Se arregla en Ruta, con «Calcular km reales».",
     "other": "En {n} tramos sin km reales no se sabe por dónde vas: solo se buscan cerca de sus paradas. Se arregla en Ruta, con «Calcular km reales»."
@@ -1813,6 +1813,13 @@
   "fuel.near.missing": "Faltan los precios de {list}: ahí se usa la media del país.",
   "fuel.near.get": "Descargar precios",
   "fuel.near.fail": "No se han podido descargar los precios. Prueba más tarde.",
+  "fuel.src.official": "{list}: precio oficial.",
+  "fuel.src.copy": "{list}: precio oficial, leído de una copia pública.",
+  "fuel.src.unofficial": "{list}: precio no oficial, recogido de las webs de las petroleras.",
+  "fuel.src.banned": "{list}: no está. Publica sus precios, pero sus condiciones no dejan usarlos aquí; se usa la media del país.",
+  "fuel.src.unclear": "{list}: no está. Falta aclarar si se pueden usar sus precios; se usa la media del país.",
+  "fuel.src.none": "{list}: no está. No nos consta que publique el precio de cada gasolinera; se usa la media del país.",
+  "fuel.src.tag": "no oficial",
   "fuel.skip": "No repostar en (toca los que quieras evitar)",
   "fuel.skip.done": "Parada quitada. Vuelve a ponerla en «Cómo quieres repostar».",
   "fuel.stop.range": "Da para {km} km, hasta {to}.",

@@ -1804,7 +1804,7 @@
   "fuel.price.avg": "Moyenne du pays",
   "fuel.price.near": "Moins chères à {km} km",
   "fuel.near.noCountry": "Votre route ne s’arrête dans aucun pays avec le prix de chaque station ({list}) : on prend la moyenne.",
-  "fuel.near.on": "Le carburant est calculé avec les stations les moins chères à moins de {km} km de votre route en {list} (prix du {date}). Dans les autres pays, avec la moyenne. Le détour n’est pas compté.",
+  "fuel.near.on": "Le carburant est calculé avec les stations les moins chères à moins de {km} km de votre route en {list} (prix du {date}). Le détour n’est pas compté.",
   "fuel.near.blind": {
     "one": "Sur {n} étape sans km réels, on ne sait pas par où vous passez : on cherche seulement près de ses arrêts. Corrigez-le dans Itinéraire, avec « Calculer les km réels ».",
     "other": "Sur {n} étapes sans km réels, on ne sait pas par où vous passez : on cherche seulement près de leurs arrêts. Corrigez-le dans Itinéraire, avec « Calculer les km réels »."
@@ -1813,6 +1813,13 @@
   "fuel.near.missing": "Il manque les prix de {list} : on y prend la moyenne du pays.",
   "fuel.near.get": "Télécharger les prix",
   "fuel.near.fail": "Impossible de télécharger les prix. Réessayez plus tard.",
+  "fuel.src.official": "{list} : prix officiel.",
+  "fuel.src.copy": "{list} : prix officiel, lu dans une copie publique.",
+  "fuel.src.unofficial": "{list} : prix non officiel, relevé sur les sites des compagnies pétrolières.",
+  "fuel.src.banned": "{list} : non inclus. Les prix sont publiés, mais leurs conditions ne permettent pas de les utiliser ici ; on prend la moyenne du pays.",
+  "fuel.src.unclear": "{list} : non inclus. Il reste à savoir si ces prix peuvent être utilisés ; on prend la moyenne du pays.",
+  "fuel.src.none": "{list} : non inclus. À notre connaissance, le prix de chaque station n’est pas publié ; on prend la moyenne du pays.",
+  "fuel.src.tag": "non officiel",
   "fuel.skip": "Ne pas faire le plein en (touchez ceux à éviter)",
   "fuel.skip.done": "Arrêt enlevé. Remettez-le dans « Comment vous voulez faire le plein ».",
   "fuel.stop.range": "De quoi faire {km} km, jusqu’à {to}.",

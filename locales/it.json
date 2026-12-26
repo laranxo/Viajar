@@ -1804,7 +1804,7 @@
   "fuel.price.avg": "Media del paese",
   "fuel.price.near": "Più economici a {km} km",
   "fuel.near.noCountry": "Il tuo itinerario non si ferma in nessun paese con il prezzo di ogni distributore ({list}): si usa la media.",
-  "fuel.near.on": "Il carburante si calcola con i distributori più economici a meno di {km} km dal tuo itinerario in {list} (prezzi del {date}). Negli altri paesi, con la media. La deviazione non si conta.",
+  "fuel.near.on": "Il carburante si calcola con i distributori più economici a meno di {km} km dal tuo itinerario in {list} (prezzi del {date}). La deviazione non si conta.",
   "fuel.near.blind": {
     "one": "In {n} tappa senza km reali non si sa per dove passi: si cerca solo vicino alle sue soste. Si risolve in Percorso, con «Calcola km reali».",
     "other": "In {n} tappe senza km reali non si sa per dove passi: si cerca solo vicino alle loro soste. Si risolve in Percorso, con «Calcola km reali»."
@@ -1813,6 +1813,13 @@
   "fuel.near.missing": "Mancano i prezzi di {list}: lì si usa la media del paese.",
   "fuel.near.get": "Scarica i prezzi",
   "fuel.near.fail": "Non è stato possibile scaricare i prezzi. Riprova più tardi.",
+  "fuel.src.official": "{list}: prezzo ufficiale.",
+  "fuel.src.copy": "{list}: prezzo ufficiale, letto da una copia pubblica.",
+  "fuel.src.unofficial": "{list}: prezzo non ufficiale, raccolto dai siti delle compagnie petrolifere.",
+  "fuel.src.banned": "{list}: non incluso. I prezzi sono pubblicati, ma le condizioni non permettono di usarli qui; si usa la media del paese.",
+  "fuel.src.unclear": "{list}: non incluso. Resta da chiarire se questi prezzi si possono usare; si usa la media del paese.",
+  "fuel.src.none": "{list}: non incluso. Non ci risulta che pubblichi il prezzo di ogni distributore; si usa la media del paese.",
+  "fuel.src.tag": "non ufficiale",
   "fuel.skip": "Non fare rifornimento in (tocca quelli da evitare)",
   "fuel.skip.done": "Sosta tolta. Rimettila in «Come vuoi fare rifornimento».",
   "fuel.stop.range": "Basta per {km} km, fino a {to}.",

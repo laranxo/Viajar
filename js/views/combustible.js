@@ -14,7 +14,7 @@ import {FUEL_MODES, FUEL_NEAR, MIN_STOP_EUR, skippedCountries} from '../fuelplan
 import {hasEngine} from '../vehicles.js';
 import {kpi, badge, link, sourcesTable, field, segField, NUM_INPUT} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {pricesOf, updatePrices, cheapestNear, priceSources, PRICE_COUNTRIES, ES_BYTES} from '../pumpprices.js';
+import {pricesOf, updatePrices, cheapestNear, priceSources, priceKind, PRICE_KINDS, PRICE_COUNTRIES, ES_BYTES} from '../pumpprices.js';
 import {fmt, fdate, sum, toast, days, inputNum, list, geoUrl, $} from '../util.js';
 import {TRACK_COLORS} from '../gpx.js';
 import {routeMap} from '../mapsvg.js';
@@ -35,7 +35,8 @@ const saved = v => Math.abs(v) < 0.5 ? '—' : eur(v);
 /** La gasolinera del plan (o la más barata cerca) de un repostaje, con su precio oficial del día; al tocarla, la app de mapas. */
 function nearLine(x, V) {
   const n = x.station || cheapestNear(pricesOf(x.country), x.place, V.fuel);
-  return n ? html`<br><a class="small" href="${geoUrl(n)}">${t(x.place.road ? 'fuel.near.road' : 'fuel.near', {km: fmt(n.km), name: n.name, v: pumpPrice(n), date: fdate(n.date)})}</a>` : '';
+  return n ? html`<br><a class="small" href="${geoUrl(n)}">${t(x.place.road ? 'fuel.near.road' : 'fuel.near', {km: fmt(n.km), name: n.name, v: pumpPrice(n), date: fdate(n.date)})}</a>
+    ${priceKind(x.country) === 'unofficial' ? html` <span class="small muted">${t('fuel.src.tag')}</span>` : ''}` : '';
 }
 
 /** Un repostaje de la ruta: dónde, hasta dónde da, qué paradas te saltas y qué ahorras. */
@@ -62,18 +63,21 @@ function skippedList(R) {
 const OLD_DAYS = 7;
 /**
  * Con qué precios está hecho el plan, siempre a la vista (también en Presupuesto): las gasolineras más baratas cerca de la
- * ruta, en qué países y de qué día; dónde faltan y se usa la media, y dónde solo se busca cerca de las paradas.
+ * ruta, en qué países y de qué día; dónde faltan y se usa la media, dónde solo se busca cerca de las paradas, y qué datos
+ * son oficiales, cuáles no y qué países no están.
  */
 export function pricesNotice(R) {
   const km = S.settings.fuelNear, can = R.crossed.filter(c => PRICE_COUNTRIES.includes(c)), name = cs => list(cs.map(c => cname(c)));
   if (!km || !R.legs.length || !hasEngine(S.vehicle)) return '';
-  if (!can.length) return html`<p class="small muted">${t('fuel.near.noCountry', {list: name(PRICE_COUNTRIES)})}</p>`;
   const has = can.filter(c => pricesOf(c)), miss = can.filter(c => !pricesOf(c)), date = has.map(c => pricesOf(c).date).sort()[0];
   const old = date && Date.now() - Date.parse(date) > OLD_DAYS * 864e5;
   const blind = has.length ? R.legs.filter(r => r.liters > 0 && !cachedRoute(r.l)?.geom && [r.A.country, r.B.country].some(c => has.includes(c))).length : 0;
-  return html`<div class="card small" id="fuelPriceNote">⛽ ${has.length ? t('fuel.near.on', {km, list: name(has), date: fdate(date)}) : ''}
+  return html`<div class="card small" id="fuelPriceNote">⛽ ${can.length ? '' : t('fuel.near.noCountry', {list: name(PRICE_COUNTRIES)})}
+    ${has.length ? t('fuel.near.on', {km, list: name(has), date: fdate(date)}) : ''}
     ${miss.length ? t('fuel.near.missing', {list: name(miss)}) : ''} ${blind ? t('fuel.near.blind', {n: blind}) : ''}
-    ${miss.length || old ? html`<button class="sm" data-act="fuelPrices">↻ ${t('fuel.near.get')}${can.includes('ES') ? ` (${fmt(ES_BYTES / 1e6)} MB)` : ''}</button>` : ''}</div>`;
+    ${miss.length || old ? html`<button class="sm" data-act="fuelPrices">↻ ${t('fuel.near.get')}${can.includes('ES') ? ` (${fmt(ES_BYTES / 1e6)} MB)` : ''}</button>` : ''}
+    <ul>${PRICE_KINDS.map(k => [k, R.crossed.filter(c => priceKind(c) === k)]).filter(([, cs]) => cs.length)
+    .map(([k, cs]) => html`<li>${th(`fuel.src.${k}`, {list: html`<b>${name(cs)}</b>`})}</li>`)}</ul></div>`;
 }
 
 /** Diferencia de dinero en palabras: la clave more si es a favor, «pagas X más» si es en contra y same si es la misma. */

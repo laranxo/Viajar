@@ -27,7 +27,7 @@ const withFetch = async (fn, body = FILE) => {
 
 test('solo baja los países de la ruta que tienen precio oficial, una vez al día, y limpia lo que llega', async () => {
   fresh();
-  assert.deepEqual(PRICE_COUNTRIES, ['ES', 'FR', 'IT', 'SI', 'IS', 'GB']);
+  assert.deepEqual(PRICE_COUNTRIES, ['ES', 'FR', 'IT', 'SI', 'GB', 'IS']);
   let n;
   const calls = await withFetch(async () => { n = await updatePrices(['MA', 'ES', 'ES', 'PT']); });
   assert.equal(n, 1);
