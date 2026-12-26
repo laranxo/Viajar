@@ -8,6 +8,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.360.0 · 2026-12-26
+- «Descargar precios» dice que está descargando y cuántos MB lleva, y al acabar avisa de qué países han llegado, de cuáles faltan o de si ha fallado. (PR 294)
+
 ## 2.359.0 · 2026-12-26
 - ⛽ Precio de cada gasolinera también en Eslovenia, Islandia y Reino Unido, con el precio del surtidor y en euros: el plan de repostajes y el presupuesto usan las más baratas a menos de 10 km de tu ruta, y el Mapa las enseña. (PR 293)
 - El aviso de precios de Combustible y Presupuesto dice, país a país, qué datos son oficiales, cuáles no y cuáles no están, y por qué. (PR 293)

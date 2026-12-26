@@ -109,6 +109,16 @@ test('otra moneda: se compara en euros con el cambio de la app y se enseña como
   assert.equal(pumpPrice({local: 1.459, cur: 'EUR'}), '1,459 €');
 });
 
+test('la descarga de España dice por dónde va', async () => {
+  fresh();
+  const raw = JSON.stringify({Fecha: '26/12/2026 9:30:00', ListaEESSPrecio: [{'Latitud': '40,4', 'Longitud (WGS84)': '-3,7', 'Precio Gasoleo A': '1,459', 'Rótulo': 'REPSOL', 'Localidad': 'ÁVILA'}]});
+  const real = globalThis.fetch, steps = [];
+  data.clear(); globalThis.fetch = async () => new Response(raw);
+  try { assert.equal(await updatePrices(['ES'], true, n => steps.push(n)), 1); } finally { globalThis.fetch = real; }
+  assert.deepEqual([steps[0], steps.at(-1)], [0, new TextEncoder().encode(raw).length]);
+  assert.equal(pricesOf('ES').s[0][4], 'REPSOL ÁVILA');
+});
+
 test('tools/gasolineras.py: Reino Unido e Islandia, con el último precio de cada una, sin las de socios ni precios viejos', () => {
   const code = `
 import datetime, gzip, json, sys, urllib.error

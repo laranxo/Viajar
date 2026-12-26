@@ -59,11 +59,20 @@ export function fromMinistry(j) {
     price(x['Precio Gasoleo A']), price(x['Precio Gasolina 95 E5']), `${x['Rótulo'] || ''} ${x['Localidad'] || ''}`.trim(), date])}; // i18n: no (campos del servicio)
 }
 
-/** Archivo de precios de un país. big: se puede bajar algo grande (España). */
-async function fetchPrices(c, big) {
+/** El JSON de una respuesta, avisando con onStep de los bytes que lleva. */
+async function readJson(r, onStep) {
+  if (!onStep || !r.body?.getReader) return r.json();
+  const rd = r.body.getReader(), parts = [];
+  let n = 0;
+  for (let x = await rd.read(); !x.done; x = await rd.read()) { parts.push(x.value); onStep(n += x.value.length); }
+  return new Response(new Blob(parts)).json();
+}
+
+/** Archivo de precios de un país. big: se puede bajar algo grande (España); onStep recibe los bytes que lleva. */
+async function fetchPrices(c, big, onStep) {
   if (c === 'ES' && big) try {
     const late = new Promise((_, no) => { setTimeout(no, ES_TIMEOUT).unref?.(); }); // net() solo limita lo que tarda en empezar
-    const r = await net('prices', ES_URL, {}, ES_TIMEOUT), j = r.ok ? clean(fromMinistry(await Promise.race([r.json(), late]))) : null;
+    const r = await net('prices', ES_URL, {}, ES_TIMEOUT), j = r.ok ? clean(fromMinistry(await Promise.race([readJson(r, onStep), late]))) : null;
     if (j?.s.length) return {...j, got: today()};
   } catch { /* sin respuesta: por si está en Hugging Face */ }
   const r = await net('prices', `${PRICES_URL}${c}.json`);
@@ -84,18 +93,19 @@ export async function loadPrices(countries) {
 /**
  * Baja los precios de los países de la ruta que los tengan (uno por país y día). Devuelve cuántos países bajó. Los de
  * España ocupan mucho: solos, únicamente si se sabe que hay wifi (el iPhone no lo dice); con «Descargar precios» (ask), siempre,
- * y con datos móviles se pregunta antes.
+ * y con datos móviles se pregunta antes. onStep(bytes) dice por dónde va España (0 al empezar).
  */
-export async function updatePrices(countries, ask = false) {
+export async function updatePrices(countries, ask = false, onStep) {
   // miles de puntos por país: sin IndexedDB llenarían el localStorage y no se podría guardar el viaje
   if (!await store.native()) return 0;
   const todo = [...new Set(countries)].filter(c => PRICE_COUNTRIES.includes(c));
   await loadPrices(todo);
   const need = todo.filter(c => (ask ? mem[c]?.date : mem[c]?.got) !== today()), big = need.includes('ES') && (ask ? okBig(ES_BYTES) : !!navigator.connection?.type && !bigMobile(ES_BYTES));
+  if (big) onStep?.(0);
   // a la vez (cada país, de un servidor); el día de la descarga va con los datos, así que no se separan
   const got = await Promise.all(need.map(async c => {
     try {
-      const j = await fetchPrices(c, big);
+      const j = await fetchPrices(c, big, onStep);
       // el respaldo puede ser más viejo que lo guardado: no lo pisa y se vuelve a intentar
       if (!j?.s.length || mem[c]?.date > j.date) return 0;
       await store.set(KEY(c), j);

@@ -183,6 +183,17 @@ export default async () => {
       // de serie, las baratas a 10 km de la ruta: el aviso dice que faltan y ofrece bajarlas; con la media, no sale
       assert.match(await page.textContent('#fuelPriceNote'), /Faltan los precios de .*media del país/s);
       assert.ok(await page.isVisible('#fuelPriceNote [data-act=fuelPrices]'));
+      // al pulsarlo se ve que está bajando, también al volver a la pantalla, y al acabar dice cómo ha ido
+      let free; const wait = new Promise(r => { free = r; }), url = /huggingface\.co.*gasolineras/;
+      await page.route(url, async r => { await wait; await r.fulfill({status: 404, body: ''}); });
+      await page.click('#fuelPriceNote [data-act=fuelPrices]');
+      await page.waitForSelector('#fuelPriceNote [data-act=fuelPrices]:disabled');
+      assert.match(await page.textContent('[data-act=fuelPrices]'), /⏳ Descargando precios/);
+      await go('hoy'); await go('combustible');
+      assert.ok(await page.isDisabled('[data-act=fuelPrices]'), 'sigue bajando');
+      free(); await page.waitForSelector('[data-act=fuelPrices]:enabled');
+      assert.match(await page.textContent('#toast'), /No se han podido descargar los precios/);
+      await page.unroute(url);
       await page.click('.seg [data-act=fuelSet][data-k=fuelNear][data-v="0"]');
       await page.waitForFunction(() => !document.querySelector('#fuelPriceNote'));
       await page.click('[data-act=fuelReset]');
