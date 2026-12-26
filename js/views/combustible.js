@@ -91,12 +91,12 @@ function compareBlock(R, plans) {
   return html`<h2>${t('fuel.cmp')} ${hq('combustible.comparar')}</h2>
   <p class="small muted">${t('fuel.cmp.note')}</p>
   <div class="cdn-map"><svg id="map" role="img" aria-label="${t('fuel.cmp')}"></svg></div>
-  <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.cmp.plan')}</th><th class="n">${t('fuel.cmp.diff')}</th><th class="n">${t('fuel.th.cost')}</th><th class="n">${t('fuel.cmp.stops')}</th><th class="n">${t('j.x.liters')}</th></tr></thead><tbody>
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.cmp.plan')}</th><th class="n">${t('fuel.cmp.diff')}</th><th class="n">${t('fuel.th.cost')}</th><th class="n">${t('fuel.cmp.stops')}</th><th class="n">${t('fuel.cmp.left')}</th></tr></thead><tbody>
   ${plans.map(x => html`<tr><td><label class="btn sm"><input type="checkbox" data-ch="fuelCmp" data-id="${x.id}" ${on.has(x.id) ? 'checked' : ''}> <span class="sw" style="--sw:${x.color}"></span><b>${x.name}</b></label>
     ${x.own ? '' : html` <button class="sm" data-act="fuelSet" data-k="${x.k}" data-v="${x.v}">${t('fuel.cmp.use')}</button>`}
     ${x.refuels.length ? html`<br><span class="small muted">${t('fuel.cmp.where', {list: list([...new Set(x.refuels.map(r => r.place.name))])})}</span>` : ''}</td>
     <td class="n">${x.own ? t('fuel.cmp.own') : diff(x.saving - own.saving, 'fuel.cmp.more', 'fuel.cmp.same')}</td><td class="n">${eur(x.opt)}</td>
-    <td class="n">${fmt(x.stopsOpt)}</td><td class="n">${fmt(sum(x.refuels.map(r => r.liters)))}</td></tr>`)}
+    <td class="n">${fmt(x.stopsOpt)}</td><td class="n">${fmt(x.endOpt)}</td></tr>`)}
   </tbody></table></div>`;
 }
 
@@ -166,7 +166,7 @@ export function view() {
   </div>
   ${f.saving < -0.5 ? html`<div class="warn">${t('fuel.worse', {v: eur(-f.saving)})}</div>` : ''}
   ${skippedList(R)}
-  <div class="small muted note">${tmd('fuel.saving.note', {cap: fmt(R.cap), price: fmt(f.lastPrice, 3), l: fmt(R.fuel0)})}</div>
+  <div class="small muted note">${tmd('fuel.saving.note', {cap: fmt(R.cap), l: fmt(R.fuel0)})}</div>
   <h2>${t('fuel.sim')} ${hq('combustible.repostajes')}</h2>
   <div class="small muted note">${tmd('fuel.sim.note', {min: fmt(R.fuelCtx.min)})}</div>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.th.where')}</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('fuel.th.price')}</th><th class="n">${t('fuel.th.cost')}</th><th class="n">${t('fuel.th.saving')}</th><th>${t('fuel.th.datum')}</th></tr></thead><tbody>

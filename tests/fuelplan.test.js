@@ -112,6 +112,14 @@ test('comparación: frente a llenar a precio medio; lo que sobra vale lo que cos
   assert.equal(Math.round(r.refuels[0].liters), 127);
 });
 
+test('lo que ya llevabas o te sobra al llegar no es ahorro ni pérdida, sea cual sea el precio usado', () => {
+  const full = ctx([[66, 'ES']], [1.7], {fuel0: 500});
+  assert.equal(compareFuel(full, planFuel({...full, pick: [st(1.2)]}, 'barato')).saving, 0, 'nadie reposta: cero');
+  // la última gasolinera es la más cara: aun así, «lo más barato» compra solo lo que hace falta
+  const up = ctx([[100, 'ES'], [100, 'FR']], [1.2, 2], {fuel0: 60}), r = planFuel(up, 'barato');
+  assert.equal(Math.round(r.refuels[0].liters), 190); assert.ok(Math.abs(compareFuel(up, r).saving) < 1e-9);
+});
+
 test('antes de un país que se evita se puede comprar poco: no obliga a llenar en la cara', () => {
   const L = [[50, 'ES'], [100, 'ES'], [20, 'FR']];
   const r = planFuel(ctx(L, [1.4, 2.1, 1.9], {fuel0: 210, skip: i => L[i][1] === 'FR'}), 'barato');

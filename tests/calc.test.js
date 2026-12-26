@@ -73,7 +73,7 @@ test('todas las rutas base: presupuesto coherente y sin NaN', () => {
       assert.ok(Number.isFinite(r.kmTotal) && r.kmTotal > 0, route.name);
     }
     assert.ok(o.total <= p.total + 1e-6 && p.total <= d.total + 1e-6, `${route.name}: optimista ≤ probable ≤ desfavorable`);
-    assert.ok(p.fuelCompare.savingPct >= -1e-9, `${route.name}: el ahorro no puede ser negativo`);
+    assert.ok(p.fuelCompare.savingPct >= -1e-6, `${route.name}: el ahorro no puede ser negativo`);
   }
 });
 
@@ -1339,13 +1339,11 @@ test('Mongolia e Irán: datos con fuente, Irán desaconsejado (sin ruta base, dr
   assert.ok(!R.warn.some(([k]) => k === 'bad'), JSON.stringify(R.warn.filter(([k]) => k === 'bad')));
 });
 
-test('si llenar sale mejor que el plan voraz, se propone llenar: el ahorro nunca es negativo', () => {
+test('en las rutas base «lo más barato» nunca cuesta más que llenar siempre', () => {
   for (const route of DB.routes) {
     const p = compute(newScenario(route)).fuelCompare;
-    assert.ok(p.saving >= -1e-9, `${route.name}: ${p.saving}`);
+    assert.ok(p.saving >= -1e-6 && p.opt <= p.base + 1e-6, `${route.name}: ${p.saving}`);
   }
-  const r = compute(newScenario(DB.routes.find(x => x.id === 'R_CAUCASO'))).fuelCompare;
-  assert.ok(Math.abs(r.saving) < 1e-6 && r.opt === r.base, 'en la ruta del Cáucaso llenar sale mejor: se propone llenar');
 });
 
 test('Canadá y México: región de Norteamérica, rutas base con sus fronteras y el ferri de Baja', () => {

@@ -30,7 +30,7 @@ const shortfall = (left, reserve, floor) => left < reserve - EPS ? PEN.reserve *
  * o: margin (l de más sobre la reserva), min (repostaje mínimo, l), perStop (€ que tiene que ahorrar cada parada para
  * que compense) y skip(i) (true donde el usuario no quiere repostar: solo se hace si no hay otra forma de llegar).
  * Devuelve {refuels (con el tramo i donde se hace y forced si es donde no querías), cost, fuelEnd, track (litros al
- * final de cada tramo), penalty, low: [{i, left, bought}] tramos que acaban bajo la reserva (left < 0: te quedas
+ * final de cada tramo), low: [{i, left, bought}] tramos que acaban bajo la reserva (left < 0: te quedas
  * seco; bought: repostajes antes), tight: tramos que llegan con la reserva pero sin el margen}.
  */
 export function simulateFuel(legs, stops, cap, reserve, fuel, mode = 'opt', {margin = 0, min = MIN_REFUEL_L, perStop = 0, skip = () => false} = {}) {
@@ -98,51 +98,49 @@ function cheapest(T, fuel) {
 }
 
 /** Recorre la ruta con las compras decididas y apunta repostajes, litros por tramo y lo que se quedó corto. */
-function replay({legs, stops, reserve, floor, want, skip}, fuel, buys) {
+function replay({legs, stops, reserve, want, skip}, fuel, buys) {
   const refuels = [], track = [], low = [], tight = [];
-  let cost = 0, penalty = 0;
+  let cost = 0;
   legs.forEach(({liters: need, A}, i) => {
     const s = stops[i], buy = buys[i];
     if (buy > 0.5) {
       refuels.push({i, place: A, country: A.country, liters: buy, eurL: s.eur, local: s.local, cur: s.cur, flag: s.flag, station: s.station, forced: skip(i), eur: buy * s.eur});
       cost += buy * s.eur; fuel += buy;
-      if (skip(i)) penalty += PEN.skip;
     }
     const left = fuel - need;
     // por debajo de la reserva o sin combustible (no había dónde repostar): se guarda para avisar, no se esconde (B-09)
     if (need > 0 && left < reserve - EPS) low.push({i, left, bought: refuels.length});
     else if (need > 0 && left < want - EPS) tight.push(i);
-    if (need > 0) penalty += shortfall(left, reserve, floor);
     fuel = Math.max(0, left);
     track.push(fuel);
   });
-  return {refuels, cost, fuelEnd: fuel, track, low, tight, penalty};
+  return {refuels, cost, fuelEnd: fuel, track, low, tight};
 }
 
 /**
  * El plan de una estrategia con las opciones del usuario. c: legs, stops (precio medio de cada sitio), pick (el precio
  * que se paga: el medio o el de la gasolinera elegida), cap, reserve, fuel0, margin, min, minStop (€) y skip(i).
- * Si llenar siempre sale mejor (lo que sobra al llegar también vale dinero), se propone llenar.
  */
-export function planFuel(c, mode) {
-  const o = {margin: c.margin, min: c.min, perStop: Math.max(MIN_STOP_EUR, mode === 'pocas' ? c.minStop : 0), skip: c.skip};
-  const run = m => simulateFuel(c.legs, c.pick, c.cap, c.reserve, c.fuel0, m, o), fill = run('llenar');
-  if (mode === 'lleno') return fill;
-  const opt = run('opt'), value = s => s.penalty + net(s, c.pick) + s.refuels.length * o.perStop;
-  return value(fill) < value(opt) - 1e-9 ? fill : opt;
-}
+export const planFuel = (c, mode) => simulateFuel(c.legs, c.pick, c.cap, c.reserve, c.fuel0, mode === 'lleno' ? 'llenar' : 'opt',
+  {margin: c.margin, min: c.min, perStop: Math.max(MIN_STOP_EUR, mode === 'pocas' ? c.minStop : 0), skip: c.skip});
 
 /** Con qué se compara: llenar los depósitos al acercarse a la reserva, a precio medio y sin ninguna opción. */
 const baseFuel = c => simulateFuel(c.legs, c.stops, c.cap, c.reserve, c.fuel0, 'llenar');
 
-/** Precio al que se valora el combustible que sobra al final: el de la última parada con gasolinera de la ruta. */
-const lastPrice = stops => stops.filter(Boolean).at(-1)?.eur ?? 0;
-const net = (s, prices) => s.cost - s.fuelEnd * lastPrice(prices);
+/** Coste de un plan sin el combustible que le sobra por encima de end litros, devuelto a lo que se pagó: primero lo último comprado. */
+function costTo(s, end) {
+  let extra = s.fuelEnd - end, cost = s.cost;
+  for (let k = s.refuels.length - 1; k >= 0 && extra > EPS; k--) {
+    const l = Math.min(extra, s.refuels[k].liters);
+    cost -= l * s.refuels[k].eurL; extra -= l;
+  }
+  return cost;
+}
 
-/** Ahorro de un plan frente a llenar sin mirar precios. Lo que sobra al llegar vale lo que costaría allí: a cada uno, su precio. */
+/** Ahorro de un plan frente a llenar sin mirar precios, llegando los dos con lo mismo: lo que a uno le sobra de más no cuenta. */
 export function compareFuel(c, sim) {
-  const base = baseFuel(c), b = net(base, c.stops), saving = b - net(sim, c.pick);
-  return {opt: sim.cost, base: base.cost, endOpt: sim.fuelEnd, endBase: base.fuelEnd, lastPrice: lastPrice(c.pick), saving,
+  const base = baseFuel(c), end = Math.min(base.fuelEnd, sim.fuelEnd), b = costTo(base, end), saving = b - costTo(sim, end);
+  return {opt: sim.cost, base: base.cost, endOpt: sim.fuelEnd, endBase: base.fuelEnd, saving,
     savingPct: b ? saving / b * 100 : 0, stopsOpt: sim.refuels.length, stopsBase: base.refuels.length};
 }
 

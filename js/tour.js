@@ -48,8 +48,8 @@ export const TUTORIALS = {
   ]),
   combustible: tour('combustible', [
     ['combustible', '#if'],
-    ['combustible', 'h2'],
-    ['combustible', 'table'],
+    ['combustible', head('combustible.ahorro')],
+    ['combustible', head('combustible.repostajes')],
     ['combustible']
   ]),
   presupuesto: tour('presupuesto', [
