@@ -4,8 +4,8 @@
 // - Datos (data/, y maps/ si los mapas propios se sirven desde la propia web): red primero para que estén al día
 //   (solo se baja lo que cambió, por su huella), copia guardada si no hay red. Los mapas propios vienen de Hugging Face (otro origen: no pasan por aquí) y
 //   los descargados se guardan aparte, en xeito-maps-v1 (js/basemap.js).
-const VERSION = '2.357.0'; // igual que package.json y js/install.js
-const C = 'xeito-overland-v405';
+const VERSION = '2.358.0'; // igual que package.json y js/install.js
+const C = 'xeito-overland-v406';
 const CORE = ['./', 'index.html', 'app.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'data/db/core.json', 'data/pro.json', 'data/db/europa.json', 'js/regions.js', 'data/map.json', 'data/offline/index.json', 'js/offline.js', 'vendor/leaflet.js', 'vendor/leaflet.css', 'vendor/images/layers.png', 'vendor/images/layers-2x.png', 'vendor/images/marker-icon.png', 'vendor/images/marker-icon-2x.png', 'vendor/images/marker-shadow.png',
   'js/main.js', 'js/route.js', 'js/fuelplan.js', 'js/offsitesui.js', 'js/stopsui.js', 'js/findlocal.js', 'js/i18n.js', 'js/dbtext.js', 'js/brands.js', 'locales/es.json', 'js/money.js', 'js/fxcalc.js', 'js/theme.js', 'js/a11y.js', 'js/a11yui.js', 'js/apoyo.js', 'js/apoyoui.js', 'js/admin.js', 'js/adminui.js', 'js/stats.js', 'js/nav.js', 'js/menu.js', 'js/fold.js', 'js/maxi.js', 'js/scrollnav.js', 'js/trip.js', 'js/views/enruta.js', 'js/consumo.js', 'js/newcountry.js', 'js/journal.js', 'js/cats.js', 'js/catsui.js', 'js/track.js', 'js/xlsx.js', 'js/netlog.js', 'js/docs.js', 'js/packing.js', 'js/share.js', 'js/split.js', 'js/basemap.js', 'vendor/pmtiles.js', 'vendor/protomaps-leaflet.js', 'js/supplies.js', 'js/convoy.js', 'js/safety.js', 'js/safetyui.js', 'js/importer.js', 'js/views/papeles.js', 'js/views/diario.js', 'js/views/hoy.js', 'js/quickexp.js', 'js/install.js', 'js/photos.js', 'js/profiles.js', 'js/sync.js', 'js/formalities.js', 'js/views/fronteras.js', 'js/climate.js', 'js/help.js', 'js/helpitems.js', 'js/panel.js', 'js/feedback.js', 'js/views/ayuda.js', 'js/views/cuaderno.js', 'js/views/libro.js', 'js/book.js', 'js/routeinfo.js', 'js/routeinfoui.js', 'js/restore.js', 'js/expenses.js', 'js/tripnow.js', 'data/rutas.json', 'js/tour.js', 'js/videos.js', 'js/onboard.js', 'js/ejemplo.js', 'js/ejemplopista.js', 'js/ejemplofotos.js', 'js/ejemploui.js', 'js/util.js', 'js/local.js', 'js/errors.js', 'js/onewin.js', 'js/backup.js', 'js/migrate.js', 'js/html.js', 'js/store.js', 'js/model.js', 'js/defaults.js', 'js/countries.js', 'js/geo.js', 'js/calc.js', 'js/online.js', 'js/net.js', 'js/metered.js', 'js/elevnet.js', 'js/osmnet.js', 'js/pumpprices.js', 'js/weathernet.js', 'js/gpx.js', 'js/events.js', 'js/components.js', 'js/mapsvg.js', 'js/twofinger.js', 'js/views/panel.js', 'js/views/mapa.js', 'js/mapsui.js', 'js/mapask.js', 'js/routezones.js', 'js/mapdefs.js', 'js/views/ruta.js', 'js/views/combustible.js', 'js/views/presupuesto.js', 'js/views/calendario.js', 'js/views/escenarios.js', 'js/views/gastos.js', 'js/views/paises.js', 'js/views/vehiculo.js', 'js/vehicles.js', 'js/rules.js', 'js/stages.js', 'js/fitdays.js', 'js/meteo.js', 'js/alerts.js', 'js/retplan.js', 'js/radio.js', 'js/drones.js', 'js/pets.js', 'js/landui.js', 'js/land.js', 'js/limitsui.js', 'js/limits.js', 'js/ready.js', 'js/ics.js', 'js/drive.js', 'js/driveplan.js', 'js/driveui.js', 'js/follow.js', 'js/odo.js', 'js/goal.js', 'js/goalui.js', 'js/fit.js', 'js/fitui.js', 'js/originals.js', 'js/originalsui.js', 'js/rbcheck.js', 'js/rec.js', 'js/markui.js', 'js/voice.js', 'js/groupalerts.js', 'js/groupui.js', 'js/roadbook.js', 'js/roadbookui.js', 'js/rbeditui.js', 'js/rbedit.js', 'js/rbgen.js', 'js/rbosm.js', 'js/rbprintui.js', 'js/rbprint.js', 'js/tulip.js', 'js/rbnav.js', 'js/exif.js', 'js/power.js', 'js/speedlimits.js', 'js/tripexport.js', 'js/trippack.js', 'js/trippackui.js', 'js/ice.js', 'js/units.js', 'js/maint.js', 'js/views/mantenimiento.js', 'js/workshops.js', 'js/sites.js', 'js/sitefiles.js', 'js/sitesui.js', 'js/maplibs.js', 'js/osmnote.js', 'js/ioverlander.js', 'js/views/datos.js', 'js/views/ajustes.js', 'js/datosui.js', 'js/exportall.js', 'js/outings.js', 'js/outingsui.js', 'js/netui.js', 'js/views/foro.js', 'js/forum.js', 'js/valid.js', 'js/relief.js', 'js/curves.js', 'js/paths.js', 'js/changelog.js', 'CHANGELOG.md'];
 // Idiomas de la app además del español (que va en CORE): solo se baja y se guarda el que se usa (locales/ y los textos
@@ -33,14 +33,14 @@ const H = {
   "vendor/images/marker-shadow.png": "264f5c640339",
   "js/main.js": "bb3f62eefa51",
   "js/route.js": "1ab93ab3b0e0",
-  "js/fuelplan.js": "77bcacb84a87",
+  "js/fuelplan.js": "63a7f3cb366b",
   "js/offsitesui.js": "5e7503b84580",
   "js/stopsui.js": "d1c0f45363ec",
   "js/findlocal.js": "5b76c58d4798",
   "js/i18n.js": "a51a8d7a2977",
   "js/dbtext.js": "35fbd33b485a",
   "js/brands.js": "1beb88252dab",
-  "locales/es.json": "9751fe88f02d",
+  "locales/es.json": "7692ca37046a",
   "js/money.js": "0a185c8b0c3c",
   "js/fxcalc.js": "e13d48428ce5",
   "js/theme.js": "4be14c12f79d",
@@ -82,7 +82,7 @@ const H = {
   "js/views/diario.js": "33544869adb6",
   "js/views/hoy.js": "eb8168103d87",
   "js/quickexp.js": "d0cd89ddb8de",
-  "js/install.js": "1b56d86ce5b9",
+  "js/install.js": "049763c66548",
   "js/photos.js": "671034099c22",
   "js/profiles.js": "46e42df720bd",
   "js/sync.js": "f038337f9c3a",
@@ -101,7 +101,7 @@ const H = {
   "js/routeinfoui.js": "ecc2719c88d9",
   "js/restore.js": "bac27dbc5818",
   "js/expenses.js": "4d045834cfde",
-  "js/tripnow.js": "6b26d666405c",
+  "js/tripnow.js": "3ece427aada1",
   "js/tour.js": "f7579833601f",
   "js/videos.js": "1fce138e315c",
   "js/onboard.js": "6f709c42c594",
@@ -114,25 +114,25 @@ const H = {
   "js/errors.js": "c2e648bdad2e",
   "js/onewin.js": "3fa5c656edc4",
   "js/backup.js": "a3f4a0bda995",
-  "js/migrate.js": "f38ba66f462b",
+  "js/migrate.js": "4b849e339f43",
   "js/html.js": "7fa1b7fe8220",
   "js/store.js": "5a14d85d6060",
   "js/model.js": "e00892195a81",
-  "js/defaults.js": "c2df7bc20353",
+  "js/defaults.js": "687abc125dee",
   "js/countries.js": "b2ff63bf2bb9",
-  "js/geo.js": "69ff427a7cf4",
-  "js/calc.js": "7d8ecac5503b",
-  "js/online.js": "32d19d1829e6",
+  "js/geo.js": "8a06b4055117",
+  "js/calc.js": "d700b0c2f230",
+  "js/online.js": "7eaff4596cdb",
   "js/net.js": "aa0f746ddc2c",
   "js/metered.js": "23d477b7781e",
   "js/elevnet.js": "82769344d62c",
   "js/osmnet.js": "6b3ac3622348",
-  "js/pumpprices.js": "6034db91f4b3",
+  "js/pumpprices.js": "6d541946a30a",
   "js/weathernet.js": "52074445e30e",
   "js/gpx.js": "3ecfe0245a23",
   "js/events.js": "3d6b4335182f",
   "js/components.js": "e4f724f37b46",
-  "js/mapsvg.js": "0ccd279bae98",
+  "js/mapsvg.js": "e3963cbf70be",
   "js/twofinger.js": "c49e61f366e8",
   "js/views/panel.js": "03d77280ad8e",
   "js/views/mapa.js": "c89531548216",
@@ -141,8 +141,8 @@ const H = {
   "js/routezones.js": "55dba1eb20fa",
   "js/mapdefs.js": "7462e4d5fc1c",
   "js/views/ruta.js": "69b3f9ed9d8f",
-  "js/views/combustible.js": "f2432a1dbb6f",
-  "js/views/presupuesto.js": "42701ad2aed7",
+  "js/views/combustible.js": "25919a328888",
+  "js/views/presupuesto.js": "93eeac263306",
   "js/views/calendario.js": "5e8ef147e173",
   "js/views/escenarios.js": "2167c6c7863e",
   "js/views/gastos.js": "c1d2444a5424",
@@ -222,11 +222,11 @@ const H = {
   "js/curves.js": "fad844c4c775",
   "js/paths.js": "dd62a0f24717",
   "js/changelog.js": "b2b346081cfa",
-  "CHANGELOG.md": "2d46ab22b56e",
-  "locales/en.json": "398070a92ed5",
-  "locales/fr.json": "fb7e43df356b",
-  "locales/de.json": "0307a6c40aaf",
-  "locales/it.json": "2079e9645657"
+  "CHANGELOG.md": "9d76b20d9996",
+  "locales/en.json": "a281d43adaea",
+  "locales/fr.json": "5f65d0e93d7b",
+  "locales/de.json": "d36282972249",
+  "locales/it.json": "a8a49370b06c"
 };
 const HASHES = 'sw-huellas', USED = 'sw-en-uso', PREFIX = 'xeito-overland-v', HASH = 'x-huella';
 const scoped = req => new URL(req.url).href.slice(self.registration.scope.length).split(/[?#]/)[0];

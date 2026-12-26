@@ -28,7 +28,7 @@ export const defaultVehicle = () => ({ // i18n: no (vehículo de ejemplo: datos 
 /** Ajustes de serie: lo que falte en un estado guardado se completa con esto (normalize). */
 export const defaultSettings = () => ({
   nationality: 'ES', homeCur: 'EUR', start: today(), fxMode: 'oficial', initialFuel: 500, budget: null,
-  fuelMode: 'barato', fuelNear: 0, fuelMinStop: 10, fuelMin: null, fuelMargin: 0, fuelSkip: [], // cómo repostar (js/fuelplan.js); fuelMin null = según el depósito
+  fuelMode: 'barato', fuelNear: 10, fuelMinStop: 10, fuelMin: null, fuelMargin: 0, fuelSkip: [], // cómo repostar (js/fuelplan.js); fuelMin null = según el depósito
   defFood: 12, defCamp: 10, defHotel: 50, defOther: 5, defFuelEur: 1.4, maintKm: 0, healthDay: 0, bankPct: 0, contingency: 0,
   dzEscort: true, usAlerts: true, autoUpdate: false, autoTrace: false, customCats: {}, customInc: {}, catNames: {}, hiddenCats: [], charts: null, greenCard: [], offlineZones: [], regions: [], orsKey: '', mapsUrl: '', reliefUrl: '', mapBase: null, mapLayers: null, mapFull: false, driveMap: true, phase: null,
   siteCats: ['pernocta', 'agua', 'vaciado'], siteKm: 10, nights: {camping: 100, libre: 0, hotel: 0}, hiddenTabs: [], hiddenBlocks: [], drive: null, voice: false,

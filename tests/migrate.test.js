@@ -110,3 +110,10 @@ test('7 → 8: el reparto de noches pasa del vehículo activo a los ajustes (Pre
   assert.equal(migrate({v: 7, vehicles: [{id: 'a'}], settings: {}}).settings.nights, undefined, 'sin reparto: el de serie');
   assert.equal(migrate({v: 7, vehicles: [null, 'x']}).v, STATE_VERSION, 'vehículos raros no la rompen');
 });
+
+test('8 → 9: de serie, gasolineras a 10 km; el 0 y el 15 de la 2.357.0 se cambian y el 5 elegido se respeta', () => {
+  const near = fuelNear => { setState({v: 8, settings: {fuelNear}}); return S.settings.fuelNear; };
+  assert.deepEqual([0, 15, 5].map(near), [10, 10, 5]);
+  setState({v: STATE_VERSION, settings: {fuelNear: 0}});
+  assert.equal(S.settings.fuelNear, 0, 'elegir la media después sí se guarda');
+});

@@ -11,6 +11,8 @@ Formato de cada archivo: {"date": "AAAA-MM-DD", "src": clave de fuente, "s": [[l
 - ES: Ministerio para la Transición Ecológica (Geoportal de gasolineras), reutilización libre citando la fuente.
 - FR: prix-carburants.gouv.fr (Ministère de l'Économie), Licence Ouverte 2.0.
 - IT: Ministero delle Imprese e del Made in Italy (Osservaprezzi carburanti), IODL 2.0.
+El Ministerio no suele contestar a los servidores de GitHub: la app le pide los de España directamente (js/pumpprices.js)
+y este archivo es solo el respaldo.
 Portugal (DGEG) no permite reutilizar sus precios fuera de uso personal y Austria (E-Control) solo da las 5 más baratas
 por consulta: no se incluyen.
 """
@@ -19,7 +21,7 @@ import xml.etree.ElementTree as ET
 
 MAX_AGE_DAYS = 14
 UA = {"User-Agent": "Mozilla/5.0 (compatible; xeito-overland-datos)"}
-ES_URL = "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
+ES_URL = "https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
 FR_URL = "https://donnees.roulez-eco.fr/opendata/instantane"
 IT_ANAG = "https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv"
 IT_PREZZI = "https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv"
@@ -63,7 +65,7 @@ def spain():
     j = json.loads(get(ES_URL))
     d = datetime.datetime.strptime(j["Fecha"].split()[0], "%d/%m/%Y").date().isoformat()
     out = [row(x.get("Latitud"), x.get("Longitud (WGS84)"), num(x.get("Precio Gasoleo A")), num(x.get("Precio Gasolina 95 E5")),
-               f'{x.get("Rótulo", "")} {x.get("Localidad", "").title()}', d) for x in j["ListaEESSPrecio"]]
+               f'{x.get("Rótulo", "")} {x.get("Localidad", "").title()}', d) for x in j["ListaEESSPrecio"] if x.get("Tipo Venta") != "R"]  # R: venta restringida (solo socios)
     return d, out
 
 

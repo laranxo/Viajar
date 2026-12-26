@@ -14,31 +14,33 @@ import {FUEL_MODES, FUEL_NEAR, MIN_STOP_EUR, skippedCountries} from '../fuelplan
 import {hasEngine} from '../vehicles.js';
 import {kpi, badge, link, sourcesTable, field, segField, NUM_INPUT} from '../components.js';
 import {on, commit, render} from '../events.js';
-import {pricesOf, updatePrices, cheapestNear, priceSources, PRICE_COUNTRIES} from '../pumpprices.js';
+import {pricesOf, updatePrices, cheapestNear, priceSources, PRICE_COUNTRIES, ES_BYTES} from '../pumpprices.js';
 import {fmt, fdate, sum, toast, days, inputNum, list, geoUrl, $} from '../util.js';
 import {TRACK_COLORS} from '../gpx.js';
 import {routeMap} from '../mapsvg.js';
+import {cachedRoute} from '../geo.js';
 import {eur, two} from '../money.js';
 
 /** Opciones de este bloque y sus valores de serie, para volver a ellos. */
 const FUEL_KEYS = ['fuelMode', 'fuelNear', 'fuelMinStop', 'fuelMin', 'fuelMargin', 'fuelSkip'], DEF = defaultSettings();
 /** Clase de los botones de países y paradas que se evitan. */
 const CHIPS = 'chips sm'; // i18n: no
-/** Cuántas paradas saltadas se nombran en cada repostaje; el resto, en un «y N más». */
+/** Cuántas paradas se nombran en una lista; el resto, en un «y N más». */
 const PASSED = 4;
+/** Los primeros nombres de una lista y, si hay más, cuántos. */
+const some = names => names.length > PASSED ? [...names.slice(0, PASSED), t('fuel.stop.more', {n: names.length - PASSED})] : names;
 /** Lo que se ahorra (o se paga de más) en una celda; nada si son céntimos. */
 const saved = v => Math.abs(v) < 0.5 ? '—' : eur(v);
 
 /** La gasolinera del plan (o la más barata cerca) de un repostaje, con su precio oficial del día; al tocarla, la app de mapas. */
 function nearLine(x, V) {
   const n = x.station || cheapestNear(pricesOf(x.country), x.place, V.fuel);
-  return n ? html`<br><a class="small" href="${geoUrl(n)}">${t('fuel.near', {km: fmt(n.km), name: n.name, v: eur(n.eur, 3), date: fdate(n.date)})}</a>` : '';
+  return n ? html`<br><a class="small" href="${geoUrl(n)}">${t(x.place.road ? 'fuel.near.road' : 'fuel.near', {km: fmt(n.km), name: n.name, v: eur(n.eur, 3), date: fdate(n.date)})}</a>` : '';
 }
 
 /** Un repostaje de la ruta: dónde, hasta dónde da, qué paradas te saltas y qué ahorras. */
 function stopRow(x, s, n, V) {
-  const more = s.passed.length - PASSED, names = s.passed.slice(0, PASSED).map(p => p.name);
-  if (more > 0) names.push(t('fuel.stop.more', {n: more}));
+  const names = some(s.passed.map(p => p.name));
   return html`<tr><td><b>${n}. ${x.place.name}</b> (${cname(x.country)})${nearLine(x, V)}
     <br><span class="small muted">${t('fuel.stop.range', {km: fmt(s.km), to: s.to.name})}${names.length ? html` ${t('fuel.stop.passed', {list: list(names)})}` : ''}</span>
     ${x.forced ? html`<br><span class="small bad">${t('fuel.stop.forced')}</span>` : html`<br><button class="sm" data-act="fuelSkip" data-k="${skipKey(x.place)}">${t('fuel.stop.skip')}</button>`}</td>
@@ -56,12 +58,22 @@ function skippedList(R) {
   })}${own.length ? html`<li>${t('fuel.pass.own', {list: list(own.map(x => cname(x.c)))})}</li>` : ''}</ul>`;
 }
 
-/** Precios por gasolinera elegidos pero sin descargar (o sin ningún país de la ruta que los dé): se dice y se ofrece bajarlos. */
-function pricesHint(countries) {
-  if (!S.settings.fuelNear) return '';
-  const can = countries.filter(c => PRICE_COUNTRIES.includes(c)), miss = can.filter(c => !pricesOf(c));
+/** Desde cuántos días unos precios guardados se consideran viejos y se ofrece bajarlos otra vez. */
+const OLD_DAYS = 7;
+/**
+ * Con qué precios está hecho el plan, siempre a la vista (también en Presupuesto): las gasolineras más baratas cerca de la
+ * ruta, en qué países y de qué día; dónde faltan y se usa la media, y dónde solo se busca cerca de las paradas.
+ */
+export function pricesNotice(R) {
+  const km = S.settings.fuelNear, can = R.crossed.filter(c => PRICE_COUNTRIES.includes(c)), name = cs => list(cs.map(c => cname(c)));
+  if (!km || !R.legs.length || !hasEngine(S.vehicle)) return '';
   if (!can.length) return html`<p class="small muted">${t('fuel.near.noCountry')}</p>`;
-  return miss.length ? html`<div class="warn">${t('fuel.near.missing', {list: list(miss.map(c => cname(c)))})} <button class="sm" data-act="fuelPrices">↻ ${t('fuel.near.get')}</button></div>` : '';
+  const has = can.filter(c => pricesOf(c)), miss = can.filter(c => !pricesOf(c)), date = has.map(c => pricesOf(c).date).sort()[0];
+  const old = date && Date.now() - Date.parse(date) > OLD_DAYS * 864e5;
+  const blind = has.length ? R.legs.filter(r => r.liters > 0 && !cachedRoute(r.l)?.geom && [r.A.country, r.B.country].some(c => has.includes(c))).length : 0;
+  return html`<div class="card small" id="fuelPriceNote">⛽ ${has.length ? t('fuel.near.on', {km, list: name(has), date: fdate(date)}) : ''}
+    ${miss.length ? t('fuel.near.missing', {list: name(miss)}) : ''} ${blind ? t('fuel.near.blind', {n: blind}) : ''}
+    ${miss.length || old ? html`<button class="sm" data-act="fuelPrices">↻ ${t('fuel.near.get')}${can.includes('ES') ? ` (${fmt(ES_BYTES / 1e6)} MB)` : ''}</button>` : ''}</div>`;
 }
 
 /** Diferencia de dinero en palabras: la clave more si es a favor, «pagas X más» si es en contra y same si es la misma. */
@@ -94,7 +106,7 @@ function compareBlock(R, plans) {
   <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.cmp.plan')}</th><th class="n">${t('fuel.cmp.diff')}</th><th class="n">${t('fuel.th.cost')}</th><th class="n">${t('fuel.cmp.stops')}</th><th class="n">${t('fuel.cmp.left')}</th></tr></thead><tbody>
   ${plans.map(x => html`<tr><td><label class="btn sm"><input type="checkbox" data-ch="fuelCmp" data-id="${x.id}" ${on.has(x.id) ? 'checked' : ''}> <span class="sw" style="--sw:${x.color}"></span><b>${x.name}</b></label>
     ${x.own ? '' : html` <button class="sm" data-act="fuelSet" data-k="${x.k}" data-v="${x.v}">${t('fuel.cmp.use')}</button>`}
-    ${x.refuels.length ? html`<br><span class="small muted">${t('fuel.cmp.where', {list: list([...new Set(x.refuels.map(r => r.place.name))])})}</span>` : ''}</td>
+    ${x.refuels.length ? html`<br><span class="small muted">${t('fuel.cmp.where', {list: list(some([...new Set(x.refuels.map(r => r.place.name))]))})}</span>` : ''}</td>
     <td class="n">${x.own ? t('fuel.cmp.own') : diff(x.saving - own.saving, 'fuel.cmp.more', 'fuel.cmp.same')}</td><td class="n">${eur(x.opt)}</td>
     <td class="n">${fmt(x.stopsOpt)}</td><td class="n">${fmt(x.endOpt)}</td></tr>`)}
   </tbody></table></div>`;
@@ -103,7 +115,7 @@ function compareBlock(R, plans) {
 /** Cómo quieres repostar: con cuánto sales, estrategia (con lo que ahorra cada una), precios, dónde no y ajustes finos. */
 function optionsBlock(R, plans) {
   const st = S.settings, off = st.fuelSkip.map(k => ({k, p: skipPlace(k)})).filter(x => x.p);
-  const stops = Object.entries(R.fuelSaved.countries).filter(([, x]) => x.station).map(([c]) => c);
+  const stops = Object.entries(R.fuelSaved.countries).filter(([c, x]) => x.station || x.bought || st.fuelSkip.includes(c)).map(([c]) => c);
   const chip = (k, name) => html`<button class="chip" data-act="fuelSkip" data-k="${k}" aria-pressed="${st.fuelSkip.includes(k)}">${st.fuelSkip.includes(k) ? '✕ ' : ''}${name}</button>`;
   const num = (k, label, attrs = '') => field(k, label, st[k], 'number', [], `data-s="${k}" data-ch="setting" ${attrs}`); // i18n: no
   return html`<h2>${t('fuel.opt')} ${hq('combustible.opciones')}</h2>
@@ -116,12 +128,11 @@ function optionsBlock(R, plans) {
     <p class="small muted">${t(`fuel.mode.${st.fuelMode}.what`, {v: MIN_STOP_EUR})}</p>
     ${segField(t('fuel.price'), FUEL_NEAR.map(km => html`<button data-act="fuelSet" data-k="fuelNear" data-v="${km}" aria-pressed="${st.fuelNear === km}">
       ${priceName(km)}</button>`))}
-    ${pricesHint(stops)}
     ${stops.length ? segField(t('fuel.skip'), [...stops.map(c => chip(c, cname(c))), ...off.map(({k, p}) => chip(k, p.name))], CHIPS) : ''}
     <details id="fuelMore"><summary>${t('fuel.opt.more')}</summary>
     <div class="row">${num('fuelMargin', t('fuel.opt.margin'))}${num('fuelMin', t('fuel.opt.min'), `placeholder="${R.fuelCtx.min}"`)}</div>
     <p class="small muted">${t('fuel.opt.more.note')}</p></details>
-    ${R.fuelTight.length ? html`<div class="warn">${t('fuel.opt.tight', {list: list([...new Set(R.fuelTight.map(i => R.legs[i].B.name))].slice(0, PASSED))})}</div>` : ''}
+    ${R.fuelTight.length ? html`<div class="warn">${t('fuel.opt.tight', {list: list([...new Set(R.fuelTight.map(i => R.fuelCtx.legs[i].B.name))].slice(0, PASSED))})}</div>` : ''}
     ${FUEL_KEYS.some(k => String(st[k]) !== String(DEF[k])) ? html`<div class="row"><button class="sm" data-act="fuelReset">${t('fuel.opt.reset')}</button></div>` : ''}
   </div>`;
 }
@@ -148,6 +159,7 @@ export function view() {
   if (!hasEngine(V)) return html`<h1>${t('nav.tab.combustible')}</h1><p class="muted">${t('fuel.bike')}</p>${suppliesBlock(R.supplies)}`;
   const plans = fuelPlans(R);
   return html`<h1>${t('nav.tab.combustible')}</h1>
+  ${pricesNotice(R)}
   ${titled('combustible.cifras')}
   <div class="kpis">
     ${kpi(fmt(R.litersTotal) + ' l', t('fuel.k.used'))}
@@ -251,7 +263,7 @@ function fuelAlong(R, V) {
     const km = sure[i].km - sure[i - 1].km, l = sure[i].liters - sure[i - 1].liters;
     if (km >= 250 && (sure[i].scarce || sure[i - 1].scarce)) long.push({from: sure[i - 1].name, to: sure[i].name, km, l});
   }
-  const extra = along.filter(x => !['lugar', 'puerto', 'llegada'].includes(x.kind));
+  const extra = along.filter(x => !x.road && !['lugar', 'puerto', 'llegada'].includes(x.kind));
   if (!extra.length && !long.length && !along.some(x => x.scarce)) return missing('combustible.donde', R.legs.length ? t('need.scarce') : t('need.route'));
   return html`<h2>${t('fuel.where')} ${hq('combustible.donde')}</h2>
   ${max ? html`<div class="kpis">${kpi(fmt(max.km) + ' km', t('fuel.where.max', {from: max.from, to: max.to}))}${kpi(fmt(max.liters) + ' l', t('fuel.where.need', {l: fmt(usable)}))}</div>` : ''}
@@ -284,13 +296,13 @@ on('change', 'fuelCmp', () => { marked = new Set(after()); });
 on('click', 'fuelSkip', el => {
   const k = el.dataset.k, was = S.settings.fuelSkip;
   S.settings.fuelSkip = was.includes(k) ? was.filter(x => x !== k) : [...was, k];
-  if (!was.includes(k) && k.startsWith('p:')) toast(t('fuel.skip.done'));
+  if (!was.includes(k) && skipPlace(k)) toast(t('fuel.skip.done'));
   return commit();
 });
 on('click', 'fuelReset', () => { FUEL_KEYS.forEach(k => { S.settings[k] = DEF[k]; }); return commit(); });
 on('click', 'fuelPrices', async el => {
   if (!navigator.onLine) return toast(t('upd.offline'));
   el.disabled = true;
-  if (!await updatePrices(routeCountries(scn()))) toast(t('fuel.near.fail'));
+  if (!await updatePrices(routeCountries(scn()), true)) toast(t('fuel.near.fail'));
   render();
 });

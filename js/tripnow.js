@@ -2,7 +2,7 @@
 // diario activo y, con ellos, dónde vas, cuánto combustible llevas y qué tienes por delante. Lo usan En ruta, Mapa ›
 // Navegar y el Panel. Sin DOM: lo que se pinta (franjas de viento, avisos, límites) sigue en views/enruta.js.
 import {S, scn, journal} from './model.js';
-import {compute} from './calc.js';
+import {compute, boughtInLeg} from './calc.js';
 import {checklist} from './formalities.js';
 import {tripDue} from './maint.js';
 import {daysOf, entriesOf, FUEL_CAT} from './journal.js';
@@ -38,11 +38,12 @@ export function tripNumbers(R = compute(scn())) {
   // lo gastado, con el consumo de cada tramo recorrido (terreno y relieve), no con el medio del viaje (B-01)
   const spent = d => litersBetween(R.legs, W.km - d, W.km, rate);
   const real = fuelNow({fuel: P.fuel, odo: P.fuelOdo}, entriesOf(journal().id).filter(e => e.cat === FUEL_CAT), W.now, spent, R.cap);
-  const plan = Math.max(0, (i ? R.legs[i - 1].fuelEnd : R.fuel0) - litersBetween(R.legs, kmBefore(R.legs, i), W.km, rate));
+  const km0 = kmBefore(R.legs, i), kmIn = W.km - km0;
+  const plan = Math.max(0, (i ? R.legs[i - 1].fuelEnd : R.fuel0) + boughtInLeg(R, i, kmIn) - litersBetween(R.legs, km0, W.km, rate));
   const fuel = real ? real.liters : plan;
   const due = V.maint?.tasks?.length && V.maint.odo != null ? tripDue(V.maint, R.legs, S.settings.start, R.cal.at(-1)?.to) : [];
   const T = tripNow(R, i, fuel, usable, checklist(R.legs), due, W.km), L = T.leg;
-  const kmIn = W.km - kmBefore(R.legs, i), toNext = W.auto ? Math.max(0, kmBefore(R.legs, i + 1) - T.km) : L.km;
+  const toNext = W.auto ? Math.max(0, kmBefore(R.legs, i + 1) - T.km) : L.km;
   return {R, W, T, L, i, kmIn, toNext, fuel, real, P, engine: hasEngine(V)}; // en bici no hay litros, autonomía ni gasolineras
 }
 

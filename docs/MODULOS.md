@@ -150,7 +150,7 @@ aquí** en su grupo.
 | `js/osmnet.js` | Sitios por la ruta, gasolineras, tiendas y talleres y restricciones, de los archivos por país (`sitefiles.js`) o, si fallan, de Overpass; y, solo de Overpass, tipo de camino y «¿Puedo dormir aquí?». |
 | `js/offsitesui.js` | Mapa › «Sitios sin conexión»: guardar y quitar países enteros (sitios, gasolineras y talleres). |
 | `js/sitefiles.js` | Archivos de sitios, gasolineras, talleres y límites por país y categoría en Hugging Face (`Laranxo/viajar-sitios`, workflow Sitios): cuáles pisa la ruta, descarga y limpieza; y los países guardados enteros (IndexedDB, `pois:`). |
-| `js/pumpprices.js` | Precio de cada gasolinera de España, Francia e Italia (D-11): baja el archivo del país de Hugging Face, lo guarda en IndexedDB y da la más barata cerca de un punto o las de la ruta. |
+| `js/pumpprices.js` | Precio de cada gasolinera de España (del Ministerio), Francia e Italia (archivos de Hugging Face) (D-11): los guarda en IndexedDB y da la más barata cerca de un punto, las de la ruta y las baratas de la carretera donde puede parar el plan (`roadStops`). |
 | `js/weathernet.js` | Tiempo, viento, polvo y avisos oficiales (Open-Meteo, NWS, Environment Canada, NIFC, EFFIS). |
 | `js/basemap.js` | Mapa propio y relieve en PMTiles desde Hugging Face, por rangos o descargados. |
 | `js/offline.js` | Paquetes de carreteras y poblaciones por zona (Natural Earth). |

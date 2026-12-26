@@ -130,9 +130,13 @@ export function pointsAlongLeg(l, pts, maxKm) {
   const cum = cumKm(line);
   const total = cum.at(-1) || 1, scale = legKm(l).km / total;
   const out = [];
+  const dLat = maxKm / 110; // un trozo entero más al norte o al sur que esto está lejos: se descarta sin medirlo
   pts.forEach(p => {
     let best = null;
+    const n = p.lat + dLat, s = p.lat - dLat;
     for (let i = 1; i < line.length; i++) {
+      const a = line[i - 1].lat, b = line[i].lat;
+      if ((a > n && b > n) || (a < s && b < s)) continue;
       const {d, t} = segDist(p, line[i - 1], line[i]);
       if (!best || d < best.d) best = {d, along: cum[i - 1] + t * (cum[i] - cum[i - 1])};
     }

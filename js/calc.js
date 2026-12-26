@@ -16,7 +16,7 @@ import {convoyFuel, convoyWarnings} from './convoy.js';
 import {fuelKey, hasEngine, vehicleWarnings, tollPrice, ferryClass, FERRY_CLASSES, nightMix} from './vehicles.js';
 import {ruleWarnings, vignette, icelandKmFee} from './rules.js';
 import {planFuel, compareFuel, fuelSavings, autoMin} from './fuelplan.js';
-import {pricesOf, cheapestNear} from './pumpprices.js';
+import {pricesOf, cheapestNear, roadStops, roadPlace} from './pumpprices.js';
 import {legRelief, reliefEffect, reliefWarnings, reliefTotals, withPasses} from './relief.js';
 
 /** Precio del combustible (el del vehículo activo si no se dice otro) en un lugar, en €/l, con el estado del dato. */
@@ -34,41 +34,69 @@ export function fuelEur(pl, mult = 1, fuel = S.vehicle.fuel) {
   return {eur: e * mult, local, cur, flag};
 }
 
-/** El precio avg de un lugar (de fuelEur) o, si hay precios oficiales guardados (ES, FR, IT), el de la gasolinera más barata a menos de near km de distancia. */
+/** El precio avg de un lugar (de fuelEur) o, si hay precios oficiales guardados, el de la gasolinera más barata a menos de near km de distancia. */
 function stationEur(avg, pl, mult, near) {
   const n = cheapestNear(pricesOf(pl.country), pl, S.vehicle.fuel, near);
-  return n ? {eur: n.eur * mult, local: n.eur, cur: 'EUR', flag: 'confirmado', station: n} : avg;
+  return n ? pumpEur(n, mult) : avg;
+}
+/** El precio oficial de una gasolinera, con la forma de fuelEur. */
+const pumpEur = (n, mult) => ({eur: n.eur * mult, local: n.eur, cur: 'EUR', flag: 'confirmado', station: n});
+
+/**
+ * Los tramos partidos en las gasolineras baratas de la carretera, para poder parar en ellas: {legs, stops, pick}. Cada
+ * trozo lleva en leg el tramo del que sale y en at a cuántos km de su inicio empieza; cuts, por tramo, son esas gasolineras. En stops (precio medio) esas gasolineras no cuentan: son solo del plan.
+ */
+function roadLegs({legs, stops, mult}, near, skip) {
+  const out = {legs: [], stops: [], pick: [], cuts: []};
+  legs.forEach((r, i) => {
+    const cuts = r.liters > 0 ? roadStops(r, S.vehicle.fuel, near, skip, [!!stops[i], i + 1 === legs.length || !!stops[i + 1]]) : [];
+    out.cuts.push(cuts);
+    [{at: 0, place: r.A}, ...cuts].forEach((c, k) => {
+      const end = cuts[k], part = r.km ? ((end?.at ?? r.km) - c.at) / r.km : 1;
+      out.legs.push({A: c.place, B: end?.place || r.B, km: r.km * part, liters: r.liters * part, parts: r.parts, leg: i, at: c.at});
+      out.stops.push(k ? null : stops[i]);
+      out.pick.push(k ? pumpEur(c.station, mult) : stops[i] && stationEur(stops[i], r.A, mult, near));
+    });
+  });
+  return out;
 }
 
 /** La ruta y el depósito (base: legs, stops, cap, reserve, fuel0, mult) con lo que el usuario eligió en Combustible (st), para js/fuelplan.js. */
 function fuelContext(base, st) {
-  const {legs, stops, mult} = base, near = +st.fuelNear || 0, skip = new Set(st.fuelSkip), V = S.vehicle;
-  return {...base, pick: near ? stops.map((s, i) => s && stationEur(s, legs[i].A, mult, near)) : stops,
+  const near = +st.fuelNear || 0, skip = new Set(st.fuelSkip), V = S.vehicle;
+  const road = near ? roadLegs(base, near, skip) : {pick: base.stops}, legs = road.legs || base.legs;
+  return {...base, ...road, base,
     min: st.fuelMin ?? autoMin(base.cap - base.reserve), minStop: +st.fuelMinStop || 0, margin: (+st.fuelMargin || 0) * V.cons / 100 * (V.load || 1),
     skip: i => skip.has(legs[i].A.country) || skip.has(skipKey(legs[i].A))};
 }
 /** El plan de repostajes de un cálculo R si se cambiaran esos ajustes (set), con su ahorro: para comparar sin tocar nada. */
 export function fuelOption(R, set) {
-  const st = {...S.settings, ...set}, c = fuelContext(R.fuelCtx, st), sim = planFuel(c, st.fuelMode);
+  const st = {...S.settings, ...set}, c = fuelContext(R.fuelCtx.base, st), sim = planFuel(c, st.fuelMode);
   return {...sim, ...compareFuel(c, sim)};
 }
+/** Litros que el plan de R ya ha repostado en el tramo i al llevar km recorridos en él (en su salida o por el camino). */
+export const boughtInLeg = (R, i, km) => sum(R.refuels.map(x => {
+  const {leg = x.i, at = 0} = R.fuelCtx.legs[x.i];
+  return leg === i && at < km ? x.liters : 0;
+}));
 /** Cómo se guarda en S.settings.fuelSkip una parada donde no se quiere repostar (los países, con su código). */
-export const skipKey = pl => `p:${pl.id}`;
+export const skipKey = pl => pl.road ? pl.id : `p:${pl.id}`;
 /** El lugar de una clave de skipKey (undefined si es un país o ya no existe). */
-export const skipPlace = k => k.startsWith('p:') ? place(k.slice(2)) : undefined;
+export const skipPlace = k => k.startsWith('p:') ? place(k.slice(2)) : roadPlace(k);
 
 /**
  * Dónde se puede repostar a lo largo de la ruta y el tramo más largo sin combustible seguro.
  * Cuentan como seguros el inicio de cada tramo con gasolinera (lugar sin «fuel: false» ni «escaso»)
  * y las gasolineras conocidas a menos de 15 km del trazado con gasóleo «sí». Las dudosas se listan pero no cuentan.
+ * cuts: por tramo, las de precio oficial donde puede parar el plan (roadLegs); también son seguras.
  */
-export function fuelGaps(legs, stops) {
+export function fuelGaps(legs, stops, cuts = []) {
   const points = fuelPoints(), along = [];
   let km = 0, lit = 0, last = null, max = null;
   const mark = (p, sure, kind) => {
     // el mismo sitio visto desde dos tramos (p. ej. ciudad fuera de la carretera principal)
     if (along.slice(-3).some(x => x.name === p.name && km - x.km < 40)) return;
-    const m = {name: p.name, km, liters: lit, sure, kind, scarce: isScarceZone(p), src: p.source_name ? p : null};
+    const m = {name: p.name, km, liters: lit, sure, kind, scarce: isScarceZone(p), src: p.source_name ? p : null, road: !!p.road};
     along.push(m);
     if (!sure) return;
     if (last && (!max || lit - last.liters > max.liters)) max = {from: last.name, to: m.name, km: km - last.km, liters: lit - last.liters, scarce: last.scarce || m.scarce};
@@ -78,7 +106,8 @@ export function fuelGaps(legs, stops) {
     if (r.l.terrain === 'ferry') { mark(r.A, true, 'puerto'); last = null; mark(r.B, true, 'puerto'); return; }
     if (i === 0 || stops[i]) mark(r.A, i === 0 || (!!stops[i] && r.A.fuel !== 'escaso'), r.A.fuel === 'escaso' ? 'escaso' : 'lugar');
     const rate = r.km ? r.liters / r.km : 0, km0 = km, l0 = lit;
-    pointsAlongLeg(r.l, points).forEach(({p, along: a}) => {
+    const road = (cuts[i] || []).map(c => ({p: {...c.place, diesel: 'sí'}, along: c.at})); // i18n: no (valor de la base)
+    pointsAlongLeg(r.l, points).concat(road).sort((x, y) => x.along - y.along).forEach(({p, along: a}) => {
       km = km0 + a; lit = l0 + a * rate;
       mark(p, p.diesel === 'sí', p.diesel === 'sí' ? 'gasolinera' : p.diesel === 'bidones' ? 'bidones' : 'sin confirmar'); // i18n: no (valores de la base e identificadores)
     });
@@ -141,7 +170,8 @@ function calc(sc, hk) {
   /* Combustible */
   const cap = engine ? sum(V.tanks) : 0, reserve = engine ? +V.reserve || 0 : 0, fuel0 = Math.min(+st.initialFuel || 0, cap);
   const stops = legs.map(r => !engine || r.l.terrain === 'ferry' || r.A.fuel === false ? null : fuelEur(r.A, H.fuel));
-  const fuelGap = fuelGaps(legs, stops);
+  const fuelCtx = fuelContext({legs, stops, cap, reserve, fuel0, mult: H.fuel}, st);
+  const fuelGap = fuelGaps(legs, stops, fuelCtx.cuts);
   warn.push(...vehicleWarnings(V, legs, fuelGap), ...convoyWarnings(V, legs, fuelGap)); topic('vehiculo');
   const usable = cap - reserve;
   if (fuelGap.max) {
@@ -149,14 +179,14 @@ function calc(sc, hk) {
     if (g.liters > usable) warn.push(['bad', t('w.gapShort', v)]);
     else if (g.liters > 0.8 * usable) warn.push(['warn', t('w.gapTight', v)]);
   }
-  const fuelCtx = fuelContext({legs, stops, cap, reserve, fuel0, mult: H.fuel}, st);
   const sim = planFuel(fuelCtx, st.fuelMode);
-  legs.forEach((r, i) => { r.fuelEnd = sim.track[i]; });
+  // el plan puede ir por trozos de tramo (roadLegs): de cada tramo, lo que queda al final
+  sim.track.forEach((l, i) => { legs[fuelCtx.legs[i].leg ?? i].fuelEnd = l; });
   // salir con poco desde un lugar sin gasolinera: el primer tramo bajo la reserva sin haber repostado antes y sin
   // salir lleno (un tramo más largo que el depósito ya lo avisa w.gapShort, y ahí salir con más no sirve)
   const lo = engine && fuel0 < cap - 1 && sim.low.find(x => !x.bought);
   if (lo) {
-    const r = legs[lo.i], v = {from: r.A.name, to: r.B.name, l: fmt(Math.ceil(reserve - lo.left)), fuel: fmt(fuel0)};
+    const r = fuelCtx.legs[lo.i], v = {from: r.A.name, to: r.B.name, l: fmt(Math.ceil(reserve - lo.left)), fuel: fmt(fuel0)};
     warn.push(lo.left < 0 ? ['bad', t('w.fuelDry', v)] : ['warn', t('w.fuelLow', v)]);
   }
   topic('combustible');
