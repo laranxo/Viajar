@@ -194,6 +194,12 @@ export default async () => {
       free(); await page.waitForSelector('[data-act=fuelPrices]:enabled');
       assert.match(await page.textContent('#toast'), /No se han podido descargar los precios/);
       await page.unroute(url);
+      await page.route(url, r => r.fulfill({json: {date: new Date().toISOString().slice(0, 10), src: 'mimit_carb', s: [[0, 0, 1.5, 1.6, 'Prueba', '2026-12-18']]}}));
+      await page.click('[data-act=fuelPrices]');
+      await page.waitForFunction(() => /Precios descargados/.test(document.querySelector('#toast').textContent));
+      const came = (await page.textContent('#toast')).replace(/^.*: |\.$/g, '').split(/, | y | e /);
+      assert.equal(new Set(came).size, came.length, 'cada país, una vez: ' + came);
+      await page.unroute(url);
       await page.click('.seg [data-act=fuelSet][data-k=fuelNear][data-v="0"]');
       await page.waitForFunction(() => !document.querySelector('#fuelPriceNote'));
       await page.click('[data-act=fuelReset]');

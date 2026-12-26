@@ -312,7 +312,7 @@ on('click', 'fuelPrices', async () => {
   if (!navigator.onLine) return toast(t('upd.offline'));
   if (getting) return;
   const say = msg => { getting = `⏳ ${msg}`; document.querySelectorAll('[data-act=fuelPrices]').forEach(b => { b.textContent = getting; b.disabled = true; }); };
-  const countries = routeCountries(scn()).filter(c => PRICE_COUNTRIES.includes(c)), was = countries.map(pricesOf), all = fmt(ES_BYTES / 1e6);
+  const countries = [...new Set(routeCountries(scn()))].filter(c => PRICE_COUNTRIES.includes(c)), was = countries.map(pricesOf), all = fmt(ES_BYTES / 1e6);
   say(t('fuel.near.getting'));
   try {
     await updatePrices(countries, true, b => say(t('fuel.near.gettingMb', {n: fmt(Math.min(b, ES_BYTES) / 1e6), all})));

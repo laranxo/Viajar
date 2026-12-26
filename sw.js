@@ -141,7 +141,7 @@ const H = {
   "js/routezones.js": "55dba1eb20fa",
   "js/mapdefs.js": "7462e4d5fc1c",
   "js/views/ruta.js": "69b3f9ed9d8f",
-  "js/views/combustible.js": "ead779a86d2c",
+  "js/views/combustible.js": "645046f3c527",
   "js/views/presupuesto.js": "93eeac263306",
   "js/views/calendario.js": "5e8ef147e173",
   "js/views/escenarios.js": "2167c6c7863e",
