@@ -263,7 +263,7 @@ export default async () => {
     await page.click('[data-act=goTo][data-id=ready]');
     await page.waitForFunction(() => location.hash === '#enruta');
     await page.waitForTimeout(300);
-    assert.ok(await page.evaluate(() => { const r = document.getElementById('ready').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }), 'baja hasta «¿Listo para desconectar?»');
+    assert.ok(await page.evaluate(() => { const r = document.getElementById('ready').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; }), 'baja hasta «Preparar sin conexión»');
     await go('panel');
     await page.click('[data-act=phaseSet][data-p=viaje]');
     await page.waitForTimeout(200);

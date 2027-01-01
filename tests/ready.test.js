@@ -1,4 +1,4 @@
-// «¿Listo para desconectar?» (D-01): cada comprobación según lo guardado en el móvil.
+// «Preparar sin conexión» (D-01): cada comprobación según lo guardado en el móvil.
 // Ejecutar: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';

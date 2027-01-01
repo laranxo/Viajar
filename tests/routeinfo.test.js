@@ -112,7 +112,7 @@ test('una ruta de temporada (esquí) enseña sus meses y su nota, no los de meno
   assert.equal(ownKm(), 430, 'una vuelta de un día desde una parada, con los km del vehículo');
   S.settings.stageKm = 300; assert.equal(stageKm(sc), 300, 'mandan tus km al día'); S.settings.stageKm = null;
   S.vehicle.speed = 60; assert.equal(stageKm(sc), 300, 'un vehículo lento no hace la ida en un día'); S.vehicle.speed = 85;
-  const other = structuredClone(sc); other.legs.splice(-1, 1); assert.equal(stageKm(other), 800, 'quitar una parada no cambia el ritmo');
+  const other = structuredClone(sc); other.legs.splice(-1, 1); assert.equal(stageKm(other), 900, 'quitar una parada no cambia el ritmo');
   other.legs.push({a: 'ZAZ', b: 'BCN', terrain: 'autopista'}); assert.equal(stageKm(other), 430, 'con otras paradas ya es otra ruta');
   const pack = readTrip(JSON.stringify(packTrip(sc, place, [], '')), prepare);
   assert.equal(pack.base, 'R_AD_SKI', 'el paquete del viaje lleva su ruta base'); assert.equal(pack.legs.find(l => l.nights).nights, 3);

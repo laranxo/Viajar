@@ -457,7 +457,7 @@ def add(g):
     # el punto, en el lado hacia Lleida: la vuelta reutiliza los km de la ida). Solo una parada en Andorra, para que las noches caigan en El Tarter.
     ski = [["MAD", "ZAZ", "autopista"], ["ZAZ", "PNE", "autopista"], ["PNE", "ILD", "autopista"], ["ILD", "SEU", c], ["SEU", "ELT", m]]
     g["routes"].append({"id": "R_AD_SKI", "name": "Esquí en Andorra (Madrid … Zaragoza … Lleida … El Tarter, ida y vuelta)",
-                        "legs": ski + [[b, a, t] for a, b, t in reversed(ski)], "kmDay": 800, "days": {"ES": 1, "AD": 4}})
+                        "legs": ski + [[b, a, t] for a, b, t in reversed(ski)], "kmDay": 900, "days": {"ES": 1, "AD": 4}})
 
     # ---------- Seguridad (MAEC) ----------
     g["safety"].update({

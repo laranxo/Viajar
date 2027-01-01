@@ -8,7 +8,7 @@ import {legKm, findFerry} from './geo.js';
 import {stages, stageDays, fitNights, DRIVE_H} from './stages.js';
 
 /** Horas al volante que se admiten en un día para usar los km de una ruta base pensada para llegar de una vez (kmDay). */
-const LONG_DAY_H = 10;
+const LONG_DAY_H = 11;
 const speed = () => +S.vehicle.speed || 70;
 /** Tus km al día o, si no los has puesto, DRIVE_H horas a la velocidad de crucero del vehículo. */
 export const ownKm = () => +S.settings.stageKm > 0 ? +S.settings.stageKm : Math.round(speed() * DRIVE_H / 10) * 10;
