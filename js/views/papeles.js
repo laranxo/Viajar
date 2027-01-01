@@ -7,7 +7,7 @@ import {isEurope, cname} from '../countries.js';
 import {hasEngine} from '../vehicles.js';
 import {compute} from '../calc.js';
 import {on, commit} from '../events.js';
-import {uid, esc, toast, fdate, shareFile, telOf, sure} from '../util.js';
+import {uid, toast, fdate, shareFile, telOf, sure} from '../util.js';
 import {ICE_FIELDS, normIce, iceFilled, iceImage} from '../ice.js';
 import {compress, putPhoto, getPhoto, delPhoto, showPhotos, docPhotoId as photoKey, docFileId, isPdfId, DOC_FILES, PDF_MAX} from '../photos.js';
 import {dropPhotos} from '../profiles.js';
@@ -15,7 +15,8 @@ import {docTemplates, docStatus, DOC_CLASS} from '../docs.js';
 import {petPlan, PET_SRC} from '../pets.js';
 import {radioPlan, RADIO_SRC} from '../radio.js';
 import {dronePlan, DRONE_SRC} from '../drones.js';
-import {link, field, dangerItem} from '../components.js';
+import {link, field, rowBtns} from '../components.js';
+import {openForm} from '../formui.js';
 import {PACK_GROUPS, packContext, packTemplate, missingItems, packProgress} from '../packing.js';
 
 /** Botón «📞 Llamar» a un teléfono (en su propio párrafo con p), o nada si no hay número. */
@@ -33,24 +34,15 @@ export function view() {
   <p class="small muted">${t('doc.back', {date: fdate(end)})}</p>
   ${rows.map(({d, s}) => { const cls = DOC_CLASS[s.st], txt = t(`doc.st.${s.st}`); return html`<details class="task ${cls}" id="doc_${d.id}">
     <summary><span class="dot ${cls}" title="${txt}"></span><span class="tn">${d.name}${d.who ? html` <span class="small muted">· ${d.who}</span>` : ''}</span><span class="tl">${d.expires ? fdate(d.expires, 'month') : txt}</span></summary>
-    <div class="row tight">
-      <div class="wide-field"><label>${t('doc.f.name')}</label><input data-ch="docSet" data-id="${d.id}" data-k="name" value="${d.name}"></div>
-      <div><label>${t('doc.f.who')}</label><input data-ch="docSet" data-id="${d.id}" data-k="who" value="${d.who || ''}"></div>
-      <div><label>${t('doc.f.expires')}</label><input type="date" data-ch="docSet" data-id="${d.id}" data-k="expires" value="${d.expires || ''}"></div>
-      <div><label>${t('doc.f.margin')}</label><input type="number" inputmode="numeric" data-ch="docSet" data-id="${d.id}" data-k="margin" value="${d.margin || ''}"></div>
-      <div><label>${t('doc.f.number')}</label><input data-ch="docSet" data-id="${d.id}" data-k="number" value="${d.number || ''}"></div>
-      <div><label>${t('doc.f.phone')}</label><input type="tel" data-ch="docSet" data-id="${d.id}" data-k="phone" value="${d.phone || ''}"></div>
-      <div class="wide-field"><label>${t('doc.f.notes')}</label><textarea rows="2" data-ch="docSet" data-id="${d.id}" data-k="notes">${d.notes || ''}</textarea></div>
-    </div>
+    <p class="small">${[[t('doc.f.expires'), d.expires && fdate(d.expires)], [t('doc.f.margin'), d.margin || ''], [t('doc.f.number'), d.number]].filter(x => x[1]).map(([k, v]) => `${k}: ${v}`).join(' · ')}</p>
+    ${d.notes ? html`<p class="small nl">${d.notes}</p>` : ''}
     ${callBtn(d.phone, true)}
     ${d.files?.length ? html`<p class="small">${d.files.map((f, i) => html`<span class="docf">${isPdfId(f) ? PDF_TAG : '🖼'} ${i + 2} <button class="sm" data-act="docFileDel" data-id="${d.id}" data-f="${f}" aria-label="${t('u.delete')}">✕</button></span> `)}</p>` : ''}
     ${s.st === 'viaje' || s.st === 'vencido' ? html`<div class="warn bad">${t('doc.renew', {st: txt})}</div>` : ''}
-    <div class="btns">
+    ${rowBtns('docEdit', d.id, 'docDel', html`
       <label class="btn sm" for="dp_${d.id}">📷 ${d.photo ? t('doc.photo.change') : t('doc.photo')}</label><input type="file" id="dp_${d.id}" accept="image/*" capture="environment" data-ch="docPhoto" data-id="${d.id}" hidden>
       ${(d.files?.length || 0) < DOC_FILES ? html`<label class="btn sm" for="df_${d.id}">📂 ${t('doc.file.add')}</label><input type="file" id="df_${d.id}" accept="image/*,application/pdf" ${MANY} data-ch="docFiles" data-id="${d.id}" hidden>` : ''}
-      ${d.photo || d.files?.length ? html`<button class="sm pri" data-act="docSee" data-id="${d.id}">🛂 ${t('doc.show')}</button>` : ''}
-      ${dangerItem('docDel', t('u.delete'), `data-id="${esc(d.id)}"`)}
-    </div>
+      ${d.photo || d.files?.length ? html`<button class="sm pri" data-act="docSee" data-id="${d.id}">🛂 ${t('doc.show')}</button>` : ''}`)}
   </details>`; })}
   <div class="btns"><button class="sm" data-act="docAdd">${t('doc.add')}</button></div>
   <p class="small muted">${t('doc.margin.note')} ${hq('papeles.margen')}</p>
@@ -157,7 +149,19 @@ on('click', 'packReset', () => { if (!confirm(t('pack.resetAsk'))) return; S.pac
 on('click', 'packMissing', () => { S.packing.push(...missingItems(S.packing, ctx(compute(scn())))); toast(t('pack.added')); return commit(); });
 
 const doc = id => docs().find(d => d.id === id);
-on('change', 'docSet', el => { const d = doc(el.dataset.id), k = el.dataset.k; d[k] = k === 'margin' ? +el.value || 0 : el.value.trim(); return commit(); });
+/** La ventana de un documento: la misma para «＋ Documento» y para «✎ Editar». */
+function openDoc(d = {}) {
+  openForm({title: d.id ? t('doc.edit') : t('doc.new'), help: 'papeles.lista', body: html`
+    <div class="row">${field('name', t('doc.f.name'), d.name || '', 'long')}${field('who', t('doc.f.who'), d.who || '', 'text')}${field('expires', t('doc.f.expires'), d.expires || '', 'date')}
+      ${field('margin', t('doc.f.margin'), d.margin || '')}${field('number', t('doc.f.number'), d.number || '', 'text')}${field('phone', t('doc.f.phone'), d.phone || '', 'tel')}</div>
+    <div class="row">${field('notes', t('doc.f.notes'), d.notes || '', 'area')}</div>`, save: f => {
+    for (const k of ['name', 'who', 'number', 'phone', 'notes']) f[k] = f[k].trim();
+    f.margin ||= 0;
+    if (!f.name) { toast(t('u.noName')); return false; }
+    if (d.id) Object.assign(doc(d.id), f); else docs().push({id: uid(), photo: false, ...f});
+  }});
+}
+on('click', 'docEdit', el => openDoc(doc(el.dataset.id)));
 on('change', 'docPhoto', async el => {
   const f = el.files[0]; if (!f) return;
   try { await putPhoto(photoKey(el.dataset.id), await compress(f)); doc(el.dataset.id).photo = true; toast(t('doc.photo.saved')); return commit(); } catch { toast(t('doc.photo.fail')); }
@@ -183,7 +187,7 @@ on('click', 'docSee', async el => {
   if (!imgs.length && !pdfs.length) return toast(t('doc.photo.none'));
   showPhotos(imgs, [d.name, d.number].filter(Boolean).join(' · '), pdfs);
 });
-on('click', 'docAdd', () => { docs().push({id: uid(), name: t('doc.new'), who: '', expires: '', margin: 0, number: '', notes: '', photo: false}); return commit(); });
+on('click', 'docAdd', () => openDoc());
 on('click', 'docDel', async el => {
   if (!confirm(t('doc.confirmDel'))) return;
   const d = doc(el.dataset.id);

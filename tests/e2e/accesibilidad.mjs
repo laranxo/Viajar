@@ -200,4 +200,41 @@ export default async () => {
     }
     assert.deepEqual(errors, []);
   });
+  await ok('ventana de crear y editar: cabe en el móvil, se cierra sin guardar y la ayuda y los avisos salen encima', async () => {
+    const vp = page.viewportSize(), nTasks = () => page.evaluate(async () => (await import('./js/model.js')).S.vehicle.maint.tasks.length);
+    /** ¿Se ve y se puede tocar el centro de lo que encuentra sel? */
+    const onTop = sel => page.evaluate(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }, sel);
+    const closed = () => page.waitForSelector('#formWin[hidden]', {state: 'attached'});
+    const open = async act => { await page.locator(`main [data-act=${act}]`).first().evaluate(b => b.click()); await page.waitForSelector('#formWin:not([hidden]) .win-btns'); };
+    try {
+      for (const [width, size] of [[411, ''], [360, ''], [360, '130']]) {
+        await page.setViewportSize({width, height: 796});
+        await page.evaluate(s => { if (s) localStorage['xo.letra'] = s; else delete localStorage['xo.letra']; }, size); await page.reload(); await started();
+        for (const [tab, act] of [['mantenimiento', 'mLogNew'], ['papeles', 'docAdd'], ['paises', 'cAddOpen'], ['vehiculo', 'vehAdd'], ['diario', 'jNew']]) {
+          await go(tab); await open(act); const at = `${act}, ${width} px ${size}`;
+          const out = await page.evaluate(() => { const b = document.querySelector('#formWin .help-box'), w = innerWidth;
+            return [...b.querySelectorAll('input,select,textarea,button')].filter(x => x.offsetWidth && (x.getBoundingClientRect().left < 0 || x.getBoundingClientRect().right > w)).length + (b.scrollWidth > b.clientWidth + 1 ? 1 : 0); });
+          assert.equal(out, 0, `nada se sale (${at})`); assert.ok(await onTop('#formWin .win-btns .pri'), `«Guardar» a la vista (${at})`);
+          await page.keyboard.press('Escape'); await closed();
+        }
+      }
+      await go('mantenimiento'); const n = await nTasks();
+      await open('mAdd'); await page.click('#formWin [data-hq]'); await page.waitForSelector('#helpPanel'); assert.ok(await onTop('#helpPanel .help-box'), 'la ayuda sale encima');
+      await page.keyboard.press('Escape'); await page.waitForSelector('#helpPanel', {state: 'detached'}); assert.ok(await page.isVisible('#formWin'), 'Esc cierra primero la ayuda');
+      await page.click('#formWin .win-btns .pri'); await page.waitForSelector('#toast'); assert.ok(await onTop('#toast'), 'el aviso de lo que falta se ve'); assert.ok(await page.isVisible('#formWin'));
+      await page.click('#formWin .panel-x'); await closed(); assert.equal(await nTasks(), n, 'sin guardar no se crea nada');
+      // lo escrito a medias en «El día» y «Apuntar gasto» sigue ahí después de corregir un apunte
+      await page.evaluate(async () => { const [{S, journal}, {today}] = await Promise.all([import('./js/model.js'), import('./js/util.js')]);
+        S.expenses.push({id: 'eWin', journal: journal().id, kind: 'gasto', date: today(), country: 'MA', city: '', cat: 'vida', amount: 5, cur: 'EUR', rate: 1, rateKind: 'propio', eur: 5, notes: ''}); });
+      await go('hoy'); await page.evaluate(() => { document.querySelector('#h_n').value = 'Dunas al atardecer'; document.querySelector('#q_amt').value = '12'; });
+      await page.locator('[data-act=expEdit][data-id=eWin]').evaluate(b => b.click()); await page.fill('#formWin [data-k=amount]', '7'); await page.click('#formWin .win-btns .pri'); await closed();
+      assert.deepEqual(await page.evaluate(async () => [(await import('./js/model.js')).S.expenses.find(e => e.id === 'eWin').amount, document.querySelector('#h_n').value, document.querySelector('#q_amt').value]), [7, 'Dunas al atardecer', '12']);
+      await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.expenses = S.expenses.filter(e => e.id !== 'eWin'); });
+      await go('mantenimiento');
+      await open('mAdd'); await page.fill('#formWin [data-k=name]', 'Correa'); await page.click('#formWin .win-btns [data-act=winCancel]'); await closed(); assert.equal(await nTasks(), n);
+    } finally {
+      await page.evaluate(() => { delete localStorage['xo.letra']; }); await page.setViewportSize(vp); await go('panel'); await page.reload(); await started();
+    }
+    assert.deepEqual(errors, []);
+  });
 };

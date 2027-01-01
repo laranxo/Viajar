@@ -1,6 +1,7 @@
 // Todas las pantallas pintadas sin navegador, con cada ruta base, cada tipo de vehículo y un diario con apuntes.
 // Atrapa cifras rotas (NaN, Infinity, undefined), botones sin manejador y campos numéricos sin validar.
 // Ejecutar: npm test
+import {open, fields} from './ventana.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readdirSync} from 'node:fs';
@@ -186,5 +187,6 @@ test('Países: unas notas de varias líneas se enseñan con sus saltos', () => {
   S.edit.ferries[f.id] = {notes: 'Llegar 2 h antes\nPedir cotización'};
   const h = String((applyUserEdits(), VIEWS.paises.view()));
   assert.match(h, /<p class="small nl">Llegar 2 h antes\nPedir cotización<\/p>/);
-  assert.match(h, /<textarea[^>]*data-k="notes"[^>]*>Llegar 2 h antes\nPedir cotización<\/textarea>/);
+  open('ferryEdit', {id: f.id});
+  assert.equal(fields().find(x => x.dataset.k === 'notes').value, 'Llegar 2 h antes\nPedir cotización');
 });

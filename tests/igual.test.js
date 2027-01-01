@@ -176,13 +176,14 @@ test('una gasolinera descargada se guarda y se quita con el mismo identificador'
 test('borrar pregunta siempre: avisos del grupo, caducados y «Volver al original»', async () => {
   const S = fresh(), now = Date.now();
   S.groupAlerts = [{id: 'a', kind: 'queue', lat: 1, lon: 1, at: now, until: now + 1e7, note: 'Larga'}, {id: 'b', kind: 'queue', lat: 1, lon: 1, at: 1, until: 2}];
-  const box = {closest: () => ({dataset: {c: 'MA', ferry: 'F1', border: 'B1', id: 'X'}})};
   const all = () => JSON.stringify([S.groupAlerts.map(x => x.id), S.edit, S.overrides]);
-  S.edit.ferries.F1 = {hours: 1}; S.edit.borders.B1 = {notes: 'x'}; S.edit.safety.MA = {level: 1}; S.edit.workshops.W1 = {name: 'x'}; S.overrides.X = {value: 1};
-  const acts = [['gaDel', {dataset: {id: 'a'}}], ['gaClean', {}], ['ferryReset', box], ['borderReset', box], ['safetyReset', box], ['ovReset', box], ['wsReset', {dataset: {id: 'W1'}}]];
+  const F = M.DB.ferries[0].id, B = M.DB.borders[0].id, X = M.DB.data.find(d => d.country === 'MA').id;
+  S.edit.ferries[F] = {hours: 1}; S.edit.borders[B] = {notes: 'x'}; S.edit.safety.MA = {level: 1}; S.overrides[X] = {value: 1};
+  const acts = [['gaDel', {dataset: {id: 'a'}}], ['gaClean', {}], ...[['ferryEdit', F], ['borderEdit', B], ['safetyEdit', 'MA'], ['ovEdit', X]].map(([act, id]) => [act, {dataset: {id}}, 'winReset'])];
   const before = all();
-  for (const [act, el] of acts) { const q = ask(false); await handler('click', act)(el); assert.equal(q.length, 1, act); assert.equal(all(), before, act + ': si dices que no, nada cambia'); }
-  for (const [act, el] of acts) { const was = all(); ask(true); await handler('click', act)(el); assert.notEqual(all(), was, act); }
+  const go = async (act, el, then) => { await handler('click', act)(el); if (then) await handler('click', then)(); };
+  for (const [act, el, then] of acts) { const q = ask(false); await go(act, el, then); assert.equal(q.length, 1, act); assert.equal(all(), before, act + ': si dices que no, nada cambia'); }
+  for (const [act, el, then] of acts) { const was = all(); ask(true); await go(act, el, then); assert.notEqual(all(), was, act); }
 });
 
 test('una partida tuya sin apuntes también pregunta', async () => {
@@ -196,15 +197,15 @@ test('una partida tuya sin apuntes también pregunta', async () => {
 });
 
 test('tus ferris, pasos y lugares se pueden borrar; un lugar en uso, no', async () => {
-  const S = fresh(), el = (k, id) => ({closest: () => ({dataset: {[k]: id}})});
+  const S = fresh(), el = id => ({dataset: {id}});
   S.customPlaces.push({id: 'U_1', name: 'Puerto mío', country: 'ES', lat: 40, lon: 0, type: 'puerto'}, {id: 'U_2', name: 'Otro', country: 'ES', lat: 41, lon: 0, type: 'ciudad'});
   S.customFerries.push({id: 'UF_1', from: 'U_1', to: 'U_2', source: 'usuario'}); S.customBorders.push({id: 'UB_1', a: 'ES', b: 'FR', name: 'Paso mío', source: 'usuario'});
   const {commitData} = await import('../js/events.js'); await commitData();
   ask(true); toasts.length = 0;
-  await handler('click', 'placeDel')(el('place', 'U_1'));
+  await handler('click', 'placeDel')(el('U_1'));
   assert.equal(S.customPlaces.length, 2); assert.match(toasts.at(-1), /Puerto mío/);
   const q = ask(true);
-  await handler('click', 'ferryDel')(el('ferry', 'UF_1')); await handler('click', 'borderDel')(el('border', 'UB_1')); await handler('click', 'placeDel')(el('place', 'U_1'));
+  await handler('click', 'ferryDel')(el('UF_1')); await handler('click', 'borderDel')(el('UB_1')); await handler('click', 'placeDel')(el('U_1'));
   assert.equal(q.length, 3);
   assert.deepEqual([S.customFerries.length, S.customBorders.length, S.customPlaces.map(p => p.id)], [0, 0, ['U_2']]);
 });
@@ -214,8 +215,8 @@ test('un lugar que se puede recuperar con «Deshacer» en la ruta no se borra', 
   S.customPlaces.push({id: 'U_9', name: 'Desvío', country: 'ES', lat: 40, lon: 0, type: 'usuario'});
   editStops(sc, ids => [...ids, 'U_9']); editStops(sc, ids => ids.filter(x => x !== 'U_9'));
   assert.ok(!stopsOf(sc).includes('U_9'));
-  ask(true); await handler('click', 'placeDel')({closest: () => ({dataset: {place: 'U_9'}})});
+  ask(true); await handler('click', 'placeDel')({dataset: {id: 'U_9'}});
   assert.equal(S.customPlaces.length, 1);
-  clearHistory(); await handler('click', 'placeDel')({closest: () => ({dataset: {place: 'U_9'}})});
+  clearHistory(); await handler('click', 'placeDel')({dataset: {id: 'U_9'}});
   assert.equal(S.customPlaces.length, 0);
 });

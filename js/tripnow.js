@@ -34,16 +34,27 @@ function fixTrip(was, odo) {
  * El cuentakilómetros del día date (Hoy), ya guardado: pone al día Mantenimiento. was: el que enseñaba ese día; si lo
  * corriges a menos y era el de Mantenimiento, se corrige también allí (si no, el error se quedaría: allí solo sube).
  */
-export function dayOdo(odo, date, was = null) {
+export function dayOdo(odo, date, was = null, V = S.vehicle) {
   if (!(+odo > 0)) return;
-  const m = S.vehicle.maint, J = journal();
-  J.vehicle = S.vehicle.id;
+  const m = V.maint, J = journal();
+  J.vehicle = V.id;
   if (+was > +odo) {
     if (m && +m.odo === +was) { m.odo = +odo; m.odoDate = date; }
     J.readings = (J.readings || []).filter(r => +r.odo !== +was);
     if (+odo >= floorOdo(+was)) fixTrip(+was, +odo); // por debajo de lo anterior, el error es este número: la referencia no se toca
   }
-  bumpOdo(odo, date);
+  bumpOdo(odo, date, m);
+}
+/**
+ * El cuentakilómetros corregido de un apunte ya guardado (odo: null si lo quitas; was: el que tenía), con su día del diario
+ * ya rehecho: llega al vehículo del que son las lecturas del diario, aunque ahora uses otro.
+ */
+export function fixOdo(odo, date, was) {
+  const V = S.vehicles.find(v => v.id === journal().vehicle) || S.vehicle, m = V.maint;
+  if (odo) return dayOdo(odo, date, was, V);
+  if (!m || +m.odo !== +was) return;
+  const last = odoNow(); // sin él, Mantenimiento vuelve a la última lectura que quede
+  m.odo = last?.odo ?? null; m.odoDate = last?.date ?? null;
 }
 /** ¿Es del vehículo activo el cuentakilómetros del diario? Sin saberse (diarios de antes), si es el único o si coinciden. */
 function ownOdo(J, last) {

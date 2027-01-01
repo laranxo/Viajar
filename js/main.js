@@ -8,6 +8,7 @@ import {adoptBase, fitAll} from './fitdays.js';
 import {loadProfiles, prunePhotos} from './profiles.js';
 import {updateAll, loadRouteInfo} from './online.js';
 import {setRenderer, handler, render, commit, on} from './events.js';
+import {initForm} from './formui.js';
 import {$, toast, shortName, esc} from './util.js';
 import {initMapAsk} from './mapask.js';
 import {drawNav, autoHideHeader, goTo, screenOn, SECTIONS, HEADER, screensOf} from './nav.js';
@@ -198,14 +199,18 @@ async function start() {
   const main = $('#main');
   document.addEventListener('click', closeMenus, true);
   document.addEventListener('toggle', fitMenu, true); // «toggle» no sube: se escucha al bajar
-  main.addEventListener('click', dispatch('click', 'data-act'));
   const changed = dispatch('change', 'data-ch');
-  main.addEventListener('change', changed);
+  // la pantalla y la ventana de crear y editar (js/formui.js), con los mismos manejadores
+  for (const el of [main, $('#formWin')]) {
+    el.addEventListener('click', dispatch('click', 'data-act'));
+    el.addEventListener('change', changed);
+    el.addEventListener('input', dispatch('input', 'data-in'));
+    el.addEventListener('submit', dispatch('submit', 'data-sub'));
+  }
+  initForm();
   // Elegir un archivo o hacer una foto lleva su tiempo: si mientras se repinta la pantalla (vuelve la cobertura, llega un
   // aviso), el campo ya no está en ella y su «change» no sube hasta aquí; se escucha en el propio campo para no perderlo.
   main.addEventListener('click', e => { if (e.target.type === 'file') e.target.onchange = ev => { if (!ev.target.isConnected) changed(ev); }; }); // i18n: no
-  main.addEventListener('input', dispatch('input', 'data-in'));
-  main.addEventListener('submit', dispatch('submit', 'data-sub'));
   $('#scnSel').addEventListener('change', e => { useRoute(e.target.value); sayRoute(); commit(); });
   history.scrollRestoration = 'manual'; // también con «atrás»: cada pantalla se abre arriba
   window.addEventListener('hashchange', async () => { await linkAlerts(); if (!await linkCode()) render(); }); // #apoyo=código lleva a Ajustes; #avisos=… al Mapa

@@ -18,6 +18,10 @@ export const legKey = l => `${l.a}>${l.b}`;
 export function movePlace(id, lat, lon) {
   const own = S.customPlaces.find(p => p.id === id);
   if (own) Object.assign(own, {lat, lon}); else S.edit.places[id] = {...S.edit.places[id], lat, lon};
+  forgetRoutes(id);
+}
+/** Olvida las rutas calculadas que salen de un lugar o llegan a él: ya no está donde se calcularon. */
+export function forgetRoutes(id) {
   for (const k of Object.keys(S.live.osrm)) if (k.split('>').includes(id)) delete S.live.osrm[k];
 }
 /** Ruta calculada (OSRM/ORS) guardada para un tramo, en cualquier sentido. */

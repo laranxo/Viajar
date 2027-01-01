@@ -5,6 +5,7 @@ import {missing, hq, ans, titled, group} from '../helpitems.js';
 import {S, useVehicle, dropVehicle} from '../model.js';
 import {TERRAINS, typedVehicle} from '../defaults.js';
 import {field, options, isNum, moreMenu, withMenu, dangerItem} from '../components.js';
+import {openForm} from '../formui.js';
 import {on, commit, render, setNum} from '../events.js';
 import {allowAdd} from '../apoyoui.js';
 import {VEHICLE, FACTOR} from '../valid.js';
@@ -17,7 +18,6 @@ import {VTYPES, FUELS, typePreset, estKeys, isEst, ownData, setType, vtype, isAw
 const typeOpts = () => Object.entries(VTYPES).map(([k, x]) => [k, `${x.icon} ${x.label}`]);
 const byType = () => t('veh.byType');
 /** Selector de tipo abierto tras pulsar «＋ Añadir mi vehículo». */
-let picking = false;
 /** Lo imprescindible (Manu 2027-01-01), además del tipo, el combustible y los depósitos: lo que más cambia la ruta, los ferris y el gasto. */
 const BASIC = ['length', 'width', 'height', 'mma', 'cons'];
 /**
@@ -98,11 +98,10 @@ export function view() {
   ${V.example ? html`<div class="warn info">${t('veh.example')} <button class="sm" data-act="vehMine">${t('veh.example.mine')}</button></div>` : ''}
   <div class="card row">
     <div><label for="vehSel">${t('veh.active', {n: S.vehicles.length})}</label><select id="vehSel" data-ch="vehSel">${options(S.vehicles.map(v => [v.id, v.name || t('u.unnamed')]), S.vehicleId)}</select></div>
-    ${withMenu(html`<button data-act="vehAdd" class="pri" aria-expanded="${picking}">${t('veh.add')}</button>`,
+    ${withMenu(html`<button data-act="vehAdd" class="pri">${t('veh.add')}</button>`,
       moreMenu([html`<button class="sm" data-act="vehDup">${t('veh.dup')}</button>`, S.vehicles.length > 1 ? dangerItem('vehDel', t('veh.del')) : '']))}
     ${hq('vehiculo.activo', true)}
   </div>
-  ${picking ? html`<div class="card"><p class="small">${t('veh.add.pick')}</p><div class="btns">${typeOpts().map(([k, l]) => html`<button data-act="vehNew" data-k="${k}">${l}</button>`)}</div></div>` : ''}
   ${basics(V, engine)}
   ${group('vehiculo.mas', '', html`${dataBlock(GROUPS[0], V, engine)}
   ${typeBlock(V, engine)}
@@ -131,24 +130,30 @@ on('change', 'factor', el => setNum(el, FACTOR, v => { S.vehicle.factors[el.data
  * Vehículo nuevo (de un tipo o copia). Gratis hasta LIMITS.vehiculos propios; el de ejemplo no cuenta. then: lo que
  * cambia además al añadirlo (nada si no se puede añadir).
  */
-const addVehicle = (v, then) => { if (!allowAdd('vehiculos', S.vehicles.filter(x => !x.example).length)) return; then?.(); delete v.example; v.id = uid(); S.vehicles.push(v); useVehicle(v.id); picking = false; return commit(); };
+const addVehicle = (v, then) => { if (!allowAdd('vehiculos', S.vehicles.filter(x => !x.example).length)) return false; then?.(); delete v.example; v.id = uid(); S.vehicles.push(v); useVehicle(v.id); return true; };
 /** Tocar cualquier dato del vehículo de ejemplo lo hace del usuario: deja de avisar. */
 const mine = () => { delete S.vehicle.example; };
 on('change', 'vehSel', el => { useVehicle(el.value); return commit(); });
-on('click', 'vehDup', () => addVehicle({...structuredClone(S.vehicle), name: t('veh.copy', {name: S.vehicle.name || t('nav.tab.vehiculo')})}));
-on('click', 'vehAdd', () => { picking = !picking; render(); });
-on('click', 'vehMine', () => { mine(); return commit(); });
-on('click', 'vehOwn', () => { ownData(S.vehicle); return commit(); });
-on('click', 'vehNew', el => {
-  const k = el.dataset.k, vt = VTYPES[k];
-  if (!vt) return;
+/** La ventana de un vehículo nuevo: tipo y nombre; lo demás sale con los valores típicos y se cambia después. from: el que se copia. */
+function openVehicle(from = null) {
+  openForm({title: from ? t('veh.dup') : t('veh.add.t'), help: 'vehiculo.activo', body: html`${from ? '' : html`<p class="small">${t('veh.add.pick')}</p>`}
+    <div class="row">${from ? '' : field('type', t('veh.type'), 'furgoneta', 'select', typeOpts())}
+      ${field('name', t('u.name'), from ? t('veh.copy', {name: from.name || t('nav.tab.vehiculo')}) : '', 'long')}</div>`,
+  save: f => from ? addVehicle({...structuredClone(from), name: f.name.trim() || from.name}) : newVehicle(f.type, f.name.trim())});
+}
+/** Crea un vehículo de un tipo, con sus valores típicos. Devuelve el aviso, o false si no se puede (tope de la versión gratis). */
+export function newVehicle(k, name = '') {
+  const vt = VTYPES[k];
+  if (!vt) return false;
   // perfil de viajero: lo que se busca en la ruta. Las noches no: son de cómo viajas (Presupuesto) y un vehículo más
   // (el de un amigo para el convoy, por ejemplo) no las cambia; solo las propone el primer uso (js/onboard.js)
-  return addVehicle(typedVehicle(k, `${vt.label} ${S.vehicles.length + 1}`), () => {
-    S.settings.siteCats = [...vt.sites];
-    toast(t('veh.sites', {list: list(vt.sites.map(k => SITE_CATS[k].label.toLowerCase()))}));
-  });
-});
+  return addVehicle(typedVehicle(k, name || `${vt.label} ${S.vehicles.length + 1}`), () => { S.settings.siteCats = [...vt.sites]; })
+    && t('veh.sites', {list: list(vt.sites.map(k => SITE_CATS[k].label.toLowerCase()))});
+}
+on('click', 'vehDup', () => openVehicle(S.vehicle));
+on('click', 'vehAdd', () => openVehicle());
+on('click', 'vehMine', () => { mine(); return commit(); });
+on('click', 'vehOwn', () => { ownData(S.vehicle); return commit(); });
 on('change', 'vehType', el => { mine(); setType(S.vehicle, el.value); return commit(); });
 on('change', 'vehRent', el => { S.vehicle.rental = el.value === '1'; return commit(); });
 on('change', 'vehAwd', el => { S.vehicle.awd = el.value === '' ? null : el.value === '1'; return commit(); });

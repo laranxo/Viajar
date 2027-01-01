@@ -229,6 +229,8 @@ Cada una exporta `view()` y, si los necesita, `after()`, `leave()` y `enabled()`
 | `js/views/guardar.js` | (Ajustes, sin pestaña: botón arriba de Ajustes) Guardar y compartir: copia, otro móvil, enviar el viaje y abrir cualquier archivo. |
 | `js/views/libro.js` | (Viaje, sin pestaña: botón de Diario; Pro, solo administrador con Pro apagada) Libro del viaje para imprimir, guardar en PDF o descargar. |
 | `js/views/hoy.js` | (Viaje) Apuntar el gasto, el repostaje y el día. |
+| `js/expenseui.js` | Un gasto o ingreso ya apuntado, igual en Hoy y en Gastos: su línea (`expRow`) y la ventana para corregirlo (`openExpense`). |
+| `js/formui.js` | La ventana de crear y editar (`openForm`), la misma para todo: título, campos, «Guardar», «Cancelar» y, en los datos de la base, «Volver al original». |
 | `js/quickexp.js` | Formulario rápido de apuntar gasto o ingreso (`quickForm`), el mismo en Hoy y en Gastos (en Gastos con fecha, km y noche). |
 | `js/views/enruta.js` | (Viaje) La pantalla del día: dónde estás y qué viene (`tripContext()`, que usa también Mapa › Navegar; `refreshAhead()`, viento y avisos por delante). |
 | `js/views/diario.js` | (Viaje) Diarios, días, resumen, gráficos y exportación. |

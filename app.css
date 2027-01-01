@@ -176,6 +176,10 @@ ul.checks{list-style:none;padding:0;margin:6px 0}ul.checks li{padding:8px 0;bord
 .help-box h2{margin-top:4px}
 /* ✕ de la ventana: la caja baja por dentro y la ✕ se queda arriba a la derecha aunque la ayuda sea larga (mismo aspecto que ⛶/✕ de maxi.js) */
 .panel-x{position:sticky;top:0;float:right;margin:-2px -8px 4px 8px;z-index:1;width:36px;height:36px;min-height:0;padding:0;border-radius:8px;font-size:1.125rem;line-height:1;background:var(--card)!important;color:var(--ink);border:1px solid var(--line)!important;box-shadow:0 1px 4px rgb(0 0 0/.15);cursor:pointer}.help-box ol,.help-box ul{padding-left:20px}
+/* la ventana de crear y editar (js/formui.js): como la de ayuda, que se abre encima de ella */
+#formWin{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2400;display:flex;align-items:flex-start;justify-content:center;padding:calc(12px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom))}#formWin[hidden]{display:none}
+#formWin h3{margin:4px 0 8px}#formWin h3+*{clear:both}#formWin .row{margin-block:6px}#formWin .help-box{padding-bottom:0}.win-btns{position:sticky;bottom:0;margin:10px -16px 0;padding:10px 16px;background:var(--card);border-top:1px solid var(--line)}
+body:has(#formWin:not([hidden])) #floats{z-index:2450;bottom:calc(76px + env(safe-area-inset-bottom))}
 .news h3{margin:10px 0 2px;font-size:1em}.news ul{margin:0}.news li{margin:2px 0}
 .leaflet-tooltip.town{background:transparent;border:0;box-shadow:none;font-weight:600;color:#2b2a26;padding:0 4px}
 /* Comparación de escenarios: columnas estrechas que caben en el móvil, etiqueta fija a la izquierda */
@@ -342,9 +346,6 @@ details.filt>summary{font-weight:400}
 .exps{padding:4px 12px}.exps>.exp{border-bottom:1px solid var(--line)}.exps>.exp:last-child{border-bottom:0}
 .exp>summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.exp-c{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .exp>summary>b{font-weight:600;text-align:right}.exp[open]>summary .exp-c{white-space:normal;font-weight:600}.exp.inc>summary>b{color:var(--ok)}.exp>.btns{margin-bottom:10px}
-.hoy-list{list-style:none;margin:0;padding:0}
-.hoy-list li{display:grid;grid-template-columns:1fr auto auto;gap:4px 8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
-.hoy-list li:last-child{border-bottom:0}
 
 /* Estilo de cada modo (Datos › Apariencia). Con :where() no suben la especificidad: cada regla vence a la general solo por ir después. Claro: «Expedición moderna», blanco y azul mar, tarjetas con sombra y menú flotante.
    Oscuro: «Salpicadero nocturno», negro y ámbar, cifras en monoespaciada y rótulos en mayúsculas. data-modo lo pone js/theme.js. */
@@ -404,7 +405,7 @@ h1{font-weight:800;letter-spacing:-.5px}h2{font-weight:700;letter-spacing:-.2px}
   h2{text-transform:uppercase;letter-spacing:1.2px;font-size:0.9375rem;color:var(--acc)}
   .card,.kpi{border-radius:8px}
   .kpi{border-left:3px solid var(--acc)}
-  .kpi b,td.n,.hoy-list,#q_amt,input[type=number]{font-family:"JetBrains Mono",ui-monospace,"Roboto Mono","Droid Sans Mono",monospace}
+  .kpi b,td.n,#q_amt,input[type=number]{font-family:"JetBrains Mono",ui-monospace,"Roboto Mono","Droid Sans Mono",monospace}
   .kpi b{font-size:1.1875rem;letter-spacing:-.5px;color:#fff}
   .kpi span{text-transform:uppercase;letter-spacing:.3px;font-size:0.6875rem;overflow-wrap:anywhere}
   .kpi .st{text-transform:none;letter-spacing:0}
@@ -442,7 +443,7 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
 /* Imprimir o guardar en PDF (Ayuda completa, Cuaderno de ruta): sin menús ni botones flotantes, lo plegado a la vista
    y tinta negra sobre blanco en los dos temas (el navegador no imprime los fondos de serie) */
 @media print{
-  header,#secs,#upd,#jump,.ay-tools,.ay-index,.ay-up,.hq,#helpPanel,.maxb,#floats,.apoyo-pie{display:none!important}
+  header,#secs,#upd,#jump,.ay-tools,.ay-index,.ay-up,.hq,#helpPanel,#formWin,.maxb,#floats,.apoyo-pie{display:none!important}
   body{background:#fff;color:#000}.ay-screen{break-inside:auto}.ay-item{break-inside:avoid}
   #main .fold-off:not(.blk-off):not(.cdn-notes){display:revert!important} /* lo plegado sí; lo oculto en Ajustes › Menú, no */
   #main,#main *{color:#000!important;background:none!important;box-shadow:none!important;text-shadow:none!important}

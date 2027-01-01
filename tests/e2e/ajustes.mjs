@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Ajustes, Novedades, copias, perfiles, sincronizar, errores, listas largas, Papeles, ficha de emergencia, vehículo, apariencia y CSV.
 // Las corre tests/e2e.mjs, con su propio navegador y sus datos.
-import {URL0, assert, browser, chooseFile, errors, go, ok, page, pick, readFile, until, started} from './comun.mjs';
+import {URL0, assert, browser, chooseFile, errors, go, ok, page, pick, readFile, until, started, W, saveWin} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -353,7 +353,7 @@ export default async () => {
     await go('papeles');
     const id = await page.$eval('details.task [data-act=docDel]', b => b.dataset.id);
     await page.$eval('details.task', d => { d.open = true; });
-    await page.fill(`details.task [data-k=phone][data-id="${id}"]`, '+34 915 55 55 55'); await page.press(`details.task [data-k=phone][data-id="${id}"]`, 'Tab');
+    await page.click(`[data-act=docEdit][data-id="${id}"]`); await page.fill(W('phone'), '+34 915 55 55 55'); await saveWin();
     await page.waitForSelector('a[href="tel:+34915555555"]', {state: 'attached'});
     const png = Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 400; c.height = 300; c.getContext('2d').fillRect(0, 0, 400, 300);
       const u = new Uint8Array(await (await new Promise(r => c.toBlob(r, 'image/png'))).arrayBuffer()); let x = ''; u.forEach(b => { x += String.fromCharCode(b); }); return btoa(x); }), 'base64');
@@ -405,15 +405,15 @@ export default async () => {
     await page.evaluate(async () => { const {S} = await import('./js/model.js'); const m = S.vehicle.maint; m.odo = 120000; m.log = []; if (!m.tasks.length) m.tasks.push({id: 'e2e', name: 'Aceite', every: 10000, lastKm: null, lastDate: ''}); }); // i18n: no
     await go('panel'); await go('mantenimiento');
     assert.match(await page.textContent('main'), /Aún no hay nada/); // i18n: no
-    for (let k = 0; k < 2; k++) { await page.$eval('details.task', d => { for (let p = d; p; p = p.parentElement.closest('details')) p.open = true; }); await page.click('details.task [data-act=mDone]'); await page.waitForTimeout(300); }
+    for (let k = 0; k < 2; k++) { await page.$eval('details.task', d => { for (let p = d; p; p = p.parentElement.closest('details')) p.open = true; }); await page.click('details.task [data-act=mDone]'); await saveWin(); }
     const log = () => page.evaluate(async () => (await import('./js/model.js')).S.vehicle.maint.log);
     assert.equal((await log()).filter(x => x.kind === 'revision').length, 2, 'dos «Hecho hoy», dos apuntes'); // i18n: no
     const nExp = await page.evaluate(async () => (await import('./js/model.js')).S.expenses.length);
-    await page.click('[data-act=mLogNew]'); await page.selectOption('#mLogForm [data-k=kind]', 'averia');
-    await page.fill('#mLogForm [data-k=title]', 'Pierde aire rueda trasera'); // i18n: no
-    await page.fill('#mLogForm [data-k=fix]', 'Parche'); await page.fill('#mLogForm [data-k=shop]', 'Gomería Tiznit'); // i18n: no
-    await page.fill('#mLogForm [data-k=cost]', '150,5'); await page.selectOption('#mLogForm [data-k=cur]', 'MAD'); await page.selectOption('#mLogC', 'MA');
-    await page.click('[data-act=mLogSave]');
+    await page.click('[data-act=mLogNew]'); await page.selectOption('#formWin [data-k=kind]', 'averia');
+    await page.fill('#formWin [data-k=title]', 'Pierde aire rueda trasera'); // i18n: no
+    await page.fill('#formWin [data-k=fix]', 'Parche'); await page.fill('#formWin [data-k=shop]', 'Gomería Tiznit'); // i18n: no
+    await page.fill('#formWin [data-k=cost]', '150,5'); await page.selectOption('#formWin [data-k=cur]', 'MAD'); await page.selectOption(W('country'), 'MA');
+    await saveWin();
     await page.waitForFunction(() => /Gomería Tiznit/.test(document.querySelector('main .mlog')?.textContent || '')); // i18n: no
     const E = await page.evaluate(async () => (await import('./js/model.js')).S.expenses.at(-1));
     assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.expenses.length), nExp + 1);
@@ -421,15 +421,16 @@ export default async () => {
     const F = (await log()).find(x => x.kind === 'averia');
     assert.equal(F.expense, E.id); assert.equal(F.km, 120000);
     // editar sin duplicar el gasto
-    await page.click(`[data-act=mLogEdit][data-id="${F.id}"]`);
-    assert.ok(await page.isDisabled('#mLogForm [data-k=cost]'), 'con el gasto enlazado, el coste se cambia en Gastos'); // i18n: no
-    await page.fill('#mLogForm [data-k=parts]', 'Parche y válvula'); await page.click('[data-act=mLogSave]'); // i18n: no
+    await page.click(`#mlog_${F.id} summary`); await page.click(`[data-act=mLogEdit][data-id="${F.id}"]`);
+    assert.equal(await page.locator(W('toExpense')).count(), 0, 'ya está en Gastos'); await page.fill(W('cost'), '160'); // i18n: no
+    await page.fill('#formWin [data-k=parts]', 'Parche y válvula'); await saveWin(); // i18n: no
     await page.waitForFunction(() => /válvula/.test(document.querySelector('main .mlog')?.textContent || '')); // i18n: no
     assert.equal(await page.evaluate(async () => (await import('./js/model.js')).S.expenses.length), nExp + 1, 'editar no apunta otro gasto'); // i18n: no
+    assert.equal(await page.evaluate(async id => (await import('./js/model.js')).S.expenses.find(e => e.id === id).amount, E.id), 160, 'el coste cambia también en Gastos'); // i18n: no
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=mLogXlsx]')]);
     assert.match(dl.suggestedFilename(), /^historial_.*\.xlsx$/);
     page.once('dialog', d => d.accept());
-    await page.click(`[data-act=mLogEdit][data-id="${F.id}"]`); await page.click('[data-act=mLogDel]');
+    await page.click(`[data-act=mLogDel][data-id="${F.id}"]`); // la fila sigue abierta
     await page.waitForFunction(() => !/Gomería/.test(document.querySelector('main')?.textContent || '')); // i18n: no
     assert.equal((await log()).length, 2);
     await page.evaluate(async () => { const {S} = await import('./js/model.js'); S.vehicle.maint.log = []; S.expenses = S.expenses.filter(e => e.cat !== 'mantenimiento' || e.cur !== 'MAD'); });

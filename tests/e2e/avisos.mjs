@@ -1,6 +1,6 @@
 // Pruebas de pantalla: Tiempo y avisos (NWS, Canadá, EFFIS), unidades, restricciones, dónde dormir, mascotas, parques, plan de regreso y tipos de vehículo.
 // Las corre tests/e2e.mjs, con su propio navegador y sus datos.
-import {assert, errors, gc, go, keepOpen, ok, page, started} from './comun.mjs';
+import {assert, errors, gc, go, keepOpen, ok, page, started, W, saveWin} from './comun.mjs';
 
 /** Corre las pruebas del grupo en la página común. */
 export default async () => {
@@ -374,7 +374,7 @@ export default async () => {
   await ok('tipo de vehículo: moto nueva de gasolina, perfil de ruta, noches, clases, mantenimiento, talleres, 4x4 y valores típicos', async () => {
     await go('vehiculo');
     const n = await page.locator('#vehSel option').count();
-    await page.click('[data-act=vehAdd]'); await page.click('[data-act=vehNew][data-k=moto]'); await page.waitForTimeout(300);
+    await page.click('[data-act=vehAdd]'); await page.selectOption(W('type'), 'moto'); await saveWin();
     assert.equal(await page.locator('#vehSel option').count(), n + 1);
     assert.equal(await page.inputValue('#vehType'), 'moto');
     assert.equal(await page.inputValue('select[data-k=fuel]'), 'gasolina');
@@ -428,7 +428,7 @@ export default async () => {
 
   await ok('bicicleta y camión camper: sin combustible en bici, camper como camión', async () => {
     await go('vehiculo');
-    await page.click('[data-act=vehAdd]'); await page.click('[data-act=vehNew][data-k=bici]'); await page.waitForTimeout(300);
+    await page.click('[data-act=vehAdd]'); await page.selectOption(W('type'), 'bici'); await saveWin();
     assert.equal(await page.inputValue('#vehType'), 'bici');
     assert.match(await page.textContent('main'), /Ruta calculada en bici/);
     assert.match(await page.textContent('main'), /se estima como bicicleta/);
@@ -445,7 +445,7 @@ export default async () => {
     assert.match(await page.textContent('main'), /limpiar y engrasar/);
     assert.match(await page.textContent('[data-act=wsOsm]'), /talleres de bici/);
     await go('vehiculo');
-    await page.click('[data-act=vehAdd]'); await page.click('[data-act=vehNew][data-k=camper]'); await page.waitForTimeout(300);
+    await page.click('[data-act=vehAdd]'); await page.selectOption(W('type'), 'camper'); await saveWin();
     assert.equal(await page.inputValue('#vehType'), 'camper');
     assert.match(await page.textContent('label[for=vehAwd]'), /no según el tipo/, 'el camión camper no es 4x4 salvo que lo elijas');
     assert.match(await page.textContent('main'), /Tu vehículo cuenta como camión/);
@@ -455,7 +455,7 @@ export default async () => {
 
   await ok('a pie: ruta a pie, sin medidas ni combustible, 20 km al día, ferri de pasajero, refugios y equipo de montaña', async () => { try {
     await go('vehiculo');
-    await page.click('[data-act=vehAdd]'); await page.click('[data-act=vehNew][data-k=pie]'); await page.waitForTimeout(300);
+    await page.click('[data-act=vehAdd]'); await page.selectOption(W('type'), 'pie'); await saveWin();
     assert.equal(await page.inputValue('#vehType'), 'pie');
     const main = await page.textContent('main');
     assert.match(main, /Ruta calculada a pie/);
