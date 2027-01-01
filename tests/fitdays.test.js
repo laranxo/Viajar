@@ -15,7 +15,7 @@ import * as ruta from '../js/views/ruta.js';
 const WARN = 'data-act="daysFromStages"';
 const scn = () => S.scenarios.find(x => x.id === S.active);
 /** Días de las etapas del escenario activo, como los cuenta Ruta. */
-const stageTotal = sc => stages(compute(sc).legs, stageKm(), S.settings.start).length;
+const stageTotal = sc => stages(compute(sc).legs, stageKm(sc), S.settings.start).length;
 const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
 /** Una ruta base en el escenario en uso, como sin sitio para otra. */
 const load = id => { applyRoute(scn(), DB.routes.find(r => r.id === id)); return commit(); };
@@ -29,7 +29,7 @@ test('cada ruta base, cargada en Ruta, cuadra: sin aviso y con tantos días por 
     assert.equal(sc.base, r.id);
     assert.ok(!String(ruta.view()).includes(WARN), `${r.id}: sale el aviso de días`);
     assert.equal(sum(sc.days), stageTotal(sc), `${r.id}: días por país = días de las etapas`);
-    const D = stageDays(stages(compute(sc).legs, stageKm(), S.settings.start));
+    const D = stageDays(stages(compute(sc).legs, stageKm(sc), S.settings.start));
     for (const c of new Set([...Object.keys(sc.days), ...Object.keys(D)])) assert.equal(sc.days[c], D[c] || 0, `${r.id}: ${c}`);
     assert.ok(sc.legs.some(l => l.nights > 0), `${r.id}: sin noches en ninguna parada`);
   }
@@ -37,7 +37,7 @@ test('cada ruta base, cargada en Ruta, cuadra: sin aviso y con tantos días por 
 
 test('las rutas de invierno y las largas conservan sus días por país con el Xeito', async () => {
   fresh();
-  for (const id of ['R_AL_SUR', 'R_AL_KOR', 'R_ME_INV', 'R_HR_SUR', 'R_ADR_NAV', 'R_AD_SKI', 'R_MA', 'R_US', 'R_CA', 'R_MX']) {
+  for (const id of ['R_AL_SUR', 'R_AL_KOR', 'R_ME_INV', 'R_HR_SUR', 'R_ADR_NAV', 'R_MA', 'R_US', 'R_CA', 'R_MX']) {
     await load(id);
     const r = DB.routes.find(x => x.id === id);
     for (const [c, d] of Object.entries(r.days)) assert.equal(scn().days[c], d, `${id}: ${c}`);

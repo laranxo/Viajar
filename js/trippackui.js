@@ -36,7 +36,7 @@ on('change', 'packImport', async el => {
   if (!stops.length) return toast(t('pack.bad'));
   const ids = stops.map(x => ensurePlace({...x, name: x.name || t('u.unnamed')}).id); // un lugar que ya tienes a menos de 1 km se reutiliza
   const sc = newScenario(null);
-  Object.assign(sc, {name: p.name || sc.name, days: p.days, ...p.engine ? {engine: p.engine} : {}, ...p.avoid ? {avoid: p.avoid} : {},
+  Object.assign(sc, {name: p.name || sc.name, days: p.days, ...DB.routes.some(r => r.id === p.base) ? {base: p.base} : {}, ...p.engine ? {engine: p.engine} : {}, ...p.avoid ? {avoid: p.avoid} : {},
     legs: ids.slice(1).map((b, i) => ({a: ids[i], b, km: null, toll: null, ferryEur: null, ...legs[i]})), origin: ids.length === 1 ? ids[0] : null});
   S.scenarios.push(sc); S.active = sc.id;
   for (const ly of p.layers) S.layers.push(newLayer(ly.name, ly));

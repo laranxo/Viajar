@@ -2,24 +2,36 @@
 // por país a noches en las paradas, para que las etapas duren lo mismo que los días por país (sin el aviso de Ruta).
 // Se rehace solo si cambian los km de los tramos (km reales), tus km al día o el vehículo; deja de hacerse en cuanto
 // cambias tú paradas, noches o días (unfit). Sin DOM: se prueba con node --test.
-import {S, DB, place, newScenario} from './model.js';
+import {S, DB, scn, place, newScenario} from './model.js';
 import {compute} from './calc.js';
 import {legKm, findFerry} from './geo.js';
 import {stages, stageDays, fitNights, DRIVE_H} from './stages.js';
 
-/** Máximo de km al día de las etapas: el tuyo o DRIVE_H horas a la velocidad de crucero del vehículo. */
-export const stageKm = () => +S.settings.stageKm > 0 ? +S.settings.stageKm : Math.round((+S.vehicle.speed || 70) * DRIVE_H / 10) * 10;
+/** Horas al volante que se admiten en un día para usar los km de una ruta base pensada para llegar de una vez (kmDay). */
+const LONG_DAY_H = 11;
+const speed = () => +S.vehicle.speed || 70;
+/** Tus km al día o, si no los has puesto, DRIVE_H horas a la velocidad de crucero del vehículo. */
+export const ownKm = () => +S.settings.stageKm > 0 ? +S.settings.stageKm : Math.round(speed() * DRIVE_H / 10) * 10;
+/** Los km al día de su ruta base (kmDay), si tu vehículo los hace en LONG_DAY_H horas y no has añadido otras paradas; si no, 0. */
+function routeKm(sc) {
+  const r = DB.routes.find(x => x.id === sc?.base);
+  if (!r?.kmDay || speed() * LONG_DAY_H < r.kmDay) return 0;
+  const own = new Set(r.legs.flatMap(l => l.slice(0, 2)));
+  return sc.legs.every(l => own.has(l.a) && own.has(l.b)) ? r.kmDay : 0;
+}
+/** Máximo de km al día de las etapas de una ruta: los tuyos, los de su ruta base (la de esquí, en coche) o los del vehículo. */
+export const stageKm = (sc = scn()) => +S.settings.stageKm > 0 ? +S.settings.stageKm : routeKm(sc) || ownKm();
 
 /**
  * Lo que decide el reparto: km al día, días de la ruta base, factor de km de la hipótesis y, de cada tramo, sus km,
  * el país de llegada y las horas del ferri (uno de noche es una etapa). Si no cambia, no se rehace.
  */
-const sig = (sc, r) => [stageKm(), S.settings.hyp?.pro?.km ?? 1, JSON.stringify(r.days),
+const sig = (sc, r) => [stageKm(sc), S.settings.hyp?.pro?.km ?? 1, JSON.stringify(r.days),
   ...sc.legs.map(l => `${legKm(l).km}/${place(l.b)?.country}/${findFerry(l.a, l.b)?.hours ?? ''}`)].join('|');
 
 /** Días por país de una ruta tuya en la que no los has escrito: los de sus etapas, con las noches que pongas en cada parada. */
 function ownDays(sc) {
-  const days = stageDays(stages(compute(sc).legs, stageKm(), S.settings.start));
+  const days = stageDays(stages(compute(sc).legs, stageKm(sc), S.settings.start));
   if (JSON.stringify(days) === JSON.stringify(sc.days)) return false;
   sc.days = days;
   return true;
@@ -32,7 +44,7 @@ export function fitDays(sc) {
   if (!r) return false;
   const key = sig(sc, r);
   if (sc.fit === key) return false;
-  const R = compute(sc), {nights, days} = fitNights(R.legs, stageKm(), S.settings.start, r.days);
+  const R = compute(sc), {nights, days} = fitNights(R.legs, stageKm(sc), S.settings.start, r.days);
   sc.legs.forEach(l => { delete l.nights; });
   R.legs.forEach((x, k) => { if (nights[k]) sc.legs[x.i].nights = nights[k]; }); // compute se salta los tramos con un lugar que ya no existe
   Object.assign(sc, {days, fit: key});

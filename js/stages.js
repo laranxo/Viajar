@@ -9,6 +9,8 @@ const SNAP = 0.15;
 export const FERRY_NIGHT_H = 8;
 /** Horas al volante de un día de serie (tus km al día, si no los cambias, son estas horas a la velocidad del vehículo). */
 export const DRIVE_H = 5;
+/** Una hora de visita no quita más km que una hora de carretera a esta velocidad, aunque el día sea de muchos km. */
+const VISIT_KMH = 100;
 /** Horas de visita que se pueden apuntar en una parada (más es quedarse: noches). */
 export const VISIT_MAX = 12;
 /** Pernoctas que se buscan alrededor del final de etapa: hasta BACK km antes y AHEAD km después. */
@@ -114,7 +116,7 @@ export function sunTimes(date, lat, lon, country) {
  * byLeg: sitesByLeg() con las categorías de pernocta (una lista por tramo, con «along» en km desde su inicio).
  * Un ferri de noche es una etapa propia. Las noches de un tramo (l.nights) son días de descanso en su destino, sin conducir
  * (rest: true). Las horas de visita en su destino (l.visit) gastan día: cada hora, la parte de tus km al día de una hora al
- * volante (kmDay / DRIVE_H). Lo que no cabe el día de llegada, el día acaba allí y la visita sigue en sus noches, en días
+ * volante (kmDay / DRIVE_H, como mucho VISIT_KMH). Lo que no cabe el día de llegada, el día acaba allí y la visita sigue en sus noches, en días
  * enteros en la parada y, lo último, la mañana del día siguiente, antes de salir de ella.
  * Cada etapa: {day, date, km, up, from, to, at: {lat, lon, country}, sleep: [sitios], sun, rest?, visit? (horas)}.
  * up: metros de subida del día, de los perfiles de relieve de sus tramos (r.relief); 0 si aún no hay perfil.
@@ -124,7 +126,7 @@ export function stages(legs, kmDay, start, byLeg = []) {
   if (!legs.length || !(kmDay > 0)) return out;
   // carry: lo que queda de una visita para la mañana siguiente en su parada ({km, P, sleep})
   let cur = null, date = new Date((start || new Date().toISOString().slice(0, 10)) + 'T12:00:00Z'), carry = null;
-  const kmH = kmDay / DRIVE_H;
+  const kmH = Math.min(kmDay / DRIVE_H, VISIT_KMH);
   // busy: km del día que se van en visitas
   const open = name => { cur = {day: out.length + 1, date: new Date(date), km: 0, up: 0, from: name, busy: 0}; };
   const close = (to, at, near) => {

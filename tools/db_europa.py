@@ -452,12 +452,12 @@ def add(g):
          "legs": al_sur + [["VLO", "SHK", c]] + me_costa + hr_sur + [["DBV", "HNO", c]] + me_vuelta, "days": {"AL": 10, "ME": 4, "HR": 7}},
     ]
 
-    # Esquí en Andorra (pedida por Manu, 2027-01-01): por la A-2, la AP-2 (sin peaje en este tramo)
+    # Esquí en Andorra (pedida por Manu, 2027-01-01), en coche normal: 5 días, ida en un día y vuelta en otro (kmDay) y 4 noches de hotel: por la A-2, la AP-2 (sin peaje en este tramo)
     # y la C-14, entrando por España para evitar el puerto de Envalira. Parada en el área de servicio de Pina (AP-2, km 47,7;
     # el punto, en el lado hacia Lleida: la vuelta reutiliza los km de la ida). Solo una parada en Andorra, para que las noches caigan en El Tarter.
     ski = [["MAD", "ZAZ", "autopista"], ["ZAZ", "PNE", "autopista"], ["PNE", "ILD", "autopista"], ["ILD", "SEU", c], ["SEU", "ELT", m]]
     g["routes"].append({"id": "R_AD_SKI", "name": "Esquí en Andorra (Madrid … Zaragoza … Lleida … El Tarter, ida y vuelta)",
-                        "legs": ski + [[b, a, t] for a, b, t in reversed(ski)], "days": {"ES": 5, "AD": 5}})
+                        "legs": ski + [[b, a, t] for a, b, t in reversed(ski)], "kmDay": 900, "days": {"ES": 1, "AD": 4}})
 
     # ---------- Seguridad (MAEC) ----------
     g["safety"].update({
