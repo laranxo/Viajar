@@ -1,19 +1,20 @@
 // Ruta: paradas y tramos del escenario (js/stopsui.js), relieve, etapas por días y días por país.
 import {html, th, raw} from '../html.js';
 import {t} from '../i18n.js';
-import {hq} from '../helpitems.js';
-import {S, DB, scn} from '../model.js';
+import {hq, ans} from '../helpitems.js';
+import {S, scn} from '../model.js';
 import {cname} from '../countries.js';
 import {compute} from '../calc.js';
 import {cachedRoute} from '../geo.js';
-import {options, kpi, link, passTag} from '../components.js';
+import {kpi, link, passTag} from '../components.js';
 import {addStopForm, routeBar, stopsList} from '../stopsui.js';
 import {on, commit} from '../events.js';
 import {fmt, fmtDec, fdate, list, days} from '../util.js';
 import {stages, stageDays} from '../stages.js';
 import {stageKm, unfit} from '../fitdays.js';
 import {routeSheet} from '../routeinfoui.js';
-import {applyRoute} from '../route.js';
+import {hadLegs} from '../route.js';
+import {newRouteBtn, newRouteCard, closeNewRoute} from '../newrouteui.js';
 import {askForum} from '../forum.js';
 import {sitesOnRoute, allSites} from '../sitesui.js';
 import {limitsView} from '../limitsui.js';
@@ -48,7 +49,8 @@ const segVals = x => ({km: fmt(x.km), m: fmt(x.dh), pct: fmt(x.grade * 100, 1), 
 function reliefView(R) {
   const T = R.relief, V = S.vehicle;
   const failed = scn().legs.map(l => cachedRoute(l)?.relief).filter(x => x?.failed);
-  const head = html`<h2>${t('relief.title')} ${hq('ruta.relieve')}</h2>${failed.length ? html`<p class="small warn">${t('relief.failed', {n: failed.length, date: fdate(failed[0].failed), why: failed[0].why || '?'})}</p>` : ''}`;
+  const head = html`<h2>${t('relief.title')} ${hq('ruta.relieve')}${ans(T.n ? `↗ ${fmt(T.up)} m` : '')}</h2>
+  ${failed.length ? html`<p class="small warn">${t('relief.failed', {n: failed.length, date: fdate(failed[0].failed), why: failed[0].why || '?'})}</p>` : ''}`;
   if (!T.n) return html`${head}<p class="small muted">${t('relief.none')}</p>`;
   const M = vehicleMass(V), v6 = climbSpeed(V, .06), v10 = climbSpeed(V, .10);
   const legs = R.legs.filter(r => r.relief);
@@ -101,7 +103,7 @@ function stagesView(R) {
   const stg = stages(R.legs, kmDay, S.settings.start, have ? sitesOnRoute(R.legs, cats, 10) : []);
   const day = d => fdate(d, 'weekday', 'UTC');
   const where = list(cats.map(c => SITE_CATS[c].label.toLowerCase()), 'disjunction');
-  return html`<h2>${t('ruta.stages')} ${hq('ruta.etapas')}</h2>
+  return html`<h2>${t('ruta.stages')} ${hq('ruta.etapas')}${ans(stg.length ? days(stg.length) : '')}</h2>
   <div class="row"><div><label for="stStart">${t('cal.start')}</label><input type="date" id="stStart" data-s="start" data-ch="setting" value="${S.settings.start}"></div>
     <div><label for="stk">${t('ruta.kmDay')}</label><input id="stk" type="number" inputmode="numeric" data-ch="stageKm" value="${S.settings.stageKm || ''}" placeholder="${kmDay}"></div></div>
   ${daysCheck(R, stg)}
@@ -115,35 +117,37 @@ function stagesView(R) {
 /** Pinta Ruta: nombre del escenario, paradas y tramos, relieve, etapas por días y días por país. */
 // arriba, a la vista sin desplegar nada, también el Cuaderno de ruta (no solo en el Panel; Manu 2026-12-22)
 export function view() {
-  const sc = scn(), R = compute(sc);
+  const sc = scn(), R = compute(sc), started = sc.legs.length > 0; // con salida y llegada ya hay ruta que calcular
   return html`<h1>${t('nav.tab.ruta')}</h1>
+  ${newRouteCard()}
   <div class="card row">
     <div class="wide-field"><label for="nm">${t('ruta.name')}</label><input id="nm" data-ch="scnName" value="${sc.name}"></div>
-    <div><label for="preset">${t('ruta.preset')}</label><select id="preset" data-ch="preset"><option value="">—</option>${options(DB.routes.map(r => [r.id, r.name]))}</select></div>
+    ${newRouteBtn()}
     <a class="btn sm" href="#cuaderno">📖 ${t('nav.tab.cuaderno')}</a>
     ${hq('ruta.nombre', true)}
   </div>
   ${routeSheet(sc, R, hq('ruta.ficha'))}
-  <h2>${t('stops.title')} ${hq('ruta.paradas')}</h2>
+  <h2>${t('stops.title')} ${hq('ruta.paradas')}${ans(R.legs.length ? `${fmt(R.kmTotal)} km` : '')}</h2>
   ${addStopForm(sc)}
-  ${routeBar(sc)}
+  ${started || hadLegs(sc) ? routeBar(sc) : ''}
   ${stopsList(sc)}
-  ${reliefView(R)}
-  ${limitsView(R)}
-  ${stagesView(R)}
-  <h2>${t('ruta.days')} ${hq('ruta.dias')}</h2>
-  <div class="row">${R.visited.map(c => html`<div><label for="d_${c}">${cname(c)}</label>
-    <input type="number" inputmode="numeric" min="0" id="d_${c}" data-c="${c}" data-ch="days" value="${sc.days[c] || 0}"></div>`)}</div>
+  ${started ? routeDetail(sc, R) : html`<p class="small muted">${t('ruta.more')}</p>`}
   ${askForum('planificar', t('ruta.ask'))}`;
 }
 
+/** Lo que se calcula con la ruta hecha: relieve, restricciones, etapas y días por país. */
+const routeDetail = (sc, R) => html`${reliefView(R)}
+  ${limitsView(R)}
+  ${stagesView(R)}
+  <h2>${t('ruta.days')} ${hq('ruta.dias')}${ans(days(R.totalDays))}</h2>
+  <div class="row">${R.visited.map(c => html`<div><label for="d_${c}">${cname(c)}</label>
+    <input type="number" inputmode="numeric" min="0" id="d_${c}" data-c="${c}" data-ch="days" value="${sc.days[c] || 0}"></div>`)}</div>
+  ${sc.autoDays ? html`<p class="small muted">${t('ruta.days.auto')}</p>` : ''}`;
+/** Al salir de Ruta: «Nueva ruta» a medias se cierra. */
+export function leave() { closeNewRoute(); }
+
 on('change', 'stageKm', el => { S.settings.stageKm = +el.value || null; return commit(); });
-on('change', 'scnName', el => { scn().name = el.value; return commit(); });
-on('change', 'preset', el => {
-  const r = DB.routes.find(x => x.id === el.value); if (!r) return;
-  applyRoute(scn(), r);
-  return commit(); // commit reparte los días de la ruta en noches por parada (js/fitdays.js)
-});
+on('change', 'scnName', el => { const sc = scn(); sc.name = el.value; delete sc.autoName; return commit(); });
 on('click', 'daysFromStages', () => {
   const R = compute(scn()), stg = stages(R.legs, stageKm(), S.settings.start), D = stageDays(stg);
   scn().days = Object.fromEntries([...new Set([...Object.keys(scn().days), ...Object.keys(D)])].map(c => [c, D[c] || 0]));

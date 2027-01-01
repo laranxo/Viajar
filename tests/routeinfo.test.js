@@ -6,11 +6,14 @@ import {readFileSync} from 'node:fs';
 import {fresh, db} from './helpers.mjs';
 import {S, scn, newScenario, place} from '../js/model.js';
 import {compute} from '../js/calc.js';
-import {handler} from '../js/events.js';
+import {applyRoute} from '../js/route.js';
 import {LANGS, setLang} from '../js/i18n.js';
 import {setRouteInfo, sheetOf, baseRoute, routeFacts} from '../js/routeinfo.js';
 import {routeSheet} from '../js/routeinfoui.js';
+import {list, month} from '../js/util.js';
 import * as ruta from '../js/views/ruta.js';
+import * as calendario from '../js/views/calendario.js';
+import {fitDays} from '../js/fitdays.js';
 import * as cuaderno from '../js/views/cuaderno.js';
 
 const INFO = JSON.parse(readFileSync(new URL('../data/rutas.json', import.meta.url)));
@@ -43,7 +46,7 @@ test('la ruta base de un escenario sale de sc.base (js/fitdays.js) o, en los de 
   assert.equal(baseRoute(sc).id, 'R_TN');
   assert.equal(baseRoute({name: sc.name}).id, 'R_TN', 'un escenario de antes, sin sc.base, por su nombre');
   assert.equal(baseRoute({name: 'Mi viaje'}), null);
-  await handler('change', 'preset')({value: 'R_GB'});
+  applyRoute(scn(), db.routes.find(r => r.id === 'R_GB'));
   assert.equal(sheetOf(scn()).r.id, 'R_GB', 'cargar otra ruta base cambia la ficha');
   try {
     await setLang('en');
@@ -85,6 +88,31 @@ test('la ficha sale en Ruta y en el Cuaderno, en cada idioma, sin cifras rotas',
         assert.match(c, /data-hq="cuaderno\.ruta"/);
         assert.match(v, new RegExp(`https://${l}\\.wikivoyage\\.org/w/index\\.php\\?search=`), 'qué ver enlaza a Wikivoyage en tu idioma');
       }
+    }
+  } finally { await setLang('es'); setRouteInfo(null); }
+});
+
+test('una ruta de temporada (esquí) enseña sus meses y su nota, no los de menos avisos de clima; va y vuelve por Pina de Ebro', async () => {
+  fresh(); setRouteInfo(INFO);
+  const sc = use(db.routes.find(r => r.id === 'R_AD_SKI')), {season} = INFO.routes.R_AD_SKI;
+  assert.deepEqual(season.months, [11, 0, 1, 2]);
+  const stops = [sc.legs[0].a, ...sc.legs.map(l => l.b)];
+  assert.deepEqual(stops, [...stops].reverse(), 'vuelve por el mismo camino');
+  assert.equal(stops[0], 'MAD'); assert.equal(stops[stops.length >> 1], 'ELT');
+  assert.equal(stops.filter(x => x === 'PNE').length, 2);
+  fitDays(sc);
+  const nights = b => sc.legs.filter(l => l.b === b).reduce((n, l) => n + (+l.nights || 0), 0);
+  assert.ok(nights('ELT') >= 4, 'las noches de Andorra, en El Tarter');
+  assert.deepEqual(compute(sc).warn.filter(w => /Andorra.*(visado|pendiente)/.test(JSON.stringify(w))), [], 'sin visado pendiente');
+  try {
+    for (const l of Object.keys(LANGS)) {
+      await setLang(l);
+      const h = String(routeSheet(sc, compute(sc), ''));
+      assert.ok(season.note[l] && h.includes(season.note[l]), l);
+      assert.ok(h.includes(list(season.months.map(month))), `${l}: meses`);
+      const c = String(calendario.view());
+      assert.ok(c.includes(season.note[l]) && c.includes(list(season.months.map(month))), `${l}: Calendario`);
+      assert.equal(c.match(/★ [^<]+<\/span>/g).length, 4, `${l}: una estrella por mes de temporada`);
     }
   } finally { await setLang('es'); setRouteInfo(null); }
 });

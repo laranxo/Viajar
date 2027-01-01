@@ -1,7 +1,7 @@
 // Mantenimiento: cuentakilómetros, plan del fabricante, estado de cada tarea, recambios para el viaje y talleres por país.
 import {html, th} from '../html.js';
 import {getLang, t} from '../i18n.js';
-import {missing, hq, titled} from '../helpitems.js';
+import {missing, hq, ans, titled} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, DB, scn, journal} from '../model.js';
 import {currencies, ccur} from '../countries.js';
@@ -49,6 +49,8 @@ export function view() {
   const rows = m.tasks.map(task => ({task: shownTask(task), s: taskStatus(task, m)}));
   const order = {vencido: 0, pronto: 1, ok: 2, sindato: 3};
   rows.sort((a, b) => order[a.s.st] - order[b.s.st] || (a.s.left ?? 1e9) - (b.s.left ?? 1e9));
+  const late = rows.filter(r => r.s.st === 'vencido').length;
+  const next = late ? html`<b class="bad">${t('fold.a.late', {n: late})}</b>` : rows[0]?.s.left != null ? t('fold.a.in', {km: fmt(rows[0].s.left)}) : '';
   return html`<h1>${t('nav.tab.mantenimiento')} <span class="small muted">· ${V.name}</span></h1>
   ${m.tasks.length && (m.odo == null || m.odo === '') ? html`<div class="warn">${t('maint.needOdo')}</div>` : ''}
   <div>${titled('mantenimiento.km')}
@@ -57,9 +59,9 @@ export function view() {
     ${m.tasks.some(x => x.svc) ? html`<div><label for="m_plan">${t('maint.plan')}</label><select id="m_plan" data-ch="mPlan">${options(Object.entries(PLANS).map(([k, p]) => [k, p.name]), m.plan)}</select></div>
     <div><label for="m_s">${t('maint.sulphur')}</label><select id="m_s" data-ch="mSulphur">${options([['0', t('u.no')], ['1', t('maint.sulphur.yes')]], m.sulphur ? '1' : '0')}</select></div>` : ''}
   </div></div>
-  ${due.length ? html`<h2>${t('maint.trip')} <span class="small muted">· ${shortName(scn().name)}</span> ${hq('mantenimiento.viaje')}</h2>
+  ${due.length ? html`<h2>${t('maint.trip')} <span class="small muted">· ${shortName(scn().name)}</span> ${hq('mantenimiento.viaje')}${ans(t('fold.a.tasks', {n: due.length}))}</h2>
     <ul class="dense">${due.map(x => html`<li><b>${x.atKm === 0 ? t('maint.due.before') : x.atKm != null ? `km ${fmt(x.atKm)}` : t('maint.due.date')}</b> · ${x.t.name.split(':')[0]}${x.where && x.atKm ? html` <span class="muted">(${x.where})</span>` : ''}${x.t.parts ? html`<div class="small">${t('maint.take', {parts: x.t.parts})}</div>` : ''}</li>`)}</ul>` : missing('mantenimiento.viaje', noTrip(m, R.legs))}
-  ${!m.tasks.length ? noPlan(V, iveco) : html`<h2>${t('maint.tasks')} ${hq('mantenimiento.tareas')}</h2>
+  ${!m.tasks.length ? noPlan(V, iveco) : html`<h2>${t('maint.tasks')} ${hq('mantenimiento.tareas')}${ans(next)}</h2>
   ${taskList(rows, ({task: x, s}) => { const cls = ST[s.st], txt = t(`maint.st.${s.st}`); return html`<details class="task ${cls}" id="mtask_${x.id}">
     <summary><span class="dot ${cls}" title="${txt}"></span>${svcBadge(x, m)}<span class="tn">${x.name.split(':')[0]}</span><span class="tl">${s.left != null ? (s.left <= 0 ? t('maint.past', {km: fmt(-s.left)}) : `${fmt(s.left)} km`) : s.daysLeft != null ? days(s.daysLeft) : txt}</span></summary>
     ${x.name.includes(':') ? html`<p class="small">${x.name.split(':').slice(1).join(':').trim()}</p>` : ''}
@@ -88,7 +90,7 @@ const kind = k => t(`maint.log.kind.${k}`);
 /** Historial del vehículo y registro de averías (D-05): cada «Hecho», avería y arreglo con fecha, km, taller y coste. */
 function logView(m) {
   const rows = logRows(m, S.expenses);
-  return html`<h2>${t('maint.log')} ${hq('mantenimiento.historial')}</h2>
+  return html`<h2>${t('maint.log')} ${hq('mantenimiento.historial')}${ans(rows.length || '')}</h2>
   ${actionBar('', html`<button class="pri" data-act="mLogNew" data-k="arreglo">＋ ${t('maint.log.new')}</button>${rows.length ? html`<button data-act="mLogXlsx">💾 ${t('maint.log.xlsx')}</button>` : ''}`)}
   ${LOG_KINDS.includes(editing) ? logForm({kind: editing, date: today(), km: m.odo ?? null}, true) : ''}
   ${rows.length ? html`<ul class="dense mlog">${rows.map(x => x.id === editing ? html`<li>${logForm(x)}</li>` : html`<li data-row="mLogEdit" data-id="${x.id}">

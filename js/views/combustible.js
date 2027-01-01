@@ -1,11 +1,11 @@
 // Combustible: repostajes simulados, ahorro frente a llenar sin mirar precios y autonomía por tramo.
 import {html, th, tmd} from '../html.js';
 import {t} from '../i18n.js';
-import {missing, hq, titled} from '../helpitems.js';
+import {missing, hq, ans, group} from '../helpitems.js';
 import {convoyOthers} from '../convoy.js';
 import {S, scn, journal, jName, routeCountries} from '../model.js';
 import {TERRAINS, defaultSettings} from '../defaults.js';
-import {cname} from '../countries.js';
+import {cname, countriesAns} from '../countries.js';
 import {entriesOf, daysOf} from '../journal.js';
 import {realConsumption} from '../consumo.js';
 import {WATER_SRC, WATER_KM} from '../supplies.js';
@@ -102,13 +102,11 @@ function fuelPlans(R) {
 }
 const priceName = km => km ? t('fuel.price.near', {km}) : t('fuel.price.avg');
 
-/** «Comparar opciones»: cada plan con su diferencia frente al tuyo; los marcados, además, en el mapa con su color. */
+/** «Comparar planes»: cada plan con su diferencia frente al tuyo; los marcados, además, en el mapa con su color. */
 function compareBlock(R, plans) {
-  if (!R.legs.length) return missing('combustible.comparar', t('need.route'));
   const own = plans.find(x => x.own), other = plans.find(x => !x.own), on = marked || new Set([own.id, other.id]);
   drawn = {R, plans};
-  return html`<h2>${t('fuel.cmp')} ${hq('combustible.comparar')}</h2>
-  <p class="small muted">${t('fuel.cmp.note')}</p>
+  return html`<p class="small muted">${t('fuel.cmp.note')}</p>
   <div class="cdn-map"><svg id="map" role="img" aria-label="${t('fuel.cmp')}"></svg></div>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.cmp.plan')}</th><th class="n">${t('fuel.cmp.diff')}</th><th class="n">${t('fuel.th.cost')}</th><th class="n">${t('fuel.cmp.stops')}</th><th class="n">${t('fuel.cmp.left')}</th></tr></thead><tbody>
   ${plans.map(x => html`<tr><td><label class="btn sm"><input type="checkbox" data-ch="fuelCmp" data-id="${x.id}" ${on.has(x.id) ? 'checked' : ''}> <span class="sw" style="--sw:${x.color}"></span><b>${x.name}</b></label>
@@ -125,7 +123,7 @@ function optionsBlock(R, plans) {
   const stops = Object.entries(R.fuelSaved.countries).filter(([c, x]) => x.station || x.bought || st.fuelSkip.includes(c)).map(([c]) => c);
   const chip = (k, name) => html`<button class="chip" data-act="fuelSkip" data-k="${k}" aria-pressed="${st.fuelSkip.includes(k)}">${st.fuelSkip.includes(k) ? '✕ ' : ''}${name}</button>`;
   const num = (k, label, attrs = '') => field(k, label, st[k], 'number', [], `data-s="${k}" data-ch="setting" ${attrs}`); // i18n: no
-  return html`<h2>${t('fuel.opt')} ${hq('combustible.opciones')}</h2>
+  return html`<h2>${t('fuel.opt')} ${hq('combustible.opciones')}${ans(t(`fuel.mode.${st.fuelMode}`))}</h2>
   <div class="card">
     <div class="row"><div><label for="if">${t('fuel.initial')}</label>
       <input ${NUM_INPUT} id="if" data-s="initialFuel" data-ch="setting" value="${inputNum(st.initialFuel)}"></div>
@@ -160,25 +158,25 @@ export function after() {
 /** Al salir se olvida lo marcado para comparar. */
 export function leave() { marked = drawn = null; }
 
-/** Pinta Combustible: repostajes simulados, ahorro, autonomía por tramo, agua y consumo real. */
-export function view() {
-  const R = compute(scn()), V = S.vehicle, f = R.fuelCompare;
-  // en bici no hay combustible: solo el agua y los víveres del tramo más largo sin dónde reponer
-  if (!hasEngine(V)) return html`<h1>${t('nav.tab.combustible')}</h1><p class="muted">${t('fuel.bike')}</p>${suppliesBlock(R.supplies)}`;
-  const plans = fuelPlans(R);
-  return html`<h1>${t('nav.tab.combustible')}</h1>
-  ${pricesNotice(R)}
-  ${titled('combustible.cifras')}
+/** «Tu plan»: cuánto cuesta y dónde paras, a la vista; cómo quieres repostar, con su título. */
+const planBlock = (R, plans) => html`
   <div class="kpis">
-    ${kpi(fmt(R.litersTotal) + ' l', t('fuel.k.used'))}
-    ${kpi(fmt(sum(R.refuels.map(x => x.liters))) + ' l', t('fuel.k.bought'))}
     ${kpi(eur(R.cost.combustible), t('fuel.k.cost'))}
-    ${kpi(fmt(R.cap) + ' l', t('fuel.k.cap', {tanks: V.tanks.join(' + '), r: V.reserve}))}
-    ${kpi(`${fmt(R.fuel0)} → ${fmt(R.fuelEnd)} l`, t('fuel.k.startEnd'))}
+    ${kpi(fmt(sum(R.refuels.map(x => x.liters))) + ' l', t('fuel.k.bought'))}
+    ${kpi(fmt(R.refuels.length), t('fuel.cmp.stops'))}
   </div>
-  ${optionsBlock(R, plans)}
-  ${compareBlock(R, plans)}
-  <h2>${t('fuel.saving')} ${hq('combustible.ahorro')}</h2>
+  <h2>${t('fuel.sim')} ${hq('combustible.repostajes')}${ans(t('fuel.mode.stops', {n: R.refuels.length}))}</h2>
+  <div class="small muted note">${tmd('fuel.sim.note', {min: fmt(R.fuelCtx.min)})}</div>
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.th.where')}</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('fuel.th.price')}</th><th class="n">${t('fuel.th.cost')}</th><th class="n">${t('fuel.th.saving')}</th><th>${t('fuel.th.datum')}</th></tr></thead><tbody>
+  ${R.refuels.map((x, i) => stopRow(x, R.fuelSaved.stops[i], i + 1, S.vehicle))}
+  </tbody></table></div>
+  ${pricesNote(R.refuels.map(x => x.country))}
+  ${optionsBlock(R, plans)}`;
+
+/** Ahorro frente a llenar sin mirar precios, y los países que cruzas sin repostar. */
+function savingBlock(R) {
+  const f = R.fuelCompare;
+  return html`<h2>${t('fuel.saving')} ${hq('combustible.ahorro')}${ans(eur(f.saving))}</h2>
   <div class="kpis">
     ${kpi(eur(f.saving), t('fuel.k.saving', {pct: fmt(f.savingPct, 1)}))}
     ${kpi(eur(f.opt), t('fuel.k.opt', {n: f.stopsOpt, l: fmt(f.endOpt)}))}
@@ -186,26 +184,42 @@ export function view() {
   </div>
   ${f.saving < -0.5 ? html`<div class="warn">${t('fuel.worse', {v: eur(-f.saving)})}</div>` : ''}
   ${skippedList(R)}
-  <div class="small muted note">${tmd('fuel.saving.note', {cap: fmt(R.cap), l: fmt(R.fuel0)})}</div>
-  <h2>${t('fuel.sim')} ${hq('combustible.repostajes')}</h2>
-  <div class="small muted note">${tmd('fuel.sim.note', {min: fmt(R.fuelCtx.min)})}</div>
-  <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.th.where')}</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('fuel.th.price')}</th><th class="n">${t('fuel.th.cost')}</th><th class="n">${t('fuel.th.saving')}</th><th>${t('fuel.th.datum')}</th></tr></thead><tbody>
-  ${R.refuels.map((x, i) => stopRow(x, R.fuelSaved.stops[i], i + 1, V))}
-  </tbody></table></div>
-  ${pricesNote(R.refuels.map(x => x.country))}
-  ${fuelAlong(R, V)}
-  ${convoyBlock(R)}
-  <h2>${t('j.byCountry')} ${hq('combustible.paises')}</h2>
+  <div class="small muted note">${tmd('fuel.saving.note', {cap: fmt(R.cap), l: fmt(R.fuel0)})}</div>`;
+}
+
+/** Litros gastados, capacidad y con cuánto llegas en cada tramo; low: con lo mínimo que llegas. */
+function rangeBlock(R, low) {
+  const V = S.vehicle;
+  return html`<h2>${t('fuel.range')} ${hq('combustible.autonomia')}${ans(low)}</h2>
+  <div class="kpis">
+    ${kpi(fmt(R.litersTotal) + ' l', t('fuel.k.used'))}
+    ${kpi(fmt(R.cap) + ' l', t('fuel.k.cap', {tanks: V.tanks.join(' + '), r: V.reserve}))}
+    ${kpi(`${fmt(R.fuel0)} → ${fmt(R.fuelEnd)} l`, t('fuel.k.startEnd'))}
+  </div>
+  <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.th.leg')}</th><th>${t('veh.type')}</th><th class="n">km</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('fuel.th.arrive')}</th></tr></thead><tbody>
+  ${R.legs.filter(r => r.l.terrain !== 'ferry').map(r => html`<tr><td>${r.A.name} → ${r.B.name}</td><td>${TERRAINS[r.l.terrain]}</td><td class="n">${fmt(r.km)}</td><td class="n">${fmt(r.liters)}</td><td class="n ${r.fuelEnd < V.reserve ? 'bad' : ''}">${fmt(r.fuelEnd)} l</td></tr>`)}
+  </tbody></table></div>`;
+}
+
+/** Km, litros, coste y ahorro por país. */
+const countriesBlock = R => html`<h2>${t('j.byCountry')} ${hq('combustible.paises')}${ans(countriesAns(Object.keys(R.kmC)))}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('hoy.country')}</th><th class="n">km</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('fuel.th.bought')}</th><th class="n">${t('fuel.th.cost')}</th><th class="n">${t('fuel.th.saving')}</th></tr></thead><tbody>
   ${Object.keys(R.kmC).map(c => html`<tr><td>${cname(c)}</td><td class="n">${fmt(R.kmC[c])}</td><td class="n">${fmt(R.litC[c])}</td><td class="n">${fmt(R.fuelSaved.countries[c]?.bought || 0)}</td>
     <td class="n">${eur(R.byCountry[c]?.combustible || 0, 0, c)}</td><td class="n">${saved(R.fuelSaved.countries[c]?.saving || 0)}</td></tr>`)}
-  </tbody></table></div>
-  <h2>${t('fuel.range')} ${hq('combustible.autonomia')}</h2>
-  <div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.th.leg')}</th><th>${t('veh.type')}</th><th class="n">km</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('fuel.th.arrive')}</th></tr></thead><tbody>
-  ${R.legs.filter(r => r.l.terrain !== 'ferry').map(r => html`<tr><td>${r.A.name} → ${r.B.name}</td><td>${TERRAINS[r.l.terrain]}</td><td class="n">${fmt(r.km)}</td><td class="n">${fmt(r.liters)}</td><td class="n ${r.fuelEnd < V.reserve ? 'bad' : ''}">${fmt(r.fuelEnd)} l</td></tr>`)}
-  </tbody></table></div>
-  ${suppliesBlock(R.supplies)}
-  ${realBlock(V)}
+  </tbody></table></div>`;
+
+/** Pinta Combustible en tres bloques (Manu 2027-01-01): tu plan, comparar planes y más detalle (autonomía, agua, convoy, países y consumo real). */
+export function view() {
+  const R = compute(scn()), V = S.vehicle;
+  // en bici no hay combustible: solo el agua y los víveres del tramo más largo sin dónde reponer
+  if (!hasEngine(V)) return html`<h1>${t('nav.tab.combustible')}</h1><p class="muted">${t('fuel.bike')}</p>${suppliesBlock(R.supplies)}`;
+  const plans = fuelPlans(R), ends = R.legs.filter(r => r.l.terrain !== 'ferry').map(r => r.fuelEnd);
+  const low = ends.length ? t('fold.a.min', {v: `${fmt(Math.min(...ends))} l`}) : '';
+  return html`<h1>${t('nav.tab.combustible')}</h1>
+  ${pricesNotice(R)}
+  ${group('combustible.plan', eur(R.cost.combustible), planBlock(R, plans))}
+  ${R.legs.length ? group('combustible.comparar', t('fold.a.options', {n: plans.length}), html`${compareBlock(R, plans)}${savingBlock(R)}`) : missing('combustible.comparar', t('need.route'))}
+  ${group('combustible.detalle', low, html`${rangeBlock(R, low)}${fuelAlong(R, V)}${suppliesBlock(R.supplies)}${convoyBlock(R)}${countriesBlock(R)}${realBlock(V)}`)}
   ${sourcesTable(R, ['combustible', 'economia'], 'combustible.fuentes')}`;
 }
 
@@ -213,7 +227,7 @@ export function view() {
 function suppliesBlock(N) {
   if (!N) return missing('combustible.agua', t('need.route'));
   const st = ok => ok == null ? html`<span class="muted">${t('fuel.sup.noData')}</span>` : ok ? '✅' : html`<b class="bad">${t('fuel.sup.short')}</b>`;
-  return html`<h2>${t('fuel.sup')} ${hq('combustible.agua')}</h2>
+  return html`<h2>${t('fuel.sup')} ${hq('combustible.agua')}${ans(`${fmt(N.water)} l · ${days(N.days)}`)}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('j.cfg.what')}</th><th class="n">${t('fuel.sup.need')}</th><th class="n">${t('fuel.sup.have')}</th><th>${t('fuel.sup.state')}</th></tr></thead><tbody>
   <tr><td>${t('fuel.sup.water')}</td><td class="n">${fmt(N.water)} l</td><td class="n">${N.have != null ? fmt(N.have) + ' l' : '—'}</td><td>${st(N.waterOk)}</td></tr>
   <tr><td>${t('fuel.sup.food')}</td><td class="n">${days(N.days)}</td><td class="n">${N.food != null ? days(N.food) : '—'}</td><td>${st(N.foodOk)}</td></tr>
@@ -230,7 +244,7 @@ function suppliesBlock(N) {
 function realBlock(V) {
   const J = journal(), C = realConsumption(entriesOf(J.id), daysOf(J.id)), load = +V.load || 1;
   const model = ter => V.cons * (V.factors[ter] || 1) * load;
-  return html`<h2>${t('fuel.real')} <span class="small muted">· ${jName(J)}</span> ${hq('combustible.real')}</h2>
+  return html`<h2>${t('fuel.real')} <span class="small muted">· ${jName(J)}</span> ${hq('combustible.real')}${ans(C.overall && `${fmt(C.overall.l100, 1)} l/100`)}</h2>
   ${!C.overall ? html`<p class="small muted">${t('fuel.real.none')}</p>` : html`
   <div class="kpis">${kpi(fmt(C.overall.l100, 1) + ' l/100', t('fuel.real.km', {km: fmt(C.overall.km)}))}${kpi(fmt(V.cons, 1) + ' l/100', t('fuel.real.ref'))}</div>
   ${Object.keys(C.byTerrain).length ? html`<div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.th.terrain')}</th><th class="n">${t('exp.th.real')}</th><th class="n">${t('fuel.th.model')}</th><th class="n">km</th><th></th></tr></thead><tbody>
@@ -253,7 +267,7 @@ function fillsTable(C) {
 function convoyBlock(R) {
   if (!R.convoy.length) return missing('combustible.convoy', convoyOthers().length ? t('need.route') : t('need.convoy'));
   const g = R.fuelGap.max;
-  return html`<h2>${t('convoy.fuel')} ${hq('combustible.convoy')}</h2>
+  return html`<h2>${t('convoy.fuel')} ${hq('combustible.convoy')}${ans(R.convoy.every(x => x.ok) ? '✅' : t('fuel.sup.short'))}</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>${t('nav.tab.vehiculo')}</th><th class="n">${t('j.x.liters')}</th><th class="n">${t('convoy.usable')}</th><th>${t('fuel.sup.state')}</th></tr></thead><tbody>
   ${R.convoy.map(x => html`<tr><td>${x.v.name || t('u.unnamed')}</td><td class="n">${fmt(x.liters)}</td><td class="n">${fmt(x.usable)}</td><td>${!x.ok ? html`<b class="bad">${t('fuel.sup.short')}</b>` : x.tight ? t('convoy.tight') : '✅'}</td></tr>`)}
   </tbody></table></div>
@@ -273,7 +287,7 @@ function fuelAlong(R, V) {
   }
   const extra = along.filter(x => !x.road && !['lugar', 'puerto', 'llegada'].includes(x.kind));
   if (!extra.length && !long.length && !along.some(x => x.scarce)) return missing('combustible.donde', R.legs.length ? t('need.scarce') : t('need.route'));
-  return html`<h2>${t('fuel.where')} ${hq('combustible.donde')}</h2>
+  return html`<h2>${t('fuel.where')} ${hq('combustible.donde')}${ans(max && `${fmt(max.km)} km`)}</h2>
   ${max ? html`<div class="kpis">${kpi(fmt(max.km) + ' km', t('fuel.where.max', {from: max.from, to: max.to}))}${kpi(fmt(max.liters) + ' l', t('fuel.where.need', {l: fmt(usable)}))}</div>` : ''}
   <div class="small muted note">${tmd('fuel.where.note')}</div>
   ${long.length ? html`<div class="scroll"><table class="stack"><thead><tr><th>${t('fuel.th.long')}</th><th class="n">km</th><th class="n">${t('j.x.liters')}</th></tr></thead><tbody>
@@ -298,7 +312,7 @@ on('click', 'fuelSet', el => {
   S.settings[k] = Array.isArray(DEF[k]) ? [] : typeof DEF[k] === 'number' ? +v : v; // i18n: no
   return commit();
 });
-/** Casillas de «Comparar opciones»: qué planes salen en el mapa. */
+/** Casillas de «Comparar planes»: qué planes salen en el mapa. */
 on('change', 'fuelCmp', () => { marked = new Set(after()); });
 /** País o parada donde no quieres repostar: se quita o se vuelve a poner. */
 on('click', 'fuelSkip', el => {

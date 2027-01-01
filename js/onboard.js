@@ -3,7 +3,7 @@
 // o vacía). Al final, «¿Quieres un tutorial?». El aviso entero sigue en Ajustes › Acerca de y el de privacidad en Ajustes.
 import {html, tmd} from './html.js';
 import {t} from './i18n.js';
-import {S, DB, scn, save, newScenario} from './model.js';
+import {S, DB, scn, save} from './model.js';
 import {typedVehicle} from './defaults.js';
 import {VTYPES, isFoot, travelProfile} from './vehicles.js';
 import {VEHICLE} from './valid.js';
@@ -11,9 +11,8 @@ import {field, options} from './components.js';
 import {on, commit, setNum} from './events.js';
 import {tourActive, startTour} from './tour.js';
 import {uid} from './util.js';
-import {rememberLegs, applyRoute} from './route.js';
-import {canAdd} from './apoyo.js';
-import {act} from './stats.js';
+import {applyRoute} from './route.js';
+import {startRoute} from './newrouteui.js';
 import {exampleBtn} from './ejemploui.js';
 
 /**
@@ -69,7 +68,7 @@ on('change', 'obSize', el => setNum(el, VEHICLE[el.dataset.k] || {}, v => { S.ve
 
 /**
  * Ruta base: pasa a su escenario de ejemplo si ya está (recién instalada hay uno por ruta base); si no, la pone en el
- * escenario en uso, como el selector de Ruta (con Deshacer). «Siguiente» pasa al último paso.
+ * escenario en uso (con Deshacer): probar varias aquí no va dejando rutas sueltas. «Siguiente» pasa al último paso.
  */
 on('change', 'obRoute', el => {
   const r = DB.routes.find(x => x.id === el.value);
@@ -80,11 +79,7 @@ on('change', 'obRoute', el => {
   return commit(); // commit reparte los días de la ruta en noches por parada (js/fitdays.js)
 });
 /** Ruta vacía: un escenario nuevo sin paradas (los de ejemplo se quedan); se empieza en Ruta añadiendo paradas. */
-on('click', 'obEmpty', () => {
-  if (canAdd('escenarios', S.scenarios.length)) { const sc = newScenario(null); S.scenarios.push(sc); S.active = sc.id; act('escenario-nuevo'); }
-  else { const sc = scn(); rememberLegs(sc); Object.assign(sc, {legs: [], origin: null, days: {}, name: t('scn.untitled')}); delete sc.base; } // sin sitio: la en uso, con Deshacer
-  return next();
-});
+on('click', 'obEmpty', () => { startRoute(); return next(); });
 on('click', 'welcomeTour', () => { S.settings.welcomed = true; save(); startTour('inicio'); });
 on('click', 'welcomeClose', () => { S.settings.welcomed = true; return commit(); });
 

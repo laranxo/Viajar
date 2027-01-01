@@ -1,7 +1,7 @@
 // Ayuda de cada elemento: el «?» que sale junto a cada bloque de cada pantalla (qué es y cómo se usa).
 // Los textos (en locales/) se han sacado del código de cada pantalla; si cambias lo que hace un bloque, cambia su texto.
 // Juntos forman la «Ayuda completa» (js/views/ayuda.js). npm test comprueba que cada «?» tiene texto y cada texto, su «?».
-import {html, md, hasList} from './html.js';
+import {html, md, hasList, raw} from './html.js';
 import {t} from './i18n.js';
 import {feedbackLine} from './feedback.js';
 
@@ -22,7 +22,7 @@ const KEYS = {
   presupuesto: ['cifras', 'hipotesis', 'parametros', 'paises', 'garantias', 'avisos', 'fuentes'],
   gastos: ['cifras', 'apuntar', 'mas', 'calc', 'partidas', 'real', 'repartir', 'apuntes', 'importar'],
   vehiculo: ['activo', 'tipo', 'ident', 'medidas', 'consumo', 'agua', 'factores', 'convoy'],
-  combustible: ['cifras', 'opciones', 'comparar', 'ahorro', 'repostajes', 'donde', 'convoy', 'paises', 'autonomia', 'agua', 'real', 'fuentes'],
+  combustible: ['plan', 'repostajes', 'opciones', 'comparar', 'ahorro', 'detalle', 'autonomia', 'donde', 'agua', 'convoy', 'paises', 'real', 'fuentes'],
   mantenimiento: ['km', 'plan', 'viaje', 'tareas', 'historial', 'talleres'],
   paises: ['pais', 'seguridad', 'datos', 'fronteras', 'ferris', 'lugares', 'nuevo'],
   datos: ['estados', 'base', 'tipos', 'pendientes', 'viejos', 'historico', 'notas'],
@@ -54,8 +54,19 @@ export function hq(id, corner = false) {
  *  falta para verlo. No desaparece sin más (Manu 2026-12-25: «faltan algunas secciones») y no se pliega (js/fold.js). */
 export const missing = (id, text, {title = item(id).t, fold = ''} = {}) =>
   html`<h2${fold ? html` data-fold="${fold}"` : ''}>${title} ${hq(id)}</h2><p class="small muted miss">${text}</p>`;
-/** Título (h2) de un bloque: el nombre de su ayuda y su «?». Con el «?» en el título, el bloque se pliega (js/fold.js). */
-export const titled = id => { const q = hq(id); return html`<h2>${item(id).t} ${q}</h2>`; };
+/** Respuesta de un bloque plegado: su dato principal, a la derecha del título, después del «?» (Manu 2027-01-01: saber lo
+ *  que cuesta el viaje sin abrir nada). Con el bloque abierto no se ve (app.css). Nada si no hay dato. */
+export const ans = text => text == null || text === '' ? '' : html` <span class="fold-a">${text}</span>`;
+/** Título (h2) de un bloque: el nombre de su ayuda, su «?» y, si se da, su respuesta (ans). Con el «?» en el título, el
+ *  bloque se pliega (js/fold.js). */
+export const titled = (id, text) => { const q = hq(id); return html`<h2>${item(id).t} ${q}${ans(text)}</h2>`; };
+
+/**
+ * Bloque que agrupa a otros (Manu 2027-01-01: «Más detalle» en vez de seis bloques seguidos): su título (con «?» y respuesta)
+ * y, al abrirlo, lo de dentro. Los bloques de body bajan de h2 a h3 y siguen plegados, cada uno con su título.
+ */
+export const group = (id, text, body) => html`<section class="grp-s">${titled(id, text)}
+  <div class="grp-in">${raw(String(body).replace(/<(\/?)h2\b/g, '<$1h3'))}</div></section>`;
 
 /**
  * Pega cada «?» a la última palabra que le precede (envueltos en un .nobr), para que nunca salte solo a la línea

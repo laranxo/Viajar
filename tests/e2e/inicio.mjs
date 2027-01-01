@@ -113,11 +113,38 @@ export default async () => {
         const st = await page.evaluate(async U => { const {foldParts} = await import('./js/fold.js'), main = document.querySelector('main');
           return [...main.querySelectorAll('.fold-h')].map(h => { const q = h.querySelector('.hq'), {body} = foldParts(q, main);
             // lo que llega después de pintar (aria-live, como «Listo para salir») no cuenta
-            return {id: q.dataset.hq, open: h.classList.contains('fold-open'), q: q.offsetParent !== null, urgent: body.some(e => [...e.querySelectorAll(U), ...e.matches(U) ? [e] : []].some(x => !x.closest('[aria-live]')))}; }); }, URGENT);
+            return {id: q.dataset.hq, open: h.classList.contains('fold-open'), q: q.offsetParent !== null || !!h.closest('.grp-in.fold-off'), urgent: body.some(e => [...e.querySelectorAll(U), ...e.matches(U) ? [e] : []].some(x => !x.closest('[aria-live]')))}; }); }, URGENT);
         for (const b of st) {
           assert.deepEqual([b.open, b.q], [OPEN_SCREENS.includes(tab) || OPEN.includes(b.id) || b.urgent || st.length === 1, true], `${tab}: ${b.id}`); // una sola sección: abierta
           if (b.open) seenOpen.add(b.id);
         }
+      }
+      // plegado, cada título da su respuesta a la derecha; abierto, no (Manu 2027-01-01), y el nombre del botón no la repite
+      await go('presupuesto');
+      const head = 'main .fold-h:has([data-hq="presupuesto.cifras"])', sum = `${head} .fold-a`;
+      assert.ok(await page.isVisible(sum), 'plegado, el total a la vista');
+      const total = await page.textContent(sum);
+      assert.match(total, /\d/);
+      assert.ok(!(await page.getAttribute(`${head} .fold-b`, 'aria-label')).includes(total));
+      await page.click(`${head} .fold-b`);
+      assert.ok(!await page.isVisible(sum), 'abierto, sin repetir el total');
+      assert.ok((await page.textContent('main .kpis .kpi b')).includes(total), 'el mismo total que dentro');
+      // Combustible, en tres bloques; lo de consulta va dentro de «Más detalle», plegado con su título y su respuesta
+      await go('combustible');
+      const heads = () => page.$$eval('main .fold-h', hs => hs.filter(h => h.checkVisibility()).map(h => h.querySelector('.hq').dataset.hq.split('.')[1]));
+      assert.deepEqual(await heads(), ['plan', 'comparar', 'detalle']);
+      await page.click('main .fold-h:has([data-hq="combustible.plan"]) .fold-b');
+      assert.deepEqual(await heads(), ['plan', 'repostajes', 'opciones', 'comparar', 'detalle']);
+      assert.ok(await page.isVisible('main table.stack td button[data-act=fuelSkip]'), 'las paradas, a la vista al abrir el plan');
+      assert.ok(!await page.isVisible('#if'), 'las opciones, con su título');
+      await page.click('main .fold-h:has([data-hq="combustible.plan"]) .fold-b');
+      assert.deepEqual(await heads(), ['plan', 'comparar', 'detalle'], 'al plegar el grupo se va todo lo de dentro');
+      await page.evaluate(async () => (await import('./js/fold.js')).reveal(document.querySelector('[data-hq="combustible.autonomia"]').closest('h3').nextElementSibling));
+      assert.ok(await page.isVisible('main h3:has([data-hq="combustible.autonomia"]) + .kpis'), 'un enlace abre el grupo y el bloque de dentro');
+      // en todas las pantallas, la respuesta no se sale de la pantalla
+      for (const tab of tabs) {
+        await go(tab);
+        assert.deepEqual(await page.$$eval('main .fold-h:not(.fold-open) > .fold-a', as => as.filter(a => { const r = a.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth + 1; }).map(a => a.textContent)), [], tab);
       }
       // el Roadbook de Mapa es una sola sección: al pulsar su botón sale abierta (Manu 2026-12-22: «la pantalla no aparenta nada»)
       await go('mapa'); await page.click('[data-act=mapRoadbook]'); await page.waitForTimeout(300);
@@ -400,7 +427,9 @@ export default async () => {
             for (const id of ids) if (!document.querySelector(`main :is(h2, h3) .hq[data-hq="${id}"]`)) lost.push(`${type}, ${legs.length} tramos: ${id}`);
           }
           await see('ruta');
-          if (!document.querySelector('main .hq:is([data-hq="ruta.restricciones"], [data-hq="ruta.camino"])')) lost.push(`${type}: restricciones`);
+          // sin tramos, una sola línea dice qué falta y qué saldrá (Ruta vacía enseña solo lo de empezar, v2.361.0)
+          if (legs.length ? !document.querySelector('main .hq:is([data-hq="ruta.restricciones"], [data-hq="ruta.camino"])')
+            : !/Con la salida y la llegada puestas.*restricciones/.test(document.querySelector('main').textContent)) lost.push(`${type}: restricciones`);
         }
         await see('mapa');
         const h = document.querySelector('[data-hq="mapa.sitios"]').closest('h2');

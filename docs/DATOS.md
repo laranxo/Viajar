@@ -161,6 +161,8 @@ Fichas de las rutas base de `db.json` › `routes` (`js/routeinfo.js`), por su i
 (lugares de la ruta que merece la pena ver, con una frase) y `sources` (de dónde sale, con tipo, fiabilidad y fecha). Los
 textos van en los cinco idiomas dentro del propio archivo (`{"es": …, "en": …}`), sin pasar por `db.<idioma>.json`. No
 lleva cifras: km por tipo de vía, fronteras, ferris y mejor mes para salir los calcula la app con sus datos y fuentes.
+`season` (opcional: `months`, con enero = 0, y `note`) pone los meses a mano cuando la ruta solo tiene sentido en una
+temporada, como la del esquí, y no en los meses con menos avisos de clima (la ficha y Calendario).
 Toda ruta base nueva necesita su ficha (lo comprueba `npm test`). Como `data/` va por red primero, una ficha corregida
 llega sin versión nueva de la app.
 

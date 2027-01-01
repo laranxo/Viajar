@@ -8,6 +8,22 @@ Cómo se escribe (lo comprueba `npm test`):
 - Si dos PR llegan con la misma versión, el segundo sube la suya y mueve su apartado arriba.
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
+## 2.364.0 · 2027-01-01
+- Ruta nueva en «＋ Nueva ruta» › «Usar esta ruta»: esquí en Andorra, de Madrid a El Tarter y vuelta, con parada en el área de servicio de Pina de Ebro. Su ficha dice dónde se puede dormir y qué equipo de invierno piden. (PR 301)
+- En una ruta de esquí, la ficha y Calendario recomiendan los meses de la temporada, no los de mejor tiempo. (PR 301)
+- Andorra ya no sale con el visado pendiente para el pasaporte español: no hace falta. (PR 301)
+
+## 2.363.0 · 2027-01-01
+- Combustible pasa de once bloques a tres: «Tu plan» (cuánto cuesta, dónde paras y qué prefieres), «Comparar planes» y «Más detalle» (autonomía, agua, convoy, países y consumo real). No se pierde ningún dato. (PR 299)
+
+## 2.362.0 · 2027-01-01
+- Los títulos plegados ya dan la respuesta: a la derecha sale lo que cuesta el viaje, los km, las etapas, si llegas con el combustible o qué te falta para ir sin conexión, sin abrir nada. Todo sigue plegado al entrar. (PR 298)
+
+## 2.361.0 · 2027-01-01
+- «＋ Nueva ruta», en Ruta y en Escenarios: empieza con tus paradas (la app te pregunta de dónde sales y a dónde vas) o elige una ruta ya hecha. La que tenías no se toca. (PR 297)
+- En una ruta nueva, el nombre y los días por país salen solos, hasta que los cambies. (PR 297)
+- Con la ruta vacía, Ruta enseña solo lo que hace falta para empezar. (PR 297)
+
 ## 2.360.0 · 2026-12-26
 - «Descargar precios» dice que está descargando y cuántos MB lleva, y al acabar avisa de qué países han llegado y cuáles no. (PR 294)
 - Con poca cobertura, la descarga de los precios ya no se corta al minuto: sigue mientras vayan llegando datos. (PR 294)

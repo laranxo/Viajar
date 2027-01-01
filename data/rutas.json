@@ -1,6 +1,6 @@
 {
  "note": "Fichas de las rutas base (Ruta › Cargar ruta base y Cuaderno de ruta): texto, qué ver y fuentes. Km, días, terreno, fronteras y mejor época los calcula la app con sus propios datos y fuentes. Se edita aquí; la app lo lee al abrir con conexión.",
- "updated": "2026-12-22",
+ "updated": "2027-01-01",
  "routes": {
   "R_MA": {
    "summary": {
@@ -551,6 +551,92 @@
      "source_type": "E",
      "reliability": "media",
      "consulted": "2026-12-18"
+    }
+   ]
+  },
+  "R_AD_SKI": {
+   "summary": {
+    "es": "Escapada de esquí desde Madrid a El Tarter, en Grandvalira (Andorra), por Zaragoza, Lleida y La Seu d’Urgell, y vuelta por el mismo camino. Todo por asfalto; el último tramo es carretera de montaña y puede tener nieve. En Andorra el equipo de invierno es obligatorio del 1 de noviembre al 15 de mayo. Dormir en el vehículo solo se permite en campings y áreas autorizadas: en El Tarter, el área Obac, de pago y con reserva.",
+    "en": "Ski trip from Madrid to El Tarter, in Grandvalira (Andorra), via Zaragoza, Lleida and La Seu d’Urgell, and back the same way. All on tarmac; the last stretch is a mountain road and may have snow. In Andorra winter equipment is compulsory from 1 November to 15 May. Sleeping in the vehicle is only allowed at campsites and authorised areas: in El Tarter, the Obac area, paid and with booking.",
+    "fr": "Escapade au ski de Madrid à El Tarter, à Grandvalira (Andorre), par Saragosse, Lleida et La Seu d’Urgell, et retour par le même chemin. Tout sur goudron ; le dernier tronçon est une route de montagne et peut être enneigé. En Andorre, l’équipement d’hiver est obligatoire du 1er novembre au 15 mai. Dormir dans le véhicule n’est permis que dans les campings et les aires autorisées : à El Tarter, l’aire Obac, payante et sur réservation.",
+    "de": "Skireise von Madrid nach El Tarter in Grandvalira (Andorra) über Saragossa, Lleida und La Seu d’Urgell und auf demselben Weg zurück. Alles auf Asphalt; das letzte Stück ist eine Bergstraße, auf der Schnee liegen kann. In Andorra ist Winterausrüstung vom 1. November bis 15. Mai Pflicht. Im Fahrzeug schlafen ist nur auf Campingplätzen und zugelassenen Stellplätzen erlaubt: in El Tarter auf dem Platz Obac, kostenpflichtig und mit Reservierung.",
+    "it": "Viaggio sulla neve da Madrid a El Tarter, a Grandvalira (Andorra), per Saragozza, Lleida e La Seu d’Urgell, e ritorno per la stessa strada. Tutto su asfalto; l’ultimo tratto è una strada di montagna e può avere neve. In Andorra l’equipaggiamento invernale è obbligatorio dal 1º novembre al 15 maggio. Dormire nel veicolo è permesso solo nei campeggi e nelle aree autorizzate: a El Tarter, l’area Obac, a pagamento e su prenotazione."
+   },
+   "see": [
+    {
+     "place": "ELT",
+     "what": {
+      "es": "pistas de Grandvalira",
+      "en": "Grandvalira ski slopes",
+      "fr": "pistes de Grandvalira",
+      "de": "Skipisten von Grandvalira",
+      "it": "piste di Grandvalira"
+     }
+    },
+    {
+     "place": "ZAZ",
+     "what": {
+      "es": "basílica del Pilar y la Aljafería",
+      "en": "Basilica del Pilar and the Aljafería",
+      "fr": "basilique du Pilar et l’Aljafería",
+      "de": "Basilika del Pilar und die Aljafería",
+      "it": "basilica del Pilar e l’Aljafería"
+     }
+    },
+    {
+     "place": "SEU",
+     "what": {
+      "es": "catedral románica de Santa Maria",
+      "en": "Romanesque cathedral of Santa Maria",
+      "fr": "cathédrale romane Santa Maria",
+      "de": "romanische Kathedrale Santa Maria",
+      "it": "cattedrale romanica di Santa Maria"
+     }
+    }
+   ],
+   "season": {
+    "months": [
+     11,
+     0,
+     1,
+     2
+    ],
+    "note": {
+     "es": "temporada prevista de esquí en Grandvalira, según la nieve; fuera de ella, las pistas están cerradas",
+     "en": "planned ski season at Grandvalira, depending on snow; the slopes are closed the rest of the year",
+     "fr": "saison de ski prévue à Grandvalira, selon la neige ; en dehors, les pistes sont fermées",
+     "de": "geplante Skisaison in Grandvalira, je nach Schneelage; außerhalb sind die Pisten geschlossen",
+     "it": "stagione sciistica prevista a Grandvalira, neve permettendo; fuori stagione le piste sono chiuse"
+    }
+   },
+   "sources": [
+    {
+     "source_name": "Grandvalira – Parking",
+     "url": "https://grandvalira.com/en/resort/parking",
+     "source_type": "C",
+     "reliability": "alta",
+     "consulted": "2027-01-01"
+    },
+    {
+     "source_name": "Grandvalira – Opening dates and winter schedule",
+     "url": "https://www.grandvalira.com/en/schedule-contact",
+     "source_type": "C",
+     "reliability": "alta",
+     "consulted": "2027-01-01"
+    },
+    {
+     "source_name": "Visit Andorra – Movilidad en invierno 2025",
+     "url": "https://visitandorra.com/content/dam/visitandorra/ca/assets/documents/el-temps/Mobilitat%20a%20l%27hivern%202025_cas.pdf",
+     "source_type": "A",
+     "reliability": "alta",
+     "consulted": "2027-01-01"
+    },
+    {
+     "source_name": "Motorpasión – Dormir en autocaravana en Andorra",
+     "url": "https://www.motorpasion.com/furgonetas-y-caravanas/600-euros-multa-dormir-fuera-zonas-habilitadas-asi-se-complica-ir-a-esquiar-a-andorra-autocaravana",
+     "source_type": "C",
+     "reliability": "media",
+     "consulted": "2027-01-01"
     }
    ]
   },

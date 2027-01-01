@@ -1,7 +1,7 @@
 // Papeles: documentos personales y del vehículo con su caducidad y una foto guardada solo en el móvil, y la lista de equipaje.
 import {html, raw} from '../html.js';
 import {t} from '../i18n.js';
-import {hq, titled} from '../helpitems.js';
+import {hq, ans, titled} from '../helpitems.js';
 import {S, DB, scn} from '../model.js';
 import {isEurope, cname} from '../countries.js';
 import {hasEngine} from '../vehicles.js';
@@ -65,7 +65,7 @@ const ice = () => (S.ice = normIce(S.ice));
 /** Ficha de emergencia: datos médicos y contactos (con «Llamar»), imagen para la pantalla de bloqueo y la ficha oficial de la embajada en cada país de la ruta. */
 function iceView(R) {
   const I = ice(), es = S.settings.nationality === 'ES', cs = R.crossed.filter(c => DB.safety?.[c]?.url); // i18n: no (código de país)
-  return html`<h2>🆘 ${t('ice.title')} ${hq('papeles.emergencia')}</h2>
+  return html`<h2>🆘 ${t('ice.title')} ${hq('papeles.emergencia')}${ans(iceFilled(I) ? '✅' : t('fold.a.empty'))}</h2>
   <details class="task${iceFilled(I) ? '' : ' warn'}" id="iceBox"><summary><span class="tn">${iceFilled(I) ? t('ice.filled') : t('ice.empty')}</span></summary>
     <div class="row tight">${ICE_FIELDS.map(k => field(k, t(`ice.f.${k}`), I[k], k === 'birth' ? 'date' : k === 'insPhone' ? 'tel' : 'text', [], 'data-ch="iceSet"'))}</div>
     ${I.contacts.map((c, i) => html`<div class="row tight">${['name', 'rel', 'phone'].map(k => field(k, t(`ice.c.${k}`, {n: i + 1}), c[k], k === 'phone' ? 'tel' : 'text', [], `data-ch="iceC" data-i="${i}"`))}
@@ -94,7 +94,7 @@ const PET_LVL = ['info', '', 'bad'];
 /** Viajar con perro, gato o hurón: casilla y, si la marcas, lo que piden los países de la ruta y la vuelta a la UE. */
 function petView(R) {
   const on = !!S.settings.pet;
-  return html`<h2>🐾 ${t('pet.title')} ${hq('papeles.mascotas')}</h2>
+  return html`<h2>🐾 ${t('pet.title')} ${hq('papeles.mascotas')}${ans(t(on ? 'u.yes' : 'u.no'))}</h2>
   <label class="small"><input type="checkbox" data-ch="petSet" ${on ? 'checked' : ''}> ${t('pet.with')}</label>
   ${on ? petPlan(R.visited).map(x => html`<div class="warn ${PET_LVL[x.lvl]} small">${t(`pet.${x.k}`, {list: (x.cc || []).map(cname).join(', ')})}${x.src ? html` <span class="muted">(${link(PET_SRC[x.src].url, PET_SRC[x.src].name)})</span>` : ''}</div>`) : ''}`;
 }
@@ -130,7 +130,7 @@ function gearNote(R) {
 
 function packView(R) {
   const list = packing(R), p = packProgress(list), C = ctx(R), missing = missingItems(list, C).length, req = C.required;
-  return html`<h2 id="equipaje">${t('pack.title')} ${hq('papeles.equipaje')}</h2>
+  return html`<h2 id="equipaje">${t('pack.title')} ${hq('papeles.equipaje')}${ans(`${p.done}/${p.n}`)}</h2>
   <p class="small muted">${t('pack.progress', {done: p.done, n: p.n})}</p>
   ${PACK_GROUPS.map(g => { const b = p.by[g], items = list.filter(x => x.g === g); return html`<details class="task${b.n && b.done === b.n ? ' ok' : ''}"${openGroups.has(g) ? ' open' : ''}>
     <summary data-act="packOpen" data-g="${g}"><span class="tn">${t(`pack.g.${g}`)}</span><span class="tl">${b.done}/${b.n}</span></summary>

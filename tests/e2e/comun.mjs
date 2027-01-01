@@ -115,6 +115,10 @@ export async function pick(sel, pg = page) {
   if (await menu.count() && !await menu.evaluate(d => d.open)) await menu.locator('summary').click();
   await b.click();
 }
+/** «＋ Nueva ruta» desde una ruta ya hecha, en la pantalla Ruta. */
+export async function baseRoute(id) {
+  await page.click('main [data-act=newRoute]'); await page.selectOption('#newrBase', id); await page.click('[data-act=newRouteBase]');
+}
 /** Elige archivos como una persona: toca el botón del campo id y los da en el selector. mid(): qué pasa con el selector abierto. */
 export async function chooseFile(id, files, mid = () => {}) {
   const [ch] = await Promise.all([page.waitForEvent('filechooser'), pick(`label[for=${id}]`)]);

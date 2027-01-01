@@ -2,7 +2,7 @@
 // Avanza sola con el cuentakilómetros que apuntas en Hoy; el tramo se puede elegir a mano si te desvías.
 import {html, th} from '../html.js';
 import {t} from '../i18n.js';
-import {missing, hq} from '../helpitems.js';
+import {missing, hq, ans} from '../helpitems.js';
 import {S, DB, scn} from '../model.js';
 import {TERRAINS} from '../defaults.js';
 import {cname} from '../countries.js';
@@ -10,7 +10,7 @@ import {compute} from '../calc.js';
 import {stationFor, monthPower, muggy} from '../climate.js';
 import {kpi, options, link, actionBar, passTag, NUM_INPUT} from '../components.js';
 import {on, commit} from '../events.js';
-import {fmt, toast, here, haversine, fdate, month, list, days, shareText, numOrNull, inputNum, hoursAgo} from '../util.js';
+import {$, fmt, toast, here, haversine, fdate, month, list, days, shareText, numOrNull, inputNum, hoursAgo} from '../util.js';
 import {reliefAhead} from '../relief.js';
 import {eur} from '../money.js';
 import {kmBefore} from '../trip.js';
@@ -40,8 +40,9 @@ function reliefNext(R, i, kmIn) {
 
 /** Clima normal del mes en la estación del tramo: temperaturas de la estación y el resto de NASA POWER (estimado). */
 function climateNow(st, m) {
-  const p = monthPower(st, m);
-  return html`<h2>${t('er.climate', {st: st.name, m: month(m)})} ${hq('enruta.clima')}</h2><p>${t('er.temps', {max: fmt(st.tmax[m], 1), min: fmt(st.tmin[m], 1)})}${p ? html`<br>
+  const p = monthPower(st, m), short = `${fmt(st.tmax[m])}/${fmt(st.tmin[m])} °C`;
+  return html`<h2>${t('er.climate', {st: st.name, m: month(m)})} ${hq('enruta.clima')}${ans(short)}</h2>
+  <p>${t('er.temps', {max: fmt(st.tmax[m], 1), min: fmt(st.tmin[m], 1)})}${p ? html`<br>
     ${t('er.power', {rain: days(p.rdays), mm: fmt(p.prcp), wind: fmt(p.wind), strong: days(p.wdays), sun: fmt(p.sun, 1), wh: fmt(p.wh100)})}${muggy(p.hi, p.t) ? html` · <b>${t('er.muggy', {t: fmt(p.hi, 1)})}</b>` : ''}
     <span class="small muted">(${link(st.power.url, st.power.source_name)}, ${t('st.estimado')})</span>` : ''}</p>`;
 }
@@ -65,6 +66,7 @@ export function view() {
   const C = tripContext();
   if (!C) return html`<h1>${t('nav.tab.enruta')}</h1><p class="muted">${t('need.enruta')}</p><div class="btns"><a class="btn pri" href="#ruta">${t('need.goRoute')}</a></div>`;
   const {R, W, T, L, i, kmIn, toNext, fuel, real, P, engine, st} = C, V = S.vehicle, month = new Date().getMonth();
+  const tasks = T.overdue.length + T.maint.length;
   const FS = {ok: 'info', justo: '', no: 'bad'}; // clase del aviso; texto en er.fuel.*
   return html`<h1>${t('nav.tab.enruta')}</h1>
   <div class="card mgrid">
@@ -85,19 +87,19 @@ export function view() {
     ${hq('enruta.cifras', true)}
   </div>
   ${engine ? html`<p class="small muted">${real ? real.from === 'lleno' ? t('er.l.full', {odo: fmt(real.odo)}) : t('er.l.manual') : t('er.l.plan')}${real?.used ? t('er.l.used', {l: fmt(real.used)}) : ''}.</p>` : ''}
-  <h2>${t('er.next', {name: L.B.name})} <span class="small muted">· ${cname(L.B.country)}</span> ${hq('enruta.siguiente')}</h2>
+  <h2>${t('er.next', {name: L.B.name})} <span class="small muted">· ${cname(L.B.country)}</span> ${hq('enruta.siguiente')}${ans(`${fmt(W.auto ? toNext : L.km)} km`)}</h2>
   <p>${L.l.terrain === 'ferry' ? html`⛴ ${TERRAINS.ferry}${L.ferryEur ? ` · ${eur(L.ferryEur)}` : ''}` : html`${fmt(L.km)} km · ${TERRAINS[L.l.terrain]}${engine ? ` · ${fmt(L.liters)} l` : ''}${L.toll ? ` · ${t('er.toll', {v: eur(L.toll, 2, L.A.country)})}` : ''}${W.auto ? ` · ${t('er.left', {km: fmt(toNext)})}` : ''}`}</p>
   ${reliefNext(R, i, kmIn)}
-  ${!engine ? missing('enruta.combustible', t('veh.bike')) : html`<h2>${t('er.fuel')} ${hq('enruta.combustible')}</h2>
+  ${!engine ? missing('enruta.combustible', t('veh.bike')) : html`<h2>${t('er.fuel')} ${hq('enruta.combustible')}${ans(T.fuelNext && t(`er.fuel.${T.fuelState}`))}</h2>
   ${T.fuelNext ? html`<div class="warn ${FS[T.fuelState] ?? ''}"><b>${FS[T.fuelState] != null ? t(`er.fuel.${T.fuelState}`) : ''}</b>. ${th('er.fuel.next', {name: html`<b>${T.fuelNext.name}</b>`, km: fmt(T.toFuel), l: fmt(T.need)})}</div>` : html`<p class="muted">${t('er.fuel.none')}</p>`}`}
   ${nearSites(R, i, kmIn)}
   ${landView()}
-  <h2>${t('er.border')} ${hq('enruta.frontera')}</h2>
+  <h2>${t('er.border')} ${hq('enruta.frontera')}${ans(T.nextBorder ? cname(T.nextBorder.to) : t('fold.a.none'))}</h2>
   ${T.nextBorder ? html`<p>${T.nextBorder.via === 'ferri' ? '⛴' : '🛂'} ${cname(T.nextBorder.from)} → ${cname(T.nextBorder.to)} · ${T.nextBorder.A.name} → ${T.nextBorder.B.name} · ${t('er.border.at', {km: fmt(Math.max(0, kmBefore(R.legs, T.nextBorder.i) - T.km)), done: T.nextBorder.done, n: T.nextBorder.steps.length})} <a href="#fronteras">${t('er.see')}</a></p>` : html`<p class="muted">${t('er.border.none')}</p>`}
-  <h2>${t('ready.title')} ${hq('enruta.listo')}</h2>
+  <h2>${t('ready.title')} ${hq('enruta.listo')}<span class="fold-a" id="readyAns"></span></h2>
   <div id="ready" aria-live="polite"><p class="small muted">${t('ready.checking')}</p></div>
   ${retView(L)}
-  <h2>${t('nav.tab.mantenimiento')} ${hq('enruta.mantenimiento')}</h2>
+  <h2>${t('nav.tab.mantenimiento')} ${hq('enruta.mantenimiento')}${ans(tasks ? t('fold.a.tasks', {n: tasks}) : '')}</h2>
   ${!V.maint?.tasks?.length || V.maint.odo == null ? html`<p class="muted">${th('er.maint.setup', {link: html`<a href="#mantenimiento">${t('nav.tab.mantenimiento')}</a>`})}</p>`
     : T.maint.length || T.overdue.length ? html`<ul class="dense">${T.overdue.map(x => html`<li class="bad">${t('er.maint.over', {task: x.t.name.split(':')[0]})}</li>`)}${T.maint.map(x => html`<li>${x.inKm <= 0 ? t('er.maint.now', {task: x.t.name.split(':')[0]}) : t('er.maint.in', {km: fmt(x.inKm), task: x.t.name.split(':')[0]})}</li>`)}</ul>` : html`<p class="muted">${t('er.maint.none')}</p>`}
   ${meteoView(R, i)}
@@ -112,7 +114,7 @@ const nextStops = (R, i, n = 4) => [...new Map(R.legs.slice(i).map(r => [r.B.id 
 function meteoView(R, i) {
   const M = S.live.meteo, stops = nextStops(R, i), names = stops.map(p => p.name).join();
   const pts = M && M.points.map(p => p.name).join() === names ? M.points : null, warn = pts ? meteoWarnings(pts, S.vehicle) : [];
-  return html`<h2>${t('er.wx')} ${hq('enruta.tiempo')}</h2>
+  return html`<h2>${t('er.wx')} ${hq('enruta.tiempo')}${ans(pts && dayShort(pts[0].days[0]))}</h2>
   ${actionBar('', html`<button class="pri" data-act="meteoGet">${pts ? t('er.wx.update') : t('er.wx.get')}</button>`)}
   ${pts ? html`${warn.length ? html`<div class="warn">⚠ ${warn.slice(0, 4).join(' · ')}${warn.length > 4 ? '…' : ''}</div>` : ''}
     <div class="scroll"><table class="stack"><thead><tr><th>${t('er.stop')}</th>${pts[0].days.map(x => html`<th>${x.d.slice(8)}/${x.d.slice(5, 7)}</th>`)}</tr></thead><tbody>
@@ -122,6 +124,8 @@ function meteoView(R, i) {
     : html`<p class="small muted">${t('er.wx.offline', {n: METEO_DAYS, stops: list(stops.map(p => p.name))})}</p>`}`;
 }
 
+/** El tiempo de un día en corto: icono y temperaturas. */
+const dayShort = x => `${meteoIcon(x.code)} ${Math.round(x.max)}°/${Math.round(x.min)}°`;
 /** Una casilla de la tabla de 5 días: icono, máx./mín. y, si los hay, lluvia, rachas y polvo. */
 function dayCell(x) {
   const gust = x.gust ?? x.wind; // previsiones guardadas antes de pedir las rachas
@@ -217,7 +221,7 @@ export async function refreshAhead() {
 /** Los siguientes sitios útiles de OpenStreetMap por delante, con sus filtros plegados. */
 function nearSites(R, i, kmIn) {
   const have = allSites().length > 0, found = have ? sitesAhead(sitesOnRoute(R.legs), R.legs, i, kmIn) : [];
-  return html`<h2>${t('er.sites')} ${hq('enruta.sitios')}</h2>
+  return html`<h2>${t('er.sites')} ${hq('enruta.sitios')}${ans(have ? fmt(found.length) : '')}</h2>
   <details class="filt"><summary class="small">${siteCats().map(k => SITE_CATS[k].icon).join(' ') || t('er.sites.none')} · ${t('er.sites.within', {km: siteKm()})}</summary>${siteFilters()}</details>
   ${!have ? html`<p class="muted small">${th('er.sites.empty', {link: html`<a href="#mapa">${t('nav.tab.mapa')}</a>`})}</p>`
     : found.length ? html`<ul class="stops dl">${found.map(x => siteRow(x, x.ahead, true))}</ul>` : html`<p class="muted small">${t('er.sites.nothing', {km: 400})}</p>`}`;
@@ -229,7 +233,7 @@ function nearSites(R, i, kmIn) {
  */
 function retView(L) {
   const P = S.ret, st = retStatus(P), E = emergency(L.A.country), STC = ['info', '', 'bad'];
-  return html`<h2>🆘 ${t('ret.title')} ${hq('enruta.regreso')}</h2>
+  return html`<h2>🆘 ${t('ret.title')} ${hq('enruta.regreso')}${ans(P.sent ? '✅' : '')}</h2>
   ${st ? html`<div class="warn ${STC[st.lvl]}">${st.text}</div>` : ''}
   <div class="retgrid">
     <div><label for="ret_due">${t('ret.due')}</label><input id="ret_due" type="datetime-local" data-ch="retSet" data-k="due" value="${P.due || ''}"></div>
@@ -262,7 +266,10 @@ const wxFail = () => /\b429\b/.test(S.live.net?.meteo?.err || '') ? t('er.wx.lim
 /** Rellena «¿Listo para desconectar?» (los mapas guardados se leen de la caché, sin repintar la pantalla). */
 async function fillReady() {
   const R = compute(scn()), data = await readyData(R), box = document.getElementById('ready');
-  if (box) box.innerHTML = String(readyList(readyItems(R, data)));
+  if (!box) return;
+  const items = readyItems(R, data), miss = items.filter(x => x.st === 'bad' || x.st === 'warn').length;
+  box.innerHTML = String(readyList(items));
+  $('#readyAns').textContent = miss ? t('fold.a.miss', {n: miss}) : '✅';
 }
 on('click', 'readyGet', async el => {
   if (!navigator.onLine) return toast(t('er.wx.needNet'));
