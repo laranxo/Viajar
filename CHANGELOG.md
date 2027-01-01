@@ -9,9 +9,9 @@ Cómo se escribe (lo comprueba `npm test`):
 - Los cambios que no tocan la app (solo mapas o datos publicados por los workflows) van en la versión que estaba al fusionarlos.
 
 ## 2.376.0 · 2027-01-01
-- Apuntar, crear y corregir se hace siempre en la misma ventana, con «Guardar» y «Cancelar»: gastos, repostajes, averías, tareas, papeles, talleres, diarios, vehículos y datos de Países. Hasta «Guardar» no se crea ni se cambia nada. (PR 313)
-- Para corregir algo, toca su línea y «✎ Editar». Un gasto sale igual en Hoy y en Gastos, y ahí puedes cambiarlo todo: importe, moneda, fecha, litros, cuentakilómetros, noche, quién pagó… (PR 313)
-- «Hecho hoy», en Mantenimiento, abre la ventana ya rellena para añadir el coste o el taller. Si luego corriges el coste del arreglo, cambia también en Gastos. Las tareas ya se pueden renombrar. (PR 313)
+- Apuntar, crear y corregir se hace siempre en la misma ventana, con «Guardar» y «Cancelar»: gastos, repostajes, averías, tareas, papeles, talleres, diarios, vehículos y datos de Países. Hasta «Guardar» no se crea ni se cambia nada. (PR 314)
+- Para corregir algo, toca su línea y «✎ Editar». Un gasto sale igual en Hoy y en Gastos, y ahí puedes cambiarlo todo: importe, moneda, fecha, litros, cuentakilómetros, noche, quién pagó… (PR 314)
+- «Hecho hoy», en Mantenimiento, abre la ventana ya rellena para añadir el coste o el taller. Si luego corriges el coste del arreglo, cambia también en Gastos. Las tareas ya se pueden renombrar. (PR 314)
 
 ## 2.375.0 · 2027-01-01
 - Cada ruta es ahora un viaje entero: lleva su diario, sus gastos, su presupuesto («Dinero disponible» y cómo duermes) y su vehículo. Al elegir otra, cambia todo; al volver, sigue como estaba. (PR 312)
