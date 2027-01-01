@@ -174,7 +174,7 @@ test('Hoy: hasta 6 fotos por día, cada una con ver y quitar, y el texto largo d
   assert.match(v, /data-act="dayPhotoDel" data-id="dia_a"/);
   assert.match(v, /data-act="dayPhotoSee" data-id="dia_a"/);
   assert.match(v, /<input type="file" id="h_photo" accept="image\/\*" multiple data-ch="dayPhoto" data-id="" hidden>/);
-  assert.match(v, /<textarea id="h_n" rows="3" maxlength="4000">Llegada a Tánger\.\nCena en el puerto\.<\/textarea>/);
+  assert.match(v, /<textarea id="h_n" rows="2" maxlength="4000">Llegada a Tánger\.\nCena en el puerto\.<\/textarea>/);
   assert.match(v, /data-hq="hoy\.fotos"/);
   S.days[0].photos = Array.from({length: DAY_MAX}, (_, i) => 'dia_' + i);
   v = String(hoy.view());
@@ -202,7 +202,7 @@ test('Hoy: quitar una foto la borra del móvil; guardar el día deja vaciar el t
   for (const [k, v] of Object.entries({h_odo: '100000', h_c: 'MA', h_name: '', h_kind: '', h_n: '  '})) els.set('#' + k, f(v));
   await handler('submit', 'hoyDay')();
   assert.equal(S.days[0].notes, '', 'el texto del día se puede borrar');
-  assert.equal(S.days[0].place.name, 'Camping <Atlas>', 'lo demás se conserva');
+  assert.equal(S.days[0].place.name, '', 'y el sitio: lo que se ve es lo que se guarda');
   hoy.leave();
 });
 

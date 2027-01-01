@@ -476,11 +476,12 @@ button.hq.corner{position:absolute;top:6px;right:6px;margin:0}
   .cdn-a>.cdn-st{grid-column:1}
   .cdn-a>.cdn-map{grid-column:2;align-self:start;position:sticky;top:calc(64px + env(safe-area-inset-top));margin:0}
 }
-/* Fotos del día en Hoy (D-06): miniaturas con su ✕ y «Añadir fotos» */
-.day-ph .ph-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.day-ph .ph{display:inline-flex;align-items:flex-start;gap:2px}
+/* Hoy: «Donde estoy» y «Añadir fotos» juntos, y las fotos del día (D-06) con su ✕ */
+.day-ph{align-items:center;margin-bottom:8px}.day-ph .ph-menu>summary{justify-content:center;text-align:center}.ph-row{margin-bottom:8px}
+.ph-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ph{display:inline-flex;align-items:flex-start;gap:2px}
 .ph-see{padding:0;border:0;background:none;min-height:0}.ph-see img{width:64px;height:64px;object-fit:cover;border-radius:6px;display:block;background:var(--line)}
 img.ph-none{display:none}
-#h_n{width:100%;box-sizing:border-box;resize:vertical}
+#h_n{width:100%;box-sizing:border-box;resize:vertical;field-sizing:content;min-height:3.4em;max-height:40vh}
 /* Libro del viaje (js/views/libro.js, js/book.js): en papel o PDF, sin botones y con las fotos enteras */
 .lb-kpis{display:flex;flex-wrap:wrap;gap:6px 16px;padding:0;list-style:none}.lb-kpis b{font-size:1.15em}
 .lb-map-box .lb-map{width:100%;height:auto;display:block}

@@ -59,13 +59,13 @@ function refocus(b) {
  * Lo escrito y sin guardar en los formularios de la pantalla de debajo («El día», «Apuntar gasto»), para devolverlo a su
  * sitio después de repintar: corregir un apunte no borra la nota que tenías a medias.
  */
-function keepTyped() {
-  const sel = '#main form :is(input,select,textarea)[id]'; // i18n: no (selector)
+function keepTyped(form) {
+  const sel = `#main ${form} :is(input,select,textarea)[id]`; // i18n: no (selector)
   const was = [...globalThis.document?.querySelectorAll?.(sel) || []].filter(x => x.type !== 'file' && dirty(x)).map(x => [x.id, x.value, x.checked]);
   return () => { for (const [id, value, checked] of was) { const x = document.getElementById(id); if (x && !dirty(x)) Object.assign(x, x.type === 'checkbox' ? {checked} : {value}); } };
 }
-/** Guarda y repinta (o lo que haga done) sin perder lo que hubiera a medio escribir en la pantalla. */
-export async function commitTyped(done = commit) { const back = keepTyped(), ok = await done(); back(); return ok; }
+/** Guarda y repinta (o lo que haga done) sin perder lo que hubiera a medio escribir en la pantalla (o solo en el formulario form). */
+export async function commitTyped(done = commit, form = 'form') { const back = keepTyped(form), ok = await done(); back(); return ok; }
 
 /** Guarda lo escrito y cierra; el segundo toque no lo apunta dos veces (el cambio del día puede tardar unos segundos). */
 export async function saveForm(form) {

@@ -15,6 +15,7 @@ import {peopleOf, lastPayer} from './split.js';
 import {compress, showPhoto} from './photos.js';
 import {options, countryOptions, fullOptions, photoMenu, NUM_INPUT} from './components.js';
 import {on, commit} from './events.js';
+import {commitTyped} from './formui.js';
 import {$, fmt, fdate, today, toast, locate, toNum, sure} from './util.js';
 
 /** Foto del próximo ticket (se guarda con el apunte) y pantalla donde se eligió: la de Hoy no pasa a un apunte de Gastos. */
@@ -69,8 +70,10 @@ export function quickForm({J, date, country, cur, last = {}, odo = '', city = ''
     </div>
     <div class="chips four">${cs.slice(0, TOP_CATS).map(catChip)}</div>
     <details class="fx"><summary class="small">${dated ? t('exp.moreFields') : t('hoy.more')} ${hq(more)}</summary>
+    <p class="small">${t('hoy.otherCats')}</p>
     <div class="chips">${cs.slice(TOP_CATS).map(catChip)}</div>
     ${cats ? html`<div class="row tight">${catsLink()}</div>` : ''}
+    <p class="small">${t('hoy.extra')}</p>
     ${people.length > 1 ? html`<div class="row">${payerFields('q', people, entriesOf(J.id))}</div>` : ''}
     <div class="wide-field"><label for="q_n">${t('hoy.noteOpt')}</label><input id="q_n" placeholder="${t('hoy.noteEg')}"></div>
     <div class="btns">${ticket()}</div>
@@ -91,6 +94,13 @@ export function quickForm({J, date, country, cur, last = {}, odo = '', city = ''
 
 // la línea de lo que se va a guardar, al día con lo que se cambie en «Más»
 const syncDef = () => { const d = $('#q_date'); $('#q_def').textContent = defText(d && (d.value || today()), $('#q_c').value, $('#q_by')?.value); };
+/** Tras repintar y devolver lo escrito: la línea de lo que se guarda, el cambio y, si había litros, el repostaje abierto. */
+export function syncQuick() {
+  if (!$('#q_def')) return;
+  syncDef();
+  if ($('#q_l').value || $('#q_odo').value) { $('#q_fuel').hidden = false; $('#qf [data-fuel]')?.setAttribute('aria-expanded', 'true'); } // i18n: no (selector)
+  $('#q_amt').dispatchEvent(new Event('input', {bubbles: true}));
+}
 globalThis.document?.addEventListener?.('change', e => { if (e.target.closest?.('#qf')) syncDef(); });
 
 /** El botón del ticket del apunte que aún no está guardado: cámara o galería y, si ya hay, verla o borrarla. */
@@ -126,7 +136,7 @@ on('submit', 'quick', async (form, e) => {
   photo = null;
   const kind = kindOfCat(S.settings, cat), v = {v: `${fmt(amount, 2)} ${cur}`, cat: catName({cat, kind}, S.settings)};
   toast((kind === 'ingreso' ? t('hoy.addedInc', v) : t('hoy.addedExp', v)) + ($('#q_dodo') && (odo || sleep) ? ' ' + t('exp.toDiary') : ''));
-  return commit();
+  return commitTyped(commit, '#hf'); // «El día» a medio escribir no se pierde
 });
 
 /** «Pagó» y «Para» del formulario (pre: e en Gastos, q en Hoy), solo si el diario tiene dos personas o más. */
