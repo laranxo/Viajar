@@ -1,8 +1,14 @@
 // Pruebas del registro diario (sin DOM). Ejecutar: npm test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {saveDay, lastUsed, bumpOdo, tripDates, daily, averages, forecast, planLifePerDay, FORECAST_MIN_DAYS} from '../js/journal.js';
+import {saveDay, dayFromExpense, lastUsed, suggested, bumpOdo, tripDates, daily, averages, forecast, planLifePerDay, FORECAST_MIN_DAYS} from '../js/journal.js';
 import {realConsumption, isFull} from '../js/consumo.js';
+import {fresh} from './helpers.mjs';
+import {S, DB, newScenario, tripKey} from '../js/model.js';
+import {applyRoute, undo} from '../js/route.js';
+import {editExpense} from '../js/expenses.js';
+import {routeCountryOptions} from '../js/components.js';
+import {calcCard} from '../js/fxcalc.js';
 
 let n = 0;
 const id = () => 'd' + ++n;
@@ -27,10 +33,64 @@ test('el día creado por un gasto pasa a ser tuyo al guardarlo a mano', () => {
 
 test('propone el país, la moneda y el pago del último apunte', () => {
   const E = [{date: '2027-01-01', country: 'ES', cur: 'EUR', pay: 'tarjeta'}, {date: '2027-01-03', country: 'MA', cur: 'MAD', pay: 'efectivo'}];
-  assert.deepEqual(lastUsed(E, []), {country: 'MA', cur: 'MAD', pay: 'efectivo'});
+  assert.deepEqual(lastUsed(E, []), {country: 'MA', cur: 'MAD', pay: 'efectivo', scenario: null});
   // el día más reciente manda sobre el país: ya en Mauritania, la moneda MAD no vale
-  assert.deepEqual(lastUsed(E, [{date: '2027-01-04', country: 'MR'}]), {country: 'MR', cur: null, pay: 'efectivo'});
-  assert.deepEqual(lastUsed([], []), {country: null, cur: null, pay: null});
+  assert.deepEqual(lastUsed(E, [{date: '2027-01-04', country: 'MR'}]), {country: 'MR', cur: null, pay: 'efectivo', scenario: null});
+  assert.deepEqual(lastUsed([], []), {country: null, cur: null, pay: null, scenario: null});
+});
+
+/** Escenarios nuevos de dos rutas base: Marruecos (por un tramo suyo) y esquí en Andorra. */
+const twoRoutes = () => {
+  fresh();
+  const ma = newScenario(DB.routes.find(r => r.legs.some(l => /^MA/.test(DB.places.find(p => p.id === l[1])?.country)))), ski = newScenario(DB.routes.find(r => r.id === 'R_AD_SKI'));
+  S.scenarios.push(ma, ski);
+  return {ma, ski};
+};
+
+test('al cambiar de ruta se proponen el país de salida y la moneda de la nueva, no los del viaje anterior', () => {
+  const {ma, ski} = twoRoutes(), E = [{date: '2026-12-20', country: 'MA', cur: 'MAD', pay: 'efectivo'}];
+  assert.deepEqual(suggested(E, [], ma), {country: 'MA', cur: 'MAD', pay: 'efectivo'}, 'en su ruta, lo último');
+  assert.deepEqual(suggested(E, [], ski), {country: 'ES', cur: 'EUR', pay: 'efectivo'}, 'en la de esquí, su salida');
+  assert.deepEqual(suggested([{...E[0], scenario: ma.id}], [], ski), {country: 'ES', cur: 'EUR', pay: 'efectivo'});
+  assert.equal(suggested(E, [{date: '2026-12-21', country: 'MA', scenario: ma.id}], ski).cur, 'EUR', 'tampoco el país del último día');
+  assert.equal(suggested([...E, {date: '2026-12-22', country: 'AD', cur: 'EUR'}], [], ski).country, 'AD', 'ya en Andorra, Andorra');
+  assert.deepEqual(suggested([], [], ski), {country: 'ES', cur: 'EUR', pay: null});
+});
+
+test('apuntado con la ruta en uso, se propone aunque el país no salga en ella; con la ruta vacía, lo último', () => {
+  const {ski} = twoRoutes();
+  assert.equal(suggested([{date: '2026-12-22', country: 'GB', cur: 'GBP', scenario: ski.id}], [], ski).cur, 'GBP');
+  assert.equal(suggested([{date: '2026-12-22', country: 'MA', cur: 'USD'}], [], {id: 'x', legs: []}).cur, 'USD');
+  // otra ruta en el mismo escenario: lo apuntado con la de antes deja de contar
+  S.expenses.push({id: 'e', date: '2026-12-22', country: 'MA', cur: 'MAD', scenario: ski.id});
+  assert.equal(suggested(S.expenses, [], ski).cur, 'MAD');
+  applyRoute(ski, DB.routes.find(r => r.id === 'R_AD_SKI'));
+  assert.equal(suggested(S.expenses, [], ski).cur, 'EUR');
+  S.active = ski.id; undo(ski);
+  assert.equal(suggested(S.expenses, [], ski).cur, 'MAD', 'al deshacer vuelve a contar');
+  // el día de hoy guardado con la ruta anterior no tapa el gasto apuntado después con la nueva
+  const two = [{date: '2026-12-22', country: 'FR', cur: 'EUR', scenario: tripKey(ski)}];
+  assert.equal(suggested(two, [{date: '2026-12-22', country: 'MA'}], ski).country, 'FR');
+  // lo reservado para más adelante no cuenta; para un día pasado, lo de entonces
+  assert.equal(suggested([...two, {date: '2099-01-01', country: 'GB', cur: 'GBP', scenario: tripKey(ski)}], [], ski).country, 'FR');
+  assert.equal(suggested([{date: '2026-12-10', country: 'MA', cur: 'MAD'}, ...two], [], ski, '2026-12-11').cur, 'MAD');
+});
+
+test('el día guarda la ruta con la que se apuntó; corregir su nota con otra en uso no la cambia, cambiar el país sí', () => {
+  const days = [], x = {journal: 'j', date: '2026-12-20'};
+  saveDay(days, {...x, scenario: 'a', country: 'MA'}, id);
+  assert.equal(days[0].scenario, 'a');
+  saveDay(days, {...x, scenario: 'b', country: 'MA', notes: 'Lluvia'}, id);
+  assert.equal(days[0].scenario, 'a');
+  saveDay(days, {...x, scenario: 'b', country: 'ES'}, id);
+  assert.equal(days[0].scenario, 'b');
+  assert.equal(dayFromExpense(days, {...x, date: '2026-12-21', scenario: 'b', country: 'ES', odo: 5}, id).scenario, 'b');
+});
+
+test('la calculadora de cambio pasa a la moneda del país nuevo', () => {
+  fresh();
+  const from = c => String(calcCard(c, 'hoy.calc')).match(/id="cx_from"[^]*?<option value="(\w+)" selected/)?.[1];
+  assert.deepEqual(['MA', 'MA', 'ES', 'MA'].map(from), ['MAD', 'MAD', 'EUR', 'MAD']);
 });
 
 test('el cuentakilómetros solo pone al día Mantenimiento si es mayor', () => {
@@ -137,4 +197,36 @@ test('previsión final: solo con FORECAST_MIN_DAYS días con apuntes (sin apunte
   assert.equal(forecast(daily(gap, []), R, gap, {overall: null}).ready, false, '2 días con gasto aunque haya 5 fechas');
   const inc = [...gap, {date: '2027-01-03', kind: 'ingreso', cat: 'trabajo', eur: 200}];
   assert.equal(forecast(daily(inc, []), R, inc, {overall: null}).ready, false, 'un ingreso no es un día con gasto');
+});
+
+test('corregir un apunte: importe, moneda, país y su día; el cambio guardado solo se busca de nuevo si hace falta', async () => {
+  const {ski} = twoRoutes(); S.active = ski.id;
+  const e = {id: 'e', journal: 'j1', date: '2027-01-01', country: 'MA', cat: 'vida', amount: 100, cur: 'MAD', rate: 10, rateKind: 'propio', eur: 10, notes: '', pay: 'efectivo', odo: 500};
+  const x = {date: e.date, country: 'MA', cat: 'vida', amount: 50, cur: 'MAD', notes: 'Cena', pay: 'tarjeta'};
+  S.expenses.push(e);
+  S.days.push({id: 'd', journal: 'j1', date: e.date, country: 'MA', from: 'gasto'}, {id: 'd2', journal: 'j1', date: '2026-12-31', country: 'MA'});
+  await editExpense(e, x);
+  assert.deepEqual([e.eur, e.rate, e.notes, e.pay, e.scenario], [5, 10, 'Cena', 'tarjeta', undefined]);
+  await editExpense(e, {...x, cur: 'EUR', country: 'ES'});
+  assert.deepEqual([e.amount, e.cur, e.eur, e.rate, e.country], [50, 'EUR', 50, 1, 'ES']);
+  assert.deepEqual(S.days.map(d => [d.id, d.country]).sort(), [['d', 'ES'], ['d2', 'MA']], 'el día que creó el apunte sigue a su país; los demás no');
+  // importado sin cambio: el total en euros no se toca si no cambian importe ni moneda
+  const i = {...e, cur: 'MAD', rate: null, rateKind: 'propio', eur: 7};
+  await editExpense(i, {...x, country: 'ES'});
+  assert.equal(i.eur, 7);
+  await editExpense(i, {...x, amount: 100, country: 'ES'});
+  assert.equal(i.eur, 14, 'sin cambio guardado, el que sale de sus euros');
+  // otra fecha: su día se va con él, con su cuentakilómetros; un gasto sin km ni noche no toca el día de otro
+  await editExpense(e, {...x, cur: 'EUR', country: 'FR', date: '2027-01-03'});
+  assert.deepEqual(S.days.filter(d => d.id === 'd').map(d => [d.date, d.country, d.odo]), [['2027-01-03', 'FR', 500]]);
+  const cafe = {...e, id: 'c', odo: null}; S.expenses.push(cafe);
+  await editExpense(cafe, {...x, cur: 'EUR', country: 'ES', date: '2027-01-03'});
+  assert.equal(S.days.find(d => d.id === 'd').country, 'FR');
+});
+
+test('al apuntar, los países de la ruta en uso salen los primeros', () => {
+  const {ski} = twoRoutes(); S.active = ski.id;
+  const cs = [...String(routeCountryOptions('MA')).matchAll(/value="(\w+)"/g)].map(m => m[1]);
+  assert.deepEqual(new Set(cs.slice(0, 2)), new Set(['ES', 'AD']));
+  assert.equal(new Set(cs).size, cs.length); assert.match(String(routeCountryOptions('MA')), /value="MA" selected/);
 });

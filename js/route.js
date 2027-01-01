@@ -3,7 +3,7 @@
 // (km, peaje, ferri, tipo de vía, noches y visita en la llegada, lo que se evita en ese tramo). Sin DOM: se prueba con node --test.
 import {place, newScenario} from './model.js';
 import {findFerry} from './geo.js';
-import {haversine, KM_LAT, kmLon} from './util.js';
+import {haversine, KM_LAT, kmLon, uid} from './util.js';
 
 /** Tramo nuevo entre dos lugares: «Ferri» si hay una línea de ferri entre ellos. */
 export const newLeg = (a, b, terrain = 'convencional') => ({a, b, terrain: findFerry(a, b) ? 'ferry' : terrain === 'ferry' ? 'convencional' : terrain, km: null, toll: null, ferryEur: null});
@@ -165,7 +165,7 @@ export const applyRoute = (sc, r = null) => replaceRoute(sc, r ? newScenario(r) 
 /** Lo mismo con una ruta ya montada (la de «Nueva ruta»). */
 export function replaceRoute(sc, next) {
   remember({...snap(sc), all: structuredClone(sc)});
-  become(sc, {...next, id: sc.id});
+  become(sc, {...next, id: sc.id, trip: uid()}); // mismo id, otro viaje (model.tripKey)
 }
 /** El escenario sc (el mismo objeto) pasa a tener justo los datos de x. */
 function become(sc, x) { for (const k of Object.keys(sc)) delete sc[k]; Object.assign(sc, structuredClone(x)); }

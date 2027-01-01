@@ -190,7 +190,8 @@ export function mergeSync(st, pkg, sent = {}) {
   // lo que apuntaba a un escenario o vehículo que ahora lleva el id del otro móvil
   const id = x => n.ids[x] ?? x;
   state.active = id(state.active); state.vehicleId = id(state.vehicleId);
-  state.journals = (state.journals || []).map(j => j.scenario ? {...j, scenario: id(j.scenario)} : j);
+  state.journals ||= [];
+  for (const k of ['journals', 'expenses', 'days']) if (Array.isArray(state[k])) state[k] = state[k].map(x => x.scenario ? {...x, scenario: id(x.scenario)} : x);
   // fotos y archivos: los de este móvil; los de otro no llegan (un envío manipulado podría nombrar fotos de aquí y
   // borrarlas al borrar el día o el documento)
   for (const [k, f] of LOCAL_FILES) {

@@ -4,14 +4,14 @@ import {getLang, t} from '../i18n.js';
 import {missing, hq, ans, titled} from '../helpitems.js';
 import {askForum} from '../forum.js';
 import {S, startOf, DB, scn, journal} from '../model.js';
-import {currencies, ccur} from '../countries.js';
+import {currencies} from '../countries.js';
 import {compute} from '../calc.js';
 import {options, field, readFields, actionBar, countryOptions} from '../components.js';
 import {on, commit, render} from '../events.js';
 import {$, fmt, today, uid, toast, shortName, fdate, days, download, slug} from '../util.js';
 import {cash} from '../money.js';
 import {PLANS, defaultMaint, genericMaint, applyPlan, interval, taskStatus, tripDue, shownTask, LOG_KINDS, LOG_ICON, logRows, doneLog} from '../maint.js';
-import {entriesOf, daysOf, lastUsed} from '../journal.js';
+import {entriesOf, daysOf, suggested} from '../journal.js';
 import {addExpense} from '../expenses.js';
 import {xlsx} from '../xlsx.js';
 import {vtype} from '../vehicles.js';
@@ -102,7 +102,7 @@ function logView(m) {
 
 /** Formulario de un apunte del historial (nuevo: también «Apuntar el coste en Gastos»). */
 function logForm(x, isNew = false) {
-  const L = lastUsed(entriesOf(journal().id), daysOf(journal().id));
+  const L = suggested(entriesOf(journal().id), daysOf(journal().id));
   const linked = x.expense ? 'disabled' : ''; // el coste ya está en Gastos: se cambia allí (un solo sitio)
   return html`<div class="card" id="mLogForm" data-id="${isNew ? '' : x.id}">
     <div class="row">${field('kind', t('maint.log.kind'), x.kind, 'select', LOG_KINDS.map(k => [k, `${LOG_ICON[k]} ${kind(k)}`]))}
@@ -110,7 +110,7 @@ function logForm(x, isNew = false) {
     <div class="row">${field('title', t('maint.log.title'), x.title || '', 'text')}${field('place', t('maint.log.place'), x.place || '', 'text')}</div>
     <div class="row">${field('fix', t('maint.log.fix'), x.fix || '', 'text')}${field('parts', t('maint.log.parts'), x.parts || '', 'text')}</div>
     <div class="row">${field('shop', t('maint.log.shop'), x.shop || '', 'text')}${field('cost', t('maint.log.cost'), x.cost, 'number', [], linked)}
-      ${field('cur', t('hoy.cur'), x.cur || L.cur || ccur(L.country), 'select', currencies().map(c => [c, c]), linked)}</div>
+      ${field('cur', t('hoy.cur'), x.cur || L.cur, 'select', currencies().map(c => [c, c]), linked)}</div>
     ${field('note', t('j.th.note'), x.note || '', 'text')}
     ${!x.expense ? html`<div class="row"><label class="btn"><input type="checkbox" id="mLogExp" checked> ${t('maint.log.toExpense')}</label>
       <div><label for="mLogC">${t('hoy.country')}</label><select id="mLogC">${countryOptions(L.country)}</select></div></div>` : html`<p class="small muted">${t('maint.log.inExpenses')}</p>`}

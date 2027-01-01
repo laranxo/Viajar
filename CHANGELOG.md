@@ -12,6 +12,11 @@ Cómo se escribe (lo comprueba `npm test`):
 - «＋ Nueva ruta» lleva siempre a la misma pantalla, elijas lo que elijas: nombre, salida y llegada, paradas de en medio, fecha y días. Solo cambia lo que viene relleno, y hasta «Crear ruta» no se guarda nada. (PR 308)
 - Cada ruta tiene su propia fecha de salida: cambiarla en una ya no cambia las demás. Las que tienes conservan la de ahora. (PR 308)
 
+## 2.368.1 · 2027-01-01
+- Al cambiar de ruta, «Apuntar gasto», Gastos, el historial de Mantenimiento y la calculadora de cambio proponen el país de salida y la moneda de la ruta nueva, no los del viaje anterior. (PR 307)
+- Un gasto ya apuntado se puede corregir entero: en Gastos › Apuntes, «✎ Editar» cambia el importe, la moneda, el país, la partida, la fecha, el pago y la nota. (PR 307)
+- Al elegir el país de un gasto, los de tu ruta salen los primeros y se propone su moneda. (PR 307)
+
 ## 2.368.0 · 2027-01-01
 - Botón «Mis rutas» en Ruta: enseña todas las que tienes, con sus km y días. Toca una y toda la app pasa a usarla. (PR 304)
 

@@ -116,11 +116,14 @@ test('Ajustes › Partidas: lista y botones; Hoy y Gastos sin las ocultas y con 
     assert.match(h, /data-act="goCats"/);
     assert.ok(!/<(button|option)[^>]*value="visados"/.test(h), 'la oculta no sale para apuntar');
   }
-  // ✎ en un apunte: selector con las partidas de su tipo y cambio guardado
-  handler('click', 'expCatEdit')({dataset: {id: 'x1'}});
-  assert.match(String(gastos()), /data-ch="expCat" data-id="x1"/);
-  await handler('change', 'expCat')({value: 'peajes', dataset: {id: 'x1'}});
-  assert.equal(S.expenses[0].cat, 'peajes');
+  // ✎ en un apunte: formulario con las partidas de su tipo (las ocultas no) y lo que tiene guardado
+  handler('click', 'expEdit')({dataset: {id: 'x1'}});
+  const ed = String(gastos());
+  assert.match(ed, /data-sub="expSave" data-id="x1"/);
+  assert.match(ed, /id="e_cat"[^]*?value="peajes"/);
+  handler('click', 'expEditNo')();
+  assert.doesNotMatch(String(gastos()), /id="ef"/);
+  S.expenses[0].cat = 'peajes';
   // renombrar a un nombre repetido: avisa y no cambia
   await handler('change', 'catName')(input('Autopistas', {type: 'text', kind: 'gasto', k: 'vida'}));
   assert.equal(expenseCats(st).vida, 'Gastos de vida');

@@ -11,7 +11,7 @@ import {on} from './events.js';
 import {homeCur, convert, cash, rateSource} from './money.js';
 
 /** Lo último que pusiste en la calculadora (se conserva al cambiar de pantalla). */
-const st = {amt: '', from: null, to: null, open: false, country: null};
+const st = {amt: '', from: null, to: null, open: false, country: null, base: null};
 const byId = id => globalThis.document?.getElementById(id);
 
 /** Moneda de destino por defecto: la tuya; si es la misma que la de origen, el euro (o el dólar si las dos son euro). */
@@ -36,13 +36,13 @@ function result() {
 const refresh = () => { const o = byId('cx_out'); if (o) o.innerHTML = String(result()); };
 
 /**
- * Calculadora plegable. country: país donde estás (su moneda sale de origen la primera vez y decide el cambio
- * paralelo si lo usas); key: clave de su «?» en la ayuda de la pantalla.
+ * Calculadora plegable. country: país donde estás (su moneda sale de origen y decide el cambio paralelo si lo
+ * usas; lo que elijas a mano se queda hasta que esa moneda cambie, por ejemplo al cambiar de ruta); key: clave de su «?» en la ayuda de la pantalla.
  */
 export function calcCard(country, key) {
   st.country = country;
-  st.from ||= ccur(country);
-  st.to ||= otherThan(st.from);
+  const base = ccur(country);
+  if (st.base !== base) { st.base = st.from = base; st.to = otherThan(base); }
   const curs = [...new Set([...currencies(), st.from, st.to])].map(c => [c, c]);
   return html`<details class="card" id="fxcalc" ${st.open ? 'open' : ''}><summary data-act="calcOpen">🧮 ${t('fx.calc')} ${hq(key)}</summary>
     <div class="row fxrow">
@@ -87,7 +87,12 @@ function updateConv(el) {
   if (f.out) f.out.textContent = convText({amount: toNum(f.amt?.value), cur: f.cur?.value, rate: toNum(f.rate?.value), country: f.country?.value});
 }
 on('input', 'conv', updateConv);
-on('change', 'conv', updateConv);
+on('change', 'conv', el => {
+  const {country, cur, rate} = convForm(el.form), was = cur?.value;
+  if (el === country && cur) cur.value = ccur(el.value); // otro país: se propone su moneda (se puede cambiar después)
+  if (rate && (el === cur || cur?.value !== was)) rate.value = ''; // el cambio escrito era de la otra moneda
+  updateConv(el);
+});
 
 /** Botón del formulario: lleva el importe y la moneda a la calculadora, la pone a convertir a tu moneda y la abre. */
 on('click', 'calcFrom', el => {

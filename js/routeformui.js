@@ -33,7 +33,7 @@ export function openRouteForm(kind, r = DB.routes[0]) {
   const cur = scn();
   const sc = kind === 'copy' ? Object.assign(structuredClone(cur), {id: uid(), name: t('scn.copy', {name: cur.name}), start: startOf(cur)})
     : Object.assign(kind === 'base' ? newScenario(r) : autoRoute(newScenario(null)), {start: nextStart()});
-  if (kind === 'copy') delete sc.autoName;
+  if (kind === 'copy') { delete sc.autoName; delete sc.trip; } // otro viaje (model.tripKey)
   const d = {sc, kind, st: S, slot: '', dirty: false, named: false, had: new Set(S.customPlaces.map(p => p.id))};
   // «Cambiar» la salida o la llegada: qué parada se sustituye
   d.swap = () => d.slot === 'start' ? 0 : d.slot === 'end' ? stopsOf(sc).length - 1 : null;
@@ -94,9 +94,11 @@ const stopAsking = () => html`<button class="sm" data-act="nrSlot" data-k="">${t
 function mid(ids) {
   const list = ids.slice(1, -1), n = ids.length;
   const row = (id, i) => html`<li class="nr-stop" data-s="${i}"><b>${place(id)?.name || id}</b> <span class="small muted">${cname(place(id)?.country)}</span>
-    ${moreMenu([i > 1 ? html`<button class="sm" data-act="stopUp">↑ ${t('stops.up')}</button>` : '', i < n - 2 ? html`<button class="sm" data-act="stopDown">↓ ${t('stops.down')}</button>` : '',
+    ${moreMenu([i > 1 ? html`<button class="sm" data-act="stopUp">↑ ${t('stops.up')}</button>` : '',
+      i < n - 2 ? html`<button class="sm" data-act="stopDown">↓ ${t('stops.down')}</button>` : '',
       dangerItem('stopDel', t('stops.del'))], {label: t('stops.more')})}</li>`;
-  return html`${list.length ? html`<details id="nrMid" ${list.length <= OPEN_MAX || D.edited ? 'open' : ''}><summary>${t('newr.mid.n', {n: list.length})}</summary><ol class="nr-mid">${list.map((id, i) => row(id, i + 1))}</ol></details>` : ''}
+  return html`${list.length ? html`<details id="nrMid" ${list.length <= OPEN_MAX || D.edited ? 'open' : ''}><summary>${t('newr.mid.n', {n: list.length})}</summary>
+      <ol class="nr-mid">${list.map((id, i) => row(id, i + 1))}</ol></details>` : ''}
     ${D.slot === 'mid' ? html`${addStopForm(D.sc, '', true)}${stopAsking()}` : html`<button class="sm" data-act="nrSlot" data-k="mid">＋ ${t('newr.addStop')}</button>`}`;
 }
 /** Con más paradas que estas, la lista sale plegada. */
@@ -115,7 +117,9 @@ export const untouched = (r, among = S.scenarios) => r && among.find(x => x.base
  * gratis con Pro encendida), va en lugar de la que está en uso, con Deshacer, y antes pregunta. Devuelve qué decir, o '' si no la ha creado.
  */
 function create() {
-  const {sc} = D, r = sc.base && DB.routes.find(x => x.id === sc.base), free = S.scenarios.filter(x => x.start == null || x.start === sc.start), same = untouched(r, [sc]) && untouched(r, free), old = scn().name;
+  const {sc} = D, r = sc.base && DB.routes.find(x => x.id === sc.base), free = S.scenarios.filter(x => x.start == null || x.start === sc.start);
+  const same = untouched(r, [sc]) && untouched(r, free);
+  const old = scn().name;
   let msg = t('newr.done', {name: sc.name});
   if (same) { Object.assign(same, {start: sc.start, fit: ''}); S.active = same.id; }
   else if (canAdd('escenarios', S.scenarios.length)) { S.scenarios.push(sc); S.active = sc.id; act('escenario-nuevo'); }

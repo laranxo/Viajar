@@ -1,7 +1,7 @@
 // Piezas de interfaz reutilizables.
 import {html, raw} from './html.js';
 import {t, has, dbText, locale} from './i18n.js';
-import {DB, S, allPlaces, doubt} from './model.js';
+import {DB, S, allPlaces, doubt, scn, routeCountries} from './model.js';
 import {CATS} from './defaults.js';
 import {cname} from './countries.js';
 import {on, render} from './events.js';
@@ -166,6 +166,12 @@ export const fullOptions = () => options([['0', t('hoy.full.no')], ['1', t('hoy.
 export const placeOptions = (sel, filter = () => true) => options(allPlaces().filter(filter).sort((a, b) => (a.country + a.name).localeCompare(b.country + b.name)).map(p => [p.id, `${cname(p.country)} · ${p.name}`]), sel);
 /** Opciones de países de la base, más los códigos de extra, con su nombre en el idioma de la app. */
 export const countryOptions = (sel, extra = []) => options(Object.keys(DB.countries).concat(extra).map(c => [c, cname(c)]), sel);
+
+/** Las mismas, con los países de la ruta en uso los primeros: para apuntar o corregir un gasto sin buscar en toda la lista. */
+export function routeCountryOptions(sel) {
+  const route = [...new Set(routeCountries(scn()))].filter(c => DB.countries[c]);
+  return options([...new Set([...route, ...Object.keys(DB.countries), ...sel ? [sel] : []])].map(c => [c, cname(c)]), sel);
+}
 
 /** Atributos de un campo de números: texto con teclado decimal (un type=number pierde «12,5» en muchos móviles), leído con toNum (C-02, C-03). */
 export const NUM_INPUT = raw('type="text" inputmode="decimal" autocomplete="off" data-num'); // i18n: no

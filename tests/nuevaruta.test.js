@@ -3,7 +3,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {fresh, toasts} from './helpers.mjs';
-import {S, DB, scn, place, newScenario, startOf} from '../js/model.js';
+import {S, DB, scn, place, newScenario, startOf, tripKey} from '../js/model.js';
 import {handler, commit} from '../js/events.js';
 import {stopsOf, clearHistory} from '../js/route.js';
 import {setProOn, LIMITS} from '../js/apoyo.js';
@@ -150,7 +150,7 @@ test('versión gratis sin sitio: pregunta antes de sustituir la que está en uso
     while (S.scenarios.length < LIMITS.escenarios) S.scenarios.push({...structuredClone(scn()), id: 'x' + S.scenarios.length});
     const sc = scn(), n = S.scenarios.length;
     Object.assign(sc, {notes: 'Reserva', avoid: 'peajes'}); sc.days.MA = 33; delete sc.fit; // días tuyos
-    const was = structuredClone(sc), stops = stopsOf(sc);
+    const was = structuredClone(sc), stops = stopsOf(sc), key = tripKey();
     await click('newRoute');
     assert.match(String(newRouteCard()), /sustituye a/);
     assert.doesNotMatch(String(newRouteCard()), /data-act="scnDup"/, 'sin sitio no se ofrece copiar');
@@ -162,6 +162,7 @@ test('versión gratis sin sitio: pregunta antes de sustituir la que está en uso
     await create();
     assert.equal(S.scenarios.length, n);
     assert.equal(scn(), sc);
+    assert.notEqual(tripKey(), key, 'otra ruta en el mismo sitio es otro viaje');
     assert.deepEqual([stopsOf(sc), sc.base, sc.notes, sc.avoid], [[], undefined, '', undefined], 'nada de la de antes');
     await addToRoute(place('RAK'));
     await handler('click', 'routeUndo')(); await handler('click', 'routeUndo')();
@@ -177,7 +178,8 @@ test('versión gratis sin sitio: pregunta antes de sustituir la que está en uso
 
 test('copiar la actual: la misma pantalla con sus datos; la original no cambia', async () => {
   start(); await commit();
-  const old = scn(), was = JSON.stringify(old), n = S.scenarios.length;
+  const old = scn(); old.trip = 't1';
+  const was = JSON.stringify(old), n = S.scenarios.length;
   await click('newRoute');
   assert.match(String(newRouteCard()), /data-act="scnDup"/);
   await click('scnDup');
@@ -190,6 +192,7 @@ test('copiar la actual: la misma pantalla con sus datos; la original no cambia',
   assert.equal(S.scenarios.length, n + 1);
   assert.equal(scn().name, `Copia de ${old.name}`);
   assert.deepEqual(stopsOf(scn()), [...stopsOf(old), 'FEZ']);
+  assert.notEqual(tripKey(), tripKey(old), 'la copia es otro viaje');
   assert.match(toasts.at(-1), /Ruta creada/);
   assert.equal(JSON.stringify(old), was);
 });

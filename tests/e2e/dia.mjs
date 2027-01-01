@@ -72,6 +72,34 @@ export default async () => {
     assert.match(await page.textContent('main'), /Real\/día/);
   });
 
+  await ok('cambiar de ruta cambia la moneda propuesta en Hoy, Gastos y la calculadora (de Marruecos a la de esquí)', async () => {
+    const was = await page.evaluate(async () => { // un diario aparte con un gasto en Marruecos y las dos rutas
+      const {S, DB, save, newScenario} = await import('./js/model.js'), {newJournal} = await import('./js/journal.js'), {render} = await import('./js/events.js');
+      const old = {active: S.active, journalId: S.journalId}, J = newJournal('Moneda');
+      const ma = {...newScenario(), id: 'tMA', name: 'Prueba Marruecos'}, ski = {...newScenario(DB.routes.find(r => r.id === 'R_AD_SKI')), id: 'tSKI', name: 'Prueba esquí'};
+      S.scenarios.push(ma, ski); S.journals.push(J); S.journalId = J.id; S.active = ma.id;
+      S.expenses.push({id: 'tMAD', journal: J.id, kind: 'gasto', date: '2026-12-20', country: 'MA', cat: 'vida', amount: 50, cur: 'MAD', rate: 10.9, eur: 4.6, rateKind: 'propio', scenario: ma.id});
+      await save(); render(); return old; });
+    const seen = async () => { const o = {}; for (const v of ['hoy', 'gastos']) { await go(v); o[v] = [await page.inputValue('#q_cur'), await page.inputValue('#q_c'), await page.inputValue('#cx_from')]; } return o; };
+    try {
+      assert.deepEqual(await seen(), {hoy: ['MAD', 'MA', 'MAD'], gastos: ['MAD', 'MA', 'MAD']});
+      await page.selectOption('#scnSel', 'tSKI'); await until(() => document.querySelector('#q_cur')?.value === 'EUR');
+      assert.deepEqual(await seen(), {hoy: ['EUR', 'ES', 'EUR'], gastos: ['EUR', 'ES', 'EUR']});
+      // el gasto ya guardado conserva lo suyo; «Editar» está a la vista y, al cambiar el país, propone su moneda
+      await page.click('[data-act=expEdit][data-id=tMAD]');
+      assert.deepEqual([await page.inputValue('#e_amt'), await page.inputValue('#e_cur'), await page.inputValue('#e_c')], ['50', 'MAD', 'MA']);
+      await page.selectOption('#e_c', 'AD'); assert.equal(await page.inputValue('#e_cur'), 'EUR');
+      await page.fill('#e_amt', '12,5'); await page.fill('#e_n', 'Forfait');
+      if (process.env.SHOT) { await page.locator('#ef').scrollIntoViewIfNeeded(); await page.screenshot({path: process.env.SHOT}); }
+      await page.click('#ef button.pri'); await until(() => !document.querySelector('#ef'));
+      assert.match(await page.textContent('tr[data-id=tMAD]'), /12,50 €[^]*Andorra[^]*Forfait/);
+    } finally {
+      await page.evaluate(async was => { const {S, save} = await import('./js/model.js'); const J = S.journals.find(j => j.name === 'Moneda');
+        S.expenses = S.expenses.filter(e => e.journal !== J?.id); S.journals = S.journals.filter(j => j !== J);
+        S.scenarios = S.scenarios.filter(s => !['tMA', 'tSKI'].includes(s.id)); Object.assign(S, was); await save(); }, was);
+    }
+  });
+
   await ok('Hoy: repostaje con litros, cuentakilómetros y 📍 a la vista (también en iPhone)', async () => {
     await go('hoy');
     await page.context().grantPermissions(['geolocation']).catch(() => {}); // WebKit no siempre lo admite: se simula abajo
